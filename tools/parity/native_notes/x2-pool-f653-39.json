@@ -1,0 +1,910 @@
+{
+  "id": "x2-pool-f653-39",
+  "game": "X2",
+  "title": "Capsule bursts, random velocity and delayed small-slot release",
+  "summary": "X2 USA small ID $39 has no direct type 1 placement in the 13 scanned streams. The capsule enemy has five type 3 ID $4D placements in stages 01, 06, 07, 08 and 0B. Its shared charge and recession routine explicitly allocates this small ID and copies a level from 1 to 7. This establishes one producer. The separate $39 assignment at $2A:CB02 follows an enemy allocation and is outside this dispatch. The 98 scheduled bursts attempt at most 392 allocations. Each success consumes one sample for X. The child consumes its own sample for vertical velocity. With s the prior seed and p = 3s modulo 65536, the eleven-bit roll is 256 times (p AND 7) plus ((high byte of p + low byte of s) modulo 256). Enumeration of the 65536 possible inputs yields exactly 32 seeds per roll. This counts inputs and makes no independence claim. For level L, roll R and initial Y fraction F, displacement including the fraction after n movements is F + n times (128 times (L + 1) + R) + 32 times n times (n + 1), in subpixels. With no coordinate wrap the threshold crossing is the first n reaching 10240. For levels 1 through 7 the latest crossings are 14, 13, 12, 11, 10, 9, 8 and the earliest are 5, 4, 4, 4, 4, 4, 4. The next visit detects the crossing and moves once more. Cleanup takes the following visit. A conservative schedule allowing four successes per burst, first child visit one parent call later and one child visit before each subsequent parent call peaks at 20 occupied records of 40, using the latest crossings. Only the first failure terminates each burst. X2ActorCulling.IsInsideDrawWindow agrees with the two unsigned visibility comparisons.",
+  "sources": [
+    "docs/parity/native-code/x2/x2-service-018011.md",
+    "XSharp.Enemies.X2/X2ActorCulling.cs",
+    "MegaEDXCore/MegaEDX/MMXCore.cs"
+  ],
+  "gaps": [
+    "Static X2 USA inspection and integer bounds only. The parent counter exercise assumes the normal 255 charge and 128 recession calls, no interruption and no reinitialization. Sparse or paused sweep schedules can change peak occupancy. The initial seed, actual free slots and any other producers remain unmeasured.",
+    "Bounds assume the initial integer Y plus 40 and the motion through detection fit without wrap. At starting Y of $FFD8 or higher, the threshold itself wraps and the first unsigned comparison already schedules retirement. The producer leaves the fractional bytes alone. The static bound allows any initial fraction."
+  ],
+  "blocks": [
+    {
+      "at": "80D008",
+      "count": 19,
+      "m": 8,
+      "x": 8,
+      "role": "Ordinary small-object sweep.",
+      "notes": {
+        "80D00D": "D points at the slot. Byte widths on actor calls.",
+        "80D012": "Skip zero status.",
+        "80D016": "Clear the previous high draw bit.",
+        "80D01A": "Double the unscaled ID in byte A.",
+        "80D01C": "Call a bank $80 word through $F653.",
+        "80D022": "Move to the next 32-byte record.",
+        "80D025": "Exclusive limit $1D18 gives 40 records."
+      }
+    },
+    {
+      "at": "80D02D",
+      "count": 14,
+      "m": 8,
+      "x": 8,
+      "role": "Restricted sweep.",
+      "notes": {
+        "80D037": "Zero still skips.",
+        "80D039": "A positive occupied status bypasses the action.",
+        "80D041": "Double the ID only for negative status.",
+        "80D043": "Same $F653 table as the ordinary pass."
+      }
+    },
+    {
+      "at": "80D048",
+      "count": 10,
+      "m": 8,
+      "x": 8,
+      "role": "Restricted sweep continuation.",
+      "notes": {
+        "80D04A": "If draw bit 7 was clear, advance without presentation.",
+        "80D04C": "Otherwise submit the preserved slot.",
+        "80D053": "Use the same $20-byte stride."
+      }
+    },
+    {
+      "at": "80F7F4",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "ID $39 local bridge.",
+      "notes": {
+        "80F7F4": "Enter $02E827 with byte A and indexes.",
+        "80F7F8": "Return to the slot sweep."
+      }
+    },
+    {
+      "at": "02E827",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Lifecycle dispatch.",
+      "notes": {
+        "02E827": "Use byte +$01 directly as a byte offset, without shifting.",
+        "02E829": "The jump reads its target word in program bank $02."
+      }
+    },
+    {
+      "at": "02E832",
+      "count": 14,
+      "m": 8,
+      "x": 8,
+      "role": "One-time initialization.",
+      "notes": {
+        "02E834": "Next visit enters the action dispatcher.",
+        "02E838": "Set 2.",
+        "02E83C": "Write $20.",
+        "02E83E": "Sample global byte once.",
+        "02E846": "Clear the two-byte horizontal velocity.",
+        "02E848": "Clear both acceleration bytes.",
+        "02E84E": "Set sequence family $88 and fall through."
+      }
+    },
+    {
+      "at": "02E850",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Action call and common return.",
+      "notes": {
+        "02E850": "Offset 0 or 2 from +$02.",
+        "02E852": "Both actions return here.",
+        "02E855": "Tail-call the visibility gate even if action 2 has scheduled retirement."
+      }
+    },
+    {
+      "at": "02E85D",
+      "count": 23,
+      "m": 8,
+      "x": 8,
+      "role": "Initialize vertical motion.",
+      "notes": {
+        "02E85F": "Store action 2 before sampling.",
+        "02E863": "Restores wide A. The high return byte survives the final byte addition.",
+        "02E867": "Keep eleven bits of the return value, independent of the discarded carry.",
+        "02E86A": "Save in absolute low RAM.",
+        "02E86D": "Read the argument and its neighbor as a word.",
+        "02E86F": "Discard the neighbor.",
+        "02E873": "X remains eight bits. Argument bit 7 drops out after doubling.",
+        "02E874": "Read signed Q8.8 speed indexed in DBR $06.",
+        "02E878": "Subtract the random word.",
+        "02E87B": "Store this pre-acceleration speed.",
+        "02E880": "Compute initial integer Y plus 40 modulo 65536.",
+        "02E883": "Save threshold.",
+        "02E888": "Low byte 64 for vertical acceleration. High byte zero for horizontal.",
+        "02E88E": "Select sequence 3 and fall through without waiting."
+      }
+    },
+    {
+      "at": "02E892",
+      "count": 9,
+      "m": 8,
+      "x": 8,
+      "role": "Compare before movement.",
+      "notes": {
+        "02E896": "Unsigned comparison of integer coordinates. No fraction enters this decision.",
+        "02E89A": "Below the threshold, retain mode 2.",
+        "02E89E": "At or past it, mark mode 4 for the next visit.",
+        "02E8A0": "One more acceleration and position update runs on both branches.",
+        "02E8A4": "Return to the tail jump at $02:E855."
+      }
+    },
+    {
+      "at": "02E8A5",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Release.",
+      "notes": {
+        "02E8A5": "Direct cleanup without returning through the visibility gate."
+      }
+    },
+    {
+      "at": "08CB42",
+      "count": 13,
+      "m": 16,
+      "x": 8,
+      "role": "RNG as called by the producer and child.",
+      "notes": {
+        "08CB42": "Save widths on entry.",
+        "08CB45": "Load the previous 16-bit seed.",
+        "08CB4A": "Form three times the seed modulo 65536.",
+        "08CB4D": "Swap product bytes. The original low product moves to accumulator B.",
+        "08CB50": "Save high product as next seed high.",
+        "08CB54": "Mix in old seed low with a byte addition.",
+        "08CB57": "Save next seed low. The hidden B byte still holds low product.",
+        "08CB5A": "Restore wide A for these two callers."
+      }
+    },
+    {
+      "at": "08CB5B",
+      "count": 1,
+      "m": 16,
+      "x": 8,
+      "role": "RNG return.",
+      "notes": {
+        "08CB5B": "Return the combined accumulator, without reloading the seed."
+      }
+    },
+    {
+      "at": "00D919",
+      "count": 17,
+      "m": 8,
+      "x": 8,
+      "role": "Acceleration service.",
+      "notes": {
+        "00D919": "Preserve entry flags.",
+        "00D91F": "Unsigned one-byte vertical acceleration.",
+        "00D922": "Compute acceleration minus velocity, then negate.",
+        "00D928": "Vertical velocity becomes previous velocity minus acceleration.",
+        "00D930": "Repeat for the horizontal component.",
+        "00D938": "Continue to the common integrator."
+      }
+    },
+    {
+      "at": "00D9B0",
+      "count": 25,
+      "m": 16,
+      "x": 8,
+      "role": "Signed fixed-point integration.",
+      "notes": {
+        "00D9B0": "Clear carry and use a wide accumulator.",
+        "00D9B4": "Add horizontal velocity to fraction and low integer byte.",
+        "00D9C0": "Sign extension for negative velocity.",
+        "00D9C1": "Use carry at high X.",
+        "00D9CA": "Subtract upward velocity from the corresponding vertical pair.",
+        "00D9D0": "Reuse scratch after the masked random value is consumed.",
+        "00D9D7": "Negative velocity extends as $FF.",
+        "00D9DC": "Propagate borrow at high Y.",
+        "00D9E1": "Restore byte widths."
+      }
+    },
+    {
+      "at": "00D9E2",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Movement return.",
+      "notes": {
+        "00D9E2": "Continue to the local RTS at $02:E8A4."
+      }
+    },
+    {
+      "at": "00D859",
+      "count": 18,
+      "m": 8,
+      "x": 8,
+      "role": "Test camera bounds after movement.",
+      "notes": {
+        "00D85E": "Integer X minus camera X.",
+        "00D865": "Require unsigned X delta plus 32 below 320.",
+        "00D874": "Require unsigned Y delta plus 16 below 256.",
+        "00D877": "Both in range pass to $00:D87E.",
+        "00D87B": "Outside, clear only this flag byte. The slot is still occupied."
+      }
+    },
+    {
+      "at": "00D87E",
+      "count": 5,
+      "m": 16,
+      "x": 8,
+      "role": "Inside the camera window.",
+      "notes": {
+        "00D882": "Store $81 and continue with the shared submission routine.",
+        "00D886": "Read the +$12 selector."
+      }
+    },
+    {
+      "at": "00DB5C",
+      "count": 6,
+      "m": 8,
+      "x": 8,
+      "role": "Release the small record.",
+      "notes": {
+        "00DB5E": "Clear status and lifecycle together.",
+        "00DB60": "Clear both substate bytes.",
+        "00DB62": "Clear presentation status word. The position fractions are untouched."
+      }
+    },
+    {
+      "at": "80D221",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "Parent pool dispatch.",
+      "notes": {
+        "80D223": "Double the type 3 ID.",
+        "80D225": "Call its own bank $80 word."
+      }
+    },
+    {
+      "at": "80FDDB",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Capsule bridge.",
+      "notes": {
+        "80FDDB": "Enter the capsule controller.",
+        "80FDDF": "Return to the parent pool."
+      }
+    },
+    {
+      "at": "299300",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Capsule entry.",
+      "notes": {
+        "299300": "Parent entry for five placed capsules."
+      }
+    },
+    {
+      "at": "29959E",
+      "count": 17,
+      "m": 8,
+      "x": 8,
+      "role": "Capsule setup for the burst schedule.",
+      "notes": {
+        "2995A0": "Select charge step 4.",
+        "2995A4": "Initialize the 255-call charge count.",
+        "2995B4": "Eight emissions before the first level change.",
+        "2995B8": "Eight calls to the first burst.",
+        "2995BC": "Start at level one."
+      }
+    },
+    {
+      "at": "2995BF",
+      "count": 9,
+      "m": 8,
+      "x": 8,
+      "role": "Charge.",
+      "notes": {
+        "2995C1": "Pass A=0 before reducing the charge count.",
+        "2995C6": "Other charge work includes the nonterminal tail at $29:95D1.",
+        "2995CA": "Switch to recession.",
+        "2995CE": "128 more calls with the burst state left intact."
+      }
+    },
+    {
+      "at": "2995D1",
+      "count": 7,
+      "m": 8,
+      "x": 8,
+      "role": "Nonterminal charge tail.",
+      "notes": {
+        "2995D3": "Additional action with 20 remaining.",
+        "2995D9": "Separate request after the small-slot loop.",
+        "2995DE": "Continue charge handling."
+      }
+    },
+    {
+      "at": "2995E1",
+      "count": 8,
+      "m": 8,
+      "x": 8,
+      "role": "Recession.",
+      "notes": {
+        "2995E3": "Pass A=1 while retaining the charge counters.",
+        "2995E6": "Decrement after attempting the burst.",
+        "2995EC": "At zero, advance past the two burst states.",
+        "2995F0": "Set the subsequent timer to 30."
+      }
+    },
+    {
+      "at": "2996D1",
+      "count": 13,
+      "m": 8,
+      "x": 8,
+      "role": "Gate and retime a burst.",
+      "notes": {
+        "2996D1": "Save charge or recession request.",
+        "2996D6": "A nonzero delay skips the entire loop.",
+        "2996DD": "Store nine minus the old level.",
+        "2996DF": "Count one burst even if no free child exists.",
+        "2996E6": "Choose the recession adjustment when nonzero.",
+        "2996E8": "Otherwise adjust upward."
+      }
+    },
+    {
+      "at": "2996ED",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Recession adjustment.",
+      "notes": {
+        "2996ED": "Decrease the level before allocation."
+      }
+    },
+    {
+      "at": "2996F0",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Attempt up to four small allocations.",
+      "notes": {
+        "2996F2": "Y iterates 3, 2, 1, 0.",
+        "2996F5": "Search in the small pool. X and Y remain wide on return."
+      }
+    },
+    {
+      "at": "2996F9",
+      "count": 24,
+      "m": 8,
+      "x": 16,
+      "role": "Construct new ID $39 records.",
+      "notes": {
+        "2996F9": "Failure skips every remaining attempt of this burst.",
+        "2996FB": "Claim the slot by incrementing status.",
+        "299700": "Small-pool ID $39.",
+        "299705": "Argument is the new level.",
+        "29970F": "Initialize only integer Y to parent Y minus 24.",
+        "299712": "On success take one random sample for integer X.",
+        "299716": "Use low five bits.",
+        "299726": "Parent X plus an offset in -16 through +15. Both position fractions survive.",
+        "29972C": "Loop with wide Y until negative.",
+        "29972E": "Narrow the indexes before returning."
+      }
+    },
+    {
+      "at": "299731",
+      "count": 7,
+      "m": 8,
+      "x": 8,
+      "role": "Charge adjustment.",
+      "notes": {
+        "299735": "Stop increasing at 7.",
+        "29973B": "Now adjust every three scheduled bursts."
+      }
+    },
+    {
+      "at": "29973E",
+      "count": 7,
+      "m": 8,
+      "x": 8,
+      "role": "Recession adjustment.",
+      "notes": {
+        "299742": "Floor at 1.",
+        "299748": "Adjust on every later burst."
+      }
+    },
+    {
+      "at": "00DA97",
+      "count": 13,
+      "m": 8,
+      "x": 16,
+      "role": "Small allocation search.",
+      "notes": {
+        "00DA99": "First slot at $1818.",
+        "00DA9C": "Both status and lifecycle must be clear.",
+        "00DA9F": "Branch to shared success return.",
+        "00DAA3": "Advance by 32.",
+        "00DAA7": "Exclusive bound $1D18. There are 40 candidate records.",
+        "00DAAE": "Return 1 on exhaustion."
+      }
+    },
+    {
+      "at": "00DAFF",
+      "count": 2,
+      "m": 16,
+      "x": 16,
+      "role": "Found a free slot.",
+      "notes": {
+        "00DAFF": "Set Z and select byte A while keeping X and Y wide."
+      }
+    }
+  ],
+  "fields": [
+    {
+      "base": "ID $39 small record",
+      "offset": "+$01",
+      "size": 1,
+      "meaning": "Lifecycle offsets 0, 2 and 4.",
+      "refs": [
+        "02E827",
+        "02E834",
+        "02E89E"
+      ]
+    },
+    {
+      "base": "ID $39 small record",
+      "offset": "+$02",
+      "size": 1,
+      "meaning": "Action offsets 0 and 2. Initialization relies on a cleared action byte.",
+      "refs": [
+        "02E850",
+        "02E85F"
+      ]
+    },
+    {
+      "base": "ID $39 small record",
+      "offset": "+$0B",
+      "size": 1,
+      "meaning": "Unsigned argument with effective speed index in bits 0 through 6. This code has no table-length check.",
+      "refs": [
+        "02E86D",
+        "02E86F",
+        "02E873",
+        "02E874"
+      ]
+    },
+    {
+      "base": "ID $39 small record",
+      "offset": "+$0C",
+      "size": 2,
+      "meaning": "One-time cutoff equal to the initial integer Y plus 40, truncated to 16 bits.",
+      "refs": [
+        "02E883",
+        "02E896"
+      ]
+    },
+    {
+      "base": "ID $39 small record",
+      "offset": "+$11",
+      "size": 1,
+      "meaning": "Copy of $7F:8388 at initialization.",
+      "refs": [
+        "02E83E",
+        "02E842"
+      ]
+    },
+    {
+      "base": "ID $39 small record",
+      "offset": "+$12",
+      "size": 1,
+      "meaning": "Constant 2 during setup.",
+      "refs": [
+        "02E838"
+      ]
+    },
+    {
+      "base": "ID $39 small record",
+      "offset": "+$16",
+      "size": 1,
+      "meaning": "Sequence family selector $88.",
+      "refs": [
+        "02E84E",
+        "02E88E"
+      ]
+    },
+    {
+      "base": "ID $39 small record",
+      "offset": "+$18",
+      "size": 1,
+      "meaning": "Set to $20 at entry.",
+      "refs": [
+        "02E83C"
+      ]
+    },
+    {
+      "base": "ID $39 small record",
+      "offset": "+$1A",
+      "size": 2,
+      "meaning": "Signed horizontal velocity. With both this word and +$1F zero, the integrated X is fixed.",
+      "refs": [
+        "02E846",
+        "00D930",
+        "00D936",
+        "00D9B4"
+      ]
+    },
+    {
+      "base": "ID $39 small record",
+      "offset": "+$1C",
+      "size": 2,
+      "meaning": "Signed upward velocity in units of 1/256 pixel. Reduced before each integration.",
+      "refs": [
+        "02E87B",
+        "00D922",
+        "00D928",
+        "00D9CA"
+      ]
+    },
+    {
+      "base": "ID $39 small record",
+      "offset": "+$1E",
+      "size": 1,
+      "meaning": "Vertical decrement, 64 subpixels per update squared.",
+      "refs": [
+        "02E848",
+        "02E888",
+        "00D91D"
+      ]
+    },
+    {
+      "base": "ID $39 small record",
+      "offset": "+$1F",
+      "size": 1,
+      "meaning": "Horizontal decrement, zero in the high byte of the word store.",
+      "refs": [
+        "02E888",
+        "00D92B"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$09D6",
+      "size": 2,
+      "meaning": "Seed. The high byte of the returned word is the low byte of the triple product. This differs in general from the stored high byte.",
+      "refs": [
+        "08CB45",
+        "08CB4A",
+        "08CB50",
+        "08CB54",
+        "08CB57"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$0000",
+      "size": 2,
+      "meaning": "Scratch used for the random value in setup and for sign extension inside movement.",
+      "refs": [
+        "02E86A",
+        "02E878",
+        "00D9D0",
+        "00D9DC"
+      ]
+    },
+    {
+      "base": "ID $39 small record",
+      "offset": "+$04",
+      "size": 3,
+      "meaning": "X with fraction in the first byte. Visibility uses only the integer pair.",
+      "refs": [
+        "00D9B2",
+        "00D9B6",
+        "00D9C3",
+        "00D85C"
+      ]
+    },
+    {
+      "base": "ID $39 small record",
+      "offset": "+$07",
+      "size": 3,
+      "meaning": "Y with fraction in the first byte. Threshold comparison and visibility use only the integer pair.",
+      "refs": [
+        "02E87D",
+        "02E894",
+        "00D9C8",
+        "00D9CC",
+        "00D9DF",
+        "00D86B"
+      ]
+    },
+    {
+      "base": "ID $39 small record",
+      "offset": "+$0E",
+      "size": 1,
+      "meaning": "After movement, zero outside the camera window or $81 on entering presentation. Cleared by release.",
+      "refs": [
+        "00D87B",
+        "00D882",
+        "00DB62"
+      ]
+    },
+    {
+      "base": "Capsule parent",
+      "offset": "+$33",
+      "size": 1,
+      "meaning": "Charge and recession countdown.",
+      "refs": [
+        "2995A4",
+        "2995C4",
+        "2995CE",
+        "2995E6"
+      ]
+    },
+    {
+      "base": "Capsule parent",
+      "offset": "+$34",
+      "size": 1,
+      "meaning": "Level 1 to 7. Old level sets the delay and adjusted level is copied to the child.",
+      "refs": [
+        "2995BC",
+        "2996DB",
+        "299703",
+        "299737",
+        "299744"
+      ]
+    },
+    {
+      "base": "Capsule parent",
+      "offset": "+$35",
+      "size": 1,
+      "meaning": "Calls remaining to next burst.",
+      "refs": [
+        "2995B8",
+        "2996D4",
+        "2996DD"
+      ]
+    },
+    {
+      "base": "Capsule parent",
+      "offset": "+$36",
+      "size": 1,
+      "meaning": "Burst count to next adjustment. Advances even on a full pool.",
+      "refs": [
+        "2995B4",
+        "2996DF",
+        "29973B",
+        "299748"
+      ]
+    },
+    {
+      "base": "ID $39 small record",
+      "offset": "+$00",
+      "size": 1,
+      "meaning": "Occupation set by the capsule only after successful allocation.",
+      "refs": [
+        "2996FB",
+        "00DB5E"
+      ]
+    },
+    {
+      "base": "ID $39 small record",
+      "offset": "+$0A",
+      "size": 1,
+      "meaning": "ID $39 is local to the small dispatch table.",
+      "refs": [
+        "299700",
+        "80D018",
+        "80D03F"
+      ]
+    },
+    {
+      "base": "Bank $06",
+      "offset": "$F0B3",
+      "size": 16,
+      "meaning": "Eight candidate speed words read at twice the effective argument. The capsule reaches words 1 through 7, values -256, -384, -512, -640, -768, -896 and -1024.",
+      "refs": [
+        "02E873",
+        "02E874",
+        "299705"
+      ]
+    }
+  ],
+  "pointers": [
+    {
+      "at": "80D04D",
+      "use": "80D04C",
+      "target": "00D859",
+      "width": 3,
+      "meaning": "Otherwise submit the preserved slot."
+    },
+    {
+      "at": "80F6C5",
+      "use": "80D01C",
+      "target": "80F7F4",
+      "width": 2,
+      "meaning": "ID $39 in the $F653 program-bank table at twice its byte ID.",
+      "bank": "80"
+    },
+    {
+      "at": "80F6C5",
+      "use": "80D043",
+      "target": "80F7F4",
+      "width": 2,
+      "meaning": "ID $39 in the $F653 program-bank table at twice its byte ID.",
+      "bank": "80"
+    },
+    {
+      "at": "80F7F5",
+      "use": "80F7F4",
+      "target": "02E827",
+      "width": 3,
+      "meaning": "Enter $02E827 with byte A and indexes."
+    },
+    {
+      "at": "02E82C",
+      "use": "02E829",
+      "target": "02E832",
+      "width": 2,
+      "meaning": "Offset $00. Initialize and continue.",
+      "bank": "02"
+    },
+    {
+      "at": "02E82E",
+      "use": "02E829",
+      "target": "02E850",
+      "width": 2,
+      "meaning": "Offset $02. Run action and visibility gate.",
+      "bank": "02"
+    },
+    {
+      "at": "02E830",
+      "use": "02E829",
+      "target": "02E8A5",
+      "width": 2,
+      "meaning": "Offset $04. Small-slot cleanup.",
+      "bank": "02"
+    },
+    {
+      "at": "02E856",
+      "use": "02E855",
+      "target": "00D859",
+      "width": 3,
+      "meaning": "Tail-call the visibility gate even if action 2 has scheduled retirement."
+    },
+    {
+      "at": "02E859",
+      "use": "02E852",
+      "target": "02E85D",
+      "width": 2,
+      "meaning": "Offset $00. Initialize motion and immediately test the threshold.",
+      "bank": "02"
+    },
+    {
+      "at": "02E85B",
+      "use": "02E852",
+      "target": "02E892",
+      "width": 2,
+      "meaning": "Offset $02. Test Y before moving.",
+      "bank": "02"
+    },
+    {
+      "at": "02E864",
+      "use": "02E863",
+      "target": "08CB42",
+      "width": 3,
+      "meaning": "Restores wide A. The high return byte survives the final byte addition."
+    },
+    {
+      "at": "02E88F",
+      "use": "02E88E",
+      "target": "08C690",
+      "width": 3,
+      "meaning": "Select sequence 3 and fall through without waiting."
+    },
+    {
+      "at": "02E875",
+      "use": "02E874",
+      "target": "06F0B3",
+      "width": 2,
+      "meaning": "Absolute indexed speed table, assuming DBR $06 and byte X.",
+      "bank": "06"
+    },
+    {
+      "at": "02E8A1",
+      "use": "02E8A0",
+      "target": "00D919",
+      "width": 3,
+      "meaning": "One more acceleration and position update runs on both branches."
+    },
+    {
+      "at": "02E8A6",
+      "use": "02E8A5",
+      "target": "00DB5C",
+      "width": 3,
+      "meaning": "Direct cleanup without returning through the visibility gate."
+    },
+    {
+      "at": "80FC28",
+      "use": "80D225",
+      "target": "80FDDB",
+      "width": 2,
+      "meaning": "Type 3 ID $4D at $FB8E plus twice $4D.",
+      "bank": "80"
+    },
+    {
+      "at": "80FDDC",
+      "use": "80FDDB",
+      "target": "299300",
+      "width": 3,
+      "meaning": "Enter the capsule controller."
+    },
+    {
+      "at": "2995C2",
+      "use": "2995C1",
+      "target": "2996D1",
+      "width": 2,
+      "meaning": "Pass A=0 before reducing the charge count.",
+      "bank": "29"
+    },
+    {
+      "at": "2995DA",
+      "use": "2995D9",
+      "target": "29974B",
+      "width": 2,
+      "meaning": "Separate request after the small-slot loop.",
+      "bank": "29"
+    },
+    {
+      "at": "2995DF",
+      "use": "2995DE",
+      "target": "299771",
+      "width": 2,
+      "meaning": "Continue charge handling.",
+      "bank": "29"
+    },
+    {
+      "at": "2995E4",
+      "use": "2995E3",
+      "target": "2996D1",
+      "width": 2,
+      "meaning": "Pass A=1 while retaining the charge counters.",
+      "bank": "29"
+    },
+    {
+      "at": "2996E9",
+      "use": "2996E8",
+      "target": "299731",
+      "width": 2,
+      "meaning": "Otherwise adjust upward.",
+      "bank": "29"
+    },
+    {
+      "at": "2996EE",
+      "use": "2996ED",
+      "target": "29973E",
+      "width": 2,
+      "meaning": "Decrease the level before allocation.",
+      "bank": "29"
+    },
+    {
+      "at": "2996F6",
+      "use": "2996F5",
+      "target": "00DA97",
+      "width": 3,
+      "meaning": "Search in the small pool. X and Y remain wide on return."
+    },
+    {
+      "at": "299713",
+      "use": "299712",
+      "target": "08CB42",
+      "width": 3,
+      "meaning": "On success take one random sample for integer X."
+    }
+  ]
+}

@@ -1,0 +1,1464 @@
+{
+  "id": "x2-shared-0481c1",
+  "game": "X2",
+  "title": "Discrete launch solver at $04:81C1 and three velocity consumers",
+  "summary": "X2 USA SHA-1 637079014421563283CDED6AEAA0604597B2E33C. The three direct long calls use magnitudes $0680 for Scrambler, $0600 for Wire Sponge seeds and $0580 for Aclanda long head shots. The service replaces two target words with horizontal and vertical components, restores D and P and returns no success flag. The first angle byte $FF wraps to coefficient row zero. On a search, $04:82E2 increments each angle before indexing, so the first trial is row 33 and the final row is even, 2 through 64. The final direction is evaluated without a reachability test. A separate integer calculation matched all 50 Aclanda fixture rows but differed from 3 of 7 Scrambler and 7 of 8 Wire Sponge inline expectations. The latter two helpers use the angle itself instead of angle plus one after the fallback trial.",
+  "sources": [
+    "docs/parity/native-code/x2/x2-actor-scrambler.md",
+    "docs/parity/native-code/x2/x2-wire-sponge.md",
+    "docs/parity/native-code/x2/x2-service-00d98d.md",
+    "docs/parity/native-code/x2/x2-service-08c690.md",
+    "XSharpShared/Math/Fixed/Physics/MovementUtil.Discrete.cs",
+    "XSharp.Enemies.X2/Enemies/AclandaAimData.cs",
+    "XSharp.Enemies.X2/Enemies/Aclanda.cs",
+    "XSharp.Enemies.X2/Enemies/AclandaHead.cs",
+    "XSharp.Enemies.X2/Enemies/AclandaProjectileControl.cs",
+    "XSharp.Enemies.X2/Enemies/Functional/ScramblerMotion.cs",
+    "XSharp.Bosses.X2/Controllers/WireSpongeProjectile.cs",
+    "XSharp.Tests/AclandaHeadTests.cs",
+    "XSharp.Tests/Fixtures/X2/aclanda-aim.csv",
+    "XSharp.Tests/X2ScramblerReviewTests.cs",
+    "XSharp.Tests/X2WireSpongeProjectileTests.cs"
+  ],
+  "blocks": [
+    {
+      "at": "008036",
+      "m": 16,
+      "x": 16,
+      "role": "Normal data bank setup.",
+      "notes": {
+        "008036": "Set byte accumulator and indexes before the push.",
+        "00803B": "Install DBR $06. The solver retains it, so its absolute table reads and bank-local JSRs use different banks."
+      },
+      "count": 4
+    },
+    {
+      "at": "00D98D",
+      "m": 8,
+      "x": 8,
+      "role": "Upward launch gravity for the seed and head shot.",
+      "notes": {
+        "00D98D": "Save the M8/X8 caller status.",
+        "00D993": "Use only the low acceleration byte.",
+        "00D996": "Compute acceleration minus upward speed, then negate it.",
+        "00D99C": "Store upward speed minus acceleration.",
+        "00D99E": "Skip the velocity-only PHP because the status is already saved."
+      },
+      "count": 10
+    },
+    {
+      "at": "00D9A0",
+      "m": 8,
+      "x": 8,
+      "role": "Opposite acceleration for the dive.",
+      "notes": {
+        "00D9A0": "Save the byte-width caller status.",
+        "00D9A6": "Mask acceleration to the low byte.",
+        "00D9A9": "Add it to the upward velocity, initially negative for this dive.",
+        "00D9AD": "Join the same integration code."
+      },
+      "count": 8
+    },
+    {
+      "at": "00D9AF",
+      "m": 16,
+      "x": 8,
+      "role": "Hover velocity without acceleration.",
+      "notes": {
+        "00D9AF": "The hover caller enters M16/X8. This PHP supplies the same stack item as each acceleration entry."
+      },
+      "count": 1
+    },
+    {
+      "at": "00D9B0",
+      "m": 16,
+      "x": 8,
+      "role": "Integrate two 24-bit fixed-point positions.",
+      "notes": {
+        "00D9B4": "Add horizontal velocity to fraction and low pixel byte.",
+        "00D9BE": "Build a sign-extension byte without changing the addition carry.",
+        "00D9C1": "Add sign and carry into the high X byte.",
+        "00D9CA": "Subtract upward velocity from the low Y word.",
+        "00D9D0": "Reuse low scratch $0000 after the actor has consumed the aiming result.",
+        "00D9D5": "For a negative velocity construct $FF as the sign extension.",
+        "00D9DC": "Propagate borrow to the high Y byte.",
+        "00D9E1": "Restore the incoming flags and widths."
+      },
+      "count": 25
+    },
+    {
+      "at": "00D9E2",
+      "m": 8,
+      "x": 8,
+      "role": "Return from movement.",
+      "notes": {
+        "00D9E2": "The dive and two projectiles return M8/X8. The continuing hover visit returns M16/X8."
+      },
+      "count": 1
+    },
+    {
+      "at": "00DAFF",
+      "m": 16,
+      "x": 16,
+      "role": "Allocator success.",
+      "notes": {
+        "00DAFF": "Set Z and M, keeping the candidate address in wide X."
+      },
+      "count": 2
+    },
+    {
+      "at": "00DB1C",
+      "m": 8,
+      "x": 8,
+      "role": "Search for a free projectile slot.",
+      "notes": {
+        "00DB1C": "Set both widths to sixteen.",
+        "00DB24": "A zero header word selects this candidate.",
+        "00DB2F": "Step by $40 across eight records at $1318 through $14D8.",
+        "00DB33": "Exhaustion returns one and Z clear at M8/X16."
+      },
+      "count": 13
+    },
+    {
+      "at": "02B2DA",
+      "m": 8,
+      "x": 8,
+      "role": "Scrambler dive substeps.",
+      "notes": {
+        "02B2DA": "Use a byte offset from the actor, not the placement parameter.",
+        "02B2DC": "The marker and motion phases occupy separate words."
+      },
+      "count": 2
+    },
+    {
+      "at": "02B2E5",
+      "m": 8,
+      "x": 8,
+      "role": "Arm dive preparation.",
+      "notes": {
+        "02B2E9": "Set script one. The selector restores caller status.",
+        "02B2ED": "Reset the hover state.",
+        "02B2F1": "Select substep two and return."
+      },
+      "count": 7
+    },
+    {
+      "at": "02B2F4",
+      "m": 8,
+      "x": 8,
+      "role": "Hover before checking the marker.",
+      "notes": {
+        "02B2F4": "The hover wrapper restores M8/X8.",
+        "02B2F9": "The sign of +$0F gates launch. If clear, keep hovering."
+      },
+      "count": 4
+    },
+    {
+      "at": "02B2FC",
+      "m": 8,
+      "x": 8,
+      "role": "Scrambler launches downward and checks the horizontal tether.",
+      "notes": {
+        "02B2FC": "Widen A and leave byte indexes.",
+        "02B301": "Write player integer X and Y as target words at $0000/$0002.",
+        "02B30C": "Supply post-hover integer origin X and Y at $0004/$0006.",
+        "02B317": "Magnitude $0680 gives scale 52.",
+        "02B31A": "JSL enters the solver at M16/X8. The restored D still addresses the actor.",
+        "02B321": "Install signed horizontal velocity.",
+        "02B326": "Negate the second result before storing it as native upward velocity.",
+        "02B32E": "Apply the horizontal tether after restoring byte A.",
+        "02B331": "Enable the extended receiver.",
+        "02B335": "Set acceleration $40 and clear its neighboring byte.",
+        "02B33B": "Select the next routine. The new launch speed is not integrated on this visit."
+      },
+      "count": 27
+    },
+    {
+      "at": "02B33E",
+      "m": 8,
+      "x": 8,
+      "role": "Integrate the dive on a later visit.",
+      "notes": {
+        "02B340": "Add 64 to upward velocity before movement.",
+        "02B344": "Apply terrain correction after integration.",
+        "02B34B": "If either low side-contact bit is set, clear the horizontal word."
+      },
+      "count": 8
+    },
+    {
+      "at": "02B558",
+      "m": 8,
+      "x": 8,
+      "role": "Hover wrapper saves P around width-changing substeps.",
+      "notes": {
+        "02B558": "Save M8/X8 from the marker path.",
+        "02B55F": "Call by +$3C. Initial setup returns narrow A and continuing hover returns wide A.",
+        "02B562": "Restore the original status on either path."
+      },
+      "count": 6
+    },
+    {
+      "at": "02B563",
+      "m": 8,
+      "x": 8,
+      "role": "Return to the marker test.",
+      "notes": {
+        "02B563": "Caller reads a byte from +$0F."
+      },
+      "count": 1
+    },
+    {
+      "at": "02B568",
+      "m": 16,
+      "x": 8,
+      "role": "Initialize the hover anchor.",
+      "notes": {
+        "02B56A": "Copy actor integer Y to +$3A.",
+        "02B56F": "Seed upward velocity $0180 and clear horizontal velocity.",
+        "02B577": "Select the continuing hover routine."
+      },
+      "count": 9
+    },
+    {
+      "at": "02B57A",
+      "m": 16,
+      "x": 8,
+      "role": "Adjust the hover anchor for bit 3.",
+      "notes": {
+        "02B57F": "Without bit 3 check bit 2 instead.",
+        "02B581": "Increment the saved Y word.",
+        "02B583": "Skip the other correction."
+      },
+      "count": 5
+    },
+    {
+      "at": "02B585",
+      "m": 16,
+      "x": 8,
+      "role": "Compare the hover anchor to actor Y.",
+      "notes": {
+        "02B588": "If bit 2 is clear, keep the anchor.",
+        "02B58A": "Otherwise decrement its Y word.",
+        "02B591": "Negative anchor minus current Y selects the addition path.",
+        "02B596": "Subtract $20 from upward velocity.",
+        "02B599": "Join the store."
+      },
+      "count": 11
+    },
+    {
+      "at": "02B59B",
+      "m": 16,
+      "x": 8,
+      "role": "Finish the post-hover origin before aiming.",
+      "notes": {
+        "02B59E": "Add $20 when the anchor is above the actor.",
+        "02B5A1": "Replace upward velocity.",
+        "02B5A3": "Integrate without gravity. The velocity-only entry preserves M16/X8 here."
+      },
+      "count": 6
+    },
+    {
+      "at": "02B5A8",
+      "m": 8,
+      "x": 8,
+      "role": "Check the negative side of the tether.",
+      "notes": {
+        "02B5AD": "Compute current integer X minus anchor +$31.",
+        "02B5AF": "Nonnegative goes to the opposite limit.",
+        "02B5B4": "At exactly -384 carry is set and no reversal occurs.",
+        "02B5B8": "Further left, reverse only a negative velocity.",
+        "02B5BA": "Keep an inward speed."
+      },
+      "count": 10
+    },
+    {
+      "at": "02B5BC",
+      "m": 16,
+      "x": 8,
+      "role": "Check the positive side and optionally reverse.",
+      "notes": {
+        "02B5BF": "Only offsets below +384 skip the positive limit test.",
+        "02B5C3": "An inward negative speed remains unchanged.",
+        "02B5CB": "Negate outward horizontal velocity.",
+        "02B5CD": "Restore M8 before returning."
+      },
+      "count": 10
+    },
+    {
+      "at": "03D5C9",
+      "m": 8,
+      "x": 8,
+      "role": "Wire Sponge projectile parameter dispatch.",
+      "notes": {
+        "03D5CB": "Call by +$0B. Parameter eight selects the seed.",
+        "03D5CE": "Return to the bridge."
+      },
+      "count": 3
+    },
+    {
+      "at": "03DA27",
+      "m": 8,
+      "x": 8,
+      "role": "Seed state dispatch.",
+      "notes": {
+        "03DA29": "Set the temporary interaction byte.",
+        "03DA2D": "Call the routine selected by +$01.",
+        "03DA30": "Clear the temporary byte after the call."
+      },
+      "count": 6
+    },
+    {
+      "at": "03DA3B",
+      "m": 8,
+      "x": 8,
+      "role": "Compute the initial seed velocity.",
+      "notes": {
+        "03DA3D": "Schedule routine two, then initialize the script.",
+        "03DA4D": "Clear the scan inhibit.",
+        "03DA5D": "Save masked attribute bits for restoration during motion.",
+        "03DA5F": "Select M16 while keeping X8.",
+        "03DA64": "Use player X and Y as target.",
+        "03DA6F": "Supply the seed integer position as origin.",
+        "03DA7A": "Magnitude $0600 gives scale 48.",
+        "03DA7D": "Call the shared solver and return M16/X8.",
+        "03DA84": "Store the signed horizontal component.",
+        "03DA89": "Keep the second component unchanged as upward speed.",
+        "03DA8E": "Set collision word $DF3D.",
+        "03DA9A": "Clear the high acceleration byte.",
+        "03DA9E": "Set acceleration $40.",
+        "03DAA2": "Submit request $73 and continue to first motion."
+      },
+      "count": 44
+    },
+    {
+      "at": "03DAA6",
+      "m": 8,
+      "x": 8,
+      "role": "Seed motion falls through on the launch visit.",
+      "notes": {
+        "03DAA8": "Restore saved attribute bits.",
+        "03DAAA": "Subtract acceleration before movement.",
+        "03DAB5": "After movement, test N from velocity minus $F800.",
+        "03DABA": "Clamp excessive descent for the following visit.",
+        "03DABE": "Refresh terrain contacts.",
+        "03DAC6": "Without bit 3, continue to the next contact check.",
+        "03DAC8": "When bit 3 is set, zero both bytes at +$1C and +$1D.",
+        "03DACC": "Join the later contact response."
+      },
+      "count": 17
+    },
+    {
+      "at": "0481C1",
+      "m": 16,
+      "x": 8,
+      "role": "Save the actor context and normalize five input words.",
+      "notes": {
+        "0481C1": "All callers enter M16. Scrambler and the seed enter X8, the Aclanda head enters X16. Save P including caller carry.",
+        "0481C2": "Push the caller direct page separately.",
+        "0481C5": "Force byte indexes. This discards the high bytes of X and Y even for the wide caller.",
+        "0481CA": "Set D to zero. Every following direct-page operand in the service is low WRAM scratch.",
+        "0481CB": "Clear the X and Y sign bytes together.",
+        "0481D0": "Seed the two bytes at $10 with $FFFF. Subsequent angle writes use only the low byte.",
+        "0481D5": "Compute target X minus source X modulo 65536.",
+        "0481D7": "Use N directly. A negative difference records reversal and takes the two's complement magnitude.",
+        "0481DF": "Store the unsigned horizontal distance.",
+        "0481E4": "Compute source Y minus target Y. Negative normally means the target is below.",
+        "0481E9": "BMI tests the sign of the wrapped comparison result, not unsigned carry.",
+        "0481EB": "When N is clear replace the delta with +255. Downward distances are normally left intact.",
+        "0481F1": "Only a negative result after that clamp takes the lower-target branch.",
+        "0481F3": "Increment the word at $13. Its low byte was zero and becomes one. The high byte overlaps the later counter.",
+        "0481F9": "Keep the magnitude before swapping.",
+        "0481FC": "XBA exchanges bytes. A magnitude of 256 becomes 1, unlike a shift by eight.",
+        "048205": "Five logical shifts divide the launch magnitude by 32 and replace the input."
+      },
+      "count": 38
+    },
+    {
+      "at": "048207",
+      "m": 16,
+      "x": 8,
+      "role": "Try row zero, then refine the angle.",
+      "notes": {
+        "048207": "Use M8/X8 for the search state and helper entries.",
+        "048209": "For angle $FF the helper increments the byte and wraps to row zero. It writes both result words.",
+        "04820C": "Compute the trial flight time and the vertical failure word.",
+        "048211": "Failure always enters refinement, without comparing horizontal range.",
+        "048213": "Otherwise compare projected horizontal travel with required distance.",
+        "048216": "If carry is clear, row zero falls short. Retain its components and skip the entire search.",
+        "04821A": "Initial step is sixteen.",
+        "04821E": "Initial angle is 32. The trial therefore reads row 33.",
+        "048220": "Recalculate both trial components.",
+        "048223": "Recalculate the flight counter and vertical failure marker.",
+        "048228": "An impossible upward trial follows the addition branch.",
+        "04822A": "Only possible trials perform the horizontal comparison.",
+        "04822D": "Equality counts as reaching and takes the addition path.",
+        "048232": "Carry clear from the comparison means reduce the angle by this step.",
+        "048234": "Join the common write."
+      },
+      "count": 21
+    },
+    {
+      "at": "048236",
+      "m": 8,
+      "x": 8,
+      "role": "Halve the adjustment and apply the X sign.",
+      "notes": {
+        "048239": "Add the step when the trial reaches or the upward simulation underflows.",
+        "04823B": "Store the updated angle byte.",
+        "04823D": "Halve the step. The five adjustments are 16, 8, 4, 2 and 1.",
+        "048241": "Continue until the step reaches zero.",
+        "048243": "Evaluate the final angle without recomputing time or testing range. The remaining trial scratch may describe the previous angle.",
+        "048248": "A nonnegative horizontal delta skips the negation with M8.",
+        "04824A": "For negative X use M16.",
+        "048252": "Negate the horizontal component only. The caller decides how to interpret the vertical word."
+      },
+      "count": 15
+    },
+    {
+      "at": "048254",
+      "m": 8,
+      "x": 8,
+      "role": "Restore direct page and caller flags.",
+      "notes": {
+        "048254": "PLD is width independent. Its two incoming paths have M8 and M16.",
+        "048255": "Restore saved P, including the incoming carry and both width bits. This does not restore index contents."
+      },
+      "count": 2
+    },
+    {
+      "at": "048256",
+      "m": 16,
+      "x": 8,
+      "role": "Long return after restoring P.",
+      "notes": {
+        "048256": "Return M16/X8 for the dive and seed, M16/X16 for the head. Callers reload result words from scratch."
+      },
+      "count": 1
+    },
+    {
+      "at": "048257",
+      "m": 8,
+      "x": 8,
+      "role": "Horizontal reach test, returning carry.",
+      "notes": {
+        "048259": "Write the low then high byte of trial X speed to the signed 16-bit multiplier input at $211B.",
+        "048263": "Zero the first $211C write. The next byte supplies the signed multiplier.",
+        "048266": "Only the low byte of the time word participates.",
+        "048269": "Read and discard product bits 0..7.",
+        "04826E": "Read product bits 8..23 as a word.",
+        "048271": "Set carry for unsigned projection greater than or equal to the required horizontal distance.",
+        "048273": "Zero branch displacement. Either condition continues at $04:8275.",
+        "048275": "SEP #$20 and RTS preserve comparison carry."
+      },
+      "count": 14
+    },
+    {
+      "at": "048278",
+      "m": 8,
+      "x": 8,
+      "role": "Count vertical steps strictly short of the byte-swapped height.",
+      "notes": {
+        "048278": "Save P. The caller uses the scratch result after return.",
+        "04827D": "Clear the word step counter and the separate impossible marker.",
+        "048283": "Initialize changing speed from the original trial vertical word.",
+        "048289": "Add the current speed to accumulated distance, starting from zero.",
+        "04828B": "Unsigned overflow terminates before counting the step.",
+        "04828F": "Equality or crossing also terminates before increment.",
+        "048291": "Count one more strictly short step.",
+        "048293": "Save accumulated distance while changing the speed.",
+        "048296": "Zero Y sign selects deceleration.",
+        "04829B": "For a lower target add 64 subpixels per update.",
+        "0482A1": "Stop at or above $2000, balancing the push and leaving the impossible word clear.",
+        "0482A5": "Restore the partial distance for the loop.",
+        "0482A6": "Repeat from the carry clear."
+      },
+      "count": 25
+    },
+    {
+      "at": "0482A8",
+      "m": 16,
+      "x": 8,
+      "role": "Decelerating trial for a level or higher target.",
+      "notes": {
+        "0482AB": "Subtract 64 from trial speed.",
+        "0482AE": "Borrow marks the vertical trial impossible. Exact zero remains valid for another iteration.",
+        "0482B0": "Keep the changed speed.",
+        "0482B3": "Restore accumulated distance and repeat."
+      },
+      "count": 7
+    },
+    {
+      "at": "0482B5",
+      "m": 16,
+      "x": 8,
+      "role": "Finish the count and compute the lower-target time.",
+      "notes": {
+        "0482B5": "Only the subtract-underflow path increments this word.",
+        "0482B7": "Discard the pushed distance on either speed-limit exit. A direct crossing enters at $82B8 without a push.",
+        "0482BA": "Supply original vertical speed as the unsigned dividend at $4204.",
+        "0482BF": "Write the divisor 64 to $4206.",
+        "0482C2": "Eight NOPs precede reading the quotient.",
+        "0482CA": "Read the quotient word at $4214.",
+        "0482CD": "Double the truncated quotient.",
+        "0482D0": "A level or higher target subtracts the count instead.",
+        "0482D3": "For a lower target add the count to twice the quotient.",
+        "0482D5": "Replace the counter with the computed time.",
+        "0482D7": "Restore helper-entry M8/X8 and flags."
+      },
+      "count": 22
+    },
+    {
+      "at": "0482D8",
+      "m": 8,
+      "x": 8,
+      "role": "Return from the adding path.",
+      "notes": {
+        "0482D8": "The main loop reloads $1A rather than using this return carry."
+      },
+      "count": 1
+    },
+    {
+      "at": "0482D9",
+      "m": 16,
+      "x": 8,
+      "role": "Compute the level or higher target time.",
+      "notes": {
+        "0482DA": "Subtract the short-step count from twice the quotient modulo 65536.",
+        "0482DC": "Store the resulting time even when the trial is marked impossible.",
+        "0482DE": "Restore P."
+      },
+      "count": 4
+    },
+    {
+      "at": "0482DF",
+      "m": 8,
+      "x": 8,
+      "role": "Return from the subtracting path.",
+      "notes": {
+        "0482DF": "Return with M8/X8."
+      },
+      "count": 1
+    },
+    {
+      "at": "0482E0",
+      "m": 8,
+      "x": 8,
+      "role": "Convert an angle byte to two trial velocity components.",
+      "notes": {
+        "0482E0": "Read only the low angle byte.",
+        "0482E2": "Increment A while still narrow. The initial $FF wraps to zero. Every search angle is biased by one row.",
+        "0482E3": "Widen A and indexes only after that increment.",
+        "0482E5": "Discard the hidden high byte. Two shifts convert the row number to a four-byte displacement.",
+        "0482EA": "X now holds the table displacement, up to $0100.",
+        "0482ED": "At normal DBR $06 fetch the first little-endian Q13 coefficient from $06:B332,X.",
+        "0482F0": "Write low and high bytes to $211B in order.",
+        "0482F9": "Load only the low scale byte. The three callers give 52, 48 and 44.",
+        "0482FE": "Second write to $211C supplies the signed eight-bit multiplier.",
+        "048301": "Discard product low byte.",
+        "048307": "Store product bits 8..15 at $00 and 16..23 at $01.",
+        "04830E": "Fetch the second word from the same four-byte row.",
+        "048317": "Complete the second signed word input.",
+        "04831F": "Multiply by the same scale.",
+        "048322": "Discard the low eight bits again.",
+        "048328": "Store the second component in $02 and $03.",
+        "04832F": "Return M8/X8. X is scratch and row 64 loses its high index byte here."
+      },
+      "count": 34
+    },
+    {
+      "at": "29B1F5",
+      "m": 8,
+      "x": 8,
+      "role": "Aclanda head attack dispatch.",
+      "notes": {
+        "29B1F7": "Use substep +$03 to choose a bank $29 table word."
+      },
+      "count": 2
+    },
+    {
+      "at": "29B204",
+      "m": 8,
+      "x": 8,
+      "role": "Separate short and calculated shots by horizontal distance.",
+      "notes": {
+        "29B206": "Install step two.",
+        "29B20A": "Initialize a script.",
+        "29B210": "If +$0F is nonnegative, wait for another marker.",
+        "29B21B": "Subtract player X from head X and take the word magnitude.",
+        "29B224": "Compare against 64 pixels. The following SEP preserves N.",
+        "29B229": "A nonnegative difference selects step six, including equality.",
+        "29B22D": "Closer targets take step four.",
+        "29B235": "Join the animation advance."
+      },
+      "count": 23
+    },
+    {
+      "at": "29B237",
+      "m": 8,
+      "x": 8,
+      "role": "Select the calculated shot.",
+      "notes": {
+        "29B239": "Install step six and select script $0F.",
+        "29B241": "Advance the head script."
+      },
+      "count": 6
+    },
+    {
+      "at": "29B246",
+      "m": 8,
+      "x": 8,
+      "role": "Short shot allocation.",
+      "notes": {
+        "29B248": "Wait on the marker.",
+        "29B24A": "Either allocator exit returns at M8/X16."
+      },
+      "count": 3
+    },
+    {
+      "at": "29B24E",
+      "m": 8,
+      "x": 16,
+      "role": "Same projectile subtype with no solver.",
+      "notes": {
+        "29B24E": "On failure skip all record writes.",
+        "29B255": "Set projectile ID $29 and parameter four.",
+        "29B26C": "Bit 6 of +$11 chooses a fixed -$0400 with X offset +7 or +$0400 with offset -7.",
+        "29B274": "Write the fixed speed directly.",
+        "29B277": "Clear the upward velocity word.",
+        "29B287": "Place the child 44 pixels above the head.",
+        "29B28C": "Both success and failure restore byte indexes.",
+        "29B290": "Advance to step eight.",
+        "29B298": "Advance the script."
+      },
+      "count": 33
+    },
+    {
+      "at": "29B29D",
+      "m": 8,
+      "x": 8,
+      "role": "Long shot requires both a marker and a free record.",
+      "notes": {
+        "29B29F": "Skip allocation unless the +$0F sign bit is set.",
+        "29B2A1": "Allocate a projectile. Either result returns with byte A and word indexes."
+      },
+      "count": 3
+    },
+    {
+      "at": "29B2A5",
+      "m": 8,
+      "x": 16,
+      "role": "Aclanda long shot saves the 16-bit child address across the solver.",
+      "notes": {
+        "29B2A5": "On failure skip the call, child writes and control request.",
+        "29B2A7": "Activate the free record and write ID $29, subtype four.",
+        "29B2B6": "Copy parent attributes.",
+        "29B2B9": "Widen A. The allocator already widened X and Y.",
+        "29B2BE": "Set target X and Y from the player.",
+        "29B2CC": "BIT on the word at +$10 uses +$11 bit 6 for V. Clear uses +10, set uses -10.",
+        "29B2D5": "Use the same integer X for the child and solver origin.",
+        "29B2E1": "Do likewise for parent Y minus 51.",
+        "29B2EA": "Magnitude $0580 gives scale 44.",
+        "29B2ED": "Save the word pointer. The solver can truncate and replace X.",
+        "29B2EE": "Call at M16/X16. PLP restores widths before PLX.",
+        "29B2F2": "Recover the allocated record.",
+        "29B2F6": "Store signed horizontal velocity.",
+        "29B2FC": "Store the second component unchanged as upward velocity.",
+        "29B303": "Submit control request $13 only after a successful spawn.",
+        "29B307": "Restore byte indexes on the failed and successful paths.",
+        "29B30B": "Both select completion step eight.",
+        "29B313": "Advance the head script."
+      },
+      "count": 46
+    },
+    {
+      "at": "29CA69",
+      "m": 8,
+      "x": 8,
+      "role": "Aclanda projectile parameter dispatch.",
+      "notes": {
+        "29CA6B": "Use +$0B as an unscaled byte offset. Both head shots select four."
+      },
+      "count": 2
+    },
+    {
+      "at": "29CC70",
+      "m": 8,
+      "x": 8,
+      "role": "Head shot routine dispatch.",
+      "notes": {
+        "29CC72": "Choose initialization or movement by the independent state byte at +$01."
+      },
+      "count": 2
+    },
+    {
+      "at": "29CC7F",
+      "m": 8,
+      "x": 8,
+      "role": "Preserve both incoming velocities.",
+      "notes": {
+        "29CC81": "Select routine two. Neither incoming velocity is initialized again here.",
+        "29CC91": "Retain the upper two attribute bits.",
+        "29CC9D": "Initialize damage and the receiver byte to two.",
+        "29CCAA": "Install the collision word.",
+        "29CCB0": "Set acceleration $40.",
+        "29CCB8": "Initialize the script and fall through immediately."
+      },
+      "count": 27
+    },
+    {
+      "at": "29CCBC",
+      "m": 8,
+      "x": 8,
+      "role": "Apply gravity on the first admitted projectile visit.",
+      "notes": {
+        "29CCBC": "Subtract 64 from upward velocity before moving.",
+        "29CCC0": "Check contact, then advance the script.",
+        "29CCC8": "Test the retention window.",
+        "29CCCC": "Carry set selects release.",
+        "29CCCE": "Otherwise delegate presentation."
+      },
+      "count": 6
+    },
+    {
+      "at": "29CCD2",
+      "m": 8,
+      "x": 8,
+      "role": "Release the projectile.",
+      "notes": {
+        "29CCD2": "Tail jump to the common cleanup."
+      },
+      "count": 1
+    },
+    {
+      "at": "80D1AA",
+      "m": 8,
+      "x": 8,
+      "role": "Common projectile dispatch in the bank $80 mirror.",
+      "notes": {
+        "80D1AE": "Save the prior coordinate words on ordinary passes.",
+        "80D1B4": "The status-qualified restricted entry skips that snapshot. Both use M8/X8 for dispatch.",
+        "80D1BA": "Read the projectile ID and double it.",
+        "80D1BE": "Jump through the program-bank directory. Bank $00 maps the same ROM here."
+      },
+      "count": 12
+    },
+    {
+      "at": "80FAE8",
+      "m": 8,
+      "x": 8,
+      "role": "Projectile $10 bridge.",
+      "notes": {
+        "80FAE8": "Long call at M8/X8 with D selecting the allocated record.",
+        "80FAEC": "Resume the projectile loop after RTL."
+      },
+      "count": 2
+    },
+    {
+      "at": "80FB65",
+      "m": 8,
+      "x": 8,
+      "role": "Projectile $29 bridge.",
+      "notes": {
+        "80FB65": "Long call at M8/X8 with D selecting the allocated record.",
+        "80FB69": "Resume the projectile loop after RTL."
+      },
+      "count": 2
+    }
+  ],
+  "fields": [
+    {
+      "base": "Solver scratch, D=$0000",
+      "offset": "+$00",
+      "size": 2,
+      "meaning": "Input target integer X. Replaced by trial X speed, then signed horizontal launch velocity in units of 1/256 pixel per update. Reload it after RTL.",
+      "refs": [
+        "02B301",
+        "03DA64",
+        "29B2BE",
+        "0481D2",
+        "048307",
+        "04830C",
+        "048252",
+        "02B31E",
+        "03DA81",
+        "29B2F3"
+      ]
+    },
+    {
+      "base": "Solver scratch, D=$0000",
+      "offset": "+$02",
+      "size": 2,
+      "meaning": "Input target integer Y. Replaced by the vertical coefficient product shifted right eight. The two projectiles treat the result as upward speed. The dive negates it.",
+      "refs": [
+        "02B307",
+        "03DA6A",
+        "29B2C4",
+        "0481E4",
+        "048328",
+        "04832D",
+        "02B323",
+        "03DA86",
+        "29B2F9"
+      ]
+    },
+    {
+      "base": "Solver scratch, D=$0000",
+      "offset": "+$04",
+      "size": 2,
+      "meaning": "Source integer X. Aclanda uses the displaced projectile position and the others use their own current X.",
+      "refs": [
+        "02B30C",
+        "03DA6F",
+        "29B2D8",
+        "0481D5"
+      ]
+    },
+    {
+      "base": "Solver scratch, D=$0000",
+      "offset": "+$06",
+      "size": 2,
+      "meaning": "Source integer Y. The head subtracts 51 pixels from its own coordinate before passing it.",
+      "refs": [
+        "02B311",
+        "03DA74",
+        "29B2E4",
+        "0481E1"
+      ]
+    },
+    {
+      "base": "Solver scratch, D=$0000",
+      "offset": "+$08",
+      "size": 2,
+      "meaning": "Launch magnitude in 8.8 units. The solver replaces it with an unsigned word shifted right five, then uses the low byte as the signed hardware scale.",
+      "refs": [
+        "02B317",
+        "03DA7A",
+        "29B2EA",
+        "0481FE",
+        "048205",
+        "0482F9",
+        "04831A"
+      ]
+    },
+    {
+      "base": "Solver scratch, D=$0000",
+      "offset": "+$0A",
+      "size": 2,
+      "meaning": "Unsigned magnitude of the wrapped target X minus source X. Compared against the upper sixteen bits of the horizontal projection.",
+      "refs": [
+        "0481DF",
+        "048271"
+      ]
+    },
+    {
+      "base": "Solver scratch, D=$0000",
+      "offset": "+$0C",
+      "size": 2,
+      "meaning": "Magnitude of the adjusted signed vertical difference before XBA. The comparison with $0100 uses N, so the clamp includes the wrap behavior of a word subtraction.",
+      "refs": [
+        "0481E6",
+        "0481E9",
+        "0481EB",
+        "0481F9"
+      ]
+    },
+    {
+      "base": "Solver scratch, D=$0000",
+      "offset": "+$0E",
+      "size": 2,
+      "meaning": "Byte-swapped vertical threshold. For magnitude $0100 the threshold is $0001. Equality ends the vertical count without an increment.",
+      "refs": [
+        "0481FB",
+        "0481FC",
+        "04828D",
+        "04828F"
+      ]
+    },
+    {
+      "base": "Solver scratch, D=$0000",
+      "offset": "+$10",
+      "size": 2,
+      "meaning": "Initial $FFFF. Only the low angle byte is subsequently read or written. Row = (angle + 1) & $FF. The fallback uses byte $FF, and five signed adjustments to 32 give an odd final byte from 1 to 63.",
+      "refs": [
+        "0481D0",
+        "04821E",
+        "04823B",
+        "0482E0",
+        "0482E2",
+        "0482E5"
+      ]
+    },
+    {
+      "base": "Solver scratch, D=$0000",
+      "offset": "+$12",
+      "size": 1,
+      "meaning": "Horizontal reversal flag. Only a negative target-minus-source X increments it. The final sign pass reads this byte at M8.",
+      "refs": [
+        "0481CB",
+        "0481D9",
+        "048246",
+        "048248"
+      ]
+    },
+    {
+      "base": "Solver scratch, D=$0000",
+      "offset": "+$13",
+      "size": 1,
+      "meaning": "Negative vertical-difference flag. The word increment overlaps +$14, but the low byte began at zero and each new flight trial clears +$14.",
+      "refs": [
+        "0481CB",
+        "0481F3",
+        "048294",
+        "0482CE"
+      ]
+    },
+    {
+      "base": "Solver scratch, D=$0000",
+      "offset": "+$14",
+      "size": 2,
+      "meaning": "Count of steps strictly below threshold, replaced by twice floor(vertical speed / 64) plus the count for lower targets or minus it otherwise. Projection reads the signed low byte only.",
+      "refs": [
+        "04827D",
+        "048291",
+        "0482D3",
+        "0482D5",
+        "0482DA",
+        "0482DC",
+        "048261"
+      ]
+    },
+    {
+      "base": "Solver scratch, D=$0000",
+      "offset": "+$16",
+      "size": 2,
+      "meaning": "Changing trial vertical speed. It starts at the pair value and changes by 64 per counted step. The original vertical component remains in +$02 for division.",
+      "refs": [
+        "048283",
+        "048289",
+        "0482A3",
+        "0482B0",
+        "0482B8"
+      ]
+    },
+    {
+      "base": "Solver scratch, D=$0000",
+      "offset": "+$18",
+      "size": 1,
+      "meaning": "Search adjustment. Sixteen is shifted to eight, four, two, one and finally zero. A fallback bypass can leave this byte uninitialized.",
+      "refs": [
+        "04821A",
+        "048232",
+        "048239",
+        "04823D",
+        "048241"
+      ]
+    },
+    {
+      "base": "Solver scratch, D=$0000",
+      "offset": "+$1A",
+      "size": 2,
+      "meaning": "Vertical impossibility marker cleared on every time trial. An upward subtraction borrow increments the word. The caller tests only the low byte before deciding whether to compare range.",
+      "refs": [
+        "04827F",
+        "0482B5",
+        "04820F",
+        "048226"
+      ]
+    },
+    {
+      "base": "ROM bank $06",
+      "offset": "$B332",
+      "size": 260,
+      "meaning": "Sixty-five rows of four bytes, each holding little-endian horizontal and vertical Q13 words. The absolute indexed reads use DBR. No ROM pointer is stored in the table itself.",
+      "refs": [
+        "00803B",
+        "0482E9",
+        "0482ED",
+        "0482F3",
+        "04830E",
+        "048314"
+      ]
+    },
+    {
+      "base": "Hardware registers",
+      "offset": "$211B",
+      "size": 2,
+      "meaning": "Signed word input at $211B supplied by two byte writes, then a signed byte multiplier through the final $211C write. Both velocity generation and the horizontal comparison use this sequence.",
+      "refs": [
+        "048259",
+        "04825E",
+        "048266",
+        "0482F0",
+        "0482F6",
+        "0482FE",
+        "048311",
+        "048317",
+        "04831F"
+      ]
+    },
+    {
+      "base": "Hardware registers",
+      "offset": "$2134",
+      "size": 3,
+      "meaning": "Read low product byte then retain bits 8 through 23. The reach test reads the upper two bytes together. The component writer reads them separately.",
+      "refs": [
+        "048269",
+        "04826E",
+        "048301",
+        "048304",
+        "048309",
+        "048322",
+        "048325",
+        "04832A"
+      ]
+    },
+    {
+      "base": "Hardware registers",
+      "offset": "$4204",
+      "size": 3,
+      "meaning": "Write the unsigned vertical speed word to $4204 and the byte divisor $40 to $4206. Eight NOPs precede the quotient read at $4214.",
+      "refs": [
+        "0482BA",
+        "0482BF",
+        "0482C2",
+        "0482CA"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$09DD",
+      "size": 2,
+      "meaning": "Player integer X. All three paths copy it before computing the horizontal difference. The head also uses it earlier to decide whether to calculate a trajectory.",
+      "refs": [
+        "02B2FE",
+        "03DA61",
+        "29B2BB",
+        "29B21B"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$09E0",
+      "size": 2,
+      "meaning": "Player integer Y sampled as the target for all three calls.",
+      "refs": [
+        "02B304",
+        "03DA67",
+        "29B2C1"
+      ]
+    },
+    {
+      "base": "Actor or projectile at D",
+      "offset": "+$04",
+      "size": 3,
+      "meaning": "Horizontal fixed-point position with fraction first. The solver sees only the integer word at +$05. The motion code propagates carry to +$06.",
+      "refs": [
+        "02B30A",
+        "03DA6D",
+        "29B2D5",
+        "00D9B2",
+        "00D9B6",
+        "00D9C3"
+      ]
+    },
+    {
+      "base": "Actor or projectile at D",
+      "offset": "+$07",
+      "size": 3,
+      "meaning": "Vertical fixed-point position with fraction first and integer word at +$08. Positive upward speed decreases the stored coordinate.",
+      "refs": [
+        "02B30F",
+        "03DA72",
+        "29B2E1",
+        "00D9C8",
+        "00D9CC",
+        "00D9DF"
+      ]
+    },
+    {
+      "base": "Actor or projectile at D",
+      "offset": "+$1A",
+      "size": 2,
+      "meaning": "Signed horizontal velocity. The head writes through the allocated X pointer. The dive can reverse the word immediately after solving. This field is separate from the solver marker at absolute $001A.",
+      "refs": [
+        "02B321",
+        "03DA84",
+        "29B2F6",
+        "02B5CB",
+        "00D9B4"
+      ]
+    },
+    {
+      "base": "Actor or projectile at D",
+      "offset": "+$1C",
+      "size": 2,
+      "meaning": "Upward velocity in signed subpixels per update. The head and seed retain the positive component. Scrambler negates it before adding acceleration on the following motion visit.",
+      "refs": [
+        "02B32A",
+        "03DA89",
+        "29B2FC",
+        "00D99C",
+        "00D9AB",
+        "00D9CA"
+      ]
+    },
+    {
+      "base": "Actor or projectile at D",
+      "offset": "+$1E",
+      "size": 1,
+      "meaning": "Unsigned acceleration of 64 for all three consumers. This runtime field is separate from the solver constants.",
+      "refs": [
+        "02B335",
+        "03DA9E",
+        "29CCB0",
+        "00D993",
+        "00D9A6"
+      ]
+    },
+    {
+      "base": "Scrambler",
+      "offset": "+$31",
+      "size": 2,
+      "meaning": "Horizontal tether anchor. Outside the half-open range [-384,384) only outward velocities reverse. An offset of exactly -384 still permits leftward motion.",
+      "refs": [
+        "02B5AD",
+        "02B5B1",
+        "02B5B4",
+        "02B5BC",
+        "02B5BF",
+        "02B5CB"
+      ]
+    },
+    {
+      "base": "Aclanda head",
+      "offset": "+$03",
+      "size": 1,
+      "meaning": "Attack substep. Four requests a fixed shot and six a calculated shot. Both progress to eight after the marker even when no projectile slot is free.",
+      "refs": [
+        "29B1F5",
+        "29B22D",
+        "29B239",
+        "29B290",
+        "29B30B"
+      ]
+    },
+    {
+      "base": "Projectile at X=$1318+$40*i, i=0..7",
+      "offset": "+$0A",
+      "size": 2,
+      "meaning": "Adjacent ID and subtype bytes. Both Aclanda launch paths write $29 and $04. The allocation path sets initial speeds, and the shared initial routine preserves them.",
+      "refs": [
+        "29B255",
+        "29B25A",
+        "29B2AC",
+        "29B2B1",
+        "80D1BA",
+        "29CA69",
+        "29CCBC"
+      ]
+    }
+  ],
+  "pointers": [
+    {
+      "at": "04820A",
+      "width": 2,
+      "bank": "04",
+      "target": "0482E0",
+      "use": "048209",
+      "meaning": "Initial direction."
+    },
+    {
+      "at": "04820D",
+      "width": 2,
+      "bank": "04",
+      "target": "048278",
+      "use": "04820C",
+      "meaning": "Initial vertical count."
+    },
+    {
+      "at": "048214",
+      "width": 2,
+      "bank": "04",
+      "target": "048257",
+      "use": "048213",
+      "meaning": "Initial reach comparison."
+    },
+    {
+      "at": "048221",
+      "width": 2,
+      "bank": "04",
+      "target": "0482E0",
+      "use": "048220",
+      "meaning": "Search trial pair."
+    },
+    {
+      "at": "048224",
+      "width": 2,
+      "bank": "04",
+      "target": "048278",
+      "use": "048223",
+      "meaning": "Search vertical count."
+    },
+    {
+      "at": "04822B",
+      "width": 2,
+      "bank": "04",
+      "target": "048257",
+      "use": "04822A",
+      "meaning": "Search reach comparison."
+    },
+    {
+      "at": "048244",
+      "width": 2,
+      "bank": "04",
+      "target": "0482E0",
+      "use": "048243",
+      "meaning": "Final pair only."
+    },
+    {
+      "at": "02B2DF",
+      "width": 2,
+      "bank": "02",
+      "target": "02B2E5",
+      "use": "02B2DC",
+      "meaning": "Prepare."
+    },
+    {
+      "at": "02B2E1",
+      "width": 2,
+      "bank": "02",
+      "target": "02B2F4",
+      "use": "02B2DC",
+      "meaning": "Hover and aim."
+    },
+    {
+      "at": "02B2E3",
+      "width": 2,
+      "bank": "02",
+      "target": "02B33E",
+      "use": "02B2DC",
+      "meaning": "Integrate and test."
+    },
+    {
+      "at": "02B564",
+      "width": 2,
+      "bank": "02",
+      "target": "02B568",
+      "use": "02B55F",
+      "meaning": "Initialize the hover."
+    },
+    {
+      "at": "02B566",
+      "width": 2,
+      "bank": "02",
+      "target": "02B57A",
+      "use": "02B55F",
+      "meaning": "Continuing hover."
+    },
+    {
+      "at": "02B2F5",
+      "width": 2,
+      "bank": "02",
+      "target": "02B558",
+      "use": "02B2F4",
+      "meaning": "Save widths through hover."
+    },
+    {
+      "at": "02B31B",
+      "width": 3,
+      "bank": "04",
+      "target": "0481C1",
+      "use": "02B31A",
+      "meaning": "Scrambler launch, M16/X8."
+    },
+    {
+      "at": "02B32F",
+      "width": 2,
+      "bank": "02",
+      "target": "02B5A8",
+      "use": "02B32E",
+      "meaning": "Apply tether before motion."
+    },
+    {
+      "at": "02B341",
+      "width": 3,
+      "bank": "00",
+      "target": "00D9A0",
+      "use": "02B340",
+      "meaning": "Add acceleration before integrating."
+    },
+    {
+      "at": "02B5A4",
+      "width": 3,
+      "bank": "00",
+      "target": "00D9AF",
+      "use": "02B5A3",
+      "meaning": "Hover velocity only."
+    },
+    {
+      "at": "29B1FA",
+      "width": 2,
+      "bank": "29",
+      "target": "29B204",
+      "use": "29B1F7",
+      "meaning": "Begin attack."
+    },
+    {
+      "at": "29B1FC",
+      "width": 2,
+      "bank": "29",
+      "target": "29B20E",
+      "use": "29B1F7",
+      "meaning": "Classify range."
+    },
+    {
+      "at": "29B1FE",
+      "width": 2,
+      "bank": "29",
+      "target": "29B246",
+      "use": "29B1F7",
+      "meaning": "Short shot."
+    },
+    {
+      "at": "29B200",
+      "width": 2,
+      "bank": "29",
+      "target": "29B29D",
+      "use": "29B1F7",
+      "meaning": "Long shot."
+    },
+    {
+      "at": "29B24B",
+      "width": 3,
+      "bank": "00",
+      "target": "00DB1C",
+      "use": "29B24A",
+      "meaning": "Free slot for the fixed-speed shot."
+    },
+    {
+      "at": "29B2A2",
+      "width": 3,
+      "bank": "00",
+      "target": "00DB1C",
+      "use": "29B2A1",
+      "meaning": "Free slot for the calculated shot."
+    },
+    {
+      "at": "29B2EF",
+      "width": 3,
+      "bank": "04",
+      "target": "0481C1",
+      "use": "29B2EE",
+      "meaning": "Aclanda long shot, M16/X16."
+    },
+    {
+      "at": "80FA57",
+      "width": 2,
+      "bank": "80",
+      "target": "80FAE8",
+      "use": "80D1BE",
+      "meaning": "Projectile ID $10 in the bank $80 directory."
+    },
+    {
+      "at": "80FAE9",
+      "width": 3,
+      "bank": "03",
+      "target": "03D5C9",
+      "use": "80FAE8",
+      "meaning": "Projectile $10 subtype handler."
+    },
+    {
+      "at": "80FA89",
+      "width": 2,
+      "bank": "80",
+      "target": "80FB65",
+      "use": "80D1BE",
+      "meaning": "Projectile ID $29 in the bank $80 directory."
+    },
+    {
+      "at": "80FB66",
+      "width": 3,
+      "bank": "29",
+      "target": "29CA69",
+      "use": "80FB65",
+      "meaning": "Projectile $29 subtype handler."
+    },
+    {
+      "at": "29CA72",
+      "width": 2,
+      "bank": "29",
+      "target": "29CC70",
+      "use": "29CA6B",
+      "meaning": "Both short and long head shots use parameter four."
+    },
+    {
+      "at": "29CC7B",
+      "width": 2,
+      "bank": "29",
+      "target": "29CC7F",
+      "use": "29CC72",
+      "meaning": "Initialize without overwriting velocity."
+    },
+    {
+      "at": "29CC7D",
+      "width": 2,
+      "bank": "29",
+      "target": "29CCBC",
+      "use": "29CC72",
+      "meaning": "Active head shot."
+    },
+    {
+      "at": "29CCBD",
+      "width": 3,
+      "bank": "00",
+      "target": "00D98D",
+      "use": "29CCBC",
+      "meaning": "Subtract acceleration before integrating."
+    },
+    {
+      "at": "03D5D7",
+      "width": 2,
+      "bank": "03",
+      "target": "03DA27",
+      "use": "03D5CB",
+      "meaning": "Seed subtype eight."
+    },
+    {
+      "at": "03DA33",
+      "width": 2,
+      "bank": "03",
+      "target": "03DA3B",
+      "use": "03DA2D",
+      "meaning": "Seed initialization."
+    },
+    {
+      "at": "03DA35",
+      "width": 2,
+      "bank": "03",
+      "target": "03DAA6",
+      "use": "03DA2D",
+      "meaning": "Seed flight."
+    },
+    {
+      "at": "03DA7E",
+      "width": 3,
+      "bank": "04",
+      "target": "0481C1",
+      "use": "03DA7D",
+      "meaning": "Wire Sponge seed, M16/X8."
+    },
+    {
+      "at": "03DAAB",
+      "width": 3,
+      "bank": "00",
+      "target": "00D98D",
+      "use": "03DAAA",
+      "meaning": "Subtract acceleration before the first move."
+    }
+  ],
+  "gaps": [
+    "The comparisons used independent integer arithmetic on the supplied ROM words and existing fixture inputs. They did not execute the console, build XSharp or run its tests. The reviewed 369 solver bytes and 260 coefficient bytes matched the two SHA-256 checks in X2WireSpongeProjectileTests. The comparisons assume the ordinary DBR $06, binary arithmetic and valid hardware multiply/divide results.",
+    "At zero horizontal and vertical distance the checked rows are 0, 33, 49, 57, 61 and 63 before the final row 64. Native arithmetic returns (0,1536) for the seed and (0,1664) for the untethered dive in subpixels per update before acceleration. The two inline tests expect (18,1535) and (20,1663). At seed displacement (100,90), native row 40 gives (445,1469), versus the host expectation (463,1464). Keeping the fallback at zero but omitting the increment on all search and final lookups reproduces all fifteen inline expectations.",
+    "All 130 coefficient words agreed with AclandaAimData and the two other helpers truncated trigonometric pairs. MovementUtil.GetObliqueLaunchVelocity uses the incremented index, returns engine Y downward and is converted back by AclandaProjectileControl. The two local Aim functions also use wider host arithmetic for some distance operations. Extreme wrapping, terrain interactions and visual trajectory consequences were not tested."
+  ]
+}

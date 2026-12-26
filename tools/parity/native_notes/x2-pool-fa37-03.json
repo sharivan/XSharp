@@ -1,0 +1,1297 @@
+{
+  "id": "x2-pool-fa37-03",
+  "game": "X2",
+  "title": "Hanged Reploid surviving-head projectile, hostile ID $03",
+  "summary": "USA X2. ID $03 in the $FA37 hostile-shot pool has no direct stage family. The identified source is the surviving head of type 3 ID $11, Hanged Reploid. Its 15 extracted parent placements are all subtype zero in stage 01. Body damage after earlier region misses selects parent action 8. The head updates its facing while watching, arms at horizontal distance below 48 and requests a shot for firing flags with bit 6 set and bit 7 clear. The normal shot pass precedes the actor pass, so a new shot cannot run in that earlier pass. Initialization offsets the copied position by (+/-5,-5), then flight moves (+/-1,+2) pixels per unblocked motion call. Terrain impact replaces the descriptor and sequence without a flight step. The new impact sequence ticks on that same visit. Subsequent impact contact needs a positive flag byte. A negative flag or failure of the wide camera check selects primary 4, with slot release on a later dispatch. Bank $80 is the program mirror of $00 here. Descriptor tables use the normal DBR $06.",
+  "sources": [
+    "docs/parity/native-code/x2/x2-actor-cannon-driver.md",
+    "docs/parity/native-code/x2/x2-service-00d98d.md",
+    "docs/parity/native-code/x2/x2-service-00d834.md",
+    "docs/parity/native-code/x2/x2-service-08c690.md",
+    "docs/parity/native-code/x2/x2-actor-hanged-reploid.md",
+    "docs/parity/native-code/x2/x2-service-08d865.md",
+    "docs/enemies/native/hanged-reploid-source.json",
+    "XSharp.Enemies.X2/Enemies/Functional/HangedReploidMotion.cs",
+    "XSharp.Enemies.X2/Enemies/Functional/HangedReploidProjectile.cs",
+    "XSharp.Enemies.X2/X2ActorDispatcher.cs",
+    "XSharp.Tests/HangedReploidDamageTests.cs"
+  ],
+  "blocks": [
+    {
+      "at": "80CECA",
+      "count": 4,
+      "role": "Choose the projectile pass before visiting type 0 slots and actors.",
+      "m": 8,
+      "x": 8,
+      "notes": {
+        "80CECD": "Zero uses the ordinary pass.",
+        "80CECF": "Nonzero starts with restricted dispatch."
+      }
+    },
+    {
+      "at": "80CED4",
+      "count": 5,
+      "role": "Ordinary projectile pass and type 0 choice.",
+      "m": 8,
+      "x": 8,
+      "notes": {
+        "80CED4": "This pass finishes before the type 3 parent can publish a new projectile.",
+        "80CEDA": "Continue to either type 0 loop."
+      }
+    },
+    {
+      "at": "80CEE1",
+      "count": 5,
+      "role": "Check the actor-pass mode after type 0.",
+      "m": 8,
+      "x": 8,
+      "notes": {
+        "80CEE7": "Zero allows ordinary actor logic."
+      }
+    },
+    {
+      "at": "80CEEE",
+      "count": 1,
+      "role": "Ordinary type 3 pass.",
+      "m": 8,
+      "x": 8,
+      "notes": {
+        "80CEEE": "The emitting actor is visited in this later pool."
+      }
+    },
+    {
+      "at": "80D1C1",
+      "count": 7,
+      "role": "Begin the ordinary actor scan.",
+      "m": 8,
+      "x": 8,
+      "notes": {
+        "80D1C6": "D starts at $0D18.",
+        "80D1CD": "Save actor coordinates before dispatch."
+      }
+    },
+    {
+      "at": "80D211",
+      "count": 12,
+      "role": "Use the parent table separately from the child table.",
+      "m": 8,
+      "x": 8,
+      "notes": {
+        "80D221": "Type 3 ID $11 belongs to the emitter.",
+        "80D225": "Its local word is $80:FBB0."
+      }
+    },
+    {
+      "at": "80FCB3",
+      "count": 2,
+      "role": "Type 3 ID $11 bridge.",
+      "m": 8,
+      "x": 8,
+      "notes": {
+        "80FCB3": "Enter the Hanged Reploid actor in bank $01."
+      }
+    },
+    {
+      "at": "01BDE2",
+      "count": 2,
+      "role": "Parent primary dispatch.",
+      "m": 8,
+      "x": 8,
+      "notes": {
+        "01BDE4": "Offset 2 selects the active parent."
+      }
+    },
+    {
+      "at": "01BE21",
+      "count": 9,
+      "role": "Parent action order.",
+      "m": 8,
+      "x": 8,
+      "notes": {
+        "01BE28": "Read the parent's even action offset.",
+        "01BE2A": "Entry $08 is the surviving head.",
+        "01BE2D": "Tick the parent sequence after the action, so the emitter tests the previous flags."
+      }
+    },
+    {
+      "at": "01BEE4",
+      "count": 4,
+      "role": "Begin the hanging actor's ordered region tests.",
+      "m": 8,
+      "x": 16,
+      "notes": {
+        "01BEE6": "Set HP to 1 before the receiver passes.",
+        "01BEEA": "First test the support. Entry has X16 and this helper returns X8."
+      }
+    },
+    {
+      "at": "01BEED",
+      "count": 7,
+      "role": "Select the surviving head only after earlier regions miss.",
+      "m": 8,
+      "x": 8,
+      "notes": {
+        "01BEED": "A support result diverts to the intact response.",
+        "01BEF4": "A head result selects the torso response.",
+        "01BEFB": "A body result selects the surviving head."
+      }
+    },
+    {
+      "at": "01BF35",
+      "count": 4,
+      "role": "Set the parent action.",
+      "m": 8,
+      "x": 8,
+      "notes": {
+        "01BF37": "Write action 8 and reset the nested step."
+      }
+    },
+    {
+      "at": "01C0EE",
+      "count": 2,
+      "role": "Dispatch surviving-head steps.",
+      "m": 8,
+      "x": 8,
+      "notes": {
+        "01C0F0": "The seven local word entries include step 6 for facing and step 8 for firing."
+      }
+    },
+    {
+      "at": "01C186",
+      "count": 4,
+      "role": "Check the surviving head before choosing a direction.",
+      "m": 8,
+      "x": 8,
+      "notes": {
+        "01C18A": "Poll descriptor index 2.",
+        "01C18D": "Only a zero result proceeds to facing. A hit enters the defeat path."
+      }
+    },
+    {
+      "at": "01C1A3",
+      "count": 24,
+      "role": "Face the player and arm sequence 8 inside the horizontal threshold.",
+      "m": 8,
+      "x": 8,
+      "notes": {
+        "01C1A5": "Default to left.",
+        "01C1B0": "If the parent is at or right of player X, keep bit 6 clear. Equality faces left.",
+        "01C1B4": "Set bit 6 for a parent left of the player.",
+        "01C1C4": "Compare the magnitude of the signed X difference to 48 pixels.",
+        "01C1C9": "Distance 48 is already outside.",
+        "01C1D3": "Set step 8. The firing path reuses this facing."
+      }
+    },
+    {
+      "at": "01C1D6",
+      "count": 11,
+      "role": "Check for a head hit before reading the firing flags.",
+      "m": 8,
+      "x": 8,
+      "notes": {
+        "01C1DB": "A zero result reaches the flag test.",
+        "01C1DD": "Otherwise release the support and start the defeat response."
+      }
+    },
+    {
+      "at": "01C1F1",
+      "count": 5,
+      "role": "Use the pre-tick sequence flags to request a shot.",
+      "m": 8,
+      "x": 8,
+      "notes": {
+        "01C1F3": "Bit 7 has priority and restores the facing step.",
+        "01C1F7": "With bit 7 clear, bit 6 requests one allocation. No local edge latch is tested."
+      }
+    },
+    {
+      "at": "01C1FA",
+      "count": 5,
+      "role": "Allocate one shot and handle exhaustion.",
+      "m": 8,
+      "x": 8,
+      "notes": {
+        "01C1FC": "The eight-slot search returns Z set on success.",
+        "01C202": "Failure restores X8 and returns before any shot writes. This path queues no retry."
+      }
+    },
+    {
+      "at": "01C205",
+      "count": 21,
+      "role": "Publish the independent shot.",
+      "m": 8,
+      "x": 16,
+      "notes": {
+        "01C207": "Positive active byte.",
+        "01C20C": "Shot ID $03.",
+        "01C216": "Copy only the integer Y and X words. Fraction bytes +$07 and +$04 are not written.",
+        "01C220": "Memory BIT moves parent attribute bit 6 to V.",
+        "01C226": "Store a one-byte direction of 1 only if bit 6 was set.",
+        "01C230": "Copy the resource byte and explicitly zero the primary state.",
+        "01C236": "Successful publication leaves X16. The following parent tests normalize index width."
+      }
+    },
+    {
+      "at": "01C237",
+      "count": 5,
+      "role": "Return to watching when the current script ends.",
+      "m": 8,
+      "x": 8,
+      "notes": {
+        "01C239": "Select sequence 6.",
+        "01C23F": "Set step 6 before the parent common tail."
+      }
+    },
+    {
+      "at": "01C298",
+      "count": 9,
+      "role": "Resolve a parent receiver and call the weapon test.",
+      "m": 8,
+      "x": 8,
+      "notes": {
+        "01C29E": "DBR $06. A is a byte displacement into the four-word descriptor list.",
+        "01C2A5": "The parent branches on the resulting zero flag.",
+        "01C2A9": "Narrow both register widths without changing Z."
+      }
+    },
+    {
+      "at": "01C0F3",
+      "count": 5,
+      "role": "Resume the firing step with the parent slot selected.",
+      "m": 8,
+      "x": 16,
+      "notes": {
+        "01C0F3": "Shown after a successful shot, with X16. Other steps can return X8. The following instructions are independent of index width.",
+        "01C0F7": "Firing leaves step 8, below the threshold.",
+        "01C0FB": "The support test normalizes both widths to bytes. Parent receiver work can still change the next step."
+      }
+    },
+    {
+      "at": "01C0FE",
+      "count": 10,
+      "role": "Complete the parent receiver tests after a child request.",
+      "m": 8,
+      "x": 8,
+      "notes": {
+        "01C0FE": "A post-step support hit branches to $C114.",
+        "01C105": "A head hit takes the alternate path at $C126.",
+        "01C10F": "The parent's player-contact pass is separate from that of its shot."
+      }
+    },
+    {
+      "at": "00DB1C",
+      "count": 13,
+      "role": "Search the projectile array in ascending address order.",
+      "m": 8,
+      "x": 16,
+      "notes": {
+        "00DB21": "Read a word. Both +$00 and +$01 must be zero.",
+        "00DB24": "A free header branches to the common success return.",
+        "00DB2C": "Eight attempts with a stride of $40.",
+        "00DB33": "Return 1 with Z clear on exhaustion."
+      }
+    },
+    {
+      "at": "00DAFF",
+      "count": 2,
+      "role": "Successful slot search.",
+      "m": 16,
+      "x": 16,
+      "notes": {
+        "00DAFF": "Set Z while narrowing A. Keep X16 as the slot address."
+      }
+    },
+    {
+      "at": "80D15A",
+      "count": 16,
+      "role": "Ordinary hostile projectile traversal.",
+      "m": 8,
+      "x": 8,
+      "notes": {
+        "80D15C": "Start D at the first of eight $40-byte records.",
+        "80D164": "Any occupied record enters the dispatcher on this path.",
+        "80D16C": "A change to $1F26 can switch traversal within the pass.",
+        "80D174": "Stop before $1518."
+      }
+    },
+    {
+      "at": "80D17C",
+      "count": 9,
+      "role": "Restricted traversal.",
+      "m": 8,
+      "x": 8,
+      "notes": {
+        "80D188": "The observed positive status skips shot logic here.",
+        "80D18A": "Negative entries bypass the snapshot stores and join the common dispatch tail."
+      }
+    },
+    {
+      "at": "80D18F",
+      "count": 12,
+      "role": "Restricted positive slots and loop tail.",
+      "m": 8,
+      "x": 8,
+      "notes": {
+        "80D191": "With bit 7 clear there is no presentation attempt.",
+        "80D193": "Previously marked slots can still get a presentation attempt.",
+        "80D19A": "Return to ordinary traversal if $1F26 clears."
+      }
+    },
+    {
+      "at": "80D1AA",
+      "count": 5,
+      "role": "Snapshot the ordinary shot position.",
+      "m": 8,
+      "x": 8,
+      "notes": {
+        "80D1AE": "Preserve integer X and Y before dispatch."
+      }
+    },
+    {
+      "at": "80D1B4",
+      "count": 7,
+      "role": "Index the hostile shot directory.",
+      "m": 16,
+      "x": 8,
+      "notes": {
+        "80D1B4": "Normalize A. Restricted dispatch can arrive with byte A.",
+        "80D1B8": "Clear +$0E bit 7.",
+        "80D1BD": "Shot ID $03 doubles to offset six.",
+        "80D1BE": "Word at $FA3D in the program bank, using the $80 mirror."
+      }
+    },
+    {
+      "at": "80FAA7",
+      "count": 2,
+      "role": "Bridge ID $03 to bank $02.",
+      "m": 8,
+      "x": 8,
+      "notes": {
+        "80FAA7": "Take the three-byte address including the bank.",
+        "80FAAB": "RTL from the shot reaches this near return."
+      }
+    },
+    {
+      "at": "02D74F",
+      "count": 2,
+      "role": "Dispatch the shot by its primary byte.",
+      "m": 8,
+      "x": 8,
+      "notes": {
+        "02D751": "Three bank-$02 words use the even offsets 0, 2 and 4."
+      }
+    },
+    {
+      "at": "02D75A",
+      "count": 18,
+      "role": "Set collision fields and launch left if direction is zero.",
+      "m": 8,
+      "x": 8,
+      "notes": {
+        "02D760": "Write raw value $FF to the health field.",
+        "02D768": "Clear horizontal flip before checking the direction.",
+        "02D76C": "Only A is widened. The zero flag from the byte read at $D76A survives.",
+        "02D76E": "Any nonzero direction takes the right branch.",
+        "02D773": "Signed speed $FF00 gives -1 pixel per motion call.",
+        "02D77B": "Place five pixels left of the spawn X."
+      }
+    },
+    {
+      "at": "02D77F",
+      "count": 10,
+      "role": "Launch right.",
+      "m": 16,
+      "x": 8,
+      "notes": {
+        "02D783": "Restore the horizontal flip bit.",
+        "02D78A": "Set speed to +1 pixel per motion call.",
+        "02D792": "Add five integer pixels."
+      }
+    },
+    {
+      "at": "02D794",
+      "count": 19,
+      "role": "Finish initialization without a motion step.",
+      "m": 16,
+      "x": 8,
+      "notes": {
+        "02D79A": "Both directions start five pixels above the copied Y.",
+        "02D79F": "Y integration subtracts $FE00, giving two pixels downward per step.",
+        "02D7A4": "Set the flight descriptor offset.",
+        "02D7B2": "Select sequence 9 on sheet $0D.",
+        "02D7B8": "Enter active state 2 and clear the motion substate."
+      }
+    },
+    {
+      "at": "02D7BD",
+      "count": 6,
+      "role": "Call the substate, tick the sequence and apply range checks in order.",
+      "m": 8,
+      "x": 8,
+      "notes": {
+        "02D7BF": "Call a local word indexed by +$02.",
+        "02D7C2": "The count ticks even on a transition or when a substate has requested retirement.",
+        "02D7CA": "Carry set from the wide camera test schedules retirement.",
+        "02D7CC": "Otherwise the narrower test decides visibility without retiring the slot."
+      }
+    },
+    {
+      "at": "02D7D0",
+      "count": 3,
+      "role": "Request deferred retirement.",
+      "m": 8,
+      "x": 8,
+      "notes": {
+        "02D7D2": "State 4 clears the record on a later dispatch."
+      }
+    },
+    {
+      "at": "02D7D9",
+      "count": 7,
+      "role": "Test terrain before movement.",
+      "m": 8,
+      "x": 8,
+      "notes": {
+        "02D7DF": "Only bits 0, 1 and 2 cause impact here.",
+        "02D7E3": "Check player interaction first.",
+        "02D7E7": "Apply both velocity words. This entry adds X speed and subtracts upward Y speed without acceleration."
+      }
+    },
+    {
+      "at": "02D7EC",
+      "count": 11,
+      "role": "Switch to impact in place.",
+      "m": 8,
+      "x": 8,
+      "notes": {
+        "02D7F2": "Complete the little-endian replacement of +$20 with $DE14.",
+        "02D7F6": "Select sequence $0A on the existing sheet.",
+        "02D7FC": "Issue the transition command once on this path.",
+        "02D802": "Change the secondary state. No velocity integration here."
+      }
+    },
+    {
+      "at": "02D805",
+      "count": 6,
+      "role": "Gate impact interaction by the current sequence record.",
+      "m": 8,
+      "x": 8,
+      "notes": {
+        "02D807": "Bit 7 takes priority over every low-bit value.",
+        "02D80B": "A zero flag byte skips contact.",
+        "02D80D": "Positive nonzero flags permit the player check. No movement occurs."
+      }
+    },
+    {
+      "at": "02D812",
+      "count": 3,
+      "role": "End the impact sequence.",
+      "m": 8,
+      "x": 8,
+      "notes": {
+        "02D814": "Set primary 4, then return to the common tick and camera checks."
+      }
+    },
+    {
+      "at": "02D817",
+      "count": 1,
+      "role": "Retire on the next primary-state dispatch.",
+      "m": 8,
+      "x": 8,
+      "notes": {
+        "02D817": "Tail jump to the shared projectile cleanup."
+      }
+    },
+    {
+      "at": "00DB67",
+      "count": 7,
+      "role": "Release this shot slot.",
+      "m": 8,
+      "x": 8,
+      "notes": {
+        "00DB69": "Clear status and primary state together, freeing the header.",
+        "00DB6F": "Also clear the word at +$2C after +$02 and +$0E."
+      }
+    },
+    {
+      "at": "08CD5E",
+      "count": 17,
+      "role": "Refresh terrain flags for a nonzero descriptor.",
+      "m": 8,
+      "x": 8,
+      "notes": {
+        "08CD64": "Both recorded shot descriptors are nonzero.",
+        "08CD6B": "Use D = 0 and X = original shot address.",
+        "08CD73": "Clear +$2B while preserving the adjacent high byte.",
+        "08CD78": "The two terrain helpers run before the caller examines +$2B.",
+        "08CD7C": "Restore the caller's register widths."
+      }
+    },
+    {
+      "at": "08CD7D",
+      "count": 1,
+      "role": "Return to the flight test.",
+      "m": 8,
+      "x": 8,
+      "notes": {
+        "08CD7D": "The shot called this service with byte A and byte indices."
+      }
+    },
+    {
+      "at": "08D752",
+      "count": 15,
+      "role": "Apply eligibility checks before player overlap.",
+      "m": 8,
+      "x": 8,
+      "notes": {
+        "08D756": "Skip a zero +$27.",
+        "08D75A": "Require +$0E nonzero after the earlier dispatch clear. The current visibility test has not yet run.",
+        "08D75F": "The global interaction gate can suppress contact.",
+        "08D764": "The alternate path checks the ride slot.",
+        "08D76E": "Use the player at $09D8 and the shot's current descriptor."
+      }
+    },
+    {
+      "at": "08D89B",
+      "count": 15,
+      "role": "Resolve contact extents using two bank-relative descriptors.",
+      "m": 8,
+      "x": 16,
+      "notes": {
+        "08D89E": "Use caller +$20 as a 16-bit offset in the normal DBR $06 context.",
+        "08D8A5": "Add the two horizontal half extents.",
+        "08D8B0": "Repeat with vertical half extents."
+      }
+    },
+    {
+      "at": "00D813",
+      "count": 16,
+      "role": "Return carry for the wider retirement limits.",
+      "m": 8,
+      "x": 8,
+      "notes": {
+        "00D822": "Biased unsigned X must be below 384, giving -64 to 319 in ordinary camera coordinates.",
+        "00D82E": "Biased Y must be below 352, giving -64 to 287.",
+        "00D831": "Restore byte A while preserving the carry result."
+      }
+    },
+    {
+      "at": "00D859",
+      "count": 18,
+      "role": "Use tighter limits for presentation.",
+      "m": 8,
+      "x": 8,
+      "notes": {
+        "00D868": "X from -32 through 287 passes.",
+        "00D877": "Y from -16 through 239 passes.",
+        "00D87B": "Outside the small rectangle clear the admission byte. No slot clear here."
+      }
+    },
+    {
+      "at": "00D87E",
+      "count": 3,
+      "role": "Mark an admitted shot before the queue selection.",
+      "m": 16,
+      "x": 8,
+      "notes": {
+        "00D882": "The next dispatch removes bit 7 from $81, leaving bit 0 for the contact test. This marker alone does not establish a rendered frame."
+      }
+    }
+  ],
+  "fields": [
+    {
+      "base": "Projectile D",
+      "offset": "+$00",
+      "size": 1,
+      "meaning": "Positive status 1 from the observed constructor, eligible for logic on ordinary passes.",
+      "refs": [
+        "01C207",
+        "80D162",
+        "80D188",
+        "00DB69"
+      ]
+    },
+    {
+      "base": "Projectile D",
+      "offset": "+$01",
+      "size": 1,
+      "meaning": "Primary offset 0 initializes, 2 processes, 4 clears on the following eligible dispatch.",
+      "refs": [
+        "02D74F",
+        "02D7B8",
+        "02D7D2",
+        "02D814"
+      ]
+    },
+    {
+      "base": "Projectile D",
+      "offset": "+$02",
+      "size": 1,
+      "meaning": "Active secondary word-table offset, zero flight or two impact.",
+      "refs": [
+        "02D7BA",
+        "02D7BD",
+        "02D802"
+      ]
+    },
+    {
+      "base": "Projectile D",
+      "offset": "+$05",
+      "size": 2,
+      "meaning": "Integer X. The inherited coordinate receives a signed five-pixel launch offset.",
+      "refs": [
+        "01C21B",
+        "02D77B",
+        "02D792"
+      ]
+    },
+    {
+      "base": "Projectile D",
+      "offset": "+$08",
+      "size": 2,
+      "meaning": "Integer Y. Subtract five on launch, then add two for each unblocked step.",
+      "refs": [
+        "01C216",
+        "02D79A"
+      ]
+    },
+    {
+      "base": "Projectile D",
+      "offset": "+$0A",
+      "size": 1,
+      "meaning": "Local ID 3, doubled for the $FA37 directory.",
+      "refs": [
+        "01C20C",
+        "80D1BA",
+        "80D1BD"
+      ]
+    },
+    {
+      "base": "Projectile D",
+      "offset": "+$0E",
+      "size": 1,
+      "meaning": "Admission byte. An ordinary in-bounds $81 becomes 1 at the next dispatch. Player contact checks this previous marker before new visibility is computed.",
+      "refs": [
+        "80D18F",
+        "80D1B8",
+        "08D758",
+        "00D87B",
+        "00D882"
+      ]
+    },
+    {
+      "base": "Projectile D",
+      "offset": "+$0F",
+      "size": 1,
+      "meaning": "Current script flags, tested before the common tick. Bit 7 ends impact, a positive nonzero byte allows contact.",
+      "refs": [
+        "02D805",
+        "02D807",
+        "02D809"
+      ]
+    },
+    {
+      "base": "Projectile D",
+      "offset": "+$11",
+      "size": 1,
+      "meaning": "Copied attributes. Bit 6 is cleared or set according to direction.",
+      "refs": [
+        "01C22B",
+        "02D768",
+        "02D783"
+      ]
+    },
+    {
+      "base": "Projectile D",
+      "offset": "+$1A",
+      "size": 2,
+      "meaning": "Signed horizontal speed in units of 1/256 pixel, -$100 or +$100.",
+      "refs": [
+        "02D773",
+        "02D78A"
+      ]
+    },
+    {
+      "base": "Projectile D",
+      "offset": "+$1C",
+      "size": 2,
+      "meaning": "Signed upward speed -$200. Subtracting it increases screen Y.",
+      "refs": [
+        "02D79F",
+        "02D7E7"
+      ]
+    },
+    {
+      "base": "Projectile D",
+      "offset": "+$1F",
+      "size": 1,
+      "meaning": "Direction, zero for left and nonzero for right. The constructor uses the emitting slot's bit 6.",
+      "refs": [
+        "01C20F",
+        "01C226",
+        "02D76A"
+      ]
+    },
+    {
+      "base": "Projectile D",
+      "offset": "+$20",
+      "size": 2,
+      "meaning": "Descriptor offset, $DE0A in flight and $DE14 at impact.",
+      "refs": [
+        "02D7A4",
+        "02D7EE",
+        "02D7F2"
+      ]
+    },
+    {
+      "base": "Projectile D",
+      "offset": "+$26",
+      "size": 1,
+      "meaning": "Contact value 2.",
+      "refs": [
+        "02D75C"
+      ]
+    },
+    {
+      "base": "Projectile D",
+      "offset": "+$27",
+      "size": 1,
+      "meaning": "Raw HP or control byte $FF on setup.",
+      "refs": [
+        "02D760"
+      ]
+    },
+    {
+      "base": "Projectile D",
+      "offset": "+$28",
+      "size": 1,
+      "meaning": "Receiver row 3 on setup.",
+      "refs": [
+        "02D764"
+      ]
+    },
+    {
+      "base": "Projectile D",
+      "offset": "+$2B",
+      "size": 1,
+      "meaning": "Terrain result. Any of its low three bits redirects flight to impact before movement.",
+      "refs": [
+        "02D7DD",
+        "02D7DF",
+        "08CD73"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$1F26",
+      "size": 1,
+      "meaning": "Select ordinary or restricted shot traversal. Rechecked between slots.",
+      "refs": [
+        "80D169",
+        "80D197"
+      ]
+    },
+    {
+      "base": "Type 3 actor D",
+      "offset": "+$01",
+      "size": 1,
+      "meaning": "Parent primary state 2 runs the active action dispatch.",
+      "refs": [
+        "01BDE2",
+        "01C1EC"
+      ]
+    },
+    {
+      "base": "Type 3 actor D",
+      "offset": "+$02",
+      "size": 1,
+      "meaning": "Hanging actor action 8 after a body-region hit. This is separate from the projectile substate.",
+      "refs": [
+        "01BE28",
+        "01BF37"
+      ]
+    },
+    {
+      "base": "Type 3 actor D",
+      "offset": "+$03",
+      "size": 1,
+      "meaning": "Surviving-head step, 6 face and watch, 8 wait for the firing bit.",
+      "refs": [
+        "01BF39",
+        "01C0EE",
+        "01C1D3",
+        "01C23F"
+      ]
+    },
+    {
+      "base": "Type 3 actor D",
+      "offset": "+$0F",
+      "size": 1,
+      "meaning": "Sequence flag byte. Bit 7 ends firing. Otherwise bit 6 allows a spawn attempt on that visit.",
+      "refs": [
+        "01C1F1",
+        "01C1F3",
+        "01C1F5"
+      ]
+    },
+    {
+      "base": "Type 3 actor D",
+      "offset": "+$11",
+      "size": 1,
+      "meaning": "Horizontal flip bit 6, set if player X is greater. Sampled by the shot constructor.",
+      "refs": [
+        "01C1A5",
+        "01C1B4",
+        "01C220",
+        "01C229"
+      ]
+    },
+    {
+      "base": "Projectile D",
+      "offset": "+$18",
+      "size": 1,
+      "meaning": "Inherited resource byte copied along with attributes at construction.",
+      "refs": [
+        "01C22E",
+        "01C230"
+      ]
+    },
+    {
+      "base": "Projectile D",
+      "offset": "+$22",
+      "size": 4,
+      "meaning": "Previous integer position words X then Y on the ordinary path. A negative restricted slot bypasses these writes.",
+      "refs": [
+        "80D1AE",
+        "80D1B2"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$09DD",
+      "size": 2,
+      "meaning": "Player X used for facing and the strict horizontal range check.",
+      "refs": [
+        "01C1AB",
+        "01C1BB"
+      ]
+    },
+    {
+      "base": "Data bank $06",
+      "offset": "$DE0A",
+      "size": 10,
+      "meaning": "Flight descriptor. Contact center (0,0) and half extents (5,4). The second record gives terrain center (0,-2) and half extents (2,2).",
+      "refs": [
+        "02D7A1",
+        "02D7A4",
+        "08CD62",
+        "08D89E"
+      ]
+    },
+    {
+      "base": "Data bank $06",
+      "offset": "$DE14",
+      "size": 10,
+      "meaning": "Impact descriptor built from separate low and high byte stores. Contact center (0,-4) and half extents (5,4).",
+      "refs": [
+        "02D7EE",
+        "02D7F2",
+        "08D89E"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$1E5D",
+      "size": 2,
+      "meaning": "Camera X for both the lifetime and visibility comparisons.",
+      "refs": [
+        "00D818",
+        "00D85E"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$1E60",
+      "size": 2,
+      "meaning": "Camera Y for both comparisons.",
+      "refs": [
+        "00D827",
+        "00D86D"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$1F1D",
+      "size": 1,
+      "meaning": "A nonzero value suppresses the shared player-contact check.",
+      "refs": [
+        "08D75C",
+        "08D75F"
+      ]
+    },
+    {
+      "base": "Projectile D",
+      "offset": "+$12",
+      "size": 1,
+      "meaning": "Queue selector 4 on launch.",
+      "refs": [
+        "02D7AA"
+      ]
+    },
+    {
+      "base": "Projectile D",
+      "offset": "+$16",
+      "size": 1,
+      "meaning": "Sheet $0D for both flight and impact selectors.",
+      "refs": [
+        "02D7AE",
+        "02D7B2",
+        "02D7F6"
+      ]
+    }
+  ],
+  "pointers": [
+    {
+      "at": "80D167",
+      "width": 2,
+      "bank": "80",
+      "target": "80D1AA",
+      "use": "80D166",
+      "meaning": "Ordinary path via the position snapshot."
+    },
+    {
+      "at": "80D18B",
+      "width": 2,
+      "bank": "80",
+      "target": "80D1B4",
+      "use": "80D18A",
+      "meaning": "Restricted path after the snapshot."
+    },
+    {
+      "at": "80FA3D",
+      "width": 2,
+      "bank": "80",
+      "target": "80FAA7",
+      "use": "80D1BE",
+      "meaning": "Projectile ID 3, bank-local word at $FA37 plus six."
+    },
+    {
+      "at": "80FAA8",
+      "width": 3,
+      "target": "02D74F",
+      "use": "80FAA7",
+      "meaning": "Full long entry for hostile shot ID 3."
+    },
+    {
+      "at": "02D754",
+      "width": 2,
+      "bank": "02",
+      "target": "02D75A",
+      "use": "02D751",
+      "meaning": "$00 Launch."
+    },
+    {
+      "at": "02D756",
+      "width": 2,
+      "bank": "02",
+      "target": "02D7BD",
+      "use": "02D751",
+      "meaning": "$02 Process."
+    },
+    {
+      "at": "02D758",
+      "width": 2,
+      "bank": "02",
+      "target": "02D817",
+      "use": "02D751",
+      "meaning": "$04 Release."
+    },
+    {
+      "at": "02D7D5",
+      "width": 2,
+      "bank": "02",
+      "target": "02D7D9",
+      "use": "02D7BF",
+      "meaning": "$00 Flight."
+    },
+    {
+      "at": "02D7D7",
+      "width": 2,
+      "bank": "02",
+      "target": "02D805",
+      "use": "02D7BF",
+      "meaning": "$02 Impact."
+    },
+    {
+      "at": "02D7B3",
+      "width": 3,
+      "target": "08C690",
+      "use": "02D7B2",
+      "meaning": "Start flight sequence."
+    },
+    {
+      "at": "02D7C3",
+      "width": 3,
+      "target": "08C673",
+      "use": "02D7C2",
+      "meaning": "Advance the selected sequence."
+    },
+    {
+      "at": "02D7C7",
+      "width": 3,
+      "target": "00D813",
+      "use": "02D7C6",
+      "meaning": "Wide range check returning carry."
+    },
+    {
+      "at": "02D7CD",
+      "width": 3,
+      "target": "00D859",
+      "use": "02D7CC",
+      "meaning": "Narrow visibility check."
+    },
+    {
+      "at": "02D7DA",
+      "width": 3,
+      "target": "08CD5E",
+      "use": "02D7D9",
+      "meaning": "Terrain query."
+    },
+    {
+      "at": "02D7E4",
+      "width": 3,
+      "target": "08D752",
+      "use": "02D7E3",
+      "meaning": "Flight contact."
+    },
+    {
+      "at": "02D7E8",
+      "width": 3,
+      "target": "00D9AF",
+      "use": "02D7E7",
+      "meaning": "Integrate both speed words."
+    },
+    {
+      "at": "02D7F7",
+      "width": 3,
+      "target": "08C690",
+      "use": "02D7F6",
+      "meaning": "Begin impact."
+    },
+    {
+      "at": "02D80E",
+      "width": 3,
+      "target": "08D752",
+      "use": "02D80D",
+      "meaning": "Impact contact."
+    },
+    {
+      "at": "02D818",
+      "width": 3,
+      "target": "00DB67",
+      "use": "02D817",
+      "meaning": "Free the projectile."
+    },
+    {
+      "at": "80CED0",
+      "width": 2,
+      "bank": "80",
+      "target": "80D17C",
+      "use": "80CECF",
+      "meaning": "Restricted projectile scan."
+    },
+    {
+      "at": "80CED5",
+      "width": 2,
+      "bank": "80",
+      "target": "80D15A",
+      "use": "80CED4",
+      "meaning": "Ordinary projectile scan."
+    },
+    {
+      "at": "80CEEF",
+      "width": 2,
+      "bank": "80",
+      "target": "80D1C1",
+      "use": "80CEEE",
+      "meaning": "Later ordinary actor scan."
+    },
+    {
+      "at": "80D1CE",
+      "width": 2,
+      "bank": "80",
+      "target": "80D211",
+      "use": "80D1CD",
+      "meaning": "Actor dispatcher."
+    },
+    {
+      "at": "80FBB0",
+      "width": 2,
+      "bank": "80",
+      "target": "80FCB3",
+      "use": "80D225",
+      "meaning": "Parent type 3 ID $11, $FB8E + $22."
+    },
+    {
+      "at": "80FCB4",
+      "width": 3,
+      "target": "01BDE2",
+      "use": "80FCB3",
+      "meaning": "Hanged Reploid actor."
+    },
+    {
+      "at": "01BDE9",
+      "width": 2,
+      "bank": "01",
+      "target": "01BE21",
+      "use": "01BDE4",
+      "meaning": "Parent primary phase 2."
+    },
+    {
+      "at": "01BE47",
+      "width": 2,
+      "bank": "01",
+      "target": "01BE9A",
+      "use": "01BE2A",
+      "meaning": "Parent action 2, hanging tests."
+    },
+    {
+      "at": "01BE4D",
+      "width": 2,
+      "bank": "01",
+      "target": "01C0EE",
+      "use": "01BE2A",
+      "meaning": "Parent action 8, surviving head."
+    },
+    {
+      "at": "01C134",
+      "width": 2,
+      "bank": "01",
+      "target": "01C186",
+      "use": "01C0F0",
+      "meaning": "Step 6, face and watch."
+    },
+    {
+      "at": "01C136",
+      "width": 2,
+      "bank": "01",
+      "target": "01C1D6",
+      "use": "01C0F0",
+      "meaning": "Step 8, fire or leave."
+    },
+    {
+      "at": "06C2D8",
+      "width": 2,
+      "bank": "06",
+      "target": "06C2E0",
+      "use": "01C29E",
+      "meaning": "First parent region, support."
+    },
+    {
+      "at": "06C2DA",
+      "width": 2,
+      "bank": "06",
+      "target": "06C2EA",
+      "use": "01C29E",
+      "meaning": "Second parent region, head."
+    },
+    {
+      "at": "06C2DC",
+      "width": 2,
+      "bank": "06",
+      "target": "06C2F4",
+      "use": "01C29E",
+      "meaning": "Third parent region, body."
+    },
+    {
+      "at": "01C1FD",
+      "width": 3,
+      "target": "00DB1C",
+      "use": "01C1FC",
+      "meaning": "Dynamic allocation in the projectile pool."
+    },
+    {
+      "at": "01C2A6",
+      "width": 3,
+      "target": "08D79A",
+      "use": "01C2A5",
+      "meaning": "Parent weapon-contact test."
+    },
+    {
+      "at": "02D7A2",
+      "width": 2,
+      "bank": "06",
+      "target": "06DE0A",
+      "use": "02D7A1",
+      "meaning": "Flight descriptor immediate placed in +$20. The receiver uses DBR $06."
+    },
+    {
+      "at": "08CD76",
+      "width": 2,
+      "bank": "08",
+      "target": "08CE4C",
+      "use": "08CD75",
+      "meaning": "First terrain resolver."
+    },
+    {
+      "at": "08CD79",
+      "width": 2,
+      "bank": "08",
+      "target": "08CD8D",
+      "use": "08CD78",
+      "meaning": "Second terrain resolver."
+    },
+    {
+      "at": "08D76F",
+      "width": 3,
+      "target": "08D865",
+      "use": "08D76E",
+      "meaning": "Compare descriptors against the player."
+    },
+    {
+      "at": "01C12E",
+      "width": 2,
+      "bank": "01",
+      "target": "01C13C",
+      "use": "01C0F0",
+      "meaning": "Step 0, establish surviving-head state."
+    },
+    {
+      "at": "01C130",
+      "width": 2,
+      "bank": "01",
+      "target": "01C164",
+      "use": "01C0F0",
+      "meaning": "Step 2, request fragments and sequence 7."
+    },
+    {
+      "at": "01C132",
+      "width": 2,
+      "bank": "01",
+      "target": "01C176",
+      "use": "01C0F0",
+      "meaning": "Step 4, wait for bit 7 before watching."
+    },
+    {
+      "at": "01C138",
+      "width": 2,
+      "bank": "01",
+      "target": "01C242",
+      "use": "01C0F0",
+      "meaning": "Step $0A, falling head."
+    },
+    {
+      "at": "01C13A",
+      "width": 2,
+      "bank": "01",
+      "target": "01C25F",
+      "use": "01C0F0",
+      "meaning": "Step $0C, direct defeat."
+    }
+  ],
+  "gaps": [
+    "Static review only. The existing source record reports a capture with 12 projectile spawns. The capture and regression tests were not rerun. Full-pool behavior, held traversal, live first-contact timing and concurrent hits still need a trace.",
+    "HangedReploidProjectile.OnThink samples imported solid tiles. Native terrain resolution and side, slope or region corrections require separate comparison. The native impact-transition visit skips $08:D752. Check engine overlap scheduling on this visit because Motion.Advance derives Damaging from the entering phase.",
+    "In native code the header remains occupied until state 4 is dispatched. The managed actor requests Kill on completion or wide-range failure and releases the slot through OnDeath. Match the release update and slot fractions before assuming identical reuse timing."
+  ]
+}

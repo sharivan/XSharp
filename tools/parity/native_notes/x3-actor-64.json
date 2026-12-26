@@ -1,0 +1,1295 @@
+{
+  "id": "x3-actor-64",
+  "game": "X3",
+  "title": "Two actor roles and a paired 32-step path",
+  "summary": "X3 USA SHA-1 B226F7EC59283B05C1E276E2F433893F45027CAC. No direct type 3 ID $64 placements occur in the decoded stage records. Two separate creators use $02:D8A7. The bank $80 bridge selects a controller that separates roles by +$0B. With parameter zero and the player and status gates satisfied, the body and a small record follow 32 opposite pairs around ($0A8E,$0673) at successively smaller scales. The first position is written in the allocation update. Four passes use divisors 2, 4, 8 and 16, then the main role centers and waits for further signals. XSharp should preserve per-axis arithmetic shifts and the last timer test before decrement. The alternate role counts qualifying status bits and releases after four. The separate type 1 selector $30 has parameter-four placements at stage $0D index 19 ($0780,$06C0).",
+  "sources": [
+    "EnemyExtractor/RomImage.cs",
+    "MegaEDXCore/MegaEDX/MMXCore.cs"
+  ],
+  "blocks": [
+    {
+      "at": "80DCC0",
+      "m": 8,
+      "x": 8,
+      "role": "Identify the active body pool and slot stride.",
+      "notes": {
+        "80DCC2": "Start at the low WRAM address $0D18.",
+        "80DCC5": "Select each actor by direct page.",
+        "80DCC6": "Narrow A and both indexes before dispatch.",
+        "80DCCA": "Skip slots whose active byte is zero.",
+        "80DCCC": "Call the ordinary dispatcher with the slot as D.",
+        "80DCD2": "A nonzero loop flag takes the alternate continuation.",
+        "80DCD4": "Widen A and clear carry before adding the stride.",
+        "80DCDA": "The exclusive limit $10D8 and stride $40 give fifteen records."
+      },
+      "count": 16
+    },
+    {
+      "at": "80DD10",
+      "m": 8,
+      "x": 8,
+      "role": "Read type 3 selector $64 in the regular actor pass.",
+      "notes": {
+        "80DD14": "Retain the previous integer X and Y words.",
+        "80DD1A": "Return A to byte mode.",
+        "80DD1E": "Clear bit 7 of the prior display status.",
+        "80DD20": "Read the slot ID.",
+        "80DD24": "Twice $64 is byte offset $C8 in the $FA2F word table. This is the bank $80 LoROM mirror of the bank-zero code."
+      },
+      "count": 12
+    },
+    {
+      "at": "80FCFB",
+      "m": 8,
+      "x": 8,
+      "role": "Enter the selector-specific controller.",
+      "notes": {
+        "80FCFB": "The full long address is $3F:ECA2.",
+        "80FCFF": "Return through the dispatcher after the long return."
+      },
+      "count": 2
+    },
+    {
+      "at": "3FECA2",
+      "m": 8,
+      "x": 8,
+      "role": "Separate initialization from normal updates and choose a role.",
+      "notes": {
+        "3FECA4": "An initialized actor dispatches by +$02.",
+        "3FECA6": "Increment the zero initialization marker.",
+        "3FECA8": "Initial action is zero.",
+        "3FECAC": "Any nonzero +$0B takes the alternate setup.",
+        "3FECAE": "Read the parameter byte at $7F:82D7.",
+        "3FECB8": "Force bit 6 of the byte read at $7F:83D7.",
+        "3FECBA": "Store the resulting flags in +$11.",
+        "3FECC4": "Start the cycle count at one.",
+        "3FECC8": "Install assembly index $B8.",
+        "3FECCC": "Select script two.",
+        "3FECD2": "Call the shared command helper with byte Y.",
+        "3FECDB": "Store a word at +$20 for the record at $06:CF0D.",
+        "3FECBC": "Keep the same value at +$10.",
+        "3FECE1": "Set bits 0 and 1 in the shared control byte."
+      },
+      "count": 29
+    },
+    {
+      "at": "3FECE5",
+      "m": 8,
+      "x": 8,
+      "role": "Initialize the alternate role and submit immediately.",
+      "notes": {
+        "3FECE7": "Select byte offset $1A for the first active dispatch.",
+        "3FECF5": "Initialize the local counter to four.",
+        "3FED02": "Use assembly $4F.",
+        "3FED06": "Select script $10.",
+        "3FED0A": "Run the shared processing call before submission.",
+        "3FED0E": "End through the submission helper.",
+        "3FECFC": "Write the low word $E5EE at +$31."
+      },
+      "count": 19
+    },
+    {
+      "at": "3FED12",
+      "m": 8,
+      "x": 8,
+      "role": "Dispatch by an unscaled byte offset.",
+      "notes": {
+        "3FED12": "Use the event action at +$02.",
+        "3FED14": "The 14 consecutive program-bank words occupy $ED17..ED32. There is no local bounds check."
+      },
+      "count": 2
+    },
+    {
+      "at": "3FED33",
+      "m": 8,
+      "x": 8,
+      "role": "Require a particular pair of player bytes.",
+      "notes": {
+        "3FED38": "Return until $09DA is $66.",
+        "3FED3F": "Only $09DB equal to eight proceeds."
+      },
+      "count": 7
+    },
+    {
+      "at": "3FED42",
+      "m": 8,
+      "x": 8,
+      "role": "Advance before issuing two requests.",
+      "notes": {
+        "3FED42": "Increase the byte offset by two.",
+        "3FED4A": "Issue the shared command with byte arguments.",
+        "3FED50": "Call the request helper with $50."
+      },
+      "count": 8
+    },
+    {
+      "at": "3FED55",
+      "m": 8,
+      "x": 8,
+      "role": "Start a 90-update delay.",
+      "notes": {
+        "3FED58": "A negative byte at $1F3F keeps the actor here.",
+        "3FED60": "Initialize the timer only after advancing to offset four."
+      },
+      "count": 7
+    },
+    {
+      "at": "3FED63",
+      "m": 8,
+      "x": 8,
+      "role": "Check the post-decrement timer.",
+      "notes": {
+        "3FED65": "Start the paired phase as soon as the countdown reaches zero."
+      },
+      "count": 3
+    },
+    {
+      "at": "3FED68",
+      "m": 8,
+      "x": 8,
+      "role": "Request the second object and immediately use the link.",
+      "notes": {
+        "3FED6C": "Start at sample zero.",
+        "3FED6E": "Request a small effect. No status test separates the call from the shared coordinate update."
+      },
+      "count": 4
+    },
+    {
+      "at": "3FED71",
+      "m": 8,
+      "x": 8,
+      "role": "Update the actor and a second direct page half a turn apart.",
+      "notes": {
+        "3FED71": "Both the initial and repeated path force word widths.",
+        "3FED74": "Y selects the original direct page for the first call.",
+        "3FED77": "Sample the actor path. The helper masks A to its low byte.",
+        "3FED7A": "Use the word at +$38 as the second destination.",
+        "3FED82": "Add sixteen samples.",
+        "3FED85": "Wrap to the 32-entry table.",
+        "3FED88": "Sample the partner path using the same shift count.",
+        "3FED94": "Store the task counter parity in the partner byte at +$03.",
+        "3FED97": "Odd updates skip the actor submission.",
+        "3FED99": "On even updates submit the actor with word indexes still selected."
+      },
+      "count": 19
+    },
+    {
+      "at": "3FED9D",
+      "m": 8,
+      "x": 16,
+      "role": "Leave the odd-counter path.",
+      "notes": {
+        "3FED9D": "Return with 16-bit indexes. The actor loop reselects byte widths per slot."
+      },
+      "count": 1
+    },
+    {
+      "at": "3FED9E",
+      "m": 8,
+      "x": 8,
+      "role": "Advance the sample index and stop after four complete circuits.",
+      "notes": {
+        "3FEDA1": "The cursor wraps after 31.",
+        "3FEDA5": "Nonzero cursors do not change the scale.",
+        "3FEDA7": "A wrap increments the shift count.",
+        "3FEDAD": "Counts two, three and four each begin another circuit. Five ends it.",
+        "3FEDAF": "Clear the two-byte effect link.",
+        "3FEDB9": "Install a 60-update delay.",
+        "3FEDC0": "Move to integer X $0A8E.",
+        "3FEDC5": "Move to integer Y $0673.",
+        "3FEDC9": "Submit the centered actor."
+      },
+      "count": 22
+    },
+    {
+      "at": "3FEDCD",
+      "m": 8,
+      "x": 8,
+      "role": "Remain at the center through the countdown.",
+      "notes": {
+        "3FEDCF": "Nonzero count joins the common draw call.",
+        "3FEDD7": "On expiry clear player flag $40.",
+        "3FEDDC": "Pass $18 to the same request helper.",
+        "3FEDE0": "Submit the body on either path."
+      },
+      "count": 9
+    },
+    {
+      "at": "3FEDE4",
+      "m": 8,
+      "x": 8,
+      "role": "Start the second 90-update interval.",
+      "notes": {
+        "3FEDE7": "A negative status defers advance.",
+        "3FEDEF": "Load the timer after advancing.",
+        "3FEDF1": "Continue submission while waiting."
+      },
+      "count": 7
+    },
+    {
+      "at": "3FEDF5",
+      "m": 8,
+      "x": 8,
+      "role": "Pin a camera limit and publish the actor address.",
+      "notes": {
+        "3FEDF7": "An unexpired timer goes straight to submission.",
+        "3FEDFE": "Copy camera X into the horizontal limit at $1E6E.",
+        "3FEE05": "Request selector $12.",
+        "3FEE0C": "Publish the actor direct page at $0CD4.",
+        "3FEE1A": "Write $000E across +$02 and +$03.",
+        "3FEE12": "Word BIT with mask $0040 selects between two action offsets."
+      },
+      "count": 17
+    },
+    {
+      "at": "3FEE1E",
+      "m": 16,
+      "x": 8,
+      "role": "Select the tracking path.",
+      "notes": {
+        "3FEE21": "The set-bit branch writes $0012 across +$02 and +$03."
+      },
+      "count": 2
+    },
+    {
+      "at": "3FEE23",
+      "m": 16,
+      "x": 8,
+      "role": "Submit after the branch selection.",
+      "notes": {
+        "3FEE23": "Expiry reaches this width-independent JML with word A. Earlier ticks arrive with byte A. The helper starts by widening A."
+      },
+      "count": 1
+    },
+    {
+      "at": "3FEE27",
+      "m": 8,
+      "x": 8,
+      "role": "Wait for the shared flag without tracking.",
+      "notes": {
+        "3FEE2C": "A set bit 1 defers the switch.",
+        "3FEE30": "Choose offset $10 once clear.",
+        "3FEE34": "Select script one.",
+        "3FEE38": "Submit on every pass."
+      },
+      "count": 8
+    },
+    {
+      "at": "3FEE3C",
+      "m": 8,
+      "x": 8,
+      "role": "Wait for the shared flag before tracking.",
+      "notes": {
+        "3FEE41": "Stay until $1F53 bit 1 clears.",
+        "3FEE45": "Set byte offset $14.",
+        "3FEE49": "Select script one.",
+        "3FEE4D": "Submit even while waiting."
+      },
+      "count": 8
+    },
+    {
+      "at": "3FEE51",
+      "m": 8,
+      "x": 8,
+      "role": "Track a secondary position before checking status.",
+      "notes": {
+        "3FEE56": "Use the X word at $0CCD.",
+        "3FEE5F": "Use the Y word at $0CD0 minus eight."
+      },
+      "count": 8
+    },
+    {
+      "at": "3FEE63",
+      "m": 8,
+      "x": 8,
+      "role": "Join both control paths at the same status test.",
+      "notes": {
+        "3FEE68": "Hold while bit 0 is set.",
+        "3FEE6D": "Also hold on a negative $1F3F.",
+        "3FEE71": "Select byte offset $16.",
+        "3FEE77": "Pass $F6 and Y=1 to the common request.",
+        "3FEE7D": "Set 180 updates.",
+        "3FEE81": "Select script zero.",
+        "3FEE85": "Advance the script even while waiting.",
+        "3FEE89": "Submit after processing."
+      },
+      "count": 16
+    },
+    {
+      "at": "3FEE8D",
+      "m": 8,
+      "x": 8,
+      "role": "Use one parameter set for 180 updates, including expiry.",
+      "notes": {
+        "3FEE8F": "A nonzero decremented count skips the transition.",
+        "3FEE97": "Schedule 240 updates at offset $18.",
+        "3FEE99": "One extra call occurs only on transition.",
+        "3FEEB7": "Run with scratch words -31, -31, 63, 63 and 7.",
+        "3FEEBD": "Process the script.",
+        "3FEEC1": "Submit with byte widths."
+      },
+      "count": 20
+    },
+    {
+      "at": "3FEEC5",
+      "m": 8,
+      "x": 8,
+      "role": "Check before decrementing in the last main action.",
+      "notes": {
+        "3FEEC7": "Only an already-zero count sets the flag.",
+        "3FEECB": "A decrement to zero still bypasses that write."
+      },
+      "count": 4
+    },
+    {
+      "at": "3FEECD",
+      "m": 8,
+      "x": 8,
+      "role": "Repeat the terminal update until external state changes.",
+      "notes": {
+        "3FEECF": "Reassert $1F53 bit 0 each time the timer starts at zero.",
+        "3FEED2": "Increment $1E8A on both paths.",
+        "3FEED7": "Set mask $30 in the player flags.",
+        "3FEEF4": "Run with scratch words -128, -128, 255, 255 and 3.",
+        "3FEEFA": "Advance the script.",
+        "3FEEFE": "Submit without retiring this actor."
+      },
+      "count": 18
+    },
+    {
+      "at": "3FEF02",
+      "m": 8,
+      "x": 8,
+      "role": "Check the alternate role after two services.",
+      "notes": {
+        "3FEF02": "Step the script.",
+        "3FEF06": "Call the second actor service.",
+        "3FEF0C": "A clear bit 7 bypasses the countdown.",
+        "3FEF12": "The fourth qualifying update transfers to slot cleanup."
+      },
+      "count": 7
+    },
+    {
+      "at": "3FEF16",
+      "m": 8,
+      "x": 8,
+      "role": "Respond to remaining counts one and three.",
+      "notes": {
+        "3FEF19": "One goes directly to the toggle. Three reaches it via $EF24.",
+        "3FEF1D": "Toggle bit 6 of the local flags."
+      },
+      "count": 7
+    },
+    {
+      "at": "3FEF23",
+      "m": 8,
+      "x": 8,
+      "role": "Give the count of two an extra flag.",
+      "notes": {
+        "3FEF24": "Only a remaining count of two reaches the OR.",
+        "3FEF2A": "Set bit 7 in addition to toggling bit 6.",
+        "3FEF2E": "Submit the surviving slot."
+      },
+      "count": 7
+    },
+    {
+      "at": "3FEF32",
+      "m": 8,
+      "x": 8,
+      "role": "Allocate and link a small record with selector $10.",
+      "notes": {
+        "3FEF37": "Search the $20-byte pool at $1818 with word indexes.",
+        "3FEF3B": "Z clear skips all link writes.",
+        "3FEF44": "This ID belongs to the small record pool.",
+        "3FEF49": "Write parameter $2E.",
+        "3FEF4E": "Set offset $1E.",
+        "3FEF56": "Forward flags.",
+        "3FEF5B": "Forward the parameter originally loaded from bank $7F.",
+        "3FEF60": "Save the allocated base.",
+        "3FEF67": "Store the address of the link word, D+$38, in the new record.",
+        "3FEF6A": "Restore the caller widths."
+      },
+      "count": 25
+    },
+    {
+      "at": "3FEF6B",
+      "m": 8,
+      "x": 8,
+      "role": "Finish a successful allocation.",
+      "notes": {
+        "3FEF6B": "Clear carry before returning."
+      },
+      "count": 2
+    },
+    {
+      "at": "3FEF6D",
+      "m": 8,
+      "x": 16,
+      "role": "Restore status after the unsuccessful allocation.",
+      "notes": {
+        "3FEF6D": "The existing +$38 is unchanged."
+      },
+      "count": 1
+    },
+    {
+      "at": "3FEF6E",
+      "m": 8,
+      "x": 8,
+      "role": "Return after allocation failure.",
+      "notes": {
+        "3FEF6E": "Carry is also clear on failure."
+      },
+      "count": 2
+    },
+    {
+      "at": "3FEF70",
+      "m": 16,
+      "x": 16,
+      "role": "Apply signed coordinate shifts to either destination.",
+      "notes": {
+        "3FEF72": "Mask to a byte and multiply by four for the pair stride.",
+        "3FEF7D": "Cache the low byte of the actor shift count in absolute scratch.",
+        "3FEF82": "Switch D to the destination previously in Y.",
+        "3FEF83": "Read the first signed word using DBR.",
+        "3FEF8C": "After shifting, test the previous sign bit in position 14.",
+        "3FEF91": "Restore the sign, producing an arithmetic shift with floor rounding.",
+        "3FEF9B": "Store integer X after adding $0A8E.",
+        "3FEF9D": "Read the following word at offset two.",
+        "3FEFAE": "Repeat using the scratch count for Y.",
+        "3FEFB7": "Store integer Y after adding $0673.",
+        "3FEFB9": "Restore actor D."
+      },
+      "count": 37
+    },
+    {
+      "at": "80DB17",
+      "m": 8,
+      "x": 8,
+      "role": "Identify a separate creator in the small slot table.",
+      "notes": {
+        "80DB17": "This pass also doubles the selector before dispatch.",
+        "80DB1B": "Selector $30 indexes the bank $80 word at $F587."
+      },
+      "count": 4
+    },
+    {
+      "at": "80F695",
+      "m": 8,
+      "x": 8,
+      "role": "Reach the creator through its own bridge.",
+      "notes": {
+        "80F695": "Dispatch by creator parameter in bank $03."
+      },
+      "count": 2
+    },
+    {
+      "at": "03C0F6",
+      "m": 8,
+      "x": 8,
+      "role": "Select the creator action by raw byte offset.",
+      "notes": {
+        "03C0F8": "Offsets zero and two both lead to $C101. Four leads to this actor creator."
+      },
+      "count": 2
+    },
+    {
+      "at": "03C142",
+      "m": 8,
+      "x": 8,
+      "role": "Test the player coordinate with a word subtraction.",
+      "notes": {
+        "03C14A": "Take the branch if the high bit of ($09DD - $07F0) modulo 65536 is clear.",
+        "03C14C": "Otherwise return with word A."
+      },
+      "count": 5
+    },
+    {
+      "at": "03C14D",
+      "m": 16,
+      "x": 8,
+      "role": "Request the transition and allocate a body slot.",
+      "notes": {
+        "03C150": "Pass $0ADB to a service that restores processor status.",
+        "03C156": "Use the fifteen-slot allocator. It returns word indexes."
+      },
+      "count": 4
+    },
+    {
+      "at": "03C15A",
+      "m": 8,
+      "x": 16,
+      "role": "Commit the primary role or retire the creator on failure.",
+      "notes": {
+        "03C15A": "A failed search skips all new slot writes.",
+        "03C161": "Install body ID $64.",
+        "03C164": "Clear the role byte explicitly.",
+        "03C16C": "Seed X with $07B0.",
+        "03C172": "Seed Y with $0640.",
+        "03C177": "Clean up the creator even when allocation fails."
+      },
+      "count": 12
+    },
+    {
+      "at": "03B8DB",
+      "m": 8,
+      "x": 16,
+      "role": "Check a second producer with inherited coordinates.",
+      "notes": {
+        "03B8DB": "The preceding REP $30 then SEP $20 leave word indexes here. Search the same body pool.",
+        "03B8DF": "Skip the writes on failure.",
+        "03B8E1": "Read the source slot via +$0C.",
+        "03B8E8": "Write the same selector.",
+        "03B8EB": "Increment the existing role byte. A cleared slot yields one.",
+        "03B8F1": "Forward only flags in mask $31.",
+        "03B8FB": "Copy X from the source slot.",
+        "03B901": "Copy Y from the source slot.",
+        "03B905": "Save that source address in the new body."
+      },
+      "count": 19
+    },
+    {
+      "at": "02D8A7",
+      "m": 8,
+      "x": 8,
+      "role": "Search for a body slot.",
+      "notes": {
+        "02D8AC": "A candidate must have a zero first word.",
+        "02D8AF": "Branch to the common successful return.",
+        "02D8BA": "Advance by $40 until $10D8 exclusive.",
+        "02D8BE": "Return Z clear on exhaustion."
+      },
+      "count": 13
+    },
+    {
+      "at": "02D859",
+      "m": 8,
+      "x": 16,
+      "role": "Search for a small record.",
+      "notes": {
+        "02D85B": "Start at $1818.",
+        "02D861": "A zero first word takes the common successful return.",
+        "02D869": "Stop at $1D18 exclusive after forty $20-byte slots.",
+        "02D870": "A failed scan returns one with byte A and word X."
+      },
+      "count": 13
+    },
+    {
+      "at": "02D8C1",
+      "m": 16,
+      "x": 16,
+      "role": "Return success to either allocator caller.",
+      "notes": {
+        "02D8C1": "Set M and Z, retaining the free address in word X."
+      },
+      "count": 2
+    }
+  ],
+  "fields": [
+    {
+      "base": "Body direct page",
+      "offset": "+$00",
+      "size": 1,
+      "meaning": "Active byte. Both creators increment it only after a successful search.",
+      "refs": [
+        "80DCC8",
+        "03C15C",
+        "03B8E3"
+      ]
+    },
+    {
+      "base": "Body direct page",
+      "offset": "+$01",
+      "size": 1,
+      "meaning": "Zero selects initialization. Nonzero selects normal action dispatch.",
+      "refs": [
+        "3FECA2",
+        "3FECA6"
+      ]
+    },
+    {
+      "base": "Body direct page",
+      "offset": "+$02",
+      "size": 1,
+      "meaning": "Even byte offset into fourteen words. Both alternative word stores also clear +$03.",
+      "refs": [
+        "3FECA8",
+        "3FECE7",
+        "3FED12",
+        "3FEE1A",
+        "3FEE21",
+        "3FEE71"
+      ]
+    },
+    {
+      "base": "Body direct page",
+      "offset": "+$0A",
+      "size": 1,
+      "meaning": "Selector $64 for the $FA2F table.",
+      "refs": [
+        "80DD20",
+        "03C161",
+        "03B8E8"
+      ]
+    },
+    {
+      "base": "Body direct page",
+      "offset": "+$0B",
+      "size": 1,
+      "meaning": "Role. Zero enters the staged sequence, any other value selects the four-event variant.",
+      "refs": [
+        "3FECAA",
+        "03C164",
+        "03B8EB"
+      ]
+    },
+    {
+      "base": "Body direct page",
+      "offset": "+$05",
+      "size": 2,
+      "meaning": "Integer X, seeded by the creator and written by the sample and tracking routines.",
+      "refs": [
+        "03C16C",
+        "03B8FB",
+        "3FEF9B",
+        "3FEE56"
+      ]
+    },
+    {
+      "base": "Body direct page",
+      "offset": "+$08",
+      "size": 2,
+      "meaning": "Integer Y. The tracking branch applies a negative eight-pixel displacement.",
+      "refs": [
+        "03C172",
+        "03B901",
+        "3FEFB7",
+        "3FEE5F"
+      ]
+    },
+    {
+      "base": "Body direct page",
+      "offset": "+$0F",
+      "size": 1,
+      "meaning": "Bit 7 permits one count of the alternate sequence. The code tests a level each call.",
+      "refs": [
+        "3FEF0A"
+      ]
+    },
+    {
+      "base": "Body direct page",
+      "offset": "+$11",
+      "size": 1,
+      "meaning": "Main role sets bit 6 and forwards this byte to its peer. The alternate role toggles bit 6, adding bit 7 on its second qualifying update.",
+      "refs": [
+        "3FECBA",
+        "3FEF54",
+        "3FEF1F",
+        "3FEF2C"
+      ]
+    },
+    {
+      "base": "Body direct page",
+      "offset": "+$34",
+      "size": 1,
+      "meaning": "Delays 90, 60, 90, 180 and 240 in the main role. The last delay signals on the following update. The alternate role counts four qualified events.",
+      "refs": [
+        "3FECF5",
+        "3FED60",
+        "3FEDB9",
+        "3FEDEF",
+        "3FEE7D",
+        "3FEE97",
+        "3FEEC5",
+        "3FEF0E"
+      ]
+    },
+    {
+      "base": "Body direct page",
+      "offset": "+$35",
+      "size": 1,
+      "meaning": "Sample number masked to 0..31. The second slot receives a phase offset of sixteen.",
+      "refs": [
+        "3FED6C",
+        "3FEDA3",
+        "3FED82"
+      ]
+    },
+    {
+      "base": "Body direct page",
+      "offset": "+$38",
+      "size": 2,
+      "meaning": "Low WRAM address of the small effect. The paired phase clears both bytes at its end.",
+      "refs": [
+        "3FEF60",
+        "3FED7A",
+        "3FED8B",
+        "3FEDAF",
+        "3FEDB1"
+      ]
+    },
+    {
+      "base": "Body direct page",
+      "offset": "+$3A",
+      "size": 1,
+      "meaning": "Scale as the number of arithmetic right shifts. Starts at one, increments at every wrap, and normally stops at five.",
+      "refs": [
+        "3FECC4",
+        "3FEDA7",
+        "3FEDAD",
+        "3FEF78"
+      ]
+    },
+    {
+      "base": "Small effect at X",
+      "offset": "+$0C",
+      "size": 2,
+      "meaning": "Back-pointer to the owner link word at D+$38.",
+      "refs": [
+        "3FEF62",
+        "3FEF64",
+        "3FEF67"
+      ]
+    },
+    {
+      "base": "Small effect at X",
+      "offset": "+$03",
+      "size": 1,
+      "meaning": "Overwritten with $09CB bit 0 during paired motion. Only even updates also submit the main actor.",
+      "refs": [
+        "3FEF51",
+        "3FED8F",
+        "3FED94",
+        "3FED97"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$1F53",
+      "size": 1,
+      "meaning": "Initialization sets bits 0 and 1. Bit 1 then bit 0 must clear for progression. The last action sets bit 0 after the delay.",
+      "refs": [
+        "3FECE1",
+        "3FEE27",
+        "3FEE3C",
+        "3FEE63",
+        "3FEECF"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$0CD4",
+      "size": 2,
+      "meaning": "Publishes the body address from D.",
+      "refs": [
+        "3FEE0B",
+        "3FEE0C"
+      ]
+    },
+    {
+      "base": "Data bank $06",
+      "offset": "$CF11+4*i",
+      "size": 4,
+      "meaning": "Signed little-endian X,Y offsets for 32 samples in the assumed data bank. Opposite pairs sum to zero in both axes before rounding. Extrema are +/-77 in X and +/-80 in Y.",
+      "refs": [
+        "3FEF83",
+        "3FEF9D"
+      ]
+    }
+  ],
+  "pointers": [
+    {
+      "at": "80FAF7",
+      "width": 2,
+      "bank": "80",
+      "target": "80FCFB",
+      "use": "80DD24",
+      "meaning": "Type 3 selector $64 resolves to $FCFB in the current program bank."
+    },
+    {
+      "at": "3FED17",
+      "width": 2,
+      "bank": "3F",
+      "target": "3FED33",
+      "use": "3FED14",
+      "meaning": "Wait for player state at byte offset $00."
+    },
+    {
+      "at": "3FED19",
+      "width": 2,
+      "bank": "3F",
+      "target": "3FED55",
+      "use": "3FED14",
+      "meaning": "Wait for the first status sign to clear at byte offset $02."
+    },
+    {
+      "at": "3FED1B",
+      "width": 2,
+      "bank": "3F",
+      "target": "3FED63",
+      "use": "3FED14",
+      "meaning": "Delay and allocate the partner at byte offset $04."
+    },
+    {
+      "at": "3FED1D",
+      "width": 2,
+      "bank": "3F",
+      "target": "3FED9E",
+      "use": "3FED14",
+      "meaning": "Advance the paired motion at byte offset $06."
+    },
+    {
+      "at": "3FED1F",
+      "width": 2,
+      "bank": "3F",
+      "target": "3FEDCD",
+      "use": "3FED14",
+      "meaning": "Wait at the center at byte offset $08."
+    },
+    {
+      "at": "3FED21",
+      "width": 2,
+      "bank": "3F",
+      "target": "3FEDE4",
+      "use": "3FED14",
+      "meaning": "Poll the second status sign at byte offset $0A."
+    },
+    {
+      "at": "3FED23",
+      "width": 2,
+      "bank": "3F",
+      "target": "3FEDF5",
+      "use": "3FED14",
+      "meaning": "Publish the owner and select a branch at byte offset $0C."
+    },
+    {
+      "at": "3FED25",
+      "width": 2,
+      "bank": "3F",
+      "target": "3FEE27",
+      "use": "3FED14",
+      "meaning": "Wait on bit 1 with ordinary placement at byte offset $0E."
+    },
+    {
+      "at": "3FED27",
+      "width": 2,
+      "bank": "3F",
+      "target": "3FEE63",
+      "use": "3FED14",
+      "meaning": "Shared status synchronization at byte offset $10."
+    },
+    {
+      "at": "3FED29",
+      "width": 2,
+      "bank": "3F",
+      "target": "3FEE3C",
+      "use": "3FED14",
+      "meaning": "Wait on bit 1 before tracking at byte offset $12."
+    },
+    {
+      "at": "3FED2B",
+      "width": 2,
+      "bank": "3F",
+      "target": "3FEE51",
+      "use": "3FED14",
+      "meaning": "Track the linked position at byte offset $14."
+    },
+    {
+      "at": "3FED2D",
+      "width": 2,
+      "bank": "3F",
+      "target": "3FEE8D",
+      "use": "3FED14",
+      "meaning": "First timed phase at byte offset $16."
+    },
+    {
+      "at": "3FED2F",
+      "width": 2,
+      "bank": "3F",
+      "target": "3FEEC5",
+      "use": "3FED14",
+      "meaning": "Second timed phase at byte offset $18."
+    },
+    {
+      "at": "3FED31",
+      "width": 2,
+      "bank": "3F",
+      "target": "3FEF02",
+      "use": "3FED14",
+      "meaning": "Alternate actor pose countdown at byte offset $1A."
+    },
+    {
+      "at": "80F587",
+      "width": 2,
+      "bank": "80",
+      "target": "80F695",
+      "use": "80DB1B",
+      "meaning": "Creator selector $30 is local to table $F527."
+    },
+    {
+      "at": "03C0FF",
+      "width": 2,
+      "bank": "03",
+      "target": "03C142",
+      "use": "03C0F8",
+      "meaning": "Parameter four selects the branch that creates the primary role."
+    },
+    {
+      "at": "80DCCD",
+      "width": 2,
+      "bank": "80",
+      "target": "80DD10",
+      "use": "80DCCC",
+      "meaning": "Call the ordinary dispatcher with the slot as D."
+    },
+    {
+      "at": "80FCFC",
+      "width": 3,
+      "bank": "3F",
+      "target": "3FECA2",
+      "use": "80FCFB",
+      "meaning": "The full long address is $3F:ECA2."
+    },
+    {
+      "at": "3FECCD",
+      "width": 3,
+      "bank": "04",
+      "target": "04B967",
+      "use": "3FECCC",
+      "meaning": "Select script two."
+    },
+    {
+      "at": "3FECD3",
+      "width": 3,
+      "bank": "01",
+      "target": "01805B",
+      "use": "3FECD2",
+      "meaning": "Call the shared command helper with byte Y."
+    },
+    {
+      "at": "3FED07",
+      "width": 3,
+      "bank": "04",
+      "target": "04B967",
+      "use": "3FED06",
+      "meaning": "Select script $10."
+    },
+    {
+      "at": "3FED0B",
+      "width": 3,
+      "bank": "04",
+      "target": "04BC95",
+      "use": "3FED0A",
+      "meaning": "Run the shared processing call before submission."
+    },
+    {
+      "at": "3FED0F",
+      "width": 3,
+      "bank": "02",
+      "target": "02D636",
+      "use": "3FED0E",
+      "meaning": "End through the submission helper."
+    },
+    {
+      "at": "3FED4B",
+      "width": 3,
+      "bank": "00",
+      "target": "00856D",
+      "use": "3FED4A",
+      "meaning": "Issue the shared command with byte arguments."
+    },
+    {
+      "at": "3FED51",
+      "width": 3,
+      "bank": "03",
+      "target": "03AFBA",
+      "use": "3FED50",
+      "meaning": "Call the request helper with $50."
+    },
+    {
+      "at": "3FED6F",
+      "width": 2,
+      "bank": "3F",
+      "target": "3FEF32",
+      "use": "3FED6E",
+      "meaning": "Request a small effect. No status test separates the call from the shared coordinate update."
+    },
+    {
+      "at": "3FED78",
+      "width": 2,
+      "bank": "3F",
+      "target": "3FEF70",
+      "use": "3FED77",
+      "meaning": "Sample the actor path. The helper masks A to its low byte."
+    },
+    {
+      "at": "3FED89",
+      "width": 2,
+      "bank": "3F",
+      "target": "3FEF70",
+      "use": "3FED88",
+      "meaning": "Sample the partner path using the same shift count."
+    },
+    {
+      "at": "3FED9A",
+      "width": 3,
+      "bank": "02",
+      "target": "02D636",
+      "use": "3FED99",
+      "meaning": "On even updates submit the actor with word indexes still selected."
+    },
+    {
+      "at": "3FEDCA",
+      "width": 3,
+      "bank": "02",
+      "target": "02D636",
+      "use": "3FEDC9",
+      "meaning": "Submit the centered actor."
+    },
+    {
+      "at": "3FEDDD",
+      "width": 3,
+      "bank": "03",
+      "target": "03AFBA",
+      "use": "3FEDDC",
+      "meaning": "Pass $18 to the same request helper."
+    },
+    {
+      "at": "3FEDE1",
+      "width": 3,
+      "bank": "02",
+      "target": "02D636",
+      "use": "3FEDE0",
+      "meaning": "Submit the body on either path."
+    },
+    {
+      "at": "3FEDF2",
+      "width": 3,
+      "bank": "02",
+      "target": "02D636",
+      "use": "3FEDF1",
+      "meaning": "Continue submission while waiting."
+    },
+    {
+      "at": "3FEE06",
+      "width": 3,
+      "bank": "04",
+      "target": "04DC97",
+      "use": "3FEE05",
+      "meaning": "Request selector $12."
+    },
+    {
+      "at": "3FEE24",
+      "width": 3,
+      "bank": "02",
+      "target": "02D636",
+      "use": "3FEE23",
+      "meaning": "Expiry reaches this width-independent JML with word A. Earlier ticks arrive with byte A. The helper starts by widening A."
+    },
+    {
+      "at": "3FEE35",
+      "width": 3,
+      "bank": "04",
+      "target": "04B967",
+      "use": "3FEE34",
+      "meaning": "Select script one."
+    },
+    {
+      "at": "3FEE39",
+      "width": 3,
+      "bank": "02",
+      "target": "02D636",
+      "use": "3FEE38",
+      "meaning": "Submit on every pass."
+    },
+    {
+      "at": "3FEE4A",
+      "width": 3,
+      "bank": "04",
+      "target": "04B967",
+      "use": "3FEE49",
+      "meaning": "Select script one."
+    },
+    {
+      "at": "3FEE4E",
+      "width": 3,
+      "bank": "02",
+      "target": "02D636",
+      "use": "3FEE4D",
+      "meaning": "Submit even while waiting."
+    },
+    {
+      "at": "3FEE78",
+      "width": 3,
+      "bank": "00",
+      "target": "00856D",
+      "use": "3FEE77",
+      "meaning": "Pass $F6 and Y=1 to the common request."
+    },
+    {
+      "at": "3FEE82",
+      "width": 3,
+      "bank": "04",
+      "target": "04B967",
+      "use": "3FEE81",
+      "meaning": "Select script zero."
+    },
+    {
+      "at": "3FEE86",
+      "width": 3,
+      "bank": "04",
+      "target": "04B94A",
+      "use": "3FEE85",
+      "meaning": "Advance the script even while waiting."
+    },
+    {
+      "at": "3FEE8A",
+      "width": 3,
+      "bank": "02",
+      "target": "02D636",
+      "use": "3FEE89",
+      "meaning": "Submit after processing."
+    },
+    {
+      "at": "3FEE9A",
+      "width": 3,
+      "bank": "04",
+      "target": "04D599",
+      "use": "3FEE99",
+      "meaning": "One extra call occurs only on transition."
+    },
+    {
+      "at": "3FEEB8",
+      "width": 3,
+      "bank": "04",
+      "target": "04D6FB",
+      "use": "3FEEB7",
+      "meaning": "Run with scratch words -31, -31, 63, 63 and 7."
+    },
+    {
+      "at": "3FEEBE",
+      "width": 3,
+      "bank": "04",
+      "target": "04B94A",
+      "use": "3FEEBD",
+      "meaning": "Process the script."
+    },
+    {
+      "at": "3FEEC2",
+      "width": 3,
+      "bank": "02",
+      "target": "02D636",
+      "use": "3FEEC1",
+      "meaning": "Submit with byte widths."
+    },
+    {
+      "at": "3FEEF5",
+      "width": 3,
+      "bank": "04",
+      "target": "04D6FB",
+      "use": "3FEEF4",
+      "meaning": "Run with scratch words -128, -128, 255, 255 and 3."
+    },
+    {
+      "at": "3FEEFB",
+      "width": 3,
+      "bank": "04",
+      "target": "04B94A",
+      "use": "3FEEFA",
+      "meaning": "Advance the script."
+    },
+    {
+      "at": "3FEEFF",
+      "width": 3,
+      "bank": "02",
+      "target": "02D636",
+      "use": "3FEEFE",
+      "meaning": "Submit without retiring this actor."
+    },
+    {
+      "at": "3FEF03",
+      "width": 3,
+      "bank": "04",
+      "target": "04B94A",
+      "use": "3FEF02",
+      "meaning": "Step the script."
+    },
+    {
+      "at": "3FEF07",
+      "width": 3,
+      "bank": "04",
+      "target": "04BC95",
+      "use": "3FEF06",
+      "meaning": "Call the second actor service."
+    },
+    {
+      "at": "3FEF13",
+      "width": 3,
+      "bank": "02",
+      "target": "02D928",
+      "use": "3FEF12",
+      "meaning": "The fourth qualifying update transfers to slot cleanup."
+    },
+    {
+      "at": "3FEF2F",
+      "width": 3,
+      "bank": "02",
+      "target": "02D636",
+      "use": "3FEF2E",
+      "meaning": "Submit the surviving slot."
+    },
+    {
+      "at": "3FEF38",
+      "width": 3,
+      "bank": "02",
+      "target": "02D859",
+      "use": "3FEF37",
+      "meaning": "Search the $20-byte pool at $1818 with word indexes."
+    },
+    {
+      "at": "80F696",
+      "width": 3,
+      "bank": "03",
+      "target": "03C0F6",
+      "use": "80F695",
+      "meaning": "Dispatch by creator parameter in bank $03."
+    },
+    {
+      "at": "03C151",
+      "width": 3,
+      "bank": "04",
+      "target": "04D24B",
+      "use": "03C150",
+      "meaning": "Pass $0ADB to a service that restores processor status."
+    },
+    {
+      "at": "03C157",
+      "width": 3,
+      "bank": "02",
+      "target": "02D8A7",
+      "use": "03C156",
+      "meaning": "Use the fifteen-slot allocator. It returns word indexes."
+    },
+    {
+      "at": "03C178",
+      "width": 3,
+      "bank": "02",
+      "target": "02D917",
+      "use": "03C177",
+      "meaning": "Clean up the creator even when allocation fails."
+    },
+    {
+      "at": "03B8DC",
+      "width": 3,
+      "bank": "02",
+      "target": "02D8A7",
+      "use": "03B8DB",
+      "meaning": "The preceding REP $30 then SEP $20 leave word indexes here. Search the same body pool."
+    }
+  ],
+  "gaps": [
+    "The main role uses +$38 even when allocation fails. The allocator tests only a first word and does not clear the remaining record. Reachability of failure and the residual link value are unverified.",
+    "The coordinate loads are DBR-relative. The bank $06 data interpretation matches the paired signed offsets and assumes the surrounding engine preserves DBR. The routine does not set DBR locally.",
+    "Other writers of $1F53, the eventual retirement of the primary body and the peer response to link clearing remain outside this trace. No stage identity or runtime timing is inferred from the spawn sites."
+  ]
+}

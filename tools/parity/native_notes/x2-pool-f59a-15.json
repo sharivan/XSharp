@@ -1,0 +1,902 @@
+{
+  "id": "x2-pool-f59a-15",
+  "game": "X2",
+  "title": "Type 0 $15 and the stage $05 falling column controller",
+  "summary": "X2 USA. Stage $05 native event 59 at $29:E75D is the single type 0 ID $15 placement, parameter 0 at (3960,400). The exported native event agrees. Its own coordinates do not determine child positions. The controller counts changes to the shared alarm, samples six distinct camera-relative columns every active update, and attempts to maintain six type 3 ID $41 children. An occupied or full column stops the whole pass. Pool exhaustion and horizontal rejection consume an attempt without advancing the sample index. The child stores the parent address and a snapshot of the alarm tier. The two indexed WRAM arrays separate accumulated column height from current occupancy. At tier 0..4 the child moves down 2..6 pixels per integration. Its initialization normally falls into the first movement submode, allowing two integrations on the first call. Contact can queue a map update that copies nonzero words from 512 pixels below each destination.",
+  "sources": [
+    "XSharp.LevelSandbox/Assets/Levels/X2/05.xlevel",
+    "docs/parity/native-code/x2/x2-actor-blecker.md",
+    "docs/parity/native-code/x2/x2-actor-blecker-spotlight.md",
+    "docs/parity/native-code/x2/x2-actor-morgun.md",
+    "docs/parity/native-code/x2/x2-event-03.md",
+    "docs/parity/native-code/x2/x2-actor-bar-waying.md"
+  ],
+  "blocks": [
+    {
+      "at": "80CFA1",
+      "count": 16,
+      "m": 8,
+      "x": 8,
+      "role": "Normal type 0 pass.",
+      "notes": {
+        "80CFA6": "D selects a $30-byte slot starting at $1518.",
+        "80CFA7": "Set byte A and indexes.",
+        "80CFAB": "Skip inactive slots.",
+        "80CFB3": "Leave the normal dispatch path on a nonzero global.",
+        "80CFBE": "Sixteen slots end before $1818."
+      }
+    },
+    {
+      "at": "80CFF1",
+      "count": 12,
+      "m": 8,
+      "x": 8,
+      "role": "Save integer coordinates and dispatch the local ID.",
+      "notes": {
+        "80CFF5": "Snapshot X.",
+        "80CFF9": "Snapshot Y.",
+        "80CFFF": "Remove bit 7 from the flags.",
+        "80D001": "Selector $15.",
+        "80D005": "Offset $2A selects $80:F5C4."
+      }
+    },
+    {
+      "at": "80F635",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Bridge to the stage controller.",
+      "notes": {
+        "80F635": "D remains the type 0 record.",
+        "80F639": "Return to the slot scan."
+      }
+    },
+    {
+      "at": "03E938",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "The even mode is already a byte offset.",
+      "notes": {
+        "03E93A": "Call one of two bank $03 handlers.",
+        "03E93D": "Return to the long-call bridge."
+      }
+    },
+    {
+      "at": "03E942",
+      "count": 11,
+      "m": 8,
+      "x": 8,
+      "role": "Mode 0 clears counters and two adjacent 38-byte arrays.",
+      "notes": {
+        "03E944": "Set mode 2 for later updates.",
+        "03E946": "No live children.",
+        "03E948": "Reset tier.",
+        "03E94A": "Reset previous alarm.",
+        "03E950": "Zero one byte in $7F:CD90..CDDB.",
+        "03E957": "After 76 writes fall through to mode 2 immediately."
+      }
+    },
+    {
+      "at": "03E959",
+      "count": 19,
+      "m": 8,
+      "x": 8,
+      "role": "Mode 2 updates the tier and tests player X.",
+      "notes": {
+        "03E95C": "Zero never increments the tier.",
+        "03E960": "Skip an unchanged nonzero alarm.",
+        "03E962": "Any changed nonzero value increments, even if the previous value was larger.",
+        "03E96A": "Undo the step from 4 to 5.",
+        "03E974": "Negative result of X minus $1018 skips sampling but records the alarm.",
+        "03E97E": "For ordinary stage X below $14D8 run the sampler.",
+        "03E980": "At and beyond $14D8 clear this controller without waiting for its children."
+      }
+    },
+    {
+      "at": "03E985",
+      "count": 10,
+      "m": 8,
+      "x": 8,
+      "role": "Generate the next candidate from a random low nibble.",
+      "notes": {
+        "03E985": "Zero the accepted count once per sampling pass.",
+        "03E988": "Each rejected duplicate costs a fresh draw.",
+        "03E993": "Reached the accepted count, so append this candidate.",
+        "03E997": "Restart on equality with an earlier choice."
+      }
+    },
+    {
+      "at": "03E99C",
+      "count": 6,
+      "m": 8,
+      "x": 8,
+      "role": "Fill six unique entries before checking child capacity.",
+      "notes": {
+        "03E99C": "Store the new value at index 0..5.",
+        "03E9A6": "Continue until six distinct choices have been accepted.",
+        "03E9A8": "Even a full set of six children reaches this call."
+      }
+    },
+    {
+      "at": "03E9AB",
+      "count": 4,
+      "m": 16,
+      "x": 8,
+      "role": "Preserve the alarm value for the next comparison.",
+      "notes": {
+        "03E9B0": "Sample again after any spawn work. A zero rearms later identical positive values."
+      }
+    },
+    {
+      "at": "03E9B3",
+      "count": 6,
+      "m": 8,
+      "x": 8,
+      "role": "Compute the per-pass attempt budget.",
+      "notes": {
+        "03E9B6": "Six minus the live child count.",
+        "03E9BB": "A zero budget returns immediately. There is no clamp on a corrupt live count."
+      }
+    },
+    {
+      "at": "03E9BE",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Ask the type 3 allocator for a free slot.",
+      "notes": {
+        "03E9BE": "Returns A8, X16, Z set on success. Later iterations also accept X16 here."
+      }
+    },
+    {
+      "at": "03E9C2",
+      "count": 25,
+      "m": 8,
+      "x": 16,
+      "role": "Prepare an unclaimed child slot and derive a grid column.",
+      "notes": {
+        "03E9C2": "Exhaustion spends one attempt.",
+        "03E9C7": "Save parent D before validation. The slot is still inactive.",
+        "03E9CA": "Temporarily save the child address.",
+        "03E9CD": "Use the live count as the sample index.",
+        "03E9D3": "Read one of the six candidates.",
+        "03E9DC": "Multiply by 32.",
+        "03E9E1": "Add integer camera X.",
+        "03E9E8": "Subtract 128 after aligning down to 32.",
+        "03E9EE": "Reject a column below $1040.",
+        "03E9F3": "Reject at $14C1 or above. Both comparisons use sign flags."
+      }
+    },
+    {
+      "at": "03E9F5",
+      "count": 24,
+      "m": 16,
+      "x": 16,
+      "role": "Set the centered spawn point and check the two per-column limits.",
+      "notes": {
+        "03E9F9": "Child X is grid X plus 16.",
+        "03EA06": "Y is camera Y minus 64, aligned down to 32.",
+        "03EA0D": "Subtract $1030 from centered X.",
+        "03EA15": "Keep the child in Y while X indexes column 1..37.",
+        "03EA1D": "Occupied column terminates the pass immediately.",
+        "03EA23": "Compare the current column height to its bank $06 cap.",
+        "03EA26": "Reaching the cap also ends the pass."
+      }
+    },
+    {
+      "at": "03EA28",
+      "count": 9,
+      "m": 8,
+      "x": 16,
+      "role": "Commit the spawn only after both tests pass.",
+      "notes": {
+        "03EA2A": "Reserve this column.",
+        "03EA2F": "Claim the free header.",
+        "03EA34": "Type 3 ID $41.",
+        "03EA39": "Copy the current tier.",
+        "03EA3C": "Only a successful spawn advances to the next candidate."
+      }
+    },
+    {
+      "at": "03EA3E",
+      "count": 4,
+      "m": 8,
+      "x": 16,
+      "role": "Complete or retry the pass.",
+      "notes": {
+        "03EA40": "Spend an attempt after success, no slot or rejected X.",
+        "03EA45": "Without a success the same sample index is retried."
+      }
+    },
+    {
+      "at": "03EA48",
+      "count": 2,
+      "m": 8,
+      "x": 16,
+      "role": "Return with byte indexes.",
+      "notes": {
+        "03EA48": "Also the direct exit for a blocked column."
+      }
+    },
+    {
+      "at": "80D221",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "Separate type 3 dispatch for the spawned object.",
+      "notes": {
+        "80D225": "Selector $41 becomes offset $82 in the type 3 table."
+      }
+    },
+    {
+      "at": "80FD9F",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Type 3 child bridge.",
+      "notes": {
+        "80FD9F": "D now selects the spawned slot."
+      }
+    },
+    {
+      "at": "03CD6F",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Child mode dispatch.",
+      "notes": {
+        "03CD71": "Select setup or update by byte offset."
+      }
+    },
+    {
+      "at": "03CD79",
+      "count": 22,
+      "m": 8,
+      "x": 8,
+      "role": "Initialize the falling object from the parent tier.",
+      "notes": {
+        "03CD79": "The standard initializer installs mode 2.",
+        "03CD8B": "Two HP.",
+        "03CD8F": "Zero horizontal speed.",
+        "03CD94": "Byte X keeps only the doubled low byte at +$36.",
+        "03CD95": "Five bank $06 speed words from $FE00 through $FA00.",
+        "03CD98": "Subtracting negative velocity advances Y downward by 2 to 6 pixels per integration.",
+        "03CD9D": "Store the bank $06 collision record address.",
+        "03CDA7": "Reset submode."
+      }
+    },
+    {
+      "at": "03CDA9",
+      "count": 15,
+      "m": 8,
+      "x": 8,
+      "role": "First integration and immediate contact rejection.",
+      "notes": {
+        "03CDA9": "Move once before the submode update.",
+        "03CDB6": "Below Y=$0380 enter ordinary processing.",
+        "03CDC0": "Collision bit 2 clear also proceeds normally.",
+        "03CDC4": "Load the parent pointer.",
+        "03CDC6": "Decrement its live count before discarding this child.",
+        "03CDCB": "Release the occupied column."
+      }
+    },
+    {
+      "at": "03CDCE",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "Child update dispatch.",
+      "notes": {
+        "03CDD0": "Four bank $03 words indexed by +$02.",
+        "03CDD3": "Run the common post-update call."
+      }
+    },
+    {
+      "at": "03CE53",
+      "count": 22,
+      "m": 8,
+      "x": 8,
+      "role": "Child submode 2 waits for bit 7 at +$0F.",
+      "notes": {
+        "03CE55": "Return if clear.",
+        "03CE59": "Recover parent address.",
+        "03CE5B": "Release one place in the parent count.",
+        "03CE65": "Compute the same column number from centered X.",
+        "03CE74": "Recheck the bank $06 height cap.",
+        "03CE77": "At the cap jump to cleanup.",
+        "03CE7A": "Otherwise increment the cumulative height."
+      }
+    },
+    {
+      "at": "03CE7E",
+      "count": 33,
+      "m": 8,
+      "x": 8,
+      "role": "Request four map copies, reusing Y within each pair.",
+      "notes": {
+        "03CE92": "First point is X-8, Y-8.",
+        "03CE9E": "X+8 shares the prior Y scratch, which remains displaced if the previous source was zero.",
+        "03CEB3": "Third is X-8, Y+8.",
+        "03CEBF": "X+8 again shares the preceding Y scratch.",
+        "03CEC6": "Select submode 6."
+      }
+    },
+    {
+      "at": "03CEC9",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Height limit met.",
+      "notes": {
+        "03CEC9": "Clear occupancy without changing the map."
+      }
+    },
+    {
+      "at": "03CF4D",
+      "count": 15,
+      "m": 8,
+      "x": 8,
+      "role": "Release one column and discard the child.",
+      "notes": {
+        "03CF52": "Rebuild the column number.",
+        "03CF5F": "Zero occupancy only. Accumulated height persists.",
+        "03CF63": "Clear the child header."
+      }
+    },
+    {
+      "at": "03CDE0",
+      "count": 7,
+      "m": 8,
+      "x": 8,
+      "role": "Submode 0 follows the parent's right boundary.",
+      "notes": {
+        "03CDEA": "Continue motion for ordinary X below $14D8.",
+        "03CDF0": "Exit straight to column release. No parent decrement on this path."
+      }
+    },
+    {
+      "at": "03CDF3",
+      "count": 25,
+      "m": 8,
+      "x": 8,
+      "role": "Integrate and arbitrate terrain and contact responses.",
+      "notes": {
+        "03CDF3": "Can run on the setup call after $03:CDA9.",
+        "03CE00": "Skip the terrain check below Y=$0560.",
+        "03CE0E": "Queue submode 2 on collision bit 2.",
+        "03CE16": "A subsequent weapon response can override this decision.",
+        "03CE20": "Depleted low HP selects removal.",
+        "03CE26": "A zero result keeps the direct overlap check.",
+        "03CE2E": "Submode 4 supersedes any prior landing.",
+        "03CE30": "Join the common advance call."
+      }
+    },
+    {
+      "at": "03CE32",
+      "count": 13,
+      "m": 8,
+      "x": 8,
+      "role": "Additional check against the player slot.",
+      "notes": {
+        "03CE37": "Overlap call with X=$09D8.",
+        "03CE3D": "Carry clear skips removal.",
+        "03CE44": "Also skip on zero low player HP.",
+        "03CE4C": "Schedule submode 4.",
+        "03CE4E": "Advance the child."
+      }
+    },
+    {
+      "at": "03CECC",
+      "count": 5,
+      "m": 8,
+      "x": 8,
+      "role": "Submode 4 cancels the child without incrementing height.",
+      "notes": {
+        "03CED0": "Return capacity to the parent.",
+        "03CED5": "This is a call. After it clears $0F, control falls through to the bit test."
+      }
+    },
+    {
+      "at": "03CED8",
+      "count": 22,
+      "m": 8,
+      "x": 8,
+      "role": "Submode 6 tests bit 7 again.",
+      "notes": {
+        "03CEDA": "When clear go to the advance call.",
+        "03CEE3": "Below $06B0 skip the optional lower pair.",
+        "03CEF7": "Try X-8, Y+24.",
+        "03CF03": "Try X+8 with the shared Y scratch.",
+        "03CF08": "Release occupancy."
+      }
+    },
+    {
+      "at": "03CF0B",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Advance path for a clear flag.",
+      "notes": {
+        "03CF0B": "Also reached after submode 4 calls release."
+      }
+    },
+    {
+      "at": "03CF10",
+      "count": 24,
+      "m": 16,
+      "x": 8,
+      "role": "Conditional foreground map copy.",
+      "notes": {
+        "03CF18": "Probe 512 pixels below the requested location.",
+        "03CF21": "Use zero direct page for the coordinate service.",
+        "03CF2D": "A zero source skips the copy and the restoration of $0002.",
+        "03CF36": "Restore destination Y on the nonzero path.",
+        "03CF40": "Write the source word to the destination.",
+        "03CF44": "Notify the map service.",
+        "03CF4B": "Restore caller widths."
+      }
+    },
+    {
+      "at": "03CF4C",
+      "count": 1,
+      "m": 16,
+      "x": 8,
+      "role": "Return from a single map request.",
+      "notes": {
+        "03CF4C": "Caller resumes with word A and byte indexes."
+      }
+    }
+  ],
+  "fields": [
+    {
+      "base": "Type 0 $15 direct page",
+      "offset": "+$00",
+      "size": 1,
+      "meaning": "Nonzero low byte admits the slot to the ordinary scan.",
+      "refs": [
+        "80CFA9"
+      ]
+    },
+    {
+      "base": "Type 0 $15 direct page",
+      "offset": "+$01",
+      "size": 1,
+      "meaning": "Mode offset 0 or 2, initialized once.",
+      "refs": [
+        "03E938",
+        "03E944"
+      ]
+    },
+    {
+      "base": "Type 0 $15 direct page",
+      "offset": "+$0A",
+      "size": 1,
+      "meaning": "Local selector $15.",
+      "refs": [
+        "80D001"
+      ]
+    },
+    {
+      "base": "Type 0 $15 direct page",
+      "offset": "+$1F",
+      "size": 1,
+      "meaning": "Last sampled value of the shared alarm.",
+      "refs": [
+        "03E94A",
+        "03E95E",
+        "03E9B0"
+      ]
+    },
+    {
+      "base": "Type 0 $15 direct page",
+      "offset": "+$26",
+      "size": 1,
+      "meaning": "Count used for the attempt budget and the next candidate index. Child callbacks can free capacity while a column is still marked occupied.",
+      "refs": [
+        "03E946",
+        "03E9B6",
+        "03E9CD",
+        "03EA3C",
+        "03CDC6",
+        "03CE5B",
+        "03CED0"
+      ]
+    },
+    {
+      "base": "Type 0 $15 direct page",
+      "offset": "+$27",
+      "size": 6,
+      "meaning": "Six distinct numbers drawn from 0 through 15, with rejection of duplicates.",
+      "refs": [
+        "03E995",
+        "03E99C",
+        "03E9D3"
+      ]
+    },
+    {
+      "base": "Type 0 $15 direct page",
+      "offset": "+$2F",
+      "size": 1,
+      "meaning": "Tier 0 through 4. Incremented on a change to any nonzero alarm value.",
+      "refs": [
+        "03E948",
+        "03E962",
+        "03E96A",
+        "03EA37"
+      ]
+    },
+    {
+      "base": "Type 3 $41 child",
+      "offset": "+$02",
+      "size": 1,
+      "meaning": "Child submode displacement.",
+      "refs": [
+        "03CDA7",
+        "03CDCE",
+        "03CEC6"
+      ]
+    },
+    {
+      "base": "Type 3 $41 child",
+      "offset": "+$05",
+      "size": 2,
+      "meaning": "Centered X. The first and last accepted columns have X=$1050 and $14D0.",
+      "refs": [
+        "03E9F9",
+        "03EA09",
+        "03CF4F"
+      ]
+    },
+    {
+      "base": "Type 3 $41 child",
+      "offset": "+$08",
+      "size": 2,
+      "meaning": "Grid-aligned starting Y, updated by integration.",
+      "refs": [
+        "03EA06",
+        "03CDAF"
+      ]
+    },
+    {
+      "base": "Type 3 $41 child",
+      "offset": "+$0A",
+      "size": 1,
+      "meaning": "Type 3 selector $41.",
+      "refs": [
+        "03EA34",
+        "80D221"
+      ]
+    },
+    {
+      "base": "Type 3 $41 child",
+      "offset": "+$1C",
+      "size": 2,
+      "meaning": "Vertical velocity in 1/256 pixel units, chosen once.",
+      "refs": [
+        "03CD98"
+      ]
+    },
+    {
+      "base": "Type 3 $41 child",
+      "offset": "+$33",
+      "size": 2,
+      "meaning": "Parent direct-page address written before slot activation.",
+      "refs": [
+        "03E9C7",
+        "03CDC4",
+        "03CE59"
+      ]
+    },
+    {
+      "base": "Type 3 $41 child",
+      "offset": "+$36",
+      "size": 1,
+      "meaning": "Snapshot of the controller tier, read through the low index byte.",
+      "refs": [
+        "03EA39",
+        "03CD91",
+        "03CD94"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$1F57",
+      "size": 1,
+      "meaning": "Global alarm sample, also written by stage $05 spotlights.",
+      "refs": [
+        "03E959",
+        "03E9AD"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$09DD",
+      "size": 2,
+      "meaning": "Player integer X. The normal active range is $1018 through $14D7.",
+      "refs": [
+        "03E96E",
+        "03E976"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$1E5D",
+      "size": 2,
+      "meaning": "Integer camera X.",
+      "refs": [
+        "03E9E1"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$1E60",
+      "size": 2,
+      "meaning": "Integer camera Y.",
+      "refs": [
+        "03E9FC"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$0000",
+      "size": 1,
+      "meaning": "Accepted sample count, then remaining attempts.",
+      "refs": [
+        "03E985",
+        "03E99E",
+        "03E9B8",
+        "03EA40"
+      ]
+    },
+    {
+      "base": "WRAM bank $7F",
+      "offset": "$CD90",
+      "size": 38,
+      "meaning": "Accumulated height per column. Index zero is cleared but excluded by the spawn range.",
+      "refs": [
+        "03E950",
+        "03EA1F",
+        "03CE70",
+        "03CE7A"
+      ]
+    },
+    {
+      "base": "WRAM bank $7F",
+      "offset": "$CDB6",
+      "size": 38,
+      "meaning": "Occupancy per column. A nonzero value blocks another child even below the height cap.",
+      "refs": [
+        "03E950",
+        "03EA19",
+        "03EA2A",
+        "03CF5F"
+      ]
+    },
+    {
+      "base": "Data bank $06",
+      "offset": "$E6EE",
+      "size": 38,
+      "meaning": "Height caps indexed by (child X minus $1030) divided by 32. The range is 0..10 and columns 29 and 34 have zero capacity.",
+      "refs": [
+        "03EA23",
+        "03CE74"
+      ]
+    },
+    {
+      "base": "Data bank $06",
+      "offset": "$D53B",
+      "size": 10,
+      "meaning": "Five signed speed words at stride two, selected by tier 0..4.",
+      "refs": [
+        "03CD95"
+      ]
+    },
+    {
+      "base": "Type 3 $41 child",
+      "offset": "+$0F",
+      "size": 1,
+      "meaning": "Bit 7 gates column accumulation and final release.",
+      "refs": [
+        "03CE53",
+        "03CED8"
+      ]
+    },
+    {
+      "base": "Type 3 $41 child",
+      "offset": "+$2B",
+      "size": 1,
+      "meaning": "Bit 2 after the terrain probe. It can cancel setup or advance movement to submode 2.",
+      "refs": [
+        "03CDBC",
+        "03CE06"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$0002",
+      "size": 2,
+      "meaning": "Temporary child address in the parent. During the child map request this becomes Y scratch, advanced by $0200 on entry and only restored for nonzero source words.",
+      "refs": [
+        "03E9CA",
+        "03E9DD",
+        "03CF1B",
+        "03CF36"
+      ]
+    }
+  ],
+  "pointers": [
+    {
+      "at": "80F5C4",
+      "target": "80F635",
+      "use": "80D005",
+      "width": 2,
+      "bank": "80",
+      "meaning": "Type 0 selector $15 at $F59A + 2 times $15."
+    },
+    {
+      "at": "80F636",
+      "target": "03E938",
+      "use": "80F635",
+      "width": 3,
+      "bank": "03",
+      "meaning": "Full three-byte controller address."
+    },
+    {
+      "at": "03E93E",
+      "target": "03E942",
+      "use": "03E93A",
+      "width": 2,
+      "bank": "03",
+      "meaning": "Initialize the controller."
+    },
+    {
+      "at": "03E940",
+      "target": "03E959",
+      "use": "03E93A",
+      "width": 2,
+      "bank": "03",
+      "meaning": "Track the alarm and manage the active region."
+    },
+    {
+      "at": "03E981",
+      "target": "00DB5C",
+      "use": "03E980",
+      "width": 3,
+      "bank": "00",
+      "meaning": "Direct slot clear on the right-hand exit."
+    },
+    {
+      "at": "03E989",
+      "target": "08CB42",
+      "use": "03E988",
+      "width": 3,
+      "bank": "08",
+      "meaning": "RNG service, low four bits used."
+    },
+    {
+      "at": "03E9A9",
+      "target": "03E9B3",
+      "use": "03E9A8",
+      "width": 2,
+      "bank": "03",
+      "meaning": "Attempt admissions after sampling."
+    },
+    {
+      "at": "03E9BF",
+      "target": "00DAE5",
+      "use": "03E9BE",
+      "width": 3,
+      "bank": "00",
+      "meaning": "First slot with a zero header word among $0D18..$10D7 at stride $40."
+    },
+    {
+      "at": "80FC10",
+      "target": "80FD9F",
+      "use": "80D225",
+      "width": 2,
+      "bank": "80",
+      "meaning": "Type 3 selector $41."
+    },
+    {
+      "at": "80FDA0",
+      "target": "03CD6F",
+      "use": "80FD9F",
+      "width": 3,
+      "bank": "03",
+      "meaning": "Bank $03 child entry."
+    },
+    {
+      "at": "03CD75",
+      "target": "03CD79",
+      "use": "03CD71",
+      "width": 2,
+      "bank": "03",
+      "meaning": "Setup of type 3 child $41."
+    },
+    {
+      "at": "03CD77",
+      "target": "03CDCE",
+      "use": "03CD71",
+      "width": 2,
+      "bank": "03",
+      "meaning": "Update of type 3 child $41."
+    },
+    {
+      "at": "03CDD8",
+      "target": "03CDE0",
+      "use": "03CDD0",
+      "width": 2,
+      "bank": "03",
+      "meaning": "Child submode 0."
+    },
+    {
+      "at": "03CDDA",
+      "target": "03CE53",
+      "use": "03CDD0",
+      "width": 2,
+      "bank": "03",
+      "meaning": "Child submode 2."
+    },
+    {
+      "at": "03CDDC",
+      "target": "03CECC",
+      "use": "03CDD0",
+      "width": 2,
+      "bank": "03",
+      "meaning": "Child submode 4."
+    },
+    {
+      "at": "03CDDE",
+      "target": "03CED8",
+      "use": "03CDD0",
+      "width": 2,
+      "bank": "03",
+      "meaning": "Child submode 6."
+    },
+    {
+      "at": "03CD9B",
+      "target": "06D531",
+      "use": "03CD9A",
+      "width": 2,
+      "bank": "06",
+      "meaning": "Immediate collision address under the bank $06 data convention."
+    },
+    {
+      "at": "03CE93",
+      "target": "03CF10",
+      "use": "03CE92",
+      "width": 2,
+      "bank": "03",
+      "meaning": "First of four calls on the column commit path."
+    },
+    {
+      "at": "03CDF4",
+      "target": "00D9AF",
+      "use": "03CDF3",
+      "width": 3,
+      "bank": "00",
+      "meaning": "Signed velocity integration."
+    },
+    {
+      "at": "03CF23",
+      "target": "08CC28",
+      "use": "03CF22",
+      "width": 3,
+      "bank": "08",
+      "meaning": "Compute source map index in X."
+    },
+    {
+      "at": "03CF3A",
+      "target": "08CC28",
+      "use": "03CF39",
+      "width": 3,
+      "bank": "08",
+      "meaning": "Compute destination map index in X."
+    }
+  ],
+  "gaps": [
+    "The stage uses $1F57 for spotlight alarms. This code observes a global byte and cannot identify its writer. No live trace establishes the alarm sequence, RNG state, slot pressure or observed column profile.",
+    "Static linkage only. Child decrements use the saved parent address without checking its identity at the reviewed sites. Overlap with a later occupant after controller retirement remains untested."
+  ]
+}

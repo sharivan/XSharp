@@ -1,0 +1,1218 @@
+{
+  "id": "x2-actor-52",
+  "game": "X2",
+  "title": "Ostrich wall conversion, map changes and ramp contact",
+  "summary": "X2 USA SHA-1 637079014421563283cded6aeaa0604597b2e33c. ID $52 uses the four-state wall and ramp controller in bank $29. The type 3 pass scans fifteen $40-byte records from $0D18 to $10D8 exclusive. Byte A and indexes follow the dispatcher SEP #$30. The $80 table mirrors bank $00. Indexed descriptor and damage reads use DBR $06. The map helper temporarily uses bank $04. The six stage 07 records have decimal index, subtype in hex and original X,Y as follows. 1/$00 (351,5056), 65/$80 (3168,5024), 71/$80 (3936,5024), 76/$80 (4448,5024), 81/$01 (4959,4960), 85/$02 (5343,4832). Three high-bit records start as ramps. The others can be damaged unless a shared flag already selects the ramp. A lethal hit still tests contact on the hit update. Four subsequent eligible updates decrement the timer and the fifth applies the map changes. Contact with the resulting ramp starts on a later update. Its target player Y is actor Y minus 24 minus floor((player X minus adjusted X)/2). The controller has no independent child allocation.",
+  "sources": [
+    "EnemyExtractor/RomImage.cs",
+    "docs/parity/x2-spin-wheel/drillable-blocks.md",
+    "tools/parity/extract_breakable_source.py",
+    "XSharp.LevelSandbox/Assets/Levels/X2/07.xlevel",
+    "ROMExporter/MegaEDX/MMXCoreLoader.cs",
+    "XSharp/Engine/IO/LevelEntityLoader.cs",
+    "XSharp/Engine/BaseEngine.cs",
+    "XSharp.Enemies.X2/Module.cs",
+    "XSharpShared/Engine/Levels/NativeBreakableCatalog.cs",
+    "XSharp.Enemies.X2/Roster.cs",
+    "tools/levels/x2-breakables.json",
+    "docs/parity/native-code/x2/x2-proximity.md",
+    "docs/parity/native-code/x2/x2-boss-damage.md",
+    "docs/parity/native-code/x2/x2-dynamic-trigger.md"
+  ],
+  "blocks": [
+    {
+      "at": "00DA22",
+      "count": 23,
+      "role": "Shared type 3 initialization used by the wall.",
+      "m": 8,
+      "x": 8,
+      "notes": {
+        "00DA24": "Set the common active state.",
+        "00DA28": "Default weapon response selector is $03. Health is assigned separately by the wall.",
+        "00DA2E": "The byte offset is twice (ID minus one), here $A2.",
+        "00DA32": "The $06:A3EF byte selects local sequence metadata.",
+        "00DA37": "The next byte indexes the shared lookup arrays.",
+        "00DA3C": "Save the first resolved metadata byte.",
+        "00DA42": "Store initial flags later copied at $29:9806.",
+        "00DA44": "Clear the weapon gate.",
+        "00DA48": "Clear all three movement words with word A.",
+        "00DA4E": "Return with both widths at eight."
+      }
+    },
+    {
+      "at": "08D7BB",
+      "count": 3,
+      "role": "Weapon overlap dispatch with the candidate in X.",
+      "m": 8,
+      "x": 16,
+      "notes": {
+        "08D7BB": "The common overlap service receives D as receiver and X as candidate.",
+        "08D7BF": "Carry clear continues scanning.",
+        "08D7C1": "Carry set enters shared damage resolution."
+      }
+    },
+    {
+      "at": "08DA9B",
+      "count": 9,
+      "role": "Capture the weapon number before the table lookup.",
+      "m": 8,
+      "x": 16,
+      "notes": {
+        "08DA9B": "Use word A with the candidate record in X.",
+        "08DA9D": "Save its address.",
+        "08DAA6": "Save its zero-extended weapon number.",
+        "08DAAC": "Only ID seven receives the receiver pointer.",
+        "08DAAF": "Publish the receiver address in candidate +$38."
+      }
+    },
+    {
+      "at": "08DAB2",
+      "count": 18,
+      "role": "Resolve a shared collision response with indexes still at word width.",
+      "m": 16,
+      "x": 16,
+      "notes": {
+        "08DAB2": "Load the receiver row selected by +$28.",
+        "08DAB4": "Mask away the high byte.",
+        "08DAB7": "Double it for a relative word lookup.",
+        "08DAB9": "For row three the word at $06:F3AA is $0124.",
+        "08DABD": "Add the candidate weapon ID saved in absolute scratch.",
+        "08DAC3": "Clear the secondary return flag.",
+        "08DAC9": "Save the weapon ID.",
+        "08DACE": "Initialize the main result to one.",
+        "08DAD4": "Read at table base plus offset plus ID, giving $06:F4C8 plus ID for this wall.",
+        "08DAD7": "Values with bit seven set use a separate response path. The ordinary debit is below $80."
+      }
+    },
+    {
+      "at": "08DAE7",
+      "count": 9,
+      "role": "Resolve an ordinary weapon column.",
+      "m": 8,
+      "x": 16,
+      "notes": {
+        "08DAE7": "Nonzero ordinary values keep the initial positive result.",
+        "08DAE9": "Zero suppresses it.",
+        "08DAF1": "Weapon numbers $19 and $1A use an extra command before subtraction.",
+        "08DAF5": "Other numbers proceed directly to the debit.",
+        "08DAF9": "Shared command call."
+      }
+    },
+    {
+      "at": "08DAFD",
+      "count": 18,
+      "role": "Ordinary positive weapon entry against the receiver.",
+      "m": 8,
+      "x": 16,
+      "notes": {
+        "08DAFF": "Mask the high HP flag.",
+        "08DB02": "Subtract the row value at this weapon index.",
+        "08DB05": "A negative result reaches the lethal path.",
+        "08DB07": "Exact depletion is also lethal.",
+        "08DB09": "Otherwise retain the positive remainder.",
+        "08DB0D": "Shared feedback call.",
+        "08DB13": "Set projectile state eight and clear its nested state.",
+        "08DB21": "Projectile ID $0F skips the gate increment.",
+        "08DB23": "Increment the other projectile gates.",
+        "08DB26": "Join the hit-flag path."
+      }
+    },
+    {
+      "at": "08DB28",
+      "count": 7,
+      "role": "Ordinary lethal response.",
+      "m": 8,
+      "x": 16,
+      "notes": {
+        "08DB28": "Clear the actor health byte.",
+        "08DB2C": "Set the primary return value to $FF.",
+        "08DB31": "Set projectile state six.",
+        "08DB36": "Set the health flag bit after either ordinary hit result."
+      }
+    },
+    {
+      "at": "08DB54",
+      "count": 12,
+      "role": "Save the result around contact point calculation.",
+      "m": 8,
+      "x": 16,
+      "notes": {
+        "08DB57": "Push the primary weapon result.",
+        "08DB5B": "Save the secondary return value independently.",
+        "08DB5D": "Compute impact coordinates.",
+        "08DB67": "Store impact X on the weapon.",
+        "08DB6D": "Store impact Y on the weapon."
+      }
+    },
+    {
+      "at": "08DB70",
+      "count": 6,
+      "role": "Final hit return after contact-point processing.",
+      "m": 16,
+      "x": 16,
+      "notes": {
+        "08DB70": "Restore both byte widths.",
+        "08DB73": "Only a nonzero secondary result forces V set.",
+        "08DB77": "Restore the primary result and its N/Z flags, consumed by the wall branch at $29:9856.",
+        "08DB78": "Return to the caller of the shared weapon test."
+      }
+    },
+    {
+      "at": "2997E7",
+      "count": 2,
+      "role": "Choose an even byte offset in the four-word main table.",
+      "m": 8,
+      "x": 8,
+      "notes": {
+        "2997E7": "Read state without multiplying it.",
+        "2997E9": "Offsets zero, two, four and six select initialization, intact wall, conversion or ramp, and retirement."
+      }
+    },
+    {
+      "at": "2997F4",
+      "count": 37,
+      "role": "Shift the event origin once and decide whether the wall is initially intact.",
+      "m": 8,
+      "x": 8,
+      "notes": {
+        "299800": "Common initialization sets response selector three at +$28.",
+        "299806": "Remember the initial flags for later OR restoration.",
+        "299812": "Set +$26 to $FF.",
+        "299816": "Begin constructing descriptor $D852.",
+        "299824": "Choose state two by default.",
+        "299826": "Reset both subordinate bytes.",
+        "299831": "Read the flag at $1F54 plus the nonnegative subtype.",
+        "299834": "A zero flag returns in the intact state.",
+        "299838": "Select sequence two for either preconverted path.",
+        "299840": "Set substate four too. This bypasses map writes and the delay.",
+        "2997F4": "Widen A only.",
+        "2997F9": "Subtract sixteen pixels from the integer X word.",
+        "2997FC": "Store the adjusted X without changing the fractional byte.",
+        "29980A": "Set queue selector two.",
+        "29980E": "Set health to fifteen. This writes +$27.",
+        "29981A": "Complete the pointer to a rectangle centered 32 pixels above the adjusted origin.",
+        "29981E": "Initialize local sequence zero.",
+        "29982A": "Clear the conversion timer.",
+        "29982E": "Any subtype with bit seven set bypasses both the intact state and the persistence read.",
+        "29983E": "Enter state four."
+      }
+    },
+    {
+      "at": "299843",
+      "count": 5,
+      "role": "Cull the intact state before testing weapons.",
+      "m": 8,
+      "x": 8,
+      "notes": {
+        "299843": "Carry clear requires camera-relative integer X in [-64,319] and Y in [-64,287] using wrapped word arithmetic.",
+        "299847": "Carry clear continues the intact interaction.",
+        "29984B": "Schedule state six. No direct cleanup on this update."
+      }
+    },
+    {
+      "at": "29984E",
+      "count": 8,
+      "role": "Check the shared weapon result.",
+      "m": 8,
+      "x": 8,
+      "notes": {
+        "299850": "OR saved bits into +$11, retaining any other bits already set.",
+        "299852": "Run the shared weapon scan.",
+        "299856": "Zero skips hit-specific changes.",
+        "299858": "A negative result starts the conversion.",
+        "29985C": "Clear bits $0E on a positive result.",
+        "29985E": "Continue through the common interaction even after this hit."
+      }
+    },
+    {
+      "at": "299860",
+      "count": 10,
+      "role": "Latch a lethal hit but retain same-update collision.",
+      "m": 8,
+      "x": 8,
+      "notes": {
+        "299862": "Select sequence one.",
+        "299868": "Initialize a four-count wait.",
+        "299872": "Switch main state to four.",
+        "299874": "Clear the substate and its companion. The next normal update enters the delay.",
+        "29986C": "Submit the shared command."
+      }
+    },
+    {
+      "at": "299878",
+      "count": 15,
+      "role": "Finish the intact update, including the frame of a lethal hit.",
+      "m": 8,
+      "x": 8,
+      "notes": {
+        "299878": "Use sixteen-bit indexes to address the secondary record.",
+        "299881": "Narrow indexes without disturbing carry.",
+        "299883": "No overlap skips the secondary flags.",
+        "299887": "OR bits zero and one into $0CF4 on contact.",
+        "299896": "Require a low-seven-bit result before applying displacement.",
+        "299898": "Apply current minus previous object integer movement to the player.",
+        "29987A": "Candidate X is the fixed record at $0CC8.",
+        "29987D": "Check overlap against its nonzero descriptor.",
+        "29988C": "Initialize +$2C with $80.",
+        "29988E": "Run shared solid player correction.",
+        "29989C": "Use the common visibility and queue tail."
+      }
+    },
+    {
+      "at": "2998A0",
+      "count": 5,
+      "role": "Repeat retention before both the conversion delay and ramp.",
+      "m": 8,
+      "x": 8,
+      "notes": {
+        "2998A0": "Check the adjusted origin, before the later temporary X shift.",
+        "2998A4": "Inside the window permits substate processing.",
+        "2998A8": "Schedule cleanup even if a conversion timer is pending."
+      }
+    },
+    {
+      "at": "2998AB",
+      "count": 3,
+      "role": "Run the conversion or contact subroutine.",
+      "m": 8,
+      "x": 8,
+      "notes": {
+        "2998AD": "Index three local program-bank words by +$02.",
+        "2998B0": "The queue tail observes any new +$02 written on this same update."
+      }
+    },
+    {
+      "at": "2998BA",
+      "count": 5,
+      "role": "The timer tests its incoming value.",
+      "m": 8,
+      "x": 8,
+      "notes": {
+        "2998BC": "Only zero on entry branches to the map operation.",
+        "2998BF": "A positive count is decremented once and returns even if it just reached zero.",
+        "2998C1": "Four such updates precede the fifth eligible update that applies the recipe."
+      }
+    },
+    {
+      "at": "2998C2",
+      "count": 12,
+      "role": "Prepare map origin and choose the recipe.",
+      "m": 8,
+      "x": 8,
+      "notes": {
+        "2998C6": "Absolute scratch $002C receives adjusted X, distinct from actor +$2C.",
+        "2998CC": "Subtract 32 from actor Y.",
+        "2998CF": "Write the vertical origin to absolute scratch.",
+        "2998D6": "Any nonzero subtype reaching this path uses selector ten.",
+        "2998DA": "Subtype zero selects recipe seven."
+      }
+    },
+    {
+      "at": "2998DC",
+      "count": 12,
+      "role": "Write the map before setting persistence and enabling the ramp.",
+      "m": 8,
+      "x": 8,
+      "notes": {
+        "2998DC": "Select recipe $0A.",
+        "2998DE": "Apply the selected stage-relative recipe using the two scratch coordinates.",
+        "2998E4": "Mask subtype to seven bits for the persistence index.",
+        "2998E9": "Write $FF to $1F54 plus index. This occurs after the map service.",
+        "2998EE": "Select the converted sequence.",
+        "2998F4": "Switch to substate four without calling the slope helper yet."
+      }
+    },
+    {
+      "at": "2998F7",
+      "count": 1,
+      "role": "Converted substate four.",
+      "m": 8,
+      "x": 8,
+      "notes": {
+        "2998F7": "Tail-call the slope contact check, returning to $98B0."
+      }
+    },
+    {
+      "at": "2998FA",
+      "count": 1,
+      "role": "Main state six.",
+      "m": 8,
+      "x": 8,
+      "notes": {
+        "2998FA": "Release the backing placement latch if present, then clear the local activation, state and trailing words. There is no dedicated persistence-table clear here."
+      }
+    },
+    {
+      "at": "2998FE",
+      "count": 20,
+      "role": "Shift X only while queuing the fully converted object.",
+      "m": 8,
+      "x": 8,
+      "notes": {
+        "299902": "Other main states use the unshifted tail.",
+        "299908": "The delay also uses the unshifted tail.",
+        "299912": "Queue origin is now 16 pixels right of the original placement.",
+        "299916": "The wider queue window accepts relative X in [-96,351] and Y in [-80,303]. This path uses temporarily shifted X.",
+        "299922": "Restore the position used for later culling and player contact.",
+        "29990F": "Temporarily add 32 to the adjusted X.",
+        "29991F": "Undo the temporary offset."
+      }
+    },
+    {
+      "at": "299927",
+      "count": 1,
+      "role": "Default visibility tail.",
+      "m": 8,
+      "x": 8,
+      "notes": {
+        "299927": "Use the normal actor origin when not in state four, substate four."
+      }
+    },
+    {
+      "at": "29992B",
+      "count": 33,
+      "role": "Snap the player to a rising one-in-two ramp without a velocity check.",
+      "m": 8,
+      "x": 8,
+      "notes": {
+        "299932": "Reject player X at or left of adjusted X.",
+        "299935": "Add 56 pixels.",
+        "299943": "Truncate positive horizontal distance divided by two.",
+        "299944": "Use absolute scratch for this rise.",
+        "299954": "Reject player Y at or above the target.",
+        "299956": "Retain the computed target.",
+        "299960": "Reject greater depth. Equality at 64 passes.",
+        "299965": "Snap current player integer Y.",
+        "299968": "Synchronize the previous Y word with the same target.",
+        "299972": "Restore byte A on every path.",
+        "29992B": "Use word A for all position and range comparisons.",
+        "29993B": "Right edge equality is accepted.",
+        "29994A": "Subtract rise from the actor Y.",
+        "29994E": "Subtract a further 24 pixels to obtain the target player Y.",
+        "29995A": "Permit up to 64 pixels below it.",
+        "29996F": "Set contact bit $04 in player +$2C, preserving other bits."
+      }
+    },
+    {
+      "at": "2AA811",
+      "count": 32,
+      "role": "Resolve the stage and recipe using DBR $04 and temporary D zero.",
+      "m": 8,
+      "x": 8,
+      "notes": {
+        "2AA811": "Save caller widths and flags.",
+        "2AA814": "Zero the hidden accumulator byte through XBA, byte load and XBA.",
+        "2AA818": "Double the supplied recipe index.",
+        "2AA81A": "Save the caller direct page and data bank.",
+        "2AA81F": "Set DBR to $04.",
+        "2AA823": "Temporarily select scratch in direct page zero.",
+        "2AA824": "Widen A and both indexes, clear carry.",
+        "2AA82C": "Stage seven gives word offset $0E.",
+        "2AA82F": "Add the $00AA stage displacement to the doubled recipe selector.",
+        "2AA833": "Read the bank-relative recipe pointer.",
+        "2AA836": "Install the pointer in scratch.",
+        "2AA83B": "Prepare the primary map target.",
+        "2AA844": "Use a zero additional map offset for the primary target.",
+        "2AA849": "A nonempty recipe proceeds to the layer test.",
+        "2AA84B": "Empty recipe exits after restoring the caller state."
+      }
+    },
+    {
+      "at": "2AA84E",
+      "count": 51,
+      "role": "Read recipe layer, row counts, signed offsets and data references.",
+      "m": 16,
+      "x": 16,
+      "notes": {
+        "2AA84F": "Both wall recipes begin with one. Carry set skips the alternate map target.",
+        "2AA860": "Store the added map offset, zero for these two recipes.",
+        "2AA862": "The first command follows the layer byte.",
+        "2AA86D": "Start with row stride $20.",
+        "2AA875": "The low seven command bits encode twice the run length plus orientation.",
+        "2AA878": "Zero terminates the command list.",
+        "2AA87B": "Even commands use horizontal progression.",
+        "2AA87D": "Odd commands select the vertical axis.",
+        "2AA886": "Keep the transfer stride.",
+        "2AA888": "Store the number of cells in this run.",
+        "2AA88F": "Retain bits seven and zero separately.",
+        "2AA896": "Add the signed X offset to scratch $002C.",
+        "2AA89F": "Add the signed Y offset to scratch $002E.",
+        "2AA8A8": "Add the command data displacement to the start of the recipe.",
+        "2AA8AA": "Store the resulting near pointer.",
+        "2AA8AE": "Preserve the command cursor during each map write.",
+        "2AA8B1": "Nonzero offset selects the alternate plane.",
+        "2AA8B3": "For these two recipes obtain the foreground cell offset.",
+        "2AA8B7": "Join the map write loop."
+      }
+    },
+    {
+      "at": "2AA8BD",
+      "count": 22,
+      "role": "Commit each cell and advance sixteen pixels along the chosen axis.",
+      "m": 16,
+      "x": 16,
+      "notes": {
+        "2AA8BD": "Restore command cursor.",
+        "2AA8C4": "Write the source word to the placed map at $7E:2800 plus the cell offset.",
+        "2AA8C8": "Call the shared transfer bookkeeping helper.",
+        "2AA8CD": "Advance the data pointer by two bytes total.",
+        "2AA8D0": "Axis offset zero means X. Two means Y.",
+        "2AA8D9": "Store the next coordinate after adding sixteen.",
+        "2AA8DE": "Repeat while the run has unprocessed cells.",
+        "2AA8E3": "Skip the transfer when no work is queued.",
+        "2AA8E5": "Submit pending transfer work.",
+        "2AA8E8": "Read the next seven-byte command."
+      }
+    },
+    {
+      "at": "2AA8EB",
+      "count": 3,
+      "role": "Restore caller environment after map writes.",
+      "m": 16,
+      "x": 16,
+      "notes": {
+        "2AA8EB": "Restore DBR and the original actor direct page.",
+        "2AA8ED": "Restore the caller flags."
+      }
+    },
+    {
+      "at": "2AA8EE",
+      "count": 1,
+      "role": "Return to the actor.",
+      "m": 8,
+      "x": 8,
+      "notes": {
+        "2AA8EE": "Byte widths on the wall path."
+      }
+    },
+    {
+      "at": "80D211",
+      "count": 12,
+      "role": "Common type 3 dispatch, shown with the bank $80 directory mirror.",
+      "m": 8,
+      "x": 8,
+      "notes": {
+        "80D215": "Save previous integer X before dispatch.",
+        "80D219": "Save previous Y.",
+        "80D21F": "Clear visibility bit seven.",
+        "80D221": "Read the actor selector.",
+        "80D223": "Double the selector as a byte.",
+        "80D225": "The indexed word at $FC32 enters the assigned veneer."
+      }
+    },
+    {
+      "at": "80FDF4",
+      "count": 2,
+      "role": "Call the wall controller in bank $29.",
+      "m": 8,
+      "x": 8,
+      "notes": {
+        "80FDF4": "Long call with the active actor in D and both register widths at eight bits.",
+        "80FDF8": "Return to the slot pass after the long return."
+      }
+    }
+  ],
+  "pointers": [
+    {
+      "at": "04DEDC",
+      "use": "2AA833",
+      "width": 2,
+      "target": "04E518",
+      "bank": "04",
+      "meaning": "Stage seven selector seven. DBR is explicitly $04. The stage directory displacement $00AA at $04:DE32 plus twice seven indexes this entry."
+    },
+    {
+      "at": "04DEE2",
+      "use": "2AA833",
+      "width": 2,
+      "target": "04E573",
+      "bank": "04",
+      "meaning": "Stage seven selector ten, used by placed nonzero, nonnegative subtypes one and two on conversion."
+    },
+    {
+      "at": "08D7BC",
+      "use": "08D7BB",
+      "width": 3,
+      "target": "08D865",
+      "bank": "08",
+      "meaning": "The common overlap service receives D as receiver and X as candidate."
+    },
+    {
+      "at": "08D7C2",
+      "use": "08D7C1",
+      "width": 2,
+      "target": "08DA9B",
+      "bank": "08",
+      "meaning": "Carry set enters shared damage resolution."
+    },
+    {
+      "at": "08DAFA",
+      "use": "08DAF9",
+      "width": 3,
+      "target": "00851E",
+      "bank": "00",
+      "meaning": "Shared command call."
+    },
+    {
+      "at": "08DB0E",
+      "use": "08DB0D",
+      "width": 3,
+      "target": "00851E",
+      "bank": "00",
+      "meaning": "Shared feedback call."
+    },
+    {
+      "at": "08DB5E",
+      "use": "08DB5D",
+      "width": 3,
+      "target": "08E191",
+      "bank": "08",
+      "meaning": "Compute impact coordinates."
+    },
+    {
+      "at": "2997EC",
+      "use": "2997E9",
+      "width": 2,
+      "target": "2997F4",
+      "bank": "29",
+      "meaning": "Main state +$00, program-bank word."
+    },
+    {
+      "at": "2997EE",
+      "use": "2997E9",
+      "width": 2,
+      "target": "299843",
+      "bank": "29",
+      "meaning": "Main state +$02, program-bank word."
+    },
+    {
+      "at": "2997F0",
+      "use": "2997E9",
+      "width": 2,
+      "target": "2998A0",
+      "bank": "29",
+      "meaning": "Main state +$04, program-bank word."
+    },
+    {
+      "at": "2997F2",
+      "use": "2997E9",
+      "width": 2,
+      "target": "2998FA",
+      "bank": "29",
+      "meaning": "Main state +$06, program-bank word."
+    },
+    {
+      "at": "299801",
+      "use": "299800",
+      "width": 3,
+      "target": "00DA22",
+      "bank": "00",
+      "meaning": "Common initialization sets response selector three at +$28."
+    },
+    {
+      "at": "29981F",
+      "use": "29981E",
+      "width": 3,
+      "target": "08C690",
+      "bank": "08",
+      "meaning": "Initialize local sequence zero."
+    },
+    {
+      "at": "299839",
+      "use": "299838",
+      "width": 3,
+      "target": "08C690",
+      "bank": "08",
+      "meaning": "Select sequence two for either preconverted path."
+    },
+    {
+      "at": "299844",
+      "use": "299843",
+      "width": 3,
+      "target": "00D813",
+      "bank": "00",
+      "meaning": "Carry clear requires camera-relative integer X in [-64,319] and Y in [-64,287] using wrapped word arithmetic."
+    },
+    {
+      "at": "299853",
+      "use": "299852",
+      "width": 3,
+      "target": "08D79A",
+      "bank": "08",
+      "meaning": "Run the shared weapon scan."
+    },
+    {
+      "at": "299863",
+      "use": "299862",
+      "width": 3,
+      "target": "08C690",
+      "bank": "08",
+      "meaning": "Select sequence one."
+    },
+    {
+      "at": "29986D",
+      "use": "29986C",
+      "width": 3,
+      "target": "00851E",
+      "bank": "00",
+      "meaning": "Submit the shared command."
+    },
+    {
+      "at": "29987E",
+      "use": "29987D",
+      "width": 3,
+      "target": "08D865",
+      "bank": "08",
+      "meaning": "Check overlap against its nonzero descriptor."
+    },
+    {
+      "at": "29988F",
+      "use": "29988E",
+      "width": 3,
+      "target": "08CC7F",
+      "bank": "08",
+      "meaning": "Run shared solid player correction."
+    },
+    {
+      "at": "299899",
+      "use": "299898",
+      "width": 3,
+      "target": "08CD2E",
+      "bank": "08",
+      "meaning": "Apply current minus previous object integer movement to the player."
+    },
+    {
+      "at": "29989D",
+      "use": "29989C",
+      "width": 3,
+      "target": "2998FE",
+      "bank": "29",
+      "meaning": "Use the common visibility and queue tail."
+    },
+    {
+      "at": "2998A1",
+      "use": "2998A0",
+      "width": 3,
+      "target": "00D813",
+      "bank": "00",
+      "meaning": "Check the adjusted origin, before the later temporary X shift."
+    },
+    {
+      "at": "2998B1",
+      "use": "2998B0",
+      "width": 3,
+      "target": "2998FE",
+      "bank": "29",
+      "meaning": "The queue tail observes any new +$02 written on this same update."
+    },
+    {
+      "at": "2998B4",
+      "use": "2998AD",
+      "width": 2,
+      "target": "2998BA",
+      "bank": "29",
+      "meaning": "Converted substate +$00, program-bank word."
+    },
+    {
+      "at": "2998B6",
+      "use": "2998AD",
+      "width": 2,
+      "target": "2998C2",
+      "bank": "29",
+      "meaning": "Converted substate +$02, program-bank word."
+    },
+    {
+      "at": "2998B8",
+      "use": "2998AD",
+      "width": 2,
+      "target": "2998F7",
+      "bank": "29",
+      "meaning": "Converted substate +$04, program-bank word."
+    },
+    {
+      "at": "2998DF",
+      "use": "2998DE",
+      "width": 3,
+      "target": "2AA811",
+      "bank": "2A",
+      "meaning": "Apply the selected stage-relative recipe using the two scratch coordinates."
+    },
+    {
+      "at": "2998EF",
+      "use": "2998EE",
+      "width": 3,
+      "target": "08C690",
+      "bank": "08",
+      "meaning": "Select the converted sequence."
+    },
+    {
+      "at": "2998F8",
+      "use": "2998F7",
+      "width": 2,
+      "target": "29992B",
+      "bank": "29",
+      "meaning": "Tail-call the slope contact check, returning to $98B0."
+    },
+    {
+      "at": "2998FB",
+      "use": "2998FA",
+      "width": 3,
+      "target": "00DB4B",
+      "bank": "00",
+      "meaning": "Release the backing placement latch if present, then clear the local activation, state and trailing words. There is no dedicated persistence-table clear here."
+    },
+    {
+      "at": "299917",
+      "use": "299916",
+      "width": 3,
+      "target": "00D834",
+      "bank": "00",
+      "meaning": "The wider queue window accepts relative X in [-96,351] and Y in [-80,303]. This path uses temporarily shifted X."
+    },
+    {
+      "at": "299928",
+      "use": "299927",
+      "width": 3,
+      "target": "00D834",
+      "bank": "00",
+      "meaning": "Use the normal actor origin when not in state four, substate four."
+    },
+    {
+      "at": "2AA84C",
+      "use": "2AA84B",
+      "width": 2,
+      "target": "2AA8EB",
+      "bank": "2A",
+      "meaning": "Empty recipe exits after restoring the caller state."
+    },
+    {
+      "at": "2AA8B4",
+      "use": "2AA8B3",
+      "width": 3,
+      "target": "08CC28",
+      "bank": "08",
+      "meaning": "For these two recipes obtain the foreground cell offset."
+    },
+    {
+      "at": "2AA8C9",
+      "use": "2AA8C8",
+      "width": 2,
+      "target": "2AA8EF",
+      "bank": "2A",
+      "meaning": "Call the shared transfer bookkeeping helper."
+    },
+    {
+      "at": "2AA8E6",
+      "use": "2AA8E5",
+      "width": 2,
+      "target": "2AA95A",
+      "bank": "2A",
+      "meaning": "Submit pending transfer work."
+    },
+    {
+      "at": "2AA8E9",
+      "use": "2AA8E8",
+      "width": 2,
+      "target": "2AA867",
+      "bank": "2A",
+      "meaning": "Read the next seven-byte command."
+    },
+    {
+      "at": "80FC32",
+      "use": "80D225",
+      "width": 2,
+      "target": "80FDF4",
+      "bank": "80",
+      "meaning": "Type 3 ID $52 gives word offset $A4 in the $80:FB8E directory. Bank $00 is the corresponding LoROM mirror."
+    },
+    {
+      "at": "80FDF5",
+      "use": "80FDF4",
+      "width": 3,
+      "target": "2997E7",
+      "bank": "29",
+      "meaning": "Long call with the active actor in D and both register widths at eight bits."
+    }
+  ],
+  "fields": [
+    {
+      "base": "Type 3 actor at D",
+      "offset": "+$01",
+      "size": 1,
+      "meaning": "Even main offset. Zero initializes, two is intact, four is converting or a ramp, and six retires on the next eligible dispatch.",
+      "refs": [
+        "2997E7",
+        "299824",
+        "29983E",
+        "29984B",
+        "299872",
+        "2998A8"
+      ]
+    },
+    {
+      "base": "Type 3 actor at D",
+      "offset": "+$02",
+      "size": 1,
+      "meaning": "State four secondary offset. Zero delays, two enters the map operation directly, four runs the ramp. This controller normally reaches the map by branching from zero, without writing two.",
+      "refs": [
+        "299826",
+        "299840",
+        "299874",
+        "2998AB",
+        "2998F4"
+      ]
+    },
+    {
+      "base": "Type 3 actor at D",
+      "offset": "+$03",
+      "size": 1,
+      "meaning": "Companion byte cleared at initialization and at the lethal transition. No local branch reads it.",
+      "refs": [
+        "299828",
+        "299876"
+      ]
+    },
+    {
+      "base": "Type 3 actor at D",
+      "offset": "+$05",
+      "size": 2,
+      "meaning": "Integer origin X shifted left 16 pixels on initialization. Queuing the completed ramp temporarily adds 32.",
+      "refs": [
+        "2997FC",
+        "2998C6",
+        "299912",
+        "299922",
+        "29992D"
+      ]
+    },
+    {
+      "base": "Type 3 actor at D",
+      "offset": "+$08",
+      "size": 2,
+      "meaning": "Integer Y in pixels. The map origin uses Y minus 32. Ramp height starts from Y minus 24.",
+      "refs": [
+        "2998C9",
+        "299947"
+      ]
+    },
+    {
+      "base": "Type 3 actor at D",
+      "offset": "+$0A",
+      "size": 1,
+      "meaning": "Type 3 selector $52, decimal 82 in the stage package.",
+      "refs": [
+        "80D221",
+        "00DA2A"
+      ]
+    },
+    {
+      "base": "Type 3 actor at D",
+      "offset": "+$0B",
+      "size": 1,
+      "meaning": "Bit seven starts in ramp mode regardless of persistence. With bit seven clear this byte indexes $1F54 and distinguishes recipe seven from ten.",
+      "refs": [
+        "29982C",
+        "2998D4",
+        "2998E2"
+      ]
+    },
+    {
+      "base": "Type 3 actor at D",
+      "offset": "+$11",
+      "size": 1,
+      "meaning": "Initial flags are ORed back on intact updates. A positive hit clears bits one through three.",
+      "refs": [
+        "00DA42",
+        "299804",
+        "299850",
+        "29985C"
+      ]
+    },
+    {
+      "base": "Type 3 actor at D",
+      "offset": "+$12",
+      "size": 1,
+      "meaning": "Queue selector two, used by $00:D884 after the wider visibility test.",
+      "refs": [
+        "29980A"
+      ]
+    },
+    {
+      "base": "Type 3 actor at D",
+      "offset": "+$20",
+      "size": 2,
+      "meaning": "Bank-relative descriptor $D852 assembled with separate low and high byte stores.",
+      "refs": [
+        "299816",
+        "29981A"
+      ]
+    },
+    {
+      "base": "Type 3 actor at D",
+      "offset": "+$26",
+      "size": 1,
+      "meaning": "Raw contact field set to $FF. The explicit wall path uses solid correction and a distinct ride overlap test.",
+      "refs": [
+        "299812"
+      ]
+    },
+    {
+      "base": "Type 3 actor at D",
+      "offset": "+$27",
+      "size": 1,
+      "meaning": "Health starts at fifteen. The ordinary damage path masks bit seven before subtraction and marks the result with bit seven.",
+      "refs": [
+        "29980E",
+        "08DAFD",
+        "08DB09",
+        "08DB28",
+        "08DB36"
+      ]
+    },
+    {
+      "base": "Type 3 actor at D",
+      "offset": "+$28",
+      "size": 1,
+      "meaning": "Default damage selector $03 is read by the common response table. It is separate from the HP value $0F.",
+      "refs": [
+        "00DA28",
+        "08DAB2"
+      ]
+    },
+    {
+      "base": "Type 3 actor at D",
+      "offset": "+$2C",
+      "size": 1,
+      "meaning": "Local contact bitmask seeded with $80, unlike the absolute scratch coordinate at $002C.",
+      "refs": [
+        "29988C",
+        "299892"
+      ]
+    },
+    {
+      "base": "Type 3 actor at D",
+      "offset": "+$33",
+      "size": 1,
+      "meaning": "Saved OR mask for intact object flags.",
+      "refs": [
+        "299806",
+        "29984E"
+      ]
+    },
+    {
+      "base": "Type 3 actor at D",
+      "offset": "+$34",
+      "size": 1,
+      "meaning": "Remaining delay count in eligible state-four updates. Four decrements and then a zero-entry check.",
+      "refs": [
+        "29982A",
+        "299868",
+        "2998BA",
+        "2998BF"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$1F54",
+      "size": 3,
+      "meaning": "Observed stage-seven persistence bytes for nonnegative subtypes zero, one and two. A nonzero value starts the slot directly as a ramp. Subtype $80 never reads or writes index zero under normal control flow.",
+      "refs": [
+        "299831",
+        "2998E9"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$0CF4",
+      "size": 1,
+      "meaning": "Bitwise OR with $03 on overlap against the fixed record at $0CC8. The main routine does not allocate that record.",
+      "refs": [
+        "29987A",
+        "299887"
+      ]
+    },
+    {
+      "base": "Player at $09D8",
+      "offset": "+$05",
+      "size": 2,
+      "meaning": "Current integer X. With adjusted origin X the accepted span is X+1 through X+56 inclusive.",
+      "refs": [
+        "29992F",
+        "299938",
+        "29993D"
+      ]
+    },
+    {
+      "base": "Player at $09D8",
+      "offset": "+$08",
+      "size": 2,
+      "meaning": "Current integer Y. A value from target+1 through target+64 is replaced by the computed target without a fractional write.",
+      "refs": [
+        "299951",
+        "29995D",
+        "299965"
+      ]
+    },
+    {
+      "base": "Player at $09D8",
+      "offset": "+$24",
+      "size": 2,
+      "meaning": "Previous integer Y is synchronized after snapping.",
+      "refs": [
+        "299968"
+      ]
+    },
+    {
+      "base": "Player at $09D8",
+      "offset": "+$2C",
+      "size": 1,
+      "meaning": "Set bit two on a valid ramp correction without clearing the other contact bits.",
+      "refs": [
+        "29996F"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$002C",
+      "size": 4,
+      "meaning": "Two absolute origin words for the foreground command. They are addressed in direct page zero inside the map service.",
+      "refs": [
+        "2998C6",
+        "2998CF",
+        "2AA896",
+        "2AA89F"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$1FAD",
+      "size": 1,
+      "meaning": "Low byte gives the stage index. Stage seven selects the word at $04:DE32.",
+      "refs": [
+        "2AA826",
+        "2AA829"
+      ]
+    },
+    {
+      "base": "ROM bank $06",
+      "offset": "$D852",
+      "size": 4,
+      "meaning": "Signed center offsets (0,-32), unsigned half extents (8,35). The top and bottom are at actor Y minus 67 and actor Y plus three.",
+      "refs": [
+        "299816",
+        "29981A",
+        "29987D"
+      ]
+    },
+    {
+      "base": "ROM bank $06",
+      "offset": "$F3AA",
+      "size": 2,
+      "meaning": "Row three directory word $0124, relative to $06:F3A4. It leads to $06:F4C8 before adding the weapon ID.",
+      "refs": [
+        "08DAB7",
+        "08DAB9",
+        "08DABD",
+        "08DAD4"
+      ]
+    },
+    {
+      "base": "ROM bank $04",
+      "offset": "$DE32",
+      "size": 2,
+      "meaning": "Relative displacement $00AA from $04:DE24 to stage-seven directory $04:DECE. The recipe selector supplies a second doubled index.",
+      "refs": [
+        "2AA818",
+        "2AA82F",
+        "2AA833"
+      ]
+    },
+    {
+      "base": "Map recipe in bank $04",
+      "offset": "+$00",
+      "size": 1,
+      "meaning": "Both rows start with layer one. The following commands have seven-byte stride and finish with zero.",
+      "refs": [
+        "2AA847",
+        "2AA84E",
+        "2AA84F",
+        "2AA862"
+      ]
+    },
+    {
+      "base": "Map command in bank $04",
+      "offset": "+$00",
+      "size": 1,
+      "meaning": "The run count is (control AND $7F) shifted right once. Bit zero selects vertical instead of horizontal. $86, $8A and $84 make three horizontal runs of three, five and two cells.",
+      "refs": [
+        "2AA873",
+        "2AA875",
+        "2AA87A",
+        "2AA888",
+        "2AA88F"
+      ]
+    },
+    {
+      "base": "Map command in bank $04",
+      "offset": "+$01",
+      "size": 4,
+      "meaning": "Signed X and Y offsets in pixels, respectively (32,0), (0,16) and (0,32) for both wall recipes.",
+      "refs": [
+        "2AA893",
+        "2AA896",
+        "2AA89C",
+        "2AA89F"
+      ]
+    },
+    {
+      "base": "Map command in bank $04",
+      "offset": "+$05",
+      "size": 2,
+      "meaning": "Relative displacement to a sequence of word map entries. The three offsets from the recipe start are $17, $1D and $27.",
+      "refs": [
+        "2AA8A5",
+        "2AA8A8",
+        "2AA8AA",
+        "2AA8C2"
+      ]
+    },
+    {
+      "base": "Foreground storage",
+      "offset": "$7E:2800 + X",
+      "size": 2,
+      "meaning": "One word per cell. The placement addresses come from the current scene layout and local pixel positions. The loop advances sixteen pixels between cells.",
+      "refs": [
+        "2AA8B3",
+        "2AA8C4",
+        "2AA8D6",
+        "2AA8D9"
+      ]
+    },
+    {
+      "base": "Type 3 actor at D",
+      "offset": "+$0C",
+      "size": 2,
+      "meaning": "Optional offset in bank $7E of the placement latch cleared by the shared retirement path at $00:DB4B. The local status clears cover +$00..+$03 and +$0E..+$0F.",
+      "refs": [
+        "2998FA"
+      ]
+    },
+    {
+      "base": "Type 3 actor at D",
+      "offset": "+$22",
+      "size": 4,
+      "meaning": "Previous integer X and Y, saved before normal dispatch. The displacement helper can add the object movement to the player when the low contact bits are nonzero.",
+      "refs": [
+        "80D215",
+        "80D219",
+        "299898"
+      ]
+    }
+  ],
+  "gaps": [
+    "The existing drillable-blocks review and extract_breakable_source.py associate this wall with row $0F at $06:F643. The initialization and shared debit path instead show HP $0F at +$27 and selector $03 at +$28. Row three resolves to $06:F4C8. For example, weapon column zero is three there and one at $06:F643. No intervening selector override was identified in this controller or its normal sequence initialization. A runtime trace at $08:DAB2 could check for any external writer.",
+    "All six placements appear as original_object in entities/entities.json. NativeBreakableCatalog and the fallback in BaseEngine.AddObjectEvent cover $64 and $66 for native X2 breakables. No matching $52 content definition or dedicated wall, persistence and slope implementation was found in the inspected X2 roster and module. Preservation in a package does not establish an active controller.",
+    "The two stage-seven foreground recipes write ten cells each at adjusted X and actor Y minus 32 plus run offsets. In hex the three map runs for selector $07 are (1C,1D,1B), (23,24,25,26,0314), (21,22). Selector $0A uses (1C,1D,2F), (27,28,29,2A,0313), (2B,2C). The immediate placed-map writes are verified. Display transfer scheduling and any map rebuild when revisiting an area were not tested.",
+    "The main routine does not clear the three persistence flags on retirement or reconstruct a preconverted map. The lifetime of those bytes across stage loads is open. The ride overlap, weapon special handlers and player movement order were not tested in an emulator. No host execution was performed."
+  ]
+}

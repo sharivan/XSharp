@@ -1,0 +1,1619 @@
+{
+  "id": "x1-actor-17",
+  "game": "X1",
+  "title": "Turn Cannon mounting, volleys and projectile lifetimes",
+  "summary": "X1 USA 1.0, header $00, SHA-1 449A00631208FBCC8D58209E66D0D488674B7FB1. BaseEngine maps type 3 ID $17 to Turn Cannon. The matching bank $87 handler, hitbox and split barrel offsets support that identification. The seven-byte event records were read from the stage directory at $85:82C2 + 2*stage. The first checked ID $17 record is $85:9658, stage $06 index 50. The earlier enemy loop selects byte A and indexes for the controller. Projectile and effect allocation returns byte A and word indexes, with Z set for the first slot whose activity and phase word is zero. All 24 direct placements agree between the bank $85 event streams and the five packages, including 15 inverted and nine normal. No direct entry has bit 7 set. Nine separate type 3 ID $16 records can request a child, six in stage $07 and three in $0A. They write child parameter $80 and parent Y minus 17 using the incoming borrow. A mounted child signals death through the parent. A standalone cannon requests drop row zero. The two firing modes share the shot and smoke allocation order but use different projectile controllers. Both timers start at 96 and permit at most 95 uninterrupted movement calls. Horizontal contact precedes X-only motion and retirement uses presentation bounds. Diagonal motion precedes contact and uses the larger live-area rectangle. Direct placements are listed below by decimal native event index, hexadecimal parameter and decimal pixel coordinates. Stage $06 50/$01@(4127,873), 52/$00@(4239,1062), 53/$01@(4352,1065), 54/$01@(4477,1113), 57/$00@(4602,1188), 59/$01@(4624,1113), 60/$00@(4814,1142), 61/$01@(4854,1001). Stage $07 43/$01@(1408,137). Stage $09 20/$00@(1762,1973), 21/$01@(1798,1897), 25/$01@(1959,1897), 27/$00@(1999,1973), 33/$01@(2162,1897). Stage $0A 42/$01@(3416,634), 45/$01@(3438,554). Stage $0B 0/$01@(96,586), 2/$01@(171,586), 60/$01@(3008,538), 61/$00@(3008,644), 67/$00@(3109,692), 72/$01@(3304,538), 73/$00@(3304,692), 78/$00@(3473,660).",
+  "sources": [
+    "EnemyExtractor/RomImage.cs",
+    "XSharp/Engine/BaseEngine.cs",
+    "XSharp/Engine/Entities/Objects/HoverPlatform.cs",
+    "XSharp/Engine/Entities/Enemies/TurnCannon/TurnCannon.cs",
+    "XSharp/Engine/Entities/Enemies/TurnCannon/TurnCannonCycle.cs",
+    "XSharp/Engine/Entities/Enemies/TurnCannon/TurnCannonShot.cs",
+    "XSharp.Tests/TurnCannonParity.md",
+    "XSharp.Tests/TurnCannonCycleTests.cs",
+    "XSharp.Tests/TurnCannonTests.cs",
+    "XSharp.Tests/Fixtures/TurnCannon/capture.json",
+    "XSharp.Tests/Fixtures/TurnCannon/turn-cannon-original-00.csv",
+    "XSharp.Tests/Fixtures/TurnCannon/turn-cannon-original-01.csv",
+    "XSharp.Tests/Fixtures/TurnCannon/turn-cannon-original-80.csv",
+    "XSharp.Tests/Fixtures/TurnCannon/turn-cannon-original-81.csv",
+    "XSharp.LevelSandbox/Assets/Levels/X1/06.xlevel",
+    "XSharp.LevelSandbox/Assets/Levels/X1/07.xlevel",
+    "XSharp.LevelSandbox/Assets/Levels/X1/09.xlevel",
+    "XSharp.LevelSandbox/Assets/Levels/X1/10.xlevel",
+    "XSharp.LevelSandbox/Assets/Levels/X1/11.xlevel"
+  ],
+  "blocks": [
+    {
+      "at": "80D556",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "Select an enemy from its type 3 ID.",
+      "notes": {
+        "80D556": "In the ordinary enemy pass the scanner sets D to $0E68 + $40*n and SEP #$30 selects byte registers before this dispatch.",
+        "80D558": "Double ID $17 to obtain word-table offset $2E.",
+        "80D55A": "Use the program-bank word at $80:F8F3 + $2E = $80:F921. The table contains bridge addresses."
+      }
+    },
+    {
+      "at": "80FA3A",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "The ID $17 bridge enters the cannon controller.",
+      "notes": {
+        "80FA3A": "Call bank $87 with D on the cannon. The matching X1 factory route is BaseEngine.AddTurnCannon.",
+        "80FA3E": "Return to the enemy pass after the long return from the controller or its tail service."
+      }
+    },
+    {
+      "at": "879944",
+      "count": 13,
+      "m": 8,
+      "x": 8,
+      "role": "State execution precedes weapons, body contact and presentation.",
+      "notes": {
+        "879944": "Read the primary state directly as a byte offset. The four words immediately before $87:9987 occupy offsets $00, $02, $04 and $06.",
+        "879946": "The subroutine can allocate the full volley before checking whether the cannon dies this update.",
+        "87994B": "Merge saved attribute bits into +$11.",
+        "87994D": "Call the shared weapon scanner. Its ordinary results use zero for no hit, a positive value for a surviving hit and $FF for lethal damage.",
+        "879951": "Zero goes directly to player contact.",
+        "879953": "A positive result clears the three saved attribute bits for this pass.",
+        "879955": "On the negative path request the death effect before reading the mounting flag.",
+        "87995B": "A negative parameter selects the parent notification instead of the standalone reward.",
+        "87995F": "A direct placement passes row zero to the drop service.",
+        "879963": "Tail-call the placement release path. It can clear the linked claim before clearing the slot."
+      }
+    },
+    {
+      "at": "879967",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "Survivors apply player contact and refresh presentation.",
+      "notes": {
+        "879969": "Clear +$11 bits 1 through 3 on a positive weapon result.",
+        "87996B": "Run the player overlap service after the weapon decision.",
+        "87996F": "Tail-call the presentation service. The body has no separate $82:806E test at this exit."
+      }
+    },
+    {
+      "at": "879973",
+      "count": 6,
+      "m": 8,
+      "x": 8,
+      "role": "Mounted death signals the owner instead of clearing the child directly.",
+      "notes": {
+        "879973": "Widen only indexes to read a 16-bit low-WRAM slot address.",
+        "879975": "Load the parent pointer from cannon +$33.",
+        "879979": "Write $FF into parent +$35. No standalone drop or release is called on this branch.",
+        "87997C": "Restore byte indexes for the bridge return."
+      }
+    },
+    {
+      "at": "879987",
+      "count": 16,
+      "m": 8,
+      "x": 8,
+      "role": "A placed cannon uses generic initialization before the common setup.",
+      "notes": {
+        "879987": "The generic initializer loads the descriptor indexed by (ID-1)*2. ID $17 reads $8D and $87 at $86:A610. A mounted child starts at the following instruction.",
+        "87998B": "This is also the second primary-table destination, used when the parent has supplied the descriptor.",
+        "87998F": "Keep only +$11 bits 1..3 in +$36.",
+        "879993": "Set HP to five.",
+        "879997": "Write contact damage three.",
+        "879999": "Select resistance row three.",
+        "87999D": "Select presentation queue four.",
+        "87999F": "Clear the receiver inhibit byte.",
+        "8799A1": "Use word A for the collision offset.",
+        "8799A6": "Write $CA4D. With DBR $86 the record has zero center offset and radii 14 and 11.",
+        "8799A8": "Return to byte A for subtype handling."
+      }
+    },
+    {
+      "at": "8799AA",
+      "count": 6,
+      "m": 8,
+      "x": 8,
+      "role": "Rotation and cycle restart use bit zero of the parameter.",
+      "notes": {
+        "8799AC": "Move the orientation bit into carry.",
+        "8799AD": "Odd parameters select the inverted orientation.",
+        "8799B1": "Even parameters select script zero. The negative end marker at $87:9A0C reenters this choice without resetting HP.",
+        "8799B5": "Join the common countdown setup."
+      }
+    },
+    {
+      "at": "8799B7",
+      "count": 8,
+      "m": 8,
+      "x": 8,
+      "role": "Install a 48-count minimum rotation, then return.",
+      "notes": {
+        "8799B9": "Odd parameters select script eight.",
+        "8799BF": "Select primary offset four.",
+        "8799C1": "Clear the phase byte.",
+        "8799C5": "Seed +$39 with $30. This call returns without spending the first count."
+      }
+    },
+    {
+      "at": "8799C8",
+      "count": 14,
+      "m": 8,
+      "x": 8,
+      "role": "The countdown opens a flag test instead of forcing an immediate shot.",
+      "notes": {
+        "8799C8": "Decrement the byte once per rotation dispatch.",
+        "8799CA": "While nonzero advance the script without testing its flags.",
+        "8799CC": "At zero restore one. Each further unsuccessful attempt therefore checks again on the next call.",
+        "8799D0": "Test bit 1 of the flags already present on entry.",
+        "8799D2": "If absent, perform an advance and wait.",
+        "8799D7": "Carry after LSR selects the inverted setup.",
+        "8799DB": "Even parameters write phase four.",
+        "8799DF": "Select script one.",
+        "8799E3": "Both orientations enter primary state six without running its pause logic yet."
+      }
+    },
+    {
+      "at": "8799E5",
+      "count": 7,
+      "m": 8,
+      "x": 8,
+      "role": "The inverted path uses a separate phase and selector.",
+      "notes": {
+        "8799E7": "Write phase six for an odd orientation.",
+        "8799EB": "Select script nine.",
+        "8799F1": "Write state six for either orientation.",
+        "8799F3": "Return before touching the owner pause byte, even if the first script flags are nonzero."
+      }
+    },
+    {
+      "at": "8799F4",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Rotation progress.",
+      "notes": {
+        "8799F4": "Advance once. A newly loaded gate bit can only be tested on a later call."
+      }
+    },
+    {
+      "at": "8799F9",
+      "count": 21,
+      "m": 8,
+      "x": 8,
+      "role": "State six advances before interpreting pause and fire flags.",
+      "notes": {
+        "8799F9": "Advance the script first. Its PHP and PLP preserve the incoming byte widths.",
+        "8799FF": "A nonnegative parameter has no owner.",
+        "879A01": "Temporarily widen indexes only.",
+        "879A05": "Clear owner +$36 before testing the current flags.",
+        "879A08": "Restore byte indexes.",
+        "879A0C": "A negative flag restarts rotation at $87:99AA. Any mounted pause is already clear.",
+        "879A0E": "Zero returns without setting pause or allocating anything.",
+        "879A12": "A standalone actor skips the owner write.",
+        "879A16": "Reload the parent word from cannon +$33 with 16-bit X.",
+        "879A18": "For positive flags set the just-cleared parent pause byte to one.",
+        "879A1B": "Restore byte indexes for the firing decision.",
+        "879A1F": "Compare the full positive flag byte with two.",
+        "879A21": "Exactly two starts the horizontal pair.",
+        "879A23": "Only one can produce a negative result here, selecting diagonal fire.",
+        "879A25": "Positive values above two keep the parent paused without firing."
+      }
+    },
+    {
+      "at": "879A26",
+      "count": 19,
+      "m": 8,
+      "x": 8,
+      "role": "Horizontal volley commits each allocation independently.",
+      "notes": {
+        "879A26": "Use word indexes while retaining byte A. Each allocator returns 16-bit X with Z set for a free record.",
+        "879A28": "Request the first of eight $40-byte projectile records at $1428 through $15E8.",
+        "879A2C": "Failure stops before either barrel is initialized.",
+        "879A31": "Build the left horizontal shot using Y zero.",
+        "879A34": "Request an effect slot from the separate $1928..$1CE8 pool of 31 records.",
+        "879A38": "Failure leaves the left shot active and suppresses the rest of the pair.",
+        "879A3D": "Create left smoke with Y reset to zero.",
+        "879A40": "Request the right shot only after the left smoke succeeded.",
+        "879A44": "On exhaustion retain the left pair.",
+        "879A49": "Use Y four for the right shot.",
+        "879A4C": "Allocate the last effect.",
+        "879A50": "A failed final allocation leaves both shots and left smoke active.",
+        "879A55": "Complete the pair with right smoke.",
+        "879A58": "All exit paths restore byte indexes. No rollback or retry occurs in this routine."
+      }
+    },
+    {
+      "at": "879A5B",
+      "count": 19,
+      "m": 8,
+      "x": 8,
+      "role": "Diagonal volley uses the same stop-on-failure order.",
+      "notes": {
+        "879A5B": "Widen X and Y. All child constructors return byte A and word indexes.",
+        "879A5D": "Reserve a left projectile.",
+        "879A61": "A full projectile pool ends this volley.",
+        "879A66": "Create the left diagonal shot at offset $10.",
+        "879A69": "Try to reserve smoke after committing the shot.",
+        "879A6D": "Leave the left shot active on failure.",
+        "879A72": "Reapply offset $10 for the left smoke table.",
+        "879A75": "Reserve a second projectile.",
+        "879A79": "Stop here if the second projectile cannot be allocated.",
+        "879A7E": "Offset $14 selects the right barrel.",
+        "879A81": "Try to reserve the last smoke record.",
+        "879A85": "Both shots already exist on this failure path.",
+        "879A8A": "Create right smoke using offset $14.",
+        "879A8D": "Normalize indexes before returning to the common weapon gate."
+      }
+    },
+    {
+      "at": "879A90",
+      "count": 17,
+      "m": 8,
+      "x": 16,
+      "role": "Initialize a horizontal projectile in the allocated slot.",
+      "notes": {
+        "879A90": "Activate a free record. X is its low-WRAM address and Y is the barrel byte offset.",
+        "879A95": "Copy the resident resource byte.",
+        "879A9C": "Copy +$11 after restoring saved bits from cannon +$36.",
+        "879AA1": "Copy the cannon assembly selector.",
+        "879AA6": "Assign projectile ID $13.",
+        "879AAB": "Supply parameter five to select the projectile script.",
+        "879AAE": "Use word A for velocity and integer coordinates.",
+        "879AB1": "Nonzero Y is the right barrel on these calls.",
+        "879AB3": "The left velocity word $FE00 represents -2 pixels per accepted movement update.",
+        "879AB6": "Join the common horizontal store."
+      }
+    },
+    {
+      "at": "879AB8",
+      "count": 16,
+      "m": 16,
+      "x": 16,
+      "role": "The horizontal constructor writes only X velocity.",
+      "notes": {
+        "879AB8": "Right velocity $0200 is +2 pixels per update.",
+        "879ABB": "Store +$1A. No store to +$1C occurs in this constructor.",
+        "879ABE": "Read signed X offsets -16 and +16 from $86:CA5C and $86:CA60.",
+        "879AC4": "Copy the displaced integer X without writing fraction +$04.",
+        "879AC9": "The next word in each four-byte record is zero.",
+        "879ACF": "Write integer Y without touching +$07.",
+        "879AD5": "Set the shot collision record to $CA57, with radii five and five in bank $86.",
+        "879AD8": "Return byte A while retaining word indexes for the volley."
+      }
+    },
+    {
+      "at": "879ADB",
+      "count": 16,
+      "m": 8,
+      "x": 16,
+      "role": "Initialize a diagonal projectile with its own ID.",
+      "notes": {
+        "879ADB": "Commit the projectile record before attempting smoke.",
+        "879AE0": "Copy the cannon resource byte.",
+        "879AE7": "Restore the saved attribute bits for the projectile.",
+        "879AEC": "Copy the assembly byte.",
+        "879AF1": "Assign ID $27. This constructor does not supply a +$0B selector.",
+        "879AF4": "Widen A for the side and velocity operations.",
+        "879AF7": "Bit 2 distinguishes $10 from $14.",
+        "879AFA": "A set bit selects positive X.",
+        "879AFC": "The left component $FE90 is -368/256 pixel per movement update.",
+        "879AFF": "Join the horizontal store."
+      }
+    },
+    {
+      "at": "879B01",
+      "count": 7,
+      "m": 16,
+      "x": 16,
+      "role": "Use orientation to choose the vertical component.",
+      "notes": {
+        "879B01": "The right X component is +368/256.",
+        "879B04": "Store the signed X velocity.",
+        "879B07": "Although A is wide, only bit zero of the low parameter byte goes into carry.",
+        "879B0A": "An odd parameter selects the downward pair.",
+        "879B0C": "Positive upward velocity $0170 maps to negative screen Y displacement.",
+        "879B0F": "Use the unmodified table offsets for upward shots."
+      }
+    },
+    {
+      "at": "879B11",
+      "count": 20,
+      "m": 16,
+      "x": 16,
+      "role": "Select the alternate pair and copy the two signed displacements.",
+      "notes": {
+        "879B13": "For downward shots move Y to offsets $18 and $1C.",
+        "879B17": "Use $FE90, negative in native upward coordinates.",
+        "879B1A": "Store the vertical word for both orientations.",
+        "879B1D": "Each side has a signed X displacement of -9 or +9.",
+        "879B23": "Write the displaced integer X word.",
+        "879B28": "Select Y displacement -8 for normal or +8 for inverted orientation.",
+        "879B2E": "Write the integer Y word. Fraction bytes remain untouched.",
+        "879B34": "Use the same $CA57 record as the horizontal constructor.",
+        "879B37": "Return byte A with 16-bit indexes."
+      }
+    },
+    {
+      "at": "879B3A",
+      "count": 27,
+      "m": 8,
+      "x": 16,
+      "role": "Smoke uses another pool, selector and offset table.",
+      "notes": {
+        "879B3A": "Mark the reserved effect active.",
+        "879B3F": "Assign effect ID $09.",
+        "879B42": "Set parameter zero.",
+        "879B49": "Copy the parent attributes with saved bits restored.",
+        "879B4C": "Use word A for orientation adjustment and coordinates.",
+        "879B51": "Even orientation keeps the original offset.",
+        "879B55": "Add eight for an odd orientation, including horizontal smoke. Both horizontal pairs contain the same displacements.",
+        "879B59": "The smoke table at $86:CA7C uses X offsets of +/-20 horizontally or +/-12 diagonally.",
+        "879B5F": "Store the effect integer X.",
+        "879B64": "Y is zero horizontally or -11 and +11 for the two diagonal orientations.",
+        "879B6A": "Store the effect integer Y. No parent link or velocity is written by this helper.",
+        "879B6D": "Restore byte A before returning to the volley."
+      }
+    },
+    {
+      "at": "8797F3",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Platform initialization can construct a mounted cannon.",
+      "notes": {
+        "8797F3": "The ID $16 initializer calls its child allocator after the parent has selected state two. This is separate from all direct ID $17 placements."
+      }
+    },
+    {
+      "at": "8798E5",
+      "count": 31,
+      "m": 8,
+      "x": 8,
+      "role": "An odd platform parameter requests an enemy child with reciprocal slot addresses.",
+      "notes": {
+        "8798E5": "Use 16-bit indexes and byte A.",
+        "8798EB": "A clear parent bit zero leaves the platform unarmed.",
+        "8798ED": "Search the fifteen-record enemy pool, not the projectile pool.",
+        "8798F1": "No free slot skips both link writes.",
+        "8798F3": "Mark parent +$35 occupied.",
+        "8798F5": "Save the child address at parent +$33.",
+        "8798F7": "Activate the selected slot.",
+        "8798FC": "Set child type $17.",
+        "879903": "Supply the resident resource for index $87.",
+        "879908": "Supply assembly selector $8D.",
+        "87990D": "Copy the parent attribute byte.",
+        "879912": "Write literal $80, not the parent subtype. An odd or negative platform parameter cannot by itself produce an inverted mounted cannon here.",
+        "879917": "Set primary offset two to skip generic setup on the first dispatch.",
+        "87991A": "REP #$21 widens A and clears carry. LDA preserves carry, so the following SBC borrows one.",
+        "87991E": "Subtract $0010 plus the borrow, giving parent integer Y minus 17 pixels.",
+        "879921": "Store the mounted integer Y.",
+        "879926": "Copy the platform integer X.",
+        "87992A": "TDC supplies the parent address for child +$33.",
+        "87992D": "The successful path has word A and indexes. Earlier skips have byte A and word indexes. SEP normalizes both."
+      }
+    },
+    {
+      "at": "8797F7",
+      "count": 7,
+      "m": 8,
+      "x": 8,
+      "role": "The platform observes the pause byte written by its child.",
+      "notes": {
+        "8797F9": "A linked platform keeps its pause request.",
+        "8797FB": "Without a child clear any old pause.",
+        "8797FF": "Nonzero +$36 bypasses the following move and collision calls.",
+        "879801": "Integrate platform X only if unpaused.",
+        "879805": "Run the normal world response after that movement."
+      }
+    },
+    {
+      "at": "87981E",
+      "count": 14,
+      "m": 8,
+      "x": 8,
+      "role": "A negative owner link state consumes the child death notification.",
+      "notes": {
+        "87981E": "Use word indexes to follow the link.",
+        "879823": "Restore the platform collision pointer before inspecting the child.",
+        "879825": "X is the word saved at parent +$33.",
+        "879829": "Zero means no tracked child.",
+        "87982B": "A positive link state takes the normal synchronization path.",
+        "87982F": "For a negative state, clear the child activity and controller phase as a word.",
+        "879832": "Clear two child flag bytes.",
+        "879835": "Clear child +$02 and +$03.",
+        "87983A": "Reset parent +$35. This is the owner-side completion of the cannon death signal.",
+        "87983C": "Skip the now-vacant child."
+      }
+    },
+    {
+      "at": "87983E",
+      "count": 4,
+      "m": 8,
+      "x": 16,
+      "role": "An active platform writes its current integer X into the mounted cannon.",
+      "notes": {
+        "87983E": "Use word A. X already contains the child address.",
+        "879842": "Copy only integer X on this path. The initial Y displacement was set at construction.",
+        "879845": "Restore byte A."
+      }
+    },
+    {
+      "at": "80D24D",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "The projectile phase precedes enemy shooting on this update path.",
+      "notes": {
+        "80D250": "A zero $1F14 selects the ordinary projectile scan.",
+        "80D252": "The alternate mode uses a different scan.",
+        "80D255": "Rejoin before the later enemy group."
+      }
+    },
+    {
+      "at": "80D257",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Ordinary projectile pass.",
+      "notes": {
+        "80D257": "The projectile scan is already finished when an enemy later fires on this path."
+      }
+    },
+    {
+      "at": "80D267",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "Choose the enemy update mode.",
+      "notes": {
+        "80D26A": "A zero $1F15 selects the ordinary enemy pass.",
+        "80D26C": "The alternate update uses a separate activity filter.",
+        "80D26F": "Continue to the later passes."
+      }
+    },
+    {
+      "at": "80D271",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Ordinary enemy pass.",
+      "notes": {
+        "80D271": "The cannon can now allocate shots and smoke. The earlier projectile loop does not revisit those shots in this sequence."
+      }
+    },
+    {
+      "at": "80D293",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "Choose the subsequent small-effect pass.",
+      "notes": {
+        "80D296": "A zero $1F17 selects the ordinary effect loop.",
+        "80D298": "A nonzero value selects the restricted loop.",
+        "80D29B": "Rejoin before the type 2 event pass."
+      }
+    },
+    {
+      "at": "80D29D",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Ordinary small-effect pass.",
+      "notes": {
+        "80D29D": "A newly active smoke record can already initialize on this pass."
+      }
+    },
+    {
+      "at": "80D4A3",
+      "count": 14,
+      "m": 8,
+      "x": 8,
+      "role": "Projectile slots have a dedicated loop and a $40-byte stride.",
+      "notes": {
+        "80D4A5": "Start at $1428.",
+        "80D4A8": "Set the direct page to the current projectile.",
+        "80D4A9": "Normalize A and indexes before the handler.",
+        "80D4AD": "Skip an inactive record.",
+        "80D4AF": "Call the projectile dispatcher.",
+        "80D4B5": "Advance one $40-byte record.",
+        "80D4BB": "Exclusive end $1628 gives eight records."
+      }
+    },
+    {
+      "at": "80D4F3",
+      "count": 7,
+      "m": 16,
+      "x": 8,
+      "role": "Dispatch by the projectile ID rather than the parent enemy ID.",
+      "notes": {
+        "80D4F3": "The regular entry at $80:D4E9 saved integer positions with word A. Restore byte A for the selector. The alternate entry can arrive with byte A.",
+        "80D4F7": "Clear bit 7 of the visibility byte.",
+        "80D4FB": "Double the shot ID.",
+        "80D4FD": "Use program bank $80 for words at $F793 plus the doubled selector."
+      }
+    },
+    {
+      "at": "80F853",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Projectile $13 bridge.",
+      "notes": {
+        "80F853": "The horizontal shot reaches $83:A652 through the bank $80 word at $F7B9."
+      }
+    },
+    {
+      "at": "83A652",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Horizontal projectile state dispatch.",
+      "notes": {
+        "83A654": "Two program-bank words select initialization or active motion.",
+        "83A657": "Return through the projectile bridge."
+      }
+    },
+    {
+      "at": "83A65C",
+      "count": 15,
+      "m": 8,
+      "x": 8,
+      "role": "The horizontal shot initializes visibility but does not move on entry.",
+      "notes": {
+        "83A65E": "Select phase two.",
+        "83A660": "Initialize HP to two.",
+        "83A664": "Write one to +$28. This bypasses the optional weapon check on the ordinary path.",
+        "83A668": "Set contact damage to two.",
+        "83A66C": "Select queue offset two.",
+        "83A66E": "Run the presentation service before starting the script.",
+        "83A674": "Store $60 (96) at projectile +$39.",
+        "83A678": "Use the parameter set to five by the horizontal constructor.",
+        "83A67C": "No integration occurs during setup."
+      }
+    },
+    {
+      "at": "83A67D",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Horizontal expiry is checked before contact or motion.",
+      "notes": {
+        "83A67D": "Decrement +$39 once per active pass.",
+        "83A67F": "Only a nonzero remainder permits movement. An uninterrupted run has at most 95 movement calls.",
+        "83A681": "Expiry transfers to the shared horizontal termination check."
+      }
+    },
+    {
+      "at": "83A684",
+      "count": 11,
+      "m": 8,
+      "x": 8,
+      "role": "Horizontal contact is tested before X integration, then visibility determines lifetime.",
+      "notes": {
+        "83A686": "With +$28 still one, skip the optional weapon service.",
+        "83A688": "Only a zero +$28 reaches this extra weapon check.",
+        "83A68C": "Test player contact using the pre-movement position.",
+        "83A690": "A nonzero result goes to termination.",
+        "83A692": "Integrate X alone. The constructor left +$1C unwritten, and this movement helper does not read it.",
+        "83A696": "Advance the projectile script.",
+        "83A69A": "Refresh +$0E with the presentation bounds.",
+        "83A6A0": "Nonzero visibility keeps the projectile active.",
+        "83A6A2": "A zero byte retires it immediately. No $82:806E margin test occurs here."
+      }
+    },
+    {
+      "at": "83A6A5",
+      "count": 6,
+      "m": 8,
+      "x": 8,
+      "role": "Horizontal termination depends on the inherited assembly byte.",
+      "notes": {
+        "83A6A9": "Only selector $28 requests the extra effect. The checked Turn Cannon routes supply $8D.",
+        "83A6AB": "Effect call for the alternate selector.",
+        "83A6AF": "Clear the projectile control words.",
+        "83A6B3": "Return to the horizontal dispatcher."
+      }
+    },
+    {
+      "at": "80F8B7",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Projectile $27 bridge.",
+      "notes": {
+        "80F8B7": "The diagonal shot reaches $83:AE3F through $80:F7E1."
+      }
+    },
+    {
+      "at": "83AE3F",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Diagonal projectile state dispatch.",
+      "notes": {
+        "83AE41": "Offsets zero and two select bank $83 words at $AE44 and $AE46."
+      }
+    },
+    {
+      "at": "83AE48",
+      "count": 14,
+      "m": 8,
+      "x": 8,
+      "role": "The diagonal shot initializes its own timer and uses a literal selector.",
+      "notes": {
+        "83AE4A": "Contact damage is two.",
+        "83AE4C": "Initialize HP to two.",
+        "83AE50": "Set +$28 to one.",
+        "83AE54": "Choose queue offset two.",
+        "83AE58": "Set phase two.",
+        "83AE5C": "Write $60 to +$38, one byte earlier than the horizontal timer.",
+        "83AE60": "Use literal five. The diagonal constructor does not need to initialize +$0B.",
+        "83AE64": "No integration or call to $82:80B4 on this entry path."
+      }
+    },
+    {
+      "at": "83AE65",
+      "count": 8,
+      "m": 8,
+      "x": 8,
+      "role": "Diagonal shots integrate both axes before contact and use a wider retirement test.",
+      "notes": {
+        "83AE65": "Decrement the timer before moving.",
+        "83AE67": "At zero retire without another integration. The maximum is again 95 movements.",
+        "83AE69": "Integrate signed X and upward velocity first.",
+        "83AE6D": "Test player contact after movement.",
+        "83AE71": "A nonzero result retires the shot.",
+        "83AE73": "Check the $40-pixel live margin separately from presentation.",
+        "83AE77": "Carry set retires the projectile.",
+        "83AE79": "Otherwise refresh visibility. A zero +$0E alone does not retire a diagonal shot."
+      }
+    },
+    {
+      "at": "83AE7D",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Diagonal retirement.",
+      "notes": {
+        "83AE7D": "Tail-call the same projectile clearing service used by the horizontal route."
+      }
+    },
+    {
+      "at": "8283A3",
+      "count": 7,
+      "m": 8,
+      "x": 8,
+      "role": "Projectile retirement leaves both velocity words and position fractions in storage.",
+      "notes": {
+        "8283A3": "Use word A for all four clears.",
+        "8283A5": "Clear activity and phase.",
+        "8283A7": "Clear +$02 and +$03.",
+        "8283A9": "Clear visibility and script flags.",
+        "8283AB": "Clear +$2C and +$2D only. The routine does not write fractions +$04 or +$07, or +$1A and +$1C.",
+        "8283AD": "Restore byte A."
+      }
+    },
+    {
+      "at": "8280B4",
+      "count": 18,
+      "m": 8,
+      "x": 8,
+      "role": "The presentation rectangle is the horizontal projectile retirement boundary.",
+      "notes": {
+        "8280B4": "Select word A to compare integer origins.",
+        "8280BD": "Shift foreground-relative X by 32.",
+        "8280C3": "An unsigned result at least 320 rejects the X coordinate. The accepted interval is [-32,288).",
+        "8280CC": "Shift relative Y by 16.",
+        "8280D2": "An unsigned result below 256 accepts Y in [-16,240).",
+        "8280D6": "On rejection clear +$0E and return. The horizontal shot reads this byte immediately."
+      }
+    },
+    {
+      "at": "8280D9",
+      "count": 4,
+      "m": 16,
+      "x": 8,
+      "role": "Visibility is written before the queue capacity check.",
+      "notes": {
+        "8280D9": "The successful branch arrives with word A.",
+        "8280DD": "Set +$0E to $81 before selecting a presentation queue.",
+        "8280DF": "Return to byte widths for the queue dispatcher."
+      }
+    },
+    {
+      "at": "82806E",
+      "count": 16,
+      "m": 8,
+      "x": 8,
+      "role": "The diagonal route instead tests the wider live rectangle.",
+      "notes": {
+        "82806E": "Compare word coordinates.",
+        "828077": "Add 64 to the relative X displacement.",
+        "82807D": "Reject outside [-64,320).",
+        "828086": "Add 64 to relative Y.",
+        "828089": "A value below 352 accepts relative Y in [-64,288).",
+        "82808C": "Restore byte A while preserving carry for the caller."
+      }
+    },
+    {
+      "at": "80D36B",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "The effect directory is distinct from both projectile and enemy directories.",
+      "notes": {
+        "80D36B": "The ordinary effect loop has set D on an active record and forced byte widths.",
+        "80D36D": "Effect ID $09 produces offset $12.",
+        "80D36F": "Use the word at $80:F3E1."
+      }
+    },
+    {
+      "at": "80F484",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Smoke effect bridge.",
+      "notes": {
+        "80F484": "Effect ID $09 calls $81:EFF1."
+      }
+    },
+    {
+      "at": "81EFF1",
+      "count": 19,
+      "m": 8,
+      "x": 8,
+      "role": "Smoke parameter zero takes the stationary path immediately.",
+      "notes": {
+        "81EFF3": "A live initialized effect resumes at $81:F03B.",
+        "81EFF5": "Increment the phase on initialization.",
+        "81EFF7": "Clear the local resource offset.",
+        "81F000": "Store attributes derived from the player byte.",
+        "81F004": "Select the effect assembly.",
+        "81F008": "Choose the presentation queue selector.",
+        "81F00C": "Store $78 at +$1E.",
+        "81F012": "Use the low seven bits of the parameter. The cannon supplied zero.",
+        "81F018": "With the sign bit clear go directly to script progress, bypassing optional motion setup."
+      }
+    },
+    {
+      "at": "81F03B",
+      "count": 9,
+      "m": 8,
+      "x": 8,
+      "role": "The ordinary smoke path retires at a terminal flag with one count left.",
+      "notes": {
+        "81F03B": "Advance the script first.",
+        "81F041": "Negative parameters have another path, never supplied by the cannon constructor.",
+        "81F045": "A clear sign bit in the flags keeps the effect.",
+        "81F04B": "A negative flag with duration one retires the record.",
+        "81F04D": "Otherwise present it at its recorded position."
+      }
+    },
+    {
+      "at": "81F053",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "End smoke.",
+      "notes": {
+        "81F053": "Use the common non-rearming slot clear."
+      }
+    },
+    {
+      "at": "81F057",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Maintain smoke.",
+      "notes": {
+        "81F057": "Call the visibility and queue service without following the cannon."
+      }
+    }
+  ],
+  "fields": [
+    {
+      "base": "Turn Cannon direct page, $0E68 + $40*n",
+      "offset": "+$01",
+      "size": 1,
+      "meaning": "Even byte offset in the four-entry directory. Direct placements start at zero. A platform initializes its child at two. Four waits for script readiness and six processes script commands.",
+      "refs": [
+        "879944",
+        "8799BF",
+        "8799F1"
+      ]
+    },
+    {
+      "base": "Turn Cannon direct page, $0E68 + $40*n",
+      "offset": "+$02",
+      "size": 1,
+      "meaning": "Set to zero on rotation setup, then four for normal and six for inverted on entering state six. The actual shot decision uses +$0F.",
+      "refs": [
+        "8799C1",
+        "8799DB",
+        "8799E7"
+      ]
+    },
+    {
+      "base": "Turn Cannon direct page, $0E68 + $40*n",
+      "offset": "+$05",
+      "size": 2,
+      "meaning": "Integer X used for signed muzzle offsets. Position fractions in child records are not copied from the parent.",
+      "refs": [
+        "879AC2",
+        "879B21",
+        "879B5D"
+      ]
+    },
+    {
+      "base": "Turn Cannon direct page, $0E68 + $40*n",
+      "offset": "+$08",
+      "size": 2,
+      "meaning": "Integer Y used for shot and smoke origins. The mounted initializer places this word seventeen pixels above the platform.",
+      "refs": [
+        "879ACD",
+        "879B2C",
+        "879B68",
+        "879921"
+      ]
+    },
+    {
+      "base": "Turn Cannon direct page, $0E68 + $40*n",
+      "offset": "+$0A",
+      "size": 1,
+      "meaning": "Enemy ID $17, distinct from projectile and smoke selectors.",
+      "refs": [
+        "80D556",
+        "8798FC"
+      ]
+    },
+    {
+      "base": "Turn Cannon direct page, $0E68 + $40*n",
+      "offset": "+$0B",
+      "size": 1,
+      "meaning": "Bit zero selects inverted placement. Bit 7 enables the low-WRAM owner link, pause writes and deferred destruction. The 24 direct events have parameters zero or one.",
+      "refs": [
+        "879959",
+        "8799AA",
+        "8799D4",
+        "8799FD",
+        "879A10",
+        "879B07",
+        "879B4E"
+      ]
+    },
+    {
+      "base": "Turn Cannon direct page, $0E68 + $40*n",
+      "offset": "+$0F",
+      "size": 1,
+      "meaning": "Rotation tests bit 1 before advancing. During state six a negative byte restarts rotation, zero releases pause, one emits diagonal shots and two emits horizontal shots. Other positive values only hold pause.",
+      "refs": [
+        "8799CE",
+        "879A0A",
+        "879A1D"
+      ]
+    },
+    {
+      "base": "Turn Cannon direct page, $0E68 + $40*n",
+      "offset": "+$11",
+      "size": 1,
+      "meaning": "Attribute byte. The handler merges its saved mask before the weapon gate and clears mask $0E on a surviving hit.",
+      "refs": [
+        "87994B",
+        "879969",
+        "87998B",
+        "879A98",
+        "879AE3",
+        "879B45"
+      ]
+    },
+    {
+      "base": "Turn Cannon direct page, $0E68 + $40*n",
+      "offset": "+$20",
+      "size": 2,
+      "meaning": "World record offset $CA4D in ordinary data bank $86. The first four bytes describe a centered body with half extents 14 and 11.",
+      "refs": [
+        "8799A6"
+      ]
+    },
+    {
+      "base": "Turn Cannon direct page, $0E68 + $40*n",
+      "offset": "+$26",
+      "size": 1,
+      "meaning": "Contact damage initialized to three.",
+      "refs": [
+        "879997"
+      ]
+    },
+    {
+      "base": "Turn Cannon direct page, $0E68 + $40*n",
+      "offset": "+$27",
+      "size": 1,
+      "meaning": "HP initialized to five. On the reviewed death route the sign of the weapon result selects the branch.",
+      "refs": [
+        "879993"
+      ]
+    },
+    {
+      "base": "Turn Cannon direct page, $0E68 + $40*n",
+      "offset": "+$28",
+      "size": 1,
+      "meaning": "Body resistance selector three.",
+      "refs": [
+        "879999"
+      ]
+    },
+    {
+      "base": "Turn Cannon direct page, $0E68 + $40*n",
+      "offset": "+$33",
+      "size": 2,
+      "meaning": "Low-WRAM parent address in a mounted cannon. The platform writes its direct-page value into this field. A 16-bit index follows it for parent +$35 and +$36.",
+      "refs": [
+        "879975",
+        "879A03",
+        "879A16",
+        "87992A"
+      ]
+    },
+    {
+      "base": "Turn Cannon direct page, $0E68 + $40*n",
+      "offset": "+$36",
+      "size": 1,
+      "meaning": "Saved attribute mask $0E from the initial +$11. This field belongs to the cannon and differs from the pause flag at the same offset on its parent.",
+      "refs": [
+        "879949",
+        "87998F",
+        "879A9A",
+        "879AE5",
+        "879B47"
+      ]
+    },
+    {
+      "base": "Turn Cannon direct page, $0E68 + $40*n",
+      "offset": "+$39",
+      "size": 1,
+      "meaning": "Rotation countdown seeded with 48. It is restored to one before each readiness check so unsuccessful checks cannot wrap the next decrement to $FF.",
+      "refs": [
+        "8799C5",
+        "8799C8",
+        "8799CC"
+      ]
+    },
+    {
+      "base": "Linked ID $16 platform direct page",
+      "offset": "+$33",
+      "size": 2,
+      "meaning": "Reciprocal child address. The platform uses it to propagate integer X or clear a mounted cannon.",
+      "refs": [
+        "8798F5",
+        "879825",
+        "879842"
+      ]
+    },
+    {
+      "base": "Linked ID $16 platform direct page",
+      "offset": "+$35",
+      "size": 1,
+      "meaning": "Zero for no child, positive for a live link, negative after a mounted death. The cannon writes $FF. The platform then clears the child control words and this marker.",
+      "refs": [
+        "8798F3",
+        "879979",
+        "879827",
+        "87983A"
+      ]
+    },
+    {
+      "base": "Linked ID $16 platform direct page",
+      "offset": "+$36",
+      "size": 1,
+      "meaning": "Movement pause byte. The child clears it before processing a fresh state-six flag and increments it for any strictly positive flag. The platform tests it before motion.",
+      "refs": [
+        "879A05",
+        "879A18",
+        "8797FD"
+      ]
+    },
+    {
+      "base": "Projectile slot $1428 + $40*n, n = 0..7",
+      "offset": "+$01",
+      "size": 1,
+      "meaning": "Even selector byte in distinct two-entry projectile tables. Both initializers set two and return before first movement.",
+      "refs": [
+        "83A652",
+        "83A65E",
+        "83AE3F",
+        "83AE58"
+      ]
+    },
+    {
+      "base": "Projectile slot $1428 + $40*n, n = 0..7",
+      "offset": "+$05",
+      "size": 2,
+      "meaning": "Integer X from the cannon plus a signed table word. The constructor leaves the retained fraction at +$04 alone.",
+      "refs": [
+        "879AC4",
+        "879B23"
+      ]
+    },
+    {
+      "base": "Projectile slot $1428 + $40*n, n = 0..7",
+      "offset": "+$08",
+      "size": 2,
+      "meaning": "Integer Y from the cannon plus a signed offset. Fraction +$07 is not initialized by these constructors.",
+      "refs": [
+        "879ACF",
+        "879B2E"
+      ]
+    },
+    {
+      "base": "Projectile slot $1428 + $40*n, n = 0..7",
+      "offset": "+$0A",
+      "size": 1,
+      "meaning": "Projectile ID $13 for horizontal or $27 for diagonal. Each selects a separate bridge in bank $80.",
+      "refs": [
+        "879AA6",
+        "879AF1",
+        "80D4F9"
+      ]
+    },
+    {
+      "base": "Projectile slot $1428 + $40*n, n = 0..7",
+      "offset": "+$0B",
+      "size": 1,
+      "meaning": "Horizontal selector five. The diagonal constructor has no corresponding write and its initializer selects five directly.",
+      "refs": [
+        "879AAB",
+        "83A676"
+      ]
+    },
+    {
+      "base": "Projectile slot $1428 + $40*n, n = 0..7",
+      "offset": "+$0E",
+      "size": 1,
+      "meaning": "Visibility byte read after presentation by the horizontal shot. The diagonal shot instead tests carry from a distinct live-area service.",
+      "refs": [
+        "83A69E",
+        "8280D6",
+        "8280DD"
+      ]
+    },
+    {
+      "base": "Projectile slot $1428 + $40*n, n = 0..7",
+      "offset": "+$1A",
+      "size": 2,
+      "meaning": "Signed X velocity in 1/256 pixel per motion update. Horizontal magnitude 512, diagonal magnitude 368.",
+      "refs": [
+        "879ABB",
+        "879B04"
+      ]
+    },
+    {
+      "base": "Projectile slot $1428 + $40*n, n = 0..7",
+      "offset": "+$1C",
+      "size": 2,
+      "meaning": "Signed native upward velocity. Diagonal fire writes +368 or -368. The horizontal route neither initializes this word nor integrates it.",
+      "refs": [
+        "879B1A",
+        "83A692",
+        "83AE69"
+      ]
+    },
+    {
+      "base": "Projectile slot $1428 + $40*n, n = 0..7",
+      "offset": "+$20",
+      "size": 2,
+      "meaning": "Collision record offset $CA57 in data bank $86. The checked radius bytes are five and five.",
+      "refs": [
+        "879AD5",
+        "879B34"
+      ]
+    },
+    {
+      "base": "Projectile slot $1428 + $40*n, n = 0..7",
+      "offset": "+$38",
+      "size": 1,
+      "meaning": "ID $27 timer. Starts at 96, decremented before motion. Zero retires the shot.",
+      "refs": [
+        "83AE5C",
+        "83AE65"
+      ]
+    },
+    {
+      "base": "Projectile slot $1428 + $40*n, n = 0..7",
+      "offset": "+$39",
+      "size": 1,
+      "meaning": "ID $13 timer. Starts at 96 and decrements before contact. Zero bypasses both contact and motion.",
+      "refs": [
+        "83A674",
+        "83A67D"
+      ]
+    },
+    {
+      "base": "Effect slot $1928 + $20*n, n = 0..30",
+      "offset": "+$0A",
+      "size": 1,
+      "meaning": "Smoke ID $09 in the independent small-effect directory.",
+      "refs": [
+        "879B3F",
+        "80D36B"
+      ]
+    },
+    {
+      "base": "Effect slot $1928 + $20*n, n = 0..30",
+      "offset": "+$0B",
+      "size": 1,
+      "meaning": "Parameter zero. The sign-clear path enters the stationary script update immediately.",
+      "refs": [
+        "879B42",
+        "81F00E",
+        "81F016"
+      ]
+    },
+    {
+      "base": "Normal DBR $86, shot offsets at $CA5C",
+      "offset": "+$00",
+      "size": 4,
+      "meaning": "Signed little-endian X and Y displacement words. Horizontal code uses offsets $00 and $04. Diagonal uses $10 and $14 with an extra eight for inverted orientation. The largest consumed byte is $CA7B.",
+      "refs": [
+        "879ABE",
+        "879AC9",
+        "879B1D",
+        "879B28"
+      ]
+    },
+    {
+      "base": "Normal DBR $86, smoke offsets at $CA7C",
+      "offset": "+$00",
+      "size": 4,
+      "meaning": "Eight signed X,Y word pairs in the reviewed 32-byte span. Both firing modes add eight for an inverted muzzle. The two horizontal orientation pairs have equal values.",
+      "refs": [
+        "879B55",
+        "879B59",
+        "879B64"
+      ]
+    }
+  ],
+  "pointers": [
+    {
+      "at": "80F921",
+      "width": 2,
+      "bank": "80",
+      "target": "80FA3A",
+      "use": "80D55A",
+      "meaning": "Enemy $17, word at $80:F8F3 + 2*$17."
+    },
+    {
+      "at": "87997F",
+      "width": 2,
+      "bank": "87",
+      "target": "879987",
+      "use": "879946",
+      "meaning": "State $00 for direct placement."
+    },
+    {
+      "at": "879981",
+      "width": 2,
+      "bank": "87",
+      "target": "87998B",
+      "use": "879946",
+      "meaning": "State $02 skips the generic initializer. The platform supplies the missing descriptor."
+    },
+    {
+      "at": "879983",
+      "width": 2,
+      "bank": "87",
+      "target": "8799C8",
+      "use": "879946",
+      "meaning": "State $04 waits for both a countdown and an existing script bit."
+    },
+    {
+      "at": "879985",
+      "width": 2,
+      "bank": "87",
+      "target": "8799F9",
+      "use": "879946",
+      "meaning": "State $06 advances the script before testing the resulting flags."
+    },
+    {
+      "at": "80F7B9",
+      "width": 2,
+      "bank": "80",
+      "target": "80F853",
+      "use": "80D4FD",
+      "meaning": "Projectile $13, offset $26 from $80:F793."
+    },
+    {
+      "at": "80F7E1",
+      "width": 2,
+      "bank": "80",
+      "target": "80F8B7",
+      "use": "80D4FD",
+      "meaning": "Projectile $27, offset $4E from $80:F793."
+    },
+    {
+      "at": "83A658",
+      "width": 2,
+      "bank": "83",
+      "target": "83A65C",
+      "use": "83A654",
+      "meaning": "Horizontal projectile phase zero."
+    },
+    {
+      "at": "83A65A",
+      "width": 2,
+      "bank": "83",
+      "target": "83A67D",
+      "use": "83A654",
+      "meaning": "Horizontal projectile phase two."
+    },
+    {
+      "at": "83AE44",
+      "width": 2,
+      "bank": "83",
+      "target": "83AE48",
+      "use": "83AE41",
+      "meaning": "Diagonal projectile phase zero."
+    },
+    {
+      "at": "83AE46",
+      "width": 2,
+      "bank": "83",
+      "target": "83AE65",
+      "use": "83AE41",
+      "meaning": "Diagonal projectile phase two."
+    },
+    {
+      "at": "80F3E1",
+      "width": 2,
+      "bank": "80",
+      "target": "80F484",
+      "use": "80D36F",
+      "meaning": "Effect $09, offset $12 from $80:F3CF."
+    },
+    {
+      "at": "80FA3B",
+      "width": 3,
+      "bank": "87",
+      "target": "879944",
+      "use": "80FA3A",
+      "meaning": "Long call for the cannon, followed by the local bridge return."
+    },
+    {
+      "at": "87994E",
+      "width": 3,
+      "bank": "84",
+      "target": "849B43",
+      "use": "87994D",
+      "meaning": "Check weapons after state processing."
+    },
+    {
+      "at": "879960",
+      "width": 3,
+      "bank": "84",
+      "target": "84A37F",
+      "use": "87995F",
+      "meaning": "Standalone lethal path selects drop row zero."
+    },
+    {
+      "at": "879964",
+      "width": 3,
+      "bank": "82",
+      "target": "828387",
+      "use": "879963",
+      "meaning": "Direct placement can rearm when released."
+    },
+    {
+      "at": "87996C",
+      "width": 3,
+      "bank": "84",
+      "target": "849B03",
+      "use": "87996B",
+      "meaning": "Check player contact on the survivor paths."
+    },
+    {
+      "at": "879970",
+      "width": 3,
+      "bank": "82",
+      "target": "8280B4",
+      "use": "87996F",
+      "meaning": "Tail-call presentation."
+    },
+    {
+      "at": "879988",
+      "width": 3,
+      "bank": "82",
+      "target": "82827D",
+      "use": "879987",
+      "meaning": "Read the generic ID descriptor at (ID-1)*2."
+    },
+    {
+      "at": "8799F5",
+      "width": 3,
+      "bank": "84",
+      "target": "848EEA",
+      "use": "8799F4",
+      "meaning": "Waiting script advance."
+    },
+    {
+      "at": "8799FA",
+      "width": 3,
+      "bank": "84",
+      "target": "848EEA",
+      "use": "8799F9",
+      "meaning": "Firing script advance. The flags are tested after this call."
+    },
+    {
+      "at": "8797F4",
+      "width": 2,
+      "bank": "87",
+      "target": "8798E5",
+      "use": "8797F3",
+      "meaning": "Platform child construction call."
+    },
+    {
+      "at": "8798EE",
+      "width": 3,
+      "bank": "82",
+      "target": "828321",
+      "use": "8798ED",
+      "meaning": "Allocate an enemy slot for the mounted cannon."
+    },
+    {
+      "at": "879A29",
+      "width": 3,
+      "bank": "82",
+      "target": "828358",
+      "use": "879A28",
+      "meaning": "First horizontal shot allocation."
+    },
+    {
+      "at": "879A32",
+      "width": 2,
+      "bank": "87",
+      "target": "879A90",
+      "use": "879A31",
+      "meaning": "Left horizontal constructor."
+    },
+    {
+      "at": "879A35",
+      "width": 3,
+      "bank": "82",
+      "target": "8282D3",
+      "use": "879A34",
+      "meaning": "Left horizontal effect allocation."
+    },
+    {
+      "at": "879A3E",
+      "width": 2,
+      "bank": "87",
+      "target": "879B3A",
+      "use": "879A3D",
+      "meaning": "Left horizontal smoke."
+    },
+    {
+      "at": "879A41",
+      "width": 3,
+      "bank": "82",
+      "target": "828358",
+      "use": "879A40",
+      "meaning": "Right horizontal projectile allocation."
+    },
+    {
+      "at": "879A4A",
+      "width": 2,
+      "bank": "87",
+      "target": "879A90",
+      "use": "879A49",
+      "meaning": "Right horizontal constructor."
+    },
+    {
+      "at": "879A4D",
+      "width": 3,
+      "bank": "82",
+      "target": "8282D3",
+      "use": "879A4C",
+      "meaning": "Right horizontal effect allocation."
+    },
+    {
+      "at": "879A56",
+      "width": 2,
+      "bank": "87",
+      "target": "879B3A",
+      "use": "879A55",
+      "meaning": "Right horizontal smoke."
+    },
+    {
+      "at": "879A5E",
+      "width": 3,
+      "bank": "82",
+      "target": "828358",
+      "use": "879A5D",
+      "meaning": "Left diagonal projectile allocation."
+    },
+    {
+      "at": "879A67",
+      "width": 2,
+      "bank": "87",
+      "target": "879ADB",
+      "use": "879A66",
+      "meaning": "Left diagonal constructor."
+    },
+    {
+      "at": "879A6A",
+      "width": 3,
+      "bank": "82",
+      "target": "8282D3",
+      "use": "879A69",
+      "meaning": "Left diagonal effect allocation."
+    },
+    {
+      "at": "879A73",
+      "width": 2,
+      "bank": "87",
+      "target": "879B3A",
+      "use": "879A72",
+      "meaning": "Left diagonal smoke."
+    },
+    {
+      "at": "879A76",
+      "width": 3,
+      "bank": "82",
+      "target": "828358",
+      "use": "879A75",
+      "meaning": "Right diagonal projectile allocation."
+    },
+    {
+      "at": "879A7F",
+      "width": 2,
+      "bank": "87",
+      "target": "879ADB",
+      "use": "879A7E",
+      "meaning": "Right diagonal constructor."
+    },
+    {
+      "at": "879A82",
+      "width": 3,
+      "bank": "82",
+      "target": "8282D3",
+      "use": "879A81",
+      "meaning": "Right diagonal effect allocation."
+    },
+    {
+      "at": "879A8B",
+      "width": 2,
+      "bank": "87",
+      "target": "879B3A",
+      "use": "879A8A",
+      "meaning": "Right diagonal smoke."
+    },
+    {
+      "at": "80D258",
+      "width": 2,
+      "bank": "80",
+      "target": "80D4A3",
+      "use": "80D257",
+      "meaning": "Normal projectile pass before the enemies."
+    },
+    {
+      "at": "80D272",
+      "width": 2,
+      "bank": "80",
+      "target": "80D500",
+      "use": "80D271",
+      "meaning": "Normal enemy pass."
+    },
+    {
+      "at": "80D29E",
+      "width": 2,
+      "bank": "80",
+      "target": "80D35B",
+      "use": "80D29D",
+      "meaning": "Normal effect pass after the enemies."
+    },
+    {
+      "at": "80F854",
+      "width": 3,
+      "bank": "83",
+      "target": "83A652",
+      "use": "80F853",
+      "meaning": "Projectile $13 root."
+    },
+    {
+      "at": "80F8B8",
+      "width": 3,
+      "bank": "83",
+      "target": "83AE3F",
+      "use": "80F8B7",
+      "meaning": "Projectile $27 root."
+    },
+    {
+      "at": "83A68D",
+      "width": 3,
+      "bank": "84",
+      "target": "849B03",
+      "use": "83A68C",
+      "meaning": "Horizontal pre-movement contact."
+    },
+    {
+      "at": "83A693",
+      "width": 3,
+      "bank": "82",
+      "target": "82823E",
+      "use": "83A692",
+      "meaning": "Horizontal X-only integration."
+    },
+    {
+      "at": "83A69B",
+      "width": 3,
+      "bank": "82",
+      "target": "8280B4",
+      "use": "83A69A",
+      "meaning": "Horizontal post-movement visibility."
+    },
+    {
+      "at": "83A6B0",
+      "width": 3,
+      "bank": "82",
+      "target": "8283A3",
+      "use": "83A6AF",
+      "meaning": "Horizontal retirement service."
+    },
+    {
+      "at": "83AE6A",
+      "width": 3,
+      "bank": "82",
+      "target": "82820A",
+      "use": "83AE69",
+      "meaning": "Diagonal two-axis integration."
+    },
+    {
+      "at": "83AE6E",
+      "width": 3,
+      "bank": "84",
+      "target": "849B03",
+      "use": "83AE6D",
+      "meaning": "Diagonal post-movement contact."
+    },
+    {
+      "at": "83AE74",
+      "width": 3,
+      "bank": "82",
+      "target": "82806E",
+      "use": "83AE73",
+      "meaning": "Diagonal live-area test."
+    },
+    {
+      "at": "83AE7E",
+      "width": 3,
+      "bank": "82",
+      "target": "8283A3",
+      "use": "83AE7D",
+      "meaning": "Diagonal retirement service."
+    },
+    {
+      "at": "80F485",
+      "width": 3,
+      "bank": "81",
+      "target": "81EFF1",
+      "use": "80F484",
+      "meaning": "Stationary muzzle effect root."
+    },
+    {
+      "at": "81F054",
+      "width": 3,
+      "bank": "82",
+      "target": "828398",
+      "use": "81F053",
+      "meaning": "Stationary effect retirement."
+    }
+  ],
+  "gaps": [
+    "The four stored Snes9x fixtures passed SHA-256 verification and 2,000 rows were checked for state, phase, countdown, firing flags and parent pause. In each 227-update cycle the recorded command flags indicate diagonal fire at age 81 and horizontal fire at 190. For mounted fixtures the pause is active at ages 50..117 and 158..226. These are injected-slot observations. They do not count successful projectile allocations, validate natural mounting or establish whether every placement becomes active. Parameter $81 appears in a controlled fixture, but the traced platform sets the child to $80 even when the platform itself has parameter $81.",
+    "TurnCannon.Shoot follows left shot, left smoke, right shot, right smoke with native slots enabled. TurnCannonShot.DoPhysics applies a shared 64-pixel margin to slot-backed shots and has no explicit 96-count expiry in that class. The native horizontal route instead samples the smaller visibility rectangle. A horizontal projectile reaching relative X 288 with centered Y and no collision is a discriminating boundary. Native horizontal visibility clears there and the gunshot retires. The shared 64-pixel margin alone would retain it. Compare that case and the 96th active update against the full engine before treating the class-level difference as a measured runtime divergence.",
+    "The fixed cannon body itself ends its ordinary pass at the presentation service, without the explicit projectile retirement branches. External camera admission and removal were not audited. The native horizontal constructor leaves +$1C untouched and only X is integrated. A stale vertical word on a reused slot need not imply vertical movement. Residual fractions, actual pool occupancy, interleaved contact, restricted scheduler modes and exact retirement timing in live scenes were not tested.",
+    "Static ROM review and offline checks of existing files only. No new emulator, game or build was run. Word and table references to bank $86 assume the usual data-bank setting. Integer coordinate arithmetic is described for the ordinary binary arithmetic mode."
+  ]
+}

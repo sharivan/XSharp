@@ -1,0 +1,2924 @@
+{
+  "id": "x3-shared-008669",
+  "game": "X3",
+  "title": "Bank-zero transition installer, live task $40 and brightness consumers",
+  "summary": "X3 USA. $008669 returns after installing a rising transition, leaving its execution to the scheduler. Six supplied sites and five additional same-bank tail jumps reach it. SEP normalizes A and X, XBA assembles $8675 and $81A3 installs it with control $0101 in the $0070 slot. With D=0 the installer returns byte A=1, hidden B=1, X=$40, N=Z=0 and preserves incoming carry. It neither initializes $B4 nor checks slot occupancy. A zero shadow takes fifteen writes to reach fifteen. A forced blank of $80 takes fourteen because CMP supplies carry into ADC and the first write is two. With no interference and first launch numbered zero, full brightness is written on task visits 28 or 26 respectively. Normal retirement follows two visits later. The reload path can cancel the remaining wait when the shadow low nibble reaches fifteen. Other callers wait on slot status or unrelated gates. The reverse entry $867B replaces the same task with $8687.",
+  "sources": [
+    "docs/parity/native-code/x3/x3-additional-checkpoints-00.md",
+    "docs/parity/native-code/x3/x3-stage-route.md",
+    "docs/parity/native-code/x3/x3-additional-checkpoints-12.md",
+    "docs/parity/native-code/x3/x3-camera-scroll.md",
+    "docs/parity/native-code/x3/x3-boot-scheduler.md",
+    "XSharp/Engine/FadingControl.cs",
+    "XSharp/Engine/BaseEngine.cs"
+  ],
+  "blocks": [
+    {
+      "at": "008669",
+      "m": 8,
+      "x": 8,
+      "count": 6,
+      "role": "Install the $8675 callback via a split immediate.",
+      "notes": {
+        "008669": "Force byte A and indexes. The sampled callers enter with both already narrow.",
+        "00866B": "Select $40 in byte X.",
+        "00866D": "Prepare high byte $86.",
+        "00866F": "Move it to hidden B using XBA.",
+        "008670": "Set low byte $75. Together the accumulator halves hold $8675.",
+        "008672": "Tail-jump within the program bank. No new return address is pushed."
+      }
+    },
+    {
+      "at": "008675",
+      "m": 8,
+      "x": 8,
+      "count": 2,
+      "role": "Callback chosen by $8669.",
+      "notes": {
+        "008675": "Call the first transition loop.",
+        "008678": "Tail-jump to the shared finalizer."
+      }
+    },
+    {
+      "at": "00867B",
+      "m": 8,
+      "x": 8,
+      "count": 6,
+      "role": "Adjacent entry selects a distinct callback.",
+      "notes": {
+        "00867B": "Normalize byte widths.",
+        "00867D": "Same X value $40.",
+        "00867F": "High byte $86.",
+        "008681": "Preserve it in hidden B.",
+        "008682": "Low byte $87 selects $8687, skipping the first loop.",
+        "008684": "Tail-jump to the same scheduler."
+      }
+    },
+    {
+      "at": "008687",
+      "m": 8,
+      "x": 8,
+      "count": 2,
+      "role": "Callback chosen by $867B.",
+      "notes": {
+        "008687": "Call the opposite loop.",
+        "00868A": "Same finalizer."
+      }
+    },
+    {
+      "at": "0081A3",
+      "m": 8,
+      "x": 8,
+      "count": 6,
+      "role": "Register a new task without checking the previous state.",
+      "notes": {
+        "0081A3": "Save post-LDA status from installer.",
+        "0081A4": "Widen A only. The hidden high byte now participates in the store.",
+        "0081A6": "Copy the reconstructed word into +32,X. For X=$40 this is $0072.",
+        "0081A8": "Initial descriptor control word $0101.",
+        "0081AB": "Replace status and counter at +30,X, i.e. $0070 and $0071.",
+        "0081AD": "Restore installer status. A still holds the value $0101 with the high byte hidden."
+      }
+    },
+    {
+      "at": "0081AE",
+      "m": 8,
+      "x": 8,
+      "count": 1,
+      "role": "Return to the caller of the installer.",
+      "notes": {
+        "0081AE": "The five assigned JMP sites reuse the earlier return. The assigned JSR at $8F2E resumes at $8F31."
+      }
+    },
+    {
+      "at": "00861F",
+      "m": 8,
+      "x": 8,
+      "count": 17,
+      "role": "Ascending callback. Compare uses the full byte and also supplies the carry for addition.",
+      "notes": {
+        "00861F": "Byte indexes.",
+        "008621": "Two-count delay.",
+        "008623": "Unit increment.",
+        "008625": "Force byte A and X before each visit.",
+        "008627": "Read the entire shadow byte.",
+        "008629": "Compare with $0F. Larger values set carry.",
+        "00862B": "Exact equality exits immediately.",
+        "00862D": "Move one into A while preserving C.",
+        "00862E": "Add shadow plus carry. There is no CLC, so $80 goes to $82 before masking.",
+        "008630": "Keep low seven bits, giving two from $80.",
+        "008632": "Compare masked candidate to fifteen.",
+        "008634": "Below fifteen skips the clamp.",
+        "008636": "Saturate at fifteen.",
+        "008638": "Store the new shadow before yielding.",
+        "00863A": "Move delay two into A.",
+        "00863B": "Suspend even on the write that reaches fifteen.",
+        "00863E": "Once resumed, retest full shadow."
+      }
+    },
+    {
+      "at": "008640",
+      "m": 8,
+      "x": 8,
+      "count": 1,
+      "role": "Ascending callback. Compare uses the full byte and also supplies the carry for addition.",
+      "notes": {
+        "008640": "Return to callback for retirement."
+      }
+    },
+    {
+      "at": "008641",
+      "m": 8,
+      "x": 8,
+      "count": 17,
+      "role": "Descending callback has a different exit and a separate last yield.",
+      "notes": {
+        "008641": "Byte indexes.",
+        "008643": "Same two-count delay.",
+        "008645": "Unit decrement.",
+        "008647": "Normalize byte widths.",
+        "008649": "Read shadow.",
+        "00864B": "Test only the low nibble.",
+        "00864D": "Zero goes straight to the final blank step.",
+        "00864F": "Save decrement one.",
+        "008651": "Reload full byte.",
+        "008653": "Begin subtraction without borrow.",
+        "008654": "Subtract one from the full byte.",
+        "008656": "A nonnegative result skips clamping.",
+        "008658": "Negative subtraction result becomes zero.",
+        "00865A": "Store the intermediate byte.",
+        "00865C": "Request two counts.",
+        "00865D": "Suspend before retesting.",
+        "008660": "Loop back on resumption."
+      }
+    },
+    {
+      "at": "008662",
+      "m": 8,
+      "x": 8,
+      "count": 3,
+      "role": "Descending callback has a different exit and a separate last yield.",
+      "notes": {
+        "008662": "Set forced-blank bit.",
+        "008664": "Store exactly $80.",
+        "008666": "Tail-jump into one-count suspension. Resume returns to $868A."
+      }
+    },
+    {
+      "at": "00815A",
+      "m": 8,
+      "x": 8,
+      "count": 4,
+      "role": "Retire whichever task is currently selected.",
+      "notes": {
+        "00815A": "Normalize byte registers.",
+        "00815C": "Read current slot offset.",
+        "00815E": "Clear status only. The delay, callback and prior stack word are not erased here.",
+        "008160": "Continue scanning without consuming another return address."
+      }
+    },
+    {
+      "at": "008162",
+      "m": 8,
+      "x": 8,
+      "count": 7,
+      "role": "Fixed one-count suspension.",
+      "notes": {
+        "008162": "Save caller X.",
+        "008163": "Save Y.",
+        "008164": "Save status for restoration on resume.",
+        "008165": "Word A.",
+        "008167": "Byte indexes.",
+        "008169": "Status two, count one.",
+        "00816C": "Join context save."
+      }
+    },
+    {
+      "at": "00816E",
+      "m": 8,
+      "x": 8,
+      "count": 13,
+      "role": "Variable suspension uses incoming low A as the count.",
+      "notes": {
+        "00816E": "Save X at caller width.",
+        "00816F": "Save Y.",
+        "008170": "Save processor status.",
+        "008171": "Temporary byte registers.",
+        "008173": "Move count to hidden B.",
+        "008174": "Low byte two means suspended.",
+        "008176": "Word A forms $0202 for the transition loops.",
+        "008178": "Load active offset from $A0.",
+        "00817A": "Write status and count together.",
+        "00817C": "Read hardware stack pointer after pushes.",
+        "00817D": "Store suspended stack address at +34,X.",
+        "00817F": "Byte widths.",
+        "008181": "Transfer to scheduler without returning directly."
+      }
+    },
+    {
+      "at": "0080FB",
+      "m": 8,
+      "x": 8,
+      "count": 25,
+      "role": "The normal descriptor scan uses a live control byte and an eight-bit decrement.",
+      "notes": {
+        "0080FB": "Widen X for the supervisor stack.",
+        "0080FD": "Stack top $02FF.",
+        "008100": "Install the supervisor stack.",
+        "008101": "Force byte widths.",
+        "008103": "Poll the pass-ready byte.",
+        "008106": "Zero stays here.",
+        "008108": "Increment the active-pass counter.",
+        "00810B": "Start at task offset zero.",
+        "00810D": "Read status. Slot $40 is reached after offsets 0, $10, $20 and $30.",
+        "00810F": "Compare with one.",
+        "008111": "New tasks launch without decrementing their initial count.",
+        "008113": "Compare with two.",
+        "008115": "Any other normal status skips the slot.",
+        "008117": "Predecrement suspended count. Initial zero wraps to $FF.",
+        "008119": "On zero restore the saved stack.",
+        "00811B": "Start after current descriptor, including after suspend or retire.",
+        "00811C": "Clear carry.",
+        "00811D": "Add stride $10.",
+        "00811F": "Save next byte offset.",
+        "008120": "Compare with $60.",
+        "008122": "Last slot has a separate rule.",
+        "008124": "Compare with $70.",
+        "008126": "Loop to the ordinary test while below the end.",
+        "008128": "Clear pass-ready byte.",
+        "00812B": "Reenter the wait."
+      }
+    },
+    {
+      "at": "00812E",
+      "m": 8,
+      "x": 8,
+      "count": 6,
+      "role": "The normal descriptor scan uses a live control byte and an eight-bit decrement.",
+      "notes": {
+        "00812E": "Clear pass-ready byte before handling $60.",
+        "008131": "Read special task state.",
+        "008133": "Check for new task.",
+        "008135": "Status one starts it.",
+        "008137": "Higher statuses resume immediately without normal countdown.",
+        "008139": "Inactive last slot starts a fresh wait."
+      }
+    },
+    {
+      "at": "00813C",
+      "m": 8,
+      "x": 8,
+      "count": 8,
+      "role": "Fresh dispatch under the same program bank.",
+      "notes": {
+        "00813C": "Record the offset of the task being started.",
+        "00813E": "Prepare running status three.",
+        "008140": "Mark status running.",
+        "008142": "High stack byte from +37,X.",
+        "008144": "Move it to hidden B.",
+        "008145": "Low stack byte from +36,X.",
+        "008147": "Install the task stack, $023F for offset $40.",
+        "008148": "Jump through a bank-local RAM word at $0032+X. With X=$40 this reads $0072. This is the consumer of the split callback pointer."
+      }
+    },
+    {
+      "at": "00814B",
+      "m": 8,
+      "x": 8,
+      "count": 7,
+      "role": "Resume reaches the old stack without calling the recorded entry again.",
+      "notes": {
+        "00814B": "Save active slot offset.",
+        "00814D": "Prepare running state.",
+        "00814F": "Mark status three.",
+        "008151": "Word registers before loading the stack.",
+        "008153": "Suspended stack pointer at +34,X.",
+        "008155": "Restore the stack saved at $817D.",
+        "008156": "Restore status pushed at $8170 or $8164."
+      }
+    },
+    {
+      "at": "008157",
+      "m": 8,
+      "x": 8,
+      "count": 3,
+      "role": "Callback continuations resume with byte indexes here.",
+      "notes": {
+        "008157": "Pull Y, restoring the unit step.",
+        "008158": "Pull X, restoring the requested count.",
+        "008159": "Return to the instruction following the original suspension call, or to the caller of a tail suspension."
+      }
+    },
+    {
+      "at": "0081AF",
+      "m": 8,
+      "x": 8,
+      "count": 6,
+      "role": "A separate long-call wrapper explicitly selects direct page zero.",
+      "notes": {
+        "0081AF": "Preserve caller D.",
+        "0081B0": "Push the value zero.",
+        "0081B3": "Install D=0.",
+        "0081B4": "Register through the same worker using the caller-provided accumulator and X.",
+        "0081B7": "Restore original direct page.",
+        "0081B8": "Return long."
+      }
+    },
+    {
+      "at": "0081B9",
+      "m": 8,
+      "x": 8,
+      "count": 4,
+      "role": "Explicit cancellation clears a word.",
+      "notes": {
+        "0081B9": "Preserve status.",
+        "0081BA": "Word A.",
+        "0081BC": "Zero both status and count at +30,X.",
+        "0081BE": "Restore status."
+      }
+    },
+    {
+      "at": "0081BF",
+      "m": 8,
+      "x": 8,
+      "count": 1,
+      "role": "Return from explicit cancellation.",
+      "notes": {
+        "0081BF": "Return at the incoming widths."
+      }
+    },
+    {
+      "at": "008088",
+      "m": 16,
+      "x": 16,
+      "count": 21,
+      "role": "Boot supplies the stack words before a transition can be scheduled.",
+      "notes": {
+        "008088": "Prepare the supervisor stack.",
+        "00808B": "Install it.",
+        "00808C": "Byte indexes with word A.",
+        "00808E": "Slot offset starts at zero.",
+        "008090": "Y indexes stack words.",
+        "008091": "Under DBR $06 read one preassigned stack top per descriptor.",
+        "008094": "Store at +36,X. Offset $40 receives the fifth word, $023F.",
+        "008096": "Increment Y twice for a word.",
+        "008098": "Copy byte X to word A.",
+        "00809A": "Add descriptor stride sixteen.",
+        "00809D": "Return low byte to X.",
+        "00809E": "Test seven descriptors.",
+        "0080A0": "Continue until X reaches $70.",
+        "0080A5": "Initialize global state.",
+        "0080A8": "Select slot zero.",
+        "0080AA": "Word pointer for the main task.",
+        "0080AD": "The same installer can take a word A from boot.",
+        "0080B0": "Display control setup returns byte widths."
+      }
+    },
+    {
+      "at": "0080B3",
+      "m": 8,
+      "x": 8,
+      "count": 6,
+      "role": "Initial value of the transition byte at boot.",
+      "notes": {
+        "0080B3": "Select forced blank.",
+        "0080B5": "Store $80 at DP+$B4. No unconditional clear is part of the $8669 installer.",
+        "0080B7": "Enable the selected display interrupts.",
+        "0080B9": "Save a mirror byte.",
+        "0080BB": "Write the control register.",
+        "0080BE": "Start the scheduler."
+      }
+    },
+    {
+      "at": "008F0C",
+      "m": 8,
+      "x": 8,
+      "count": 20,
+      "role": "The assigned short-call site clears the shadow before registration and continues without waiting for the callback.",
+      "notes": {
+        "008F0C": "Activate first type-three slot.",
+        "008F11": "Choose ID seven.",
+        "008F13": "Store the actor ID.",
+        "008F16": "Clear the subtype.",
+        "008F19": "Four iterations.",
+        "008F1B": "Save loop counter.",
+        "008F1C": "Save caller direct page.",
+        "008F1D": "Run type-three scan.",
+        "008F20": "Run the following pass.",
+        "008F23": "Suspend for one count.",
+        "008F26": "Recover direct page after resumption.",
+        "008F27": "Recover counter.",
+        "008F28": "Decrement.",
+        "008F29": "Loop through four calls.",
+        "008F2B": "Clear absolute low WRAM $00B4.",
+        "008F2E": "JSR to the installer pushes a return to $8F31.",
+        "008F31": "Continue immediately with $FF.",
+        "008F33": "Write caller phase independently of transition completion.",
+        "008F35": "Return."
+      }
+    },
+    {
+      "at": "009163",
+      "m": 8,
+      "x": 8,
+      "count": 2,
+      "role": "A separate four-entry phase table leads to an assigned tail jump.",
+      "notes": {
+        "009163": "Read phase byte.",
+        "009165": "Jump through the active program bank."
+      }
+    },
+    {
+      "at": "009170",
+      "m": 8,
+      "x": 8,
+      "count": 9,
+      "role": "Install after moving this caller to phase two.",
+      "notes": {
+        "009170": "Load 48.",
+        "009172": "Start caller timer.",
+        "009174": "Word indexes.",
+        "009176": "Set control argument.",
+        "009179": "External control request. The caller explicitly narrows indexes next.",
+        "00917D": "Return to byte indexes.",
+        "00917F": "Select phase two.",
+        "009181": "Advance before registering the transition.",
+        "009183": "Tail transfer to the installer using the current return stack."
+      }
+    },
+    {
+      "at": "009BEA",
+      "m": 8,
+      "x": 8,
+      "count": 11,
+      "role": "Camera thresholds written before the tail transfer.",
+      "notes": {
+        "009BEA": "Word A.",
+        "009BEC": "Load 96.",
+        "009BEF": "Set upper threshold.",
+        "009BF2": "Load 128.",
+        "009BF5": "Set lower threshold.",
+        "009BFB": "Set left threshold.",
+        "009C01": "Set right threshold.",
+        "009C04": "Return to byte A.",
+        "009C06": "Tail transfer to the same transition installer."
+      }
+    },
+    {
+      "at": "00A066",
+      "m": 8,
+      "x": 8,
+      "count": 11,
+      "role": "A stage comparison determines whether the installer is reached immediately.",
+      "notes": {
+        "00A066": "Read stage.",
+        "00A069": "Compare with ten.",
+        "00A06B": "Stage ten or later skips the extra setup and one-count wait.",
+        "00A06D": "Reload stage.",
+        "00A070": "Double byte.",
+        "00A071": "Clear carry.",
+        "00A072": "Add four.",
+        "00A074": "Pass selector via byte Y.",
+        "00A075": "Request setup.",
+        "00A078": "Suspend once before registering the transition.",
+        "00A07B": "Tail transfer from either branch."
+      }
+    },
+    {
+      "at": "009E6C",
+      "m": 8,
+      "x": 8,
+      "count": 9,
+      "role": "Camera-directed caller starts the transition only after overshoot.",
+      "notes": {
+        "009E6C": "Widen A and clear carry.",
+        "009E6E": "Current vertical position.",
+        "009E71": "Add 32.",
+        "009E74": "Store the candidate.",
+        "009E77": "Compare with target.",
+        "009E79": "Exact equality follows the ordinary camera update.",
+        "009E7B": "Positive difference reaches the transition path.",
+        "009E7D": "Byte A.",
+        "009E7F": "Tail to ordinary camera handling."
+      }
+    },
+    {
+      "at": "009E82",
+      "m": 16,
+      "x": 8,
+      "count": 19,
+      "role": "Overshoot branch arrives with word A.",
+      "notes": {
+        "009E82": "Use target word.",
+        "009E84": "Clamp the vertical position.",
+        "009E87": "Set paired vertical word.",
+        "009E8A": "Byte A.",
+        "009E8C": "Preserve D.",
+        "009E8D": "Select the player direct page.",
+        "009E90": "Install it.",
+        "009E91": "Run player-related setup.",
+        "009E95": "Restore caller D before using the scheduler.",
+        "009E96": "Word A for thresholds.",
+        "009E98": "Set first threshold zero.",
+        "009E9B": "Select 224.",
+        "009E9E": "Store second threshold.",
+        "009EA1": "Clear third.",
+        "009EA4": "Store final threshold.",
+        "009EA7": "Restore byte A.",
+        "009EA9": "Increment caller phase twice.",
+        "009EAD": "Tail-register the rising transition."
+      }
+    },
+    {
+      "at": "009EB0",
+      "m": 8,
+      "x": 8,
+      "count": 11,
+      "role": "Following phase observes the low nibble independently of descriptor retirement.",
+      "notes": {
+        "009EB0": "Read shadow.",
+        "009EB2": "Keep low nibble only.",
+        "009EB4": "Test fifteen.",
+        "009EB6": "If unequal, wait in the same phase.",
+        "009EB8": "On equality advance by two.",
+        "009EBC": "Both cases continue with value one.",
+        "009EBE": "Store first gate.",
+        "009EC1": "Store second gate.",
+        "009EC4": "Run shared update.",
+        "009EC7": "Tail-call next service."
+      }
+    },
+    {
+      "at": "00A0A5",
+      "m": 8,
+      "x": 8,
+      "count": 2,
+      "role": "A second phase table contains the other overshoot and polling pair.",
+      "notes": {
+        "00A0A5": "Load the even substep.",
+        "00A0A7": "Program-bank jump via $A0AA."
+      }
+    },
+    {
+      "at": "00A0E6",
+      "m": 8,
+      "x": 8,
+      "count": 9,
+      "role": "Second camera route uses the same overshoot condition and direct-page restoration.",
+      "notes": {
+        "00A0E6": "Word A and clear carry.",
+        "00A0E8": "Load vertical position.",
+        "00A0EB": "Add 32.",
+        "00A0EE": "Save candidate.",
+        "00A0F1": "Compare target.",
+        "00A0F3": "Exact equality bypasses transition.",
+        "00A0F5": "Positive difference selects clamp.",
+        "00A0F7": "Byte A.",
+        "00A0F9": "Tail to ordinary camera service."
+      }
+    },
+    {
+      "at": "00A0FC",
+      "m": 16,
+      "x": 8,
+      "count": 19,
+      "role": "Second overshoot branch also retains word A.",
+      "notes": {
+        "00A0FC": "Read target word.",
+        "00A0FE": "Store clamped Y.",
+        "00A101": "Store paired position.",
+        "00A104": "Byte A.",
+        "00A106": "Save D.",
+        "00A107": "Push player address.",
+        "00A10A": "Install player D.",
+        "00A10B": "Call the same setup.",
+        "00A10F": "Recover caller D.",
+        "00A110": "Widen A.",
+        "00A112": "Clear first threshold.",
+        "00A115": "Select 224.",
+        "00A118": "Store second.",
+        "00A11B": "Clear third.",
+        "00A11E": "Store fourth.",
+        "00A121": "Byte A.",
+        "00A123": "Move from phase four to six by two increments.",
+        "00A127": "Tail-register rising transition."
+      }
+    },
+    {
+      "at": "00A12A",
+      "m": 8,
+      "x": 8,
+      "count": 11,
+      "role": "Phase six observes brightness while the callback may still be suspended.",
+      "notes": {
+        "00A12A": "Read full shadow.",
+        "00A12C": "Keep low nibble.",
+        "00A12E": "Compare to fifteen.",
+        "00A130": "Wait in phase six on inequality.",
+        "00A132": "Equality advances to eight after two increments.",
+        "00A136": "Both routes continue with one.",
+        "00A138": "Set first gate.",
+        "00A13B": "Set second gate.",
+        "00A13E": "Call shared update.",
+        "00A141": "Tail to following service."
+      }
+    },
+    {
+      "at": "009186",
+      "m": 8,
+      "x": 8,
+      "count": 11,
+      "role": "Caller timer and a separate descriptor gate before reversing the transition.",
+      "notes": {
+        "009186": "Predecrement the caller timer from 48.",
+        "009188": "Nonzero returns without examining the transition slot.",
+        "00918C": "Store four in the first timer.",
+        "00918E": "Select 128.",
+        "009190": "Store second timer.",
+        "009194": "External request.",
+        "00919A": "Enter phase four.",
+        "00919C": "Return."
+      }
+    },
+    {
+      "at": "00919D",
+      "m": 8,
+      "x": 8,
+      "count": 7,
+      "role": "Caller timer and a separate descriptor gate before reversing the transition.",
+      "notes": {
+        "00919D": "Call caller-specific setup.",
+        "0091A0": "Advance its associated service.",
+        "0091A4": "Check $0060, a different descriptor from the transition at $0070.",
+        "0091A7": "Nonzero leaves phase four unchanged.",
+        "0091A9": "Two increments advance to six.",
+        "0091AD": "Return."
+      }
+    },
+    {
+      "at": "0091AE",
+      "m": 8,
+      "x": 8,
+      "count": 16,
+      "role": "The opposite installer uses the same selected descriptor while this caller keeps counting.",
+      "notes": {
+        "0091AE": "Run local service.",
+        "0091B1": "Run associated update.",
+        "0091B5": "Read timer.",
+        "0091B7": "Compare with 32.",
+        "0091B9": "Other values skip installation.",
+        "0091BB": "Short call to the opposite installer. Continue counting on return.",
+        "0091BE": "Predecrement timer.",
+        "0091C0": "Nonzero returns.",
+        "0091C4": "Set next count to 96.",
+        "0091C8": "Set global byte.",
+        "0091CD": "Advance parent state.",
+        "0091CF": "Clear local phase.",
+        "0091D1": "Return."
+      }
+    },
+    {
+      "at": "008FCD",
+      "m": 8,
+      "x": 8,
+      "count": 3,
+      "role": "A different caller waits for the descriptor status itself.",
+      "notes": {
+        "008FCD": "Read outer caller selector.",
+        "008FCF": "Nonzero tests the active slot.",
+        "008FD1": "Zero branches to the next instruction."
+      }
+    },
+    {
+      "at": "008FD3",
+      "m": 8,
+      "x": 8,
+      "count": 2,
+      "role": "A different caller waits for the descriptor status itself.",
+      "notes": {
+        "008FD3": "Advance selector.",
+        "008FD5": "Tail-install the descending transition."
+      }
+    },
+    {
+      "at": "008FD8",
+      "m": 8,
+      "x": 8,
+      "count": 3,
+      "role": "A different caller waits for the descriptor status itself.",
+      "notes": {
+        "008FD8": "Read status byte at +30+$40.",
+        "008FDA": "Zero allows progression.",
+        "008FDC": "Any nonzero status returns to wait."
+      }
+    },
+    {
+      "at": "008FDD",
+      "m": 8,
+      "x": 8,
+      "count": 7,
+      "role": "Continue once the transition slot is free.",
+      "notes": {
+        "008FDD": "Reset caller state.",
+        "008FE0": "Pass selector two.",
+        "008FE2": "Call next service.",
+        "008FE5": "Read next selector.",
+        "008FE7": "Convert to a word offset.",
+        "008FE9": "Jump through a separate caller table."
+      }
+    },
+    {
+      "at": "00A07E",
+      "m": 8,
+      "x": 8,
+      "count": 7,
+      "role": "Reload continuation preserves context around three services.",
+      "notes": {
+        "00A07E": "Save caller status.",
+        "00A07F": "Save caller direct page.",
+        "00A080": "First pass.",
+        "00A083": "Second pass.",
+        "00A086": "Third pass.",
+        "00A089": "Restore caller direct page.",
+        "00A08A": "Restore byte widths."
+      }
+    },
+    {
+      "at": "00A08B",
+      "m": 8,
+      "x": 8,
+      "count": 11,
+      "role": "This caller can cancel the suspended task immediately when the low nibble reaches fifteen.",
+      "notes": {
+        "00A08B": "Run common pass.",
+        "00A08E": "Read shadow.",
+        "00A090": "Compare only low four bits.",
+        "00A092": "Fifteen is sufficient even if the descriptor remains suspended.",
+        "00A094": "Return on inequality.",
+        "00A096": "Select active state four.",
+        "00A098": "Install main state.",
+        "00A09A": "Clear phase.",
+        "00A09C": "Increment progression byte.",
+        "00A09F": "Select transition offset $40.",
+        "00A0A1": "Tail to explicit cancellation. This clears both control bytes before a pending callback can resume."
+      }
+    },
+    {
+      "at": "00A0A4",
+      "m": 8,
+      "x": 8,
+      "count": 1,
+      "role": "This caller can cancel the suspended task immediately when the low nibble reaches fifteen.",
+      "notes": {
+        "00A0A4": "No completion this visit."
+      }
+    },
+    {
+      "at": "00A0B4",
+      "m": 8,
+      "x": 8,
+      "count": 11,
+      "role": "The second camera route reaches its overshoot handler via a countdown.",
+      "notes": {
+        "00A0B4": "Select phase two.",
+        "00A0B6": "Store it.",
+        "00A0BB": "Save stage.",
+        "00A0C1": "Save paired byte.",
+        "00A0C4": "Select two.",
+        "00A0C6": "Call setup.",
+        "00A0C9": "Load 60.",
+        "00A0CB": "Start delay.",
+        "00A0CD": "Return."
+      }
+    },
+    {
+      "at": "00A0CE",
+      "m": 8,
+      "x": 8,
+      "count": 11,
+      "role": "The second camera route reaches its overshoot handler via a countdown.",
+      "notes": {
+        "00A0CE": "Decrement local delay.",
+        "00A0D0": "Wait while nonzero.",
+        "00A0D4": "Set phase four.",
+        "00A0D8": "Reload delay.",
+        "00A0DA": "Clear global byte.",
+        "00A0DF": "Call shared setup.",
+        "00A0E2": "Continue setup.",
+        "00A0E5": "Return."
+      }
+    },
+    {
+      "at": "009D79",
+      "m": 8,
+      "x": 8,
+      "count": 2,
+      "role": "Completion dispatcher aliases several camera start and poll chains.",
+      "notes": {
+        "009D79": "Read even substep.",
+        "009D7B": "Dispatch through a program-bank word at $9D7E+substep."
+      }
+    },
+    {
+      "at": "008CFA",
+      "m": 8,
+      "x": 8,
+      "count": 13,
+      "role": "An additional tail caller sets the same thresholds as $9BEA and merges a flag before registration.",
+      "notes": {
+        "008CFA": "Word A for thresholds.",
+        "008CFF": "Write first threshold.",
+        "008D05": "Store the second threshold.",
+        "008D0B": "Store the third.",
+        "008D11": "Store the fourth.",
+        "008D14": "Byte A.",
+        "008D18": "Set bit zero in $1FB2.",
+        "008D1B": "Register through another same-bank tail jump."
+      }
+    },
+    {
+      "at": "009254",
+      "m": 8,
+      "x": 8,
+      "count": 11,
+      "role": "Additional caller advances a phase independently of the pending callback.",
+      "notes": {
+        "009254": "Prepare 48.",
+        "009256": "Store caller timer.",
+        "009258": "Two increments advance the phase.",
+        "00925E": "Write local control byte.",
+        "009262": "Store the same byte in three adjacent fields.",
+        "009268": "Dispatch the transition with a tail jump."
+      }
+    },
+    {
+      "at": "009340",
+      "m": 8,
+      "x": 8,
+      "count": 11,
+      "role": "Additional tail caller after a word setup.",
+      "notes": {
+        "009340": "Word A.",
+        "009342": "Clear the word at $DA.",
+        "009347": "Write the first word parameter.",
+        "00934C": "Write the second word parameter.",
+        "009351": "Write the third word parameter.",
+        "009353": "The local wrapper preserves status.",
+        "009356": "Explicitly restore byte A.",
+        "009358": "Register the transition."
+      }
+    },
+    {
+      "at": "009400",
+      "m": 8,
+      "x": 8,
+      "count": 2,
+      "role": "Caller table leading to the next independent installer.",
+      "notes": {
+        "009400": "Read caller phase.",
+        "009402": "Table begins at $9405."
+      }
+    },
+    {
+      "at": "009415",
+      "m": 8,
+      "x": 8,
+      "count": 7,
+      "role": "Another phase-zero tail call.",
+      "notes": {
+        "009415": "Supply the request number.",
+        "009417": "Prior control service.",
+        "00941B": "Prepare four.",
+        "00941D": "Store the corresponding control byte.",
+        "009420": "Two increments select the next phase.",
+        "009424": "Register the transition."
+      }
+    },
+    {
+      "at": "00AC3C",
+      "m": 8,
+      "x": 8,
+      "count": 10,
+      "role": "Another tail transfer follows a direct-page restore.",
+      "notes": {
+        "00AC3C": "Narrow A.",
+        "00AC3E": "Restore direct page.",
+        "00AC3F": "Clear global byte.",
+        "00AC44": "Call preceding control service.",
+        "00AC4A": "Call another service.",
+        "00AC4E": "Prepare 120.",
+        "00AC50": "Write caller delay.",
+        "00AC52": "Tail-register the transition."
+      }
+    },
+    {
+      "at": "009AD6",
+      "m": 8,
+      "x": 8,
+      "count": 2,
+      "role": "Stage dispatcher ties registration and polling to separate main states.",
+      "notes": {
+        "009AD6": "Even main state offset.",
+        "009AD8": "Select an action in the $9ADB directory."
+      }
+    },
+    {
+      "at": "009F1B",
+      "m": 8,
+      "x": 8,
+      "count": 2,
+      "role": "Reload substep table.",
+      "notes": {
+        "009F1B": "Read even phase.",
+        "009F1D": "Word table at $9F20."
+      }
+    },
+    {
+      "at": "00A050",
+      "m": 16,
+      "x": 8,
+      "count": 10,
+      "role": "Establish the reload continuation before choosing the stage-dependent delay.",
+      "notes": {
+        "00A050": "Byte A.",
+        "00A052": "Save direct page.",
+        "00A053": "Select player slot.",
+        "00A056": "Move selected address into D.",
+        "00A057": "Call player setup.",
+        "00A05B": "Restore original D before scheduling.",
+        "00A05C": "Select phase four.",
+        "00A05E": "Write the phase that will poll the low nibble.",
+        "00A060": "Store first gate.",
+        "00A063": "Store second gate."
+      }
+    },
+    {
+      "at": "00A013",
+      "m": 8,
+      "x": 8,
+      "count": 9,
+      "role": "Reload substep two has the same equality-versus-overshoot distinction.",
+      "notes": {
+        "00A013": "Word A and clear carry.",
+        "00A015": "Read current Y.",
+        "00A018": "Add 32.",
+        "00A01B": "Store before comparison.",
+        "00A01E": "Compare with target.",
+        "00A020": "Equality takes the ordinary camera route.",
+        "00A022": "Positive difference clamps.",
+        "00A024": "Byte A.",
+        "00A026": "Ordinary camera handling."
+      }
+    },
+    {
+      "at": "00A029",
+      "m": 16,
+      "x": 8,
+      "count": 13,
+      "role": "Clamped reload continues toward $A07B.",
+      "notes": {
+        "00A029": "Load target.",
+        "00A02B": "Clamp Y.",
+        "00A02E": "Store paired word.",
+        "00A031": "Read shared state word.",
+        "00A034": "Save a copy in bank $7F.",
+        "00A038": "Select 96.",
+        "00A03B": "Set first threshold.",
+        "00A041": "Set second to 128.",
+        "00A047": "Set third to 128.",
+        "00A04D": "Set final threshold to 128."
+      }
+    },
+    {
+      "at": "0091F2",
+      "m": 8,
+      "x": 8,
+      "count": 2,
+      "role": "Alternate caller phases dispatch to $9254.",
+      "notes": {
+        "0091F2": "Read phase byte.",
+        "0091F4": "Table jump within bank zero."
+      }
+    },
+    {
+      "at": "00801A",
+      "m": 8,
+      "x": 8,
+      "count": 18,
+      "role": "Boot relocates the interrupt code that can publish the shadow to the display register.",
+      "notes": {
+        "00801A": "Select source bank $08.",
+        "00801D": "Set DBR.",
+        "00801E": "Word registers.",
+        "008020": "Last source byte $8623.",
+        "008024": "Subtract base $8000.",
+        "008027": "Align down to $0622.",
+        "00802A": "Use as a descending word index.",
+        "00802B": "Read source word $08:8000+X.",
+        "00802E": "Write to $7E:2000+X.",
+        "008032": "Two decrements step down one word.",
+        "008034": "Include offset zero.",
+        "008036": "Byte widths.",
+        "008038": "Select gameplay DBR $06.",
+        "00803B": "Install DBR $06 for subsequent data reads."
+      }
+    },
+    {
+      "at": "00803C",
+      "m": 8,
+      "x": 8,
+      "count": 5,
+      "role": "Install low-memory jump stubs.",
+      "notes": {
+        "00803C": "Last byte of a twelve-byte block.",
+        "00803E": "Read a byte from the bank-six template.",
+        "008041": "Write a byte to the corresponding mirror location.",
+        "008044": "Move backward.",
+        "008045": "Include byte zero."
+      }
+    },
+    {
+      "at": "0884AE",
+      "m": 8,
+      "x": 8,
+      "count": 23,
+      "role": "Alternate interrupt consumer. Listing uses ROM addresses. Subtract $6000 and use bank $7E for execution addresses.",
+      "notes": {
+        "0884AE": "Runtime $7E24AE. REP forces word A and X independently of interrupted widths.",
+        "0884B0": "Preserve A.",
+        "0884B1": "Save DBR.",
+        "0884B2": "Save D.",
+        "0884B3": "Save word X.",
+        "0884B4": "Save word Y.",
+        "0884B5": "Binary arithmetic.",
+        "0884B9": "Select D=0.",
+        "0884BA": "Byte registers.",
+        "0884BF": "Set DBR $06 for mirrored I/O and WRAM.",
+        "0884C0": "Read interrupt status.",
+        "0884C3": "Read alternation counter.",
+        "0884C6": "Select low bit.",
+        "0884C8": "Odd bypasses publication of $B4 on this route.",
+        "0884CA": "Poll display timing flag.",
+        "0884CD": "Wait while V is clear.",
+        "0884CF": "Read the full transition shadow at runtime $7E24CF.",
+        "0884D2": "Publish it to $2100, including bit 7.",
+        "0884D5": "Increment scheduler-ready byte on this route.",
+        "0884D8": "Join counter update at runtime $7E2516."
+      }
+    },
+    {
+      "at": "0884DA",
+      "m": 8,
+      "x": 8,
+      "count": 4,
+      "role": "Alternate interrupt consumer. Listing uses ROM addresses. Subtract $6000 and use bank $7E for execution addresses.",
+      "notes": {
+        "0884DA": "Poll the same timing flag on the alternate route.",
+        "0884DD": "Wait until set.",
+        "0884DF": "Select forced blank.",
+        "0884E1": "Write $80 to the register without changing the shadow. Remaining transfer setup is outside this listing."
+      }
+    },
+    {
+      "at": "088516",
+      "m": 8,
+      "x": 8,
+      "count": 18,
+      "role": "Interrupt scheduling epilogue, executed at $7E2516.",
+      "notes": {
+        "088516": "Prepare horizontal timing low byte.",
+        "088518": "Store horizontal low byte.",
+        "08851B": "High byte zero.",
+        "08851E": "Initial vertical compare value.",
+        "088520": "Advance the alternation counter.",
+        "088526": "Consider its low bit.",
+        "088528": "Even selects the initial value.",
+        "08852A": "Odd selects $BE.",
+        "08852C": "Write vertical low byte.",
+        "08852F": "Clear vertical high byte.",
+        "088532": "Word registers before restoring context.",
+        "088534": "Restore Y.",
+        "088535": "Restore X.",
+        "088536": "Restore D.",
+        "088537": "Restore DBR.",
+        "088538": "Restore A.",
+        "088539": "Resume interrupted status and address."
+      }
+    },
+    {
+      "at": "078038",
+      "m": 8,
+      "x": 8,
+      "count": 13,
+      "role": "Alternate interrupt vector setup preserves the bank byte in $1FFA.",
+      "notes": {
+        "078038": "Select low byte $AE.",
+        "07803A": "Write the first operand byte at $1FF8.",
+        "07803D": "Select high byte $24.",
+        "07803F": "Write $1FF9. The existing bank byte $7E resolves the destination as $7E24AE.",
+        "078044": "Update horizontal timing.",
+        "078047": "Clear high timing byte.",
+        "07804C": "Update vertical timing.",
+        "07804F": "Clear high timing byte.",
+        "078052": "Start the alternation counter at zero.",
+        "078057": "Store interrupt-control flags."
+      }
+    },
+    {
+      "at": "0088A6",
+      "m": 8,
+      "x": 8,
+      "count": 9,
+      "role": "Counterpart restores the initial interrupt address, also leaving the bank byte alone.",
+      "notes": {
+        "0088A6": "Word A.",
+        "0088A8": "Select the original IRQ low word.",
+        "0088AB": "Store both bytes at $1FF8.",
+        "0088AE": "Byte A.",
+        "0088B2": "Store control mirror.",
+        "0088B5": "Run external control service.",
+        "0088B9": "Disable maskable interrupts.",
+        "0088BA": "Return."
+      }
+    },
+    {
+      "at": "04DA51",
+      "m": 8,
+      "x": 8,
+      "count": 8,
+      "role": "Independent shadow writers clarify the distinction between bit seven and the low nibble.",
+      "notes": {
+        "04DA51": "Read the interrupt status.",
+        "04DA54": "If the high bit is clear, skip the extra read.",
+        "04DA56": "Read again.",
+        "04DA59": "Load the full shadow.",
+        "04DA5C": "Set bit seven while preserving low brightness bits.",
+        "04DA5E": "Write directly to display control.",
+        "04DA61": "Preserve the combined value in the shadow.",
+        "04DA64": "Return."
+      }
+    },
+    {
+      "at": "04DA65",
+      "m": 8,
+      "x": 8,
+      "count": 3,
+      "role": "Independent shadow writers clarify the distinction between bit seven and the low nibble.",
+      "notes": {
+        "04DA65": "Separate entry selects plain fifteen.",
+        "04DA67": "Set shadow only.",
+        "04DA6A": "Return."
+      }
+    },
+    {
+      "at": "008F02",
+      "m": 8,
+      "x": 8,
+      "count": 3,
+      "role": "The assigned short-call path performs a prior immediate blank.",
+      "notes": {
+        "008F02": "Set bit seven in the shadow before the actor warm-up.",
+        "008F06": "Call first local service.",
+        "008F09": "Call second local service."
+      }
+    },
+    {
+      "at": "0089A3",
+      "m": 8,
+      "x": 8,
+      "count": 1,
+      "role": "Another long call loads the plain full-brightness shadow.",
+      "notes": {
+        "0089A3": "Call the separate $04DA65 entry."
+      }
+    },
+    {
+      "at": "088000",
+      "m": 8,
+      "x": 8,
+      "count": 28,
+      "role": "Main interrupt route in the relocated copy. Runtime $7E2000 corresponds to ROM $088000.",
+      "notes": {
+        "088000": "Word registers and binary arithmetic regardless of interrupted widths.",
+        "088002": "Save A.",
+        "088003": "Save X.",
+        "088004": "Save Y.",
+        "088005": "Save D.",
+        "088006": "Save DBR.",
+        "08800A": "Set D=0.",
+        "08800B": "Byte widths.",
+        "088010": "Select DBR $06.",
+        "088014": "Increment interrupt counter.",
+        "088017": "Read interrupt status.",
+        "08801C": "Set control byte.",
+        "08801F": "Prepare forced blank.",
+        "088021": "Write forced blank before selecting a publication route.",
+        "088024": "Short call at runtime $7E2024 to $7E22E0, ROM $0882E0.",
+        "088027": "Check previous ready byte.",
+        "08802A": "Include pending flag.",
+        "08802D": "A nonzero result skips one service.",
+        "08802F": "Runtime $7E2409 via word operand.",
+        "088032": "Prepare $FF.",
+        "088034": "Signal the main scheduler after the selected display operation.",
+        "088037": "Reset pending flag.",
+        "08803A": "Call runtime $7E25DC before recovering the interrupted context."
+      }
+    },
+    {
+      "at": "0882E0",
+      "m": 8,
+      "x": 8,
+      "count": 7,
+      "role": "Interrupt selection at runtime $7E22E0.",
+      "notes": {
+        "0882E0": "Default to byte offset four.",
+        "0882E2": "Read override.",
+        "0882E5": "Nonzero forces the third handler.",
+        "0882E7": "Read control mirror.",
+        "0882E9": "Restore control register.",
+        "0882EC": "Load ordinary selector.",
+        "0882EF": "Read words from runtime $7E22F2 indexed by byte X. The source table is physically at $0882F2."
+      }
+    },
+    {
+      "at": "0882F8",
+      "m": 8,
+      "x": 8,
+      "count": 22,
+      "role": "Normal paths publish the full shadow after optional control work.",
+      "notes": {
+        "0882F8": "Clear alternate interrupt selector.",
+        "0882FB": "Set timing value.",
+        "0882FD": "Store horizontal timing.",
+        "088300": "Store vertical timing.",
+        "088303": "Shared branch checks readiness.",
+        "088306": "Include pending flag.",
+        "088309": "Nonzero still publishes the shadow.",
+        "08830B": "Call $7E2043 in the relocated copy.",
+        "08830E": "Call $7E219D.",
+        "088311": "Call $7E2388.",
+        "088314": "Read transfer control.",
+        "088316": "Write transfer control.",
+        "088319": "Zero bypasses the conditional block move.",
+        "08831B": "Word widths for the move.",
+        "088323": "Count minus one.",
+        "088326": "Block move leaves DBR zero. Both zero and six mirror the I/O register.",
+        "088329": "Restore byte widths.",
+        "08832B": "Read D+$B4 at runtime $7E232B.",
+        "08832D": "Write the shadow to $2100.",
+        "088330": "Continue after the alternate entry."
+      }
+    },
+    {
+      "at": "088332",
+      "m": 8,
+      "x": 8,
+      "count": 1,
+      "role": "Second table entry joins the same publication code.",
+      "notes": {
+        "088332": "Runtime $7E2332 branches back to $7E2303."
+      }
+    },
+    {
+      "at": "088334",
+      "m": 8,
+      "x": 8,
+      "count": 5,
+      "role": "Second table entry joins the same publication code.",
+      "notes": {
+        "088334": "Both cases continue with control mirrors.",
+        "088336": "Write first mirror.",
+        "08833B": "Write second mirror.",
+        "08833E": "Return to $7E2027."
+      }
+    },
+    {
+      "at": "08833F",
+      "m": 8,
+      "x": 8,
+      "count": 6,
+      "role": "The forced third handler can bypass the transition shadow.",
+      "notes": {
+        "08833F": "Call $7E2043.",
+        "088342": "Call $7E219D.",
+        "088345": "Select interrupt control.",
+        "088347": "Store control.",
+        "08834A": "Literal fifteen, independent of DP+$B4.",
+        "08834C": "Write the literal to display control. Later unrelated setup is outside this span."
+      }
+    },
+    {
+      "at": "009BA1",
+      "m": 8,
+      "x": 8,
+      "count": 21,
+      "role": "Camera setup registers the transition once, then chooses a different continuation.",
+      "notes": {
+        "009BA1": "Read the substep byte.",
+        "009BA3": "Nonzero bypasses transition setup.",
+        "009BA5": "Mark the setup performed.",
+        "009BA9": "Write setup flag.",
+        "009BAC": "Word A.",
+        "009BB1": "Save shared state.",
+        "009BB5": "Byte A.",
+        "009BB7": "Common pass.",
+        "009BBA": "Increment pending byte.",
+        "009BBF": "Set setup parameter.",
+        "009BC2": "Read stage.",
+        "009BC5": "Combine with global flag.",
+        "009BC8": "Nonzero selects the other setup branch.",
+        "009BCA": "Save processor status.",
+        "009BCB": "Save direct page.",
+        "009BCC": "Run extra setup.",
+        "009BCF": "Restore direct page.",
+        "009BD0": "Restore status."
+      }
+    },
+    {
+      "at": "009BD1",
+      "m": 8,
+      "x": 8,
+      "count": 7,
+      "role": "Both camera setup branches reach $9BEA.",
+      "notes": {
+        "009BD3": "Set first camera byte.",
+        "009BD8": "Set second camera byte.",
+        "009BDD": "Set third camera byte.",
+        "009BE0": "Join threshold writes."
+      }
+    },
+    {
+      "at": "009BE2",
+      "m": 8,
+      "x": 8,
+      "count": 3,
+      "role": "Both camera setup branches reach $9BEA.",
+      "notes": {
+        "009BE2": "Check another gate.",
+        "009BE5": "Zero skips pending clear.",
+        "009BE7": "Otherwise clear pending."
+      }
+    },
+    {
+      "at": "009C09",
+      "m": 8,
+      "x": 8,
+      "count": 7,
+      "role": "Later camera visits bypass registration.",
+      "notes": {
+        "009C09": "Save processor status.",
+        "009C0A": "Save D.",
+        "009C0B": "Run first pass.",
+        "009C0E": "Run second pass.",
+        "009C11": "Run third pass.",
+        "009C14": "Restore D.",
+        "009C15": "Restore status."
+      }
+    },
+    {
+      "at": "009C16",
+      "m": 8,
+      "x": 8,
+      "count": 8,
+      "role": "This route waits on its pending byte and can advance independently of both task status and shadow.",
+      "notes": {
+        "009C16": "Execute shared pass.",
+        "009C19": "Read pending byte.",
+        "009C1C": "Nonzero returns.",
+        "009C1E": "Select active play.",
+        "009C20": "Store main state four.",
+        "009C22": "Clear substep.",
+        "009C24": "Increment progression flag.",
+        "009C27": "Return."
+      }
+    },
+    {
+      "at": "08803D",
+      "m": 16,
+      "x": 16,
+      "count": 6,
+      "role": "The input helper at runtime $7E25DC exits with both registers wide.",
+      "notes": {
+        "08803D": "Recover DBR.",
+        "08803E": "Recover D.",
+        "08803F": "Pull word Y.",
+        "088040": "Pull word X.",
+        "088041": "Pull word A.",
+        "088042": "Return from interrupt."
+      }
+    },
+    {
+      "at": "0885DC",
+      "m": 8,
+      "x": 8,
+      "count": 33,
+      "role": "Input update before the interrupt return, source of the restored register widths.",
+      "notes": {
+        "0885DC": "At runtime $7E25DC check input status.",
+        "0885DF": "Low bit to carry.",
+        "0885E0": "Retry while hardware read is busy.",
+        "0885E2": "Word A and X until the return.",
+        "0885E4": "Read the first controller word.",
+        "0885E7": "Read suppression gate.",
+        "0885EA": "Keep gate byte only.",
+        "0885ED": "Nonzero bypasses the first update.",
+        "0885F1": "Copy old held word to history.",
+        "0885F3": "Read first controller.",
+        "0885F7": "Check low nibble.",
+        "0885FA": "Zero accepts the original word.",
+        "0885FC": "Otherwise replace held word with zero.",
+        "0885FF": "Write held buttons.",
+        "088602": "Compare against prior buttons.",
+        "088604": "Intersect with current held mask.",
+        "088606": "Save rising edges.",
+        "088608": "The second update still executes after first-port suppression.",
+        "08860A": "Save previous held word.",
+        "08860C": "Read second controller.",
+        "088610": "Test low nibble.",
+        "088613": "Accept the original when clear.",
+        "088615": "Otherwise clear held buttons.",
+        "088618": "Save held buttons.",
+        "08861B": "Compare with previous.",
+        "08861D": "Keep rising edges.",
+        "08861F": "Store second-port edges.",
+        "088621": "Return with both widths 16."
+      }
+    }
+  ],
+  "fields": [
+    {
+      "base": "Scheduler descriptor X=$40 at D=0",
+      "offset": "$0070",
+      "size": 1,
+      "meaning": "Status at +30,X. One is freshly installed and three is running. Two is suspended and zero is free. Explicit cancellation clears the control pair. Normal retirement clears only this byte.",
+      "refs": [
+        "0081AB",
+        "00810D",
+        "008140",
+        "00814F",
+        "00817A",
+        "00815E",
+        "0081BC",
+        "008FD8"
+      ]
+    },
+    {
+      "base": "Scheduler descriptor X=$40 at D=0",
+      "offset": "$0071",
+      "size": 1,
+      "meaning": "Count at +31,X. One at registration never delays fresh launch. In status two the byte decrements before testing. Two delays resumption until the second subsequent visit. Zero wraps and needs 256 visits.",
+      "refs": [
+        "0081A8",
+        "0081AB",
+        "008117",
+        "008119",
+        "00817A"
+      ]
+    },
+    {
+      "base": "Scheduler descriptor X=$40 at D=0",
+      "offset": "$0072",
+      "size": 2,
+      "meaning": "Entry word at +32,X. The immediate bytes at $866E and $8671 are discontiguous. XBA constructs $8675 before the word store. The reverse installer builds $8687 similarly. Program-bank indexed JMP reads the RAM word directly.",
+      "refs": [
+        "00866D",
+        "00866F",
+        "008670",
+        "008681",
+        "008682",
+        "0081A6",
+        "008148"
+      ]
+    },
+    {
+      "base": "Scheduler descriptor X=$40 at D=0",
+      "offset": "$0074",
+      "size": 2,
+      "meaning": "Address of a suspended stack, valid for the resume path. Registration does not clear it and a fresh launch instead uses the initial stack top.",
+      "refs": [
+        "00817C",
+        "00817D",
+        "008153",
+        "008155",
+        "008156"
+      ]
+    },
+    {
+      "base": "Scheduler descriptor X=$40 at D=0",
+      "offset": "$0076",
+      "size": 2,
+      "meaning": "Initial stack top from $06:806F, equal to $023F. Used on each new launch with status one even when the descriptor previously held another task.",
+      "refs": [
+        "008091",
+        "008094",
+        "008142",
+        "008145",
+        "008147"
+      ]
+    },
+    {
+      "base": "Low WRAM mirror",
+      "offset": "$00A0",
+      "size": 1,
+      "meaning": "Current scheduler offset. New task selection and resumption set it. Suspension and retirement reload it after X held the transition delay.",
+      "refs": [
+        "00813C",
+        "00814B",
+        "008178",
+        "00815C"
+      ]
+    },
+    {
+      "base": "Low WRAM mirror",
+      "offset": "$00B4",
+      "size": 1,
+      "meaning": "Display shadow. Low nibble controls brightness, bit seven selects blanking. Registration writes no initial value. The rising loop compares the entire byte. Several phase gates test only the low nibble. Hardware publication occurs separately.",
+      "refs": [
+        "0080B5",
+        "008F2B",
+        "008627",
+        "008638",
+        "00864B",
+        "00865A",
+        "008664",
+        "009EB0",
+        "00A08E",
+        "00A12A",
+        "08832B",
+        "0884CF"
+      ]
+    },
+    {
+      "base": "Low WRAM mirror",
+      "offset": "$0000",
+      "size": 1,
+      "meaning": "Temporary copy of the falling step from Y. Used before suspension and overwritten on later iterations.",
+      "refs": [
+        "00864F",
+        "008654"
+      ]
+    },
+    {
+      "base": "Low WRAM mirror",
+      "offset": "$003A",
+      "size": 1,
+      "meaning": "Outer selection for the route using the reverse installer and waiting for $0070 to clear.",
+      "refs": [
+        "008FCD",
+        "008FD3"
+      ]
+    },
+    {
+      "base": "Low WRAM mirror",
+      "offset": "$003B",
+      "size": 1,
+      "meaning": "Caller phase used in distinct routes. The assigned short call advances this immediately after scheduling, while the $9183 caller installs phase two first.",
+      "refs": [
+        "008F33",
+        "009163",
+        "009181",
+        "00919A"
+      ]
+    },
+    {
+      "base": "Low WRAM mirror",
+      "offset": "$0060",
+      "size": 1,
+      "meaning": "Another task status polled at phase four of the $9168 table. Independent of transition status $0070.",
+      "refs": [
+        "0091A4",
+        "0091A7"
+      ]
+    },
+    {
+      "base": "Low WRAM mirror",
+      "offset": "$00D2",
+      "size": 1,
+      "meaning": "Main stage phase, a byte offset in the $9ADB table. Completion and reload phases have distinct poll conditions.",
+      "refs": [
+        "009AD6",
+        "009C20",
+        "00A098"
+      ]
+    },
+    {
+      "base": "Low WRAM mirror",
+      "offset": "$00D3",
+      "size": 1,
+      "meaning": "Stage-local substep. Most reviewed tables use even offsets. The camera setup at $9BA1 uses zero versus nonzero instead.",
+      "refs": [
+        "009BA1",
+        "009BA5",
+        "009D79",
+        "009EA9",
+        "009EB8",
+        "009F1B",
+        "00A05E",
+        "00A09A",
+        "00A0A5",
+        "00A123"
+      ]
+    },
+    {
+      "base": "Low WRAM mirror",
+      "offset": "$00D6",
+      "size": 2,
+      "meaning": "Camera target on the three overshoot paths. Comparison is made after adding 32. Equality stays on the ordinary update. Earlier phases can reuse the low byte as a delay.",
+      "refs": [
+        "009E77",
+        "009E82",
+        "00A01E",
+        "00A029",
+        "00A0CB",
+        "00A0CE",
+        "00A0F1",
+        "00A0FC"
+      ]
+    },
+    {
+      "base": "Low WRAM mirror",
+      "offset": "$00D8",
+      "size": 1,
+      "meaning": "Caller-local delay initialized to 48 before $9183. Decrement is separate from the transition task countdown.",
+      "refs": [
+        "009172",
+        "009186"
+      ]
+    },
+    {
+      "base": "Low WRAM mirror",
+      "offset": "$00D9",
+      "size": 1,
+      "meaning": "Later timer in the same route. Equality with 32 triggers the opposite installer before decrement.",
+      "refs": [
+        "009190",
+        "0091B5",
+        "0091B7",
+        "0091BE"
+      ]
+    },
+    {
+      "base": "Low WRAM mirror",
+      "offset": "$09CB",
+      "size": 1,
+      "meaning": "Scheduling pass counter. It increments when a pass begins, not at every transition step.",
+      "refs": [
+        "008108"
+      ]
+    },
+    {
+      "base": "Low WRAM mirror",
+      "offset": "$09CE",
+      "size": 1,
+      "meaning": "Pass-ready flag. The main interrupt can set $FF while the alternate interrupt can increment it. The scheduler clears it around the last slot.",
+      "refs": [
+        "008103",
+        "008128",
+        "00812E",
+        "088034",
+        "0884D5"
+      ]
+    },
+    {
+      "base": "Low WRAM mirror",
+      "offset": "$09D1",
+      "size": 1,
+      "meaning": "Ordinary NMI selector, an even offset at runtime $7E22F2. Offsets zero and two converge on shadow publication. Four selects a fixed brightness.",
+      "refs": [
+        "0882EC",
+        "0882EF"
+      ]
+    },
+    {
+      "base": "Low WRAM mirror",
+      "offset": "$09D5",
+      "size": 1,
+      "meaning": "Nonzero selects the third interrupt action without loading the ordinary selector.",
+      "refs": [
+        "0882E0",
+        "0882E2",
+        "0882E5"
+      ]
+    },
+    {
+      "base": "Low WRAM mirror",
+      "offset": "$1FDC",
+      "size": 1,
+      "meaning": "Alternate interrupt parity counter. Initially zero. On odd values the alternate route forces blank even if the shadow has changed.",
+      "refs": [
+        "078052",
+        "0884C3",
+        "0884C8",
+        "088520"
+      ]
+    },
+    {
+      "base": "Low WRAM mirror",
+      "offset": "$1FF8",
+      "size": 3,
+      "meaning": "Banked IRQ operand copied from the initial template. Other installers change the low word between $23C0 and $24AE while the bank remains $7E.",
+      "refs": [
+        "00803E",
+        "008041",
+        "07803A",
+        "07803F",
+        "0088AB"
+      ]
+    },
+    {
+      "base": "Low WRAM mirror",
+      "offset": "$1E60",
+      "size": 2,
+      "meaning": "Current vertical position. Three paths add 32 before deciding whether to clamp, restore the player context, and request a transition.",
+      "refs": [
+        "009E6E",
+        "009E74",
+        "009E84",
+        "00A015",
+        "00A01B",
+        "00A0E8",
+        "00A0EE"
+      ]
+    },
+    {
+      "base": "Low WRAM mirror",
+      "offset": "$1E80",
+      "size": 8,
+      "meaning": "Four word thresholds. Some callers use 96,128,128,128 and the two completion chains use 0,224,0,224 before the same installer.",
+      "refs": [
+        "009BEF",
+        "009BF5",
+        "009BFB",
+        "009C01",
+        "009E98",
+        "009E9E",
+        "009EA1",
+        "009EA4",
+        "00A112",
+        "00A118",
+        "00A11B",
+        "00A11E"
+      ]
+    },
+    {
+      "base": "Low WRAM mirror",
+      "offset": "$1FAE",
+      "size": 1,
+      "meaning": "Stage selection. Reload path values below ten request an extra setup and suspend for one count before scheduling.",
+      "refs": [
+        "00A066",
+        "00A069",
+        "00A06B"
+      ]
+    },
+    {
+      "base": "Low WRAM mirror",
+      "offset": "$1CF8",
+      "size": 1,
+      "meaning": "Pending byte in the $9BA1 branch. Its continuation tests this byte independently of the brightness shadow.",
+      "refs": [
+        "009BBA",
+        "009BE7",
+        "009C19"
+      ]
+    },
+    {
+      "base": "Low WRAM mirror",
+      "offset": "$1F39",
+      "size": 1,
+      "meaning": "Incremented before reload cancels the transition. Also incremented when the camera-specific pending check clears.",
+      "refs": [
+        "00A09C",
+        "009C24"
+      ]
+    },
+    {
+      "base": "Low WRAM mirror",
+      "offset": "$00A8",
+      "size": 6,
+      "meaning": "Three input words in order, first held, previous held, new presses. The input service runs after the main shadow publication and exits with word registers.",
+      "refs": [
+        "0885EF",
+        "0885F1",
+        "0885FF",
+        "088606"
+      ]
+    },
+    {
+      "base": "Low WRAM mirror",
+      "offset": "$00AE",
+      "size": 6,
+      "meaning": "Second held, previous and rising-edge words, updated even when the first controller is gated.",
+      "refs": [
+        "088608",
+        "08860A",
+        "088618",
+        "08861F"
+      ]
+    },
+    {
+      "base": "Interrupt hardware",
+      "offset": "$2100",
+      "size": 1,
+      "meaning": "Display-control port. A shadow write, a forced blank or a fixed fifteen can be selected independently of whether the scheduler task has retired.",
+      "refs": [
+        "088021",
+        "08832D",
+        "08834C",
+        "0884D2",
+        "0884E1",
+        "04DA5E"
+      ]
+    },
+    {
+      "base": "ROM in DBR $06",
+      "offset": "$8067",
+      "size": 14,
+      "meaning": "Seven ascending word stack tops from $013F through $02BF separated by $40. The fifth is $023F.",
+      "refs": [
+        "008091",
+        "008094"
+      ]
+    }
+  ],
+  "pointers": [
+    {
+      "at": "008673",
+      "width": 2,
+      "bank": "00",
+      "target": "0081A3",
+      "use": "008672",
+      "meaning": "Tail-jump within the program bank. No new return address is pushed."
+    },
+    {
+      "at": "008676",
+      "width": 2,
+      "bank": "00",
+      "target": "00861F",
+      "use": "008675",
+      "meaning": "Call the first transition loop."
+    },
+    {
+      "at": "008679",
+      "width": 2,
+      "bank": "00",
+      "target": "00815A",
+      "use": "008678",
+      "meaning": "Tail-jump to the shared finalizer."
+    },
+    {
+      "at": "008685",
+      "width": 2,
+      "bank": "00",
+      "target": "0081A3",
+      "use": "008684",
+      "meaning": "Tail-jump to the same scheduler."
+    },
+    {
+      "at": "008688",
+      "width": 2,
+      "bank": "00",
+      "target": "008641",
+      "use": "008687",
+      "meaning": "Call the opposite loop."
+    },
+    {
+      "at": "00868B",
+      "width": 2,
+      "bank": "00",
+      "target": "00815A",
+      "use": "00868A",
+      "meaning": "Same finalizer."
+    },
+    {
+      "at": "00863C",
+      "width": 2,
+      "bank": "00",
+      "target": "00816E",
+      "use": "00863B",
+      "meaning": "Suspend even on the write that reaches fifteen."
+    },
+    {
+      "at": "00865E",
+      "width": 2,
+      "bank": "00",
+      "target": "00816E",
+      "use": "00865D",
+      "meaning": "Suspend before retesting."
+    },
+    {
+      "at": "008667",
+      "width": 2,
+      "bank": "00",
+      "target": "008162",
+      "use": "008666",
+      "meaning": "Tail-jump into one-count suspension. Resume returns to $868A."
+    },
+    {
+      "at": "00812C",
+      "width": 2,
+      "bank": "00",
+      "target": "0080FB",
+      "use": "00812B",
+      "meaning": "Reenter the wait."
+    },
+    {
+      "at": "00813A",
+      "width": 2,
+      "bank": "00",
+      "target": "0080FB",
+      "use": "008139",
+      "meaning": "Inactive last slot starts a fresh wait."
+    },
+    {
+      "at": "0081B5",
+      "width": 2,
+      "bank": "00",
+      "target": "0081A3",
+      "use": "0081B4",
+      "meaning": "Register through the same worker using the caller-provided accumulator and X."
+    },
+    {
+      "at": "0080AE",
+      "width": 2,
+      "bank": "00",
+      "target": "0081A3",
+      "use": "0080AD",
+      "meaning": "The same installer can take a word A from boot."
+    },
+    {
+      "at": "0080B1",
+      "width": 2,
+      "bank": "00",
+      "target": "008590",
+      "use": "0080B0",
+      "meaning": "Display control setup returns byte widths."
+    },
+    {
+      "at": "008092",
+      "width": 2,
+      "bank": "06",
+      "target": "068067",
+      "use": "008091",
+      "meaning": "Seven stack-top words accessed under DBR $06. Word five at $06806F initializes the transition slot."
+    },
+    {
+      "at": "0080AB",
+      "width": 2,
+      "bank": "00",
+      "target": "0081DA",
+      "use": "0080AA",
+      "meaning": "Boot installs this program-bank word by calling $81A3 immediately after the load."
+    },
+    {
+      "at": "0080BF",
+      "width": 2,
+      "bank": "00",
+      "target": "0080FB",
+      "use": "0080BE",
+      "meaning": "Start the scheduler."
+    },
+    {
+      "at": "008F1E",
+      "width": 2,
+      "bank": "00",
+      "target": "00DCC0",
+      "use": "008F1D",
+      "meaning": "Run type-three scan."
+    },
+    {
+      "at": "008F21",
+      "width": 2,
+      "bank": "00",
+      "target": "00DD59",
+      "use": "008F20",
+      "meaning": "Run the following pass."
+    },
+    {
+      "at": "008F24",
+      "width": 2,
+      "bank": "00",
+      "target": "008162",
+      "use": "008F23",
+      "meaning": "Suspend for one count."
+    },
+    {
+      "at": "008F2F",
+      "width": 2,
+      "bank": "00",
+      "target": "008669",
+      "use": "008F2E",
+      "meaning": "JSR to the installer pushes a return to $8F31."
+    },
+    {
+      "at": "009168",
+      "width": 2,
+      "bank": "00",
+      "target": "009170",
+      "use": "009165",
+      "meaning": "Byte offset $00, schedule rising transition."
+    },
+    {
+      "at": "00916A",
+      "width": 2,
+      "bank": "00",
+      "target": "009186",
+      "use": "009165",
+      "meaning": "Byte offset $02, decrement local delay."
+    },
+    {
+      "at": "00916C",
+      "width": 2,
+      "bank": "00",
+      "target": "00919D",
+      "use": "009165",
+      "meaning": "Byte offset $04, advance timer."
+    },
+    {
+      "at": "00916E",
+      "width": 2,
+      "bank": "00",
+      "target": "0091AE",
+      "use": "009165",
+      "meaning": "Byte offset $06, eventually schedule opposite transition."
+    },
+    {
+      "at": "00917A",
+      "width": 3,
+      "bank": "01",
+      "target": "01805B",
+      "use": "009179",
+      "meaning": "External control request. The caller explicitly narrows indexes next."
+    },
+    {
+      "at": "009184",
+      "width": 2,
+      "bank": "00",
+      "target": "008669",
+      "use": "009183",
+      "meaning": "Tail transfer to the installer using the current return stack."
+    },
+    {
+      "at": "009C07",
+      "width": 2,
+      "bank": "00",
+      "target": "008669",
+      "use": "009C06",
+      "meaning": "Tail transfer to the same transition installer."
+    },
+    {
+      "at": "00A076",
+      "width": 2,
+      "bank": "00",
+      "target": "00B47A",
+      "use": "00A075",
+      "meaning": "Request setup."
+    },
+    {
+      "at": "00A079",
+      "width": 2,
+      "bank": "00",
+      "target": "008162",
+      "use": "00A078",
+      "meaning": "Suspend once before registering the transition."
+    },
+    {
+      "at": "00A07C",
+      "width": 2,
+      "bank": "00",
+      "target": "008669",
+      "use": "00A07B",
+      "meaning": "Tail transfer from either branch."
+    },
+    {
+      "at": "009E80",
+      "width": 2,
+      "bank": "00",
+      "target": "00DE3A",
+      "use": "009E7F",
+      "meaning": "Tail to ordinary camera handling."
+    },
+    {
+      "at": "009E92",
+      "width": 3,
+      "bank": "00",
+      "target": "00E5CC",
+      "use": "009E91",
+      "meaning": "Run player-related setup."
+    },
+    {
+      "at": "009EAE",
+      "width": 2,
+      "bank": "00",
+      "target": "008669",
+      "use": "009EAD",
+      "meaning": "Tail-register the rising transition."
+    },
+    {
+      "at": "009EC5",
+      "width": 2,
+      "bank": "00",
+      "target": "00D957",
+      "use": "009EC4",
+      "meaning": "Run shared update."
+    },
+    {
+      "at": "009EC8",
+      "width": 2,
+      "bank": "00",
+      "target": "00DD59",
+      "use": "009EC7",
+      "meaning": "Tail-call next service."
+    },
+    {
+      "at": "00A0AA",
+      "width": 2,
+      "bank": "00",
+      "target": "00A0B4",
+      "use": "00A0A7",
+      "meaning": "Byte offset $00, setup."
+    },
+    {
+      "at": "00A0AC",
+      "width": 2,
+      "bank": "00",
+      "target": "00A0CE",
+      "use": "00A0A7",
+      "meaning": "Byte offset $02, countdown."
+    },
+    {
+      "at": "00A0AE",
+      "width": 2,
+      "bank": "00",
+      "target": "00A0E6",
+      "use": "00A0A7",
+      "meaning": "Byte offset $04, camera update and registration."
+    },
+    {
+      "at": "00A0B0",
+      "width": 2,
+      "bank": "00",
+      "target": "00A12A",
+      "use": "00A0A7",
+      "meaning": "Byte offset $06, poll the low nibble."
+    },
+    {
+      "at": "00A0B2",
+      "width": 2,
+      "bank": "00",
+      "target": "00A144",
+      "use": "00A0A7",
+      "meaning": "Byte offset $08, follow-on phase."
+    },
+    {
+      "at": "00A0FA",
+      "width": 2,
+      "bank": "00",
+      "target": "00DE3A",
+      "use": "00A0F9",
+      "meaning": "Tail to ordinary camera service."
+    },
+    {
+      "at": "00A10C",
+      "width": 3,
+      "bank": "00",
+      "target": "00E5CC",
+      "use": "00A10B",
+      "meaning": "Call the same setup."
+    },
+    {
+      "at": "00A128",
+      "width": 2,
+      "bank": "00",
+      "target": "008669",
+      "use": "00A127",
+      "meaning": "Tail-register rising transition."
+    },
+    {
+      "at": "00A13F",
+      "width": 2,
+      "bank": "00",
+      "target": "00D957",
+      "use": "00A13E",
+      "meaning": "Call shared update."
+    },
+    {
+      "at": "00A142",
+      "width": 2,
+      "bank": "00",
+      "target": "00DD59",
+      "use": "00A141",
+      "meaning": "Tail to following service."
+    },
+    {
+      "at": "009195",
+      "width": 3,
+      "bank": "00",
+      "target": "00E97B",
+      "use": "009194",
+      "meaning": "External request."
+    },
+    {
+      "at": "00919E",
+      "width": 2,
+      "bank": "00",
+      "target": "009619",
+      "use": "00919D",
+      "meaning": "Call caller-specific setup."
+    },
+    {
+      "at": "0091A1",
+      "width": 3,
+      "bank": "08",
+      "target": "08D53F",
+      "use": "0091A0",
+      "meaning": "Advance its associated service."
+    },
+    {
+      "at": "0091AF",
+      "width": 2,
+      "bank": "00",
+      "target": "009619",
+      "use": "0091AE",
+      "meaning": "Run local service."
+    },
+    {
+      "at": "0091B2",
+      "width": 3,
+      "bank": "08",
+      "target": "08D53F",
+      "use": "0091B1",
+      "meaning": "Run associated update."
+    },
+    {
+      "at": "0091BC",
+      "width": 2,
+      "bank": "00",
+      "target": "00867B",
+      "use": "0091BB",
+      "meaning": "Short call to the opposite installer. Continue counting on return."
+    },
+    {
+      "at": "008FD6",
+      "width": 2,
+      "bank": "00",
+      "target": "00867B",
+      "use": "008FD5",
+      "meaning": "Tail-install the descending transition."
+    },
+    {
+      "at": "008FDE",
+      "width": 2,
+      "bank": "00",
+      "target": "0090DE",
+      "use": "008FDD",
+      "meaning": "Reset caller state."
+    },
+    {
+      "at": "008FE3",
+      "width": 2,
+      "bank": "00",
+      "target": "008561",
+      "use": "008FE2",
+      "meaning": "Call next service."
+    },
+    {
+      "at": "00A081",
+      "width": 2,
+      "bank": "00",
+      "target": "00DB07",
+      "use": "00A080",
+      "meaning": "First pass."
+    },
+    {
+      "at": "00A084",
+      "width": 2,
+      "bank": "00",
+      "target": "00DFC6",
+      "use": "00A083",
+      "meaning": "Second pass."
+    },
+    {
+      "at": "00A087",
+      "width": 2,
+      "bank": "00",
+      "target": "00E0C6",
+      "use": "00A086",
+      "meaning": "Third pass."
+    },
+    {
+      "at": "00A08C",
+      "width": 2,
+      "bank": "00",
+      "target": "00DD59",
+      "use": "00A08B",
+      "meaning": "Run common pass."
+    },
+    {
+      "at": "00A0A2",
+      "width": 2,
+      "bank": "00",
+      "target": "0081B9",
+      "use": "00A0A1",
+      "meaning": "Tail to explicit cancellation. This clears both control bytes before a pending callback can resume."
+    },
+    {
+      "at": "00A0C7",
+      "width": 2,
+      "bank": "00",
+      "target": "008561",
+      "use": "00A0C6",
+      "meaning": "Call setup."
+    },
+    {
+      "at": "00A0E0",
+      "width": 2,
+      "bank": "00",
+      "target": "0084CA",
+      "use": "00A0DF",
+      "meaning": "Call shared setup."
+    },
+    {
+      "at": "00A0E3",
+      "width": 2,
+      "bank": "00",
+      "target": "00A578",
+      "use": "00A0E2",
+      "meaning": "Continue setup."
+    },
+    {
+      "at": "008D1C",
+      "width": 2,
+      "bank": "00",
+      "target": "008669",
+      "use": "008D1B",
+      "meaning": "Register through another same-bank tail jump."
+    },
+    {
+      "at": "009269",
+      "width": 2,
+      "bank": "00",
+      "target": "008669",
+      "use": "009268",
+      "meaning": "Dispatch the transition with a tail jump."
+    },
+    {
+      "at": "009354",
+      "width": 2,
+      "bank": "00",
+      "target": "0095DC",
+      "use": "009353",
+      "meaning": "The local wrapper preserves status."
+    },
+    {
+      "at": "009359",
+      "width": 2,
+      "bank": "00",
+      "target": "008669",
+      "use": "009358",
+      "meaning": "Register the transition."
+    },
+    {
+      "at": "009405",
+      "width": 2,
+      "bank": "00",
+      "target": "009415",
+      "use": "009402",
+      "meaning": "Phase zero enters the setup which ends at $9424."
+    },
+    {
+      "at": "009418",
+      "width": 3,
+      "bank": "00",
+      "target": "00E97B",
+      "use": "009417",
+      "meaning": "Prior control service."
+    },
+    {
+      "at": "009425",
+      "width": 2,
+      "bank": "00",
+      "target": "008669",
+      "use": "009424",
+      "meaning": "Register the transition."
+    },
+    {
+      "at": "00AC45",
+      "width": 3,
+      "bank": "04",
+      "target": "04DC97",
+      "use": "00AC44",
+      "meaning": "Call preceding control service."
+    },
+    {
+      "at": "00AC4B",
+      "width": 3,
+      "bank": "00",
+      "target": "0084BC",
+      "use": "00AC4A",
+      "meaning": "Call another service."
+    },
+    {
+      "at": "00AC53",
+      "width": 2,
+      "bank": "00",
+      "target": "008669",
+      "use": "00AC52",
+      "meaning": "Tail-register the transition."
+    },
+    {
+      "at": "009ADB",
+      "width": 2,
+      "bank": "00",
+      "target": "009AED",
+      "use": "009AD8",
+      "meaning": "Byte offset $00, state zero."
+    },
+    {
+      "at": "009ADD",
+      "width": 2,
+      "bank": "00",
+      "target": "009BA1",
+      "use": "009AD8",
+      "meaning": "Byte offset $02, camera setup route."
+    },
+    {
+      "at": "009ADF",
+      "width": 2,
+      "bank": "00",
+      "target": "009C28",
+      "use": "009AD8",
+      "meaning": "Byte offset $04, active play."
+    },
+    {
+      "at": "009AE1",
+      "width": 2,
+      "bank": "00",
+      "target": "009CDE",
+      "use": "009AD8",
+      "meaning": "Byte offset $06, state six."
+    },
+    {
+      "at": "009AE3",
+      "width": 2,
+      "bank": "00",
+      "target": "009D5F",
+      "use": "009AD8",
+      "meaning": "Byte offset $08, state eight."
+    },
+    {
+      "at": "009AE5",
+      "width": 2,
+      "bank": "00",
+      "target": "009D79",
+      "use": "009AD8",
+      "meaning": "Byte offset $0A, completion dispatch."
+    },
+    {
+      "at": "009AE7",
+      "width": 2,
+      "bank": "00",
+      "target": "00A17B",
+      "use": "009AD8",
+      "meaning": "Byte offset $0C, state twelve."
+    },
+    {
+      "at": "009AE9",
+      "width": 2,
+      "bank": "00",
+      "target": "009F1B",
+      "use": "009AD8",
+      "meaning": "Byte offset $0E, reload dispatch."
+    },
+    {
+      "at": "009AEB",
+      "width": 2,
+      "bank": "00",
+      "target": "00A0A5",
+      "use": "009AD8",
+      "meaning": "Byte offset $10, second camera dispatch."
+    },
+    {
+      "at": "009D7E",
+      "width": 2,
+      "bank": "00",
+      "target": "009DA2",
+      "use": "009D7B",
+      "meaning": "Byte offset $00, initial step."
+    },
+    {
+      "at": "009D80",
+      "width": 2,
+      "bank": "00",
+      "target": "009DB3",
+      "use": "009D7B",
+      "meaning": "Byte offset $02, following setup."
+    },
+    {
+      "at": "009D82",
+      "width": 2,
+      "bank": "00",
+      "target": "009E6C",
+      "use": "009D7B",
+      "meaning": "Byte offset $04, first camera registration."
+    },
+    {
+      "at": "009D84",
+      "width": 2,
+      "bank": "00",
+      "target": "009EB0",
+      "use": "009D7B",
+      "meaning": "Byte offset $06, first brightness poll."
+    },
+    {
+      "at": "009D86",
+      "width": 2,
+      "bank": "00",
+      "target": "009ECA",
+      "use": "009D7B",
+      "meaning": "Byte offset $08, continuation."
+    },
+    {
+      "at": "009D88",
+      "width": 2,
+      "bank": "00",
+      "target": "009E61",
+      "use": "009D7B",
+      "meaning": "Byte offset $0A, countdown."
+    },
+    {
+      "at": "009D8A",
+      "width": 2,
+      "bank": "00",
+      "target": "009E6C",
+      "use": "009D7B",
+      "meaning": "Byte offset $0C, camera registration alias."
+    },
+    {
+      "at": "009D8C",
+      "width": 2,
+      "bank": "00",
+      "target": "009EB0",
+      "use": "009D7B",
+      "meaning": "Byte offset $0E, brightness poll alias."
+    },
+    {
+      "at": "009D8E",
+      "width": 2,
+      "bank": "00",
+      "target": "009ECA",
+      "use": "009D7B",
+      "meaning": "Byte offset $10, continuation alias."
+    },
+    {
+      "at": "009D90",
+      "width": 2,
+      "bank": "00",
+      "target": "009E6C",
+      "use": "009D7B",
+      "meaning": "Byte offset $12, camera registration alias."
+    },
+    {
+      "at": "009D92",
+      "width": 2,
+      "bank": "00",
+      "target": "009EB0",
+      "use": "009D7B",
+      "meaning": "Byte offset $14, brightness poll alias."
+    },
+    {
+      "at": "009D94",
+      "width": 2,
+      "bank": "00",
+      "target": "009ECA",
+      "use": "009D7B",
+      "meaning": "Byte offset $16, continuation alias."
+    },
+    {
+      "at": "009D96",
+      "width": 2,
+      "bank": "00",
+      "target": "009E6C",
+      "use": "009D7B",
+      "meaning": "Byte offset $18, camera registration alias."
+    },
+    {
+      "at": "009D98",
+      "width": 2,
+      "bank": "00",
+      "target": "009EB0",
+      "use": "009D7B",
+      "meaning": "Byte offset $1A, brightness poll alias."
+    },
+    {
+      "at": "009D9A",
+      "width": 2,
+      "bank": "00",
+      "target": "009ECA",
+      "use": "009D7B",
+      "meaning": "Byte offset $1C, continuation alias."
+    },
+    {
+      "at": "009D9C",
+      "width": 2,
+      "bank": "00",
+      "target": "009E6C",
+      "use": "009D7B",
+      "meaning": "Byte offset $1E, camera registration alias."
+    },
+    {
+      "at": "009D9E",
+      "width": 2,
+      "bank": "00",
+      "target": "009EB0",
+      "use": "009D7B",
+      "meaning": "Byte offset $20, brightness poll alias."
+    },
+    {
+      "at": "009DA0",
+      "width": 2,
+      "bank": "00",
+      "target": "009ECA",
+      "use": "009D7B",
+      "meaning": "Byte offset $22, continuation alias."
+    },
+    {
+      "at": "009F20",
+      "width": 2,
+      "bank": "00",
+      "target": "009F26",
+      "use": "009F1D",
+      "meaning": "Byte offset $00, reload initialization."
+    },
+    {
+      "at": "009F22",
+      "width": 2,
+      "bank": "00",
+      "target": "00A013",
+      "use": "009F1D",
+      "meaning": "Byte offset $02, stage-specific preparation and registration."
+    },
+    {
+      "at": "009F24",
+      "width": 2,
+      "bank": "00",
+      "target": "00A07E",
+      "use": "009F1D",
+      "meaning": "Byte offset $04, poll then cancel."
+    },
+    {
+      "at": "00A058",
+      "width": 3,
+      "bank": "00",
+      "target": "00E5CC",
+      "use": "00A057",
+      "meaning": "Call player setup."
+    },
+    {
+      "at": "00A027",
+      "width": 2,
+      "bank": "00",
+      "target": "00DE3A",
+      "use": "00A026",
+      "meaning": "Ordinary camera handling."
+    },
+    {
+      "at": "0091F9",
+      "width": 2,
+      "bank": "00",
+      "target": "009254",
+      "use": "0091F4",
+      "meaning": "Byte offset two selects another entry which registers the same transition."
+    },
+    {
+      "at": "00802C",
+      "width": 2,
+      "bank": "08",
+      "target": "088000",
+      "use": "00802B",
+      "meaning": "Indexed source under DBR $08. Offset $04CF is copied to $7E24CF."
+    },
+    {
+      "at": "00802F",
+      "width": 3,
+      "bank": "7E",
+      "target": "7E2000",
+      "use": "00802E",
+      "meaning": "Long indexed destination for the copied interrupt code."
+    },
+    {
+      "at": "00803F",
+      "width": 2,
+      "bank": "06",
+      "target": "068075",
+      "use": "00803E",
+      "meaning": "Jump template for twelve bytes at $1FF3..$1FFE. The IRQ operand initially selects $7E23C0."
+    },
+    {
+      "at": "068076",
+      "width": 3,
+      "bank": "7E",
+      "target": "7E2000",
+      "use": "00803E",
+      "meaning": "Three operand bytes in the NMI stub template copied to $1FF4..$1FF6, pointing to the relocated bank-$08 source entry."
+    },
+    {
+      "at": "06807A",
+      "width": 3,
+      "bank": "7E",
+      "target": "7E23C0",
+      "use": "00803E",
+      "meaning": "Initial IRQ long operand copied to $1FF8..$1FFA. An alternate setup replaces the low two bytes only."
+    },
+    {
+      "at": "0088B6",
+      "width": 3,
+      "bank": "04",
+      "target": "04DA6B",
+      "use": "0088B5",
+      "meaning": "Run external control service."
+    },
+    {
+      "at": "0088A9",
+      "width": 2,
+      "bank": "7E",
+      "target": "7E23C0",
+      "use": "0088A8",
+      "meaning": "Low word stored to $1FF8 with bank $7E retained at $1FFA."
+    },
+    {
+      "at": "008F03",
+      "width": 3,
+      "bank": "04",
+      "target": "04DA51",
+      "use": "008F02",
+      "meaning": "Set bit seven in the shadow before the actor warm-up."
+    },
+    {
+      "at": "008F07",
+      "width": 2,
+      "bank": "00",
+      "target": "009043",
+      "use": "008F06",
+      "meaning": "Call first local service."
+    },
+    {
+      "at": "008F0A",
+      "width": 2,
+      "bank": "00",
+      "target": "009050",
+      "use": "008F09",
+      "meaning": "Call second local service."
+    },
+    {
+      "at": "0089A4",
+      "width": 3,
+      "bank": "04",
+      "target": "04DA65",
+      "use": "0089A3",
+      "meaning": "Call the separate $04DA65 entry."
+    },
+    {
+      "at": "088025",
+      "width": 2,
+      "bank": "7E",
+      "target": "7E22E0",
+      "use": "088024",
+      "meaning": "Short call at runtime $7E2024 to $7E22E0, ROM $0882E0."
+    },
+    {
+      "at": "088030",
+      "width": 2,
+      "bank": "7E",
+      "target": "7E2409",
+      "use": "08802F",
+      "meaning": "Runtime $7E2409 via word operand."
+    },
+    {
+      "at": "08803B",
+      "width": 2,
+      "bank": "7E",
+      "target": "7E25DC",
+      "use": "08803A",
+      "meaning": "Call runtime $7E25DC before recovering the interrupted context."
+    },
+    {
+      "at": "0882F2",
+      "width": 2,
+      "bank": "7E",
+      "target": "7E22F8",
+      "use": "0882EF",
+      "meaning": "Offset $00 selects set timing then publish in the relocated copy."
+    },
+    {
+      "at": "0882F4",
+      "width": 2,
+      "bank": "7E",
+      "target": "7E2332",
+      "use": "0882EF",
+      "meaning": "Offset $02 selects enter common publication directly in the relocated copy."
+    },
+    {
+      "at": "0882F6",
+      "width": 2,
+      "bank": "7E",
+      "target": "7E233F",
+      "use": "0882EF",
+      "meaning": "Offset $04 selects fixed full brightness in the relocated copy."
+    },
+    {
+      "at": "08830C",
+      "width": 2,
+      "bank": "7E",
+      "target": "7E2043",
+      "use": "08830B",
+      "meaning": "Call $7E2043 in the relocated copy."
+    },
+    {
+      "at": "08830F",
+      "width": 2,
+      "bank": "7E",
+      "target": "7E219D",
+      "use": "08830E",
+      "meaning": "Call $7E219D."
+    },
+    {
+      "at": "088312",
+      "width": 2,
+      "bank": "7E",
+      "target": "7E2388",
+      "use": "088311",
+      "meaning": "Call $7E2388."
+    },
+    {
+      "at": "088340",
+      "width": 2,
+      "bank": "7E",
+      "target": "7E2043",
+      "use": "08833F",
+      "meaning": "Call $7E2043."
+    },
+    {
+      "at": "088343",
+      "width": 2,
+      "bank": "7E",
+      "target": "7E219D",
+      "use": "088342",
+      "meaning": "Call $7E219D."
+    },
+    {
+      "at": "009BB8",
+      "width": 2,
+      "bank": "00",
+      "target": "00DD59",
+      "use": "009BB7",
+      "meaning": "Common pass."
+    },
+    {
+      "at": "009BCD",
+      "width": 2,
+      "bank": "00",
+      "target": "00DFC6",
+      "use": "009BCC",
+      "meaning": "Run extra setup."
+    },
+    {
+      "at": "009C0C",
+      "width": 2,
+      "bank": "00",
+      "target": "00DB07",
+      "use": "009C0B",
+      "meaning": "Run first pass."
+    },
+    {
+      "at": "009C0F",
+      "width": 2,
+      "bank": "00",
+      "target": "00DFC6",
+      "use": "009C0E",
+      "meaning": "Run second pass."
+    },
+    {
+      "at": "009C12",
+      "width": 2,
+      "bank": "00",
+      "target": "00E0C6",
+      "use": "009C11",
+      "meaning": "Run third pass."
+    },
+    {
+      "at": "009C17",
+      "width": 2,
+      "bank": "00",
+      "target": "00DD59",
+      "use": "009C16",
+      "meaning": "Execute shared pass."
+    }
+  ],
+  "gaps": [
+    "Arithmetic assumes binary mode, normal direct page zero, one uninterrupted visit of this descriptor per scheduler pass, and no external shadow changes. The order of calls relative to slot $40 determines whether the first update occurs in the same pass. These are callback visit counts, not measured display frames.",
+    "A fall starting at fifteen writes fourteen through zero on every other visit, writes $80 on visit 30 and retires on visit 31 after a one-count yield. The ordinary rising callback launched at exactly fifteen retires immediately. Testing the low nibble and testing the entire byte can differ if other flags are present.",
+    "The supplied callers are only a sample. Five additional bank-zero JMP sites were checked at $8D1B, $9268, $9358, $9424 and $AC52. These are code paths, with no claim that each executes during a particular run. Interrupt code is listed at ROM source addresses. The short interrupt service operands and the $22F2 table point into runtime bank $7E after copying.",
+    "BaseEngine starts a generic color transition over 26 ticks before StartReadyHUD and over 28 on the reviewed reload path. FadingControl.OnFrame advances a ratio every unpaused tick and invokes completion only when the tick exceeds the duration. Its generic model has no local $B4 carry-dependent first step, two-count scheduler suspension or separate low-nibble cancellation. Numerical durations do not establish frame parity. An X3-specific user-visible discrepancy would require route and live timing evidence."
+  ]
+}

@@ -1,0 +1,1742 @@
+{
+  "id": "x2-pool-f90d-04",
+  "title": "Shoryuken weapon $04 and independently scheduled trail $09",
+  "game": "X2",
+  "summary": "Player action $42 requests weapon $04 once after preparation. The weapon follows integer player position while masked HP is nonzero, the action persists and player VY is nonnegative. Its suppression byte equals $09CC bit zero. Odd samples request a separate $09 trail instead of permitting the receiver scan. Only trail initialization consumes the two random draws. The weapon delays release by one dispatch, while each trail tests player latch $0A7D bit four and its own 32-count lifetime.",
+  "sources": [
+    "XSharp/Engine/PlayerTechniques.cs",
+    "XSharp/Engine/Entities/PlayerShoryuken.cs",
+    "XSharp/Engine/Players/X2ShoryukenActionControl.cs",
+    "XSharp/Engine/Players/X2ShoryukenFlameControl.cs",
+    "XSharp/Engine/Players/X2ShoryukenData.g.cs",
+    "XSharp/Engine/Entities/Weapons/X2ShoryukenWeapon.cs",
+    "XSharp/Engine/Entities/Effects/X2ShoryukenTrailEffect.cs",
+    "XSharp/Engine/NativeGigaCrush.cs",
+    "XSharp/Engine/Entities/Entity.cs"
+  ],
+  "gaps": [
+    "The weapon and trail pools use direct allocation. Neither has a placement family or an owner pointer in this setup. A second ID four store at $08:C5F4 follows another $00:DB02 probe, but no bank-$08 direct JSR to $C5E7 was found. Its reachability remains unresolved. The command analysis covers the final check and subsequent action.",
+    "XSharp X2ShoryukenFlameControl uses Engine.FrameCounter through the weapon wrapper. ROM samples $09CC. X2ShoryukenWeapon.OnThink calls Kill on the update the owner predicate fails. ROM sets suppression immediately and decrements $0A55 on the next weapon dispatch. Host removal scheduling and frame alignment were not tested.",
+    "The managed trail sets KillOnOffscreen true. Entity has a separate out-of-live-area retirement test after its minimum interval. The ROM trail only checks the latch and counter, with $00:D859 clearing visibility outside the draw window. Whether a reachable trajectory produces earlier host removal is untested.",
+    "FireShoryuken checks CanAllocateGigaWeapon, using a count of live or spawning player weapons below nine when original slots are enabled. ROM probes a free header in $10D8..$1317. Managed trail allocation simulates twelve slots only with UseOriginalObjectSlots enabled. Both factories also check the entity limit.",
+    "The HunterBaseStudio Mmx2Profile USA image hash matches the local image. No specific Shoryuken entry was located in the reviewed MMX2 symbol catalogs. No execution or damage parity is established."
+  ],
+  "blocks": [
+    {
+      "at": "00D859",
+      "count": 18,
+      "role": "Check the tighter draw window.",
+      "m": 8,
+      "x": 8,
+      "notes": {
+        "00D85E": "Subtract camera X.",
+        "00D868": "Outside -32 through 287 horizontally skips the queue.",
+        "00D86D": "Subtract camera Y.",
+        "00D877": "Within -16 through 239 vertically continues.",
+        "00D87B": "Clear visibility only. The controller remains allocated."
+      }
+    },
+    {
+      "at": "00D87E",
+      "count": 8,
+      "role": "Select a queue from the record.",
+      "m": 16,
+      "x": 8,
+      "notes": {
+        "00D882": "Set visibility flags $81 before the capacity check.",
+        "00D886": "Use +$12 as a byte offset.",
+        "00D888": "Negative selectors fall back to $0A.",
+        "00D88C": "Indirect jump using the program bank."
+      }
+    },
+    {
+      "at": "00D8B0",
+      "count": 11,
+      "role": "Queue offset $00.",
+      "m": 8,
+      "x": 8,
+      "notes": {
+        "00D8B5": "Ignore requests when the count reaches $20.",
+        "00D8BC": "Append the direct page address at $0740 plus twice the old count.",
+        "00D8C1": "Advance the queue count."
+      }
+    },
+    {
+      "at": "00D919",
+      "count": 17,
+      "role": "Negative horizontal acceleration.",
+      "m": 8,
+      "x": 8,
+      "notes": {
+        "00D919": "Save widths.",
+        "00D91F": "Use unsigned vertical magnitude.",
+        "00D928": "VY becomes old VY minus +$1E.",
+        "00D936": "VX becomes old VX minus +$1F.",
+        "00D938": "Continue into the common integration tail."
+      }
+    },
+    {
+      "at": "00D93A",
+      "count": 15,
+      "role": "Positive horizontal acceleration.",
+      "m": 8,
+      "x": 8,
+      "notes": {
+        "00D949": "Subtract vertical magnitude.",
+        "00D953": "Add unsigned horizontal magnitude.",
+        "00D955": "Share the same integration tail."
+      }
+    },
+    {
+      "at": "00D9B0",
+      "count": 25,
+      "role": "Apply signed speeds to 24-bit positions.",
+      "m": 16,
+      "x": 8,
+      "notes": {
+        "00D9B4": "Add VX to X fraction and low integer byte.",
+        "00D9C1": "Include carry and sign extension.",
+        "00D9CA": "Subtract VY from Y fraction and low integer byte.",
+        "00D9DC": "Include borrow and sign extension.",
+        "00D9E1": "Restore the entry status saved by the acceleration helper."
+      }
+    },
+    {
+      "at": "00D9E2",
+      "count": 1,
+      "role": "Return from the motion helper.",
+      "m": 8,
+      "x": 8,
+      "notes": {
+        "00D9E2": "Both examined callers use byte registers."
+      }
+    },
+    {
+      "at": "00DAB1",
+      "count": 13,
+      "role": "Look for a free trail slot.",
+      "m": 8,
+      "x": 8,
+      "notes": {
+        "00DAB3": "Begin at $0B48.",
+        "00DAB9": "Free header takes common success.",
+        "00DABD": "Stride $20.",
+        "00DAC4": "Limit $0CC8.",
+        "00DAC8": "Failure returns one, X remains wide."
+      }
+    },
+    {
+      "at": "00DAFF",
+      "count": 2,
+      "role": "Common allocation success.",
+      "m": 16,
+      "x": 16,
+      "notes": {
+        "00DAFF": "Set M and Z, retaining a word index X."
+      }
+    },
+    {
+      "at": "00DB02",
+      "count": 13,
+      "role": "Look for a free weapon slot.",
+      "m": 8,
+      "x": 8,
+      "notes": {
+        "00DB04": "Begin at $10D8.",
+        "00DB0A": "Free header returns through $DAFF.",
+        "00DB11": "Advance by $40.",
+        "00DB15": "Exclusive end $1318.",
+        "00DB19": "Failure returns one and X remains wide."
+      }
+    },
+    {
+      "at": "00DB5C",
+      "count": 6,
+      "role": "Release the attack.",
+      "m": 8,
+      "x": 8,
+      "notes": {
+        "00DB5E": "Clear active and state bytes.",
+        "00DB60": "Clear both substate bytes.",
+        "00DB62": "Clear the flag pair.",
+        "00DB64": "Restore byte A."
+      }
+    },
+    {
+      "at": "00DB67",
+      "count": 7,
+      "role": "Release the companion.",
+      "m": 8,
+      "x": 8,
+      "notes": {
+        "00DB69": "Clear active and state bytes.",
+        "00DB6F": "Also clear +$2C..2D."
+      }
+    },
+    {
+      "at": "018C34",
+      "count": 2,
+      "role": "Weapon state selector.",
+      "m": 8,
+      "x": 8,
+      "notes": {
+        "018C34": "Use +$01 directly as a byte offset.",
+        "018C36": "Offsets two through eight are aliases."
+      }
+    },
+    {
+      "at": "018C45",
+      "count": 18,
+      "role": "Initialize once and fall through into the active test.",
+      "m": 8,
+      "x": 8,
+      "notes": {
+        "018C47": "State two.",
+        "018C49": "Clear hit suppression.",
+        "018C4B": "Increment the shared counter.",
+        "018C50": "Set queue offset zero.",
+        "018C55": "Preserve bits $70 from player flags.",
+        "018C59": "OR $06 into the copied flags.",
+        "018C60": "Set near hit descriptor $06:B690.",
+        "018C66": "Use group $40.",
+        "018C6A": "Initialize sequence zero. The next instruction runs on this same dispatch."
+      }
+    },
+    {
+      "at": "018C6E",
+      "count": 12,
+      "role": "Follow only during the upward action.",
+      "m": 8,
+      "x": 8,
+      "notes": {
+        "018C73": "Masked player HP zero schedules removal.",
+        "018C7A": "Require player action $42.",
+        "018C7F": "Continue for nonnegative high byte of player VY, including zero.",
+        "018C83": "Otherwise schedule state $0A.",
+        "018C85": "Suppress hits immediately.",
+        "018C87": "Defer the counter decrement and record release."
+      }
+    },
+    {
+      "at": "018C88",
+      "count": 13,
+      "role": "Follow player and alternate the weapon and trail phases.",
+      "m": 8,
+      "x": 8,
+      "notes": {
+        "018C8D": "Copy integer X.",
+        "018C92": "Copy integer Y.",
+        "018C99": "Sample bit zero of $09CC.",
+        "018C9B": "Nonzero suppresses the weapon in the receiver scan.",
+        "018C9D": "Even skips trail allocation.",
+        "018C9F": "Odd requests one trail.",
+        "018CA2": "Advance the sequence on both paths, even on the first dispatch.",
+        "018CA6": "Queue the weapon."
+      }
+    },
+    {
+      "at": "018CAA",
+      "count": 2,
+      "role": "Release on a later dispatch.",
+      "m": 8,
+      "x": 8,
+      "notes": {
+        "018CAA": "Balance the initial counter increment.",
+        "018CAD": "Release extended record."
+      }
+    },
+    {
+      "at": "018CB1",
+      "count": 1,
+      "role": "Request a trail slot.",
+      "m": 8,
+      "x": 8,
+      "notes": {
+        "018CB1": "The $0B48 allocator returns byte A with word indexes."
+      }
+    },
+    {
+      "at": "018CB5",
+      "count": 9,
+      "role": "Activate and copy context only if allocated.",
+      "m": 8,
+      "x": 16,
+      "notes": {
+        "018CB5": "On failure restore widths without writing a slot or drawing RNG.",
+        "018CB7": "Activate.",
+        "018CBC": "ID nine in the $F9EA directory.",
+        "018CBF": "Copy flags and +$18 with byte A.",
+        "018CC3": "Widen A.",
+        "018CC5": "Copy integer position only.",
+        "018CC9": "Both exits return byte registers."
+      }
+    },
+    {
+      "at": "018CCC",
+      "count": 25,
+      "role": "Initialize a trail on its own first dispatch.",
+      "m": 8,
+      "x": 8,
+      "notes": {
+        "018CCE": "Any nonzero state runs the update.",
+        "018CD0": "Set state one with INC.",
+        "018CD4": "Use the same group $40.",
+        "018CD8": "Set lifetime 32.",
+        "018CDC": "First RNG call with word A.",
+        "018CE4": "Magnitude $0100 through $01FF in subpixels.",
+        "018CE7": "BIT is word-wide. V reads bit six of +$11, the upper byte of this operand.",
+        "018CE9": "If clear keep positive velocity. Otherwise negate.",
+        "018CEF": "Save horizontal speed.",
+        "018CF1": "Start with zero vertical velocity.",
+        "018CF6": "Store eight to vertical acceleration and zero to horizontal.",
+        "018CFA": "Second RNG call with byte A.",
+        "018D00": "Pick sequence one or two.",
+        "018D01": "Tail-call initialization only. No initial movement or queue."
+      }
+    },
+    {
+      "at": "018D05",
+      "count": 4,
+      "role": "Test owner latch before decrement.",
+      "m": 8,
+      "x": 8,
+      "notes": {
+        "018D08": "Test player +$A5 bit four.",
+        "018D0A": "While set continue to the countdown.",
+        "018D0C": "Release immediately if clear or timer reaches zero."
+      }
+    },
+    {
+      "at": "018D10",
+      "count": 4,
+      "role": "Move and queue on survivor updates.",
+      "m": 8,
+      "x": 8,
+      "notes": {
+        "018D10": "Decrement before motion.",
+        "018D12": "From 32, the 32nd update after initialization releases without moving.",
+        "018D14": "Apply acceleration before integrating.",
+        "018D18": "Try the visibility queue. No animation advance or local offscreen retirement."
+      }
+    },
+    {
+      "at": "08962F",
+      "count": 2,
+      "role": "Player selector.",
+      "m": 8,
+      "x": 8,
+      "notes": {
+        "089631": "Action $42 reads $08:9676.",
+        "08962F": "Use player +$02 as byte offset."
+      }
+    },
+    {
+      "at": "08B43A",
+      "count": 2,
+      "role": "Shoryuken player action.",
+      "m": 8,
+      "x": 8,
+      "notes": {
+        "08B43C": "Six player phases addressed by +$03."
+      }
+    },
+    {
+      "at": "08B44B",
+      "count": 7,
+      "role": "Arm the player latch.",
+      "m": 8,
+      "x": 8,
+      "notes": {
+        "08B44D": "Choose preparation.",
+        "08B451": "Set bit four of player +$A5, absolute $0A7D.",
+        "08B453": "Set local +$88.",
+        "08B457": "Select preparation sequence."
+      }
+    },
+    {
+      "at": "08B45A",
+      "count": 23,
+      "role": "Finish preparation and request a weapon once.",
+      "m": 8,
+      "x": 8,
+      "notes": {
+        "08B45C": "Until the old sequence flag becomes negative, advance preparation.",
+        "08B460": "Move player to diagonal step before requesting the weapon.",
+        "08B466": "Apply shared setup.",
+        "08B46C": "Issue shared command.",
+        "08B470": "Request one ID $04. Either result reaches the velocity setup.",
+        "08B47A": "Use player +$69 bit six to choose signed VX.",
+        "08B47F": "Set VX to plus or minus $0661.",
+        "08B484": "Set VY to $08B3.",
+        "08B489": "Pair $54 vertical and $4A horizontal deceleration.",
+        "08B48F": "Enter sequence $82."
+      }
+    },
+    {
+      "at": "08B492",
+      "count": 1,
+      "role": "Continue preparation.",
+      "m": 8,
+      "x": 8,
+      "notes": {
+        "08B492": "Tail jump to the sequence advance wrapper."
+      }
+    },
+    {
+      "at": "08B495",
+      "count": 6,
+      "role": "Diagonal movement, first direction.",
+      "m": 8,
+      "x": 8,
+      "notes": {
+        "08B497": "Facing bit clear takes the additive helper.",
+        "08B499": "Subtract horizontal acceleration and integrate.",
+        "08B49F": "Stop horizontal movement after a negative sign.",
+        "08B4A1": "Otherwise retain this step."
+      }
+    },
+    {
+      "at": "08B4A3",
+      "count": 9,
+      "role": "Second direction and sign-crossing transition.",
+      "m": 8,
+      "x": 8,
+      "notes": {
+        "08B4A3": "Increase VX while reducing VY.",
+        "08B4A9": "Negative VX remains in diagonal step.",
+        "08B4AD": "Enter rise after the final displacement.",
+        "08B4AF": "Clear horizontal velocity low byte.",
+        "08B4B1": "Clear high byte.",
+        "08B4B3": "Clear horizontal acceleration."
+      }
+    },
+    {
+      "at": "08B4B6",
+      "count": 7,
+      "role": "Rise and cross the apex.",
+      "m": 8,
+      "x": 8,
+      "notes": {
+        "08B4B6": "Apply acceleration and displacement.",
+        "08B4BC": "Nonnegative VY continues rise.",
+        "08B4C0": "Negative enters fall, also terminating the weapon on its next test.",
+        "08B4C4": "Select falling sequence."
+      }
+    },
+    {
+      "at": "08B4C7",
+      "count": 1,
+      "role": "Stay in rise.",
+      "m": 8,
+      "x": 8,
+      "notes": {
+        "08B4C7": "Return to the player caller."
+      }
+    },
+    {
+      "at": "08B4C8",
+      "count": 7,
+      "role": "Test for landing.",
+      "m": 8,
+      "x": 8,
+      "notes": {
+        "08B4CC": "If mask $04 is clear, continue motion.",
+        "08B4D0": "Enter action step ten.",
+        "08B4D4": "Select landing sequence."
+      }
+    },
+    {
+      "at": "08B4D7",
+      "count": 6,
+      "role": "Continue descent.",
+      "m": 8,
+      "x": 8,
+      "notes": {
+        "08B4D7": "Integrate before clamping.",
+        "08B4DF": "Skip clamp when comparison is negative.",
+        "08B4E1": "Write only the high byte of vertical speed."
+      }
+    },
+    {
+      "at": "08B4E4",
+      "count": 20,
+      "role": "Release the player latch after landing.",
+      "m": 8,
+      "x": 8,
+      "notes": {
+        "08B4E6": "Wait for the landing end marker.",
+        "08B4E8": "Invoke player reset.",
+        "08B4EF": "Clear +$88.",
+        "08B4FB": "Clear bit $10 at $0A7D. Remaining trails test it on their next update.",
+        "08B501": "Bit $20 clear finishes here.",
+        "08B505": "Clear pending bit.",
+        "08B509": "Install action $1E.",
+        "08B50B": "Copy it to +$6E."
+      }
+    },
+    {
+      "at": "08B50E",
+      "count": 1,
+      "role": "Continue landing.",
+      "m": 8,
+      "x": 8,
+      "notes": {
+        "08B50E": "Advance its sequence."
+      }
+    },
+    {
+      "at": "08B511",
+      "count": 1,
+      "role": "Request the weapon record.",
+      "m": 8,
+      "x": 8,
+      "notes": {
+        "08B511": "Probe $10D8. Allocator returns A8 X16."
+      }
+    },
+    {
+      "at": "08B515",
+      "count": 6,
+      "role": "Commit or abandon the weapon request.",
+      "m": 8,
+      "x": 16,
+      "notes": {
+        "08B515": "On failure no activation and no retry in this player phase.",
+        "08B517": "Activate one slot.",
+        "08B51C": "ID four. Player coordinates are first copied by the weapon.",
+        "08B51F": "Restore byte indexes."
+      }
+    },
+    {
+      "at": "08C592",
+      "count": 19,
+      "role": "Last command step and admission.",
+      "m": 8,
+      "x": 8,
+      "notes": {
+        "08C594": "On expiry reset the command step before sampling.",
+        "08C59C": "Check bits of +$39 absent from +$37.",
+        "08C5A0": "Bit six set proceeds to admission.",
+        "08C5A6": "Otherwise require bit six of +$3B.",
+        "08C5A8": "Check player and progression conditions.",
+        "08C5AB": "Return on nonzero.",
+        "08C5AF": "Set action $42 and clear phase.",
+        "08C5B4": "Set mode bit zero.",
+        "08C5B6": "Reset command step."
+      }
+    },
+    {
+      "at": "08C5B9",
+      "count": 23,
+      "role": "Shoryuken admission predicate.",
+      "m": 8,
+      "x": 8,
+      "notes": {
+        "08C5BB": "Require +$8D zero.",
+        "08C5BF": "Require +$7D zero. This is $0A55, the same counter as the weapon updates.",
+        "08C5C3": "Require +$33 zero.",
+        "08C5C9": "Require raw HP $20.",
+        "08C5D2": "Require $1FB1 bit seven.",
+        "08C5D6": "Accept action zero.",
+        "08C5DA": "Accept two.",
+        "08C5DE": "Accept four.",
+        "08C5E2": "Accept ten.",
+        "08C5E4": "Last accepted action $14.",
+        "08C5E6": "Return Z to caller."
+      }
+    },
+    {
+      "at": "08C65A",
+      "count": 2,
+      "role": "Player sequence wrapper.",
+      "m": 8,
+      "x": 8,
+      "notes": {
+        "08C65A": "Initialize requested sequence."
+      }
+    },
+    {
+      "at": "08C65F",
+      "count": 2,
+      "role": "Player advance wrapper.",
+      "m": 8,
+      "x": 8,
+      "notes": {
+        "08C65F": "Advance current sequence."
+      }
+    },
+    {
+      "at": "08C664",
+      "count": 3,
+      "role": "Player action setter.",
+      "m": 8,
+      "x": 8,
+      "notes": {
+        "08C664": "Write action.",
+        "08C666": "Start at phase zero."
+      }
+    },
+    {
+      "at": "08C673",
+      "count": 16,
+      "role": "Decrement and advance sequence.",
+      "m": 8,
+      "x": 8,
+      "notes": {
+        "08C673": "Preserve caller widths.",
+        "08C677": "Decrement the duration once.",
+        "08C679": "Return early if it remains nonzero.",
+        "08C67E": "Select DB $2F.",
+        "08C683": "Advance by a three-byte record.",
+        "08C688": "A clear sign bit advances linearly.",
+        "08C68C": "A set sign bit adds a relative word after the record.",
+        "08C68E": "Continue in the common record loader."
+      }
+    },
+    {
+      "at": "08C690",
+      "count": 38,
+      "role": "Resolve a group and sequence and load one record.",
+      "m": 8,
+      "x": 8,
+      "notes": {
+        "08C690": "Save caller widths.",
+        "08C694": "Save requested selector. Only its low byte is used.",
+        "08C69C": "Save group as a zero-extended byte.",
+        "08C6A1": "Group times three.",
+        "08C6A5": "Load low word of a long group pointer.",
+        "08C6AD": "Read the bank from the same three-byte entry.",
+        "08C6B2": "Install the bank temporarily.",
+        "08C6BB": "Use twice the sequence selector.",
+        "08C6BD": "At $2F:BC6C offsets +0, +2 and +4 hold relative words $0006, $0011 and $0016. Scripts begin at $BC72, $BC7D and $BC82.",
+        "08C6BF": "Add the group base.",
+        "08C6C1": "Set the script cursor.",
+        "08C6C7": "Install duration.",
+        "08C6CD": "Install flags.",
+        "08C6D2": "Install the third byte.",
+        "08C6D6": "Set its high bit.",
+        "08C6D8": "Restore caller data bank.",
+        "08C6D9": "Restore original widths."
+      }
+    },
+    {
+      "at": "08C6DA",
+      "count": 1,
+      "role": "Return to byte-width callers.",
+      "m": 8,
+      "x": 8,
+      "notes": {
+        "08C6DA": "Long return."
+      }
+    },
+    {
+      "at": "08CB42",
+      "count": 13,
+      "role": "Shared random state update.",
+      "m": 16,
+      "x": 8,
+      "notes": {
+        "08CB42": "Preserve caller widths. The first trail call uses A16, the second uses A8.",
+        "08CB45": "Read the current two-byte state.",
+        "08CB4A": "Add the original state after doubling.",
+        "08CB50": "Replace high byte.",
+        "08CB57": "Replace low byte.",
+        "08CB5A": "Restore caller status."
+      }
+    },
+    {
+      "at": "08CB5B",
+      "count": 1,
+      "role": "Return the draw.",
+      "m": 16,
+      "x": 8,
+      "notes": {
+        "08CB5B": "First trail call restores word A, second restores byte A. Both use only low bits."
+      }
+    },
+    {
+      "at": "08D79A",
+      "count": 18,
+      "role": "Receiver-side weapon scan.",
+      "m": 8,
+      "x": 8,
+      "notes": {
+        "08D7A2": "Skip a receiver with no masked HP.",
+        "08D7A6": "Skip a disabled receiver.",
+        "08D7AA": "Require its visibility.",
+        "08D7AC": "Start at weapon pool base.",
+        "08D7B4": "Skip inactive weapon.",
+        "08D7B9": "Any nonzero weapon +$30 skips intersection, including odd ticks and terminal entry.",
+        "08D7BB": "Test the pair.",
+        "08D7BF": "No intersection continues the scan.",
+        "08D7C1": "Hit enters shared response."
+      }
+    },
+    {
+      "at": "08D7C4",
+      "count": 9,
+      "role": "Next weapon or empty result.",
+      "m": 8,
+      "x": 16,
+      "notes": {
+        "08D7C7": "Advance one $40-byte weapon record.",
+        "08D7CE": "Stop at $1318.",
+        "08D7D0": "Return to byte registers.",
+        "08D7D2": "Zero result."
+      }
+    },
+    {
+      "at": "08D865",
+      "count": 6,
+      "role": "Receiver descriptor check.",
+      "m": 8,
+      "x": 16,
+      "notes": {
+        "08D868": "Only nonzero enables intersection.",
+        "08D86B": "Clear carry for missing descriptor."
+      }
+    },
+    {
+      "at": "08D86D",
+      "count": 5,
+      "role": "Weapon descriptor check.",
+      "m": 8,
+      "x": 16,
+      "notes": {
+        "08D86D": "Read the near word.",
+        "08D870": "Nonzero continues.",
+        "08D873": "Clear carry if absent."
+      }
+    },
+    {
+      "at": "08D875",
+      "count": 30,
+      "role": "Stage geometry in shared scratch.",
+      "m": 8,
+      "x": 16,
+      "notes": {
+        "08D87B": "Copy integer weapon X.",
+        "08D881": "Copy integer weapon Y.",
+        "08D893": "Copy weapon flags.",
+        "08D89B": "Y indexes the weapon descriptor.",
+        "08D89E": "X indexes the receiver descriptor.",
+        "08D8A4": "Switch direct page to zero.",
+        "08D8AC": "Sum horizontal radii.",
+        "08D8B7": "Sum vertical radii."
+      }
+    },
+    {
+      "at": "08D8BB",
+      "count": 42,
+      "role": "Mirror offsets and compare horizontal separation.",
+      "m": 8,
+      "x": 16,
+      "notes": {
+        "08D8BD": "Load signed weapon center displacement.",
+        "08D8CB": "Word BIT reads V from scratch $08 bit six.",
+        "08D8CD": "If set negate the displacement, making -6 become +6.",
+        "08D8E5": "Apply receiver orientation independently.",
+        "08D8F3": "Subtract displaced weapon center.",
+        "08D902": "Compare the absolute difference against the summed radii.",
+        "08D911": "Strictly larger misses. Equality continues."
+      }
+    },
+    {
+      "at": "08D913",
+      "count": 38,
+      "role": "Vertical comparison and carry return.",
+      "m": 16,
+      "x": 16,
+      "notes": {
+        "08D913": "Sign-extend the second descriptor byte, here -8.",
+        "08D93A": "Subtract the vertical center displacement.",
+        "08D949": "Subtract absolute distance from summed radii. Carry includes equality.",
+        "08D958": "Restore byte A without disturbing carry.",
+        "08D95A": "Restore direct page.",
+        "08D95D": "Return carry to scan."
+      }
+    },
+    {
+      "at": "08E2C9",
+      "count": 5,
+      "role": "Copy two context bytes.",
+      "m": 8,
+      "x": 16,
+      "notes": {
+        "08E2CB": "Copy weapon flags, including the facing bit.",
+        "08E2D0": "Copy +$18."
+      }
+    },
+    {
+      "at": "08E2D4",
+      "count": 5,
+      "role": "Copy two position words.",
+      "m": 16,
+      "x": 16,
+      "notes": {
+        "08E2D6": "Integer X.",
+        "08E2DB": "Integer Y. Both fraction bytes survive slot reuse."
+      }
+    },
+    {
+      "at": "80D0A0",
+      "count": 16,
+      "role": "Regular weapon scan.",
+      "m": 8,
+      "x": 8,
+      "notes": {
+        "80D0A2": "Start at $10D8.",
+        "80D0A5": "Make the record the direct page.",
+        "80D0AA": "Skip zero active byte.",
+        "80D0AC": "Save previous coordinates and dispatch.",
+        "80D0B2": "A nonzero pass gate changes the next scan mode.",
+        "80D0B7": "Advance by $40.",
+        "80D0BD": "Stop at $1318 after nine slots."
+      }
+    },
+    {
+      "at": "80D0C2",
+      "count": 9,
+      "role": "Restricted weapon scan.",
+      "m": 8,
+      "x": 8,
+      "notes": {
+        "80D0CE": "Positive active bytes get only a visibility check.",
+        "80D0D0": "Negative active entries skip the previous-coordinate copy.",
+        "80D0D3": "Proceed to pass gate."
+      }
+    },
+    {
+      "at": "80D0D5",
+      "count": 12,
+      "role": "Refresh visibility and continue scanning.",
+      "m": 8,
+      "x": 8,
+      "notes": {
+        "80D0D7": "Previously invisible entries bypass queueing.",
+        "80D0D9": "Requeue without advancing the controller.",
+        "80D0E0": "A zero gate returns to the normal scan.",
+        "80D0EB": "Otherwise continue restricted."
+      }
+    },
+    {
+      "at": "80D0F0",
+      "count": 12,
+      "role": "Weapon table dispatch.",
+      "m": 8,
+      "x": 8,
+      "notes": {
+        "80D0F4": "Save integer X.",
+        "80D0F8": "Save integer Y.",
+        "80D0FE": "Clear bit seven in visibility.",
+        "80D100": "Load the pool-local selector.",
+        "80D102": "Double the byte.",
+        "80D104": "Index $F90D by that offset."
+      }
+    },
+    {
+      "at": "80D107",
+      "count": 14,
+      "role": "Regular trail pool scan.",
+      "m": 8,
+      "x": 8,
+      "notes": {
+        "80D109": "Begin at $0B48.",
+        "80D111": "Skip inactive.",
+        "80D113": "Run the selected small controller.",
+        "80D119": "Stride $20.",
+        "80D11F": "Twelve records up to exclusive $0CC8."
+      }
+    },
+    {
+      "at": "80D124",
+      "count": 9,
+      "role": "Restricted trail scan.",
+      "m": 8,
+      "x": 8,
+      "notes": {
+        "80D130": "A positive active entry cannot advance on this pass.",
+        "80D132": "Negative active records still run.",
+        "80D135": "Proceed to the next record."
+      }
+    },
+    {
+      "at": "80D137",
+      "count": 10,
+      "role": "Restricted trail refresh.",
+      "m": 8,
+      "x": 8,
+      "notes": {
+        "80D139": "Only previously visible positives requeue.",
+        "80D13B": "Refresh visibility.",
+        "80D148": "Continue through the same twelve slots."
+      }
+    },
+    {
+      "at": "80D14D",
+      "count": 7,
+      "role": "Dispatch small actors.",
+      "m": 8,
+      "x": 8,
+      "notes": {
+        "80D151": "Clear the visibility sign bit.",
+        "80D153": "Read ID.",
+        "80D155": "Byte offset is twice this ID.",
+        "80D157": "Use words in bank $80."
+      }
+    },
+    {
+      "at": "80F96D",
+      "count": 2,
+      "role": "Weapon bridge.",
+      "m": 8,
+      "x": 8,
+      "notes": {
+        "80F96D": "Long call to $01:8C34 for ID four.",
+        "80F971": "Return to scan."
+      }
+    },
+    {
+      "at": "80FA2D",
+      "count": 2,
+      "role": "Trail bridge.",
+      "m": 8,
+      "x": 8,
+      "notes": {
+        "80FA2D": "Long call to the separate child controller.",
+        "80FA31": "Return to small pool scan."
+      }
+    }
+  ],
+  "fields": [
+    {
+      "base": "Player, D=$09D8",
+      "offset": "+$02",
+      "size": 1,
+      "meaning": "Action $42 installed after command admission, checked by the weapon at $09DA.",
+      "refs": [
+        "08C5AD",
+        "08C664",
+        "08962F",
+        "018C75",
+        "018C78"
+      ]
+    },
+    {
+      "base": "Player, D=$09D8",
+      "offset": "+$03",
+      "size": 1,
+      "meaning": "Even byte offsets zero through ten for preparation, launch, diagonal travel, rise, descent and landing.",
+      "refs": [
+        "08C666",
+        "08B43A",
+        "08B44D",
+        "08B460",
+        "08B4AD",
+        "08B4C0",
+        "08B4D0"
+      ]
+    },
+    {
+      "base": "Player, D=$09D8",
+      "offset": "+$1D",
+      "size": 1,
+      "meaning": "High signed VY byte at $09F5. A negative value suppresses the weapon before the following release.",
+      "refs": [
+        "08B4BA",
+        "018C7C",
+        "018C7F"
+      ]
+    },
+    {
+      "base": "Player, D=$09D8",
+      "offset": "+$27",
+      "size": 1,
+      "meaning": "Raw HP must be $20 at admission. Weapon follow requires only nonzero low seven bits at $09FF.",
+      "refs": [
+        "08C5C5",
+        "08C5C7",
+        "018C6E",
+        "018C71"
+      ]
+    },
+    {
+      "base": "Player, D=$09D8",
+      "offset": "+$7D",
+      "size": 1,
+      "meaning": "Shared weapon count at $0A55. Must be zero for admission. Incremented by weapon initialization, decremented in its final state.",
+      "refs": [
+        "08C5BD",
+        "018C4B",
+        "018CAA"
+      ]
+    },
+    {
+      "base": "Player, D=$09D8",
+      "offset": "+$A5",
+      "size": 1,
+      "meaning": "Action latch at $0A7D. Bit four is set on preparation and cleared on landing completion. Trail tests this independently of weapon health and speed.",
+      "refs": [
+        "08B451",
+        "08B4FB",
+        "018D05",
+        "018D08"
+      ]
+    },
+    {
+      "base": "Shared low WRAM",
+      "offset": "$09CC",
+      "size": 1,
+      "meaning": "Low bit gates trail generation and weapon suppression. Mapping it to a host frame counter is a timing assumption.",
+      "refs": [
+        "018C96",
+        "018C99",
+        "018C9B"
+      ]
+    },
+    {
+      "base": "Shared low WRAM",
+      "offset": "$09D6",
+      "size": 2,
+      "meaning": "Shared random state touched twice by each newly initialized trail.",
+      "refs": [
+        "08CB45",
+        "08CB50",
+        "08CB57",
+        "018CDC",
+        "018CFA"
+      ]
+    },
+    {
+      "base": "Weapon $04, D at $10D8 + $40 times slot",
+      "offset": "+$00",
+      "size": 1,
+      "meaning": "Active byte incremented on allocation.",
+      "refs": [
+        "08B517",
+        "80D0A8",
+        "00DB69"
+      ]
+    },
+    {
+      "base": "Weapon $04, D at $10D8 + $40 times slot",
+      "offset": "+$01",
+      "size": 1,
+      "meaning": "Even byte offset. Two, four, six and eight share follow code. Only two is assigned by initialization. Ten releases.",
+      "refs": [
+        "018C34",
+        "018C47",
+        "018C83"
+      ]
+    },
+    {
+      "base": "Weapon $04, D at $10D8 + $40 times slot",
+      "offset": "+$05",
+      "size": 2,
+      "meaning": "Player integer X from $09DD, leaving the weapon fraction untouched.",
+      "refs": [
+        "018C8A",
+        "018C8D"
+      ]
+    },
+    {
+      "base": "Weapon $04, D at $10D8 + $40 times slot",
+      "offset": "+$08",
+      "size": 2,
+      "meaning": "Player integer Y from $09E0.",
+      "refs": [
+        "018C8F",
+        "018C92"
+      ]
+    },
+    {
+      "base": "Weapon $04, D at $10D8 + $40 times slot",
+      "offset": "+$0A",
+      "size": 1,
+      "meaning": "ID four in $F90D. No direct stage family.",
+      "refs": [
+        "08B51C",
+        "80D100"
+      ]
+    },
+    {
+      "base": "Weapon $04, D at $10D8 + $40 times slot",
+      "offset": "+$11",
+      "size": 1,
+      "meaning": "Flags sampled once as player flags AND $70 OR $06. Bit six controls mirrored hit offset and trail direction.",
+      "refs": [
+        "018C52",
+        "018C59",
+        "08E2C9",
+        "08D890"
+      ]
+    },
+    {
+      "base": "Weapon $04, D at $10D8 + $40 times slot",
+      "offset": "+$12",
+      "size": 1,
+      "meaning": "Zero chooses the $0740 queue.",
+      "refs": [
+        "018C50",
+        "00D886",
+        "00D8BC"
+      ]
+    },
+    {
+      "base": "Weapon $04, D at $10D8 + $40 times slot",
+      "offset": "+$16",
+      "size": 1,
+      "meaning": "Group $40, sequence zero. Three records two advances each with a -9 loop displacement.",
+      "refs": [
+        "018C66",
+        "018C6A",
+        "018CA2",
+        "08C68C"
+      ]
+    },
+    {
+      "base": "Weapon $04, D at $10D8 + $40 times slot",
+      "offset": "+$20",
+      "size": 2,
+      "meaning": "Near pointer $06:B690. Signed center offset (-6,-8) before mirroring, radii (12,23).",
+      "refs": [
+        "018C60",
+        "08D86D",
+        "08D8BD",
+        "08D8A9",
+        "08D8B4",
+        "08D913"
+      ]
+    },
+    {
+      "base": "Weapon $04, D at $10D8 + $40 times slot",
+      "offset": "+$30",
+      "size": 1,
+      "meaning": "Receiver skip byte. Zero eligible, one requests a trail, $0A pending release.",
+      "refs": [
+        "018C49",
+        "018C85",
+        "018C9B",
+        "08D7B6",
+        "08D7B9"
+      ]
+    },
+    {
+      "base": "Trail $09, D at $0B48 + $20 times slot",
+      "offset": "+$00",
+      "size": 1,
+      "meaning": "Activation byte. Cleared with state by the short release helper.",
+      "refs": [
+        "018CB7",
+        "80D10F",
+        "00DB5E"
+      ]
+    },
+    {
+      "base": "Trail $09, D at $0B48 + $20 times slot",
+      "offset": "+$01",
+      "size": 1,
+      "meaning": "Zero initializes and increments once. Any nonzero dispatch checks the latch.",
+      "refs": [
+        "018CCC",
+        "018CCE",
+        "018CD0"
+      ]
+    },
+    {
+      "base": "Trail $09, D at $0B48 + $20 times slot",
+      "offset": "+$04",
+      "size": 3,
+      "meaning": "X position in 1/256 pixels. Integer copied from weapon, low fraction retained.",
+      "refs": [
+        "08E2D6",
+        "00D9B6",
+        "00D9C3"
+      ]
+    },
+    {
+      "base": "Trail $09, D at $0B48 + $20 times slot",
+      "offset": "+$07",
+      "size": 3,
+      "meaning": "Y position with retained fraction. Integration subtracts signed VY.",
+      "refs": [
+        "08E2DB",
+        "00D9CC",
+        "00D9DF"
+      ]
+    },
+    {
+      "base": "Trail $09, D at $0B48 + $20 times slot",
+      "offset": "+$0A",
+      "size": 1,
+      "meaning": "ID nine in the independent $F9EA pool.",
+      "refs": [
+        "018CBC",
+        "80D153"
+      ]
+    },
+    {
+      "base": "Trail $09, D at $0B48 + $20 times slot",
+      "offset": "+$10",
+      "size": 1,
+      "meaning": "32-count lifetime. Up to 31 motion and queue requests.",
+      "refs": [
+        "018CD8",
+        "018D10",
+        "018D12"
+      ]
+    },
+    {
+      "base": "Trail $09, D at $0B48 + $20 times slot",
+      "offset": "+$11",
+      "size": 1,
+      "meaning": "Inherited facing bit six becomes V via word BIT on +$10. Set means negate VX.",
+      "refs": [
+        "08E2CB",
+        "018CE7",
+        "018CE9"
+      ]
+    },
+    {
+      "base": "Trail $09, D at $0B48 + $20 times slot",
+      "offset": "+$16",
+      "size": 1,
+      "meaning": "Group $40 sequences one and two each start with duration sixteen and bit seven set. Trail updates never call the animation advance helper.",
+      "refs": [
+        "018CD4",
+        "018D00",
+        "018D01"
+      ]
+    },
+    {
+      "base": "Trail $09, D at $0B48 + $20 times slot",
+      "offset": "+$1A",
+      "size": 2,
+      "meaning": "Signed VX magnitude 256..511 subpixels per update. No horizontal acceleration.",
+      "refs": [
+        "018CE4",
+        "018CEF",
+        "00D936"
+      ]
+    },
+    {
+      "base": "Trail $09, D at $0B48 + $20 times slot",
+      "offset": "+$1C",
+      "size": 2,
+      "meaning": "VY zero initially, then decreases by eight subpixels per motion update.",
+      "refs": [
+        "018CF1",
+        "00D928"
+      ]
+    },
+    {
+      "base": "Trail $09, D at $0B48 + $20 times slot",
+      "offset": "+$1E",
+      "size": 2,
+      "meaning": "Two magnitude bytes ordered vertical eight and horizontal zero.",
+      "refs": [
+        "018CF6",
+        "00D91D",
+        "00D92B"
+      ]
+    }
+  ],
+  "pointers": [
+    {
+      "at": "00D88F",
+      "use": "00D88C",
+      "width": 2,
+      "target": "00D8B0",
+      "bank": "00",
+      "meaning": "Weapon queue zero. Trail queue offset depends on slot state."
+    },
+    {
+      "at": "018C39",
+      "use": "018C36",
+      "width": 2,
+      "target": "018C45",
+      "bank": "01",
+      "meaning": "Weapon state +$00, program-bank word."
+    },
+    {
+      "at": "018C3B",
+      "use": "018C36",
+      "width": 2,
+      "target": "018C6E",
+      "bank": "01",
+      "meaning": "Weapon state +$02, program-bank word."
+    },
+    {
+      "at": "018C3D",
+      "use": "018C36",
+      "width": 2,
+      "target": "018C6E",
+      "bank": "01",
+      "meaning": "Weapon state +$04, program-bank word."
+    },
+    {
+      "at": "018C3F",
+      "use": "018C36",
+      "width": 2,
+      "target": "018C6E",
+      "bank": "01",
+      "meaning": "Weapon state +$06, program-bank word."
+    },
+    {
+      "at": "018C41",
+      "use": "018C36",
+      "width": 2,
+      "target": "018C6E",
+      "bank": "01",
+      "meaning": "Weapon state +$08, program-bank word."
+    },
+    {
+      "at": "018C43",
+      "use": "018C36",
+      "width": 2,
+      "target": "018CAA",
+      "bank": "01",
+      "meaning": "Weapon state +$0A, program-bank word."
+    },
+    {
+      "at": "018C5E",
+      "use": "018C5D",
+      "width": 2,
+      "target": "06B690",
+      "bank": "06",
+      "meaning": "Immediate near descriptor word stored at +$20. The collision helper indexes the signed offsets and radii in DB $06."
+    },
+    {
+      "at": "018C6B",
+      "use": "018C6A",
+      "width": 3,
+      "target": "08C690",
+      "bank": "08",
+      "meaning": "Initialize sequence zero. The next instruction runs on this same dispatch."
+    },
+    {
+      "at": "018CA0",
+      "use": "018C9F",
+      "width": 2,
+      "target": "018CB1",
+      "bank": "01",
+      "meaning": "Odd requests one trail."
+    },
+    {
+      "at": "018CA3",
+      "use": "018CA2",
+      "width": 3,
+      "target": "08C673",
+      "bank": "08",
+      "meaning": "Advance the sequence on both paths, even on the first dispatch."
+    },
+    {
+      "at": "018CA7",
+      "use": "018CA6",
+      "width": 3,
+      "target": "00D859",
+      "bank": "00",
+      "meaning": "Queue the weapon."
+    },
+    {
+      "at": "018CAE",
+      "use": "018CAD",
+      "width": 3,
+      "target": "00DB67",
+      "bank": "00",
+      "meaning": "Release extended record."
+    },
+    {
+      "at": "018CB2",
+      "use": "018CB1",
+      "width": 3,
+      "target": "00DAB1",
+      "bank": "00",
+      "meaning": "The $0B48 allocator returns byte A with word indexes."
+    },
+    {
+      "at": "018CC0",
+      "use": "018CBF",
+      "width": 3,
+      "target": "08E2C9",
+      "bank": "08",
+      "meaning": "Copy flags and +$18 with byte A."
+    },
+    {
+      "at": "018CC6",
+      "use": "018CC5",
+      "width": 3,
+      "target": "08E2D4",
+      "bank": "08",
+      "meaning": "Copy integer position only."
+    },
+    {
+      "at": "018CDD",
+      "use": "018CDC",
+      "width": 3,
+      "target": "08CB42",
+      "bank": "08",
+      "meaning": "First RNG call with word A."
+    },
+    {
+      "at": "018CFB",
+      "use": "018CFA",
+      "width": 3,
+      "target": "08CB42",
+      "bank": "08",
+      "meaning": "Second RNG call with byte A."
+    },
+    {
+      "at": "018D02",
+      "use": "018D01",
+      "width": 3,
+      "target": "08C690",
+      "bank": "08",
+      "meaning": "Tail-call initialization only. No initial movement or queue."
+    },
+    {
+      "at": "018D0D",
+      "use": "018D0C",
+      "width": 3,
+      "target": "00DB5C",
+      "bank": "00",
+      "meaning": "Release immediately if clear or timer reaches zero."
+    },
+    {
+      "at": "018D15",
+      "use": "018D14",
+      "width": 3,
+      "target": "00D919",
+      "bank": "00",
+      "meaning": "Apply acceleration before integrating."
+    },
+    {
+      "at": "018D19",
+      "use": "018D18",
+      "width": 3,
+      "target": "00D859",
+      "bank": "00",
+      "meaning": "Try the visibility queue. No animation advance or local offscreen retirement."
+    },
+    {
+      "at": "089676",
+      "use": "089631",
+      "width": 2,
+      "target": "08B43A",
+      "bank": "08",
+      "meaning": "Player offset $42 selects Shoryuken."
+    },
+    {
+      "at": "08B43F",
+      "use": "08B43C",
+      "width": 2,
+      "target": "08B44B",
+      "bank": "08",
+      "meaning": "Player action $42 +$00, program-bank word."
+    },
+    {
+      "at": "08B441",
+      "use": "08B43C",
+      "width": 2,
+      "target": "08B45A",
+      "bank": "08",
+      "meaning": "Player action $42 +$02, program-bank word."
+    },
+    {
+      "at": "08B443",
+      "use": "08B43C",
+      "width": 2,
+      "target": "08B495",
+      "bank": "08",
+      "meaning": "Player action $42 +$04, program-bank word."
+    },
+    {
+      "at": "08B445",
+      "use": "08B43C",
+      "width": 2,
+      "target": "08B4B6",
+      "bank": "08",
+      "meaning": "Player action $42 +$06, program-bank word."
+    },
+    {
+      "at": "08B447",
+      "use": "08B43C",
+      "width": 2,
+      "target": "08B4C8",
+      "bank": "08",
+      "meaning": "Player action $42 +$08, program-bank word."
+    },
+    {
+      "at": "08B449",
+      "use": "08B43C",
+      "width": 2,
+      "target": "08B4E4",
+      "bank": "08",
+      "meaning": "Player action $42 +$0A, program-bank word."
+    },
+    {
+      "at": "08B458",
+      "use": "08B457",
+      "width": 2,
+      "target": "08C65A",
+      "bank": "08",
+      "meaning": "Select preparation sequence."
+    },
+    {
+      "at": "08B467",
+      "use": "08B466",
+      "width": 3,
+      "target": "018000",
+      "bank": "01",
+      "meaning": "Apply shared setup."
+    },
+    {
+      "at": "08B46D",
+      "use": "08B46C",
+      "width": 3,
+      "target": "008707",
+      "bank": "00",
+      "meaning": "Issue shared command."
+    },
+    {
+      "at": "08B471",
+      "use": "08B470",
+      "width": 2,
+      "target": "08B511",
+      "bank": "08",
+      "meaning": "Request one ID $04. Either result reaches the velocity setup."
+    },
+    {
+      "at": "08B490",
+      "use": "08B48F",
+      "width": 2,
+      "target": "08C65A",
+      "bank": "08",
+      "meaning": "Enter sequence $82."
+    },
+    {
+      "at": "08B493",
+      "use": "08B492",
+      "width": 2,
+      "target": "08C65F",
+      "bank": "08",
+      "meaning": "Tail jump to the sequence advance wrapper."
+    },
+    {
+      "at": "08B49A",
+      "use": "08B499",
+      "width": 3,
+      "target": "00D919",
+      "bank": "00",
+      "meaning": "Subtract horizontal acceleration and integrate."
+    },
+    {
+      "at": "08B4A4",
+      "use": "08B4A3",
+      "width": 3,
+      "target": "00D93A",
+      "bank": "00",
+      "meaning": "Increase VX while reducing VY."
+    },
+    {
+      "at": "08B4B7",
+      "use": "08B4B6",
+      "width": 3,
+      "target": "00D919",
+      "bank": "00",
+      "meaning": "Apply acceleration and displacement."
+    },
+    {
+      "at": "08B4C5",
+      "use": "08B4C4",
+      "width": 2,
+      "target": "08C65A",
+      "bank": "08",
+      "meaning": "Select falling sequence."
+    },
+    {
+      "at": "08B4D5",
+      "use": "08B4D4",
+      "width": 2,
+      "target": "08C65A",
+      "bank": "08",
+      "meaning": "Select landing sequence."
+    },
+    {
+      "at": "08B4D8",
+      "use": "08B4D7",
+      "width": 3,
+      "target": "00D919",
+      "bank": "00",
+      "meaning": "Integrate before clamping."
+    },
+    {
+      "at": "08B4E9",
+      "use": "08B4E8",
+      "width": 2,
+      "target": "08B9B4",
+      "bank": "08",
+      "meaning": "Invoke player reset."
+    },
+    {
+      "at": "08B4F6",
+      "use": "08B4F5",
+      "width": 3,
+      "target": "018000",
+      "bank": "01",
+      "meaning": "Release the player latch after landing."
+    },
+    {
+      "at": "08B50F",
+      "use": "08B50E",
+      "width": 2,
+      "target": "08C65F",
+      "bank": "08",
+      "meaning": "Advance its sequence."
+    },
+    {
+      "at": "08B512",
+      "use": "08B511",
+      "width": 3,
+      "target": "00DB02",
+      "bank": "00",
+      "meaning": "Probe $10D8. Allocator returns A8 X16."
+    },
+    {
+      "at": "08C5A9",
+      "use": "08C5A8",
+      "width": 2,
+      "target": "08C5B9",
+      "bank": "08",
+      "meaning": "Check player and progression conditions."
+    },
+    {
+      "at": "08C5B0",
+      "use": "08C5AF",
+      "width": 2,
+      "target": "08C664",
+      "bank": "08",
+      "meaning": "Set action $42 and clear phase."
+    },
+    {
+      "at": "08C65B",
+      "use": "08C65A",
+      "width": 3,
+      "target": "08C690",
+      "bank": "08",
+      "meaning": "Initialize requested sequence."
+    },
+    {
+      "at": "08C660",
+      "use": "08C65F",
+      "width": 3,
+      "target": "08C673",
+      "bank": "08",
+      "meaning": "Advance current sequence."
+    },
+    {
+      "at": "08D7BC",
+      "use": "08D7BB",
+      "width": 3,
+      "target": "08D865",
+      "bank": "08",
+      "meaning": "Test the pair."
+    },
+    {
+      "at": "08D7C2",
+      "use": "08D7C1",
+      "width": 2,
+      "target": "08DA9B",
+      "bank": "08",
+      "meaning": "Hit enters shared response."
+    },
+    {
+      "at": "2FA0C0",
+      "use": "08C6A5",
+      "width": 3,
+      "target": "2FBC6C",
+      "bank": "2F",
+      "meaning": "Group $40 indexed by three. The bank is separately loaded by $08:C6AD."
+    },
+    {
+      "at": "80D0AD",
+      "use": "80D0AC",
+      "width": 2,
+      "target": "80D0F0",
+      "bank": "80",
+      "meaning": "Save previous coordinates and dispatch."
+    },
+    {
+      "at": "80D0D1",
+      "use": "80D0D0",
+      "width": 2,
+      "target": "80D0FA",
+      "bank": "80",
+      "meaning": "Negative active entries skip the previous-coordinate copy."
+    },
+    {
+      "at": "80D0DA",
+      "use": "80D0D9",
+      "width": 3,
+      "target": "00D859",
+      "bank": "00",
+      "meaning": "Requeue without advancing the controller."
+    },
+    {
+      "at": "80D114",
+      "use": "80D113",
+      "width": 2,
+      "target": "80D14D",
+      "bank": "80",
+      "meaning": "Run the selected small controller."
+    },
+    {
+      "at": "80D133",
+      "use": "80D132",
+      "width": 2,
+      "target": "80D14D",
+      "bank": "80",
+      "meaning": "Negative active records still run."
+    },
+    {
+      "at": "80D13C",
+      "use": "80D13B",
+      "width": 3,
+      "target": "00D859",
+      "bank": "00",
+      "meaning": "Refresh visibility."
+    },
+    {
+      "at": "80F915",
+      "use": "80D104",
+      "width": 2,
+      "target": "80F96D",
+      "bank": "80",
+      "meaning": "Selector four doubled to offset eight from $80:F90D."
+    },
+    {
+      "at": "80F96E",
+      "use": "80F96D",
+      "width": 3,
+      "target": "018C34",
+      "bank": "01",
+      "meaning": "Long call to $01:8C34 for ID four."
+    },
+    {
+      "at": "80F9FC",
+      "use": "80D157",
+      "width": 2,
+      "target": "80FA2D",
+      "bank": "80",
+      "meaning": "Selector nine doubled to offset $12 from $80:F9EA."
+    },
+    {
+      "at": "80FA2E",
+      "use": "80FA2D",
+      "width": 3,
+      "target": "018CCC",
+      "bank": "01",
+      "meaning": "Long call to the separate child controller."
+    }
+  ]
+}

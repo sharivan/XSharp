@@ -1,0 +1,2412 @@
+{
+  "id": "x2-shared-02e7b4",
+  "game": "X2",
+  "title": "Dialogue request $02:E7B4, small actor $2A and caller completion signals",
+  "summary": "X2 USA 637079014421563283cded6aeaa0604597b2e33c. Byte A supplies the message selector. $02:E7B4 stages a fixed window centered at (128,80) with half-extents (88,48), then falls through to the separate prefilled-scratch entry $02:E7CB. The latter allocates a type 1 $2A controller, sets $1F3F bit 7 only on success and always clears bit 0. The return Z reflects the old bit 0, not allocation. The four assigned long calls and thirteen more direct calls use the complete operand B4 E7 02. Eleven immediately set bit 0 again. Boss and event callers generally poll bit 7, while a separate $3F companion waits on $1F4F. The type 1 actor ultimately launches a task and releases the busy bit before its own final cleanup.",
+  "sources": [
+    "EnemyExtractor/RomImage.cs",
+    "docs/parity/native-code/x2/x2-additional-checkpoints-00.md",
+    "docs/parity/native-code/x2/x2-additional-checkpoints-05.md",
+    "docs/parity/native-code/x2/x2-additional-checkpoints-12.md",
+    "docs/parity/native-code/x2/x2-boot-scheduler.md",
+    "docs/bosses/X2.md",
+    "MegaEDXCore/Research/mmx2-usa-runtime.json",
+    "XSharp/Engine/Entities/HUD/X2CapsuleDialogueHUD.cs",
+    "XSharp/Engine/Players/X3CapsuleDialogueWindowControl.cs",
+    "XSharp/Engine/Players/X2ArmorCapsuleHologramControl.cs",
+    "XSharp/Engine/Entities/Objects/ArmorCapsule.X2.cs",
+    "XSharp.Tests/X2CapsuleHologramTests.cs"
+  ],
+  "blocks": [
+    {
+      "at": "02E7B4",
+      "count": 9,
+      "m": 8,
+      "x": 8,
+      "role": "Standard request using byte A",
+      "notes": {
+        "02E7B4": "Save caller selector at absolute $0008. The four reviewed sites enter with M8/X8.",
+        "02E7B9": "Center X $80.",
+        "02E7BE": "Center Y $50.",
+        "02E7C3": "Target half-width $58.",
+        "02E7C8": "Target half-height $30. Fall through to the prefilled variant."
+      }
+    },
+    {
+      "at": "02E7CB",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Shared prefilled request",
+      "notes": {
+        "02E7CB": "JSL preserves the staged bytes. Returns M8/X16 with Z indicating a free record."
+      }
+    },
+    {
+      "at": "00DA97",
+      "count": 13,
+      "m": 8,
+      "x": 8,
+      "role": "First free small record",
+      "notes": {
+        "00DA97": "Force word A and X.",
+        "00DA99": "Begin at $1818.",
+        "00DA9C": "Test both header bytes.",
+        "00DA9F": "Zero returns through $DAFF.",
+        "00DAA3": "Add $20 with carry cleared.",
+        "00DAA7": "Exclusive upper bound $1D18 after 40 candidates.",
+        "00DAAE": "Failure A=1, Z clear and carry set."
+      }
+    },
+    {
+      "at": "00DAFF",
+      "count": 2,
+      "m": 16,
+      "x": 16,
+      "role": "Allocator success",
+      "notes": {
+        "00DAFF": "Force M8 and Z set. X retains the full slot address. First-slot success has not executed any carry-changing arithmetic."
+      }
+    },
+    {
+      "at": "02E7CF",
+      "count": 21,
+      "m": 8,
+      "x": 16,
+      "role": "Successful request",
+      "notes": {
+        "02E7CF": "Failure skips header, control backup and publication.",
+        "02E7D1": "Increment the zero header low byte to 1. The tested high byte is already zero.",
+        "02E7D6": "Write small ID $2A.",
+        "02E7D9": "Publish $2A globally.",
+        "02E7DF": "Preserve the entire control byte at $7F:CD4B.",
+        "02E7E5": "Clear only bit 2 of $00C1.",
+        "02E7EA": "Mark the request busy by setting bit 7.",
+        "02E7F0": "Slot +$04 receives center X.",
+        "02E7F6": "Slot +$05 receives center Y.",
+        "02E7FC": "Slot +$07 receives target half-width.",
+        "02E802": "Slot +$08 receives target half-height.",
+        "02E808": "Slot +$06 receives the message byte last. This path does not initialize +$02."
+      }
+    },
+    {
+      "at": "02E80B",
+      "count": 4,
+      "m": 8,
+      "x": 16,
+      "role": "Exit shared by success and failure",
+      "notes": {
+        "02E80B": "Both paths enter with X16. SEP discards the high index bytes, leaving the low slot byte or $18 on failure.",
+        "02E80D": "A=1 and N clear.",
+        "02E80F": "Clear bit zero and set Z if and only if it was already clear. No busy-bit change here.",
+        "02E812": "M8/X8. Carry set on exhaustion, clear after skipping occupied records on success, inherited if the first was free. Do not use carry as a universal success flag."
+      }
+    },
+    {
+      "at": "2AEFC1",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Stage $0C all-clear event dispatch",
+      "notes": {
+        "2AEFC1": "Byte phase for the type 0 event.",
+        "2AEFC3": "Index three local program-bank words."
+      }
+    },
+    {
+      "at": "2AEFCC",
+      "count": 12,
+      "m": 8,
+      "x": 8,
+      "role": "All-clear request",
+      "notes": {
+        "2AEFD1": "Require player terrain bit 2.",
+        "2AEFD8": "Require all eight rematch bits.",
+        "2AEFDC": "Set phase 2 before requesting.",
+        "2AEFDE": "Request player transition.",
+        "2AEFE2": "Selector $30.",
+        "2AEFE4": "Full long call. No immediate status check."
+      }
+    },
+    {
+      "at": "2AEFE9",
+      "count": 25,
+      "m": 8,
+      "x": 8,
+      "role": "All-clear poll and common continuation",
+      "notes": {
+        "2AEFEC": "A negative flag skips the phase change but still reaches shared work.",
+        "2AEFF0": "Switch to phase four.",
+        "2AEFF2": "Increment $1F36.",
+        "2AEFF7": "Write 4 to $1FAE.",
+        "2AEFFF": "Check the low six global tick bits.",
+        "2AF027": "Return to byte A before tail service."
+      }
+    },
+    {
+      "at": "15F4AF",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Agile Flyer defeat dispatch",
+      "notes": {
+        "15F4B1": "+$02 indexes four near subroutines.",
+        "15F4B4": "Submit after the selected call."
+      }
+    },
+    {
+      "at": "15F4C0",
+      "count": 6,
+      "m": 8,
+      "x": 8,
+      "role": "Flyer setup",
+      "notes": {
+        "15F4C0": "Request common setup.",
+        "15F4C6": "Set counter to decimal 30.",
+        "15F4CA": "Select the separate decrement state."
+      }
+    },
+    {
+      "at": "15F4CD",
+      "count": 8,
+      "m": 8,
+      "x": 8,
+      "role": "Flyer dialogue",
+      "notes": {
+        "15F4CF": "Wait for zero after decrement. The thirtieth countdown visit reaches the call.",
+        "15F4D1": "Invoke common release service.",
+        "15F4D5": "Selector $38.",
+        "15F4D7": "Long call. Its flags are overwritten.",
+        "15F4DD": "Commit phase 4 regardless of capacity."
+      }
+    },
+    {
+      "at": "15F4E0",
+      "count": 7,
+      "m": 8,
+      "x": 8,
+      "role": "Flyer poll",
+      "notes": {
+        "15F4E3": "Busy holds this phase.",
+        "15F4E7": "Publish 1 to $1F5E.",
+        "15F4EC": "Continue at offset six."
+      }
+    },
+    {
+      "at": "15F4EF",
+      "count": 8,
+      "m": 8,
+      "x": 8,
+      "role": "Flyer acknowledgement",
+      "notes": {
+        "15F4F2": "Wait for negative $1F5E.",
+        "15F4F8": "Select outer phase 6 and reset nested state."
+      }
+    },
+    {
+      "at": "02D045",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "Serges Tank actor $63 defeat selector",
+      "notes": {
+        "02D047": "Dispatch by +$39.",
+        "02D04A": "Submit after the subroutine."
+      }
+    },
+    {
+      "at": "02D05B",
+      "count": 18,
+      "m": 8,
+      "x": 8,
+      "role": "Serges Tank request",
+      "notes": {
+        "02D061": "Set cursor 2.",
+        "02D063": "Common setup.",
+        "02D06C": "Seed 60 and fall through to decrement immediately.",
+        "02D070": "BPL includes zero. The 61st decrement produces $FF, 60 further visits after setup.",
+        "02D072": "Release service.",
+        "02D078": "Set cursor 4 before requesting.",
+        "02D07C": "Write 10 to $1EAA.",
+        "02D07F": "Selector $3A.",
+        "02D081": "Call with byte registers and return directly."
+      }
+    },
+    {
+      "at": "02D086",
+      "count": 5,
+      "m": 8,
+      "x": 8,
+      "role": "Serges Tank poll",
+      "notes": {
+        "02D089": "Busy waits.",
+        "02D08D": "On clear select step 6."
+      }
+    },
+    {
+      "at": "29C7AC",
+      "count": 5,
+      "m": 8,
+      "x": 8,
+      "role": "Message plus independent companion",
+      "notes": {
+        "29C7AC": "Forward selector A from one of five local callers.",
+        "29C7B2": "Replace only $0000 with companion subtype $0A.",
+        "29C7B5": "Unconditionally request a second small actor, even if dialogue allocation failed.",
+        "29C7B9": "No allocation flag consumed."
+      }
+    },
+    {
+      "at": "29BC1E",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Bank $29 selector $31",
+      "notes": {
+        "29BC1E": "Load message $31 in byte A.",
+        "29BC20": "Near call to the paired request wrapper."
+      }
+    },
+    {
+      "at": "29C243",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Bank $29 selector $32",
+      "notes": {
+        "29C243": "Load message $32 in byte A.",
+        "29C245": "Near call to the paired request wrapper."
+      }
+    },
+    {
+      "at": "29C2B7",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Bank $29 selector $33",
+      "notes": {
+        "29C2B7": "Load message $33 in byte A.",
+        "29C2B9": "Near call to the paired request wrapper."
+      }
+    },
+    {
+      "at": "29C376",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Bank $29 selector $14",
+      "notes": {
+        "29C376": "Load message $14 in byte A.",
+        "29C378": "Near call to the paired request wrapper."
+      }
+    },
+    {
+      "at": "29C53D",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Bank $29 selector $34",
+      "notes": {
+        "29C53D": "Load message $34 in byte A.",
+        "29C53F": "Near call to the paired request wrapper."
+      }
+    },
+    {
+      "at": "29C256",
+      "count": 7,
+      "m": 8,
+      "x": 8,
+      "role": "Selector $32 continuation",
+      "notes": {
+        "29C259": "Wait on bit 7.",
+        "29C25D": "Advance cursor on clear.",
+        "29C261": "Select script 3."
+      }
+    },
+    {
+      "at": "29C60D",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Companion allocator",
+      "notes": {
+        "29C60D": "Save processor status.",
+        "29C610": "Scan the same pool, returning X16."
+      }
+    },
+    {
+      "at": "29C614",
+      "count": 5,
+      "m": 8,
+      "x": 16,
+      "role": "Companion activation",
+      "notes": {
+        "29C614": "On failure restore saved status directly.",
+        "29C616": "Decrement zero to $FF. This negative header is eligible in both scans.",
+        "29C61B": "Select type 1 ID $3F.",
+        "29C61E": "Jump to shared placement."
+      }
+    },
+    {
+      "at": "29C5DA",
+      "count": 20,
+      "m": 8,
+      "x": 16,
+      "role": "Companion placement",
+      "notes": {
+        "29C5DD": "Write subtype $0A.",
+        "29C5E0": "Explicitly clear +$02.",
+        "29C5E6": "Copy low scratch $0006 into flags.",
+        "29C5EB": "Word BIT sees bit 6 of +$11.",
+        "29C5F7": "Conditionally negate horizontal offset word.",
+        "29C5FF": "Add scratch word $0002 to caller integer X.",
+        "29C608": "Likewise $0004 to Y. The request helper filled only low bytes.",
+        "29C60B": "Restore original status from either path."
+      }
+    },
+    {
+      "at": "29C60C",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Companion return",
+      "notes": {
+        "29C60C": "Return to the paired wrapper in byte mode."
+      }
+    },
+    {
+      "at": "80D008",
+      "count": 19,
+      "m": 8,
+      "x": 8,
+      "role": "Ordinary type 1 scan",
+      "notes": {
+        "80D00A": "Same base as allocator.",
+        "80D00E": "Establish M8/X8 before header and dispatch.",
+        "80D012": "Ignore empty headers.",
+        "80D018": "Double the local ID.",
+        "80D01C": "Indirect JSR reads a bank $80 word.",
+        "80D022": "Step by $20.",
+        "80D025": "Exclusive bound $1D18."
+      }
+    },
+    {
+      "at": "80D02D",
+      "count": 14,
+      "m": 8,
+      "x": 8,
+      "role": "Restricted scan admission",
+      "notes": {
+        "80D039": "Positive dialogue headers bypass logic. Negative $3F companion headers can still run.",
+        "80D043": "Same directory on this pass."
+      }
+    },
+    {
+      "at": "80F7A9",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Dialogue bridge",
+      "notes": {
+        "80F7A9": "Call $02:E50F in byte mode."
+      }
+    },
+    {
+      "at": "80F812",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Companion bridge",
+      "notes": {
+        "80F812": "Call the separate $3F service."
+      }
+    },
+    {
+      "at": "02E947",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Companion subtype",
+      "notes": {
+        "02E949": "Raw +$0B selects a word at $E94C."
+      }
+    },
+    {
+      "at": "02EACF",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Watcher wait",
+      "notes": {
+        "02EAD2": "Wait while $1F4F is nonzero. The service does not read $1F3F here."
+      }
+    },
+    {
+      "at": "02EAD5",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Watcher completion",
+      "notes": {
+        "02EAD7": "Set $1F4F to $7F on seeing zero.",
+        "02EADA": "Free the watcher."
+      }
+    },
+    {
+      "at": "04B8AC",
+      "count": 14,
+      "m": 8,
+      "x": 8,
+      "role": "Explicit bit-zero override",
+      "notes": {
+        "04B8B1": "Skip repeated request if the local control bit was set.",
+        "04B8BA": "Select action $0A.",
+        "04B8BC": "Selector $1A.",
+        "04B8C4": "Set $1F3F bit zero immediately after the request, even on failure."
+      }
+    },
+    {
+      "at": "04B8CF",
+      "count": 5,
+      "m": 8,
+      "x": 8,
+      "role": "Poll after override",
+      "notes": {
+        "04B8D2": "Wait on bit 7 despite the bit-zero override.",
+        "04B8D6": "Select action $0C on completion."
+      }
+    },
+    {
+      "at": "04BE69",
+      "count": 18,
+      "m": 8,
+      "x": 8,
+      "role": "Dynamic selector index",
+      "notes": {
+        "04BE70": "Compare the low nibble of three progression bytes against stage.",
+        "04BE73": "The first match keeps index zero.",
+        "04BE7E": "Second match uses one.",
+        "04BE89": "Third uses two.",
+        "04BE8B": "Failure returns $FF.",
+        "04BE8D": "Transfer Y to A."
+      }
+    },
+    {
+      "at": "04BB70",
+      "count": 9,
+      "m": 8,
+      "x": 8,
+      "role": "Dynamic message with override",
+      "notes": {
+        "04BB70": "Obtain the stage-match index.",
+        "04BB75": "$06:D01F indexed by X8. No local rejection of $FF.",
+        "04BB78": "Ordinary request with the loaded selector.",
+        "04BB7E": "Force bit zero on return."
+      }
+    },
+    {
+      "at": "04BB86",
+      "count": 8,
+      "m": 8,
+      "x": 8,
+      "role": "Dynamic message poll",
+      "notes": {
+        "04BB89": "Busy delays the next service.",
+        "04BB94": "Request service on clear."
+      }
+    },
+    {
+      "at": "04BAEC",
+      "count": 7,
+      "m": 8,
+      "x": 8,
+      "role": "Alternate setup request $1B",
+      "notes": {
+        "04BAEE": "Pass byte $1B to the standard entry.",
+        "04BAF4": "Restore bit zero after the callee cleared it. The actor tests it later at $02:E559."
+      }
+    },
+    {
+      "at": "04BB0E",
+      "count": 7,
+      "m": 8,
+      "x": 8,
+      "role": "Alternate setup request $1B",
+      "notes": {
+        "04BB10": "Pass byte $1B to the standard entry.",
+        "04BB16": "Restore bit zero after the callee cleared it. The actor tests it later at $02:E559."
+      }
+    },
+    {
+      "at": "299B9C",
+      "count": 5,
+      "m": 8,
+      "x": 8,
+      "role": "Alternate setup request $1E",
+      "notes": {
+        "299B9E": "Pass byte $1E to the standard entry.",
+        "299BA4": "Restore bit zero after the callee cleared it. The actor tests it later at $02:E559."
+      }
+    },
+    {
+      "at": "299DE7",
+      "count": 7,
+      "m": 8,
+      "x": 8,
+      "role": "Alternate setup request $1F",
+      "notes": {
+        "299DE9": "Pass byte $1F to the standard entry.",
+        "299DEF": "Restore bit zero after the callee cleared it. The actor tests it later at $02:E559."
+      }
+    },
+    {
+      "at": "299E09",
+      "count": 6,
+      "m": 8,
+      "x": 8,
+      "role": "Alternate setup request $1F",
+      "notes": {
+        "299E0B": "Pass byte $1F to the standard entry.",
+        "299E11": "Restore bit zero after the callee cleared it. The actor tests it later at $02:E559."
+      }
+    },
+    {
+      "at": "29A35E",
+      "count": 6,
+      "m": 8,
+      "x": 8,
+      "role": "Alternate setup request $1C",
+      "notes": {
+        "29A360": "Pass byte $1C to the standard entry.",
+        "29A366": "Restore bit zero after the callee cleared it. The actor tests it later at $02:E559."
+      }
+    },
+    {
+      "at": "29A7D7",
+      "count": 7,
+      "m": 8,
+      "x": 8,
+      "role": "Alternate setup request $1D",
+      "notes": {
+        "29A7D9": "Pass byte $1D to the standard entry.",
+        "29A7DF": "Restore bit zero after the callee cleared it. The actor tests it later at $02:E559."
+      }
+    },
+    {
+      "at": "29A876",
+      "count": 7,
+      "m": 8,
+      "x": 8,
+      "role": "Alternate setup request $39",
+      "notes": {
+        "29A87C": "Pass byte $39 to the standard entry.",
+        "29A882": "Restore bit zero after the callee cleared it. The actor tests it later at $02:E559."
+      }
+    },
+    {
+      "at": "29AE17",
+      "count": 5,
+      "m": 8,
+      "x": 8,
+      "role": "Alternate setup request $1D",
+      "notes": {
+        "29AE19": "Pass byte $1D to the standard entry.",
+        "29AE1F": "Restore bit zero after the callee cleared it. The actor tests it later at $02:E559."
+      }
+    },
+    {
+      "at": "29A889",
+      "count": 8,
+      "m": 8,
+      "x": 8,
+      "role": "Selector $39 continuation",
+      "notes": {
+        "29A88C": "Busy leaves state unchanged.",
+        "29A890": "On clear set phase eight and reset local bytes."
+      }
+    },
+    {
+      "at": "2AD8A2",
+      "count": 7,
+      "m": 8,
+      "x": 8,
+      "role": "Selector $36",
+      "notes": {
+        "2AD8A7": "Use $36.",
+        "2AD8AD": "Advance two bytes without restoring bit zero."
+      }
+    },
+    {
+      "at": "2AD8B2",
+      "count": 10,
+      "m": 8,
+      "x": 8,
+      "role": "Selector $36 wait",
+      "notes": {
+        "2AD8B5": "Wait for bit 7 to clear.",
+        "2AD8BE": "Register the next task.",
+        "2AD8C2": "Return to byte A."
+      }
+    },
+    {
+      "at": "2AE0F3",
+      "count": 5,
+      "m": 8,
+      "x": 8,
+      "role": "Selector $35",
+      "notes": {
+        "2AE0F5": "Pass $35.",
+        "2AE0FB": "Set local step 2."
+      }
+    },
+    {
+      "at": "2AE0FE",
+      "count": 15,
+      "m": 8,
+      "x": 8,
+      "role": "Selector $35 wait",
+      "notes": {
+        "2AE108": "Mouth state gates a separate tick.",
+        "2AE111": "Bit 7 delays the state change.",
+        "2AE11B": "Start 60 ticks on release."
+      }
+    },
+    {
+      "at": "29B468",
+      "count": 13,
+      "m": 8,
+      "x": 8,
+      "role": "Prefilled capsule dialogue",
+      "notes": {
+        "29B46A": "Duplicate the standard center and extents in scratch.",
+        "29B47C": "Select by stage.",
+        "29B47F": "Read $06:DA94,X.",
+        "29B482": "Supply the message in $0008 instead of A at the public entry.",
+        "29B485": "Call directly into the allocator at $02:E7CB."
+      }
+    },
+    {
+      "at": "29B48A",
+      "count": 12,
+      "m": 8,
+      "x": 8,
+      "role": "Capsule visible signal",
+      "notes": {
+        "29B48C": "A nonzero nested step polls printing instead.",
+        "29B491": "Wait for $1F50 to become nonzero.",
+        "29B499": "Set speaking substate.",
+        "29B4A4": "Save current $1F51."
+      }
+    },
+    {
+      "at": "29B4A9",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Capsule wait return",
+      "notes": {
+        "29B4A9": "No visible message yet."
+      }
+    },
+    {
+      "at": "29B4AA",
+      "count": 6,
+      "m": 8,
+      "x": 8,
+      "role": "Capsule busy flag",
+      "notes": {
+        "29B4AD": "Negative keeps the speaking path.",
+        "29B4B1": "Clear permits dematerialization."
+      }
+    },
+    {
+      "at": "29B4B6",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Capsule task test",
+      "notes": {
+        "29B4B9": "$0060 is separate from bit 7. Zero skips dialogue advancement.",
+        "29B4BB": "Read mouth state while active."
+      }
+    },
+    {
+      "at": "2AF4CE",
+      "count": 10,
+      "m": 8,
+      "x": 8,
+      "role": "Alternate center and extents",
+      "notes": {
+        "2AF4CE": "Store caller selector in $0008.",
+        "2AF4D3": "Center X $7F.",
+        "2AF4D8": "Center Y $C4.",
+        "2AF4DD": "Target half-width $80.",
+        "2AF4E2": "Target half-height $1C.",
+        "2AF4E5": "Tail-call the prefilled entry so RTL returns directly to the initial caller."
+      }
+    },
+    {
+      "at": "008908",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Scripted opening request $00",
+      "notes": {
+        "00890A": "Supply $00 to the alternate window wrapper."
+      }
+    },
+    {
+      "at": "0089B9",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Scripted opening request $01",
+      "notes": {
+        "0089BB": "Supply $01 to the alternate window wrapper."
+      }
+    },
+    {
+      "at": "0089E5",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Scripted opening request $0F",
+      "notes": {
+        "0089E7": "Supply $0F to the alternate window wrapper."
+      }
+    },
+    {
+      "at": "02E50F",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Window entry",
+      "notes": {
+        "02E511": "Zero phase dispatches setup.",
+        "02E513": "Nonzero jumps to the active dispatcher."
+      }
+    },
+    {
+      "at": "02E516",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Setup selection",
+      "notes": {
+        "02E518": "+$02 indexes three word targets."
+      }
+    },
+    {
+      "at": "02E521",
+      "count": 7,
+      "m": 8,
+      "x": 8,
+      "role": "First resource gate",
+      "notes": {
+        "02E524": "Wait for $1F38 zero.",
+        "02E528": "Advance before making the request.",
+        "02E52C": "Request index $0E."
+      }
+    },
+    {
+      "at": "02E531",
+      "count": 15,
+      "m": 8,
+      "x": 8,
+      "role": "Second resource gate",
+      "notes": {
+        "02E534": "Wait for $1F38 again.",
+        "02E538": "Select final initialization.",
+        "02E53C": "Set shadow bit 2.",
+        "02E54B": "Back up 32 bytes from $00:0300 to $7F:BC00.",
+        "02E54E": "Restore DB and narrow both widths."
+      }
+    },
+    {
+      "at": "02E552",
+      "count": 10,
+      "m": 8,
+      "x": 8,
+      "role": "Setup variant selection",
+      "notes": {
+        "02E552": "Change phase to active and reset substate.",
+        "02E559": "Shift global bit zero into carry.",
+        "02E55A": "Set selects the alternate branch.",
+        "02E55E": "Clear requests resource $011C with Y16.",
+        "02E565": "Restore byte indices."
+      }
+    },
+    {
+      "at": "02E569",
+      "count": 46,
+      "m": 8,
+      "x": 8,
+      "role": "Initialize window controls",
+      "notes": {
+        "02E569": "Alternate branch writes four words to the working buffer.",
+        "02E57A": "Signal a pending update.",
+        "02E582": "Save control shadows.",
+        "02E588": "Set bit 2 of $00C1 after the earlier clear.",
+        "02E5CD": "Test stage zero or stage five checkpoint six.",
+        "02E5D0": "Ordinary path starts with zero extents.",
+        "02E5D4": "Special path starts fully expanded."
+      }
+    },
+    {
+      "at": "02E5DC",
+      "count": 15,
+      "m": 8,
+      "x": 8,
+      "role": "Shared preparation and first mask",
+      "notes": {
+        "02E5DC": "Clear both extents on the ordinary route.",
+        "02E5E0": "Clear weapon records and reset player counters.",
+        "02E5E6": "Publish $7F at $1F45.",
+        "02E5F5": "Copy 14 control bytes to $00:08D1.",
+        "02E5FB": "Initialize the mask runs."
+      }
+    },
+    {
+      "at": "02E5FF",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Active selection",
+      "notes": {
+        "02E601": "+$02 now indexes four active word targets."
+      }
+    },
+    {
+      "at": "02E60C",
+      "count": 19,
+      "m": 8,
+      "x": 8,
+      "role": "Expand and submit",
+      "notes": {
+        "02E60C": "Clear changed-axis count.",
+        "02E613": "Equal width skips an increment.",
+        "02E618": "Increment width and its change count.",
+        "02E61E": "Do the same independently for height.",
+        "02E628": "Any change defers launch. Even the final growth tick only redraws.",
+        "02E62A": "Load selector saved in +$06.",
+        "02E62C": "Queue the text task on the first unchanged opening tick, ordinarily visit 89.",
+        "02E632": "Select wait.",
+        "02E634": "Refresh mask."
+      }
+    },
+    {
+      "at": "02E638",
+      "count": 5,
+      "m": 8,
+      "x": 8,
+      "role": "Task wait",
+      "notes": {
+        "02E63B": "Low task byte nonzero holds here.",
+        "02E63F": "Select closing, without decrementing extents this visit."
+      }
+    },
+    {
+      "at": "02E642",
+      "count": 45,
+      "m": 8,
+      "x": 8,
+      "role": "Close and release the busy flag",
+      "notes": {
+        "02E645": "Special route bypasses both decrements.",
+        "02E647": "Ordinary route counts axes that started nonzero.",
+        "02E651": "Decrement width.",
+        "02E65A": "Decrement height.",
+        "02E661": "Only a change count of exactly one goes to the release test. Ordinary visit 49 changes (40,0) to (39,0).",
+        "02E666": "Nonzero resource status postpones release after the decrement.",
+        "02E66A": "Select cleanup before clearing busy.",
+        "02E66E": "Clear bit 7 with no change to bit zero.",
+        "02E676": "Alternate predicate excludes stage zero.",
+        "02E679": "Stage five checkpoint six skips the rest.",
+        "02E683": "Stage zero skips the final resets.",
+        "02E6A5": "Ordinary close clears $1F4F and $1F45.",
+        "02E6AB": "Disable both control channels."
+      }
+    },
+    {
+      "at": "02E6B2",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Closing exits",
+      "notes": {
+        "02E6B2": "Zero or two changes refresh the mask.",
+        "02E6B5": "A blocked release returns here without refreshing."
+      }
+    },
+    {
+      "at": "02E6B6",
+      "count": 16,
+      "m": 8,
+      "x": 8,
+      "role": "Cleanup on the next eligible visit",
+      "notes": {
+        "02E6B9": "Special path skips restoration and goes directly to slot release.",
+        "02E6BD": "Clear bit 2 temporarily.",
+        "02E6CF": "Restore 32 working bytes from $7F:BC00.",
+        "02E6D5": "Request an update.",
+        "02E6D8": "Restore controls including original $00C1.",
+        "02E6DC": "Retire the controller after busy has already cleared."
+      }
+    },
+    {
+      "at": "02E813",
+      "count": 7,
+      "m": 8,
+      "x": 8,
+      "role": "Special-stage predicate",
+      "notes": {
+        "02E816": "Stage zero returns Z set directly.",
+        "02E81A": "Any other stage except five returns Z clear.",
+        "02E81F": "Stage five returns Z set only for checkpoint six."
+      }
+    },
+    {
+      "at": "02E822",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Narrower predicate",
+      "notes": {
+        "02E825": "Branch to the compare, skipping stage-zero acceptance."
+      }
+    },
+    {
+      "at": "00DB5C",
+      "count": 6,
+      "m": 8,
+      "x": 8,
+      "role": "Controller or companion release",
+      "notes": {
+        "00DB5E": "Clear the header and +$02 word for reuse.",
+        "00DB62": "Also clear +$0E word."
+      }
+    },
+    {
+      "at": "02E6E0",
+      "count": 95,
+      "m": 8,
+      "x": 8,
+      "role": "Compute mask runs from current extents",
+      "notes": {
+        "02E6E2": "Center Y minus half-height gives the top run.",
+        "02E6E9": "Byte counts at least $80 call the split helper.",
+        "02E6FF": "Double half-height for the center run.",
+        "02E712": "Subtract current half-width from center X.",
+        "02E716": "Negative left endpoint becomes zero.",
+        "02E723": "Bottom run is 224 minus center Y minus half-height.",
+        "02E73B": "Terminate the first run list.",
+        "02E745": "Store $0902 plus X as a word at $08DB.",
+        "02E74D": "Compute the corresponding top run for the other edge.",
+        "02E765": "Double height again.",
+        "02E776": "Add half-width to center X.",
+        "02E77A": "If bit 7 is clear replace this result with $FF.",
+        "02E79D": "Terminate the second list."
+      }
+    },
+    {
+      "at": "02E7A1",
+      "count": 11,
+      "m": 8,
+      "x": 8,
+      "role": "Split an oversized run",
+      "notes": {
+        "02E7A1": "Preserve the byte count.",
+        "02E7A4": "Emit a 127-count entry.",
+        "02E7AA": "Companion byte is supplied in absolute scratch $0000.",
+        "02E7AE": "Advance X by two and restore count.",
+        "02E7B1": "Return the remaining count minus 127 accounted for by the first entry."
+      }
+    },
+    {
+      "at": "00EA07",
+      "count": 21,
+      "m": 8,
+      "x": 8,
+      "role": "Queue the text task",
+      "notes": {
+        "00EA0D": "Save selector in $1F46.",
+        "00EA18": "Set $1F47 to 1 and $1F48 to 2.",
+        "00EA25": "Switch D to zero.",
+        "00EA28": "Store $30 to the task status byte provisionally.",
+        "00EA2B": "Load the task entry word.",
+        "00EA2E": "X=$30 selects record $0060.",
+        "00EA32": "Restore saved byte context."
+      }
+    },
+    {
+      "at": "00EA33",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Return to the window",
+      "notes": {
+        "00EA33": "Restore Y and X before RTL."
+      }
+    },
+    {
+      "at": "0081A0",
+      "count": 6,
+      "m": 16,
+      "x": 8,
+      "role": "Scheduler registration",
+      "notes": {
+        "0081A3": "Write entry at $0032+X, here $0062.",
+        "0081A8": "Store $0101 at $0030+X, replacing the provisional byte.",
+        "0081AA": "Restore caller status."
+      }
+    },
+    {
+      "at": "0081AB",
+      "count": 1,
+      "m": 16,
+      "x": 8,
+      "role": "Scheduler registration return",
+      "notes": {
+        "0081AB": "Word A and byte indices for this caller."
+      }
+    },
+    {
+      "at": "00E6B3",
+      "count": 18,
+      "m": 8,
+      "x": 8,
+      "role": "Task selector consumption",
+      "notes": {
+        "00E6B3": "Set both widths to eight bits.",
+        "00E6BB": "A negative selector bypasses the resource request.",
+        "00E6C2": "Yield through the scheduler.",
+        "00E6D0": "Low six bits select the message.",
+        "00E6D2": "Double for a word table.",
+        "00E6D6": "Fetch the selected program word. No message data is reproduced."
+      }
+    },
+    {
+      "at": "08DF21",
+      "count": 47,
+      "m": 8,
+      "x": 8,
+      "role": "Window setup affects actors outside the window",
+      "notes": {
+        "08DF23": "Iterate nine weapon slots.",
+        "08DF26": "Clear headers, nested state and visibility words.",
+        "08DF38": "End before $1318.",
+        "08DF3A": "Iterate the $0B48 pool separately.",
+        "08DF46": "Preserve type 1 in this second pool.",
+        "08DF54": "Stop before $0CC8.",
+        "08DF59": "Restore both byte widths.",
+        "08DF5F": "Set D to player $09D8.",
+        "08DF67": "Restore shot limit from selection.",
+        "08DF6B": "Clear active shot count.",
+        "08DF75": "Clear global $1F45 before $02:E5E6 overwrites it.",
+        "08DF85": "Restore caller D."
+      }
+    },
+    {
+      "at": "08A4DF",
+      "count": 23,
+      "m": 8,
+      "x": 8,
+      "role": "Save additional control bytes",
+      "notes": {
+        "08A4E2": "Backup area starts at $7F:CD40.",
+        "08A4F7": "Preserve $00C2 separately. $00C1 was already saved on allocation.",
+        "08A528": "Save final control shadow."
+      }
+    },
+    {
+      "at": "08A52D",
+      "count": 27,
+      "m": 8,
+      "x": 8,
+      "role": "Restore controls",
+      "notes": {
+        "08A531": "Restore $00C8 and related controls.",
+        "08A565": "Reload the saved $00C1 from the allocation path.",
+        "08A569": "Restore the full original control byte.",
+        "08A57A": "Restore the primary control register.",
+        "08A584": "Restore the final register."
+      }
+    },
+    {
+      "at": "008139",
+      "count": 8,
+      "m": 8,
+      "x": 8,
+      "role": "Start a registered task",
+      "notes": {
+        "008139": "Store selected slot offset.",
+        "00813D": "Mark state three.",
+        "008144": "Use the initialized stack.",
+        "008145": "Same-bank indexed jump through $0032 plus offset, hence $0062 for this task."
+      }
+    }
+  ],
+  "fields": [
+    {
+      "base": "Small actor $2A direct page",
+      "offset": "+$00",
+      "size": 1,
+      "meaning": "Header low byte. Incremented to 1 on allocation, unlike $3F companion $FF.",
+      "refs": [
+        "02E7D1",
+        "80D010",
+        "80D039",
+        "00DB5E"
+      ]
+    },
+    {
+      "base": "Small actor $2A direct page",
+      "offset": "+$01",
+      "size": 1,
+      "meaning": "High byte of the tested header. Zero selects initialization, then increments once to activate.",
+      "refs": [
+        "00DA9C",
+        "02E50F",
+        "02E552"
+      ]
+    },
+    {
+      "base": "Small actor $2A direct page",
+      "offset": "+$02",
+      "size": 1,
+      "meaning": "Unscaled even offset into setup or active table. Relies on zero from slot initialization or prior release.",
+      "refs": [
+        "02E516",
+        "02E528",
+        "02E554",
+        "02E5FF",
+        "02E632",
+        "02E63F",
+        "02E66A",
+        "00DB60"
+      ]
+    },
+    {
+      "base": "Small actor $2A direct page",
+      "offset": "+$04",
+      "size": 1,
+      "meaning": "Horizontal window center, $80 standard or $7F for opening sequence.",
+      "refs": [
+        "02E7F0",
+        "02E70F",
+        "02E773"
+      ]
+    },
+    {
+      "base": "Small actor $2A direct page",
+      "offset": "+$05",
+      "size": 1,
+      "meaning": "Vertical center, $50 standard or $C4 for opening sequence.",
+      "refs": [
+        "02E7F6",
+        "02E6E2",
+        "02E720"
+      ]
+    },
+    {
+      "base": "Small actor $2A direct page",
+      "offset": "+$06",
+      "size": 1,
+      "meaning": "Caller selector byte submitted to the separate text task.",
+      "refs": [
+        "02E808",
+        "02E62A",
+        "00EA0D"
+      ]
+    },
+    {
+      "base": "Small actor $2A direct page",
+      "offset": "+$07",
+      "size": 1,
+      "meaning": "Target half-width. The standard entry supplies 88, alternate opening 128.",
+      "refs": [
+        "02E7FC",
+        "02E5D2",
+        "02E60F"
+      ]
+    },
+    {
+      "base": "Small actor $2A direct page",
+      "offset": "+$08",
+      "size": 1,
+      "meaning": "Target half-height. Standard 48, alternate opening 28.",
+      "refs": [
+        "02E802",
+        "02E5D6",
+        "02E61A"
+      ]
+    },
+    {
+      "base": "Small actor $2A direct page",
+      "offset": "+$0A",
+      "size": 1,
+      "meaning": "Small ID $2A, doubled to index $F653.",
+      "refs": [
+        "02E7D6",
+        "80D018"
+      ]
+    },
+    {
+      "base": "Small actor $2A direct page",
+      "offset": "+$1A",
+      "size": 1,
+      "meaning": "Current half-width, increased on opening and decreased before the closing predicate.",
+      "refs": [
+        "02E5D4",
+        "02E5DC",
+        "02E618",
+        "02E651",
+        "02E712"
+      ]
+    },
+    {
+      "base": "Small actor $2A direct page",
+      "offset": "+$1B",
+      "size": 1,
+      "meaning": "Current half-height modified independently of width.",
+      "refs": [
+        "02E5D8",
+        "02E5DE",
+        "02E623",
+        "02E65A",
+        "02E6E5"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$0000",
+      "size": 1,
+      "meaning": "Only the low byte receives center X. Reused as axis count and as companion subtype.",
+      "refs": [
+        "02E7B9",
+        "02E7ED",
+        "02E60C",
+        "02E647",
+        "29C7B2",
+        "29C5DA"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$0002",
+      "size": 1,
+      "meaning": "Center Y. The companion code reads a word from this address, including the untouched adjacent byte.",
+      "refs": [
+        "02E7BE",
+        "02E7F3",
+        "29C5FC"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$0004",
+      "size": 1,
+      "meaning": "Target half-width byte. Companion placement later adds a full word from here.",
+      "refs": [
+        "02E7C3",
+        "02E7F9",
+        "29C605"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$0006",
+      "size": 1,
+      "meaning": "Target half-height byte, later also the low companion flags input.",
+      "refs": [
+        "02E7C8",
+        "02E7FF",
+        "29C5E3"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$0008",
+      "size": 1,
+      "meaning": "Message byte preserved across the pool scan. The prefilled variant must establish it itself.",
+      "refs": [
+        "02E7B4",
+        "02E805",
+        "29B482",
+        "2AF4CE"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$0060",
+      "size": 1,
+      "meaning": "Task record at offset $30 from $0030. Low byte nonzero holds the actor in its task wait.",
+      "refs": [
+        "00EA28",
+        "0081A8",
+        "02E638",
+        "29B4B6"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$00C1",
+      "size": 1,
+      "meaning": "Bit 2 cleared on successful allocation then enabled by setup. Ordinary cleanup restores the original byte.",
+      "refs": [
+        "02E7DC",
+        "02E7E5",
+        "02E588",
+        "02E6BD",
+        "08A569"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$1F38",
+      "size": 1,
+      "meaning": "Resource gate consulted twice during initial setup and at close admission.",
+      "refs": [
+        "02E521",
+        "02E531",
+        "02E663"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$1F3F",
+      "size": 1,
+      "meaning": "Bit 7 busy. Bit 0 selects alternate setup. Allocation clears bit 0 even when it cannot allocate, but only sets bit 7 on success.",
+      "refs": [
+        "02E7EA",
+        "02E80F",
+        "04B8C4",
+        "02E556",
+        "02E66E",
+        "15F4E0",
+        "02D086",
+        "2AEFE9"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$1F45",
+      "size": 1,
+      "meaning": "Set to $7F during setup after the shared weapon reset and zeroed in ordinary close.",
+      "refs": [
+        "08DF75",
+        "02E5E6",
+        "02E6A8"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$1F46",
+      "size": 1,
+      "meaning": "Selector passed to text task, low six bits index a word directory.",
+      "refs": [
+        "00EA0D",
+        "00E6CD",
+        "00E6D0"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$1F4F",
+      "size": 1,
+      "meaning": "Slot publication and completion byte. $2A on success, zero on ordinary close, $7F on the paired watcher completion.",
+      "refs": [
+        "02E7D9",
+        "02E6A5",
+        "02EACF",
+        "02EAD7"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$1F50",
+      "size": 1,
+      "meaning": "Separate visible signal tested by the capsule owner.",
+      "refs": [
+        "29B48E",
+        "2AE103"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$1F51",
+      "size": 1,
+      "meaning": "Mouth signal sampled independently of the busy flag.",
+      "refs": [
+        "29B4A1",
+        "2AE0FE"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$1FAD",
+      "size": 1,
+      "meaning": "Stage number used by the predicates and the capsule selector.",
+      "refs": [
+        "02E813",
+        "02E822",
+        "29B47C"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$1FB4",
+      "size": 1,
+      "meaning": "Checkpoint, compared to six only on stage five.",
+      "refs": [
+        "02E81C",
+        "02E81F"
+      ]
+    },
+    {
+      "base": "WRAM",
+      "offset": "$7F:CD4B",
+      "size": 1,
+      "meaning": "Full control shadow copied from $00C1 before the temporary clear. Single global backup, not per slot.",
+      "refs": [
+        "02E7DF",
+        "08A565"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$0062",
+      "size": 2,
+      "meaning": "Task start address written under D=0. $0032 plus X=$30.",
+      "refs": [
+        "00EA2B",
+        "0081A3",
+        "008145"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$1FD6",
+      "size": 3,
+      "meaning": "Three progression low nibbles tested against the current stage to choose the additional dynamic caller argument.",
+      "refs": [
+        "04BE6B",
+        "04BE76",
+        "04BE81"
+      ]
+    },
+    {
+      "base": "ROM DB $06",
+      "offset": "$D01F",
+      "size": 3,
+      "meaning": "The three successful match indexes return selectors $2F, $2D and $2E. The failed-match $FF result has no local guard here.",
+      "refs": [
+        "04BB75",
+        "04BE8B"
+      ]
+    },
+    {
+      "base": "ROM DB $06",
+      "offset": "$DA94",
+      "size": 13,
+      "meaning": "Stage-indexed bytes. Stages 1, 6, 7, 8 and 11 yield $0D, $0C, $0B, $0E and $19 respectively.",
+      "refs": [
+        "29B47C",
+        "29B47F"
+      ]
+    },
+    {
+      "base": "Type $3F companion DP",
+      "offset": "+$0B",
+      "size": 1,
+      "meaning": "Subtype $0A dispatches to the $1F4F watcher.",
+      "refs": [
+        "29C5DD",
+        "02E947"
+      ]
+    },
+    {
+      "base": "Type $63 actor DP",
+      "offset": "+$39",
+      "size": 1,
+      "meaning": "Serges Tank defeat cursor selects request at two, poll at four.",
+      "refs": [
+        "02D045",
+        "02D061",
+        "02D078",
+        "02D08D"
+      ]
+    },
+    {
+      "base": "Type $59 actor DP",
+      "offset": "+$02",
+      "size": 1,
+      "meaning": "Agile Flyer defeat cursor selects request at two and poll at four.",
+      "refs": [
+        "15F4AF",
+        "15F4CA",
+        "15F4DD",
+        "15F4EC"
+      ]
+    },
+    {
+      "base": "Type 0 event $0E DP",
+      "offset": "+$01",
+      "size": 1,
+      "meaning": "All-clear event enters 2 before requesting and 4 when busy clears.",
+      "refs": [
+        "2AEFC1",
+        "2AEFDC",
+        "2AEFF0"
+      ]
+    }
+  ],
+  "pointers": [
+    {
+      "at": "2AEFC6",
+      "width": 2,
+      "bank": "2A",
+      "target": "2AEFCC",
+      "use": "2AEFC3",
+      "meaning": "All-clear phase byte index $00 in program bank."
+    },
+    {
+      "at": "2AEFC8",
+      "width": 2,
+      "bank": "2A",
+      "target": "2AEFE9",
+      "use": "2AEFC3",
+      "meaning": "All-clear phase byte index $02 in program bank."
+    },
+    {
+      "at": "2AEFCA",
+      "width": 2,
+      "bank": "2A",
+      "target": "2AEFFA",
+      "use": "2AEFC3",
+      "meaning": "All-clear phase byte index $04 in program bank."
+    },
+    {
+      "at": "15F4B8",
+      "width": 2,
+      "bank": "15",
+      "target": "15F4C0",
+      "use": "15F4B1",
+      "meaning": "Agile Flyer defeat byte index $00 in program bank."
+    },
+    {
+      "at": "15F4BA",
+      "width": 2,
+      "bank": "15",
+      "target": "15F4CD",
+      "use": "15F4B1",
+      "meaning": "Agile Flyer defeat byte index $02 in program bank."
+    },
+    {
+      "at": "15F4BC",
+      "width": 2,
+      "bank": "15",
+      "target": "15F4E0",
+      "use": "15F4B1",
+      "meaning": "Agile Flyer defeat byte index $04 in program bank."
+    },
+    {
+      "at": "15F4BE",
+      "width": 2,
+      "bank": "15",
+      "target": "15F4EF",
+      "use": "15F4B1",
+      "meaning": "Agile Flyer defeat byte index $06 in program bank."
+    },
+    {
+      "at": "02D04F",
+      "width": 2,
+      "bank": "02",
+      "target": "02D05B",
+      "use": "02D047",
+      "meaning": "Actor $63 defeat byte index $00 in program bank."
+    },
+    {
+      "at": "02D051",
+      "width": 2,
+      "bank": "02",
+      "target": "02D06E",
+      "use": "02D047",
+      "meaning": "Actor $63 defeat byte index $02 in program bank."
+    },
+    {
+      "at": "02D053",
+      "width": 2,
+      "bank": "02",
+      "target": "02D086",
+      "use": "02D047",
+      "meaning": "Actor $63 defeat byte index $04 in program bank."
+    },
+    {
+      "at": "02D055",
+      "width": 2,
+      "bank": "02",
+      "target": "02D090",
+      "use": "02D047",
+      "meaning": "Actor $63 defeat byte index $06 in program bank."
+    },
+    {
+      "at": "02D057",
+      "width": 2,
+      "bank": "02",
+      "target": "02D0D1",
+      "use": "02D047",
+      "meaning": "Actor $63 defeat byte index $08 in program bank."
+    },
+    {
+      "at": "02D059",
+      "width": 2,
+      "bank": "02",
+      "target": "02D0F0",
+      "use": "02D047",
+      "meaning": "Actor $63 defeat byte index $0A in program bank."
+    },
+    {
+      "at": "29BC21",
+      "width": 2,
+      "bank": "29",
+      "target": "29C7AC",
+      "use": "29BC20",
+      "meaning": "Pass selector $31 to the paired wrapper."
+    },
+    {
+      "at": "29C246",
+      "width": 2,
+      "bank": "29",
+      "target": "29C7AC",
+      "use": "29C245",
+      "meaning": "Pass selector $32 to the paired wrapper."
+    },
+    {
+      "at": "29C2BA",
+      "width": 2,
+      "bank": "29",
+      "target": "29C7AC",
+      "use": "29C2B9",
+      "meaning": "Pass selector $33 to the paired wrapper."
+    },
+    {
+      "at": "29C379",
+      "width": 2,
+      "bank": "29",
+      "target": "29C7AC",
+      "use": "29C378",
+      "meaning": "Pass selector $14 to the paired wrapper."
+    },
+    {
+      "at": "29C540",
+      "width": 2,
+      "bank": "29",
+      "target": "29C7AC",
+      "use": "29C53F",
+      "meaning": "Pass selector $34 to the paired wrapper."
+    },
+    {
+      "at": "80F6A7",
+      "width": 2,
+      "bank": "80",
+      "target": "80F7A9",
+      "use": "80D01C",
+      "meaning": "ID $2A at $F653 plus $54."
+    },
+    {
+      "at": "80F6D1",
+      "width": 2,
+      "bank": "80",
+      "target": "80F812",
+      "use": "80D01C",
+      "meaning": "Companion ID $3F at $F653 plus $7E."
+    },
+    {
+      "at": "02E956",
+      "width": 2,
+      "bank": "02",
+      "target": "02EACF",
+      "use": "02E949",
+      "meaning": "Subtype $0A selects the global watcher."
+    },
+    {
+      "at": "02E51B",
+      "width": 2,
+      "bank": "02",
+      "target": "02E521",
+      "use": "02E518",
+      "meaning": "Setup offset byte index $00 in program bank."
+    },
+    {
+      "at": "02E51D",
+      "width": 2,
+      "bank": "02",
+      "target": "02E531",
+      "use": "02E518",
+      "meaning": "Setup offset byte index $02 in program bank."
+    },
+    {
+      "at": "02E51F",
+      "width": 2,
+      "bank": "02",
+      "target": "02E552",
+      "use": "02E518",
+      "meaning": "Setup offset byte index $04 in program bank."
+    },
+    {
+      "at": "02E604",
+      "width": 2,
+      "bank": "02",
+      "target": "02E60C",
+      "use": "02E601",
+      "meaning": "Active offset byte index $00 in program bank."
+    },
+    {
+      "at": "02E606",
+      "width": 2,
+      "bank": "02",
+      "target": "02E638",
+      "use": "02E601",
+      "meaning": "Active offset byte index $02 in program bank."
+    },
+    {
+      "at": "02E608",
+      "width": 2,
+      "bank": "02",
+      "target": "02E642",
+      "use": "02E601",
+      "meaning": "Active offset byte index $04 in program bank."
+    },
+    {
+      "at": "02E60A",
+      "width": 2,
+      "bank": "02",
+      "target": "02E6B6",
+      "use": "02E601",
+      "meaning": "Active offset byte index $06 in program bank."
+    },
+    {
+      "at": "00EA2C",
+      "width": 2,
+      "bank": "00",
+      "target": "00E6B3",
+      "use": "00EA2B",
+      "meaning": "Immediate task address word placed into record $0062. The bank-zero scheduler uses the same-bank address."
+    },
+    {
+      "at": "02E514",
+      "width": 2,
+      "bank": "02",
+      "target": "02E5FF",
+      "use": "02E513",
+      "meaning": "Enter active dispatch."
+    },
+    {
+      "at": "02E5CE",
+      "width": 2,
+      "bank": "02",
+      "target": "02E813",
+      "use": "02E5CD",
+      "meaning": "Check pre-opened geometry."
+    },
+    {
+      "at": "02E643",
+      "width": 2,
+      "bank": "02",
+      "target": "02E813",
+      "use": "02E642",
+      "meaning": "Check abbreviated close."
+    },
+    {
+      "at": "02E677",
+      "width": 2,
+      "bank": "02",
+      "target": "02E822",
+      "use": "02E676",
+      "meaning": "Check only stage five point six."
+    },
+    {
+      "at": "02E681",
+      "width": 2,
+      "bank": "02",
+      "target": "02E813",
+      "use": "02E680",
+      "meaning": "Check full restore exception."
+    },
+    {
+      "at": "02E6B7",
+      "width": 2,
+      "bank": "02",
+      "target": "02E813",
+      "use": "02E6B6",
+      "meaning": "Check cleanup exception."
+    },
+    {
+      "at": "02E5FC",
+      "width": 2,
+      "bank": "02",
+      "target": "02E6E0",
+      "use": "02E5FB",
+      "meaning": "Setup mask."
+    },
+    {
+      "at": "02E635",
+      "width": 2,
+      "bank": "02",
+      "target": "02E6E0",
+      "use": "02E634",
+      "meaning": "Opening mask."
+    },
+    {
+      "at": "02E6B3",
+      "width": 2,
+      "bank": "02",
+      "target": "02E6E0",
+      "use": "02E6B2",
+      "meaning": "Closing mask."
+    },
+    {
+      "at": "00EA2F",
+      "width": 2,
+      "bank": "00",
+      "target": "0081A0",
+      "use": "00EA2E",
+      "meaning": "Register text task."
+    },
+    {
+      "at": "02E6F1",
+      "width": 2,
+      "bank": "02",
+      "target": "02E7A1",
+      "use": "02E6F0",
+      "meaning": "Split a run of at least 128 into an initial 127 and the residual count."
+    },
+    {
+      "at": "02E70A",
+      "width": 2,
+      "bank": "02",
+      "target": "02E7A1",
+      "use": "02E709",
+      "meaning": "Split a run of at least 128 into an initial 127 and the residual count."
+    },
+    {
+      "at": "02E72F",
+      "width": 2,
+      "bank": "02",
+      "target": "02E7A1",
+      "use": "02E72E",
+      "meaning": "Split a run of at least 128 into an initial 127 and the residual count."
+    },
+    {
+      "at": "02E757",
+      "width": 2,
+      "bank": "02",
+      "target": "02E7A1",
+      "use": "02E756",
+      "meaning": "Split a run of at least 128 into an initial 127 and the residual count."
+    },
+    {
+      "at": "02E76E",
+      "width": 2,
+      "bank": "02",
+      "target": "02E7A1",
+      "use": "02E76D",
+      "meaning": "Split a run of at least 128 into an initial 127 and the residual count."
+    },
+    {
+      "at": "02E791",
+      "width": 2,
+      "bank": "02",
+      "target": "02E7A1",
+      "use": "02E790",
+      "meaning": "Split a run of at least 128 into an initial 127 and the residual count."
+    },
+    {
+      "at": "02E7CC",
+      "width": 3,
+      "bank": "00",
+      "target": "00DA97",
+      "use": "02E7CB",
+      "meaning": "Shared prefilled request / JSL operand."
+    },
+    {
+      "at": "2AEFDF",
+      "width": 3,
+      "bank": "08",
+      "target": "08DCDD",
+      "use": "2AEFDE",
+      "meaning": "All-clear request / JSL operand."
+    },
+    {
+      "at": "2AEFE5",
+      "width": 3,
+      "bank": "02",
+      "target": "02E7B4",
+      "use": "2AEFE4",
+      "meaning": "All-clear request / JSL operand."
+    },
+    {
+      "at": "2AF004",
+      "width": 3,
+      "bank": "08",
+      "target": "08DFA9",
+      "use": "2AF003",
+      "meaning": "All-clear poll and common continuation / JSL operand."
+    },
+    {
+      "at": "2AF02A",
+      "width": 3,
+      "bank": "08",
+      "target": "08E10B",
+      "use": "2AF029",
+      "meaning": "All-clear poll and common continuation / JML operand."
+    },
+    {
+      "at": "15F4B5",
+      "width": 3,
+      "bank": "00",
+      "target": "00E26D",
+      "use": "15F4B4",
+      "meaning": "Agile Flyer defeat dispatch / JML operand."
+    },
+    {
+      "at": "15F4C1",
+      "width": 3,
+      "bank": "2A",
+      "target": "2AC082",
+      "use": "15F4C0",
+      "meaning": "Flyer setup / JSL operand."
+    },
+    {
+      "at": "15F4D2",
+      "width": 3,
+      "bank": "2A",
+      "target": "2AC0AE",
+      "use": "15F4D1",
+      "meaning": "Flyer dialogue / JSL operand."
+    },
+    {
+      "at": "15F4D8",
+      "width": 3,
+      "bank": "02",
+      "target": "02E7B4",
+      "use": "15F4D7",
+      "meaning": "Flyer dialogue / JSL operand."
+    },
+    {
+      "at": "02D04B",
+      "width": 3,
+      "bank": "00",
+      "target": "00D859",
+      "use": "02D04A",
+      "meaning": "Serges Tank actor $63 defeat selector / JSL operand."
+    },
+    {
+      "at": "02D064",
+      "width": 3,
+      "bank": "2A",
+      "target": "2AC082",
+      "use": "02D063",
+      "meaning": "Serges Tank request / JSL operand."
+    },
+    {
+      "at": "02D073",
+      "width": 3,
+      "bank": "2A",
+      "target": "2AC0AE",
+      "use": "02D072",
+      "meaning": "Serges Tank request / JSL operand."
+    },
+    {
+      "at": "02D082",
+      "width": 3,
+      "bank": "02",
+      "target": "02E7B4",
+      "use": "02D081",
+      "meaning": "Serges Tank request / JSL operand."
+    },
+    {
+      "at": "29C7AD",
+      "width": 3,
+      "bank": "02",
+      "target": "02E7B4",
+      "use": "29C7AC",
+      "meaning": "Message plus independent companion / JSL operand."
+    },
+    {
+      "at": "29C7B6",
+      "width": 3,
+      "bank": "29",
+      "target": "29C60D",
+      "use": "29C7B5",
+      "meaning": "Message plus independent companion / JSL operand."
+    },
+    {
+      "at": "29C262",
+      "width": 3,
+      "bank": "08",
+      "target": "08C690",
+      "use": "29C261",
+      "meaning": "Selector $32 continuation / JSL operand."
+    },
+    {
+      "at": "29C611",
+      "width": 3,
+      "bank": "00",
+      "target": "00DA97",
+      "use": "29C610",
+      "meaning": "Companion allocator / JSL operand."
+    },
+    {
+      "at": "80F7AA",
+      "width": 3,
+      "bank": "02",
+      "target": "02E50F",
+      "use": "80F7A9",
+      "meaning": "Dialogue bridge / JSL operand."
+    },
+    {
+      "at": "80F813",
+      "width": 3,
+      "bank": "02",
+      "target": "02E947",
+      "use": "80F812",
+      "meaning": "Companion bridge / JSL operand."
+    },
+    {
+      "at": "02EADB",
+      "width": 3,
+      "bank": "00",
+      "target": "00DB5C",
+      "use": "02EADA",
+      "meaning": "Watcher completion / JML operand."
+    },
+    {
+      "at": "04B8BF",
+      "width": 3,
+      "bank": "02",
+      "target": "02E7B4",
+      "use": "04B8BE",
+      "meaning": "Explicit bit-zero override / JSL operand."
+    },
+    {
+      "at": "04B8CC",
+      "width": 3,
+      "bank": "00",
+      "target": "00D859",
+      "use": "04B8CB",
+      "meaning": "Explicit bit-zero override / JML operand."
+    },
+    {
+      "at": "04B8D9",
+      "width": 3,
+      "bank": "00",
+      "target": "00D859",
+      "use": "04B8D8",
+      "meaning": "Poll after override / JML operand."
+    },
+    {
+      "at": "04BB71",
+      "width": 3,
+      "bank": "04",
+      "target": "04BE69",
+      "use": "04BB70",
+      "meaning": "Dynamic message with override / JSL operand."
+    },
+    {
+      "at": "04BB79",
+      "width": 3,
+      "bank": "02",
+      "target": "02E7B4",
+      "use": "04BB78",
+      "meaning": "Dynamic message with override / JSL operand."
+    },
+    {
+      "at": "04BB95",
+      "width": 3,
+      "bank": "00",
+      "target": "00AD18",
+      "use": "04BB94",
+      "meaning": "Dynamic message poll / JSL operand."
+    },
+    {
+      "at": "04BAEF",
+      "width": 3,
+      "bank": "02",
+      "target": "02E7B4",
+      "use": "04BAEE",
+      "meaning": "Alternate setup request $1B / JSL operand."
+    },
+    {
+      "at": "04BB11",
+      "width": 3,
+      "bank": "02",
+      "target": "02E7B4",
+      "use": "04BB10",
+      "meaning": "Alternate setup request $1B / JSL operand."
+    },
+    {
+      "at": "04BB1A",
+      "width": 3,
+      "bank": "04",
+      "target": "04BCBA",
+      "use": "04BB19",
+      "meaning": "Alternate setup request $1B / JSL operand."
+    },
+    {
+      "at": "299B9F",
+      "width": 3,
+      "bank": "02",
+      "target": "02E7B4",
+      "use": "299B9E",
+      "meaning": "Alternate setup request $1E / JSL operand."
+    },
+    {
+      "at": "299BA8",
+      "width": 3,
+      "bank": "00",
+      "target": "00D859",
+      "use": "299BA7",
+      "meaning": "Alternate setup request $1E / JML operand."
+    },
+    {
+      "at": "299DEA",
+      "width": 3,
+      "bank": "02",
+      "target": "02E7B4",
+      "use": "299DE9",
+      "meaning": "Alternate setup request $1F / JSL operand."
+    },
+    {
+      "at": "299E0C",
+      "width": 3,
+      "bank": "02",
+      "target": "02E7B4",
+      "use": "299E0B",
+      "meaning": "Alternate setup request $1F / JSL operand."
+    },
+    {
+      "at": "299E15",
+      "width": 3,
+      "bank": "04",
+      "target": "04BCBA",
+      "use": "299E14",
+      "meaning": "Alternate setup request $1F / JSL operand."
+    },
+    {
+      "at": "29A361",
+      "width": 3,
+      "bank": "02",
+      "target": "02E7B4",
+      "use": "29A360",
+      "meaning": "Alternate setup request $1C / JSL operand."
+    },
+    {
+      "at": "29A36D",
+      "width": 3,
+      "bank": "00",
+      "target": "00D859",
+      "use": "29A36C",
+      "meaning": "Alternate setup request $1C / JML operand."
+    },
+    {
+      "at": "29A7DA",
+      "width": 3,
+      "bank": "02",
+      "target": "02E7B4",
+      "use": "29A7D9",
+      "meaning": "Alternate setup request $1D / JSL operand."
+    },
+    {
+      "at": "29A87D",
+      "width": 3,
+      "bank": "02",
+      "target": "02E7B4",
+      "use": "29A87C",
+      "meaning": "Alternate setup request $39 / JSL operand."
+    },
+    {
+      "at": "29A886",
+      "width": 3,
+      "bank": "00",
+      "target": "00D859",
+      "use": "29A885",
+      "meaning": "Alternate setup request $39 / JML operand."
+    },
+    {
+      "at": "29AE1A",
+      "width": 3,
+      "bank": "02",
+      "target": "02E7B4",
+      "use": "29AE19",
+      "meaning": "Alternate setup request $1D / JSL operand."
+    },
+    {
+      "at": "29A899",
+      "width": 3,
+      "bank": "00",
+      "target": "00D859",
+      "use": "29A898",
+      "meaning": "Selector $39 continuation / JML operand."
+    },
+    {
+      "at": "2AD8AA",
+      "width": 3,
+      "bank": "02",
+      "target": "02E7B4",
+      "use": "2AD8A9",
+      "meaning": "Selector $36 / JSL operand."
+    },
+    {
+      "at": "2AD8BF",
+      "width": 3,
+      "bank": "00",
+      "target": "0081AC",
+      "use": "2AD8BE",
+      "meaning": "Selector $36 wait / JSL operand."
+    },
+    {
+      "at": "2AE0F6",
+      "width": 3,
+      "bank": "02",
+      "target": "02E7B4",
+      "use": "2AE0F5",
+      "meaning": "Selector $35 / JSL operand."
+    },
+    {
+      "at": "2AE10B",
+      "width": 3,
+      "bank": "08",
+      "target": "08C673",
+      "use": "2AE10A",
+      "meaning": "Selector $35 wait / JSL operand."
+    },
+    {
+      "at": "2AE116",
+      "width": 3,
+      "bank": "08",
+      "target": "08C690",
+      "use": "2AE115",
+      "meaning": "Selector $35 wait / JSL operand."
+    },
+    {
+      "at": "29B486",
+      "width": 3,
+      "bank": "02",
+      "target": "02E7CB",
+      "use": "29B485",
+      "meaning": "Prefilled capsule dialogue / JSL operand."
+    },
+    {
+      "at": "29B496",
+      "width": 3,
+      "bank": "00",
+      "target": "008549",
+      "use": "29B495",
+      "meaning": "Capsule visible signal / JSL operand."
+    },
+    {
+      "at": "29B49E",
+      "width": 3,
+      "bank": "08",
+      "target": "08C690",
+      "use": "29B49D",
+      "meaning": "Capsule visible signal / JSL operand."
+    },
+    {
+      "at": "2AF4E6",
+      "width": 3,
+      "bank": "02",
+      "target": "02E7CB",
+      "use": "2AF4E5",
+      "meaning": "Alternate center and extents / JML operand."
+    },
+    {
+      "at": "00890B",
+      "width": 3,
+      "bank": "2A",
+      "target": "2AF4CE",
+      "use": "00890A",
+      "meaning": "Scripted opening request $00 / JSL operand."
+    },
+    {
+      "at": "0089BC",
+      "width": 3,
+      "bank": "2A",
+      "target": "2AF4CE",
+      "use": "0089BB",
+      "meaning": "Scripted opening request $01 / JSL operand."
+    },
+    {
+      "at": "0089E8",
+      "width": 3,
+      "bank": "2A",
+      "target": "2AF4CE",
+      "use": "0089E7",
+      "meaning": "Scripted opening request $0F / JSL operand."
+    },
+    {
+      "at": "02E52D",
+      "width": 3,
+      "bank": "00",
+      "target": "008707",
+      "use": "02E52C",
+      "meaning": "First resource gate / JSL operand."
+    },
+    {
+      "at": "02E562",
+      "width": 3,
+      "bank": "01",
+      "target": "018011",
+      "use": "02E561",
+      "meaning": "Setup variant selection / JSL operand."
+    },
+    {
+      "at": "02E583",
+      "width": 3,
+      "bank": "08",
+      "target": "08A4DF",
+      "use": "02E582",
+      "meaning": "Initialize window controls / JSL operand."
+    },
+    {
+      "at": "02E5E1",
+      "width": 3,
+      "bank": "08",
+      "target": "08DF21",
+      "use": "02E5E0",
+      "meaning": "Shared preparation and first mask / JSL operand."
+    },
+    {
+      "at": "02E62D",
+      "width": 3,
+      "bank": "00",
+      "target": "00EA07",
+      "use": "02E62C",
+      "meaning": "Expand and submit / JSL operand."
+    },
+    {
+      "at": "02E6D9",
+      "width": 3,
+      "bank": "08",
+      "target": "08A52D",
+      "use": "02E6D8",
+      "meaning": "Cleanup on the next eligible visit / JSL operand."
+    },
+    {
+      "at": "02E6DD",
+      "width": 3,
+      "bank": "00",
+      "target": "00DB5C",
+      "use": "02E6DC",
+      "meaning": "Cleanup on the next eligible visit / JML operand."
+    }
+  ],
+  "gaps": [
+    "With an exhausted pool, the routine still clears bit 0 and returns A=1. If no other window is busy, a later bit-7 poll may advance without a new window. If only one slot is free, the paired wrapper can create the dialogue but miss its watcher. No failure or contention was induced.",
+    "The ordinary X2 capsule HUD instantiates X3CapsuleDialogueWindowControl. Its target extents and first unchanged opening visit match this arithmetic. The HUD passes TextRunning only and rejects duplicate HUDs. No matching slot pressure, $1F38 timing or alternate stage route follows from this ordinary subset. HunterBaseStudio mmx2-usa-runtime.json also labels $1F38, without proving equivalent dialogue execution.",
+    "On the ordinary closing path, sustained $1F38 busy across all 40 one-axis attempts would exhaust the width. The next zero-change case would keep bypassing the gate unless another writer intervened. This conditional edge follows from the arithmetic, not observed gameplay.",
+    "The task handoff, selector and window lifetime are covered. Text payloads, resource content, task completion timing and rendering are outside scope. No emulator, live gameplay or managed tests were run."
+  ]
+}

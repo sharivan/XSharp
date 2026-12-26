@@ -1,0 +1,920 @@
+{
+  "id": "x2-pool-f653-44",
+  "game": "X2",
+  "title": "Selector $44 in the $F653 directory, player action $64 and the linked follower",
+  "summary": "Neither of the two $F653 dispatchers needs a type 1 stage placement for selector $44. There are zero matches among the 203 type 1 records in 1,427 decoded X2 stage records. The player setup tests stage $07 and checkpoint $04 before selecting action $64, subject to later overrides. Its setup can create a $44 primary at ($1000,$0490). After an ownership check the primary waits for wrapped player X plus $0100 to drop strictly below its own X, then attempts one linked $44 and starts moving left on the following admitted update. The linked variant follows two integer coordinates through a slot address. These are static paths in the US image. Their execution was not observed.",
+  "sources": [
+    "docs/parity/native-code/x2/x2-player-states.md",
+    "docs/parity/native-code/x2/x2-stage-route.md",
+    "docs/parity/native-code/x2/x2-life-cycle.md",
+    "docs/parity/native-code/x2/x2-service-08c690.md",
+    "docs/parity/native-code/x2/x2-service-00d834.md",
+    "docs/parity/native-code/x2/x2-service-018011.md"
+  ],
+  "blocks": [
+    {
+      "at": "80D008",
+      "count": 19,
+      "m": 8,
+      "x": 8,
+      "role": "Forward scan of 40 records, each 32 bytes.",
+      "notes": {
+        "80D00A": "First record at $1818.",
+        "80D00D": "Set D to this slot on every iteration.",
+        "80D012": "Skip inactive records.",
+        "80D016": "Clear the prior queue flag before dispatch.",
+        "80D01A": "Double the local ID in eight bits.",
+        "80D01C": "JSR through bank $80 with X as a byte offset.",
+        "80D01F": "Clear carry for the address increment.",
+        "80D025": "Exclusive end of this pool.",
+        "80D028": "A child allocated ahead can run in the same pass."
+      }
+    },
+    {
+      "at": "80D02D",
+      "count": 14,
+      "m": 8,
+      "x": 8,
+      "role": "Alternate pass dispatches only negative activity bytes.",
+      "notes": {
+        "80D035": "Read slot activity.",
+        "80D037": "Zero skips this slot.",
+        "80D039": "Positive records take the separate queue test.",
+        "80D03D": "Clear flag before running the handler.",
+        "80D041": "Use the same two-byte stride.",
+        "80D043": "Indirect call through $F653 in the program bank.",
+        "80D046": "Rejoin iteration after the handler returns."
+      }
+    },
+    {
+      "at": "80D048",
+      "count": 10,
+      "m": 8,
+      "x": 8,
+      "role": "Positive records can reach only the camera service on this path.",
+      "notes": {
+        "80D04A": "Skip when bit 7 was clear.",
+        "80D04C": "Check the camera and submit if admitted, without running selector $44.",
+        "80D053": "Move to the next 32-byte record.",
+        "80D059": "Stop before $1D18."
+      }
+    },
+    {
+      "at": "80F82B",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Directory bridge for selector $44.",
+      "notes": {
+        "80F82B": "Long call to the assigned handler with the allocated record as direct page.",
+        "80F82F": "Return to the scanning loop."
+      }
+    },
+    {
+      "at": "2AF40D",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Dispatch by outer routine offset.",
+      "notes": {
+        "2AF40D": "The copy in X is already a byte offset.",
+        "2AF40F": "Bank $2A supplies the three near destinations."
+      }
+    },
+    {
+      "at": "2AF418",
+      "count": 8,
+      "m": 8,
+      "x": 8,
+      "role": "Test both $1FD0 nibbles and the heart mask only at entry.",
+      "notes": {
+        "2AF41B": "Test whether any low bit is set.",
+        "2AF41D": "A missing low group admits this instance.",
+        "2AF41F": "Test the high group of the same value.",
+        "2AF421": "A missing high group also admits.",
+        "2AF426": "An empty heart bitset admits regardless of parts.",
+        "2AF428": "Release immediately when all three groups are nonempty. No complete-mask comparison is made."
+      }
+    },
+    {
+      "at": "2AF42C",
+      "count": 19,
+      "m": 8,
+      "x": 8,
+      "role": "Both variants set up selector 7. The primary replaces it immediately.",
+      "notes": {
+        "2AF42E": "Next outer dispatch uses the update word.",
+        "2AF434": "Save the first long-address lookup at +$18.",
+        "2AF43A": "Use the second lookup as starting flags.",
+        "2AF43E": "Select sheet $3A.",
+        "2AF442": "Resolve selector seven immediately.",
+        "2AF448": "Start in the copy substate by default.",
+        "2AF44C": "Any nonzero parameter leaves the copy substate in place.",
+        "2AF450": "Primary sets mask $40.",
+        "2AF454": "Select zero on the same sheet in the same call.",
+        "2AF458": "Primary falls straight into the waiting test."
+      }
+    },
+    {
+      "at": "2AF45A",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "One near subroutine precedes both common services.",
+      "notes": {
+        "2AF45C": "Use the unscaled substate byte, returning with RTS.",
+        "2AF45F": "Tick the current animation even on a wait, spawn or retirement request.",
+        "2AF463": "Tail into the camera and submission test. This does not guarantee a queued record."
+      }
+    },
+    {
+      "at": "2AF46D",
+      "count": 13,
+      "m": 8,
+      "x": 8,
+      "role": "The primary commits the moving substate before requesting a child.",
+      "notes": {
+        "2AF46D": "Clear carry and use a word accumulator.",
+        "2AF46F": "Player direct page $09D8 plus five, integer X.",
+        "2AF472": "Add 256 modulo 65536.",
+        "2AF475": "Unsigned comparison with the primary integer X.",
+        "2AF479": "At or above the primary, keep waiting. With primary X $1000 and no wrap, $0EFF passes and $0F00 waits.",
+        "2AF47D": "Consume the transition even if no slot is free.",
+        "2AF481": "Resolve selector six.",
+        "2AF487": "Clear the primary's bit six.",
+        "2AF489": "Request another record in the same pool. Returns with M8 and X16."
+      }
+    },
+    {
+      "at": "2AF48D",
+      "count": 10,
+      "m": 8,
+      "x": 16,
+      "role": "Initialize a successfully allocated companion.",
+      "notes": {
+        "2AF48D": "Nonzero means failure. Skip all child stores.",
+        "2AF48F": "Increment the free record's low byte to one.",
+        "2AF494": "Same pool selector as the parent.",
+        "2AF499": "Parameter one selects the follower on initialization.",
+        "2AF49E": "The current direct page is the parent's slot address.",
+        "2AF49F": "Write that address to the child as a word.",
+        "2AF4A2": "Seed the two integer coordinate words without their fractional bytes."
+      }
+    },
+    {
+      "at": "2AF4A6",
+      "count": 5,
+      "m": 8,
+      "x": 16,
+      "role": "Success and failure both install velocity. The waiting branch can also enter the final RTS.",
+      "notes": {
+        "2AF4A6": "Force M16, already set after a successful copy.",
+        "2AF4AB": "Signed 8.8 speed of minus four. The first displacement occurs on the next moving update.",
+        "2AF4AD": "Restore byte registers for the shared tail."
+      }
+    },
+    {
+      "at": "2AF4B0",
+      "count": 6,
+      "m": 8,
+      "x": 8,
+      "role": "Check the result of each horizontal step.",
+      "notes": {
+        "2AF4B0": "Advance all three X bytes using signed velocity.",
+        "2AF4B6": "An integer X of zero is still active.",
+        "2AF4BA": "Negative integer X requests release on the next outer dispatch. This call still returns to $F45F."
+      }
+    },
+    {
+      "at": "2AF4BD",
+      "count": 8,
+      "m": 8,
+      "x": 8,
+      "role": "Follower takes integer coordinates from a raw slot pointer.",
+      "notes": {
+        "2AF4BF": "No activity, ID or generation check here.",
+        "2AF4C4": "Refresh just the X word.",
+        "2AF4C9": "Refresh just the Y word. The pointer is not tested for release."
+      }
+    },
+    {
+      "at": "2AF273",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Outer offset four delegates release.",
+      "notes": {
+        "2AF273": "Tail call to the shared partial reset."
+      }
+    },
+    {
+      "at": "00DB5C",
+      "count": 6,
+      "m": 8,
+      "x": 8,
+      "role": "Release resets three words without clearing the coordinates.",
+      "notes": {
+        "00DB5E": "Clear status and outer offset.",
+        "00DB60": "Clear substate and its neighbor.",
+        "00DB62": "Clear the flag pair. No traversal of child references."
+      }
+    },
+    {
+      "at": "00DA97",
+      "count": 13,
+      "m": 8,
+      "x": 8,
+      "role": "First free word scan for the $1818 pool.",
+      "notes": {
+        "00DA99": "Use a 16-bit slot address.",
+        "00DA9F": "A zero word, including outer offset, indicates success.",
+        "00DAA3": "Advance one record.",
+        "00DAAA": "Stop before $1D18.",
+        "00DAAE": "Return nonzero A with the index still wide."
+      }
+    },
+    {
+      "at": "00DAFF",
+      "count": 2,
+      "m": 16,
+      "x": 16,
+      "role": "Success preserves the zero word result in the condition flags.",
+      "notes": {
+        "00DAFF": "Set M and Z while retaining 16-bit X.",
+        "00DB01": "Return a vacant record address. Activation belongs to the caller."
+      }
+    },
+    {
+      "at": "08E2D4",
+      "count": 5,
+      "m": 16,
+      "x": 16,
+      "role": "Word copy to an indexed child.",
+      "notes": {
+        "08E2D6": "X integer pair only.",
+        "08E2DB": "Y integer pair only."
+      }
+    },
+    {
+      "at": "00D9E3",
+      "count": 12,
+      "m": 8,
+      "x": 8,
+      "role": "Add velocity to the low two bytes before extending into the high byte.",
+      "notes": {
+        "00D9E4": "Clear carry for the word add.",
+        "00D9E8": "Signed velocity in fractional units.",
+        "00D9EA": "Store the fraction and low integer byte.",
+        "00D9F0": "Bit seven of the high velocity byte selects the negative extension.",
+        "00D9F4": "Nonnegative case propagates carry.",
+        "00D9F8": "Restore caller status."
+      }
+    },
+    {
+      "at": "00D9F9",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Return with this caller's status.",
+      "notes": {
+        "00D9F9": "Long return."
+      }
+    },
+    {
+      "at": "00D9FA",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "Negative extension used by the primary.",
+      "notes": {
+        "00D9FC": "High byte receives minus one plus carry from the low sum.",
+        "00D9FE": "Complete the 24-bit update.",
+        "00DA00": "Restore caller status."
+      }
+    },
+    {
+      "at": "00DA01",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Return after the negative extension.",
+      "notes": {
+        "00DA01": "Long return."
+      }
+    },
+    {
+      "at": "0894E4",
+      "count": 25,
+      "m": 8,
+      "x": 8,
+      "role": "A startup path selects action $64 subject to additional tests.",
+      "notes": {
+        "0894E6": "Set the active outer phase.",
+        "0894EA": "Write the preceding action $22.",
+        "0894EE": "Select player animation $6F via the near veneer.",
+        "0894F6": "Only stage seven continues to the checkpoint test.",
+        "0894FD": "Only checkpoint four continues to the $64 assignment.",
+        "089501": "Write low byte $20.",
+        "089506": "Write adjacent byte $01.",
+        "08950B": "Set action $64 and clear substate.",
+        "089513": "The following override requires $1FAE equal to five.",
+        "089517": "Replace the action with $44. This is a player action index, independent of pool selector $44.",
+        "08951C": "Select the override animation. Further startup conditions follow."
+      }
+    },
+    {
+      "at": "08C664",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Set the action and reset its substate.",
+      "notes": {
+        "08C664": "Store the supplied action byte.",
+        "08C666": "Next action starts at substate zero."
+      }
+    },
+    {
+      "at": "08962F",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Player action directory.",
+      "notes": {
+        "089631": "The even action value indexes a bank $08 word."
+      }
+    },
+    {
+      "at": "08AAB1",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Player action $64 uses a second directory.",
+      "notes": {
+        "08AAB3": "Substate zero selects setup."
+      }
+    },
+    {
+      "at": "08AAC4",
+      "count": 8,
+      "m": 8,
+      "x": 8,
+      "role": "Setup advances the action substate before any allocation.",
+      "notes": {
+        "08AAC6": "Advance to offset two to prevent an automatic retry.",
+        "08AACE": "Palette copy argument.",
+        "08AAD0": "Call the descriptor copy service.",
+        "08AAD4": "First allocation concerns a separate effect. Returns with X16."
+      }
+    },
+    {
+      "at": "08AAD8",
+      "count": 7,
+      "m": 8,
+      "x": 16,
+      "role": "The first attempt and the $44 attempt are independent.",
+      "notes": {
+        "08AAD8": "Even on failure, try the next allocation.",
+        "08AADF": "First slot receives selector $14.",
+        "08AAE4": "Its parameter is four.",
+        "08AAE7": "Request the primary $44 slot."
+      }
+    },
+    {
+      "at": "08AAEB",
+      "count": 12,
+      "m": 8,
+      "x": 16,
+      "role": "Primary creator and rejoin for the next unrelated allocation.",
+      "notes": {
+        "08AAEB": "Failure skips every $44 store.",
+        "08AAED": "Activate this record.",
+        "08AAF2": "Write local selector $44.",
+        "08AAF5": "Explicit parameter zero establishes the primary.",
+        "08AAFD": "Set integer X to $1000.",
+        "08AB03": "Set integer Y to $0490.",
+        "08AB06": "Restore M8 even on failure.",
+        "08AB08": "Continue with a third allocation in the same pool."
+      }
+    },
+    {
+      "at": "08C5FA",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Separate potential $44 allocation site.",
+      "notes": {
+        "08C5FA": "Request a $1818-pool slot. Entry reachability has not been established."
+      }
+    },
+    {
+      "at": "08C5FE",
+      "count": 8,
+      "m": 8,
+      "x": 16,
+      "role": "The separate site does not seed a parameter or coordinates.",
+      "notes": {
+        "08C5FE": "Failure bypasses the global bit as well.",
+        "08C600": "Activate only on success.",
+        "08C605": "Install selector $44 without assigning +$0B.",
+        "08C60A": "Set bit seven of $1F3F after a successful request.",
+        "08C60D": "Restore byte index."
+      }
+    }
+  ],
+  "fields": [
+    {
+      "base": "Effect slot at $1818 + n * $20",
+      "offset": "+$00",
+      "size": 1,
+      "meaning": "Activity byte. The allocator tests the pair at +$00 and +$01.",
+      "refs": [
+        "80D010",
+        "80D035",
+        "00DA9C",
+        "08AAED",
+        "2AF48F",
+        "00DB5E"
+      ]
+    },
+    {
+      "base": "Effect slot at $1818 + n * $20",
+      "offset": "+$01",
+      "size": 1,
+      "meaning": "Outer byte offset, zero for setup, two for update, four for release.",
+      "refs": [
+        "2AF40D",
+        "2AF42E",
+        "2AF4BA"
+      ]
+    },
+    {
+      "base": "Effect slot at $1818 + n * $20",
+      "offset": "+$02",
+      "size": 1,
+      "meaning": "Substate offset, zero for waiting, two for travel, four for following.",
+      "refs": [
+        "2AF448",
+        "2AF458",
+        "2AF45A",
+        "2AF47D"
+      ]
+    },
+    {
+      "base": "Effect slot at $1818 + n * $20",
+      "offset": "+$04",
+      "size": 3,
+      "meaning": "X fraction then 16-bit integer at +$05. Test +$06 for the sign after movement.",
+      "refs": [
+        "08AAFD",
+        "2AF475",
+        "00D9EA",
+        "2AF4B4",
+        "2AF4C4"
+      ]
+    },
+    {
+      "base": "Effect slot at $1818 + n * $20",
+      "offset": "+$08",
+      "size": 2,
+      "meaning": "Integer Y seeded by the player and refreshed from the link.",
+      "refs": [
+        "08AB03",
+        "08E2DB",
+        "2AF4C9"
+      ]
+    },
+    {
+      "base": "Effect slot at $1818 + n * $20",
+      "offset": "+$0A",
+      "size": 1,
+      "meaning": "Selector $44 in the $F653 directory.",
+      "refs": [
+        "80D018",
+        "80D03F",
+        "08AAF2",
+        "2AF494",
+        "08C605"
+      ]
+    },
+    {
+      "base": "Effect slot at $1818 + n * $20",
+      "offset": "+$0B",
+      "size": 1,
+      "meaning": "Zero initializes the primary. A nonzero value retains substate four.",
+      "refs": [
+        "08AAF5",
+        "2AF44A",
+        "2AF499"
+      ]
+    },
+    {
+      "base": "Effect slot at $1818 + n * $20",
+      "offset": "+$0C",
+      "size": 2,
+      "meaning": "Low memory address of the parent slot, copied from D.",
+      "refs": [
+        "2AF49F",
+        "2AF4BF"
+      ]
+    },
+    {
+      "base": "Effect slot at $1818 + n * $20",
+      "offset": "+$0E",
+      "size": 1,
+      "meaning": "Bit seven controlled by the scanning and presentation paths.",
+      "refs": [
+        "80D016",
+        "80D03D",
+        "80D048",
+        "00DB62"
+      ]
+    },
+    {
+      "base": "Effect slot at $1818 + n * $20",
+      "offset": "+$11",
+      "size": 1,
+      "meaning": "Byte loaded from $7F8339. Mask $40 is set while waiting and cleared at transition.",
+      "refs": [
+        "2AF436",
+        "2AF43A",
+        "2AF450",
+        "2AF487"
+      ]
+    },
+    {
+      "base": "Effect slot at $1818 + n * $20",
+      "offset": "+$16",
+      "size": 1,
+      "meaning": "Sheet selector $3A.",
+      "refs": [
+        "2AF43E"
+      ]
+    },
+    {
+      "base": "Effect slot at $1818 + n * $20",
+      "offset": "+$18",
+      "size": 1,
+      "meaning": "Initial value copied from $7F8239.",
+      "refs": [
+        "2AF430",
+        "2AF434"
+      ]
+    },
+    {
+      "base": "Effect slot at $1818 + n * $20",
+      "offset": "+$1A",
+      "size": 2,
+      "meaning": "Signed 8.8 X velocity $FC00 during travel.",
+      "refs": [
+        "2AF4AB",
+        "00D9E8",
+        "00D9EE"
+      ]
+    },
+    {
+      "base": "Player at $09D8",
+      "offset": "+$02",
+      "size": 1,
+      "meaning": "Action offset $64 can reach the primary creator.",
+      "refs": [
+        "0894EA",
+        "08C664",
+        "08962F"
+      ]
+    },
+    {
+      "base": "Player at $09D8",
+      "offset": "+$03",
+      "size": 1,
+      "meaning": "Player substate, cleared at selection and advanced before allocation.",
+      "refs": [
+        "08C666",
+        "08AAB1",
+        "08AAC6"
+      ]
+    },
+    {
+      "base": "Player at $09D8",
+      "offset": "+$05",
+      "size": 2,
+      "meaning": "Integer player X compared with the waiting effect after adding $0100.",
+      "refs": [
+        "2AF46F",
+        "2AF472"
+      ]
+    },
+    {
+      "base": "Low RAM",
+      "offset": "$1FAD",
+      "size": 1,
+      "meaning": "Stage selector tested against seven.",
+      "refs": [
+        "0894F1"
+      ]
+    },
+    {
+      "base": "Low RAM",
+      "offset": "$1FB4",
+      "size": 1,
+      "meaning": "Checkpoint tested against four.",
+      "refs": [
+        "0894F8"
+      ]
+    },
+    {
+      "base": "Low RAM",
+      "offset": "$1FAE",
+      "size": 1,
+      "meaning": "Variant value five can override the player action.",
+      "refs": [
+        "08950E"
+      ]
+    },
+    {
+      "base": "Low RAM",
+      "offset": "$1FD0",
+      "size": 1,
+      "meaning": "Parts byte tested for any set bit in each nibble.",
+      "refs": [
+        "2AF418",
+        "2AF41B",
+        "2AF41F"
+      ]
+    },
+    {
+      "base": "Low RAM",
+      "offset": "$1FD3",
+      "size": 1,
+      "meaning": "Heart ownership bitset. Any nonzero value passes the final suppression test.",
+      "refs": [
+        "2AF423",
+        "2AF426"
+      ]
+    },
+    {
+      "base": "Low RAM",
+      "offset": "$1F3F",
+      "size": 1,
+      "meaning": "Bit seven set on successful allocation in the separate site.",
+      "refs": [
+        "08C60A"
+      ]
+    }
+  ],
+  "pointers": [
+    {
+      "at": "80F6DB",
+      "width": 2,
+      "bank": "80",
+      "target": "80F82B",
+      "use": "80D01C",
+      "meaning": "Double the local selector to pick its two-byte word in bank $80."
+    },
+    {
+      "at": "80F6DB",
+      "width": 2,
+      "bank": "80",
+      "target": "80F82B",
+      "use": "80D043",
+      "meaning": "Double the local selector to pick its two-byte word in bank $80."
+    },
+    {
+      "at": "2AF412",
+      "width": 2,
+      "bank": "2A",
+      "target": "2AF418",
+      "use": "2AF40F",
+      "meaning": "Ownership check and initialization. Offset 0 is a byte index into the program-bank word table."
+    },
+    {
+      "at": "2AF414",
+      "width": 2,
+      "bank": "2A",
+      "target": "2AF45A",
+      "use": "2AF40F",
+      "meaning": "Update substate and presentation. Offset 2 is a byte index into the program-bank word table."
+    },
+    {
+      "at": "2AF416",
+      "width": 2,
+      "bank": "2A",
+      "target": "2AF273",
+      "use": "2AF40F",
+      "meaning": "Deferred release. Offset 4 is a byte index into the program-bank word table."
+    },
+    {
+      "at": "2AF467",
+      "width": 2,
+      "bank": "2A",
+      "target": "2AF46D",
+      "use": "2AF45C",
+      "meaning": "Wait for the unsigned X test. Offset 0 is a byte index into the program-bank word table."
+    },
+    {
+      "at": "2AF469",
+      "width": 2,
+      "bank": "2A",
+      "target": "2AF4B0",
+      "use": "2AF45C",
+      "meaning": "Integrate and check the sign of the integer X coordinate. Offset 2 is a byte index into the program-bank word table."
+    },
+    {
+      "at": "2AF46B",
+      "width": 2,
+      "bank": "2A",
+      "target": "2AF4BD",
+      "use": "2AF45C",
+      "meaning": "Follow linked integer X and Y. Offset 4 is a byte index into the program-bank word table."
+    },
+    {
+      "at": "089698",
+      "width": 2,
+      "bank": "08",
+      "target": "08AAB1",
+      "use": "089631",
+      "meaning": "Action $64 at $9634 plus $64."
+    },
+    {
+      "at": "08AAB6",
+      "width": 2,
+      "bank": "08",
+      "target": "08AAC4",
+      "use": "08AAB3",
+      "meaning": "Initial substate of player action $64."
+    },
+    {
+      "at": "80D04D",
+      "width": 3,
+      "bank": "00",
+      "target": "00D859",
+      "use": "80D04C",
+      "meaning": "Check the camera and submit if admitted, without running selector $44."
+    },
+    {
+      "at": "80F82C",
+      "width": 3,
+      "bank": "2A",
+      "target": "2AF40D",
+      "use": "80F82B",
+      "meaning": "Long call to the assigned handler with the allocated record as direct page."
+    },
+    {
+      "at": "2AF429",
+      "width": 3,
+      "bank": "00",
+      "target": "00DB5C",
+      "use": "2AF428",
+      "meaning": "Release immediately when all three groups are nonempty. No complete-mask comparison is made."
+    },
+    {
+      "at": "2AF443",
+      "width": 3,
+      "bank": "08",
+      "target": "08C690",
+      "use": "2AF442",
+      "meaning": "Resolve selector seven immediately."
+    },
+    {
+      "at": "2AF455",
+      "width": 3,
+      "bank": "08",
+      "target": "08C690",
+      "use": "2AF454",
+      "meaning": "Select zero on the same sheet in the same call."
+    },
+    {
+      "at": "2AF460",
+      "width": 3,
+      "bank": "08",
+      "target": "08C673",
+      "use": "2AF45F",
+      "meaning": "Tick the current animation even on a wait, spawn or retirement request."
+    },
+    {
+      "at": "2AF464",
+      "width": 3,
+      "bank": "00",
+      "target": "00D859",
+      "use": "2AF463",
+      "meaning": "Tail into the camera and submission test. This does not guarantee a queued record."
+    },
+    {
+      "at": "2AF482",
+      "width": 3,
+      "bank": "08",
+      "target": "08C690",
+      "use": "2AF481",
+      "meaning": "Resolve selector six."
+    },
+    {
+      "at": "2AF48A",
+      "width": 3,
+      "bank": "00",
+      "target": "00DA97",
+      "use": "2AF489",
+      "meaning": "Request another record in the same pool. Returns with M8 and X16."
+    },
+    {
+      "at": "2AF4A3",
+      "width": 3,
+      "bank": "08",
+      "target": "08E2D4",
+      "use": "2AF4A2",
+      "meaning": "Seed the two integer coordinate words without their fractional bytes."
+    },
+    {
+      "at": "2AF4B1",
+      "width": 3,
+      "bank": "00",
+      "target": "00D9E3",
+      "use": "2AF4B0",
+      "meaning": "Advance all three X bytes using signed velocity."
+    },
+    {
+      "at": "2AF274",
+      "width": 3,
+      "bank": "00",
+      "target": "00DB5C",
+      "use": "2AF273",
+      "meaning": "Tail call to the shared partial reset."
+    },
+    {
+      "at": "0894EF",
+      "width": 2,
+      "bank": "08",
+      "target": "08C65A",
+      "use": "0894EE",
+      "meaning": "Select player animation $6F via the near veneer."
+    },
+    {
+      "at": "08950C",
+      "width": 2,
+      "bank": "08",
+      "target": "08C664",
+      "use": "08950B",
+      "meaning": "Set action $64 and clear substate."
+    },
+    {
+      "at": "089518",
+      "width": 2,
+      "bank": "08",
+      "target": "08C664",
+      "use": "089517",
+      "meaning": "Replace the action with $44. This is a player action index, independent of pool selector $44."
+    },
+    {
+      "at": "08951D",
+      "width": 2,
+      "bank": "08",
+      "target": "08C65A",
+      "use": "08951C",
+      "meaning": "Select the override animation. Further startup conditions follow."
+    },
+    {
+      "at": "08AAD1",
+      "width": 3,
+      "bank": "01",
+      "target": "018011",
+      "use": "08AAD0",
+      "meaning": "Call the descriptor copy service."
+    },
+    {
+      "at": "08AAD5",
+      "width": 3,
+      "bank": "00",
+      "target": "00DA97",
+      "use": "08AAD4",
+      "meaning": "First allocation concerns a separate effect. Returns with X16."
+    },
+    {
+      "at": "08AAE8",
+      "width": 3,
+      "bank": "00",
+      "target": "00DA97",
+      "use": "08AAE7",
+      "meaning": "Request the primary $44 slot."
+    },
+    {
+      "at": "08AB09",
+      "width": 3,
+      "bank": "00",
+      "target": "00DA97",
+      "use": "08AB08",
+      "meaning": "Continue with a third allocation in the same pool."
+    },
+    {
+      "at": "08C5FB",
+      "width": 3,
+      "bank": "00",
+      "target": "00DA97",
+      "use": "08C5FA",
+      "meaning": "Request a $1818-pool slot. Entry reachability has not been established."
+    }
+  ],
+  "gaps": [
+    "No runtime evidence establishes that the checkpoint path survives later action changes, or that $08:C5FA is called. The latter site alone does not establish a primary because release leaves +$0B untouched.",
+    "Starting from X $1000 at constant velocity, the integer X reaches zero after 1,024 moving calls and $FFFC after 1,025. This calculation assumes no other writes, removal or skipped dispatch. It is a count of updates rather than video frames.",
+    "The follower never checks a generation or active flag in this substate. Release leaves the coordinate words in place, so reuse could redirect the follower. Whether a global event removes both slots first remains open. The alternate scan also changes dispatch timing.",
+    "The static tests identify ownership conditions and a coordinate threshold. Exact visual identity, other creation routes and on-screen appearance remain unverified."
+  ]
+}

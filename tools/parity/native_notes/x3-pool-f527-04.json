@@ -1,0 +1,1011 @@
+{
+  "id": "x3-pool-f527-04",
+  "game": "X3",
+  "title": "Type 1 $04 follower linked to Carry Arm in the $1818 pool",
+  "summary": "X3 USA, SHA-1 B226F7EC59283B05C1E276E2F433893F45027CAC. The stage $01 encounter event is type 3 $0F, index 76, parameter zero at ($1390,$0580). Type 1 ID $04 has no direct placements among 1,637 events in 15 stage streams. The $1818 slot pool has 40 records of $20 bytes, ending before $1D18. Both bank-$80 scans double +$0A to $08 and call the word at $F52F. The bridge enters $01:F442 with M8/X8. Its $07:B1B8 request creates the type 3 $0A transport, also absent from the stage placement list. The type 3 $0A Carry Arm transport initializer at $07:9ED0 passes $04 in A to a shared setter rather than storing an immediate ID beside the allocation. It supplies a two-byte parent address in +$1A. The child copies position and attributes, advances once even on the update when it sees parent mode $04, then takes separate updates to reach mode $06 and clear the record. Count handler calls independently of stage frames because the second scan can refresh display without running logic.",
+  "sources": [
+    "EnemyExtractor/RomImage.cs",
+    "EnemyExtractor/Cpu65816.cs",
+    "docs/parity/x3-frost-shield/README.md",
+    "docs/enemies/native/review/X3-CarryArm.md"
+  ],
+  "gaps": [
+    "The parent word is used as an unchecked low-memory offset. No generation, active flag or bounds check protects against reuse. If a restricted scan defers the follower until parent mode four has passed, observing the transition is not guaranteed. Actual scheduling requires a trace.",
+    "A stage count of zero permits indirect creation. A literal $04 store to +$0A alone cannot identify this child. The writes at $01:8E10, $04:8829, $04:D659, $07:9D31 and $39:A48A use other pools.",
+    "No specific visible object, sequence duration or runtime parity is claimed.",
+    "Do not apply the later byte-width failure decoding to the first type 3 allocation. The REP #$30 at $07:9EFA leaves M16 when BNE $9F4B is taken. A linear decode there consumes $8504 as one immediate and reaches COP at $07:9F50. The frequency and outcome of this full-pool edge are unknown."
+  ],
+  "blocks": [
+    {
+      "at": "80DB07",
+      "m": 8,
+      "x": 8,
+      "role": "Regular scan of forty $20-byte records.",
+      "notes": {
+        "80DB07": "Widen A to form the first slot base.",
+        "80DB0C": "Transfer the current slot base to D.",
+        "80DB0D": "Force M8/X8 for each record.",
+        "80DB11": "Zero +$00 skips the record.",
+        "80DB15": "Reset bit 7 of +$0E.",
+        "80DB17": "Read the pool-local ID.",
+        "80DB19": "Double the byte for word addressing.",
+        "80DB1B": "Use $F527 + $08 for ID $04, calling $80:F5C3."
+      },
+      "count": 12
+    },
+    {
+      "at": "80DB1E",
+      "m": 8,
+      "x": 8,
+      "role": "Regular scan advances the direct page.",
+      "notes": {
+        "80DB1E": "Clear carry and use a word for D arithmetic.",
+        "80DB21": "Step $20 bytes.",
+        "80DB27": "Iterate below the exclusive limit $1D18.",
+        "80DB29": "Restore byte registers."
+      },
+      "count": 7
+    },
+    {
+      "at": "80DB2C",
+      "m": 8,
+      "x": 8,
+      "role": "Restricted scan only dispatches negative status.",
+      "notes": {
+        "80DB2C": "Widen A to form the first base.",
+        "80DB31": "Change D to the current record.",
+        "80DB32": "Force M8/X8 on each iteration.",
+        "80DB36": "Zero skips the record.",
+        "80DB38": "Positive status takes the display-only branch.",
+        "80DB3C": "Clear bit 7 of +$0E on negative status.",
+        "80DB3E": "Fetch the same local ID.",
+        "80DB42": "Use the same $F527 table.",
+        "80DB45": "Skip the display-only branch after a controller call."
+      },
+      "count": 14
+    },
+    {
+      "at": "80DB47",
+      "m": 8,
+      "x": 8,
+      "role": "Display-only case and restricted loop tail.",
+      "notes": {
+        "80DB49": "Skip if +$0E bit 7 is clear.",
+        "80DB4B": "Refresh display without running the controller.",
+        "80DB4F": "Clear carry for D arithmetic.",
+        "80DB52": "Step $20 bytes.",
+        "80DB58": "Repeat while below $1D18.",
+        "80DB5A": "Restore M8/X8."
+      },
+      "count": 10
+    },
+    {
+      "at": "80F5C3",
+      "m": 8,
+      "x": 8,
+      "role": "Bank-$80 bridge for pool $F527 ID $04.",
+      "notes": {
+        "80F5C3": "Enter $01:F442 using the long operand at $80:F5C4.",
+        "80F5C7": "Return to the calling scanner."
+      },
+      "count": 2
+    },
+    {
+      "at": "01F442",
+      "m": 8,
+      "x": 8,
+      "role": "Even mode selects one of four bank-$01 handlers.",
+      "notes": {
+        "01F442": "Load +$01 directly with X8.",
+        "01F444": "Tail-dispatch through $F447 without another shift or range check."
+      },
+      "count": 2
+    },
+    {
+      "at": "01F44F",
+      "m": 8,
+      "x": 8,
+      "role": "Mode $00 initializes the sequence.",
+      "notes": {
+        "01F451": "Set the display selector to four.",
+        "01F455": "Select sequence zero through the shared service, which restores P.",
+        "01F45B": "Set mode two. The parent is first sampled on a later call.",
+        "01F45D": "Return to the wrapper without the display tail."
+      },
+      "count": 7
+    },
+    {
+      "at": "01F45E",
+      "m": 8,
+      "x": 8,
+      "role": "Mode $02 copies both integer position words from the parent.",
+      "notes": {
+        "01F45E": "Widen A and X.",
+        "01F460": "Load the parent base word from +$1A.",
+        "01F462": "Read parent X via DBR-relative indexing.",
+        "01F465": "Replace child X. Fractional bytes remain unchanged.",
+        "01F46B": "The explicit addend is zero.",
+        "01F46E": "Replace child Y.",
+        "01F470": "Restore M8 while X remains 16 bits."
+      },
+      "count": 9
+    },
+    {
+      "at": "01F472",
+      "m": 8,
+      "x": 16,
+      "role": "Parent mode equality queues teardown after this follow update.",
+      "notes": {
+        "01F472": "Read parent mode using the same 16-bit X.",
+        "01F477": "Only equality with $04 changes child mode.",
+        "01F47B": "Set child mode four without returning early.",
+        "01F47D": "Read parent attributes after the test.",
+        "01F480": "Replace the whole child byte.",
+        "01F482": "Advance the sequence. The service preserves M8/X16.",
+        "01F486": "Tail-call the display service, which returns long to the bridge."
+      },
+      "count": 9
+    },
+    {
+      "at": "01F48A",
+      "m": 8,
+      "x": 8,
+      "role": "Mode $04 delays cleanup by one dispatch.",
+      "notes": {
+        "01F48A": "Increment from four to five.",
+        "01F48C": "Increment again to six before the next dispatch."
+      },
+      "count": 3
+    },
+    {
+      "at": "01F48F",
+      "m": 8,
+      "x": 8,
+      "role": "Mode $06 clears the slot header.",
+      "notes": {
+        "01F48F": "Tail-call $02:D928 to zero words at +$00, +$02 and +$0E. +$1A is not cleared here."
+      },
+      "count": 1
+    },
+    {
+      "at": "079EB6",
+      "m": 8,
+      "x": 8,
+      "role": "Carry Arm parent mode dispatch.",
+      "notes": {
+        "079EB6": "Read the parent mode in X8.",
+        "079EB8": "Tail-dispatch via $9EBB. The child observes mode $04."
+      },
+      "count": 2
+    },
+    {
+      "at": "079EC7",
+      "m": 8,
+      "x": 8,
+      "role": "Parent mode zero selects by parameter.",
+      "notes": {
+        "079EC7": "Read +$0B as an even byte offset.",
+        "079EC9": "Offset zero enters the multi-slot creator. Offset two selects the companion setup."
+      },
+      "count": 2
+    },
+    {
+      "at": "079ED0",
+      "m": 8,
+      "x": 8,
+      "role": "Parent initialization precedes all three linked allocations.",
+      "notes": {
+        "079ED0": "Read generic type 3 defaults.",
+        "079ED6": "Set parent attribute bits $30.",
+        "079EDA": "Save the resulting byte to +$10 and +$2F.",
+        "079EE0": "Select display offset four.",
+        "079EE6": "Select sequence one.",
+        "079EEA": "Compute the approach and sample RNG at $07:9FC4 before any linked allocation.",
+        "079EF2": "Set the parent terrain descriptor.",
+        "079EF6": "Request a type 3 companion at $0D18..$1098. Allocation returns M8/X16."
+      },
+      "count": 17
+    },
+    {
+      "at": "079EFA",
+      "m": 8,
+      "x": 16,
+      "role": "Save the companion and request the follower from a separate pool.",
+      "notes": {
+        "079EFA": "REP #$30 widens both registers without changing Z.",
+        "079EFC": "The first failure reaches $9F4B with M16. It is distinct from the later M8 failures.",
+        "079EFF": "Retain companion X at parent +$36.",
+        "079F06": "Copy receiver and a zero high byte.",
+        "079F09": "Copy HP and receiver as a word.",
+        "079F10": "Copy contact and HP as a word.",
+        "079F18": "Reuse the parent ID for the companion through the status-preserving helper, here entered M16/X16.",
+        "079F1B": "Request the $20-byte effect slot. The call enters M16/X16 and returns M8/X16."
+      },
+      "count": 15
+    },
+    {
+      "at": "079F1F",
+      "m": 8,
+      "x": 16,
+      "role": "Create ID $04 before the last allocation.",
+      "notes": {
+        "079F1F": "No effect slot branches to the M8 failure path.",
+        "079F23": "Pass effect ID $04 in A.",
+        "079F25": "Write ID, increment status and attach the original parent D at +$1A.",
+        "079F28": "Request a different slot in the $1318 pool after the follower is live."
+      },
+      "count": 5
+    },
+    {
+      "at": "079F2C",
+      "m": 8,
+      "x": 16,
+      "role": "Finish the three-pool setup.",
+      "notes": {
+        "079F2C": "Failure after creation goes to $9F4B with the follower already active.",
+        "079F30": "Copy parent HP to the projectile.",
+        "079F33": "Copy its damage byte.",
+        "079F3A": "Initialize projectile $0C with the same setter.",
+        "079F40": "Retain the projectile slot word at +$38, distinct from the follower link.",
+        "079F46": "Set the parent action from its parameter.",
+        "079F48": "Clear parent step."
+      },
+      "count": 15
+    },
+    {
+      "at": "079F4B",
+      "m": 8,
+      "x": 16,
+      "role": "Only the M8/X16 failures from $9F1F and $9F2C use this decoding.",
+      "notes": {
+        "079F4B": "The byte immediate applies to the second and third allocator failures.",
+        "079F4D": "Put the parent in mode four, which a surviving follower can observe.",
+        "079F4F": "Increment the parent action. No local rollback precedes return."
+      },
+      "count": 4
+    },
+    {
+      "at": "079F52",
+      "m": 8,
+      "x": 8,
+      "role": "Companion parameter two takes a shorter branch.",
+      "notes": {
+        "079F54": "Set receiver zero.",
+        "079F58": "Select sequence eight.",
+        "079F60": "Set mode and +$2F to two.",
+        "079F66": "Copy the companion parameter into its action.",
+        "079F68": "Reset the step without allocating another follower."
+      },
+      "count": 12
+    },
+    {
+      "at": "079F6B",
+      "m": 8,
+      "x": 16,
+      "role": "Shared initializer with A as ID and X as destination.",
+      "notes": {
+        "079F6B": "Save P. The effect call is M8/X16 and the companion call M16/X16.",
+        "079F6C": "Force byte A.",
+        "079F6E": "Keep the destination index wide.",
+        "079F70": "Store the caller-selected ID.",
+        "079F78": "Store parent parameter plus two.",
+        "079F7B": "Increment the free-slot status byte.",
+        "079F80": "Copy attributes.",
+        "079F85": "Copy +$18.",
+        "079F8A": "Copy sequence group.",
+        "079F8F": "Copy the display selector.",
+        "079F92": "Widen A for words."
+      },
+      "count": 18
+    },
+    {
+      "at": "079F94",
+      "m": 16,
+      "x": 16,
+      "role": "Copy parent coordinates and retain D as the backlink.",
+      "notes": {
+        "079F96": "Copy whole-pixel X.",
+        "079F9B": "Copy whole-pixel Y.",
+        "079F9E": "Read the direct-page register of the original caller.",
+        "079F9F": "Store that low-memory address in the new slot, without a bank byte.",
+        "079FA2": "Restore the width flags for each call site."
+      },
+      "count": 7
+    },
+    {
+      "at": "079FA3",
+      "m": 8,
+      "x": 16,
+      "role": "Return from the shared setter after restoring P.",
+      "notes": {
+        "079FA3": "The effect and projectile calls return M8/X16. The first companion call returns M16/X16."
+      },
+      "count": 1
+    },
+    {
+      "at": "80DD20",
+      "m": 8,
+      "x": 8,
+      "role": "Type 3 parent uses a distinct table.",
+      "notes": {
+        "80DD20": "Read actor ID $0A after the common SEP #$20 with X8.",
+        "80DD22": "Double to $14.",
+        "80DD24": "Dispatch via $FA43 for the Carry Arm transport."
+      },
+      "count": 4
+    },
+    {
+      "at": "80FB39",
+      "m": 8,
+      "x": 8,
+      "role": "Transport bridge in the type 3 table.",
+      "notes": {
+        "80FB39": "Enter the $07:9EB6 transport with M8/X8.",
+        "80FB3D": "Return to the actor scan."
+      },
+      "count": 2
+    },
+    {
+      "at": "07A288",
+      "m": 8,
+      "x": 8,
+      "role": "Transport mode $04 tests action and parameter.",
+      "notes": {
+        "07A288": "Read the parent action.",
+        "07A28A": "A nonzero action skips the first-pass calls.",
+        "07A28E": "A companion parameter also skips those calls.",
+        "07A290": "Invoke the parent-side helper at $A275.",
+        "07A293": "Continue through $A22D.",
+        "07A296": "Advance the parent action, leaving its mode byte distinct."
+      },
+      "count": 8
+    },
+    {
+      "at": "02D636",
+      "m": 8,
+      "x": 16,
+      "role": "Follow-mode display tail tests the camera-relative bounds.",
+      "notes": {
+        "02D636": "Widen A only. The child enters with X16 and the restricted scan can enter with X8.",
+        "02D645": "Outside the biased X range skips insertion.",
+        "02D654": "Inside the biased Y range continues to $D65B.",
+        "02D656": "Restore byte A. This exit can retain X16. Each scan normalizes widths on its next iteration or exit.",
+        "02D658": "Clear the display status without clearing the slot."
+      },
+      "count": 18
+    },
+    {
+      "at": "02D65B",
+      "m": 16,
+      "x": 16,
+      "role": "Inside the display bounds, use +$12 to select the queue.",
+      "notes": {
+        "02D65F": "Mark display status $81.",
+        "02D661": "Narrow both registers before indexing.",
+        "02D665": "Nonnegative selector four indexes the word at $D670.",
+        "02D669": "Dispatch via $02:D66C in the program bank."
+      },
+      "count": 8
+    },
+    {
+      "at": "02D6B9",
+      "m": 8,
+      "x": 8,
+      "role": "Queue selected by +$12 equal to four.",
+      "notes": {
+        "02D6BE": "A count of 32 or more skips insertion.",
+        "02D6C0": "Double the entry count.",
+        "02D6C5": "Store the child D in a two-byte entry at $07C0 plus twice the count.",
+        "02D6CA": "Increment the queue count after a successful insert."
+      },
+      "count": 11
+    },
+    {
+      "at": "80DA16",
+      "m": 8,
+      "x": 8,
+      "role": "Global switch selects the restricted effect scan.",
+      "notes": {
+        "80DA16": "Read the scan selector with X8.",
+        "80DA19": "Zero selects the regular scan at $DA20.",
+        "80DA1B": "Nonzero calls the restricted scan.",
+        "80DA1E": "Continue at $DA23 after this pool."
+      },
+      "count": 4
+    },
+    {
+      "at": "80DA20",
+      "m": 8,
+      "x": 8,
+      "role": "Regular scan call site.",
+      "notes": {
+        "80DA20": "Zero at $1F29 requests the full $1818 pool scan."
+      },
+      "count": 1
+    },
+    {
+      "at": "07A299",
+      "m": 8,
+      "x": 8,
+      "role": "Subsequent mode-four calls test the current action minus one.",
+      "notes": {
+        "07A299": "Subtract one in A only.",
+        "07A29A": "An action other than one ends this parent record.",
+        "07A29C": "Advance one to two and keep mode four for another update."
+      },
+      "count": 4
+    },
+    {
+      "at": "07A29F",
+      "m": 8,
+      "x": 8,
+      "role": "Parent cleanup for action other than one on this branch.",
+      "notes": {
+        "07A29F": "Clear parent header and display words via $02:D928."
+      },
+      "count": 1
+    },
+    {
+      "at": "80FB52",
+      "m": 8,
+      "x": 8,
+      "role": "Type 3 encounter $0F bridge, separate from the transport.",
+      "notes": {
+        "80FB52": "Enter the stage encounter at $07:B030.",
+        "80FB56": "Return to the type 3 scanner."
+      },
+      "count": 2
+    },
+    {
+      "at": "07B1B8",
+      "m": 8,
+      "x": 8,
+      "role": "Encounter request for a missing transport.",
+      "notes": {
+        "07B1B8": "Request the type 3 transport via $07:B399.",
+        "07B1BB": "Increment the encounter counter after the request, including allocation failure."
+      },
+      "count": 2
+    },
+    {
+      "at": "07B399",
+      "m": 8,
+      "x": 8,
+      "role": "Request a type 3 slot for the transport.",
+      "notes": {
+        "07B399": "$02:D8A7 returns M8/X16 with Z set when a free slot exists."
+      },
+      "count": 1
+    },
+    {
+      "at": "07B39D",
+      "m": 8,
+      "x": 16,
+      "role": "Commit only a successful transport allocation.",
+      "notes": {
+        "07B39D": "Failure skips all slot writes.",
+        "07B39F": "Activate the record.",
+        "07B3A4": "Store type 3 ID $0A.",
+        "07B3A7": "Zero the parameter to choose $07:9ED0.",
+        "07B3AA": "Restore both byte widths."
+      },
+      "count": 7
+    }
+  ],
+  "fields": [
+    {
+      "base": "Follower direct page or allocated X",
+      "offset": "+$00",
+      "size": 1,
+      "meaning": "Allocation increments a free header. Both scans skip zero and only the restricted scan requires bit 7 to run logic.",
+      "refs": [
+        "079F7B",
+        "80DB0F",
+        "80DB34"
+      ]
+    },
+    {
+      "base": "Follower direct page or allocated X",
+      "offset": "+$01",
+      "size": 1,
+      "meaning": "Even offset. $00 initializes, $02 follows, $04 advances to $06 and $06 clears. The setter depends on the free header being zero.",
+      "refs": [
+        "01F442",
+        "01F45B",
+        "01F47B",
+        "01F48A",
+        "01F48C",
+        "01F48F"
+      ]
+    },
+    {
+      "base": "Follower direct page or allocated X",
+      "offset": "+$05",
+      "size": 2,
+      "meaning": "Integer X from the original parent at allocation and on each follow call.",
+      "refs": [
+        "079F96",
+        "01F465"
+      ]
+    },
+    {
+      "base": "Follower direct page or allocated X",
+      "offset": "+$08",
+      "size": 2,
+      "meaning": "Integer Y copied with zero displacement. No fraction is transferred.",
+      "refs": [
+        "079F9B",
+        "01F46B",
+        "01F46E"
+      ]
+    },
+    {
+      "base": "Follower direct page or allocated X",
+      "offset": "+$0A",
+      "size": 1,
+      "meaning": "Pool-local ID $04 supplied via A to the setter.",
+      "refs": [
+        "079F23",
+        "079F70",
+        "80DB17",
+        "80DB3E"
+      ]
+    },
+    {
+      "base": "Follower direct page or allocated X",
+      "offset": "+$0B",
+      "size": 1,
+      "meaning": "Parent parameter plus two, written by the shared initializer but not used as a child mode.",
+      "refs": [
+        "079F73",
+        "079F78"
+      ]
+    },
+    {
+      "base": "Follower direct page or allocated X",
+      "offset": "+$0E",
+      "size": 1,
+      "meaning": "Display eligibility. The scanner clears bit 7 before an update. Display logic can set $81 or clear this byte.",
+      "refs": [
+        "80DB15",
+        "80DB3C",
+        "80DB47",
+        "02D658",
+        "02D65F"
+      ]
+    },
+    {
+      "base": "Follower direct page or allocated X",
+      "offset": "+$11",
+      "size": 1,
+      "meaning": "Full attribute byte inherited at allocation and refreshed even when parent mode four requests termination.",
+      "refs": [
+        "079F80",
+        "01F47D",
+        "01F480"
+      ]
+    },
+    {
+      "base": "Follower direct page or allocated X",
+      "offset": "+$12",
+      "size": 1,
+      "meaning": "Display selector four inherited and then written locally. It routes to a bounded queue.",
+      "refs": [
+        "079F8F",
+        "01F451",
+        "02D663"
+      ]
+    },
+    {
+      "base": "Follower direct page or allocated X",
+      "offset": "+$16",
+      "size": 1,
+      "meaning": "Sequence group inherited from the transport before sequence zero is selected.",
+      "refs": [
+        "079F8A",
+        "01F455"
+      ]
+    },
+    {
+      "base": "Follower direct page or allocated X",
+      "offset": "+$18",
+      "size": 1,
+      "meaning": "Inherited byte copied by the setter. The follow mode does not refresh it.",
+      "refs": [
+        "079F85"
+      ]
+    },
+    {
+      "base": "Follower direct page or allocated X",
+      "offset": "+$1A",
+      "size": 2,
+      "meaning": "Original transport D as a 16-bit WRAM base. Parent fields are read through absolute indexed addressing in the low WRAM mirror. The address is not the companion X saved at parent +$36.",
+      "refs": [
+        "079F9E",
+        "079F9F",
+        "01F460",
+        "01F462",
+        "01F467",
+        "01F472",
+        "01F47D"
+      ]
+    },
+    {
+      "base": "Transport direct page",
+      "offset": "+$01",
+      "size": 1,
+      "meaning": "Parent mode. Only the value four queues the delayed teardown on a follow call.",
+      "refs": [
+        "079EB6",
+        "079F4D",
+        "01F472",
+        "01F475"
+      ]
+    },
+    {
+      "base": "Transport direct page",
+      "offset": "+$0B",
+      "size": 1,
+      "meaning": "Offset zero allocates multiple records. Offset two selects the companion branch.",
+      "refs": [
+        "079EC7",
+        "079F44",
+        "079F64",
+        "079F73",
+        "07B3A7"
+      ]
+    },
+    {
+      "base": "Transport direct page",
+      "offset": "+$36",
+      "size": 2,
+      "meaning": "Companion base from the type 3 pool.",
+      "refs": [
+        "079EFF"
+      ]
+    },
+    {
+      "base": "Transport direct page",
+      "offset": "+$38",
+      "size": 2,
+      "meaning": "Distinct projectile base in the $1318 pool retained on complete success.",
+      "refs": [
+        "079F28",
+        "079F40"
+      ]
+    },
+    {
+      "base": "Global WRAM",
+      "offset": "$00EB",
+      "size": 1,
+      "meaning": "Entry count for the display queue at $07C0, limited to 32 words.",
+      "refs": [
+        "02D6B9",
+        "02D6BE",
+        "02D6CA"
+      ]
+    },
+    {
+      "base": "Global WRAM",
+      "offset": "$07C0",
+      "size": 64,
+      "meaning": "Thirty-two possible two-byte direct-page entries. A full queue leaves the count unchanged.",
+      "refs": [
+        "02D6C5"
+      ]
+    },
+    {
+      "base": "Global WRAM",
+      "offset": "$1F29",
+      "size": 1,
+      "meaning": "Zero runs all live effects. Nonzero runs negative statuses and can requeue positive ones without sampling their parent.",
+      "refs": [
+        "80DA16",
+        "80DA19",
+        "80DA1B",
+        "80DA20"
+      ]
+    },
+    {
+      "base": "Transport direct page or allocated X",
+      "offset": "+$0A",
+      "size": 1,
+      "meaning": "Encounter creates actor ID $0A, reused for its companion in the same type 3 pool.",
+      "refs": [
+        "07B3A4",
+        "079F13",
+        "079F18"
+      ]
+    }
+  ],
+  "pointers": [
+    {
+      "at": "80F52F",
+      "width": 2,
+      "target": "80F5C3",
+      "use": "80DB1B",
+      "meaning": "JSR in bank $80, word at $F527 + $08. Bank-$80 bridge for pool $F527 ID $04.",
+      "bank": "80"
+    },
+    {
+      "at": "80F52F",
+      "width": 2,
+      "target": "80F5C3",
+      "use": "80DB42",
+      "meaning": "JSR in bank $80, word at $F527 + $08. Bank-$80 bridge for pool $F527 ID $04.",
+      "bank": "80"
+    },
+    {
+      "at": "01F447",
+      "width": 2,
+      "target": "01F44F",
+      "use": "01F444",
+      "meaning": "JMP in bank $01, word at $F447 + $00. Mode $00 initializes the sequence.",
+      "bank": "01"
+    },
+    {
+      "at": "01F449",
+      "width": 2,
+      "target": "01F45E",
+      "use": "01F444",
+      "meaning": "JMP in bank $01, word at $F447 + $02. Mode $02 copies both integer position words from the parent.",
+      "bank": "01"
+    },
+    {
+      "at": "01F44B",
+      "width": 2,
+      "target": "01F48A",
+      "use": "01F444",
+      "meaning": "JMP in bank $01, word at $F447 + $04. Mode $04 delays cleanup by one dispatch.",
+      "bank": "01"
+    },
+    {
+      "at": "01F44D",
+      "width": 2,
+      "target": "01F48F",
+      "use": "01F444",
+      "meaning": "JMP in bank $01, word at $F447 + $06. Mode $06 clears the slot header.",
+      "bank": "01"
+    },
+    {
+      "at": "079EBB",
+      "width": 2,
+      "target": "079EC7",
+      "use": "079EB8",
+      "meaning": "JMP in bank $07, word at $9EBB + $00. Parent mode zero selects by parameter.",
+      "bank": "07"
+    },
+    {
+      "at": "079ECC",
+      "width": 2,
+      "target": "079ED0",
+      "use": "079EC9",
+      "meaning": "JMP in bank $07, word at $9ECC + $00. Parent initialization precedes all three linked allocations.",
+      "bank": "07"
+    },
+    {
+      "at": "079ECE",
+      "width": 2,
+      "target": "079F52",
+      "use": "079EC9",
+      "meaning": "JMP in bank $07, word at $9ECC + $02. Companion parameter two takes a shorter branch.",
+      "bank": "07"
+    },
+    {
+      "at": "80FA43",
+      "width": 2,
+      "target": "80FB39",
+      "use": "80DD24",
+      "meaning": "JMP in bank $80, word at $FA2F + $14. Transport bridge in the type 3 table.",
+      "bank": "80"
+    },
+    {
+      "at": "079EBF",
+      "width": 2,
+      "target": "07A288",
+      "use": "079EB8",
+      "meaning": "JMP in bank $07, word at $9EBB + $04. Transport mode $04 tests action and parameter.",
+      "bank": "07"
+    },
+    {
+      "at": "02D670",
+      "width": 2,
+      "target": "02D6B9",
+      "use": "02D669",
+      "meaning": "JMP in bank $02, word at $D66C + $04. Queue selected by +$12 equal to four.",
+      "bank": "02"
+    },
+    {
+      "at": "80FA4D",
+      "width": 2,
+      "target": "80FB52",
+      "use": "80DD24",
+      "meaning": "JMP in bank $80, word at $FA2F + $1E. Type 3 encounter $0F bridge, separate from the transport.",
+      "bank": "80"
+    },
+    {
+      "at": "80DB4C",
+      "width": 3,
+      "target": "02D636",
+      "use": "80DB4B",
+      "meaning": "Refresh display without running the controller."
+    },
+    {
+      "at": "80F5C4",
+      "width": 3,
+      "target": "01F442",
+      "use": "80F5C3",
+      "meaning": "Enter $01:F442 using the long operand at $80:F5C4."
+    },
+    {
+      "at": "01F456",
+      "width": 3,
+      "target": "04B967",
+      "use": "01F455",
+      "meaning": "Select sequence zero through the shared service, which restores P."
+    },
+    {
+      "at": "01F483",
+      "width": 3,
+      "target": "04B94A",
+      "use": "01F482",
+      "meaning": "Advance the sequence. The service preserves M8/X16."
+    },
+    {
+      "at": "01F487",
+      "width": 3,
+      "target": "02D636",
+      "use": "01F486",
+      "meaning": "Tail-call the display service, which returns long to the bridge."
+    },
+    {
+      "at": "01F490",
+      "width": 3,
+      "target": "02D928",
+      "use": "01F48F",
+      "meaning": "Tail-call $02:D928 to zero words at +$00, +$02 and +$0E. +$1A is not cleared here."
+    },
+    {
+      "at": "079ED1",
+      "width": 3,
+      "target": "02E15C",
+      "use": "079ED0",
+      "meaning": "Read generic type 3 defaults."
+    },
+    {
+      "at": "079EE7",
+      "width": 3,
+      "target": "04B967",
+      "use": "079EE6",
+      "meaning": "Select sequence one."
+    },
+    {
+      "at": "079EEB",
+      "width": 2,
+      "target": "079FA4",
+      "use": "079EEA",
+      "meaning": "Compute the approach and sample RNG at $07:9FC4 before any linked allocation.",
+      "bank": "07"
+    },
+    {
+      "at": "079EF7",
+      "width": 3,
+      "target": "02D8A7",
+      "use": "079EF6",
+      "meaning": "Request a type 3 companion at $0D18..$1098. Allocation returns M8/X16."
+    },
+    {
+      "at": "079F19",
+      "width": 2,
+      "target": "079F6B",
+      "use": "079F18",
+      "meaning": "Reuse the parent ID for the companion through the status-preserving helper, here entered M16/X16.",
+      "bank": "07"
+    },
+    {
+      "at": "079F1C",
+      "width": 3,
+      "target": "02D859",
+      "use": "079F1B",
+      "meaning": "Request the $20-byte effect slot. The call enters M16/X16 and returns M8/X16."
+    },
+    {
+      "at": "079F26",
+      "width": 2,
+      "target": "079F6B",
+      "use": "079F25",
+      "meaning": "Write ID, increment status and attach the original parent D at +$1A.",
+      "bank": "07"
+    },
+    {
+      "at": "079F29",
+      "width": 3,
+      "target": "02D8DE",
+      "use": "079F28",
+      "meaning": "Request a different slot in the $1318 pool after the follower is live."
+    },
+    {
+      "at": "079F3B",
+      "width": 2,
+      "target": "079F6B",
+      "use": "079F3A",
+      "meaning": "Initialize projectile $0C with the same setter.",
+      "bank": "07"
+    },
+    {
+      "at": "079F59",
+      "width": 3,
+      "target": "04B967",
+      "use": "079F58",
+      "meaning": "Select sequence eight."
+    },
+    {
+      "at": "80FB3A",
+      "width": 3,
+      "target": "079EB6",
+      "use": "80FB39",
+      "meaning": "Enter the $07:9EB6 transport with M8/X8."
+    },
+    {
+      "at": "07A291",
+      "width": 2,
+      "target": "07A275",
+      "use": "07A290",
+      "meaning": "Invoke the parent-side helper at $A275.",
+      "bank": "07"
+    },
+    {
+      "at": "07A294",
+      "width": 2,
+      "target": "07A22D",
+      "use": "07A293",
+      "meaning": "Continue through $A22D.",
+      "bank": "07"
+    },
+    {
+      "at": "80DA1C",
+      "width": 2,
+      "target": "80DB2C",
+      "use": "80DA1B",
+      "meaning": "Nonzero calls the restricted scan.",
+      "bank": "80"
+    },
+    {
+      "at": "80DA21",
+      "width": 2,
+      "target": "80DB07",
+      "use": "80DA20",
+      "meaning": "Zero at $1F29 requests the full $1818 pool scan.",
+      "bank": "80"
+    },
+    {
+      "at": "07A2A0",
+      "width": 3,
+      "target": "02D928",
+      "use": "07A29F",
+      "meaning": "Clear parent header and display words via $02:D928."
+    },
+    {
+      "at": "80FB53",
+      "width": 3,
+      "target": "07B030",
+      "use": "80FB52",
+      "meaning": "Enter the stage encounter at $07:B030."
+    },
+    {
+      "at": "07B1B9",
+      "width": 2,
+      "target": "07B399",
+      "use": "07B1B8",
+      "meaning": "Request the type 3 transport via $07:B399.",
+      "bank": "07"
+    },
+    {
+      "at": "07B39A",
+      "width": 3,
+      "target": "02D8A7",
+      "use": "07B399",
+      "meaning": "$02:D8A7 returns M8/X16 with Z set when a free slot exists."
+    }
+  ]
+}

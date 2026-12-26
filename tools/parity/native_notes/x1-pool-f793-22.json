@@ -1,0 +1,1920 @@
+{
+  "id": "x1-pool-f793-22",
+  "game": "X1",
+  "title": "Ray Bit laser allocation, formation and flight",
+  "summary": "X1 USA 1.0 SHA-1 449A00631208FBCC8D58209E66D0D488674B7FB1. The $F793 projectile $22 is dynamic. Its producer is actor $51 in $F8F3, present at stage 08 events 0,3,4,6,9 with subtype zero. The scheduler processes projectiles before enemies. A successful emission in the later body scan therefore waits for another projectile scan for its initial dispatch. The parent consumes the firing latch even if all eight records are busy. After initialization ten admitted polls advance selector three. Poll eleven sees the existing high marker, shifts the laser by signed 18 and up 20, and selects four. Contact and motion begin on the following dispatch. A lifetime of 64 permits up to 63 moves of 2.25 pixels. The low eligibility bit from the preceding check governs contact before movement. A full draw queue can leave this bit set even when no address was appended. The $87:88B5..8967 controller including its three words has SHA-256 428df73eb40e5ef2b7f7534be9984fb2f6f0792130912807020e85e47d95d70c.",
+  "sources": [
+    "docs/enemies/native/raybit-controller.md",
+    "docs/enemies/native/raybit-source.json",
+    "docs/parity/native-code/x1/x1-service-80d2c1.md",
+    "docs/parity/native-code/x1/x1-service-8280b4.md",
+    "docs/parity/native-code/x1/x1-service-849b03.md",
+    "docs/parity/native-code/x1/x1-service-84a4ab.md",
+    "XSharp.LevelSandbox/Assets/Levels/X1/08.xlevel",
+    "XSharpShared/Engine/Enemies/X1/X1RayBitControl.cs",
+    "XSharp/Engine/Entities/Enemies/RayBit/RayBit.cs",
+    "XSharp/Engine/Entities/Enemies/RayBit/RayBitShot.cs",
+    "XSharp.Tests/X1RayBitControlTests.cs",
+    "XSharp.Tests/RayBitNativeTests.cs"
+  ],
+  "blocks": [
+    {
+      "at": "80D4A3",
+      "count": 14,
+      "role": "Scan eight hostile projectile records.",
+      "m": 8,
+      "x": 8,
+      "notes": {
+        "80D4A5": "Start at $1428.",
+        "80D4A8": "Install each record as the direct page.",
+        "80D4AD": "Skip empty status.",
+        "80D4AF": "Full dispatch saves position.",
+        "80D4B5": "Advance 64 bytes.",
+        "80D4BB": "Stop before $1628."
+      }
+    },
+    {
+      "at": "80D4C0",
+      "count": 9,
+      "role": "Alternate pass starts eight records earlier.",
+      "m": 8,
+      "x": 8,
+      "notes": {
+        "80D4C2": "Start at $1228.",
+        "80D4C5": "Install each record.",
+        "80D4CA": "Skip empty status.",
+        "80D4CC": "Positive status bypasses logic.",
+        "80D4CE": "Negative status enters without position backup.",
+        "80D4D1": "Rejoin the stride calculation."
+      }
+    },
+    {
+      "at": "80D4D3",
+      "count": 10,
+      "role": "Refresh positive statuses or advance.",
+      "m": 8,
+      "x": 8,
+      "notes": {
+        "80D4D5": "Skip the service unless +$0E is negative.",
+        "80D4D7": "Refresh without dispatching.",
+        "80D4DE": "Advance by 64 bytes.",
+        "80D4E4": "End at the same exclusive $1628."
+      }
+    },
+    {
+      "at": "80D4E9",
+      "count": 12,
+      "role": "Dispatch using the bank $80 projectile directory.",
+      "m": 8,
+      "x": 8,
+      "notes": {
+        "80D4ED": "Save integer X.",
+        "80D4F1": "Save integer Y.",
+        "80D4F3": "Shared tail including the alternate entry.",
+        "80D4F7": "Clear bit seven of +$0E.",
+        "80D4F9": "Read ID $22.",
+        "80D4FB": "Double it in byte A.",
+        "80D4FD": "Jump through word $80:F7D7, offset $44."
+      }
+    },
+    {
+      "at": "80F89E",
+      "count": 2,
+      "role": "Bridge to bank $87.",
+      "m": 8,
+      "x": 8,
+      "notes": {
+        "80F89E": "Use the current direct page.",
+        "80F8A2": "Return to the slot loop after the long return."
+      }
+    },
+    {
+      "at": "8788B5",
+      "count": 3,
+      "role": "Dispatch by projectile mode.",
+      "m": 8,
+      "x": 8,
+      "notes": {
+        "8788B5": "Read +$01 as an even byte offset.",
+        "8788B7": "Call through the three bank $87 words.",
+        "8788BA": "Return to the bridge."
+      }
+    },
+    {
+      "at": "8788C1",
+      "count": 14,
+      "role": "Stage the projectile at its copied integer coordinates.",
+      "m": 8,
+      "x": 8,
+      "notes": {
+        "8788C3": "Select mode two.",
+        "8788C5": "Store two at +$27.",
+        "8788C9": "Set contact damage to two.",
+        "8788CB": "Increment the existing byte instead of assigning a constant.",
+        "8788CF": "Choose queue offset two.",
+        "8788D1": "Request visibility before setup of the script.",
+        "8788D7": "Initialize the flight timer to 64.",
+        "8788D9": "Read the producer-supplied script number.",
+        "8788DB": "Select it and return without moving."
+      }
+    },
+    {
+      "at": "8788E0",
+      "count": 4,
+      "role": "Poll the marker before ticking.",
+      "m": 8,
+      "x": 8,
+      "notes": {
+        "8788E2": "Bit seven set begins launch.",
+        "8788E4": "Otherwise advance the script once.",
+        "8788E8": "Refresh visibility without decrementing the flight timer."
+      }
+    },
+    {
+      "at": "8788EB",
+      "count": 9,
+      "role": "Select script four and compute the rightward shift.",
+      "m": 8,
+      "x": 8,
+      "notes": {
+        "8788ED": "Replace the previous script before repositioning.",
+        "8788F3": "Read the direction bit from the projectile attribute.",
+        "8788F5": "Clear selects minus eighteen.",
+        "8788FC": "Store plus eighteen.",
+        "8788FF": "Join the common word-width path."
+      }
+    },
+    {
+      "at": "878902",
+      "count": 3,
+      "role": "Compute the leftward shift.",
+      "m": 8,
+      "x": 8,
+      "notes": {
+        "878904": "Use signed -18.",
+        "878907": "Store the X offset."
+      }
+    },
+    {
+      "at": "87890A",
+      "count": 17,
+      "role": "Apply the launch displacement exactly once.",
+      "m": 16,
+      "x": 8,
+      "notes": {
+        "87890D": "Store 20 as the Y amount.",
+        "878916": "Add the signed X offset.",
+        "87891E": "Subtract 20 from integer Y.",
+        "878924": "Select mode four.",
+        "878928": "Send control request $33.",
+        "87892C": "Refresh on launch or after a waiting script tick."
+      }
+    },
+    {
+      "at": "878931",
+      "count": 3,
+      "role": "Decrement before movement or contact.",
+      "m": 8,
+      "x": 8,
+      "notes": {
+        "878931": "Flight call one changes 64 to 63.",
+        "878933": "Nonzero permits another active pass.",
+        "878935": "Call 64 jumps to retirement."
+      }
+    },
+    {
+      "at": "878938",
+      "count": 11,
+      "role": "Resolve contact before horizontal movement.",
+      "m": 8,
+      "x": 8,
+      "notes": {
+        "87893A": "Nonzero skips the incoming shot scan.",
+        "87893C": "Optional incoming shot scan. Its return is not directly tested here.",
+        "878940": "Always check player or vehicle contact next.",
+        "878944": "A nonzero return removes the projectile before integration.",
+        "878946": "Add the signed horizontal velocity only.",
+        "87894A": "Tick the current script.",
+        "87894E": "Refresh eligibility using the new X.",
+        "878954": "A nonzero flag keeps the slot.",
+        "878956": "Leaving the window jumps directly to release."
+      }
+    },
+    {
+      "at": "878959",
+      "count": 6,
+      "role": "Handle timed or contact removal and release.",
+      "m": 8,
+      "x": 8,
+      "notes": {
+        "87895B": "Compare the script family to $28.",
+        "87895D": "Other families skip the effect.",
+        "87895F": "Request a centered destruction effect only for $28.",
+        "878963": "Clear the record. Visibility loss enters here directly.",
+        "878967": "Also used by a surviving shot."
+      }
+    },
+    {
+      "at": "828358",
+      "count": 13,
+      "role": "Search the normal projectile pool.",
+      "m": 8,
+      "x": 8,
+      "notes": {
+        "82835A": "Start at $1428.",
+        "82835D": "Read the status and mode word.",
+        "828360": "First zero word returns X and Z set.",
+        "828364": "Advance by $40.",
+        "82836B": "Continue while below $1628.",
+        "82836F": "Failure returns one, Z clear and wide indexes."
+      }
+    },
+    {
+      "at": "82833B",
+      "count": 2,
+      "role": "Successful allocation.",
+      "m": 16,
+      "x": 16,
+      "notes": {
+        "82833B": "Set byte A and Z without narrowing X."
+      }
+    },
+    {
+      "at": "8283A3",
+      "count": 7,
+      "role": "Release a hostile projectile.",
+      "m": 8,
+      "x": 8,
+      "notes": {
+        "8283A5": "Clear status and mode.",
+        "8283A7": "Clear both secondary state bytes.",
+        "8283A9": "Clear visibility and script flags.",
+        "8283AB": "Clear +$2C and +$2D. Leave +$28 and coordinate fractions intact."
+      }
+    },
+    {
+      "at": "82823E",
+      "count": 12,
+      "role": "Integrate signed 8.8 X velocity into the three-byte position.",
+      "m": 8,
+      "x": 8,
+      "notes": {
+        "82823F": "Widen A and clear carry.",
+        "828243": "Add velocity to the fraction and low integer byte.",
+        "828245": "Store that low word.",
+        "82824B": "Sign-extend a negative velocity.",
+        "82824F": "Add only the carry for nonnegative velocity.",
+        "828251": "Update high X.",
+        "828253": "Restore caller flags."
+      }
+    },
+    {
+      "at": "828254",
+      "count": 1,
+      "role": "Nonnegative return.",
+      "m": 8,
+      "x": 8,
+      "notes": {
+        "828254": "Return after restoring flags."
+      }
+    },
+    {
+      "at": "828255",
+      "count": 4,
+      "role": "Sign-extend negative motion.",
+      "m": 8,
+      "x": 8,
+      "notes": {
+        "828257": "Add $FF plus carry.",
+        "828259": "Update high X.",
+        "82825B": "Restore caller flags."
+      }
+    },
+    {
+      "at": "82825C",
+      "count": 1,
+      "role": "Negative return.",
+      "m": 8,
+      "x": 8,
+      "notes": {
+        "82825C": "Return after restoring flags."
+      }
+    },
+    {
+      "at": "8280B4",
+      "count": 18,
+      "role": "Use a narrower active window than the body retirement test.",
+      "m": 8,
+      "x": 8,
+      "notes": {
+        "8280B9": "Subtract camera X.",
+        "8280C3": "Reject adjusted X at or above 320 unsigned.",
+        "8280C8": "Subtract camera Y.",
+        "8280D2": "Accept Y plus 16 below 256 unsigned.",
+        "8280D6": "Otherwise clear +$0E without freeing the record."
+      }
+    },
+    {
+      "at": "8280D9",
+      "count": 8,
+      "role": "Queue an eligible record.",
+      "m": 16,
+      "x": 8,
+      "notes": {
+        "8280DD": "Set +$0E to $81.",
+        "8280E1": "Read the queue offset.",
+        "8280E3": "A negative offset defaults to ten.",
+        "8280E7": "Dispatch through bank $82 words."
+      }
+    },
+    {
+      "at": "828120",
+      "count": 11,
+      "role": "Insert the direct-page word for queue offset two.",
+      "m": 8,
+      "x": 8,
+      "notes": {
+        "828125": "A full 32-entry queue skips insertion, preserving the nonzero eligibility flag.",
+        "828127": "Double the count.",
+        "82812B": "Read the current direct-page address.",
+        "82812C": "Append the word.",
+        "828131": "Increment only after insertion."
+      }
+    },
+    {
+      "at": "849B03",
+      "count": 15,
+      "role": "Choose a player or Ride Armor contact target.",
+      "m": 8,
+      "x": 8,
+      "notes": {
+        "849B07": "Zero +$27 returns zero.",
+        "849B0B": "Skip a previously ineligible shot.",
+        "849B10": "Shared gate also suppresses the test.",
+        "849B15": "Either nonzero player field selects the Ride Armor path.",
+        "849B1C": "Otherwise target $0BA8.",
+        "849B23": "A clear carry returns zero.",
+        "849B25": "Transfer to player response."
+      }
+    },
+    {
+      "at": "849B28",
+      "count": 8,
+      "role": "Validate the alternate target.",
+      "m": 8,
+      "x": 16,
+      "notes": {
+        "849B2B": "Empty record returns zero.",
+        "849B30": "Inhibited record also returns zero.",
+        "849B32": "Use base $0E18.",
+        "849B39": "Carry clear means no accepted overlap.",
+        "849B3B": "Transfer to vehicle response."
+      }
+    },
+    {
+      "at": "849B3E",
+      "count": 3,
+      "role": "Return no contact.",
+      "m": 8,
+      "x": 16,
+      "notes": {
+        "849B40": "Force a zero result."
+      }
+    },
+    {
+      "at": "849B43",
+      "count": 18,
+      "role": "Optional scan of incoming weapons.",
+      "m": 8,
+      "x": 8,
+      "notes": {
+        "849B49": "Clear bit seven of +$27.",
+        "849B4B": "Skip if the low seven bits are zero.",
+        "849B4F": "Skip during inhibition.",
+        "849B53": "Require prior eligibility.",
+        "849B55": "Begin at $1228.",
+        "849B5D": "Skip empty weapons.",
+        "849B62": "Skip inhibited records.",
+        "849B68": "Carry clear continues the search.",
+        "849B6A": "Transfer on an accepted overlap."
+      }
+    },
+    {
+      "at": "849B6D",
+      "count": 9,
+      "role": "Advance through eight incoming records.",
+      "m": 8,
+      "x": 16,
+      "notes": {
+        "849B70": "Step by 64 bytes.",
+        "849B77": "Continue until $1428 exclusive.",
+        "849B79": "Restore byte registers on all no-result paths.",
+        "849B7B": "Return zero."
+      }
+    },
+    {
+      "at": "848EEA",
+      "count": 16,
+      "role": "Advance the script while preserving the caller bank and flags.",
+      "m": 8,
+      "x": 8,
+      "notes": {
+        "848EEE": "Decrement the remaining delay.",
+        "848EF0": "Retain the current marker while nonzero.",
+        "848EF5": "Use bank $AF for this tick.",
+        "848EFA": "Step three bytes.",
+        "848EFF": "With bit seven clear, use the next record.",
+        "848F03": "Otherwise add the relative redirect word.",
+        "848F05": "Join the common record reader."
+      }
+    },
+    {
+      "at": "848F07",
+      "count": 38,
+      "role": "Resolve a selector into the timing and marker fields.",
+      "m": 8,
+      "x": 8,
+      "notes": {
+        "848F0B": "Save selector scratch.",
+        "848F10": "Extract one-byte family.",
+        "848F18": "Multiply by three.",
+        "848F1C": "Read the little endian directory base.",
+        "848F24": "Read its bank byte.",
+        "848F29": "Switch the data bank.",
+        "848F32": "Use twice the selector as the offset.",
+        "848F34": "Read the relative word.",
+        "848F36": "Add the base.",
+        "848F38": "Commit the new address.",
+        "848F3E": "Store the duration.",
+        "848F44": "Store the live marker.",
+        "848F49": "Update the presentation field.",
+        "848F4F": "Restore the data bank.",
+        "848F50": "Restore caller flags."
+      }
+    },
+    {
+      "at": "848F51",
+      "count": 1,
+      "role": "Return after selection or ticking.",
+      "m": 8,
+      "x": 8,
+      "notes": {
+        "848F51": "Long return with original widths."
+      }
+    },
+    {
+      "at": "80801B",
+      "count": 3,
+      "role": "Normal absolute data bank setup.",
+      "m": 8,
+      "x": 8,
+      "notes": {
+        "80801B": "Use $86.",
+        "80801E": "Install via the stack."
+      }
+    },
+    {
+      "at": "80D24D",
+      "count": 4,
+      "role": "Choose a projectile pass before actor dispatch.",
+      "m": 8,
+      "x": 8,
+      "notes": {
+        "80D24D": "Check the independent projectile selector.",
+        "80D250": "Zero chooses the eight-slot scan.",
+        "80D252": "Otherwise use sixteen slots.",
+        "80D255": "Continue with the intermediate pool."
+      }
+    },
+    {
+      "at": "80D257",
+      "count": 5,
+      "role": "Run the normal projectile pass if selected.",
+      "m": 8,
+      "x": 8,
+      "notes": {
+        "80D257": "Eight hostile slots are processed before the later body scan.",
+        "80D25A": "Read the next selector.",
+        "80D25D": "Zero chooses the ordinary intermediate scan.",
+        "80D262": "Join the enemy selector."
+      }
+    },
+    {
+      "at": "80D264",
+      "count": 5,
+      "role": "Select the enemy pass.",
+      "m": 8,
+      "x": 8,
+      "notes": {
+        "80D264": "Normal intermediate scan.",
+        "80D267": "Read the body selector.",
+        "80D26A": "Zero selects normal enemy processing.",
+        "80D26C": "Otherwise use restricted processing.",
+        "80D26F": "Join the post-scan path."
+      }
+    },
+    {
+      "at": "80D271",
+      "count": 3,
+      "role": "Run normal enemies and set the post-scan flag.",
+      "m": 8,
+      "x": 8,
+      "notes": {
+        "80D271": "A Ray Bit here can only request a shot after the earlier projectile pass.",
+        "80D274": "Shared continuation.",
+        "80D276": "Set the high bit value."
+      }
+    },
+    {
+      "at": "80D500",
+      "count": 14,
+      "role": "Full scan of 15 enemy records.",
+      "m": 8,
+      "x": 8,
+      "notes": {
+        "80D502": "Start at $0E68.",
+        "80D505": "Install the record.",
+        "80D50A": "Skip empty status.",
+        "80D50C": "Dispatch with coordinate backup.",
+        "80D512": "Advance by 64.",
+        "80D518": "Stop before $1228."
+      }
+    },
+    {
+      "at": "80D51D",
+      "count": 9,
+      "role": "Restricted enemy scan.",
+      "m": 8,
+      "x": 8,
+      "notes": {
+        "80D522": "Install the direct page.",
+        "80D527": "Empty status skips processing.",
+        "80D529": "Positive bypasses the controller.",
+        "80D52B": "Negative enters the common dispatch.",
+        "80D52E": "Join the stride calculation."
+      }
+    },
+    {
+      "at": "80D530",
+      "count": 10,
+      "role": "Advance after optional enemy refresh.",
+      "m": 8,
+      "x": 8,
+      "notes": {
+        "80D532": "Skip unless eligibility is negative.",
+        "80D534": "Refresh only.",
+        "80D53B": "Advance by 64.",
+        "80D541": "Stop before $1228."
+      }
+    },
+    {
+      "at": "80D546",
+      "count": 12,
+      "role": "Use the separate enemy directory.",
+      "m": 8,
+      "x": 8,
+      "notes": {
+        "80D54A": "Save integer X.",
+        "80D54E": "Save integer Y.",
+        "80D550": "Common restricted entry.",
+        "80D554": "Clear the previous high flag.",
+        "80D556": "Double the ID in byte A.",
+        "80D55A": "Use $F8F3 plus $A2 for actor $51."
+      }
+    },
+    {
+      "at": "80FB5C",
+      "count": 2,
+      "role": "Enter the actor that produces the laser.",
+      "m": 8,
+      "x": 8,
+      "notes": {
+        "80FB5C": "Call the actor controller.",
+        "80FB60": "Return to its own scan."
+      }
+    },
+    {
+      "at": "87D607",
+      "count": 13,
+      "role": "Run the body state before the shared interaction checks.",
+      "m": 8,
+      "x": 8,
+      "notes": {
+        "87D607": "Read the actor mode.",
+        "87D609": "Index four words.",
+        "87D60E": "Zero status in +$27 skips the weapon scan.",
+        "87D614": "Zero return restores the saved attributes.",
+        "87D61A": "Low health bits remain after the hit.",
+        "87D61C": "Centered destruction request.",
+        "87D622": "Request a drop.",
+        "87D626": "Join actor release."
+      }
+    },
+    {
+      "at": "87D628",
+      "count": 4,
+      "role": "Handle a surviving weapon hit.",
+      "m": 8,
+      "x": 8,
+      "notes": {
+        "87D62A": "Clear attribute bits one through three.",
+        "87D62E": "Continue to player contact."
+      }
+    },
+    {
+      "at": "87D630",
+      "count": 9,
+      "role": "Refresh body contact and check outer limits.",
+      "m": 8,
+      "x": 8,
+      "notes": {
+        "87D634": "OR the saved attribute bits back in.",
+        "87D636": "Check player or vehicle.",
+        "87D63A": "Refresh eligibility.",
+        "87D63E": "Test wider body bounds.",
+        "87D642": "Carry clear survives.",
+        "87D644": "Release the actor independently of its projectile."
+      }
+    },
+    {
+      "at": "82827D",
+      "count": 23,
+      "role": "Resolve the body resource row.",
+      "m": 8,
+      "x": 8,
+      "notes": {
+        "82827F": "Set mode two.",
+        "828283": "Default +$28 to three.",
+        "828287": "Subtract one from the ID then double.",
+        "82828A": "Read family $85 from $86:A684.",
+        "82828F": "Use companion byte $7E as a WRAM index.",
+        "828297": "Store the resource byte.",
+        "82829D": "Store the original attribute.",
+        "82829F": "Reset the inhibition byte.",
+        "8282A3": "Clear both velocity words and their adjustment word."
+      }
+    },
+    {
+      "at": "87D651",
+      "count": 33,
+      "role": "Prepare the body and its one-shot latch.",
+      "m": 8,
+      "x": 8,
+      "notes": {
+        "87D651": "Resolve resources.",
+        "87D659": "Save attribute bits one to three.",
+        "87D65D": "Start with four health.",
+        "87D661": "Replace default +$28 with one.",
+        "87D665": "Set body contact damage to four.",
+        "87D669": "Set queue offset four.",
+        "87D673": "Clear the emission latch.",
+        "87D67E": "Assign the body descriptor.",
+        "87D682": "Save home X.",
+        "87D688": "Start with one eligible countdown call.",
+        "87D68A": "Set movement according to facing.",
+        "87D68F": "Force the initial jump choice.",
+        "87D693": "Select script five."
+      }
+    },
+    {
+      "at": "87D698",
+      "count": 11,
+      "role": "Test the standing marker before decrementing.",
+      "m": 8,
+      "x": 8,
+      "notes": {
+        "87D69C": "Marker one bypasses the countdown and ticks the script.",
+        "87D6A2": "The home check runs only at 16.",
+        "87D6A4": "Check patrol distance.",
+        "87D6A9": "An override skips ordinary facing.",
+        "87D6AB": "Otherwise choose facing and velocity.",
+        "87D6AE": "Continue to the countdown."
+      }
+    },
+    {
+      "at": "87D6B1",
+      "count": 12,
+      "role": "Select the attack only on entry with the shooting choice.",
+      "m": 8,
+      "x": 8,
+      "notes": {
+        "87D6B1": "Clear the override latch.",
+        "87D6B5": "A nonzero countdown returns.",
+        "87D6B9": "Zero choice calls the random selector.",
+        "87D6BD": "One chooses jump preparation.",
+        "87D6C1": "Other nonzero choices start script two.",
+        "87D6C7": "Set mode six.",
+        "87D6C9": "Leave the marker test to the next body dispatch."
+      }
+    },
+    {
+      "at": "87D6CC",
+      "count": 10,
+      "role": "Select a future choice while entering jump preparation.",
+      "m": 8,
+      "x": 8,
+      "notes": {
+        "87D6CC": "The newly selected value is not tested here.",
+        "87D6CF": "Keep the countdown at one.",
+        "87D6D3": "Already prepared means poll the current marker.",
+        "87D6D7": "Set selector zero.",
+        "87D6D9": "Start the preparation script.",
+        "87D6DF": "Set the latch.",
+        "87D6E1": "Return."
+      }
+    },
+    {
+      "at": "87D6E4",
+      "count": 4,
+      "role": "Poll the prepared jump marker.",
+      "m": 8,
+      "x": 8,
+      "notes": {
+        "87D6E6": "Nonzero other than the earlier special case goes airborne.",
+        "87D6E8": "Otherwise tick once.",
+        "87D6EC": "Return without another action."
+      }
+    },
+    {
+      "at": "87D6EF",
+      "count": 4,
+      "role": "Enter airborne mode.",
+      "m": 8,
+      "x": 8,
+      "notes": {
+        "87D6F1": "Set mode four.",
+        "87D6F3": "Clear preparation latch."
+      }
+    },
+    {
+      "at": "87D6F6",
+      "count": 7,
+      "role": "Apply body motion and inspect terrain flags.",
+      "m": 8,
+      "x": 8,
+      "notes": {
+        "87D6F6": "Integrate.",
+        "87D6FA": "Refresh terrain.",
+        "87D702": "A clear low bit tests the other side.",
+        "87D704": "Clear the low horizontal velocity byte only.",
+        "87D706": "Continue to the landing check."
+      }
+    },
+    {
+      "at": "87D709",
+      "count": 15,
+      "role": "Handle the other side and landing.",
+      "m": 8,
+      "x": 8,
+      "notes": {
+        "87D70D": "Skip the byte clear when bit one is clear.",
+        "87D70F": "Clear the low byte.",
+        "87D715": "Without bit two check the vertical sign.",
+        "87D719": "Restore standing mode.",
+        "87D71B": "Reset the choice.",
+        "87D71F": "Reload 30.",
+        "87D723": "Select script five.",
+        "87D727": "End the step."
+      }
+    },
+    {
+      "at": "87D72A",
+      "count": 10,
+      "role": "Handle airborne vertical sign.",
+      "m": 8,
+      "x": 8,
+      "notes": {
+        "87D72E": "Nonnegative ticks the current script.",
+        "87D734": "Negative switches only once.",
+        "87D738": "Set selector one.",
+        "87D73A": "Apply that script.",
+        "87D73E": "End this step."
+      }
+    },
+    {
+      "at": "87D741",
+      "count": 3,
+      "role": "Finish the airborne step.",
+      "m": 16,
+      "x": 8,
+      "notes": {
+        "87D741": "Restore byte A.",
+        "87D743": "Tick once."
+      }
+    },
+    {
+      "at": "87D748",
+      "count": 12,
+      "role": "Issue one attempt for marker one.",
+      "m": 8,
+      "x": 8,
+      "notes": {
+        "87D74A": "An existing latch blocks another attempt.",
+        "87D750": "Require the full marker byte to equal one.",
+        "87D752": "Request the projectile.",
+        "87D757": "Set the latch even on allocation failure.",
+        "87D75B": "A negative marker ends the action.",
+        "87D75D": "Tick after polling the marker.",
+        "87D761": "Return."
+      }
+    },
+    {
+      "at": "87D764",
+      "count": 3,
+      "role": "Close the shooting phase.",
+      "m": 8,
+      "x": 8,
+      "notes": {
+        "87D764": "Restore the standing defaults.",
+        "87D767": "Clear the latch for a future attack."
+      }
+    },
+    {
+      "at": "87D76A",
+      "count": 8,
+      "role": "Assign launch velocity after optional facing.",
+      "m": 8,
+      "x": 8,
+      "notes": {
+        "87D76A": "Update facing.",
+        "87D76E": "The override path enters here directly.",
+        "87D772": "Clear bit six selects negative X.",
+        "87D779": "Store +384.",
+        "87D77B": "Join vertical setup."
+      }
+    },
+    {
+      "at": "87D77E",
+      "count": 3,
+      "role": "Negative body speed.",
+      "m": 8,
+      "x": 8,
+      "notes": {
+        "87D783": "Store -384."
+      }
+    },
+    {
+      "at": "87D785",
+      "count": 6,
+      "role": "Set upward motion.",
+      "m": 16,
+      "x": 8,
+      "notes": {
+        "87D788": "Set upward speed 1024.",
+        "87D78E": "Set gravity 64."
+      }
+    },
+    {
+      "at": "87D791",
+      "count": 16,
+      "role": "Compare integer body X with its home coordinate.",
+      "m": 8,
+      "x": 8,
+      "notes": {
+        "87D795": "Save the anchor.",
+        "87D79B": "Set the threshold to 128.",
+        "87D7A4": "Borrow selects the left-side distance.",
+        "87D7A9": "A smaller magnitude leaves facing unchanged.",
+        "87D7B1": "At least 128 to the right clears bit six.",
+        "87D7B3": "Enter the override."
+      }
+    },
+    {
+      "at": "87D7B6",
+      "count": 14,
+      "role": "Resolve the left-side distance and inward override.",
+      "m": 16,
+      "x": 8,
+      "notes": {
+        "87D7BB": "Negate the difference.",
+        "87D7BF": "Below 128 returns.",
+        "87D7C7": "Set facing bit six for a position far to the left.",
+        "87D7CB": "Record the override.",
+        "87D7CD": "Reuse movement setup without normal facing.",
+        "87D7D0": "Restore byte A."
+      }
+    },
+    {
+      "at": "87D7D3",
+      "count": 7,
+      "role": "Choose the next action.",
+      "m": 8,
+      "x": 8,
+      "notes": {
+        "87D7D3": "Read a random value.",
+        "87D7D9": "A nonzero low pair enters the jump branch.",
+        "87D7DD": "Zero chooses shooting.",
+        "87D7DF": "Clear the streak.",
+        "87D7E1": "Return."
+      }
+    },
+    {
+      "at": "87D7E4",
+      "count": 10,
+      "role": "Limit consecutive jump choices.",
+      "m": 8,
+      "x": 8,
+      "notes": {
+        "87D7E6": "Set the jump choice.",
+        "87D7E8": "Count this choice.",
+        "87D7EE": "In the ordinary range keep the first three.",
+        "87D7F2": "Override a fourth with shooting.",
+        "87D7F4": "Reset the counter."
+      }
+    },
+    {
+      "at": "87D7F7",
+      "count": 22,
+      "role": "Build a projectile from the current Ray Bit.",
+      "m": 8,
+      "x": 8,
+      "notes": {
+        "87D7F9": "Widen indexes before allocation.",
+        "87D7FD": "Failure skips all child writes.",
+        "87D7FF": "Activate the selected slot.",
+        "87D804": "Install hostile ID $22.",
+        "87D809": "Copy resource attribute.",
+        "87D810": "Combine saved bits with live attributes.",
+        "87D815": "Start the projectile with script three.",
+        "87D81A": "Give it family $85.",
+        "87D821": "Parent bit six clear selects negative velocity.",
+        "87D828": "Store +576.",
+        "87D82B": "Join integer coordinate writes."
+      }
+    },
+    {
+      "at": "87D82E",
+      "count": 11,
+      "role": "Finalize the laser without resetting fractional position.",
+      "m": 8,
+      "x": 16,
+      "notes": {
+        "87D833": "Store -576.",
+        "87D838": "Copy integer X.",
+        "87D83D": "Copy integer Y.",
+        "87D843": "Assign the $D402 collision descriptor.",
+        "87D846": "Restore byte registers on success and failure."
+      }
+    },
+    {
+      "at": "87D849",
+      "count": 9,
+      "role": "Restore the standing action.",
+      "m": 8,
+      "x": 8,
+      "notes": {
+        "87D84B": "Select script five.",
+        "87D851": "Reload 30.",
+        "87D855": "Set mode two.",
+        "87D857": "Clear the action choice and preparation latch."
+      }
+    },
+    {
+      "at": "82806E",
+      "count": 16,
+      "role": "Wider outer window for the owner.",
+      "m": 8,
+      "x": 8,
+      "notes": {
+        "828073": "Subtract camera X.",
+        "82807D": "Reject X plus 64 at or above 384.",
+        "828082": "Subtract camera Y.",
+        "828089": "Compare Y plus 64 with 352.",
+        "82808C": "Return the final carry unchanged."
+      }
+    }
+  ],
+  "fields": [
+    {
+      "base": "F793 projectile at direct page",
+      "offset": "+$00",
+      "size": 1,
+      "meaning": "Status. Incremented from zero on allocation. Nonzero is sufficient for the full pass. The alternate pass only dispatches negative records.",
+      "refs": [
+        "87D7FF",
+        "80D4AB",
+        "80D4C8",
+        "80D4CC",
+        "8283A5"
+      ]
+    },
+    {
+      "base": "F793 projectile at direct page",
+      "offset": "+$01",
+      "size": 1,
+      "meaning": "Raw mode offset zero for setup, two for formation and four for flight.",
+      "refs": [
+        "8788B5",
+        "8788C3",
+        "878924",
+        "8283A5"
+      ]
+    },
+    {
+      "base": "F793 projectile at direct page",
+      "offset": "+$04",
+      "size": 3,
+      "meaning": "Fraction and integer X. Factory and launch touch only the integer word. Movement uses 256 subpixels per pixel.",
+      "refs": [
+        "87D838",
+        "878916",
+        "828245",
+        "828251",
+        "828259"
+      ]
+    },
+    {
+      "base": "F793 projectile at direct page",
+      "offset": "+$07",
+      "size": 3,
+      "meaning": "Fraction and integer Y. Factory copies the integer and the launch subtracts 20 once. No vertical movement in flight.",
+      "refs": [
+        "87D83D",
+        "87891E",
+        "8280C6"
+      ]
+    },
+    {
+      "base": "F793 projectile at direct page",
+      "offset": "+$0A",
+      "size": 1,
+      "meaning": "Projectile ID $22 in its own $F793 directory.",
+      "refs": [
+        "87D804",
+        "80D4F9",
+        "80D4FD"
+      ]
+    },
+    {
+      "base": "F793 projectile at direct page",
+      "offset": "+$0B",
+      "size": 1,
+      "meaning": "Initial script selector three from the parent, independent of mode.",
+      "refs": [
+        "87D815",
+        "8788D9",
+        "8788DB"
+      ]
+    },
+    {
+      "base": "F793 projectile at direct page",
+      "offset": "+$0E",
+      "size": 1,
+      "meaning": "Eligibility $81 or zero. Dispatch clears bit seven, so the surviving low bit from the previous check gates pre-movement contact.",
+      "refs": [
+        "80D4F7",
+        "849B09",
+        "8280D6",
+        "8280DD",
+        "878952"
+      ]
+    },
+    {
+      "base": "F793 projectile at direct page",
+      "offset": "+$0F",
+      "size": 1,
+      "meaning": "Script marker polled before decrementing the duration. Bit seven selects launch in mode two.",
+      "refs": [
+        "8788E0",
+        "8788E2",
+        "848F44"
+      ]
+    },
+    {
+      "base": "F793 projectile at direct page",
+      "offset": "+$11",
+      "size": 1,
+      "meaning": "Bit six chooses the signed launch shift. The saved attribute mask $0E cannot change that bit.",
+      "refs": [
+        "87D657",
+        "87D80C",
+        "87D810",
+        "8788F1",
+        "8788F3"
+      ]
+    },
+    {
+      "base": "F793 projectile at direct page",
+      "offset": "+$12",
+      "size": 1,
+      "meaning": "Byte offset two into the queue table.",
+      "refs": [
+        "8788CF",
+        "8280E1",
+        "8280E7"
+      ]
+    },
+    {
+      "base": "F793 projectile at direct page",
+      "offset": "+$13",
+      "size": 1,
+      "meaning": "Delay byte decremented before an animation record change.",
+      "refs": [
+        "848EEE",
+        "848EF0",
+        "848F3E"
+      ]
+    },
+    {
+      "base": "F793 projectile at direct page",
+      "offset": "+$14",
+      "size": 2,
+      "meaning": "The directory base becomes a live bank $AF script address. Advance by three bytes or follow the marked relative word.",
+      "refs": [
+        "848F20",
+        "848F34",
+        "848F38",
+        "848EFA",
+        "848F03"
+      ]
+    },
+    {
+      "base": "F793 projectile at direct page",
+      "offset": "+$16",
+      "size": 1,
+      "meaning": "Ray Bit supplies family $85. The effect branch requires $28 and is bypassed by visibility retirement.",
+      "refs": [
+        "87D81A",
+        "878956",
+        "878959",
+        "87895B"
+      ]
+    },
+    {
+      "base": "F793 projectile at direct page",
+      "offset": "+$18",
+      "size": 1,
+      "meaning": "Copied from the owner.",
+      "refs": [
+        "87D807",
+        "87D809"
+      ]
+    },
+    {
+      "base": "F793 projectile at direct page",
+      "offset": "+$1A",
+      "size": 2,
+      "meaning": "Signed horizontal velocity $0240 or $FDC0, equal to plus or minus 2.25 pixels per eligible move.",
+      "refs": [
+        "87D828",
+        "87D833",
+        "828243"
+      ]
+    },
+    {
+      "base": "F793 projectile at direct page",
+      "offset": "+$20",
+      "size": 2,
+      "meaning": "Descriptor pointer $D402 under DBR $86, centered half-extents seven in both axes.",
+      "refs": [
+        "87D840",
+        "87D843"
+      ]
+    },
+    {
+      "base": "F793 projectile at direct page",
+      "offset": "+$22",
+      "size": 4,
+      "meaning": "Integer X and Y snapshots on the full scan. Restricted dispatch enters after these stores.",
+      "refs": [
+        "80D4ED",
+        "80D4F1",
+        "80D4CE"
+      ]
+    },
+    {
+      "base": "F793 projectile at direct page",
+      "offset": "+$26",
+      "size": 1,
+      "meaning": "Base contact damage two. A nonzero contact result can retire the shot independently of final HP loss.",
+      "refs": [
+        "8788C9",
+        "878940",
+        "878944"
+      ]
+    },
+    {
+      "base": "F793 projectile at direct page",
+      "offset": "+$27",
+      "size": 1,
+      "meaning": "Initialized to two. The body contact routine tests the entire byte. The optional weapon scan first clears bit seven.",
+      "refs": [
+        "8788C5",
+        "849B05",
+        "849B49"
+      ]
+    },
+    {
+      "base": "F793 projectile at direct page",
+      "offset": "+$28",
+      "size": 1,
+      "meaning": "Incremented at initialization and preserved by this release path. Only zero after the increment enables the separate weapon scan.",
+      "refs": [
+        "8788CB",
+        "878938",
+        "87893A",
+        "8283AB"
+      ]
+    },
+    {
+      "base": "F793 projectile at direct page",
+      "offset": "+$39",
+      "size": 1,
+      "meaning": "Timer 64. Formation and launch leave it alone. Active calls one through 63 may move, 64 retires without a move.",
+      "refs": [
+        "8788D7",
+        "878931",
+        "878933",
+        "878935"
+      ]
+    },
+    {
+      "base": "Actor $51 at direct page",
+      "offset": "+$01",
+      "size": 1,
+      "meaning": "Even modes zero, two, four and six. Attack mode six tests the emission latch.",
+      "refs": [
+        "87D607",
+        "87D6C7",
+        "87D6F1",
+        "87D855"
+      ]
+    },
+    {
+      "base": "Actor $51 at direct page",
+      "offset": "+$33",
+      "size": 1,
+      "meaning": "Standing countdown. Starts at one and reloads to 30 after landing or shooting. Marker one skips the decrement.",
+      "refs": [
+        "87D688",
+        "87D69C",
+        "87D6B3",
+        "87D71F",
+        "87D851"
+      ]
+    },
+    {
+      "base": "Actor $51 at direct page",
+      "offset": "+$34",
+      "size": 1,
+      "meaning": "Saved attribute bits one through three, merged into the shot attributes.",
+      "refs": [
+        "87D659",
+        "87D80C",
+        "87D80E"
+      ]
+    },
+    {
+      "base": "Actor $51 at direct page",
+      "offset": "+$36",
+      "size": 1,
+      "meaning": "Choice zero requests a draw, one prepares a jump and two selects shooting when next tested.",
+      "refs": [
+        "87D68F",
+        "87D6B7",
+        "87D7DD",
+        "87D7E6",
+        "87D7F2"
+      ]
+    },
+    {
+      "base": "Actor $51 at direct page",
+      "offset": "+$37",
+      "size": 1,
+      "meaning": "Attempt latch. Set even when the pool is full. Cleared on initialization and at firing phase exit.",
+      "refs": [
+        "87D673",
+        "87D748",
+        "87D757",
+        "87D767"
+      ]
+    },
+    {
+      "base": "Actor $51 at direct page",
+      "offset": "+$38",
+      "size": 1,
+      "meaning": "Consecutive jump choice counter. A fourth ordinary jump choice is replaced by shooting.",
+      "refs": [
+        "87D675",
+        "87D7E8",
+        "87D7EC",
+        "87D7F4"
+      ]
+    },
+    {
+      "base": "Actor $51 at direct page",
+      "offset": "+$39",
+      "size": 2,
+      "meaning": "Home X word used for unsigned patrol distance. This is distinct from the projectile timer at the same offset.",
+      "refs": [
+        "87D682",
+        "87D793",
+        "87D7A1",
+        "87D7A6"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$1F14",
+      "size": 1,
+      "meaning": "Zero selects normal projectile processing. Nonzero selects the overlapping restricted pass.",
+      "refs": [
+        "80D24D",
+        "80D250",
+        "80D252",
+        "80D257"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$1F15",
+      "size": 1,
+      "meaning": "Enemy pass selector sampled after the projectile pass.",
+      "refs": [
+        "80D267",
+        "80D26A",
+        "80D26C",
+        "80D271"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$09A0 + 2*i",
+      "size": 2,
+      "meaning": "Queue entries hold direct-page addresses, with $00E9 capped at 32 insertions here.",
+      "refs": [
+        "828120",
+        "828125",
+        "82812C",
+        "828131"
+      ]
+    },
+    {
+      "base": "ROM bank $86",
+      "offset": "$A684",
+      "size": 2,
+      "meaning": "Actor $51 uses entry $A5E4 plus twice $50. Values $85,$7E supply the family and WRAM resource index.",
+      "refs": [
+        "828285",
+        "82828A",
+        "82828F"
+      ]
+    },
+    {
+      "base": "ROM bank $AF",
+      "offset": "$DA04 + 2*i",
+      "size": 2,
+      "meaning": "Relative offsets $0025,$0030,$0041 for selectors two through four. Add to $DA04 for $DA29,$DA34,$DA45.",
+      "refs": [
+        "848F32",
+        "848F34",
+        "848F36"
+      ]
+    },
+    {
+      "base": "ROM bank $AF",
+      "offset": "$DA34 + 3*i",
+      "size": 2,
+      "meaning": "Duration and marker control bytes for selector three. Delays 2,2,3,3 precede the first high marker at $DA40. The marker is seen on the next poll.",
+      "refs": [
+        "848F3C",
+        "848F42",
+        "8788E0",
+        "8788E4"
+      ]
+    },
+    {
+      "base": "ROM bank $AF",
+      "offset": "$DA29 + 3*i",
+      "size": 2,
+      "meaning": "Parent selector two begins with marker one for 14 ticks. Its next delay is eight, then marker $80 at $DA2F ends the firing phase.",
+      "refs": [
+        "87D6C1",
+        "87D74C",
+        "87D75B",
+        "848F3E",
+        "848F44"
+      ]
+    }
+  ],
+  "pointers": [
+    {
+      "at": "80F7D7",
+      "width": 2,
+      "bank": "80",
+      "target": "80F89E",
+      "use": "80D4FD",
+      "meaning": "Projectile ID $22 in $F793. The normal scan uses eight records. The alternate scan overlaps the preceding pool."
+    },
+    {
+      "at": "80F89F",
+      "width": 3,
+      "bank": "87",
+      "target": "8788B5",
+      "use": "80F89E",
+      "meaning": "Three-byte operand of the projectile bridge."
+    },
+    {
+      "at": "8788BB",
+      "width": 2,
+      "bank": "87",
+      "target": "8788C1",
+      "use": "8788B7",
+      "meaning": "Initialize."
+    },
+    {
+      "at": "8788BD",
+      "width": 2,
+      "bank": "87",
+      "target": "8788E0",
+      "use": "8788B7",
+      "meaning": "Wait for the script flag."
+    },
+    {
+      "at": "8788BF",
+      "width": 2,
+      "bank": "87",
+      "target": "878931",
+      "use": "8788B7",
+      "meaning": "Fly or release."
+    },
+    {
+      "at": "8280EA",
+      "width": 2,
+      "bank": "82",
+      "target": "82810B",
+      "use": "8280E7",
+      "meaning": "Queue offset 0. The laser requests two."
+    },
+    {
+      "at": "8280EC",
+      "width": 2,
+      "bank": "82",
+      "target": "828120",
+      "use": "8280E7",
+      "meaning": "Queue offset 2. The laser requests two."
+    },
+    {
+      "at": "8280EE",
+      "width": 2,
+      "bank": "82",
+      "target": "828135",
+      "use": "8280E7",
+      "meaning": "Queue offset 4. The laser requests two."
+    },
+    {
+      "at": "8280F0",
+      "width": 2,
+      "bank": "82",
+      "target": "82814A",
+      "use": "8280E7",
+      "meaning": "Queue offset 6. The laser requests two."
+    },
+    {
+      "at": "8280F2",
+      "width": 2,
+      "bank": "82",
+      "target": "82815F",
+      "use": "8280E7",
+      "meaning": "Queue offset 8. The laser requests two."
+    },
+    {
+      "at": "8280F4",
+      "width": 2,
+      "bank": "82",
+      "target": "8280F6",
+      "use": "8280E7",
+      "meaning": "Queue offset 10. The laser requests two."
+    },
+    {
+      "at": "AFA18F",
+      "width": 3,
+      "bank": "AF",
+      "target": "AFDA04",
+      "use": "848F1C",
+      "meaning": "Family $85 directory entry at $AF:A000 plus 3 times $85. The bank byte is read separately at $84:8F24."
+    },
+    {
+      "at": "80F995",
+      "width": 2,
+      "bank": "80",
+      "target": "80FB5C",
+      "use": "80D55A",
+      "meaning": "Ray Bit actor $51 belongs to the type 3 directory."
+    },
+    {
+      "at": "80FB5D",
+      "width": 3,
+      "bank": "87",
+      "target": "87D607",
+      "use": "80FB5C",
+      "meaning": "Type 3 actor $51."
+    },
+    {
+      "at": "87D649",
+      "width": 2,
+      "bank": "87",
+      "target": "87D651",
+      "use": "87D609",
+      "meaning": "Initialize the body."
+    },
+    {
+      "at": "87D64B",
+      "width": 2,
+      "bank": "87",
+      "target": "87D698",
+      "use": "87D609",
+      "meaning": "Standing countdown and action choice."
+    },
+    {
+      "at": "87D64D",
+      "width": 2,
+      "bank": "87",
+      "target": "87D6F6",
+      "use": "87D609",
+      "meaning": "Airborne step."
+    },
+    {
+      "at": "87D64F",
+      "width": 2,
+      "bank": "87",
+      "target": "87D748",
+      "use": "87D609",
+      "meaning": "Attempt one emission."
+    },
+    {
+      "at": "80D253",
+      "width": 2,
+      "bank": "80",
+      "target": "80D4C0",
+      "use": "80D252",
+      "meaning": "Restricted projectile pass."
+    },
+    {
+      "at": "80D258",
+      "width": 2,
+      "bank": "80",
+      "target": "80D4A3",
+      "use": "80D257",
+      "meaning": "Ordinary projectile pass."
+    },
+    {
+      "at": "80D26D",
+      "width": 2,
+      "bank": "80",
+      "target": "80D51D",
+      "use": "80D26C",
+      "meaning": "Restricted enemy pass."
+    },
+    {
+      "at": "80D272",
+      "width": 2,
+      "bank": "80",
+      "target": "80D500",
+      "use": "80D271",
+      "meaning": "Ordinary enemy pass."
+    },
+    {
+      "at": "80D4B0",
+      "width": 2,
+      "bank": "80",
+      "target": "80D4E9",
+      "use": "80D4AF",
+      "meaning": "Full projectile entry."
+    },
+    {
+      "at": "80D4CF",
+      "width": 2,
+      "bank": "80",
+      "target": "80D4F3",
+      "use": "80D4CE",
+      "meaning": "Restricted projectile entry."
+    },
+    {
+      "at": "80D4D8",
+      "width": 3,
+      "bank": "82",
+      "target": "8280B4",
+      "use": "80D4D7",
+      "meaning": "Refresh visibility."
+    },
+    {
+      "at": "80D50D",
+      "width": 2,
+      "bank": "80",
+      "target": "80D546",
+      "use": "80D50C",
+      "meaning": "Full enemy entry."
+    },
+    {
+      "at": "80D52C",
+      "width": 2,
+      "bank": "80",
+      "target": "80D550",
+      "use": "80D52B",
+      "meaning": "Restricted enemy entry."
+    },
+    {
+      "at": "849B20",
+      "width": 3,
+      "bank": "84",
+      "target": "849C0E",
+      "use": "849B1F",
+      "meaning": "Test overlap."
+    },
+    {
+      "at": "849B36",
+      "width": 3,
+      "bank": "84",
+      "target": "849C0E",
+      "use": "849B35",
+      "meaning": "Test overlap."
+    },
+    {
+      "at": "849B65",
+      "width": 3,
+      "bank": "84",
+      "target": "849C0E",
+      "use": "849B64",
+      "meaning": "Test overlap."
+    },
+    {
+      "at": "8788D2",
+      "width": 3,
+      "bank": "82",
+      "target": "8280B4",
+      "use": "8788D1",
+      "meaning": "Refresh visibility."
+    },
+    {
+      "at": "8788DC",
+      "width": 3,
+      "bank": "84",
+      "target": "848F07",
+      "use": "8788DB",
+      "meaning": "Set a script."
+    },
+    {
+      "at": "8788E5",
+      "width": 3,
+      "bank": "84",
+      "target": "848EEA",
+      "use": "8788E4",
+      "meaning": "Tick the script."
+    },
+    {
+      "at": "8788EE",
+      "width": 3,
+      "bank": "84",
+      "target": "848F07",
+      "use": "8788ED",
+      "meaning": "Set a script."
+    },
+    {
+      "at": "87892D",
+      "width": 3,
+      "bank": "82",
+      "target": "8280B4",
+      "use": "87892C",
+      "meaning": "Refresh visibility."
+    },
+    {
+      "at": "87893D",
+      "width": 3,
+      "bank": "84",
+      "target": "849B43",
+      "use": "87893C",
+      "meaning": "Check incoming weapons."
+    },
+    {
+      "at": "878941",
+      "width": 3,
+      "bank": "84",
+      "target": "849B03",
+      "use": "878940",
+      "meaning": "Check body contact."
+    },
+    {
+      "at": "878947",
+      "width": 3,
+      "bank": "82",
+      "target": "82823E",
+      "use": "878946",
+      "meaning": "Apply signed horizontal motion."
+    },
+    {
+      "at": "87894B",
+      "width": 3,
+      "bank": "84",
+      "target": "848EEA",
+      "use": "87894A",
+      "meaning": "Tick the script."
+    },
+    {
+      "at": "87894F",
+      "width": 3,
+      "bank": "82",
+      "target": "8280B4",
+      "use": "87894E",
+      "meaning": "Refresh visibility."
+    },
+    {
+      "at": "878960",
+      "width": 3,
+      "bank": "84",
+      "target": "84A4AB",
+      "use": "87895F",
+      "meaning": "Centered destruction effect."
+    },
+    {
+      "at": "878964",
+      "width": 3,
+      "bank": "82",
+      "target": "8283A3",
+      "use": "878963",
+      "meaning": "Release the projectile."
+    },
+    {
+      "at": "87D611",
+      "width": 3,
+      "bank": "84",
+      "target": "849B43",
+      "use": "87D610",
+      "meaning": "Check incoming weapons."
+    },
+    {
+      "at": "87D61D",
+      "width": 3,
+      "bank": "84",
+      "target": "84A4AB",
+      "use": "87D61C",
+      "meaning": "Centered destruction effect."
+    },
+    {
+      "at": "87D637",
+      "width": 3,
+      "bank": "84",
+      "target": "849B03",
+      "use": "87D636",
+      "meaning": "Check body contact."
+    },
+    {
+      "at": "87D63B",
+      "width": 3,
+      "bank": "82",
+      "target": "8280B4",
+      "use": "87D63A",
+      "meaning": "Refresh visibility."
+    },
+    {
+      "at": "87D63F",
+      "width": 3,
+      "bank": "82",
+      "target": "82806E",
+      "use": "87D63E",
+      "meaning": "Test wide bounds."
+    },
+    {
+      "at": "87D652",
+      "width": 3,
+      "bank": "82",
+      "target": "82827D",
+      "use": "87D651",
+      "meaning": "Resolve initial resources."
+    },
+    {
+      "at": "87D694",
+      "width": 3,
+      "bank": "84",
+      "target": "848F07",
+      "use": "87D693",
+      "meaning": "Set a script."
+    },
+    {
+      "at": "87D6A5",
+      "width": 2,
+      "bank": "87",
+      "target": "87D791",
+      "use": "87D6A4",
+      "meaning": "Home distance check."
+    },
+    {
+      "at": "87D6C2",
+      "width": 3,
+      "bank": "84",
+      "target": "848F07",
+      "use": "87D6C1",
+      "meaning": "Set a script."
+    },
+    {
+      "at": "87D6CD",
+      "width": 2,
+      "bank": "87",
+      "target": "87D7D3",
+      "use": "87D6CC",
+      "meaning": "Draw the next choice."
+    },
+    {
+      "at": "87D6DA",
+      "width": 3,
+      "bank": "84",
+      "target": "848F07",
+      "use": "87D6D9",
+      "meaning": "Set a script."
+    },
+    {
+      "at": "87D6E9",
+      "width": 3,
+      "bank": "84",
+      "target": "848EEA",
+      "use": "87D6E8",
+      "meaning": "Tick the script."
+    },
+    {
+      "at": "87D724",
+      "width": 3,
+      "bank": "84",
+      "target": "848F07",
+      "use": "87D723",
+      "meaning": "Set a script."
+    },
+    {
+      "at": "87D73B",
+      "width": 3,
+      "bank": "84",
+      "target": "848F07",
+      "use": "87D73A",
+      "meaning": "Set a script."
+    },
+    {
+      "at": "87D744",
+      "width": 3,
+      "bank": "84",
+      "target": "848EEA",
+      "use": "87D743",
+      "meaning": "Tick the script."
+    },
+    {
+      "at": "87D753",
+      "width": 2,
+      "bank": "87",
+      "target": "87D7F7",
+      "use": "87D752",
+      "meaning": "Attempt one laser."
+    },
+    {
+      "at": "87D75E",
+      "width": 3,
+      "bank": "84",
+      "target": "848EEA",
+      "use": "87D75D",
+      "meaning": "Tick the script."
+    },
+    {
+      "at": "87D765",
+      "width": 2,
+      "bank": "87",
+      "target": "87D849",
+      "use": "87D764",
+      "meaning": "Return to standing."
+    },
+    {
+      "at": "87D7FA",
+      "width": 3,
+      "bank": "82",
+      "target": "828358",
+      "use": "87D7F9",
+      "meaning": "Try the eight projectile slots."
+    },
+    {
+      "at": "87D84C",
+      "width": 3,
+      "bank": "84",
+      "target": "848F07",
+      "use": "87D84B",
+      "meaning": "Set a script."
+    },
+    {
+      "at": "87D841",
+      "width": 2,
+      "bank": "86",
+      "target": "86D402",
+      "use": "87D840",
+      "meaning": "Immediate collision descriptor address under the ordinary $86 bank."
+    },
+    {
+      "at": "87D67C",
+      "width": 2,
+      "bank": "86",
+      "target": "86D3F8",
+      "use": "87D67B",
+      "meaning": "Immediate body descriptor under the same bank."
+    }
+  ],
+  "gaps": [
+    "The shared controller and tests describe the same launch and flight counts relative to initialization. The engine adapter requests initialization in the current update and skips advancing on its initialization frame. Exact alignment to the original scan order and pre-motion collision timing needs a trace. No tests or live game were run.",
+    "Usual DBR $86 is assumed for absolute tables. The actor and laser spans are fully decoded. Only relevant paths of external helpers are included. Timing and marker controls are checked separately from presentation content.",
+    "The factory leaves fractions and +$28 untouched. Prior occupants can affect the optional weapon scan if +$28 increments from $FF to zero. This review does not establish whether that value reaches a live reused slot. Other possible producers of the shared controller are unconfirmed.",
+    "The selector-two body marker lasts 14 ticks, but the latch permits only one attempt. The counts here concern admitted dispatches. Restricted scans, prior occupancy, player or vehicle response and offscreen handling may change elapsed time."
+  ]
+}

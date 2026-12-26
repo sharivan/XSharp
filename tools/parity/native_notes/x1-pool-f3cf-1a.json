@@ -1,0 +1,1602 @@
+{
+  "id": "x1-pool-f3cf-1a",
+  "game": "X1",
+  "title": "Small $1A from enemy $23, temporary terrain probe and periodic $0C allocation",
+  "summary": "Neither the 62 family 1 placements nor the enemy placements directly instantiate the relevant small $1A or its $23 producer. The stage 1 type 2 event $14 occurs twice, with decimal tuples [1,46,2,20,1,6032,1168] and [1,52,2,20,0,6400,608]. Its $23 actor attempts to create this object at the start of its terminal sequence. The small object moves before sampling the material 16 units below it. A strict vertical cutoff or any material other than $0D triggers two requests and retirement. Retention permits a periodic child attempt at counter multiples of 32 and submission on odd values. The parent and the periodic child use distinct allocation failure policies.",
+  "sources": [
+    "docs/parity/native-code/x1/x1-event-14.md",
+    "docs/parity/native-code/x1/x1-actor-planty.md",
+    "docs/parity/native-code/x1/x1-actor-ray-trap.md",
+    "docs/parity/native-code/x1/x1-airborne-movement.md",
+    "docs/parity/native-code/x1/x1-actor-missile.md"
+  ],
+  "blocks": [
+    {
+      "at": "80D293",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "Main gameplay scan selection.",
+      "notes": {
+        "80D293": "Nonzero $1F17 selects the restricted small sweep.",
+        "80D296": "Zero selects the ordinary one.",
+        "80D29B": "Both lead to the independent event gate."
+      }
+    },
+    {
+      "at": "80D29D",
+      "count": 5,
+      "m": 8,
+      "x": 8,
+      "role": "Ordinary small sweep and event gate.",
+      "notes": {
+        "80D29D": "Process all occupied small slots.",
+        "80D2A0": "Read the event mode after the small pass.",
+        "80D2A3": "Zero selects the ordinary event sweep.",
+        "80D2A5": "Otherwise use the restricted event sweep."
+      }
+    },
+    {
+      "at": "80D2AA",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Ordinary event call.",
+      "notes": {
+        "80D2AA": "Run the event sweep after small objects."
+      }
+    },
+    {
+      "at": "80D35B",
+      "count": 8,
+      "m": 8,
+      "x": 8,
+      "role": "Ordinary $20-byte pool scan.",
+      "notes": {
+        "80D35D": "Start at $1928.",
+        "80D360": "Set D to this record.",
+        "80D361": "Both accumulator and index registers become bytes at each visit.",
+        "80D365": "Empty records bypass the ID read.",
+        "80D369": "Clear bit seven of the service flags before dispatch."
+      }
+    },
+    {
+      "at": "80D36B",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "Byte-indexed dispatcher for this pool.",
+      "notes": {
+        "80D36B": "Read the slot-local selector.",
+        "80D36D": "Double the byte ID for a two-byte program-bank table.",
+        "80D36F": "Dispatch using a word in bank $80 at $F3CF plus this displacement."
+      }
+    },
+    {
+      "at": "80D372",
+      "count": 7,
+      "m": 8,
+      "x": 8,
+      "role": "Ordinary scan continuation.",
+      "notes": {
+        "80D372": "Widen A and clear carry before adding the stride.",
+        "80D378": "A candidate at $1D08 is already outside the pool.",
+        "80D37B": "Visit all 31 direct pages through $1CE8."
+      }
+    },
+    {
+      "at": "80D380",
+      "count": 9,
+      "m": 8,
+      "x": 8,
+      "role": "Selective update scan.",
+      "notes": {
+        "80D385": "Select the same records by direct page.",
+        "80D38A": "Skip an empty record.",
+        "80D38C": "A positive status bypasses the controller. Only negative occupied records reach this dispatch.",
+        "80D390": "Clear bit seven of +$0E before running the controller."
+      }
+    },
+    {
+      "at": "80D392",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "Byte-indexed dispatcher for this pool.",
+      "notes": {
+        "80D392": "Read the slot-local selector.",
+        "80D394": "Double the byte ID for a two-byte program-bank table.",
+        "80D396": "Dispatch using a word in bank $80 at $F3CF plus this displacement."
+      }
+    },
+    {
+      "at": "80D399",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Selective return.",
+      "notes": {
+        "80D399": "Rejoin the stride calculation without the positive-status service."
+      }
+    },
+    {
+      "at": "80D39B",
+      "count": 10,
+      "m": 8,
+      "x": 8,
+      "role": "Positive status and common scan continuation.",
+      "notes": {
+        "80D39D": "Skip the service unless +$0E is negative.",
+        "80D39F": "Call the common submission without advancing the controller.",
+        "80D3A6": "Step $20.",
+        "80D3AC": "Repeat below $1D08."
+      }
+    },
+    {
+      "at": "80D3B1",
+      "count": 17,
+      "m": 8,
+      "x": 8,
+      "role": "Stage event dispatch.",
+      "notes": {
+        "80D3B3": "This pool follows the small pool in memory.",
+        "80D3BB": "Skip empty events.",
+        "80D3C1": "Index the event table with twice its ID.",
+        "80D3C7": "Advance by $10."
+      }
+    },
+    {
+      "at": "80D556",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "Enemy dispatch, separate from the small table.",
+      "notes": {
+        "80D556": "Read enemy ID.",
+        "80D55A": "Index by twice that byte."
+      }
+    },
+    {
+      "at": "80F461",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Removal child bridge.",
+      "notes": {
+        "80F461": "Call small $02.",
+        "80F465": "Return to the small scan."
+      }
+    },
+    {
+      "at": "80F493",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Periodic child bridge.",
+      "notes": {
+        "80F493": "Call the separate small $0C controller.",
+        "80F497": "Unwind the local return."
+      }
+    },
+    {
+      "at": "80F4D1",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Program-bank bridge for the assigned selector.",
+      "notes": {
+        "80F4D1": "Call the long handler with the corresponding slot selected by D.",
+        "80F4D5": "Return through the original short frame."
+      }
+    },
+    {
+      "at": "80F65A",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Type 2 event $14 bridge.",
+      "notes": {
+        "80F65A": "Call the actor producer.",
+        "80F65E": "Unwind the short dispatch frame."
+      }
+    },
+    {
+      "at": "80FA76",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Producer bridge.",
+      "notes": {
+        "80FA76": "Enter enemy $23.",
+        "80FA7A": "Return through the short frame."
+      }
+    },
+    {
+      "at": "81EE87",
+      "count": 11,
+      "m": 8,
+      "x": 8,
+      "role": "Small $02 setup.",
+      "notes": {
+        "81EE89": "Any existing phase skips setup.",
+        "81EE94": "Initialize the attribute byte.",
+        "81EE98": "Use the producer subtype as the sequence selector.",
+        "81EE9E": "Submit immediately."
+      }
+    },
+    {
+      "at": "81EEA2",
+      "count": 7,
+      "m": 8,
+      "x": 8,
+      "role": "Removal child active service.",
+      "notes": {
+        "81EEA8": "A rejected submission ends it.",
+        "81EEB0": "A negative sequence marker also ends it."
+      }
+    },
+    {
+      "at": "81EEB3",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Removal child exit.",
+      "notes": {
+        "81EEB3": "Free the slot."
+      }
+    },
+    {
+      "at": "81F11D",
+      "count": 25,
+      "m": 8,
+      "x": 8,
+      "role": "Child setup with subtype three.",
+      "notes": {
+        "81F11F": "Skip setup after the first call.",
+        "81F12F": "Here $1A is a group number, not the slot ID.",
+        "81F133": "Use low seven bits of the subtype.",
+        "81F13F": "Bit one is set for three.",
+        "81F147": "The sign bit is clear.",
+        "81F149": "Shift bit zero into carry.",
+        "81F14C": "Subtype three therefore takes the positive $0140 branch."
+      }
+    },
+    {
+      "at": "81F153",
+      "count": 2,
+      "m": 16,
+      "x": 8,
+      "role": "Alternate subtype.",
+      "notes": {
+        "81F153": "Even low bit selects $0200."
+      }
+    },
+    {
+      "at": "81F158",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Negative subtype.",
+      "notes": {
+        "81F15A": "Set the smaller $00C0 initial value."
+      }
+    },
+    {
+      "at": "81F15D",
+      "count": 4,
+      "m": 16,
+      "x": 8,
+      "role": "Set child velocities.",
+      "notes": {
+        "81F15D": "For subtype three this is $0140.",
+        "81F15F": "Clear X velocity.",
+        "81F163": "Continue directly into integration."
+      }
+    },
+    {
+      "at": "81F165",
+      "count": 10,
+      "m": 8,
+      "x": 8,
+      "role": "Existing child.",
+      "notes": {
+        "81F165": "Advance the sequence.",
+        "81F16D": "Bit one selects motion again.",
+        "81F176": "Other subtypes can remain on a nonnegative sequence byte.",
+        "81F17A": "Ended sequence retires those subtypes."
+      }
+    },
+    {
+      "at": "81F17E",
+      "count": 7,
+      "m": 8,
+      "x": 8,
+      "role": "Moving child material gate.",
+      "notes": {
+        "81F17E": "Integrate its two velocity words.",
+        "81F182": "Run a separate local probe.",
+        "81F187": "Keep it for material $0D.",
+        "81F18B": "Also keep it for $0E.",
+        "81F18D": "Otherwise release."
+      }
+    },
+    {
+      "at": "8280B4",
+      "count": 18,
+      "m": 8,
+      "x": 8,
+      "role": "Visibility test on odd updates.",
+      "notes": {
+        "8280C0": "Require unsigned (X - $1E4D + 32) below 320.",
+        "8280CF": "Require unsigned (Y - $1E50 + 16) below 256.",
+        "8280D6": "Clear +$0E on rejection and retain the slot."
+      }
+    },
+    {
+      "at": "8280D9",
+      "count": 8,
+      "m": 8,
+      "x": 8,
+      "role": "Visible slot.",
+      "notes": {
+        "8280DD": "Write $81 to the service flags.",
+        "8280E1": "Use the existing queue selector.",
+        "8280E5": "A negative selector maps to offset ten.",
+        "8280E7": "Choose the queue routine with the byte offset."
+      }
+    },
+    {
+      "at": "8280F6",
+      "count": 11,
+      "m": 8,
+      "x": 8,
+      "role": "Negative queue selector fallback.",
+      "notes": {
+        "8280FB": "Reject a full 32-entry list.",
+        "828102": "Store this direct page at the next two-byte position.",
+        "828107": "Advance the count."
+      }
+    },
+    {
+      "at": "82810B",
+      "count": 11,
+      "m": 8,
+      "x": 8,
+      "role": "Queue selector zero.",
+      "notes": {
+        "828110": "Reject count at least 32.",
+        "828117": "Store this direct page in the next queue.",
+        "82811C": "Increment its byte count."
+      }
+    },
+    {
+      "at": "828174",
+      "count": 17,
+      "m": 8,
+      "x": 8,
+      "role": "Velocity update with two independent byte magnitudes.",
+      "notes": {
+        "828174": "Preserve incoming status.",
+        "82817A": "Mask away the adjacent horizontal byte.",
+        "82817D": "Compute the vertical magnitude minus old velocity.",
+        "828183": "Store its two-complement negation, giving old velocity minus acceleration.",
+        "828186": "Read from +$1F with a word load across the record boundary.",
+        "828188": "Discard the next byte before use.",
+        "828191": "Repeat subtraction for the X velocity.",
+        "828193": "Enter the position update after its separate PHP."
+      }
+    },
+    {
+      "at": "82820B",
+      "count": 25,
+      "m": 16,
+      "x": 8,
+      "role": "Integrate two signed 8.8 velocities into three-byte coordinates.",
+      "notes": {
+        "82820B": "Clear carry for the X update.",
+        "828211": "Store the fractional and low integer bytes of X.",
+        "82821B": "Supply $FF for a negative velocity, preserving carry.",
+        "82821E": "Update the high X byte.",
+        "828225": "Subtract vertical velocity so a negative value increases Y.",
+        "82822B": "Prepare sign extension without altering carry.",
+        "828237": "Propagate the borrow into the high Y byte.",
+        "82823C": "Restore the status saved by the caller of this shared body."
+      }
+    },
+    {
+      "at": "82823D",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Position helper return.",
+      "notes": {
+        "82823D": "This caller saved byte widths."
+      }
+    },
+    {
+      "at": "8282D3",
+      "count": 13,
+      "m": 8,
+      "x": 8,
+      "role": "Small-slot allocator.",
+      "notes": {
+        "8282D5": "Start at the same base used by both scans.",
+        "8282D8": "Test the combined status and phase word.",
+        "8282DB": "Return a free slot via the common zero path.",
+        "8282E3": "The first excluded address is $1D08.",
+        "8282EA": "Return A = 1 with X still at that endpoint on exhaustion."
+      }
+    },
+    {
+      "at": "828307",
+      "count": 13,
+      "m": 8,
+      "x": 8,
+      "role": "Next pool boundary.",
+      "notes": {
+        "828309": "The failure endpoint $1D08 is also the first record address in this different allocator.",
+        "828313": "Records here are $10 bytes apart.",
+        "828317": "Stop at $1E08."
+      }
+    },
+    {
+      "at": "82833B",
+      "count": 2,
+      "m": 16,
+      "x": 16,
+      "role": "Shared allocator success.",
+      "notes": {
+        "82833B": "Return A8 and X16 with Z set."
+      }
+    },
+    {
+      "at": "828398",
+      "count": 6,
+      "m": 8,
+      "x": 8,
+      "role": "Free the record.",
+      "notes": {
+        "82839A": "Clear status and phase.",
+        "82839C": "Clear the next two bytes.",
+        "82839E": "Clear both service and sequence-status bytes. Position, selector and velocities are not erased here."
+      }
+    },
+    {
+      "at": "82BD64",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Producer phase selector.",
+      "notes": {
+        "82BD66": "Phase four selects the defeat switch."
+      }
+    },
+    {
+      "at": "82BE13",
+      "count": 20,
+      "m": 8,
+      "x": 8,
+      "role": "Parent active dispatch.",
+      "notes": {
+        "82BE15": "Run the current action.",
+        "82BE1A": "Skip the read when +$39 is set.",
+        "82BE24": "Bit two gates the next decision.",
+        "82BE2E": "Reach the change to action six when the zero parameter and health checks allow it.",
+        "82BE38": "Invert vertical velocity on the alternate path."
+      }
+    },
+    {
+      "at": "82BE3E",
+      "count": 33,
+      "m": 8,
+      "x": 8,
+      "role": "Parent hit transition.",
+      "notes": {
+        "82BE42": "Select action six on the alternate branch.",
+        "82BE4D": "Material $0E triggers another inversion.",
+        "82BE65": "A zero hit result bypasses propagation.",
+        "82BE6D": "Copy the hit value through the retained slot address.",
+        "82BE72": "Copy the health byte.",
+        "82BE7B": "Nonzero masked health retains normal service.",
+        "82BE7F": "Zero health selects phase four.",
+        "82BE81": "Reset action and substep for $C1DE."
+      }
+    },
+    {
+      "at": "82BE87",
+      "count": 10,
+      "m": 8,
+      "x": 8,
+      "role": "Finish the active parent update.",
+      "notes": {
+        "82BE89": "Skip clearing the attribute mask when pending status is zero.",
+        "82BE93": "Both paths combine +$11 with the saved mask.",
+        "82BE9B": "Finish by submitting the parent."
+      }
+    },
+    {
+      "at": "82C1DE",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Enemy $23 terminal action selector.",
+      "notes": {
+        "82C1E0": "Dispatch through three consecutive words."
+      }
+    },
+    {
+      "at": "82C1E9",
+      "count": 10,
+      "m": 8,
+      "x": 8,
+      "role": "Enemy $23 produces the small object.",
+      "notes": {
+        "82C1EB": "Advance before the creation attempt.",
+        "82C1ED": "Create small $1A first.",
+        "82C1F0": "Request the independent destruction effect second.",
+        "82C1F8": "The parent retains its own probe at Y minus 16.",
+        "82C1FC": "Load a 120-tick countdown."
+      }
+    },
+    {
+      "at": "82C1FF",
+      "count": 16,
+      "m": 8,
+      "x": 8,
+      "role": "Parent motion continues independently.",
+      "notes": {
+        "82C205": "Material $0E selects inversion of the parent vertical velocity.",
+        "82C213": "Integrate the parent coordinates.",
+        "82C21A": "Count down after movement.",
+        "82C220": "Choose action four on expiry."
+      }
+    },
+    {
+      "at": "82C223",
+      "count": 18,
+      "m": 8,
+      "x": 8,
+      "role": "Parent completion gate.",
+      "notes": {
+        "82C225": "Temporarily select enemy $25 for the query.",
+        "82C22D": "Restore the producer ID $23.",
+        "82C230": "A nonzero result delays cleanup.",
+        "82C238": "Restore saved global words.",
+        "82C250": "Release the parent."
+      }
+    },
+    {
+      "at": "82C32A",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Producer requests a small slot.",
+      "notes": {
+        "82C32A": "No status branch follows the allocator here."
+      }
+    },
+    {
+      "at": "82C32E",
+      "count": 19,
+      "m": 8,
+      "x": 16,
+      "role": "Producer writes the child unconditionally.",
+      "notes": {
+        "82C32E": "Increment the low byte even if the allocator returned the excluded address.",
+        "82C333": "Set the small-pool selector to $1A.",
+        "82C33C": "Combine the long attribute byte with producer +$33.",
+        "82C341": "Copy producer +$18.",
+        "82C348": "Save low seven bits of producer +$0F as the initial sequence selector.",
+        "82C34F": "Copy integer X.",
+        "82C354": "Copy integer Y. Neither fractional byte is set here.",
+        "82C359": "Restore byte indices."
+      }
+    },
+    {
+      "at": "82C500",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Periodic small object request.",
+      "notes": {
+        "82C500": "Try the same bounded pool during the retained path."
+      }
+    },
+    {
+      "at": "82C504",
+      "count": 20,
+      "m": 8,
+      "x": 16,
+      "role": "Spawn small $0C subtype three.",
+      "notes": {
+        "82C504": "Failure cleanly skips every child write.",
+        "82C50B": "Store selector $0C.",
+        "82C510": "Set parameter three.",
+        "82C51A": "Place 16 below current integer Y.",
+        "82C521": "Keep five bits from the generator.",
+        "82C528": "Combined with adding X this gives a displacement from -16 through +15.",
+        "82C530": "Restore byte indices on both outcomes."
+      }
+    },
+    {
+      "at": "82F10F",
+      "count": 14,
+      "m": 8,
+      "x": 8,
+      "role": "First visit.",
+      "notes": {
+        "82F10F": "Read phase as a byte.",
+        "82F111": "Every nonzero phase skips setup.",
+        "82F113": "Increment zero to one.",
+        "82F117": "Set group $30.",
+        "82F119": "Clear the horizontal acceleration byte.",
+        "82F11D": "Set vertical acceleration to eight.",
+        "82F121": "Clear both velocity words.",
+        "82F127": "Use the incoming +$17 as the argument.",
+        "82F129": "Return through the long sequence initializer, with no integration yet."
+      }
+    },
+    {
+      "at": "82F12D",
+      "count": 23,
+      "m": 8,
+      "x": 8,
+      "role": "Active motion, cutoff and probe.",
+      "notes": {
+        "82F12D": "Apply acceleration before moving.",
+        "82F136": "Subtract the updated velocity from $FE00 for the comparison.",
+        "82F138": "A set N flag leaves it unchanged.",
+        "82F13A": "Otherwise write $FE00 after this movement.",
+        "82F140": "Form a 16-bit cutoff $1E5C + $0140.",
+        "82F145": "Only Y strictly above that unsigned word bypasses the probe.",
+        "82F147": "Read a word beyond this record, at the following slot base plus nine.",
+        "82F149": "Save both bytes on the stack.",
+        "82F14C": "Overwrite the low byte with zero.",
+        "82F150": "Install $10 as the high byte.",
+        "82F152": "Query with temporary offsets.",
+        "82F158": "Exact result $0D takes the alternate restoration path.",
+        "82F15D": "Restore the saved word on other results."
+      }
+    },
+    {
+      "at": "82F15F",
+      "count": 5,
+      "m": 8,
+      "x": 8,
+      "role": "Cutoff or material mismatch.",
+      "notes": {
+        "82F15F": "The cutoff path never pushed the word. The mismatch path already restored it.",
+        "82F161": "Request the common destruction effect at the current integer coordinates.",
+        "82F167": "Submit an additional request with parameter 60.",
+        "82F16B": "Clear the current slot after both requests."
+      }
+    },
+    {
+      "at": "82F16F",
+      "count": 12,
+      "m": 8,
+      "x": 8,
+      "role": "Material $0D keeps the record alive.",
+      "notes": {
+        "82F171": "Recover the full word by widening A before PLA.",
+        "82F172": "Undo the temporary overwrite even on success.",
+        "82F17B": "Skip the local service unless the low five global counter bits are zero.",
+        "82F17D": "Run only at multiples of 32.",
+        "82F184": "Even ticks return directly, including the periodic service tick.",
+        "82F186": "Odd ticks enter the visibility and submission test."
+      }
+    },
+    {
+      "at": "82F18A",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Retained even tick.",
+      "notes": {
+        "82F18A": "Return to the RTS bridge without a submission."
+      }
+    },
+    {
+      "at": "82FE49",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "Event setup.",
+      "notes": {
+        "82FE4B": "Any nonzero phase enters the next stage.",
+        "82FE4D": "Latch the phase before invoking the setup service."
+      }
+    },
+    {
+      "at": "82FE53",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Event enemy request.",
+      "notes": {
+        "82FE53": "The caller goes directly to writes without a failure branch."
+      }
+    },
+    {
+      "at": "82FE57",
+      "count": 11,
+      "m": 8,
+      "x": 16,
+      "role": "Event writes the enemy.",
+      "notes": {
+        "82FE5C": "Set enemy $23.",
+        "82FE61": "Copy the staged parameter.",
+        "82FE64": "Zero skips the height override.",
+        "82FE6B": "Nonzero sets Y = $04A0.",
+        "82FE70": "Retire the event."
+      }
+    },
+    {
+      "at": "848F07",
+      "count": 38,
+      "m": 8,
+      "x": 8,
+      "role": "Initialize a sequence, following only control metadata.",
+      "notes": {
+        "848F0B": "Save the original argument.",
+        "848F18": "Form three times the low group byte.",
+        "848F20": "Set the base address.",
+        "848F29": "Select the bank for indirect reads.",
+        "848F32": "Double the low argument byte for a relative word.",
+        "848F38": "Install the cursor.",
+        "848F3E": "Initialize the delay.",
+        "848F44": "Store the status byte.",
+        "848F49": "Overwrite the original +$17 input.",
+        "848F4F": "Restore caller DB.",
+        "848F50": "Restore caller status."
+      }
+    },
+    {
+      "at": "848F51",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Setup return.",
+      "notes": {
+        "848F51": "The initial long tail has no local return frame."
+      }
+    },
+    {
+      "at": "849086",
+      "count": 13,
+      "m": 8,
+      "x": 8,
+      "role": "Generator for the periodic child.",
+      "notes": {
+        "84908E": "Add the original word to its doubled value.",
+        "849094": "Store the high result byte in the high state byte.",
+        "84909B": "Add it to the old low byte with wrapping.",
+        "84909E": "Restore the word accumulator used by the caller."
+      }
+    },
+    {
+      "at": "84909F",
+      "count": 1,
+      "m": 16,
+      "x": 16,
+      "role": "Generator return.",
+      "notes": {
+        "84909F": "The caller masks the result before computing the displacement."
+      }
+    },
+    {
+      "at": "8490A0",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Long terrain query entry.",
+      "notes": {
+        "8490A0": "Invoke the local material reader and unwind the long return."
+      }
+    },
+    {
+      "at": "8490A4",
+      "count": 10,
+      "m": 8,
+      "x": 8,
+      "role": "Save the caller and rebase D to zero.",
+      "notes": {
+        "8490A4": "Preserve the current direct page.",
+        "8490AA": "Retain its address in X.",
+        "8490AE": "Set D to zero.",
+        "8490B1": "Bypass the alternate entry."
+      }
+    },
+    {
+      "at": "8490BA",
+      "count": 42,
+      "m": 8,
+      "x": 16,
+      "role": "Sample the material at integer (X, Y + 16).",
+      "notes": {
+        "8490BC": "Read horizontal offset through the saved slot base.",
+        "8490C3": "Add it to integer X with sign extension.",
+        "8490CF": "Read vertical offset.",
+        "8490D6": "Add it to integer Y.",
+        "8490DC": "Save the row aligned to 16.",
+        "8490EB": "Keep the low X nibble plus one.",
+        "8490F2": "Keep the low Y nibble plus one.",
+        "8490F6": "Compute the map displacement.",
+        "8490F9": "Read a map word and transfer that value to Y.",
+        "849101": "Assemble a long pointer from $0B92 onwards.",
+        "849108": "Read the indexed material entry.",
+        "84910A": "Keep the low byte only.",
+        "84910D": "Restore the inner saved status."
+      }
+    },
+    {
+      "at": "84910E",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Return material to the caller.",
+      "notes": {
+        "84910E": "Recover the saved byte index.",
+        "84910F": "Restore the original slot direct page."
+      }
+    },
+    {
+      "at": "84916A",
+      "count": 38,
+      "m": 16,
+      "x": 16,
+      "role": "Map lookup for the signed-offset sample.",
+      "notes": {
+        "84916D": "Point scratch at $7E:E800.",
+        "84917A": "Row displacement is twice the low Y byte masked to $F0.",
+        "849184": "Align the shifted low X byte to a word.",
+        "84918A": "Save this local word displacement.",
+        "84918F": "Keep five bits of the X page.",
+        "84919D": "Add the Y page times 32.",
+        "8491A0": "Read the page selector.",
+        "8491A7": "Scale its low byte by $200.",
+        "8491AB": "Return map displacement in X."
+      }
+    },
+    {
+      "at": "84A333",
+      "count": 5,
+      "m": 8,
+      "x": 8,
+      "role": "Removal request arguments.",
+      "notes": {
+        "84A336": "Choose three for X and one for Y.",
+        "84A33A": "Skip over the alternative entry."
+      }
+    },
+    {
+      "at": "84A33F",
+      "count": 8,
+      "m": 8,
+      "x": 8,
+      "role": "Publish the request.",
+      "notes": {
+        "84A33F": "Write the supplied 60.",
+        "84A342": "Store X and the two copies of Y.",
+        "84A350": "Set bit one of $1E78.",
+        "84A353": "Restore caller status."
+      }
+    },
+    {
+      "at": "84A354",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Service return.",
+      "notes": {
+        "84A354": "Return for the cleanup transfer."
+      }
+    },
+    {
+      "at": "84A463",
+      "count": 11,
+      "m": 8,
+      "x": 8,
+      "role": "Conditional destruction producer.",
+      "notes": {
+        "84A467": "Request another small slot before freeing the current one.",
+        "84A46B": "Skip all initialization on exhaustion.",
+        "84A475": "The read-back result selects the counter path.",
+        "84A47C": "Clear on the negative decrement path.",
+        "84A47F": "Join the successful claim."
+      }
+    },
+    {
+      "at": "84A481",
+      "count": 15,
+      "m": 8,
+      "x": 16,
+      "role": "Initialize small $02.",
+      "notes": {
+        "84A481": "Increment the counter on equality.",
+        "84A484": "Mark occupied.",
+        "84A489": "Select $02.",
+        "84A48F": "Copy parameter eight from scratch.",
+        "84A495": "Set subtype five.",
+        "84A4A0": "Copy integer X and Y.",
+        "84A4A9": "Failure joins here with A8, success with A16. PLP restores both."
+      }
+    },
+    {
+      "at": "84A4AA",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Return to caller.",
+      "notes": {
+        "84A4AA": "Resume with byte widths for the path under review."
+      }
+    },
+    {
+      "at": "84A4AB",
+      "count": 11,
+      "m": 8,
+      "x": 8,
+      "role": "Removal request.",
+      "notes": {
+        "84A4B6": "Store X in scratch.",
+        "84A4BB": "Store Y in scratch.",
+        "84A4C1": "Supply the two request parameters as one word.",
+        "84A4C4": "Branch to the shared producer."
+      }
+    }
+  ],
+  "fields": [
+    {
+      "base": "Small record",
+      "offset": "+$00",
+      "size": 1,
+      "meaning": "Occupancy. Negative and positive values take different routes in the selective scan.",
+      "refs": [
+        "80D363",
+        "80D388",
+        "82C32E",
+        "82839A"
+      ]
+    },
+    {
+      "base": "Small $1A",
+      "offset": "+$01",
+      "size": 1,
+      "meaning": "Zero enters setup, then any nonzero byte selects the single active path.",
+      "refs": [
+        "82F10F",
+        "82F113"
+      ]
+    },
+    {
+      "base": "Small $1A",
+      "offset": "+$04",
+      "size": 3,
+      "meaning": "X with an eight-bit fraction. Producer writes only the two integer bytes.",
+      "refs": [
+        "82C34F",
+        "82820D",
+        "828211",
+        "82821E"
+      ]
+    },
+    {
+      "base": "Small $1A",
+      "offset": "+$07",
+      "size": 3,
+      "meaning": "Y with an eight-bit fraction. Motion precedes the unsigned cutoff test.",
+      "refs": [
+        "82C354",
+        "828223",
+        "828227",
+        "82823A",
+        "82F143"
+      ]
+    },
+    {
+      "base": "Small record",
+      "offset": "+$0A",
+      "size": 1,
+      "meaning": "Selector doubled by either updater. Child IDs use this pool directory.",
+      "refs": [
+        "82C333",
+        "80D36B",
+        "80D392",
+        "82C50B",
+        "84A489"
+      ]
+    },
+    {
+      "base": "Small $1A",
+      "offset": "+$0E",
+      "size": 1,
+      "meaning": "Service flag tested in the selective scan and rewritten by the visibility helper.",
+      "refs": [
+        "80D369",
+        "80D39B",
+        "8280D6",
+        "8280DD"
+      ]
+    },
+    {
+      "base": "Small $1A",
+      "offset": "+$12",
+      "size": 1,
+      "meaning": "Submission queue selector inherited by this path.",
+      "refs": [
+        "8280E1"
+      ]
+    },
+    {
+      "base": "Small $1A",
+      "offset": "+$16",
+      "size": 1,
+      "meaning": "Sequence group $30.",
+      "refs": [
+        "82F117",
+        "848F0E"
+      ]
+    },
+    {
+      "base": "Small $1A",
+      "offset": "+$17",
+      "size": 1,
+      "meaning": "Initial sequence is the low seven bits of producer +$0F. The common initializer replaces the byte.",
+      "refs": [
+        "82C348",
+        "82F127",
+        "848F49",
+        "848F4D"
+      ]
+    },
+    {
+      "base": "Small $1A",
+      "offset": "+$1A",
+      "size": 2,
+      "meaning": "Horizontal speed initially zero with zero horizontal acceleration.",
+      "refs": [
+        "82F121",
+        "82818B",
+        "828191",
+        "82820F"
+      ]
+    },
+    {
+      "base": "Small $1A",
+      "offset": "+$1C",
+      "size": 2,
+      "meaning": "Vertical speed decreases by eight before movement. The lower limit test follows movement.",
+      "refs": [
+        "82F123",
+        "82817D",
+        "828183",
+        "828225",
+        "82F136",
+        "82F13A"
+      ]
+    },
+    {
+      "base": "Small $1A",
+      "offset": "+$1E",
+      "size": 1,
+      "meaning": "Unsigned vertical acceleration magnitude.",
+      "refs": [
+        "82F11D",
+        "828178",
+        "82817A"
+      ]
+    },
+    {
+      "base": "Small $1A",
+      "offset": "+$1F",
+      "size": 1,
+      "meaning": "Last byte of this record, independently masked even though read with a word load.",
+      "refs": [
+        "82F119",
+        "828186",
+        "828188"
+      ]
+    },
+    {
+      "base": "Address relative to D",
+      "offset": "+$29",
+      "size": 2,
+      "meaning": "Borrowed offsets beyond the $20-byte stride. Temporarily write signed X = 0, Y = 16 over the next page offsets +$09 and +$0A. Both exits restore them.",
+      "refs": [
+        "82F147",
+        "82F14C",
+        "82F150",
+        "8490BC",
+        "8490CF",
+        "82F15D",
+        "82F172"
+      ]
+    },
+    {
+      "base": "WRAM",
+      "offset": "$1E5C",
+      "size": 2,
+      "meaning": "Base for unsigned cutoff with a $0140 margin.",
+      "refs": [
+        "82F13C",
+        "82F140"
+      ]
+    },
+    {
+      "base": "WRAM",
+      "offset": "$0B9C",
+      "size": 1,
+      "meaning": "Low five bits gate the small-child request. Bit zero selects odd-only submission.",
+      "refs": [
+        "82F176",
+        "82F180"
+      ]
+    },
+    {
+      "base": "WRAM",
+      "offset": "$0B92",
+      "size": 3,
+      "meaning": "Indirect material table base used with the map word as Y.",
+      "refs": [
+        "8490FE",
+        "849103",
+        "849108"
+      ]
+    },
+    {
+      "base": "WRAM",
+      "offset": "$1F17",
+      "size": 1,
+      "meaning": "Ordinary or selective small-slot service in this main loop.",
+      "refs": [
+        "80D293"
+      ]
+    },
+    {
+      "base": "Type 2 event $14",
+      "offset": "+$0B",
+      "size": 1,
+      "meaning": "Stage parameter supplied to the regular enemy.",
+      "refs": [
+        "82FE5F",
+        "82FE61"
+      ]
+    },
+    {
+      "base": "Enemy $23",
+      "offset": "+$01",
+      "size": 1,
+      "meaning": "Phase four dispatches the defeat sequence.",
+      "refs": [
+        "82BD64",
+        "82BE7F"
+      ]
+    },
+    {
+      "base": "Enemy $23",
+      "offset": "+$02",
+      "size": 1,
+      "meaning": "Active action, then terminal step. Advanced before the small allocation.",
+      "refs": [
+        "82BE13",
+        "82BE81",
+        "82C1DE",
+        "82C1EB"
+      ]
+    },
+    {
+      "base": "Small $0C",
+      "offset": "+$0B",
+      "size": 1,
+      "meaning": "Subtype three selects initial vertical velocity $0140 and immediate movement.",
+      "refs": [
+        "82C510",
+        "81F13B",
+        "81F145",
+        "81F15D"
+      ]
+    },
+    {
+      "base": "Small $02",
+      "offset": "+$0B",
+      "size": 1,
+      "meaning": "Subtype five selects its initial sequence.",
+      "refs": [
+        "84A495",
+        "81EE98"
+      ]
+    }
+  ],
+  "pointers": [
+    {
+      "at": "80D299",
+      "width": 2,
+      "bank": "80",
+      "target": "80D380",
+      "use": "80D298",
+      "meaning": "Selective small sweep."
+    },
+    {
+      "at": "80D29E",
+      "width": 2,
+      "bank": "80",
+      "target": "80D35B",
+      "use": "80D29D",
+      "meaning": "Ordinary small sweep."
+    },
+    {
+      "at": "80D2AB",
+      "width": 2,
+      "bank": "80",
+      "target": "80D3B1",
+      "use": "80D2AA",
+      "meaning": "Event sweep."
+    },
+    {
+      "at": "80D3A0",
+      "width": 3,
+      "bank": "82",
+      "target": "8280B4",
+      "use": "80D39F",
+      "meaning": "Selective service for a positive slot with bit seven of +$0E set."
+    },
+    {
+      "at": "80F3D3",
+      "width": 2,
+      "bank": "80",
+      "target": "80F461",
+      "use": "80D36F",
+      "meaning": "Small $02 dispatch word at $F3CF plus four."
+    },
+    {
+      "at": "80F3E7",
+      "width": 2,
+      "bank": "80",
+      "target": "80F493",
+      "use": "80D36F",
+      "meaning": "Small $0C dispatch word at $F3CF plus $18."
+    },
+    {
+      "at": "80F403",
+      "width": 2,
+      "bank": "80",
+      "target": "80F4D1",
+      "use": "80D36F",
+      "meaning": "Selector $1A indexes the bank-$80 table at $F3CF + 2 * $1A."
+    },
+    {
+      "at": "80F462",
+      "width": 3,
+      "bank": "81",
+      "target": "81EE87",
+      "use": "80F461",
+      "meaning": "Removal child controller."
+    },
+    {
+      "at": "80F494",
+      "width": 3,
+      "bank": "81",
+      "target": "81F11D",
+      "use": "80F493",
+      "meaning": "Periodic child controller."
+    },
+    {
+      "at": "80F4D2",
+      "width": 3,
+      "bank": "82",
+      "target": "82F10F",
+      "use": "80F4D1",
+      "meaning": "Long call to the assigned controller."
+    },
+    {
+      "at": "80F5D8",
+      "width": 2,
+      "bank": "80",
+      "target": "80F65A",
+      "use": "80D3C1",
+      "meaning": "Type 2 ID $14 at $F5B0 + $28."
+    },
+    {
+      "at": "80F65B",
+      "width": 3,
+      "bank": "82",
+      "target": "82FE49",
+      "use": "80F65A",
+      "meaning": "First-stage producer."
+    },
+    {
+      "at": "80F939",
+      "width": 2,
+      "bank": "80",
+      "target": "80FA76",
+      "use": "80D55A",
+      "meaning": "Enemy $23 from $F8F3 plus $46."
+    },
+    {
+      "at": "80FA77",
+      "width": 3,
+      "bank": "82",
+      "target": "82BD64",
+      "use": "80FA76",
+      "meaning": "Long target of the producer."
+    },
+    {
+      "at": "8280EA",
+      "width": 2,
+      "bank": "82",
+      "target": "82810B",
+      "use": "8280E7",
+      "meaning": "Submission queue offset $00 selects the word in bank $82."
+    },
+    {
+      "at": "8280EC",
+      "width": 2,
+      "bank": "82",
+      "target": "828120",
+      "use": "8280E7",
+      "meaning": "Submission queue offset $02 selects the word in bank $82."
+    },
+    {
+      "at": "8280EE",
+      "width": 2,
+      "bank": "82",
+      "target": "828135",
+      "use": "8280E7",
+      "meaning": "Submission queue offset $04 selects the word in bank $82."
+    },
+    {
+      "at": "8280F0",
+      "width": 2,
+      "bank": "82",
+      "target": "82814A",
+      "use": "8280E7",
+      "meaning": "Submission queue offset $06 selects the word in bank $82."
+    },
+    {
+      "at": "8280F2",
+      "width": 2,
+      "bank": "82",
+      "target": "82815F",
+      "use": "8280E7",
+      "meaning": "Submission queue offset $08 selects the word in bank $82."
+    },
+    {
+      "at": "8280F4",
+      "width": 2,
+      "bank": "82",
+      "target": "8280F6",
+      "use": "8280E7",
+      "meaning": "Submission queue offset $0A selects the word in bank $82."
+    },
+    {
+      "at": "82BD69",
+      "width": 2,
+      "bank": "82",
+      "target": "82BD6F",
+      "use": "82BD66",
+      "meaning": "Enemy $23 phase offset $00 selects the word in bank $82."
+    },
+    {
+      "at": "82BD6B",
+      "width": 2,
+      "bank": "82",
+      "target": "82BE13",
+      "use": "82BD66",
+      "meaning": "Enemy $23 phase offset $02 selects the word in bank $82."
+    },
+    {
+      "at": "82BD6D",
+      "width": 2,
+      "bank": "82",
+      "target": "82C1DE",
+      "use": "82BD66",
+      "meaning": "Enemy $23 phase offset $04 selects the word in bank $82."
+    },
+    {
+      "at": "82BE9F",
+      "width": 2,
+      "bank": "82",
+      "target": "82BFCB",
+      "use": "82BE15",
+      "meaning": "Enemy $23 active action offset $00 selects the word in bank $82."
+    },
+    {
+      "at": "82BEA1",
+      "width": 2,
+      "bank": "82",
+      "target": "82C004",
+      "use": "82BE15",
+      "meaning": "Enemy $23 active action offset $02 selects the word in bank $82."
+    },
+    {
+      "at": "82BEA3",
+      "width": 2,
+      "bank": "82",
+      "target": "82C125",
+      "use": "82BE15",
+      "meaning": "Enemy $23 active action offset $04 selects the word in bank $82."
+    },
+    {
+      "at": "82BEA5",
+      "width": 2,
+      "bank": "82",
+      "target": "82BEA9",
+      "use": "82BE15",
+      "meaning": "Enemy $23 active action offset $06 selects the word in bank $82."
+    },
+    {
+      "at": "82BEA7",
+      "width": 2,
+      "bank": "82",
+      "target": "82BF1F",
+      "use": "82BE15",
+      "meaning": "Enemy $23 active action offset $08 selects the word in bank $82."
+    },
+    {
+      "at": "82C1E3",
+      "width": 2,
+      "bank": "82",
+      "target": "82C1E9",
+      "use": "82C1E0",
+      "meaning": "Producer terminal action offset $00 selects the word in bank $82."
+    },
+    {
+      "at": "82C1E5",
+      "width": 2,
+      "bank": "82",
+      "target": "82C1FF",
+      "use": "82C1E0",
+      "meaning": "Producer terminal action offset $02 selects the word in bank $82."
+    },
+    {
+      "at": "82C1E7",
+      "width": 2,
+      "bank": "82",
+      "target": "82C223",
+      "use": "82C1E0",
+      "meaning": "Producer terminal action offset $04 selects the word in bank $82."
+    },
+    {
+      "at": "82C1EE",
+      "width": 2,
+      "bank": "82",
+      "target": "82C32A",
+      "use": "82C1ED",
+      "meaning": "Call the unguarded producer."
+    },
+    {
+      "at": "82C1F1",
+      "width": 3,
+      "bank": "84",
+      "target": "84A4AB",
+      "use": "82C1F0",
+      "meaning": "Separate destruction request."
+    },
+    {
+      "at": "82C32B",
+      "width": 3,
+      "bank": "82",
+      "target": "8282D3",
+      "use": "82C32A",
+      "meaning": "Search the $20-byte pool."
+    },
+    {
+      "at": "82C501",
+      "width": 3,
+      "bank": "82",
+      "target": "8282D3",
+      "use": "82C500",
+      "meaning": "Reserve a small child slot."
+    },
+    {
+      "at": "82C51E",
+      "width": 3,
+      "bank": "84",
+      "target": "849086",
+      "use": "82C51D",
+      "meaning": "Source of the horizontal displacement."
+    },
+    {
+      "at": "82F12A",
+      "width": 3,
+      "bank": "84",
+      "target": "848F07",
+      "use": "82F129",
+      "meaning": "Common sequence initialization."
+    },
+    {
+      "at": "82F12E",
+      "width": 3,
+      "bank": "82",
+      "target": "828174",
+      "use": "82F12D",
+      "meaning": "Velocity and position helper."
+    },
+    {
+      "at": "82F153",
+      "width": 3,
+      "bank": "84",
+      "target": "8490A0",
+      "use": "82F152",
+      "meaning": "Test temporary horizontal and vertical offsets."
+    },
+    {
+      "at": "82F162",
+      "width": 3,
+      "bank": "84",
+      "target": "84A4AB",
+      "use": "82F161",
+      "meaning": "Common destruction request."
+    },
+    {
+      "at": "82F168",
+      "width": 3,
+      "bank": "84",
+      "target": "84A333",
+      "use": "82F167",
+      "meaning": "Additional service on removal."
+    },
+    {
+      "at": "82F16C",
+      "width": 3,
+      "bank": "82",
+      "target": "828398",
+      "use": "82F16B",
+      "meaning": "Ordinary slot cleanup."
+    },
+    {
+      "at": "82F17E",
+      "width": 2,
+      "bank": "82",
+      "target": "82C500",
+      "use": "82F17D",
+      "meaning": "Periodic service on the retained path."
+    },
+    {
+      "at": "82F187",
+      "width": 3,
+      "bank": "82",
+      "target": "8280B4",
+      "use": "82F186",
+      "meaning": "Test visibility and submit this direct page."
+    },
+    {
+      "at": "82FE54",
+      "width": 3,
+      "bank": "82",
+      "target": "828321",
+      "use": "82FE53",
+      "meaning": "Request a regular enemy slot."
+    },
+    {
+      "at": "8490A1",
+      "width": 2,
+      "bank": "84",
+      "target": "8490A4",
+      "use": "8490A0",
+      "meaning": "Read terrain at signed offsets."
+    },
+    {
+      "at": "8490F7",
+      "width": 2,
+      "bank": "84",
+      "target": "84916A",
+      "use": "8490F6",
+      "meaning": "Compute the word displacement."
+    },
+    {
+      "at": "84A468",
+      "width": 3,
+      "bank": "82",
+      "target": "8282D3",
+      "use": "84A467",
+      "meaning": "Small-pool allocation for the destruction request."
+    }
+  ],
+  "gaps": [
+    "The leading-word search returns X = $1D08 when the small pool is full. The $23 producer still writes through X. The overlapping pool addresses follow statically from the two scans. Whether this condition occurs in a real encounter is unknown.",
+    "The borrowed terrain word is outside this record and is restored synchronously. In the last slot its address is $1D11. No interrupt interleaving, normal queue selection or inherited fractional byte values were measured.",
+    "Material numbers are recorded as compared. No inference about the displayed effect, exhaustive producers, event reachability, timing in seconds or runtime parity."
+  ]
+}

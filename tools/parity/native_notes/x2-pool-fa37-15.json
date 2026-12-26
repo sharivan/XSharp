@@ -1,0 +1,2508 @@
+{
+  "id": "x2-pool-fa37-15",
+  "game": "X2",
+  "title": "Raider Killer projectiles, their four variants and the scanner counter",
+  "summary": "US X2 has eight $1318 projectile records. The local $FA37 selector $15 resolves to $03:DF41. Its four branches cover a delayed horizontal shot, a stationary emitter, three possible moving children and a separate accelerating projectile linked to the shooter. The shooter is the stage 05 record 97 identified as Raider Killer by XSharp. The Targeting Scanner at record 78 can both reset and advance $1F59. Raider Killer uses that exact byte for attack selection, including the special linked shot at value three. This establishes a static connection. No projectile is itself a type 3 placement, and the live counter history remains unmeasured.",
+  "sources": [
+    "docs/bosses/X2.md",
+    "docs/parity/native-code/x2/x2-actor-cannon-driver.md",
+    "docs/parity/native-code/x2/x2-service-08c690.md",
+    "docs/parity/native-code/x2/x2-service-00d834.md",
+    "docs/parity/native-code/x2/x2-boot-scheduler.md"
+  ],
+  "blocks": [
+    {
+      "at": "008038",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Reset selects the ordinary data bank.",
+      "notes": {
+        "00803B": "Assume DB=$06 survives on the gameplay path. Indexed jumps use the program bank."
+      }
+    },
+    {
+      "at": "80CECA",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "Projectile scheduler.",
+      "notes": {
+        "80CECD": "Zero selects the full pass.",
+        "80CECF": "Nonzero selects the restricted pass.",
+        "80CED2": "Rejoin the scheduler."
+      }
+    },
+    {
+      "at": "80CED4",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Full pass call.",
+      "notes": {
+        "80CED4": "Scan all active slots."
+      }
+    },
+    {
+      "at": "80D15A",
+      "count": 16,
+      "m": 8,
+      "x": 8,
+      "role": "Eight projectile slots in ascending address order.",
+      "notes": {
+        "80D15C": "First at $1318.",
+        "80D15F": "D now addresses the slot.",
+        "80D164": "Skip zero status.",
+        "80D166": "Snapshot coordinates before dispatch.",
+        "80D16C": "A mode change switches the next iteration.",
+        "80D171": "64-byte stride.",
+        "80D177": "Stop before $1518."
+      }
+    },
+    {
+      "at": "80D17C",
+      "count": 9,
+      "m": 8,
+      "x": 8,
+      "role": "Restricted pass.",
+      "notes": {
+        "80D186": "Skip empty.",
+        "80D188": "Positive records take only the queue test.",
+        "80D18A": "Negative status dispatches without refreshing old coordinates.",
+        "80D18D": "Check scan mode."
+      }
+    },
+    {
+      "at": "80D18F",
+      "count": 12,
+      "m": 8,
+      "x": 8,
+      "role": "Restricted queue test and loop.",
+      "notes": {
+        "80D191": "Skip if bit seven is clear.",
+        "80D193": "Camera and queue test alone.",
+        "80D19A": "Resume normal iteration if mode cleared.",
+        "80D1A5": "Continue restricted scan."
+      }
+    },
+    {
+      "at": "80D1AA",
+      "count": 12,
+      "m": 8,
+      "x": 8,
+      "role": "Projectile directory.",
+      "notes": {
+        "80D1AE": "Save old integer X.",
+        "80D1B2": "Save old integer Y.",
+        "80D1B8": "Remove the queue marker.",
+        "80D1BC": "Double the local byte ID.",
+        "80D1BE": "Jump through a bank $80 word. The bridge returns to the scan."
+      }
+    },
+    {
+      "at": "80FB01",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Directory bridge for selector $15.",
+      "notes": {
+        "80FB01": "Long call to the assigned handler with the allocated record as direct page.",
+        "80FB05": "Return to the scanning loop."
+      }
+    },
+    {
+      "at": "00DB1C",
+      "count": 13,
+      "m": 8,
+      "x": 8,
+      "role": "Request one projectile slot.",
+      "notes": {
+        "00DB1E": "First of eight.",
+        "00DB24": "Status and outer offset must both be zero.",
+        "00DB28": "Advance by $40.",
+        "00DB2F": "Compare to the exclusive end.",
+        "00DB33": "Failure returns nonzero with X still wide."
+      }
+    },
+    {
+      "at": "00DAFF",
+      "count": 2,
+      "m": 16,
+      "x": 16,
+      "role": "Allocation success.",
+      "notes": {
+        "00DAFF": "Set Z and M. The caller receives the address in 16-bit X."
+      }
+    },
+    {
+      "at": "00DB67",
+      "count": 7,
+      "m": 8,
+      "x": 8,
+      "role": "Release clears four words only.",
+      "notes": {
+        "00DB69": "Clear activity and state.",
+        "00DB6B": "Clear the substate pair.",
+        "00DB6D": "Reset flags.",
+        "00DB6F": "Clear +$2C..2D. Residual coordinates and links are untouched."
+      }
+    },
+    {
+      "at": "00D813",
+      "count": 16,
+      "m": 8,
+      "x": 8,
+      "role": "Pre-move camera bounds use wrapped word arithmetic.",
+      "notes": {
+        "00D818": "Subtract camera X.",
+        "00D822": "Carry set if unsigned (X - cameraX + 64) is at least 384.",
+        "00D827": "Subtract camera Y.",
+        "00D82E": "Otherwise return carry for unsigned (Y - cameraY + 64) at least 352.",
+        "00D831": "Set M without altering carry."
+      }
+    },
+    {
+      "at": "03DF41",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Four projectile variants use even parameter offsets.",
+      "notes": {
+        "03DF41": "Read +$0B without scaling or validation.",
+        "03DF43": "Select variant by bank $03 word."
+      }
+    },
+    {
+      "at": "03DF4E",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Outer dispatch for the horizontal variant.",
+      "notes": {
+        "03DF50": "Use the unscaled +$01 offset."
+      }
+    },
+    {
+      "at": "03DFCE",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Outer dispatch for the emitter variant.",
+      "notes": {
+        "03DFD0": "Use the unscaled +$01 offset."
+      }
+    },
+    {
+      "at": "03E019",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Outer dispatch for the child variant.",
+      "notes": {
+        "03E01B": "Use the unscaled +$01 offset."
+      }
+    },
+    {
+      "at": "03E0A8",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Outer dispatch for the linked variant.",
+      "notes": {
+        "03E0AA": "Use the unscaled +$01 offset."
+      }
+    },
+    {
+      "at": "03DF59",
+      "count": 29,
+      "m": 8,
+      "x": 8,
+      "role": "Horizontal shot starts stationary in selector $0B.",
+      "notes": {
+        "03DF5D": "Add two to the entire flags byte.",
+        "03DF61": "Set +$12 to two.",
+        "03DF67": "Both collision bytes start at two.",
+        "03DF6B": "Clear row and preceding +$30 gate.",
+        "03DF6F": "Resolve selector $0B.",
+        "03DF73": "V takes facing bit six.",
+        "03DF7A": "Set retains +$03C0, clear loads -$03C0.",
+        "03DF7F": "Velocity is 3.75 pixels per moving update in magnitude.",
+        "03DF81": "No vertical speed.",
+        "03DF86": "Install rectangle pointer.",
+        "03DF8C": "Clear both adjustment bytes.",
+        "03DF90": "Enter update.",
+        "03DF92": "Wait before flight."
+      }
+    },
+    {
+      "at": "03DF95",
+      "count": 10,
+      "m": 8,
+      "x": 8,
+      "role": "Wait for the advanced record's sign bit.",
+      "notes": {
+        "03DF97": "Any nonzero substate takes the flight branch.",
+        "03DF99": "Advance animation first.",
+        "03DF9F": "Bit seven clear keeps waiting.",
+        "03DFA3": "Select $0C on the transition.",
+        "03DFA9": "Arm flight for the next update.",
+        "03DFAB": "Run camera submission without moving."
+      }
+    },
+    {
+      "at": "03DFAF",
+      "count": 6,
+      "m": 8,
+      "x": 8,
+      "role": "Horizontal movement.",
+      "notes": {
+        "03DFAF": "Check bounds before movement.",
+        "03DFB3": "Outside schedules retirement.",
+        "03DFB5": "Advance the script.",
+        "03DFB9": "Add signed X velocity.",
+        "03DFBD": "Player or alternate target contact test.",
+        "03DFC1": "Camera gate after movement."
+      }
+    },
+    {
+      "at": "03DFC5",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Horizontal retirement.",
+      "notes": {
+        "03DFC7": "Select release on the next dispatch."
+      }
+    },
+    {
+      "at": "03DFCA",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Common release for variants zero, two and four.",
+      "notes": {
+        "03DFCA": "Clear the projectile slot."
+      }
+    },
+    {
+      "at": "03DFD9",
+      "count": 17,
+      "m": 8,
+      "x": 8,
+      "role": "Stationary emitter.",
+      "notes": {
+        "03DFDD": "Add two to flags.",
+        "03DFE7": "Set +$26 and +$27 to $FF.",
+        "03DFEB": "Clear row and +$30.",
+        "03DFEF": "Resolve selector $0D.",
+        "03DFF5": "Enter update.",
+        "03DFF7": "Reset substate."
+      }
+    },
+    {
+      "at": "03DFFA",
+      "count": 12,
+      "m": 8,
+      "x": 8,
+      "role": "Emitter requests three slots before retiring.",
+      "notes": {
+        "03DFFA": "Advance animation.",
+        "03E000": "Only a negative flags byte triggers requests.",
+        "03E004": "Row $12 creates child zero.",
+        "03E009": "Row $18 creates child one.",
+        "03E00E": "Row $1E creates child two. No earlier result is tested.",
+        "03E013": "Defer release regardless of allocation success.",
+        "03E015": "Still attempt presentation."
+      }
+    },
+    {
+      "at": "03E024",
+      "count": 15,
+      "m": 8,
+      "x": 8,
+      "role": "Choose one of three child paths.",
+      "notes": {
+        "03E02C": "Initialize both collision bytes to three.",
+        "03E030": "Clear the row after +$30.",
+        "03E035": "Animation selector is $0E plus the ordinal.",
+        "03E037": "Resolve the selector.",
+        "03E03D": "Only the ordinal gets doubled.",
+        "03E03F": "Jump to one of three initial velocity paths."
+      }
+    },
+    {
+      "at": "03E048",
+      "count": 7,
+      "m": 8,
+      "x": 8,
+      "role": "Vertical child.",
+      "notes": {
+        "03E04A": "No X step.",
+        "03E04F": "Y motion subtracts $FC00, adding four pixels.",
+        "03E054": "Assign the narrow rectangle.",
+        "03E056": "Rejoin in word mode."
+      }
+    },
+    {
+      "at": "03E058",
+      "count": 5,
+      "m": 8,
+      "x": 8,
+      "role": "First diagonal.",
+      "notes": {
+        "03E05C": "Clear bit six selects $50.",
+        "03E060": "Set bit six selects $30."
+      }
+    },
+    {
+      "at": "03E062",
+      "count": 20,
+      "m": 8,
+      "x": 8,
+      "role": "Second diagonal and shared startup.",
+      "notes": {
+        "03E066": "Clear bit six selects $30. Set selects $50.",
+        "03E06C": "Read +361 at $06:F354 or -361 at $06:F374.",
+        "03E070": "Doubled signed X step is +722 or -722 subpixels.",
+        "03E072": "Both second words are -361.",
+        "03E076": "Y decreases by -722 subpixels.",
+        "03E07B": "Assign the diagonal rectangle.",
+        "03E07D": "Vertical branch rejoins here.",
+        "03E081": "Clear adjustment pair.",
+        "03E085": "Enter update.",
+        "03E089": "Request camera submission immediately."
+      }
+    },
+    {
+      "at": "03E08D",
+      "count": 6,
+      "m": 8,
+      "x": 8,
+      "role": "Child movement.",
+      "notes": {
+        "03E08D": "Check position before the step.",
+        "03E091": "Carry schedules release.",
+        "03E093": "Advance script.",
+        "03E097": "Add VX and subtract VY.",
+        "03E09B": "Perform target contact test.",
+        "03E09F": "Request submission."
+      }
+    },
+    {
+      "at": "03E0A3",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Child retirement.",
+      "notes": {
+        "03E0A5": "Next call uses outer offset four."
+      }
+    },
+    {
+      "at": "00D9AF",
+      "count": 26,
+      "m": 8,
+      "x": 8,
+      "role": "Child integrator, with 24-bit positions and signed word velocities.",
+      "notes": {
+        "00D9B4": "Add VX to fraction and low integer byte.",
+        "00D9BE": "Negative VX extends with $FF.",
+        "00D9C3": "Store the high X byte after carry.",
+        "00D9CA": "Subtract VY.",
+        "00D9D5": "Negative VY subtracts a high byte of $FF.",
+        "00D9DF": "Store the high Y byte after borrow.",
+        "00D9E1": "Restore status."
+      }
+    },
+    {
+      "at": "00D9E2",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Return to the child.",
+      "notes": {
+        "00D9E2": "Long return."
+      }
+    },
+    {
+      "at": "03E0B3",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Linked projectile has three startup substates.",
+      "notes": {
+        "03E0B5": "Use +$02 as another byte offset."
+      }
+    },
+    {
+      "at": "03E0BE",
+      "count": 36,
+      "m": 8,
+      "x": 8,
+      "role": "Prime the link variant.",
+      "notes": {
+        "03E0C0": "Set global mask four, paired with cleanup.",
+        "03E0C5": "Install control byte $13.",
+        "03E0CD": "Use $84 with zero at $00C9.",
+        "03E0D8": "Initialize all three shared values to 31.",
+        "03E0DB": "No hit countdown yet.",
+        "03E0DF": "Assign two.",
+        "03E0E3": "Start with ten for the second contact test.",
+        "03E0E7": "Clear the row after +$30.",
+        "03E0E9": "Compute shared position words.",
+        "03E0F1": "Select the linked rectangle.",
+        "03E0FA": "Any nonzero +$11 retains +1 pixel and +16 subpixels. The creator masks to $40.",
+        "03E101": "Zero flags instead seed -1 pixel.",
+        "03E105": "Signed step change is $10 or $F0.",
+        "03E10D": "Next update enters the shared countdown."
+      }
+    },
+    {
+      "at": "03E110",
+      "count": 15,
+      "m": 8,
+      "x": 8,
+      "role": "First countdown.",
+      "notes": {
+        "03E114": "Write decremented value to $00CB.",
+        "03E11A": "Mirror to $00CC and $00CD.",
+        "03E11D": "While nonzero, skip transition.",
+        "03E121": "At zero switch control pair to two and four.",
+        "03E12B": "Load 30 for the private wait.",
+        "03E12F": "Switch substate.",
+        "03E131": "Still run the common contact test."
+      }
+    },
+    {
+      "at": "03E133",
+      "count": 8,
+      "m": 8,
+      "x": 8,
+      "role": "Second countdown.",
+      "notes": {
+        "03E135": "The 30th decrement reaches zero.",
+        "03E139": "Switch outer state, first motion is next dispatch.",
+        "03E13B": "Clear substate.",
+        "03E13F": "Both waits force eligibility byte one.",
+        "03E141": "Tail into the player projectile scan even at transition."
+      }
+    },
+    {
+      "at": "03E145",
+      "count": 6,
+      "m": 8,
+      "x": 8,
+      "role": "Temporary contact row and counter.",
+      "notes": {
+        "03E147": "Use row three for this test.",
+        "03E14B": "Zero clears all shared values.",
+        "03E14D": "Decrement, retaining values even on one to zero.",
+        "03E14F": "Proceed to movement."
+      }
+    },
+    {
+      "at": "03E151",
+      "count": 24,
+      "m": 8,
+      "x": 8,
+      "role": "Move before testing contact and directional thresholds.",
+      "notes": {
+        "03E157": "Clear the triplet when the hold was already zero.",
+        "03E15A": "Change VX and integrate.",
+        "03E15D": "Refresh shared position.",
+        "03E162": "Force contact eligibility.",
+        "03E164": "Contact with player or alternate target.",
+        "03E168": "Scan the $10D8 pool. This return supplies the flags.",
+        "03E16C": "Negative requests an effect and retirement.",
+        "03E16E": "Zero bypasses hit feedback.",
+        "03E178": "Positive reloads all three bytes to 31.",
+        "03E17D": "Start four retained updates.",
+        "03E181": "BIT before REP captured +$11 bit six.",
+        "03E186": "Set bit takes the low threshold.",
+        "03E18B": "Clear bit retains unsigned $00BD below $00F8.",
+        "03E18D": "At or above $00F8 retire."
+      }
+    },
+    {
+      "at": "03E18F",
+      "count": 8,
+      "m": 16,
+      "x": 8,
+      "role": "Opposite bound and common exit.",
+      "notes": {
+        "03E192": "Set bit retains $00BD at or above $0030.",
+        "03E196": "Negative return also enters here with M8.",
+        "03E198": "Outer offset four schedules cleanup.",
+        "03E19C": "Clear the temporary row in either case."
+      }
+    },
+    {
+      "at": "03E19F",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Negative contact result.",
+      "notes": {
+        "03E19F": "Request a separate effect.",
+        "03E1A3": "Join the retirement store."
+      }
+    },
+    {
+      "at": "03E1A5",
+      "count": 8,
+      "m": 8,
+      "x": 8,
+      "role": "Clear the creator's busy byte.",
+      "notes": {
+        "03E1A7": "Remove the global mask.",
+        "03E1AA": "Clear its companion byte.",
+        "03E1AF": "Read the raw parent address.",
+        "03E1B1": "Clear one byte at parent +$38 with no owner check.",
+        "03E1B6": "Then release the projectile."
+      }
+    },
+    {
+      "at": "03E1BA",
+      "count": 24,
+      "m": 8,
+      "x": 8,
+      "role": "Shared position derived from the linked slot.",
+      "notes": {
+        "03E1BF": "Subtract the X reference.",
+        "03E1C2": "Invert only the low byte, preserving the high byte.",
+        "03E1C6": "Save after increment.",
+        "03E1CC": "Subtract the Y reference.",
+        "03E1D9": "Store ((X - $1E6E) XOR $00FF) + $0015 modulo 65536.",
+        "03E1E1": "Zero flags choose $0020, otherwise $0120.",
+        "03E1EA": "Subtract (Y - $1E78) from that constant."
+      }
+    },
+    {
+      "at": "03E1F0",
+      "count": 22,
+      "m": 8,
+      "x": 8,
+      "role": "Linked shot accelerates before moving.",
+      "notes": {
+        "03E1F4": "X becomes the sign extension of the adjustment.",
+        "03E1FA": "Add to low VX byte.",
+        "03E1FF": "Store high VX after extension and carry.",
+        "03E207": "Sign-extend updated VX.",
+        "03E20C": "Add to fractional and low integer X.",
+        "03E213": "Store high X after carry."
+      }
+    },
+    {
+      "at": "08D79A",
+      "count": 18,
+      "m": 8,
+      "x": 8,
+      "role": "Second collision check scans the opposing pool.",
+      "notes": {
+        "08D7A0": "Strip the high bit of +$27.",
+        "08D7A2": "Zero exits.",
+        "08D7A6": "A nonzero +$30 also exits.",
+        "08D7AA": "Require +$0E.",
+        "08D7AC": "First candidate.",
+        "08D7B4": "Skip inactive.",
+        "08D7B9": "Skip busy.",
+        "08D7BB": "Rectangle overlap.",
+        "08D7BF": "Miss advances.",
+        "08D7C1": "Enter the contact resolver on first overlap."
+      }
+    },
+    {
+      "at": "08D7C4",
+      "count": 9,
+      "m": 8,
+      "x": 16,
+      "role": "Miss and return.",
+      "notes": {
+        "08D7C7": "Next 64-byte slot.",
+        "08D7CE": "Stop before $1318.",
+        "08D7D2": "Report zero."
+      }
+    },
+    {
+      "at": "80D21B",
+      "count": 7,
+      "m": 8,
+      "x": 8,
+      "role": "Type 3 shooters have a separate directory.",
+      "notes": {
+        "80D21F": "Clear the queue flag.",
+        "80D223": "Double ID.",
+        "80D225": "Dispatch locally through bank $80."
+      }
+    },
+    {
+      "at": "80FD59",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Raider Killer bridge.",
+      "notes": {
+        "80FD59": "Enter the Raider Killer outer handler.",
+        "80FD5D": "Return to the type 3 loop."
+      }
+    },
+    {
+      "at": "80FD8B",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Targeting Scanner bridge.",
+      "notes": {
+        "80FD8B": "Enter the Targeting Scanner outer handler.",
+        "80FD8F": "Return to the type 3 loop."
+      }
+    },
+    {
+      "at": "039E84",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Raider Killer entry.",
+      "notes": {
+        "039E86": "Outer state indexes $9E89."
+      }
+    },
+    {
+      "at": "03A0DC",
+      "count": 8,
+      "m": 8,
+      "x": 8,
+      "role": "End of initial sequence.",
+      "notes": {
+        "03A0DC": "Shared setup service.",
+        "03A0E3": "Clear global controls.",
+        "03A0E8": "Set outer offset two.",
+        "03A0EC": "Clear both action offsets.",
+        "03A0EE": "Attempt camera submission."
+      }
+    },
+    {
+      "at": "03A0F2",
+      "count": 6,
+      "m": 8,
+      "x": 8,
+      "role": "Action dispatch before contact tests.",
+      "notes": {
+        "03A0F4": "Merge flags.",
+        "03A0F8": "Index by even +$02.",
+        "03A0FB": "Player contact.",
+        "03A0FF": "Incoming shot check. Result processing follows."
+      }
+    },
+    {
+      "at": "03A149",
+      "count": 11,
+      "m": 8,
+      "x": 8,
+      "role": "The scanner counter selects one of four action policies.",
+      "notes": {
+        "03A14E": "Restore the body rectangle.",
+        "03A155": "Multiply $1F59 by two.",
+        "03A157": "Use bank $03 policy words.",
+        "03A15A": "Install returned action offset.",
+        "03A15C": "Reset substate."
+      }
+    },
+    {
+      "at": "03A167",
+      "count": 7,
+      "m": 8,
+      "x": 8,
+      "role": "First pair of policies.",
+      "notes": {
+        "03A167": "Request random byte.",
+        "03A171": "Low nibble 0 through 9 selects six, else two."
+      }
+    },
+    {
+      "at": "03A176",
+      "count": 10,
+      "m": 8,
+      "x": 8,
+      "role": "Counter two.",
+      "notes": {
+        "03A176": "Request random byte.",
+        "03A180": "Low nibble 0 through 5 selects four.",
+        "03A186": "6 through 12 selects six, else two."
+      }
+    },
+    {
+      "at": "03A18B",
+      "count": 13,
+      "m": 8,
+      "x": 8,
+      "role": "Counter three admits action eight.",
+      "notes": {
+        "03A18B": "Request random byte.",
+        "03A195": "Low nibble 0 through 3 enters the shared store with X=8.",
+        "03A19B": "4 through 7 selects four.",
+        "03A1A1": "8 through 12 selects six. The remaining values select two."
+      }
+    },
+    {
+      "at": "03A1A6",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Action two.",
+      "notes": {
+        "03A1A8": "Choose horizontal substate."
+      }
+    },
+    {
+      "at": "03A1BF",
+      "count": 21,
+      "m": 8,
+      "x": 8,
+      "role": "Choose the horizontal shot row.",
+      "notes": {
+        "03A1BF": "Call actor orientation helper.",
+        "03A1C5": "Default alternate height.",
+        "03A1CC": "Zero counter retains selector eight and +$36=1.",
+        "03A1CE": "Other counter values sample the low nibble.",
+        "03A1DA": "Nine or higher keeps selector seven and row zero.",
+        "03A1E1": "Resolve animation.",
+        "03A1E7": "Seed 20.",
+        "03A1EB": "Enter firing substate."
+      }
+    },
+    {
+      "at": "03A1EE",
+      "count": 16,
+      "m": 8,
+      "x": 8,
+      "role": "Positive animation flags request one horizontal shot.",
+      "notes": {
+        "03A1EE": "Advance script.",
+        "03A1F4": "Negative changes substate.",
+        "03A1F6": "Zero waits.",
+        "03A1FA": "Issue control cue.",
+        "03A202": "Choose $18 or $1C for the separate effect.",
+        "03A206": "Effect request.",
+        "03A20D": "Zero selects row byte offset zero.",
+        "03A211": "Tail call with zero or six."
+      }
+    },
+    {
+      "at": "03A214",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Leave the firing phase.",
+      "notes": {
+        "03A216": "Install offset six."
+      }
+    },
+    {
+      "at": "03A219",
+      "count": 8,
+      "m": 8,
+      "x": 8,
+      "role": "Check the delay.",
+      "notes": {
+        "03A219": "Run the orientation helper.",
+        "03A21F": "A nonzero remaining delay permits a separate action-eight check.",
+        "03A223": "Repeat if another shot remains.",
+        "03A227": "Otherwise clear both offsets."
+      }
+    },
+    {
+      "at": "03A22A",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Rearm or switch to a linked shot.",
+      "notes": {
+        "03A22C": "Rearm offset two.",
+        "03A22E": "Return before alternate check."
+      }
+    },
+    {
+      "at": "03A22F",
+      "count": 11,
+      "m": 8,
+      "x": 8,
+      "role": "Another route to action eight.",
+      "notes": {
+        "03A234": "Require counter at least three.",
+        "03A238": "Require busy clear.",
+        "03A23D": "Require $0A33 nonzero.",
+        "03A241": "Select action eight.",
+        "03A243": "Reset its substate."
+      }
+    },
+    {
+      "at": "03A32D",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Action six.",
+      "notes": {
+        "03A32F": "Index by +$03."
+      }
+    },
+    {
+      "at": "03A361",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Zero flags return.",
+      "notes": {
+        "03A361": "No request."
+      }
+    },
+    {
+      "at": "03A362",
+      "count": 12,
+      "m": 8,
+      "x": 8,
+      "role": "Emitter request on a positive animation byte.",
+      "notes": {
+        "03A362": "Advance script.",
+        "03A368": "Negative advances the action elsewhere.",
+        "03A36A": "Zero waits.",
+        "03A36E": "Issue control cue.",
+        "03A374": "First separate effect.",
+        "03A379": "Second separate effect.",
+        "03A37E": "Tail call with row byte offset $0C."
+      }
+    },
+    {
+      "at": "03A519",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Shared by the parent and the emitter.",
+      "notes": {
+        "03A519": "Save a byte offset, not an ordinal.",
+        "03A51C": "Zero extend.",
+        "03A51F": "Allocate one projectile. Returns M8 and X16."
+      }
+    },
+    {
+      "at": "03A523",
+      "count": 29,
+      "m": 8,
+      "x": 16,
+      "role": "Read a six-byte record in DB=$06.",
+      "notes": {
+        "03A523": "Failure skips all stores.",
+        "03A525": "Activate the new slot.",
+        "03A52A": "Selector $15.",
+        "03A52F": "Copy +$18.",
+        "03A534": "Copy sheet.",
+        "03A537": "Load zero-extended offset.",
+        "03A53D": "Row byte zero is variant.",
+        "03A543": "Byte one is ordinal.",
+        "03A548": "Copy all facing flags.",
+        "03A54D": "Clear carry for X.",
+        "03A552": "Bit six set preserves signed dx.",
+        "03A557": "Otherwise negate dx.",
+        "03A55A": "Sum with integer X.",
+        "03A563": "Sum signed dy with integer Y.",
+        "03A566": "Restore byte registers on both paths."
+      }
+    },
+    {
+      "at": "03A3C8",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Action eight.",
+      "notes": {
+        "03A3CA": "Choose test or firing event."
+      }
+    },
+    {
+      "at": "03A3D1",
+      "count": 11,
+      "m": 8,
+      "x": 8,
+      "role": "Check whether the linked attack may start.",
+      "notes": {
+        "03A3D3": "Cancel when parent +$38 is busy.",
+        "03A3DA": "Unsigned X relative to camera.",
+        "03A3DF": "Word BIT at +$10 tests +$11 bit six.",
+        "03A3E4": "Clear bit requires X at least 48.",
+        "03A3E6": "Start the action."
+      }
+    },
+    {
+      "at": "03A3E8",
+      "count": 8,
+      "m": 16,
+      "x": 8,
+      "role": "Opposite direction and activation.",
+      "notes": {
+        "03A3EB": "Set bit requires relative X below 200.",
+        "03A3F1": "Select script nine.",
+        "03A3F7": "Wait for an animation event."
+      }
+    },
+    {
+      "at": "03A3FA",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "Cancel attack.",
+      "notes": {
+        "03A3FA": "Normalize M.",
+        "03A3FE": "Clear action and substate."
+      }
+    },
+    {
+      "at": "03A401",
+      "count": 7,
+      "m": 8,
+      "x": 8,
+      "role": "Test firing flags.",
+      "notes": {
+        "03A401": "Tick animation.",
+        "03A407": "Zero waits.",
+        "03A409": "Positive requests a linked shot.",
+        "03A40D": "Negative ends the action."
+      }
+    },
+    {
+      "at": "03A410",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Separate creator for linked variant.",
+      "notes": {
+        "03A412": "Issue control cue before trying the pool.",
+        "03A416": "Request an eight-slot pool record. Returns X16."
+      }
+    },
+    {
+      "at": "03A41A",
+      "count": 28,
+      "m": 8,
+      "x": 16,
+      "role": "Only successful allocation sets the busy byte.",
+      "notes": {
+        "03A41A": "Failure skips all writes.",
+        "03A41E": "Parent busy byte equals one.",
+        "03A420": "Activate child.",
+        "03A425": "Selector $15.",
+        "03A42A": "Variant six.",
+        "03A430": "Zero both fractions.",
+        "03A437": "Retain only bit six.",
+        "03A441": "Use minus 28 for clear, plus 28 for set.",
+        "03A448": "Integer X.",
+        "03A451": "Child Y is parent Y minus eight.",
+        "03A455": "Child +$38 is a word holding parent D.",
+        "03A458": "Both paths restore byte registers."
+      }
+    },
+    {
+      "at": "03C1D8",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Scanner entry.",
+      "notes": {
+        "03C1DA": "Select outer state."
+      }
+    },
+    {
+      "at": "03C1E3",
+      "count": 12,
+      "m": 8,
+      "x": 8,
+      "role": "Wait for the player threshold.",
+      "notes": {
+        "03C1E5": "Advance on the call after admission.",
+        "03C1E9": "Two-byte threshold stride.",
+        "03C1F0": "Parameter zero uses $1058 under DB=$06.",
+        "03C1F5": "Wait while player X is below it.",
+        "03C1F7": "Mark admission."
+      }
+    },
+    {
+      "at": "03C1FA",
+      "count": 34,
+      "m": 8,
+      "x": 8,
+      "role": "Parameter zero clears shared progress.",
+      "notes": {
+        "03C1FA": "Initialize the actor.",
+        "03C20F": "Cache a second X threshold.",
+        "03C214": "Copy row X.",
+        "03C219": "Copy row Y.",
+        "03C21F": "Nonzero parameters preserve the counter.",
+        "03C223": "Reset $1F59 for the original scanner.",
+        "03C22C": "Select animation ten.",
+        "03C236": "Seed initial timers.",
+        "03C23A": "Enter active phase.",
+        "03C23E": "Clear action and substate."
+      }
+    },
+    {
+      "at": "03C241",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Scanner action dispatch.",
+      "notes": {
+        "03C243": "Byte offset in +$02."
+      }
+    },
+    {
+      "at": "03C310",
+      "count": 16,
+      "m": 8,
+      "x": 8,
+      "role": "A successful player overlap starts the counter sequence.",
+      "notes": {
+        "03C312": "Update scanner motion first.",
+        "03C318": "Skip if $1F1D is nonzero.",
+        "03C31F": "Require at least one low bit of player +$27.",
+        "03C326": "Test against player slot $09D8.",
+        "03C32C": "No overlap skips the transition.",
+        "03C330": "Set action six.",
+        "03C332": "Enter its first substate.",
+        "03C334": "Attempt submission."
+      }
+    },
+    {
+      "at": "03C46C",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Contact sequence dispatch.",
+      "notes": {
+        "03C46E": "Index with +$03.",
+        "03C471": "Attempt submission after the substate returns."
+      }
+    },
+    {
+      "at": "03C4F5",
+      "count": 16,
+      "m": 8,
+      "x": 8,
+      "role": "Substate four.",
+      "notes": {
+        "03C4FF": "Replicate the incremented byte.",
+        "03C504": "Wait for exactly 16.",
+        "03C508": "Seed 60.",
+        "03C50F": "Select +$33 plus seven.",
+        "03C515": "Enter offset six."
+      }
+    },
+    {
+      "at": "03C518",
+      "count": 12,
+      "m": 8,
+      "x": 8,
+      "role": "Scanner advances the Raider Killer policy input.",
+      "notes": {
+        "03C518": "Advance script.",
+        "03C51C": "Process the event flags.",
+        "03C521": "Only the 60th admitted decrement reaches zero.",
+        "03C528": "Exactly three bypasses the increment. This is not a general clamp.",
+        "03C52B": "Write the shared byte read at $03:A152.",
+        "03C530": "Advance to eight in either case."
+      }
+    }
+  ],
+  "fields": [
+    {
+      "base": "Projectile at $1318 + $40*n",
+      "offset": "+$00",
+      "size": 1,
+      "meaning": "Activity. Allocation tests this and the outer state as a word.",
+      "refs": [
+        "80D162",
+        "00DB21",
+        "03A525",
+        "03A420"
+      ]
+    },
+    {
+      "base": "Projectile at $1318 + $40*n",
+      "offset": "+$01",
+      "size": 1,
+      "meaning": "Outer offset zero, two or four.",
+      "refs": [
+        "03DF4E",
+        "03DFCE",
+        "03E019",
+        "03E0A8",
+        "03E198"
+      ]
+    },
+    {
+      "base": "Projectile at $1318 + $40*n",
+      "offset": "+$02",
+      "size": 1,
+      "meaning": "Horizontal flight gate or linked startup offset.",
+      "refs": [
+        "03DF95",
+        "03DFA9",
+        "03E0B3",
+        "03E12F"
+      ]
+    },
+    {
+      "base": "Projectile at $1318 + $40*n",
+      "offset": "+$04",
+      "size": 3,
+      "meaning": "X fraction then integer word.",
+      "refs": [
+        "03A42D",
+        "03A55A",
+        "03E20C",
+        "03E213"
+      ]
+    },
+    {
+      "base": "Projectile at $1318 + $40*n",
+      "offset": "+$07",
+      "size": 3,
+      "meaning": "Y fraction then integer word.",
+      "refs": [
+        "03A430",
+        "03A563",
+        "00D9CC",
+        "00D9DF"
+      ]
+    },
+    {
+      "base": "Projectile at $1318 + $40*n",
+      "offset": "+$0A",
+      "size": 1,
+      "meaning": "Projectile directory selector $15.",
+      "refs": [
+        "80D1BA",
+        "03A52A",
+        "03A425"
+      ]
+    },
+    {
+      "base": "Projectile at $1318 + $40*n",
+      "offset": "+$0B",
+      "size": 1,
+      "meaning": "Byte offset into $03:DF46.",
+      "refs": [
+        "03DF41",
+        "03A53D",
+        "03A42A"
+      ]
+    },
+    {
+      "base": "Projectile at $1318 + $40*n",
+      "offset": "+$0E",
+      "size": 1,
+      "meaning": "Queue marker in bit seven. Linked contact forces value one.",
+      "refs": [
+        "80D1B8",
+        "03E13F",
+        "03E162",
+        "08D7A8"
+      ]
+    },
+    {
+      "base": "Projectile at $1318 + $40*n",
+      "offset": "+$0F",
+      "size": 1,
+      "meaning": "Script flags tested after animation advance.",
+      "refs": [
+        "03DF9D",
+        "03DFFE"
+      ]
+    },
+    {
+      "base": "Projectile at $1318 + $40*n",
+      "offset": "+$11",
+      "size": 1,
+      "meaning": "Direction in bit six. Linked setup also tests the entire byte.",
+      "refs": [
+        "03A548",
+        "03A437",
+        "03DF73",
+        "03E0F8",
+        "03E17F"
+      ]
+    },
+    {
+      "base": "Projectile at $1318 + $40*n",
+      "offset": "+$16",
+      "size": 1,
+      "meaning": "Sheet inherited in the common creator.",
+      "refs": [
+        "03A532",
+        "03A534"
+      ]
+    },
+    {
+      "base": "Projectile at $1318 + $40*n",
+      "offset": "+$18",
+      "size": 1,
+      "meaning": "Another inherited presentation value.",
+      "refs": [
+        "03A52D",
+        "03A52F"
+      ]
+    },
+    {
+      "base": "Projectile at $1318 + $40*n",
+      "offset": "+$1A",
+      "size": 2,
+      "meaning": "Signed horizontal speed in 1/256 pixel units.",
+      "refs": [
+        "03DF7F",
+        "03E070",
+        "03E101",
+        "03E1FA",
+        "03E1FF"
+      ]
+    },
+    {
+      "base": "Projectile at $1318 + $40*n",
+      "offset": "+$1C",
+      "size": 2,
+      "meaning": "Signed vertical speed subtracted from Y.",
+      "refs": [
+        "03E04F",
+        "03E076",
+        "00D9CA"
+      ]
+    },
+    {
+      "base": "Projectile at $1318 + $40*n",
+      "offset": "+$1F",
+      "size": 1,
+      "meaning": "Signed acceleration of linked shot.",
+      "refs": [
+        "03E105",
+        "03E1F2"
+      ]
+    },
+    {
+      "base": "Projectile at $1318 + $40*n",
+      "offset": "+$20",
+      "size": 2,
+      "meaning": "Rectangle address in bank $06.",
+      "refs": [
+        "03DF86",
+        "03E054",
+        "03E07B",
+        "03E0F1"
+      ]
+    },
+    {
+      "base": "Projectile at $1318 + $40*n",
+      "offset": "+$22",
+      "size": 4,
+      "meaning": "Previous integer X and Y in standard scan.",
+      "refs": [
+        "80D1AE",
+        "80D1B2"
+      ]
+    },
+    {
+      "base": "Projectile at $1318 + $40*n",
+      "offset": "+$26",
+      "size": 1,
+      "meaning": "Variant-dependent contact byte.",
+      "refs": [
+        "03DF65",
+        "03DFE5",
+        "03E02A",
+        "03E0DF"
+      ]
+    },
+    {
+      "base": "Projectile at $1318 + $40*n",
+      "offset": "+$27",
+      "size": 1,
+      "meaning": "Contact eligibility and remaining value. The opposing shot scan masks bit seven.",
+      "refs": [
+        "03E0E3",
+        "08D79C",
+        "08D7A0"
+      ]
+    },
+    {
+      "base": "Projectile at $1318 + $40*n",
+      "offset": "+$28",
+      "size": 1,
+      "meaning": "Temporary row three for linked contact, otherwise cleared.",
+      "refs": [
+        "03E147",
+        "03E19C"
+      ]
+    },
+    {
+      "base": "Projectile at $1318 + $40*n",
+      "offset": "+$30",
+      "size": 1,
+      "meaning": "Nonzero bypasses opposing shot scan.",
+      "refs": [
+        "03E0E5",
+        "08D7A4"
+      ]
+    },
+    {
+      "base": "Projectile at $1318 + $40*n",
+      "offset": "+$37",
+      "size": 1,
+      "meaning": "Ordinal from the emitter row, doubled by the child.",
+      "refs": [
+        "03A543",
+        "03E032",
+        "03E03D"
+      ]
+    },
+    {
+      "base": "Projectile at $1318 + $40*n",
+      "offset": "+$38",
+      "size": 2,
+      "meaning": "Parent slot address on variant six.",
+      "refs": [
+        "03A455",
+        "03E1AF"
+      ]
+    },
+    {
+      "base": "Projectile at $1318 + $40*n",
+      "offset": "+$3A",
+      "size": 1,
+      "meaning": "Second wait, 30 updates.",
+      "refs": [
+        "03E12B",
+        "03E133"
+      ]
+    },
+    {
+      "base": "Projectile at $1318 + $40*n",
+      "offset": "+$3B",
+      "size": 1,
+      "meaning": "Four-update hold after a positive result.",
+      "refs": [
+        "03E0DB",
+        "03E14D",
+        "03E17D"
+      ]
+    },
+    {
+      "base": "Raider Killer slot",
+      "offset": "+$38",
+      "size": 1,
+      "meaning": "Busy byte for the linked projectile. Its width differs from the child link.",
+      "refs": [
+        "03A3D1",
+        "03A41E",
+        "03E1B1"
+      ]
+    },
+    {
+      "base": "Raider Killer slot",
+      "offset": "+$02",
+      "size": 1,
+      "meaning": "Action offset from the policy or a mid-action switch.",
+      "refs": [
+        "03A0F6",
+        "03A15A",
+        "03A241"
+      ]
+    },
+    {
+      "base": "Raider Killer slot",
+      "offset": "+$36",
+      "size": 1,
+      "meaning": "Height selector for horizontal rows.",
+      "refs": [
+        "03A1C5",
+        "03A1D2",
+        "03A20B"
+      ]
+    },
+    {
+      "base": "Low RAM",
+      "offset": "$1F59",
+      "size": 1,
+      "meaning": "Shared scanner counter and Raider Killer policy input.",
+      "refs": [
+        "03C223",
+        "03C523",
+        "03C52B",
+        "03A152",
+        "03A1C9",
+        "03A22F"
+      ]
+    },
+    {
+      "base": "Low RAM",
+      "offset": "$1F26",
+      "size": 1,
+      "meaning": "Projectile scheduling mode.",
+      "refs": [
+        "80CECA",
+        "80D169",
+        "80D197"
+      ]
+    },
+    {
+      "base": "Low RAM",
+      "offset": "$00BD",
+      "size": 4,
+      "meaning": "Two transformed coordinate words. Linked retirement tests the first.",
+      "refs": [
+        "03E1D9",
+        "03E1EA",
+        "03E183"
+      ]
+    },
+    {
+      "base": "Low RAM",
+      "offset": "$00C1",
+      "size": 2,
+      "meaning": "Shared control bit and companion byte for variant six.",
+      "refs": [
+        "03E0C0",
+        "03E0C5",
+        "03E1A7",
+        "03E1AA"
+      ]
+    },
+    {
+      "base": "Low RAM",
+      "offset": "$00CB",
+      "size": 3,
+      "meaning": "Shared triplet. The linked wait uses the first value and mirrors it.",
+      "refs": [
+        "03E0D2",
+        "03E110",
+        "03E11A",
+        "03E178"
+      ]
+    },
+    {
+      "base": "ROM under DB=$06",
+      "offset": "$CE78",
+      "size": 36,
+      "meaning": "Six rows of variant byte, ordinal byte, signed dx and signed dy. In order (0,0,47,-10), (0,1,47,14), (2,0,21,15), (4,0,0,21), (4,1,12,20), (4,2,-12,20).",
+      "refs": [
+        "03A53A",
+        "03A540",
+        "03A54F",
+        "03A55D"
+      ]
+    }
+  ],
+  "pointers": [
+    {
+      "at": "80FA61",
+      "width": 2,
+      "bank": "80",
+      "target": "80FB01",
+      "use": "80D1BE",
+      "meaning": "Double the local selector to pick its two-byte word in bank $80."
+    },
+    {
+      "at": "03DF46",
+      "width": 2,
+      "bank": "03",
+      "target": "03DF4E",
+      "use": "03DF43",
+      "meaning": "Horizontal. Offset 0 is a byte index into the program-bank word table."
+    },
+    {
+      "at": "03DF48",
+      "width": 2,
+      "bank": "03",
+      "target": "03DFCE",
+      "use": "03DF43",
+      "meaning": "Emitter. Offset 2 is a byte index into the program-bank word table."
+    },
+    {
+      "at": "03DF4A",
+      "width": 2,
+      "bank": "03",
+      "target": "03E019",
+      "use": "03DF43",
+      "meaning": "Child. Offset 4 is a byte index into the program-bank word table."
+    },
+    {
+      "at": "03DF4C",
+      "width": 2,
+      "bank": "03",
+      "target": "03E0A8",
+      "use": "03DF43",
+      "meaning": "Linked. Offset 6 is a byte index into the program-bank word table."
+    },
+    {
+      "at": "03DF53",
+      "width": 2,
+      "bank": "03",
+      "target": "03DF59",
+      "use": "03DF50",
+      "meaning": "Initialize horizontal. Offset 0 is a byte index into the program-bank word table."
+    },
+    {
+      "at": "03DF55",
+      "width": 2,
+      "bank": "03",
+      "target": "03DF95",
+      "use": "03DF50",
+      "meaning": "Update horizontal. Offset 2 is a byte index into the program-bank word table."
+    },
+    {
+      "at": "03DF57",
+      "width": 2,
+      "bank": "03",
+      "target": "03DFCA",
+      "use": "03DF50",
+      "meaning": "Release horizontal. Offset 4 is a byte index into the program-bank word table."
+    },
+    {
+      "at": "03DFD3",
+      "width": 2,
+      "bank": "03",
+      "target": "03DFD9",
+      "use": "03DFD0",
+      "meaning": "Initialize emitter. Offset 0 is a byte index into the program-bank word table."
+    },
+    {
+      "at": "03DFD5",
+      "width": 2,
+      "bank": "03",
+      "target": "03DFFA",
+      "use": "03DFD0",
+      "meaning": "Update emitter. Offset 2 is a byte index into the program-bank word table."
+    },
+    {
+      "at": "03DFD7",
+      "width": 2,
+      "bank": "03",
+      "target": "03DFCA",
+      "use": "03DFD0",
+      "meaning": "Release emitter. Offset 4 is a byte index into the program-bank word table."
+    },
+    {
+      "at": "03E01E",
+      "width": 2,
+      "bank": "03",
+      "target": "03E024",
+      "use": "03E01B",
+      "meaning": "Initialize child. Offset 0 is a byte index into the program-bank word table."
+    },
+    {
+      "at": "03E020",
+      "width": 2,
+      "bank": "03",
+      "target": "03E08D",
+      "use": "03E01B",
+      "meaning": "Update child. Offset 2 is a byte index into the program-bank word table."
+    },
+    {
+      "at": "03E022",
+      "width": 2,
+      "bank": "03",
+      "target": "03DFCA",
+      "use": "03E01B",
+      "meaning": "Release child. Offset 4 is a byte index into the program-bank word table."
+    },
+    {
+      "at": "03E0AD",
+      "width": 2,
+      "bank": "03",
+      "target": "03E0B3",
+      "use": "03E0AA",
+      "meaning": "Initialize linked. Offset 0 is a byte index into the program-bank word table."
+    },
+    {
+      "at": "03E0AF",
+      "width": 2,
+      "bank": "03",
+      "target": "03E145",
+      "use": "03E0AA",
+      "meaning": "Update linked. Offset 2 is a byte index into the program-bank word table."
+    },
+    {
+      "at": "03E0B1",
+      "width": 2,
+      "bank": "03",
+      "target": "03E1A5",
+      "use": "03E0AA",
+      "meaning": "Release linked. Offset 4 is a byte index into the program-bank word table."
+    },
+    {
+      "at": "03E042",
+      "width": 2,
+      "bank": "03",
+      "target": "03E048",
+      "use": "03E03F",
+      "meaning": "Straight down. Offset 0 is a byte index into the program-bank word table."
+    },
+    {
+      "at": "03E044",
+      "width": 2,
+      "bank": "03",
+      "target": "03E058",
+      "use": "03E03F",
+      "meaning": "First diagonal. Offset 2 is a byte index into the program-bank word table."
+    },
+    {
+      "at": "03E046",
+      "width": 2,
+      "bank": "03",
+      "target": "03E062",
+      "use": "03E03F",
+      "meaning": "Opposite diagonal. Offset 4 is a byte index into the program-bank word table."
+    },
+    {
+      "at": "03DF84",
+      "width": 2,
+      "bank": "06",
+      "target": "06E06E",
+      "use": "03DF83",
+      "meaning": "Horizontal, signed center (-9,0) and extents (10,10) before mirroring."
+    },
+    {
+      "at": "03E052",
+      "width": 2,
+      "bank": "06",
+      "target": "06E073",
+      "use": "03E051",
+      "meaning": "Vertical, center (0,0) and extents (3,6)."
+    },
+    {
+      "at": "03E079",
+      "width": 2,
+      "bank": "06",
+      "target": "06E078",
+      "use": "03E078",
+      "meaning": "Diagonal, center (-1,0) and extents (4,4)."
+    },
+    {
+      "at": "03E0EF",
+      "width": 2,
+      "bank": "06",
+      "target": "06E07D",
+      "use": "03E0EE",
+      "meaning": "Linked, center (0,0) and extents (16,22)."
+    },
+    {
+      "at": "03E0B8",
+      "width": 2,
+      "bank": "03",
+      "target": "03E0BE",
+      "use": "03E0B5",
+      "meaning": "Set up. Offset 0 is a byte index into the program-bank word table."
+    },
+    {
+      "at": "03E0BA",
+      "width": 2,
+      "bank": "03",
+      "target": "03E110",
+      "use": "03E0B5",
+      "meaning": "Decrement shared value. Offset 2 is a byte index into the program-bank word table."
+    },
+    {
+      "at": "03E0BC",
+      "width": 2,
+      "bank": "03",
+      "target": "03E133",
+      "use": "03E0B5",
+      "meaning": "Decrement private timer. Offset 4 is a byte index into the program-bank word table."
+    },
+    {
+      "at": "80FBF4",
+      "width": 2,
+      "bank": "80",
+      "target": "80FD59",
+      "use": "80D225",
+      "meaning": "Raider Killer type 3 directory word."
+    },
+    {
+      "at": "80FC08",
+      "width": 2,
+      "bank": "80",
+      "target": "80FD8B",
+      "use": "80D225",
+      "meaning": "Targeting Scanner type 3 directory word."
+    },
+    {
+      "at": "039E8B",
+      "width": 2,
+      "bank": "03",
+      "target": "03A0F2",
+      "use": "039E86",
+      "meaning": "Active offset two."
+    },
+    {
+      "at": "03A13F",
+      "width": 2,
+      "bank": "03",
+      "target": "03A149",
+      "use": "03A0F8",
+      "meaning": "Choose next action. Offset 0 is a byte index into the program-bank word table."
+    },
+    {
+      "at": "03A141",
+      "width": 2,
+      "bank": "03",
+      "target": "03A1A6",
+      "use": "03A0F8",
+      "meaning": "Horizontal fire. Offset 2 is a byte index into the program-bank word table."
+    },
+    {
+      "at": "03A143",
+      "width": 2,
+      "bank": "03",
+      "target": "03A246",
+      "use": "03A0F8",
+      "meaning": "Other action. Offset 4 is a byte index into the program-bank word table."
+    },
+    {
+      "at": "03A145",
+      "width": 2,
+      "bank": "03",
+      "target": "03A32D",
+      "use": "03A0F8",
+      "meaning": "Emitter fire. Offset 6 is a byte index into the program-bank word table."
+    },
+    {
+      "at": "03A147",
+      "width": 2,
+      "bank": "03",
+      "target": "03A3C8",
+      "use": "03A0F8",
+      "meaning": "Linked attack. Offset 8 is a byte index into the program-bank word table."
+    },
+    {
+      "at": "03A15F",
+      "width": 2,
+      "bank": "03",
+      "target": "03A167",
+      "use": "03A157",
+      "meaning": "Counter zero. Offset 0 is a byte index into the program-bank word table."
+    },
+    {
+      "at": "03A161",
+      "width": 2,
+      "bank": "03",
+      "target": "03A167",
+      "use": "03A157",
+      "meaning": "Counter one. Offset 2 is a byte index into the program-bank word table."
+    },
+    {
+      "at": "03A163",
+      "width": 2,
+      "bank": "03",
+      "target": "03A176",
+      "use": "03A157",
+      "meaning": "Counter two. Offset 4 is a byte index into the program-bank word table."
+    },
+    {
+      "at": "03A165",
+      "width": 2,
+      "bank": "03",
+      "target": "03A18B",
+      "use": "03A157",
+      "meaning": "Counter three. Offset 6 is a byte index into the program-bank word table."
+    },
+    {
+      "at": "03A1AD",
+      "width": 2,
+      "bank": "03",
+      "target": "03A1BF",
+      "use": "03A1A8",
+      "meaning": "Select shot height. Offset 2 is a byte index into the program-bank word table."
+    },
+    {
+      "at": "03A1AF",
+      "width": 2,
+      "bank": "03",
+      "target": "03A1EE",
+      "use": "03A1A8",
+      "meaning": "Check fire event. Offset 4 is a byte index into the program-bank word table."
+    },
+    {
+      "at": "03A1B1",
+      "width": 2,
+      "bank": "03",
+      "target": "03A219",
+      "use": "03A1A8",
+      "meaning": "Inter-shot check. Offset 6 is a byte index into the program-bank word table."
+    },
+    {
+      "at": "03A338",
+      "width": 2,
+      "bank": "03",
+      "target": "03A362",
+      "use": "03A32F",
+      "meaning": "Offset six checks for emitter fire."
+    },
+    {
+      "at": "03A3CD",
+      "width": 2,
+      "bank": "03",
+      "target": "03A3D1",
+      "use": "03A3CA",
+      "meaning": "Check busy byte and X. Offset 0 is a byte index into the program-bank word table."
+    },
+    {
+      "at": "03A3CF",
+      "width": 2,
+      "bank": "03",
+      "target": "03A401",
+      "use": "03A3CA",
+      "meaning": "Check linked fire event. Offset 2 is a byte index into the program-bank word table."
+    },
+    {
+      "at": "03C1DD",
+      "width": 2,
+      "bank": "03",
+      "target": "03C1E3",
+      "use": "03C1DA",
+      "meaning": "Setup. Offset 0 is a byte index into the program-bank word table."
+    },
+    {
+      "at": "03C1DF",
+      "width": 2,
+      "bank": "03",
+      "target": "03C241",
+      "use": "03C1DA",
+      "meaning": "Active. Offset 2 is a byte index into the program-bank word table."
+    },
+    {
+      "at": "03C248",
+      "width": 2,
+      "bank": "03",
+      "target": "03C310",
+      "use": "03C243",
+      "meaning": "Player test. Offset 2 is a byte index into the program-bank word table."
+    },
+    {
+      "at": "03C24C",
+      "width": 2,
+      "bank": "03",
+      "target": "03C46C",
+      "use": "03C243",
+      "meaning": "Contact sequence. Offset 6 is a byte index into the program-bank word table."
+    },
+    {
+      "at": "03C479",
+      "width": 2,
+      "bank": "03",
+      "target": "03C4F5",
+      "use": "03C46E",
+      "meaning": "Set private timer. Offset 4 is a byte index into the program-bank word table."
+    },
+    {
+      "at": "03C47B",
+      "width": 2,
+      "bank": "03",
+      "target": "03C518",
+      "use": "03C46E",
+      "meaning": "Increment the shared counter. Offset 6 is a byte index into the program-bank word table."
+    },
+    {
+      "at": "80CED0",
+      "width": 2,
+      "bank": "80",
+      "target": "80D17C",
+      "use": "80CECF",
+      "meaning": "Nonzero selects the restricted pass."
+    },
+    {
+      "at": "80CED5",
+      "width": 2,
+      "bank": "80",
+      "target": "80D15A",
+      "use": "80CED4",
+      "meaning": "Scan all active slots."
+    },
+    {
+      "at": "80D167",
+      "width": 2,
+      "bank": "80",
+      "target": "80D1AA",
+      "use": "80D166",
+      "meaning": "Snapshot coordinates before dispatch."
+    },
+    {
+      "at": "80D18B",
+      "width": 2,
+      "bank": "80",
+      "target": "80D1B4",
+      "use": "80D18A",
+      "meaning": "Negative status dispatches without refreshing old coordinates."
+    },
+    {
+      "at": "80D194",
+      "width": 3,
+      "bank": "00",
+      "target": "00D859",
+      "use": "80D193",
+      "meaning": "Camera and queue test alone."
+    },
+    {
+      "at": "80FB02",
+      "width": 3,
+      "bank": "03",
+      "target": "03DF41",
+      "use": "80FB01",
+      "meaning": "Long call to the assigned handler with the allocated record as direct page."
+    },
+    {
+      "at": "03DF70",
+      "width": 3,
+      "bank": "08",
+      "target": "08C690",
+      "use": "03DF6F",
+      "meaning": "Resolve selector $0B."
+    },
+    {
+      "at": "03DF9A",
+      "width": 3,
+      "bank": "08",
+      "target": "08C673",
+      "use": "03DF99",
+      "meaning": "Advance animation first."
+    },
+    {
+      "at": "03DFA4",
+      "width": 3,
+      "bank": "08",
+      "target": "08C690",
+      "use": "03DFA3",
+      "meaning": "Select $0C on the transition."
+    },
+    {
+      "at": "03DFAC",
+      "width": 3,
+      "bank": "00",
+      "target": "00D859",
+      "use": "03DFAB",
+      "meaning": "Run camera submission without moving."
+    },
+    {
+      "at": "03DFB0",
+      "width": 3,
+      "bank": "00",
+      "target": "00D813",
+      "use": "03DFAF",
+      "meaning": "Check bounds before movement."
+    },
+    {
+      "at": "03DFB6",
+      "width": 3,
+      "bank": "08",
+      "target": "08C673",
+      "use": "03DFB5",
+      "meaning": "Advance the script."
+    },
+    {
+      "at": "03DFBA",
+      "width": 3,
+      "bank": "00",
+      "target": "00D9E3",
+      "use": "03DFB9",
+      "meaning": "Add signed X velocity."
+    },
+    {
+      "at": "03DFBE",
+      "width": 3,
+      "bank": "08",
+      "target": "08D752",
+      "use": "03DFBD",
+      "meaning": "Player or alternate target contact test."
+    },
+    {
+      "at": "03DFC2",
+      "width": 3,
+      "bank": "00",
+      "target": "00D859",
+      "use": "03DFC1",
+      "meaning": "Camera gate after movement."
+    },
+    {
+      "at": "03DFCB",
+      "width": 3,
+      "bank": "00",
+      "target": "00DB67",
+      "use": "03DFCA",
+      "meaning": "Clear the projectile slot."
+    },
+    {
+      "at": "03DFF0",
+      "width": 3,
+      "bank": "08",
+      "target": "08C690",
+      "use": "03DFEF",
+      "meaning": "Resolve selector $0D."
+    },
+    {
+      "at": "03DFFB",
+      "width": 3,
+      "bank": "08",
+      "target": "08C673",
+      "use": "03DFFA",
+      "meaning": "Advance animation."
+    },
+    {
+      "at": "03E005",
+      "width": 2,
+      "bank": "03",
+      "target": "03A519",
+      "use": "03E004",
+      "meaning": "Row $12 creates child zero."
+    },
+    {
+      "at": "03E00A",
+      "width": 2,
+      "bank": "03",
+      "target": "03A519",
+      "use": "03E009",
+      "meaning": "Row $18 creates child one."
+    },
+    {
+      "at": "03E00F",
+      "width": 2,
+      "bank": "03",
+      "target": "03A519",
+      "use": "03E00E",
+      "meaning": "Row $1E creates child two. No earlier result is tested."
+    },
+    {
+      "at": "03E016",
+      "width": 3,
+      "bank": "00",
+      "target": "00D859",
+      "use": "03E015",
+      "meaning": "Still attempt presentation."
+    },
+    {
+      "at": "03E038",
+      "width": 3,
+      "bank": "08",
+      "target": "08C690",
+      "use": "03E037",
+      "meaning": "Resolve the selector."
+    },
+    {
+      "at": "03E08A",
+      "width": 3,
+      "bank": "00",
+      "target": "00D859",
+      "use": "03E089",
+      "meaning": "Request camera submission immediately."
+    },
+    {
+      "at": "03E08E",
+      "width": 3,
+      "bank": "00",
+      "target": "00D813",
+      "use": "03E08D",
+      "meaning": "Check position before the step."
+    },
+    {
+      "at": "03E094",
+      "width": 3,
+      "bank": "08",
+      "target": "08C673",
+      "use": "03E093",
+      "meaning": "Advance script."
+    },
+    {
+      "at": "03E098",
+      "width": 3,
+      "bank": "00",
+      "target": "00D9AF",
+      "use": "03E097",
+      "meaning": "Add VX and subtract VY."
+    },
+    {
+      "at": "03E09C",
+      "width": 3,
+      "bank": "08",
+      "target": "08D752",
+      "use": "03E09B",
+      "meaning": "Perform target contact test."
+    },
+    {
+      "at": "03E0A0",
+      "width": 3,
+      "bank": "00",
+      "target": "00D859",
+      "use": "03E09F",
+      "meaning": "Request submission."
+    },
+    {
+      "at": "03E0EA",
+      "width": 2,
+      "bank": "03",
+      "target": "03E1BA",
+      "use": "03E0E9",
+      "meaning": "Compute shared position words."
+    },
+    {
+      "at": "03E142",
+      "width": 3,
+      "bank": "08",
+      "target": "08D79A",
+      "use": "03E141",
+      "meaning": "Tail into the player projectile scan even at transition."
+    },
+    {
+      "at": "03E15B",
+      "width": 2,
+      "bank": "03",
+      "target": "03E1F0",
+      "use": "03E15A",
+      "meaning": "Change VX and integrate."
+    },
+    {
+      "at": "03E15E",
+      "width": 2,
+      "bank": "03",
+      "target": "03E1BA",
+      "use": "03E15D",
+      "meaning": "Refresh shared position."
+    },
+    {
+      "at": "03E165",
+      "width": 3,
+      "bank": "08",
+      "target": "08D752",
+      "use": "03E164",
+      "meaning": "Contact with player or alternate target."
+    },
+    {
+      "at": "03E169",
+      "width": 3,
+      "bank": "08",
+      "target": "08D79A",
+      "use": "03E168",
+      "meaning": "Scan the $10D8 pool. This return supplies the flags."
+    },
+    {
+      "at": "03E1A0",
+      "width": 3,
+      "bank": "08",
+      "target": "08E0F0",
+      "use": "03E19F",
+      "meaning": "Request a separate effect."
+    },
+    {
+      "at": "03E1B7",
+      "width": 3,
+      "bank": "00",
+      "target": "00DB67",
+      "use": "03E1B6",
+      "meaning": "Then release the projectile."
+    },
+    {
+      "at": "08D7BC",
+      "width": 3,
+      "bank": "08",
+      "target": "08D865",
+      "use": "08D7BB",
+      "meaning": "Rectangle overlap."
+    },
+    {
+      "at": "08D7C2",
+      "width": 2,
+      "bank": "08",
+      "target": "08DA9B",
+      "use": "08D7C1",
+      "meaning": "Enter the contact resolver on first overlap."
+    },
+    {
+      "at": "80FD5A",
+      "width": 3,
+      "bank": "03",
+      "target": "039E84",
+      "use": "80FD59",
+      "meaning": "Enter the Raider Killer outer handler."
+    },
+    {
+      "at": "80FD8C",
+      "width": 3,
+      "bank": "03",
+      "target": "03C1D8",
+      "use": "80FD8B",
+      "meaning": "Enter the Targeting Scanner outer handler."
+    },
+    {
+      "at": "03A0DD",
+      "width": 3,
+      "bank": "08",
+      "target": "08DD02",
+      "use": "03A0DC",
+      "meaning": "Shared setup service."
+    },
+    {
+      "at": "03A0EF",
+      "width": 3,
+      "bank": "00",
+      "target": "00D859",
+      "use": "03A0EE",
+      "meaning": "Attempt camera submission."
+    },
+    {
+      "at": "03A0FC",
+      "width": 3,
+      "bank": "08",
+      "target": "08D752",
+      "use": "03A0FB",
+      "meaning": "Player contact."
+    },
+    {
+      "at": "03A100",
+      "width": 3,
+      "bank": "08",
+      "target": "08D79A",
+      "use": "03A0FF",
+      "meaning": "Incoming shot check. Result processing follows."
+    },
+    {
+      "at": "03A168",
+      "width": 3,
+      "bank": "08",
+      "target": "08CB42",
+      "use": "03A167",
+      "meaning": "Request random byte."
+    },
+    {
+      "at": "03A177",
+      "width": 3,
+      "bank": "08",
+      "target": "08CB42",
+      "use": "03A176",
+      "meaning": "Request random byte."
+    },
+    {
+      "at": "03A18C",
+      "width": 3,
+      "bank": "08",
+      "target": "08CB42",
+      "use": "03A18B",
+      "meaning": "Request random byte."
+    },
+    {
+      "at": "03A1C0",
+      "width": 3,
+      "bank": "04",
+      "target": "0481A8",
+      "use": "03A1BF",
+      "meaning": "Call actor orientation helper."
+    },
+    {
+      "at": "03A1CF",
+      "width": 3,
+      "bank": "08",
+      "target": "08CB42",
+      "use": "03A1CE",
+      "meaning": "Other counter values sample the low nibble."
+    },
+    {
+      "at": "03A1E2",
+      "width": 3,
+      "bank": "08",
+      "target": "08C690",
+      "use": "03A1E1",
+      "meaning": "Resolve animation."
+    },
+    {
+      "at": "03A1EF",
+      "width": 3,
+      "bank": "08",
+      "target": "08C673",
+      "use": "03A1EE",
+      "meaning": "Advance script."
+    },
+    {
+      "at": "03A1FB",
+      "width": 3,
+      "bank": "00",
+      "target": "00851E",
+      "use": "03A1FA",
+      "meaning": "Issue control cue."
+    },
+    {
+      "at": "03A207",
+      "width": 2,
+      "bank": "03",
+      "target": "03A5EA",
+      "use": "03A206",
+      "meaning": "Effect request."
+    },
+    {
+      "at": "03A212",
+      "width": 2,
+      "bank": "03",
+      "target": "03A519",
+      "use": "03A211",
+      "meaning": "Tail call with zero or six."
+    },
+    {
+      "at": "03A21A",
+      "width": 3,
+      "bank": "04",
+      "target": "0481A8",
+      "use": "03A219",
+      "meaning": "Run the orientation helper."
+    },
+    {
+      "at": "03A363",
+      "width": 3,
+      "bank": "08",
+      "target": "08C673",
+      "use": "03A362",
+      "meaning": "Advance script."
+    },
+    {
+      "at": "03A36F",
+      "width": 3,
+      "bank": "00",
+      "target": "00851E",
+      "use": "03A36E",
+      "meaning": "Issue control cue."
+    },
+    {
+      "at": "03A375",
+      "width": 2,
+      "bank": "03",
+      "target": "03A5EA",
+      "use": "03A374",
+      "meaning": "First separate effect."
+    },
+    {
+      "at": "03A37A",
+      "width": 2,
+      "bank": "03",
+      "target": "03A5EA",
+      "use": "03A379",
+      "meaning": "Second separate effect."
+    },
+    {
+      "at": "03A37F",
+      "width": 2,
+      "bank": "03",
+      "target": "03A519",
+      "use": "03A37E",
+      "meaning": "Tail call with row byte offset $0C."
+    },
+    {
+      "at": "03A520",
+      "width": 3,
+      "bank": "00",
+      "target": "00DB1C",
+      "use": "03A51F",
+      "meaning": "Allocate one projectile. Returns M8 and X16."
+    },
+    {
+      "at": "03A3F2",
+      "width": 3,
+      "bank": "08",
+      "target": "08C690",
+      "use": "03A3F1",
+      "meaning": "Select script nine."
+    },
+    {
+      "at": "03A402",
+      "width": 3,
+      "bank": "08",
+      "target": "08C673",
+      "use": "03A401",
+      "meaning": "Tick animation."
+    },
+    {
+      "at": "03A413",
+      "width": 3,
+      "bank": "00",
+      "target": "00851E",
+      "use": "03A412",
+      "meaning": "Issue control cue before trying the pool."
+    },
+    {
+      "at": "03A417",
+      "width": 3,
+      "bank": "00",
+      "target": "00DB1C",
+      "use": "03A416",
+      "meaning": "Request an eight-slot pool record. Returns X16."
+    },
+    {
+      "at": "03C1FB",
+      "width": 3,
+      "bank": "00",
+      "target": "00DA22",
+      "use": "03C1FA",
+      "meaning": "Initialize the actor."
+    },
+    {
+      "at": "03C22D",
+      "width": 3,
+      "bank": "08",
+      "target": "08C690",
+      "use": "03C22C",
+      "meaning": "Select animation ten."
+    },
+    {
+      "at": "03C327",
+      "width": 3,
+      "bank": "08",
+      "target": "08D865",
+      "use": "03C326",
+      "meaning": "Test against player slot $09D8."
+    },
+    {
+      "at": "03C335",
+      "width": 3,
+      "bank": "00",
+      "target": "00D859",
+      "use": "03C334",
+      "meaning": "Attempt submission."
+    },
+    {
+      "at": "03C472",
+      "width": 3,
+      "bank": "00",
+      "target": "00D859",
+      "use": "03C471",
+      "meaning": "Attempt submission after the substate returns."
+    },
+    {
+      "at": "03C510",
+      "width": 3,
+      "bank": "08",
+      "target": "08C690",
+      "use": "03C50F",
+      "meaning": "Select +$33 plus seven."
+    },
+    {
+      "at": "03C519",
+      "width": 3,
+      "bank": "08",
+      "target": "08C673",
+      "use": "03C518",
+      "meaning": "Advance script."
+    },
+    {
+      "at": "03C51D",
+      "width": 2,
+      "bank": "03",
+      "target": "03C5FA",
+      "use": "03C51C",
+      "meaning": "Process the event flags."
+    }
+  ],
+  "gaps": [
+    "The placements are [5,97,3,51,0,5824,1460] and [5,78,3,61,0,4240,1608] in decimal. The projectile pool has no placement category. The parent names follow docs/bosses/X2.md. Static writes establish a shared byte but do not establish its value at a specific encounter or exclude other writers.",
+    "The linked shot takes 31 shared decrements and 30 private decrements before the first moving update, assuming no interference, early removal or skipped calls. Its first signed displacement is 272 subpixels. Release writes the owner's busy byte without checking reuse.",
+    "A successful emitter remains allocated during all three child requests. A later free slot may initialize in the same forward pass. Earlier free slots wait. The shared creator writes integer positions without clearing fractions. Slot availability and residual fields need a trace.",
+    "Bank $06 data was checked against the image. No run established RNG frequencies, complete damage behavior, visual output, room cleanup, or full intro and scanner progression."
+  ]
+}

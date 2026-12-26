@@ -1,0 +1,1810 @@
+{
+  "id": "x3-actor-15",
+  "game": "X3",
+  "title": "Type 3 $15 entrance, contact ordering and two exit paths",
+  "summary": "X3 USA, SHA-1 B226F7EC59283B05C1E276E2F433893F45027CAC. In the $40-byte actor pool ($0D18 through $1098), type 3 ID $15 doubles to $2A. Bank $80 dispatches through $FA59 and $FB70 to $07:BC3A. None of the 1,637 decoded stage events in 15 stage streams places this pair. The $1FBE flag and $1FDA bit agree with Blast Hornet ownership, but the separately documented boss uses $39:9C7F and a different setup. Preserve this routine separately. The observed landing sets step $08 with a saturated zero counter, so its first DEC wraps and the step takes 256 calls without outside writes. The alternate $06 to $08 route explicitly seeds 20. Normal entry to active mode selects an empty action while keeping contact, weapon and display processing live. All selectors below are even byte displacements into program-bank word tables.",
+  "sources": [
+    "EnemyExtractor/RomImage.cs",
+    "EnemyExtractor/Cpu65816.cs",
+    "docs/bosses/encounters/X3-BlastHornet.md",
+    "docs/levels/native-stage-variants.md"
+  ],
+  "gaps": [
+    "No runtime trace establishes identity, entry conditions or parity. Neighbor $14 goes through $80:FA57 and $80:FB6B to the independent $07:BB2A. No $15 literal or $02:D8A7 allocation was found from there through $07:BC39.",
+    "The only direct JSL to $07:BC3A found was the assigned bridge. Three literal $15 stores to $000A,X follow calls to $02:D859 ($07:EDBE and $07:FACD, $1818 pool) or $02:D8DE ($07:F4F4, $1318 pool). No immediate $15 load of A, X or Y within 130 bytes of the $02:D8A7 call sites established a type 3 creator. Table-driven allocation, mutations and alternate entry paths remain possible.",
+    "No local transition to entrance step $04, action $02 or defeat path $06 was established. Their table words show available behavior only. No external writer, stage dependency or exact callback latency has been proven.",
+    "No graphics, audio, dynamic damage amounts or animation durations are inferred. Completion and actor ownership require separate runtime validation in each host."
+  ],
+  "blocks": [
+    {
+      "at": "80DD1A",
+      "m": 16,
+      "x": 8,
+      "role": "Type 3 ID dispatch with actor direct page.",
+      "notes": {
+        "80DD1A": "SEP normalizes the M16 path from $DD10 and M8 path from $DCF0. Both use X8.",
+        "80DD1E": "Clear bit 7 of +$0E before dispatch.",
+        "80DD20": "Fetch the table-local ID.",
+        "80DD22": "Double $15 to $2A.",
+        "80DD24": "Fetch the bank-$80 word at $FA59."
+      },
+      "count": 7
+    },
+    {
+      "at": "80FB70",
+      "m": 8,
+      "x": 8,
+      "role": "Bridge for type 3 ID $15.",
+      "notes": {
+        "80FB70": "Call $07:BC3A with M8/X8 and actor D unchanged.",
+        "80FB74": "Return to the pool scan."
+      },
+      "count": 2
+    },
+    {
+      "at": "07BC3A",
+      "m": 8,
+      "x": 8,
+      "role": "Main mode offsets $00 through $0C.",
+      "notes": {
+        "07BC3A": "Load +$01 without scaling.",
+        "07BC3C": "JSR by mode. Handlers return by RTS.",
+        "07BC3F": "Return long to the bridge."
+      },
+      "count": 3
+    },
+    {
+      "at": "07BC4E",
+      "m": 8,
+      "x": 8,
+      "role": "Mode $04 switches to defeat.",
+      "notes": {
+        "07BC50": "Set mode $0C.",
+        "07BC52": "Reset action and step without clearing +$3C here."
+      },
+      "count": 5
+    },
+    {
+      "at": "07BC57",
+      "m": 8,
+      "x": 8,
+      "role": "Modes $06, $08 and $0A restore active processing.",
+      "notes": {
+        "07BC59": "Write mode $02 and preserve action and step."
+      },
+      "count": 3
+    },
+    {
+      "at": "07BC5C",
+      "m": 8,
+      "x": 8,
+      "role": "Mode $00 dispatches three entrance phases.",
+      "notes": {
+        "07BC5C": "Use +$02 as a byte displacement.",
+        "07BC5E": "Tail-dispatch via $BC61."
+      },
+      "count": 2
+    },
+    {
+      "at": "07BC67",
+      "m": 8,
+      "x": 8,
+      "role": "Test rematch before completion.",
+      "notes": {
+        "07BC67": "Compare $1FAE with stage $0C.",
+        "07BC6B": "Rematches bypass the ownership test.",
+        "07BC6D": "BIT maps bit 6 of $1FBE to V.",
+        "07BC70": "A clear bit enters setup.",
+        "07BC72": "A set bit skips straight to exit selection."
+      },
+      "count": 5
+    },
+    {
+      "at": "07BC75",
+      "m": 8,
+      "x": 8,
+      "role": "Start the encounter and conditionally request setup.",
+      "notes": {
+        "07BC77": "Advance to the busy wait.",
+        "07BC79": "Apply the shared player lock.",
+        "07BC7F": "Submit a command.",
+        "07BC87": "Zero skips the optional command.",
+        "07BC8B": "Submit the gated command.",
+        "07BC8F": "Repeat the stage comparison.",
+        "07BC93": "Stage $0C skips the following request.",
+        "07BC97": "Set request $05.",
+        "07BC9A": "Start the shared request service."
+      },
+      "count": 15
+    },
+    {
+      "at": "07BC9F",
+      "m": 8,
+      "x": 8,
+      "role": "Wait for $0040 then override generic initialization.",
+      "notes": {
+        "07BCA2": "Return while busy.",
+        "07BCA4": "Load actor defaults via the $06:E28E five-byte records.",
+        "07BCA8": "Reset main mode.",
+        "07BCAC": "Choose entrance phase $04 and clear +$03.",
+        "07BCB0": "Clear the same byte twice. +$3F is untouched by these writes.",
+        "07BCB8": "Save +$11 bits 1 through 3.",
+        "07BCBC": "Set contact damage to five.",
+        "07BCBE": "Begin with zero HP.",
+        "07BCC2": "Override the receiver with $09.",
+        "07BCC6": "Set parameter +$12 to four.",
+        "07BCC8": "Reset the blink countdown."
+      },
+      "count": 20
+    },
+    {
+      "at": "07BCCA",
+      "m": 8,
+      "x": 8,
+      "role": "Initialize world position and publish actor D.",
+      "notes": {
+        "07BCCA": "Clear carry and widen A, keeping X8.",
+        "07BCD4": "Use $D0 unless stage $0C selects $C0.",
+        "07BCD9": "Use absolute scratch, distinct from slot +$00.",
+        "07BCE6": "X = (camera X AND $1F00) + offset.",
+        "07BCEE": "Y = camera Y AND $1F00.",
+        "07BCF0": "Clear both movement words.",
+        "07BCF7": "Store literal $C023 in +$20.",
+        "07BCFA": "Publish D at $1F1F.",
+        "07BCFD": "Return to byte A."
+      },
+      "count": 22
+    },
+    {
+      "at": "07BCFF",
+      "m": 8,
+      "x": 8,
+      "role": "Initialize the entrance and continue in the same update.",
+      "notes": {
+        "07BD01": "Set +$1E to $40.",
+        "07BD05": "Select sequence $03.",
+        "07BD0B": "Seed the descent gate with 20."
+      },
+      "count": 6
+    },
+    {
+      "at": "07BD0D",
+      "m": 8,
+      "x": 8,
+      "role": "Entrance phase $04 dispatches eight steps.",
+      "notes": {
+        "07BD0D": "Use +$03 as a raw offset.",
+        "07BD0F": "JSR through $BD17. The last step can return M16."
+      },
+      "count": 2
+    },
+    {
+      "at": "07BD12",
+      "m": 8,
+      "x": 8,
+      "role": "Shared display pass after the entrance step.",
+      "notes": {
+        "07BD12": "The regular M8 return and exceptional M16 return from $BE01 both reach $02:D636, which begins REP #$20 and returns M8."
+      },
+      "count": 2
+    },
+    {
+      "at": "07BD27",
+      "m": 8,
+      "x": 8,
+      "role": "Start descent.",
+      "notes": {
+        "07BD29": "Advance to step $02.",
+        "07BD30": "Write the signed vertical movement word $FE00.",
+        "07BD32": "Restore M8."
+      },
+      "count": 7
+    },
+    {
+      "at": "07BD35",
+      "m": 8,
+      "x": 8,
+      "role": "Integrate, test terrain and saturate the delay at zero.",
+      "notes": {
+        "07BD35": "Apply movement on both axes without gravity.",
+        "07BD39": "Update terrain flags.",
+        "07BD41": "Skip the transition without floor bit 2.",
+        "07BD45": "Test the old timer. Earliest transition is the 21st descent call.",
+        "07BD47": "Clear both vertical bytes.",
+        "07BD4D": "Select sequence $0D.",
+        "07BD53": "Jump to step $08 without reseeding +$34.",
+        "07BD57": "Leave nonnegative decrements alone.",
+        "07BD59": "Undo the decrement from zero to $FF.",
+        "07BD5B": "Advance the sequence."
+      },
+      "count": 18
+    },
+    {
+      "at": "07BD60",
+      "m": 8,
+      "x": 8,
+      "role": "Alternate sign-gated entrance step.",
+      "notes": {
+        "07BD62": "A clear sign only advances the sequence.",
+        "07BD66": "Select sequence $02.",
+        "07BD6C": "Advance to $06.",
+        "07BD6E": "Run the sequence update."
+      },
+      "count": 8
+    },
+    {
+      "at": "07BD73",
+      "m": 8,
+      "x": 8,
+      "role": "Alternate entry into the wait step.",
+      "notes": {
+        "07BD75": "Wait for +$0F bit 7.",
+        "07BD79": "Advance to $08.",
+        "07BD7D": "Select sequence $10.",
+        "07BD83": "Seed 20 here, unlike the floor branch.",
+        "07BD85": "Advance the sequence."
+      },
+      "count": 10
+    },
+    {
+      "at": "07BD8A",
+      "m": 8,
+      "x": 8,
+      "role": "Step $08 counts down modulo 256.",
+      "notes": {
+        "07BD8A": "Zero wraps to $FF on the direct landing route.",
+        "07BD8C": "Hold until the decrement reaches zero.",
+        "07BD90": "Advance to $0A.",
+        "07BD94": "Select sequence $0B.",
+        "07BD9A": "Seed 60."
+      },
+      "count": 9
+    },
+    {
+      "at": "07BD9D",
+      "m": 8,
+      "x": 8,
+      "role": "Wait 60 calls.",
+      "notes": {
+        "07BD9F": "Return on nonzero.",
+        "07BDA3": "Select step $0C.",
+        "07BDA7": "Select sequence $02."
+      },
+      "count": 7
+    },
+    {
+      "at": "07BDAC",
+      "m": 8,
+      "x": 8,
+      "role": "Gate health fill on sequence bit 6.",
+      "notes": {
+        "07BDAE": "Wait while V is clear.",
+        "07BDB2": "Advance to $0E.",
+        "07BDB6": "Set a two-call divider.",
+        "07BDB8": "Advance the sequence."
+      },
+      "count": 8
+    },
+    {
+      "at": "07BDBD",
+      "m": 8,
+      "x": 8,
+      "role": "Fill low seven HP bits on alternate calls.",
+      "notes": {
+        "07BDBF": "Nonzero jumps directly to RTS at $BE01 in M8.",
+        "07BDC3": "Reload two.",
+        "07BDCB": "Equality with 32 ends the fill before incrementing.",
+        "07BDD0": "Write incremented HP with bit 7 set.",
+        "07BDD4": "Request a command for this increment."
+      },
+      "count": 14
+    },
+    {
+      "at": "07BDD9",
+      "m": 8,
+      "x": 8,
+      "role": "On the next divider expiry after 32 HP, activate.",
+      "notes": {
+        "07BDDB": "Choose main mode $02.",
+        "07BDDD": "Clear action and step, selecting the empty action.",
+        "07BDE1": "Request player release, conditional on $09DA equal to $1E.",
+        "07BDE7": "Select sequence zero.",
+        "07BDEF": "Skip the optional command on zero.",
+        "07BDF3": "Submit the gated command."
+      },
+      "count": 11
+    },
+    {
+      "at": "07BDF7",
+      "m": 8,
+      "x": 8,
+      "role": "Store the horizontal reference and return M16 on this path.",
+      "notes": {
+        "07BDF7": "Widen A and clear carry.",
+        "07BDFF": "Save camera X plus $10.",
+        "07BE01": "The short return itself is width-independent."
+      },
+      "count": 5
+    },
+    {
+      "at": "07BE02",
+      "m": 8,
+      "x": 8,
+      "role": "Mode $02 handles action, contact, weapon result, blink and display.",
+      "notes": {
+        "07BE02": "Masked player HP zero sets +$30 to one.",
+        "07BE08": "Restore saved attribute bits.",
+        "07BE0C": "Dispatch by +$02.",
+        "07BE0F": "Process contact first.",
+        "07BE16": "Raw player HP zero sets +$30 after contact.",
+        "07BE1C": "Weapon scan masks HP and gates on +$30 and +$0E.",
+        "07BE20": "Zero bypasses hit handling.",
+        "07BE24": "Request a hit command.",
+        "07BE2B": "Save the shared result from $1F2F.",
+        "07BE31": "Zero masked HP on a hit selects defeat.",
+        "07BE35": "Set blink to 60 before decrementing this update.",
+        "07BE37": "Apply blink logic.",
+        "07BE3A": "Refresh display eligibility."
+      },
+      "count": 24
+    },
+    {
+      "at": "07BE3F",
+      "m": 8,
+      "x": 8,
+      "role": "Lethal result bypasses blink.",
+      "notes": {
+        "07BE41": "Clear bit 6.",
+        "07BE46": "Merge $1F2D into attributes.",
+        "07BE4A": "Set mode $0C and reset +$02, +$03, +$3C and +$3D.",
+        "07BE56": "Write one to the global defeat latch.",
+        "07BE59": "Keep the display pass on this update."
+      },
+      "count": 14
+    },
+    {
+      "at": "07BE62",
+      "m": 8,
+      "x": 8,
+      "role": "Empty action $00.",
+      "notes": {
+        "07BE62": "Return to contact processing without local movement."
+      },
+      "count": 1
+    },
+    {
+      "at": "07BE63",
+      "m": 8,
+      "x": 8,
+      "role": "Action $02 dispatches a jump sequence.",
+      "notes": {
+        "07BE63": "Load step.",
+        "07BE65": "Tail-dispatch the three bank-local words at $BE68."
+      },
+      "count": 2
+    },
+    {
+      "at": "07BE6E",
+      "m": 8,
+      "x": 8,
+      "role": "Begin the jump.",
+      "notes": {
+        "07BE70": "Advance to step $02 before moving."
+      },
+      "count": 2
+    },
+    {
+      "at": "07BE72",
+      "m": 8,
+      "x": 8,
+      "role": "Choose signed horizontal velocity using M16 BIT.",
+      "notes": {
+        "07BE72": "Widen A only.",
+        "07BE77": "Clear bit 6 of +$11.",
+        "07BE7F": "Keep clear on a nonnegative actor X minus player X.",
+        "07BE84": "Set bit 6 on negative.",
+        "07BE89": "In M16, V sees bit 6 of +$11, the high byte at +$10.",
+        "07BE8B": "Keep $0100 if clear, otherwise use $FF00.",
+        "07BE90": "Store horizontal velocity.",
+        "07BE95": "Use vertical velocity $0221.",
+        "07BE9A": "Restore terrain pointer $C023.",
+        "07BE9C": "Restore M8."
+      },
+      "count": 19
+    },
+    {
+      "at": "07BE9E",
+      "m": 8,
+      "x": 8,
+      "role": "Select a sequence then fall through.",
+      "notes": {
+        "07BEA0": "Select sequence $0A."
+      },
+      "count": 2
+    },
+    {
+      "at": "07BEA4",
+      "m": 8,
+      "x": 8,
+      "role": "Accelerate and give the floor test precedence.",
+      "notes": {
+        "07BEA6": "Set acceleration $40.",
+        "07BEA8": "Subtract acceleration from vertical velocity then integrate both axes.",
+        "07BEAC": "Refresh terrain flags.",
+        "07BEB4": "No floor bit leads to a wall test.",
+        "07BEB6": "Zero vertical velocity on landing.",
+        "07BEBC": "Select step $04.",
+        "07BEBE": "Skip the wall path this update."
+      },
+      "count": 12
+    },
+    {
+      "at": "07BEC0",
+      "m": 8,
+      "x": 8,
+      "role": "Wall handling and common update.",
+      "notes": {
+        "07BEC4": "Both low bits clear leave horizontal movement intact.",
+        "07BEC6": "Clear horizontal velocity on side contact.",
+        "07BECA": "Advance the sequence."
+      },
+      "count": 7
+    },
+    {
+      "at": "07BECF",
+      "m": 8,
+      "x": 8,
+      "role": "Jump recovery.",
+      "notes": {
+        "07BED1": "Wait for bit 7 of +$0F.",
+        "07BED3": "Return to action zero with step zero.",
+        "07BED9": "Select sequence $09.",
+        "07BEDD": "Advance the sequence."
+      },
+      "count": 8
+    },
+    {
+      "at": "07BEE2",
+      "m": 8,
+      "x": 8,
+      "role": "Mode $0C dispatches defeat.",
+      "notes": {
+        "07BEE2": "Index by +$3C.",
+        "07BEE4": "Call one of four handlers through $BEE8."
+      },
+      "count": 3
+    },
+    {
+      "at": "07BEF0",
+      "m": 8,
+      "x": 8,
+      "role": "Reset shared sequence storage.",
+      "notes": {
+        "07BEF0": "Clear +$34 and +$3D.",
+        "07BEF4": "Clear global bytes $CB through $CD.",
+        "07BEFF": "Set +$3C to two.",
+        "07BF03": "Select sequence $0A."
+      },
+      "count": 10
+    },
+    {
+      "at": "07BF08",
+      "m": 8,
+      "x": 8,
+      "role": "Wait for completion.",
+      "notes": {
+        "07BF0A": "Bit 7 of +$34 skips the service and finishes.",
+        "07BF0C": "Call $3F:E1C9 which dispatches by +$02.",
+        "07BF10": "Advance the sequence."
+      },
+      "count": 5
+    },
+    {
+      "at": "07BF15",
+      "m": 8,
+      "x": 8,
+      "role": "Select exit and continue immediately.",
+      "notes": {
+        "07BF17": "Set +$3C to four."
+      },
+      "count": 2
+    },
+    {
+      "at": "07BF19",
+      "m": 8,
+      "x": 8,
+      "role": "Ordinary exit and common cleanup.",
+      "notes": {
+        "07BF19": "Compare stage with $0C.",
+        "07BF1D": "Rematches branch to separate bookkeeping.",
+        "07BF21": "Mark $1FBE with $FF.",
+        "07BF24": "Increment the transition byte.",
+        "07BF27": "Clear words at +$00, +$02 and +$0E."
+      },
+      "count": 7
+    },
+    {
+      "at": "07BF2C",
+      "m": 8,
+      "x": 8,
+      "role": "Rematch exit.",
+      "notes": {
+        "07BF2C": "Request checkpoint one and transition $80 via $04:D8E1.",
+        "07BF32": "Set bit zero at $1FDA without replacing other bits.",
+        "07BF35": "Rejoin common cleanup."
+      },
+      "count": 4
+    },
+    {
+      "at": "07BF37",
+      "m": 8,
+      "x": 8,
+      "role": "Alternate defeat path indexed by +$3D.",
+      "notes": {
+        "07BF37": "Load alternate step.",
+        "07BF39": "Tail-dispatch seven words at $BF3C."
+      },
+      "count": 2
+    },
+    {
+      "at": "07BF4A",
+      "m": 8,
+      "x": 8,
+      "role": "Reverse horizontal velocity and prime the alternate path.",
+      "notes": {
+        "07BF4C": "Select step two.",
+        "07BF50": "Select sequence $0A.",
+        "07BF5C": "Negate the horizontal word.",
+        "07BF5E": "Clear vertical velocity.",
+        "07BF62": "Clear +$1F and set +$1E to $40.",
+        "07BF6A": "Assert the defeat latch."
+      },
+      "count": 16
+    },
+    {
+      "at": "07BF6D",
+      "m": 8,
+      "x": 8,
+      "role": "Wait on a nonzero shared action.",
+      "notes": {
+        "07BF6F": "A zero action invokes the shared service.",
+        "07BF73": "Select step four.",
+        "07BF77": "Assert the defeat latch.",
+        "07BF7A": "Execute the movement step immediately."
+      },
+      "count": 7
+    },
+    {
+      "at": "07BF7C",
+      "m": 8,
+      "x": 8,
+      "role": "Alternate shared service wait.",
+      "notes": {
+        "07BF7C": "Run the shared defeat dispatcher."
+      },
+      "count": 2
+    },
+    {
+      "at": "07BF81",
+      "m": 8,
+      "x": 8,
+      "role": "Move until floor contact and test sides independently.",
+      "notes": {
+        "07BF83": "Write $FF to +$2F.",
+        "07BF85": "Apply acceleration and movement.",
+        "07BF89": "Refresh terrain flags.",
+        "07BF91": "Without floor continue to the side check.",
+        "07BF93": "Zero vertical velocity.",
+        "07BF99": "Select step six.",
+        "07BF9D": "Select sequence zero.",
+        "07BFA3": "Start a 30-call delay.",
+        "07BFA9": "No side contact skips the horizontal reset.",
+        "07BFAB": "Zero horizontal velocity.",
+        "07BFAF": "Advance the sequence.",
+        "07BFB3": "Refresh display eligibility."
+      },
+      "count": 23
+    },
+    {
+      "at": "07BFB8",
+      "m": 8,
+      "x": 8,
+      "role": "Delay for 30 calls.",
+      "notes": {
+        "07BFBA": "Nonzero skips the transition.",
+        "07BFBE": "Set step $08.",
+        "07BFC2": "Select sequence $09.",
+        "07BFC8": "Run display processing with X8."
+      },
+      "count": 9
+    },
+    {
+      "at": "07BFCD",
+      "m": 8,
+      "x": 8,
+      "role": "Start signed drift when sequence bit 7 sets.",
+      "notes": {
+        "07BFCF": "A clear sign skips drift setup.",
+        "07BFD3": "Select step $0A.",
+        "07BFD7": "Select sequence $0B.",
+        "07BFDD": "Clear vertical velocity.",
+        "07BFE4": "BIT reads +$11 bit 6 via the M16 operand at +$10.",
+        "07BFE9": "Store $0010 or $FFF0.",
+        "07BFEF": "Set the delay to 60.",
+        "07BFF3": "Advance the sequence.",
+        "07BFF7": "Refresh display eligibility."
+      },
+      "count": 20
+    },
+    {
+      "at": "07BFFC",
+      "m": 8,
+      "x": 8,
+      "role": "Drift and change step on the sixtieth call.",
+      "notes": {
+        "07BFFE": "Nonzero skips the change.",
+        "07C002": "Select sequence $0A.",
+        "07C008": "Set step $0C.",
+        "07C00A": "Integrate both axes even on expiry.",
+        "07C00E": "Advance the sequence.",
+        "07C012": "Refresh display eligibility."
+      },
+      "count": 10
+    },
+    {
+      "at": "07C017",
+      "m": 8,
+      "x": 8,
+      "role": "Final alternate step tests +$34.",
+      "notes": {
+        "07C019": "While bit 7 is clear continue the shared sequence.",
+        "07C01B": "On completion jump to the stage-dependent exit."
+      },
+      "count": 3
+    },
+    {
+      "at": "07C01E",
+      "m": 8,
+      "x": 8,
+      "role": "Alternate service and drift tail.",
+      "notes": {
+        "07C01E": "Run the shared defeat dispatcher.",
+        "07C022": "Integrate both axes.",
+        "07C026": "Advance the sequence."
+      },
+      "count": 4
+    },
+    {
+      "at": "07C02B",
+      "m": 8,
+      "x": 8,
+      "role": "Blink saved bits during the active countdown.",
+      "notes": {
+        "07C02D": "Zero returns immediately.",
+        "07C031": "Merge saved bits into +$11.",
+        "07C038": "After two shifts carry holds bit 1 of $09CC. Clear skips masking.",
+        "07C03C": "Clear attribute bits 1 through 3.",
+        "07C03E": "Decrement once per call.",
+        "07C040": "Nonzero retains this phase.",
+        "07C044": "Restore saved bits on the last call."
+      },
+      "count": 15
+    }
+  ],
+  "fields": [
+    {
+      "base": "Actor direct page",
+      "offset": "+$01",
+      "size": 1,
+      "meaning": "Main byte displacement. $00 enters setup, $02 active and $0C defeat.",
+      "refs": [
+        "07BC3A",
+        "07BDDB",
+        "07BE4A"
+      ]
+    },
+    {
+      "base": "Actor direct page",
+      "offset": "+$02",
+      "size": 1,
+      "meaning": "Entrance phase, active action or shared defeat service selector, depending on main mode.",
+      "refs": [
+        "07BC5C",
+        "07BCAC",
+        "07BDDD",
+        "07BE0A",
+        "07BF6D"
+      ]
+    },
+    {
+      "base": "Actor direct page",
+      "offset": "+$03",
+      "size": 1,
+      "meaning": "Even step offset reused between entrance and jump tables.",
+      "refs": [
+        "07BD0D",
+        "07BD53",
+        "07BE63",
+        "07BEBC"
+      ]
+    },
+    {
+      "base": "Actor direct page",
+      "offset": "+$05",
+      "size": 2,
+      "meaning": "World X integer word, seeded from the camera page with offset $D0 or $C0. +$04 holds the fraction for integration.",
+      "refs": [
+        "07BCE6",
+        "07BE79"
+      ]
+    },
+    {
+      "base": "Actor direct page",
+      "offset": "+$08",
+      "size": 2,
+      "meaning": "World Y integer word seeded from camera Y masked by $1F00. +$07 holds the fraction.",
+      "refs": [
+        "07BCEE"
+      ]
+    },
+    {
+      "base": "Actor direct page",
+      "offset": "+$0A",
+      "size": 1,
+      "meaning": "Type 3 ID $15. $02:E15C indexes $06:E28E + 5 * (ID - 1), giving $06:E2F2 under DBR $06. Defaults for +$26..+$28 are 1, 5 and 3 before overrides.",
+      "refs": [
+        "80DD20",
+        "07BCA4"
+      ]
+    },
+    {
+      "base": "Actor direct page",
+      "offset": "+$0F",
+      "size": 1,
+      "meaning": "Current sequence flags. Bit 7 controls recovery and bit 6 releases the HP divider.",
+      "refs": [
+        "07BD60",
+        "07BDAC",
+        "07BECF"
+      ]
+    },
+    {
+      "base": "Actor direct page",
+      "offset": "+$10",
+      "size": 1,
+      "meaning": "Saved attribute mask $0E, used to restore the blinking bits.",
+      "refs": [
+        "07BCB8",
+        "07BE06",
+        "07C02F",
+        "07C042"
+      ]
+    },
+    {
+      "base": "Actor direct page",
+      "offset": "+$11",
+      "size": 1,
+      "meaning": "Attribute bits. Bit 6 supplies V on M16 BIT +$10 and controls movement sign.",
+      "refs": [
+        "07BE08",
+        "07BE77",
+        "07BE89",
+        "07BFE2",
+        "07C03C"
+      ]
+    },
+    {
+      "base": "Actor direct page",
+      "offset": "+$12",
+      "size": 1,
+      "meaning": "Display service subselector four.",
+      "refs": [
+        "07BCC6"
+      ]
+    },
+    {
+      "base": "Actor direct page",
+      "offset": "+$1A",
+      "size": 2,
+      "meaning": "Signed horizontal velocity in units of 1/256 pixel per integration. Added by $02:D78E.",
+      "refs": [
+        "07BCF0",
+        "07BE90",
+        "07BEC6",
+        "07BF5C",
+        "07BFE9"
+      ]
+    },
+    {
+      "base": "Actor direct page",
+      "offset": "+$1C",
+      "size": 2,
+      "meaning": "Signed vertical velocity subtracted from Y. $FE00 descends two pixels per step.",
+      "refs": [
+        "07BD30",
+        "07BD47",
+        "07BE95",
+        "07BEB6"
+      ]
+    },
+    {
+      "base": "Actor direct page",
+      "offset": "+$1E",
+      "size": 1,
+      "meaning": "Unsigned acceleration subtracted by $02:D76C before position integration.",
+      "refs": [
+        "07BD01",
+        "07BEA6",
+        "07BF66"
+      ]
+    },
+    {
+      "base": "Actor direct page",
+      "offset": "+$20",
+      "size": 2,
+      "meaning": "Terrain descriptor address $C023. $04:C0F7 reads this word, $04:C1F2 loads it into Y and accesses data via DBR $06.",
+      "refs": [
+        "07BCF7",
+        "07BD39",
+        "07BE9A",
+        "07BEAC"
+      ]
+    },
+    {
+      "base": "Actor direct page",
+      "offset": "+$26",
+      "size": 1,
+      "meaning": "Contact damage override five.",
+      "refs": [
+        "07BCBC",
+        "07BE0F"
+      ]
+    },
+    {
+      "base": "Actor direct page",
+      "offset": "+$27",
+      "size": 1,
+      "meaning": "HP. The fill uses bits 0..6, sets bit 7 on each increment and stops on equality with $20. Lethal testing masks bit 7.",
+      "refs": [
+        "07BCBE",
+        "07BDC5",
+        "07BDD0",
+        "07BE2D"
+      ]
+    },
+    {
+      "base": "Actor direct page",
+      "offset": "+$28",
+      "size": 1,
+      "meaning": "Weapon receiver override nine.",
+      "refs": [
+        "07BCC2",
+        "07BE1C"
+      ]
+    },
+    {
+      "base": "Actor direct page",
+      "offset": "+$2B",
+      "size": 1,
+      "meaning": "Terrain flags. Bit 2 triggers landing and bits 0..1 indicate side contacts.",
+      "refs": [
+        "07BD3D",
+        "07BEB0",
+        "07BEC0",
+        "07BFA5"
+      ]
+    },
+    {
+      "base": "Actor direct page",
+      "offset": "+$30",
+      "size": 1,
+      "meaning": "Nonzero blocks the shared weapon scan. Set to one when player health collapses.",
+      "refs": [
+        "07BE02",
+        "07BE1A",
+        "07BE1C"
+      ]
+    },
+    {
+      "base": "Actor direct page",
+      "offset": "+$34",
+      "size": 1,
+      "meaning": "Reused timer. Saturating descent delay, wrapping step-$08 delay, 60-call wait, two-call HP divider, then defeat completion sign.",
+      "refs": [
+        "07BD0B",
+        "07BD55",
+        "07BD59",
+        "07BD8A",
+        "07BD9A",
+        "07BDC3",
+        "07BEF0",
+        "07BF08"
+      ]
+    },
+    {
+      "base": "Actor direct page",
+      "offset": "+$36",
+      "size": 2,
+      "meaning": "Horizontal reference saved as camera X plus 16 on activation. Consumer unresolved.",
+      "refs": [
+        "07BDFF"
+      ]
+    },
+    {
+      "base": "Actor direct page",
+      "offset": "+$38",
+      "size": 1,
+      "meaning": "Blink countdown, 60 on a surviving hit and 59 after the same update. This alone does not establish a damage immunity window.",
+      "refs": [
+        "07BCC8",
+        "07BE35",
+        "07C02B",
+        "07C03E"
+      ]
+    },
+    {
+      "base": "Actor direct page",
+      "offset": "+$3A",
+      "size": 1,
+      "meaning": "Alternate exit delay, first 30 then 60 calls.",
+      "refs": [
+        "07BFA3",
+        "07BFB8",
+        "07BFEF",
+        "07BFFC"
+      ]
+    },
+    {
+      "base": "Actor direct page",
+      "offset": "+$3C",
+      "size": 1,
+      "meaning": "Defeat selector. Zero initializes, two waits, four exits, six selects an alternate path.",
+      "refs": [
+        "07BE50",
+        "07BEE2",
+        "07BEFF",
+        "07BF17"
+      ]
+    },
+    {
+      "base": "Actor direct page",
+      "offset": "+$3D",
+      "size": 1,
+      "meaning": "Alternate path step in even increments through $0C.",
+      "refs": [
+        "07BE52",
+        "07BF37",
+        "07BF4C",
+        "07C008"
+      ]
+    },
+    {
+      "base": "Actor direct page",
+      "offset": "+$3E",
+      "size": 1,
+      "meaning": "Last observed hit result copied from $1F2F. Both initialization stores clear this same byte.",
+      "refs": [
+        "07BCB0",
+        "07BCB2",
+        "07BE2B"
+      ]
+    },
+    {
+      "base": "Global WRAM",
+      "offset": "$1F1F",
+      "size": 2,
+      "meaning": "Current actor direct-page base published by TDC.",
+      "refs": [
+        "07BCF9",
+        "07BCFA"
+      ]
+    },
+    {
+      "base": "Global WRAM",
+      "offset": "$1FAE",
+      "size": 1,
+      "meaning": "Stage $0C switches to the rematch setup and exit rules.",
+      "refs": [
+        "07BCCF",
+        "07BC67",
+        "07BF19"
+      ]
+    },
+    {
+      "base": "Global WRAM",
+      "offset": "$1FBE",
+      "size": 1,
+      "meaning": "Bit 6 suppresses ordinary setup, normal exit writes $FF.",
+      "refs": [
+        "07BC6D",
+        "07BF21"
+      ]
+    },
+    {
+      "base": "Global WRAM",
+      "offset": "$1FDA",
+      "size": 1,
+      "meaning": "Rematch completion bit zero set by TSB.",
+      "refs": [
+        "07BF32"
+      ]
+    },
+    {
+      "base": "Global WRAM",
+      "offset": "$1F1D",
+      "size": 1,
+      "meaning": "Defeat latch set on lethal hit and alternate path.",
+      "refs": [
+        "07BE56",
+        "07BF6A",
+        "07BF77"
+      ]
+    },
+    {
+      "base": "Global WRAM",
+      "offset": "$1F36",
+      "size": 1,
+      "meaning": "Ordinary exit increments this byte while the rematch service assigns $80.",
+      "refs": [
+        "07BF24",
+        "07BF2C"
+      ]
+    }
+  ],
+  "pointers": [
+    {
+      "at": "80FA59",
+      "width": 2,
+      "target": "80FB70",
+      "use": "80DD24",
+      "meaning": "JMP in bank $80, word at $FA2F + $2A. Bridge for type 3 ID $15.",
+      "bank": "80"
+    },
+    {
+      "at": "07BC40",
+      "width": 2,
+      "target": "07BC5C",
+      "use": "07BC3C",
+      "meaning": "JSR in bank $07, word at $BC40 + $00. Mode $00 dispatches three entrance phases.",
+      "bank": "07"
+    },
+    {
+      "at": "07BC42",
+      "width": 2,
+      "target": "07BE02",
+      "use": "07BC3C",
+      "meaning": "JSR in bank $07, word at $BC40 + $02. Mode $02 handles action, contact, weapon result, blink and display.",
+      "bank": "07"
+    },
+    {
+      "at": "07BC44",
+      "width": 2,
+      "target": "07BC4E",
+      "use": "07BC3C",
+      "meaning": "JSR in bank $07, word at $BC40 + $04. Mode $04 switches to defeat.",
+      "bank": "07"
+    },
+    {
+      "at": "07BC46",
+      "width": 2,
+      "target": "07BC57",
+      "use": "07BC3C",
+      "meaning": "JSR in bank $07, word at $BC40 + $06. Modes $06, $08 and $0A restore active processing.",
+      "bank": "07"
+    },
+    {
+      "at": "07BC48",
+      "width": 2,
+      "target": "07BC57",
+      "use": "07BC3C",
+      "meaning": "JSR in bank $07, word at $BC40 + $08. Modes $06, $08 and $0A restore active processing.",
+      "bank": "07"
+    },
+    {
+      "at": "07BC4A",
+      "width": 2,
+      "target": "07BC57",
+      "use": "07BC3C",
+      "meaning": "JSR in bank $07, word at $BC40 + $0A. Modes $06, $08 and $0A restore active processing.",
+      "bank": "07"
+    },
+    {
+      "at": "07BC4C",
+      "width": 2,
+      "target": "07BEE2",
+      "use": "07BC3C",
+      "meaning": "JSR in bank $07, word at $BC40 + $0C. Mode $0C dispatches defeat.",
+      "bank": "07"
+    },
+    {
+      "at": "07BC61",
+      "width": 2,
+      "target": "07BC67",
+      "use": "07BC5E",
+      "meaning": "JMP in bank $07, word at $BC61 + $00. Test rematch before completion.",
+      "bank": "07"
+    },
+    {
+      "at": "07BC63",
+      "width": 2,
+      "target": "07BC9F",
+      "use": "07BC5E",
+      "meaning": "JMP in bank $07, word at $BC61 + $02. Wait for $0040 then override generic initialization.",
+      "bank": "07"
+    },
+    {
+      "at": "07BC65",
+      "width": 2,
+      "target": "07BD0D",
+      "use": "07BC5E",
+      "meaning": "JMP in bank $07, word at $BC61 + $04. Entrance phase $04 dispatches eight steps.",
+      "bank": "07"
+    },
+    {
+      "at": "07BD17",
+      "width": 2,
+      "target": "07BD27",
+      "use": "07BD0F",
+      "meaning": "JSR in bank $07, word at $BD17 + $00. Start descent.",
+      "bank": "07"
+    },
+    {
+      "at": "07BD19",
+      "width": 2,
+      "target": "07BD35",
+      "use": "07BD0F",
+      "meaning": "JSR in bank $07, word at $BD17 + $02. Integrate, test terrain and saturate the delay at zero.",
+      "bank": "07"
+    },
+    {
+      "at": "07BD1B",
+      "width": 2,
+      "target": "07BD60",
+      "use": "07BD0F",
+      "meaning": "JSR in bank $07, word at $BD17 + $04. Alternate sign-gated entrance step.",
+      "bank": "07"
+    },
+    {
+      "at": "07BD1D",
+      "width": 2,
+      "target": "07BD73",
+      "use": "07BD0F",
+      "meaning": "JSR in bank $07, word at $BD17 + $06. Alternate entry into the wait step.",
+      "bank": "07"
+    },
+    {
+      "at": "07BD1F",
+      "width": 2,
+      "target": "07BD8A",
+      "use": "07BD0F",
+      "meaning": "JSR in bank $07, word at $BD17 + $08. Step $08 counts down modulo 256.",
+      "bank": "07"
+    },
+    {
+      "at": "07BD21",
+      "width": 2,
+      "target": "07BD9D",
+      "use": "07BD0F",
+      "meaning": "JSR in bank $07, word at $BD17 + $0A. Wait 60 calls.",
+      "bank": "07"
+    },
+    {
+      "at": "07BD23",
+      "width": 2,
+      "target": "07BDAC",
+      "use": "07BD0F",
+      "meaning": "JSR in bank $07, word at $BD17 + $0C. Gate health fill on sequence bit 6.",
+      "bank": "07"
+    },
+    {
+      "at": "07BD25",
+      "width": 2,
+      "target": "07BDBD",
+      "use": "07BD0F",
+      "meaning": "JSR in bank $07, word at $BD17 + $0E. Fill low seven HP bits on alternate calls.",
+      "bank": "07"
+    },
+    {
+      "at": "07BE5E",
+      "width": 2,
+      "target": "07BE62",
+      "use": "07BE0C",
+      "meaning": "JSR in bank $07, word at $BE5E + $00. Empty action $00.",
+      "bank": "07"
+    },
+    {
+      "at": "07BE60",
+      "width": 2,
+      "target": "07BE63",
+      "use": "07BE0C",
+      "meaning": "JSR in bank $07, word at $BE5E + $02. Action $02 dispatches a jump sequence.",
+      "bank": "07"
+    },
+    {
+      "at": "07BE68",
+      "width": 2,
+      "target": "07BE6E",
+      "use": "07BE65",
+      "meaning": "JMP in bank $07, word at $BE68 + $00. Begin the jump.",
+      "bank": "07"
+    },
+    {
+      "at": "07BE6A",
+      "width": 2,
+      "target": "07BEA4",
+      "use": "07BE65",
+      "meaning": "JMP in bank $07, word at $BE68 + $02. Accelerate and give the floor test precedence.",
+      "bank": "07"
+    },
+    {
+      "at": "07BE6C",
+      "width": 2,
+      "target": "07BECF",
+      "use": "07BE65",
+      "meaning": "JMP in bank $07, word at $BE68 + $04. Jump recovery.",
+      "bank": "07"
+    },
+    {
+      "at": "07BEE8",
+      "width": 2,
+      "target": "07BEF0",
+      "use": "07BEE4",
+      "meaning": "JSR in bank $07, word at $BEE8 + $00. Reset shared sequence storage.",
+      "bank": "07"
+    },
+    {
+      "at": "07BEEA",
+      "width": 2,
+      "target": "07BF08",
+      "use": "07BEE4",
+      "meaning": "JSR in bank $07, word at $BEE8 + $02. Wait for completion.",
+      "bank": "07"
+    },
+    {
+      "at": "07BEEC",
+      "width": 2,
+      "target": "07BF19",
+      "use": "07BEE4",
+      "meaning": "JSR in bank $07, word at $BEE8 + $04. Ordinary exit and common cleanup.",
+      "bank": "07"
+    },
+    {
+      "at": "07BEEE",
+      "width": 2,
+      "target": "07BF37",
+      "use": "07BEE4",
+      "meaning": "JSR in bank $07, word at $BEE8 + $06. Alternate defeat path indexed by +$3D.",
+      "bank": "07"
+    },
+    {
+      "at": "07BF3C",
+      "width": 2,
+      "target": "07BF4A",
+      "use": "07BF39",
+      "meaning": "JMP in bank $07, word at $BF3C + $00. Reverse horizontal velocity and prime the alternate path.",
+      "bank": "07"
+    },
+    {
+      "at": "07BF3E",
+      "width": 2,
+      "target": "07BF6D",
+      "use": "07BF39",
+      "meaning": "JMP in bank $07, word at $BF3C + $02. Wait on a nonzero shared action.",
+      "bank": "07"
+    },
+    {
+      "at": "07BF40",
+      "width": 2,
+      "target": "07BF81",
+      "use": "07BF39",
+      "meaning": "JMP in bank $07, word at $BF3C + $04. Move until floor contact and test sides independently.",
+      "bank": "07"
+    },
+    {
+      "at": "07BF42",
+      "width": 2,
+      "target": "07BFB8",
+      "use": "07BF39",
+      "meaning": "JMP in bank $07, word at $BF3C + $06. Delay for 30 calls.",
+      "bank": "07"
+    },
+    {
+      "at": "07BF44",
+      "width": 2,
+      "target": "07BFCD",
+      "use": "07BF39",
+      "meaning": "JMP in bank $07, word at $BF3C + $08. Start signed drift when sequence bit 7 sets.",
+      "bank": "07"
+    },
+    {
+      "at": "07BF46",
+      "width": 2,
+      "target": "07BFFC",
+      "use": "07BF39",
+      "meaning": "JMP in bank $07, word at $BF3C + $0A. Drift and change step on the sixtieth call.",
+      "bank": "07"
+    },
+    {
+      "at": "07BF48",
+      "width": 2,
+      "target": "07C017",
+      "use": "07BF39",
+      "meaning": "JMP in bank $07, word at $BF3C + $0C. Final alternate step tests +$34.",
+      "bank": "07"
+    },
+    {
+      "at": "80FB71",
+      "width": 3,
+      "target": "07BC3A",
+      "use": "80FB70",
+      "meaning": "Call $07:BC3A with M8/X8 and actor D unchanged."
+    },
+    {
+      "at": "07BC68",
+      "width": 3,
+      "target": "04D8CF",
+      "use": "07BC67",
+      "meaning": "Compare $1FAE with stage $0C."
+    },
+    {
+      "at": "07BC73",
+      "width": 2,
+      "target": "07BF15",
+      "use": "07BC72",
+      "meaning": "A set bit skips straight to exit selection.",
+      "bank": "07"
+    },
+    {
+      "at": "07BC7A",
+      "width": 3,
+      "target": "04D1CA",
+      "use": "07BC79",
+      "meaning": "Apply the shared player lock."
+    },
+    {
+      "at": "07BC80",
+      "width": 3,
+      "target": "00850F",
+      "use": "07BC7F",
+      "meaning": "Submit a command."
+    },
+    {
+      "at": "07BC8C",
+      "width": 3,
+      "target": "0084BC",
+      "use": "07BC8B",
+      "meaning": "Submit the gated command."
+    },
+    {
+      "at": "07BC90",
+      "width": 3,
+      "target": "04D8CF",
+      "use": "07BC8F",
+      "meaning": "Repeat the stage comparison."
+    },
+    {
+      "at": "07BC9B",
+      "width": 3,
+      "target": "00B1DC",
+      "use": "07BC9A",
+      "meaning": "Start the shared request service."
+    },
+    {
+      "at": "07BCA5",
+      "width": 3,
+      "target": "02E15C",
+      "use": "07BCA4",
+      "meaning": "Load actor defaults via the $06:E28E five-byte records."
+    },
+    {
+      "at": "07BD06",
+      "width": 3,
+      "target": "04B967",
+      "use": "07BD05",
+      "meaning": "Select sequence $03."
+    },
+    {
+      "at": "07BD13",
+      "width": 3,
+      "target": "02D636",
+      "use": "07BD12",
+      "meaning": "The regular M8 return and exceptional M16 return from $BE01 both reach $02:D636, which begins REP #$20 and returns M8."
+    },
+    {
+      "at": "07BD36",
+      "width": 3,
+      "target": "02D78E",
+      "use": "07BD35",
+      "meaning": "Apply movement on both axes without gravity."
+    },
+    {
+      "at": "07BD3A",
+      "width": 3,
+      "target": "04C0F7",
+      "use": "07BD39",
+      "meaning": "Update terrain flags."
+    },
+    {
+      "at": "07BD4E",
+      "width": 3,
+      "target": "04B967",
+      "use": "07BD4D",
+      "meaning": "Select sequence $0D."
+    },
+    {
+      "at": "07BD5C",
+      "width": 3,
+      "target": "04B94A",
+      "use": "07BD5B",
+      "meaning": "Advance the sequence."
+    },
+    {
+      "at": "07BD67",
+      "width": 3,
+      "target": "04B967",
+      "use": "07BD66",
+      "meaning": "Select sequence $02."
+    },
+    {
+      "at": "07BD6F",
+      "width": 3,
+      "target": "04B94A",
+      "use": "07BD6E",
+      "meaning": "Run the sequence update."
+    },
+    {
+      "at": "07BD7E",
+      "width": 3,
+      "target": "04B967",
+      "use": "07BD7D",
+      "meaning": "Select sequence $10."
+    },
+    {
+      "at": "07BD86",
+      "width": 3,
+      "target": "04B94A",
+      "use": "07BD85",
+      "meaning": "Advance the sequence."
+    },
+    {
+      "at": "07BD95",
+      "width": 3,
+      "target": "04B967",
+      "use": "07BD94",
+      "meaning": "Select sequence $0B."
+    },
+    {
+      "at": "07BDA8",
+      "width": 3,
+      "target": "04B967",
+      "use": "07BDA7",
+      "meaning": "Select sequence $02."
+    },
+    {
+      "at": "07BDB9",
+      "width": 3,
+      "target": "04B94A",
+      "use": "07BDB8",
+      "meaning": "Advance the sequence."
+    },
+    {
+      "at": "07BDD5",
+      "width": 3,
+      "target": "018000",
+      "use": "07BDD4",
+      "meaning": "Request a command for this increment."
+    },
+    {
+      "at": "07BDE2",
+      "width": 3,
+      "target": "04D1EF",
+      "use": "07BDE1",
+      "meaning": "Request player release, conditional on $09DA equal to $1E."
+    },
+    {
+      "at": "07BDE8",
+      "width": 3,
+      "target": "04B967",
+      "use": "07BDE7",
+      "meaning": "Select sequence zero."
+    },
+    {
+      "at": "07BDF4",
+      "width": 3,
+      "target": "0084BC",
+      "use": "07BDF3",
+      "meaning": "Submit the gated command."
+    },
+    {
+      "at": "07BE03",
+      "width": 3,
+      "target": "04D8D5",
+      "use": "07BE02",
+      "meaning": "Masked player HP zero sets +$30 to one."
+    },
+    {
+      "at": "07BE10",
+      "width": 3,
+      "target": "04CB31",
+      "use": "07BE0F",
+      "meaning": "Process contact first."
+    },
+    {
+      "at": "07BE1D",
+      "width": 3,
+      "target": "04CB74",
+      "use": "07BE1C",
+      "meaning": "Weapon scan masks HP and gates on +$30 and +$0E."
+    },
+    {
+      "at": "07BE25",
+      "width": 3,
+      "target": "018000",
+      "use": "07BE24",
+      "meaning": "Request a hit command."
+    },
+    {
+      "at": "07BE38",
+      "width": 2,
+      "target": "07C02B",
+      "use": "07BE37",
+      "meaning": "Apply blink logic.",
+      "bank": "07"
+    },
+    {
+      "at": "07BE3B",
+      "width": 3,
+      "target": "02D636",
+      "use": "07BE3A",
+      "meaning": "Refresh display eligibility."
+    },
+    {
+      "at": "07BE5A",
+      "width": 3,
+      "target": "02D636",
+      "use": "07BE59",
+      "meaning": "Keep the display pass on this update."
+    },
+    {
+      "at": "07BEA1",
+      "width": 3,
+      "target": "04B967",
+      "use": "07BEA0",
+      "meaning": "Select sequence $0A."
+    },
+    {
+      "at": "07BEA9",
+      "width": 3,
+      "target": "02D76C",
+      "use": "07BEA8",
+      "meaning": "Subtract acceleration from vertical velocity then integrate both axes."
+    },
+    {
+      "at": "07BEAD",
+      "width": 3,
+      "target": "04C0F7",
+      "use": "07BEAC",
+      "meaning": "Refresh terrain flags."
+    },
+    {
+      "at": "07BECB",
+      "width": 3,
+      "target": "04B94A",
+      "use": "07BECA",
+      "meaning": "Advance the sequence."
+    },
+    {
+      "at": "07BEDA",
+      "width": 3,
+      "target": "04B967",
+      "use": "07BED9",
+      "meaning": "Select sequence $09."
+    },
+    {
+      "at": "07BEDE",
+      "width": 3,
+      "target": "04B94A",
+      "use": "07BEDD",
+      "meaning": "Advance the sequence."
+    },
+    {
+      "at": "07BF04",
+      "width": 3,
+      "target": "04B967",
+      "use": "07BF03",
+      "meaning": "Select sequence $0A."
+    },
+    {
+      "at": "07BF0D",
+      "width": 3,
+      "target": "3FE1C9",
+      "use": "07BF0C",
+      "meaning": "Call $3F:E1C9 which dispatches by +$02."
+    },
+    {
+      "at": "07BF11",
+      "width": 3,
+      "target": "04B94A",
+      "use": "07BF10",
+      "meaning": "Advance the sequence."
+    },
+    {
+      "at": "07BF1A",
+      "width": 3,
+      "target": "04D8CF",
+      "use": "07BF19",
+      "meaning": "Compare stage with $0C."
+    },
+    {
+      "at": "07BF28",
+      "width": 3,
+      "target": "02D928",
+      "use": "07BF27",
+      "meaning": "Clear words at +$00, +$02 and +$0E."
+    },
+    {
+      "at": "07BF2D",
+      "width": 3,
+      "target": "04D8E1",
+      "use": "07BF2C",
+      "meaning": "Request checkpoint one and transition $80 via $04:D8E1."
+    },
+    {
+      "at": "07BF51",
+      "width": 3,
+      "target": "04B967",
+      "use": "07BF50",
+      "meaning": "Select sequence $0A."
+    },
+    {
+      "at": "07BF7D",
+      "width": 3,
+      "target": "3FE1C9",
+      "use": "07BF7C",
+      "meaning": "Run the shared defeat dispatcher."
+    },
+    {
+      "at": "07BF86",
+      "width": 3,
+      "target": "02D76C",
+      "use": "07BF85",
+      "meaning": "Apply acceleration and movement."
+    },
+    {
+      "at": "07BF8A",
+      "width": 3,
+      "target": "04C0F7",
+      "use": "07BF89",
+      "meaning": "Refresh terrain flags."
+    },
+    {
+      "at": "07BF9E",
+      "width": 3,
+      "target": "04B967",
+      "use": "07BF9D",
+      "meaning": "Select sequence zero."
+    },
+    {
+      "at": "07BFB0",
+      "width": 3,
+      "target": "04B94A",
+      "use": "07BFAF",
+      "meaning": "Advance the sequence."
+    },
+    {
+      "at": "07BFB4",
+      "width": 3,
+      "target": "02D636",
+      "use": "07BFB3",
+      "meaning": "Refresh display eligibility."
+    },
+    {
+      "at": "07BFC3",
+      "width": 3,
+      "target": "04B967",
+      "use": "07BFC2",
+      "meaning": "Select sequence $09."
+    },
+    {
+      "at": "07BFC9",
+      "width": 3,
+      "target": "02D636",
+      "use": "07BFC8",
+      "meaning": "Run display processing with X8."
+    },
+    {
+      "at": "07BFD8",
+      "width": 3,
+      "target": "04B967",
+      "use": "07BFD7",
+      "meaning": "Select sequence $0B."
+    },
+    {
+      "at": "07BFF4",
+      "width": 3,
+      "target": "04B94A",
+      "use": "07BFF3",
+      "meaning": "Advance the sequence."
+    },
+    {
+      "at": "07BFF8",
+      "width": 3,
+      "target": "02D636",
+      "use": "07BFF7",
+      "meaning": "Refresh display eligibility."
+    },
+    {
+      "at": "07C003",
+      "width": 3,
+      "target": "04B967",
+      "use": "07C002",
+      "meaning": "Select sequence $0A."
+    },
+    {
+      "at": "07C00B",
+      "width": 3,
+      "target": "02D78E",
+      "use": "07C00A",
+      "meaning": "Integrate both axes even on expiry."
+    },
+    {
+      "at": "07C00F",
+      "width": 3,
+      "target": "04B94A",
+      "use": "07C00E",
+      "meaning": "Advance the sequence."
+    },
+    {
+      "at": "07C013",
+      "width": 3,
+      "target": "02D636",
+      "use": "07C012",
+      "meaning": "Refresh display eligibility."
+    },
+    {
+      "at": "07C01C",
+      "width": 2,
+      "target": "07BF19",
+      "use": "07C01B",
+      "meaning": "On completion jump to the stage-dependent exit.",
+      "bank": "07"
+    },
+    {
+      "at": "07C01F",
+      "width": 3,
+      "target": "3FE1C9",
+      "use": "07C01E",
+      "meaning": "Run the shared defeat dispatcher."
+    },
+    {
+      "at": "07C023",
+      "width": 3,
+      "target": "02D78E",
+      "use": "07C022",
+      "meaning": "Integrate both axes."
+    },
+    {
+      "at": "07C027",
+      "width": 3,
+      "target": "04B94A",
+      "use": "07C026",
+      "meaning": "Advance the sequence."
+    },
+    {
+      "at": "07BCF5",
+      "width": 2,
+      "target": "06C023",
+      "use": "07BCF4",
+      "meaning": "Initial terrain descriptor literal stored at +$20 for DBR $06 relative reads.",
+      "bank": "06"
+    },
+    {
+      "at": "07BE98",
+      "width": 2,
+      "target": "06C023",
+      "use": "07BE97",
+      "meaning": "Jump restores the same descriptor pointer for $04:C0F7.",
+      "bank": "06"
+    }
+  ]
+}

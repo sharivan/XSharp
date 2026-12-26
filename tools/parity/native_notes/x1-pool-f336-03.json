@@ -1,0 +1,1142 @@
+{
+  "id": "x1-pool-f336-03",
+  "game": "X1",
+  "title": "Hoganmer's breakable shield in the type 0 pool",
+  "summary": "X1 USA 1.0, SHA1 449A00631208FBCC8D58209E66D0D488674B7FB1. No type 0 ID $03 appears among 87 type 0 records in 1,147 stage tuples. Instead the type 3 ID $01 parent mapped to Hoganmer by XSharp allocates it at $83:B0DD and links the slots in both directions. The 18 parent placements are in stages $02, $04, $05, $07, $09 and $0A with counts 1, 4, 3, 2, 6 and 2. Only stage $04 uses parameter $80 here. The others use zero. The child has eight HP, tracks the parent phase after its local handler and handles lethal damage differently across phases. Loss of the shield notifies the parent, including when initial allocation fails. Static placement counts do not guarantee an allocation.",
+  "sources": [
+    "EnemyExtractor/RomImage.cs",
+    "docs/parity/native-code/x1/x1-drop-motion.md",
+    "tools/parity/extract_x1_item_drop_source.py",
+    "XSharp/Engine/BaseEngine.cs",
+    "XSharp/Engine/Entities/Enemies/Hoganmer/Hoganmer.cs",
+    "XSharp/Engine/Entities/Enemies/Hoganmer/HoganmerShieldHitbox.cs",
+    "XSharp/Engine/Entities/Items/X1DropImport.cs"
+  ],
+  "blocks": [
+    {
+      "at": "80D2F6",
+      "count": 15,
+      "m": 16,
+      "x": 8,
+      "role": "Normal type 0 scan.",
+      "notes": {
+        "80D2F6": "REP #$20 at $D2F4 precedes the first record address.",
+        "80D2F9": "Set D to the slot address.",
+        "80D2FA": "Select byte accumulator and indexes before dispatch.",
+        "80D2FE": "Skip vacant slots.",
+        "80D300": "Snapshot and dispatch one active record.",
+        "80D306": "A hold at $1F16 can divert this normal loop.",
+        "80D30B": "Advance one $30-byte record.",
+        "80D311": "Stop before $1928. The pool has sixteen slots."
+      }
+    },
+    {
+      "at": "80D344",
+      "count": 12,
+      "m": 8,
+      "x": 8,
+      "role": "Index the type 0 directory.",
+      "notes": {
+        "80D348": "Save integer X.",
+        "80D34C": "Save integer Y.",
+        "80D352": "Clear the previous submission high bit.",
+        "80D354": "Read local ID $03 from the shield record.",
+        "80D358": "Double the byte ID to select $F33C in the bank $80 mirror."
+      }
+    },
+    {
+      "at": "80F36F",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Directory bridge for selector $03.",
+      "notes": {
+        "80F36F": "Long call to the assigned handler with the allocated record as direct page.",
+        "80F373": "Return to the scanning loop."
+      }
+    },
+    {
+      "at": "80D505",
+      "count": 12,
+      "m": 16,
+      "x": 8,
+      "role": "Normal type 3 parent scan.",
+      "notes": {
+        "80D505": "The preceding load supplies $0E68 as the initial direct page.",
+        "80D506": "Select byte widths for the parent.",
+        "80D50A": "Skip free headers.",
+        "80D50C": "Call the enemy dispatcher.",
+        "80D512": "Advance $40 bytes.",
+        "80D518": "The exclusive end $1228 gives fifteen enemy slots."
+      }
+    },
+    {
+      "at": "80D556",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "Identify the parent independently of the child directory.",
+      "notes": {
+        "80D556": "Read ID one in the type 3 pool.",
+        "80D55A": "Select the near word at $F8F5."
+      }
+    },
+    {
+      "at": "80F9CC",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Hoganmer parent bridge.",
+      "notes": {
+        "80F9CC": "Long call the independent type 3 controller."
+      }
+    },
+    {
+      "at": "83AE81",
+      "count": 7,
+      "m": 8,
+      "x": 8,
+      "role": "Parent routine selection and facing merge.",
+      "notes": {
+        "83AE83": "Dispatch on the parent routine byte.",
+        "83AE88": "Clear the high two flag bits.",
+        "83AE8C": "Merge saved facing from +$33 into the output flags."
+      }
+    },
+    {
+      "at": "83AE95",
+      "count": 26,
+      "m": 8,
+      "x": 8,
+      "role": "Parent setup reaches the shield allocator.",
+      "notes": {
+        "83AE95": "Initialize enemy defaults and return in byte mode.",
+        "83AE9B": "Parent HP starts at eight, independent of shield HP.",
+        "83AE9F": "Set contact damage three.",
+        "83AEA7": "Start with parent phase two.",
+        "83AEA9": "Clear the missing-shield flag.",
+        "83AEB2": "Install the parent descriptor.",
+        "83AEBB": "Player X below parent X retains left facing. Otherwise choose $40.",
+        "83AEBF": "Save the facing bit with byte X.",
+        "83AEC5": "Set vertical acceleration.",
+        "83AEC9": "Start parent script zero.",
+        "83AECD": "Tail transfer into the type 0 shield request."
+      }
+    },
+    {
+      "at": "83B0D9",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Request a shield even without a stage placement of its own.",
+      "notes": {
+        "83B0D9": "Clear the low byte of the child pointer.",
+        "83B0DB": "Clear the high byte.",
+        "83B0DD": "The first-free search returns M8/X16 and Z set on success."
+      }
+    },
+    {
+      "at": "83B0E1",
+      "count": 15,
+      "m": 8,
+      "x": 16,
+      "role": "Bind both ends of the parent and shield relationship.",
+      "notes": {
+        "83B0E1": "Pool exhaustion bypasses every child store.",
+        "83B0E3": "Activate the free header.",
+        "83B0E8": "Write type 0 ID three, proving the bridge's producer.",
+        "83B0ED": "Copy the parent resource byte.",
+        "83B0F4": "Copy integer X while leaving the child's fraction intact.",
+        "83B0F9": "Copy integer Y in the same way.",
+        "83B0FD": "Store the parent's direct-page address at child +$29.",
+        "83B100": "Save the child's slot address at parent +$34 with word X.",
+        "83B102": "Skip the failure flag."
+      }
+    },
+    {
+      "at": "83B104",
+      "count": 3,
+      "m": 8,
+      "x": 16,
+      "role": "Handle exhaustion and normalize widths.",
+      "notes": {
+        "83B104": "Allocation failure returns one in A. Set parent +$37 just as a lost shield would.",
+        "83B106": "Both branches restore byte widths."
+      }
+    },
+    {
+      "at": "83AF15",
+      "count": 10,
+      "m": 8,
+      "x": 8,
+      "role": "Parent-driven child cancellation versus shield loss.",
+      "notes": {
+        "83AF15": "Run the shared location test in this parent phase.",
+        "83AF19": "Carry clear takes the retained-parent path.",
+        "83AF1F": "Skip cleanup of a missing child pointer.",
+        "83AF21": "Clear the shield active and routine bytes directly, bypassing its removal handler.",
+        "83AF24": "Clear the shield phase and substate.",
+        "83AF29": "Retire the parent through the shared service."
+      }
+    },
+    {
+      "at": "83AF2E",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Test the missing-shield flag.",
+      "notes": {
+        "83AF30": "While retained, zero +$37 resumes normal behavior.",
+        "83AF32": "A lost or unavailable shield selects phase eight."
+      }
+    },
+    {
+      "at": "83B0D2",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "Parent response to a missing shield.",
+      "notes": {
+        "83B0D4": "Install phase eight.",
+        "83B0D6": "Clear its local substate."
+      }
+    },
+    {
+      "at": "81E15B",
+      "count": 9,
+      "m": 8,
+      "x": 8,
+      "role": "Select a shield routine, then merge parent flags.",
+      "notes": {
+        "81E15D": "Use even offsets into the three near words at $E16E.",
+        "81E160": "Set word indexes to dereference the parent address.",
+        "81E162": "Load the pointer retained at shield +$29.",
+        "81E164": "Read parent +$11 through absolute indexed addressing.",
+        "81E167": "OR the current shield response mask.",
+        "81E169": "Write the resulting flags even on a routine that has just cleared the child header.",
+        "81E16B": "Restore byte indexes before returning to the bridge."
+      }
+    },
+    {
+      "at": "81E174",
+      "count": 20,
+      "m": 8,
+      "x": 8,
+      "role": "Initialize a separately damageable shield.",
+      "notes": {
+        "81E176": "Enter active routine two.",
+        "81E178": "Reset the previously sampled parent phase.",
+        "81E17C": "Clear the flag overlay.",
+        "81E17E": "Clear the damaged-script latch.",
+        "81E180": "Clear receiver selector.",
+        "81E182": "Set contact damage zero.",
+        "81E186": "Set shield HP to eight.",
+        "81E188": "Select queue offset zero.",
+        "81E18F": "The bank $86 descriptor at $D8AF has center (-15,0) and half extents (6,16) before facing adjustment.",
+        "81E195": "Set group two.",
+        "81E199": "Initialize selector one."
+      }
+    },
+    {
+      "at": "81E19E",
+      "count": 20,
+      "m": 8,
+      "x": 8,
+      "role": "Run the local phase before sampling the parent.",
+      "notes": {
+        "81E1A0": "Clear the temporary hit overlay every update.",
+        "81E1A4": "Dispatch on this record's existing +$02 before checking the parent.",
+        "81E1A9": "Reacquire the parent with word indexes.",
+        "81E1AB": "Read the parent phase.",
+        "81E1B0": "Matching the previous sample leaves the local phase and substate intact.",
+        "81E1B2": "Install the newly observed phase only after local processing.",
+        "81E1B4": "Force substate entry next time.",
+        "81E1B6": "Remember the sampled parent phase.",
+        "81E1BC": "Zero masked HP protects a lethal local transition from being overwritten.",
+        "81E1C1": "A surviving shield inherits the parent routine, including removal.",
+        "81E1C3": "Return to byte indexes.",
+        "81E1C5": "Attempt camera submission after synchronization."
+      }
+    },
+    {
+      "at": "81E1D4",
+      "count": 19,
+      "m": 8,
+      "x": 8,
+      "role": "Phases zero and eight permit a health-only drop on lethal response.",
+      "notes": {
+        "81E1D6": "Select first-pass origin copy or a no-op on subsequent passes.",
+        "81E1DB": "Back up +$30 at +$2E.",
+        "81E1DD": "Temporarily remove the local collision gate.",
+        "81E1DF": "Scan player weapons using the shield receiver. The service returns byte mode.",
+        "81E1E3": "No response goes to the common restore and player-contact path.",
+        "81E1E7": "Restore the pre-scan gate before evaluating HP.",
+        "81E1EB": "Apply $0E to the flag merge at the outer return.",
+        "81E1F1": "Nonzero masked HP checks the damaged-script threshold.",
+        "81E1F5": "Zero HP requests routine four.",
+        "81E1F9": "Request drop row three. The pinned row at $86:BBB7 has weights 128, 64, 64 for nothing, small health and large health."
+      }
+    },
+    {
+      "at": "81E1FE",
+      "count": 6,
+      "m": 8,
+      "x": 8,
+      "role": "Stationary damage threshold.",
+      "notes": {
+        "81E200": "HP seven or above skips the script replacement.",
+        "81E202": "Remember a positive value below seven.",
+        "81E206": "Switch to selector seven on that hit."
+      }
+    },
+    {
+      "at": "81E20B",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "Stationary restore and contact.",
+      "notes": {
+        "81E20D": "Restore +$30 for the shared player check.",
+        "81E20F": "Call the player-contact service."
+      }
+    },
+    {
+      "at": "81E218",
+      "count": 15,
+      "m": 8,
+      "x": 8,
+      "role": "Copy integer origin on entry only.",
+      "notes": {
+        "81E21C": "Select the no-op substate.",
+        "81E223": "Copy parent X as a word through Y.",
+        "81E228": "Copy parent Y as a word.",
+        "81E230": "No saved damage selects one. Otherwise choose seven.",
+        "81E234": "Initialize the chosen selector."
+      }
+    },
+    {
+      "at": "81E239",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Stationary substate.",
+      "notes": {
+        "81E239": "Leave the origin untouched and resume weapon processing."
+      }
+    },
+    {
+      "at": "81E23A",
+      "count": 17,
+      "m": 8,
+      "x": 8,
+      "role": "Phases two and six follow the parent and omit the lethal drop call.",
+      "notes": {
+        "81E23C": "Dispatch to script entry or continued position copying.",
+        "81E241": "Save the adjacent byte at +$30.",
+        "81E243": "Clear it for the weapon scan.",
+        "81E245": "Run the common weapon receiver.",
+        "81E249": "No response restores the gate and calls the player service.",
+        "81E24D": "Restore the saved value on a response.",
+        "81E251": "Set the same $0E overlay as stationary defense.",
+        "81E257": "Positive masked HP checks the threshold.",
+        "81E25B": "Lethal response schedules removal and returns directly without row three."
+      }
+    },
+    {
+      "at": "81E25E",
+      "count": 6,
+      "m": 8,
+      "x": 8,
+      "role": "Following damage threshold.",
+      "notes": {
+        "81E260": "HP seven or above stays on the existing selector.",
+        "81E262": "Save positive HP below seven as the damage latch.",
+        "81E266": "Select script seven."
+      }
+    },
+    {
+      "at": "81E26B",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "Following restore and contact.",
+      "notes": {
+        "81E26D": "Restore the neighboring byte.",
+        "81E26F": "Run player contact."
+      }
+    },
+    {
+      "at": "81E278",
+      "count": 8,
+      "m": 8,
+      "x": 8,
+      "role": "Enter the following phase.",
+      "notes": {
+        "81E27A": "Schedule repeated copying on later passes.",
+        "81E280": "Choose one if the damage latch is zero or seven if set.",
+        "81E284": "Start the selector. This first substate does not copy coordinates."
+      }
+    },
+    {
+      "at": "81E289",
+      "count": 8,
+      "m": 8,
+      "x": 8,
+      "role": "Copy the parent's integer origin every continuing pass.",
+      "notes": {
+        "81E28B": "Read the parent slot address.",
+        "81E290": "Copy X.",
+        "81E295": "Copy Y.",
+        "81E297": "Restore byte widths."
+      }
+    },
+    {
+      "at": "81E29A",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Phase four bypasses the two weapon-scan handlers.",
+      "notes": {
+        "81E29C": "Select one of four attack substates using the byte offset at +$03."
+      }
+    },
+    {
+      "at": "81E2A7",
+      "count": 8,
+      "m": 8,
+      "x": 8,
+      "role": "Choose attack presentation by saved damage.",
+      "notes": {
+        "81E2A9": "Set substate two.",
+        "81E2AF": "Zero selects three. Nonzero selects eight.",
+        "81E2B3": "Start the chosen script."
+      }
+    },
+    {
+      "at": "81E2B8",
+      "count": 6,
+      "m": 8,
+      "x": 8,
+      "role": "Read the end bit before advancing.",
+      "notes": {
+        "81E2BA": "Clear sign leaves substate two unchanged.",
+        "81E2BE": "Set substate four when the current flag has bit 7.",
+        "81E2C0": "Advance the script even on the transition pass."
+      }
+    },
+    {
+      "at": "81E2C5",
+      "count": 10,
+      "m": 8,
+      "x": 8,
+      "role": "Wait for the parent signal.",
+      "notes": {
+        "81E2C7": "Use word X to address the parent.",
+        "81E2C9": "Read its +$36 byte.",
+        "81E2CC": "Restore byte indexes without changing Z.",
+        "81E2CE": "Zero continues script advancement with no transition.",
+        "81E2D2": "Set substate six.",
+        "81E2D6": "Start selector five."
+      }
+    },
+    {
+      "at": "81E2DB",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Advance until the parent changes phase.",
+      "notes": {
+        "81E2DB": "Only script advancement occurs before the common synchronization."
+      }
+    },
+    {
+      "at": "81E2E0",
+      "count": 6,
+      "m": 8,
+      "x": 8,
+      "role": "Notify the parent and prepare three secondary requests.",
+      "notes": {
+        "81E2E2": "Load the parent address.",
+        "81E2E4": "Increment parent +$37. Nonzero is tested by the parent.",
+        "81E2E7": "Clear the low byte of the child reference.",
+        "81E2EA": "Clear the high byte.",
+        "81E2ED": "Start the descending variant index at two."
+      }
+    },
+    {
+      "at": "81E2F0",
+      "count": 24,
+      "m": 8,
+      "x": 16,
+      "role": "Request effect IDs in a separate pool and retire.",
+      "notes": {
+        "81E2F0": "Search $1928 through $1D07 in $20-byte strides. The allocator preserves Y and returns M8/X16.",
+        "81E2F4": "Failure skips all remaining requests but still releases the shield.",
+        "81E2F6": "Activate one effect record.",
+        "81E2FB": "Effect ID $04 belongs to another directory than type 0 ID $04.",
+        "81E2FF": "Store variant two, one, then zero while space permits.",
+        "81E30A": "Merge the upper attribute nibble with $7F:8300.",
+        "81E30F": "Copy the shield resource byte.",
+        "81E316": "Copy integer X.",
+        "81E31B": "Copy integer Y.",
+        "81E321": "Repeat while the decremented word Y remains nonnegative.",
+        "81E323": "Restore byte indexes.",
+        "81E325": "Clear the shield's header through $82:8398. The subsequent outer flag merge still sees the parent pointer."
+      }
+    },
+    {
+      "at": "8282B9",
+      "count": 13,
+      "m": 8,
+      "x": 8,
+      "role": "First-free search used by Hoganmer.",
+      "notes": {
+        "8282BB": "First of sixteen type 0 records.",
+        "8282C1": "A zero status and routine word is free.",
+        "8282C5": "Advance by 48 bytes.",
+        "8282CC": "Stop below $1928.",
+        "8282D0": "Return one with Z clear on exhaustion."
+      }
+    },
+    {
+      "at": "82833B",
+      "count": 2,
+      "m": 16,
+      "x": 16,
+      "role": "Shared allocation success.",
+      "notes": {
+        "82833B": "Set Z and return byte A, leaving the slot address in word X."
+      }
+    },
+    {
+      "at": "828398",
+      "count": 6,
+      "m": 8,
+      "x": 8,
+      "role": "Shared cleanup leaves the parent pointer intact.",
+      "notes": {
+        "82839A": "Clear status and routine.",
+        "82839C": "Clear phase and substate.",
+        "82839E": "Clear the word at +$0E.",
+        "8283A0": "Return to byte A."
+      }
+    }
+  ],
+  "fields": [
+    {
+      "base": "Hoganmer direct page, $40-byte slot",
+      "offset": "+$34",
+      "size": 2,
+      "meaning": "Child address in the $1628 pool. Both sides clear the reference on different lifecycle paths.",
+      "refs": [
+        "83B0D9",
+        "83B0DB",
+        "83B100",
+        "83AF1D",
+        "81E2E7",
+        "81E2EA"
+      ]
+    },
+    {
+      "base": "Hoganmer direct page, $40-byte slot",
+      "offset": "+$37",
+      "size": 1,
+      "meaning": "Missing-shield flag. Zero on entry, one on initial failure and incremented when the shield retires.",
+      "refs": [
+        "83AEA9",
+        "83B104",
+        "81E2E4",
+        "83AF2E"
+      ]
+    },
+    {
+      "base": "Hoganmer direct page, $40-byte slot",
+      "offset": "+$36",
+      "size": 1,
+      "meaning": "Parent signal observed in the third attack substate. Zero delays selector five.",
+      "refs": [
+        "81E2C9",
+        "81E2CE"
+      ]
+    },
+    {
+      "base": "Shield direct page, $30-byte slot",
+      "offset": "+$01",
+      "size": 1,
+      "meaning": "Even routine index. A surviving shield copies the parent routine after local processing. Zero HP protects its own retirement transition.",
+      "refs": [
+        "81E15B",
+        "81E176",
+        "81E1C1",
+        "81E1F5",
+        "81E25B"
+      ]
+    },
+    {
+      "base": "Shield direct page, $30-byte slot",
+      "offset": "+$02",
+      "size": 1,
+      "meaning": "Phase offset 0 or 8 stationary, 2 or 6 following, 4 coordinated attack. The parent is sampled after local dispatch.",
+      "refs": [
+        "81E1A2",
+        "81E1B2"
+      ]
+    },
+    {
+      "base": "Shield direct page, $30-byte slot",
+      "offset": "+$03",
+      "size": 1,
+      "meaning": "Substate byte reset when the sampled parent phase changes. Attack uses offsets 0, 2, 4 and 6.",
+      "refs": [
+        "81E1B4",
+        "81E21C",
+        "81E27A",
+        "81E2A9",
+        "81E2BE",
+        "81E2D2"
+      ]
+    },
+    {
+      "base": "Shield direct page, $30-byte slot",
+      "offset": "+$05",
+      "size": 2,
+      "meaning": "Integer X. Parent supplies it on creation. The phase controls when it is copied again.",
+      "refs": [
+        "83B0F4",
+        "81E223",
+        "81E290",
+        "81E314"
+      ]
+    },
+    {
+      "base": "Shield direct page, $30-byte slot",
+      "offset": "+$08",
+      "size": 2,
+      "meaning": "Integer Y. The fraction at +$07 is not replaced by these copies.",
+      "refs": [
+        "83B0F9",
+        "81E228",
+        "81E295",
+        "81E319"
+      ]
+    },
+    {
+      "base": "Shield direct page, $30-byte slot",
+      "offset": "+$0A",
+      "size": 1,
+      "meaning": "Pool-local ID three at creation, selecting the $80:F36F veneer.",
+      "refs": [
+        "83B0E8",
+        "80D354"
+      ]
+    },
+    {
+      "base": "Shield direct page, $30-byte slot",
+      "offset": "+$11",
+      "size": 1,
+      "meaning": "Parent flags ORed with the local overlay after every routine call.",
+      "refs": [
+        "81E164",
+        "81E167",
+        "81E169"
+      ]
+    },
+    {
+      "base": "Shield direct page, $30-byte slot",
+      "offset": "+$20",
+      "size": 2,
+      "meaning": "Descriptor offset $D8AF. Normal data bank $86 gives a signed center and unsigned half extents.",
+      "refs": [
+        "81E18F",
+        "81E1DF",
+        "81E245"
+      ]
+    },
+    {
+      "base": "Shield direct page, $30-byte slot",
+      "offset": "+$26",
+      "size": 1,
+      "meaning": "Shield contact damage initialized to zero.",
+      "refs": [
+        "81E182"
+      ]
+    },
+    {
+      "base": "Shield direct page, $30-byte slot",
+      "offset": "+$27",
+      "size": 1,
+      "meaning": "Independent HP initially eight. Low seven bits decide retirement and whether to inherit the parent routine.",
+      "refs": [
+        "81E186",
+        "81E1B8",
+        "81E1ED",
+        "81E253"
+      ]
+    },
+    {
+      "base": "Shield direct page, $30-byte slot",
+      "offset": "+$29",
+      "size": 2,
+      "meaning": "Parent address in the low WRAM mirror, set by TDC and read as a word index. No parent-ID validation in the handler.",
+      "refs": [
+        "83B0FD",
+        "81E162",
+        "81E1A9",
+        "81E21E",
+        "81E28B",
+        "81E2E2"
+      ]
+    },
+    {
+      "base": "Shield direct page, $30-byte slot",
+      "offset": "+$2B",
+      "size": 1,
+      "meaning": "Previous parent phase, compared after the old local phase runs.",
+      "refs": [
+        "81E178",
+        "81E1AE",
+        "81E1B6"
+      ]
+    },
+    {
+      "base": "Shield direct page, $30-byte slot",
+      "offset": "+$2C",
+      "size": 1,
+      "meaning": "Temporary flag overlay. Cleared at active entry and set to $0E on a weapon response.",
+      "refs": [
+        "81E1A0",
+        "81E1EB",
+        "81E251",
+        "81E167"
+      ]
+    },
+    {
+      "base": "Shield direct page, $30-byte slot",
+      "offset": "+$2D",
+      "size": 1,
+      "meaning": "Damage latch holding the last nonzero masked HP below seven. Later selector choices test it for zero.",
+      "refs": [
+        "81E17E",
+        "81E202",
+        "81E262",
+        "81E2AD"
+      ]
+    },
+    {
+      "base": "Shield direct page, $30-byte slot",
+      "offset": "+$2E",
+      "size": 1,
+      "meaning": "Temporary backup of D+$30. The latter is one byte beyond this slot and aliases the next record's status or the next pool's first status at the final slot.",
+      "refs": [
+        "81E1D9",
+        "81E1DB",
+        "81E1DD",
+        "81E20D",
+        "81E23F",
+        "81E241",
+        "81E243",
+        "81E26D"
+      ]
+    }
+  ],
+  "pointers": [
+    {
+      "at": "80F33C",
+      "width": 2,
+      "bank": "80",
+      "target": "80F36F",
+      "use": "80D358",
+      "meaning": "Double the local selector to pick its two-byte word in bank $80."
+    },
+    {
+      "at": "80F8F5",
+      "width": 2,
+      "bank": "80",
+      "target": "80F9CC",
+      "use": "80D55A",
+      "meaning": "Type 3 ID $01 at $F8F3 plus two. This table is independent of the pickup directory."
+    },
+    {
+      "at": "83AE8F",
+      "width": 2,
+      "bank": "83",
+      "target": "83AE95",
+      "use": "83AE83",
+      "meaning": "Parent setup. Offset 0 is a byte index into the program-bank word table."
+    },
+    {
+      "at": "83AE91",
+      "width": 2,
+      "bank": "83",
+      "target": "83AED0",
+      "use": "83AE83",
+      "meaning": "Parent active. Offset 2 is a byte index into the program-bank word table."
+    },
+    {
+      "at": "83AE93",
+      "width": 2,
+      "bank": "83",
+      "target": "83B0A9",
+      "use": "83AE83",
+      "meaning": "Parent removal. Offset 4 is a byte index into the program-bank word table."
+    },
+    {
+      "at": "81E16E",
+      "width": 2,
+      "bank": "81",
+      "target": "81E174",
+      "use": "81E15D",
+      "meaning": "Initialize shield. Offset 0 is a byte index into the program-bank word table."
+    },
+    {
+      "at": "81E170",
+      "width": 2,
+      "bank": "81",
+      "target": "81E19E",
+      "use": "81E15D",
+      "meaning": "Update and synchronize. Offset 2 is a byte index into the program-bank word table."
+    },
+    {
+      "at": "81E172",
+      "width": 2,
+      "bank": "81",
+      "target": "81E2E0",
+      "use": "81E15D",
+      "meaning": "Notify parent and release. Offset 4 is a byte index into the program-bank word table."
+    },
+    {
+      "at": "81E1CA",
+      "width": 2,
+      "bank": "81",
+      "target": "81E1D4",
+      "use": "81E1A4",
+      "meaning": "Stationary defense. Offset 0 is a byte index into the program-bank word table."
+    },
+    {
+      "at": "81E1CC",
+      "width": 2,
+      "bank": "81",
+      "target": "81E23A",
+      "use": "81E1A4",
+      "meaning": "Following defense. Offset 2 is a byte index into the program-bank word table."
+    },
+    {
+      "at": "81E1CE",
+      "width": 2,
+      "bank": "81",
+      "target": "81E29A",
+      "use": "81E1A4",
+      "meaning": "Attack synchronization. Offset 4 is a byte index into the program-bank word table."
+    },
+    {
+      "at": "81E1D0",
+      "width": 2,
+      "bank": "81",
+      "target": "81E23A",
+      "use": "81E1A4",
+      "meaning": "Following defense alias. Offset 6 is a byte index into the program-bank word table."
+    },
+    {
+      "at": "81E1D2",
+      "width": 2,
+      "bank": "81",
+      "target": "81E1D4",
+      "use": "81E1A4",
+      "meaning": "Stationary defense alias. Offset 8 is a byte index into the program-bank word table."
+    },
+    {
+      "at": "81E214",
+      "width": 2,
+      "bank": "81",
+      "target": "81E218",
+      "use": "81E1D6",
+      "meaning": "Copy parent origin once. Offset 0 is a byte index into the program-bank word table."
+    },
+    {
+      "at": "81E216",
+      "width": 2,
+      "bank": "81",
+      "target": "81E239",
+      "use": "81E1D6",
+      "meaning": "Remain at that origin. Offset 2 is a byte index into the program-bank word table."
+    },
+    {
+      "at": "81E274",
+      "width": 2,
+      "bank": "81",
+      "target": "81E278",
+      "use": "81E23C",
+      "meaning": "Choose a script. Offset 0 is a byte index into the program-bank word table."
+    },
+    {
+      "at": "81E276",
+      "width": 2,
+      "bank": "81",
+      "target": "81E289",
+      "use": "81E23C",
+      "meaning": "Copy the parent origin repeatedly. Offset 2 is a byte index into the program-bank word table."
+    },
+    {
+      "at": "81E29F",
+      "width": 2,
+      "bank": "81",
+      "target": "81E2A7",
+      "use": "81E29C",
+      "meaning": "Choose an attack selector. Offset 0 is a byte index into the program-bank word table."
+    },
+    {
+      "at": "81E2A1",
+      "width": 2,
+      "bank": "81",
+      "target": "81E2B8",
+      "use": "81E29C",
+      "meaning": "Check its terminal bit. Offset 2 is a byte index into the program-bank word table."
+    },
+    {
+      "at": "81E2A3",
+      "width": 2,
+      "bank": "81",
+      "target": "81E2C5",
+      "use": "81E29C",
+      "meaning": "Wait for parent +$36. Offset 4 is a byte index into the program-bank word table."
+    },
+    {
+      "at": "81E2A5",
+      "width": 2,
+      "bank": "81",
+      "target": "81E2DB",
+      "use": "81E29C",
+      "meaning": "Advance the final script. Offset 6 is a byte index into the program-bank word table."
+    },
+    {
+      "at": "80D301",
+      "width": 2,
+      "bank": "80",
+      "target": "80D344",
+      "use": "80D300",
+      "meaning": "Snapshot and dispatch one active record."
+    },
+    {
+      "at": "80F370",
+      "width": 3,
+      "bank": "81",
+      "target": "81E15B",
+      "use": "80F36F",
+      "meaning": "Long call to the assigned handler with the allocated record as direct page."
+    },
+    {
+      "at": "80D50D",
+      "width": 2,
+      "bank": "80",
+      "target": "80D546",
+      "use": "80D50C",
+      "meaning": "Call the enemy dispatcher."
+    },
+    {
+      "at": "80F9CD",
+      "width": 3,
+      "bank": "83",
+      "target": "83AE81",
+      "use": "80F9CC",
+      "meaning": "Long call the independent type 3 controller."
+    },
+    {
+      "at": "83AE96",
+      "width": 3,
+      "bank": "82",
+      "target": "82827D",
+      "use": "83AE95",
+      "meaning": "Initialize enemy defaults and return in byte mode."
+    },
+    {
+      "at": "83AECA",
+      "width": 3,
+      "bank": "84",
+      "target": "848F07",
+      "use": "83AEC9",
+      "meaning": "Start parent script zero."
+    },
+    {
+      "at": "83AECE",
+      "width": 2,
+      "bank": "83",
+      "target": "83B0D9",
+      "use": "83AECD",
+      "meaning": "Tail transfer into the type 0 shield request."
+    },
+    {
+      "at": "83B0DE",
+      "width": 3,
+      "bank": "82",
+      "target": "8282B9",
+      "use": "83B0DD",
+      "meaning": "The first-free search returns M8/X16 and Z set on success."
+    },
+    {
+      "at": "83AF16",
+      "width": 3,
+      "bank": "82",
+      "target": "82806E",
+      "use": "83AF15",
+      "meaning": "Run the shared location test in this parent phase."
+    },
+    {
+      "at": "83AF2A",
+      "width": 3,
+      "bank": "82",
+      "target": "828387",
+      "use": "83AF29",
+      "meaning": "Retire the parent through the shared service."
+    },
+    {
+      "at": "83AF33",
+      "width": 2,
+      "bank": "83",
+      "target": "83B0D2",
+      "use": "83AF32",
+      "meaning": "A lost or unavailable shield selects phase eight."
+    },
+    {
+      "at": "81E19A",
+      "width": 3,
+      "bank": "84",
+      "target": "848F07",
+      "use": "81E199",
+      "meaning": "Initialize selector one."
+    },
+    {
+      "at": "81E1C6",
+      "width": 3,
+      "bank": "82",
+      "target": "8280B4",
+      "use": "81E1C5",
+      "meaning": "Attempt camera submission after synchronization."
+    },
+    {
+      "at": "81E1E0",
+      "width": 3,
+      "bank": "84",
+      "target": "849B43",
+      "use": "81E1DF",
+      "meaning": "Scan player weapons using the shield receiver. The service returns byte mode."
+    },
+    {
+      "at": "81E1FA",
+      "width": 3,
+      "bank": "84",
+      "target": "84A37F",
+      "use": "81E1F9",
+      "meaning": "Request drop row three. The pinned row at $86:BBB7 has weights 128, 64, 64 for nothing, small health and large health."
+    },
+    {
+      "at": "81E207",
+      "width": 3,
+      "bank": "84",
+      "target": "848F07",
+      "use": "81E206",
+      "meaning": "Switch to selector seven on that hit."
+    },
+    {
+      "at": "81E210",
+      "width": 3,
+      "bank": "84",
+      "target": "849B03",
+      "use": "81E20F",
+      "meaning": "Call the player-contact service."
+    },
+    {
+      "at": "81E235",
+      "width": 3,
+      "bank": "84",
+      "target": "848F07",
+      "use": "81E234",
+      "meaning": "Initialize the chosen selector."
+    },
+    {
+      "at": "81E246",
+      "width": 3,
+      "bank": "84",
+      "target": "849B43",
+      "use": "81E245",
+      "meaning": "Run the common weapon receiver."
+    },
+    {
+      "at": "81E267",
+      "width": 3,
+      "bank": "84",
+      "target": "848F07",
+      "use": "81E266",
+      "meaning": "Select script seven."
+    },
+    {
+      "at": "81E270",
+      "width": 3,
+      "bank": "84",
+      "target": "849B03",
+      "use": "81E26F",
+      "meaning": "Run player contact."
+    },
+    {
+      "at": "81E285",
+      "width": 3,
+      "bank": "84",
+      "target": "848F07",
+      "use": "81E284",
+      "meaning": "Start the selector. This first substate does not copy coordinates."
+    },
+    {
+      "at": "81E2B4",
+      "width": 3,
+      "bank": "84",
+      "target": "848F07",
+      "use": "81E2B3",
+      "meaning": "Start the chosen script."
+    },
+    {
+      "at": "81E2C1",
+      "width": 3,
+      "bank": "84",
+      "target": "848EEA",
+      "use": "81E2C0",
+      "meaning": "Advance the script even on the transition pass."
+    },
+    {
+      "at": "81E2D7",
+      "width": 3,
+      "bank": "84",
+      "target": "848F07",
+      "use": "81E2D6",
+      "meaning": "Start selector five."
+    },
+    {
+      "at": "81E2DC",
+      "width": 3,
+      "bank": "84",
+      "target": "848EEA",
+      "use": "81E2DB",
+      "meaning": "Only script advancement occurs before the common synchronization."
+    },
+    {
+      "at": "81E2F1",
+      "width": 3,
+      "bank": "82",
+      "target": "8282D3",
+      "use": "81E2F0",
+      "meaning": "Search $1928 through $1D07 in $20-byte strides. The allocator preserves Y and returns M8/X16."
+    },
+    {
+      "at": "81E326",
+      "width": 3,
+      "bank": "82",
+      "target": "828398",
+      "use": "81E325",
+      "meaning": "Clear the shield's header through $82:8398. The subsequent outer flag merge still sees the parent pointer."
+    }
+  ],
+  "gaps": [
+    "XSharp maps X1 enemy $01 to Hoganmer, creates an invincible shield hitbox, reflects in idle and disables response at an attack-frame threshold. The native child has independent HP, phase-specific weapon admission and removal feedback. Individual weapon damage and reflection outcomes remain unverified.",
+    "The same 48-byte pool holds pickups and other controllers. X1DropImport accepts a particular ammunition state. Matching the pool address alone does not establish shield import or native lifetime parity.",
+    "The overlap at D+$30 follows directly from the $30 stride and read/restore instructions. Effects of a neighboring slot update during the temporary clear were not tested.",
+    "The 18 parent placements are source tuples, not successful shield spawns. No emulator run, rendered comparison or revision 1 address equivalence is claimed."
+  ]
+}

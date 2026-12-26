@@ -1,0 +1,1099 @@
+{
+  "id": "x2-pool-f59a-17",
+  "game": "X2",
+  "title": "Four moving supports summoned by the stage $0A controller",
+  "summary": "X2 USA family zero has no direct $17 placement. Stage $0A record 69 is type 3 $61, parameter zero, (2624,368). Its bank $03 setup requests four family zero slots, gives them $17 with parameters 0,2,4,6 and a common Y of 384, and separately creates $63. All four target X coordinates are 128 pixels left of their corresponding starts. Initialization falls through to the first of 128 unobstructed approach calls. They carry the player by integer displacement, pin both requested horizontal camera limits on middle-phase support contact, oscillate in alternating directions when the companion enables mode two, and fall when the shared X comparison turns negative. The two $17 creation sites $08:F563 and $08:F5A0 use $00DB1C and the $1318 projectile pool. Their matching numeric ID is independent. Event-only import misses this family zero controller.",
+  "sources": [
+    "EnemyExtractor/RomImage.cs",
+    "MegaEDXCore/MegaEDX/MMXCore.cs",
+    "docs/parity/native-code/x2/x2-event-dispatch.md",
+    "docs/parity/native-code/x2/x2-actor-barrier-attacker.md",
+    "docs/parity/native-code/x2/x2-service-08cc7f.md",
+    "docs/parity/native-code/x2/x2-service-08d651.md",
+    "docs/parity/native-code/x2/x2-event-00.md",
+    "docs/parity/native-code/x2/x2-overdrive-ostrich.md"
+  ],
+  "gaps": [
+    "The caller writes the returned slot without testing allocation status. Exhaustion would leave X at $1818, immediately after the item pool. Static analysis does not establish that this occurs during the encounter.",
+    "No live ordering, player contact timing or support occupancy was measured. Velocity data assumes the regular data bank $06. The four observed parameters have no local bounds check.",
+    "The parent and companion excerpts establish the linkage. The later controller behavior and ultimate encounter outcome are outside this trace."
+  ],
+  "blocks": [
+    {
+      "at": "80D001",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "Resolve the local ID in the active slot.",
+      "notes": {
+        "80D005": "Use the $F59A table with twice ID $17, independent of other object pools."
+      }
+    },
+    {
+      "at": "80F63F",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Cross the bank boundary and return to the local caller.",
+      "notes": {
+        "80F63F": "Call the selected handler with the active direct page."
+      }
+    },
+    {
+      "at": "80CFF1",
+      "count": 8,
+      "m": 8,
+      "x": 8,
+      "role": "Prepare each regular family zero dispatch.",
+      "notes": {
+        "80CFF5": "Save the previous integer X and Y words at +$22 and +$24.",
+        "80CFFF": "Clear bit 7 before reading the local selector."
+      }
+    },
+    {
+      "at": "02E0E5",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Run one phase and return to the bridge.",
+      "notes": {
+        "02E0E5": "Load an even lifecycle offset.",
+        "02E0E7": "Indexed JSR selects a bank $02 word at $E0EB."
+      }
+    },
+    {
+      "at": "02E0F1",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Select the first phase's substate.",
+      "notes": {
+        "02E0F3": "Offset zero or two selects the word starting at $E0F6."
+      }
+    },
+    {
+      "at": "02E0FA",
+      "count": 29,
+      "m": 8,
+      "x": 8,
+      "role": "Initialize a moving slot and fall through to its first approach update.",
+      "notes": {
+        "02E0FC": "Select substate two before the first motion.",
+        "02E108": "Copy the shared $93 record's flags.",
+        "02E117": "Install the data-bank-relative $E714 descriptor.",
+        "02E11B": "Remember integer Y.",
+        "02E120": "Start at signed 8.8 speed -1 horizontally with zero vertical speed.",
+        "02E12A": "Divide the even parameter by two for a byte lookup.",
+        "02E12F": "Store the selected acceleration.",
+        "02E137": "Start sequence $0A."
+      }
+    },
+    {
+      "at": "02E13B",
+      "count": 23,
+      "m": 8,
+      "x": 8,
+      "role": "Approach the target with contact checks active.",
+      "notes": {
+        "02E13D": "Seed +$2C with bit 7 only.",
+        "02E143": "Run the second contact helper before moving.",
+        "02E14F": "Skip the contact response if no low bit remains.",
+        "02E15B": "Compare integer X against the word at $E71E plus the unscaled even parameter.",
+        "02E160": "Equality alone ends the approach.",
+        "02E164": "Enter phase two, clear nested state and both horizontal speed bytes.",
+        "02E16C": "Update the sequence, then run the common camera-relative finish."
+      }
+    },
+    {
+      "at": "02E175",
+      "count": 37,
+      "m": 8,
+      "x": 8,
+      "role": "Run the middle phase and test the shared release coordinate.",
+      "notes": {
+        "02E177": "State zero bypasses the override.",
+        "02E17D": "If already active and $7F:CD9E falls to zero, force substate six.",
+        "02E185": "Restart the contact mask before both helpers.",
+        "02E191": "Call one of four nested states.",
+        "02E198": "Only low contact bits trigger the response and two word writes.",
+        "02E1A3": "Set both requested horizontal camera limits to $0A80.",
+        "02E1B9": "BPL holds when bit 15 of ($7F:CD90 minus 56 minus slot X) is clear.",
+        "02E1BD": "Otherwise enter phase four, clear vertical speed and use acceleration $40."
+      }
+    },
+    {
+      "at": "02E1D8",
+      "count": 23,
+      "m": 8,
+      "x": 8,
+      "role": "Start oscillation on the shared mode value two.",
+      "notes": {
+        "02E1DE": "Other values leave the substate at zero.",
+        "02E1E8": "Load a word at the raw parameter offset into $E726.",
+        "02E1F3": "Bit 1 set keeps state two and the loaded sign.",
+        "02E201": "Bit 1 clear selects state four and negates the speed."
+      }
+    },
+    {
+      "at": "02E247",
+      "count": 9,
+      "m": 8,
+      "x": 8,
+      "role": "Apply downward acceleration and test the cleanup threshold.",
+      "notes": {
+        "02E24D": "Read integer Y after integration.",
+        "02E254": "Hold while bit 15 of Y minus $01B6 is set.",
+        "02E256": "Call the pre-release helper before clearing the slot."
+      }
+    },
+    {
+      "at": "02E25F",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Continue the fall while below the cleanup threshold.",
+      "notes": {
+        "02E25F": "Advance sequence before camera handling."
+      }
+    },
+    {
+      "at": "80CFA1",
+      "count": 16,
+      "m": 8,
+      "x": 8,
+      "role": "Scan the item pool in the regular pass.",
+      "notes": {
+        "80CFA6": "Set D to each occupied candidate with M8 and X8 after SEP.",
+        "80CFAD": "Call the coordinate-saving path.",
+        "80CFB3": "The global flag can switch modes within the pass.",
+        "80CFB8": "Advance $30 until $1818 exclusive."
+      }
+    },
+    {
+      "at": "80CFC3",
+      "count": 9,
+      "m": 8,
+      "x": 8,
+      "role": "Handle restricted updates.",
+      "notes": {
+        "80CFCF": "Nonnegative occupied slots skip the handler.",
+        "80CFD1": "Negative slots enter at $CFFB without saving X and Y."
+      }
+    },
+    {
+      "at": "80CFD6",
+      "count": 12,
+      "m": 8,
+      "x": 8,
+      "role": "Finish restricted stepping.",
+      "notes": {
+        "80CFDA": "Only slots with bit 7 of +$0E set call this helper.",
+        "80CFE1": "Recheck the flag before advancing."
+      }
+    },
+    {
+      "at": "02E206",
+      "count": 16,
+      "m": 8,
+      "x": 8,
+      "role": "Subtract acceleration and integrate before testing the first arc.",
+      "notes": {
+        "02E206": "$00D98D subtracts the unsigned low byte +$1E from signed speed +$1C. Motion subtracts that speed from Y.",
+        "02E210": "Equality holds this arc. Change on a negative baseline minus current integer Y.",
+        "02E212": "Clamp just the integer Y word.",
+        "02E21D": "Negate the parameter's original speed, leaving the fractional position unchanged.",
+        "02E223": "Enter state four."
+      }
+    },
+    {
+      "at": "02E228",
+      "count": 14,
+      "m": 8,
+      "x": 8,
+      "role": "Add acceleration to the vertical speed and integrate the opposite arc.",
+      "notes": {
+        "02E228": "$00D9A0 adds +$1E before the common two-axis update.",
+        "02E232": "This direction holds only while baseline minus integer Y is negative.",
+        "02E234": "Equality already clamps and reverses here.",
+        "02E23B": "Restore positive speed.",
+        "02E241": "Return to state two."
+      }
+    },
+    {
+      "at": "02E246",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Hold the vertical position.",
+      "notes": {
+        "02E246": "Still return to the contact and release tests of the outer phase."
+      }
+    },
+    {
+      "at": "00DA7D",
+      "count": 13,
+      "m": 8,
+      "x": 16,
+      "role": "Check the caller's slot allocator and exhaustion path.",
+      "notes": {
+        "00DA82": "Test the full active and phase word in each record.",
+        "00DA85": "The shared success tail selects M8 and sets Z.",
+        "00DA8D": "On exhaustion X equals $1818, one stride beyond the last slot.",
+        "00DA94": "Return one with Z clear."
+      }
+    },
+    {
+      "at": "00DAFF",
+      "count": 2,
+      "m": 16,
+      "x": 16,
+      "role": "Successful allocation return.",
+      "notes": {
+        "00DAFF": "Set M8 and the zero flag, leaving the slot address in X16."
+      }
+    },
+    {
+      "at": "08CD2E",
+      "count": 16,
+      "m": 8,
+      "x": 8,
+      "role": "Transfer the slot's integer displacement to the player.",
+      "notes": {
+        "08CD34": "Subtract the previous X.",
+        "08CD3A": "Add the delta to player integer X.",
+        "08CD46": "Do the same for player Y.",
+        "08CD4B": "Restore caller widths."
+      }
+    },
+    {
+      "at": "08CD4C",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "End the displacement helper.",
+      "notes": {
+        "08CD4C": "Return to the caller after restoring status."
+      }
+    },
+    {
+      "at": "08D651",
+      "count": 14,
+      "m": 8,
+      "x": 8,
+      "role": "Mark player contact using the common overlap service.",
+      "notes": {
+        "08D654": "X16 selects player $09D8.",
+        "08D65B": "No carry means no update.",
+        "08D65F": "Set player flags $80 and $40 on overlap.",
+        "08D66E": "If the horizontal correction at $0000 is negative, clear bit 6."
+      }
+    },
+    {
+      "at": "00DB5C",
+      "count": 6,
+      "m": 8,
+      "x": 8,
+      "role": "Clear the slot after terminal effect request.",
+      "notes": {
+        "00DB5E": "Clear active and phase bytes.",
+        "00DB60": "Reset both substate bytes.",
+        "00DB62": "Clear activity and marker."
+      }
+    },
+    {
+      "at": "03D193",
+      "count": 18,
+      "m": 8,
+      "x": 8,
+      "role": "Create four family zero slots from the actor's setup loop.",
+      "notes": {
+        "03D193": "Widen the index registers. Y is an even offset, initially zero.",
+        "03D198": "Request a free record. There is no success test before the next write.",
+        "03D19C": "Activate the returned address even if X reached the pool limit.",
+        "03D1A1": "Write local ID $17.",
+        "03D1A5": "Copy the even Y into the child's parameter.",
+        "03D1AA": "Read a word at $06:DB90 plus Y.",
+        "03D1B3": "All four start at integer Y=$0180.",
+        "03D1BD": "Repeat for Y=0,2,4,6."
+      }
+    },
+    {
+      "at": "03D0CE",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Dispatch the creator by parameter.",
+      "notes": {
+        "03D0D0": "The stage placement supplies zero."
+      }
+    },
+    {
+      "at": "03D0DC",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Select the creator lifecycle.",
+      "notes": {
+        "03D0DE": "Initial state uses the first word."
+      }
+    },
+    {
+      "at": "03D0E7",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Select the setup step.",
+      "notes": {
+        "03D0E9": "Offset two leads to the gated spawn path."
+      }
+    },
+    {
+      "at": "80FE36",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Verify the type 3 creator bridge.",
+      "notes": {
+        "80FE36": "Enter the parameter dispatcher."
+      }
+    },
+    {
+      "at": "80FE40",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Identify the writer of the shared status.",
+      "notes": {
+        "80FE40": "Enter the $63 controller."
+      }
+    },
+    {
+      "at": "02CC84",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Dispatch the status publisher.",
+      "notes": {
+        "02CC86": "Parameter zero selects the publishing path."
+      }
+    },
+    {
+      "at": "02CC8E",
+      "count": 6,
+      "m": 8,
+      "x": 8,
+      "role": "Observe the independent status publication.",
+      "notes": {
+        "02CC95": "Copy this actor's +$27 byte into $7F:CD9E before dispatching its state."
+      }
+    },
+    {
+      "at": "08D672",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "End the player flag helper.",
+      "notes": {
+        "08D672": "Return with restored processor status."
+      }
+    },
+    {
+      "at": "03D0F4",
+      "count": 12,
+      "m": 8,
+      "x": 8,
+      "role": "Reach the setup gate.",
+      "notes": {
+        "03D0F6": "Select substate two.",
+        "03D10C": "Raise the global request latch."
+      }
+    },
+    {
+      "at": "03D114",
+      "count": 47,
+      "m": 8,
+      "x": 8,
+      "role": "Initialize the controller before creating the platforms.",
+      "notes": {
+        "03D117": "Wait for $0040 zero.",
+        "03D13D": "Clear the shared activation mode.",
+        "03D175": "Publish the controller X of $0BE0.",
+        "03D17E": "Publish Y $0160.",
+        "03D18D": "Horizontal speed is initially minus one half."
+      }
+    },
+    {
+      "at": "03D218",
+      "count": 15,
+      "m": 8,
+      "x": 16,
+      "role": "Request the companion after the intervening $61 children.",
+      "notes": {
+        "03D221": "The next actor uses selector $63.",
+        "03D224": "Clear its subtype.",
+        "03D22C": "Set the creator's 240-count word timer.",
+        "03D231": "Initial requested camera limits are $0A00 and $0A80."
+      }
+    },
+    {
+      "at": "03D240",
+      "count": 14,
+      "m": 8,
+      "x": 8,
+      "role": "Wait until camera X equals $0A80.",
+      "notes": {
+        "03D24A": "Until then bypass the state change.",
+        "03D258": "Advance to the timed movement."
+      }
+    },
+    {
+      "at": "03D263",
+      "count": 17,
+      "m": 8,
+      "x": 8,
+      "role": "Publish moving parent coordinates.",
+      "notes": {
+        "03D26F": "The child release comparison uses this X word.",
+        "03D279": "Count down the full timer.",
+        "03D289": "Publish mode one on expiration."
+      }
+    },
+    {
+      "at": "02CD0E",
+      "count": 22,
+      "m": 8,
+      "x": 8,
+      "role": "Begin companion fill once the mode is nonzero.",
+      "notes": {
+        "02CD12": "Zero bypasses initial delay setup.",
+        "02CD22": "Wait sixty.",
+        "02CD34": "Track the shared X minus eight."
+      }
+    },
+    {
+      "at": "02CD42",
+      "count": 14,
+      "m": 8,
+      "x": 8,
+      "role": "Refill on a two-visit cadence.",
+      "notes": {
+        "02CD48": "Reload two on expiration.",
+        "02CD50": "Test the low seven health bits for 32 before incrementing.",
+        "02CD55": "Set bit 7 with the newly incremented count."
+      }
+    },
+    {
+      "at": "02CD5E",
+      "count": 13,
+      "m": 8,
+      "x": 8,
+      "role": "Enable movement for the family zero group.",
+      "notes": {
+        "02CD68": "Publish shared mode two after the health test."
+      }
+    },
+    {
+      "at": "08CCDC",
+      "count": 14,
+      "m": 16,
+      "x": 16,
+      "role": "Distinguish the supporting side in the common solver.",
+      "notes": {
+        "08CCE2": "Nonnegative vertical correction skips support.",
+        "08CCE7": "A negative correction adds bit zero to actor +$2C.",
+        "08CCE9": "The player accumulates bit two in this branch."
+      }
+    },
+    {
+      "at": "80D221",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "Resolve the separate type 3 table for the creator and companion.",
+      "notes": {
+        "80D225": "Use the doubled actor ID with $FB8E."
+      }
+    }
+  ],
+  "fields": [
+    {
+      "base": "Family zero slot, stride $30",
+      "offset": "+$00",
+      "size": 1,
+      "meaning": "Nonzero means occupied. Under restricted updates only negative active bytes still dispatch.",
+      "refs": [
+        "80CFA9",
+        "80CFCF",
+        "00DB5E"
+      ]
+    },
+    {
+      "base": "Family zero slot, stride $30",
+      "offset": "+$01",
+      "size": 1,
+      "meaning": "Even lifecycle offset zero, two or four.",
+      "refs": [
+        "02E0E5",
+        "02E164",
+        "02E1BD"
+      ]
+    },
+    {
+      "base": "Family zero slot, stride $30",
+      "offset": "+$02",
+      "size": 1,
+      "meaning": "Nested byte offset. First phase uses zero and two. Middle phase uses zero, two, four and six.",
+      "refs": [
+        "02E0F1",
+        "02E0FC",
+        "02E166",
+        "02E175",
+        "02E181",
+        "02E18F",
+        "02E223",
+        "02E241"
+      ]
+    },
+    {
+      "base": "Family zero slot, stride $30",
+      "offset": "+$05",
+      "size": 2,
+      "meaning": "Integer X above fraction +$04. One pixel left per approach call.",
+      "refs": [
+        "80CFF3",
+        "02E159",
+        "02E1B5",
+        "08CD31"
+      ]
+    },
+    {
+      "base": "Family zero slot, stride $30",
+      "offset": "+$08",
+      "size": 2,
+      "meaning": "Integer Y above fraction +$07. Only the integer bytes are clamped on reversal.",
+      "refs": [
+        "80CFF7",
+        "02E119",
+        "02E20E",
+        "02E212",
+        "02E230",
+        "02E234",
+        "02E24D"
+      ]
+    },
+    {
+      "base": "Family zero slot, stride $30",
+      "offset": "+$0A",
+      "size": 1,
+      "meaning": "Local selector $17 of the $F59A pool.",
+      "refs": [
+        "80D001"
+      ]
+    },
+    {
+      "base": "Family zero slot, stride $30",
+      "offset": "+$0B",
+      "size": 1,
+      "meaning": "Even byte offset zero, two, four or six. Bit 1 selects the starting arc. Divide by two only for the acceleration table.",
+      "refs": [
+        "02E128",
+        "02E157",
+        "02E1E6",
+        "02E1EF",
+        "02E214",
+        "02E236"
+      ]
+    },
+    {
+      "base": "Family zero slot, stride $30",
+      "offset": "+$0E",
+      "size": 1,
+      "meaning": "Activity flag whose high bit is cleared at dispatch and tested during restricted updates.",
+      "refs": [
+        "80CFFF",
+        "80CFD6",
+        "00DB62"
+      ]
+    },
+    {
+      "base": "Family zero slot, stride $30",
+      "offset": "+$10",
+      "size": 1,
+      "meaning": "Record selector $93.",
+      "refs": [
+        "02E110"
+      ]
+    },
+    {
+      "base": "Family zero slot, stride $30",
+      "offset": "+$11",
+      "size": 1,
+      "meaning": "Initial flag byte from $7F:8393.",
+      "refs": [
+        "02E108"
+      ]
+    },
+    {
+      "base": "Family zero slot, stride $30",
+      "offset": "+$12",
+      "size": 1,
+      "meaning": "Set to four before entering the common finishing path.",
+      "refs": [
+        "02E10C"
+      ]
+    },
+    {
+      "base": "Family zero slot, stride $30",
+      "offset": "+$16",
+      "size": 1,
+      "meaning": "Sequence group $8C for the initialization request.",
+      "refs": [
+        "02E133"
+      ]
+    },
+    {
+      "base": "Family zero slot, stride $30",
+      "offset": "+$18",
+      "size": 1,
+      "meaning": "Initial state copied from $7F:8293.",
+      "refs": [
+        "02E102"
+      ]
+    },
+    {
+      "base": "Family zero slot, stride $30",
+      "offset": "+$1A",
+      "size": 2,
+      "meaning": "Signed horizontal speed in 8.8 pixels per movement update, -1 until target equality, then zero.",
+      "refs": [
+        "02E120",
+        "02E168",
+        "02E16A"
+      ]
+    },
+    {
+      "base": "Family zero slot, stride $30",
+      "offset": "+$1C",
+      "size": 2,
+      "meaning": "Signed 8.8 vertical speed subtracted from position, reset on release.",
+      "refs": [
+        "02E122",
+        "02E1EB",
+        "02E201",
+        "02E21D",
+        "02E23B",
+        "02E1BF"
+      ]
+    },
+    {
+      "base": "Family zero slot, stride $30",
+      "offset": "+$1E",
+      "size": 1,
+      "meaning": "Unsigned vertical acceleration in 1/256 pixel units per update squared. Changes from four or eight to $40 on release.",
+      "refs": [
+        "02E12F",
+        "02E1C5"
+      ]
+    },
+    {
+      "base": "Family zero slot, stride $30",
+      "offset": "+$20",
+      "size": 2,
+      "meaning": "Collision descriptor pointer $E714 relative to the active data bank.",
+      "refs": [
+        "02E117"
+      ]
+    },
+    {
+      "base": "Family zero slot, stride $30",
+      "offset": "+$22",
+      "size": 4,
+      "meaning": "Previous integer X and Y used to carry the player.",
+      "refs": [
+        "80CFF5",
+        "80CFF9",
+        "08CD34",
+        "08CD40"
+      ]
+    },
+    {
+      "base": "Family zero slot, stride $30",
+      "offset": "+$26",
+      "size": 2,
+      "meaning": "Initial integer Y baseline retained across both arcs.",
+      "refs": [
+        "02E11B",
+        "02E20C",
+        "02E22E"
+      ]
+    },
+    {
+      "base": "Family zero slot, stride $30",
+      "offset": "+$2C",
+      "size": 1,
+      "meaning": "Contact mask seeded with $80. Negative vertical separation sets bit zero. Only bits zero through six trigger player displacement.",
+      "refs": [
+        "02E13D",
+        "02E14B",
+        "02E185",
+        "02E194"
+      ]
+    },
+    {
+      "base": "Data bank $06",
+      "offset": "$E71E",
+      "size": 8,
+      "meaning": "Four little-endian target X words $0AA0, $0AC0, $0AE0, $0B00.",
+      "refs": [
+        "02E15B"
+      ]
+    },
+    {
+      "base": "Data bank $06",
+      "offset": "$E726",
+      "size": 8,
+      "meaning": "Four initial 8.8 magnitudes $016C, $016C, $0204, $0204.",
+      "refs": [
+        "02E1E8",
+        "02E216",
+        "02E238"
+      ]
+    },
+    {
+      "base": "Data bank $06",
+      "offset": "$E72E",
+      "size": 4,
+      "meaning": "Four acceleration bytes four, four, eight and eight.",
+      "refs": [
+        "02E12C"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$1F28",
+      "size": 1,
+      "meaning": "Pass selector rechecked after processing each candidate.",
+      "refs": [
+        "80CFB0",
+        "80CFDE"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$1E6E",
+      "size": 4,
+      "meaning": "Requested horizontal camera minimum and maximum forced to $0A80 only when the middle-phase contact mask has a low bit set.",
+      "refs": [
+        "02E1A3",
+        "02E1A6"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$09DD",
+      "size": 2,
+      "meaning": "Player integer X adjusted by the platform's delta.",
+      "refs": [
+        "08CD37",
+        "08CD3A"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$09E0",
+      "size": 2,
+      "meaning": "Player integer Y adjusted by the platform's delta.",
+      "refs": [
+        "08CD43",
+        "08CD46"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$0A04",
+      "size": 1,
+      "meaning": "Overlap flag bits 7 and 6 updated by the independent contact helper.",
+      "refs": [
+        "08D65F",
+        "08D664",
+        "08D66E"
+      ]
+    },
+    {
+      "base": "WRAM $7F",
+      "offset": "$CD90",
+      "size": 2,
+      "meaning": "Shared parent X. Release when the subtraction of 56 and support X has bit 15 set.",
+      "refs": [
+        "03D175",
+        "03D26F",
+        "02E1AD"
+      ]
+    },
+    {
+      "base": "WRAM $7F",
+      "offset": "$CD94",
+      "size": 1,
+      "meaning": "Setup clears this mode. Creator writes one after moving. Companion writes two to enable the arcs.",
+      "refs": [
+        "03D13D",
+        "03D289",
+        "02CD68",
+        "02E1D8"
+      ]
+    },
+    {
+      "base": "WRAM $7F",
+      "offset": "$CD9E",
+      "size": 1,
+      "meaning": "Companion's complete +$27 byte. Zero forces active oscillators to the hold state.",
+      "refs": [
+        "02CC95",
+        "02E179"
+      ]
+    },
+    {
+      "base": "Data bank $06",
+      "offset": "$DB90",
+      "size": 8,
+      "meaning": "Starting integer X words $0B20, $0B40, $0B60, $0B80.",
+      "refs": [
+        "03D1AA"
+      ]
+    }
+  ],
+  "pointers": [
+    {
+      "at": "80F5C8",
+      "width": 2,
+      "bank": "80",
+      "target": "80F63F",
+      "use": "80D005",
+      "meaning": "Word at $F59A plus twice selector $17 points inside bank $80."
+    },
+    {
+      "at": "80F640",
+      "width": 3,
+      "bank": "02",
+      "target": "02E0E5",
+      "use": "80F63F",
+      "meaning": "Long operand linking this bridge to its handler."
+    },
+    {
+      "at": "02E0EB",
+      "width": 2,
+      "bank": "02",
+      "target": "02E0F1",
+      "use": "02E0E7",
+      "meaning": "Offset $00 selects approach."
+    },
+    {
+      "at": "02E0ED",
+      "width": 2,
+      "bank": "02",
+      "target": "02E175",
+      "use": "02E0E7",
+      "meaning": "Offset $02 selects oscillation and release."
+    },
+    {
+      "at": "02E0EF",
+      "width": 2,
+      "bank": "02",
+      "target": "02E247",
+      "use": "02E0E7",
+      "meaning": "Offset $04 selects fall and cleanup."
+    },
+    {
+      "at": "02E0F6",
+      "width": 2,
+      "bank": "02",
+      "target": "02E0FA",
+      "use": "02E0F3",
+      "meaning": "Offset $00 selects initialization."
+    },
+    {
+      "at": "02E0F8",
+      "width": 2,
+      "bank": "02",
+      "target": "02E13B",
+      "use": "02E0F3",
+      "meaning": "Offset $02 selects approach update."
+    },
+    {
+      "at": "02E1D0",
+      "width": 2,
+      "bank": "02",
+      "target": "02E1D8",
+      "use": "02E191",
+      "meaning": "Offset $00 selects shared mode check."
+    },
+    {
+      "at": "02E1D2",
+      "width": 2,
+      "bank": "02",
+      "target": "02E206",
+      "use": "02E191",
+      "meaning": "Offset $02 selects first arc."
+    },
+    {
+      "at": "02E1D4",
+      "width": 2,
+      "bank": "02",
+      "target": "02E228",
+      "use": "02E191",
+      "meaning": "Offset $04 selects second arc."
+    },
+    {
+      "at": "02E1D6",
+      "width": 2,
+      "bank": "02",
+      "target": "02E246",
+      "use": "02E191",
+      "meaning": "Offset $06 selects hold."
+    },
+    {
+      "at": "03D199",
+      "width": 3,
+      "bank": "00",
+      "target": "00DA7D",
+      "use": "03D198",
+      "meaning": "The creator explicitly allocates from the family zero pool, unlike the same numeric ID at $08:F563 and $08:F5A0 using $00DB1C."
+    },
+    {
+      "at": "80FE37",
+      "width": 3,
+      "bank": "03",
+      "target": "03D0CE",
+      "use": "80FE36",
+      "meaning": "Long operand calling the stage $0A type 3 parent."
+    },
+    {
+      "at": "80FE41",
+      "width": 3,
+      "bank": "02",
+      "target": "02CC84",
+      "use": "80FE40",
+      "meaning": "Long operand for the companion actor."
+    },
+    {
+      "at": "03D0D4",
+      "width": 2,
+      "bank": "03",
+      "target": "03D0DC",
+      "use": "03D0D0",
+      "meaning": "First parent parameter word for subtype zero."
+    },
+    {
+      "at": "03D0E1",
+      "width": 2,
+      "bank": "03",
+      "target": "03D0E7",
+      "use": "03D0DE",
+      "meaning": "Initial parent lifecycle word."
+    },
+    {
+      "at": "03D0EE",
+      "width": 2,
+      "bank": "03",
+      "target": "03D114",
+      "use": "03D0E9",
+      "meaning": "Parent setup substate two."
+    },
+    {
+      "at": "02CC8A",
+      "width": 2,
+      "bank": "02",
+      "target": "02CC8E",
+      "use": "02CC86",
+      "meaning": "Companion parameter zero selects the status publisher."
+    },
+    {
+      "at": "02E148",
+      "width": 3,
+      "bank": "00",
+      "target": "00D9AF",
+      "use": "02E147",
+      "meaning": "Position integration with unmodified speed, PHP and PLP preserve widths."
+    },
+    {
+      "at": "02E207",
+      "width": 3,
+      "bank": "00",
+      "target": "00D98D",
+      "use": "02E206",
+      "meaning": "Subtract acceleration and integrate for state two and release."
+    },
+    {
+      "at": "02E229",
+      "width": 3,
+      "bank": "00",
+      "target": "00D9A0",
+      "use": "02E228",
+      "meaning": "Add acceleration and integrate for state four."
+    },
+    {
+      "at": "02E144",
+      "width": 3,
+      "bank": "08",
+      "target": "08D651",
+      "use": "02E143",
+      "meaning": "Update player overlap bits independently of standing contact."
+    },
+    {
+      "at": "02E152",
+      "width": 3,
+      "bank": "08",
+      "target": "08CD2E",
+      "use": "02E151",
+      "meaning": "Transfer the integer movement to a supported player."
+    },
+    {
+      "at": "02E25B",
+      "width": 3,
+      "bank": "00",
+      "target": "00DB5C",
+      "use": "02E25A",
+      "meaning": "Clear the record after requesting the terminal effect."
+    },
+    {
+      "at": "80FC50",
+      "width": 2,
+      "bank": "80",
+      "target": "80FE36",
+      "use": "80D225",
+      "meaning": "Actor $61 creator word."
+    },
+    {
+      "at": "80FC54",
+      "width": 2,
+      "bank": "80",
+      "target": "80FE40",
+      "use": "80D225",
+      "meaning": "Actor $63 companion word."
+    },
+    {
+      "at": "03D0EC",
+      "width": 2,
+      "bank": "03",
+      "target": "03D0F4",
+      "use": "03D0E9",
+      "meaning": "Initial setup request."
+    },
+    {
+      "at": "03D0F0",
+      "width": 2,
+      "bank": "03",
+      "target": "03D240",
+      "use": "03D0E9",
+      "meaning": "Wait on the new camera limit."
+    },
+    {
+      "at": "03D0F2",
+      "width": 2,
+      "bank": "03",
+      "target": "03D263",
+      "use": "03D0E9",
+      "meaning": "Timed parent movement."
+    }
+  ]
+}

@@ -1,0 +1,2005 @@
+{
+  "id": "x2-pool-f90d-08",
+  "game": "X2",
+  "title": "Normal Bubble Splash shot lifecycle and slot mask",
+  "summary": "X2 weapon ID $08 is the uncharged Bubble Splash shot. The weapon dispatcher selects it from nine player weapon slots. A separate seven-bit occupancy mask assigns a per-shot index. Six primary offsets cover setup, motion, forced burst, burst animation and cleanup. This ID is local to the weapon directory and has no stage-placement family.",
+  "sources": [
+    "docs/parity/x2-bubble-splash/README.md",
+    "XSharp/Engine/NativeBubbleSplash.cs",
+    "docs/parity/native-code/x2/x2-weapon-slots.md",
+    "docs/parity/native-code/x2/x2-service-08c690.md",
+    "XSharp/Engine/Entities/Weapons/X2BubbleSplashWeapon.cs",
+    "docs/parity/native-code/x2/x2-bubble-splash-orbit.md",
+    "XSharp.Tests/BubbleSplashTests.cs",
+    "XSharp/Engine/Players/X2BubbleProgram.cs"
+  ],
+  "blocks": [
+    {
+      "at": "80D0A0",
+      "m": 8,
+      "x": 8,
+      "count": 16,
+      "role": "Scan the active player weapon records.",
+      "notes": {
+        "80D0A2": "Start at $10D8. These $40-byte records are separate from stage placements.",
+        "80D0A6": "Each iteration selects byte widths before testing the active byte.",
+        "80D0AC": "The ordinary pass snapshots the preceding position before dispatch.",
+        "80D0B2": "A changed $1F25 can switch to the alternate loop before the next record.",
+        "80D0BD": "The end at $1318 is exclusive. Nine slots are scanned."
+      }
+    },
+    {
+      "at": "80D0C2",
+      "m": 8,
+      "x": 8,
+      "count": 9,
+      "role": "Use the restricted weapon pass.",
+      "notes": {
+        "80D0CC": "A zero activation byte skips the slot.",
+        "80D0CE": "A positive activation byte bypasses the controller.",
+        "80D0D0": "A negative activation byte dispatches without the ordinary coordinate snapshots."
+      }
+    },
+    {
+      "at": "80D0D5",
+      "m": 8,
+      "x": 8,
+      "count": 12,
+      "role": "Optionally draw a retained weapon and advance the restricted scan.",
+      "notes": {
+        "80D0D7": "For a positive activation byte only previous visibility bit 7 enables drawing.",
+        "80D0E0": "A cleared gate returns to the ordinary advance.",
+        "80D0EB": "The alternate loop covers the same nine pages."
+      }
+    },
+    {
+      "at": "80D0F0",
+      "m": 8,
+      "x": 8,
+      "count": 12,
+      "role": "Resolve the weapon-local ID through the bank $80 mirror.",
+      "notes": {
+        "80D0F0": "Save integer X and Y to +$22 and +$24 on the normal path.",
+        "80D0FA": "The normal path arrives with M16 and the alternate path already has M8. Both have byte indices.",
+        "80D0FE": "Clear bit 7 of visibility before running the controller.",
+        "80D104": "Double ID $08 once. The near word at $F90D + $10 selects $F981 in the executing program bank."
+      }
+    },
+    {
+      "at": "80F981",
+      "m": 8,
+      "x": 8,
+      "count": 2,
+      "role": "Call the normal Bubble Splash routine and return to the weapon loop.",
+      "notes": {
+        "80F981": "The encoded long target is in bank $01 regardless of the $00 or $80 directory mirror.",
+        "80F985": "The handler and its tail services return long here. RTS then uses the near caller stack."
+      }
+    },
+    {
+      "at": "018FDB",
+      "m": 8,
+      "x": 8,
+      "count": 2,
+      "role": "Select the shot routine by even phase offset.",
+      "notes": {
+        "018FDB": "M8/X8 from the weapon pass. No local bounds check on +$01.",
+        "018FDD": "The primary directory contains six word entries, including a shared destination for two phases."
+      }
+    },
+    {
+      "at": "018FEC",
+      "m": 8,
+      "x": 8,
+      "count": 7,
+      "role": "Reject an exact full normal-shot mask.",
+      "notes": {
+        "018FEF": "Compare the entire byte to $FE. Bits one through seven are used for bubbles. The search itself skips bit zero.",
+        "018FF3": "Clear this shot mask so a later cleanup cannot free another bubble.",
+        "018FF7": "Set phase ten and return. No movement, random draw or immediate slot release."
+      }
+    },
+    {
+      "at": "018FFA",
+      "m": 8,
+      "x": 8,
+      "count": 18,
+      "role": "Claim the lowest unused bubble index and compute the shot origin.",
+      "notes": {
+        "019002": "Clear the weapon collision gate.",
+        "019004": "Returns a one-based index in Y and the corresponding single bit in scratch $0000.",
+        "019009": "Store twice the one-based index. This value can be 2 through 14 in the ordinary case.",
+        "019010": "Claim the selected bit while retaining the other active indices.",
+        "019013": "Choose queue offset zero.",
+        "018FFC": "Select phase two, leaving the already cleared substate for the next update.",
+        "01900E": "Keep a local mask for cleanup before the muzzle helper reuses scratch.",
+        "01901C": "Retain player attribute bits $70 and set $06. Bit $40 supplies the sign convention for X.",
+        "01901E": "The shared muzzle routine uses +$3C as a byte offset. It writes the integer position without initializing fractions."
+      }
+    },
+    {
+      "at": "019022",
+      "m": 8,
+      "x": 8,
+      "count": 46,
+      "role": "Compute signed velocity and consume three random draws in order.",
+      "notes": {
+        "019024": "Clear the word at +$29.",
+        "019033": "Swap the bytes of the absolute difference before logical division by two. For travel below 256 pixels this contributes 128 subpixels of speed per pixel.",
+        "019037": "First RNG call returns with M16. Only its low byte is added to $0100 plus the travel contribution.",
+        "019045": "The word BIT tests bit 6 of +$11 via V. Negate if that bit is clear.",
+        "019054": "Word $000C gives upward acceleration 12 and horizontal reduction zero.",
+        "019059": "Use the four-byte centered descriptor at DB:$B6AE, half extents seven by seven.",
+        "019062": "Second random result supplies the duration nibble.",
+        "019071": "Third random result supplies an index into 16 bytes of selector choices.",
+        "019078": "Values two through eight appear twice each. Nine and ten occur once each.",
+        "019083": "Submit a pending pose change. The service saves and restores processor status.",
+        "019087": "Tail draw. Leaving the inner draw window alone does not free this weapon.",
+        "01902A": "Use the wrapped word difference between the prior player X at $09FA and current X at $09DD. Negate negative results.",
+        "01904D": "Save signed 8.8 X speed. Y speed begins at zero.",
+        "01905E": "Set the transfer directory word used by $08:C9B8. The consumer supplies bank $05.",
+        "01906B": "Store a countdown from 6 through 21, consumed only in the final flight substate.",
+        "01906F": "Selector family $44.",
+        "01907B": "Keep the selected expansion code for both expansion and burst.",
+        "01907F": "Begin on selector one independently of the random choice."
+      }
+    },
+    {
+      "at": "01908B",
+      "m": 8,
+      "x": 8,
+      "count": 5,
+      "role": "Run a single flight substate after selecting acceleration.",
+      "notes": {
+        "019090": "Use +$02 directly as a byte offset. Changes inside the called substate apply at the next dispatch.",
+        "019093": "Process pending pose data even if the substate just scheduled a burst.",
+        "019097": "Return via the inner draw service.",
+        "01908B": "Sample at the shot position before any movement on this update."
+      }
+    },
+    {
+      "at": "0190A3",
+      "m": 8,
+      "x": 8,
+      "count": 5,
+      "role": "Restart the initial pose on the first flight update.",
+      "notes": {
+        "0190A5": "Select substate two.",
+        "0190A9": "Restart selector one and return without motion."
+      }
+    },
+    {
+      "at": "0190AE",
+      "m": 8,
+      "x": 8,
+      "count": 9,
+      "role": "Advance horizontally until the first end marker.",
+      "notes": {
+        "0190B0": "Bit 7 clear skips the selector change.",
+        "0190B8": "When the bit is set, install the stored selector and change the substate to four.",
+        "0190BC": "Advance the pose even on the selector-change update.",
+        "0190C0": "Apply horizontal motion only, including the transition update. The helper restores incoming status."
+      }
+    },
+    {
+      "at": "0190C5",
+      "m": 8,
+      "x": 8,
+      "count": 7,
+      "role": "Run the expanding phase with accelerated motion.",
+      "notes": {
+        "0190C7": "A set frame bit 7 selects substate six.",
+        "0190CD": "Advance the pose one more time before moving.",
+        "0190D1": "The velocity helper adds upward acceleration and applies both components. Counting starts on a later dispatch."
+      }
+    },
+    {
+      "at": "0190D6",
+      "m": 8,
+      "x": 8,
+      "count": 7,
+      "role": "Count the final accelerated updates.",
+      "notes": {
+        "0190D6": "Predecrement one byte. Initialization excludes zero.",
+        "0190DC": "At zero set phase eight, substate zero. The burst initializer runs on the next weapon update.",
+        "0190E0": "Movement still occurs on expiry. There is no separate pose step in this substate."
+      }
+    },
+    {
+      "at": "0190E5",
+      "m": 8,
+      "x": 8,
+      "count": 3,
+      "role": "Translate either forced phase into an immediate burst.",
+      "notes": {
+        "0190E7": "Both four and six set eight.",
+        "0190E9": "Clear the substate and fall through immediately. The remaining countdown is untouched."
+      }
+    },
+    {
+      "at": "0190EB",
+      "m": 8,
+      "x": 8,
+      "count": 4,
+      "role": "Dispatch the burst substate and finish with drawing.",
+      "notes": {
+        "0190ED": "Two near entries select burst setup or its completion test.",
+        "0190F0": "This still runs on the frame scheduling cleanup."
+      }
+    },
+    {
+      "at": "0190FC",
+      "m": 8,
+      "x": 8,
+      "count": 11,
+      "role": "Start the burst and optionally request vapor.",
+      "notes": {
+        "019102": "Issue command $41 once.",
+        "019108": "For expansion selectors 2..10 the burst table repeats 13, 11, 12 in decimal.",
+        "019111": "An expired timer suppresses the vapor request. A forced burst with a positive countdown attempts one allocation.",
+        "019113": "The secondary effect uses an independent pool and does not retain the shot.",
+        "0190FE": "Set substate two before making the one-time requests.",
+        "01910B": "Install the burst selector without stepping it here."
+      }
+    },
+    {
+      "at": "019117",
+      "m": 8,
+      "x": 8,
+      "count": 6,
+      "role": "Wait for the burst end marker.",
+      "notes": {
+        "019119": "Check bit 7 before advancing the pose.",
+        "01911D": "Set phase ten. The shot still owns its mask bit during this update.",
+        "01911F": "Advance once more and return through the burst caller."
+      }
+    },
+    {
+      "at": "019124",
+      "m": 8,
+      "x": 8,
+      "count": 4,
+      "role": "Release the bubble bit and the weapon record.",
+      "notes": {
+        "019124": "Decrement the player weapon count, including the deferred full-mask case.",
+        "019129": "Clear only the bit in +$38. A zero mask leaves shared occupancy unchanged.",
+        "01912C": "The generic release clears words at +$00, +$02, +$0E and +$2C. No placement link is followed."
+      }
+    },
+    {
+      "at": "019130",
+      "m": 8,
+      "x": 8,
+      "count": 1,
+      "role": "Attempt to allocate a small vapor slot.",
+      "notes": {
+        "019130": "Search 40 slots in ascending order from $1818 by $20. The allocator returns M8/X16 and Z set on success."
+      }
+    },
+    {
+      "at": "019134",
+      "m": 8,
+      "x": 16,
+      "count": 14,
+      "role": "Configure an independent small effect on success.",
+      "notes": {
+        "019134": "Failure goes directly to SEP. There is no random draw, retry or change to the parent burst.",
+        "019143": "Copy the parent attribute byte.",
+        "019152": "Success reaches SEP with M16/X16, failure with M8/X16. Both return M8/X8.",
+        "01913B": "Set small ID $31 and clear its subtype.",
+        "01914A": "Copy integer Y and then X. Leave the previous fraction bytes in that slot."
+      }
+    },
+    {
+      "at": "019155",
+      "m": 8,
+      "x": 8,
+      "count": 13,
+      "role": "Find the first unused bit above bit zero.",
+      "notes": {
+        "019161": "Discard bit zero once.",
+        "019164": "Shift each candidate bit into carry.",
+        "019165": "Carry clear retains the first free bit. Otherwise double the scratch mask and increment the index.",
+        "01915B": "Begin at mask $02.",
+        "01916B": "No independent upper bound inside the loop. Normal full-mask rejection occurs in the caller."
+      }
+    },
+    {
+      "at": "01916D",
+      "m": 8,
+      "x": 8,
+      "count": 1,
+      "role": "Restore processor status after the bit search.",
+      "notes": {
+        "01916D": "PLP restores the entry widths without changing Y."
+      }
+    },
+    {
+      "at": "01916E",
+      "m": 8,
+      "x": 8,
+      "count": 2,
+      "role": "Restore saved X and return the index in Y.",
+      "notes": {
+        "01916E": "The normal shot caller uses M8/X8."
+      }
+    },
+    {
+      "at": "019170",
+      "m": 8,
+      "x": 8,
+      "count": 8,
+      "role": "Select per-update acceleration by collision material.",
+      "notes": {
+        "019172": "Default to 12 subpixels per update squared.",
+        "019174": "Read the current material before integrating movement.",
+        "01917A": "Only material $0D replaces the default.",
+        "01917E": "Use 64 in that case. The high byte at +$1F is unchanged."
+      }
+    },
+    {
+      "at": "01892B",
+      "m": 8,
+      "x": 8,
+      "count": 24,
+      "role": "Compute the launch coordinates from the muzzle pair.",
+      "notes": {
+        "018930": "Zero-extend the horizontal magnitude in scratch.",
+        "018949": "The sign decision uses bit 6 of +$11 in a word BIT instruction.",
+        "018955": "Write only the integer X. The fractional bytes belong to this weapon slot.",
+        "01892B": "The weapon slot supplies a byte offset in +$3C for the shared table in DB=$06.",
+        "01893F": "Sign-extend the second byte, a vertical displacement.",
+        "01895E": "Add the signed Y offset to the player and restore M8 with X8 unchanged."
+      }
+    },
+    {
+      "at": "00D957",
+      "m": 8,
+      "x": 8,
+      "count": 15,
+      "role": "Accelerate before advancing both coordinates.",
+      "notes": {
+        "00D960": "Add unsigned +$1E to the word velocity at +$1C.",
+        "00D96A": "The two complement operations compute +$1A minus the byte at +$1F. Here that byte is zero.",
+        "00D972": "Continue directly into the shared two-axis integration path without another PHP."
+      }
+    },
+    {
+      "at": "00D9B0",
+      "m": 16,
+      "x": 8,
+      "count": 25,
+      "role": "Update 24-bit positions using signed 8.8 speeds.",
+      "notes": {
+        "00D9B4": "Add signed X velocity to the fraction and low integer byte.",
+        "00D9C1": "Add the sign extension and carry to the high byte.",
+        "00D9CA": "Subtract Y velocity. Positive acceleration produces upward movement.",
+        "00D9DC": "Propagate the borrow and velocity sign to the high byte.",
+        "00D9E1": "Restore the status saved at $00:D957."
+      }
+    },
+    {
+      "at": "00D9E2",
+      "m": 8,
+      "x": 8,
+      "count": 1,
+      "role": "Return with caller status.",
+      "notes": {
+        "00D9E2": "The normal bubble paths enter and return M8/X8."
+      }
+    },
+    {
+      "at": "00DB67",
+      "m": 8,
+      "x": 8,
+      "count": 7,
+      "role": "Clear the generic weapon record.",
+      "notes": {
+        "00DB69": "Word clears cover +$00..+$03, +$0E..+$0F and +$2C..+$2D.",
+        "00DB71": "Return M8. The next weapon loop iteration resets the index width."
+      }
+    },
+    {
+      "at": "00D018",
+      "m": 8,
+      "x": 8,
+      "count": 4,
+      "role": "Confirm the independent effect dispatch.",
+      "notes": {
+        "00D018": "D points at a $20-byte slot in the $1818 pool. The normal pass set M8/X8 at $00:D00E.",
+        "00D01C": "Double ID $31 to reach the word at $00:F6B5."
+      }
+    },
+    {
+      "at": "00F7CC",
+      "m": 8,
+      "x": 8,
+      "count": 2,
+      "role": "Call the vapor controller.",
+      "notes": {
+        "00F7CC": "This controller owns a different direct page from the incoming weapon."
+      }
+    },
+    {
+      "at": "01F177",
+      "m": 8,
+      "x": 8,
+      "count": 22,
+      "role": "Initialize the vapor requested by a premature burst.",
+      "notes": {
+        "01F179": "A nonzero phase moves to the active test.",
+        "01F17B": "Increment the phase and clear the copied slot metadata at +$18.",
+        "01F185": "Keep inherited attribute bits $70 and set bit 2.",
+        "01F18B": "Zero both speeds.",
+        "01F194": "The bubble passes subtype zero, so use $0010 upward acceleration. The nonzero variant would use $0008.",
+        "01F1A3": "Set the selector from the subtype and return through the pose service without movement."
+      }
+    },
+    {
+      "at": "01F1A7",
+      "m": 8,
+      "x": 8,
+      "count": 3,
+      "role": "Release the vapor on the terminal frame.",
+      "notes": {
+        "01F1A9": "When bit 7 of +$0F is clear the effect advances. A set bit instead clears this small slot.",
+        "01F1AB": "Local release has no weapon occupancy side effects."
+      }
+    },
+    {
+      "at": "01F1AF",
+      "m": 8,
+      "x": 8,
+      "count": 3,
+      "role": "Advance and lift the effect.",
+      "notes": {
+        "01F1AF": "Advance the pose, then move using the same accelerated helper as the parent.",
+        "01F1B7": "No link back to the weapon is read or cleared."
+      }
+    },
+    {
+      "at": "00DB02",
+      "m": 8,
+      "x": 8,
+      "count": 13,
+      "role": "Choose a free weapon record before consuming energy.",
+      "notes": {
+        "00DB04": "Scan $10D8 through $12D8 by $40.",
+        "00DB0A": "A zero leading word qualifies. Success returns Z set with X16 still pointing at the record.",
+        "00DB19": "Failure sets A=1 with Z clear and X16 at the end of the nine records."
+      }
+    },
+    {
+      "at": "00DAFF",
+      "m": 16,
+      "x": 16,
+      "count": 2,
+      "role": "Report a successful header search.",
+      "notes": {
+        "00DAFF": "Set M8 and Z without narrowing the index registers."
+      }
+    },
+    {
+      "at": "08B837",
+      "m": 8,
+      "x": 16,
+      "count": 16,
+      "role": "Pass ordinary weapon selection $04 through the shared eligibility checks.",
+      "notes": {
+        "08B839": "Zero and one request codes bypass the extra test.",
+        "08B845": "The Bubble Splash selection can continue even for another nonzero request code.",
+        "08B853": "Return zero for the rejected path."
+      }
+    },
+    {
+      "at": "08B856",
+      "m": 8,
+      "x": 16,
+      "count": 24,
+      "role": "Preserve the candidate in Y while resolving the attack code.",
+      "notes": {
+        "08B85A": "Selection four bypasses the separate selection-two restriction.",
+        "08B862": "X is a 16-bit candidate slot from the allocator.",
+        "08B86A": "First write a provisional ID. Nonzero special-weapon selections replace it after the energy checks.",
+        "08B87E": "Clear the candidate queue offset by Y.",
+        "08B883": "Selection $04 takes the shared word-debit path."
+      }
+    },
+    {
+      "at": "08B888",
+      "m": 8,
+      "x": 16,
+      "count": 19,
+      "role": "Apply base cost and require a nonzero whole energy count.",
+      "notes": {
+        "08B88A": "Load the word selection index. Ordinary Bubble Splash uses $0004.",
+        "08B88C": "The base word at $06:AF2C is 32 in units of 1/256.",
+        "08B89D": "Both low equipment bits in mask $05 are required for half base cost.",
+        "08B8A6": "The whole-count mask is $3F00. A fractional remainder alone cannot admit a new shot.",
+        "08B8AE": "Selection four bypasses the separate selector-$12 threshold.",
+        "08B8B8": "Return through SEP retaining the failure flag."
+      }
+    },
+    {
+      "at": "08B902",
+      "m": 16,
+      "x": 16,
+      "count": 16,
+      "role": "Translate the energy-approved player selection to a weapon ID.",
+      "notes": {
+        "08B906": "Selection $04 becomes ordinal two. An extra 11 is added for the charged row.",
+        "08B90C": "DB=$06. Row zero reads $06:AF63 and returns $08. The charged row reads $06:AF6E and returns $11, dispatched elsewhere.",
+        "08B913": "An ordinary $08 goes to the candidate write. The special result $20 instead counts an action here without taking this candidate."
+      }
+    },
+    {
+      "at": "08B923",
+      "m": 8,
+      "x": 16,
+      "count": 6,
+      "role": "Install the selected ID in the weapon record.",
+      "notes": {
+        "08B923": "Write ID $08 to candidate +$0A for a normal Bubble Splash shot.",
+        "08B926": "This scratch clear still indexes by the table ordinal in X. For normal selection four it addresses $0014.",
+        "08B92C": "Restore the candidate address from Y. The nonzero address sets Z clear.",
+        "08B92D": "The shared SEP also accepts early M16 exits. It leaves Z unchanged."
+      }
+    },
+    {
+      "at": "08CB5C",
+      "m": 8,
+      "x": 8,
+      "count": 2,
+      "role": "Read the shot collision material.",
+      "notes": {
+        "08CB5C": "The inner routine returns a byte material after restoring D and X."
+      }
+    },
+    {
+      "at": "08CB60",
+      "m": 8,
+      "x": 8,
+      "count": 10,
+      "role": "Read the original slot as an indexed base under D zero.",
+      "notes": {
+        "08CB63": "Save caller status before widening. The object direct page becomes the 16-bit index in X.",
+        "08CB6D": "Use the ordinary collision path."
+      }
+    },
+    {
+      "at": "08CB76",
+      "m": 8,
+      "x": 16,
+      "count": 42,
+      "role": "Calculate the material probe position and read its classification.",
+      "notes": {
+        "08CB78": "Add the signed X probe offset to the shot integer coordinate.",
+        "08CB8B": "Add the signed Y offset. This shot initialized both offsets to zero.",
+        "08CBB2": "Convert the probe to an index through the terrain service.",
+        "08CBB5": "Take the map word as a lookup offset.",
+        "08CBC4": "Read the selected entry via the runtime pointer assembled from $09C2 and $09C4.",
+        "08CBC9": "Restore saved status. On this path the caller has byte widths."
+      }
+    },
+    {
+      "at": "08CB42",
+      "m": 8,
+      "x": 8,
+      "count": 13,
+      "role": "Update the random state once per draw.",
+      "notes": {
+        "08CB45": "Read the seed word. The low byte of the swapped triple becomes the new high byte.",
+        "08CB54": "Add that byte to the old low byte for the new low byte.",
+        "08CB5A": "Restore caller widths. The first launch draw has M16 and the following two have M8."
+      }
+    },
+    {
+      "at": "08CB5B",
+      "m": 8,
+      "x": 8,
+      "count": 1,
+      "role": "Return the RNG result to the launch code.",
+      "notes": {
+        "08CB5B": "RTL is width independent. Only the low byte is used at all three call sites."
+      }
+    },
+    {
+      "at": "08B8BA",
+      "m": 16,
+      "x": 16,
+      "count": 27,
+      "role": "Commit the base debit and choose the charged row only for request four.",
+      "notes": {
+        "08B8BB": "Subtract the base cost and clamp at zero on a negative result.",
+        "08B8C6": "Set the high status bits and store the result. For selection $04 the resource word is $1FBC.",
+        "08B8C9": "Default to the ordinary weapon-table row.",
+        "08B8D4": "Only a request code of four uses the extra debit and second row. This is separate from the selection value of four.",
+        "08B8D6": "Selection $04 reads a zero extra charge from $06:AF42.",
+        "08B8FF": "The alternative row begins 11 bytes beyond the first."
+      }
+    },
+    {
+      "at": "08CBCA",
+      "m": 8,
+      "x": 8,
+      "count": 3,
+      "role": "Restore shot index and direct page after the material lookup.",
+      "notes": {
+        "08CBCA": "On the bubble path PLP restored byte indices before PLX."
+      }
+    },
+    {
+      "at": "0894D8",
+      "m": 8,
+      "x": 8,
+      "count": 2,
+      "role": "Seed the player repeat countdown.",
+      "notes": {
+        "0894D8": "Initial count four is independent of each shot lifetime."
+      }
+    },
+    {
+      "at": "08C452",
+      "m": 8,
+      "x": 8,
+      "count": 18,
+      "role": "Generate repeated presses while holding the normal attack.",
+      "notes": {
+        "08C456": "Only weapon selection four uses this counter.",
+        "08C45C": "The held mask must include $40. A release preserves the remaining count.",
+        "08C460": "A nonzero +$7D gate pauses the countdown.",
+        "08C466": "Player +$5B equal to one also pauses it.",
+        "08C46A": "A positive remainder generates no new press.",
+        "08C46E": "Reload two on the zero tick.",
+        "08C472": "OR $40 into the pressed-input byte. Admission can still reject that request."
+      }
+    },
+    {
+      "at": "08B6E2",
+      "m": 8,
+      "x": 8,
+      "count": 3,
+      "role": "Reject a request before physical allocation.",
+      "notes": {
+        "08B6E2": "Narrow X and clear the pending request. The energy service has not run here."
+      }
+    },
+    {
+      "at": "08B6E7",
+      "m": 8,
+      "x": 8,
+      "count": 21,
+      "role": "Distinguish player admission, physical slot capacity and bubble occupancy.",
+      "notes": {
+        "08B6E7": "Save the supplied pose offset for a possible muzzle setup.",
+        "08B6EE": "Reject when the active action count reaches the selected limit.",
+        "08B6F3": "A pending $1F1E also blocks admission.",
+        "08B6FD": "Special weapons require player +$A5 bit 2 clear.",
+        "08B70F": "For selection four also require +$7D zero.",
+        "08B711": "Search nine physical weapon records first. The return has M8/X16 and Z indicates availability."
+      }
+    },
+    {
+      "at": "08B715",
+      "m": 8,
+      "x": 16,
+      "count": 60,
+      "role": "Commit an accepted weapon and store the muzzle offset.",
+      "notes": {
+        "08B715": "A full pool skips the energy check.",
+        "08B717": "For a successful ordinary selection the candidate address returns in X and A holds the weapon ID.",
+        "08B71D": "Publish ID plus one, nine for the normal shot.",
+        "08B720": "The helper saves X and restores the word index for later candidate writes.",
+        "08B733": "Nonzero +$3D skips slot activation even after the earlier energy debit.",
+        "08B735": "Increment the player count and then mark the selected weapon record active.",
+        "08B746": "Word Y is zero for selection four.",
+        "08B75B": "The normal shot starts with argument zero, later replaced by a random expansion code.",
+        "08B764": "Read the pose gate at $06:AFDB plus actor ID plus one. The normal shot entry is one.",
+        "08B77D": "Call the local pose helper with X saved on the stack.",
+        "08B78A": "Store the doubled muzzle offset into the shot. The launch helper reads this byte as a byte offset into coordinate pairs.",
+        "08B795": "Every branch here restores X8 and clears the pending request."
+      }
+    },
+    {
+      "at": "00D9E3",
+      "m": 8,
+      "x": 8,
+      "count": 12,
+      "role": "Integrate horizontal motion while the shot is expanding.",
+      "notes": {
+        "00D9E8": "Add the velocity to the low position word.",
+        "00D9F0": "For negative velocity extend with $FF. Positive speed propagates carry only.",
+        "00D9F8": "Restore the caller status."
+      }
+    },
+    {
+      "at": "00D9F9",
+      "m": 8,
+      "x": 8,
+      "count": 1,
+      "role": "Return from the positive X path.",
+      "notes": {
+        "00D9F9": "The shot calls this with byte registers."
+      }
+    },
+    {
+      "at": "00D9FA",
+      "m": 8,
+      "x": 8,
+      "count": 4,
+      "role": "Sign-extend a negative X velocity.",
+      "notes": {
+        "00D9FA": "Add $FF and the saved carry into the high coordinate byte."
+      }
+    },
+    {
+      "at": "00DA01",
+      "m": 8,
+      "x": 8,
+      "count": 1,
+      "role": "Return from the negative X path.",
+      "notes": {
+        "00DA01": "Both paths restore caller flags before RTL."
+      }
+    },
+    {
+      "at": "00D859",
+      "m": 8,
+      "x": 8,
+      "count": 18,
+      "role": "Test the draw window without terminating the shot.",
+      "notes": {
+        "00D865": "The unsigned X difference plus 32 must be below 320.",
+        "00D874": "The Y difference plus 16 must be below 256.",
+        "00D87B": "Clear visibility only. The weapon still runs and retains its mask."
+      }
+    },
+    {
+      "at": "00D87E",
+      "m": 16,
+      "x": 8,
+      "count": 8,
+      "role": "Publish in-window visibility and select the draw queue.",
+      "notes": {
+        "00D882": "The accepted record receives $81 before queue capacity is known.",
+        "00D886": "Use the byte queue offset. The normal shot chose zero.",
+        "00D88C": "Select by even byte offset."
+      }
+    },
+    {
+      "at": "00D8B0",
+      "m": 8,
+      "x": 8,
+      "count": 11,
+      "role": "Append a slot address to the first queue if space remains.",
+      "notes": {
+        "00D8B5": "A count at or above 32 suppresses the append without changing the previously set visibility.",
+        "00D8BC": "The queue holds direct-page words. Both paths return M8/X8."
+      }
+    },
+    {
+      "at": "08BF7D",
+      "m": 8,
+      "x": 8,
+      "count": 5,
+      "role": "Cache the per-selection admission limit.",
+      "notes": {
+        "08BF81": "Read index two for selection four. $06:AF58 supplies a limit of seven.",
+        "08BF84": "Write the player action allowance before the later admission checks."
+      }
+    },
+    {
+      "at": "08BFA9",
+      "m": 8,
+      "x": 8,
+      "count": 2,
+      "role": "Clear occupancy at the end of selection setup.",
+      "notes": {
+        "08BFA9": "The shared scratch mask is reset here independently of any later individual shot release."
+      }
+    },
+    {
+      "at": "08D79A",
+      "m": 8,
+      "x": 8,
+      "count": 18,
+      "role": "Trace how the common receiver can force an early burst.",
+      "notes": {
+        "08D79A": "D now identifies the receiver. The weapon record is addressed through X.",
+        "08D7A2": "Require remaining low-seven-bit HP, receiver +$30 clear and receiver +$0E nonzero.",
+        "08D7B1": "Only occupied weapon records proceed.",
+        "08D7B9": "A nonzero weapon +$30 skips the overlap call. This loop does not test the flight phase.",
+        "08D7C1": "On successful overlap enter the damage table with X holding the weapon address."
+      }
+    },
+    {
+      "at": "08D7C4",
+      "m": 8,
+      "x": 16,
+      "count": 9,
+      "role": "Advance the receiver search or return no hit.",
+      "notes": {
+        "08D7CE": "The end at $1318 is exclusive.",
+        "08D7D0": "An early receiver gate can also reach this SEP directly. Both paths return byte widths."
+      }
+    },
+    {
+      "at": "08DA9B",
+      "m": 8,
+      "x": 16,
+      "count": 33,
+      "role": "Resolve the receiver row and normal bubble column.",
+      "notes": {
+        "08DA9D": "Remember the colliding weapon slot. The low byte of its ID selects the damage column.",
+        "08DAAC": "ID $08 skips the ID $07 backlink write. This preserves the local bubble mask at +$38.",
+        "08DAB9": "Read a word displacement relative to $06:F3A4 at twice receiver +$28. Then add the weapon column.",
+        "08DAC9": "Publish the weapon ID in $1F2F.",
+        "08DAD4": "Column $08 gives $80 on receiver row zero and two on row one. These exercise different phase writes.",
+        "08DAD7": "A nonnegative table value selects ordinary damage.",
+        "08DADF": "Use a negative entry with the high bit stripped as an even response offset. For $80 this is zero."
+      }
+    },
+    {
+      "at": "08DAE7",
+      "m": 8,
+      "x": 16,
+      "count": 27,
+      "role": "Distinguish a surviving hit from depletion.",
+      "notes": {
+        "08DAE7": "A zero result changes scratch. Normal ID $08 skips the special handling for $19 and $1A.",
+        "08DB02": "Subtract the unsigned damage byte from the masked receiver HP.",
+        "08DB05": "Zero or negative branches to depletion.",
+        "08DB13": "A surviving ordinary hit sets weapon phase eight and clears both substate bytes.",
+        "08DB23": "ID $08 is not exempt. Increment its +$30 collision gate before the next pass."
+      }
+    },
+    {
+      "at": "08DB28",
+      "m": 8,
+      "x": 16,
+      "count": 15,
+      "role": "Write forced phase six on a lethal hit.",
+      "notes": {
+        "08DB31": "The weapon will reset its burst substate at $01:90E5. This path bypasses the increment at $08:DB23.",
+        "08DB36": "Set the transient hit bit in the receiver HP.",
+        "08DB40": "Use relative X instead of velocity when weapon horizontal speed is zero."
+      }
+    },
+    {
+      "at": "08DB4B",
+      "m": 8,
+      "x": 16,
+      "count": 4,
+      "role": "Resolve side from relative X for a stationary weapon.",
+      "notes": {
+        "08DB4B": "Compare the current weapon and receiver positions."
+      }
+    },
+    {
+      "at": "08DB54",
+      "m": 8,
+      "x": 16,
+      "count": 18,
+      "role": "Return the receiver response and store contact coordinates.",
+      "notes": {
+        "08DB5D": "Preserve the weapon slot while the contact helper writes scratch coordinates.",
+        "08DB67": "Write the two contact words to weapon +$33 and +$35. The separate timer and mask remain intact.",
+        "08DB70": "Restore byte widths before popping the result flags and value."
+      }
+    },
+    {
+      "at": "08DB7D",
+      "m": 8,
+      "x": 16,
+      "count": 15,
+      "role": "Apply the reflection response.",
+      "notes": {
+        "08DB82": "Write weapon phase four and clear its substate.",
+        "08DB93": "For ID $08 disable further ordinary hits by incrementing +$30.",
+        "08DB99": "Set a distinct response flag before issuing the command."
+      }
+    },
+    {
+      "at": "08DBA3",
+      "m": 8,
+      "x": 16,
+      "count": 4,
+      "role": "Alternative negative response.",
+      "notes": {
+        "08DBA3": "The second indirect entry writes eight without updating +$30 here."
+      }
+    }
+  ],
+  "fields": [
+    {
+      "base": "Normal weapon D",
+      "offset": "+$00",
+      "size": 1,
+      "meaning": "The candidate header is activated by the player. A positive byte runs in the normal scan. A negative byte can also run in the restricted scan.",
+      "refs": [
+        "08B737",
+        "80D0A8",
+        "80D0CA",
+        "80D0CE",
+        "00DB69"
+      ]
+    },
+    {
+      "base": "Normal weapon D",
+      "offset": "+$01",
+      "size": 1,
+      "meaning": "Even routine offset. Zero initializes, two flies, four and six share a forced burst entry, eight processes the burst and ten disposes.",
+      "refs": [
+        "018FDB",
+        "018FF7",
+        "018FFC",
+        "0190DC",
+        "0190E7",
+        "01911D"
+      ]
+    },
+    {
+      "base": "Normal weapon D",
+      "offset": "+$02",
+      "size": 1,
+      "meaning": "Flight offsets zero, two, four, six and burst offsets zero and two are distinct tables.",
+      "refs": [
+        "01908E",
+        "0190A5",
+        "0190B4",
+        "0190CB",
+        "0190DE",
+        "0190E9",
+        "0190EB",
+        "0190FE"
+      ]
+    },
+    {
+      "base": "Normal weapon D",
+      "offset": "+$04",
+      "size": 3,
+      "meaning": "Horizontal fraction followed by integer X. The muzzle helper writes only the word. Horizontal motion adds signed velocity.",
+      "refs": [
+        "018955",
+        "00D9E6",
+        "00D9EA",
+        "00D9B2",
+        "00D9C3"
+      ]
+    },
+    {
+      "base": "Normal weapon D",
+      "offset": "+$07",
+      "size": 3,
+      "meaning": "Vertical fraction followed by integer Y. Positive native velocity moves upward by subtraction.",
+      "refs": [
+        "01895E",
+        "00D9C8",
+        "00D9CC",
+        "00D9DF"
+      ]
+    },
+    {
+      "base": "Normal weapon D",
+      "offset": "+$0A",
+      "size": 1,
+      "meaning": "Admission writes the normal weapon code $08. The charged counterpart $11 uses another bridge.",
+      "refs": [
+        "08B923",
+        "80D100"
+      ]
+    },
+    {
+      "base": "Normal weapon D",
+      "offset": "+$0B",
+      "size": 1,
+      "meaning": "Normal argument zero at admission, then random expansion selector two through ten. The same selector indexes the burst lookup.",
+      "refs": [
+        "08B75B",
+        "01907B",
+        "0190B6",
+        "019106"
+      ]
+    },
+    {
+      "base": "Normal weapon D",
+      "offset": "+$0E",
+      "size": 1,
+      "meaning": "The dispatcher removes bit 7. The inner camera test writes zero outside and $81 inside. Visibility is independent of the occupancy bit.",
+      "refs": [
+        "80D0FE",
+        "00D87B",
+        "00D882"
+      ]
+    },
+    {
+      "base": "Normal weapon D",
+      "offset": "+$0F",
+      "size": 1,
+      "meaning": "Bit 7 is checked before the pose step in the expansion, rise and burst states.",
+      "refs": [
+        "0190AE",
+        "0190C5",
+        "019117"
+      ]
+    },
+    {
+      "base": "Normal weapon D",
+      "offset": "+$10",
+      "size": 1,
+      "meaning": "Set to $FF. The word BIT starting here takes its overflow flag from bit six of +$11.",
+      "refs": [
+        "019000",
+        "019045",
+        "018949"
+      ]
+    },
+    {
+      "base": "Normal weapon D",
+      "offset": "+$11",
+      "size": 1,
+      "meaning": "Inherit player bits $70 and OR six. Bit $40 controls the signs of the muzzle offset and horizontal speed.",
+      "refs": [
+        "01901C",
+        "019045",
+        "019141"
+      ]
+    },
+    {
+      "base": "Normal weapon D",
+      "offset": "+$12",
+      "size": 1,
+      "meaning": "Draw queue offset zero for the normal bubble.",
+      "refs": [
+        "019013",
+        "00D886"
+      ]
+    },
+    {
+      "base": "Normal weapon D",
+      "offset": "+$16",
+      "size": 1,
+      "meaning": "Family $44 with initial selector one.",
+      "refs": [
+        "01906F",
+        "01907F",
+        "0190A9"
+      ]
+    },
+    {
+      "base": "Normal weapon D",
+      "offset": "+$18",
+      "size": 1,
+      "meaning": "Twice the one-based index of the claimed bubble bit, distinct from the physical weapon record index.",
+      "refs": [
+        "019007",
+        "019008",
+        "019009"
+      ]
+    },
+    {
+      "base": "Normal weapon D",
+      "offset": "+$1A",
+      "size": 2,
+      "meaning": "Signed X speed, 256 subpixels plus the first random byte and the player motion contribution before the direction choice.",
+      "refs": [
+        "019035",
+        "019043",
+        "01904D",
+        "00D9E8"
+      ]
+    },
+    {
+      "base": "Normal weapon D",
+      "offset": "+$1C",
+      "size": 2,
+      "meaning": "Y speed starts at zero. The accelerated motion path updates it before integrating the position.",
+      "refs": [
+        "01904F",
+        "00D960",
+        "00D962",
+        "00D9CA"
+      ]
+    },
+    {
+      "base": "Normal weapon D",
+      "offset": "+$1E",
+      "size": 1,
+      "meaning": "Upward acceleration is 12 except on material $0D where it is 64.",
+      "refs": [
+        "019054",
+        "019172",
+        "01917E",
+        "00D95B"
+      ]
+    },
+    {
+      "base": "Normal weapon D",
+      "offset": "+$1F",
+      "size": 1,
+      "meaning": "The high byte of the initial acceleration word is zero, so the horizontal speed reduction is zero.",
+      "refs": [
+        "019054",
+        "00D965",
+        "00D96A"
+      ]
+    },
+    {
+      "base": "Normal weapon D",
+      "offset": "+$20",
+      "size": 2,
+      "meaning": "Hit descriptor word $B6AE in data bank $06. Signed offsets zero and half extents seven.",
+      "refs": [
+        "019056",
+        "019059"
+      ]
+    },
+    {
+      "base": "Normal weapon D",
+      "offset": "+$29",
+      "size": 2,
+      "meaning": "Signed X and Y collision probe offsets. The shot clears both for a center probe.",
+      "refs": [
+        "019024",
+        "08CB78",
+        "08CB8B"
+      ]
+    },
+    {
+      "base": "Normal weapon D",
+      "offset": "+$30",
+      "size": 1,
+      "meaning": "Zero permits the ordinary receiver to consider this weapon. Independent of whether the shot is currently in the draw queue.",
+      "refs": [
+        "019002",
+        "08D7B6",
+        "08DB23",
+        "08DB93"
+      ]
+    },
+    {
+      "base": "Normal weapon D",
+      "offset": "+$31",
+      "size": 2,
+      "meaning": "Transfer task directory word $9D7A used by $08:C9B8 with bank $05. Only its control flow was inspected.",
+      "refs": [
+        "01905B",
+        "01905E",
+        "019083"
+      ]
+    },
+    {
+      "base": "Normal weapon D",
+      "offset": "+$37",
+      "size": 1,
+      "meaning": "Random 6 through 21. Decrement only in flight substate six. A positive remainder permits the secondary effect on burst entry.",
+      "refs": [
+        "01906B",
+        "0190D6",
+        "01910F"
+      ]
+    },
+    {
+      "base": "Normal weapon D",
+      "offset": "+$38",
+      "size": 1,
+      "meaning": "Single reserved bit. Zero on the full-mask rejection. Cleared from shared occupancy only on final disposal.",
+      "refs": [
+        "018FF3",
+        "01900E",
+        "019127",
+        "019129"
+      ]
+    },
+    {
+      "base": "Normal weapon D",
+      "offset": "+$3C",
+      "size": 1,
+      "meaning": "Even muzzle-pair offset determined by the player pose at activation.",
+      "refs": [
+        "08B78A",
+        "01892B"
+      ]
+    },
+    {
+      "base": "Player D=$09D8",
+      "offset": "+$33",
+      "size": 2,
+      "meaning": "The selected weapon uses even index four. Byte comparisons choose the gate and the debit path reads both bytes as a word.",
+      "refs": [
+        "08C452",
+        "08B6F5",
+        "08B88A",
+        "08B904"
+      ]
+    },
+    {
+      "base": "Player D=$09D8",
+      "offset": "+$35",
+      "size": 1,
+      "meaning": "Active count at absolute $0A0D. Incremented on slot activation and decremented at phase ten.",
+      "refs": [
+        "08B6EA",
+        "08B735",
+        "019124"
+      ]
+    },
+    {
+      "base": "Player D=$09D8",
+      "offset": "+$59",
+      "size": 1,
+      "meaning": "Pending request code. Four chooses the charged row in the admission helper.",
+      "refs": [
+        "08B837",
+        "08B8CC",
+        "08B797"
+      ]
+    },
+    {
+      "base": "Player D=$09D8",
+      "offset": "+$67",
+      "size": 1,
+      "meaning": "Seven-shot admission limit for this selection.",
+      "refs": [
+        "08BF84",
+        "08B6EC"
+      ]
+    },
+    {
+      "base": "Player D=$09D8",
+      "offset": "+$78",
+      "size": 1,
+      "meaning": "Player repeat counter seeded to four, reloaded to two after generating a repeated press.",
+      "refs": [
+        "0894DA",
+        "08C468",
+        "08C46E"
+      ]
+    },
+    {
+      "base": "Shared WRAM",
+      "offset": "$1F64",
+      "size": 1,
+      "meaning": "Bits one through seven identify occupied bubble indices. A normal shot holds its bit through the entire burst.",
+      "refs": [
+        "08BFA9",
+        "018FEC",
+        "01915E",
+        "019010",
+        "019129"
+      ]
+    },
+    {
+      "base": "Shared WRAM",
+      "offset": "$0000",
+      "size": 1,
+      "meaning": "The free-bit search leaves its result here. The shot copies it before the muzzle calculation reuses the scratch area.",
+      "refs": [
+        "01915B",
+        "019167",
+        "01900B",
+        "018930"
+      ]
+    },
+    {
+      "base": "Shared WRAM",
+      "offset": "$09D6",
+      "size": 2,
+      "meaning": "Shared RNG seed. Launch takes three successive results for speed, duration and expansion.",
+      "refs": [
+        "08CB45",
+        "08CB50",
+        "08CB57",
+        "019037",
+        "019062",
+        "019071"
+      ]
+    },
+    {
+      "base": "Vapor slot X",
+      "offset": "+$0A",
+      "size": 2,
+      "meaning": "Small effect code $31 and subtype zero. No backlink is installed.",
+      "refs": [
+        "01913B",
+        "01913E",
+        "01F192"
+      ]
+    },
+    {
+      "base": "Receiver D",
+      "offset": "+$28",
+      "size": 1,
+      "meaning": "Damage row index. Relative word offsets and weapon ID select the response byte.",
+      "refs": [
+        "08DAB2",
+        "08DAB9",
+        "08DABD",
+        "08DAD4"
+      ]
+    },
+    {
+      "base": "Weapon record X",
+      "offset": "+$33",
+      "size": 4,
+      "meaning": "Contact coordinates written by the receiver helper immediately before the launch timer and mask.",
+      "refs": [
+        "08DB67",
+        "08DB6D"
+      ]
+    }
+  ],
+  "pointers": [
+    {
+      "at": "80D0AD",
+      "width": 2,
+      "bank": "80",
+      "target": "80D0F0",
+      "use": "80D0AC",
+      "meaning": "The ordinary pass snapshots the preceding position before dispatch."
+    },
+    {
+      "at": "80D0D1",
+      "width": 2,
+      "bank": "80",
+      "target": "80D0FA",
+      "use": "80D0D0",
+      "meaning": "A negative activation byte dispatches without the ordinary coordinate snapshots."
+    },
+    {
+      "at": "80D0DA",
+      "width": 3,
+      "bank": "00",
+      "target": "00D859",
+      "use": "80D0D9",
+      "meaning": "Optionally draw a retained weapon and advance the restricted scan."
+    },
+    {
+      "at": "80F982",
+      "width": 3,
+      "bank": "01",
+      "target": "018FDB",
+      "use": "80F981",
+      "meaning": "The encoded long target is in bank $01 regardless of the $00 or $80 directory mirror."
+    },
+    {
+      "at": "019005",
+      "width": 2,
+      "bank": "01",
+      "target": "019155",
+      "use": "019004",
+      "meaning": "Returns a one-based index in Y and the corresponding single bit in scratch $0000."
+    },
+    {
+      "at": "01901F",
+      "width": 3,
+      "bank": "01",
+      "target": "01892B",
+      "use": "01901E",
+      "meaning": "The shared muzzle routine uses +$3C as a byte offset. It writes the integer position without initializing fractions."
+    },
+    {
+      "at": "019038",
+      "width": 3,
+      "bank": "08",
+      "target": "08CB42",
+      "use": "019037",
+      "meaning": "First RNG call returns with M16. Only its low byte is added to $0100 plus the travel contribution."
+    },
+    {
+      "at": "019063",
+      "width": 3,
+      "bank": "08",
+      "target": "08CB42",
+      "use": "019062",
+      "meaning": "Second random result supplies the duration nibble."
+    },
+    {
+      "at": "019072",
+      "width": 3,
+      "bank": "08",
+      "target": "08CB42",
+      "use": "019071",
+      "meaning": "Third random result supplies an index into 16 bytes of selector choices."
+    },
+    {
+      "at": "019080",
+      "width": 3,
+      "bank": "08",
+      "target": "08C690",
+      "use": "01907F",
+      "meaning": "Begin on selector one independently of the random choice."
+    },
+    {
+      "at": "019084",
+      "width": 3,
+      "bank": "08",
+      "target": "08C9B8",
+      "use": "019083",
+      "meaning": "Submit a pending pose change. The service saves and restores processor status."
+    },
+    {
+      "at": "019088",
+      "width": 3,
+      "bank": "00",
+      "target": "00D859",
+      "use": "019087",
+      "meaning": "Tail draw. Leaving the inner draw window alone does not free this weapon."
+    },
+    {
+      "at": "01908C",
+      "width": 2,
+      "bank": "01",
+      "target": "019170",
+      "use": "01908B",
+      "meaning": "Sample at the shot position before any movement on this update."
+    },
+    {
+      "at": "019094",
+      "width": 3,
+      "bank": "08",
+      "target": "08C9B8",
+      "use": "019093",
+      "meaning": "Process pending pose data even if the substate just scheduled a burst."
+    },
+    {
+      "at": "019098",
+      "width": 3,
+      "bank": "00",
+      "target": "00D859",
+      "use": "019097",
+      "meaning": "Return via the inner draw service."
+    },
+    {
+      "at": "0190AA",
+      "width": 3,
+      "bank": "08",
+      "target": "08C690",
+      "use": "0190A9",
+      "meaning": "Restart selector one and return without motion."
+    },
+    {
+      "at": "0190B9",
+      "width": 3,
+      "bank": "08",
+      "target": "08C690",
+      "use": "0190B8",
+      "meaning": "When the bit is set, install the stored selector and change the substate to four."
+    },
+    {
+      "at": "0190BD",
+      "width": 3,
+      "bank": "08",
+      "target": "08C673",
+      "use": "0190BC",
+      "meaning": "Advance the pose even on the selector-change update."
+    },
+    {
+      "at": "0190C1",
+      "width": 3,
+      "bank": "00",
+      "target": "00D9E3",
+      "use": "0190C0",
+      "meaning": "Apply horizontal motion only, including the transition update. The helper restores incoming status."
+    },
+    {
+      "at": "0190CE",
+      "width": 3,
+      "bank": "08",
+      "target": "08C673",
+      "use": "0190CD",
+      "meaning": "Advance the pose one more time before moving."
+    },
+    {
+      "at": "0190D2",
+      "width": 3,
+      "bank": "00",
+      "target": "00D957",
+      "use": "0190D1",
+      "meaning": "The velocity helper adds upward acceleration and applies both components. Counting starts on a later dispatch."
+    },
+    {
+      "at": "0190E1",
+      "width": 3,
+      "bank": "00",
+      "target": "00D957",
+      "use": "0190E0",
+      "meaning": "Movement still occurs on expiry. There is no separate pose step in this substate."
+    },
+    {
+      "at": "0190F1",
+      "width": 3,
+      "bank": "08",
+      "target": "08C9B8",
+      "use": "0190F0",
+      "meaning": "This still runs on the frame scheduling cleanup."
+    },
+    {
+      "at": "0190F5",
+      "width": 3,
+      "bank": "00",
+      "target": "00D859",
+      "use": "0190F4",
+      "meaning": "Dispatch the burst substate and finish with drawing."
+    },
+    {
+      "at": "019103",
+      "width": 3,
+      "bank": "00",
+      "target": "00851E",
+      "use": "019102",
+      "meaning": "Issue command $41 once."
+    },
+    {
+      "at": "01910C",
+      "width": 3,
+      "bank": "08",
+      "target": "08C690",
+      "use": "01910B",
+      "meaning": "Install the burst selector without stepping it here."
+    },
+    {
+      "at": "019114",
+      "width": 2,
+      "bank": "01",
+      "target": "019130",
+      "use": "019113",
+      "meaning": "The secondary effect uses an independent pool and does not retain the shot."
+    },
+    {
+      "at": "019120",
+      "width": 3,
+      "bank": "08",
+      "target": "08C673",
+      "use": "01911F",
+      "meaning": "Advance once more and return through the burst caller."
+    },
+    {
+      "at": "01912D",
+      "width": 3,
+      "bank": "00",
+      "target": "00DB67",
+      "use": "01912C",
+      "meaning": "The generic release clears words at +$00, +$02, +$0E and +$2C. No placement link is followed."
+    },
+    {
+      "at": "019131",
+      "width": 3,
+      "bank": "00",
+      "target": "00DA97",
+      "use": "019130",
+      "meaning": "Search 40 slots in ascending order from $1818 by $20. The allocator returns M8/X16 and Z set on success."
+    },
+    {
+      "at": "019175",
+      "width": 3,
+      "bank": "08",
+      "target": "08CB5C",
+      "use": "019174",
+      "meaning": "Read the current material before integrating movement."
+    },
+    {
+      "at": "00F7CD",
+      "width": 3,
+      "bank": "01",
+      "target": "01F177",
+      "use": "00F7CC",
+      "meaning": "This controller owns a different direct page from the incoming weapon."
+    },
+    {
+      "at": "01F1A4",
+      "width": 3,
+      "bank": "08",
+      "target": "08C690",
+      "use": "01F1A3",
+      "meaning": "Set the selector from the subtype and return through the pose service without movement."
+    },
+    {
+      "at": "01F1AC",
+      "width": 3,
+      "bank": "00",
+      "target": "00DB5C",
+      "use": "01F1AB",
+      "meaning": "Local release has no weapon occupancy side effects."
+    },
+    {
+      "at": "01F1B0",
+      "width": 3,
+      "bank": "08",
+      "target": "08C673",
+      "use": "01F1AF",
+      "meaning": "Advance the pose, then move using the same accelerated helper as the parent."
+    },
+    {
+      "at": "01F1B4",
+      "width": 3,
+      "bank": "00",
+      "target": "00D957",
+      "use": "01F1B3",
+      "meaning": "Advance and lift the effect."
+    },
+    {
+      "at": "01F1B8",
+      "width": 3,
+      "bank": "00",
+      "target": "00D859",
+      "use": "01F1B7",
+      "meaning": "No link back to the weapon is read or cleared."
+    },
+    {
+      "at": "08B886",
+      "width": 2,
+      "bank": "08",
+      "target": "08B926",
+      "use": "08B885",
+      "meaning": "Preserve the candidate in Y while resolving the attack code."
+    },
+    {
+      "at": "08CB5D",
+      "width": 2,
+      "bank": "08",
+      "target": "08CB60",
+      "use": "08CB5C",
+      "meaning": "The inner routine returns a byte material after restoring D and X."
+    },
+    {
+      "at": "08CBB3",
+      "width": 2,
+      "bank": "08",
+      "target": "08CC3C",
+      "use": "08CBB2",
+      "meaning": "Convert the probe to an index through the terrain service."
+    },
+    {
+      "at": "08B712",
+      "width": 3,
+      "bank": "00",
+      "target": "00DB02",
+      "use": "08B711",
+      "meaning": "Search nine physical weapon records first. The return has M8/X16 and Z indicates availability."
+    },
+    {
+      "at": "08B718",
+      "width": 2,
+      "bank": "08",
+      "target": "08B837",
+      "use": "08B717",
+      "meaning": "For a successful ordinary selection the candidate address returns in X and A holds the weapon ID."
+    },
+    {
+      "at": "08B721",
+      "width": 2,
+      "bank": "08",
+      "target": "08C4E9",
+      "use": "08B720",
+      "meaning": "The helper saves X and restores the word index for later candidate writes."
+    },
+    {
+      "at": "08B72E",
+      "width": 3,
+      "bank": "00",
+      "target": "008549",
+      "use": "08B72D",
+      "meaning": "Commit an accepted weapon and store the muzzle offset."
+    },
+    {
+      "at": "08B77E",
+      "width": 2,
+      "bank": "08",
+      "target": "08C65A",
+      "use": "08B77D",
+      "meaning": "Call the local pose helper with X saved on the stack."
+    },
+    {
+      "at": "08D7BC",
+      "width": 3,
+      "bank": "08",
+      "target": "08D865",
+      "use": "08D7BB",
+      "meaning": "Trace how the common receiver can force an early burst."
+    },
+    {
+      "at": "08D7C2",
+      "width": 2,
+      "bank": "08",
+      "target": "08DA9B",
+      "use": "08D7C1",
+      "meaning": "On successful overlap enter the damage table with X holding the weapon address."
+    },
+    {
+      "at": "08DAFA",
+      "width": 3,
+      "bank": "00",
+      "target": "00851E",
+      "use": "08DAF9",
+      "meaning": "Distinguish a surviving hit from depletion."
+    },
+    {
+      "at": "08DB0E",
+      "width": 3,
+      "bank": "00",
+      "target": "00851E",
+      "use": "08DB0D",
+      "meaning": "Distinguish a surviving hit from depletion."
+    },
+    {
+      "at": "08DB5E",
+      "width": 3,
+      "bank": "08",
+      "target": "08E191",
+      "use": "08DB5D",
+      "meaning": "Preserve the weapon slot while the contact helper writes scratch coordinates."
+    },
+    {
+      "at": "08DB9F",
+      "width": 3,
+      "bank": "00",
+      "target": "00851E",
+      "use": "08DB9E",
+      "meaning": "Apply the reflection response."
+    },
+    {
+      "at": "80F91D",
+      "width": 2,
+      "bank": "80",
+      "target": "80F981",
+      "use": "80D104",
+      "meaning": "Player weapon ID $08 selects a near bridge independently of event families."
+    },
+    {
+      "at": "018FE0",
+      "width": 2,
+      "bank": "01",
+      "target": "018FEC",
+      "use": "018FDD",
+      "meaning": "Offset zero starts the shot or schedules cleanup on a full mask."
+    },
+    {
+      "at": "018FE2",
+      "width": 2,
+      "bank": "01",
+      "target": "01908B",
+      "use": "018FDD",
+      "meaning": "Offset two handles flight."
+    },
+    {
+      "at": "018FE4",
+      "width": 2,
+      "bank": "01",
+      "target": "0190E5",
+      "use": "018FDD",
+      "meaning": "Offset four forces a burst."
+    },
+    {
+      "at": "018FE6",
+      "width": 2,
+      "bank": "01",
+      "target": "0190E5",
+      "use": "018FDD",
+      "meaning": "Offset six uses the identical forced-burst entry."
+    },
+    {
+      "at": "018FE8",
+      "width": 2,
+      "bank": "01",
+      "target": "0190EB",
+      "use": "018FDD",
+      "meaning": "Offset eight runs the burst substate."
+    },
+    {
+      "at": "018FEA",
+      "width": 2,
+      "bank": "01",
+      "target": "019124",
+      "use": "018FDD",
+      "meaning": "Offset ten releases the mask bit and frees the weapon."
+    },
+    {
+      "at": "01909B",
+      "width": 2,
+      "bank": "01",
+      "target": "0190A3",
+      "use": "019090",
+      "meaning": "Flight offset zero restarts selector one."
+    },
+    {
+      "at": "01909D",
+      "width": 2,
+      "bank": "01",
+      "target": "0190AE",
+      "use": "019090",
+      "meaning": "Offset two travels horizontally and watches for expansion."
+    },
+    {
+      "at": "01909F",
+      "width": 2,
+      "bank": "01",
+      "target": "0190C5",
+      "use": "019090",
+      "meaning": "Offset four accelerates while the expansion pose progresses."
+    },
+    {
+      "at": "0190A1",
+      "width": 2,
+      "bank": "01",
+      "target": "0190D6",
+      "use": "019090",
+      "meaning": "Offset six runs the final countdown with acceleration."
+    },
+    {
+      "at": "0190F8",
+      "width": 2,
+      "bank": "01",
+      "target": "0190FC",
+      "use": "0190ED",
+      "meaning": "Burst entry, command and optional secondary effect."
+    },
+    {
+      "at": "0190FA",
+      "width": 2,
+      "bank": "01",
+      "target": "019117",
+      "use": "0190ED",
+      "meaning": "Wait for the terminal pose and then schedule release."
+    },
+    {
+      "at": "00F6B5",
+      "width": 2,
+      "bank": "00",
+      "target": "00F7CC",
+      "use": "00D01C",
+      "meaning": "Small-effect ID $31 selects the vapor bridge."
+    },
+    {
+      "at": "00D88F",
+      "width": 2,
+      "bank": "00",
+      "target": "00D8B0",
+      "use": "00D88C",
+      "meaning": "Queue zero handles normal bubbles and vapor."
+    },
+    {
+      "at": "08DB79",
+      "width": 2,
+      "bank": "08",
+      "target": "08DB7D",
+      "use": "08DADF",
+      "meaning": "Response offset zero reflects a normal bubble and writes weapon phase four."
+    },
+    {
+      "at": "08DB7B",
+      "width": 2,
+      "bank": "08",
+      "target": "08DBA3",
+      "use": "08DADF",
+      "meaning": "Response offset two writes phase eight. No assertion that a Bubble Splash row selects this entry."
+    },
+    {
+      "at": "01892E",
+      "width": 2,
+      "bank": "06",
+      "target": "06B5F6",
+      "use": "01892D",
+      "meaning": "Shared muzzle X offsets at even byte offsets."
+    },
+    {
+      "at": "01893A",
+      "width": 2,
+      "bank": "06",
+      "target": "06B5F7",
+      "use": "018939",
+      "meaning": "Signed muzzle Y offsets at the second byte of each pair."
+    },
+    {
+      "at": "019057",
+      "width": 2,
+      "bank": "06",
+      "target": "06B6AE",
+      "use": "019056",
+      "meaning": "Collision descriptor word installed at weapon +$20."
+    },
+    {
+      "at": "01905C",
+      "width": 2,
+      "bank": "05",
+      "target": "059D7A",
+      "use": "01905B",
+      "meaning": "Transfer directory word installed at +$31. Bank provided by the service."
+    },
+    {
+      "at": "019079",
+      "width": 2,
+      "bank": "06",
+      "target": "06B6B2",
+      "use": "019078",
+      "meaning": "Sixteen flight selector bytes indexed by random nibble."
+    },
+    {
+      "at": "019109",
+      "width": 2,
+      "bank": "06",
+      "target": "06B6C2",
+      "use": "019108",
+      "meaning": "Burst selector bytes indexed by the saved expansion selector."
+    },
+    {
+      "at": "08BF82",
+      "width": 2,
+      "bank": "06",
+      "target": "06AF56",
+      "use": "08BF81",
+      "meaning": "Player action caps indexed by halved selection."
+    },
+    {
+      "at": "08B765",
+      "width": 2,
+      "bank": "06",
+      "target": "06AFDB",
+      "use": "08B764",
+      "meaning": "Pose gate indexed by actor plus one."
+    },
+    {
+      "at": "08B868",
+      "width": 2,
+      "bank": "06",
+      "target": "06AF22",
+      "use": "08B867",
+      "meaning": "Provisional ID indexed by half the request code."
+    },
+    {
+      "at": "08B88D",
+      "width": 2,
+      "bank": "06",
+      "target": "06AF28",
+      "use": "08B88C",
+      "meaning": "Base debit words indexed by selection."
+    },
+    {
+      "at": "08B8D7",
+      "width": 2,
+      "bank": "06",
+      "target": "06AF3E",
+      "use": "08B8D6",
+      "meaning": "Charged surcharge words indexed by selection."
+    },
+    {
+      "at": "08B90D",
+      "width": 2,
+      "bank": "06",
+      "target": "06AF61",
+      "use": "08B90C",
+      "meaning": "Ordinary and charged actor rows, eleven bytes per row."
+    },
+    {
+      "at": "08DABA",
+      "width": 2,
+      "bank": "06",
+      "target": "06F3A4",
+      "use": "08DAB9",
+      "meaning": "Relative damage row directory."
+    },
+    {
+      "at": "08DAD5",
+      "width": 2,
+      "bank": "06",
+      "target": "06F3A4",
+      "use": "08DAD4",
+      "meaning": "Row displacement plus weapon column."
+    },
+    {
+      "at": "08DB03",
+      "width": 2,
+      "bank": "06",
+      "target": "06F3A4",
+      "use": "08DB02",
+      "meaning": "Subtract damage at this row and column."
+    }
+  ],
+  "gaps": [
+    "The player path selected here uses $04 and the normal row at $06:AF63. The separate charged row at $06:AF6E yields $11. ID $08 has no stage-placement family. Only the uncharged shot is followed through its full local dispatch. HunterBaseStudio also has the Bubble Splash research notes. Their presence alone does not establish runtime support.",
+    "XSharp BubbleSlot builds occupancy from active weapon entities and rejects a full set before SpawnBubble. The ROM has an independent player count limit and a second deferred $FE rejection in $01:8FEC after the weapon slot exists. A normally synchronized count should reject an eighth shot sooner. No actual desynchronization was demonstrated.",
+    "For ordinary travel the launch formula agrees with X2BubbleProgram.LaunchSpeed. For a hypothetical 256-pixel delta, right-facing and random byte zero, XBA followed by logical shift produces raw speed 256, while the host integer expression yields 33024 before conversion. The ROM word can also wrap for very large permitted inputs to the arithmetic. Actual firing during a discontinuity of that size is unverified.",
+    "X2BubbleSplashWeapon.Fly preserves horizontal motion on the expansion transition and final motion on timeout. Sync sets damage to zero in Pop, Burst and Dispose. The ordinary ROM receiver increments the collision gate on reflection or surviving damage. Lethal and natural transitions do not perform that increment in the inspected paths. A second overlapping receiver before disposal is a useful trace case. The gate difference alone does not establish a second hit.",
+    "XSharp OnHit and Reflect call Burst directly. The ROM receiver sets a phase and the weapon dispatcher performs the actual burst. BubbleSplashTests checks selectors and the early vapor branch. The existing project smoke description exercises forced impacts, while the precise update order for an unforced enemy hit, repeat admission and burst timing still needs gameplay evidence. No emulator or build was run."
+  ]
+}

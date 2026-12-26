@@ -1,0 +1,1540 @@
+{
+  "id": "x3-shared-00c8e9",
+  "game": "X3",
+  "title": "Selected reserve slot, previous selection and pause transfer queue",
+  "summary": "X3 USA, SHA-1 B226F7EC59283B05C1E276E2F433893F45027CAC. All three short calls enter $00:C8E9 with byte A, X and Y, D=$1ED8 and normal DBR $06. The current pause cursor is +$0A, an even offset from $16 through $1C for the four reserves. Subtract $16 and halve to obtain slot 0 through 3. The caller has already checked ownership. The helper masks the raw byte to four bits and maps 15 to 14. It then tail-jumps to $00:D4AF with X=slot, Y=display amount and A=$2C. Its sibling at $00:C8D1 reads previous cursor +$36 and sends $38 instead. Neither changes inventory or starts healing. The common writer appends two eight-byte inline requests to the queue at $0600. It returns directly to the original caller with byte widths, X=2*slot, Y=old queue cursor, A=new cursor=(old+$10) modulo 256. N, Z, V and C follow the final byte addition under ordinary binary arithmetic. D and DBR remain unchanged. No caller consumes those flags. The label writer adds 14 bytes separately. Entering from weapons appends the label first, then the selected pair. Entering from Exit reverses those calls. Switching reserves instead appends the previous and current pair in that order, advancing 32 bytes. Other page and weapon work can issue further requests. The amount split and attributes agree with X3PauseMenuRaster for all 15 normal levels in each slot. X3PauseMenuController uses cursor 11 through 14 and treats nonnegative tank energy as ownership. The display masks the raw value to its low nibble. Consumption uses five bits and doubles only exact 14. For example $8F would display 14 while scheduling 15 steps. The host raster rejects energy above 14. This is a representation boundary, with no evidence of an ordinary pickup producing $8F. During transfer, $00:D485 refreshes the owned prefix on every call, even on an intervening countdown visit. It stops at the first sign-clear byte. The host raster can independently process a later owned slot. The native pooling loop also stops summing at the first gap and subsequently clears every payload. XSharp GetNativePauseView fills a contiguous prefix using OrderedSubTanks and clamps stored values to 0 through 14. A raw ownership gap is therefore a representation boundary. The level split and two attributes were cross-checked arithmetically for 120 slot, energy and selection combinations. Applying the reserve branches to the 270 navigation fixture rows predicts 20 calls from $C7C2, 36 from $C895 and four from $C95E. All corresponding destinations agree with the stored cursor. The previous-slot helper would also run on 72 transitions, including 24 forced starting cursors in the no-tanks layout. It lacks an ownership guard, whereas the host raster skips missing slots. These are derived call counts, not observed queue writes.",
+  "sources": [
+    "docs/parity/native-code/x3/x3-pause-open.md",
+    "docs/parity/native-code/x3/x3-sub-tanks.md",
+    "XSharpShared/Engine/Menus/X3PauseMenuController.cs",
+    "XSharpShared/Engine/Menus/X3PauseMenuRaster.cs",
+    "XSharp/Engine/SubTanks.cs",
+    "XSharp/Engine/Games/GameManager.cs",
+    "XSharp/Engine/NativePauseMenu.cs",
+    "XSharp.Tests/PauseNavigationCapture.cs",
+    "docs/parity/pause-menus/x3-navigation.csv",
+    "XSharp.Tests/X3PauseMenuTests.cs",
+    "XSharp.Tests/NativeReserveTransferTests.cs"
+  ],
+  "blocks": [
+    {
+      "at": "00C5CE",
+      "count": 9,
+      "m": 8,
+      "x": 8,
+      "role": "Pause task entry",
+      "notes": {
+        "00C5CE": "Save flags before any state dispatch.",
+        "00C5D0": "Normalize A and indexes to bytes.",
+        "00C5D5": "Install pause direct page $1ED8.",
+        "00C5D8": "Call the lifecycle table with a raw byte displacement.",
+        "00C5DB": "Restore D and P when the selected action returns."
+      }
+    },
+    {
+      "at": "00C5E6",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Opening action selection",
+      "notes": {
+        "00C5E8": "Reuse the page byte during opening."
+      }
+    },
+    {
+      "at": "00C64B",
+      "count": 7,
+      "m": 8,
+      "x": 8,
+      "role": "Selection setup",
+      "notes": {
+        "00C64B": "Run panel setup before recording the initial cursor.",
+        "00C651": "Set current cursor from the equipped weapon.",
+        "00C655": "Clear the navigation lock."
+      }
+    },
+    {
+      "at": "00C6D6",
+      "count": 27,
+      "m": 8,
+      "x": 8,
+      "role": "Active pause control",
+      "notes": {
+        "00C6D9": "Test page change before Start.",
+        "00C6DE": "A lock skips the Start handling, but still dispatches the page.",
+        "00C6E3": "Test Start in mapped high input.",
+        "00C6EB": "Later page states have their own behavior.",
+        "00C6F1": "Closing from a non-Exit page bypasses stage permission.",
+        "00C6F3": "Test permission for the Exit page.",
+        "00C6F6": "A denied request returns here.",
+        "00C704": "Use scratch direct page for this one control request.",
+        "00C70A": "Restore pause D.",
+        "00C70D": "Lifecycle four closes the menu."
+      }
+    },
+    {
+      "at": "00C710",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Dispatch by page offset before any reserve navigation.",
+      "notes": {
+        "00C710": "Dispatch by page offset before any reserve navigation.",
+        "00C712": "Eleven words include equipment, reserves, Exit and transitions."
+      }
+    },
+    {
+      "at": "00C72B",
+      "count": 15,
+      "m": 8,
+      "x": 8,
+      "role": "Page change precedence",
+      "notes": {
+        "00C72F": "Pages six and above take the alternate test.",
+        "00C734": "A mapped low-byte request can preempt equipment navigation.",
+        "00C73A": "Save the previous page and nested action.",
+        "00C740": "Increment the lock.",
+        "00C744": "Start the first slide."
+      }
+    },
+    {
+      "at": "00C74A",
+      "count": 10,
+      "m": 8,
+      "x": 8,
+      "role": "The reverse change requires page eight.",
+      "notes": {
+        "00C74A": "The reverse change requires page eight.",
+        "00C751": "Test its mapped request.",
+        "00C759": "Start the reverse slide.",
+        "00C75D": "Return to the lock check."
+      }
+    },
+    {
+      "at": "00C75E",
+      "count": 13,
+      "m": 8,
+      "x": 8,
+      "role": "Weapon page including entry through the first tank",
+      "notes": {
+        "00C760": "Save the previous weapon offset.",
+        "00C765": "Vertical input has priority over the horizontal paths.",
+        "00C76B": "Forward search wraps at reserve offset $16.",
+        "00C775": "No available change, skip the feedback path."
+      }
+    },
+    {
+      "at": "00C778",
+      "count": 5,
+      "m": 8,
+      "x": 8,
+      "role": "Weapon page including entry through the first tank",
+      "notes": {
+        "00C77C": "Test weapon availability with V."
+      }
+    },
+    {
+      "at": "00C783",
+      "count": 9,
+      "m": 8,
+      "x": 8,
+      "role": "Check reverse movement before the horizontal paths.",
+      "notes": {
+        "00C783": "Check reverse movement before the horizontal paths.",
+        "00C791": "No available change in reverse."
+      }
+    },
+    {
+      "at": "00C794",
+      "count": 11,
+      "m": 8,
+      "x": 8,
+      "role": "Weapon page including entry through the first tank",
+      "notes": {
+        "00C79D": "Store a newly selected weapon.",
+        "00C7A6": "Update the previous weapon.",
+        "00C7A9": "Update the current weapon."
+      }
+    },
+    {
+      "at": "00C7AE",
+      "count": 12,
+      "m": 8,
+      "x": 8,
+      "role": "Test right.",
+      "notes": {
+        "00C7AE": "Test right.",
+        "00C7B2": "Test ownership on the first byte only. An owned empty reserve still qualifies.",
+        "00C7B5": "A clear sign skips the reserve page.",
+        "00C7B7": "Remember the weapon for later return before X is reused.",
+        "00C7BB": "Append the selected reserve label with attribute $30.",
+        "00C7C0": "Set cursor $16, the first tank.",
+        "00C7C2": "Refresh that tank. The next load replaces the returned queue cursor.",
+        "00C7C5": "Select reserve page two."
+      }
+    },
+    {
+      "at": "00C7C9",
+      "count": 13,
+      "m": 8,
+      "x": 8,
+      "role": "Test left on the weapon page.",
+      "notes": {
+        "00C7C9": "Test left on the weapon page.",
+        "00C7D3": "Activate Exit when left or when the first reserve is absent.",
+        "00C7D8": "Commit the selected page.",
+        "00C7DC": "Deactivate the former weapon entry.",
+        "00C7E5": "Continue through the common pause update."
+      }
+    },
+    {
+      "at": "00C830",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Nested reserve dispatch",
+      "notes": {
+        "00C830": "Phase zero is navigation. Phase two is transfer.",
+        "00C832": "Call through the two-word table.",
+        "00C835": "Continue through the common update."
+      }
+    },
+    {
+      "at": "00C83C",
+      "count": 13,
+      "m": 8,
+      "x": 8,
+      "role": "Owned reserve navigation and transfer start",
+      "notes": {
+        "00C83E": "Copy current cursor before looking at the input.",
+        "00C841": "Subtract the first tank offset.",
+        "00C843": "Convert to a slot number.",
+        "00C848": "Either vertical key wins over both horizontal keys and activation.",
+        "00C84D": "Toggle bit one to swap rows while keeping the column."
+      }
+    },
+    {
+      "at": "00C852",
+      "count": 11,
+      "m": 8,
+      "x": 8,
+      "role": "Test left next.",
+      "notes": {
+        "00C852": "Test left next.",
+        "00C856": "Decrement before checking the new column.",
+        "00C859": "Even candidate slots use the ownership check.",
+        "00C85B": "From the left column restore the saved weapon.",
+        "00C85F": "Reactivate that weapon."
+      }
+    },
+    {
+      "at": "00C866",
+      "count": 16,
+      "m": 8,
+      "x": 8,
+      "role": "Test right.",
+      "notes": {
+        "00C866": "Test right.",
+        "00C86A": "Increment before checking the column.",
+        "00C86D": "Odd candidates use the ownership check.",
+        "00C86F": "Fall back to Exit for a missing target or the right edge.",
+        "00C873": "Activate Exit.",
+        "00C878": "Commit a non-reserve page.",
+        "00C87C": "Deactivate the previous reserve with +$36.",
+        "00C881": "Deactivate the reserve label with attribute $3C."
+      }
+    },
+    {
+      "at": "00C886",
+      "count": 12,
+      "m": 8,
+      "x": 8,
+      "role": "Test the requested slot, which may be past an ownership gap.",
+      "notes": {
+        "00C886": "Test the requested slot, which may be past an ownership gap.",
+        "00C889": "Missing slots go to Exit.",
+        "00C88E": "Rebuild the cursor as $16 plus twice the slot.",
+        "00C890": "Commit new cursor before both calls.",
+        "00C892": "Restore the former reserve appearance first.",
+        "00C895": "Refresh the new reserve from +$0A. No register result from the prior call selects the slot.",
+        "00C898": "Replace returned A before issuing feedback."
+      }
+    },
+    {
+      "at": "00C89F",
+      "count": 24,
+      "m": 8,
+      "x": 8,
+      "role": "Only after navigation does bit six request a transfer.",
+      "notes": {
+        "00C89F": "Only after navigation does bit six request a transfer.",
+        "00C8A6": "An external player gate can reject the request.",
+        "00C8AD": "Compare the masked current HP with capacity.",
+        "00C8B7": "Take five bits for use, unlike the display helper.",
+        "00C8B9": "An owned empty reserve remains selectable but cannot transfer.",
+        "00C8BB": "Save the slot separately from the cursor.",
+        "00C8BD": "Only exactly fourteen units set the full flag.",
+        "00C8C3": "Double the number of transfer steps in that case.",
+        "00C8C4": "Save remaining steps.",
+        "00C8C8": "Two visits before the first transfer step.",
+        "00C8CA": "Lock navigation.",
+        "00C8CE": "Select nested phase two."
+      }
+    },
+    {
+      "at": "00C8D1",
+      "count": 13,
+      "m": 8,
+      "x": 8,
+      "role": "Former reserve variant",
+      "notes": {
+        "00C8D1": "Load the saved cursor instead of the new one.",
+        "00C8D6": "Convert the even byte offset to a slot.",
+        "00C8D8": "Fetch the old slot in the same four-byte inventory.",
+        "00C8DB": "Ignore ownership and all bits above the low nibble here.",
+        "00C8E2": "Saturate fifteen to fourteen.",
+        "00C8E4": "Attribute $38 is unselected.",
+        "00C8E6": "Tail-call the same pair writer."
+      }
+    },
+    {
+      "at": "00C8E9",
+      "count": 13,
+      "m": 8,
+      "x": 8,
+      "role": "Selected reserve service",
+      "notes": {
+        "00C8E9": "Use +$0A at $1EE2. Incoming X and A do not select the slot.",
+        "00C8EC": "Subtract $16 with carry explicitly set.",
+        "00C8EE": "Divide the even displacement by two.",
+        "00C8EF": "X now indexes single bytes.",
+        "00C8F0": "Read one of the four raw reserve bytes.",
+        "00C8F3": "Display amount uses only bits zero through three.",
+        "00C8F5": "Pass the amount in Y.",
+        "00C8F8": "Values below fifteen already fit.",
+        "00C8FA": "Replace fifteen with fourteen. Do not alter the raw byte.",
+        "00C8FC": "Attribute $2C is selected.",
+        "00C8FE": "Jump to the writer without pushing another return address."
+      }
+    },
+    {
+      "at": "00C901",
+      "count": 28,
+      "m": 8,
+      "x": 8,
+      "role": "Transfer refresh path",
+      "notes": {
+        "00C901": "Decrement on every transfer visit.",
+        "00C903": "Even the intervening visit reaches both queue writers.",
+        "00C907": "Reload two on expiration.",
+        "00C915": "Full HP skips the increment, not the reserve countdown.",
+        "00C91B": "Spend a step regardless of the HP result.",
+        "00C91F": "A partial reserve decrements on every step.",
+        "00C924": "A full reserve decrements only for odd post-decrement counts.",
+        "00C928": "Change the selected raw byte.",
+        "00C92F": "On completion repack before refreshing.",
+        "00C932": "Clear lock and return to navigation.",
+        "00C938": "Refresh health on every visit.",
+        "00C93B": "Refresh the owned reserve prefix even when energy did not change."
+      }
+    },
+    {
+      "at": "00C93F",
+      "count": 8,
+      "m": 8,
+      "x": 8,
+      "role": "Exit page return",
+      "notes": {
+        "00C942": "Right returns to the saved weapon before the left test.",
+        "00C94A": "Activate the saved weapon."
+      }
+    },
+    {
+      "at": "00C951",
+      "count": 16,
+      "m": 8,
+      "x": 8,
+      "role": "Test left.",
+      "notes": {
+        "00C951": "Test left.",
+        "00C955": "Again require the first reserve to be owned.",
+        "00C958": "If absent, restore the weapon.",
+        "00C95C": "Select the first reserve.",
+        "00C95E": "Refresh the tank before the label on this path.",
+        "00C961": "Replace the queue cursor with the label attribute.",
+        "00C963": "Append the selected label.",
+        "00C968": "Commit the page and clear phase.",
+        "00C96C": "Deactivate Exit.",
+        "00C975": "Continue through the common update."
+      }
+    },
+    {
+      "at": "00CB7B",
+      "count": 7,
+      "m": 8,
+      "x": 8,
+      "role": "Opening context",
+      "notes": {
+        "00CB7C": "Preserve the incoming pause direct page.",
+        "00CB83": "Set D to zero for setup work.",
+        "00CB84": "Use byte A again."
+      }
+    },
+    {
+      "at": "00CC6A",
+      "count": 10,
+      "m": 8,
+      "x": 8,
+      "role": "Setup calls the bulk path",
+      "notes": {
+        "00CC6A": "Enable the interrupt gate before scheduling work.",
+        "00CC6E": "Bulk reserve update precedes the initial cursor assignment.",
+        "00CC71": "Separate requests with the scheduling helper.",
+        "00CC76": "Queue health.",
+        "00CC7E": "Use the inactive label variant at setup.",
+        "00CC84": "Restore the saved status."
+      }
+    },
+    {
+      "at": "00CC85",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Setup return to pause",
+      "notes": {
+        "00CC85": "Restore pause D, then DBR."
+      }
+    },
+    {
+      "at": "00CEAC",
+      "count": 26,
+      "m": 8,
+      "x": 8,
+      "role": "Repack when the reserve transfer finishes",
+      "notes": {
+        "00CEAC": "Clear the one-byte sum.",
+        "00CEB1": "Read ownership from the sign bit.",
+        "00CEB4": "A gap ends accumulation.",
+        "00CEB6": "The sum uses five energy bits.",
+        "00CEBC": "Accumulate the owned prefix.",
+        "00CEC4": "Restart at slot zero for clearing.",
+        "00CEC8": "Preserve ownership only.",
+        "00CECB": "Clear all four payloads, including those beyond a gap.",
+        "00CED5": "Read the remaining sum.",
+        "00CED8": "Zero needs no further store.",
+        "00CEDC": "Fourteen or more fills another complete slot.",
+        "00CEE0": "Store the final partial charge with ownership set."
+      }
+    },
+    {
+      "at": "00CEE5",
+      "count": 7,
+      "m": 8,
+      "x": 8,
+      "role": "Subtract one capacity.",
+      "notes": {
+        "00CEE5": "Subtract one capacity.",
+        "00CEED": "Store the full byte $8E."
+      }
+    },
+    {
+      "at": "00CEF3",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Return before the next refresh.",
+      "notes": {
+        "00CEF3": "Return before the next refresh."
+      }
+    },
+    {
+      "at": "00D415",
+      "count": 24,
+      "m": 8,
+      "x": 8,
+      "role": "Separate reserve-label record",
+      "notes": {
+        "00D415": "Save the caller attribute outside the pause record.",
+        "00D418": "Read the same queue cursor.",
+        "00D422": "Load the destination metadata word.",
+        "00D42C": "Header length is ten bytes.",
+        "00D435": "Scan until the terminator, five entries in this revision.",
+        "00D438": "A zero control byte ends the record.",
+        "00D446": "Iterate once per two payload bytes."
+      }
+    },
+    {
+      "at": "00D448",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "Separate reserve-label record",
+      "notes": {
+        "00D44A": "Publish the advanced cursor.",
+        "00D44D": "Return the label attribute. This differs from the pair writer return."
+      }
+    },
+    {
+      "at": "00D485",
+      "count": 17,
+      "m": 8,
+      "x": 8,
+      "role": "Bulk reserve writer",
+      "notes": {
+        "00D485": "Start at slot zero.",
+        "00D487": "Load a raw entry and use its sign for ownership.",
+        "00D48A": "Stop at the first gap.",
+        "00D48C": "Extract the same low nibble.",
+        "00D493": "Clamp fifteen to fourteen.",
+        "00D495": "Save the slot across a writer that doubles X.",
+        "00D49B": "Compare its even cursor value with the current direct page at +$0A.",
+        "00D49F": "Choose the selected attribute on equality."
+      }
+    },
+    {
+      "at": "00D4A3",
+      "count": 7,
+      "m": 8,
+      "x": 8,
+      "role": "Otherwise choose the inactive attribute.",
+      "notes": {
+        "00D4A3": "Otherwise choose the inactive attribute.",
+        "00D4A5": "Append the same pair used by both cursor helpers.",
+        "00D4A8": "Restore the undoubled slot.",
+        "00D4AA": "Stop after at most four pairs.",
+        "00D4AE": "Return after appending sixteen bytes per visited slot."
+      }
+    },
+    {
+      "at": "00D4AF",
+      "count": 31,
+      "m": 8,
+      "x": 8,
+      "role": "Common two-record writer",
+      "notes": {
+        "00D4AF": "Save the attribute at absolute $0006.",
+        "00D4B2": "Save the incoming display amount at absolute $0000.",
+        "00D4B7": "Double the slot into a word-table displacement.",
+        "00D4B8": "Load the old queue byte cursor into Y and retain it until return.",
+        "00D4BD": "Store the first transfer mode.",
+        "00D4C0": "Start the next header eight bytes later.",
+        "00D4C3": "Widen A for addresses. Indexes remain bytes.",
+        "00D4C5": "Read one little-endian VRAM word address from bank six.",
+        "00D4C8": "Install the upper destination.",
+        "00D4CC": "Add 32 words to address the lower row.",
+        "00D4CF": "Install that destination in the second header.",
+        "00D4D2": "Restore byte A.",
+        "00D4D6": "First payload length is four.",
+        "00D4D9": "Second payload length is also four.",
+        "00D4DF": "Copy the requested attribute into the left word of each pair.",
+        "00D4E8": "Set bit six only for the right column.",
+        "00D4ED": "Finish the second right-side attribute.",
+        "00D4F3": "Split the displayed fill at six.",
+        "00D4F5": "Lower values contribute directly to the bottom row.",
+        "00D4F7": "Amounts six and above use the saturated bottom row."
+      }
+    },
+    {
+      "at": "00D4FB",
+      "count": 11,
+      "m": 8,
+      "x": 8,
+      "role": "Form the unsaturated lower value.",
+      "notes": {
+        "00D4FB": "Form the unsaturated lower value.",
+        "00D4FE": "Lower left uses the capped amount.",
+        "00D501": "Lower right shares that amount.",
+        "00D508": "Compute excess above six.",
+        "00D50A": "Negative excess is clamped to zero.",
+        "00D50D": "Add nonnegative excess to the upper base."
+      }
+    },
+    {
+      "at": "00D511",
+      "count": 8,
+      "m": 8,
+      "x": 8,
+      "role": "Zero excess uses the base unchanged.",
+      "notes": {
+        "00D511": "Zero excess uses the base unchanged.",
+        "00D513": "Upper left receives this amount.",
+        "00D516": "Upper right shares that amount.",
+        "00D519": "Reload the old byte cursor from Y.",
+        "00D51B": "Add sixteen with carry explicitly clear.",
+        "00D51D": "Publish only after both records have been filled.",
+        "00D520": "Return straight to the caller of the selected or former helper, or to the bulk loop."
+      }
+    },
+    {
+      "at": "00801A",
+      "count": 18,
+      "m": 8,
+      "x": 8,
+      "role": "Interrupt copy and default bank",
+      "notes": {
+        "00801D": "Select source data bank $08.",
+        "008027": "Round the last displacement down to an even offset.",
+        "00802B": "Read words from the source in reverse order.",
+        "00802E": "Copy into $7E:2000 plus the same displacement.",
+        "008034": "Stop after the word at offset zero.",
+        "00803B": "Set the ordinary DBR to $06."
+      }
+    },
+    {
+      "at": "088000",
+      "count": 20,
+      "m": 8,
+      "x": 8,
+      "role": "NMI source, executing from $7E:2000",
+      "notes": {
+        "088000": "Select word registers and binary arithmetic.",
+        "08800A": "Use direct page zero.",
+        "08800B": "Return to byte widths.",
+        "088010": "Set DBR six for the low RAM mirrors.",
+        "088021": "Force blank before the display update.",
+        "088024": "Short call stays in runtime bank $7E."
+      }
+    },
+    {
+      "at": "0882E0",
+      "count": 7,
+      "m": 8,
+      "x": 8,
+      "role": "Display dispatcher at $7E:22E0",
+      "notes": {
+        "0882E0": "Default to entry four.",
+        "0882E5": "A nonzero override leaves that selection intact.",
+        "0882EC": "Otherwise use the current route byte.",
+        "0882EF": "The runtime word table at $7E:22F2 is copied from $08:82F2."
+      }
+    },
+    {
+      "at": "0882F8",
+      "count": 10,
+      "m": 8,
+      "x": 8,
+      "role": "Ordinary queue route",
+      "notes": {
+        "0882F8": "Clear the pending byte on route zero.",
+        "088303": "Inspect both guards.",
+        "088309": "A set guard skips the queue call here.",
+        "08830E": "Enter the transfer consumer at $7E:219D.",
+        "088311": "Continue with the separate guarded update."
+      }
+    },
+    {
+      "at": "088332",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Route two",
+      "notes": {
+        "088332": "Reuse the guard check without repeating route-zero initialization."
+      }
+    },
+    {
+      "at": "08833F",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Alternate route",
+      "notes": {
+        "088342": "The alternate path also invokes the queue consumer."
+      }
+    },
+    {
+      "at": "08819D",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Transfer consumer selector",
+      "notes": {
+        "08819D": "Read the fixed transfer request mask.",
+        "08819F": "A nonzero mask takes the earlier transfer path.",
+        "0881A1": "Zero jumps straight to the queue stage at $7E:2236."
+      }
+    },
+    {
+      "at": "088234",
+      "count": 66,
+      "m": 8,
+      "x": 8,
+      "role": "Inline queue consumer in the copied interrupt handler",
+      "notes": {
+        "088234": "Normalize widths after the fixed requests.",
+        "088236": "The zero-mask shortcut enters here with byte registers.",
+        "088239": "Check the separate fixed-stride list first.",
+        "08823B": "A zero cursor skips directly to the inline list.",
+        "088249": "Read the first list at its own base.",
+        "08825D": "It has an explicit source pointer.",
+        "088271": "Advance by eight bytes per entry of that list.",
+        "088273": "Carry branches to the same instruction. Ordinary lengths stay below wrap.",
+        "08827A": "Clear the first cursor.",
+        "08827F": "Read the inline end offset published by the pause helper.",
+        "088281": "Skip the inline list when empty.",
+        "088285": "Select a two-port transfer.",
+        "08828A": "Direct it to the VRAM data ports.",
+        "08828D": "Clear carry before the first offset calculation.",
+        "08828E": "Start at byte zero of the list.",
+        "088290": "Copy the record mode to $2115.",
+        "088296": "Read the destination word in two byte accesses.",
+        "0882A2": "Read the one-byte payload length.",
+        "0882A8": "Clear the high byte of the transfer count.",
+        "0882AB": "Advance past the four-byte header.",
+        "0882AF": "Install the offset of the inline payload.",
+        "0882B4": "Source high byte six makes the base $0600.",
+        "0882B7": "The DMA source bank is zero.",
+        "0882BC": "Trigger this record.",
+        "0882C0": "Add the saved length to the payload offset.",
+        "0882C3": "Carry takes a self-branch. This is not an alternate record type.",
+        "0882C6": "Compare the next header offset with the published end.",
+        "0882C8": "A valid earlier offset leaves carry clear for the next addition.",
+        "0882CA": "Clear the cursor only after the complete list.",
+        "0882CC": "Continue to the separate stage at $7E:244E."
+      }
+    }
+  ],
+  "fields": [
+    {
+      "base": "Pause direct page $1ED8",
+      "offset": "+$01",
+      "size": 1,
+      "refs": [
+        "00C5D6",
+        "00C70D"
+      ],
+      "meaning": "Lifecycle dispatcher offset. Two is the active menu."
+    },
+    {
+      "base": "Pause direct page $1ED8",
+      "offset": "+$02",
+      "size": 1,
+      "refs": [
+        "00C710",
+        "00C7D8",
+        "00C878",
+        "00C968"
+      ],
+      "meaning": "Page offset. Weapon zero, reserve two and Exit four."
+    },
+    {
+      "base": "Pause direct page $1ED8",
+      "offset": "+$03",
+      "size": 1,
+      "refs": [
+        "00C830",
+        "00C8CE",
+        "00C934"
+      ],
+      "meaning": "Reserve navigation zero or transfer two."
+    },
+    {
+      "base": "Pause direct page $1ED8",
+      "offset": "+$0A",
+      "size": 1,
+      "refs": [
+        "00C7C0",
+        "00C890",
+        "00C95C",
+        "00C8E9",
+        "00D49B"
+      ],
+      "meaning": "Current cursor. The four tank positions are $16, $18, $1A and $1C."
+    },
+    {
+      "base": "Pause direct page $1ED8",
+      "offset": "+$28",
+      "size": 1,
+      "refs": [
+        "00C7B7",
+        "00C7CD",
+        "00C85B",
+        "00C946"
+      ],
+      "meaning": "Return weapon cursor."
+    },
+    {
+      "base": "Pause direct page $1ED8",
+      "offset": "+$2A",
+      "size": 1,
+      "refs": [
+        "00C8C8",
+        "00C901",
+        "00C907"
+      ],
+      "meaning": "Two-visit transfer divider."
+    },
+    {
+      "base": "Pause direct page $1ED8",
+      "offset": "+$2B",
+      "size": 1,
+      "refs": [
+        "00C8C4",
+        "00C91B",
+        "00C92B"
+      ],
+      "meaning": "Remaining transfer steps."
+    },
+    {
+      "base": "Pause direct page $1ED8",
+      "offset": "+$2C",
+      "size": 1,
+      "refs": [
+        "00C8BB",
+        "00C926"
+      ],
+      "meaning": "Independently retained slot for inventory decrement."
+    },
+    {
+      "base": "Pause direct page $1ED8",
+      "offset": "+$2D",
+      "size": 1,
+      "refs": [
+        "00C8C1",
+        "00C91D"
+      ],
+      "meaning": "Full transfer flag, set for exactly fourteen units."
+    },
+    {
+      "base": "Pause direct page $1ED8",
+      "offset": "+$34",
+      "size": 1,
+      "refs": [
+        "00C6DC",
+        "00C8CA",
+        "00C932"
+      ],
+      "meaning": "Input lock during transfer."
+    },
+    {
+      "base": "Pause direct page $1ED8",
+      "offset": "+$36",
+      "size": 1,
+      "refs": [
+        "00C83E",
+        "00C8D1"
+      ],
+      "meaning": "Previous cursor used by the unselected variant."
+    },
+    {
+      "base": "Low RAM via DBR $06",
+      "offset": "$0000",
+      "size": 1,
+      "refs": [
+        "00D4B2",
+        "00D4F0",
+        "00D504"
+      ],
+      "meaning": "Saved display amount. Absolute addressing keeps this outside the pause record."
+    },
+    {
+      "base": "Low RAM via DBR $06",
+      "offset": "$0001",
+      "size": 1,
+      "refs": [
+        "00D415",
+        "00D44D"
+      ],
+      "meaning": "Label attribute scratch."
+    },
+    {
+      "base": "Low RAM via DBR $06",
+      "offset": "$0006",
+      "size": 1,
+      "refs": [
+        "00D4AF",
+        "00D4DC",
+        "00D4E5"
+      ],
+      "meaning": "Pair attribute scratch, $2C for the selected slot or $38 otherwise."
+    },
+    {
+      "base": "Low RAM via DBR $06",
+      "offset": "$00A5",
+      "size": 1,
+      "refs": [
+        "00D4B8",
+        "00D51D",
+        "08827F",
+        "0882C6",
+        "0882CA"
+      ],
+      "meaning": "Inline queue end offset, also the next producer's starting byte."
+    },
+    {
+      "base": "Low RAM via DBR $06",
+      "offset": "$09FF",
+      "size": 1,
+      "refs": [
+        "00C8A8",
+        "00C90F",
+        "00C918"
+      ],
+      "meaning": "Current health."
+    },
+    {
+      "base": "Low RAM via DBR $06",
+      "offset": "$0A13",
+      "size": 1,
+      "refs": [
+        "00C6E0",
+        "00C762",
+        "00C845",
+        "00C93F"
+      ],
+      "meaning": "High mapped press byte."
+    },
+    {
+      "base": "Low RAM via DBR $06",
+      "offset": "$1FB7",
+      "size": 4,
+      "refs": [
+        "00C7B2",
+        "00C886",
+        "00C8D8",
+        "00C8F0",
+        "00C8B4",
+        "00C928",
+        "00D487"
+      ],
+      "meaning": "Four consecutive raw reserves, one byte per slot. Sign is ownership, low nibble is the basis for display, low five bits are the transfer amount."
+    },
+    {
+      "base": "Low RAM via DBR $06",
+      "offset": "$1FD2",
+      "size": 1,
+      "refs": [
+        "00C8AD",
+        "00C912"
+      ],
+      "meaning": "Health capacity."
+    },
+    {
+      "base": "Pair at $0600 plus old queue cursor",
+      "offset": "+$00",
+      "size": 1,
+      "refs": [
+        "00D4BD",
+        "088290"
+      ],
+      "meaning": "First transfer mode."
+    },
+    {
+      "base": "Pair at $0600 plus old queue cursor",
+      "offset": "+$01",
+      "size": 2,
+      "refs": [
+        "00D4C8",
+        "088296",
+        "08829C"
+      ],
+      "meaning": "First VRAM destination in words."
+    },
+    {
+      "base": "Pair at $0600 plus old queue cursor",
+      "offset": "+$03",
+      "size": 1,
+      "refs": [
+        "00D4D6",
+        "0882A2"
+      ],
+      "meaning": "Payload length in bytes, four."
+    },
+    {
+      "base": "Pair at $0600 plus old queue cursor",
+      "offset": "+$04",
+      "size": 4,
+      "refs": [
+        "00D513",
+        "00D4DF",
+        "00D516",
+        "00D4EA"
+      ],
+      "meaning": "Two upper words. Only the second has the horizontal flip attribute."
+    },
+    {
+      "base": "Pair at $0600 plus old queue cursor",
+      "offset": "+$08",
+      "size": 1,
+      "refs": [
+        "00D4C0"
+      ],
+      "meaning": "Next transfer mode, same as the first."
+    },
+    {
+      "base": "Pair at $0600 plus old queue cursor",
+      "offset": "+$09",
+      "size": 2,
+      "refs": [
+        "00D4CF"
+      ],
+      "meaning": "Second destination, 32 VRAM words below the first."
+    },
+    {
+      "base": "Pair at $0600 plus old queue cursor",
+      "offset": "+$0B",
+      "size": 1,
+      "refs": [
+        "00D4D9"
+      ],
+      "meaning": "Second payload length, four."
+    },
+    {
+      "base": "Pair at $0600 plus old queue cursor",
+      "offset": "+$0C",
+      "size": 4,
+      "refs": [
+        "00D4FE",
+        "00D4E2",
+        "00D501",
+        "00D4ED"
+      ],
+      "meaning": "Two lower words with the same attribute ordering."
+    },
+    {
+      "base": "ROM metadata in bank $06",
+      "offset": "$9FA2",
+      "size": 8,
+      "refs": [
+        "00D4C5"
+      ],
+      "meaning": "Four little-endian VRAM word addresses $59D2, $59D5, $5A32 and $5A35. Index by twice the zero-based slot."
+    },
+    {
+      "base": "ROM metadata in bank $06",
+      "offset": "$A07D",
+      "size": 2,
+      "refs": [
+        "00D422"
+      ],
+      "meaning": "Separate label destination $5A72 in VRAM words."
+    }
+  ],
+  "pointers": [
+    {
+      "at": "00C5E0",
+      "target": "00C5E6",
+      "width": 2,
+      "use": "00C5D8",
+      "meaning": "Offset $00. Prepare.",
+      "bank": "00"
+    },
+    {
+      "at": "00C5E2",
+      "target": "00C6D6",
+      "width": 2,
+      "use": "00C5D8",
+      "meaning": "Offset $02. Active.",
+      "bank": "00"
+    },
+    {
+      "at": "00C5E4",
+      "target": "00CAD1",
+      "width": 2,
+      "use": "00C5D8",
+      "meaning": "Offset $04. Close.",
+      "bank": "00"
+    },
+    {
+      "at": "00C5EB",
+      "target": "00C5EF",
+      "width": 2,
+      "use": "00C5E8",
+      "meaning": "Offset $00. Initial setup.",
+      "bank": "00"
+    },
+    {
+      "at": "00C5ED",
+      "target": "00C6A8",
+      "width": 2,
+      "use": "00C5E8",
+      "meaning": "Offset $02. Opening transition.",
+      "bank": "00"
+    },
+    {
+      "at": "00C715",
+      "target": "00C75E",
+      "width": 2,
+      "use": "00C712",
+      "meaning": "Offset $00. Weapon page.",
+      "bank": "00"
+    },
+    {
+      "at": "00C717",
+      "target": "00C830",
+      "width": 2,
+      "use": "00C712",
+      "meaning": "Offset $02. Reserves.",
+      "bank": "00"
+    },
+    {
+      "at": "00C719",
+      "target": "00C93F",
+      "width": 2,
+      "use": "00C712",
+      "meaning": "Offset $04. Exit.",
+      "bank": "00"
+    },
+    {
+      "at": "00C71B",
+      "target": "00C996",
+      "width": 2,
+      "use": "00C712",
+      "meaning": "Offset $06. Page transition.",
+      "bank": "00"
+    },
+    {
+      "at": "00C71D",
+      "target": "00C9EF",
+      "width": 2,
+      "use": "00C712",
+      "meaning": "Offset $08. Other page.",
+      "bank": "00"
+    },
+    {
+      "at": "00C71F",
+      "target": "00CA3F",
+      "width": 2,
+      "use": "00C712",
+      "meaning": "Offset $0A. Transition continuation.",
+      "bank": "00"
+    },
+    {
+      "at": "00C721",
+      "target": "00CA61",
+      "width": 2,
+      "use": "00C712",
+      "meaning": "Offset $0C. Transition continuation.",
+      "bank": "00"
+    },
+    {
+      "at": "00C723",
+      "target": "00C9C6",
+      "width": 2,
+      "use": "00C712",
+      "meaning": "Offset $0E. Reverse slide.",
+      "bank": "00"
+    },
+    {
+      "at": "00C725",
+      "target": "00CA2E",
+      "width": 2,
+      "use": "00C712",
+      "meaning": "Offset $10. Transition continuation.",
+      "bank": "00"
+    },
+    {
+      "at": "00C727",
+      "target": "00CA3F",
+      "width": 2,
+      "use": "00C712",
+      "meaning": "Offset $12. Repeat continuation.",
+      "bank": "00"
+    },
+    {
+      "at": "00C729",
+      "target": "00CA61",
+      "width": 2,
+      "use": "00C712",
+      "meaning": "Offset $14. Repeat continuation.",
+      "bank": "00"
+    },
+    {
+      "at": "00C838",
+      "target": "00C83C",
+      "width": 2,
+      "use": "00C832",
+      "meaning": "Offset $00. Reserve navigation.",
+      "bank": "00"
+    },
+    {
+      "at": "00C83A",
+      "target": "00C901",
+      "width": 2,
+      "use": "00C832",
+      "meaning": "Offset $02. Reserve use.",
+      "bank": "00"
+    },
+    {
+      "at": "00C64C",
+      "target": "00CB7B",
+      "width": 2,
+      "use": "00C64B",
+      "meaning": "Run panel setup before recording the initial cursor.",
+      "bank": "00"
+    },
+    {
+      "at": "00C6DA",
+      "target": "00C72B",
+      "width": 2,
+      "use": "00C6D9",
+      "meaning": "Test page change before Start.",
+      "bank": "00"
+    },
+    {
+      "at": "00C6F4",
+      "target": "00CEF4",
+      "width": 2,
+      "use": "00C6F3",
+      "meaning": "Test permission for the Exit page.",
+      "bank": "00"
+    },
+    {
+      "at": "00C776",
+      "target": "00C7E5",
+      "width": 2,
+      "use": "00C775",
+      "meaning": "No available change, skip the feedback path.",
+      "bank": "00"
+    },
+    {
+      "at": "00C792",
+      "target": "00C7E5",
+      "width": 2,
+      "use": "00C791",
+      "meaning": "No available change in reverse.",
+      "bank": "00"
+    },
+    {
+      "at": "00C7A7",
+      "target": "00C7E8",
+      "width": 2,
+      "use": "00C7A6",
+      "meaning": "Update the previous weapon.",
+      "bank": "00"
+    },
+    {
+      "at": "00C7AA",
+      "target": "00C80C",
+      "width": 2,
+      "use": "00C7A9",
+      "meaning": "Update the current weapon.",
+      "bank": "00"
+    },
+    {
+      "at": "00C7BC",
+      "target": "00D415",
+      "width": 2,
+      "use": "00C7BB",
+      "meaning": "Append the selected reserve label with attribute $30.",
+      "bank": "00"
+    },
+    {
+      "at": "00C7C3",
+      "target": "00C8E9",
+      "width": 2,
+      "use": "00C7C2",
+      "meaning": "Refresh that tank. The next load replaces the returned queue cursor.",
+      "bank": "00"
+    },
+    {
+      "at": "00C7D4",
+      "target": "00C987",
+      "width": 2,
+      "use": "00C7D3",
+      "meaning": "Activate Exit when left or when the first reserve is absent.",
+      "bank": "00"
+    },
+    {
+      "at": "00C7DD",
+      "target": "00C7E8",
+      "width": 2,
+      "use": "00C7DC",
+      "meaning": "Deactivate the former weapon entry.",
+      "bank": "00"
+    },
+    {
+      "at": "00C7E6",
+      "target": "00CF2E",
+      "width": 2,
+      "use": "00C7E5",
+      "meaning": "Continue through the common pause update.",
+      "bank": "00"
+    },
+    {
+      "at": "00C836",
+      "target": "00CF2E",
+      "width": 2,
+      "use": "00C835",
+      "meaning": "Continue through the common update.",
+      "bank": "00"
+    },
+    {
+      "at": "00C860",
+      "target": "00C80C",
+      "width": 2,
+      "use": "00C85F",
+      "meaning": "Reactivate that weapon.",
+      "bank": "00"
+    },
+    {
+      "at": "00C874",
+      "target": "00C987",
+      "width": 2,
+      "use": "00C873",
+      "meaning": "Activate Exit.",
+      "bank": "00"
+    },
+    {
+      "at": "00C87D",
+      "target": "00C8D1",
+      "width": 2,
+      "use": "00C87C",
+      "meaning": "Deactivate the previous reserve with +$36.",
+      "bank": "00"
+    },
+    {
+      "at": "00C882",
+      "target": "00D415",
+      "width": 2,
+      "use": "00C881",
+      "meaning": "Deactivate the reserve label with attribute $3C.",
+      "bank": "00"
+    },
+    {
+      "at": "00C893",
+      "target": "00C8D1",
+      "width": 2,
+      "use": "00C892",
+      "meaning": "Restore the former reserve appearance first.",
+      "bank": "00"
+    },
+    {
+      "at": "00C896",
+      "target": "00C8E9",
+      "width": 2,
+      "use": "00C895",
+      "meaning": "Refresh the new reserve from +$0A. No register result from the prior call selects the slot.",
+      "bank": "00"
+    },
+    {
+      "at": "00C8E7",
+      "target": "00D4AF",
+      "width": 2,
+      "use": "00C8E6",
+      "meaning": "Tail-call the same pair writer.",
+      "bank": "00"
+    },
+    {
+      "at": "00C8FF",
+      "target": "00D4AF",
+      "width": 2,
+      "use": "00C8FE",
+      "meaning": "Jump to the writer without pushing another return address.",
+      "bank": "00"
+    },
+    {
+      "at": "00C930",
+      "target": "00CEAC",
+      "width": 2,
+      "use": "00C92F",
+      "meaning": "On completion repack before refreshing.",
+      "bank": "00"
+    },
+    {
+      "at": "00C939",
+      "target": "00D521",
+      "width": 2,
+      "use": "00C938",
+      "meaning": "Refresh health on every visit.",
+      "bank": "00"
+    },
+    {
+      "at": "00C93C",
+      "target": "00D485",
+      "width": 2,
+      "use": "00C93B",
+      "meaning": "Refresh the owned reserve prefix even when energy did not change.",
+      "bank": "00"
+    },
+    {
+      "at": "00C94B",
+      "target": "00C80C",
+      "width": 2,
+      "use": "00C94A",
+      "meaning": "Activate the saved weapon.",
+      "bank": "00"
+    },
+    {
+      "at": "00C95F",
+      "target": "00C8E9",
+      "width": 2,
+      "use": "00C95E",
+      "meaning": "Refresh the tank before the label on this path.",
+      "bank": "00"
+    },
+    {
+      "at": "00C964",
+      "target": "00D415",
+      "width": 2,
+      "use": "00C963",
+      "meaning": "Append the selected label.",
+      "bank": "00"
+    },
+    {
+      "at": "00C96D",
+      "target": "00C978",
+      "width": 2,
+      "use": "00C96C",
+      "meaning": "Deactivate Exit.",
+      "bank": "00"
+    },
+    {
+      "at": "00C976",
+      "target": "00CF2E",
+      "width": 2,
+      "use": "00C975",
+      "meaning": "Continue through the common update.",
+      "bank": "00"
+    },
+    {
+      "at": "00CC6B",
+      "target": "04DA6B",
+      "width": 3,
+      "use": "00CC6A",
+      "meaning": "Enable the interrupt gate before scheduling work."
+    },
+    {
+      "at": "00CC6F",
+      "target": "00D485",
+      "width": 2,
+      "use": "00CC6E",
+      "meaning": "Bulk reserve update precedes the initial cursor assignment.",
+      "bank": "00"
+    },
+    {
+      "at": "00CC72",
+      "target": "008162",
+      "width": 2,
+      "use": "00CC71",
+      "meaning": "Separate requests with the scheduling helper.",
+      "bank": "00"
+    },
+    {
+      "at": "00CC77",
+      "target": "00D521",
+      "width": 2,
+      "use": "00CC76",
+      "meaning": "Queue health.",
+      "bank": "00"
+    },
+    {
+      "at": "00CC7F",
+      "target": "00D415",
+      "width": 2,
+      "use": "00CC7E",
+      "meaning": "Use the inactive label variant at setup.",
+      "bank": "00"
+    },
+    {
+      "at": "00D4A6",
+      "target": "00D4AF",
+      "width": 2,
+      "use": "00D4A5",
+      "meaning": "Append the same pair used by both cursor helpers.",
+      "bank": "00"
+    },
+    {
+      "at": "088025",
+      "target": "7E22E0",
+      "width": 2,
+      "use": "088024",
+      "meaning": "Short call stays in runtime bank $7E.",
+      "bank": "7E"
+    },
+    {
+      "at": "0881A2",
+      "target": "7E2236",
+      "width": 2,
+      "use": "0881A1",
+      "meaning": "Zero jumps straight to the queue stage at $7E:2236.",
+      "bank": "7E"
+    },
+    {
+      "at": "088237",
+      "target": "7E25D6",
+      "width": 2,
+      "use": "088236",
+      "meaning": "The zero-mask shortcut enters here with byte registers.",
+      "bank": "7E"
+    },
+    {
+      "at": "0882CD",
+      "target": "7E244E",
+      "width": 2,
+      "use": "0882CC",
+      "meaning": "Continue to the separate stage at $7E:244E.",
+      "bank": "7E"
+    },
+    {
+      "at": "08830F",
+      "target": "7E219D",
+      "width": 2,
+      "use": "08830E",
+      "meaning": "Enter the transfer consumer at $7E:219D.",
+      "bank": "7E"
+    },
+    {
+      "at": "088312",
+      "target": "7E2388",
+      "width": 2,
+      "use": "088311",
+      "meaning": "Continue with the separate guarded update.",
+      "bank": "7E"
+    },
+    {
+      "at": "088343",
+      "target": "7E219D",
+      "width": 2,
+      "use": "088342",
+      "meaning": "The alternate path also invokes the queue consumer.",
+      "bank": "7E"
+    },
+    {
+      "at": "0882F2",
+      "target": "7E22F8",
+      "width": 2,
+      "use": "0882EF",
+      "meaning": "Dispatch word copied to $7E:22F2 plus 0, executing in bank $7E.",
+      "bank": "7E"
+    },
+    {
+      "at": "0882F4",
+      "target": "7E2332",
+      "width": 2,
+      "use": "0882EF",
+      "meaning": "Dispatch word copied to $7E:22F2 plus 2, executing in bank $7E.",
+      "bank": "7E"
+    },
+    {
+      "at": "0882F6",
+      "target": "7E233F",
+      "width": 2,
+      "use": "0882EF",
+      "meaning": "Dispatch word copied to $7E:22F2 plus 4, executing in bank $7E.",
+      "bank": "7E"
+    },
+    {
+      "at": "00D4C6",
+      "target": "069FA2",
+      "width": 2,
+      "use": "00D4C5",
+      "meaning": "Read one little-endian VRAM word address from bank six.",
+      "bank": "06"
+    },
+    {
+      "at": "00D423",
+      "target": "06A07D",
+      "width": 2,
+      "use": "00D422",
+      "meaning": "Load the destination metadata word.",
+      "bank": "06"
+    }
+  ],
+  "gaps": [
+    "Static review of control flow and transfer metadata only. No artwork or display payload is reproduced. No game, frame capture, emulator, build or test executable was run. Interrupt timing, actual display state and queue occupancy were not measured.",
+    "Cursor-to-slot conversion assumes one of the four even reserve offsets selected by these callers. The writer relies on valid input and available queue space. No normal wrap is demonstrated.",
+    "The setup path installs D=0 earlier than its bulk refresh. The live selection comparison in that context depends on the then-current direct page and scratch state. The active pause path explicitly installs $1ED8. No setup-time selection is inferred.",
+    "The XSharp transfer test initializes all four ownership slots. Forced reserve cursors in the navigation fixture do not establish ordinary reachability of an unowned former slot."
+  ]
+}

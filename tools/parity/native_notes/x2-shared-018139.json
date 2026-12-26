@@ -1,0 +1,2026 @@
+{
+  "id": "x2-shared-018139",
+  "game": "X2",
+  "title": "Stage presentation countdown and three fixed-color shadow writes",
+  "summary": "At $01:8139, byte A takes D+$34 and the routine copies that byte to each of $00CB, $00CC and $00CD. It preserves D, DB, indexes, carry and widths. N and Z describe the returned byte. The presentation wrapper selects D=$0D18, making the source $0D4C. Eight verified long calls form four setup and countdown pairs. Each pair writes 31 twice, then 30 through zero, for 33 helper calls. The next sign test skips $FF and moves on. The helper itself never decrements the source and does not wait for a display refresh.",
+  "sources": [
+    "docs/parity/native-code/x2/x2-stage-route.md",
+    "docs/parity/native-code/x2/x2-stage-select.md",
+    "docs/parity/native-code/x2/x2-boot-scheduler.md",
+    "docs/parity/native-code/x2/x2-service-08c690.md",
+    "XSharp.Gameplay.X2/X2NormalNmiWorkPlanner.cs",
+    "XSharp/Engine/Games/GameManager.cs",
+    "XSharp.Tests/NativeStageExitTests.cs"
+  ],
+  "gaps": [
+    "Six supplied sites and two additional direct callers at $00:BB9A and $00:BBF9 reach the same $01:8139 entry. M8 is essential. Stage two can return X16 from the extra allocation and still execute $00:BB88 correctly. Nothing consumes the return flags before replacing them. The signs tested before calls belong to the caller's LDA.",
+    "Count outer wrapper visits starting at one in setup, assuming initially clear nested state, normal slot availability and no outside writes. Brightness uses 33 visits. Ramp one begins on visit 62 and finishes writing on 94, the second on 155 through 187 and the third on 189 through 221. Each signed countdown then spends a visit on transition. The nested stream starts on visit 223. Each selector takes one marker-test visit plus the durations of its preceding nonnegative records. The first negative record's duration is skipped. Stage two releases the small slot on the seventh such interval, at nested visit 70.",
+    "With L nested stream visits, the fourth ramp begins on 242 + L, ends on 274 + L and the 90-visit hold finishes on 365 + L. Across all eight stages the same four ramps call the helper 132 times and perform 396 shadow stores. Setup and cleanup contain waits, and the relocated writer has its own gate. These counts are neither elapsed frames nor confirmed hardware commits.",
+    "The inspected XSharp campaign route controls level loading. X2NormalNmiWorkPlanner estimates normal-mode work with explicit assumptions. Neither inspected path establishes the four presentation countdowns or their hardware write timing. HunterBaseStudio's X2 runtime research also distinguishes component measurements from integrated behavior. No live parity result or demonstrated host timing defect follows from this static trace."
+  ],
+  "blocks": [
+    {
+      "at": "018139",
+      "m": 8,
+      "x": 8,
+      "role": "Copy one presentation byte to three independent shadows.",
+      "notes": {
+        "018139": "Read D+$34 with byte A. LDA sets N and Z without using carry.",
+        "01813B": "Absolute addressing writes the first low-WRAM shadow regardless of the caller's direct page.",
+        "01813E": "The second store uses the same byte.",
+        "018141": "The third store also leaves the flags intact.",
+        "018144": "Return long with A equal to the input byte and the original index width."
+      },
+      "count": 5
+    },
+    {
+      "at": "009712",
+      "m": 8,
+      "x": 8,
+      "role": "Gate the presentation on stage and acquisition state.",
+      "notes": {
+        "009712": "Stage-indexed admission byte from bank $06.",
+        "009715": "A zero byte takes the bypass.",
+        "009717": "Build the current acquisition mask.",
+        "00971D": "Retain the stage's assigned bit.",
+        "009720": "Already acquired also bypasses the presentation.",
+        "009724": "A new qualifying stage selects mode offset two."
+      },
+      "count": 9
+    },
+    {
+      "at": "009727",
+      "m": 8,
+      "x": 8,
+      "role": "Mode offset two.",
+      "notes": {
+        "009727": "Enter the presentation without pushing another return address."
+      },
+      "count": 1
+    },
+    {
+      "at": "00B9D6",
+      "m": 8,
+      "x": 8,
+      "role": "Install the presentation page and advance one outer state.",
+      "notes": {
+        "00B9D6": "Save the previous direct page.",
+        "00B9DA": "Install D=$0D18.",
+        "00B9DB": "Absolute $00D3 supplies a byte offset.",
+        "00B9DE": "Call one word from the nine-entry table.",
+        "00B9E1": "Restore the saved page on return.",
+        "00B9E2": "Run the enemy pass after the selected phase.",
+        "00B9E5": "Then process the small pool.",
+        "00B9EB": "Restore direct page zero for the tail."
+      },
+      "count": 11
+    },
+    {
+      "at": "00BA01",
+      "m": 8,
+      "x": 8,
+      "role": "Reserve the owner page and preserve the stage.",
+      "notes": {
+        "00BA01": "Clear the shared object storage before claiming presentation slots.",
+        "00BA04": "Claim $0D18 by incrementing its status.",
+        "00BA06": "Reserve the following $40-byte slot too.",
+        "00BA0D": "Temporarily use page zero.",
+        "00BA1E": "Read shadow bytes in descending index order.",
+        "00BA21": "Preserve all three at $7F:CD90.",
+        "00BA4E": "Read the original one-based stage.",
+        "00BA51": "Save it as owner +$33.",
+        "00BA55": "Keep stage minus one for the nested control tables.",
+        "00BA5A": "Set the temporary presentation stage to $0D.",
+        "00BA5D": "Run common setup under that temporary stage."
+      },
+      "count": 37
+    },
+    {
+      "at": "00BA60",
+      "m": 8,
+      "x": 8,
+      "role": "Complete setup before the first countdown.",
+      "notes": {
+        "00BA66": "A busy byte repeats the synchronization call within this phase.",
+        "00BA68": "Widen the indexes for three setup requests.",
+        "00BA7F": "Return to byte indexes.",
+        "00BA86": "Recover the presentation page.",
+        "00BA87": "Request four actor $69 records.",
+        "00BA96": "Reinstall page $0D18.",
+        "00BA9D": "Clear the shared child-release flag.",
+        "00BA9F": "Zero the countdown byte.",
+        "00BAA3": "Next dispatch uses offset 2."
+      },
+      "count": 27
+    },
+    {
+      "at": "00BAA7",
+      "m": 8,
+      "x": 8,
+      "role": "Brightness ramp before the four identical-shadow ramps.",
+      "notes": {
+        "00BAA9": "Count through 31 before leaving.",
+        "00BAAE": "Write half the counter to a separate shadow.",
+        "00BAB1": "Increment the local source without calling $01:8139."
+      },
+      "count": 7
+    },
+    {
+      "at": "00BAB4",
+      "m": 8,
+      "x": 8,
+      "role": "Begin the first hold.",
+      "notes": {
+        "00BAB6": "Set the next interval to 28.",
+        "00BABA": "Select offset 4."
+      },
+      "count": 5
+    },
+    {
+      "at": "00BABE",
+      "m": 8,
+      "x": 8,
+      "role": "First hold.",
+      "notes": {
+        "00BABE": "Decrement first, so the 28th visit falls into setup via the branch."
+      },
+      "count": 3
+    },
+    {
+      "at": "00BAC3",
+      "m": 8,
+      "x": 8,
+      "role": "Set up the first identical-shadow ramp.",
+      "notes": {
+        "00BAC8": "Clear the first color-math control byte.",
+        "00BACD": "Write $3E to the second control byte.",
+        "00BAD2": "Arm 31 without decrementing it.",
+        "00BAD4": "Copy the initial value to all three shadows.",
+        "00BADA": "Pass zero to the adjacent position helper.",
+        "00BAE0": "Select offset 6."
+      },
+      "count": 13
+    },
+    {
+      "at": "00BAE4",
+      "m": 8,
+      "x": 8,
+      "role": "First countdown.",
+      "notes": {
+        "00BAE6": "Negative skips both the call and decrement.",
+        "00BAE8": "Copy the current byte even when zero.",
+        "00BAEC": "Only the caller turns zero into $FF."
+      },
+      "count": 5
+    },
+    {
+      "at": "00BAEF",
+      "m": 8,
+      "x": 8,
+      "role": "Begin the second hold.",
+      "notes": {
+        "00BAF1": "Set the next interval to 60.",
+        "00BAF5": "Select offset 8."
+      },
+      "count": 5
+    },
+    {
+      "at": "00BAF9",
+      "m": 8,
+      "x": 8,
+      "role": "Hold and seed the second ramp.",
+      "notes": {
+        "00BAFB": "Skip all setup until the decrement reaches zero.",
+        "00BAFD": "The adjacent helper restores byte registers on return.",
+        "00BB03": "Change the color-math control byte to $3F.",
+        "00BB08": "Reload the same source with 31.",
+        "00BB0A": "Copy the initial value again.",
+        "00BB10": "Pass one to the position helper this time.",
+        "00BB16": "Select offset $0A."
+      },
+      "count": 13
+    },
+    {
+      "at": "00BB1A",
+      "m": 8,
+      "x": 8,
+      "role": "Second countdown.",
+      "notes": {
+        "00BB1C": "The sign bit ends this ramp too.",
+        "00BB1E": "The same long helper reads the unchanged page.",
+        "00BB22": "Decrement after copying."
+      },
+      "count": 5
+    },
+    {
+      "at": "00BB25",
+      "m": 8,
+      "x": 8,
+      "role": "Enter the nested controller.",
+      "notes": {
+        "00BB27": "Select outer offset $0C, leaving the inner offset to its existing initialization."
+      },
+      "count": 3
+    },
+    {
+      "at": "00BB2B",
+      "m": 8,
+      "x": 8,
+      "role": "Dispatch one nested phase.",
+      "notes": {
+        "00BB2B": "Load absolute $00D4 independently of the outer offset.",
+        "00BB2E": "Tail-dispatch so the selected RTS returns to the outer wrapper."
+      },
+      "count": 2
+    },
+    {
+      "at": "00BB39",
+      "m": 8,
+      "x": 8,
+      "role": "Set up the stage-specific control stream.",
+      "notes": {
+        "00BB3F": "Read the zero-based stage.",
+        "00BB43": "Read the family byte from data bank $06.",
+        "00BB4B": "Double the index before reading a word.",
+        "00BB52": "Save the stream pointer at +$0C.",
+        "00BB57": "Set integer X to 128.",
+        "00BB5C": "Set integer Y to 112.",
+        "00BB62": "Take the low six bits of the first selector.",
+        "00BB64": "Install the control record before the countdown.",
+        "00BB6D": "Only original stage 2 requests the extra small slot.",
+        "00BB6F": "The allocation helper returns A8 with X16."
+      },
+      "count": 25
+    },
+    {
+      "at": "00BB73",
+      "m": 8,
+      "x": 8,
+      "role": "Seed ramp three and release the attached actors.",
+      "notes": {
+        "00BB73": "This path uses no index operand. Stage 2 arrives with X16, other stages with X8. Both have byte A.",
+        "00BB81": "Choose control value $90.",
+        "00BB86": "Reload the local source with 31.",
+        "00BB88": "The copy helper preserves either index width.",
+        "00BB8E": "Signal the attached actors with owner +$1A.",
+        "00BB92": "Select inner offset 2."
+      },
+      "count": 15
+    },
+    {
+      "at": "00BB96",
+      "m": 8,
+      "x": 8,
+      "role": "Third countdown.",
+      "notes": {
+        "00BB98": "A negative source skips the write.",
+        "00BB9A": "Copy through zero.",
+        "00BB9E": "Decrement before the shared tail."
+      },
+      "count": 5
+    },
+    {
+      "at": "00BBA2",
+      "m": 8,
+      "x": 8,
+      "role": "Enter control-stream processing and share the range call.",
+      "notes": {
+        "00BBA4": "Restore control value $3F.",
+        "00BBA9": "Select nested offset 4.",
+        "00BBAC": "Submit the current owner position from either route."
+      },
+      "count": 6
+    },
+    {
+      "at": "00BBB1",
+      "m": 8,
+      "x": 8,
+      "role": "Advance only nonterminal control records.",
+      "notes": {
+        "00BBB1": "Test the current status before decrementing the duration.",
+        "00BBB3": "A negative marker takes the next-selector route immediately.",
+        "00BBB5": "Otherwise advance once.",
+        "00BBB9": "Rejoin the common output tail."
+      },
+      "count": 4
+    },
+    {
+      "at": "00BBBB",
+      "m": 8,
+      "x": 8,
+      "role": "Consume the next control selector.",
+      "notes": {
+        "00BBBD": "Advance the pointer by one byte in word mode.",
+        "00BBC1": "Fetch the next selector from DB using the word at +$0C.",
+        "00BBC3": "Negative ends the stream without another sequence selection.",
+        "00BBCA": "Stage index one has an extra bit-6 action.",
+        "00BBD2": "Clear the linked small record before installing the new control selector.",
+        "00BBD8": "Use the low six bits only.",
+        "00BBDA": "Start the new control record without advancing it this visit.",
+        "00BBDE": "Submit the current position."
+      },
+      "count": 17
+    },
+    {
+      "at": "00BBE3",
+      "m": 8,
+      "x": 8,
+      "role": "End the stream and arm the final nested hold.",
+      "notes": {
+        "00BBE5": "Load twenty.",
+        "00BBE9": "Select nested offset 6."
+      },
+      "count": 6
+    },
+    {
+      "at": "00BBF1",
+      "m": 8,
+      "x": 8,
+      "role": "Hold and seed the fourth ramp.",
+      "notes": {
+        "00BBF3": "No write during the first nineteen visits.",
+        "00BBF7": "Replace zero with 31 on the twentieth.",
+        "00BBF9": "Final setup call still uses D=$0D18.",
+        "00BC02": "Read the original stage byte.",
+        "00BC0A": "Switch temporarily to direct page zero.",
+        "00BC11": "Restore D=$0D18 before continuing.",
+        "00BC1A": "Select outer offset $0E.",
+        "00BC1D": "Submit the current position."
+      },
+      "count": 21
+    },
+    {
+      "at": "00BC22",
+      "m": 8,
+      "x": 8,
+      "role": "Fourth countdown.",
+      "notes": {
+        "00BC24": "Branch only after the previous decrement made the source negative.",
+        "00BC26": "Copy the current value.",
+        "00BC2A": "Decrement after the copy.",
+        "00BC2C": "Skip the long-delay setup on a write visit."
+      },
+      "count": 5
+    },
+    {
+      "at": "00BC2E",
+      "m": 8,
+      "x": 8,
+      "role": "Start the final hold.",
+      "notes": {
+        "00BC30": "Arm 90 visits.",
+        "00BC34": "Select outer offset $10.",
+        "00BC37": "Both branches rejoin the range call."
+      },
+      "count": 6
+    },
+    {
+      "at": "00BC3C",
+      "m": 8,
+      "x": 8,
+      "role": "Restore the selected stage at the end of the hold.",
+      "notes": {
+        "00BC3E": "Only zero starts cleanup.",
+        "00BC48": "Use page zero for the cleanup call.",
+        "00BC4F": "Restore the owner page.",
+        "00BC53": "Put the saved stage back in $1FAD.",
+        "00BC58": "Select the same setup state as the bypass.",
+        "00BC5B": "Reset the outer presentation offset.",
+        "00BC5E": "Reset the nested offset and its following byte.",
+        "00BC64": "Submit the final step even during cleanup."
+      },
+      "count": 18
+    },
+    {
+      "at": "009700",
+      "m": 8,
+      "x": 8,
+      "role": "Stage zero or bypass path.",
+      "notes": {
+        "009703": "Read the selected stage as an index.",
+        "009706": "Nonzero proceeds to its admission byte.",
+        "00970A": "Set the bypass flag.",
+        "00970F": "Skip to setup offset 4."
+      },
+      "count": 8
+    },
+    {
+      "at": "00C08F",
+      "m": 8,
+      "x": 8,
+      "role": "Selector exit initialization.",
+      "notes": {
+        "00C092": "Clear the next controller's substate.",
+        "00C095": "Clear presentation and nested offsets before the new route starts."
+      },
+      "count": 5
+    },
+    {
+      "at": "00DA55",
+      "m": 8,
+      "x": 8,
+      "role": "Clear the object area for setup.",
+      "notes": {
+        "00DA59": "Select data bank zero temporarily.",
+        "00DA5F": "Clear words starting at $09D8.",
+        "00DA62": "Count $0ACF words.",
+        "00DA65": "Includes the reserved owner and its neighbor.",
+        "00DA6D": "Restore the previous flags."
+      },
+      "count": 15
+    },
+    {
+      "at": "00DA6E",
+      "m": 8,
+      "x": 8,
+      "role": "Restore data bank after the clear.",
+      "notes": {
+        "00DA6E": "Restore the bank active during presentation setup."
+      },
+      "count": 2
+    },
+    {
+      "at": "018098",
+      "m": 8,
+      "x": 8,
+      "role": "Construct four linked actor $69 records.",
+      "notes": {
+        "01809C": "Descend from subtype 3 through 0.",
+        "0180A0": "Search the $40-byte pool with X16.",
+        "0180A4": "No branch checks allocator failure before the first write.",
+        "0180A9": "Write ID $69.",
+        "0180AE": "Give the child its own subtype, distinct from the outer phase.",
+        "0180BC": "Hold the child address in Y.",
+        "0180BF": "Double the owner counter to select a link.",
+        "0180C5": "Store one raw address per word at +$36.",
+        "0180CB": "Loop until the counter underflows.",
+        "0180CD": "Return byte indexes."
+      },
+      "count": 26
+    },
+    {
+      "at": "0180D0",
+      "m": 8,
+      "x": 8,
+      "role": "Allocate the extra small record for zero-based index one.",
+      "notes": {
+        "0180D4": "Search with word X.",
+        "0180D8": "This call likewise has no explicit failure branch.",
+        "0180DD": "Request local ID $10.",
+        "0180E2": "Use subtype $37.",
+        "0180F1": "Set inner phase four.",
+        "0180FB": "Copy the two integer coordinates.",
+        "018105": "Save a word pointer at owner +$1C.",
+        "018107": "Return byte A and word X, unlike the four-child constructor."
+      },
+      "count": 23
+    },
+    {
+      "at": "018108",
+      "m": 8,
+      "x": 8,
+      "role": "Clear the stage-specific link on the marked control byte.",
+      "notes": {
+        "01810A": "Read the earlier raw slot pointer.",
+        "01810C": "Clear two header words without a fresh ID check.",
+        "018112": "Return A8 and X8."
+      },
+      "count": 6
+    },
+    {
+      "at": "018123",
+      "m": 8,
+      "x": 8,
+      "role": "Adjacent setup service boundary.",
+      "notes": {
+        "018123": "This earlier entry saves DB and uses wide registers internally.",
+        "018133": "Restore byte A and indexes.",
+        "018138": "RTL precedes the independent entry at $01:8139."
+      },
+      "count": 10
+    },
+    {
+      "at": "01815C",
+      "m": 8,
+      "x": 8,
+      "role": "Position helper, zero argument.",
+      "notes": {
+        "01815E": "Ignore the accumulator high byte left by earlier calls.",
+        "018161": "A nonzero argument follows the other store.",
+        "018163": "The first ramp writes X equal to zero."
+      },
+      "count": 5
+    },
+    {
+      "at": "018167",
+      "m": 16,
+      "x": 8,
+      "role": "Position helper, second ramp and common tail.",
+      "notes": {
+        "01816A": "The second ramp sets integer X to 255.",
+        "01816F": "Both variants set $09DD to 128.",
+        "018172": "Narrow A before the control call.",
+        "018176": "Forward the control request with byte A."
+      },
+      "count": 7
+    },
+    {
+      "at": "00D1C1",
+      "m": 8,
+      "x": 8,
+      "role": "Slot processing follows the presentation phase.",
+      "notes": {
+        "00D1C3": "Start with the reserved owner slot.",
+        "00D1C7": "Restore both byte widths for each slot.",
+        "00D1CD": "Process an occupied record.",
+        "00D1DB": "End before $10D8."
+      },
+      "count": 16
+    },
+    {
+      "at": "00D211",
+      "m": 8,
+      "x": 8,
+      "role": "Distinguish the reserved owner from the attached actors.",
+      "notes": {
+        "00D215": "Save the two integer coordinates.",
+        "00D21F": "Clear the admission high bit only.",
+        "00D221": "Double the local actor ID.",
+        "00D225": "Resolve a word using program bank zero at this call site."
+      },
+      "count": 12
+    },
+    {
+      "at": "00FC6A",
+      "m": 8,
+      "x": 8,
+      "role": "Reserved ID zero.",
+      "notes": {
+        "00FC6A": "Return without advancing the owner's control clock."
+      },
+      "count": 1
+    },
+    {
+      "at": "00FE5E",
+      "m": 8,
+      "x": 8,
+      "role": "Linked actor bridge.",
+      "notes": {
+        "00FE5E": "Run actor $69 with its own direct page."
+      },
+      "count": 2
+    },
+    {
+      "at": "01817A",
+      "m": 8,
+      "x": 8,
+      "role": "Linked actor dispatch.",
+      "notes": {
+        "01817C": "The child uses its own +$01 state rather than $00D3.",
+        "018181": "Subtype zero has one extra pending update.",
+        "018187": "Run the common range gate."
+      },
+      "count": 6
+    },
+    {
+      "at": "01818F",
+      "m": 8,
+      "x": 8,
+      "role": "Initialize the child's local countdown.",
+      "notes": {
+        "018198": "Multiply the subtype by five for a separate setup record.",
+        "0181BE": "Store twice the subtype as a startup delay.",
+        "0181C2": "Select lifecycle offset two."
+      },
+      "count": 29
+    },
+    {
+      "at": "0181C7",
+      "m": 8,
+      "x": 8,
+      "role": "Private phase dispatch.",
+      "notes": {
+        "0181C7": "Use the even byte at child +$02.",
+        "0181C9": "Resolve one of the three child phases."
+      },
+      "count": 2
+    },
+    {
+      "at": "0181D2",
+      "m": 8,
+      "x": 8,
+      "role": "Private startup interval.",
+      "notes": {
+        "0181D4": "Zero enters the waiting phase.",
+        "0181D7": "Decrement child +$33 rather than the owner's +$34.",
+        "0181D9": "Advance the child's own clock."
+      },
+      "count": 6
+    },
+    {
+      "at": "0181DE",
+      "m": 8,
+      "x": 8,
+      "role": "Enter the release wait.",
+      "notes": {
+        "0181E0": "Start selector zero.",
+        "0181E6": "Set private phase two."
+      },
+      "count": 5
+    },
+    {
+      "at": "0181E9",
+      "m": 8,
+      "x": 8,
+      "role": "Read the owner's release flag directly.",
+      "notes": {
+        "0181E9": "Absolute $0D32 is +$1A of the owner.",
+        "0181EC": "A nonzero value exits the wait.",
+        "0181EE": "Otherwise advance the child's own clock."
+      },
+      "count": 4
+    },
+    {
+      "at": "0181F3",
+      "m": 8,
+      "x": 8,
+      "role": "Commit the released child phase.",
+      "notes": {
+        "0181F5": "Set child phase four.",
+        "0181F9": "Select the follow-up control sequence."
+      },
+      "count": 5
+    },
+    {
+      "at": "08C673",
+      "m": 8,
+      "x": 8,
+      "role": "Duration service used by nonterminal control records.",
+      "notes": {
+        "08C677": "Decrement one byte, making an initial zero a 256-visit duration.",
+        "08C679": "No cursor change while nonzero.",
+        "08C683": "Add three bytes for the next record.",
+        "08C686": "Test the old marker. The presentation caller already excluded a set sign bit.",
+        "08C688": "A nonnegative marker goes directly to the common reader.",
+        "08C68C": "The generic negative-marker continuation is therefore bypassed in the measured loop."
+      },
+      "count": 16
+    },
+    {
+      "at": "08C690",
+      "m": 8,
+      "x": 8,
+      "role": "Install a control sequence and its first duration.",
+      "notes": {
+        "08C694": "Save the supplied selector in absolute scratch.",
+        "08C69F": "Triple the family for three-byte pointers.",
+        "08C6A5": "Read the family base.",
+        "08C6AD": "Read the data bank separately.",
+        "08C6BB": "Double the selector for a word offset.",
+        "08C6BD": "Read an offset relative to the family base.",
+        "08C6C1": "Store the current record address.",
+        "08C6C7": "Set the duration byte.",
+        "08C6CD": "Install the marker used at $00:BBB1.",
+        "08C6D8": "Restore the caller's data bank."
+      },
+      "count": 38
+    },
+    {
+      "at": "08C6DA",
+      "m": 8,
+      "x": 8,
+      "role": "Return after restoring flags.",
+      "notes": {
+        "08C6DA": "The outer controller remains in byte A."
+      },
+      "count": 1
+    },
+    {
+      "at": "0096F5",
+      "m": 8,
+      "x": 8,
+      "role": "Choose the pre-stage mode.",
+      "notes": {
+        "0096F5": "Page zero supplies the byte offset.",
+        "0096F7": "Dispatch through the three program-bank words."
+      },
+      "count": 2
+    },
+    {
+      "at": "00A110",
+      "m": 8,
+      "x": 8,
+      "role": "Build the acquisition mask tested by the presentation gate.",
+      "notes": {
+        "00A114": "Inspect eight high bytes in descending slot order.",
+        "00A116": "Shift the accumulator byte before merging each acquisition bit.",
+        "00A118": "BIT with byte A takes bit 6 into V.",
+        "00A11B": "Skip an unset flag.",
+        "00A11F": "Set the new low bit.",
+        "00A127": "Return A as the packed mask.",
+        "00A129": "Compare against all eight bits without altering A."
+      },
+      "count": 15
+    },
+    {
+      "at": "0181FE",
+      "m": 8,
+      "x": 8,
+      "role": "Released child after its terminal marker.",
+      "notes": {
+        "018200": "A negative marker leads to clearing.",
+        "018202": "Clear only the child slot.",
+        "018206": "Advance the child clock on either branch."
+      },
+      "count": 5
+    },
+    {
+      "at": "00DAE5",
+      "m": 8,
+      "x": 16,
+      "role": "First-free search for the four actor records.",
+      "notes": {
+        "00DAE7": "Search from the reserved owner address.",
+        "00DAEA": "Require a zero first word.",
+        "00DAF5": "Stop at the end of the fifteen enemy records.",
+        "00DAFC": "Return one on failure."
+      },
+      "count": 13
+    },
+    {
+      "at": "00DA97",
+      "m": 8,
+      "x": 16,
+      "role": "First-free search for the single extra record.",
+      "notes": {
+        "00DA99": "Use the small pool for the stage-specific helper.",
+        "00DA9F": "Zero header returns the candidate via the common success path.",
+        "00DAA7": "Stop at the end of forty records."
+      },
+      "count": 13
+    },
+    {
+      "at": "00DAFF",
+      "m": 16,
+      "x": 16,
+      "role": "Successful first-free return.",
+      "notes": {
+        "00DAFF": "Set Z, restore A8 and retain X16."
+      },
+      "count": 2
+    },
+    {
+      "at": "00801A",
+      "m": 8,
+      "x": 8,
+      "role": "Install the relocated control code and return DB to $06.",
+      "notes": {
+        "00801D": "Use bank $08 as the copy source.",
+        "008020": "Compute the last even word index for $8000 through $85DD.",
+        "00802B": "Fetch a word from the original image.",
+        "00802E": "Place it at $7E:2000 plus X.",
+        "00803B": "Subsequent ordinary absolute reads use DB $06.",
+        "00803E": "Copy the twelve-byte vector stub area beginning with the long transfer to $7E:2000."
+      },
+      "count": 23
+    },
+    {
+      "at": "088000",
+      "m": 8,
+      "x": 8,
+      "role": "Interrupt entry at runtime $7E:2000.",
+      "notes": {
+        "088000": "Save machine state with wide registers.",
+        "08800A": "Switch to D zero before reading the shadows.",
+        "08800B": "Narrow A and indexes.",
+        "088010": "DB becomes $06.",
+        "088024": "At runtime $7E:2024 this short call selects the relocated mode dispatcher."
+      },
+      "count": 20
+    },
+    {
+      "at": "0882E0",
+      "m": 8,
+      "x": 8,
+      "role": "Relocated mode switch at $7E:22E0.",
+      "notes": {
+        "0882E0": "Start with offset four.",
+        "0882E5": "A nonzero override keeps that offset.",
+        "0882EC": "Otherwise use the selected mode byte.",
+        "0882EF": "The runtime table is in $7E:22F2, copied from $08:82F2."
+      },
+      "count": 7
+    },
+    {
+      "at": "0882F8",
+      "m": 8,
+      "x": 8,
+      "role": "Normal shadow commit gate.",
+      "notes": {
+        "088303": "Test the two pending bytes.",
+        "088309": "Either nonzero skips the call on this pass.",
+        "08830B": "At runtime $7E:230B invoke the shadow writer."
+      },
+      "count": 8
+    },
+    {
+      "at": "088332",
+      "m": 8,
+      "x": 8,
+      "role": "Second mode.",
+      "notes": {
+        "088332": "Reuse the gate at runtime $7E:2303."
+      },
+      "count": 1
+    },
+    {
+      "at": "08833F",
+      "m": 8,
+      "x": 8,
+      "role": "Alternate call site.",
+      "notes": {
+        "08833F": "This entry invokes the same routine immediately."
+      },
+      "count": 1
+    },
+    {
+      "at": "088043",
+      "m": 8,
+      "x": 8,
+      "role": "Index width in the relocated writer.",
+      "notes": {
+        "088043": "Widen only the indexes. The later shadow loads remain byte operations."
+      },
+      "count": 1
+    },
+    {
+      "at": "0880FF",
+      "m": 8,
+      "x": 16,
+      "role": "Commit color-math controls and three channel values.",
+      "notes": {
+        "088101": "Write shadow $C9 to $2130.",
+        "088106": "Write shadow $CA to $2131.",
+        "088118": "At runtime $7E:2118 read the first byte on direct page zero.",
+        "08811A": "OR with $20 before the first write.",
+        "08811C": "All three writes use the same port.",
+        "088121": "OR the second value with $40.",
+        "088128": "OR the third value with $80.",
+        "08812A": "No masking is needed for the observed 0 to 31 input values."
+      },
+      "count": 19
+    }
+  ],
+  "fields": [
+    {
+      "base": "Presentation owner at $0D18",
+      "offset": "+$00",
+      "size": 1,
+      "meaning": "The owner and its neighbor reserve slots before the separate children are allocated. ID zero returns immediately through $00:FC6A.",
+      "refs": [
+        "00BA04",
+        "00BA06",
+        "00D221",
+        "00FC6A"
+      ]
+    },
+    {
+      "base": "Presentation owner at $0D18",
+      "offset": "+$05",
+      "size": 2,
+      "meaning": "Integer X starts at 0 and then 255 in the two position setups. The nested controller later sets 128.",
+      "refs": [
+        "018163",
+        "01816A",
+        "00BB57"
+      ]
+    },
+    {
+      "base": "Presentation owner at $0D18",
+      "offset": "+$08",
+      "size": 2,
+      "meaning": "Nested controller sets integer Y to 112.",
+      "refs": [
+        "00BB5C"
+      ]
+    },
+    {
+      "base": "Presentation owner at $0D18",
+      "offset": "+$0C",
+      "size": 2,
+      "meaning": "Word pointer into DB $06. Increment in word mode by one byte per completed selector. Negative values read through it end the stream.",
+      "refs": [
+        "00BB52",
+        "00BB60",
+        "00BBBD",
+        "00BBC1",
+        "00BBC3"
+      ]
+    },
+    {
+      "base": "Presentation owner at $0D18",
+      "offset": "+$0F",
+      "size": 1,
+      "meaning": "Current control marker. A set sign bit lets the presentation select the next command without decrementing the marked record's duration.",
+      "refs": [
+        "00BBB1",
+        "00BBB3",
+        "08C6CD"
+      ]
+    },
+    {
+      "base": "Presentation owner at $0D18",
+      "offset": "+$13",
+      "size": 1,
+      "meaning": "Remaining duration for one nonterminal record. Decrement before testing. Zero on entry takes 256 eligible decrements to expire.",
+      "refs": [
+        "08C677",
+        "08C679",
+        "08C6C7"
+      ]
+    },
+    {
+      "base": "Presentation owner at $0D18",
+      "offset": "+$14",
+      "size": 2,
+      "meaning": "Current control cursor. The family pointer provides the base and the selector provides a relative word. Ordinary advance adds three.",
+      "refs": [
+        "08C681",
+        "08C683",
+        "08C6BD",
+        "08C6BF",
+        "08C6C1"
+      ]
+    },
+    {
+      "base": "Presentation owner at $0D18",
+      "offset": "+$16",
+      "size": 1,
+      "meaning": "Family byte selected by zero-based stage, then multiplied by three by the selection service.",
+      "refs": [
+        "00BB46",
+        "08C697",
+        "08C69F"
+      ]
+    },
+    {
+      "base": "Presentation owner at $0D18",
+      "offset": "+$1A",
+      "size": 1,
+      "meaning": "Absolute $0D32. Initially zero. Set to one just after seeding ramp three. The four linked actors test this address directly.",
+      "refs": [
+        "00BA9D",
+        "00BB8E",
+        "0181E9"
+      ]
+    },
+    {
+      "base": "Presentation owner at $0D18",
+      "offset": "+$1C",
+      "size": 2,
+      "meaning": "Raw address of the extra record for original stage two. The marked selector clears the first four bytes through this address.",
+      "refs": [
+        "018105",
+        "01810A",
+        "01810C",
+        "01810F"
+      ]
+    },
+    {
+      "base": "Presentation owner at $0D18",
+      "offset": "+$33",
+      "size": 1,
+      "meaning": "Original stage kept at $0D4B while $1FAD contains $0D. This is separate from the local delay at the same offset in each child.",
+      "refs": [
+        "00BA51",
+        "00BC02",
+        "00BC50",
+        "00BC53"
+      ]
+    },
+    {
+      "base": "Presentation owner at $0D18",
+      "offset": "+$34",
+      "size": 1,
+      "meaning": "Absolute $0D4C under D=$0D18. Used in turn for brightness, hold counts, and the value copied by the shared service. No sign or range check is inside the helper.",
+      "refs": [
+        "018139",
+        "00BA9F",
+        "00BAB1",
+        "00BAD2",
+        "00BAEC",
+        "00BB22",
+        "00BB9E",
+        "00BC2A",
+        "00BC3C"
+      ]
+    },
+    {
+      "base": "Presentation owner at $0D18",
+      "offset": "+$35",
+      "size": 1,
+      "meaning": "Four-child construction index, descending from three until it underflows.",
+      "refs": [
+        "01809E",
+        "0180AC",
+        "0180C9"
+      ]
+    },
+    {
+      "base": "Presentation owner at $0D18",
+      "offset": "+$36",
+      "size": 8,
+      "meaning": "Four little-endian actor addresses indexed by twice the construction subtype. The allocator fills the first eligible slot, so vector order differs from allocation order.",
+      "refs": [
+        "0180BF",
+        "0180C5"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$00B4",
+      "size": 1,
+      "meaning": "Initial brightness shadow. The owner writes values 0 through 15 twice apiece during offset 2.",
+      "refs": [
+        "00BAAD",
+        "00BAAE"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$00C9",
+      "size": 1,
+      "meaning": "First color-math control shadow, reset before ramps one and three.",
+      "refs": [
+        "00BAC8",
+        "00BB7C"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$00CA",
+      "size": 1,
+      "meaning": "Second control shadow. Values change to $3E, $3F and $90 around the first three setup writes, then back to $3F after the third countdown.",
+      "refs": [
+        "00BACD",
+        "00BB03",
+        "00BB81",
+        "00BBA4"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$00CB",
+      "size": 3,
+      "meaning": "Three separate byte shadows. A single unmasked source value is stored in ascending address order. The presentation uses 0 through 31.",
+      "refs": [
+        "01813B",
+        "01813E",
+        "018141",
+        "088118",
+        "08811F",
+        "088126"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$00D2",
+      "size": 1,
+      "meaning": "Mode offset zero tests eligibility, two runs presentation and four enters common setup. The final hold sets four.",
+      "refs": [
+        "0096F5",
+        "00970F",
+        "009724",
+        "00BC58"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$00D3",
+      "size": 1,
+      "meaning": "Unscaled even phase offset from zero through $10. Independent of $00D4.",
+      "refs": [
+        "00C095",
+        "00B9DB",
+        "00BAA3",
+        "00BAE0",
+        "00BB16",
+        "00BB27",
+        "00BC1A",
+        "00BC34",
+        "00BC5B"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$00D4",
+      "size": 1,
+      "meaning": "Nested offset 0, 2, 4 or 6 used while $00D3 equals $0C. Cleared before entry and on exit.",
+      "refs": [
+        "00C098",
+        "00BB2B",
+        "00BB92",
+        "00BBA9",
+        "00BBE9",
+        "00BC5E"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$1F18",
+      "size": 1,
+      "meaning": "One less than the selected stage, indexing eight family bytes and eight stream words.",
+      "refs": [
+        "00BA55",
+        "00BB3F",
+        "00BB48"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$1FAD",
+      "size": 1,
+      "meaning": "Selected stage temporarily replaced during the presentation and restored on exit.",
+      "refs": [
+        "009703",
+        "00BA4E",
+        "00BA5A",
+        "00BC53"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$1FBB",
+      "size": 15,
+      "meaning": "Eight acquisition bits at bit 6 of every second byte through $1FC9. Combined into a mask in descending order.",
+      "refs": [
+        "00A114",
+        "00A118",
+        "00A123",
+        "00A124",
+        "00971D"
+      ]
+    },
+    {
+      "base": "WRAM bank $7F",
+      "offset": "$CD90",
+      "size": 3,
+      "meaning": "Saved pre-presentation copy of the three shadows. The four ramps do not read this copy.",
+      "refs": [
+        "00BA1E",
+        "00BA21"
+      ]
+    },
+    {
+      "base": "ROM bank $06",
+      "offset": "$884A",
+      "size": 13,
+      "meaning": "Stage-admission bytes. Stages one through eight are admitted before checking acquisition.",
+      "refs": [
+        "009712",
+        "009715"
+      ]
+    },
+    {
+      "base": "ROM bank $06",
+      "offset": "$8857",
+      "size": 9,
+      "meaning": "Stage-indexed masks including index zero. The eight stage masks are $04, $20, $02, $80, $40, $01, $10 and $08.",
+      "refs": [
+        "00971D"
+      ]
+    },
+    {
+      "base": "ROM bank $06",
+      "offset": "$98CF",
+      "size": 8,
+      "meaning": "Control families indexed directly by stage minus one.",
+      "refs": [
+        "00BB43"
+      ]
+    },
+    {
+      "base": "ROM bank $06",
+      "offset": "$98D7",
+      "size": 16,
+      "meaning": "Eight little-endian offsets into bank $06, indexed by twice the zero-based stage.",
+      "refs": [
+        "00BB4B",
+        "00BB4F"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$09CE",
+      "size": 1,
+      "meaning": "Normal relocated mode skips the writer if this byte or $09D0 is nonzero.",
+      "refs": [
+        "088303",
+        "088306",
+        "088309"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$09D1",
+      "size": 1,
+      "meaning": "Mode offset used when the override $09D5 is zero.",
+      "refs": [
+        "0882E2",
+        "0882EC",
+        "0882EF"
+      ]
+    },
+    {
+      "base": "WRAM bank $7E",
+      "offset": "$2000",
+      "size": 1502,
+      "meaning": "Code relocation, not a pointer to the controller itself. Add the source displacement from $08:8000 to $7E:2000 to recover each runtime address.",
+      "refs": [
+        "00802B",
+        "00802E",
+        "088024",
+        "08830B"
+      ]
+    },
+    {
+      "base": "I/O via DB $06",
+      "offset": "$2132",
+      "size": 1,
+      "meaning": "Separate channel selections $20, $40 and $80 ORed with the shadows. Helper values 31 and zero correspond to write triples ($3F,$5F,$9F) and ($20,$40,$80).",
+      "refs": [
+        "08811C",
+        "088123",
+        "08812A"
+      ]
+    },
+    {
+      "base": "ROM bank $06",
+      "offset": "$98E7",
+      "size": 3,
+      "meaning": "Stage 1. The individual control intervals take 25, 45 visits. Total nested offset-four visits 70. The first final-ramp write falls on wrapper visit 312 and stage restoration on visit 435.",
+      "refs": [
+        "00BB4F",
+        "00BB60",
+        "00BBB1",
+        "00BBC1",
+        "08C677",
+        "08C6C7",
+        "08C6CD"
+      ]
+    },
+    {
+      "base": "ROM bank $06",
+      "offset": "$98EA",
+      "size": 10,
+      "meaning": "Stage 2. The individual control intervals take 10, 10, 10, 10, 10, 10, 10, 10, 1 visits. Total nested offset-four visits 81. The first final-ramp write falls on wrapper visit 323 and stage restoration on visit 446.",
+      "refs": [
+        "00BB4F",
+        "00BB60",
+        "00BBB1",
+        "00BBC1",
+        "08C677",
+        "08C6C7",
+        "08C6CD"
+      ]
+    },
+    {
+      "base": "ROM bank $06",
+      "offset": "$98F4",
+      "size": 2,
+      "meaning": "Stage 3. The individual control intervals take 117 visits. Total nested offset-four visits 117. The first final-ramp write falls on wrapper visit 359 and stage restoration on visit 482.",
+      "refs": [
+        "00BB4F",
+        "00BB60",
+        "00BBB1",
+        "00BBC1",
+        "08C677",
+        "08C6C7",
+        "08C6CD"
+      ]
+    },
+    {
+      "base": "ROM bank $06",
+      "offset": "$98F6",
+      "size": 11,
+      "meaning": "Stage 4. The individual control intervals take 13, 13, 7, 7, 7, 7, 7, 15, 15, 7 visits. Total nested offset-four visits 98. The first final-ramp write falls on wrapper visit 340 and stage restoration on visit 463.",
+      "refs": [
+        "00BB4F",
+        "00BB60",
+        "00BBB1",
+        "00BBC1",
+        "08C677",
+        "08C6C7",
+        "08C6CD"
+      ]
+    },
+    {
+      "base": "ROM bank $06",
+      "offset": "$9901",
+      "size": 2,
+      "meaning": "Stage 5. The individual control intervals take 38 visits. Total nested offset-four visits 38. The first final-ramp write falls on wrapper visit 280 and stage restoration on visit 403.",
+      "refs": [
+        "00BB4F",
+        "00BB60",
+        "00BBB1",
+        "00BBC1",
+        "08C677",
+        "08C6C7",
+        "08C6CD"
+      ]
+    },
+    {
+      "base": "ROM bank $06",
+      "offset": "$9903",
+      "size": 3,
+      "meaning": "Stage 6. The individual control intervals take 13, 94 visits. Total nested offset-four visits 107. The first final-ramp write falls on wrapper visit 349 and stage restoration on visit 472.",
+      "refs": [
+        "00BB4F",
+        "00BB60",
+        "00BBB1",
+        "00BBC1",
+        "08C677",
+        "08C6C7",
+        "08C6CD"
+      ]
+    },
+    {
+      "base": "ROM bank $06",
+      "offset": "$9906",
+      "size": 4,
+      "meaning": "Stage 7. The individual control intervals take 43, 1, 19 visits. Total nested offset-four visits 63. The first final-ramp write falls on wrapper visit 305 and stage restoration on visit 428.",
+      "refs": [
+        "00BB4F",
+        "00BB60",
+        "00BBB1",
+        "00BBC1",
+        "08C677",
+        "08C6C7",
+        "08C6CD"
+      ]
+    },
+    {
+      "base": "ROM bank $06",
+      "offset": "$990A",
+      "size": 3,
+      "meaning": "Stage 8. The individual control intervals take 80, 93 visits. Total nested offset-four visits 173. The first final-ramp write falls on wrapper visit 415 and stage restoration on visit 538.",
+      "refs": [
+        "00BB4F",
+        "00BB60",
+        "00BBB1",
+        "00BBC1",
+        "08C677",
+        "08C6C7",
+        "08C6CD"
+      ]
+    }
+  ],
+  "pointers": [
+    {
+      "use": "00B9DE",
+      "at": "00B9EF",
+      "width": 2,
+      "meaning": "Offset $00. Prepare presentation state.",
+      "bank": "00",
+      "target": "00BA01"
+    },
+    {
+      "use": "00B9DE",
+      "at": "00B9F1",
+      "width": 2,
+      "meaning": "Offset $02. Raise the brightness shadow.",
+      "bank": "00",
+      "target": "00BAA7"
+    },
+    {
+      "use": "00B9DE",
+      "at": "00B9F3",
+      "width": 2,
+      "meaning": "Offset $04. Wait 28 visits and seed ramp one.",
+      "bank": "00",
+      "target": "00BABE"
+    },
+    {
+      "use": "00B9DE",
+      "at": "00B9F5",
+      "width": 2,
+      "meaning": "Offset $06. Run ramp one.",
+      "bank": "00",
+      "target": "00BAE4"
+    },
+    {
+      "use": "00B9DE",
+      "at": "00B9F7",
+      "width": 2,
+      "meaning": "Offset $08. Wait 60 visits and seed ramp two.",
+      "bank": "00",
+      "target": "00BAF9"
+    },
+    {
+      "use": "00B9DE",
+      "at": "00B9F9",
+      "width": 2,
+      "meaning": "Offset $0A. Run ramp two.",
+      "bank": "00",
+      "target": "00BB1A"
+    },
+    {
+      "use": "00B9DE",
+      "at": "00B9FB",
+      "width": 2,
+      "meaning": "Offset $0C. Dispatch the four nested phases.",
+      "bank": "00",
+      "target": "00BB2B"
+    },
+    {
+      "use": "00B9DE",
+      "at": "00B9FD",
+      "width": 2,
+      "meaning": "Offset $0E. Run the last ramp.",
+      "bank": "00",
+      "target": "00BC22"
+    },
+    {
+      "use": "00B9DE",
+      "at": "00B9FF",
+      "width": 2,
+      "meaning": "Offset $10. Wait 90 visits and restore the selected stage.",
+      "bank": "00",
+      "target": "00BC3C"
+    },
+    {
+      "use": "00BB2E",
+      "at": "00BB31",
+      "width": 2,
+      "meaning": "Offset $00. Choose a stage control stream and seed ramp three.",
+      "bank": "00",
+      "target": "00BB39"
+    },
+    {
+      "use": "00BB2E",
+      "at": "00BB33",
+      "width": 2,
+      "meaning": "Offset $02. Run ramp three.",
+      "bank": "00",
+      "target": "00BB96"
+    },
+    {
+      "use": "00BB2E",
+      "at": "00BB35",
+      "width": 2,
+      "meaning": "Offset $04. Wait for terminal markers and advance control selectors.",
+      "bank": "00",
+      "target": "00BBB1"
+    },
+    {
+      "use": "00BB2E",
+      "at": "00BB37",
+      "width": 2,
+      "meaning": "Offset $06. Wait 20 visits and seed ramp four.",
+      "bank": "00",
+      "target": "00BBF1"
+    },
+    {
+      "use": "00D225",
+      "at": "00FB8E",
+      "width": 2,
+      "meaning": "ID zero for the reserved slots returns immediately.",
+      "bank": "00",
+      "target": "00FC6A"
+    },
+    {
+      "use": "00D225",
+      "at": "00FC60",
+      "width": 2,
+      "meaning": "Type 3 ID $69 at $FB8E plus $D2 reaches the presentation actor bridge.",
+      "bank": "00",
+      "target": "00FE5E"
+    },
+    {
+      "use": "01817C",
+      "at": "01818B",
+      "width": 2,
+      "meaning": "Offset $00. Initialize local delay.",
+      "bank": "01",
+      "target": "01818F"
+    },
+    {
+      "use": "01817C",
+      "at": "01818D",
+      "width": 2,
+      "meaning": "Offset $02. Dispatch the child's private phase.",
+      "bank": "01",
+      "target": "0181C7"
+    },
+    {
+      "use": "0181C9",
+      "at": "0181CC",
+      "width": 2,
+      "meaning": "Offset $00. Wait for the local startup delay.",
+      "bank": "01",
+      "target": "0181D2"
+    },
+    {
+      "use": "0181C9",
+      "at": "0181CE",
+      "width": 2,
+      "meaning": "Offset $02. Poll the owner's release flag.",
+      "bank": "01",
+      "target": "0181E9"
+    },
+    {
+      "use": "0181C9",
+      "at": "0181D0",
+      "width": 2,
+      "meaning": "Offset $04. Wait for the final marker.",
+      "bank": "01",
+      "target": "0181FE"
+    },
+    {
+      "use": "0096F7",
+      "at": "0096FA",
+      "width": 2,
+      "meaning": "Offset $00. Stage gate.",
+      "bank": "00",
+      "target": "009700"
+    },
+    {
+      "use": "0096F7",
+      "at": "0096FC",
+      "width": 2,
+      "meaning": "Offset $02. Presentation wrapper.",
+      "bank": "00",
+      "target": "009727"
+    },
+    {
+      "use": "0096F7",
+      "at": "0096FE",
+      "width": 2,
+      "meaning": "Offset $04. Common stage setup.",
+      "bank": "00",
+      "target": "00972A"
+    },
+    {
+      "use": "00803E",
+      "at": "068076",
+      "width": 3,
+      "meaning": "Operand inside the first copied long jump. It reaches the relocated copy, where program-bank-relative calls use $7E.",
+      "target": "7E2000"
+    },
+    {
+      "use": "088024",
+      "at": "088025",
+      "width": 2,
+      "meaning": "Runtime $7E:22E0 maps back to ROM $08:82E0.",
+      "bank": "7E",
+      "target": "7E22E0"
+    },
+    {
+      "use": "0882EF",
+      "at": "0882F2",
+      "width": 2,
+      "meaning": "Normal gate and register commit.",
+      "bank": "7E",
+      "target": "7E22F8"
+    },
+    {
+      "use": "0882EF",
+      "at": "0882F4",
+      "width": 2,
+      "meaning": "Rejoin the same gate.",
+      "bank": "7E",
+      "target": "7E2332"
+    },
+    {
+      "use": "0882EF",
+      "at": "0882F6",
+      "width": 2,
+      "meaning": "Alternate call without that gate.",
+      "bank": "7E",
+      "target": "7E233F"
+    },
+    {
+      "use": "08830B",
+      "at": "08830C",
+      "width": 2,
+      "meaning": "Runtime $7E:2043 maps to $08:8043 in ROM.",
+      "bank": "7E",
+      "target": "7E2043"
+    },
+    {
+      "use": "08833F",
+      "at": "088340",
+      "width": 2,
+      "meaning": "Runtime $7E:2043 maps to $08:8043 in ROM.",
+      "bank": "7E",
+      "target": "7E2043"
+    },
+    {
+      "use": "00BB4F",
+      "at": "0698D7",
+      "width": 2,
+      "meaning": "Stage 1, 2 nonterminal selectors and a negative terminator.",
+      "bank": "06",
+      "target": "0698E7"
+    },
+    {
+      "use": "08C6A5",
+      "at": "2FA0F0",
+      "width": 3,
+      "meaning": "Control family $50 for stage 1. The bank comes from $08:C6AD.",
+      "target": "2FF1C4"
+    },
+    {
+      "use": "00BB4F",
+      "at": "0698D9",
+      "width": 2,
+      "meaning": "Stage 2, 9 nonterminal selectors and a negative terminator.",
+      "bank": "06",
+      "target": "0698EA"
+    },
+    {
+      "use": "08C6A5",
+      "at": "2FA0BA",
+      "width": 3,
+      "meaning": "Control family $3E for stage 2. The bank comes from $08:C6AD.",
+      "target": "2FE932"
+    },
+    {
+      "use": "00BB4F",
+      "at": "0698DB",
+      "width": 2,
+      "meaning": "Stage 3, 1 nonterminal selectors and a negative terminator.",
+      "bank": "06",
+      "target": "0698F4"
+    },
+    {
+      "use": "08C6A5",
+      "at": "2FA099",
+      "width": 3,
+      "meaning": "Control family $33 for stage 3. The bank comes from $08:C6AD.",
+      "target": "2FE045"
+    },
+    {
+      "use": "00BB4F",
+      "at": "0698DD",
+      "width": 2,
+      "meaning": "Stage 4, 10 nonterminal selectors and a negative terminator.",
+      "bank": "06",
+      "target": "0698F6"
+    },
+    {
+      "use": "08C6A5",
+      "at": "2FA108",
+      "width": 3,
+      "meaning": "Control family $58 for stage 4. The bank comes from $08:C6AD.",
+      "target": "2FC17D"
+    },
+    {
+      "use": "00BB4F",
+      "at": "0698DF",
+      "width": 2,
+      "meaning": "Stage 5, 1 nonterminal selectors and a negative terminator.",
+      "bank": "06",
+      "target": "069901"
+    },
+    {
+      "use": "08C6A5",
+      "at": "2FA0BD",
+      "width": 3,
+      "meaning": "Control family $3F for stage 5. The bank comes from $08:C6AD.",
+      "target": "2FDD30"
+    },
+    {
+      "use": "00BB4F",
+      "at": "0698E1",
+      "width": 2,
+      "meaning": "Stage 6, 2 nonterminal selectors and a negative terminator.",
+      "bank": "06",
+      "target": "069903"
+    },
+    {
+      "use": "08C6A5",
+      "at": "2FA08A",
+      "width": 3,
+      "meaning": "Control family $2E for stage 6. The bank comes from $08:C6AD.",
+      "target": "2FC978"
+    },
+    {
+      "use": "00BB4F",
+      "at": "0698E3",
+      "width": 2,
+      "meaning": "Stage 7, 3 nonterminal selectors and a negative terminator.",
+      "bank": "06",
+      "target": "069906"
+    },
+    {
+      "use": "08C6A5",
+      "at": "2FA0DB",
+      "width": 3,
+      "meaning": "Control family $49 for stage 7. The bank comes from $08:C6AD.",
+      "target": "2FCC97"
+    },
+    {
+      "use": "00BB4F",
+      "at": "0698E5",
+      "width": 2,
+      "meaning": "Stage 8, 2 nonterminal selectors and a negative terminator.",
+      "bank": "06",
+      "target": "06990A"
+    },
+    {
+      "use": "08C6A5",
+      "at": "2FA123",
+      "width": 3,
+      "meaning": "Control family $61 for stage 8. The bank comes from $08:C6AD.",
+      "target": "2FBFD8"
+    },
+    {
+      "use": "009717",
+      "at": "009718",
+      "width": 2,
+      "meaning": "Build the current acquisition mask.",
+      "bank": "00",
+      "target": "00A110"
+    },
+    {
+      "use": "009727",
+      "at": "009728",
+      "width": 2,
+      "meaning": "Enter the presentation without pushing another return address.",
+      "bank": "00",
+      "target": "00B9D6"
+    },
+    {
+      "use": "00B9E2",
+      "at": "00B9E3",
+      "width": 2,
+      "meaning": "Run the enemy pass after the selected phase.",
+      "bank": "00",
+      "target": "00D1C1"
+    },
+    {
+      "use": "00B9E5",
+      "at": "00B9E6",
+      "width": 2,
+      "meaning": "Then process the small pool.",
+      "bank": "00",
+      "target": "00D008"
+    },
+    {
+      "use": "00BA01",
+      "at": "00BA02",
+      "width": 2,
+      "meaning": "Clear the shared object storage before claiming presentation slots.",
+      "bank": "00",
+      "target": "00DA55"
+    },
+    {
+      "use": "00BA5D",
+      "at": "00BA5E",
+      "width": 2,
+      "meaning": "Run common setup under that temporary stage.",
+      "bank": "00",
+      "target": "00AD1C"
+    },
+    {
+      "use": "00BA87",
+      "at": "00BA88",
+      "width": 3,
+      "meaning": "Request four actor $69 records.",
+      "target": "018098"
+    },
+    {
+      "use": "00BAD4",
+      "at": "00BAD5",
+      "width": 3,
+      "meaning": "Copy the initial value to all three shadows.",
+      "target": "018139"
+    },
+    {
+      "use": "00BADA",
+      "at": "00BADB",
+      "width": 3,
+      "meaning": "Pass zero to the adjacent position helper.",
+      "target": "01815C"
+    },
+    {
+      "use": "00BAE8",
+      "at": "00BAE9",
+      "width": 3,
+      "meaning": "Copy the current byte even when zero.",
+      "target": "018139"
+    },
+    {
+      "use": "00BAFD",
+      "at": "00BAFE",
+      "width": 3,
+      "meaning": "The adjacent helper restores byte registers on return.",
+      "target": "018123"
+    },
+    {
+      "use": "00BB0A",
+      "at": "00BB0B",
+      "width": 3,
+      "meaning": "Copy the initial value again.",
+      "target": "018139"
+    },
+    {
+      "use": "00BB10",
+      "at": "00BB11",
+      "width": 3,
+      "meaning": "Pass one to the position helper this time.",
+      "target": "01815C"
+    },
+    {
+      "use": "00BB1E",
+      "at": "00BB1F",
+      "width": 3,
+      "meaning": "The same long helper reads the unchanged page.",
+      "target": "018139"
+    },
+    {
+      "use": "00BB64",
+      "at": "00BB65",
+      "width": 3,
+      "meaning": "Install the control record before the countdown.",
+      "target": "08C690"
+    },
+    {
+      "use": "00BB6F",
+      "at": "00BB70",
+      "width": 3,
+      "meaning": "The allocation helper returns A8 with X16.",
+      "target": "0180D0"
+    },
+    {
+      "use": "00BB88",
+      "at": "00BB89",
+      "width": 3,
+      "meaning": "The copy helper preserves either index width.",
+      "target": "018139"
+    },
+    {
+      "use": "00BB9A",
+      "at": "00BB9B",
+      "width": 3,
+      "meaning": "Copy through zero.",
+      "target": "018139"
+    },
+    {
+      "use": "00BBAC",
+      "at": "00BBAD",
+      "width": 3,
+      "meaning": "Submit the current owner position from either route.",
+      "target": "00D859"
+    },
+    {
+      "use": "00BBB5",
+      "at": "00BBB6",
+      "width": 3,
+      "meaning": "Otherwise advance once.",
+      "target": "08C673"
+    },
+    {
+      "use": "00BBD2",
+      "at": "00BBD3",
+      "width": 3,
+      "meaning": "Clear the linked small record before installing the new control selector.",
+      "target": "018108"
+    },
+    {
+      "use": "00BBDA",
+      "at": "00BBDB",
+      "width": 3,
+      "meaning": "Start the new control record without advancing it this visit.",
+      "target": "08C690"
+    },
+    {
+      "use": "00BBDE",
+      "at": "00BBDF",
+      "width": 3,
+      "meaning": "Submit the current position.",
+      "target": "00D859"
+    },
+    {
+      "use": "00BBF9",
+      "at": "00BBFA",
+      "width": 3,
+      "meaning": "Final setup call still uses D=$0D18.",
+      "target": "018139"
+    },
+    {
+      "use": "00BC1D",
+      "at": "00BC1E",
+      "width": 3,
+      "meaning": "Submit the current position.",
+      "target": "00D859"
+    },
+    {
+      "use": "00BC26",
+      "at": "00BC27",
+      "width": 3,
+      "meaning": "Copy the current value.",
+      "target": "018139"
+    },
+    {
+      "use": "00BC37",
+      "at": "00BC38",
+      "width": 3,
+      "meaning": "Both branches rejoin the range call.",
+      "target": "00D859"
+    },
+    {
+      "use": "00BC64",
+      "at": "00BC65",
+      "width": 3,
+      "meaning": "Submit the final step even during cleanup.",
+      "target": "00D859"
+    },
+    {
+      "use": "0180A0",
+      "at": "0180A1",
+      "width": 3,
+      "meaning": "Search the $40-byte pool with X16.",
+      "target": "00DAE5"
+    },
+    {
+      "use": "0180D4",
+      "at": "0180D5",
+      "width": 3,
+      "meaning": "Search with word X.",
+      "target": "00DA97"
+    },
+    {
+      "use": "018176",
+      "at": "018177",
+      "width": 3,
+      "meaning": "Forward the control request with byte A.",
+      "target": "00851E"
+    },
+    {
+      "use": "00D1CD",
+      "at": "00D1CE",
+      "width": 2,
+      "meaning": "Process an occupied record.",
+      "bank": "00",
+      "target": "00D211"
+    },
+    {
+      "use": "00FE5E",
+      "at": "00FE5F",
+      "width": 3,
+      "meaning": "Run actor $69 with its own direct page.",
+      "target": "01817A"
+    },
+    {
+      "use": "018187",
+      "at": "018188",
+      "width": 3,
+      "meaning": "Run the common range gate.",
+      "target": "00D859"
+    },
+    {
+      "use": "0181D9",
+      "at": "0181DA",
+      "width": 3,
+      "meaning": "Advance the child's own clock.",
+      "target": "08C673"
+    },
+    {
+      "use": "0181E0",
+      "at": "0181E1",
+      "width": 3,
+      "meaning": "Start selector zero.",
+      "target": "08C690"
+    },
+    {
+      "use": "0181EE",
+      "at": "0181EF",
+      "width": 3,
+      "meaning": "Otherwise advance the child's own clock.",
+      "target": "08C673"
+    },
+    {
+      "use": "0181F9",
+      "at": "0181FA",
+      "width": 3,
+      "meaning": "Select the follow-up control sequence.",
+      "target": "08C690"
+    },
+    {
+      "use": "018202",
+      "at": "018203",
+      "width": 3,
+      "meaning": "Clear only the child slot.",
+      "target": "00DB5C"
+    },
+    {
+      "use": "018206",
+      "at": "018207",
+      "width": 3,
+      "meaning": "Advance the child clock on either branch.",
+      "target": "08C673"
+    }
+  ]
+}

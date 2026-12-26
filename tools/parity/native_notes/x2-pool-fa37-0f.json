@@ -1,0 +1,1940 @@
+{
+  "game": "X2",
+  "id": "x2-pool-fa37-0f",
+  "title": "Projectile $0F from the stage 04 paired actor chain",
+  "summary": "Static X2 USA code, SHA-1 637079014421563283CDED6AEAA0604597B2E33C. The $FA37 directory is a projectile pool with no direct stage family. Stage 04 type 3 ID $2E at record 21, (800,2416), can create the subtype-zero ID $31 emitter. Its lift and upper wait attempt projectile $0F on even clock values. The projectile draws three times at setup. All eight Y candidates collapse to $0100 yet the second draw still affects the next selection. The active path integrates before limiting stored speed. It tries a separate type 1 ID $2B every 32 ticks before testing weapons. A nonzero weapon response normally retires the projectile. Weapon seven keeps it alive in the controller even when the shared response exhausts its health.",
+  "sources": [
+    "EnemyExtractor/RomImage.cs",
+    "docs/levels/x2-event-review.md",
+    "docs/parity/native-code/x2/x2-actor-hanged-reploid.md",
+    "docs/parity/native-code/x2/x2-actor-scrambler.md",
+    "docs/parity/native-code/x2/x2-service-00d834.md",
+    "docs/parity/native-code/x2/x2-service-00d98d.md",
+    "docs/parity/native-code/x2/x2-service-08d865.md",
+    "docs/parity/native-code/x2/x2-boss-damage.md",
+    "docs/parity/native-code/x2/x2-service-08c690.md",
+    "MegaEDXCore/Research/mmx2-usa-runtime.json"
+  ],
+  "blocks": [
+    {
+      "at": "80D15A",
+      "count": 16,
+      "m": 8,
+      "x": 8,
+      "role": "Normal traversal of eight projectile slots.",
+      "notes": {
+        "80D15C": "Start at $1318.",
+        "80D160": "Use byte registers for the occupancy test.",
+        "80D164": "Skip inactive records.",
+        "80D166": "Save integer positions before dispatch.",
+        "80D16C": "Switch traversal at the current D when the shared hold byte becomes nonzero.",
+        "80D171": "Advance by $40 with carry clear.",
+        "80D177": "Stop below $1518."
+      }
+    },
+    {
+      "at": "80D17C",
+      "count": 9,
+      "m": 8,
+      "x": 8,
+      "role": "Restricted projectile traversal.",
+      "notes": {
+        "80D17E": "Start at the same pool.",
+        "80D182": "Force byte registers.",
+        "80D186": "Skip inactive records.",
+        "80D188": "Positive records use the display-only check.",
+        "80D18A": "Negative records execute their controller without a snapshot.",
+        "80D18D": "Join the held stride."
+      }
+    },
+    {
+      "at": "80D18F",
+      "count": 12,
+      "m": 8,
+      "x": 8,
+      "role": "Held display gate and stride.",
+      "notes": {
+        "80D191": "Skip held display when bit seven is clear.",
+        "80D193": "Recheck the admission gate on a previously marked record.",
+        "80D19A": "Resume normal iteration when the hold ends.",
+        "80D19F": "Advance by the same slot size.",
+        "80D1A5": "Stop before $1518."
+      }
+    },
+    {
+      "at": "80D1AA",
+      "count": 12,
+      "m": 8,
+      "x": 8,
+      "role": "Snapshot and dispatch by local projectile ID.",
+      "notes": {
+        "80D1AE": "Save integer X.",
+        "80D1B2": "Save integer Y.",
+        "80D1B4": "The restricted negative branch enters here.",
+        "80D1B8": "Clear only bit seven of +$0E, preserving other bits for the later weapon test.",
+        "80D1BA": "Read the class in this pool.",
+        "80D1BC": "Double the byte for a word offset.",
+        "80D1BE": "Jump through the bank $80 table while retaining the traversal return address."
+      }
+    },
+    {
+      "at": "80FAE3",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Long call with a local return to the pool traversal.",
+      "notes": {
+        "80FAE3": "The 24-bit target includes bank $02 and receives D at the current record.",
+        "80FAE7": "After RTL, unwind the bank-local caller with RTS."
+      }
+    },
+    {
+      "at": "02DD9F",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Four-state dispatch by raw even byte offset.",
+      "notes": {
+        "02DD9F": "Read current state with the caller byte X.",
+        "02DDA1": "Skip four local words, including the duplicate entries for offsets four and six."
+      }
+    },
+    {
+      "at": "02DDAC",
+      "count": 37,
+      "m": 8,
+      "x": 8,
+      "role": "Initialize receiver properties and sample motion before initial display.",
+      "notes": {
+        "02DDAE": "Enter state two.",
+        "02DDB0": "Queue selector two.",
+        "02DDB2": "Two low health units.",
+        "02DDB6": "Response row one.",
+        "02DDBA": "Set contact property one.",
+        "02DDC1": "Store the bank-relative four-byte hitbox offset.",
+        "02DDC3": "First random update retains word A through saved processor status.",
+        "02DDC7": "Select an even byte offset from zero to fourteen.",
+        "02DDCB": "Load signed horizontal speed using the normal data bank.",
+        "02DDD1": "A negative word difference keeps the candidate.",
+        "02DDD3": "Other values become positive $0100.",
+        "02DDD6": "Save the horizontal speed.",
+        "02DDD8": "Make a second independent call to the same generator.",
+        "02DDE0": "All eight candidates in this second table exceed the positive cap.",
+        "02DDE8": "Every indexed result therefore becomes $0100.",
+        "02DDEB": "Save upward speed.",
+        "02DDF0": "The word write sets downward acceleration $40 and horizontal acceleration zero.",
+        "02DDF6": "Use group $37.",
+        "02DDF8": "Third random update, now with byte A.",
+        "02DDFE": "Add one to the low bit for selector one or two.",
+        "02DDFF": "Install the selected script.",
+        "02DE03": "Request display immediately, before any movement."
+      }
+    },
+    {
+      "at": "02DE07",
+      "count": 6,
+      "m": 8,
+      "x": 8,
+      "role": "Check unsigned integer Y before active processing.",
+      "notes": {
+        "02DE0B": "The lower cutoff is $0680, or 1664 pixels.",
+        "02DE10": "Only values strictly below it proceed.",
+        "02DE12": "Common retirement clears the leading words, flags and +$2C pair."
+      }
+    },
+    {
+      "at": "02DE16",
+      "count": 16,
+      "m": 8,
+      "x": 8,
+      "role": "Move before limiting future velocity, then request a secondary effect and resolve hits.",
+      "notes": {
+        "02DE16": "Tick the script countdown.",
+        "02DE1A": "Subtract both acceleration bytes and integrate before the local limit.",
+        "02DE23": "Compare $FE00 minus the resulting upward velocity.",
+        "02DE25": "A negative difference skips the store.",
+        "02DE27": "At or below minus two pixels per call, store minus two after displacement.",
+        "02DE2B": "Attempt the periodic type 1 spawn even if a later hit will retire this slot.",
+        "02DE2E": "Test weapon records and apply the common response.",
+        "02DE32": "Zero result keeps the projectile.",
+        "02DE37": "Compare the published weapon ID to seven.",
+        "02DE39": "ID seven bypasses the removal path even after a nonzero result.",
+        "02DE3B": "Request the common impact effect.",
+        "02DE3F": "Reuse the Y-cutoff retirement path regardless of allocation success."
+      }
+    },
+    {
+      "at": "02DE41",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "Display on odd clock values only during state two.",
+      "notes": {
+        "02DE41": "Read the global clock, unrelated to the time since creation.",
+        "02DE44": "Shift bit zero into carry.",
+        "02DE45": "Even values skip the queue call.",
+        "02DE47": "Odd values request display."
+      }
+    },
+    {
+      "at": "02DE4B",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Even active visit.",
+      "notes": {
+        "02DE4B": "Return without a display call. Motion and contact already ran."
+      }
+    },
+    {
+      "at": "02DE4C",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Two other states alias this entry.",
+      "notes": {
+        "02DE4C": "Display directly without the cutoff, motion, contact or parity tests."
+      }
+    },
+    {
+      "at": "02DE50",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "Use a global 32-tick phase for a secondary request.",
+      "notes": {
+        "02DE53": "Mask the low five clock bits.",
+        "02DE55": "Any nonzero result bypasses allocation.",
+        "02DE57": "Search the separate type 1 pool, returning byte A and word indices."
+      }
+    },
+    {
+      "at": "02DE5B",
+      "count": 12,
+      "m": 8,
+      "x": 16,
+      "role": "Create a type 1 ID $2B child only on allocator success.",
+      "notes": {
+        "02DE5B": "Exhaustion skips activation and the random draw.",
+        "02DE5D": "Activate an empty slot.",
+        "02DE62": "Select the separate type 1 ID $2B.",
+        "02DE67": "Copy the attribute byte.",
+        "02DE6A": "Step the random state only after finding a slot.",
+        "02DE71": "Add $60 to the low two bits.",
+        "02DE73": "Set the high flag.",
+        "02DE75": "Write a parameter in $E0..$E3."
+      }
+    },
+    {
+      "at": "02DE78",
+      "count": 3,
+      "m": 8,
+      "x": 16,
+      "role": "Copy integer coordinates and restore widths.",
+      "notes": {
+        "02DE78": "Switch A to word width for the copy.",
+        "02DE7A": "Write integer X and Y only. The fractions are not initialized here.",
+        "02DE7E": "Both success and failure normalize register widths."
+      }
+    },
+    {
+      "at": "02DE80",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Return to the same contact check regardless of allocation outcome.",
+      "notes": {
+        "02DE80": "The clock bypass reaches this RTS with byte registers."
+      }
+    },
+    {
+      "at": "08E2D4",
+      "count": 5,
+      "m": 16,
+      "x": 16,
+      "role": "Shared integer position transfer with destination in X.",
+      "notes": {
+        "08E2D6": "Write the source integer X to the allocated record.",
+        "08E2DB": "Write the source integer Y. No fraction or parent link is copied."
+      }
+    },
+    {
+      "at": "00DB67",
+      "count": 7,
+      "m": 8,
+      "x": 8,
+      "role": "Retire the projectile without wiping velocities.",
+      "notes": {
+        "00DB69": "Clear status and state.",
+        "00DB6B": "Clear two subordinate state bytes.",
+        "00DB6D": "Clear the marker and script flags.",
+        "00DB6F": "Also clear the +$2C pair.",
+        "00DB71": "Restore byte A."
+      }
+    },
+    {
+      "at": "00D919",
+      "count": 17,
+      "m": 8,
+      "x": 8,
+      "role": "Subtract vertical and horizontal acceleration before the shared integrator.",
+      "notes": {
+        "00D919": "Save caller status for the common tail.",
+        "00D91F": "Use only the unsigned byte at +$1E.",
+        "00D922": "Compute acceleration minus upward speed.",
+        "00D928": "Store the negated difference as upward speed.",
+        "00D92D": "Isolate the horizontal acceleration byte.",
+        "00D930": "Subtract the old speed before negating.",
+        "00D936": "Write the new horizontal speed.",
+        "00D938": "The shared $00:D9B0 tail adds signed horizontal velocity and subtracts signed upward velocity from the 24-bit positions. It restores the saved flags."
+      }
+    },
+    {
+      "at": "08CB42",
+      "count": 13,
+      "m": 16,
+      "x": 8,
+      "role": "Advance the random state while preserving caller widths.",
+      "notes": {
+        "08CB42": "Save the incoming flags. This listing shows the word-A calls.",
+        "08CB45": "Read the current 16-bit state.",
+        "08CB4A": "Add the original to its double modulo 65536.",
+        "08CB4D": "Exchange the two bytes.",
+        "08CB50": "Publish the high byte of the product.",
+        "08CB54": "Add the old low byte with carry clear.",
+        "08CB57": "Store the next low byte.",
+        "08CB5A": "Restore the incoming widths. The byte-A selector call uses the same body."
+      }
+    },
+    {
+      "at": "08CB5B",
+      "count": 1,
+      "m": 16,
+      "x": 8,
+      "role": "Return with the saved flags.",
+      "notes": {
+        "08CB5B": "Shown after a word-A random draw."
+      }
+    },
+    {
+      "at": "80D221",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "Resolve the upstream main-actor chain.",
+      "notes": {
+        "80D221": "Read the type 3 ID in byte mode.",
+        "80D223": "Scale by the two-byte word size.",
+        "80D225": "ID $2E and ID $31 use different entries in this main table."
+      }
+    },
+    {
+      "at": "80FD40",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Placed actor bridge.",
+      "notes": {
+        "80FD40": "Invoke type 3 ID $2E.",
+        "80FD44": "Return to the main pass."
+      }
+    },
+    {
+      "at": "80FD4F",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Intermediate actor bridge.",
+      "notes": {
+        "80FD4F": "Invoke type 3 ID $31.",
+        "80FD53": "Return locally."
+      }
+    },
+    {
+      "at": "07E0A1",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Main ID $2E root.",
+      "notes": {
+        "07E0A1": "Read primary offset.",
+        "07E0A3": "Select setup, activity or retirement."
+      }
+    },
+    {
+      "at": "07E12D",
+      "count": 9,
+      "m": 8,
+      "x": 8,
+      "role": "Producer threshold after its initial wait.",
+      "notes": {
+        "07E132": "Compare player X against $0320.",
+        "07E137": "Below it, remain in setup.",
+        "07E13B": "Request active mode.",
+        "07E13D": "Reset substate.",
+        "07E13F": "Continue through the shared source service."
+      }
+    },
+    {
+      "at": "07E143",
+      "count": 11,
+      "m": 8,
+      "x": 8,
+      "role": "Source activity depends on player X.",
+      "notes": {
+        "07E148": "Compare with $0490.",
+        "07E14D": "Only the lower interval reaches the moving branch.",
+        "07E151": "Switch to retirement.",
+        "07E157": "Clear bit six of the source flags."
+      }
+    },
+    {
+      "at": "07E15A",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "Call the active substate.",
+      "notes": {
+        "07E15C": "Use a two-word table.",
+        "07E15F": "Check the source player interaction.",
+        "07E162": "Enter the shared source service."
+      }
+    },
+    {
+      "at": "07E16A",
+      "count": 23,
+      "m": 8,
+      "x": 8,
+      "role": "One attempt to construct a subtype-zero intermediate actor.",
+      "notes": {
+        "07E16F": "Skip the optional control requests on most clock values.",
+        "07E173": "Issue the first control request.",
+        "07E17D": "Invoke the source effect helper.",
+        "07E181": "Apply the source movement routine.",
+        "07E18C": "Skip the velocity write when current speed is at most $0140 unsigned.",
+        "07E193": "Compare source integer Y with $0660.",
+        "07E195": "Above that coordinate numerically the threshold has not been reached.",
+        "07E197": "Snap to $0660.",
+        "07E19D": "Advance before the allocation attempt.",
+        "07E19F": "Tail-call the subtype-zero constructor with the indexed JSR return still on stack."
+      }
+    },
+    {
+      "at": "07E1A2",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Source has not reached the threshold.",
+      "notes": {
+        "07E1A4": "Check the other periodic effect.",
+        "07E1A7": "Continue the earlier movement path."
+      }
+    },
+    {
+      "at": "07E265",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Allocate from the main-actor pool.",
+      "notes": {
+        "07E265": "The allocator returns byte A, word X and Z set on success."
+      }
+    },
+    {
+      "at": "07E269",
+      "count": 10,
+      "m": 8,
+      "x": 16,
+      "role": "Establish the ID $31 back reference.",
+      "notes": {
+        "07E269": "Failure skips all initialization with the source already advanced.",
+        "07E26B": "Activate the free slot.",
+        "07E270": "Install ID $31.",
+        "07E273": "Use parameter zero for the projectile emitter.",
+        "07E278": "Capture source D.",
+        "07E279": "Store the source pointer in child +$0C.",
+        "07E27C": "Restore byte widths."
+      }
+    },
+    {
+      "at": "07E2F7",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Choose the ID $31 variant.",
+      "notes": {
+        "07E2F9": "Only parameter zero enters the emitter.",
+        "07E2FB": "Nonzero selects an independent companion path."
+      }
+    },
+    {
+      "at": "07E2FE",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Emitter primary dispatch.",
+      "notes": {
+        "07E2FE": "Read primary offset.",
+        "07E300": "Three local words, separate from the companion table."
+      }
+    },
+    {
+      "at": "07E309",
+      "count": 21,
+      "m": 8,
+      "x": 8,
+      "role": "Initialize the intermediate emitter.",
+      "notes": {
+        "07E309": "Install main-actor defaults.",
+        "07E315": "Start in substate six.",
+        "07E319": "Seed twenty visits.",
+        "07E322": "Integer X starts at $0398.",
+        "07E327": "Integer Y starts at $0670.",
+        "07E32C": "Set a separate emitter contact record.",
+        "07E336": "Tail-call script setup with selector eight."
+      }
+    },
+    {
+      "at": "07E33A",
+      "count": 5,
+      "m": 8,
+      "x": 8,
+      "role": "Validate the source before every active emitter visit.",
+      "notes": {
+        "07E33A": "Read the source through the saved pointer.",
+        "07E33D": "Nonzero admits the substate.",
+        "07E341": "Otherwise enter retirement."
+      }
+    },
+    {
+      "at": "07E344",
+      "count": 6,
+      "m": 8,
+      "x": 8,
+      "role": "Emitter substate dispatch and common tail.",
+      "notes": {
+        "07E346": "Use one of five local words.",
+        "07E34B": "Process contact.",
+        "07E34F": "Tick animation.",
+        "07E353": "Submit to the display gate."
+      }
+    },
+    {
+      "at": "07E361",
+      "count": 13,
+      "m": 8,
+      "x": 8,
+      "role": "Emitter attempts on the rising path.",
+      "notes": {
+        "07E361": "Integrate vertical position.",
+        "07E36C": "If Y exceeds $0560 skip the transition.",
+        "07E36E": "Clamp to the upper position.",
+        "07E372": "Switch to the waiting substate.",
+        "07E376": "Seed 180 visits.",
+        "07E37A": "Try the projectile even on the transition visit.",
+        "07E37D": "Continue the emitter service."
+      }
+    },
+    {
+      "at": "07E380",
+      "count": 17,
+      "m": 8,
+      "x": 8,
+      "role": "The upper wait continues to emit through the transition visit.",
+      "notes": {
+        "07E380": "Decrement the wait once.",
+        "07E382": "A nonzero result jumps straight to the emission tail.",
+        "07E386": "Request descent.",
+        "07E38A": "Install selector zero.",
+        "07E393": "Set downward speed four.",
+        "07E39B": "Load the companion pointer.",
+        "07E3A0": "Signal its +$33 byte.",
+        "07E3A5": "Jump to the same projectile request as the moving path."
+      }
+    },
+    {
+      "at": "07E3D1",
+      "count": 12,
+      "m": 8,
+      "x": 8,
+      "role": "Lower wait leads to preparation.",
+      "notes": {
+        "07E3D3": "Keep waiting until the byte reaches zero.",
+        "07E3D7": "Select substate eight.",
+        "07E3DB": "Start a nine-visit countdown.",
+        "07E3E2": "Start upward speed one."
+      }
+    },
+    {
+      "at": "07E3E9",
+      "count": 19,
+      "m": 8,
+      "x": 8,
+      "role": "Preparation returns to the emitting state.",
+      "notes": {
+        "07E3EB": "While the timer remains nonzero, only integrate Y.",
+        "07E3ED": "Request substate zero for the next visit.",
+        "07E3F1": "Install selector eight.",
+        "07E3F7": "Set the high velocity byte to eight.",
+        "07E3FF": "Request a source effect.",
+        "07E405": "Issue the control request.",
+        "07E40B": "Load the separate companion pointer.",
+        "07E410": "Signal the companion."
+      }
+    },
+    {
+      "at": "07E416",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Preparation movement without emission.",
+      "notes": {
+        "07E416": "Integrate Y before returning."
+      }
+    },
+    {
+      "at": "07E41B",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Retire the intermediate record.",
+      "notes": {
+        "07E41B": "Tail-call standard cleanup."
+      }
+    },
+    {
+      "at": "07E4C2",
+      "count": 13,
+      "m": 8,
+      "x": 8,
+      "role": "Check the saved source pointer.",
+      "notes": {
+        "07E4C4": "Read the word pointer from +$0C.",
+        "07E4C9": "Require a nonzero source status.",
+        "07E4D0": "Require type 3 ID $2E.",
+        "07E4D7": "State four invalidates the link.",
+        "07E4DB": "Return nonzero on success."
+      }
+    },
+    {
+      "at": "07E4DE",
+      "count": 2,
+      "m": 8,
+      "x": 16,
+      "role": "Reject a missing, replaced or retiring source.",
+      "notes": {
+        "07E4DE": "Restore byte indices and set Z explicitly."
+      }
+    },
+    {
+      "at": "07E4E1",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "Gate projectile requests to even clock values.",
+      "notes": {
+        "07E4E4": "Mask the low bit.",
+        "07E4E6": "Odd values return.",
+        "07E4E8": "Ask the eight-slot projectile allocator for a free record."
+      }
+    },
+    {
+      "at": "07E4EC",
+      "count": 12,
+      "m": 8,
+      "x": 16,
+      "role": "Populate ID $0F without a persistent parent pointer.",
+      "notes": {
+        "07E4EC": "No slot skips all writes.",
+        "07E4EE": "Activate the selected slot.",
+        "07E4F3": "Install projectile ID $0F.",
+        "07E4F8": "Copy the emitter attribute byte.",
+        "07E4FD": "Copy the other resource byte.",
+        "07E502": "Copy only integer coordinates to the selected projectile.",
+        "07E506": "Normalize widths after success or failure."
+      }
+    },
+    {
+      "at": "00DB1C",
+      "count": 13,
+      "m": 8,
+      "x": 8,
+      "role": "Allocate one of eight projectile records.",
+      "notes": {
+        "00DB1E": "Start at $1318.",
+        "00DB21": "Test status and state as one word.",
+        "00DB24": "Zero returns through the common success stub.",
+        "00DB28": "Advance by $40.",
+        "00DB2F": "Stop below $1518.",
+        "00DB33": "Exhaustion returns one with byte A and word X."
+      }
+    },
+    {
+      "at": "00DAFF",
+      "count": 2,
+      "m": 16,
+      "x": 16,
+      "role": "Common free-slot return.",
+      "notes": {
+        "00DAFF": "Set M and Z without changing the selected word index."
+      }
+    },
+    {
+      "at": "08D79A",
+      "count": 18,
+      "m": 8,
+      "x": 8,
+      "role": "Inspect up to nine player weapons before returning the first overlap.",
+      "notes": {
+        "08D79A": "Clear overflow and widen indices.",
+        "08D7A0": "Clear the prior hit bit, retaining health.",
+        "08D7A2": "Zero health skips this scan.",
+        "08D7A6": "Also skip when the receiver is inhibited.",
+        "08D7AA": "Require a nonzero marker.",
+        "08D7AC": "Start at $10D8.",
+        "08D7B4": "Skip unused weapon slots.",
+        "08D7B9": "Skip inhibited weapons.",
+        "08D7BB": "Test inclusive overlap using both contact offsets.",
+        "08D7BF": "No overlap advances to the next slot.",
+        "08D7C1": "The first overlap enters response lookup immediately."
+      }
+    },
+    {
+      "at": "08D7C4",
+      "count": 9,
+      "m": 8,
+      "x": 16,
+      "role": "Advance through weapons or return zero.",
+      "notes": {
+        "08D7C7": "Add the $40 stride with cleared carry.",
+        "08D7CE": "Stop before the first projectile slot at $1318.",
+        "08D7D0": "Restore byte registers.",
+        "08D7D2": "A zero result bypasses retirement."
+      }
+    },
+    {
+      "at": "08DA9B",
+      "count": 33,
+      "m": 8,
+      "x": 16,
+      "role": "Resolve the receiver row and publish the weapon column.",
+      "notes": {
+        "08DA9D": "Save the intersecting weapon slot.",
+        "08DAA3": "Keep the low weapon ID byte.",
+        "08DAAC": "Column seven has an extra link operation.",
+        "08DAAF": "For column seven store the receiver D into weapon +$38 before resolving damage.",
+        "08DAB2": "Read the receiver response row.",
+        "08DAB7": "Double the row number.",
+        "08DAB9": "Load a relative displacement. Row one reads $0066 at $06:F3A6.",
+        "08DABD": "Add the unscaled weapon column.",
+        "08DAC9": "Publish it before processing the response.",
+        "08DACE": "Default response one.",
+        "08DAD4": "Normal data bank $06 gives $F40A plus column. Column seven reads one.",
+        "08DAD7": "The reviewed column-seven cell uses the numeric path.",
+        "08DADF": "Control bytes use a separate word directory.",
+        "08DAE5": "Rejoin the common result tail."
+      }
+    },
+    {
+      "at": "08DAE7",
+      "count": 27,
+      "m": 8,
+      "x": 16,
+      "role": "Apply a numeric response.",
+      "notes": {
+        "08DAE9": "A zero cell clears the result.",
+        "08DAF9": "A separate request is specific to columns $19 and $1A.",
+        "08DB02": "Subtract the response from the receiver low health bits.",
+        "08DB05": "A negative or zero result is lethal.",
+        "08DB09": "Write surviving health.",
+        "08DB0D": "Issue the ordinary contact request.",
+        "08DB13": "Set weapon state eight.",
+        "08DB21": "Column $0F skips the weapon inhibit increment.",
+        "08DB23": "Increment weapon inhibition for other columns.",
+        "08DB26": "Join the common hit-bit write."
+      }
+    },
+    {
+      "at": "08DB28",
+      "count": 15,
+      "m": 8,
+      "x": 16,
+      "role": "Publish lethal state and mark the receiver hit.",
+      "notes": {
+        "08DB28": "Clear health.",
+        "08DB2C": "Lethal contact returns $FF.",
+        "08DB31": "Set weapon state six.",
+        "08DB36": "Mark the receiver hit even on a surviving numeric response.",
+        "08DB3D": "Read the weapon horizontal velocity to determine the direction bit.",
+        "08DB49": "Continue to the common contact point."
+      }
+    },
+    {
+      "at": "08DB4B",
+      "count": 4,
+      "m": 8,
+      "x": 16,
+      "role": "Zero horizontal velocity uses relative X.",
+      "notes": {
+        "08DB4E": "Compare the weapon and receiver X words.",
+        "08DB52": "A weapon at or to the right sets the direction bit."
+      }
+    },
+    {
+      "at": "08DB54",
+      "count": 18,
+      "m": 8,
+      "x": 16,
+      "role": "Restore the staged result after calculating contact coordinates.",
+      "notes": {
+        "08DB54": "Preserve the primary result on the stack.",
+        "08DB5D": "Compute the contact position.",
+        "08DB67": "Store contact X in the weapon.",
+        "08DB6D": "Store contact Y.",
+        "08DB70": "Restore byte registers.",
+        "08DB75": "A secondary flag can set overflow.",
+        "08DB77": "Pop the primary result last, defining the zero flag for $02:DE32."
+      }
+    },
+    {
+      "at": "08E0F0",
+      "count": 11,
+      "m": 8,
+      "x": 8,
+      "role": "Request an impact before projectile removal.",
+      "notes": {
+        "08E0F0": "Save processor status.",
+        "08E0F3": "Issue a control request.",
+        "08E0FB": "Save projectile integer X.",
+        "08E100": "Save integer Y.",
+        "08E106": "Supply group eight and parameter five as a word.",
+        "08E109": "Join the common effect allocation."
+      }
+    },
+    {
+      "at": "08E0BF",
+      "count": 18,
+      "m": 16,
+      "x": 8,
+      "role": "Impact allocation does not gate retirement.",
+      "notes": {
+        "08E0C3": "Try the type 1 pool.",
+        "08E0C7": "Failure skips all writes.",
+        "08E0CE": "Write ID two.",
+        "08E0D4": "Write group eight.",
+        "08E0DA": "Write parameter five.",
+        "08E0E5": "Copy X.",
+        "08E0EB": "Copy Y.",
+        "08E0EE": "Restore caller status on both outcomes."
+      }
+    },
+    {
+      "at": "08E0EF",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Return from the impact request.",
+      "notes": {
+        "08E0EF": "Caller still branches to cleanup."
+      }
+    },
+    {
+      "at": "80D018",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "Separate type 1 dispatch for the periodic effect.",
+      "notes": {
+        "80D018": "The small pool uses a separate ID.",
+        "80D01A": "Double it for the word slot.",
+        "80D01C": "Select the type 1 bridge."
+      }
+    },
+    {
+      "at": "80F7AE",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Periodic child bridge.",
+      "notes": {
+        "80F7AE": "Call the shared type 1 effect routine.",
+        "80F7B2": "Return to its traversal."
+      }
+    },
+    {
+      "at": "01F068",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Periodic child state check.",
+      "notes": {
+        "01F06A": "Zero selects setup.",
+        "01F06C": "Active records follow the separate movement path."
+      }
+    },
+    {
+      "at": "01F06F",
+      "count": 15,
+      "m": 8,
+      "x": 8,
+      "role": "Compute the child record index.",
+      "notes": {
+        "01F06F": "Advance the child state.",
+        "01F073": "Start with the $EB38 base.",
+        "01F07A": "ID $2B keeps that base.",
+        "01F07F": "Save the offset.",
+        "01F085": "Keep only the low seven parameter bits.",
+        "01F088": "Two shifts scale by the four-byte record size.",
+        "01F08A": "Use Y for the byte offset."
+      }
+    },
+    {
+      "at": "01F0BC",
+      "count": 15,
+      "m": 16,
+      "x": 16,
+      "role": "The same speed tables have different semantics in the child.",
+      "notes": {
+        "01F0BC": "Word BIT uses the parameter high bit at +$0B.",
+        "01F0BE": "Clear skips velocity setup. This constructor always supplies a set bit.",
+        "01F0C3": "Set acceleration $30.",
+        "01F0C5": "Draw for the first table.",
+        "01F0D0": "Write horizontal speed without the projectile cap.",
+        "01F0D2": "Draw for the second table.",
+        "01F0DD": "Write uncapped upward speed.",
+        "01F0DF": "Continue the shared child setup."
+      }
+    }
+  ],
+  "fields": [
+    {
+      "base": "Controller direct page",
+      "offset": "+$00",
+      "size": 1,
+      "meaning": "Projectile status. The traced source activates with one so the restricted traversal only retests prior admission.",
+      "refs": [
+        "80D162",
+        "80D184",
+        "80D188",
+        "07E4EE",
+        "00DB69"
+      ]
+    },
+    {
+      "base": "Controller direct page",
+      "offset": "+$01",
+      "size": 1,
+      "meaning": "Unscaled byte offset into four words at $02:DDA4. Initialization sets two. No local store selects four or six.",
+      "refs": [
+        "02DD9F",
+        "02DDA1",
+        "02DDAE",
+        "00DB69"
+      ]
+    },
+    {
+      "base": "Controller direct page",
+      "offset": "+$04",
+      "size": 3,
+      "meaning": "Fractional X followed by integer X at +$05. The source copies only the integer word and the normal traversal snapshots that word.",
+      "refs": [
+        "08E2D6",
+        "80D1AC",
+        "80D1AE",
+        "02DE1A"
+      ]
+    },
+    {
+      "base": "Controller direct page",
+      "offset": "+$07",
+      "size": 3,
+      "meaning": "Fractional Y followed by integer Y at +$08. State two compares the integer word before integration. A position that first crosses $0680 during movement can reach contact that same visit.",
+      "refs": [
+        "08E2DB",
+        "80D1B0",
+        "02DE09",
+        "02DE0B",
+        "02DE1A"
+      ]
+    },
+    {
+      "base": "Controller direct page",
+      "offset": "+$0A",
+      "size": 1,
+      "meaning": "Projectile ID $0F, distinct from identically numbered stage, item and weapon records.",
+      "refs": [
+        "07E4F3",
+        "80D1BA",
+        "80D1BC",
+        "80D1BE"
+      ]
+    },
+    {
+      "base": "Controller direct page",
+      "offset": "+$0E",
+      "size": 1,
+      "meaning": "The scheduler clears bit seven. The active weapon scan requires some remaining nonzero marker. On an even active tick display is skipped without explicitly zeroing this byte here.",
+      "refs": [
+        "80D18F",
+        "80D1B8",
+        "08D7A8",
+        "08D7AA",
+        "02DE45"
+      ]
+    },
+    {
+      "base": "Controller direct page",
+      "offset": "+$11",
+      "size": 1,
+      "meaning": "Attribute byte inherited from the source and passed to the periodic child.",
+      "refs": [
+        "07E4F6",
+        "07E4F8",
+        "02DE65",
+        "02DE67"
+      ]
+    },
+    {
+      "base": "Controller direct page",
+      "offset": "+$12",
+      "size": 1,
+      "meaning": "Queue selector two for display requests.",
+      "refs": [
+        "02DDB0",
+        "02DE03",
+        "02DE47"
+      ]
+    },
+    {
+      "base": "Controller direct page",
+      "offset": "+$16",
+      "size": 1,
+      "meaning": "Group $37 used by selector one or two.",
+      "refs": [
+        "02DDF6",
+        "02DDFE",
+        "02DDFF"
+      ]
+    },
+    {
+      "base": "Controller direct page",
+      "offset": "+$18",
+      "size": 1,
+      "meaning": "Resource byte copied from the spawning type 3 source.",
+      "refs": [
+        "07E4FB",
+        "07E4FD"
+      ]
+    },
+    {
+      "base": "Controller direct page",
+      "offset": "+$1A",
+      "size": 2,
+      "meaning": "Signed 8.8 horizontal velocity. After the positive cap the eight entries are -512, -256, 128, 256, -640, -384, 256 and 256 subpixels per call. Negative candidates are not magnitude-clamped.",
+      "refs": [
+        "02DDCB",
+        "02DDD1",
+        "02DDD6",
+        "00D930",
+        "00D936"
+      ]
+    },
+    {
+      "base": "Controller direct page",
+      "offset": "+$1C",
+      "size": 2,
+      "meaning": "Signed upward speed. Starts at +256. The active step subtracts 64 and displaces before imposing a stored lower limit of -512. Once saturated the displacement can remain 576 subpixels down per call.",
+      "refs": [
+        "02DDE0",
+        "02DDE8",
+        "02DDEB",
+        "00D928",
+        "02DE1A",
+        "02DE23",
+        "02DE27"
+      ]
+    },
+    {
+      "base": "Controller direct page",
+      "offset": "+$1E",
+      "size": 2,
+      "meaning": "The word $0040 stores unsigned vertical acceleration 64 and horizontal acceleration zero in adjacent bytes.",
+      "refs": [
+        "02DDF0",
+        "00D91D",
+        "00D91F",
+        "00D92B",
+        "00D92D"
+      ]
+    },
+    {
+      "base": "Controller direct page",
+      "offset": "+$20",
+      "size": 2,
+      "meaning": "Contact offset $DF2A for common bank $06. Signed center offsets are zero and half sizes are four pixels.",
+      "refs": [
+        "02DDBE",
+        "02DDC1",
+        "08D7BB"
+      ]
+    },
+    {
+      "base": "Controller direct page",
+      "offset": "+$22",
+      "size": 4,
+      "meaning": "Integer X and Y copied before normal dispatch. Restricted negative records bypass this snapshot.",
+      "refs": [
+        "80D1AE",
+        "80D1B2",
+        "80D18A"
+      ]
+    },
+    {
+      "base": "Controller direct page",
+      "offset": "+$26",
+      "size": 1,
+      "meaning": "Contact property initialized to one. The local weapon branch reads the separate health and response fields.",
+      "refs": [
+        "02DDBA"
+      ]
+    },
+    {
+      "base": "Controller direct page",
+      "offset": "+$27",
+      "size": 1,
+      "meaning": "Low seven bits hold two initial health units. The common weapon handler clears the prior hit bit on entry and can set it again after resolution.",
+      "refs": [
+        "02DDB2",
+        "08D79C",
+        "08D7A0",
+        "08DB09",
+        "08DB28",
+        "08DB36"
+      ]
+    },
+    {
+      "base": "Controller direct page",
+      "offset": "+$28",
+      "size": 1,
+      "meaning": "Response row one is doubled for the bank $06 directory at $F3A4.",
+      "refs": [
+        "02DDB6",
+        "08DAB2",
+        "08DAB7",
+        "08DAB9"
+      ]
+    },
+    {
+      "base": "Controller direct page",
+      "offset": "+$30",
+      "size": 1,
+      "meaning": "A nonzero receiver byte bypasses the common weapon scan. This initializer does not explicitly clear it.",
+      "refs": [
+        "08D7A4",
+        "08D7A6"
+      ]
+    },
+    {
+      "base": "Absolute low WRAM",
+      "offset": "$09CC",
+      "size": 1,
+      "meaning": "Global clock. The source tries to emit on even values. Active projectiles attempt a secondary slot on multiples of 32 and ask for display on odd values.",
+      "refs": [
+        "07E4E1",
+        "07E4E4",
+        "02DE50",
+        "02DE53",
+        "02DE41",
+        "02DE44"
+      ]
+    },
+    {
+      "base": "Absolute low WRAM",
+      "offset": "$09D6",
+      "size": 2,
+      "meaning": "Shared random state updated for the two speed selections and the script choice. The periodic effect consumes one draw only on success.",
+      "refs": [
+        "08CB45",
+        "08CB50",
+        "08CB57",
+        "02DDC3",
+        "02DDD8",
+        "02DDF8",
+        "02DE6A"
+      ]
+    },
+    {
+      "base": "Absolute low WRAM",
+      "offset": "$1F26",
+      "size": 1,
+      "meaning": "Selects a held or normal projectile traversal after each processed slot.",
+      "refs": [
+        "80D169",
+        "80D16C",
+        "80D197",
+        "80D19A"
+      ]
+    },
+    {
+      "base": "Data bank $06",
+      "offset": "$EE38",
+      "size": 16,
+      "meaning": "Eight signed horizontal speed words indexed by random bits one through three.",
+      "refs": [
+        "02DDC7",
+        "02DDCB"
+      ]
+    },
+    {
+      "base": "Data bank $06",
+      "offset": "$EE48",
+      "size": 16,
+      "meaning": "Eight initial upward-speed words, all greater than $0100. The draw still mutates shared state despite identical capped results.",
+      "refs": [
+        "02DDD8",
+        "02DDDC",
+        "02DDE0",
+        "02DDE3"
+      ]
+    },
+    {
+      "base": "Type 3 ID $31",
+      "offset": "+$0C",
+      "size": 2,
+      "meaning": "Word pointer to the type 3 ID $2E source. The projectile itself is not given this pointer.",
+      "refs": [
+        "07E278",
+        "07E279",
+        "07E4C4",
+        "07E4D0"
+      ]
+    },
+    {
+      "base": "Type 3 ID $31",
+      "offset": "+$33",
+      "size": 1,
+      "meaning": "Emitter timer for initial 20 visits, nine preparation visits and the 180-visit upper wait. The upper wait calls the even-clock gate even at expiration.",
+      "refs": [
+        "07E319",
+        "07E376",
+        "07E380",
+        "07E3D1",
+        "07E3DB",
+        "07E3E9"
+      ]
+    },
+    {
+      "base": "Allocated slot at X",
+      "offset": "+$0B",
+      "size": 1,
+      "meaning": "On the periodic type 1 ID $2B child, bit seven selects the speed setup and low bits select records $60..$63.",
+      "refs": [
+        "02DE71",
+        "02DE73",
+        "02DE75"
+      ]
+    },
+    {
+      "base": "Absolute low WRAM",
+      "offset": "$1F2F",
+      "size": 1,
+      "meaning": "Weapon column on resolved contact. Seven writes the receiver pointer into weapon +$38 and bypasses this projectile removal branch, including after a lethal result.",
+      "refs": [
+        "08DAA9",
+        "08DAAF",
+        "08DAC9",
+        "02DE34",
+        "02DE39"
+      ]
+    },
+    {
+      "base": "Data bank $06",
+      "offset": "$F3A6",
+      "size": 2,
+      "meaning": "Relative row-one displacement $0066. Adding it to $F3A4 gives $F40A. Unsigned column seven indexes $F411, value one. This displacement is not an absolute pointer.",
+      "refs": [
+        "08DAB9",
+        "08DABD",
+        "08DAD4"
+      ]
+    }
+  ],
+  "pointers": [
+    {
+      "at": "80FA55",
+      "width": 2,
+      "bank": "80",
+      "target": "80FAE3",
+      "use": "80D1BE",
+      "meaning": "Bank $80 word table $FA37 plus $1E from twice ID $0F selects the bridge."
+    },
+    {
+      "at": "80FAE4",
+      "width": 3,
+      "bank": "02",
+      "target": "02DD9F",
+      "use": "80FAE3",
+      "meaning": "Three operand bytes supply the complete controller address, low byte through program bank."
+    },
+    {
+      "at": "02DDA4",
+      "width": 2,
+      "bank": "02",
+      "target": "02DDAC",
+      "use": "02DDA1",
+      "meaning": "Even offset $00 selects initialization."
+    },
+    {
+      "at": "02DDA6",
+      "width": 2,
+      "bank": "02",
+      "target": "02DE07",
+      "use": "02DDA1",
+      "meaning": "Even offset $02 selects movement and contact."
+    },
+    {
+      "at": "02DDA8",
+      "width": 2,
+      "bank": "02",
+      "target": "02DE4C",
+      "use": "02DDA1",
+      "meaning": "Even offset $04 selects display only."
+    },
+    {
+      "at": "02DDAA",
+      "width": 2,
+      "bank": "02",
+      "target": "02DE4C",
+      "use": "02DDA1",
+      "meaning": "Even offset $06 selects the same display-only entry."
+    },
+    {
+      "at": "02DDBF",
+      "width": 2,
+      "bank": "06",
+      "target": "06DF2A",
+      "use": "02DDBE",
+      "meaning": "Immediate offset $DF2A installed in +$20. The normal data bank $06 supplies centered half extents four and four to the common contact service."
+    },
+    {
+      "at": "80FBEA",
+      "width": 2,
+      "bank": "80",
+      "target": "80FD40",
+      "use": "80D225",
+      "meaning": "Type 3 ID $2E from the stage 04 record."
+    },
+    {
+      "at": "80FBF0",
+      "width": 2,
+      "bank": "80",
+      "target": "80FD4F",
+      "use": "80D225",
+      "meaning": "Type 3 ID $31 is the intermediate actor."
+    },
+    {
+      "at": "07E0A6",
+      "width": 2,
+      "bank": "07",
+      "target": "07E0AC",
+      "use": "07E0A3",
+      "meaning": "Even offset $00 selects source setup."
+    },
+    {
+      "at": "07E0A8",
+      "width": 2,
+      "bank": "07",
+      "target": "07E143",
+      "use": "07E0A3",
+      "meaning": "Even offset $02 selects active source."
+    },
+    {
+      "at": "07E0AA",
+      "width": 2,
+      "bank": "07",
+      "target": "07E1BE",
+      "use": "07E0A3",
+      "meaning": "Even offset $04 selects source retirement."
+    },
+    {
+      "at": "07E166",
+      "width": 2,
+      "bank": "07",
+      "target": "07E16A",
+      "use": "07E15C",
+      "meaning": "Even offset $00 selects moving threshold and child request."
+    },
+    {
+      "at": "07E168",
+      "width": 2,
+      "bank": "07",
+      "target": "07E1AA",
+      "use": "07E15C",
+      "meaning": "Even offset $02 selects post-request wait."
+    },
+    {
+      "at": "07E303",
+      "width": 2,
+      "bank": "07",
+      "target": "07E309",
+      "use": "07E300",
+      "meaning": "Even offset $00 selects emitter initialization."
+    },
+    {
+      "at": "07E305",
+      "width": 2,
+      "bank": "07",
+      "target": "07E33A",
+      "use": "07E300",
+      "meaning": "Even offset $02 selects active emitter."
+    },
+    {
+      "at": "07E307",
+      "width": 2,
+      "bank": "07",
+      "target": "07E41B",
+      "use": "07E300",
+      "meaning": "Even offset $04 selects emitter removal."
+    },
+    {
+      "at": "07E357",
+      "width": 2,
+      "bank": "07",
+      "target": "07E361",
+      "use": "07E346",
+      "meaning": "Even offset $00 selects lift and emit."
+    },
+    {
+      "at": "07E359",
+      "width": 2,
+      "bank": "07",
+      "target": "07E380",
+      "use": "07E346",
+      "meaning": "Even offset $02 selects wait and emit."
+    },
+    {
+      "at": "07E35B",
+      "width": 2,
+      "bank": "07",
+      "target": "07E3A8",
+      "use": "07E346",
+      "meaning": "Even offset $04 selects descent."
+    },
+    {
+      "at": "07E35D",
+      "width": 2,
+      "bank": "07",
+      "target": "07E3D1",
+      "use": "07E346",
+      "meaning": "Even offset $06 selects lower wait."
+    },
+    {
+      "at": "07E35F",
+      "width": 2,
+      "bank": "07",
+      "target": "07E3E9",
+      "use": "07E346",
+      "meaning": "Even offset $08 selects short lift preparation."
+    },
+    {
+      "at": "80F6A9",
+      "width": 2,
+      "bank": "80",
+      "target": "80F7AE",
+      "use": "80D01C",
+      "meaning": "Type 1 ID $2B uses $F653 plus $56."
+    },
+    {
+      "at": "80D167",
+      "width": 2,
+      "bank": "80",
+      "target": "80D1AA",
+      "use": "80D166",
+      "meaning": "Save integer positions before dispatch."
+    },
+    {
+      "at": "80D18B",
+      "width": 2,
+      "bank": "80",
+      "target": "80D1B4",
+      "use": "80D18A",
+      "meaning": "Negative records execute their controller without a snapshot."
+    },
+    {
+      "at": "80D194",
+      "width": 3,
+      "bank": "00",
+      "target": "00D859",
+      "use": "80D193",
+      "meaning": "Recheck the admission gate on a previously marked record."
+    },
+    {
+      "at": "02DDC4",
+      "width": 3,
+      "bank": "08",
+      "target": "08CB42",
+      "use": "02DDC3",
+      "meaning": "First random update retains word A through saved processor status."
+    },
+    {
+      "at": "02DDD9",
+      "width": 3,
+      "bank": "08",
+      "target": "08CB42",
+      "use": "02DDD8",
+      "meaning": "Make a second independent call to the same generator."
+    },
+    {
+      "at": "02DDF9",
+      "width": 3,
+      "bank": "08",
+      "target": "08CB42",
+      "use": "02DDF8",
+      "meaning": "Third random update, now with byte A."
+    },
+    {
+      "at": "02DE00",
+      "width": 3,
+      "bank": "08",
+      "target": "08C690",
+      "use": "02DDFF",
+      "meaning": "Install the selected script."
+    },
+    {
+      "at": "02DE04",
+      "width": 3,
+      "bank": "00",
+      "target": "00D859",
+      "use": "02DE03",
+      "meaning": "Request display immediately, before any movement."
+    },
+    {
+      "at": "02DE13",
+      "width": 3,
+      "bank": "00",
+      "target": "00DB67",
+      "use": "02DE12",
+      "meaning": "Common retirement clears the leading words, flags and +$2C pair."
+    },
+    {
+      "at": "02DE17",
+      "width": 3,
+      "bank": "08",
+      "target": "08C673",
+      "use": "02DE16",
+      "meaning": "Tick the script countdown."
+    },
+    {
+      "at": "02DE1B",
+      "width": 3,
+      "bank": "00",
+      "target": "00D919",
+      "use": "02DE1A",
+      "meaning": "Subtract both acceleration bytes and integrate before the local limit."
+    },
+    {
+      "at": "02DE2C",
+      "width": 2,
+      "bank": "02",
+      "target": "02DE50",
+      "use": "02DE2B",
+      "meaning": "Attempt the periodic type 1 spawn even if a later hit will retire this slot."
+    },
+    {
+      "at": "02DE2F",
+      "width": 3,
+      "bank": "08",
+      "target": "08D79A",
+      "use": "02DE2E",
+      "meaning": "Test weapon records and apply the common response."
+    },
+    {
+      "at": "02DE3C",
+      "width": 3,
+      "bank": "08",
+      "target": "08E0F0",
+      "use": "02DE3B",
+      "meaning": "Request the common impact effect."
+    },
+    {
+      "at": "02DE48",
+      "width": 3,
+      "bank": "00",
+      "target": "00D859",
+      "use": "02DE47",
+      "meaning": "Odd values request display."
+    },
+    {
+      "at": "02DE4D",
+      "width": 3,
+      "bank": "00",
+      "target": "00D859",
+      "use": "02DE4C",
+      "meaning": "Display directly without the cutoff, motion, contact or parity tests."
+    },
+    {
+      "at": "02DE58",
+      "width": 3,
+      "bank": "00",
+      "target": "00DA97",
+      "use": "02DE57",
+      "meaning": "Search the separate type 1 pool, returning byte A and word indices."
+    },
+    {
+      "at": "02DE6B",
+      "width": 3,
+      "bank": "08",
+      "target": "08CB42",
+      "use": "02DE6A",
+      "meaning": "Step the random state only after finding a slot."
+    },
+    {
+      "at": "02DE7B",
+      "width": 3,
+      "bank": "08",
+      "target": "08E2D4",
+      "use": "02DE7A",
+      "meaning": "Write integer X and Y only. The fractions are not initialized here."
+    },
+    {
+      "at": "80FD41",
+      "width": 3,
+      "bank": "07",
+      "target": "07E0A1",
+      "use": "80FD40",
+      "meaning": "Invoke type 3 ID $2E."
+    },
+    {
+      "at": "80FD50",
+      "width": 3,
+      "bank": "07",
+      "target": "07E2F7",
+      "use": "80FD4F",
+      "meaning": "Invoke type 3 ID $31."
+    },
+    {
+      "at": "07E140",
+      "width": 3,
+      "bank": "00",
+      "target": "00E26D",
+      "use": "07E13F",
+      "meaning": "Continue through the shared source service."
+    },
+    {
+      "at": "07E160",
+      "width": 2,
+      "bank": "07",
+      "target": "07E22A",
+      "use": "07E15F",
+      "meaning": "Check the source player interaction."
+    },
+    {
+      "at": "07E163",
+      "width": 3,
+      "bank": "00",
+      "target": "00E26D",
+      "use": "07E162",
+      "meaning": "Enter the shared source service."
+    },
+    {
+      "at": "07E174",
+      "width": 3,
+      "bank": "00",
+      "target": "00851E",
+      "use": "07E173",
+      "meaning": "Issue the first control request."
+    },
+    {
+      "at": "07E17E",
+      "width": 3,
+      "bank": "08",
+      "target": "08DFB2",
+      "use": "07E17D",
+      "meaning": "Invoke the source effect helper."
+    },
+    {
+      "at": "07E182",
+      "width": 3,
+      "bank": "00",
+      "target": "00D957",
+      "use": "07E181",
+      "meaning": "Apply the source movement routine."
+    },
+    {
+      "at": "07E1A0",
+      "width": 2,
+      "bank": "07",
+      "target": "07E265",
+      "use": "07E19F",
+      "meaning": "Tail-call the subtype-zero constructor with the indexed JSR return still on stack."
+    },
+    {
+      "at": "07E1A5",
+      "width": 2,
+      "bank": "07",
+      "target": "07E29E",
+      "use": "07E1A4",
+      "meaning": "Check the other periodic effect."
+    },
+    {
+      "at": "07E1A8",
+      "width": 2,
+      "bank": "07",
+      "target": "07E1F1",
+      "use": "07E1A7",
+      "meaning": "Continue the earlier movement path."
+    },
+    {
+      "at": "07E266",
+      "width": 3,
+      "bank": "00",
+      "target": "00DAE5",
+      "use": "07E265",
+      "meaning": "The allocator returns byte A, word X and Z set on success."
+    },
+    {
+      "at": "07E2FC",
+      "width": 2,
+      "bank": "07",
+      "target": "07E41F",
+      "use": "07E2FB",
+      "meaning": "Nonzero selects an independent companion path."
+    },
+    {
+      "at": "07E30A",
+      "width": 3,
+      "bank": "00",
+      "target": "00DA22",
+      "use": "07E309",
+      "meaning": "Install main-actor defaults."
+    },
+    {
+      "at": "07E337",
+      "width": 3,
+      "bank": "08",
+      "target": "08C690",
+      "use": "07E336",
+      "meaning": "Tail-call script setup with selector eight."
+    },
+    {
+      "at": "07E33B",
+      "width": 2,
+      "bank": "07",
+      "target": "07E4C2",
+      "use": "07E33A",
+      "meaning": "Read the source through the saved pointer."
+    },
+    {
+      "at": "07E34C",
+      "width": 3,
+      "bank": "08",
+      "target": "08D752",
+      "use": "07E34B",
+      "meaning": "Process contact."
+    },
+    {
+      "at": "07E350",
+      "width": 3,
+      "bank": "08",
+      "target": "08C673",
+      "use": "07E34F",
+      "meaning": "Tick animation."
+    },
+    {
+      "at": "07E354",
+      "width": 3,
+      "bank": "00",
+      "target": "00D859",
+      "use": "07E353",
+      "meaning": "Submit to the display gate."
+    },
+    {
+      "at": "07E362",
+      "width": 3,
+      "bank": "00",
+      "target": "00DA02",
+      "use": "07E361",
+      "meaning": "Integrate vertical position."
+    },
+    {
+      "at": "07E37B",
+      "width": 2,
+      "bank": "07",
+      "target": "07E4E1",
+      "use": "07E37A",
+      "meaning": "Try the projectile even on the transition visit."
+    },
+    {
+      "at": "07E37E",
+      "width": 2,
+      "bank": "07",
+      "target": "07E467",
+      "use": "07E37D",
+      "meaning": "Continue the emitter service."
+    },
+    {
+      "at": "07E38B",
+      "width": 3,
+      "bank": "08",
+      "target": "08C690",
+      "use": "07E38A",
+      "meaning": "Install selector zero."
+    },
+    {
+      "at": "07E3A6",
+      "width": 2,
+      "bank": "07",
+      "target": "07E4E1",
+      "use": "07E3A5",
+      "meaning": "Jump to the same projectile request as the moving path."
+    },
+    {
+      "at": "07E3F2",
+      "width": 3,
+      "bank": "08",
+      "target": "08C690",
+      "use": "07E3F1",
+      "meaning": "Install selector eight."
+    },
+    {
+      "at": "07E400",
+      "width": 3,
+      "bank": "2A",
+      "target": "2AA800",
+      "use": "07E3FF",
+      "meaning": "Request a source effect."
+    },
+    {
+      "at": "07E406",
+      "width": 3,
+      "bank": "00",
+      "target": "00851E",
+      "use": "07E405",
+      "meaning": "Issue the control request."
+    },
+    {
+      "at": "07E417",
+      "width": 3,
+      "bank": "00",
+      "target": "00DA02",
+      "use": "07E416",
+      "meaning": "Integrate Y before returning."
+    },
+    {
+      "at": "07E41C",
+      "width": 3,
+      "bank": "00",
+      "target": "00DB5C",
+      "use": "07E41B",
+      "meaning": "Tail-call standard cleanup."
+    },
+    {
+      "at": "07E4E9",
+      "width": 3,
+      "bank": "00",
+      "target": "00DB1C",
+      "use": "07E4E8",
+      "meaning": "Ask the eight-slot projectile allocator for a free record."
+    },
+    {
+      "at": "07E503",
+      "width": 3,
+      "bank": "08",
+      "target": "08E2D4",
+      "use": "07E502",
+      "meaning": "Copy only integer coordinates to the selected projectile."
+    },
+    {
+      "at": "08D7BC",
+      "width": 3,
+      "bank": "08",
+      "target": "08D865",
+      "use": "08D7BB",
+      "meaning": "Test inclusive overlap using both contact offsets."
+    },
+    {
+      "at": "08D7C2",
+      "width": 2,
+      "bank": "08",
+      "target": "08DA9B",
+      "use": "08D7C1",
+      "meaning": "The first overlap enters response lookup immediately."
+    },
+    {
+      "at": "08DAFA",
+      "width": 3,
+      "bank": "00",
+      "target": "00851E",
+      "use": "08DAF9",
+      "meaning": "A separate request is specific to columns $19 and $1A."
+    },
+    {
+      "at": "08DB0E",
+      "width": 3,
+      "bank": "00",
+      "target": "00851E",
+      "use": "08DB0D",
+      "meaning": "Issue the ordinary contact request."
+    },
+    {
+      "at": "08DB5E",
+      "width": 3,
+      "bank": "08",
+      "target": "08E191",
+      "use": "08DB5D",
+      "meaning": "Compute the contact position."
+    },
+    {
+      "at": "08E0F4",
+      "width": 3,
+      "bank": "00",
+      "target": "00851E",
+      "use": "08E0F3",
+      "meaning": "Issue a control request."
+    },
+    {
+      "at": "08E0C4",
+      "width": 3,
+      "bank": "00",
+      "target": "00DA97",
+      "use": "08E0C3",
+      "meaning": "Try the type 1 pool."
+    },
+    {
+      "at": "80F7AF",
+      "width": 3,
+      "bank": "01",
+      "target": "01F068",
+      "use": "80F7AE",
+      "meaning": "Call the shared type 1 effect routine."
+    },
+    {
+      "at": "01F06D",
+      "width": 2,
+      "bank": "01",
+      "target": "01F0F1",
+      "use": "01F06C",
+      "meaning": "Active records follow the separate movement path."
+    },
+    {
+      "at": "01F0C6",
+      "width": 3,
+      "bank": "08",
+      "target": "08CB42",
+      "use": "01F0C5",
+      "meaning": "Draw for the first table."
+    },
+    {
+      "at": "01F0D3",
+      "width": 3,
+      "bank": "08",
+      "target": "08CB42",
+      "use": "01F0D2",
+      "meaning": "Draw for the second table."
+    }
+  ],
+  "gaps": [
+    "Static producer links do not demonstrate an observed spawn. Allocation failures, earlier slot contents, sibling lifetime, stage admission and exact clock alignment were not replayed. The states at offsets four and six are valid display-only entries but no writer for them was established here.",
+    "The overlap service, contact-point calculation, auxiliary actor and alternative weapon effects are only followed where they affect the reviewed branch. A weapon can act on a retained receiver pointer outside this controller. No live duration or gameplay parity is implied."
+  ]
+}

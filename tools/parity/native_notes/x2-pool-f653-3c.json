@@ -1,0 +1,666 @@
+{
+  "id": "x2-pool-f653-3c",
+  "game": "X2",
+  "title": "Stage 05 floor-block bursts and missed allocations",
+  "summary": "X2 USA SHA-1 637079014421563283CDED6AEAA0604597B2E33C. The type 1 ID $3C producer uses one positive-status $20-byte slot. It emits type 3 ID $54 with parameter $80 into a separate pool. Counting the successful approach test as visit zero, attempts occur at visits 1 + 11k. Full pools consume attempts on the same schedule without advancing X. The next successful child therefore occupies the same coordinate a failed attempt would have used. No per-failure spatial gap is introduced. The last attempt schedules local release on the very next visit. The restricted type 1 walker does not advance a normal camera-admitted producer, so visit counts are not unconditional frame counts. The normal enemy pass precedes the producer pass, meaning new blocks cannot have run in that earlier pass.",
+  "sources": [
+    "docs/parity/native-code/x2/x2-proximity.md",
+    "docs/parity/native-code/x2/x2-actor-tiranos.md",
+    "docs/parity/native-code/x2/x2-boot-scheduler.md",
+    "MegaEDXCore/MegaEDX/MMXCore.cs",
+    "ROMExporter/MegaEDX/MMXCoreLoader.cs",
+    "XSharp.LevelSandbox/Assets/Levels/X2/05.xlevel",
+    "docs/enemies/native/review/X2-BleckerSpotlight.md"
+  ],
+  "gaps": [
+    "The four ID $3C rows agree across the supplied ROM, placement inventory and X2 stage 05 events/native.json. The four origins had no direct authored entity in entities/entities.json. This does not exclude an indirect engine or script consumer.",
+    "These schedules assume a single admitted record with no external mutation and count visits to its routine. Camera timing, pauses, competing allocations, slot reuse, foreground edits and in-game drawing have not been tested. Restricting the type 1 pass can delay the burst, and jumping past its initial X window can prevent activation.",
+    "The destination actor has separate code for terrain and falling. Only the branch distinguishing a generated block from an alarm-driven block is traced here. No parent link, child link or explicit child +$03 clear is written by this constructor. The local release does not clear the camera row status. A subsequent scene rebuild can affect that status independently."
+  ],
+  "blocks": [
+    {
+      "at": "00CEE4",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "Choose an enemy pass first.",
+      "notes": {
+        "00CEE7": "A zero $1F27 selects the ordinary enemy pass.",
+        "00CEE9": "Otherwise run the restricted pass.",
+        "00CEEC": "Continue at the common scheduler tail."
+      }
+    },
+    {
+      "at": "00CEEE",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Ordinary enemy processing.",
+      "notes": {
+        "00CEEE": "This 64-byte slot pass happens before the type 1 producer pass."
+      }
+    },
+    {
+      "at": "00CF2F",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "Choose the subsequent type 1 pass.",
+      "notes": {
+        "00CF32": "A zero $1F29 selects the ordinary pass.",
+        "00CF34": "The restricted pass considers the sign of the active status.",
+        "00CF37": "Skip the ordinary call."
+      }
+    },
+    {
+      "at": "00CF39",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Ordinary type 1 scheduling.",
+      "notes": {
+        "00CF39": "Process the ordinary constructor pool."
+      }
+    },
+    {
+      "at": "80D008",
+      "count": 12,
+      "m": 8,
+      "x": 8,
+      "role": "Ordinary type 1 pass.",
+      "notes": {
+        "80D00D": "D is the current slot in the $1818 pool.",
+        "80D00E": "Select byte A and indexes on every iteration.",
+        "80D012": "Skip inactive records.",
+        "80D016": "Clear the visibility high bit.",
+        "80D018": "Read the local ID.",
+        "80D01C": "Use twice the ID as the byte displacement in the program-bank table."
+      }
+    },
+    {
+      "at": "80D01F",
+      "count": 7,
+      "m": 8,
+      "x": 8,
+      "role": "Advance the ordinary pass.",
+      "notes": {
+        "80D01F": "Widen A and clear carry after the handler returns.",
+        "80D022": "Advance the direct-page base by 32 bytes.",
+        "80D028": "Stop at $1D18 exclusive, after forty slots."
+      }
+    },
+    {
+      "at": "80D02D",
+      "count": 14,
+      "m": 8,
+      "x": 8,
+      "role": "Restricted type 1 pass.",
+      "notes": {
+        "80D033": "Set both widths to eight.",
+        "80D037": "Skip zero active bytes.",
+        "80D039": "A positive active byte skips dispatch.",
+        "80D03D": "Clear the previous visibility high bit.",
+        "80D043": "Only negative active values reach this second use of the same table.",
+        "80D046": "Continue to the next slot."
+      }
+    },
+    {
+      "at": "80D048",
+      "count": 10,
+      "m": 8,
+      "x": 8,
+      "role": "Restricted fallback and stride.",
+      "notes": {
+        "80D04A": "Skip the visibility service when +$0E is nonnegative.",
+        "80D04C": "Refresh visibility without advancing controller state.",
+        "80D053": "Advance one 32-byte slot.",
+        "80D059": "Continue below $1D18."
+      }
+    },
+    {
+      "at": "80F803",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "ID $3C bridge.",
+      "notes": {
+        "80F803": "Call the constructor in bank $05. The following short return unwinds the table call."
+      }
+    },
+    {
+      "at": "05958A",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Select initialization, an active action or local release.",
+      "notes": {
+        "05958C": "Use the state directly as byte displacement 0, 2 or 4 into the three-word table."
+      }
+    },
+    {
+      "at": "059595",
+      "count": 7,
+      "m": 8,
+      "x": 8,
+      "role": "Set a count of attempts, not guaranteed spawns.",
+      "notes": {
+        "059595": "Use the subtype without scaling or masking.",
+        "059597": "DBR $06 supplies counts 5, 4, 8 and 11 for the four observed indices.",
+        "05959A": "Save the count as one byte.",
+        "05959E": "Select main state two.",
+        "0595A0": "Begin with the player X gate."
+      }
+    },
+    {
+      "at": "0595A3",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Dispatch the current action.",
+      "notes": {
+        "0595A5": "Offsets 0, 2 and 4 select the approach test, one allocation and the cooldown."
+      }
+    },
+    {
+      "at": "0595AE",
+      "count": 11,
+      "m": 8,
+      "x": 8,
+      "role": "One-sided horizontal window.",
+      "notes": {
+        "0595B3": "Subtract player X from the current marker X as a word.",
+        "0595B6": "Reject a negative difference.",
+        "0595BB": "Reject an unsigned difference of 48 or more. The admitted interval is [X-47, X] for these coordinates.",
+        "0595BF": "Arm the first attempt for the next visit. No Y check occurs here.",
+        "0595C1": "Return with byte A on every branch."
+      }
+    },
+    {
+      "at": "0595C4",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Enter the independent enemy allocator.",
+      "notes": {
+        "0595C4": "The initial call has byte registers. Both allocator returns leave M=8, X=16."
+      }
+    },
+    {
+      "at": "0595C8",
+      "count": 14,
+      "m": 8,
+      "x": 16,
+      "role": "Allocation outcome with a 16-bit returned slot index.",
+      "notes": {
+        "0595C8": "Z clear bypasses every child write and both X cursor changes. X/Y are wide here on success and failure.",
+        "0595CA": "Activate the free slot.",
+        "0595CF": "Assign the type 3 ID $54.",
+        "0595D4": "Subtype bit 7 selects the active block path.",
+        "0595D7": "Switch to word A while X remains wide.",
+        "0595DB": "Copy the current integer X before moving the parent.",
+        "0595E2": "Advance only the producer by 16 pixels.",
+        "0595E6": "Give the child the original integer Y."
+      }
+    },
+    {
+      "at": "0595E9",
+      "count": 10,
+      "m": 16,
+      "x": 16,
+      "role": "Converge a successful word store and a failed byte result.",
+      "notes": {
+        "0595E9": "Success arrives M16/X16, failure M8/X16. SEP forces both to eight regardless.",
+        "0595ED": "Load ten cooldown visits even on failure.",
+        "0595F1": "Select the cooldown action.",
+        "0595F3": "Charge one attempt unconditionally.",
+        "0595F5": "Keep the active state only if a further attempt remains.",
+        "0595F9": "Select the main release state, bypassing this final cooldown."
+      }
+    },
+    {
+      "at": "0595FC",
+      "count": 5,
+      "m": 8,
+      "x": 8,
+      "role": "Countdown without another player test.",
+      "notes": {
+        "059602": "The following visit allocates directly, eleven visits since the last attempt.",
+        "0595FC": "Decrement once per dispatched cooldown visit.",
+        "0595FE": "Stay until zero."
+      }
+    },
+    {
+      "at": "059605",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Local release.",
+      "notes": {
+        "059605": "Jump into the state-clearing tail at $00:DB5C, after the camera status clear in $00:DB4B."
+      }
+    },
+    {
+      "at": "00DAE5",
+      "count": 13,
+      "m": 8,
+      "x": 8,
+      "role": "Confirm the width and failure contract of the child allocator.",
+      "notes": {
+        "00DAE5": "Set both widths to 16 before the first slot test.",
+        "00DAE7": "Start at $0D18.",
+        "00DAED": "A zero leading word selects success.",
+        "00DAF1": "Stride $40.",
+        "00DAF8": "Fifteen candidate slots precede $10D8.",
+        "00DAFA": "Narrow only A on failure.",
+        "00DAFC": "Load one to clear Z. X still equals $10D8."
+      }
+    },
+    {
+      "at": "00DAFF",
+      "count": 2,
+      "m": 16,
+      "x": 16,
+      "role": "Success contract.",
+      "notes": {
+        "00DAFF": "Set M and Z, leave indexes wide. X names the free record, which is not yet marked active."
+      }
+    },
+    {
+      "at": "00DD4A",
+      "count": 5,
+      "m": 16,
+      "x": 16,
+      "role": "Camera row allocation by family.",
+      "notes": {
+        "00DD4C": "Use the low four type bits from the source event.",
+        "00DD50": "Type 1 has table displacement two.",
+        "00DD51": "Dispatch into the family allocator. Both paths return byte A and word indexes."
+      }
+    },
+    {
+      "at": "00DD55",
+      "count": 32,
+      "m": 8,
+      "x": 16,
+      "role": "Publish the admitted record with a positive active byte.",
+      "notes": {
+        "00DD55": "A failed admission skips the claim. This is distinct from a failed child attempt after admission.",
+        "00DD60": "Write one into the bank-$7E camera row status.",
+        "00DD6F": "Complete integer Y.",
+        "00DD75": "Preserve the event ID.",
+        "00DD7B": "Preserve the original parameter.",
+        "00DD86": "Retain the low 13 X bits across both copied bytes.",
+        "00DD8B": "Increment a zero header byte to one. The restricted pass will therefore skip this constructor.",
+        "00DD92": "Store the camera link. Local retirement does not follow it."
+      }
+    },
+    {
+      "at": "00DA70",
+      "count": 2,
+      "m": 16,
+      "x": 16,
+      "role": "Pool selector.",
+      "notes": {
+        "00DA72": "Choose the allocator using the doubled type."
+      }
+    },
+    {
+      "at": "00DA97",
+      "count": 13,
+      "m": 16,
+      "x": 16,
+      "role": "Parent pool allocation.",
+      "notes": {
+        "00DA99": "The first candidate is $1818.",
+        "00DA9F": "Both header bytes must be zero.",
+        "00DAA3": "Advance 32 bytes.",
+        "00DAAA": "Stop at $1D18 exclusive.",
+        "00DAAE": "A nonzero result rejects admission."
+      }
+    },
+    {
+      "at": "00DB5C",
+      "count": 6,
+      "m": 8,
+      "x": 8,
+      "role": "Constructor teardown.",
+      "notes": {
+        "00DB5E": "Clear active and main state.",
+        "00DB60": "Clear the two action bytes.",
+        "00DB62": "Clear the visibility and flag pair. Keep the camera status untouched."
+      }
+    },
+    {
+      "at": "059490",
+      "count": 20,
+      "m": 8,
+      "x": 8,
+      "role": "Child setup distinguishes the generated subtype.",
+      "notes": {
+        "059490": "Initialize the ordinary enemy slot.",
+        "059496": "Seed child health at one.",
+        "0594A7": "Assign the bank-$06 descriptor.",
+        "0594AF": "Default to the alarm-wait action.",
+        "0594B3": "A positive or zero subtype retains that action.",
+        "0594B7": "A generated $80 subtype starts at action two, bypassing the $1F57 alarm gate."
+      }
+    }
+  ],
+  "fields": [
+    {
+      "base": "Type 1 record at D",
+      "offset": "+$00",
+      "size": 1,
+      "meaning": "A newly admitted record has status one. The ordinary walker checks nonzero and the restricted walker tests sign.",
+      "refs": [
+        "00DD8B",
+        "80D010",
+        "80D035",
+        "80D039"
+      ]
+    },
+    {
+      "base": "Type 1 record at D",
+      "offset": "+$01",
+      "size": 1,
+      "meaning": "Main displacement. Zero initializes, two runs actions and four releases.",
+      "refs": [
+        "05958A",
+        "05959E",
+        "0595F9"
+      ]
+    },
+    {
+      "base": "Type 1 record at D",
+      "offset": "+$02",
+      "size": 1,
+      "meaning": "Action byte. The cooldown writes two directly, preventing another proximity gate.",
+      "refs": [
+        "0595A0",
+        "0595BF",
+        "0595F1",
+        "059602"
+      ]
+    },
+    {
+      "base": "Type 1 record at D",
+      "offset": "+$05",
+      "size": 2,
+      "meaning": "Integer X cursor in pixels. A success copies then adds 16. After k successes the next position is start + 16k.",
+      "refs": [
+        "0595B0",
+        "0595D9",
+        "0595DB",
+        "0595E2"
+      ]
+    },
+    {
+      "base": "Type 1 record at D",
+      "offset": "+$08",
+      "size": 2,
+      "meaning": "Integer Y equals 1495 for all four native producers and all of their children.",
+      "refs": [
+        "0595E4",
+        "0595E6"
+      ]
+    },
+    {
+      "base": "Type 1 record at D",
+      "offset": "+$0B",
+      "size": 1,
+      "meaning": "Subtype reads one count byte via the data bank. No range test in the setup.",
+      "refs": [
+        "00DD7B",
+        "059595",
+        "059597"
+      ]
+    },
+    {
+      "base": "Type 1 record at D",
+      "offset": "+$0C",
+      "size": 2,
+      "meaning": "Camera row link installed during admission. The normal teardown here bypasses linked status clearing.",
+      "refs": [
+        "00DD92",
+        "059605"
+      ]
+    },
+    {
+      "base": "Type 1 record at D",
+      "offset": "+$11",
+      "size": 1,
+      "meaning": "Remaining allocation attempts. A miss consumes one without advancing X.",
+      "refs": [
+        "05959A",
+        "0595F3"
+      ]
+    },
+    {
+      "base": "Type 1 record at D",
+      "offset": "+$12",
+      "size": 1,
+      "meaning": "Cooldown countdown. The final stored ten is never decremented by the ordinary release state.",
+      "refs": [
+        "0595ED",
+        "0595FC",
+        "0595F9"
+      ]
+    },
+    {
+      "base": "Type 3 child at X",
+      "offset": "+$00",
+      "size": 2,
+      "meaning": "Leading word used by the allocator. Only the active low byte is incremented by the parent.",
+      "refs": [
+        "00DAEA",
+        "0595CA"
+      ]
+    },
+    {
+      "base": "Type 3 child at X",
+      "offset": "+$05",
+      "size": 2,
+      "meaning": "Integer child X from the preincrement cursor.",
+      "refs": [
+        "0595DB"
+      ]
+    },
+    {
+      "base": "Type 3 child at X",
+      "offset": "+$08",
+      "size": 2,
+      "meaning": "Integer child Y copied without displacement.",
+      "refs": [
+        "0595E6"
+      ]
+    },
+    {
+      "base": "Type 3 child at X",
+      "offset": "+$0A",
+      "size": 2,
+      "meaning": "ID $54 and subtype $80 written separately. The subtype sign selects the active branch.",
+      "refs": [
+        "0595CF",
+        "0595D4",
+        "0594B3"
+      ]
+    },
+    {
+      "base": "Low RAM",
+      "offset": "+$09DD",
+      "size": 2,
+      "meaning": "Integer player X read only while waiting for the first approach.",
+      "refs": [
+        "0595B3"
+      ]
+    },
+    {
+      "base": "Low RAM",
+      "offset": "+$1F29",
+      "size": 1,
+      "meaning": "Selects the restricted type 1 pass when nonzero.",
+      "refs": [
+        "00CF2F",
+        "00CF32"
+      ]
+    },
+    {
+      "base": "Stage 05 type 1 source in bank $29",
+      "offset": "+$E89C",
+      "size": 7,
+      "meaning": "Index 102, subtype 0 at (6216,1495). Five attempts, last on visit 45. With no misses the X range is 6216..6280.",
+      "refs": [
+        "00DD4A",
+        "059597",
+        "0595DB"
+      ]
+    },
+    {
+      "base": "Stage 05 type 1 source in bank $29",
+      "offset": "+$E8B4",
+      "size": 7,
+      "meaning": "Index 105, subtype 1 at (6456,1495). Four attempts through visit 34, successful X range 6456..6504.",
+      "refs": [
+        "00DD4A",
+        "059597",
+        "0595DB"
+      ]
+    },
+    {
+      "base": "Stage 05 type 1 source in bank $29",
+      "offset": "+$E8CC",
+      "size": 7,
+      "meaning": "Index 108, subtype 2 at (6680,1495). Eight attempts through visit 78, successful X range 6680..6792.",
+      "refs": [
+        "00DD4A",
+        "059597",
+        "0595DB"
+      ]
+    },
+    {
+      "base": "Stage 05 type 1 source in bank $29",
+      "offset": "+$E8D4",
+      "size": 7,
+      "meaning": "Index 109, subtype 3 at (6840,1495). Eleven attempts through visit 111, successful X range 6840..7000.",
+      "refs": [
+        "00DD4A",
+        "059597",
+        "0595DB"
+      ]
+    }
+  ],
+  "pointers": [
+    {
+      "at": "80F6CB",
+      "width": 2,
+      "bank": "80",
+      "target": "80F803",
+      "use": "80D01C",
+      "meaning": "Ordinary selector $3C at $F653 + $78 in bank $80."
+    },
+    {
+      "at": "80F6CB",
+      "width": 2,
+      "bank": "80",
+      "target": "80F803",
+      "use": "80D043",
+      "meaning": "Same word reached only for negative active statuses by the restricted walker."
+    },
+    {
+      "at": "80F804",
+      "width": 3,
+      "bank": "05",
+      "target": "05958A",
+      "use": "80F803",
+      "meaning": "Long operand of the constructor bridge."
+    },
+    {
+      "at": "05958F",
+      "width": 2,
+      "bank": "05",
+      "target": "059595",
+      "use": "05958C",
+      "meaning": "Main state zero."
+    },
+    {
+      "at": "059591",
+      "width": 2,
+      "bank": "05",
+      "target": "0595A3",
+      "use": "05958C",
+      "meaning": "Main state two."
+    },
+    {
+      "at": "059593",
+      "width": 2,
+      "bank": "05",
+      "target": "059605",
+      "use": "05958C",
+      "meaning": "Main state four."
+    },
+    {
+      "at": "059598",
+      "width": 2,
+      "bank": "06",
+      "target": "06D88B",
+      "use": "059597",
+      "meaning": "Absolute indexed operand. DBR $06 provides an unscaled count array of four observed bytes."
+    },
+    {
+      "at": "0595A8",
+      "width": 2,
+      "bank": "05",
+      "target": "0595AE",
+      "use": "0595A5",
+      "meaning": "Approach test."
+    },
+    {
+      "at": "0595AA",
+      "width": 2,
+      "bank": "05",
+      "target": "0595C4",
+      "use": "0595A5",
+      "meaning": "Allocation attempt."
+    },
+    {
+      "at": "0595AC",
+      "width": 2,
+      "bank": "05",
+      "target": "0595FC",
+      "use": "0595A5",
+      "meaning": "Cooldown."
+    },
+    {
+      "at": "0595C5",
+      "width": 3,
+      "bank": "00",
+      "target": "00DAE5",
+      "use": "0595C4",
+      "meaning": "Request a 64-byte enemy record."
+    },
+    {
+      "at": "059606",
+      "width": 3,
+      "bank": "00",
+      "target": "00DB5C",
+      "use": "059605",
+      "meaning": "Release without following the WRAM row link."
+    },
+    {
+      "at": "00DD52",
+      "width": 3,
+      "bank": "00",
+      "target": "00DA70",
+      "use": "00DD51",
+      "meaning": "Camera admission allocation."
+    },
+    {
+      "at": "00DA77",
+      "width": 2,
+      "bank": "00",
+      "target": "00DA97",
+      "use": "00DA72",
+      "meaning": "Type 1 word at base + 2."
+    }
+  ]
+}

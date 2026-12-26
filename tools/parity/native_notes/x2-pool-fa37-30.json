@@ -1,0 +1,1952 @@
+{
+  "id": "x2-pool-fa37-30",
+  "game": "X2",
+  "title": "Neo Sigma projectile $30 contact, horizontal shot and ordered fan",
+  "summary": "X2 USA SHA-1 637079014421563283CDED6AEAA0604597B2E33C. Hostile pool $FA37 has no direct event rows. Stage 05 index 50 is the type 3 parent Neo Sigma. Its three ID $30 requests use the same first-free allocator. The contact child has only one overlap opportunity before its second advance sets the terminal marker. The horizontal shot changes sequences on moves 3 and 15. Five fan children occupy ascending slots with descending ordinals. Counting the first fan update after initialization as 1, uninterrupted launches occur on visits 34, 50, 66, 82 and 98. Because lower ordinals update later in the pass, the next ordinal has already missed its chance to decrement. The body can observe the fifth launch that same pass. With fewer than five free slots and no intervention the allocator never creates ordinal 0, leaving the local parent wait without a path to 5.",
+  "sources": [
+    "docs/bosses/X2.md",
+    "docs/parity/native-dispatch/x2.md",
+    "docs/parity/native-code/x2/x2-additional-checkpoints-05.md",
+    "docs/parity/native-code/x2/x2-service-00da22.md",
+    "docs/parity/native-code/x2/x2-service-08c690.md",
+    "docs/parity/native-code/x2/x2-service-08d865.md",
+    "docs/parity/native-code/x2/x2-proximity.md",
+    "docs/parity/native-code/x2/x2-boot-scheduler.md",
+    "XSharp/Engine/Entities/Enemies/Bosses/Sigma/NeoSigma.cs",
+    "XSharp.LevelSandbox/Assets/Levels/X2/05.xlevel"
+  ],
+  "gaps": [
+    "Static analysis of control fields only. Timing assumes the inherited group $94, normal dispatch and no outside writers. Damage, slot clearing, changed $1F60 or a restricted pass may interrupt the waits. The partial fan allocation hazard does not prove a gameplay lock.",
+    "The inventory and original tuple establish identity. Final-route admission remains unresolved. The core NeoSigma subclass is empty. I did not test progression, arena activation or live contact behavior."
+  ],
+  "blocks": [
+    {
+      "at": "80D15A",
+      "count": 16,
+      "m": 8,
+      "x": 8,
+      "role": "Ordinary projectile pass.",
+      "notes": {
+        "80D15F": "Direct page starts at $1318.",
+        "80D160": "Reset both widths for each slot.",
+        "80D164": "Skip inactive records.",
+        "80D166": "Call through the projectile dispatcher.",
+        "80D16C": "Recheck the restricted-mode flag.",
+        "80D171": "Advance by $40.",
+        "80D177": "Stop below $1518 after eight slots."
+      }
+    },
+    {
+      "at": "80D17C",
+      "count": 9,
+      "m": 8,
+      "x": 8,
+      "role": "Restricted projectile pass.",
+      "notes": {
+        "80D182": "Set byte widths.",
+        "80D186": "Skip zero status.",
+        "80D188": "Positive active records bypass projectile logic.",
+        "80D18A": "Negative records enter without the coordinate save."
+      }
+    },
+    {
+      "at": "80D18F",
+      "count": 12,
+      "m": 8,
+      "x": 8,
+      "role": "Restricted visibility and stepping.",
+      "notes": {
+        "80D191": "Recheck only records with visibility bit 7 set.",
+        "80D19A": "If cleared, resume the ordinary loop tail.",
+        "80D1A5": "Keep the same eight-slot bounds."
+      }
+    },
+    {
+      "at": "80D1AA",
+      "count": 12,
+      "m": 8,
+      "x": 8,
+      "role": "Dispatch using the local projectile ID.",
+      "notes": {
+        "80D1AE": "Save previous integer X.",
+        "80D1B2": "Save previous integer Y.",
+        "80D1B4": "Enter with X8 and select byte A.",
+        "80D1B8": "Clear the old high visibility bit.",
+        "80D1BA": "Double +$0A to select a program-bank word.",
+        "80D1BE": "$80:FA37 plus $60 selects the $30 bridge."
+      }
+    },
+    {
+      "at": "80FB88",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Long-call bridge for ID $30.",
+      "notes": {
+        "80FB88": "The three operand bytes name $2A:EC4C.",
+        "80FB8C": "After RTL return to the walker with RTS."
+      }
+    },
+    {
+      "at": "2AEC4C",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Dispatch by projectile parameter.",
+      "notes": {
+        "2AEC4C": "Use the even byte as an unscaled offset.",
+        "2AEC4E": "Bank $2A has three little-endian words at $EC51."
+      }
+    },
+    {
+      "at": "2AEC57",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Parameter 0 handles direct contact.",
+      "notes": {
+        "2AEC59": "State 0 initializes, 2 updates and 4 frees."
+      }
+    },
+    {
+      "at": "2AEC62",
+      "count": 8,
+      "m": 8,
+      "x": 8,
+      "role": "Contact initialization.",
+      "notes": {
+        "2AEC62": "Initialize the common fields.",
+        "2AEC67": "Group $94 sequence 6 starts at $2F:F597. Its first two advances produce markers 0 then $80.",
+        "2AEC70": "Use hitbox $06:E231, signed center (-26,8), radii (24,24) before X mirroring.",
+        "2AEC74": "Return through the camera helper."
+      }
+    },
+    {
+      "at": "2AEC78",
+      "count": 6,
+      "m": 8,
+      "x": 8,
+      "role": "Contact update checks the marker twice.",
+      "notes": {
+        "2AEC7A": "A prior negative marker bypasses sequence and camera work.",
+        "2AEC7C": "Otherwise advance before action selection.",
+        "2AEC80": "Refresh visibility.",
+        "2AEC86": "Use the action offset even after a negative marker."
+      }
+    },
+    {
+      "at": "2AEC8F",
+      "count": 5,
+      "m": 8,
+      "x": 8,
+      "role": "Contact action 0 checks sequence expiry first.",
+      "notes": {
+        "2AEC91": "Only a nonnegative marker permits the overlap test.",
+        "2AEC95": "Negative schedules retirement immediately."
+      }
+    },
+    {
+      "at": "2AEC98",
+      "count": 19,
+      "m": 8,
+      "x": 8,
+      "role": "Capture the player coordinates on overlap.",
+      "notes": {
+        "2AEC9B": "Skip while player $0A62 is nonzero.",
+        "2AEC9F": "Set X16 to player base $09D8.",
+        "2AECA2": "Check inclusive rectangle overlap, preserving X16.",
+        "2AECA6": "Narrow X without changing carry.",
+        "2AECA8": "Carry clear returns without changes.",
+        "2AECAA": "Update player contact flags. The helper restores P.",
+        "2AECB3": "Remember player X.",
+        "2AECBC": "Remember player Y minus 16. The player has not moved yet.",
+        "2AECC2": "Select action 2 for the next visit."
+      }
+    },
+    {
+      "at": "2AECC5",
+      "count": 8,
+      "m": 8,
+      "x": 8,
+      "role": "First displacement phase.",
+      "notes": {
+        "2AECCA": "Zero masked player HP requests retirement.",
+        "2AECCC": "Test the player response byte.",
+        "2AECCF": "Zero uses the forward step.",
+        "2AECD3": "Nonzero selects action 4 without moving this visit."
+      }
+    },
+    {
+      "at": "2AECD6",
+      "count": 5,
+      "m": 8,
+      "x": 8,
+      "role": "Forward displacement.",
+      "notes": {
+        "2AECD8": "Build signed +8 in absolute scratch.",
+        "2AECE0": "Apply orientation and update the player."
+      }
+    },
+    {
+      "at": "2AECE4",
+      "count": 8,
+      "m": 8,
+      "x": 8,
+      "role": "Second displacement phase.",
+      "notes": {
+        "2AECE9": "Zero HP retires.",
+        "2AECEB": "Test the same response again.",
+        "2AECEE": "Zero uses the opposite step. Nonzero falls into retirement.",
+        "2AECF2": "Free on the next eligible dispatch."
+      }
+    },
+    {
+      "at": "2AECF5",
+      "count": 5,
+      "m": 8,
+      "x": 8,
+      "role": "Reverse displacement.",
+      "notes": {
+        "2AECF7": "Build signed -8 in absolute scratch.",
+        "2AECFF": "Use the same orientation and vertical rule."
+      }
+    },
+    {
+      "at": "2AEE84",
+      "count": 17,
+      "m": 8,
+      "x": 8,
+      "role": "Write the saved trajectory to player coordinates.",
+      "notes": {
+        "2AEE8B": "Keep the step if +$11 bit 6 is set, otherwise negate.",
+        "2AEE94": "Accumulate X locally.",
+        "2AEE96": "Overwrite player X.",
+        "2AEE9C": "Subtract 4 every displacement visit in either phase.",
+        "2AEEA1": "Overwrite player Y. The first step uses the captured Y minus 20 in total."
+      }
+    },
+    {
+      "at": "2AEEA7",
+      "count": 9,
+      "m": 8,
+      "x": 8,
+      "role": "Test the player byte and optionally apply damage.",
+      "notes": {
+        "2AEEAA": "A clear $0A36 returns Z set.",
+        "2AEEAE": "Write 2 to the player damage input.",
+        "2AEEB1": "Apply the shared player response, including the conditional modifier.",
+        "2AEEB7": "Send a 30-count request to the $1E88 control block.",
+        "2AEEBB": "Force Z clear to change phase or retire."
+      }
+    },
+    {
+      "at": "2AED03",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Parameter 2 is the horizontal shot.",
+      "notes": {
+        "2AED05": "Use the three bank-local state words."
+      }
+    },
+    {
+      "at": "2AED0E",
+      "count": 24,
+      "m": 8,
+      "x": 8,
+      "role": "Horizontal initialization.",
+      "notes": {
+        "2AED0E": "Set common fields and select sequence $0C. Returns M8 X8.",
+        "2AED14": "Set base contact amount 6.",
+        "2AED20": "Bit 6 set uses +52 and +$0480. Otherwise use -52 and -$0480.",
+        "2AED2C": "Offset X from the parent position.",
+        "2AED34": "Offset Y by -8.",
+        "2AED36": "Set horizontal speed to signed 4.5 pixels per movement call.",
+        "2AED38": "Clear vertical speed.",
+        "2AED3D": "Install the initial $E236 bounds.",
+        "2AED3F": "Restore byte widths."
+      }
+    },
+    {
+      "at": "2AED42",
+      "count": 6,
+      "m": 8,
+      "x": 8,
+      "role": "Horizontal update.",
+      "notes": {
+        "2AED42": "Test range before any motion.",
+        "2AED46": "Carry set skips the last motion and contact.",
+        "2AED4A": "The local action returns via RTS.",
+        "2AED4D": "Process contact using the prior visibility byte and current hitbox.",
+        "2AED51": "Refresh camera status last."
+      }
+    },
+    {
+      "at": "2AED55",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Outside range.",
+      "notes": {
+        "2AED57": "Select release next visit."
+      }
+    },
+    {
+      "at": "2AED60",
+      "count": 9,
+      "m": 8,
+      "x": 8,
+      "role": "Horizontal action 0.",
+      "notes": {
+        "2AED60": "Advance the position.",
+        "2AED64": "Advance the sequence.",
+        "2AED6A": "Sequence $0C reaches its terminal marker after three moves.",
+        "2AED6E": "Select sequence $0D.",
+        "2AED74": "Next action is 2."
+      }
+    },
+    {
+      "at": "2AED77",
+      "count": 9,
+      "m": 8,
+      "x": 8,
+      "role": "Horizontal action 2.",
+      "notes": {
+        "2AED77": "Continue moving.",
+        "2AED81": "While nonnegative use the current marker for bounds.",
+        "2AED85": "Sequence $0D reaches $8F after 12 more moves. Sequence $0E starts with $0F, selecting $E245.",
+        "2AED8B": "Select action 4.",
+        "2AED8D": "Refresh bounds on both paths, after any sequence change."
+      }
+    },
+    {
+      "at": "2AEE64",
+      "count": 7,
+      "m": 8,
+      "x": 8,
+      "role": "Select the current hitbox by marker.",
+      "notes": {
+        "2AEE64": "Widen A and clear carry.",
+        "2AEE68": "Mask out both the marker sign and adjacent +$10.",
+        "2AEE6B": "Add the remaining byte offset to $E236 in DB $06.",
+        "2AEE6E": "Store the address for contact."
+      }
+    },
+    {
+      "at": "2AED90",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Horizontal action 4.",
+      "notes": {
+        "2AED90": "Continue flight.",
+        "2AED94": "Advance without another local bounds change."
+      }
+    },
+    {
+      "at": "2AED99",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Parameter 4 enters the ordered fan.",
+      "notes": {
+        "2AED9B": "State 4 shares $EA90 with both other parameters."
+      }
+    },
+    {
+      "at": "2AEDA4",
+      "count": 24,
+      "m": 8,
+      "x": 8,
+      "role": "Set up a numbered fan member.",
+      "notes": {
+        "2AEDA4": "Common setup returns M8 X8.",
+        "2AEDAA": "Use visibility list offset 6 temporarily.",
+        "2AEDAE": "Base contact amount 4.",
+        "2AEDB2": "Start ten moving visits.",
+        "2AEDB9": "Select centered hitbox $E236 with radii 6.",
+        "2AEDC2": "Word offsets at $06:E24A for ordinals 0..4 are $60, $70, $00, $10 and $20.",
+        "2AEDC6": "Use this offset directly in the signed word pairs at $06:F324.",
+        "2AEDCA": "Double horizontal velocity.",
+        "2AEDD0": "Double vertical velocity. Ordinal 2 moves straight up.",
+        "2AEDD2": "Restore byte widths."
+      }
+    },
+    {
+      "at": "2AEDD5",
+      "count": 5,
+      "m": 8,
+      "x": 8,
+      "role": "Fan update always reaches the common tail.",
+      "notes": {
+        "2AEDD7": "Dispatch a local action by unscaled even offset.",
+        "2AEDDA": "Advance on moving and waiting visits.",
+        "2AEDDE": "Contact precedes visibility renewal.",
+        "2AEDE2": "Queue through the visibility service even on a retirement transition."
+      }
+    },
+    {
+      "at": "2AEDEE",
+      "count": 9,
+      "m": 8,
+      "x": 8,
+      "role": "Fan action 0 spreads outward.",
+      "notes": {
+        "2AEDEE": "Move before decrementing.",
+        "2AEDF4": "Exactly ten moves if uninterrupted.",
+        "2AEDF6": "Return to list offset 0.",
+        "2AEDFA": "Set an eight-visit hold.",
+        "2AEDFE": "Switch to action 2."
+      }
+    },
+    {
+      "at": "2AEE01",
+      "count": 7,
+      "m": 8,
+      "x": 8,
+      "role": "Fan action 2 pauses.",
+      "notes": {
+        "2AEE03": "Only the eighth decrement advances.",
+        "2AEE07": "Set a second timer to sixteen.",
+        "2AEE0B": "Select the ordered gate."
+      }
+    },
+    {
+      "at": "2AEE0E",
+      "count": 23,
+      "m": 8,
+      "x": 8,
+      "role": "Fan action 4 waits for its ordinal.",
+      "notes": {
+        "2AEE13": "A mismatch freezes +$38 completely.",
+        "2AEE17": "Require sixteen matched visits.",
+        "2AEE19": "Advance the global ordinal before aiming. A later slot can observe this change in the same pass.",
+        "2AEE1C": "Read the player direction once. $08:DDF4 restores M8 X8.",
+        "2AEE22": "Use four times the direction as a byte offset.",
+        "2AEE25": "Read the same DB $06 signed vector table.",
+        "2AEE29": "Double X speed.",
+        "2AEE2F": "Double Y speed.",
+        "2AEE35": "Issue a control request.",
+        "2AEE3B": "Action 6 first moves on the following visit."
+      }
+    },
+    {
+      "at": "2AEE3E",
+      "count": 6,
+      "m": 8,
+      "x": 8,
+      "role": "Fan action 6 flies on the sampled vector.",
+      "notes": {
+        "2AEE42": "Carry clear means inside the expanded camera range.",
+        "2AEE46": "Out of range schedules release.",
+        "2AEE48": "Both paths move. This differs from the horizontal shot."
+      }
+    },
+    {
+      "at": "2AEE4D",
+      "count": 12,
+      "m": 8,
+      "x": 8,
+      "role": "Shared projectile initialization.",
+      "notes": {
+        "2AEE4D": "Set the default visibility list.",
+        "2AEE51": "Default contact amount 1.",
+        "2AEE53": "Enable contact processing.",
+        "2AEE59": "Clear both acceleration bytes.",
+        "2AEE5F": "Advance to update state.",
+        "2AEE61": "Begin at action zero."
+      }
+    },
+    {
+      "at": "2AEEBE",
+      "count": 7,
+      "m": 8,
+      "x": 8,
+      "role": "Extra initialization for both moving variants.",
+      "notes": {
+        "2AEEBE": "Initialize common fields.",
+        "2AEEC5": "Add two to the inherited flags.",
+        "2AEEC9": "Select sequence $0C with a long tail call. RTL returns to the parameter handler."
+      }
+    },
+    {
+      "at": "2AEA90",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Shared state 4 exit.",
+      "notes": {
+        "2AEA90": "Tail-call slot release without touching $1F60."
+      }
+    },
+    {
+      "at": "00DB67",
+      "count": 7,
+      "m": 8,
+      "x": 8,
+      "role": "Clear the local slot.",
+      "notes": {
+        "00DB69": "Zero status and state.",
+        "00DB6B": "Zero action and its adjacent byte.",
+        "00DB6D": "Clear visibility and marker together.",
+        "00DB71": "Return with byte widths."
+      }
+    },
+    {
+      "at": "00D813",
+      "count": 16,
+      "m": 8,
+      "x": 8,
+      "role": "Expanded range test for moving shots.",
+      "notes": {
+        "00D822": "X outside [-64,320) relative to camera returns carry set.",
+        "00D82E": "Y must be in [-64,288). Both calculations use wrapping words.",
+        "00D831": "Narrow A without disturbing carry."
+      }
+    },
+    {
+      "at": "08DD6A",
+      "count": 11,
+      "m": 8,
+      "x": 8,
+      "role": "Build the one-time aiming inputs.",
+      "notes": {
+        "08DD6F": "Projectile X and Y go to $0000 and $0002.",
+        "08DD7A": "Player X and Y go to $0004 and $0006.",
+        "08DD83": "Continue with word A."
+      }
+    },
+    {
+      "at": "08DD88",
+      "count": 64,
+      "m": 16,
+      "x": 8,
+      "role": "Quantize the direction into 32 sectors.",
+      "notes": {
+        "08DD8E": "Temporarily set D to zero.",
+        "08DD94": "Compute player X minus projectile X.",
+        "08DDA2": "Add $20 to the lookup index for negative X.",
+        "08DDA9": "Compute projectile Y minus player Y, positive upward.",
+        "08DDB7": "Add $10 for negative Y.",
+        "08DDBF": "Keep Y dominant on ties.",
+        "08DDCB": "Add 8 if the absolute axes were exchanged.",
+        "08DDD4": "Scale the smaller magnitude by eight.",
+        "08DDE1": "Compare against odd multiples of the larger magnitude.",
+        "08DDEC": "At most four increments.",
+        "08DDEE": "Restore projectile D.",
+        "08DDF1": "Lookup at $06:B04F gives 0..31. Axis values 0, 8, 16, 24 represent up, right, down, left.",
+        "08DDF4": "Restore caller P."
+      }
+    },
+    {
+      "at": "08DDF5",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Return the sampled direction.",
+      "notes": {
+        "08DDF5": "Return byte A and indexes to $2A:EE20."
+      }
+    },
+    {
+      "at": "2AE5A2",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "Common parent allocation helper.",
+      "notes": {
+        "2AE5A2": "Save requested ID, parameter and ordinal in three absolute bytes.",
+        "2AE5AB": "Allocator returns M8 X16 on success and exhaustion."
+      }
+    },
+    {
+      "at": "2AE5AF",
+      "count": 21,
+      "m": 8,
+      "x": 16,
+      "role": "Initialize only a successful child.",
+      "notes": {
+        "2AE5AF": "Z clear bypasses every store. The caller gets no retry here.",
+        "2AE5B1": "Activate the free slot.",
+        "2AE5B7": "Copy ID from scratch.",
+        "2AE5BD": "Copy parameter from the original X byte.",
+        "2AE5C3": "Copy ordinal from the original Y byte.",
+        "2AE5C8": "Inherit parent +$18.",
+        "2AE5CD": "Inherit the sequence group.",
+        "2AE5D2": "Inherit flags.",
+        "2AE5D9": "Copy X as a word.",
+        "2AE5DE": "Copy Y as a word.",
+        "2AE5E1": "Return M8 X8 on both paths."
+      }
+    },
+    {
+      "at": "00DB1C",
+      "count": 13,
+      "m": 8,
+      "x": 8,
+      "role": "Find the first available projectile slot.",
+      "notes": {
+        "00DB1E": "Start at $1318.",
+        "00DB21": "Status and state together must be zero.",
+        "00DB24": "Success leaves X at the selected slot.",
+        "00DB28": "Stride $40.",
+        "00DB2F": "Stop at $1518.",
+        "00DB33": "Failure clears Z by loading 1 and leaves X16."
+      }
+    },
+    {
+      "at": "00DAFF",
+      "count": 2,
+      "m": 16,
+      "x": 16,
+      "role": "Successful allocation.",
+      "notes": {
+        "00DAFF": "SEP #$22 selects M8 and sets Z without changing X16."
+      }
+    },
+    {
+      "at": "80CECA",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "The projectile pass runs before the body.",
+      "notes": {
+        "80CECD": "Choose the ordinary path on zero.",
+        "80CECF": "Restricted projectile pass."
+      }
+    },
+    {
+      "at": "80CED4",
+      "count": 5,
+      "m": 8,
+      "x": 8,
+      "role": "Ordinary projectile scheduling.",
+      "notes": {
+        "80CED4": "Process existing shots before type 3 slots.",
+        "80CEDA": "Select the intervening pass."
+      }
+    },
+    {
+      "at": "80CEE1",
+      "count": 5,
+      "m": 8,
+      "x": 8,
+      "role": "Schedule type 3.",
+      "notes": {
+        "80CEE7": "A zero $1F27 admits ordinary processing.",
+        "80CEE9": "Otherwise run the restricted pass."
+      }
+    },
+    {
+      "at": "80CEEE",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Ordinary type 3 call.",
+      "notes": {
+        "80CEEE": "A child allocated here missed the preceding projectile pass."
+      }
+    },
+    {
+      "at": "80D1C1",
+      "count": 16,
+      "m": 8,
+      "x": 8,
+      "role": "Type 3 parent walker.",
+      "notes": {
+        "80D1C6": "First direct page is $0D18.",
+        "80D1C7": "Set M8 X8 per slot.",
+        "80D1CD": "Dispatch active enemies.",
+        "80D1DE": "Fifteen $40-byte slots end below $10D8."
+      }
+    },
+    {
+      "at": "80D211",
+      "count": 12,
+      "m": 8,
+      "x": 8,
+      "role": "Type 3 selector.",
+      "notes": {
+        "80D21B": "Restricted entry skips coordinate saving.",
+        "80D221": "Double the type 3 ID.",
+        "80D225": "$80:FB8E plus twice $67 reaches $FC5C."
+      }
+    },
+    {
+      "at": "80FE54",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Neo Sigma parent bridge.",
+      "notes": {
+        "80FE54": "Stage 05 index 50 at $29:E71A has type 3, ID $67, parameter 0, X=3712, Y=2048."
+      }
+    },
+    {
+      "at": "2ADF28",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Parent phase selector.",
+      "notes": {
+        "2ADF2A": "Phase 2 reaches the combat dispatcher."
+      }
+    },
+    {
+      "at": "2ADF35",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Initial action table.",
+      "notes": {
+        "2ADF37": "The first action enters the resource wait."
+      }
+    },
+    {
+      "at": "2ADF44",
+      "count": 7,
+      "m": 8,
+      "x": 8,
+      "role": "Parent request.",
+      "notes": {
+        "2ADF46": "Wait on subsequent visits.",
+        "2ADF4E": "Object selector $0F is separate from projectile parameters."
+      }
+    },
+    {
+      "at": "2ADF57",
+      "count": 22,
+      "m": 8,
+      "x": 8,
+      "role": "Parent setup after the wait.",
+      "notes": {
+        "2ADF5A": "Defer while busy.",
+        "2ADF5C": "Load the actor defaults for ID $67.",
+        "2ADF60": "Stay in the initial phase.",
+        "2ADF64": "Save inherited flags.",
+        "2ADF80": "Advance the introduction."
+      }
+    },
+    {
+      "at": "00DA22",
+      "count": 23,
+      "m": 8,
+      "x": 8,
+      "role": "Source of the inherited group.",
+      "notes": {
+        "00DA2C": "Index two bytes per nonzero ID, based at ID 1.",
+        "00DA2F": "DB $06 at $A419 contains $94 for $67.",
+        "00DA32": "This is the group later copied by $2A:E5CD.",
+        "00DA34": "The following key is $9B.",
+        "00DA42": "Read initial flags from the corresponding WRAM entry."
+      }
+    },
+    {
+      "at": "2AE19E",
+      "count": 8,
+      "m": 8,
+      "x": 8,
+      "role": "End of the parent introduction.",
+      "notes": {
+        "2AE1A4": "Initialize $1F60 to $FF.",
+        "2AE1A9": "Phase 2 enables combat.",
+        "2AE1AD": "Start with action and substep zero."
+      }
+    },
+    {
+      "at": "2AE1B0",
+      "count": 15,
+      "m": 8,
+      "x": 8,
+      "role": "Combat action dispatch.",
+      "notes": {
+        "2AE1B5": "Check masked player HP.",
+        "2AE1C1": "Call the bank $2A action using +$02 as byte offset.",
+        "2AE1C6": "Substep zero immediately redispatches the new action on this visit.",
+        "2AE1CA": "A nonzero +$36 bypasses body contact.",
+        "2AE1D0": "The common body tail handles incoming damage."
+      }
+    },
+    {
+      "at": "2AE1DF",
+      "count": 15,
+      "m": 8,
+      "x": 8,
+      "role": "Choose parent action thresholds.",
+      "notes": {
+        "2AE1DF": "Classify the player position.",
+        "2AE1E6": "Raw +$27 below $10 uses the second group. There is no sign-bit mask here.",
+        "2AE1ED": "DB $06 group 1 uses rows (12,14,16), (2,6,16), (2,14,16) in decimal."
+      }
+    },
+    {
+      "at": "2AE201",
+      "count": 28,
+      "m": 8,
+      "x": 8,
+      "role": "Threshold comparison and choice.",
+      "notes": {
+        "2AE206": "Group 2 rows are (2,4,8), (2,4,12), (3,7,10) in decimal.",
+        "2AE21C": "Keep the low four bits of the draw.",
+        "2AE223": "Below threshold one chooses action 2, the approach.",
+        "2AE22A": "Below threshold two chooses action 8, outside these $30 sources.",
+        "2AE231": "Below threshold three chooses action $0A, the fan.",
+        "2AE233": "The remainder selects action 6. A final threshold of 16 excludes it.",
+        "2AE235": "Commit the selected action.",
+        "2AE237": "Trigger immediate entry through $E1C6."
+      }
+    },
+    {
+      "at": "2AE69A",
+      "count": 15,
+      "m": 8,
+      "x": 8,
+      "role": "Classify the player for the three threshold rows.",
+      "notes": {
+        "2AE6A4": "Y at or above numeric $0D80 selects row zero.",
+        "2AE6AD": "Otherwise row 1 below X=$0E30.",
+        "2AE6B2": "Also row 1 at X >= $0ED0.",
+        "2AE6B5": "The middle interval selects row 2."
+      }
+    },
+    {
+      "at": "2AE240",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Action 2 has two substeps.",
+      "notes": {
+        "2AE242": "Setup and recurring approach."
+      }
+    },
+    {
+      "at": "2AE249",
+      "count": 23,
+      "m": 8,
+      "x": 8,
+      "role": "Approach setup.",
+      "notes": {
+        "2AE254": "Choose signed initial speed.",
+        "2AE267": "Select sequence 4.",
+        "2AE270": "Suppress the ordinary body contact gate.",
+        "2AE27C": "Advance to the distance test."
+      }
+    },
+    {
+      "at": "2AE27F",
+      "count": 22,
+      "m": 8,
+      "x": 8,
+      "role": "Parameter 0 request on approach.",
+      "notes": {
+        "2AE283": "A separate $2F request can consume a slot first.",
+        "2AE28B": "The helper restores M16 X8 via PLP.",
+        "2AE295": "Form the absolute integer X difference.",
+        "2AE2A0": "Require distance below 40. Equality takes the far path.",
+        "2AE2A8": "Request ID $30 with X=0 and Y=0.",
+        "2AE2AD": "Enter action 4 regardless of allocation result.",
+        "2AE2AF": "Run its setup in the same visit."
+      }
+    },
+    {
+      "at": "2AE2B2",
+      "count": 6,
+      "m": 8,
+      "x": 8,
+      "role": "When outside the horizontal threshold.",
+      "notes": {
+        "2AE2B2": "Run movement and collision work.",
+        "2AE2BA": "If either low contact bit is set, reenter setup."
+      }
+    },
+    {
+      "at": "2AE60C",
+      "count": 11,
+      "m": 8,
+      "x": 8,
+      "role": "Separate approach effect.",
+      "notes": {
+        "2AE611": "Every fourth tick may try a slot.",
+        "2AE613": "The common producer also serves ID $2F.",
+        "2AE619": "Here X is 2 but the ID excludes this call from $30."
+      }
+    },
+    {
+      "at": "2AE2BF",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Parent action 4 after the proximity request.",
+      "notes": {
+        "2AE2C1": "Index the follow-through table."
+      }
+    },
+    {
+      "at": "2AE2C8",
+      "count": 10,
+      "m": 8,
+      "x": 8,
+      "role": "Parent follow-through setup.",
+      "notes": {
+        "2AE2CA": "Start sequence 5.",
+        "2AE2DD": "Advance regardless of the contact allocation result."
+      }
+    },
+    {
+      "at": "2AE2E0",
+      "count": 7,
+      "m": 8,
+      "x": 8,
+      "role": "Parent follow-through wait.",
+      "notes": {
+        "2AE2E6": "Negative marker resets the action.",
+        "2AE2EC": "Redispatch on this visit."
+      }
+    },
+    {
+      "at": "2AE2EF",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Action 6 prepares the horizontal shot.",
+      "notes": {
+        "2AE2F1": "Six substeps lead through the marker gate."
+      }
+    },
+    {
+      "at": "2AE300",
+      "count": 10,
+      "m": 8,
+      "x": 8,
+      "role": "Prepare the horizontal request.",
+      "notes": {
+        "2AE306": "Start group $94 sequence 8.",
+        "2AE315": "Enter two preliminary substeps."
+      }
+    },
+    {
+      "at": "2AE318",
+      "count": 9,
+      "m": 8,
+      "x": 8,
+      "role": "Increase the paired values.",
+      "notes": {
+        "2AE324": "At $1F change to substep 4."
+      }
+    },
+    {
+      "at": "2AE32B",
+      "count": 14,
+      "m": 8,
+      "x": 8,
+      "role": "Decrease the paired values.",
+      "notes": {
+        "2AE336": "Remain until negative, then clear both.",
+        "2AE348": "Enter the first marker wait."
+      }
+    },
+    {
+      "at": "2AE34B",
+      "count": 9,
+      "m": 8,
+      "x": 8,
+      "role": "Consume the first nonzero marker.",
+      "notes": {
+        "2AE351": "Wait for the first signal at advance 27.",
+        "2AE358": "Clear the first marker explicitly.",
+        "2AE35C": "Arm substep 8."
+      }
+    },
+    {
+      "at": "2AE35F",
+      "count": 10,
+      "m": 8,
+      "x": 8,
+      "role": "Parameter 2 request from the next positive marker.",
+      "notes": {
+        "2AE365": "Zero waits.",
+        "2AE367": "Negative ends the wait.",
+        "2AE36F": "The positive pulse at advance 29 selects ID $30.",
+        "2AE375": "Tail-call with parameter 2, ordinal zero. The pulse expires on the next advance."
+      }
+    },
+    {
+      "at": "2AE378",
+      "count": 5,
+      "m": 8,
+      "x": 8,
+      "role": "Begin the horizontal recovery.",
+      "notes": {
+        "2AE37A": "Set a sixteen-visit delay.",
+        "2AE37E": "Select the recovery step."
+      }
+    },
+    {
+      "at": "2AE381",
+      "count": 5,
+      "m": 8,
+      "x": 8,
+      "role": "End the horizontal recovery.",
+      "notes": {
+        "2AE383": "Zero returns to the action selector."
+      }
+    },
+    {
+      "at": "2AE4EA",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Action $0A requests the fan.",
+      "notes": {
+        "2AE4EC": "Use four program-bank substeps."
+      }
+    },
+    {
+      "at": "2AE4F7",
+      "count": 8,
+      "m": 8,
+      "x": 8,
+      "role": "Prepare the fan.",
+      "notes": {
+        "2AE4FD": "Select sequence $10.",
+        "2AE508": "Advance to the negative marker wait."
+      }
+    },
+    {
+      "at": "2AE50B",
+      "count": 17,
+      "m": 8,
+      "x": 8,
+      "role": "Request the fan in reverse ordinal order.",
+      "notes": {
+        "2AE511": "The negative marker occurs on sequence advance 16.",
+        "2AE513": "Reset $1F60 before any allocation.",
+        "2AE518": "Use separate absolute scratch $0004 for the loop.",
+        "2AE51F": "Y counts 4, 3, 2, 1, 0.",
+        "2AE522": "ID $30 and parameter 4 on every attempt.",
+        "2AE528": "Continue through all five regardless of failure.",
+        "2AE532": "Wait for launches even if capacity was insufficient."
+      }
+    },
+    {
+      "at": "2AE535",
+      "count": 8,
+      "m": 8,
+      "x": 8,
+      "role": "Wait for five launches.",
+      "notes": {
+        "2AE53A": "Only exact equality advances. No local timeout or replacement is visible.",
+        "2AE53E": "Set 32 visits after the fifth launch.",
+        "2AE542": "Select recovery."
+      }
+    },
+    {
+      "at": "2AE545",
+      "count": 5,
+      "m": 8,
+      "x": 8,
+      "role": "Fan recovery.",
+      "notes": {
+        "2AE547": "On the 32nd decrement clear both selectors."
+      }
+    },
+    {
+      "at": "08C690",
+      "count": 36,
+      "m": 8,
+      "x": 8,
+      "role": "Resolve the group and sequence for control timing.",
+      "notes": {
+        "08C694": "Save the selector. Its high byte will be masked.",
+        "08C6A5": "Group $94 selects the triple at $2F:A1BC.",
+        "08C6AD": "Read the third byte into DB.",
+        "08C6BD": "Read a relative word at twice the sequence number.",
+        "08C6C1": "Use the current record address.",
+        "08C6C7": "Load duration.",
+        "08C6CD": "Write marker to +$0F."
+      }
+    },
+    {
+      "at": "08C673",
+      "count": 16,
+      "m": 8,
+      "x": 8,
+      "role": "Advance the duration marker.",
+      "notes": {
+        "08C679": "A nonzero countdown preserves the existing marker.",
+        "08C683": "Step three bytes on expiry.",
+        "08C688": "Negative markers additionally follow a relative word."
+      }
+    },
+    {
+      "at": "08C6D8",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Restore caller registers.",
+      "notes": {
+        "08C6D8": "Restore DB then P."
+      }
+    },
+    {
+      "at": "08C6DA",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Return to the body or shot.",
+      "notes": {
+        "08C6DA": "These uses return M8 X8."
+      }
+    }
+  ],
+  "fields": [
+    {
+      "base": "Projectile at D, stride $40",
+      "offset": "+$00",
+      "size": 1,
+      "meaning": "Active byte. The producer increments a zero slot to one, so restricted processing normally pauses these projectiles.",
+      "refs": [
+        "80D162",
+        "80D188",
+        "2AE5B1"
+      ]
+    },
+    {
+      "base": "Projectile at D, stride $40",
+      "offset": "+$01",
+      "size": 1,
+      "meaning": "State byte offset 0 initializes, 2 updates and 4 releases. Each parameter has a separate table.",
+      "refs": [
+        "2AEC57",
+        "2AED03",
+        "2AED99",
+        "2AEE5F",
+        "2AED57"
+      ]
+    },
+    {
+      "base": "Projectile at D, stride $40",
+      "offset": "+$02",
+      "size": 1,
+      "meaning": "Action offset within the current parameter. Zeroed by the common initializer.",
+      "refs": [
+        "2AEE61",
+        "2AEC84",
+        "2AED48",
+        "2AEDD5"
+      ]
+    },
+    {
+      "base": "Projectile at D, stride $40",
+      "offset": "+$0A",
+      "size": 1,
+      "meaning": "Local projectile ID $30, independent of stage event IDs.",
+      "refs": [
+        "80D1BA",
+        "2AE5B7"
+      ]
+    },
+    {
+      "base": "Projectile at D, stride $40",
+      "offset": "+$0B",
+      "size": 1,
+      "meaning": "Parameter 0 checks contact, 2 travels horizontally, 4 joins the ordered fan.",
+      "refs": [
+        "2AEC4C",
+        "2AE5BD"
+      ]
+    },
+    {
+      "base": "Projectile at D, stride $40",
+      "offset": "+$0E",
+      "size": 1,
+      "meaning": "Visibility byte. The walker clears bit 7 before the child tests contact.",
+      "refs": [
+        "80D1B8",
+        "2AED4D",
+        "2AEDDE"
+      ]
+    },
+    {
+      "base": "Projectile at D, stride $40",
+      "offset": "+$0F",
+      "size": 1,
+      "meaning": "Sequence marker. Sign ends selected phases, and low seven bits give a hitbox byte offset during horizontal action 2.",
+      "refs": [
+        "2AEC78",
+        "2AEC8F",
+        "2AED68",
+        "2AED7F",
+        "2AEE66"
+      ]
+    },
+    {
+      "base": "Projectile at D, stride $40",
+      "offset": "+$11",
+      "size": 1,
+      "meaning": "Orientation in bit 6. Parent flags are copied, then incremented twice in parameters 2 and 4.",
+      "refs": [
+        "2AE5D2",
+        "2AEEC5",
+        "2AED16",
+        "2AEE84"
+      ]
+    },
+    {
+      "base": "Projectile at D, stride $40",
+      "offset": "+$20",
+      "size": 2,
+      "meaning": "DB $06 hitbox address. Contact uses $E231 and the other two initially use $E236.",
+      "refs": [
+        "2AEC70",
+        "2AED3D",
+        "2AEE6E",
+        "2AEDB9"
+      ]
+    },
+    {
+      "base": "Projectile at D, stride $40",
+      "offset": "+$3A",
+      "size": 2,
+      "meaning": "Saved player X during contact. Advanced by a signed eight-pixel step.",
+      "refs": [
+        "2AECB3",
+        "2AEE92",
+        "2AEE94"
+      ]
+    },
+    {
+      "base": "Projectile at D, stride $40",
+      "offset": "+$3C",
+      "size": 2,
+      "meaning": "Saved player Y minus 16. Each actual step subtracts another four.",
+      "refs": [
+        "2AECBC",
+        "2AEE99",
+        "2AEE9F"
+      ]
+    },
+    {
+      "base": "Player at $09D8",
+      "offset": "+$5E",
+      "size": 1,
+      "meaning": "Response byte $0A36. Nonzero triggers the damage path on either contact phase.",
+      "refs": [
+        "2AEEA7"
+      ]
+    },
+    {
+      "base": "Player at $09D8",
+      "offset": "+$27",
+      "size": 1,
+      "meaning": "Player HP at $09FF, masked to seven bits before either displacement phase.",
+      "refs": [
+        "2AECC5",
+        "2AECE4"
+      ]
+    },
+    {
+      "base": "Projectile at D, stride $40",
+      "offset": "+$05",
+      "size": 2,
+      "meaning": "Integer X inherited from parent. Motion adds +$1A using the fraction at +$04.",
+      "refs": [
+        "2AE5D9",
+        "2AED2C",
+        "08DD6D"
+      ]
+    },
+    {
+      "base": "Projectile at D, stride $40",
+      "offset": "+$08",
+      "size": 2,
+      "meaning": "Integer Y inherited from parent. Motion subtracts +$1C using the fraction at +$07.",
+      "refs": [
+        "2AE5DE",
+        "2AED34",
+        "08DD72"
+      ]
+    },
+    {
+      "base": "Projectile at D, stride $40",
+      "offset": "+$12",
+      "size": 1,
+      "meaning": "Visibility list offset. Parameter 4 starts at 6 and clears it on the tenth move.",
+      "refs": [
+        "2AEE4D",
+        "2AEDAA",
+        "2AEDF6"
+      ]
+    },
+    {
+      "base": "Projectile at D, stride $40",
+      "offset": "+$16",
+      "size": 1,
+      "meaning": "Inherited sequence group used by the sequence service.",
+      "refs": [
+        "2AE5CD",
+        "2AEC67",
+        "2AEEC9"
+      ]
+    },
+    {
+      "base": "Projectile at D, stride $40",
+      "offset": "+$1A",
+      "size": 2,
+      "meaning": "Signed horizontal velocity in 1/256 pixel units. Fan offsets start at -1024, -722, 0, 722 or 1024.",
+      "refs": [
+        "2AED36",
+        "2AEDCA",
+        "2AEE29"
+      ]
+    },
+    {
+      "base": "Projectile at D, stride $40",
+      "offset": "+$1C",
+      "size": 2,
+      "meaning": "Signed vertical velocity, positive upward. Fan initial values are 0, 722, 1024, 722 and 0.",
+      "refs": [
+        "2AED38",
+        "2AEDD0",
+        "2AEE2F"
+      ]
+    },
+    {
+      "base": "Projectile at D, stride $40",
+      "offset": "+$26",
+      "size": 1,
+      "meaning": "Base contact amount, default 1, horizontal 6, fan 4. Parameter 0 instead supplies a separate damage input of 2.",
+      "refs": [
+        "2AEE51",
+        "2AED14",
+        "2AEDAE",
+        "2AEEAE"
+      ]
+    },
+    {
+      "base": "Projectile at D, stride $40",
+      "offset": "+$27",
+      "size": 1,
+      "meaning": "Set to 1 for common contact eligibility.",
+      "refs": [
+        "2AEE53"
+      ]
+    },
+    {
+      "base": "Projectile at D, stride $40",
+      "offset": "+$37",
+      "size": 1,
+      "meaning": "Ordinal 4 down to 0 in allocation order. Chooses the initial vector and controls eligibility to aim.",
+      "refs": [
+        "2AE5C3",
+        "2AEDBB",
+        "2AEE11"
+      ]
+    },
+    {
+      "base": "Projectile at D, stride $40",
+      "offset": "+$38",
+      "size": 1,
+      "meaning": "Fan timer counts ten outward moves, eight stationary visits, then sixteen matched visits.",
+      "refs": [
+        "2AEDB2",
+        "2AEDF2",
+        "2AEDFA",
+        "2AEE01",
+        "2AEE07",
+        "2AEE15"
+      ]
+    },
+    {
+      "base": "Low WRAM $1F00",
+      "offset": "+$60",
+      "size": 1,
+      "meaning": "Shared ordinal reset before fan allocation. Each launch advances it once. The parent requires equality to 5.",
+      "refs": [
+        "2AE513",
+        "2AEE0E",
+        "2AEE19",
+        "2AE535"
+      ]
+    },
+    {
+      "base": "Type 3 parent at D, stride $40",
+      "offset": "+$02",
+      "size": 1,
+      "meaning": "Parent action. $02 approaches, $04 follows up, $06 requests a horizontal shot and $0A requests a fan.",
+      "refs": [
+        "2AE1BF",
+        "2AE235",
+        "2AE2AD",
+        "2AE549"
+      ]
+    },
+    {
+      "base": "Type 3 parent at D, stride $40",
+      "offset": "+$03",
+      "size": 1,
+      "meaning": "Parent substep. Zero at the combat return immediately redispatches the action.",
+      "refs": [
+        "2AE1C4",
+        "2AE1C6",
+        "2AE237",
+        "2AE532"
+      ]
+    },
+    {
+      "base": "Type 3 parent at D, stride $40",
+      "offset": "+$27",
+      "size": 1,
+      "meaning": "Raw parent HP used against threshold $10 when selecting the action distribution.",
+      "refs": [
+        "2ADF66",
+        "2AE1E2"
+      ]
+    },
+    {
+      "base": "Type 3 parent at D, stride $40",
+      "offset": "+$34",
+      "size": 1,
+      "meaning": "Parent recovery timer after horizontal and fan sequences.",
+      "refs": [
+        "2AE37A",
+        "2AE381",
+        "2AE53E",
+        "2AE545"
+      ]
+    },
+    {
+      "base": "Type 3 parent at D, stride $40",
+      "offset": "+$38",
+      "size": 1,
+      "meaning": "Player-position classification row for decision thresholds. Independent of the child countdown.",
+      "refs": [
+        "2AE6B5",
+        "2AE1E8",
+        "2AE201"
+      ]
+    }
+  ],
+  "pointers": [
+    {
+      "at": "80FA97",
+      "width": 2,
+      "bank": "80",
+      "target": "80FB88",
+      "use": "80D1BE",
+      "meaning": "ID $30 in the projectile pool. Bank $80 mirrors $00 here."
+    },
+    {
+      "at": "80FB89",
+      "width": 3,
+      "bank": "2A",
+      "target": "2AEC4C",
+      "use": "80FB88",
+      "meaning": "Projectile bridge to the three-parameter handler."
+    },
+    {
+      "at": "2AEC51",
+      "width": 2,
+      "bank": "2A",
+      "target": "2AEC57",
+      "use": "2AEC4E",
+      "meaning": "Parameter $00."
+    },
+    {
+      "at": "2AEC53",
+      "width": 2,
+      "bank": "2A",
+      "target": "2AED03",
+      "use": "2AEC4E",
+      "meaning": "Parameter $02."
+    },
+    {
+      "at": "2AEC55",
+      "width": 2,
+      "bank": "2A",
+      "target": "2AED99",
+      "use": "2AEC4E",
+      "meaning": "Parameter $04."
+    },
+    {
+      "at": "2AEC5C",
+      "width": 2,
+      "bank": "2A",
+      "target": "2AEC62",
+      "use": "2AEC59",
+      "meaning": "Contact state $00."
+    },
+    {
+      "at": "2AEC5E",
+      "width": 2,
+      "bank": "2A",
+      "target": "2AEC78",
+      "use": "2AEC59",
+      "meaning": "Contact state $02."
+    },
+    {
+      "at": "2AEC60",
+      "width": 2,
+      "bank": "2A",
+      "target": "2AEA90",
+      "use": "2AEC59",
+      "meaning": "Contact state $04."
+    },
+    {
+      "at": "2AEC89",
+      "width": 2,
+      "bank": "2A",
+      "target": "2AEC8F",
+      "use": "2AEC86",
+      "meaning": "Contact action $00."
+    },
+    {
+      "at": "2AEC8B",
+      "width": 2,
+      "bank": "2A",
+      "target": "2AECC5",
+      "use": "2AEC86",
+      "meaning": "Contact action $02."
+    },
+    {
+      "at": "2AEC8D",
+      "width": 2,
+      "bank": "2A",
+      "target": "2AECE4",
+      "use": "2AEC86",
+      "meaning": "Contact action $04."
+    },
+    {
+      "at": "2AED08",
+      "width": 2,
+      "bank": "2A",
+      "target": "2AED0E",
+      "use": "2AED05",
+      "meaning": "Horizontal state $00."
+    },
+    {
+      "at": "2AED0A",
+      "width": 2,
+      "bank": "2A",
+      "target": "2AED42",
+      "use": "2AED05",
+      "meaning": "Horizontal state $02."
+    },
+    {
+      "at": "2AED0C",
+      "width": 2,
+      "bank": "2A",
+      "target": "2AEA90",
+      "use": "2AED05",
+      "meaning": "Horizontal state $04."
+    },
+    {
+      "at": "2AED5A",
+      "width": 2,
+      "bank": "2A",
+      "target": "2AED60",
+      "use": "2AED4A",
+      "meaning": "Horizontal action $00."
+    },
+    {
+      "at": "2AED5C",
+      "width": 2,
+      "bank": "2A",
+      "target": "2AED77",
+      "use": "2AED4A",
+      "meaning": "Horizontal action $02."
+    },
+    {
+      "at": "2AED5E",
+      "width": 2,
+      "bank": "2A",
+      "target": "2AED90",
+      "use": "2AED4A",
+      "meaning": "Horizontal action $04."
+    },
+    {
+      "at": "2AECA3",
+      "width": 3,
+      "bank": "08",
+      "target": "08D865",
+      "use": "2AECA2",
+      "meaning": "Test the candidate at $09D8 with word X."
+    },
+    {
+      "at": "2AECE1",
+      "width": 3,
+      "bank": "2A",
+      "target": "2AEE84",
+      "use": "2AECE0",
+      "meaning": "Forward movement tail."
+    },
+    {
+      "at": "2AED00",
+      "width": 3,
+      "bank": "2A",
+      "target": "2AEE84",
+      "use": "2AECFF",
+      "meaning": "Reverse movement tail."
+    },
+    {
+      "at": "2AED0F",
+      "width": 3,
+      "bank": "2A",
+      "target": "2AEEBE",
+      "use": "2AED0E",
+      "meaning": "Horizontal setup long call."
+    },
+    {
+      "at": "2AED9E",
+      "width": 2,
+      "bank": "2A",
+      "target": "2AEDA4",
+      "use": "2AED9B",
+      "meaning": "Fan state $00."
+    },
+    {
+      "at": "2AEDA0",
+      "width": 2,
+      "bank": "2A",
+      "target": "2AEDD5",
+      "use": "2AED9B",
+      "meaning": "Fan state $02."
+    },
+    {
+      "at": "2AEDA2",
+      "width": 2,
+      "bank": "2A",
+      "target": "2AEA90",
+      "use": "2AED9B",
+      "meaning": "Fan state $04."
+    },
+    {
+      "at": "2AEDE6",
+      "width": 2,
+      "bank": "2A",
+      "target": "2AEDEE",
+      "use": "2AEDD7",
+      "meaning": "Fan action $00."
+    },
+    {
+      "at": "2AEDE8",
+      "width": 2,
+      "bank": "2A",
+      "target": "2AEE01",
+      "use": "2AEDD7",
+      "meaning": "Fan action $02."
+    },
+    {
+      "at": "2AEDEA",
+      "width": 2,
+      "bank": "2A",
+      "target": "2AEE0E",
+      "use": "2AEDD7",
+      "meaning": "Fan action $04."
+    },
+    {
+      "at": "2AEDEC",
+      "width": 2,
+      "bank": "2A",
+      "target": "2AEE3E",
+      "use": "2AEDD7",
+      "meaning": "Fan action $06."
+    },
+    {
+      "at": "2AEDA5",
+      "width": 3,
+      "bank": "2A",
+      "target": "2AEEBE",
+      "use": "2AEDA4",
+      "meaning": "Fan setup long call."
+    },
+    {
+      "at": "2AEE1D",
+      "width": 3,
+      "bank": "08",
+      "target": "08DD6A",
+      "use": "2AEE1C",
+      "meaning": "Aim toward player at the matched timer expiry."
+    },
+    {
+      "at": "2AED43",
+      "width": 3,
+      "bank": "00",
+      "target": "00D813",
+      "use": "2AED42",
+      "meaning": "Horizontal pre-move range test."
+    },
+    {
+      "at": "2AEE3F",
+      "width": 3,
+      "bank": "00",
+      "target": "00D813",
+      "use": "2AEE3E",
+      "meaning": "Fan pre-move range test."
+    },
+    {
+      "at": "2AEA91",
+      "width": 3,
+      "bank": "00",
+      "target": "00DB67",
+      "use": "2AEA90",
+      "meaning": "Release the projectile."
+    },
+    {
+      "at": "2AE5AC",
+      "width": 3,
+      "bank": "00",
+      "target": "00DB1C",
+      "use": "2AE5AB",
+      "meaning": "Allocate from the projectile pool."
+    },
+    {
+      "at": "80FC5C",
+      "width": 2,
+      "bank": "80",
+      "target": "80FE54",
+      "use": "80D225",
+      "meaning": "Type 3 parent ID $67."
+    },
+    {
+      "at": "80FE55",
+      "width": 3,
+      "bank": "2A",
+      "target": "2ADF28",
+      "use": "80FE54",
+      "meaning": "Parent bridge to the phase selector."
+    },
+    {
+      "at": "2ADF2D",
+      "width": 2,
+      "bank": "2A",
+      "target": "2ADF35",
+      "use": "2ADF2A",
+      "meaning": "Body phase $00."
+    },
+    {
+      "at": "2ADF2F",
+      "width": 2,
+      "bank": "2A",
+      "target": "2AE1B0",
+      "use": "2ADF2A",
+      "meaning": "Body phase $02."
+    },
+    {
+      "at": "2ADF31",
+      "width": 2,
+      "bank": "2A",
+      "target": "2AE54E",
+      "use": "2ADF2A",
+      "meaning": "Body phase $04."
+    },
+    {
+      "at": "2ADF33",
+      "width": 2,
+      "bank": "2A",
+      "target": "2AE568",
+      "use": "2ADF2A",
+      "meaning": "Body phase $06."
+    },
+    {
+      "at": "2ADF3A",
+      "width": 2,
+      "bank": "2A",
+      "target": "2ADF44",
+      "use": "2ADF37",
+      "meaning": "Initial resource request."
+    },
+    {
+      "at": "2AE1D3",
+      "width": 2,
+      "bank": "2A",
+      "target": "2AE1DF",
+      "use": "2AE1C1",
+      "meaning": "Combat action $00."
+    },
+    {
+      "at": "2AE1D5",
+      "width": 2,
+      "bank": "2A",
+      "target": "2AE240",
+      "use": "2AE1C1",
+      "meaning": "Combat action $02."
+    },
+    {
+      "at": "2AE1D7",
+      "width": 2,
+      "bank": "2A",
+      "target": "2AE2BF",
+      "use": "2AE1C1",
+      "meaning": "Combat action $04."
+    },
+    {
+      "at": "2AE1D9",
+      "width": 2,
+      "bank": "2A",
+      "target": "2AE2EF",
+      "use": "2AE1C1",
+      "meaning": "Combat action $06."
+    },
+    {
+      "at": "2AE1DB",
+      "width": 2,
+      "bank": "2A",
+      "target": "2AE38A",
+      "use": "2AE1C1",
+      "meaning": "Combat action $08."
+    },
+    {
+      "at": "2AE1DD",
+      "width": 2,
+      "bank": "2A",
+      "target": "2AE4EA",
+      "use": "2AE1C1",
+      "meaning": "Combat action $0A."
+    },
+    {
+      "at": "2AE245",
+      "width": 2,
+      "bank": "2A",
+      "target": "2AE249",
+      "use": "2AE242",
+      "meaning": "Approach substep $00."
+    },
+    {
+      "at": "2AE247",
+      "width": 2,
+      "bank": "2A",
+      "target": "2AE27F",
+      "use": "2AE242",
+      "meaning": "Approach substep $02."
+    },
+    {
+      "at": "2AE2C4",
+      "width": 2,
+      "bank": "2A",
+      "target": "2AE2C8",
+      "use": "2AE2C1",
+      "meaning": "Follow-through substep $00."
+    },
+    {
+      "at": "2AE2C6",
+      "width": 2,
+      "bank": "2A",
+      "target": "2AE2E0",
+      "use": "2AE2C1",
+      "meaning": "Follow-through substep $02."
+    },
+    {
+      "at": "2AE2F4",
+      "width": 2,
+      "bank": "2A",
+      "target": "2AE300",
+      "use": "2AE2F1",
+      "meaning": "Horizontal substep $00."
+    },
+    {
+      "at": "2AE2F6",
+      "width": 2,
+      "bank": "2A",
+      "target": "2AE318",
+      "use": "2AE2F1",
+      "meaning": "Horizontal substep $02."
+    },
+    {
+      "at": "2AE2F8",
+      "width": 2,
+      "bank": "2A",
+      "target": "2AE32B",
+      "use": "2AE2F1",
+      "meaning": "Horizontal substep $04."
+    },
+    {
+      "at": "2AE2FA",
+      "width": 2,
+      "bank": "2A",
+      "target": "2AE34B",
+      "use": "2AE2F1",
+      "meaning": "Horizontal substep $06."
+    },
+    {
+      "at": "2AE2FC",
+      "width": 2,
+      "bank": "2A",
+      "target": "2AE35F",
+      "use": "2AE2F1",
+      "meaning": "Horizontal substep $08."
+    },
+    {
+      "at": "2AE2FE",
+      "width": 2,
+      "bank": "2A",
+      "target": "2AE381",
+      "use": "2AE2F1",
+      "meaning": "Horizontal substep $0A."
+    },
+    {
+      "at": "2AE4EF",
+      "width": 2,
+      "bank": "2A",
+      "target": "2AE4F7",
+      "use": "2AE4EC",
+      "meaning": "Fan substep $00."
+    },
+    {
+      "at": "2AE4F1",
+      "width": 2,
+      "bank": "2A",
+      "target": "2AE50B",
+      "use": "2AE4EC",
+      "meaning": "Fan substep $02."
+    },
+    {
+      "at": "2AE4F3",
+      "width": 2,
+      "bank": "2A",
+      "target": "2AE535",
+      "use": "2AE4EC",
+      "meaning": "Fan substep $04."
+    },
+    {
+      "at": "2AE4F5",
+      "width": 2,
+      "bank": "2A",
+      "target": "2AE545",
+      "use": "2AE4EC",
+      "meaning": "Fan substep $06."
+    },
+    {
+      "at": "2AE2A9",
+      "width": 2,
+      "bank": "2A",
+      "target": "2AE5A2",
+      "use": "2AE2A8",
+      "meaning": "Direct contact request, parameter 0."
+    },
+    {
+      "at": "2AE376",
+      "width": 2,
+      "bank": "2A",
+      "target": "2AE5A2",
+      "use": "2AE375",
+      "meaning": "Horizontal tail request, parameter 2."
+    },
+    {
+      "at": "2AE523",
+      "width": 2,
+      "bank": "2A",
+      "target": "2AE5A2",
+      "use": "2AE522",
+      "meaning": "Five parameter-4 fan attempts."
+    },
+    {
+      "at": "2FA1BC",
+      "width": 3,
+      "bank": "2F",
+      "target": "2FF522",
+      "use": "08C6A5",
+      "meaning": "Group $94 control base. $08:C6AD reads the bank byte."
+    }
+  ]
+}

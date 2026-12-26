@@ -1,0 +1,1667 @@
+{
+  "id": "x3-shared-03bb11",
+  "game": "X3",
+  "title": "Alternate saber owner, marker timing and the two-byte refresh test",
+  "summary": "X3 USA SHA-1 B226F7EC59283B05C1E276E2F433893F45027CAC. Three verified bank $03 JMP operands converge on $BB11 with D=$0CC8. The owner tests the old marker before decrementing its duration. The $4B selector-zero and selector-$0E records have identical control timing. Counting visits after initial selection, $42 occurs only on visit 7. A failed blade allocation still runs the tick and consumes that opportunity. Marker $06 occupies visits 16 through 21. Action $10 increments its counter six times and action $12 clears a shared bit on each visit. The first negative marker arrives on visit 44. These paths immediately select a new family without ticking the old record. Refresh after a tick depends on the masked image and pointer low byte. Equal keys leave even a pending image untouched. The final JML returns through the original long-call bridge.",
+  "sources": [
+    "EnemyExtractor/RomImage.cs",
+    "docs/parity/native-code/x3/x3-z-saber.md",
+    "docs/parity/native-code/x3/x3-service-04bca2.md",
+    "docs/parity/native-code/x3/x3-service-04a63c.md",
+    "XSharp/Engine/Players/X3SaberAnimation.cs",
+    "XSharp/Engine/Players/X3SaberActionControl.cs",
+    "XSharp/Engine/Players/X3SaberMeleeControl.cs",
+    "XSharp.Tests/SaberControlTests.cs"
+  ],
+  "blocks": [
+    {
+      "at": "03BB11",
+      "m": 8,
+      "x": 8,
+      "role": "Advance the existing script, test for a refresh and submit.",
+      "notes": {
+        "03BB11": "All three supplied JMP sites have already selected byte widths. This second SEP also admits callers with wider registers.",
+        "03BB13": "Decrement the current duration. At zero this may replace the marker and raise the pending bit.",
+        "03BB17": "Call the local comparison after the duration step.",
+        "03BB1A": "Three-byte JML to submission. The later RTL returns to the bridge. Carry belongs to submission, independent of the key comparison."
+      },
+      "count": 4
+    },
+    {
+      "at": "03BB04",
+      "m": 8,
+      "x": 8,
+      "role": "Distinguish a newly selected script from the update entry.",
+      "notes": {
+        "03BB04": "Narrow modes, retaining the selector low byte. $B440 can also enter with word A.",
+        "03BB06": "Load the first record immediately, without decrementing the selected duration.",
+        "03BB0A": "Perform the same conditional refresh as $BB11.",
+        "03BB0D": "Use the same final submission path."
+      },
+      "count": 4
+    },
+    {
+      "at": "03BB1E",
+      "m": 8,
+      "x": 8,
+      "role": "Compare the low image bits and the transfer pointer low byte.",
+      "notes": {
+        "03BB20": "Ignore pending bit 7 when comparing the image.",
+        "03BB22": "Compare against the saved image.",
+        "03BB24": "Update the saved image before branching. STA preserves the comparison flags.",
+        "03BB26": "A different image bypasses the pointer test.",
+        "03BB2A": "For an equal image compare only +$31 with the saved byte at +$44.",
+        "03BB2C": "Equal keys skip the producer even when +$17 bit 7 is set.",
+        "03BB2E": "Call the zero-bias transfer producer. It independently checks the pending bit.",
+        "03BB32": "Read the low pointer byte again after either path.",
+        "03BB34": "Cache that byte even when the producer skipped all writes.",
+        "03BB36": "Return byte A equal to +$31. Carry survives the decisive CMP because the producer restores P. It reports no queue outcome."
+      },
+      "count": 12
+    },
+    {
+      "at": "03BB37",
+      "m": 8,
+      "x": 8,
+      "role": "Select the post-swing family.",
+      "notes": {
+        "03BB3B": "Set assembly $4A.",
+        "03BB3F": "Begin installing $D6A8.",
+        "03BB41": "Seed the cached pointer low byte with the new value.",
+        "03BB45": "Store the pointer high byte without comparing it.",
+        "03BB47": "Join the common field writes."
+      },
+      "count": 9
+    },
+    {
+      "at": "03BB49",
+      "m": 8,
+      "x": 8,
+      "role": "Select the alternate saber family.",
+      "notes": {
+        "03BB4D": "Set assembly $4B.",
+        "03BB51": "Begin installing $DB47.",
+        "03BB53": "Update the saved low byte immediately.",
+        "03BB57": "Complete the transfer table pointer. The saved image is unchanged."
+      },
+      "count": 8
+    },
+    {
+      "at": "03BB59",
+      "m": 8,
+      "x": 8,
+      "role": "Set the shared owner parameters.",
+      "notes": {
+        "03BB5B": "Write $FF to the byte used for the indexed source base.",
+        "03BB63": "Complete the common $B40E word at +$20."
+      },
+      "count": 7
+    },
+    {
+      "at": "03A822",
+      "m": 8,
+      "x": 8,
+      "role": "Resolve the owner action table.",
+      "notes": {
+        "03A822": "Offset +$01 is an even byte index, independent of the bridge selector.",
+        "03A824": "Three action offsets lead to the supplied paths."
+      },
+      "count": 2
+    },
+    {
+      "at": "03A83F",
+      "m": 8,
+      "x": 8,
+      "role": "Resolve substeps of owner action $00.",
+      "notes": {
+        "03A841": "Read a bank $03 word from $A844 using +$02 without scaling."
+      },
+      "count": 2
+    },
+    {
+      "at": "03B373",
+      "m": 8,
+      "x": 8,
+      "role": "Resolve substeps of owner action $10.",
+      "notes": {
+        "03B375": "Read a bank $03 word from $B378 using +$02 without scaling."
+      },
+      "count": 2
+    },
+    {
+      "at": "03B53D",
+      "m": 8,
+      "x": 8,
+      "role": "Resolve substeps of owner action $12.",
+      "notes": {
+        "03B53F": "Read a bank $03 word from $B542 using +$02 without scaling."
+      },
+      "count": 2
+    },
+    {
+      "at": "03A90B",
+      "m": 8,
+      "x": 8,
+      "role": "Hold the first path until the old marker is negative.",
+      "notes": {
+        "03A90B": "Apply motion before the test.",
+        "03A911": "Bit 7 selects a new script.",
+        "03A913": "Otherwise run the existing script through the common update."
+      },
+      "count": 4
+    },
+    {
+      "at": "03A916",
+      "m": 8,
+      "x": 8,
+      "role": "Start the airborne swing.",
+      "notes": {
+        "03A918": "Advance to offset eight.",
+        "03A91C": "Finish clearing the X velocity.",
+        "03A91E": "Select family $4B.",
+        "03A923": "Load selector $0E through the immediate-selection entry."
+      },
+      "count": 7
+    },
+    {
+      "at": "03B443",
+      "m": 8,
+      "x": 8,
+      "role": "Start the second swing after the timer expires.",
+      "notes": {
+        "03B445": "A nonzero count goes to $B455 without selecting a new script.",
+        "03B449": "Advance to offset $0E.",
+        "03B44B": "Select family $4B.",
+        "03B450": "Load selector zero."
+      },
+      "count": 7
+    },
+    {
+      "at": "03B455",
+      "m": 8,
+      "x": 8,
+      "role": "Continue waiting.",
+      "notes": {
+        "03B455": "Run the current script and submit."
+      },
+      "count": 1
+    },
+    {
+      "at": "03B625",
+      "m": 8,
+      "x": 8,
+      "role": "Wait for the contact bit on the third path.",
+      "notes": {
+        "03B625": "Apply the vertical comparison before movement.",
+        "03B628": "Integrate the stored velocities.",
+        "03B62C": "Update the contact information.",
+        "03B634": "A set bit 2 selects a fresh swing.",
+        "03B636": "Otherwise continue the current script."
+      },
+      "count": 7
+    },
+    {
+      "at": "03B639",
+      "m": 8,
+      "x": 8,
+      "role": "Start the third swing.",
+      "notes": {
+        "03B63B": "Advance to offset eight.",
+        "03B63D": "Select family $4B.",
+        "03B642": "Load selector zero as on the second path."
+      },
+      "count": 5
+    },
+    {
+      "at": "00DA3B",
+      "m": 8,
+      "x": 8,
+      "role": "Establish the fixed owner direct page for regular updates.",
+      "notes": {
+        "00DA3E": "Skip the entire dispatch for a zero active byte.",
+        "00DA43": "Select D=$0CC8, separate from the player and weapon records.",
+        "00DA44": "Read the owner ID.",
+        "00DA48": "Double the ID to select a bridge in the current program bank.",
+        "00DA4B": "Ensure both modes are bytes after the bridge returns."
+      },
+      "count": 10
+    },
+    {
+      "at": "00DA4E",
+      "m": 8,
+      "x": 8,
+      "role": "Check eligibility in the alternate pass.",
+      "notes": {
+        "00DA51": "Skip an inactive owner.",
+        "00DA56": "Use the same D.",
+        "00DA59": "A negative active byte still updates the owner.",
+        "00DA60": "Otherwise bit 2 of $0CD3 suppresses even submission.",
+        "00DA62": "Submit without stepping the script or testing a blade marker."
+      },
+      "count": 11
+    },
+    {
+      "at": "00DA67",
+      "m": 8,
+      "x": 8,
+      "role": "Dispatch the alternate full update.",
+      "notes": {
+        "00DA6B": "Use the same owner word table.",
+        "00DA6E": "Return to byte widths."
+      },
+      "count": 6
+    },
+    {
+      "at": "00DA7A",
+      "m": 8,
+      "x": 8,
+      "role": "Match the return convention of the two tail jumps.",
+      "notes": {
+        "00DA7A": "Long-call the owner controller with D=$0CC8.",
+        "00DA7E": "The RTL at the end of submission returns here. RTS then balances the indexed JSR."
+      },
+      "count": 2
+    },
+    {
+      "at": "03A926",
+      "m": 8,
+      "x": 8,
+      "role": "Test the existing air marker after movement.",
+      "notes": {
+        "03A926": "Update velocity and position.",
+        "03A92A": "Apply a separate vertical bound after moving.",
+        "03A92D": "Read the current marker before the common duration decrement.",
+        "03A92F": "Bit 7 takes priority over emission.",
+        "03A931": "If bit 6 is clear, skip allocation.",
+        "03A933": "Search only for bit 6 set with bit 7 clear. The helper returns byte A and word X."
+      },
+      "count": 6
+    },
+    {
+      "at": "03A937",
+      "m": 8,
+      "x": 16,
+      "role": "Read allocator Z with X still wide.",
+      "notes": {
+        "03A937": "Z clear skips every child write and still ticks the owner."
+      },
+      "count": 1
+    },
+    {
+      "at": "03B458",
+      "m": 8,
+      "x": 8,
+      "role": "Perform a special operation for exact marker six on the second path.",
+      "notes": {
+        "03B45C": "Any byte other than six receives the usual bit tests.",
+        "03B45E": "Call the owner counter and repeated-effect routine.",
+        "03B461": "Skip the blade allocator and join the same script tick."
+      },
+      "count": 5
+    },
+    {
+      "at": "03B463",
+      "m": 8,
+      "x": 8,
+      "role": "Test the remaining markers for the second path.",
+      "notes": {
+        "03B465": "A negative marker selects the continuation script.",
+        "03B469": "A clear bit 6 skips allocation.",
+        "03B46B": "Request a player weapon slot."
+      },
+      "count": 5
+    },
+    {
+      "at": "03B46F",
+      "m": 8,
+      "x": 16,
+      "role": "Read allocator Z with X still wide.",
+      "notes": {
+        "03B46F": "Allocation failure still runs the current script."
+      },
+      "count": 1
+    },
+    {
+      "at": "03B645",
+      "m": 8,
+      "x": 8,
+      "role": "Handle exact marker six separately on the third path.",
+      "notes": {
+        "03B649": "Other markers fall into the terminal and emission tests.",
+        "03B64D": "Clear bit 1 of $1F53. This repeats while marker six remains current.",
+        "03B650": "Join the normal duration step without an allocation."
+      },
+      "count": 6
+    },
+    {
+      "at": "03B652",
+      "m": 8,
+      "x": 8,
+      "role": "Process other markers for the third path.",
+      "notes": {
+        "03B654": "Bit 7 takes the continuation path.",
+        "03B658": "A clear bit 6 skips the allocator.",
+        "03B65A": "Search the same weapon pool."
+      },
+      "count": 5
+    },
+    {
+      "at": "03B65E",
+      "m": 8,
+      "x": 16,
+      "role": "Read allocator Z with X still wide.",
+      "notes": {
+        "03B65E": "No slot still leads to the owner duration step."
+      },
+      "count": 1
+    },
+    {
+      "at": "03A939",
+      "m": 8,
+      "x": 16,
+      "role": "Initialize the blade only after success on the $A961 path.",
+      "notes": {
+        "03A939": "Activate the newly chosen record.",
+        "03A93E": "Write ID two in the player weapon pool.",
+        "03A943": "Subtype $82 selects the alternate owner.",
+        "03A948": "Set +$18 to $28.",
+        "03A951": "Store (owner flags & $70) | $0E.",
+        "03A956": "Set the local family to 7.",
+        "03A959": "Publish the same byte at $1F44.",
+        "03A95C": "Clear the child submission priority."
+      },
+      "count": 15
+    },
+    {
+      "at": "03A95F",
+      "m": 8,
+      "x": 16,
+      "role": "Return to the shared update after the $A961 admission test.",
+      "notes": {
+        "03A95F": "Allocation returns word X. A bypass can arrive in byte mode. Normalize both here.",
+        "03A961": "Short JMP to $03:BB11 keeps the owner direct page. The next physical instruction belongs to the terminal branch."
+      },
+      "count": 2
+    },
+    {
+      "at": "03B471",
+      "m": 8,
+      "x": 16,
+      "role": "Initialize the blade only after success on the $B499 path.",
+      "notes": {
+        "03B471": "Activate the newly chosen record.",
+        "03B476": "Write ID two in the player weapon pool.",
+        "03B47B": "Subtype $82 selects the alternate owner.",
+        "03B480": "Set +$18 to $28.",
+        "03B489": "Store (owner flags & $70) | $0E.",
+        "03B48E": "Set the local family to 0.",
+        "03B491": "Publish the same byte at $1F44.",
+        "03B494": "Clear the child submission priority."
+      },
+      "count": 15
+    },
+    {
+      "at": "03B497",
+      "m": 8,
+      "x": 16,
+      "role": "Return to the shared update after the $B499 admission test.",
+      "notes": {
+        "03B497": "Allocation returns word X. A bypass can arrive in byte mode. Normalize both here.",
+        "03B499": "Short JMP to $03:BB11 keeps the owner direct page. The next physical instruction belongs to the terminal branch."
+      },
+      "count": 2
+    },
+    {
+      "at": "03B660",
+      "m": 8,
+      "x": 16,
+      "role": "Initialize the blade only after success on the $B688 path.",
+      "notes": {
+        "03B660": "Activate the newly chosen record.",
+        "03B665": "Write ID two in the player weapon pool.",
+        "03B66A": "Subtype $82 selects the alternate owner.",
+        "03B66F": "Set +$18 to $28.",
+        "03B678": "Store (owner flags & $70) | $0E.",
+        "03B67D": "Set the local family to 0.",
+        "03B680": "Publish the same byte at $1F44.",
+        "03B683": "Clear the child submission priority."
+      },
+      "count": 15
+    },
+    {
+      "at": "03B686",
+      "m": 8,
+      "x": 16,
+      "role": "Return to the shared update after the $B688 admission test.",
+      "notes": {
+        "03B686": "Allocation returns word X. A bypass can arrive in byte mode. Normalize both here.",
+        "03B688": "Short JMP to $03:BB11 keeps the owner direct page. The next physical instruction belongs to the terminal branch."
+      },
+      "count": 2
+    },
+    {
+      "at": "03A964",
+      "m": 8,
+      "x": 8,
+      "role": "Take the first end marker without decrementing it.",
+      "notes": {
+        "03A966": "Advance +$02 to $0A.",
+        "03A968": "Switch to family $4A.",
+        "03A96D": "Select $55, bypassing the old duration update."
+      },
+      "count": 5
+    },
+    {
+      "at": "03B49C",
+      "m": 8,
+      "x": 8,
+      "role": "Take the second end marker.",
+      "notes": {
+        "03B49E": "Advance +$02 to $10.",
+        "03B4A0": "Switch to family $4A.",
+        "03B4A8": "Set horizontal velocity to $0375.",
+        "03B4AE": "Issue a separate control request.",
+        "03B4B4": "Select $66 and submit immediately."
+      },
+      "count": 11
+    },
+    {
+      "at": "03B68B",
+      "m": 8,
+      "x": 8,
+      "role": "Take the third end marker.",
+      "notes": {
+        "03B68D": "Advance +$02 to $0A.",
+        "03B68F": "Switch to family $4A.",
+        "03B697": "Set horizontal velocity to -376.",
+        "03B69C": "Set vertical velocity to +1363.",
+        "03B6A2": "Select $51 and submit immediately."
+      },
+      "count": 11
+    },
+    {
+      "at": "03BAF6",
+      "m": 8,
+      "x": 8,
+      "role": "Apply the vertical bound with the actual N flag.",
+      "notes": {
+        "03BAFB": "Compare $FA80 (-1408) against the word at +$1C.",
+        "03BAFD": "If bit 15 of the wrapped difference is set, preserve the existing word.",
+        "03BAFF": "Otherwise store $FA80. X width stays unchanged."
+      },
+      "count": 7
+    },
+    {
+      "at": "03B508",
+      "m": 8,
+      "x": 8,
+      "role": "Distinguish the one-time effect gate from the repeated work.",
+      "notes": {
+        "03B50A": "Only a zero +$3C reaches the first call.",
+        "03B50E": "Issue the initial service with byte A zero.",
+        "03B512": "Increment the local count on every marker-six visit.",
+        "03B52E": "Finish setting the scratch words 30, -24, 15, 63, 0.",
+        "03B531": "Start the byte loop at eight.",
+        "03B533": "Call the service with word A and byte Y. The scratch words are initialized once outside this loop.",
+        "03B538": "Decrement Y until zero.",
+        "03B53A": "Return with byte modes."
+      },
+      "count": 21
+    },
+    {
+      "at": "02D8C4",
+      "m": 8,
+      "x": 8,
+      "role": "Confirm the child allocation contract.",
+      "notes": {
+        "02D8C6": "Search nine $40-byte records from $10D8.",
+        "02D8CC": "The first word must be zero.",
+        "02D8D4": "Stop at $1318 exclusive.",
+        "02D8DB": "Failure returns A=1 and Z clear with 16-bit indexes."
+      },
+      "count": 13
+    },
+    {
+      "at": "02D8C1",
+      "m": 16,
+      "x": 16,
+      "role": "Signal allocation by Z rather than carry.",
+      "notes": {
+        "02D8C1": "Set M and Z while keeping the chosen address in word X."
+      },
+      "count": 2
+    },
+    {
+      "at": "04B94A",
+      "m": 8,
+      "x": 8,
+      "role": "Verify the duration step used by $BB11.",
+      "notes": {
+        "04B94E": "Decrement the remaining byte first. Zero initially would wrap to $FF.",
+        "04B950": "A nonzero result skips every record write.",
+        "04B955": "Load DBR $3F for script records.",
+        "04B95A": "Move three bytes past the current record.",
+        "04B95F": "A clear marker sign takes the sequential record.",
+        "04B963": "A negative old marker adds the relative loop displacement. The three owner paths intercept negative markers earlier."
+      },
+      "count": 16
+    },
+    {
+      "at": "04B967",
+      "m": 8,
+      "x": 8,
+      "role": "Locate the first record for $BB04.",
+      "notes": {
+        "04B970": "Mask the assembly ID before multiplying it by three.",
+        "04B97C": "Read the directory word.",
+        "04B984": "Load its corresponding bank.",
+        "04B98F": "Mask the requested selector, then double it.",
+        "04B994": "Load a relative word.",
+        "04B996": "Add it to the assembly base."
+      },
+      "count": 24
+    },
+    {
+      "at": "04B998",
+      "m": 16,
+      "x": 8,
+      "role": "Install one control record and set the pending bit.",
+      "notes": {
+        "04B99E": "Duration comes first.",
+        "04B9A4": "The next byte sets the marker used on the next owner visit.",
+        "04B9A9": "Update the image byte.",
+        "04B9AD": "Mark it pending even when its low seven bits are unchanged.",
+        "04B9AF": "Restore DBR on both paths.",
+        "04B9B0": "Restore entry width and flags, including carry.",
+        "04B998": "The advance path arrives with byte indexes and word A. Selection arrives with word indexes. Neither index is used before SEP."
+      },
+      "count": 14
+    },
+    {
+      "at": "04B9B1",
+      "m": 8,
+      "x": 8,
+      "role": "Return to either update tail.",
+      "notes": {
+        "04B9B1": "Both owner paths resume with byte modes."
+      },
+      "count": 1
+    },
+    {
+      "at": "04BCA2",
+      "m": 8,
+      "x": 8,
+      "role": "Check the independent pending gate on a changed key.",
+      "notes": {
+        "04BCA8": "Set the destination bias word to zero.",
+        "04BCAD": "No pending bit returns without touching the queue.",
+        "04BCB1": "Consume the pending bit before examining list length.",
+        "04BCB6": "PEA then PLB selects DBR $05 and leaves $06 on the stack.",
+        "04BCCF": "Read a relative list offset using the doubled image.",
+        "04BCD1": "Add the full pointer word.",
+        "04BCD4": "Read the byte queue cursor and mask to eight bits.",
+        "04BCE0": "A zero initial length still consumes the pending bit."
+      },
+      "count": 31
+    },
+    {
+      "at": "04BC93",
+      "m": 8,
+      "x": 8,
+      "role": "Restore status when there is no pending request.",
+      "notes": {
+        "04BC93": "This path leaves DBR alone."
+      },
+      "count": 1
+    },
+    {
+      "at": "04BC94",
+      "m": 8,
+      "x": 8,
+      "role": "Return without an upload.",
+      "notes": {
+        "04BC94": "The owner still refreshes +$44."
+      },
+      "count": 1
+    },
+    {
+      "at": "04BD44",
+      "m": 16,
+      "x": 16,
+      "role": "Publish only after the last transfer descriptor.",
+      "notes": {
+        "04BD47": "Advance by the size of an eight-byte descriptor.",
+        "04BD49": "Commit the byte cursor.",
+        "04BD4C": "The empty list joins here. Pull $06 into DBR.",
+        "04BD4D": "Restore entry flags."
+      },
+      "count": 6
+    },
+    {
+      "at": "04BD4E",
+      "m": 8,
+      "x": 8,
+      "role": "Return to the key check.",
+      "notes": {
+        "04BD4E": "No carry result describes transfer success."
+      },
+      "count": 1
+    },
+    {
+      "at": "02D636",
+      "m": 8,
+      "x": 8,
+      "role": "Identify the reject return reached through JML.",
+      "notes": {
+        "02D645": "Reject unsigned (X - camera X + 32) modulo 65536 at least 320.",
+        "02D654": "Accept only wrapped (Y - camera Y + 32) below 288.",
+        "02D658": "Clear the visibility byte.",
+        "02D65A": "Return long to the outer bridge with carry set from the rejected comparison."
+      },
+      "count": 18
+    },
+    {
+      "at": "02D65B",
+      "m": 16,
+      "x": 8,
+      "role": "Trace the accepted submission path.",
+      "notes": {
+        "02D65F": "Set status $81 before the list-capacity check.",
+        "02D665": "A negative priority falls back to offset $0A.",
+        "02D669": "Use the raw priority as a program-bank word offset."
+      },
+      "count": 8
+    },
+    {
+      "at": "02D6B9",
+      "m": 8,
+      "x": 8,
+      "role": "Check the priority-four return contract.",
+      "notes": {
+        "02D6BE": "A count at least 32 returns with C set without appending.",
+        "02D6C5": "Store D as a word in the selected list.",
+        "02D6CD": "Return long to the bridge. Carry reflects list capacity on this path."
+      },
+      "count": 11
+    },
+    {
+      "at": "018D8C",
+      "m": 8,
+      "x": 8,
+      "role": "Confirm which owner the spawned blade uses.",
+      "notes": {
+        "018D8C": "Recompute the contact pointer before copying coordinates.",
+        "018D93": "The word sign comes from subtype bit 7 at +$0B.",
+        "018D95": "Only the nonnegative alternative follows $09D8."
+      },
+      "count": 6
+    },
+    {
+      "at": "018D9A",
+      "m": 16,
+      "x": 16,
+      "role": "Follow subtype $82 back to the exact parent.",
+      "notes": {
+        "018D9A": "Select $0CC8 as the origin.",
+        "018DA0": "Copy integer X.",
+        "018DA5": "Copy integer Y.",
+        "018DA9": "Submit the child independently."
+      },
+      "count": 7
+    },
+    {
+      "at": "018DC2",
+      "m": 8,
+      "x": 8,
+      "role": "Identify the alternate contact selector.",
+      "notes": {
+        "018DCA": "A set bit 4 skips the hitbox update.",
+        "018DD5": "Multiply the low marker nibble by four.",
+        "018DDD": "Subtype $82 uses the nonzero branch.",
+        "018DDF": "Read $1F44 and $1F45 together as a word.",
+        "018DE4": "A zero word selects $B837."
+      },
+      "count": 18
+    },
+    {
+      "at": "018DE9",
+      "m": 16,
+      "x": 8,
+      "role": "Select the other nonzero-subtype hitbox base.",
+      "notes": {
+        "018DE9": "Any nonzero word selects $B84B."
+      },
+      "count": 2
+    },
+    {
+      "at": "018DFD",
+      "m": 16,
+      "x": 8,
+      "role": "Apply the marker displacement.",
+      "notes": {
+        "018E01": "Store the hitbox pointer low word.",
+        "018E05": "The disabled branch joins this RTS in byte A mode."
+      },
+      "count": 5
+    },
+    {
+      "at": "00D95B",
+      "m": 16,
+      "x": 8,
+      "role": "Establish the owner modes and order in the object pass.",
+      "notes": {
+        "00D95B": "Select byte indexes.",
+        "00D96E": "Select byte A.",
+        "00D979": "A zero $1F27 selects the full owner update.",
+        "00D97B": "Use the alternate pass otherwise."
+      },
+      "count": 14
+    },
+    {
+      "at": "00D980",
+      "m": 8,
+      "x": 8,
+      "role": "Test scheduling gates after the owner has run.",
+      "notes": {
+        "00D980": "Run the full owner before the weapon pass.",
+        "00D98B": "Player processing may intervene.",
+        "00D995": "Nonzero $1F35 skips the weapon pass.",
+        "00D99A": "Zero $1F25 selects the regular pass.",
+        "00D99C": "Otherwise run the alternate weapon pass."
+      },
+      "count": 11
+    },
+    {
+      "at": "00D9A1",
+      "m": 8,
+      "x": 8,
+      "role": "Enter the regular player weapon pass.",
+      "notes": {
+        "00D9A1": "A newly created blade can run later in the same object pass."
+      },
+      "count": 1
+    },
+    {
+      "at": "00DB9F",
+      "m": 8,
+      "x": 8,
+      "role": "Visit active weapon records.",
+      "notes": {
+        "00DBA4": "Use the current weapon as D.",
+        "00DBAB": "Call the regular dispatcher for a nonzero active byte."
+      },
+      "count": 7
+    },
+    {
+      "at": "00DBEF",
+      "m": 8,
+      "x": 8,
+      "role": "Match the child selector to its controller.",
+      "notes": {
+        "00DBFF": "Read child +$0A.",
+        "00DC03": "Double the selector to index the bank-zero table, mirrored at $80:F7A8."
+      },
+      "count": 12
+    },
+    {
+      "at": "00F7FE",
+      "m": 8,
+      "x": 8,
+      "role": "Enter the independent blade controller.",
+      "notes": {
+        "00F7FE": "The long operand selects $01:8CC2."
+      },
+      "count": 2
+    },
+    {
+      "at": "03B38E",
+      "m": 8,
+      "x": 8,
+      "role": "Qualify action $10 initialization.",
+      "notes": {
+        "03B393": "Require player action $66.",
+        "03B39A": "Require player substep eight."
+      },
+      "count": 7
+    },
+    {
+      "at": "03B39D",
+      "m": 8,
+      "x": 8,
+      "role": "Set up the owner and modify the neighbor of the family byte.",
+      "notes": {
+        "03B39D": "Select family $4A.",
+        "03B3A0": "Reset the two refresh keys.",
+        "03B3A3": "Increment $1F45. This is also the high byte seen by the blade contact test."
+      },
+      "count": 4
+    },
+    {
+      "at": "03BAB5",
+      "m": 8,
+      "x": 16,
+      "role": "Observe the initial cache values.",
+      "notes": {
+        "03BAC0": "Seed the image key with $FF, outside the range of masked images.",
+        "03BAC2": "Clear the cached pointer byte.",
+        "03BAC6": "Advance to the next substep."
+      },
+      "count": 14
+    },
+    {
+      "at": "03B4C7",
+      "m": 8,
+      "x": 8,
+      "role": "Identify a later decrement in the same action.",
+      "notes": {
+        "03B4C7": "Decrement $1F45 in a later substep."
+      },
+      "count": 1
+    },
+    {
+      "at": "03B438",
+      "m": 16,
+      "x": 8,
+      "role": "Seed the second-path wait.",
+      "notes": {
+        "03B43B": "Write $003C to the owner counter word.",
+        "03B440": "Reach the selection helper with word A. Its SEP keeps selector $5C."
+      },
+      "count": 4
+    }
+  ],
+  "fields": [
+    {
+      "base": "Owner D=$0CC8",
+      "offset": "+$01",
+      "size": 1,
+      "meaning": "Even action offset. Zero, $10 and $12 lead to the three supplied callers.",
+      "refs": [
+        "03A822",
+        "03A824"
+      ]
+    },
+    {
+      "base": "Owner D=$0CC8",
+      "offset": "+$02",
+      "size": 1,
+      "meaning": "Even substep. Swing offsets are $08, $0E and $08 in different tables.",
+      "refs": [
+        "03A83F",
+        "03B373",
+        "03B53D",
+        "03A966",
+        "03B49E",
+        "03B68D"
+      ]
+    },
+    {
+      "base": "Owner D=$0CC8",
+      "offset": "+$0A",
+      "size": 1,
+      "meaning": "Owner selector one indexes the second word at $DA71.",
+      "refs": [
+        "00DA44",
+        "00DA67"
+      ]
+    },
+    {
+      "base": "Owner D=$0CC8",
+      "offset": "+$0F",
+      "size": 1,
+      "meaning": "Old marker. Bit 7 takes priority over bit 6. Exact $06 has extra actions on the two ground paths.",
+      "refs": [
+        "03A92D",
+        "03B458",
+        "03B467",
+        "03B645",
+        "03B656",
+        "04B9A4"
+      ]
+    },
+    {
+      "base": "Owner D=$0CC8",
+      "offset": "+$13",
+      "size": 1,
+      "meaning": "Remaining visits. Decremented by the update entry only, reloaded by either entry.",
+      "refs": [
+        "04B94E",
+        "04B99E"
+      ]
+    },
+    {
+      "base": "Owner D=$0CC8",
+      "offset": "+$14",
+      "size": 2,
+      "meaning": "Record address. Bank $3F on advance. Duration, marker and image occupy three consecutive bytes.",
+      "refs": [
+        "04B958",
+        "04B95A",
+        "04B998"
+      ]
+    },
+    {
+      "base": "Owner D=$0CC8",
+      "offset": "+$16",
+      "size": 1,
+      "meaning": "Assembly $4B during the swings, $4A after the terminal marker.",
+      "refs": [
+        "03BB3B",
+        "03BB4D",
+        "04B96E"
+      ]
+    },
+    {
+      "base": "Owner D=$0CC8",
+      "offset": "+$17",
+      "size": 1,
+      "meaning": "Low seven image bits form the first comparison. Bit 7 is consumed only by the transfer helper.",
+      "refs": [
+        "04B9AD",
+        "03BB1E",
+        "03BB20",
+        "04BCAB",
+        "04BCB1"
+      ]
+    },
+    {
+      "base": "Owner D=$0CC8",
+      "offset": "+$31",
+      "size": 2,
+      "meaning": "Transfer table address within bank $05. Only its low byte affects the comparison.",
+      "refs": [
+        "03BB3F",
+        "03BB45",
+        "03BB51",
+        "03BB57",
+        "03BB28",
+        "04BCCF"
+      ]
+    },
+    {
+      "base": "Owner D=$0CC8",
+      "offset": "+$3C",
+      "size": 1,
+      "meaning": "Action $10 decrements the low timer byte to zero, then reuses it for the count of marker-six visits.",
+      "refs": [
+        "03B43B",
+        "03B443",
+        "03B508",
+        "03B512"
+      ]
+    },
+    {
+      "base": "Owner D=$0CC8",
+      "offset": "+$44",
+      "size": 1,
+      "meaning": "Saved low transfer byte at $0D0C. Family selection seeds it before comparison.",
+      "refs": [
+        "03BB41",
+        "03BB53",
+        "03BB2A",
+        "03BB34"
+      ]
+    },
+    {
+      "base": "Owner D=$0CC8",
+      "offset": "+$45",
+      "size": 1,
+      "meaning": "Saved image at $0D0D. A seed of $FF guarantees a mismatch on the first masked test.",
+      "refs": [
+        "03BAC0",
+        "03BB22",
+        "03BB24"
+      ]
+    },
+    {
+      "base": "Allocated weapon X",
+      "offset": "+$0B",
+      "size": 1,
+      "meaning": "Subtype $82 supplies the high bit of the word read at +$0A, selecting anchor $0CC8.",
+      "refs": [
+        "03A943",
+        "03B47B",
+        "03B66A",
+        "018D91",
+        "018D9A"
+      ]
+    },
+    {
+      "base": "Allocated weapon X",
+      "offset": "+$3C",
+      "size": 1,
+      "meaning": "Local blade family seven or zero. Distinct from the owner counter.",
+      "refs": [
+        "03A956",
+        "03B48E",
+        "03B67D"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$1F44",
+      "size": 2,
+      "meaning": "The owner writes one byte. The blade checks both. A nonzero $1F45 can select the nonzero table even with local family zero.",
+      "refs": [
+        "03A959",
+        "03B491",
+        "03B680",
+        "03B3A3",
+        "03B4C7",
+        "018DDF"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$1F53",
+      "size": 1,
+      "meaning": "Action $12 clears bit 1 on each exact $06 visit.",
+      "refs": [
+        "03B64D"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$00A4",
+      "size": 1,
+      "meaning": "Transfer queue byte cursor. Equal owner keys skip the producer completely.",
+      "refs": [
+        "04BCD4",
+        "04BD49"
+      ]
+    },
+    {
+      "base": "Bank $3F",
+      "offset": "$D0E8+2*s",
+      "size": 2,
+      "meaning": "Relative word for assembly $4B. Selector zero starts at $3F:D154 and $0E starts at $3F:D1A3. Markers $42, $06 and $8A occur at $D15A/$D166/$D172 and $D1A9/$D1B5/$D1C1 respectively.",
+      "refs": [
+        "04B994",
+        "04B996"
+      ]
+    }
+  ],
+  "pointers": [
+    {
+      "at": "03A827",
+      "width": 2,
+      "bank": "03",
+      "target": "03A83F",
+      "use": "03A824",
+      "meaning": "Owner action $00 selects this substep table."
+    },
+    {
+      "at": "03A837",
+      "width": 2,
+      "bank": "03",
+      "target": "03B373",
+      "use": "03A824",
+      "meaning": "Owner action $10 selects this substep table."
+    },
+    {
+      "at": "03A839",
+      "width": 2,
+      "bank": "03",
+      "target": "03B53D",
+      "use": "03A824",
+      "meaning": "Owner action $12 selects this substep table."
+    },
+    {
+      "at": "03A84A",
+      "width": 2,
+      "bank": "03",
+      "target": "03A90B",
+      "use": "03A841",
+      "meaning": "Enter the swing setup."
+    },
+    {
+      "at": "03A84C",
+      "width": 2,
+      "bank": "03",
+      "target": "03A926",
+      "use": "03A841",
+      "meaning": "Process old pose flags and attempt a weapon allocation."
+    },
+    {
+      "at": "03A84E",
+      "width": 2,
+      "bank": "03",
+      "target": "03A970",
+      "use": "03A841",
+      "meaning": "Continue after the terminal marker."
+    },
+    {
+      "at": "03B384",
+      "width": 2,
+      "bank": "03",
+      "target": "03B443",
+      "use": "03B375",
+      "meaning": "Enter the swing setup."
+    },
+    {
+      "at": "03B386",
+      "width": 2,
+      "bank": "03",
+      "target": "03B458",
+      "use": "03B375",
+      "meaning": "Process old pose flags and attempt a weapon allocation."
+    },
+    {
+      "at": "03B388",
+      "width": 2,
+      "bank": "03",
+      "target": "03B4B7",
+      "use": "03B375",
+      "meaning": "Continue after the terminal marker."
+    },
+    {
+      "at": "03B548",
+      "width": 2,
+      "bank": "03",
+      "target": "03B625",
+      "use": "03B53F",
+      "meaning": "Enter the swing setup."
+    },
+    {
+      "at": "03B54A",
+      "width": 2,
+      "bank": "03",
+      "target": "03B645",
+      "use": "03B53F",
+      "meaning": "Process old pose flags and attempt a weapon allocation."
+    },
+    {
+      "at": "03B54C",
+      "width": 2,
+      "bank": "03",
+      "target": "03B6A5",
+      "use": "03B53F",
+      "meaning": "Continue after the terminal marker."
+    },
+    {
+      "at": "00DA73",
+      "width": 2,
+      "bank": "00",
+      "target": "00DA7A",
+      "use": "00DA48",
+      "meaning": "Owner ID one doubles to offset two in the $DA71 table."
+    },
+    {
+      "at": "00DA73",
+      "width": 2,
+      "bank": "00",
+      "target": "00DA7A",
+      "use": "00DA6B",
+      "meaning": "Owner ID one doubles to offset two in the $DA71 table."
+    },
+    {
+      "at": "3F80DE",
+      "width": 3,
+      "bank": "3F",
+      "target": "3FCC74",
+      "use": "04B97C",
+      "meaning": "Assembly $4A directory entry. The bank comes from the companion load at $04:B984."
+    },
+    {
+      "at": "3F80E1",
+      "width": 3,
+      "bank": "3F",
+      "target": "3FD0E8",
+      "use": "04B97C",
+      "meaning": "Assembly $4B directory entry. The bank comes from the companion load at $04:B984."
+    },
+    {
+      "at": "02D670",
+      "width": 2,
+      "bank": "02",
+      "target": "02D6B9",
+      "use": "02D669",
+      "meaning": "Example for priority four on the owner. This is a two-byte code address."
+    },
+    {
+      "at": "00F7AC",
+      "width": 2,
+      "bank": "00",
+      "target": "00F7FE",
+      "use": "00DC03",
+      "meaning": "Weapon ID two resolves to $F7FE."
+    },
+    {
+      "at": "03B378",
+      "width": 2,
+      "bank": "03",
+      "target": "03B38E",
+      "use": "03B375",
+      "meaning": "Entry substep for action $10."
+    },
+    {
+      "at": "03B38A",
+      "width": 2,
+      "bank": "03",
+      "target": "03B4C7",
+      "use": "03B375",
+      "meaning": "Substep $12 has a counterpart to the entry increment of $1F45."
+    },
+    {
+      "at": "03BB14",
+      "width": 3,
+      "bank": "04",
+      "target": "04B94A",
+      "use": "03BB13",
+      "meaning": "Decrement the current duration. At zero this may replace the marker and raise the pending bit."
+    },
+    {
+      "at": "03BB18",
+      "width": 2,
+      "bank": "03",
+      "target": "03BB1E",
+      "use": "03BB17",
+      "meaning": "Call the local comparison after the duration step."
+    },
+    {
+      "at": "03BB1B",
+      "width": 3,
+      "bank": "02",
+      "target": "02D636",
+      "use": "03BB1A",
+      "meaning": "Three-byte JML to submission. The later RTL returns to the bridge. Carry belongs to submission, independent of the key comparison."
+    },
+    {
+      "at": "03BB07",
+      "width": 3,
+      "bank": "04",
+      "target": "04B967",
+      "use": "03BB06",
+      "meaning": "Load the first record immediately, without decrementing the selected duration."
+    },
+    {
+      "at": "03BB0B",
+      "width": 2,
+      "bank": "03",
+      "target": "03BB1E",
+      "use": "03BB0A",
+      "meaning": "Perform the same conditional refresh as $BB11."
+    },
+    {
+      "at": "03BB0E",
+      "width": 3,
+      "bank": "02",
+      "target": "02D636",
+      "use": "03BB0D",
+      "meaning": "Use the same final submission path."
+    },
+    {
+      "at": "03BB2F",
+      "width": 3,
+      "bank": "04",
+      "target": "04BCA2",
+      "use": "03BB2E",
+      "meaning": "Call the zero-bias transfer producer. It independently checks the pending bit."
+    },
+    {
+      "at": "03A90C",
+      "width": 3,
+      "bank": "02",
+      "target": "02D6F8",
+      "use": "03A90B",
+      "meaning": "Apply motion before the test."
+    },
+    {
+      "at": "03A914",
+      "width": 2,
+      "bank": "03",
+      "target": "03BB11",
+      "use": "03A913",
+      "meaning": "Otherwise run the existing script through the common update."
+    },
+    {
+      "at": "03A91F",
+      "width": 2,
+      "bank": "03",
+      "target": "03BB49",
+      "use": "03A91E",
+      "meaning": "Select family $4B."
+    },
+    {
+      "at": "03A924",
+      "width": 2,
+      "bank": "03",
+      "target": "03BB04",
+      "use": "03A923",
+      "meaning": "Load selector $0E through the immediate-selection entry."
+    },
+    {
+      "at": "03B44C",
+      "width": 2,
+      "bank": "03",
+      "target": "03BB49",
+      "use": "03B44B",
+      "meaning": "Select family $4B."
+    },
+    {
+      "at": "03B451",
+      "width": 2,
+      "bank": "03",
+      "target": "03BB04",
+      "use": "03B450",
+      "meaning": "Load selector zero."
+    },
+    {
+      "at": "03B456",
+      "width": 2,
+      "bank": "03",
+      "target": "03BB11",
+      "use": "03B455",
+      "meaning": "Run the current script and submit."
+    },
+    {
+      "at": "03B626",
+      "width": 2,
+      "bank": "03",
+      "target": "03BAF6",
+      "use": "03B625",
+      "meaning": "Apply the vertical comparison before movement."
+    },
+    {
+      "at": "03B629",
+      "width": 3,
+      "bank": "02",
+      "target": "02D6F8",
+      "use": "03B628",
+      "meaning": "Integrate the stored velocities."
+    },
+    {
+      "at": "03B62D",
+      "width": 3,
+      "bank": "04",
+      "target": "04C0F7",
+      "use": "03B62C",
+      "meaning": "Update the contact information."
+    },
+    {
+      "at": "03B637",
+      "width": 2,
+      "bank": "03",
+      "target": "03BB11",
+      "use": "03B636",
+      "meaning": "Otherwise continue the current script."
+    },
+    {
+      "at": "03B63E",
+      "width": 2,
+      "bank": "03",
+      "target": "03BB49",
+      "use": "03B63D",
+      "meaning": "Select family $4B."
+    },
+    {
+      "at": "03B643",
+      "width": 2,
+      "bank": "03",
+      "target": "03BB04",
+      "use": "03B642",
+      "meaning": "Load selector zero as on the second path."
+    },
+    {
+      "at": "00DA63",
+      "width": 3,
+      "bank": "02",
+      "target": "02D636",
+      "use": "00DA62",
+      "meaning": "Submit without stepping the script or testing a blade marker."
+    },
+    {
+      "at": "00DA7B",
+      "width": 3,
+      "bank": "03",
+      "target": "03A822",
+      "use": "00DA7A",
+      "meaning": "Long-call the owner controller with D=$0CC8."
+    },
+    {
+      "at": "03A927",
+      "width": 3,
+      "bank": "02",
+      "target": "02D6F8",
+      "use": "03A926",
+      "meaning": "Update velocity and position."
+    },
+    {
+      "at": "03A92B",
+      "width": 2,
+      "bank": "03",
+      "target": "03BAF6",
+      "use": "03A92A",
+      "meaning": "Apply a separate vertical bound after moving."
+    },
+    {
+      "at": "03A934",
+      "width": 3,
+      "bank": "02",
+      "target": "02D8C4",
+      "use": "03A933",
+      "meaning": "Search only for bit 6 set with bit 7 clear. The helper returns byte A and word X."
+    },
+    {
+      "at": "03B45F",
+      "width": 2,
+      "bank": "03",
+      "target": "03B508",
+      "use": "03B45E",
+      "meaning": "Call the owner counter and repeated-effect routine."
+    },
+    {
+      "at": "03B46C",
+      "width": 3,
+      "bank": "02",
+      "target": "02D8C4",
+      "use": "03B46B",
+      "meaning": "Request a player weapon slot."
+    },
+    {
+      "at": "03B65B",
+      "width": 3,
+      "bank": "02",
+      "target": "02D8C4",
+      "use": "03B65A",
+      "meaning": "Search the same weapon pool."
+    },
+    {
+      "at": "03A962",
+      "width": 2,
+      "bank": "03",
+      "target": "03BB11",
+      "use": "03A961",
+      "meaning": "Short JMP to $03:BB11 keeps the owner direct page. The next physical instruction belongs to the terminal branch."
+    },
+    {
+      "at": "03B49A",
+      "width": 2,
+      "bank": "03",
+      "target": "03BB11",
+      "use": "03B499",
+      "meaning": "Short JMP to $03:BB11 keeps the owner direct page. The next physical instruction belongs to the terminal branch."
+    },
+    {
+      "at": "03B689",
+      "width": 2,
+      "bank": "03",
+      "target": "03BB11",
+      "use": "03B688",
+      "meaning": "Short JMP to $03:BB11 keeps the owner direct page. The next physical instruction belongs to the terminal branch."
+    },
+    {
+      "at": "03A969",
+      "width": 2,
+      "bank": "03",
+      "target": "03BB37",
+      "use": "03A968",
+      "meaning": "Switch to family $4A."
+    },
+    {
+      "at": "03A96E",
+      "width": 2,
+      "bank": "03",
+      "target": "03BB04",
+      "use": "03A96D",
+      "meaning": "Select $55, bypassing the old duration update."
+    },
+    {
+      "at": "03B4A1",
+      "width": 2,
+      "bank": "03",
+      "target": "03BB37",
+      "use": "03B4A0",
+      "meaning": "Switch to family $4A."
+    },
+    {
+      "at": "03B4AF",
+      "width": 3,
+      "bank": "01",
+      "target": "01802B",
+      "use": "03B4AE",
+      "meaning": "Issue a separate control request."
+    },
+    {
+      "at": "03B4B5",
+      "width": 2,
+      "bank": "03",
+      "target": "03BB04",
+      "use": "03B4B4",
+      "meaning": "Select $66 and submit immediately."
+    },
+    {
+      "at": "03B690",
+      "width": 2,
+      "bank": "03",
+      "target": "03BB37",
+      "use": "03B68F",
+      "meaning": "Switch to family $4A."
+    },
+    {
+      "at": "03B6A3",
+      "width": 2,
+      "bank": "03",
+      "target": "03BB04",
+      "use": "03B6A2",
+      "meaning": "Select $51 and submit immediately."
+    },
+    {
+      "at": "03B50F",
+      "width": 3,
+      "bank": "02",
+      "target": "02C400",
+      "use": "03B50E",
+      "meaning": "Issue the initial service with byte A zero."
+    },
+    {
+      "at": "03B534",
+      "width": 3,
+      "bank": "04",
+      "target": "04D6FB",
+      "use": "03B533",
+      "meaning": "Call the service with word A and byte Y. The scratch words are initialized once outside this loop."
+    },
+    {
+      "at": "018D8D",
+      "width": 2,
+      "bank": "01",
+      "target": "018DC2",
+      "use": "018D8C",
+      "meaning": "Recompute the contact pointer before copying coordinates."
+    },
+    {
+      "at": "018DAA",
+      "width": 3,
+      "bank": "02",
+      "target": "02D636",
+      "use": "018DA9",
+      "meaning": "Submit the child independently."
+    },
+    {
+      "at": "00D97C",
+      "width": 2,
+      "bank": "00",
+      "target": "00DA4E",
+      "use": "00D97B",
+      "meaning": "Use the alternate pass otherwise."
+    },
+    {
+      "at": "00D981",
+      "width": 2,
+      "bank": "00",
+      "target": "00DA3B",
+      "use": "00D980",
+      "meaning": "Run the full owner before the weapon pass."
+    },
+    {
+      "at": "00D98C",
+      "width": 3,
+      "bank": "04",
+      "target": "048000",
+      "use": "00D98B",
+      "meaning": "Player processing may intervene."
+    },
+    {
+      "at": "00D99D",
+      "width": 2,
+      "bank": "00",
+      "target": "00DBC1",
+      "use": "00D99C",
+      "meaning": "Otherwise run the alternate weapon pass."
+    },
+    {
+      "at": "00D9A2",
+      "width": 2,
+      "bank": "00",
+      "target": "00DB9F",
+      "use": "00D9A1",
+      "meaning": "A newly created blade can run later in the same object pass."
+    },
+    {
+      "at": "00DBAC",
+      "width": 2,
+      "bank": "00",
+      "target": "00DBEF",
+      "use": "00DBAB",
+      "meaning": "Call the regular dispatcher for a nonzero active byte."
+    },
+    {
+      "at": "00F7FF",
+      "width": 3,
+      "bank": "01",
+      "target": "018CC2",
+      "use": "00F7FE",
+      "meaning": "The long operand selects $01:8CC2."
+    },
+    {
+      "at": "03B39E",
+      "width": 2,
+      "bank": "03",
+      "target": "03BB37",
+      "use": "03B39D",
+      "meaning": "Select family $4A."
+    },
+    {
+      "at": "03B3A1",
+      "width": 2,
+      "bank": "03",
+      "target": "03BA9D",
+      "use": "03B3A0",
+      "meaning": "Reset the two refresh keys."
+    },
+    {
+      "at": "03B441",
+      "width": 2,
+      "bank": "03",
+      "target": "03BB04",
+      "use": "03B440",
+      "meaning": "Reach the selection helper with word A. Its SEP keeps selector $5C."
+    }
+  ],
+  "gaps": [
+    "X3SaberActionControl and X3SaberAnimation also test the old marker before advancing. SaberControlTests counts the ordinary player entry as an update. These owner counts exclude the selection pass. X3SaberMeleeControl uses the player anchor and $B817/$B827 contacts. Subtype $82 instead uses $0CC8 and $B837/$B84B. No parity claim follows for this owner.",
+    "Action $10 increments $1F45 on entry and decrements it later. Intervening writers can change the word at $1F44. The resulting hitbox choice, actual slot occupancy, transfer acceptance and runtime event order were not measured.",
+    "The owner runs before the regular weapon loop, permitting same-pass child initialization. Inhibit flags, alternate updates or intervening player work may alter that order. Marker visits count uninterrupted owner advances."
+  ]
+}

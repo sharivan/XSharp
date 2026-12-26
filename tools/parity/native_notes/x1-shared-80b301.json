@@ -1,0 +1,1142 @@
+{
+  "id": "x1-shared-80b301",
+  "game": "X1",
+  "title": "Stage transfer lists, worker completion and VRAM queue publication",
+  "summary": "On X1 USA 1.0, $80:B301 takes an even byte offset in Y8, waits for a staging task and appends eight-byte DMA records. It returns after publishing the byte cursor, before any guaranteed queue drain. D is zero, DBR is normally $86 and short calls stay in program bank $80. At the terminating $FF compare A is $00FF, C and Z are set and N is clear. The M8/X8 return preserves those flags, with X holding the new queue cursor and Y just past the terminator. V is unspecified. The six reviewed callers use side effects and supply fresh inputs after returning. Across the 60 directory words, 44 distinct lists each contain one resource. Selectors $22, $2A and $48 request respectively $08A0, $0140 and $0200 more bytes than the staging worker writes. XSharp EnemyExtractor reads the five-byte directory and decodes the declared size. A native transfer simulation should retain a separate staging buffer, transfer counts and queue cursor. The reviewed C# decoder rejects unaligned X1 sizes while the native worker rounds positive ordinary sizes up to eight. All 44 lists use aligned lengths.",
+  "sources": [
+    "EnemyExtractor/RomImage.cs",
+    "EnemyExtractor/EnemyExtractorService.cs",
+    "EnemyExtractor/GraphicsDecoder.cs",
+    "docs/parity/native-code/x1/x1-boss-victory.md",
+    "docs/parity/native-code/x1/x1-checkpoint-loader.md",
+    "docs/parity/native-code/x1/x1-life-cycle.md",
+    "docs/parity/native-code/x1/x1-service-80b087.md",
+    "docs/parity/native-code/x1/x1-interrupts.md"
+  ],
+  "blocks": [
+    {
+      "at": "80801B",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Set the usual absolute and indirect data bank at startup.",
+      "notes": {
+        "80801B": "Push the byte $86.",
+        "80801E": "DBR supplies $86 for the list and resource directories. It does not set the program bank."
+      }
+    },
+    {
+      "at": "80993C",
+      "count": 20,
+      "m": 8,
+      "x": 8,
+      "role": "Checkpoint setup requests a common list, yields, then selects by stage.",
+      "notes": {
+        "809952": "Read the current stage byte.",
+        "809959": "Y8 = (stage * 2 + 4) modulo 256.",
+        "80993E": "This long helper saves status and direct page.",
+        "80994A": "Load the byte displacement $20.",
+        "80994C": "Submit common resources before another explicit yield.",
+        "80995A": "Submit the stage list.",
+        "80995D": "Checkpoint selection continues without testing returned flags."
+      }
+    },
+    {
+      "at": "809989",
+      "count": 21,
+      "m": 8,
+      "x": 8,
+      "role": "First checkpoint preload uses two fixed byte offsets.",
+      "notes": {
+        "80998B": "A set preload latch bypasses both requests.",
+        "80998D": "Mark the first visit before the calls.",
+        "80999B": "The first submission uses $20.",
+        "80999E": "The helper itself tail-calls the scheduler.",
+        "8099A1": "Yield once more.",
+        "8099A6": "Clear a separate byte at $7F:8400.",
+        "8099AC": "Y = $2A selects a $0400-byte transfer from a $02C0-byte resource.",
+        "8099B2": "Subsequent work depends on $1F82, not return status."
+      }
+    },
+    {
+      "at": "809C1D",
+      "count": 28,
+      "m": 8,
+      "x": 8,
+      "role": "The stage-nine transition also derives its second list from the current stage.",
+      "notes": {
+        "809C20": "A prior visit marked by bit 6 skips this route.",
+        "809C24": "Write stage 9.",
+        "809C29": "Set the route bit.",
+        "809C41": "First Y is $20.",
+        "809C50": "Yield before sampling the stage again.",
+        "809C5A": "If the stage is still 9, Y is $16.",
+        "809C5B": "Dispatch using that computed byte.",
+        "809C60": "Set checkpoint selector three unconditionally."
+      }
+    },
+    {
+      "at": "809E46",
+      "count": 10,
+      "m": 8,
+      "x": 8,
+      "role": "An additional direct caller demonstrates the two-record list at offset zero.",
+      "notes": {
+        "809E46": "Offset zero is a valid list.",
+        "809E48": "Append two descriptors for one staged resource.",
+        "809E4F": "Reload the following helper arguments.",
+        "809E59": "Yield before the next group setup."
+      }
+    },
+    {
+      "at": "808A45",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "This helper adds a scheduling handoff between the two preload calls.",
+      "notes": {
+        "808A4A": "Set three transfer flags in $A2.",
+        "808A4C": "Tail-call the scheduling helper with the current short return."
+      }
+    },
+    {
+      "at": "80B301",
+      "count": 29,
+      "m": 8,
+      "x": 8,
+      "role": "Read a near list pointer and wait for each requested worker.",
+      "notes": {
+        "80B301": "Force M16 but rely on the caller for X8. The immediate LDY at $B30A is one byte.",
+        "80B303": "Start staging at offset zero for every call.",
+        "80B305": "DBR:$F56F + Y holds an absolute word in bank $86. Do not double the input again.",
+        "80B308": "Save the list address on direct page zero.",
+        "80B30C": "Snapshot queue cursor $A3 in X8 before yielding.",
+        "80B30E": "Read a word through DBR and keep only its first byte.",
+        "80B310": "Y advances by one even on the sentinel.",
+        "80B317": "$FF ends the entire list. The equality comparison sets C and Z.",
+        "80B31B": "Save the resource ID byte.",
+        "80B31F": "Schedule one worker and set pending.",
+        "80B322": "Yield at least once before testing completion.",
+        "80B325": "M16 reads both pending $F4 and the low byte of the worker pointer at $F5. The worker clears $F5.",
+        "80B327": "Repeat the yield while the combined word is nonzero.",
+        "80B329": "Save the original queue cursor as a byte.",
+        "80B332": "X16 = twice the zero-extended ID.",
+        "80B333": "Read the recorded starting offset in bank $7F.",
+        "80B337": "Use this offset as the transfer base.",
+        "80B339": "Restore the start to $F8, replacing the worker end. The sibling at $B3A3 omits this store.",
+        "80B33D": "Restore the saved queue cursor with X8. Do not reload $A3 after the wait."
+      }
+    },
+    {
+      "at": "80B33E",
+      "count": 35,
+      "m": 16,
+      "x": 8,
+      "role": "Each resource is followed by one or more four-byte transfer pairs.",
+      "notes": {
+        "80B33E": "Reset the running source displacement for this resource.",
+        "80B340": "Fetch an unscaled 16-bit byte count.",
+        "80B344": "Queue the count unchanged.",
+        "80B349": "Fetch a VRAM word address containing a high end bit.",
+        "80B34D": "Keep the original word for the list test.",
+        "80B352": "Store destination & $7FFF.",
+        "80B35E": "Write base plus all prior byte counts modulo $10000.",
+        "80B366": "Advance the source displacement by this count.",
+        "80B36C": "Source bank $7F.",
+        "80B371": "Write VRAM control $80 after the other fields.",
+        "80B376": "Advance the local cursor by eight in byte mode with no overflow check.",
+        "80B37D": "Bit 15 clear reads another pair for this same ID.",
+        "80B37F": "Bit 15 set resumes the outer ID loop. Only $FF ends the list."
+      }
+    },
+    {
+      "at": "80B381",
+      "count": 3,
+      "m": 16,
+      "x": 8,
+      "role": "Publish the updated cursor and return to the short caller.",
+      "notes": {
+        "80B381": "Restore M8. A is still $FF and Y points past the terminator.",
+        "80B383": "Only now does $A3 reflect the added records. X8 holds the end offset.",
+        "80B385": "RTS leaves the compare flags intact."
+      }
+    },
+    {
+      "at": "80B252",
+      "count": 16,
+      "m": 16,
+      "x": 8,
+      "role": "Register the worker at scheduler displacement $60 while protecting caller state.",
+      "notes": {
+        "80B252": "Save X and Y at their original widths.",
+        "80B25D": "Force direct page zero for registration.",
+        "80B25E": "Pass program word $B271 as data.",
+        "80B261": "Use the last task record at $0090.",
+        "80B263": "Install the entry and state before setting pending.",
+        "80B26A": "Set the busy byte to one.",
+        "80B26D": "Restore M16/X8 for $B301."
+      }
+    },
+    {
+      "at": "80B26E",
+      "count": 3,
+      "m": 16,
+      "x": 8,
+      "role": "Restore list Y and queue X.",
+      "notes": {
+        "80B270": "Return to the submitter. No wait has taken place yet."
+      }
+    },
+    {
+      "at": "80813B",
+      "count": 6,
+      "m": 16,
+      "x": 8,
+      "role": "Install a local task address in the scheduler record selected by X.",
+      "notes": {
+        "808143": "The low state and initial countdown both become one.",
+        "808145": "Restore the registering routine status.",
+        "80813E": "Store the word at $32+X."
+      }
+    },
+    {
+      "at": "808146",
+      "count": 1,
+      "m": 16,
+      "x": 8,
+      "role": "Return to registration.",
+      "notes": {
+        "808146": "The $B252 and $B38A calls both resume with M16/X8."
+      }
+    },
+    {
+      "at": "80B271",
+      "count": 45,
+      "m": 8,
+      "x": 8,
+      "role": "Fresh worker entry. Index the five-byte size and source directory, then process eight output positions per block.",
+      "notes": {
+        "80B276": "Reset D to zero.",
+        "80B279": "Zero-extend the shared resource byte.",
+        "80B27F": "X = 2 * ID for the starting-offset cache.",
+        "80B284": "Y = 5 * ID for $86:F6F7. With an eight-bit ID the preceding addition cannot carry.",
+        "80B287": "Record the starting offset before writing any output.",
+        "80B28B": "Fetch the declared length word.",
+        "80B28E": "Compute (length + 7) >> 3 using 16-bit arithmetic.",
+        "80B294": "Remaining output groups of eight.",
+        "80B296": "Zero both low pointer bytes, including $F5 next to pending.",
+        "80B29D": "Install the directory source bank.",
+        "80B29F": "Load the source word at directory offset two.",
+        "80B2A3": "Use the staging offset as output X16.",
+        "80B2AA": "On a Y wrap continue at $8000 in the next bank.",
+        "80B2B1": "Read the shared byte for this group.",
+        "80B2BF": "Eight output positions.",
+        "80B2C1": "Select the high control bit first.",
+        "80B2C3": "Carry set advances the source for a new value.",
+        "80B2C7": "Clear carry reuses the shared byte."
+      }
+    },
+    {
+      "at": "80B2C9",
+      "count": 19,
+      "m": 8,
+      "x": 16,
+      "role": "Advance the input when selected, then commit one staging byte.",
+      "notes": {
+        "80B2CC": "Handle the same bank boundary on the extra input read.",
+        "80B2D3": "Write at $7F:0000 plus X16.",
+        "80B2DA": "Repeat until all eight positions are written.",
+        "80B2DE": "Test remaining group count modulo 32 before decrementing.",
+        "80B2E0": "Skip the scheduling check except at multiples of 32.",
+        "80B2E6": "The conditional scheduling helper may return immediately.",
+        "80B2EA": "Restore byte A and word indexes."
+      }
+    },
+    {
+      "at": "80B2EB",
+      "count": 11,
+      "m": 8,
+      "x": 16,
+      "role": "Finish only after the final group and a range check.",
+      "notes": {
+        "80B2EF": "Decrement the entire group word. No initial zero check.",
+        "80B2F3": "Repeat on a nonzero count.",
+        "80B2F5": "Compare the final X against $8000.",
+        "80B2F8": "Carry set repeats this branch without clearing pending.",
+        "80B2FA": "Record the end offset.",
+        "80B2FC": "Only then clear pending.",
+        "80B2FE": "Retire the worker via a same-bank jump."
+      }
+    },
+    {
+      "at": "808100",
+      "count": 7,
+      "m": 16,
+      "x": 8,
+      "role": "Unconditional scheduler handoff from $B322.",
+      "notes": {
+        "808100": "Save both byte indexes before forcing widths. $B322 enters in M16/X8 and the outer setup callers in M8/X8.",
+        "808102": "Save status before width changes.",
+        "808107": "Set state two and countdown one.",
+        "80810A": "Join the stack-saving path."
+      }
+    },
+    {
+      "at": "808116",
+      "count": 6,
+      "m": 16,
+      "x": 8,
+      "role": "Save the sleeping task context.",
+      "notes": {
+        "808116": "Identify the current task by its byte displacement.",
+        "808118": "Install the wait word.",
+        "80811B": "Record S after the pushes.",
+        "80811F": "Continue scheduling without returning locally."
+      }
+    },
+    {
+      "at": "808121",
+      "count": 3,
+      "m": 8,
+      "x": 16,
+      "role": "Conditional worker checkpoint.",
+      "notes": {
+        "808121": "Test the sign of the scheduler event byte.",
+        "808124": "Only negative values enter the handoff.",
+        "808126": "Otherwise continue the worker immediately."
+      }
+    },
+    {
+      "at": "808127",
+      "count": 11,
+      "m": 8,
+      "x": 16,
+      "role": "When pending, save the worker with sixteen-bit indexes.",
+      "notes": {
+        "808129": "Capture M8/X16 before narrowing the indexes.",
+        "808136": "Save the worker stack.",
+        "808138": "Go to the event wait instead of the regular next-slot entry."
+      }
+    },
+    {
+      "at": "808099",
+      "count": 15,
+      "m": 16,
+      "x": 8,
+      "role": "Start or resume ordinary tasks using the scheduler event.",
+      "notes": {
+        "808099": "This worker handoff arrives M16/X8. Other paths enter M8/X8 before the same width reset.",
+        "8080A4": "Wait for a posted event.",
+        "8080AF": "One starts a task.",
+        "8080B3": "Skip other states except two.",
+        "8080B7": "Resume when the byte countdown reaches zero."
+      }
+    },
+    {
+      "at": "8080B9",
+      "count": 10,
+      "m": 8,
+      "x": 8,
+      "role": "Advance X by one task record.",
+      "notes": {
+        "8080C0": "Special handling for the last record at offset $60.",
+        "8080C4": "Loop for ordinary records.",
+        "8080C9": "Restart the event wait."
+      }
+    },
+    {
+      "at": "8080CC",
+      "count": 6,
+      "m": 8,
+      "x": 8,
+      "role": "The worker slot distinguishes zero, one and values above one.",
+      "notes": {
+        "8080D3": "One selects a fresh context.",
+        "8080D5": "Larger values go directly to restore without the ordinary countdown."
+      }
+    },
+    {
+      "at": "8080DA",
+      "count": 8,
+      "m": 8,
+      "x": 8,
+      "role": "Load the fresh task stack and enter the program-bank word.",
+      "notes": {
+        "8080DE": "Mark running.",
+        "8080E5": "Install the full stack from the saved high and low bytes.",
+        "8080E6": "JMP reads low WRAM at $0032 + X. X = $60 selects $0092 and the target bank stays $80."
+      }
+    },
+    {
+      "at": "8080E9",
+      "count": 7,
+      "m": 8,
+      "x": 8,
+      "role": "Resume through the stack saved by a scheduler call.",
+      "notes": {
+        "8080ED": "Mark the task active.",
+        "8080F3": "Switch stacks before restoring P.",
+        "8080F4": "Restore M16/X8 for $B322 or M8/X16 for the worker checkpoint."
+      }
+    },
+    {
+      "at": "8080F5",
+      "count": 3,
+      "m": 16,
+      "x": 8,
+      "role": "Restore the matching index widths before the short return.",
+      "notes": {
+        "8080F5": "The list reader restores byte Y and X. The worker restores word Y and X.",
+        "8080F7": "Resume after the original JSR."
+      }
+    },
+    {
+      "at": "8080F8",
+      "count": 4,
+      "m": 8,
+      "x": 16,
+      "role": "End a task and resume traversal.",
+      "notes": {
+        "8080F8": "M8/X16 from the worker or M8/X8 from the sibling task.",
+        "8080FC": "Mark the record inactive."
+      }
+    },
+    {
+      "at": "80B38A",
+      "count": 13,
+      "m": 8,
+      "x": 8,
+      "role": "Related registration path for a separate list task.",
+      "notes": {
+        "80B38A": "Byte-width wrapper context assumed. PHP captures the original status.",
+        "80B396": "Select the sibling entry $B3A3.",
+        "80B399": "Register at displacement $10 instead of $60.",
+        "80B39B": "The same helper now installs the entry at $0042."
+      }
+    },
+    {
+      "at": "80B3A0",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Restore the registering caller after PLP.",
+      "notes": {
+        "80B3A2": "Short return to the wrapper."
+      }
+    },
+    {
+      "at": "80B3A3",
+      "count": 65,
+      "m": 8,
+      "x": 8,
+      "role": "Compare the scheduled variant with the directly called reader.",
+      "notes": {
+        "80B3A5": "Force X8 explicitly.",
+        "80B3A9": "Take the directory displacement from $F1 rather than incoming Y.",
+        "80B3AE": "Store the list word at $F2.",
+        "80B3BD": "Stop at the same $FF terminator.",
+        "80B3C5": "Register the same staging worker.",
+        "80B3CD": "Wait while the pending word is nonzero.",
+        "80B3D9": "Recover the resource starting offset.",
+        "80B3DD": "Store only $06. The worker end remains in $F8. The verified lists contain no second ID to expose this during a list.",
+        "80B3E2": "Reset displacement for the new ID.",
+        "80B3E8": "Queue the raw transfer length.",
+        "80B3F6": "Queue the masked destination.",
+        "80B402": "Queue the base plus displacement.",
+        "80B410": "Set source bank $7F.",
+        "80B415": "Set control $80.",
+        "80B421": "Repeat pairs while the raw destination is nonnegative.",
+        "80B423": "Resume the outer loop."
+      }
+    },
+    {
+      "at": "80B425",
+      "count": 3,
+      "m": 16,
+      "x": 8,
+      "role": "Publish and terminate the task.",
+      "notes": {
+        "80B427": "Commit the byte cursor.",
+        "80B429": "Jump to scheduler task retirement rather than using RTS."
+      }
+    },
+    {
+      "at": "8083FC",
+      "count": 5,
+      "m": 8,
+      "x": 8,
+      "role": "Normal NMI path gates the consumer on two pending flags.",
+      "notes": {
+        "808402": "If either byte is set, skip both transfer calls.",
+        "808407": "The second display routine drains this queue."
+      }
+    },
+    {
+      "at": "808458",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "The alternate NMI path calls the consumer directly.",
+      "notes": {
+        "80845B": "No $83FC test on this path."
+      }
+    },
+    {
+      "at": "8082C8",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Select whether to run an earlier transfer pass.",
+      "notes": {
+        "8082CA": "Zero $A2 goes directly to $8332 already in byte mode.",
+        "8082CC": "Otherwise use wide indexes in the preceding pass."
+      }
+    },
+    {
+      "at": "808330",
+      "count": 1,
+      "m": 8,
+      "x": 16,
+      "role": "Restore byte registers for the queue after the earlier pass.",
+      "notes": {
+        "808330": "The direct branch bypasses this reset."
+      }
+    },
+    {
+      "at": "808332",
+      "count": 29,
+      "m": 8,
+      "x": 8,
+      "role": "The consumer uses the byte cursor as an exclusive queue limit.",
+      "notes": {
+        "808334": "A zero end offset suppresses this queue.",
+        "808338": "Target VRAM data registers starting at $2118.",
+        "808345": "Transfer the control byte to $2115.",
+        "808348": "Clear carry and use word transfers for three fields.",
+        "808353": "Program the byte count.",
+        "808359": "Program the source low word.",
+        "808361": "Program the source bank.",
+        "808366": "Start channel zero.",
+        "808371": "Continue until X equals the published cursor.",
+        "808373": "Clear the consumed queue cursor.",
+        "80833D": "Select DMA mode 1 on channel zero.",
+        "80834D": "Program the VRAM word destination.",
+        "80836A": "Advance X by eight using the carry cleared at $8348.",
+        "80836C": "A carry enters a self-loop."
+      }
+    },
+    {
+      "at": "80B386",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Long wrapper for the sibling registration path.",
+      "notes": {
+        "80B386": "The initial widths on this unconfirmed route do not affect these opcodes. The registrar saves them.",
+        "80B389": "Return to a long caller."
+      }
+    }
+  ],
+  "fields": [
+    {
+      "base": "D=$0000",
+      "offset": "+$02",
+      "size": 1,
+      "meaning": "Worker output countdown, initialized to eight per group. The caller reuses this scratch after the worker finishes.",
+      "refs": [
+        "80B2BF",
+        "80B2D8",
+        "80B2DA"
+      ]
+    },
+    {
+      "base": "D=$0000",
+      "offset": "+$02",
+      "size": 2,
+      "meaning": "After staging, accumulated byte displacement within the current resource. Starts at zero before the first transfer pair.",
+      "refs": [
+        "80B33E",
+        "80B35C",
+        "80B366"
+      ]
+    },
+    {
+      "base": "D=$0000",
+      "offset": "+$04",
+      "size": 2,
+      "meaning": "Unmasked VRAM destination. Bit 15 selects the last pair for this resource.",
+      "refs": [
+        "80B34D",
+        "80B37B",
+        "80B37D"
+      ]
+    },
+    {
+      "base": "D=$0000",
+      "offset": "+$06",
+      "size": 2,
+      "meaning": "Starting source offset from the worker cache.",
+      "refs": [
+        "80B337",
+        "80B359"
+      ]
+    },
+    {
+      "base": "D=$0000",
+      "offset": "+$08",
+      "size": 2,
+      "meaning": "Current byte count used to advance the source for the next pair.",
+      "refs": [
+        "80B347",
+        "80B364"
+      ]
+    },
+    {
+      "base": "D=$0000",
+      "offset": "+$10",
+      "size": 2,
+      "meaning": "List address in DBR $86. Y indexes the ID, length and destination fields.",
+      "refs": [
+        "80B308",
+        "80B30E",
+        "80B340",
+        "80B349"
+      ]
+    },
+    {
+      "base": "Task $0030 + X",
+      "offset": "+$00",
+      "size": 2,
+      "meaning": "State and countdown bytes. Registration writes $0101 and the wait writes $0102.",
+      "refs": [
+        "808143",
+        "808118",
+        "8080B5",
+        "8080DE",
+        "8080FC"
+      ]
+    },
+    {
+      "base": "Task $0030 + X",
+      "offset": "+$02",
+      "size": 2,
+      "meaning": "Entry in program bank $80. Worker X = $60 resolves to low RAM $0092.",
+      "refs": [
+        "80813E",
+        "8080E6"
+      ]
+    },
+    {
+      "base": "Task $0030 + X",
+      "offset": "+$04",
+      "size": 2,
+      "meaning": "Saved S for a suspended task. Distinct from the fresh task stack at +$06.",
+      "refs": [
+        "80811B",
+        "808136",
+        "8080F1",
+        "8080F3"
+      ]
+    },
+    {
+      "base": "D=$0000",
+      "offset": "+$98",
+      "size": 1,
+      "meaning": "ID of the staged resource. Worker uses 2*ID for its cache and 5*ID for the size and source descriptor.",
+      "refs": [
+        "80B31B",
+        "80B277",
+        "80B27F",
+        "80B284"
+      ]
+    },
+    {
+      "base": "D=$0000",
+      "offset": "+$A0",
+      "size": 1,
+      "meaning": "Active scheduler displacement, a multiple of sixteen.",
+      "refs": [
+        "8080DA",
+        "8080E9",
+        "808116",
+        "8080FA"
+      ]
+    },
+    {
+      "base": "D=$0000",
+      "offset": "+$A3",
+      "size": 1,
+      "meaning": "Queue end in bytes. A saved X cursor survives each wait and is committed once after the sentinel. The consumer clears it.",
+      "refs": [
+        "80B30C",
+        "80B383",
+        "808332",
+        "80836F",
+        "808373"
+      ]
+    },
+    {
+      "base": "D=$0000",
+      "offset": "+$F1",
+      "size": 1,
+      "meaning": "Directory displacement used by the sibling task.",
+      "refs": [
+        "80B3A9"
+      ]
+    },
+    {
+      "base": "D=$0000",
+      "offset": "+$F2",
+      "size": 2,
+      "meaning": "Sibling list word in DBR.",
+      "refs": [
+        "80B3AE",
+        "80B3B4"
+      ]
+    },
+    {
+      "base": "D=$0000",
+      "offset": "+$F4",
+      "size": 1,
+      "meaning": "Pending byte. The M16 wait also reads the zero low byte of the adjacent indirect pointer.",
+      "refs": [
+        "80B26A",
+        "80B325",
+        "80B296",
+        "80B2FC"
+      ]
+    },
+    {
+      "base": "D=$0000",
+      "offset": "+$F5",
+      "size": 3,
+      "meaning": "Long source base with low word zero. Y16 is the source address. Each wrap increments the bank and reloads Y with $8000.",
+      "refs": [
+        "80B296",
+        "80B29D",
+        "80B2A5",
+        "80B2AC",
+        "80B2AF"
+      ]
+    },
+    {
+      "base": "D=$0000",
+      "offset": "+$F8",
+      "size": 2,
+      "meaning": "Staging offset. The direct service restores the cached start over the worker end. The sibling leaves the end in place.",
+      "refs": [
+        "80B303",
+        "80B285",
+        "80B2FA",
+        "80B339",
+        "80B3DD"
+      ]
+    },
+    {
+      "base": "D=$0000",
+      "offset": "+$FA",
+      "size": 2,
+      "meaning": "Remaining eight-byte groups. Every multiple of 32 before decrement permits a conditional scheduling checkpoint.",
+      "refs": [
+        "80B294",
+        "80B2DC",
+        "80B2DE",
+        "80B2EF"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$1F7A",
+      "size": 1,
+      "meaning": "Stage byte doubled and increased by four to form a directory offset.",
+      "refs": [
+        "809952",
+        "809C24",
+        "809C53"
+      ]
+    },
+    {
+      "base": "Bank $7F",
+      "offset": "$8000 + 2*ID",
+      "size": 2,
+      "meaning": "Starting source word sampled before writing the first group.",
+      "refs": [
+        "80B287",
+        "80B333",
+        "80B3D9"
+      ]
+    },
+    {
+      "base": "Queue $0500 + X",
+      "offset": "+$00",
+      "size": 1,
+      "meaning": "VRAM control $80.",
+      "refs": [
+        "80B371",
+        "808342",
+        "808345"
+      ]
+    },
+    {
+      "base": "Queue $0500 + X",
+      "offset": "+$01",
+      "size": 2,
+      "meaning": "VRAM word address with the list flag removed.",
+      "refs": [
+        "80B352",
+        "80834A",
+        "80834D"
+      ]
+    },
+    {
+      "base": "Queue $0500 + X",
+      "offset": "+$03",
+      "size": 2,
+      "meaning": "Transfer length in bytes from the pair, independent of the staging length.",
+      "refs": [
+        "80B344",
+        "808350",
+        "808353"
+      ]
+    },
+    {
+      "base": "Queue $0500 + X",
+      "offset": "+$05",
+      "size": 3,
+      "meaning": "Source offset and bank. The bank stays $7F even when the source displacement changes.",
+      "refs": [
+        "80B35E",
+        "80B36C",
+        "808356",
+        "80835E"
+      ]
+    }
+  ],
+  "pointers": [
+    {
+      "at": "80994D",
+      "width": 2,
+      "bank": "80",
+      "target": "80B301",
+      "use": "80994C",
+      "meaning": "Checkpoint common list."
+    },
+    {
+      "at": "80995B",
+      "width": 2,
+      "bank": "80",
+      "target": "80B301",
+      "use": "80995A",
+      "meaning": "Checkpoint stage list."
+    },
+    {
+      "at": "80999C",
+      "width": 2,
+      "bank": "80",
+      "target": "80B301",
+      "use": "80999B",
+      "meaning": "Preload common list."
+    },
+    {
+      "at": "8099AD",
+      "width": 2,
+      "bank": "80",
+      "target": "80B301",
+      "use": "8099AC",
+      "meaning": "Preload second list."
+    },
+    {
+      "at": "809C42",
+      "width": 2,
+      "bank": "80",
+      "target": "80B301",
+      "use": "809C41",
+      "meaning": "Transition common list."
+    },
+    {
+      "at": "809C5C",
+      "width": 2,
+      "bank": "80",
+      "target": "80B301",
+      "use": "809C5B",
+      "meaning": "Transition stage list."
+    },
+    {
+      "at": "809E49",
+      "width": 2,
+      "bank": "80",
+      "target": "80B301",
+      "use": "809E48",
+      "meaning": "Two-record list."
+    },
+    {
+      "at": "809950",
+      "width": 2,
+      "bank": "80",
+      "target": "808100",
+      "use": "80994F",
+      "meaning": "Explicit scheduling handoff."
+    },
+    {
+      "at": "8099A2",
+      "width": 2,
+      "bank": "80",
+      "target": "808100",
+      "use": "8099A1",
+      "meaning": "Explicit scheduling handoff."
+    },
+    {
+      "at": "809C51",
+      "width": 2,
+      "bank": "80",
+      "target": "808100",
+      "use": "809C50",
+      "meaning": "Explicit scheduling handoff."
+    },
+    {
+      "at": "808A4D",
+      "width": 2,
+      "bank": "80",
+      "target": "808100",
+      "use": "808A4C",
+      "meaning": "Explicit scheduling handoff."
+    },
+    {
+      "at": "80999F",
+      "width": 2,
+      "bank": "80",
+      "target": "808A45",
+      "use": "80999E",
+      "meaning": "Intervening preload work."
+    },
+    {
+      "at": "80993F",
+      "width": 3,
+      "bank": "82",
+      "target": "828011",
+      "use": "80993E",
+      "meaning": "Adjacent long setup helper with saved status."
+    },
+    {
+      "at": "809C3C",
+      "width": 3,
+      "bank": "82",
+      "target": "828011",
+      "use": "809C3B",
+      "meaning": "Adjacent long setup helper with saved status."
+    },
+    {
+      "at": "809E56",
+      "width": 3,
+      "bank": "82",
+      "target": "828011",
+      "use": "809E55",
+      "meaning": "Adjacent long setup helper with saved status."
+    },
+    {
+      "at": "809E50",
+      "width": 3,
+      "bank": "82",
+      "target": "828000",
+      "use": "809E4F",
+      "meaning": "Adjacent long helper with explicit X argument."
+    },
+    {
+      "at": "80B320",
+      "width": 2,
+      "bank": "80",
+      "target": "80B252",
+      "use": "80B31F",
+      "meaning": "Register a worker."
+    },
+    {
+      "at": "80B323",
+      "width": 2,
+      "bank": "80",
+      "target": "808100",
+      "use": "80B322",
+      "meaning": "Wait using saved M16/X8."
+    },
+    {
+      "at": "86F56F",
+      "width": 2,
+      "bank": "86",
+      "target": "86F5E7",
+      "use": "80B305",
+      "meaning": "Y = $00. ID $0A, two $0800 transfers to $6800 and $6C00, with source displacements zero and $0800."
+    },
+    {
+      "at": "86F573",
+      "width": 2,
+      "bank": "86",
+      "target": "86F5F7",
+      "use": "80B305",
+      "meaning": "Y = $04. Stage zero, ID $1B, $4800 bytes to VRAM word $1100."
+    },
+    {
+      "at": "86F585",
+      "width": 2,
+      "bank": "86",
+      "target": "86F62D",
+      "use": "80B305",
+      "meaning": "Y = $16. Stage nine, ID $91, $7D20 bytes to word $1100."
+    },
+    {
+      "at": "86F587",
+      "width": 2,
+      "bank": "86",
+      "target": "86F62D",
+      "use": "80B305",
+      "meaning": "Y = $18. Stage ten shares the stage-nine list."
+    },
+    {
+      "at": "86F58D",
+      "width": 2,
+      "bank": "86",
+      "target": "86F63F",
+      "use": "80B305",
+      "meaning": "Y = $1E. Alias of the common setup list."
+    },
+    {
+      "at": "86F58F",
+      "width": 2,
+      "bank": "86",
+      "target": "86F63F",
+      "use": "80B305",
+      "meaning": "Y = $20. Common ID $0F, $0F00 bytes to word $0080."
+    },
+    {
+      "at": "86F591",
+      "width": 2,
+      "bank": "86",
+      "target": "86F645",
+      "use": "80B305",
+      "meaning": "Y = $22. ID $11, two $0600 requests against a $0360 staging length."
+    },
+    {
+      "at": "86F599",
+      "width": 2,
+      "bank": "86",
+      "target": "86F661",
+      "use": "80B305",
+      "meaning": "Y = $2A. ID $17, $0400 bytes to word $6000 after staging $02C0."
+    },
+    {
+      "at": "86F5B7",
+      "width": 2,
+      "bank": "86",
+      "target": "86F691",
+      "use": "80B305",
+      "meaning": "Y = $48. ID $52, $2100 bytes to word $1100 after staging $1F00."
+    },
+    {
+      "at": "80B264",
+      "width": 2,
+      "bank": "80",
+      "target": "80813B",
+      "use": "80B263",
+      "meaning": "Register the worker."
+    },
+    {
+      "at": "80B25F",
+      "width": 2,
+      "bank": "80",
+      "target": "80B271",
+      "use": "80B25E",
+      "meaning": "The loaded word is stored at $0092. JMP ($0032,X) with X = $60 at $80:80E6 interprets it in program bank $80."
+    },
+    {
+      "at": "80B2E7",
+      "width": 2,
+      "bank": "80",
+      "target": "808121",
+      "use": "80B2E6",
+      "meaning": "Periodic conditional handoff."
+    },
+    {
+      "at": "80B2FF",
+      "width": 2,
+      "bank": "80",
+      "target": "8080F8",
+      "use": "80B2FE",
+      "meaning": "Task exit."
+    },
+    {
+      "at": "808139",
+      "width": 2,
+      "bank": "80",
+      "target": "808099",
+      "use": "808138",
+      "meaning": "Wait for the scheduler event."
+    },
+    {
+      "at": "80B39C",
+      "width": 2,
+      "bank": "80",
+      "target": "80813B",
+      "use": "80B39B",
+      "meaning": "Install the sibling task."
+    },
+    {
+      "at": "80B397",
+      "width": 2,
+      "bank": "80",
+      "target": "80B3A3",
+      "use": "80B396",
+      "meaning": "The sibling entry word is stored at $0042 and dispatched in bank $80 with X = $10."
+    },
+    {
+      "at": "80B3C6",
+      "width": 2,
+      "bank": "80",
+      "target": "80B252",
+      "use": "80B3C5",
+      "meaning": "Sibling worker registration."
+    },
+    {
+      "at": "80B3C9",
+      "width": 2,
+      "bank": "80",
+      "target": "808100",
+      "use": "80B3C8",
+      "meaning": "Sibling wait."
+    },
+    {
+      "at": "80B42A",
+      "width": 2,
+      "bank": "80",
+      "target": "8080F8",
+      "use": "80B429",
+      "meaning": "Retire the sibling task."
+    },
+    {
+      "at": "808408",
+      "width": 2,
+      "bank": "80",
+      "target": "8082C8",
+      "use": "808407",
+      "meaning": "Gated NMI display call."
+    },
+    {
+      "at": "80845C",
+      "width": 2,
+      "bank": "80",
+      "target": "8082C8",
+      "use": "80845B",
+      "meaning": "Alternate NMI display call."
+    },
+    {
+      "at": "80B387",
+      "width": 2,
+      "bank": "80",
+      "target": "80B38A",
+      "use": "80B386",
+      "meaning": "Register the sibling list task."
+    }
+  ],
+  "gaps": [
+    "Only descriptor structure and controller code were inspected. The three extra transfer ranges read beyond what the selected worker just wrote. Prior WRAM contents and other intervening writers were not traced, so no claim about their values or the resulting display.",
+    "The 60-word extent follows the first list address and exact fit of the parsed lists before $86:F6F7. There is no bounds check for odd or invalid Y, an overflowing queue, malformed descriptors or an already occupied worker.",
+    "Static control flow only. The number of scheduling passes, intervening interrupts and drain order require a runtime trace. The adjacent $B386 wrapper is decoded for comparison with no caller established here."
+  ]
+}

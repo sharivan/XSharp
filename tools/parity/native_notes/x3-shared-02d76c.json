@@ -1,0 +1,2141 @@
+{
+  "title": "Unsigned vertical acceleration and the shared two-axis position update",
+  "summary": "X3 USA SHA-1 B226F7EC59283B05C1E276E2F433893F45027CAC. All three direct long calls to $02:D76C pass an actor record in D with byte A and indexes. The service first subtracts unsigned +$1E from the upward-positive velocity word. It then adds signed X speed and subtracts the new signed Y speed from two 24-bit positions. Its saved status supplies the return flags, so the callers inspect stored speed or contact flags. Caterkiller probes before moving. The two ID $15 sequences probe afterward and differ in how they handle simultaneous floor and wall contact. A dive from rest with uninterrupted wall support crosses the limit after 77 moving updates and 15015 subpixels.",
+  "sources": [
+    "docs/parity/native-code/x3/x3-actor-caterkiller.md",
+    "docs/parity/native-code/x3/x3-terrain-motion.md",
+    "docs/enemies/native/review/X3-Caterkiller.md",
+    "XSharp.Enemies.X3/Enemies/Functional/Caterkiller.cs",
+    "XSharp.Tests/X3CaterkillerReviewTests.cs"
+  ],
+  "gaps": [
+    "Caterkiller.Dive uses positive downward speed. Adding five before moving and continuing through $0180 matches the reachable native negative-speed range. The source tests cover the 40-update hold, early 5 and 50 subpixel displacements, wall loss and recovery. They were read only. Terrain equivalence outside those fixtures and the uninterrupted dive limit were not tested in play.",
+    "The local ID $15 is identified by its bank-zero directory and bridge. Family 3 placements contain no direct ID $15 record on this revision. The caller traces establish code paths without establishing the creator, a character name or a matching XSharp implementation.",
+    "The $BF85 path requires +$3C=6 for the nested dispatch. The reviewed local sequence clears it and writes 2 or 4. A producer for 6 remains unresolved. Similarly, the ordinary mode starts with +$02 zero and requires an additional transition to 2 before the $BEA8 jump. Static arithmetic examples assume the relevant state is reached without intervening writes.",
+    "Calculations assume binary arithmetic and ordinary low-WRAM mirroring for absolute scratch $0000. The service leaves decimal mode unchanged. Other entries sharing $D78F are distinguished by their arithmetic, without claiming all are reached by these callers."
+  ],
+  "id": "x3-shared-02d76c",
+  "game": "X3",
+  "blocks": [
+    {
+      "at": "02D76C",
+      "count": 10,
+      "m": 8,
+      "x": 8,
+      "role": "Subtract an unsigned byte from upward velocity before movement.",
+      "notes": {
+        "02D76C": "Save caller status, including widths and carry.",
+        "02D76D": "Widen A only.",
+        "02D76F": "Ignore the incoming carry for subtraction.",
+        "02D770": "Read +$1E and its neighbor as a word.",
+        "02D772": "Keep only the unsigned low byte. +$1F has no effect.",
+        "02D775": "Compute acceleration minus old Y speed.",
+        "02D777": "Complement the word.",
+        "02D77A": "Increment to obtain old speed minus acceleration modulo 65536.",
+        "02D77B": "Store the new speed before using it.",
+        "02D77D": "Enter the common integrator after its status push."
+      }
+    },
+    {
+      "at": "02D77F",
+      "count": 8,
+      "m": 8,
+      "x": 8,
+      "role": "Neighboring variant adds the unsigned byte to Y speed.",
+      "notes": {
+        "02D782": "Clear carry explicitly.",
+        "02D785": "Zero-extend the byte.",
+        "02D788": "Add to the original speed.",
+        "02D78C": "Share the position update with one saved status."
+      }
+    },
+    {
+      "at": "02D78E",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Direct movement entry leaves both velocities unchanged.",
+      "notes": {
+        "02D78E": "Save status here only when no acceleration prologue already did so."
+      }
+    },
+    {
+      "at": "02D78F",
+      "count": 11,
+      "m": 16,
+      "x": 8,
+      "role": "Integrate X from the fraction through the integer high byte.",
+      "notes": {
+        "02D78F": "Enter with M16 from $D77D or M8 from the direct entry. Force M16 and clear carry.",
+        "02D791": "Read the X fraction and low integer byte.",
+        "02D793": "Add the signed velocity word modulo 65536.",
+        "02D795": "Store the low two position bytes.",
+        "02D797": "Narrow A without altering carry.",
+        "02D79B": "The velocity high byte supplies N while retaining the addition carry.",
+        "02D79D": "Nonnegative X displacement uses extension zero.",
+        "02D79F": "Negative X displacement uses $FF.",
+        "02D7A0": "Add the extension and carry to the high position byte.",
+        "02D7A2": "X wraps at 24 bits."
+      }
+    },
+    {
+      "at": "02D7A4",
+      "count": 14,
+      "m": 8,
+      "x": 8,
+      "role": "Subtract the new Y displacement with borrow propagation.",
+      "notes": {
+        "02D7A6": "Start a fresh subtraction.",
+        "02D7A9": "Subtract speed from the fraction and low integer byte.",
+        "02D7AB": "Store both bytes before changing width.",
+        "02D7AF": "Zero absolute scratch in DB, independent of actor D.",
+        "02D7B2": "Derive N from the Y speed high byte.",
+        "02D7B4": "Positive or zero speed leaves the extension at zero.",
+        "02D7B6": "Negative speed selects $FF, preserving carry.",
+        "02D7BB": "Subtract the extension plus any borrow from the position high byte.",
+        "02D7BE": "The accumulator low byte now holds +$09. The hidden high byte retains +$08.",
+        "02D7C0": "Restore the original P, including carry. D, DB, X and Y are untouched."
+      }
+    },
+    {
+      "at": "02D7C1",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Return from all shared variants.",
+      "notes": {
+        "02D7C1": "RTL consumes the saved program bank. The three callers resume with byte widths."
+      }
+    },
+    {
+      "at": "02D7C2",
+      "count": 23,
+      "m": 8,
+      "x": 8,
+      "role": "The signed two-axis variant differs from $D76C on both axes.",
+      "notes": {
+        "02D7CB": "Test bit 7 of the vertical byte.",
+        "02D7D0": "Sign-extend values $80 through $FF.",
+        "02D7D9": "Subtract the signed byte from Y speed.",
+        "02D7DC": "Read the horizontal byte.",
+        "02D7E1": "Check its sign independently.",
+        "02D7EF": "Subtract that signed byte from X speed.",
+        "02D7F1": "Join the same position update."
+      }
+    },
+    {
+      "at": "02D6F8",
+      "count": 17,
+      "m": 8,
+      "x": 8,
+      "role": "Two-axis unsigned variant subtracts both bytes.",
+      "notes": {
+        "02D6FE": "Zero-extend vertical acceleration.",
+        "02D707": "Store old Y speed minus +$1E.",
+        "02D70C": "Zero-extend the horizontal byte.",
+        "02D715": "Store old X speed minus +$1F.",
+        "02D717": "Integrate both axes."
+      }
+    },
+    {
+      "at": "02D719",
+      "count": 15,
+      "m": 8,
+      "x": 8,
+      "role": "Unsigned minus Y and plus X variant.",
+      "notes": {
+        "02D728": "Same Y calculation as $D76C.",
+        "02D72A": "Start a separate addition.",
+        "02D732": "Update X speed as well."
+      }
+    },
+    {
+      "at": "02D736",
+      "count": 15,
+      "m": 8,
+      "x": 8,
+      "role": "Unsigned plus Y and minus X variant.",
+      "notes": {
+        "02D741": "Store increased Y speed.",
+        "02D74F": "Store decreased X speed."
+      }
+    },
+    {
+      "at": "02D753",
+      "count": 13,
+      "m": 8,
+      "x": 8,
+      "role": "Unsigned addition on both axes.",
+      "notes": {
+        "02D75E": "Increase Y speed.",
+        "02D768": "Increase X speed.",
+        "02D76A": "Jump over the $D76C prologue."
+      }
+    },
+    {
+      "at": "00DCC0",
+      "count": 16,
+      "m": 8,
+      "x": 8,
+      "role": "Establish actor direct pages and byte registers.",
+      "notes": {
+        "00DCC2": "First of fifteen $40-byte records.",
+        "00DCC5": "Install D.",
+        "00DCC6": "Force byte widths.",
+        "00DCCA": "Skip inactive slots.",
+        "00DCCC": "Snapshot and dispatch.",
+        "00DCD7": "Advance one record.",
+        "00DCDD": "Stop at $10D8."
+      }
+    },
+    {
+      "at": "00DD10",
+      "count": 12,
+      "m": 8,
+      "x": 8,
+      "role": "Preserve integer coordinates before the ordinary actor pass.",
+      "notes": {
+        "00DD14": "Save X for later terrain checks.",
+        "00DD18": "Save Y.",
+        "00DD1E": "Clear only submission bit 7.",
+        "00DD20": "Load the family-local actor ID.",
+        "00DD24": "Double the ID and fetch a word in program bank $00. The $80 mirror maps the same ROM bytes."
+      }
+    },
+    {
+      "at": "00FB3E",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Actor $0B bridge.",
+      "notes": {
+        "00FB3E": "Enter Caterkiller logic in bank $07.",
+        "00FB42": "Return from the actor pass."
+      }
+    },
+    {
+      "at": "00FB70",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Actor $15 bridge.",
+      "notes": {
+        "00FB70": "Enter the second controller in bank $07.",
+        "00FB74": "Return to the actor pass."
+      }
+    },
+    {
+      "at": "07A2A3",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "Caterkiller main selector.",
+      "notes": {
+        "07A2A3": "Explicit byte widths.",
+        "07A2A7": "Index an array of six words by even mode.",
+        "07A2AA": "Return to the bridge."
+      }
+    },
+    {
+      "at": "07A2B7",
+      "count": 31,
+      "m": 8,
+      "x": 8,
+      "role": "Establish the initial descending speed and collision record.",
+      "notes": {
+        "07A2C1": "First hold is 32 updates.",
+        "07A2C3": "Clear the recovery marker.",
+        "07A2CB": "Placement bit 7 selects the wall orientation.",
+        "07A2E2": "$FF40 represents 192 subpixels downward.",
+        "07A2E4": "Clear horizontal speed.",
+        "07A2E6": "Clear both +$1E and +$1F.",
+        "07A2EF": "Descriptor word $BD1B.",
+        "07A2F6": "Begin the ordinary action sequence at zero."
+      }
+    },
+    {
+      "at": "07A2FB",
+      "count": 6,
+      "m": 8,
+      "x": 8,
+      "role": "Alternate main state checks a sign and timer.",
+      "notes": {
+        "07A2FD": "Negative requests the helper.",
+        "07A301": "A nonzero countdown enters ordinary actions."
+      }
+    },
+    {
+      "at": "07A308",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Rejoin mode 2.",
+      "notes": {
+        "07A30A": "Select ordinary activity."
+      }
+    },
+    {
+      "at": "07A30E",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Delegate main mode $0A.",
+      "notes": {
+        "07A30E": "Separate reaction service."
+      }
+    },
+    {
+      "at": "07A313",
+      "count": 5,
+      "m": 8,
+      "x": 8,
+      "role": "Select one of five actions.",
+      "notes": {
+        "07A317": "Read +$02 as a byte displacement.",
+        "07A319": "Offset 4 selects dive and offset 6 selects ascent.",
+        "07A31C": "The contact response runs after that action returns."
+      }
+    },
+    {
+      "at": "07A35A",
+      "count": 6,
+      "m": 8,
+      "x": 8,
+      "role": "Wait before normal descent.",
+      "notes": {
+        "07A35C": "Enter movement only if the countdown was already zero.",
+        "07A362": "Decrement without moving on this visit."
+      }
+    },
+    {
+      "at": "07A366",
+      "count": 21,
+      "m": 8,
+      "x": 8,
+      "role": "Cruise first, then select a nearby target for the dive.",
+      "notes": {
+        "07A366": "Use unaccelerated movement.",
+        "07A36C": "Test integer Y in the relative interval [-64,64).",
+        "07A370": "Carry set bypasses the attack decision.",
+        "07A374": "Test integer X in [-48,48).",
+        "07A378": "Carry set selects the volley.",
+        "07A37E": "Save the current speed.",
+        "07A380": "Stop vertical motion.",
+        "07A386": "Arm a 40-update windup.",
+        "07A38A": "Store acceleration five.",
+        "07A38E": "The adjacent tread byte is 2 before the first dive step.",
+        "07A392": "Select action 4."
+      }
+    },
+    {
+      "at": "07A396",
+      "count": 10,
+      "m": 8,
+      "x": 8,
+      "role": "Volley alternative bypasses the accelerating dive.",
+      "notes": {
+        "07A39B": "Set the word timer to 288.",
+        "07A3A8": "Select action 2."
+      }
+    },
+    {
+      "at": "07A3AC",
+      "count": 10,
+      "m": 8,
+      "x": 8,
+      "role": "Ordinary descent probes after movement.",
+      "notes": {
+        "07A3B0": "Check the current position.",
+        "07A3B8": "Floor contact starts ascent.",
+        "07A3BA": "Probe the wall farther down.",
+        "07A3BD": "Support keeps the current direction.",
+        "07A3BF": "Otherwise reverse."
+      }
+    },
+    {
+      "at": "07A3C3",
+      "count": 6,
+      "m": 8,
+      "x": 8,
+      "role": "Volley countdown.",
+      "notes": {
+        "07A3C5": "Decrement a word.",
+        "07A3C9": "Start ascent when zero."
+      }
+    },
+    {
+      "at": "07A3CF",
+      "count": 14,
+      "m": 8,
+      "x": 8,
+      "role": "Dive checks terrain before applying the unsigned acceleration.",
+      "notes": {
+        "07A3D1": "A live timer prevents both probes and movement.",
+        "07A3D3": "Test the current position first.",
+        "07A3DB": "Floor contact bypasses integration.",
+        "07A3DD": "Check support ahead.",
+        "07A3E0": "Zero means the selected wall bit was clear. Stop before moving.",
+        "07A3E2": "Apply acceleration five, then integrate both axes.",
+        "07A3E6": "Clear the adjacent tread byte only after movement.",
+        "07A3EA": "Reload speed as a word. The service did not return comparison flags.",
+        "07A3EC": "Compare as unsigned against $FE80.",
+        "07A3EF": "Continue for raw words at least $FE80, including exactly -384. From rest, update 76 gives $FE84 and 77 gives $FE7F."
+      }
+    },
+    {
+      "at": "07A3F1",
+      "count": 8,
+      "m": 8,
+      "x": 8,
+      "role": "Enter recovery without restoring or zeroing speed yet.",
+      "notes": {
+        "07A3F1": "Normalize A width for both probe and speed exits.",
+        "07A3F7": "Set the recovery latch by incrementing it.",
+        "07A3FB": "Start a second hold of 40.",
+        "07A3FD": "Clear acceleration. The speed word retains the last value."
+      }
+    },
+    {
+      "at": "07A401",
+      "count": 8,
+      "m": 8,
+      "x": 8,
+      "role": "A shared countdown distinguishes windup and recovery.",
+      "notes": {
+        "07A401": "Decrement even on the last held update.",
+        "07A403": "Nonzero returns immediately.",
+        "07A407": "Zero latch ends windup without movement until the next visit.",
+        "07A40B": "Read the pre-dive speed at recovery expiry.",
+        "07A40D": "Restore it.",
+        "07A40F": "Reverse it for ascent without moving on the expiry visit."
+      }
+    },
+    {
+      "at": "07A412",
+      "count": 2,
+      "m": 16,
+      "x": 8,
+      "role": "Normalize the dive return.",
+      "notes": {
+        "07A412": "Force M8 after paths arriving with either byte or word A."
+      }
+    },
+    {
+      "at": "07A415",
+      "count": 20,
+      "m": 8,
+      "x": 8,
+      "role": "Ascent is unaccelerated.",
+      "notes": {
+        "07A415": "Move at the restored reversed speed.",
+        "07A419": "Probe after motion.",
+        "07A421": "Ceiling contact turns immediately.",
+        "07A423": "Otherwise test support 32 pixels above.",
+        "07A430": "Reverse vertical speed.",
+        "07A434": "Clear the recovery latch.",
+        "07A43C": "Wait 16 before the next descent."
+      }
+    },
+    {
+      "at": "07A441",
+      "count": 5,
+      "m": 8,
+      "x": 8,
+      "role": "Held reaction action.",
+      "notes": {
+        "07A443": "A live timer skips the health write.",
+        "07A447": "Set one only after expiry."
+      }
+    },
+    {
+      "at": "07A44B",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Count the remaining reaction hold.",
+      "notes": {
+        "07A44B": "Decrement by one."
+      }
+    },
+    {
+      "at": "07A44E",
+      "count": 5,
+      "m": 8,
+      "x": 8,
+      "role": "Retirement action is separate from the movement table.",
+      "notes": {
+        "07A452": "A nonzero substate bypasses initialization.",
+        "07A454": "Advance on first entry."
+      }
+    },
+    {
+      "at": "07A489",
+      "count": 6,
+      "m": 8,
+      "x": 8,
+      "role": "Upward support probe.",
+      "notes": {
+        "07A48D": "Save integer Y.",
+        "07A48F": "Subtract 32 and join the shared wall probe."
+      }
+    },
+    {
+      "at": "07A494",
+      "count": 15,
+      "m": 8,
+      "x": 8,
+      "role": "Downward support probe saves both integer words.",
+      "notes": {
+        "07A498": "Preserve original Y.",
+        "07A49A": "Probe 32 pixels below.",
+        "07A4A1": "Preserve integer X.",
+        "07A4A7": "A set orientation bit uses the opposite side.",
+        "07A4AC": "Move the test position eight pixels right."
+      }
+    },
+    {
+      "at": "07A4B1",
+      "count": 15,
+      "m": 16,
+      "x": 8,
+      "role": "Offset left or rejoin the right branch, then restore position.",
+      "notes": {
+        "07A4B4": "Move eight pixels left.",
+        "07A4B9": "Run the same collision helper with word A here.",
+        "07A4BE": "Restore integer X.",
+        "07A4C1": "Restore integer Y.",
+        "07A4C7": "Bit 7 selects the left-wall test.",
+        "07A4CB": "Test bit 0 for the right wall.",
+        "07A4CD": "Return with Z from BIT."
+      }
+    },
+    {
+      "at": "07A4CF",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Return the left support test.",
+      "notes": {
+        "07A4D1": "Bit 1 selects the left wall.",
+        "07A4D3": "RTS preserves Z from either BIT."
+      }
+    },
+    {
+      "at": "07A4D4",
+      "count": 12,
+      "m": 16,
+      "x": 8,
+      "role": "Start ascent from the saved cruise speed.",
+      "notes": {
+        "07A4D4": "Preserve the caller's width. Other callers can enter in byte mode.",
+        "07A4DD": "Negate the word.",
+        "07A4E7": "Set action 6.",
+        "07A4E9": "Restore entry status."
+      }
+    },
+    {
+      "at": "07A4EA",
+      "count": 1,
+      "m": 16,
+      "x": 8,
+      "role": "Return to the recovering dive.",
+      "notes": {
+        "07A4EA": "No additional movement here."
+      }
+    },
+    {
+      "at": "02DA99",
+      "count": 15,
+      "m": 8,
+      "x": 8,
+      "role": "Horizontal admission check uses caller Y as the radius.",
+      "notes": {
+        "02DAA4": "Store twice the byte radius.",
+        "02DAAB": "Subtract the actor's integer X from player X.",
+        "02DAAE": "Bias by the radius.",
+        "02DAB4": "Carry set excludes the high endpoint and out-of-range negative differences."
+      }
+    },
+    {
+      "at": "02DAB8",
+      "count": 15,
+      "m": 8,
+      "x": 8,
+      "role": "Vertical counterpart with the same half-open interval.",
+      "notes": {
+        "02DAC3": "Save two radii as a word.",
+        "02DACA": "Subtract actor Y from player Y.",
+        "02DAD3": "Out of range selects the carry-set return.",
+        "02DAD5": "Restore P before returning success."
+      }
+    },
+    {
+      "at": "02DAD6",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Report a point inside the interval.",
+      "notes": {
+        "02DAD6": "Return carry clear."
+      }
+    },
+    {
+      "at": "02DAD8",
+      "count": 1,
+      "m": 16,
+      "x": 8,
+      "role": "Restore P for an excluded point.",
+      "notes": {
+        "02DAD8": "The next instruction explicitly sets carry."
+      }
+    },
+    {
+      "at": "02DAD9",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Report a point outside the interval.",
+      "notes": {
+        "02DAD9": "Return carry set."
+      }
+    },
+    {
+      "at": "07BC3A",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "ID $15 main dispatch.",
+      "notes": {
+        "07BC3A": "Load the mode with the actor loop's byte index width.",
+        "07BC3C": "Seven near words. Offset 2 selects $BE02 and $0C selects $BEE2.",
+        "07BC3F": "Return long to the bridge."
+      }
+    },
+    {
+      "at": "07BC4E",
+      "count": 5,
+      "m": 8,
+      "x": 8,
+      "role": "Mode 4 switches to the second family of actions.",
+      "notes": {
+        "07BC50": "Select mode $0C.",
+        "07BC54": "Clear the two short selectors."
+      }
+    },
+    {
+      "at": "07BC57",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Modes 6, 8 and $0A alias this path.",
+      "notes": {
+        "07BC59": "Restore mode 2."
+      }
+    },
+    {
+      "at": "07BC5C",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Initialization uses a separate table.",
+      "notes": {
+        "07BC5E": "Three setup entries indexed by +$02."
+      }
+    },
+    {
+      "at": "07BC67",
+      "count": 5,
+      "m": 8,
+      "x": 8,
+      "role": "Initial stage check.",
+      "notes": {
+        "07BC67": "Compare the stage to $0C.",
+        "07BC6B": "Equality skips the bit check.",
+        "07BC70": "A clear bit 6 also takes the regular path.",
+        "07BC72": "Otherwise select the termination sequence."
+      }
+    },
+    {
+      "at": "07BC75",
+      "count": 15,
+      "m": 8,
+      "x": 8,
+      "role": "Prepare setup phase 2.",
+      "notes": {
+        "07BC77": "Save 2 in the setup selector.",
+        "07BC8F": "Repeat the stage check.",
+        "07BC93": "Stage $0C returns directly."
+      }
+    },
+    {
+      "at": "07BC9F",
+      "count": 48,
+      "m": 8,
+      "x": 8,
+      "role": "Establish position, collision and acceleration before the entrance sequence.",
+      "notes": {
+        "07BCA2": "Nonzero $0040 defers setup.",
+        "07BCAC": "Select setup phase 4.",
+        "07BCAE": "Start its nested selector at zero.",
+        "07BCD4": "Stage $0C uses a different horizontal offset.",
+        "07BCF0": "Zero both speed words.",
+        "07BCF7": "Store descriptor $C023.",
+        "07BCFA": "Publish the actor's direct-page address.",
+        "07BD01": "Seed the vertical decrement with $40.",
+        "07BD0B": "Seed the timer with 20."
+      }
+    },
+    {
+      "at": "07BD0D",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "Dispatch an entrance sequence separate from the two accelerating paths.",
+      "notes": {
+        "07BD0F": "Use the nested +$03 selector.",
+        "07BD12": "Submit after the local action."
+      }
+    },
+    {
+      "at": "07BD27",
+      "count": 7,
+      "m": 8,
+      "x": 8,
+      "role": "Seed a constant entrance velocity.",
+      "notes": {
+        "07BD29": "Set nested phase 2.",
+        "07BD30": "Store $FE00, two pixels downward."
+      }
+    },
+    {
+      "at": "07BD35",
+      "count": 18,
+      "m": 8,
+      "x": 8,
+      "role": "Entrance uses the direct integrator despite the nonzero +$1E.",
+      "notes": {
+        "07BD35": "Skip the acceleration prologue.",
+        "07BD39": "Probe after movement.",
+        "07BD41": "Floor bit clear bypasses landing.",
+        "07BD45": "Wait for timer zero before accepting it.",
+        "07BD53": "Advance to offset 8.",
+        "07BD57": "Clamp an underflowing timer by incrementing back."
+      }
+    },
+    {
+      "at": "07BD60",
+      "count": 8,
+      "m": 8,
+      "x": 8,
+      "role": "Alternate entrance phase 4.",
+      "notes": {
+        "07BD62": "Nonnegative animation flags delay the change.",
+        "07BD6C": "Select phase 6."
+      }
+    },
+    {
+      "at": "07BD73",
+      "count": 10,
+      "m": 8,
+      "x": 8,
+      "role": "Alternate phase 6.",
+      "notes": {
+        "07BD75": "Wait for the sign bit.",
+        "07BD79": "Select phase 8.",
+        "07BD83": "Set a 20-count hold."
+      }
+    },
+    {
+      "at": "07BD8A",
+      "count": 9,
+      "m": 8,
+      "x": 8,
+      "role": "First timed entrance hold.",
+      "notes": {
+        "07BD8C": "Continue until zero.",
+        "07BD90": "Select $0A.",
+        "07BD9A": "Load 60."
+      }
+    },
+    {
+      "at": "07BD9D",
+      "count": 7,
+      "m": 8,
+      "x": 8,
+      "role": "Second entrance hold.",
+      "notes": {
+        "07BD9F": "Wait until zero.",
+        "07BDA3": "Select $0C."
+      }
+    },
+    {
+      "at": "07BDAC",
+      "count": 8,
+      "m": 8,
+      "x": 8,
+      "role": "Wait for animation bit 6.",
+      "notes": {
+        "07BDAE": "Bit clear skips the transition.",
+        "07BDB2": "Select $0E.",
+        "07BDB6": "Set the two-count interval."
+      }
+    },
+    {
+      "at": "07BDBD",
+      "count": 14,
+      "m": 8,
+      "x": 8,
+      "role": "Increase the low seven health bits on timer expiry.",
+      "notes": {
+        "07BDBF": "Nonzero returns.",
+        "07BDC3": "Reload two.",
+        "07BDCB": "Raw health 32 triggers activation.",
+        "07BDD0": "Set bit 7 alongside the incremented value."
+      }
+    },
+    {
+      "at": "07BDD9",
+      "count": 16,
+      "m": 8,
+      "x": 8,
+      "role": "Enter main mode 2 with both local selectors reset.",
+      "notes": {
+        "07BDDB": "Store mode 2.",
+        "07BDDD": "Offset zero in the next secondary directory returns immediately.",
+        "07BDDF": "Reset +$03.",
+        "07BDFF": "Store the camera's integer X plus 16."
+      }
+    },
+    {
+      "at": "07BE02",
+      "count": 24,
+      "m": 8,
+      "x": 8,
+      "role": "Main mode 2 selects the action before processing the hit result.",
+      "notes": {
+        "07BE02": "Test player health.",
+        "07BE0C": "A +$02 value of 2 is required for the jump sequence.",
+        "07BE20": "A zero result skips hit processing.",
+        "07BE31": "Zero low health bits select mode $0C.",
+        "07BE35": "Otherwise set a 60-count timer."
+      }
+    },
+    {
+      "at": "07BE3F",
+      "count": 14,
+      "m": 8,
+      "x": 8,
+      "role": "Reset both action directories on mode change.",
+      "notes": {
+        "07BE4A": "Set mode $0C.",
+        "07BE4C": "Reset +$02.",
+        "07BE4E": "Reset +$03.",
+        "07BE50": "Clear +$3C.",
+        "07BE52": "Clear +$3D."
+      }
+    },
+    {
+      "at": "07BE62",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Inactive mode-2 action.",
+      "notes": {
+        "07BE62": "Offset zero returns directly."
+      }
+    },
+    {
+      "at": "07BE63",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Dispatch the three jump phases.",
+      "notes": {
+        "07BE65": "Offsets 0, 2 and 4 select launch, motion and animation completion."
+      }
+    },
+    {
+      "at": "07BE6E",
+      "count": 23,
+      "m": 8,
+      "x": 8,
+      "role": "Launch seeds both speeds then immediately falls through to the first update.",
+      "notes": {
+        "07BE70": "Select offset 2 for later updates.",
+        "07BE7C": "Compare integer X with player X by subtraction.",
+        "07BE7F": "N clear leaves facing bit 6 clear.",
+        "07BE84": "Set that bit when the result is negative.",
+        "07BE89": "Word BIT at +$10 tests +$11 bit 6 through V.",
+        "07BE90": "Store $0100 or $FF00 for horizontal speed.",
+        "07BE95": "Start upward speed at $0221.",
+        "07BE9A": "Install descriptor $C023.",
+        "07BEA0": "Select animation $0A."
+      }
+    },
+    {
+      "at": "07BEA4",
+      "count": 12,
+      "m": 8,
+      "x": 8,
+      "role": "First ID $15 caller refreshes acceleration every visit.",
+      "notes": {
+        "07BEA6": "Set +$1E to 64 subpixels per update squared.",
+        "07BEA8": "Update velocity before movement. With no interruptions, upward speed runs $01E1 on step 1, $0021 on 8 and $FFE1 on 9.",
+        "07BEAC": "Probe after the new position is stored.",
+        "07BEB4": "No floor leads to the side test.",
+        "07BEB8": "Zero both vertical speed bytes on floor contact.",
+        "07BEBC": "Select phase 4.",
+        "07BEBE": "Skip the side test even if floor and wall coincided."
+      }
+    },
+    {
+      "at": "07BEC0",
+      "count": 7,
+      "m": 8,
+      "x": 8,
+      "role": "Side response when the floor was absent.",
+      "notes": {
+        "07BEC4": "Neither side bit set skips the stop.",
+        "07BEC8": "Finish clearing horizontal speed.",
+        "07BECA": "Advance animation after either response."
+      }
+    },
+    {
+      "at": "07BECF",
+      "count": 8,
+      "m": 8,
+      "x": 8,
+      "role": "Wait for the landing animation.",
+      "notes": {
+        "07BED1": "A nonnegative flag keeps advancing.",
+        "07BED3": "Clear the parent selector.",
+        "07BED5": "Clear the nested selector.",
+        "07BED9": "Select animation 9."
+      }
+    },
+    {
+      "at": "07BEE2",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Mode $0C dispatch uses +$3C independently of +$02.",
+      "notes": {
+        "07BEE4": "Offset 6 selects the additional nested table.",
+        "07BEE7": "Return to the main dispatcher."
+      }
+    },
+    {
+      "at": "07BEF0",
+      "count": 10,
+      "m": 8,
+      "x": 8,
+      "role": "First mode-$0C action.",
+      "notes": {
+        "07BEF2": "Reset +$3D.",
+        "07BEFF": "Set +$3C to 2."
+      }
+    },
+    {
+      "at": "07BF08",
+      "count": 5,
+      "m": 8,
+      "x": 8,
+      "role": "Second action checks a signed flag.",
+      "notes": {
+        "07BF0A": "Negative +$34 enters the next action.",
+        "07BF0C": "Otherwise call the shared state service.",
+        "07BF10": "Advance animation."
+      }
+    },
+    {
+      "at": "07BF15",
+      "count": 9,
+      "m": 8,
+      "x": 8,
+      "role": "Stage-dependent cleanup.",
+      "notes": {
+        "07BF17": "Store offset 4.",
+        "07BF19": "Compare stage ID with $0C.",
+        "07BF1D": "Equality takes the special stage path.",
+        "07BF24": "Increment global scene status on the ordinary path.",
+        "07BF27": "Release the record."
+      }
+    },
+    {
+      "at": "07BF2C",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "Additional stage-$0C side effects.",
+      "notes": {
+        "07BF32": "Set bit 0.",
+        "07BF35": "Rejoin record cleanup."
+      }
+    },
+    {
+      "at": "07BF37",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Additional seven-word state table.",
+      "notes": {
+        "07BF39": "The two-byte entry at offset 4 leads directly to the second movement call path."
+      }
+    },
+    {
+      "at": "07BF4A",
+      "count": 16,
+      "m": 8,
+      "x": 8,
+      "role": "Initialize the second sequence, then fall through to the gate.",
+      "notes": {
+        "07BF4C": "Select phase 2.",
+        "07BF5C": "Negate horizontal velocity.",
+        "07BF5E": "Zero vertical velocity.",
+        "07BF62": "Reset the adjacent horizontal byte.",
+        "07BF66": "Set +$1E to $40 once rather than on every movement call."
+      }
+    },
+    {
+      "at": "07BF6D",
+      "count": 7,
+      "m": 8,
+      "x": 8,
+      "role": "Gate motion on the low selector.",
+      "notes": {
+        "07BF6F": "A zero +$02 defers the first move.",
+        "07BF73": "Otherwise select phase 4.",
+        "07BF7A": "Continue to motion on this visit."
+      }
+    },
+    {
+      "at": "07BF7C",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Deferred path.",
+      "notes": {
+        "07BF7C": "Invoke the shared state service without applying this movement helper."
+      }
+    },
+    {
+      "at": "07BF81",
+      "count": 15,
+      "m": 8,
+      "x": 8,
+      "role": "Second ID $15 caller uses the stored acceleration.",
+      "notes": {
+        "07BF83": "Set +$2F to $FF before the probe to suppress the floor reach extension.",
+        "07BF85": "Apply the stored decrement. From zero and $40 the first displacement is 64 subpixels downward.",
+        "07BF89": "Check the new position.",
+        "07BF91": "With no floor, go directly to side handling.",
+        "07BF95": "A floor clears vertical speed.",
+        "07BF99": "Set offset 6.",
+        "07BF9D": "Select animation 0.",
+        "07BFA3": "Set a 30-update timer and continue into the side test."
+      }
+    },
+    {
+      "at": "07BFA5",
+      "count": 8,
+      "m": 8,
+      "x": 8,
+      "role": "Both ground outcomes test the side bits here.",
+      "notes": {
+        "07BFA9": "Skip a horizontal stop if both bits are clear.",
+        "07BFAD": "Finish clearing horizontal velocity, including on simultaneous floor contact.",
+        "07BFAF": "Advance animation.",
+        "07BFB3": "Submit the result."
+      }
+    },
+    {
+      "at": "07BFB8",
+      "count": 9,
+      "m": 8,
+      "x": 8,
+      "role": "Decrement the 30-update landing timer.",
+      "notes": {
+        "07BFBA": "A nonzero count only submits.",
+        "07BFBE": "Zero selects offset 8."
+      }
+    },
+    {
+      "at": "07BFCD",
+      "count": 20,
+      "m": 8,
+      "x": 8,
+      "role": "Wait for animation completion then prepare constant motion.",
+      "notes": {
+        "07BFCF": "A clear sign skips setup.",
+        "07BFD3": "Select offset $0A.",
+        "07BFDD": "Clear vertical speed.",
+        "07BFE9": "Store horizontal speed plus or minus 16.",
+        "07BFEF": "Wait 60 updates."
+      }
+    },
+    {
+      "at": "07BFFC",
+      "count": 10,
+      "m": 8,
+      "x": 8,
+      "role": "Constant motion deliberately skips acceleration.",
+      "notes": {
+        "07BFFE": "A nonzero count bypasses the animation change only.",
+        "07C008": "Enter offset $0C.",
+        "07C00A": "Move with unchanged speed even on timer expiry."
+      }
+    },
+    {
+      "at": "07C017",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Final nested action tests the sign again.",
+      "notes": {
+        "07C019": "Nonnegative continues movement.",
+        "07C01B": "A negative value rejoins stage cleanup."
+      }
+    },
+    {
+      "at": "07C01E",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "Continue with no acceleration.",
+      "notes": {
+        "07C022": "Apply both existing speeds directly."
+      }
+    },
+    {
+      "at": "04D8CF",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Stage check used by both initialization and cleanup.",
+      "notes": {
+        "04D8D2": "Z reports whether the stage is $0C."
+      }
+    },
+    {
+      "at": "04D8D5",
+      "count": 6,
+      "m": 8,
+      "x": 8,
+      "role": "Neighboring health gate used before mode-2 dispatch.",
+      "notes": {
+        "04D8D8": "Ignore bit 7.",
+        "04D8DA": "Nonzero skips the local marker.",
+        "04D8DE": "Set +$30 on zero low health bits."
+      }
+    },
+    {
+      "at": "04C0F7",
+      "count": 17,
+      "m": 8,
+      "x": 8,
+      "role": "Contact service used before or after motion.",
+      "notes": {
+        "04C0F7": "Save caller widths. The offset support probe enters with M16, the three primary checks with M8.",
+        "04C0FD": "No descriptor means no contact refresh.",
+        "04C100": "Keep actor D in X.",
+        "04C104": "Switch D to zero.",
+        "04C10C": "Clear only the contact byte, preserving +$2C.",
+        "04C10E": "Process horizontal displacement first.",
+        "04C111": "Then inspect vertical displacement.",
+        "04C114": "Restore the actor D.",
+        "04C115": "Restore P."
+      }
+    },
+    {
+      "at": "04C116",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Return with contacts in memory.",
+      "notes": {
+        "04C116": "Callers inspect +$2B explicitly."
+      }
+    },
+    {
+      "at": "04C1E5",
+      "count": 7,
+      "m": 16,
+      "x": 16,
+      "role": "Horizontal contact gate.",
+      "notes": {
+        "04C1EA": "Subtract the previous integer X.",
+        "04C1F0": "No integer displacement skips the side pass."
+      }
+    },
+    {
+      "at": "04C117",
+      "count": 4,
+      "m": 16,
+      "x": 16,
+      "role": "Stationary vertical fallback.",
+      "notes": {
+        "04C119": "A zero scratch word selects the lower probe."
+      }
+    },
+    {
+      "at": "04C11E",
+      "count": 4,
+      "m": 16,
+      "x": 16,
+      "role": "Choose a direction from speed if integer Y did not change.",
+      "notes": {
+        "04C120": "Zero speed uses the fallback.",
+        "04C122": "Positive speed checks above.",
+        "04C124": "Negative speed checks below."
+      }
+    },
+    {
+      "at": "04C126",
+      "count": 4,
+      "m": 16,
+      "x": 16,
+      "role": "Vertical gate tests current versus previous integer Y.",
+      "notes": {
+        "04C12A": "Equality consults speed.",
+        "04C12C": "Test N clear after CMP to select the lower probe."
+      }
+    },
+    {
+      "at": "04C17B",
+      "count": 24,
+      "m": 16,
+      "x": 16,
+      "role": "Prepare the first lower probe.",
+      "notes": {
+        "04C17D": "Default extra reach is four.",
+        "04C183": "A nonzero global permits six.",
+        "04C18A": "A zero actor override retains this default.",
+        "04C18C": "Nonzero +$2F forces zero extra reach.",
+        "04C192": "Save the probe mode with its high bit set.",
+        "04C19A": "Add the descriptor's lower extent.",
+        "04C1AB": "Test terrain.",
+        "04C1AE": "A hit skips further probes."
+      }
+    },
+    {
+      "at": "04C4F7",
+      "count": 24,
+      "m": 8,
+      "x": 16,
+      "role": "Apply reach when sampling the floor.",
+      "notes": {
+        "04C4FC": "Keep the low seven reach bits.",
+        "04C4FF": "Add the probe offset.",
+        "04C503": "Look up the terrain.",
+        "04C517": "Restore the unexpanded offset.",
+        "04C51F": "Clear floor bit 2 before classifying the hit."
+      }
+    }
+  ],
+  "fields": [
+    {
+      "base": "Actor",
+      "offset": "+$01",
+      "size": 1,
+      "meaning": "Main byte displacement. ID $15 uses 2 and $0C for its two action directories.",
+      "refs": [
+        "07BC3A",
+        "07BDDB",
+        "07BE4A"
+      ]
+    },
+    {
+      "base": "Actor",
+      "offset": "+$02",
+      "size": 1,
+      "meaning": "Secondary selector. Caterkiller offset 4 dives. ID $15 mode 2 needs offset 2 for its nested jump.",
+      "refs": [
+        "07A317",
+        "07A392",
+        "07BE0A",
+        "07BF6D"
+      ]
+    },
+    {
+      "base": "Actor $15",
+      "offset": "+$03",
+      "size": 1,
+      "meaning": "Nested jump phase. Offsets 0, 2 and 4 select launch, flight and landing.",
+      "refs": [
+        "07BE63",
+        "07BE70",
+        "07BEBC"
+      ]
+    },
+    {
+      "base": "Actor",
+      "offset": "+$04",
+      "size": 3,
+      "meaning": "X as fraction then two integer bytes. Add signed +$1A with sign extension and carry.",
+      "refs": [
+        "02D791",
+        "02D795",
+        "02D7A0",
+        "02D7A2"
+      ]
+    },
+    {
+      "base": "Actor",
+      "offset": "+$07",
+      "size": 3,
+      "meaning": "Y as fraction then two integer bytes. Subtract signed +$1C with sign extension and borrow.",
+      "refs": [
+        "02D7A7",
+        "02D7AB",
+        "02D7BB",
+        "02D7BE"
+      ]
+    },
+    {
+      "base": "Actor",
+      "offset": "+$0A",
+      "size": 1,
+      "meaning": "Family-local actor ID. Table stride two.",
+      "refs": [
+        "00DD20",
+        "00DD24"
+      ]
+    },
+    {
+      "base": "Actor",
+      "offset": "+$1A",
+      "size": 2,
+      "meaning": "Signed horizontal subpixels per update, unchanged by the acceleration prologue.",
+      "refs": [
+        "02D793",
+        "07BE90",
+        "07BEC6",
+        "07BFAB"
+      ]
+    },
+    {
+      "base": "Actor",
+      "offset": "+$1C",
+      "size": 2,
+      "meaning": "Upward-positive signed velocity in 1/256 pixel units. Decrement before integration. No clamp in the service.",
+      "refs": [
+        "02D775",
+        "02D77B",
+        "02D7A9",
+        "07A3EA",
+        "07BE95"
+      ]
+    },
+    {
+      "base": "Actor",
+      "offset": "+$1E",
+      "size": 1,
+      "meaning": "Unsigned vertical acceleration for $D76C. Five for Caterkiller and 64 on the two ID $15 setup paths.",
+      "refs": [
+        "02D770",
+        "02D772",
+        "07A38A",
+        "07BEA6",
+        "07BF66"
+      ]
+    },
+    {
+      "base": "Actor",
+      "offset": "+$1F",
+      "size": 1,
+      "meaning": "Excluded from the $D76C word load by masking. Caterkiller uses it for its tread. The signed variant uses it as X acceleration.",
+      "refs": [
+        "02D772",
+        "02D7DC",
+        "07A38E",
+        "07A3E6"
+      ]
+    },
+    {
+      "base": "Actor",
+      "offset": "+$20",
+      "size": 2,
+      "meaning": "Near collision descriptor in DB. A zero pointer bypasses refresh.",
+      "refs": [
+        "07A2EF",
+        "07BE9A",
+        "04C0FB"
+      ]
+    },
+    {
+      "base": "Actor",
+      "offset": "+$22",
+      "size": 4,
+      "meaning": "Previous integer X then Y, captured in the ordinary actor pass.",
+      "refs": [
+        "00DD14",
+        "00DD18",
+        "04C1EA",
+        "04C128"
+      ]
+    },
+    {
+      "base": "Actor",
+      "offset": "+$2B",
+      "size": 1,
+      "meaning": "Bits 0 and 1 for side contact, 2 for floor and 3 for ceiling. Ground takes priority only in the first ID $15 path.",
+      "refs": [
+        "07A3D9",
+        "07A41F",
+        "07BEB2",
+        "07BEC2",
+        "07BF8F",
+        "07BFA7"
+      ]
+    },
+    {
+      "base": "Actor $15",
+      "offset": "+$2F",
+      "size": 1,
+      "meaning": "A nonzero value suppresses additional floor reach.",
+      "refs": [
+        "07BF83",
+        "04C188",
+        "04C18C"
+      ]
+    },
+    {
+      "base": "Caterkiller",
+      "offset": "+$37",
+      "size": 1,
+      "meaning": "Latch distinguishing recovery from the initial windup.",
+      "refs": [
+        "07A2C3",
+        "07A3F7",
+        "07A405",
+        "07A434"
+      ]
+    },
+    {
+      "base": "Caterkiller",
+      "offset": "+$38",
+      "size": 1,
+      "meaning": "Two 40-update holds on the dive path, with different expiry behavior.",
+      "refs": [
+        "07A386",
+        "07A3D1",
+        "07A3FB",
+        "07A401"
+      ]
+    },
+    {
+      "base": "Caterkiller",
+      "offset": "+$3B",
+      "size": 2,
+      "meaning": "Saved cruise speed restored before sign reversal.",
+      "refs": [
+        "07A37E",
+        "07A40B",
+        "07A40D"
+      ]
+    },
+    {
+      "base": "Actor $15",
+      "offset": "+$3A",
+      "size": 1,
+      "meaning": "Landing countdown 30 and subsequent motion countdown 60.",
+      "refs": [
+        "07BFA3",
+        "07BFB8",
+        "07BFEF",
+        "07BFFC"
+      ]
+    },
+    {
+      "base": "Actor $15",
+      "offset": "+$3C",
+      "size": 1,
+      "meaning": "Mode-$0C selector. Offset 6 accesses the secondary sequence.",
+      "refs": [
+        "07BEE2",
+        "07BEFF",
+        "07BF17"
+      ]
+    },
+    {
+      "base": "Actor $15",
+      "offset": "+$3D",
+      "size": 1,
+      "meaning": "Seven two-byte entries. Offset 4 integrates with the stored acceleration.",
+      "refs": [
+        "07BF37",
+        "07BF73",
+        "07BF99"
+      ]
+    },
+    {
+      "base": "DB scratch",
+      "offset": "$0000",
+      "size": 1,
+      "meaning": "Sign extension of the new Y velocity, zero or $FF. Absolute addressing leaves the active actor byte intact.",
+      "refs": [
+        "02D7AF",
+        "02D7B6",
+        "02D7BB"
+      ]
+    }
+  ],
+  "pointers": [
+    {
+      "at": "07A2AB",
+      "width": 2,
+      "bank": "07",
+      "target": "07A2B7",
+      "use": "07A2A7",
+      "meaning": "Offset $00. Establish the initial descending speed and collision record."
+    },
+    {
+      "at": "07A2AD",
+      "width": 2,
+      "bank": "07",
+      "target": "07A313",
+      "use": "07A2A7",
+      "meaning": "Offset $02. Select one of five actions."
+    },
+    {
+      "at": "07A2AF",
+      "width": 2,
+      "bank": "07",
+      "target": "07A44E",
+      "use": "07A2A7",
+      "meaning": "Offset $04. Retirement action is separate from the movement table."
+    },
+    {
+      "at": "07A2B1",
+      "width": 2,
+      "bank": "07",
+      "target": "07A2FB",
+      "use": "07A2A7",
+      "meaning": "Offset $06. Alternate main state checks a sign and timer."
+    },
+    {
+      "at": "07A2B3",
+      "width": 2,
+      "bank": "07",
+      "target": "07A308",
+      "use": "07A2A7",
+      "meaning": "Offset $08. Rejoin mode 2."
+    },
+    {
+      "at": "07A2B5",
+      "width": 2,
+      "bank": "07",
+      "target": "07A30E",
+      "use": "07A2A7",
+      "meaning": "Offset $0A. Delegate main mode $0A."
+    },
+    {
+      "at": "07A350",
+      "width": 2,
+      "bank": "07",
+      "target": "07A35A",
+      "use": "07A319",
+      "meaning": "Offset $00. Wait before normal descent."
+    },
+    {
+      "at": "07A352",
+      "width": 2,
+      "bank": "07",
+      "target": "07A3C3",
+      "use": "07A319",
+      "meaning": "Offset $02. Volley countdown."
+    },
+    {
+      "at": "07A354",
+      "width": 2,
+      "bank": "07",
+      "target": "07A3CF",
+      "use": "07A319",
+      "meaning": "Offset $04. Dive checks terrain before applying the unsigned acceleration."
+    },
+    {
+      "at": "07A356",
+      "width": 2,
+      "bank": "07",
+      "target": "07A415",
+      "use": "07A319",
+      "meaning": "Offset $06. Ascent is unaccelerated."
+    },
+    {
+      "at": "07A358",
+      "width": 2,
+      "bank": "07",
+      "target": "07A441",
+      "use": "07A319",
+      "meaning": "Offset $08. Held reaction action."
+    },
+    {
+      "at": "07BC40",
+      "width": 2,
+      "bank": "07",
+      "target": "07BC5C",
+      "use": "07BC3C",
+      "meaning": "Offset $00. Initialization uses a separate table."
+    },
+    {
+      "at": "07BC42",
+      "width": 2,
+      "bank": "07",
+      "target": "07BE02",
+      "use": "07BC3C",
+      "meaning": "Offset $02. Main mode 2 selects the action before processing the hit result."
+    },
+    {
+      "at": "07BC44",
+      "width": 2,
+      "bank": "07",
+      "target": "07BC4E",
+      "use": "07BC3C",
+      "meaning": "Offset $04. Mode 4 switches to the second family of actions."
+    },
+    {
+      "at": "07BC46",
+      "width": 2,
+      "bank": "07",
+      "target": "07BC57",
+      "use": "07BC3C",
+      "meaning": "Offset $06. Modes 6, 8 and $0A alias this path."
+    },
+    {
+      "at": "07BC48",
+      "width": 2,
+      "bank": "07",
+      "target": "07BC57",
+      "use": "07BC3C",
+      "meaning": "Offset $08. Modes 6, 8 and $0A alias this path."
+    },
+    {
+      "at": "07BC4A",
+      "width": 2,
+      "bank": "07",
+      "target": "07BC57",
+      "use": "07BC3C",
+      "meaning": "Offset $0A. Modes 6, 8 and $0A alias this path."
+    },
+    {
+      "at": "07BC4C",
+      "width": 2,
+      "bank": "07",
+      "target": "07BEE2",
+      "use": "07BC3C",
+      "meaning": "Offset $0C. Mode $0C dispatch uses +$3C independently of +$02."
+    },
+    {
+      "at": "07BC61",
+      "width": 2,
+      "bank": "07",
+      "target": "07BC67",
+      "use": "07BC5E",
+      "meaning": "Offset $00. Initial stage check."
+    },
+    {
+      "at": "07BC63",
+      "width": 2,
+      "bank": "07",
+      "target": "07BC9F",
+      "use": "07BC5E",
+      "meaning": "Offset $02. Establish position, collision and acceleration before the entrance sequence."
+    },
+    {
+      "at": "07BC65",
+      "width": 2,
+      "bank": "07",
+      "target": "07BD0D",
+      "use": "07BC5E",
+      "meaning": "Offset $04. Dispatch an entrance sequence separate from the two accelerating paths."
+    },
+    {
+      "at": "07BD17",
+      "width": 2,
+      "bank": "07",
+      "target": "07BD27",
+      "use": "07BD0F",
+      "meaning": "Offset $00. Seed a constant entrance velocity."
+    },
+    {
+      "at": "07BD19",
+      "width": 2,
+      "bank": "07",
+      "target": "07BD35",
+      "use": "07BD0F",
+      "meaning": "Offset $02. Entrance uses the direct integrator despite the nonzero +$1E."
+    },
+    {
+      "at": "07BD1B",
+      "width": 2,
+      "bank": "07",
+      "target": "07BD60",
+      "use": "07BD0F",
+      "meaning": "Offset $04. Alternate entrance phase 4."
+    },
+    {
+      "at": "07BD1D",
+      "width": 2,
+      "bank": "07",
+      "target": "07BD73",
+      "use": "07BD0F",
+      "meaning": "Offset $06. Alternate phase 6."
+    },
+    {
+      "at": "07BD1F",
+      "width": 2,
+      "bank": "07",
+      "target": "07BD8A",
+      "use": "07BD0F",
+      "meaning": "Offset $08. First timed entrance hold."
+    },
+    {
+      "at": "07BD21",
+      "width": 2,
+      "bank": "07",
+      "target": "07BD9D",
+      "use": "07BD0F",
+      "meaning": "Offset $0A. Second entrance hold."
+    },
+    {
+      "at": "07BD23",
+      "width": 2,
+      "bank": "07",
+      "target": "07BDAC",
+      "use": "07BD0F",
+      "meaning": "Offset $0C. Wait for animation bit 6."
+    },
+    {
+      "at": "07BD25",
+      "width": 2,
+      "bank": "07",
+      "target": "07BDBD",
+      "use": "07BD0F",
+      "meaning": "Offset $0E. Increase the low seven health bits on timer expiry."
+    },
+    {
+      "at": "07BE5E",
+      "width": 2,
+      "bank": "07",
+      "target": "07BE62",
+      "use": "07BE0C",
+      "meaning": "Offset $00. Inactive mode-2 action."
+    },
+    {
+      "at": "07BE60",
+      "width": 2,
+      "bank": "07",
+      "target": "07BE63",
+      "use": "07BE0C",
+      "meaning": "Offset $02. Dispatch the three jump phases."
+    },
+    {
+      "at": "07BE68",
+      "width": 2,
+      "bank": "07",
+      "target": "07BE6E",
+      "use": "07BE65",
+      "meaning": "Offset $00. Launch seeds both speeds then immediately falls through to the first update."
+    },
+    {
+      "at": "07BE6A",
+      "width": 2,
+      "bank": "07",
+      "target": "07BEA4",
+      "use": "07BE65",
+      "meaning": "Offset $02. First ID $15 caller refreshes acceleration every visit."
+    },
+    {
+      "at": "07BE6C",
+      "width": 2,
+      "bank": "07",
+      "target": "07BECF",
+      "use": "07BE65",
+      "meaning": "Offset $04. Wait for the landing animation."
+    },
+    {
+      "at": "07BEE8",
+      "width": 2,
+      "bank": "07",
+      "target": "07BEF0",
+      "use": "07BEE4",
+      "meaning": "Offset $00. First mode-$0C action."
+    },
+    {
+      "at": "07BEEA",
+      "width": 2,
+      "bank": "07",
+      "target": "07BF08",
+      "use": "07BEE4",
+      "meaning": "Offset $02. Second action checks a signed flag."
+    },
+    {
+      "at": "07BEEC",
+      "width": 2,
+      "bank": "07",
+      "target": "07BF19",
+      "use": "07BEE4",
+      "meaning": "Offset $04. Compare stage ID with $0C."
+    },
+    {
+      "at": "07BEEE",
+      "width": 2,
+      "bank": "07",
+      "target": "07BF37",
+      "use": "07BEE4",
+      "meaning": "Offset $06. Additional seven-word state table."
+    },
+    {
+      "at": "07BF3C",
+      "width": 2,
+      "bank": "07",
+      "target": "07BF4A",
+      "use": "07BF39",
+      "meaning": "Offset $00. Initialize the second sequence, then fall through to the gate."
+    },
+    {
+      "at": "07BF3E",
+      "width": 2,
+      "bank": "07",
+      "target": "07BF6D",
+      "use": "07BF39",
+      "meaning": "Offset $02. Gate motion on the low selector."
+    },
+    {
+      "at": "07BF40",
+      "width": 2,
+      "bank": "07",
+      "target": "07BF81",
+      "use": "07BF39",
+      "meaning": "Offset $04. Second ID $15 caller uses the stored acceleration."
+    },
+    {
+      "at": "07BF42",
+      "width": 2,
+      "bank": "07",
+      "target": "07BFB8",
+      "use": "07BF39",
+      "meaning": "Offset $06. Decrement the 30-update landing timer."
+    },
+    {
+      "at": "07BF44",
+      "width": 2,
+      "bank": "07",
+      "target": "07BFCD",
+      "use": "07BF39",
+      "meaning": "Offset $08. Wait for animation completion then prepare constant motion."
+    },
+    {
+      "at": "07BF46",
+      "width": 2,
+      "bank": "07",
+      "target": "07BFFC",
+      "use": "07BF39",
+      "meaning": "Offset $0A. Constant motion deliberately skips acceleration."
+    },
+    {
+      "at": "07BF48",
+      "width": 2,
+      "bank": "07",
+      "target": "07C017",
+      "use": "07BF39",
+      "meaning": "Offset $0C. Final nested action tests the sign again."
+    },
+    {
+      "at": "00FA45",
+      "width": 2,
+      "bank": "00",
+      "target": "00FB3E",
+      "use": "00DD24",
+      "meaning": "Actor ID $0B uses offset $16 in $FA2F."
+    },
+    {
+      "at": "00FA59",
+      "width": 2,
+      "bank": "00",
+      "target": "00FB70",
+      "use": "00DD24",
+      "meaning": "Actor ID $15 uses offset $2A in $FA2F."
+    },
+    {
+      "at": "00DCCD",
+      "width": 2,
+      "bank": "00",
+      "target": "00DD10",
+      "use": "00DCCC",
+      "meaning": "Snapshot and dispatch."
+    },
+    {
+      "at": "00FB3F",
+      "width": 3,
+      "bank": "07",
+      "target": "07A2A3",
+      "use": "00FB3E",
+      "meaning": "Enter Caterkiller logic in bank $07."
+    },
+    {
+      "at": "00FB71",
+      "width": 3,
+      "bank": "07",
+      "target": "07BC3A",
+      "use": "00FB70",
+      "meaning": "Enter the second controller in bank $07."
+    },
+    {
+      "at": "04C10F",
+      "width": 2,
+      "bank": "04",
+      "target": "04C1E5",
+      "use": "04C10E",
+      "meaning": "Process horizontal displacement first."
+    },
+    {
+      "at": "04C112",
+      "width": 2,
+      "bank": "04",
+      "target": "04C126",
+      "use": "04C111",
+      "meaning": "Then inspect vertical displacement."
+    },
+    {
+      "at": "04C1AC",
+      "width": 2,
+      "bank": "04",
+      "target": "04C4F7",
+      "use": "04C1AB",
+      "meaning": "Test terrain."
+    },
+    {
+      "at": "07A367",
+      "width": 3,
+      "bank": "02",
+      "target": "02D78E",
+      "use": "07A366",
+      "meaning": "Use unaccelerated movement."
+    },
+    {
+      "at": "07A36D",
+      "width": 3,
+      "bank": "02",
+      "target": "02DAB8",
+      "use": "07A36C",
+      "meaning": "Test integer Y in the relative interval [-64,64)."
+    },
+    {
+      "at": "07A375",
+      "width": 3,
+      "bank": "02",
+      "target": "02DA99",
+      "use": "07A374",
+      "meaning": "Test integer X in [-48,48)."
+    },
+    {
+      "at": "07A3B1",
+      "width": 3,
+      "bank": "04",
+      "target": "04C0F7",
+      "use": "07A3B0",
+      "meaning": "Check the current position."
+    },
+    {
+      "at": "07A3BB",
+      "width": 2,
+      "bank": "07",
+      "target": "07A494",
+      "use": "07A3BA",
+      "meaning": "Probe the wall farther down."
+    },
+    {
+      "at": "07A3C0",
+      "width": 2,
+      "bank": "07",
+      "target": "07A4D4",
+      "use": "07A3BF",
+      "meaning": "Otherwise reverse."
+    },
+    {
+      "at": "07A3CA",
+      "width": 2,
+      "bank": "07",
+      "target": "07A4D4",
+      "use": "07A3C9",
+      "meaning": "Start ascent when zero."
+    },
+    {
+      "at": "07A3D4",
+      "width": 3,
+      "bank": "04",
+      "target": "04C0F7",
+      "use": "07A3D3",
+      "meaning": "Test the current position first."
+    },
+    {
+      "at": "07A3DE",
+      "width": 2,
+      "bank": "07",
+      "target": "07A494",
+      "use": "07A3DD",
+      "meaning": "Check support ahead."
+    },
+    {
+      "at": "07A3E3",
+      "width": 3,
+      "bank": "02",
+      "target": "02D76C",
+      "use": "07A3E2",
+      "meaning": "Apply acceleration five, then integrate both axes."
+    },
+    {
+      "at": "07A410",
+      "width": 2,
+      "bank": "07",
+      "target": "07A4D4",
+      "use": "07A40F",
+      "meaning": "Reverse it for ascent without moving on the expiry visit."
+    },
+    {
+      "at": "07A416",
+      "width": 3,
+      "bank": "02",
+      "target": "02D78E",
+      "use": "07A415",
+      "meaning": "Move at the restored reversed speed."
+    },
+    {
+      "at": "07A41A",
+      "width": 3,
+      "bank": "04",
+      "target": "04C0F7",
+      "use": "07A419",
+      "meaning": "Probe after motion."
+    },
+    {
+      "at": "07A424",
+      "width": 2,
+      "bank": "07",
+      "target": "07A489",
+      "use": "07A423",
+      "meaning": "Otherwise test support 32 pixels above."
+    },
+    {
+      "at": "07A4BA",
+      "width": 3,
+      "bank": "04",
+      "target": "04C0F7",
+      "use": "07A4B9",
+      "meaning": "Run the same collision helper with word A here."
+    },
+    {
+      "at": "07BC68",
+      "width": 3,
+      "bank": "04",
+      "target": "04D8CF",
+      "use": "07BC67",
+      "meaning": "Compare the stage to $0C."
+    },
+    {
+      "at": "07BC73",
+      "width": 2,
+      "bank": "07",
+      "target": "07BF15",
+      "use": "07BC72",
+      "meaning": "Otherwise select the termination sequence."
+    },
+    {
+      "at": "07BC90",
+      "width": 3,
+      "bank": "04",
+      "target": "04D8CF",
+      "use": "07BC8F",
+      "meaning": "Repeat the stage check."
+    },
+    {
+      "at": "07BD36",
+      "width": 3,
+      "bank": "02",
+      "target": "02D78E",
+      "use": "07BD35",
+      "meaning": "Skip the acceleration prologue."
+    },
+    {
+      "at": "07BD3A",
+      "width": 3,
+      "bank": "04",
+      "target": "04C0F7",
+      "use": "07BD39",
+      "meaning": "Probe after movement."
+    },
+    {
+      "at": "07BE03",
+      "width": 3,
+      "bank": "04",
+      "target": "04D8D5",
+      "use": "07BE02",
+      "meaning": "Test player health."
+    },
+    {
+      "at": "07BEA9",
+      "width": 3,
+      "bank": "02",
+      "target": "02D76C",
+      "use": "07BEA8",
+      "meaning": "Update velocity before movement. With no interruptions, upward speed runs $01E1 on step 1, $0021 on 8 and $FFE1 on 9."
+    },
+    {
+      "at": "07BEAD",
+      "width": 3,
+      "bank": "04",
+      "target": "04C0F7",
+      "use": "07BEAC",
+      "meaning": "Probe after the new position is stored."
+    },
+    {
+      "at": "07BF1A",
+      "width": 3,
+      "bank": "04",
+      "target": "04D8CF",
+      "use": "07BF19",
+      "meaning": "Compare stage ID with $0C."
+    },
+    {
+      "at": "07BF86",
+      "width": 3,
+      "bank": "02",
+      "target": "02D76C",
+      "use": "07BF85",
+      "meaning": "Apply the stored decrement. From zero and $40 the first displacement is 64 subpixels downward."
+    },
+    {
+      "at": "07BF8A",
+      "width": 3,
+      "bank": "04",
+      "target": "04C0F7",
+      "use": "07BF89",
+      "meaning": "Check the new position."
+    },
+    {
+      "at": "07C00B",
+      "width": 3,
+      "bank": "02",
+      "target": "02D78E",
+      "use": "07C00A",
+      "meaning": "Move with unchanged speed even on timer expiry."
+    },
+    {
+      "at": "07C01C",
+      "width": 2,
+      "bank": "07",
+      "target": "07BF19",
+      "use": "07C01B",
+      "meaning": "A negative value rejoins stage cleanup."
+    },
+    {
+      "at": "07C023",
+      "width": 3,
+      "bank": "02",
+      "target": "02D78E",
+      "use": "07C022",
+      "meaning": "Apply both existing speeds directly."
+    }
+  ]
+}

@@ -1,0 +1,1264 @@
+{
+  "id": "x3-pool-f527-06",
+  "game": "X3",
+  "title": "Three Dr. Doppler helper variants and their shared owner word",
+  "summary": "No X3 USA family one placement uses $06. The type 3 table and boss catalog identify $48 at $13:D58A as Dr. Doppler. Stage $0C has records 53 and 56, parameters one and zero respectively. The parameter-zero path has calls to three factories, each requesting a $20-byte slot and initializing local ID six. Variants two and four track the owner's slot, with full-word cyclic Y offsets versus byte-only pose tracking. Variant zero overwrites only the low byte of the inherited pointer. Its retained high byte participates in horizontal acceleration, so the release test cannot be modeled as a fixed eight-update delay after the first sixteen updates. The $07:AF2C and $07:AF85 writes of six belong to $02:D8DE's separate $40-byte projectile pool.",
+  "sources": [
+    "EnemyExtractor/RomImage.cs",
+    "MegaEDXCore/MegaEDX/MMXCore.cs",
+    "docs/bosses/X3.md",
+    "docs/parity/native-code/x3/x3-service-04b497.md",
+    "docs/parity/native-code/x3/x3-ride-dock.md"
+  ],
+  "gaps": [
+    "This is a static analysis of the supplied X3 USA image. It does not fix a particular actor slot or prove actual duration, execution order, allocation availability or a player-controlled route through every variant.",
+    "The velocity expression assumes the observed owner pointer and no later external changes. Script and camera helpers are treated by their CPU interface. The meaning of the individual poses is unassigned.",
+    "The owner excerpts establish factories and published fields. The complete boss state machine, other actors sharing the mirrors and exceptional parameter values remain outside this review."
+  ],
+  "blocks": [
+    {
+      "at": "80DB17",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "Resolve the local ID in the active slot.",
+      "notes": {
+        "80DB1B": "Both passes use the local helper table at $F527 and a byte offset twice the selector."
+      }
+    },
+    {
+      "at": "80DB3E",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "Resolve the local ID in the active slot.",
+      "notes": {
+        "80DB42": "Both passes use the local helper table at $F527 and a byte offset twice the selector."
+      }
+    },
+    {
+      "at": "80F5CD",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Cross the bank boundary and return to the local caller.",
+      "notes": {
+        "80F5CD": "Call the selected handler with the active direct page."
+      }
+    },
+    {
+      "at": "80DB07",
+      "count": 8,
+      "m": 8,
+      "x": 8,
+      "role": "Establish D for ordinary helper updates.",
+      "notes": {
+        "80DB09": "Start at $1818.",
+        "80DB0D": "Force M8 and X8 before testing the occupied byte.",
+        "80DB15": "Clear activity bit 7 before dispatch."
+      }
+    },
+    {
+      "at": "80DB1E",
+      "count": 7,
+      "m": 8,
+      "x": 8,
+      "role": "Advance the full pass.",
+      "notes": {
+        "80DB21": "Each helper occupies $20 bytes.",
+        "80DB24": "Stop before $1D18, for a total of 40 candidates."
+      }
+    },
+    {
+      "at": "80DB2C",
+      "count": 9,
+      "m": 8,
+      "x": 8,
+      "role": "Run the restricted pass.",
+      "notes": {
+        "80DB36": "Empty skips to the next slot.",
+        "80DB38": "A positive slot branches to the activity test. Negative slots still execute their handler."
+      }
+    },
+    {
+      "at": "80DB45",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Resume the restricted scan.",
+      "notes": {
+        "80DB45": "Skip the activity-only path after a handler call."
+      }
+    },
+    {
+      "at": "80DB47",
+      "count": 10,
+      "m": 8,
+      "x": 8,
+      "role": "Process positive slots without calling their regular dispatcher.",
+      "notes": {
+        "80DB49": "Only a set activity bit 7 admits the common service.",
+        "80DB52": "Step by $20 up to the same limit."
+      }
+    },
+    {
+      "at": "03DBEB",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Dispatch the helper's lifecycle.",
+      "notes": {
+        "03DBEB": "Normalize byte registers again.",
+        "03DBEF": "Use the even phase at +$01 for the bank $03 word table."
+      }
+    },
+    {
+      "at": "03DBF8",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Choose the initialization path.",
+      "notes": {
+        "03DBFA": "The parameter is already a byte offset into three bank-local words."
+      }
+    },
+    {
+      "at": "03DC03",
+      "count": 16,
+      "m": 8,
+      "x": 8,
+      "role": "Begin the free-moving variant.",
+      "notes": {
+        "03DC05": "Use finish index four.",
+        "03DC09": "Enter the update lifecycle.",
+        "03DC0D": "Arm sixteen updates before horizontal deceleration.",
+        "03DC14": "Initial horizontal speed is -1 pixel per motion call.",
+        "03DC19": "Initial upward speed is two.",
+        "03DC1F": "Set the acceleration byte to 32.",
+        "03DC23": "Tail-call sequence three."
+      }
+    },
+    {
+      "at": "03DC27",
+      "count": 15,
+      "m": 8,
+      "x": 8,
+      "role": "Initialize the vertically linked variant.",
+      "notes": {
+        "03DC2F": "Increment the inherited sequence group once and the flag byte twice.",
+        "03DC3A": "Subtract 32 from the low Y byte only. No borrow propagates into +$09.",
+        "03DC3E": "Clear the two-byte offset index.",
+        "03DC42": "Start sequence $0F."
+      }
+    },
+    {
+      "at": "03DC46",
+      "count": 10,
+      "m": 8,
+      "x": 8,
+      "role": "Initialize the linked pose variant.",
+      "notes": {
+        "03DC48": "Use finish index six.",
+        "03DC4E": "Increment the group once and flags twice.",
+        "03DC54": "Clear the local one-shot latch.",
+        "03DC58": "Tail-call sequence seven."
+      }
+    },
+    {
+      "at": "03DC5C",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Dispatch updates by the same parameter used at setup.",
+      "notes": {
+        "03DC5E": "Index the three local words at $DC61."
+      }
+    },
+    {
+      "at": "03DD72",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Release the helper slot.",
+      "notes": {
+        "03DD72": "Tail-call the common cleanup routine."
+      }
+    },
+    {
+      "at": "03DC67",
+      "count": 5,
+      "m": 8,
+      "x": 8,
+      "role": "Move before checking the launch delay.",
+      "notes": {
+        "03DC67": "The long call subtracts both acceleration bytes before integrating signed velocities.",
+        "03DC6D": "Zero on entry enables horizontal deceleration.",
+        "03DC6F": "Decrement sixteen times. Even the decrement to zero goes to the regular finish."
+      }
+    },
+    {
+      "at": "03DC73",
+      "count": 10,
+      "m": 8,
+      "x": 8,
+      "role": "Apply horizontal deceleration after each later move.",
+      "notes": {
+        "03DC77": "Add $0020 to the horizontal velocity after integration.",
+        "03DC7E": "Exactly zero enters the release stage. No inequality test clamps a skipped zero.",
+        "03DC85": "With nonzero velocity only even $09CC calls the camera-relative finish."
+      }
+    },
+    {
+      "at": "03DC88",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Finish a visible update candidate.",
+      "notes": {
+        "03DC8A": "The common helper tests both coordinates against the camera."
+      }
+    },
+    {
+      "at": "03DC8E",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Queue cleanup after the last moving step.",
+      "notes": {
+        "03DC90": "Write lifecycle four, deferring release to the next eligible dispatch."
+      }
+    },
+    {
+      "at": "03DC93",
+      "count": 5,
+      "m": 8,
+      "x": 8,
+      "role": "Cancel the vertical link on a shared lifecycle change.",
+      "notes": {
+        "03DC98": "Only exactly four exits here.",
+        "03DC9A": "Copy the four to this slot's lifecycle without ticking the sequence."
+      }
+    },
+    {
+      "at": "03DC9D",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "Update the vertical link when not cancelled.",
+      "notes": {
+        "03DC9F": "The nested call returns before visibility and sequence processing.",
+        "03DCA6": "Tick after the state check, including a just-selected sequence."
+      }
+    },
+    {
+      "at": "03DCB0",
+      "count": 7,
+      "m": 8,
+      "x": 8,
+      "role": "Test the incoming marker from the prior sequence update.",
+      "notes": {
+        "03DCB2": "Hold until bit 7 is set.",
+        "03DCB6": "Select nested offset two.",
+        "03DCBA": "Change to sequence $10 before returning to the shared tail."
+      }
+    },
+    {
+      "at": "03DCBF",
+      "count": 17,
+      "m": 8,
+      "x": 8,
+      "role": "Track the owner's full Y with cyclic word offsets.",
+      "notes": {
+        "03DCC1": "The word at +$1E supplies a low RAM slot address in X16.",
+        "03DCC8": "At shared step eight use a fixed final offset.",
+        "03DCD1": "Add the signed word from $D8BF plus Y to the owner's integer Y.",
+        "03DCDF": "Index the four words in the repeating order zero, two, four, six."
+      }
+    },
+    {
+      "at": "03DCE3",
+      "count": 12,
+      "m": 8,
+      "x": 16,
+      "role": "Leave the cycle when shared step eight is observed.",
+      "notes": {
+        "03DCE9": "Use owner Y minus 32 as a full word.",
+        "03DCF2": "Enter nested offset four.",
+        "03DCF6": "Start sequence $11.",
+        "03DCFA": "Restore X8 on both tracking paths."
+      }
+    },
+    {
+      "at": "03DCFD",
+      "count": 5,
+      "m": 8,
+      "x": 8,
+      "role": "Schedule release at the final marker.",
+      "notes": {
+        "03DCFF": "Nonnegative holds.",
+        "03DD03": "Set lifecycle four and still execute the outer finish on return."
+      }
+    },
+    {
+      "at": "03DD06",
+      "count": 15,
+      "m": 8,
+      "x": 8,
+      "role": "Interpret the linked slot's lifecycle and nested phase.",
+      "notes": {
+        "03DD08": "Load the word pointer into X16. There is no preceding occupied-slot or null test.",
+        "03DD0F": "Linked lifecycle four wins over its phase.",
+        "03DD16": "Phase eight updates Y alone.",
+        "03DD1A": "Phase ten selects a sequence once.",
+        "03DD1E": "Phase twelve tracks both axes.",
+        "03DD22": "Phase fourteen ends the helper.",
+        "03DD24": "Other phases simply return."
+      }
+    },
+    {
+      "at": "03DD26",
+      "count": 5,
+      "m": 8,
+      "x": 16,
+      "role": "Follow phase eight.",
+      "notes": {
+        "03DD2A": "Add 32 to the owner's low Y byte.",
+        "03DD2C": "Preserve the helper's original Y high byte and both X bytes."
+      }
+    },
+    {
+      "at": "03DD30",
+      "count": 12,
+      "m": 8,
+      "x": 16,
+      "role": "Follow phase twelve with direction bit 6 set.",
+      "notes": {
+        "03DD36": "Write owner Y plus eighteen in the low byte only.",
+        "03DD3C": "Clear bit 6 branches to positive X adjustment.",
+        "03DD44": "Set low X to the owner's low X minus sixteen."
+      }
+    },
+    {
+      "at": "03DD48",
+      "count": 7,
+      "m": 8,
+      "x": 16,
+      "role": "Apply the positive offset or finish either tracking branch.",
+      "notes": {
+        "03DD4E": "Clear bit 6 gives owner low X plus sixteen.",
+        "03DD50": "Restore X8 at the common join.",
+        "03DD52": "Test camera bounds, then tick the sequence."
+      }
+    },
+    {
+      "at": "03DD5A",
+      "count": 6,
+      "m": 8,
+      "x": 16,
+      "role": "Gate phase ten to a single setup call.",
+      "notes": {
+        "03DD5E": "Any nonzero latch skips selection.",
+        "03DD60": "Set latch once. No rearm occurs until initialization.",
+        "03DD64": "Select sequence eight and bypass the tracking tail."
+      }
+    },
+    {
+      "at": "03DD68",
+      "count": 2,
+      "m": 8,
+      "x": 16,
+      "role": "Hold for unhandled phases.",
+      "notes": {
+        "03DD68": "Normalize X8. The already-latched path also arrives here with X8."
+      }
+    },
+    {
+      "at": "03DD6B",
+      "count": 4,
+      "m": 8,
+      "x": 16,
+      "role": "End either on owner lifecycle four or phase fourteen.",
+      "notes": {
+        "03DD6F": "Queue lifecycle four for the next eligible pass."
+      }
+    },
+    {
+      "at": "02D6F8",
+      "count": 17,
+      "m": 8,
+      "x": 8,
+      "role": "Adjust both signed 8.8 velocities before motion.",
+      "notes": {
+        "02D707": "Subtract the zero-extended byte at +$1E from vertical velocity.",
+        "02D715": "Subtract byte +$1F from horizontal velocity. Only +$1E was replaced, so +$1F still contains the high byte of the owner address."
+      }
+    },
+    {
+      "at": "02D928",
+      "count": 6,
+      "m": 8,
+      "x": 8,
+      "role": "Release the helper record.",
+      "notes": {
+        "02D92A": "Zero occupied byte and lifecycle.",
+        "02D92C": "Clear both nested state bytes.",
+        "02D92E": "Clear activity and marker. The acceleration bytes are outside this routine's clears."
+      }
+    },
+    {
+      "at": "80DA16",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "Choose the helper pass in the scheduler.",
+      "notes": {
+        "80DA19": "Zero $1F29 selects the full pass.",
+        "80DA1B": "Nonzero calls the restricted pass."
+      }
+    },
+    {
+      "at": "80DA20",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Select the full pass.",
+      "notes": {
+        "80DA20": "Dispatch every occupied slot, regardless of sign."
+      }
+    },
+    {
+      "at": "02D78F",
+      "count": 25,
+      "m": 16,
+      "x": 8,
+      "role": "Apply the new signed velocities to both fixed-point positions.",
+      "notes": {
+        "02D795": "Add horizontal speed at the fractional X byte.",
+        "02D7A2": "Propagate sign and carry into the high byte.",
+        "02D7AB": "Subtract vertical speed at fractional Y.",
+        "02D7BE": "Adjust the high Y byte for signed borrow.",
+        "02D7C0": "Restore the caller's status."
+      }
+    },
+    {
+      "at": "02D7C1",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "End the motion service.",
+      "notes": {
+        "02D7C1": "Return after restoring status."
+      }
+    },
+    {
+      "at": "02D859",
+      "count": 13,
+      "m": 8,
+      "x": 16,
+      "role": "Allocate from the helper pool.",
+      "notes": {
+        "02D85E": "Require zero in the first word of the $20-byte record.",
+        "02D861": "Success branches to the status return.",
+        "02D869": "Failure reaches $1D18 exclusive.",
+        "02D870": "Return one with Z clear, M8 and X16."
+      }
+    },
+    {
+      "at": "80DD20",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "Check the distinct type 3 table for a creator.",
+      "notes": {
+        "80DD24": "Use the doubled ID in the $FA2F word table."
+      }
+    },
+    {
+      "at": "80FC6F",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Bridge to stage $0C type 3 actor $48.",
+      "notes": {
+        "80FC6F": "The target holds the three helper factories."
+      }
+    },
+    {
+      "at": "13D58A",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "Distinguish the placed parent variants.",
+      "notes": {
+        "13D58C": "Parameter zero enters the indexed lifecycle path."
+      }
+    },
+    {
+      "at": "13DC3D",
+      "count": 7,
+      "m": 8,
+      "x": 8,
+      "role": "Request the pose link.",
+      "notes": {
+        "13DC3F": "Use the helper pool allocator.",
+        "13DC43": "Failure goes straight to the shared return.",
+        "13DC45": "Initialize the common slot layout.",
+        "13DC4A": "Write parameter four."
+      }
+    },
+    {
+      "at": "13DC4F",
+      "count": 7,
+      "m": 8,
+      "x": 8,
+      "role": "Request the vertical link.",
+      "notes": {
+        "13DC55": "Failure skips all slot writes.",
+        "13DC57": "Use the same initializer.",
+        "13DC5C": "Select parameter two."
+      }
+    },
+    {
+      "at": "13DC61",
+      "count": 7,
+      "m": 8,
+      "x": 8,
+      "role": "Request the free-moving variant.",
+      "notes": {
+        "13DC67": "Allocation failure returns without retry in the factory.",
+        "13DC69": "Initialize the helper.",
+        "13DC6C": "Clear the parameter.",
+        "13DC6F": "Restore byte registers for all three callers."
+      }
+    },
+    {
+      "at": "13DC72",
+      "count": 20,
+      "m": 8,
+      "x": 16,
+      "role": "Initialize the dynamically allocated record.",
+      "notes": {
+        "13DC74": "Increment occupied byte after allocation.",
+        "13DC79": "Assign local ID six.",
+        "13DC7E": "Inherit group and +$18.",
+        "13DC8A": "OR owner +$11 with +$38 before storing flags.",
+        "13DC91": "Copy both integer coordinates.",
+        "13DC9A": "Store the owner's D as a full word at +$1E even for parameter zero."
+      }
+    },
+    {
+      "at": "02D8C1",
+      "count": 2,
+      "m": 16,
+      "x": 16,
+      "role": "Return the free helper index.",
+      "notes": {
+        "02D8C1": "Set Z and M8 with X16 preserved."
+      }
+    },
+    {
+      "at": "13D7B9",
+      "count": 6,
+      "m": 8,
+      "x": 8,
+      "role": "Publish the creator's three status bytes.",
+      "notes": {
+        "13D7BB": "Mirror the primary lifecycle to $1F54.",
+        "13D7C5": "Publish the third byte at $1F56."
+      }
+    },
+    {
+      "at": "80DCC0",
+      "count": 16,
+      "m": 8,
+      "x": 8,
+      "role": "Identify the regular type 3 slot addresses which may become the inherited owner word.",
+      "notes": {
+        "80DCC2": "First D is $0D18.",
+        "80DCCC": "Call the type 3 routine for each occupied slot.",
+        "80DCD7": "Step by $40.",
+        "80DCDA": "Stop before $10D8. Candidate D high bytes are $0D through $10."
+      }
+    },
+    {
+      "at": "13D708",
+      "count": 16,
+      "m": 8,
+      "x": 8,
+      "role": "Issue a single parameter-zero request on the owner marker.",
+      "notes": {
+        "13D70A": "The latch suppresses another attempt.",
+        "13D710": "Wait for marker bit 6.",
+        "13D712": "Commit before requesting the slot.",
+        "13D714": "Call the free-moving factory.",
+        "13D719": "A negative marker independently advances the owner step."
+      }
+    },
+    {
+      "at": "13D819",
+      "count": 7,
+      "m": 8,
+      "x": 8,
+      "role": "Issue a single parameter-two request on a marker.",
+      "notes": {
+        "13D821": "Wait for bit 6.",
+        "13D823": "Latch before allocation.",
+        "13D825": "Tail-call the vertical-link factory."
+      }
+    },
+    {
+      "at": "13D928",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Request the linked pose.",
+      "notes": {
+        "13D928": "This bank-local call selects the parameter-four factory."
+      }
+    }
+  ],
+  "fields": [
+    {
+      "base": "Family one slot, stride $20",
+      "offset": "+$03",
+      "size": 1,
+      "meaning": "Sixteen-call countdown for variant zero, or one-time phase ten latch for variant four.",
+      "refs": [
+        "03DC0D",
+        "03DC6B",
+        "03DC6F",
+        "03DC54",
+        "03DD5C",
+        "03DD60"
+      ]
+    },
+    {
+      "base": "Family one slot, stride $20",
+      "offset": "+$02",
+      "size": 1,
+      "meaning": "Nested offset zero, two or four for variant two. Initialization does not explicitly reset it.",
+      "refs": [
+        "03DC9D",
+        "03DCB6",
+        "03DCF2"
+      ]
+    },
+    {
+      "base": "Family one slot, stride $20",
+      "offset": "+$05",
+      "size": 2,
+      "meaning": "Integer pixel X. Linked phase twelve overwrites only its low byte, retaining the high byte even across a page boundary.",
+      "refs": [
+        "03DD44",
+        "03DD4E"
+      ]
+    },
+    {
+      "base": "Family one slot, stride $20",
+      "offset": "+$08",
+      "size": 2,
+      "meaning": "Integer pixel Y. Variant two tracks by full words after initial byte adjustment. Variant four tracks by low bytes.",
+      "refs": [
+        "03DC3A",
+        "03DCD4",
+        "03DCEC",
+        "03DD2C",
+        "03DD36"
+      ]
+    },
+    {
+      "base": "Family one slot, stride $20",
+      "offset": "+$0F",
+      "size": 1,
+      "meaning": "Sequence event byte. A set sign bit advances the marker waits.",
+      "refs": [
+        "03DCB0",
+        "03DCFD",
+        "02D92E"
+      ]
+    },
+    {
+      "base": "Family one slot, stride $20",
+      "offset": "+$11",
+      "size": 1,
+      "meaning": "Inherited flags, incremented twice for linked variants. Bit 6 supplies the horizontal side for phase twelve.",
+      "refs": [
+        "03DC31",
+        "03DC33",
+        "03DC50",
+        "03DC52",
+        "03DD38"
+      ]
+    },
+    {
+      "base": "Family one slot, stride $20",
+      "offset": "+$12",
+      "size": 1,
+      "meaning": "Camera-relative finish selector four for variants zero and two, six for variant four.",
+      "refs": [
+        "03DC05",
+        "03DC29",
+        "03DC48"
+      ]
+    },
+    {
+      "base": "Family one slot, stride $20",
+      "offset": "+$16",
+      "size": 1,
+      "meaning": "Linked variants increment the inherited sequence group.",
+      "refs": [
+        "03DC2F",
+        "03DC4E"
+      ]
+    },
+    {
+      "base": "Family one slot, stride $20",
+      "offset": "+$1A",
+      "size": 2,
+      "meaning": "Signed horizontal 8.8 speed in variant zero. Variant two reuses the word as a byte offset into four two-byte values, updating only the low byte.",
+      "refs": [
+        "03DC14",
+        "03DC75",
+        "03DC7A",
+        "03DC3C",
+        "03DC3E",
+        "03DCCA",
+        "03DCDF"
+      ]
+    },
+    {
+      "base": "Family one slot, stride $20",
+      "offset": "+$1C",
+      "size": 2,
+      "meaning": "Free-motion vertical speed in 8.8 pixels per visit, initially +2 and reduced by 1/8 per call.",
+      "refs": [
+        "03DC19",
+        "02D703",
+        "02D707"
+      ]
+    },
+    {
+      "base": "Family one slot, stride $20",
+      "offset": "+$1E",
+      "size": 1,
+      "meaning": "Vertical acceleration for variant zero, $20 in units of 1/256 pixel per visit squared.",
+      "refs": [
+        "03DC1F",
+        "02D6FC"
+      ]
+    },
+    {
+      "base": "Family one slot, stride $20",
+      "offset": "+$1F",
+      "size": 1,
+      "meaning": "Horizontal acceleration subtracted by $02D6F8 before the local +$20 adjustment. With inherited value h and unchanged fields, after sixteen moves and n further moves the word is -256 - 16*h + n*(32-h) modulo 65536. Hitting zero before wrap is slot-dependent. For h=$10, n=32. For h=$0D,$0E,$0F the first crossing skips zero.",
+      "refs": [
+        "02D70A"
+      ]
+    },
+    {
+      "base": "Family one slot, stride $20",
+      "offset": "+$1E",
+      "size": 2,
+      "meaning": "For variants two and four, a word pointer to the owner slot. The helper reads its fields directly.",
+      "refs": [
+        "03DCC1",
+        "03DD08"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$09CC",
+      "size": 1,
+      "meaning": "Bit zero filters the visibility call during deceleration.",
+      "refs": [
+        "03DC80"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$1F54",
+      "size": 1,
+      "meaning": "Global lifecycle mirror. Value four cancels variant two immediately.",
+      "refs": [
+        "03DC93"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$1F56",
+      "size": 1,
+      "meaning": "Global substate mirror. Eight ends the cyclic offset loop.",
+      "refs": [
+        "03DCC3"
+      ]
+    },
+    {
+      "base": "Linked slot at +$1E",
+      "offset": "+$01",
+      "size": 1,
+      "meaning": "Linked lifecycle. Four requests cleanup.",
+      "refs": [
+        "03DD0A"
+      ]
+    },
+    {
+      "base": "Linked slot at +$1E",
+      "offset": "+$03",
+      "size": 1,
+      "meaning": "Linked step. Even values eight through fourteen each have distinct handling.",
+      "refs": [
+        "03DD11"
+      ]
+    },
+    {
+      "base": "Linked slot at +$1E",
+      "offset": "+$05",
+      "size": 1,
+      "meaning": "Low X used only by linked step twelve.",
+      "refs": [
+        "03DD3E",
+        "03DD48"
+      ]
+    },
+    {
+      "base": "Linked slot at +$1E",
+      "offset": "+$08",
+      "size": 2,
+      "meaning": "Integer Y. The cyclic variant reads a word, while step-dependent tracking reads the low byte.",
+      "refs": [
+        "03DCCE",
+        "03DCE5",
+        "03DD26",
+        "03DD30"
+      ]
+    },
+    {
+      "base": "Data bank $06",
+      "offset": "$D8BF",
+      "size": 8,
+      "meaning": "Four signed word offsets -16, zero, +16, zero under the usual data bank $06.",
+      "refs": [
+        "03DCD1"
+      ]
+    },
+    {
+      "base": "Family one slot, stride $20",
+      "offset": "+$00",
+      "size": 1,
+      "meaning": "Nonzero marks occupancy. Negative allows full behavior in the restricted pass.",
+      "refs": [
+        "80DB0F",
+        "80DB34",
+        "80DB38"
+      ]
+    },
+    {
+      "base": "Family one slot, stride $20",
+      "offset": "+$01",
+      "size": 1,
+      "meaning": "Even lifecycle offset into $DBF2, expected zero, two or four.",
+      "refs": [
+        "03DBED"
+      ]
+    },
+    {
+      "base": "Family one slot, stride $20",
+      "offset": "+$0A",
+      "size": 1,
+      "meaning": "Pool-local selector $06. One ASL gives byte offset $0C.",
+      "refs": [
+        "80DB17",
+        "80DB3E"
+      ]
+    },
+    {
+      "base": "Family one slot, stride $20",
+      "offset": "+$0B",
+      "size": 1,
+      "meaning": "Unscaled even parameter selecting an initialization word at $DBFD.",
+      "refs": [
+        "03DBF8"
+      ]
+    },
+    {
+      "base": "Family one slot, stride $20",
+      "offset": "+$0E",
+      "size": 1,
+      "meaning": "Activity byte, with bit 7 consumed by the restricted pass for positive slots.",
+      "refs": [
+        "80DB15",
+        "80DB3C",
+        "80DB47"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$1F29",
+      "size": 1,
+      "meaning": "Selects full pass at zero, restricted pass otherwise.",
+      "refs": [
+        "80DA16"
+      ]
+    },
+    {
+      "base": "New helper record at X",
+      "offset": "+$0B",
+      "size": 1,
+      "meaning": "Explicitly supplied parameter four, two or zero.",
+      "refs": [
+        "13DC4A",
+        "13DC5C",
+        "13DC6C"
+      ]
+    },
+    {
+      "base": "New helper record at X",
+      "offset": "+$11",
+      "size": 1,
+      "meaning": "Bitwise OR of creator +$11 and +$38.",
+      "refs": [
+        "13DC8A"
+      ]
+    },
+    {
+      "base": "New helper record at X",
+      "offset": "+$16",
+      "size": 1,
+      "meaning": "Inherited group subsequently incremented by linked variants.",
+      "refs": [
+        "13DC7E"
+      ]
+    },
+    {
+      "base": "New helper record at X",
+      "offset": "+$18",
+      "size": 1,
+      "meaning": "Inherited byte copied from owner +$18.",
+      "refs": [
+        "13DC83"
+      ]
+    },
+    {
+      "base": "New helper record at X",
+      "offset": "+$1E",
+      "size": 2,
+      "meaning": "Owner D on every allocation, including the free-moving case whose low byte is later changed to $20.",
+      "refs": [
+        "13DC9A"
+      ]
+    },
+    {
+      "base": "Creator direct page",
+      "offset": "+$01",
+      "size": 1,
+      "meaning": "Published at $1F54. Value four cancels the linked phase.",
+      "refs": [
+        "13D7B9"
+      ]
+    },
+    {
+      "base": "Creator direct page",
+      "offset": "+$03",
+      "size": 1,
+      "meaning": "Published at $1F56. Value eight ends the vertical cycle.",
+      "refs": [
+        "13D7C3"
+      ]
+    },
+    {
+      "base": "Creator direct page",
+      "offset": "+$36",
+      "size": 1,
+      "meaning": "Latch advanced before requesting the parameter zero or two helper. No immediate retry on allocation failure.",
+      "refs": [
+        "13D708",
+        "13D712",
+        "13D819",
+        "13D823"
+      ]
+    }
+  ],
+  "pointers": [
+    {
+      "at": "80F533",
+      "width": 2,
+      "bank": "80",
+      "target": "80F5CD",
+      "use": "80DB1B",
+      "meaning": "Word at $F527 plus twice selector $06 points inside bank $80."
+    },
+    {
+      "at": "80F5CE",
+      "width": 3,
+      "bank": "03",
+      "target": "03DBEB",
+      "use": "80F5CD",
+      "meaning": "Long operand linking this bridge to its handler."
+    },
+    {
+      "at": "03DBF2",
+      "width": 2,
+      "bank": "03",
+      "target": "03DBF8",
+      "use": "03DBEF",
+      "meaning": "Offset $00 selects initialization."
+    },
+    {
+      "at": "03DBF4",
+      "width": 2,
+      "bank": "03",
+      "target": "03DC5C",
+      "use": "03DBEF",
+      "meaning": "Offset $02 selects by-parameter update."
+    },
+    {
+      "at": "03DBF6",
+      "width": 2,
+      "bank": "03",
+      "target": "03DD72",
+      "use": "03DBEF",
+      "meaning": "Offset $04 selects release."
+    },
+    {
+      "at": "03DBFD",
+      "width": 2,
+      "bank": "03",
+      "target": "03DC03",
+      "use": "03DBFA",
+      "meaning": "Offset $00 selects motion setup."
+    },
+    {
+      "at": "03DBFF",
+      "width": 2,
+      "bank": "03",
+      "target": "03DC27",
+      "use": "03DBFA",
+      "meaning": "Offset $02 selects vertical link setup."
+    },
+    {
+      "at": "03DC01",
+      "width": 2,
+      "bank": "03",
+      "target": "03DC46",
+      "use": "03DBFA",
+      "meaning": "Offset $04 selects pose link setup."
+    },
+    {
+      "at": "03DC61",
+      "width": 2,
+      "bank": "03",
+      "target": "03DC67",
+      "use": "03DC5E",
+      "meaning": "Offset $00 selects motion."
+    },
+    {
+      "at": "03DC63",
+      "width": 2,
+      "bank": "03",
+      "target": "03DC93",
+      "use": "03DC5E",
+      "meaning": "Offset $02 selects vertical link."
+    },
+    {
+      "at": "03DC65",
+      "width": 2,
+      "bank": "03",
+      "target": "03DD06",
+      "use": "03DC5E",
+      "meaning": "Offset $04 selects pose link."
+    },
+    {
+      "at": "03DC24",
+      "width": 3,
+      "bank": "04",
+      "target": "04B967",
+      "use": "03DC23",
+      "meaning": "Tail operand initializes sequence three, preserving the caller status."
+    },
+    {
+      "at": "03DC43",
+      "width": 3,
+      "bank": "04",
+      "target": "04B967",
+      "use": "03DC42",
+      "meaning": "Shared sequence setter, selector fifteen."
+    },
+    {
+      "at": "03DC59",
+      "width": 3,
+      "bank": "04",
+      "target": "04B967",
+      "use": "03DC58",
+      "meaning": "Shared sequence setter, selector seven."
+    },
+    {
+      "at": "03DD73",
+      "width": 3,
+      "bank": "02",
+      "target": "02D928",
+      "use": "03DD72",
+      "meaning": "Long cleanup operand for all three parameters."
+    },
+    {
+      "at": "03DCAA",
+      "width": 2,
+      "bank": "03",
+      "target": "03DCB0",
+      "use": "03DC9F",
+      "meaning": "Offset $00 selects first marker wait."
+    },
+    {
+      "at": "03DCAC",
+      "width": 2,
+      "bank": "03",
+      "target": "03DCBF",
+      "use": "03DC9F",
+      "meaning": "Offset $02 selects cyclic tracking."
+    },
+    {
+      "at": "03DCAE",
+      "width": 2,
+      "bank": "03",
+      "target": "03DCFD",
+      "use": "03DC9F",
+      "meaning": "Offset $04 selects final marker wait."
+    },
+    {
+      "at": "03DC68",
+      "width": 3,
+      "bank": "02",
+      "target": "02D6F8",
+      "use": "03DC67",
+      "meaning": "Long call to the two-axis acceleration and position helper."
+    },
+    {
+      "at": "03DC8B",
+      "width": 3,
+      "bank": "02",
+      "target": "02D636",
+      "use": "03DC8A",
+      "meaning": "Tail call to update camera-relative activity without explicitly advancing the script."
+    },
+    {
+      "at": "03DCA7",
+      "width": 3,
+      "bank": "04",
+      "target": "04B94A",
+      "use": "03DCA6",
+      "meaning": "Script update after the vertical-link dispatch."
+    },
+    {
+      "at": "03DD65",
+      "width": 3,
+      "bank": "04",
+      "target": "04B967",
+      "use": "03DD64",
+      "meaning": "Single selection made on linked phase ten."
+    },
+    {
+      "at": "80DA1C",
+      "width": 2,
+      "bank": "80",
+      "target": "80DB2C",
+      "use": "80DA1B",
+      "meaning": "Restricted pass selected with a nonzero scheduling flag."
+    },
+    {
+      "at": "80DA21",
+      "width": 2,
+      "bank": "80",
+      "target": "80DB07",
+      "use": "80DA20",
+      "meaning": "Regular pass selected with the scheduling flag clear."
+    },
+    {
+      "at": "80FABF",
+      "width": 2,
+      "bank": "80",
+      "target": "80FC6F",
+      "use": "80DD24",
+      "meaning": "The bank $80 word at $FA2F plus twice $48 selects the parent bridge."
+    },
+    {
+      "at": "80FC70",
+      "width": 3,
+      "bank": "13",
+      "target": "13D58A",
+      "use": "80FC6F",
+      "meaning": "Type 3 parent long call."
+    },
+    {
+      "at": "13DC40",
+      "width": 3,
+      "bank": "02",
+      "target": "02D859",
+      "use": "13DC3F",
+      "meaning": "Use the same $20-byte helper pool as the $F527 dispatcher."
+    },
+    {
+      "at": "13DC52",
+      "width": 3,
+      "bank": "02",
+      "target": "02D859",
+      "use": "13DC51",
+      "meaning": "Use the same $20-byte helper pool as the $F527 dispatcher."
+    },
+    {
+      "at": "13DC64",
+      "width": 3,
+      "bank": "02",
+      "target": "02D859",
+      "use": "13DC63",
+      "meaning": "Use the same $20-byte helper pool as the $F527 dispatcher."
+    },
+    {
+      "at": "13DC46",
+      "width": 2,
+      "bank": "13",
+      "target": "13DC72",
+      "use": "13DC45",
+      "meaning": "Local call to the common $06 constructor."
+    },
+    {
+      "at": "13DC58",
+      "width": 2,
+      "bank": "13",
+      "target": "13DC72",
+      "use": "13DC57",
+      "meaning": "Local call to the common $06 constructor."
+    },
+    {
+      "at": "13DC6A",
+      "width": 2,
+      "bank": "13",
+      "target": "13DC72",
+      "use": "13DC69",
+      "meaning": "Local call to the common $06 constructor."
+    },
+    {
+      "at": "13D715",
+      "width": 2,
+      "bank": "13",
+      "target": "13DC61",
+      "use": "13D714",
+      "meaning": "Local call creating the free-motion variant."
+    },
+    {
+      "at": "13D826",
+      "width": 2,
+      "bank": "13",
+      "target": "13DC4F",
+      "use": "13D825",
+      "meaning": "Local jump creating the cyclic Y variant."
+    },
+    {
+      "at": "13D929",
+      "width": 2,
+      "bank": "13",
+      "target": "13DC3D",
+      "use": "13D928",
+      "meaning": "Local call creating the pose-tracking variant."
+    }
+  ]
+}

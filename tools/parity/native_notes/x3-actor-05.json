@@ -1,0 +1,970 @@
+{
+  "id": "x3-actor-05",
+  "game": "X3",
+  "title": "Contact-triggered ascent, shake and return",
+  "summary": "X3 USA SHA-1 b226f7ec59283b05c1e276e2f433893f45027cac. The 15 native streams at $3C:CE4B have two type 3 placements for these IDs. Stage 01 row 8 at $3C:D199 is $05/$00 at (1104,1198). Stage 03 row 70 at $3C:DACC is $19/$11 at (4432,2464). Both rows match the packaged events and original_object entities. The slots share a controller and identical five-byte descriptors. With DBR $06 from $00:8038 their subtypes select integer heights 688 and 1472. Top contact starts half-pixel ascent. A camera test can instead hide the actor for 96 ticks before moving it below the view. The 40-count shake performs 39 byte-only adjustments, twenty upward and nineteen downward, for a net minus two modulo 256. Only shake explicitly transfers the actor displacement to the player. At state eight the indexed read uses $09E8 and the object selector $02 requests deferred removal. The custom X test starts with carry clear and accepts -55 through 312 relative to the camera. Y accepts -32 through 255.",
+  "sources": [
+    "EnemyExtractor/RomImage.cs",
+    "MegaEDXCore/MegaEDX/MMXCore.cs",
+    "ROMExporter/MegaEDX/MMXCoreLoader.cs",
+    "XSharp.LevelSandbox/Assets/Levels/X3/01.xlevel",
+    "XSharp.LevelSandbox/Assets/Levels/X3/03.xlevel",
+    "XSharp/Engine/IO/LevelEntityLoader.cs",
+    "XSharp/Engine/StageProgress.cs",
+    "XSharp/Engine/BaseEngine.cs",
+    "XSharp.Enemies.X3/Roster.cs"
+  ],
+  "blocks": [
+    {
+      "at": "80DD10",
+      "count": 12,
+      "m": 8,
+      "x": 8,
+      "role": "Type 3 entry through the regular slot pass.",
+      "notes": {
+        "80DD10": "Use the bank $80 LoROM mirror to match the dispatch directory. The regular pass at $00:DCC0 uses $40-byte slots and byte indices.",
+        "80DD14": "Save the previous integer X of this actor.",
+        "80DD18": "Save the previous integer Y for rider displacement.",
+        "80DD1E": "Clear bit 7 of the prior submission byte, preserving the lower bits.",
+        "80DD20": "Read the type 3 event ID.",
+        "80DD23": "Double it in byte A and transfer the resulting byte offset.",
+        "80DD24": "Program-bank word table. ID $05 indexes $FA39 and ID $19 indexes $FA61."
+      }
+    },
+    {
+      "at": "80FB20",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Stage 01 bridge.",
+      "notes": {
+        "80FB20": "Type 3 ID $05 enters the shared controller.",
+        "80FB24": "Return locally to the slot loop."
+      }
+    },
+    {
+      "at": "80FB84",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Stage 03 bridge.",
+      "notes": {
+        "80FB84": "ID $19 enters exactly the same controller with its own descriptor and subtype.",
+        "80FB88": "Return locally to the slot loop."
+      }
+    },
+    {
+      "at": "0797CA",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Six primary phase vectors.",
+      "notes": {
+        "0797CA": "Force both widths to eight bits for each dispatch.",
+        "0797CC": "Use the unscaled phase byte.",
+        "0797CE": "Offsets $00 and $04 initialize or release the slot. Offsets $02, $06, $08 and $0A share the active routine. No local index check."
+      }
+    },
+    {
+      "at": "0797DD",
+      "count": 30,
+      "m": 8,
+      "x": 8,
+      "role": "Position the actor and retain its starting height.",
+      "notes": {
+        "0797DD": "The shared descriptor loader uses five times ID minus five from $06:E28E. Rows $06:E2A2 and $06:E306 are identical on this revision. It returns M8/X8.",
+        "0797E9": "Add 48 pixels to integer X once. The placed coordinates 1104 and 4432 become 1152 and 4480.",
+        "0797EE": "Set the bank-$06 collision record pointer to $BCC3.",
+        "0797F2": "Save integer Y only. The subpixel byte remains separate.",
+        "0797F7": "Vertical velocity $0080 is upward by half a pixel per call to $02:D812.",
+        "0797FD": "Use submission selector $0A.",
+        "079804": "After three shifts and mask $0E, subtype bits 4 through 6 form an even byte offset.",
+        "079806": "Subtype $00 selects offset zero, subtype $11 selects offset two.",
+        "07980A": "Choose active phase two.",
+        "07980C": "Begin in wait state.",
+        "07980E": "Clear the shake destination marker.",
+        "079810": "Allow the contact prepass.",
+        "079814": "Seed the platform flags with bit 7 set.",
+        "079818": "Tail-call the common script initializer with selector zero."
+      }
+    },
+    {
+      "at": "07981C",
+      "count": 13,
+      "m": 8,
+      "x": 8,
+      "role": "Contact checks precede the substate, submission follows it.",
+      "notes": {
+        "07981E": "A nonzero +$38 skips the flag reset and both contact calls. Only the zero initializer writes this byte locally.",
+        "079822": "Reset +$2C to $80, clearing the previous top-contact bit.",
+        "079824": "Resolve player overlap and potentially set this actor's bit 0.",
+        "079828": "Perform a second overlap check and update player flags at $0A04.",
+        "07982C": "Reload X from +$02 after the helpers have restored byte indices.",
+        "07982E": "Index six local words by raw byte offset. The state $08 handler enters with X=$08.",
+        "079831": "Test the resulting substate, so entering or leaving $04 changes submission immediately.",
+        "079835": "Skip submission only for substate $04. This test does not inspect primary phase +$01.",
+        "079837": "Apply the controller's own camera bounds."
+      }
+    },
+    {
+      "at": "079847",
+      "count": 6,
+      "m": 8,
+      "x": 8,
+      "role": "Wait for supported contact.",
+      "notes": {
+        "079849": "Shift bit 0 into carry.",
+        "07984A": "Return without movement or a script tick when carry is clear.",
+        "07984E": "Choose ascent for the next pass. No repeated contact requirement is present in ascent."
+      }
+    },
+    {
+      "at": "079851",
+      "count": 13,
+      "m": 8,
+      "x": 8,
+      "role": "Ascend until either the camera or height condition wins.",
+      "notes": {
+        "079851": "Load the precomputed even subtype offset.",
+        "079858": "Add 48 to current integer Y.",
+        "07985E": "A negative 16-bit result of Y + 48 minus camera top enters the hidden delay before the height test.",
+        "079862": "Compare Y against $06:BCCF or $06:BCD1 for the two placed variants.",
+        "079867": "The sign flag survives SEP. At equality movement still occurs.",
+        "079869": "Subtract the positive 8.8 velocity from the 24-bit Y coordinate.",
+        "07986D": "Advance the script after moving."
+      }
+    },
+    {
+      "at": "07986F",
+      "count": 8,
+      "m": 8,
+      "x": 8,
+      "role": "Queue the upper shake.",
+      "notes": {
+        "07986F": "Zero selects state $08 when shaking ends.",
+        "079873": "Select the shared shake state.",
+        "079877": "Set its countdown to 40.",
+        "07987B": "Nonzero variant proceeds directly to the same script call.",
+        "07987D": "Variant zero reaches the identical destination."
+      }
+    },
+    {
+      "at": "07987F",
+      "count": 5,
+      "m": 16,
+      "x": 8,
+      "role": "Hide and delay for 96 updates.",
+      "notes": {
+        "07987F": "Restore byte A. A jump from $9906 may already have byte A.",
+        "079883": "Start a 96-count delay.",
+        "079887": "The post-dispatch check skips submission this same pass."
+      }
+    },
+    {
+      "at": "079889",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Common ascent script step.",
+      "notes": {
+        "079889": "Advance the script on the movement, upper shake and hidden-delay entry paths."
+      }
+    },
+    {
+      "at": "07988E",
+      "count": 13,
+      "m": 8,
+      "x": 8,
+      "role": "Wait, then relocate below the current view.",
+      "notes": {
+        "079890": "Advance the script on every nonterminal delay tick.",
+        "079898": "Use the current camera Y plus 256, independent of the entry position.",
+        "07989B": "Overwrite only integer Y. The fractional byte at +$07 survives.",
+        "07989D": "Compare the relocated integer coordinate against the saved height.",
+        "0798A1": "A clear sign bit, including equality, selects the return state.",
+        "0798A5": "A negative result resumes ordinary ascent instead.",
+        "0798A7": "Finish the delay update without moving."
+      }
+    },
+    {
+      "at": "0798A9",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "Return selection and common delay tick.",
+      "notes": {
+        "0798AB": "Choose state $0A.",
+        "0798AD": "Advance the script even when the delay has ended."
+      }
+    },
+    {
+      "at": "0798B2",
+      "count": 8,
+      "m": 8,
+      "x": 8,
+      "role": "Count down and move on odd ticks.",
+      "notes": {
+        "0798B2": "Decrement before testing. Starting at 40 leaves 39 nonzero results.",
+        "0798B6": "On zero select the next state without movement.",
+        "0798BA": "Even remaining counts take the downward branch.",
+        "0798BC": "Only the low integer Y byte changes. No borrow reaches +$09.",
+        "0798BE": "The second decrement completes a two-unit step modulo 256.",
+        "0798C0": "Check rider contact."
+      }
+    },
+    {
+      "at": "0798C2",
+      "count": 7,
+      "m": 8,
+      "x": 8,
+      "role": "Even ticks and conditional rider transfer.",
+      "notes": {
+        "0798C2": "Increment the low integer byte twice without carrying into +$09.",
+        "0798C6": "Recheck the contact bit recorded before movement.",
+        "0798C9": "Skip player displacement if bit 0 was clear.",
+        "0798CB": "Apply the full integer difference since the saved position to the player. This call occurs only in shake.",
+        "0798CF": "No script tick during shake."
+      }
+    },
+    {
+      "at": "0798D1",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "Finish a return shake.",
+      "notes": {
+        "0798D3": "Zero means the upper shake.",
+        "0798D5": "Nonzero resets the substate to wait. No final correction of the two-unit net displacement."
+      }
+    },
+    {
+      "at": "0798D8",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Finish the upper shake.",
+      "notes": {
+        "0798DA": "Select substate $08.",
+        "0798DC": "Several other paths return at this same instruction."
+      }
+    },
+    {
+      "at": "0798DD",
+      "count": 17,
+      "m": 8,
+      "x": 8,
+      "role": "Gate retirement and test an indexed player word.",
+      "notes": {
+        "0798DF": "The low nibble indexes a byte table independently of the high-nibble height offset.",
+        "0798E2": "Both placed low nibbles, zero and one, read $02 from bank $06.",
+        "0798E5": "Compare the selected byte with the object resource selector.",
+        "0798E8": "Equality schedules primary phase four.",
+        "0798EC": "X is still $08 from the substate dispatch. The word read is $09E8, spanning player +$10 and +$11. The unindexed coordinate at $09E0 is a different field.",
+        "0798EF": "Compare that word to the actor integer Y.",
+        "0798F3": "A nonnegative 16-bit subtraction reaches the prior submission test.",
+        "0798F9": "When the sign is set, subtypes other than $11 return immediately.",
+        "0798FD": "A nonzero prepass gate also returns immediately.",
+        "0798FF": "The exact $11 case with zero gate jumps to a bare RTS. This branch does not create another actor."
+      }
+    },
+    {
+      "at": "079902",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Conditional re-entry into the hidden delay.",
+      "notes": {
+        "079902": "Read +$0E before this pass submits the actor.",
+        "079904": "A nonzero value preserves state eight.",
+        "079906": "A zero value restarts the 96-count sequence and advances the script."
+      }
+    },
+    {
+      "at": "079909",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Defer removal by one dispatch.",
+      "notes": {
+        "07990B": "Change only the primary phase. The common tail still sees substate eight and can submit once more."
+      }
+    },
+    {
+      "at": "07990E",
+      "count": 7,
+      "m": 8,
+      "x": 8,
+      "role": "Ascend toward the saved integer Y.",
+      "notes": {
+        "079912": "Compare the integer coordinate only.",
+        "079916": "An exact integer match starts the lower shake, regardless of the fractional byte.",
+        "079918": "Otherwise take the same half-pixel upward step. This state has no camera threshold test.",
+        "07991C": "Advance the current script."
+      }
+    },
+    {
+      "at": "07991E",
+      "count": 7,
+      "m": 8,
+      "x": 8,
+      "role": "Start the return shake.",
+      "notes": {
+        "079920": "Set 40 ticks.",
+        "079924": "Choose shake substate six.",
+        "079926": "Store the same nonzero value as the destination marker.",
+        "079928": "Tick the script on this transition."
+      }
+    },
+    {
+      "at": "07992D",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Release and rearm.",
+      "notes": {
+        "07992D": "Tail-call $02:D917, which clears a nonzero marker via +$0C before clearing the live slot state."
+      }
+    },
+    {
+      "at": "079931",
+      "count": 17,
+      "m": 8,
+      "x": 8,
+      "role": "Controller-specific draw test.",
+      "notes": {
+        "079931": "REP #$21 clears both M and carry.",
+        "079935": "No intervening SEC. This computes X minus scroll X minus one.",
+        "07993C": "After adding 56, require an unsigned word below 368.",
+        "07993F": "In normal coordinates the inclusive X interval relative to the camera is -55 through 312.",
+        "079941": "The vertical subtraction starts with carry set.",
+        "07994B": "Y minus scroll Y plus 32 must be below 288.",
+        "07994E": "Inclusive Y interval is -32 through 255.",
+        "079952": "Enter $02:D65B after its generic rectangle test, setting +$0E to $81 before submission."
+      }
+    },
+    {
+      "at": "079957",
+      "count": 3,
+      "m": 16,
+      "x": 8,
+      "role": "Outside the custom rectangle.",
+      "notes": {
+        "079959": "Clear the submission byte without directly removing this actor."
+      }
+    },
+    {
+      "at": "07995C",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Subtype $11 return.",
+      "notes": {
+        "07995C": "The branch from $98FF ends here without another action."
+      }
+    },
+    {
+      "at": "04BFAE",
+      "count": 14,
+      "m": 8,
+      "x": 8,
+      "role": "Player contact admission for the platform.",
+      "notes": {
+        "04BFB1": "Word indices allow a full player address.",
+        "04BFB6": "Skip resolution on $0CD3 bit 6.",
+        "04BFBB": "A nonzero $0A3C also prevents resolution.",
+        "04BFC2": "Require a nonzero low seven bits at $09FF.",
+        "04BFC4": "Select the player slot.",
+        "04BFC7": "The common rectangle tester returns carry on overlap and restores X. Signed displacements use $0000 and $0002, magnitudes use $0004 and $0006.",
+        "04BFCB": "Enter the correction path on overlap.",
+        "04BFCD": "Restore the outer status on a skipped test."
+      }
+    },
+    {
+      "at": "04BFCE",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Return without a correction.",
+      "notes": {
+        "04BFCE": "Byte caller widths have been restored."
+      }
+    },
+    {
+      "at": "04BFD0",
+      "count": 10,
+      "m": 8,
+      "x": 16,
+      "role": "Choose the correction axis.",
+      "notes": {
+        "04BFD2": "Preserve the contacted slot address.",
+        "04BFDD": "Record its integer X change.",
+        "04BFE3": "Use the positive vertical overlap magnitude.",
+        "04BFE6": "Values below eight qualify for the vertical branch. The side branch above this threshold does not set the support bit."
+      }
+    },
+    {
+      "at": "04C016",
+      "count": 19,
+      "m": 16,
+      "x": 16,
+      "role": "Establish support on the upper side.",
+      "notes": {
+        "04C019": "Signed vertical overlap from the rectangle test.",
+        "04C01C": "A clear sign selects the other side without setting support.",
+        "04C021": "Set bit zero in the platform contact word. This is the bit used at $07:9849 and $07:98C8.",
+        "04C029": "Apply the two following word clears only for the player target.",
+        "04C02B": "Reset the player word at $0A7F.",
+        "04C02E": "Reset the player word at $0A8C.",
+        "04C031": "Contact mask four will be applied to the player.",
+        "04C03A": "Use overlap directly below four.",
+        "04C03C": "Otherwise use three.",
+        "04C043": "Negate the decremented magnitude to form the correction.",
+        "04C044": "Apply the displacement to the player."
+      }
+    },
+    {
+      "at": "04C06C",
+      "count": 8,
+      "m": 16,
+      "x": 16,
+      "role": "Commit vertical correction and contact flags.",
+      "notes": {
+        "04C06C": "Recover the target slot.",
+        "04C073": "Write the adjusted integer Y.",
+        "04C07A": "OR the selected mask into the target contact word.",
+        "04C07D": "Restore the original caller widths."
+      }
+    },
+    {
+      "at": "04C07E",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Return after correction.",
+      "notes": {
+        "04C07E": "Resume the platform prepass."
+      }
+    },
+    {
+      "at": "04CA30",
+      "count": 14,
+      "m": 8,
+      "x": 8,
+      "role": "Second player overlap test.",
+      "notes": {
+        "04CA33": "Select the same player slot again.",
+        "04CA36": "Repeat the rectangle test after any position correction.",
+        "04CA3A": "No overlap leaves the player flags unchanged.",
+        "04CA3E": "Set player contact bit 7.",
+        "04CA43": "Initially set bit 6 as well.",
+        "04CA49": "Keep bit 6 on nonnegative horizontal displacement.",
+        "04CA4D": "Otherwise clear bit 6.",
+        "04CA50": "Restore byte indices before the platform loads its substate."
+      }
+    },
+    {
+      "at": "04CA51",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Return to the substate dispatch.",
+      "notes": {
+        "04CA51": "The caller next loads X from +$02."
+      }
+    },
+    {
+      "at": "04C07F",
+      "count": 16,
+      "m": 8,
+      "x": 8,
+      "role": "Transfer the integer shake displacement to the player.",
+      "notes": {
+        "04C085": "Subtract the actor X sampled by the regular slot pass.",
+        "04C08B": "Apply that difference to integer player X.",
+        "04C091": "Subtract the saved integer Y. A low-byte wrap in the shake is visible in the full word difference.",
+        "04C097": "Apply the entire difference to integer player Y.",
+        "04C09C": "Restore the incoming mode."
+      }
+    },
+    {
+      "at": "04C09D",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Return after carrying the player.",
+      "notes": {
+        "04C09D": "Return to $07:98CF."
+      }
+    }
+  ],
+  "fields": [
+    {
+      "base": "Actor D in the $40-byte type 3 pool",
+      "offset": "+$01",
+      "size": 1,
+      "meaning": "Primary byte offset. Four values share the active path.",
+      "refs": [
+        "0797CC",
+        "07980A",
+        "07990B"
+      ]
+    },
+    {
+      "base": "Actor D in the $40-byte type 3 pool",
+      "offset": "+$02",
+      "size": 1,
+      "meaning": "Unscaled even substate offset. $04 alone suppresses submission after the call.",
+      "refs": [
+        "07980C",
+        "07982C",
+        "079831",
+        "079887"
+      ]
+    },
+    {
+      "base": "Actor D in the $40-byte type 3 pool",
+      "offset": "+$03",
+      "size": 1,
+      "meaning": "Shake destination marker. Zero leads to state eight. Six leads back to idle.",
+      "refs": [
+        "07980E",
+        "07986F",
+        "0798D1",
+        "079926"
+      ]
+    },
+    {
+      "base": "Actor D in the $40-byte type 3 pool",
+      "offset": "+$05",
+      "size": 2,
+      "meaning": "Integer X in pixels. The native origin is shifted 48 pixels from the placed X.",
+      "refs": [
+        "0797E3",
+        "0797E9",
+        "079933"
+      ]
+    },
+    {
+      "base": "Actor D in the $40-byte type 3 pool",
+      "offset": "+$07",
+      "size": 3,
+      "meaning": "Y as a fractional byte and a 16-bit integer. Movement consumes all three bytes. Relocation overwrites the integer only. Shake touches only the low integer byte.",
+      "refs": [
+        "079869",
+        "07989B",
+        "0798BC",
+        "0798C2"
+      ]
+    },
+    {
+      "base": "Actor D in the $40-byte type 3 pool",
+      "offset": "+$0A",
+      "size": 1,
+      "meaning": "Selector $05 or $19 from the event stream.",
+      "refs": [
+        "80DD20"
+      ]
+    },
+    {
+      "base": "Actor D in the $40-byte type 3 pool",
+      "offset": "+$0B",
+      "size": 1,
+      "meaning": "Subtype. Bits 4 through 6 index height words. Bits 0 through 3 index a resource byte. The full byte is also compared against $11.",
+      "refs": [
+        "0797FF",
+        "0798DD",
+        "0798F5"
+      ]
+    },
+    {
+      "base": "Actor D in the $40-byte type 3 pool",
+      "offset": "+$0E",
+      "size": 1,
+      "meaning": "Submission status. Previously set bit 7 is cleared by the normal dispatcher. State eight tests the residue before the custom view test.",
+      "refs": [
+        "80DD1E",
+        "079902",
+        "079959"
+      ]
+    },
+    {
+      "base": "Actor D in the $40-byte type 3 pool",
+      "offset": "+$12",
+      "size": 1,
+      "meaning": "Submission selector $0A.",
+      "refs": [
+        "0797FD"
+      ]
+    },
+    {
+      "base": "Actor D in the $40-byte type 3 pool",
+      "offset": "+$1C",
+      "size": 2,
+      "meaning": "Upward-positive 8.8 velocity $0080.",
+      "refs": [
+        "0797F7",
+        "079869",
+        "079918"
+      ]
+    },
+    {
+      "base": "Actor D in the $40-byte type 3 pool",
+      "offset": "+$20",
+      "size": 2,
+      "meaning": "Collision descriptor word in data bank $06. The contact helper consumes its first four bytes as offsets and extents.",
+      "refs": [
+        "0797EE",
+        "079824"
+      ]
+    },
+    {
+      "base": "Actor D in the $40-byte type 3 pool",
+      "offset": "+$22",
+      "size": 4,
+      "meaning": "Previous integer X and Y saved by the dispatch path. Used for rider displacement.",
+      "refs": [
+        "80DD14",
+        "80DD18",
+        "04C085",
+        "04C091"
+      ]
+    },
+    {
+      "base": "Actor D in the $40-byte type 3 pool",
+      "offset": "+$2C",
+      "size": 1,
+      "meaning": "Contact flags. Start each allowed prepass at $80 and set bit zero on support.",
+      "refs": [
+        "079822",
+        "04C021",
+        "079847",
+        "0798C6"
+      ]
+    },
+    {
+      "base": "Actor D in the $40-byte type 3 pool",
+      "offset": "+$34",
+      "size": 1,
+      "meaning": "Countdown. $60 for hidden delay or $28 for shake, decremented before testing.",
+      "refs": [
+        "079877",
+        "079883",
+        "07988E",
+        "0798B2",
+        "079920"
+      ]
+    },
+    {
+      "base": "Actor D in the $40-byte type 3 pool",
+      "offset": "+$35",
+      "size": 1,
+      "meaning": "Even byte offset into the height table.",
+      "refs": [
+        "079806",
+        "079851",
+        "079879"
+      ]
+    },
+    {
+      "base": "Actor D in the $40-byte type 3 pool",
+      "offset": "+$36",
+      "size": 2,
+      "meaning": "Original integer Y, preserved across relocation.",
+      "refs": [
+        "0797F2",
+        "07989D",
+        "079912"
+      ]
+    },
+    {
+      "base": "Actor D in the $40-byte type 3 pool",
+      "offset": "+$38",
+      "size": 1,
+      "meaning": "Zero allows fresh contacts. A nonzero writer was not established.",
+      "refs": [
+        "079810",
+        "07981C",
+        "0798FB"
+      ]
+    },
+    {
+      "base": "Data bank $06",
+      "offset": "$BCC3",
+      "size": 4,
+      "meaning": "Contact offsets (0,14) and half-extents (48,16) for the first rectangle read by $04:CC5C.",
+      "refs": [
+        "0797EE",
+        "04BFC7"
+      ]
+    },
+    {
+      "base": "Data bank $06",
+      "offset": "$BCCD",
+      "size": 2,
+      "meaning": "Verified entries for low nibbles zero and one. Each equals $02. Higher nibbles would read beyond these two observed bytes.",
+      "refs": [
+        "0798E2"
+      ]
+    },
+    {
+      "base": "Data bank $06",
+      "offset": "$BCCF",
+      "size": 4,
+      "meaning": "Two verified little-endian heights $02B0 and $05C0. Only offsets zero and two occur in the placed rows.",
+      "refs": [
+        "079862"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$1F18",
+      "size": 1,
+      "meaning": "Live object resource selector, initially copied from the first checkpoint byte at $00:A1EA.",
+      "refs": [
+        "0798E5"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$09E8",
+      "size": 2,
+      "meaning": "Word at $09E0 plus the still-live substate offset eight. The sign of its difference from actor Y controls a view-status test.",
+      "refs": [
+        "07982C",
+        "07982E",
+        "0798EC"
+      ]
+    }
+  ],
+  "pointers": [
+    {
+      "at": "80FA39",
+      "width": 2,
+      "bank": "80",
+      "target": "80FB20",
+      "use": "80DD24",
+      "meaning": "Program-bank bridge for type 3 ID $05, indexed by twice the ID."
+    },
+    {
+      "at": "80FB21",
+      "width": 3,
+      "bank": "07",
+      "target": "0797CA",
+      "use": "80FB20",
+      "meaning": "Three-byte operand of the JSL for ID $05. Both bridges have the same destination."
+    },
+    {
+      "at": "80FA61",
+      "width": 2,
+      "bank": "80",
+      "target": "80FB84",
+      "use": "80DD24",
+      "meaning": "Program-bank bridge for type 3 ID $19, indexed by twice the ID."
+    },
+    {
+      "at": "80FB85",
+      "width": 3,
+      "bank": "07",
+      "target": "0797CA",
+      "use": "80FB84",
+      "meaning": "Three-byte operand of the JSL for ID $19. Both bridges have the same destination."
+    },
+    {
+      "at": "0797D1",
+      "width": 2,
+      "bank": "07",
+      "target": "0797DD",
+      "use": "0797CE",
+      "meaning": "Primary state offset $00. Two-byte pointer in bank $07."
+    },
+    {
+      "at": "0797D3",
+      "width": 2,
+      "bank": "07",
+      "target": "07981C",
+      "use": "0797CE",
+      "meaning": "Primary state offset $02. Two-byte pointer in bank $07."
+    },
+    {
+      "at": "0797D5",
+      "width": 2,
+      "bank": "07",
+      "target": "07992D",
+      "use": "0797CE",
+      "meaning": "Primary state offset $04. Two-byte pointer in bank $07."
+    },
+    {
+      "at": "0797D7",
+      "width": 2,
+      "bank": "07",
+      "target": "07981C",
+      "use": "0797CE",
+      "meaning": "Primary state offset $06. Two-byte pointer in bank $07."
+    },
+    {
+      "at": "0797D9",
+      "width": 2,
+      "bank": "07",
+      "target": "07981C",
+      "use": "0797CE",
+      "meaning": "Primary state offset $08. Two-byte pointer in bank $07."
+    },
+    {
+      "at": "0797DB",
+      "width": 2,
+      "bank": "07",
+      "target": "07981C",
+      "use": "0797CE",
+      "meaning": "Primary state offset $0A. Two-byte pointer in bank $07."
+    },
+    {
+      "at": "07983B",
+      "width": 2,
+      "bank": "07",
+      "target": "079847",
+      "use": "07982E",
+      "meaning": "Active byte offset $00 selects wait for support."
+    },
+    {
+      "at": "07983D",
+      "width": 2,
+      "bank": "07",
+      "target": "079851",
+      "use": "07982E",
+      "meaning": "Active byte offset $02 selects ascend."
+    },
+    {
+      "at": "07983F",
+      "width": 2,
+      "bank": "07",
+      "target": "07988E",
+      "use": "07982E",
+      "meaning": "Active byte offset $04 selects hidden delay."
+    },
+    {
+      "at": "079841",
+      "width": 2,
+      "bank": "07",
+      "target": "0798B2",
+      "use": "07982E",
+      "meaning": "Active byte offset $06 selects shake."
+    },
+    {
+      "at": "079843",
+      "width": 2,
+      "bank": "07",
+      "target": "0798DD",
+      "use": "07982E",
+      "meaning": "Active byte offset $08 selects resource and view check."
+    },
+    {
+      "at": "079845",
+      "width": 2,
+      "bank": "07",
+      "target": "07990E",
+      "use": "07982E",
+      "meaning": "Active byte offset $0A selects return to starting Y."
+    },
+    {
+      "at": "079838",
+      "width": 2,
+      "bank": "07",
+      "target": "079931",
+      "use": "079837",
+      "meaning": "Custom camera test."
+    },
+    {
+      "at": "079900",
+      "width": 2,
+      "bank": "07",
+      "target": "07995C",
+      "use": "0798FF",
+      "meaning": "No-op subtype $11 exit."
+    },
+    {
+      "at": "079907",
+      "width": 2,
+      "bank": "07",
+      "target": "07987F",
+      "use": "079906",
+      "meaning": "Re-enter the hidden path."
+    },
+    {
+      "at": "0797DE",
+      "width": 3,
+      "bank": "02",
+      "target": "02E15C",
+      "use": "0797DD",
+      "meaning": "Shared five-byte descriptor initializer."
+    },
+    {
+      "at": "079819",
+      "width": 3,
+      "bank": "04",
+      "target": "04B967",
+      "use": "079818",
+      "meaning": "Tail-call script selection."
+    },
+    {
+      "at": "079825",
+      "width": 3,
+      "bank": "04",
+      "target": "04BFAE",
+      "use": "079824",
+      "meaning": "Resolve player contact."
+    },
+    {
+      "at": "079829",
+      "width": 3,
+      "bank": "04",
+      "target": "04CA30",
+      "use": "079828",
+      "meaning": "Update player collision flags."
+    },
+    {
+      "at": "07986A",
+      "width": 3,
+      "bank": "02",
+      "target": "02D812",
+      "use": "079869",
+      "meaning": "Move up by the stored velocity."
+    },
+    {
+      "at": "0798CC",
+      "width": 3,
+      "bank": "04",
+      "target": "04C07F",
+      "use": "0798CB",
+      "meaning": "Transfer displacement during shake."
+    },
+    {
+      "at": "079919",
+      "width": 3,
+      "bank": "02",
+      "target": "02D812",
+      "use": "079918",
+      "meaning": "Move in the return phase."
+    },
+    {
+      "at": "07992E",
+      "width": 3,
+      "bank": "02",
+      "target": "02D917",
+      "use": "07992D",
+      "meaning": "Release and clear the placement marker."
+    },
+    {
+      "at": "079953",
+      "width": 3,
+      "bank": "02",
+      "target": "02D65B",
+      "use": "079952",
+      "meaning": "Bypass the normal rectangle test after custom acceptance."
+    }
+  ],
+  "gaps": [
+    "The package loader delegates these original objects to AddObjectEvent. Its X3 fallback has no $05 or $19 route and the checked X3 enemy roster supplied neither ID. Optional modules could provide their own binding. The X3 vertical lift fallback uses ID $26 with a different native target, $07:E3DE. No proper name is assigned here.",
+    "Both placed subtype rows were verified, with no local bounds check for other nibble combinations. A writer setting +$38, the intended interpretation of the indexed player word and any external rider adjustments remain unconfirmed. The $11 jump to $995C ends at RTS. No local child allocation was found.",
+    "The camera and shake bounds were checked arithmetically. No runtime capture establishes player ride duration, resource changes, visibility, or equivalence with an active host controller."
+  ]
+}

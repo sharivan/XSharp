@@ -1,0 +1,633 @@
+{
+  "id": "x3-pool-f527-12",
+  "game": "X3",
+  "title": "Stage 00 opening camera effect and asynchronous setup",
+  "summary": "X3 USA SHA-1 B226F7EC59283B05C1E276E2F433893F45027CAC. The sole type 1 ID $12 source record is stage $00 index 0 at $3C:CE6C, column twelve, parameter zero, position (384,384), flags four. The packaged native event agrees. Its trigger position only matters to the upstream scanner. Neither coordinates nor parameter select a branch after admission. The first dispatch registers another task and also advances the requested left limit. From $0100 at checkpoint zero, 1152 uninterrupted calls reach $0A00. Calls 1 through 1151 add twelve each to a separate word, for a total increment of 13812 before the terminal clear. Terminal processing sets the requested bottom limit to $0400. The stage-zero checkpoint records at $06:A96C and $06:A98C agree with the packaged records. Checkpoint one starts with camera (2560,1024), explaining the CameraIntro destination choice. Effective camera movement is handled separately. M and X begin at eight bits due to the scheduler SEP. The final RTS in the bridge has no operands and works both after M16/X8 continuation and M8/X16 disposal.",
+  "sources": [
+    "docs/levels/native-spatial-triggers.md",
+    "XSharp/Engine/Entities/Logical/CameraIntro.cs",
+    "XSharp.LevelSandbox/Assets/Levels/X3/00.xlevel",
+    "docs/parity/native-code/x3/x3-checkpoint-loader.md",
+    "docs/parity/native-code/x3/x3-camera-scroll.md",
+    "docs/parity/native-code/x3/x3-proximity.md",
+    "docs/parity/native-code/x3/x3-service-04b497.md",
+    "docs/parity/native-code/x3/x3-boot-scheduler.md",
+    "docs/parity/native-code/x3/x3-life-cycle.md"
+  ],
+  "blocks": [
+    {
+      "at": "80DA16",
+      "m": 8,
+      "x": 8,
+      "count": 4,
+      "role": "Select the restricted small-object loop when the gate is set.",
+      "notes": {
+        "80DA16": "Inspect the byte gate independently of the next pool.",
+        "80DA19": "Zero selects the full loop.",
+        "80DA1B": "Call the restricted loop.",
+        "80DA1E": "Skip the full loop on return."
+      }
+    },
+    {
+      "at": "80DA20",
+      "m": 8,
+      "x": 8,
+      "count": 1,
+      "role": "Select the full small-object loop.",
+      "notes": {
+        "80DA20": "Run through all occupied slots."
+      }
+    },
+    {
+      "at": "80DB07",
+      "m": 8,
+      "x": 8,
+      "count": 12,
+      "role": "Dispatch in the full loop.",
+      "notes": {
+        "80DB09": "First direct page $1818.",
+        "80DB0D": "Set both register classes to byte mode.",
+        "80DB11": "Skip an empty slot.",
+        "80DB15": "Clear bit seven of the local visibility byte.",
+        "80DB19": "Double the ID in byte mode.",
+        "80DB1B": "Use the program-bank word at $F527 plus twice the effect ID."
+      }
+    },
+    {
+      "at": "80DB1E",
+      "m": 8,
+      "x": 8,
+      "count": 7,
+      "role": "Advance a full-loop slot.",
+      "notes": {
+        "80DB1E": "Widen A and clear carry. The same addition works after an index-wide cleanup return.",
+        "80DB21": "Use a 32-byte stride.",
+        "80DB27": "Repeat below $1D18 for 40 slots.",
+        "80DB29": "Restore byte widths."
+      }
+    },
+    {
+      "at": "80DB2C",
+      "m": 8,
+      "x": 8,
+      "count": 13,
+      "role": "Restrict calls to negative status bytes.",
+      "notes": {
+        "80DB32": "Set byte widths for this record.",
+        "80DB36": "Skip empty records.",
+        "80DB38": "A positive status cannot run its handler on this pass.",
+        "80DB3C": "Clear the visibility bit before dispatch.",
+        "80DB42": "Use the same effect word as the full loop."
+      }
+    },
+    {
+      "at": "80DB45",
+      "m": 8,
+      "x": 8,
+      "count": 1,
+      "role": "Bypass the visibility-only update after a call.",
+      "notes": {
+        "80DB45": "Go directly to the restricted-loop increment."
+      }
+    },
+    {
+      "at": "80DB47",
+      "m": 8,
+      "x": 8,
+      "count": 10,
+      "role": "Handle positive status and advance the restricted loop.",
+      "notes": {
+        "80DB49": "Skip refresh when bit seven of visibility is clear.",
+        "80DB4B": "Call the visibility service without advancing the local routine.",
+        "80DB52": "Add one slot.",
+        "80DB58": "End at the same exclusive bound."
+      }
+    },
+    {
+      "at": "80F609",
+      "m": 8,
+      "x": 8,
+      "count": 2,
+      "role": "Enter the stage-zero effect.",
+      "notes": {
+        "80F609": "Long call from the F527 dispatch bank to the handler in bank $02.",
+        "80F60D": "Return to either slot loop."
+      }
+    },
+    {
+      "at": "02F55C",
+      "m": 8,
+      "x": 8,
+      "count": 26,
+      "role": "Initialize once and continue into the common update.",
+      "notes": {
+        "02F55C": "Read phase with byte indexes.",
+        "02F55E": "Any nonzero value bypasses all setup.",
+        "02F562": "Store $0C.",
+        "02F567": "Write four to the second latch.",
+        "02F56A": "Mark initialization before the first service.",
+        "02F56C": "Save the current slot direct page.",
+        "02F570": "Install zero as direct page.",
+        "02F573": "Pass $64 in scratch.",
+        "02F576": "Run the service with system direct page.",
+        "02F57A": "Restore the slot direct page.",
+        "02F57D": "Set the pair at $C9/$CA to $02,$7F.",
+        "02F587": "Seed the $C1/$C2 pair with $13,$04.",
+        "02F591": "Select value nine.",
+        "02F596": "Issue one control request with Y=$B0."
+      }
+    },
+    {
+      "at": "02F59A",
+      "m": 8,
+      "x": 8,
+      "count": 22,
+      "role": "Apply the two-unit update and test completion.",
+      "notes": {
+        "02F59A": "Widen A. Index registers stay byte-sized.",
+        "02F5A0": "Add two with carry explicitly cleared.",
+        "02F5A3": "Store before testing the boundary.",
+        "02F5A9": "Continue while the sign of the 16-bit difference against $0A00 is set.",
+        "02F5AE": "Clamp on the first qualifying increment, including overshoot by one.",
+        "02F5B4": "Commit $0400.",
+        "02F5B7": "Switch back to byte A.",
+        "02F5BB": "Replace nine with ten.",
+        "02F5BE": "Clear $C9 and $CA.",
+        "02F5C4": "Clear $C2 while leaving $C1 unchanged.",
+        "02F5C7": "Clear four adjacent bytes through $C0.",
+        "02F5D3": "Tail-call the slot cleanup routine."
+      }
+    },
+    {
+      "at": "02F5D7",
+      "m": 16,
+      "x": 8,
+      "count": 5,
+      "role": "Advance the auxiliary horizontal scroll only on nonterminal updates.",
+      "notes": {
+        "02F5DB": "Add twelve as a word, including carry into $BE.",
+        "02F5DE": "Store the full word.",
+        "02F5E1": "Return with A still wide. The scheduler next uses a width-independent RTS then REP."
+      }
+    },
+    {
+      "at": "02D917",
+      "m": 8,
+      "x": 8,
+      "count": 16,
+      "role": "Release the event reservation and retire this slot.",
+      "notes": {
+        "02D91B": "Read the optional 16-bit backpointer.",
+        "02D91D": "A zero link skips external cleanup.",
+        "02D923": "Temporarily switch DB to $7E.",
+        "02D924": "Clear one byte through X.",
+        "02D927": "Restore the saved data bank.",
+        "02D92A": "Wipe status and phase as a word.",
+        "02D92C": "Wipe the two state bytes at offsets two and three.",
+        "02D92E": "Wipe the visibility pair.",
+        "02D932": "Return with byte A and word indexes."
+      }
+    },
+    {
+      "at": "80DD80",
+      "m": 8,
+      "x": 8,
+      "count": 9,
+      "role": "Select stage-zero source events.",
+      "notes": {
+        "80DD83": "Set DB to $3C.",
+        "80DD87": "Stage zero doubles to zero.",
+        "80DD8B": "Fetch the first directory word.",
+        "80DD8E": "The column list begins at $3C:CE6B."
+      }
+    },
+    {
+      "at": "00B4FF",
+      "m": 8,
+      "x": 8,
+      "count": 2,
+      "role": "Wrap the system request as a long call.",
+      "notes": {
+        "00B4FF": "Share the setup at $B503."
+      }
+    },
+    {
+      "at": "00B503",
+      "m": 8,
+      "x": 8,
+      "count": 13,
+      "role": "Request a separate task.",
+      "notes": {
+        "00B505": "Preserve the original register widths.",
+        "00B50E": "Install zero direct page.",
+        "00B50F": "Pass the local entry $B51C.",
+        "00B512": "Supply $10 in X.",
+        "00B514": "Invoke task setup.",
+        "00B518": "Recover the saved processor flags."
+      }
+    },
+    {
+      "at": "00B519",
+      "m": 8,
+      "x": 8,
+      "count": 3,
+      "role": "Return to the object setup caller.",
+      "notes": {
+        "00B519": "Restore the byte registers saved at task setup."
+      }
+    },
+    {
+      "at": "0081A3",
+      "m": 16,
+      "x": 8,
+      "count": 6,
+      "role": "Publish the task entry in the system direct page.",
+      "notes": {
+        "0081A6": "With X=$10 write $B51C to $42.",
+        "0081AB": "Mark both state and initial count as one at $40 and $41.",
+        "0081AD": "Restore incoming widths."
+      }
+    },
+    {
+      "at": "0081AE",
+      "m": 16,
+      "x": 8,
+      "count": 1,
+      "role": "Return from scheduler registration.",
+      "notes": {
+        "0081AE": "The calling wrapper restores the object context."
+      }
+    },
+    {
+      "at": "00B51C",
+      "m": 8,
+      "x": 8,
+      "count": 13,
+      "role": "Consume the deferred setup selector.",
+      "notes": {
+        "00B51C": "Establish a word accumulator independently of task entry width.",
+        "00B51E": "Use byte indexes.",
+        "00B522": "Read the selector prepared by the pan object.",
+        "00B524": "The selector is already a byte displacement into the word table.",
+        "00B536": "A first byte of $FF skips processing the entry."
+      }
+    },
+    {
+      "at": "80DF1E",
+      "m": 16,
+      "x": 16,
+      "count": 18,
+      "role": "Check stage event availability.",
+      "notes": {
+        "80DF23": "A claimed row cannot allocate a second copy.",
+        "80DF31": "Use the source bank.",
+        "80DF36": "Extract the low type nibble.",
+        "80DF39": "Type one becomes the word offset two.",
+        "80DF3B": "Allocate by family."
+      }
+    },
+    {
+      "at": "80DF3F",
+      "m": 8,
+      "x": 16,
+      "count": 19,
+      "role": "Claim the admitted event.",
+      "notes": {
+        "80DF3F": "An exhausted pool skips both claim and slot copying.",
+        "80DF4A": "Mark the cached row in bank $7E.",
+        "80DF5F": "Source ID $12 goes to slot offset ten."
+      }
+    },
+    {
+      "at": "02D832",
+      "m": 16,
+      "x": 16,
+      "count": 2,
+      "role": "Route type one to the small slot allocator.",
+      "notes": {
+        "02D834": "The program bank supplies the high byte of the target."
+      }
+    },
+    {
+      "at": "02D859",
+      "m": 16,
+      "x": 16,
+      "count": 13,
+      "role": "Search for a free direct page.",
+      "notes": {
+        "02D85B": "Begin at $1818.",
+        "02D85E": "Check a whole word, including phase.",
+        "02D861": "Zero finds a slot.",
+        "02D865": "Advance by 32.",
+        "02D869": "Stop below $1D18.",
+        "02D870": "Nonzero indicates failure."
+      }
+    },
+    {
+      "at": "02D8C1",
+      "m": 16,
+      "x": 16,
+      "count": 2,
+      "role": "Return allocator success.",
+      "notes": {
+        "02D8C1": "Set Z and restore byte A while retaining a word index."
+      }
+    }
+  ],
+  "fields": [
+    {
+      "base": "Current object direct page",
+      "offset": "+$00",
+      "size": 1,
+      "meaning": "Active flag. The full loop accepts any nonzero value. The restricted loop requires bit seven.",
+      "refs": [
+        "80DB0F",
+        "80DB34"
+      ]
+    },
+    {
+      "base": "Current object direct page",
+      "offset": "+$0A",
+      "size": 1,
+      "meaning": "Table-local selector doubled in byte mode into X for a two-byte word.",
+      "refs": [
+        "80DB17",
+        "80DB3E"
+      ]
+    },
+    {
+      "base": "Current object direct page",
+      "offset": "+$0E",
+      "size": 1,
+      "meaning": "Visibility bit seven is cleared before a handler call and checked separately for a positive slot during the restricted pass.",
+      "refs": [
+        "80DB15",
+        "80DB3C",
+        "80DB47"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "+$1F29",
+      "size": 1,
+      "meaning": "Pool scheduling gate. Zero selects full updates.",
+      "refs": [
+        "80DA16"
+      ]
+    },
+    {
+      "base": "Current object direct page",
+      "offset": "+$01",
+      "size": 1,
+      "meaning": "One-time initialization guard. Increment zero to one before the external requests. All nonzero values run the same update.",
+      "refs": [
+        "02F55C",
+        "02F56A",
+        "02D92A"
+      ]
+    },
+    {
+      "base": "Current object direct page",
+      "offset": "+$0C",
+      "size": 2,
+      "meaning": "Optional event reservation in bank $7E. A nonzero value causes the byte at that address to be reset at retirement.",
+      "refs": [
+        "02D91B",
+        "02D924"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "+$1D0A",
+      "size": 1,
+      "meaning": "Fixed-address write of twelve on initialization. This address is also offset $12 of the final $1CF8 slot. It is not addressed relative to the current direct page.",
+      "refs": [
+        "02F562"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "+$1F22",
+      "size": 1,
+      "meaning": "HP service phase byte is assigned offset four during setup.",
+      "refs": [
+        "02F567"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "+$00F2",
+      "size": 1,
+      "meaning": "Scratch byte prepared with $64 while D is zero.",
+      "refs": [
+        "02F573"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "+$00C9",
+      "size": 2,
+      "meaning": "Two presentation bytes written individually as $02,$7F. Both are cleared at completion.",
+      "refs": [
+        "02F57D",
+        "02F582",
+        "02F5BE",
+        "02F5C1"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "+$00C1",
+      "size": 2,
+      "meaning": "Two presentation bytes initially $13,$04. Only the second is cleared by this handler at completion.",
+      "refs": [
+        "02F587",
+        "02F58C",
+        "02F5C4"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "+$00CE",
+      "size": 1,
+      "meaning": "Presentation selector changes from nine at setup to ten at completion.",
+      "refs": [
+        "02F591",
+        "02F5BB"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "+$1E6E",
+      "size": 2,
+      "meaning": "Requested left camera limit in pixels, read and advanced by two per admitted call. Clamped to 2560.",
+      "refs": [
+        "02F59C",
+        "02F5A3",
+        "02F5AE"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "+$1E7E",
+      "size": 2,
+      "meaning": "Requested bottom camera limit set to 1024 at completion.",
+      "refs": [
+        "02F5B4"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "+$00BD",
+      "size": 2,
+      "meaning": "Auxiliary scroll word. It adds twelve per nonterminal call without saturation and both bytes clear at completion.",
+      "refs": [
+        "02F5D7",
+        "02F5DE",
+        "02F5C7",
+        "02F5CA"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "+$00BF",
+      "size": 2,
+      "meaning": "Companion word cleared as two bytes at completion.",
+      "refs": [
+        "02F5CD",
+        "02F5D0"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "+$0040",
+      "size": 2,
+      "meaning": "State and delay for the second 16-byte task. X=$10 selects this pair relative to $30.",
+      "refs": [
+        "00B512",
+        "0081AB"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "+$0042",
+      "size": 2,
+      "meaning": "Program-bank entry for the newly registered task.",
+      "refs": [
+        "00B50F",
+        "0081A6"
+      ]
+    }
+  ],
+  "pointers": [
+    {
+      "at": "80DA1C",
+      "use": "80DA1B",
+      "target": "80DB2C",
+      "bank": "80",
+      "width": 2,
+      "meaning": "Restricted scheduler pass."
+    },
+    {
+      "at": "80DA21",
+      "use": "80DA20",
+      "target": "80DB07",
+      "bank": "80",
+      "width": 2,
+      "meaning": "Full scheduler pass."
+    },
+    {
+      "at": "80F54B",
+      "use": "80DB1B",
+      "target": "80F609",
+      "bank": "80",
+      "width": 2,
+      "meaning": "ID $12 selects this word at $F527+$24 in the full pass. The restricted pass uses the same operand at $80:DB42."
+    },
+    {
+      "at": "80F60A",
+      "use": "80F609",
+      "target": "02F55C",
+      "bank": "02",
+      "width": 3,
+      "meaning": "Stage-zero horizontal camera pan controller."
+    },
+    {
+      "at": "02F577",
+      "use": "02F576",
+      "target": "00B4FF",
+      "bank": "00",
+      "width": 3,
+      "meaning": "Long-call setup wrapper with D zero and $F2 set to $64."
+    },
+    {
+      "at": "00B500",
+      "use": "00B4FF",
+      "target": "00B503",
+      "bank": "00",
+      "width": 2,
+      "meaning": "Local setup for the secondary task."
+    },
+    {
+      "at": "00B515",
+      "use": "00B514",
+      "target": "0081A3",
+      "bank": "00",
+      "width": 2,
+      "meaning": "System scheduler request."
+    },
+    {
+      "at": "02F597",
+      "use": "02F596",
+      "target": "01805B",
+      "bank": "01",
+      "width": 3,
+      "meaning": "External control request with Y=$B0. No returned status is tested."
+    },
+    {
+      "at": "02F5D4",
+      "use": "02F5D3",
+      "target": "02D917",
+      "bank": "02",
+      "width": 3,
+      "meaning": "Tail transfer to common release. The long return goes directly to the bridge RTS."
+    },
+    {
+      "at": "3CCE4B",
+      "use": "80DD8B",
+      "target": "3CCE6B",
+      "bank": "3C",
+      "width": 2,
+      "meaning": "First stage directory word with DB=$3C. Column $0C precedes the seven-byte event at $3C:CE6C."
+    },
+    {
+      "at": "80DF3C",
+      "use": "80DF3B",
+      "target": "02D832",
+      "bank": "02",
+      "width": 3,
+      "meaning": "Source placement allocation using type doubled in X."
+    },
+    {
+      "at": "02D839",
+      "use": "02D834",
+      "target": "02D859",
+      "bank": "02",
+      "width": 2,
+      "meaning": "The word for type one is two bytes beyond the base of the allocation table."
+    },
+    {
+      "at": "00B510",
+      "use": "00B50F",
+      "target": "00B51C",
+      "bank": "00",
+      "width": 2,
+      "meaning": "Immediate task entry word copied to $0042 by $00:81A6. The scheduler uses bank zero."
+    }
+  ],
+  "gaps": [
+    "CameraIntro.Step moves toward its destination in either direction. This handler only adds two, then uses the N flag of a word subtraction. In the ordinary range even an initial value at the target takes one add before clamping. A sequence starting at $09FD stores $09FF and advances the auxiliary word once, then clamps $0A01 to $0A00 on the next update.",
+    "CameraIntro.OnThink supports a skip, directly selects the destination checkpoint and resets the background and event scan. The reviewed native object never reads player input or writes a checkpoint index. Which outside routine controls skip or the gameplay handoff is unresolved.",
+    "A positive active byte runs only on a full pass and this controller never sets its own status high bit. Scheduling, any concurrent writes to the limits or $1D0A, the separate task lifetime and exact frame count have not been observed. Static review only."
+  ]
+}

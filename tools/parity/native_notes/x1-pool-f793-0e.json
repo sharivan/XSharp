@@ -1,0 +1,1944 @@
+{
+  "id": "x1-pool-f793-0e",
+  "game": "X1",
+  "title": "Gun Volt missiles, sparks and smoke requests",
+  "summary": "X1 USA 1.0 resolves hostile projectile $0E through $80:F7AF and $80:F83A. Its producer is type 3 actor $29, Gun Volt, with 14 placements across stages 0, 5, 6 and 9. The two attacks share a projectile ID but take different setup and update paths. Missiles accelerate left before integration and request smoke on every fourth eligible counter increment. Sparks start four pixels left and four down per update and stop vertical motion at terrain bit 2. On the ordinary pass, actor launches follow the projectile scan, while missile smoke can reach the later effect pass. X1GunVoltControl reproduces the reverse port order with the default two shots. GunVoltMissile.cs passes the missile origin directly to the smoke constructor. The ROM writes the integer position plus (8,1). GunVoltSpark.cs takes base gravity before landing, whereas this native path uses the unaccelerated integrator.",
+  "sources": [
+    "docs/parity/native-code/x1/x1-proximity.md",
+    "docs/parity/native-code/x1/x1-actor-creeper.md",
+    "docs/parity/native-code/x1/x1-service-849b03.md",
+    "XSharp/Engine/BaseEngine.cs",
+    "XSharpShared/Engine/Enemies/X1/X1GunVoltControl.cs",
+    "XSharp.Tests/X1GunVoltControlTests.cs",
+    "XSharp/Engine/Entities/Enemies/GunVolt/GunVolt.cs",
+    "XSharp/Engine/Entities/Enemies/GunVolt/GunVoltMissile.cs",
+    "XSharp/Engine/Entities/Enemies/GunVolt/GunVoltMissileSmoke.cs",
+    "XSharp/Engine/Entities/Enemies/GunVolt/GunVoltSpark.cs"
+  ],
+  "blocks": [
+    {
+      "at": "80D24D",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "Choose the projectile scan.",
+      "notes": {
+        "80D24D": "Check the projectile pass flag.",
+        "80D252": "Nonzero selects the alternate loop."
+      }
+    },
+    {
+      "at": "80D257",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Choose the projectile scan.",
+      "notes": {
+        "80D257": "Zero runs the ordinary eight-slot scan."
+      }
+    },
+    {
+      "at": "80D267",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "The actor scan follows the projectile scan.",
+      "notes": {
+        "80D26C": "Nonzero selects the alternate actor loop."
+      }
+    },
+    {
+      "at": "80D271",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "The actor scan follows the projectile scan.",
+      "notes": {
+        "80D271": "Ordinary actors execute after projectiles, delaying new shots until a later pass."
+      }
+    },
+    {
+      "at": "80D293",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "Check the later effect scan.",
+      "notes": {
+        "80D298": "Nonzero selects the alternate effect pass."
+      }
+    },
+    {
+      "at": "80D29D",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Check the later effect scan.",
+      "notes": {
+        "80D29D": "The ordinary pass can process smoke allocated earlier in this update."
+      }
+    },
+    {
+      "at": "80D4A3",
+      "count": 14,
+      "m": 8,
+      "x": 8,
+      "role": "Process hostile projectiles.",
+      "notes": {
+        "80D4A5": "Start at $1428.",
+        "80D4A8": "Install the slot in D.",
+        "80D4A9": "Restore byte widths at each slot.",
+        "80D4AF": "Run active records with a position snapshot.",
+        "80D4B5": "Step by $40.",
+        "80D4B8": "$1628 is exclusive."
+      }
+    },
+    {
+      "at": "80D4C0",
+      "count": 9,
+      "m": 8,
+      "x": 8,
+      "role": "Process the alternate combined scan.",
+      "notes": {
+        "80D4C2": "This scan starts earlier at $1228.",
+        "80D4CC": "Nonnegative active records bypass the controller.",
+        "80D4CE": "Negative records skip snapshot creation and enter the dispatch tail."
+      }
+    },
+    {
+      "at": "80D4D3",
+      "count": 10,
+      "m": 8,
+      "x": 8,
+      "role": "Process the alternate combined scan.",
+      "notes": {
+        "80D4D5": "Require prior display bit 7 for the display-only path.",
+        "80D4D7": "Refresh display status only.",
+        "80D4E1": "Keep the same limit."
+      }
+    },
+    {
+      "at": "80D4E9",
+      "count": 5,
+      "m": 8,
+      "x": 8,
+      "role": "Take ordinary pre-update snapshots.",
+      "notes": {
+        "80D4ED": "Save integer X.",
+        "80D4F1": "Save integer Y."
+      }
+    },
+    {
+      "at": "80D4F3",
+      "count": 7,
+      "m": 16,
+      "x": 8,
+      "role": "Dispatch by the projectile ID.",
+      "notes": {
+        "80D4F3": "Enter with M16 after the two copies or M8 from the alternate pass.",
+        "80D4F7": "Clear display bit 7 before processing.",
+        "80D4FB": "Double +$0A for a two-byte word.",
+        "80D4FD": "Read from program bank $80."
+      }
+    },
+    {
+      "at": "80F83A",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Enter the projectile controller.",
+      "notes": {
+        "80F83A": "Long call with byte registers and D at the current projectile. The local RTS returns to the scan."
+      }
+    },
+    {
+      "at": "829028",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Select one of three projectile states.",
+      "notes": {
+        "829028": "Use the raw even offset.",
+        "82902A": "Read a program-bank word. No bounds check is visible here."
+      }
+    },
+    {
+      "at": "829033",
+      "count": 21,
+      "m": 8,
+      "x": 8,
+      "role": "Initialize the shared fields or specialize a spark.",
+      "notes": {
+        "829035": "Substitute the Gun Volt actor ID for the common lookup.",
+        "829037": "Load actor defaults and set main state 2.",
+        "82903D": "Restore the projectile ID.",
+        "829041": "Set display queue selector 2.",
+        "829045": "Subtype zero goes to missile setup with byte registers.",
+        "829049": "Nonzero selects main state 4.",
+        "82904D": "Select spark sequence 6.",
+        "829051": "Use word stores for velocity and descriptor.",
+        "829056": "Subtracting -$0400 from Y moves down by four.",
+        "82905B": "Add -$0400 to X for leftward motion.",
+        "829060": "Store the spark descriptor.",
+        "829062": "Skip missile setup with A16."
+      }
+    },
+    {
+      "at": "829064",
+      "count": 9,
+      "m": 8,
+      "x": 8,
+      "role": "Specialize the missile.",
+      "notes": {
+        "829066": "Select missile sequence 5.",
+        "82906C": "Set horizontal acceleration magnitude to 12 subpixels per update squared.",
+        "829073": "Seed initial horizontal velocity to -2 pixels per update.",
+        "829078": "Store the missile descriptor."
+      }
+    },
+    {
+      "at": "82907A",
+      "count": 7,
+      "m": 16,
+      "x": 8,
+      "role": "Finish both setups.",
+      "notes": {
+        "82907A": "Both paths arrive with word A and byte indexes.",
+        "82907E": "Set health to one.",
+        "829082": "Set contact damage to two.",
+        "829084": "Replace the initial class byte with zero.",
+        "829086": "Submit for display without integrating motion on this call."
+      }
+    },
+    {
+      "at": "82908A",
+      "count": 6,
+      "m": 8,
+      "x": 8,
+      "role": "Advance an accelerating missile.",
+      "notes": {
+        "82908A": "Update velocity before integrating position.",
+        "82908E": "Scan player weapon slots. The next call replaces the result flags.",
+        "829092": "Check body contact. Its zero result takes the distance path.",
+        "829098": "Request the impact effect on a nonzero contact result.",
+        "82909C": "Release on contact or excessive distance."
+      }
+    },
+    {
+      "at": "8290A0",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "Advance an accelerating missile.",
+      "notes": {
+        "8290A0": "Check the wide camera rectangle.",
+        "8290A4": "Carry set skips both impact and smoke.",
+        "8290A6": "Advance the smoke counter only for a surviving in-range missile.",
+        "8290A9": "Apply the narrower display test last."
+      }
+    },
+    {
+      "at": "8290AD",
+      "count": 15,
+      "m": 8,
+      "x": 8,
+      "role": "Advance a spark, retaining horizontal movement after landing.",
+      "notes": {
+        "8290AD": "Advance the sequence before movement.",
+        "8290B1": "Integrate both axes without applying acceleration.",
+        "8290B5": "Check body contact without branching on its return value.",
+        "8290BB": "A nonzero latch skips further terrain tests.",
+        "8290BD": "Refresh terrain flags.",
+        "8290C3": "Check bit 2 only.",
+        "8290C7": "Clear both vertical velocity bytes on first contact.",
+        "8290CB": "Latch the contact. X velocity is untouched.",
+        "8290CD": "Check wide camera bounds.",
+        "8290D1": "Carry set skips display.",
+        "8290D3": "Run the display check."
+      }
+    },
+    {
+      "at": "8290D7",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Advance a spark, retaining horizontal movement after landing.",
+      "notes": {
+        "8290D7": "Release without the missile impact request."
+      }
+    },
+    {
+      "at": "8290DB",
+      "count": 5,
+      "m": 8,
+      "x": 8,
+      "role": "Schedule a smoke attempt.",
+      "notes": {
+        "8290DB": "Increment the existing byte before testing.",
+        "8290E1": "Return immediately unless the new low two bits are zero.",
+        "8290E3": "Search the separate effect pool."
+      }
+    },
+    {
+      "at": "8290E7",
+      "count": 16,
+      "m": 8,
+      "x": 16,
+      "role": "Write smoke fields only after allocation.",
+      "notes": {
+        "8290E7": "A nonzero result skips all writes and consumes this opportunity.",
+        "8290E9": "Activate the free slot.",
+        "8290EE": "Set effect ID $10.",
+        "8290F3": "Set subtype 2.",
+        "8290F6": "Widen A for position writes.",
+        "8290FB": "Offset integer X by +8.",
+        "829103": "Offset integer Y by +1.",
+        "829107": "Restore byte widths even on failure."
+      }
+    },
+    {
+      "at": "80801B",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Identify the data-bank assumption.",
+      "notes": {
+        "80801B": "Load bank $86 in the reset path.",
+        "80801E": "Install it in DBR. Program-bank jump tables use their own banks."
+      }
+    },
+    {
+      "at": "82827D",
+      "count": 23,
+      "m": 8,
+      "x": 8,
+      "role": "Apply actor defaults while +$0A temporarily contains $29.",
+      "notes": {
+        "82827F": "Set main state 2, retained by missiles.",
+        "828283": "Seed the class byte.",
+        "828288": "Double ID minus one. $29 selects byte offset $50.",
+        "82828A": "Read $32 at $86:A634.",
+        "82828F": "Read lookup index $30 at $86:A635.",
+        "828293": "Use the index for two long WRAM reads.",
+        "82829F": "Reset the reaction countdown.",
+        "8282A3": "Clear both velocity words and both acceleration bytes.",
+        "8282A9": "Restore byte A."
+      }
+    },
+    {
+      "at": "828174",
+      "count": 17,
+      "m": 8,
+      "x": 8,
+      "role": "Apply the two unsigned acceleration magnitudes.",
+      "notes": {
+        "828174": "Preserve status for the shared integrator.",
+        "82817D": "Compute acceleration minus stored Y velocity.",
+        "828183": "Negate the difference, yielding old velocity minus acceleration.",
+        "82818B": "Repeat for X with acceleration byte +$1F.",
+        "828191": "Starting from $FE00 the first missile update stores $FDF4.",
+        "828193": "Join after the plain integration entry has saved status."
+      }
+    },
+    {
+      "at": "82820A",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Enter from the spark.",
+      "notes": {
+        "82820A": "Save status without changing either velocity."
+      }
+    },
+    {
+      "at": "82820B",
+      "count": 25,
+      "m": 16,
+      "x": 8,
+      "role": "Integrate 24-bit positions.",
+      "notes": {
+        "82820B": "Enter from the missile with A16 or the spark with A8. Widen A and clear carry.",
+        "82820F": "Add the signed 8.8 velocity to fraction and low X.",
+        "82821C": "Propagate sign and carry to high X.",
+        "828225": "Subtract the stored Y velocity from fraction and low Y.",
+        "828237": "Propagate sign and borrow into high Y.",
+        "82823C": "Restore the entry flags, including width."
+      }
+    },
+    {
+      "at": "82823D",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Return from both integration paths.",
+      "notes": {
+        "82823D": "Both projectile entries saved byte widths."
+      }
+    },
+    {
+      "at": "82806E",
+      "count": 16,
+      "m": 8,
+      "x": 8,
+      "role": "Compute the wide retirement gate.",
+      "notes": {
+        "828073": "Subtract camera X.",
+        "82807D": "Reject when unsigned relative X plus 64 reaches 384.",
+        "828089": "For accepted X return carry set when relative Y plus 64 reaches 352.",
+        "82808C": "Keep carry across the width restore. The normal signed ranges are X -64 through 319 and Y -64 through 287."
+      }
+    },
+    {
+      "at": "8280B4",
+      "count": 18,
+      "m": 8,
+      "x": 8,
+      "role": "Check the narrower display range.",
+      "notes": {
+        "8280C3": "Reject X outside -32 through 287.",
+        "8280D2": "Accept Y from -16 through 239.",
+        "8280D6": "Clear display status on rejection without releasing the slot."
+      }
+    },
+    {
+      "at": "8280D9",
+      "count": 8,
+      "m": 16,
+      "x": 8,
+      "role": "Select the display queue.",
+      "notes": {
+        "8280DD": "Set status $81 before checking queue capacity.",
+        "8280E1": "The projectile setup writes selector 2.",
+        "8280E7": "Use a program-bank word indexed by the selector."
+      }
+    },
+    {
+      "at": "828120",
+      "count": 11,
+      "m": 8,
+      "x": 8,
+      "role": "Append one pointer if queue space remains.",
+      "notes": {
+        "828123": "A count of 32 or more prevents appending.",
+        "828127": "Double the count for a word array.",
+        "82812C": "Store the current direct page as a queue entry.",
+        "828131": "Increment the queue count."
+      }
+    },
+    {
+      "at": "8283A3",
+      "count": 7,
+      "m": 8,
+      "x": 8,
+      "role": "Release a projectile.",
+      "notes": {
+        "8283A5": "Clear activity and state together.",
+        "8283A7": "Clear substate and neighbor.",
+        "8283A9": "Clear display and sequence flags.",
+        "8283AB": "Clear +$2C and +$2D. No +$37 reset appears here."
+      }
+    },
+    {
+      "at": "828358",
+      "count": 13,
+      "m": 8,
+      "x": 8,
+      "role": "Find a free hostile projectile record.",
+      "notes": {
+        "82835A": "Start at the same $1428 as the ordinary scan.",
+        "828360": "The first zero word takes the shared success path.",
+        "828364": "Advance 64 bytes without changing Y.",
+        "828368": "Stop before $1628.",
+        "82836F": "Failure returns one with A8 and X16."
+      }
+    },
+    {
+      "at": "8282D3",
+      "count": 13,
+      "m": 8,
+      "x": 8,
+      "role": "Search the separate effect pool.",
+      "notes": {
+        "8282D5": "Start at $1928.",
+        "8282DB": "Test the header word for zero.",
+        "8282DF": "Use the smaller 32-byte stride.",
+        "8282E3": "The exclusive $1D08 limit gives 31 slots.",
+        "8282EA": "Return nonzero with X16 on exhaustion."
+      }
+    },
+    {
+      "at": "82833B",
+      "count": 2,
+      "m": 16,
+      "x": 16,
+      "role": "Return the first free slot in X.",
+      "notes": {
+        "82833B": "Set M and Z, preserving X16 and the chosen index."
+      }
+    },
+    {
+      "at": "80D500",
+      "count": 14,
+      "m": 8,
+      "x": 8,
+      "role": "Process ordinary type 3 actors.",
+      "notes": {
+        "80D502": "Start the ordinary actor pool at $0E68.",
+        "80D50C": "Dispatch active records through the snapshot path.",
+        "80D512": "Advance $40 bytes.",
+        "80D515": "$1228 is exclusive."
+      }
+    },
+    {
+      "at": "80D546",
+      "count": 5,
+      "m": 8,
+      "x": 8,
+      "role": "Capture the actor position.",
+      "notes": {
+        "80D54A": "Save integer X.",
+        "80D54E": "Save integer Y."
+      }
+    },
+    {
+      "at": "80D550",
+      "count": 7,
+      "m": 16,
+      "x": 8,
+      "role": "Resolve the actor selector.",
+      "notes": {
+        "80D550": "Normal entry after the copy uses A16. The alternate path from $80:D52B enters with A8.",
+        "80D558": "Double the actor ID.",
+        "80D55A": "Read a word in the separate actor directory."
+      }
+    },
+    {
+      "at": "80FA94",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Call the Gun Volt actor.",
+      "notes": {
+        "80FA94": "Enter the type 3 producer identified in BaseEngine.cs and the proximity review."
+      }
+    },
+    {
+      "at": "82D9E8",
+      "count": 14,
+      "m": 8,
+      "x": 8,
+      "role": "Run the actor state before combat and distance processing.",
+      "notes": {
+        "82D9EE": "Use the even main-state offset.",
+        "82D9F1": "Run body contact after state work.",
+        "82D9F5": "Test player weapons.",
+        "82DA01": "Request the destruction effect.",
+        "82DA07": "Request the item path.",
+        "82DA0B": "Release the actor on defeat."
+      }
+    },
+    {
+      "at": "82DA0F",
+      "count": 7,
+      "m": 8,
+      "x": 8,
+      "role": "Run the actor state before combat and distance processing.",
+      "notes": {
+        "82DA15": "A negative placement parameter bypasses the wide gate.",
+        "82DA17": "Test camera distance.",
+        "82DA1D": "Submit for display."
+      }
+    },
+    {
+      "at": "82DA21",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Run the actor state before combat and distance processing.",
+      "notes": {
+        "82DA21": "Reopen the source event on distance retirement."
+      }
+    },
+    {
+      "at": "82DA2D",
+      "count": 27,
+      "m": 8,
+      "x": 8,
+      "role": "Seed the actor and test approach.",
+      "notes": {
+        "82DA2D": "Load the same $29 defaults used during projectile setup.",
+        "82DA31": "Clear the actor history byte. The projectile counter is in a different slot.",
+        "82DA47": "Select the initial sequence.",
+        "82DA4D": "Seed the idle countdown to 60.",
+        "82DA5A": "Negative parameters bypass the side check.",
+        "82DA63": "Reject if the actor is left of the player."
+      }
+    },
+    {
+      "at": "82DA68",
+      "count": 2,
+      "m": 16,
+      "x": 8,
+      "role": "Exit the actor state on rejected approach.",
+      "notes": {
+        "82DA68": "Discard the two-byte subroutine return address with A16.",
+        "82DA69": "Reopen the event and retire the actor."
+      }
+    },
+    {
+      "at": "82DA6D",
+      "count": 22,
+      "m": 8,
+      "x": 8,
+      "role": "Choose an attack when the 60-call idle countdown expires.",
+      "notes": {
+        "82DA6D": "Advance the sequence even during recovery.",
+        "82DA71": "Decrement before testing.",
+        "82DA79": "Use history with random mask one.",
+        "82DA7F": "A nonnegative result reloads 60 without firing.",
+        "82DA81": "Draw the attack choice.",
+        "82DA87": "Low bit zero selects state 4 and one selects state 6.",
+        "82DA90": "Start the volley index at one.",
+        "82DA92": "Draw the pattern even for the spark attack.",
+        "82DA96": "Keep three bits.",
+        "82DA9C": "Select sequence one."
+      }
+    },
+    {
+      "at": "82DAA1",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Choose an attack when the 60-call idle countdown expires.",
+      "notes": {
+        "82DAA3": "Start another idle period."
+      }
+    },
+    {
+      "at": "84AC2B",
+      "count": 18,
+      "m": 8,
+      "x": 8,
+      "role": "Resolve the attack versus wait decision.",
+      "notes": {
+        "84AC30": "Save history and the mask in scratch space.",
+        "84AC36": "Zero history goes directly to the first attack.",
+        "84AC38": "Otherwise draw once.",
+        "84AC3E": "Masked zero selects the negative history run.",
+        "84AC49": "A third consecutive wait forces an attack."
+      }
+    },
+    {
+      "at": "84AC4F",
+      "count": 11,
+      "m": 8,
+      "x": 8,
+      "role": "Resolve the attack versus wait decision.",
+      "notes": {
+        "84AC53": "Start a negative run at $80 before incrementing.",
+        "84AC5C": "A third consecutive attack forces a wait.",
+        "84AC5F": "Return the history byte, setting N from its sign."
+      }
+    },
+    {
+      "at": "82DAA6",
+      "count": 22,
+      "m": 8,
+      "x": 8,
+      "role": "Consume missile markers.",
+      "notes": {
+        "82DAA6": "Advance the attack sequence.",
+        "82DAAC": "Require a fresh marker at +$17 bit 7.",
+        "82DAB0": "Consume the high bit once.",
+        "82DAB6": "Skip launch if all seven low marker bits are zero.",
+        "82DAB8": "Try a single missile.",
+        "82DABD": "Issue the control request even when allocation failed.",
+        "82DAC3": "Test the independent high bit of +$0F.",
+        "82DAC5": "Decrement the volley index from one to zero and then to $FF on qualifying end markers.",
+        "82DACF": "Select the recovery sequence after the second decrement.",
+        "82DAD5": "Restart the idle timer at 60."
+      }
+    },
+    {
+      "at": "82DAD8",
+      "count": 27,
+      "m": 8,
+      "x": 8,
+      "role": "Consume spark markers.",
+      "notes": {
+        "82DAD8": "Advance before testing the fresh marker.",
+        "82DAE2": "Clear bit 7 of +$17.",
+        "82DAE8": "Skip both attempts if the low seven marker bits are zero.",
+        "82DAEC": "Issue the control request before allocating.",
+        "82DAF7": "The two scratch bytes now form -17.",
+        "82DAFA": "Try the first spark.",
+        "82DAFD": "Clear both scratch bytes.",
+        "82DB03": "Try a second spark independently at X offset zero.",
+        "82DB08": "Only the end flag starts recovery.",
+        "82DB10": "Select sequence 7.",
+        "82DB16": "Reset idle time to 60."
+      }
+    },
+    {
+      "at": "82DB19",
+      "count": 8,
+      "m": 8,
+      "x": 8,
+      "role": "Choose a missile port.",
+      "notes": {
+        "82DB1D": "Index = 2 * pattern + volley index. Read the second byte before the first.",
+        "82DB20": "The port byte is already an even offset into both word tables.",
+        "82DB24": "Request one projectile. The scan preserves the port in Y."
+      }
+    },
+    {
+      "at": "82DB28",
+      "count": 16,
+      "m": 8,
+      "x": 16,
+      "role": "Commit a missile only on success.",
+      "notes": {
+        "82DB28": "Full pool skips the entire write sequence.",
+        "82DB2F": "Write projectile ID $0E.",
+        "82DB32": "Zero selects a missile.",
+        "82DB37": "X offsets are -25, -8, -6 and -23.",
+        "82DB40": "Corresponding Y offsets are 6, 6, -3 and -3.",
+        "82DB49": "Both outcomes restore byte widths."
+      }
+    },
+    {
+      "at": "82DB4C",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Allocate one spark.",
+      "notes": {
+        "82DB4C": "Try one projectile slot for this offset."
+      }
+    },
+    {
+      "at": "82DB50",
+      "count": 17,
+      "m": 8,
+      "x": 16,
+      "role": "Commit a spark only on success.",
+      "notes": {
+        "82DB50": "Skip writes if no slot is free.",
+        "82DB57": "Write the same projectile ID as the missile.",
+        "82DB5C": "Subtype one selects spark setup.",
+        "82DB61": "Read signed X displacement from the two scratch bytes.",
+        "82DB6D": "Both sparks use Y plus six.",
+        "82DB73": "Return with byte widths and no retry loop."
+      }
+    },
+    {
+      "at": "80D35B",
+      "count": 19,
+      "m": 8,
+      "x": 8,
+      "role": "Process the later ordinary effect pool.",
+      "notes": {
+        "80D35D": "Use the same start as the smoke allocator.",
+        "80D36D": "Double the effect ID.",
+        "80D36F": "Use the bank-$80 effect directory.",
+        "80D375": "Move to the next 32-byte slot."
+      }
+    },
+    {
+      "at": "80F4A7",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Call the generic effect handler.",
+      "notes": {
+        "80F4A7": "Process the allocated effect record separately from the missile."
+      }
+    },
+    {
+      "at": "82ED9E",
+      "count": 23,
+      "m": 8,
+      "x": 8,
+      "role": "Resolve smoke subtype 2.",
+      "notes": {
+        "82EDA0": "Nonzero state dispatches the effect phase.",
+        "82EDA2": "Increment the first-call state.",
+        "82EDA6": "Multiply subtype by four. Subtype 2 selects row $86:DD29.",
+        "82EDC1": "Queue selector at row plus three.",
+        "82EDC6": "Family byte at row plus one.",
+        "82EDCB": "Sequence number at row plus two.",
+        "82EDCE": "Select the sequence and return."
+      }
+    },
+    {
+      "at": "82EDD2",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Resolve smoke subtype 2.",
+      "notes": {
+        "82EDD4": "Use +$02 as an even local byte index."
+      }
+    },
+    {
+      "at": "82EDDF",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Follow the effect substate-zero branch.",
+      "notes": {
+        "82EDE1": "Nonnegative +$0F allows another sequence step.",
+        "82EDE3": "Release when the preceding step left the high bit set."
+      }
+    },
+    {
+      "at": "82EDE7",
+      "count": 5,
+      "m": 8,
+      "x": 8,
+      "role": "Follow the effect substate-zero branch.",
+      "notes": {
+        "82EDE7": "Advance the sequence.",
+        "82EDEF": "The special $1D case does not match smoke subtype 2.",
+        "82EDF1": "Check the smoke display bounds."
+      }
+    },
+    {
+      "at": "828398",
+      "count": 6,
+      "m": 8,
+      "x": 8,
+      "role": "Clear the effect or defeated actor.",
+      "notes": {
+        "82839A": "Clear the first two words and display status.",
+        "8283A0": "Restore byte A."
+      }
+    },
+    {
+      "at": "848F38",
+      "count": 14,
+      "m": 16,
+      "x": 16,
+      "role": "Inspect how the shared sequence helper sets marker bytes.",
+      "notes": {
+        "848F38": "Store the pointer with word A. Selection reaches this point with X16, advancement can arrive with X8.",
+        "848F3E": "Copy the duration byte.",
+        "848F44": "Copy the raw +$0F flags.",
+        "848F49": "Store the adjacent marker byte.",
+        "848F4D": "Set bit 7 of +$17 on a fresh step.",
+        "848F4F": "Restore DBR before status."
+      }
+    },
+    {
+      "at": "848F51",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Return to a byte-width caller.",
+      "notes": {
+        "848F51": "The actor and projectile cases shown saved A8 and X8."
+      }
+    }
+  ],
+  "fields": [
+    {
+      "base": "Gun Volt projectile at D",
+      "offset": "+$00",
+      "size": 1,
+      "meaning": "Activity byte tested by the scanner. The allocator tests the first word. Normal activation increments a free header byte to one.",
+      "refs": [
+        "80D4AB",
+        "80D4C8",
+        "82835D",
+        "82DB2A",
+        "82DB52",
+        "8283A5"
+      ]
+    },
+    {
+      "base": "Gun Volt projectile at D",
+      "offset": "+$01",
+      "size": 1,
+      "meaning": "Main state as an even byte offset. Zero initializes, 2 moves a missile and 4 moves a spark.",
+      "refs": [
+        "829028",
+        "82827F",
+        "829049"
+      ]
+    },
+    {
+      "base": "Gun Volt projectile at D",
+      "offset": "+$02",
+      "size": 1,
+      "meaning": "Spark landing latch. Nonzero bypasses further terrain checks. Release clears it.",
+      "refs": [
+        "8290B9",
+        "8290CB",
+        "8283A7"
+      ]
+    },
+    {
+      "base": "Gun Volt projectile at D",
+      "offset": "+$04",
+      "size": 3,
+      "meaning": "Fraction followed by integer X. The producer writes the word at +$05. Motion adds signed X velocity with carry into +$06.",
+      "refs": [
+        "82DB3D",
+        "82DB67",
+        "82820D",
+        "828211",
+        "82821E"
+      ]
+    },
+    {
+      "base": "Gun Volt projectile at D",
+      "offset": "+$07",
+      "size": 3,
+      "meaning": "Fraction followed by integer Y. Motion subtracts stored Y velocity and propagates borrow to +$09.",
+      "refs": [
+        "82DB46",
+        "82DB70",
+        "828223",
+        "828227",
+        "82823A"
+      ]
+    },
+    {
+      "base": "Gun Volt projectile at D",
+      "offset": "+$0A",
+      "size": 1,
+      "meaning": "Projectile selector $0E temporarily replaced with $29 for the common defaults lookup.",
+      "refs": [
+        "80D4F9",
+        "829035",
+        "828285",
+        "82903D",
+        "82DB2F",
+        "82DB57"
+      ]
+    },
+    {
+      "base": "Gun Volt projectile at D",
+      "offset": "+$0B",
+      "size": 1,
+      "meaning": "Subtype. The verified producer writes zero for missiles or one for sparks. Any nonzero value takes spark setup.",
+      "refs": [
+        "829043",
+        "82DB32",
+        "82DB5C"
+      ]
+    },
+    {
+      "base": "Gun Volt projectile at D",
+      "offset": "+$0E",
+      "size": 1,
+      "meaning": "Display status. The full scan clears bit 7 and submission writes $81 before checking capacity.",
+      "refs": [
+        "80D4F7",
+        "8280D6",
+        "8280DD",
+        "8283A9"
+      ]
+    },
+    {
+      "base": "Gun Volt projectile at D",
+      "offset": "+$11",
+      "size": 1,
+      "meaning": "Default flags from $7F8300 plus index $30.",
+      "refs": [
+        "828299",
+        "82829D"
+      ]
+    },
+    {
+      "base": "Gun Volt projectile at D",
+      "offset": "+$12",
+      "size": 1,
+      "meaning": "Display queue byte offset 2.",
+      "refs": [
+        "829041",
+        "8280E1"
+      ]
+    },
+    {
+      "base": "Gun Volt projectile at D",
+      "offset": "+$16",
+      "size": 1,
+      "meaning": "Sequence family $32 from the temporary actor lookup.",
+      "refs": [
+        "82828A",
+        "82828D"
+      ]
+    },
+    {
+      "base": "Gun Volt projectile at D",
+      "offset": "+$18",
+      "size": 1,
+      "meaning": "Byte read from $7F8200 plus index $30 during setup.",
+      "refs": [
+        "828293",
+        "828297"
+      ]
+    },
+    {
+      "base": "Gun Volt projectile at D",
+      "offset": "+$1A",
+      "size": 2,
+      "meaning": "Signed 8.8 horizontal velocity. Missile starts at -512 subpixels and changes by -12 per eligible call. Spark starts at -1024.",
+      "refs": [
+        "82905B",
+        "829073",
+        "828191",
+        "82820F"
+      ]
+    },
+    {
+      "base": "Gun Volt projectile at D",
+      "offset": "+$1C",
+      "size": 2,
+      "meaning": "Signed 8.8 vertical velocity subtracted from Y. Starts at zero for the missile and -1024 for the spark. Both bytes clear on first landing.",
+      "refs": [
+        "8282A5",
+        "829056",
+        "828225",
+        "8290C7",
+        "8290C9"
+      ]
+    },
+    {
+      "base": "Gun Volt projectile at D",
+      "offset": "+$1E",
+      "size": 1,
+      "meaning": "Vertical acceleration magnitude cleared by setup.",
+      "refs": [
+        "8282A7",
+        "828178"
+      ]
+    },
+    {
+      "base": "Gun Volt projectile at D",
+      "offset": "+$1F",
+      "size": 1,
+      "meaning": "Unsigned horizontal acceleration magnitude set to 12 for missiles.",
+      "refs": [
+        "82906C",
+        "828186"
+      ]
+    },
+    {
+      "base": "Gun Volt projectile at D",
+      "offset": "+$20",
+      "size": 2,
+      "meaning": "Descriptor offset $C15F for missiles or $C163 for sparks, interpreted in bank $86.",
+      "refs": [
+        "829060",
+        "829078",
+        "8290BD"
+      ]
+    },
+    {
+      "base": "Gun Volt projectile at D",
+      "offset": "+$22",
+      "size": 4,
+      "meaning": "Previous X and Y integer words saved on the ordinary path.",
+      "refs": [
+        "80D4ED",
+        "80D4F1"
+      ]
+    },
+    {
+      "base": "Gun Volt projectile at D",
+      "offset": "+$26",
+      "size": 1,
+      "meaning": "Contact damage 2 on both paths.",
+      "refs": [
+        "829082"
+      ]
+    },
+    {
+      "base": "Gun Volt projectile at D",
+      "offset": "+$27",
+      "size": 1,
+      "meaning": "Health initialized to one.",
+      "refs": [
+        "82907E"
+      ]
+    },
+    {
+      "base": "Gun Volt projectile at D",
+      "offset": "+$28",
+      "size": 1,
+      "meaning": "Default class 3 overwritten with zero.",
+      "refs": [
+        "828283",
+        "829084"
+      ]
+    },
+    {
+      "base": "Gun Volt projectile at D",
+      "offset": "+$2B",
+      "size": 1,
+      "meaning": "Terrain result. Bit 2 stops the spark vertically.",
+      "refs": [
+        "8290C1",
+        "8290C3"
+      ]
+    },
+    {
+      "base": "Gun Volt projectile at D",
+      "offset": "+$30",
+      "size": 1,
+      "meaning": "Reaction counter cleared by the common initializer.",
+      "refs": [
+        "82829F"
+      ]
+    },
+    {
+      "base": "Gun Volt projectile at D",
+      "offset": "+$37",
+      "size": 1,
+      "meaning": "Smoke phase incremented on surviving in-range missile calls. A multiple of four requests allocation even after wrap.",
+      "refs": [
+        "8290DB",
+        "8290DD",
+        "8290DF"
+      ]
+    },
+    {
+      "base": "Gun Volt actor at D",
+      "offset": "+$01",
+      "size": 1,
+      "meaning": "Actor state offset. 0 initializes, 2 waits, 4 tries missiles, 6 tries paired sparks.",
+      "refs": [
+        "82D9EC",
+        "82DA8C",
+        "82DACB",
+        "82DB0C"
+      ]
+    },
+    {
+      "base": "Gun Volt actor at D",
+      "offset": "+$0F",
+      "size": 1,
+      "meaning": "Low seven bits request launch on a fresh marker. Bit 7 separately advances or ends the attack.",
+      "refs": [
+        "848F44",
+        "82DAB2",
+        "82DAC1",
+        "82DAE4",
+        "82DB06"
+      ]
+    },
+    {
+      "base": "Gun Volt actor at D",
+      "offset": "+$17",
+      "size": 1,
+      "meaning": "Bit 7 signals a fresh sequence step, consumed once by the attack code.",
+      "refs": [
+        "848F4D",
+        "82DAAA",
+        "82DAB0",
+        "82DADC",
+        "82DAE2"
+      ]
+    },
+    {
+      "base": "Gun Volt actor at D",
+      "offset": "+$34",
+      "size": 1,
+      "meaning": "Idle counter initialized or reloaded to 60 and decremented before testing.",
+      "refs": [
+        "82DA4D",
+        "82DA71",
+        "82DAA3",
+        "82DAD5",
+        "82DB16"
+      ]
+    },
+    {
+      "base": "Gun Volt actor at D",
+      "offset": "+$35",
+      "size": 1,
+      "meaning": "Missile index initially one. The two launches read the selected pair in reverse order.",
+      "refs": [
+        "82DA90",
+        "82DAC5",
+        "82DB1D"
+      ]
+    },
+    {
+      "base": "Gun Volt actor at D",
+      "offset": "+$36",
+      "size": 1,
+      "meaning": "Pattern index masked to 0 through 7.",
+      "refs": [
+        "82DA96",
+        "82DA98",
+        "82DB19"
+      ]
+    },
+    {
+      "base": "Gun Volt actor at D",
+      "offset": "+$37",
+      "size": 1,
+      "meaning": "Decision history. Sign selects attack versus wait. Low bits count consecutive equal decisions.",
+      "refs": [
+        "82DA31",
+        "82DA75",
+        "82DA7D",
+        "84AC5F"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$0000",
+      "size": 2,
+      "meaning": "Scratch X offset for spark creation, first $FFEF and then zero. Reused independently by other services.",
+      "refs": [
+        "82DAF2",
+        "82DAF7",
+        "82DAFD",
+        "82DB00",
+        "82DB61"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$00E9",
+      "size": 1,
+      "meaning": "Count of queued addresses in the 32-entry list beginning at $09A0.",
+      "refs": [
+        "828120",
+        "82812C",
+        "828131"
+      ]
+    },
+    {
+      "base": "Effect slot at D",
+      "offset": "+$0A",
+      "size": 1,
+      "meaning": "Smoke uses effect selector $10 in the independent 32-byte record pool.",
+      "refs": [
+        "8290EE",
+        "80D36B"
+      ]
+    },
+    {
+      "base": "Effect slot at D",
+      "offset": "+$0B",
+      "size": 1,
+      "meaning": "Effect subtype 2 selects byte offset eight in the four-byte parameter table.",
+      "refs": [
+        "8290F3",
+        "82EDA4",
+        "82EDA9"
+      ]
+    },
+    {
+      "base": "Effect slot at D",
+      "offset": "+$05",
+      "size": 2,
+      "meaning": "Smoke integer X equals missile X plus eight.",
+      "refs": [
+        "8290FB",
+        "8290FE"
+      ]
+    },
+    {
+      "base": "Effect slot at D",
+      "offset": "+$08",
+      "size": 2,
+      "meaning": "Smoke integer Y equals missile Y plus one.",
+      "refs": [
+        "829103",
+        "829104"
+      ]
+    }
+  ],
+  "pointers": [
+    {
+      "at": "80D253",
+      "width": 2,
+      "bank": "80",
+      "target": "80D4C0",
+      "use": "80D252",
+      "meaning": "Nonzero selects the alternate loop."
+    },
+    {
+      "at": "80D258",
+      "width": 2,
+      "bank": "80",
+      "target": "80D4A3",
+      "use": "80D257",
+      "meaning": "Zero runs the ordinary eight-slot scan."
+    },
+    {
+      "at": "80D26D",
+      "width": 2,
+      "bank": "80",
+      "target": "80D51D",
+      "use": "80D26C",
+      "meaning": "Nonzero selects the alternate actor loop."
+    },
+    {
+      "at": "80D272",
+      "width": 2,
+      "bank": "80",
+      "target": "80D500",
+      "use": "80D271",
+      "meaning": "Ordinary actors execute after projectiles, delaying new shots until a later pass."
+    },
+    {
+      "at": "80D299",
+      "width": 2,
+      "bank": "80",
+      "target": "80D380",
+      "use": "80D298",
+      "meaning": "Nonzero selects the alternate effect pass."
+    },
+    {
+      "at": "80D29E",
+      "width": 2,
+      "bank": "80",
+      "target": "80D35B",
+      "use": "80D29D",
+      "meaning": "The ordinary pass can process smoke allocated earlier in this update."
+    },
+    {
+      "at": "80D4B0",
+      "width": 2,
+      "bank": "80",
+      "target": "80D4E9",
+      "use": "80D4AF",
+      "meaning": "Run active records with a position snapshot."
+    },
+    {
+      "at": "80D4CF",
+      "width": 2,
+      "bank": "80",
+      "target": "80D4F3",
+      "use": "80D4CE",
+      "meaning": "Negative records skip snapshot creation and enter the dispatch tail."
+    },
+    {
+      "at": "80D4D8",
+      "width": 3,
+      "bank": "82",
+      "target": "8280B4",
+      "use": "80D4D7",
+      "meaning": "Refresh display status only."
+    },
+    {
+      "at": "80F7AF",
+      "width": 2,
+      "bank": "80",
+      "target": "80F83A",
+      "use": "80D4FD",
+      "meaning": "Hostile projectile directory word $F793 + 2 * $0E. This pool has no direct stage placement family."
+    },
+    {
+      "at": "80F83B",
+      "width": 3,
+      "bank": "82",
+      "target": "829028",
+      "use": "80F83A",
+      "meaning": "Long call with byte registers and D at the current projectile. The local RTS returns to the scan."
+    },
+    {
+      "at": "82902D",
+      "width": 2,
+      "bank": "82",
+      "target": "829033",
+      "use": "82902A",
+      "meaning": "Initialize using the producer subtype."
+    },
+    {
+      "at": "82902F",
+      "width": 2,
+      "bank": "82",
+      "target": "82908A",
+      "use": "82902A",
+      "meaning": "Accelerating missile."
+    },
+    {
+      "at": "829031",
+      "width": 2,
+      "bank": "82",
+      "target": "8290AD",
+      "use": "82902A",
+      "meaning": "Moving or grounded spark."
+    },
+    {
+      "at": "829038",
+      "width": 3,
+      "bank": "82",
+      "target": "82827D",
+      "use": "829037",
+      "meaning": "Load actor defaults and set main state 2."
+    },
+    {
+      "at": "82904E",
+      "width": 3,
+      "bank": "84",
+      "target": "848F07",
+      "use": "82904D",
+      "meaning": "Select spark sequence 6."
+    },
+    {
+      "at": "829067",
+      "width": 3,
+      "bank": "84",
+      "target": "848F07",
+      "use": "829066",
+      "meaning": "Select missile sequence 5."
+    },
+    {
+      "at": "829087",
+      "width": 3,
+      "bank": "82",
+      "target": "8280B4",
+      "use": "829086",
+      "meaning": "Submit for display without integrating motion on this call."
+    },
+    {
+      "at": "82905E",
+      "width": 2,
+      "bank": "86",
+      "target": "86C163",
+      "use": "82905D",
+      "meaning": "Spark descriptor offset in assumed bank $86. Center (0,0) with extents 4,4."
+    },
+    {
+      "at": "829076",
+      "width": 2,
+      "bank": "86",
+      "target": "86C15F",
+      "use": "829075",
+      "meaning": "Missile descriptor offset in assumed bank $86. Center (0,0) with extents 7,4."
+    },
+    {
+      "at": "82908B",
+      "width": 3,
+      "bank": "82",
+      "target": "828174",
+      "use": "82908A",
+      "meaning": "Update velocity before integrating position."
+    },
+    {
+      "at": "82908F",
+      "width": 3,
+      "bank": "84",
+      "target": "849B43",
+      "use": "82908E",
+      "meaning": "Scan player weapon slots. The next call replaces the result flags."
+    },
+    {
+      "at": "829093",
+      "width": 3,
+      "bank": "84",
+      "target": "849B03",
+      "use": "829092",
+      "meaning": "Check body contact. Its zero result takes the distance path."
+    },
+    {
+      "at": "829099",
+      "width": 3,
+      "bank": "84",
+      "target": "84A4AB",
+      "use": "829098",
+      "meaning": "Request the impact effect on a nonzero contact result."
+    },
+    {
+      "at": "82909D",
+      "width": 3,
+      "bank": "82",
+      "target": "8283A3",
+      "use": "82909C",
+      "meaning": "Release on contact or excessive distance."
+    },
+    {
+      "at": "8290A1",
+      "width": 3,
+      "bank": "82",
+      "target": "82806E",
+      "use": "8290A0",
+      "meaning": "Check the wide camera rectangle."
+    },
+    {
+      "at": "8290A7",
+      "width": 2,
+      "bank": "82",
+      "target": "8290DB",
+      "use": "8290A6",
+      "meaning": "Advance the smoke counter only for a surviving in-range missile."
+    },
+    {
+      "at": "8290AA",
+      "width": 3,
+      "bank": "82",
+      "target": "8280B4",
+      "use": "8290A9",
+      "meaning": "Apply the narrower display test last."
+    },
+    {
+      "at": "8290AE",
+      "width": 3,
+      "bank": "84",
+      "target": "848EEA",
+      "use": "8290AD",
+      "meaning": "Advance the sequence before movement."
+    },
+    {
+      "at": "8290B2",
+      "width": 3,
+      "bank": "82",
+      "target": "82820A",
+      "use": "8290B1",
+      "meaning": "Integrate both axes without applying acceleration."
+    },
+    {
+      "at": "8290B6",
+      "width": 3,
+      "bank": "84",
+      "target": "849B03",
+      "use": "8290B5",
+      "meaning": "Check body contact without branching on its return value."
+    },
+    {
+      "at": "8290BE",
+      "width": 3,
+      "bank": "84",
+      "target": "8491BE",
+      "use": "8290BD",
+      "meaning": "Refresh terrain flags."
+    },
+    {
+      "at": "8290CE",
+      "width": 3,
+      "bank": "82",
+      "target": "82806E",
+      "use": "8290CD",
+      "meaning": "Check wide camera bounds."
+    },
+    {
+      "at": "8290D4",
+      "width": 3,
+      "bank": "82",
+      "target": "8280B4",
+      "use": "8290D3",
+      "meaning": "Run the display check."
+    },
+    {
+      "at": "8290D8",
+      "width": 3,
+      "bank": "82",
+      "target": "8283A3",
+      "use": "8290D7",
+      "meaning": "Release without the missile impact request."
+    },
+    {
+      "at": "8290E4",
+      "width": 3,
+      "bank": "82",
+      "target": "8282D3",
+      "use": "8290E3",
+      "meaning": "Search the separate effect pool."
+    },
+    {
+      "at": "82828B",
+      "width": 2,
+      "bank": "86",
+      "target": "86A5E4",
+      "use": "82828A",
+      "meaning": "First byte of each two-byte defaults entry in assumed DBR $86."
+    },
+    {
+      "at": "828290",
+      "width": 2,
+      "bank": "86",
+      "target": "86A5E5",
+      "use": "82828F",
+      "meaning": "Second byte of each defaults entry indexes the long WRAM arrays."
+    },
+    {
+      "at": "8280EC",
+      "width": 2,
+      "bank": "82",
+      "target": "828120",
+      "use": "8280E7",
+      "meaning": "Selector 2 reads $82:80EA plus two."
+    },
+    {
+      "at": "80D50D",
+      "width": 2,
+      "bank": "80",
+      "target": "80D546",
+      "use": "80D50C",
+      "meaning": "Dispatch active records through the snapshot path."
+    },
+    {
+      "at": "80F945",
+      "width": 2,
+      "bank": "80",
+      "target": "80FA94",
+      "use": "80D55A",
+      "meaning": "Actor $29 at bank $80 directory $F8F3 plus $52."
+    },
+    {
+      "at": "80FA95",
+      "width": 3,
+      "bank": "82",
+      "target": "82D9E8",
+      "use": "80FA94",
+      "meaning": "Enter the type 3 producer identified in BaseEngine.cs and the proximity review."
+    },
+    {
+      "at": "82D9F2",
+      "width": 3,
+      "bank": "84",
+      "target": "849B03",
+      "use": "82D9F1",
+      "meaning": "Run body contact after state work."
+    },
+    {
+      "at": "82D9F6",
+      "width": 3,
+      "bank": "84",
+      "target": "849B43",
+      "use": "82D9F5",
+      "meaning": "Test player weapons."
+    },
+    {
+      "at": "82DA02",
+      "width": 3,
+      "bank": "84",
+      "target": "84A4AB",
+      "use": "82DA01",
+      "meaning": "Request the destruction effect."
+    },
+    {
+      "at": "82DA08",
+      "width": 3,
+      "bank": "84",
+      "target": "84A37F",
+      "use": "82DA07",
+      "meaning": "Request the item path."
+    },
+    {
+      "at": "82DA0C",
+      "width": 3,
+      "bank": "82",
+      "target": "828398",
+      "use": "82DA0B",
+      "meaning": "Release the actor on defeat."
+    },
+    {
+      "at": "82DA18",
+      "width": 3,
+      "bank": "82",
+      "target": "82806E",
+      "use": "82DA17",
+      "meaning": "Test camera distance."
+    },
+    {
+      "at": "82DA1E",
+      "width": 3,
+      "bank": "82",
+      "target": "8280B4",
+      "use": "82DA1D",
+      "meaning": "Submit for display."
+    },
+    {
+      "at": "82DA22",
+      "width": 3,
+      "bank": "82",
+      "target": "828387",
+      "use": "82DA21",
+      "meaning": "Reopen the source event on distance retirement."
+    },
+    {
+      "at": "82DA25",
+      "width": 2,
+      "bank": "82",
+      "target": "82DA2D",
+      "use": "82D9EE",
+      "meaning": "Initialize."
+    },
+    {
+      "at": "82DA27",
+      "width": 2,
+      "bank": "82",
+      "target": "82DA6D",
+      "use": "82D9EE",
+      "meaning": "Idle or recovery."
+    },
+    {
+      "at": "82DA29",
+      "width": 2,
+      "bank": "82",
+      "target": "82DAA6",
+      "use": "82D9EE",
+      "meaning": "Missile volley."
+    },
+    {
+      "at": "82DA2B",
+      "width": 2,
+      "bank": "82",
+      "target": "82DAD8",
+      "use": "82D9EE",
+      "meaning": "Paired sparks."
+    },
+    {
+      "at": "82DA2E",
+      "width": 3,
+      "bank": "82",
+      "target": "82827D",
+      "use": "82DA2D",
+      "meaning": "Load the same $29 defaults used during projectile setup."
+    },
+    {
+      "at": "82DA48",
+      "width": 3,
+      "bank": "84",
+      "target": "848F07",
+      "use": "82DA47",
+      "meaning": "Select the initial sequence."
+    },
+    {
+      "at": "82DA6A",
+      "width": 3,
+      "bank": "82",
+      "target": "828387",
+      "use": "82DA69",
+      "meaning": "Reopen the event and retire the actor."
+    },
+    {
+      "at": "82DA6E",
+      "width": 3,
+      "bank": "84",
+      "target": "848EEA",
+      "use": "82DA6D",
+      "meaning": "Advance the sequence even during recovery."
+    },
+    {
+      "at": "82DA7A",
+      "width": 3,
+      "bank": "84",
+      "target": "84AC2B",
+      "use": "82DA79",
+      "meaning": "Use history with random mask one."
+    },
+    {
+      "at": "82DA82",
+      "width": 3,
+      "bank": "84",
+      "target": "849086",
+      "use": "82DA81",
+      "meaning": "Draw the attack choice."
+    },
+    {
+      "at": "82DA93",
+      "width": 3,
+      "bank": "84",
+      "target": "849086",
+      "use": "82DA92",
+      "meaning": "Draw the pattern even for the spark attack."
+    },
+    {
+      "at": "82DA9D",
+      "width": 3,
+      "bank": "84",
+      "target": "848F07",
+      "use": "82DA9C",
+      "meaning": "Select sequence one."
+    },
+    {
+      "at": "84AC39",
+      "width": 3,
+      "bank": "84",
+      "target": "849086",
+      "use": "84AC38",
+      "meaning": "Otherwise draw once."
+    },
+    {
+      "at": "82DAA7",
+      "width": 3,
+      "bank": "84",
+      "target": "848EEA",
+      "use": "82DAA6",
+      "meaning": "Advance the attack sequence."
+    },
+    {
+      "at": "82DAB9",
+      "width": 2,
+      "bank": "82",
+      "target": "82DB19",
+      "use": "82DAB8",
+      "meaning": "Try a single missile."
+    },
+    {
+      "at": "82DABE",
+      "width": 3,
+      "bank": "80",
+      "target": "8088A2",
+      "use": "82DABD",
+      "meaning": "Issue the control request even when allocation failed."
+    },
+    {
+      "at": "82DAD0",
+      "width": 3,
+      "bank": "84",
+      "target": "848F07",
+      "use": "82DACF",
+      "meaning": "Select the recovery sequence after the second decrement."
+    },
+    {
+      "at": "82DAD9",
+      "width": 3,
+      "bank": "84",
+      "target": "848EEA",
+      "use": "82DAD8",
+      "meaning": "Advance before testing the fresh marker."
+    },
+    {
+      "at": "82DAED",
+      "width": 3,
+      "bank": "80",
+      "target": "8088A2",
+      "use": "82DAEC",
+      "meaning": "Issue the control request before allocating."
+    },
+    {
+      "at": "82DAFB",
+      "width": 2,
+      "bank": "82",
+      "target": "82DB4C",
+      "use": "82DAFA",
+      "meaning": "Try the first spark."
+    },
+    {
+      "at": "82DB04",
+      "width": 2,
+      "bank": "82",
+      "target": "82DB4C",
+      "use": "82DB03",
+      "meaning": "Try a second spark independently at X offset zero."
+    },
+    {
+      "at": "82DB11",
+      "width": 3,
+      "bank": "84",
+      "target": "848F07",
+      "use": "82DB10",
+      "meaning": "Select sequence 7."
+    },
+    {
+      "at": "82DB25",
+      "width": 3,
+      "bank": "82",
+      "target": "828358",
+      "use": "82DB24",
+      "meaning": "Request one projectile. The scan preserves the port in Y."
+    },
+    {
+      "at": "82DB21",
+      "width": 2,
+      "bank": "86",
+      "target": "86CDF6",
+      "use": "82DB20",
+      "meaning": "Eight two-byte patterns. Values 0, 2, 4 and 6 index the next two word tables."
+    },
+    {
+      "at": "82DB38",
+      "width": 2,
+      "bank": "86",
+      "target": "86CE06",
+      "use": "82DB37",
+      "meaning": "Four signed X words addressed by port byte."
+    },
+    {
+      "at": "82DB41",
+      "width": 2,
+      "bank": "86",
+      "target": "86CE0E",
+      "use": "82DB40",
+      "meaning": "Four signed Y words addressed by the same port byte."
+    },
+    {
+      "at": "82DB4D",
+      "width": 3,
+      "bank": "82",
+      "target": "828358",
+      "use": "82DB4C",
+      "meaning": "Try one projectile slot for this offset."
+    },
+    {
+      "at": "80F3EF",
+      "width": 2,
+      "bank": "80",
+      "target": "80F4A7",
+      "use": "80D36F",
+      "meaning": "Effect ID $10 reads $F3CF + $20 in bank $80."
+    },
+    {
+      "at": "80F4A8",
+      "width": 3,
+      "bank": "82",
+      "target": "82ED9E",
+      "use": "80F4A7",
+      "meaning": "Process the allocated effect record separately from the missile."
+    },
+    {
+      "at": "82EDCF",
+      "width": 3,
+      "bank": "84",
+      "target": "848F07",
+      "use": "82EDCE",
+      "meaning": "Select the sequence and return."
+    },
+    {
+      "at": "82EDAA",
+      "width": 2,
+      "bank": "86",
+      "target": "86DD21",
+      "use": "82EDA9",
+      "meaning": "Effect parameter rows use a four-byte stride in assumed DBR $86."
+    },
+    {
+      "at": "82EDD7",
+      "width": 2,
+      "bank": "82",
+      "target": "82EDDF",
+      "use": "82EDD4",
+      "meaning": "Smoke with cleared +$02 takes offset zero. Other generic effects use other offsets."
+    },
+    {
+      "at": "82EDE4",
+      "width": 3,
+      "bank": "82",
+      "target": "828398",
+      "use": "82EDE3",
+      "meaning": "Release when the preceding step left the high bit set."
+    },
+    {
+      "at": "82EDE8",
+      "width": 3,
+      "bank": "84",
+      "target": "848EEA",
+      "use": "82EDE7",
+      "meaning": "Advance the sequence."
+    },
+    {
+      "at": "82EDF2",
+      "width": 3,
+      "bank": "82",
+      "target": "8280B4",
+      "use": "82EDF1",
+      "meaning": "Check the smoke display bounds."
+    }
+  ],
+  "gaps": [
+    "The ROM checks establish controller order and field writes. No runtime trace establishes clock alignment, collision parity, effective spray positions, or pool occupancy. The C# observations compare source paths only.",
+    "The reviewed allocation, release and setup paths do not reset projectile +$37 or the position fractions. The first smoke phase and residual subpixel values depend on slot history and any external clearing.",
+    "Absolute data operands assume DBR $86, consistent with reset and the local tables. Other DBR changes and all alternative callers were not traced. The full downstream collision response and effect queue consumers are outside this review."
+  ]
+}

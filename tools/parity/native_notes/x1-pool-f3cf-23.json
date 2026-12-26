@@ -1,0 +1,781 @@
+{
+  "id": "x1-pool-f3cf-23",
+  "game": "X1",
+  "title": "Small-effect $23 debris from highway collapses and Mole Borer",
+  "summary": "All 13 X1 stage streams have zero type-1 $23 records. Two runtime emitters allocate from the same 31-slot pool. The highway routine attempts eight pieces from a reverse-indexed random row. Mole Borer attempts four high-bit variants around a single cell. On the first active visit the child chooses its script group, gravity and signed launch pair, then immediately runs the same step as older pieces. Movement is unconditional. Only a mismatch between the low bits of the variant and $0B9C runs the visibility check and allows release.",
+  "sources": [
+    "docs/parity/x1-intro/README.md",
+    "docs/enemies/native/review/X1-MoleBorer.md",
+    "XSharp.Enemies.X1/Enemies/Functional/HighwayCollapseEffectMotion.cs",
+    "tools/parity/x1_highway_effects.py",
+    "MegaEDXCore/MegaEDX/MMXCore.cs"
+  ],
+  "blocks": [
+    {
+      "at": "80D293",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "Gate the small-effect pass.",
+      "notes": {
+        "80D293": "Read the small-effect pass selector.",
+        "80D296": "Zero chooses the ordinary visitor.",
+        "80D298": "The alternate pass updates only negative activity bytes.",
+        "80D29B": "Skip the ordinary visit."
+      }
+    },
+    {
+      "at": "80D29D",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Run the ordinary visitor.",
+      "notes": {
+        "80D29D": "Dispatch all nonzero activity bytes in pool order."
+      }
+    },
+    {
+      "at": "80D35B",
+      "count": 19,
+      "m": 8,
+      "x": 8,
+      "role": "Ordinary small-effect slots.",
+      "notes": {
+        "80D35D": "Begin at $1928.",
+        "80D360": "D addresses the current record.",
+        "80D361": "Force byte A and byte indexes for each dispatch.",
+        "80D365": "Skip inactive records.",
+        "80D369": "Clear status bit seven before running the effect.",
+        "80D36B": "Read the effect ID, local to this pool.",
+        "80D36F": "The doubled ID indexes two-byte words in program bank $80.",
+        "80D372": "Clear carry for the slot increment.",
+        "80D375": "Advance 32 bytes.",
+        "80D37B": "The exclusive end $1D08 yields 31 slots."
+      }
+    },
+    {
+      "at": "80D380",
+      "count": 14,
+      "m": 8,
+      "x": 8,
+      "role": "Alternate small-effect visitor.",
+      "notes": {
+        "80D385": "Install D for this record.",
+        "80D386": "Force M8/X8.",
+        "80D38A": "A zero header skips the record.",
+        "80D38C": "Positive activity skips the controller, retaining a presentation-only path.",
+        "80D390": "Clear bit seven before dispatching a negative header.",
+        "80D396": "Negative activity uses the same bank $80 table.",
+        "80D399": "Skip the presentation-only path."
+      }
+    },
+    {
+      "at": "80D39B",
+      "count": 10,
+      "m": 8,
+      "x": 8,
+      "role": "Optional presentation for positive activity.",
+      "notes": {
+        "80D39D": "Only a negative status byte reaches the presentation call.",
+        "80D39F": "Present without running the controller.",
+        "80D3A6": "Advance 32 bytes.",
+        "80D3AC": "Visit the same 31 records as the ordinary pass."
+      }
+    },
+    {
+      "at": "80F4FA",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Bridge from small-effect slot $23.",
+      "notes": {
+        "80F4FA": "Update this $20-byte record through bank $82.",
+        "80F4FE": "Return to the small-effect visitor."
+      }
+    },
+    {
+      "at": "82F637",
+      "count": 25,
+      "m": 8,
+      "x": 8,
+      "role": "First visit establishes a byte variant and two word velocities.",
+      "notes": {
+        "82F637": "Test the initialized latch.",
+        "82F639": "Every nonzero value skips setup.",
+        "82F63B": "Latch before the first motion step.",
+        "82F63F": "Default to group $37.",
+        "82F643": "Bit seven clear keeps the default.",
+        "82F647": "Bit seven selects group $49 for the second producer.",
+        "82F64B": "Discard only bit seven for byte lookups.",
+        "82F64E": "Fetch one of sixteen gravity values for valid producer parameters.",
+        "82F653": "Select a script with the same low index.",
+        "82F656": "Initialize the shared script state.",
+        "82F65C": "Byte shift discards the flag while doubling the variant for word reads.",
+        "82F660": "Load signed horizontal speed.",
+        "82F665": "Load signed upward speed.",
+        "82F66A": "Restore byte A before falling through."
+      }
+    },
+    {
+      "at": "82F66C",
+      "count": 10,
+      "m": 8,
+      "x": 8,
+      "role": "Step first and test a staggered visibility window second.",
+      "notes": {
+        "82F66C": "Advance shared script logic even on the first visit.",
+        "82F670": "Apply gravity and integrate the updated velocities.",
+        "82F676": "Compare the variant and global low bits.",
+        "82F67A": "Equal parity returns without a visibility test.",
+        "82F67C": "Run the shared clip and presentation logic.",
+        "82F682": "A cleared status after the test releases this slot.",
+        "82F684": "End this visit with the record retained."
+      }
+    },
+    {
+      "at": "82F685",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Tail release on a failed visibility test.",
+      "notes": {
+        "82F685": "Clear the small-effect record header and status."
+      }
+    },
+    {
+      "at": "8281E8",
+      "count": 10,
+      "m": 8,
+      "x": 8,
+      "role": "Gravity acts on upward velocity before displacement.",
+      "notes": {
+        "8281E8": "Save the caller mode.",
+        "8281EE": "Zero-extend the gravity byte.",
+        "8281F1": "Start with gravity minus upward speed.",
+        "8281F7": "Store the two's complement, upward speed minus gravity.",
+        "8281F9": "Join the common signed motion path."
+      }
+    },
+    {
+      "at": "82820B",
+      "count": 25,
+      "m": 16,
+      "x": 8,
+      "role": "Integrate two signed 8.8 velocities into 16.8 positions.",
+      "notes": {
+        "82820B": "Clear carry and force word A.",
+        "82820F": "Add horizontal speed to fraction and low pixel byte.",
+        "828217": "Use the speed sign without disturbing carry.",
+        "82821C": "Add the sign extension and carry to the high pixel byte.",
+        "828225": "Subtract upward speed from the vertical fraction and low pixel byte.",
+        "82822E": "Derive the extension from the vertical sign.",
+        "828237": "Apply the extension and borrow to the high pixel byte.",
+        "82823C": "Restore the byte caller mode."
+      }
+    },
+    {
+      "at": "82823D",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "End shared signed motion.",
+      "notes": {
+        "82823D": "Return to the child step."
+      }
+    },
+    {
+      "at": "8280B4",
+      "count": 18,
+      "m": 8,
+      "x": 8,
+      "role": "Word-coordinate offscreen test with unsigned wrap.",
+      "notes": {
+        "8280B9": "Subtract camera X.",
+        "8280C0": "Accept relative X from -32 through 287.",
+        "8280C3": "Outside in X clears status immediately.",
+        "8280C8": "Subtract camera Y.",
+        "8280CF": "Accept relative Y from -16 through 239.",
+        "8280D2": "In bounds joins the shared presentation path.",
+        "8280D6": "Clear status on either failed comparison."
+      }
+    },
+    {
+      "at": "8280D9",
+      "count": 8,
+      "m": 16,
+      "x": 8,
+      "role": "In-bounds status and presentation dispatch.",
+      "notes": {
+        "8280DD": "Set status $81 before choosing the presentation path.",
+        "8280E1": "Load the presentation offset.",
+        "8280E5": "Negative offsets use $0A.",
+        "8280E7": "Jump via an independent shared table."
+      }
+    },
+    {
+      "at": "82E783",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Example highway caller using the source parameter.",
+      "notes": {
+        "82E783": "Y carries the parent variant.",
+        "82E785": "Attempt a highway debris burst."
+      }
+    },
+    {
+      "at": "82EA55",
+      "count": 20,
+      "m": 8,
+      "x": 8,
+      "role": "Choose burst coordinates and one eight-byte row.",
+      "notes": {
+        "82EA55": "Read the direction descriptor at the incoming Y.",
+        "82EA59": "Carry receives descriptor bit six.",
+        "82EA5F": "Set bit chooses +16, clear chooses -16.",
+        "82EA69": "Start at parent Y minus 16.",
+        "82EA6B": "Draw once before trying to acquire a slot.",
+        "82EA6F": "Select one of eight rows.",
+        "82EA75": "The shifts leave carry clear for the row base addition.",
+        "82EA78": "Save a bank-relative row pointer.",
+        "82EA7A": "Visit columns seven down through zero.",
+        "82EA7E": "Request one free small-effect slot per column."
+      }
+    },
+    {
+      "at": "82EA82",
+      "count": 10,
+      "m": 8,
+      "x": 16,
+      "role": "Populate a highway piece in the record addressed by word X.",
+      "notes": {
+        "82EA82": "Stop at the first failed allocation.",
+        "82EA84": "Mark the free header active.",
+        "82EA89": "Assign child ID $23.",
+        "82EA8C": "Read the current column of the chosen row.",
+        "82EA8E": "Set the low variant without a group override.",
+        "82EA93": "Inherit parent byte $11.",
+        "82EA98": "Inherit parent byte $18."
+      }
+    },
+    {
+      "at": "83C1C9",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Cell break caller in the Mole Borer path.",
+      "notes": {
+        "83C1C9": "Emit high-bit variants at the broken cell."
+      }
+    },
+    {
+      "at": "83C316",
+      "count": 6,
+      "m": 8,
+      "x": 8,
+      "role": "Select one of sixteen rows before allocating.",
+      "notes": {
+        "83C318": "Initialize a descending four-piece counter.",
+        "83C31A": "Draw once per broken cell.",
+        "83C31E": "Mask to a multiple of four between zero and sixty.",
+        "83C322": "Request a small-effect slot."
+      }
+    },
+    {
+      "at": "83C326",
+      "count": 42,
+      "m": 8,
+      "x": 16,
+      "role": "Position and tag each piece, stopping on pool exhaustion.",
+      "notes": {
+        "83C326": "Failure truncates the row.",
+        "83C328": "Set the child activity byte.",
+        "83C32D": "Inherit parent byte $11.",
+        "83C332": "Inherit parent byte $18.",
+        "83C337": "Store child selector $23.",
+        "83C341": "Sign-extend the horizontal offset from the parent.",
+        "83C34A": "Add to the parent position before masking.",
+        "83C350": "Center X in the 16-pixel cell.",
+        "83C35B": "Sign-extend the vertical offset.",
+        "83C36A": "Center Y. Adding eight to an aligned word leaves carry clear.",
+        "83C372": "Add the row offset to the descending column.",
+        "83C374": "Retain only the low byte in word Y.",
+        "83C37A": "Read a variant with bit seven set.",
+        "83C37D": "Set the child variant.",
+        "83C382": "Stop after column zero, otherwise allocate again.",
+        "83C384": "Restore eight-bit indexes on success and failure."
+      }
+    },
+    {
+      "at": "82EA9B",
+      "count": 18,
+      "m": 8,
+      "x": 16,
+      "role": "Copy the burst origin and advance by four pixels per piece.",
+      "notes": {
+        "82EAA2": "Child X is parent X plus the signed offset.",
+        "82EAAA": "Child Y is parent Y plus the running offset.",
+        "82EAB0": "Advance Y from -16 through +12.",
+        "82EAB6": "Loop until word Y underflows.",
+        "82EAB8": "Restore byte registers on both exit paths.",
+        "82EABA": "Both completion and shortage clear parent byte $19."
+      }
+    },
+    {
+      "at": "8282D3",
+      "count": 13,
+      "m": 8,
+      "x": 8,
+      "role": "Find the first free $20-byte record without clearing it.",
+      "notes": {
+        "8282D3": "Both widths become sixteen bits, including on retry.",
+        "8282D8": "Test the entire activity and latch word.",
+        "8282DB": "A zero word returns via the success exit.",
+        "8282DF": "Add the slot stride.",
+        "8282E3": "Stop at the exclusive upper bound.",
+        "8282EA": "Exhaustion returns A=1 with Z clear."
+      }
+    },
+    {
+      "at": "82833B",
+      "count": 2,
+      "m": 16,
+      "x": 16,
+      "role": "Return the available record.",
+      "notes": {
+        "82833B": "Force byte A and Z set while keeping word X."
+      }
+    },
+    {
+      "at": "828398",
+      "count": 6,
+      "m": 8,
+      "x": 8,
+      "role": "Return the current slot to the pool.",
+      "notes": {
+        "82839A": "Clear activity and latch as a word.",
+        "82839C": "Clear the next two bytes.",
+        "82839E": "Clear both status bytes, leaving velocity storage unchanged."
+      }
+    }
+  ],
+  "fields": [
+    {
+      "base": "Small-effect direct page",
+      "offset": "+$00",
+      "size": 1,
+      "meaning": "Activity. Nonzero for normal dispatch, bit seven required for alternate dispatch.",
+      "refs": [
+        "80D363",
+        "80D388",
+        "80D38C"
+      ]
+    },
+    {
+      "base": "Small-effect direct page",
+      "offset": "+$0A",
+      "size": 1,
+      "meaning": "Effect selector. Doubled as an eight-bit table displacement.",
+      "refs": [
+        "80D36B",
+        "80D36D",
+        "80D392"
+      ]
+    },
+    {
+      "base": "Small-effect direct page",
+      "offset": "+$01",
+      "size": 1,
+      "meaning": "Initialization latch. First free word is zero. First call increments this byte once.",
+      "refs": [
+        "82F637",
+        "82F63B",
+        "82839A"
+      ]
+    },
+    {
+      "base": "Small-effect direct page",
+      "offset": "+$04",
+      "size": 3,
+      "meaning": "Horizontal fraction followed by the little-endian pixel word. The producers write only the pixel part.",
+      "refs": [
+        "82820D",
+        "828211",
+        "82821E",
+        "82EAA2",
+        "83C353"
+      ]
+    },
+    {
+      "base": "Small-effect direct page",
+      "offset": "+$07",
+      "size": 3,
+      "meaning": "Vertical fraction and pixel word. Positive upward speed reduces this coordinate.",
+      "refs": [
+        "828223",
+        "828227",
+        "82823A",
+        "82EAAA",
+        "83C36D"
+      ]
+    },
+    {
+      "base": "Small-effect direct page",
+      "offset": "+$0B",
+      "size": 1,
+      "meaning": "High group flag, low seven bits for variant tables and low bit for staggered retirement.",
+      "refs": [
+        "82EA8E",
+        "83C37D",
+        "82F641",
+        "82F649",
+        "82F65A",
+        "82F674"
+      ]
+    },
+    {
+      "base": "Small-effect direct page",
+      "offset": "+$0E",
+      "size": 1,
+      "meaning": "Status $81 inside the window and zero on a failed test.",
+      "refs": [
+        "8280D6",
+        "8280DD",
+        "82F680"
+      ]
+    },
+    {
+      "base": "Small-effect direct page",
+      "offset": "+$11",
+      "size": 1,
+      "meaning": "Inherited byte copied from the emitting parent.",
+      "refs": [
+        "82EA93",
+        "83C32D"
+      ]
+    },
+    {
+      "base": "Small-effect direct page",
+      "offset": "+$16",
+      "size": 1,
+      "meaning": "Group selector $37 by default or $49 for flagged variants.",
+      "refs": [
+        "82F63F",
+        "82F647"
+      ]
+    },
+    {
+      "base": "Small-effect direct page",
+      "offset": "+$18",
+      "size": 1,
+      "meaning": "Second inherited parent byte.",
+      "refs": [
+        "82EA98",
+        "83C332"
+      ]
+    },
+    {
+      "base": "Small-effect direct page",
+      "offset": "+$1A",
+      "size": 2,
+      "meaning": "Signed horizontal speed in units of 1/256 pixel per step.",
+      "refs": [
+        "82F663",
+        "82820F"
+      ]
+    },
+    {
+      "base": "Small-effect direct page",
+      "offset": "+$1C",
+      "size": 2,
+      "meaning": "Signed upward speed, reduced by gravity before every move.",
+      "refs": [
+        "82F668",
+        "8281F1",
+        "8281F7",
+        "828225"
+      ]
+    },
+    {
+      "base": "Small-effect direct page",
+      "offset": "+$1E",
+      "size": 1,
+      "meaning": "Unsigned gravity increment, zero-extended by the helper.",
+      "refs": [
+        "82F651",
+        "8281EC",
+        "8281EE"
+      ]
+    },
+    {
+      "base": "Global",
+      "offset": "$0B9C",
+      "size": 1,
+      "meaning": "Low bit staggers visibility independently of movement.",
+      "refs": [
+        "82F676"
+      ]
+    },
+    {
+      "base": "Global",
+      "offset": "$1E4D",
+      "size": 2,
+      "meaning": "Camera X for horizontal culling.",
+      "refs": [
+        "8280B9"
+      ]
+    },
+    {
+      "base": "Global",
+      "offset": "$1E50",
+      "size": 2,
+      "meaning": "Camera Y for vertical culling.",
+      "refs": [
+        "8280C8"
+      ]
+    },
+    {
+      "base": "Highway parent",
+      "offset": "+$26",
+      "size": 2,
+      "meaning": "Pointer within bank $86 to one reverse-indexed row.",
+      "refs": [
+        "82EA78",
+        "82EA8C"
+      ]
+    },
+    {
+      "base": "Highway parent",
+      "offset": "+$29",
+      "size": 2,
+      "meaning": "Signed horizontal displacement of all pieces in one burst.",
+      "refs": [
+        "82EA64",
+        "82EAA0"
+      ]
+    },
+    {
+      "base": "Highway parent",
+      "offset": "+$2D",
+      "size": 2,
+      "meaning": "Signed vertical displacement advanced by four per success.",
+      "refs": [
+        "82EA69",
+        "82EAA8",
+        "82EAB3"
+      ]
+    },
+    {
+      "base": "Mole Borer parent",
+      "offset": "+$3B",
+      "size": 1,
+      "meaning": "Column counts down from three. Allocation failure exits early.",
+      "refs": [
+        "83C318",
+        "83C370",
+        "83C380"
+      ]
+    },
+    {
+      "base": "Mole Borer parent",
+      "offset": "+$3C",
+      "size": 1,
+      "meaning": "Masked byte offset of a four-piece row.",
+      "refs": [
+        "83C320",
+        "83C372"
+      ]
+    }
+  ],
+  "pointers": [
+    {
+      "at": "80F415",
+      "width": 2,
+      "bank": "80",
+      "target": "80F4FA",
+      "use": "80D36F",
+      "meaning": "ID $23 uses a word in $80:F3CF. The alternate indexed call at $80:D396 reads this same slot."
+    },
+    {
+      "at": "82EA56",
+      "width": 2,
+      "bank": "86",
+      "target": "86DA4A",
+      "use": "82EA55",
+      "meaning": "Highway side flags indexed by the caller's Y."
+    },
+    {
+      "at": "82EA76",
+      "width": 2,
+      "bank": "86",
+      "target": "86DA5F",
+      "use": "82EA75",
+      "meaning": "Start of eight highway rows with eight low variants apiece. The indirect load uses $26 and descending Y."
+    },
+    {
+      "at": "83C37B",
+      "width": 2,
+      "bank": "86",
+      "target": "86CEBB",
+      "use": "83C37A",
+      "meaning": "Mole Borer table of sixteen four-byte rows. All 64 entries have bit seven set."
+    },
+    {
+      "at": "82F64F",
+      "width": 2,
+      "bank": "86",
+      "target": "86DF06",
+      "use": "82F64E",
+      "meaning": "Sixteen unsigned gravity bytes."
+    },
+    {
+      "at": "82F654",
+      "width": 2,
+      "bank": "86",
+      "target": "86DEB6",
+      "use": "82F653",
+      "meaning": "Sixteen script selectors, one per launch index."
+    },
+    {
+      "at": "82F661",
+      "width": 2,
+      "bank": "86",
+      "target": "86DEC6",
+      "use": "82F660",
+      "meaning": "Sixteen signed horizontal launch words."
+    },
+    {
+      "at": "82F666",
+      "width": 2,
+      "bank": "86",
+      "target": "86DEE6",
+      "use": "82F665",
+      "meaning": "Sixteen signed upward launch words."
+    },
+    {
+      "at": "80D299",
+      "width": 2,
+      "bank": "80",
+      "target": "80D380",
+      "use": "80D298",
+      "meaning": "The alternate pass updates only negative activity bytes."
+    },
+    {
+      "at": "80D29E",
+      "width": 2,
+      "bank": "80",
+      "target": "80D35B",
+      "use": "80D29D",
+      "meaning": "Dispatch all nonzero activity bytes in pool order."
+    },
+    {
+      "at": "80D3A0",
+      "width": 3,
+      "bank": "82",
+      "target": "8280B4",
+      "use": "80D39F",
+      "meaning": "Present without running the controller."
+    },
+    {
+      "at": "80F4FB",
+      "width": 3,
+      "bank": "82",
+      "target": "82F637",
+      "use": "80F4FA",
+      "meaning": "Update this $20-byte record through bank $82."
+    },
+    {
+      "at": "82F657",
+      "width": 3,
+      "bank": "84",
+      "target": "848F07",
+      "use": "82F656",
+      "meaning": "Initialize the shared script state."
+    },
+    {
+      "at": "82F66D",
+      "width": 3,
+      "bank": "84",
+      "target": "848EEA",
+      "use": "82F66C",
+      "meaning": "Advance shared script logic even on the first visit."
+    },
+    {
+      "at": "82F671",
+      "width": 3,
+      "bank": "82",
+      "target": "8281E8",
+      "use": "82F670",
+      "meaning": "Apply gravity and integrate the updated velocities."
+    },
+    {
+      "at": "82F67D",
+      "width": 3,
+      "bank": "82",
+      "target": "8280B4",
+      "use": "82F67C",
+      "meaning": "Run the shared clip and presentation logic."
+    },
+    {
+      "at": "82F686",
+      "width": 3,
+      "bank": "82",
+      "target": "828398",
+      "use": "82F685",
+      "meaning": "Clear the small-effect record header and status."
+    },
+    {
+      "at": "82E786",
+      "width": 2,
+      "bank": "82",
+      "target": "82EA55",
+      "use": "82E785",
+      "meaning": "Attempt a highway debris burst."
+    },
+    {
+      "at": "82EA6C",
+      "width": 3,
+      "bank": "84",
+      "target": "849086",
+      "use": "82EA6B",
+      "meaning": "Draw once before trying to acquire a slot."
+    },
+    {
+      "at": "82EA7F",
+      "width": 3,
+      "bank": "82",
+      "target": "8282D3",
+      "use": "82EA7E",
+      "meaning": "Request one free small-effect slot per column."
+    },
+    {
+      "at": "83C1CA",
+      "width": 2,
+      "bank": "83",
+      "target": "83C316",
+      "use": "83C1C9",
+      "meaning": "Emit high-bit variants at the broken cell."
+    },
+    {
+      "at": "83C31B",
+      "width": 3,
+      "bank": "84",
+      "target": "849086",
+      "use": "83C31A",
+      "meaning": "Draw once per broken cell."
+    },
+    {
+      "at": "83C323",
+      "width": 3,
+      "bank": "82",
+      "target": "8282D3",
+      "use": "83C322",
+      "meaning": "Request a small-effect slot."
+    }
+  ],
+  "gaps": [
+    "This listing targets X1 USA 1.0. The Rev 1 entry $82:F63E in the highway research shifts to $82:F637 here. Compare by code and data before moving any individual address between revisions.",
+    "HighwayCollapseEffectMotion reproduces the reverse eight-byte row, the launch/gravity values, gravity before translation and the parity-dependent window check. The C# bounds check on the low seven bits is stronger than the native mask. Both documented emission tables stay in $00..$0F after masking. Other producers and malformed parameters remain untested.",
+    "Static paths and data were checked without a frame trace. Exact first-visit scheduling under slot pressure, status side effects of the shared presentation tail and pixel output remain unverified."
+  ]
+}

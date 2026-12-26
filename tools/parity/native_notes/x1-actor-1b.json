@@ -1,0 +1,1331 @@
+{
+  "id": "x1-actor-1b",
+  "game": "X1",
+  "title": "Road Attacker delivery clamp and its two parent links",
+  "summary": "The X1 USA type-3 table has no static $1B placements among 1,147 records. Stage $00 type-2 $0E at index 87, parameter $00, (6848,384), creates carrier $1A after two thresholds. Its delivered $11 chassis has bit 7 set and creates shell $12 before clamp $1B. Stage $00 road cars at indices 81, 82 and 84 have parameter zero and skip the clamp. The allocation instruction is $81:D6AA. The $D6A5 location cited in RoadAttacker.cs lies inside the preceding indexed store. Once active, the clamp tracks the carrier independently of the chassis. Both 170-row numeric traces in clamp.csv match the live state, step, extension and integer position equations, followed by retirement on relative tick 169. XSharp encodes those observed transition ticks directly. The ROM uses sequence flags between two 48-update legs.",
+  "sources": [
+    "docs/parity/x1-intro/README.md",
+    "docs/parity/x1-intro/clamp.csv",
+    "XSharp.Enemies.X1/Enemies/Functional/RoadAttackerClamp.cs",
+    "XSharp.Enemies.X1/Enemies/Functional/RoadAttacker.cs",
+    "XSharp.Enemies.X1/Enemies/Functional/RoadAttackerCarrier.cs",
+    "XSharp.Tests/RoadAttackerSpawnTests.cs",
+    "docs/levels/type2-runtime-coverage.md"
+  ],
+  "blocks": [
+    {
+      "at": "80D500",
+      "count": 14,
+      "m": 8,
+      "x": 8,
+      "role": "Select each of fifteen 64-byte enemy records as direct page.",
+      "notes": {
+        "80D502": "Start at $0E68.",
+        "80D505": "D is this enemy record.",
+        "80D50A": "Skip inactive records.",
+        "80D50C": "Call the per-slot dispatcher.",
+        "80D512": "Advance one $40-byte record.",
+        "80D518": "Stop before $1228."
+      }
+    },
+    {
+      "at": "80D546",
+      "count": 12,
+      "m": 8,
+      "x": 8,
+      "role": "Save the previous integer position before enemy dispatch.",
+      "notes": {
+        "80D54A": "Copy +$05 into +$22.",
+        "80D54E": "Copy +$08 into +$24.",
+        "80D554": "Clear status bit 7.",
+        "80D556": "Fetch the type-3 ID.",
+        "80D558": "Double to a word offset.",
+        "80D55A": "Program bank $80 supplies the target bank. ID $1B selects $F929."
+      }
+    },
+    {
+      "at": "80FA4E",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Cross from bank $80 to the clamp routine.",
+      "notes": {
+        "80FA4E": "Long call sets PBR to $82.",
+        "80FA52": "Return to the slot loop."
+      }
+    },
+    {
+      "at": "82A0DE",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Select one of four clamp states.",
+      "notes": {
+        "82A0DE": "State is already an even byte offset.",
+        "82A0E0": "Read a word from $82:A0E3 + X using the program bank."
+      }
+    },
+    {
+      "at": "82A0EB",
+      "count": 13,
+      "m": 8,
+      "x": 8,
+      "role": "Set up a fresh clamp at the carrier offset.",
+      "notes": {
+        "82A0EB": "Common enemy setup enters state $02.",
+        "82A0F1": "Select queue offset $06.",
+        "82A0F5": "Start sequence 0.",
+        "82A0FB": "Load the 48-update outward counter.",
+        "82A0FF": "Clear both bytes at +$33.",
+        "82A101": "Clear extension including the high byte.",
+        "82A105": "Anchor once with zero extension.",
+        "82A108": "Finish via the common visibility test."
+      }
+    },
+    {
+      "at": "82A10C",
+      "count": 8,
+      "m": 8,
+      "x": 8,
+      "role": "State $02 first extends by one unit per update.",
+      "notes": {
+        "82A10E": "A nonzero step goes directly to the sequence wait.",
+        "82A110": "Increment only the low byte of extension.",
+        "82A112": "Count this update.",
+        "82A114": "Keep following the carrier.",
+        "82A116": "Latch step 1 on extension 48. The wait starts on the next visit.",
+        "82A118": "Recompute integer position.",
+        "82A11B": "Run the common tail."
+      }
+    },
+    {
+      "at": "82A11F",
+      "count": 9,
+      "m": 8,
+      "x": 8,
+      "role": "Hold at full extension until the first completion flag.",
+      "notes": {
+        "82A11F": "Advance the sequence countdown.",
+        "82A125": "A clear sign bit rejoins the anchor call.",
+        "82A129": "Set state $04.",
+        "82A12B": "Clear the step for the subsequent state $06 wait.",
+        "82A12F": "Start sequence 1.",
+        "82A133": "Rejoin the same anchor on the transition update."
+      }
+    },
+    {
+      "at": "82A135",
+      "count": 9,
+      "m": 8,
+      "x": 8,
+      "role": "State $04 waits for the second completion flag.",
+      "notes": {
+        "82A135": "Advance the current sequence.",
+        "82A13B": "While +$0F is nonnegative, skip the transition.",
+        "82A13F": "Start sequence 2.",
+        "82A145": "Set state $06 without shortening extension yet.",
+        "82A147": "Follow the carrier in either case.",
+        "82A14A": "Exit through visibility handling."
+      }
+    },
+    {
+      "at": "82A14E",
+      "count": 12,
+      "m": 8,
+      "x": 8,
+      "role": "State $06 waits for the last flag and retracts immediately on completion.",
+      "notes": {
+        "82A150": "A set step bypasses sequence processing for the rest of retraction.",
+        "82A152": "Advance sequence 2.",
+        "82A158": "Stay fully extended while bit 7 is clear.",
+        "82A15A": "Latch step 1.",
+        "82A15E": "Reload 48 updates.",
+        "82A160": "Fall through to the first decrement on this very update.",
+        "82A162": "Count one retraction unit.",
+        "82A164": "Only surviving ticks update position.",
+        "82A166": "Clear the slot at zero. There is no final zero-extension anchor."
+      }
+    },
+    {
+      "at": "82A16A",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Finish a live state $06 update.",
+      "notes": {
+        "82A16A": "Update integer position.",
+        "82A16D": "Run the common tail."
+      }
+    },
+    {
+      "at": "82A171",
+      "count": 12,
+      "m": 8,
+      "x": 8,
+      "role": "Resolve the carrier link using 16-bit registers.",
+      "notes": {
+        "82A171": "Preserve caller widths.",
+        "82A172": "Widen A and both indexes.",
+        "82A174": "Load the carrier slot address from +$0C.",
+        "82A176": "Read carrier integer X.",
+        "82A179": "Replace only clamp integer X.",
+        "82A17B": "Read carrier integer Y.",
+        "82A17F": "Subtract 33.",
+        "82A183": "Add the word at +$35.",
+        "82A185": "Store integer Y. Neither fractional byte is copied.",
+        "82A187": "Restore entry flags."
+      }
+    },
+    {
+      "at": "82A188",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Return with the saved byte widths.",
+      "notes": {
+        "82A188": "Resume the caller at its common tail jump."
+      }
+    },
+    {
+      "at": "80D3BD",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "Identify the preceding type-2 stage trigger.",
+      "notes": {
+        "80D3BD": "Load trigger ID.",
+        "80D3C1": "ID $0E selects the $F5CC word in bank $80."
+      }
+    },
+    {
+      "at": "80F63C",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Stage trigger bridge.",
+      "notes": {
+        "80F63C": "Invoke the camera gate."
+      }
+    },
+    {
+      "at": "82FB2F",
+      "count": 14,
+      "m": 8,
+      "x": 8,
+      "role": "First wait for player X at least $1B60.",
+      "notes": {
+        "82FB31": "A nonzero state switches to the camera gate.",
+        "82FB3B": "Return below threshold.",
+        "82FB40": "Install left camera limit.",
+        "82FB46": "Install right camera limit.",
+        "82FB4B": "Write mode $02.",
+        "82FB4E": "Advance the byte in the low half of the word."
+      }
+    },
+    {
+      "at": "82FB51",
+      "count": 5,
+      "m": 8,
+      "x": 8,
+      "role": "Then wait for camera X at least $1AE0.",
+      "notes": {
+        "82FB59": "Retry next dispatch below threshold.",
+        "82FB5B": "Request an enemy record."
+      }
+    },
+    {
+      "at": "82FB5F",
+      "count": 5,
+      "m": 8,
+      "x": 16,
+      "role": "Activate the carrier only on success.",
+      "notes": {
+        "82FB5F": "If full, retain the trigger for a retry.",
+        "82FB61": "Mark record active.",
+        "82FB66": "Set enemy ID $1A.",
+        "82FB69": "Clear the trigger."
+      }
+    },
+    {
+      "at": "80FA49",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Carrier bridge.",
+      "notes": {
+        "80FA49": "Dispatch ID $1A into bank $88."
+      }
+    },
+    {
+      "at": "8893A4",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Identify the carrier active state.",
+      "notes": {
+        "8893A6": "State $02 selects $9439."
+      }
+    },
+    {
+      "at": "889439",
+      "count": 13,
+      "m": 8,
+      "x": 8,
+      "role": "Reach the carrier motion dispatch after its independent periodic gate.",
+      "notes": {
+        "889454": "Carrier substate $08 selects the chassis attempt.",
+        "88943B": "Nonzero timer bypasses the request.",
+        "88943F": "Reset to 30.",
+        "88944A": "Skip below Y $0100.",
+        "88944E": "Send a command only on the gated path."
+      }
+    },
+    {
+      "at": "889511",
+      "count": 8,
+      "m": 8,
+      "x": 8,
+      "role": "Count other records with ID $11.",
+      "notes": {
+        "889513": "Temporarily impersonate the chassis for the count.",
+        "889515": "Return two bytes per match, excluding self.",
+        "889521": "At exactly two, go to the timer reset.",
+        "88951B": "Restore $1A.",
+        "88951F": "Attempt allocation unless the count is exactly two."
+      }
+    },
+    {
+      "at": "84A1D0",
+      "count": 26,
+      "m": 8,
+      "x": 8,
+      "role": "Return twice the number of other matching enemy records in Y.",
+      "notes": {
+        "84A1D8": "Test the leading word.",
+        "84A1E2": "Compare IDs.",
+        "84A1E9": "Store a candidate word in the scratch list.",
+        "84A1F3": "Skip self without advancing the list index.",
+        "84A1F5": "Add two for a distinct match.",
+        "84A200": "Loop through $11E8.",
+        "84A202": "Restore byte widths."
+      }
+    },
+    {
+      "at": "889524",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Attempt a chassis allocation.",
+      "notes": {
+        "889524": "Returns X16 and M8."
+      }
+    },
+    {
+      "at": "889528",
+      "count": 16,
+      "m": 8,
+      "x": 16,
+      "role": "Mark a delivery chassis and install the carrier link.",
+      "notes": {
+        "889528": "On failure reset the drop timer without a child.",
+        "889534": "Parameter $80 requests a delivery.",
+        "889548": "Start Y 48 above the carrier.",
+        "88952F": "Set chassis ID $11.",
+        "88953A": "Store carrier D as the new chassis link.",
+        "88953F": "Copy integer X."
+      }
+    },
+    {
+      "at": "88954D",
+      "count": 6,
+      "m": 8,
+      "x": 16,
+      "role": "Resume motion on either outcome.",
+      "notes": {
+        "889551": "Reload only the low timer byte with $F0.",
+        "889555": "Return to phase $06.",
+        "88954D": "Normalize X after either path."
+      }
+    },
+    {
+      "at": "80FA1C",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Chassis bridge.",
+      "notes": {
+        "80FA1C": "Dispatch ID $11 into bank $81."
+      }
+    },
+    {
+      "at": "81D541",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "Select the initialization handler for a fresh chassis.",
+      "notes": {
+        "81D547": "Zero selects the first word of the program-bank table."
+      }
+    },
+    {
+      "at": "81D5D1",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Choose between road proximity and delivery.",
+      "notes": {
+        "81D5D5": "A negative parameter bypasses the road proximity test."
+      }
+    },
+    {
+      "at": "81D5F1",
+      "count": 13,
+      "m": 8,
+      "x": 8,
+      "role": "Check other cars before starting a new delivery.",
+      "notes": {
+        "81D5F1": "Count matching records excluding self.",
+        "81D5F7": "No match uses offset $06.",
+        "81D5FB": "Two or more matches reject the chassis.",
+        "81D609": "Use $06 unless the other offset is already $06.",
+        "81D60D": "Otherwise choose offset $02."
+      }
+    },
+    {
+      "at": "81D60F",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Choose the default chassis offset.",
+      "notes": {
+        "81D611": "Continue to setup."
+      }
+    },
+    {
+      "at": "81D613",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "Separate the two rejection paths.",
+      "notes": {
+        "81D615": "Branch for delivery.",
+        "81D617": "Ordinary placement rejection."
+      }
+    },
+    {
+      "at": "81D61C",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Cancel rejected delivery.",
+      "notes": {
+        "81D61C": "Release the chassis record."
+      }
+    },
+    {
+      "at": "81D621",
+      "count": 23,
+      "m": 8,
+      "x": 8,
+      "role": "Prepare the chassis and request its shell first.",
+      "notes": {
+        "81D623": "Common initialization.",
+        "81D629": "Ordinary placements skip the delivery initialization.",
+        "81D62D": "Enter chassis state $0C.",
+        "81D651": "Allocate the shell before considering the clamp."
+      }
+    },
+    {
+      "at": "81D655",
+      "count": 5,
+      "m": 8,
+      "x": 16,
+      "role": "Handle a missing shell.",
+      "notes": {
+        "81D655": "Success checks slot ordering.",
+        "81D659": "A delivered chassis has its own failure path.",
+        "81D65B": "Handle an ordinary placement."
+      }
+    },
+    {
+      "at": "81D660",
+      "count": 2,
+      "m": 8,
+      "x": 16,
+      "role": "No shell for a delivered chassis.",
+      "notes": {
+        "81D660": "Release chassis immediately."
+      }
+    },
+    {
+      "at": "81D665",
+      "count": 15,
+      "m": 8,
+      "x": 16,
+      "role": "Keep the shell later in the record scan.",
+      "notes": {
+        "81D66E": "A higher free address may be used directly.",
+        "81D675": "A = 31 means 32 transferred bytes.",
+        "81D679": "Move the chassis prefix into the earlier slot.",
+        "81D67E": "Reset state and step in that slot.",
+        "81D681": "Release the old chassis so the earlier slot retries on a later pass."
+      }
+    },
+    {
+      "at": "81D685",
+      "count": 2,
+      "m": 8,
+      "x": 16,
+      "role": "Return from relocation.",
+      "notes": {
+        "81D685": "Normalize both widths."
+      }
+    },
+    {
+      "at": "81D688",
+      "count": 17,
+      "m": 16,
+      "x": 16,
+      "role": "Link the shell, then request a clamp only for a delivery.",
+      "notes": {
+        "81D689": "Set the shell back link.",
+        "81D68C": "Remember the shell in the chassis.",
+        "81D69C": "Set shell ID $12.",
+        "81D6A3": "Store the queue offset less two. $D6A5 is the last operand byte.",
+        "81D6A6": "Read the chassis parameter.",
+        "81D6A8": "A clear sign bit skips the clamp.",
+        "81D6AA": "This is the actual clamp allocation call."
+      }
+    },
+    {
+      "at": "81D6AE",
+      "count": 6,
+      "m": 8,
+      "x": 16,
+      "role": "Roll back a delivery if the clamp cannot be allocated.",
+      "notes": {
+        "81D6AE": "Z set means X is the clamp slot.",
+        "81D6B0": "Reload the shell address.",
+        "81D6B4": "Clear the first shell word.",
+        "81D6B7": "Clear the next word.",
+        "81D6BA": "Release the chassis at D."
+      }
+    },
+    {
+      "at": "81D6BE",
+      "count": 2,
+      "m": 8,
+      "x": 16,
+      "role": "Restore byte widths after rollback.",
+      "notes": {
+        "81D6BE": "Reset X width."
+      }
+    },
+    {
+      "at": "81D6C1",
+      "count": 12,
+      "m": 8,
+      "x": 16,
+      "role": "Install a clamp with two distinct links.",
+      "notes": {
+        "81D6C1": "Claim the free slot.",
+        "81D6C6": "Write the assigned type-3 ID $1B.",
+        "81D6CD": "Seed X from the chassis.",
+        "81D6D2": "Seed Y from the chassis.",
+        "81D6D6": "Store the chassis address at clamp +$20.",
+        "81D6DB": "Forward the carrier link to clamp +$0C."
+      }
+    },
+    {
+      "at": "81D6DE",
+      "count": 2,
+      "m": 16,
+      "x": 16,
+      "role": "Rejoin after initialization.",
+      "notes": {
+        "81D6DE": "Reset M and X on both exits."
+      }
+    },
+    {
+      "at": "828321",
+      "count": 13,
+      "m": 8,
+      "x": 16,
+      "role": "Search the type-3 pool without clearing arbitrary residual fields.",
+      "notes": {
+        "828323": "Begin at $0E68.",
+        "828329": "A zero first word is sufficient.",
+        "828334": "Stop at $1228.",
+        "828338": "M8 nonzero indicates failure.",
+        "82832D": "Advance $40."
+      }
+    },
+    {
+      "at": "82833B",
+      "count": 2,
+      "m": 16,
+      "x": 16,
+      "role": "Return the free address in X16.",
+      "notes": {
+        "82833B": "Force Z set and M8."
+      }
+    },
+    {
+      "at": "82827D",
+      "count": 23,
+      "m": 8,
+      "x": 8,
+      "role": "Initialize common fields for the clamp.",
+      "notes": {
+        "828285": "Index two-byte records by ID minus one.",
+        "82827F": "Set state $02.",
+        "82828D": "Cache the first byte as sequence group.",
+        "8282A3": "Clear the first motion word.",
+        "8282A9": "Return with M8."
+      }
+    },
+    {
+      "at": "848EEA",
+      "count": 16,
+      "m": 8,
+      "x": 8,
+      "role": "Step the delay, advancing only at zero.",
+      "notes": {
+        "848EEE": "Decrement the current delay.",
+        "848EF0": "Skip the record update until expiry.",
+        "848EF5": "Set data bank $AF.",
+        "848EFA": "Advance by three.",
+        "848EFF": "A nonnegative previous flag selects the sequential address.",
+        "848F03": "Otherwise add the indirect displacement.",
+        "848F05": "Rejoin the record reader."
+      }
+    },
+    {
+      "at": "848F07",
+      "count": 24,
+      "m": 8,
+      "x": 8,
+      "role": "Initialize a sequence from its group and selector.",
+      "notes": {
+        "848F0B": "Save the selector.",
+        "848F10": "Mask the group to a byte.",
+        "848F1C": "Read the group base word at $AF:A000 plus three times the group.",
+        "848F29": "Use the third byte as data bank.",
+        "848F32": "Double the masked selector.",
+        "848F34": "Load the corresponding relative word.",
+        "848F36": "Add it to the group base."
+      }
+    },
+    {
+      "at": "848F38",
+      "count": 14,
+      "m": 16,
+      "x": 8,
+      "role": "Load the new delay and flags.",
+      "notes": {
+        "848F38": "Store the cursor.",
+        "848F3E": "Install countdown.",
+        "848F44": "Store the flags tested by the clamp.",
+        "848F4F": "Restore caller data bank.",
+        "848F50": "Restore status."
+      }
+    },
+    {
+      "at": "848F51",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Return to the clamp.",
+      "notes": {
+        "848F51": "Caller entered with byte widths."
+      }
+    },
+    {
+      "at": "8280B4",
+      "count": 18,
+      "m": 8,
+      "x": 8,
+      "role": "Apply unsigned range tests to the new position.",
+      "notes": {
+        "8280C3": "Require X minus camera X plus 32 below 320.",
+        "8280D2": "Require Y minus camera Y plus 16 below 256.",
+        "8280D6": "Outside either range, clear the status and keep the record alive."
+      }
+    },
+    {
+      "at": "8280D9",
+      "count": 8,
+      "m": 16,
+      "x": 8,
+      "role": "Choose a queue by even offset.",
+      "notes": {
+        "8280DD": "Mark in range with $81.",
+        "8280E3": "Nonnegative offset $06 survives unchanged.",
+        "8280E7": "Use the word at $82:80F0."
+      }
+    },
+    {
+      "at": "82814A",
+      "count": 11,
+      "m": 8,
+      "x": 8,
+      "role": "Queue the clamp address if capacity remains.",
+      "notes": {
+        "828156": "Write the direct-page address into a word array.",
+        "82814F": "Skip insertion once 32 addresses are present.",
+        "82815B": "Increment the entry count."
+      }
+    },
+    {
+      "at": "828398",
+      "count": 6,
+      "m": 8,
+      "x": 8,
+      "role": "Release the slot without resetting its coordinates.",
+      "notes": {
+        "82839A": "Clear activity and state.",
+        "82839C": "Clear step and the adjacent byte.",
+        "82839E": "Clear status and sequence flags.",
+        "8283A0": "Restore M8."
+      }
+    }
+  ],
+  "fields": [
+    {
+      "base": "Clamp",
+      "offset": "+$00",
+      "size": 1,
+      "meaning": "Activity byte set by the chassis, cleared on removal.",
+      "refs": [
+        "81D6C1",
+        "80D508",
+        "82839A"
+      ]
+    },
+    {
+      "base": "Clamp",
+      "offset": "+$01",
+      "size": 1,
+      "meaning": "State offset $00/$02/$04/$06 in a program-bank word table.",
+      "refs": [
+        "82A0DE",
+        "82827F",
+        "82A129",
+        "82A145"
+      ]
+    },
+    {
+      "base": "Clamp",
+      "offset": "+$02",
+      "size": 1,
+      "meaning": "Step 1 indicates full extension in state $02 and active retraction in state $06.",
+      "refs": [
+        "82A10C",
+        "82A116",
+        "82A12B",
+        "82A14E",
+        "82A15A",
+        "82839C"
+      ]
+    },
+    {
+      "base": "Clamp",
+      "offset": "+$05",
+      "size": 2,
+      "meaning": "Integer X initially copied from chassis, then overwritten from carrier.",
+      "refs": [
+        "81D6CD",
+        "82A176",
+        "82A179",
+        "8280B7"
+      ]
+    },
+    {
+      "base": "Clamp",
+      "offset": "+$08",
+      "size": 2,
+      "meaning": "Integer Y initially copied from chassis. Live value equals carrier Y minus 33 plus extension.",
+      "refs": [
+        "81D6D2",
+        "82A17B",
+        "82A17F",
+        "82A183",
+        "82A185"
+      ]
+    },
+    {
+      "base": "Clamp",
+      "offset": "+$0A",
+      "size": 1,
+      "meaning": "ID $1B in the $F8F3 directory.",
+      "refs": [
+        "81D6C6",
+        "80D556",
+        "828285"
+      ]
+    },
+    {
+      "base": "Clamp",
+      "offset": "+$0C",
+      "size": 2,
+      "meaning": "Carrier slot address passed through chassis +$0C, read as an absolute low-RAM index.",
+      "refs": [
+        "88953A",
+        "81D6D9",
+        "81D6DB",
+        "82A174"
+      ]
+    },
+    {
+      "base": "Clamp",
+      "offset": "+$0E",
+      "size": 1,
+      "meaning": "Range status $81 inside and zero outside.",
+      "refs": [
+        "80D554",
+        "8280D6",
+        "8280DD"
+      ]
+    },
+    {
+      "base": "Clamp",
+      "offset": "+$0F",
+      "size": 1,
+      "meaning": "Bit 7 gates all three sequence transitions.",
+      "refs": [
+        "848F44",
+        "82A123",
+        "82A139",
+        "82A156"
+      ]
+    },
+    {
+      "base": "Clamp",
+      "offset": "+$12",
+      "size": 1,
+      "meaning": "Queue byte offset $06 indexes the fourth word at $82:80EA.",
+      "refs": [
+        "82A0F1",
+        "8280E1",
+        "8280E7"
+      ]
+    },
+    {
+      "base": "Clamp",
+      "offset": "+$13",
+      "size": 1,
+      "meaning": "Remaining sequence delay, decremented only during the three waits.",
+      "refs": [
+        "848EEE",
+        "848F3E"
+      ]
+    },
+    {
+      "base": "Clamp",
+      "offset": "+$14",
+      "size": 2,
+      "meaning": "Sequence cursor. The step routine uses data bank $AF.",
+      "refs": [
+        "848EF8",
+        "848F20",
+        "848F38"
+      ]
+    },
+    {
+      "base": "Clamp",
+      "offset": "+$16",
+      "size": 1,
+      "meaning": "Group number used as a three-byte table index after multiplication by three.",
+      "refs": [
+        "82828D",
+        "848F0E",
+        "848F1C"
+      ]
+    },
+    {
+      "base": "Clamp",
+      "offset": "+$20",
+      "size": 2,
+      "meaning": "Chassis address written once by the parent. The clamp body uses +$0C instead.",
+      "refs": [
+        "81D6D5",
+        "81D6D6",
+        "82A174"
+      ]
+    },
+    {
+      "base": "Clamp",
+      "offset": "+$33",
+      "size": 2,
+      "meaning": "Cleared at setup. No later read in this body.",
+      "refs": [
+        "82A0FF"
+      ]
+    },
+    {
+      "base": "Clamp",
+      "offset": "+$35",
+      "size": 2,
+      "meaning": "Word extension starts at zero. Only its low byte changes over the range 0 to 48.",
+      "refs": [
+        "82A101",
+        "82A110",
+        "82A160",
+        "82A183"
+      ]
+    },
+    {
+      "base": "Clamp",
+      "offset": "+$37",
+      "size": 1,
+      "meaning": "Countdown for either 48-unit leg. Both expire on the decrement to zero.",
+      "refs": [
+        "82A0FB",
+        "82A112",
+        "82A15E",
+        "82A162"
+      ]
+    },
+    {
+      "base": "Chassis",
+      "offset": "+$0B",
+      "size": 1,
+      "meaning": "Parameter bit 7 selects delivery and makes clamp allocation mandatory.",
+      "refs": [
+        "889534",
+        "81D5D3",
+        "81D627",
+        "81D6A6"
+      ]
+    },
+    {
+      "base": "Chassis",
+      "offset": "+$33",
+      "size": 2,
+      "meaning": "Shell record address for rollback.",
+      "refs": [
+        "81D68C",
+        "81D6B0",
+        "81D6B4"
+      ]
+    },
+    {
+      "base": "Carrier",
+      "offset": "+$02",
+      "size": 1,
+      "meaning": "Motion substate. Drop attempt $08 returns to $06 even when allocation fails.",
+      "refs": [
+        "889452",
+        "889555"
+      ]
+    }
+  ],
+  "pointers": [
+    {
+      "at": "80F929",
+      "width": 2,
+      "bank": "80",
+      "target": "80FA4E",
+      "use": "80D55A",
+      "meaning": "Enemy table $F8F3 + 2 times $1B in program bank $80."
+    },
+    {
+      "at": "82A0E3",
+      "width": 2,
+      "bank": "82",
+      "target": "82A0EB",
+      "use": "82A0E0",
+      "meaning": "Bank $82 state $00 setup."
+    },
+    {
+      "at": "82A0E5",
+      "width": 2,
+      "bank": "82",
+      "target": "82A10C",
+      "use": "82A0E0",
+      "meaning": "State $02 extension and first wait."
+    },
+    {
+      "at": "82A0E7",
+      "width": 2,
+      "bank": "82",
+      "target": "82A135",
+      "use": "82A0E0",
+      "meaning": "State $04 second wait."
+    },
+    {
+      "at": "82A0E9",
+      "width": 2,
+      "bank": "82",
+      "target": "82A14E",
+      "use": "82A0E0",
+      "meaning": "State $06 final wait and retraction."
+    },
+    {
+      "at": "80F5CC",
+      "width": 2,
+      "bank": "80",
+      "target": "80F63C",
+      "use": "80D3C1",
+      "meaning": "Type-2 trigger $0E, two bytes per ID."
+    },
+    {
+      "at": "80F927",
+      "width": 2,
+      "bank": "80",
+      "target": "80FA49",
+      "use": "80D55A",
+      "meaning": "Enemy $1A carrier."
+    },
+    {
+      "at": "8893AB",
+      "width": 2,
+      "bank": "88",
+      "target": "889439",
+      "use": "8893A6",
+      "meaning": "Carrier active state $02 in bank $88."
+    },
+    {
+      "at": "8894A1",
+      "width": 2,
+      "bank": "88",
+      "target": "889511",
+      "use": "889454",
+      "meaning": "Carrier substate $08 in bank $88."
+    },
+    {
+      "at": "80F915",
+      "width": 2,
+      "bank": "80",
+      "target": "80FA1C",
+      "use": "80D55A",
+      "meaning": "Enemy $11 chassis."
+    },
+    {
+      "at": "81D5C1",
+      "width": 2,
+      "bank": "81",
+      "target": "81D5D1",
+      "use": "81D547",
+      "meaning": "Chassis state $00 in bank $81."
+    },
+    {
+      "at": "8280F0",
+      "width": 2,
+      "bank": "82",
+      "target": "82814A",
+      "use": "8280E7",
+      "meaning": "Queue offset $06 in bank $82."
+    },
+    {
+      "at": "80D50D",
+      "width": 2,
+      "bank": "80",
+      "target": "80D546",
+      "use": "80D50C",
+      "meaning": "Call the per-slot dispatcher."
+    },
+    {
+      "at": "80FA4F",
+      "width": 3,
+      "bank": "82",
+      "target": "82A0DE",
+      "use": "80FA4E",
+      "meaning": "Long call sets PBR to $82."
+    },
+    {
+      "at": "82A0EC",
+      "width": 3,
+      "bank": "82",
+      "target": "82827D",
+      "use": "82A0EB",
+      "meaning": "Common enemy setup enters state $02."
+    },
+    {
+      "at": "82A0F6",
+      "width": 3,
+      "bank": "84",
+      "target": "848F07",
+      "use": "82A0F5",
+      "meaning": "Start sequence 0."
+    },
+    {
+      "at": "82A106",
+      "width": 2,
+      "bank": "82",
+      "target": "82A171",
+      "use": "82A105",
+      "meaning": "Anchor once with zero extension."
+    },
+    {
+      "at": "82A109",
+      "width": 3,
+      "bank": "82",
+      "target": "8280B4",
+      "use": "82A108",
+      "meaning": "Finish via the common visibility test."
+    },
+    {
+      "at": "82A119",
+      "width": 2,
+      "bank": "82",
+      "target": "82A171",
+      "use": "82A118",
+      "meaning": "Recompute integer position."
+    },
+    {
+      "at": "82A11C",
+      "width": 3,
+      "bank": "82",
+      "target": "8280B4",
+      "use": "82A11B",
+      "meaning": "Run the common tail."
+    },
+    {
+      "at": "82A120",
+      "width": 3,
+      "bank": "84",
+      "target": "848EEA",
+      "use": "82A11F",
+      "meaning": "Advance the sequence countdown."
+    },
+    {
+      "at": "82A130",
+      "width": 3,
+      "bank": "84",
+      "target": "848F07",
+      "use": "82A12F",
+      "meaning": "Start sequence 1."
+    },
+    {
+      "at": "82A136",
+      "width": 3,
+      "bank": "84",
+      "target": "848EEA",
+      "use": "82A135",
+      "meaning": "Advance the current sequence."
+    },
+    {
+      "at": "82A140",
+      "width": 3,
+      "bank": "84",
+      "target": "848F07",
+      "use": "82A13F",
+      "meaning": "Start sequence 2."
+    },
+    {
+      "at": "82A148",
+      "width": 2,
+      "bank": "82",
+      "target": "82A171",
+      "use": "82A147",
+      "meaning": "Follow the carrier in either case."
+    },
+    {
+      "at": "82A14B",
+      "width": 3,
+      "bank": "82",
+      "target": "8280B4",
+      "use": "82A14A",
+      "meaning": "Exit through visibility handling."
+    },
+    {
+      "at": "82A153",
+      "width": 3,
+      "bank": "84",
+      "target": "848EEA",
+      "use": "82A152",
+      "meaning": "Advance sequence 2."
+    },
+    {
+      "at": "82A167",
+      "width": 3,
+      "bank": "82",
+      "target": "828398",
+      "use": "82A166",
+      "meaning": "Clear the slot at zero. There is no final zero-extension anchor."
+    },
+    {
+      "at": "82A16B",
+      "width": 2,
+      "bank": "82",
+      "target": "82A171",
+      "use": "82A16A",
+      "meaning": "Update integer position."
+    },
+    {
+      "at": "82A16E",
+      "width": 3,
+      "bank": "82",
+      "target": "8280B4",
+      "use": "82A16D",
+      "meaning": "Run the common tail."
+    },
+    {
+      "at": "80F63D",
+      "width": 3,
+      "bank": "82",
+      "target": "82FB2F",
+      "use": "80F63C",
+      "meaning": "Invoke the camera gate."
+    },
+    {
+      "at": "82FB5C",
+      "width": 3,
+      "bank": "82",
+      "target": "828321",
+      "use": "82FB5B",
+      "meaning": "Request an enemy record."
+    },
+    {
+      "at": "82FB6A",
+      "width": 3,
+      "bank": "82",
+      "target": "828398",
+      "use": "82FB69",
+      "meaning": "Clear the trigger."
+    },
+    {
+      "at": "80FA4A",
+      "width": 3,
+      "bank": "88",
+      "target": "8893A4",
+      "use": "80FA49",
+      "meaning": "Dispatch ID $1A into bank $88."
+    },
+    {
+      "at": "88944F",
+      "width": 3,
+      "bank": "80",
+      "target": "8088A2",
+      "use": "88944E",
+      "meaning": "Send a command only on the gated path."
+    },
+    {
+      "at": "889516",
+      "width": 3,
+      "bank": "84",
+      "target": "84A1D0",
+      "use": "889515",
+      "meaning": "Return two bytes per match, excluding self."
+    },
+    {
+      "at": "889522",
+      "width": 2,
+      "bank": "88",
+      "target": "88954D",
+      "use": "889521",
+      "meaning": "At exactly two, go to the timer reset."
+    },
+    {
+      "at": "889525",
+      "width": 3,
+      "bank": "82",
+      "target": "828321",
+      "use": "889524",
+      "meaning": "Returns X16 and M8."
+    },
+    {
+      "at": "80FA1D",
+      "width": 3,
+      "bank": "81",
+      "target": "81D541",
+      "use": "80FA1C",
+      "meaning": "Dispatch ID $11 into bank $81."
+    },
+    {
+      "at": "81D5F2",
+      "width": 3,
+      "bank": "84",
+      "target": "84A1D0",
+      "use": "81D5F1",
+      "meaning": "Count matching records excluding self."
+    },
+    {
+      "at": "81D618",
+      "width": 3,
+      "bank": "82",
+      "target": "828387",
+      "use": "81D617",
+      "meaning": "Ordinary placement rejection."
+    },
+    {
+      "at": "81D61D",
+      "width": 3,
+      "bank": "82",
+      "target": "828398",
+      "use": "81D61C",
+      "meaning": "Release the chassis record."
+    },
+    {
+      "at": "81D624",
+      "width": 3,
+      "bank": "82",
+      "target": "82827D",
+      "use": "81D623",
+      "meaning": "Common initialization."
+    },
+    {
+      "at": "81D642",
+      "width": 3,
+      "bank": "84",
+      "target": "848F07",
+      "use": "81D641",
+      "meaning": "Prepare the chassis and request its shell first."
+    },
+    {
+      "at": "81D652",
+      "width": 3,
+      "bank": "82",
+      "target": "828321",
+      "use": "81D651",
+      "meaning": "Allocate the shell before considering the clamp."
+    },
+    {
+      "at": "81D65C",
+      "width": 3,
+      "bank": "82",
+      "target": "828387",
+      "use": "81D65B",
+      "meaning": "Handle an ordinary placement."
+    },
+    {
+      "at": "81D661",
+      "width": 3,
+      "bank": "82",
+      "target": "828398",
+      "use": "81D660",
+      "meaning": "Release chassis immediately."
+    },
+    {
+      "at": "81D682",
+      "width": 3,
+      "bank": "82",
+      "target": "828398",
+      "use": "81D681",
+      "meaning": "Release the old chassis so the earlier slot retries on a later pass."
+    },
+    {
+      "at": "81D6AB",
+      "width": 3,
+      "bank": "82",
+      "target": "828321",
+      "use": "81D6AA",
+      "meaning": "This is the actual clamp allocation call."
+    },
+    {
+      "at": "81D6BB",
+      "width": 3,
+      "bank": "82",
+      "target": "828398",
+      "use": "81D6BA",
+      "meaning": "Release the chassis at D."
+    }
+  ],
+  "gaps": [
+    "A targeted scan for immediate $1B stores to indexed +$0A in banks $80 through $89 found the $81:D6C4 producer after the $82:8321 allocation. Five other matches used different pools. This does not exhaust computed IDs or indirect stores.",
+    "The fresh step assumes a cleared +$02. The allocator tests only the first word. Unlike XSharp, this body checks neither carrier activity nor ID before following +$0C. Effects of early loss, slot reuse or nonstandard initialization need traces.",
+    "The two recorded deliveries change state at ticks 74 and 106. Retraction begins at 122, and tick 169 retains the integer coordinates of tick 168. These are offline fixture checks. Universal timing, queue pressure, all possible carrier dispatches and whole-scene parity remain unverified.",
+    "The carrier counts two-byte entries and suppresses its attempt on equality with four. The chassis separately checks for at least four. XSharp checks for at least two cars and preflights three free records. Unusual population and ordering cases could differ."
+  ]
+}

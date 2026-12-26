@@ -1,0 +1,1770 @@
+{
+  "id": "x2-shared-03cd05",
+  "game": "X2",
+  "title": "Ice block map updates at the current integer position",
+  "summary": "Five M8/X8 calls from type 3 actor $40 use $03:CD05 to publish current X and Y and pass a recipe byte to $2A:A811. Each of the three stage six block recipes writes eight foreground words at X offsets -8 and +8 and Y offsets -24, -8, +8 and +24. Within this service the camera gates deferred display work after each write. Admission and landing use the saved damage byte. Losing support applies replacement two without spending a stage. A supported second depletion applies two immediately and schedules another replacement before release. Airborne depletion defers the map update. Across the thirteen revision-matched X2 packages, all 26 type 3 placements of $40 are in stage six and share eighteen logical indices, with $0A through $11 repeated. The separate type 2 event $11 initializes their shared arrays. The XSharp source extractor handles the same command format for stage seven. The exporter uses NativeBreakableCatalog for $64 and $66. The reviewed catalog omits $40, whose placements remain original_object. A break-only replacement would miss admission, support loss and landing.",
+  "sources": [
+    "tools/parity/native_notes/x2-event-11.json",
+    "docs/levels/x2-event-review.md",
+    "docs/parity/x2-spin-wheel/drillable-blocks.md",
+    "docs/parity/x2-spin-wheel/drillable-block-source.json",
+    "docs/parity/x2-speed-burner/README.md",
+    "tools/parity/extract_breakable_source.py",
+    "tools/levels/x2-breakables.json",
+    "XSharpShared/Engine/Levels/NativeBreakableCatalog.cs",
+    "ROMExporter/MegaEDX/MMXCoreLoader.cs",
+    "XSharp/Engine/Entities/Objects/Breakable.cs"
+  ],
+  "blocks": [
+    {
+      "at": "80D21B",
+      "count": 7,
+      "m": 16,
+      "x": 8,
+      "role": "Select the type 3 actor in the bank $80 mirror.",
+      "notes": {
+        "80D21B": "The normal path saves word positions at D211. The restricted call at D1F1 enters with byte A. D1C7 and D1E9 both select byte indexes.",
+        "80D21F": "Clear the high camera flag.",
+        "80D221": "Read the type 3 ID.",
+        "80D225": "Twice $40 selects the word at $80:FC0E."
+      }
+    },
+    {
+      "at": "80FD9A",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Bridge to the ice block in bank $03.",
+      "notes": {
+        "80FD9A": "The full operand selects $03:CB1F and fixes the program bank of every local CD05 call.",
+        "80FD9E": "The marker-aware release can return M8/X16. RTS does not use operand widths."
+      }
+    },
+    {
+      "at": "03CB1F",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Dispatch the block main state.",
+      "notes": {
+        "03CB1F": "The even state byte is an offset into four bank $03 words.",
+        "03CB21": "Select setup, active, destructive retirement or distance retirement."
+      }
+    },
+    {
+      "at": "03CB2C",
+      "count": 17,
+      "m": 8,
+      "x": 8,
+      "role": "Reject duplicates and distinguish placed from active coordinates.",
+      "notes": {
+        "03CB2C": "The duplicate guard compares the two-byte ID and selector pair and returns M8/X8.",
+        "03CB2F": "A duplicate returns with Z clear and releases its own placement.",
+        "03CB33": "Double the logical selector for the coordinate words.",
+        "03CB39": "Save original placement X for distance tests.",
+        "03CB3D": "Save original placement Y separately.",
+        "03CB3F": "Read the fixed logical X through the inherited data bank.",
+        "03CB42": "Replace the current integer X.",
+        "03CB44": "Read the persisted integer Y at twice the selector.",
+        "03CB48": "Replace integer Y. Neither fractional byte is written here.",
+        "03CB4A": "Clear horizontal and vertical speed words."
+      }
+    },
+    {
+      "at": "03CB50",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "Test the shared damage state.",
+      "notes": {
+        "03CB52": "Now use the undoubled logical selector.",
+        "03CB56": "A nonnegative byte permits setup. A negative byte such as $FF suppresses the actor.",
+        "03CB58": "Release the placement marker and clear the current slot. No map update is issued."
+      }
+    },
+    {
+      "at": "03CB5C",
+      "count": 21,
+      "m": 8,
+      "x": 8,
+      "role": "Configure contact and motion defaults.",
+      "notes": {
+        "03CB5C": "$00:DA22 sets main state two and type 3 defaults, restoring byte A at $00:DA4E.",
+        "03CB62": "Choose response row $15.",
+        "03CB66": "Set camera priority offset four.",
+        "03CB6A": "Initialize eight health units per damage stage.",
+        "03CB6E": "Set contact damage byte $FF.",
+        "03CB72": "Keep the default attributes for the active-state merge.",
+        "03CB76": "Set vertical acceleration to $40 raw units and clear horizontal acceleration.",
+        "03CB83": "Use descriptor $D503, independent of the selector."
+      }
+    },
+    {
+      "at": "03CB87",
+      "count": 7,
+      "m": 8,
+      "x": 8,
+      "role": "Install the persisted map state on admission.",
+      "notes": {
+        "03CB89": "Pass the current damage byte in A.",
+        "03CB8D": "The first update installs the map at the logical position before the program starts.",
+        "03CB90": "Discard the result, clear both subordinate states and choose program zero.",
+        "03CB96": "Initialize sequence zero even on reentry with a nonzero map state."
+      }
+    },
+    {
+      "at": "03CB9A",
+      "count": 5,
+      "m": 8,
+      "x": 8,
+      "role": "Gate active behavior by the original placement.",
+      "notes": {
+        "03CB9A": "The adjacent CD1C service uses the saved placement, unlike the current coordinates used by CD05.",
+        "03CB9D": "Carry clear means both axis distances are below 256.",
+        "03CBA1": "Select main offset six for the next dispatch. This exit never requests recipe two."
+      }
+    },
+    {
+      "at": "03CBA4",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "Dispatch terrain behavior.",
+      "notes": {
+        "03CBA6": "Reapply saved attribute bits.",
+        "03CBAA": "Use +$02 directly. Offset zero checks support and two handles falling."
+      }
+    },
+    {
+      "at": "03CBB1",
+      "count": 14,
+      "m": 8,
+      "x": 8,
+      "role": "Test support before resolving weapon damage.",
+      "notes": {
+        "03CBB1": "Clear the local terrain option.",
+        "03CBB5": "Force camera eligibility for the weapon check.",
+        "03CBB7": "Apply acceleration and motion before terrain resolution.",
+        "03CBBB": "Recompute terrain contacts. PHP and PLP preserve the entry widths.",
+        "03CBC3": "No floor bit branches to the temporary map replacement.",
+        "03CBC5": "Clear both vertical speed bytes while supported.",
+        "03CBC9": "The common scan returns zero, a surviving response or a negative depletion response in byte A.",
+        "03CBCD": "Return on zero.",
+        "03CBCF": "Only a negative result enters the supported damage transition."
+      }
+    },
+    {
+      "at": "03CBD2",
+      "count": 15,
+      "m": 8,
+      "x": 8,
+      "role": "Commit a supported damage transition immediately.",
+      "notes": {
+        "03CBD4": "Post the impact request.",
+        "03CBD8": "Try up to six small effects. This returns M8/X8 even on allocation failure.",
+        "03CBDD": "Reset health to eight before updating the damage stage.",
+        "03CBE5": "Increment the persisted state in A.",
+        "03CBE6": "Store the incremented byte. STA leaves the value in A for the helper.",
+        "03CBEA": "Apply the new state before testing for destruction, including the transition to two.",
+        "03CBED": "Reload X because the map helper uses the index registers.",
+        "03CBEF": "Reload the state from WRAM. The helper does not return the recipe in A.",
+        "03CBF5": "Only exact equality to two takes the destructive branch.",
+        "03CBF7": "Pass the surviving state as program selector. PLP at $08:C6D9 restores M8/X8."
+      }
+    },
+    {
+      "at": "03CBFB",
+      "count": 5,
+      "m": 8,
+      "x": 8,
+      "role": "Persist destruction after applying recipe two.",
+      "notes": {
+        "03CBFD": "Replace the stored two with the negative sentinel $FF.",
+        "03CC03": "Set main offset four. This schedules a second recipe-two call on the next admitted update."
+      }
+    },
+    {
+      "at": "03CC06",
+      "count": 5,
+      "m": 8,
+      "x": 8,
+      "role": "Replace the supported footprint when falling begins.",
+      "notes": {
+        "03CC08": "Pass constant two at the current integer position. The shared damage byte remains unchanged.",
+        "03CC0B": "Reload two explicitly because A was consumed.",
+        "03CC0D": "Set falling state two.",
+        "03CC0F": "Use the wide camera submission service."
+      }
+    },
+    {
+      "at": "03CC13",
+      "count": 15,
+      "m": 8,
+      "x": 8,
+      "role": "Apply falling motion and cap the stored vertical speed.",
+      "notes": {
+        "03CC15": "Set the terrain option for falling.",
+        "03CC17": "Integrate first. This update can move farther than the subsequently clamped speed.",
+        "03CC1F": "Nonnegative upward speeds bypass the clamp.",
+        "03CC24": "Keep negative velocities no more negative than $FC00.",
+        "03CC29": "Clamp the stored word to minus four pixels per update.",
+        "03CC2D": "Resolve terrain after movement.",
+        "03CC35": "A missing floor bit takes the airborne contact checks."
+      }
+    },
+    {
+      "at": "03CC37",
+      "count": 14,
+      "m": 8,
+      "x": 8,
+      "role": "Restore the damage-dependent footprint after landing.",
+      "notes": {
+        "03CC39": "Scale the selector for the persisted Y word.",
+        "03CC3F": "Save current whole Y after contact resolution.",
+        "03CC45": "Switch back to the single-byte index.",
+        "03CC47": "Retrieve damage state without incrementing it.",
+        "03CC4B": "Apply the saved state at the new Y. This does not refer to the placement coordinates.",
+        "03CC50": "Request the landing cue.",
+        "03CC54": "Return to supported substate zero.",
+        "03CC56": "Skip airborne damage handling and submit to the camera."
+      }
+    },
+    {
+      "at": "03CC58",
+      "count": 8,
+      "m": 8,
+      "x": 8,
+      "role": "Test the secondary contact record before airborne weapon damage.",
+      "notes": {
+        "03CC58": "Use a word index for the second contact base.",
+        "03CC5D": "Check overlap with $0CC8 through the shared descriptor service.",
+        "03CC61": "Restore byte X without changing carry.",
+        "03CC63": "Carry set advances damage directly without the weapon scan.",
+        "03CC65": "Otherwise check weapons as on the supported path.",
+        "03CC69": "Zero and positive results submit to the camera without advancing damage."
+      }
+    },
+    {
+      "at": "03CC6D",
+      "count": 13,
+      "m": 8,
+      "x": 8,
+      "role": "Persist airborne damage without stamping the map.",
+      "notes": {
+        "03CC6F": "Request impact feedback.",
+        "03CC73": "Try the same six effects.",
+        "03CC78": "Restore eight health units.",
+        "03CC81": "Write the incremented state. There is no CD05 call here.",
+        "03CC87": "A second depletion schedules destructive retirement.",
+        "03CC89": "A surviving airborne transition updates the program only."
+      }
+    },
+    {
+      "at": "03CC8F",
+      "count": 5,
+      "m": 8,
+      "x": 8,
+      "role": "Mark airborne destruction.",
+      "notes": {
+        "03CC91": "Persist the negative sentinel.",
+        "03CC97": "Set main state four for the later replacement and release."
+      }
+    },
+    {
+      "at": "03CC9A",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Submit a still-active falling object.",
+      "notes": {
+        "03CC9A": "The wide camera service runs independently of map replacement."
+      }
+    },
+    {
+      "at": "03CC9E",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Apply the terminal replacement and request an effect.",
+      "notes": {
+        "03CCA0": "Always pass two. Reading the shared byte here would instead produce $FF.",
+        "03CCA3": "Post a cue and try an effect at the block center. The service saves status, restoring it at $08:E0EE."
+      }
+    },
+    {
+      "at": "03CCA7",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Release on destruction or distance.",
+      "notes": {
+        "03CCA7": "State six enters here directly. $00:DB4B clears the placement marker and actor words, leaving the shared damage and Y arrays intact. It returns M8/X16."
+      }
+    },
+    {
+      "at": "03CCAB",
+      "count": 21,
+      "m": 8,
+      "x": 8,
+      "role": "Generate the two rows of impact effects.",
+      "notes": {
+        "03CCAD": "Use word X for type 1 slots.",
+        "03CCB1": "Count down from five through zero.",
+        "03CCB3": "Allocate a small object. The allocator returns M8/X16.",
+        "03CCB7": "Failure exits immediately without undoing earlier allocations or cancelling damage.",
+        "03CCBE": "Set small-object selector $2B.",
+        "03CCC5": "Subtract three for the upper counter range.",
+        "03CCCD": "The parameter sequence is $F1, $F0, $EF, repeated once.",
+        "03CCD4": "Pass attributes with bits one through three cleared."
+      }
+    },
+    {
+      "at": "03CCD9",
+      "count": 10,
+      "m": 16,
+      "x": 16,
+      "role": "Place the second trio above the block.",
+      "notes": {
+        "03CCDB": "Copy the integer X word.",
+        "03CCE6": "Counters five through three take the positive Y branch.",
+        "03CCEB": "The remaining three use Y minus 16."
+      }
+    },
+    {
+      "at": "03CCF0",
+      "count": 10,
+      "m": 16,
+      "x": 16,
+      "role": "Place the first trio below and complete the loop.",
+      "notes": {
+        "03CCF3": "Add sixteen to Y for the first trio.",
+        "03CCF9": "Clear the child event pointer.",
+        "03CD00": "Use signed byte underflow to stop after the sixth allocation.",
+        "03CD02": "Both loop completion and allocation failure enter with M8/X16. Restore byte indexes."
+      }
+    },
+    {
+      "at": "03CD05",
+      "count": 11,
+      "m": 8,
+      "x": 8,
+      "role": "Apply a map recipe at the current whole-pixel coordinates.",
+      "notes": {
+        "03CD05": "All five local callers enter with byte A and indexes. DB still maps low WRAM and D points at the block.",
+        "03CD07": "Preserve exactly one byte of A. This is the recipe selector, separate from the persistent-array index at +$0B.",
+        "03CD0A": "Load integer X, omitting +$04.",
+        "03CD0C": "Write absolute $002C. D is the current block, so +$2C is a separate field.",
+        "03CD0F": "Load integer Y, omitting +$07.",
+        "03CD11": "Publish Y at absolute $002E.",
+        "03CD16": "Restore the byte argument and set N/Z from it. The wrapper has kept input C/V.",
+        "03CD17": "Long call with M8/X8. The service saves status before touching flags and restores DB, D and P. Treat A, X and Y as consumed.",
+        "03CD1B": "Return locally with M8/X8 and selector N/Z. Carry is inherited, so there is no success flag."
+      }
+    },
+    {
+      "at": "03CD1C",
+      "count": 18,
+      "m": 8,
+      "x": 8,
+      "role": "Measure placement-to-player distances independently of the map origin.",
+      "notes": {
+        "03CD22": "Subtract saved X from player X in a word.",
+        "03CD24": "Negate the word on negative differences.",
+        "03CD2D": "At least 256 skips the Y test and preserves carry set.",
+        "03CD33": "Use saved Y even after landing elsewhere.",
+        "03CD3E": "Restore byte A, preserving carry from the last comparison."
+      }
+    },
+    {
+      "at": "03CD41",
+      "count": 20,
+      "m": 8,
+      "x": 8,
+      "role": "Reject a second slot holding the same logical block.",
+      "notes": {
+        "03CD44": "Save the current D in absolute scratch.",
+        "03CD4A": "Scan fifteen slots starting at $0D18.",
+        "03CD50": "Exclude self.",
+        "03CD55": "Ignore a zero first word.",
+        "03CD59": "Compare ID and selector in one word.",
+        "03CD5C": "An exact match fails the guard.",
+        "03CD60": "Advance by $40 bytes per slot.",
+        "03CD67": "Set Z explicitly and return with both widths eight."
+      }
+    },
+    {
+      "at": "03CD6A",
+      "count": 3,
+      "m": 16,
+      "x": 16,
+      "role": "Report a duplicate.",
+      "notes": {
+        "03CD6C": "Force Z clear before returning with byte registers."
+      }
+    },
+    {
+      "at": "04DD8C",
+      "count": 17,
+      "m": 8,
+      "x": 8,
+      "role": "Initialize the shared arrays in the separate type 2 event $11.",
+      "notes": {
+        "04DD92": "Fill eighteen single-byte damage states with zero in descending order.",
+        "04DD9D": "Read eighteen Y words from assumed DB $06.",
+        "04DDA0": "Save these at even offsets $22 through zero.",
+        "04DDAC": "Move the initializer itself to state four."
+      }
+    },
+    {
+      "at": "04DD70",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Dispatch the independent array initializer.",
+      "notes": {
+        "04DD72": "Use the even state offset."
+      }
+    },
+    {
+      "at": "04DD7B",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "Filter initializer instances.",
+      "notes": {
+        "04DD7B": "Check for a duplicate through Y.",
+        "04DD83": "Release the redundant instance."
+      }
+    },
+    {
+      "at": "04DD87",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Schedule array setup.",
+      "notes": {
+        "04DD89": "Run initialization on the next admitted pass."
+      }
+    },
+    {
+      "at": "04DDAF",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Hold the initialized state.",
+      "notes": {
+        "04DDAF": "Leave both arrays intact."
+      }
+    },
+    {
+      "at": "00DB4B",
+      "count": 16,
+      "m": 8,
+      "x": 8,
+      "role": "Release a slot and its optional placement marker.",
+      "notes": {
+        "00DB51": "Skip a null event address.",
+        "00DB58": "Clear the byte at bank $7E and the saved index.",
+        "00DB5E": "Clear the first two words and the word at +$0E.",
+        "00DB64": "Leave indexes wide and restore byte A."
+      }
+    },
+    {
+      "at": "2AA811",
+      "count": 32,
+      "m": 8,
+      "x": 8,
+      "role": "Compute a stage-specific recipe address.",
+      "notes": {
+        "2AA811": "Save P including the flags left by PLA.",
+        "2AA818": "Double the byte selector into eight-bit Y after clearing hidden B. Bit seven is lost.",
+        "2AA81F": "Set DB explicitly to $04.",
+        "2AA823": "Set D to zero, making direct offsets global scratch.",
+        "2AA824": "Select word A and indexes and clear carry.",
+        "2AA82C": "Double the masked stage byte. Carry must now be clear.",
+        "2AA82F": "Add twice the recipe index to the relative directory offset. Stage six reads $0040 at $04:DE30.",
+        "2AA833": "Read a word at base plus the resulting offset. Entries $04:DE64..DE69 resolve recipes zero through two.",
+        "2AA836": "Save a DB-relative program pointer.",
+        "2AA83B": "Default to the primary display base.",
+        "2AA849": "The initial zero test spans the header and first command.",
+        "2AA84B": "An empty program restores the saved registers immediately."
+      }
+    },
+    {
+      "at": "2AA84E",
+      "count": 51,
+      "m": 16,
+      "x": 16,
+      "role": "Select the map and read each seven-byte command.",
+      "notes": {
+        "2AA84F": "Header bit zero set keeps the primary map, including every reviewed ice recipe.",
+        "2AA85D": "The alternate map adds $7E00 to the byte index and uses display base $5800.",
+        "2AA862": "Skip the one-byte header.",
+        "2AA867": "Clear the first-accepted marker and accepted count for this command.",
+        "2AA878": "A control byte with bits zero through six clear ends the program.",
+        "2AA87B": "Low bit clear selects a row. Set selects a column, display step one and coordinate offset two.",
+        "2AA888": "Bits one through six hold the number of word writes. The loop writes before decrementing.",
+        "2AA88F": "Retain direction and high flag separately.",
+        "2AA896": "Add the signed displacement at command +1 to absolute block X modulo 65536.",
+        "2AA89F": "Repeat for Y with the word at +3.",
+        "2AA8A8": "Compute the source as program base plus the relative word at +5.",
+        "2AA8AE": "Save the next command offset across each screen lookup.",
+        "2AA8B1": "Nonzero map bias selects the alternate resolver.",
+        "2AA8B3": "Convert primary map coordinates to a byte index using the directory at $7E:E800."
+      }
+    },
+    {
+      "at": "2AA8B9",
+      "count": 23,
+      "m": 16,
+      "x": 16,
+      "role": "Write each map cell before testing display bounds.",
+      "notes": {
+        "2AA8B9": "Use the alternate directory at $7E:EC00.",
+        "2AA8BD": "Recover the next command offset. Both variants return a word in A.",
+        "2AA8BF": "Add map bias and move the result to X.",
+        "2AA8C2": "Read a source word through DB $04.",
+        "2AA8C4": "Store a full word in WRAM regardless of camera visibility.",
+        "2AA8C8": "Accumulate display work only after the write.",
+        "2AA8CB": "Advance the source by two bytes.",
+        "2AA8D9": "Advance X or Y by sixteen pixels.",
+        "2AA8DE": "Repeat the map lookup for every cell, including crossings between screens.",
+        "2AA8E3": "No accepted cells skips display work, leaving the map changed.",
+        "2AA8E5": "Submit the accepted run and preserve the command offset.",
+        "2AA8E8": "Reset per-command counters."
+      }
+    },
+    {
+      "at": "2AA8EB",
+      "count": 3,
+      "m": 16,
+      "x": 16,
+      "role": "Restore caller context.",
+      "notes": {
+        "2AA8EB": "Recover the original DB and actor D.",
+        "2AA8ED": "Restore P last, superseding the flags from PLB and PLD."
+      }
+    },
+    {
+      "at": "2AA8EE",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Return to CD1B.",
+      "notes": {
+        "2AA8EE": "M8/X8 for the five CD05 paths. Ordinary command termination leaves low A zero."
+      }
+    },
+    {
+      "at": "08CC28",
+      "count": 2,
+      "m": 16,
+      "x": 16,
+      "role": "Primary coordinate entry.",
+      "notes": {
+        "08CC28": "Select the first screen directory and return via RTL."
+      }
+    },
+    {
+      "at": "08CC2C",
+      "count": 2,
+      "m": 16,
+      "x": 16,
+      "role": "Alternate coordinate entry.",
+      "notes": {
+        "08CC2C": "Select the second screen directory and return via RTL."
+      }
+    },
+    {
+      "at": "08CC30",
+      "count": 5,
+      "m": 16,
+      "x": 16,
+      "role": "Build the alternate long pointer.",
+      "notes": {
+        "08CC38": "Complete $7E:EC00 at scratch $10."
+      }
+    },
+    {
+      "at": "08CC3C",
+      "count": 38,
+      "m": 16,
+      "x": 16,
+      "role": "Resolve screen and cell from integer pixels.",
+      "notes": {
+        "08CC44": "Complete $7E:E800. The other entry joins at CC46.",
+        "08CC5C": "In-screen byte offset is twice the row-major index in a 16 by 16 array of cells.",
+        "08CC71": "Use five bits of each high coordinate byte with a 32-screen row stride.",
+        "08CC72": "Read the low byte via the long directory pointer.",
+        "08CC7B": "Add screen number times 512 to the byte offset modulo 65536.",
+        "08CC7D": "Return the index in A and X with Y holding the screen number."
+      }
+    },
+    {
+      "at": "2AA8EF",
+      "count": 11,
+      "m": 16,
+      "x": 16,
+      "role": "Collect accepted cells for display.",
+      "notes": {
+        "2AA8EF": "Compare the current cell with camera bounds.",
+        "2AA8F2": "Accept equality before examining carry, including the horizontal early return.",
+        "2AA8F4": "Reject only an unsigned greater result.",
+        "2AA8FC": "Count every accepted cell and capture the first one only.",
+        "2AA903": "Remember the source word address before it advances.",
+        "2AA905": "Compute the initial display destination."
+      }
+    },
+    {
+      "at": "2AA909",
+      "count": 38,
+      "m": 16,
+      "x": 16,
+      "role": "Compare aligned coordinates with the selected camera.",
+      "notes": {
+        "2AA915": "Use $1E5D and $1E60 on the primary map, $1E9D and $1EA0 otherwise.",
+        "2AA939": "Compare aligned X minus camera X plus 32 as a word.",
+        "2AA93C": "Relative X of 272 returns equality without checking Y. Larger unsigned results are rejected.",
+        "2AA956": "Otherwise compare aligned Y minus camera Y plus 16. Relative Y from minus 16 through 224 passes."
+      }
+    },
+    {
+      "at": "2AAB19",
+      "count": 22,
+      "m": 16,
+      "x": 16,
+      "role": "Compute the first accepted display offset.",
+      "notes": {
+        "2AAB21": "Add $0400 when X bit eight is set.",
+        "2AAB3C": "Add twice the in-screen column and 64 times the row."
+      }
+    },
+    {
+      "at": "2AA95A",
+      "count": 7,
+      "m": 16,
+      "x": 16,
+      "role": "Select horizontal or vertical display splitting.",
+      "notes": {
+        "2AA95A": "Save the next command offset.",
+        "2AA95E": "Odd display step selects a column.",
+        "2AA960": "Test row boundary crossing. Carry clear requests two segments."
+      }
+    },
+    {
+      "at": "2AA967",
+      "count": 12,
+      "m": 16,
+      "x": 16,
+      "role": "Queue one or two display segments.",
+      "notes": {
+        "2AA967": "Test column wrapping.",
+        "2AA96C": "Queue the wrapped part first and recover the initial destination, source and count.",
+        "2AA97F": "Queue the initial or unsplit part. The service at AA43 advances $00A6 and exits in word mode at AACA.",
+        "2AA982": "Restore the next command offset."
+      }
+    },
+    {
+      "at": "08D79A",
+      "count": 18,
+      "m": 8,
+      "x": 8,
+      "role": "Find the first eligible overlapping weapon.",
+      "notes": {
+        "08D79A": "Enter with byte A and indexes. Clear overflow and widen the indexes.",
+        "08D7A2": "Reject zero health after stripping the transient flag.",
+        "08D7A6": "Skip during the actor cooldown.",
+        "08D7AA": "Require camera eligibility.",
+        "08D7B4": "Skip inactive weapons.",
+        "08D7B9": "Ignore weapons on cooldown.",
+        "08D7BB": "Check both descriptors and return carry set for overlap.",
+        "08D7C1": "Tail transfer in bank $08 with A8 and X16."
+      }
+    },
+    {
+      "at": "08D7C4",
+      "count": 9,
+      "m": 8,
+      "x": 16,
+      "role": "Advance the nine-slot weapon scan.",
+      "notes": {
+        "08D7CE": "Loop with word A. The header at D7AF also accepts byte A and immediately sets M8.",
+        "08D7D0": "Scan exhaustion reaches here with word A. Early rejections arrive with byte A. Both return zero in M8/X8."
+      }
+    },
+    {
+      "at": "08DA9B",
+      "count": 31,
+      "m": 8,
+      "x": 16,
+      "role": "Index the response by the actual colliding weapon ID.",
+      "notes": {
+        "08DAA0": "Use the low byte of the weapon ID/parameter word.",
+        "08DAB9": "Row $15 reads $0311 from $06:F3CE.",
+        "08DABD": "Add the weapon ID unchanged. Alias $23 therefore has a separate column from $0E.",
+        "08DAD4": "At $06:F6B5 the Spin Wheel columns $0A/$13 and Speed Burner $0E/$17 all select $80. ID $23 instead selects one.",
+        "08DAD7": "Nonnegative entries take the subtraction path.",
+        "08DADF": "Special entries index a local word by their masked byte. Only offset zero occurs in this row."
+      }
+    },
+    {
+      "at": "08DAE2",
+      "count": 2,
+      "m": 8,
+      "x": 16,
+      "role": "Rejoin after the special response.",
+      "notes": {
+        "08DAE5": "Bypass health subtraction."
+      }
+    },
+    {
+      "at": "08DAE7",
+      "count": 27,
+      "m": 8,
+      "x": 16,
+      "role": "Subtract ordinary damage from receiver health.",
+      "notes": {
+        "08DAE9": "Zero damage clears the default surviving result.",
+        "08DAF9": "Extra feedback for $19 and $1A.",
+        "08DB02": "Subtract the same row byte from seven-bit health.",
+        "08DB05": "Negative and exact zero both deplete one stage.",
+        "08DB0D": "Request ordinary hit feedback.",
+        "08DB21": "Exempt $0F from the per-weapon cooldown increment."
+      }
+    },
+    {
+      "at": "08DB28",
+      "count": 15,
+      "m": 8,
+      "x": 16,
+      "role": "Prepare the result and hit direction.",
+      "notes": {
+        "08DB2C": "Return $FF on depletion and select weapon state six.",
+        "08DB36": "Set the transient health bit on the arithmetic path.",
+        "08DB40": "A stationary weapon uses relative X for direction."
+      }
+    },
+    {
+      "at": "08DB4B",
+      "count": 4,
+      "m": 8,
+      "x": 16,
+      "role": "Resolve direction from stationary X.",
+      "notes": {
+        "08DB50": "A weapon left of the block keeps the default."
+      }
+    },
+    {
+      "at": "08DB54",
+      "count": 18,
+      "m": 8,
+      "x": 16,
+      "role": "Restore the response byte after processing contact.",
+      "notes": {
+        "08DB57": "Push the result before the auxiliary flag.",
+        "08DB5D": "Preserve the word weapon index across contact coordinate calculation.",
+        "08DB70": "Restore byte indexes and A.",
+        "08DB75": "Signal the special response via V when the auxiliary byte is set.",
+        "08DB77": "Restore N/Z from the result used by both supported and falling logic."
+      }
+    },
+    {
+      "at": "08DB7D",
+      "count": 15,
+      "m": 8,
+      "x": 16,
+      "role": "Handle the row $15 special response.",
+      "notes": {
+        "08DB82": "Set weapon state four.",
+        "08DB91": "Only $04 and $0F bypass the cooldown increment in this path.",
+        "08DB96": "Return zero with the auxiliary byte set. This does not advance map damage.",
+        "08DB9E": "Post response feedback."
+      }
+    },
+    {
+      "at": "2AA984",
+      "count": 49,
+      "m": 16,
+      "x": 16,
+      "role": "Split an accepted horizontal run at a 32-word boundary.",
+      "notes": {
+        "2AA98C": "Save the final display word address, start plus twice the count minus one.",
+        "2AA995": "Carry set keeps a single segment within the current row.",
+        "2AA9B1": "Count cells before the boundary.",
+        "2AA9BC": "Use the remainder for the wrapped part.",
+        "2AA9C6": "Start its source after the first part.",
+        "2AA9DF": "Wrap the next page inside the selected window.",
+        "2AA9E7": "Carry clear requests split submission."
+      }
+    },
+    {
+      "at": "2AA9E9",
+      "count": 49,
+      "m": 16,
+      "x": 16,
+      "role": "Split a vertical run using the row stride.",
+      "notes": {
+        "2AA9F6": "Calculate the last starting address using a stride of 64.",
+        "2AA9FF": "Carry set leaves the entire run together.",
+        "2AAA23": "Store the initial count for later submission.",
+        "2AAA2E": "Keep the remaining count for the wrapped part.",
+        "2AAA38": "Advance the source by twice the initial count.",
+        "2AAA3C": "Clear the row bits to wrap vertically.",
+        "2AAA41": "Carry clear requests two submissions."
+      }
+    },
+    {
+      "at": "02B018",
+      "count": 18,
+      "m": 8,
+      "x": 8,
+      "role": "Identify the separate Speed Burner alias path.",
+      "notes": {
+        "02B01B": "A nonzero global enters conversion.",
+        "02B01F": "The alternate B01D entry samples terrain. Either masked value $0E or $0D also selects conversion.",
+        "02B03A": "A nonzero $1F40 numerically less than integer Y also reaches conversion."
+      }
+    },
+    {
+      "at": "02B03F",
+      "count": 7,
+      "m": 8,
+      "x": 8,
+      "role": "Change the weapon ID used by the row lookup.",
+      "notes": {
+        "02B041": "Set the main state to $0E and clear the substate.",
+        "02B045": "Keep $0E as a parameter.",
+        "02B049": "Write $23 as the new ID. Actual overlap would require separate evidence."
+      }
+    }
+  ],
+  "fields": [
+    {
+      "base": "Current slot direct page",
+      "offset": "+$01",
+      "size": 1,
+      "meaning": "Main byte offsets 0 setup, 2 active, 4 destruction, 6 distance release.",
+      "refs": [
+        "03CB1F",
+        "03CBA1",
+        "03CC03",
+        "03CC97"
+      ]
+    },
+    {
+      "base": "Current slot direct page",
+      "offset": "+$02",
+      "size": 1,
+      "meaning": "Terrain substate. Zero is supported and two is falling.",
+      "refs": [
+        "03CB90",
+        "03CBA8",
+        "03CC0D",
+        "03CC54"
+      ]
+    },
+    {
+      "base": "Current slot direct page",
+      "offset": "+$05",
+      "size": 2,
+      "meaning": "Whole X in pixels loaded from the fixed logical table.",
+      "refs": [
+        "03CB42",
+        "03CD0A"
+      ]
+    },
+    {
+      "base": "Current slot direct page",
+      "offset": "+$08",
+      "size": 2,
+      "meaning": "Whole Y in pixels restored on admission and persisted on landing.",
+      "refs": [
+        "03CB48",
+        "03CC3D",
+        "03CD0F"
+      ]
+    },
+    {
+      "base": "Current slot direct page",
+      "offset": "+$0A",
+      "size": 1,
+      "meaning": "Type 3 actor ID, $40 for this controller.",
+      "refs": [
+        "80D221",
+        "03CD57"
+      ]
+    },
+    {
+      "base": "Current slot direct page",
+      "offset": "+$0B",
+      "size": 1,
+      "meaning": "Logical block index $00..$11, also the high byte in duplicate comparisons.",
+      "refs": [
+        "03CB31",
+        "03CB87",
+        "03CC45"
+      ]
+    },
+    {
+      "base": "Current slot direct page",
+      "offset": "+$1C",
+      "size": 2,
+      "meaning": "Signed vertical speed with eight fractional bits. Negative moves downward.",
+      "refs": [
+        "03CBC5",
+        "03CC1D",
+        "03CC29"
+      ]
+    },
+    {
+      "base": "Current slot direct page",
+      "offset": "+$20",
+      "size": 2,
+      "meaning": "Collision descriptor address in gameplay DB.",
+      "refs": [
+        "03CB83"
+      ]
+    },
+    {
+      "base": "Current slot direct page",
+      "offset": "+$27",
+      "size": 1,
+      "meaning": "Health per stage, with transient response flag in bit seven.",
+      "refs": [
+        "03CB6A",
+        "03CBDD",
+        "03CC78",
+        "08DB36"
+      ]
+    },
+    {
+      "base": "Current slot direct page",
+      "offset": "+$28",
+      "size": 1,
+      "meaning": "Weapon response row, doubled for a relative directory word.",
+      "refs": [
+        "03CB62",
+        "08DAB2"
+      ]
+    },
+    {
+      "base": "Current slot direct page",
+      "offset": "+$2B",
+      "size": 1,
+      "meaning": "Floor contact in bit two.",
+      "refs": [
+        "03CBBF",
+        "03CC31"
+      ]
+    },
+    {
+      "base": "Current slot direct page",
+      "offset": "+$35",
+      "size": 4,
+      "meaning": "Two saved placement words X then Y, independent of current position.",
+      "refs": [
+        "03CB39",
+        "03CB3D",
+        "03CD22",
+        "03CD33"
+      ]
+    },
+    {
+      "base": "Shared WRAM",
+      "offset": "$7FCD90",
+      "size": 18,
+      "meaning": "Damage byte by logical index. Zero and one select persistent footprints. Two is transient before $FF.",
+      "refs": [
+        "04DD92",
+        "03CB89",
+        "03CBE6",
+        "03CBFD",
+        "03CC81"
+      ]
+    },
+    {
+      "base": "Shared WRAM",
+      "offset": "$7FCDB0",
+      "size": 36,
+      "meaning": "Eighteen little-endian Y words, initially from the stage table.",
+      "refs": [
+        "04DDA0",
+        "03CB44",
+        "03CC3F"
+      ]
+    },
+    {
+      "base": "Low WRAM at D zero or via absolute addressing",
+      "offset": "$002C",
+      "size": 4,
+      "meaning": "Current X and Y words supplied by the wrapper.",
+      "refs": [
+        "03CD0C",
+        "03CD11",
+        "2AA896",
+        "2AA89F"
+      ]
+    },
+    {
+      "base": "Low WRAM at D zero or via absolute addressing",
+      "offset": "$0000",
+      "size": 4,
+      "meaning": "Per-cell X and Y, stepped independently by sixteen pixels.",
+      "refs": [
+        "2AA898",
+        "2AA8A1",
+        "2AA8D9"
+      ]
+    },
+    {
+      "base": "Low WRAM at D zero or via absolute addressing",
+      "offset": "$0008",
+      "size": 2,
+      "meaning": "Second display destination stride, $20 for rows and 1 for columns.",
+      "refs": [
+        "2AA886",
+        "2AA95B"
+      ]
+    },
+    {
+      "base": "Low WRAM at D zero or via absolute addressing",
+      "offset": "$000A",
+      "size": 2,
+      "meaning": "Remaining word writes in this command.",
+      "refs": [
+        "2AA888",
+        "2AA8DC"
+      ]
+    },
+    {
+      "base": "Low WRAM at D zero or via absolute addressing",
+      "offset": "$0020",
+      "size": 2,
+      "meaning": "Bank $04 program base. Source displacements are relative to this address.",
+      "refs": [
+        "2AA836",
+        "2AA8A8"
+      ]
+    },
+    {
+      "base": "Low WRAM at D zero or via absolute addressing",
+      "offset": "$0024",
+      "size": 2,
+      "meaning": "Source address for the current map word.",
+      "refs": [
+        "2AA8AA",
+        "2AA8C2",
+        "2AA8CB"
+      ]
+    },
+    {
+      "base": "Low WRAM at D zero or via absolute addressing",
+      "offset": "$0028",
+      "size": 2,
+      "meaning": "Map bias, zero or $7E00.",
+      "refs": [
+        "2AA860",
+        "2AA8BF"
+      ]
+    },
+    {
+      "base": "Low WRAM at D zero or via absolute addressing",
+      "offset": "$1FAD",
+      "size": 1,
+      "meaning": "Stage index isolated from a word read.",
+      "refs": [
+        "2AA826"
+      ]
+    },
+    {
+      "base": "Low WRAM at D zero or via absolute addressing",
+      "offset": "$1FE0",
+      "size": 2,
+      "meaning": "Number of camera-accepted cells in this run.",
+      "refs": [
+        "2AA86A",
+        "2AA8F6",
+        "2AA8E0"
+      ]
+    },
+    {
+      "base": "Low WRAM at D zero or via absolute addressing",
+      "offset": "$1FE6",
+      "size": 2,
+      "meaning": "Offset of the coordinate to advance, zero for X or two for Y.",
+      "refs": [
+        "2AA870",
+        "2AA883",
+        "2AA8D0"
+      ]
+    },
+    {
+      "base": "WRAM map indexed by X",
+      "offset": "$7E2800",
+      "size": 2,
+      "meaning": "Word at indexed address. Screen directory byte times $200 plus even cell offset and map bias.",
+      "refs": [
+        "08CC72",
+        "08CC7B",
+        "2AA8C4"
+      ]
+    },
+    {
+      "base": "Low WRAM at D zero or via absolute addressing",
+      "offset": "$1FE4",
+      "size": 2,
+      "meaning": "Control bits seven and zero retained for display submission.",
+      "refs": [
+        "2AA88F"
+      ]
+    },
+    {
+      "base": "Low WRAM at D zero or via absolute addressing",
+      "offset": "$001C",
+      "size": 2,
+      "meaning": "First accepted source address in DB $04, advanced when splitting a run.",
+      "refs": [
+        "2AA903",
+        "2AA9C6",
+        "2AAA38"
+      ]
+    },
+    {
+      "base": "Low WRAM at D zero or via absolute addressing",
+      "offset": "$000C",
+      "size": 2,
+      "meaning": "Display address of the first accepted cell.",
+      "refs": [
+        "2AAB3C",
+        "2AA98A",
+        "2AA9F4"
+      ]
+    },
+    {
+      "base": "Current slot direct page",
+      "offset": "+$0C",
+      "size": 2,
+      "meaning": "Optional marker address in bank $7E. A release clears the marker if this word is nonzero.",
+      "refs": [
+        "00DB4F",
+        "00DB58"
+      ]
+    },
+    {
+      "base": "Weapon slot",
+      "offset": "+$0A",
+      "size": 1,
+      "meaning": "Actual weapon ID used directly as a response column.",
+      "refs": [
+        "08DAA0",
+        "02B049"
+      ]
+    }
+  ],
+  "pointers": [
+    {
+      "at": "80FC0E",
+      "width": 2,
+      "bank": "80",
+      "target": "80FD9A",
+      "use": "80D225",
+      "meaning": "Bank $80 dispatch word at $FB8E plus twice $40."
+    },
+    {
+      "at": "03CB24",
+      "width": 2,
+      "bank": "03",
+      "target": "03CB2C",
+      "use": "03CB21",
+      "meaning": "Even offset 0. Reject duplicates and distinguish placed from active coordinates."
+    },
+    {
+      "at": "03CB26",
+      "width": 2,
+      "bank": "03",
+      "target": "03CB9A",
+      "use": "03CB21",
+      "meaning": "Even offset 2. Gate active behavior by the original placement."
+    },
+    {
+      "at": "03CB28",
+      "width": 2,
+      "bank": "03",
+      "target": "03CC9E",
+      "use": "03CB21",
+      "meaning": "Even offset 4. Apply the terminal replacement and request an effect."
+    },
+    {
+      "at": "03CB2A",
+      "width": 2,
+      "bank": "03",
+      "target": "03CCA7",
+      "use": "03CB21",
+      "meaning": "Even offset 6. Release on destruction or distance."
+    },
+    {
+      "at": "03CBAD",
+      "width": 2,
+      "bank": "03",
+      "target": "03CBB1",
+      "use": "03CBAA",
+      "meaning": "Even offset 0. Test support before resolving weapon damage."
+    },
+    {
+      "at": "03CBAF",
+      "width": 2,
+      "bank": "03",
+      "target": "03CC13",
+      "use": "03CBAA",
+      "meaning": "Even offset 2. Apply falling motion and cap the stored vertical speed."
+    },
+    {
+      "at": "04DD75",
+      "width": 2,
+      "bank": "04",
+      "target": "04DD7B",
+      "use": "04DD72",
+      "meaning": "Even offset 0. Filter initializer instances."
+    },
+    {
+      "at": "04DD77",
+      "width": 2,
+      "bank": "04",
+      "target": "04DD8C",
+      "use": "04DD72",
+      "meaning": "Even offset 2. Initialize the shared arrays in the separate type 2 event $11."
+    },
+    {
+      "at": "04DD79",
+      "width": 2,
+      "bank": "04",
+      "target": "04DDAF",
+      "use": "04DD72",
+      "meaning": "Even offset 4. Hold the initialized state."
+    },
+    {
+      "at": "08DB79",
+      "width": 2,
+      "bank": "08",
+      "target": "08DB7D",
+      "use": "08DADF",
+      "meaning": "Response $80 selects offset zero in program bank $08."
+    },
+    {
+      "at": "03CB40",
+      "width": 2,
+      "bank": "06",
+      "target": "06D50D",
+      "use": "03CB3F",
+      "meaning": "Logical X words. DB $06 assumed from setup at $00:8038 and $08:800D."
+    },
+    {
+      "at": "04DD9E",
+      "width": 2,
+      "bank": "06",
+      "target": "06F17C",
+      "use": "04DD9D",
+      "meaning": "Initial Y words. DB $06 assumed from setup at $00:8038 and $08:800D."
+    },
+    {
+      "at": "03CB81",
+      "width": 2,
+      "bank": "06",
+      "target": "06D503",
+      "use": "03CB80",
+      "meaning": "Descriptor with zero signed offsets and half extents 15 and 32. DB $06 assumed from setup at $00:8038 and $08:800D."
+    },
+    {
+      "at": "08DABA",
+      "width": 2,
+      "bank": "06",
+      "target": "06F3A4",
+      "use": "08DAB9",
+      "meaning": "Relative response directory. DB $06 assumed from setup at $00:8038 and $08:800D."
+    },
+    {
+      "at": "08DAD5",
+      "width": 2,
+      "bank": "06",
+      "target": "06F3A4",
+      "use": "08DAD4",
+      "meaning": "Same base with row displacement and weapon column added. DB $06 assumed from setup at $00:8038 and $08:800D."
+    },
+    {
+      "at": "2AA830",
+      "width": 2,
+      "bank": "04",
+      "target": "04DE24",
+      "use": "2AA82F",
+      "meaning": "Stage-relative directory. DB $04 is explicit."
+    },
+    {
+      "at": "2AA834",
+      "width": 2,
+      "bank": "04",
+      "target": "04DE24",
+      "use": "2AA833",
+      "meaning": "Read the selected recipe word. DB $04 is explicit."
+    },
+    {
+      "at": "04DE64",
+      "width": 2,
+      "bank": "04",
+      "target": "04E5B2",
+      "use": "2AA833",
+      "meaning": "Intact, alternating relative sources $5A/$5E. Four commands with control $84 and a zero terminator at $E5CF."
+    },
+    {
+      "at": "04DE66",
+      "width": 2,
+      "bank": "04",
+      "target": "04E5D0",
+      "use": "2AA833",
+      "meaning": "Damaged, alternating $44/$48. Four commands with control $84 and a zero terminator at $E5ED."
+    },
+    {
+      "at": "04DE68",
+      "width": 2,
+      "bank": "04",
+      "target": "04E5EE",
+      "use": "2AA833",
+      "meaning": "Replacement, relative source $2E for every row. Four commands with control $84 and a zero terminator at $E60B."
+    },
+    {
+      "at": "80FD9B",
+      "width": 3,
+      "bank": "03",
+      "target": "03CB1F",
+      "use": "80FD9A",
+      "meaning": "The full operand selects $03:CB1F and fixes the program bank of every local CD05 call."
+    },
+    {
+      "at": "03CB2D",
+      "width": 2,
+      "bank": "03",
+      "target": "03CD41",
+      "use": "03CB2C",
+      "meaning": "The duplicate guard compares the two-byte ID and selector pair and returns M8/X8."
+    },
+    {
+      "at": "03CB59",
+      "width": 3,
+      "bank": "00",
+      "target": "00DB4B",
+      "use": "03CB58",
+      "meaning": "Release the placement marker and clear the current slot. No map update is issued."
+    },
+    {
+      "at": "03CB5D",
+      "width": 3,
+      "bank": "00",
+      "target": "00DA22",
+      "use": "03CB5C",
+      "meaning": "$00:DA22 sets main state two and type 3 defaults, restoring byte A at $00:DA4E."
+    },
+    {
+      "at": "03CB8E",
+      "width": 2,
+      "bank": "03",
+      "target": "03CD05",
+      "use": "03CB8D",
+      "meaning": "The first update installs the map at the logical position before the program starts."
+    },
+    {
+      "at": "03CB97",
+      "width": 3,
+      "bank": "08",
+      "target": "08C690",
+      "use": "03CB96",
+      "meaning": "Initialize sequence zero even on reentry with a nonzero map state."
+    },
+    {
+      "at": "03CB9B",
+      "width": 2,
+      "bank": "03",
+      "target": "03CD1C",
+      "use": "03CB9A",
+      "meaning": "The adjacent CD1C service uses the saved placement, unlike the current coordinates used by CD05."
+    },
+    {
+      "at": "03CBB8",
+      "width": 3,
+      "bank": "00",
+      "target": "00D919",
+      "use": "03CBB7",
+      "meaning": "Apply acceleration and motion before terrain resolution."
+    },
+    {
+      "at": "03CBBC",
+      "width": 3,
+      "bank": "08",
+      "target": "08CD5E",
+      "use": "03CBBB",
+      "meaning": "Recompute terrain contacts. PHP and PLP preserve the entry widths."
+    },
+    {
+      "at": "03CBCA",
+      "width": 3,
+      "bank": "08",
+      "target": "08D79A",
+      "use": "03CBC9",
+      "meaning": "The common scan returns zero, a surviving response or a negative depletion response in byte A."
+    },
+    {
+      "at": "03CBD5",
+      "width": 3,
+      "bank": "00",
+      "target": "00851E",
+      "use": "03CBD4",
+      "meaning": "Post the impact request."
+    },
+    {
+      "at": "03CBD9",
+      "width": 2,
+      "bank": "03",
+      "target": "03CCAB",
+      "use": "03CBD8",
+      "meaning": "Try up to six small effects. This returns M8/X8 even on allocation failure."
+    },
+    {
+      "at": "03CBEB",
+      "width": 2,
+      "bank": "03",
+      "target": "03CD05",
+      "use": "03CBEA",
+      "meaning": "Apply the new state before testing for destruction, including the transition to two."
+    },
+    {
+      "at": "03CBF8",
+      "width": 3,
+      "bank": "08",
+      "target": "08C690",
+      "use": "03CBF7",
+      "meaning": "Pass the surviving state as program selector. PLP at $08:C6D9 restores M8/X8."
+    },
+    {
+      "at": "03CC09",
+      "width": 2,
+      "bank": "03",
+      "target": "03CD05",
+      "use": "03CC08",
+      "meaning": "Pass constant two at the current integer position. The shared damage byte remains unchanged."
+    },
+    {
+      "at": "03CC10",
+      "width": 3,
+      "bank": "00",
+      "target": "00D834",
+      "use": "03CC0F",
+      "meaning": "Use the wide camera submission service."
+    },
+    {
+      "at": "03CC18",
+      "width": 3,
+      "bank": "00",
+      "target": "00D919",
+      "use": "03CC17",
+      "meaning": "Integrate first. This update can move farther than the subsequently clamped speed."
+    },
+    {
+      "at": "03CC2E",
+      "width": 3,
+      "bank": "08",
+      "target": "08CD5E",
+      "use": "03CC2D",
+      "meaning": "Resolve terrain after movement."
+    },
+    {
+      "at": "03CC4C",
+      "width": 2,
+      "bank": "03",
+      "target": "03CD05",
+      "use": "03CC4B",
+      "meaning": "Apply the saved state at the new Y. This does not refer to the placement coordinates."
+    },
+    {
+      "at": "03CC51",
+      "width": 3,
+      "bank": "00",
+      "target": "00851E",
+      "use": "03CC50",
+      "meaning": "Request the landing cue."
+    },
+    {
+      "at": "03CC5E",
+      "width": 3,
+      "bank": "08",
+      "target": "08D865",
+      "use": "03CC5D",
+      "meaning": "Check overlap with $0CC8 through the shared descriptor service."
+    },
+    {
+      "at": "03CC66",
+      "width": 3,
+      "bank": "08",
+      "target": "08D79A",
+      "use": "03CC65",
+      "meaning": "Otherwise check weapons as on the supported path."
+    },
+    {
+      "at": "03CC70",
+      "width": 3,
+      "bank": "00",
+      "target": "00851E",
+      "use": "03CC6F",
+      "meaning": "Request impact feedback."
+    },
+    {
+      "at": "03CC74",
+      "width": 2,
+      "bank": "03",
+      "target": "03CCAB",
+      "use": "03CC73",
+      "meaning": "Try the same six effects."
+    },
+    {
+      "at": "03CC8A",
+      "width": 3,
+      "bank": "08",
+      "target": "08C690",
+      "use": "03CC89",
+      "meaning": "A surviving airborne transition updates the program only."
+    },
+    {
+      "at": "03CC9B",
+      "width": 3,
+      "bank": "00",
+      "target": "00D834",
+      "use": "03CC9A",
+      "meaning": "The wide camera service runs independently of map replacement."
+    },
+    {
+      "at": "03CCA1",
+      "width": 2,
+      "bank": "03",
+      "target": "03CD05",
+      "use": "03CCA0",
+      "meaning": "Always pass two. Reading the shared byte here would instead produce $FF."
+    },
+    {
+      "at": "03CCA4",
+      "width": 3,
+      "bank": "08",
+      "target": "08E0F0",
+      "use": "03CCA3",
+      "meaning": "Post a cue and try an effect at the block center. The service saves status, restoring it at $08:E0EE."
+    },
+    {
+      "at": "03CCA8",
+      "width": 3,
+      "bank": "00",
+      "target": "00DB4B",
+      "use": "03CCA7",
+      "meaning": "State six enters here directly. $00:DB4B clears the placement marker and actor words, leaving the shared damage and Y arrays intact. It returns M8/X16."
+    },
+    {
+      "at": "03CCB4",
+      "width": 3,
+      "bank": "00",
+      "target": "00DA97",
+      "use": "03CCB3",
+      "meaning": "Allocate a small object. The allocator returns M8/X16."
+    },
+    {
+      "at": "03CD18",
+      "width": 3,
+      "bank": "2A",
+      "target": "2AA811",
+      "use": "03CD17",
+      "meaning": "Long call with M8/X8. The service saves status before touching flags and restores DB, D and P. Treat A, X and Y as consumed."
+    },
+    {
+      "at": "04DD7C",
+      "width": 3,
+      "bank": "08",
+      "target": "08DE4A",
+      "use": "04DD7B",
+      "meaning": "Check for a duplicate through Y."
+    },
+    {
+      "at": "04DD84",
+      "width": 3,
+      "bank": "00",
+      "target": "00DB4B",
+      "use": "04DD83",
+      "meaning": "Release the redundant instance."
+    },
+    {
+      "at": "2AA84C",
+      "width": 2,
+      "bank": "2A",
+      "target": "2AA8EB",
+      "use": "2AA84B",
+      "meaning": "An empty program restores the saved registers immediately."
+    },
+    {
+      "at": "2AA8B4",
+      "width": 3,
+      "bank": "08",
+      "target": "08CC28",
+      "use": "2AA8B3",
+      "meaning": "Convert primary map coordinates to a byte index using the directory at $7E:E800."
+    },
+    {
+      "at": "2AA8BA",
+      "width": 3,
+      "bank": "08",
+      "target": "08CC2C",
+      "use": "2AA8B9",
+      "meaning": "Use the alternate directory at $7E:EC00."
+    },
+    {
+      "at": "2AA8C9",
+      "width": 2,
+      "bank": "2A",
+      "target": "2AA8EF",
+      "use": "2AA8C8",
+      "meaning": "Accumulate display work only after the write."
+    },
+    {
+      "at": "2AA8E6",
+      "width": 2,
+      "bank": "2A",
+      "target": "2AA95A",
+      "use": "2AA8E5",
+      "meaning": "Submit the accepted run and preserve the command offset."
+    },
+    {
+      "at": "2AA8E9",
+      "width": 2,
+      "bank": "2A",
+      "target": "2AA867",
+      "use": "2AA8E8",
+      "meaning": "Reset per-command counters."
+    },
+    {
+      "at": "08CC29",
+      "width": 2,
+      "bank": "08",
+      "target": "08CC3C",
+      "use": "08CC28",
+      "meaning": "Select the first screen directory and return via RTL."
+    },
+    {
+      "at": "08CC2D",
+      "width": 2,
+      "bank": "08",
+      "target": "08CC30",
+      "use": "08CC2C",
+      "meaning": "Select the second screen directory and return via RTL."
+    },
+    {
+      "at": "2AA8F0",
+      "width": 2,
+      "bank": "2A",
+      "target": "2AA909",
+      "use": "2AA8EF",
+      "meaning": "Compare the current cell with camera bounds."
+    },
+    {
+      "at": "2AA906",
+      "width": 2,
+      "bank": "2A",
+      "target": "2AAB19",
+      "use": "2AA905",
+      "meaning": "Compute the initial display destination."
+    },
+    {
+      "at": "2AA961",
+      "width": 2,
+      "bank": "2A",
+      "target": "2AA984",
+      "use": "2AA960",
+      "meaning": "Test row boundary crossing. Carry clear requests two segments."
+    },
+    {
+      "at": "2AA968",
+      "width": 2,
+      "bank": "2A",
+      "target": "2AA9E9",
+      "use": "2AA967",
+      "meaning": "Test column wrapping."
+    },
+    {
+      "at": "2AA96D",
+      "width": 2,
+      "bank": "2A",
+      "target": "2AAA43",
+      "use": "2AA96C",
+      "meaning": "Queue the wrapped part first and recover the initial destination, source and count."
+    },
+    {
+      "at": "2AA980",
+      "width": 2,
+      "bank": "2A",
+      "target": "2AAA43",
+      "use": "2AA97F",
+      "meaning": "Queue the initial or unsplit part. The service at AA43 advances $00A6 and exits in word mode at AACA."
+    },
+    {
+      "at": "08D7BC",
+      "width": 3,
+      "bank": "08",
+      "target": "08D865",
+      "use": "08D7BB",
+      "meaning": "Check both descriptors and return carry set for overlap."
+    },
+    {
+      "at": "08D7C2",
+      "width": 2,
+      "bank": "08",
+      "target": "08DA9B",
+      "use": "08D7C1",
+      "meaning": "Tail transfer in bank $08 with A8 and X16."
+    },
+    {
+      "at": "08DAFA",
+      "width": 3,
+      "bank": "00",
+      "target": "00851E",
+      "use": "08DAF9",
+      "meaning": "Extra feedback for $19 and $1A."
+    },
+    {
+      "at": "08DB0E",
+      "width": 3,
+      "bank": "00",
+      "target": "00851E",
+      "use": "08DB0D",
+      "meaning": "Request ordinary hit feedback."
+    },
+    {
+      "at": "08DB5E",
+      "width": 3,
+      "bank": "08",
+      "target": "08E191",
+      "use": "08DB5D",
+      "meaning": "Preserve the word weapon index across contact coordinate calculation."
+    },
+    {
+      "at": "08DB9F",
+      "width": 3,
+      "bank": "00",
+      "target": "00851E",
+      "use": "08DB9E",
+      "meaning": "Post response feedback."
+    },
+    {
+      "at": "02B020",
+      "width": 3,
+      "bank": "08",
+      "target": "08CB5C",
+      "use": "02B01F",
+      "meaning": "The alternate B01D entry samples terrain. Either masked value $0E or $0D also selects conversion."
+    }
+  ],
+  "gaps": [
+    "Static X2 USA analysis for SHA1 637079014421563283CDED6AEAA0604597B2E33C. DB $06 for inherited tables follows initialization. Individual frame scheduling, terrain outcomes and eventual display consumption were not tested.",
+    "The family audit describes Speed Burner acceptance too broadly. The conversion at $02:B03F..B04B writes ID $23, whose row entry deals one. Ordinary $0E and charged $17 select the special response. Actual overlap after conversion remains unverified."
+  ]
+}

@@ -1,0 +1,1859 @@
+{
+  "id": "x1-pool-f793-29",
+  "game": "X1",
+  "title": "Two projectile arcs from the stage $0C encounter",
+  "summary": "X1 USA 1.0 has no placement family for the $F793 pool. Stage $0C contains type 3 $65 at (128,176), parameter zero, via $85:A576. Its paired introduction creates type 3 $26, which has no direct placement in the surveyed streams. That actor requests projectile $29 with subtypes $13 and $08 through two actions. Both launch 23 pixels to the facing side. The first starts twelve pixels higher with upward speed +5 and loses 0.25 each movement update. The other starts sixteen lower with speed -3.375 and gains 0.25 per movement update. Y subtracts the signed velocity. Contact precedes movement, the camera test follows it. The ordinary projectile sweep precedes the type 3 sweep, so a newly requested shot waits for the next eligible pass. BaseEngine routes $65 to JediSigma. Supporting these projectiles also requires the dynamically created actor and its marker latches.",
+  "sources": [
+    "EnemyExtractor/RomImage.cs",
+    "MegaEDXCore/MegaEDX/MMXCore.cs",
+    "docs/bosses/X1.md",
+    "XSharp/Engine/BaseEngine.cs",
+    "docs/parity/native-code/x1/x1-service-8280b4.md",
+    "docs/parity/native-code/x1/x1-service-849b03.md",
+    "docs/parity/native-code/x1/x1-service-80d2c1.md"
+  ],
+  "gaps": [
+    "The static chain identifies the linked actor by selector $26. Its association with the catalog entry lacking a dedicated placement is not established by a runtime trace.",
+    "The even speed index cannot hit the $FF guard from its observed seed by two decrements at a time. Confirm the number and timing of marker edges in play before assuming exactly four shots or any later table access.",
+    "No live contact outcome, pool pressure, random distribution, skipped update or complete stage route was measured. The first four speed words assume DBR $86 as initialized at $80:801B."
+  ],
+  "blocks": [
+    {
+      "at": "80D4F9",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "Resolve the local ID in the active slot.",
+      "notes": {
+        "80D4FD": "Twice local ID $29 is $52, selecting the word at $80:F7E5 in the projectile table."
+      }
+    },
+    {
+      "at": "80F8C1",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Cross the bank boundary and return to the local caller.",
+      "notes": {
+        "80F8C1": "Call the selected handler with the active direct page."
+      }
+    },
+    {
+      "at": "80D4C0",
+      "count": 9,
+      "m": 8,
+      "x": 8,
+      "role": "Identify the restricted processing path.",
+      "notes": {
+        "80D4C5": "Install each candidate slot as D and force M8 X8.",
+        "80D4CC": "Only negative occupied slots run the normal behavior here.",
+        "80D4CE": "Enter the dispatch after the coordinate snapshot."
+      }
+    },
+    {
+      "at": "80D4D3",
+      "count": 10,
+      "m": 8,
+      "x": 8,
+      "role": "Handle other occupied slots in restricted mode.",
+      "notes": {
+        "80D4D5": "Require old activity bit 7 for a camera refresh without the projectile action.",
+        "80D4DE": "Step by $40, ending before $1628."
+      }
+    },
+    {
+      "at": "80D4E9",
+      "count": 8,
+      "m": 8,
+      "x": 8,
+      "role": "Prepare projectile dispatch.",
+      "notes": {
+        "80D4ED": "Save the integer X and Y words on the regular pass.",
+        "80D4F7": "Clear activity bit 7 before reading the ID."
+      }
+    },
+    {
+      "at": "888108",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Dispatch $29 by its own lifecycle byte.",
+      "notes": {
+        "888108": "Use the even byte offset without multiplication.",
+        "88810A": "Indexed local call through $810E, followed by a long return."
+      }
+    },
+    {
+      "at": "888112",
+      "count": 19,
+      "m": 8,
+      "x": 8,
+      "role": "Initialize the projectile and run its first camera check.",
+      "notes": {
+        "888114": "Enter phase two and start with health two.",
+        "88811A": "Set receiver index one.",
+        "88811E": "Set contact parameter four.",
+        "888122": "Select finish index two.",
+        "888126": "Acceleration is $40 in 1/256 pixel units.",
+        "88812D": "Install collision descriptor $C3D3 in the normal data bank.",
+        "888133": "Pass the subtype directly to the sequence setter.",
+        "888137": "Perform the first camera check without a motion or collision call."
+      }
+    },
+    {
+      "at": "88813C",
+      "count": 6,
+      "m": 8,
+      "x": 8,
+      "role": "Check player contact before moving.",
+      "notes": {
+        "88813C": "The contact helper sees the pre-move location.",
+        "888144": "Only exact subtype eight selects the positive acceleration path.",
+        "888146": "For all other values subtract gravity from vertical speed before movement.",
+        "88814A": "Rejoin after the alternate movement call."
+      }
+    },
+    {
+      "at": "828358",
+      "count": 13,
+      "m": 8,
+      "x": 16,
+      "role": "Scan the hostile projectile pool.",
+      "notes": {
+        "82835A": "Start with the first of eight $40-byte records.",
+        "828360": "Success requires the full occupancy and phase word to be zero.",
+        "828368": "End before $1628.",
+        "82836F": "A full pool returns one with Z clear, M8 and X16."
+      }
+    },
+    {
+      "at": "82833B",
+      "count": 2,
+      "m": 16,
+      "x": 16,
+      "role": "Return the free slot in X16.",
+      "notes": {
+        "82833B": "Set Z and M8 together."
+      }
+    },
+    {
+      "at": "80D4A3",
+      "count": 14,
+      "m": 8,
+      "x": 8,
+      "role": "Establish the ordinary hostile projectile pass.",
+      "notes": {
+        "80D4A5": "The first slot is $1428.",
+        "80D4A8": "Use the slot address as D and select byte registers.",
+        "80D4AF": "Dispatch every occupied record.",
+        "80D4B5": "Advance $40 to the exclusive limit $1628."
+      }
+    },
+    {
+      "at": "88814D",
+      "count": 7,
+      "m": 8,
+      "x": 8,
+      "role": "Finish subtype eight movement and update both variants.",
+      "notes": {
+        "88814D": "Add acceleration to vertical velocity only on the subtype-eight path.",
+        "888151": "Advance the sequence after motion on either branch.",
+        "888155": "Re-evaluate activity using the post-movement position.",
+        "88815B": "Any nonzero result preserves the slot.",
+        "88815D": "Zero requests release during this update."
+      }
+    },
+    {
+      "at": "8281E8",
+      "count": 10,
+      "m": 8,
+      "x": 8,
+      "role": "Decrease upward velocity before integrating.",
+      "notes": {
+        "8281EE": "Zero-extend the acceleration byte.",
+        "8281F7": "Store signed 8.8 speed minus acceleration."
+      }
+    },
+    {
+      "at": "8281FB",
+      "count": 8,
+      "m": 8,
+      "x": 8,
+      "role": "Increase upward velocity before integrating.",
+      "notes": {
+        "828204": "Add the same unsigned byte instead.",
+        "828208": "Both paths converge on the same integral update."
+      }
+    },
+    {
+      "at": "82820B",
+      "count": 25,
+      "m": 16,
+      "x": 8,
+      "role": "Apply the velocity words and signed carries.",
+      "notes": {
+        "82820F": "Add horizontal velocity starting at fractional X.",
+        "82821E": "Add the sign and carry to the high byte.",
+        "828225": "Subtract vertical velocity starting at fractional Y, so increasing it accelerates upward.",
+        "82823A": "Propagate borrow and sign to the Y high byte.",
+        "82823C": "Restore caller status."
+      }
+    },
+    {
+      "at": "82823D",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Return from the common movement service.",
+      "notes": {
+        "82823D": "Both branches restore the caller's M8 X8."
+      }
+    },
+    {
+      "at": "8280B4",
+      "count": 18,
+      "m": 8,
+      "x": 8,
+      "role": "Test activity against camera-relative integer coordinates.",
+      "notes": {
+        "8280C3": "Unsigned X minus camera X plus 32 must be less than 320.",
+        "8280D2": "Unsigned Y minus camera Y plus sixteen must be less than 256.",
+        "8280D6": "Clear the activity byte outside either interval."
+      }
+    },
+    {
+      "at": "8280D9",
+      "count": 8,
+      "m": 16,
+      "x": 8,
+      "role": "Mark the projectile active within the camera bounds.",
+      "notes": {
+        "8280DD": "Store $81. Clearing bit 7 at next dispatch still leaves one.",
+        "8280E7": "Use +$12 to select the common finish."
+      }
+    },
+    {
+      "at": "8283A3",
+      "count": 7,
+      "m": 8,
+      "x": 8,
+      "role": "Retire the projectile.",
+      "notes": {
+        "8283A5": "Clear occupancy and lifecycle.",
+        "8283A7": "Clear both nested state bytes.",
+        "8283A9": "Clear activity and sequence marker.",
+        "8283AB": "Reset the interaction word at +$2C."
+      }
+    },
+    {
+      "at": "849B03",
+      "count": 15,
+      "m": 8,
+      "x": 8,
+      "role": "Identify the primary body contact target.",
+      "notes": {
+        "849B07": "Zero health skips contact.",
+        "849B10": "Inactive slots and a nonzero global gate skip the probe.",
+        "849B1A": "Either mode byte selects alternate body handling.",
+        "849B1C": "Otherwise test the player at $0BA8.",
+        "849B25": "Carry set transfers to the player-contact resolver."
+      }
+    },
+    {
+      "at": "849B28",
+      "count": 8,
+      "m": 8,
+      "x": 16,
+      "role": "Test the alternate body.",
+      "notes": {
+        "849B2B": "Require an occupied $0E18 slot.",
+        "849B30": "Require its +$30 to be zero.",
+        "849B35": "Use the same overlap service for the alternate body."
+      }
+    },
+    {
+      "at": "849B3E",
+      "count": 3,
+      "m": 8,
+      "x": 16,
+      "role": "Return from a missed or suppressed probe.",
+      "notes": {
+        "849B3E": "Restore byte indices and return zero."
+      }
+    },
+    {
+      "at": "80D546",
+      "count": 12,
+      "m": 8,
+      "x": 8,
+      "role": "Resolve the type 3 encounter and producer slots in their own table.",
+      "notes": {
+        "80D556": "The type 3 IDs here are independent of projectile ID $29.",
+        "80D55A": "Bank $80 word targets use twice the type 3 byte."
+      }
+    },
+    {
+      "at": "80FBC0",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Bridge the stage $0C encounter.",
+      "notes": {
+        "80FBC0": "Type 3 $65 enters the Sigma controller."
+      }
+    },
+    {
+      "at": "88C3B2",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Locate the paired encounter stage.",
+      "notes": {
+        "88C3B4": "Phase four enters the linked entrance sequence."
+      }
+    },
+    {
+      "at": "88C48B",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Select the initial linked entrance step.",
+      "notes": {
+        "88C48D": "Offset zero reaches the producer allocation."
+      }
+    },
+    {
+      "at": "88C498",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Request a type 3 actor slot.",
+      "notes": {
+        "88C498": "$828321 searches $0E68 through $1228 exclusive, returning M8 X16."
+      }
+    },
+    {
+      "at": "88C49C",
+      "count": 22,
+      "m": 8,
+      "x": 16,
+      "role": "Create the actor that will later issue both $29 variants.",
+      "notes": {
+        "88C49C": "On failure leave the step unchanged for retry.",
+        "88C4A3": "Set actor ID $26.",
+        "88C4B4": "Save the new slot after initializing integer position (192,-1).",
+        "88C4CC": "Advance the encounter step only after success."
+      }
+    },
+    {
+      "at": "88C555",
+      "count": 10,
+      "m": 8,
+      "x": 8,
+      "role": "Signal the producer after the paired introduction.",
+      "notes": {
+        "88C559": "Count the controller's upward moves.",
+        "88C565": "Raise $1F3F to one when the countdown expires."
+      }
+    },
+    {
+      "at": "80FA85",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Bridge the newly created actor.",
+      "notes": {
+        "80FA85": "Type 3 $26 enters the producer in bank $82."
+      }
+    },
+    {
+      "at": "82C833",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Locate the producer's introduction and combat phases.",
+      "notes": {
+        "82C835": "Use its own lifecycle as an even offset."
+      }
+    },
+    {
+      "at": "82C840",
+      "count": 8,
+      "m": 8,
+      "x": 8,
+      "role": "Delay initial actor setup.",
+      "notes": {
+        "82C848": "Initialize to sixteen once.",
+        "82C84A": "Count the entry visit."
+      }
+    },
+    {
+      "at": "82C84F",
+      "count": 28,
+      "m": 8,
+      "x": 8,
+      "role": "Initialize the producer.",
+      "notes": {
+        "82C84F": "The shared setup writes phase two.",
+        "82C857": "Preserve bits 1 through 3 of +$11. Both factories OR this saved mask into child flags.",
+        "82C87A": "Clear the local attack latches."
+      }
+    },
+    {
+      "at": "82C88B",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Run one pre-combat step.",
+      "notes": {
+        "82C88D": "The first state waits for the stage controller's signal."
+      }
+    },
+    {
+      "at": "82C89A",
+      "count": 10,
+      "m": 8,
+      "x": 8,
+      "role": "Test the paired signal.",
+      "notes": {
+        "82C89D": "Zero holds the producer.",
+        "82C8A5": "Otherwise advance the introduction."
+      }
+    },
+    {
+      "at": "82C8B4",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "Wait on the first negative marker.",
+      "notes": {
+        "82C8B6": "A negative marker starts the refill setup."
+      }
+    },
+    {
+      "at": "82C8BF",
+      "count": 10,
+      "m": 8,
+      "x": 8,
+      "role": "Publish the producer slot.",
+      "notes": {
+        "82C8C2": "Write D to the health target word.",
+        "82C8C7": "Clear health before the fill."
+      }
+    },
+    {
+      "at": "82C8D4",
+      "count": 13,
+      "m": 8,
+      "x": 8,
+      "role": "Fill the producer's health.",
+      "notes": {
+        "82C8D8": "Only odd clock ticks add health.",
+        "82C8E0": "Check for 32 before incrementing.",
+        "82C8E5": "Set the high bit with each increment."
+      }
+    },
+    {
+      "at": "82C8F0",
+      "count": 11,
+      "m": 8,
+      "x": 8,
+      "role": "Enable combat.",
+      "notes": {
+        "82C8F2": "Select phase four.",
+        "82C8F4": "Reset action and nested step to zero."
+      }
+    },
+    {
+      "at": "82C90C",
+      "count": 5,
+      "m": 8,
+      "x": 8,
+      "role": "Dispatch producer combat actions.",
+      "notes": {
+        "82C90E": "Offset two emits subtype $13. Offset four emits subtype eight.",
+        "82C911": "Health is read after the selected action returns."
+      }
+    },
+    {
+      "at": "82CB90",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Dispatch the producer's action two.",
+      "notes": {
+        "82CB92": "The two nested steps set up and emit subtype $13."
+      }
+    },
+    {
+      "at": "82CB9A",
+      "count": 12,
+      "m": 8,
+      "x": 8,
+      "role": "Initialize the first launch pattern.",
+      "notes": {
+        "82CB9C": "Select sequence five.",
+        "82CBA2": "Seed the byte index at eight.",
+        "82CBA8": "Clear the marker latch.",
+        "82CBAF": "Install the producer's $CD25 box, distinct from the projectile's box."
+      }
+    },
+    {
+      "at": "82CBB4",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "Check the exact end marker.",
+      "notes": {
+        "82CBB8": "Any value other than $80 proceeds to bit tests.",
+        "82CBBA": "Exactly $80 selects recovery before attempting a shot."
+      }
+    },
+    {
+      "at": "82CBBD",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Detect the low marker bit.",
+      "notes": {
+        "82CBC1": "A clear bit rearms the producer by clearing +$39."
+      }
+    },
+    {
+      "at": "82CBC4",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Suppress duplicate shots during a held set bit.",
+      "notes": {
+        "82CBC8": "An already set latch skips creation but still ticks the sequence."
+      }
+    },
+    {
+      "at": "82CBCB",
+      "count": 7,
+      "m": 8,
+      "x": 8,
+      "role": "Update the speed index before allocation.",
+      "notes": {
+        "82CBCD": "Decrement Y twice with byte indices.",
+        "82CBCF": "Save the new byte. Starting at eight the first four values are 6,4,2,0.",
+        "82CBD1": "The guard compares against $FF. An even index stays even and would wrap to $FE, so this comparison alone cannot bound the speed table."
+      }
+    },
+    {
+      "at": "82CBD8",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "Try one hostile projectile allocation.",
+      "notes": {
+        "82CBDA": "Keep Y as the speed offset while the allocator searches in X16.",
+        "82CBDE": "Z set means a free slot.",
+        "82CBE0": "Exhaustion ends this pattern immediately through recovery."
+      }
+    },
+    {
+      "at": "82CBE3",
+      "count": 23,
+      "m": 8,
+      "x": 16,
+      "role": "Construct a subtype $13 shot on success.",
+      "notes": {
+        "82CBE5": "Mark this set-bit interval as consumed.",
+        "82CBEC": "Set the projectile subtype to $13.",
+        "82CBF1": "Select hostile projectile ID $29.",
+        "82CBF8": "Combine current flags with the saved mask and copy +$18 and +$16.",
+        "82CC09": "A clear facing bit selects the negated horizontal velocity.",
+        "82CC10": "Positive direction uses the speed word at $86:CD2F plus Y.",
+        "82CC16": "Positive X offset is 23 pixels."
+      }
+    },
+    {
+      "at": "82CC1C",
+      "count": 21,
+      "m": 8,
+      "x": 16,
+      "role": "Apply signed horizontal placement and common vertical motion.",
+      "notes": {
+        "82CC25": "Negate the table speed for the opposite side.",
+        "82CC2B": "Use X offset -23.",
+        "82CC31": "Both sides start with vertical velocity +5, which initially moves up.",
+        "82CC40": "Write the integer X word with its offset.",
+        "82CC49": "Write parent Y minus twelve.",
+        "82CC4E": "Continue through the animation update with X16 still active."
+      }
+    },
+    {
+      "at": "82CC51",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "Rearm or finish one marker visit.",
+      "notes": {
+        "82CC51": "Clear +$39 only on entry from the clear-bit path.",
+        "82CC53": "Restore byte indices on the common path.",
+        "82CC55": "Advance the producer sequence."
+      }
+    },
+    {
+      "at": "82CC5C",
+      "count": 10,
+      "m": 8,
+      "x": 8,
+      "role": "End the first attack.",
+      "notes": {
+        "82CC5C": "Normalize indices after either failed allocation or a direct marker exit.",
+        "82CC60": "Arm fifteen visits.",
+        "82CC6A": "Select action ten and clear the nested step."
+      }
+    },
+    {
+      "at": "82CC71",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Dispatch the producer's action four.",
+      "notes": {
+        "82CC73": "Three steps initialize the shot, handle markers and optionally wait before repeating."
+      }
+    },
+    {
+      "at": "82CC7D",
+      "count": 25,
+      "m": 8,
+      "x": 8,
+      "role": "Compute launch parameters for subtype eight.",
+      "notes": {
+        "82CC83": "Start sequence six.",
+        "82CC89": "Start a count of seven and reset the local latches.",
+        "82CC9E": "Negative result of owner Y minus player Y minus 80 selects the scaled difference path.",
+        "82CCA6": "Split the horizontal difference by sign.",
+        "82CCAB": "Negative values below -32 use the scaled path in ordinary room coordinates.",
+        "82CCAE": "After the logical shift, restore the sign for small negative differences."
+      }
+    },
+    {
+      "at": "82CCB4",
+      "count": 5,
+      "m": 16,
+      "x": 8,
+      "role": "Use the short horizontal difference for a high player near the producer.",
+      "notes": {
+        "82CCB7": "Differences of 32 or more go to the scaled path.",
+        "82CCBA": "Store the signed halved difference directly as an 8.8 raw velocity word."
+      }
+    },
+    {
+      "at": "82CCBF",
+      "count": 19,
+      "m": 16,
+      "x": 8,
+      "role": "Calculate the other launch case and the shared vertical value.",
+      "notes": {
+        "82CCC8": "Store eight times the player-minus-owner X difference, modulo 65536.",
+        "82CCCD": "Both paths use $FCA0, or -3.375 in signed 8.8.",
+        "82CCD6": "Sample the shared random generator.",
+        "82CCE1": "Values zero or one in the low three bits request one optional repeat."
+      }
+    },
+    {
+      "at": "82CCE4",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "Handle the secondary request latch.",
+      "notes": {
+        "82CCE8": "A zero byte decrements to $FF and skips the auxiliary request this visit."
+      }
+    },
+    {
+      "at": "82CCED",
+      "count": 9,
+      "m": 8,
+      "x": 8,
+      "role": "Check the producer's end marker before shot generation.",
+      "notes": {
+        "82CCEF": "The nonzero path writes $20 before issuing the auxiliary request.",
+        "82CCF9": "A nonnegative marker continues to the bit test.",
+        "82CCFF": "A negative marker with +$39 clear takes the exit or repeat decision."
+      }
+    },
+    {
+      "at": "82CD02",
+      "count": 5,
+      "m": 8,
+      "x": 8,
+      "role": "Rearm on clear marker bit zero.",
+      "notes": {
+        "82CD08": "Clear the success latch and skip to the sequence tick."
+      }
+    },
+    {
+      "at": "82CD0D",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Reject a held marker after success.",
+      "notes": {
+        "82CD11": "Nonzero +$3A suppresses another attempt."
+      }
+    },
+    {
+      "at": "82CD14",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "Charge the attempt counter before allocation.",
+      "notes": {
+        "82CD14": "Decrement even if the next allocation will fail.",
+        "82CD1A": "Exit on zero before trying to spawn. A seed of seven allows at most six calls per pass."
+      }
+    },
+    {
+      "at": "82CD1D",
+      "count": 23,
+      "m": 8,
+      "x": 8,
+      "role": "Initialize a subtype-eight slot.",
+      "notes": {
+        "82CD1F": "Search the same $1428 pool.",
+        "82CD23": "A failed attempt still ticks the sequence but does not set +$3A.",
+        "82CD25": "Latch success only after the free-slot result.",
+        "82CD2C": "Write subtype eight and ID $29.",
+        "82CD38": "Inherit flags and two further owner bytes.",
+        "82CD4C": "Select the launch side using bit 6.",
+        "82CD51": "Facing clear offsets X by -23."
+      }
+    },
+    {
+      "at": "82CD57",
+      "count": 22,
+      "m": 16,
+      "x": 16,
+      "role": "Place the second projectile and transfer velocity words.",
+      "notes": {
+        "82CD5A": "Facing set offsets X by 23.",
+        "82CD72": "Both sides start sixteen pixels below the producer.",
+        "82CD77": "Copy the computed horizontal word.",
+        "82CD7C": "Copy the vertical word unmodified.",
+        "82CD83": "This store targets absolute scratch $001E. The projectile initializes its own acceleration at $88:8126.",
+        "82CD86": "Restore X8 even after a failed allocation.",
+        "82CD88": "Advance the producer sequence."
+      }
+    },
+    {
+      "at": "82CD8F",
+      "count": 9,
+      "m": 8,
+      "x": 8,
+      "role": "Choose a repeat if enabled.",
+      "notes": {
+        "82CD91": "Zero +$36 goes directly to the common recovery state.",
+        "82CD95": "Delay forty visits before repeating.",
+        "82CD99": "Enter nested step four."
+      }
+    },
+    {
+      "at": "82CDA4",
+      "count": 8,
+      "m": 8,
+      "x": 8,
+      "role": "Leave the second attack.",
+      "notes": {
+        "82CDA6": "Arm fifteen visits.",
+        "82CDB0": "Select action ten and reset its nested step."
+      }
+    },
+    {
+      "at": "82CDB5",
+      "count": 12,
+      "m": 8,
+      "x": 8,
+      "role": "Resume after the optional forty-count wait.",
+      "notes": {
+        "82CDB7": "Continue the wait sequence until zero.",
+        "82CDBB": "Restore the count to seven.",
+        "82CDC1": "Clear the repeat flag, limiting this route to one repeat.",
+        "82CDC5": "Return directly to the marker step without recomputing velocities."
+      }
+    },
+    {
+      "at": "82CDD0",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Advance the wait sequence.",
+      "notes": {
+        "82CDD0": "Tick only while the wait counter is nonzero."
+      }
+    },
+    {
+      "at": "82CEC1",
+      "count": 6,
+      "m": 8,
+      "x": 8,
+      "role": "Wait before choosing another action.",
+      "notes": {
+        "82CECB": "Only zero on entry enables the decision. Fifteen becomes zero after fifteen decrements, then the next visit chooses."
+      }
+    },
+    {
+      "at": "82CED2",
+      "count": 13,
+      "m": 8,
+      "x": 8,
+      "role": "Classify horizontal separation in ordinary room coordinates.",
+      "notes": {
+        "82CEE3": "Absolute X difference at least 128 clears the near flag.",
+        "82CEE9": "Otherwise set +$39."
+      }
+    },
+    {
+      "at": "82CEEE",
+      "count": 15,
+      "m": 16,
+      "x": 8,
+      "role": "Classify vertical separation.",
+      "notes": {
+        "82CF03": "Distance below 128 clears +$3A.",
+        "82CF09": "Otherwise set it."
+      }
+    },
+    {
+      "at": "82CF0E",
+      "count": 11,
+      "m": 16,
+      "x": 8,
+      "role": "Draw a nibble and branch by the two flags.",
+      "notes": {
+        "82CF12": "One draw is shared by the whole decision.",
+        "82CF17": "Small vertical separation uses $CF51.",
+        "82CF1B": "Large vertical and horizontal gap uses $CF37.",
+        "82CF23": "At large vertical gap and near X, 0..4 select action four."
+      }
+    },
+    {
+      "at": "82CF26",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Near X and far Y.",
+      "notes": {
+        "82CF2A": "Values 5..9 select action six."
+      }
+    },
+    {
+      "at": "82CF2D",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Near X and far Y.",
+      "notes": {
+        "82CF31": "Values 10..13 select action zero."
+      }
+    },
+    {
+      "at": "82CF34",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Near X and far Y.",
+      "notes": {
+        "82CF34": "Values 14..15 select action eight."
+      }
+    },
+    {
+      "at": "82CF37",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "Far on both axes.",
+      "notes": {
+        "82CF3D": "Values 0..3 select action four."
+      }
+    },
+    {
+      "at": "82CF40",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Far on both axes.",
+      "notes": {
+        "82CF44": "Values 4..5 select action six."
+      }
+    },
+    {
+      "at": "82CF47",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Far on both axes.",
+      "notes": {
+        "82CF4B": "Values 6..7 select action eight."
+      }
+    },
+    {
+      "at": "82CF4E",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Far on both axes.",
+      "notes": {
+        "82CF4E": "The rest select zero."
+      }
+    },
+    {
+      "at": "82CF51",
+      "count": 6,
+      "m": 8,
+      "x": 8,
+      "role": "Near Y and near X.",
+      "notes": {
+        "82CF53": "Far X branches to $CF76.",
+        "82CF5B": "Values 0..1 select action two."
+      }
+    },
+    {
+      "at": "82CF5E",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Near both axes.",
+      "notes": {
+        "82CF62": "Values 2..3 select action four."
+      }
+    },
+    {
+      "at": "82CF65",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Near both axes.",
+      "notes": {
+        "82CF69": "Values 4..8 select action six."
+      }
+    },
+    {
+      "at": "82CF6C",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Near both axes.",
+      "notes": {
+        "82CF70": "Values 9..13 select action eight."
+      }
+    },
+    {
+      "at": "82CF73",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Near both axes.",
+      "notes": {
+        "82CF73": "Values 14..15 select zero."
+      }
+    },
+    {
+      "at": "82CF76",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "Near Y and far X.",
+      "notes": {
+        "82CF7C": "Values 0..1 select action two."
+      }
+    },
+    {
+      "at": "82CF7F",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Near Y and far X.",
+      "notes": {
+        "82CF83": "Values 2..3 select action four."
+      }
+    },
+    {
+      "at": "82CF86",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Near Y and far X.",
+      "notes": {
+        "82CF8A": "Values 4..11 select action six."
+      }
+    },
+    {
+      "at": "82CF8D",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Near Y and far X.",
+      "notes": {
+        "82CF8D": "Values 12..15 select action eight."
+      }
+    },
+    {
+      "at": "82CF90",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Other movement.",
+      "notes": {
+        "82CF92": "Select eight."
+      }
+    },
+    {
+      "at": "82CF97",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Request the accelerating-upward pattern.",
+      "notes": {
+        "82CF99": "Action four creates subtype eight."
+      }
+    },
+    {
+      "at": "82CF9E",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Request the fixed upward launch.",
+      "notes": {
+        "82CFA0": "Action two creates subtype $13."
+      }
+    },
+    {
+      "at": "82CFA5",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Other action.",
+      "notes": {
+        "82CFA7": "Select six."
+      }
+    },
+    {
+      "at": "82CFAC",
+      "count": 14,
+      "m": 8,
+      "x": 8,
+      "role": "Return to the common producer tail.",
+      "notes": {
+        "82CFAE": "Select zero here only.",
+        "82CFB0": "Shared tail resets the temporary decision and marker flags.",
+        "82CFC2": "Restore the baseline collision pointer."
+      }
+    },
+    {
+      "at": "82D148",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "Generate the selector.",
+      "notes": {
+        "82D14C": "Retain the low four bits.",
+        "82D14E": "Save the value in +$36."
+      }
+    },
+    {
+      "at": "80D24D",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "Establish scheduling order.",
+      "notes": {
+        "80D250": "A clear $1F14 selects the ordinary pass.",
+        "80D252": "Otherwise scan the restricted range beginning at $1228."
+      }
+    },
+    {
+      "at": "80D257",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Select normal projectile pass.",
+      "notes": {
+        "80D257": "Process hostile projectile candidates before the later type 3 call."
+      }
+    },
+    {
+      "at": "80D267",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "Sample the type 3 gate separately.",
+      "notes": {
+        "80D26A": "Zero selects ordinary actor updates."
+      }
+    },
+    {
+      "at": "80D271",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Enter ordinary type 3 processing.",
+      "notes": {
+        "80D271": "The producer can now request shots for the next pass."
+      }
+    },
+    {
+      "at": "828321",
+      "count": 13,
+      "m": 8,
+      "x": 8,
+      "role": "Confirm the separate type 3 allocator.",
+      "notes": {
+        "828323": "Scan actor slot words starting at $0E68.",
+        "828331": "Stop before $1228."
+      }
+    },
+    {
+      "at": "848EEA",
+      "count": 16,
+      "m": 8,
+      "x": 8,
+      "role": "Advance the local sequence.",
+      "notes": {
+        "848EEE": "Decrement duration, then branch to the restore path unless expired.",
+        "848EFD": "A negative marker changes how the next relative address is formed."
+      }
+    },
+    {
+      "at": "848F07",
+      "count": 38,
+      "m": 8,
+      "x": 8,
+      "role": "Select or advance a sequence record.",
+      "notes": {
+        "848F0E": "Use the inherited group byte.",
+        "848F32": "Double the subtype for a word offset.",
+        "848F38": "Store the effective sequence pointer.",
+        "848F44": "Update the marker.",
+        "848F50": "Restore caller status after restoring the data bank."
+      }
+    },
+    {
+      "at": "848F51",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Return from the sequence service.",
+      "notes": {
+        "848F51": "Byte widths are restored for the reviewed callers."
+      }
+    }
+  ],
+  "fields": [
+    {
+      "base": "Projectile slot, stride $40",
+      "offset": "+$00",
+      "size": 1,
+      "meaning": "Nonzero occupancy. Only negative records execute the handler in the restricted sweep. Both factories increment the zero byte to one.",
+      "refs": [
+        "80D4AB",
+        "80D4CC",
+        "8283A5"
+      ]
+    },
+    {
+      "base": "Projectile slot, stride $40",
+      "offset": "+$01",
+      "size": 1,
+      "meaning": "Even lifecycle offset. Zero initializes, two updates. No independent nested action dispatch appears inside $29.",
+      "refs": [
+        "888108",
+        "888114",
+        "8283A5"
+      ]
+    },
+    {
+      "base": "Projectile slot, stride $40",
+      "offset": "+$04",
+      "size": 3,
+      "meaning": "Fractional X then two integer bytes, updated by adding the signed 8.8 speed.",
+      "refs": [
+        "82820D",
+        "828211",
+        "82821E"
+      ]
+    },
+    {
+      "base": "Projectile slot, stride $40",
+      "offset": "+$07",
+      "size": 3,
+      "meaning": "Fractional Y then two integer bytes, updated by subtracting the signed 8.8 speed.",
+      "refs": [
+        "828223",
+        "828227",
+        "82823A"
+      ]
+    },
+    {
+      "base": "Projectile slot, stride $40",
+      "offset": "+$0A",
+      "size": 1,
+      "meaning": "Projectile table selector $29, doubled to byte offset $52.",
+      "refs": [
+        "80D4F9"
+      ]
+    },
+    {
+      "base": "Projectile slot, stride $40",
+      "offset": "+$0B",
+      "size": 1,
+      "meaning": "Initial sequence index. Exact eight accelerates upward, all other values use downward acceleration.",
+      "refs": [
+        "888131",
+        "888140"
+      ]
+    },
+    {
+      "base": "Projectile slot, stride $40",
+      "offset": "+$0E",
+      "size": 1,
+      "meaning": "Activity, $81 in range and zero outside. The scheduler removes bit 7 before dispatch.",
+      "refs": [
+        "80D4F7",
+        "888159",
+        "8280D6",
+        "8280DD"
+      ]
+    },
+    {
+      "base": "Projectile slot, stride $40",
+      "offset": "+$11",
+      "size": 1,
+      "meaning": "Producer flags OR saved mask. The parent tests facing bit 6 separately to position the shot.",
+      "refs": [
+        "82CBF8",
+        "82CD38"
+      ]
+    },
+    {
+      "base": "Projectile slot, stride $40",
+      "offset": "+$12",
+      "size": 1,
+      "meaning": "Even offset two for the common finish table.",
+      "refs": [
+        "888122",
+        "8280E1"
+      ]
+    },
+    {
+      "base": "Projectile slot, stride $40",
+      "offset": "+$16",
+      "size": 1,
+      "meaning": "Sequence group inherited from the producer.",
+      "refs": [
+        "82CC02",
+        "82CD42",
+        "848F0E"
+      ]
+    },
+    {
+      "base": "Projectile slot, stride $40",
+      "offset": "+$18",
+      "size": 1,
+      "meaning": "Copied producer byte.",
+      "refs": [
+        "82CBFD",
+        "82CD3D"
+      ]
+    },
+    {
+      "base": "Projectile slot, stride $40",
+      "offset": "+$1A",
+      "size": 2,
+      "meaning": "Signed horizontal 8.8 pixels per movement call. Derived from indexed speeds or a player-relative difference.",
+      "refs": [
+        "82CC10",
+        "82CC25",
+        "82CD77",
+        "82820F"
+      ]
+    },
+    {
+      "base": "Projectile slot, stride $40",
+      "offset": "+$1C",
+      "size": 2,
+      "meaning": "Signed upward 8.8 velocity adjusted before each motion step.",
+      "refs": [
+        "82CC31",
+        "82CD7C",
+        "8281F7",
+        "828206"
+      ]
+    },
+    {
+      "base": "Projectile slot, stride $40",
+      "offset": "+$1E",
+      "size": 1,
+      "meaning": "Unsigned acceleration byte $40, equivalent to one quarter pixel per movement call squared.",
+      "refs": [
+        "888126",
+        "8281EC",
+        "8281FF"
+      ]
+    },
+    {
+      "base": "Projectile slot, stride $40",
+      "offset": "+$20",
+      "size": 2,
+      "meaning": "Data-bank collision pointer $C3D3. At $86:C3D3 the four fields are zero offsets and extents eight and eight.",
+      "refs": [
+        "88812D"
+      ]
+    },
+    {
+      "base": "Projectile slot, stride $40",
+      "offset": "+$22",
+      "size": 4,
+      "meaning": "Prior integer X and Y words saved in ordinary mode.",
+      "refs": [
+        "80D4ED",
+        "80D4F1"
+      ]
+    },
+    {
+      "base": "Projectile slot, stride $40",
+      "offset": "+$26",
+      "size": 1,
+      "meaning": "Contact parameter four. Actual health changes depend on contact resolution.",
+      "refs": [
+        "88811E"
+      ]
+    },
+    {
+      "base": "Projectile slot, stride $40",
+      "offset": "+$27",
+      "size": 1,
+      "meaning": "Health initialized to two. Zero suppresses body contact.",
+      "refs": [
+        "888116",
+        "849B05"
+      ]
+    },
+    {
+      "base": "Projectile slot, stride $40",
+      "offset": "+$28",
+      "size": 1,
+      "meaning": "Receiver index one. The shown update does not call the separate weapon scan.",
+      "refs": [
+        "88811A"
+      ]
+    },
+    {
+      "base": "Projectile slot, stride $40",
+      "offset": "+$2C",
+      "size": 2,
+      "meaning": "Interaction state reset on release.",
+      "refs": [
+        "8283AB"
+      ]
+    },
+    {
+      "base": "Producer type 3 $26",
+      "offset": "+$02",
+      "size": 1,
+      "meaning": "Combat action offset. Two and four produce the two $29 patterns. Ten is recovery.",
+      "refs": [
+        "82C90C",
+        "82CC6A",
+        "82CDB0"
+      ]
+    },
+    {
+      "base": "Producer type 3 $26",
+      "offset": "+$03",
+      "size": 1,
+      "meaning": "Nested step. First action uses zero and two. Second can also enter four to delay a repeat.",
+      "refs": [
+        "82CB90",
+        "82CC71",
+        "82CD99"
+      ]
+    },
+    {
+      "base": "Producer type 3 $26",
+      "offset": "+$0F",
+      "size": 1,
+      "meaning": "Sequence marker. First action treats exactly $80 as terminal. Second tests bit 7 together with +$39. Bit zero controls both shot latches.",
+      "refs": [
+        "82CBB4",
+        "82CCF7",
+        "82CD02"
+      ]
+    },
+    {
+      "base": "Producer type 3 $26",
+      "offset": "+$11",
+      "size": 1,
+      "meaning": "Facing bit 6 selects the sign of the 23-pixel X offset.",
+      "refs": [
+        "82CC05",
+        "82CD47"
+      ]
+    },
+    {
+      "base": "Producer type 3 $26",
+      "offset": "+$1A",
+      "size": 2,
+      "meaning": "Computed raw horizontal velocity copied to subtype eight.",
+      "refs": [
+        "82CCBA",
+        "82CCC8",
+        "82CD75"
+      ]
+    },
+    {
+      "base": "Producer type 3 $26",
+      "offset": "+$1C",
+      "size": 2,
+      "meaning": "Raw vertical velocity $FCA0 copied to subtype eight.",
+      "refs": [
+        "82CCCD",
+        "82CD7A"
+      ]
+    },
+    {
+      "base": "Producer type 3 $26",
+      "offset": "+$34",
+      "size": 1,
+      "meaning": "Saved flag bits 1 to 3.",
+      "refs": [
+        "82C857",
+        "82CBF6",
+        "82CD36"
+      ]
+    },
+    {
+      "base": "Producer type 3 $26",
+      "offset": "+$35",
+      "size": 1,
+      "meaning": "Shared speed index, remaining attempt count or wait timer, depending on action.",
+      "refs": [
+        "82CBA2",
+        "82CBCF",
+        "82CC89",
+        "82CD14",
+        "82CD95"
+      ]
+    },
+    {
+      "base": "Producer type 3 $26",
+      "offset": "+$36",
+      "size": 1,
+      "meaning": "Optional repeat flag set by two low-bit patterns and cleared on restart.",
+      "refs": [
+        "82CC8D",
+        "82CCE1",
+        "82CD8F",
+        "82CDC1"
+      ]
+    },
+    {
+      "base": "Producer type 3 $26",
+      "offset": "+$39",
+      "size": 1,
+      "meaning": "First marker latch. Also gates the second action's negative marker exit.",
+      "refs": [
+        "82CBA8",
+        "82CBE5",
+        "82CC51",
+        "82CCFB"
+      ]
+    },
+    {
+      "base": "Producer type 3 $26",
+      "offset": "+$3A",
+      "size": 1,
+      "meaning": "Second marker latch. Failed allocation consumes one attempt without setting it.",
+      "refs": [
+        "82CD08",
+        "82CD0D",
+        "82CD25"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$1F14",
+      "size": 1,
+      "meaning": "Selects ordinary or restricted projectile pass.",
+      "refs": [
+        "80D24D"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$1F3F",
+      "size": 1,
+      "meaning": "The encounter signals the producer by setting this byte to one.",
+      "refs": [
+        "88C565",
+        "82C89A"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$0BAD",
+      "size": 2,
+      "meaning": "Player integer X used for the subtype-eight velocity word.",
+      "refs": [
+        "82CCA0",
+        "82CCBF"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$0BB0",
+      "size": 2,
+      "meaning": "Player integer Y used for the height threshold.",
+      "refs": [
+        "82CC98"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$001E",
+      "size": 1,
+      "meaning": "Absolute scratch written after copying subtype eight velocities. Distinct from the projectile's direct-page acceleration byte.",
+      "refs": [
+        "82CD83"
+      ]
+    },
+    {
+      "base": "Data bank $86",
+      "offset": "$CD2F",
+      "size": 8,
+      "meaning": "Four observed word magnitudes. Reading offsets 6,4,2,0 gives $01A0, $0220, $03A0, $0420, or 1.625, 2.125, 3.625, 4.125 pixels per update.",
+      "refs": [
+        "82CC0D",
+        "82CC1E"
+      ]
+    }
+  ],
+  "pointers": [
+    {
+      "at": "80F7E5",
+      "width": 2,
+      "bank": "80",
+      "target": "80F8C1",
+      "use": "80D4FD",
+      "meaning": "Word at $F793 plus twice selector $29 points inside bank $80."
+    },
+    {
+      "at": "80F8C2",
+      "width": 3,
+      "bank": "88",
+      "target": "888108",
+      "use": "80F8C1",
+      "meaning": "Long operand linking this bridge to its handler."
+    },
+    {
+      "at": "88810E",
+      "width": 2,
+      "bank": "88",
+      "target": "888112",
+      "use": "88810A",
+      "meaning": "Offset $00 selects initialization."
+    },
+    {
+      "at": "888110",
+      "width": 2,
+      "bank": "88",
+      "target": "88813C",
+      "use": "88810A",
+      "meaning": "Offset $02 selects active update."
+    },
+    {
+      "at": "888134",
+      "width": 3,
+      "bank": "84",
+      "target": "848F07",
+      "use": "888133",
+      "meaning": "Long call selects the sequence from the local subtype."
+    },
+    {
+      "at": "888138",
+      "width": 3,
+      "bank": "82",
+      "target": "8280B4",
+      "use": "888137",
+      "meaning": "Camera-relative activity and finish on the initialization visit."
+    },
+    {
+      "at": "88813D",
+      "width": 3,
+      "bank": "84",
+      "target": "849B03",
+      "use": "88813C",
+      "meaning": "Player or alternate body contact check before any motion."
+    },
+    {
+      "at": "888147",
+      "width": 3,
+      "bank": "82",
+      "target": "8281E8",
+      "use": "888146",
+      "meaning": "Long call subtracts the unsigned acceleration byte before integrating."
+    },
+    {
+      "at": "88814E",
+      "width": 3,
+      "bank": "82",
+      "target": "8281FB",
+      "use": "88814D",
+      "meaning": "Subtype eight adds $0040 to vertical speed before movement."
+    },
+    {
+      "at": "888152",
+      "width": 3,
+      "bank": "84",
+      "target": "848EEA",
+      "use": "888151",
+      "meaning": "Both motion paths tick the sequence."
+    },
+    {
+      "at": "888156",
+      "width": 3,
+      "bank": "82",
+      "target": "8280B4",
+      "use": "888155",
+      "meaning": "Camera-relative finish writes activity for the release check."
+    },
+    {
+      "at": "88815E",
+      "width": 3,
+      "bank": "82",
+      "target": "8283A3",
+      "use": "88815D",
+      "meaning": "Release after a zero activity result."
+    },
+    {
+      "at": "80D4B0",
+      "width": 2,
+      "bank": "80",
+      "target": "80D4E9",
+      "use": "80D4AF",
+      "meaning": "Regular pass enters the coordinate-saving path."
+    },
+    {
+      "at": "80D4CF",
+      "width": 2,
+      "bank": "80",
+      "target": "80D4F3",
+      "use": "80D4CE",
+      "meaning": "Restricted pass still dispatches negative slots without the snapshot."
+    },
+    {
+      "at": "80F9BD",
+      "width": 2,
+      "bank": "80",
+      "target": "80FBC0",
+      "use": "80D55A",
+      "meaning": "Type 3 $65 enters the stage controller."
+    },
+    {
+      "at": "80F93F",
+      "width": 2,
+      "bank": "80",
+      "target": "80FA85",
+      "use": "80D55A",
+      "meaning": "Type 3 $26 enters the producer."
+    },
+    {
+      "at": "88C3BB",
+      "width": 2,
+      "bank": "88",
+      "target": "88C48B",
+      "use": "88C3B4",
+      "meaning": "Encounter phase four selects the paired introduction."
+    },
+    {
+      "at": "88C490",
+      "width": 2,
+      "bank": "88",
+      "target": "88C498",
+      "use": "88C48D",
+      "meaning": "First step allocates actor $26."
+    },
+    {
+      "at": "82C838",
+      "width": 2,
+      "bank": "82",
+      "target": "82C840",
+      "use": "82C835",
+      "meaning": "Producer phase zero initializes after a delay."
+    },
+    {
+      "at": "82C83A",
+      "width": 2,
+      "bank": "82",
+      "target": "82C88B",
+      "use": "82C835",
+      "meaning": "Producer phase two waits for the encounter."
+    },
+    {
+      "at": "82C83C",
+      "width": 2,
+      "bank": "82",
+      "target": "82C90C",
+      "use": "82C835",
+      "meaning": "Producer phase four executes combat actions."
+    },
+    {
+      "at": "82C9A8",
+      "width": 2,
+      "bank": "82",
+      "target": "82CB90",
+      "use": "82C90E",
+      "meaning": "Action two selects the fixed upward launch."
+    },
+    {
+      "at": "82C9AA",
+      "width": 2,
+      "bank": "82",
+      "target": "82CC71",
+      "use": "82C90E",
+      "meaning": "Action four selects the opposite acceleration launch."
+    },
+    {
+      "at": "82C9B0",
+      "width": 2,
+      "bank": "82",
+      "target": "82CEC1",
+      "use": "82C90E",
+      "meaning": "Action ten leads to the post-attack choice."
+    },
+    {
+      "at": "80FBC1",
+      "width": 3,
+      "bank": "88",
+      "target": "88C3B2",
+      "use": "80FBC0",
+      "meaning": "Long operand of the stage encounter bridge."
+    },
+    {
+      "at": "80FA86",
+      "width": 3,
+      "bank": "82",
+      "target": "82C833",
+      "use": "80FA85",
+      "meaning": "Long operand of the paired actor bridge."
+    },
+    {
+      "at": "88C499",
+      "width": 3,
+      "bank": "82",
+      "target": "828321",
+      "use": "88C498",
+      "meaning": "Long call to the type 3 allocator."
+    },
+    {
+      "at": "82C894",
+      "width": 2,
+      "bank": "82",
+      "target": "82C89A",
+      "use": "82C88D",
+      "meaning": "Offset $00 selects encounter signal wait."
+    },
+    {
+      "at": "82C896",
+      "width": 2,
+      "bank": "82",
+      "target": "82C8B4",
+      "use": "82C88D",
+      "meaning": "Offset $02 selects first marker wait."
+    },
+    {
+      "at": "82C898",
+      "width": 2,
+      "bank": "82",
+      "target": "82C8D4",
+      "use": "82C88D",
+      "meaning": "Offset $04 selects health fill."
+    },
+    {
+      "at": "82CB96",
+      "width": 2,
+      "bank": "82",
+      "target": "82CB9A",
+      "use": "82CB92",
+      "meaning": "Offset $00 selects subtype $13 setup."
+    },
+    {
+      "at": "82CB98",
+      "width": 2,
+      "bank": "82",
+      "target": "82CBB4",
+      "use": "82CB92",
+      "meaning": "Offset $02 selects subtype $13 marker processing."
+    },
+    {
+      "at": "82CC77",
+      "width": 2,
+      "bank": "82",
+      "target": "82CC7D",
+      "use": "82CC73",
+      "meaning": "Offset $00 selects subtype eight setup."
+    },
+    {
+      "at": "82CC79",
+      "width": 2,
+      "bank": "82",
+      "target": "82CCE4",
+      "use": "82CC73",
+      "meaning": "Offset $02 selects subtype eight marker processing."
+    },
+    {
+      "at": "82CC7B",
+      "width": 2,
+      "bank": "82",
+      "target": "82CDB5",
+      "use": "82CC73",
+      "meaning": "Offset $04 selects optional repeat wait."
+    },
+    {
+      "at": "82CBDB",
+      "width": 3,
+      "bank": "82",
+      "target": "828358",
+      "use": "82CBDA",
+      "meaning": "First factory requests a projectile record. Failure selects recovery."
+    },
+    {
+      "at": "82CD20",
+      "width": 3,
+      "bank": "82",
+      "target": "828358",
+      "use": "82CD1F",
+      "meaning": "Second factory requests a projectile record. Failure leaves its success latch clear."
+    },
+    {
+      "at": "82CF13",
+      "width": 2,
+      "bank": "82",
+      "target": "82D148",
+      "use": "82CF12",
+      "meaning": "Local helper returns a random nibble at +$36."
+    },
+    {
+      "at": "80D253",
+      "width": 2,
+      "bank": "80",
+      "target": "80D4C0",
+      "use": "80D252",
+      "meaning": "Restricted scheduler path."
+    },
+    {
+      "at": "80D258",
+      "width": 2,
+      "bank": "80",
+      "target": "80D4A3",
+      "use": "80D257",
+      "meaning": "Ordinary scheduler path."
+    }
+  ]
+}

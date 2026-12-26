@@ -1,0 +1,765 @@
+{
+  "id": "x3-pool-f8a4-05",
+  "game": "X3",
+  "title": "Player effects with a Hyper Charge latch or helmet recovery marker",
+  "summary": "X3 USA effects $05, $06 and $07 share the $80:F8CE bridge in the twelve-slot $0B48 pool. The controller branches on subtype. Both confirmed constructors use ID seven. Subtype zero tracks the Hyper Charge selection and player latch. Subtype one announces successful helmet-chip recovery and expires on a pre-existing terminal marker. Allocation failure neither restores a spent recovery interval nor clears the newly set Hyper Charge latch. The separate bulk clear preserves seven but clears five and six. These pool-local IDs have no direct stage-placement family.",
+  "sources": [
+    "docs/parity/native-dispatch/x3.md",
+    "docs/parity/native-code/x3/x3-hyper-charge.md",
+    "docs/parity/native-code/x3/x3-armor-shield.md",
+    "tools/parity/extract_armor_source.py",
+    "XSharp/Engine/Players/X3HelmetRecoveryFlashControl.cs",
+    "XSharp/Engine/Entities/Effects/X3HelmetRecoveryFlashEffect.cs",
+    "XSharp.Tests/PlayerHelmetRecoveryTests.cs"
+  ],
+  "blocks": [
+    {
+      "at": "80DC06",
+      "count": 14,
+      "m": 8,
+      "x": 8,
+      "role": "Walk twelve 32-byte records in the player effect pool.",
+      "notes": {
+        "80DC08": "First direct page is $0B48.",
+        "80DC0C": "Use byte A and indexes for the record.",
+        "80DC10": "Skip only zero status in this pass.",
+        "80DC12": "Enter the common ID resolver.",
+        "80DC18": "Advance by 32 with 16-bit A.",
+        "80DC1E": "Continue while the next direct page is below $0CC8."
+      }
+    },
+    {
+      "at": "80DC23",
+      "count": 9,
+      "m": 8,
+      "x": 8,
+      "role": "Use sign-gated dispatch on the alternate pass.",
+      "notes": {
+        "80DC25": "Use the same pool.",
+        "80DC2D": "Skip empty records.",
+        "80DC2F": "Positive records can be submitted without running their controller.",
+        "80DC31": "A negative status runs the same resolver as the ordinary pass."
+      }
+    },
+    {
+      "at": "80DC36",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Check a retained submission on positive status.",
+      "notes": {
+        "80DC38": "A clear +$0E high bit skips the entry.",
+        "80DC3A": "Submit without advancing the controller."
+      }
+    },
+    {
+      "at": "80DC3E",
+      "count": 7,
+      "m": 8,
+      "x": 8,
+      "role": "Advance through the same twelve-record interval.",
+      "notes": {
+        "80DC41": "Use a $20-byte stride.",
+        "80DC47": "Dispatch ends before $0CC8."
+      }
+    },
+    {
+      "at": "80DC4C",
+      "count": 7,
+      "m": 8,
+      "x": 8,
+      "role": "Resolve a pool-local ID using a program-bank word.",
+      "notes": {
+        "80DC50": "Clear the retained submission bit before invoking a controller.",
+        "80DC52": "Read +$0A as a byte.",
+        "80DC54": "Double the ID for a two-byte stride.",
+        "80DC56": "Three adjacent words have the same target."
+      }
+    },
+    {
+      "at": "80F8CE",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Run the shared controller and return to the pool scan.",
+      "notes": {
+        "80F8CE": "One three-byte target is shared by IDs five, six and seven.",
+        "80F8D2": "Return to the caller of the resolver."
+      }
+    },
+    {
+      "at": "018851",
+      "count": 11,
+      "m": 8,
+      "x": 8,
+      "role": "Check cancellation before either setup or tracking.",
+      "notes": {
+        "018854": "Any nonzero $0A8E immediately clears the record.",
+        "01885B": "Player state $2C cancels.",
+        "01885F": "Player state $76 also cancels.",
+        "018864": "Ignore the top HP bit.",
+        "018866": "Only nonzero effective health continues.",
+        "018868": "These exits do not perform the conditional bit clear at $01:88BD."
+      }
+    },
+    {
+      "at": "01886C",
+      "count": 18,
+      "m": 8,
+      "x": 8,
+      "role": "Initialize once, using the subtype and no further test of the ID.",
+      "notes": {
+        "01886E": "Any nonzero mode uses the tracking path.",
+        "018870": "Increment mode zero to one.",
+        "018874": "Set the negative status bit without losing previous status bits. This enables the alternate dispatch.",
+        "018878": "Select group two.",
+        "018881": "Initial attributes use player bits four through six and set bit two.",
+        "018883": "Clear +$18.",
+        "018888": "The directory is subtype plus $63 in byte arithmetic. No mask or bounds check appears.",
+        "01888E": "Select script zero and return. No position copy, advance or submission occurs on this call."
+      }
+    },
+    {
+      "at": "018892",
+      "count": 21,
+      "m": 8,
+      "x": 8,
+      "role": "Track the player before evaluating subtype-specific lifetime.",
+      "notes": {
+        "018894": "Clear the effect high nibble without changing its low nibble.",
+        "018896": "AND still uses $F0 because TRB left A unchanged.",
+        "018899": "Merge the high nibble of player flags, including bit seven on this path.",
+        "0188A0": "Copy the player integer X word without a fraction.",
+        "0188A5": "Copy the player integer Y word.",
+        "0188AB": "All nonzero subtypes share the marker gate.",
+        "0188B0": "Subtype zero requires bit two in $0A84.",
+        "0188B2": "A clear bit goes straight to slot removal.",
+        "0188B9": "When $0A0B equals $12, continue without testing the terminal flag.",
+        "0188BD": "With the bit set and value different from $12, clear only bit two.",
+        "0188C0": "Retire without another advance or submit."
+      }
+    },
+    {
+      "at": "0188C2",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "Decide whether to advance and submit.",
+      "notes": {
+        "0188C4": "For nonzero subtypes the pre-advance terminal bit ends the effect.",
+        "0188C6": "Subtype zero can reach this point directly. Advance before submission.",
+        "0188CA": "A terminal flag set by this advance still allows this submission. A nonzero subtype will remove on the next accepted call."
+      }
+    },
+    {
+      "at": "0188CE",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Retire a record after the local gate.",
+      "notes": {
+        "0188CE": "Shared header clear is the same service used by early cancellation."
+      }
+    },
+    {
+      "at": "04B6A2",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Prepare a persistent Hyper Charge notification.",
+      "notes": {
+        "04B6A2": "Subtype zero goes in absolute scratch $0000.",
+        "04B6A5": "Use the shared ID seven allocator."
+      }
+    },
+    {
+      "at": "04B6A7",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Prepare the helmet recovery flash.",
+      "notes": {
+        "04B6A9": "Store subtype one for the same ID seven."
+      }
+    },
+    {
+      "at": "04B6AC",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Search the small-effect pool.",
+      "notes": {
+        "04B6AC": "The service returns byte A, 16-bit indexes and Z indicating an available record."
+      }
+    },
+    {
+      "at": "04B6B0",
+      "count": 8,
+      "m": 8,
+      "x": 16,
+      "role": "Write type and subtype only on successful allocation.",
+      "notes": {
+        "04B6B0": "Z clear skips the entire constructor.",
+        "04B6B2": "Decrement the zero status byte to $FF, allowing both scans to run this record.",
+        "04B6B7": "Both request sites write ID seven.",
+        "04B6BD": "Copy only the selected subtype from scratch.",
+        "04B6C0": "Return with byte indexes even after a failed request."
+      }
+    },
+    {
+      "at": "02D873",
+      "count": 13,
+      "m": 8,
+      "x": 8,
+      "role": "Probe headers in the same range as the effect scans.",
+      "notes": {
+        "02D875": "Start at $0B48 with 16-bit A and X.",
+        "02D878": "Read the two-byte status and initialization latch together.",
+        "02D87B": "A zero word selects the free-slot exit.",
+        "02D87F": "Probe every $20 bytes.",
+        "02D886": "Stop at the exclusive bound $0CC8.",
+        "02D88A": "Return byte one with Z clear and X still wide on failure."
+      }
+    },
+    {
+      "at": "02D8C1",
+      "count": 2,
+      "m": 16,
+      "x": 16,
+      "role": "Return a free slot in X.",
+      "notes": {
+        "02D8C1": "Force Z set and byte A while leaving 16-bit X intact."
+      }
+    },
+    {
+      "at": "02D928",
+      "count": 6,
+      "m": 8,
+      "x": 8,
+      "role": "Clear the effect header and marker words.",
+      "notes": {
+        "02D92A": "Zero the status and initialization latch as one word.",
+        "02D92C": "Clear the adjacent +$02 word.",
+        "02D92E": "Clear +$0E and +$0F without clearing the entire record."
+      }
+    },
+    {
+      "at": "04A9E0",
+      "count": 14,
+      "m": 8,
+      "x": 8,
+      "role": "Qualify a helmet-chip recovery interval.",
+      "notes": {
+        "04A9E2": "A nonzero player +$B6 resets progress.",
+        "04A9E9": "Require helmet-chip ownership bit four.",
+        "04A9EF": "Either held-input byte resets the timer.",
+        "04A9F3": "Only idle player state zero advances.",
+        "04A9F5": "Reset the start latch.",
+        "04A9F9": "Both timer bytes clear."
+      }
+    },
+    {
+      "at": "04A9FC",
+      "count": 8,
+      "m": 8,
+      "x": 8,
+      "role": "Start or continue the recovery clock.",
+      "notes": {
+        "04A9FE": "An existing latch skips the first reload.",
+        "04AA07": "Store 308 before decrementing on this same call.",
+        "04AA09": "Both the byte and word accumulator paths converge through a fixed-length REP.",
+        "04AA0B": "Decrement the complete 16-bit timer."
+      }
+    },
+    {
+      "at": "04AA0D",
+      "count": 10,
+      "m": 16,
+      "x": 8,
+      "role": "Reload before attempting either health or reserve recovery.",
+      "notes": {
+        "04AA0D": "A nonzero remainder returns through the width restore.",
+        "04AA12": "Subsequent periods are 180 calls even when no resource can be filled.",
+        "04AA18": "Use only seven HP bits for comparison.",
+        "04AA1D": "When current health reaches the maximum in the normal range, examine reserves.",
+        "04AA1F": "Otherwise increment the health byte before requesting a flash."
+      }
+    },
+    {
+      "at": "04AA23",
+      "count": 7,
+      "m": 8,
+      "x": 8,
+      "role": "Choose the first eligible reserve.",
+      "notes": {
+        "04AA28": "Require the high bit.",
+        "04AA2C": "Accept only $80 through $8D.",
+        "04AA2E": "Increment that reserve, then request the same notification as health recovery."
+      }
+    },
+    {
+      "at": "04AA33",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "Advance through four reserve bytes.",
+      "notes": {
+        "04AA36": "Continue until all four have been tested.",
+        "04AA38": "With no eligible reserve, return without requesting an effect."
+      }
+    },
+    {
+      "at": "04AA3A",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Notify after a successful increment.",
+      "notes": {
+        "04AA3C": "Issue the command before trying to allocate.",
+        "04AA40": "Call the subtype-one wrapper. Exhaustion does not undo the earlier resource write."
+      }
+    },
+    {
+      "at": "04AA43",
+      "count": 2,
+      "m": 16,
+      "x": 8,
+      "role": "Restore byte A before returning.",
+      "notes": {
+        "04AA43": "The timer branch can enter with 16-bit A. The other paths already have byte A."
+      }
+    },
+    {
+      "at": "04823C",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Attempt helmet recovery before player-state dispatch.",
+      "notes": {
+        "04823C": "The player direct page at $09D8 was installed by $04:8004 and $04:8007."
+      }
+    },
+    {
+      "at": "04AA46",
+      "count": 6,
+      "m": 8,
+      "x": 8,
+      "role": "Dispatch the player Hyper Charge phases.",
+      "notes": {
+        "04AA49": "Retain the six resource bits.",
+        "04AA4D": "A zero amount resets the phase byte.",
+        "04AA51": "The phase-zero word selects the ready check described here."
+      }
+    },
+    {
+      "at": "04AA5C",
+      "count": 24,
+      "m": 8,
+      "x": 8,
+      "role": "Qualify the Hyper Charge ready latch.",
+      "notes": {
+        "04AA60": "State $2C exits this phase.",
+        "04AA66": "Require the selected weapon offset $12.",
+        "04AA6F": "After masking bit seven, exactly $5C permits the ready transition.",
+        "04AA73": "Block firing on a mismatch.",
+        "04AA77": "Clear the active bit.",
+        "04AA7B": "Test and clear bit two of player +$AC, the absolute $0A84 checked by the effect.",
+        "04AA7D": "A previously clear latch avoids the cleanup.",
+        "04AA8B": "Restore the normal selector after clearing the stock and timing fields."
+      }
+    },
+    {
+      "at": "04AA8E",
+      "count": 18,
+      "m": 8,
+      "x": 8,
+      "role": "Request a persistent effect only when the latch changes from clear to set.",
+      "notes": {
+        "04AA90": "Enter phase two.",
+        "04AA98": "Set bit two, with Z reporting whether it was previously clear.",
+        "04AA9A": "A set latch suppresses another allocation.",
+        "04AA9C": "Call the zero-subtype wrapper. A full pool leaves the latch set.",
+        "04AAA1": "Set the active bit regardless of allocation success.",
+        "04AAA3": "Reset charge progress.",
+        "04AAAE": "Select four or eight according to the sign bit of $1FB2."
+      }
+    },
+    {
+      "at": "04AAB4",
+      "count": 5,
+      "m": 8,
+      "x": 8,
+      "role": "Complete the ready transition.",
+      "notes": {
+        "04AAB6": "Store the selected byte.",
+        "04AABA": "Issue the command independently of effect allocation.",
+        "04AABE": "The phase-zero rejection branches also return here."
+      }
+    },
+    {
+      "at": "04D4E5",
+      "count": 18,
+      "m": 16,
+      "x": 16,
+      "role": "Compare the three aliases under the separate bulk clear.",
+      "notes": {
+        "04D4E5": "The surrounding loop entered word widths via REP #$30 at $04:D4C9.",
+        "04D4EB": "Isolate the ID, discarding the adjacent subtype.",
+        "04D4F1": "Preserve ID one.",
+        "04D4F6": "Preserve ID seven independently of its subtype.",
+        "04D4FB": "Preserve ID four.",
+        "04D4FD": "IDs five and six follow the clearing path despite sharing a controller with seven.",
+        "04D503": "The three cleared words match the common header-clear offsets.",
+        "04D50F": "Process twelve records, then continue the larger cleanup in a different pool."
+      }
+    }
+  ],
+  "fields": [
+    {
+      "base": "Player effect direct page",
+      "offset": "+$00",
+      "size": 1,
+      "meaning": "Status. Zero is free. Bit seven permits updates during the alternate scan.",
+      "refs": [
+        "80DC0E",
+        "80DC2B",
+        "018874"
+      ]
+    },
+    {
+      "base": "Player effect direct page",
+      "offset": "+$01",
+      "size": 1,
+      "meaning": "Initialization latch. Zero becomes one and every nonzero value uses the active path.",
+      "refs": [
+        "01886C",
+        "018870"
+      ]
+    },
+    {
+      "base": "Player effect direct page",
+      "offset": "+$05",
+      "size": 2,
+      "meaning": "Player integer X copied on active calls.",
+      "refs": [
+        "0188A0"
+      ]
+    },
+    {
+      "base": "Player effect direct page",
+      "offset": "+$08",
+      "size": 2,
+      "meaning": "Player integer Y copied on active calls.",
+      "refs": [
+        "0188A5"
+      ]
+    },
+    {
+      "base": "Player effect direct page",
+      "offset": "+$0A",
+      "size": 1,
+      "meaning": "ID byte used only by the common dispatcher for the three assigned aliases.",
+      "refs": [
+        "80DC52"
+      ]
+    },
+    {
+      "base": "Player effect direct page",
+      "offset": "+$0B",
+      "size": 1,
+      "meaning": "Subtype. Controls the directory index and chooses persistent zero versus marker-limited nonzero.",
+      "refs": [
+        "018885",
+        "0188A9"
+      ]
+    },
+    {
+      "base": "Player effect direct page",
+      "offset": "+$0F",
+      "size": 1,
+      "meaning": "Script flags. Bit seven is tested before advancement only for nonzero subtype.",
+      "refs": [
+        "0188C2"
+      ]
+    },
+    {
+      "base": "Player effect direct page",
+      "offset": "+$11",
+      "size": 1,
+      "meaning": "Attribute byte. The initial value uses mask $70 and bit two. Following updates copy all four upper bits from the player.",
+      "refs": [
+        "018881",
+        "018894",
+        "018899"
+      ]
+    },
+    {
+      "base": "Player effect direct page",
+      "offset": "+$16",
+      "size": 1,
+      "meaning": "Directory selector derived from subtype plus $63.",
+      "refs": [
+        "01888A"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$0A84",
+      "size": 1,
+      "meaning": "Bit two gates subtype zero and can be cleared by a mismatched $0A0B.",
+      "refs": [
+        "0188AD",
+        "0188BD"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$0A0B",
+      "size": 1,
+      "meaning": "Value $12 sustains subtype zero while the flag remains set.",
+      "refs": [
+        "0188B4"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$0A8E",
+      "size": 1,
+      "meaning": "Nonzero unconditionally cancels both paths before initialization.",
+      "refs": [
+        "018851"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$09DA",
+      "size": 1,
+      "meaning": "Values $2C and $76 force removal.",
+      "refs": [
+        "018856"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$09FF",
+      "size": 1,
+      "meaning": "Health tested in bits zero through six.",
+      "refs": [
+        "018861"
+      ]
+    },
+    {
+      "base": "Player direct page $09D8",
+      "offset": "+$BF",
+      "size": 2,
+      "meaning": "Recovery period in eligible calls. Starts at 308 and reloads 180. Disqualification clears both bytes.",
+      "refs": [
+        "04A9F7",
+        "04A9F9",
+        "04AA07",
+        "04AA0B",
+        "04AA12"
+      ]
+    },
+    {
+      "base": "Player direct page $09D8",
+      "offset": "+$C1",
+      "size": 1,
+      "meaning": "Recovery start latch. One skips the initial reload.",
+      "refs": [
+        "04A9F5",
+        "04A9FC",
+        "04AA00"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$1FB7",
+      "size": 4,
+      "meaning": "Four reserve bytes examined in increasing order when health is full.",
+      "refs": [
+        "04AA25",
+        "04AA2E"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$0000",
+      "size": 1,
+      "meaning": "Constructor scratch holding subtype zero or one, copied only on allocation success.",
+      "refs": [
+        "04B6A2",
+        "04B6A9",
+        "04B6BA"
+      ]
+    },
+    {
+      "base": "Player direct page $09D8",
+      "offset": "+$AC",
+      "size": 1,
+      "meaning": "Hyper Charge flags at absolute $0A84. Bit two suppresses duplicate allocation, independently of the active bit seven.",
+      "refs": [
+        "04AA7B",
+        "04AA98",
+        "04AAA1"
+      ]
+    },
+    {
+      "base": "Player direct page $09D8",
+      "offset": "+$33",
+      "size": 1,
+      "meaning": "Selected weapon at absolute $0A0B. Hyper Charge uses offset $12.",
+      "refs": [
+        "04AA62",
+        "0188B4"
+      ]
+    },
+    {
+      "base": "Effect slot indexed by X",
+      "offset": "+$0A",
+      "size": 1,
+      "meaning": "Independent of subtype, the bulk clear preserves IDs one, four and seven. Five and six are cleared.",
+      "refs": [
+        "04D4E8",
+        "04D4EB",
+        "04D4F3",
+        "04D4FD"
+      ]
+    }
+  ],
+  "pointers": [
+    {
+      "at": "80DC13",
+      "width": 2,
+      "bank": "80",
+      "target": "80DC4C",
+      "use": "80DC12",
+      "meaning": "Resolve the active effect."
+    },
+    {
+      "at": "80DC32",
+      "width": 2,
+      "bank": "80",
+      "target": "80DC4C",
+      "use": "80DC31",
+      "meaning": "Resolve a negative status on the alternate pass."
+    },
+    {
+      "at": "80F8AE",
+      "width": 2,
+      "bank": "80",
+      "target": "80F8CE",
+      "use": "80DC56",
+      "meaning": "Effect ID five."
+    },
+    {
+      "at": "80F8B0",
+      "width": 2,
+      "bank": "80",
+      "target": "80F8CE",
+      "use": "80DC56",
+      "meaning": "Effect ID six."
+    },
+    {
+      "at": "80F8B2",
+      "width": 2,
+      "bank": "80",
+      "target": "80F8CE",
+      "use": "80DC56",
+      "meaning": "Effect ID seven."
+    },
+    {
+      "at": "80F8CF",
+      "width": 3,
+      "bank": "01",
+      "target": "018851",
+      "use": "80F8CE",
+      "meaning": "Shared player effect controller."
+    },
+    {
+      "at": "018869",
+      "width": 3,
+      "bank": "02",
+      "target": "02D928",
+      "use": "018868",
+      "meaning": "Clear a canceled effect."
+    },
+    {
+      "at": "01888F",
+      "width": 3,
+      "bank": "04",
+      "target": "04B967",
+      "use": "01888E",
+      "meaning": "Initialize selector zero."
+    },
+    {
+      "at": "0188C7",
+      "width": 3,
+      "bank": "04",
+      "target": "04B94A",
+      "use": "0188C6",
+      "meaning": "Advance the effect."
+    },
+    {
+      "at": "0188CB",
+      "width": 3,
+      "bank": "02",
+      "target": "02D636",
+      "use": "0188CA",
+      "meaning": "Submit the advanced state."
+    },
+    {
+      "at": "0188CF",
+      "width": 3,
+      "bank": "02",
+      "target": "02D928",
+      "use": "0188CE",
+      "meaning": "Clear a completed effect."
+    },
+    {
+      "at": "04B6AD",
+      "width": 3,
+      "bank": "02",
+      "target": "02D873",
+      "use": "04B6AC",
+      "meaning": "Search the twelve-slot effect pool."
+    },
+    {
+      "at": "04AA41",
+      "width": 2,
+      "bank": "04",
+      "target": "04B6A7",
+      "use": "04AA40",
+      "meaning": "Request one helmet recovery flash after incrementing."
+    },
+    {
+      "at": "04823D",
+      "width": 2,
+      "bank": "04",
+      "target": "04A9E0",
+      "use": "04823C",
+      "meaning": "Run the recovery eligibility and countdown service."
+    },
+    {
+      "at": "04AA54",
+      "width": 2,
+      "bank": "04",
+      "target": "04AA5C",
+      "use": "04AA51",
+      "meaning": "Hyper Charge phase zero."
+    },
+    {
+      "at": "04AA9D",
+      "width": 2,
+      "bank": "04",
+      "target": "04B6A2",
+      "use": "04AA9C",
+      "meaning": "Request persistent Hyper Charge effect."
+    }
+  ],
+  "gaps": [
+    "No writer allocating ID five or six into this pool was established. The three directory words prove common dispatch only. Matching numbers in a weapon, scene or projectile constructor are insufficient. The larger bulk-clear entry conditions were outside this review.",
+    "X3HelmetRecoveryFlashControl models the subtype-one pre-advance marker and hidden initialization. Its host checks player object state. The one-to-one mapping of those conditions to $0A8E and the native state bytes, and the dispatch order on a moving player, need live verification.",
+    "Subtype zero relies on the parent latch. A full pool or an early cancellation can leave it set without an effect. The local request site then skips another attempt until the latch clears. No frequency, recovery frame or runtime failure was measured."
+  ]
+}

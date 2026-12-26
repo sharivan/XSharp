@@ -1,0 +1,1396 @@
+{
+  "id": "x2-pool-f653-3a",
+  "game": "X2",
+  "title": "Type one $3A effects produced by body $4C and its projectile $24",
+  "summary": "X2 USA SHA-1 637079014421563283CDED6AEAA0604597B2E33C. The placement index contains no type one ID $3A. Both creation routes use the same helper at $29:920F. Body $4C can request variant zero on odd global ticks after moving. Its projectile $24 requests variant two before moving. The first variant submits on local countdown values 4, 2 and 0. The second submits only on global even ticks during three eligible visits. A failed allocation suppresses every write inside the helper, but the body still stores the sequence through the returned X. With all forty slots occupied, the allocator exits at $1D18 and that store addresses $1D32, also the second type two slot ID. This is a conditional static result.",
+  "sources": [
+    "docs/parity/native-code/x2/x2-proximity.md",
+    "docs/parity/native-code/x2/x2-event-0e.md",
+    "docs/parity/native-code/x2/x2-service-08c690.md",
+    "docs/parity/native-code/x2/x2-actor-jelly-seeker.md",
+    "docs/parity/native-code/x2/x2-actor-blecker.md"
+  ],
+  "blocks": [
+    {
+      "at": "80D008",
+      "count": 19,
+      "m": 8,
+      "x": 8,
+      "role": "Scan forty type one slots in the ordinary pass.",
+      "notes": {
+        "80D00A": "Begin at $1818.",
+        "80D00E": "Enter the controller in byte mode.",
+        "80D012": "Skip inactive slots.",
+        "80D016": "Clear bit seven of +$0E before dispatch.",
+        "80D018": "Double the slot ID.",
+        "80D01C": "Call the program-bank word at $F653 plus twice ID.",
+        "80D022": "Advance by $20 bytes.",
+        "80D028": "Repeat below $1D18."
+      }
+    },
+    {
+      "at": "80D02D",
+      "count": 14,
+      "m": 8,
+      "x": 8,
+      "role": "Alternate type one pass.",
+      "notes": {
+        "80D037": "Skip an empty slot.",
+        "80D039": "A positive activation byte bypasses controller execution.",
+        "80D03D": "Clear bit seven for negative active entries.",
+        "80D043": "Select the same type one table.",
+        "80D046": "Continue the scan."
+      }
+    },
+    {
+      "at": "80D048",
+      "count": 10,
+      "m": 8,
+      "x": 8,
+      "role": "Alternate handling for positive activation bytes.",
+      "notes": {
+        "80D04A": "Skip the queue call if status bit seven is clear.",
+        "80D04C": "Only resubmit the position, with no lifetime decrement.",
+        "80D053": "Advance by $20 bytes."
+      }
+    },
+    {
+      "at": "80F7F9",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Family table $F653, ID $3A bridge.",
+      "notes": {
+        "80F7F9": "Long call into bank $02.",
+        "80F7FD": "Return to the scanner via its original near call."
+      }
+    },
+    {
+      "at": "02E8A9",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Select a type one ID $3A variant.",
+      "notes": {
+        "02E8AB": "+$0B is already a byte offset. Values zero and two select distinct timers."
+      }
+    },
+    {
+      "at": "02E8B2",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Variant zero dispatch.",
+      "notes": {
+        "02E8B4": "+$01 selects initialization or countdown."
+      }
+    },
+    {
+      "at": "02E8BB",
+      "count": 18,
+      "m": 8,
+      "x": 8,
+      "role": "Initialize variant zero, then spend the first count immediately.",
+      "notes": {
+        "02E8BD": "Select lifecycle two.",
+        "02E8C3": "Apply the runtime byte from $7F8270.",
+        "02E8C7": "Preserve only the upper two bits of incoming +$11.",
+        "02E8CD": "Merge $7F8370.",
+        "02E8D5": "Seed queue offset two.",
+        "02E8D9": "Select sheet $63.",
+        "02E8DB": "Read the selector supplied in +$1A.",
+        "02E8DD": "Start the sequence once.",
+        "02E8E3": "Seed six and fall into the countdown."
+      }
+    },
+    {
+      "at": "02E8E5",
+      "count": 8,
+      "m": 8,
+      "x": 8,
+      "role": "Use the countdown parity for variant zero.",
+      "notes": {
+        "02E8E7": "Only a negative result releases. Zero is still processed.",
+        "02E8ED": "Even results 4, 2 and 0 submit at offsets 4, 6 and 8.",
+        "02E8EF": "Odd results 5, 3 and 1 add two without submission."
+      }
+    },
+    {
+      "at": "02E8F4",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Submit variant zero.",
+      "notes": {
+        "02E8F4": "Position and queue service decides final admission."
+      }
+    },
+    {
+      "at": "02E8F8",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Release variant zero on its seventh visit.",
+      "notes": {
+        "02E8F8": "The countdown has wrapped from zero to $FF."
+      }
+    },
+    {
+      "at": "02E8FC",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Variant two dispatch.",
+      "notes": {
+        "02E8FE": "+$01 again selects initialization or countdown."
+      }
+    },
+    {
+      "at": "02E905",
+      "count": 18,
+      "m": 8,
+      "x": 8,
+      "role": "Initialize variant two.",
+      "notes": {
+        "02E907": "Select lifecycle two.",
+        "02E911": "Preserve incoming high bits as for variant zero.",
+        "02E91F": "Start with offset two.",
+        "02E923": "Select the same sheet.",
+        "02E927": "Use constant sequence five instead of the per-slot selector.",
+        "02E92D": "Seed four and fall into the countdown."
+      }
+    },
+    {
+      "at": "02E92F",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Use zero as the terminal count.",
+      "notes": {
+        "02E931": "Only results 3, 2 and 1 test the clock.",
+        "02E933": "Release immediately on visit four."
+      }
+    },
+    {
+      "at": "02E937",
+      "count": 6,
+      "m": 8,
+      "x": 8,
+      "role": "Variant two uses global clock parity.",
+      "notes": {
+        "02E937": "Read the global clock byte.",
+        "02E93C": "Odd clock values return without changing the offset.",
+        "02E93E": "On even clock values add two before submission.",
+        "02E942": "Queue on the same visit as the increment."
+      }
+    },
+    {
+      "at": "02E946",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Odd clock exit.",
+      "notes": {
+        "02E946": "Return without submission."
+      }
+    },
+    {
+      "at": "00DA97",
+      "count": 13,
+      "m": 8,
+      "x": 8,
+      "role": "Allocate a type one slot.",
+      "notes": {
+        "00DA9C": "Require the combined activity and lifecycle word to be zero.",
+        "00DA9F": "Return success through the zero-flag stub.",
+        "00DAA3": "Advance by $20.",
+        "00DAAA": "Search until $1D18 exclusive.",
+        "00DAAE": "Return one on exhaustion with 16-bit indexes."
+      }
+    },
+    {
+      "at": "00DAFF",
+      "count": 2,
+      "m": 16,
+      "x": 16,
+      "role": "Return a free slot in X.",
+      "notes": {
+        "00DAFF": "Set the zero flag, return to byte A and retain 16-bit indexes."
+      }
+    },
+    {
+      "at": "00DB5C",
+      "count": 6,
+      "m": 8,
+      "x": 8,
+      "role": "Release the effect.",
+      "notes": {
+        "00DB5E": "Clear activity and lifecycle.",
+        "00DB60": "Clear the phase word.",
+        "00DB62": "Clear the status word. This does not reset +$1A."
+      }
+    },
+    {
+      "at": "00D859",
+      "count": 18,
+      "m": 8,
+      "x": 8,
+      "role": "Check the submission window.",
+      "notes": {
+        "00D865": "Compare unsigned X minus camera X plus 32 with 320.",
+        "00D874": "Compare unsigned Y minus camera Y plus 16 with 256.",
+        "00D877": "Submit only when both tests succeed.",
+        "00D87B": "Otherwise clear status and return."
+      }
+    },
+    {
+      "at": "00D87E",
+      "count": 8,
+      "m": 16,
+      "x": 8,
+      "role": "Select the queue by +$12.",
+      "notes": {
+        "00D882": "Mark accepted status $81.",
+        "00D886": "Load the queue offset.",
+        "00D88A": "Negative values fall back to offset ten.",
+        "00D88C": "Use the byte as an offset in the program-bank word table."
+      }
+    },
+    {
+      "at": "29920F",
+      "count": 3,
+      "m": 8,
+      "x": 16,
+      "role": "Request a shared type one effect while preserving the caller flags.",
+      "notes": {
+        "29920F": "Save flags including widths.",
+        "299212": "Call the forty-slot allocator. It returns byte A and 16-bit X."
+      }
+    },
+    {
+      "at": "299216",
+      "count": 21,
+      "m": 8,
+      "x": 16,
+      "role": "Seed ID $3A from caller scratch and position.",
+      "notes": {
+        "299216": "A failed allocation bypasses every slot write inside this helper.",
+        "299218": "Occupy the free slot.",
+        "29921D": "Use ID $3A.",
+        "299223": "Copy the even variant offset.",
+        "299229": "Copy caller attributes.",
+        "299231": "BIT in word mode reads the high bit-six flag from +$11.",
+        "299235": "Negate the horizontal displacement when mirrored.",
+        "29923C": "Store integer X after applying the signed displacement.",
+        "299245": "Store integer Y after adding its independent displacement."
+      }
+    },
+    {
+      "at": "299248",
+      "count": 1,
+      "m": 16,
+      "x": 16,
+      "role": "Restore caller flags on both paths.",
+      "notes": {
+        "299248": "The success path arrives in M16 and failure arrives in M8. PLP restores the caller state, so the allocator zero flag is not returned."
+      }
+    },
+    {
+      "at": "299249",
+      "count": 1,
+      "m": 8,
+      "x": 16,
+      "role": "Return the resulting index in X.",
+      "notes": {
+        "299249": "Both reviewed callers use word indexes around this helper."
+      }
+    },
+    {
+      "at": "2990A2",
+      "count": 19,
+      "m": 8,
+      "x": 16,
+      "role": "Read the per-effect selector and advance the parent timer.",
+      "notes": {
+        "2990A2": "No condition tests the allocation result before this sequence.",
+        "2990A7": "Mask off bit zero of +$33 and use the even offset in Y.",
+        "2990AA": "Read the one-byte sequence selector in the normal data bank.",
+        "2990AD": "Write through the returned X even on exhaustion. At X=$1D18 the destination is $1D32.",
+        "2990B4": "Spend one unit of the word timer.",
+        "2990BA": "At zero try to spawn projectile $24.",
+        "2990BF": "Reload the low byte with 48.",
+        "2990C3": "Select the next step."
+      }
+    },
+    {
+      "at": "29C9E4",
+      "count": 15,
+      "m": 8,
+      "x": 16,
+      "role": "Continue projectile motion after the second producer.",
+      "notes": {
+        "29C9E4": "Unlike the other producer this path does not write the returned slot.",
+        "29C9E6": "Move after the effect has copied the current coordinates.",
+        "29C9EA": "Check collision.",
+        "29C9F2": "Test the vertical pair of bits first.",
+        "29C9FC": "Reverse the vertical velocity word.",
+        "29CA00": "Spend one count from the collision budget."
+      }
+    },
+    {
+      "at": "80D211",
+      "count": 12,
+      "m": 8,
+      "x": 8,
+      "role": "Type three body dispatch for the first producer.",
+      "notes": {
+        "80D221": "Double the body ID.",
+        "80D225": "ID $4C indexes word $FC26."
+      }
+    },
+    {
+      "at": "80FDD6",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Body ID $4C bridge.",
+      "notes": {
+        "80FDD6": "Invoke the bank $29 body controller."
+      }
+    },
+    {
+      "at": "298FC3",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Dispatch body $4C.",
+      "notes": {
+        "298FC5": "Offsets zero and two reach setup and active behavior. Exit offset four has its own path."
+      }
+    },
+    {
+      "at": "298FCE",
+      "count": 17,
+      "m": 8,
+      "x": 8,
+      "role": "Initialize the first producer.",
+      "notes": {
+        "298FCE": "The shared setup selects active lifecycle two.",
+        "298FF0": "Set the direction word to four initially."
+      }
+    },
+    {
+      "at": "298FF4",
+      "count": 12,
+      "m": 8,
+      "x": 8,
+      "role": "Run the current producer step before checking the exit signal.",
+      "notes": {
+        "298FFA": "+$02 selects a nested step.",
+        "299000": "A nonzero $1F53 selects lifecycle four after the step.",
+        "299008": "Continue through contact and weapon responses."
+      }
+    },
+    {
+      "at": "299018",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Dispatch the initial movement phases.",
+      "notes": {
+        "29901A": "+$03 selects setup or timer update."
+      }
+    },
+    {
+      "at": "299021",
+      "count": 22,
+      "m": 8,
+      "x": 8,
+      "role": "Place the producer and read the next movement interval.",
+      "notes": {
+        "29902A": "Set X to $0BB0.",
+        "29902F": "Set Y to $038C.",
+        "29903D": "Seed one so the next decrement immediately expires.",
+        "299045": "Read a byte delay in normal DBR $06.",
+        "299048": "A nonnegative value continues movement.",
+        "29904C": "The negative sentinel selects the second producer step.",
+        "29904E": "Reset its nested state."
+      }
+    },
+    {
+      "at": "299051",
+      "count": 11,
+      "m": 8,
+      "x": 8,
+      "role": "Update the direction and move.",
+      "notes": {
+        "299053": "Advance the interval index.",
+        "299058": "Decrement the direction modulo 32.",
+        "299060": "Recompute the sequence and facing.",
+        "299063": "Recompute motion."
+      }
+    },
+    {
+      "at": "29906B",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Dispatch a step that can produce effects or projectiles.",
+      "notes": {
+        "29906D": "+$03 offsets zero, two and four select three distinct entries."
+      }
+    },
+    {
+      "at": "299076",
+      "count": 5,
+      "m": 8,
+      "x": 8,
+      "role": "Seed a one-visit word countdown.",
+      "notes": {
+        "299078": "Select offset four for the subsequent phase.",
+        "29907E": "The following fallthrough reaches the effect path directly."
+      }
+    },
+    {
+      "at": "299080",
+      "count": 13,
+      "m": 8,
+      "x": 8,
+      "role": "Move the body before requesting the first effect variant.",
+      "notes": {
+        "299080": "Apply velocity before capturing coordinates.",
+        "299089": "Even clock values skip the attempt and continue at the timer.",
+        "29908D": "Use variant zero.",
+        "299092": "Clear both displacement words.",
+        "29909C": "Pass current attributes.",
+        "29909F": "Request a type one slot with 16-bit indexes."
+      }
+    },
+    {
+      "at": "2991AB",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Request a separate projectile on timer expiry.",
+      "notes": {
+        "2991AE": "The projectile allocator leaves X at word width."
+      }
+    },
+    {
+      "at": "2991B2",
+      "count": 39,
+      "m": 8,
+      "x": 16,
+      "role": "Initialize projectile $24 as a second producer.",
+      "notes": {
+        "2991B2": "A full projectile pool skips initialization.",
+        "2991B9": "Write ID $24.",
+        "2991BC": "Select subtype zero.",
+        "2991C9": "Limit the index to even offsets zero through thirty.",
+        "2991CC": "Read and sign-extend the X displacement.",
+        "2991DF": "Read and sign-extend the Y displacement.",
+        "2991FA": "Apply the displacement to parent X.",
+        "299203": "Apply the displacement to parent Y.",
+        "29920D": "Restore the saved widths."
+      }
+    },
+    {
+      "at": "29920E",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Return to the body countdown.",
+      "notes": {
+        "29920E": "The body reload is independent of projectile allocation success."
+      }
+    },
+    {
+      "at": "29924A",
+      "count": 13,
+      "m": 8,
+      "x": 8,
+      "role": "Resolve the body sequence and facing from the same direction row.",
+      "notes": {
+        "29924D": "Round the index down to an even value.",
+        "299252": "This is the same selector later copied into effect +$1A.",
+        "299260": "Use the next byte for facing."
+      }
+    },
+    {
+      "at": "80D1AA",
+      "count": 12,
+      "m": 8,
+      "x": 8,
+      "role": "Projectile dispatch for the second producer.",
+      "notes": {
+        "80D1BA": "Double the projectile ID.",
+        "80D1BE": "ID $24 selects word $FA7F."
+      }
+    },
+    {
+      "at": "80FB4C",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Projectile ID $24 bridge.",
+      "notes": {
+        "80FB4C": "Run the bank $29 projectile controller."
+      }
+    },
+    {
+      "at": "29C95B",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Select projectile subtype.",
+      "notes": {
+        "29C95D": "The body writes zero, the single word preceding the lifecycle dispatcher."
+      }
+    },
+    {
+      "at": "29C962",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Select projectile lifecycle.",
+      "notes": {
+        "29C964": "Zero initializes, two delays and four emits variant two."
+      }
+    },
+    {
+      "at": "29C96D",
+      "count": 26,
+      "m": 8,
+      "x": 8,
+      "role": "Initialize the second producer.",
+      "notes": {
+        "29C96F": "Select lifecycle two.",
+        "29C99C": "Use sheet $63.",
+        "29C9A0": "Start sequence four.",
+        "29C9A6": "Seed twenty and fall through to decrement immediately."
+      }
+    },
+    {
+      "at": "29C9A8",
+      "count": 14,
+      "m": 8,
+      "x": 8,
+      "role": "Wait through zero before selecting the emission phase.",
+      "notes": {
+        "29C9AA": "Results nineteen through zero skip the switch.",
+        "29C9AE": "Visit twenty-one selects lifecycle four.",
+        "29C9B4": "Seed a four-collision budget.",
+        "29C9B6": "Initialize velocity.",
+        "29C9BB": "Start sequence five.",
+        "29C9C9": "Finish this visit without emitting variant two."
+      }
+    },
+    {
+      "at": "29C9CD",
+      "count": 9,
+      "m": 8,
+      "x": 8,
+      "role": "Request effect variant two on each moving projectile visit.",
+      "notes": {
+        "29C9CF": "Select variant two.",
+        "29C9D4": "Clear both offset words.",
+        "29C9DE": "Copy projectile attributes.",
+        "29C9E1": "Allocate before moving, including the final collision or out-of-range visit."
+      }
+    },
+    {
+      "at": "29CA06",
+      "count": 16,
+      "m": 8,
+      "x": 8,
+      "role": "Handle a horizontal reflection only when vertical contact was absent.",
+      "notes": {
+        "29CA0A": "No horizontal collision bypasses the reflection.",
+        "29CA14": "Negate horizontal velocity.",
+        "29CA18": "Spend one count.",
+        "29CA1A": "Zero removes this producer.",
+        "29CA28": "Out-of-range status also removes it."
+      }
+    },
+    {
+      "at": "29CA2E",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Release the second producer.",
+      "notes": {
+        "29CA2E": "Use the projectile-specific reset."
+      }
+    },
+    {
+      "at": "2990CA",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Delay selection of the next target.",
+      "notes": {
+        "2990CC": "Zero starts the target calculation.",
+        "2990CE": "Otherwise advance the sequence and return."
+      }
+    },
+    {
+      "at": "2990D1",
+      "count": 59,
+      "m": 8,
+      "x": 8,
+      "role": "Select a camera-relative target and reload the movement timer.",
+      "notes": {
+        "2990DA": "Multiply the first draw by 160.",
+        "2990F2": "Store the first camera-relative coordinate.",
+        "2990FF": "Multiply the next draw by 96.",
+        "299117": "Store the other coordinate.",
+        "29911E": "Update the sequence from the new direction.",
+        "299142": "Request the geometry service.",
+        "29914D": "Store its first result shifted right twice as a word.",
+        "299154": "Use sixteen if that produced zero.",
+        "29915A": "Return to the effect-producing step."
+      }
+    },
+    {
+      "at": "299161",
+      "count": 6,
+      "m": 8,
+      "x": 8,
+      "role": "Body exit entry.",
+      "notes": {
+        "299163": "The exit uses a separate phase table.",
+        "29916B": "Skip the position call on an even tick."
+      }
+    },
+    {
+      "at": "299298",
+      "count": 25,
+      "m": 8,
+      "x": 8,
+      "role": "Convert the body direction to velocity.",
+      "notes": {
+        "29929C": "Isolate direction byte.",
+        "2992A9": "Supply magnitude $0400.",
+        "2992C1": "Save X velocity.",
+        "2992CA": "Save negated vertical result."
+      }
+    },
+    {
+      "at": "29CA32",
+      "count": 25,
+      "m": 8,
+      "x": 8,
+      "role": "Set initial projectile velocity from the direction supplied by the body.",
+      "notes": {
+        "29CA36": "Clear bit zero and ignore the adjacent byte.",
+        "29CA43": "Supply magnitude $0400.",
+        "29CA5B": "Store X result.",
+        "29CA64": "Store negated Y result."
+      }
+    },
+    {
+      "at": "80D05E",
+      "count": 15,
+      "m": 8,
+      "x": 8,
+      "role": "Locate the adjoining type two slot ID.",
+      "notes": {
+        "80D060": "Begin at the exclusive end of the type one pool.",
+        "80D06A": "Read the ID byte at offset ten.",
+        "80D074": "The second slot starts at $1D28."
+      }
+    },
+    {
+      "at": "00DACB",
+      "count": 13,
+      "m": 8,
+      "x": 8,
+      "role": "Confirm the adjacent type two allocation range.",
+      "notes": {
+        "00DACD": "First type two slot.",
+        "00DAD7": "Use sixteen-byte steps.",
+        "00DADE": "Stop at $1E18."
+      }
+    },
+    {
+      "at": "00D8DA",
+      "count": 11,
+      "m": 8,
+      "x": 8,
+      "role": "Append at queue offset four.",
+      "notes": {
+        "00D8DF": "If there are already 32 entries return.",
+        "00D8E6": "Save the direct page as a word."
+      }
+    },
+    {
+      "at": "00D8EF",
+      "count": 11,
+      "m": 8,
+      "x": 8,
+      "role": "Append at queue offset six.",
+      "notes": {
+        "00D8F4": "Skip a full queue.",
+        "00D8FB": "Write the effect slot address."
+      }
+    },
+    {
+      "at": "00D904",
+      "count": 11,
+      "m": 8,
+      "x": 8,
+      "role": "Append at queue offset eight.",
+      "notes": {
+        "00D909": "Skip a full queue.",
+        "00D910": "Write the effect slot address."
+      }
+    }
+  ],
+  "fields": [
+    {
+      "base": "Scene effect at $1818 + $20*n",
+      "offset": "+$00",
+      "size": 2,
+      "meaning": "Activity and lifecycle form the allocator free word. Both producers increment a free low byte to one, so these instances bypass controller execution on the positive path of the alternate pass.",
+      "refs": [
+        "00DA9C",
+        "299218",
+        "80D039",
+        "02E8BD",
+        "02E907"
+      ]
+    },
+    {
+      "base": "Scene effect",
+      "offset": "+$0A",
+      "size": 1,
+      "meaning": "ID $3A. Both scanners use $F653 + $74, separate from the body and projectile IDs.",
+      "refs": [
+        "29921D",
+        "80D018",
+        "80D03F"
+      ]
+    },
+    {
+      "base": "Scene effect",
+      "offset": "+$0B",
+      "size": 1,
+      "meaning": "Even variant offset. Caller scratch $0000 supplies zero from the body and two from its projectile.",
+      "refs": [
+        "29908D",
+        "29C9CF",
+        "299223",
+        "02E8A9"
+      ]
+    },
+    {
+      "base": "Scene effect",
+      "offset": "+$05 and +$08",
+      "size": 2,
+      "meaning": "Two integer coordinate words. Both callers supply zero offsets, so the effect copies a post-movement body position or a pre-movement projectile position. There is no retained parent link in these writes.",
+      "refs": [
+        "29923C",
+        "299245",
+        "299080",
+        "29C9E6"
+      ]
+    },
+    {
+      "base": "Scene effect",
+      "offset": "+$11",
+      "size": 1,
+      "meaning": "Producer copies current attributes. On setup preserve only bits seven and six before OR with $7F8370.",
+      "refs": [
+        "299229",
+        "02E8C7",
+        "02E8CD",
+        "02E917"
+      ]
+    },
+    {
+      "base": "Scene effect",
+      "offset": "+$12",
+      "size": 1,
+      "meaning": "Even queue byte offset initially two. Variant zero increments by two on each odd countdown value and submits on even values. Variant two increments and submits together on even global ticks.",
+      "refs": [
+        "02E8D5",
+        "02E8EF",
+        "02E8F1",
+        "02E93E",
+        "02E940",
+        "00D886"
+      ]
+    },
+    {
+      "base": "Scene effect",
+      "offset": "+$16",
+      "size": 1,
+      "meaning": "Sheet $63. Each variant invokes the sequence initializer once. No separate per-visit sequence advance occurs in either effect loop.",
+      "refs": [
+        "02E8D9",
+        "02E923",
+        "02E8DD",
+        "02E927"
+      ]
+    },
+    {
+      "base": "Scene effect",
+      "offset": "+$1A",
+      "size": 1,
+      "meaning": "Variant zero takes a direction-dependent sequence from the body. Variant two ignores this byte and selects five.",
+      "refs": [
+        "2990AD",
+        "02E8DB",
+        "02E925"
+      ]
+    },
+    {
+      "base": "Scene effect",
+      "offset": "+$1C",
+      "size": 1,
+      "meaning": "Variant zero spends six through zero, releasing on the seventh decrement. Variant two spends four through zero and releases on the fourth decrement.",
+      "refs": [
+        "02E8E3",
+        "02E8E5",
+        "02E8E7",
+        "02E92D",
+        "02E92F",
+        "02E931"
+      ]
+    },
+    {
+      "base": "Low memory",
+      "offset": "$0000",
+      "size": 7,
+      "meaning": "Scratch byte zero is the variant offset. Words at two and four are signed X and Y additions. Byte six carries the source attributes. The 16-bit BIT on +$10 tests bit six of source +$11 for horizontal negation.",
+      "refs": [
+        "299220",
+        "299226",
+        "29922E",
+        "299231",
+        "299242"
+      ]
+    },
+    {
+      "base": "Low memory",
+      "offset": "$09CC",
+      "size": 1,
+      "meaning": "Clock parity selects odd ticks for variant-zero production, then even ticks for variant-two queue submission. No global parity test occurs in variant zero after it spawns.",
+      "refs": [
+        "299084",
+        "299089",
+        "02E937",
+        "02E93C"
+      ]
+    },
+    {
+      "base": "Low memory",
+      "offset": "$1D32",
+      "size": 1,
+      "meaning": "If all forty effect slots are occupied, X exits at $1D18. The first producer still stores to X + $1A. This address is also the ID byte of type two slot number one, counting from zero. A possible alias, with no observation of actual saturation or a live second slot.",
+      "refs": [
+        "00DAA7",
+        "299248",
+        "2990AD",
+        "00DACD",
+        "00DAD7"
+      ]
+    },
+    {
+      "base": "Body $4C",
+      "offset": "+$33",
+      "size": 1,
+      "meaning": "Direction, initialized to four. The first sweep decrements modulo 32. The sequence lookup rounds down to the even byte offset. A separate offset pair positions the projectile.",
+      "refs": [
+        "298FF0",
+        "299058",
+        "2990A7",
+        "2991C9",
+        "29920A"
+      ]
+    },
+    {
+      "base": "Body $4C",
+      "offset": "+$39",
+      "size": 2,
+      "meaning": "Initially separate interval index and delay. The first emitting step clears both and increments the low byte, then spends the resulting word. Timer zero attempts a projectile even on a tick that skipped the effect.",
+      "refs": [
+        "299043",
+        "299051",
+        "29907A",
+        "29907E",
+        "2990B4",
+        "2990BA"
+      ]
+    },
+    {
+      "base": "ROM data bank $06",
+      "offset": "$D689",
+      "size": 32,
+      "meaning": "Sixteen pairs of sequence number and facing mask indexed by the even part of the direction byte. Selectors range from $0B to $13. The body and its effect share the selector column.",
+      "refs": [
+        "2990AA",
+        "299252",
+        "299260"
+      ]
+    },
+    {
+      "base": "Projectile $24",
+      "offset": "+$37",
+      "size": 1,
+      "meaning": "Initial delay twenty. The first decrement occurs on setup. The transition requires a negative result so the emission phase starts on the following visit, number 22.",
+      "refs": [
+        "29C9A6",
+        "29C9A8",
+        "29C9AA",
+        "29C9AE"
+      ]
+    },
+    {
+      "base": "Projectile $24",
+      "offset": "+$39",
+      "size": 1,
+      "meaning": "Four collision budget. Vertical collision bits take priority over horizontal bits and each visit spends at most one count.",
+      "refs": [
+        "29C9B4",
+        "29C9F2",
+        "29CA00",
+        "29CA18"
+      ]
+    },
+    {
+      "base": "Submission queues",
+      "offset": "$07C0, $0800, $0840",
+      "size": 2,
+      "meaning": "At offsets four, six and eight the position service appends a direct-page word if the counter is below 32. Failing a camera or queue test does not restore the countdown or offset.",
+      "refs": [
+        "00D8E6",
+        "00D8FB",
+        "00D910"
+      ]
+    }
+  ],
+  "pointers": [
+    {
+      "at": "80F6C7",
+      "target": "80F7F9",
+      "use": "80D01C",
+      "bank": "80",
+      "width": 2,
+      "meaning": "Program-bank word at $F653 plus twice ID $3A. Dispatch at $80D01C uses the $80 mirror."
+    },
+    {
+      "at": "80F6C7",
+      "target": "80F7F9",
+      "use": "80D043",
+      "bank": "80",
+      "width": 2,
+      "meaning": "Program-bank word at $F653 plus twice ID $3A. Dispatch at $80D043 uses the $80 mirror."
+    },
+    {
+      "at": "02E8AE",
+      "target": "02E8B2",
+      "use": "02E8AB",
+      "bank": "02",
+      "width": 2,
+      "meaning": "Byte offset $00. Variant zero dispatch."
+    },
+    {
+      "at": "02E8B0",
+      "target": "02E8FC",
+      "use": "02E8AB",
+      "bank": "02",
+      "width": 2,
+      "meaning": "Byte offset $02. Variant two dispatch."
+    },
+    {
+      "at": "02E8B7",
+      "target": "02E8BB",
+      "use": "02E8B4",
+      "bank": "02",
+      "width": 2,
+      "meaning": "Byte offset $00. Initialize variant zero, then spend the first count immediately."
+    },
+    {
+      "at": "02E8B9",
+      "target": "02E8E5",
+      "use": "02E8B4",
+      "bank": "02",
+      "width": 2,
+      "meaning": "Byte offset $02. Use the countdown parity for variant zero."
+    },
+    {
+      "at": "02E901",
+      "target": "02E905",
+      "use": "02E8FE",
+      "bank": "02",
+      "width": 2,
+      "meaning": "Byte offset $00. Initialize variant two."
+    },
+    {
+      "at": "02E903",
+      "target": "02E92F",
+      "use": "02E8FE",
+      "bank": "02",
+      "width": 2,
+      "meaning": "Byte offset $02. Use zero as the terminal count."
+    },
+    {
+      "at": "80FC26",
+      "target": "80FDD6",
+      "use": "80D225",
+      "bank": "80",
+      "width": 2,
+      "meaning": "Type three ID $4C in the program-bank body table."
+    },
+    {
+      "at": "80FA7F",
+      "target": "80FB4C",
+      "use": "80D1BE",
+      "bank": "80",
+      "width": 2,
+      "meaning": "Projectile ID $24 indexes the $FA37 table."
+    },
+    {
+      "at": "299014",
+      "target": "299018",
+      "use": "298FFA",
+      "bank": "29",
+      "width": 2,
+      "meaning": "Byte offset $00. Dispatch the initial movement phases."
+    },
+    {
+      "at": "299016",
+      "target": "29906B",
+      "use": "298FFA",
+      "bank": "29",
+      "width": 2,
+      "meaning": "Byte offset $02. Dispatch a step that can produce effects or projectiles."
+    },
+    {
+      "at": "29901D",
+      "target": "299021",
+      "use": "29901A",
+      "bank": "29",
+      "width": 2,
+      "meaning": "Byte offset $00. Place the producer and read the next movement interval."
+    },
+    {
+      "at": "29901F",
+      "target": "29903F",
+      "use": "29901A",
+      "bank": "29",
+      "width": 2,
+      "meaning": "Byte offset $02. Continue at a shared instruction in this routine."
+    },
+    {
+      "at": "29C960",
+      "target": "29C962",
+      "use": "29C95D",
+      "bank": "29",
+      "width": 2,
+      "meaning": "Byte offset $00. Select projectile lifecycle."
+    },
+    {
+      "at": "29C967",
+      "target": "29C96D",
+      "use": "29C964",
+      "bank": "29",
+      "width": 2,
+      "meaning": "Byte offset $00. Initialize the second producer."
+    },
+    {
+      "at": "29C969",
+      "target": "29C9A8",
+      "use": "29C964",
+      "bank": "29",
+      "width": 2,
+      "meaning": "Byte offset $02. Wait through zero before selecting the emission phase."
+    },
+    {
+      "at": "29C96B",
+      "target": "29C9CD",
+      "use": "29C964",
+      "bank": "29",
+      "width": 2,
+      "meaning": "Byte offset $04. Request effect variant two on each moving projectile visit."
+    },
+    {
+      "at": "2990AB",
+      "target": "06D689",
+      "use": "2990AA",
+      "bank": "06",
+      "width": 2,
+      "meaning": "Absolute indexed base of sixteen two-byte direction rows in normal DBR $06."
+    },
+    {
+      "at": "299253",
+      "target": "06D689",
+      "use": "299252",
+      "bank": "06",
+      "width": 2,
+      "meaning": "The body reads the same sequence column."
+    },
+    {
+      "at": "298FC8",
+      "target": "298FCE",
+      "use": "298FC5",
+      "bank": "29",
+      "width": 2,
+      "meaning": "Byte offset $00. Initialize the first producer."
+    },
+    {
+      "at": "298FCA",
+      "target": "298FF4",
+      "use": "298FC5",
+      "bank": "29",
+      "width": 2,
+      "meaning": "Byte offset $02. Run the current producer step before checking the exit signal."
+    },
+    {
+      "at": "298FCC",
+      "target": "299161",
+      "use": "298FC5",
+      "bank": "29",
+      "width": 2,
+      "meaning": "Byte offset $04. Body exit entry."
+    },
+    {
+      "at": "299070",
+      "target": "299076",
+      "use": "29906D",
+      "bank": "29",
+      "width": 2,
+      "meaning": "Byte offset $00. Seed a one-visit word countdown."
+    },
+    {
+      "at": "299072",
+      "target": "299080",
+      "use": "29906D",
+      "bank": "29",
+      "width": 2,
+      "meaning": "Byte offset $02. Move the body before requesting the first effect variant."
+    },
+    {
+      "at": "299074",
+      "target": "2990CA",
+      "use": "29906D",
+      "bank": "29",
+      "width": 2,
+      "meaning": "Byte offset $04. Delay selection of the next target."
+    },
+    {
+      "at": "00D893",
+      "target": "00D8DA",
+      "use": "00D88C",
+      "bank": "00",
+      "width": 2,
+      "meaning": "Queue offset 4 used by the effects."
+    },
+    {
+      "at": "00D895",
+      "target": "00D8EF",
+      "use": "00D88C",
+      "bank": "00",
+      "width": 2,
+      "meaning": "Queue offset 6 used by the effects."
+    },
+    {
+      "at": "00D897",
+      "target": "00D904",
+      "use": "00D88C",
+      "bank": "00",
+      "width": 2,
+      "meaning": "Queue offset 8 used by the effects."
+    },
+    {
+      "at": "80D04D",
+      "target": "00D859",
+      "use": "80D04C",
+      "bank": "00",
+      "width": 3,
+      "meaning": "Check the submission window."
+    },
+    {
+      "at": "80F7FA",
+      "target": "02E8A9",
+      "use": "80F7F9",
+      "bank": "02",
+      "width": 3,
+      "meaning": "Select a type one ID $3A variant."
+    },
+    {
+      "at": "02E8F5",
+      "target": "00D859",
+      "use": "02E8F4",
+      "bank": "00",
+      "width": 3,
+      "meaning": "Check the submission window."
+    },
+    {
+      "at": "02E8F9",
+      "target": "00DB5C",
+      "use": "02E8F8",
+      "bank": "00",
+      "width": 3,
+      "meaning": "Release the effect."
+    },
+    {
+      "at": "02E934",
+      "target": "00DB5C",
+      "use": "02E933",
+      "bank": "00",
+      "width": 3,
+      "meaning": "Release the effect."
+    },
+    {
+      "at": "02E943",
+      "target": "00D859",
+      "use": "02E942",
+      "bank": "00",
+      "width": 3,
+      "meaning": "Check the submission window."
+    },
+    {
+      "at": "299213",
+      "target": "00DA97",
+      "use": "299212",
+      "bank": "00",
+      "width": 3,
+      "meaning": "Allocate a type one slot."
+    },
+    {
+      "at": "2990BB",
+      "target": "2991AB",
+      "use": "2990BA",
+      "bank": "29",
+      "width": 2,
+      "meaning": "Request a separate projectile on timer expiry."
+    },
+    {
+      "at": "80FDD7",
+      "target": "298FC3",
+      "use": "80FDD6",
+      "bank": "29",
+      "width": 3,
+      "meaning": "Dispatch body $4C."
+    },
+    {
+      "at": "299011",
+      "target": "00D859",
+      "use": "299010",
+      "bank": "00",
+      "width": 3,
+      "meaning": "Check the submission window."
+    },
+    {
+      "at": "299034",
+      "target": "29924A",
+      "use": "299033",
+      "bank": "29",
+      "width": 2,
+      "meaning": "Resolve the body sequence and facing from the same direction row."
+    },
+    {
+      "at": "299037",
+      "target": "299298",
+      "use": "299036",
+      "bank": "29",
+      "width": 2,
+      "meaning": "Convert the body direction to velocity."
+    },
+    {
+      "at": "299061",
+      "target": "29924A",
+      "use": "299060",
+      "bank": "29",
+      "width": 2,
+      "meaning": "Resolve the body sequence and facing from the same direction row."
+    },
+    {
+      "at": "299064",
+      "target": "299298",
+      "use": "299063",
+      "bank": "29",
+      "width": 2,
+      "meaning": "Convert the body direction to velocity."
+    },
+    {
+      "at": "2990A0",
+      "target": "29920F",
+      "use": "29909F",
+      "bank": "29",
+      "width": 2,
+      "meaning": "Request a shared type one effect while preserving the caller flags."
+    },
+    {
+      "at": "80FB4D",
+      "target": "29C95B",
+      "use": "80FB4C",
+      "bank": "29",
+      "width": 3,
+      "meaning": "Select projectile subtype."
+    },
+    {
+      "at": "29C9B7",
+      "target": "29CA32",
+      "use": "29C9B6",
+      "bank": "29",
+      "width": 2,
+      "meaning": "Set initial projectile velocity from the direction supplied by the body."
+    },
+    {
+      "at": "29C9CA",
+      "target": "00D859",
+      "use": "29C9C9",
+      "bank": "00",
+      "width": 3,
+      "meaning": "Check the submission window."
+    },
+    {
+      "at": "29C9E2",
+      "target": "29920F",
+      "use": "29C9E1",
+      "bank": "29",
+      "width": 2,
+      "meaning": "Request a shared type one effect while preserving the caller flags."
+    },
+    {
+      "at": "29CA2B",
+      "target": "00D859",
+      "use": "29CA2A",
+      "bank": "00",
+      "width": 3,
+      "meaning": "Check the submission window."
+    },
+    {
+      "at": "2990CF",
+      "target": "29915C",
+      "use": "2990CE",
+      "bank": "29",
+      "width": 2,
+      "meaning": "Shared helper."
+    },
+    {
+      "at": "29911F",
+      "target": "29924A",
+      "use": "29911E",
+      "bank": "29",
+      "width": 2,
+      "meaning": "Resolve the body sequence and facing from the same direction row."
+    },
+    {
+      "at": "29916E",
+      "target": "00D859",
+      "use": "29916D",
+      "bank": "00",
+      "width": 3,
+      "meaning": "Check the submission window."
+    }
+  ],
+  "gaps": [
+    "No emulator, queue-pressure trace or managed parity test was run. Slot occupancy, alternate scan usage and actual clock alignment remain unknown. A submission can fail the position or queue checks. No canonical object name was established.",
+    "The source index also lacks a type three $4C placement. Successful body allocations write that ID at $2A:CE2C and $2A:CEE6. The full caller chain for those sites and the late exit branches of $4C were not traced here. Presence of the two producers does not establish live stage reachability.",
+    "Check consecutive eligible updates starting on each clock parity. With an even start, variant two can submit twice at offsets four and six. An odd start gives one attempt at four. A skipped alternate scan can change this result. For a pool-pressure comparison inspect $1D32 and distinguish the post-call store at $29:90AD from the guarded helper."
+  ]
+}

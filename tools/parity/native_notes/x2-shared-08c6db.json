@@ -1,0 +1,1554 @@
+{
+  "id": "x2-shared-08c6db",
+  "game": "X2",
+  "title": "Gigantic Mechaniloid CF-0 linked countdowns and completion signals",
+  "summary": "Six JSL sites on five linked roles of X2 USA Gigantic Mechaniloid CF-0 use $08:C6DB with M8 X8. It decrements +$13 before inspecting a bank-$08 cursor and writes grouped records through a WRAM address list on expiry. All exits restore P and DBR. Completion is decided by the callers after the update, comparing +$13 to +$19 and publishing a bit in $1F53. One subtype-$08 path masks +$19 to four bits. The owner issues $90 to two roles. Their different streams first acknowledge after 111 uninterrupted countdown calls each, excluding setup. The owner then requires both bits.",
+  "sources": [
+    "docs/bosses/X2.md",
+    "docs/parity/native-code/x2/x2-service-08c690.md",
+    "docs/parity/native-code/x2/x2-actor-sea-canthller.md",
+    "docs/parity/native-code/x2/x2-morph-moth.md"
+  ],
+  "blocks": [
+    {
+      "at": "08C6DB",
+      "m": 8,
+      "x": 8,
+      "role": "Decrement the controller timer before consulting the cursor",
+      "notes": {
+        "08C6DB": "Stack P and DBR. All six observed callers enter with M8 X8.",
+        "08C6DF": "Use 16-bit indices while keeping the accumulator narrow.",
+        "08C6E1": "Decrement modulo 256. Zero on entry wraps to $FF.",
+        "08C6E3": "Any nonzero result branches to the shared restore path with the cursor unchanged."
+      },
+      "count": 6
+    },
+    {
+      "at": "08C6E5",
+      "m": 8,
+      "x": 16,
+      "role": "Inspect the next bank-$08 record on expiry",
+      "notes": {
+        "08C6E8": "Select DBR $08 for the indirect stream reads.",
+        "08C6EB": "Copy the byte displacement from +$10 to scratch $000C and zero its high byte.",
+        "08C6F3": "A nonzero first byte selects the ordinary header path."
+      },
+      "count": 8
+    },
+    {
+      "at": "08C6F5",
+      "m": 8,
+      "x": 16,
+      "role": "Interpret a zero-duration marker",
+      "notes": {
+        "08C6F5": "Widen A and clear carry before the two increments.",
+        "08C6FB": "Read the word two bytes past the marker. The second marker byte is skipped.",
+        "08C6FD": "Zero returns with +$13 still zero and the cursor left on the word. The previous +$19 survives.",
+        "08C6FF": "Add the word to its own address modulo $10000, retaining bank $08.",
+        "08C703": "Parse the destination directly, with no second marker test."
+      },
+      "count": 8
+    },
+    {
+      "at": "08C6D8",
+      "m": 8,
+      "x": 16,
+      "role": "Shared early return",
+      "notes": {
+        "08C6D8": "Restore the incoming data bank. The timer path arrives M8 and the zero displacement path M16. Neither instruction depends on M.",
+        "08C6D9": "Restore the saved status, including carry and both width flags."
+      },
+      "count": 2
+    },
+    {
+      "at": "08C6DA",
+      "m": 8,
+      "x": 8,
+      "role": "Finish the early return",
+      "notes": {
+        "08C6DA": "Return to the long caller with its original status."
+      },
+      "count": 1
+    },
+    {
+      "at": "08C705",
+      "m": 8,
+      "x": 8,
+      "role": "Initialize the same stream from a selector",
+      "notes": {
+        "08C707": "Widen A and both indices. Only the incoming low A byte is used as selector.",
+        "08C70C": "Save the accumulator word in absolute scratch $000E.",
+        "08C714": "Initialize the list cursor from the low byte of +$10. No factor of two is applied here.",
+        "08C71C": "Double the group byte for a two-byte base pointer.",
+        "08C71E": "Read the group base from the long-address directory."
+      },
+      "count": 14
+    },
+    {
+      "at": "08C724",
+      "m": 16,
+      "x": 16,
+      "role": "Resolve the group-relative selector offset",
+      "notes": {
+        "08C729": "Use DBR $08 for the selected word and the following stream.",
+        "08C732": "Doubling the zero-extended selector clears carry. TAY and LDA preserve it.",
+        "08C736": "Add the displacement to the group base, with no bank adjustment."
+      },
+      "count": 12
+    },
+    {
+      "at": "08C73A",
+      "m": 16,
+      "x": 16,
+      "role": "Read the three-byte group header on initialization or expiry",
+      "notes": {
+        "08C73A": "Normalize to M8 for both direct and redirected headers. Indices remain wide.",
+        "08C73E": "Commit byte zero as the next countdown.",
+        "08C746": "Store byte one as the low byte of a 16-bit loop counter.",
+        "08C74E": "Commit byte two as the comparison value for the calling controller."
+      },
+      "count": 10
+    },
+    {
+      "at": "08C750",
+      "m": 8,
+      "x": 16,
+      "role": "Fetch one linked record address",
+      "notes": {
+        "08C752": "Move the 16-bit controller cursor past the three-byte header.",
+        "08C758": "The loop back edge returns here, skipping header consumption.",
+        "08C75B": "Read a word from $7F:BE00 plus the current byte displacement.",
+        "08C75F": "X now holds a low-RAM address. The direct page remains the controller."
+      },
+      "count": 7
+    },
+    {
+      "at": "08C760",
+      "m": 16,
+      "x": 16,
+      "role": "Apply the byte fields to one linked record",
+      "notes": {
+        "08C764": "Propagate the common comparison byte into the linked record.",
+        "08C769": "Copy row byte zero into its +$10.",
+        "08C773": "A row byte one of $FF preserves the existing +$17. Other values replace it.",
+        "08C77C": "Add the controller base byte +$12 to row byte two with carry cleared and store the low byte.",
+        "08C784": "Copy row byte three into linked +$11."
+      },
+      "count": 18
+    },
+    {
+      "at": "08C787",
+      "m": 8,
+      "x": 16,
+      "role": "Copy both trailing words and advance the cursors",
+      "notes": {
+        "08C789": "Skip the four byte fields of the current row.",
+        "08C797": "Write row bytes four and five as a little-endian word.",
+        "08C7A0": "Write bytes six and seven. The controller cursor now points past this row.",
+        "08C7A3": "Advance scratch $000C by two to the next address in the link array.",
+        "08C7A9": "The count is decremented after applying the row.",
+        "08C7AC": "Repeat until the 16-bit count reaches zero."
+      },
+      "count": 17
+    },
+    {
+      "at": "08C7AE",
+      "m": 16,
+      "x": 16,
+      "role": "Restore after processing the final linked record",
+      "notes": {
+        "08C7AE": "Restore the entry DBR after the final store.",
+        "08C7AF": "Restore all entry status flags. The service does not return completion in carry."
+      },
+      "count": 2
+    },
+    {
+      "at": "08C7B0",
+      "m": 8,
+      "x": 8,
+      "role": "Return from initialization or an applied header",
+      "notes": {
+        "08C7B0": "The six callers inspect direct-page fields. A, X and Y are scratch on the update path."
+      },
+      "count": 1
+    },
+    {
+      "at": "079329",
+      "m": 8,
+      "x": 8,
+      "role": "Identify controller roles in the $0E actor",
+      "notes": {
+        "079329": "Use the subtype as an even byte offset. The original stage $00 event is type 3, ID $0E, parameter zero. The service callers belong to linked roles.",
+        "07932B": "Offsets $02, $04, $06, $08 and $0C reach the five controllers shown here."
+      },
+      "count": 2
+    },
+    {
+      "at": "079AC3",
+      "m": 8,
+      "x": 8,
+      "role": "One subtype $02 action uses two phase words",
+      "notes": {
+        "079AC3": "Read phase +$03 as a byte displacement."
+      },
+      "count": 2
+    },
+    {
+      "at": "079ACC",
+      "m": 8,
+      "x": 8,
+      "role": "Subtype $02 setup for selector $18",
+      "notes": {
+        "079ACC": "The phase will change to two before initialization.",
+        "079AD8": "Selector $18 has two 32-count headers with four links each. The first match occurs after 63 update calls.",
+        "079AD2": "Position the linked records using a separate selector before starting the countdown."
+      },
+      "count": 7
+    },
+    {
+      "at": "079ADD",
+      "m": 8,
+      "x": 8,
+      "role": "Subtype $02 full-byte comparison and acknowledgement",
+      "notes": {
+        "079ADD": "Advance with M8 X8. Reload the compared fields after RTL.",
+        "079AE5": "If unequal return without publishing completion.",
+        "079AEB": "Clear the command at $1F56 after clearing both action bytes.",
+        "079AF0": "Set bit $04 of the shared completion byte and preserve the other bits."
+      },
+      "count": 10
+    },
+    {
+      "at": "079BEA",
+      "m": 8,
+      "x": 8,
+      "role": "One subtype $04 action uses two phase words",
+      "notes": {
+        "079BEA": "Read phase +$03 as a byte displacement."
+      },
+      "count": 2
+    },
+    {
+      "at": "079BF3",
+      "m": 8,
+      "x": 8,
+      "role": "Subtype $04 setup for selector $17",
+      "notes": {
+        "079BF3": "The phase will change to two before initialization.",
+        "079BFF": "Selector $17 has two 32-count headers with four links each. The first match occurs after 63 update calls.",
+        "079BF9": "Position the linked records using a separate selector before starting the countdown."
+      },
+      "count": 7
+    },
+    {
+      "at": "079C04",
+      "m": 8,
+      "x": 8,
+      "role": "Subtype $04 full-byte comparison and acknowledgement",
+      "notes": {
+        "079C04": "Advance with M8 X8. Reload the compared fields after RTL.",
+        "079C0C": "If unequal return without publishing completion.",
+        "079C12": "Clear the command at $1F57 after clearing both action bytes.",
+        "079C17": "Set bit $08 of the shared completion byte and preserve the other bits."
+      },
+      "count": 10
+    },
+    {
+      "at": "079D0F",
+      "m": 8,
+      "x": 8,
+      "role": "One subtype $06 action uses two phase words",
+      "notes": {
+        "079D0F": "Read phase +$03 as a byte displacement."
+      },
+      "count": 2
+    },
+    {
+      "at": "079D18",
+      "m": 8,
+      "x": 8,
+      "role": "Subtype $06 setup for selector $25",
+      "notes": {
+        "079D18": "The phase will change to two before initialization.",
+        "079D1E": "Selector $25 has one eight-count header with comparison one. Call seven matches."
+      },
+      "count": 5
+    },
+    {
+      "at": "079D23",
+      "m": 8,
+      "x": 8,
+      "role": "Subtype $06 full-byte comparison and acknowledgement",
+      "notes": {
+        "079D23": "Advance with M8 X8. Reload the compared fields after RTL.",
+        "079D2B": "If unequal return without publishing completion.",
+        "079D31": "Clear the command at $1F54 after clearing both action bytes.",
+        "079D36": "Set bit $01 of the shared completion byte and preserve the other bits."
+      },
+      "count": 10
+    },
+    {
+      "at": "079E5D",
+      "m": 8,
+      "x": 8,
+      "role": "One subtype $08 action uses two phase words",
+      "notes": {
+        "079E5D": "Read phase +$03 as a byte displacement."
+      },
+      "count": 2
+    },
+    {
+      "at": "079E66",
+      "m": 8,
+      "x": 8,
+      "role": "Subtype $08 setup for selector $23",
+      "notes": {
+        "079E66": "The phase will change to two before initialization.",
+        "079E6C": "Selector $23 has one eight-count header with comparison one. Call seven matches."
+      },
+      "count": 5
+    },
+    {
+      "at": "079E71",
+      "m": 8,
+      "x": 8,
+      "role": "Subtype $08 full-byte comparison and acknowledgement",
+      "notes": {
+        "079E71": "Advance with M8 X8. Reload the compared fields after RTL.",
+        "079E79": "If unequal return without publishing completion.",
+        "079E7F": "Clear the command at $1F55 after clearing both action bytes.",
+        "079E84": "Set bit $02 of the shared completion byte and preserve the other bits."
+      },
+      "count": 10
+    },
+    {
+      "at": "079EC4",
+      "m": 8,
+      "x": 8,
+      "role": "Subtype $08 setup for selector $1A",
+      "notes": {
+        "079EC4": "Test +$03 for zero. A nonzero phase branches straight to the update call.",
+        "079ED2": "Load the first header for selector $1A and return before any decrement.",
+        "079ECC": "Position the linked records using a separate selector before starting the countdown.",
+        "079ED0": "Sequence $1A at $08:8F07 starts with 96 counts and comparison $80, then 16 counts and $81. The masked zero cannot match on expiry because the next duration is already loaded. The masked one matches at call 111."
+      },
+      "count": 8
+    },
+    {
+      "at": "079ED7",
+      "m": 8,
+      "x": 8,
+      "role": "Subtype $08 masked comparison and acknowledgement",
+      "notes": {
+        "079ED7": "Advance with M8 X8. Reload the compared fields after RTL.",
+        "079EE1": "If unequal return without publishing completion.",
+        "079EE7": "Clear the command at $1F55 after clearing both action bytes.",
+        "079EEC": "Set bit $02 of the shared completion byte and preserve the other bits.",
+        "079EDD": "Only this caller masks the comparison value. A header byte of $81 matches a remaining count of one."
+      },
+      "count": 11
+    },
+    {
+      "at": "07A26A",
+      "m": 8,
+      "x": 8,
+      "role": "Subtype $0C setup for selector $20 or $21",
+      "notes": {
+        "07A26A": "Test +$03 for zero. A nonzero phase branches straight to the update call.",
+        "07A280": "Selectors $20 and $21 both load four eight-count headers then a one-count header. The comparison succeeds immediately when the final duration is loaded, on call 32.",
+        "07A272": "Position the linked records using a separate selector before starting the countdown.",
+        "07A27C": "Action $14 keeps selector $20. The alternate action loads $21."
+      },
+      "count": 12
+    },
+    {
+      "at": "07A285",
+      "m": 8,
+      "x": 8,
+      "role": "Subtype $0C full-byte comparison and acknowledgement",
+      "notes": {
+        "07A285": "Advance with M8 X8. Reload the compared fields after RTL.",
+        "07A28D": "If unequal return without publishing completion.",
+        "07A293": "Clear the command at $1F59 after clearing both action bytes.",
+        "07A298": "Set bit $20 of the shared completion byte and preserve the other bits."
+      },
+      "count": 10
+    },
+    {
+      "at": "079A68",
+      "m": 8,
+      "x": 8,
+      "role": "Subtype $02 lifecycle",
+      "notes": {
+        "079A68": "Read the lifecycle byte before selecting initialization or update."
+      },
+      "count": 2
+    },
+    {
+      "at": "079A73",
+      "m": 8,
+      "x": 8,
+      "role": "Set controller base $00 and group zero",
+      "notes": {
+        "079A79": "Clear +$16 for directory entry zero.",
+        "079A7D": "Allocate using specification $00 in the separate bank-$06 layout table."
+      },
+      "count": 6
+    },
+    {
+      "at": "079A8C",
+      "m": 8,
+      "x": 8,
+      "role": "Dispatch subtype $02 command",
+      "notes": {
+        "079A8C": "Bit 7 marks a new command. Otherwise retain the current action and phase.",
+        "079A9D": "Select a bank-$07 action by its stored byte offset."
+      },
+      "count": 8
+    },
+    {
+      "at": "079B8D",
+      "m": 8,
+      "x": 8,
+      "role": "Subtype $04 lifecycle",
+      "notes": {
+        "079B8D": "Read the lifecycle byte before selecting initialization or update."
+      },
+      "count": 2
+    },
+    {
+      "at": "079B98",
+      "m": 8,
+      "x": 8,
+      "role": "Set controller base $04 and group zero",
+      "notes": {
+        "079BA0": "Clear +$16 for directory entry zero.",
+        "079BA4": "Allocate using specification $01 in the separate bank-$06 layout table."
+      },
+      "count": 7
+    },
+    {
+      "at": "079BB3",
+      "m": 8,
+      "x": 8,
+      "role": "Dispatch subtype $04 command",
+      "notes": {
+        "079BB3": "Bit 7 marks a new command. Otherwise retain the current action and phase.",
+        "079BC4": "Select a bank-$07 action by its stored byte offset."
+      },
+      "count": 8
+    },
+    {
+      "at": "079CB5",
+      "m": 8,
+      "x": 8,
+      "role": "Subtype $06 lifecycle",
+      "notes": {
+        "079CB5": "Read the lifecycle byte before selecting initialization or update."
+      },
+      "count": 2
+    },
+    {
+      "at": "079CC0",
+      "m": 8,
+      "x": 8,
+      "role": "Set controller base $00 and group zero",
+      "notes": {
+        "079CC6": "Clear +$16 for directory entry zero.",
+        "079CCA": "Allocate using specification $02 in the separate bank-$06 layout table."
+      },
+      "count": 6
+    },
+    {
+      "at": "079CD9",
+      "m": 8,
+      "x": 8,
+      "role": "Dispatch subtype $06 command",
+      "notes": {
+        "079CD9": "Bit 7 marks a new command. Otherwise retain the current action and phase.",
+        "079CEA": "Select a bank-$07 action by its stored byte offset."
+      },
+      "count": 8
+    },
+    {
+      "at": "079E01",
+      "m": 8,
+      "x": 8,
+      "role": "Subtype $08 lifecycle",
+      "notes": {
+        "079E01": "Read the lifecycle byte before selecting initialization or update."
+      },
+      "count": 2
+    },
+    {
+      "at": "079E0C",
+      "m": 8,
+      "x": 8,
+      "role": "Set controller base $04 and group zero",
+      "notes": {
+        "079E14": "Clear +$16 for directory entry zero.",
+        "079E18": "Allocate using specification $03 in the separate bank-$06 layout table."
+      },
+      "count": 7
+    },
+    {
+      "at": "079E27",
+      "m": 8,
+      "x": 8,
+      "role": "Dispatch subtype $08 command",
+      "notes": {
+        "079E27": "Bit 7 marks a new command. Otherwise retain the current action and phase.",
+        "079E38": "Select a bank-$07 action by its stored byte offset."
+      },
+      "count": 8
+    },
+    {
+      "at": "07A20E",
+      "m": 8,
+      "x": 8,
+      "role": "Subtype $0C lifecycle",
+      "notes": {
+        "07A20E": "Read the lifecycle byte before selecting initialization or update."
+      },
+      "count": 2
+    },
+    {
+      "at": "07A219",
+      "m": 8,
+      "x": 8,
+      "role": "Set controller base $04 and group zero",
+      "notes": {
+        "07A221": "Clear +$16 for directory entry zero.",
+        "07A225": "Allocate using specification $04 in the separate bank-$06 layout table."
+      },
+      "count": 7
+    },
+    {
+      "at": "07A234",
+      "m": 8,
+      "x": 8,
+      "role": "Dispatch subtype $0C command",
+      "notes": {
+        "07A234": "Bit 7 marks a new command. Otherwise retain the current action and phase.",
+        "07A245": "Select a bank-$07 action by its stored byte offset."
+      },
+      "count": 8
+    },
+    {
+      "at": "07A2D3",
+      "m": 8,
+      "x": 8,
+      "role": "Install a new action",
+      "notes": {
+        "07A2D3": "Write the command with bit 7 removed.",
+        "07A2D5": "A new command restarts the phase at zero."
+      },
+      "count": 3
+    },
+    {
+      "at": "07970B",
+      "m": 8,
+      "x": 8,
+      "role": "Start the paired command",
+      "notes": {
+        "07970D": "Later visits poll the result.",
+        "079711": "Reset the completion byte before posting both commands.",
+        "079714": "Bit 7 marks a new command. The action offset is $10.",
+        "079716": "Signal subtype $08.",
+        "079719": "Signal subtype $06."
+      },
+      "count": 8
+    },
+    {
+      "at": "07971D",
+      "m": 8,
+      "x": 8,
+      "role": "Wait for both acknowledgements",
+      "notes": {
+        "079720": "Ignore all bits except the two low acknowledgements.",
+        "079724": "Return while either bit is missing.",
+        "079728": "Both set selects the next owner action $0C with phase zero."
+      },
+      "count": 6
+    },
+    {
+      "at": "07972B",
+      "m": 8,
+      "x": 8,
+      "role": "Return while a role is pending",
+      "notes": {
+        "07972B": "The next visit will retest the mask."
+      },
+      "count": 1
+    },
+    {
+      "at": "079D90",
+      "m": 8,
+      "x": 8,
+      "role": "Select the subtype $06 partner of the paired command",
+      "notes": {
+        "079D92": "Phase zero initializes. Phase two uses the full-byte comparison at $07:9D23."
+      },
+      "count": 2
+    },
+    {
+      "at": "079D99",
+      "m": 8,
+      "x": 8,
+      "role": "Start sequence $19 for the full-byte comparison",
+      "notes": {
+        "079D9B": "Set phase two.",
+        "079DA3": "Select $19 at $08:8DD6. Seven 16-count headers each update five links. The intermediate comparisons against $40 cannot match. The final comparison against one first succeeds at call 111."
+      },
+      "count": 7
+    },
+    {
+      "at": "079D54",
+      "m": 8,
+      "x": 8,
+      "role": "Two subtype $06 actions share the full-byte comparison",
+      "notes": {
+        "079D56": "Select setup or the repeated service."
+      },
+      "count": 2
+    },
+    {
+      "at": "079D5D",
+      "m": 8,
+      "x": 8,
+      "role": "Resolve a pair of repeating streams",
+      "notes": {
+        "079D6D": "Action $14 uses $1C, otherwise $1E.",
+        "079D71": "The high-bit comparison bytes in these sequences cannot match the unmasked countdown. Both redirect back to the first header."
+      },
+      "count": 11
+    },
+    {
+      "at": "08C7B1",
+      "m": 8,
+      "x": 8,
+      "role": "Build the list consumed by both countdown entries",
+      "notes": {
+        "08C7B5": "Use DBR $06 for the layout specifications.",
+        "08C7CE": "Read a displacement for the requested layout.",
+        "08C7D9": "Store the count. Layouts zero through four supply 4, 4, 5, 5 and 2 links.",
+        "08C7E1": "Save the low byte of the starting list cursor in the controller.",
+        "08C7ED": "The pool search returns M8 X16."
+      },
+      "count": 30
+    },
+    {
+      "at": "08C7F1",
+      "m": 8,
+      "x": 16,
+      "role": "Enforce allocation and capacity checks",
+      "notes": {
+        "08C7F1": "Failed search branches to group rollback.",
+        "08C7F8": "Reject an offset of $40 or more before activation.",
+        "08C806": "The ID comes from a separate nine-byte layout row."
+      },
+      "count": 20
+    },
+    {
+      "at": "08C820",
+      "m": 8,
+      "x": 16,
+      "role": "Populate and append the linked address",
+      "notes": {
+        "08C82A": "Set the initial integer X.",
+        "08C835": "Set the initial integer Y.",
+        "08C841": "Advance the list end twice.",
+        "08C84B": "Publish the record address at the previous displacement.",
+        "08C852": "Continue with the next layout row."
+      },
+      "count": 25
+    },
+    {
+      "at": "08C856",
+      "m": 8,
+      "x": 8,
+      "role": "Return from group creation",
+      "notes": {
+        "08C856": "The original widths are restored."
+      },
+      "count": 1
+    },
+    {
+      "at": "08C857",
+      "m": 8,
+      "x": 16,
+      "role": "Release partially allocated group",
+      "notes": {
+        "08C857": "Clear all headers from the saved base through the previous successful append."
+      },
+      "count": 1
+    },
+    {
+      "at": "08C85A",
+      "m": 8,
+      "x": 8,
+      "role": "Roll back the list end",
+      "notes": {
+        "08C85C": "Restore the low byte of $1F65 from the starting displacement."
+      },
+      "count": 3
+    },
+    {
+      "at": "08C8D1",
+      "m": 8,
+      "x": 16,
+      "role": "Read the link list during rollback",
+      "notes": {
+        "08C8E1": "Stop at the current list end.",
+        "08C8E8": "Clear the linked header word.",
+        "08C8EE": "Advance by two bytes."
+      },
+      "count": 13
+    },
+    {
+      "at": "08C8F3",
+      "m": 16,
+      "x": 16,
+      "role": "Narrow the registers on rollback",
+      "notes": {
+        "08C8F3": "Restore M8 X8 before returning to the caller."
+      },
+      "count": 2
+    }
+  ],
+  "fields": [
+    {
+      "base": "Controller direct page",
+      "offset": "+$10",
+      "size": 1,
+      "meaning": "Starting byte displacement in the shared word list. Both entry points zero-extend it and copy it without scaling.",
+      "refs": [
+        "08C6E9",
+        "08C6EB",
+        "08C70F",
+        "08C714"
+      ]
+    },
+    {
+      "base": "Controller direct page",
+      "offset": "+$12",
+      "size": 1,
+      "meaning": "Unsigned base for the addition to row byte two. The result wraps to one byte.",
+      "refs": [
+        "08C77B",
+        "08C77C",
+        "079A77",
+        "079B9E",
+        "079CC4",
+        "079E12",
+        "07A21F"
+      ]
+    },
+    {
+      "base": "Controller direct page",
+      "offset": "+$13",
+      "size": 1,
+      "meaning": "Remaining count. An entry value of one triggers a parse and may be replaced by the next duration in this same call.",
+      "refs": [
+        "08C6E1",
+        "08C6E3",
+        "08C73E",
+        "079AE1",
+        "079C08",
+        "079D29",
+        "079E77",
+        "079EDF",
+        "07A289"
+      ]
+    },
+    {
+      "base": "Controller direct page",
+      "offset": "+$14",
+      "size": 2,
+      "meaning": "Bank-$08 cursor. After a header of count n the cursor advances by 3 + 8*n. A zero marker first advances two bytes to a self-relative word.",
+      "refs": [
+        "08C6F1",
+        "08C6F7",
+        "08C6FB",
+        "08C701",
+        "08C738",
+        "08C79E"
+      ]
+    },
+    {
+      "base": "Controller direct page",
+      "offset": "+$16",
+      "size": 1,
+      "meaning": "Group directory index doubled to select a bank-$08 base word.",
+      "refs": [
+        "08C717",
+        "08C71C",
+        "08C71E",
+        "079A79",
+        "079BA0",
+        "079CC6",
+        "079E14",
+        "07A221"
+      ]
+    },
+    {
+      "base": "Controller direct page",
+      "offset": "+$19",
+      "size": 1,
+      "meaning": "Third header byte, also copied to every updated record. An early return leaves it unchanged.",
+      "refs": [
+        "08C74E",
+        "08C762",
+        "08C764",
+        "079AE3",
+        "079C0A",
+        "079D27",
+        "079E75",
+        "079EDB",
+        "079EDD",
+        "07A28B"
+      ]
+    },
+    {
+      "base": "Absolute low WRAM",
+      "offset": "$0000",
+      "size": 2,
+      "meaning": "Remaining rows. The header supplies a byte and the service clears the high byte before looping.",
+      "refs": [
+        "08C746",
+        "08C749",
+        "08C7A9"
+      ]
+    },
+    {
+      "base": "Absolute low WRAM",
+      "offset": "$000C",
+      "size": 2,
+      "meaning": "Link-list byte cursor. It advances two bytes per row and is reinitialized for each group.",
+      "refs": [
+        "08C6EB",
+        "08C6EE",
+        "08C714",
+        "08C758",
+        "08C7A3",
+        "08C7A6"
+      ]
+    },
+    {
+      "base": "Absolute low WRAM",
+      "offset": "$000E",
+      "size": 2,
+      "meaning": "Initialization scratch only. The selector is masked to one byte before it selects a word.",
+      "refs": [
+        "08C70C",
+        "08C72C",
+        "08C72F"
+      ]
+    },
+    {
+      "base": "WRAM link list",
+      "offset": "$7F:BE00 + displacement",
+      "size": 2,
+      "meaning": "Little-endian low-RAM record address. The routine trusts the list without checking the target header.",
+      "refs": [
+        "08C758",
+        "08C75B",
+        "08C75F"
+      ]
+    },
+    {
+      "base": "Record at X",
+      "offset": "+$10",
+      "size": 1,
+      "meaning": "First row byte.",
+      "refs": [
+        "08C767",
+        "08C769"
+      ]
+    },
+    {
+      "base": "Record at X",
+      "offset": "+$11",
+      "size": 1,
+      "meaning": "Fourth row byte.",
+      "refs": [
+        "08C782",
+        "08C784"
+      ]
+    },
+    {
+      "base": "Record at X",
+      "offset": "+$12",
+      "size": 1,
+      "meaning": "Third row byte plus controller +$12, modulo 256.",
+      "refs": [
+        "08C779",
+        "08C77C",
+        "08C77E"
+      ]
+    },
+    {
+      "base": "Record at X",
+      "offset": "+$17",
+      "size": 1,
+      "meaning": "Second row byte, with $FF reserved to leave the prior value intact.",
+      "refs": [
+        "08C76F",
+        "08C771",
+        "08C775"
+      ]
+    },
+    {
+      "base": "Record at X",
+      "offset": "+$19",
+      "size": 1,
+      "meaning": "Common third header byte shared by every linked record in the group.",
+      "refs": [
+        "08C762",
+        "08C764"
+      ]
+    },
+    {
+      "base": "Record at X",
+      "offset": "+$1A",
+      "size": 2,
+      "meaning": "Little-endian row word at offset four.",
+      "refs": [
+        "08C791",
+        "08C797"
+      ]
+    },
+    {
+      "base": "Record at X",
+      "offset": "+$1C",
+      "size": 2,
+      "meaning": "Little-endian row word at offset six.",
+      "refs": [
+        "08C79A",
+        "08C7A0"
+      ]
+    },
+    {
+      "base": "Controller direct page",
+      "offset": "+$0B",
+      "size": 1,
+      "meaning": "Subtype used as an unscaled byte offset to select the role. It is distinct from the later action, phase and sequence selectors.",
+      "refs": [
+        "079329",
+        "07932B"
+      ]
+    },
+    {
+      "base": "Controller direct page",
+      "offset": "+$02",
+      "size": 1,
+      "meaning": "Role action. Some actions can share an initializer while selecting different sequences. Completion clears this byte.",
+      "refs": [
+        "07A278",
+        "07A27A",
+        "079AE7",
+        "079C0E",
+        "079D2D",
+        "079E7B",
+        "079EE3",
+        "07A28F"
+      ]
+    },
+    {
+      "base": "Controller direct page",
+      "offset": "+$03",
+      "size": 1,
+      "meaning": "Nested phase. The table branches use zero or two. The direct nonzero branches use a single increment at setup.",
+      "refs": [
+        "079AC3",
+        "079ACE",
+        "079EC4",
+        "079EC8",
+        "07A26A",
+        "07A26E"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$1F53",
+      "size": 1,
+      "meaning": "TSB sets the corresponding completion bit. In subtype order $02, $04, $06, $08 and $0C the masks are $04, $08, $01, $02 and $20.",
+      "refs": [
+        "079AF0",
+        "079C17",
+        "079D36",
+        "079E84",
+        "079EEC",
+        "07A298",
+        "079711",
+        "07971D",
+        "079720"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$1F54",
+      "size": 6,
+      "meaning": "Command bytes cleared on completion. Subtypes $02, $04, $06, $08 and $0C clear $1F56, $1F57, $1F54, $1F55 and $1F59 respectively. The intervening $1F58 uses another role.",
+      "refs": [
+        "079AEB",
+        "079C12",
+        "079D31",
+        "079E7F",
+        "079EE7",
+        "07A293",
+        "079716",
+        "079719"
+      ]
+    },
+    {
+      "base": "Bank $08",
+      "offset": "$85DF",
+      "size": 76,
+      "meaning": "Thirty-eight two-byte selector displacements from the common group-zero base. Selector $00 adds $004C, which places the first header immediately after this directory at $08:862B. Selectors through $25 are reviewed.",
+      "refs": [
+        "08C71E",
+        "08C734",
+        "08C736"
+      ]
+    },
+    {
+      "base": "Bank $08 group header",
+      "offset": "+$00",
+      "size": 3,
+      "meaning": "Duration byte, number of linked rows and comparison byte. For a positive duration and n linked rows, the next header starts at offset 3 + 8*n. A static walk of all 38 selectors found 95 headers. Counts 2, 4 and 5 occur 14, 40 and 41 times. Every final marker redirects to its own first header.",
+      "refs": [
+        "08C73C",
+        "08C743",
+        "08C74C",
+        "08C756"
+      ]
+    },
+    {
+      "base": "Bank $08 zero marker",
+      "offset": "+$02",
+      "size": 2,
+      "meaning": "A displacement from the address of this word. Zero selects the early exit. A nonzero value wraps modulo 65536 in the same bank. For selector $1A the word at $08:8F5F is $FFA8, which resolves to $08:8F07.",
+      "refs": [
+        "08C6FB",
+        "08C6FD",
+        "08C6FF"
+      ]
+    },
+    {
+      "base": "Bank $08 linked row",
+      "offset": "+$00",
+      "size": 8,
+      "meaning": "Four single bytes followed by two little-endian words. The second byte supports the preserve sentinel $FF. This sentinel occurs in 357 of the 393 examined rows.",
+      "refs": [
+        "08C767",
+        "08C76F",
+        "08C779",
+        "08C782",
+        "08C791",
+        "08C79A"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$1F65",
+      "size": 2,
+      "meaning": "Next free byte displacement in the shared address list. The builder checks its low byte against $40 and advances the word twice for each successful append.",
+      "refs": [
+        "08C7DE",
+        "08C7F3",
+        "08C7F6",
+        "08C841",
+        "08C844",
+        "08C85C"
+      ]
+    }
+  ],
+  "pointers": [
+    {
+      "at": "0885DD",
+      "target": "0885DF",
+      "use": "08C71E",
+      "width": 2,
+      "meaning": "Group zero contains the sole base word before the selector directory. The 38 following words are relative displacements rather than absolute addresses.",
+      "bank": "08"
+    },
+    {
+      "at": "079330",
+      "target": "079A68",
+      "use": "07932B",
+      "width": 2,
+      "meaning": "Subtype $02 role dispatch.",
+      "bank": "07"
+    },
+    {
+      "at": "079332",
+      "target": "079B8D",
+      "use": "07932B",
+      "width": 2,
+      "meaning": "Subtype $04 role dispatch.",
+      "bank": "07"
+    },
+    {
+      "at": "079334",
+      "target": "079CB5",
+      "use": "07932B",
+      "width": 2,
+      "meaning": "Subtype $06 role dispatch.",
+      "bank": "07"
+    },
+    {
+      "at": "079336",
+      "target": "079E01",
+      "use": "07932B",
+      "width": 2,
+      "meaning": "Subtype $08 role dispatch.",
+      "bank": "07"
+    },
+    {
+      "at": "07933A",
+      "target": "07A20E",
+      "use": "07932B",
+      "width": 2,
+      "meaning": "Subtype $0C role dispatch.",
+      "bank": "07"
+    },
+    {
+      "at": "079AC8",
+      "target": "079ACC",
+      "use": "079AC5",
+      "width": 2,
+      "meaning": "At phase zero initialize selector $18.",
+      "bank": "07"
+    },
+    {
+      "at": "079ACA",
+      "target": "079ADD",
+      "use": "079AC5",
+      "width": 2,
+      "meaning": "At phase two call the countdown service.",
+      "bank": "07"
+    },
+    {
+      "at": "079AD3",
+      "target": "08C861",
+      "use": "079AD2",
+      "width": 3,
+      "meaning": "Position existing linked records before the first countdown header.",
+      "bank": "08"
+    },
+    {
+      "at": "079AD9",
+      "target": "08C705",
+      "use": "079AD8",
+      "width": 3,
+      "meaning": "Initialize selector $18 for this action.",
+      "bank": "08"
+    },
+    {
+      "at": "079ADE",
+      "target": "08C6DB",
+      "use": "079ADD",
+      "width": 3,
+      "meaning": "Countdown for subtype $02 with the full-byte comparison.",
+      "bank": "08"
+    },
+    {
+      "at": "079BEF",
+      "target": "079BF3",
+      "use": "079BEC",
+      "width": 2,
+      "meaning": "At phase zero initialize selector $17.",
+      "bank": "07"
+    },
+    {
+      "at": "079BF1",
+      "target": "079C04",
+      "use": "079BEC",
+      "width": 2,
+      "meaning": "At phase two call the countdown service.",
+      "bank": "07"
+    },
+    {
+      "at": "079BFA",
+      "target": "08C861",
+      "use": "079BF9",
+      "width": 3,
+      "meaning": "Position existing linked records before the first countdown header.",
+      "bank": "08"
+    },
+    {
+      "at": "079C00",
+      "target": "08C705",
+      "use": "079BFF",
+      "width": 3,
+      "meaning": "Initialize selector $17 for this action.",
+      "bank": "08"
+    },
+    {
+      "at": "079C05",
+      "target": "08C6DB",
+      "use": "079C04",
+      "width": 3,
+      "meaning": "Countdown for subtype $04 with the full-byte comparison.",
+      "bank": "08"
+    },
+    {
+      "at": "079D14",
+      "target": "079D18",
+      "use": "079D11",
+      "width": 2,
+      "meaning": "At phase zero initialize selector $25.",
+      "bank": "07"
+    },
+    {
+      "at": "079D16",
+      "target": "079D23",
+      "use": "079D11",
+      "width": 2,
+      "meaning": "At phase two call the countdown service.",
+      "bank": "07"
+    },
+    {
+      "at": "079D1F",
+      "target": "08C705",
+      "use": "079D1E",
+      "width": 3,
+      "meaning": "Initialize selector $25 for this action.",
+      "bank": "08"
+    },
+    {
+      "at": "079D24",
+      "target": "08C6DB",
+      "use": "079D23",
+      "width": 3,
+      "meaning": "Countdown for subtype $06 with the full-byte comparison.",
+      "bank": "08"
+    },
+    {
+      "at": "079E62",
+      "target": "079E66",
+      "use": "079E5F",
+      "width": 2,
+      "meaning": "At phase zero initialize selector $23.",
+      "bank": "07"
+    },
+    {
+      "at": "079E64",
+      "target": "079E71",
+      "use": "079E5F",
+      "width": 2,
+      "meaning": "At phase two call the countdown service.",
+      "bank": "07"
+    },
+    {
+      "at": "079E6D",
+      "target": "08C705",
+      "use": "079E6C",
+      "width": 3,
+      "meaning": "Initialize selector $23 for this action.",
+      "bank": "08"
+    },
+    {
+      "at": "079E72",
+      "target": "08C6DB",
+      "use": "079E71",
+      "width": 3,
+      "meaning": "Countdown for subtype $08 with the full-byte comparison.",
+      "bank": "08"
+    },
+    {
+      "at": "079ECD",
+      "target": "08C861",
+      "use": "079ECC",
+      "width": 3,
+      "meaning": "Position existing linked records before the first countdown header.",
+      "bank": "08"
+    },
+    {
+      "at": "079ED3",
+      "target": "08C705",
+      "use": "079ED2",
+      "width": 3,
+      "meaning": "Initialize selector $1A for this action.",
+      "bank": "08"
+    },
+    {
+      "at": "079ED8",
+      "target": "08C6DB",
+      "use": "079ED7",
+      "width": 3,
+      "meaning": "Countdown for subtype $08 with the masked comparison.",
+      "bank": "08"
+    },
+    {
+      "at": "07A273",
+      "target": "08C861",
+      "use": "07A272",
+      "width": 3,
+      "meaning": "Position existing linked records before the first countdown header.",
+      "bank": "08"
+    },
+    {
+      "at": "07A281",
+      "target": "08C705",
+      "use": "07A280",
+      "width": 3,
+      "meaning": "Initialize selector $20 or $21 for this action.",
+      "bank": "08"
+    },
+    {
+      "at": "07A286",
+      "target": "08C6DB",
+      "use": "07A285",
+      "width": 3,
+      "meaning": "Countdown for subtype $0C with the full-byte comparison.",
+      "bank": "08"
+    },
+    {
+      "at": "079A6D",
+      "target": "079A73",
+      "use": "079A6A",
+      "width": 2,
+      "meaning": "Initialization for subtype $02.",
+      "bank": "07"
+    },
+    {
+      "at": "079A7E",
+      "target": "08C7B1",
+      "use": "079A7D",
+      "width": 3,
+      "meaning": "Set up links for subtype $02.",
+      "bank": "08"
+    },
+    {
+      "at": "079B92",
+      "target": "079B98",
+      "use": "079B8F",
+      "width": 2,
+      "meaning": "Initialization for subtype $04.",
+      "bank": "07"
+    },
+    {
+      "at": "079BA5",
+      "target": "08C7B1",
+      "use": "079BA4",
+      "width": 3,
+      "meaning": "Set up links for subtype $04.",
+      "bank": "08"
+    },
+    {
+      "at": "079CBA",
+      "target": "079CC0",
+      "use": "079CB7",
+      "width": 2,
+      "meaning": "Initialization for subtype $06.",
+      "bank": "07"
+    },
+    {
+      "at": "079CCB",
+      "target": "08C7B1",
+      "use": "079CCA",
+      "width": 3,
+      "meaning": "Set up links for subtype $06.",
+      "bank": "08"
+    },
+    {
+      "at": "079E06",
+      "target": "079E0C",
+      "use": "079E03",
+      "width": 2,
+      "meaning": "Initialization for subtype $08.",
+      "bank": "07"
+    },
+    {
+      "at": "079E19",
+      "target": "08C7B1",
+      "use": "079E18",
+      "width": 3,
+      "meaning": "Set up links for subtype $08.",
+      "bank": "08"
+    },
+    {
+      "at": "07A213",
+      "target": "07A219",
+      "use": "07A210",
+      "width": 2,
+      "meaning": "Initialization for subtype $0C.",
+      "bank": "07"
+    },
+    {
+      "at": "07A226",
+      "target": "08C7B1",
+      "use": "07A225",
+      "width": 3,
+      "meaning": "Set up links for subtype $0C.",
+      "bank": "08"
+    },
+    {
+      "at": "079ABA",
+      "target": "079AC3",
+      "use": "079A9D",
+      "width": 2,
+      "meaning": "Subtype $02 action $0C selects sequence $18.",
+      "bank": "07"
+    },
+    {
+      "at": "079BE1",
+      "target": "079BEA",
+      "use": "079BC4",
+      "width": 2,
+      "meaning": "Subtype $04 action $0C selects sequence $17.",
+      "bank": "07"
+    },
+    {
+      "at": "079D04",
+      "target": "079D0F",
+      "use": "079CEA",
+      "width": 2,
+      "meaning": "Subtype $06 action $0E selects sequence $25.",
+      "bank": "07"
+    },
+    {
+      "at": "079E52",
+      "target": "079E5D",
+      "use": "079E38",
+      "width": 2,
+      "meaning": "Subtype $08 action $0E selects sequence $23.",
+      "bank": "07"
+    },
+    {
+      "at": "079E54",
+      "target": "079EC4",
+      "use": "079E38",
+      "width": 2,
+      "meaning": "Subtype $08 action $10 selects sequence $1A.",
+      "bank": "07"
+    },
+    {
+      "at": "07A265",
+      "target": "07A26A",
+      "use": "07A245",
+      "width": 2,
+      "meaning": "Subtype $0C action $14 selects sequence $20.",
+      "bank": "07"
+    },
+    {
+      "at": "07A267",
+      "target": "07A26A",
+      "use": "07A245",
+      "width": 2,
+      "meaning": "Subtype $0C action $16 selects sequence $21.",
+      "bank": "07"
+    },
+    {
+      "at": "079D06",
+      "target": "079D90",
+      "use": "079CEA",
+      "width": 2,
+      "meaning": "Subtype $06 action $10 selects sequence $19.",
+      "bank": "07"
+    },
+    {
+      "at": "079D95",
+      "target": "079D99",
+      "use": "079D92",
+      "width": 2,
+      "meaning": "Initial partner action.",
+      "bank": "07"
+    },
+    {
+      "at": "079D97",
+      "target": "079D23",
+      "use": "079D92",
+      "width": 2,
+      "meaning": "Repeated partner action.",
+      "bank": "07"
+    },
+    {
+      "at": "079DA0",
+      "target": "08C861",
+      "use": "079D9F",
+      "width": 3,
+      "meaning": "Use positioning selector seven.",
+      "bank": "08"
+    },
+    {
+      "at": "079DA6",
+      "target": "08C705",
+      "use": "079DA5",
+      "width": 3,
+      "meaning": "Use countdown selector $19.",
+      "bank": "08"
+    },
+    {
+      "at": "079D0A",
+      "target": "079D54",
+      "use": "079CEA",
+      "width": 2,
+      "meaning": "Action $14 selects sequence $1C.",
+      "bank": "07"
+    },
+    {
+      "at": "079D0C",
+      "target": "079D54",
+      "use": "079CEA",
+      "width": 2,
+      "meaning": "Action $16 selects sequence $1E.",
+      "bank": "07"
+    },
+    {
+      "at": "079D59",
+      "target": "079D5D",
+      "use": "079D56",
+      "width": 2,
+      "meaning": "Shared setup.",
+      "bank": "07"
+    },
+    {
+      "at": "079D5B",
+      "target": "079D23",
+      "use": "079D56",
+      "width": 2,
+      "meaning": "Use full-byte equality.",
+      "bank": "07"
+    },
+    {
+      "at": "079D64",
+      "target": "08C861",
+      "use": "079D63",
+      "width": 3,
+      "meaning": "Position the group.",
+      "bank": "08"
+    },
+    {
+      "at": "079D72",
+      "target": "08C705",
+      "use": "079D71",
+      "width": 3,
+      "meaning": "Start repeating selector $1C or $1E.",
+      "bank": "08"
+    },
+    {
+      "at": "08C7EE",
+      "target": "00DA70",
+      "use": "08C7ED",
+      "width": 3,
+      "meaning": "Search the requested pool.",
+      "bank": "00"
+    },
+    {
+      "at": "08C858",
+      "target": "08C8D1",
+      "use": "08C857",
+      "width": 2,
+      "meaning": "Clear the partial group.",
+      "bank": "08"
+    }
+  ],
+  "gaps": [
+    "This is a static controller trace. No runtime observation establishes call cadence, actual record availability or how frequently each branch is taken.",
+    "For $1C the durations are 16, 16 and 1 with comparison bytes $80, $80 and $81. For $1E the durations are 16 and 16 with $80 and $81. These paths repeat every 33 and 32 update calls respectively if uninterrupted. A new role command or lifecycle change can replace the action. Local equality alone does not predict an encounter stall.",
+    "The update assumes a valid link list and a positive row count. The allocation rollback clears headers, and the update does not test their occupation. No observed header in the 38 selectors has count zero."
+  ]
+}

@@ -1,0 +1,954 @@
+{
+  "id": "x1-pool-f3cf-06",
+  "game": "X1",
+  "title": "Spark Mandrill thaw fragments and overlapping velocity lookups",
+  "summary": "X1 USA 1.0. No surveyed family 1 placement selects $06. Regular actor $31 reaches a one-shot burst through state four, action $0A and phase six. It attempts ordinals 15 down to 0, stopping on the first full-pool result. Phase eight starts even if no child fits. Using the documented $86 data bank, the Y offsets and 16 sequence selectors agree with MandrillShot.Fragment. Ordinals 4 through 7 read $FFFA at $86:DBE0, adding six pixels to X where the managed code adds ten. The remaining X groups match. The velocity operands index by byte displacement, not a word ordinal. Both masks span $00 through $3C in steps of four. The upper half of $86:DBFC,X reads from the next range at $86:DC1C, and the upper half of $86:DC1C,X crosses into adjacent bytes beginning at $86:DC3C. A static sweep of all 65536 initial seed words for two consecutive calls reached all 256 displacement pairs. Both managed speed formulas agree for 16384 seeds. Each of the other three combinations of component agreement also covers 16384 seeds. Seed $0020 gives two $20 displacements and native components 128 and 3597 versus managed 1088 and 2031 before horizontal sign and gravity. The child integrates immediately. Only odd frame XOR ordinal parity tests visibility and releases an out-of-bounds child.",
+  "sources": [
+    "docs/parity/native-code/x1/x1-spark-mandrill.md",
+    "docs/bosses/encounters/X1-SparkMandrill.md",
+    "docs/bosses/review/X1-SparkMandrill.md",
+    "XSharp.Bosses.X1/Mandrill.cs",
+    "XSharp.Bosses.X1/MandrillShot.cs",
+    "XSharp/Engine/RNG.cs"
+  ],
+  "blocks": [
+    {
+      "at": "80D35B",
+      "m": 8,
+      "x": 8,
+      "count": 12,
+      "role": "Ordinary pass over small effects",
+      "notes": {
+        "80D35D": "D starts at $1928.",
+        "80D365": "Skip free records.",
+        "80D369": "Reset the queue bit.",
+        "80D36D": "Double the byte selector for the 16-bit directory.",
+        "80D36F": "The $06 word is at $80:F3DB."
+      }
+    },
+    {
+      "at": "80D372",
+      "m": 8,
+      "x": 8,
+      "count": 7,
+      "role": "Advance through 31 records",
+      "notes": {
+        "80D375": "Stride $20.",
+        "80D378": "The exclusive limit is $1D08."
+      }
+    },
+    {
+      "at": "80D380",
+      "m": 8,
+      "x": 8,
+      "count": 14,
+      "role": "Restricted effect pass",
+      "notes": {
+        "80D38C": "New status-one fragments skip state processing here.",
+        "80D396": "Negative status reaches the same table."
+      }
+    },
+    {
+      "at": "80D39B",
+      "m": 8,
+      "x": 8,
+      "count": 10,
+      "role": "A queued record can be tested again during a restricted pass",
+      "notes": {
+        "80D39D": "Skip even the submission when the old high bit is clear.",
+        "80D39F": "Resubmit without advancing the trajectory."
+      }
+    },
+    {
+      "at": "8282D3",
+      "m": 8,
+      "x": 8,
+      "count": 13,
+      "role": "Allocation uses the first empty status word",
+      "notes": {
+        "8282D3": "Normalize both widths on entry. The loop calls again with a word accumulator.",
+        "8282D8": "Both status and the initialization byte must be zero.",
+        "8282DB": "A match carries X to the common success exit.",
+        "8282DF": "Next candidate is 32 bytes later.",
+        "8282EA": "On exhaustion A8 becomes one."
+      }
+    },
+    {
+      "at": "82833B",
+      "m": 16,
+      "x": 16,
+      "count": 2,
+      "role": "Success keeps the zero flag from the candidate test",
+      "notes": {
+        "82833B": "Return an 8-bit accumulator with the slot index still 16 bits wide."
+      }
+    },
+    {
+      "at": "80F475",
+      "m": 8,
+      "x": 8,
+      "count": 2,
+      "role": "Pool F3CF selector $06",
+      "notes": {
+        "80F475": "Long call to the assigned handler preserves this relay as the short return site.",
+        "80F479": "Return from the bank $80 dispatcher call."
+      }
+    },
+    {
+      "at": "80D556",
+      "m": 8,
+      "x": 8,
+      "count": 4,
+      "role": "Regular actor selector is in a different pool",
+      "notes": {
+        "80D556": "Spark Mandrill is actor $31 in the regular directory.",
+        "80D55A": "The word at $80:F955 points at the boss relay."
+      }
+    },
+    {
+      "at": "80FABC",
+      "m": 8,
+      "x": 8,
+      "count": 2,
+      "role": "Regular actor $31 relay",
+      "notes": {
+        "80FABC": "Enter the boss state machine."
+      }
+    },
+    {
+      "at": "889BE1",
+      "m": 8,
+      "x": 8,
+      "count": 2,
+      "role": "Boss state selector",
+      "notes": {
+        "889BE1": "State is a byte offset into the adjacent word directory.",
+        "889BE3": "Offset four selects combat."
+      }
+    },
+    {
+      "at": "889D6E",
+      "m": 8,
+      "x": 8,
+      "count": 6,
+      "role": "Dispatch the current combat action",
+      "notes": {
+        "889D76": "Load action offset.",
+        "889D78": "The sixth word enters the frozen action."
+      }
+    },
+    {
+      "at": "889DFA",
+      "m": 8,
+      "x": 8,
+      "count": 11,
+      "role": "Combat path that arms the frozen action",
+      "notes": {
+        "889DFD": "Compare the hit selector to $0E.",
+        "889E01": "Selector $17 also qualifies.",
+        "889E09": "Stay in the current phase on repeated matches.",
+        "889E0D": "Select the frozen action.",
+        "889E0F": "Reset its nested phase only on a new transition."
+      }
+    },
+    {
+      "at": "88A25E",
+      "m": 8,
+      "x": 8,
+      "count": 6,
+      "role": "Frozen action dispatch",
+      "notes": {
+        "88A266": "Load the local even phase.",
+        "88A268": "Phase six produces the dynamic $06 effects. Phase eight is the recovery timer."
+      }
+    },
+    {
+      "at": "88A2DF",
+      "m": 8,
+      "x": 8,
+      "count": 9,
+      "role": "A negative script marker triggers one burst",
+      "notes": {
+        "88A2DF": "Advance the script.",
+        "88A2E5": "No burst while the sign bit is clear.",
+        "88A2E9": "Advance before any allocation attempt.",
+        "88A2ED": "Set the following phase to 30 updates.",
+        "88A2EF": "Start with ordinal 15.",
+        "88A2F1": "The allocator sets both registers to 16 bits internally."
+      }
+    },
+    {
+      "at": "88A2F5",
+      "m": 8,
+      "x": 16,
+      "count": 9,
+      "role": "Stop on failure and initialize successful fragments",
+      "notes": {
+        "88A2F5": "No retry this burst if allocation fails.",
+        "88A2F7": "Claim the empty record.",
+        "88A2FC": "Write small effect selector $06.",
+        "88A303": "Only facing bit six is copied here.",
+        "88A307": "The descending loop index is the child ordinal."
+      }
+    },
+    {
+      "at": "88A30A",
+      "m": 8,
+      "x": 16,
+      "count": 7,
+      "role": "Copy only integer origins and continue down to zero",
+      "notes": {
+        "88A30E": "Copy the parent X word.",
+        "88A313": "Copy the parent Y word.",
+        "88A317": "First failure or 16 successes ends this loop."
+      }
+    },
+    {
+      "at": "88A319",
+      "m": 16,
+      "x": 16,
+      "count": 4,
+      "role": "Completion and partial bursts share an exit",
+      "notes": {
+        "88A319": "Restore byte widths.",
+        "88A31D": "Signal the control event after the last attempt."
+      }
+    },
+    {
+      "at": "88A322",
+      "m": 8,
+      "x": 8,
+      "count": 8,
+      "role": "Post-burst countdown",
+      "notes": {
+        "88A32A": "Decrement the 30-update timer.",
+        "88A32C": "Return while nonzero.",
+        "88A32E": "Clear the local latch on expiry.",
+        "88A330": "Continue recovery."
+      }
+    },
+    {
+      "at": "88A333",
+      "m": 8,
+      "x": 8,
+      "count": 1,
+      "role": "Recovery remains pending",
+      "notes": {
+        "88A333": "Wait for another update."
+      }
+    },
+    {
+      "at": "88E939",
+      "m": 8,
+      "x": 8,
+      "count": 15,
+      "role": "Initialize exactly once, then reuse the same motion path",
+      "notes": {
+        "88E93B": "A nonzero latch bypasses both random calls and all table setup.",
+        "88E93D": "Claim initialization before changing the child.",
+        "88E941": "Merge constant flags into the inherited bit.",
+        "88E947": "Set the script family byte.",
+        "88E949": "Reset queue class.",
+        "88E94D": "Ordinals 0 through 15 yield byte offsets 0, 4, 8, 12.",
+        "88E953": "Carry now holds ordinal bit six, clear for this producer."
+      }
+    },
+    {
+      "at": "88E954",
+      "m": 8,
+      "x": 8,
+      "count": 12,
+      "role": "Offset the copied origin in four groups",
+      "notes": {
+        "88E956": "Read signed horizontal word by byte displacement.",
+        "88E959": "The observed producer always takes the negation path.",
+        "88E962": "Net X adjustments are +21, +6, +9, +7.",
+        "88E964": "Use the same byte displacement for Y.",
+        "88E96A": "Y adjustments are -27, -27, -11, +16."
+      }
+    },
+    {
+      "at": "88E96C",
+      "m": 16,
+      "x": 8,
+      "count": 13,
+      "role": "Horizontal speed uses an unrestricted masked byte displacement",
+      "notes": {
+        "88E96C": "Draw from the shared seed.",
+        "88E970": "Use the low-byte mask directly, without another doubling.",
+        "88E979": "The fourth shift places ordinal bit three in carry.",
+        "88E97A": "Offsets $20..$3C overlap words starting at $86:DC1C.",
+        "88E97D": "Ordinals eight through fifteen keep the positive word.",
+        "88E983": "Store signed horizontal speed after optional negation."
+      }
+    },
+    {
+      "at": "88E985",
+      "m": 16,
+      "x": 8,
+      "count": 5,
+      "role": "The next random word can index past the nominal upward speed range",
+      "notes": {
+        "88E985": "Second independent call in sequence.",
+        "88E989": "Sixteen possible displacements, still in bytes.",
+        "88E98D": "At displacement $20 the first word comes from the selector bytes at $86:DC3C. At $3C it is $FFEF.",
+        "88E990": "Store the upward component before applying gravity."
+      }
+    },
+    {
+      "at": "88E992",
+      "m": 16,
+      "x": 8,
+      "count": 6,
+      "role": "Finish setup and fall directly into movement",
+      "notes": {
+        "88E996": "Subtract $30 from the upward speed each active update.",
+        "88E998": "Use the unscaled ordinal for the selector byte.",
+        "88E99D": "Start the sequence and continue into the first movement."
+      }
+    },
+    {
+      "at": "88E9A1",
+      "m": 8,
+      "x": 8,
+      "count": 9,
+      "role": "Motion precedes parity, visibility and removal",
+      "notes": {
+        "88E9A1": "Gravity and position update run even during initialization.",
+        "88E9A7": "Compare the frame byte with the ordinal.",
+        "88E9AB": "Equal parity skips both submission and retirement.",
+        "88E9AD": "Check the new origin and queue when in bounds.",
+        "88E9B3": "A zero result retires the child.",
+        "88E9B5": "A skipped parity never tests the stale visibility field."
+      }
+    },
+    {
+      "at": "88E9B6",
+      "m": 8,
+      "x": 8,
+      "count": 1,
+      "role": "Release tail",
+      "notes": {
+        "88E9B6": "Tail-call the common partial record reset."
+      }
+    },
+    {
+      "at": "849086",
+      "m": 16,
+      "x": 8,
+      "count": 13,
+      "role": "Random state and returned accumulator differ in the high byte",
+      "notes": {
+        "849086": "Preserve original widths.",
+        "84908E": "Triple the old seed modulo 65536.",
+        "849091": "Move the product low byte to B.",
+        "849094": "Commit the product high byte as the next seed high byte.",
+        "849098": "Add the previous seed low byte, discarding carry out.",
+        "84909B": "The new low byte supplies both masks on successive draws.",
+        "84909E": "Restore the caller status."
+      }
+    },
+    {
+      "at": "84909F",
+      "m": 16,
+      "x": 8,
+      "count": 1,
+      "role": "Return to a word accumulator here",
+      "notes": {
+        "84909F": "The retained B byte drops out under $003C."
+      }
+    },
+    {
+      "at": "8281E8",
+      "m": 8,
+      "x": 8,
+      "count": 10,
+      "role": "Subtract byte acceleration from the upward component",
+      "notes": {
+        "8281EE": "Ignore the neighboring high byte.",
+        "8281F1": "Compute acceleration minus old upward speed.",
+        "8281F7": "Negating the difference yields old speed minus acceleration.",
+        "8281F9": "Continue into shared position integration."
+      }
+    },
+    {
+      "at": "82820B",
+      "m": 16,
+      "x": 8,
+      "count": 5,
+      "role": "Horizontal fixed-point addition",
+      "notes": {
+        "82820D": "Load fractional X and the low integer byte.",
+        "82820F": "Add the signed velocity.",
+        "828211": "Write the low position word."
+      }
+    },
+    {
+      "at": "8280B4",
+      "m": 8,
+      "x": 8,
+      "count": 18,
+      "role": "Padded visibility test uses the integer origin",
+      "notes": {
+        "8280B9": "Subtract camera X.",
+        "8280C0": "Require unsigned (X - camera X + 32) below 320.",
+        "8280C8": "Subtract camera Y.",
+        "8280CF": "Require unsigned (Y - camera Y + 16) below 256.",
+        "8280D6": "Outside clears the result byte."
+      }
+    },
+    {
+      "at": "8280D9",
+      "m": 8,
+      "x": 8,
+      "count": 8,
+      "role": "Visible origin enters the selected queue",
+      "notes": {
+        "8280DD": "Set the visible result before queue dispatch.",
+        "8280E1": "The fragment initialized this class to zero.",
+        "8280E7": "Use an even byte offset into the near directory."
+      }
+    },
+    {
+      "at": "828398",
+      "m": 8,
+      "x": 8,
+      "count": 6,
+      "role": "Free the slot without clearing all payload bytes",
+      "notes": {
+        "82839A": "Clear both status and initialization latch.",
+        "82839C": "Clear remaining local state bytes.",
+        "82839E": "Clear visibility pair. Positions and velocities are left in the record."
+      }
+    },
+    {
+      "at": "828215",
+      "m": 8,
+      "x": 8,
+      "count": 20,
+      "role": "Propagate the X carry and update vertical position",
+      "notes": {
+        "828215": "Finish the signed horizontal addition before updating the other axis.",
+        "828225": "The stored vertical component is positive upward."
+      }
+    },
+    {
+      "at": "82823D",
+      "m": 8,
+      "x": 8,
+      "count": 1,
+      "role": "Return from motion",
+      "notes": {
+        "82823D": "Continue the parity test with caller widths restored."
+      }
+    }
+  ],
+  "fields": [
+    {
+      "base": "Small effect at D",
+      "offset": "+$07",
+      "size": 1,
+      "meaning": "Fractional Y remains in the position accumulator across the initial copy.",
+      "refs": [
+        "828223",
+        "828227"
+      ]
+    },
+    {
+      "base": "Small effect at D",
+      "offset": "+$00",
+      "size": 1,
+      "meaning": "Status becomes one on allocation. Restricted processing skips positive statuses.",
+      "refs": [
+        "88A2F7",
+        "80D363",
+        "80D388",
+        "82839A"
+      ]
+    },
+    {
+      "base": "Small effect at D",
+      "offset": "+$01",
+      "size": 1,
+      "meaning": "First-update latch. A nonzero value jumps directly to gravity.",
+      "refs": [
+        "88E939",
+        "88E93D",
+        "82839A"
+      ]
+    },
+    {
+      "base": "Small effect at D",
+      "offset": "+$04",
+      "size": 1,
+      "meaning": "Fractional X survives the integer copy. The signed velocity accumulates from this byte.",
+      "refs": [
+        "82820D",
+        "828211"
+      ]
+    },
+    {
+      "base": "Small effect at D",
+      "offset": "+$05",
+      "size": 2,
+      "meaning": "Copied integer X plus a group-specific displacement.",
+      "refs": [
+        "88A30E",
+        "88E960",
+        "88E962",
+        "8280B7"
+      ]
+    },
+    {
+      "base": "Small effect at D",
+      "offset": "+$08",
+      "size": 2,
+      "meaning": "Copied integer Y plus a group-specific displacement.",
+      "refs": [
+        "88A313",
+        "88E968",
+        "88E96A",
+        "8280C6"
+      ]
+    },
+    {
+      "base": "Small effect at D",
+      "offset": "+$0A",
+      "size": 1,
+      "meaning": "Pool-local selector $06. Distinct from parent phase six.",
+      "refs": [
+        "88A2FC",
+        "80D36B",
+        "80D392"
+      ]
+    },
+    {
+      "base": "Small effect at D",
+      "offset": "+$0B",
+      "size": 1,
+      "meaning": "Ordinal 15 through 0 selects position group, horizontal sign, sequence and frame parity.",
+      "refs": [
+        "88A307",
+        "88E94B",
+        "88E950",
+        "88E974",
+        "88E998",
+        "88E9A5"
+      ]
+    },
+    {
+      "base": "Small effect at D",
+      "offset": "+$0E",
+      "size": 1,
+      "meaning": "Queue result. The pass clears bit seven and the camera check stores zero or $81.",
+      "refs": [
+        "80D369",
+        "8280D6",
+        "8280DD",
+        "88E9B1"
+      ]
+    },
+    {
+      "base": "Small effect at D",
+      "offset": "+$11",
+      "size": 1,
+      "meaning": "Inherit the boss facing bit before OR-ing $2B. The offset sign uses the ordinal instead.",
+      "refs": [
+        "88A303",
+        "88E941"
+      ]
+    },
+    {
+      "base": "Small effect at D",
+      "offset": "+$12",
+      "size": 1,
+      "meaning": "Queue dispatch byte, initialized to class zero.",
+      "refs": [
+        "88E949",
+        "8280E1"
+      ]
+    },
+    {
+      "base": "Small effect at D",
+      "offset": "+$16",
+      "size": 1,
+      "meaning": "Script family byte set to $91 before the initial selector call.",
+      "refs": [
+        "88E947"
+      ]
+    },
+    {
+      "base": "Small effect at D",
+      "offset": "+$18",
+      "size": 1,
+      "meaning": "Cleared during initialization. The wider meaning is not needed here.",
+      "refs": [
+        "88E943"
+      ]
+    },
+    {
+      "base": "Small effect at D",
+      "offset": "+$1A",
+      "size": 2,
+      "meaning": "Signed horizontal velocity. Group sign comes from ordinal bit three.",
+      "refs": [
+        "88E983",
+        "82820F"
+      ]
+    },
+    {
+      "base": "Small effect at D",
+      "offset": "+$1C",
+      "size": 2,
+      "meaning": "Upward speed word. The final sampled word is $FFEF, meaning -17 before the first gravity step.",
+      "refs": [
+        "88E990",
+        "8281F1",
+        "8281F7"
+      ]
+    },
+    {
+      "base": "Small effect at D",
+      "offset": "+$1E",
+      "size": 1,
+      "meaning": "Per-update downward acceleration $30. Only the low byte participates.",
+      "refs": [
+        "88E996",
+        "8281EC"
+      ]
+    },
+    {
+      "base": "Regular actor $31 at D",
+      "offset": "+$01",
+      "size": 1,
+      "meaning": "Top-level state. Byte offset four selects combat.",
+      "refs": [
+        "889BE1"
+      ]
+    },
+    {
+      "base": "Regular actor $31 at D",
+      "offset": "+$02",
+      "size": 1,
+      "meaning": "Combat action. Offset $0A is the frozen action.",
+      "refs": [
+        "889D76",
+        "889E05",
+        "889E0D"
+      ]
+    },
+    {
+      "base": "Regular actor $31 at D",
+      "offset": "+$03",
+      "size": 1,
+      "meaning": "Nested phase byte. Six produces the burst, then eight performs recovery.",
+      "refs": [
+        "889E0F",
+        "88A266",
+        "88A2E9"
+      ]
+    },
+    {
+      "base": "Regular actor $31 at D",
+      "offset": "+$05",
+      "size": 2,
+      "meaning": "Integer X copied to each successful child before offsetting.",
+      "refs": [
+        "88A30C"
+      ]
+    },
+    {
+      "base": "Regular actor $31 at D",
+      "offset": "+$08",
+      "size": 2,
+      "meaning": "Integer Y copied to each successful child before offsetting.",
+      "refs": [
+        "88A311"
+      ]
+    },
+    {
+      "base": "Regular actor $31 at D",
+      "offset": "+$0F",
+      "size": 1,
+      "meaning": "Script sign bit opens the burst path.",
+      "refs": [
+        "88A2E3"
+      ]
+    },
+    {
+      "base": "Regular actor $31 at D",
+      "offset": "+$11",
+      "size": 1,
+      "meaning": "Low action flag bits are rewritten. Bit six is inherited by each child.",
+      "refs": [
+        "88A264",
+        "88A2FF",
+        "88A322",
+        "88A328"
+      ]
+    },
+    {
+      "base": "Regular actor $31 at D",
+      "offset": "+$34",
+      "size": 1,
+      "meaning": "Thirty-update recovery countdown starts before allocation.",
+      "refs": [
+        "88A2ED",
+        "88A32A"
+      ]
+    },
+    {
+      "base": "Regular actor $31 at D",
+      "offset": "+$36",
+      "size": 1,
+      "meaning": "Local latch cleared on recovery expiry.",
+      "refs": [
+        "88A32E"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "+$B9B",
+      "size": 1,
+      "meaning": "Parity source compared with each fragment ordinal after motion.",
+      "refs": [
+        "88E9A7"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "+$BA6",
+      "size": 2,
+      "meaning": "Shared random state. The two consecutive draws consume a single evolving seed.",
+      "refs": [
+        "849089",
+        "84908E",
+        "849094",
+        "849098",
+        "84909B"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "+$1E4D",
+      "size": 2,
+      "meaning": "Camera X for the integer visibility bounds.",
+      "refs": [
+        "8280B9"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "+$1E50",
+      "size": 2,
+      "meaning": "Camera Y for the integer visibility bounds.",
+      "refs": [
+        "8280C8"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "+$1F1D",
+      "size": 1,
+      "meaning": "Hit selector compared to $0E and $17 on the freeze transition path.",
+      "refs": [
+        "889DFA"
+      ]
+    }
+  ],
+  "pointers": [
+    {
+      "at": "80F3DB",
+      "width": 2,
+      "target": "80F475",
+      "use": "80D36F",
+      "meaning": "Little-endian bank $80 bridge address for this selector.",
+      "bank": "80"
+    },
+    {
+      "at": "80F476",
+      "width": 3,
+      "target": "88E939",
+      "use": "80F475",
+      "meaning": "Three-byte handler address, including its program bank."
+    },
+    {
+      "at": "80F955",
+      "width": 2,
+      "target": "80FABC",
+      "use": "80D55A",
+      "meaning": "Regular actor $31 in the $F8F3 directory.",
+      "bank": "80"
+    },
+    {
+      "at": "80FABD",
+      "width": 3,
+      "target": "889BE1",
+      "use": "80FABC",
+      "meaning": "Regular actor entry, distinct from the fragment entry."
+    },
+    {
+      "at": "889BEA",
+      "width": 2,
+      "target": "889D6E",
+      "use": "889BE3",
+      "meaning": "Combat state of the regular actor.",
+      "bank": "88"
+    },
+    {
+      "at": "889E36",
+      "width": 2,
+      "target": "88A25E",
+      "use": "889D78",
+      "meaning": "Action $0A controls the freeze and thaw.",
+      "bank": "88"
+    },
+    {
+      "at": "88A271",
+      "width": 2,
+      "target": "88A2DF",
+      "use": "88A268",
+      "meaning": "Phase six checks for the release cue.",
+      "bank": "88"
+    },
+    {
+      "at": "88A273",
+      "width": 2,
+      "target": "88A322",
+      "use": "88A268",
+      "meaning": "Phase eight counts down after the allocation loop.",
+      "bank": "88"
+    },
+    {
+      "at": "80D3A0",
+      "width": 3,
+      "target": "8280B4",
+      "use": "80D39F",
+      "meaning": "Queue a previously visible child."
+    },
+    {
+      "at": "88A2E0",
+      "width": 3,
+      "target": "848EEA",
+      "use": "88A2DF",
+      "meaning": "Advance the script before checking the release marker."
+    },
+    {
+      "at": "88A2F2",
+      "width": 3,
+      "target": "8282D3",
+      "use": "88A2F1",
+      "meaning": "Allocate one 32-byte small effect."
+    },
+    {
+      "at": "88A31E",
+      "width": 3,
+      "target": "8088A2",
+      "use": "88A31D",
+      "meaning": "Post-burst request, including exhaustion."
+    },
+    {
+      "at": "88A331",
+      "width": 2,
+      "target": "88A362",
+      "use": "88A330",
+      "meaning": "Transfer to recovery after the countdown.",
+      "bank": "88"
+    },
+    {
+      "at": "88E957",
+      "width": 2,
+      "target": "86DBDC",
+      "use": "88E956",
+      "meaning": "Signed X offsets, sampled every fourth byte.",
+      "bank": "86"
+    },
+    {
+      "at": "88E965",
+      "width": 2,
+      "target": "86DBEC",
+      "use": "88E964",
+      "meaning": "Signed Y offsets use the same group.",
+      "bank": "86"
+    },
+    {
+      "at": "88E97B",
+      "width": 2,
+      "target": "86DBFC",
+      "use": "88E97A",
+      "meaning": "Horizontal speed base extends into the upward range.",
+      "bank": "86"
+    },
+    {
+      "at": "88E98E",
+      "width": 2,
+      "target": "86DC1C",
+      "use": "88E98D",
+      "meaning": "Upward speed base extends into adjacent selector and configuration bytes.",
+      "bank": "86"
+    },
+    {
+      "at": "88E99B",
+      "width": 2,
+      "target": "86DC3C",
+      "use": "88E99A",
+      "meaning": "One selector byte per ordinal.",
+      "bank": "86"
+    },
+    {
+      "at": "88E96D",
+      "width": 3,
+      "target": "849086",
+      "use": "88E96C",
+      "meaning": "First random draw."
+    },
+    {
+      "at": "88E986",
+      "width": 3,
+      "target": "849086",
+      "use": "88E985",
+      "meaning": "Second random draw."
+    },
+    {
+      "at": "88E99E",
+      "width": 3,
+      "target": "848F07",
+      "use": "88E99D",
+      "meaning": "Initialize the selected sequence."
+    },
+    {
+      "at": "88E9A2",
+      "width": 3,
+      "target": "8281E8",
+      "use": "88E9A1",
+      "meaning": "Integrate after applying acceleration."
+    },
+    {
+      "at": "88E9AE",
+      "width": 3,
+      "target": "8280B4",
+      "use": "88E9AD",
+      "meaning": "Test padded visibility on odd parity only."
+    },
+    {
+      "at": "88E9B7",
+      "width": 3,
+      "target": "828398",
+      "use": "88E9B6",
+      "meaning": "Release an out-of-bounds fragment."
+    },
+    {
+      "at": "8280EA",
+      "width": 2,
+      "target": "82810B",
+      "use": "8280E7",
+      "meaning": "Class zero is the initial queue choice.",
+      "bank": "82"
+    }
+  ],
+  "gaps": [
+    "The seed sweep compares arithmetic over possible inputs. It does not measure live seed frequencies, global draw ordering or timing. The $86 data bank follows the local X1 mapping. The handler does not set DBR itself.",
+    "The child receives integer origins. Fractional bytes and other payload bytes can survive a prior release. No trace establishes their values or the number of simultaneous free slots.",
+    "The original test uses a padded integer camera rectangle. AdvanceIce calls the managed camera bounding box. Exact equivalence of that box, frame parity and restricted passes still requires runtime comparison."
+  ]
+}

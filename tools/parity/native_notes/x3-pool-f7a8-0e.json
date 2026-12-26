@@ -1,0 +1,1328 @@
+{
+  "id": "x3-pool-f7a8-0e",
+  "game": "X3",
+  "title": "Ordinary Tornado Fang allocation, movement and contact",
+  "summary": "X3 USA SHA-1 B226F7EC59283B05C1E276E2F433893F45027CAC. Selection $10 indexes the ordinary player weapon table to obtain Tornado Fang $0E. The pool has no direct stage-placement family. Its allocator scans nine slots, while pairing reads bit 6 of only two peers in the first three and never tests their IDs. The first shot has eight movement updates, the paired actors have eighteen, and both enter acceleration on update 60. The terrain comparison uses the same negative word in both directions after integration. From rest the first leftward displacement is -32 subpixels, then stored VX becomes -768 or -1024. The next displacement is -800 or -1056. The rightward branch retains +32 then +64. During drilling, fifteen phase-six movement steps alternate with fourteen phase-eight reload steps. The sixteenth phase-six check starts acceleration on update 30. These ordinary cases match X3TornadoFangControl and its focused test expectations.",
+  "sources": [
+    "EnemyExtractor/RomImage.cs",
+    "MegaEDXCore/MegaEDX/MMXCore.cs",
+    "docs/parity/x3-tornado-fang/README.md",
+    "docs/parity/x3-tornado-fang/source.json",
+    "XSharp/Engine/Players/X3TornadoFangControl.cs",
+    "XSharp/Engine/NativeTornadoFang.cs",
+    "XSharp.Tests/X3TornadoFangTests.cs"
+  ],
+  "blocks": [
+    {
+      "at": "80DB9F",
+      "m": 8,
+      "x": 8,
+      "role": "Establish the player weapon slot layout.",
+      "notes": {
+        "80DBA1": "First slot is $10D8.",
+        "80DBA4": "D selects the current slot.",
+        "80DBA5": "Force byte A and indexes.",
+        "80DBA9": "Skip a zero active byte.",
+        "80DBAB": "Enter the regular update pass.",
+        "80DBB1": "A nonzero loop flag diverts the continuation.",
+        "80DBB6": "Advance by $40.",
+        "80DBB9": "The $1318 exclusive limit gives nine physical slots."
+      },
+      "count": 16
+    },
+    {
+      "at": "80DBEF",
+      "m": 8,
+      "x": 8,
+      "role": "Resolve the ordinary weapon ID.",
+      "notes": {
+        "80DBF3": "Save the previous integer X word.",
+        "80DBF7": "Save the previous integer Y word.",
+        "80DBF9": "Narrow A to a byte. The alternate entry also joins here.",
+        "80DBFD": "Clear bit 7 of the previous status.",
+        "80DBFF": "Read the weapon selector.",
+        "80DC03": "Jump through the bank $80 program table using the doubled selector."
+      },
+      "count": 12
+    },
+    {
+      "at": "80F83A",
+      "m": 8,
+      "x": 8,
+      "role": "Bridge the indexed short call to the controller.",
+      "notes": {
+        "80F83A": "The long operand resolves to $01:A9F6.",
+        "80F83E": "Return to the slot loop after the controller returns long."
+      },
+      "count": 2
+    },
+    {
+      "at": "01A9F6",
+      "m": 8,
+      "x": 8,
+      "role": "Select a stage using an unscaled byte offset.",
+      "notes": {
+        "01A9F6": "Read +$01 with byte X.",
+        "01A9F8": "Six words at $01:A9FB..AA06. There is no local bounds check."
+      },
+      "count": 2
+    },
+    {
+      "at": "01AAB6",
+      "m": 8,
+      "x": 8,
+      "role": "Select one of five movement substates.",
+      "notes": {
+        "01AAB6": "Load the secondary byte.",
+        "01AAB8": "Indirect jump through five consecutive program-bank words."
+      },
+      "count": 2
+    },
+    {
+      "at": "01AA07",
+      "m": 8,
+      "x": 8,
+      "role": "Initialize and distinguish a copied volley child.",
+      "notes": {
+        "01AA09": "Set stage two. The code clears +$03, assuming +$02 is already zero.",
+        "01AA13": "Start the contact budget at seven.",
+        "01AA1B": "Clear the contact interval.",
+        "01AA22": "Copy player flags with bits 1 and 2 set.",
+        "01AA28": "Parameter $81 bypasses origin setup, admission and child creation.",
+        "01AA2A": "Project the launch origin.",
+        "01AA2E": "Recompute the parameter from counts and marker bits.",
+        "01AA33": "A nonzero result requests the second slot.",
+        "01AA37": "A first shot marks its own active byte with bit 6."
+      },
+      "count": 24
+    },
+    {
+      "at": "01AA3B",
+      "m": 8,
+      "x": 8,
+      "role": "Request an additional actor for a split volley.",
+      "notes": {
+        "01AA3B": "The caller ignores returned carry, keeping this shot if the extra allocation fails."
+      },
+      "count": 1
+    },
+    {
+      "at": "01AA7F",
+      "m": 8,
+      "x": 8,
+      "role": "Copy the volley peer without recursing.",
+      "notes": {
+        "01AA84": "Scan for a free player weapon record.",
+        "01AA88": "A failed search skips all writes.",
+        "01AA8A": "Increment the player weapon count only after success.",
+        "01AA8F": "Activate with byte one, without setting the marker.",
+        "01AA94": "Copy the current weapon selector.",
+        "01AA99": "Set parameter $81 to suppress further creation and invert vertical rows.",
+        "01AAA1": "Clear the main stage.",
+        "01AAA8": "Copy integer X.",
+        "01AAAD": "Copy integer Y. No fractional bytes are written.",
+        "01AAB0": "Restore the calling widths."
+      },
+      "count": 21
+    },
+    {
+      "at": "01AAB1",
+      "m": 8,
+      "x": 8,
+      "role": "Signal successful allocation.",
+      "notes": {
+        "01AAB1": "Return carry clear."
+      },
+      "count": 2
+    },
+    {
+      "at": "01AAB3",
+      "m": 8,
+      "x": 16,
+      "role": "Restore flags after allocation failure.",
+      "notes": {
+        "01AAB3": "The scan returned byte A and word indexes."
+      },
+      "count": 1
+    },
+    {
+      "at": "01AAB4",
+      "m": 8,
+      "x": 8,
+      "role": "Signal failed allocation.",
+      "notes": {
+        "01AAB4": "Return carry set with the original widths."
+      },
+      "count": 2
+    },
+    {
+      "at": "02D8C4",
+      "m": 8,
+      "x": 16,
+      "role": "Compare the allocation range with the smaller admission scan.",
+      "notes": {
+        "02D8C6": "Scan records beginning at $10D8.",
+        "02D8CC": "A zero first word selects success.",
+        "02D8D0": "Stride $40.",
+        "02D8D4": "All nine physical slots are eligible.",
+        "02D8DB": "A failed search returns one and Z clear."
+      },
+      "count": 13
+    },
+    {
+      "at": "02D8C1",
+      "m": 16,
+      "x": 16,
+      "role": "Keep the free address in X.",
+      "notes": {
+        "02D8C1": "Set M and Z, retaining word X."
+      },
+      "count": 2
+    },
+    {
+      "at": "01AB54",
+      "m": 8,
+      "x": 8,
+      "role": "Select two comparison slots using the current direct page.",
+      "notes": {
+        "01AB57": "Read the existing weapon count.",
+        "01AB5C": "Skip the marker scan if bit 7 of the byte difference count minus three is clear. For ordinary counts 3..9 this forces a first-shot parameter.",
+        "01AB64": "D=$1158 selects slots zero and one.",
+        "01AB69": "D=$1118 selects slots zero and two.",
+        "01AB6B": "Any other D selects slots one and two."
+      },
+      "count": 14
+    },
+    {
+      "at": "01AB73",
+      "m": 16,
+      "x": 16,
+      "role": "Exclude the second slot.",
+      "notes": {
+        "01AB76": "Compare the first and third slots."
+      },
+      "count": 3
+    },
+    {
+      "at": "01AB7B",
+      "m": 16,
+      "x": 16,
+      "role": "Exclude the third slot.",
+      "notes": {
+        "01AB7E": "Compare the first and second slots."
+      },
+      "count": 2
+    },
+    {
+      "at": "01AB81",
+      "m": 16,
+      "x": 16,
+      "role": "Test only the two selected marker bits.",
+      "notes": {
+        "01AB83": "Read the active byte at $10D8 plus X.",
+        "01AB88": "Bit 6 alone is sufficient. There is no comparison against ID $0E.",
+        "01AB8A": "Read the second active byte at $10D8 plus Y.",
+        "01AB91": "Without a marker or when count skips the tests, set parameter zero. The count shortcut enters with byte indexes.",
+        "01AB93": "Restore saved widths."
+      },
+      "count": 9
+    },
+    {
+      "at": "01AB94",
+      "m": 8,
+      "x": 8,
+      "role": "Return without a paired shot.",
+      "notes": {
+        "01AB94": "The caller reads +$0B."
+      },
+      "count": 1
+    },
+    {
+      "at": "01AB95",
+      "m": 8,
+      "x": 16,
+      "role": "Record a paired request.",
+      "notes": {
+        "01AB97": "Set parameter one when a marker is present.",
+        "01AB99": "Restore status."
+      },
+      "count": 3
+    },
+    {
+      "at": "01AB9A",
+      "m": 8,
+      "x": 8,
+      "role": "Return to the allocation decision.",
+      "notes": {
+        "01AB9A": "The caller tests the nonzero parameter."
+      },
+      "count": 1
+    },
+    {
+      "at": "01AB9B",
+      "m": 8,
+      "x": 8,
+      "role": "Index and apply a five-byte motion row.",
+      "notes": {
+        "01ABA2": "Multiply +$03 by five with byte arithmetic.",
+        "01ABAC": "Use the low two parameter bits as a directory index.",
+        "01ABAF": "Read a relative byte offset, not a banked pointer.",
+        "01ABB3": "Add the row displacement modulo 256.",
+        "01ABB9": "Read the signed horizontal word after the duration.",
+        "01ABBC": "Negate according to facing bit 6.",
+        "01ABC0": "Store the adjusted horizontal velocity.",
+        "01ABC2": "Read the vertical component.",
+        "01ABC5": "Word BIT at +$0A tests parameter bit 7 through N.",
+        "01ABC9": "Negate Y for the mirrored child.",
+        "01ABD1": "Load the duration after writing both velocities.",
+        "01ABD4": "A zero duration skips timer reload even though both velocities were written.",
+        "01ABD8": "A live row returns carry clear."
+      },
+      "count": 31
+    },
+    {
+      "at": "01ABDA",
+      "m": 8,
+      "x": 8,
+      "role": "Report a zero-duration sentinel.",
+      "notes": {
+        "01ABDA": "Carry set ends this motion sequence."
+      },
+      "count": 2
+    },
+    {
+      "at": "01AAC5",
+      "m": 8,
+      "x": 8,
+      "role": "Check the contact counter before integrating.",
+      "notes": {
+        "01AAC7": "If nonzero after decrement, run the common row step.",
+        "01AAC9": "At zero, enter acceleration setup directly."
+      },
+      "count": 3
+    },
+    {
+      "at": "01AACB",
+      "m": 8,
+      "x": 8,
+      "role": "Restart the contact motion sequence.",
+      "notes": {
+        "01AACD": "Decrement offset eight twice to six.",
+        "01AACF": "Reset the row index.",
+        "01AAD1": "Load the first contact row. Fall through without decrementing +$30 on this path."
+      },
+      "count": 4
+    },
+    {
+      "at": "01AAD4",
+      "m": 8,
+      "x": 8,
+      "role": "Advance the current row and act on expiration.",
+      "notes": {
+        "01AAD4": "Decrement the overall timer even on a contact row.",
+        "01AAD6": "Integrate once before testing the row.",
+        "01AADC": "A remaining count skips the row switch.",
+        "01AADE": "Advance the row index.",
+        "01AAE0": "Load the next pair and inspect carry.",
+        "01AAE3": "Carry clear keeps the current offset.",
+        "01AAE7": "A sentinel advances zero to two or six to eight.",
+        "01AAEB": "Select script zero.",
+        "01AAEF": "Jump to the marker and visibility checks."
+      },
+      "count": 12
+    },
+    {
+      "at": "01AAF1",
+      "m": 8,
+      "x": 8,
+      "role": "Wait for overall expiry, then prepare acceleration.",
+      "notes": {
+        "01AAF3": "Nonzero remaining time skips both movement and acceleration setup.",
+        "01AAF7": "Select secondary offset four.",
+        "01AAFB": "Apply the facing adjustment to $20.",
+        "01AAFF": "Keep the low byte for the signed horizontal acceleration operand.",
+        "01AB01": "Zero the vertical adjustment.",
+        "01AB09": "Finish clearing both velocities.",
+        "01AB0D": "Select script one.",
+        "01AB13": "Issue request $44.",
+        "01AB17": "No integration occurs on this transition."
+      },
+      "count": 17
+    },
+    {
+      "at": "01AA3E",
+      "m": 8,
+      "x": 8,
+      "role": "Seed two independent timers and choose a signed terrain word.",
+      "notes": {
+        "01AA40": "Initialize marker lifetime to 60 updates.",
+        "01AA44": "Initialize the overall motion timer independently to 60.",
+        "01AA46": "Load the first row based on the resulting parameter.",
+        "01AA4F": "Select script $0D.",
+        "01AA57": "Probe the environment after clearing +$29 and +$2A.",
+        "01AA5D": "Code $0D selects the alternate terrain word.",
+        "01AA61": "Code $0E selects the same alternate.",
+        "01AA65": "All other results load -768."
+      },
+      "count": 19
+    },
+    {
+      "at": "01AA6A",
+      "m": 8,
+      "x": 8,
+      "role": "Handle the two alternate results.",
+      "notes": {
+        "01AA6C": "Use -1024 in 8.8 units."
+      },
+      "count": 2
+    },
+    {
+      "at": "01AA6F",
+      "m": 16,
+      "x": 8,
+      "role": "Install the negative comparison word and submit.",
+      "notes": {
+        "01AA6F": "Store the same negative value for either facing.",
+        "01AA74": "Record low word $BA32.",
+        "01AA79": "Record low word $E5A5.",
+        "01AA7B": "Submit the initial position with A still wide."
+      },
+      "count": 6
+    },
+    {
+      "at": "01AB19",
+      "m": 8,
+      "x": 8,
+      "role": "Integrate before applying the clear-facing branch.",
+      "notes": {
+        "01AB1B": "Apply signed adjustments then integrate. The helper restores word A.",
+        "01AB1F": "Word BIT sets V from bit 6 of +$11.",
+        "01AB25": "Set N from the wrapped 16-bit subtraction of VX from the terrain word.",
+        "01AB27": "With facing clear, keep VX when N is clear.",
+        "01AB29": "When N is set, overwrite the stored VX after the position change."
+      },
+      "count": 9
+    },
+    {
+      "at": "01AB2D",
+      "m": 16,
+      "x": 8,
+      "role": "Invert the N test for the set-facing branch.",
+      "notes": {
+        "01AB31": "Keep the integrated VX if N is set.",
+        "01AB33": "Otherwise replace VX with the same negative terrain word."
+      },
+      "count": 4
+    },
+    {
+      "at": "01AB35",
+      "m": 16,
+      "x": 8,
+      "role": "Age the marker before testing previous submission status.",
+      "notes": {
+        "01AB35": "All paths restore byte A. Waiting paths may already have byte A.",
+        "01AB39": "Do not underflow a zero marker lifetime.",
+        "01AB41": "Clear bit 6 only on the nonzero-to-zero transition.",
+        "01AB43": "Test the surviving bits of the previous submission byte.",
+        "01AB49": "A zero schedules stage ten. Actual clearing waits for the next dispatch."
+      },
+      "count": 12
+    },
+    {
+      "at": "01AB4C",
+      "m": 8,
+      "x": 8,
+      "role": "Process a surviving actor after movement.",
+      "notes": {
+        "01AB4C": "Advance the script.",
+        "01AB50": "Submit the current position."
+      },
+      "count": 2
+    },
+    {
+      "at": "01AC1D",
+      "m": 8,
+      "x": 8,
+      "role": "Consume one contact for either damage response stage.",
+      "notes": {
+        "01AC1F": "Six nonterminal contacts are available from an initial count of seven.",
+        "01AC23": "At zero schedule stage ten.",
+        "01AC25": "Run the final response service before the later cleanup."
+      },
+      "count": 5
+    },
+    {
+      "at": "01AC29",
+      "m": 8,
+      "x": 8,
+      "role": "Start contact movement in the same update.",
+      "notes": {
+        "01AC2B": "The 16-count interval decrements only at offset six.",
+        "01AC2F": "Use parameter two for the contact rows.",
+        "01AC33": "Restore active stage two.",
+        "01AC37": "Select offset six.",
+        "01AC3B": "Load row zero.",
+        "01AC40": "Select script two.",
+        "01AC44": "Attempt a small effect.",
+        "01AC47": "Re-enter the substate dispatcher immediately."
+      },
+      "count": 14
+    },
+    {
+      "at": "01ABDC",
+      "m": 8,
+      "x": 8,
+      "role": "Emit contact debris only if a small record is available.",
+      "notes": {
+        "01ABE1": "Allocate from the separate $1818 pool.",
+        "01ABE5": "Failure skips all child writes and the final request. It reaches PLP with byte A.",
+        "01ABEE": "Set effect ID $10.",
+        "01ABF3": "Use parameter $0B.",
+        "01ABF8": "Invert bit 6 of the copied flags.",
+        "01AC0C": "Use contact X from +$33.",
+        "01AC11": "Use contact Y from +$35.",
+        "01AC17": "Issue request $45 only after allocation.",
+        "01AC1B": "Restore status on both paths."
+      },
+      "count": 26
+    },
+    {
+      "at": "01AC1C",
+      "m": 8,
+      "x": 8,
+      "role": "Return from the debris attempt.",
+      "notes": {
+        "01AC1C": "The caller proceeds to movement on either result."
+      },
+      "count": 1
+    },
+    {
+      "at": "01AC4A",
+      "m": 8,
+      "x": 8,
+      "role": "Convert a reflected shot to an arc.",
+      "notes": {
+        "01AC4C": "Return to active stage two.",
+        "01AC50": "Use the same offset four as the accelerated shot.",
+        "01AC56": "Select script three.",
+        "01AC5A": "Clear the horizontal adjustment.",
+        "01AC5E": "Set the vertical adjustment to 16.",
+        "01AC65": "Recover the prior sign from bit 14 after shifting.",
+        "01AC6D": "Store a signed horizontal half rounded down.",
+        "01AC72": "Set VY to +768, positive upward.",
+        "01AC76": "Run offset four immediately, including its ordinary terrain comparison."
+      },
+      "count": 21
+    },
+    {
+      "at": "01AC79",
+      "m": 8,
+      "x": 8,
+      "role": "Release a scheduled shot.",
+      "notes": {
+        "01AC79": "Clear the variant.",
+        "01AC7B": "Decrement the byte count.",
+        "01AC7E": "Clear the slot through the shared helper."
+      },
+      "count": 3
+    },
+    {
+      "at": "02D933",
+      "m": 8,
+      "x": 8,
+      "role": "Describe the partial slot clear.",
+      "notes": {
+        "02D935": "Clear active and stage.",
+        "02D937": "Clear substate and row.",
+        "02D939": "Clear submission flags.",
+        "02D93B": "Clear the word at +$2C. Other payload bytes can survive."
+      },
+      "count": 7
+    },
+    {
+      "at": "018CA4",
+      "m": 16,
+      "x": 8,
+      "role": "Resolve the facing sign with word BIT.",
+      "notes": {
+        "018CA4": "Save status. The acceleration caller arrives in byte mode while the row loader arrives in word mode.",
+        "018CA7": "Read bit 6 of +$11 through V.",
+        "018CA9": "Clear V leaves the component unchanged.",
+        "018CAE": "Set V negates the word modulo 65536.",
+        "018CAF": "Restore caller widths."
+      },
+      "count": 7
+    },
+    {
+      "at": "018CB0",
+      "m": 16,
+      "x": 8,
+      "role": "Return the negated component.",
+      "notes": {
+        "018CB0": "Only the low byte is consumed for acceleration."
+      },
+      "count": 1
+    },
+    {
+      "at": "018CB1",
+      "m": 16,
+      "x": 8,
+      "role": "Restore status on a clear facing bit.",
+      "notes": {
+        "018CB1": "No negation takes place."
+      },
+      "count": 1
+    },
+    {
+      "at": "018CB2",
+      "m": 16,
+      "x": 8,
+      "role": "Return the unchanged component.",
+      "notes": {
+        "018CB2": "The row caller consumes the whole word."
+      },
+      "count": 1
+    },
+    {
+      "at": "02D7C2",
+      "m": 16,
+      "x": 8,
+      "role": "Subtract the two signed adjustment bytes before motion.",
+      "notes": {
+        "02D7C8": "Keep only +$1E.",
+        "02D7D0": "Sign-extend the low byte.",
+        "02D7D9": "Negating adjustment minus VY gives VY minus adjustment.",
+        "02D7DE": "Mask the second word to +$1F.",
+        "02D7EF": "Apply the same subtraction to VX.",
+        "02D7F1": "Join the integrator after its status push."
+      },
+      "count": 23
+    },
+    {
+      "at": "02D78E",
+      "m": 8,
+      "x": 8,
+      "role": "Integrate 8.8 velocities into 24-bit positions.",
+      "notes": {
+        "02D78E": "Regular movement enters in byte mode and pushes status.",
+        "02D78F": "Acceleration enters here in word mode with status already saved.",
+        "02D793": "Add VX starting at the fractional X byte.",
+        "02D7A0": "Include sign extension and carry in X high.",
+        "02D7A9": "Subtract VY from Y, so positive means upward.",
+        "02D7BB": "Complete the signed subtraction into Y high.",
+        "02D7C0": "Restore status, preserving the caller-specific accumulator width."
+      },
+      "count": 26
+    },
+    {
+      "at": "02D7C1",
+      "m": 16,
+      "x": 8,
+      "role": "Return after integrating.",
+      "notes": {
+        "02D7C1": "The acceleration case returns with word A, the row case with byte A."
+      },
+      "count": 1
+    },
+    {
+      "at": "04A450",
+      "m": 8,
+      "x": 16,
+      "role": "Check a player firing caller after the allocator succeeds.",
+      "notes": {
+        "04A450": "The preceding $02:D8C4 scan returned a free address in word X. Resolve the selected weapon.",
+        "04A453": "Reject a zero result before activation.",
+        "04A456": "Store the returned selector plus one for a later lookup.",
+        "04A459": "Call the firing setup service."
+      },
+      "count": 5
+    },
+    {
+      "at": "04A474",
+      "m": 8,
+      "x": 16,
+      "role": "Activate the regular slot and initialize its parameter.",
+      "notes": {
+        "04A474": "Increment the player count at D+$35.",
+        "04A476": "Activate the allocated slot.",
+        "04A485": "Begin with word Y zero.",
+        "04A48A": "A nonzero selection skips the default buster subtype.",
+        "04A48F": "For selection $10, initialize +$0B to zero."
+      },
+      "count": 13
+    },
+    {
+      "at": "04A4CA",
+      "m": 8,
+      "x": 16,
+      "role": "Observe the initial fire-kind gate for selection $10.",
+      "notes": {
+        "04A4CC": "Kind zero reaches the directory setup.",
+        "04A4D0": "Kind one does as well.",
+        "04A4DC": "For other kinds, selection $10 returns zero here."
+      },
+      "count": 21
+    },
+    {
+      "at": "04A4F7",
+      "m": 8,
+      "x": 16,
+      "role": "Resolve the ordinary firing selection through the shared directory.",
+      "notes": {
+        "04A4F7": "Retain the available slot in Y across lookup.",
+        "04A50A": "Seed the preliminary ID.",
+        "04A523": "A selected weapon continues to the override path.",
+        "04A52F": "Call the shared energy and table-offset service unless bypassed.",
+        "04A532": "Carry set skips the selected-weapon write.",
+        "04A53C": "Halve the selection byte.",
+        "04A53E": "Add the directory offset from absolute scratch.",
+        "04A542": "For selection $10 and offset zero, $06:B393 contains $0E.",
+        "04A545": "Negative directory entries bypass the store.",
+        "04A547": "Install $0E in the allocated weapon record.",
+        "04A552": "Return the slot address in X."
+      },
+      "count": 47
+    }
+  ],
+  "fields": [
+    {
+      "base": "Weapon D",
+      "offset": "+$00",
+      "size": 1,
+      "meaning": "Bit 6 marks the first shot while its lifetime remains positive. A copied peer starts at one.",
+      "refs": [
+        "80DBA7",
+        "01AA37",
+        "01AA8F",
+        "01AB41"
+      ]
+    },
+    {
+      "base": "Weapon D",
+      "offset": "+$01",
+      "size": 1,
+      "meaning": "Even stage offset. Both six and eight enter the same contact handler. Ten retires.",
+      "refs": [
+        "01A9F6",
+        "01AA09",
+        "01AC33",
+        "01AB49"
+      ]
+    },
+    {
+      "base": "Weapon D",
+      "offset": "+$02",
+      "size": 1,
+      "meaning": "Even substate offset. Rows, wait, acceleration and two contact phases occupy zero through eight.",
+      "refs": [
+        "01AAB6",
+        "01AAE7",
+        "01AAF7",
+        "01AC37",
+        "01AC50"
+      ]
+    },
+    {
+      "base": "Weapon D",
+      "offset": "+$03",
+      "size": 1,
+      "meaning": "Row number times five, reset at launch and on every contact restart.",
+      "refs": [
+        "01AA0B",
+        "01AB9D",
+        "01AADE",
+        "01AACF"
+      ]
+    },
+    {
+      "base": "Weapon D",
+      "offset": "+$0A",
+      "size": 1,
+      "meaning": "Ordinary ID $0E local to the player weapon directory.",
+      "refs": [
+        "80DBFF",
+        "01AA92",
+        "01AA94"
+      ]
+    },
+    {
+      "base": "Weapon D",
+      "offset": "+$0B",
+      "size": 1,
+      "meaning": "Zero is single, one is split, $81 is the mirrored peer, two is the contact path. The two low bits index a byte directory.",
+      "refs": [
+        "01AA24",
+        "01AA99",
+        "01AB97",
+        "01ABAC",
+        "01AC2F"
+      ]
+    },
+    {
+      "base": "Weapon D",
+      "offset": "+$0E",
+      "size": 1,
+      "meaning": "Previous status after bit 7 was cleared by dispatch. Zero schedules deferred cleanup.",
+      "refs": [
+        "80DBFD",
+        "01AB43",
+        "01AB49"
+      ]
+    },
+    {
+      "base": "Weapon D",
+      "offset": "+$11",
+      "size": 1,
+      "meaning": "Player flags OR six. Bit 6 is read through V of word BIT at +$10.",
+      "refs": [
+        "01AA22",
+        "018CA7",
+        "01AB1F"
+      ]
+    },
+    {
+      "base": "Weapon D",
+      "offset": "+$1A",
+      "size": 2,
+      "meaning": "Signed horizontal velocity in 8.8 units. The terrain comparison follows movement.",
+      "refs": [
+        "01ABC0",
+        "02D7EF",
+        "02D793",
+        "01AB29",
+        "01AB33"
+      ]
+    },
+    {
+      "base": "Weapon D",
+      "offset": "+$1C",
+      "size": 2,
+      "meaning": "Signed vertical velocity in 8.8 units. Reflection starts at +768 before the first subtraction of 16.",
+      "refs": [
+        "01ABCD",
+        "01AC72",
+        "02D7D9",
+        "02D7A9"
+      ]
+    },
+    {
+      "base": "Weapon D",
+      "offset": "+$1E",
+      "size": 1,
+      "meaning": "Signed amount subtracted from VY. Zero for ordinary acceleration and 16 for the arc.",
+      "refs": [
+        "01AB01",
+        "01AC5E",
+        "02D7C6"
+      ]
+    },
+    {
+      "base": "Weapon D",
+      "offset": "+$1F",
+      "size": 1,
+      "meaning": "Signed amount subtracted from VX. Facing chooses +32 or -32. Reflection clears it.",
+      "refs": [
+        "01AAFF",
+        "01AC5A",
+        "02D7DC"
+      ]
+    },
+    {
+      "base": "Weapon D",
+      "offset": "+$27",
+      "size": 1,
+      "meaning": "Contact budget. The seventh stage-six or stage-eight dispatch schedules removal.",
+      "refs": [
+        "01AA13",
+        "01AC1D",
+        "01AC23"
+      ]
+    },
+    {
+      "base": "Weapon D",
+      "offset": "+$30",
+      "size": 1,
+      "meaning": "Contact countdown. Starts at sixteen and skips the decrement on offset-eight reloads.",
+      "refs": [
+        "01AA1B",
+        "01AC2B",
+        "01AAC5",
+        "01AACB"
+      ]
+    },
+    {
+      "base": "Weapon D",
+      "offset": "+$33",
+      "size": 4,
+      "meaning": "Two adjacent contact words supply X and Y to the small effect.",
+      "refs": [
+        "01AC0A",
+        "01AC0F"
+      ]
+    },
+    {
+      "base": "Weapon D",
+      "offset": "+$37",
+      "size": 1,
+      "meaning": "Total launch timer. Rows and the wait decrement it, so a single shot waits 52 updates and the split path waits 42 before the acceleration transition.",
+      "refs": [
+        "01AA44",
+        "01AAD4",
+        "01AAF1"
+      ]
+    },
+    {
+      "base": "Weapon D",
+      "offset": "+$3A",
+      "size": 1,
+      "meaning": "Marker lifetime. The nonzero-to-zero transition clears active bit 6.",
+      "refs": [
+        "01AA40",
+        "01AB37",
+        "01AB3B",
+        "01AB41"
+      ]
+    },
+    {
+      "base": "Weapon D",
+      "offset": "+$3B",
+      "size": 1,
+      "meaning": "Duration of the current live row. The sentinel never writes it.",
+      "refs": [
+        "01ABD6",
+        "01AADA"
+      ]
+    },
+    {
+      "base": "Weapon D",
+      "offset": "+$3E",
+      "size": 2,
+      "meaning": "Signed terrain comparison word -768 or -1024 for both facings.",
+      "refs": [
+        "01AA6F",
+        "01AB23",
+        "01AB2D"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$0A0D",
+      "size": 1,
+      "meaning": "Player weapon count, tested before pairing. A successful peer increments it. Stage ten decrements it.",
+      "refs": [
+        "01AB57",
+        "01AA8A",
+        "01AC7B"
+      ]
+    },
+    {
+      "base": "Data bank $06",
+      "offset": "$BA36",
+      "size": 3,
+      "meaning": "Relative byte offsets $03, $0E and $1E lead to $BA39, $BA44 and $BA54. The mask also admits three, which reads the first duration as an offset. No normal producer of that value is identified.",
+      "refs": [
+        "01ABAC",
+        "01ABAF",
+        "01ABB3"
+      ]
+    },
+    {
+      "base": "Data bank $06",
+      "offset": "$BA36+offset+5*i",
+      "size": 5,
+      "meaning": "Duration, signed VX, signed VY. Rows run 4+4, 4+6+8 or 2 ticks. A sentinel has zero duration yet its following words are read, overlapping adjacent data.",
+      "refs": [
+        "01ABB9",
+        "01ABC2",
+        "01ABD1"
+      ]
+    },
+    {
+      "base": "Data bank $06",
+      "offset": "$B38B+(selection>>1)+offset",
+      "size": 1,
+      "meaning": "One ID byte. Selection $10 resolves to $0E with offset zero or $17 with offset $0B. Only the ordinary path is covered here.",
+      "refs": [
+        "04A53C",
+        "04A53E",
+        "04A542",
+        "04A547"
+      ]
+    }
+  ],
+  "pointers": [
+    {
+      "at": "80F7C4",
+      "width": 2,
+      "bank": "80",
+      "target": "80F83A",
+      "use": "80DC03",
+      "meaning": "Selector $0E doubles to $1C, indexing the program-bank word at $F7A8+$1C."
+    },
+    {
+      "at": "01A9FB",
+      "width": 2,
+      "bank": "01",
+      "target": "01AA07",
+      "use": "01A9F8",
+      "meaning": "Stage zero initializes the ordinary shot."
+    },
+    {
+      "at": "01A9FD",
+      "width": 2,
+      "bank": "01",
+      "target": "01AAB6",
+      "use": "01A9F8",
+      "meaning": "Stage two selects a movement substate."
+    },
+    {
+      "at": "01A9FF",
+      "width": 2,
+      "bank": "01",
+      "target": "01AC4A",
+      "use": "01A9F8",
+      "meaning": "Stage four starts the reflected arc."
+    },
+    {
+      "at": "01AA01",
+      "width": 2,
+      "bank": "01",
+      "target": "01AC1D",
+      "use": "01A9F8",
+      "meaning": "Stage six shares this routine with stage eight."
+    },
+    {
+      "at": "01AA03",
+      "width": 2,
+      "bank": "01",
+      "target": "01AC1D",
+      "use": "01A9F8",
+      "meaning": "Stage eight shares this routine with stage six."
+    },
+    {
+      "at": "01AA05",
+      "width": 2,
+      "bank": "01",
+      "target": "01AC79",
+      "use": "01A9F8",
+      "meaning": "Stage ten decrements the active weapon count and releases the record."
+    },
+    {
+      "at": "01AABB",
+      "width": 2,
+      "bank": "01",
+      "target": "01AAD4",
+      "use": "01AAB8",
+      "meaning": "Offset zero integrates the programmed movement."
+    },
+    {
+      "at": "01AABD",
+      "width": 2,
+      "bank": "01",
+      "target": "01AAF1",
+      "use": "01AAB8",
+      "meaning": "Offset two waits for the acceleration phase."
+    },
+    {
+      "at": "01AABF",
+      "width": 2,
+      "bank": "01",
+      "target": "01AB19",
+      "use": "01AAB8",
+      "meaning": "Offset four applies acceleration."
+    },
+    {
+      "at": "01AAC1",
+      "width": 2,
+      "bank": "01",
+      "target": "01AAC5",
+      "use": "01AAB8",
+      "meaning": "Offset six decrements the contact timer before a row update."
+    },
+    {
+      "at": "01AAC3",
+      "width": 2,
+      "bank": "01",
+      "target": "01AACB",
+      "use": "01AAB8",
+      "meaning": "Offset eight restarts the contact rows without decrementing that timer."
+    },
+    {
+      "at": "80DBAC",
+      "width": 2,
+      "bank": "80",
+      "target": "80DBEF",
+      "use": "80DBAB",
+      "meaning": "Enter the regular update pass."
+    },
+    {
+      "at": "80F83B",
+      "width": 3,
+      "bank": "01",
+      "target": "01A9F6",
+      "use": "80F83A",
+      "meaning": "The long operand resolves to $01:A9F6."
+    },
+    {
+      "at": "01AA2B",
+      "width": 3,
+      "bank": "01",
+      "target": "018B99",
+      "use": "01AA2A",
+      "meaning": "Project the launch origin."
+    },
+    {
+      "at": "01AA2F",
+      "width": 2,
+      "bank": "01",
+      "target": "01AB54",
+      "use": "01AA2E",
+      "meaning": "Recompute the parameter from counts and marker bits."
+    },
+    {
+      "at": "01AA3C",
+      "width": 2,
+      "bank": "01",
+      "target": "01AA7F",
+      "use": "01AA3B",
+      "meaning": "The caller ignores returned carry, keeping this shot if the extra allocation fails."
+    },
+    {
+      "at": "01AA85",
+      "width": 3,
+      "bank": "02",
+      "target": "02D8C4",
+      "use": "01AA84",
+      "meaning": "Scan for a free player weapon record."
+    },
+    {
+      "at": "01ABBD",
+      "width": 3,
+      "bank": "01",
+      "target": "018CA4",
+      "use": "01ABBC",
+      "meaning": "Negate according to facing bit 6."
+    },
+    {
+      "at": "01AAD2",
+      "width": 2,
+      "bank": "01",
+      "target": "01AB9B",
+      "use": "01AAD1",
+      "meaning": "Load the first contact row. Fall through without decrementing +$30 on this path."
+    },
+    {
+      "at": "01AAD7",
+      "width": 3,
+      "bank": "02",
+      "target": "02D78E",
+      "use": "01AAD6",
+      "meaning": "Integrate once before testing the row."
+    },
+    {
+      "at": "01AAE1",
+      "width": 2,
+      "bank": "01",
+      "target": "01AB9B",
+      "use": "01AAE0",
+      "meaning": "Load the next pair and inspect carry."
+    },
+    {
+      "at": "01AAEC",
+      "width": 3,
+      "bank": "04",
+      "target": "04B967",
+      "use": "01AAEB",
+      "meaning": "Select script zero."
+    },
+    {
+      "at": "01AAFC",
+      "width": 3,
+      "bank": "01",
+      "target": "018CA4",
+      "use": "01AAFB",
+      "meaning": "Apply the facing adjustment to $20."
+    },
+    {
+      "at": "01AB0E",
+      "width": 3,
+      "bank": "04",
+      "target": "04B967",
+      "use": "01AB0D",
+      "meaning": "Select script one."
+    },
+    {
+      "at": "01AB14",
+      "width": 3,
+      "bank": "01",
+      "target": "01802B",
+      "use": "01AB13",
+      "meaning": "Issue request $44."
+    },
+    {
+      "at": "01AA47",
+      "width": 2,
+      "bank": "01",
+      "target": "01AB9B",
+      "use": "01AA46",
+      "meaning": "Load the first row based on the resulting parameter."
+    },
+    {
+      "at": "01AA50",
+      "width": 3,
+      "bank": "04",
+      "target": "04B967",
+      "use": "01AA4F",
+      "meaning": "Select script $0D."
+    },
+    {
+      "at": "01AA58",
+      "width": 3,
+      "bank": "04",
+      "target": "04BE4F",
+      "use": "01AA57",
+      "meaning": "Probe the environment after clearing +$29 and +$2A."
+    },
+    {
+      "at": "01AA7C",
+      "width": 3,
+      "bank": "02",
+      "target": "02D636",
+      "use": "01AA7B",
+      "meaning": "Submit the initial position with A still wide."
+    },
+    {
+      "at": "01AB1C",
+      "width": 3,
+      "bank": "02",
+      "target": "02D7C2",
+      "use": "01AB1B",
+      "meaning": "Apply signed adjustments then integrate. The helper restores word A."
+    },
+    {
+      "at": "01AB4D",
+      "width": 3,
+      "bank": "04",
+      "target": "04B94A",
+      "use": "01AB4C",
+      "meaning": "Advance the script."
+    },
+    {
+      "at": "01AB51",
+      "width": 3,
+      "bank": "02",
+      "target": "02D636",
+      "use": "01AB50",
+      "meaning": "Submit the current position."
+    },
+    {
+      "at": "01AC26",
+      "width": 3,
+      "bank": "04",
+      "target": "04D6E0",
+      "use": "01AC25",
+      "meaning": "Run the final response service before the later cleanup."
+    },
+    {
+      "at": "01AC3C",
+      "width": 2,
+      "bank": "01",
+      "target": "01AB9B",
+      "use": "01AC3B",
+      "meaning": "Load row zero."
+    },
+    {
+      "at": "01AC41",
+      "width": 3,
+      "bank": "04",
+      "target": "04B967",
+      "use": "01AC40",
+      "meaning": "Select script two."
+    },
+    {
+      "at": "01AC45",
+      "width": 2,
+      "bank": "01",
+      "target": "01ABDC",
+      "use": "01AC44",
+      "meaning": "Attempt a small effect."
+    },
+    {
+      "at": "01AC48",
+      "width": 2,
+      "bank": "01",
+      "target": "01AAB6",
+      "use": "01AC47",
+      "meaning": "Re-enter the substate dispatcher immediately."
+    },
+    {
+      "at": "01ABE2",
+      "width": 3,
+      "bank": "02",
+      "target": "02D859",
+      "use": "01ABE1",
+      "meaning": "Allocate from the separate $1818 pool."
+    },
+    {
+      "at": "01AC18",
+      "width": 3,
+      "bank": "01",
+      "target": "01802B",
+      "use": "01AC17",
+      "meaning": "Issue request $45 only after allocation."
+    },
+    {
+      "at": "01AC57",
+      "width": 3,
+      "bank": "04",
+      "target": "04B967",
+      "use": "01AC56",
+      "meaning": "Select script three."
+    },
+    {
+      "at": "01AC77",
+      "width": 2,
+      "bank": "01",
+      "target": "01AAB6",
+      "use": "01AC76",
+      "meaning": "Run offset four immediately, including its ordinary terrain comparison."
+    },
+    {
+      "at": "01AC7F",
+      "width": 3,
+      "bank": "02",
+      "target": "02D933",
+      "use": "01AC7E",
+      "meaning": "Clear the slot through the shared helper."
+    },
+    {
+      "at": "04A451",
+      "width": 2,
+      "bank": "04",
+      "target": "04A4CA",
+      "use": "04A450",
+      "meaning": "The preceding $02:D8C4 scan returned a free address in word X. Resolve the selected weapon."
+    },
+    {
+      "at": "04A45A",
+      "width": 2,
+      "bank": "04",
+      "target": "04B829",
+      "use": "04A459",
+      "meaning": "Call the firing setup service."
+    },
+    {
+      "at": "04A530",
+      "width": 2,
+      "bank": "04",
+      "target": "04A55A",
+      "use": "04A52F",
+      "meaning": "Call the shared energy and table-offset service unless bypassed."
+    }
+  ],
+  "gaps": [
+    "A reflected actor re-enters the ordinary comparison at $01:AB1F. In X3TornadoFangControl.Accelerate the reflected case skips that comparison. If bit 6 is clear, terrain is $FD00 and the halved VX is -256, native code integrates -256 and stores -768, while the host retains -256. The native arithmetic half also rounds odd negative inputs down, whereas C# division truncates toward zero. Which such inputs reach reflection from individual receivers is unverified.",
+    "NativeTornadoFang.cs uses a typed active list. Native marker checks are address-specific and the extra allocation can fail after a split variant is already selected. Mixed-slot occupancy and update ordering require runtime comparison.",
+    "DBR $06 for the motion and ID tables follows the project profile and matching local data. This trace does not establish every receiver transition, the charged controller or runtime parity."
+  ]
+}

@@ -1,0 +1,2718 @@
+{
+  "id": "x1-actor-65",
+  "game": "X1",
+  "title": "Sigma encounter and handoffs in stage $0C",
+  "summary": "X1 USA 1.0 has one type 3 $65 record in stage $0C, at $85:A576 in block $04 of the stream $85:A56D (pointer $85:82DA). It is index 1 in the stage type 3 list, parameter zero, upper X flags zero, (128,176). The catalog and BaseEngine map it to Sigma. The same direct page orchestrates a paired introduction with $26, two combat phases separated by three $43 effect handshakes and two $6B actors, then sets fortress progress to four. The two health fills both reach 32. JediSigma.cs has a deterministic opening approach but a fixed trigger delay, simpler attack selection and empty firing and wall handlers. Reproducing timing requires the external handshakes. This is a static trace of the local revision.",
+  "sources": [
+    "EnemyExtractor/RomImage.cs",
+    "MegaEDXCore/MegaEDX/MMXCore.cs",
+    "docs/bosses/X1.md",
+    "XSharp/Engine/BaseEngine.cs",
+    "XSharp/Engine/Entities/Enemies/Bosses/Sigma/JediSigma.cs",
+    "docs/parity/native-code/x1/x1-stage-route.md"
+  ],
+  "gaps": [
+    "The static placement gives no runtime activation frame, random distribution or live slot order. The linked actors are identified by selector and observed communication only.",
+    "The setup latch commits before both $6B allocations succeed. A missing request channel could hold the later wait. Its reachability with the actual pool occupancy needs a trace.",
+    "The full damage tables, terrain services and subsequent outer stage transition remain outside this analysis."
+  ],
+  "blocks": [
+    {
+      "at": "80D500",
+      "count": 14,
+      "m": 8,
+      "x": 8,
+      "role": "Establish the regular actor context.",
+      "notes": {
+        "80D505": "Use D for the current slot and enter M8 X8.",
+        "80D512": "Advance $40 until $1228 exclusive."
+      }
+    },
+    {
+      "at": "80D51D",
+      "count": 9,
+      "m": 8,
+      "x": 8,
+      "role": "The reduced actor pass selected at $80:D267 when $1F15 is nonzero.",
+      "notes": {
+        "80D529": "Only negative slots dispatch here.",
+        "80D52B": "Skip the coordinate save."
+      }
+    },
+    {
+      "at": "80D546",
+      "count": 12,
+      "m": 8,
+      "x": 8,
+      "role": "Prepare the regular actor and index the type 3 word table.",
+      "notes": {
+        "80D54A": "Save integer X and then Y.",
+        "80D554": "Clear activity bit 7.",
+        "80D558": "Double the ID byte to $CA."
+      }
+    },
+    {
+      "at": "80FBC0",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Call the stage $0C encounter.",
+      "notes": {
+        "80FBC0": "The actor direct page survives the long call.",
+        "80FBC4": "Return to the actor loop."
+      }
+    },
+    {
+      "at": "88C3B2",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Dispatch the encounter lifecycle.",
+      "notes": {
+        "88C3B4": "Ten local word targets use the even +$01 offset directly."
+      }
+    },
+    {
+      "at": "88C3CB",
+      "count": 18,
+      "m": 8,
+      "x": 8,
+      "role": "Wait for player Y below 192.",
+      "notes": {
+        "88C3D5": "Unsigned Y of at least 192 skips the trigger.",
+        "88C3DB": "Save player state and enter $18 unless already locked.",
+        "88C3E1": "Clear words at $1E6E and $1E68.",
+        "88C3F1": "Raise $1F49.",
+        "88C3F4": "Clear health on both paths."
+      }
+    },
+    {
+      "at": "88C3F7",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Select preparation step.",
+      "notes": {
+        "88C3F9": "Four local words follow."
+      }
+    },
+    {
+      "at": "88C404",
+      "count": 10,
+      "m": 8,
+      "x": 8,
+      "role": "Wait for camera Y zero.",
+      "notes": {
+        "88C40B": "Test the full word.",
+        "88C40F": "Arm 30 visits.",
+        "88C415": "Release the trigger latch."
+      }
+    },
+    {
+      "at": "88C419",
+      "count": 9,
+      "m": 8,
+      "x": 8,
+      "role": "Issue the first request after 30 decrements.",
+      "notes": {
+        "88C41F": "Pass zero to $848000.",
+        "88C425": "Arm sixteen."
+      }
+    },
+    {
+      "at": "88C42C",
+      "count": 11,
+      "m": 8,
+      "x": 8,
+      "role": "Issue the second request.",
+      "notes": {
+        "88C432": "Pass one.",
+        "88C438": "Arm sixty.",
+        "88C442": "After restoring saved state force player state $3A."
+      }
+    },
+    {
+      "at": "88C447",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Count down and request an effect.",
+      "notes": {
+        "88C44B": "$8282D3 scans $20-byte slots in [$1928,$1D08), returning X16 with Z set on success."
+      }
+    },
+    {
+      "at": "88C44F",
+      "count": 24,
+      "m": 8,
+      "x": 16,
+      "role": "Create effect $3E and establish reciprocal links.",
+      "notes": {
+        "88C44F": "A full pool takes the retry path.",
+        "88C459": "Save the child slot.",
+        "88C45E": "Give the child the root D.",
+        "88C469": "Root position is (208,-32).",
+        "88C46D": "$82827D initializes flags and clears motion.",
+        "88C47D": "Enter phase four."
+      }
+    },
+    {
+      "at": "88C488",
+      "count": 2,
+      "m": 8,
+      "x": 16,
+      "role": "Retry next visit.",
+      "notes": {
+        "88C488": "A failed attempt restores the expired timer to one."
+      }
+    },
+    {
+      "at": "88C48B",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Dispatch linked entrance.",
+      "notes": {
+        "88C48D": "The table uses +$02."
+      }
+    },
+    {
+      "at": "88C498",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Request an actor slot.",
+      "notes": {
+        "88C498": "$828321 scans $40-byte slots from $0E68 to $1228 exclusive and returns X16."
+      }
+    },
+    {
+      "at": "88C49C",
+      "count": 22,
+      "m": 8,
+      "x": 16,
+      "role": "Place the linked actor.",
+      "notes": {
+        "88C49C": "Failure leaves the state ready to retry.",
+        "88C4A3": "Select ID $26.",
+        "88C4B4": "Save its slot after placing it at (192,-1).",
+        "88C4BB": "Copy root Y=-18 into +$35.",
+        "88C4C0": "$F000 means down 16 pixels.",
+        "88C4C8": "Start both counters at twelve."
+      }
+    },
+    {
+      "at": "88C4CF",
+      "count": 24,
+      "m": 8,
+      "x": 8,
+      "role": "Rewind before each shorter descent.",
+      "notes": {
+        "88C4D1": "Use motion path while steps remain.",
+        "88C4D6": "Finish after the run of one.",
+        "88C4EC": "Subtract sixteen times the new run length from Y.",
+        "88C4F4": "Write child Y seventeen lower."
+      }
+    },
+    {
+      "at": "88C4FD",
+      "count": 14,
+      "m": 8,
+      "x": 8,
+      "role": "Post the first request.",
+      "notes": {
+        "88C517": "Five scratch bytes at $0000,$0002,$0004,$0006,$0008 hold $80,$50,$58,$30,$12.",
+        "88C51A": "Dispatch via $83F74A."
+      }
+    },
+    {
+      "at": "88C522",
+      "count": 10,
+      "m": 8,
+      "x": 8,
+      "role": "Move the pair down.",
+      "notes": {
+        "88C524": "Subtract signed velocity from Y.",
+        "88C532": "Update child integer Y. Over 78 movement calls and twelve end checks the pair finishes at Y=174 and 191."
+      }
+    },
+    {
+      "at": "88C53B",
+      "count": 11,
+      "m": 8,
+      "x": 8,
+      "role": "Wait for bit 7 to clear.",
+      "notes": {
+        "88C53E": "Negative $1F2C holds.",
+        "88C542": "Prepare fourteen moves.",
+        "88C549": "New velocity is up sixteen."
+      }
+    },
+    {
+      "at": "88C555",
+      "count": 10,
+      "m": 8,
+      "x": 8,
+      "role": "Withdraw the root alone.",
+      "notes": {
+        "88C555": "Integrate before decrementing.",
+        "88C565": "Signal $26 by writing one.",
+        "88C568": "Clear player state through $849FFE."
+      }
+    },
+    {
+      "at": "88C570",
+      "count": 12,
+      "m": 8,
+      "x": 8,
+      "role": "Wait for $26 completion.",
+      "notes": {
+        "88C573": "$82:D0DF clears the shared latch before freeing the child.",
+        "88C57D": "Force player state $3A.",
+        "88C583": "Wait 120 visits."
+      }
+    },
+    {
+      "at": "88C58C",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Select solo entrance step.",
+      "notes": {
+        "88C58E": "Seven local words follow."
+      }
+    },
+    {
+      "at": "88C59F",
+      "count": 11,
+      "m": 8,
+      "x": 8,
+      "role": "Count 120 visits.",
+      "notes": {
+        "88C5A7": "Increment $1F08 before $80B087.",
+        "88C5B0": "Arm another twenty."
+      }
+    },
+    {
+      "at": "88C5B9",
+      "count": 15,
+      "m": 8,
+      "x": 8,
+      "role": "Prepare solo descent.",
+      "notes": {
+        "88C5C6": "Reset Y=-18.",
+        "88C5CD": "Set velocity -16.",
+        "88C5D5": "Reset both counters to twelve."
+      }
+    },
+    {
+      "at": "88C5D8",
+      "count": 20,
+      "m": 8,
+      "x": 8,
+      "role": "Repeat the shrinking runs.",
+      "notes": {
+        "88C5DA": "Follow motion path if active.",
+        "88C5F5": "Subtract sixteen times the next length, now without the paired Y write."
+      }
+    },
+    {
+      "at": "88C5FD",
+      "count": 14,
+      "m": 8,
+      "x": 8,
+      "role": "Send the second request.",
+      "notes": {
+        "88C613": "Final argument changes to $13."
+      }
+    },
+    {
+      "at": "88C622",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Take one solo step.",
+      "notes": {
+        "88C624": "Use the shared vertical integrator."
+      }
+    },
+    {
+      "at": "88C62C",
+      "count": 14,
+      "m": 8,
+      "x": 8,
+      "role": "Publish the health owner.",
+      "notes": {
+        "88C62F": "Wait while $1F2C is negative.",
+        "88C63A": "Publish D.",
+        "88C643": "Write four to linked $3E offset one."
+      }
+    },
+    {
+      "at": "88C64D",
+      "count": 7,
+      "m": 8,
+      "x": 8,
+      "role": "Update sequence and check marker.",
+      "notes": {
+        "88C653": "Zero holds.",
+        "88C655": "Negative starts refill. Other markers issue the intervening request."
+      }
+    },
+    {
+      "at": "88C65F",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Enable first refill.",
+      "notes": {
+        "88C661": "Set substate $0A."
+      }
+    },
+    {
+      "at": "88C667",
+      "count": 18,
+      "m": 8,
+      "x": 8,
+      "role": "Fill on alternate clock ticks.",
+      "notes": {
+        "88C66B": "Only odd ticks add one.",
+        "88C678": "Mask off the sign before incrementing.",
+        "88C67C": "At 32 arm thirty.",
+        "88C688": "Set health bit 7 on every visit."
+      }
+    },
+    {
+      "at": "88C68E",
+      "count": 21,
+      "m": 8,
+      "x": 8,
+      "role": "Enter first combat.",
+      "notes": {
+        "88C6A0": "Phase $0A starts with action zero.",
+        "88C6A8": "Reset hit interval, box displacement and collision gate.",
+        "88C6B2": "Save flag mask $0E.",
+        "88C6B6": "Set +$26 to ten."
+      }
+    },
+    {
+      "at": "88C6C0",
+      "count": 5,
+      "m": 8,
+      "x": 8,
+      "role": "Prepare the first combat update.",
+      "notes": {
+        "88C6C2": "Restore saved bits.",
+        "88C6C8": "Return from one of eight actions for collision processing."
+      }
+    },
+    {
+      "at": "88C6CB",
+      "count": 32,
+      "m": 8,
+      "x": 8,
+      "role": "Handle first combat collision.",
+      "notes": {
+        "88C6D3": "Index $12 normally or $05 during hit timer.",
+        "88C6E0": "Box pointer $D787 plus unsigned displacement.",
+        "88C6E9": "Skip if player health low seven bits are zero.",
+        "88C6EB": "$849B43 clears health bit 7 and scans eligible player shots.",
+        "88C6F1": "Positive means timed hit, negative enters phase $0C, zero skips response.",
+        "88C6FE": "Increment $0BD8 and $1F0C.",
+        "88C712": "Clear conversion latch."
+      }
+    },
+    {
+      "at": "88C718",
+      "count": 16,
+      "m": 8,
+      "x": 8,
+      "role": "Handle hit and contact.",
+      "notes": {
+        "88C71A": "Seed sixty and immediately count down to 59.",
+        "88C72F": "Clear flag mask whenever remaining count is divisible by four.",
+        "88C731": "Perform secondary contact.",
+        "88C737": "Block further primary checks until next dispatch."
+      }
+    },
+    {
+      "at": "88C74D",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Select opening approach step.",
+      "notes": {
+        "88C74F": "Three even offsets."
+      }
+    },
+    {
+      "at": "88C758",
+      "count": 11,
+      "m": 8,
+      "x": 8,
+      "role": "Face player and select speed.",
+      "notes": {
+        "88C75F": "$84AC9B sets bit 6 if player X is at least root X. Shift to carry.",
+        "88C76A": "Leftward velocity -4 and target bias -48."
+      }
+    },
+    {
+      "at": "88C771",
+      "count": 19,
+      "m": 16,
+      "x": 8,
+      "role": "Compute approach duration.",
+      "notes": {
+        "88C771": "Rightward velocity +4 and bias +48.",
+        "88C787": "Low byte of floor(abs(playerX+bias-rootX)/4). Zero wraps on decrement."
+      }
+    },
+    {
+      "at": "88C796",
+      "count": 8,
+      "m": 8,
+      "x": 8,
+      "role": "Hold until negative marker.",
+      "notes": {
+        "88C7A4": "Use displacement four in motion."
+      }
+    },
+    {
+      "at": "88C7A7",
+      "count": 12,
+      "m": 8,
+      "x": 8,
+      "role": "Run until timeout or side contact.",
+      "notes": {
+        "88C7AD": "Last move bypasses terrain.",
+        "88C7B4": "Probe with $D77D.",
+        "88C7C0": "Otherwise test overlap."
+      }
+    },
+    {
+      "at": "88C7C5",
+      "count": 12,
+      "m": 8,
+      "x": 8,
+      "role": "Detect close contact.",
+      "notes": {
+        "88C7CA": "Use $D7A1.",
+        "88C7D1": "X16 points to player $0BA8.",
+        "88C7DB": "Carry set selects action six."
+      }
+    },
+    {
+      "at": "88C7E0",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Dispatch diagonal approach.",
+      "notes": {
+        "88C7E2": "Use nested offset."
+      }
+    },
+    {
+      "at": "88C7EB",
+      "count": 18,
+      "m": 8,
+      "x": 8,
+      "role": "Prepare diagonal pass.",
+      "notes": {
+        "88C809": "Speed +/-6 from bit 6.",
+        "88C80E": "Rise one per update."
+      }
+    },
+    {
+      "at": "88C813",
+      "count": 10,
+      "m": 8,
+      "x": 8,
+      "role": "Wait for launch marker.",
+      "notes": {
+        "88C821": "Set airborne latch and box displacement four."
+      }
+    },
+    {
+      "at": "88C828",
+      "count": 17,
+      "m": 8,
+      "x": 8,
+      "role": "Reach first wall.",
+      "notes": {
+        "88C828": "Integrate both axes without gravity.",
+        "88C83D": "Continue until side contact.",
+        "88C841": "Choose action $0A.",
+        "88C84A": "Set rise to 0.75."
+      }
+    },
+    {
+      "at": "88C84F",
+      "count": 12,
+      "m": 8,
+      "x": 8,
+      "role": "Sequence nine attack.",
+      "notes": {
+        "88C853": "Increment initialization latch once.",
+        "88C867": "Zero holds, positive requests a projectile, negative selects recovery."
+      }
+    },
+    {
+      "at": "88C86E",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Reserve projectile.",
+      "notes": {
+        "88C86E": "$828358 scans eight $40 slots in [$1428,$1628), returns X16."
+      }
+    },
+    {
+      "at": "88C872",
+      "count": 20,
+      "m": 8,
+      "x": 16,
+      "role": "Emit $2D at root X and Y minus twenty.",
+      "notes": {
+        "88C872": "Failure skips this marker.",
+        "88C87E": "Use marker as subtype.",
+        "88C885": "Copy bit 6.",
+        "88C899": "Pass owner D."
+      }
+    },
+    {
+      "at": "88C89F",
+      "count": 12,
+      "m": 8,
+      "x": 8,
+      "role": "Sequence five attack.",
+      "notes": {
+        "88C8AD": "Box displacement eight.",
+        "88C8B7": "Positive requests spawn. Negative chooses recovery."
+      }
+    },
+    {
+      "at": "88C8BC",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Request projectile.",
+      "notes": {
+        "88C8BC": "Allocator returns X16."
+      }
+    },
+    {
+      "at": "88C8C0",
+      "count": 18,
+      "m": 8,
+      "x": 16,
+      "role": "Emit $2C at root position.",
+      "notes": {
+        "88C8CE": "Copy bit 6.",
+        "88C8DE": "Pass owner D.",
+        "88C8E5": "This call occurs even on allocation failure."
+      }
+    },
+    {
+      "at": "88C8EA",
+      "count": 12,
+      "m": 8,
+      "x": 8,
+      "role": "Timed guard.",
+      "notes": {
+        "88C8FA": "Seed sixty once.",
+        "88C900": "Count entry, choose next attack on expiry."
+      }
+    },
+    {
+      "at": "88C907",
+      "count": 10,
+      "m": 8,
+      "x": 8,
+      "role": "Guard collision.",
+      "notes": {
+        "88C90C": "Use $D7A5 and index zero.",
+        "88C916": "Additional request requires overflow after primary probe."
+      }
+    },
+    {
+      "at": "88C91F",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Dispatch rising passes.",
+      "notes": {
+        "88C921": "Index by +$03."
+      }
+    },
+    {
+      "at": "88C92A",
+      "count": 7,
+      "m": 8,
+      "x": 8,
+      "role": "Begin pose.",
+      "notes": {
+        "88C936": "Select displacement eight."
+      }
+    },
+    {
+      "at": "88C939",
+      "count": 26,
+      "m": 8,
+      "x": 8,
+      "role": "Reverse and accelerate.",
+      "notes": {
+        "88C93F": "Wait for negative marker.",
+        "88C95A": "Increase magnitude by 0.5.",
+        "88C965": "Apply opposite sign.",
+        "88C96D": "Toggle bit 6."
+      }
+    },
+    {
+      "at": "88C970",
+      "count": 20,
+      "m": 8,
+      "x": 8,
+      "role": "Continue upward until a side hit.",
+      "notes": {
+        "88C985": "No side means no new decision.",
+        "88C98E": "Descend at Y below 64, branch in M16.",
+        "88C999": "Also descend if Y minus 24 below player Y, branch in M8.",
+        "88C99B": "Otherwise repeat accelerating pose."
+      }
+    },
+    {
+      "at": "88C99E",
+      "count": 8,
+      "m": 8,
+      "x": 8,
+      "role": "Begin descent.",
+      "notes": {
+        "88C99E": "Normalize both incoming widths.",
+        "88C9A3": "Velocity -1.5 moves downward.",
+        "88C9A9": "Select action $0C."
+      }
+    },
+    {
+      "at": "88C9AE",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Dispatch descending passes.",
+      "notes": {
+        "88C9B0": "Three local words."
+      }
+    },
+    {
+      "at": "88C9B9",
+      "count": 7,
+      "m": 8,
+      "x": 8,
+      "role": "Begin descending turn.",
+      "notes": {
+        "88C9C5": "Set displacement eight."
+      }
+    },
+    {
+      "at": "88C9C8",
+      "count": 19,
+      "m": 8,
+      "x": 8,
+      "role": "Reverse at negative marker.",
+      "notes": {
+        "88C9DC": "Negate speed without increasing magnitude.",
+        "88C9E4": "Toggle bit 6."
+      }
+    },
+    {
+      "at": "88C9F1",
+      "count": 11,
+      "m": 8,
+      "x": 8,
+      "role": "Test floor first.",
+      "notes": {
+        "88CA06": "No floor goes to side test.",
+        "88CA08": "Clear airborne latch and choose recovery."
+      }
+    },
+    {
+      "at": "88CA0D",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "Check wall.",
+      "notes": {
+        "88CA11": "Restart pose on a side hit."
+      }
+    },
+    {
+      "at": "88CA14",
+      "count": 13,
+      "m": 8,
+      "x": 8,
+      "role": "Short wait.",
+      "notes": {
+        "88CA24": "Forty visits including entry.",
+        "88CA32": "Choose using player position."
+      }
+    },
+    {
+      "at": "88CA35",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Return from wait.",
+      "notes": {
+        "88CA35": "The timer is still active."
+      }
+    },
+    {
+      "at": "88CA36",
+      "count": 7,
+      "m": 8,
+      "x": 8,
+      "role": "Run common defeat controller.",
+      "notes": {
+        "88CA36": "$84A66D dispatches by +$03.",
+        "88CA3A": "Nonnegative permits intermediate setup.",
+        "88CA3E": "Stage $0C skips player reset at $84AA43 and returns $80 via $84AA60. Advance to phase $0E."
+      }
+    },
+    {
+      "at": "88CA48",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "Check conversion gate.",
+      "notes": {
+        "88CA4C": "Require common defeat step at least $14."
+      }
+    },
+    {
+      "at": "88CA52",
+      "count": 6,
+      "m": 8,
+      "x": 8,
+      "role": "Check conversion latch.",
+      "notes": {
+        "88CA54": "Negative blocks further allocations.",
+        "88CA56": "Positive skips the initial request.",
+        "88CA58": "Increment latch and $1F08 before calling $80B087."
+      }
+    },
+    {
+      "at": "88CA61",
+      "count": 16,
+      "m": 8,
+      "x": 8,
+      "role": "Position second encounter.",
+      "notes": {
+        "88CA64": "Wait for $0040 zero.",
+        "88CA82": "Set integer position (128,62).",
+        "88CA84": "Request effect with X16 result."
+      }
+    },
+    {
+      "at": "88CA88",
+      "count": 14,
+      "m": 8,
+      "x": 16,
+      "role": "Create $43 subtype zero.",
+      "notes": {
+        "88CA88": "Failure leaves latch positive for retry.",
+        "88CA97": "Set $80 before either $6B request.",
+        "88CA9C": "Store D at child +$0C.",
+        "88CA9F": "Clear $1F3F through $1F44 as three words.",
+        "88CAA8": "Return M8 X16."
+      }
+    },
+    {
+      "at": "88CAAC",
+      "count": 6,
+      "m": 8,
+      "x": 16,
+      "role": "Spawn first paired actor.",
+      "notes": {
+        "88CAAC": "Failure skips both creations.",
+        "88CAB6": "Set $6B subtype zero."
+      }
+    },
+    {
+      "at": "88CABD",
+      "count": 7,
+      "m": 8,
+      "x": 16,
+      "role": "Spawn second paired actor.",
+      "notes": {
+        "88CABD": "Failure leaves first active.",
+        "88CAC9": "Set subtype $80. Latch remains negative on either failure."
+      }
+    },
+    {
+      "at": "88CACD",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Finish after latch commits.",
+      "notes": {
+        "88CACD": "Use camera-relative finish."
+      }
+    },
+    {
+      "at": "88CAD1",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Select formation step.",
+      "notes": {
+        "88CAD3": "Six local targets return here."
+      }
+    },
+    {
+      "at": "88CAE6",
+      "count": 10,
+      "m": 8,
+      "x": 8,
+      "role": "Start second formation.",
+      "notes": {
+        "88CAE6": "Raise $1F3B.",
+        "88CAF9": "Request progress through $1F3F."
+      }
+    },
+    {
+      "at": "88CAFD",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Wait on zero subtype.",
+      "notes": {
+        "88CB00": "$88:D004 clears after 156 vertical updates.",
+        "88CB02": "Allocate with X16 result."
+      }
+    },
+    {
+      "at": "88CB06",
+      "count": 18,
+      "m": 8,
+      "x": 16,
+      "role": "Create $43 subtype $80.",
+      "notes": {
+        "88CB06": "On failure keep same step.",
+        "88CB1B": "Store D in child and global target.",
+        "88CB29": "Raise handshake and clear root health."
+      }
+    },
+    {
+      "at": "88CB2E",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Wait on negative subtype.",
+      "notes": {
+        "88CB31": "$88:D048 clears after four intervals.",
+        "88CB33": "Allocator returns X16."
+      }
+    },
+    {
+      "at": "88CB37",
+      "count": 16,
+      "m": 8,
+      "x": 16,
+      "role": "Create $43 subtype one.",
+      "notes": {
+        "88CB37": "Failure permits retry.",
+        "88CB49": "Store owner D.",
+        "88CB50": "Raise handshake again."
+      }
+    },
+    {
+      "at": "88CB5A",
+      "count": 5,
+      "m": 8,
+      "x": 8,
+      "role": "Wait for last acknowledgment.",
+      "notes": {
+        "88CB61": "$88:D017 clears at negative marker."
+      }
+    },
+    {
+      "at": "88CB64",
+      "count": 18,
+      "m": 8,
+      "x": 8,
+      "role": "Refill the same slot.",
+      "notes": {
+        "88CB68": "Odd tick adds one.",
+        "88CB79": "At 32 start thirty-count delay.",
+        "88CB85": "Set bit 7 on every visit."
+      }
+    },
+    {
+      "at": "88CB88",
+      "count": 27,
+      "m": 8,
+      "x": 8,
+      "role": "Open second combat.",
+      "notes": {
+        "88CB8E": "Phase $10 with action zero.",
+        "88CB9F": "Seed +$1A with $0040.",
+        "88CBA5": "First wait sixteen.",
+        "88CBAE": "Raise paired enable.",
+        "88CBBF": "Balance the $1F3B increment."
+      }
+    },
+    {
+      "at": "88CBC6",
+      "count": 5,
+      "m": 8,
+      "x": 8,
+      "role": "Run second action.",
+      "notes": {
+        "88CBCA": "Clear collision gate.",
+        "88CBCE": "Four local calls."
+      }
+    },
+    {
+      "at": "88CBD1",
+      "count": 25,
+      "m": 8,
+      "x": 8,
+      "role": "Handle second combat hits.",
+      "notes": {
+        "88CBD6": "Primary box $D79D.",
+        "88CBE2": "Index $13 normally or zero under timer.",
+        "88CBE4": "No prior player health check here.",
+        "88CBEE": "Negative result advances to phase $12.",
+        "88CBF6": "Set $1F3F negative and clear $1F40 through $1F43."
+      }
+    },
+    {
+      "at": "88CC0F",
+      "count": 18,
+      "m": 8,
+      "x": 8,
+      "role": "Handle second hit timer.",
+      "notes": {
+        "88CC11": "Seed sixty and count the hit update.",
+        "88CC26": "Clear mask every fourth remaining count.",
+        "88CC2D": "Use $D793 for secondary contact."
+      }
+    },
+    {
+      "at": "88CC41",
+      "count": 13,
+      "m": 8,
+      "x": 8,
+      "role": "Select request or volley.",
+      "notes": {
+        "88CC4A": "Random low bit clear selects projectiles.",
+        "88CC55": "A fresh bit chooses $1F40 or $1F41. Set that byte and enter action two."
+      }
+    },
+    {
+      "at": "88CC5D",
+      "count": 14,
+      "m": 8,
+      "x": 8,
+      "role": "Select volley direction and length.",
+      "notes": {
+        "88CC63": "Retain random bit 6.",
+        "88CC6A": "New draw bit 7 clear chooses short volley.",
+        "88CC72": "Begin long volley at index 63.",
+        "88CC78": "Mirror delay sixty."
+      }
+    },
+    {
+      "at": "88CC7C",
+      "count": 8,
+      "m": 8,
+      "x": 8,
+      "role": "Arm short volley.",
+      "notes": {
+        "88CC82": "Begin index eight.",
+        "88CC88": "Mirror delay thirty."
+      }
+    },
+    {
+      "at": "88CC8C",
+      "count": 11,
+      "m": 8,
+      "x": 8,
+      "role": "Wait on linked requests.",
+      "notes": {
+        "88CC8E": "Word read covers both channels.",
+        "88CC93": "$6B acknowledges at $88:E70A or $88:E710.",
+        "88CC9E": "New delay sixteen to 79."
+      }
+    },
+    {
+      "at": "88CCA3",
+      "count": 5,
+      "m": 8,
+      "x": 8,
+      "role": "Time short volley.",
+      "notes": {
+        "88CCA9": "Reload sixteen before attempting allocation.",
+        "88CCAB": "Return X16."
+      }
+    },
+    {
+      "at": "88CCAF",
+      "count": 26,
+      "m": 8,
+      "x": 16,
+      "role": "Emit $31.",
+      "notes": {
+        "88CCAF": "Failure preserves index and delay.",
+        "88CCC0": "Subtype eight down to zero.",
+        "88CCD0": "Position at root Y plus sixteen.",
+        "88CCD5": "Only successful shots count. Nine cause underflow and a fresh delay."
+      }
+    },
+    {
+      "at": "88CCE9",
+      "count": 5,
+      "m": 8,
+      "x": 8,
+      "role": "Time long volley.",
+      "notes": {
+        "88CCEF": "Reload three before allocation.",
+        "88CCF1": "Return X16."
+      }
+    },
+    {
+      "at": "88CCF5",
+      "count": 27,
+      "m": 8,
+      "x": 16,
+      "role": "Emit $32.",
+      "notes": {
+        "88CCF5": "Failure preserves index.",
+        "88CD02": "Halve index, yielding subtypes 31 through zero twice each.",
+        "88CD17": "Use root Y plus 24.",
+        "88CD1C": "64 successes cause underflow.",
+        "88CD29": "Delay sixteen to 79."
+      }
+    },
+    {
+      "at": "88CD30",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Dispatch final transition.",
+      "notes": {
+        "88CD32": "Nine local targets."
+      }
+    },
+    {
+      "at": "88CD47",
+      "count": 20,
+      "m": 8,
+      "x": 8,
+      "role": "Lock for the end sequence.",
+      "notes": {
+        "88CD4D": "$FF survives reduced actor dispatch.",
+        "88CD53": "Raise $1F13 through $1F18, $1F1A, $1F3B and $1F31.",
+        "88CD70": "Arm sixty."
+      }
+    },
+    {
+      "at": "88CD7E",
+      "count": 19,
+      "m": 8,
+      "x": 8,
+      "role": "Begin second delay.",
+      "notes": {
+        "88CD82": "Restore and enter player state $1E.",
+        "88CD8A": "Lower $1F13 through $1F18 and $1F1A.",
+        "88CDA1": "Arm 120.",
+        "88CDA9": "Start a periodic 240 timer."
+      }
+    },
+    {
+      "at": "88CDB3",
+      "count": 17,
+      "m": 8,
+      "x": 8,
+      "role": "Prepare final fall.",
+      "notes": {
+        "88CDB9": "Clear velocities and install $D793.",
+        "88CDC6": "Gravity $40 is 0.25 pixel per visit squared.",
+        "88CDD0": "Run both local services."
+      }
+    },
+    {
+      "at": "88CDDA",
+      "count": 14,
+      "m": 8,
+      "x": 8,
+      "role": "First floor test.",
+      "notes": {
+        "88CDDA": "$8281E8 subtracts gravity from vertical velocity before moving.",
+        "88CDE6": "Require bit 2.",
+        "88CDF1": "Rebound at +2."
+      }
+    },
+    {
+      "at": "88CDFF",
+      "count": 12,
+      "m": 8,
+      "x": 8,
+      "role": "Second floor test.",
+      "notes": {
+        "88CE0B": "Wait for floor bit.",
+        "88CE13": "Arm sixty."
+      }
+    },
+    {
+      "at": "88CE1F",
+      "count": 9,
+      "m": 8,
+      "x": 8,
+      "role": "Wait before closing request.",
+      "notes": {
+        "88CE25": "Advance on expiry."
+      }
+    },
+    {
+      "at": "88CE37",
+      "count": 16,
+      "m": 8,
+      "x": 8,
+      "role": "Submit closing request.",
+      "notes": {
+        "88CE51": "Same scratch layout, final byte $1E."
+      }
+    },
+    {
+      "at": "88CE62",
+      "count": 15,
+      "m": 8,
+      "x": 8,
+      "role": "Advance fortress progression.",
+      "notes": {
+        "88CE65": "Wait for sign clear.",
+        "88CE6D": "Write four to $1F7B.",
+        "88CE70": "Clear $CB through $CD, set $CA=$3F and clear $C9."
+      }
+    },
+    {
+      "at": "88CE8B",
+      "count": 16,
+      "m": 8,
+      "x": 8,
+      "role": "Ramp three global bytes.",
+      "notes": {
+        "88CE8F": "Advance on odd ticks.",
+        "88CE96": "Hold at 31.",
+        "88CE9F": "Mirror increment to $CB,$CC,$CD.",
+        "88CEA6": "At 24 install player state $34."
+      }
+    },
+    {
+      "at": "88CEB4",
+      "count": 6,
+      "m": 8,
+      "x": 8,
+      "role": "Periodic request.",
+      "notes": {
+        "88CEBA": "Reload 240 at zero."
+      }
+    },
+    {
+      "at": "88CEC1",
+      "count": 12,
+      "m": 8,
+      "x": 8,
+      "role": "Prepare repeated service.",
+      "notes": {
+        "88CEC6": "Two words -32.",
+        "88CECF": "Two words 63.",
+        "88CED9": "Final byte seven."
+      }
+    },
+    {
+      "at": "88CEE1",
+      "count": 9,
+      "m": 8,
+      "x": 8,
+      "role": "Choose guard or short wait.",
+      "notes": {
+        "88CEEB": "Random nibble zero through five chooses wait, rest choose guard.",
+        "88CEF1": "Clear nested state."
+      }
+    },
+    {
+      "at": "88CEF4",
+      "count": 10,
+      "m": 8,
+      "x": 8,
+      "role": "Forced approach test.",
+      "notes": {
+        "88CEFE": "Only player X at least 64 uses weighted choice.",
+        "88CF04": "Otherwise force action two."
+      }
+    },
+    {
+      "at": "88CF09",
+      "count": 34,
+      "m": 16,
+      "x": 8,
+      "role": "Weighted attack selector.",
+      "notes": {
+        "88CF1A": "Rotate in absolute horizontal separation at least 80.",
+        "88CF26": "Rotate in player Y at most 168. First flag weighs two.",
+        "88CF30": "X equals three times bucket plus two.",
+        "88CF3A": "Assuming DBR $86 from $80801B, subtract weights in reverse until borrow or Y zero.",
+        "88CF45": "For actions 0,2,4 the nibble counts by row are (2,6,8), (7,9,0), (6,1,9), (5,9,2)."
+      }
+    },
+    {
+      "at": "80D36B",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "Identify parallel effect pool.",
+      "notes": {
+        "80D36F": "Twice $43 indexes $F455."
+      }
+    },
+    {
+      "at": "80F59A",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Effect bridge.",
+      "notes": {
+        "80F59A": "Call $43 controller."
+      }
+    },
+    {
+      "at": "80FA85",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "First linked actor.",
+      "notes": {
+        "80FA85": "Call $26."
+      }
+    },
+    {
+      "at": "80FBDE",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Linked pair.",
+      "notes": {
+        "80FBDE": "Both subtype values enter here."
+      }
+    },
+    {
+      "at": "82C833",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Identify $26 signals.",
+      "notes": {
+        "82C835": "Use own +$01."
+      }
+    },
+    {
+      "at": "82C88B",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Entrance dispatcher.",
+      "notes": {
+        "82C88D": "First word chooses the reader."
+      }
+    },
+    {
+      "at": "82C89A",
+      "count": 10,
+      "m": 8,
+      "x": 8,
+      "role": "Receive signal from $65.",
+      "notes": {
+        "82C89D": "Nonzero $1F3F advances introduction."
+      }
+    },
+    {
+      "at": "82D036",
+      "count": 5,
+      "m": 8,
+      "x": 8,
+      "role": "Closing dispatcher.",
+      "notes": {
+        "82D038": "State two contains countdown."
+      }
+    },
+    {
+      "at": "82D06D",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Check closing timer.",
+      "notes": {
+        "82D073": "A pending count bypasses motion."
+      }
+    },
+    {
+      "at": "82D0CF",
+      "count": 9,
+      "m": 8,
+      "x": 8,
+      "role": "Release original controller.",
+      "notes": {
+        "82D0D1": "Require timer zero.",
+        "82D0DF": "Clear shared latch.",
+        "82D0E2": "Clear actor header."
+      }
+    },
+    {
+      "at": "88E53F",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Locate paired actor dispatcher.",
+      "notes": {
+        "88E541": "Both $6B subtypes use this table."
+      }
+    },
+    {
+      "at": "88E5BE",
+      "count": 8,
+      "m": 8,
+      "x": 8,
+      "role": "Negative subtype channel.",
+      "notes": {
+        "88E5C2": "Nonzero $1F41 requests action six."
+      }
+    },
+    {
+      "at": "88E5D0",
+      "count": 6,
+      "m": 8,
+      "x": 8,
+      "role": "Other channel.",
+      "notes": {
+        "88E5D0": "Nonzero $1F40 requests same action."
+      }
+    },
+    {
+      "at": "88E706",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "Acknowledge negative subtype.",
+      "notes": {
+        "88E70A": "Clear $1F41."
+      }
+    },
+    {
+      "at": "88E710",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Acknowledge other subtype.",
+      "notes": {
+        "88E710": "Clear $1F40."
+      }
+    },
+    {
+      "at": "88E822",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "Observe terminal signal.",
+      "notes": {
+        "88E825": "Negative $1F3F diverts to final sequence."
+      }
+    },
+    {
+      "at": "88CF4A",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Follow $43 states that release the three waits.",
+      "notes": {
+        "88CF4C": "Effect +$01 indexes word table."
+      }
+    },
+    {
+      "at": "88CF5F",
+      "count": 22,
+      "m": 8,
+      "x": 8,
+      "role": "Initialize zero subtype.",
+      "notes": {
+        "88CF67": "Nonzero takes sign test.",
+        "88CF7D": "Start at Y=196 with upward velocity one.",
+        "88CF88": "Enter wait."
+      }
+    },
+    {
+      "at": "88CF92",
+      "count": 16,
+      "m": 8,
+      "x": 8,
+      "role": "Select positive subtype.",
+      "notes": {
+        "88CF92": "Negative branches to other sequence.",
+        "88CFAE": "Subtype one selects six."
+      }
+    },
+    {
+      "at": "88CFB8",
+      "count": 18,
+      "m": 8,
+      "x": 8,
+      "role": "Prepare negative subtype.",
+      "notes": {
+        "88CFD1": "Pass Y=$01EA in X16.",
+        "88CFD7": "Select state eight."
+      }
+    },
+    {
+      "at": "88CFE7",
+      "count": 7,
+      "m": 8,
+      "x": 8,
+      "role": "Wait for phase $0E signal.",
+      "notes": {
+        "88CFF2": "Set 156."
+      }
+    },
+    {
+      "at": "88CFF8",
+      "count": 7,
+      "m": 8,
+      "x": 8,
+      "role": "Release first wait.",
+      "notes": {
+        "88CFF8": "Rise one per visit.",
+        "88D004": "Clear handshake after countdown."
+      }
+    },
+    {
+      "at": "88D00B",
+      "count": 7,
+      "m": 8,
+      "x": 8,
+      "role": "Release third wait.",
+      "notes": {
+        "88D011": "Hold for negative marker.",
+        "88D017": "Clear handshake."
+      }
+    },
+    {
+      "at": "88D01E",
+      "count": 25,
+      "m": 8,
+      "x": 8,
+      "role": "Count four 32-visit intervals.",
+      "notes": {
+        "88D020": "Wait for marker first.",
+        "88D03C": "Count interval.",
+        "88D048": "Clear handshake on fourth."
+      }
+    },
+    {
+      "at": "88D052",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Intermediate return.",
+      "notes": {
+        "88D052": "Camera-relative finish."
+      }
+    },
+    {
+      "at": "88D056",
+      "count": 7,
+      "m": 8,
+      "x": 8,
+      "role": "Start intervals.",
+      "notes": {
+        "88D060": "Set 32 and clear completed count."
+      }
+    }
+  ],
+  "fields": [
+    {
+      "base": "Actor direct page",
+      "offset": "+$00",
+      "size": 1,
+      "meaning": "Nonzero means occupied. Negative permits reduced dispatch.",
+      "refs": [
+        "80D508",
+        "80D529",
+        "88CD4D"
+      ]
+    },
+    {
+      "base": "Actor direct page",
+      "offset": "+$01",
+      "size": 1,
+      "meaning": "Even lifecycle offset zero to $12. Combat uses $0A and $10.",
+      "refs": [
+        "88C3B2",
+        "88C6A0",
+        "88C6F5",
+        "88CB8E",
+        "88CBEE"
+      ]
+    },
+    {
+      "base": "Actor direct page",
+      "offset": "+$02",
+      "size": 1,
+      "meaning": "Even phase-local action. Eight first and four second combat choices.",
+      "refs": [
+        "88C3F7",
+        "88C48B",
+        "88C58C",
+        "88C6C6",
+        "88CAD1",
+        "88CBCC",
+        "88CD30"
+      ]
+    },
+    {
+      "base": "Actor direct page",
+      "offset": "+$03",
+      "size": 1,
+      "meaning": "Nested movement offset, one-time latch in attacks, or shared defeat state.",
+      "refs": [
+        "88C74D",
+        "88C853",
+        "88C91F",
+        "88CA48"
+      ]
+    },
+    {
+      "base": "Actor direct page",
+      "offset": "+$05",
+      "size": 2,
+      "meaning": "Integer pixel X above fractional byte +$04.",
+      "refs": [
+        "80D548",
+        "88C469",
+        "88C77B",
+        "88CA7D"
+      ]
+    },
+    {
+      "base": "Actor direct page",
+      "offset": "+$08",
+      "size": 2,
+      "meaning": "Integer pixel Y above fractional +$07, can be negative.",
+      "refs": [
+        "80D54C",
+        "88C464",
+        "88C4EC",
+        "88C532",
+        "88CA82"
+      ]
+    },
+    {
+      "base": "Actor direct page",
+      "offset": "+$0A",
+      "size": 1,
+      "meaning": "Type 3 local selector $65.",
+      "refs": [
+        "80D556"
+      ]
+    },
+    {
+      "base": "Actor direct page",
+      "offset": "+$0C",
+      "size": 2,
+      "meaning": "Pointer to $3E effect. Child +$0C receives D in return.",
+      "refs": [
+        "88C459",
+        "88C45E",
+        "88C643"
+      ]
+    },
+    {
+      "base": "Actor direct page",
+      "offset": "+$0E",
+      "size": 1,
+      "meaning": "Activity. Bit 7 cleared on entry. $8280B4 writes zero or $81 from camera bounds.",
+      "refs": [
+        "80D554",
+        "88C6BC"
+      ]
+    },
+    {
+      "base": "Actor direct page",
+      "offset": "+$0F",
+      "size": 1,
+      "meaning": "Animation marker. Zero often holds, positive can fire and negative ends sequence.",
+      "refs": [
+        "88C651",
+        "88C79A",
+        "88C865",
+        "88C87C"
+      ]
+    },
+    {
+      "base": "Actor direct page",
+      "offset": "+$11",
+      "size": 1,
+      "meaning": "Facing bit 6. Restore bits 1 through 3 on combat entry and remove periodically during hit interval.",
+      "refs": [
+        "88C6AE",
+        "88C6C2",
+        "88C72F",
+        "88C75C",
+        "88C96D"
+      ]
+    },
+    {
+      "base": "Actor direct page",
+      "offset": "+$12",
+      "size": 1,
+      "meaning": "Finish selector changes from four to six to eight.",
+      "refs": [
+        "88C473",
+        "88CA76",
+        "88CAEF"
+      ]
+    },
+    {
+      "base": "Actor direct page",
+      "offset": "+$1A",
+      "size": 2,
+      "meaning": "Signed horizontal 8.8 velocity, pixels per movement call.",
+      "refs": [
+        "88C76A",
+        "88C771",
+        "88C809",
+        "88C965",
+        "88C9DC"
+      ]
+    },
+    {
+      "base": "Actor direct page",
+      "offset": "+$1C",
+      "size": 2,
+      "meaning": "Signed 8.8 vertical velocity subtracted from Y.",
+      "refs": [
+        "88C4C0",
+        "88C549",
+        "88C84A",
+        "88C9A3",
+        "88CDF1"
+      ]
+    },
+    {
+      "base": "Actor direct page",
+      "offset": "+$1E",
+      "size": 1,
+      "meaning": "Unsigned gravity in 1/256 pixel per visit squared.",
+      "refs": [
+        "88CDC6",
+        "88CDDA"
+      ]
+    },
+    {
+      "base": "Actor direct page",
+      "offset": "+$20",
+      "size": 2,
+      "meaning": "Initially $26 slot pointer. Later a data-bank-relative collision box pointer.",
+      "refs": [
+        "88C4B4",
+        "88C52A",
+        "88C6E0",
+        "88C7B4",
+        "88C7CA",
+        "88CBD6",
+        "88CC2D"
+      ]
+    },
+    {
+      "base": "Actor direct page",
+      "offset": "+$22",
+      "size": 4,
+      "meaning": "Previous integer X and Y words.",
+      "refs": [
+        "80D54A",
+        "80D54E"
+      ]
+    },
+    {
+      "base": "Actor direct page",
+      "offset": "+$26",
+      "size": 1,
+      "meaning": "Set to ten before each fight. Exact downstream interpretation remains open.",
+      "refs": [
+        "88C6B6",
+        "88CBB9"
+      ]
+    },
+    {
+      "base": "Actor direct page",
+      "offset": "+$27",
+      "size": 1,
+      "meaning": "Health low seven bits. Each refill sets bit 7, cleared in $849B43.",
+      "refs": [
+        "88C3F4",
+        "88C678",
+        "88C688",
+        "88CB29",
+        "88CB75",
+        "88CB85"
+      ]
+    },
+    {
+      "base": "Actor direct page",
+      "offset": "+$28",
+      "size": 1,
+      "meaning": "Primary receiver index, also zero for guard probe.",
+      "refs": [
+        "88C6D3",
+        "88C910",
+        "88CBE2"
+      ]
+    },
+    {
+      "base": "Actor direct page",
+      "offset": "+$2B",
+      "size": 1,
+      "meaning": "Terrain result, mask three for sides and bit two for floor.",
+      "refs": [
+        "88C7BC",
+        "88C839",
+        "88CA04",
+        "88CDE2"
+      ]
+    },
+    {
+      "base": "Actor direct page",
+      "offset": "+$2F",
+      "size": 1,
+      "meaning": "Airborne latch $FF until landing.",
+      "refs": [
+        "88C821",
+        "88CA08",
+        "88CDCA"
+      ]
+    },
+    {
+      "base": "Actor direct page",
+      "offset": "+$30",
+      "size": 1,
+      "meaning": "Collision gate cleared before action, raised after first combat contact.",
+      "refs": [
+        "88C6C4",
+        "88C737",
+        "88CBCA"
+      ]
+    },
+    {
+      "base": "Actor direct page",
+      "offset": "+$33",
+      "size": 1,
+      "meaning": "Unsigned countdown, usually decremented before zero check. Volley reload precedes spawn.",
+      "refs": [
+        "88C40F",
+        "88C447",
+        "88C488",
+        "88C787",
+        "88C7AB",
+        "88CCA9",
+        "88CCEF"
+      ]
+    },
+    {
+      "base": "Actor direct page",
+      "offset": "+$34",
+      "size": 1,
+      "meaning": "Saved +$11 mask $0E.",
+      "refs": [
+        "88C6B2",
+        "88C6C0",
+        "88CBB5"
+      ]
+    },
+    {
+      "base": "Actor direct page",
+      "offset": "+$35",
+      "size": 2,
+      "meaning": "Y copy on entrance. Low byte later holds 60-count hit timer.",
+      "refs": [
+        "88C4BB",
+        "88C5C8",
+        "88C71A",
+        "88C6D7"
+      ]
+    },
+    {
+      "base": "Actor direct page",
+      "offset": "+$36",
+      "size": 1,
+      "meaning": "First combat box displacement zero, four or eight from $D787.",
+      "refs": [
+        "88C6D7",
+        "88C78F",
+        "88C7A4",
+        "88C8AD"
+      ]
+    },
+    {
+      "base": "Actor direct page",
+      "offset": "+$37",
+      "size": 1,
+      "meaning": "Descent length twelve through one.",
+      "refs": [
+        "88C4C6",
+        "88C4D3",
+        "88C4DA",
+        "88C5D3"
+      ]
+    },
+    {
+      "base": "Actor direct page",
+      "offset": "+$38",
+      "size": 1,
+      "meaning": "Remaining steps, then shot index consumed on success until signed underflow.",
+      "refs": [
+        "88C4C8",
+        "88C522",
+        "88CC72",
+        "88CC82",
+        "88CCD5",
+        "88CD1C"
+      ]
+    },
+    {
+      "base": "Actor direct page",
+      "offset": "+$39",
+      "size": 1,
+      "meaning": "Periodic 240-count timer.",
+      "refs": [
+        "88CDA9",
+        "88CEB4",
+        "88CEBA"
+      ]
+    },
+    {
+      "base": "Actor direct page",
+      "offset": "+$3D",
+      "size": 1,
+      "meaning": "Position bucket, then conversion latch, then volley facing bit.",
+      "refs": [
+        "88CF1A",
+        "88CF26",
+        "88C712",
+        "88CA52",
+        "88CA97",
+        "88CC63"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$0B9C",
+      "size": 1,
+      "meaning": "Clock bit zero gates fills and terminal ramp.",
+      "refs": [
+        "88C667",
+        "88CB64",
+        "88CE8B"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$0BAD",
+      "size": 2,
+      "meaning": "Player integer X.",
+      "refs": [
+        "88C777",
+        "88CEF8",
+        "88CF09"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$0BB0",
+      "size": 2,
+      "meaning": "Player integer Y.",
+      "refs": [
+        "88C3CD",
+        "88C994",
+        "88CF21"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$0BCF",
+      "size": 1,
+      "meaning": "Player health gate in first fight.",
+      "refs": [
+        "88C6E4"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$1E50",
+      "size": 2,
+      "meaning": "Camera Y must reach zero.",
+      "refs": [
+        "88C406"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$1F0E",
+      "size": 2,
+      "meaning": "Published encounter direct page for both fills.",
+      "refs": [
+        "88C63A",
+        "88CB1B"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$1F2C",
+      "size": 1,
+      "meaning": "Negative blocks progress following requests $12, $13 and $1E.",
+      "refs": [
+        "88C53B",
+        "88C62C",
+        "88CE62"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$1F3F",
+      "size": 1,
+      "meaning": "One requests progress from linked actors or effects. Zero releases waits. Negative ends pair.",
+      "refs": [
+        "88C565",
+        "88C570",
+        "82D0DF",
+        "88CAF9",
+        "88D004",
+        "88D048",
+        "88D017",
+        "88CBF6",
+        "88E822"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$1F40",
+      "size": 2,
+      "meaning": "Independent request bytes for $6B subtypes zero and $80. Wait reads both.",
+      "refs": [
+        "88CC55",
+        "88CC8E",
+        "88E5C2",
+        "88E5D0",
+        "88E70A",
+        "88E710"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$1F42",
+      "size": 1,
+      "meaning": "First volley delay mirrored as 30 or 60.",
+      "refs": [
+        "88CC78",
+        "88CC88",
+        "88CBFF"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$1F43",
+      "size": 1,
+      "meaning": "Raised when second fight starts and cleared at defeat.",
+      "refs": [
+        "88CBAE",
+        "88CC02"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$1F49",
+      "size": 1,
+      "meaning": "Initial trigger latch released by camera condition.",
+      "refs": [
+        "88C3F1",
+        "88C415"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$1F7B",
+      "size": 1,
+      "meaning": "Fortress progression set to four after closing request.",
+      "refs": [
+        "88CE6D"
+      ]
+    },
+    {
+      "base": "Data bank $86",
+      "offset": "$D7A9",
+      "size": 12,
+      "meaning": "Four rows of three one-byte weights, each totaling sixteen. Loop subtracts last two in reverse order.",
+      "refs": [
+        "88CF30",
+        "88CF3A"
+      ]
+    }
+  ],
+  "pointers": [
+    {
+      "at": "80F9BD",
+      "width": 2,
+      "bank": "80",
+      "target": "80FBC0",
+      "use": "80D55A",
+      "meaning": "Twice ID $65 indexes this local word."
+    },
+    {
+      "at": "80FBC1",
+      "width": 3,
+      "bank": "88",
+      "target": "88C3B2",
+      "use": "80FBC0",
+      "meaning": "Long operand of the $65 bridge."
+    },
+    {
+      "at": "80F93F",
+      "width": 2,
+      "bank": "80",
+      "target": "80FA85",
+      "use": "80D55A",
+      "meaning": "Twice ID $26 indexes this local word."
+    },
+    {
+      "at": "80FA86",
+      "width": 3,
+      "bank": "82",
+      "target": "82C833",
+      "use": "80FA85",
+      "meaning": "Long operand of the $26 bridge."
+    },
+    {
+      "at": "80F9C9",
+      "width": 2,
+      "bank": "80",
+      "target": "80FBDE",
+      "use": "80D55A",
+      "meaning": "Twice ID $6B indexes this local word."
+    },
+    {
+      "at": "80FBDF",
+      "width": 3,
+      "bank": "88",
+      "target": "88E53F",
+      "use": "80FBDE",
+      "meaning": "Long operand of the $6B bridge."
+    },
+    {
+      "at": "80F455",
+      "width": 2,
+      "bank": "80",
+      "target": "80F59A",
+      "use": "80D36F",
+      "meaning": "Twice ID $43 indexes this local word."
+    },
+    {
+      "at": "80F59B",
+      "width": 3,
+      "bank": "88",
+      "target": "88CF4A",
+      "use": "80F59A",
+      "meaning": "Long operand of the $43 bridge."
+    },
+    {
+      "at": "82C83A",
+      "width": 2,
+      "bank": "82",
+      "target": "82C88B",
+      "use": "82C835",
+      "meaning": "Bank-relative word for $26 entrance."
+    },
+    {
+      "at": "82C894",
+      "width": 2,
+      "bank": "82",
+      "target": "82C89A",
+      "use": "82C88D",
+      "meaning": "Bank-relative word for $26 signal wait."
+    },
+    {
+      "at": "82C83E",
+      "width": 2,
+      "bank": "82",
+      "target": "82D036",
+      "use": "82C835",
+      "meaning": "Bank-relative word for $26 closing phase."
+    },
+    {
+      "at": "82D045",
+      "width": 2,
+      "bank": "82",
+      "target": "82D06D",
+      "use": "82D038",
+      "meaning": "Bank-relative word for $26 release."
+    },
+    {
+      "at": "88C3B7",
+      "width": 2,
+      "bank": "88",
+      "target": "88C3CB",
+      "use": "88C3B4",
+      "meaning": "Offset $00 selects height gate."
+    },
+    {
+      "at": "88C3B9",
+      "width": 2,
+      "bank": "88",
+      "target": "88C3F7",
+      "use": "88C3B4",
+      "meaning": "Offset $02 selects camera and effect setup."
+    },
+    {
+      "at": "88C3BB",
+      "width": 2,
+      "bank": "88",
+      "target": "88C48B",
+      "use": "88C3B4",
+      "meaning": "Offset $04 selects paired entrance."
+    },
+    {
+      "at": "88C3BD",
+      "width": 2,
+      "bank": "88",
+      "target": "88C570",
+      "use": "88C3B4",
+      "meaning": "Offset $06 selects $26 completion wait."
+    },
+    {
+      "at": "88C3BF",
+      "width": 2,
+      "bank": "88",
+      "target": "88C58C",
+      "use": "88C3B4",
+      "meaning": "Offset $08 selects solo entrance and refill."
+    },
+    {
+      "at": "88C3C1",
+      "width": 2,
+      "bank": "88",
+      "target": "88C6C0",
+      "use": "88C3B4",
+      "meaning": "Offset $0A selects first combat."
+    },
+    {
+      "at": "88C3C3",
+      "width": 2,
+      "bank": "88",
+      "target": "88CA36",
+      "use": "88C3B4",
+      "meaning": "Offset $0C selects conversion."
+    },
+    {
+      "at": "88C3C5",
+      "width": 2,
+      "bank": "88",
+      "target": "88CAD1",
+      "use": "88C3B4",
+      "meaning": "Offset $0E selects second formation."
+    },
+    {
+      "at": "88C3C7",
+      "width": 2,
+      "bank": "88",
+      "target": "88CBC6",
+      "use": "88C3B4",
+      "meaning": "Offset $10 selects second combat."
+    },
+    {
+      "at": "88C3C9",
+      "width": 2,
+      "bank": "88",
+      "target": "88CD30",
+      "use": "88C3B4",
+      "meaning": "Offset $12 selects final sequence."
+    },
+    {
+      "at": "88C3FC",
+      "width": 2,
+      "bank": "88",
+      "target": "88C404",
+      "use": "88C3F9",
+      "meaning": "Offset $00 selects camera check."
+    },
+    {
+      "at": "88C3FE",
+      "width": 2,
+      "bank": "88",
+      "target": "88C419",
+      "use": "88C3F9",
+      "meaning": "Offset $02 selects first delay."
+    },
+    {
+      "at": "88C400",
+      "width": 2,
+      "bank": "88",
+      "target": "88C42C",
+      "use": "88C3F9",
+      "meaning": "Offset $04 selects second delay."
+    },
+    {
+      "at": "88C402",
+      "width": 2,
+      "bank": "88",
+      "target": "88C447",
+      "use": "88C3F9",
+      "meaning": "Offset $06 selects effect allocation."
+    },
+    {
+      "at": "88C490",
+      "width": 2,
+      "bank": "88",
+      "target": "88C498",
+      "use": "88C48D",
+      "meaning": "Offset $00 selects $26 creation."
+    },
+    {
+      "at": "88C492",
+      "width": 2,
+      "bank": "88",
+      "target": "88C4CF",
+      "use": "88C48D",
+      "meaning": "Offset $02 selects paired descent."
+    },
+    {
+      "at": "88C494",
+      "width": 2,
+      "bank": "88",
+      "target": "88C53B",
+      "use": "88C48D",
+      "meaning": "Offset $04 selects request wait."
+    },
+    {
+      "at": "88C496",
+      "width": 2,
+      "bank": "88",
+      "target": "88C555",
+      "use": "88C48D",
+      "meaning": "Offset $06 selects root departure."
+    },
+    {
+      "at": "88C591",
+      "width": 2,
+      "bank": "88",
+      "target": "88C59F",
+      "use": "88C58E",
+      "meaning": "Offset $00 selects 120-count delay."
+    },
+    {
+      "at": "88C593",
+      "width": 2,
+      "bank": "88",
+      "target": "88C5B9",
+      "use": "88C58E",
+      "meaning": "Offset $02 selects 20-count delay."
+    },
+    {
+      "at": "88C595",
+      "width": 2,
+      "bank": "88",
+      "target": "88C5D8",
+      "use": "88C58E",
+      "meaning": "Offset $04 selects solo descent."
+    },
+    {
+      "at": "88C597",
+      "width": 2,
+      "bank": "88",
+      "target": "88C62C",
+      "use": "88C58E",
+      "meaning": "Offset $06 selects owner publication."
+    },
+    {
+      "at": "88C599",
+      "width": 2,
+      "bank": "88",
+      "target": "88C64D",
+      "use": "88C58E",
+      "meaning": "Offset $08 selects marker wait."
+    },
+    {
+      "at": "88C59B",
+      "width": 2,
+      "bank": "88",
+      "target": "88C667",
+      "use": "88C58E",
+      "meaning": "Offset $0A selects first refill."
+    },
+    {
+      "at": "88C59D",
+      "width": 2,
+      "bank": "88",
+      "target": "88C68E",
+      "use": "88C58E",
+      "meaning": "Offset $0C selects combat delay."
+    },
+    {
+      "at": "88C73D",
+      "width": 2,
+      "bank": "88",
+      "target": "88C74D",
+      "use": "88C6C8",
+      "meaning": "Offset $00 selects horizontal approach."
+    },
+    {
+      "at": "88C73F",
+      "width": 2,
+      "bank": "88",
+      "target": "88C7E0",
+      "use": "88C6C8",
+      "meaning": "Offset $02 selects diagonal launch."
+    },
+    {
+      "at": "88C741",
+      "width": 2,
+      "bank": "88",
+      "target": "88C84F",
+      "use": "88C6C8",
+      "meaning": "Offset $04 selects $2D attack."
+    },
+    {
+      "at": "88C743",
+      "width": 2,
+      "bank": "88",
+      "target": "88C89F",
+      "use": "88C6C8",
+      "meaning": "Offset $06 selects $2C attack."
+    },
+    {
+      "at": "88C745",
+      "width": 2,
+      "bank": "88",
+      "target": "88C8EA",
+      "use": "88C6C8",
+      "meaning": "Offset $08 selects guard."
+    },
+    {
+      "at": "88C747",
+      "width": 2,
+      "bank": "88",
+      "target": "88C91F",
+      "use": "88C6C8",
+      "meaning": "Offset $0A selects rising passes."
+    },
+    {
+      "at": "88C749",
+      "width": 2,
+      "bank": "88",
+      "target": "88C9AE",
+      "use": "88C6C8",
+      "meaning": "Offset $0C selects descending passes."
+    },
+    {
+      "at": "88C74B",
+      "width": 2,
+      "bank": "88",
+      "target": "88CA14",
+      "use": "88C6C8",
+      "meaning": "Offset $0E selects short wait."
+    },
+    {
+      "at": "88C752",
+      "width": 2,
+      "bank": "88",
+      "target": "88C758",
+      "use": "88C74F",
+      "meaning": "Offset $00 selects speed setup."
+    },
+    {
+      "at": "88C754",
+      "width": 2,
+      "bank": "88",
+      "target": "88C796",
+      "use": "88C74F",
+      "meaning": "Offset $02 selects marker wait."
+    },
+    {
+      "at": "88C756",
+      "width": 2,
+      "bank": "88",
+      "target": "88C7A7",
+      "use": "88C74F",
+      "meaning": "Offset $04 selects horizontal approach."
+    },
+    {
+      "at": "88C7E5",
+      "width": 2,
+      "bank": "88",
+      "target": "88C7EB",
+      "use": "88C7E2",
+      "meaning": "Offset $00 selects diagonal launch."
+    },
+    {
+      "at": "88C7E7",
+      "width": 2,
+      "bank": "88",
+      "target": "88C813",
+      "use": "88C7E2",
+      "meaning": "Offset $02 selects launch marker."
+    },
+    {
+      "at": "88C7E9",
+      "width": 2,
+      "bank": "88",
+      "target": "88C828",
+      "use": "88C7E2",
+      "meaning": "Offset $04 selects side check."
+    },
+    {
+      "at": "88C924",
+      "width": 2,
+      "bank": "88",
+      "target": "88C92A",
+      "use": "88C921",
+      "meaning": "Offset $00 selects initial pose."
+    },
+    {
+      "at": "88C926",
+      "width": 2,
+      "bank": "88",
+      "target": "88C939",
+      "use": "88C921",
+      "meaning": "Offset $02 selects acceleration."
+    },
+    {
+      "at": "88C928",
+      "width": 2,
+      "bank": "88",
+      "target": "88C970",
+      "use": "88C921",
+      "meaning": "Offset $04 selects rising pass."
+    },
+    {
+      "at": "88C9B3",
+      "width": 2,
+      "bank": "88",
+      "target": "88C9B9",
+      "use": "88C9B0",
+      "meaning": "Offset $00 selects descending pose."
+    },
+    {
+      "at": "88C9B5",
+      "width": 2,
+      "bank": "88",
+      "target": "88C9C8",
+      "use": "88C9B0",
+      "meaning": "Offset $02 selects reversal."
+    },
+    {
+      "at": "88C9B7",
+      "width": 2,
+      "bank": "88",
+      "target": "88C9F1",
+      "use": "88C9B0",
+      "meaning": "Offset $04 selects landing check."
+    },
+    {
+      "at": "88CADA",
+      "width": 2,
+      "bank": "88",
+      "target": "88CAE6",
+      "use": "88CAD3",
+      "meaning": "Offset $00 selects setup latch."
+    },
+    {
+      "at": "88CADC",
+      "width": 2,
+      "bank": "88",
+      "target": "88CAFD",
+      "use": "88CAD3",
+      "meaning": "Offset $02 selects $43 negative subtype."
+    },
+    {
+      "at": "88CADE",
+      "width": 2,
+      "bank": "88",
+      "target": "88CB2E",
+      "use": "88CAD3",
+      "meaning": "Offset $04 selects $43 positive subtype."
+    },
+    {
+      "at": "88CAE0",
+      "width": 2,
+      "bank": "88",
+      "target": "88CB5A",
+      "use": "88CAD3",
+      "meaning": "Offset $06 selects last acknowledgment."
+    },
+    {
+      "at": "88CAE2",
+      "width": 2,
+      "bank": "88",
+      "target": "88CB64",
+      "use": "88CAD3",
+      "meaning": "Offset $08 selects second refill."
+    },
+    {
+      "at": "88CAE4",
+      "width": 2,
+      "bank": "88",
+      "target": "88CB88",
+      "use": "88CAD3",
+      "meaning": "Offset $0A selects second combat delay."
+    },
+    {
+      "at": "88CC39",
+      "width": 2,
+      "bank": "88",
+      "target": "88CC41",
+      "use": "88CBCE",
+      "meaning": "Offset $00 selects next attack."
+    },
+    {
+      "at": "88CC3B",
+      "width": 2,
+      "bank": "88",
+      "target": "88CC8C",
+      "use": "88CBCE",
+      "meaning": "Offset $02 selects paired wait."
+    },
+    {
+      "at": "88CC3D",
+      "width": 2,
+      "bank": "88",
+      "target": "88CCA3",
+      "use": "88CBCE",
+      "meaning": "Offset $04 selects $31 volley."
+    },
+    {
+      "at": "88CC3F",
+      "width": 2,
+      "bank": "88",
+      "target": "88CCE9",
+      "use": "88CBCE",
+      "meaning": "Offset $06 selects $32 volley."
+    },
+    {
+      "at": "88CD35",
+      "width": 2,
+      "bank": "88",
+      "target": "88CD47",
+      "use": "88CD32",
+      "meaning": "Offset $00 selects lock."
+    },
+    {
+      "at": "88CD37",
+      "width": 2,
+      "bank": "88",
+      "target": "88CD7E",
+      "use": "88CD32",
+      "meaning": "Offset $02 selects first delay."
+    },
+    {
+      "at": "88CD39",
+      "width": 2,
+      "bank": "88",
+      "target": "88CDB3",
+      "use": "88CD32",
+      "meaning": "Offset $04 selects second delay."
+    },
+    {
+      "at": "88CD3B",
+      "width": 2,
+      "bank": "88",
+      "target": "88CDDA",
+      "use": "88CD32",
+      "meaning": "Offset $06 selects first landing."
+    },
+    {
+      "at": "88CD3D",
+      "width": 2,
+      "bank": "88",
+      "target": "88CDFF",
+      "use": "88CD32",
+      "meaning": "Offset $08 selects second landing."
+    },
+    {
+      "at": "88CD3F",
+      "width": 2,
+      "bank": "88",
+      "target": "88CE1F",
+      "use": "88CD32",
+      "meaning": "Offset $0A selects pause."
+    },
+    {
+      "at": "88CD41",
+      "width": 2,
+      "bank": "88",
+      "target": "88CE37",
+      "use": "88CD32",
+      "meaning": "Offset $0C selects final request."
+    },
+    {
+      "at": "88CD43",
+      "width": 2,
+      "bank": "88",
+      "target": "88CE62",
+      "use": "88CD32",
+      "meaning": "Offset $0E selects progress write."
+    },
+    {
+      "at": "88CD45",
+      "width": 2,
+      "bank": "88",
+      "target": "88CE8B",
+      "use": "88CD32",
+      "meaning": "Offset $10 selects terminal ramp."
+    },
+    {
+      "at": "88CF4F",
+      "width": 2,
+      "bank": "88",
+      "target": "88CF5F",
+      "use": "88CF4C",
+      "meaning": "Offset $00 selects effect subtype setup."
+    },
+    {
+      "at": "88CF51",
+      "width": 2,
+      "bank": "88",
+      "target": "88CFE7",
+      "use": "88CF4C",
+      "meaning": "Offset $02 selects initial wait."
+    },
+    {
+      "at": "88CF53",
+      "width": 2,
+      "bank": "88",
+      "target": "88CFF8",
+      "use": "88CF4C",
+      "meaning": "Offset $04 selects first acknowledgment."
+    },
+    {
+      "at": "88CF55",
+      "width": 2,
+      "bank": "88",
+      "target": "88D00B",
+      "use": "88CF4C",
+      "meaning": "Offset $06 selects third acknowledgment."
+    },
+    {
+      "at": "88CF57",
+      "width": 2,
+      "bank": "88",
+      "target": "88D01E",
+      "use": "88CF4C",
+      "meaning": "Offset $08 selects second acknowledgment."
+    }
+  ]
+}

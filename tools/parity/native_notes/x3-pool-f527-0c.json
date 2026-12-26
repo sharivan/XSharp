@@ -1,0 +1,1117 @@
+{
+  "id": "x3-pool-f527-0c",
+  "game": "X3",
+  "title": "Water effects, launch flags and surface checks",
+  "summary": "X3 USA B226F7EC59283B05C1E276E2F433893F45027CAC. Family 1 ID $0C has no static event rows. The two secondary passes dispatch it to $01:F62B. Its byte parameter combines a low-nibble selector with a motion test on bit 1. Bit 6 preserves producer-supplied launch data and takes precedence over bit 7. Otherwise rising variants start at 512, 320 or 192 subpixels per visit. Nonmoving selectors advance immediately and use a nonzero $1F40 as integer Y. Rising effects integrate immediately without that initial selector advance. After moving, materials $0D and $0E bypass the optional surface test. Other materials survive only when $1F40 is nonzero and strictly below the integer Y in an unsigned comparison. Every surviving case still requires a nonzero display status.",
+  "sources": [
+    "docs/parity/x3-presentation-checks.md",
+    "docs/enemies/native/review/X3-MineTortoise.md",
+    "XSharp/Engine/Entities/Effects/X3FrostBubble.cs",
+    "XSharp/Engine/Entities/Effects/X3WaterSplash.cs",
+    "XSharp/Engine/X3Water.cs",
+    "XSharp.Tests/X3WaterEffectTests.cs",
+    "docs/levels/entity-proximity-activation.md"
+  ],
+  "blocks": [
+    {
+      "at": "80DB07",
+      "m": 8,
+      "x": 8,
+      "count": 19,
+      "role": "Dispatch ordinary secondary objects.",
+      "notes": {
+        "80DB09": "Begin at $1818.",
+        "80DB0C": "Select the current 32-byte record as D.",
+        "80DB0D": "Set A and indices to bytes.",
+        "80DB11": "Skip unused records.",
+        "80DB15": "Clear draw bit 7.",
+        "80DB19": "Double ID $0C to obtain $18.",
+        "80DB1B": "Read the word at $80:F53F.",
+        "80DB21": "Advance 32 bytes with carry cleared by REP.",
+        "80DB27": "Stop at $1D18, after forty slots."
+      }
+    },
+    {
+      "at": "80DB2C",
+      "m": 8,
+      "x": 8,
+      "count": 14,
+      "role": "Alternate secondary pass.",
+      "notes": {
+        "80DB31": "Install the current record in D.",
+        "80DB36": "Skip empty slots.",
+        "80DB38": "A nonnegative occupancy byte selects display-only handling.",
+        "80DB3C": "Clear draw bit 7 on an active negative record.",
+        "80DB42": "Use the same program-bank word table.",
+        "80DB45": "Continue at the next-slot calculation."
+      }
+    },
+    {
+      "at": "80DB47",
+      "m": 8,
+      "x": 8,
+      "count": 10,
+      "role": "Reuse the prior draw flag for an unadvanced record.",
+      "notes": {
+        "80DB49": "Skip display if bit 7 of +$0E was clear.",
+        "80DB4B": "Attempt display without updating the effect.",
+        "80DB52": "Advance one 32-byte record.",
+        "80DB58": "Continue below the exclusive end."
+      }
+    },
+    {
+      "at": "80F5EB",
+      "m": 8,
+      "x": 8,
+      "count": 2,
+      "role": "Enter the shared water-effect controller.",
+      "notes": {
+        "80F5EB": "Call the bank-$01 routine and return to the indexed caller."
+      }
+    },
+    {
+      "at": "01F62B",
+      "m": 8,
+      "x": 8,
+      "count": 24,
+      "role": "Separate initialization from later updates.",
+      "notes": {
+        "01F62D": "Any nonzero state enters the common selector advance.",
+        "01F62F": "Initialize once by incrementing byte +1.",
+        "01F635": "Copy the globally loaded resource binding.",
+        "01F63B": "Overwrite the incoming attribute byte before selecting the animation.",
+        "01F63F": "Set family $1A.",
+        "01F643": "Only the low nibble is passed as selector.",
+        "01F645": "Initialize the selector through the status-preserving service.",
+        "01F649": "Clear the draw mode.",
+        "01F64F": "Bit 1 clear jumps to immediate advancement and surface following.",
+        "01F651": "Memory BIT copies parameter bits 6 and 7 to V and N.",
+        "01F653": "Bit 6 selects the motion already supplied by the producer, even if bit 7 is set.",
+        "01F655": "Otherwise bit 7 chooses $00C0.",
+        "01F657": "Copy bit zero into carry. REP widens A without changing carry.",
+        "01F65A": "Even parameters take the $0200 path.",
+        "01F65F": "Odd parameters reach the shared store with $0140."
+      }
+    },
+    {
+      "at": "01F661",
+      "m": 16,
+      "x": 8,
+      "count": 2,
+      "role": "Launch an ordinary burst.",
+      "notes": {
+        "01F661": "Set $0200 for two pixels upward.",
+        "01F664": "Use the shared initialization stores."
+      }
+    },
+    {
+      "at": "01F666",
+      "m": 8,
+      "x": 8,
+      "count": 2,
+      "role": "Set the slow upward speed for a high-bit parameter.",
+      "notes": {
+        "01F668": "Load 192 subpixels, or three quarters of a pixel."
+      }
+    },
+    {
+      "at": "01F66B",
+      "m": 16,
+      "x": 8,
+      "count": 6,
+      "role": "Clear the other motion components for a fixed-speed launch.",
+      "notes": {
+        "01F66B": "Store the selected 8.8 upward speed.",
+        "01F66D": "Clear horizontal speed.",
+        "01F671": "Clear horizontal acceleration.",
+        "01F673": "Clear vertical acceleration.",
+        "01F675": "Integrate immediately, bypassing the selector advance on this first visit."
+      }
+    },
+    {
+      "at": "01F677",
+      "m": 8,
+      "x": 8,
+      "count": 13,
+      "role": "Advance the selector and follow the surface on the splash path.",
+      "notes": {
+        "01F677": "Advance on later visits and on splash initialization.",
+        "01F67F": "Bit 1 returns moving variants to integration.",
+        "01F686": "A zero surface preserves the existing integer Y.",
+        "01F688": "Copy a nonzero surface to +8 without touching the fractional byte.",
+        "01F68E": "A clear terminal bit permits the draw attempt.",
+        "01F690": "Clear +$19 on selector expiry.",
+        "01F692": "Tail-call slot-only cleanup."
+      }
+    },
+    {
+      "at": "01F696",
+      "m": 8,
+      "x": 8,
+      "count": 28,
+      "role": "Integrate before speed limits, sampling and the dynamic fallback.",
+      "notes": {
+        "01F696": "The integrator saves P, subtracts sign-extended acceleration bytes from speeds, then adds X speed and subtracts Y speed.",
+        "01F69C": "Compare 2 against the high byte of the updated vertical speed.",
+        "01F69E": "High byte 2 clears acceleration but preserves the fractional speed.",
+        "01F6A0": "Otherwise branch on the sign of the byte difference 2 minus high byte. This is not a general unsigned comparison.",
+        "01F6A2": "On a negative difference replace the high byte with 2.",
+        "01F6A4": "Clear the low speed byte only on this clamp path.",
+        "01F6A6": "Clear vertical acceleration. This does not reverse displacement already integrated.",
+        "01F6AA": "Discard the bottom four bits for the horizontal stop test.",
+        "01F6AE": "Any remaining speed bit bypasses the stop. The accepted range is $0000..$000F, excluding small negative values.",
+        "01F6B0": "Zero horizontal speed, low byte first.",
+        "01F6B4": "Clear horizontal acceleration as well.",
+        "01F6B6": "Read the material at post-movement integer X, Y minus three.",
+        "01F6BB": "Exact material $0D bypasses the surface fallback.",
+        "01F6BF": "Material $0E does the same. The full returned byte is used.",
+        "01F6C6": "When the line is zero, leave Z set for the retirement test.",
+        "01F6C8": "Otherwise compare line against integer Y, without subtracting three.",
+        "01F6CA": "Restore byte A without changing comparison flags.",
+        "01F6CC": "A zero line or equality retires the record.",
+        "01F6CE": "Only line strictly less than current integer Y permits the draw.",
+        "01F6D0": "Release without resetting an event claim."
+      }
+    },
+    {
+      "at": "01F6D4",
+      "m": 8,
+      "x": 8,
+      "count": 4,
+      "role": "Require draw eligibility after either path.",
+      "notes": {
+        "01F6D4": "The normal camera test uses unsigned offsets plus 32, bounded by 320 horizontally and 288 vertically.",
+        "01F6DA": "Zero draw status releases the slot immediately."
+      }
+    },
+    {
+      "at": "01F6DD",
+      "m": 8,
+      "x": 8,
+      "count": 23,
+      "role": "Sample the unmasked material at a three-pixel offset.",
+      "notes": {
+        "01F6DD": "Widen A and indices before copying integer coordinates.",
+        "01F6E1": "Stage X in absolute scratch.",
+        "01F6E7": "Subtract three from Y with word wraparound.",
+        "01F6EA": "Stage Y separately.",
+        "01F6ED": "Preserve the effect direct page.",
+        "01F6F1": "Install D = 0.",
+        "01F6F2": "Use the foreground cell lookup. It returns the byte offset in X16.",
+        "01F6F6": "Fetch the map ID word from $7E:2800 + X.",
+        "01F6FA": "Use the word directly as a byte index.",
+        "01F6FE": "Install the low 16 address bits read at $09C2.",
+        "01F703": "The repeated load at $09C4 supplies the bank in its low byte.",
+        "01F706": "The word store puts this bank at +$12. Its high byte lies outside the indirect long pointer.",
+        "01F708": "Read the indexed material through the 24-bit pointer.",
+        "01F70A": "Discard only the overlapping high byte.",
+        "01F70D": "Return byte A and indices.",
+        "01F70F": "Restore the effect slot in D."
+      }
+    },
+    {
+      "at": "04801D",
+      "m": 8,
+      "x": 8,
+      "count": 5,
+      "role": "Player entry orders water checks before the burst countdown.",
+      "notes": {
+        "048020": "Probe for a material transition.",
+        "048023": "Continue through the other player environment tests.",
+        "048026": "Process the next environment gate.",
+        "048029": "Consume one burst-count visit after those tests.",
+        "04801D": "The entry at $04:8002 selects byte widths with D = $09D8. Run the opening surface check."
+      }
+    },
+    {
+      "at": "048059",
+      "m": 8,
+      "x": 8,
+      "count": 1,
+      "role": "Separate player call for the dynamic surface.",
+      "notes": {
+        "048059": "Call the coordinate crossing helper."
+      }
+    },
+    {
+      "at": "048088",
+      "m": 8,
+      "x": 8,
+      "count": 1,
+      "role": "Player call for the slower breath producer.",
+      "notes": {
+        "048088": "Call the counter-driven breath path."
+      }
+    },
+    {
+      "at": "04B180",
+      "m": 8,
+      "x": 8,
+      "count": 12,
+      "role": "Detect crossing into a nonzero dynamic waterline.",
+      "notes": {
+        "04B185": "Zero disables this branch.",
+        "04B189": "If line Y is at least the current unsigned integer Y, test for an exit.",
+        "04B18D": "If the prior Y also exceeds the line, skip the request.",
+        "04B193": "A transition from prior Y at most line to current Y greater than line starts a 32-count burst timer.",
+        "04B197": "Forward parameter 0 to the shared constructor."
+      }
+    },
+    {
+      "at": "04B19A",
+      "m": 16,
+      "x": 8,
+      "count": 5,
+      "role": "Detect crossing back to Y at most the line.",
+      "notes": {
+        "04B19C": "No transition if the previous Y was also at most the line.",
+        "04B1A0": "Choose parameter 1.",
+        "04B1A2": "Forward the exit request."
+      }
+    },
+    {
+      "at": "04B1A5",
+      "m": 16,
+      "x": 8,
+      "count": 2,
+      "role": "Return from an inactive surface branch.",
+      "notes": {
+        "04B1A5": "Restore byte A."
+      }
+    },
+    {
+      "at": "04B1A8",
+      "m": 8,
+      "x": 8,
+      "count": 15,
+      "role": "Gate a splash on material $0E and an edge in the player history.",
+      "notes": {
+        "04B1A8": "Shift the prior low bit into bit 1.",
+        "04B1AA": "Use zero X offset.",
+        "04B1AE": "Use positive Y offset eight.",
+        "04B1B0": "Resolve the player material probe.",
+        "04B1B5": "The returned byte must equal $0E.",
+        "04B1B9": "A zero player HP byte rejects the request.",
+        "04B1BD": "Latch the new hit in bit 0.",
+        "04B1C3": "Bit 1 already set means a sustained hit. Skip allocation.",
+        "04B1C5": "Find a free slot in the forty-record pool. Return A8, X16 with Z set on success."
+      }
+    },
+    {
+      "at": "04B1C9",
+      "m": 8,
+      "x": 16,
+      "count": 7,
+      "role": "Claim a record before selecting the splash mode.",
+      "notes": {
+        "04B1C9": "A full pool skips the remaining setup.",
+        "04B1CD": "Issue the CPU-side request after allocation. The subsequent word Y immediate uses wide indices.",
+        "04B1D1": "Claim the slot.",
+        "04B1D6": "Choose secondary ID $0C.",
+        "04B1D9": "Default to exit parameter 1."
+      }
+    },
+    {
+      "at": "04B1DC",
+      "m": 8,
+      "x": 16,
+      "count": 20,
+      "role": "Choose the subtype using the sign of the integer Y delta.",
+      "notes": {
+        "04B1E1": "Compute current minus saved Y.",
+        "04B1E5": "Zero delta joins the entry branch.",
+        "04B1E7": "Negative delta retains parameter 1.",
+        "04B1EB": "Nonnegative motion reloads the 32-visit burst timer.",
+        "04B1ED": "Change parameter to zero.",
+        "04B1EF": "Store the chosen parameter.",
+        "04B1F6": "Copy integer player X.",
+        "04B1FE": "Add the zero-extended probe offset to Y.",
+        "04B200": "Align down to a 16-pixel cell edge.",
+        "04B203": "Write integer Y."
+      }
+    },
+    {
+      "at": "04B206",
+      "m": 16,
+      "x": 16,
+      "count": 2,
+      "role": "Restore player register widths.",
+      "notes": {
+        "04B206": "Force byte A and indices on success or failure."
+      }
+    },
+    {
+      "at": "04B305",
+      "m": 8,
+      "x": 8,
+      "count": 2,
+      "role": "Allocate the crossing splash.",
+      "notes": {
+        "04B305": "Store parameter zero or one in absolute scratch.",
+        "04B308": "Request a free secondary slot. No marker link is assigned."
+      }
+    },
+    {
+      "at": "04B30C",
+      "m": 8,
+      "x": 16,
+      "count": 15,
+      "role": "Use the dynamic surface as the initial splash Y.",
+      "notes": {
+        "04B30C": "Z clear skips all construction.",
+        "04B310": "Issue a CPU-side request only on success.",
+        "04B314": "Activate the slot.",
+        "04B319": "Set the water effect ID.",
+        "04B31F": "Copy the staged selector.",
+        "04B326": "Use player integer X.",
+        "04B32C": "Use the line itself for Y.",
+        "04B32F": "Restore byte widths."
+      }
+    },
+    {
+      "at": "04B332",
+      "m": 8,
+      "x": 8,
+      "count": 34,
+      "role": "Attempt three bubbles on each fourth countdown step.",
+      "notes": {
+        "04B336": "A zero timer disables the burst.",
+        "04B339": "Store the decremented byte before testing low bits.",
+        "04B33D": "Only multiples of four proceed, including zero. From 32 there are eight opportunities and at most 24 records.",
+        "04B33F": "Use a word counter of three attempts.",
+        "04B342": "The allocator preserves Y.",
+        "04B346": "A full pool ends the entire batch before consuming another random pair.",
+        "04B348": "Claim the selected slot.",
+        "04B34D": "Store the water effect ID.",
+        "04B352": "Parameter 2 selects upward speed $0200.",
+        "04B357": "Request one random word with carry cleared by REP. The random service restores P.",
+        "04B364": "Store player X plus a displacement from -8 through +7.",
+        "04B367": "Request another random word.",
+        "04B375": "Store player Y plus 8 through 15 pixels.",
+        "04B37B": "Continue until three successful claims or the first failure.",
+        "04B37D": "Return to byte widths."
+      }
+    },
+    {
+      "at": "04B380",
+      "m": 8,
+      "x": 8,
+      "count": 9,
+      "role": "Trigger a breath bubble from the player counters.",
+      "notes": {
+        "04B382": "Require nonzero +$70.",
+        "04B386": "Require nonzero player HP.",
+        "04B388": "Increment +$71 only when both gates pass.",
+        "04B38E": "Wait until the unsigned counter reaches 60.",
+        "04B390": "Request a secondary slot, returning A8 and X16."
+      }
+    },
+    {
+      "at": "04B394",
+      "m": 8,
+      "x": 16,
+      "count": 21,
+      "role": "Use the facing-dependent mouth offset.",
+      "notes": {
+        "04B394": "Failure skips placement but still resets the timer.",
+        "04B396": "Activate the free record.",
+        "04B39B": "Store the water effect ID.",
+        "04B3A0": "Parameter 3 selects upward speed $0140.",
+        "04B3AA": "Word BIT at +$68 sees bit 6 of +$69. Set selects +7, clear selects -7.",
+        "04B3B2": "Write the integer X sum.",
+        "04B3B7": "Add -6 to Y with the carry left by the X addition. At ordinary coordinates the -7 X branch often carries, giving -5 Y instead.",
+        "04B3BA": "Store Y after the carry-dependent adjustment.",
+        "04B3BF": "Clear the counter on either result.",
+        "04B3C1": "Restore byte widths."
+      }
+    },
+    {
+      "at": "01A7B1",
+      "m": 8,
+      "x": 8,
+      "count": 6,
+      "role": "Gate a producer-supplied trajectory.",
+      "notes": {
+        "01A7B3": "Require its +$39 byte.",
+        "01A7BA": "Only when the counter at $09CC is divisible by eight.",
+        "01A7BC": "Call the parameter $42 constructor."
+      }
+    },
+    {
+      "at": "01A962",
+      "m": 8,
+      "x": 8,
+      "count": 44,
+      "role": "Supply launch velocity and acceleration for parameter $42.",
+      "notes": {
+        "01A962": "Save incoming widths before selecting A8 and X16.",
+        "01A967": "Allocate one secondary record.",
+        "01A96B": "On failure skip motion setup and RNG.",
+        "01A96D": "Activate the slot.",
+        "01A972": "Set ID $0C.",
+        "01A977": "Set bit 6 to retain the supplied motion. Bit 1 still selects bubble movement.",
+        "01A97E": "The water initializer later replaces this attribute byte.",
+        "01A983": "Apply the sign from owner +$11 bit 6. The helper saves P and uses word BIT at +$10.",
+        "01A987": "Store signed horizontal drag of magnitude 16.",
+        "01A98C": "Set signed vertical acceleration to -16. The integrator subtracts it from stored Y speed.",
+        "01A994": "Choose a signed 12-pixel offset using the same sign source.",
+        "01A99B": "Store integer X.",
+        "01A9A0": "Copy integer Y.",
+        "01A9A3": "Retain the child slot in Y.",
+        "01A9A4": "Choose a two-bit random index.",
+        "01A9B1": "Use indices 7..10 by default or add 16 when the facing bit is set.",
+        "01A9B7": "Multiply the selected index by four.",
+        "01A9BA": "Fetch the X word using long bank $06 addressing.",
+        "01A9BF": "Store double that word as signed X speed.",
+        "01A9C2": "Fetch an independent vertical word at the same stride.",
+        "01A9C6": "Store the undoubled signed Y speed.",
+        "01A9C9": "Restore the original caller status."
+      }
+    },
+    {
+      "at": "01A9CA",
+      "m": 8,
+      "x": 8,
+      "count": 1,
+      "role": "Return to the producer.",
+      "notes": {
+        "01A9CA": "RTS has no width-dependent operand."
+      }
+    },
+    {
+      "at": "01F976",
+      "m": 8,
+      "x": 8,
+      "count": 4,
+      "role": "Gate a high-bit launch every fourth counter value.",
+      "notes": {
+        "01F97B": "Skip the allocation unless the two low bits are zero.",
+        "01F97D": "Call the slow-rise producer."
+      }
+    },
+    {
+      "at": "01F9A2",
+      "m": 8,
+      "x": 8,
+      "count": 1,
+      "role": "Obtain a slot for a slow-rise effect.",
+      "notes": {
+        "01F9A2": "Return A8, X16 with the free record address on success."
+      }
+    },
+    {
+      "at": "01F9A6",
+      "m": 8,
+      "x": 16,
+      "count": 22,
+      "role": "Parameter $83 demonstrates the speed override.",
+      "notes": {
+        "01F9A6": "Failure skips construction.",
+        "01F9A8": "Claim the record.",
+        "01F9AD": "Store ID $0C.",
+        "01F9B2": "Parameter $83 shares selector 3 with breath but uses rise speed $00C0.",
+        "01F9BC": "Store producer Y plus 16.",
+        "01F9BF": "Choose four random bits for horizontal placement.",
+        "01F9C6": "Save the nibble as a word.",
+        "01F9D3": "Store producer X plus -8 through +7.",
+        "01F9D8": "Restore byte indices."
+      }
+    }
+  ],
+  "fields": [
+    {
+      "base": "Secondary 32-byte slot at $1818 + 32 times index",
+      "offset": "+$00",
+      "size": 1,
+      "meaning": "Occupancy controls ordinary dispatch. The alternate pass advances negative bytes only.",
+      "refs": [
+        "80DB0F",
+        "80DB34",
+        "80DB38",
+        "04B348"
+      ]
+    },
+    {
+      "base": "Secondary 32-byte slot at $1818 + 32 times index",
+      "offset": "+$01",
+      "size": 1,
+      "meaning": "Zero initializes. Any nonzero byte selects the ongoing update.",
+      "refs": [
+        "01F62B",
+        "01F62F"
+      ]
+    },
+    {
+      "base": "Secondary 32-byte slot at $1818 + 32 times index",
+      "offset": "+$05",
+      "size": 2,
+      "meaning": "Integer X in pixels used by the material probe.",
+      "refs": [
+        "01F6DF",
+        "04B364",
+        "04B3B2"
+      ]
+    },
+    {
+      "base": "Secondary 32-byte slot at $1818 + 32 times index",
+      "offset": "+$08",
+      "size": 2,
+      "meaning": "Integer Y in pixels. The fallback uses this raw coordinate. The material sample uses Y minus three.",
+      "refs": [
+        "01F688",
+        "01F6C8",
+        "01F6E4",
+        "04B375",
+        "04B3BA"
+      ]
+    },
+    {
+      "base": "Secondary 32-byte slot at $1818 + 32 times index",
+      "offset": "+$0A",
+      "size": 1,
+      "meaning": "Secondary ID $0C. Its directory word lies 24 bytes after the table start.",
+      "refs": [
+        "80DB17",
+        "80DB3E",
+        "04B34D"
+      ]
+    },
+    {
+      "base": "Secondary 32-byte slot at $1818 + 32 times index",
+      "offset": "+$0B",
+      "size": 1,
+      "meaning": "Low four bits select the animation. A clear bit 1 follows the splash path. Otherwise bit 6 keeps inherited motion, bit 7 selects 192 and bit 0 distinguishes 320 from 512 when neither high bit is set.",
+      "refs": [
+        "01F641",
+        "01F643",
+        "01F64D",
+        "01F651",
+        "01F657",
+        "01F67B"
+      ]
+    },
+    {
+      "base": "Secondary 32-byte slot at $1818 + 32 times index",
+      "offset": "+$0E",
+      "size": 1,
+      "meaning": "Display status. Zero after submission retires the effect.",
+      "refs": [
+        "01F6D8",
+        "01F6DA"
+      ]
+    },
+    {
+      "base": "Secondary 32-byte slot at $1818 + 32 times index",
+      "offset": "+$0F",
+      "size": 1,
+      "meaning": "Bit 7 ends a splash. Moving bubbles use terrain and view checks independently.",
+      "refs": [
+        "01F68C",
+        "01F68E"
+      ]
+    },
+    {
+      "base": "Secondary 32-byte slot at $1818 + 32 times index",
+      "offset": "+$11",
+      "size": 1,
+      "meaning": "Attribute byte replaced from $7F:8318 at initialization.",
+      "refs": [
+        "01F637",
+        "01F63B",
+        "01A97E"
+      ]
+    },
+    {
+      "base": "Secondary 32-byte slot at $1818 + 32 times index",
+      "offset": "+$1A",
+      "size": 2,
+      "meaning": "Signed 8.8 X speed. The post-step stop test accepts only raw 0 through 15.",
+      "refs": [
+        "01F66D",
+        "01F6A8",
+        "01F6AC",
+        "01F6B0",
+        "01F6B2",
+        "01A9BF"
+      ]
+    },
+    {
+      "base": "Secondary 32-byte slot at $1818 + 32 times index",
+      "offset": "+$1C",
+      "size": 2,
+      "meaning": "Signed 8.8 upward speed, subtracted from Y. A high byte of 2 stops acceleration without clearing the low byte.",
+      "refs": [
+        "01F66B",
+        "01F69C",
+        "01F6A2",
+        "01F6A4",
+        "01A9C6"
+      ]
+    },
+    {
+      "base": "Secondary 32-byte slot at $1818 + 32 times index",
+      "offset": "+$1E",
+      "size": 1,
+      "meaning": "Vertical acceleration byte, sign extended and subtracted before movement.",
+      "refs": [
+        "01F673",
+        "01F6A6",
+        "01A98C"
+      ]
+    },
+    {
+      "base": "Secondary 32-byte slot at $1818 + 32 times index",
+      "offset": "+$1F",
+      "size": 1,
+      "meaning": "Horizontal acceleration byte, cleared along with a small nonnegative speed.",
+      "refs": [
+        "01F671",
+        "01F6B4",
+        "01A987"
+      ]
+    },
+    {
+      "base": "Player direct page at $09D8",
+      "offset": "+$24",
+      "size": 2,
+      "meaning": "Previous integer Y used for the crossing and direction decisions.",
+      "refs": [
+        "04B18B",
+        "04B19A",
+        "04B1E1"
+      ]
+    },
+    {
+      "base": "Player direct page at $09D8",
+      "offset": "+$69",
+      "size": 1,
+      "meaning": "Bit 6 is read by the word BIT based at +$68. It selects the sign of the breath X displacement.",
+      "refs": [
+        "04B3A8",
+        "04B3AA"
+      ]
+    },
+    {
+      "base": "Player direct page at $09D8",
+      "offset": "+$70",
+      "size": 1,
+      "meaning": "Nonzero enables the breath check.",
+      "refs": [
+        "04B380"
+      ]
+    },
+    {
+      "base": "Player direct page at $09D8",
+      "offset": "+$71",
+      "size": 1,
+      "meaning": "Breath timer. At 60 it resets after an allocation attempt including a failed one.",
+      "refs": [
+        "04B388",
+        "04B38A",
+        "04B38C",
+        "04B3BF"
+      ]
+    },
+    {
+      "base": "Player direct page at $09D8",
+      "offset": "+$72",
+      "size": 1,
+      "meaning": "Two low bits track current and previous matches for material $0E.",
+      "refs": [
+        "04B1A8",
+        "04B1BD",
+        "04B1C1"
+      ]
+    },
+    {
+      "base": "Player direct page at $09D8",
+      "offset": "+$74",
+      "size": 1,
+      "meaning": "Burst countdown. A 32 seed gives trigger values 28, 24, 20, 16, 12, 8, 4 and 0.",
+      "refs": [
+        "04B193",
+        "04B1EB",
+        "04B334",
+        "04B339",
+        "04B33B"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$1F40",
+      "size": 2,
+      "meaning": "Optional dynamic surface Y. Zero disables the fallback. Splash selectors track a nonzero value.",
+      "refs": [
+        "01F683",
+        "01F6C3",
+        "04B182",
+        "04B329"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$09C2",
+      "size": 3,
+      "meaning": "Material table low word and bank byte. The controller copies it to D = 0 scratch and uses a single-byte stride by map ID.",
+      "refs": [
+        "01F6FB",
+        "01F703",
+        "01F706",
+        "01F708"
+      ]
+    },
+    {
+      "base": "Scratch at D = 0",
+      "offset": "+$10",
+      "size": 3,
+      "meaning": "Long pointer to the material array. The high byte of the second word store is outside the pointer.",
+      "refs": [
+        "01F6FE",
+        "01F706",
+        "01F708"
+      ]
+    },
+    {
+      "base": "WRAM bank $7E",
+      "offset": "$2800",
+      "size": 2,
+      "meaning": "First foreground map word. The cell resolver returns the byte offset in X.",
+      "refs": [
+        "01F6F2",
+        "01F6F6"
+      ]
+    },
+    {
+      "base": "Program data in bank $06",
+      "offset": "$E18E",
+      "size": 2,
+      "meaning": "X component at offset 4 times selected index. Indices 7..10 give doubled values 992, 1024, 992 and 914. Indices 23..26 negate them.",
+      "refs": [
+        "01A9B7",
+        "01A9BA",
+        "01A9BE"
+      ]
+    },
+    {
+      "base": "Program data in bank $06",
+      "offset": "$E110",
+      "size": 2,
+      "meaning": "Y component at offset 4 times index. Indices 7..10 give 93, 0, -93 and -171. Indices 23..26 negate them.",
+      "refs": [
+        "01A9B7",
+        "01A9C2"
+      ]
+    }
+  ],
+  "pointers": [
+    {
+      "at": "80F53F",
+      "width": 2,
+      "bank": "80",
+      "target": "80F5EB",
+      "use": "80DB1B",
+      "meaning": "Ordinary pass, $F527 + 2 times $0C."
+    },
+    {
+      "at": "80F53F",
+      "width": 2,
+      "bank": "80",
+      "target": "80F5EB",
+      "use": "80DB42",
+      "meaning": "The alternate pass uses the same word for negative occupancy."
+    },
+    {
+      "at": "80DB4C",
+      "target": "02D636",
+      "bank": "02",
+      "width": 3,
+      "use": "80DB4B",
+      "meaning": "Attempt display without updating the effect."
+    },
+    {
+      "at": "80F5EC",
+      "target": "01F62B",
+      "bank": "01",
+      "width": 3,
+      "use": "80F5EB",
+      "meaning": "Call the bank-$01 routine and return to the indexed caller."
+    },
+    {
+      "at": "01F646",
+      "target": "04B967",
+      "bank": "04",
+      "width": 3,
+      "use": "01F645",
+      "meaning": "Initialize the selector through the status-preserving service."
+    },
+    {
+      "at": "01F678",
+      "target": "04B94A",
+      "bank": "04",
+      "width": 3,
+      "use": "01F677",
+      "meaning": "Advance on later visits and on splash initialization."
+    },
+    {
+      "at": "01F693",
+      "target": "02D928",
+      "bank": "02",
+      "width": 3,
+      "use": "01F692",
+      "meaning": "Tail-call slot-only cleanup."
+    },
+    {
+      "at": "01F697",
+      "target": "02D7C2",
+      "bank": "02",
+      "width": 3,
+      "use": "01F696",
+      "meaning": "The integrator saves P, subtracts sign-extended acceleration bytes from speeds, then adds X speed and subtracts Y speed."
+    },
+    {
+      "at": "01F6B7",
+      "target": "01F6DD",
+      "bank": "01",
+      "width": 2,
+      "use": "01F6B6",
+      "meaning": "Read the material at post-movement integer X, Y minus three."
+    },
+    {
+      "at": "01F6D1",
+      "target": "02D928",
+      "bank": "02",
+      "width": 3,
+      "use": "01F6D0",
+      "meaning": "Release without resetting an event claim."
+    },
+    {
+      "at": "01F6D5",
+      "target": "02D636",
+      "bank": "02",
+      "width": 3,
+      "use": "01F6D4",
+      "meaning": "The normal camera test uses unsigned offsets plus 32, bounded by 320 horizontally and 288 vertically."
+    },
+    {
+      "at": "01F6F3",
+      "target": "04BF1B",
+      "bank": "04",
+      "width": 3,
+      "use": "01F6F2",
+      "meaning": "Use the foreground cell lookup. It returns the byte offset in X16."
+    },
+    {
+      "at": "04801E",
+      "target": "04B162",
+      "bank": "04",
+      "width": 2,
+      "use": "04801D",
+      "meaning": "The entry at $04:8002 selects byte widths with D = $09D8. Run the opening surface check."
+    },
+    {
+      "at": "048021",
+      "target": "04B1A8",
+      "bank": "04",
+      "width": 2,
+      "use": "048020",
+      "meaning": "Probe for a material transition."
+    },
+    {
+      "at": "048024",
+      "target": "04B209",
+      "bank": "04",
+      "width": 2,
+      "use": "048023",
+      "meaning": "Continue through the other player environment tests."
+    },
+    {
+      "at": "048027",
+      "target": "04B264",
+      "bank": "04",
+      "width": 2,
+      "use": "048026",
+      "meaning": "Process the next environment gate."
+    },
+    {
+      "at": "04802A",
+      "target": "04B332",
+      "bank": "04",
+      "width": 2,
+      "use": "048029",
+      "meaning": "Consume one burst-count visit after those tests."
+    },
+    {
+      "at": "04805A",
+      "target": "04B180",
+      "bank": "04",
+      "width": 2,
+      "use": "048059",
+      "meaning": "Call the coordinate crossing helper."
+    },
+    {
+      "at": "048089",
+      "target": "04B380",
+      "bank": "04",
+      "width": 2,
+      "use": "048088",
+      "meaning": "Call the counter-driven breath path."
+    },
+    {
+      "at": "04B198",
+      "target": "04B305",
+      "bank": "04",
+      "width": 2,
+      "use": "04B197",
+      "meaning": "Forward parameter 0 to the shared constructor."
+    },
+    {
+      "at": "04B1A3",
+      "target": "04B305",
+      "bank": "04",
+      "width": 2,
+      "use": "04B1A2",
+      "meaning": "Forward the exit request."
+    },
+    {
+      "at": "04B1B1",
+      "target": "04B5AD",
+      "bank": "04",
+      "width": 2,
+      "use": "04B1B0",
+      "meaning": "Resolve the player material probe."
+    },
+    {
+      "at": "04B1C6",
+      "target": "02D859",
+      "bank": "02",
+      "width": 3,
+      "use": "04B1C5",
+      "meaning": "Find a free slot in the forty-record pool. Return A8, X16 with Z set on success."
+    },
+    {
+      "at": "04B1CE",
+      "target": "01802B",
+      "bank": "01",
+      "width": 3,
+      "use": "04B1CD",
+      "meaning": "Issue the CPU-side request after allocation. The subsequent word Y immediate uses wide indices."
+    },
+    {
+      "at": "04B309",
+      "target": "02D859",
+      "bank": "02",
+      "width": 3,
+      "use": "04B308",
+      "meaning": "Request a free secondary slot. No marker link is assigned."
+    },
+    {
+      "at": "04B311",
+      "target": "01802B",
+      "bank": "01",
+      "width": 3,
+      "use": "04B310",
+      "meaning": "Issue a CPU-side request only on success."
+    },
+    {
+      "at": "04B343",
+      "target": "02D859",
+      "bank": "02",
+      "width": 3,
+      "use": "04B342",
+      "meaning": "The allocator preserves Y."
+    },
+    {
+      "at": "04B358",
+      "target": "04BE35",
+      "bank": "04",
+      "width": 3,
+      "use": "04B357",
+      "meaning": "Request one random word with carry cleared by REP. The random service restores P."
+    },
+    {
+      "at": "04B368",
+      "target": "04BE35",
+      "bank": "04",
+      "width": 3,
+      "use": "04B367",
+      "meaning": "Request another random word."
+    },
+    {
+      "at": "04B391",
+      "target": "02D859",
+      "bank": "02",
+      "width": 3,
+      "use": "04B390",
+      "meaning": "Request a secondary slot, returning A8 and X16."
+    },
+    {
+      "at": "01A7BD",
+      "target": "01A962",
+      "bank": "01",
+      "width": 2,
+      "use": "01A7BC",
+      "meaning": "Call the parameter $42 constructor."
+    },
+    {
+      "at": "01A968",
+      "target": "02D859",
+      "bank": "02",
+      "width": 3,
+      "use": "01A967",
+      "meaning": "Allocate one secondary record."
+    },
+    {
+      "at": "01A984",
+      "target": "018CA4",
+      "bank": "01",
+      "width": 3,
+      "use": "01A983",
+      "meaning": "Apply the sign from owner +$11 bit 6. The helper saves P and uses word BIT at +$10."
+    },
+    {
+      "at": "01A995",
+      "target": "018CA4",
+      "bank": "01",
+      "width": 3,
+      "use": "01A994",
+      "meaning": "Choose a signed 12-pixel offset using the same sign source."
+    },
+    {
+      "at": "01A9A5",
+      "target": "04BE35",
+      "bank": "04",
+      "width": 3,
+      "use": "01A9A4",
+      "meaning": "Choose a two-bit random index."
+    },
+    {
+      "at": "01F97E",
+      "target": "01F9A2",
+      "bank": "01",
+      "width": 2,
+      "use": "01F97D",
+      "meaning": "Call the slow-rise producer."
+    },
+    {
+      "at": "01F9A3",
+      "target": "02D859",
+      "bank": "02",
+      "width": 3,
+      "use": "01F9A2",
+      "meaning": "Return A8, X16 with the free record address on success."
+    },
+    {
+      "at": "01F9C0",
+      "target": "04BE35",
+      "bank": "04",
+      "width": 3,
+      "use": "01F9BF",
+      "meaning": "Choose four random bits for horizontal placement."
+    }
+  ],
+  "gaps": [
+    "This is static CPU-side evidence. The stage-specific writer or replacement of $1F40 and actual material values in a live room were not established. The separate stage surface helper must not be treated as a proven writer of this word.",
+    "X3Water.CanSubmitBubble checks the sampled material and viewport without a $1F40 fallback. X3WaterSplash.AdvanceSplash has a dynamic-water alternative. The native low-byte and high-byte speed tests are reproduced here as instructions rather than generalized beyond the observed range. No difference in a specific movie is claimed.",
+    "The ordinary player burst and breath producers, one parameter $42 launch and one $83 launch are representative. Other callers and the full animation command stream are outside the review. The source of inherited slot fractions and presentation timing require runtime verification."
+  ]
+}

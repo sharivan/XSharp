@@ -1,0 +1,812 @@
+{
+  "id": "x1-pool-f3cf-37",
+  "game": "X1",
+  "title": "Armor capsule particle bursts, growth and deferred cleanup",
+  "summary": "X1 USA 1.0, SHA-1 449A00631208FBCC8D58209E66D0D488674B7FB1. No static type 1 ID $37 placements were found. The capsule calls the emitter before decrementing each charge and recede timer. Starting with the verified initial counters, 255 charge and 128 recede calls give 78 and 20 burst opportunities. Charge expiry itself emits at stage 7. The final opportunity is on combined call 382. Each burst admits up to four slots and stops on failure. Horizontal placement and vertical motion consume separate draws in distinct actor contexts. With zero starting fraction and no coordinate wrap, the eight velocity rows and 2048 perturbations give 5 through 15 movement calls before a separate cleanup call.",
+  "sources": [
+    "docs/parity/x1-capsule-acquisition.md",
+    "XSharp/Engine/Players/X1ArmorCapsuleAcquisitionControl.cs",
+    "XSharp/Engine/Players/X1ArmorCapsuleParticleControl.cs",
+    "XSharp/Engine/Players/X1CapsuleParticleData.g.cs",
+    "XSharp.Tests/X1CapsuleParticleTests.cs",
+    "docs/parity/native-code/x1/x1-event-0f.md"
+  ],
+  "blocks": [
+    {
+      "at": "80D35B",
+      "count": 19,
+      "m": 8,
+      "x": 8,
+      "role": "Ordinary small-slot pass.",
+      "notes": {
+        "80D35D": "First record starts at $1928.",
+        "80D360": "Point D at this record.",
+        "80D361": "Set A and both indices to byte widths.",
+        "80D365": "Skip an empty activation byte.",
+        "80D369": "Clear bit 7 of the transient flags.",
+        "80D36B": "Read the slot ID.",
+        "80D36D": "Double to a directory byte offset.",
+        "80D36F": "For ID $37, call the word at $80:F43D in the program bank.",
+        "80D372": "Reestablish word arithmetic and clear carry.",
+        "80D375": "Advance by 32 bytes.",
+        "80D378": "Stop before $1D08, after 31 slots.",
+        "80D37B": "Loop while below the exclusive bound.",
+        "80D37D": "Restore byte widths on return."
+      }
+    },
+    {
+      "at": "80D380",
+      "count": 14,
+      "m": 8,
+      "x": 8,
+      "role": "Alternative small-slot pass.",
+      "notes": {
+        "80D382": "Use the same pool start.",
+        "80D385": "Set D to the slot address.",
+        "80D386": "Enter byte mode for each slot.",
+        "80D38A": "Skip empty records.",
+        "80D38C": "A nonnegative active byte follows a visibility-only branch here. A new capsule particle starts at 1.",
+        "80D390": "Clear bit 7 of the transient field.",
+        "80D392": "Read the same local ID.",
+        "80D394": "Double for a word offset.",
+        "80D396": "Negative active bytes select the same directory.",
+        "80D399": "Go to the increment path."
+      }
+    },
+    {
+      "at": "80D39B",
+      "count": 10,
+      "m": 8,
+      "x": 8,
+      "role": "Visibility and slot advance in the alternate pass.",
+      "notes": {
+        "80D39D": "Skip the visibility call unless +$0E has its high bit set.",
+        "80D39F": "Call the presentation service without dispatching the controller.",
+        "80D3A3": "Reestablish word arithmetic and clear carry.",
+        "80D3A6": "Advance by $20 bytes.",
+        "80D3AC": "Continue below $1D08.",
+        "80D3AE": "Restore byte widths on exit."
+      }
+    },
+    {
+      "at": "80F55E",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Bridge from ID $37 to the capsule particle.",
+      "notes": {
+        "80F55E": "Call the actor in bank $82 with D addressing a 32-byte slot.",
+        "80F562": "Return to either small-pool scan."
+      }
+    },
+    {
+      "at": "82FA6A",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Select one of three lifecycle modes.",
+      "notes": {
+        "82FA6A": "Read the byte offset from +$01.",
+        "82FA6C": "Jump through three words beginning at $82:FA6F. Offsets 0, 2 and 4 mean initialization, motion and cleanup."
+      }
+    },
+    {
+      "at": "82FA75",
+      "count": 13,
+      "m": 8,
+      "x": 8,
+      "role": "Initialize and fall through to motion.",
+      "notes": {
+        "82FA77": "Set the next main mode to 2.",
+        "82FA7B": "Set the auxiliary byte to 2.",
+        "82FA7D": "Clear +$18.",
+        "82FA83": "Copy flags from $7F:8325.",
+        "82FA87": "Clear the entire horizontal speed word.",
+        "82FA89": "Clear the two acceleration bytes together.",
+        "82FA8F": "Store the selector context and continue without returning."
+      }
+    },
+    {
+      "at": "82FA91",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Select the movement substate and then present.",
+      "notes": {
+        "82FA91": "Read offset 0 or 2 from +$02.",
+        "82FA93": "Call the word at $82:FA9A plus this byte offset.",
+        "82FA96": "The motion path still requests presentation on the update that sets mode 4."
+      }
+    },
+    {
+      "at": "82FA9E",
+      "count": 23,
+      "m": 8,
+      "x": 8,
+      "role": "Initialize vertical motion from the stage and a separate random word.",
+      "notes": {
+        "82FAA0": "Select substate 2 before the first integration.",
+        "82FAA4": "Use the random helper with a wide accumulator. Its saved status restores M16/X8.",
+        "82FAA8": "Retain eleven low bits, giving a subtraction from 0 through 2047.",
+        "82FAAB": "Save the perturbation in absolute scratch.",
+        "82FAB0": "Mask off adjacent +$0C from the word load to isolate the stage byte.",
+        "82FAB3": "Double the stage for a word offset.",
+        "82FAB5": "With DBR $86 read the signed base velocity from $86:E3EA. The emitter bounds the stage, the child does not validate it.",
+        "82FAB9": "Subtract the perturbation in 16-bit arithmetic.",
+        "82FABC": "Store the signed upward velocity. Negative values move down.",
+        "82FAC1": "Compute spawn integer Y plus 40 modulo 65536.",
+        "82FAC4": "Save the unsigned stopping threshold.",
+        "82FAC9": "Set vertical acceleration $40 and horizontal acceleration zero in one word store.",
+        "82FACF": "Select animation 3 once and fall through into the first movement test."
+      }
+    },
+    {
+      "at": "82FAD3",
+      "count": 9,
+      "m": 8,
+      "x": 8,
+      "role": "Compare the old integer Y, then move regardless of the comparison.",
+      "notes": {
+        "82FAD7": "Compare current unsigned integer Y with the stored target before applying gravity.",
+        "82FADB": "While below target skip changing the main mode.",
+        "82FADF": "Schedule mode 4 when already at or beyond target. Equality qualifies.",
+        "82FAE1": "Apply acceleration and motion even when cleanup has just been scheduled.",
+        "82FAE5": "Return for the final presentation call."
+      }
+    },
+    {
+      "at": "82FAE6",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Retire on the next dispatched update.",
+      "notes": {
+        "82FAE6": "Clear the slot through the common reset. This path makes no additional motion or presentation request."
+      }
+    },
+    {
+      "at": "87CD28",
+      "count": 17,
+      "m": 8,
+      "x": 8,
+      "role": "Initialize the emitter stage and counters.",
+      "notes": {
+        "87CD2A": "Start the charge phase.",
+        "87CD2E": "Set 255 updates before the receding phase.",
+        "87CD32": "Seed the separate pulse countdown.",
+        "87CD34": "Set its companion byte to eight.",
+        "87CD38": "Write 3 to the auxiliary field.",
+        "87CD3A": "Reset the adjacent field.",
+        "87CD3E": "Initially allow eight burst intervals before changing growth stage.",
+        "87CD42": "Start with eight updates until the first allocation attempt.",
+        "87CD46": "Start at growth stage 1."
+      }
+    },
+    {
+      "at": "87CD49",
+      "count": 9,
+      "m": 8,
+      "x": 8,
+      "role": "Run the emitter before testing charge expiry.",
+      "notes": {
+        "87CD4B": "Supply zero to select the growth path.",
+        "87CD4E": "Decrement the phase counter after the emitter returns.",
+        "87CD50": "A live counter skips the transition.",
+        "87CD54": "On expiry select the receding phase.",
+        "87CD58": "Load the next phase duration."
+      }
+    },
+    {
+      "at": "87CD6B",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "Supply the receding direction on the following phase.",
+      "notes": {
+        "87CD6D": "Pass nonzero to the same emitter.",
+        "87CD70": "The phase timer is again decremented after the emission opportunity.",
+        "87CD72": "A nonzero result bypasses the final restoration sequence."
+      }
+    },
+    {
+      "at": "87CE53",
+      "count": 13,
+      "m": 8,
+      "x": 8,
+      "role": "Test the burst interval before changing growth stage.",
+      "notes": {
+        "87CE53": "Save the direction argument in absolute scratch.",
+        "87CE56": "Decrement the interval once per emitter call.",
+        "87CE58": "A nonzero result returns before allocation or random draws.",
+        "87CE5D": "Subtract the old stage from 9.",
+        "87CE5F": "Store the next interval before any stage change.",
+        "87CE61": "Count down bursts until adjustment.",
+        "87CE63": "If adjustment is not due, emit with the existing stage.",
+        "87CE68": "Nonzero direction takes the decreasing path.",
+        "87CE6A": "Increase the stage if it is below 7.",
+        "87CE6D": "Emit using the updated stage."
+      }
+    },
+    {
+      "at": "87CE6F",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "Decrease if needed and allocate up to four particles.",
+      "notes": {
+        "87CE6F": "Call the decreasing-stage routine only when its counter expires.",
+        "87CE72": "Widen indices before the loop.",
+        "87CE74": "Use 3, 2, 1 and 0 as four attempts. These values are not copied to the stage byte.",
+        "87CE77": "Search the $1928 pool. Return M8/X16 and set Z on a free slot, preserving the loop count in Y."
+      }
+    },
+    {
+      "at": "87CE7B",
+      "count": 24,
+      "m": 8,
+      "x": 16,
+      "role": "Consume one horizontal draw per successful allocation.",
+      "notes": {
+        "87CE7B": "A full pool ends the entire burst before an X draw.",
+        "87CE7D": "Reserve the selected slot by changing its activation byte from 0 to 1.",
+        "87CE82": "Set ID $37.",
+        "87CE87": "Copy the current growth stage into child +$0B.",
+        "87CE8A": "Set word A and clear carry.",
+        "87CE91": "Write parent integer Y minus 24. There is no child fraction write here.",
+        "87CE94": "Draw for horizontal placement only after the allocation succeeded.",
+        "87CE98": "Keep five bits.",
+        "87CE9B": "Save the horizontal adjustment.",
+        "87CEA1": "Start at parent X minus 16.",
+        "87CEA5": "Add the saved value after a fresh carry clear.",
+        "87CEA8": "Write integer X in the inclusive range parent X minus 16 through plus 15.",
+        "87CEAD": "Decrement the wide loop index.",
+        "87CEAE": "Return for another search while nonnegative.",
+        "87CEB0": "Restore byte indices.",
+        "87CEB2": "Return, including from the early interval test."
+      }
+    },
+    {
+      "at": "87CEB3",
+      "count": 7,
+      "m": 8,
+      "x": 8,
+      "role": "Saturate the growing stage at 7.",
+      "notes": {
+        "87CEB7": "Equality to 7 suppresses the increment.",
+        "87CEB9": "Increase by one otherwise.",
+        "87CEBD": "Wait three burst intervals for the next adjustment."
+      }
+    },
+    {
+      "at": "87CEC0",
+      "count": 7,
+      "m": 8,
+      "x": 8,
+      "role": "Saturate the receding stage at 1.",
+      "notes": {
+        "87CEC4": "Equality to 1 suppresses the decrement.",
+        "87CEC6": "Decrease by one otherwise.",
+        "87CECA": "Reload 1 so subsequent bursts can decrease once each."
+      }
+    },
+    {
+      "at": "8282D3",
+      "count": 13,
+      "m": 8,
+      "x": 16,
+      "role": "Check the fixed small-slot pool for room.",
+      "notes": {
+        "8282D3": "Widen both A and indices.",
+        "8282D5": "Begin at $1928.",
+        "8282DB": "A zero initial word means activation and primary mode are both zero.",
+        "8282DF": "Add the $20-byte stride with carry clear.",
+        "8282E6": "Repeat before the exclusive end at $1D08.",
+        "8282EA": "A nonzero byte signals exhaustion with Z clear."
+      }
+    },
+    {
+      "at": "82833B",
+      "count": 2,
+      "m": 16,
+      "x": 16,
+      "role": "Signal allocation success.",
+      "notes": {
+        "82833B": "Set M and Z without narrowing X, which holds the child address."
+      }
+    },
+    {
+      "at": "828174",
+      "count": 17,
+      "m": 8,
+      "x": 8,
+      "role": "Apply gravity before integrating the Y position.",
+      "notes": {
+        "828174": "Save status for the shared motion tail.",
+        "82817A": "Keep only the low acceleration byte.",
+        "82817D": "Subtract stored upward speed from acceleration.",
+        "828183": "After complement and increment the stored speed is old speed minus 64.",
+        "828188": "Read the high acceleration byte, zero here.",
+        "828191": "The same construction leaves horizontal speed unchanged at zero.",
+        "828193": "Enter the integration routine after its own PHP. Only one saved status is popped."
+      }
+    },
+    {
+      "at": "82820B",
+      "count": 25,
+      "m": 16,
+      "x": 8,
+      "role": "Integrate two three-byte coordinates.",
+      "notes": {
+        "82820B": "Widen A and clear carry.",
+        "82820F": "Add X speed to fraction and the low integer byte.",
+        "828211": "Store the low word.",
+        "828219": "Use zero sign extension for the nonnegative speed seen here.",
+        "82821E": "Propagate carry into the upper integer byte.",
+        "828225": "Subtract the updated upward velocity from fraction and low Y byte.",
+        "828227": "Save the low word.",
+        "82822B": "Initialize the sign extension byte.",
+        "828230": "A negative velocity takes the decrement to $FF.",
+        "82823A": "Propagate the sign extension and borrow into the high Y byte.",
+        "82823C": "Restore status saved at $82:8174."
+      }
+    },
+    {
+      "at": "82823D",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Return to the movement test caller.",
+      "notes": {
+        "82823D": "Return at M8/X8 for this particle path."
+      }
+    },
+    {
+      "at": "828398",
+      "count": 6,
+      "m": 8,
+      "x": 8,
+      "role": "Selective small-slot cleanup.",
+      "notes": {
+        "82839A": "Clear the activation and main mode as a word.",
+        "82839C": "Clear the substate and its neighbor.",
+        "82839E": "Clear transient offsets $0E and $0F. Neither coordinate fraction is part of these clears.",
+        "8283A0": "Restore byte A."
+      }
+    },
+    {
+      "at": "87CD5B",
+      "count": 7,
+      "m": 8,
+      "x": 8,
+      "role": "Continue a nonterminal charge update.",
+      "notes": {
+        "87CD5F": "Skip the overlay request unless exactly 20 updates remain.",
+        "87CD63": "Request the incoming overlay.",
+        "87CD68": "Tail-call the separate pulse service with X zero."
+      }
+    },
+    {
+      "at": "87CD96",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Continue a nonterminal receding update.",
+      "notes": {
+        "87CD96": "Set X to one.",
+        "87CD98": "Tail-call the pulse service."
+      }
+    }
+  ],
+  "fields": [
+    {
+      "base": "Current object direct page",
+      "offset": "+$00",
+      "size": 1,
+      "meaning": "Activation byte. New allocations set it to 1. Only the ordinary pass necessarily dispatches that value.",
+      "refs": [
+        "80D363",
+        "80D388",
+        "87CE7D",
+        "82839A"
+      ]
+    },
+    {
+      "base": "Current object direct page",
+      "offset": "+$01",
+      "size": 1,
+      "meaning": "Primary byte offset 0, 2 or 4. Reaching the target schedules removal rather than skipping the current movement.",
+      "refs": [
+        "82FA6A",
+        "82FA77",
+        "82FADF",
+        "82839A"
+      ]
+    },
+    {
+      "base": "Current object direct page",
+      "offset": "+$02",
+      "size": 1,
+      "meaning": "Nested byte offset. Zero consumes the initial motion draw. Offset 2 continues movement.",
+      "refs": [
+        "82FA91",
+        "82FAA0",
+        "82839C"
+      ]
+    },
+    {
+      "base": "Current object direct page",
+      "offset": "+$04",
+      "size": 3,
+      "meaning": "Fractional X and integer word. Only the latter is written by the parent. The child has zero X velocity and acceleration.",
+      "refs": [
+        "87CEA8",
+        "82820D",
+        "828211",
+        "82821E"
+      ]
+    },
+    {
+      "base": "Current object direct page",
+      "offset": "+$07",
+      "size": 3,
+      "meaning": "Fractional Y followed by the little-endian integer word. The parent writes integer Y minus 24. The full 24-bit position is advanced in units of 1/256 pixel.",
+      "refs": [
+        "87CE91",
+        "82FABE",
+        "82FAD5",
+        "828223",
+        "828227",
+        "82823A"
+      ]
+    },
+    {
+      "base": "Current object direct page",
+      "offset": "+$0A",
+      "size": 1,
+      "meaning": "Small-pool selector $37, independent of IDs in the enemy pool.",
+      "refs": [
+        "80D36B",
+        "80D392",
+        "87CE82"
+      ]
+    },
+    {
+      "base": "Current object direct page",
+      "offset": "+$0B",
+      "size": 1,
+      "meaning": "Growth stage inherited after adjustment by the emitter. Ordinary emission reaches 1 through 7. The table and managed constructor also support 0.",
+      "refs": [
+        "87CE87",
+        "82FAAE",
+        "82FAB0"
+      ]
+    },
+    {
+      "base": "Current object direct page",
+      "offset": "+$0C",
+      "size": 2,
+      "meaning": "Unsigned integer stopping threshold equal to initial Y plus 40 modulo 65536. If it wraps below the initial Y, the first update schedules cleanup.",
+      "refs": [
+        "82FAC4",
+        "82FAD7"
+      ]
+    },
+    {
+      "base": "Current object direct page",
+      "offset": "+$0E",
+      "size": 1,
+      "meaning": "Bit 7 is cleared before ordinary actor dispatch and tested for a presentation-only call in the alternate pass.",
+      "refs": [
+        "80D369",
+        "80D390",
+        "80D39B"
+      ]
+    },
+    {
+      "base": "Current object direct page",
+      "offset": "+$11",
+      "size": 1,
+      "meaning": "Initial flags read from a fixed WRAM source.",
+      "refs": [
+        "82FA83"
+      ]
+    },
+    {
+      "base": "Current object direct page",
+      "offset": "+$1A",
+      "size": 2,
+      "meaning": "Signed horizontal speed initialized to zero and unchanged by the zero horizontal acceleration.",
+      "refs": [
+        "82FA87",
+        "82818B",
+        "828191",
+        "82820F"
+      ]
+    },
+    {
+      "base": "Current object direct page",
+      "offset": "+$1C",
+      "size": 2,
+      "meaning": "Signed upward speed. Base minus the low eleven random bits, reduced by 64 each update including the first. Negative values increase Y.",
+      "refs": [
+        "82FABC",
+        "82817D",
+        "828183",
+        "828225"
+      ]
+    },
+    {
+      "base": "Current object direct page",
+      "offset": "+$1E",
+      "size": 2,
+      "meaning": "Vertical and horizontal acceleration bytes respectively. The word $0040 sets 64 and 0.",
+      "refs": [
+        "82FA89",
+        "82FAC9",
+        "828178",
+        "828186"
+      ]
+    },
+    {
+      "base": "Data bank $86",
+      "offset": "$E3EA",
+      "size": 16,
+      "meaning": "Eight signed little-endian words indexed by twice the stage. The values are -256, -256, -384, -512, -640, -768, -896 and -1024 in units of 1/256 pixel per update.",
+      "refs": [
+        "82FAB3",
+        "82FAB5"
+      ]
+    },
+    {
+      "base": "Capsule direct page",
+      "offset": "+$33",
+      "size": 1,
+      "meaning": "Charge and recede durations, 255 and 128 calls respectively. Expiry still runs the emitter.",
+      "refs": [
+        "87CD2E",
+        "87CD4E",
+        "87CD58",
+        "87CD70"
+      ]
+    },
+    {
+      "base": "Capsule direct page",
+      "offset": "+$34",
+      "size": 1,
+      "meaning": "Growth stage. Starts at 1. Charge saturates at 7 and recede at 1. No adjustment occurs until the burst-change counter expires.",
+      "refs": [
+        "87CD46",
+        "87CE5D",
+        "87CE85",
+        "87CEB9",
+        "87CEC6"
+      ]
+    },
+    {
+      "base": "Capsule direct page",
+      "offset": "+$35",
+      "size": 1,
+      "meaning": "Emitter call countdown. Reload 9 minus the stage before its adjustment. A failed reservation does not undo this reload.",
+      "refs": [
+        "87CD42",
+        "87CE56",
+        "87CE5F"
+      ]
+    },
+    {
+      "base": "Capsule direct page",
+      "offset": "+$36",
+      "size": 1,
+      "meaning": "Bursts remaining until stage adjustment. Initial 8, then 3 on growth or 1 on recession. The counter is carried across the phase switch.",
+      "refs": [
+        "87CD3E",
+        "87CE61",
+        "87CEBD",
+        "87CECA"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$0000",
+      "size": 2,
+      "meaning": "Overlapping scratch. Initially the byte direction argument, later the X adjustment word and, on the child update, the vertical perturbation.",
+      "refs": [
+        "87CE53",
+        "87CE65",
+        "87CE9B",
+        "82FAAB",
+        "82FAB9"
+      ]
+    }
+  ],
+  "pointers": [
+    {
+      "at": "80F43D",
+      "width": 2,
+      "bank": "80",
+      "target": "80F55E",
+      "use": "80D36F",
+      "meaning": "Ordinary pass, program-bank word at $80:F3CF plus 2 times $37."
+    },
+    {
+      "at": "80F43D",
+      "width": 2,
+      "bank": "80",
+      "target": "80F55E",
+      "use": "80D396",
+      "meaning": "Alternate high-bit pass reads the same word in program bank $80."
+    },
+    {
+      "at": "82FA6F",
+      "width": 2,
+      "bank": "82",
+      "target": "82FA75",
+      "use": "82FA6C",
+      "meaning": "Primary table offset zero initializes the particle."
+    },
+    {
+      "at": "82FA71",
+      "width": 2,
+      "bank": "82",
+      "target": "82FA91",
+      "use": "82FA6C",
+      "meaning": "Primary offset 2 continues the movement dispatcher."
+    },
+    {
+      "at": "82FA73",
+      "width": 2,
+      "bank": "82",
+      "target": "82FAE6",
+      "use": "82FA6C",
+      "meaning": "Primary offset 4 enters deferred cleanup."
+    },
+    {
+      "at": "82FA9A",
+      "width": 2,
+      "bank": "82",
+      "target": "82FA9E",
+      "use": "82FA93",
+      "meaning": "Substate table offset zero seeds motion using one draw."
+    },
+    {
+      "at": "82FA9C",
+      "width": 2,
+      "bank": "82",
+      "target": "82FAD3",
+      "use": "82FA93",
+      "meaning": "Substate offset 2 bypasses initialization and tests the old Y."
+    },
+    {
+      "at": "80D3A0",
+      "width": 3,
+      "bank": "82",
+      "target": "8280B4",
+      "use": "80D39F",
+      "meaning": "Call the presentation service without dispatching the controller."
+    },
+    {
+      "at": "80F55F",
+      "width": 3,
+      "bank": "82",
+      "target": "82FA6A",
+      "use": "80F55E",
+      "meaning": "Call the actor in bank $82 with D addressing a 32-byte slot."
+    },
+    {
+      "at": "82FA97",
+      "width": 3,
+      "bank": "82",
+      "target": "8280B4",
+      "use": "82FA96",
+      "meaning": "The motion path still requests presentation on the update that sets mode 4."
+    },
+    {
+      "at": "82FAA5",
+      "width": 3,
+      "bank": "84",
+      "target": "849086",
+      "use": "82FAA4",
+      "meaning": "Use the random helper with a wide accumulator. Its saved status restores M16/X8."
+    },
+    {
+      "at": "82FAD0",
+      "width": 3,
+      "bank": "84",
+      "target": "848F07",
+      "use": "82FACF",
+      "meaning": "Select animation 3 once and fall through into the first movement test."
+    },
+    {
+      "at": "82FAE2",
+      "width": 3,
+      "bank": "82",
+      "target": "828174",
+      "use": "82FAE1",
+      "meaning": "Apply acceleration and motion even when cleanup has just been scheduled."
+    },
+    {
+      "at": "82FAE7",
+      "width": 3,
+      "bank": "82",
+      "target": "828398",
+      "use": "82FAE6",
+      "meaning": "Clear the slot through the common reset. This path makes no additional motion or presentation request."
+    },
+    {
+      "at": "87CD4C",
+      "width": 2,
+      "bank": "87",
+      "target": "87CE53",
+      "use": "87CD4B",
+      "meaning": "Supply zero to select the growth path."
+    },
+    {
+      "at": "87CD6E",
+      "width": 2,
+      "bank": "87",
+      "target": "87CE53",
+      "use": "87CD6D",
+      "meaning": "Pass nonzero to the same emitter."
+    },
+    {
+      "at": "87CE6B",
+      "width": 2,
+      "bank": "87",
+      "target": "87CEB3",
+      "use": "87CE6A",
+      "meaning": "Increase the stage if it is below 7."
+    },
+    {
+      "at": "87CE70",
+      "width": 2,
+      "bank": "87",
+      "target": "87CEC0",
+      "use": "87CE6F",
+      "meaning": "Call the decreasing-stage routine only when its counter expires."
+    },
+    {
+      "at": "87CE78",
+      "width": 3,
+      "bank": "82",
+      "target": "8282D3",
+      "use": "87CE77",
+      "meaning": "Search the $1928 pool. Return M8/X16 and set Z on a free slot, preserving the loop count in Y."
+    },
+    {
+      "at": "87CE95",
+      "width": 3,
+      "bank": "84",
+      "target": "849086",
+      "use": "87CE94",
+      "meaning": "Draw for horizontal placement only after the allocation succeeded."
+    },
+    {
+      "at": "87CD64",
+      "width": 2,
+      "bank": "87",
+      "target": "87CECD",
+      "use": "87CD63",
+      "meaning": "Request the incoming overlay."
+    },
+    {
+      "at": "87CD69",
+      "width": 2,
+      "bank": "87",
+      "target": "87CEF3",
+      "use": "87CD68",
+      "meaning": "Tail-call the separate pulse service with X zero."
+    },
+    {
+      "at": "87CD99",
+      "width": 2,
+      "bank": "87",
+      "target": "87CEF3",
+      "use": "87CD98",
+      "meaning": "Tail-call the pulse service."
+    }
+  ],
+  "gaps": [
+    "The managed constructor starts with a zero Y fraction. Neither the reviewed slot reset nor the parent coordinate writes explicitly resets that byte. For stage 1 and a perturbation of 65, starting at fraction 255 gives 14 motion calls instead of 15 at fraction zero. Actual reuse depends on other slot writers and scheduling.",
+    "The growth code reaches 1 through 7 on this route. No claim is made that other emitters cannot request stage 0. The velocity read relies on the standard X1 data bank $86. The arithmetic checks do not reproduce global RNG interleaving, slot pressure or the host presentation pass. No builds, games or test projects were run."
+  ]
+}

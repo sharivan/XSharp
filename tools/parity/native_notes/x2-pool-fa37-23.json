@@ -1,0 +1,1857 @@
+{
+  "id": "x2-pool-fa37-23",
+  "game": "X2",
+  "title": "Morph Moth scatter $23, pre-move dust, collision and the two camera windows",
+  "summary": "X2 USA 637079014421563283cded6aeaa0604597b2e33c. $FA37 is the hostile projectile pool with no direct placement family. Adult $4B requests projectile $23 after updating its dive action. The ordinary projectile scan precedes the body scan, so a new request misses that scan. Small effect $10 with preset $23 is a separate allocation during projectile movement, before the later small-slot pass. The wider camera test runs before movement. Contact runs after movement but before the narrower submission check, so it sees the previous visibility marker with bit 7 removed. A slot whose marker starts at zero cannot hit on its first movement visit. The seven relevant XSharp and HunterBaseStudio mmx2-morph-moth.json span hashes matched the supplied image, including the bank $00 mirrors for the $80 word and bridge.",
+  "sources": [
+    "EnemyExtractor/RomImage.cs",
+    "MegaEDXCore/Research/mmx2-morph-moth.json",
+    "docs/bosses/encounters/X2-MorphMoth.md",
+    "docs/bosses/review/morph-moth/Projectiles.md",
+    "docs/bosses/review/morph-moth/Contact.md",
+    "XSharp.Bosses.X2/Controllers/MorphMothControl.cs",
+    "XSharp.Bosses.X2/Controllers/MorphMothProjectile.cs",
+    "XSharp.Bosses.X2/Controllers/MorphMothAnimation.cs",
+    "XSharp.Bosses.X2/MorphMoth.cs",
+    "XSharp.Bosses.X2/MorphMothShot.cs",
+    "XSharp.Tests/X2MorphMothProjectileTests.cs",
+    "XSharp.Tests/X2MorphMothControlTests.cs"
+  ],
+  "blocks": [
+    {
+      "at": "80CECA",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "Projectile pass selection",
+      "notes": {
+        "80CECA": "Test $1F26 before the actor pass.",
+        "80CECD": "Zero selects ordinary processing.",
+        "80CECF": "Nonzero selects restricted processing."
+      }
+    },
+    {
+      "at": "80CED4",
+      "count": 5,
+      "m": 8,
+      "x": 8,
+      "role": "Ordinary projectile scan then next pool",
+      "notes": {
+        "80CED4": "Service the eight shots first.",
+        "80CED7": "A separate pool intervenes before actors."
+      }
+    },
+    {
+      "at": "80CEE1",
+      "count": 5,
+      "m": 8,
+      "x": 8,
+      "role": "Actor pass selection",
+      "notes": {
+        "80CEE4": "$1F27 selects which actor pass runs.",
+        "80CEE7": "Zero selects the normal scan including the adult."
+      }
+    },
+    {
+      "at": "80CEEE",
+      "count": 7,
+      "m": 8,
+      "x": 8,
+      "role": "Actor scan",
+      "notes": {
+        "80CEEE": "Process adult after the projectile pool.",
+        "80CEF4": "Skip optional passes when $1F35 is clear."
+      }
+    },
+    {
+      "at": "80CF00",
+      "count": 5,
+      "m": 8,
+      "x": 8,
+      "role": "Optional intervening pools",
+      "notes": {
+        "80CF03": "Test the alternate mode for the next pass."
+      }
+    },
+    {
+      "at": "80CF0D",
+      "count": 16,
+      "m": 8,
+      "x": 8,
+      "role": "End of intervening services",
+      "notes": {
+        "80CF10": "Common path after optional passes.",
+        "80CF24": "Nonzero bypasses three services.",
+        "80CF2F": "$1F29 selects small pass.",
+        "80CF32": "Ordinary scan can initialize newly emitted dust.",
+        "80CF34": "Restricted scan skips fresh positive headers."
+      }
+    },
+    {
+      "at": "80CF39",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Ordinary small effects",
+      "notes": {
+        "80CF39": "This scan follows projectile and actor service."
+      }
+    },
+    {
+      "at": "80D15A",
+      "count": 16,
+      "m": 8,
+      "x": 8,
+      "role": "Ordinary projectile pass",
+      "notes": {
+        "80D15C": "Start at $1318.",
+        "80D15F": "Set D to the current slot.",
+        "80D160": "Byte widths before each actor.",
+        "80D164": "Empty records skip work.",
+        "80D166": "Call preparation with M8/X8.",
+        "80D16C": "Recheck the pass mode after this record.",
+        "80D171": "Add 64.",
+        "80D174": "Stop before $1518, giving eight slots."
+      }
+    },
+    {
+      "at": "80D17C",
+      "count": 9,
+      "m": 8,
+      "x": 8,
+      "role": "Restricted projectile pass",
+      "notes": {
+        "80D17E": "Same base as the ordinary pass.",
+        "80D182": "Reassert M8/X8.",
+        "80D188": "A positive header including a fresh $01 bypasses logic.",
+        "80D18A": "Negative enters $D1B4 directly with byte A, skipping coordinate saves."
+      }
+    },
+    {
+      "at": "80D18F",
+      "count": 12,
+      "m": 8,
+      "x": 8,
+      "role": "Restricted resubmission and iteration",
+      "notes": {
+        "80D191": "Require a negative presentation marker to resubmit.",
+        "80D193": "No motion or contact on this branch.",
+        "80D19A": "Return to ordinary stride if mode clears.",
+        "80D1A2": "Same end bound."
+      }
+    },
+    {
+      "at": "80D1AA",
+      "count": 12,
+      "m": 8,
+      "x": 8,
+      "role": "Projectile coordinate snapshot and indexed jump",
+      "notes": {
+        "80D1AA": "Widen A for integer coordinate saves.",
+        "80D1AE": "Save old X.",
+        "80D1B2": "Save old Y.",
+        "80D1B4": "M16/X8 here by fallthrough, M8/X8 from restricted entry. Both leave M8/X8.",
+        "80D1B8": "Clear only bit 7. A prior $81 leaves 1.",
+        "80D1BA": "Load and double local ID $23.",
+        "80D1BE": "Read $80:FA7D at offset $46 into the program-bank table."
+      }
+    },
+    {
+      "at": "80D1C1",
+      "count": 16,
+      "m": 8,
+      "x": 8,
+      "role": "Body pool distinct from hostile projectiles",
+      "notes": {
+        "80D1C3": "Base $0D18.",
+        "80D1CD": "Call for an active actor.",
+        "80D1DB": "Stop before $10D8."
+      }
+    },
+    {
+      "at": "80D211",
+      "count": 12,
+      "m": 8,
+      "x": 8,
+      "role": "Body dispatcher",
+      "notes": {
+        "80D21B": "Ordinary path narrows A after saving integer words.",
+        "80D221": "Double body ID.",
+        "80D225": "ID $4B uses the $FB8E table."
+      }
+    },
+    {
+      "at": "80FDD1",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Adult trampoline",
+      "notes": {
+        "80FDD1": "Call the adult entry in bank $29."
+      }
+    },
+    {
+      "at": "298820",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Adult phase selector",
+      "notes": {
+        "298822": "Phase 2 selects combat."
+      }
+    },
+    {
+      "at": "2988F8",
+      "count": 6,
+      "m": 8,
+      "x": 8,
+      "role": "Combat action selector",
+      "notes": {
+        "298900": "Process recovery first.",
+        "298903": "Read +$02.",
+        "298905": "Action 2 calls the scatter wrapper."
+      }
+    },
+    {
+      "at": "298A11",
+      "count": 7,
+      "m": 8,
+      "x": 8,
+      "role": "Request clock in adult context",
+      "notes": {
+        "298A13": "Invoke one of five cursors before testing the clock.",
+        "298A16": "Use global $09CC, not the projectile timer.",
+        "298A1B": "Skip when any of the low three bits is set.",
+        "298A1D": "An aligned update still requests a shot if the subroutine just changed action."
+      }
+    },
+    {
+      "at": "298AED",
+      "count": 5,
+      "m": 8,
+      "x": 8,
+      "role": "Example terminal cursor",
+      "notes": {
+        "298AEF": "Wait for a negative script marker.",
+        "298AF1": "Reset action and cursor.",
+        "298AF5": "Return to the common tick test even on the transition."
+      }
+    },
+    {
+      "at": "298DE5",
+      "count": 17,
+      "m": 8,
+      "x": 8,
+      "role": "Allocate the projectile",
+      "notes": {
+        "298DE7": "Widen X for record addresses.",
+        "298DE9": "Request one projectile slot.",
+        "298DED": "Z clear skips the request with no retry here.",
+        "298DEF": "Increment the active byte of a zero header.",
+        "298DF4": "Store hostile ID $23.",
+        "298DF7": "Clear the projectile parameter and phase.",
+        "298DFF": "Clear both nested bytes with one word store.",
+        "298E04": "Copy the two integer coordinates only, with no owner pointer.",
+        "298E0C": "Success reaches SEP with M16/X16, failure with M8/X16."
+      }
+    },
+    {
+      "at": "00DB1C",
+      "count": 13,
+      "m": 8,
+      "x": 16,
+      "role": "Projectile allocator",
+      "notes": {
+        "00DB1E": "Inspect $1318 first.",
+        "00DB24": "Zero header word selects success.",
+        "00DB28": "Add $40.",
+        "00DB2C": "X reaches $1518 on failure.",
+        "00DB33": "Return A=1, Z clear, M8/X16."
+      }
+    },
+    {
+      "at": "00DAFF",
+      "count": 2,
+      "m": 16,
+      "x": 16,
+      "role": "Shared allocation success",
+      "notes": {
+        "00DAFF": "Set Z and M8, keeping X16."
+      }
+    },
+    {
+      "at": "29C8B0",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Projectile entry",
+      "notes": {
+        "29C8B0": "X receives phase +$01 as a byte displacement.",
+        "29C8B2": "Jump via two bank-$29 words without scaling."
+      }
+    },
+    {
+      "at": "29C8B9",
+      "count": 31,
+      "m": 8,
+      "x": 8,
+      "role": "Initialize on its own slot visit",
+      "notes": {
+        "29C8BD": "Install lookup value from $7F:8273.",
+        "29C8C5": "Preserve flags from $7F:8373 in +$11 and +$37.",
+        "29C8C9": "Queue offset four.",
+        "29C8CD": "Write receiver row three.",
+        "29C8D1": "Contact value two.",
+        "29C8D7": "Set +$27 and +$30 to $FF. This handler never calls the weapon scan.",
+        "29C8DE": "Save the short shape address under DB $06.",
+        "29C8E0": "No horizontal speed.",
+        "29C8E5": "Signed upward speed -512 in Q8 moves down two pixels.",
+        "29C8EF": "Group $69, selector zero. No later script tick on the main projectile.",
+        "29C8F3": "Clear trail timer.",
+        "29C8F7": "Set phase and +$02 to two.",
+        "29C8FD": "No motion, contact, or presentation on this invocation."
+      }
+    },
+    {
+      "at": "29C8FE",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Retire before moving",
+      "notes": {
+        "29C8FE": "Wider camera test on current integers.",
+        "29C902": "Carry clear admits movement.",
+        "29C904": "Outside releases immediately without timer increment, child or contact."
+      }
+    },
+    {
+      "at": "29C908",
+      "count": 28,
+      "m": 8,
+      "x": 8,
+      "role": "Increment and conditionally allocate dust",
+      "notes": {
+        "29C90B": "Write incremented byte even when capacity is exhausted.",
+        "29C90F": "Request at multiples of sixteen, including byte wrap to zero.",
+        "29C911": "Use X16 for allocation.",
+        "29C913": "Search separate small slots.",
+        "29C917": "A failed request drops only this emission.",
+        "29C919": "Activate the free record.",
+        "29C91E": "Child ID $10.",
+        "29C923": "Child preset $23, unrelated to the hostile ID despite the same value.",
+        "29C92A": "Copy flags masked by $F1.",
+        "29C92D": "Clear child phase.",
+        "29C932": "Child service byte offset $10.",
+        "29C935": "Clear child +$03.",
+        "29C93C": "Copy pre-integration X and Y integers only.",
+        "29C947": "Upward speed $FF00 moves dust down one pixel.",
+        "29C94A": "Zero horizontal word."
+      }
+    },
+    {
+      "at": "29C94D",
+      "count": 4,
+      "m": 16,
+      "x": 16,
+      "role": "Movement and contact tail",
+      "notes": {
+        "29C94D": "SEP enters M16/X16 after success, M8/X16 on exhaustion, M8/X8 on other ticks. All become M8/X8.",
+        "29C94F": "Integrate the main shot by two pixels.",
+        "29C953": "Contact checks the preexisting marker. The return value is ignored.",
+        "29C957": "Tail to the narrower window and queue the current position."
+      }
+    },
+    {
+      "at": "00DB67",
+      "count": 7,
+      "m": 8,
+      "x": 8,
+      "role": "Projectile release",
+      "notes": {
+        "00DB69": "Clear header and nested state words.",
+        "00DB6D": "Clear presentation and script flags.",
+        "00DB6F": "Also clear +$2C. Position fractions are untouched."
+      }
+    },
+    {
+      "at": "00D813",
+      "count": 16,
+      "m": 8,
+      "x": 8,
+      "role": "Lifetime rectangle",
+      "notes": {
+        "00D81F": "Unsigned X minus camera X plus 64 must be below 384.",
+        "00D822": "Carry set bypasses the Y calculation.",
+        "00D82E": "Unsigned Y minus camera Y plus 64 must be below 352.",
+        "00D831": "SEP sets M8, preserving the comparison carry."
+      }
+    },
+    {
+      "at": "00D9AF",
+      "count": 26,
+      "m": 8,
+      "x": 8,
+      "role": "Shared velocity integration",
+      "notes": {
+        "00D9AF": "Save status.",
+        "00D9B4": "Add signed horizontal velocity to the low position word.",
+        "00D9C1": "Include carry and sign in high X.",
+        "00D9CA": "Subtract signed upward velocity from Y.",
+        "00D9DC": "Propagate borrow and sign to high Y.",
+        "00D9E1": "Restore caller widths."
+      }
+    },
+    {
+      "at": "00D9E2",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Velocity return",
+      "notes": {
+        "00D9E2": "Both scatter and dust callers here use M8/X8."
+      }
+    },
+    {
+      "at": "00D859",
+      "count": 18,
+      "m": 8,
+      "x": 8,
+      "role": "Submission rectangle",
+      "notes": {
+        "00D868": "Require unsigned X minus camera plus 32 below 320.",
+        "00D877": "Require unsigned Y minus camera plus 16 below 256.",
+        "00D87B": "Zero marker suppresses a later hit without retiring the slot."
+      }
+    },
+    {
+      "at": "00D87E",
+      "count": 8,
+      "m": 16,
+      "x": 8,
+      "role": "Accept visible position",
+      "notes": {
+        "00D882": "Set $81 before queue capacity is tested.",
+        "00D886": "Load queue offset 4 for both projectile and dust.",
+        "00D88C": "Same-bank table lookup."
+      }
+    },
+    {
+      "at": "00D8DA",
+      "count": 11,
+      "m": 8,
+      "x": 8,
+      "role": "Queue insertion",
+      "notes": {
+        "00D8DF": "Full at 32. A rejected insertion leaves the earlier $81 marker.",
+        "00D8E1": "Double count for the array of words.",
+        "00D8E6": "Append the current DP address.",
+        "00D8EB": "Increment only on successful insertion."
+      }
+    },
+    {
+      "at": "00DA97",
+      "count": 13,
+      "m": 8,
+      "x": 16,
+      "role": "Trail allocator",
+      "notes": {
+        "00DA99": "Start at $1818.",
+        "00DA9F": "Same success contract as the shot allocator.",
+        "00DAA3": "Stride $20.",
+        "00DAA7": "Forty records before $1D18.",
+        "00DAAE": "Return A=1 and X16 on failure."
+      }
+    },
+    {
+      "at": "80D008",
+      "count": 19,
+      "m": 8,
+      "x": 8,
+      "role": "Ordinary small-slot loop",
+      "notes": {
+        "80D00A": "Same base as $00:DA97.",
+        "80D00E": "Set byte widths after TCD.",
+        "80D012": "Skip zero headers.",
+        "80D016": "Remove prior marker bit 7.",
+        "80D01C": "Indexed JSR via the small-slot directory.",
+        "80D022": "Advance by $20.",
+        "80D025": "End exclusive $1D18."
+      }
+    },
+    {
+      "at": "80D02D",
+      "count": 14,
+      "m": 8,
+      "x": 8,
+      "role": "Restricted small-slot loop",
+      "notes": {
+        "80D039": "Positive headers such as this dust skip the handler.",
+        "80D043": "Only a negative active byte permits logic."
+      }
+    },
+    {
+      "at": "80D048",
+      "count": 10,
+      "m": 8,
+      "x": 8,
+      "role": "Restricted small-slot stride",
+      "notes": {
+        "80D04A": "Marker negative permits another submission without advancement.",
+        "80D056": "Same exclusive bound."
+      }
+    },
+    {
+      "at": "80F72B",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Small effect bridge",
+      "notes": {
+        "80F72B": "Common preset-driven controller in bank $03."
+      }
+    },
+    {
+      "at": "03EAC3",
+      "count": 28,
+      "m": 8,
+      "x": 8,
+      "role": "First dust visit",
+      "notes": {
+        "03EAC5": "Nonzero phase skips this step.",
+        "03EAC7": "Mark initialized.",
+        "03EACB": "Consume +$0B.",
+        "03EACE": "Preset $23 times four gives byte offset $8C.",
+        "03EAD0": "Under DB $06 the record is $E87B, index $73.",
+        "03EAE4": "The inherited mask cleared bits $0E, so the ordinary child merges lookup flags.",
+        "03EAF5": "Queue offset 4.",
+        "03EAFA": "Set group $69.",
+        "03EAFF": "Select script 1, no movement or submission yet."
+      }
+    },
+    {
+      "at": "03EB03",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Dust service selector",
+      "notes": {
+        "03EB05": "Dispatch on the byte offset at +$02 independent of the consumed preset."
+      }
+    },
+    {
+      "at": "03EBC3",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Dust removal",
+      "notes": {
+        "03EBC5": "Nonnegative marker permits a tick.",
+        "03EBC7": "Negative marker releases on the visit after reaching the terminal record."
+      }
+    },
+    {
+      "at": "03EBCB",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Dust live order",
+      "notes": {
+        "03EBCB": "Advance first. Four ticks on each of the first three records reach the terminal marker on tick 12.",
+        "03EBCF": "Move down one pixel even on tick 12.",
+        "03EBD3": "Attempt submission. No owner, weapon or player test."
+      }
+    },
+    {
+      "at": "00DB5C",
+      "count": 6,
+      "m": 8,
+      "x": 8,
+      "role": "Dust release",
+      "notes": {
+        "00DB5E": "Clear both header words.",
+        "00DB62": "Clear visibility and flags but leave coordinates."
+      }
+    },
+    {
+      "at": "08C690",
+      "count": 24,
+      "m": 8,
+      "x": 8,
+      "role": "Script address setup",
+      "notes": {
+        "08C690": "Preserve caller status and data bank.",
+        "08C69C": "Store the masked group in scratch.",
+        "08C6A1": "Three bytes per group, $69 gives offset $013B.",
+        "08C6A5": "Fetch base word.",
+        "08C6AD": "Fetch bank separately.",
+        "08C6B2": "Temporarily set DB.",
+        "08C6BB": "Double selector.",
+        "08C6BD": "Read group-relative word.",
+        "08C6BF": "Add group base."
+      }
+    },
+    {
+      "at": "08C673",
+      "count": 16,
+      "m": 8,
+      "x": 8,
+      "role": "Dust clock",
+      "notes": {
+        "08C677": "Decrement before testing.",
+        "08C679": "Nonzero delay skips pointer advancement.",
+        "08C67E": "Use temporary DB $2F.",
+        "08C683": "Three bytes per record.",
+        "08C688": "Nonnegative goes straight to the next record. Dust eliminates the negative route before calling."
+      }
+    },
+    {
+      "at": "08C6C1",
+      "count": 14,
+      "m": 16,
+      "x": 16,
+      "role": "Script record load",
+      "notes": {
+        "08C6C1": "Word A on both paths, X16 on setup or X8 on advance.",
+        "08C6C3": "Restore byte accesses.",
+        "08C6C7": "Set delay.",
+        "08C6CD": "Save marker byte.",
+        "08C6D8": "Restore DB.",
+        "08C6D9": "Restore caller widths."
+      }
+    },
+    {
+      "at": "08C6DA",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Script return",
+      "notes": {
+        "08C6DA": "M8/X8 for this shot and dust."
+      }
+    },
+    {
+      "at": "08D752",
+      "count": 15,
+      "m": 8,
+      "x": 8,
+      "role": "Contact eligibility",
+      "notes": {
+        "08D752": "Widen X only.",
+        "08D756": "Reject zero +$27. The initialized shot has $FF.",
+        "08D75A": "A zero marker skips both victims.",
+        "08D75F": "Global $1F1D also blocks both.",
+        "08D764": "A nonzero $0A62 selects the alternative target check.",
+        "08D769": "$0A60 does the same.",
+        "08D76B": "Ordinary player base $09D8.",
+        "08D76E": "Test contact using X16.",
+        "08D772": "Reject carry clear.",
+        "08D774": "Transfer to player damage."
+      }
+    },
+    {
+      "at": "08D777",
+      "count": 10,
+      "m": 8,
+      "x": 16,
+      "role": "Alternate victim",
+      "notes": {
+        "08D77A": "Require active $0CC8.",
+        "08D77F": "Reject nonzero $0CF8.",
+        "08D784": "Same overlap helper at alternate base.",
+        "08D78D": "Zero target type chooses $DA28.",
+        "08D78F": "Otherwise use $DA72."
+      }
+    },
+    {
+      "at": "08D792",
+      "count": 1,
+      "m": 8,
+      "x": 16,
+      "role": "Alternate type zero",
+      "notes": {
+        "08D792": "Jump to the path with direction and impulse."
+      }
+    },
+    {
+      "at": "08D795",
+      "count": 3,
+      "m": 8,
+      "x": 16,
+      "role": "Contact miss",
+      "notes": {
+        "08D795": "Restore X8.",
+        "08D797": "Return A=0."
+      }
+    },
+    {
+      "at": "08D7D0",
+      "count": 3,
+      "m": 8,
+      "x": 16,
+      "role": "No health",
+      "notes": {
+        "08D7D0": "Restore M8/X8 for the early health rejection."
+      }
+    },
+    {
+      "at": "08D865",
+      "count": 6,
+      "m": 8,
+      "x": 16,
+      "role": "Overlap input",
+      "notes": {
+        "08D866": "Source shape word. Here $E16D.",
+        "08D86B": "Null returns carry clear."
+      }
+    },
+    {
+      "at": "08D86D",
+      "count": 5,
+      "m": 8,
+      "x": 16,
+      "role": "Target shape",
+      "notes": {
+        "08D86D": "Check target shape via the victim slot.",
+        "08D873": "Reject null."
+      }
+    },
+    {
+      "at": "08D875",
+      "count": 110,
+      "m": 8,
+      "x": 16,
+      "role": "Inclusive integer overlap",
+      "notes": {
+        "08D87B": "Stage target coordinates in scratch.",
+        "08D886": "Stage current projectile coordinates.",
+        "08D89E": "Source descriptor word in X16.",
+        "08D8A4": "Temporarily set D to zero for low scratch addresses.",
+        "08D8A5": "Read source radius 5 from $06:E16F.",
+        "08D8A9": "Add target horizontal radius.",
+        "08D8B4": "Add vertical radii.",
+        "08D8D7": "Projectile center X is zero, so mirroring cannot change it.",
+        "08D8FD": "Save absolute X separation.",
+        "08D902": "Subtract separation from summed radii.",
+        "08D911": "Borrow rejects, equality passes.",
+        "08D925": "Source center Y is also zero.",
+        "08D949": "Carry from the Y comparison records inclusive success.",
+        "08D958": "Preserve carry while restoring byte A and saved registers."
+      }
+    },
+    {
+      "at": "08D95E",
+      "count": 3,
+      "m": 8,
+      "x": 16,
+      "role": "Nonpositive contact type",
+      "notes": {
+        "08D95E": "Return X8 without ordinary subtraction. This branch is not taken for value 2."
+      }
+    },
+    {
+      "at": "08D963",
+      "count": 48,
+      "m": 8,
+      "x": 16,
+      "role": "Player contact and equipment",
+      "notes": {
+        "08D963": "Read contact value 2.",
+        "08D969": "Mark player reaction.",
+        "08D96C": "Increment the future contact gate.",
+        "08D97B": "Save base damage.",
+        "08D986": "No equipment bit $04 means no adjustment.",
+        "08D98B": "A scatter slot is at or above $1318.",
+        "08D999": "At cap skip accumulation but still call the reducer.",
+        "08D9A3": "Double projectile ID to $46.",
+        "08D9AC": "Add $0080 from $06:B12C.",
+        "08D9B2": "Cap the masked meter at $1C00.",
+        "08D9C7": "Write meter with high bits set.",
+        "08D9CC": "Reduce damage when equipment bit $04 was present.",
+        "08D9D2": "The capped path can suppress a further command."
+      }
+    },
+    {
+      "at": "08D9DA",
+      "count": 25,
+      "m": 8,
+      "x": 16,
+      "role": "Apply player damage",
+      "notes": {
+        "08D9E3": "Mask player HP to seven bits.",
+        "08D9E6": "Subtract the adjusted contact byte.",
+        "08D9F0": "Clamp depleted HP at zero.",
+        "08D9FF": "Set high marker bit.",
+        "08DA06": "Compare contact X for response direction.",
+        "08DA10": "Restore X8 before returning."
+      }
+    },
+    {
+      "at": "08DA15",
+      "count": 10,
+      "m": 8,
+      "x": 16,
+      "role": "Damage adjustment",
+      "notes": {
+        "08DA18": "Subtract one. For the scatter value 2 this gives 1.",
+        "08DA1D": "Minimum one.",
+        "08DA23": "Decrease again for larger inputs only."
+      }
+    },
+    {
+      "at": "08DA28",
+      "count": 32,
+      "m": 8,
+      "x": 16,
+      "role": "Alternate target with impulse",
+      "notes": {
+        "08DA2A": "Negative source bypasses response.",
+        "08DA2C": "Raise alternate contact gate.",
+        "08DA38": "Compare X for facing.",
+        "08DA52": "Store signed impulse.",
+        "08DA5B": "Subtract +$26 directly from the low-seven health.",
+        "08DA6A": "Restore byte X."
+      }
+    },
+    {
+      "at": "08DA6F",
+      "count": 2,
+      "m": 8,
+      "x": 16,
+      "role": "Alternate negative exit",
+      "notes": {
+        "08DA6F": "Return with X8 and N set."
+      }
+    },
+    {
+      "at": "08DA72",
+      "count": 17,
+      "m": 8,
+      "x": 16,
+      "role": "Alternate target without impulse",
+      "notes": {
+        "08DA74": "Negative bypasses response.",
+        "08DA76": "Set contact gate.",
+        "08DA84": "Subtract contact damage directly.",
+        "08DA93": "Restore byte X."
+      }
+    },
+    {
+      "at": "08DA98",
+      "count": 2,
+      "m": 8,
+      "x": 16,
+      "role": "Second negative exit",
+      "notes": {
+        "08DA98": "Return with X8 and N set."
+      }
+    },
+    {
+      "at": "80FB47",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Bank $80 trampoline",
+      "notes": {
+        "80FB47": "Long call into bank $29.",
+        "80FB4B": "Return to the pool caller."
+      }
+    }
+  ],
+  "fields": [
+    {
+      "base": "Projectile direct page",
+      "offset": "+$00",
+      "size": 1,
+      "meaning": "Active header byte in an eight-slot pool of 64-byte records. The allocator tests the full first word.",
+      "refs": [
+        "298DEF",
+        "00DB21",
+        "80D162",
+        "80D188",
+        "00DB69"
+      ]
+    },
+    {
+      "base": "Projectile direct page",
+      "offset": "+$01",
+      "size": 1,
+      "meaning": "Phase byte offset zero initializes and two runs the live logic. No separate dying state in this handler.",
+      "refs": [
+        "298DFA",
+        "29C8B0",
+        "29C8F7"
+      ]
+    },
+    {
+      "base": "Projectile direct page",
+      "offset": "+$02",
+      "size": 2,
+      "meaning": "Nested bytes initialized to $02 and $00. They are not the selector at $29:C8B0.",
+      "refs": [
+        "298DFF",
+        "29C8F9",
+        "29C8FB"
+      ]
+    },
+    {
+      "base": "Projectile direct page",
+      "offset": "+$04",
+      "size": 3,
+      "meaning": "X in 16.8 format. Only integer bytes +$05 and +$06 are replaced at spawn. No drift.",
+      "refs": [
+        "298E04",
+        "29C93A",
+        "00D9B2",
+        "00D9C3"
+      ]
+    },
+    {
+      "base": "Projectile direct page",
+      "offset": "+$07",
+      "size": 3,
+      "meaning": "Y in 16.8 format. Copy integer body Y, retain destination fraction. Each active visit adds two pixels.",
+      "refs": [
+        "298E09",
+        "29C93F",
+        "00D9C8",
+        "00D9DF"
+      ]
+    },
+    {
+      "base": "Projectile direct page",
+      "offset": "+$0A",
+      "size": 1,
+      "meaning": "Hostile selector $23 in $FA37. The same byte indexes the equipment meter table after doubling.",
+      "refs": [
+        "298DF4",
+        "80D1BA",
+        "08D99E"
+      ]
+    },
+    {
+      "base": "Projectile direct page",
+      "offset": "+$0B",
+      "size": 1,
+      "meaning": "Hostile parameter explicitly zero, independent of the dust preset.",
+      "refs": [
+        "298DF7"
+      ]
+    },
+    {
+      "base": "Projectile direct page",
+      "offset": "+$0E",
+      "size": 1,
+      "meaning": "Eligibility and submission marker. $81 becomes 1 on dispatch, still nonzero for contact. A zero suppresses both victims.",
+      "refs": [
+        "80D1B8",
+        "08D758",
+        "00D87B",
+        "00D882",
+        "00DB6D"
+      ]
+    },
+    {
+      "base": "Projectile direct page",
+      "offset": "+$11",
+      "size": 1,
+      "meaning": "Flags copied from indexed WRAM, inherited under mask $F1 by dust.",
+      "refs": [
+        "29C8C3",
+        "29C926",
+        "29C92A"
+      ]
+    },
+    {
+      "base": "Projectile direct page",
+      "offset": "+$12",
+      "size": 1,
+      "meaning": "Queue byte offset four.",
+      "refs": [
+        "29C8C9",
+        "00D886"
+      ]
+    },
+    {
+      "base": "Projectile direct page",
+      "offset": "+$16",
+      "size": 1,
+      "meaning": "Script group $69, selector 0. The main action has no ordinary clock advance.",
+      "refs": [
+        "29C8EB",
+        "29C8EF"
+      ]
+    },
+    {
+      "base": "Projectile direct page",
+      "offset": "+$18",
+      "size": 1,
+      "meaning": "Value loaded from $7F:8273.",
+      "refs": [
+        "29C8BD"
+      ]
+    },
+    {
+      "base": "Projectile direct page",
+      "offset": "+$1A",
+      "size": 2,
+      "meaning": "Horizontal Q8 velocity zero.",
+      "refs": [
+        "29C8E0",
+        "00D9B4"
+      ]
+    },
+    {
+      "base": "Projectile direct page",
+      "offset": "+$1C",
+      "size": 2,
+      "meaning": "Signed upward Q8 velocity $FE00 equals minus two pixels per movement tick.",
+      "refs": [
+        "29C8E5",
+        "00D9CA"
+      ]
+    },
+    {
+      "base": "Projectile direct page",
+      "offset": "+$20",
+      "size": 2,
+      "meaning": "Short descriptor address $E16D in DB $06.",
+      "refs": [
+        "29C8DE",
+        "08D866",
+        "08D89E"
+      ]
+    },
+    {
+      "base": "Projectile direct page",
+      "offset": "+$22",
+      "size": 2,
+      "meaning": "Previous X integer saved only in the normal pass.",
+      "refs": [
+        "80D1AE"
+      ]
+    },
+    {
+      "base": "Projectile direct page",
+      "offset": "+$24",
+      "size": 2,
+      "meaning": "Previous Y integer saved only in the normal pass.",
+      "refs": [
+        "80D1B2"
+      ]
+    },
+    {
+      "base": "Projectile direct page",
+      "offset": "+$26",
+      "size": 1,
+      "meaning": "Unadjusted contact value 2. Player contact can reduce it to 1.",
+      "refs": [
+        "29C8D1",
+        "08D963",
+        "08DA5B",
+        "08DA84"
+      ]
+    },
+    {
+      "base": "Projectile direct page",
+      "offset": "+$27",
+      "size": 1,
+      "meaning": "Health byte $FF passes the nonzero gate.",
+      "refs": [
+        "29C8D5",
+        "08D754"
+      ]
+    },
+    {
+      "base": "Projectile direct page",
+      "offset": "+$28",
+      "size": 1,
+      "meaning": "Receiver index 3. No normal outgoing weapon scan in this actor.",
+      "refs": [
+        "29C8CD"
+      ]
+    },
+    {
+      "base": "Projectile direct page",
+      "offset": "+$2C",
+      "size": 2,
+      "meaning": "Extended retirement clears this extra word.",
+      "refs": [
+        "00DB6F"
+      ]
+    },
+    {
+      "base": "Projectile direct page",
+      "offset": "+$30",
+      "size": 1,
+      "meaning": "Initialized $FF. Distinct from the marker and unused by the local player check.",
+      "refs": [
+        "29C8D7"
+      ]
+    },
+    {
+      "base": "Projectile direct page",
+      "offset": "+$37",
+      "size": 1,
+      "meaning": "Backup of the initial +$11 value.",
+      "refs": [
+        "29C8C5"
+      ]
+    },
+    {
+      "base": "Projectile direct page",
+      "offset": "+$3A",
+      "size": 1,
+      "meaning": "Local trail timer starting at zero, incremented modulo 256 only inside the lifetime rectangle. Low nibble zero attempts an allocation.",
+      "refs": [
+        "29C8F3",
+        "29C908",
+        "29C90B",
+        "29C90D"
+      ]
+    },
+    {
+      "base": "Dust direct page",
+      "offset": "+$01",
+      "size": 1,
+      "meaning": "First call consumes the preset and increments this byte.",
+      "refs": [
+        "29C92D",
+        "03EAC3",
+        "03EAC7"
+      ]
+    },
+    {
+      "base": "Dust direct page",
+      "offset": "+$02",
+      "size": 1,
+      "meaning": "Service displacement $10 into the local table.",
+      "refs": [
+        "29C932",
+        "03EB03"
+      ]
+    },
+    {
+      "base": "Dust direct page",
+      "offset": "+$03",
+      "size": 1,
+      "meaning": "Cleared on creation.",
+      "refs": [
+        "29C935"
+      ]
+    },
+    {
+      "base": "Dust direct page",
+      "offset": "+$05",
+      "size": 2,
+      "meaning": "Integer X copied before projectile integration, retaining the dust fraction.",
+      "refs": [
+        "29C93C"
+      ]
+    },
+    {
+      "base": "Dust direct page",
+      "offset": "+$08",
+      "size": 2,
+      "meaning": "Integer Y copied before projectile integration.",
+      "refs": [
+        "29C941"
+      ]
+    },
+    {
+      "base": "Dust direct page",
+      "offset": "+$0A",
+      "size": 1,
+      "meaning": "Small-slot ID $10, independent of service and projectile.",
+      "refs": [
+        "29C91E",
+        "80D018"
+      ]
+    },
+    {
+      "base": "Dust direct page",
+      "offset": "+$0B",
+      "size": 1,
+      "meaning": "One-use preset $23 indexing four-byte descriptors.",
+      "refs": [
+        "29C923",
+        "03EAC9",
+        "03EACB"
+      ]
+    },
+    {
+      "base": "Dust direct page",
+      "offset": "+$0F",
+      "size": 1,
+      "meaning": "High bit immediately ends the next visit.",
+      "refs": [
+        "03EBC3",
+        "08C6CD"
+      ]
+    },
+    {
+      "base": "Dust direct page",
+      "offset": "+$13",
+      "size": 1,
+      "meaning": "Delay byte decremented on live ticks only.",
+      "refs": [
+        "08C677",
+        "08C6C7"
+      ]
+    },
+    {
+      "base": "Dust direct page",
+      "offset": "+$14",
+      "size": 2,
+      "meaning": "Record address updated under temporary bank $2F.",
+      "refs": [
+        "08C681",
+        "08C6C1"
+      ]
+    },
+    {
+      "base": "Dust direct page",
+      "offset": "+$1A",
+      "size": 2,
+      "meaning": "Zero horizontal speed.",
+      "refs": [
+        "29C94A"
+      ]
+    },
+    {
+      "base": "Dust direct page",
+      "offset": "+$1C",
+      "size": 2,
+      "meaning": "Signed Q8 upward velocity $FF00 moves down one pixel per call.",
+      "refs": [
+        "29C947"
+      ]
+    },
+    {
+      "base": "WRAM",
+      "offset": "$09CC",
+      "size": 1,
+      "meaning": "Global cadence sampled after adult AI. Distinct from the shot counter.",
+      "refs": [
+        "298A16",
+        "298A19"
+      ]
+    },
+    {
+      "base": "WRAM",
+      "offset": "$1F26",
+      "size": 1,
+      "meaning": "Hostile pool pass selector rechecked between records.",
+      "refs": [
+        "80CECA",
+        "80D169",
+        "80D197"
+      ]
+    },
+    {
+      "base": "WRAM",
+      "offset": "$1F29",
+      "size": 1,
+      "meaning": "Small-slot pass selector.",
+      "refs": [
+        "80CF2F"
+      ]
+    },
+    {
+      "base": "WRAM",
+      "offset": "$1E5D",
+      "size": 2,
+      "meaning": "Horizontal camera origin for both rectangles.",
+      "refs": [
+        "00D818",
+        "00D85E"
+      ]
+    },
+    {
+      "base": "WRAM",
+      "offset": "$1E60",
+      "size": 2,
+      "meaning": "Vertical camera origin for both rectangles.",
+      "refs": [
+        "00D827",
+        "00D86D"
+      ]
+    },
+    {
+      "base": "WRAM",
+      "offset": "$00EB",
+      "size": 1,
+      "meaning": "Queue count for offset four, maximum 32 accepted entries.",
+      "refs": [
+        "00D8DA",
+        "00D8EB"
+      ]
+    },
+    {
+      "base": "WRAM",
+      "offset": "$07C0",
+      "size": 64,
+      "meaning": "Array of 32 direct-page words for the queue.",
+      "refs": [
+        "00D8E6"
+      ]
+    },
+    {
+      "base": "WRAM",
+      "offset": "$1F1D",
+      "size": 1,
+      "meaning": "Nonzero blocks both contact paths.",
+      "refs": [
+        "08D75C"
+      ]
+    },
+    {
+      "base": "WRAM",
+      "offset": "$0A62",
+      "size": 1,
+      "meaning": "Nonzero redirects contact to the alternate slot. Player contact increments it.",
+      "refs": [
+        "08D761",
+        "08D96C"
+      ]
+    },
+    {
+      "base": "WRAM",
+      "offset": "$0A60",
+      "size": 1,
+      "meaning": "Also redirects the contact check.",
+      "refs": [
+        "08D766"
+      ]
+    },
+    {
+      "base": "WRAM",
+      "offset": "$0CC8",
+      "size": 1,
+      "meaning": "Alternate victim must be active.",
+      "refs": [
+        "08D777",
+        "08D781"
+      ]
+    },
+    {
+      "base": "WRAM",
+      "offset": "$0CF8",
+      "size": 1,
+      "meaning": "Alternate contact lock.",
+      "refs": [
+        "08D77C",
+        "08DA2C",
+        "08DA76"
+      ]
+    },
+    {
+      "base": "WRAM",
+      "offset": "$1FD0",
+      "size": 1,
+      "meaning": "Equipment mask $04 enables contact adjustment.",
+      "refs": [
+        "08D981",
+        "08D984"
+      ]
+    },
+    {
+      "base": "WRAM",
+      "offset": "$1FCA",
+      "size": 2,
+      "meaning": "Masked equipment meter, capped at $1C00 in the reviewed branch.",
+      "refs": [
+        "08D990",
+        "08D9A5",
+        "08D9C7"
+      ]
+    },
+    {
+      "base": "WRAM",
+      "offset": "$09FF",
+      "size": 1,
+      "meaning": "Player HP in low seven bits, high marker set following contact.",
+      "refs": [
+        "08D9E0",
+        "08D9E9",
+        "08D9FF"
+      ]
+    },
+    {
+      "base": "ROM under DB $06",
+      "offset": "$E16D",
+      "size": 10,
+      "meaning": "Centered contact record with horizontal and vertical half-extents 5. The adjacent five-byte record is separate.",
+      "refs": [
+        "29C8DB",
+        "08D8A5",
+        "08D8B0",
+        "08D8D7",
+        "08D925"
+      ]
+    },
+    {
+      "base": "ROM under DB $06",
+      "offset": "$E87B",
+      "size": 4,
+      "meaning": "Preset $23 at $E7EF plus $8C. Lookup index $73, group $69, script 1 and queue offset 4.",
+      "refs": [
+        "03EAD0",
+        "03EAF2",
+        "03EAF7",
+        "03EAFC"
+      ]
+    },
+    {
+      "base": "ROM under DB $06",
+      "offset": "$B12C",
+      "size": 2,
+      "meaning": "Meter increment $0080 at $B0E6 plus twice $23.",
+      "refs": [
+        "08D9A3",
+        "08D9AC"
+      ]
+    },
+    {
+      "base": "ROM under temporary DB $2F",
+      "offset": "$F2A5",
+      "size": 4,
+      "meaning": "Relative script offsets 4 and 9. Selector one reaches the terminal marker after three delays of four ticks.",
+      "refs": [
+        "08C6BD",
+        "08C6BF"
+      ]
+    }
+  ],
+  "pointers": [
+    {
+      "at": "80FC24",
+      "width": 2,
+      "bank": "80",
+      "target": "80FDD1",
+      "use": "80D225",
+      "meaning": "Adult actor $4B word."
+    },
+    {
+      "at": "298827",
+      "width": 2,
+      "bank": "29",
+      "target": "2988F8",
+      "use": "298822",
+      "meaning": "Adult combat offset two in $8825."
+    },
+    {
+      "at": "298958",
+      "width": 2,
+      "bank": "29",
+      "target": "298A11",
+      "use": "298905",
+      "meaning": "Scatter action offset two in $8956."
+    },
+    {
+      "at": "298A21",
+      "width": 2,
+      "bank": "29",
+      "target": "298A2B",
+      "use": "298A13",
+      "meaning": "Scatter substate byte index $00 in program bank."
+    },
+    {
+      "at": "298A23",
+      "width": 2,
+      "bank": "29",
+      "target": "298A61",
+      "use": "298A13",
+      "meaning": "Scatter substate byte index $02 in program bank."
+    },
+    {
+      "at": "298A25",
+      "width": 2,
+      "bank": "29",
+      "target": "298A7D",
+      "use": "298A13",
+      "meaning": "Scatter substate byte index $04 in program bank."
+    },
+    {
+      "at": "298A27",
+      "width": 2,
+      "bank": "29",
+      "target": "298A90",
+      "use": "298A13",
+      "meaning": "Scatter substate byte index $06 in program bank."
+    },
+    {
+      "at": "298A29",
+      "width": 2,
+      "bank": "29",
+      "target": "298AED",
+      "use": "298A13",
+      "meaning": "Scatter substate byte index $08 in program bank."
+    },
+    {
+      "at": "29C8B5",
+      "width": 2,
+      "bank": "29",
+      "target": "29C8B9",
+      "use": "29C8B2",
+      "meaning": "Scatter phase byte index $00 in program bank."
+    },
+    {
+      "at": "29C8B7",
+      "width": 2,
+      "bank": "29",
+      "target": "29C8FE",
+      "use": "29C8B2",
+      "meaning": "Scatter phase byte index $02 in program bank."
+    },
+    {
+      "at": "29C8DC",
+      "width": 2,
+      "bank": "06",
+      "target": "06E16D",
+      "use": "29C8DB",
+      "meaning": "Immediate contact pointer copied to +$20. The overlap routine dereferences it under DB $06."
+    },
+    {
+      "at": "00D893",
+      "width": 2,
+      "bank": "00",
+      "target": "00D8DA",
+      "use": "00D88C",
+      "meaning": "Priority byte 4 selects the third program-bank queue routine."
+    },
+    {
+      "at": "80F673",
+      "width": 2,
+      "bank": "80",
+      "target": "80F72B",
+      "use": "80D01C",
+      "meaning": "Small ID $10 in table $F653."
+    },
+    {
+      "at": "03EB18",
+      "width": 2,
+      "bank": "03",
+      "target": "03EBC3",
+      "use": "03EB05",
+      "meaning": "Offset $10 in the $EB08 small-service table."
+    },
+    {
+      "at": "2FA13B",
+      "width": 3,
+      "bank": "2F",
+      "target": "2FF2A5",
+      "use": "08C6A5",
+      "meaning": "Group $69 entry reconstructed from separate word and bank reads."
+    },
+    {
+      "at": "80CED0",
+      "width": 2,
+      "bank": "80",
+      "target": "80D17C",
+      "use": "80CECF",
+      "meaning": "Restricted projectile pass."
+    },
+    {
+      "at": "80CED5",
+      "width": 2,
+      "bank": "80",
+      "target": "80D15A",
+      "use": "80CED4",
+      "meaning": "Ordinary projectile pass."
+    },
+    {
+      "at": "80CEEF",
+      "width": 2,
+      "bank": "80",
+      "target": "80D1C1",
+      "use": "80CEEE",
+      "meaning": "Ordinary body pass."
+    },
+    {
+      "at": "80CF3A",
+      "width": 2,
+      "bank": "80",
+      "target": "80D008",
+      "use": "80CF39",
+      "meaning": "Ordinary small pass."
+    },
+    {
+      "at": "80CF35",
+      "width": 2,
+      "bank": "80",
+      "target": "80D02D",
+      "use": "80CF34",
+      "meaning": "Restricted small pass."
+    },
+    {
+      "at": "80D167",
+      "width": 2,
+      "bank": "80",
+      "target": "80D1AA",
+      "use": "80D166",
+      "meaning": "Weapon-independent hostile dispatch with coordinate saves."
+    },
+    {
+      "at": "80D18B",
+      "width": 2,
+      "bank": "80",
+      "target": "80D1B4",
+      "use": "80D18A",
+      "meaning": "Alternate dispatch without coordinate saves."
+    },
+    {
+      "at": "80D1CE",
+      "width": 2,
+      "bank": "80",
+      "target": "80D211",
+      "use": "80D1CD",
+      "meaning": "Actor dispatch with coordinate saves."
+    },
+    {
+      "at": "298A1E",
+      "width": 2,
+      "bank": "29",
+      "target": "298DE5",
+      "use": "298A1D",
+      "meaning": "Request after substate return."
+    },
+    {
+      "at": "08D775",
+      "width": 2,
+      "bank": "08",
+      "target": "08D963",
+      "use": "08D774",
+      "meaning": "Player response."
+    },
+    {
+      "at": "08D790",
+      "width": 2,
+      "bank": "08",
+      "target": "08DA72",
+      "use": "08D78F",
+      "meaning": "Alternate target with nonzero type."
+    },
+    {
+      "at": "08D793",
+      "width": 2,
+      "bank": "08",
+      "target": "08DA28",
+      "use": "08D792",
+      "meaning": "Alternate target with type zero."
+    },
+    {
+      "at": "08D9CD",
+      "width": 2,
+      "bank": "08",
+      "target": "08DA15",
+      "use": "08D9CC",
+      "meaning": "Contact adjustment."
+    },
+    {
+      "at": "80FA7D",
+      "width": 2,
+      "bank": "80",
+      "target": "80FB47",
+      "use": "80D1BE",
+      "meaning": "Indexed $FA37 dispatch word for local ID $23."
+    },
+    {
+      "at": "80FB48",
+      "width": 3,
+      "bank": "29",
+      "target": "29C8B0",
+      "use": "80FB47",
+      "meaning": "Complete 24-bit JSL operand of the bank $80 bridge."
+    },
+    {
+      "at": "80CF1B",
+      "width": 3,
+      "bank": "08",
+      "target": "08C314",
+      "use": "80CF1A",
+      "meaning": "End of intervening services / JSL operand."
+    },
+    {
+      "at": "80D194",
+      "width": 3,
+      "bank": "00",
+      "target": "00D859",
+      "use": "80D193",
+      "meaning": "Restricted resubmission and iteration / JSL operand."
+    },
+    {
+      "at": "80FDD2",
+      "width": 3,
+      "bank": "29",
+      "target": "298820",
+      "use": "80FDD1",
+      "meaning": "Adult trampoline / JSL operand."
+    },
+    {
+      "at": "2988F9",
+      "width": 3,
+      "bank": "08",
+      "target": "08E2E5",
+      "use": "2988F8",
+      "meaning": "Combat action selector / JSL operand."
+    },
+    {
+      "at": "298DEA",
+      "width": 3,
+      "bank": "00",
+      "target": "00DB1C",
+      "use": "298DE9",
+      "meaning": "Allocate the projectile / JSL operand."
+    },
+    {
+      "at": "29C8F0",
+      "width": 3,
+      "bank": "08",
+      "target": "08C690",
+      "use": "29C8EF",
+      "meaning": "Initialize on its own slot visit / JSL operand."
+    },
+    {
+      "at": "29C8FF",
+      "width": 3,
+      "bank": "00",
+      "target": "00D813",
+      "use": "29C8FE",
+      "meaning": "Retire before moving / JSL operand."
+    },
+    {
+      "at": "29C905",
+      "width": 3,
+      "bank": "00",
+      "target": "00DB67",
+      "use": "29C904",
+      "meaning": "Retire before moving / JML operand."
+    },
+    {
+      "at": "29C914",
+      "width": 3,
+      "bank": "00",
+      "target": "00DA97",
+      "use": "29C913",
+      "meaning": "Increment and conditionally allocate dust / JSL operand."
+    },
+    {
+      "at": "29C950",
+      "width": 3,
+      "bank": "00",
+      "target": "00D9AF",
+      "use": "29C94F",
+      "meaning": "Movement and contact tail / JSL operand."
+    },
+    {
+      "at": "29C954",
+      "width": 3,
+      "bank": "08",
+      "target": "08D752",
+      "use": "29C953",
+      "meaning": "Movement and contact tail / JSL operand."
+    },
+    {
+      "at": "29C958",
+      "width": 3,
+      "bank": "00",
+      "target": "00D859",
+      "use": "29C957",
+      "meaning": "Movement and contact tail / JML operand."
+    },
+    {
+      "at": "80D04D",
+      "width": 3,
+      "bank": "00",
+      "target": "00D859",
+      "use": "80D04C",
+      "meaning": "Restricted small-slot stride / JSL operand."
+    },
+    {
+      "at": "80F72C",
+      "width": 3,
+      "bank": "03",
+      "target": "03EAC3",
+      "use": "80F72B",
+      "meaning": "Small effect bridge / JSL operand."
+    },
+    {
+      "at": "03EB00",
+      "width": 3,
+      "bank": "08",
+      "target": "08C690",
+      "use": "03EAFF",
+      "meaning": "First dust visit / JML operand."
+    },
+    {
+      "at": "03EBC8",
+      "width": 3,
+      "bank": "00",
+      "target": "00DB5C",
+      "use": "03EBC7",
+      "meaning": "Dust removal / JML operand."
+    },
+    {
+      "at": "03EBCC",
+      "width": 3,
+      "bank": "08",
+      "target": "08C673",
+      "use": "03EBCB",
+      "meaning": "Dust live order / JSL operand."
+    },
+    {
+      "at": "03EBD0",
+      "width": 3,
+      "bank": "00",
+      "target": "00D9AF",
+      "use": "03EBCF",
+      "meaning": "Dust live order / JSL operand."
+    },
+    {
+      "at": "03EBD4",
+      "width": 3,
+      "bank": "00",
+      "target": "00D859",
+      "use": "03EBD3",
+      "meaning": "Dust live order / JML operand."
+    },
+    {
+      "at": "08D76F",
+      "width": 3,
+      "bank": "08",
+      "target": "08D865",
+      "use": "08D76E",
+      "meaning": "Contact eligibility / JSL operand."
+    },
+    {
+      "at": "08D785",
+      "width": 3,
+      "bank": "08",
+      "target": "08D865",
+      "use": "08D784",
+      "meaning": "Alternate victim / JSL operand."
+    },
+    {
+      "at": "08D9BE",
+      "width": 3,
+      "bank": "00",
+      "target": "008549",
+      "use": "08D9BD",
+      "meaning": "Player contact and equipment / JSL operand."
+    },
+    {
+      "at": "08D9DD",
+      "width": 3,
+      "bank": "00",
+      "target": "008549",
+      "use": "08D9DC",
+      "meaning": "Apply player damage / JSL operand."
+    }
+  ],
+  "gaps": [
+    "The ordinary schedule puts the adult after the projectile pass. Measure fresh slot initialization and dust initialization with the restricted-pass flags, queue saturation and competing slot users. A successful request consumes an eight-tick opportunity even when other actors later change the global pass mode.",
+    "MorphMothProjectile.Advance matches the two-pixel movement, sixteenth-tick pre-move dust origin, and dust removal after twelve moving ticks. Its scatter branch sets Visible true and ContactDamage 2 on every accepted move. MorphMothShot.OnThink attempts overlap there. The native +$0E test uses the preceding presentation result, so check the first moving tick, entry into view and departure from view independently. A zeroed slot and static camera admit relative Y 239 for submission and 287 for lifetime, but reject 240 and 288 respectively.",
+    "MorphMothShot requires a live owner and MorphMoth can kill owned shots. The local native shot and dust handlers have no corresponding owner check. External cleanup, shield effects and complete victim arbitration remain outside this static result. Host creation rounds fractions to zero, while the native integer copies leave existing destination fractions unchanged.",
+    "No gameplay or emulator run. Tests were read as references only. A current queue length of 32 prevents insertion but still sets the native marker. The renderer and equipment meter effects were not exercised."
+  ]
+}

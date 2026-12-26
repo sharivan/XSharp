@@ -1,0 +1,1900 @@
+{
+  "id": "x2-pool-f90d-09",
+  "game": "X2",
+  "blocks": [
+    {
+      "at": "80F986",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Bank-local bridge to the common controller.",
+      "notes": {
+        "80F986": "Call the handler in bank $01 with the active slot as direct page.",
+        "80F98A": "Return from the local bridge after the long call."
+      }
+    },
+    {
+      "at": "80D0A0",
+      "count": 16,
+      "m": 8,
+      "x": 8,
+      "role": "Ordinary player-weapon pass over nine records.",
+      "notes": {
+        "80D0A2": "Begin at $10D8.",
+        "80D0A5": "The slot becomes D.",
+        "80D0A6": "Byte sizes on entry to dispatch.",
+        "80D0AC": "Dispatch nonempty slots with an integer position snapshot.",
+        "80D0B2": "A change to $1F25 selects the restricted continuation.",
+        "80D0B7": "Advance by 64 bytes.",
+        "80D0BD": "Stop before $1318."
+      }
+    },
+    {
+      "at": "80D0C2",
+      "count": 9,
+      "m": 8,
+      "x": 8,
+      "role": "Restricted pass dispatches only negative headers.",
+      "notes": {
+        "80D0CE": "Positive slots skip physics.",
+        "80D0D0": "Dispatch without replacing +$22 and +$24.",
+        "80D0D3": "Join the restricted tail."
+      }
+    },
+    {
+      "at": "80D0D5",
+      "count": 12,
+      "m": 8,
+      "x": 8,
+      "role": "Conditional camera resubmission and pass switch.",
+      "notes": {
+        "80D0D7": "A previously admitted positive slot can still be resubmitted.",
+        "80D0D9": "Use the narrow admission service.",
+        "80D0E0": "A clear gate returns to the ordinary continuation."
+      }
+    },
+    {
+      "at": "80D0F0",
+      "count": 12,
+      "m": 8,
+      "x": 8,
+      "role": "Re-read the local ID every eligible visit. Five directory words share the same bridge.",
+      "notes": {
+        "80D0F4": "Store integer X before movement.",
+        "80D0F8": "Store integer Y before movement.",
+        "80D0FA": "Restricted entry starts here.",
+        "80D0FE": "Clear the previous admission sign bit.",
+        "80D102": "Double the local ID in byte mode.",
+        "80D104": "Program-bank word table at $F90D. Each alias routes through $80:F986."
+      }
+    },
+    {
+      "at": "019181",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Select the controller from the current parameter before reading the phase.",
+      "notes": {
+        "019181": "ID aliases share this test.",
+        "019183": "Zero uses the primary path.",
+        "019185": "Any nonzero value enters the alternate handler in bank $01."
+      }
+    },
+    {
+      "at": "019188",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Primary phase dispatch.",
+      "notes": {
+        "019188": "Read an even offset in bytes.",
+        "01918A": "The six-word table follows the instruction."
+      }
+    },
+    {
+      "at": "019199",
+      "count": 14,
+      "m": 8,
+      "x": 8,
+      "role": "Reject on player state or excluded material.",
+      "notes": {
+        "01919C": "Zero enters normal initialization.",
+        "01919E": "Decrement the active count even when a later material comparison redirected here.",
+        "0191A3": "Read the $0100 word in DB $06.",
+        "0191A9": "Adjust the temporary value through the shared service.",
+        "0191B7": "Update the energy word after setting bits 14 and 15.",
+        "0191BC": "Tail-clear this slot including +$2C."
+      }
+    },
+    {
+      "at": "0191C0",
+      "count": 72,
+      "m": 8,
+      "x": 8,
+      "role": "Initialize normal Silk Shot for the current debris material.",
+      "notes": {
+        "0191C2": "Set phase 2. No immediate motion update.",
+        "0191C8": "Clear +$30.",
+        "0191CC": "Submit control request $48 before checking materials.",
+        "0191D3": "Snapshot the live selector in +$38.",
+        "0191D7": "Materials 5 and 6 return through the rejection path.",
+        "0191DE": "Read a material-local count.",
+        "0191E5": "Index the ID remap by the saved material.",
+        "0191E8": "Future dispatch uses the new ID. Five valid records all point back to this handler.",
+        "0191EE": "First contact byte starts clear.",
+        "0191F7": "Copy player bits 4..6 with low bits $06.",
+        "0191F9": "Call the shared launch positioning service.",
+        "019202": "Word BIT sees bit 6 of +$11 as V.",
+        "019209": "Initial VX is +512 or -512.",
+        "01920E": "Initial upward velocity is 768.",
+        "019213": "Set the primary contact descriptor pointer.",
+        "019218": "Store a separate near base at +$31. Its consumer selects DB $05.",
+        "019220": "Draw one random value for the selector low bit.",
+        "019232": "Material 3 selects action 4.",
+        "01923D": "Read the sequence selector at twice current material plus the random bit.",
+        "019240": "Initialize family $48.",
+        "019247": "Read vertical decrement indexed by the live material.",
+        "01924C": "Zero the horizontal acceleration byte.",
+        "019257": "Stage $0E overrides action with 6, including the earlier material-3 choice.",
+        "019259": "Read the material setup selector.",
+        "01925F": "Use X=$30 and Y from the setup table.",
+        "019263": "Run the shared post-initialization call.",
+        "019267": "Check the narrow camera bounds."
+      }
+    },
+    {
+      "at": "01926B",
+      "count": 5,
+      "m": 8,
+      "x": 8,
+      "role": "Primary admission loss skips this update.",
+      "notes": {
+        "01926D": "Continue if any low admission bit survives the pre-dispatch clear.",
+        "019271": "Otherwise select phase $0A and return. No action or split is run now."
+      }
+    },
+    {
+      "at": "019274",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "Run the action before the common post-motion checks.",
+      "notes": {
+        "019276": "Call through four near words indexed by +$02.",
+        "019279": "Call the contact service after the selected action.",
+        "01927D": "Refresh narrow camera admission."
+      }
+    },
+    {
+      "at": "019289",
+      "count": 13,
+      "m": 8,
+      "x": 8,
+      "role": "Consume the contact flags present at action entry.",
+      "notes": {
+        "01928D": "Bit 3 clears both vertical speed bytes without replacing A.",
+        "019295": "Without bit 2, test low contact bits directly.",
+        "019297": "With bit 2, decrement the material budget.",
+        "01929D": "Zero budget selects split action 2 and clears the substep."
+      }
+    },
+    {
+      "at": "0192A2",
+      "count": 23,
+      "m": 8,
+      "x": 8,
+      "role": "Apply rebound loss, then test the live accumulator.",
+      "notes": {
+        "0192A9": "Double the saved material for a word lookup.",
+        "0192B0": "Negate upward velocity.",
+        "0192B2": "Subtract the unsigned material loss from the negation.",
+        "0192B9": "Nonpositive results become $0100.",
+        "0192BC": "Keep the result in A when writing VY.",
+        "0192C0": "BIT tests the low byte of the rebound on this path. Only the direct branch from $9295 still tests contact flags.",
+        "0192C2": "Either low bit selects splitting, with no gravity step on that branch.",
+        "0192C4": "Otherwise apply acceleration and integrate first.",
+        "0192CE": "Clamp the high byte to $F8 when the preceding CMP result is nonnegative. Preserve the low byte."
+      }
+    },
+    {
+      "at": "0192D1",
+      "count": 29,
+      "m": 8,
+      "x": 8,
+      "role": "Reserve up to four additional slots with no rollback.",
+      "notes": {
+        "0192D3": "Start with subtype 4 and count down to 1.",
+        "0192D6": "First free of nine player-weapon slots. Z set means success with X16.",
+        "0192DA": "Stop on the first failed allocation. Retain earlier children.",
+        "0192DC": "Activate the chosen record.",
+        "0192E1": "Every child starts with local ID 9.",
+        "0192E5": "A nonzero subtype distinguishes the child at $9181.",
+        "0192EA": "Copy the original material, not the current global.",
+        "0192EF": "Copy attributes from this shot.",
+        "0192F6": "Copy only the integer X word.",
+        "0192FB": "Copy integer Y. There is no owner pointer here.",
+        "019301": "Loop through subtype 1.",
+        "019303": "Both exits narrow X and Y.",
+        "019309": "Original material 3 skips the extra service.",
+        "01930B": "Request the separate effect irrespective of the number allocated.",
+        "019311": "Select parent cleanup even after complete allocation failure."
+      }
+    },
+    {
+      "at": "019314",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Material 3 uses three substeps.",
+      "notes": {
+        "019316": "Jump through byte offsets 0, 2 and 4."
+      }
+    },
+    {
+      "at": "01931F",
+      "count": 15,
+      "m": 8,
+      "x": 8,
+      "role": "Configure the material 3 launch without moving yet.",
+      "notes": {
+        "019321": "Select substep 2.",
+        "019325": "Seed 20.",
+        "019333": "Set VX to plus or minus 1280.",
+        "019335": "Zero VY.",
+        "01933A": "Set vertical byte $20 and horizontal byte $40."
+      }
+    },
+    {
+      "at": "01933F",
+      "count": 13,
+      "m": 8,
+      "x": 8,
+      "role": "Contact or expiry stops horizontal motion.",
+      "notes": {
+        "019341": "Any nonzero entry contact bypasses the decrement.",
+        "019345": "With no contact, only remainders 19 through 1 take the timed motion path.",
+        "019349": "Enter substep 4.",
+        "01934D": "Stop X.",
+        "019352": "Set VY to +256.",
+        "019356": "Remove horizontal acceleration."
+      }
+    },
+    {
+      "at": "019359",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "Positive-facing timed movement.",
+      "notes": {
+        "01935B": "Use attribute bit 6.",
+        "01935D": "Increase VY by 32 and decrease VX by 64.",
+        "019361": "Join the speed test."
+      }
+    },
+    {
+      "at": "019363",
+      "count": 6,
+      "m": 8,
+      "x": 8,
+      "role": "Opposite-facing movement and common continuation.",
+      "notes": {
+        "019363": "Increase VY by 32 and VX by 64.",
+        "01936D": "Cap only VY high at 3 for the ordinary positive range.",
+        "01936F": "Continue into the local effect request."
+      }
+    },
+    {
+      "at": "019372",
+      "count": 8,
+      "m": 8,
+      "x": 8,
+      "role": "Finish the material 3 vertical tail.",
+      "notes": {
+        "019374": "Any contact selects split.",
+        "019376": "Otherwise continue subtracting 32 per step.",
+        "01937C": "A zero vertical velocity still returns. The first negative step selects split."
+      }
+    },
+    {
+      "at": "019383",
+      "count": 11,
+      "m": 8,
+      "x": 8,
+      "role": "Stage $0E uses Y rather than contact bits.",
+      "notes": {
+        "01938C": "Y at most 168 skips the rebound test.",
+        "01938E": "Above that integer Y value spend one count each visit.",
+        "019394": "Select split when the count expires."
+      }
+    },
+    {
+      "at": "019399",
+      "count": 17,
+      "m": 8,
+      "x": 8,
+      "role": "Stage-specific rebound with the same loss table.",
+      "notes": {
+        "0193A9": "Use the original material to reduce negated VY.",
+        "0193B0": "Clamp nonpositive rebound to +256.",
+        "0193B7": "Integrate with acceleration. No low-bit test is made in this path."
+      }
+    },
+    {
+      "at": "0193BC",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "Primary phases 4, 6 and 8 converge.",
+      "notes": {
+        "0193BE": "Set both phase and action to 2.",
+        "0193C2": "Dispatch through the shared response service. Split is selected for a later update."
+      }
+    },
+    {
+      "at": "0193C6",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Primary and child cleanup.",
+      "notes": {
+        "0193C6": "Decrement the shared count.",
+        "0193C9": "Clear the slot via the weapon-specific release."
+      }
+    },
+    {
+      "at": "0193CD",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Nonzero parameter uses a second phase table.",
+      "notes": {
+        "0193CF": "The phase offsets match the parent, with different response handling."
+      }
+    },
+    {
+      "at": "0193DE",
+      "count": 30,
+      "m": 8,
+      "x": 8,
+      "role": "Initialize a child. Current and inherited materials serve different purposes.",
+      "notes": {
+        "0193E0": "Set phase 2.",
+        "0193E6": "Start with +$30 equal to $FF.",
+        "0193EC": "Only now increment the active count for this child.",
+        "0193EF": "Read the live material. This value is not copied over +$38.",
+        "0193F2": "Remap the local ID through the live table without the parent's 5/6 veto.",
+        "0193FC": "Use the smaller descriptor with half extents 5.",
+        "019406": "Keep subtype parity.",
+        "01940B": "Read the parent's material.",
+        "01940E": "Double the inherited selector to form the action offset.",
+        "019417": "Index by twice inherited material plus subtype parity.",
+        "01941A": "Initialize the chosen sequence.",
+        "01941E": "Admit the child before its first motion step."
+      }
+    },
+    {
+      "at": "019422",
+      "count": 16,
+      "m": 8,
+      "x": 8,
+      "role": "Check child admission without bypassing its action.",
+      "notes": {
+        "019426": "Action 6 ignores a previous camera miss.",
+        "01942E": "Other children select cleanup on a miss. This call still runs their action.",
+        "019432": "Seven near table entries. Only action 6 takes a distinct branch.",
+        "019439": "Ordinary fragments call the camera service each update.",
+        "01943E": "For action 6 send the global counter's low bit to carry.",
+        "01943F": "Even ticks skip admission.",
+        "019441": "Tail-call the narrow camera service."
+      }
+    },
+    {
+      "at": "019445",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Skip queue submission.",
+      "notes": {
+        "019445": "The action has already executed on this tick."
+      }
+    },
+    {
+      "at": "019454",
+      "count": 19,
+      "m": 8,
+      "x": 8,
+      "role": "Install a two-axis velocity and choose its signs.",
+      "notes": {
+        "019456": "Established children proceed directly to integration.",
+        "01945A": "Clear +$30 only in the ordinary motion branch.",
+        "019464": "Use four times the inherited material for the pair.",
+        "019466": "Read the X component.",
+        "01946B": "Read the upward component.",
+        "019474": "Double the full subtype with byte precision.",
+        "019476": "The five words implement the four sign combinations plus a zero entry."
+      }
+    },
+    {
+      "at": "019483",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Keep both signs.",
+      "notes": {
+        "019483": "No integration on the setup call."
+      }
+    },
+    {
+      "at": "019484",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Reverse X only.",
+      "notes": {
+        "019484": "Negate VX and return to the action caller."
+      }
+    },
+    {
+      "at": "019487",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Reverse Y only.",
+      "notes": {
+        "019487": "Negate upward VY."
+      }
+    },
+    {
+      "at": "01948A",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Reverse both axes.",
+      "notes": {
+        "01948A": "Negate VX first.",
+        "01948D": "Then negate VY."
+      }
+    },
+    {
+      "at": "019490",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Established ordinary fragment motion.",
+      "notes": {
+        "019490": "Integrate constant velocities without acceleration."
+      }
+    },
+    {
+      "at": "019495",
+      "count": 44,
+      "m": 8,
+      "x": 8,
+      "role": "Material 3 fragments randomize the origin and downward speed.",
+      "notes": {
+        "019497": "Only the setup call consumes the four random draws.",
+        "01949D": "First draw supplies X jitter 0..7.",
+        "0194AF": "Use subtype times four as a signed offset pair index.",
+        "0194B9": "Adjust integer X.",
+        "0194BB": "Independently draw Y jitter.",
+        "0194CF": "Adjust integer Y.",
+        "0194D1": "No horizontal motion.",
+        "0194D3": "Third draw supplies 0..255.",
+        "0194E2": "Store negative (256 plus the draw) in the upward velocity word.",
+        "0194E8": "Seed a 60-update countdown.",
+        "0194EA": "Fourth draw selects one of four sequence IDs.",
+        "0194F4": "Replace the original sequence. Motion begins on the next call."
+      }
+    },
+    {
+      "at": "0194F9",
+      "count": 7,
+      "m": 8,
+      "x": 8,
+      "role": "Integrate all sixty updates, including the one that schedules retirement.",
+      "notes": {
+        "0194FB": "A nonzero remainder holds phase 2.",
+        "0194FF": "Zero selects $0A for the next visit.",
+        "019501": "Subtract the negative VY from the position, moving downward.",
+        "019505": "Advance the sequence before returning to parity-based admission."
+      }
+    },
+    {
+      "at": "01950A",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Child response goes to retirement instead of splitting.",
+      "notes": {
+        "01950C": "Schedule cleanup.",
+        "01950E": "Request the shared auxiliary effect."
+      }
+    },
+    {
+      "at": "019512",
+      "count": 7,
+      "m": 8,
+      "x": 8,
+      "role": "Reverse the horizontal velocity.",
+      "notes": {
+        "019516": "Complement the 16-bit word.",
+        "019519": "Increment to finish negation."
+      }
+    },
+    {
+      "at": "01951F",
+      "count": 7,
+      "m": 8,
+      "x": 8,
+      "role": "Reverse the upward velocity.",
+      "notes": {
+        "019523": "Complement the 16-bit word.",
+        "019526": "Increment to finish negation."
+      }
+    },
+    {
+      "at": "01952C",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "Request one small effect every fourth eligible global tick.",
+      "notes": {
+        "01952F": "Use the global counter modulo four.",
+        "019531": "Three of four values skip allocation.",
+        "019533": "Try the independent lower pool. Both outcomes return X16."
+      }
+    },
+    {
+      "at": "019537",
+      "count": 18,
+      "m": 8,
+      "x": 16,
+      "role": "Only a successful request consumes two jitter draws.",
+      "notes": {
+        "019537": "Failure jumps directly to the width restore.",
+        "019539": "Activate the auxiliary slot.",
+        "01953E": "Local ID 4 belongs to this separate pool.",
+        "019543": "Copy the material 3 parent attributes.",
+        "019548": "First jitter draw.",
+        "019552": "Store integer X plus 0..7.",
+        "019555": "Second jitter draw.",
+        "01955F": "Store integer Y plus 0..7.",
+        "019562": "Both outcomes restore byte A and byte indexes."
+      }
+    },
+    {
+      "at": "019564",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Return to the primary action caller.",
+      "notes": {
+        "019564": "Also used when no request is due."
+      }
+    },
+    {
+      "at": "08E2BA",
+      "count": 6,
+      "m": 16,
+      "x": 8,
+      "role": "Apply the same equipment discount to the refund.",
+      "notes": {
+        "08E2BD": "Mask the equipment word to bits 0 and 2.",
+        "08E2C3": "Require both bits.",
+        "08E2C5": "Halve the $0100 scratch amount to $0080."
+      }
+    },
+    {
+      "at": "08E167",
+      "count": 18,
+      "m": 8,
+      "x": 8,
+      "role": "Create a response effect outside the player-weapon pool.",
+      "notes": {
+        "08E16C": "Try a type 1 allocation. X returns wide.",
+        "08E170": "Failure skips all writes, including the owner pointer.",
+        "08E177": "Set type 1 ID $09. The local ID matches the parent numerically in some cases.",
+        "08E17C": "Pass parameter 1.",
+        "08E183": "Copy contact X from source +$33.",
+        "08E188": "Copy contact Y from source +$35.",
+        "08E18C": "Store the source slot direct page at effect +$1A.",
+        "08E18F": "Restore the saved caller widths on either path."
+      }
+    },
+    {
+      "at": "08E190",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Return from the tail service.",
+      "notes": {
+        "08E190": "The original weapon bridge receives control."
+      }
+    },
+    {
+      "at": "08CD5E",
+      "count": 17,
+      "m": 8,
+      "x": 8,
+      "role": "Refresh contact after the primary action.",
+      "notes": {
+        "08CD64": "A missing contact descriptor skips the refresh.",
+        "08CD67": "Preserve the old slot address in X before D becomes zero.",
+        "08CD70": "Mask out only the low byte.",
+        "08CD73": "Clear +$2B after the action has read its prior value.",
+        "08CD75": "Call the first contact routine.",
+        "08CD78": "Call its companion.",
+        "08CD7C": "Restore both widths."
+      }
+    },
+    {
+      "at": "08CD7D",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Finish the contact refresh.",
+      "notes": {
+        "08CD7D": "The caller then checks camera bounds."
+      }
+    },
+    {
+      "at": "00DB02",
+      "count": 13,
+      "m": 8,
+      "x": 16,
+      "role": "Find an unused player-weapon slot for each fragment.",
+      "notes": {
+        "00DB04": "Scan from $10D8 on each attempt.",
+        "00DB0A": "A completely zero header word exits through $00:DAFF with Z set.",
+        "00DB0E": "Advance by $40 up to but excluding $1318.",
+        "00DB19": "All nine records are occupied. Clear Z and return M8/X16."
+      }
+    },
+    {
+      "at": "00DAFF",
+      "count": 2,
+      "m": 16,
+      "x": 16,
+      "role": "Allocator success return.",
+      "notes": {
+        "00DAFF": "Set M and Z while preserving the word X slot address."
+      }
+    },
+    {
+      "at": "00DB67",
+      "count": 7,
+      "m": 8,
+      "x": 8,
+      "role": "Release a player-weapon record.",
+      "notes": {
+        "00DB69": "Clear activity and phase.",
+        "00DB6B": "Clear action and substep.",
+        "00DB6D": "Clear the admission word.",
+        "00DB6F": "Clear the response word. Position and fractions remain."
+      }
+    },
+    {
+      "at": "00D957",
+      "count": 15,
+      "m": 8,
+      "x": 8,
+      "role": "Material 3 with bit 6 set.",
+      "notes": {
+        "00D962": "Increase upward speed by 32.",
+        "00D970": "Decrease VX by 64.",
+        "00D972": "Integrate the updated pair through the common tail."
+      }
+    },
+    {
+      "at": "00D974",
+      "count": 13,
+      "m": 8,
+      "x": 8,
+      "role": "Material 3 with bit 6 clear.",
+      "notes": {
+        "00D97F": "Increase upward speed by 32.",
+        "00D989": "Increase VX by 64.",
+        "00D98B": "Use the same fixed-point integrator."
+      }
+    },
+    {
+      "at": "009D8D",
+      "count": 2,
+      "m": 8,
+      "x": 16,
+      "role": "Checkpoint source of the material byte.",
+      "notes": {
+        "009D8D": "Read byte 3 of the selected checkpoint from DB $06.",
+        "009D90": "Seed the same material selector later read by the shot."
+      }
+    },
+    {
+      "at": "01FD88",
+      "count": 7,
+      "m": 8,
+      "x": 8,
+      "role": "Extract the backward crossing value.",
+      "notes": {
+        "01FD8A": "Mask to the high nibble.",
+        "01FD8F": "Fourth shift returns the unscaled material."
+      }
+    },
+    {
+      "at": "01FDF6",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Backward crossing of a debris boundary.",
+      "notes": {
+        "01FDF6": "Extract the parameter high nibble.",
+        "01FDF9": "Join the common store."
+      }
+    },
+    {
+      "at": "01FDFD",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "Forward crossing including equality.",
+      "notes": {
+        "01FDFF": "Use the low nibble.",
+        "01FE01": "Update only the material selector."
+      }
+    },
+    {
+      "at": "08B735",
+      "count": 17,
+      "m": 8,
+      "x": 16,
+      "role": "Player-side activation after the ID selection.",
+      "notes": {
+        "08B735": "Increment player +$35 at $0A0D.",
+        "08B737": "Activate the slot in X.",
+        "08B746": "Start with parameter zero.",
+        "08B74D": "Selection 6 skips the selection-$0C override.",
+        "08B75B": "The ordinary shot therefore uses the primary parameter."
+      }
+    },
+    {
+      "at": "08B88A",
+      "count": 9,
+      "m": 16,
+      "x": 16,
+      "role": "Compute the ordinary cost before firing.",
+      "notes": {
+        "08B88A": "Word index reads the selection and its upper neighbor. The regular case uses $0006.",
+        "08B88C": "Selection 6 reads the same $0100 word at $06:AF2E as the rejection path.",
+        "08B89D": "Both masked flags set halve the cost.",
+        "08B8A0": "Energy for this selection resides at $1FBE."
+      }
+    },
+    {
+      "at": "08B904",
+      "count": 9,
+      "m": 8,
+      "x": 16,
+      "role": "Resolve the local ID for selection 6.",
+      "notes": {
+        "08B906": "Divide by two to obtain index three.",
+        "08B908": "Ordinary row base is zero, charged row base eleven.",
+        "08B90C": "Ordinary ID $09 comes from $06:AF64. Charged ID $12 comes from $06:AF6F.",
+        "08B913": "ID $09 follows the ordinary write."
+      }
+    },
+    {
+      "at": "08B923",
+      "count": 6,
+      "m": 8,
+      "x": 16,
+      "role": "Commit the selected actor ID.",
+      "notes": {
+        "08B923": "The candidate record is indexed by Y.",
+        "08B926": "The adjacent clear uses X, still a table index here.",
+        "08B92C": "Restore the candidate base into X."
+      }
+    },
+    {
+      "at": "08C9C3",
+      "count": 17,
+      "m": 8,
+      "x": 8,
+      "role": "Resolve the secondary near base with a different data bank.",
+      "notes": {
+        "08C9C3": "Push bytes $06 and $05, with $05 on top.",
+        "08C9C6": "Install DB $05.",
+        "08C9DD": "Use word Y for the current entry displacement.",
+        "08C9DF": "Read relative to +$31 under DB $05, not the ordinary $06.",
+        "08C9E1": "Add the local base to that displacement."
+      }
+    }
+  ],
+  "fields": [
+    {
+      "base": "Current slot direct page",
+      "offset": "+$00",
+      "size": 1,
+      "meaning": "Slot occupancy. Restricted dispatch requires bit 7 to run the handler.",
+      "refs": [
+        "80D0A8",
+        "80D0CE",
+        "0192DC"
+      ]
+    },
+    {
+      "base": "Current slot direct page",
+      "offset": "+$01",
+      "size": 1,
+      "meaning": "Even phase byte, 0 setup, 2 active, 4/6/8 response and 10 cleanup. Parent and children differ on response.",
+      "refs": [
+        "019188",
+        "0191C2",
+        "0193CD",
+        "0193E0",
+        "01950C"
+      ]
+    },
+    {
+      "base": "Current slot direct page",
+      "offset": "+$02",
+      "size": 1,
+      "meaning": "Parent action offset 0 bounce, 2 split, 4 timed launch, 6 height rule. Child offset is twice inherited material.",
+      "refs": [
+        "019232",
+        "019257",
+        "019274",
+        "01940E"
+      ]
+    },
+    {
+      "base": "Current slot direct page",
+      "offset": "+$03",
+      "size": 1,
+      "meaning": "Even substep for material 3 parent, one-time latch for fragments.",
+      "refs": [
+        "019314",
+        "019349",
+        "019458",
+        "019499"
+      ]
+    },
+    {
+      "base": "Current slot direct page",
+      "offset": "+$04",
+      "size": 3,
+      "meaning": "Fixed-point X with integer at +$05. The split copies only the integer component.",
+      "refs": [
+        "0192F4",
+        "0192F6",
+        "0194B9",
+        "019490"
+      ]
+    },
+    {
+      "base": "Current slot direct page",
+      "offset": "+$07",
+      "size": 3,
+      "meaning": "Fixed-point Y with integer at +$08. Positive upward velocity reduces Y.",
+      "refs": [
+        "0192F9",
+        "0192FB",
+        "019388",
+        "019501"
+      ]
+    },
+    {
+      "base": "Current slot direct page",
+      "offset": "+$0A",
+      "size": 1,
+      "meaning": "Current weapon ID rewritten on parent and child setup. All five primary aliases use the same bridge.",
+      "refs": [
+        "80D100",
+        "0191E8",
+        "0192E1",
+        "0193F5"
+      ]
+    },
+    {
+      "base": "Current slot direct page",
+      "offset": "+$0B",
+      "size": 1,
+      "meaning": "Zero selects the main shot, 1..4 distinguish children. Its parity also indexes the initial child sequence.",
+      "refs": [
+        "019181",
+        "0192E5",
+        "019406",
+        "019472"
+      ]
+    },
+    {
+      "base": "Current slot direct page",
+      "offset": "+$0E",
+      "size": 1,
+      "meaning": "Prior camera flags after the dispatcher clears bit 7. A zero result has different effects on parent, ordinary child and material 3 child.",
+      "refs": [
+        "80D0FE",
+        "01926B",
+        "019428"
+      ]
+    },
+    {
+      "base": "Current slot direct page",
+      "offset": "+$11",
+      "size": 1,
+      "meaning": "Direction bit 6 inherited from the player. The 16-bit BIT at +$10 reads it as V.",
+      "refs": [
+        "0191F7",
+        "019202",
+        "0192EF",
+        "019359"
+      ]
+    },
+    {
+      "base": "Current slot direct page",
+      "offset": "+$1A",
+      "size": 2,
+      "meaning": "Signed VX in 1/256 pixel units. Primary starts at +/-512. Fragments can negate it independently.",
+      "refs": [
+        "019209",
+        "019333",
+        "019469",
+        "01951A"
+      ]
+    },
+    {
+      "base": "Current slot direct page",
+      "offset": "+$1C",
+      "size": 2,
+      "meaning": "Signed upward VY. Primary starts at 768. Timed fragments start between -511 and -256.",
+      "refs": [
+        "01920E",
+        "0192BC",
+        "01946E",
+        "0194E2"
+      ]
+    },
+    {
+      "base": "Current slot direct page",
+      "offset": "+$1E",
+      "size": 2,
+      "meaning": "Vertical then horizontal acceleration magnitudes. Material 3 installs 32 and 64, later clears the horizontal byte.",
+      "refs": [
+        "01924A",
+        "01924C",
+        "01933A",
+        "019356"
+      ]
+    },
+    {
+      "base": "Current slot direct page",
+      "offset": "+$20",
+      "size": 2,
+      "meaning": "Contact descriptor pointer under DB $06. Zero offsets with half extents eight on the primary or five on the child.",
+      "refs": [
+        "019213",
+        "0193FC",
+        "08CD62"
+      ]
+    },
+    {
+      "base": "Current slot direct page",
+      "offset": "+$2B",
+      "size": 1,
+      "meaning": "Prior contact mask. Bit 3 cancels VY, bit 2 spends the bounce count. Both low bits can request a split. Refreshed after the action.",
+      "refs": [
+        "019289",
+        "019293",
+        "0192C0",
+        "08CD73"
+      ]
+    },
+    {
+      "base": "Current slot direct page",
+      "offset": "+$30",
+      "size": 1,
+      "meaning": "Clear on parent setup and ordinary fragment velocity setup. Child initialization first writes $FF.",
+      "refs": [
+        "0191C8",
+        "0193E6",
+        "01945A"
+      ]
+    },
+    {
+      "base": "Current slot direct page",
+      "offset": "+$31",
+      "size": 2,
+      "meaning": "Additional near base $9FEF resolved under DB $05 on the lookup path.",
+      "refs": [
+        "019218",
+        "08C9C6",
+        "08C9DF"
+      ]
+    },
+    {
+      "base": "Current slot direct page",
+      "offset": "+$33",
+      "size": 4,
+      "meaning": "Two contact coordinate words copied by the independent response service to its effect record.",
+      "refs": [
+        "08E181",
+        "08E186"
+      ]
+    },
+    {
+      "base": "Current slot direct page",
+      "offset": "+$37",
+      "size": 1,
+      "meaning": "Material-specific bounce budget, 20-update launch timer or 60-update child lifetime depending on path.",
+      "refs": [
+        "0191E1",
+        "019297",
+        "019325",
+        "0194E8"
+      ]
+    },
+    {
+      "base": "Current slot direct page",
+      "offset": "+$38",
+      "size": 1,
+      "meaning": "Snapshot of the original debris selector, copied to every reserved child. Child movement can therefore differ from the material used for its ID.",
+      "refs": [
+        "0191D3",
+        "0192EA",
+        "01940B",
+        "01945E"
+      ]
+    },
+    {
+      "base": "Low WRAM mirror",
+      "offset": "$0A0D",
+      "size": 1,
+      "meaning": "Player +$35 active count. Parent increments on firing. Each fragment increments only on initialization. Cleanup decrements separately.",
+      "refs": [
+        "08B735",
+        "0193EC",
+        "0193C6",
+        "01919E"
+      ]
+    },
+    {
+      "base": "Low WRAM mirror",
+      "offset": "$1F1B",
+      "size": 1,
+      "meaning": "Checkpoint byte 3 or directed material crossing value. The primary records a snapshot. Child setup reads the live value for remapping only.",
+      "refs": [
+        "009D90",
+        "01FE01",
+        "0191D0",
+        "0193EF"
+      ]
+    },
+    {
+      "base": "Low WRAM mirror",
+      "offset": "$1FBE",
+      "size": 2,
+      "meaning": "Selection-6 energy word. On rejection add the equipment-adjusted amount and set bits 14 and 15.",
+      "refs": [
+        "08B8A0",
+        "0191AD",
+        "0191B7"
+      ]
+    },
+    {
+      "base": "Low WRAM mirror",
+      "offset": "$09CC",
+      "size": 1,
+      "meaning": "Modulo-four auxiliary requests and alternating submission of timed fragments.",
+      "refs": [
+        "01943B",
+        "01952C"
+      ]
+    },
+    {
+      "base": "Low WRAM mirror",
+      "offset": "$1F25",
+      "size": 1,
+      "meaning": "Player-weapon pass restriction. A change during visitation can redirect the loop tail.",
+      "refs": [
+        "80D0AF",
+        "80D0DD"
+      ]
+    },
+    {
+      "base": "Type 1 auxiliary effect",
+      "offset": "+$1A",
+      "size": 2,
+      "meaning": "Owner slot address captured from D by the response service. The four weapon children do not receive this pointer.",
+      "refs": [
+        "08E18B",
+        "08E18C"
+      ]
+    },
+    {
+      "base": "ROM bank $06",
+      "offset": "$AF61",
+      "size": 22,
+      "meaning": "Two rows of eleven byte IDs. Selection 6 uses column 3, yielding $09 or $12.",
+      "refs": [
+        "08B90C"
+      ]
+    },
+    {
+      "base": "ROM bank $06",
+      "offset": "$B6DB",
+      "size": 14,
+      "meaning": "Two initial sequence choices per material, selected by one random bit.",
+      "refs": [
+        "01923D"
+      ]
+    },
+    {
+      "base": "ROM bank $06",
+      "offset": "$B6E9",
+      "size": 7,
+      "meaning": "Primary decrement bytes for materials 0..4 are 96,64,64,32,64.",
+      "refs": [
+        "019247"
+      ]
+    },
+    {
+      "base": "ROM bank $06",
+      "offset": "$B6F0",
+      "size": 7,
+      "meaning": "Setup selectors by material.",
+      "refs": [
+        "019259"
+      ]
+    },
+    {
+      "base": "ROM bank $06",
+      "offset": "$B6F7",
+      "size": 14,
+      "meaning": "Two child sequence choices per material indexed by subtype parity.",
+      "refs": [
+        "019417"
+      ]
+    },
+    {
+      "base": "ROM bank $06",
+      "offset": "$B705",
+      "size": 28,
+      "meaning": "Seven VX,VY word pairs. The ordinary paths for 0..2 use 1024 on both axes. Material 4 uses 1280. The subtype supplies signs.",
+      "refs": [
+        "019466",
+        "01946B"
+      ]
+    },
+    {
+      "base": "ROM bank $06",
+      "offset": "$B721",
+      "size": 20,
+      "meaning": "Signed offsets by subtype. Pairs 1..4 are (8,4), (-8,8), (4,-8), (-5,0), plus independent jitter 0..7.",
+      "refs": [
+        "0194AF",
+        "0194C5"
+      ]
+    },
+    {
+      "base": "ROM bank $06",
+      "offset": "$B735",
+      "size": 7,
+      "meaning": "Initial counts 2,3,1,1,127 for materials 0..4. Material 3 normally replaces its value with 20.",
+      "refs": [
+        "0191DE"
+      ]
+    },
+    {
+      "base": "ROM bank $06",
+      "offset": "$B73C",
+      "size": 14,
+      "meaning": "Rebound losses as words. Values for 0..4 are 384,256,512,1280,16.",
+      "refs": [
+        "0192B2",
+        "0193A9"
+      ]
+    },
+    {
+      "base": "ROM bank $06",
+      "offset": "$B74A",
+      "size": 4,
+      "meaning": "One of four sequence selectors for the material 3 child.",
+      "refs": [
+        "0194F1"
+      ]
+    },
+    {
+      "base": "ROM bank $06",
+      "offset": "$B74E",
+      "size": 5,
+      "meaning": "Five regular remaps $09,$18,$1B,$1C,$1E. The child indexes with the live material and can read beyond this five-byte set.",
+      "refs": [
+        "0191E5",
+        "0193F2"
+      ]
+    }
+  ],
+  "pointers": [
+    {
+      "at": "80F91F",
+      "width": 2,
+      "target": "80F986",
+      "use": "80D104",
+      "meaning": "Local ID $09 selects this bridge word through the $F90D table. The $80 bank mirrors $00.",
+      "bank": "80"
+    },
+    {
+      "at": "80F987",
+      "width": 3,
+      "target": "019181",
+      "use": "80F986",
+      "meaning": "Call the handler in bank $01 with the active slot as direct page."
+    },
+    {
+      "at": "80F93D",
+      "width": 2,
+      "target": "80F986",
+      "use": "80D104",
+      "meaning": "Local ID $18 selects this bridge word through the $F90D table. The $80 bank mirrors $00.",
+      "bank": "80"
+    },
+    {
+      "at": "80F943",
+      "width": 2,
+      "target": "80F986",
+      "use": "80D104",
+      "meaning": "Local ID $1B selects this bridge word through the $F90D table. The $80 bank mirrors $00.",
+      "bank": "80"
+    },
+    {
+      "at": "80F945",
+      "width": 2,
+      "target": "80F986",
+      "use": "80D104",
+      "meaning": "Local ID $1C selects this bridge word through the $F90D table. The $80 bank mirrors $00.",
+      "bank": "80"
+    },
+    {
+      "at": "80F949",
+      "width": 2,
+      "target": "80F986",
+      "use": "80D104",
+      "meaning": "Local ID $1E selects this bridge word through the $F90D table. The $80 bank mirrors $00.",
+      "bank": "80"
+    },
+    {
+      "at": "80D0AD",
+      "width": 2,
+      "target": "80D0F0",
+      "use": "80D0AC",
+      "meaning": "Dispatch nonempty slots with an integer position snapshot.",
+      "bank": "80"
+    },
+    {
+      "at": "80D0D1",
+      "width": 2,
+      "target": "80D0FA",
+      "use": "80D0D0",
+      "meaning": "Dispatch without replacing +$22 and +$24.",
+      "bank": "80"
+    },
+    {
+      "at": "80D0DA",
+      "width": 3,
+      "target": "00D859",
+      "use": "80D0D9",
+      "meaning": "Use the narrow admission service."
+    },
+    {
+      "at": "019186",
+      "width": 2,
+      "target": "0193CD",
+      "use": "019185",
+      "meaning": "Any nonzero value enters the alternate handler in bank $01.",
+      "bank": "01"
+    },
+    {
+      "at": "01918D",
+      "width": 2,
+      "target": "019199",
+      "use": "01918A",
+      "meaning": "Bank $01 word at byte offset $00. Initialize.",
+      "bank": "01"
+    },
+    {
+      "at": "01918F",
+      "width": 2,
+      "target": "01926B",
+      "use": "01918A",
+      "meaning": "Bank $01 word at byte offset $02. Advance primary action.",
+      "bank": "01"
+    },
+    {
+      "at": "019191",
+      "width": 2,
+      "target": "0193BC",
+      "use": "01918A",
+      "meaning": "Bank $01 word at byte offset $04. Schedule split.",
+      "bank": "01"
+    },
+    {
+      "at": "019193",
+      "width": 2,
+      "target": "0193BC",
+      "use": "01918A",
+      "meaning": "Bank $01 word at byte offset $06. Schedule split.",
+      "bank": "01"
+    },
+    {
+      "at": "019195",
+      "width": 2,
+      "target": "0193BC",
+      "use": "01918A",
+      "meaning": "Bank $01 word at byte offset $08. Schedule split.",
+      "bank": "01"
+    },
+    {
+      "at": "019197",
+      "width": 2,
+      "target": "0193C6",
+      "use": "01918A",
+      "meaning": "Bank $01 word at byte offset $0A. Release weapon count and slot.",
+      "bank": "01"
+    },
+    {
+      "at": "0191AA",
+      "width": 3,
+      "target": "08E2BA",
+      "use": "0191A9",
+      "meaning": "Adjust the temporary value through the shared service."
+    },
+    {
+      "at": "0191BD",
+      "width": 3,
+      "target": "00DB67",
+      "use": "0191BC",
+      "meaning": "Tail-clear this slot including +$2C."
+    },
+    {
+      "at": "0191CD",
+      "width": 3,
+      "target": "008549",
+      "use": "0191CC",
+      "meaning": "Submit control request $48 before checking materials."
+    },
+    {
+      "at": "0191FA",
+      "width": 3,
+      "target": "01892B",
+      "use": "0191F9",
+      "meaning": "Call the shared launch positioning service."
+    },
+    {
+      "at": "019221",
+      "width": 3,
+      "target": "08CB42",
+      "use": "019220",
+      "meaning": "Draw one random value for the selector low bit."
+    },
+    {
+      "at": "019241",
+      "width": 3,
+      "target": "08C690",
+      "use": "019240",
+      "meaning": "Initialize family $48."
+    },
+    {
+      "at": "019260",
+      "width": 3,
+      "target": "018000",
+      "use": "01925F",
+      "meaning": "Use X=$30 and Y from the setup table."
+    },
+    {
+      "at": "019264",
+      "width": 3,
+      "target": "08C9B8",
+      "use": "019263",
+      "meaning": "Run the shared post-initialization call."
+    },
+    {
+      "at": "019268",
+      "width": 3,
+      "target": "00D859",
+      "use": "019267",
+      "meaning": "Check the narrow camera bounds."
+    },
+    {
+      "at": "019211",
+      "width": 2,
+      "target": "06B6CD",
+      "use": "019210",
+      "meaning": "Primary descriptor under DB $06. Offsets zero and half extents eight.",
+      "bank": "06"
+    },
+    {
+      "at": "019216",
+      "width": 2,
+      "target": "059FEF",
+      "use": "019215",
+      "meaning": "Near base consumed at $08:C9DF after installing DB $05.",
+      "bank": "05"
+    },
+    {
+      "at": "01927A",
+      "width": 3,
+      "target": "08CD5E",
+      "use": "019279",
+      "meaning": "Call the contact service after the selected action."
+    },
+    {
+      "at": "01927E",
+      "width": 3,
+      "target": "00D859",
+      "use": "01927D",
+      "meaning": "Refresh narrow camera admission."
+    },
+    {
+      "at": "019281",
+      "width": 2,
+      "target": "019289",
+      "use": "019276",
+      "meaning": "Bank $01 word at byte offset $00. Ordinary bounce.",
+      "bank": "01"
+    },
+    {
+      "at": "019283",
+      "width": 2,
+      "target": "0192D1",
+      "use": "019276",
+      "meaning": "Bank $01 word at byte offset $02. Attempt fragments.",
+      "bank": "01"
+    },
+    {
+      "at": "019285",
+      "width": 2,
+      "target": "019314",
+      "use": "019276",
+      "meaning": "Bank $01 word at byte offset $04. Material 3 substeps.",
+      "bank": "01"
+    },
+    {
+      "at": "019287",
+      "width": 2,
+      "target": "019383",
+      "use": "019276",
+      "meaning": "Bank $01 word at byte offset $06. Stage $0E height rule.",
+      "bank": "01"
+    },
+    {
+      "at": "0192C5",
+      "width": 3,
+      "target": "00D919",
+      "use": "0192C4",
+      "meaning": "Otherwise apply acceleration and integrate first."
+    },
+    {
+      "at": "0192D7",
+      "width": 3,
+      "target": "00DB02",
+      "use": "0192D6",
+      "meaning": "First free of nine player-weapon slots. Z set means success with X16."
+    },
+    {
+      "at": "01930C",
+      "width": 3,
+      "target": "08E0F0",
+      "use": "01930B",
+      "meaning": "Request the separate effect irrespective of the number allocated."
+    },
+    {
+      "at": "019319",
+      "width": 2,
+      "target": "01931F",
+      "use": "019316",
+      "meaning": "Bank $01 word at byte offset $00. Install high horizontal speed.",
+      "bank": "01"
+    },
+    {
+      "at": "01931B",
+      "width": 2,
+      "target": "01933F",
+      "use": "019316",
+      "meaning": "Bank $01 word at byte offset $02. Timed movement.",
+      "bank": "01"
+    },
+    {
+      "at": "01931D",
+      "width": 2,
+      "target": "019372",
+      "use": "019316",
+      "meaning": "Bank $01 word at byte offset $04. Vertical tail.",
+      "bank": "01"
+    },
+    {
+      "at": "01935E",
+      "width": 3,
+      "target": "00D957",
+      "use": "01935D",
+      "meaning": "Increase VY by 32 and decrease VX by 64."
+    },
+    {
+      "at": "019364",
+      "width": 3,
+      "target": "00D974",
+      "use": "019363",
+      "meaning": "Increase VY by 32 and VX by 64."
+    },
+    {
+      "at": "019370",
+      "width": 2,
+      "target": "01952C",
+      "use": "01936F",
+      "meaning": "Continue into the local effect request.",
+      "bank": "01"
+    },
+    {
+      "at": "019377",
+      "width": 3,
+      "target": "00D919",
+      "use": "019376",
+      "meaning": "Otherwise continue subtracting 32 per step."
+    },
+    {
+      "at": "0193B8",
+      "width": 3,
+      "target": "00D919",
+      "use": "0193B7",
+      "meaning": "Integrate with acceleration. No low-bit test is made in this path."
+    },
+    {
+      "at": "0193C3",
+      "width": 3,
+      "target": "08E167",
+      "use": "0193C2",
+      "meaning": "Dispatch through the shared response service. Split is selected for a later update."
+    },
+    {
+      "at": "0193CA",
+      "width": 3,
+      "target": "00DB67",
+      "use": "0193C9",
+      "meaning": "Clear the slot via the weapon-specific release."
+    },
+    {
+      "at": "0193D2",
+      "width": 2,
+      "target": "0193DE",
+      "use": "0193CF",
+      "meaning": "Bank $01 word at byte offset $00. Initialize a child.",
+      "bank": "01"
+    },
+    {
+      "at": "0193D4",
+      "width": 2,
+      "target": "019422",
+      "use": "0193CF",
+      "meaning": "Bank $01 word at byte offset $02. Advance fragment action.",
+      "bank": "01"
+    },
+    {
+      "at": "0193D6",
+      "width": 2,
+      "target": "01950A",
+      "use": "0193CF",
+      "meaning": "Bank $01 word at byte offset $04. Schedule retirement.",
+      "bank": "01"
+    },
+    {
+      "at": "0193D8",
+      "width": 2,
+      "target": "01950A",
+      "use": "0193CF",
+      "meaning": "Bank $01 word at byte offset $06. Schedule retirement.",
+      "bank": "01"
+    },
+    {
+      "at": "0193DA",
+      "width": 2,
+      "target": "01950A",
+      "use": "0193CF",
+      "meaning": "Bank $01 word at byte offset $08. Schedule retirement.",
+      "bank": "01"
+    },
+    {
+      "at": "0193DC",
+      "width": 2,
+      "target": "0193C6",
+      "use": "0193CF",
+      "meaning": "Bank $01 word at byte offset $0A. Release the same global count.",
+      "bank": "01"
+    },
+    {
+      "at": "01941B",
+      "width": 3,
+      "target": "08C690",
+      "use": "01941A",
+      "meaning": "Initialize the chosen sequence."
+    },
+    {
+      "at": "01941F",
+      "width": 3,
+      "target": "00D859",
+      "use": "01941E",
+      "meaning": "Admit the child before its first motion step."
+    },
+    {
+      "at": "0193FA",
+      "width": 2,
+      "target": "06B6D7",
+      "use": "0193F9",
+      "meaning": "Fragment contact descriptor in DB $06. The parent uses a distinct pointer.",
+      "bank": "06"
+    },
+    {
+      "at": "019442",
+      "width": 3,
+      "target": "00D859",
+      "use": "019441",
+      "meaning": "Tail-call the narrow camera service."
+    },
+    {
+      "at": "019446",
+      "width": 2,
+      "target": "019454",
+      "use": "019432",
+      "meaning": "Bank $01 word at byte offset $00. Constant velocity, material 0.",
+      "bank": "01"
+    },
+    {
+      "at": "019448",
+      "width": 2,
+      "target": "019454",
+      "use": "019432",
+      "meaning": "Bank $01 word at byte offset $02. Constant velocity, material 1.",
+      "bank": "01"
+    },
+    {
+      "at": "01944A",
+      "width": 2,
+      "target": "019454",
+      "use": "019432",
+      "meaning": "Bank $01 word at byte offset $04. Constant velocity, material 2.",
+      "bank": "01"
+    },
+    {
+      "at": "01944C",
+      "width": 2,
+      "target": "019495",
+      "use": "019432",
+      "meaning": "Bank $01 word at byte offset $06. Timed downward motion, material 3.",
+      "bank": "01"
+    },
+    {
+      "at": "01944E",
+      "width": 2,
+      "target": "019454",
+      "use": "019432",
+      "meaning": "Bank $01 word at byte offset $08. Constant velocity, material 4.",
+      "bank": "01"
+    },
+    {
+      "at": "019450",
+      "width": 2,
+      "target": "019454",
+      "use": "019432",
+      "meaning": "Bank $01 word at byte offset $0A. Shared path at offset ten.",
+      "bank": "01"
+    },
+    {
+      "at": "019452",
+      "width": 2,
+      "target": "019454",
+      "use": "019432",
+      "meaning": "Bank $01 word at byte offset $0C. Shared path at offset twelve.",
+      "bank": "01"
+    },
+    {
+      "at": "019479",
+      "width": 2,
+      "target": "019483",
+      "use": "019476",
+      "meaning": "Bank $01 word at byte offset $00. No sign change. Parent supplies nonzero parameters.",
+      "bank": "01"
+    },
+    {
+      "at": "01947B",
+      "width": 2,
+      "target": "019483",
+      "use": "019476",
+      "meaning": "Bank $01 word at byte offset $02. Keep both positive.",
+      "bank": "01"
+    },
+    {
+      "at": "01947D",
+      "width": 2,
+      "target": "019484",
+      "use": "019476",
+      "meaning": "Bank $01 word at byte offset $04. Negate VX.",
+      "bank": "01"
+    },
+    {
+      "at": "01947F",
+      "width": 2,
+      "target": "019487",
+      "use": "019476",
+      "meaning": "Bank $01 word at byte offset $06. Negate upward VY.",
+      "bank": "01"
+    },
+    {
+      "at": "019481",
+      "width": 2,
+      "target": "01948A",
+      "use": "019476",
+      "meaning": "Bank $01 word at byte offset $08. Negate both.",
+      "bank": "01"
+    },
+    {
+      "at": "019485",
+      "width": 2,
+      "target": "019512",
+      "use": "019484",
+      "meaning": "Negate VX and return to the action caller.",
+      "bank": "01"
+    },
+    {
+      "at": "019488",
+      "width": 2,
+      "target": "01951F",
+      "use": "019487",
+      "meaning": "Negate upward VY.",
+      "bank": "01"
+    },
+    {
+      "at": "01948B",
+      "width": 2,
+      "target": "019512",
+      "use": "01948A",
+      "meaning": "Negate VX first.",
+      "bank": "01"
+    },
+    {
+      "at": "01948E",
+      "width": 2,
+      "target": "01951F",
+      "use": "01948D",
+      "meaning": "Then negate VY.",
+      "bank": "01"
+    },
+    {
+      "at": "019491",
+      "width": 3,
+      "target": "00D9AF",
+      "use": "019490",
+      "meaning": "Integrate constant velocities without acceleration."
+    },
+    {
+      "at": "01949E",
+      "width": 3,
+      "target": "08CB42",
+      "use": "01949D",
+      "meaning": "First draw supplies X jitter 0..7."
+    },
+    {
+      "at": "0194BC",
+      "width": 3,
+      "target": "08CB42",
+      "use": "0194BB",
+      "meaning": "Independently draw Y jitter."
+    },
+    {
+      "at": "0194D4",
+      "width": 3,
+      "target": "08CB42",
+      "use": "0194D3",
+      "meaning": "Third draw supplies 0..255."
+    },
+    {
+      "at": "0194EB",
+      "width": 3,
+      "target": "08CB42",
+      "use": "0194EA",
+      "meaning": "Fourth draw selects one of four sequence IDs."
+    },
+    {
+      "at": "0194F5",
+      "width": 3,
+      "target": "08C690",
+      "use": "0194F4",
+      "meaning": "Replace the original sequence. Motion begins on the next call."
+    },
+    {
+      "at": "019502",
+      "width": 3,
+      "target": "00D9AF",
+      "use": "019501",
+      "meaning": "Subtract the negative VY from the position, moving downward."
+    },
+    {
+      "at": "019506",
+      "width": 3,
+      "target": "08C673",
+      "use": "019505",
+      "meaning": "Advance the sequence before returning to parity-based admission."
+    },
+    {
+      "at": "01950F",
+      "width": 3,
+      "target": "08E167",
+      "use": "01950E",
+      "meaning": "Request the shared auxiliary effect."
+    },
+    {
+      "at": "019534",
+      "width": 3,
+      "target": "00DAB1",
+      "use": "019533",
+      "meaning": "Try the independent lower pool. Both outcomes return X16."
+    },
+    {
+      "at": "019549",
+      "width": 3,
+      "target": "08CB42",
+      "use": "019548",
+      "meaning": "First jitter draw."
+    },
+    {
+      "at": "019556",
+      "width": 3,
+      "target": "08CB42",
+      "use": "019555",
+      "meaning": "Second jitter draw."
+    },
+    {
+      "at": "08E16D",
+      "width": 3,
+      "target": "00DA97",
+      "use": "08E16C",
+      "meaning": "Try a type 1 allocation. X returns wide."
+    },
+    {
+      "at": "08CD76",
+      "width": 2,
+      "target": "08CE4C",
+      "use": "08CD75",
+      "meaning": "Call the first contact routine.",
+      "bank": "08"
+    },
+    {
+      "at": "08CD79",
+      "width": 2,
+      "target": "08CD8D",
+      "use": "08CD78",
+      "meaning": "Call its companion.",
+      "bank": "08"
+    },
+    {
+      "at": "01FDF7",
+      "width": 2,
+      "target": "01FD88",
+      "use": "01FDF6",
+      "meaning": "Extract the parameter high nibble.",
+      "bank": "01"
+    }
+  ],
+  "gaps": [
+    "This is static controller evidence. A live trace must establish slot ordering, the exact boundary timing and whether a material transition actually occurs before a fragment initializes.",
+    "The child ID lookup has no 5/6 rejection. Index 5 reads $09 and index 6 reads $00 at $06:B754. The latter would route away from this handler on a subsequent dispatch. No reachable transition to this case was established.",
+    "The standard bounce tests the low two bits of the current accumulator at $01:92C0. After rebound those are speed bits. Verify actual contact histories and speed residues before inferring a collision outcome.",
+    "Material indices are unchecked locally. Only values in the reviewed table ranges are described. The stage $0E override is a code branch without proof of ordinary in-stage firing.",
+    "Charged ID $12 follows a separate controller. No stage marker directly creates this weapon. Equipment, exact collision behavior and host parity were not tested."
+  ],
+  "title": "Ordinary Silk Shot, material-dependent dispatch and fragment lifetimes",
+  "summary": "The ordinary shot for selection 6 enters as ID $09 with parameter zero. Materials 0..4 rewrite it to $09, $18, $1B, $1C or $1E. All five words point to the same bridge. Materials 5 and 6 instead take the energy restoration and cleanup branch. A split reserves up to four independent weapon slots in subtype order 4, 3, 2, 1. Partial allocations survive. A child reads the current material again for the ID but uses the inherited material for motion. Material 3 fragments skip ordinary admission loss, integrate on all 60 countdown ticks and submit only on odd global ticks. The type 2 marker at stage 6 row 103 (4230,944) writes material 4 on the forward crossing and 6 backward. This gives a specific boundary case when spawning and child initialization straddle separate visits. DebrisMaterial.cs implements the selector input. The level research still distinguishes this from full weapon behavior.",
+  "sources": [
+    "docs/levels/native-spatial-triggers.md",
+    "docs/parity/native-code/x2/x2-weapon-slots.md",
+    "docs/parity/native-code/x2/x2-checkpoint-loader.md",
+    "docs/parity/native-code/x2/x2-event-15.md",
+    "docs/parity/native-code/x2/x2-service-01892b.md",
+    "XSharp/Engine/Entities/Logical/DebrisMaterial.cs"
+  ]
+}

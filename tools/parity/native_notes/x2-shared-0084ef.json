@@ -1,0 +1,997 @@
+{
+  "id": "x2-shared-0084ef",
+  "game": "X2",
+  "title": "Transition requests at $00:84EF and their caller arguments",
+  "summary": "X2 USA. A same-bank JSR to $00:84EF submits a two-byte request with fixed first byte $F6 and the low byte of Y as its argument. It forces eight-bit accumulator and indexes, publishes the producer cursor after both stores and returns by RTS. All ten assigned callers load Y immediately before entry. Six pass 2 and four pass 4. Four additional bank $00 sites bring the totals to seven of each. The extra sites are $91B6, $91FA, $EC56 and $EF20. No caller branches on the returned cursor or on carry as an acceptance signal. The absolute queue accesses require a data bank mapping low WRAM. They work with the nonzero direct page used by the route controllers. At W=$1E the writer stores at $09C0 and $09C1, leaves X=$20 and returns A=0 with Z set. This signals wrap only. The next request uses offset zero. The two back-to-back sites pair $F6,4 with $F1,0 without a wait in the calling code. The interrupt reader runs from the WRAM copy. Its ROM addresses in the listing translate by subtracting $6000 from the offset and switching to bank $7E. At $00:91FA a follow-up table uses the saved route index. Route 1 calls $00:EDCB, whose phase 8 later queues argument 4 at $00:EF20. The distinct table at $00:EF4B uses the same D=$1E58 but phase 6 queues argument 4 at $00:EFF6.",
+  "sources": [
+    "docs/parity/native-code/x2/x2-service-008549.md",
+    "docs/parity/native-code/x2/x2-service-008457.md",
+    "docs/parity/native-code/x2/x2-interrupts.md",
+    "docs/parity/native-code/x2/x2-additional-checkpoints-00.md",
+    "docs/parity/native-code/x2/x2-additional-checkpoints-03.md",
+    "docs/parity/native-code/x2/x2-additional-checkpoints-07.md",
+    "docs/parity/native-code/x2/x2-boss-victory.md",
+    "docs/parity/native-code/x2/x2-stage-route.md",
+    "docs/parity/native-code/x2/x2-life-cycle.md"
+  ],
+  "blocks": [
+    {
+      "at": "0084EF",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Bank $00 short-call entry for a transition request.",
+      "notes": {
+        "0084EF": "Force M8 and X8. Incoming Y low remains the argument. High index bytes are discarded when narrowed.",
+        "0084F1": "Select fixed command byte $F6 independently of incoming A.",
+        "0084F3": "Bypass the zero-argument entry and branch directly to the pair writer."
+      }
+    },
+    {
+      "at": "008507",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Companion entry used for the second request at two exits.",
+      "notes": {
+        "008507": "Keep A low as the caller-supplied command.",
+        "008509": "Set Y to zero, then fall through."
+      }
+    },
+    {
+      "at": "00850B",
+      "count": 10,
+      "m": 8,
+      "x": 8,
+      "role": "Append one record to the 16-entry ring.",
+      "notes": {
+        "008511": "Copy Y low to A. No instruction here changes Y.",
+        "008512": "Write the argument next to the command.",
+        "008516": "X now holds W + 2 in eight bits.",
+        "008518": "A becomes (W + 2) AND $1E. X retains the unmasked increment.",
+        "00850B": "Take byte offset W from the producer cursor. It is used unmasked for both stores.",
+        "00850E": "Write $F6 when entered from $84EF.",
+        "00851A": "Publish after both stores. There is no free-space test.",
+        "00851D": "Leave byte widths active. N is clear, Z reports a zero new offset, and carry and overflow are unchanged."
+      }
+    },
+    {
+      "at": "0083A0",
+      "count": 8,
+      "m": 8,
+      "x": 16,
+      "role": "Conditional ring reset uses word indexes.",
+      "notes": {
+        "0083A1": "A zero selector-derived byte bypasses both the fill and the cursor clears.",
+        "0083A3": "Initialize X to the last byte of the 32-byte ring.",
+        "0083A6": "A8 writes a single zero.",
+        "0083AA": "Count down through index zero inclusive.",
+        "0083AC": "Clear the write offset.",
+        "0083AF": "Then clear the read offset."
+      }
+    },
+    {
+      "at": "088027",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "Check the interrupt gates at runtime $7E:2027.",
+      "notes": {
+        "08802A": "Combine pending work and secondary gate.",
+        "08802D": "Skip if either byte is nonzero.",
+        "08802F": "The relocated short operand selects $7E:23C3, whose ROM source begins at $08:83C3."
+      }
+    },
+    {
+      "at": "0883C3",
+      "count": 16,
+      "m": 8,
+      "x": 8,
+      "role": "Consumer path for these requests, executing at $7E:23C3.",
+      "notes": {
+        "0883C3": "The relocated entry forces byte widths.",
+        "0883CB": "Equal cursors skip transmission entirely.",
+        "0883D4": "A mismatched acknowledgment leaves the read cursor unchanged.",
+        "0883D7": "Increment and store the handshake shadow only on acceptance.",
+        "0883DB": "Read the stored argument first.",
+        "0883DE": "Publish that byte before the command.",
+        "0883E6": "Both $F6 and $F1 are in the middle range.",
+        "0883EA": "Use the unchanged argument in the second auxiliary write."
+      }
+    },
+    {
+      "at": "0883F6",
+      "count": 9,
+      "m": 8,
+      "x": 8,
+      "role": "Accepted middle-range request at $7E:23F6.",
+      "notes": {
+        "088404": "Publish the read cursor only after the complete pair.",
+        "088407": "Return after a single record.",
+        "0883F6": "Clear the auxiliary low port.",
+        "0883F9": "Forward the same argument to the high port.",
+        "0883FC": "Write the command last."
+      }
+    },
+    {
+      "at": "008619",
+      "count": 17,
+      "m": 8,
+      "x": 8,
+      "role": "Brightness ramp is independent of the queue argument.",
+      "notes": {
+        "008625": "No low brightness bits left, set forced blank.",
+        "008627": "Use direct-page scratch here. The producer did not require D zero.",
+        "008632": "Store the step.",
+        "008635": "Pass X through A to the delay helper.",
+        "008638": "Repeat.",
+        "00861B": "Replace the producer's X with 2.",
+        "00861D": "Overwrite Y with 1 for each ramp invocation."
+      }
+    },
+    {
+      "at": "00863A",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Terminal brightness path.",
+      "notes": {
+        "00863C": "Set bit 7 and clear the brightness field.",
+        "00863E": "Tail-call the common service."
+      }
+    },
+    {
+      "at": "00881D",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Higher-level selector for the route group.",
+      "notes": {
+        "00881F": "Offset two enters $9043. Its three handlers take different paths to the request service."
+      }
+    },
+    {
+      "at": "008B36",
+      "count": 9,
+      "m": 8,
+      "x": 8,
+      "role": "Advance the scene and submit argument 2 before cleanup.",
+      "notes": {
+        "008B38": "Select phase four.",
+        "008B3E": "Submit while the scene direct page is still active.",
+        "008B41": "Clear a separate control byte after publication.",
+        "008B4A": "Continue by tail jump."
+      }
+    },
+    {
+      "at": "009043",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Caller group selected by local phase.",
+      "notes": {
+        "009045": "Each even +$39 value indexes a program-bank word."
+      }
+    },
+    {
+      "at": "00904E",
+      "count": 6,
+      "m": 8,
+      "x": 8,
+      "role": "Phase zero sets up the route.",
+      "notes": {
+        "009050": "Choose phase 2.",
+        "009052": "Initialize route number to zero.",
+        "009059": "Run brightness before the argument 2 request at $905E."
+      }
+    },
+    {
+      "at": "00905C",
+      "count": 7,
+      "m": 8,
+      "x": 8,
+      "role": "Submit argument 2 after a preceding brightness call.",
+      "notes": {
+        "009061": "Clear $09D1 independently of the queue cursor.",
+        "009064": "Overwrite the returned X to call the next helper.",
+        "00905E": "Request with Y=2."
+      }
+    },
+    {
+      "at": "009154",
+      "count": 8,
+      "m": 8,
+      "x": 8,
+      "role": "Phase 2 recognizes decrements of the continuation index.",
+      "notes": {
+        "009158": "Without bit 3, test the increment inputs.",
+        "00915D": "Keep a nonnegative result.",
+        "00915F": "A decrement from zero wraps to 2."
+      }
+    },
+    {
+      "at": "009163",
+      "count": 17,
+      "m": 8,
+      "x": 8,
+      "role": "Selection can wrap and restart the countdown.",
+      "notes": {
+        "009165": "No change proceeds directly to confirmation testing.",
+        "009170": "Persist the new route index.",
+        "009183": "Reload $F0 before checking confirmation.",
+        "00916C": "Increment to three wraps to zero."
+      }
+    },
+    {
+      "at": "009185",
+      "count": 10,
+      "m": 8,
+      "x": 8,
+      "role": "Confirmation distinguishes the two transition paths.",
+      "notes": {
+        "009189": "Without bit 4 the timeout still has a path to the argument 4 caller.",
+        "009191": "Replace any remaining timeout with 60.",
+        "00918D": "Enter offset four on confirmation."
+      }
+    },
+    {
+      "at": "009199",
+      "count": 8,
+      "m": 8,
+      "x": 8,
+      "role": "Additional request waits for a byte countdown.",
+      "notes": {
+        "00919D": "Restore D after actor processing.",
+        "0091A1": "Consume one RNG call before checking the timer.",
+        "0091A7": "At zero fall into cleanup and the request. Otherwise return."
+      }
+    },
+    {
+      "at": "0091AA",
+      "count": 8,
+      "m": 8,
+      "x": 8,
+      "role": "Additional caller after the local countdown.",
+      "notes": {
+        "0091AA": "On this path clear all five bytes, including the route number.",
+        "0091B6": "Submit argument 4.",
+        "0091B9": "Tail-call the brightness helper."
+      }
+    },
+    {
+      "at": "0091BC",
+      "count": 10,
+      "m": 8,
+      "x": 8,
+      "role": "Phase 4 saves state during the object passes.",
+      "notes": {
+        "0091C1": "Run the shared service first.",
+        "0091C5": "Preserve status across the slot scans.",
+        "0091D0": "Restore the local direct page.",
+        "0091D1": "Resume with the original byte widths."
+      }
+    },
+    {
+      "at": "0091D2",
+      "count": 9,
+      "m": 8,
+      "x": 8,
+      "role": "Confirmed phase has a separate early-clear option.",
+      "notes": {
+        "0091D7": "Only an already-zero countdown reaches the next gate.",
+        "0091D9": "Count down otherwise.",
+        "0091E2": "Bit 4 of $00AD clears the remainder. This call still returns."
+      }
+    },
+    {
+      "at": "0091E5",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Check the one-time transition latch.",
+      "notes": {
+        "0091E7": "A nonzero latch enters the +$70 test.",
+        "0091E9": "An explicit zero-displacement branch enters the initial path."
+      }
+    },
+    {
+      "at": "0091EB",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Mark the first visit and transfer control.",
+      "notes": {
+        "0091EB": "Increment the latch before the tail jump."
+      }
+    },
+    {
+      "at": "0091F0",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Gate a second route on a local byte.",
+      "notes": {
+        "0091F2": "Only zero proceeds to $91F5."
+      }
+    },
+    {
+      "at": "0091F5",
+      "count": 7,
+      "m": 8,
+      "x": 8,
+      "role": "Additional request and three-way continuation.",
+      "notes": {
+        "009201": "The earlier selection logic keeps the undoubled route in 0..2. This word table uses twice that value.",
+        "0091F8": "Load argument 2 after the call.",
+        "0091FA": "Submit once before indexing the local continuation.",
+        "0091FD": "Use the route byte in place of returned A."
+      }
+    },
+    {
+      "at": "00920A",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "First route following the request.",
+      "notes": {
+        "009213": "Transfer to the common continuation.",
+        "00920A": "Clear three shared state bytes."
+      }
+    },
+    {
+      "at": "009216",
+      "count": 14,
+      "m": 8,
+      "x": 8,
+      "role": "Second route following the request.",
+      "notes": {
+        "009216": "Use a fresh X index.",
+        "009231": "Set the enclosing phase to two.",
+        "009237": "Continue via $9639."
+      }
+    },
+    {
+      "at": "00923A",
+      "count": 7,
+      "m": 8,
+      "x": 8,
+      "role": "Third route following the request.",
+      "notes": {
+        "009245": "Clear the route index along with the other local state.",
+        "00923A": "Run a separate service."
+      }
+    },
+    {
+      "at": "0092E3",
+      "count": 8,
+      "m": 8,
+      "x": 8,
+      "role": "Clear a separate block before the route-indexed caller.",
+      "notes": {
+        "0092E5": "Start at $09D8 + $010E with 16-bit indexes.",
+        "0092E8": "Clear a word at each even offset.",
+        "0092EF": "Restore byte widths before the LDY at $91F8."
+      }
+    },
+    {
+      "at": "009996",
+      "count": 10,
+      "m": 8,
+      "x": 8,
+      "role": "Life-cycle branch queues two distinct pairs.",
+      "notes": {
+        "009999": "Zero bypasses the pair of calls.",
+        "00999D": "First pair is $F6 with argument 4.",
+        "0099A2": "Follow with $F1 and argument zero using the same writer.",
+        "0099A7": "A separate service receives A=4."
+      }
+    },
+    {
+      "at": "009A39",
+      "count": 7,
+      "m": 8,
+      "x": 8,
+      "role": "Queue before starting a 60-update delay.",
+      "notes": {
+        "009A3B": "Select the next nested phase.",
+        "009A3F": "Submit argument 2.",
+        "009A42": "Overwrite the returned cursor in A.",
+        "009A44": "The 60 count belongs to the caller."
+      }
+    },
+    {
+      "at": "009BC8",
+      "count": 9,
+      "m": 8,
+      "x": 8,
+      "role": "Wait for the transition signal to become negative.",
+      "notes": {
+        "009BCB": "If nonnegative skip this request.",
+        "009BCF": "Submit argument 2.",
+        "009BD2": "Call the brightness routine separately.",
+        "009BD5": "Clear $09D1 after that call.",
+        "009BDC": "The branch uses the phase comparison, not the producer flags."
+      }
+    },
+    {
+      "at": "00A538",
+      "count": 7,
+      "m": 8,
+      "x": 8,
+      "role": "Set local routing before the request.",
+      "notes": {
+        "00A53A": "Set phase four.",
+        "00A542": "Submit argument 2.",
+        "00A545": "Tail-call brightness processing."
+      }
+    },
+    {
+      "at": "00ABA6",
+      "count": 5,
+      "m": 8,
+      "x": 8,
+      "role": "Submit before resetting the direct page.",
+      "notes": {
+        "00ABA8": "Pass argument 2 while the previous D is still live.",
+        "00ABAE": "Switch D to zero only after the absolute writes.",
+        "00ABAF": "Call the brightness routine."
+      }
+    },
+    {
+      "at": "00BC3C",
+      "count": 7,
+      "m": 8,
+      "x": 8,
+      "role": "Wait for the route countdown.",
+      "notes": {
+        "00BC3E": "Skip the request until the decrement produces zero.",
+        "00BC42": "Submit argument 4.",
+        "00BC49": "Run brightness after switching D to zero."
+      }
+    },
+    {
+      "at": "00C04F",
+      "count": 7,
+      "m": 8,
+      "x": 8,
+      "role": "Clear input bytes and advance the local route.",
+      "notes": {
+        "00C057": "Submit argument 4.",
+        "00C05C": "Set local submode 6 after the call."
+      }
+    },
+    {
+      "at": "00EB54",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "Index the input-gated branch by a long WRAM byte.",
+      "notes": {
+        "00EB54": "Select by $7E:FF80.",
+        "00EB5A": "Index 7 points at the $EC48 input tests."
+      }
+    },
+    {
+      "at": "00EC48",
+      "count": 12,
+      "m": 8,
+      "x": 8,
+      "role": "Additional input-gated pair of requests.",
+      "notes": {
+        "00EC4C": "Mask $50 on +$AD admits the pair immediately.",
+        "00EC52": "Otherwise require bit 7 at +$AC.",
+        "00EC56": "First request with Y=4.",
+        "00EC5B": "Second request with Y reset by the companion entry.",
+        "00EC5F": "Restore widths and flags from this caller's saved status."
+      }
+    },
+    {
+      "at": "00EDCB",
+      "count": 7,
+      "m": 8,
+      "x": 8,
+      "role": "The continuation at $9216 enters this phase table.",
+      "notes": {
+        "00EDCD": "Establish byte widths.",
+        "00EDD2": "Use D=$1E58.",
+        "00EDD5": "The sixth and eighth byte offsets lead to countdown and submission."
+      }
+    },
+    {
+      "at": "00EF05",
+      "count": 6,
+      "m": 8,
+      "x": 8,
+      "role": "Seed the timer and enter phase 6 of the $EE07 table.",
+      "notes": {
+        "00EF0B": "Set 60 at local +$41.",
+        "00EF0F": "Move to the countdown handler."
+      }
+    },
+    {
+      "at": "00EF13",
+      "count": 6,
+      "m": 8,
+      "x": 8,
+      "role": "Gate the second route ending at $EF1E.",
+      "notes": {
+        "00EF15": "While nonzero stay in the countdown phase.",
+        "00EF1B": "Select phase 8 for a subsequent update."
+      }
+    },
+    {
+      "at": "00EF1E",
+      "count": 12,
+      "m": 8,
+      "x": 8,
+      "role": "Additional stage route using argument 4.",
+      "notes": {
+        "00EF20": "Submit before changing the direct page.",
+        "00EF23": "Save D.",
+        "00EF28": "Call brightness with D zero.",
+        "00EF2D": "Set the three low bits after the ramp.",
+        "00EF33": "Restore D, call $DA55 and return."
+      }
+    },
+    {
+      "at": "00EF41",
+      "count": 7,
+      "m": 8,
+      "x": 8,
+      "role": "Shared selection page for the caller at $EFF6.",
+      "notes": {
+        "00EF43": "Confirm byte widths before selecting the local phase.",
+        "00EF48": "Set D to $1E58.",
+        "00EF4B": "Phase offset 6 reaches $EFF4."
+      }
+    },
+    {
+      "at": "00EFF4",
+      "count": 15,
+      "m": 8,
+      "x": 8,
+      "role": "Stage route saves its page after submission.",
+      "notes": {
+        "00EFF6": "Submit argument 4.",
+        "00EFF9": "Preserve D across the separate cleanup.",
+        "00EFFE": "Call the brightness routine with D zero.",
+        "00F009": "Restore the caller's D and zero its first four bytes."
+      }
+    }
+  ],
+  "fields": [
+    {
+      "base": "Low WRAM",
+      "offset": "$09A2",
+      "size": 32,
+      "meaning": "A 16-record ring. Each pair is a command byte followed by the argument from Y. Both writers and the interrupt reader use even byte offsets.",
+      "refs": [
+        "0083A6",
+        "00850E",
+        "008512",
+        "0883DB",
+        "0883E1"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$09D3",
+      "size": 1,
+      "meaning": "Write offset W. For legal W, the new offset is (W + 2) AND $1E. The two stores use the old offset.",
+      "refs": [
+        "0083AC",
+        "00850B",
+        "00851A",
+        "0883C8"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$09D4",
+      "size": 1,
+      "meaning": "Read offset. Producer code leaves it alone. A matching acknowledgment and differing cursors allow a one-pair advance.",
+      "refs": [
+        "0083AF",
+        "0883C5",
+        "088404"
+      ]
+    },
+    {
+      "base": "Long WRAM",
+      "offset": "$7EFFFE",
+      "size": 1,
+      "meaning": "Handshake shadow. The interrupt reader compares it with a port sample before incrementing it.",
+      "refs": [
+        "0883D0",
+        "0883D7"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$09D1",
+      "size": 1,
+      "meaning": "Separate caller-owned control byte cleared by three of the observed transitions. It is outside the queue.",
+      "refs": [
+        "008B41",
+        "009061",
+        "009BD5"
+      ]
+    },
+    {
+      "base": "Caller direct page",
+      "offset": "+$D6",
+      "size": 1,
+      "meaning": "Countdown initialized to 60 by the victory caller, independent of the Y=2 request.",
+      "refs": [
+        "009A44"
+      ]
+    },
+    {
+      "base": "Caller direct page",
+      "offset": "+$3C",
+      "size": 1,
+      "meaning": "Continuation index doubled after the request at $00:91FA. The three words at $9204 select different cleanup actions.",
+      "refs": [
+        "0091FD",
+        "0091FF",
+        "009245",
+        "009052",
+        "009170"
+      ]
+    },
+    {
+      "base": "Caller direct page",
+      "offset": "+$3B",
+      "size": 1,
+      "meaning": "The route selector reloads $F0 on selection change. A confirmed route instead loads 60 and can clear it early. Timeout requests argument 4. The confirmed continuation requests 2 after further checks.",
+      "refs": [
+        "0091A5",
+        "0091B0",
+        "009183",
+        "009191",
+        "0091D9",
+        "0091E2"
+      ]
+    },
+    {
+      "base": "Zero direct page",
+      "offset": "+$B4",
+      "size": 1,
+      "meaning": "Brightness low nibble. The final step stores $80 independently of the request bytes.",
+      "refs": [
+        "008621",
+        "008632",
+        "00863C"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$09CE",
+      "size": 1,
+      "meaning": "Pending work byte, required to be zero at this interrupt call site.",
+      "refs": [
+        "088027"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$09D0",
+      "size": 1,
+      "meaning": "Second work gate on the same interrupt path.",
+      "refs": [
+        "08802A"
+      ]
+    },
+    {
+      "base": "Scene page D=$1E58",
+      "offset": "+$01",
+      "size": 1,
+      "meaning": "Even phase offset. The $EE07 and $EF72 tables share the page but step through different handlers.",
+      "refs": [
+        "00EDD3",
+        "00EF0F",
+        "00EF1B",
+        "00EF49"
+      ]
+    },
+    {
+      "base": "Scene page D=$1E58",
+      "offset": "+$41",
+      "size": 1,
+      "meaning": "Countdown used before the phase 8 argument 4 request.",
+      "refs": [
+        "00EF0B",
+        "00EF13",
+        "00EF17"
+      ]
+    },
+    {
+      "base": "Long WRAM",
+      "offset": "$7EFF80",
+      "size": 1,
+      "meaning": "Index doubled for the input dispatch at $EB5A. Case 7 can issue two requests in succession.",
+      "refs": [
+        "00EB54",
+        "00EB5A"
+      ]
+    }
+  ],
+  "pointers": [
+    {
+      "at": "008B3F",
+      "target": "0084EF",
+      "use": "008B3E",
+      "width": 2,
+      "bank": "00",
+      "meaning": "Program-bank $00 JSR with Y=2."
+    },
+    {
+      "at": "00905F",
+      "target": "0084EF",
+      "use": "00905E",
+      "width": 2,
+      "bank": "00",
+      "meaning": "Program-bank $00 JSR with Y=2."
+    },
+    {
+      "at": "009A40",
+      "target": "0084EF",
+      "use": "009A3F",
+      "width": 2,
+      "bank": "00",
+      "meaning": "Program-bank $00 JSR with Y=2."
+    },
+    {
+      "at": "009BD0",
+      "target": "0084EF",
+      "use": "009BCF",
+      "width": 2,
+      "bank": "00",
+      "meaning": "Program-bank $00 JSR with Y=2."
+    },
+    {
+      "at": "00A543",
+      "target": "0084EF",
+      "use": "00A542",
+      "width": 2,
+      "bank": "00",
+      "meaning": "Program-bank $00 JSR with Y=2."
+    },
+    {
+      "at": "00ABA9",
+      "target": "0084EF",
+      "use": "00ABA8",
+      "width": 2,
+      "bank": "00",
+      "meaning": "Program-bank $00 JSR with Y=2."
+    },
+    {
+      "at": "00999E",
+      "target": "0084EF",
+      "use": "00999D",
+      "width": 2,
+      "bank": "00",
+      "meaning": "Program-bank $00 JSR with Y=4."
+    },
+    {
+      "at": "00EFF7",
+      "target": "0084EF",
+      "use": "00EFF6",
+      "width": 2,
+      "bank": "00",
+      "meaning": "Program-bank $00 JSR with Y=4."
+    },
+    {
+      "at": "00C058",
+      "target": "0084EF",
+      "use": "00C057",
+      "width": 2,
+      "bank": "00",
+      "meaning": "Program-bank $00 JSR with Y=4."
+    },
+    {
+      "at": "00BC43",
+      "target": "0084EF",
+      "use": "00BC42",
+      "width": 2,
+      "bank": "00",
+      "meaning": "Program-bank $00 JSR with Y=4."
+    },
+    {
+      "at": "0091B7",
+      "target": "0084EF",
+      "use": "0091B6",
+      "width": 2,
+      "bank": "00",
+      "meaning": "Program-bank $00 JSR with Y=4."
+    },
+    {
+      "at": "0091FB",
+      "target": "0084EF",
+      "use": "0091FA",
+      "width": 2,
+      "bank": "00",
+      "meaning": "Program-bank $00 JSR with Y=2."
+    },
+    {
+      "at": "00EC57",
+      "target": "0084EF",
+      "use": "00EC56",
+      "width": 2,
+      "bank": "00",
+      "meaning": "Program-bank $00 JSR with Y=4."
+    },
+    {
+      "at": "00EF21",
+      "target": "0084EF",
+      "use": "00EF20",
+      "width": 2,
+      "bank": "00",
+      "meaning": "Program-bank $00 JSR with Y=4."
+    },
+    {
+      "at": "0099A3",
+      "target": "008507",
+      "use": "0099A2",
+      "width": 2,
+      "bank": "00",
+      "meaning": "Submit $F1 with Y cleared after the life-cycle request."
+    },
+    {
+      "at": "00EC5C",
+      "target": "008507",
+      "use": "00EC5B",
+      "width": 2,
+      "bank": "00",
+      "meaning": "Submit $F1 with Y cleared after the input-gated request."
+    },
+    {
+      "at": "009204",
+      "target": "00920A",
+      "use": "009201",
+      "width": 2,
+      "bank": "00",
+      "meaning": "Route zero after the request at $00:91FA."
+    },
+    {
+      "at": "009206",
+      "target": "009216",
+      "use": "009201",
+      "width": 2,
+      "bank": "00",
+      "meaning": "Route one after the request at $00:91FA."
+    },
+    {
+      "at": "009208",
+      "target": "00923A",
+      "use": "009201",
+      "width": 2,
+      "bank": "00",
+      "meaning": "Route two after the request at $00:91FA."
+    },
+    {
+      "at": "009048",
+      "target": "00904E",
+      "use": "009045",
+      "width": 2,
+      "bank": "00",
+      "meaning": "Phase zero of the route group."
+    },
+    {
+      "at": "00904A",
+      "target": "009154",
+      "use": "009045",
+      "width": 2,
+      "bank": "00",
+      "meaning": "Phase two of the route group."
+    },
+    {
+      "at": "00904C",
+      "target": "0091BC",
+      "use": "009045",
+      "width": 2,
+      "bank": "00",
+      "meaning": "Phase four of the route group."
+    },
+    {
+      "at": "0091A2",
+      "target": "08CB42",
+      "use": "0091A1",
+      "width": 3,
+      "bank": "08",
+      "meaning": "Full RNG service operand before decrementing +$3B."
+    },
+    {
+      "at": "0091F6",
+      "target": "0092E3",
+      "use": "0091F5",
+      "width": 2,
+      "bank": "00",
+      "meaning": "Clear the separate state block before setting Y=2."
+    },
+    {
+      "at": "088030",
+      "target": "7E23C3",
+      "use": "08802F",
+      "width": 2,
+      "bank": "7E",
+      "meaning": "Operand in the ROM source copy, executed at $7E:202F. The target code is stored at $08:83C3."
+    },
+    {
+      "at": "00A546",
+      "target": "008619",
+      "use": "00A545",
+      "width": 2,
+      "bank": "00",
+      "meaning": "Separate tail call following the request."
+    },
+    {
+      "at": "009BD3",
+      "target": "008619",
+      "use": "009BD2",
+      "width": 2,
+      "bank": "00",
+      "meaning": "Separate ramp after queue submission."
+    },
+    {
+      "at": "00EF78",
+      "target": "00EFF4",
+      "use": "00EF4B",
+      "width": 2,
+      "bank": "00",
+      "meaning": "Selector phase 6 with D=$1E58."
+    },
+    {
+      "at": "0091C2",
+      "target": "089428",
+      "use": "0091C1",
+      "width": 3,
+      "bank": "08",
+      "meaning": "Long call from phase 4, including the source bank byte."
+    },
+    {
+      "at": "008829",
+      "target": "009043",
+      "use": "00881F",
+      "width": 2,
+      "bank": "00",
+      "meaning": "Second entry of the $8827 phase table."
+    },
+    {
+      "at": "00922D",
+      "target": "00EDCB",
+      "use": "00922C",
+      "width": 2,
+      "bank": "00",
+      "meaning": "Continuation for route one."
+    },
+    {
+      "at": "00EE0D",
+      "target": "00EF13",
+      "use": "00EDD5",
+      "width": 2,
+      "bank": "00",
+      "meaning": "Phase 6 of the $EE07 table counts down."
+    },
+    {
+      "at": "00EE0F",
+      "target": "00EF1E",
+      "use": "00EDD5",
+      "width": 2,
+      "bank": "00",
+      "meaning": "Phase 8 of the $EE07 table submits the transition."
+    },
+    {
+      "at": "00EB6B",
+      "target": "00EC48",
+      "use": "00EB5A",
+      "width": 2,
+      "bank": "00",
+      "meaning": "Offset $0E for selection 7."
+    }
+  ],
+  "gaps": [
+    "Static control flow only. The two argument values do not establish a hardware duration, unit or observed output. The rate and order in which pending pairs are consumed depend on the interrupt path.",
+    "The producer does not distinguish a full ring from an empty one. Wrapping onto the read cursor can hide pending records. The note does not establish an overrun in a live execution."
+  ]
+}

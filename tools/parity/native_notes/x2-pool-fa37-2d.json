@@ -1,0 +1,1293 @@
+{
+  "id": "x2-pool-fa37-2d",
+  "game": "X2",
+  "title": "Sigma Virus owns projectile ID $2D as a moving contact column",
+  "summary": "X2 USA SHA-1 637079014421563283CDED6AEAA0604597B2E33C. The $FA37 selector $2D belongs to the eight-slot $1318 pool, outside the placement families. The type 3 controller $5E identified as Sigma Virus by the boss catalog requests the column on its ninth setup decrement, records its slot address at $0892 and advances even on allocation failure. The owner counts 105 sweep updates. The child has no local movement or lifetime timer. It initializes once, then tests contact. The owner copies X during the sweep, leaves Y at the original spawn offset of +64, and clears the slot on timeout or a separate cleanup path. The static ownership chain is distinct from unrelated $2D writes in the $1818 and $0D18 pools.",
+  "sources": [
+    "docs/bosses/X2.md",
+    "docs/parity/native-code/x2/x2-actor-fishern.md",
+    "docs/parity/native-code/x2/x2-additional-checkpoints-05.md",
+    "docs/parity/native-code/x2/x2-actor-barite-laser.md",
+    "docs/parity/native-code/x2/x2-actor-chop-register.md"
+  ],
+  "blocks": [
+    {
+      "at": "80D15A",
+      "count": 16,
+      "role": "Projectile scan over eight $40-byte slots.",
+      "m": 8,
+      "x": 8,
+      "notes": {
+        "80D15F": "Install the direct page from the 16-bit slot base.",
+        "80D160": "Use byte registers for header tests and local selectors.",
+        "80D164": "An empty byte skips dispatch.",
+        "80D166": "Snapshot coordinates and call the slot handler.",
+        "80D169": "Check whether normal scanning should continue.",
+        "80D174": "Stop before $1518."
+      }
+    },
+    {
+      "at": "80D17C",
+      "count": 9,
+      "role": "Restricted projectile scan.",
+      "m": 8,
+      "x": 8,
+      "notes": {
+        "80D186": "Ignore an empty header.",
+        "80D188": "The producer sets the header to one, so this path normally skips its logic.",
+        "80D18A": "Only negative headers use the restricted update entry."
+      }
+    },
+    {
+      "at": "80D18F",
+      "count": 12,
+      "role": "Restricted presentation and common hold handoff.",
+      "m": 8,
+      "x": 8,
+      "notes": {
+        "80D191": "Bit 7 of +$0E must be set for presentation. The column initializes it to zero.",
+        "80D19A": "A released hold resumes ordinary progression.",
+        "80D19F": "Use the same $40-byte stride."
+      }
+    },
+    {
+      "at": "80D1AA",
+      "count": 12,
+      "role": "Snapshot and dispatch through the bank-$80 projectile directory.",
+      "m": 8,
+      "x": 8,
+      "notes": {
+        "80D1AE": "Previous integer X.",
+        "80D1B2": "Previous integer Y.",
+        "80D1B4": "Restricted updates enter after the copies.",
+        "80D1B8": "Discard bit 7 before running the handler.",
+        "80D1BA": "Load the projectile ID and double it.",
+        "80D1BE": "ID $2D selects word $80FA91."
+      }
+    },
+    {
+      "at": "80FB79",
+      "count": 2,
+      "role": "Program-bank bridge for ID $2D.",
+      "m": 8,
+      "x": 8,
+      "notes": {
+        "80FB79": "Enter the assigned controller by long call with its record in D.",
+        "80FB7D": "Return to the slot loop."
+      }
+    },
+    {
+      "at": "02DF4F",
+      "count": 3,
+      "role": "Two-state projectile entry.",
+      "m": 8,
+      "x": 8,
+      "notes": {
+        "02DF4F": "Read the even routine byte directly.",
+        "02DF51": "Call one of two word targets in bank $02.",
+        "02DF54": "Return without local movement, presentation or a camera test."
+      }
+    },
+    {
+      "at": "02DF59",
+      "count": 12,
+      "role": "Initialize without testing contact on the same update.",
+      "m": 8,
+      "x": 8,
+      "notes": {
+        "02DF5B": "Set the low flag to one with bit 7 clear.",
+        "02DF5D": "Enable the shared contact gate.",
+        "02DF61": "Raw contact strength six.",
+        "02DF65": "Write low descriptor byte $0E.",
+        "02DF69": "Write high descriptor byte $E2.",
+        "02DF6B": "Two increments advance state zero to two.",
+        "02DF6F": "Return before contact."
+      }
+    },
+    {
+      "at": "02DF70",
+      "count": 2,
+      "role": "Repeated contact check.",
+      "m": 8,
+      "x": 8,
+      "notes": {
+        "02DF70": "The shared routine handles the player or alternate target.",
+        "02DF74": "Ignore the returned accumulator and retain the slot."
+      }
+    },
+    {
+      "at": "00DB1C",
+      "count": 13,
+      "role": "Projectile allocation search.",
+      "m": 8,
+      "x": 8,
+      "notes": {
+        "00DB1E": "First projectile slot.",
+        "00DB24": "Only a zero header word is eligible.",
+        "00DB28": "Add one record stride.",
+        "00DB2F": "Loop below the exclusive limit.",
+        "00DB33": "Failure returns Z clear with X still wide."
+      }
+    },
+    {
+      "at": "00DAFF",
+      "count": 2,
+      "role": "Allocator success.",
+      "m": 16,
+      "x": 16,
+      "notes": {
+        "00DAFF": "Force byte A and set Z. X retains the free address as a word."
+      }
+    },
+    {
+      "at": "2ADB33",
+      "count": 6,
+      "role": "Reset owner scratch before attempting a projectile allocation.",
+      "m": 8,
+      "x": 8,
+      "notes": {
+        "2ADB35": "Clear the entire previous link word.",
+        "2ADB38": "Clear two additional words before the request.",
+        "2ADB40": "Returns with byte A and word X."
+      }
+    },
+    {
+      "at": "2ADB44",
+      "count": 18,
+      "role": "Initialize an independent projectile and retain the address globally.",
+      "m": 8,
+      "x": 16,
+      "notes": {
+        "2ADB44": "Failure skips the slot writes and three success flags.",
+        "2ADB46": "Retain the projectile slot in a shared word.",
+        "2ADB49": "Increment zero to one. The high header byte remains zero for initialization.",
+        "2ADB4E": "Assign projectile ID $2D.",
+        "2ADB55": "Copy owner integer X.",
+        "2ADB5B": "Offset owner integer Y by 64.",
+        "2ADB5E": "Write the initial center of the column.",
+        "2ADB65": "Set $08E6, $08ED and $00C4 to one on success."
+      }
+    },
+    {
+      "at": "2ADB6F",
+      "count": 2,
+      "role": "Pool exhaustion returns without a live link.",
+      "m": 8,
+      "x": 16,
+      "notes": {
+        "2ADB6F": "Return to byte indexes. $0892 is still zero."
+      }
+    },
+    {
+      "at": "2AD56F",
+      "count": 12,
+      "role": "Subtract one from the setup byte and spawn only below $F8.",
+      "m": 8,
+      "x": 8,
+      "notes": {
+        "2AD573": "Byte addition with $FF and carry clear subtracts one modulo 256.",
+        "2AD57A": "Starting from zero, values $FF through $F8 wait. The ninth result $F7 proceeds.",
+        "2AD57C": "Clear the auxiliary countdown.",
+        "2AD57E": "Try to obtain the column slot.",
+        "2AD581": "Clear the cadence byte regardless of success.",
+        "2AD584": "Advance subphase by two even if the slot pool is full."
+      }
+    },
+    {
+      "at": "2AD589",
+      "count": 21,
+      "role": "Sweep the parent and conditionally copy X to the child.",
+      "m": 8,
+      "x": 8,
+      "notes": {
+        "2AD58C": "Skip the command while the decremented byte is nonnegative.",
+        "2AD590": "Reload eight after underflow.",
+        "2AD599": "Use twice +$13 as a word-table offset.",
+        "2AD5A2": "At DBR $06 offsets zero and two supply $01C0 and $FE40.",
+        "2AD5A5": "Update the fraction and low X byte of the owner.",
+        "2AD5A7": "Look up the retained address.",
+        "2AD5AA": "A null link suppresses the copy.",
+        "2AD5AE": "Copy current integer X only. Child Y remains the spawn coordinate.",
+        "2AD5B4": "Z from the 16-bit TXA survives SEP. Skip auxiliary work if there is no link."
+      }
+    },
+    {
+      "at": "2AD610",
+      "count": 9,
+      "role": "The same owner countdown advances with or without a child.",
+      "m": 8,
+      "x": 8,
+      "notes": {
+        "2AD615": "Toggle bit one of $08A6.",
+        "2AD618": "Decrement the parent timer.",
+        "2AD61A": "Wait until the byte becomes zero.",
+        "2AD61C": "Release the projectile if present.",
+        "2AD61F": "Advance the owner subphase by two."
+      }
+    },
+    {
+      "at": "2ADCE0",
+      "count": 15,
+      "role": "Release the linked slot using a temporary direct page.",
+      "m": 8,
+      "x": 8,
+      "notes": {
+        "2ADCE2": "Read the global address as a word.",
+        "2ADCE5": "A null address skips release and flag changes.",
+        "2ADCE8": "Use the child address as D.",
+        "2ADCEB": "Clear only the selected slot words.",
+        "2ADCEF": "Restore owner D.",
+        "2ADCF0": "Clear $08E6 and $08ED.",
+        "2ADCF9": "Clear bits one and four of $00C4. This does not clear bit zero.",
+        "2ADCFE": "Return $FF on the non-null path. The saved pointer itself remains in $0892."
+      }
+    },
+    {
+      "at": "2ADD01",
+      "count": 2,
+      "role": "Null-link cleanup.",
+      "m": 16,
+      "x": 8,
+      "notes": {
+        "2ADD01": "Restore byte widths and return."
+      }
+    },
+    {
+      "at": "00DB67",
+      "count": 7,
+      "role": "Slot clear for the linked projectile.",
+      "m": 8,
+      "x": 8,
+      "notes": {
+        "00DB69": "Reset header and routine.",
+        "00DB6B": "Reset secondary state.",
+        "00DB6D": "Clear the contact and presentation word.",
+        "00DB6F": "Clear the auxiliary word at +$2C."
+      }
+    },
+    {
+      "at": "08D752",
+      "count": 15,
+      "role": "Common contact gate and ordinary player path.",
+      "m": 8,
+      "x": 8,
+      "notes": {
+        "08D756": "Zero +$27 exits immediately.",
+        "08D75A": "Require nonzero +$0E.",
+        "08D75F": "A global hold also suppresses contact.",
+        "08D764": "Either player status byte can redirect the target.",
+        "08D76B": "Ordinary player record.",
+        "08D76E": "Carry reports rectangle overlap.",
+        "08D772": "A miss returns zero.",
+        "08D774": "A hit enters player response with byte A and word indexes."
+      }
+    },
+    {
+      "at": "08D777",
+      "count": 10,
+      "role": "Alternate contact target.",
+      "m": 8,
+      "x": 16,
+      "notes": {
+        "08D77A": "Require an active $0CC8 record.",
+        "08D77F": "Skip if its +$30 is already nonzero.",
+        "08D784": "Compare against the alternate record.",
+        "08D788": "A miss returns zero.",
+        "08D78A": "Its ID selects the response path.",
+        "08D78F": "Nonzero ID."
+      }
+    },
+    {
+      "at": "08D792",
+      "count": 1,
+      "role": "Zero-ID alternate target.",
+      "m": 8,
+      "x": 16,
+      "notes": {
+        "08D792": "Use the response that also writes a signed horizontal value."
+      }
+    },
+    {
+      "at": "08D795",
+      "count": 3,
+      "role": "No eligible contact.",
+      "m": 8,
+      "x": 16,
+      "notes": {
+        "08D795": "Return byte indexes with A zero."
+      }
+    },
+    {
+      "at": "08D7D0",
+      "count": 3,
+      "role": "Disabled contact.",
+      "m": 8,
+      "x": 16,
+      "notes": {
+        "08D7D0": "Normalize both widths and return zero."
+      }
+    },
+    {
+      "at": "08D865",
+      "count": 6,
+      "role": "Require the source rectangle.",
+      "m": 8,
+      "x": 16,
+      "notes": {
+        "08D866": "Fetch the two-byte descriptor at +$20.",
+        "08D86B": "A null pointer is an immediate miss."
+      }
+    },
+    {
+      "at": "08D86D",
+      "count": 5,
+      "role": "Require the target rectangle.",
+      "m": 8,
+      "x": 16,
+      "notes": {
+        "08D86D": "Fetch the indexed target descriptor.",
+        "08D873": "Null also misses."
+      }
+    },
+    {
+      "at": "08D875",
+      "count": 110,
+      "role": "Compare source and target rectangles along both axes.",
+      "m": 8,
+      "x": 16,
+      "notes": {
+        "08D878": "Copy target X and Y to scratch.",
+        "08D884": "Copy the column center.",
+        "08D890": "Retain target and source attribute bytes.",
+        "08D89B": "Index the target shape with Y and the source shape with X.",
+        "08D8A4": "Use page zero temporarily.",
+        "08D8A5": "Add horizontal half-extents as bytes. The column contributes eight.",
+        "08D8B0": "Add vertical half-extents. The column contributes 64.",
+        "08D8BD": "Sign-extend the target horizontal offset.",
+        "08D8CD": "Use the target orientation bit to decide whether to negate the offset.",
+        "08D8D7": "The source horizontal offset is zero for $06E20E.",
+        "08D8ED": "Form the adjusted source center.",
+        "08D8F3": "Subtract the adjusted target center.",
+        "08D8F5": "Negate negative differences to obtain ordinary absolute distance.",
+        "08D902": "Carry set includes equality with the sum of horizontal extents.",
+        "08D911": "Borrow rejects before any vertical test.",
+        "08D913": "Obtain the signed vertical offset of the target.",
+        "08D925": "The column has zero vertical offset.",
+        "08D93A": "Compute the vertical difference.",
+        "08D949": "Subtract distance from the sum of vertical extents. Equality passes.",
+        "08D958": "Carry survives the width change and register restores."
+      }
+    },
+    {
+      "at": "08D95E",
+      "count": 3,
+      "role": "Accepted contact without positive damage.",
+      "m": 8,
+      "x": 16,
+      "notes": {
+        "08D95E": "Return one with byte indexes."
+      }
+    },
+    {
+      "at": "08D963",
+      "count": 48,
+      "role": "Player response and conditional damage adjustment.",
+      "m": 8,
+      "x": 16,
+      "notes": {
+        "08D965": "Zero strength exits without the health write.",
+        "08D967": "Negative strengths use that exit too.",
+        "08D969": "Increase the player status bytes.",
+        "08D971": "Request action $8E.",
+        "08D97B": "Store the raw strength in scratch.",
+        "08D986": "If $1FD0 bit two is clear, skip the adjustment entirely.",
+        "08D98B": "A column slot is at or above the $1318 threshold.",
+        "08D999": "A full masked meter bypasses the added charge but still runs the reduction.",
+        "08D9A0": "Double the projectile ID for a word lookup.",
+        "08D9AC": "Under DBR $06, ID $2D adds the word $0080 at $06B140.",
+        "08D9B2": "If reaching the cap, change the scratch command selector and clamp the meter.",
+        "08D9C7": "Publish the meter with the high flags set.",
+        "08D9CC": "Reduce the raw strength six to four on the bit-two path.",
+        "08D9D2": "Negative scratch selector skips the next command."
+      }
+    },
+    {
+      "at": "08D9DA",
+      "count": 2,
+      "role": "Issue a response command before applying damage.",
+      "m": 8,
+      "x": 16,
+      "notes": {
+        "08D9DC": "Both nonnegative selector cases call the same service."
+      }
+    },
+    {
+      "at": "08D9E0",
+      "count": 23,
+      "role": "Apply player health loss and choose the reaction side.",
+      "m": 8,
+      "x": 16,
+      "notes": {
+        "08D9E3": "Strip bit seven from player health.",
+        "08D9E6": "Subtract effective strength.",
+        "08D9EC": "Zero or a negative result reaches the depleted branch.",
+        "08D9F0": "Clamp low health to zero.",
+        "08D9F5": "Replace the prior request with $8C.",
+        "08D9FF": "Set the high marker after either health outcome.",
+        "08DA06": "Compare source X against player X.",
+        "08DA0D": "Select zero on the left or $40 otherwise."
+      }
+    },
+    {
+      "at": "08DA15",
+      "count": 10,
+      "role": "Conditional strength reduction.",
+      "m": 8,
+      "x": 16,
+      "notes": {
+        "08DA18": "First decrement the positive input.",
+        "08DA1B": "Enforce a minimum of one.",
+        "08DA21": "Values still at least five receive a second decrement.",
+        "08DA24": "Six therefore becomes four."
+      }
+    },
+    {
+      "at": "08DA28",
+      "count": 32,
+      "role": "Alternate record with ID zero.",
+      "m": 8,
+      "x": 16,
+      "notes": {
+        "08DA2A": "The positive strength of six is eligible.",
+        "08DA2C": "Mark the target and set its response byte.",
+        "08DA38": "Compare centers to select direction.",
+        "08DA46": "The signed displacement magnitude is capped at seven.",
+        "08DA52": "Write the horizontal response.",
+        "08DA5B": "Subtract raw strength directly from the low seven bits of $0CEF.",
+        "08DA67": "Mark the updated byte."
+      }
+    },
+    {
+      "at": "08DA72",
+      "count": 17,
+      "role": "Alternate record with nonzero ID.",
+      "m": 8,
+      "x": 16,
+      "notes": {
+        "08DA74": "Only a negative strength skips this response.",
+        "08DA76": "Mark the alternate contact.",
+        "08DA84": "Use the same raw subtraction without the displacement write.",
+        "08DA90": "Mark the updated byte."
+      }
+    },
+    {
+      "at": "80D211",
+      "count": 12,
+      "role": "Trace the producer through the type 3 directory.",
+      "m": 8,
+      "x": 8,
+      "notes": {
+        "80D211": "The owner uses the actor pool, distinct from its projectile.",
+        "80D221": "Double the type 3 ID.",
+        "80D225": "Use the bank-$80 word at $FC4A for $5E."
+      }
+    },
+    {
+      "at": "80FE30",
+      "count": 2,
+      "role": "Type 3 ID $5E bridge.",
+      "m": 8,
+      "x": 8,
+      "notes": {
+        "80FE30": "Enter the Sigma Virus controller.",
+        "80FE34": "Return to the actor scan."
+      }
+    },
+    {
+      "at": "2AD0D4",
+      "count": 4,
+      "role": "Owner lifetime states.",
+      "m": 8,
+      "x": 8,
+      "notes": {
+        "2AD0D6": "Offset two dispatches combat. Offset four includes a separate cleanup.",
+        "2AD0D9": "Continue through a shared owner helper."
+      }
+    },
+    {
+      "at": "2AD1C1",
+      "count": 10,
+      "role": "Owner combat call chain.",
+      "m": 8,
+      "x": 8,
+      "notes": {
+        "2AD1C5": "Load the action offset.",
+        "2AD1C7": "Offset $0C selects the sweep sequence.",
+        "2AD1CA": "Post-action helpers run after the selected subphase returns."
+      }
+    },
+    {
+      "at": "2AD469",
+      "count": 2,
+      "role": "Owner column attack table.",
+      "m": 8,
+      "x": 8,
+      "notes": {
+        "2AD469": "Byte subphase indexes nine program-bank words.",
+        "2AD46B": "The final three offsets create, update and finish the attack."
+      }
+    },
+    {
+      "at": "2AD480",
+      "count": 4,
+      "role": "First owner subphase.",
+      "m": 8,
+      "x": 8,
+      "notes": {
+        "2AD480": "Issue the setup call.",
+        "2AD483": "Advance the subphase by two."
+      }
+    },
+    {
+      "at": "2AD488",
+      "count": 48,
+      "role": "Choose direction and calculate the preliminary positioning timer.",
+      "m": 8,
+      "x": 8,
+      "notes": {
+        "2AD491": "Wait for all three busy bytes to clear.",
+        "2AD49B": "Initialize side zero.",
+        "2AD49F": "Test bit 7 of the low integer X byte.",
+        "2AD4A1": "Select side one for a negative byte.",
+        "2AD4A8": "Two initial destinations use the side times two.",
+        "2AD4B7": "Use $0D60 as the Y destination.",
+        "2AD4CB": "First shared calculation in WRAM.",
+        "2AD4E9": "Second shared calculation in WRAM.",
+        "2AD4F0": "An output of zero is raised to one.",
+        "2AD4F3": "Preliminary wait, independent of the later 105-call sweep."
+      }
+    },
+    {
+      "at": "2AD4FA",
+      "count": 16,
+      "role": "Cache positioning parameters.",
+      "m": 8,
+      "x": 8,
+      "notes": {
+        "2AD4FF": "Read back the X displacement.",
+        "2AD505": "Read back the Y displacement.",
+        "2AD50E": "Invoke the WRAM helper for this operation.",
+        "2AD515": "Preserve its two result bytes at +$14 and +$15."
+      }
+    },
+    {
+      "at": "2AD521",
+      "count": 15,
+      "role": "First two preliminary waits.",
+      "m": 8,
+      "x": 8,
+      "notes": {
+        "2AD530": "Apply the positioning helper.",
+        "2AD535": "Remain until the preliminary byte reaches zero.",
+        "2AD53C": "Reload eight for the next phase."
+      }
+    },
+    {
+      "at": "2AD543",
+      "count": 14,
+      "role": "Load the sweep duration before the column exists.",
+      "m": 8,
+      "x": 8,
+      "notes": {
+        "2AD54C": "Any busy byte pauses this eight-call countdown.",
+        "2AD550": "Wait for the eighth eligible decrement.",
+        "2AD55B": "Set +$39 to $69, or 105. The two following setup phases do not decrement it.",
+        "2AD55D": "Advance to the final busy check."
+      }
+    },
+    {
+      "at": "2AD562",
+      "count": 6,
+      "role": "Begin the short pre-spawn countdown.",
+      "m": 8,
+      "x": 8,
+      "notes": {
+        "2AD565": "Wait while the first busy byte is nonzero.",
+        "2AD567": "Start the shared countdown byte at zero.",
+        "2AD56A": "Advance to the decrement phase."
+      }
+    },
+    {
+      "at": "2AD5B6",
+      "count": 20,
+      "role": "Link-dependent auxiliary cadence.",
+      "m": 8,
+      "x": 8,
+      "notes": {
+        "2AD5B8": "Skip while the decremented byte is nonnegative.",
+        "2AD5BC": "Reload seven. With the initial zero this fires on the first and then every eighth linked update.",
+        "2AD5C7": "Take the side-dependent X displacement.",
+        "2AD5D1": "Issue the auxiliary call after X has already been copied into the projectile.",
+        "2AD5D6": "Restore both temporary low coordinate bytes."
+      }
+    },
+    {
+      "at": "2AD5DB",
+      "count": 27,
+      "role": "Link-dependent bounds before the common countdown.",
+      "m": 8,
+      "x": 8,
+      "notes": {
+        "2AD5DE": "Use the low four bits of the external counter.",
+        "2AD5EA": "Left bound from low X minus eight.",
+        "2AD5F0": "Right bound from low X plus eight.",
+        "2AD5FE": "Select the destination using the current buffer offset.",
+        "2AD603": "Publish the packed bounds.",
+        "2AD60E": "Both links and null links continue at the timer."
+      }
+    },
+    {
+      "at": "2AD624",
+      "count": 10,
+      "role": "Recover the setup byte and return the owner to another action.",
+      "m": 8,
+      "x": 8,
+      "notes": {
+        "2AD628": "Increment $F7 back toward zero.",
+        "2AD62D": "Keep waiting while bit 7 is set.",
+        "2AD634": "Return to owner action two.",
+        "2AD636": "Reset the subphase."
+      }
+    },
+    {
+      "at": "2AD674",
+      "count": 4,
+      "role": "Terminal state has a separate cleanup path.",
+      "m": 8,
+      "x": 8,
+      "notes": {
+        "2AD679": "Read the terminal phase offset.",
+        "2AD67B": "Offset four reaches the guarded release."
+      }
+    },
+    {
+      "at": "2AD704",
+      "count": 17,
+      "role": "Alternate release during the terminal state.",
+      "m": 8,
+      "x": 8,
+      "notes": {
+        "2AD709": "Skip while $0A03 bit two is clear.",
+        "2AD714": "Write the reaction direction.",
+        "2AD717": "Use the same address-only cleanup as the sweep timeout.",
+        "2AD71D": "Clear the setup byte.",
+        "2AD728": "Advance the terminal phase."
+      }
+    },
+    {
+      "at": "2AE580",
+      "count": 1,
+      "role": "The original $67 controller attempts a body allocation.",
+      "m": 8,
+      "x": 8,
+      "notes": {
+        "2AE580": "Separate actor allocation for $5E. Stage $05 event 50 directly supplies $67."
+      }
+    },
+    {
+      "at": "2AE584",
+      "count": 11,
+      "role": "Initialize the owner when a body slot is available.",
+      "m": 8,
+      "x": 16,
+      "notes": {
+        "2AE584": "Failure skips the replacement writes.",
+        "2AE58B": "Select type 3 ID $5E.",
+        "2AE593": "Initialize owner X at $0E80.",
+        "2AE599": "Initialize owner Y at $0D80.",
+        "2AE59E": "The former actor is released on either outcome."
+      }
+    },
+    {
+      "at": "08DA6F",
+      "count": 2,
+      "role": "Negative-strength alternate exit.",
+      "m": 8,
+      "x": 16,
+      "notes": {
+        "08DA6F": "Return with N set and byte indexes. Strength six does not use this path."
+      }
+    },
+    {
+      "at": "08DA98",
+      "count": 2,
+      "role": "Negative-strength alternate exit for nonzero ID.",
+      "m": 8,
+      "x": 16,
+      "notes": {
+        "08DA98": "Restore byte indexes and signal N set."
+      }
+    }
+  ],
+  "fields": [
+    {
+      "base": "Projectile at $1318 + $40 * slot",
+      "offset": "+$00",
+      "size": 1,
+      "meaning": "Positive header one is chosen after the allocator finds a zero word. Held scans skip logic for a positive header.",
+      "refs": [
+        "00DB21",
+        "2ADB49",
+        "80D188",
+        "00DB69"
+      ]
+    },
+    {
+      "base": "Projectile at $1318 + $40 * slot",
+      "offset": "+$01",
+      "size": 1,
+      "meaning": "Byte offset into two local words. The required free header word makes this zero on allocation. Two increments arm contact on a later update.",
+      "refs": [
+        "02DF4F",
+        "02DF6B",
+        "02DF6D"
+      ]
+    },
+    {
+      "base": "Projectile at $1318 + $40 * slot",
+      "offset": "+$05",
+      "size": 2,
+      "meaning": "Integer X copied from the owner on spawn and linked sweep updates. Copied into +$22 by the ordinary scan.",
+      "refs": [
+        "2ADB55",
+        "2AD5AE",
+        "80D1AC",
+        "80D1AE"
+      ]
+    },
+    {
+      "base": "Projectile at $1318 + $40 * slot",
+      "offset": "+$08",
+      "size": 2,
+      "meaning": "Integer Y initialized to owner Y plus 64. No Y update is present in the child or the reviewed sweep copy.",
+      "refs": [
+        "2ADB59",
+        "2ADB5B",
+        "2ADB5E",
+        "80D1B0",
+        "08D889"
+      ]
+    },
+    {
+      "base": "Projectile at $1318 + $40 * slot",
+      "offset": "+$0A",
+      "size": 1,
+      "meaning": "Projectile ID $2D selects the FA37 word and the meter increment row.",
+      "refs": [
+        "2ADB4E",
+        "80D1BA",
+        "08D99E",
+        "08D9AC"
+      ]
+    },
+    {
+      "base": "Projectile at $1318 + $40 * slot",
+      "offset": "+$0E",
+      "size": 1,
+      "meaning": "Nonzero is required for contact. The initialized value one does not request held presentation.",
+      "refs": [
+        "02DF5B",
+        "08D758",
+        "80D191"
+      ]
+    },
+    {
+      "base": "Projectile at $1318 + $40 * slot",
+      "offset": "+$20",
+      "size": 2,
+      "meaning": "Descriptor assembled from two separate byte stores. Under DBR $06 it resolves to $06E20E with zero center offsets and half-extents 8 horizontal and 64 vertical.",
+      "refs": [
+        "02DF65",
+        "02DF69",
+        "08D866",
+        "08D89E",
+        "08D8A5",
+        "08D8B0"
+      ]
+    },
+    {
+      "base": "Projectile at $1318 + $40 * slot",
+      "offset": "+$26",
+      "size": 1,
+      "meaning": "Raw strength six. Player response uses either six or four depending on the reduction flag. Alternate target paths subtract six directly.",
+      "refs": [
+        "02DF61",
+        "08D963",
+        "08D979",
+        "08DA5B",
+        "08DA84"
+      ]
+    },
+    {
+      "base": "Projectile at $1318 + $40 * slot",
+      "offset": "+$27",
+      "size": 1,
+      "meaning": "Contact enabled by a nonzero value. Initialized to one.",
+      "refs": [
+        "02DF5D",
+        "08D754",
+        "08D756"
+      ]
+    },
+    {
+      "base": "Type 3 owner $5E",
+      "offset": "+$02",
+      "size": 1,
+      "meaning": "Combat offset $0C selects the sweep. During terminal lifetime, offset four takes the alternate cleanup path.",
+      "refs": [
+        "2AD1C5",
+        "2AD1C7",
+        "2AD679",
+        "2AD67B"
+      ]
+    },
+    {
+      "base": "Type 3 owner $5E",
+      "offset": "+$03",
+      "size": 1,
+      "meaning": "Nine subphases at offsets zero through $10. Setup $0C attempts allocation, $0E sweeps and $10 returns to action two.",
+      "refs": [
+        "2AD469",
+        "2AD584",
+        "2AD61F",
+        "2AD636"
+      ]
+    },
+    {
+      "base": "Type 3 owner $5E",
+      "offset": "+$13",
+      "size": 1,
+      "meaning": "Direction index zero or one according to the sign of the low integer X byte. DBR $06 gives movement operands +448 and -448 in 8.8 units.",
+      "refs": [
+        "2AD49B",
+        "2AD49F",
+        "2AD4A1",
+        "2AD599",
+        "2AD5A2"
+      ]
+    },
+    {
+      "base": "Type 3 owner $5E",
+      "offset": "+$39",
+      "size": 1,
+      "meaning": "Shared phase timer. After positioning, eight eligible calls precede reloading $69. That value counts 105 sweep steps including the final release step, even without a child.",
+      "refs": [
+        "2AD53C",
+        "2AD54E",
+        "2AD55B",
+        "2AD618",
+        "2AD61C"
+      ]
+    },
+    {
+      "base": "Type 3 owner $5E",
+      "offset": "+$3A",
+      "size": 1,
+      "meaning": "Auxiliary eight-call cadence active with a nonzero projectile link. Initialized at zero and reloaded to seven on underflow.",
+      "refs": [
+        "2AD57C",
+        "2AD5B6",
+        "2AD5BC"
+      ]
+    },
+    {
+      "base": "Absolute low WRAM",
+      "offset": "$0892",
+      "size": 2,
+      "meaning": "Address of the linked projectile during this attack. Cleared before search and written only on success. Cleanup takes any nonzero word directly as D without testing ID or clearing the saved word. Other actors can reuse the same absolute address.",
+      "refs": [
+        "2ADB35",
+        "2ADB46",
+        "2AD5A7",
+        "2ADCE2",
+        "2ADCE8"
+      ]
+    },
+    {
+      "base": "Absolute low WRAM",
+      "offset": "$0898",
+      "size": 1,
+      "meaning": "Pre-spawn delay starts at zero, reaches $F7 on the ninth decrement and increases toward zero during recovery.",
+      "refs": [
+        "2AD567",
+        "2AD575",
+        "2AD578",
+        "2AD62A"
+      ]
+    },
+    {
+      "base": "Absolute low WRAM",
+      "offset": "$1F26",
+      "size": 1,
+      "meaning": "Projectile hold. A nonzero value favors restricted scanning.",
+      "refs": [
+        "80D169",
+        "80D197",
+        "80D19A"
+      ]
+    },
+    {
+      "base": "Absolute low WRAM",
+      "offset": "$1FD0",
+      "size": 1,
+      "meaning": "Bit two admits the player strength reduction and potential meter update.",
+      "refs": [
+        "08D981",
+        "08D984",
+        "08D986",
+        "08D9CC"
+      ]
+    },
+    {
+      "base": "Absolute low WRAM",
+      "offset": "$1FCA",
+      "size": 2,
+      "meaning": "Meter with lower 14 bits as the counter. The projectile increment is $80 under DBR $06. The charge branch clamps to $1C00 and sets both high bits.",
+      "refs": [
+        "08D990",
+        "08D9AC",
+        "08D9C1",
+        "08D9C7"
+      ]
+    },
+    {
+      "base": "Absolute low WRAM",
+      "offset": "$09FF",
+      "size": 1,
+      "meaning": "Player HP in bits zero through six. Subtraction saturates at zero for the reviewed strengths and sets the high marker.",
+      "refs": [
+        "08D9E0",
+        "08D9E6",
+        "08D9F0",
+        "08D9FF"
+      ]
+    },
+    {
+      "base": "Absolute low WRAM",
+      "offset": "$0CEF",
+      "size": 1,
+      "meaning": "Alternate target HP-like byte. Low seven bits are reduced by raw strength before setting bit seven.",
+      "refs": [
+        "08DA55",
+        "08DA5B",
+        "08DA67",
+        "08DA7E",
+        "08DA84",
+        "08DA90"
+      ]
+    }
+  ],
+  "pointers": [
+    {
+      "at": "80FB7A",
+      "use": "80FB79",
+      "width": 3,
+      "target": "02DF4F",
+      "meaning": "Controller for ID $2D."
+    },
+    {
+      "at": "80FA91",
+      "use": "80D1BE",
+      "width": 2,
+      "bank": "80",
+      "target": "80FB79",
+      "meaning": "Offset $5A. ID $2D in the program-bank word table."
+    },
+    {
+      "at": "02DF55",
+      "use": "02DF51",
+      "width": 2,
+      "bank": "02",
+      "target": "02DF59",
+      "meaning": "Offset $00. Arm the contact column."
+    },
+    {
+      "at": "02DF57",
+      "use": "02DF51",
+      "width": 2,
+      "bank": "02",
+      "target": "02DF70",
+      "meaning": "Offset $02. Test contact."
+    },
+    {
+      "at": "80FC4A",
+      "use": "80D225",
+      "width": 2,
+      "bank": "80",
+      "target": "80FE30",
+      "meaning": "Offset $BC. Type 3 ID $5E supplies the owner logic."
+    },
+    {
+      "at": "2AD0DF",
+      "use": "2AD0D6",
+      "width": 2,
+      "bank": "2A",
+      "target": "2AD1C1",
+      "meaning": "Offset $02. Combat."
+    },
+    {
+      "at": "2AD0E1",
+      "use": "2AD0D6",
+      "width": 2,
+      "bank": "2A",
+      "target": "2AD674",
+      "meaning": "Offset $04. Terminal owner phase."
+    },
+    {
+      "at": "2AD1E9",
+      "use": "2AD1C7",
+      "width": 2,
+      "bank": "2A",
+      "target": "2AD469",
+      "meaning": "Offset $0C. Column attack."
+    },
+    {
+      "at": "2AD46E",
+      "use": "2AD46B",
+      "width": 2,
+      "bank": "2A",
+      "target": "2AD480",
+      "meaning": "Offset $00. Prepare."
+    },
+    {
+      "at": "2AD470",
+      "use": "2AD46B",
+      "width": 2,
+      "bank": "2A",
+      "target": "2AD488",
+      "meaning": "Offset $02. Choose the side."
+    },
+    {
+      "at": "2AD472",
+      "use": "2AD46B",
+      "width": 2,
+      "bank": "2A",
+      "target": "2AD4FA",
+      "meaning": "Offset $04. Prepare movement."
+    },
+    {
+      "at": "2AD474",
+      "use": "2AD46B",
+      "width": 2,
+      "bank": "2A",
+      "target": "2AD521",
+      "meaning": "Offset $06. Wait for positioning."
+    },
+    {
+      "at": "2AD476",
+      "use": "2AD46B",
+      "width": 2,
+      "bank": "2A",
+      "target": "2AD543",
+      "meaning": "Offset $08. Arm the sweep length."
+    },
+    {
+      "at": "2AD478",
+      "use": "2AD46B",
+      "width": 2,
+      "bank": "2A",
+      "target": "2AD562",
+      "meaning": "Offset $0A. Wait for the last busy flag."
+    },
+    {
+      "at": "2AD47A",
+      "use": "2AD46B",
+      "width": 2,
+      "bank": "2A",
+      "target": "2AD56F",
+      "meaning": "Offset $0C. Delay and request the slot."
+    },
+    {
+      "at": "2AD47C",
+      "use": "2AD46B",
+      "width": 2,
+      "bank": "2A",
+      "target": "2AD589",
+      "meaning": "Offset $0E. Sweep and own the release timer."
+    },
+    {
+      "at": "2AD47E",
+      "use": "2AD46B",
+      "width": 2,
+      "bank": "2A",
+      "target": "2AD624",
+      "meaning": "Offset $10. Recover and exit."
+    },
+    {
+      "at": "2AD6AC",
+      "use": "2AD67B",
+      "width": 2,
+      "bank": "2A",
+      "target": "2AD704",
+      "meaning": "Offset $04. Alternate cleanup under the player flag."
+    },
+    {
+      "at": "80D167",
+      "use": "80D166",
+      "width": 2,
+      "target": "80D1AA",
+      "meaning": "Snapshot before projectile dispatch.",
+      "bank": "80"
+    },
+    {
+      "at": "80D18B",
+      "use": "80D18A",
+      "width": 2,
+      "target": "80D1B4",
+      "meaning": "Restricted entry.",
+      "bank": "80"
+    },
+    {
+      "at": "2AE581",
+      "use": "2AE580",
+      "width": 3,
+      "target": "00DAE5",
+      "meaning": "Attempt owner creation."
+    },
+    {
+      "at": "80FE31",
+      "use": "80FE30",
+      "width": 3,
+      "target": "2AD0D4",
+      "meaning": "Owner bridge."
+    },
+    {
+      "at": "2AD57F",
+      "use": "2AD57E",
+      "width": 2,
+      "target": "2ADB33",
+      "meaning": "Request the contact column.",
+      "bank": "2A"
+    },
+    {
+      "at": "2ADB41",
+      "use": "2ADB40",
+      "width": 3,
+      "target": "00DB1C",
+      "meaning": "Projectile search."
+    },
+    {
+      "at": "2AD61D",
+      "use": "2AD61C",
+      "width": 2,
+      "target": "2ADCE0",
+      "meaning": "Release at timeout.",
+      "bank": "2A"
+    },
+    {
+      "at": "2AD718",
+      "use": "2AD717",
+      "width": 2,
+      "target": "2ADCE0",
+      "meaning": "Release during terminal phase.",
+      "bank": "2A"
+    },
+    {
+      "at": "2ADCEC",
+      "use": "2ADCEB",
+      "width": 3,
+      "target": "00DB67",
+      "meaning": "Clear the child."
+    },
+    {
+      "at": "02DF71",
+      "use": "02DF70",
+      "width": 3,
+      "target": "08D752",
+      "meaning": "Contact test."
+    },
+    {
+      "at": "08D76F",
+      "use": "08D76E",
+      "width": 3,
+      "target": "08D865",
+      "meaning": "Player overlap."
+    },
+    {
+      "at": "08D775",
+      "use": "08D774",
+      "width": 2,
+      "target": "08D963",
+      "meaning": "Apply player response.",
+      "bank": "08"
+    },
+    {
+      "at": "08D785",
+      "use": "08D784",
+      "width": 3,
+      "target": "08D865",
+      "meaning": "Alternate overlap."
+    },
+    {
+      "at": "08D790",
+      "use": "08D78F",
+      "width": 2,
+      "target": "08DA72",
+      "meaning": "Alternate nonzero ID.",
+      "bank": "08"
+    },
+    {
+      "at": "08D793",
+      "use": "08D792",
+      "width": 2,
+      "target": "08DA28",
+      "meaning": "Alternate zero ID.",
+      "bank": "08"
+    },
+    {
+      "at": "08D9CD",
+      "use": "08D9CC",
+      "width": 2,
+      "target": "08DA15",
+      "meaning": "Conditional strength adjustment.",
+      "bank": "08"
+    },
+    {
+      "at": "2AD4A9",
+      "use": "2AD4A8",
+      "width": 2,
+      "bank": "06",
+      "target": "06DAB0",
+      "meaning": "Two target X words $0E24 and $0EDC."
+    },
+    {
+      "at": "2AD5A3",
+      "use": "2AD5A2",
+      "width": 2,
+      "bank": "06",
+      "target": "06DAC4",
+      "meaning": "Two signed 8.8 movement operands selected by twice the side."
+    },
+    {
+      "at": "2AD5FF",
+      "use": "2AD5FE",
+      "width": 2,
+      "bank": "06",
+      "target": "06DB57",
+      "meaning": "Destination words $097E and $098E for the packed bounds."
+    },
+    {
+      "at": "08D9AD",
+      "use": "08D9AC",
+      "width": 2,
+      "bank": "06",
+      "target": "06B0E6",
+      "meaning": "Charge increments indexed by twice the projectile ID. $2D selects $06B140."
+    }
+  ],
+  "gaps": [
+    "The boss identity follows the local catalog and checked $67 to $5E replacement code. Stage $05 index 50 places $67. The projectile has no direct event family. A full boss activation and defeat route, scheduling order and actual player contacts were not replayed. The 105-step duration counts owner sweep updates and need not equal the number of child contact calls.",
+    "The data-bank-relative tables and descriptor use the X2 catalog convention DBR $06. A live register trace and the internals of the preliminary WRAM routines at $7E2683 were outside this review. The column label refers only to its contact extents.",
+    "The saved address survives cleanup. No runtime slot reuse or repeated release of a different actor was observed. This scratch location also serves other controllers, so the field meaning is local to this attack."
+  ]
+}

@@ -1,0 +1,1120 @@
+{
+  "id": "x2-actor-01",
+  "game": "X2",
+  "title": "Type 3 actor $01 and its linked segments",
+  "summary": "X2 USA 1.0, SHA1 637079014421563283CDED6AEAA0604597B2E33C. The $80:FB90 directory word resolves through $80:FC6B to $01:AA05. No selector $01 occurs in the 550 type 3 placement tuples reviewed. The code can create more records of its own ID after a zero-argument root exists. With uninterrupted allocation the root grows six intermediate links and one steering tip. Each child retains the preceding slot address. The tip shifts a 32-byte angle history and corrects its direction toward the player only when the sampled counter passes a mask. Weapon responses accumulate toward ordered removal. A separate camera exit skips that sequence. The initial creator, active stage and canonical name remain unverified.",
+  "sources": [
+    "EnemyExtractor/RomImage.cs",
+    "docs/levels/x2-event-review.md",
+    "docs/parity/native-code/x2/x2-service-00da22.md",
+    "docs/parity/native-code/x2/x2-service-00d834.md",
+    "docs/parity/native-code/x2/x2-service-08d865.md",
+    "docs/parity/native-code/x2/x2-actor-mecha-arm.md"
+  ],
+  "blocks": [
+    {
+      "at": "80D1C3",
+      "count": 15,
+      "m": 16,
+      "x": 8,
+      "role": "Normal type 3 scan in the bank $80 mirror.",
+      "notes": {
+        "80D1C3": "REP #$20 at $D1C1 selects word A before loading the first enemy slot.",
+        "80D1C6": "Install the slot address as direct page.",
+        "80D1C7": "Force byte accumulator and byte indexes for the active test and routine entry.",
+        "80D1CB": "Skip zero status.",
+        "80D1CD": "Invoke the normal snapshot and dispatch path. Cleanup can leave X wide. The scanner uses no index-sensitive operand before the next SEP.",
+        "80D1D3": "An altered $1F27 can switch to the alternate scan. Only normal admission is traced here.",
+        "80D1D8": "Add the $40-byte stride to D.",
+        "80D1DE": "Stop before $10D8. Fifteen slots are available in this pool."
+      }
+    },
+    {
+      "at": "80D211",
+      "count": 12,
+      "m": 8,
+      "x": 8,
+      "role": "Snapshot integer origin and dispatch by ID.",
+      "notes": {
+        "80D215": "Store integer X in the previous-position word.",
+        "80D219": "Store integer Y.",
+        "80D21B": "Restore byte A before selecting the table offset.",
+        "80D21F": "Clear bit 7 in the previous admission marker.",
+        "80D221": "Read the actor ID separately from the variant at +$0B.",
+        "80D223": "Double the ID as a byte offset.",
+        "80D225": "For ID one read the near word at $80:FB90."
+      }
+    },
+    {
+      "at": "80FC6B",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Type 3 selector $01 bridge.",
+      "notes": {
+        "80FC6B": "Call the bank $01 controller with the actor direct page.",
+        "80FC6F": "Return to the normal scanner after the long return."
+      }
+    },
+    {
+      "at": "01AA05",
+      "count": 5,
+      "m": 8,
+      "x": 8,
+      "role": "Restore retained flags and select the actor routine.",
+      "notes": {
+        "01AA07": "OR +$39 into +$11. The initializer eventually sets both bytes to $24.",
+        "01AA09": "Load the even byte offset from +$01.",
+        "01AA0B": "Read a near subroutine word from $AA0F plus X in bank $01.",
+        "01AA0E": "Return through the long-call bridge."
+      }
+    },
+    {
+      "at": "01AA15",
+      "count": 15,
+      "m": 8,
+      "x": 8,
+      "role": "Only the zero-argument root resets the shared chain.",
+      "notes": {
+        "01AA17": "Every nonzero variant skips root setup and keeps the predecessor and anchor supplied by its creator.",
+        "01AA19": "Zero the global count of successful child allocations.",
+        "01AA1D": "Clear the shared retirement signal.",
+        "01AA21": "Clear the cumulative response count.",
+        "01AA25": "Clear the low predecessor byte.",
+        "01AA27": "Clear the high predecessor byte.",
+        "01AA29": "Clear the low angular-rate byte on the root only.",
+        "01AA2B": "Clear the high angular-rate byte on the root only.",
+        "01AA2D": "Fill all 32 angle samples with $10.",
+        "01AA34": "Remember initial integer X as the root anchor.",
+        "01AA38": "Remember initial integer Y."
+      }
+    },
+    {
+      "at": "01AA3A",
+      "count": 33,
+      "m": 8,
+      "x": 8,
+      "role": "Initialize common slot state and initial radial offset.",
+      "notes": {
+        "01AA3A": "A root arrives with word A. A child arrives with byte A. REP normalizes both before the immediate load.",
+        "01AA3F": "Use the centered receiver at DBR:$BAB9, half extents six by six under the normal bank $06.",
+        "01AA41": "Zero VX.",
+        "01AA43": "Zero VY.",
+        "01AA47": "Common defaults read ID one through $06:A34D and return M8/X8. They clear motion but leave the upper private fields intact.",
+        "01AA4D": "Replace group $13 from the default row with $07.",
+        "01AA51": "Start selector one. This service preserves caller status.",
+        "01AA57": "Initialize the heading to index sixteen.",
+        "01AA59": "Clear its fractional byte.",
+        "01AA5B": "Resolve the heading against the stored anchor. Pair sixteen is (0,+11).",
+        "01AA60": "Install flags $24.",
+        "01AA62": "Keep the same mask for the next dispatch.",
+        "01AA66": "Initialize +$27 to $FF. The weapon check later masks this byte.",
+        "01AA6A": "Set contact damage to one.",
+        "01AA6E": "Set the local byte +$2F to one.",
+        "01AA70": "This record has not created a successor.",
+        "01AA72": "Clear the retirement handoff flag.",
+        "01AA76": "Choose queue offset four.",
+        "01AA7A": "Set active routine two.",
+        "01AA7C": "Begin at phase zero.",
+        "01AA7E": "Begin at substate zero."
+      }
+    },
+    {
+      "at": "01AA81",
+      "count": 13,
+      "m": 8,
+      "x": 8,
+      "role": "Check shared shutdown and root-only triggers.",
+      "notes": {
+        "01AA85": "Any existing signal sends every active segment to routine four before its phase runs.",
+        "01AA89": "Children skip the threshold and camera checks.",
+        "01AA91": "The root chooses ordered retirement on 32 or more recorded responses. This check precedes camera rejection.",
+        "01AA93": "Expanded bounds admit camera-relative X from -64 through 319 and Y from -64 through 287. This service returns byte A and preserves comparison carry.",
+        "01AA97": "Carry clear means the root is in range.",
+        "01AA99": "Clear the root's local countdown when outside.",
+        "01AA9D": "Set the shared negative signal $FF.",
+        "01AAA1": "Schedule retirement immediately, bypassing the active tail."
+      }
+    },
+    {
+      "at": "01AAA3",
+      "count": 17,
+      "m": 8,
+      "x": 8,
+      "role": "Run the phase, then update the script, visibility and contacts.",
+      "notes": {
+        "01AAA5": "Select a bank $01 near subroutine by +$02. The allocation path can return word indexes.",
+        "01AAA8": "Restore byte A. The listing follows the byte-index path. No local index operand relies on X before the next width-setting service.",
+        "01AAAA": "The script service saves P, uses local widths and restores P.",
+        "01AAAE": "The camera service takes either index width. Admission selects byte indexes and rejection can retain the incoming width.",
+        "01AAB2": "Read the phase after the handler. A failed allocation can reach the phase-four contact test on this same pass.",
+        "01AAB6": "Other phases go straight to player contact.",
+        "01AAB8": "The shared weapon service selects word indexes for its candidate scan and returns a byte result.",
+        "01AABC": "Zero skips the shared count.",
+        "01AAC0": "Clear flag mask $0E on nonzero result.",
+        "01AAC7": "Increment the global byte once per nonzero service result, not by the amount of damage.",
+        "01AACB": "Call player contact in all active phases. This service sets its own index width."
+      }
+    },
+    {
+      "at": "01AAD0",
+      "count": 6,
+      "m": 8,
+      "x": 8,
+      "role": "Signal orderly shutdown or join common retirement.",
+      "notes": {
+        "01AAD2": "Write positive signal one when the root sees the threshold.",
+        "01AAD8": "Set routine four. Existing shared signals enter at $AAD6.",
+        "01AADA": "Start the retirement dispatcher at phase zero."
+      }
+    },
+    {
+      "at": "01AAE3",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "Distinguish the stationary root from a newly spawned link.",
+      "notes": {
+        "01AAE5": "The root skips the child-only travel interval.",
+        "01AAE9": "Children dispatch to either setup or timed travel using the raw substate offset."
+      }
+    },
+    {
+      "at": "01AAEC",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "Advance the root to allocation.",
+      "notes": {
+        "01AAEE": "Set phase two without creating a child yet.",
+        "01AAF0": "Clear the substate."
+      }
+    },
+    {
+      "at": "01AAF7",
+      "count": 14,
+      "m": 8,
+      "x": 8,
+      "role": "Start child travel from the inherited anchor.",
+      "notes": {
+        "01AAFC": "Write native VY $FF80. The vertical integrator subtracts this signed word.",
+        "01AAFE": "Clear VX.",
+        "01AB02": "Undo the initializer's radial X placement.",
+        "01AB06": "Restore the inherited integer Y, retaining slot fractions.",
+        "01AB0C": "Set 22 movement updates.",
+        "01AB10": "Enter travel substate two without moving on this dispatch."
+      }
+    },
+    {
+      "at": "01AB13",
+      "count": 7,
+      "m": 8,
+      "x": 8,
+      "role": "Advance exactly half a pixel down per admitted movement pass.",
+      "notes": {
+        "01AB17": "Test before decrement. Zero advances on the subsequent pass.",
+        "01AB1A": "Store the remaining count.",
+        "01AB1C": "Subtract native VY from the fixed-point Y coordinate. Twenty-two calls add 11 pixels and restore the starting fraction."
+      }
+    },
+    {
+      "at": "01AB21",
+      "count": 7,
+      "m": 8,
+      "x": 8,
+      "role": "Complete child travel.",
+      "notes": {
+        "01AB23": "Seed the shared target-heading byte with sixteen.",
+        "01AB27": "Set the local whole heading to sixteen.",
+        "01AB2B": "Select allocation phase two.",
+        "01AB2D": "Reset the child travel substate."
+      }
+    },
+    {
+      "at": "01AB30",
+      "count": 42,
+      "m": 8,
+      "x": 8,
+      "role": "Create one successor in the same enemy pool.",
+      "notes": {
+        "01AB32": "Use word X for the destination record.",
+        "01AB36": "A previously successful creator advances to phase four on the next pass.",
+        "01AB3E": "Stop at seven successful child allocations. The original root is not counted.",
+        "01AB40": "The first-free allocator checks the status and routine word of each $40-byte slot, from $0D18 through $1098. It returns byte A, word X and Z set on success.",
+        "01AB44": "Failure advances directly to phase four. This phase has no retry loop.",
+        "01AB48": "Latch success in the creator.",
+        "01AB4A": "Use the creator's own actor ID $01.",
+        "01AB4D": "Set child status to one.",
+        "01AB52": "Seed the child's whole heading.",
+        "01AB58": "Store creator D as the child's 16-bit predecessor pointer. This links each segment to its immediate predecessor.",
+        "01AB5D": "Copy the creator's integer X into the child anchor.",
+        "01AB60": "Initialize the child's current integer X as well.",
+        "01AB65": "Copy the creator's integer Y into the child anchor.",
+        "01AB68": "Write current integer Y without replacing either fractional coordinate.",
+        "01AB6F": "Default the child variant to one.",
+        "01AB77": "Increment the global success count.",
+        "01AB7D": "Ordinals one through six keep the intermediate-link variant.",
+        "01AB82": "Ordinal seven receives $FF to select the steering branch.",
+        "01AB85": "Restore the ordinal before scaling it.",
+        "01AB88": "Store four times the ordinal. Only the six intermediate offsets are used as history indices.",
+        "01AB8D": "Force the new slot's routine to zero. Successful creation leaves the creator in phase two for one more dispatch."
+      }
+    },
+    {
+      "at": "01AB91",
+      "count": 4,
+      "m": 8,
+      "x": 16,
+      "role": "Stop growing after a prior success, limit or failure.",
+      "notes": {
+        "01AB93": "Enter phase four even when allocation failed before reaching the tip.",
+        "01AB95": "Clear the phase-local substate."
+      }
+    },
+    {
+      "at": "01AB98",
+      "count": 22,
+      "m": 8,
+      "x": 8,
+      "role": "Phase four distinguishes the root, followers and the steering tip.",
+      "notes": {
+        "01AB9A": "A zero variant leaves the root's position fixed.",
+        "01AB9C": "Positive variants sample history. Only negative variants take the steering path.",
+        "01ABA0": "Offer the old whole heading to the last byte of the shared history before steering.",
+        "01ABA4": "Shift 31 bytes toward lower addresses every tip pass.",
+        "01ABAC": "Skip correction unless both low bits of $09CB are zero. The history still shifted.",
+        "01ABAE": "Compute a direction from this segment to the player. The helper restores P and returns a byte from DBR:$B04F,X.",
+        "01ABB2": "Store the target heading in the shared byte.",
+        "01ABB7": "Subtract the tip's current whole heading.",
+        "01ABB9": "Reduce the difference modulo 32.",
+        "01ABBD": "Differences 16..31 subtract $0040. The exact half turn chooses this negative branch.",
+        "01ABC4": "Add one quarter of an angle unit to the signed rate for differences 0..15. Equality has no separate dead zone.",
+        "01ABC7": "Store the wrapped intermediate rate.",
+        "01ABC9": "Continue to the common clamp with word A."
+      }
+    },
+    {
+      "at": "01ABCB",
+      "count": 11,
+      "m": 8,
+      "x": 8,
+      "role": "Turn the opposite way and clamp the positive side.",
+      "notes": {
+        "01ABD0": "Subtract a quarter unit in 8.8 fixed point.",
+        "01ABD3": "Save the intermediate rate.",
+        "01ABD7": "Use the sign bit of the resulting word.",
+        "01ABDC": "Keep nonnegative rates below $0100.",
+        "01ABE1": "Clamp at plus one heading unit per correction."
+      }
+    },
+    {
+      "at": "01ABE3",
+      "count": 8,
+      "m": 16,
+      "x": 8,
+      "role": "Clamp the negative side and integrate on correction passes only.",
+      "notes": {
+        "01ABE6": "In the negative range, unsigned words $FF00..$FFFF are already within the lower bound.",
+        "01ABEB": "Write the final rate in the interval -$0100 through +$0100.",
+        "01ABEE": "Add it to the current fractional heading.",
+        "01ABF0": "Save both angle bytes. The position lookup later masks the high byte to five bits.",
+        "01ABF2": "Proceed to predecessor sampling, bypassing the follower read."
+      }
+    },
+    {
+      "at": "01ABF4",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "Sample a delayed heading for each intermediate link.",
+      "notes": {
+        "01ABF6": "Load the ordinal times four in byte X.",
+        "01ABF8": "Read history indices 4, 8, 12, 16, 20 or 24 for a normally grown chain.",
+        "01ABFC": "Replace the whole heading only."
+      }
+    },
+    {
+      "at": "01ABFE",
+      "count": 8,
+      "m": 8,
+      "x": 8,
+      "role": "Follow the preceding slot's current integer position.",
+      "notes": {
+        "01ABFE": "Corrected steering arrives M16, other paths M8. REP selects word A and indexes.",
+        "01AC00": "Read the predecessor's direct-page address as an absolute index.",
+        "01AC02": "Sample current X, not the outer scan's previous-position snapshot.",
+        "01AC05": "Update this segment's X anchor.",
+        "01AC07": "Read current predecessor Y.",
+        "01AC0A": "Update the Y anchor.",
+        "01AC0C": "Restore byte widths before the table lookup.",
+        "01AC0E": "Tail-call the same offset routine used during initialization."
+      }
+    },
+    {
+      "at": "01AC11",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Stationary root return.",
+      "notes": {
+        "01AC11": "No predecessor is dereferenced for variant zero."
+      }
+    },
+    {
+      "at": "01AC12",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Retirement dispatch.",
+      "notes": {
+        "01AC14": "Use phase offsets zero, two and four for waiting, countdown and release."
+      }
+    },
+    {
+      "at": "01AC1D",
+      "count": 5,
+      "m": 8,
+      "x": 8,
+      "role": "Bypass ordered retirement on a negative signal.",
+      "notes": {
+        "01AC21": "Nonnegative values enter the predecessor handoff path.",
+        "01AC25": "Schedule release phase four directly. This path skips the effect and countdown."
+      }
+    },
+    {
+      "at": "01AC28",
+      "count": 9,
+      "m": 8,
+      "x": 8,
+      "role": "Wait for the preceding segment's completion flag.",
+      "notes": {
+        "01AC2A": "The root has no predecessor and starts immediately.",
+        "01AC2E": "Load the saved slot pointer in word X.",
+        "01AC30": "Read predecessor +$3D through the low WRAM mirror.",
+        "01AC33": "Restore byte indexes without modifying the tested Z flag.",
+        "01AC35": "A nonzero flag starts this segment's effect.",
+        "01AC37": "Otherwise request visibility and keep waiting. No local timeout or ID guard appears here."
+      }
+    },
+    {
+      "at": "01AC3C",
+      "count": 6,
+      "m": 8,
+      "x": 8,
+      "role": "Start one retirement interval.",
+      "notes": {
+        "01AC3C": "The shared effect service attempts allocation at the current integer position. The caller does not branch on allocation success.",
+        "01AC42": "Set ten admitted countdown passes.",
+        "01AC46": "Select retirement phase two."
+      }
+    },
+    {
+      "at": "01AC49",
+      "count": 7,
+      "m": 8,
+      "x": 8,
+      "role": "Pass the release signal along the chain.",
+      "notes": {
+        "01AC4B": "Wait while the decremented countdown is nonzero.",
+        "01AC4F": "Set this slot's handoff byte so its successor can start.",
+        "01AC53": "Select cleanup on the next dispatch."
+      }
+    },
+    {
+      "at": "01AC56",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Release the actor.",
+      "notes": {
+        "01AC56": "The release service widens X and does not erase +$3D."
+      }
+    },
+    {
+      "at": "01AC5A",
+      "count": 1,
+      "m": 8,
+      "x": 16,
+      "role": "Return after cleanup.",
+      "notes": {
+        "01AC5A": "Return to the actor entry with byte A and word indexes."
+      }
+    },
+    {
+      "at": "01AC5B",
+      "count": 11,
+      "m": 8,
+      "x": 8,
+      "role": "Select the signed XY pair and extend nonnegative X.",
+      "notes": {
+        "01AC5B": "Save status. Both reviewed callers have byte indexes.",
+        "01AC61": "Use twice the low five heading bits, an even offset from zero through $3E.",
+        "01AC64": "Load signed X from a two-byte pair at DBR:$BABD + X.",
+        "01AC67": "Negative values require an $FF high byte.",
+        "01AC6C": "After XBA, zero is ready to become the high byte."
+      }
+    },
+    {
+      "at": "01AC6E",
+      "count": 13,
+      "m": 8,
+      "x": 8,
+      "role": "Sign-extend X, add the anchor and begin signed Y lookup.",
+      "notes": {
+        "01AC6E": "Move a negative X byte into the hidden high accumulator before loading $FF.",
+        "01AC71": "Swap the original X byte back below its extension.",
+        "01AC77": "Store the sum of the signed offset and anchor as integer X.",
+        "01AC7B": "Read signed Y from the second byte of the same pair.",
+        "01AC7E": "Extend negative Y with $FF.",
+        "01AC83": "Use zero as the high byte for nonnegative Y."
+      }
+    },
+    {
+      "at": "01AC85",
+      "count": 8,
+      "m": 8,
+      "x": 8,
+      "role": "Complete integer Y without altering the fraction.",
+      "notes": {
+        "01AC85": "Save the negative Y byte across the high-byte fill.",
+        "01AC88": "Reassemble the signed offset.",
+        "01AC8E": "Write anchor Y plus offset, preserving +$07.",
+        "01AC90": "Restore the caller's status."
+      }
+    },
+    {
+      "at": "01AC91",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Return from placement.",
+      "notes": {
+        "01AC91": "Return to initialization or the common active tail."
+      }
+    },
+    {
+      "at": "01AC92",
+      "count": 13,
+      "m": 8,
+      "x": 8,
+      "role": "Shift the direction history in ascending address order.",
+      "notes": {
+        "01AC93": "Use word A, X and Y for the block move. Save bank and indexes on the stack.",
+        "01AC98": "The MVN count is length minus one. $001E transfers 31 bytes.",
+        "01AC9B": "Source starts at $7F:CD56.",
+        "01AC9E": "Destination starts one byte earlier at $7F:CD55.",
+        "01ACA1": "Copy up through source $CD74 and destination $CD73. The offered angle now occupies indices 30 and 31.",
+        "01ACA6": "Restore DBR after the block move.",
+        "01ACA7": "Restore the original widths."
+      }
+    },
+    {
+      "at": "01ACA8",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Return from the history shift.",
+      "notes": {
+        "01ACA8": "The tip resumes with byte A and indexes."
+      }
+    },
+    {
+      "at": "01ACA9",
+      "count": 8,
+      "m": 8,
+      "x": 8,
+      "role": "Initialize the complete 32-byte history.",
+      "notes": {
+        "01ACAC": "Start at index 31.",
+        "01ACB0": "Store heading sixteen in the shared bank.",
+        "01ACB5": "Loop through index zero, stopping at byte index $FF.",
+        "01ACB7": "Restore caller status."
+      }
+    },
+    {
+      "at": "01ACB8",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Return from the root-only initializer.",
+      "notes": {
+        "01ACB8": "The caller widens A for its anchor copy."
+      }
+    },
+    {
+      "at": "00DB4B",
+      "count": 16,
+      "m": 8,
+      "x": 8,
+      "role": "Check exactly what the shared release erases.",
+      "notes": {
+        "00DB4F": "Load the optional word at +$0C.",
+        "00DB51": "A null association bypasses the separate bank $7E write.",
+        "00DB58": "Clear the associated byte in bank $7E when the pointer is nonzero.",
+        "00DB5E": "Clear actor status and routine together.",
+        "00DB60": "Clear phase and substate.",
+        "00DB62": "Clear +$0E..+$0F. The handoff byte and angular rate survive this release.",
+        "00DB64": "Return byte A with word indexes."
+      }
+    }
+  ],
+  "fields": [
+    {
+      "base": "Actor direct page",
+      "offset": "+$01",
+      "size": 1,
+      "meaning": "Even routine offset. Zero initializes, two updates and four retires the segment.",
+      "refs": [
+        "01AA09",
+        "01AA7A",
+        "01AAD8",
+        "01AB8D"
+      ]
+    },
+    {
+      "base": "Actor direct page",
+      "offset": "+$02",
+      "size": 1,
+      "meaning": "Phase offset. Active phases zero, two and four select child travel, allocation and following. Retirement reuses the same offsets for wait, countdown and release.",
+      "refs": [
+        "01AAA3",
+        "01AAB2",
+        "01AAEE",
+        "01AB93",
+        "01AC12",
+        "01AC46",
+        "01AC53"
+      ]
+    },
+    {
+      "base": "Actor direct page",
+      "offset": "+$03",
+      "size": 1,
+      "meaning": "Travel substate, zero for anchor reset and two for the 22 half-pixel movements.",
+      "refs": [
+        "01AAE7",
+        "01AB10",
+        "01AB2D"
+      ]
+    },
+    {
+      "base": "Actor direct page",
+      "offset": "+$05",
+      "size": 2,
+      "meaning": "Current integer X in pixels. Used as a child's anchor. Table placement preserves the fractional byte at +$04.",
+      "refs": [
+        "01AA32",
+        "01AB02",
+        "01AB5B",
+        "01AC77"
+      ]
+    },
+    {
+      "base": "Actor direct page",
+      "offset": "+$08",
+      "size": 2,
+      "meaning": "Current integer Y in pixels. Anchor restores and radial placement leave +$07 untouched.",
+      "refs": [
+        "01AA36",
+        "01AB06",
+        "01AB63",
+        "01AC8E"
+      ]
+    },
+    {
+      "base": "Actor direct page",
+      "offset": "+$0A",
+      "size": 1,
+      "meaning": "Type 3 ID one selects this same controller recursively.",
+      "refs": [
+        "80D221",
+        "01AB4A"
+      ]
+    },
+    {
+      "base": "Actor direct page",
+      "offset": "+$0B",
+      "size": 1,
+      "meaning": "Role byte. Zero is root. Positive is a history follower. Negative selects steering. The confirmed constructor writes one or $FF only.",
+      "refs": [
+        "01AA15",
+        "01AAE3",
+        "01AB6F",
+        "01AB82",
+        "01AB98",
+        "01AC28"
+      ]
+    },
+    {
+      "base": "Actor direct page",
+      "offset": "+$1C",
+      "size": 2,
+      "meaning": "Signed vertical speed in 1/256 pixel units. Native subtraction of $FF80 moves down by half a pixel.",
+      "refs": [
+        "01AA43",
+        "01AAFC",
+        "01AB1C"
+      ]
+    },
+    {
+      "base": "Actor direct page",
+      "offset": "+$1E",
+      "size": 2,
+      "meaning": "Fractional heading, little-endian 8.8 units. +$1F is the integer phase modulo 32 for the pair lookup. Intermediate links replace only the high byte.",
+      "refs": [
+        "01AA57",
+        "01AA59",
+        "01AB9E",
+        "01ABEE",
+        "01ABF0",
+        "01ABFC",
+        "01AC5E"
+      ]
+    },
+    {
+      "base": "Actor direct page",
+      "offset": "+$20",
+      "size": 2,
+      "meaning": "Receiver offset $BAB9 in the current data bank. The normal bank $06 row has signed center (0,0) and byte half extents (6,6).",
+      "refs": [
+        "01AA3F",
+        "01AAB8"
+      ]
+    },
+    {
+      "base": "Actor direct page",
+      "offset": "+$33",
+      "size": 1,
+      "meaning": "Local latch initialized zero. A successful allocation sets it to one and prevents a second child.",
+      "refs": [
+        "01AA70",
+        "01AB34",
+        "01AB48"
+      ]
+    },
+    {
+      "base": "Actor direct page",
+      "offset": "+$34",
+      "size": 1,
+      "meaning": "Child ordinal times four. Normal followers read offsets 4 through 24 in steps of four. The tip receives 28 but follows its steering branch.",
+      "refs": [
+        "01AB88",
+        "01ABF6"
+      ]
+    },
+    {
+      "base": "Actor direct page",
+      "offset": "+$35",
+      "size": 4,
+      "meaning": "Two little-endian anchor words, X then Y. Copied into new children and refreshed from the predecessor by followers and tip.",
+      "refs": [
+        "01AA34",
+        "01AA38",
+        "01AB5D",
+        "01AB65",
+        "01AC05",
+        "01AC0A",
+        "01AC75",
+        "01AC8C"
+      ]
+    },
+    {
+      "base": "Actor direct page",
+      "offset": "+$39",
+      "size": 1,
+      "meaning": "Retained $24 flag mask restored at entry before dispatch.",
+      "refs": [
+        "01AA05",
+        "01AA62"
+      ]
+    },
+    {
+      "base": "Actor direct page",
+      "offset": "+$3A",
+      "size": 2,
+      "meaning": "Slot address of the immediate predecessor in mirrored WRAM. The root sets both bytes to zero. Following and ordered removal dereference the pointer without checking its ID.",
+      "refs": [
+        "01AA25",
+        "01AA27",
+        "01AB58",
+        "01AC00",
+        "01AC2E"
+      ]
+    },
+    {
+      "base": "Actor direct page",
+      "offset": "+$3C",
+      "size": 1,
+      "meaning": "Remaining child travel updates, later the ten-pass retirement countdown.",
+      "refs": [
+        "01AB0C",
+        "01AB15",
+        "01AB1A",
+        "01AC42",
+        "01AC49"
+      ]
+    },
+    {
+      "base": "Actor direct page",
+      "offset": "+$3D",
+      "size": 1,
+      "meaning": "Completion byte. Cleared on initialization and set after the local countdown. A waiting successor polls this byte in the preceding slot.",
+      "refs": [
+        "01AA72",
+        "01AC30",
+        "01AC4F"
+      ]
+    },
+    {
+      "base": "Actor direct page",
+      "offset": "+$3E",
+      "size": 2,
+      "meaning": "Signed 8.8 angular rate. Each admitted correction changes it by $40 and clamps the result to plus or minus $0100.",
+      "refs": [
+        "01AA29",
+        "01AA2B",
+        "01ABC7",
+        "01ABD3",
+        "01ABEB"
+      ]
+    },
+    {
+      "base": "Shared WRAM bank $7F",
+      "offset": "$CD50",
+      "size": 1,
+      "meaning": "Successful child count. Zeroed only at root initialization and compared with seven on every eligible growth attempt.",
+      "refs": [
+        "01AA19",
+        "01AB38",
+        "01AB77"
+      ]
+    },
+    {
+      "base": "Shared WRAM bank $7F",
+      "offset": "$CD51",
+      "size": 1,
+      "meaning": "Group retirement signal. Zero active, one ordered effect sequence, $FF camera rejection with direct release scheduling.",
+      "refs": [
+        "01AA1D",
+        "01AA81",
+        "01AA9D",
+        "01AAD2",
+        "01AC1D"
+      ]
+    },
+    {
+      "base": "Shared WRAM bank $7F",
+      "offset": "$CD52",
+      "size": 1,
+      "meaning": "Shared count of nonzero weapon response results. Only the root compares it with the threshold $20.",
+      "refs": [
+        "01AA21",
+        "01AA8B",
+        "01AAC2",
+        "01AAC7"
+      ]
+    },
+    {
+      "base": "Shared WRAM bank $7F",
+      "offset": "$CD53",
+      "size": 1,
+      "meaning": "Target heading last written by completion of travel or the steering service.",
+      "refs": [
+        "01AB23",
+        "01ABB2"
+      ]
+    },
+    {
+      "base": "Shared WRAM bank $7F",
+      "offset": "$CD55",
+      "size": 32,
+      "meaning": "Whole-heading history. Initial value $10. The tip writes index 31 and shifts indices 1..31 to 0..30 with MVN.",
+      "refs": [
+        "01ABA0",
+        "01ABF8",
+        "01AC9B",
+        "01AC9E",
+        "01ACA1",
+        "01ACB0"
+      ]
+    },
+    {
+      "base": "Low WRAM mirror",
+      "offset": "$09CB",
+      "size": 1,
+      "meaning": "Counter sampled by the tip. Correction requires both low bits clear. An individual controller update alone does not establish its cadence.",
+      "refs": [
+        "01ABA7",
+        "01ABAA"
+      ]
+    },
+    {
+      "base": "Data bank normally $06",
+      "offset": "$BABD",
+      "size": 64,
+      "meaning": "Thirty-two pairs of signed byte displacements, X then Y, stride two. Indices 0, 8, 16 and 24 yield (0,-12), (+11,0), (0,+11) and (-12,0).",
+      "refs": [
+        "01AC61",
+        "01AC64",
+        "01AC7B"
+      ]
+    }
+  ],
+  "pointers": [
+    {
+      "at": "80FB90",
+      "width": 2,
+      "bank": "80",
+      "target": "80FC6B",
+      "use": "80D225",
+      "meaning": "Bank $80 mirror of the type 3 directory. ID one indexes $FB8E plus two."
+    },
+    {
+      "at": "01AA0F",
+      "width": 2,
+      "bank": "01",
+      "target": "01AA15",
+      "use": "01AA0B",
+      "meaning": "Initialize. Offset 0 is a raw byte index into bank $01 near words."
+    },
+    {
+      "at": "01AA11",
+      "width": 2,
+      "bank": "01",
+      "target": "01AA81",
+      "use": "01AA0B",
+      "meaning": "Update. Offset 2 is a raw byte index into bank $01 near words."
+    },
+    {
+      "at": "01AA13",
+      "width": 2,
+      "bank": "01",
+      "target": "01AC12",
+      "use": "01AA0B",
+      "meaning": "Retire. Offset 4 is a raw byte index into bank $01 near words."
+    },
+    {
+      "at": "01AADD",
+      "width": 2,
+      "bank": "01",
+      "target": "01AAE3",
+      "use": "01AAA5",
+      "meaning": "Distinguish root and traveling child. Offset 0 is a raw byte index into bank $01 near words."
+    },
+    {
+      "at": "01AADF",
+      "width": 2,
+      "bank": "01",
+      "target": "01AB30",
+      "use": "01AAA5",
+      "meaning": "Allocate a successor. Offset 2 is a raw byte index into bank $01 near words."
+    },
+    {
+      "at": "01AAE1",
+      "width": 2,
+      "bank": "01",
+      "target": "01AB98",
+      "use": "01AAA5",
+      "meaning": "Follow or steer. Offset 4 is a raw byte index into bank $01 near words."
+    },
+    {
+      "at": "01AAF3",
+      "width": 2,
+      "bank": "01",
+      "target": "01AAF7",
+      "use": "01AAE9",
+      "meaning": "Reset the child origin. Offset 0 is a raw byte index into bank $01 near words."
+    },
+    {
+      "at": "01AAF5",
+      "width": 2,
+      "bank": "01",
+      "target": "01AB13",
+      "use": "01AAE9",
+      "meaning": "Move downward. Offset 2 is a raw byte index into bank $01 near words."
+    },
+    {
+      "at": "01AC17",
+      "width": 2,
+      "bank": "01",
+      "target": "01AC1D",
+      "use": "01AC14",
+      "meaning": "Check signal and predecessor. Offset 0 is a raw byte index into bank $01 near words."
+    },
+    {
+      "at": "01AC19",
+      "width": 2,
+      "bank": "01",
+      "target": "01AC49",
+      "use": "01AC14",
+      "meaning": "Count ten passes. Offset 2 is a raw byte index into bank $01 near words."
+    },
+    {
+      "at": "01AC1B",
+      "width": 2,
+      "bank": "01",
+      "target": "01AC56",
+      "use": "01AC14",
+      "meaning": "Release the slot. Offset 4 is a raw byte index into bank $01 near words."
+    },
+    {
+      "at": "80D1CE",
+      "width": 2,
+      "bank": "80",
+      "target": "80D211",
+      "use": "80D1CD",
+      "meaning": "Invoke the normal snapshot and dispatch path. Cleanup can leave X wide. The scanner uses no index-sensitive operand before the next SEP."
+    },
+    {
+      "at": "80FC6C",
+      "width": 3,
+      "bank": "01",
+      "target": "01AA05",
+      "use": "80FC6B",
+      "meaning": "Call the bank $01 controller with the actor direct page."
+    },
+    {
+      "at": "01AA2E",
+      "width": 2,
+      "bank": "01",
+      "target": "01ACA9",
+      "use": "01AA2D",
+      "meaning": "Fill all 32 angle samples with $10."
+    },
+    {
+      "at": "01AA48",
+      "width": 3,
+      "bank": "00",
+      "target": "00DA22",
+      "use": "01AA47",
+      "meaning": "Common defaults read ID one through $06:A34D and return M8/X8. They clear motion but leave the upper private fields intact."
+    },
+    {
+      "at": "01AA52",
+      "width": 3,
+      "bank": "08",
+      "target": "08C690",
+      "use": "01AA51",
+      "meaning": "Start selector one. This service preserves caller status."
+    },
+    {
+      "at": "01AA5C",
+      "width": 2,
+      "bank": "01",
+      "target": "01AC5B",
+      "use": "01AA5B",
+      "meaning": "Resolve the heading against the stored anchor. Pair sixteen is (0,+11)."
+    },
+    {
+      "at": "01AA94",
+      "width": 3,
+      "bank": "00",
+      "target": "00D813",
+      "use": "01AA93",
+      "meaning": "Expanded bounds admit camera-relative X from -64 through 319 and Y from -64 through 287. This service returns byte A and preserves comparison carry."
+    },
+    {
+      "at": "01AAAB",
+      "width": 3,
+      "bank": "08",
+      "target": "08C673",
+      "use": "01AAAA",
+      "meaning": "The script service saves P, uses local widths and restores P."
+    },
+    {
+      "at": "01AAAF",
+      "width": 3,
+      "bank": "00",
+      "target": "00D859",
+      "use": "01AAAE",
+      "meaning": "The camera service takes either index width. Admission selects byte indexes and rejection can retain the incoming width."
+    },
+    {
+      "at": "01AAB9",
+      "width": 3,
+      "bank": "08",
+      "target": "08D79A",
+      "use": "01AAB8",
+      "meaning": "The shared weapon service selects word indexes for its candidate scan and returns a byte result."
+    },
+    {
+      "at": "01AACC",
+      "width": 3,
+      "bank": "08",
+      "target": "08D752",
+      "use": "01AACB",
+      "meaning": "Call player contact in all active phases. This service sets its own index width."
+    },
+    {
+      "at": "01AB1D",
+      "width": 3,
+      "bank": "00",
+      "target": "00DA02",
+      "use": "01AB1C",
+      "meaning": "Subtract native VY from the fixed-point Y coordinate. Twenty-two calls add 11 pixels and restore the starting fraction."
+    },
+    {
+      "at": "01AB41",
+      "width": 3,
+      "bank": "00",
+      "target": "00DAE5",
+      "use": "01AB40",
+      "meaning": "The first-free allocator checks the status and routine word of each $40-byte slot, from $0D18 through $1098. It returns byte A, word X and Z set on success."
+    },
+    {
+      "at": "01ABA5",
+      "width": 2,
+      "bank": "01",
+      "target": "01AC92",
+      "use": "01ABA4",
+      "meaning": "Shift 31 bytes toward lower addresses every tip pass."
+    },
+    {
+      "at": "01ABAF",
+      "width": 3,
+      "bank": "08",
+      "target": "08DD6A",
+      "use": "01ABAE",
+      "meaning": "Compute a direction from this segment to the player. The helper restores P and returns a byte from DBR:$B04F,X."
+    },
+    {
+      "at": "01AC0F",
+      "width": 2,
+      "bank": "01",
+      "target": "01AC5B",
+      "use": "01AC0E",
+      "meaning": "Tail-call the same offset routine used during initialization."
+    },
+    {
+      "at": "01AC38",
+      "width": 3,
+      "bank": "00",
+      "target": "00D859",
+      "use": "01AC37",
+      "meaning": "Otherwise request visibility and keep waiting. No local timeout or ID guard appears here."
+    },
+    {
+      "at": "01AC3D",
+      "width": 3,
+      "bank": "08",
+      "target": "08E0F0",
+      "use": "01AC3C",
+      "meaning": "The shared effect service attempts allocation at the current integer position. The caller does not branch on allocation success."
+    },
+    {
+      "at": "01AC57",
+      "width": 3,
+      "bank": "00",
+      "target": "00DB4B",
+      "use": "01AC56",
+      "meaning": "The release service widens X and does not erase +$3D."
+    }
+  ],
+  "gaps": [
+    "The 13-stage placement inventory contains no direct type 3 ID $01 record. The confirmed spawn code at $01:AB40 presupposes an existing segment and writes only nonzero variants. No external zero-variant initializer or runtime instance is established. The source is insufficient to assign an enemy name.",
+    "Immediate ID-one writes at $08:C3F8 and $08:DFD9 are false leads for root creation. The surrounding calls allocate other pools at $0B48 and $1518, not the $0D18 type 3 pool. Indirect producers and other paths remain possible.",
+    "The reviewed Mecha Arm code also uses part of $7F:CD50 onward. Its six cumulative angle words are a different layout. Shared addresses alone do not identify this actor or show that the controllers coexist.",
+    "The tip reads +$3E before any explicit tip-local zeroing in this path. The root clears its own word and local cleanup leaves the upper slot fields intact. Initial rate on a reused slot and the lifetime of the predecessor handoff under slot reuse need live evidence.",
+    "The response count tracks returned nonzero values, not a verified number of shots or points of damage. No emulator, per-stage timing, asset availability, rendering, or XSharp behavior comparison was run."
+  ]
+}

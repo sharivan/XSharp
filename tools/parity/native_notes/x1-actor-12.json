@@ -1,0 +1,1353 @@
+{
+  "id": "x1-actor-12",
+  "game": "X1",
+  "title": "Road Attacker shell, reciprocal slot links, suspension and rider contact",
+  "summary": "X1 USA revision byte 00. The type 3 selector $12 has zero stage tuples. RoadAttacker.Import.cs checks a live $11/$12 pair with reciprocal +$33 words and the stopped shell descriptor $C933. In this image $81:D69C creates that exact $12 in the $0E68 actor pool. Stage $00 has type 3 parent $11 with parameter zero at index 81 (5880,388), 82 (6000,388) and 84 (6536,436), all decimal. A separate $1A path builds $11 with parameter $80. The parent can move into an earlier free slot and retry to keep its body later in the ascending scan. The shell samples current coordinates, runs the previous mirrored phase, updates suspension and height, then copies the parent header for the contact gate. Contact can move the player directly and queue compression for a subsequent visit. Maintaining that order and the two slot identities matters for replay and imports.",
+  "sources": [
+    "XSharp.Enemies.X1/Enemies/Functional/RoadAttacker.cs",
+    "XSharp.Enemies.X1/Enemies/Functional/RoadAttacker.Import.cs",
+    "XSharp.Enemies.X1/Enemies/Functional/RoadAttackerMotion.cs",
+    "docs/parity/x1-intro/README.md",
+    "XSharp.Tests/RoadAttackerSpawnTests.cs",
+    "docs/parity/native-code/x1/x1-ride-armor.md",
+    "EnemyExtractor/RomImage.cs",
+    "MegaEDXCore/MegaEDX/MMXCore.cs"
+  ],
+  "blocks": [
+    {
+      "at": "80801B",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Default data bank",
+      "notes": {
+        "80801E": "Install $86 for absolute data reads, distinct from dispatch banks."
+      }
+    },
+    {
+      "at": "80D500",
+      "count": 14,
+      "m": 8,
+      "x": 8,
+      "role": "Ascending actor scan",
+      "notes": {
+        "80D505": "Move the record address to D.",
+        "80D50A": "Skip inactive records.",
+        "80D50C": "Call the indexed dispatcher.",
+        "80D512": "Step $40 through fifteen records, last $11E8.",
+        "80D518": "Continue below $1228."
+      }
+    },
+    {
+      "at": "80D546",
+      "count": 12,
+      "m": 8,
+      "x": 8,
+      "role": "Snapshot before type 3 dispatch",
+      "notes": {
+        "80D54A": "Save old integer X.",
+        "80D54E": "Save old integer Y.",
+        "80D554": "Clear bit 7 in +$0E.",
+        "80D556": "Read actor selector.",
+        "80D558": "Double in A8.",
+        "80D55A": "Jump through a bank $80 word and retain the scanner return."
+      }
+    },
+    {
+      "at": "80FA1C",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Chassis bridge",
+      "notes": {
+        "80FA1C": "Call the producer of $12.",
+        "80FA20": "Return to the scanner."
+      }
+    },
+    {
+      "at": "80FA21",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Shell bridge",
+      "notes": {
+        "80FA21": "Call the paired body.",
+        "80FA25": "RTS consumes the scan return after RTL."
+      }
+    },
+    {
+      "at": "81D541",
+      "count": 7,
+      "m": 8,
+      "x": 8,
+      "role": "Chassis phase call",
+      "notes": {
+        "81D541": "Reapply saved flags.",
+        "81D547": "Dispatch by chassis +$01, a byte offset.",
+        "81D54E": "Stop immediately if this visit released the record."
+      }
+    },
+    {
+      "at": "81D5D1",
+      "count": 28,
+      "m": 8,
+      "x": 8,
+      "role": "Placement eligibility and priority",
+      "notes": {
+        "81D5D5": "Negative subtype skips position and probe tests.",
+        "81D5E1": "Reject a placed chassis with unsigned X below player X.",
+        "81D5E9": "Probe at offset (0,16).",
+        "81D5EF": "Reject result below $34.",
+        "81D5F1": "Collect other matching records.",
+        "81D5FB": "Reject Y >= 4, corresponding to at least two other records.",
+        "81D602": "Read the first peer priority.",
+        "81D60D": "Use two if that peer holds six."
+      }
+    },
+    {
+      "at": "81D60F",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Default priority",
+      "notes": {
+        "81D60F": "Choose six without a competing six."
+      }
+    },
+    {
+      "at": "81D613",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "Rejected placement",
+      "notes": {
+        "81D617": "Release the placed record and reservation."
+      }
+    },
+    {
+      "at": "81D61C",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Rejected delivered chassis",
+      "notes": {
+        "81D61C": "Release the record without treating the carrier link as a stage reservation."
+      }
+    },
+    {
+      "at": "81D621",
+      "count": 23,
+      "m": 8,
+      "x": 8,
+      "role": "Prepare chassis and seek body",
+      "notes": {
+        "81D621": "Store priority.",
+        "81D623": "Initialize the common actor header.",
+        "81D62D": "Delivered records start at $0C.",
+        "81D63D": "Set initial shot countdown to 100.",
+        "81D649": "Start with five health.",
+        "81D651": "Request a free actor, returning X16."
+      }
+    },
+    {
+      "at": "828321",
+      "count": 13,
+      "m": 8,
+      "x": 8,
+      "role": "Pool search",
+      "notes": {
+        "828326": "Test both header bytes together for zero.",
+        "82832D": "Skip $40 bytes.",
+        "828331": "Stop before $1228.",
+        "828338": "Failure returns A8 equal to one with Z clear and X16."
+      }
+    },
+    {
+      "at": "82833B",
+      "count": 2,
+      "m": 16,
+      "x": 16,
+      "role": "Free record",
+      "notes": {
+        "82833B": "Set Z and restore A8 while retaining X16."
+      }
+    },
+    {
+      "at": "81D655",
+      "count": 5,
+      "m": 8,
+      "x": 16,
+      "role": "No room for shell",
+      "notes": {
+        "81D655": "Z set means success.",
+        "81D65B": "On ordinary failure release the reservation too."
+      }
+    },
+    {
+      "at": "81D660",
+      "count": 2,
+      "m": 8,
+      "x": 16,
+      "role": "No room on delivery",
+      "notes": {
+        "81D660": "Drop the carrier-supplied chassis."
+      }
+    },
+    {
+      "at": "81D665",
+      "count": 15,
+      "m": 8,
+      "x": 16,
+      "role": "Reorder when the search returned a lower address",
+      "notes": {
+        "81D668": "Save current D as a word.",
+        "81D66E": "Take the pairing path if X is at least D.",
+        "81D679": "Copy $20 bytes of chassis via the bank-zero WRAM mirror, with A starting at $001F.",
+        "81D67E": "Reset phase and subphase in the earlier record.",
+        "81D681": "Release the old slot. The earlier record has missed this scan."
+      }
+    },
+    {
+      "at": "81D685",
+      "count": 2,
+      "m": 8,
+      "x": 16,
+      "role": "Relocation exit",
+      "notes": {
+        "81D685": "Restore byte widths before returning."
+      }
+    },
+    {
+      "at": "81D688",
+      "count": 17,
+      "m": 16,
+      "x": 16,
+      "role": "Pair chassis and shell",
+      "notes": {
+        "81D689": "Write parent address into the child.",
+        "81D68C": "Write child address into the parent.",
+        "81D691": "Set chassis descriptor.",
+        "81D697": "Mark shell active.",
+        "81D69C": "Set shell selector $12.",
+        "81D6A3": "Priority is parent minus two.",
+        "81D6A8": "Nonnegative subtype needs no third record.",
+        "81D6AA": "Seek an additional record for delivery."
+      }
+    },
+    {
+      "at": "81D6AE",
+      "count": 6,
+      "m": 8,
+      "x": 16,
+      "role": "Third allocation failed",
+      "notes": {
+        "81D6B0": "Recover shell address.",
+        "81D6B4": "Clear shell header words through +$03.",
+        "81D6BA": "Release the parent as well."
+      }
+    },
+    {
+      "at": "81D6BE",
+      "count": 2,
+      "m": 8,
+      "x": 16,
+      "role": "Delivery failure exit",
+      "notes": {
+        "81D6BE": "Normalize both widths."
+      }
+    },
+    {
+      "at": "81D6C1",
+      "count": 12,
+      "m": 8,
+      "x": 16,
+      "role": "Additional delivery record",
+      "notes": {
+        "81D6C6": "Type 3 selector $1B.",
+        "81D6D6": "Link to the chassis at +$20.",
+        "81D6DB": "Copy the carrier address to +$0C."
+      }
+    },
+    {
+      "at": "81D6DE",
+      "count": 2,
+      "m": 16,
+      "x": 16,
+      "role": "Pairing complete",
+      "notes": {
+        "81D6DE": "Both successful paths converge here and normalize M and X."
+      }
+    },
+    {
+      "at": "889511",
+      "count": 8,
+      "m": 8,
+      "x": 8,
+      "role": "Carrier checks other chassis",
+      "notes": {
+        "889513": "Temporarily use ID $11 for the matching scan.",
+        "88951B": "Restore ID $1A.",
+        "889521": "Skip creation when the count in Y equals four."
+      }
+    },
+    {
+      "at": "889524",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Request chassis slot",
+      "notes": {
+        "889524": "Call the same actor allocator."
+      }
+    },
+    {
+      "at": "889528",
+      "count": 16,
+      "m": 8,
+      "x": 16,
+      "role": "Prepare a delivered $11",
+      "notes": {
+        "889528": "Allocation failure still advances the carrier.",
+        "88952F": "Set chassis selector.",
+        "889534": "Set high subtype bit.",
+        "88953A": "Save carrier D.",
+        "889548": "Place it 48 pixels above carrier Y."
+      }
+    },
+    {
+      "at": "88954D",
+      "count": 6,
+      "m": 8,
+      "x": 16,
+      "role": "Carrier continuation",
+      "notes": {
+        "88954D": "Normalize the index width on all exits.",
+        "889551": "Reload $F0 whether a chassis was created or skipped."
+      }
+    },
+    {
+      "at": "81D729",
+      "count": 5,
+      "m": 8,
+      "x": 8,
+      "role": "Parent compression request",
+      "notes": {
+        "81D72F": "Write four through parent +$33 to the shell mailbox."
+      }
+    },
+    {
+      "at": "81D966",
+      "count": 5,
+      "m": 8,
+      "x": 8,
+      "role": "Parent compression request",
+      "notes": {
+        "81D96C": "Write four through parent +$33 to the shell mailbox."
+      }
+    },
+    {
+      "at": "81D820",
+      "count": 8,
+      "m": 8,
+      "x": 8,
+      "role": "Passenger check by chassis",
+      "notes": {
+        "81D824": "Read prior shell rider flag. A rider refreshes the chassis timeout to $FF."
+      }
+    },
+    {
+      "at": "81D831",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "Empty vehicle timeout",
+      "notes": {
+        "81D831": "Count down only without a rider.",
+        "81D835": "Zero expires chassis health.",
+        "81D837": "Continue common chassis logic."
+      }
+    },
+    {
+      "at": "81D997",
+      "count": 8,
+      "m": 8,
+      "x": 8,
+      "role": "Passenger check by chassis",
+      "notes": {
+        "81D99B": "Read prior shell rider flag. A rider refreshes the chassis timeout to $FF."
+      }
+    },
+    {
+      "at": "81D9A8",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "Empty vehicle timeout",
+      "notes": {
+        "81D9A8": "Count down only without a rider.",
+        "81D9AC": "Zero expires chassis health.",
+        "81D9AE": "Continue common chassis logic."
+      }
+    },
+    {
+      "at": "81D78C",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Chassis fire tail",
+      "notes": {
+        "81D78C": "Jump into the countdown."
+      }
+    },
+    {
+      "at": "81DC6E",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Chassis fire countdown",
+      "notes": {
+        "81DC6E": "Decrement first.",
+        "81DC72": "Only on zero request a projectile record."
+      }
+    },
+    {
+      "at": "81DC76",
+      "count": 12,
+      "m": 8,
+      "x": 16,
+      "role": "Projectile allocation",
+      "notes": {
+        "81DC76": "Failure skips the signal and reaches the unconditional increment at $DCBD.",
+        "81DC7D": "Set projectile-pool ID $0A.",
+        "81DC8A": "Preserve the facing test and clear carry before selecting signed X displacement."
+      }
+    },
+    {
+      "at": "81DC93",
+      "count": 21,
+      "m": 16,
+      "x": 16,
+      "role": "Notify shell only on successful shot",
+      "notes": {
+        "81DC96": "Add either +24 or -24 to chassis X.",
+        "81DCA1": "Shot Y is chassis Y minus twelve.",
+        "81DCAA": "Mask random result to 0..15.",
+        "81DCB1": "Read one of 16 reload bytes at $86:C91B, values 70, 90 or 100.",
+        "81DCB8": "Increment shell +$3B through the reciprocal link.",
+        "81DCBD": "Increment reload also on failure, so zero becomes one for immediate retry."
+      }
+    },
+    {
+      "at": "81DCC0",
+      "count": 34,
+      "m": 8,
+      "x": 8,
+      "role": "Shell update and order of observations",
+      "notes": {
+        "81DCC2": "Read parent address without an activity check.",
+        "81DCC7": "Copy integer X.",
+        "81DCCC": "Copy integer Y.",
+        "81DCD3": "Copy facing and flags as one byte.",
+        "81DCD9": "Dispatch using shell phase from before this visit.",
+        "81DCDC": "Process any pending spring request.",
+        "81DCE4": "Add prior rider to compression as words.",
+        "81DCE6": "Keep only the low byte, removing both neighboring fields.",
+        "81DCEC": "Apply that unsigned displacement to Y.",
+        "81DCF3": "Mirror active and phase after running the shell logic.",
+        "81DCF8": "Mirror secondary and tertiary phase.",
+        "81DD00": "Skip contact below phase four.",
+        "81DD04": "Also skip phase $0A, retaining the rider latch.",
+        "81DD06": "Resolve contact with the player.",
+        "81DD09": "Tail into the common finalizer."
+      }
+    },
+    {
+      "at": "81DD1D",
+      "count": 13,
+      "m": 8,
+      "x": 8,
+      "role": "Initialize shell",
+      "notes": {
+        "81DD1D": "Initialize common slot state.",
+        "81DD21": "Clear the shot signal.",
+        "81DD25": "Select sequence three.",
+        "81DD29": "Clear target, displacement, impulse and rider.",
+        "81DD36": "Set initial contact descriptor.",
+        "81DD3A": "Also the phase $0A return."
+      }
+    },
+    {
+      "at": "81DD3B",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Moving subphase dispatch",
+      "notes": {
+        "81DD3B": "Use mirrored +$02 unchanged as byte offset.",
+        "81DD3D": "Tail jump retains the main phase return."
+      }
+    },
+    {
+      "at": "81DD48",
+      "count": 6,
+      "m": 8,
+      "x": 8,
+      "role": "Moving subphase zero",
+      "notes": {
+        "81DD4A": "Skip reselecting sequence three when +$03 is nonzero.",
+        "81DD52": "Advance either way."
+      }
+    },
+    {
+      "at": "81DD57",
+      "count": 11,
+      "m": 8,
+      "x": 8,
+      "role": "Moving subphase two",
+      "notes": {
+        "81DD5D": "Start with sequence three on a zero tertiary phase.",
+        "81DD63": "No shot signal leaves sequence unchanged.",
+        "81DD65": "Consume all pending signals at once.",
+        "81DD69": "Override with sequence five.",
+        "81DD6D": "Advance."
+      }
+    },
+    {
+      "at": "81DD72",
+      "count": 6,
+      "m": 8,
+      "x": 8,
+      "role": "Moving subphase four",
+      "notes": {
+        "81DD78": "Select sequence four only when +$03 is zero.",
+        "81DD7C": "Advance."
+      }
+    },
+    {
+      "at": "81DD81",
+      "count": 6,
+      "m": 8,
+      "x": 8,
+      "role": "Moving subphase six",
+      "notes": {
+        "81DD87": "Select sequence $10 only when +$03 is zero.",
+        "81DD8B": "Advance."
+      }
+    },
+    {
+      "at": "81DD90",
+      "count": 10,
+      "m": 8,
+      "x": 8,
+      "role": "Phase four body",
+      "notes": {
+        "81DD92": "Nonzero secondary phase skips setup.",
+        "81DD96": "Select sequence one.",
+        "81DD9F": "Use the second collision descriptor.",
+        "81DDA3": "Advance."
+      }
+    },
+    {
+      "at": "81DDA8",
+      "count": 10,
+      "m": 8,
+      "x": 8,
+      "role": "Phase six body",
+      "notes": {
+        "81DDAA": "Nonzero secondary phase skips setup.",
+        "81DDAE": "Select sequence two.",
+        "81DDB7": "Use the third descriptor.",
+        "81DDBB": "Advance."
+      }
+    },
+    {
+      "at": "81DDC0",
+      "count": 5,
+      "m": 8,
+      "x": 8,
+      "role": "Phase eight",
+      "notes": {
+        "81DDC2": "Nonzero subphase returns directly.",
+        "81DDC6": "Select $11 without a following advance."
+      }
+    },
+    {
+      "at": "81DDCB",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Phase $0E or $0C",
+      "notes": {
+        "81DDCB": "Advance only for $0E.",
+        "81DDCF": "Phase $0C enters at this return."
+      }
+    },
+    {
+      "at": "81DDD0",
+      "count": 6,
+      "m": 8,
+      "x": 8,
+      "role": "Spring idle check",
+      "notes": {
+        "81DDD2": "A new request bypasses the comparison even if equal to current compression.",
+        "81DDD8": "With no request, only unequal states consume the clock."
+      }
+    },
+    {
+      "at": "81DDDB",
+      "count": 13,
+      "m": 8,
+      "x": 8,
+      "role": "Accept a request and run the timer",
+      "notes": {
+        "81DDDB": "Replace the target.",
+        "81DDDD": "Clear the request.",
+        "81DDE1": "Arm for this visit.",
+        "81DDE3": "Predecrement, stepping only on zero.",
+        "81DDE9": "Default to one tick between steps.",
+        "81DDEF": "Unsigned target below compression takes the decrement.",
+        "81DDF1": "Equality on a fresh request also reaches this increment."
+      }
+    },
+    {
+      "at": "81DDF5",
+      "count": 12,
+      "m": 8,
+      "x": 8,
+      "role": "Rebound and completion",
+      "notes": {
+        "81DDF5": "Reduce compression by one pixel.",
+        "81DDFD": "Rebound toward zero takes three ticks per pixel.",
+        "81DE03": "Retain target while still traveling.",
+        "81DE05": "At target reset it to zero.",
+        "81DE09": "Delay three ticks before the next step."
+      }
+    },
+    {
+      "at": "81DE0C",
+      "count": 46,
+      "m": 8,
+      "x": 8,
+      "role": "Player carry and collision axis",
+      "notes": {
+        "81DE0E": "Save rider status for edge detection.",
+        "81DE17": "Already supported this tick skips carry.",
+        "81DE1E": "Compute signed X movement since the scanner snapshot.",
+        "81DE24": "Translate player integer X.",
+        "81DE2A": "Include suspension change in Y movement.",
+        "81DE30": "Translate player integer Y.",
+        "81DE35": "Clear rider before retesting.",
+        "81DE3C": "Compare the shell with the player record at $0BA8.",
+        "81DE40": "Carry clear exits without overlap.",
+        "81DE4A": "Equal penetrations resolve horizontally.",
+        "81DE4C": "Smaller horizontal penetration does too.",
+        "81DE51": "Nonnegative vertical correction skips repositioning.",
+        "81DE59": "Negative correction adds two pixels before applying to player Y.",
+        "81DE61": "Negative original high byte means support.",
+        "81DE6B": "Suppress underside bit if either flag byte already has $04.",
+        "81DE6F": "Otherwise set underside bit $08."
+      }
+    },
+    {
+      "at": "81DE71",
+      "count": 9,
+      "m": 8,
+      "x": 16,
+      "role": "Top contact",
+      "notes": {
+        "81DE73": "Previous rider skips the new impulse.",
+        "81DE77": "Queue a two-pixel request after this visit already ran the spring.",
+        "81DE7B": "Record a rider.",
+        "81DE7F": "Merge the selected vertical bit into the player flags."
+      }
+    },
+    {
+      "at": "81DE84",
+      "count": 4,
+      "m": 16,
+      "x": 16,
+      "role": "Horizontal correction",
+      "notes": {
+        "81DE87": "Test signed lateral offset.",
+        "81DE89": "Nonnegative corrections lose one pixel."
+      }
+    },
+    {
+      "at": "81DE8C",
+      "count": 9,
+      "m": 16,
+      "x": 16,
+      "role": "Apply lateral correction",
+      "notes": {
+        "81DE8C": "Add one to a negative correction.",
+        "81DE91": "Store integer player X.",
+        "81DE99": "Select by original high-byte sign.",
+        "81DE9B": "Use mask $02 for nonnegative."
+      }
+    },
+    {
+      "at": "81DE9F",
+      "count": 4,
+      "m": 8,
+      "x": 16,
+      "role": "Lateral flags and common exit",
+      "notes": {
+        "81DE9F": "Negative correction uses mask $01.",
+        "81DEA1": "Merge lateral bit.",
+        "81DEA4": "Restore byte widths even on misses."
+      }
+    }
+  ],
+  "pointers": [
+    {
+      "at": "80F915",
+      "width": 2,
+      "target": "80FA1C",
+      "use": "80D55A",
+      "meaning": "Pool $F8F3 plus twice $11. Chassis bridge.",
+      "bank": "80"
+    },
+    {
+      "at": "80F917",
+      "width": 2,
+      "target": "80FA21",
+      "use": "80D55A",
+      "meaning": "Pool $F8F3 plus twice $12. Shell bridge.",
+      "bank": "80"
+    },
+    {
+      "at": "80FA1D",
+      "width": 3,
+      "target": "81D541",
+      "use": "80FA1C",
+      "meaning": "Bank-crossing call to the parent."
+    },
+    {
+      "at": "80FA22",
+      "width": 3,
+      "target": "81DCC0",
+      "use": "80FA21",
+      "meaning": "Long operand of the assigned shell bridge."
+    },
+    {
+      "at": "81D5C1",
+      "width": 2,
+      "target": "81D5D1",
+      "use": "81D547",
+      "meaning": "Create linked actors. Offset $00 in a program-bank word table.",
+      "bank": "81"
+    },
+    {
+      "at": "81D5C3",
+      "width": 2,
+      "target": "81D6E1",
+      "use": "81D547",
+      "meaning": "Moving chassis. Offset $02 in a program-bank word table.",
+      "bank": "81"
+    },
+    {
+      "at": "81D5C5",
+      "width": 2,
+      "target": "81D805",
+      "use": "81D547",
+      "meaning": "Parent phase four. Offset $04 in a program-bank word table.",
+      "bank": "81"
+    },
+    {
+      "at": "81D5C7",
+      "width": 2,
+      "target": "81D992",
+      "use": "81D547",
+      "meaning": "Parent phase six. Offset $06 in a program-bank word table.",
+      "bank": "81"
+    },
+    {
+      "at": "81D5C9",
+      "width": 2,
+      "target": "81DA17",
+      "use": "81D547",
+      "meaning": "Parent phase eight. Offset $08 in a program-bank word table.",
+      "bank": "81"
+    },
+    {
+      "at": "81D5CB",
+      "width": 2,
+      "target": "81DC4B",
+      "use": "81D547",
+      "meaning": "Temporary phase with return via +$3C. Offset $0A in a program-bank word table.",
+      "bank": "81"
+    },
+    {
+      "at": "81D5CD",
+      "width": 2,
+      "target": "81DA86",
+      "use": "81D547",
+      "meaning": "Delivered start. Offset $0C in a program-bank word table.",
+      "bank": "81"
+    },
+    {
+      "at": "81D5CF",
+      "width": 2,
+      "target": "81DAB8",
+      "use": "81D547",
+      "meaning": "Parent phase fourteen. Offset $0E in a program-bank word table.",
+      "bank": "81"
+    },
+    {
+      "at": "81DD0D",
+      "width": 2,
+      "target": "81DD1D",
+      "use": "81DCD9",
+      "meaning": "Initialize shell. Offset $00 in a program-bank word table.",
+      "bank": "81"
+    },
+    {
+      "at": "81DD0F",
+      "width": 2,
+      "target": "81DD3B",
+      "use": "81DCD9",
+      "meaning": "Select moving subphase. Offset $02 in a program-bank word table.",
+      "bank": "81"
+    },
+    {
+      "at": "81DD11",
+      "width": 2,
+      "target": "81DD90",
+      "use": "81DCD9",
+      "meaning": "Pose one and descriptor $C92F. Offset $04 in a program-bank word table.",
+      "bank": "81"
+    },
+    {
+      "at": "81DD13",
+      "width": 2,
+      "target": "81DDA8",
+      "use": "81DCD9",
+      "meaning": "Pose two and descriptor $C933. Offset $06 in a program-bank word table.",
+      "bank": "81"
+    },
+    {
+      "at": "81DD15",
+      "width": 2,
+      "target": "81DDC0",
+      "use": "81DCD9",
+      "meaning": "Pose $11 on entry. Offset $08 in a program-bank word table.",
+      "bank": "81"
+    },
+    {
+      "at": "81DD17",
+      "width": 2,
+      "target": "81DD3A",
+      "use": "81DCD9",
+      "meaning": "Return without advancing. Offset $0A in a program-bank word table.",
+      "bank": "81"
+    },
+    {
+      "at": "81DD19",
+      "width": 2,
+      "target": "81DDCF",
+      "use": "81DCD9",
+      "meaning": "Return without advancing. Offset $0C in a program-bank word table.",
+      "bank": "81"
+    },
+    {
+      "at": "81DD1B",
+      "width": 2,
+      "target": "81DDCB",
+      "use": "81DCD9",
+      "meaning": "Advance without setup. Offset $0E in a program-bank word table.",
+      "bank": "81"
+    },
+    {
+      "at": "81DD40",
+      "width": 2,
+      "target": "81DD48",
+      "use": "81DD3D",
+      "meaning": "Sequence three. Offset $00 in a program-bank word table.",
+      "bank": "81"
+    },
+    {
+      "at": "81DD42",
+      "width": 2,
+      "target": "81DD57",
+      "use": "81DD3D",
+      "meaning": "Sequence three with shot override. Offset $02 in a program-bank word table.",
+      "bank": "81"
+    },
+    {
+      "at": "81DD44",
+      "width": 2,
+      "target": "81DD72",
+      "use": "81DD3D",
+      "meaning": "Sequence four. Offset $04 in a program-bank word table.",
+      "bank": "81"
+    },
+    {
+      "at": "81DD46",
+      "width": 2,
+      "target": "81DD81",
+      "use": "81DD3D",
+      "meaning": "Sequence $10. Offset $06 in a program-bank word table.",
+      "bank": "81"
+    },
+    {
+      "at": "81DD34",
+      "width": 2,
+      "target": "86C92B",
+      "use": "81DD33",
+      "meaning": "Immediate descriptor word with DB=$86. Four bytes give center displacement (0,0) and half-extents (29,9).",
+      "bank": "86"
+    },
+    {
+      "at": "81DD9D",
+      "width": 2,
+      "target": "86C92F",
+      "use": "81DD9C",
+      "meaning": "Immediate descriptor word with DB=$86. Four bytes give center displacement (0,2) and half-extents (28,8).",
+      "bank": "86"
+    },
+    {
+      "at": "81DDB5",
+      "width": 2,
+      "target": "86C933",
+      "use": "81DDB4",
+      "meaning": "Immediate descriptor word with DB=$86. Four bytes give center displacement (0,3) and half-extents (28,7).",
+      "bank": "86"
+    },
+    {
+      "at": "81D652",
+      "width": 3,
+      "target": "828321",
+      "use": "81D651",
+      "meaning": "Shell allocation."
+    },
+    {
+      "at": "81D6AB",
+      "width": 3,
+      "target": "828321",
+      "use": "81D6AA",
+      "meaning": "Additional delivery allocation."
+    },
+    {
+      "at": "889525",
+      "width": 3,
+      "target": "828321",
+      "use": "889524",
+      "meaning": "Chassis allocation."
+    },
+    {
+      "at": "81DC73",
+      "width": 3,
+      "target": "828358",
+      "use": "81DC72",
+      "meaning": "Distinct projectile pool."
+    },
+    {
+      "at": "81DCDD",
+      "width": 2,
+      "target": "81DDD0",
+      "use": "81DCDC",
+      "meaning": "Spring before contact.",
+      "bank": "81"
+    },
+    {
+      "at": "81DD07",
+      "width": 2,
+      "target": "81DE0C",
+      "use": "81DD06",
+      "meaning": "Contact after copying the new phase.",
+      "bank": "81"
+    },
+    {
+      "at": "81DD0A",
+      "width": 3,
+      "target": "8280B4",
+      "use": "81DD09",
+      "meaning": "Long finalization tail."
+    },
+    {
+      "at": "81DE3D",
+      "width": 3,
+      "target": "849C0E",
+      "use": "81DE3C",
+      "meaning": "Compare shell with X=$0BA8 and return carry plus correction scratch."
+    }
+  ],
+  "fields": [
+    {
+      "base": "$12 shell direct page in the $0E68 pool",
+      "offset": "+$00",
+      "size": 1,
+      "meaning": "Active byte set by parent then refreshed from parent even on deactivation.",
+      "refs": [
+        "81D697",
+        "81DCF0",
+        "81DCF3"
+      ]
+    },
+    {
+      "base": "$12 shell direct page in the $0E68 pool",
+      "offset": "+$01",
+      "size": 1,
+      "meaning": "Previous mirrored phase selects a body handler. Newly copied phase controls contact.",
+      "refs": [
+        "81DCD7",
+        "81DCD9",
+        "81DCF3",
+        "81DCFC",
+        "81DD00",
+        "81DD04"
+      ]
+    },
+    {
+      "base": "$12 shell direct page in the $0E68 pool",
+      "offset": "+$02",
+      "size": 1,
+      "meaning": "Even secondary offset for phase two. Zero selects setup paths in phases four through eight.",
+      "refs": [
+        "81DCF8",
+        "81DD3B",
+        "81DD90",
+        "81DDA8",
+        "81DDC0"
+      ]
+    },
+    {
+      "base": "$12 shell direct page in the $0E68 pool",
+      "offset": "+$03",
+      "size": 1,
+      "meaning": "Tertiary byte controls initial sequence selection in the moving subphases.",
+      "refs": [
+        "81DCF8",
+        "81DD48",
+        "81DD57",
+        "81DD72",
+        "81DD81"
+      ]
+    },
+    {
+      "base": "$12 shell direct page in the $0E68 pool",
+      "offset": "+$05",
+      "size": 2,
+      "meaning": "Integer X copied from parent before carry.",
+      "refs": [
+        "81DCC4",
+        "81DCC7",
+        "81DE1B"
+      ]
+    },
+    {
+      "base": "$12 shell direct page in the $0E68 pool",
+      "offset": "+$08",
+      "size": 2,
+      "meaning": "Integer Y copied from parent then offset by low byte of compression plus old rider.",
+      "refs": [
+        "81DCC9",
+        "81DCCC",
+        "81DCEA",
+        "81DCEC",
+        "81DE27"
+      ]
+    },
+    {
+      "base": "$12 shell direct page in the $0E68 pool",
+      "offset": "+$0A",
+      "size": 1,
+      "meaning": "Type 3 selector $12 dispatched by doubling the byte.",
+      "refs": [
+        "81D69C",
+        "80D556",
+        "80D558"
+      ]
+    },
+    {
+      "base": "$12 shell direct page in the $0E68 pool",
+      "offset": "+$11",
+      "size": 1,
+      "meaning": "Parent flags, including facing bit $40 on the shot path.",
+      "refs": [
+        "81DCD0",
+        "81DCD3",
+        "81DC88"
+      ]
+    },
+    {
+      "base": "$12 shell direct page in the $0E68 pool",
+      "offset": "+$12",
+      "size": 1,
+      "meaning": "Priority derived from the chassis value minus two, yielding four or zero.",
+      "refs": [
+        "81D69F",
+        "81D6A3"
+      ]
+    },
+    {
+      "base": "$12 shell direct page in the $0E68 pool",
+      "offset": "+$20",
+      "size": 2,
+      "meaning": "Short data-bank pointer to the current four-byte contact descriptor.",
+      "refs": [
+        "81DD36",
+        "81DD9F",
+        "81DDB7"
+      ]
+    },
+    {
+      "base": "$12 shell direct page in the $0E68 pool",
+      "offset": "+$22",
+      "size": 2,
+      "meaning": "Pre-dispatch integer X used for rider translation.",
+      "refs": [
+        "80D54A",
+        "81DE1E"
+      ]
+    },
+    {
+      "base": "$12 shell direct page in the $0E68 pool",
+      "offset": "+$24",
+      "size": 2,
+      "meaning": "Pre-dispatch integer Y used for rider translation.",
+      "refs": [
+        "80D54E",
+        "81DE2A"
+      ]
+    },
+    {
+      "base": "$12 shell direct page in the $0E68 pool",
+      "offset": "+$2C",
+      "size": 1,
+      "meaning": "Rider latch also contributes one pixel to height and refreshes chassis timeout.",
+      "refs": [
+        "81D824",
+        "81D99B",
+        "81DCE4",
+        "81DD2F",
+        "81DE0C",
+        "81DE35",
+        "81DE7B"
+      ]
+    },
+    {
+      "base": "$12 shell direct page in the $0E68 pool",
+      "offset": "+$33",
+      "size": 2,
+      "meaning": "Absolute WRAM address of the chassis.",
+      "refs": [
+        "81D689",
+        "81DCC2",
+        "81DCEE"
+      ]
+    },
+    {
+      "base": "$12 shell direct page in the $0E68 pool",
+      "offset": "+$35",
+      "size": 1,
+      "meaning": "Current compression in pixels. Increase or decrease by one at clock expiry.",
+      "refs": [
+        "81DCE1",
+        "81DD2B",
+        "81DDD6",
+        "81DDF1",
+        "81DDF5",
+        "81DDFF"
+      ]
+    },
+    {
+      "base": "$12 shell direct page in the $0E68 pool",
+      "offset": "+$36",
+      "size": 1,
+      "meaning": "Target compression. Zero denotes rebound or idle.",
+      "refs": [
+        "81DD29",
+        "81DDD4",
+        "81DDDB",
+        "81DDEB",
+        "81DE05"
+      ]
+    },
+    {
+      "base": "$12 shell direct page in the $0E68 pool",
+      "offset": "+$37",
+      "size": 1,
+      "meaning": "New impulse, written as four by chassis or two on rider entry. A new write replaces the pending value.",
+      "refs": [
+        "81D72F",
+        "81D96C",
+        "81DD2D",
+        "81DDD0",
+        "81DDDD",
+        "81DE77"
+      ]
+    },
+    {
+      "base": "$12 shell direct page in the $0E68 pool",
+      "offset": "+$39",
+      "size": 1,
+      "meaning": "Countdown to the next spring step. One while driven and three on return.",
+      "refs": [
+        "81DDE1",
+        "81DDE3",
+        "81DDE9",
+        "81DDFD",
+        "81DE09"
+      ]
+    },
+    {
+      "base": "$12 shell direct page in the $0E68 pool",
+      "offset": "+$3A",
+      "size": 1,
+      "meaning": "Previous rider flag saved during contact.",
+      "refs": [
+        "81DE0E",
+        "81DE71"
+      ]
+    },
+    {
+      "base": "$12 shell direct page in the $0E68 pool",
+      "offset": "+$3B",
+      "size": 1,
+      "meaning": "Shot signal incremented on successful projectile allocation and coalesced during moving subphase two.",
+      "refs": [
+        "81DCB8",
+        "81DD21",
+        "81DD61",
+        "81DD65"
+      ]
+    },
+    {
+      "base": "$11 chassis direct page",
+      "offset": "+$0B",
+      "size": 1,
+      "meaning": "Bit seven selects carrier delivery and changes release behavior.",
+      "refs": [
+        "889534",
+        "81D5D3",
+        "81D627",
+        "81D657",
+        "81D6A6"
+      ]
+    },
+    {
+      "base": "$11 chassis direct page",
+      "offset": "+$0C",
+      "size": 2,
+      "meaning": "Delivered records hold the carrier address copied to $1B.",
+      "refs": [
+        "88953A",
+        "81D6D9",
+        "81D6DB"
+      ]
+    },
+    {
+      "base": "$11 chassis direct page",
+      "offset": "+$33",
+      "size": 2,
+      "meaning": "Address of the shell. Index registers are widened before using it.",
+      "refs": [
+        "81D68C",
+        "81D6B0",
+        "81D72B",
+        "81D822",
+        "81D968",
+        "81D999",
+        "81DCB6"
+      ]
+    },
+    {
+      "base": "$11 chassis direct page",
+      "offset": "+$35",
+      "size": 1,
+      "meaning": "Vacancy timeout refreshed to $FF while the shell reports a rider.",
+      "refs": [
+        "81D82D",
+        "81D831",
+        "81D9A4",
+        "81D9A8"
+      ]
+    },
+    {
+      "base": "$11 chassis direct page",
+      "offset": "+$36",
+      "size": 1,
+      "meaning": "Fire clock starts at 100. A successful shot reloads a table byte plus one. A failed allocation retries at one.",
+      "refs": [
+        "81D63D",
+        "81DC6E",
+        "81DCB4",
+        "81DCBD"
+      ]
+    },
+    {
+      "base": "Collision scratch",
+      "offset": "$0000",
+      "size": 4,
+      "meaning": "Signed word corrections X then Y. Original sign bytes determine player contact masks.",
+      "refs": [
+        "81DE3C",
+        "81DE4E",
+        "81DE5E",
+        "81DE84",
+        "81DE96"
+      ]
+    },
+    {
+      "base": "Collision scratch",
+      "offset": "$0004",
+      "size": 4,
+      "meaning": "Horizontal then vertical word penetration compared unsigned with horizontal winning ties.",
+      "refs": [
+        "81DE44",
+        "81DE47",
+        "81DE4A",
+        "81DE4C"
+      ]
+    },
+    {
+      "base": "Player $0BA8",
+      "offset": "+$05",
+      "size": 2,
+      "meaning": "Integer player X changed by carry and lateral correction.",
+      "refs": [
+        "81DE24",
+        "81DE91"
+      ]
+    },
+    {
+      "base": "Player $0BA8",
+      "offset": "+$08",
+      "size": 2,
+      "meaning": "Integer player Y changed by carry and top correction.",
+      "refs": [
+        "81DE30",
+        "81DE59"
+      ]
+    },
+    {
+      "base": "Player $0BA8",
+      "offset": "+$2B",
+      "size": 1,
+      "meaning": "Secondary support check contributes bit $04 when suppressing underside contact.",
+      "refs": [
+        "81DE63",
+        "81DE69"
+      ]
+    },
+    {
+      "base": "Player $0BA8",
+      "offset": "+$2C",
+      "size": 1,
+      "meaning": "Contact mask. Bits 0 and 1 are lateral, bit 2 is support and bit 3 is underside.",
+      "refs": [
+        "81DE12",
+        "81DE66",
+        "81DE7F",
+        "81DEA1"
+      ]
+    }
+  ],
+  "gaps": [
+    "Byte search for LDA #$12 then STA $000A,X found $81:B5D5, $81:D69A, $82:8AB9, $82:B869 and $82:C365. Only the second is tied here to allocator $82:8321. Other allocators and indirect writes require separate pool tracing. The carrier path is a code reference, without demonstrated stage reachability.",
+    "The tables assume initialized even phase bytes. No guard checks the reciprocal address or validates a freed parent. Parent movement, damage and out-of-bounds cleanup beyond the indicated interactions remain outside this shell review.",
+    "Test an incoming +$37 of two when +$35 is already two. The ROM increments to three then can return to two on the next update. RoadAttackerMotion.StepSuspension checks target inequality even on a fresh request. Also compare the first rider tick since the managed passenger update precedes its spring calculation. Both are static ordering differences. No gameplay discrepancy or input sequence was measured.",
+    "Bank $86 for short data pointers follows the startup data-bank setup. The listed word dispatches use their program banks. No runtime traces or HunterBaseStudio counterpart established."
+  ]
+}

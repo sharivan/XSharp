@@ -1,0 +1,865 @@
+{
+  "id": "x1-pool-f3cf-16",
+  "game": "X1",
+  "blocks": [
+    {
+      "at": "80D35B",
+      "count": 19,
+      "m": 8,
+      "x": 8,
+      "role": "Ordinary $20-byte record scan.",
+      "notes": {
+        "80D35D": "Start at $1928 and step until $1D08, exclusive.",
+        "80D369": "Clear bit 7 of the local flag before entry.",
+        "80D36F": "Twice the byte at D+$0A selects a word in program bank $80.",
+        "80D372": "Reestablish a 16-bit accumulator and clear carry even if the local controller returned wide."
+      }
+    },
+    {
+      "at": "80D380",
+      "count": 14,
+      "m": 8,
+      "x": 8,
+      "role": "Restricted update pass.",
+      "notes": {
+        "80D38A": "Skip empty slots.",
+        "80D38C": "A nonnegative header bypasses the controller here.",
+        "80D396": "Negative headers still use the same local selector table."
+      }
+    },
+    {
+      "at": "80D39B",
+      "count": 10,
+      "m": 8,
+      "x": 8,
+      "role": "Restricted fallback and next record.",
+      "notes": {
+        "80D39D": "Only a flagged skipped slot calls the alternate service.",
+        "80D3A3": "Advance with a 16-bit accumulator."
+      }
+    },
+    {
+      "at": "80F4BD",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Long-call bridge for local ID $16.",
+      "notes": {
+        "80F4BD": "Call the controller with D at the current slot. The following RTS returns through the pool dispatch."
+      }
+    },
+    {
+      "at": "81F483",
+      "count": 13,
+      "m": 8,
+      "x": 8,
+      "role": "Initialize once and return.",
+      "notes": {
+        "81F483": "Nonzero +$01 enters the positional gate.",
+        "81F489": "Load a 240-visit delay and initialize local bookkeeping.",
+        "81F499": "Select program 1.",
+        "81F49D": "The gate also returns here with M16 and X8. RTL has no immediate operand."
+      }
+    },
+    {
+      "at": "81F49E",
+      "count": 15,
+      "m": 8,
+      "x": 8,
+      "role": "Admit calls inside the player window and handle the special status.",
+      "notes": {
+        "81F4A3": "Require unsigned $115C <= player X < $1800.",
+        "81F4B0": "Player Y must be below $0350 as an unsigned coordinate.",
+        "81F4BA": "Exactly $80 requests the transfer path and returns without counting down."
+      }
+    },
+    {
+      "at": "81F4C2",
+      "count": 7,
+      "m": 8,
+      "x": 8,
+      "role": "Gate the common work and dispatch by an even phase.",
+      "notes": {
+        "81F4C4": "Zero low seven HP bits freeze the cycle.",
+        "81F4C6": "Clear the player contact byte before integration.",
+        "81F4C9": "Integrate the local displacement on every admitted visit, even in the delay states.",
+        "81F4D2": "Index the program-bank words directly by +$02."
+      }
+    },
+    {
+      "at": "81F4DB",
+      "count": 41,
+      "m": 8,
+      "x": 8,
+      "role": "On delay expiry, prepare four requests in descending index order.",
+      "notes": {
+        "81F4DD": "Earlier visits reach RTL with M8. Expiry reaches it with M16.",
+        "81F4E5": "Reload 60 and enter phase 2.",
+        "81F4F3": "Y selects X from the four-byte center rows at $86DE13.",
+        "81F4F9": "X indexes the two-byte bottom coordinates at $86DE23. Each equals its center Y plus the local half-height.",
+        "81F505": "Issue A=$0B with coordinates in $002C and $002E. Both indices survive the call on the stack.",
+        "81F511": "Step by four bytes in the center rows and two in the bottom rows.",
+        "81F513": "Seed the longer first motion interval, eligible-column delay and quota.",
+        "81F523": "Seed vertical rate $0049 and clear the integer displacement."
+      }
+    },
+    {
+      "at": "81F52B",
+      "count": 11,
+      "m": 8,
+      "x": 8,
+      "role": "End phase 2 and arm the active counter.",
+      "notes": {
+        "81F52D": "Return early until the sixtieth admitted visit.",
+        "81F531": "Select program 1.",
+        "81F53B": "Load 255. The first scan occurs on the next admitted visit.",
+        "81F53F": "Send four consecutive requests beginning at $10."
+      }
+    },
+    {
+      "at": "81F543",
+      "count": 15,
+      "m": 8,
+      "x": 8,
+      "role": "Active entry and expiry path.",
+      "notes": {
+        "81F546": "The low nibble of the global counter gates one control request.",
+        "81F550": "Tick the common program a second time in phase 4.",
+        "81F556": "Nonzero after decrement gives 254 scan opportunities. The zero visit resets without another scan.",
+        "81F55E": "Request $0C through $0F.",
+        "81F561": "M8 clears only the low player vertical-rate byte.",
+        "81F564": "Return to phase zero with the reloaded 240 count."
+      }
+    },
+    {
+      "at": "81F567",
+      "count": 48,
+      "m": 8,
+      "x": 8,
+      "role": "Test successive columns and respond to the first overlap.",
+      "notes": {
+        "81F56B": "Preserve the word at D+$20, which is beyond this record and may alias the following header.",
+        "81F573": "Save integer displacement separately.",
+        "81F578": "REP also clears carry for address formation.",
+        "81F584": "Build a contact-record offset at $DE03 plus 12, 8, 4 or 0 in the normal data bank.",
+        "81F589": "Load X from $86DE13+Y.",
+        "81F592": "Add the saved displacement to the corresponding center Y.",
+        "81F598": "Try the child request before checking player overlap.",
+        "81F59E": "X points to the player. Carry set accepts this column.",
+        "81F5AB": "Clear the entire stored rate only when negative.",
+        "81F5B1": "Compare the vertical overlap result against five.",
+        "81F5BD": "If at least five, subtract one from player integer Y.",
+        "81F5C7": "Take the logical half of the wrapped 16-bit sum of player X and $0BCA.",
+        "81F5CF": "Mark contact and set the second player byte to eight.",
+        "81F5D7": "Stop testing after this hit."
+      }
+    },
+    {
+      "at": "81F5D9",
+      "count": 11,
+      "m": 8,
+      "x": 16,
+      "role": "Next lower index or common restoration.",
+      "notes": {
+        "81F5DD": "Continue on Y = 8, 4 or 0.",
+        "81F5E0": "Restore the borrowed word and the saved Y displacement. The X coordinate remains that of the last tested column.",
+        "81F5E6": "Restore byte indices."
+      }
+    },
+    {
+      "at": "81F5E9",
+      "count": 10,
+      "m": 8,
+      "x": 8,
+      "role": "Special status transfer control.",
+      "notes": {
+        "81F5EB": "Iterate over sixteen words in descending order.",
+        "81F5FA": "Signal completion and return without touching the phase counter."
+      }
+    },
+    {
+      "at": "81F5FE",
+      "count": 13,
+      "m": 8,
+      "x": 8,
+      "role": "First motion direction.",
+      "notes": {
+        "81F602": "Decrement the local interval before integrating.",
+        "81F606": "On expiry set 33, change direction for the next call and seed $FF7D.",
+        "81F614": "Subtract two from the signed rate and integrate even on the transition call."
+      }
+    },
+    {
+      "at": "81F619",
+      "count": 11,
+      "m": 8,
+      "x": 8,
+      "role": "Opposite motion direction.",
+      "notes": {
+        "81F619": "Same decrement-first timing.",
+        "81F623": "On expiry seed $0083 and switch the next call back.",
+        "81F62B": "Add two to the rate and integrate. Stored positive Y rate moves toward smaller coordinates."
+      }
+    },
+    {
+      "at": "81F630",
+      "count": 38,
+      "m": 8,
+      "x": 16,
+      "role": "Throttle successful child requests by eligible columns.",
+      "notes": {
+        "81F632": "No request after eight successes in this activation.",
+        "81F638": "Carry set means the column is outside the camera margin. Skip it without consuming the interval.",
+        "81F63A": "First admitted column expires the initial count of one.",
+        "81F640": "Reload 15 before trying allocation. A failed allocation consumes this interval.",
+        "81F646": "Nonzero return skips setup and preserves the quota.",
+        "81F64A": "Activate the new small slot.",
+        "81F64F": "Assign ID $1B and parameter $80.",
+        "81F66D": "X = column X minus 16 plus the low three bits of the first sample.",
+        "81F681": "Y = displaced center Y plus the low six bits of the next sample.",
+        "81F685": "Store the caller direct-page address as a child backlink."
+      }
+    },
+    {
+      "at": "81F68B",
+      "count": 11,
+      "m": 8,
+      "x": 8,
+      "role": "Four sequential control requests.",
+      "notes": {
+        "81F68D": "Use X as the request number and preserve both loop registers.",
+        "81F698": "Four calls including the initial index."
+      }
+    },
+    {
+      "at": "80F4D6",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Child dispatch bridge.",
+      "notes": {
+        "80F4D6": "This is the independent table entry for local selector $1B."
+      }
+    },
+    {
+      "at": "82F18B",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Child major state.",
+      "notes": {
+        "82F18D": "An initially clear state selects the parameter check below."
+      }
+    },
+    {
+      "at": "82F196",
+      "count": 26,
+      "m": 8,
+      "x": 8,
+      "role": "Child startup for parameter $80.",
+      "notes": {
+        "82F198": "Advance to even state 2.",
+        "82F1A8": "Only parameter $80 takes the additional initialization path.",
+        "82F1B4": "Set +$1F to $50 and clear +$1E.",
+        "82F1BD": "Seed the two rate words to $047D and $0100.",
+        "82F1C6": "Both paths rejoin here."
+      }
+    }
+  ],
+  "fields": [
+    {
+      "base": "Controller direct page",
+      "offset": "+$01",
+      "size": 1,
+      "meaning": "One-time initialization marker.",
+      "refs": [
+        "81F483",
+        "81F487"
+      ]
+    },
+    {
+      "base": "Controller direct page",
+      "offset": "+$02",
+      "size": 1,
+      "meaning": "Even phase displacement 0, 2 or 4.",
+      "refs": [
+        "81F4D0",
+        "81F4EB",
+        "81F537",
+        "81F564"
+      ]
+    },
+    {
+      "base": "Controller direct page",
+      "offset": "+$03",
+      "size": 1,
+      "meaning": "Eligible-column countdown, initially 1, subsequently 15.",
+      "refs": [
+        "81F51B",
+        "81F63A",
+        "81F640"
+      ]
+    },
+    {
+      "base": "Controller direct page",
+      "offset": "+$05",
+      "size": 2,
+      "meaning": "Current column integer X, left at the last test.",
+      "refs": [
+        "81F58C",
+        "81F663"
+      ]
+    },
+    {
+      "base": "Controller direct page",
+      "offset": "+$08",
+      "size": 2,
+      "meaning": "Vertical displacement reused as the absolute center while testing.",
+      "refs": [
+        "81F528",
+        "81F571",
+        "81F594",
+        "81F5E4",
+        "81F67A"
+      ]
+    },
+    {
+      "base": "Controller direct page",
+      "offset": "+$0B",
+      "size": 1,
+      "meaning": "Phase countdown, loaded with 240, 60 or 255.",
+      "refs": [
+        "81F48B",
+        "81F4DB",
+        "81F4E7",
+        "81F52B",
+        "81F53B",
+        "81F554",
+        "81F55A"
+      ]
+    },
+    {
+      "base": "Controller direct page",
+      "offset": "+$0C",
+      "size": 1,
+      "meaning": "Remaining successful requests for this active phase.",
+      "refs": [
+        "81F51F",
+        "81F630",
+        "81F648"
+      ]
+    },
+    {
+      "base": "Controller direct page",
+      "offset": "+$16",
+      "size": 1,
+      "meaning": "Motion countdown seeded to 37 and later 33.",
+      "refs": [
+        "81F515",
+        "81F602",
+        "81F608",
+        "81F619",
+        "81F61F"
+      ]
+    },
+    {
+      "base": "Controller direct page",
+      "offset": "+$17",
+      "size": 1,
+      "meaning": "Alternates the two rate update services.",
+      "refs": [
+        "81F517",
+        "81F5FE",
+        "81F60A",
+        "81F621"
+      ]
+    },
+    {
+      "base": "Controller direct page",
+      "offset": "+$18",
+      "size": 2,
+      "meaning": "Saved displacement across the four tests.",
+      "refs": [
+        "81F573",
+        "81F57D",
+        "81F5E2"
+      ]
+    },
+    {
+      "base": "Controller direct page",
+      "offset": "+$1A",
+      "size": 2,
+      "meaning": "Horizontal rate initially zero.",
+      "refs": [
+        "81F493",
+        "81F495"
+      ]
+    },
+    {
+      "base": "Controller direct page",
+      "offset": "+$1C",
+      "size": 2,
+      "meaning": "Signed vertical rate in units of 1/256 pixel per integration.",
+      "refs": [
+        "81F526",
+        "81F60E",
+        "81F612",
+        "81F627",
+        "81F629"
+      ]
+    },
+    {
+      "base": "Controller direct page",
+      "offset": "+$1E",
+      "size": 2,
+      "meaning": "Initialized to word $0002 with two byte stores. Later use unresolved.",
+      "refs": [
+        "81F48D",
+        "81F491"
+      ]
+    },
+    {
+      "base": "Controller direct page",
+      "offset": "+$20",
+      "size": 2,
+      "meaning": "Borrowed word past the nominal slot for the current contact row pointer.",
+      "refs": [
+        "81F569",
+        "81F56F",
+        "81F587",
+        "81F5E0"
+      ]
+    },
+    {
+      "base": "Player $0BA8",
+      "offset": "+$05",
+      "size": 2,
+      "meaning": "Integer X, gated then adjusted on contact.",
+      "refs": [
+        "81F4A0",
+        "81F5C0",
+        "81F5C8"
+      ]
+    },
+    {
+      "base": "Player $0BA8",
+      "offset": "+$08",
+      "size": 2,
+      "meaning": "Integer Y, gated then optionally reduced by one.",
+      "refs": [
+        "81F4AD",
+        "81F5B6",
+        "81F5BD"
+      ]
+    },
+    {
+      "base": "Player $0BA8",
+      "offset": "+$1C",
+      "size": 2,
+      "meaning": "Signed vertical rate, low byte alone cleared at phase expiry.",
+      "refs": [
+        "81F561",
+        "81F5A6",
+        "81F5AB"
+      ]
+    },
+    {
+      "base": "Player $0BA8",
+      "offset": "+$22",
+      "size": 2,
+      "meaning": "Second X operand used on contact.",
+      "refs": [
+        "81F5C4"
+      ]
+    },
+    {
+      "base": "Player $0BA8",
+      "offset": "+$27",
+      "size": 1,
+      "meaning": "HP/status byte. Exact $80 selects a separate path.",
+      "refs": [
+        "81F4B7"
+      ]
+    },
+    {
+      "base": "Player $0BA8",
+      "offset": "+$2F",
+      "size": 1,
+      "meaning": "Set to eight when overlap is accepted.",
+      "refs": [
+        "81F5D4"
+      ]
+    },
+    {
+      "base": "Player $0BA8",
+      "offset": "+$3C",
+      "size": 1,
+      "meaning": "Contact marker, cleared on each admitted call and set on the first overlap.",
+      "refs": [
+        "81F4C6",
+        "81F5CF"
+      ]
+    },
+    {
+      "base": "Child slot in X",
+      "offset": "+$0A",
+      "size": 1,
+      "meaning": "Local selector $1B.",
+      "refs": [
+        "81F64F"
+      ]
+    },
+    {
+      "base": "Child slot in X",
+      "offset": "+$0B",
+      "size": 1,
+      "meaning": "Parameter $80, tested in child startup.",
+      "refs": [
+        "81F654",
+        "82F1A6"
+      ]
+    },
+    {
+      "base": "Child slot in X",
+      "offset": "+$0C",
+      "size": 2,
+      "meaning": "Address of the requesting slot.",
+      "refs": [
+        "81F685"
+      ]
+    },
+    {
+      "base": "Contact rows $86DE03",
+      "offset": "+$02",
+      "size": 1,
+      "meaning": "Half-width $10 for all four zero-offset rows, stride four.",
+      "refs": [
+        "81F581",
+        "81F587",
+        "81F59E"
+      ]
+    },
+    {
+      "base": "Contact rows $86DE03",
+      "offset": "+$03",
+      "size": 1,
+      "meaning": "Half-heights $88, $80, $70 and $78. Centers in row order are ($11F0,$0248), ($13D0,$0240), ($14B0,$0230), ($1650,$0238).",
+      "refs": [
+        "81F581",
+        "81F58E",
+        "81F59E"
+      ]
+    }
+  ],
+  "pointers": [
+    {
+      "at": "80F3FB",
+      "width": 2,
+      "bank": "80",
+      "target": "80F4BD",
+      "use": "80D36F",
+      "meaning": "Word table $F3CF plus twice local ID $16."
+    },
+    {
+      "at": "80F3FB",
+      "width": 2,
+      "bank": "80",
+      "target": "80F4BD",
+      "use": "80D396",
+      "meaning": "Word table $F3CF plus twice local ID $16."
+    },
+    {
+      "at": "80F4BE",
+      "width": 3,
+      "bank": "81",
+      "target": "81F483",
+      "use": "80F4BD",
+      "meaning": "Three-byte little-endian controller address."
+    },
+    {
+      "at": "81F4D5",
+      "width": 2,
+      "bank": "81",
+      "target": "81F4DB",
+      "use": "81F4D2",
+      "meaning": "Even offset $00. Initial delay and four setup calls."
+    },
+    {
+      "at": "81F4D7",
+      "width": 2,
+      "bank": "81",
+      "target": "81F52B",
+      "use": "81F4D2",
+      "meaning": "Even offset $02. Secondary delay and activation."
+    },
+    {
+      "at": "81F4D9",
+      "width": 2,
+      "bank": "81",
+      "target": "81F543",
+      "use": "81F4D2",
+      "meaning": "Even offset $04. Active scan and reset."
+    },
+    {
+      "at": "81F49A",
+      "width": 3,
+      "bank": "84",
+      "target": "848F7D",
+      "use": "81F499",
+      "meaning": "Select the initial program."
+    },
+    {
+      "at": "81F4BF",
+      "width": 2,
+      "bank": "81",
+      "target": "81F5E9",
+      "use": "81F4BE",
+      "meaning": "Handle special player status."
+    },
+    {
+      "at": "81F4CA",
+      "width": 2,
+      "bank": "81",
+      "target": "81F5FE",
+      "use": "81F4C9",
+      "meaning": "Update the displacement."
+    },
+    {
+      "at": "81F4CD",
+      "width": 3,
+      "bank": "84",
+      "target": "848F52",
+      "use": "81F4CC",
+      "meaning": "Common program tick."
+    },
+    {
+      "at": "81F4E2",
+      "width": 3,
+      "bank": "84",
+      "target": "848F7D",
+      "use": "81F4E1",
+      "meaning": "Select program 0 during setup."
+    },
+    {
+      "at": "81F506",
+      "width": 3,
+      "bank": "84",
+      "target": "848011",
+      "use": "81F505",
+      "meaning": "Submit one column request."
+    },
+    {
+      "at": "81F532",
+      "width": 3,
+      "bank": "84",
+      "target": "848F7D",
+      "use": "81F531",
+      "meaning": "Rearm program 1."
+    },
+    {
+      "at": "81F540",
+      "width": 2,
+      "bank": "81",
+      "target": "81F68B",
+      "use": "81F53F",
+      "meaning": "Issue the activation requests."
+    },
+    {
+      "at": "81F54D",
+      "width": 3,
+      "bank": "80",
+      "target": "8088CD",
+      "use": "81F54C",
+      "meaning": "Control request gated by the global counter."
+    },
+    {
+      "at": "81F551",
+      "width": 3,
+      "bank": "84",
+      "target": "848F52",
+      "use": "81F550",
+      "meaning": "Second tick during the active phase."
+    },
+    {
+      "at": "81F55F",
+      "width": 2,
+      "bank": "81",
+      "target": "81F68B",
+      "use": "81F55E",
+      "meaning": "Issue the closing requests."
+    },
+    {
+      "at": "81F599",
+      "width": 2,
+      "bank": "81",
+      "target": "81F630",
+      "use": "81F598",
+      "meaning": "Offer this column a child request."
+    },
+    {
+      "at": "81F59F",
+      "width": 3,
+      "bank": "84",
+      "target": "849C0E",
+      "use": "81F59E",
+      "meaning": "Test the local contact record against X=$0BA8."
+    },
+    {
+      "at": "81F615",
+      "width": 3,
+      "bank": "82",
+      "target": "828174",
+      "use": "81F614",
+      "meaning": "Decrease vertical rate and integrate."
+    },
+    {
+      "at": "81F62C",
+      "width": 3,
+      "bank": "82",
+      "target": "8281B2",
+      "use": "81F62B",
+      "meaning": "Increase vertical rate and integrate."
+    },
+    {
+      "at": "81F635",
+      "width": 3,
+      "bank": "82",
+      "target": "82806E",
+      "use": "81F634",
+      "meaning": "Camera margin test."
+    },
+    {
+      "at": "81F643",
+      "width": 3,
+      "bank": "82",
+      "target": "8282D3",
+      "use": "81F642",
+      "meaning": "Find a small slot, Z set on success."
+    },
+    {
+      "at": "81F65A",
+      "width": 3,
+      "bank": "84",
+      "target": "849086",
+      "use": "81F659",
+      "meaning": "First position sample."
+    },
+    {
+      "at": "81F671",
+      "width": 3,
+      "bank": "84",
+      "target": "849086",
+      "use": "81F670",
+      "meaning": "Second position sample."
+    },
+    {
+      "at": "81F691",
+      "width": 3,
+      "bank": "84",
+      "target": "848000",
+      "use": "81F690",
+      "meaning": "Submit the current sequential request."
+    },
+    {
+      "at": "81F4F4",
+      "width": 2,
+      "bank": "86",
+      "target": "86DE13",
+      "use": "81F4F3",
+      "meaning": "Four-byte center rows, X component."
+    },
+    {
+      "at": "81F4FA",
+      "width": 2,
+      "bank": "86",
+      "target": "86DE23",
+      "use": "81F4F9",
+      "meaning": "Two-byte bottom coordinates."
+    },
+    {
+      "at": "81F56D",
+      "width": 2,
+      "bank": "86",
+      "target": "86DE03",
+      "use": "81F56C",
+      "meaning": "First contact row address."
+    },
+    {
+      "at": "81F582",
+      "width": 2,
+      "bank": "86",
+      "target": "86DE03",
+      "use": "81F581",
+      "meaning": "Four contact rows selected in descending order."
+    },
+    {
+      "at": "81F58A",
+      "width": 2,
+      "bank": "86",
+      "target": "86DE13",
+      "use": "81F589",
+      "meaning": "Center X."
+    },
+    {
+      "at": "81F58F",
+      "width": 2,
+      "bank": "86",
+      "target": "86DE15",
+      "use": "81F58E",
+      "meaning": "Center Y."
+    },
+    {
+      "at": "80F405",
+      "width": 2,
+      "bank": "80",
+      "target": "80F4D6",
+      "use": "80D36F",
+      "meaning": "Child selector $1B in the same $F3CF pool."
+    },
+    {
+      "at": "80F4D7",
+      "width": 3,
+      "bank": "82",
+      "target": "82F18B",
+      "use": "80F4D6",
+      "meaning": "Child long entry."
+    },
+    {
+      "at": "82F190",
+      "width": 2,
+      "bank": "82",
+      "target": "82F196",
+      "use": "82F18D",
+      "meaning": "Even offset $00. Initialize."
+    },
+    {
+      "at": "82F192",
+      "width": 2,
+      "bank": "82",
+      "target": "82F1D0",
+      "use": "82F18D",
+      "meaning": "Even offset $02. Update."
+    },
+    {
+      "at": "82F194",
+      "width": 2,
+      "bank": "82",
+      "target": "82F2D8",
+      "use": "82F18D",
+      "meaning": "Even offset $04. Alternate state."
+    }
+  ],
+  "title": "Stage $01 four-column contact and timed child requests",
+  "summary": "X1 type 1 ID $16 has one matching stage tuple, stage $01 event 35 (zero-based), parameter $00 at (4544,656). After one initialization, player position and HP gate an admitted-call cycle of 240, 60 and 255 visits. The last phase scans up to four displaced contact regions on 254 visits. It makes bounded type 1 ID $1B requests before each contact test. The first overlap alters player motion and ends the scan. This controller remains resident across cycles.",
+  "sources": [
+    "docs/parity/native-code/x1/x1-actor-amenhopper.md",
+    "docs/parity/native-code/x1/x1-actor-gulpfer.md",
+    "docs/parity/native-code/x1/x1-service-849b03.md",
+    "docs/parity/native-code/x1/x1-boot-scheduler.md"
+  ],
+  "gaps": [
+    "No canonical object name or gameplay timing is inferred from the stage tuple. Counts refer to admitted calls, excluding scheduler skips and gating exits.",
+    "Data references use the normal DBR $86. External program and output requests are recorded only at their control interfaces. No asset data was examined.",
+    "The child selector and its parameter-specific startup are traced. Subsequent child phases, use of the backlink and external resets of the controller are outside this trace."
+  ]
+}

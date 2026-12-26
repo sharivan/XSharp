@@ -1,0 +1,1387 @@
+{
+  "id": "x2-pool-f653-0c",
+  "game": "X2",
+  "title": "Small $0C water splashes, rising bubbles and allocation cadence",
+  "summary": "X2 USA SHA-1 637079014421563283CDED6AEAA0604597B2E33C. The type 1 $0C controller has no direct placement in the reviewed streams. Player water checks, small $18 and Jelly Seeker create it. Selectors zero and one follow a nonzero surface height and retire as soon as the final clock record is loaded. Selectors two, three and $83 instead rise immediately at 2, 1.25 or 0.75 pixels per motion visit. A moving record checks material at Y minus three before comparing its center with the surface. All surviving cases must also pass the camera gate.",
+  "sources": [
+    "docs/parity/native-code/x2/x2-actor-jelly-seeker.md",
+    "XSharp.Enemies.X2/Enemies/Functional/JellySeeker.cs",
+    "XSharp/Engine/Entities/PlayerWaterEffects.cs",
+    "XSharp.Enemies.X2/X2ActorDispatcher.cs",
+    "EnemyExtractor/Cpu65816.cs"
+  ],
+  "blocks": [
+    {
+      "at": "80D008",
+      "m": 8,
+      "x": 8,
+      "role": "Ordinary small pass.",
+      "notes": {
+        "80D00D": "Use this $20-byte slot as direct page.",
+        "80D00E": "Narrow A and indexes.",
+        "80D012": "Zero active byte skips dispatch.",
+        "80D016": "Clear the previous presentation bit.",
+        "80D01C": "ID doubled into a word table in program bank $80.",
+        "80D022": "Stride 32.",
+        "80D028": "Stop before $1D18 after 40 records."
+      },
+      "count": 19
+    },
+    {
+      "at": "80D02D",
+      "m": 8,
+      "x": 8,
+      "role": "Restricted pass.",
+      "notes": {
+        "80D037": "Skip inactive.",
+        "80D039": "A positive status such as one takes only the visibility path.",
+        "80D03D": "Negative status clears the old bit before updating.",
+        "80D043": "The second dispatch uses the same $F653 table.",
+        "80D046": "Continue to the next slot."
+      },
+      "count": 14
+    },
+    {
+      "at": "80D048",
+      "m": 8,
+      "x": 8,
+      "role": "Restricted presentation and advance.",
+      "notes": {
+        "80D04A": "Only submit retained bit seven.",
+        "80D04C": "Refresh presentation without calling the local controller.",
+        "80D059": "Same pool boundaries."
+      },
+      "count": 10
+    },
+    {
+      "at": "80F717",
+      "m": 8,
+      "x": 8,
+      "role": "Type 1 ID $0C bridge.",
+      "notes": {
+        "80F717": "Call the shared water-effect controller.",
+        "80F71B": "Return to the selected slot loop."
+      },
+      "count": 2
+    },
+    {
+      "at": "01EB6A",
+      "m": 8,
+      "x": 8,
+      "role": "Initialize once and classify the effect.",
+      "notes": {
+        "01EB6C": "Every nonzero phase skips setup.",
+        "01EB6E": "Increment zero to one.",
+        "01EB74": "Copy the runtime value indexed by $18.",
+        "01EB7A": "Use matching attributes.",
+        "01EB7E": "Sequence family $1A.",
+        "01EB82": "Remove bit seven only for the sequence lookup.",
+        "01EB84": "Install the first clock record.",
+        "01EB88": "Choose list zero.",
+        "01EB8E": "Bit one clear enters the clock update on this same visit.",
+        "01EB90": "Moving variants clear both extra bytes.",
+        "01EB96": "Negative subtype overrides bit zero for speed.",
+        "01EB98": "Otherwise carry receives bit zero.",
+        "01EB9B": "Clear chooses $0200.",
+        "01EB9D": "Odd positive chooses $0140.",
+        "01EBA0": "Join speed storage."
+      },
+      "count": 25
+    },
+    {
+      "at": "01EBA2",
+      "m": 16,
+      "x": 8,
+      "role": "Fast rising case.",
+      "notes": {
+        "01EBA2": "Two pixels per update.",
+        "01EBA5": "Join speed storage."
+      },
+      "count": 2
+    },
+    {
+      "at": "01EBA7",
+      "m": 8,
+      "x": 8,
+      "role": "Negative subtype and common speed write.",
+      "notes": {
+        "01EBA9": "Three quarters of a pixel per update.",
+        "01EBAC": "Set upward velocity.",
+        "01EBAE": "Zero horizontal velocity.",
+        "01EBB2": "Move immediately without ticking the clock."
+      },
+      "count": 6
+    },
+    {
+      "at": "01EBB4",
+      "m": 8,
+      "x": 8,
+      "role": "Subsequent motion or surface clock.",
+      "notes": {
+        "01EBB4": "Advance the common clock before classification.",
+        "01EBBC": "Moving variants ignore terminal flags.",
+        "01EBC3": "No nonzero surface value means retain the current Y.",
+        "01EBC5": "Replace integer Y alone.",
+        "01EBCB": "Nonnegative clock flag reaches camera testing.",
+        "01EBCD": "Terminal surface cleanup alone clears +$19 here.",
+        "01EBCF": "Clear slot with no further submission."
+      },
+      "count": 13
+    },
+    {
+      "at": "01EBD3",
+      "m": 8,
+      "x": 8,
+      "role": "Motion and material precedence.",
+      "notes": {
+        "01EBD3": "Integrate before sampling.",
+        "01EBD7": "Read foreground material at the moved center minus three in Y.",
+        "01EBDC": "Material $0D bypasses the surface comparison.",
+        "01EBE0": "So does $0E.",
+        "01EBE7": "Zero surface skips CMP and preserves Z through SEP.",
+        "01EBE9": "Compare the surface word against center Y, not the sample point.",
+        "01EBED": "Zero line or equality retires.",
+        "01EBEF": "Only an unsigned surface strictly below center Y numerically permits submission."
+      },
+      "count": 13
+    },
+    {
+      "at": "01EBF1",
+      "m": 8,
+      "x": 8,
+      "role": "Common rejection.",
+      "notes": {
+        "01EBF1": "Clear the slot, including its visibility word."
+      },
+      "count": 1
+    },
+    {
+      "at": "01EBF5",
+      "m": 8,
+      "x": 8,
+      "role": "Submit or remove.",
+      "notes": {
+        "01EBF5": "Check camera bounds and attempt list insertion.",
+        "01EBFB": "Zero status tails to cleanup.",
+        "01EBFD": "Nonzero survives regardless of list capacity."
+      },
+      "count": 4
+    },
+    {
+      "at": "01EBFE",
+      "m": 8,
+      "x": 8,
+      "role": "Foreground query with saved direct page.",
+      "notes": {
+        "01EC02": "Save center X.",
+        "01EC08": "Subtract three from integer Y with word wrapping.",
+        "01EC0E": "Save the current slot base.",
+        "01EC12": "Select zero direct page.",
+        "01EC13": "Compute a word offset into the expanded map.",
+        "01EC17": "Fetch a material-record offset, used directly as Y.",
+        "01EC1F": "Install the low word of the material table base.",
+        "01EC24": "This repeats the preceding word read.",
+        "01EC27": "Low byte supplies the bank. The next scratch byte is outside the long pointer.",
+        "01EC29": "Long indirect indexed read.",
+        "01EC2B": "Keep the material byte.",
+        "01EC2E": "Return in byte widths.",
+        "01EC30": "Restore the original slot direct page."
+      },
+      "count": 23
+    },
+    {
+      "at": "08CC28",
+      "m": 16,
+      "x": 16,
+      "role": "Map helper entry.",
+      "notes": {
+        "08CC28": "Use the foreground grid."
+      },
+      "count": 2
+    },
+    {
+      "at": "08CC3C",
+      "m": 16,
+      "x": 16,
+      "role": "Map indexing with D zero.",
+      "notes": {
+        "08CC3F": "Layout base $E800.",
+        "08CC44": "Bank $7E.",
+        "08CC4C": "Local row times 32.",
+        "08CC56": "Even column byte offset from local X.",
+        "08CC5C": "Save the row plus column offset.",
+        "08CC61": "Horizontal screen coordinate modulo 32.",
+        "08CC68": "Vertical screen bits.",
+        "08CC6F": "Add horizontal screen number to 32 times the vertical screen number.",
+        "08CC72": "Read the screen ID.",
+        "08CC74": "Keep its low byte.",
+        "08CC79": "After XBA this multiplies the scene number by 512 with word wrap.",
+        "08CC7D": "X is the offset relative to $7E:2800."
+      },
+      "count": 38
+    },
+    {
+      "at": "08C690",
+      "m": 8,
+      "x": 8,
+      "role": "Install a clock record.",
+      "notes": {
+        "08C692": "Widen both registers temporarily.",
+        "08C6A1": "Three-byte family index.",
+        "08C6A5": "Family $1A uses entry $2F:A04E.",
+        "08C6AD": "Load the bank byte separately.",
+        "08C6BB": "Double the selector for a relative word.",
+        "08C6BD": "Read a relative offset, not a bank-local absolute address.",
+        "08C6BF": "Add the sequence directory base.",
+        "08C6C1": "Store record pointer. Setup has X16 here and the clock path has X8. SEP normalizes both.",
+        "08C6C7": "Install duration.",
+        "08C6CD": "Install control byte.",
+        "08C6D9": "Restore entering widths."
+      },
+      "count": 38
+    },
+    {
+      "at": "08C6DA",
+      "m": 8,
+      "x": 8,
+      "role": "Clock return.",
+      "notes": {
+        "08C6DA": "A8 and X8 on this effect path."
+      },
+      "count": 1
+    },
+    {
+      "at": "08C673",
+      "m": 8,
+      "x": 8,
+      "role": "Advance a clock, including signed-flag records.",
+      "notes": {
+        "08C677": "Decrement first.",
+        "08C679": "Nonzero countdown preserves the current record.",
+        "08C67B": "Use bank $2F.",
+        "08C683": "Step three bytes.",
+        "08C688": "Nonnegative flag selects that record directly.",
+        "08C68C": "Otherwise add the signed relative word there.",
+        "08C68E": "Merge at the record installation path."
+      },
+      "count": 16
+    },
+    {
+      "at": "00D9AF",
+      "m": 8,
+      "x": 8,
+      "role": "Integrate fixed-point coordinates.",
+      "notes": {
+        "00D9B0": "Widen A and clear carry.",
+        "00D9B6": "Apply the horizontal word.",
+        "00D9C3": "Propagate carry and sign.",
+        "00D9CA": "Subtract positive upward velocity.",
+        "00D9DF": "Correct the high coordinate byte.",
+        "00D9E1": "Return original widths."
+      },
+      "count": 26
+    },
+    {
+      "at": "00D9E2",
+      "m": 8,
+      "x": 8,
+      "role": "Integrator return.",
+      "notes": {
+        "00D9E2": "Byte caller."
+      },
+      "count": 1
+    },
+    {
+      "at": "00D859",
+      "m": 8,
+      "x": 8,
+      "role": "Camera gate.",
+      "notes": {
+        "00D865": "Unsigned X distance plus 32 must be below 320.",
+        "00D874": "Unsigned Y distance plus 16 must be below 256.",
+        "00D877": "Inside uses the submission path.",
+        "00D87B": "Outside clears status."
+      },
+      "count": 18
+    },
+    {
+      "at": "00D87E",
+      "m": 16,
+      "x": 8,
+      "role": "List selection.",
+      "notes": {
+        "00D882": "Set status $81 before testing queue capacity.",
+        "00D886": "Use +$12 as list offset.",
+        "00D88C": "The zero selector uses the first list.",
+        "00D87E": "Incoming carry branch at $00:D877 preserves word A and byte X. Narrow A here."
+      },
+      "count": 8
+    },
+    {
+      "at": "00D8B0",
+      "m": 8,
+      "x": 8,
+      "role": "List zero.",
+      "notes": {
+        "00D8B5": "Capacity 32, no status reset on overflow.",
+        "00D8BC": "Queue the direct page address.",
+        "00D8C1": "Increase count."
+      },
+      "count": 11
+    },
+    {
+      "at": "00DB5C",
+      "m": 8,
+      "x": 8,
+      "role": "Release.",
+      "notes": {
+        "00DB5E": "Clear the active and phase bytes.",
+        "00DB60": "Clear the second word.",
+        "00DB62": "Clear status and record flags. Positions are retained."
+      },
+      "count": 6
+    },
+    {
+      "at": "00DA97",
+      "m": 8,
+      "x": 8,
+      "role": "Shared small allocator.",
+      "notes": {
+        "00DA99": "Start at $1818.",
+        "00DA9F": "Free requires a zero word.",
+        "00DAA3": "Step 32.",
+        "00DAAA": "End before $1D18.",
+        "00DAAE": "Failure returns A8 and X16 with Z clear."
+      },
+      "count": 13
+    },
+    {
+      "at": "00DAFF",
+      "m": 16,
+      "x": 16,
+      "role": "Successful allocation.",
+      "notes": {
+        "00DAFF": "Select byte A and set Z, leaving wide X."
+      },
+      "count": 2
+    },
+    {
+      "at": "089445",
+      "m": 8,
+      "x": 8,
+      "role": "Player call order before action dispatch.",
+      "notes": {
+        "089448": "Probe a marker before running the countdown.",
+        "08944B": "A marker can start and decrement the countdown on this same pass."
+      },
+      "count": 3
+    },
+    {
+      "at": "089479",
+      "m": 8,
+      "x": 8,
+      "role": "Player action and surface checks.",
+      "notes": {
+        "08947E": "Compare old and new Y after player action."
+      },
+      "count": 3
+    },
+    {
+      "at": "089499",
+      "m": 8,
+      "x": 8,
+      "role": "Player periodic effect.",
+      "notes": {
+        "089499": "Try a breath after surface comparison."
+      },
+      "count": 1
+    },
+    {
+      "at": "08C029",
+      "m": 8,
+      "x": 8,
+      "role": "Enter a moving water surface.",
+      "notes": {
+        "08C02E": "A zero line disables this route.",
+        "08C032": "Current Y at or above the line follows the exit check.",
+        "08C036": "If previous Y was already greater than this line, skip.",
+        "08C03C": "Seed 32 before any allocation.",
+        "08C040": "Request subtype zero."
+      },
+      "count": 12
+    },
+    {
+      "at": "08C043",
+      "m": 8,
+      "x": 8,
+      "role": "Exit a moving water surface.",
+      "notes": {
+        "08C045": "Previous Y must have been strictly greater than the same line.",
+        "08C04B": "Request subtype one."
+      },
+      "count": 5
+    },
+    {
+      "at": "08C04E",
+      "m": 8,
+      "x": 8,
+      "role": "No crossing.",
+      "notes": {
+        "08C04E": "Normalize A to byte."
+      },
+      "count": 2
+    },
+    {
+      "at": "08C051",
+      "m": 8,
+      "x": 8,
+      "role": "Marker entry path before allocation.",
+      "notes": {
+        "08C051": "Shift old marker into bit one.",
+        "08C057": "Center X, Y plus eight.",
+        "08C059": "Query material if allowed.",
+        "08C05E": "Require $0E.",
+        "08C062": "Also require nonzero +$27.",
+        "08C066": "Mark current presence before attempting a slot.",
+        "08C06C": "Previous presence prevents repeat requests.",
+        "08C06E": "Reserve a small slot."
+      },
+      "count": 15
+    },
+    {
+      "at": "08C072",
+      "m": 8,
+      "x": 16,
+      "role": "Marker result.",
+      "notes": {
+        "08C072": "Failure suppresses cue and countdown setup.",
+        "08C076": "Request cue $14 with X preserved.",
+        "08C07F": "Store ID $0C.",
+        "08C082": "Default to exit subtype one.",
+        "08C08A": "Current Y minus prior Y.",
+        "08C090": "Negative leaves the default.",
+        "08C094": "Other results arm the burst countdown.",
+        "08C096": "Decrement the selector to zero.",
+        "08C098": "Store the subtype.",
+        "08C0A9": "Align the sampled Y down to a 16-pixel boundary.",
+        "08C0AF": "Restore byte widths, including on failure."
+      },
+      "count": 29
+    },
+    {
+      "at": "08C0B2",
+      "m": 8,
+      "x": 8,
+      "role": "Moving-line request.",
+      "notes": {
+        "08C0B2": "Preserve subtype outside the actor.",
+        "08C0B5": "Attempt one reservation."
+      },
+      "count": 2
+    },
+    {
+      "at": "08C0B9",
+      "m": 8,
+      "x": 16,
+      "role": "Moving-line spawn.",
+      "notes": {
+        "08C0B9": "If full, skip cue and writes. An entry has already armed the countdown.",
+        "08C0BD": "Request cue $14.",
+        "08C0C6": "Store ID $0C.",
+        "08C0CC": "Store the selected crossing direction.",
+        "08C0D3": "Use player X.",
+        "08C0D9": "Copy the current line.",
+        "08C0DC": "Restore byte widths."
+      },
+      "count": 15
+    },
+    {
+      "at": "08C0DF",
+      "m": 8,
+      "x": 8,
+      "role": "Three-at-a-time spray.",
+      "notes": {
+        "08C0E3": "Do nothing at zero.",
+        "08C0E6": "Save the decremented value.",
+        "08C0EA": "Only multiples of four enter the allocation loop.",
+        "08C0EC": "Allow up to three requests.",
+        "08C0EF": "Wide indexes are already selected. Allocation leaves Y intact.",
+        "08C0F3": "Failure skips remaining attempts for this group.",
+        "08C0FA": "ID $0C.",
+        "08C0FF": "Choose subtype two.",
+        "08C104": "First random draw after allocation, restoring the saved clear carry.",
+        "08C111": "X offset minus eight through seven.",
+        "08C114": "Second draw.",
+        "08C122": "Y offset eight through fifteen.",
+        "08C128": "Continue until all three have succeeded.",
+        "08C12A": "Restore byte widths."
+      },
+      "count": 34
+    },
+    {
+      "at": "08C12D",
+      "m": 8,
+      "x": 8,
+      "role": "Periodic breath gate.",
+      "notes": {
+        "08C12F": "Require nonzero +$70.",
+        "08C133": "Require nonzero +$27.",
+        "08C135": "Increment only on qualified visits.",
+        "08C13B": "Below 60 waits.",
+        "08C13D": "Try one small slot."
+      },
+      "count": 9
+    },
+    {
+      "at": "08C141",
+      "m": 8,
+      "x": 16,
+      "role": "Periodic breath result.",
+      "notes": {
+        "08C141": "Failure still reaches the reset.",
+        "08C148": "ID $0C.",
+        "08C14D": "Subtype three.",
+        "08C155": "Use bit six of +$69.",
+        "08C157": "Set chooses plus seven, clear chooses minus seven.",
+        "08C15F": "Save X without changing carry.",
+        "08C164": "Add minus six and the carry from computing X.",
+        "08C16C": "Reset the timer on both outcomes.",
+        "08C16E": "Restore byte widths."
+      },
+      "count": 21
+    },
+    {
+      "at": "08C327",
+      "m": 8,
+      "x": 8,
+      "role": "Player material gate.",
+      "notes": {
+        "08C32B": "Suppress probing when mask $10 is present.",
+        "08C32D": "Query using player sample offsets."
+      },
+      "count": 5
+    },
+    {
+      "at": "08C332",
+      "m": 8,
+      "x": 8,
+      "role": "Suppressed probe.",
+      "notes": {
+        "08C332": "Supply zero."
+      },
+      "count": 2
+    },
+    {
+      "at": "80F74F",
+      "m": 8,
+      "x": 8,
+      "role": "Small $18 bridge.",
+      "notes": {
+        "80F74F": "Enter another producer from the same pool."
+      },
+      "count": 2
+    },
+    {
+      "at": "01EE51",
+      "m": 8,
+      "x": 8,
+      "role": "Producer lifecycle test.",
+      "notes": {
+        "01EE53": "An initialized record reaches the player-relative update."
+      },
+      "count": 2
+    },
+    {
+      "at": "01EE79",
+      "m": 8,
+      "x": 8,
+      "role": "Producer sample and first state check.",
+      "notes": {
+        "01EE7E": "Follow player X.",
+        "01EE89": "Align player Y plus eight.",
+        "01EE93": "Probe after installing offsets zero and eight.",
+        "01EE9F": "Require material $0E.",
+        "01EEA6": "Compare player state with four.",
+        "01EEAA": "If also equal to the prior sample, enter the periodic branch.",
+        "01EEAC": "Changed state goes to setup instead."
+      },
+      "count": 24
+    },
+    {
+      "at": "01EEAE",
+      "m": 8,
+      "x": 8,
+      "role": "Check player state two.",
+      "notes": {
+        "01EEB7": "Require the saved sample to match.",
+        "01EEB9": "Changed state enters setup."
+      },
+      "count": 6
+    },
+    {
+      "at": "01EEBB",
+      "m": 8,
+      "x": 8,
+      "role": "Check player state $14.",
+      "notes": {
+        "01EEC4": "Same match and cadence.",
+        "01EEC6": "Changed state enters setup."
+      },
+      "count": 6
+    },
+    {
+      "at": "01EEDD",
+      "m": 8,
+      "x": 8,
+      "role": "Producer submission and remembered state.",
+      "notes": {
+        "01EEE8": "Submit the producer.",
+        "01EEEF": "Remember the player state for subsequent calls."
+      },
+      "count": 9
+    },
+    {
+      "at": "01EF04",
+      "m": 8,
+      "x": 8,
+      "role": "Transition into a qualifying state.",
+      "notes": {
+        "01EF0C": "Install its sequence.",
+        "01EF10": "Submit and remember without a child request this visit."
+      },
+      "count": 6
+    },
+    {
+      "at": "01EF12",
+      "m": 8,
+      "x": 8,
+      "role": "Periodic producer branch.",
+      "notes": {
+        "01EF17": "Only counter values divisible by four spawn.",
+        "01EF19": "Request subtype $83.",
+        "01EF20": "Rejoin the producer path."
+      },
+      "count": 6
+    },
+    {
+      "at": "01EF3E",
+      "m": 8,
+      "x": 8,
+      "role": "Producer requests another small slot.",
+      "notes": {
+        "01EF3E": "Return A8, X16."
+      },
+      "count": 1
+    },
+    {
+      "at": "01EF42",
+      "m": 8,
+      "x": 16,
+      "role": "Slow rising variant.",
+      "notes": {
+        "01EF42": "On failure skip writes and RNG.",
+        "01EF49": "ID $0C.",
+        "01EF4E": "Subtype $83 shares selector three but takes speed $00C0.",
+        "01EF58": "Y plus sixteen.",
+        "01EF5B": "One random draw after reservation.",
+        "01EF6F": "X plus a signed offset from minus eight to seven.",
+        "01EF74": "Narrow indexes."
+      },
+      "count": 22
+    },
+    {
+      "at": "2AC5B2",
+      "m": 8,
+      "x": 8,
+      "role": "Jelly Seeker defeat excerpt.",
+      "notes": {
+        "2AC5B6": "Ask for a termination effect.",
+        "2AC5C0": "Debris attempt inside the six-iteration loop.",
+        "2AC5C5": "Loop until negative.",
+        "2AC5C7": "Final type 1 request follows the debris attempts."
+      },
+      "count": 11
+    },
+    {
+      "at": "2AC734",
+      "m": 8,
+      "x": 8,
+      "role": "Jelly Seeker requests the same pool.",
+      "notes": {
+        "2AC734": "Reserve one more slot."
+      },
+      "count": 1
+    },
+    {
+      "at": "2AC738",
+      "m": 8,
+      "x": 16,
+      "role": "Jelly Seeker result.",
+      "notes": {
+        "2AC738": "Skip all writes if full.",
+        "2AC73F": "ID $0C.",
+        "2AC744": "Subtype three.",
+        "2AC74B": "Copy integer X.",
+        "2AC750": "Copy integer Y.",
+        "2AC753": "Normalize both widths."
+      },
+      "count": 13
+    },
+    {
+      "at": "08CB42",
+      "m": 16,
+      "x": 16,
+      "role": "RNG service on wide producer paths.",
+      "notes": {
+        "08CB4A": "Compute three times state and swap.",
+        "08CB57": "Update low state byte.",
+        "08CB5A": "Restore caller widths and carry."
+      },
+      "count": 13
+    },
+    {
+      "at": "08CB5B",
+      "m": 16,
+      "x": 16,
+      "role": "Wide producer return.",
+      "notes": {
+        "08CB5B": "A16 and X16 are restored at the two reviewed producers."
+      },
+      "count": 1
+    }
+  ],
+  "fields": [
+    {
+      "base": "Small D",
+      "offset": "+$00",
+      "size": 1,
+      "refs": [
+        "80D010",
+        "80D035",
+        "00DB5E"
+      ],
+      "meaning": "Active byte. Bit seven permits restricted updates."
+    },
+    {
+      "base": "Small D",
+      "offset": "+$01",
+      "size": 1,
+      "refs": [
+        "01EB6A",
+        "01EB6E"
+      ],
+      "meaning": "Zero initializes, one continues."
+    },
+    {
+      "base": "Small D",
+      "offset": "+$04",
+      "size": 3,
+      "refs": [
+        "00D9B2",
+        "01EC00"
+      ],
+      "meaning": "Fraction and integer X."
+    },
+    {
+      "base": "Small D",
+      "offset": "+$07",
+      "size": 3,
+      "refs": [
+        "01EBC5",
+        "00D9C8",
+        "01EC05"
+      ],
+      "meaning": "Fraction and integer Y."
+    },
+    {
+      "base": "Small D",
+      "offset": "+$0A",
+      "size": 1,
+      "refs": [
+        "80D018",
+        "80D03F"
+      ],
+      "meaning": "Small-pool ID."
+    },
+    {
+      "base": "Small D",
+      "offset": "+$0B",
+      "size": 1,
+      "refs": [
+        "01EB80",
+        "01EB8A",
+        "01EB94",
+        "01EBB8"
+      ],
+      "meaning": "Low seven bits index the selector. Bit one enables motion. Bit seven overrides its speed, otherwise bit zero chooses the slower positive value."
+    },
+    {
+      "base": "Small D",
+      "offset": "+$0E",
+      "size": 1,
+      "refs": [
+        "00D882",
+        "01EBF9"
+      ],
+      "meaning": "Status checked after submission."
+    },
+    {
+      "base": "Small D",
+      "offset": "+$0F",
+      "size": 1,
+      "refs": [
+        "08C6CD",
+        "01EBC9"
+      ],
+      "meaning": "Current clock control. A negative value ends surface effects."
+    },
+    {
+      "base": "Small D",
+      "offset": "+$11",
+      "size": 1,
+      "refs": [
+        "01EB7A"
+      ],
+      "meaning": "Runtime attributes."
+    },
+    {
+      "base": "Small D",
+      "offset": "+$12",
+      "size": 1,
+      "refs": [
+        "01EB88",
+        "00D886"
+      ],
+      "meaning": "List offset zero."
+    },
+    {
+      "base": "Small D",
+      "offset": "+$13",
+      "size": 1,
+      "refs": [
+        "08C6C7",
+        "08C677"
+      ],
+      "meaning": "Current countdown in clock calls."
+    },
+    {
+      "base": "Small D",
+      "offset": "+$14",
+      "size": 2,
+      "refs": [
+        "08C6A9",
+        "08C6C1",
+        "08C681"
+      ],
+      "meaning": "Sequence directory address during setup, then current three-byte record."
+    },
+    {
+      "base": "Small D",
+      "offset": "+$16",
+      "size": 1,
+      "refs": [
+        "01EB7E",
+        "08C697"
+      ],
+      "meaning": "Family $1A."
+    },
+    {
+      "base": "Small D",
+      "offset": "+$18",
+      "size": 1,
+      "refs": [
+        "01EB74"
+      ],
+      "meaning": "Runtime value read from $7F:8218."
+    },
+    {
+      "base": "Small D",
+      "offset": "+$19",
+      "size": 1,
+      "refs": [
+        "01EBCD"
+      ],
+      "meaning": "Explicitly cleared on terminal surface exit."
+    },
+    {
+      "base": "Small D",
+      "offset": "+$1A",
+      "size": 2,
+      "refs": [
+        "01EBAE",
+        "00D9B4"
+      ],
+      "meaning": "Horizontal velocity fixed at zero for moving variants."
+    },
+    {
+      "base": "Small D",
+      "offset": "+$1C",
+      "size": 2,
+      "refs": [
+        "01EBAC",
+        "00D9CA"
+      ],
+      "meaning": "Positive-up speed in 1/256 pixel units."
+    },
+    {
+      "base": "Small D",
+      "offset": "+$1E",
+      "size": 2,
+      "refs": [
+        "01EB90",
+        "01EB92"
+      ],
+      "meaning": "Two bytes cleared on moving setup."
+    },
+    {
+      "base": "Player D",
+      "offset": "+$72",
+      "size": 1,
+      "refs": [
+        "08C051",
+        "08C066",
+        "08C06A"
+      ],
+      "meaning": "Current and previous surface marker in bits zero and one."
+    },
+    {
+      "base": "Player D",
+      "offset": "+$74",
+      "size": 1,
+      "refs": [
+        "08C03C",
+        "08C094",
+        "08C0E6"
+      ],
+      "meaning": "Burst countdown. Post-decrement values 28 through zero at intervals of four request up to three objects each."
+    },
+    {
+      "base": "Player D",
+      "offset": "+$71",
+      "size": 1,
+      "refs": [
+        "08C135",
+        "08C137",
+        "08C16C"
+      ],
+      "meaning": "Breath counter cleared after a threshold attempt."
+    },
+    {
+      "base": "Player D",
+      "offset": "+$70",
+      "size": 1,
+      "refs": [
+        "08C12D"
+      ],
+      "meaning": "Periodic request enable."
+    },
+    {
+      "base": "Shared",
+      "offset": "$1F40",
+      "size": 2,
+      "refs": [
+        "08C02B",
+        "08C0D6",
+        "01EBC0",
+        "01EBE4"
+      ],
+      "meaning": "Moving surface integer Y, zero disables."
+    },
+    {
+      "base": "Shared",
+      "offset": "$09C2",
+      "size": 3,
+      "refs": [
+        "01EC1C",
+        "01EC24",
+        "01EC29"
+      ],
+      "meaning": "Dynamic material table pointer copied into direct-page scratch."
+    },
+    {
+      "base": "Zero D",
+      "offset": "$10",
+      "size": 3,
+      "refs": [
+        "08CC3F",
+        "08CC44",
+        "08CC72",
+        "01EC1F",
+        "01EC27",
+        "01EC29"
+      ],
+      "meaning": "Long pointer initially selects the layout and then the material table."
+    },
+    {
+      "base": "WRAM",
+      "offset": "$7E:E800",
+      "size": 1,
+      "refs": [
+        "08CC3C",
+        "08CC72"
+      ],
+      "meaning": "Foreground grid entry per screen, row stride 32."
+    },
+    {
+      "base": "WRAM",
+      "offset": "$7E:2800",
+      "size": 2,
+      "refs": [
+        "01EC17"
+      ],
+      "meaning": "Expanded scene map words at a 512-byte screen stride."
+    }
+  ],
+  "pointers": [
+    {
+      "at": "80F66B",
+      "width": 2,
+      "bank": "80",
+      "target": "80F717",
+      "use": "80D01C",
+      "meaning": "Ordinary small $0C. Indexed word at byte offset $18."
+    },
+    {
+      "at": "80F66B",
+      "width": 2,
+      "bank": "80",
+      "target": "80F717",
+      "use": "80D043",
+      "meaning": "Restricted small $0C. Indexed word at byte offset $18."
+    },
+    {
+      "at": "80F683",
+      "width": 2,
+      "bank": "80",
+      "target": "80F74F",
+      "use": "80D01C",
+      "meaning": "Small $18 producer. Indexed word at byte offset $30."
+    },
+    {
+      "at": "00D88F",
+      "width": 2,
+      "bank": "00",
+      "target": "00D8B0",
+      "use": "00D88C",
+      "meaning": "List zero. Indexed word at byte offset $00."
+    },
+    {
+      "at": "80D04D",
+      "width": 3,
+      "bank": "00",
+      "target": "00D859",
+      "use": "80D04C",
+      "meaning": "Refresh presentation without calling the local controller."
+    },
+    {
+      "at": "80F718",
+      "width": 3,
+      "bank": "01",
+      "target": "01EB6A",
+      "use": "80F717",
+      "meaning": "Call the shared water-effect controller."
+    },
+    {
+      "at": "01EB85",
+      "width": 3,
+      "bank": "08",
+      "target": "08C690",
+      "use": "01EB84",
+      "meaning": "Install the first clock record."
+    },
+    {
+      "at": "01EBB5",
+      "width": 3,
+      "bank": "08",
+      "target": "08C673",
+      "use": "01EBB4",
+      "meaning": "Advance the common clock before classification."
+    },
+    {
+      "at": "01EBD0",
+      "width": 3,
+      "bank": "00",
+      "target": "00DB5C",
+      "use": "01EBCF",
+      "meaning": "Clear slot with no further submission."
+    },
+    {
+      "at": "01EBD4",
+      "width": 3,
+      "bank": "00",
+      "target": "00D9AF",
+      "use": "01EBD3",
+      "meaning": "Integrate before sampling."
+    },
+    {
+      "at": "01EBD8",
+      "width": 2,
+      "bank": "01",
+      "target": "01EBFE",
+      "use": "01EBD7",
+      "meaning": "Read foreground material at the moved center minus three in Y."
+    },
+    {
+      "at": "01EBF2",
+      "width": 3,
+      "bank": "00",
+      "target": "00DB5C",
+      "use": "01EBF1",
+      "meaning": "Clear the slot, including its visibility word."
+    },
+    {
+      "at": "01EBF6",
+      "width": 3,
+      "bank": "00",
+      "target": "00D859",
+      "use": "01EBF5",
+      "meaning": "Check camera bounds and attempt list insertion."
+    },
+    {
+      "at": "01EC14",
+      "width": 3,
+      "bank": "08",
+      "target": "08CC28",
+      "use": "01EC13",
+      "meaning": "Compute a word offset into the expanded map."
+    },
+    {
+      "at": "08CC29",
+      "width": 2,
+      "bank": "08",
+      "target": "08CC3C",
+      "use": "08CC28",
+      "meaning": "Use the foreground grid."
+    },
+    {
+      "at": "089449",
+      "width": 2,
+      "bank": "08",
+      "target": "08C051",
+      "use": "089448",
+      "meaning": "Probe a marker before running the countdown."
+    },
+    {
+      "at": "08944C",
+      "width": 2,
+      "bank": "08",
+      "target": "08C0DF",
+      "use": "08944B",
+      "meaning": "A marker can start and decrement the countdown on this same pass."
+    },
+    {
+      "at": "08947F",
+      "width": 2,
+      "bank": "08",
+      "target": "08C029",
+      "use": "08947E",
+      "meaning": "Compare old and new Y after player action."
+    },
+    {
+      "at": "08949A",
+      "width": 2,
+      "bank": "08",
+      "target": "08C12D",
+      "use": "089499",
+      "meaning": "Try a breath after surface comparison."
+    },
+    {
+      "at": "08C041",
+      "width": 2,
+      "bank": "08",
+      "target": "08C0B2",
+      "use": "08C040",
+      "meaning": "Request subtype zero."
+    },
+    {
+      "at": "08C04C",
+      "width": 2,
+      "bank": "08",
+      "target": "08C0B2",
+      "use": "08C04B",
+      "meaning": "Request subtype one."
+    },
+    {
+      "at": "08C05A",
+      "width": 2,
+      "bank": "08",
+      "target": "08C327",
+      "use": "08C059",
+      "meaning": "Query material if allowed."
+    },
+    {
+      "at": "08C06F",
+      "width": 3,
+      "bank": "00",
+      "target": "00DA97",
+      "use": "08C06E",
+      "meaning": "Reserve a small slot."
+    },
+    {
+      "at": "08C077",
+      "width": 3,
+      "bank": "00",
+      "target": "008549",
+      "use": "08C076",
+      "meaning": "Request cue $14 with X preserved."
+    },
+    {
+      "at": "08C0B6",
+      "width": 3,
+      "bank": "00",
+      "target": "00DA97",
+      "use": "08C0B5",
+      "meaning": "Attempt one reservation."
+    },
+    {
+      "at": "08C0BE",
+      "width": 3,
+      "bank": "00",
+      "target": "008549",
+      "use": "08C0BD",
+      "meaning": "Request cue $14."
+    },
+    {
+      "at": "08C0F0",
+      "width": 3,
+      "bank": "00",
+      "target": "00DA97",
+      "use": "08C0EF",
+      "meaning": "Wide indexes are already selected. Allocation leaves Y intact."
+    },
+    {
+      "at": "08C105",
+      "width": 3,
+      "bank": "08",
+      "target": "08CB42",
+      "use": "08C104",
+      "meaning": "First random draw after allocation, restoring the saved clear carry."
+    },
+    {
+      "at": "08C115",
+      "width": 3,
+      "bank": "08",
+      "target": "08CB42",
+      "use": "08C114",
+      "meaning": "Second draw."
+    },
+    {
+      "at": "08C13E",
+      "width": 3,
+      "bank": "00",
+      "target": "00DA97",
+      "use": "08C13D",
+      "meaning": "Try one small slot."
+    },
+    {
+      "at": "08C32E",
+      "width": 3,
+      "bank": "08",
+      "target": "08CB5C",
+      "use": "08C32D",
+      "meaning": "Query using player sample offsets."
+    },
+    {
+      "at": "80F750",
+      "width": 3,
+      "bank": "01",
+      "target": "01EE51",
+      "use": "80F74F",
+      "meaning": "Enter another producer from the same pool."
+    },
+    {
+      "at": "01EE94",
+      "width": 3,
+      "bank": "08",
+      "target": "08CB5C",
+      "use": "01EE93",
+      "meaning": "Probe after installing offsets zero and eight."
+    },
+    {
+      "at": "01EEE9",
+      "width": 3,
+      "bank": "00",
+      "target": "00D859",
+      "use": "01EEE8",
+      "meaning": "Submit the producer."
+    },
+    {
+      "at": "01EF0D",
+      "width": 3,
+      "bank": "08",
+      "target": "08C690",
+      "use": "01EF0C",
+      "meaning": "Install its sequence."
+    },
+    {
+      "at": "01EF1A",
+      "width": 2,
+      "bank": "01",
+      "target": "01EF3E",
+      "use": "01EF19",
+      "meaning": "Request subtype $83."
+    },
+    {
+      "at": "01EF3F",
+      "width": 3,
+      "bank": "00",
+      "target": "00DA97",
+      "use": "01EF3E",
+      "meaning": "Return A8, X16."
+    },
+    {
+      "at": "01EF5C",
+      "width": 3,
+      "bank": "08",
+      "target": "08CB42",
+      "use": "01EF5B",
+      "meaning": "One random draw after reservation."
+    },
+    {
+      "at": "2AC5B7",
+      "width": 3,
+      "bank": "08",
+      "target": "08E0F0",
+      "use": "2AC5B6",
+      "meaning": "Ask for a termination effect."
+    },
+    {
+      "at": "2AC5C1",
+      "width": 2,
+      "bank": "2A",
+      "target": "2AC756",
+      "use": "2AC5C0",
+      "meaning": "Debris attempt inside the six-iteration loop."
+    },
+    {
+      "at": "2AC5C8",
+      "width": 2,
+      "bank": "2A",
+      "target": "2AC734",
+      "use": "2AC5C7",
+      "meaning": "Final type 1 request follows the debris attempts."
+    },
+    {
+      "at": "2AC735",
+      "width": 3,
+      "bank": "00",
+      "target": "00DA97",
+      "use": "2AC734",
+      "meaning": "Reserve one more slot."
+    },
+    {
+      "at": "2FA04E",
+      "width": 3,
+      "bank": "2F",
+      "target": "2FC821",
+      "use": "08C6A5",
+      "meaning": "Family $1A long pointer. The word read and separate bank load at $08:C6AD assemble the three bytes."
+    }
+  ],
+  "gaps": [
+    "The directory at $2F:A04E points to $2F:C821. Relative offsets for selectors zero through three resolve to $C829, $C843, $C85D and $C869 in that bank. For either surface route the first seven delays total 42. The first clock tick occurs on setup and the negative flag is checked immediately after a record changes, so an uninterrupted visible effect exits on call 42 before waiting out the flagged duration. For rising variants the word at $2F:C875 adds minus twelve back to $C869. No bounds check protects selectors outside the observed set.",
+    "PlayerWaterEffects.cs uses the same 40-slot geometry with original slots enabled, preserves fractional coordinates and orders marker, burst, line and breath logic similarly. Its breath counter resets only if EmitWaterEffect succeeds. Native $08:C141 also resets it on allocation failure at $08:C16C. Under continued qualifying visits, a failed attempt can retry on the next managed call versus 60 qualifying calls on the native path. This comparison assumes corresponding gates and an available slot after failure. Reachability in play was not tested.",
+    "The Jelly Seeker review names the final request. The reviewed JellySeeker class covers movement and discharge, with no local equivalent of this final allocation found. Other lifecycle or host hooks remain possible. The type 1 $18 branch uses +$29 and +$2A beyond one small record temporarily and restores the old word. Other dynamic producers were not ruled out.",
+    "HunterBaseStudio describes shared X2 runtime research independently of a working emulator bridge. No live rendering, collision sample, pool exhaustion or actual frame cadence was tested in either host."
+  ]
+}

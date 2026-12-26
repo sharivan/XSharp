@@ -1,0 +1,1390 @@
+{
+  "id": "x1-actor-08",
+  "game": "X1",
+  "title": "Launch Octopus homing missiles in the enemy pool",
+  "summary": "X1 USA 1.0, SHA-1 449A00631208FBCC8D58209E66D0D488674B7FB1. The 13 stage streams include 581 type 3 records and no ID $08. Parent $07 has two direct records, stage $01 index 66 at $85:87B3 (7616,512) and stage $0B index 52 at $85:A44F (2496,768), both with parameter zero. The native event packages agree. The SHA-256 receipts for the body entry, homing attack and missile match the local image. In combat the parent requests enemy slots for ordinals 3,2,1,0 until the first failure. Each successful child rechecks only the low seven bits of the owner's HP before dispatch. After initialization it moves before testing steering parity. Equal bearing changes the phase without accelerating until the next call. This is a one-way transition into one of four signed acceleration paths. Weapon response precedes body contact, which precedes visibility refresh. The caller and family are established even though this missile has no direct event.",
+  "sources": [
+    "MegaEDXCore/Research/mmx1-launch-octopus.json",
+    "MegaEDXCore/MegaEDX/MMXCore.cs",
+    "EnemyExtractor/RomImage.cs",
+    "XSharp.LevelSandbox/Assets/Levels/X1/01.xlevel",
+    "XSharp.LevelSandbox/Assets/Levels/X1/11.xlevel",
+    "XSharp/Engine/BaseEngine.cs",
+    "XSharp.Bosses.X1/Controllers/LaunchOctopusControl.cs",
+    "XSharp.Bosses.X1/Octopus.cs",
+    "XSharp.Bosses.X1/OctopusShot.cs",
+    "XSharp.Tests/X1LaunchOctopusControlTests.cs",
+    "docs/bosses/encounters/X1-LaunchOctopus.md",
+    "docs/bosses/review/X1-LaunchOctopus.md",
+    "tools/parity/native_notes/x1-launch-octopus.json"
+  ],
+  "blocks": [
+    {
+      "at": "80801B",
+      "count": 3,
+      "role": "Set up the ordinary data bank.",
+      "notes": {
+        "80801B": "DBR $86 supplies the absolute data tables below and mirrors low WRAM. Indexed control transfers resolve code words in the program bank."
+      },
+      "m": 8,
+      "x": 8
+    },
+    {
+      "at": "80D500",
+      "count": 14,
+      "role": "Scan the 15 enemy records in ascending address order.",
+      "notes": {
+        "80D502": "First slot is $0E68.",
+        "80D506": "Byte accumulator and indices on dispatch.",
+        "80D50C": "Only an active slot is dispatched. A child in a later slot can still initialize on this pass.",
+        "80D512": "The direct page advances by 64 bytes.",
+        "80D515": "The player weapon pool begins at the exclusive upper bound."
+      },
+      "m": 8,
+      "x": 8
+    },
+    {
+      "at": "80D51D",
+      "count": 9,
+      "role": "Distinguish the restricted scheduler.",
+      "notes": {
+        "80D523": "Select byte registers again.",
+        "80D529": "Positive occupied records, including newly written 1, skip normal logic in this mode.",
+        "80D52B": "Negative records can still enter the dispatch tail."
+      },
+      "m": 8,
+      "x": 8
+    },
+    {
+      "at": "80D546",
+      "count": 12,
+      "role": "Dispatch both the boss and missile through the enemy table.",
+      "notes": {
+        "80D54A": "Store pre-update integer position before the handler runs.",
+        "80D554": "Clear bit 7 of +$0E for the new pass, preserving its low visibility bit.",
+        "80D556": "The doubled ID is the byte index.",
+        "80D55A": "Read a word in program bank $80. Boss $07 and missile $08 occupy adjacent entries."
+      },
+      "m": 8,
+      "x": 8
+    },
+    {
+      "at": "80F9EA",
+      "count": 2,
+      "role": "Call the Launch Octopus body.",
+      "notes": {
+        "80F9EA": "The earlier enemy ID $07 reaches the recorded boss entry."
+      },
+      "m": 8,
+      "x": 8
+    },
+    {
+      "at": "80F9EF",
+      "count": 2,
+      "role": "Call the homing child.",
+      "notes": {
+        "80F9EF": "JSL leaves the missile record in D.",
+        "80F9F3": "The handler or its long tail returns here before RTS resumes the slot scan."
+      },
+      "m": 8,
+      "x": 8
+    },
+    {
+      "at": "81C429",
+      "count": 2,
+      "role": "Select the main body phase.",
+      "notes": {
+        "81C429": "The controller uses byte offsets rather than ordinal entries.",
+        "81C42B": "Phase 4 selects the combat handler."
+      },
+      "m": 8,
+      "x": 8
+    },
+    {
+      "at": "81C530",
+      "count": 4,
+      "role": "Reach the homing attack from combat.",
+      "notes": {
+        "81C532": "Restore the body attribute mask.",
+        "81C534": "Read the separate attack selector.",
+        "81C536": "Offset 4 calls the homing branch before the body checks for weapon damage."
+      },
+      "m": 8,
+      "x": 8
+    },
+    {
+      "at": "81C8B6",
+      "count": 2,
+      "role": "Dispatch three homing preparation steps.",
+      "notes": {
+        "81C8B6": "Read the third independent selector at +$03.",
+        "81C8B8": "Use one of three words in bank $81."
+      },
+      "m": 8,
+      "x": 8
+    },
+    {
+      "at": "81C8C1",
+      "count": 5,
+      "role": "Select the release sequence.",
+      "notes": {
+        "81C8C3": "Arm step 2.",
+        "81C8C7": "Select sequence 3 and return without checking its marker yet."
+      },
+      "m": 8,
+      "x": 8
+    },
+    {
+      "at": "81C8CC",
+      "count": 10,
+      "role": "Commit to a single volley on any nonzero marker.",
+      "notes": {
+        "81C8CC": "Update facing. The four origins below use fixed signed offsets independently of this direction.",
+        "81C8D0": "Advance before sampling the marker.",
+        "81C8D6": "An exact zero waits. Bit 7 alone also qualifies for release.",
+        "81C8DA": "Repurpose the parent parameter as a descending ordinal starting at three.",
+        "81C8DE": "Enter the finishing step before any allocation, so failure does not cause a retry.",
+        "81C8E2": "Make one cue request before testing the pool."
+      },
+      "m": 8,
+      "x": 8
+    },
+    {
+      "at": "81C8E6",
+      "count": 1,
+      "role": "Reserve one slot at a time.",
+      "notes": {
+        "81C8E6": "First call has byte indices. A repeat may have word indices. The allocator forces both registers wide, then returns byte A and word X."
+      },
+      "m": 8,
+      "x": 8
+    },
+    {
+      "at": "81C8EA",
+      "count": 25,
+      "role": "Populate the missile and retain the successful prefix.",
+      "notes": {
+        "81C8EA": "Nonzero means full. Leave earlier children in place and skip all remaining ordinals.",
+        "81C8EC": "Increment the low active byte. The zero word test also ensures phase +$01 is zero.",
+        "81C8F1": "Publish enemy ID $08 in the same pool as the boss.",
+        "81C8F6": "Copy the ordinal before decrementing it.",
+        "81C8FB": "D still points to the boss. Transfer its low WRAM base as a word.",
+        "81C8FC": "Install the child-to-boss link. The boss keeps no reciprocal slot pointer here.",
+        "81C901": "The word load includes the next parent field. Mask to the ordinal before scaling.",
+        "81C906": "Y is 12,8,4,0 on successive successful requests.",
+        "81C907": "Read signed X adjustment from the four-byte record in DBR $86.",
+        "81C90D": "Write integer X only, preserving the old fractional byte.",
+        "81C916": "Write integer Y only. In order the offset pairs are (+35,+13), (-34,+13), (+53,-2), (-54,-2).",
+        "81C91B": "Only a success consumes an ordinal.",
+        "81C91D": "Continue through zero before decrement wraps to $FF."
+      },
+      "m": 8,
+      "x": 16
+    },
+    {
+      "at": "81C91F",
+      "count": 2,
+      "role": "End the allocation loop.",
+      "notes": {
+        "81C91F": "Success and failure restore both widths. The earlier zero-marker branch joins at RTS."
+      },
+      "m": 8,
+      "x": 16
+    },
+    {
+      "at": "81C922",
+      "count": 4,
+      "role": "Wait for the final marker.",
+      "notes": {
+        "81C926": "The finishing test checks bit 7 rather than any nonzero value.",
+        "81C92A": "A negative marker transfers to the shared attack chooser."
+      },
+      "m": 8,
+      "x": 8
+    },
+    {
+      "at": "81C92D",
+      "count": 1,
+      "role": "Remain in step 4.",
+      "notes": {
+        "81C92D": "A nonnegative marker returns without another attempt."
+      },
+      "m": 8,
+      "x": 8
+    },
+    {
+      "at": "828321",
+      "count": 13,
+      "role": "Find the first free enemy word.",
+      "notes": {
+        "828323": "Search from the first enemy on each request.",
+        "828326": "Require both activity and phase to be zero.",
+        "828329": "The common success path sets Z and byte A, retaining X as the destination.",
+        "828331": "The last candidate is $11E8.",
+        "828338": "Signal failure with A=1. The caller branches before any child store.",
+        "82832D": "Advance by $40."
+      },
+      "m": 8,
+      "x": 8
+    },
+    {
+      "at": "82833B",
+      "count": 2,
+      "role": "Signal success with X preserved.",
+      "notes": {
+        "82833B": "Set M and Z together."
+      },
+      "m": 16,
+      "x": 16
+    },
+    {
+      "at": "81CAF6",
+      "count": 5,
+      "role": "Test owner health before every phase, including initialization.",
+      "notes": {
+        "81CAF6": "Use a byte index of $27.",
+        "81CAF8": "Read the word pointer in missile +$0C and add Y in DBR $86, which mirrors the boss record.",
+        "81CAFA": "Ignore the damage status bit.",
+        "81CAFC": "No test of owner ID, generation, occupancy or phase accompanies this health gate.",
+        "81CAFE": "Zero masked HP retires the child without contact, motion or an impact request."
+      },
+      "m": 8,
+      "x": 8
+    },
+    {
+      "at": "81CB02",
+      "count": 2,
+      "role": "Select a missile phase.",
+      "notes": {
+        "81CB02": "The byte offset comes straight from +$01.",
+        "81CB04": "The six bank $81 words stop before $CB13."
+      },
+      "m": 8,
+      "x": 8
+    },
+    {
+      "at": "81CB13",
+      "count": 16,
+      "role": "Initialize HP, contact and the odd ordinal heading.",
+      "notes": {
+        "81CB13": "The common routine writes state 2 and resistance selector 3, and clears both velocities and acceleration bytes.",
+        "81CB19": "Set HP to one.",
+        "81CB1D": "Set contact amount to two.",
+        "81CB22": "Add two to the initial attribute byte with carry clear.",
+        "81CB28": "The ordinal low bit is the only side selector.",
+        "81CB29": "Even ordinals go to the left branch at $CB37.",
+        "81CB2D": "Odd ordinals start at heading 8, due right.",
+        "81CB31": "Jump to the common selector with A=$21. Neither side enters the four bytes at $CB33."
+      },
+      "m": 8,
+      "x": 8
+    },
+    {
+      "at": "81CB37",
+      "count": 3,
+      "role": "Choose the even ordinal heading.",
+      "notes": {
+        "81CB39": "Heading $18 points left.",
+        "81CB3B": "Select sequence $19."
+      },
+      "m": 8,
+      "x": 8
+    },
+    {
+      "at": "81CB3D",
+      "count": 14,
+      "role": "Set the starting vector and collision descriptor.",
+      "notes": {
+        "81CB3D": "Install sequence $21 or $19 before movement begins.",
+        "81CB45": "Heading times four selects two signed words in bank $86.",
+        "81CB4B": "Initial horizontal speed is +512 or -512 subpixels per call.",
+        "81CB50": "Initial upward speed is zero.",
+        "81CB55": "Point to $86:C6FD, with offsets (4,4) and radii (4,4).",
+        "81CB59": "Tail-call visibility. There is no first-call motion, contact test or immediate outside retirement."
+      },
+      "m": 8,
+      "x": 8
+    },
+    {
+      "at": "81CB5D",
+      "count": 13,
+      "role": "Move first and steer only on opposite parity.",
+      "notes": {
+        "81CB5D": "Integrate the previous vector before reading the post-move position for aim.",
+        "81CB63": "XOR the ordinal with the low clock byte.",
+        "81CB67": "Equal low bits skip steering but still reach weapon and body checks.",
+        "81CB69": "Get the player bearing from integer coordinates at the new position.",
+        "81CB6E": "Subtract the current heading in byte mode.",
+        "81CB70": "Only exact equality locks the angle.",
+        "81CB72": "Use bit 4 of the wrapped difference, including a difference of exactly 16.",
+        "81CB76": "Step down by one when bit 4 is set.",
+        "81CB78": "Both turns rejoin before masking."
+      },
+      "m": 8,
+      "x": 8
+    },
+    {
+      "at": "81CB7A",
+      "count": 20,
+      "role": "Replace the next velocity after one heading step.",
+      "notes": {
+        "81CB7A": "Step up by one when bit 4 is clear.",
+        "81CB7E": "Wrap to headings 0..31. A decrement from zero becomes 31.",
+        "81CB84": "Four bytes per vector in bank $86.",
+        "81CB8A": "Store the horizontal component for the next movement.",
+        "81CB8F": "Store the upward component.",
+        "81CB95": "Invert the 5-bit index. Adjacent pairs share a selector.",
+        "81CB99": "The resulting selector is 21 + floor((31 - heading) / 2).",
+        "81CB9B": "Every turn requests selection, even when the numeric selector repeats.",
+        "81CB9F": "Bypass the lock branch."
+      },
+      "m": 8,
+      "x": 8
+    },
+    {
+      "at": "81CBA2",
+      "count": 28,
+      "role": "Commit to fixed acceleration when aim matches.",
+      "notes": {
+        "81CBA6": "Take the absolute value of the horizontal component.",
+        "81CBAC": "Four shifts divide the magnitude by 16, rounding down.",
+        "81CBB0": "X is still a byte register. The largest result is 32.",
+        "81CBB1": "Store one horizontal magnitude byte at +$1F.",
+        "81CBB5": "Take the absolute value of the upward component separately.",
+        "81CBC1": "Store one vertical magnitude byte at +$1E.",
+        "81CBC7": "(heading >> 2) & 6 chooses one of four even increments.",
+        "81CBCC": "Set the phase to 4,6,8 or 10. Acceleration begins next dispatch. The current heading and vector remain in place."
+      },
+      "m": 8,
+      "x": 8
+    },
+    {
+      "at": "81CBCE",
+      "count": 1,
+      "role": "Join contact without changing velocity again.",
+      "notes": {
+        "81CBCE": "A skipped steering call and a new lock both continue here."
+      },
+      "m": 8,
+      "x": 8
+    },
+    {
+      "at": "81CBD0",
+      "count": 2,
+      "role": "Headings 0 through 7 after lock.",
+      "notes": {
+        "81CBD0": "Increase both horizontal and upward velocity before moving."
+      },
+      "m": 8,
+      "x": 8
+    },
+    {
+      "at": "81CBD6",
+      "count": 2,
+      "role": "Headings 8 through 15 after lock.",
+      "notes": {
+        "81CBD6": "Increase horizontal and reduce upward velocity. Heading 8 has zero vertical acceleration."
+      },
+      "m": 8,
+      "x": 8
+    },
+    {
+      "at": "81CBDC",
+      "count": 2,
+      "role": "Headings 16 through 23 after lock.",
+      "notes": {
+        "81CBDC": "Reduce both velocities. Heading 16 has zero horizontal acceleration."
+      },
+      "m": 8,
+      "x": 8
+    },
+    {
+      "at": "81CBE2",
+      "count": 1,
+      "role": "Headings 24 through 31 after lock.",
+      "notes": {
+        "81CBE2": "Reduce horizontal and increase upward velocity. Heading 24 accelerates left only."
+      },
+      "m": 8,
+      "x": 8
+    },
+    {
+      "at": "81CBE6",
+      "count": 8,
+      "role": "Resolve contacts before testing the new visibility.",
+      "notes": {
+        "81CBE6": "The common weapon scan runs before body contact.",
+        "81CBEA": "A nonzero result requests an impact and preempts all later checks.",
+        "81CBEC": "Body contact can resolve against the player or an eligible vehicle.",
+        "81CBF0": "A successful contact silently retires the missile.",
+        "81CBF2": "Refresh visibility only for survivors.",
+        "81CBF8": "Zero now retires the shot. No call to the wider camera-range helper occurs.",
+        "81CBFA": "A surviving active shot returns without a lifetime decrement."
+      },
+      "m": 8,
+      "x": 8
+    },
+    {
+      "at": "81CBFB",
+      "count": 2,
+      "role": "Retire with an impact only on the weapon branch.",
+      "notes": {
+        "81CBFB": "Request the common impact effect.",
+        "81CBFF": "Body contact and visibility loss enter at the clear itself. The parent link is not a stage-placement pointer."
+      },
+      "m": 8,
+      "x": 8
+    },
+    {
+      "at": "82827D",
+      "count": 23,
+      "role": "Prepare shared enemy state and slot metadata.",
+      "notes": {
+        "828283": "Write resistance selector 3. This missile does not override it.",
+        "828287": "ID 8 maps to record byte offset 14.",
+        "82827F": "Phase 2 becomes the first movement phase.",
+        "82828A": "$86:A5F2 contains set $76.",
+        "82828F": "$86:A5F3 contains cache index $6A.",
+        "82829D": "The missile later adds two to this attribute byte.",
+        "82829F": "Clear the local hit timer.",
+        "8282A7": "This word clear resets both future acceleration bytes."
+      },
+      "m": 8,
+      "x": 8
+    },
+    {
+      "at": "84A07C",
+      "count": 11,
+      "role": "Sample integer positions for a bearing.",
+      "notes": {
+        "84A07C": "Preserve caller width flags for the byte result.",
+        "84A07F": "Use integer missile X and Y after the last movement.",
+        "84A089": "Use player X and Y even if body contact would route to a vehicle.",
+        "84A095": "The following helper begins with word A."
+      },
+      "m": 8,
+      "x": 8
+    },
+    {
+      "at": "84A09A",
+      "count": 64,
+      "role": "Construct the octant and slope index.",
+      "notes": {
+        "84A0A0": "Switch direct page to scratch at $0000.",
+        "84A0A6": "Subtract missile X from player X, retaining a signed word.",
+        "84A0B4": "A negative X displacement contributes $20 to the lookup index.",
+        "84A0BB": "Compute missile Y minus player Y, positive upward.",
+        "84A0C9": "A negative upward displacement contributes $10.",
+        "84A0D1": "Keep the vertical-major case on equal magnitudes.",
+        "84A0DD": "Horizontal dominance contributes $08 after swapping magnitudes.",
+        "84A0E6": "Compare against eight times the smaller magnitude, using word arithmetic.",
+        "84A0EB": "Store twice the larger magnitude as the interval.",
+        "84A0ED": "At most four increments occur.",
+        "84A0F3": "Equality stops the loop. Test successive odd multiples of the major magnitude.",
+        "84A0FC": "Add one to the index for a strict shortfall.",
+        "84A100": "Restore D before reading the direction byte.",
+        "84A103": "DBR $86 table $BB5A has eight rows at stride 8. Only columns 0..4 are selected.",
+        "84A106": "Restore caller flags. The missile explicitly sets carry before subtracting the heading."
+      },
+      "m": 16,
+      "x": 8
+    },
+    {
+      "at": "84A107",
+      "count": 1,
+      "role": "Return the bearing.",
+      "notes": {
+        "84A107": "For this caller A and indices are back in byte mode."
+      },
+      "m": 8,
+      "x": 8
+    },
+    {
+      "at": "8281CF",
+      "count": 13,
+      "role": "Apply both positive magnitudes.",
+      "notes": {
+        "8281D5": "Mask the next field away after a word read.",
+        "8281DA": "Store VY + AY.",
+        "8281DF": "This word read overlaps the collision pointer. Keep only the acceleration byte.",
+        "8281E4": "Store VX + AX.",
+        "8281E6": "Continue with word A into common movement."
+      },
+      "m": 8,
+      "x": 8
+    },
+    {
+      "at": "828195",
+      "count": 15,
+      "role": "Apply positive X and negative upward acceleration.",
+      "notes": {
+        "82819E": "Subtract old VY from AY, then negate.",
+        "8281A4": "Result is VY - AY.",
+        "8281AE": "Store VX + AX."
+      },
+      "m": 8,
+      "x": 8
+    },
+    {
+      "at": "828174",
+      "count": 17,
+      "role": "Apply both negative magnitudes.",
+      "notes": {
+        "828183": "Store VY - AY.",
+        "828191": "Store VX - AX.",
+        "82817D": "Subtract old VY before negation."
+      },
+      "m": 8,
+      "x": 8
+    },
+    {
+      "at": "8281B2",
+      "count": 15,
+      "role": "Apply negative X and positive upward acceleration.",
+      "notes": {
+        "8281BD": "Store VY + AY.",
+        "8281C5": "Subtract old VX before negation.",
+        "8281CB": "Store VX - AX."
+      },
+      "m": 8,
+      "x": 8
+    },
+    {
+      "at": "82820A",
+      "count": 1,
+      "role": "Enter plain movement without changing velocity.",
+      "notes": {
+        "82820A": "Push status so the four accelerated paths and this path share the same return."
+      },
+      "m": 8,
+      "x": 8
+    },
+    {
+      "at": "82820B",
+      "count": 25,
+      "role": "Integrate signed 8.8 speeds into 16.8 positions.",
+      "notes": {
+        "828217": "Use the speed sign and previous carry to update the high byte.",
+        "828225": "Subtract the upward component from screen Y.",
+        "828237": "Transfer sign and borrow into the upper Y byte.",
+        "82820B": "The steering path enters with byte A. Accelerated paths enter with word A. Clear carry and force word A in either case.",
+        "82820D": "Load X fraction and low integer byte.",
+        "82823C": "Each entry saved P before this common tail."
+      },
+      "m": 16,
+      "x": 8
+    },
+    {
+      "at": "82823D",
+      "count": 1,
+      "role": "Return with caller status.",
+      "notes": {
+        "82823D": "Missile movement starts and ends in byte mode."
+      },
+      "m": 8,
+      "x": 8
+    },
+    {
+      "at": "849B43",
+      "count": 10,
+      "role": "Check the weapon scan gates.",
+      "notes": {
+        "849B47": "Clear HP bit 7 before testing the remaining value.",
+        "849B4F": "A nonzero hit timer skips the scan.",
+        "849B53": "Require incoming visibility, before the new post-move visibility is calculated.",
+        "849B55": "Start at the first player weapon slot."
+      },
+      "m": 8,
+      "x": 8
+    },
+    {
+      "at": "849B03",
+      "count": 15,
+      "role": "Choose the body-contact target.",
+      "notes": {
+        "849B07": "The full HP byte must be nonzero.",
+        "849B0B": "Use the incoming visibility marker.",
+        "849B10": "The global gate can suppress both targets.",
+        "849B15": "Either nonzero player gate redirects the attempt to the vehicle path.",
+        "849B1C": "Test the player record when both gates are zero."
+      },
+      "m": 8,
+      "x": 8
+    },
+    {
+      "at": "849B28",
+      "count": 8,
+      "role": "Route vehicle contact.",
+      "notes": {
+        "849B2B": "Require an active vehicle.",
+        "849B30": "Require zero vehicle cooldown.",
+        "849B35": "Test the vehicle hitbox with no player retry."
+      },
+      "m": 8,
+      "x": 16
+    },
+    {
+      "at": "8280B4",
+      "count": 18,
+      "role": "Compute the camera rectangle used by the missile.",
+      "notes": {
+        "8280BD": "Horizontal interval is -32 through 287 relative to the camera, with 16-bit wrap.",
+        "8280CC": "Vertical interval is -16 through 239.",
+        "8280D2": "Both unsigned comparisons must be strictly below their limits.",
+        "8280D6": "Clear the visibility byte on failure."
+      },
+      "m": 8,
+      "x": 8
+    },
+    {
+      "at": "8280D9",
+      "count": 4,
+      "role": "Write the accepted visibility status.",
+      "notes": {
+        "8280DB": "The next ordinary enemy dispatch clears the high bit, leaving one.",
+        "8280DD": "Write $81 before queue selection."
+      },
+      "m": 16,
+      "x": 8
+    },
+    {
+      "at": "828398",
+      "count": 6,
+      "role": "Clear a dynamically allocated record.",
+      "notes": {
+        "82839A": "Word clear removes both occupancy and phase.",
+        "82839C": "Clear the two subordinate state bytes.",
+        "82839E": "Clear visibility and marker. Leave +$0C, position fractions and HP untouched."
+      },
+      "m": 8,
+      "x": 8
+    }
+  ],
+  "fields": [
+    {
+      "base": "Launch Octopus D, enemy $07",
+      "offset": "+$01",
+      "size": 1,
+      "meaning": "Parent phase. Offset 4 selects combat in the $C42E word table.",
+      "refs": [
+        "81C429"
+      ]
+    },
+    {
+      "base": "Launch Octopus D, enemy $07",
+      "offset": "+$02",
+      "size": 1,
+      "meaning": "Attack offset 4 selects the homing attack in the $C5D7 word table.",
+      "refs": [
+        "81C534"
+      ]
+    },
+    {
+      "base": "Launch Octopus D, enemy $07",
+      "offset": "+$03",
+      "size": 1,
+      "meaning": "Homing step 0 selects the sequence, 2 waits for a nonzero marker and 4 waits for the final negative marker.",
+      "refs": [
+        "81C8B6",
+        "81C8C3",
+        "81C8DE"
+      ]
+    },
+    {
+      "base": "Launch Octopus D, enemy $07",
+      "offset": "+$05",
+      "size": 2,
+      "meaning": "Parent integer X used for all four launch positions.",
+      "refs": [
+        "81C90B"
+      ]
+    },
+    {
+      "base": "Launch Octopus D, enemy $07",
+      "offset": "+$08",
+      "size": 2,
+      "meaning": "Parent integer Y used for all four launch positions.",
+      "refs": [
+        "81C914"
+      ]
+    },
+    {
+      "base": "Launch Octopus D, enemy $07",
+      "offset": "+$0B",
+      "size": 1,
+      "meaning": "Parent parameter reused as an ordinal countdown. A full batch leaves $FF. A failed reservation leaves the first unallocated ordinal.",
+      "refs": [
+        "81C8DA",
+        "81C8F4",
+        "81C8FF",
+        "81C91B"
+      ]
+    },
+    {
+      "base": "Launch Octopus D, enemy $07",
+      "offset": "+$0F",
+      "size": 1,
+      "meaning": "Current marker after sequence advancement. Any nonzero value releases the volley. Only bit 7 completes the attack.",
+      "refs": [
+        "81C8D4",
+        "81C926"
+      ]
+    },
+    {
+      "base": "Launch Octopus D, enemy $07",
+      "offset": "+$27",
+      "size": 1,
+      "meaning": "Owner HP seen through the child link. Both $00 and $80 are treated as owner loss. No owner field is written by the missile.",
+      "refs": [
+        "81CAF6",
+        "81CAF8",
+        "81CAFA"
+      ]
+    },
+    {
+      "base": "Homing missile D, enemy $08",
+      "offset": "+$00",
+      "size": 1,
+      "meaning": "Occupied byte. The allocator searches a zero first word and the parent increments only its low byte.",
+      "refs": [
+        "828326",
+        "81C8EC",
+        "80D508",
+        "82839A"
+      ]
+    },
+    {
+      "base": "Homing missile D, enemy $08",
+      "offset": "+$01",
+      "size": 1,
+      "meaning": "Even phase byte. Zero initializes, 2 steers and 4,6,8,10 retain the locked quadrant. Cleared with occupancy on retirement.",
+      "refs": [
+        "81CB02",
+        "82827F",
+        "81CBCC",
+        "82839A"
+      ]
+    },
+    {
+      "base": "Homing missile D, enemy $08",
+      "offset": "+$04",
+      "size": 3,
+      "meaning": "X in 16.8 units. Allocation writes only the integer at +$05. Addition includes the retained fraction and sign extension.",
+      "refs": [
+        "81C90D",
+        "82820D",
+        "828211",
+        "82821E"
+      ]
+    },
+    {
+      "base": "Homing missile D, enemy $08",
+      "offset": "+$07",
+      "size": 3,
+      "meaning": "Y in 16.8 units. Allocation writes only the integer at +$08. Upward velocity is subtracted during integration.",
+      "refs": [
+        "81C916",
+        "828223",
+        "828227",
+        "82823A"
+      ]
+    },
+    {
+      "base": "Homing missile D, enemy $08",
+      "offset": "+$0A",
+      "size": 1,
+      "meaning": "Enemy selector $08 in the $F8F3 family. The similarly numbered IDs in other tables have independent meanings.",
+      "refs": [
+        "81C8F1",
+        "80D556",
+        "828285"
+      ]
+    },
+    {
+      "base": "Homing missile D, enemy $08",
+      "offset": "+$0B",
+      "size": 1,
+      "meaning": "Ordinal 3,2,1 or 0. Bit 0 chooses the initial side and selects which clock parity permits steering.",
+      "refs": [
+        "81C8F6",
+        "81CB26",
+        "81CB61"
+      ]
+    },
+    {
+      "base": "Homing missile D, enemy $08",
+      "offset": "+$0C",
+      "size": 2,
+      "meaning": "Raw owner direct-page address within $0E68..$11E8, stride $40. Indirect + Y in DBR $86 reads a low-WRAM mirror. No generational identity is stored.",
+      "refs": [
+        "81C8FC",
+        "81CAF8"
+      ]
+    },
+    {
+      "base": "Homing missile D, enemy $08",
+      "offset": "+$0E",
+      "size": 1,
+      "meaning": "Incoming visibility gates both hit paths. Refresh writes $81 or zero. A zero immediately retires the missile only after an active flight update.",
+      "refs": [
+        "80D554",
+        "849B51",
+        "849B09",
+        "8280DD",
+        "8280D6",
+        "81CBF6"
+      ]
+    },
+    {
+      "base": "Homing missile D, enemy $08",
+      "offset": "+$11",
+      "size": 1,
+      "meaning": "Common cached attribute byte plus two with 8-bit wrap. The missile chooses its heading from the ordinal independently.",
+      "refs": [
+        "82829D",
+        "81CB1F",
+        "81CB24"
+      ]
+    },
+    {
+      "base": "Homing missile D, enemy $08",
+      "offset": "+$16",
+      "size": 1,
+      "meaning": "Common set number $76 from $86:A5F2 for ID 8.",
+      "refs": [
+        "82828A",
+        "82828D"
+      ]
+    },
+    {
+      "base": "Homing missile D, enemy $08",
+      "offset": "+$18",
+      "size": 1,
+      "meaning": "Cached value from $7F8200 plus index $6A read from $86:A5F3.",
+      "refs": [
+        "82828F",
+        "828293",
+        "828297"
+      ]
+    },
+    {
+      "base": "Homing missile D, enemy $08",
+      "offset": "+$1A",
+      "size": 2,
+      "meaning": "Signed 8.8 VX. A turn replaces it after movement. A locked update applies AX before movement.",
+      "refs": [
+        "81CB4B",
+        "81CB8A",
+        "81CBA4",
+        "8281E4",
+        "82820F"
+      ]
+    },
+    {
+      "base": "Homing missile D, enemy $08",
+      "offset": "+$1C",
+      "size": 2,
+      "meaning": "Signed 8.8 upward speed VY. Positive values reduce screen Y.",
+      "refs": [
+        "81CB50",
+        "81CB8F",
+        "81CBB3",
+        "8281A4",
+        "828225"
+      ]
+    },
+    {
+      "base": "Homing missile D, enemy $08",
+      "offset": "+$1E",
+      "size": 1,
+      "meaning": "AY magnitude is floor(abs(VY)/16) at lock. Phase chooses the sign. Helpers read a word then mask to one byte.",
+      "refs": [
+        "8282A7",
+        "81CBC1",
+        "8281D3",
+        "8281D5"
+      ]
+    },
+    {
+      "base": "Homing missile D, enemy $08",
+      "offset": "+$1F",
+      "size": 1,
+      "meaning": "AX magnitude is floor(abs(VX)/16) at lock, range 0..32. STX is byte-sized even though A is wide.",
+      "refs": [
+        "81CBB0",
+        "81CBB1",
+        "8281DD",
+        "8281DF"
+      ]
+    },
+    {
+      "base": "Homing missile D, enemy $08",
+      "offset": "+$20",
+      "size": 2,
+      "meaning": "Word pointer $C6FD to the collision descriptor in DBR $86. Both offsets and both radii are four pixels.",
+      "refs": [
+        "81CB52",
+        "81CB55"
+      ]
+    },
+    {
+      "base": "Homing missile D, enemy $08",
+      "offset": "+$22",
+      "size": 2,
+      "meaning": "Previous integer X preserved by the ordinary enemy dispatcher.",
+      "refs": [
+        "80D54A"
+      ]
+    },
+    {
+      "base": "Homing missile D, enemy $08",
+      "offset": "+$24",
+      "size": 2,
+      "meaning": "Previous integer Y preserved by the ordinary enemy dispatcher.",
+      "refs": [
+        "80D54E"
+      ]
+    },
+    {
+      "base": "Homing missile D, enemy $08",
+      "offset": "+$26",
+      "size": 1,
+      "meaning": "Contact amount 2 before the shared target rules.",
+      "refs": [
+        "81CB1D"
+      ]
+    },
+    {
+      "base": "Homing missile D, enemy $08",
+      "offset": "+$27",
+      "size": 1,
+      "meaning": "The missile has one HP. The weapon scan clears the high status bit first. This is distinct from the owner HP read via +$0C.",
+      "refs": [
+        "81CB19",
+        "849B45",
+        "849B49",
+        "849B05"
+      ]
+    },
+    {
+      "base": "Homing missile D, enemy $08",
+      "offset": "+$28",
+      "size": 1,
+      "meaning": "Common weapon resistance selector 3 remains installed after initialization.",
+      "refs": [
+        "828283"
+      ]
+    },
+    {
+      "base": "Homing missile D, enemy $08",
+      "offset": "+$30",
+      "size": 1,
+      "meaning": "Incoming weapon cooldown. Starts clear, checked before looking up player weapons.",
+      "refs": [
+        "82829F",
+        "849B4D"
+      ]
+    },
+    {
+      "base": "Homing missile D, enemy $08",
+      "offset": "+$33",
+      "size": 1,
+      "meaning": "Heading modulo 32. Start at 8 for right or 24 for left. Once locked the stored heading no longer changes.",
+      "refs": [
+        "81CB2D",
+        "81CB39",
+        "81CB6E",
+        "81CB76",
+        "81CB7A",
+        "81CB80",
+        "81CBC3"
+      ]
+    },
+    {
+      "base": "WRAM",
+      "offset": "$0B9C",
+      "size": 1,
+      "meaning": "Low clock byte. Steering uses its low bit only. Odd ordinals steer on clear parity and even ordinals on set parity.",
+      "refs": [
+        "81CB63",
+        "81CB66",
+        "81CB67"
+      ]
+    },
+    {
+      "base": "WRAM",
+      "offset": "$0BAD",
+      "size": 2,
+      "meaning": "Player integer X read after movement for the bearing.",
+      "refs": [
+        "84A089"
+      ]
+    },
+    {
+      "base": "WRAM",
+      "offset": "$0BB0",
+      "size": 2,
+      "meaning": "Player integer Y read after movement for the bearing.",
+      "refs": [
+        "84A08F"
+      ]
+    },
+    {
+      "base": "Bearing scratch, D = 0",
+      "offset": "+$08",
+      "size": 2,
+      "meaning": "Starts as the magnitude of horizontal displacement. After sorting, holds eight times the minor displacement modulo 65536.",
+      "refs": [
+        "84A0A8",
+        "84A0B0",
+        "84A0D9",
+        "84A0E6"
+      ]
+    },
+    {
+      "base": "Bearing scratch, D = 0",
+      "offset": "+$0A",
+      "size": 2,
+      "meaning": "Starts as the vertical magnitude, then holds successive odd multiples of the larger magnitude.",
+      "refs": [
+        "84A0BD",
+        "84A0D6",
+        "84A0FA"
+      ]
+    },
+    {
+      "base": "Bearing scratch, D = 0",
+      "offset": "+$0C",
+      "size": 2,
+      "meaning": "Twice the larger magnitude modulo 65536, added after each strict shortfall.",
+      "refs": [
+        "84A0EB",
+        "84A0F8"
+      ]
+    },
+    {
+      "base": "ROM, DBR $86",
+      "offset": "$86:C6E5",
+      "size": 4,
+      "meaning": "Four signed offset pairs with four-byte stride, read from the highest index down. X is the first word and Y the second.",
+      "refs": [
+        "81C901",
+        "81C907",
+        "81C910"
+      ]
+    },
+    {
+      "base": "ROM, DBR $86",
+      "offset": "$86:EE37",
+      "size": 4,
+      "meaning": "Thirty-two signed horizontal and upward speed pairs. Each record occupies four bytes. Heading 0 is up, 8 right, 16 down and 24 left.",
+      "refs": [
+        "81CB48",
+        "81CB4D",
+        "81CB87",
+        "81CB8C"
+      ]
+    },
+    {
+      "base": "ROM, DBR $86",
+      "offset": "$86:BB5A",
+      "size": 1,
+      "meaning": "Direction bytes in eight rows, stride 8. The loop permits five entries per row. Coincident positions return heading zero.",
+      "refs": [
+        "84A0ED",
+        "84A0FC",
+        "84A103"
+      ]
+    }
+  ],
+  "pointers": [
+    {
+      "at": "80F901",
+      "width": 2,
+      "bank": "80",
+      "target": "80F9EA",
+      "use": "80D55A",
+      "meaning": "Enemy $07. Table $F8F3 + $0E in bank $80."
+    },
+    {
+      "at": "80F903",
+      "width": 2,
+      "bank": "80",
+      "target": "80F9EF",
+      "use": "80D55A",
+      "meaning": "Enemy $08. Table $F8F3 + $10 in bank $80."
+    },
+    {
+      "at": "80F9EB",
+      "width": 3,
+      "bank": "81",
+      "target": "81C429",
+      "use": "80F9EA",
+      "meaning": "Boss entry for the two placed $07 records."
+    },
+    {
+      "at": "80F9F0",
+      "width": 3,
+      "bank": "81",
+      "target": "81CAF6",
+      "use": "80F9EF",
+      "meaning": "Long operand for dynamically allocated enemy $08."
+    },
+    {
+      "at": "81C432",
+      "width": 2,
+      "bank": "81",
+      "target": "81C530",
+      "use": "81C42B",
+      "meaning": "Phase 4 of the parent table at $C42E."
+    },
+    {
+      "at": "81C5DB",
+      "width": 2,
+      "bank": "81",
+      "target": "81C8B6",
+      "use": "81C536",
+      "meaning": "Attack 4 of the parent table at $C5D7."
+    },
+    {
+      "at": "81C8BB",
+      "width": 2,
+      "bank": "81",
+      "target": "81C8C1",
+      "use": "81C8B8",
+      "meaning": "Homing step 0. Select sequence 3."
+    },
+    {
+      "at": "81C8BD",
+      "width": 2,
+      "bank": "81",
+      "target": "81C8CC",
+      "use": "81C8B8",
+      "meaning": "Homing step 2. Wait for a release marker."
+    },
+    {
+      "at": "81C8BF",
+      "width": 2,
+      "bank": "81",
+      "target": "81C922",
+      "use": "81C8B8",
+      "meaning": "Homing step 4. Wait for the end marker."
+    },
+    {
+      "at": "81C8CD",
+      "width": 3,
+      "bank": "84",
+      "target": "84AC9B",
+      "use": "81C8CC",
+      "meaning": "Face the player for the release pose."
+    },
+    {
+      "at": "81C8E7",
+      "width": 3,
+      "bank": "82",
+      "target": "828321",
+      "use": "81C8E6",
+      "meaning": "Reserve an ordinary enemy record."
+    },
+    {
+      "at": "81C92B",
+      "width": 2,
+      "bank": "81",
+      "target": "81C9F7",
+      "use": "81C92A",
+      "meaning": "Resume attack selection."
+    },
+    {
+      "at": "81CB07",
+      "width": 2,
+      "bank": "81",
+      "target": "81CB13",
+      "use": "81CB04",
+      "meaning": "Missile phase 0. Initialize."
+    },
+    {
+      "at": "81CB09",
+      "width": 2,
+      "bank": "81",
+      "target": "81CB5D",
+      "use": "81CB04",
+      "meaning": "Missile phase 2. Move and steer."
+    },
+    {
+      "at": "81CB0B",
+      "width": 2,
+      "bank": "81",
+      "target": "81CBD0",
+      "use": "81CB04",
+      "meaning": "Missile phase 4. Accelerate X positive, upward positive."
+    },
+    {
+      "at": "81CB0D",
+      "width": 2,
+      "bank": "81",
+      "target": "81CBD6",
+      "use": "81CB04",
+      "meaning": "Missile phase 6. Accelerate X positive, upward negative."
+    },
+    {
+      "at": "81CB0F",
+      "width": 2,
+      "bank": "81",
+      "target": "81CBDC",
+      "use": "81CB04",
+      "meaning": "Missile phase 8. Accelerate X negative, upward negative."
+    },
+    {
+      "at": "81CB11",
+      "width": 2,
+      "bank": "81",
+      "target": "81CBE2",
+      "use": "81CB04",
+      "meaning": "Missile phase 10. Accelerate X negative, upward positive."
+    },
+    {
+      "at": "81CAFF",
+      "width": 3,
+      "bank": "82",
+      "target": "828398",
+      "use": "81CAFE",
+      "meaning": "Clear only slot status words after loss of the owner."
+    },
+    {
+      "at": "81CB14",
+      "width": 3,
+      "bank": "82",
+      "target": "82827D",
+      "use": "81CB13",
+      "meaning": "Initialize ordinary enemy state and metadata."
+    },
+    {
+      "at": "81CB53",
+      "width": 2,
+      "bank": "86",
+      "target": "86C6FD",
+      "use": "81CB52",
+      "meaning": "Immediate word stored at +$20. Common collision code resolves it in DBR $86."
+    },
+    {
+      "at": "81CB5A",
+      "width": 3,
+      "bank": "82",
+      "target": "8280B4",
+      "use": "81CB59",
+      "meaning": "Seed visibility and return to the bridge."
+    },
+    {
+      "at": "81CB5E",
+      "width": 3,
+      "bank": "82",
+      "target": "82820A",
+      "use": "81CB5D",
+      "meaning": "Move once at the current speed."
+    },
+    {
+      "at": "81CB6A",
+      "width": 3,
+      "bank": "84",
+      "target": "84A07C",
+      "use": "81CB69",
+      "meaning": "Read a 32-direction player bearing."
+    },
+    {
+      "at": "81CB9C",
+      "width": 3,
+      "bank": "84",
+      "target": "848F07",
+      "use": "81CB9B",
+      "meaning": "Install the requested selector after a turn."
+    },
+    {
+      "at": "81CBA0",
+      "width": 2,
+      "bank": "81",
+      "target": "81CBE6",
+      "use": "81CB9F",
+      "meaning": "Join the common flight tail."
+    },
+    {
+      "at": "81CBD1",
+      "width": 3,
+      "bank": "82",
+      "target": "8281CF",
+      "use": "81CBD0",
+      "meaning": "Positive X and positive upward acceleration."
+    },
+    {
+      "at": "81CBD7",
+      "width": 3,
+      "bank": "82",
+      "target": "828195",
+      "use": "81CBD6",
+      "meaning": "Positive X and negative upward acceleration."
+    },
+    {
+      "at": "81CBDD",
+      "width": 3,
+      "bank": "82",
+      "target": "828174",
+      "use": "81CBDC",
+      "meaning": "Negative X and negative upward acceleration."
+    },
+    {
+      "at": "81CBE3",
+      "width": 3,
+      "bank": "82",
+      "target": "8281B2",
+      "use": "81CBE2",
+      "meaning": "Negative X and positive upward acceleration."
+    },
+    {
+      "at": "81CBE7",
+      "width": 3,
+      "bank": "84",
+      "target": "849B43",
+      "use": "81CBE6",
+      "meaning": "Scan player weapons."
+    },
+    {
+      "at": "81CBED",
+      "width": 3,
+      "bank": "84",
+      "target": "849B03",
+      "use": "81CBEC",
+      "meaning": "Check contact after a weapon miss."
+    },
+    {
+      "at": "81CBF3",
+      "width": 3,
+      "bank": "82",
+      "target": "8280B4",
+      "use": "81CBF2",
+      "meaning": "Update the visibility byte."
+    },
+    {
+      "at": "81CBFC",
+      "width": 3,
+      "bank": "84",
+      "target": "84A4AB",
+      "use": "81CBFB",
+      "meaning": "Request an impact on a nonzero weapon result."
+    },
+    {
+      "at": "81CC00",
+      "width": 3,
+      "bank": "82",
+      "target": "828398",
+      "use": "81CBFF",
+      "meaning": "Clear the missile status without chasing the parent link."
+    }
+  ],
+  "gaps": [
+    "The parent must enter combat, choose this attack and reach a nonzero release marker with free enemy slots. A first-free search can initialize a higher slot later in the current ordinary scan. A lower slot has already been visited. These conditions do not establish an observed four-missile encounter or the relative phase of $0B9C and Engine.FrameCounter.",
+    "All 32 native vector pairs, their signed post-lock increments and all 1024 heading-to-bearing turn decisions agree with a static transcription of LaunchOctopusControl.Projectile. The bearing lookup also matched 19044 displacement pairs covering both axes from -64 through 64 and signed word boundary samples. No C# execution, trace replay or frame comparison was performed.",
+    "For ordinal 3 at integer (200,120) with target (240,120), a set parity bit moves X to 202 without steering. Clear parity moves to 204 and locks. The next update adds 32 to VX before motion, yielding X 206 + 32/256 from a zero fraction. This explains the existing test after initialization. Both calculations assume no hit or cull.",
+    "OctopusShot.OnThink requires a live, non-exploding EntityReference and positive control health. The ROM reads only owner +$27 & $7F. A recycled slot with residual HP may therefore behave differently. No live owner-reuse test was found. Both contact services also depend on the prior native visibility bit. The managed Contact body test uses the current overlap, and applies the view bounds afterward.",
+    "The native turn path calls the selector service even when two headings share a selector, such as 10 to 11. The managed host sets the animation only when its numeric selector changes and otherwise advances it. A locked missile has no explicit sequence tick in this controller. Timing or visible differences require a separate observation.",
+    "The four bytes at $81:CB33..CB36 are bypassed by both established initialization branches. They are excluded from decoded instructions. No path through these bytes or additional direct caller is asserted."
+  ]
+}

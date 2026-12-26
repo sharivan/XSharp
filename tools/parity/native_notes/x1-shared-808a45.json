@@ -1,0 +1,2162 @@
+{
+  "id": "x1-shared-808a45",
+  "game": "X1",
+  "title": "Transition reset, pending map clears and the task yield at $80:8A45",
+  "summary": "X1 USA 1.0, SHA-1 449A00631208FBCC8D58209E66D0D488674B7FB1. The helper takes no register arguments. It requires byte A and indexes, direct page zero, a bank mirroring low WRAM and a current task. It puts $E0 into the Y bytes of all 128 low OAM entries, zeros the 32-byte high table and two construction counters, ORs $07 into pending map requests and yields through $80:8100. OAM transfer and the three fixed-source clears occur separately on an admitted display pass. A resumed ordinary task has X=$FF, the incoming Y and the saved stack address in the accumulator, with byte A visible. The final PLX leaves N set, Z clear and the restored carry unchanged. No caller should treat the result as a success flag. Seven supplied JSR sites have local continuations. The eighth, $80:9B7A, tail-jumps from the retry path. After resumption the existing dispatch return leads to another wait at $80:94DE.",
+  "sources": [
+    "EnemyExtractor/RomImage.cs",
+    "docs/parity/native-code/x1/x1-life-cycle.md",
+    "docs/parity/native-code/x1/x1-stage-route.md",
+    "docs/parity/native-code/x1/x1-checkpoint-loader.md",
+    "docs/parity/native-code/x1/x1-boss-victory.md",
+    "docs/parity/native-code/x1/x1-interrupts.md",
+    "docs/parity/native-code/x1/x1-service-8082c8.md",
+    "XSharp/Engine/Entities/PlayerX1Victory.cs",
+    "XSharp/Engine/BaseEngine.cs",
+    "XSharp/Engine/Games/GameManager.cs",
+    "XSharp/Engine/Players/X1CapsuleDialogueWindowControl.cs"
+  ],
+  "blocks": [
+    {
+      "at": "808A45",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "Transition entry. M8, X8, D=0.",
+      "notes": {
+        "808A45": "The local JSR returns with X=$FF, A=$E0 and Y untouched.",
+        "808A48": "Select bits 0 through 2 together.",
+        "808A4A": "TSB retains any already set bits, including bit three. Its Z result does not survive the final PLX.",
+        "808A4C": "Tail-jump to the one-count suspension. No new return address is pushed."
+      }
+    },
+    {
+      "at": "808A4F",
+      "count": 16,
+      "m": 8,
+      "x": 8,
+      "role": "Reset only the OAM shadow fields used for hiding and packing.",
+      "notes": {
+        "808A4F": "Start at zero with an eight-bit X.",
+        "808A51": "Keep $E0 throughout both loops.",
+        "808A53": "First page of 64 Y bytes.",
+        "808A56": "Second page of 64 Y bytes.",
+        "808A59": "Four decrements implement a minus-four stride with byte wrap.",
+        "808A5D": "Order is $00,$FC,$F8 through $04. Exit at zero before rewriting the first pair.",
+        "808A5F": "Count the high table backward from 31.",
+        "808A61": "Clear one packed group per visit.",
+        "808A65": "Exit with X=$FF after index zero.",
+        "808A67": "Reset the active entry count.",
+        "808A69": "Reset the packed-table cursor. The prior count and packing accumulator are separate bytes.",
+        "808A6B": "No display request or yield at this entry."
+      }
+    },
+    {
+      "at": "808A6C",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Single-bit request entries.",
+      "notes": {
+        "808A6E": "Request the first clear only.",
+        "808A70": "RTS leaves the TSB zero result for the caller."
+      }
+    },
+    {
+      "at": "808A71",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Single-bit request entries.",
+      "notes": {
+        "808A73": "Request the second clear only."
+      }
+    },
+    {
+      "at": "808A76",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Single-bit request entries.",
+      "notes": {
+        "808A78": "Request the third clear only. All three preserve X, Y and carry and leave the chosen mask in A."
+      }
+    },
+    {
+      "at": "80EA1D",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Independent width and bank-local call evidence.",
+      "notes": {
+        "80EA1E": "The following path uses 16-bit A and 8-bit indexes."
+      }
+    },
+    {
+      "at": "80EA20",
+      "count": 4,
+      "m": 16,
+      "x": 8,
+      "role": "Independent width and bank-local call evidence.",
+      "notes": {
+        "80EA20": "Preserve the incoming direct page.",
+        "80EA24": "Bind D to zero.",
+        "80EA25": "Force both byte widths before calling."
+      }
+    },
+    {
+      "at": "80EA27",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Independent width and bank-local call evidence.",
+      "notes": {
+        "80EA27": "Program bank $80 supplies the high byte of $8A45.",
+        "80EA2A": "Continue only on resumption. Here the HDMA reset follows the wait."
+      }
+    },
+    {
+      "at": "808D23",
+      "count": 5,
+      "m": 8,
+      "x": 8,
+      "role": "A caller of the bit-one variant.",
+      "notes": {
+        "808D29": "Request just $02 without resetting OAM.",
+        "808D2C": "This caller supplies its own separate suspension.",
+        "808D2F": "Resume after it."
+      }
+    },
+    {
+      "at": "80801B",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Normal task data bank.",
+      "notes": {
+        "80801E": "Set DB to $86. Low WRAM and device registers are mirrored here. Short subroutine targets still use PB."
+      }
+    },
+    {
+      "at": "80805D",
+      "count": 3,
+      "m": 16,
+      "x": 16,
+      "role": "Install the first bank $80 task.",
+      "notes": {
+        "80805D": "Establish the scheduler stack.",
+        "808061": "Narrow indexes while A remains a word."
+      }
+    },
+    {
+      "at": "808063",
+      "count": 18,
+      "m": 16,
+      "x": 8,
+      "role": "Install the first bank $80 task.",
+      "notes": {
+        "808066": "Read an initial stack top from the data bank.",
+        "808069": "Initialize each task stack word.",
+        "80806F": "Move to the next 16-byte record.",
+        "808073": "Seven records in total.",
+        "80807F": "The start address is $852C in program bank $80.",
+        "808082": "Register task zero.",
+        "808085": "The setup below returns with byte widths."
+      }
+    },
+    {
+      "at": "8088EC",
+      "count": 8,
+      "m": 16,
+      "x": 8,
+      "role": "Startup map-base registers and width normalization.",
+      "notes": {
+        "8088FA": "Set byte widths after clearing scroll words."
+      }
+    },
+    {
+      "at": "8088FC",
+      "count": 13,
+      "m": 8,
+      "x": 8,
+      "role": "Startup map-base registers and width normalization.",
+      "notes": {
+        "808903": "BG1 screen register $51 selects base word $5000.",
+        "808908": "BG2 value $59 selects $5800.",
+        "80890D": "BG3 value $0A selects $0800."
+      }
+    },
+    {
+      "at": "808088",
+      "count": 7,
+      "m": 8,
+      "x": 8,
+      "role": "Enter the task scanner.",
+      "notes": {
+        "80808A": "Start with the display blanked.",
+        "808090": "Set the initial interrupt control byte.",
+        "808094": "Enter the bank-local scheduler with byte registers."
+      }
+    },
+    {
+      "at": "80813B",
+      "count": 6,
+      "m": 16,
+      "x": 8,
+      "role": "Register a start address, using word A at the cited call.",
+      "notes": {
+        "80813E": "Save a 16-bit address for the dynamic jump in bank $80.",
+        "808143": "Set status one and the initial count one.",
+        "808145": "Restore the calling widths."
+      }
+    },
+    {
+      "at": "808146",
+      "count": 1,
+      "m": 16,
+      "x": 8,
+      "role": "Register a start address, using word A at the cited call.",
+      "notes": {
+        "808146": "Return to the local caller."
+      }
+    },
+    {
+      "at": "80852C",
+      "count": 16,
+      "m": 8,
+      "x": 8,
+      "role": "The initial task also uses the combined helper.",
+      "notes": {
+        "808531": "Yield after the first request.",
+        "808539": "Yield after the second request.",
+        "80853E": "Long call with a three-byte operand.",
+        "808550": "Prepare the shadow, set the request bits and suspend.",
+        "808553": "Explicitly suspend again after the first resume."
+      }
+    },
+    {
+      "at": "808099",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Scheduler scan, fresh task, continuation and termination.",
+      "notes": {
+        "808099": "The following path uses 8-bit A and 16-bit indexes."
+      }
+    },
+    {
+      "at": "80809B",
+      "count": 3,
+      "m": 8,
+      "x": 16,
+      "role": "Scheduler scan, fresh task, continuation and termination.",
+      "notes": {
+        "80809E": "Reset the scheduler stack to $02FF.",
+        "80809F": "Use byte widths at the start of the scan."
+      }
+    },
+    {
+      "at": "8080A1",
+      "count": 21,
+      "m": 8,
+      "x": 8,
+      "role": "Scheduler scan, fresh task, continuation and termination.",
+      "notes": {
+        "8080A4": "Wait until the interrupt latch is nonzero.",
+        "8080A6": "Count a scheduler pass.",
+        "8080AF": "A fresh task enters through the indirect jump.",
+        "8080B3": "Only state two decrements a normal sleep byte.",
+        "8080B5": "Count one becomes zero on the next admitted scan of this slot.",
+        "8080B7": "Reconstruct the suspended task stack at zero.",
+        "8080B9": "A yield returns here with X equal to the current record offset.",
+        "8080BB": "Advance to the next 16-byte slot.",
+        "8080C0": "Offset $60 has a separate branch.",
+        "8080C6": "The end of the scan clears the latch."
+      }
+    },
+    {
+      "at": "8080CC",
+      "count": 6,
+      "m": 8,
+      "x": 8,
+      "role": "Scheduler scan, fresh task, continuation and termination.",
+      "notes": {
+        "8080CC": "Clear it before servicing the special last slot.",
+        "8080D5": "For this special slot, status two or above resumes without a countdown decrement."
+      }
+    },
+    {
+      "at": "8080DA",
+      "count": 8,
+      "m": 8,
+      "x": 8,
+      "role": "Scheduler scan, fresh task, continuation and termination.",
+      "notes": {
+        "8080DA": "Publish the selected offset.",
+        "8080DE": "Mark the record running.",
+        "8080E5": "Install the initial stack address from bytes +$06 and +$07.",
+        "8080E6": "Jump through the WRAM word in the current program bank. It is a dynamic pointer."
+      }
+    },
+    {
+      "at": "8080E9",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "Scheduler scan, fresh task, continuation and termination.",
+      "notes": {
+        "8080E9": "Republish the resumed task offset.",
+        "8080ED": "Mark it running again."
+      }
+    },
+    {
+      "at": "8080F1",
+      "count": 3,
+      "m": 16,
+      "x": 16,
+      "role": "Scheduler scan, fresh task, continuation and termination.",
+      "notes": {
+        "8080F1": "Load the saved stack word into A.",
+        "8080F3": "TCS leaves the word in A.",
+        "8080F4": "Pull the pre-suspension flags before restoring indexes."
+      }
+    },
+    {
+      "at": "8080F5",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Scheduler scan, fresh task, continuation and termination.",
+      "notes": {
+        "8080F5": "Restore Y in its original width.",
+        "8080F6": "Restore X and set N and Z from it. For the combined helper X is $FF.",
+        "8080F7": "Pop the existing return address, including on a tail call."
+      }
+    },
+    {
+      "at": "8080F8",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "Scheduler scan, fresh task, continuation and termination.",
+      "notes": {
+        "8080FC": "A separate exit path clears task status."
+      }
+    },
+    {
+      "at": "808100",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "One-count wait, variable wait and conditional restart.",
+      "notes": {
+        "808100": "Save X at the point of suspension.",
+        "808101": "Save Y unchanged.",
+        "808102": "Save status including carry."
+      }
+    },
+    {
+      "at": "808105",
+      "count": 3,
+      "m": 16,
+      "x": 8,
+      "role": "One-count wait, variable wait and conditional restart.",
+      "notes": {
+        "808107": "The status word stores state two in the low byte and count one in the high byte.",
+        "80810A": "Skip the variable-count setup."
+      }
+    },
+    {
+      "at": "80810C",
+      "count": 7,
+      "m": 8,
+      "x": 8,
+      "role": "One-count wait, variable wait and conditional restart.",
+      "notes": {
+        "80810C": "Alternate entry accepts a count in the incoming low A byte.",
+        "808111": "Move that byte to the high accumulator half.",
+        "808112": "Insert status two below the count."
+      }
+    },
+    {
+      "at": "808116",
+      "count": 5,
+      "m": 16,
+      "x": 8,
+      "role": "One-count wait, variable wait and conditional restart.",
+      "notes": {
+        "808116": "Get the current task offset.",
+        "808118": "Store the packed status and count.",
+        "80811A": "Copy the native 16-bit stack pointer after the three pushes.",
+        "80811B": "Save it in the task record."
+      }
+    },
+    {
+      "at": "80811F",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "One-count wait, variable wait and conditional restart.",
+      "notes": {
+        "80811F": "Continue at the next task now. The eventual RTS is at $80:80F7."
+      }
+    },
+    {
+      "at": "808121",
+      "count": 3,
+      "m": 8,
+      "x": 16,
+      "role": "One-count wait, variable wait and conditional restart.",
+      "notes": {
+        "808121": "The separate conditional variant tests the sign bit of $0B9D.",
+        "808126": "A clear sign returns immediately."
+      }
+    },
+    {
+      "at": "808127",
+      "count": 4,
+      "m": 8,
+      "x": 16,
+      "role": "One-count wait, variable wait and conditional restart.",
+      "notes": {
+        "808127": "At the sampled call indexes are wide before the pushes."
+      }
+    },
+    {
+      "at": "80812C",
+      "count": 1,
+      "m": 16,
+      "x": 16,
+      "role": "One-count wait, variable wait and conditional restart.",
+      "notes": {
+        "80812C": "The following path uses 16-bit A and 8-bit indexes."
+      }
+    },
+    {
+      "at": "80812E",
+      "count": 6,
+      "m": 16,
+      "x": 8,
+      "role": "One-count wait, variable wait and conditional restart.",
+      "notes": {
+        "808133": "On a set sign this variant also sets state two and count one.",
+        "808138": "Restart the scheduler rather than continuing at the next slot."
+      }
+    },
+    {
+      "at": "80B2DC",
+      "count": 10,
+      "m": 8,
+      "x": 16,
+      "role": "Caller of the conditional suspension.",
+      "notes": {
+        "80B2DE": "Only when the low five bits of this counter are clear.",
+        "80B2E2": "Protect the wide indexes.",
+        "80B2E6": "This conditional variant can return immediately.",
+        "80B2E9": "The caller also restores DB and status."
+      }
+    },
+    {
+      "at": "80B2EB",
+      "count": 2,
+      "m": 8,
+      "x": 16,
+      "role": "Caller of the conditional suspension.",
+      "notes": {
+        "80B2EC": "Caller of the conditional suspension."
+      }
+    },
+    {
+      "at": "808995",
+      "count": 17,
+      "m": 8,
+      "x": 8,
+      "role": "Stepped fade preceding several reset calls.",
+      "notes": {
+        "808997": "The normal entry uses count two.",
+        "808999": "The brightness step is one.",
+        "80899F": "Stop at a zero low nibble.",
+        "8089AA": "Saturate a negative subtraction to zero.",
+        "8089AE": "Update the brightness shadow.",
+        "8089B0": "Pass X as the next delay.",
+        "8089B1": "Use the variable-count suspension. The resumed X and Y retain the two constants."
+      }
+    },
+    {
+      "at": "8089B6",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Stepped fade preceding several reset calls.",
+      "notes": {
+        "8089B6": "Set force blank.",
+        "8089BA": "Finish with the one-count suspension."
+      }
+    },
+    {
+      "at": "8094D1",
+      "count": 8,
+      "m": 8,
+      "x": 8,
+      "role": "Common route loop and the caller beneath the tail jumps.",
+      "notes": {
+        "8094D1": "Clear the four selectors.",
+        "8094DB": "Push a return to $94DE and dispatch in bank $80.",
+        "8094DE": "A returned phase always performs this additional wait.",
+        "8094E1": "Reread the outer mode only after that wait."
+      }
+    },
+    {
+      "at": "8094E7",
+      "count": 15,
+      "m": 8,
+      "x": 8,
+      "role": "Session bootstrap and stage routing.",
+      "notes": {
+        "8094FB": "Start with two spare lives.",
+        "809506": "Clear the initial route gate."
+      }
+    },
+    {
+      "at": "809511",
+      "count": 3,
+      "m": 16,
+      "x": 8,
+      "role": "Session bootstrap and stage routing.",
+      "notes": {
+        "809517": "The following path uses 8-bit A and 8-bit indexes."
+      }
+    },
+    {
+      "at": "809519",
+      "count": 15,
+      "m": 8,
+      "x": 8,
+      "role": "Session bootstrap and stage routing.",
+      "notes": {
+        "809523": "Change the outer mode to offset two.",
+        "809525": "Set the next major phase to zero.",
+        "809536": "This is a separate bulk object reset.",
+        "80953C": "Tail-jump to the combined helper with the return to $94DE still on the stack."
+      }
+    },
+    {
+      "at": "80953F",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Session bootstrap and stage routing.",
+      "notes": {
+        "80953F": "Main phase uses a byte offset.",
+        "809541": "The nested dispatch is a jump and preserves the same return address."
+      }
+    },
+    {
+      "at": "809550",
+      "count": 16,
+      "m": 8,
+      "x": 8,
+      "role": "Stage route and checkpoint selector.",
+      "notes": {
+        "809552": "Reentry bypasses the one-time setup.",
+        "809554": "Claim the first visit before suspending.",
+        "809559": "Clear the working records.",
+        "80955C": "Disable the HDMA records.",
+        "80955F": "Yield before evaluating $1F9B.",
+        "809562": "Sample the route gate on resume.",
+        "809565": "Nonzero selects the other route.",
+        "80956F": "Zero installs phase two."
+      }
+    },
+    {
+      "at": "809576",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Stage route and checkpoint selector.",
+      "notes": {
+        "809576": "Separate destination for the alternate route."
+      }
+    },
+    {
+      "at": "809579",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Stage route and checkpoint selector.",
+      "notes": {
+        "809579": "The following path uses 16-bit A and 8-bit indexes."
+      }
+    },
+    {
+      "at": "80957B",
+      "count": 5,
+      "m": 16,
+      "x": 8,
+      "role": "Stage route and checkpoint selector.",
+      "notes": {
+        "809587": "Return to byte widths before selecting the subphase."
+      }
+    },
+    {
+      "at": "809589",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Stage route and checkpoint selector.",
+      "notes": {
+        "80958B": "Offset $16 reaches the checkpoint loader."
+      }
+    },
+    {
+      "at": "80991B",
+      "count": 37,
+      "m": 8,
+      "x": 8,
+      "role": "Checkpoint transition and life-cycle subphase table.",
+      "notes": {
+        "809933": "Clear records outside the combined helper.",
+        "809939": "Suspend after display setup.",
+        "80993C": "Select the next request only after resuming.",
+        "80993E": "The bank is part of the long operand.",
+        "809942": "An independent one-count wait follows.",
+        "80994F": "Suspend again after selector $20.",
+        "809952": "Derive a new selector from the stage number.",
+        "80995D": "Reset the route byte.",
+        "80996A": "Enter the loader.",
+        "80996F": "Continue with major phase four."
+      }
+    },
+    {
+      "at": "809976",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Checkpoint transition and life-cycle subphase table.",
+      "notes": {
+        "809978": "The life-cycle dispatcher also jumps without another return address."
+      }
+    },
+    {
+      "at": "809989",
+      "count": 22,
+      "m": 8,
+      "x": 8,
+      "role": "Life-cycle initialization.",
+      "notes": {
+        "80998B": "Only the first substep runs this sequence.",
+        "80998D": "Set the guard before waiting.",
+        "80999B": "Pass selector $20.",
+        "80999E": "Reset and suspend without the immediately preceding bulk clear used elsewhere.",
+        "8099A1": "Explicit second one-count suspension.",
+        "8099A6": "The long zero store occurs after both resumptions.",
+        "8099AF": "A flag gates another clearing operation.",
+        "8099BC": "Remember setup completion."
+      }
+    },
+    {
+      "at": "8099C1",
+      "count": 9,
+      "m": 16,
+      "x": 8,
+      "role": "Life-cycle initialization.",
+      "notes": {
+        "8099C4": "Save the prior camera word before the offset."
+      }
+    },
+    {
+      "at": "8099D6",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Life-cycle initialization.",
+      "notes": {
+        "8099D6": "Return to the local caller."
+      }
+    },
+    {
+      "at": "809B39",
+      "count": 26,
+      "m": 8,
+      "x": 8,
+      "role": "Spare-life choice and the supplied tail-call site.",
+      "notes": {
+        "809B42": "Finish ordinary OAM preparation before testing transition admission.",
+        "809B48": "A clear flag returns directly.",
+        "809B57": "Test the spare count before decrement.",
+        "809B59": "One spare still permits retry even though it becomes zero.",
+        "809B5E": "Commit retry phase four and reset its nested selectors before fading.",
+        "809B64": "The fade itself uses a different wait variant.",
+        "809B74": "Bulk-clear working records.",
+        "809B7A": "No local continuation at $9B7D. The eventual RTS reaches the caller beneath the three nested jumps."
+      }
+    },
+    {
+      "at": "809B7D",
+      "count": 5,
+      "m": 8,
+      "x": 8,
+      "role": "Spare-life choice and the supplied tail-call site.",
+      "notes": {
+        "809B7D": "Already zero instead selects phase ten.",
+        "809B85": "This path returns to the route loop without the reset call here."
+      }
+    },
+    {
+      "at": "809BA3",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Victory substeps.",
+      "notes": {
+        "809BA5": "Offset two selects the countdown path."
+      }
+    },
+    {
+      "at": "809BB2",
+      "count": 8,
+      "m": 8,
+      "x": 8,
+      "role": "Victory reset passes and optional stage-nine path.",
+      "notes": {
+        "809BB7": "Install step two.",
+        "809BC0": "Load 60."
+      }
+    },
+    {
+      "at": "809BC3",
+      "count": 32,
+      "m": 8,
+      "x": 8,
+      "role": "Victory reset passes and optional stage-nine path.",
+      "notes": {
+        "809BC3": "Predecrement on later entries.",
+        "809BC5": "Return while nonzero.",
+        "809BC9": "Change the substep before any yield.",
+        "809BCF": "Fade to force blank.",
+        "809BD2": "Select ordinary display work.",
+        "809BE8": "First combined reset.",
+        "809BEB": "Inspect the optional work flag after resumption.",
+        "809BEE": "Nonzero skips only the intervening call.",
+        "809BF3": "Both paths repeat setup.",
+        "809BFC": "Second combined reset before examining the destination.",
+        "809C04": "Variant four skips the first optional call.",
+        "809C0C": "A nonzero result returns through the cleared mode selectors."
+      }
+    },
+    {
+      "at": "809C13",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "Victory reset passes and optional stage-nine path.",
+      "notes": {
+        "809C1A": "Variant four takes a separate destination."
+      }
+    },
+    {
+      "at": "809C1D",
+      "count": 36,
+      "m": 8,
+      "x": 8,
+      "role": "Victory reset passes and optional stage-nine path.",
+      "notes": {
+        "809C20": "A set bit six returns to phase zero.",
+        "809C24": "Otherwise select stage nine.",
+        "809C29": "Latch bit six.",
+        "809C3B": "Long call before the next reset.",
+        "809C4D": "Third combined reset on this branch only.",
+        "809C50": "Additional one-count wait, independent of $8A45.",
+        "809C53": "Reload the selected stage on resumption.",
+        "809C63": "Another explicit wait after the resource selector.",
+        "809C74": "The camera change follows one more suspension."
+      }
+    },
+    {
+      "at": "809C79",
+      "count": 9,
+      "m": 16,
+      "x": 8,
+      "role": "Victory reset passes and optional stage-nine path.",
+      "notes": {
+        "809C8C": "Return in byte mode."
+      }
+    },
+    {
+      "at": "809C8E",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Victory reset passes and optional stage-nine path.",
+      "notes": {
+        "809C8E": "Return to the local caller."
+      }
+    },
+    {
+      "at": "809D6A",
+      "count": 28,
+      "m": 8,
+      "x": 8,
+      "role": "Major phase ten restores the session state.",
+      "notes": {
+        "809D6A": "Fade before the later combined reset.",
+        "809D82": "Long call with both index arguments set.",
+        "809D8C": "Explicit wait precedes reconfiguration.",
+        "809DA2": "The final supplied call has a local continuation.",
+        "809DA5": "Perform follow-up work after resumption.",
+        "809DAA": "Restore two spare lives.",
+        "809DAD": "Clear the major and nested selectors."
+      }
+    },
+    {
+      "at": "80DB55",
+      "count": 7,
+      "m": 8,
+      "x": 8,
+      "role": "Separate bulk reset used by several callers.",
+      "notes": {
+        "80DB5C": "Temporarily install data bank zero."
+      }
+    },
+    {
+      "at": "80DB5F",
+      "count": 8,
+      "m": 16,
+      "x": 16,
+      "role": "Separate bulk reset used by several callers.",
+      "notes": {
+        "80DB5F": "Begin at $0BA8.",
+        "80DB62": "Clear $09D1 words with a two-byte stride.",
+        "80DB6B": "The last byte is $1F49, below the stage and life bytes.",
+        "80DB6D": "Restore caller widths before restoring DB."
+      }
+    },
+    {
+      "at": "80DB6E",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Separate bulk reset used by several callers.",
+      "notes": {
+        "80DB6F": "Return to the local caller."
+      }
+    },
+    {
+      "at": "808BCB",
+      "count": 9,
+      "m": 8,
+      "x": 8,
+      "role": "Clear the seven HDMA enable records separately.",
+      "notes": {
+        "808BCB": "Begin at $0AA1 with seven bytes per descriptor.",
+        "808BDD": "Last enable byte.",
+        "808BE0": "Disable the hardware channels without waiting."
+      }
+    },
+    {
+      "at": "80D5A4",
+      "count": 1,
+      "m": 8,
+      "x": 16,
+      "role": "Ordinary end-of-pass OAM bookkeeping as a comparison.",
+      "notes": {
+        "80D5A4": "Normalize the widths before using the counters."
+      }
+    },
+    {
+      "at": "80D5A6",
+      "count": 19,
+      "m": 8,
+      "x": 8,
+      "role": "Ordinary end-of-pass OAM bookkeeping as a comparison.",
+      "notes": {
+        "80D5A8": "A multiple of four leaves no partial group.",
+        "80D5B5": "Use the packed-byte index.",
+        "80D5B9": "Emit the incomplete group.",
+        "80D5BF": "Compare previous and current entry counts.",
+        "80D5C5": "Equal counts or an increase still take a one-entry tail fill on this path."
+      }
+    },
+    {
+      "at": "80D5CB",
+      "count": 6,
+      "m": 16,
+      "x": 16,
+      "role": "Ordinary end-of-pass OAM bookkeeping as a comparison.",
+      "notes": {
+        "80D5CD": "Convert the low seven bits to a four-byte offset."
+      }
+    },
+    {
+      "at": "80D5D5",
+      "count": 11,
+      "m": 8,
+      "x": 16,
+      "role": "Ordinary end-of-pass OAM bookkeeping as a comparison.",
+      "notes": {
+        "80D5D7": "Only the Y byte is changed, using the same $E0 as the transition helper.",
+        "80D5E4": "Publish the new count to $E3."
+      }
+    },
+    {
+      "at": "80D5E8",
+      "count": 7,
+      "m": 16,
+      "x": 16,
+      "role": "Ordinary end-of-pass OAM bookkeeping as a comparison.",
+      "notes": {
+        "80D5E8": "Word STZ clears both $E4 and $E5.",
+        "80D5EA": "Here packing scratch is cleared too.",
+        "80D5F3": "Restore the caller flags."
+      }
+    },
+    {
+      "at": "80D5F4",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Ordinary end-of-pass OAM bookkeeping as a comparison.",
+      "notes": {
+        "80D5F4": "Return to the local caller."
+      }
+    },
+    {
+      "at": "80D755",
+      "count": 22,
+      "m": 8,
+      "x": 16,
+      "role": "Confirm the two counters by their normal producer.",
+      "notes": {
+        "80D755": "Count one new low-table entry.",
+        "80D75B": "Every fourth entry flushes the packed byte.",
+        "80D763": "Store the group at the current high-table index.",
+        "80D766": "Count completed groups.",
+        "80D768": "Group 31 is the last one.",
+        "80D76C": "A full table follows a special exit."
+      }
+    },
+    {
+      "at": "80D77B",
+      "count": 3,
+      "m": 8,
+      "x": 16,
+      "role": "Confirm the two counters by their normal producer.",
+      "notes": {
+        "80D77D": "Bypass tail filling and publish the final count."
+      }
+    },
+    {
+      "at": "00FFA4",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Native interrupt vector targets in the low LoROM mirror.",
+      "notes": {
+        "00FFA4": "The NMI vector at $00:FFEA selects this bank-zero trampoline to $80:8168."
+      }
+    },
+    {
+      "at": "00FFA8",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Native interrupt vector targets in the low LoROM mirror.",
+      "notes": {
+        "00FFA8": "The IRQ vector at $00:FFEE selects the second trampoline."
+      }
+    },
+    {
+      "at": "808168",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Interrupt entry acknowledges the current display pass before publishing new latches.",
+      "notes": {
+        "808168": "The interrupted widths can vary. REP widens both and clears decimal mode."
+      }
+    },
+    {
+      "at": "80816A",
+      "count": 10,
+      "m": 16,
+      "x": 16,
+      "role": "Interrupt entry acknowledges the current display pass before publishing new latches.",
+      "notes": {
+        "808172": "Set direct page zero.",
+        "808174": "Use program bank $80 as DB.",
+        "808175": "Narrow both widths."
+      }
+    },
+    {
+      "at": "808177",
+      "count": 13,
+      "m": 8,
+      "x": 8,
+      "role": "Interrupt entry acknowledges the current display pass before publishing new latches.",
+      "notes": {
+        "80817A": "Count the interrupt.",
+        "808185": "Run display dispatch before posting the new flags.",
+        "80818E": "A separate test can skip the next service.",
+        "808195": "Publish the scheduler flag.",
+        "808198": "Publish the second flag, later cleared by selected IRQ paths."
+      }
+    },
+    {
+      "at": "8083D9",
+      "count": 7,
+      "m": 8,
+      "x": 8,
+      "role": "Choose display work.",
+      "notes": {
+        "8083D9": "Default to offset four.",
+        "8083DE": "A nonzero override keeps four.",
+        "8083E5": "Otherwise select the mode byte.",
+        "8083E8": "Use the word table in bank $80."
+      }
+    },
+    {
+      "at": "8083F1",
+      "count": 13,
+      "m": 8,
+      "x": 8,
+      "role": "Ordinary admission, alternate timing and unconditional display work.",
+      "notes": {
+        "8083F1": "Set IRQ selector zero.",
+        "8083FC": "Test the existing scheduler latch.",
+        "808402": "If either flag is set, skip both transfers.",
+        "808404": "Transfer OAM before processing pending maps.",
+        "808407": "Consume the fixed-source requests on an admitted pass.",
+        "80840F": "Skip the extra copy when HDMA is disabled."
+      }
+    },
+    {
+      "at": "808413",
+      "count": 5,
+      "m": 16,
+      "x": 16,
+      "role": "Ordinary admission, alternate timing and unconditional display work.",
+      "notes": {
+        "80841F": "The following path uses 8-bit A and 8-bit indexes."
+      }
+    },
+    {
+      "at": "808421",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Ordinary admission, alternate timing and unconditional display work.",
+      "notes": {
+        "808426": "The skipped-transfer path still reaches the screen register updates."
+      }
+    },
+    {
+      "at": "808428",
+      "count": 6,
+      "m": 8,
+      "x": 8,
+      "role": "Ordinary admission, alternate timing and unconditional display work.",
+      "notes": {
+        "80842A": "Offset two sets a different IRQ selector."
+      }
+    },
+    {
+      "at": "808437",
+      "count": 8,
+      "m": 16,
+      "x": 8,
+      "role": "Ordinary admission, alternate timing and unconditional display work.",
+      "notes": {
+        "808449": "The following path uses 8-bit A and 8-bit indexes."
+      }
+    },
+    {
+      "at": "80844B",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Ordinary admission, alternate timing and unconditional display work.",
+      "notes": {
+        "80844B": "Rejoin the ordinary two-latch test."
+      }
+    },
+    {
+      "at": "80844D",
+      "count": 5,
+      "m": 8,
+      "x": 8,
+      "role": "Ordinary admission, alternate timing and unconditional display work.",
+      "notes": {
+        "808457": "Return to the local caller."
+      }
+    },
+    {
+      "at": "808458",
+      "count": 27,
+      "m": 8,
+      "x": 8,
+      "role": "Ordinary admission, alternate timing and unconditional display work.",
+      "notes": {
+        "808458": "Offset four calls OAM unconditionally.",
+        "80845B": "Then process requests without the ordinary gate.",
+        "80846F": "Set the high-bit IRQ mode."
+      }
+    },
+    {
+      "at": "8081E3",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Submit the low and high OAM tables together.",
+      "notes": {
+        "8081E3": "The following path uses 8-bit A and 16-bit indexes."
+      }
+    },
+    {
+      "at": "8081E5",
+      "count": 12,
+      "m": 8,
+      "x": 16,
+      "role": "Submit the low and high OAM tables together.",
+      "notes": {
+        "8081E5": "Configure channel zero.",
+        "8081E8": "Source bank is zero.",
+        "8081EB": "Reset the OAM destination address.",
+        "8081F3": "Use port $2104.",
+        "8081F6": "Start at $00:0700.",
+        "8081FC": "Send $0220 bytes, through $091F inclusive.",
+        "808204": "Start DMA before the later pending-map test."
+      }
+    },
+    {
+      "at": "808281",
+      "count": 1,
+      "m": 8,
+      "x": 16,
+      "role": "The first display service exits with byte widths.",
+      "notes": {
+        "808281": "Normalize both register widths before iterating HDMA descriptors."
+      }
+    },
+    {
+      "at": "808283",
+      "count": 7,
+      "m": 8,
+      "x": 8,
+      "role": "The first display service exits with byte widths.",
+      "notes": {
+        "808289": "Read a descriptor enable byte."
+      }
+    },
+    {
+      "at": "808291",
+      "count": 26,
+      "m": 8,
+      "x": 8,
+      "role": "The first display service exits with byte widths.",
+      "notes": {
+        "8082B6": "Collect the channel bits.",
+        "8082BA": "Step by seven bytes.",
+        "8082BF": "Move down one hardware channel.",
+        "8082C5": "Leave channel zero out of the HDMA enable mask."
+      }
+    },
+    {
+      "at": "8082C8",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Consume the low four pending bits before the descriptor queue.",
+      "notes": {
+        "8082CA": "Zero skips fixed-source setup."
+      }
+    },
+    {
+      "at": "8082CE",
+      "count": 38,
+      "m": 8,
+      "x": 16,
+      "role": "Consume the low four pending bits before the descriptor queue.",
+      "notes": {
+        "8082D3": "The first three transfers each use $1000 bytes.",
+        "8082D9": "Mode $09 uses a fixed source and writes the $2118 and $2119 pair.",
+        "8082DF": "Point to $FFB0.",
+        "8082E2": "Bank zero completes the address of the verified zero byte.",
+        "8082E5": "Shift bit zero into carry.",
+        "8082E9": "First base word $5000.",
+        "8082F7": "Old bit one selects the second transfer.",
+        "8082FB": "Second base word $5800.",
+        "808309": "Old bit two selects the third transfer.",
+        "80830D": "Third base word $0800.",
+        "80831B": "A preexisting bit three survives TSB and can request a fourth transfer.",
+        "80831F": "Fourth base word $6000.",
+        "808325": "Only this transfer uses $0400 bytes."
+      }
+    },
+    {
+      "at": "808332",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Consume the low four pending bits before the descriptor queue.",
+      "notes": {
+        "808332": "The four shifts leave the old high nibble in the low nibble. The next queue is independent."
+      }
+    },
+    {
+      "at": "8084A1",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "IRQ distinguishes mode bytes from the pending flag.",
+      "notes": {
+        "8084A1": "Interrupt widths can vary. REP normalizes both."
+      }
+    },
+    {
+      "at": "8084A3",
+      "count": 10,
+      "m": 16,
+      "x": 16,
+      "role": "IRQ distinguishes mode bytes from the pending flag.",
+      "notes": {
+        "8084AB": "Reestablish direct page zero.",
+        "8084AD": "Use the program bank."
+      }
+    },
+    {
+      "at": "8084B0",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "IRQ distinguishes mode bytes from the pending flag.",
+      "notes": {
+        "8084B3": "Read the IRQ mode.",
+        "8084B6": "Negative values select the special clear.",
+        "8084B8": "Otherwise dispatch by even byte offset."
+      }
+    },
+    {
+      "at": "8084C3",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Selected IRQ paths clear the second display gate.",
+      "notes": {
+        "8084C6": "Offset zero clears the gate."
+      }
+    },
+    {
+      "at": "8084CB",
+      "count": 8,
+      "m": 8,
+      "x": 8,
+      "role": "Selected IRQ paths clear the second display gate.",
+      "notes": {
+        "8084DF": "The following path uses 16-bit A and 8-bit indexes."
+      }
+    },
+    {
+      "at": "8084E1",
+      "count": 8,
+      "m": 16,
+      "x": 8,
+      "role": "Selected IRQ paths clear the second display gate.",
+      "notes": {
+        "8084F3": "The following path uses 8-bit A and 8-bit indexes."
+      }
+    },
+    {
+      "at": "8084F5",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "Selected IRQ paths clear the second display gate.",
+      "notes": {
+        "8084F5": "Offset two clears it before requesting four."
+      }
+    },
+    {
+      "at": "8084FF",
+      "count": 8,
+      "m": 8,
+      "x": 8,
+      "role": "Selected IRQ paths clear the second display gate.",
+      "notes": {
+        "808510": "Offset four returns to two without clearing the gate."
+      }
+    },
+    {
+      "at": "808515",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Selected IRQ paths clear the second display gate.",
+      "notes": {
+        "808515": "Offset six skips the gate write."
+      }
+    },
+    {
+      "at": "808517",
+      "count": 5,
+      "m": 8,
+      "x": 8,
+      "role": "Selected IRQ paths clear the second display gate.",
+      "notes": {
+        "80851F": "Negative mode clears it."
+      }
+    },
+    {
+      "at": "808524",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Selected IRQ paths clear the second display gate.",
+      "notes": {
+        "808524": "Restore interrupt context."
+      }
+    },
+    {
+      "at": "808526",
+      "count": 6,
+      "m": 16,
+      "x": 16,
+      "role": "Selected IRQ paths clear the second display gate.",
+      "notes": {
+        "80852B": "Selected IRQ paths clear the second display gate."
+      }
+    }
+  ],
+  "fields": [
+    {
+      "base": "Low WRAM with D=$0000",
+      "offset": "$00A2",
+      "size": 1,
+      "meaning": "Pending map fills. TSB merges requests. The display pass shifts four low bits into carry in order. A nonzero high nibble is shifted down for another pass.",
+      "refs": [
+        "808A4A",
+        "808A6E",
+        "808A73",
+        "808A78",
+        "8082C8",
+        "8082E5",
+        "8082F7",
+        "808309",
+        "80831B"
+      ]
+    },
+    {
+      "base": "Low WRAM with D=$0000",
+      "offset": "$00A0",
+      "size": 1,
+      "meaning": "Current scheduler record offset, in multiples of 16. Distinct from the display gate at $0BA0.",
+      "refs": [
+        "8080DA",
+        "8080E9",
+        "808116",
+        "80812E"
+      ]
+    },
+    {
+      "base": "Low WRAM with D=$0000",
+      "offset": "$00B3",
+      "size": 1,
+      "meaning": "Brightness and force-blank shadow. The stepped fade uses the low nibble.",
+      "refs": [
+        "80899D",
+        "8089AE",
+        "8089B8",
+        "808421"
+      ]
+    },
+    {
+      "base": "Low WRAM with D=$0000",
+      "offset": "$00D1",
+      "size": 1,
+      "meaning": "Outer route offset. The nested dispatch returns to a separate one-count wait.",
+      "refs": [
+        "8094D9",
+        "8094DB",
+        "809523"
+      ]
+    },
+    {
+      "base": "Low WRAM with D=$0000",
+      "offset": "$00D2",
+      "size": 1,
+      "meaning": "Even major phase offset. Retry sets four and the exhausted branch sets ten.",
+      "refs": [
+        "80953F",
+        "80956F",
+        "80996F",
+        "809B5E",
+        "809B7F",
+        "809DAD"
+      ]
+    },
+    {
+      "base": "Low WRAM with D=$0000",
+      "offset": "$00D3",
+      "size": 1,
+      "meaning": "Route-specific subphase or initialization latch.",
+      "refs": [
+        "809550",
+        "809554",
+        "809589",
+        "809976",
+        "809B60"
+      ]
+    },
+    {
+      "base": "Low WRAM with D=$0000",
+      "offset": "$00D4",
+      "size": 1,
+      "meaning": "Life-cycle substep. Victory moves from zero to two to four.",
+      "refs": [
+        "809989",
+        "80998D",
+        "809BA3",
+        "809BB7",
+        "809BC9"
+      ]
+    },
+    {
+      "base": "Low WRAM with D=$0000",
+      "offset": "$00D7",
+      "size": 1,
+      "meaning": "Victory countdown in this phase. A later camera setup reuses the address as a word.",
+      "refs": [
+        "809BC0",
+        "809BC3",
+        "809BCD",
+        "809C7C"
+      ]
+    },
+    {
+      "base": "Low WRAM with D=$0000",
+      "offset": "$00E3",
+      "size": 1,
+      "meaning": "Previous OAM entry count. The transition reset leaves this byte alone.",
+      "refs": [
+        "80D5BC",
+        "80D5E4"
+      ]
+    },
+    {
+      "base": "Low WRAM with D=$0000",
+      "offset": "$00E4",
+      "size": 1,
+      "meaning": "Current low-table record count. Reset directly at transition. The normal packing path increments it for each entry.",
+      "refs": [
+        "808A67",
+        "80D755",
+        "80D5A6",
+        "80D5CB",
+        "80D5E8"
+      ]
+    },
+    {
+      "base": "Low WRAM with D=$0000",
+      "offset": "$00E5",
+      "size": 1,
+      "meaning": "Packed-table byte index. Each full group covers four entries.",
+      "refs": [
+        "808A69",
+        "80D75E",
+        "80D766",
+        "80D5B5"
+      ]
+    },
+    {
+      "base": "Low WRAM with D=$0000",
+      "offset": "$00E6",
+      "size": 1,
+      "meaning": "Pending packed bits. The normal end-of-pass cleanup clears this byte separately.",
+      "refs": [
+        "80D5AC",
+        "80D5B7",
+        "80D5EA"
+      ]
+    },
+    {
+      "base": "OAM shadow in low WRAM",
+      "offset": "$0701 + 4*i",
+      "size": 1,
+      "meaning": "Y byte for i from zero through 127. The reset does not rewrite the other three bytes of each record.",
+      "refs": [
+        "808A53",
+        "808A56",
+        "80D5D7"
+      ]
+    },
+    {
+      "base": "OAM shadow in low WRAM",
+      "offset": "$0900",
+      "size": 32,
+      "meaning": "Packed high table for 128 entries. Transferred immediately after the 512-byte low table.",
+      "refs": [
+        "808A61",
+        "80D763",
+        "80D5B9",
+        "8081FC"
+      ]
+    },
+    {
+      "base": "Scheduler record at $0030 + X, X=$00,$10,...,$60",
+      "offset": "+$00",
+      "size": 1,
+      "meaning": "Status zero inactive, one fresh, two waiting, three running. A word write also initializes the next byte.",
+      "refs": [
+        "8080AB",
+        "8080DE",
+        "8080ED",
+        "808118",
+        "808143"
+      ]
+    },
+    {
+      "base": "Scheduler record at $0030 + X, X=$00,$10,...,$60",
+      "offset": "+$01",
+      "size": 1,
+      "meaning": "Remaining admitted passes for ordinary slots. The one-count wait writes word $0102. A zero variable count wraps on first decrement.",
+      "refs": [
+        "8080B5",
+        "808107",
+        "808111",
+        "808118"
+      ]
+    },
+    {
+      "base": "Scheduler record at $0030 + X, X=$00,$10,...,$60",
+      "offset": "+$02",
+      "size": 2,
+      "meaning": "Initial program-bank address used by a fresh task.",
+      "refs": [
+        "80813E",
+        "8080E6"
+      ]
+    },
+    {
+      "base": "Scheduler record at $0030 + X, X=$00,$10,...,$60",
+      "offset": "+$04",
+      "size": 2,
+      "meaning": "Saved native stack address after PHX, PHY and PHP. TCS resumes from this word.",
+      "refs": [
+        "80811A",
+        "80811B",
+        "8080F1",
+        "8080F3",
+        "808136"
+      ]
+    },
+    {
+      "base": "Scheduler record at $0030 + X, X=$00,$10,...,$60",
+      "offset": "+$06",
+      "size": 2,
+      "meaning": "Initial native stack address for the fresh-task path.",
+      "refs": [
+        "808069",
+        "8080E0",
+        "8080E3",
+        "8080E5"
+      ]
+    },
+    {
+      "base": "Low WRAM with D=$0000",
+      "offset": "$0B9D",
+      "size": 1,
+      "meaning": "Scheduler-ready flag. Set at NMI and cleared when finishing the pass or entering the final slot. Also tested by the ordinary display path.",
+      "refs": [
+        "8080A1",
+        "8080C6",
+        "8080CC",
+        "808195",
+        "8083FC"
+      ]
+    },
+    {
+      "base": "Low WRAM with D=$0000",
+      "offset": "$0BA0",
+      "size": 1,
+      "meaning": "Second display latch set by NMI and cleared on selected IRQ paths.",
+      "refs": [
+        "808198",
+        "8083FF",
+        "8084C6",
+        "8084F5",
+        "80851F"
+      ]
+    },
+    {
+      "base": "Low WRAM with D=$0000",
+      "offset": "$0BA1",
+      "size": 1,
+      "meaning": "Normal NMI display selector. Victory explicitly selects zero.",
+      "refs": [
+        "809BD2",
+        "8083E5"
+      ]
+    },
+    {
+      "base": "Low WRAM with D=$0000",
+      "offset": "$0BA5",
+      "size": 1,
+      "meaning": "Nonzero forces display selector four and bypasses the two-latch test.",
+      "refs": [
+        "8083DB",
+        "8083DE",
+        "808517"
+      ]
+    },
+    {
+      "base": "Low WRAM with D=$0000",
+      "offset": "$1F80",
+      "size": 1,
+      "meaning": "Spare lives. Initial and restored value two. A pre-decrement zero check determines the route.",
+      "refs": [
+        "8094FB",
+        "809B54",
+        "809B59",
+        "809DAA"
+      ]
+    },
+    {
+      "base": "CPU and display registers",
+      "offset": "$4300",
+      "size": 7,
+      "meaning": "Channel-zero transfer setup. First send $0220 bytes from $00:0700. The fixed fills then use mode $09 with a constant zero at $00:FFB0.",
+      "refs": [
+        "8081E5",
+        "8081F3",
+        "8081F9",
+        "8081FF",
+        "8082D9",
+        "8082DF",
+        "8082E2"
+      ]
+    },
+    {
+      "base": "CPU and display registers",
+      "offset": "$2116",
+      "size": 2,
+      "meaning": "Destination word address for pending fills. The first three use $1000 bytes each and the optional fourth uses $0400.",
+      "refs": [
+        "8082EC",
+        "8082FE",
+        "808310",
+        "808322"
+      ]
+    }
+  ],
+  "pointers": [
+    {
+      "at": "8094E3",
+      "width": 2,
+      "bank": "80",
+      "target": "8094E7",
+      "use": "8094DB",
+      "meaning": "Word at byte offset $00. Initialize the session."
+    },
+    {
+      "at": "8094E5",
+      "width": 2,
+      "bank": "80",
+      "target": "80953F",
+      "use": "8094DB",
+      "meaning": "Word at byte offset $02. Dispatch the current route."
+    },
+    {
+      "at": "809544",
+      "width": 2,
+      "bank": "80",
+      "target": "809550",
+      "use": "809541",
+      "meaning": "Word at byte offset $00. First route gate."
+    },
+    {
+      "at": "809546",
+      "width": 2,
+      "bank": "80",
+      "target": "809579",
+      "use": "809541",
+      "meaning": "Word at byte offset $02. Preload and checkpoint dispatch."
+    },
+    {
+      "at": "809548",
+      "width": 2,
+      "bank": "80",
+      "target": "809976",
+      "use": "809541",
+      "meaning": "Word at byte offset $04. Life-cycle phases."
+    },
+    {
+      "at": "80954E",
+      "width": 2,
+      "bank": "80",
+      "target": "809D6A",
+      "use": "809541",
+      "meaning": "Word at byte offset $0A. Restore spare lives."
+    },
+    {
+      "at": "8095A4",
+      "width": 2,
+      "bank": "80",
+      "target": "80991B",
+      "use": "80958B",
+      "meaning": "Word at byte offset $16. Enter the checkpoint loader."
+    },
+    {
+      "at": "80997B",
+      "width": 2,
+      "bank": "80",
+      "target": "809989",
+      "use": "809978",
+      "meaning": "Word at byte offset $00. Initial substep."
+    },
+    {
+      "at": "809981",
+      "width": 2,
+      "bank": "80",
+      "target": "809B39",
+      "use": "809978",
+      "meaning": "Word at byte offset $06. Retry or no spares."
+    },
+    {
+      "at": "809985",
+      "width": 2,
+      "bank": "80",
+      "target": "809BA3",
+      "use": "809978",
+      "meaning": "Word at byte offset $0A. Victory substeps."
+    },
+    {
+      "at": "809BA8",
+      "width": 2,
+      "bank": "80",
+      "target": "809BB2",
+      "use": "809BA5",
+      "meaning": "Word at byte offset $00. Initialize the timer."
+    },
+    {
+      "at": "809BAA",
+      "width": 2,
+      "bank": "80",
+      "target": "809BC3",
+      "use": "809BA5",
+      "meaning": "Word at byte offset $02. Countdown and transfer."
+    },
+    {
+      "at": "8083EB",
+      "width": 2,
+      "bank": "80",
+      "target": "8083F1",
+      "use": "8083E8",
+      "meaning": "Word at byte offset $00. Gated display update."
+    },
+    {
+      "at": "8083ED",
+      "width": 2,
+      "bank": "80",
+      "target": "808428",
+      "use": "8083E8",
+      "meaning": "Word at byte offset $02. Alternate timing, same gate."
+    },
+    {
+      "at": "8083EF",
+      "width": 2,
+      "bank": "80",
+      "target": "808458",
+      "use": "8083E8",
+      "meaning": "Word at byte offset $04. Unconditional display update."
+    },
+    {
+      "at": "8084BB",
+      "width": 2,
+      "bank": "80",
+      "target": "8084C3",
+      "use": "8084B8",
+      "meaning": "Word at byte offset $00. Clear IRQ latch."
+    },
+    {
+      "at": "8084BD",
+      "width": 2,
+      "bank": "80",
+      "target": "8084CB",
+      "use": "8084B8",
+      "meaning": "Word at byte offset $02. Clear latch and advance."
+    },
+    {
+      "at": "8084BF",
+      "width": 2,
+      "bank": "80",
+      "target": "8084FF",
+      "use": "8084B8",
+      "meaning": "Word at byte offset $04. Return to two."
+    },
+    {
+      "at": "8084C1",
+      "width": 2,
+      "bank": "80",
+      "target": "808515",
+      "use": "8084B8",
+      "meaning": "Word at byte offset $06. Return directly."
+    },
+    {
+      "at": "808080",
+      "width": 2,
+      "bank": "80",
+      "target": "80852C",
+      "use": "80807F",
+      "meaning": "Immediate start address for task zero. It reaches the dynamic program-bank jump through +$02."
+    },
+    {
+      "at": "808A46",
+      "width": 2,
+      "bank": "80",
+      "target": "808A4F",
+      "use": "808A45",
+      "meaning": "Local reset of the OAM shadow."
+    },
+    {
+      "at": "808A4D",
+      "width": 2,
+      "bank": "80",
+      "target": "808100",
+      "use": "808A4C",
+      "meaning": "One-count yield without another return address."
+    },
+    {
+      "at": "80EA28",
+      "width": 2,
+      "bank": "80",
+      "target": "808A45",
+      "use": "80EA27",
+      "meaning": "Caller with explicit D and width setup."
+    },
+    {
+      "at": "808D2A",
+      "width": 2,
+      "bank": "80",
+      "target": "808A71",
+      "use": "808D29",
+      "meaning": "Second map only."
+    },
+    {
+      "at": "808D2D",
+      "width": 2,
+      "bank": "80",
+      "target": "808100",
+      "use": "808D2C",
+      "meaning": "Independent wait after the single-bit request."
+    },
+    {
+      "at": "808083",
+      "width": 2,
+      "bank": "80",
+      "target": "80813B",
+      "use": "808082",
+      "meaning": "Install task zero."
+    },
+    {
+      "at": "808086",
+      "width": 2,
+      "bank": "80",
+      "target": "8088EC",
+      "use": "808085",
+      "meaning": "Configure map bases and return in byte mode."
+    },
+    {
+      "at": "808095",
+      "width": 2,
+      "bank": "80",
+      "target": "808099",
+      "use": "808094",
+      "meaning": "Enter the scan."
+    },
+    {
+      "at": "808551",
+      "width": 2,
+      "bank": "80",
+      "target": "808A45",
+      "use": "808550",
+      "meaning": "Boot task reset."
+    },
+    {
+      "at": "808554",
+      "width": 2,
+      "bank": "80",
+      "target": "808100",
+      "use": "808553",
+      "meaning": "Another wait after reset."
+    },
+    {
+      "at": "808139",
+      "width": 2,
+      "bank": "80",
+      "target": "808099",
+      "use": "808138",
+      "meaning": "Conditional restart at scheduler entry."
+    },
+    {
+      "at": "80B2E7",
+      "width": 2,
+      "bank": "80",
+      "target": "808121",
+      "use": "80B2E6",
+      "meaning": "Conditional yield with wide incoming indexes."
+    },
+    {
+      "at": "8089B2",
+      "width": 2,
+      "bank": "80",
+      "target": "80810C",
+      "use": "8089B1",
+      "meaning": "Use the current X as a delay."
+    },
+    {
+      "at": "8089BB",
+      "width": 2,
+      "bank": "80",
+      "target": "808100",
+      "use": "8089BA",
+      "meaning": "Suspend after setting force blank."
+    },
+    {
+      "at": "8094DF",
+      "width": 2,
+      "bank": "80",
+      "target": "808100",
+      "use": "8094DE",
+      "meaning": "Independent outer loop wait."
+    },
+    {
+      "at": "80953D",
+      "width": 2,
+      "bank": "80",
+      "target": "808A45",
+      "use": "80953C",
+      "meaning": "Initial session tail jump."
+    },
+    {
+      "at": "80955A",
+      "width": 2,
+      "bank": "80",
+      "target": "80DB55",
+      "use": "809559",
+      "meaning": "Clear working records separately."
+    },
+    {
+      "at": "80955D",
+      "width": 2,
+      "bank": "80",
+      "target": "808BCB",
+      "use": "80955C",
+      "meaning": "Disable HDMA separately."
+    },
+    {
+      "at": "809560",
+      "width": 2,
+      "bank": "80",
+      "target": "808A45",
+      "use": "80955F",
+      "meaning": "First route visit."
+    },
+    {
+      "at": "80993A",
+      "width": 2,
+      "bank": "80",
+      "target": "808A45",
+      "use": "809939",
+      "meaning": "Checkpoint reset."
+    },
+    {
+      "at": "80993F",
+      "width": 3,
+      "bank": "82",
+      "target": "828011",
+      "use": "80993E",
+      "meaning": "Full 24-bit resource request."
+    },
+    {
+      "at": "809943",
+      "width": 2,
+      "bank": "80",
+      "target": "808100",
+      "use": "809942",
+      "meaning": "Additional checkpoint wait."
+    },
+    {
+      "at": "80999F",
+      "width": 2,
+      "bank": "80",
+      "target": "808A45",
+      "use": "80999E",
+      "meaning": "Life-cycle reset."
+    },
+    {
+      "at": "8099A2",
+      "width": 2,
+      "bank": "80",
+      "target": "808100",
+      "use": "8099A1",
+      "meaning": "Second wait before the long store."
+    },
+    {
+      "at": "809B65",
+      "width": 2,
+      "bank": "80",
+      "target": "808995",
+      "use": "809B64",
+      "meaning": "Fade before retry."
+    },
+    {
+      "at": "809B7B",
+      "width": 2,
+      "bank": "80",
+      "target": "808A45",
+      "use": "809B7A",
+      "meaning": "Tail call from retry. No return to $9B7D."
+    },
+    {
+      "at": "809BD0",
+      "width": 2,
+      "bank": "80",
+      "target": "808995",
+      "use": "809BCF",
+      "meaning": "Victory fade."
+    },
+    {
+      "at": "809BE9",
+      "width": 2,
+      "bank": "80",
+      "target": "808A45",
+      "use": "809BE8",
+      "meaning": "First victory wait."
+    },
+    {
+      "at": "809BFD",
+      "width": 2,
+      "bank": "80",
+      "target": "808A45",
+      "use": "809BFC",
+      "meaning": "Second victory wait."
+    },
+    {
+      "at": "809C3C",
+      "width": 3,
+      "bank": "82",
+      "target": "828011",
+      "use": "809C3B",
+      "meaning": "Long request before stage nine."
+    },
+    {
+      "at": "809C4E",
+      "width": 2,
+      "bank": "80",
+      "target": "808A45",
+      "use": "809C4D",
+      "meaning": "Conditional third reset."
+    },
+    {
+      "at": "809C51",
+      "width": 2,
+      "bank": "80",
+      "target": "808100",
+      "use": "809C50",
+      "meaning": "Immediate additional wait."
+    },
+    {
+      "at": "809D83",
+      "width": 3,
+      "bank": "82",
+      "target": "828000",
+      "use": "809D82",
+      "meaning": "Long call before restoring lives."
+    },
+    {
+      "at": "809D89",
+      "width": 3,
+      "bank": "82",
+      "target": "828011",
+      "use": "809D88",
+      "meaning": "Second long call before restoring lives."
+    },
+    {
+      "at": "809DA3",
+      "width": 2,
+      "bank": "80",
+      "target": "808A45",
+      "use": "809DA2",
+      "meaning": "Reset before restoring the spare count."
+    },
+    {
+      "at": "80D77E",
+      "width": 2,
+      "bank": "80",
+      "target": "80D5E2",
+      "use": "80D77D",
+      "meaning": "Table-full bookkeeping."
+    },
+    {
+      "at": "00FFA5",
+      "width": 3,
+      "bank": "80",
+      "target": "808168",
+      "use": "00FFA4",
+      "meaning": "NMI trampoline containing bank $80."
+    },
+    {
+      "at": "00FFA9",
+      "width": 3,
+      "bank": "80",
+      "target": "8084A1",
+      "use": "00FFA8",
+      "meaning": "IRQ trampoline containing bank $80."
+    },
+    {
+      "at": "808186",
+      "width": 2,
+      "bank": "80",
+      "target": "8083D9",
+      "use": "808185",
+      "meaning": "Choose display work."
+    },
+    {
+      "at": "808405",
+      "width": 2,
+      "bank": "80",
+      "target": "8081E3",
+      "use": "808404",
+      "meaning": "Gated OAM call."
+    },
+    {
+      "at": "808408",
+      "width": 2,
+      "bank": "80",
+      "target": "8082C8",
+      "use": "808407",
+      "meaning": "Gated pending clears."
+    },
+    {
+      "at": "808459",
+      "width": 2,
+      "bank": "80",
+      "target": "8081E3",
+      "use": "808458",
+      "meaning": "Unconditional OAM call."
+    },
+    {
+      "at": "80845C",
+      "width": 2,
+      "bank": "80",
+      "target": "8082C8",
+      "use": "80845B",
+      "meaning": "Unconditional pending clears."
+    }
+  ],
+  "gaps": [
+    "Static analysis only. A saved one-count task resumes when the scheduler admits it. A single yield does not acknowledge DMA completion or prove a fixed wall-clock delay. Ordinary NMI display work can be skipped when $0B9D or $0BA0 is pending. Slot $60 has its own scheduler test. Other code can still change the shadow or the flags.",
+    "PlayerX1Victory.cs counts 31 updates in Gone. BaseEngine.OnPlayerTeleported starts a 60-update fade and routes completion through the intro password path, game manager or reload. The native victory branch separately counts 60, calls the stepped fade, then uses the transition helper twice before the destination decision and possibly again afterward. Different clocks and entry points prevent a total-duration claim.",
+    "GameManager.OnPlayerDeath decrements lives in the default implementation. The native retry branch checks the spare count first. Reaching zero after a decrement still schedules a retry. Establishing whole-game equivalence would require the host death pipeline and selected manager. X1CapsuleDialogueWindowControl exposes a text-map clear request, which alone does not model this three-bit operation or the scheduler.",
+    "The ROM supplies additional calls beyond the eight listed. Examples here include a first task, a byte-width and direct-page guard, another tail call and a single-bit sibling. The remaining setup helpers and the completion of later display queues are outside this review."
+  ]
+}

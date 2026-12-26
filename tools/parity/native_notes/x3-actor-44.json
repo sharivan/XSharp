@@ -1,0 +1,954 @@
+{
+  "title": "Three linked actors follow commands from actor $5F",
+  "summary": "The X3 type 3 loop uses byte registers and doubles +$0A. Selector $44 has no direct records among 1,637 stage events. The $5F path allocates three independent $40-byte enemy slots and records its direct page as their parent. Each child follows the parent before processing its own command, testing interactions and stepping animation. Changed commands reset the script without publishing status until a later unchanged update. Simulate this order even on the update that observes parent state 4. No $5F placements either. The separate $01F02D literal $44 belongs to the $02D859 pool with $20-byte stride. Descriptor words assume DBR $06 from $008036. The default $EA41 byte tuple is (+6,+40,42,24), replaced by $EA45 (0,+40,30,24) on requests 2 through 4. Stage $0D event 30 is $5E (Sigma per docs/bosses/X3.md). Its state 4 phase $0E converts that slot to $5F. This links the controller without identifying a separate named stage event.",
+  "sources": [
+    "EnemyExtractor/RomImage.cs",
+    "docs/bosses/X3.md"
+  ],
+  "gaps": [
+    "Static placement counts exclude runtime creation. The scene and exact frame of allocation, effects of partial success, stale parent references and full caller coverage remain unverified."
+  ],
+  "blocks": [
+    {
+      "at": "80DD20",
+      "count": 4,
+      "role": "Select a type 3 word with 8-bit X.",
+      "m": 8,
+      "x": 8,
+      "notes": {
+        "80DD20": "Read actor ID.",
+        "80DD23": "$44 maps to byte offset $88.",
+        "80DD24": "Use the bank $80 table."
+      }
+    },
+    {
+      "at": "80FC5B",
+      "count": 2,
+      "role": "Bridge to the linked actor.",
+      "m": 8,
+      "x": 8,
+      "notes": {
+        "80FC5B": "Call with M8 X8.",
+        "80FC5F": "Return to the pool loop."
+      }
+    },
+    {
+      "at": "078E07",
+      "count": 2,
+      "role": "State dispatch by unscaled byte offset.",
+      "m": 8,
+      "x": 8,
+      "notes": {
+        "078E07": "Read +$01.",
+        "078E09": "Six known words with no local bounds check."
+      }
+    },
+    {
+      "at": "078E18",
+      "count": 6,
+      "role": "State 6 checks a timed condition.",
+      "m": 8,
+      "x": 8,
+      "notes": {
+        "078E1A": "Negative +$33 bypasses the countdown.",
+        "078E1C": "Zero wraps to $FF.",
+        "078E1E": "Nonzero skips the service.",
+        "078E20": "Call on expiry or sign set.",
+        "078E24": "Continue to active processing."
+      }
+    },
+    {
+      "at": "078E26",
+      "count": 3,
+      "role": "Resume.",
+      "m": 8,
+      "x": 8,
+      "notes": {
+        "078E28": "Restore state 2.",
+        "078E2A": "Process it now."
+      }
+    },
+    {
+      "at": "078E2C",
+      "count": 2,
+      "role": "State $0A and common continuation.",
+      "m": 8,
+      "x": 8,
+      "notes": {
+        "078E2C": "Call shared response.",
+        "078E30": "Run active logic."
+      }
+    },
+    {
+      "at": "078E33",
+      "count": 2,
+      "role": "Choose an initializer.",
+      "m": 8,
+      "x": 8,
+      "notes": {
+        "078E33": "Read even offset +$0B.",
+        "078E35": "Three words."
+      }
+    },
+    {
+      "at": "078E3E",
+      "count": 8,
+      "role": "Part 0.",
+      "m": 8,
+      "x": 8,
+      "notes": {
+        "078E40": "Set pointer low byte.",
+        "078E44": "Complete $EA39.",
+        "078E48": "Seed command 6.",
+        "078E4B": "Match its cache.",
+        "078E4D": "Join common setup."
+      }
+    },
+    {
+      "at": "078E4F",
+      "count": 8,
+      "role": "Part 2.",
+      "m": 8,
+      "x": 8,
+      "notes": {
+        "078E51": "Set pointer low byte.",
+        "078E55": "Complete $EA3D.",
+        "078E59": "Seed command 9.",
+        "078E5C": "Match its cache.",
+        "078E5E": "Join common setup."
+      }
+    },
+    {
+      "at": "078E60",
+      "count": 19,
+      "role": "Part 4 and common setup.",
+      "m": 8,
+      "x": 8,
+      "notes": {
+        "078E60": "Widen A for $EA41.",
+        "078E65": "Store the descriptor word.",
+        "078E67": "Restore byte A.",
+        "078E6B": "Seed command 0.",
+        "078E6E": "Copy to cache.",
+        "078E72": "Start at $7F health.",
+        "078E76": "Select receiver class $0D.",
+        "078E7A": "Set damage 8.",
+        "078E7E": "Set selector 6.",
+        "078E82": "Activate state 2.",
+        "078E86": "Tail-select cached script."
+      }
+    },
+    {
+      "at": "078E8A",
+      "count": 6,
+      "role": "Active processing.",
+      "m": 8,
+      "x": 8,
+      "notes": {
+        "078E8A": "Follow parent first.",
+        "078E8F": "Call the part update even when sync changed state.",
+        "078E92": "Check weapon interaction.",
+        "078E96": "Check player contact.",
+        "078E9A": "Advance animation."
+      }
+    },
+    {
+      "at": "078EA4",
+      "count": 6,
+      "role": "Part 0 command.",
+      "m": 8,
+      "x": 8,
+      "notes": {
+        "078EA4": "Read request.",
+        "078EA9": "Unchanged publishes feedback.",
+        "078EAB": "Cache new request.",
+        "078EAD": "Restart script."
+      }
+    },
+    {
+      "at": "078EB2",
+      "count": 3,
+      "role": "Part 0 feedback.",
+      "m": 8,
+      "x": 8,
+      "notes": {
+        "078EB4": "Publish +$0F."
+      }
+    },
+    {
+      "at": "078EB8",
+      "count": 9,
+      "role": "Part 2 command.",
+      "m": 8,
+      "x": 8,
+      "notes": {
+        "078EBC": "Clear bit 4 after sync.",
+        "078EBE": "Read request.",
+        "078EC3": "Unchanged publishes feedback.",
+        "078EC5": "Cache new request.",
+        "078EC7": "Restart script."
+      }
+    },
+    {
+      "at": "078ECC",
+      "count": 3,
+      "role": "Part 2 feedback.",
+      "m": 8,
+      "x": 8,
+      "notes": {
+        "078ECE": "Publish +$0F."
+      }
+    },
+    {
+      "at": "078ED2",
+      "count": 19,
+      "role": "Part 4 command and collision descriptor.",
+      "m": 8,
+      "x": 8,
+      "notes": {
+        "078ED2": "Read request.",
+        "078ED7": "Unchanged publishes feedback.",
+        "078ED9": "Cache new request.",
+        "078EDB": "Default to first word.",
+        "078EDF": "Requests 2 and 3 select the second.",
+        "078EE7": "Only 4 also uses the second.",
+        "078EE9": "Offset 2.",
+        "078EEB": "Read low byte from DBR-relative table.",
+        "078EEE": "Replace pointer low.",
+        "078EF0": "Read adjacent high byte.",
+        "078EF3": "Complete replacement.",
+        "078EF7": "Restart script."
+      }
+    },
+    {
+      "at": "078EFC",
+      "count": 3,
+      "role": "Part 4 feedback.",
+      "m": 8,
+      "x": 8,
+      "notes": {
+        "078EFE": "Publish +$0F."
+      }
+    },
+    {
+      "at": "078F02",
+      "count": 19,
+      "role": "Synchronize with parent.",
+      "m": 8,
+      "x": 8,
+      "notes": {
+        "078F02": "Widen A and indexes.",
+        "078F04": "Read parent base.",
+        "078F09": "Copy X integer.",
+        "078F0E": "Copy Y integer.",
+        "078F10": "Byte A with word X.",
+        "078F17": "Only state 4 propagates.",
+        "078F19": "Mark this child for next dispatch.",
+        "078F1D": "Reset flags to $39.",
+        "078F1F": "Read parent phase.",
+        "078F24": "Narrow X without changing Z.",
+        "078F26": "Odd phase suppresses submission.",
+        "078F28": "Submit on even phase."
+      }
+    },
+    {
+      "at": "078F2D",
+      "count": 7,
+      "role": "Retirement follows parent +$34.",
+      "m": 8,
+      "x": 8,
+      "notes": {
+        "078F2D": "Widen indexes.",
+        "078F31": "Read signed parent byte.",
+        "078F34": "Repeated REP preserves the test flags.",
+        "078F36": "Zero submits again.",
+        "078F38": "Negative clears the slot.",
+        "078F3A": "Positive waits."
+      }
+    },
+    {
+      "at": "078F3B",
+      "count": 1,
+      "role": "Zero phase.",
+      "m": 8,
+      "x": 16,
+      "notes": {
+        "078F3B": "Tail-submit."
+      }
+    },
+    {
+      "at": "078F3F",
+      "count": 1,
+      "role": "Negative phase.",
+      "m": 8,
+      "x": 16,
+      "notes": {
+        "078F3F": "Tail-clear the slot."
+      }
+    },
+    {
+      "at": "0597EF",
+      "count": 7,
+      "role": "Convert the existing slot to ID $5F.",
+      "m": 8,
+      "x": 8,
+      "notes": {
+        "0597F1": "Replace its actor ID.",
+        "0597F3": "Reset routine.",
+        "0597F5": "Reset substate.",
+        "0597F7": "Reset step.",
+        "0597F9": "Clear submission status."
+      }
+    },
+    {
+      "at": "80FCE2",
+      "count": 2,
+      "role": "Parent bridge.",
+      "m": 8,
+      "x": 8,
+      "notes": {
+        "80FCE2": "Dispatch $5F."
+      }
+    },
+    {
+      "at": "059904",
+      "count": 2,
+      "role": "Parent outer state.",
+      "m": 8,
+      "x": 8,
+      "notes": {
+        "059906": "Zero selects initialization."
+      }
+    },
+    {
+      "at": "059937",
+      "count": 2,
+      "role": "Parent initialization substates.",
+      "m": 8,
+      "x": 8,
+      "notes": {
+        "059939": "Offset 4 selects the creation path."
+      }
+    },
+    {
+      "at": "059A24",
+      "count": 11,
+      "role": "Parent requests all three parts.",
+      "m": 8,
+      "x": 8,
+      "notes": {
+        "059A26": "Set submission inhibit.",
+        "059A28": "Request part 4.",
+        "059A2B": "Request part 0 independently.",
+        "059A2E": "Request part 2 independently.",
+        "059A31": "Additional setup.",
+        "059A34": "Additional setup.",
+        "059A39": "Advance even after partial failure.",
+        "059A3B": "Mirror substate 6."
+      }
+    },
+    {
+      "at": "059E78",
+      "count": 7,
+      "role": "Allocate part 4.",
+      "m": 8,
+      "x": 8,
+      "notes": {
+        "059E7A": "Search 15 slots at $0D18 in $40-byte steps.",
+        "059E7E": "Nonzero returns without a child.",
+        "059E80": "Initialize with X16.",
+        "059E85": "Mark part 4.",
+        "059E88": "Restore byte registers."
+      }
+    },
+    {
+      "at": "059E8A",
+      "count": 6,
+      "role": "Allocate part 0.",
+      "m": 8,
+      "x": 8,
+      "notes": {
+        "059E8C": "Search same pool.",
+        "059E90": "Skip if full.",
+        "059E92": "Set common fields.",
+        "059E95": "Mark part 0.",
+        "059E98": "Restore byte registers."
+      }
+    },
+    {
+      "at": "059E9A",
+      "count": 8,
+      "role": "Allocate part 2 and common exit.",
+      "m": 8,
+      "x": 8,
+      "notes": {
+        "059E9C": "Search same pool.",
+        "059EA0": "Skip if full.",
+        "059EA2": "Set common fields.",
+        "059EA7": "Mark part 2.",
+        "059EAA": "Always return M8 X8."
+      }
+    },
+    {
+      "at": "059EAD",
+      "count": 16,
+      "role": "Common child constructor.",
+      "m": 8,
+      "x": 16,
+      "notes": {
+        "059EAF": "Increment free slot activity.",
+        "059EB4": "Install $44.",
+        "059EB9": "Inherit parent selector.",
+        "059EBC": "Clear byte $18.",
+        "059EBF": "Use word A for coordinates and parent base.",
+        "059EC3": "Copy X.",
+        "059EC8": "Copy Y.",
+        "059ECB": "Capture parent direct page.",
+        "059ECC": "Store child link.",
+        "059ECF": "Return M8 X16."
+      }
+    },
+    {
+      "at": "05939E",
+      "count": 2,
+      "role": "Sigma stage actor $5E.",
+      "m": 8,
+      "x": 8,
+      "notes": {
+        "0593A0": "State 4 goes to a phase table."
+      }
+    },
+    {
+      "at": "059726",
+      "count": 2,
+      "role": "Transition phase.",
+      "m": 8,
+      "x": 8,
+      "notes": {
+        "059728": "Phase $0E replaces the actor in place."
+      }
+    },
+    {
+      "at": "0599C6",
+      "count": 40,
+      "role": "Parent setup before allocations.",
+      "m": 8,
+      "x": 8,
+      "notes": {
+        "0599CC": "Select parent receiver.",
+        "0599E9": "Cache two low bits.",
+        "0599F1": "Selector $B3 will be inherited.",
+        "0599F9": "Word math.",
+        "059A01": "X is camera plus $B4.",
+        "059A0A": "Y is camera plus $80.",
+        "059A18": "Publish parent direct page.",
+        "059A1E": "Call with M16 X8.",
+        "059A22": "Narrow A."
+      }
+    },
+    {
+      "at": "059BBC",
+      "count": 2,
+      "role": "Parent action sequence.",
+      "m": 8,
+      "x": 8,
+      "notes": {
+        "059BBE": "Offset 2 polls part 4."
+      }
+    },
+    {
+      "at": "059BE9",
+      "count": 13,
+      "role": "Part 4 gate.",
+      "m": 8,
+      "x": 8,
+      "notes": {
+        "059BEC": "Wait until feedback bit 7 is set.",
+        "059BF0": "Command 2 switches the descriptor.",
+        "059BF5": "Reset part 0 to 6.",
+        "059BFA": "Reset part 2 to 9.",
+        "059BFF": "Advance action.",
+        "059C03": "Select parent script $17."
+      }
+    }
+  ],
+  "fields": [
+    {
+      "base": "Child",
+      "offset": "+$01",
+      "size": 1,
+      "meaning": "Even state selects a word. Retirement becomes effective on the next dispatch.",
+      "refs": [
+        "078E07",
+        "078E28",
+        "078E82",
+        "078F19"
+      ]
+    },
+    {
+      "base": "Child",
+      "offset": "+$0B",
+      "size": 1,
+      "meaning": "Even part offset 0, 2 or 4 indexes both tables.",
+      "refs": [
+        "078E33",
+        "078E8D",
+        "059E85",
+        "059E95",
+        "059EA7"
+      ]
+    },
+    {
+      "base": "Child",
+      "offset": "+$05",
+      "size": 2,
+      "meaning": "Integer X follows the parent without the fractional byte.",
+      "refs": [
+        "078F09"
+      ]
+    },
+    {
+      "base": "Child",
+      "offset": "+$08",
+      "size": 2,
+      "meaning": "Integer Y follows the parent.",
+      "refs": [
+        "078F0E"
+      ]
+    },
+    {
+      "base": "Child",
+      "offset": "+$0F",
+      "size": 1,
+      "meaning": "Feedback byte published before animation advances.",
+      "refs": [
+        "078EB2",
+        "078ECC",
+        "078EFC"
+      ]
+    },
+    {
+      "base": "Child",
+      "offset": "+$11",
+      "size": 1,
+      "meaning": "Flags reset to $39 each sync. Part 2 later clears bit 4.",
+      "refs": [
+        "078F1D",
+        "078EBC"
+      ]
+    },
+    {
+      "base": "Child",
+      "offset": "+$12",
+      "size": 1,
+      "meaning": "Submission selector 6.",
+      "refs": [
+        "078E7E"
+      ]
+    },
+    {
+      "base": "Child",
+      "offset": "+$20",
+      "size": 2,
+      "meaning": "Descriptor offset in assumed DBR $06. Part 4 switches on command changes.",
+      "refs": [
+        "078E40",
+        "078E55",
+        "078E65",
+        "078EEE",
+        "078EF3"
+      ]
+    },
+    {
+      "base": "Child",
+      "offset": "+$26",
+      "size": 1,
+      "meaning": "Contact damage byte initialized to 8.",
+      "refs": [
+        "078E7A"
+      ]
+    },
+    {
+      "base": "Child",
+      "offset": "+$27",
+      "size": 1,
+      "meaning": "Initial health $7F.",
+      "refs": [
+        "078E72"
+      ]
+    },
+    {
+      "base": "Child",
+      "offset": "+$28",
+      "size": 1,
+      "meaning": "Receiver selector $0D.",
+      "refs": [
+        "078E76"
+      ]
+    },
+    {
+      "base": "Child",
+      "offset": "+$30",
+      "size": 1,
+      "meaning": "Countdown in state 6 unless +$33 has bit 7 set.",
+      "refs": [
+        "078E1C"
+      ]
+    },
+    {
+      "base": "Child",
+      "offset": "+$33",
+      "size": 1,
+      "meaning": "Sign bit forces the state 6 service.",
+      "refs": [
+        "078E18"
+      ]
+    },
+    {
+      "base": "Child",
+      "offset": "+$34",
+      "size": 1,
+      "meaning": "Last script request for this part.",
+      "refs": [
+        "078E4B",
+        "078E5C",
+        "078E6E",
+        "078EAB",
+        "078EC5",
+        "078ED9"
+      ]
+    },
+    {
+      "base": "Child",
+      "offset": "+$3E",
+      "size": 2,
+      "meaning": "Absolute parent slot base, dereferenced without a generation check.",
+      "refs": [
+        "078F04",
+        "078F2F",
+        "059ECC"
+      ]
+    },
+    {
+      "base": "Parent",
+      "offset": "+$34",
+      "size": 1,
+      "meaning": "Retirement control byte, distinct from child request cache.",
+      "refs": [
+        "078F31"
+      ]
+    },
+    {
+      "base": "Parent",
+      "offset": "+$36",
+      "size": 1,
+      "meaning": "Bit 0 inhibits submission during sync.",
+      "refs": [
+        "078F1F"
+      ]
+    },
+    {
+      "base": "Low RAM",
+      "offset": "$0D08",
+      "size": 3,
+      "meaning": "Script requests in order for parts 0, 2, 4.",
+      "refs": [
+        "078EA4",
+        "078EBE",
+        "078ED2",
+        "059BF0",
+        "059BF5",
+        "059BFA"
+      ]
+    },
+    {
+      "base": "Low RAM",
+      "offset": "$0D0B",
+      "size": 3,
+      "meaning": "One status byte per part in the same order.",
+      "refs": [
+        "078EB4",
+        "078ECE",
+        "078EFE",
+        "059BE9"
+      ]
+    },
+    {
+      "base": "Child",
+      "offset": "+$00",
+      "size": 1,
+      "meaning": "Allocation increments the free slot activity byte.",
+      "refs": [
+        "059EAF"
+      ]
+    },
+    {
+      "base": "Child",
+      "offset": "+$0A",
+      "size": 1,
+      "meaning": "Type 3 dispatch ID $44.",
+      "refs": [
+        "059EB4",
+        "80DD20"
+      ]
+    },
+    {
+      "base": "Child",
+      "offset": "+$16",
+      "size": 1,
+      "meaning": "Parent selector copied on allocation.",
+      "refs": [
+        "059EB9"
+      ]
+    },
+    {
+      "base": "Child",
+      "offset": "+$18",
+      "size": 1,
+      "meaning": "Zeroed once on allocation.",
+      "refs": [
+        "059EBC"
+      ]
+    },
+    {
+      "base": "Parent",
+      "offset": "+$02",
+      "size": 1,
+      "meaning": "Initialization offset 4 advances to 6 after allocation attempts.",
+      "refs": [
+        "059937",
+        "059A39"
+      ]
+    },
+    {
+      "base": "Parent",
+      "offset": "+$3B",
+      "size": 1,
+      "meaning": "Predecessor phase $0E converts $5E to $5F.",
+      "refs": [
+        "059726",
+        "0597F1"
+      ]
+    }
+  ],
+  "pointers": [
+    {
+      "at": "80FAB7",
+      "width": 2,
+      "bank": "80",
+      "target": "80FC5B",
+      "use": "80DD24",
+      "meaning": "Type 3 ID $44."
+    },
+    {
+      "at": "80FC5C",
+      "width": 3,
+      "bank": "07",
+      "target": "078E07",
+      "use": "80FC5B",
+      "meaning": "Linked child."
+    },
+    {
+      "at": "078E0C",
+      "width": 2,
+      "bank": "07",
+      "target": "078E33",
+      "use": "078E09",
+      "meaning": "State 0 initialization."
+    },
+    {
+      "at": "078E0E",
+      "width": 2,
+      "bank": "07",
+      "target": "078E8A",
+      "use": "078E09",
+      "meaning": "State 2 active."
+    },
+    {
+      "at": "078E10",
+      "width": 2,
+      "bank": "07",
+      "target": "078F2D",
+      "use": "078E09",
+      "meaning": "State 4 retirement."
+    },
+    {
+      "at": "078E12",
+      "width": 2,
+      "bank": "07",
+      "target": "078E18",
+      "use": "078E09",
+      "meaning": "State 6 countdown."
+    },
+    {
+      "at": "078E14",
+      "width": 2,
+      "bank": "07",
+      "target": "078E26",
+      "use": "078E09",
+      "meaning": "State 8 resume."
+    },
+    {
+      "at": "078E16",
+      "width": 2,
+      "bank": "07",
+      "target": "078E2C",
+      "use": "078E09",
+      "meaning": "State $0A response."
+    },
+    {
+      "at": "078E38",
+      "width": 2,
+      "bank": "07",
+      "target": "078E3E",
+      "use": "078E35",
+      "meaning": "Part 0 initialization."
+    },
+    {
+      "at": "078E3A",
+      "width": 2,
+      "bank": "07",
+      "target": "078E4F",
+      "use": "078E35",
+      "meaning": "Part 2 initialization."
+    },
+    {
+      "at": "078E3C",
+      "width": 2,
+      "bank": "07",
+      "target": "078E60",
+      "use": "078E35",
+      "meaning": "Part 4 initialization."
+    },
+    {
+      "at": "078E9E",
+      "width": 2,
+      "bank": "07",
+      "target": "078EA4",
+      "use": "078E8F",
+      "meaning": "Part 0 update."
+    },
+    {
+      "at": "078EA0",
+      "width": 2,
+      "bank": "07",
+      "target": "078EB8",
+      "use": "078E8F",
+      "meaning": "Part 2 update."
+    },
+    {
+      "at": "078EA2",
+      "width": 2,
+      "bank": "07",
+      "target": "078ED2",
+      "use": "078E8F",
+      "meaning": "Part 4 update."
+    },
+    {
+      "at": "06EA35",
+      "width": 2,
+      "bank": "06",
+      "target": "06EA41",
+      "use": "078EEB",
+      "meaning": "Default descriptor. High byte read at $078EF0."
+    },
+    {
+      "at": "06EA37",
+      "width": 2,
+      "bank": "06",
+      "target": "06EA45",
+      "use": "078EEB",
+      "meaning": "Descriptor for commands 2 to 4."
+    },
+    {
+      "at": "80FAED",
+      "width": 2,
+      "bank": "80",
+      "target": "80FCE2",
+      "use": "80DD24",
+      "meaning": "Type 3 parent $5F."
+    },
+    {
+      "at": "80FCE3",
+      "width": 3,
+      "bank": "05",
+      "target": "059904",
+      "use": "80FCE2",
+      "meaning": "Parent entry."
+    },
+    {
+      "at": "059909",
+      "width": 2,
+      "bank": "05",
+      "target": "059937",
+      "use": "059906",
+      "meaning": "Parent state zero."
+    },
+    {
+      "at": "059940",
+      "width": 2,
+      "bank": "05",
+      "target": "0599C6",
+      "use": "059939",
+      "meaning": "Parent setup stage 4."
+    },
+    {
+      "at": "059A29",
+      "width": 2,
+      "bank": "05",
+      "target": "059E78",
+      "use": "059A28",
+      "meaning": "Request part 4."
+    },
+    {
+      "at": "059A2C",
+      "width": 2,
+      "bank": "05",
+      "target": "059E8A",
+      "use": "059A2B",
+      "meaning": "Request part 0."
+    },
+    {
+      "at": "059A2F",
+      "width": 2,
+      "bank": "05",
+      "target": "059E9A",
+      "use": "059A2E",
+      "meaning": "Request part 2."
+    },
+    {
+      "at": "059E81",
+      "width": 2,
+      "bank": "05",
+      "target": "059EAD",
+      "use": "059E80",
+      "meaning": "Shared constructor."
+    },
+    {
+      "at": "0593A7",
+      "width": 2,
+      "bank": "05",
+      "target": "059726",
+      "use": "0593A0",
+      "meaning": "Sigma state 4."
+    },
+    {
+      "at": "059739",
+      "width": 2,
+      "bank": "05",
+      "target": "0597EF",
+      "use": "059728",
+      "meaning": "Phase $0E."
+    },
+    {
+      "at": "059BC3",
+      "width": 2,
+      "bank": "05",
+      "target": "059BE9",
+      "use": "059BBE",
+      "meaning": "Feedback gate."
+    }
+  ],
+  "id": "x3-actor-44",
+  "game": "X3"
+}

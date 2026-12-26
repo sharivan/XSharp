@@ -1,0 +1,2362 @@
+{
+  "id": "x3-shared-00a52b",
+  "game": "X3",
+  "blocks": [
+    {
+      "at": "008036",
+      "m": 8,
+      "x": 8,
+      "role": "Establish the data bank used by the common path.",
+      "notes": {
+        "008036": "Set byte widths.",
+        "008038": "Push bank six.",
+        "00803B": "Install DBR $06. JSR and JMP still use the current program bank."
+      },
+      "count": 4
+    },
+    {
+      "at": "00A52B",
+      "m": 8,
+      "x": 8,
+      "role": "Scene reset in execution order, including its two explicit scheduler boundaries.",
+      "notes": {
+        "00A52B": "Force first index zero. No caller selector is consumed.",
+        "00A52D": "Run the first bounded VRAM initialization pass.",
+        "00A530": "Select the adjacent address byte.",
+        "00A532": "Repeat with the second base.",
+        "00A535": "Initialize display registers and corresponding work bytes.",
+        "00A538": "Clear the contiguous scene area while preserving the data bank.",
+        "00A53B": "Clear seven channel heads and disable HDMA.",
+        "00A53E": "Reset the output buffers and yield once before the remaining setup.",
+        "00A541": "Supply control argument $12.",
+        "00A543": "Send the control request in bank one.",
+        "00A547": "Use byte offset $20 in the common transfer directory.",
+        "00A549": "Queue the selected records and wait for helper work as needed.",
+        "00A54C": "Yield without pushing another return address. The scheduler RTS resumes the JSR caller of $A52B."
+      },
+      "count": 13
+    },
+    {
+      "at": "0087D7",
+      "m": 8,
+      "x": 8,
+      "role": "Each invocation initializes 256 consecutive VRAM words while display output is blanked.",
+      "notes": {
+        "0087D7": "Restrict $4200 to the saved low bit.",
+        "0087DB": "Disable HDMA before writing.",
+        "0087DE": "Enter forced blank and update the display shadow.",
+        "0087E4": "Select word-address increment after the high-byte write.",
+        "0087E7": "Clear the low VRAM address byte.",
+        "0087EA": "DBR $06 gives $10 for X zero and $00 for X one. The bases are $1000 and $0000 in words.",
+        "0087ED": "Set the high address byte.",
+        "0087F2": "Preserve one of sixteen outer counter values.",
+        "0087F3": "Use direct-page scratch for the bit tests.",
+        "0087F5": "Run two groups per counter value.",
+        "0087F9": "Shift the next bit into carry.",
+        "008801": "Shift the second bit for this group.",
+        "008807": "Eight iterations per group, including zero.",
+        "008809": "Widen only A for the paired port write.",
+        "00880B": "Write a word through $2118 and $2119.",
+        "00880F": "Repeat until byte X underflows from zero.",
+        "008814": "Repeat for the other group.",
+        "00881A": "Unsigned carry clear repeats only for counts below sixteen.",
+        "00881C": "Clear the absolute brightness shadow.",
+        "00881F": "Reload $4200 from the shadow with bit seven set."
+      },
+      "count": 37
+    },
+    {
+      "at": "04DA74",
+      "m": 8,
+      "x": 8,
+      "role": "Gate interrupts during each initialization pass.",
+      "notes": {
+        "04DA77": "Keep only bit zero of $00C3.",
+        "04DA79": "Write the masked byte to $4200."
+      },
+      "count": 4
+    },
+    {
+      "at": "04DA51",
+      "m": 8,
+      "x": 8,
+      "role": "Acknowledge the status flag and set forced blank.",
+      "notes": {
+        "04DA54": "Skip the second status read if the high bit is clear.",
+        "04DA5C": "Set the top bit of the display shadow.",
+        "04DA5E": "Write the result to the display register.",
+        "04DA61": "Keep the shadow in sync for now."
+      },
+      "count": 8
+    },
+    {
+      "at": "04DA6B",
+      "m": 8,
+      "x": 8,
+      "role": "Re-enable the high interrupt control bit.",
+      "notes": {
+        "04DA6E": "OR the saved byte with $80.",
+        "04DA70": "Write this value to hardware. The shadow itself is unchanged."
+      },
+      "count": 4
+    },
+    {
+      "at": "0085C5",
+      "m": 8,
+      "x": 8,
+      "role": "Set fixed display defaults, clearing twelve direct-page bytes and multiple absolute shadows.",
+      "notes": {
+        "0085C7": "Set $2105 to nine.",
+        "0085CA": "Clear $2106.",
+        "0085CD": "Switch to word stores.",
+        "0085CF": "Six word clears span D+$B5 through D+$C0 inclusive.",
+        "0085DB": "Switch back to byte stores.",
+        "0085DD": "Reset the two window controls and their shadows.",
+        "0085E9": "Clear D+$C2. This operand is distinct from the absolute clear at $8616.",
+        "0085EE": "Clear the main window mask shadow.",
+        "0085F4": "Clear the sub window mask shadow.",
+        "0085FF": "Write $E0 to fixed color control.",
+        "008602": "Mirror this value across $00CB through $00CD.",
+        "00860D": "Set the main-screen mask to $17.",
+        "008610": "Save the main-screen mask.",
+        "008613": "Clear the sub-screen output mask.",
+        "00861B": "Install $0A at $00CE."
+      },
+      "count": 35
+    },
+    {
+      "at": "008841",
+      "m": 8,
+      "x": 8,
+      "role": "Clear scene memory independently of the incoming direct page.",
+      "notes": {
+        "008841": "Save DBR.",
+        "008842": "Save the incoming widths.",
+        "008848": "Install DBR zero through the byte stack.",
+        "008849": "Widen A and both indices.",
+        "00884B": "The first word begins at $09D8.",
+        "00884E": "Count $0ACF words, or $159E bytes.",
+        "008851": "The absolute indexed store ignores D. The last write begins at $1F74.",
+        "008854": "Step X twice per word.",
+        "008857": "Repeat until Y reaches zero.",
+        "008859": "Restore incoming widths. In byte mode this truncates X to $76."
+      },
+      "count": 15
+    },
+    {
+      "at": "00885A",
+      "m": 8,
+      "x": 8,
+      "role": "Restore data bank after the word sweep.",
+      "notes": {
+        "00885A": "Recover the caller bank before subsequent absolute accesses.",
+        "00885B": "No direct-page restoration is needed because this sweep never changed D."
+      },
+      "count": 2
+    },
+    {
+      "at": "008824",
+      "m": 8,
+      "x": 8,
+      "role": "Clear the heads of seven seven-byte descriptors.",
+      "notes": {
+        "008824": "The writes are byte-wide and spaced by seven. Intervening bytes are untouched here.",
+        "008836": "Last head at $08FB.",
+        "008839": "Disable HDMA again."
+      },
+      "count": 9
+    },
+    {
+      "at": "0086F5",
+      "m": 8,
+      "x": 8,
+      "role": "Initialize the output work areas and suspend the current task.",
+      "notes": {
+        "0086F5": "Initialize the buffers and two direct-page counters.",
+        "0086FA": "Set the low three bits without replacing the other bits.",
+        "0086FC": "Tail-call the scheduler. The resumed RTS returns to $A541."
+      },
+      "count": 4
+    },
+    {
+      "at": "008703",
+      "m": 8,
+      "x": 8,
+      "role": "Two parallel 64-record ranges and a 32-byte auxiliary area.",
+      "notes": {
+        "008703": "Byte X starts at zero.",
+        "008707": "Write $E0 to one byte of each four-byte record.",
+        "00870A": "Apply the same operation one page higher.",
+        "00870D": "Subtract four using four byte decrements. The first step wraps from zero to $FC.",
+        "008711": "Stop after processing indices zero and $FC down through four.",
+        "008715": "Clear $6200 through $621F in reverse.",
+        "00871B": "Clear D+$E4 and D+$E6."
+      },
+      "count": 16
+    },
+    {
+      "at": "008162",
+      "m": 8,
+      "x": 8,
+      "role": "Save the scheduler continuation. This path accepts M8 or M16 with byte indices.",
+      "notes": {
+        "008162": "Push X and Y before saving P.",
+        "008164": "Preserve the incoming flags, including carry.",
+        "008165": "Build a word regardless of caller A width.",
+        "008167": "Force byte indexing.",
+        "008169": "Low byte two marks waiting, high byte one supplies the countdown.",
+        "00816C": "Use the common save sequence."
+      },
+      "count": 7
+    },
+    {
+      "at": "008178",
+      "m": 16,
+      "x": 8,
+      "role": "Save the waiting state and stack pointer, then continue with another slot.",
+      "notes": {
+        "008178": "Read the current byte displacement from D+$A0.",
+        "00817A": "Write status and countdown in one word.",
+        "00817C": "Copy the stack pointer after the index and status pushes.",
+        "00817D": "Save the stack address in this descriptor.",
+        "00817F": "Force byte mode for the scan.",
+        "008181": "Continue with the following task. There is no immediate RTS."
+      },
+      "count": 6
+    },
+    {
+      "at": "0080FB",
+      "m": 8,
+      "x": 8,
+      "role": "At the next scheduler pass, normal waiting slots use a predecrement countdown.",
+      "notes": {
+        "0080FD": "Load a separate scheduler stack top.",
+        "008103": "Poll the absolute pending byte.",
+        "008108": "Count the pass.",
+        "00810D": "Read each slot status from the current direct page.",
+        "008111": "Status one starts fresh.",
+        "008115": "Skip statuses other than two here.",
+        "008117": "Decrement the byte countdown.",
+        "008119": "Resume on zero.",
+        "00811D": "Slots are $10 bytes apart.",
+        "008122": "Offset $60 uses a separate test.",
+        "00812B": "Return to the pass boundary when the scan is exhausted."
+      },
+      "count": 25
+    },
+    {
+      "at": "00812E",
+      "m": 8,
+      "x": 8,
+      "role": "Different resume rule for the final scheduler slot.",
+      "notes": {
+        "00812E": "Acknowledge the pending byte.",
+        "008135": "State one starts a task.",
+        "008137": "A larger state resumes without decrementing a countdown.",
+        "008139": "Zero returns to the next pass."
+      },
+      "count": 6
+    },
+    {
+      "at": "00813C",
+      "m": 8,
+      "x": 8,
+      "role": "Start a task from its initial stack top.",
+      "notes": {
+        "00813C": "Set the current displacement.",
+        "008140": "Mark state three.",
+        "008142": "Assemble the initial stack word from its two bytes.",
+        "008147": "Install this stack.",
+        "008148": "Jump through the program-bank word at $0032 plus X. Its table coincides with D+$32 only for D zero."
+      },
+      "count": 8
+    },
+    {
+      "at": "00814B",
+      "m": 8,
+      "x": 8,
+      "role": "Resume through the saved status and task stack.",
+      "notes": {
+        "00814B": "Restore the slot displacement.",
+        "00814F": "Mark state three before the continuation.",
+        "008153": "Read the saved stack pointer into A.",
+        "008155": "Resume on that stack.",
+        "008156": "PLP restores M, X and carry. The accumulator was not saved."
+      },
+      "count": 7
+    },
+    {
+      "at": "008157",
+      "m": 8,
+      "x": 8,
+      "role": "Restore byte indices on this path.",
+      "notes": {
+        "008157": "Pull Y and X, replacing N and Z.",
+        "008159": "Return to the continuation that was pending at the yield."
+      },
+      "count": 3
+    },
+    {
+      "at": "00B47A",
+      "m": 8,
+      "x": 8,
+      "role": "Decode the transfer list. For Y=$20 the selected program consists of one group and one queue record.",
+      "notes": {
+        "00B47A": "Word A with byte X and Y.",
+        "00B47C": "Clear the current output offset.",
+        "00B47E": "With DBR six, Y=$20 addresses the word at $06:F3E3.",
+        "00B481": "Save $F505 as a direct-page pointer for this selector.",
+        "00B485": "Start at the current queue displacement.",
+        "00B487": "Read the group header through the data bank.",
+        "00B48A": "Retain the low byte.",
+        "00B490": "End on $FF. This comparison sets carry for the normal return.",
+        "00B494": "The first group on this route uses selector $0F.",
+        "00B498": "Set up the helper slot.",
+        "00B49B": "Yield at least once with word A, preserving byte X and Y.",
+        "00B49E": "Check both bytes of D+$F5 after resumption.",
+        "00B4A0": "Repeat until that word is zero.",
+        "00B4A2": "Save the one-byte queue cursor before widening X.",
+        "00B4AA": "Double the selector as a word.",
+        "00B4AC": "Read the table word at $7F8000 plus twice the selector.",
+        "00B4B2": "Preserve this word at D+$F9.",
+        "00B4B6": "Restore the byte queue cursor.",
+        "00B4B7": "Zero the local displacement on entry to the record.",
+        "00B4BD": "Write the transfer count to queue offset three.",
+        "00B4C6": "Keep the flagged destination word for the loop test.",
+        "00B4C8": "Mask off the high flag before storing the destination.",
+        "00B4D7": "Store the source offset with bank supplied separately.",
+        "00B4DF": "Update the local displacement. The nonterminal branch goes back to the clear at $B4B7.",
+        "00B4E5": "Set the source bank to $7F.",
+        "00B4EA": "Write command $80.",
+        "00B4EF": "Advance the byte cursor by eight without a capacity check here.",
+        "00B4F6": "A clear high bit reads another record.",
+        "00B4F8": "A set high bit returns to the next group header."
+      },
+      "count": 64
+    },
+    {
+      "at": "00B4FA",
+      "m": 16,
+      "x": 8,
+      "role": "Finish the transfer program with byte widths.",
+      "notes": {
+        "00B4FA": "Narrow A without changing carry.",
+        "00B4FC": "Publish the updated byte cursor.",
+        "00B4FE": "The sentinel path retains carry set. The scheduler saves this carry on the final yield."
+      },
+      "count": 3
+    },
+    {
+      "at": "00B711",
+      "m": 16,
+      "x": 8,
+      "role": "Prepare the worker using direct page zero temporarily.",
+      "notes": {
+        "00B711": "Preserve the byte indices and status.",
+        "00B714": "Preserve D.",
+        "00B71C": "Use D zero for worker setup.",
+        "00B71D": "Place the worker entry address in word A.",
+        "00B720": "Choose the final task at displacement $60.",
+        "00B722": "Install the descriptor.",
+        "00B729": "Set only the low byte at $00F5.",
+        "00B72B": "Restore the incoming D before the waiting loop.",
+        "00B72C": "Restore M16 and X8 on this call."
+      },
+      "count": 16
+    },
+    {
+      "at": "00B72D",
+      "m": 16,
+      "x": 8,
+      "role": "Return to the transfer wait.",
+      "notes": {
+        "00B72D": "Restore byte Y, then byte X."
+      },
+      "count": 3
+    },
+    {
+      "at": "0081A3",
+      "m": 16,
+      "x": 8,
+      "role": "Install a word entry pointer and state for a new task.",
+      "notes": {
+        "0081A6": "Write the entry at descriptor offset two.",
+        "0081AB": "Write status one and counter one.",
+        "0081AD": "Restore the supplied widths."
+      },
+      "count": 6
+    },
+    {
+      "at": "0081AE",
+      "m": 16,
+      "x": 8,
+      "role": "Return to the worker installer.",
+      "notes": {
+        "0081AE": "Return to $B725 on this path."
+      },
+      "count": 1
+    },
+    {
+      "at": "00B730",
+      "m": 8,
+      "x": 8,
+      "role": "Worker entry establishes D zero and publishes an output-table offset.",
+      "notes": {
+        "00B730": "Widen both register groups.",
+        "00B735": "Force the global direct page.",
+        "00B738": "Mask the low selector byte.",
+        "00B73E": "First index equals twice the selector.",
+        "00B740": "The full word at $98 is added when constructing the second index.",
+        "00B745": "Publish the word at D+$F9 in the table used by $B4AC."
+      },
+      "count": 14
+    },
+    {
+      "at": "00A54F",
+      "m": 8,
+      "x": 8,
+      "role": "Separate stage-loading continuation used after several scene resets.",
+      "notes": {
+        "00A54F": "Prepare the stage systems.",
+        "00A552": "Enter the stage and checkpoint loader with the caller-selected pair.",
+        "00A557": "Set the two adjacent control bytes to four.",
+        "00A55D": "Yield before adjusting the camera.",
+        "00A565": "Save the prior camera Y word.",
+        "00A56B": "Move camera Y up $100.",
+        "00A572": "Store the additional $20 margin.",
+        "00A577": "Return to the route that requested the load."
+      },
+      "count": 17
+    },
+    {
+      "at": "009140",
+      "m": 8,
+      "x": 8,
+      "role": "Stage zero checkpoint five is selected only after the reset.",
+      "notes": {
+        "009142": "Set route step two.",
+        "009144": "Clear the nested step.",
+        "009146": "Reset before writing either selector.",
+        "009149": "Select stage zero.",
+        "00914C": "Clear the equipment byte for this route.",
+        "009151": "Choose checkpoint five.",
+        "009154": "Call the loader continuation with the new pair."
+      },
+      "count": 9
+    },
+    {
+      "at": "0091DB",
+      "m": 8,
+      "x": 8,
+      "role": "The next route chooses stage zero checkpoint six.",
+      "notes": {
+        "0091DB": "Increase the route step by two.",
+        "0091DF": "Clear its nested step.",
+        "0091E1": "Reset with the previous pair still present.",
+        "0091E4": "Select stage zero.",
+        "0091E7": "Clear the same equipment byte.",
+        "0091EC": "Set checkpoint six.",
+        "0091EF": "Tail-call the separate loader."
+      },
+      "count": 9
+    },
+    {
+      "at": "009303",
+      "m": 8,
+      "x": 8,
+      "role": "Another script uses the common reset and then queues two more programs.",
+      "notes": {
+        "009303": "Advance the step by two.",
+        "009307": "Call the scene reset.",
+        "00930C": "Queue offset $B8.",
+        "00930F": "Yield after that list.",
+        "009314": "Queue offset $B4.",
+        "009317": "Yield again."
+      },
+      "count": 9
+    },
+    {
+      "at": "0093A9",
+      "m": 8,
+      "x": 8,
+      "role": "A separate route overwrites some defaults after the reset.",
+      "notes": {
+        "0093A9": "Advance the step by two.",
+        "0093AD": "Call the common reset.",
+        "0093B2": "Set checkpoint one.",
+        "0093B7": "Replace the default $17 main-screen shadow with $14.",
+        "0093BA": "Clear the sub-screen shadow."
+      },
+      "count": 8
+    },
+    {
+      "at": "009DB2",
+      "m": 8,
+      "x": 8,
+      "role": "Countdown early return.",
+      "notes": {
+        "009DB2": "The nonzero branch at $9DB5 returns here."
+      },
+      "count": 1
+    },
+    {
+      "at": "009DB3",
+      "m": 8,
+      "x": 8,
+      "role": "Stage completion runs the common reset twice even when the intermediate sequence is skipped.",
+      "notes": {
+        "009DB5": "Return until the byte countdown reaches zero.",
+        "009DBD": "Reload the delay with sixty.",
+        "009DBF": "Run the transition to blank.",
+        "009DC5": "First reset after clearing $09D1.",
+        "009DCB": "A nonzero bypass flag skips the intermediate routine only.",
+        "009DD0": "Stage zero also skips that routine only.",
+        "009DD2": "Execute the intermediate route when both tests permit it.",
+        "009DD5": "Reset again on every incoming branch.",
+        "009DDB": "Compare the retained progression byte with five.",
+        "009DDD": "Other values continue to the ownership check.",
+        "009DDF": "Route progression five to the mode change."
+      },
+      "count": 19
+    },
+    {
+      "at": "009DE2",
+      "m": 8,
+      "x": 8,
+      "role": "Progression other than five follows the ownership path.",
+      "notes": {
+        "009DE2": "Query the stage ownership state.",
+        "009DE5": "Save the helper result in Y."
+      },
+      "count": 2
+    },
+    {
+      "at": "00A5C5",
+      "m": 8,
+      "x": 8,
+      "role": "Optional sequence between the two calls installs another direct page.",
+      "notes": {
+        "00A5CB": "Use the first actor record at $0D18.",
+        "00A5CE": "Zero dispatches without the input override.",
+        "00A5D2": "Step $0E also skips that override.",
+        "00A5DD": "The masked input can replace the step by $10.",
+        "00A5E1": "Call a routine using the even byte displacement in +$01."
+      },
+      "count": 14
+    },
+    {
+      "at": "00A5E4",
+      "m": 8,
+      "x": 8,
+      "role": "While the completion byte remains zero, run the scene updates then retry.",
+      "notes": {
+        "00A5E8": "Nonzero +$34 ends this sequence.",
+        "00A5EA": "Scan player weapon records.",
+        "00A5ED": "Scan small effect records.",
+        "00A5F0": "Run the next entity pool.",
+        "00A5F3": "Run the next short-record pool.",
+        "00A5FC": "Reset D to zero.",
+        "00A5FD": "Finish the common update.",
+        "00A600": "Run the sequence helper.",
+        "00A603": "Repeat the temporary scene."
+      },
+      "count": 13
+    },
+    {
+      "at": "00A605",
+      "m": 8,
+      "x": 8,
+      "role": "Restore D before the second common reset.",
+      "notes": {
+        "00A608": "Install D zero on exit.",
+        "00A609": "Return to the unconditional reset at $9DD5."
+      },
+      "count": 3
+    },
+    {
+      "at": "009E36",
+      "m": 8,
+      "x": 8,
+      "role": "Progression five enters the alternate path.",
+      "notes": {
+        "009E38": "Set mode six.",
+        "009E3A": "Reset the subordinate state bytes through $D5.",
+        "009E44": "Set the route flag to one."
+      },
+      "count": 9
+    },
+    {
+      "at": "009E48",
+      "m": 8,
+      "x": 8,
+      "role": "An additional caller changes progression only after the reset.",
+      "notes": {
+        "009E48": "Reset the scene.",
+        "009E4B": "Clear progression.",
+        "009E4E": "Clear the route flag.",
+        "009E53": "Set step ten.",
+        "009E57": "Set delay $B4."
+      },
+      "count": 7
+    },
+    {
+      "at": "009EDE",
+      "m": 8,
+      "x": 8,
+      "role": "A negative $1F36 enters the intervening screen after reset.",
+      "notes": {
+        "009EE1": "Nonnegative bypasses this route.",
+        "009EE5": "Queue a control request with Y two.",
+        "009EE8": "Complete the transition to blank.",
+        "009EEE": "Reset before the intervening screen.",
+        "009EF1": "Call its direct-page dispatcher.",
+        "009EF4": "Clear the mode bytes on return."
+      },
+      "count": 11
+    },
+    {
+      "at": "009F1A",
+      "m": 8,
+      "x": 8,
+      "role": "Skip path from $9EE1.",
+      "notes": {
+        "009F1A": "Return without resetting."
+      },
+      "count": 1
+    },
+    {
+      "at": "009F02",
+      "m": 8,
+      "x": 8,
+      "role": "Select stage $03 checkpoint $04 before scene reset.",
+      "notes": {
+        "009F02": "Set the stage before the reset.",
+        "009F09": "Store checkpoint $04.",
+        "009F0C": "Clear work records without disturbing this pair.",
+        "009F11": "Queue the extra program at offset $0A.",
+        "009F14": "Yield after queuing.",
+        "009F17": "Tail-call the stage loader with the retained selectors."
+      },
+      "count": 9
+    },
+    {
+      "at": "00A578",
+      "m": 8,
+      "x": 8,
+      "role": "Select stage $00 checkpoint $03 before scene reset.",
+      "notes": {
+        "00A578": "Set the stage before the reset.",
+        "00A57D": "Store checkpoint $03.",
+        "00A580": "Clear work records without disturbing this pair.",
+        "00A585": "Queue the extra program at offset $0A.",
+        "00A588": "Yield after queuing.",
+        "00A58B": "Tail-call the stage loader with the retained selectors."
+      },
+      "count": 8
+    },
+    {
+      "at": "00A58E",
+      "m": 8,
+      "x": 8,
+      "role": "Select stage $0C checkpoint $07 before scene reset.",
+      "notes": {
+        "00A58E": "Set the stage before the reset.",
+        "00A595": "Store checkpoint $07.",
+        "00A598": "Clear work records without disturbing this pair.",
+        "00A59D": "Queue the extra program at offset $0A.",
+        "00A5A0": "Yield after queuing.",
+        "00A5A3": "Tail-call the stage loader with the retained selectors."
+      },
+      "count": 9
+    },
+    {
+      "at": "00AB85",
+      "m": 8,
+      "x": 8,
+      "role": "Select the branch containing three further reset sites.",
+      "notes": {
+        "00AB85": "Establish byte mode explicitly.",
+        "00AB89": "Dispatch by the byte offset at D+$D2."
+      },
+      "count": 3
+    },
+    {
+      "at": "00AB90",
+      "m": 8,
+      "x": 8,
+      "role": "First branch dispatch.",
+      "notes": {
+        "00AB92": "Step zero selects $AB9B."
+      },
+      "count": 2
+    },
+    {
+      "at": "00AB9B",
+      "m": 8,
+      "x": 8,
+      "role": "First stage zero checkpoint four route, followed by three distinct program loads.",
+      "notes": {
+        "00AB9B": "Reset first.",
+        "00AB9E": "Set stage zero.",
+        "00ABA3": "Set checkpoint four.",
+        "00ABA8": "Queue program $BE.",
+        "00ABAB": "Yield.",
+        "00ABB0": "Queue program $BA.",
+        "00ABB3": "Yield.",
+        "00ABB8": "Queue program $BC.",
+        "00ABBB": "Yield.",
+        "00ABC6": "Clear progression.",
+        "00ABCB": "Issue the $AC control request.",
+        "00ABD1": "Issue the $0E control request.",
+        "00ABD5": "Advance the step by two.",
+        "00ABD9": "Clear its nested step.",
+        "00ABDB": "Suspend before continuing the route."
+      },
+      "count": 25
+    },
+    {
+      "at": "00ADA7",
+      "m": 8,
+      "x": 8,
+      "role": "Second branch dispatch.",
+      "notes": {
+        "00ADA9": "The first and last targets contain reset routes."
+      },
+      "count": 2
+    },
+    {
+      "at": "00ADB2",
+      "m": 8,
+      "x": 8,
+      "role": "Run the second initialization only when its nested step is zero.",
+      "notes": {
+        "00ADB4": "A zero byte enters the reset.",
+        "00ADB6": "Other values jump past this initialization."
+      },
+      "count": 3
+    },
+    {
+      "at": "00ADB9",
+      "m": 8,
+      "x": 8,
+      "role": "Second stage zero checkpoint four route.",
+      "notes": {
+        "00ADB9": "Reset before setting selectors.",
+        "00ADBC": "Select stage zero.",
+        "00ADC1": "Select checkpoint four.",
+        "00ADC6": "Queue offset four.",
+        "00ADC9": "Synchronize the task.",
+        "00ADCC": "Enter the next setup routine.",
+        "00ADCF": "Clear progression.",
+        "00ADD4": "Issue a separate control request.",
+        "00ADD8": "Increment the nested step to prevent repeating the reset.",
+        "00ADDC": "Set the route flag to two.",
+        "00ADDF": "Yield after the change."
+      },
+      "count": 15
+    },
+    {
+      "at": "00B071",
+      "m": 8,
+      "x": 8,
+      "role": "Late script branch.",
+      "notes": {
+        "00B073": "Dispatch on the nested step."
+      },
+      "count": 2
+    },
+    {
+      "at": "00B07C",
+      "m": 8,
+      "x": 8,
+      "role": "Late script step zero resets before changing the control bytes.",
+      "notes": {
+        "00B07C": "Reset the scene.",
+        "00B081": "Set $1F22 and $1F23 to four.",
+        "00B089": "Set $1F21 to six.",
+        "00B08E": "Queue program $2C.",
+        "00B091": "Suspend."
+      },
+      "count": 9
+    },
+    {
+      "at": "00BF17",
+      "m": 8,
+      "x": 8,
+      "role": "Additional route explicitly switches D to zero before invoking the reset.",
+      "notes": {
+        "00BF19": "Increment $0D58 before the clear range overwrites that address.",
+        "00BF1C": "Save incoming D.",
+        "00BF20": "Install direct page zero.",
+        "00BF21": "Invoke the reset with global direct-page addresses.",
+        "00BF26": "Reinitialize three adjacent bytes inside the cleared area.",
+        "00BF2F": "Write four into the cleared player record."
+      },
+      "count": 11
+    },
+    {
+      "at": "00ED42",
+      "m": 8,
+      "x": 8,
+      "role": "One screen dispatcher enters with the screen record as D.",
+      "notes": {
+        "00ED44": "Both register groups have byte width.",
+        "00ED49": "Set D to $1E58.",
+        "00ED4C": "Index the handler table by the record state."
+      },
+      "count": 7
+    },
+    {
+      "at": "00EE9C",
+      "m": 8,
+      "x": 8,
+      "role": "First screen dismissal temporarily swaps D for the transition, then calls reset after restoring it.",
+      "notes": {
+        "00EE9E": "Issue a request with parameter four.",
+        "00EEA1": "Save the screen base.",
+        "00EEA5": "Use D zero for the transition.",
+        "00EEA6": "Run the transition helper.",
+        "00EEAB": "Set the three low bits at absolute $00A3.",
+        "00EEAE": "Yield while D is zero.",
+        "00EEB1": "Restore the screen base.",
+        "00EEB2": "Call the reset with D=$1E58 on this dispatch path.",
+        "00EEB7": "The continuation clears $7F:CFE0 if this call returns."
+      },
+      "count": 14
+    },
+    {
+      "at": "00EEEE",
+      "m": 8,
+      "x": 8,
+      "role": "The second screen dispatcher saves status and direct page.",
+      "notes": {
+        "00EEF0": "Establish byte mode.",
+        "00EEF5": "Set D to $1E58.",
+        "00EEF8": "State six selects the dismissal at $EFA7."
+      },
+      "count": 7
+    },
+    {
+      "at": "00EEFB",
+      "m": 8,
+      "x": 8,
+      "role": "Test the active byte after the selected screen step returns.",
+      "notes": {
+        "00EEFD": "Zero branches to finalization.",
+        "00EF02": "Use direct page zero for the updates.",
+        "00EF03": "Update the first screen component.",
+        "00EF07": "Update the second component.",
+        "00EF0A": "Run the common update.",
+        "00EF0D": "Yield before looping.",
+        "00EF10": "Reinstall the screen direct page."
+      },
+      "count": 9
+    },
+    {
+      "at": "00EF12",
+      "m": 8,
+      "x": 8,
+      "role": "Screen exit after a cleared activity byte.",
+      "notes": {
+        "00EF15": "Install D zero.",
+        "00EF16": "Run the common finalizer.",
+        "00EF19": "Yield once.",
+        "00EF1C": "Restore the outer direct page.",
+        "00EF1D": "Restore original widths."
+      },
+      "count": 6
+    },
+    {
+      "at": "00EF1E",
+      "m": 8,
+      "x": 8,
+      "role": "Return to the route caller.",
+      "notes": {
+        "00EF1E": "The route at $9EF1 next clears the mode bytes."
+      },
+      "count": 1
+    },
+    {
+      "at": "00EF94",
+      "m": 8,
+      "x": 8,
+      "role": "Accept either of two input masks to select dismissal.",
+      "notes": {
+        "00EF99": "A nonzero $D0 mask selects dismissal.",
+        "00EFA0": "If neither mask matches, keep waiting.",
+        "00EFA4": "Set the state byte to six for the next iteration."
+      },
+      "count": 9
+    },
+    {
+      "at": "00EFA7",
+      "m": 8,
+      "x": 8,
+      "role": "Second dismissal restores D before clearing the record and invoking reset.",
+      "notes": {
+        "00EFA9": "Submit the control request with Y four.",
+        "00EFAC": "Save D after the request helper.",
+        "00EFB0": "Use direct page zero for the transition.",
+        "00EFB1": "Complete the transition.",
+        "00EFB6": "Set the low three bits of absolute $00A3.",
+        "00EFB9": "Yield with D zero.",
+        "00EFBC": "Recover the screen base from the stack.",
+        "00EFBD": "Clear the active byte and three state bytes.",
+        "00EFC5": "Invoke reset after restoring D=$1E58. The reset itself contains no initial TCD or PLD.",
+        "00EFC8": "Return to the activity test if the scheduler resumes this continuation."
+      },
+      "count": 16
+    },
+    {
+      "at": "008561",
+      "m": 8,
+      "x": 8,
+      "role": "Screen request entry keeps D unchanged.",
+      "notes": {
+        "008561": "Narrow both register groups.",
+        "008565": "Branch to the shared command writer."
+      },
+      "count": 3
+    },
+    {
+      "at": "00857D",
+      "m": 8,
+      "x": 8,
+      "role": "The request uses absolute operands throughout and leaves D alone.",
+      "notes": {
+        "00857D": "Read the byte cursor.",
+        "008580": "Store the request byte.",
+        "008584": "Store the supplied parameter.",
+        "00858A": "Keep the even low five-bit displacement.",
+        "00858C": "Save the next cursor."
+      },
+      "count": 10
+    }
+  ],
+  "fields": [
+    {
+      "base": "Direct page D",
+      "offset": "+$02",
+      "size": 1,
+      "meaning": "Shift scratch during both initialization passes. With the screen direct page this is $1E5A.",
+      "refs": [
+        "0087F3",
+        "0087F9",
+        "008801"
+      ]
+    },
+    {
+      "base": "Direct page D",
+      "offset": "+$B5",
+      "size": 12,
+      "meaning": "Six word clears through D+$C0. At D=$1E58 they span $1F0D through $1F18.",
+      "refs": [
+        "0085CF",
+        "0085D1",
+        "0085D3",
+        "0085D5",
+        "0085D7",
+        "0085D9"
+      ]
+    },
+    {
+      "base": "Direct page D",
+      "offset": "+$C2",
+      "size": 1,
+      "meaning": "Cleared relative to D before a separate absolute shadow write.",
+      "refs": [
+        "0085E9"
+      ]
+    },
+    {
+      "base": "Direct page D",
+      "offset": "+$E4",
+      "size": 1,
+      "meaning": "First output counter cleared after the memory sweep.",
+      "refs": [
+        "00871B"
+      ]
+    },
+    {
+      "base": "Direct page D",
+      "offset": "+$E6",
+      "size": 1,
+      "meaning": "Second output counter cleared after the memory sweep.",
+      "refs": [
+        "00871D"
+      ]
+    },
+    {
+      "base": "Direct page D",
+      "offset": "+$A3",
+      "size": 1,
+      "meaning": "Low three output request bits set by the reset. At D=$1E58 this addresses $1EFB.",
+      "refs": [
+        "0086FA"
+      ]
+    },
+    {
+      "base": "Direct page D",
+      "offset": "+$A0",
+      "size": 1,
+      "meaning": "Byte offset of the current task. The normal range is zero through $60 in steps of sixteen.",
+      "refs": [
+        "008178",
+        "00813C",
+        "00814B"
+      ]
+    },
+    {
+      "base": "Task at D+$30+X",
+      "offset": "+$00",
+      "size": 1,
+      "meaning": "State one for a fresh entry, two for a wait and three during execution.",
+      "refs": [
+        "00817A",
+        "00810D",
+        "008131",
+        "008140",
+        "00814F",
+        "0081AB"
+      ]
+    },
+    {
+      "base": "Task at D+$30+X",
+      "offset": "+$01",
+      "size": 1,
+      "meaning": "Delay one on the ordinary yield. Normal scans decrement before resuming. The last slot is special.",
+      "refs": [
+        "00817A",
+        "008117",
+        "008137"
+      ]
+    },
+    {
+      "base": "Task at D+$30+X",
+      "offset": "+$02",
+      "size": 2,
+      "meaning": "New entry address written with D zero, selected through the program-bank jump.",
+      "refs": [
+        "0081A6",
+        "008148"
+      ]
+    },
+    {
+      "base": "Task at D+$30+X",
+      "offset": "+$04",
+      "size": 2,
+      "meaning": "Stack pointer after X, Y and status were pushed. Reloaded before PLP, PLY, PLX and RTS.",
+      "refs": [
+        "00817D",
+        "008153",
+        "008155"
+      ]
+    },
+    {
+      "base": "Direct page D",
+      "offset": "+$10",
+      "size": 2,
+      "meaning": "Program pointer in data bank six. The first group at $F505 belongs to the reset selector $20.",
+      "refs": [
+        "00B481",
+        "00B487",
+        "00B4B9",
+        "00B4C2"
+      ]
+    },
+    {
+      "base": "Direct page D",
+      "offset": "+$98",
+      "size": 1,
+      "meaning": "Group selector, $0F on the reset path.",
+      "refs": [
+        "00B494",
+        "00B4A5",
+        "00B736"
+      ]
+    },
+    {
+      "base": "Direct page D",
+      "offset": "+$A4",
+      "size": 1,
+      "meaning": "Queue displacement in eight-byte steps. Captured before the wait and stored on the sentinel branch.",
+      "refs": [
+        "00B485",
+        "00B4EF",
+        "00B4FC"
+      ]
+    },
+    {
+      "base": "Direct page D",
+      "offset": "+$F5",
+      "size": 2,
+      "meaning": "Wait condition tested as a word even though the worker setup writes only the low byte at D zero.",
+      "refs": [
+        "00B49E",
+        "00B729"
+      ]
+    },
+    {
+      "base": "Direct page D",
+      "offset": "+$F9",
+      "size": 2,
+      "meaning": "Output offset initialized at list entry and replaced with the table word after the worker wait.",
+      "refs": [
+        "00B47C",
+        "00B4B2",
+        "00B743"
+      ]
+    },
+    {
+      "base": "Queue record at $0500+X",
+      "offset": "+$00",
+      "size": 1,
+      "meaning": "Command byte $80 written after the other fields.",
+      "refs": [
+        "00B4EA"
+      ]
+    },
+    {
+      "base": "Queue record at $0500+X",
+      "offset": "+$01",
+      "size": 2,
+      "meaning": "Destination with high flag stripped.",
+      "refs": [
+        "00B4CB"
+      ]
+    },
+    {
+      "base": "Queue record at $0500+X",
+      "offset": "+$03",
+      "size": 2,
+      "meaning": "Transfer count word.",
+      "refs": [
+        "00B4BD"
+      ]
+    },
+    {
+      "base": "Queue record at $0500+X",
+      "offset": "+$05",
+      "size": 2,
+      "meaning": "Source offset within the output bank.",
+      "refs": [
+        "00B4D7"
+      ]
+    },
+    {
+      "base": "Queue record at $0500+X",
+      "offset": "+$07",
+      "size": 1,
+      "meaning": "Source bank $7F.",
+      "refs": [
+        "00B4E5"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$00B4",
+      "size": 1,
+      "meaning": "Display shadow, forced blank during each pass and cleared at the end of each pass.",
+      "refs": [
+        "04DA59",
+        "04DA61",
+        "00881C"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$00C3",
+      "size": 1,
+      "meaning": "Interrupt control shadow for the masked disable and subsequent re-enable writes.",
+      "refs": [
+        "04DA74",
+        "04DA6B"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$08D1",
+      "size": 1,
+      "meaning": "First of seven descriptor heads separated by seven bytes.",
+      "refs": [
+        "008824",
+        "008827",
+        "00882A",
+        "00882D",
+        "008830",
+        "008833",
+        "008836"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$09D8",
+      "size": 5534,
+      "meaning": "Cleared scene span $09D8 through $1F75. The sweep includes $1E58, $1F22 and $1F36 but excludes the stage selectors.",
+      "refs": [
+        "00884B",
+        "00884E",
+        "008851",
+        "008857"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$1E58",
+      "size": 1,
+      "meaning": "Screen activity byte, also covered by the scene sweep.",
+      "refs": [
+        "00ED46",
+        "00EEF2",
+        "00EEFB",
+        "00EFBD"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$1E59",
+      "size": 1,
+      "meaning": "Even byte displacement into the active screen table.",
+      "refs": [
+        "00ED4A",
+        "00EEF6",
+        "00EFA4",
+        "00EFBF"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$1FAE",
+      "size": 1,
+      "meaning": "Stage ID retained across the reset. Callers can replace it on either side.",
+      "refs": [
+        "009149",
+        "0091E4",
+        "009DCD",
+        "009F04",
+        "00A578",
+        "00A590",
+        "00AB9E",
+        "00ADBC"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$1FB5",
+      "size": 1,
+      "meaning": "Checkpoint index outside the clear range. Direct routes supply pairs for stages $00, $03 and $0C.",
+      "refs": [
+        "009151",
+        "0091EC",
+        "0093B2",
+        "009F09",
+        "00A57D",
+        "00A595",
+        "00ABA3",
+        "00ADC1"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$1FAF",
+      "size": 1,
+      "meaning": "Progression byte compared with five after the double reset and explicitly cleared by other routes.",
+      "refs": [
+        "009DD8",
+        "009E4B",
+        "00ABC6",
+        "00ADCF"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$1FD5",
+      "size": 1,
+      "meaning": "Nonzero bypasses only the intermediate sequence between reset calls.",
+      "refs": [
+        "009DC8"
+      ]
+    }
+  ],
+  "pointers": [
+    {
+      "at": "00A52E",
+      "bank": "00",
+      "width": 2,
+      "target": "0087D7",
+      "use": "00A52D",
+      "meaning": "Run the first bounded VRAM initialization pass."
+    },
+    {
+      "at": "00A533",
+      "bank": "00",
+      "width": 2,
+      "target": "0087D7",
+      "use": "00A532",
+      "meaning": "Repeat with the second base."
+    },
+    {
+      "at": "00A536",
+      "bank": "00",
+      "width": 2,
+      "target": "0085C5",
+      "use": "00A535",
+      "meaning": "Initialize display registers and corresponding work bytes."
+    },
+    {
+      "at": "00A539",
+      "bank": "00",
+      "width": 2,
+      "target": "008841",
+      "use": "00A538",
+      "meaning": "Clear the contiguous scene area while preserving the data bank."
+    },
+    {
+      "at": "00A53C",
+      "bank": "00",
+      "width": 2,
+      "target": "008824",
+      "use": "00A53B",
+      "meaning": "Clear seven channel heads and disable HDMA."
+    },
+    {
+      "at": "00A53F",
+      "bank": "00",
+      "width": 2,
+      "target": "0086F5",
+      "use": "00A53E",
+      "meaning": "Reset the output buffers and yield once before the remaining setup."
+    },
+    {
+      "at": "00A544",
+      "bank": "01",
+      "width": 3,
+      "target": "01805B",
+      "use": "00A543",
+      "meaning": "Send the control request in bank one."
+    },
+    {
+      "at": "00A54A",
+      "bank": "00",
+      "width": 2,
+      "target": "00B47A",
+      "use": "00A549",
+      "meaning": "Queue the selected records and wait for helper work as needed."
+    },
+    {
+      "at": "00A54D",
+      "bank": "00",
+      "width": 2,
+      "target": "008162",
+      "use": "00A54C",
+      "meaning": "Yield without pushing another return address. The scheduler RTS resumes the JSR caller of $A52B."
+    },
+    {
+      "at": "0087D8",
+      "bank": "04",
+      "width": 3,
+      "target": "04DA74",
+      "use": "0087D7",
+      "meaning": "Restrict $4200 to the saved low bit."
+    },
+    {
+      "at": "0087DF",
+      "bank": "04",
+      "width": 3,
+      "target": "04DA51",
+      "use": "0087DE",
+      "meaning": "Enter forced blank and update the display shadow."
+    },
+    {
+      "at": "008820",
+      "bank": "04",
+      "width": 3,
+      "target": "04DA6B",
+      "use": "00881F",
+      "meaning": "Reload $4200 from the shadow with bit seven set."
+    },
+    {
+      "at": "0087EB",
+      "width": 2,
+      "bank": "06",
+      "target": "06817C",
+      "use": "0087EA",
+      "meaning": "Address-byte table in data bank six. The code at $00:817C has a different meaning."
+    },
+    {
+      "at": "0086F6",
+      "bank": "00",
+      "width": 2,
+      "target": "008703",
+      "use": "0086F5",
+      "meaning": "Initialize the buffers and two direct-page counters."
+    },
+    {
+      "at": "0086FD",
+      "bank": "00",
+      "width": 2,
+      "target": "008162",
+      "use": "0086FC",
+      "meaning": "Tail-call the scheduler. The resumed RTS returns to $A541."
+    },
+    {
+      "at": "00812C",
+      "bank": "00",
+      "width": 2,
+      "target": "0080FB",
+      "use": "00812B",
+      "meaning": "Return to the pass boundary when the scan is exhausted."
+    },
+    {
+      "at": "00813A",
+      "bank": "00",
+      "width": 2,
+      "target": "0080FB",
+      "use": "008139",
+      "meaning": "Zero returns to the next pass."
+    },
+    {
+      "at": "00B499",
+      "bank": "00",
+      "width": 2,
+      "target": "00B711",
+      "use": "00B498",
+      "meaning": "Set up the helper slot."
+    },
+    {
+      "at": "00B49C",
+      "bank": "00",
+      "width": 2,
+      "target": "008162",
+      "use": "00B49B",
+      "meaning": "Yield at least once with word A, preserving byte X and Y."
+    },
+    {
+      "at": "00B47F",
+      "width": 2,
+      "bank": "06",
+      "target": "06F3C3",
+      "use": "00B47E",
+      "meaning": "Transfer program directory, addressed by the caller byte displacement in Y."
+    },
+    {
+      "at": "06F3E3",
+      "width": 2,
+      "bank": "06",
+      "target": "06F505",
+      "use": "00B47E",
+      "meaning": "The word selected by $20 for this reset. Its group is followed by a $FF terminator."
+    },
+    {
+      "at": "00B4AD",
+      "width": 3,
+      "bank": "7F",
+      "target": "7F8000",
+      "use": "00B4AC",
+      "meaning": "Long-indexed output table holding a word per selector."
+    },
+    {
+      "at": "00B723",
+      "bank": "00",
+      "width": 2,
+      "target": "0081A3",
+      "use": "00B722",
+      "meaning": "Install the descriptor."
+    },
+    {
+      "at": "00B71E",
+      "width": 2,
+      "bank": "00",
+      "target": "00B730",
+      "use": "00B71D",
+      "meaning": "Installed bank-zero worker address for descriptor $60."
+    },
+    {
+      "at": "00B746",
+      "width": 3,
+      "bank": "7F",
+      "target": "7F8000",
+      "use": "00B745",
+      "meaning": "Worker output word directory used after the wait."
+    },
+    {
+      "at": "00A550",
+      "bank": "00",
+      "width": 2,
+      "target": "00DD5E",
+      "use": "00A54F",
+      "meaning": "Prepare the stage systems."
+    },
+    {
+      "at": "00A553",
+      "bank": "00",
+      "width": 2,
+      "target": "00A1C9",
+      "use": "00A552",
+      "meaning": "Enter the stage and checkpoint loader with the caller-selected pair."
+    },
+    {
+      "at": "00A55E",
+      "bank": "00",
+      "width": 2,
+      "target": "008162",
+      "use": "00A55D",
+      "meaning": "Yield before adjusting the camera."
+    },
+    {
+      "at": "009147",
+      "bank": "00",
+      "width": 2,
+      "target": "00A52B",
+      "use": "009146",
+      "meaning": "Reset before writing either selector."
+    },
+    {
+      "at": "009155",
+      "bank": "00",
+      "width": 2,
+      "target": "00A54F",
+      "use": "009154",
+      "meaning": "Call the loader continuation with the new pair."
+    },
+    {
+      "at": "0091E2",
+      "bank": "00",
+      "width": 2,
+      "target": "00A52B",
+      "use": "0091E1",
+      "meaning": "Reset with the previous pair still present."
+    },
+    {
+      "at": "0091F0",
+      "bank": "00",
+      "width": 2,
+      "target": "00A54F",
+      "use": "0091EF",
+      "meaning": "Tail-call the separate loader."
+    },
+    {
+      "at": "009308",
+      "bank": "00",
+      "width": 2,
+      "target": "00A52B",
+      "use": "009307",
+      "meaning": "Call the scene reset."
+    },
+    {
+      "at": "00930D",
+      "bank": "00",
+      "width": 2,
+      "target": "00B47A",
+      "use": "00930C",
+      "meaning": "Queue offset $B8."
+    },
+    {
+      "at": "009310",
+      "bank": "00",
+      "width": 2,
+      "target": "008162",
+      "use": "00930F",
+      "meaning": "Yield after that list."
+    },
+    {
+      "at": "009315",
+      "bank": "00",
+      "width": 2,
+      "target": "00B47A",
+      "use": "009314",
+      "meaning": "Queue offset $B4."
+    },
+    {
+      "at": "009318",
+      "bank": "00",
+      "width": 2,
+      "target": "008162",
+      "use": "009317",
+      "meaning": "Yield again."
+    },
+    {
+      "at": "0093AE",
+      "bank": "00",
+      "width": 2,
+      "target": "00A52B",
+      "use": "0093AD",
+      "meaning": "Call the common reset."
+    },
+    {
+      "at": "009DC0",
+      "bank": "00",
+      "width": 2,
+      "target": "008641",
+      "use": "009DBF",
+      "meaning": "Run the transition to blank."
+    },
+    {
+      "at": "009DC6",
+      "bank": "00",
+      "width": 2,
+      "target": "00A52B",
+      "use": "009DC5",
+      "meaning": "First reset after clearing $09D1."
+    },
+    {
+      "at": "009DD3",
+      "bank": "00",
+      "width": 2,
+      "target": "00A5C5",
+      "use": "009DD2",
+      "meaning": "Execute the intermediate route when both tests permit it."
+    },
+    {
+      "at": "009DD6",
+      "bank": "00",
+      "width": 2,
+      "target": "00A52B",
+      "use": "009DD5",
+      "meaning": "Reset again on every incoming branch."
+    },
+    {
+      "at": "009DE0",
+      "bank": "00",
+      "width": 2,
+      "target": "009E36",
+      "use": "009DDF",
+      "meaning": "Route progression five to the mode change."
+    },
+    {
+      "at": "009DE3",
+      "bank": "00",
+      "width": 2,
+      "target": "00A49D",
+      "use": "009DE2",
+      "meaning": "Query the stage ownership state."
+    },
+    {
+      "at": "00A60A",
+      "bank": "00",
+      "width": 2,
+      "target": "00A61C",
+      "use": "00A5E1",
+      "meaning": "Offset zero."
+    },
+    {
+      "at": "00A60C",
+      "bank": "00",
+      "width": 2,
+      "target": "00A735",
+      "use": "00A5E1",
+      "meaning": "Offset two."
+    },
+    {
+      "at": "00A60E",
+      "bank": "00",
+      "width": 2,
+      "target": "00A7AE",
+      "use": "00A5E1",
+      "meaning": "Offset four."
+    },
+    {
+      "at": "00A610",
+      "bank": "00",
+      "width": 2,
+      "target": "00A84A",
+      "use": "00A5E1",
+      "meaning": "Offset six."
+    },
+    {
+      "at": "00A612",
+      "bank": "00",
+      "width": 2,
+      "target": "00A865",
+      "use": "00A5E1",
+      "meaning": "Offset eight."
+    },
+    {
+      "at": "00A614",
+      "bank": "00",
+      "width": 2,
+      "target": "00A86C",
+      "use": "00A5E1",
+      "meaning": "Offset ten."
+    },
+    {
+      "at": "00A616",
+      "bank": "00",
+      "width": 2,
+      "target": "00A8A0",
+      "use": "00A5E1",
+      "meaning": "Offset twelve."
+    },
+    {
+      "at": "00A618",
+      "bank": "00",
+      "width": 2,
+      "target": "00AA17",
+      "use": "00A5E1",
+      "meaning": "Offset fourteen."
+    },
+    {
+      "at": "00A61A",
+      "bank": "00",
+      "width": 2,
+      "target": "00AA42",
+      "use": "00A5E1",
+      "meaning": "Offset sixteen, including the input override."
+    },
+    {
+      "at": "00A5EB",
+      "bank": "00",
+      "width": 2,
+      "target": "00DB9F",
+      "use": "00A5EA",
+      "meaning": "Scan player weapon records."
+    },
+    {
+      "at": "00A5EE",
+      "bank": "00",
+      "width": 2,
+      "target": "00DB07",
+      "use": "00A5ED",
+      "meaning": "Scan small effect records."
+    },
+    {
+      "at": "00A5F1",
+      "bank": "00",
+      "width": 2,
+      "target": "00DA7F",
+      "use": "00A5F0",
+      "meaning": "Run the next entity pool."
+    },
+    {
+      "at": "00A5F4",
+      "bank": "00",
+      "width": 2,
+      "target": "00DC06",
+      "use": "00A5F3",
+      "meaning": "Run the next short-record pool."
+    },
+    {
+      "at": "00A5FE",
+      "bank": "00",
+      "width": 2,
+      "target": "00DD59",
+      "use": "00A5FD",
+      "meaning": "Finish the common update."
+    },
+    {
+      "at": "00A601",
+      "bank": "00",
+      "width": 2,
+      "target": "00AA6B",
+      "use": "00A600",
+      "meaning": "Run the sequence helper."
+    },
+    {
+      "at": "009E49",
+      "bank": "00",
+      "width": 2,
+      "target": "00A52B",
+      "use": "009E48",
+      "meaning": "Reset the scene."
+    },
+    {
+      "at": "009EE6",
+      "bank": "00",
+      "width": 2,
+      "target": "008561",
+      "use": "009EE5",
+      "meaning": "Queue a control request with Y two."
+    },
+    {
+      "at": "009EE9",
+      "bank": "00",
+      "width": 2,
+      "target": "008641",
+      "use": "009EE8",
+      "meaning": "Complete the transition to blank."
+    },
+    {
+      "at": "009EEF",
+      "bank": "00",
+      "width": 2,
+      "target": "00A52B",
+      "use": "009EEE",
+      "meaning": "Reset before the intervening screen."
+    },
+    {
+      "at": "009EF2",
+      "bank": "00",
+      "width": 2,
+      "target": "00EEEE",
+      "use": "009EF1",
+      "meaning": "Call its direct-page dispatcher."
+    },
+    {
+      "at": "009F0D",
+      "bank": "00",
+      "width": 2,
+      "target": "00A52B",
+      "use": "009F0C",
+      "meaning": "Clear work records without disturbing this pair."
+    },
+    {
+      "at": "009F12",
+      "bank": "00",
+      "width": 2,
+      "target": "00B47A",
+      "use": "009F11",
+      "meaning": "Queue the extra program at offset $0A."
+    },
+    {
+      "at": "009F15",
+      "bank": "00",
+      "width": 2,
+      "target": "008162",
+      "use": "009F14",
+      "meaning": "Yield after queuing."
+    },
+    {
+      "at": "009F18",
+      "bank": "00",
+      "width": 2,
+      "target": "00A54F",
+      "use": "009F17",
+      "meaning": "Tail-call the stage loader with the retained selectors."
+    },
+    {
+      "at": "00A581",
+      "bank": "00",
+      "width": 2,
+      "target": "00A52B",
+      "use": "00A580",
+      "meaning": "Clear work records without disturbing this pair."
+    },
+    {
+      "at": "00A586",
+      "bank": "00",
+      "width": 2,
+      "target": "00B47A",
+      "use": "00A585",
+      "meaning": "Queue the extra program at offset $0A."
+    },
+    {
+      "at": "00A589",
+      "bank": "00",
+      "width": 2,
+      "target": "008162",
+      "use": "00A588",
+      "meaning": "Yield after queuing."
+    },
+    {
+      "at": "00A58C",
+      "bank": "00",
+      "width": 2,
+      "target": "00A54F",
+      "use": "00A58B",
+      "meaning": "Tail-call the stage loader with the retained selectors."
+    },
+    {
+      "at": "00A599",
+      "bank": "00",
+      "width": 2,
+      "target": "00A52B",
+      "use": "00A598",
+      "meaning": "Clear work records without disturbing this pair."
+    },
+    {
+      "at": "00A59E",
+      "bank": "00",
+      "width": 2,
+      "target": "00B47A",
+      "use": "00A59D",
+      "meaning": "Queue the extra program at offset $0A."
+    },
+    {
+      "at": "00A5A1",
+      "bank": "00",
+      "width": 2,
+      "target": "008162",
+      "use": "00A5A0",
+      "meaning": "Yield after queuing."
+    },
+    {
+      "at": "00A5A4",
+      "bank": "00",
+      "width": 2,
+      "target": "00A54F",
+      "use": "00A5A3",
+      "meaning": "Tail-call the stage loader with the retained selectors."
+    },
+    {
+      "at": "00AB8C",
+      "bank": "00",
+      "width": 2,
+      "target": "00AB90",
+      "use": "00AB89",
+      "meaning": "First branch."
+    },
+    {
+      "at": "00AB8E",
+      "bank": "00",
+      "width": 2,
+      "target": "00ADA7",
+      "use": "00AB89",
+      "meaning": "Second branch."
+    },
+    {
+      "at": "00AB95",
+      "bank": "00",
+      "width": 2,
+      "target": "00AB9B",
+      "use": "00AB92",
+      "meaning": "Initialize the first branch."
+    },
+    {
+      "at": "00AB97",
+      "bank": "00",
+      "width": 2,
+      "target": "00AC55",
+      "use": "00AB92",
+      "meaning": "Second step."
+    },
+    {
+      "at": "00AB99",
+      "bank": "00",
+      "width": 2,
+      "target": "00AD8D",
+      "use": "00AB92",
+      "meaning": "Third step."
+    },
+    {
+      "at": "00AB9C",
+      "bank": "00",
+      "width": 2,
+      "target": "00A52B",
+      "use": "00AB9B",
+      "meaning": "Reset first."
+    },
+    {
+      "at": "00ABA9",
+      "bank": "00",
+      "width": 2,
+      "target": "00B47A",
+      "use": "00ABA8",
+      "meaning": "Queue program $BE."
+    },
+    {
+      "at": "00ABAC",
+      "bank": "00",
+      "width": 2,
+      "target": "008162",
+      "use": "00ABAB",
+      "meaning": "Yield."
+    },
+    {
+      "at": "00ABB1",
+      "bank": "00",
+      "width": 2,
+      "target": "00B47A",
+      "use": "00ABB0",
+      "meaning": "Queue program $BA."
+    },
+    {
+      "at": "00ABB4",
+      "bank": "00",
+      "width": 2,
+      "target": "008162",
+      "use": "00ABB3",
+      "meaning": "Yield."
+    },
+    {
+      "at": "00ABB9",
+      "bank": "00",
+      "width": 2,
+      "target": "00B47A",
+      "use": "00ABB8",
+      "meaning": "Queue program $BC."
+    },
+    {
+      "at": "00ABBC",
+      "bank": "00",
+      "width": 2,
+      "target": "008162",
+      "use": "00ABBB",
+      "meaning": "Yield."
+    },
+    {
+      "at": "00ABCC",
+      "bank": "01",
+      "width": 3,
+      "target": "01805B",
+      "use": "00ABCB",
+      "meaning": "Issue the $AC control request."
+    },
+    {
+      "at": "00ABD2",
+      "bank": "01",
+      "width": 3,
+      "target": "01805B",
+      "use": "00ABD1",
+      "meaning": "Issue the $0E control request."
+    },
+    {
+      "at": "00ABDC",
+      "bank": "00",
+      "width": 2,
+      "target": "008162",
+      "use": "00ABDB",
+      "meaning": "Suspend before continuing the route."
+    },
+    {
+      "at": "00ADAC",
+      "bank": "00",
+      "width": 2,
+      "target": "00ADB2",
+      "use": "00ADA9",
+      "meaning": "Nested initialization."
+    },
+    {
+      "at": "00ADAE",
+      "bank": "00",
+      "width": 2,
+      "target": "00AE9E",
+      "use": "00ADA9",
+      "meaning": "Second step."
+    },
+    {
+      "at": "00ADB0",
+      "bank": "00",
+      "width": 2,
+      "target": "00B071",
+      "use": "00ADA9",
+      "meaning": "Late branch."
+    },
+    {
+      "at": "00ADB7",
+      "bank": "00",
+      "width": 2,
+      "target": "00AE4D",
+      "use": "00ADB6",
+      "meaning": "Other values jump past this initialization."
+    },
+    {
+      "at": "00ADBA",
+      "bank": "00",
+      "width": 2,
+      "target": "00A52B",
+      "use": "00ADB9",
+      "meaning": "Reset before setting selectors."
+    },
+    {
+      "at": "00ADC7",
+      "bank": "00",
+      "width": 2,
+      "target": "00B47A",
+      "use": "00ADC6",
+      "meaning": "Queue offset four."
+    },
+    {
+      "at": "00ADCA",
+      "bank": "00",
+      "width": 2,
+      "target": "008162",
+      "use": "00ADC9",
+      "meaning": "Synchronize the task."
+    },
+    {
+      "at": "00ADCD",
+      "bank": "00",
+      "width": 2,
+      "target": "00B11D",
+      "use": "00ADCC",
+      "meaning": "Enter the next setup routine."
+    },
+    {
+      "at": "00ADD5",
+      "bank": "01",
+      "width": 3,
+      "target": "01805B",
+      "use": "00ADD4",
+      "meaning": "Issue a separate control request."
+    },
+    {
+      "at": "00ADE0",
+      "bank": "00",
+      "width": 2,
+      "target": "008162",
+      "use": "00ADDF",
+      "meaning": "Yield after the change."
+    },
+    {
+      "at": "00B076",
+      "bank": "00",
+      "width": 2,
+      "target": "00B07C",
+      "use": "00B073",
+      "meaning": "Reset before the next list."
+    },
+    {
+      "at": "00B078",
+      "bank": "00",
+      "width": 2,
+      "target": "00B0CA",
+      "use": "00B073",
+      "meaning": "Second step."
+    },
+    {
+      "at": "00B07A",
+      "bank": "00",
+      "width": 2,
+      "target": "00B0D5",
+      "use": "00B073",
+      "meaning": "Third step."
+    },
+    {
+      "at": "00B07D",
+      "bank": "00",
+      "width": 2,
+      "target": "00A52B",
+      "use": "00B07C",
+      "meaning": "Reset the scene."
+    },
+    {
+      "at": "00B08F",
+      "bank": "00",
+      "width": 2,
+      "target": "00B47A",
+      "use": "00B08E",
+      "meaning": "Queue program $2C."
+    },
+    {
+      "at": "00B092",
+      "bank": "00",
+      "width": 2,
+      "target": "008162",
+      "use": "00B091",
+      "meaning": "Suspend."
+    },
+    {
+      "at": "00BF22",
+      "bank": "00",
+      "width": 2,
+      "target": "00A52B",
+      "use": "00BF21",
+      "meaning": "Invoke the reset with global direct-page addresses."
+    },
+    {
+      "at": "00ED7E",
+      "bank": "00",
+      "width": 2,
+      "target": "00ED8C",
+      "use": "00ED4C",
+      "meaning": "State zero."
+    },
+    {
+      "at": "00ED80",
+      "bank": "00",
+      "width": 2,
+      "target": "00EE02",
+      "use": "00ED4C",
+      "meaning": "State two."
+    },
+    {
+      "at": "00ED82",
+      "bank": "00",
+      "width": 2,
+      "target": "00EE10",
+      "use": "00ED4C",
+      "meaning": "State four."
+    },
+    {
+      "at": "00ED84",
+      "bank": "00",
+      "width": 2,
+      "target": "00EE91",
+      "use": "00ED4C",
+      "meaning": "State six."
+    },
+    {
+      "at": "00ED86",
+      "bank": "00",
+      "width": 2,
+      "target": "00EE9C",
+      "use": "00ED4C",
+      "meaning": "State eight calls the reset."
+    },
+    {
+      "at": "00ED88",
+      "bank": "00",
+      "width": 2,
+      "target": "00EEBC",
+      "use": "00ED4C",
+      "meaning": "State ten."
+    },
+    {
+      "at": "00ED8A",
+      "bank": "00",
+      "width": 2,
+      "target": "00EEC5",
+      "use": "00ED4C",
+      "meaning": "State twelve."
+    },
+    {
+      "at": "00EE9F",
+      "bank": "00",
+      "width": 2,
+      "target": "008561",
+      "use": "00EE9E",
+      "meaning": "Issue a request with parameter four."
+    },
+    {
+      "at": "00EEA7",
+      "bank": "00",
+      "width": 2,
+      "target": "008641",
+      "use": "00EEA6",
+      "meaning": "Run the transition helper."
+    },
+    {
+      "at": "00EEAF",
+      "bank": "00",
+      "width": 2,
+      "target": "008162",
+      "use": "00EEAE",
+      "meaning": "Yield while D is zero."
+    },
+    {
+      "at": "00EEB3",
+      "bank": "00",
+      "width": 2,
+      "target": "00A52B",
+      "use": "00EEB2",
+      "meaning": "Call the reset with D=$1E58 on this dispatch path."
+    },
+    {
+      "at": "00EF1F",
+      "bank": "00",
+      "width": 2,
+      "target": "00EF27",
+      "use": "00EEF8",
+      "meaning": "Start the screen."
+    },
+    {
+      "at": "00EF21",
+      "bank": "00",
+      "width": 2,
+      "target": "00EF83",
+      "use": "00EEF8",
+      "meaning": "Complete transition."
+    },
+    {
+      "at": "00EF23",
+      "bank": "00",
+      "width": 2,
+      "target": "00EF94",
+      "use": "00EEF8",
+      "meaning": "Check input."
+    },
+    {
+      "at": "00EF25",
+      "bank": "00",
+      "width": 2,
+      "target": "00EFA7",
+      "use": "00EEF8",
+      "meaning": "Dismiss and reset."
+    },
+    {
+      "at": "00EF04",
+      "bank": "00",
+      "width": 3,
+      "target": "00F322",
+      "use": "00EF03",
+      "meaning": "Update the first screen component."
+    },
+    {
+      "at": "00EF08",
+      "bank": "00",
+      "width": 2,
+      "target": "00F3E4",
+      "use": "00EF07",
+      "meaning": "Update the second component."
+    },
+    {
+      "at": "00EF0B",
+      "bank": "00",
+      "width": 2,
+      "target": "00DD59",
+      "use": "00EF0A",
+      "meaning": "Run the common update."
+    },
+    {
+      "at": "00EF0E",
+      "bank": "00",
+      "width": 2,
+      "target": "008162",
+      "use": "00EF0D",
+      "meaning": "Yield before looping."
+    },
+    {
+      "at": "00EF17",
+      "bank": "00",
+      "width": 2,
+      "target": "00DD59",
+      "use": "00EF16",
+      "meaning": "Run the common finalizer."
+    },
+    {
+      "at": "00EF1A",
+      "bank": "00",
+      "width": 2,
+      "target": "008162",
+      "use": "00EF19",
+      "meaning": "Yield once."
+    },
+    {
+      "at": "00EFAA",
+      "bank": "00",
+      "width": 2,
+      "target": "008561",
+      "use": "00EFA9",
+      "meaning": "Submit the control request with Y four."
+    },
+    {
+      "at": "00EFB2",
+      "bank": "00",
+      "width": 2,
+      "target": "008641",
+      "use": "00EFB1",
+      "meaning": "Complete the transition."
+    },
+    {
+      "at": "00EFBA",
+      "bank": "00",
+      "width": 2,
+      "target": "008162",
+      "use": "00EFB9",
+      "meaning": "Yield with D zero."
+    },
+    {
+      "at": "00EFC6",
+      "bank": "00",
+      "width": 2,
+      "target": "00A52B",
+      "use": "00EFC5",
+      "meaning": "Invoke reset after restoring D=$1E58. The reset itself contains no initial TCD or PLD."
+    }
+  ],
+  "title": "Scene handoff, working memory reset and task suspension",
+  "summary": "X3 USA revision $00, SHA-1 B226F7EC59283B05C1E276E2F433893F45027CAC. All ten supplied sites and seven additional direct calls use the bank-zero JSR at $A52B. The helper enters with byte accumulator and indices, prepares display state, clears exactly $09D8 through $1F75, resets output lists, queues common work and tail-jumps into the scheduler. Stage, checkpoint and progress at $1FAE, $1FB5 and $1FAF lie above the cleared interval. Several callers write the stage and checkpoint before this call. Others write them afterward. Checkpoint loading is a separate operation. Direct-page state matters for two dismissal paths.",
+  "sources": [
+    "EnemyExtractor/RomImage.cs",
+    "docs/parity/native-code/x3-calls.md",
+    "tools/parity/native_notes/x3-stage-route.json",
+    "tools/parity/native_notes/x3-boot-scheduler.json",
+    "tools/parity/native_notes/x3-additional-checkpoints-00.json",
+    "tools/parity/native_notes/x3-additional-checkpoints-12.json"
+  ],
+  "gaps": [
+    "On the $EEB2 and $EFC5 paths PLD restores $1E58 before the call. No instruction before the first yield forces D to zero. The absolute sweep clears $1EF8, which would be D+$A0, and the scheduler save then targets $1E88 and $1E8C for X zero. These differ from the ordinary global task fields. Resumption with this D and any interrupt-side repair remain unverified.",
+    "For normal D zero, each of the two unconditional yields uses countdown one. The transfer group adds at least one wait. Scheduling and worker completion prevent an exact elapsed-time claim. No caller shown uses an A result. Carry follows the successful list sentinel and saved status on that path.",
+    "This review follows request setup and queue structures. The underlying transferred contents, processing algorithms and on-screen output were not reconstructed."
+  ]
+}

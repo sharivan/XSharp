@@ -1,0 +1,690 @@
+{
+  "id": "x3-pool-f527-34",
+  "game": "X3",
+  "title": "Charged and combined buster trail slot lifecycle",
+  "summary": "USA X3 SHA-1 B226F7EC59283B05C1E276E2F433893F45027CAC. The supplied placement inventory contains 194 family-one rows and no direct ID $34. Two weapon paths create this effect dynamically. They differ in the pre-initialization header and speed selector, but both increment their own ordinal even if the admission gate or pool refuses the request. The shared effect counter changes only in the dispatched child. The first child pass draws once, initializes motion, checks retirement and can move without an extra delay. Both producers and both scheduling passes are identified below.",
+  "sources": [
+    "docs/parity/x3-basic-buster-source.json",
+    "tools/parity/extract_x3_buster.py",
+    "XSharp/Engine/Players/X3BusterTrailControl.cs",
+    "XSharp/Engine/NativeBusterTrails.cs",
+    "XSharp/Engine/Entities/Effects/X3BusterTrailEffect.cs",
+    "XSharp/Engine/Entities/Weapons/NativeX3Buster.cs",
+    "XSharp/Engine/Entities/Weapons/X3CrossShotWeapon.cs",
+    "XSharp.Tests/X3BusterTrailTests.cs"
+  ],
+  "blocks": [
+    {
+      "at": "80DB07",
+      "count": 12,
+      "m": 8,
+      "x": 8,
+      "role": "Dispatch every active small effect in the regular pass.",
+      "notes": {
+        "80DB09": "Start at $1818. The loop at $80:DB1E adds $20 to D until it reaches $1D18, giving forty records.",
+        "80DB0D": "Select byte registers for the activity and ID reads.",
+        "80DB11": "Zero skips dispatch. Both $01 and $88 headers are accepted here.",
+        "80DB15": "Clear visibility bit seven before calling the child.",
+        "80DB19": "Double the effect ID.",
+        "80DB1B": "ID $34 selects the word at $80:F58F. The next loop iteration resets widths."
+      }
+    },
+    {
+      "at": "80DB34",
+      "count": 10,
+      "m": 8,
+      "x": 8,
+      "role": "The alternate pass selects a different subset of active headers.",
+      "notes": {
+        "80DB34": "The same slot interval is used. $80:DB32 enforces byte registers.",
+        "80DB36": "Skip an empty record.",
+        "80DB38": "An active header with bit seven clear takes the visibility-only branch rather than the ID dispatcher.",
+        "80DB3E": "Read the ID for a negative header.",
+        "80DB42": "Use the same $F527 table. A new $88 record already qualifies, while a new $01 record does not.",
+        "80DB45": "Continue the alternate slot loop."
+      }
+    },
+    {
+      "at": "80DB47",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Check visibility without running the child controller.",
+      "notes": {
+        "80DB49": "Only a previously set visibility flag requests this service.",
+        "80DB4B": "The helper tests camera margins. No child dispatch occurs on this branch."
+      }
+    },
+    {
+      "at": "80F6A9",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Bridge the shared small-effect word to bank $01.",
+      "notes": {
+        "80F6A9": "The three-byte operand resolves to $01:87B8.",
+        "80F6AD": "Return to whichever small-effect loop invoked the bridge."
+      }
+    },
+    {
+      "at": "0187B8",
+      "count": 20,
+      "m": 8,
+      "x": 8,
+      "role": "Activate the trail, increment the shared count and advance the RNG.",
+      "notes": {
+        "0187B8": "The slot header was zero before allocation. Its second byte distinguishes initialization from active processing.",
+        "0187BA": "An initialized effect goes directly to retirement tests.",
+        "0187BE": "Overwrite either allocation header with $88.",
+        "0187C0": "Increment the local phase byte to one.",
+        "0187C2": "Count this instance here, after allocation, before a potential immediate retirement.",
+        "0187C7": "Select queue offset two.",
+        "0187CB": "Write the local pose group.",
+        "0187CF": "Start the pose before testing the marker.",
+        "0187D5": "The direction helper temporarily widens A, tests +$11 bit six and conditionally negates the word. This caller retains only the low byte.",
+        "0187D9": "Store $D8 for left or $28 for right. The signed mover subtracts it.",
+        "0187DB": "No vertical acceleration.",
+        "0187DD": "Advance the shared random state exactly once at initialization.",
+        "0187E1": "Store the low result in absolute scratch and clear its adjacent byte. The local speed and displacement calculations do not read this result.",
+        "0187E7": "Prepare wide A and indexes for the speed and offset reads."
+      }
+    },
+    {
+      "at": "0187E9",
+      "count": 24,
+      "m": 16,
+      "x": 16,
+      "role": "Initialize signed motion and offset the parent integer coordinates.",
+      "notes": {
+        "018802": "Shift integer X right by sixteen for left-facing shots, left by sixteen for right-facing shots. The fraction survives.",
+        "018808": "Use the low four ordinal bits.",
+        "018815": "Bit seven clear keeps a nonnegative vertical offset.",
+        "018817": "Sign-extend a negative byte.",
+        "0187EB": "Extract only +$10 from the adjacent selector and flags word.",
+        "0187EF": "Read DBR:$B7F7+X without scaling. At DBR $06, offsets zero and two yield $FA00 and $0000.",
+        "0187F2": "Negate the word for a right-facing emitter. The helper restores the caller widths.",
+        "0187F6": "Store Q8 speed -1536 or +1536 for the charged path, zero for the combined path.",
+        "0187F8": "Clear vertical speed.",
+        "0187FD": "Apply the same sign helper to sixteen integer pixels.",
+        "01880C": "Read at a byte stride. The next AND keeps only the selected low byte even for index fifteen.",
+        "01881D": "Add the vertical offset to integer Y without changing its fraction.",
+        "01881F": "Restore byte mode and fall through into the active check immediately."
+      }
+    },
+    {
+      "at": "018821",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Check the pose marker before touching the parent pointer.",
+      "notes": {
+        "018821": "Inspect bit seven of the animation status byte.",
+        "018823": "While clear, perform the parent-position check. Otherwise retire even if initialization occurred on this same pass."
+      }
+    },
+    {
+      "at": "018825",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Balance the live count and retire.",
+      "notes": {
+        "018825": "Force byte A. An animation exit arrives narrow. A crossing exit can arrive with both registers wide.",
+        "018827": "Decrement the same $0A82 incremented at setup.",
+        "01882A": "The shared cleanup clears local words at +$00, +$02 and +$0E. Index width can remain wide until the caller loop normalizes it."
+      }
+    },
+    {
+      "at": "01882E",
+      "count": 8,
+      "m": 8,
+      "x": 8,
+      "role": "Compare the left-facing emitter against the current integer X.",
+      "notes": {
+        "018830": "Read the two-byte parent offset.",
+        "018832": "Fetch the current parent integer X, with no local owner-ID check.",
+        "018835": "The wide BIT maps bit six of +$11 to V.",
+        "018837": "Set V selects the right-facing branch.",
+        "01882E": "Widen A and both indexes.",
+        "01883B": "For left-facing, retire on a clear sign after parent minus child, including equality.",
+        "01883D": "A negative difference continues to motion."
+      }
+    },
+    {
+      "at": "01883F",
+      "count": 2,
+      "m": 16,
+      "x": 16,
+      "role": "Compare the right-facing emitter.",
+      "notes": {
+        "018841": "For right-facing a negative difference retires. Equality allows another move.",
+        "01883F": "Use the same integer subtraction as on the other side."
+      }
+    },
+    {
+      "at": "018843",
+      "count": 4,
+      "m": 16,
+      "x": 16,
+      "role": "Accelerate and move before pose and visibility updates.",
+      "notes": {
+        "018843": "Return to byte A and indexes.",
+        "018845": "The signed-acceleration mover updates the words, then integrates them into Q8 positions. First-step native horizontal values are -1496 for charged left, +1496 for charged right, +40 for combined left and -40 for combined right.",
+        "018849": "Only a surviving instance advances the pose.",
+        "01884D": "Tail-call the camera and queue service after motion."
+      }
+    },
+    {
+      "at": "018FFC",
+      "count": 6,
+      "m": 8,
+      "x": 8,
+      "role": "Gate the ordinary charged request on visibility and a modulo-four clock.",
+      "notes": {
+        "019003": "Test the two low bits of $09CB.",
+        "019005": "Skip nonmatching ticks.",
+        "019007": "Attempt an ordinary charged trail. The helper returns wide indexes.",
+        "018FFC": "The preceding $02:D636 call supplied the visibility byte.",
+        "018FFE": "A zero result follows the parent transition path without issuing this request."
+      }
+    },
+    {
+      "at": "019105",
+      "count": 5,
+      "m": 8,
+      "x": 8,
+      "role": "Apply the shared count limit before searching for an ordinary trail slot.",
+      "notes": {
+        "019105": "Widen indexes only.",
+        "01910A": "The shared byte is compared with sixteen.",
+        "01910C": "BPL tests bit seven of the wrapped difference, which rejects counts 16 through 143. Normal counts are well inside this range.",
+        "01910E": "Scan for a free effect header. Return with byte A, 16-bit indexes and Z set on success."
+      }
+    },
+    {
+      "at": "019112",
+      "count": 21,
+      "m": 8,
+      "x": 16,
+      "role": "Create the ordinary slot with its high activity bit already set.",
+      "notes": {
+        "019112": "A failed slot search skips all writes.",
+        "019116": "Write $88 to the active byte.",
+        "019120": "Copy the parent direction flags.",
+        "019125": "Copy the current ordinal before the caller increments it.",
+        "019133": "Store the emitter direct page as a two-byte parent pointer.",
+        "019138": "Copy only integer X.",
+        "019140": "Normalize A on success or failure. The indexes are still wide.",
+        "01911B": "Write family-one ID $34.",
+        "01912A": "Copy the parent field at +$18.",
+        "01912D": "Select speed word offset zero.",
+        "01913D": "Copy only integer Y. No fraction is cleared."
+      }
+    },
+    {
+      "at": "01C640",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Select the combined parent emission branch.",
+      "notes": {
+        "01C640": "The preceding visibility service returns byte registers on the reviewed path.",
+        "01C642": "Offset zero selects $C656. Offset two instead goes to the other parent branch."
+      }
+    },
+    {
+      "at": "01C656",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "Count combined requests on the same clock.",
+      "notes": {
+        "01C659": "Mask the two low frame-counter bits.",
+        "01C65B": "A nonzero remainder skips the request.",
+        "01C65D": "Try the combined slot writer. Its index registers return wide."
+      }
+    },
+    {
+      "at": "01C6CD",
+      "count": 6,
+      "m": 8,
+      "x": 8,
+      "role": "Apply the same shared threshold to combined trails.",
+      "notes": {
+        "01C6CD": "Widen both widths, then narrow A explicitly.",
+        "01C6D1": "Read $0A82.",
+        "01C6D6": "Use the same sign-based rejection as the charged path.",
+        "01C6D8": "Call the ordinary small-effect allocator."
+      }
+    },
+    {
+      "at": "01C6DC",
+      "count": 20,
+      "m": 8,
+      "x": 16,
+      "role": "Create the combined slot with an initial activity byte of one.",
+      "notes": {
+        "01C6DC": "A nonzero allocator return skips the slot writes.",
+        "01C6DE": "Increment the low byte of the zero header. The alternate pass treats this differently until initialization sets $88.",
+        "01C6E3": "Use the same family-one ID $34.",
+        "01C6E8": "Copy the parent flags.",
+        "01C6ED": "Copy the pre-increment ordinal.",
+        "01C6F2": "Copy parent +$18.",
+        "01C6F7": "Set the byte offset to two, selecting zero initial speed.",
+        "01C6FD": "Store the emitter base.",
+        "01C702": "Copy integer X.",
+        "01C707": "Copy integer Y while retaining the slot fraction.",
+        "01C70A": "Restore byte A, with X and Y still wide."
+      }
+    },
+    {
+      "at": "01900A",
+      "count": 2,
+      "m": 8,
+      "x": 16,
+      "role": "Update the charged ordinal after the allocator returns.",
+      "notes": {
+        "01900A": "Advance the parent ordinal on an attempted request, including failure.",
+        "01900C": "Join the parent continuation."
+      }
+    },
+    {
+      "at": "01C660",
+      "count": 2,
+      "m": 8,
+      "x": 16,
+      "role": "Advance the combined ordinal after the allocation attempt.",
+      "notes": {
+        "01C660": "Increment the local ordinal whether the attempt succeeded or failed.",
+        "01C662": "A skipped call branches directly to this return with byte indexes. The successful or rejected call path shown returns wide indexes."
+      }
+    },
+    {
+      "at": "018CA4",
+      "count": 7,
+      "m": 8,
+      "x": 8,
+      "role": "Apply the emitter sign to both byte and word arguments.",
+      "notes": {
+        "018CA4": "Preserve the incoming status. The acceleration caller uses byte A, while both other calls use word A and word indexes.",
+        "018CA5": "Widen A before inspecting the adjacent direction byte.",
+        "018CA9": "Clear bit six of +$11 skips negation.",
+        "018CAB": "Complement and increment the entire word. In the byte caller only the low byte is consumed.",
+        "018CAF": "Restore the original widths."
+      }
+    },
+    {
+      "at": "018CB0",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Return the negated argument.",
+      "notes": {
+        "018CB0": "The saved widths apply, including the wide variants."
+      }
+    },
+    {
+      "at": "018CB1",
+      "count": 1,
+      "m": 16,
+      "x": 8,
+      "role": "Restore status for the unchanged argument.",
+      "notes": {
+        "018CB1": "No arithmetic occurs on the clear-V path."
+      }
+    },
+    {
+      "at": "018CB2",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Return the unchanged argument.",
+      "notes": {
+        "018CB2": "The saved status also restores wide callers on this path."
+      }
+    },
+    {
+      "at": "02D7DB",
+      "count": 11,
+      "m": 16,
+      "x": 8,
+      "role": "Apply the signed horizontal coefficient and transfer to the shared position adder.",
+      "notes": {
+        "02D7DB": "The earlier vertical update in $02:D7C2 left A wide. Set carry for the subtraction.",
+        "02D7DC": "Read a word but keep only +$1F.",
+        "02D7E4": "Leave nonnegative coefficients unchanged.",
+        "02D7E6": "Sign-extend a negative coefficient.",
+        "02D7E9": "Subtract the current velocity from the signed byte.",
+        "02D7EB": "Complement then increment to form velocity minus coefficient.",
+        "02D7EF": "Store the updated signed Q8 word.",
+        "02D7F1": "Branch into the position mover at $02:D78F. It uses the flags saved on entry to $02:D7C2."
+      }
+    }
+  ],
+  "fields": [
+    {
+      "base": "Effect $34 direct page, $1818 through $1D17 at stride $20",
+      "offset": "+$00",
+      "size": 1,
+      "meaning": "Activity flags. Charged creation writes $88. Combined creation increments a free header to $01. The controller itself writes $88.",
+      "refs": [
+        "019116",
+        "01C6DE",
+        "0187BE",
+        "80DB0F",
+        "80DB34"
+      ]
+    },
+    {
+      "base": "Effect $34 direct page, $1818 through $1D17 at stride $20",
+      "offset": "+$01",
+      "size": 1,
+      "meaning": "Initialization byte. Zero enters setup, then one selects the marker and parent checks.",
+      "refs": [
+        "0187B8",
+        "0187C0"
+      ]
+    },
+    {
+      "base": "Effect $34 direct page, $1818 through $1D17 at stride $20",
+      "offset": "+$05",
+      "size": 2,
+      "meaning": "Integer X, separate from the slot fraction at +$04. Initial offset is sixteen pixels behind the emitter.",
+      "refs": [
+        "019138",
+        "01C702",
+        "018804",
+        "018839",
+        "01883F"
+      ]
+    },
+    {
+      "base": "Effect $34 direct page, $1818 through $1D17 at stride $20",
+      "offset": "+$08",
+      "size": 2,
+      "meaning": "Integer Y, separate from the fraction at +$07. The selected vertical offset is applied once.",
+      "refs": [
+        "01913D",
+        "01C707",
+        "01881D"
+      ]
+    },
+    {
+      "base": "Effect $34 direct page, $1818 through $1D17 at stride $20",
+      "offset": "+$0A",
+      "size": 1,
+      "meaning": "ID $34 in the small-effect table only.",
+      "refs": [
+        "01911B",
+        "01C6E3",
+        "80DB17",
+        "80DB3E"
+      ]
+    },
+    {
+      "base": "Effect $34 direct page, $1818 through $1D17 at stride $20",
+      "offset": "+$0B",
+      "size": 1,
+      "meaning": "Ordinal. Only the low nibble selects the sixteen signed vertical offsets.",
+      "refs": [
+        "019125",
+        "01C6ED",
+        "018806"
+      ]
+    },
+    {
+      "base": "Effect $34 direct page, $1818 through $1D17 at stride $20",
+      "offset": "+$0C",
+      "size": 2,
+      "meaning": "Low-memory parent base from TDC. The active effect reads integer X through this pointer.",
+      "refs": [
+        "019133",
+        "01C6FD",
+        "018830",
+        "018832"
+      ]
+    },
+    {
+      "base": "Effect $34 direct page, $1818 through $1D17 at stride $20",
+      "offset": "+$0F",
+      "size": 1,
+      "meaning": "A set high bit causes retirement before the motion step.",
+      "refs": [
+        "018821"
+      ]
+    },
+    {
+      "base": "Effect $34 direct page, $1818 through $1D17 at stride $20",
+      "offset": "+$10",
+      "size": 1,
+      "meaning": "Speed table byte displacement. The two constructors write zero or two.",
+      "refs": [
+        "01912D",
+        "01C6F7",
+        "0187E9"
+      ]
+    },
+    {
+      "base": "Effect $34 direct page, $1818 through $1D17 at stride $20",
+      "offset": "+$11",
+      "size": 1,
+      "meaning": "Emitter direction flags. Bit six is the V source of the 16-bit BIT at +$10.",
+      "refs": [
+        "019120",
+        "01C6E8",
+        "018835",
+        "018CA7"
+      ]
+    },
+    {
+      "base": "Effect $34 direct page, $1818 through $1D17 at stride $20",
+      "offset": "+$1A",
+      "size": 2,
+      "meaning": "Signed Q8 horizontal speed, initialized from the selected record and updated before every movement call.",
+      "refs": [
+        "0187F6",
+        "02D7E9",
+        "02D7EF"
+      ]
+    },
+    {
+      "base": "Effect $34 direct page, $1818 through $1D17 at stride $20",
+      "offset": "+$1C",
+      "size": 2,
+      "meaning": "Vertical speed is cleared at initialization.",
+      "refs": [
+        "0187F8"
+      ]
+    },
+    {
+      "base": "Effect $34 direct page, $1818 through $1D17 at stride $20",
+      "offset": "+$1E",
+      "size": 1,
+      "meaning": "Vertical acceleration, cleared.",
+      "refs": [
+        "0187DB"
+      ]
+    },
+    {
+      "base": "Effect $34 direct page, $1818 through $1D17 at stride $20",
+      "offset": "+$1F",
+      "size": 1,
+      "meaning": "Horizontal coefficient. Signed -40 on the left path or +40 on the right path. The mover subtracts the value.",
+      "refs": [
+        "0187D9",
+        "02D7DC"
+      ]
+    },
+    {
+      "base": "Emitting weapon direct page",
+      "offset": "+$37",
+      "size": 1,
+      "meaning": "Wrapping ordinal advances per admitted clock tick even on a refused request. It is copied into effect +$0B on success.",
+      "refs": [
+        "019123",
+        "01900A",
+        "01C6EB",
+        "01C660"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$09CB",
+      "size": 1,
+      "meaning": "Both emission paths test whether the low two bits are zero.",
+      "refs": [
+        "019000",
+        "01C656"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$0A82",
+      "size": 1,
+      "meaning": "Shared count, used before slot search but updated in child setup and retirement. The other count stores at $01:8582 and $01:85E0 also address this byte.",
+      "refs": [
+        "019107",
+        "01C6D1",
+        "0187C2",
+        "018827"
+      ]
+    },
+    {
+      "base": "DBR $06 at $B7E7",
+      "offset": "+$00",
+      "size": 16,
+      "meaning": "Signed byte offsets by ordinal modulo 16, in pixels. The sequence is -14, 6, 0, -6, 14, -14, 6, 0, -6, 14, 0, -14, 6, -6, 14, 0.",
+      "refs": [
+        "01880C"
+      ]
+    },
+    {
+      "base": "DBR $06 at $B7F7",
+      "offset": "+$00",
+      "size": 4,
+      "meaning": "Two little-endian signed Q8 words of -1536 and zero, indexed by raw byte displacement.",
+      "refs": [
+        "0187EF"
+      ]
+    }
+  ],
+  "pointers": [
+    {
+      "at": "80F58F",
+      "target": "80F6A9",
+      "use": "80DB1B",
+      "width": 2,
+      "bank": "80",
+      "meaning": "Regular directory entry at $F527 plus $68."
+    },
+    {
+      "at": "80F6AA",
+      "target": "0187B8",
+      "use": "80F6A9",
+      "width": 3,
+      "bank": "01",
+      "meaning": "Full destination, shared by both dispatch passes."
+    },
+    {
+      "at": "0187D6",
+      "target": "018CA4",
+      "use": "0187D5",
+      "width": 3,
+      "bank": "01",
+      "meaning": "Use the negation helper for the signed byte."
+    },
+    {
+      "at": "0187F3",
+      "target": "018CA4",
+      "use": "0187F2",
+      "width": 3,
+      "bank": "01",
+      "meaning": "Use the same helper for speed."
+    },
+    {
+      "at": "0187FE",
+      "target": "018CA4",
+      "use": "0187FD",
+      "width": 3,
+      "bank": "01",
+      "meaning": "Use it for the integer displacement."
+    },
+    {
+      "at": "0187DE",
+      "target": "04BE35",
+      "use": "0187DD",
+      "width": 3,
+      "bank": "04",
+      "meaning": "Advance the random stream."
+    },
+    {
+      "at": "01882B",
+      "target": "02D928",
+      "use": "01882A",
+      "width": 3,
+      "bank": "02",
+      "meaning": "Tail-call local slot cleanup."
+    },
+    {
+      "at": "018846",
+      "target": "02D7C2",
+      "use": "018845",
+      "width": 3,
+      "bank": "02",
+      "meaning": "Integrate signed acceleration before position."
+    },
+    {
+      "at": "01884E",
+      "target": "02D636",
+      "use": "01884D",
+      "width": 3,
+      "bank": "02",
+      "meaning": "Queue visibility after motion."
+    },
+    {
+      "at": "019008",
+      "target": "019105",
+      "use": "019007",
+      "width": 2,
+      "bank": "01",
+      "meaning": "Ordinary charged slot writer."
+    },
+    {
+      "at": "01910F",
+      "target": "02D859",
+      "use": "01910E",
+      "width": 3,
+      "bank": "02",
+      "meaning": "Search the forty-record pool."
+    },
+    {
+      "at": "01C652",
+      "target": "01C656",
+      "use": "01C642",
+      "width": 2,
+      "bank": "01",
+      "meaning": "Parent offset zero calls the combined emission path."
+    },
+    {
+      "at": "01C65E",
+      "target": "01C6CD",
+      "use": "01C65D",
+      "width": 2,
+      "bank": "01",
+      "meaning": "Combined slot writer."
+    },
+    {
+      "at": "01C6D9",
+      "target": "02D859",
+      "use": "01C6D8",
+      "width": 3,
+      "bank": "02",
+      "meaning": "Search the same effect pool."
+    }
+  ],
+  "gaps": [
+    "X3BusterTrailControl mirrors the two speeds, steps immediately and implements the asymmetry at equality. Its comparison uses managed integer ordering. The ROM uses the sign of a wrapping 16-bit subtraction. No room-scale overflow discrepancy was demonstrated.",
+    "NativeBusterTrails.EmitX3BusterTrail checks the global engine limit and, in original-slot mode, counts live or spawning X3BusterTrailEffect instances. The shown managed path rounds the origin down and does not itself scan all forty mixed effects. The ROM uses the shared $0A82 byte and a separate physical free-header search. Coincident attempts can observe the same count before child setup.",
+    "The engine adapter advances the RNG in OnSpawn and retains a last parent coordinate if its reference disappears. The native routine reads through a raw pointer. Slot reuse, alternate-dispatch frequency, retained fractions and precise ordering during pool saturation were not tested here. The source fixtures are corroborating evidence only."
+  ]
+}

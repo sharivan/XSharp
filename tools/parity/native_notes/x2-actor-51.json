@@ -1,0 +1,2443 @@
+{
+  "id": "x2-actor-51",
+  "game": "X2",
+  "title": "Crystal Block $51, four moving solids and stage $06 terrain changes",
+  "summary": "The X2 object inventory names decimal 81 Crystal Block. The four type 3 events in stage $06 match four original_object placements in the level package. This is a player-X trigger followed by a 48-update shake and an event-specific sequence, distinct from Ice Block $40 and its type 2 initializer $11. Player X must strictly exceed the table threshold while the block is inside the camera window. The normal pass snapshots both coordinates and applies the supported player's integer displacement after the action, including shake and clamps. Route 0 moves left, drops, then retires. Route 1 drops, moves right and writes a terminal terrain patch. Route 2 moves left through three extra terrain changes before dropping and patching. Route 3 moves left and patches. The local scalar cycles from $0500 to $05F0 after first reaching $05F0. Three routes use Cx4 angle $0127. Route 1 uses $01D9. Left clamps on equality or overshoot, while right and downward motion require strict overshoot. The controller issues up to nine independent type 1 allocations per burst with no owner link. The project inventory marks the motion and contact implementation pending.",
+  "sources": [
+    "EnemyExtractor/RomImage.cs",
+    "docs/objects/implementation-progress.json",
+    "docs/objects/README.md",
+    "docs/levels/x2-event-review.md",
+    "docs/parity/native-code/x2/x2-proximity.md",
+    "MegaEDXCore/MegaEDX/MMXCore.cs",
+    "MegaEDXCore/Research/mmx2-usa-runtime.json",
+    "XSharp.LevelSandbox/Assets/Levels/X2/06.xlevel",
+    "XSharp.Enemies.X2/X2ActorDispatcher.cs"
+  ],
+  "blocks": [
+    {
+      "at": "80D211",
+      "count": 12,
+      "m": 8,
+      "x": 8,
+      "role": "Save both integer coordinates on ordinary dispatch. The restricted entry starts at $D21B.",
+      "notes": {
+        "80D211": "X is byte-sized from the slot pass. Widen A for both snapshots.",
+        "80D215": "Save old integer X at +$22.",
+        "80D219": "Save old integer Y at +$24.",
+        "80D21B": "Restore byte A before the indexed dispatch.",
+        "80D21F": "Clear the prior bit 7 in +$0E.",
+        "80D223": "Double the actor ID as a byte. $51 selects offset $A2.",
+        "80D225": "Program-bank table at $FB8E. The extractor uses the $80 LoROM mirror for this lookup."
+      }
+    },
+    {
+      "at": "80FDEF",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Long-call veneer in the program bank.",
+      "notes": {
+        "80FDEF": "Enter bank $05 with M8/X8 and the slot as D. The gameplay tables remain in DB $06.",
+        "80FDF3": "After RTL, return to the original slot pass by RTS. The release path may leave X16."
+      }
+    },
+    {
+      "at": "0591BF",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Select a lifecycle routine.",
+      "notes": {
+        "0591BF": "Byte index from +$01. The table uses byte offsets, not ordinal indices.",
+        "0591C1": "Tail dispatch into one of four program-bank routines."
+      }
+    },
+    {
+      "at": "0591CC",
+      "count": 21,
+      "m": 8,
+      "x": 8,
+      "role": "Configure the solid descriptor and the route byte offset.",
+      "notes": {
+        "0591CC": "Common setup selects phase 2, assigns metadata from $06:A3ED for ID $51 and zeros the motion words. It returns M8/X8.",
+        "0591D0": "Clear the actor byte at +$2F.",
+        "0591D4": "Read byte 0, $40, 0 or 0 by parameter. Only parameter 1 adds bit 6.",
+        "0591D9": "Preserve attributes other than the optional OR mask.",
+        "0591DD": "Write the constant 2 to +$12.",
+        "0591DF": "Begin the intermediate threshold list at offset zero.",
+        "0591E3": "Select the solid descriptor at DB:$D7FB. The first four bytes encode offsets (0,-9) and extents (32,40).",
+        "0591E6": "Store its word pointer. The caller keeps DB $06.",
+        "0591EA": "Ignore +$0C when doubling the event parameter under M16.",
+        "0591EF": "Read one of four relative byte offsets in $06:D825.",
+        "0591F2": "This word write also initializes the low byte at +$35. Later +$34 is read as one byte.",
+        "0591F8": "Initialize selector zero. Status and DB are preserved, then execution falls through."
+      }
+    },
+    {
+      "at": "0591FC",
+      "count": 6,
+      "m": 8,
+      "x": 8,
+      "role": "Solve support and publish contact before executing the action.",
+      "notes": {
+        "0591FE": "Replace the contact byte with $80. Bit 0 will be set on support.",
+        "059200": "Resolve eligible player overlap. The high bit prevents one damage path in the vertical solver.",
+        "059204": "Test overlap again and publish contact and side in bits 7 and 6 of $0A04.",
+        "059208": "Reload the even action offset after both status-preserving helpers.",
+        "05920A": "Call through the bank $05 table. Every local route returns to the same support-bit test."
+      }
+    },
+    {
+      "at": "05920D",
+      "count": 5,
+      "m": 8,
+      "x": 8,
+      "role": "Carry the rider after the selected action, then run camera handling.",
+      "notes": {
+        "05920F": "Shift the support flag into carry.",
+        "059210": "An unsupported player skips both coordinate adjustments.",
+        "059212": "Apply the integer displacement since the slot snapshot on both axes.",
+        "059216": "Tail into the wider camera handler. A phase written by the action is dispatched on a later pass."
+      }
+    },
+    {
+      "at": "059228",
+      "count": 5,
+      "m": 8,
+      "x": 8,
+      "role": "Wait inside the camera window.",
+      "notes": {
+        "059228": "Camera-relative X must be in [-64,320) and Y in [-64,288). Carry means outside.",
+        "05922C": "An inside point continues to the threshold test.",
+        "059230": "Outside selects phase 6, with marker release on the next lifecycle dispatch."
+      }
+    },
+    {
+      "at": "059233",
+      "count": 12,
+      "m": 8,
+      "x": 8,
+      "role": "Require player X to be strictly beyond the chosen threshold.",
+      "notes": {
+        "059237": "Zero-extend parameter 0 through 3 before doubling it.",
+        "05923C": "Word thresholds are 1712, 3222, 4624 and 4880 pixels in parameter order.",
+        "05923F": "Compare threshold minus player X as unsigned words.",
+        "059244": "Wait on equality as well as smaller player X.",
+        "059248": "Apply relative map patch 4, or 5 for parameter 1.",
+        "05924B": "Consume the first command. All four streams start at action $0C."
+      }
+    },
+    {
+      "at": "05924E",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Return while the player has not crossed.",
+      "notes": {
+        "05924E": "Keep the current action and cursor."
+      }
+    },
+    {
+      "at": "05924F",
+      "count": 18,
+      "m": 8,
+      "x": 8,
+      "role": "Move toward smaller X. Clamp only when the next update sees X at or past the target.",
+      "notes": {
+        "059251": "The first update starts a scalar ramp.",
+        "059253": "Latch initialization. This substep is a boolean, unlike action 6.",
+        "059259": "Clear scalar speed before the first Cx4 call.",
+        "05925E": "Seed the acceleration pair with $2000. This route integrates projected velocities directly.",
+        "059264": "Compare target X against the current integer coordinate.",
+        "059268": "Move while target is smaller.",
+        "05926A": "Clamp only the integer word. Leave the X fraction unchanged.",
+        "05926E": "Only parameter 0 issues the fixed patch and allocation burst here.",
+        "059271": "Request the first axis effect with count 30.",
+        "059274": "Advance the byte cursor to the next action."
+      }
+    },
+    {
+      "at": "059277",
+      "count": 6,
+      "m": 16,
+      "x": 8,
+      "role": "Project the old scalar, integrate once, and prepare the next scalar.",
+      "notes": {
+        "059277": "M16 on this branch. Clear the angle high byte and the adjacent first magnitude byte.",
+        "05927D": "Write angle $0127.",
+        "059280": "Convert angle and magnitude into velocity words. Returns A16.",
+        "059283": "Add VX to X and subtract VY from Y in 24-bit fixed point. The helper restores M16.",
+        "059287": "Advance the scalar. Returns M8."
+      }
+    },
+    {
+      "at": "05928A",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "After movement, test extra thresholds and bilateral contact.",
+      "notes": {
+        "05928A": "Only parameter 2 can patch another section and restart the scalar ramp.",
+        "05928D": "Evaluate the combined player contact bits, then return to the action caller."
+      }
+    },
+    {
+      "at": "059290",
+      "count": 16,
+      "m": 8,
+      "x": 8,
+      "role": "Parameter 1 moves toward greater X after its drop.",
+      "notes": {
+        "059292": "Initialize once per horizontal segment.",
+        "059298": "Start at zero magnitude.",
+        "05929D": "Store $8000 in the acceleration pair. The constant-velocity integrator does not read the pair.",
+        "0592A5": "Compare the target against current integer X.",
+        "0592A7": "Move even on equality. The clamp needs a strict overshoot.",
+        "0592A9": "Return integer X to 3872 without clearing the fraction.",
+        "0592AD": "Request count 30 on the first axis.",
+        "0592B0": "Advance to action 8."
+      }
+    },
+    {
+      "at": "0592B3",
+      "count": 6,
+      "m": 16,
+      "x": 8,
+      "role": "Project the opposing angle and preserve the word accumulator until the increment.",
+      "notes": {
+        "0592B3": "The taken comparison reaches this point in M16.",
+        "0592B9": "Use angle $01D9 with the same scalar and projection service.",
+        "0592BC": "Return projected VX and VY in +$1A and +$1C. A remains wide.",
+        "0592BF": "Apply the projected velocities before updating the scalar.",
+        "0592C3": "The common increment narrows A on return."
+      }
+    },
+    {
+      "at": "0592C6",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Check for opposed contact.",
+      "notes": {
+        "0592C6": "Run the same damage predicate used on the other moving paths."
+      }
+    },
+    {
+      "at": "0592C9",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Dispatch the drop substep.",
+      "notes": {
+        "0592C9": "Here +$03 is an even byte offset.",
+        "0592CB": "Substeps 0, 2 and 4 select setup, acceleration and a one-update hold."
+      }
+    },
+    {
+      "at": "0592D4",
+      "count": 8,
+      "m": 8,
+      "x": 8,
+      "role": "Begin the vertical segment.",
+      "notes": {
+        "0592D6": "Select substep two for later updates.",
+        "0592DA": "Zero VX.",
+        "0592DC": "Zero VY. Position fractions survive.",
+        "0592E1": "Acceleration bytes become vertical 64 and horizontal zero. Fall through."
+      }
+    },
+    {
+      "at": "0592E5",
+      "count": 13,
+      "m": 8,
+      "x": 8,
+      "role": "Stop at the target only after a strict Y overshoot.",
+      "notes": {
+        "0592E9": "Compare target Y with current integer Y.",
+        "0592EB": "Greater or equal continues the fall.",
+        "0592ED": "Clamp the integer coordinate, retaining its fraction.",
+        "0592F3": "Select the hold substep.",
+        "0592F7": "One subsequent update decrements this to zero.",
+        "0592FB": "Request 30 on the second axis through the status-preserving helper."
+      }
+    },
+    {
+      "at": "059300",
+      "count": 3,
+      "m": 16,
+      "x": 8,
+      "role": "Accelerate and test player contact during the drop.",
+      "notes": {
+        "059300": "The comparison supplies M16. Narrow before the call.",
+        "059302": "Subtract 64 from upward velocity and integrate. The first drop step adds 64 subpixels to Y.",
+        "059306": "Use the common bilateral contact check."
+      }
+    },
+    {
+      "at": "059309",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Consume the hold counter.",
+      "notes": {
+        "059309": "The normal one-update hold expires immediately on this dispatch.",
+        "05930D": "Fetch the next command without running it yet."
+      }
+    },
+    {
+      "at": "059310",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Return if a larger hold remains.",
+      "notes": {
+        "059310": "Unused for the observed one-update hold."
+      }
+    },
+    {
+      "at": "059311",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Patch the terminal position on action 8.",
+      "notes": {
+        "059311": "Use 6 as the base selector.",
+        "059313": "Apply the block-relative terminal patch. Parameter 1 changes the selector to 7."
+      }
+    },
+    {
+      "at": "059316",
+      "count": 7,
+      "m": 8,
+      "x": 8,
+      "role": "Action $0A and the end of action 8 share this exit.",
+      "notes": {
+        "059318": "Select lifecycle phase 4. Slot clearing is deferred to its next dispatch.",
+        "05931C": "Skip request $22 when no bits remain in the pre-action camera byte.",
+        "059320": "Forward request $22. The shared service is outside this actor review."
+      }
+    },
+    {
+      "at": "059325",
+      "count": 21,
+      "m": 8,
+      "x": 8,
+      "role": "Shake for 48 action updates and emit a burst at the leading edge.",
+      "notes": {
+        "059327": "Initialize the timer only on entry.",
+        "05932D": "Seed 48. This dispatch already decrements it.",
+        "05932F": "Positive odd remainders toggle an integer-X bit. Zero begins the next command.",
+        "059333": "Consume the next command first, which clears the substep.",
+        "059336": "Use word widths and clear carry for the Y calculation.",
+        "05933A": "Burst Y equals integer block Y plus 36.",
+        "05933D": "Save absolute scratch Y for the allocator.",
+        "059340": "Default horizontal displacement is -31.",
+        "059343": "Word BIT sees bit 6 of +$11 as V. This is the final ORed attribute.",
+        "059347": "Choose +31 when V is set.",
+        "05934D": "Publish absolute burst X.",
+        "059352": "Enter the common allocation loop in M8/X16."
+      }
+    },
+    {
+      "at": "059355",
+      "count": 7,
+      "m": 8,
+      "x": 8,
+      "role": "Apply the periodic shake.",
+      "notes": {
+        "059358": "Even remainders return unchanged.",
+        "05935C": "Toggle bit 1 in the low integer X byte. This is XOR, not an accumulating addition.",
+        "05935E": "There are 24 toggles over 47 positive remainders. Uninterrupted shake restores the starting X."
+      }
+    },
+    {
+      "at": "059361",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Retire after the route finishes.",
+      "notes": {
+        "059361": "Clear slot bookkeeping directly without clearing the marker byte in WRAM."
+      }
+    },
+    {
+      "at": "059365",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Retire after failing the waiting-window check.",
+      "notes": {
+        "059365": "Clear the linked event latch when present, then clear the slot bookkeeping."
+      }
+    },
+    {
+      "at": "059369",
+      "count": 13,
+      "m": 8,
+      "x": 8,
+      "role": "Read one command at DB:$D825 plus the current byte offset.",
+      "notes": {
+        "059369": "The cursor is a byte. Even and odd offsets both occur.",
+        "05936B": "Fetch the action at offset zero of this command.",
+        "05936E": "Install the next action.",
+        "059370": "Reset first-update latch or substep.",
+        "059372": "Read the argument low byte even for terminal commands.",
+        "059377": "The following byte becomes the high half at +$36.",
+        "05937E": "Advance by three bytes without a terminator test.",
+        "059380": "Terminal actions finish without invoking this helper again."
+      }
+    },
+    {
+      "at": "059383",
+      "count": 9,
+      "m": 16,
+      "x": 8,
+      "role": "Advance the scalar by 1/16 pixel per update and fold back at six pixels.",
+      "notes": {
+        "059386": "Increment by 16 in units of 1/256 pixel.",
+        "05938C": "For the observed range, keep values below $0600.",
+        "05938E": "Reaching $0600 resets the scalar to $0500. Subsequent cycles have 16 distinct magnitudes.",
+        "059391": "Store for the next projection.",
+        "059393": "Both moving callers depend on M8 after this return."
+      }
+    },
+    {
+      "at": "059396",
+      "count": 13,
+      "m": 16,
+      "x": 8,
+      "role": "Submit Cx4 command $10 and copy the result as two velocities.",
+      "notes": {
+        "059396": "Clear the high magnitude byte and the first byte of the output area using an overlapping word store.",
+        "05939B": "Write the 16-bit scalar at $7F83.",
+        "0593A0": "A supplies mode 2.",
+        "0593A2": "Y supplies command $10.",
+        "0593A4": "Enter relocated WRAM code. The ROM source for this entry is $00:CCF5.",
+        "0593AA": "Read a word at $7F86, then skip one byte for the next component.",
+        "0593AD": "Assign horizontal velocity.",
+        "0593B2": "Assign upward velocity. Return M16/X8."
+      }
+    },
+    {
+      "at": "0593B5",
+      "count": 9,
+      "m": 8,
+      "x": 8,
+      "role": "Request damage on opposed contact flags in the moving branches.",
+      "notes": {
+        "0593B8": "Combine player contact bytes. Either one may supply each bit.",
+        "0593BD": "Require both low bits, irrespective of the six higher bits.",
+        "0593C3": "Write the candidate damage byte $7F.",
+        "0593C6": "Call player damage processing. That service can adjust the amount before updating health."
+      }
+    },
+    {
+      "at": "0593CB",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Request the first-axis effect.",
+      "notes": {
+        "0593CD": "Pass 30. The helper writes $1E89 and sets bit 0 of $1E88."
+      }
+    },
+    {
+      "at": "0593D2",
+      "count": 12,
+      "m": 8,
+      "x": 8,
+      "role": "Build block-relative map coordinates for selectors 4 through 7.",
+      "notes": {
+        "0593D2": "Only widen X and Y so A still carries the selector.",
+        "0593D6": "Copy integer X to absolute scratch at $002C, distinct from the contact byte under D.",
+        "0593DB": "Copy integer Y to absolute $002E.",
+        "0593E2": "Check the event parameter after restoring byte indexes.",
+        "0593E6": "Only parameter 1 increments the selector.",
+        "0593E7": "Call the entry that retains the two supplied coordinate words."
+      }
+    },
+    {
+      "at": "0593EC",
+      "count": 9,
+      "m": 8,
+      "x": 8,
+      "role": "Parameter 0 changes a fixed area at its first horizontal endpoint.",
+      "notes": {
+        "0593EE": "Other parameters return through the preceding RTS.",
+        "0593F2": "Use patch 8 with both coordinate bases cleared.",
+        "0593FB": "Set burst X to 1576.",
+        "059401": "Set burst Y to 1304. Continue with word indexes."
+      }
+    },
+    {
+      "at": "059404",
+      "count": 22,
+      "m": 8,
+      "x": 16,
+      "role": "Attempt up to nine type 1 effects, keeping all earlier allocations on failure.",
+      "notes": {
+        "059404": "Initialize Y to eight. The loop includes zero.",
+        "059407": "Scan 40 slots at $1818 through $1CF8. Return M8/X16, Z set on success. Y is preserved.",
+        "05940B": "Stop on the first allocation failure. The post-loop requests still execute.",
+        "05940D": "Activate the selected free slot.",
+        "059412": "Install type 1 ID $37.",
+        "059415": "Advance the random state once per successful effect. The service preserves both index registers.",
+        "05941C": "Add five to the low two random bits.",
+        "05941E": "Set bit 7 to request the randomized motion branch in $01:F068.",
+        "059420": "The complete parameter range is $85 through $88.",
+        "059425": "Supply $30 as the initial attribute byte.",
+        "05942D": "All successes use the same integer X.",
+        "059433": "Likewise Y. Fractions are not written here.",
+        "059439": "Continue through the zero iteration, ending with Y=$FFFF on a full batch."
+      }
+    },
+    {
+      "at": "05943B",
+      "count": 6,
+      "m": 8,
+      "x": 16,
+      "role": "Finish even on a completely full pool.",
+      "notes": {
+        "05943B": "Restore byte indexes after both success and early exhaustion.",
+        "05943F": "Issue request $2C irrespective of the number allocated.",
+        "059445": "Request the first axis with count 30."
+      }
+    },
+    {
+      "at": "05944A",
+      "count": 10,
+      "m": 8,
+      "x": 8,
+      "role": "Parameter 2 alone checks the ordered intermediate thresholds after movement.",
+      "notes": {
+        "05944E": "Other route parameters return through $9449.",
+        "059452": "Byte offset 0, 2, 4 or 6 into the threshold words.",
+        "059454": "Thresholds are 4640, 4528, 4480 and zero.",
+        "059457": "Compare threshold against the updated integer X.",
+        "05945B": "Take the event on X less than or equal to the threshold."
+      }
+    },
+    {
+      "at": "05945E",
+      "count": 20,
+      "m": 8,
+      "x": 8,
+      "role": "Apply one fixed map patch, reset speed and select the corresponding burst position.",
+      "notes": {
+        "059460": "Advance the cursor by two while X retains the old offset.",
+        "059463": "Divide the old byte offset by two.",
+        "059465": "Use selectors 9, 10 and 11 at the three positive thresholds.",
+        "059468": "Apply with a zero coordinate base. Save and restore the old X around the call.",
+        "05946D": "Zero the low scalar byte.",
+        "05946F": "Zero its high byte as well. The next projection starts at rest.",
+        "059472": "Double the old word offset to index four-byte coordinate pairs.",
+        "059476": "Read one X word under DB $06 with word indexes.",
+        "05947C": "Read the paired Y word.",
+        "059482": "Jump to the common effect burst with M8/X16."
+      }
+    },
+    {
+      "at": "2AA800",
+      "count": 7,
+      "m": 8,
+      "x": 8,
+      "role": "Absolute map changes use a zero base.",
+      "notes": {
+        "2AA803": "Clear four bytes of absolute scratch without changing A.",
+        "2AA80F": "Join the selector lookup after the alternate entry has saved P."
+      }
+    },
+    {
+      "at": "2AA811",
+      "count": 32,
+      "m": 8,
+      "x": 8,
+      "role": "Resolve a stage-relative list of bank $04 terrain pointers.",
+      "notes": {
+        "2AA811": "Relative entry keeps the caller's coordinate base. Both paths save status once.",
+        "2AA818": "Double the selector and keep its byte offset in Y.",
+        "2AA81F": "Push and install DB $04.",
+        "2AA823": "D becomes zero so offsets $2C and $2E refer to absolute scratch.",
+        "2AA826": "Read the current stage. Mask it to one byte.",
+        "2AA82C": "Doubling the masked stage clears carry.",
+        "2AA82F": "For stage 6 the word at $04:DE30 contributes relative offset $0040.",
+        "2AA833": "The second lookup reads a near pointer at $04:DE64 plus twice the selector.",
+        "2AA836": "Save the resulting table base in temporary direct page $20.",
+        "2AA847": "Read the header word through that pointer.",
+        "2AA84B": "A zero header skips patch processing and restores the saved registers."
+      }
+    },
+    {
+      "at": "2AA84E",
+      "count": 51,
+      "m": 16,
+      "x": 16,
+      "role": "Read count, direction, relative origin and data offset from seven-byte map runs.",
+      "notes": {
+        "2AA84F": "All eight checked selectors have header byte 1, keeping the first destination group.",
+        "2AA860": "Keep the destination adjustment in scratch $28.",
+        "2AA862": "The run list begins one byte after the header.",
+        "2AA875": "Mask away bit 7 before determining length and direction.",
+        "2AA878": "Zero low seven bits end the list.",
+        "2AA87A": "Bit 0 chooses the stepped coordinate. Bits 1 through 6 supply the count.",
+        "2AA883": "For a vertical run set index 2, selecting the Y scratch word.",
+        "2AA888": "Record the count for the inner loop.",
+        "2AA88F": "Retain the original direction and high flag.",
+        "2AA896": "Add the block X or zero.",
+        "2AA89F": "Add the block Y or zero.",
+        "2AA8A8": "The last word is relative to the start of the patch data, not to this run.",
+        "2AA8B3": "Resolve the first group's coordinate address as an offset.",
+        "2AA8B7": "Join the common writer."
+      }
+    },
+    {
+      "at": "2AA8BD",
+      "count": 22,
+      "m": 16,
+      "x": 16,
+      "role": "Apply a run and advance its selected coordinate by 16 pixels per word.",
+      "notes": {
+        "2AA8BF": "Add the selected destination adjustment.",
+        "2AA8C4": "Write one word to the WRAM level map.",
+        "2AA8C8": "Hand the changed cell to the shared update routine.",
+        "2AA8CD": "Advance data pointer by a word.",
+        "2AA8D0": "Use index 0 for X or 2 for Y.",
+        "2AA8D6": "Step by 16 pixels.",
+        "2AA8DE": "Repeat until the stored count reaches zero.",
+        "2AA8E5": "Service the accumulated changes when needed.",
+        "2AA8E8": "Process the next seven-byte run."
+      }
+    },
+    {
+      "at": "2AA8EB",
+      "count": 3,
+      "m": 16,
+      "x": 16,
+      "role": "Restore the actor context.",
+      "notes": {
+        "2AA8EB": "Restore DB $06.",
+        "2AA8EC": "Restore the slot direct page.",
+        "2AA8ED": "Restore caller M8/X8."
+      }
+    },
+    {
+      "at": "2AA8EE",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Return to the actor.",
+      "notes": {
+        "2AA8EE": "Both selector paths restore the original status first."
+      }
+    },
+    {
+      "at": "00CE41",
+      "count": 8,
+      "m": 8,
+      "x": 8,
+      "role": "Identify the ROM source of the WRAM projection service.",
+      "notes": {
+        "00CE43": "Last offset is $014E. A is byte-sized.",
+        "00CE46": "Source begins at $00:CCF2.",
+        "00CE4A": "Destination begins at $7E:2680.",
+        "00CE4F": "Copy down through offset zero. Entry $7E:2683 corresponds to source $00:CCF5.",
+        "00CE51": "Restore byte indexes."
+      }
+    },
+    {
+      "at": "00CCF5",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "The second relocated entry is a relative branch.",
+      "notes": {
+        "00CCF5": "Displacement $004F leads to source $00:CD47 or runtime $7E:26D5."
+      }
+    },
+    {
+      "at": "00CD47",
+      "count": 19,
+      "m": 8,
+      "x": 8,
+      "role": "Submit mode and command through the relocated code. Addresses shown are the ROM source.",
+      "notes": {
+        "00CD47": "Preserve mode 2 during the initial poll.",
+        "00CD4E": "Wait for bit 6 of $007F5E to clear.",
+        "00CD51": "Write mode 2.",
+        "00CD57": "Clear the next register.",
+        "00CD61": "Temporarily forward just bit 0 of the control shadow.",
+        "00CD66": "Command comes from Y. Here it is $10.",
+        "00CD70": "Poll bit 6 again before reading the output registers in the caller.",
+        "00CD76": "Restore the control shadow through the DB mirror. Widths remain M8/X8."
+      }
+    },
+    {
+      "at": "00DB94",
+      "count": 10,
+      "m": 16,
+      "x": 8,
+      "role": "Select the stage event stream with D zero.",
+      "notes": {
+        "00DB94": "Normalize A and index widths for stage selection.",
+        "00DB99": "Install DB $29.",
+        "00DB9D": "Double byte stage 6 to offset $0C.",
+        "00DBA1": "Fetch the stream pointer from $29:D3DD using M16/X8.",
+        "00DBA4": "Keep the source near pointer at direct page $10."
+      }
+    },
+    {
+      "at": "00DD34",
+      "count": 18,
+      "m": 16,
+      "x": 16,
+      "role": "Scan the five-byte marker and select the type 3 pool.",
+      "notes": {
+        "00DD39": "The current row must have a clear occupancy byte.",
+        "00DD3D": "Read its word at offset 3. This is a source pointer.",
+        "00DD47": "Set DB $29 for the packed record.",
+        "00DD4C": "Keep the low type nibble. All four rows here have type 3.",
+        "00DD51": "Pool dispatch uses twice the type. The result has M8/X16, Z set on success."
+      }
+    },
+    {
+      "at": "00DD55",
+      "count": 32,
+      "m": 8,
+      "x": 16,
+      "role": "Copy a successful marker to a slot. Only integer coordinate bytes are assigned.",
+      "notes": {
+        "00DD55": "Skip the latch and copy on allocation failure.",
+        "00DD60": "Set the marker byte under DB $7E.",
+        "00DD62": "Restore DB $29 for the packed source reads.",
+        "00DD69": "Y low byte from record offset 1.",
+        "00DD6F": "Y high byte from offset 2.",
+        "00DD75": "ID $51 at offset 3.",
+        "00DD7B": "Parameter at offset 4 selects the complete route.",
+        "00DD81": "X low byte from offset 5.",
+        "00DD86": "Use only the low five bits of the last packed byte for integer X high.",
+        "00DD8B": "Mark the slot active.",
+        "00DD92": "Keep the WRAM marker address in the new slot for possible release."
+      }
+    },
+    {
+      "at": "00DA70",
+      "count": 2,
+      "m": 16,
+      "x": 16,
+      "role": "Select a free-list scan by doubled event type.",
+      "notes": {
+        "00DA70": "Both widths become 16.",
+        "00DA72": "Type 3 selects word $00:DA7B."
+      }
+    },
+    {
+      "at": "80D1C1",
+      "count": 7,
+      "m": 8,
+      "x": 8,
+      "role": "Visit occupied slots under the ordinary scheduler.",
+      "notes": {
+        "80D1C3": "Start at $0D18.",
+        "80D1C6": "The slot address becomes D.",
+        "80D1C7": "Each slot starts in byte mode regardless of the previous return.",
+        "80D1CB": "Empty slots skip dispatch.",
+        "80D1CD": "Ordinary dispatch snapshots both coordinates before clearing bit 7 of the prior admission flag."
+      }
+    },
+    {
+      "at": "00DB4B",
+      "count": 10,
+      "m": 8,
+      "x": 8,
+      "role": "The out-of-range phase can release its marker for another admission.",
+      "notes": {
+        "00DB4D": "Widen indexes only for the marker address.",
+        "00DB4F": "Read the word supplied by $00:DD92.",
+        "00DB51": "Zero means no marker to release.",
+        "00DB58": "Clear exactly one marker byte in bank $7E.",
+        "00DB5B": "Restore DB and fall through with X16."
+      }
+    },
+    {
+      "at": "00DB5C",
+      "count": 6,
+      "m": 8,
+      "x": 8,
+      "role": "Clear common lifecycle words. Direct entry has X8, fallthrough from $DB4B has X16.",
+      "notes": {
+        "00DB5E": "Zero activity and phase.",
+        "00DB60": "Zero action and substep.",
+        "00DB62": "Clear two admission bytes. The marker itself is untouched on direct entry.",
+        "00DB66": "Return in M8, preserving the arriving index width."
+      }
+    },
+    {
+      "at": "08CCDC",
+      "count": 6,
+      "m": 16,
+      "x": 16,
+      "role": "Read the support branch reached within the shared player solver.",
+      "notes": {
+        "08CCDF": "Load the signed vertical correction.",
+        "08CCE2": "Nonnegative correction bypasses the support latch.",
+        "08CCE7": "Word TSB sets bit 0 of actor +$2C, preserving all other bits including the adjoining byte.",
+        "08CCE9": "Select the player's corresponding vertical contact flag."
+      }
+    },
+    {
+      "at": "08CD2E",
+      "count": 16,
+      "m": 8,
+      "x": 8,
+      "role": "Transfer both integer motion deltas for a rider.",
+      "notes": {
+        "08CD34": "Subtract the snapshot in +$22.",
+        "08CD3A": "Add current X minus previous X to player X.",
+        "08CD40": "Subtract the Y snapshot independently.",
+        "08CD46": "Apply just the integer Y difference to player Y.",
+        "08CD4B": "Restore caller status."
+      }
+    },
+    {
+      "at": "08CD4C",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Finish the rider transfer.",
+      "notes": {
+        "08CD4C": "The return resumes the wider camera check."
+      }
+    },
+    {
+      "at": "00D87E",
+      "count": 7,
+      "m": 16,
+      "x": 8,
+      "role": "On successful admission the camera handler supplies the next update's low bit.",
+      "notes": {
+        "00D882": "Set $81. The next dispatch clears bit 7 and leaves 1 for the terminal request test.",
+        "00D886": "Read queue selection byte 2 in the block case."
+      }
+    },
+    {
+      "at": "00D008",
+      "count": 12,
+      "m": 8,
+      "x": 8,
+      "role": "The type 1 scheduler handles the independently allocated effects.",
+      "notes": {
+        "00D00A": "Begin the $20-byte effect slots at $1818.",
+        "00D00D": "Install a new direct page for this effect.",
+        "00D00E": "Both register sizes are byte-sized at dispatch.",
+        "00D016": "Clear the previous admission bit.",
+        "00D01A": "Double ID $37 to $6E.",
+        "00D01C": "Dispatch through the type 1 table. This is distinct from the block's table."
+      }
+    },
+    {
+      "at": "00F7EA",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Long-call bridge for effect $37.",
+      "notes": {
+        "00F7EA": "Enter shared effect logic with the new slot as D.",
+        "00F7EE": "Return to the caller's indexed JSR after the effect returns."
+      }
+    },
+    {
+      "at": "01F068",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Dispatch the spawned effect by initialization status.",
+      "notes": {
+        "01F06A": "A cleared phase initializes the effect.",
+        "01F06C": "Subsequent dispatches use independent motion. No parent address is followed."
+      }
+    },
+    {
+      "at": "01F06F",
+      "count": 14,
+      "m": 8,
+      "x": 8,
+      "role": "Index the $37 parameter records.",
+      "notes": {
+        "01F06F": "Increment phase once.",
+        "01F078": "The ID distinguishes the $37 family.",
+        "01F07C": "Choose DB:$ED34 for this family.",
+        "01F07F": "Save this near pointer locally.",
+        "01F085": "Discard bit 7 for the record lookup.",
+        "01F089": "Four bytes per selector. The block's parameters use records 5 through 8."
+      }
+    },
+    {
+      "at": "01F0B8",
+      "count": 25,
+      "m": 8,
+      "x": 16,
+      "role": "Random motion for the four high-bit parameters.",
+      "notes": {
+        "01F0B8": "Clear the effect's update counter.",
+        "01F0BC": "Word BIT reads the top bit of +$0B through a word at +$0A.",
+        "01F0BE": "All four parameters from the block have this bit set.",
+        "01F0C3": "Set gravity 48 and horizontal increment zero.",
+        "01F0C5": "Draw a fresh random value in word mode.",
+        "01F0C9": "Mask to one of eight even offsets.",
+        "01F0CD": "Read signed VX from $06:EE38.",
+        "01F0D2": "Draw again, separately from the earlier selector and VX calls.",
+        "01F0DA": "Read positive upward velocity from $06:EE48.",
+        "01F0E1": "Subtract the first slot address from D.",
+        "01F0E8": "Replace the original parameter with the slot parity mask, zero or $20.",
+        "01F0ED": "Initialize the effect sequence using record byte 2 and return to the bridge."
+      }
+    },
+    {
+      "at": "01F0F1",
+      "count": 12,
+      "m": 8,
+      "x": 8,
+      "role": "Optional effect-local floor response.",
+      "notes": {
+        "01F0F3": "Read the child word at +$0C. The block does not write a floor word during the burst.",
+        "01F0F5": "Zero bypasses this optional path.",
+        "01F0F9": "Act only after Y exceeds a nonzero floor.",
+        "01F0FD": "Clear the one-shot floor after clamping.",
+        "01F105": "Negate then logically halve the velocity word."
+      }
+    },
+    {
+      "at": "01F108",
+      "count": 9,
+      "m": 16,
+      "x": 8,
+      "role": "Effect admission and retirement.",
+      "notes": {
+        "01F108": "All incoming paths still have word A.",
+        "01F10A": "Advance the effect counter.",
+        "01F10C": "Use the same narrow window as the block's waiting action.",
+        "01F116": "ID $37 skips this other ID's counter decrement.",
+        "01F11B": "Retire without releasing a stage marker."
+      }
+    },
+    {
+      "at": "01F11F",
+      "count": 8,
+      "m": 8,
+      "x": 8,
+      "role": "Integrate independent effect motion, then stagger admission by slot parity.",
+      "notes": {
+        "01F11F": "Decrease upward speed by 48 and integrate.",
+        "01F123": "Advance the local sequence.",
+        "01F129": "Move update parity into carry.",
+        "01F12A": "Read slot parity, leaving carry intact.",
+        "01F12E": "Odd slots skip the camera queue service on odd updates.",
+        "01F130": "Otherwise enter the narrower camera queue service."
+      }
+    },
+    {
+      "at": "01F132",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Complementary odd-update branch for even slots.",
+      "notes": {
+        "01F132": "Even slots skip the queue service on even updates.",
+        "01F134": "Tail into the narrower admission test."
+      }
+    },
+    {
+      "at": "01F138",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Skip this effect admission pass.",
+      "notes": {
+        "01F138": "Motion and sequence progression have already run."
+      }
+    },
+    {
+      "at": "80CEEE",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Normal type 3 scheduling precedes the normal effect pass.",
+      "notes": {
+        "80CEEE": "With $1F27 clear, process occupied actor slots. This is the $80 mirror of $00:CEEE."
+      }
+    },
+    {
+      "at": "00CF39",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "The normal effects pass can initialize freshly allocated children in the same outer update.",
+      "notes": {
+        "00CF39": "With $1F29 clear, walk the type 1 pool after the ordinary actor pass."
+      }
+    },
+    {
+      "at": "08D89B",
+      "count": 15,
+      "m": 8,
+      "x": 16,
+      "role": "Verify the contact descriptor read by the indexed overlap helper.",
+      "notes": {
+        "08D89B": "Read the other slot's pointer into Y.",
+        "08D89E": "Use the block's +$20 pointer as a 16-bit X index.",
+        "08D8A4": "Set D to zero temporarily.",
+        "08D8A5": "Read X extent 32 from $06:D7FD.",
+        "08D8A9": "Add the other descriptor's corresponding byte.",
+        "08D8B0": "Read Y extent 40 from $06:D7FE.",
+        "08D8B4": "Combine it with the other descriptor's Y extent."
+      }
+    }
+  ],
+  "fields": [
+    {
+      "base": "Type 3 actor direct page",
+      "offset": "+$00",
+      "size": 1,
+      "meaning": "Occupancy. The marker copy increments a free slot and normal dispatch visits occupied slots. Common release clears it with +$01.",
+      "refs": [
+        "00DD8B",
+        "80D1C9",
+        "00DB5E"
+      ]
+    },
+    {
+      "base": "Type 3 actor direct page",
+      "offset": "+$01",
+      "size": 1,
+      "meaning": "Lifecycle byte offset 0, 2, 4 or 6. Common setup installs 2. Values 4 and 6 differ in whether they leave the event latched.",
+      "refs": [
+        "0591BF",
+        "0591CC",
+        "059230",
+        "059318"
+      ]
+    },
+    {
+      "base": "Type 3 actor direct page",
+      "offset": "+$02",
+      "size": 1,
+      "meaning": "Action offset into seven near words. Zero waits. The route reader supplies 2 left, 4 right, 6 drop, 8 finish with patch, $0A finish directly or $0C shake.",
+      "refs": [
+        "059208",
+        "05936E"
+      ]
+    },
+    {
+      "base": "Type 3 actor direct page",
+      "offset": "+$03",
+      "size": 1,
+      "meaning": "Action-local latch. Boolean 0/1 for shake and horizontal motion, even substep 0/2/4 for falling. Every route read clears this byte.",
+      "refs": [
+        "05924F",
+        "059290",
+        "0592C9",
+        "0592D6",
+        "0592F3",
+        "059325",
+        "059370"
+      ]
+    },
+    {
+      "base": "Type 3 actor direct page",
+      "offset": "+$04",
+      "size": 3,
+      "meaning": "Fixed-point X, fraction followed by a 16-bit integer at +$05. Horizontal clamps and XOR shake leave the fractional byte untouched.",
+      "refs": [
+        "00DD81",
+        "00DD88",
+        "05926A",
+        "059283",
+        "0592A9",
+        "05935E"
+      ]
+    },
+    {
+      "base": "Type 3 actor direct page",
+      "offset": "+$07",
+      "size": 3,
+      "meaning": "Fixed-point Y with integer word at +$08. Native positive VY is upward. No fraction write is made when installing or clamping Y.",
+      "refs": [
+        "00DD69",
+        "00DD6F",
+        "0592ED",
+        "059302"
+      ]
+    },
+    {
+      "base": "Type 3 actor direct page",
+      "offset": "+$0A",
+      "size": 1,
+      "meaning": "Placed ID $51. Doubled as a byte for the program-bank bridge table.",
+      "refs": [
+        "00DD75",
+        "80D221",
+        "80D223"
+      ]
+    },
+    {
+      "base": "Type 3 actor direct page",
+      "offset": "+$0B",
+      "size": 1,
+      "meaning": "Unbounded route parameter. The four matched placements use 0, 1, 2 and 3. A word load is masked before doubled indexing.",
+      "refs": [
+        "00DD7B",
+        "0591D2",
+        "0591E8",
+        "059235",
+        "0593E0",
+        "05944A"
+      ]
+    },
+    {
+      "base": "Type 3 actor direct page",
+      "offset": "+$0C",
+      "size": 2,
+      "meaning": "Pointer into the WRAM event directory. Phase 6 may clear its first byte. Phase 4 bypasses that operation.",
+      "refs": [
+        "00DD92",
+        "00DB4F",
+        "00DB58",
+        "059361",
+        "059365"
+      ]
+    },
+    {
+      "base": "Type 3 actor direct page",
+      "offset": "+$0E",
+      "size": 1,
+      "meaning": "The wide camera handler writes $81 inside its bounds or zero on failure. The next pass clears bit 7. The resulting low bit can permit a terminal request.",
+      "refs": [
+        "80D21F",
+        "05931A",
+        "00D882",
+        "059216"
+      ]
+    },
+    {
+      "base": "Type 3 actor direct page",
+      "offset": "+$11",
+      "size": 1,
+      "meaning": "Initial attributes ORed with the route mask. A 16-bit BIT on +$10 sees bit 6 of this byte as V, selecting the horizontal shake-burst offset.",
+      "refs": [
+        "0591D7",
+        "0591D9",
+        "059343",
+        "059345"
+      ]
+    },
+    {
+      "base": "Type 3 actor direct page",
+      "offset": "+$12",
+      "size": 1,
+      "meaning": "Queue selector 2 read by the common camera service.",
+      "refs": [
+        "0591DD",
+        "00D886"
+      ]
+    },
+    {
+      "base": "Type 3 actor direct page",
+      "offset": "+$1A",
+      "size": 2,
+      "meaning": "Signed VX in 1/256 pixel units. Read from the projection output, then zeroed at the beginning of the drop.",
+      "refs": [
+        "0593AD",
+        "0592DA",
+        "059283"
+      ]
+    },
+    {
+      "base": "Type 3 actor direct page",
+      "offset": "+$1C",
+      "size": 2,
+      "meaning": "Signed upward VY in the same units. Drop initialization clears it before subtracting vertical acceleration each step.",
+      "refs": [
+        "0593B2",
+        "0592DC",
+        "059302"
+      ]
+    },
+    {
+      "base": "Type 3 actor direct page",
+      "offset": "+$1E",
+      "size": 2,
+      "meaning": "Low and high acceleration bytes. The lateral paths write $2000 or $8000 but call the integrator without acceleration. The drop uses $0040 with $00:D919.",
+      "refs": [
+        "05925E",
+        "05929D",
+        "0592E1",
+        "059302"
+      ]
+    },
+    {
+      "base": "Type 3 actor direct page",
+      "offset": "+$20",
+      "size": 2,
+      "meaning": "Near pointer to the shared contact descriptor at $06:D7FB. Both solver and overlap publication use the same descriptor.",
+      "refs": [
+        "0591E6",
+        "059200",
+        "059204"
+      ]
+    },
+    {
+      "base": "Type 3 actor direct page",
+      "offset": "+$22",
+      "size": 2,
+      "meaning": "Old integer X used to carry the player on the normal slot pass.",
+      "refs": [
+        "80D215",
+        "08CD34"
+      ]
+    },
+    {
+      "base": "Type 3 actor direct page",
+      "offset": "+$24",
+      "size": 2,
+      "meaning": "Old integer Y used to carry the player on the normal slot pass.",
+      "refs": [
+        "80D219",
+        "08CD40"
+      ]
+    },
+    {
+      "base": "Type 3 actor direct page",
+      "offset": "+$2C",
+      "size": 1,
+      "meaning": "Reset to $80 every active update. The support path sets bit 0. Only that bit gates post-action carry.",
+      "refs": [
+        "0591FE",
+        "08CCE7",
+        "05920D",
+        "05920F"
+      ]
+    },
+    {
+      "base": "Type 3 actor direct page",
+      "offset": "+$2F",
+      "size": 1,
+      "meaning": "Cleared on initialization. No route-local consumer identified.",
+      "refs": [
+        "0591D0"
+      ]
+    },
+    {
+      "base": "Type 3 actor direct page",
+      "offset": "+$33",
+      "size": 1,
+      "meaning": "Shake countdown initialized to 48 and immediately decremented. Also cleared on leftward entry and loaded with 1 at the drop clamp.",
+      "refs": [
+        "059255",
+        "0592F7",
+        "059309",
+        "05932D",
+        "05932F"
+      ]
+    },
+    {
+      "base": "Type 3 actor direct page",
+      "offset": "+$34",
+      "size": 1,
+      "meaning": "Byte cursor relative to $06:D825. The initial write is a word spanning +$34 and +$35. Subsequent command fetches only read and advance the low byte.",
+      "refs": [
+        "0591F2",
+        "059369",
+        "05937E",
+        "059380"
+      ]
+    },
+    {
+      "base": "Type 3 actor direct page",
+      "offset": "+$35",
+      "size": 2,
+      "meaning": "Command argument, little-endian integer endpoint for movement. The helper reads both bytes even when the terminal action ignores them.",
+      "refs": [
+        "059375",
+        "05937A",
+        "059264",
+        "0592A3",
+        "0592E7"
+      ]
+    },
+    {
+      "base": "Type 3 actor direct page",
+      "offset": "+$37",
+      "size": 2,
+      "meaning": "Unsigned scalar in 1/256 pixel units passed to the Cx4 before increment. Resets on horizontal setup and each additional route 2 change.",
+      "refs": [
+        "059259",
+        "059298",
+        "059399",
+        "059391",
+        "05946D",
+        "05946F"
+      ]
+    },
+    {
+      "base": "Type 3 actor direct page",
+      "offset": "+$39",
+      "size": 1,
+      "meaning": "Byte offset into the route 2 threshold words. Advance by two on each threshold crossing. Double the old offset for the burst pair.",
+      "refs": [
+        "0591DF",
+        "059452",
+        "05945E",
+        "059460",
+        "059472"
+      ]
+    },
+    {
+      "base": "ROM bank $29",
+      "offset": "$EA5C",
+      "size": 7,
+      "meaning": "Stage 6 event 42. Type 3, ID $51, parameter 0, origin (1792,1263). Packed Y occupies offsets 1..2, ID 3, parameter 4 and X 5..6. X bit 15 closes the group.",
+      "refs": [
+        "00DD4A",
+        "00DD69",
+        "00DD75",
+        "00DD7B",
+        "00DD86"
+      ]
+    },
+    {
+      "base": "ROM bank $29",
+      "offset": "$EBAF",
+      "size": 7,
+      "meaning": "Stage 6 event 88. Type 3, ID $51, parameter 1, origin (3232,815). Packed Y occupies offsets 1..2, ID 3, parameter 4 and X 5..6. X bit 15 closes the group.",
+      "refs": [
+        "00DD4A",
+        "00DD69",
+        "00DD75",
+        "00DD7B",
+        "00DD86"
+      ]
+    },
+    {
+      "base": "ROM bank $29",
+      "offset": "$EC71",
+      "size": 7,
+      "meaning": "Stage 6 event 113. Type 3, ID $51, parameter 2, origin (4704,895). Packed Y occupies offsets 1..2, ID 3, parameter 4 and X 5..6. X bit 15 closes the group.",
+      "refs": [
+        "00DD4A",
+        "00DD69",
+        "00DD75",
+        "00DD7B",
+        "00DD86"
+      ]
+    },
+    {
+      "base": "ROM bank $29",
+      "offset": "$EC9F",
+      "size": 7,
+      "meaning": "Stage 6 event 119. Type 3, ID $51, parameter 3, origin (4960,751). Packed Y occupies offsets 1..2, ID 3, parameter 4 and X 5..6. X bit 15 closes the group.",
+      "refs": [
+        "00DD4A",
+        "00DD69",
+        "00DD75",
+        "00DD7B",
+        "00DD86"
+      ]
+    },
+    {
+      "base": "ROM bank $06",
+      "offset": "$D7FB",
+      "size": 4,
+      "meaning": "Contact descriptor prefix. Signed X and Y offsets 0 and -9, then X and Y extents 32 and 40. The pointer is shared by all four parameters.",
+      "refs": [
+        "0591E3",
+        "0591E6",
+        "059200",
+        "059204"
+      ]
+    },
+    {
+      "base": "ROM bank $06",
+      "offset": "$D805",
+      "size": 8,
+      "meaning": "Four unsigned player-X thresholds, 1712, 3222, 4624 and 4880. Earliest integer triggers are 1713, 3223, 4625 and 4881.",
+      "refs": [
+        "05923C",
+        "05923F",
+        "059244"
+      ]
+    },
+    {
+      "base": "ROM bank $06",
+      "offset": "$D80D",
+      "size": 4,
+      "meaning": "One attribute OR mask per route. Only route 1 contributes bit 6. Other masks do not force any existing bit to zero.",
+      "refs": [
+        "0591D4",
+        "0591D7"
+      ]
+    },
+    {
+      "base": "ROM bank $06",
+      "offset": "$D811",
+      "size": 12,
+      "meaning": "Three X,Y word pairs for route 2 intermediate bursts, (4560,976), (4472,944) and (4416,1056).",
+      "refs": [
+        "059476",
+        "05947C"
+      ]
+    },
+    {
+      "base": "ROM bank $06",
+      "offset": "$D81D",
+      "size": 8,
+      "meaning": "Word thresholds 4640, 4528, 4480 and 0. The zero follows the three positive checks. Ordinary movement reaches the 4352 endpoint before zero.",
+      "refs": [
+        "059454",
+        "059457",
+        "05945B"
+      ]
+    },
+    {
+      "base": "ROM bank $06",
+      "offset": "$D825",
+      "size": 8,
+      "meaning": "Four relative offsets $08, $12, $1C and $26 from the same base. These are byte displacements rather than bank-local address words.",
+      "refs": [
+        "0591EF",
+        "05936B"
+      ]
+    },
+    {
+      "base": "ROM bank $06",
+      "offset": "$D82D",
+      "size": 10,
+      "meaning": "Route 0 through the final opcode. Shake, left to X=1600, drop to Y=1648, finish via $0A. Patch 8 and a burst at (1576,1304) accompany the left clamp. The two speculative argument reads after the last opcode are outside this logical extent.",
+      "refs": [
+        "05936B",
+        "059372",
+        "059377",
+        "059380"
+      ]
+    },
+    {
+      "base": "ROM bank $06",
+      "offset": "$D837",
+      "size": 10,
+      "meaning": "Route 1 through the final opcode. Shake, drop to Y=880, right to X=3872, finish via 8. Start and finish selectors are 5 and 7. The two speculative argument reads after the last opcode are outside this logical extent.",
+      "refs": [
+        "05936B",
+        "059372",
+        "059377",
+        "059380"
+      ]
+    },
+    {
+      "base": "ROM bank $06",
+      "offset": "$D841",
+      "size": 10,
+      "meaning": "Route 2 through the final opcode. Shake, left to X=4352, drop to Y=1104, finish via 8. Three intermediate X checks precede the clamp. The two speculative argument reads after the last opcode are outside this logical extent.",
+      "refs": [
+        "05936B",
+        "059372",
+        "059377",
+        "059380"
+      ]
+    },
+    {
+      "base": "ROM bank $06",
+      "offset": "$D84B",
+      "size": 7,
+      "meaning": "Route 3 through the final opcode. Shake, left to X=4896, finish via 8. There is no drop command. The two speculative argument reads after the last opcode are outside this logical extent.",
+      "refs": [
+        "05936B",
+        "059372",
+        "059377",
+        "059380"
+      ]
+    },
+    {
+      "base": "ROM bank $04",
+      "offset": "$DE30",
+      "size": 2,
+      "meaning": "Stage 6 relative patch-table base $0040. The shared lookup adds this to twice the selector before reading another word under $04:DE24.",
+      "refs": [
+        "2AA82F",
+        "2AA833"
+      ]
+    },
+    {
+      "base": "ROM bank $04",
+      "offset": "$DE6C",
+      "size": 16,
+      "meaning": "Eight near pointers for patches 4 through 11. Patches 4..7 use four 16-pixel columns at X offsets -32,-16,0,16. Patches 8..11 use fixed map coordinates.",
+      "refs": [
+        "2AA833",
+        "2AA896",
+        "2AA89F"
+      ]
+    },
+    {
+      "base": "Patch data under DB $04",
+      "offset": "+$01 + 7*i",
+      "size": 7,
+      "meaning": "After the header, each run has a direction/count byte, signed X and Y word offsets, then a word displacement from the patch base. Zero low seven bits terminate. Each cell advances X or Y by 16.",
+      "refs": [
+        "2AA875",
+        "2AA87A",
+        "2AA893",
+        "2AA89C",
+        "2AA8A5",
+        "2AA8D6"
+      ]
+    },
+    {
+      "base": "Low WRAM mirror",
+      "offset": "$0000",
+      "size": 4,
+      "meaning": "Two absolute X,Y scratch words for bursts. Distinct from the actor's +$00..03 direct-page header.",
+      "refs": [
+        "05933D",
+        "05934D",
+        "05942A",
+        "059430"
+      ]
+    },
+    {
+      "base": "Low WRAM mirror",
+      "offset": "$002C",
+      "size": 4,
+      "meaning": "X,Y map-patch base words. The absolute entry clears both while the relative entry keeps them. D is zero during the actual additions.",
+      "refs": [
+        "0593D6",
+        "0593DB",
+        "2AA803",
+        "2AA896",
+        "2AA89F"
+      ]
+    },
+    {
+      "base": "Low WRAM mirror",
+      "offset": "$09DD",
+      "size": 2,
+      "meaning": "Player integer X, read for the strict trigger and updated on supported movement.",
+      "refs": [
+        "05923F",
+        "08CD3A"
+      ]
+    },
+    {
+      "base": "Low WRAM mirror",
+      "offset": "$09E0",
+      "size": 2,
+      "meaning": "Player integer Y, increased by the block's integer Y displacement on support.",
+      "refs": [
+        "08CD46"
+      ]
+    },
+    {
+      "base": "Low WRAM mirror",
+      "offset": "$09FE",
+      "size": 1,
+      "meaning": "Candidate damage $7F when both horizontal contact bits are present. The damage helper may further adjust it.",
+      "refs": [
+        "0593C3",
+        "0593C6"
+      ]
+    },
+    {
+      "base": "Low WRAM mirror",
+      "offset": "$0A03",
+      "size": 2,
+      "meaning": "Two distinct player contact bytes. The moving path ORs them and tests low bits 0 and 1 together. This is independent of actor +$2C bit 0.",
+      "refs": [
+        "0593B5",
+        "0593B8",
+        "0593BD"
+      ]
+    },
+    {
+      "base": "Cx4 register window",
+      "offset": "$7F80",
+      "size": 3,
+      "meaning": "Angle field. Word writes $0127 or $01D9 after clearing byte 2.",
+      "refs": [
+        "059277",
+        "05927D",
+        "0592B3",
+        "0592B9"
+      ]
+    },
+    {
+      "base": "Cx4 register window",
+      "offset": "$7F83",
+      "size": 3,
+      "meaning": "Magnitude. Clear byte 2 before writing the scalar word.",
+      "refs": [
+        "059396",
+        "05939B"
+      ]
+    },
+    {
+      "base": "Cx4 register window",
+      "offset": "$7F86",
+      "size": 2,
+      "meaning": "Low output word assigned to VX.",
+      "refs": [
+        "0593AA",
+        "0593AD"
+      ]
+    },
+    {
+      "base": "Cx4 register window",
+      "offset": "$7F89",
+      "size": 2,
+      "meaning": "Low output word assigned to VY.",
+      "refs": [
+        "0593AF",
+        "0593B2"
+      ]
+    },
+    {
+      "base": "Type 1 effect slot, $1818 + $20*i",
+      "offset": "+$00",
+      "size": 1,
+      "meaning": "Activate each success independently. The allocation loop does not roll back earlier successes.",
+      "refs": [
+        "05940D",
+        "05940B"
+      ]
+    },
+    {
+      "base": "Type 1 effect slot, $1818 + $20*i",
+      "offset": "+$05",
+      "size": 2,
+      "meaning": "Integer burst X. No owner pointer is installed.",
+      "refs": [
+        "05942D"
+      ]
+    },
+    {
+      "base": "Type 1 effect slot, $1818 + $20*i",
+      "offset": "+$08",
+      "size": 2,
+      "meaning": "Integer burst Y. All members of one burst share the same origin.",
+      "refs": [
+        "059433"
+      ]
+    },
+    {
+      "base": "Type 1 effect slot, $1818 + $20*i",
+      "offset": "+$0A",
+      "size": 1,
+      "meaning": "Independent effect ID $37. It uses the type 1 bank-local word table.",
+      "refs": [
+        "059412",
+        "00D018",
+        "01F078"
+      ]
+    },
+    {
+      "base": "Type 1 effect slot, $1818 + $20*i",
+      "offset": "+$0B",
+      "size": 1,
+      "meaning": "Initially $85..$88. Low seven bits select the record, bit 7 enables launch randomization. Replaced with zero or $20 according to slot parity.",
+      "refs": [
+        "059420",
+        "01F085",
+        "01F0BC",
+        "01F0E8"
+      ]
+    },
+    {
+      "base": "Type 1 effect slot, $1818 + $20*i",
+      "offset": "+$0C",
+      "size": 2,
+      "meaning": "Optional one-shot floor Y, not set by this constructor. The child reads it before movement.",
+      "refs": [
+        "01F0F3",
+        "01F0FD"
+      ]
+    },
+    {
+      "base": "Type 1 effect slot, $1818 + $20*i",
+      "offset": "+$10",
+      "size": 1,
+      "meaning": "Update counter reset on effect initialization. Its parity and the physical slot parity control alternating camera-service calls.",
+      "refs": [
+        "01F0B8",
+        "01F10A",
+        "01F129"
+      ]
+    },
+    {
+      "base": "Type 1 effect slot, $1818 + $20*i",
+      "offset": "+$11",
+      "size": 1,
+      "meaning": "Seeded with $30 by the block.",
+      "refs": [
+        "059425"
+      ]
+    },
+    {
+      "base": "Type 1 effect slot, $1818 + $20*i",
+      "offset": "+$1A",
+      "size": 2,
+      "meaning": "Signed randomized VX in subpixels per update.",
+      "refs": [
+        "01F0D0",
+        "01F11F"
+      ]
+    },
+    {
+      "base": "Type 1 effect slot, $1818 + $20*i",
+      "offset": "+$1C",
+      "size": 2,
+      "meaning": "Upward velocity in the same units. The effect can optionally reflect from a supplied floor.",
+      "refs": [
+        "01F0DD",
+        "01F106",
+        "01F11F"
+      ]
+    },
+    {
+      "base": "Type 1 effect slot, $1818 + $20*i",
+      "offset": "+$1E",
+      "size": 2,
+      "meaning": "Vertical acceleration 48, horizontal zero.",
+      "refs": [
+        "01F0C3",
+        "01F11F"
+      ]
+    },
+    {
+      "base": "ROM bank $06",
+      "offset": "$EE38",
+      "size": 16,
+      "meaning": "Eight possible initial VX words in 1/256 pixel units, -512,-256,128,384,-640,-384,256,512.",
+      "refs": [
+        "01F0C9",
+        "01F0CD"
+      ]
+    },
+    {
+      "base": "ROM bank $06",
+      "offset": "$EE48",
+      "size": 16,
+      "meaning": "Eight possible upward speeds, 768,1024,1408,640,896,1152,1280,512. The RNG advances separately for each component.",
+      "refs": [
+        "01F0D2",
+        "01F0DA"
+      ]
+    }
+  ],
+  "pointers": [
+    {
+      "at": "80FC30",
+      "width": 2,
+      "target": "80FDEF",
+      "use": "80D225",
+      "meaning": "Type 3 ID $51 selects this bank-local bridge. Bank $00 maps the same bytes.",
+      "bank": "80"
+    },
+    {
+      "at": "80FDF0",
+      "width": 3,
+      "target": "0591BF",
+      "use": "80FDEF",
+      "meaning": "Enter bank $05 with M8/X8 and the slot as D. The gameplay tables remain in DB $06."
+    },
+    {
+      "at": "0591C4",
+      "width": 2,
+      "target": "0591CC",
+      "use": "0591C1",
+      "meaning": "Program-bank $05 word at byte offset $00. Initialize and enter active logic immediately.",
+      "bank": "05"
+    },
+    {
+      "at": "0591C6",
+      "width": 2,
+      "target": "0591FC",
+      "use": "0591C1",
+      "meaning": "Program-bank $05 word at byte offset $02. Active collision and movement.",
+      "bank": "05"
+    },
+    {
+      "at": "0591C8",
+      "width": 2,
+      "target": "059361",
+      "use": "0591C1",
+      "meaning": "Program-bank $05 word at byte offset $04. Finish while retaining the marker latch.",
+      "bank": "05"
+    },
+    {
+      "at": "0591CA",
+      "width": 2,
+      "target": "059365",
+      "use": "0591C1",
+      "meaning": "Program-bank $05 word at byte offset $06. Release the marker before clearing the slot.",
+      "bank": "05"
+    },
+    {
+      "at": "0591CD",
+      "width": 3,
+      "target": "00DA22",
+      "use": "0591CC",
+      "meaning": "Common setup selects phase 2, assigns metadata from $06:A3ED for ID $51 and zeros the motion words. It returns M8/X8."
+    },
+    {
+      "at": "0591F9",
+      "width": 3,
+      "target": "08C690",
+      "use": "0591F8",
+      "meaning": "Initialize selector zero. Status and DB are preserved, then execution falls through."
+    },
+    {
+      "at": "0591E4",
+      "width": 2,
+      "target": "06D7FB",
+      "use": "0591E3",
+      "meaning": "Immediate near pointer installed in +$20, interpreted under DB $06 by the overlap helper.",
+      "bank": "06"
+    },
+    {
+      "at": "059201",
+      "width": 3,
+      "target": "08CC7F",
+      "use": "059200",
+      "meaning": "Resolve eligible player overlap. The high bit prevents one damage path in the vertical solver."
+    },
+    {
+      "at": "059205",
+      "width": 3,
+      "target": "08D651",
+      "use": "059204",
+      "meaning": "Test overlap again and publish contact and side in bits 7 and 6 of $0A04."
+    },
+    {
+      "at": "05921A",
+      "width": 2,
+      "target": "059228",
+      "use": "05920A",
+      "meaning": "Program-bank $05 word at byte offset $00. Wait for strict X crossing.",
+      "bank": "05"
+    },
+    {
+      "at": "05921C",
+      "width": 2,
+      "target": "05924F",
+      "use": "05920A",
+      "meaning": "Program-bank $05 word at byte offset $02. Move toward smaller X.",
+      "bank": "05"
+    },
+    {
+      "at": "05921E",
+      "width": 2,
+      "target": "059290",
+      "use": "05920A",
+      "meaning": "Program-bank $05 word at byte offset $04. Move toward larger X.",
+      "bank": "05"
+    },
+    {
+      "at": "059220",
+      "width": 2,
+      "target": "0592C9",
+      "use": "05920A",
+      "meaning": "Program-bank $05 word at byte offset $06. Accelerate down, clamp and hold.",
+      "bank": "05"
+    },
+    {
+      "at": "059222",
+      "width": 2,
+      "target": "059311",
+      "use": "05920A",
+      "meaning": "Program-bank $05 word at byte offset $08. Apply selector 6 or 7 and finish.",
+      "bank": "05"
+    },
+    {
+      "at": "059224",
+      "width": 2,
+      "target": "059316",
+      "use": "05920A",
+      "meaning": "Program-bank $05 word at byte offset $0A. Finish without a final patch.",
+      "bank": "05"
+    },
+    {
+      "at": "059226",
+      "width": 2,
+      "target": "059325",
+      "use": "05920A",
+      "meaning": "Program-bank $05 word at byte offset $0C. Shake before movement.",
+      "bank": "05"
+    },
+    {
+      "at": "059213",
+      "width": 3,
+      "target": "08CD2E",
+      "use": "059212",
+      "meaning": "Apply the integer displacement since the slot snapshot on both axes."
+    },
+    {
+      "at": "059217",
+      "width": 3,
+      "target": "00D834",
+      "use": "059216",
+      "meaning": "Tail into the wider camera handler. A phase written by the action is dispatched on a later pass."
+    },
+    {
+      "at": "059229",
+      "width": 3,
+      "target": "00D813",
+      "use": "059228",
+      "meaning": "Camera-relative X must be in [-64,320) and Y in [-64,288). Carry means outside."
+    },
+    {
+      "at": "059249",
+      "width": 2,
+      "target": "0593D2",
+      "use": "059248",
+      "meaning": "Apply relative map patch 4, or 5 for parameter 1.",
+      "bank": "05"
+    },
+    {
+      "at": "05924C",
+      "width": 2,
+      "target": "059369",
+      "use": "05924B",
+      "meaning": "Consume the first command. All four streams start at action $0C.",
+      "bank": "05"
+    },
+    {
+      "at": "05926F",
+      "width": 2,
+      "target": "0593EC",
+      "use": "05926E",
+      "meaning": "Only parameter 0 issues the fixed patch and allocation burst here.",
+      "bank": "05"
+    },
+    {
+      "at": "059272",
+      "width": 2,
+      "target": "0593CB",
+      "use": "059271",
+      "meaning": "Request the first axis effect with count 30.",
+      "bank": "05"
+    },
+    {
+      "at": "059275",
+      "width": 2,
+      "target": "059369",
+      "use": "059274",
+      "meaning": "Advance the byte cursor to the next action.",
+      "bank": "05"
+    },
+    {
+      "at": "059281",
+      "width": 2,
+      "target": "059396",
+      "use": "059280",
+      "meaning": "Convert angle and magnitude into velocity words. Returns A16.",
+      "bank": "05"
+    },
+    {
+      "at": "059284",
+      "width": 3,
+      "target": "00D9AF",
+      "use": "059283",
+      "meaning": "Add VX to X and subtract VY from Y in 24-bit fixed point. The helper restores M16."
+    },
+    {
+      "at": "059288",
+      "width": 2,
+      "target": "059383",
+      "use": "059287",
+      "meaning": "Advance the scalar. Returns M8.",
+      "bank": "05"
+    },
+    {
+      "at": "05928B",
+      "width": 2,
+      "target": "05944A",
+      "use": "05928A",
+      "meaning": "Only parameter 2 can patch another section and restart the scalar ramp.",
+      "bank": "05"
+    },
+    {
+      "at": "05928E",
+      "width": 2,
+      "target": "0593B5",
+      "use": "05928D",
+      "meaning": "Evaluate the combined player contact bits, then return to the action caller.",
+      "bank": "05"
+    },
+    {
+      "at": "0592AE",
+      "width": 2,
+      "target": "0593CB",
+      "use": "0592AD",
+      "meaning": "Request count 30 on the first axis.",
+      "bank": "05"
+    },
+    {
+      "at": "0592B1",
+      "width": 2,
+      "target": "059369",
+      "use": "0592B0",
+      "meaning": "Advance to action 8.",
+      "bank": "05"
+    },
+    {
+      "at": "0592BD",
+      "width": 2,
+      "target": "059396",
+      "use": "0592BC",
+      "meaning": "Return projected VX and VY in +$1A and +$1C. A remains wide.",
+      "bank": "05"
+    },
+    {
+      "at": "0592C0",
+      "width": 3,
+      "target": "00D9AF",
+      "use": "0592BF",
+      "meaning": "Apply the projected velocities before updating the scalar."
+    },
+    {
+      "at": "0592C4",
+      "width": 2,
+      "target": "059383",
+      "use": "0592C3",
+      "meaning": "The common increment narrows A on return.",
+      "bank": "05"
+    },
+    {
+      "at": "0592C7",
+      "width": 2,
+      "target": "0593B5",
+      "use": "0592C6",
+      "meaning": "Run the same damage predicate used on the other moving paths.",
+      "bank": "05"
+    },
+    {
+      "at": "0592CE",
+      "width": 2,
+      "target": "0592D4",
+      "use": "0592CB",
+      "meaning": "Program-bank $05 word at byte offset $00. Clear velocities and enter the drop immediately.",
+      "bank": "05"
+    },
+    {
+      "at": "0592D0",
+      "width": 2,
+      "target": "0592E5",
+      "use": "0592CB",
+      "meaning": "Program-bank $05 word at byte offset $02. Compare Y before integrating gravity.",
+      "bank": "05"
+    },
+    {
+      "at": "0592D2",
+      "width": 2,
+      "target": "059309",
+      "use": "0592CB",
+      "meaning": "Program-bank $05 word at byte offset $04. One-update hold before the next command.",
+      "bank": "05"
+    },
+    {
+      "at": "0592FC",
+      "width": 3,
+      "target": "08DFA9",
+      "use": "0592FB",
+      "meaning": "Request 30 on the second axis through the status-preserving helper."
+    },
+    {
+      "at": "059303",
+      "width": 3,
+      "target": "00D919",
+      "use": "059302",
+      "meaning": "Subtract 64 from upward velocity and integrate. The first drop step adds 64 subpixels to Y."
+    },
+    {
+      "at": "059307",
+      "width": 2,
+      "target": "0593B5",
+      "use": "059306",
+      "meaning": "Use the common bilateral contact check.",
+      "bank": "05"
+    },
+    {
+      "at": "05930E",
+      "width": 2,
+      "target": "059369",
+      "use": "05930D",
+      "meaning": "Fetch the next command without running it yet.",
+      "bank": "05"
+    },
+    {
+      "at": "059314",
+      "width": 2,
+      "target": "0593D2",
+      "use": "059313",
+      "meaning": "Apply the block-relative terminal patch. Parameter 1 changes the selector to 7.",
+      "bank": "05"
+    },
+    {
+      "at": "059321",
+      "width": 3,
+      "target": "00851E",
+      "use": "059320",
+      "meaning": "Forward request $22. The shared service is outside this actor review."
+    },
+    {
+      "at": "059334",
+      "width": 2,
+      "target": "059369",
+      "use": "059333",
+      "meaning": "Consume the next command first, which clears the substep.",
+      "bank": "05"
+    },
+    {
+      "at": "059353",
+      "width": 2,
+      "target": "059404",
+      "use": "059352",
+      "meaning": "Enter the common allocation loop in M8/X16.",
+      "bank": "05"
+    },
+    {
+      "at": "059362",
+      "width": 3,
+      "target": "00DB5C",
+      "use": "059361",
+      "meaning": "Clear slot bookkeeping directly without clearing the marker byte in WRAM."
+    },
+    {
+      "at": "059366",
+      "width": 3,
+      "target": "00DB4B",
+      "use": "059365",
+      "meaning": "Clear the linked event latch when present, then clear the slot bookkeeping."
+    },
+    {
+      "at": "0593A5",
+      "width": 3,
+      "target": "7E2683",
+      "use": "0593A4",
+      "meaning": "Enter relocated WRAM code. The ROM source for this entry is $00:CCF5."
+    },
+    {
+      "at": "0593C7",
+      "width": 3,
+      "target": "08DBE4",
+      "use": "0593C6",
+      "meaning": "Call player damage processing. That service can adjust the amount before updating health."
+    },
+    {
+      "at": "0593CE",
+      "width": 3,
+      "target": "08DF87",
+      "use": "0593CD",
+      "meaning": "Pass 30. The helper writes $1E89 and sets bit 0 of $1E88."
+    },
+    {
+      "at": "0593E8",
+      "width": 3,
+      "target": "2AA811",
+      "use": "0593E7",
+      "meaning": "Call the entry that retains the two supplied coordinate words."
+    },
+    {
+      "at": "0593F3",
+      "width": 3,
+      "target": "2AA800",
+      "use": "0593F2",
+      "meaning": "Use patch 8 with both coordinate bases cleared."
+    },
+    {
+      "at": "059408",
+      "width": 3,
+      "target": "00DA97",
+      "use": "059407",
+      "meaning": "Scan 40 slots at $1818 through $1CF8. Return M8/X16, Z set on success. Y is preserved."
+    },
+    {
+      "at": "059416",
+      "width": 3,
+      "target": "08CB42",
+      "use": "059415",
+      "meaning": "Advance the random state once per successful effect. The service preserves both index registers."
+    },
+    {
+      "at": "059440",
+      "width": 3,
+      "target": "00851E",
+      "use": "05943F",
+      "meaning": "Issue request $2C irrespective of the number allocated."
+    },
+    {
+      "at": "059446",
+      "width": 3,
+      "target": "08DF87",
+      "use": "059445",
+      "meaning": "Request the first axis with count 30."
+    },
+    {
+      "at": "059469",
+      "width": 3,
+      "target": "2AA800",
+      "use": "059468",
+      "meaning": "Apply with a zero coordinate base. Save and restore the old X around the call."
+    },
+    {
+      "at": "059483",
+      "width": 2,
+      "target": "059404",
+      "use": "059482",
+      "meaning": "Jump to the common effect burst with M8/X16.",
+      "bank": "05"
+    },
+    {
+      "at": "2AA84C",
+      "width": 2,
+      "target": "2AA8EB",
+      "use": "2AA84B",
+      "meaning": "A zero header skips patch processing and restores the saved registers.",
+      "bank": "2A"
+    },
+    {
+      "at": "2AA8B4",
+      "width": 3,
+      "target": "08CC28",
+      "use": "2AA8B3",
+      "meaning": "Resolve the first group's coordinate address as an offset."
+    },
+    {
+      "at": "2AA8C9",
+      "width": 2,
+      "target": "2AA8EF",
+      "use": "2AA8C8",
+      "meaning": "Hand the changed cell to the shared update routine.",
+      "bank": "2A"
+    },
+    {
+      "at": "2AA8E6",
+      "width": 2,
+      "target": "2AA95A",
+      "use": "2AA8E5",
+      "meaning": "Service the accumulated changes when needed.",
+      "bank": "2A"
+    },
+    {
+      "at": "2AA8E9",
+      "width": 2,
+      "target": "2AA867",
+      "use": "2AA8E8",
+      "meaning": "Process the next seven-byte run.",
+      "bank": "2A"
+    },
+    {
+      "at": "04DE6C",
+      "width": 2,
+      "target": "04E639",
+      "use": "2AA833",
+      "meaning": "Stage 6 selector $04. Relative start patch for parameters 0, 2 and 3. Four vertical runs of lengths 6, 6, 5, 5 at Y minus 32.",
+      "bank": "04"
+    },
+    {
+      "at": "04DE6E",
+      "width": 2,
+      "target": "04E683",
+      "use": "2AA833",
+      "meaning": "Stage 6 selector $05. Relative start patch for parameter 1. Lengths 5, 5, 6, 6 at Y minus 32.",
+      "bank": "04"
+    },
+    {
+      "at": "04DE70",
+      "width": 2,
+      "target": "04E6AD",
+      "use": "2AA833",
+      "meaning": "Stage 6 selector $06. Relative finish for parameters 2 and 3. Lengths 6, 6, 5, 5 at Y minus 48.",
+      "bank": "04"
+    },
+    {
+      "at": "04DE72",
+      "width": 2,
+      "target": "04E6F7",
+      "use": "2AA833",
+      "meaning": "Stage 6 selector $07. Relative finish for parameter 1. Lengths 5, 5, 6, 6 at Y minus 48.",
+      "bank": "04"
+    },
+    {
+      "at": "04DE74",
+      "width": 2,
+      "target": "04E741",
+      "use": "2AA833",
+      "meaning": "Stage 6 selector $08. Fixed route 0 change at (1568,1280), three vertical cells.",
+      "bank": "04"
+    },
+    {
+      "at": "04DE76",
+      "width": 2,
+      "target": "04E750",
+      "use": "2AA833",
+      "meaning": "Stage 6 selector $09. First route 2 change at (4544,960), horizontal lengths 4, 4, 2.",
+      "bank": "04"
+    },
+    {
+      "at": "04DE78",
+      "width": 2,
+      "target": "04E77B",
+      "use": "2AA833",
+      "meaning": "Stage 6 selector $0A. Second route 2 change at (4480,928) then (4448,944) and (4448,960), lengths 1, 3, 3.",
+      "bank": "04"
+    },
+    {
+      "at": "04DE7A",
+      "width": 2,
+      "target": "04E798",
+      "use": "2AA833",
+      "meaning": "Stage 6 selector $0B. Third route 2 change at (4384,1040), horizontal lengths 4, 4, 2.",
+      "bank": "04"
+    },
+    {
+      "at": "29D3DD",
+      "width": 2,
+      "target": "29E920",
+      "use": "00DBA1",
+      "meaning": "Stage $06 grouped event stream. The next pointer is $29:ECD6.",
+      "bank": "29"
+    },
+    {
+      "at": "00DD52",
+      "width": 3,
+      "target": "00DA70",
+      "use": "00DD51",
+      "meaning": "Pool dispatch uses twice the type. The result has M8/X16, Z set on success."
+    },
+    {
+      "at": "00DA7B",
+      "width": 2,
+      "target": "00DAE5",
+      "use": "00DA72",
+      "meaning": "Program-bank word for the 15-slot pool. Slot bases run from $0D18 to $1098 by $40.",
+      "bank": "00"
+    },
+    {
+      "at": "80D1CE",
+      "width": 2,
+      "target": "80D211",
+      "use": "80D1CD",
+      "meaning": "Ordinary dispatch snapshots both coordinates before clearing bit 7 of the prior admission flag.",
+      "bank": "80"
+    },
+    {
+      "at": "00F6C1",
+      "width": 2,
+      "target": "00F7EA",
+      "use": "00D01C",
+      "meaning": "Effect ID $37 selects the $00:F7EA bridge.",
+      "bank": "00"
+    },
+    {
+      "at": "00F7EB",
+      "width": 3,
+      "target": "01F068",
+      "use": "00F7EA",
+      "meaning": "Enter shared effect logic with the new slot as D."
+    },
+    {
+      "at": "01F06D",
+      "width": 2,
+      "target": "01F0F1",
+      "use": "01F06C",
+      "meaning": "Subsequent dispatches use independent motion. No parent address is followed.",
+      "bank": "01"
+    },
+    {
+      "at": "01F07D",
+      "width": 2,
+      "target": "06ED34",
+      "use": "01F07C",
+      "meaning": "Immediate bank $06 near pointer for four-byte type 1 ID $37 records. The relevant entries begin at $06:ED48.",
+      "bank": "06"
+    },
+    {
+      "at": "01F0C6",
+      "width": 3,
+      "target": "08CB42",
+      "use": "01F0C5",
+      "meaning": "Draw a fresh random value in word mode."
+    },
+    {
+      "at": "01F0D3",
+      "width": 3,
+      "target": "08CB42",
+      "use": "01F0D2",
+      "meaning": "Draw again, separately from the earlier selector and VX calls."
+    },
+    {
+      "at": "01F0EE",
+      "width": 3,
+      "target": "08C690",
+      "use": "01F0ED",
+      "meaning": "Initialize the effect sequence using record byte 2 and return to the bridge."
+    },
+    {
+      "at": "01F10D",
+      "width": 3,
+      "target": "00D813",
+      "use": "01F10C",
+      "meaning": "Use the same narrow window as the block's waiting action."
+    },
+    {
+      "at": "01F11C",
+      "width": 3,
+      "target": "00DB5C",
+      "use": "01F11B",
+      "meaning": "Retire without releasing a stage marker."
+    },
+    {
+      "at": "01F120",
+      "width": 3,
+      "target": "00D919",
+      "use": "01F11F",
+      "meaning": "Decrease upward speed by 48 and integrate."
+    },
+    {
+      "at": "01F124",
+      "width": 3,
+      "target": "08C673",
+      "use": "01F123",
+      "meaning": "Advance the local sequence."
+    },
+    {
+      "at": "01F135",
+      "width": 3,
+      "target": "00D859",
+      "use": "01F134",
+      "meaning": "Tail into the narrower admission test."
+    },
+    {
+      "at": "80CEEF",
+      "width": 2,
+      "target": "80D1C1",
+      "use": "80CEEE",
+      "meaning": "With $1F27 clear, process occupied actor slots. This is the $80 mirror of $00:CEEE.",
+      "bank": "80"
+    },
+    {
+      "at": "00CF3A",
+      "width": 2,
+      "target": "00D008",
+      "use": "00CF39",
+      "meaning": "With $1F29 clear, walk the type 1 pool after the ordinary actor pass.",
+      "bank": "00"
+    }
+  ],
+  "gaps": [
+    "The review is static. Confirm live admission order, retained position fractions, camera windows and the contact flags seen by the player across each movement and retirement update.",
+    "The local code establishes Cx4 inputs, command number, completion polling and output use. Bit-exact chip projection and movement durations require independent traces.",
+    "Route decoding is bounded to the four observed parameters. The byte cursor advances by three even on a terminal opcode, where the following word overlaps unrelated data. There is no observed route bound or fourth threshold check in the code.",
+    "Terrain destinations are established through the bank $04 patch tables and the shared writer. Visibility, persistent map changes after scene reload and the response of later users of the same cells remain untested.",
+    "The effect receives its own physics and independent alternating updates. Determine live slot reuse, any retained one-shot floor word, actual child counts under contention, and the final player damage after equipment processing."
+  ]
+}

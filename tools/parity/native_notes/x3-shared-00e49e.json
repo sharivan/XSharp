@@ -1,0 +1,1250 @@
+{
+  "id": "x3-shared-00e49e",
+  "game": "X3",
+  "title": "Controller bindings, mapped held controls and fresh presses",
+  "summary": "X3 USA revision 00, SHA-1 B226F7EC59283B05C1E276E2F433893F45027CAC. All three bank-$00 JSR sites reach $E49E. It saves the previous mapped word, repacks the current JOY1 sample through six configurable masks, then computes current AND NOT previous. This updates player +$36, +$38 and +$3A at base $09D8. The raw NMI edge word has a different clock. An update skipped by $1F24 leaves the mapped history untouched here. The first admitted update can therefore see a held button as fresh even when the raw edge has already passed. XSharp Player.PushKeys shifts its action history on accepted calls and PressedStart uses the same rising-edge predicate. Match update admission and logical actions before comparing these histories.",
+  "sources": [
+    "docs/parity/native-code/x3/x3-interrupts.md",
+    "docs/parity/native-code/x3/x3-additional-checkpoints-00.md",
+    "docs/parity/native-code/x3/x3-additional-checkpoints-12.md",
+    "docs/parity/native-code/x3/x3-boss-victory.md",
+    "docs/parity/native-code/x3/x3-life-cycle.md",
+    "docs/parity/native-code/x3/x3-stage-route.md",
+    "docs/parity/native-code/x3/x3-pause-open.md",
+    "docs/parity/native-code/x3/x3-player-states.md",
+    "docs/parity/native-code/x3/x3-service-04ca52.md",
+    "docs/parity/native-code/x3/x3-hyper-charge.md",
+    "XSharp/Engine/Keys.cs",
+    "XSharp/Engine/Entities/Player.cs",
+    "XSharp/Engine/Input/JoystickInputMapper.cs",
+    "XSharp/Engine/Input/GamepadLayout.cs"
+  ],
+  "blocks": [
+    {
+      "at": "00E49E",
+      "m": 8,
+      "x": 8,
+      "count": 4,
+      "role": "Bank-zero task entry. The listed callers use 8-bit registers and D zero.",
+      "notes": {
+        "00E49E": "Widen only A to copy both bytes at once.",
+        "00E4A0": "Read the last mapped held word, before changing either byte.",
+        "00E4A3": "Snapshot it at $0A10.",
+        "00E4A6": "Force both register widths to eight. No status restoration occurs on exit."
+      }
+    },
+    {
+      "at": "00E4A8",
+      "m": 8,
+      "x": 8,
+      "count": 19,
+      "role": "Repack eight physical buttons into a one-byte scratch mask, leaving directions separate.",
+      "notes": {
+        "00E4A8": "Read current JOY1 low, not its NMI edge byte.",
+        "00E4AC": "After two right shifts, keep A, X, L and R as $20, $10, $08 and $04.",
+        "00E4AE": "Start scratch without old bits.",
+        "00E4B2": "B and Y keep positions $80 and $40.",
+        "00E4B4": "OR those bits into the scratch byte.",
+        "00E4BC": "After four shifts, Select and Start occupy $02 and $01.",
+        "00E4BE": "Finish the compact byte.",
+        "00E4C2": "Keep only Right, Left, Down and Up at $01, $02, $04 and $08.",
+        "00E4C4": "Replace the whole high byte before merging the bound actions.",
+        "00E4C7": "Pack the six held actions. No call to this inner helper alone updates the history."
+      }
+    },
+    {
+      "at": "00E4CA",
+      "m": 8,
+      "x": 8,
+      "count": 7,
+      "role": "Compute fresh mapped edges after binding resolution.",
+      "notes": {
+        "00E4CC": "Read the saved prior word in 16-bit mode.",
+        "00E4CF": "Invert all sixteen bits.",
+        "00E4D2": "Keep only newly set mapped controls. This sets N from bit 15 and Z from the entire result.",
+        "00E4D5": "Publish edges separately from the current and previous words.",
+        "00E4D8": "Return to byte A without changing the prior N and Z.",
+        "00E4DA": "A low contains the low edge byte. X and Y are untouched for byte callers. Carry remains clear from the final ROR."
+      }
+    },
+    {
+      "at": "00E4DB",
+      "m": 8,
+      "x": 8,
+      "count": 6,
+      "role": "Begin low-byte packing with the next-weapon binding at $7E:FFC4.",
+      "notes": {
+        "00E4DB": "Clear the low staging byte.",
+        "00E4DD": "Clear the high staging byte.",
+        "00E4DF": "Read the binding itself.",
+        "00E4E3": "A nonzero mask needs the compare path.",
+        "00E4E5": "A zero binding is disabled. Clear carry explicitly so an empty mask never matches.",
+        "00E4E6": "Join the rotation with carry clear."
+      }
+    },
+    {
+      "at": "00E4E8",
+      "m": 8,
+      "x": 8,
+      "count": 7,
+      "role": "Require every configured bit, then start the previous-weapon binding.",
+      "notes": {
+        "00E4E8": "Intersect mask and compact current input.",
+        "00E4EA": "The subset cannot exceed its mask. Carry is set exactly on equality for a stable mask.",
+        "00E4EE": "Insert the $FFC4 match at bit 7 of +$00.",
+        "00E4F0": "Read the $FFC3 binding.",
+        "00E4F4": "Compare only a nonzero mask.",
+        "00E4F7": "Zero requests a clear bit at the merge."
+      }
+    },
+    {
+      "at": "00E4F9",
+      "m": 8,
+      "x": 8,
+      "count": 8,
+      "role": "Pack the previous-weapon result, leave a gap and inspect Dash.",
+      "notes": {
+        "00E4FB": "Require the complete $FFC3 mask.",
+        "00E4FF": "Insert its carry over the first result.",
+        "00E501": "An extra right shift leaves final low bit 6 vacant.",
+        "00E503": "Load the Dash binding.",
+        "00E507": "Nonzero goes to the all-bits test.",
+        "00E50A": "The zero path leaves carry clear through the following load."
+      }
+    },
+    {
+      "at": "00E50C",
+      "m": 8,
+      "x": 8,
+      "count": 9,
+      "role": "Write the low action byte, then start the Start binding.",
+      "notes": {
+        "00E50E": "Carry reports the Dash mask match.",
+        "00E512": "LDA preserves carry.",
+        "00E514": "Insert Dash at bit 7 and move the switches to bits 5 and 4.",
+        "00E515": "Replace low byte $0A0E, including zeros in every unused position.",
+        "00E518": "Read the Start binding.",
+        "00E51C": "Compare a nonzero binding.",
+        "00E51F": "Zero merges without activating Start."
+      }
+    },
+    {
+      "at": "00E521",
+      "m": 8,
+      "x": 8,
+      "count": 8,
+      "role": "Pack Start with one vacant bit before the Shot result.",
+      "notes": {
+        "00E523": "Require every $FFC5 bit.",
+        "00E527": "Insert Start into +$01.",
+        "00E529": "This extra shift leaves final high bit 5 unused.",
+        "00E52B": "Read the Shot binding.",
+        "00E52F": "Compare a nonzero binding.",
+        "00E532": "Skip the comparison for a disabled Shot button."
+      }
+    },
+    {
+      "at": "00E534",
+      "m": 8,
+      "x": 8,
+      "count": 7,
+      "role": "Pack Shot and check the Jump binding.",
+      "notes": {
+        "00E536": "Require every $FFC0 bit.",
+        "00E53A": "Insert the Shot result above Start.",
+        "00E53C": "Read the last mask, Jump.",
+        "00E540": "Compare only a nonzero mask.",
+        "00E543": "A disabled Jump button supplies carry clear."
+      }
+    },
+    {
+      "at": "00E545",
+      "m": 8,
+      "x": 8,
+      "count": 6,
+      "role": "Merge Jump, Shot and Start over the existing direction nibble.",
+      "notes": {
+        "00E547": "Carry reports the Jump mask match.",
+        "00E54B": "Reload the staged high bits without changing carry.",
+        "00E54D": "Jump becomes bit 7, Shot bit 6 and Start bit 4. The old bit zero was clear, so C=0.",
+        "00E54E": "OR the action bits into $0A0F. For the normal direction-only input the overlap is zero and TSB sets Z.",
+        "00E551": "M8/X8 and C clear. The outer caller recomputes N and Z from the full edge word."
+      }
+    },
+    {
+      "at": "088032",
+      "m": 8,
+      "x": 8,
+      "count": 4,
+      "role": "NMI poll call from the relocated interrupt routine at $7E:2032.",
+      "notes": {
+        "088032": "Signal a pending task update.",
+        "088037": "Clear the inhibit byte before the poll.",
+        "08803A": "The short call at $7E:203A reaches $7E:25DC, copied from ROM $08:85DC. It returns M16/X16."
+      }
+    },
+    {
+      "at": "08803D",
+      "m": 16,
+      "x": 16,
+      "count": 6,
+      "role": "The interrupt restores saved state after the 16-bit poll.",
+      "notes": {
+        "088041": "Pull the word accumulator.",
+        "088042": "RTI restores the interrupted status.",
+        "08803D": "Restore DBR.",
+        "08803E": "Restore the interrupted direct page."
+      }
+    },
+    {
+      "at": "0885DC",
+      "m": 8,
+      "x": 8,
+      "count": 4,
+      "role": "Source of the WRAM pad poll, executed at $7E:25DC.",
+      "notes": {
+        "0885DC": "Read automatic controller status.",
+        "0885E0": "Bit zero remains set while busy.",
+        "0885E2": "Switch both register classes to word width."
+      }
+    },
+    {
+      "at": "0885E4",
+      "m": 16,
+      "x": 16,
+      "count": 29,
+      "role": "Produce the raw player-one sample and edges. The separate player-two path runs even if player one is held.",
+      "notes": {
+        "088606": "Publish raw edges to $AC. The gameplay mapper reads $A8 rather than $AC.",
+        "088608": "Player two uses a separate word set.",
+        "088621": "Return to the NMI register pulls in word mode.",
+        "0885E4": "This first JOY1 read is superseded.",
+        "0885EA": "Only the low byte of the gate is tested.",
+        "0885ED": "Skip all player-one sample and history writes when $1F63 is nonzero.",
+        "0885F1": "Store the prior filtered JOY1 word.",
+        "0885F3": "Read the sample used below.",
+        "0885FA": "Accept only when the device nibble is zero.",
+        "0885FC": "Otherwise replace the entire current word with zero.",
+        "0885FF": "Publish current raw input to $A8.",
+        "08861F": "Write player-two edges."
+      }
+    },
+    {
+      "at": "0082B4",
+      "m": 8,
+      "x": 8,
+      "count": 32,
+      "role": "Startup checks the six binding bytes before choosing whether to restore defaults.",
+      "notes": {
+        "0082BA": "OR slots five down to one into slot zero held in A.",
+        "0082C1": "Keep the union for the later sum check.",
+        "0082C6": "Count all eight bit positions.",
+        "0082CC": "Increment once per set bit.",
+        "0082D2": "The union must contain exactly six bits.",
+        "0082DB": "Sum the same masks starting from slot zero.",
+        "0082DF": "Reject an unsigned overflow.",
+        "0082E7": "Reject when the sum differs from the union. This checks overlap but does not separately count bits in each mask.",
+        "0082F6": "Also inspect unrelated settings at $7E:FFCB through $7E:FFDA.",
+        "0082F8": "Valid settings skip the copy."
+      }
+    },
+    {
+      "at": "0082FA",
+      "m": 8,
+      "x": 8,
+      "count": 5,
+      "role": "Restore 27 bytes from a bank-explicit ROM settings block.",
+      "notes": {
+        "008300": "Write the matching offset into the WRAM settings block.",
+        "008305": "Stop after index zero underflows to $FF.",
+        "0082FA": "Indexes $1A through zero inclusive.",
+        "0082FC": "The first six bytes at $06:E0E3 are $40, $80, $20, $08, $04, $01."
+      }
+    },
+    {
+      "at": "00EAE4",
+      "m": 8,
+      "x": 8,
+      "count": 30,
+      "role": "The binding editor packs physical edges from $AC and $AD, unlike the gameplay held-input reader.",
+      "notes": {
+        "00EAE6": "Use the raw low-byte action nibble.",
+        "00EAEA": "Store shifted A, X, L and R bits.",
+        "00EAF0": "Merge B and Y.",
+        "00EAFA": "Merge Select and Start.",
+        "00EAFE": "Any compact press goes to the highest-bit selection.",
+        "00EB04": "If no action and no horizontal edge, skip the change.",
+        "00EB06": "Read the selected binding row.",
+        "00EB0F": "An unassigned row uses a separate starting mask.",
+        "00EB17": "Right shifts down, Left shifts up.",
+        "00EB1B": "Normalize the shifted result."
+      }
+    },
+    {
+      "at": "00EB1D",
+      "m": 8,
+      "x": 8,
+      "count": 2,
+      "role": "Right direction on an assigned row.",
+      "notes": {
+        "00EB1D": "Shift the old mask one position right.",
+        "00EB1F": "Enter the shared bit selection."
+      }
+    },
+    {
+      "at": "00EB21",
+      "m": 8,
+      "x": 8,
+      "count": 5,
+      "role": "Left direction on a previously empty row.",
+      "notes": {
+        "00EB25": "A clear Left bit selects the opposite starting value.",
+        "00EB29": "Begin with $01 for Left."
+      }
+    },
+    {
+      "at": "00EB2B",
+      "m": 8,
+      "x": 8,
+      "count": 13,
+      "role": "Keep the highest set compact bit. The bounded search falls back to $01.",
+      "notes": {
+        "00EB2B": "Right starts an empty row at $80.",
+        "00EB2F": "Begin normalization at the highest bit.",
+        "00EB38": "A set bit selects the current candidate.",
+        "00EB3A": "Move the candidate one position right on a miss.",
+        "00EB3F": "Stop after seven misses with candidate one, including a shifted-out mask.",
+        "00EB41": "Test the next bit."
+      }
+    },
+    {
+      "at": "00EB43",
+      "m": 8,
+      "x": 8,
+      "count": 8,
+      "role": "Scan all six rows for an existing assignment of that bit.",
+      "notes": {
+        "00EB45": "Scan from index five through zero.",
+        "00EB49": "Ignore empty rows.",
+        "00EB4D": "An exact match goes to the swap.",
+        "00EB52": "No match writes only the selected row."
+      }
+    },
+    {
+      "at": "00EB54",
+      "m": 8,
+      "x": 8,
+      "count": 13,
+      "role": "Swap a conflicting binding, then commit the selected mask.",
+      "notes": {
+        "00EB54": "Save the row that already has the new mask.",
+        "00EB5A": "Fetch the prior binding of the selected row.",
+        "00EB5F": "Move it to the conflicting row.",
+        "00EB63": "This is also the no-conflict entry.",
+        "00EB6A": "Write the normalized bit to the selected row.",
+        "00EB6E": "Refresh the options display.",
+        "00EB71": "Yield to the scheduler.",
+        "00EB74": "Return to the options loop."
+      }
+    },
+    {
+      "at": "009C28",
+      "m": 8,
+      "x": 8,
+      "count": 9,
+      "role": "An earlier gameplay gate can leave all three mapped control words untouched.",
+      "notes": {
+        "009C2B": "A clear sign bit bypasses this rate test.",
+        "009C32": "After increment force the top bit back on.",
+        "009C3B": "Only a zero intersection with $1F33 reaches the local mapper gate.",
+        "009C3D": "Otherwise return through $9C99 before testing $1F24."
+      }
+    },
+    {
+      "at": "009C40",
+      "m": 8,
+      "x": 8,
+      "count": 23,
+      "role": "Normal gameplay conditionally converts input, runs the update and clears mapped history on the zero-HP path.",
+      "notes": {
+        "009C43": "Nonzero $1F24 skips this conversion only.",
+        "009C45": "Refresh mapped controls and edges, with no caller branch on their flags.",
+        "009C48": "Reload A from a distinct transition byte.",
+        "009C4B": "Any pending route bypasses the update and HP test below.",
+        "009C4D": "Advance the random generator.",
+        "009C51": "Run the scene and object pass.",
+        "009C54": "Run the follow-up service.",
+        "009C57": "Test the mapped Start edge and other pause conditions.",
+        "009C5A": "Finish the shared update.",
+        "009C63": "Any nonzero $09FF skips the local clear.",
+        "009C67": "Set task phase six.",
+        "009C6B": "Seed the countdown with $F0.",
+        "009C6F": "Clear the current word in M16.",
+        "009C72": "Clear previous mapped controls.",
+        "009C75": "Clear fresh mapped controls as well.",
+        "009C78": "Return to byte mode."
+      }
+    },
+    {
+      "at": "009C7B",
+      "m": 8,
+      "x": 8,
+      "count": 7,
+      "role": "The nonzero-HP continuation distinguishes zero, positive and negative scene status.",
+      "notes": {
+        "009C7E": "Zero goes directly to RTS.",
+        "009C80": "Positive takes the delayed transition.",
+        "009C84": "A sign-set value selects phase $0E.",
+        "009C86": "Release the conversion inhibit."
+      }
+    },
+    {
+      "at": "009C8A",
+      "m": 8,
+      "x": 8,
+      "count": 8,
+      "role": "The positive continuation also releases the conversion gate.",
+      "notes": {
+        "009C8C": "Set phase eight.",
+        "009C8E": "Clear the inhibit.",
+        "009C97": "Complete the $01E0 timer.",
+        "009C99": "Earlier no-work branches share this return."
+      }
+    },
+    {
+      "at": "009C9A",
+      "m": 8,
+      "x": 8,
+      "count": 10,
+      "role": "A transition request is evaluated after the conditional mapper call.",
+      "notes": {
+        "009C9D": "A pending positive value uses the pause route.",
+        "009CA3": "A sign-set value with bit zero clear takes a different transition.",
+        "009CA7": "A sign-set odd value selects phase $0A."
+      }
+    },
+    {
+      "at": "009CDB",
+      "m": 8,
+      "x": 8,
+      "count": 1,
+      "role": "Positive request route.",
+      "notes": {
+        "009CDB": "Tail-call the pause handler. The mapper has already run unless inhibited."
+      }
+    },
+    {
+      "at": "009ECA",
+      "m": 8,
+      "x": 8,
+      "count": 18,
+      "role": "Stage transition task always remaps in this block before assigning its scene gates.",
+      "notes": {
+        "009ECA": "Increment the scene byte.",
+        "009ECD": "Read held controls and recompute fresh edges.",
+        "009ED0": "Discard A and ignore the returned flags.",
+        "009ED5": "The two update gates are now one.",
+        "009ED8": "Run the scene pass.",
+        "009EDB": "Update common state.",
+        "009EE1": "The sign of $1F36 controls cleanup, independent of the mapper flags.",
+        "009EE5": "Start cleanup.",
+        "009EE8": "Complete the transition.",
+        "009EEE": "Reset the scene.",
+        "009EF1": "Run the next setup service.",
+        "009EF6": "Clear the second task byte."
+      }
+    },
+    {
+      "at": "009F1A",
+      "m": 8,
+      "x": 8,
+      "count": 1,
+      "role": "Return for nonnegative stage status.",
+      "notes": {
+        "009F1A": "No cleanup on this path."
+      }
+    },
+    {
+      "at": "00A144",
+      "m": 8,
+      "x": 8,
+      "count": 10,
+      "role": "Stage 00 scripted task also updates mapped history unconditionally in its active block.",
+      "notes": {
+        "00A144": "Increment the scene byte.",
+        "00A147": "Refresh both held and fresh controls.",
+        "00A14A": "Replace A with one before setting the scene gates.",
+        "00A152": "Run the scene pass.",
+        "00A155": "Complete the update.",
+        "00A15B": "Use the newly loaded $1F36 sign bit for the restore decision.",
+        "00A15D": "Nonnegative status returns directly."
+      }
+    },
+    {
+      "at": "00A15E",
+      "m": 8,
+      "x": 8,
+      "count": 9,
+      "role": "Only the sign-set branch restores the saved stage and checkpoint.",
+      "notes": {
+        "00A160": "Start cleanup.",
+        "00A163": "Complete the transition.",
+        "00A16C": "Restore the saved stage from $00E0.",
+        "00A172": "Restore the saved checkpoint from $00E1.",
+        "00A175": "Resume stage setup."
+      }
+    },
+    {
+      "at": "00A2FA",
+      "m": 8,
+      "x": 8,
+      "count": 18,
+      "role": "Gameplay checks whether pause can use the mapped Start press.",
+      "notes": {
+        "00A2FD": "Nonzero update gate denies entry.",
+        "00A303": "Player status bit zero also inhibits.",
+        "00A30A": "Require at least one of the seven HP bits.",
+        "00A311": "Absent the separate $1F5D bit request, check Start normally.",
+        "00A318": "Player state $76 uses that same Start test.",
+        "00A321": "An alternate request bypasses the button test."
+      }
+    },
+    {
+      "at": "00A323",
+      "m": 8,
+      "x": 8,
+      "count": 30,
+      "role": "Consumer of $FFC5 via bit $1000 in the mapped edge word.",
+      "notes": {
+        "00A326": "Isolate the fresh Start bit in the high byte.",
+        "00A328": "No edge returns without opening pause.",
+        "00A32F": "Only stage two saves the display nibble here.",
+        "00A33A": "Invoke transition setup with $F1.",
+        "00A33F": "Set the pending route.",
+        "00A342": "Release the mapper gate.",
+        "00A345": "Prepare the pause state.",
+        "00A348": "Complete the update.",
+        "00A34D": "Reapply the transition service.",
+        "00A354": "Run the transition.",
+        "00A357": "Yield while $0040 is nonzero.",
+        "00A35D": "Loop to the yield if still pending.",
+        "00A369": "Invoke the final preparation service.",
+        "00A36C": "Enter the pause handler."
+      }
+    },
+    {
+      "at": "00A36F",
+      "m": 8,
+      "x": 8,
+      "count": 1,
+      "role": "Rejected pause request.",
+      "notes": {
+        "00A36F": "Return without consuming an additional input sample."
+      }
+    },
+    {
+      "at": "048002",
+      "m": 8,
+      "x": 8,
+      "count": 3,
+      "role": "Player-local aliases for the mapped globals.",
+      "notes": {
+        "048002": "Use 8-bit registers.",
+        "048004": "Push the player base as an immediate word.",
+        "048007": "With D=$09D8, +$36 maps to $0A0E and +$3B to $0A13."
+      }
+    },
+    {
+      "at": "048305",
+      "m": 8,
+      "x": 8,
+      "count": 13,
+      "role": "Shot and Jump consumers on the player update path.",
+      "notes": {
+        "048307": "Fresh Shot is high byte $40.",
+        "048309": "No shot skips to the Jump check.",
+        "048310": "Run the shot handler.",
+        "048315": "Fresh Jump is high byte $80.",
+        "048317": "Skip the jump service if absent.",
+        "048319": "Try the jump transition.",
+        "04831D": "The branch tests the jump service outcome.",
+        "04831F": "Continue on its clear-carry route."
+      }
+    },
+    {
+      "at": "04A993",
+      "m": 8,
+      "x": 8,
+      "count": 1,
+      "role": "Dash eligibility rejection.",
+      "notes": {
+        "04A993": "Shared return when the status gate or edge test fails."
+      }
+    },
+    {
+      "at": "04A994",
+      "m": 8,
+      "x": 8,
+      "count": 6,
+      "role": "Dash consumer checks fresh low bit 7.",
+      "notes": {
+        "04A997": "Global status must be zero.",
+        "04A999": "Read the mapped fresh low byte.",
+        "04A99D": "Without Dash return immediately.",
+        "04A99F": "Further player state checks follow."
+      }
+    },
+    {
+      "at": "04AFEF",
+      "m": 8,
+      "x": 8,
+      "count": 21,
+      "role": "Weapon switch consumer distinguishes simultaneous holds from a fresh previous-weapon press.",
+      "notes": {
+        "04AFF3": "Only a fresh switch triggers the two-held test.",
+        "04AFF7": "Mask the held low byte to both switches.",
+        "04AFFB": "If both are down, reset to selection zero.",
+        "04AFFF": "Fresh low $20 selects the descending search.",
+        "04B001": "Otherwise test $10.",
+        "04B003": "Prepare to leave the current selection.",
+        "04B008": "Wrap zero to $14.",
+        "04B00C": "The predecessor of $02 is the base selection.",
+        "04B010": "Subtract two from the even selector.",
+        "04B017": "Accept a candidate with bit 6 of its high meter byte set.",
+        "04B019": "Otherwise continue descending."
+      }
+    },
+    {
+      "at": "04B01B",
+      "m": 8,
+      "x": 8,
+      "count": 3,
+      "role": "Previous-weapon wrap.",
+      "notes": {
+        "04B01D": "Start from $14.",
+        "04B01F": "Test the wrapped candidate."
+      }
+    },
+    {
+      "at": "04B021",
+      "m": 8,
+      "x": 8,
+      "count": 5,
+      "role": "Two held switches with a new switch edge can select the base weapon.",
+      "notes": {
+        "04B021": "Prepare the old selection.",
+        "04B024": "Clear the selector.",
+        "04B02B": "Join common completion."
+      }
+    },
+    {
+      "at": "04B02D",
+      "m": 8,
+      "x": 8,
+      "count": 11,
+      "role": "The next-weapon edge drives the ascending search.",
+      "notes": {
+        "04B02D": "Test low $10 in the same fresh byte.",
+        "04B02F": "Neither edge returns.",
+        "04B031": "Prepare the old selection.",
+        "04B038": "Wrap $14 to zero.",
+        "04B03C": "Add two to the even selector.",
+        "04B043": "Keep advancing while the candidate lacks bit 6 of its high meter byte."
+      }
+    },
+    {
+      "at": "04B096",
+      "m": 8,
+      "x": 8,
+      "count": 1,
+      "role": "Neither switch was freshly pressed.",
+      "notes": {
+        "04B096": "Leave selection unchanged on this route."
+      }
+    }
+  ],
+  "fields": [
+    {
+      "base": "Direct page $0000",
+      "offset": "+$00",
+      "size": 1,
+      "meaning": "Temporary low staging byte for the next-weapon and previous-weapon matches. Dash is inserted in A.",
+      "refs": [
+        "00E4DB",
+        "00E4EE",
+        "00E4FF",
+        "00E501",
+        "00E512",
+        "00E514"
+      ]
+    },
+    {
+      "base": "Direct page $0000",
+      "offset": "+$01",
+      "size": 1,
+      "meaning": "Temporary high staging byte for Start and Shot. Jump is inserted in A. The editor reuses this location for its one-bit candidate.",
+      "refs": [
+        "00E4DD",
+        "00E527",
+        "00E529",
+        "00E53A",
+        "00E54B",
+        "00EB31"
+      ]
+    },
+    {
+      "base": "Direct page $0000",
+      "offset": "+$02",
+      "size": 1,
+      "meaning": "Physical controls in decreasing bit order are B, Y, A, X, L, R, Select and Start. D-pad bits bypass this mask.",
+      "refs": [
+        "00E4AE",
+        "00E4B4",
+        "00E4BE",
+        "00E4E8",
+        "00E545"
+      ]
+    },
+    {
+      "base": "Direct page $0000",
+      "offset": "+$A8",
+      "size": 2,
+      "meaning": "Filtered current JOY1 in SNES bit order. The upper byte low nibble is Right, Left, Down and Up in increasing bit order.",
+      "refs": [
+        "0885FF",
+        "00E4A8",
+        "00E4B0",
+        "00E4B6",
+        "00E4C0"
+      ]
+    },
+    {
+      "base": "Direct page $0000",
+      "offset": "+$AA",
+      "size": 2,
+      "meaning": "Previous accepted or zeroed JOY1 sample retained when the poll gate is active.",
+      "refs": [
+        "0885F1",
+        "088602"
+      ]
+    },
+    {
+      "base": "Direct page $0000",
+      "offset": "+$AC",
+      "size": 2,
+      "meaning": "Raw rising edges calculated in the poll. The editor reads this word. Gameplay computes separate edges after binding lookup.",
+      "refs": [
+        "088606",
+        "00EAE4",
+        "00EAEC",
+        "00EAF2"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$0A0E",
+      "size": 2,
+      "meaning": "Player +$36. Mapped held low bits $80 Dash, $20 previous weapon, $10 next weapon. High bits $80 Jump, $40 Shot, $10 Start and $0F directions. Unused bits are cleared.",
+      "refs": [
+        "00E4A0",
+        "00E4C4",
+        "00E515",
+        "00E54E",
+        "04AFF5",
+        "009C6F"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$0A10",
+      "size": 2,
+      "meaning": "Player +$38. Held word from the last mapper invocation, saved before the direction-byte replacement.",
+      "refs": [
+        "00E4A3",
+        "00E4CC",
+        "009C72"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$0A12",
+      "size": 2,
+      "meaning": "Player +$3A. Mapped rising edges in the same bit positions. Cleared with the two held words on the zero-HP route.",
+      "refs": [
+        "00E4D5",
+        "009C75",
+        "04A999",
+        "04AFEF",
+        "048305",
+        "048313",
+        "00A323"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$1F24",
+      "size": 1,
+      "meaning": "Nonzero skips the normal gameplay conversion call. The two scripted call sites do not locally test this byte.",
+      "refs": [
+        "009C40",
+        "009C43",
+        "009C86",
+        "009C8E",
+        "00A342"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$1F63",
+      "size": 1,
+      "meaning": "Raw sampling gate. Although read as a word by the interrupt, only this low byte controls the skip.",
+      "refs": [
+        "0885E7",
+        "0885EA",
+        "0885ED"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$1F37",
+      "size": 1,
+      "meaning": "Pending transition route inspected after the optional conversion and written by pause admission.",
+      "refs": [
+        "009C48",
+        "009C4B",
+        "009C9A",
+        "00A33F"
+      ]
+    },
+    {
+      "base": "WRAM bank $7E",
+      "offset": "$FFC0",
+      "size": 1,
+      "meaning": "Shot, default $40 for Y, maps to $4000.",
+      "refs": [
+        "00E52B",
+        "00E536",
+        "00E53A",
+        "048307"
+      ]
+    },
+    {
+      "base": "WRAM bank $7E",
+      "offset": "$FFC1",
+      "size": 1,
+      "meaning": "Jump, default $80 for B, maps to $8000.",
+      "refs": [
+        "00E53C",
+        "00E547",
+        "00E54D",
+        "048315"
+      ]
+    },
+    {
+      "base": "WRAM bank $7E",
+      "offset": "$FFC2",
+      "size": 1,
+      "meaning": "Dash, default $20 for A, maps to $0080.",
+      "refs": [
+        "00E503",
+        "00E50E",
+        "00E514",
+        "04A99B"
+      ]
+    },
+    {
+      "base": "WRAM bank $7E",
+      "offset": "$FFC3",
+      "size": 1,
+      "meaning": "Previous weapon, default $08 for L, maps to $0020.",
+      "refs": [
+        "00E4F0",
+        "00E4FB",
+        "00E4FF",
+        "04AFFF"
+      ]
+    },
+    {
+      "base": "WRAM bank $7E",
+      "offset": "$FFC4",
+      "size": 1,
+      "meaning": "Next weapon, default $04 for R, maps to $0010.",
+      "refs": [
+        "00E4DF",
+        "00E4EA",
+        "00E4EE",
+        "04B02D"
+      ]
+    },
+    {
+      "base": "WRAM bank $7E",
+      "offset": "$FFC5",
+      "size": 1,
+      "meaning": "Start, default $01 for Start, maps to $1000.",
+      "refs": [
+        "00E518",
+        "00E523",
+        "00E527",
+        "00A326"
+      ]
+    },
+    {
+      "base": "WRAM bank $7E",
+      "offset": "$FF80",
+      "size": 1,
+      "meaning": "Selected row index for the binding editor. The conflict search checks six rows in descending order.",
+      "refs": [
+        "00EB06",
+        "00EB55",
+        "00EB63",
+        "00EB6A"
+      ]
+    },
+    {
+      "base": "ROM bank $06",
+      "offset": "$E0E3",
+      "size": 27,
+      "meaning": "Settings defaults copied in reverse offset order. The first six entries supply action masks at stride one.",
+      "refs": [
+        "0082FA",
+        "0082FC",
+        "008300"
+      ]
+    }
+  ],
+  "pointers": [
+    {
+      "at": "0082FD",
+      "width": 3,
+      "bank": "06",
+      "target": "06E0E3",
+      "use": "0082FC",
+      "meaning": "Long indexed operand includes the bank of the settings defaults."
+    },
+    {
+      "at": "00E4C8",
+      "target": "00E4DB",
+      "bank": "00",
+      "width": 2,
+      "use": "00E4C7",
+      "meaning": "Pack the six held actions. No call to this inner helper alone updates the history."
+    },
+    {
+      "at": "08803B",
+      "target": "7E25DC",
+      "bank": "7E",
+      "width": 2,
+      "use": "08803A",
+      "meaning": "The short call at $7E:203A reaches $7E:25DC, copied from ROM $08:85DC. It returns M16/X16."
+    },
+    {
+      "at": "00EB6F",
+      "target": "00EBE0",
+      "bank": "00",
+      "width": 2,
+      "use": "00EB6E",
+      "meaning": "Refresh the options display."
+    },
+    {
+      "at": "00EB72",
+      "target": "008162",
+      "bank": "00",
+      "width": 2,
+      "use": "00EB71",
+      "meaning": "Yield to the scheduler."
+    },
+    {
+      "at": "00EB75",
+      "target": "00EA2F",
+      "bank": "00",
+      "width": 2,
+      "use": "00EB74",
+      "meaning": "Return to the options loop."
+    },
+    {
+      "at": "009C3E",
+      "target": "009C99",
+      "bank": "00",
+      "width": 2,
+      "use": "009C3D",
+      "meaning": "Otherwise return through $9C99 before testing $1F24."
+    },
+    {
+      "at": "009C46",
+      "target": "00E49E",
+      "bank": "00",
+      "width": 2,
+      "use": "009C45",
+      "meaning": "Refresh mapped controls and edges, with no caller branch on their flags."
+    },
+    {
+      "at": "009C4E",
+      "target": "04BE35",
+      "bank": "04",
+      "width": 3,
+      "use": "009C4D",
+      "meaning": "Advance the random generator."
+    },
+    {
+      "at": "009C52",
+      "target": "00D957",
+      "bank": "00",
+      "width": 2,
+      "use": "009C51",
+      "meaning": "Run the scene and object pass."
+    },
+    {
+      "at": "009C55",
+      "target": "00DE3A",
+      "bank": "00",
+      "width": 2,
+      "use": "009C54",
+      "meaning": "Run the follow-up service."
+    },
+    {
+      "at": "009C58",
+      "target": "00A2FA",
+      "bank": "00",
+      "width": 2,
+      "use": "009C57",
+      "meaning": "Test the mapped Start edge and other pause conditions."
+    },
+    {
+      "at": "009C5B",
+      "target": "00DD59",
+      "bank": "00",
+      "width": 2,
+      "use": "009C5A",
+      "meaning": "Finish the shared update."
+    },
+    {
+      "at": "009CDC",
+      "target": "00C5CE",
+      "bank": "00",
+      "width": 2,
+      "use": "009CDB",
+      "meaning": "Tail-call the pause handler. The mapper has already run unless inhibited."
+    },
+    {
+      "at": "009ECE",
+      "target": "00E49E",
+      "bank": "00",
+      "width": 2,
+      "use": "009ECD",
+      "meaning": "Read held controls and recompute fresh edges."
+    },
+    {
+      "at": "009ED9",
+      "target": "00D957",
+      "bank": "00",
+      "width": 2,
+      "use": "009ED8",
+      "meaning": "Run the scene pass."
+    },
+    {
+      "at": "009EDC",
+      "target": "00DD59",
+      "bank": "00",
+      "width": 2,
+      "use": "009EDB",
+      "meaning": "Update common state."
+    },
+    {
+      "at": "009EE6",
+      "target": "008561",
+      "bank": "00",
+      "width": 2,
+      "use": "009EE5",
+      "meaning": "Start cleanup."
+    },
+    {
+      "at": "009EE9",
+      "target": "008641",
+      "bank": "00",
+      "width": 2,
+      "use": "009EE8",
+      "meaning": "Complete the transition."
+    },
+    {
+      "at": "009EEF",
+      "target": "00A52B",
+      "bank": "00",
+      "width": 2,
+      "use": "009EEE",
+      "meaning": "Reset the scene."
+    },
+    {
+      "at": "009EF2",
+      "target": "00EEEE",
+      "bank": "00",
+      "width": 2,
+      "use": "009EF1",
+      "meaning": "Run the next setup service."
+    },
+    {
+      "at": "00A148",
+      "target": "00E49E",
+      "bank": "00",
+      "width": 2,
+      "use": "00A147",
+      "meaning": "Refresh both held and fresh controls."
+    },
+    {
+      "at": "00A153",
+      "target": "00D957",
+      "bank": "00",
+      "width": 2,
+      "use": "00A152",
+      "meaning": "Run the scene pass."
+    },
+    {
+      "at": "00A156",
+      "target": "00DD59",
+      "bank": "00",
+      "width": 2,
+      "use": "00A155",
+      "meaning": "Complete the update."
+    },
+    {
+      "at": "00A161",
+      "target": "008561",
+      "bank": "00",
+      "width": 2,
+      "use": "00A160",
+      "meaning": "Start cleanup."
+    },
+    {
+      "at": "00A164",
+      "target": "008641",
+      "bank": "00",
+      "width": 2,
+      "use": "00A163",
+      "meaning": "Complete the transition."
+    },
+    {
+      "at": "00A176",
+      "target": "009A85",
+      "bank": "00",
+      "width": 2,
+      "use": "00A175",
+      "meaning": "Resume stage setup."
+    },
+    {
+      "at": "00A33B",
+      "target": "008579",
+      "bank": "00",
+      "width": 2,
+      "use": "00A33A",
+      "meaning": "Invoke transition setup with $F1."
+    },
+    {
+      "at": "00A346",
+      "target": "00A370",
+      "bank": "00",
+      "width": 2,
+      "use": "00A345",
+      "meaning": "Prepare the pause state."
+    },
+    {
+      "at": "00A349",
+      "target": "00DD59",
+      "bank": "00",
+      "width": 2,
+      "use": "00A348",
+      "meaning": "Complete the update."
+    },
+    {
+      "at": "00A34E",
+      "target": "008579",
+      "bank": "00",
+      "width": 2,
+      "use": "00A34D",
+      "meaning": "Reapply the transition service."
+    },
+    {
+      "at": "00A355",
+      "target": "008647",
+      "bank": "00",
+      "width": 2,
+      "use": "00A354",
+      "meaning": "Run the transition."
+    },
+    {
+      "at": "00A358",
+      "target": "008162",
+      "bank": "00",
+      "width": 2,
+      "use": "00A357",
+      "meaning": "Yield while $0040 is nonzero."
+    },
+    {
+      "at": "00A36A",
+      "target": "008555",
+      "bank": "00",
+      "width": 2,
+      "use": "00A369",
+      "meaning": "Invoke the final preparation service."
+    },
+    {
+      "at": "00A36D",
+      "target": "00C5BC",
+      "bank": "00",
+      "width": 2,
+      "use": "00A36C",
+      "meaning": "Enter the pause handler."
+    },
+    {
+      "at": "048311",
+      "target": "04A407",
+      "bank": "04",
+      "width": 2,
+      "use": "048310",
+      "meaning": "Run the shot handler."
+    },
+    {
+      "at": "04831A",
+      "target": "04C988",
+      "bank": "04",
+      "width": 3,
+      "use": "048319",
+      "meaning": "Try the jump transition."
+    },
+    {
+      "at": "048320",
+      "target": "04A6FE",
+      "bank": "04",
+      "width": 2,
+      "use": "04831F",
+      "meaning": "Continue on its clear-carry route."
+    },
+    {
+      "at": "04B004",
+      "target": "04B0A5",
+      "bank": "04",
+      "width": 2,
+      "use": "04B003",
+      "meaning": "Prepare to leave the current selection."
+    },
+    {
+      "at": "04B022",
+      "target": "04B0A5",
+      "bank": "04",
+      "width": 2,
+      "use": "04B021",
+      "meaning": "Prepare the old selection."
+    },
+    {
+      "at": "04B032",
+      "target": "04B0A5",
+      "bank": "04",
+      "width": 2,
+      "use": "04B031",
+      "meaning": "Prepare the old selection."
+    }
+  ],
+  "gaps": [
+    "Static review only. Check a press that persists across $1F24 inhibition, a release entirely inside that gap, and a press held after the three-word death reset. The NMI gate $1F63 controls a different sample history. The number of interrupts between task calls is not established here.",
+    "The six ROM defaults and displayed switch behavior do not guarantee the current settings. Verify simultaneous switches, changed bindings and all-bits-required masks independently. The shown options editor creates one-bit choices. Reachability of composite masks through normal editing is unproven.",
+    "XSharp Keys has its own numbering. JoystickInputMapper maps SHOT, JUMP, DASH, LWS, RWS and START through separate button indexes. Player.PushKeys skips the buffer shift during death and applies input effects. Locks, forced presses, dash commands and the outer update gates can change observable results. These local correspondences do not establish runtime parity."
+  ]
+}

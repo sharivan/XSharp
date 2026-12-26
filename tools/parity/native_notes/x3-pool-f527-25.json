@@ -1,0 +1,645 @@
+{
+  "id": "x3-pool-f527-25",
+  "game": "X3",
+  "title": "Family 1 $25 cursor matching and ownership filter",
+  "summary": "The $F527 entry for $25 reads eight coordinate pairs and eight cursor offsets matching the ordinary stage choices. Parameter +$0B selects a position and cursor key. A separate, one-based +$02 indexes a weapon flag permutation. Only a cursor match with $1F58 nonzero and the selected ownership bit clear suppresses the sequence update and queue attempt. The ordinary stage selector runs this pool, but creation of this particular ID is unconfirmed.",
+  "sources": [
+    "docs/parity/native-code/x3/x3-stage-route.md",
+    "docs/parity/native-code/x3/x3-doppler-route.md",
+    "docs/parity/native-code/x3/x3-neon-tiger.md",
+    "docs/parity/native-code/x3/x3-actor-caterkiller.md"
+  ],
+  "blocks": [
+    {
+      "at": "80C203",
+      "count": 17,
+      "m": 8,
+      "x": 8,
+      "role": "Stage selector followed by the ordinary family 1 pass",
+      "notes": {
+        "80C207": "The selector uses direct page $1E58.",
+        "80C20A": "Call the phase selected by its even state byte.",
+        "80C20D": "Restore the incoming direct page after the selector.",
+        "80C220": "Use scratch direct page zero for entry to the pool pass.",
+        "80C221": "Run the ordinary family 1 dispatcher irrespective of which slots are currently populated.",
+        "80C224": "Restore the caller direct page.",
+        "80C225": "Continue to the common end of the update."
+      }
+    },
+    {
+      "at": "80C2C7",
+      "count": 7,
+      "m": 8,
+      "x": 8,
+      "role": "Selector cursor restoration",
+      "notes": {
+        "80C2CA": "Copy the saved nine-byte record offset to $1E81.",
+        "80C2CC": "Count weapon flags using the selector record as direct page.",
+        "80C2D0": "Exactly eight flags override the saved cursor.",
+        "80C2D8": "Resume common initialization."
+      }
+    },
+    {
+      "at": "80C2DA",
+      "count": 15,
+      "m": 8,
+      "x": 8,
+      "role": "Full inventory override and common reset",
+      "notes": {
+        "80C2DC": "Put $3F into $1E81, outside all eight ordinary match keys.",
+        "80C2EF": "Initialize the extra gate to zero.",
+        "80C2F4": "Advance the selector independently of the family 1 slot state.",
+        "80C2FA": "Return to the selector phase caller."
+      }
+    },
+    {
+      "at": "038063",
+      "count": 12,
+      "m": 8,
+      "x": 8,
+      "role": "Inventory interpretation used by selector initialization",
+      "notes": {
+        "038067": "Start at the last of eight even offsets.",
+        "038069": "Bit six enters V even when A is zero.",
+        "03806C": "Only set flags add one to the count.",
+        "038071": "Move downward two bytes at a time through offset zero.",
+        "038073": "Save the count at $1E84 for this caller.",
+        "038075": "Return equality for complete ownership."
+      }
+    },
+    {
+      "at": "80C4AD",
+      "count": 7,
+      "m": 8,
+      "x": 8,
+      "role": "Cross-check the eight ordinary cursor keys",
+      "notes": {
+        "80C4AD": "Read the selector offset, not a stage number.",
+        "80C4AF": "Fetch the ninth byte of the selected $06:9C04 record.",
+        "80C4B2": "The two center records have negative selector codes and branch elsewhere.",
+        "80C4B4": "All eight offsets used by the $25 handler instead store ordinary stage IDs one through eight.",
+        "80C4BC": "Continue the ordinary stage-selection route."
+      }
+    },
+    {
+      "at": "80DA16",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "General pass selection",
+      "notes": {
+        "80DA16": "Read the family 1 update gate.",
+        "80DA19": "Zero selects the ordinary pass.",
+        "80DA1B": "A nonzero value selects restricted admission.",
+        "80DA1E": "Continue with the next pool."
+      }
+    },
+    {
+      "at": "80DA20",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Ordinary alternative",
+      "notes": {
+        "80DA20": "Enter the same scan used by the selector."
+      }
+    },
+    {
+      "at": "80DB07",
+      "count": 19,
+      "m": 8,
+      "x": 8,
+      "role": "Ordinary scan",
+      "notes": {
+        "80DB09": "Start the $20-byte records at $1818.",
+        "80DB0C": "Set D to the current slot.",
+        "80DB0D": "Force byte A and byte indexes for each admission.",
+        "80DB11": "Skip unused slots.",
+        "80DB15": "Clear bit seven of the submission byte before dispatch.",
+        "80DB19": "Form twice the local ID.",
+        "80DB1B": "Read the bridge word from bank $80.",
+        "80DB24": "The exclusive bound $1D18 permits forty slots."
+      }
+    },
+    {
+      "at": "80DB2C",
+      "count": 14,
+      "m": 8,
+      "x": 8,
+      "role": "Restricted scan",
+      "notes": {
+        "80DB32": "Force byte widths before testing activity.",
+        "80DB36": "Empty records skip processing.",
+        "80DB38": "Positive activity takes the visibility-only route.",
+        "80DB3C": "Clear the submission flag for negative activity.",
+        "80DB42": "Use the same word table as the ordinary pass.",
+        "80DB45": "Rejoin the advance code."
+      }
+    },
+    {
+      "at": "80DB47",
+      "count": 10,
+      "m": 8,
+      "x": 8,
+      "role": "Restricted scan bypass and advance",
+      "notes": {
+        "80DB49": "Skip submission if bit seven is clear.",
+        "80DB4B": "Recheck visibility without calling the actor controller.",
+        "80DB52": "Advance one record.",
+        "80DB58": "Loop while the next address remains below $1D18."
+      }
+    },
+    {
+      "at": "80F663",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Family 1 bridge",
+      "notes": {
+        "80F663": "Enter the two-state controller with D at the admitted slot.",
+        "80F667": "Return to the caller of the indexed JSR."
+      }
+    },
+    {
+      "at": "02F8B9",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Unscaled state selection",
+      "notes": {
+        "02F8B9": "Read the raw state byte.",
+        "02F8BB": "Index bank $02 words with offsets zero and two."
+      }
+    },
+    {
+      "at": "02F8C2",
+      "count": 26,
+      "m": 8,
+      "x": 8,
+      "role": "Initialize one positioned record",
+      "notes": {
+        "02F8C2": "Reassert both byte widths.",
+        "02F8C6": "Set the local configuration byte to $70.",
+        "02F8CA": "Seed attributes with $3C.",
+        "02F8CE": "Choose group one.",
+        "02F8D2": "The sequence selector is parameter plus one.",
+        "02F8D3": "Initialize the selected sequence.",
+        "02F8D9": "Select queue offset two.",
+        "02F8DF": "In byte indexes the two shifts produce four times the parameter modulo 256.",
+        "02F8E5": "Install the first word as integer X.",
+        "02F8EA": "Install the second word as integer Y.",
+        "02F8EE": "Reset the shared counter even when this is a nonzero parameter.",
+        "02F8F3": "Advance to state two.",
+        "02F8F5": "No queue attempt during setup."
+      }
+    },
+    {
+      "at": "02F8F6",
+      "count": 17,
+      "m": 8,
+      "x": 8,
+      "role": "Shared counter and matching-cursor gate",
+      "notes": {
+        "02F8F8": "Only parameter zero updates the shared counter.",
+        "02F900": "The incremented byte is retained below three.",
+        "02F904": "Starting from reset, visits write one, two, zero in succession.",
+        "02F907": "Read the current selector offset.",
+        "02F90C": "Compare against the cursor key indexed by +$0B.",
+        "02F90F": "A mismatch takes the unconditional update path.",
+        "02F914": "A zero extra gate also takes that path.",
+        "02F916": "Compute the inventory flag from the separate +$02 index.",
+        "02F919": "Bit six set selects the normal update.",
+        "02F91B": "A clear bit on this path returns immediately. Activity and state remain intact."
+      }
+    },
+    {
+      "at": "02F91C",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "Unconditional update and common queue attempt",
+      "notes": {
+        "02F91C": "The fallback still reads the inventory byte.",
+        "02F91F": "The encoded displacement is zero. Taken and untaken paths both execute $02:F921.",
+        "02F921": "Advance the sequence once.",
+        "02F925": "Tail-call the shared visibility test."
+      }
+    },
+    {
+      "at": "02F92A",
+      "count": 8,
+      "m": 8,
+      "x": 8,
+      "role": "Ownership flag mapping",
+      "notes": {
+        "02F92A": "Read the one-based field separately from the position parameter.",
+        "02F92C": "Subtract one at byte width with no lower bound check.",
+        "02F92E": "Map through a byte permutation of the eight even inventory offsets.",
+        "02F931": "Use the remapped byte as X.",
+        "02F934": "BIT copies bit six of the indexed inventory byte to V.",
+        "02F937": "Return without changing V."
+      }
+    },
+    {
+      "at": "02D636",
+      "count": 18,
+      "m": 8,
+      "x": 8,
+      "role": "Camera-relative acceptance",
+      "notes": {
+        "02D63B": "Subtract the horizontal camera word.",
+        "02D642": "Adding $20 before this unsigned comparison admits X differences -32 through 287.",
+        "02D645": "Outside X skips the Y calculation.",
+        "02D651": "Y differences -32 through 255 pass.",
+        "02D654": "Carry clear enters the queue route.",
+        "02D658": "A rejected slot loses the whole submission byte, unlike an early controller return."
+      }
+    },
+    {
+      "at": "02D65B",
+      "count": 8,
+      "m": 8,
+      "x": 8,
+      "role": "Visibility and queue selector",
+      "notes": {
+        "02D65F": "Store $81 before checking queue capacity.",
+        "02D663": "This controller initializes the selector to two.",
+        "02D665": "Nonnegative values use the raw offset.",
+        "02D669": "Read a word from program bank $02."
+      }
+    },
+    {
+      "at": "02D6A4",
+      "count": 11,
+      "m": 8,
+      "x": 8,
+      "role": "Bounded record-address queue",
+      "notes": {
+        "02D6A7": "Capacity is 32 entries.",
+        "02D6A9": "A full queue returns without storing D or increasing the count.",
+        "02D6AB": "Scale the slot count to a word offset.",
+        "02D6B0": "Append the current direct-page address.",
+        "02D6B5": "Increment the count only after the write."
+      }
+    }
+  ],
+  "fields": [
+    {
+      "base": "Family 1 record at D",
+      "offset": "+$00",
+      "size": 1,
+      "meaning": "Activity. Restricted updates require the high bit.",
+      "refs": [
+        "80DB0F",
+        "80DB34"
+      ]
+    },
+    {
+      "base": "Family 1 record at D",
+      "offset": "+$01",
+      "size": 1,
+      "meaning": "Even state offset. Setup changes zero to two and the update body leaves it unchanged.",
+      "refs": [
+        "02F8B9",
+        "02F8F3"
+      ]
+    },
+    {
+      "base": "Family 1 record at D",
+      "offset": "+$02",
+      "size": 1,
+      "meaning": "One-based ownership lookup selector, read independently of +$0B. No assignment in this body.",
+      "refs": [
+        "02F92A"
+      ]
+    },
+    {
+      "base": "Family 1 record at D",
+      "offset": "+$05",
+      "size": 2,
+      "meaning": "Integer X from the parameter-indexed pair.",
+      "refs": [
+        "02F8E5",
+        "02D639"
+      ]
+    },
+    {
+      "base": "Family 1 record at D",
+      "offset": "+$08",
+      "size": 2,
+      "meaning": "Integer Y from the parameter-indexed pair.",
+      "refs": [
+        "02F8EA",
+        "02D648"
+      ]
+    },
+    {
+      "base": "Family 1 record at D",
+      "offset": "+$0A",
+      "size": 1,
+      "meaning": "Local ID $25 for the $F527 family.",
+      "refs": [
+        "80DB17",
+        "80DB3E"
+      ]
+    },
+    {
+      "base": "Family 1 record at D",
+      "offset": "+$0B",
+      "size": 1,
+      "meaning": "Position index, sequence minus one and cursor comparison index. Only zero advances $1F53.",
+      "refs": [
+        "02F8D0",
+        "02F8DB",
+        "02F8F6",
+        "02F90A"
+      ]
+    },
+    {
+      "base": "Family 1 record at D",
+      "offset": "+$0E",
+      "size": 1,
+      "meaning": "Submission byte. The dispatcher clears its high bit even when the controller returns early.",
+      "refs": [
+        "80DB15",
+        "80DB3C",
+        "02D658",
+        "02D65F"
+      ]
+    },
+    {
+      "base": "Family 1 record at D",
+      "offset": "+$11",
+      "size": 1,
+      "meaning": "Setup attribute value $3C.",
+      "refs": [
+        "02F8CA"
+      ]
+    },
+    {
+      "base": "Family 1 record at D",
+      "offset": "+$12",
+      "size": 1,
+      "meaning": "Queue selector offset two.",
+      "refs": [
+        "02F8D9",
+        "02D663"
+      ]
+    },
+    {
+      "base": "Family 1 record at D",
+      "offset": "+$16",
+      "size": 1,
+      "meaning": "Sequence group one.",
+      "refs": [
+        "02F8CE"
+      ]
+    },
+    {
+      "base": "Family 1 record at D",
+      "offset": "+$18",
+      "size": 1,
+      "meaning": "Configuration byte $70.",
+      "refs": [
+        "02F8C6"
+      ]
+    },
+    {
+      "base": "ROM data bank $06",
+      "offset": "$DAA0",
+      "size": 32,
+      "meaning": "Eight four-byte X,Y pairs. The columns are 32, 80, 176, 224 at Y 40 for indexes 0 through 3 and Y 184 for indexes 4 through 7.",
+      "refs": [
+        "02F8E2",
+        "02F8E7"
+      ]
+    },
+    {
+      "base": "ROM data bank $06",
+      "offset": "$DAC0",
+      "size": 8,
+      "meaning": "Keys $00, $09, $1B, $24, $2D, $36, $48, $51 skip the two center records at $12 and $3F.",
+      "refs": [
+        "02F90C"
+      ]
+    },
+    {
+      "base": "ROM data bank $06",
+      "offset": "$DAC8",
+      "size": 8,
+      "meaning": "For +$02 values 1 through 8, the inventory offsets are $04, $0A, $02, $0E, $0C, $00, $08 and $06.",
+      "refs": [
+        "02F92E"
+      ]
+    },
+    {
+      "base": "ROM data bank $06",
+      "offset": "$9C04",
+      "size": 90,
+      "meaning": "Ten nine-byte selector records. The ninth bytes for the eight match keys yield stage IDs one through eight in order.",
+      "refs": [
+        "80C4AF"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$1E81",
+      "size": 1,
+      "meaning": "Selector +$29 holds a record offset restored from $1FD6 or set to $3F for complete inventory.",
+      "refs": [
+        "80C2CA",
+        "80C2DC",
+        "80C4AD",
+        "02F907"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$1F53",
+      "size": 1,
+      "meaning": "Shared modulo-three counter on this path. The update happens before the cursor test.",
+      "refs": [
+        "02F8EE",
+        "02F8FA",
+        "02F904"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$1F58",
+      "size": 1,
+      "meaning": "Selector reset clears this byte. Nonzero enables ownership-based suppression only for the matching cursor.",
+      "refs": [
+        "80C2EF",
+        "02F911"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$1FBC",
+      "size": 16,
+      "meaning": "Eight two-byte weapon records. Both routines inspect bit six in the first byte.",
+      "refs": [
+        "038069",
+        "02F934"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$00EA",
+      "size": 1,
+      "meaning": "Number of queued record addresses at $0780.",
+      "refs": [
+        "02D6A4",
+        "02D6B5"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$0780",
+      "size": 64,
+      "meaning": "Up to 32 direct-page addresses stored as words.",
+      "refs": [
+        "02D6B0"
+      ]
+    }
+  ],
+  "pointers": [
+    {
+      "at": "80C228",
+      "target": "80C236",
+      "width": 2,
+      "use": "80C20A",
+      "meaning": "The first selector phase enters initialization. The cursor restore below occurs later in this phase.",
+      "bank": "80"
+    },
+    {
+      "at": "80F571",
+      "target": "80F663",
+      "width": 2,
+      "use": "80DB1B",
+      "meaning": "ID $25 doubles to $4A for the $F527 table. Both $80:DB1B and $80:DB42 read this same program-bank word.",
+      "bank": "80"
+    },
+    {
+      "at": "02F8BE",
+      "target": "02F8C2",
+      "width": 2,
+      "use": "02F8BB",
+      "meaning": "State offset $00 selects setup.",
+      "bank": "02"
+    },
+    {
+      "at": "02F8C0",
+      "target": "02F8F6",
+      "width": 2,
+      "use": "02F8BB",
+      "meaning": "State offset $02 selects cursor and ownership filtering.",
+      "bank": "02"
+    },
+    {
+      "at": "02D66E",
+      "target": "02D6A4",
+      "width": 2,
+      "use": "02D669",
+      "meaning": "Selector two uses the second queue routine.",
+      "bank": "02"
+    },
+    {
+      "at": "80C222",
+      "target": "80DB07",
+      "width": 2,
+      "use": "80C221",
+      "meaning": "Run the ordinary family 1 dispatcher irrespective of which slots are currently populated.",
+      "bank": "80"
+    },
+    {
+      "at": "80C226",
+      "target": "80DD59",
+      "width": 2,
+      "use": "80C225",
+      "meaning": "Continue to the common end of the update.",
+      "bank": "80"
+    },
+    {
+      "at": "80C2CD",
+      "target": "038063",
+      "width": 3,
+      "use": "80C2CC",
+      "meaning": "Count weapon flags using the selector record as direct page."
+    },
+    {
+      "at": "80DA1C",
+      "target": "80DB2C",
+      "width": 2,
+      "use": "80DA1B",
+      "meaning": "A nonzero value selects restricted admission.",
+      "bank": "80"
+    },
+    {
+      "at": "80DA21",
+      "target": "80DB07",
+      "width": 2,
+      "use": "80DA20",
+      "meaning": "Enter the same scan used by the selector.",
+      "bank": "80"
+    },
+    {
+      "at": "80DB4C",
+      "target": "02D636",
+      "width": 3,
+      "use": "80DB4B",
+      "meaning": "Recheck visibility without calling the actor controller."
+    },
+    {
+      "at": "80F664",
+      "target": "02F8B9",
+      "width": 3,
+      "use": "80F663",
+      "meaning": "Enter the two-state controller with D at the admitted slot."
+    },
+    {
+      "at": "02F8D4",
+      "target": "04B967",
+      "width": 3,
+      "use": "02F8D3",
+      "meaning": "Initialize the selected sequence."
+    },
+    {
+      "at": "02F917",
+      "target": "02F92A",
+      "width": 2,
+      "use": "02F916",
+      "meaning": "Compute the inventory flag from the separate +$02 index.",
+      "bank": "02"
+    },
+    {
+      "at": "02F91D",
+      "target": "02F92A",
+      "width": 2,
+      "use": "02F91C",
+      "meaning": "The fallback still reads the inventory byte.",
+      "bank": "02"
+    },
+    {
+      "at": "02F922",
+      "target": "04B94A",
+      "width": 3,
+      "use": "02F921",
+      "meaning": "Advance the sequence once."
+    },
+    {
+      "at": "02F926",
+      "target": "02D636",
+      "width": 3,
+      "use": "02F925",
+      "meaning": "Tail-call the shared visibility test."
+    }
+  ],
+  "gaps": [
+    "No family 1 ID $25 appears in the supplied stage placements. The selector invokes the pool, yet no constructor for this ID was established. The allocation at $03:86ED writes ID $10. The literal $25 at $13:E466 belongs to a $40-byte projectile slot from $02:D8DE.",
+    "A bounded scan of banks $00 through $3F found no adjacent LDA immediate byte $25 within the first 56 bytes starting at any of the 135 byte-pattern matches for JSL $02:D859. This check cannot exclude computed identifiers, split initialization, direct pool writes or indirect calls.",
+    "Index ranges +$0B = 0 through 7 and +$02 = 1 through 8 describe the tables. Neither bound nor a relationship between the fields is enforced here. A zero +$02 wraps to index $FF. The caller setting that byte and a selector-context writer making $1F58 nonzero remain unidentified.",
+    "Absolute ROM operands assume the usual data bank $06. The two dispatchers and their near callers are shown in the $80 mirror. No visual identity, live activation, exact presentation timing, C# equivalence or dedicated removal route is established."
+  ]
+}

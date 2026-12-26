@@ -1,0 +1,1168 @@
+{
+  "id": "x3-actor-14",
+  "game": "X3",
+  "title": "Camera-relative scripted actors and their two spawn paths",
+  "summary": "X3 USA SHA-1 B226F7EC59283B05C1E276E2F433893F45027CAC. No type 3 ID $14 appears in the supplied stage tuples. Two verified enemy-pool producers instead write $14 into +0A. Player action $5A substate four tries variants 3, 2, 1 and 0 in descending order. The other producer has a $09CB low-six-bit gate and picks one of 4 through 7. A variant chooses a camera-relative start after a word countdown, followed by horizontal travel and then accelerated movement while submitted. No actor name or interaction with adjacent ID $15 is assumed. The bank $80 dispatch uses the normal 15-slot enemy loop with M8 X8, data references assume ordinary DB $06, and the long actor initializer restores M8 X8. These are static findings.",
+  "sources": [
+    "EnemyExtractor/RomImage.cs",
+    "docs/parity/native-code/x3/x3-service-04a407.md",
+    "docs/enemies/native/review/X3-Escanail.md"
+  ],
+  "blocks": [
+    {
+      "at": "80DD1A",
+      "count": 1,
+      "m": 16,
+      "x": 8,
+      "role": "Type 3 dispatch after the normal slot snapshot.",
+      "notes": {
+        "80DD1A": "Use byte A. The enclosing loop sets byte indices at $80:DCC6."
+      }
+    },
+    {
+      "at": "80DD1C",
+      "count": 6,
+      "m": 8,
+      "x": 8,
+      "role": "Type 3 dispatch after the normal slot snapshot.",
+      "notes": {
+        "80DD1E": "Remove the high submission bit before the handler sees +0E.",
+        "80DD20": "Read the enemy ID.",
+        "80DD22": "Double $14 to $28 for the word directory.",
+        "80DD24": "Tail-jump through $80:FA57."
+      }
+    },
+    {
+      "at": "80FB6B",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Bridge for enemy ID $14.",
+      "notes": {
+        "80FB6B": "Long-call bank $07.",
+        "80FB6F": "Return to the pool scan."
+      }
+    },
+    {
+      "at": "07BB2A",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Dispatch by main mode.",
+      "notes": {
+        "07BB2A": "Read the already scaled mode byte.",
+        "07BB2C": "Six program-bank words select initialization, update or retirement."
+      }
+    },
+    {
+      "at": "07BB3B",
+      "count": 16,
+      "m": 8,
+      "x": 8,
+      "role": "Initialize the variant without consuming a delay tick.",
+      "notes": {
+        "07BB3B": "Common row at $06:E2ED for ID $14. The initializer sets mode two and clears both speed and acceleration pairs.",
+        "07BB3F": "Start in the delayed placement phase.",
+        "07BB45": "Retain the existing flags with bit six set.",
+        "07BB47": "Copy the same nonzero byte to the initial latch.",
+        "07BB4B": "Set the assembly selector to $26.",
+        "07BB52": "Three byte shifts form eight times the parameter modulo 256.",
+        "07BB53": "Record byte three is the horizontal-only duration.",
+        "07BB56": "Keep the byte counter at +35."
+      }
+    },
+    {
+      "at": "07BB5A",
+      "count": 7,
+      "m": 16,
+      "x": 8,
+      "role": "Initialize the variant without consuming a delay tick.",
+      "notes": {
+        "07BB5D": "Copy record bytes four and five as a little-endian delay.",
+        "07BB62": "Copy bytes six and seven as signed horizontal speed.",
+        "07BB67": "The word write sets vertical acceleration to $20 and horizontal acceleration to zero."
+      }
+    },
+    {
+      "at": "07BB6B",
+      "count": 8,
+      "m": 8,
+      "x": 8,
+      "role": "Initialize the variant without consuming a delay tick.",
+      "notes": {
+        "07BB6B": "Save the scaled row offset for later lookup.",
+        "07BB6D": "Read record byte zero as a selector.",
+        "07BB71": "Use the selector as a byte index into DB:$C021.",
+        "07BB74": "Store the resulting presentation class.",
+        "07BB77": "Start the sequence with the original selector and return."
+      }
+    },
+    {
+      "at": "07BB7C",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "Shared active handler.",
+      "notes": {
+        "07BB7E": "OR the saved bits back into the working byte.",
+        "07BB82": "Use +02 as the offset into the three-word phase table."
+      }
+    },
+    {
+      "at": "07BB8B",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Delay before sampling the camera.",
+      "notes": {
+        "07BB8B": "Select 16-bit accumulator and 8-bit indices."
+      }
+    },
+    {
+      "at": "07BB8D",
+      "count": 16,
+      "m": 16,
+      "x": 8,
+      "role": "Delay before sampling the camera.",
+      "notes": {
+        "07BB8D": "Decrement the 16-bit remaining count.",
+        "07BB8F": "A nonzero result returns without moving or submitting.",
+        "07BB93": "The following mask keeps record byte one only.",
+        "07BB9A": "Subtract 40 before adding current camera X.",
+        "07BBA1": "Set the integer X word. The slot fraction survives.",
+        "07BBA3": "Use unsigned record byte two for the Y offset.",
+        "07BBAD": "Add camera Y at delay expiry, not at allocation."
+      }
+    },
+    {
+      "at": "07BBB1",
+      "count": 5,
+      "m": 8,
+      "x": 8,
+      "role": "Delay before sampling the camera.",
+      "notes": {
+        "07BBB1": "Two byte increments select phase two.",
+        "07BBB5": "Clear the prior submission result.",
+        "07BBB7": "Both paths return in byte accumulator mode."
+      }
+    },
+    {
+      "at": "07BBBA",
+      "count": 5,
+      "m": 8,
+      "x": 8,
+      "role": "Start each horizontal-only call by testing the byte count.",
+      "notes": {
+        "07BBBA": "Count one or 255 horizontal steps for the reviewed variants.",
+        "07BBBC": "Before expiry, inspect the previous submission.",
+        "07BBBE": "On expiry add two to the phase.",
+        "07BBC2": "Force latch clear and still move horizontally once."
+      }
+    },
+    {
+      "at": "07BBC4",
+      "count": 6,
+      "m": 8,
+      "x": 8,
+      "role": "Horizontal motion, animation and visibility.",
+      "notes": {
+        "07BBC6": "While the entry is not yet submitted and time remains, skip the latch clear.",
+        "07BBC8": "The last horizontal call clears the latch unconditionally.",
+        "07BBCA": "Apply X speed without updating Y.",
+        "07BBCE": "Advance the sequence once.",
+        "07BBD2": "Use the wide visibility window after movement."
+      }
+    },
+    {
+      "at": "07BBD6",
+      "count": 7,
+      "m": 8,
+      "x": 8,
+      "role": "Check retirement before moving in the final phase.",
+      "notes": {
+        "07BBD8": "OR the prior submission byte with the latch. The normal timed transition cleared the latter.",
+        "07BBDA": "Continue only for a nonzero result.",
+        "07BBDE": "Select mode four.",
+        "07BBE0": "Clear phase. The first retirement call will increment it before clearing the slot on the second."
+      }
+    },
+    {
+      "at": "07BBE3",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Apply the pre-step speed limit, integrate and request a secondary effect.",
+      "notes": {
+        "07BBE3": "Select 16-bit accumulator and 8-bit indices."
+      }
+    },
+    {
+      "at": "07BBE5",
+      "count": 5,
+      "m": 16,
+      "x": 8,
+      "role": "Apply the pre-step speed limit, integrate and request a secondary effect.",
+      "notes": {
+        "07BBE8": "Subtract the stored velocity from the constant $FA80 for flags only.",
+        "07BBEA": "Negative skips the write for ordinary speeds closer to zero than minus 1408.",
+        "07BBEC": "At or below that threshold in the normal range, replace the old word with $FA80."
+      }
+    },
+    {
+      "at": "07BBF0",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "Apply the pre-step speed limit, integrate and request a secondary effect.",
+      "notes": {
+        "07BBF0": "The movement helper then subtracts $20, allowing $FA60 on the actual step. From rest the 45th uninterrupted step reaches this value.",
+        "07BBF4": "Prepare variant-specific offsets and a cadence mask.",
+        "07BBF7": "Advance the sequence.",
+        "07BBFB": "Update visibility after this final-phase movement."
+      }
+    },
+    {
+      "at": "07BBFF",
+      "count": 7,
+      "m": 8,
+      "x": 8,
+      "role": "Resolve the secondary effect's position masks.",
+      "notes": {
+        "07BBFF": "Recover the original scaled row index.",
+        "07BC01": "Use its first byte again.",
+        "07BC07": "Multiply the selector by eight for the effect row."
+      }
+    },
+    {
+      "at": "07BC0A",
+      "count": 12,
+      "m": 16,
+      "x": 8,
+      "role": "Resolve the secondary effect's position masks.",
+      "notes": {
+        "07BC0D": "Copy the signed X bias to absolute scratch.",
+        "07BC13": "Copy the signed Y bias.",
+        "07BC19": "Copy the X mask.",
+        "07BC1F": "Copy the Y mask.",
+        "07BC25": "Use cadence mask three.",
+        "07BC28": "Call the effect helper in M16 X8. It restores status before returning.",
+        "07BC2C": "Return to byte A."
+      }
+    },
+    {
+      "at": "07BC2E",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Resolve the secondary effect's position masks.",
+      "notes": {
+        "07BC2E": "Resolve the secondary effect's position masks."
+      }
+    },
+    {
+      "at": "07BC2F",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "First retirement call.",
+      "notes": {
+        "07BC31": "Any nonzero phase goes straight to the slot clear.",
+        "07BC33": "A freshly queued retirement takes one call to change zero to one."
+      }
+    },
+    {
+      "at": "07BC36",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Second retirement call.",
+      "notes": {
+        "07BC36": "Tail-call the word clears at +00, +02 and +0E without the optional source-flag handling of $02:D917."
+      }
+    },
+    {
+      "at": "04823F",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Player action selector.",
+      "notes": {
+        "048241": "Action $5A indexes the word at $04:82A5."
+      }
+    },
+    {
+      "at": "04956B",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Player substate selector.",
+      "notes": {
+        "04956D": "Substate four selects the word at $04:9574."
+      }
+    },
+    {
+      "at": "0495EC",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Attempt four allocations in descending variant order.",
+      "notes": {
+        "0495EC": "Select 8-bit accumulator and 16-bit indices."
+      }
+    },
+    {
+      "at": "0495EE",
+      "count": 14,
+      "m": 8,
+      "x": 16,
+      "role": "Attempt four allocations in descending variant order.",
+      "notes": {
+        "0495EE": "Begin with Y16 equal to three.",
+        "0495F1": "The free-slot search leaves Y intact and returns M8 X16.",
+        "0495F5": "Failure ends the entire batch, retaining successful earlier slots.",
+        "0495F7": "Activate a free record.",
+        "0495FC": "Write enemy ID $14.",
+        "049600": "Write the low byte of Y as the parameter.",
+        "049604": "Repeat through variant zero. DEY then produces $FFFF and ends the loop.",
+        "049608": "Advance the player substate by two even when allocation fails.",
+        "04960C": "The subsequent helper calls $07:FD20, which forces M8 X8."
+      }
+    },
+    {
+      "at": "04960F",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Return to the player action dispatch.",
+      "notes": {
+        "04960F": "The allocation loop will not resume from a failed variant on the next dispatch."
+      }
+    },
+    {
+      "at": "8094F5",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "First call to the gated producer.",
+      "notes": {
+        "8094F5": "The immediately preceding call to $07:FD20 selects byte widths."
+      }
+    },
+    {
+      "at": "80951E",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Second call to the same producer.",
+      "notes": {
+        "80951E": "Use the same byte-width entry after $07:FD20."
+      }
+    },
+    {
+      "at": "07FD37",
+      "count": 9,
+      "m": 8,
+      "x": 8,
+      "role": "Alternative producer picks one variant in the upper half.",
+      "notes": {
+        "07FD3C": "Skip the allocation unless the low six bits of $09CB are zero.",
+        "07FD3E": "Read the shared changing state through the random helper.",
+        "07FD45": "Add four to the masked value, giving four through seven.",
+        "07FD47": "Preserve the chosen parameter in scratch.",
+        "07FD4A": "Request an enemy record. The allocator returns M8 X16."
+      }
+    },
+    {
+      "at": "07FD4E",
+      "count": 7,
+      "m": 8,
+      "x": 16,
+      "role": "Commit or abandon the single allocation.",
+      "notes": {
+        "07FD4E": "On failure skip all slot writes.",
+        "07FD50": "Activate the free slot.",
+        "07FD55": "Assign enemy ID $14.",
+        "07FD5B": "Store the chosen parameter without a parent link.",
+        "07FD5E": "Force byte widths before returning, including the early gate exit."
+      }
+    },
+    {
+      "at": "07FD60",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Commit or abandon the single allocation.",
+      "notes": {
+        "07FD60": "Commit or abandon the single allocation."
+      }
+    },
+    {
+      "at": "02D8A7",
+      "count": 1,
+      "m": 8,
+      "x": 16,
+      "role": "Both producers use the same first-free search.",
+      "notes": {
+        "02D8A7": "Force word registers. The batch enters with X16 while the gated caller can enter with X8."
+      }
+    },
+    {
+      "at": "02D8A9",
+      "count": 10,
+      "m": 16,
+      "x": 16,
+      "role": "Both producers use the same first-free search.",
+      "notes": {
+        "02D8A9": "Begin at $0D18.",
+        "02D8AF": "A zero leading word means free.",
+        "02D8B3": "Advance by $40 bytes.",
+        "02D8BA": "The exclusive end $10D8 gives fifteen records."
+      }
+    },
+    {
+      "at": "02D8BE",
+      "count": 2,
+      "m": 8,
+      "x": 16,
+      "role": "Both producers use the same first-free search.",
+      "notes": {
+        "02D8BE": "Report exhaustion with A equal to one and Z clear."
+      }
+    },
+    {
+      "at": "02D8C1",
+      "count": 1,
+      "m": 16,
+      "x": 16,
+      "role": "Free slot return.",
+      "notes": {
+        "02D8C1": "Set M and Z while preserving X16."
+      }
+    },
+    {
+      "at": "02D8C3",
+      "count": 1,
+      "m": 8,
+      "x": 16,
+      "role": "Free slot return.",
+      "notes": {
+        "02D8C3": "Free slot return."
+      }
+    },
+    {
+      "at": "02D7F3",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Horizontal-only integrator.",
+      "notes": {
+        "02D7F4": "Select 16-bit accumulator and 8-bit indices."
+      }
+    },
+    {
+      "at": "02D7F6",
+      "count": 4,
+      "m": 16,
+      "x": 8,
+      "role": "Horizontal-only integrator.",
+      "notes": {
+        "02D7FA": "Add the signed X speed word to the fraction and low integer byte."
+      }
+    },
+    {
+      "at": "02D7FE",
+      "count": 6,
+      "m": 8,
+      "x": 8,
+      "role": "Horizontal-only integrator.",
+      "notes": {
+        "02D800": "For negative speed use $FF plus carry as the high extension.",
+        "02D804": "Nonnegative speed only propagates the carry.",
+        "02D808": "Restore caller status."
+      }
+    },
+    {
+      "at": "02D809",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Nonnegative speed exit.",
+      "notes": {
+        "02D809": "Return without a vertical update."
+      }
+    },
+    {
+      "at": "02D80A",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "Negative speed extension.",
+      "notes": {
+        "02D80C": "Propagate the sign and carry into the upper X byte.",
+        "02D810": "Restore status."
+      }
+    },
+    {
+      "at": "02D811",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Negative speed exit.",
+      "notes": {
+        "02D811": "Variant three travels left."
+      }
+    },
+    {
+      "at": "02D6F8",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Final-phase acceleration before the full position step.",
+      "notes": {
+        "02D6F9": "Select 16-bit accumulator and 8-bit indices."
+      }
+    },
+    {
+      "at": "02D6FB",
+      "count": 15,
+      "m": 16,
+      "x": 8,
+      "role": "Final-phase acceleration before the full position step.",
+      "notes": {
+        "02D6FB": "Start a subtraction with no borrow.",
+        "02D6FE": "Read unsigned vertical acceleration from +1E.",
+        "02D701": "Form acceleration minus speed.",
+        "02D707": "Complement and increment to store speed minus acceleration.",
+        "02D70C": "Use the independent high byte for horizontal acceleration.",
+        "02D715": "The zero horizontal acceleration preserves X speed.",
+        "02D717": "Share the two-axis integrator. It adds X speed and subtracts Y speed, then restores the saved status."
+      }
+    },
+    {
+      "at": "02D611",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Post-movement visibility result.",
+      "notes": {
+        "02D611": "Select 16-bit accumulator and 8-bit indices."
+      }
+    },
+    {
+      "at": "02D613",
+      "count": 15,
+      "m": 16,
+      "x": 8,
+      "role": "Post-movement visibility result.",
+      "notes": {
+        "02D61D": "The unsigned biased X test accepts camera-relative [-96,352).",
+        "02D620": "Outside X clears the submission byte immediately.",
+        "02D62C": "The Y test accepts [-80,304).",
+        "02D62F": "Inside both axes enters the common submission path."
+      }
+    },
+    {
+      "at": "02D633",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Post-movement visibility result.",
+      "notes": {
+        "02D633": "Clear +0E without changing mode in this helper."
+      }
+    },
+    {
+      "at": "02D65B",
+      "count": 1,
+      "m": 16,
+      "x": 8,
+      "role": "In-range submission.",
+      "notes": {
+        "02D65B": "Select 8-bit accumulator and 8-bit indices."
+      }
+    },
+    {
+      "at": "02D65D",
+      "count": 7,
+      "m": 8,
+      "x": 8,
+      "role": "In-range submission.",
+      "notes": {
+        "02D65F": "Set +0E to $81. The ordinary next dispatch clears bit seven, retaining the low bit.",
+        "02D663": "Use the presentation class chosen from the variant.",
+        "02D665": "A negative class would use a fallback. The two checked values are positive.",
+        "02D669": "Dispatch by byte offset in the shared submission table."
+      }
+    },
+    {
+      "at": "04D6FB",
+      "count": 2,
+      "m": 16,
+      "x": 8,
+      "role": "Two independent gates in the secondary effect service.",
+      "notes": {
+        "04D6FB": "Preserve M16 X8 before switching to byte operations."
+      }
+    },
+    {
+      "at": "04D6FE",
+      "count": 11,
+      "m": 8,
+      "x": 8,
+      "role": "Two independent gates in the secondary effect service.",
+      "notes": {
+        "04D703": "When the low nibble is nonzero, bypass the separate CPU command path.",
+        "04D705": "The optional command path also advances the random state.",
+        "04D70F": "Call the command producer. No payload analysis here.",
+        "04D719": "Skip the effect request unless $09CC AND three is zero."
+      }
+    },
+    {
+      "at": "04D71B",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Compute a masked position around the moving origin.",
+      "notes": {
+        "04D71B": "Select 16-bit accumulator and 8-bit indices."
+      }
+    },
+    {
+      "at": "04D71D",
+      "count": 22,
+      "m": 16,
+      "x": 8,
+      "role": "Compute a masked position around the moving origin.",
+      "notes": {
+        "04D71D": "Obtain a changing word.",
+        "04D724": "Keep the masked X displacement.",
+        "04D731": "Set absolute scratch X to the current integer X plus signed bias and masked displacement.",
+        "04D734": "Repeat the changing-state call for Y.",
+        "04D73B": "Keep the masked Y displacement.",
+        "04D748": "Set scratch Y by the same rule.",
+        "04D74E": "Prepare the two parameter bytes for the secondary effect.",
+        "04D751": "The small-pool request returns without affecting the actor's phase.",
+        "04D755": "Restore the status saved before the gate. A bypass reaches PLP with M8."
+      }
+    },
+    {
+      "at": "04D756",
+      "count": 1,
+      "m": 16,
+      "x": 8,
+      "role": "Effect service return.",
+      "notes": {
+        "04D756": "Return M16 X8 to $07:BC2C."
+      }
+    },
+    {
+      "at": "04D6AE",
+      "count": 2,
+      "m": 16,
+      "x": 8,
+      "role": "A secondary effect uses the small pool, not another ID $14.",
+      "notes": {
+        "04D6AF": "Select 16-bit accumulator and 16-bit indices."
+      }
+    },
+    {
+      "at": "04D6B1",
+      "count": 1,
+      "m": 16,
+      "x": 16,
+      "role": "A secondary effect uses the small pool, not another ID $14.",
+      "notes": {
+        "04D6B1": "Select 8-bit accumulator and 16-bit indices."
+      }
+    },
+    {
+      "at": "04D6B3",
+      "count": 11,
+      "m": 8,
+      "x": 16,
+      "role": "A secondary effect uses the small pool, not another ID $14.",
+      "notes": {
+        "04D6B3": "Request a small slot at $02:D859.",
+        "04D6B7": "A miss jumps to status restore without retry.",
+        "04D6B9": "Activate the allocated slot.",
+        "04D6BE": "Store small-pool ID two.",
+        "04D6C4": "Set the first parameter byte.",
+        "04D6CA": "Set the second parameter byte."
+      }
+    },
+    {
+      "at": "04D6D2",
+      "count": 5,
+      "m": 16,
+      "x": 16,
+      "role": "A secondary effect uses the small pool, not another ID $14.",
+      "notes": {
+        "04D6D5": "Copy the computed integer X.",
+        "04D6DB": "Copy the computed integer Y.",
+        "04D6DE": "Restore saved flags on success or failure."
+      }
+    },
+    {
+      "at": "04D6DF",
+      "count": 1,
+      "m": 16,
+      "x": 8,
+      "role": "Secondary allocation return.",
+      "notes": {
+        "04D6DF": "Return to the outer helper with its word accumulator."
+      }
+    }
+  ],
+  "fields": [
+    {
+      "base": "Actor at D",
+      "offset": "+$00",
+      "size": 1,
+      "meaning": "Activity byte in an enemy record at $0D18 plus $40 times slot 0 through 14. Allocation tests the leading word.",
+      "refs": [
+        "02D8AC",
+        "0495F7",
+        "07FD50"
+      ]
+    },
+    {
+      "base": "Actor at D",
+      "offset": "+$01",
+      "size": 1,
+      "meaning": "Main mode, an even byte offset. Zero selects setup. Four selects delayed retirement. Two, six, eight and ten all execute the same update.",
+      "refs": [
+        "07BB2A",
+        "07BBDE"
+      ]
+    },
+    {
+      "base": "Actor at D",
+      "offset": "+$02",
+      "size": 1,
+      "meaning": "Zero selects the delay. Two is horizontal travel and four is accelerated movement. In retirement it is reused as a one-call latch.",
+      "refs": [
+        "07BB3F",
+        "07BB80",
+        "07BBB1",
+        "07BBBE",
+        "07BBE0",
+        "07BC33"
+      ]
+    },
+    {
+      "base": "Actor at D",
+      "offset": "+$04",
+      "size": 3,
+      "meaning": "X position at 1/256 pixel resolution. Placement replaces the integer word at +05 only.",
+      "refs": [
+        "07BBA1",
+        "02D7F6",
+        "02D7FA",
+        "02D80E"
+      ]
+    },
+    {
+      "base": "Actor at D",
+      "offset": "+$07",
+      "size": 3,
+      "meaning": "Y position. The integer word at +08 is set after waiting and remains unchanged throughout horizontal travel.",
+      "refs": [
+        "07BBAD",
+        "02D623",
+        "04D73E"
+      ]
+    },
+    {
+      "base": "Actor at D",
+      "offset": "+$0A",
+      "size": 1,
+      "meaning": "Type 3 ID $14. The two eligible allocation paths write the same ID.",
+      "refs": [
+        "80DD20",
+        "0495FC",
+        "07FD55"
+      ]
+    },
+    {
+      "base": "Actor at D",
+      "offset": "+$0B",
+      "size": 1,
+      "meaning": "Parameter 0 through 7 on verified calls. Multiplied by eight in byte width, without an independent bounds check.",
+      "refs": [
+        "049600",
+        "07FD5B",
+        "07BB4D"
+      ]
+    },
+    {
+      "base": "Actor at D",
+      "offset": "+$0E",
+      "size": 1,
+      "meaning": "Previous submission flags. The final phase tests these before moving.",
+      "refs": [
+        "80DD1E",
+        "07BBB5",
+        "07BBC4",
+        "07BBD6",
+        "02D633",
+        "02D65F"
+      ]
+    },
+    {
+      "base": "Actor at D",
+      "offset": "+$10",
+      "size": 2,
+      "meaning": "Saved and working flag bytes. Saved flags include $40 and are ORed into +11 each active update.",
+      "refs": [
+        "07BB41",
+        "07BB45",
+        "07BB7E"
+      ]
+    },
+    {
+      "base": "Actor at D",
+      "offset": "+$12",
+      "size": 1,
+      "meaning": "Presentation class from selector-indexed bytes $02 and $04 at $06:C021.",
+      "refs": [
+        "07BB74",
+        "02D663"
+      ]
+    },
+    {
+      "base": "Actor at D",
+      "offset": "+$1A",
+      "size": 2,
+      "meaning": "Signed X speed in units of 1/256 pixel per call. Variant three is the only negative speed in the verified rows.",
+      "refs": [
+        "07BB62",
+        "02D7F8",
+        "02D715"
+      ]
+    },
+    {
+      "base": "Actor at D",
+      "offset": "+$1C",
+      "size": 2,
+      "meaning": "Signed vertical speed. The pre-step bound is $FA80, then an unsigned $20 decrement allows the integrated value $FA60.",
+      "refs": [
+        "07BBE8",
+        "07BBEC",
+        "02D707"
+      ]
+    },
+    {
+      "base": "Actor at D",
+      "offset": "+$1E",
+      "size": 2,
+      "meaning": "Two unsigned acceleration bytes initialized together to vertical $20 and horizontal zero.",
+      "refs": [
+        "07BB67",
+        "02D6FC",
+        "02D70A"
+      ]
+    },
+    {
+      "base": "Actor at D",
+      "offset": "+$34",
+      "size": 1,
+      "meaning": "Initially nonzero flag copy. Cleared by a prior submission or unconditionally on the last horizontal call.",
+      "refs": [
+        "07BB47",
+        "07BBC8",
+        "07BBD8"
+      ]
+    },
+    {
+      "base": "Actor at D",
+      "offset": "+$35",
+      "size": 1,
+      "meaning": "Horizontal duration. $FF counts 255 calls by decrement and zero test. Variant three uses one.",
+      "refs": [
+        "07BB56",
+        "07BBBA"
+      ]
+    },
+    {
+      "base": "Actor at D",
+      "offset": "+$36",
+      "size": 2,
+      "meaning": "Delay counted down as a word. Values in parameter order are 10, 120, 180, 300, 4, 4, 4 and 4 calls.",
+      "refs": [
+        "07BB5D",
+        "07BB8D"
+      ]
+    },
+    {
+      "base": "Actor at D",
+      "offset": "+$38",
+      "size": 1,
+      "meaning": "Cached row offset. Used for both placement and the secondary effect.",
+      "refs": [
+        "07BB6B",
+        "07BB91",
+        "07BBFF"
+      ]
+    },
+    {
+      "base": "$06:BFD1 plus eight times the parameter",
+      "offset": "+$00",
+      "size": 8,
+      "meaning": "Each parameter row holds selector, biased camera X, unsigned camera Y, horizontal duration, word delay and signed X speed word. Parameters 0 through 7 give (X,Y,speed) in pixels of (-40,112,4), (-40,176,3), (-40,64,2.5), (176,0,-1), (-40,64,8), (-40,48,4), (-40,112,3.5), (-40,128,6).",
+      "refs": [
+        "07BB53",
+        "07BB5A",
+        "07BB5F",
+        "07BB6D",
+        "07BB93",
+        "07BBA3"
+      ]
+    },
+    {
+      "base": "$06:C011 plus eight times selector",
+      "offset": "+$00",
+      "size": 8,
+      "meaning": "Four little-endian words specify X bias, Y bias, X mask and Y mask. Selector zero has biases -31 and masks 63. Selector one has biases -15 and masks 31.",
+      "refs": [
+        "07BC0A",
+        "07BC10",
+        "07BC16",
+        "07BC1C"
+      ]
+    },
+    {
+      "base": "WRAM",
+      "offset": "$09CB",
+      "size": 1,
+      "meaning": "Low six bits gate the single-record producer. This is an eligibility test when called, not proof of an allocation every 64 display frames.",
+      "refs": [
+        "07FD37"
+      ]
+    },
+    {
+      "base": "WRAM",
+      "offset": "$09CC",
+      "size": 1,
+      "meaning": "The effect path masks this separate counter with three. The CPU command gate uses the low nibble.",
+      "refs": [
+        "04D6FE",
+        "04D713"
+      ]
+    }
+  ],
+  "pointers": [
+    {
+      "at": "80FA57",
+      "width": 2,
+      "bank": "80",
+      "target": "80FB6B",
+      "use": "80DD24",
+      "meaning": "Word selected by $14 times two in the type 3 directory."
+    },
+    {
+      "at": "80FB6C",
+      "width": 3,
+      "bank": "07",
+      "target": "07BB2A",
+      "use": "80FB6B",
+      "meaning": "Long-call operand to the actual type 3 handler."
+    },
+    {
+      "at": "0482A5",
+      "width": 2,
+      "bank": "04",
+      "target": "04956B",
+      "use": "048241",
+      "meaning": "Player action $5A in the bank $04 word table."
+    },
+    {
+      "at": "049574",
+      "width": 2,
+      "bank": "04",
+      "target": "0495EC",
+      "use": "04956D",
+      "meaning": "Substate four enters the descending batch allocator."
+    },
+    {
+      "at": "07BB2F",
+      "width": 2,
+      "bank": "07",
+      "target": "07BB3B",
+      "use": "07BB2C",
+      "meaning": "Bank $07 mode offset $00."
+    },
+    {
+      "at": "07BB31",
+      "width": 2,
+      "bank": "07",
+      "target": "07BB7C",
+      "use": "07BB2C",
+      "meaning": "Bank $07 mode offset $02."
+    },
+    {
+      "at": "07BB33",
+      "width": 2,
+      "bank": "07",
+      "target": "07BC2F",
+      "use": "07BB2C",
+      "meaning": "Bank $07 mode offset $04."
+    },
+    {
+      "at": "07BB35",
+      "width": 2,
+      "bank": "07",
+      "target": "07BB7C",
+      "use": "07BB2C",
+      "meaning": "Bank $07 mode offset $06."
+    },
+    {
+      "at": "07BB37",
+      "width": 2,
+      "bank": "07",
+      "target": "07BB7C",
+      "use": "07BB2C",
+      "meaning": "Bank $07 mode offset $08."
+    },
+    {
+      "at": "07BB39",
+      "width": 2,
+      "bank": "07",
+      "target": "07BB7C",
+      "use": "07BB2C",
+      "meaning": "Bank $07 mode offset $0A."
+    },
+    {
+      "at": "07BB85",
+      "width": 2,
+      "bank": "07",
+      "target": "07BB8B",
+      "use": "07BB82",
+      "meaning": "Active phase offset 0 selects the placement countdown."
+    },
+    {
+      "at": "07BB87",
+      "width": 2,
+      "bank": "07",
+      "target": "07BBBA",
+      "use": "07BB82",
+      "meaning": "Active phase offset 2 selects the horizontal phase."
+    },
+    {
+      "at": "07BB89",
+      "width": 2,
+      "bank": "07",
+      "target": "07BBD6",
+      "use": "07BB82",
+      "meaning": "Active phase offset 4 selects the accelerated phase."
+    },
+    {
+      "at": "0495F2",
+      "width": 3,
+      "bank": "02",
+      "target": "02D8A7",
+      "use": "0495F1",
+      "meaning": "Batch allocation."
+    },
+    {
+      "at": "8094F6",
+      "width": 3,
+      "bank": "07",
+      "target": "07FD37",
+      "use": "8094F5",
+      "meaning": "First gated producer call."
+    },
+    {
+      "at": "80951F",
+      "width": 3,
+      "bank": "07",
+      "target": "07FD37",
+      "use": "80951E",
+      "meaning": "Second gated producer call."
+    },
+    {
+      "at": "07FD4B",
+      "width": 3,
+      "bank": "02",
+      "target": "02D8A7",
+      "use": "07FD4A",
+      "meaning": "Single allocation."
+    },
+    {
+      "at": "07BB3C",
+      "width": 3,
+      "bank": "02",
+      "target": "02E15C",
+      "use": "07BB3B",
+      "meaning": "Common initializer."
+    },
+    {
+      "at": "07BBCB",
+      "width": 3,
+      "bank": "02",
+      "target": "02D7F3",
+      "use": "07BBCA",
+      "meaning": "Horizontal velocity only."
+    },
+    {
+      "at": "07BBD3",
+      "width": 3,
+      "bank": "02",
+      "target": "02D611",
+      "use": "07BBD2",
+      "meaning": "Horizontal submission."
+    },
+    {
+      "at": "07BBF1",
+      "width": 3,
+      "bank": "02",
+      "target": "02D6F8",
+      "use": "07BBF0",
+      "meaning": "Accelerated integration."
+    },
+    {
+      "at": "07BBF5",
+      "width": 2,
+      "bank": "07",
+      "target": "07BBFF",
+      "use": "07BBF4",
+      "meaning": "Local effect setup."
+    },
+    {
+      "at": "07BBFC",
+      "width": 3,
+      "bank": "02",
+      "target": "02D611",
+      "use": "07BBFB",
+      "meaning": "Accelerated submission."
+    },
+    {
+      "at": "07BC29",
+      "width": 3,
+      "bank": "04",
+      "target": "04D6FB",
+      "use": "07BC28",
+      "meaning": "Shared effect service."
+    },
+    {
+      "at": "04D752",
+      "width": 3,
+      "bank": "04",
+      "target": "04D6AE",
+      "use": "04D751",
+      "meaning": "Small effect allocation."
+    },
+    {
+      "at": "07BC37",
+      "width": 3,
+      "bank": "02",
+      "target": "02D928",
+      "use": "07BC36",
+      "meaning": "Clear local slot."
+    }
+  ],
+  "gaps": [
+    "Static callers establish allocation paths. The actual scenes, controller inputs, random outcomes and slot availability were not replayed. The zero count refers only to direct placements of this family and ID.",
+    "The adjacent $80:FA59 word leads to $80:FB70 and $07:BC3A for ID $15. This controller has no verified parent or child link to that entry. Similar-looking stores of $14 following $02:D859 or $02:D8DE allocate other pools and were excluded.",
+    "Table interpretations cover variants zero through seven supplied by the two callers. The routine does not validate higher indices. Presentation and sound output, frame pacing, unrelated common service internals and a matching managed controller were not verified."
+  ]
+}

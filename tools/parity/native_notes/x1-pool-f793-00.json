@@ -1,0 +1,2159 @@
+{
+  "id": "x1-pool-f793-00",
+  "game": "X1",
+  "title": "Hoganmer spike ball and five chain links, with projectile aliases $00 and $01",
+  "summary": "X1 USA projectile words $80:F793 and $80:F795 share $80:F7F9, whose long call targets $81:A799. The verified Hoganmer emitter writes $01. Neither alias is a stage-placement family. Launch requires one projectile slot and, on the next active phase, five small-effect slots for the chain. The fixed timer sequence produces 36 outbound moves, a 16-update hold phase and 36 returning moves. Completion sends an explicit release command to all links. Parent death uses a separate falling-debris path. The family-three parent ID $01 has 18 stage rows, including four with parameter $80 in stage four. XSharp and HunterBaseStudio share matching Boomer Kuwanger research hashes for the two allocators, incoming scan and aim entry, independently checked against this X1 image. For direction eight, initial X speed 1024 and step 16 in 1/256 units yield a 102.375-unit outbound displacement and -104.625 on return. The final displacement is -2.25 relative to launch before cleanup. The zero transition at the end of outbound adds a stationary call before the 16 hold calls.",
+  "sources": [
+    "XSharp/Engine/BaseEngine.cs",
+    "XSharp/Engine/Entities/Enemies/Hoganmer/Hoganmer.cs",
+    "XSharp/Engine/Entities/Enemies/Hoganmer/HoganmerSpikeBall.cs",
+    "docs/parity/native-code/x1/x1-actor-iworm.md",
+    "docs/parity/native-code/x1/x1-service-8280b4.md",
+    "docs/parity/native-code/x1/x1-actor-batton-bone.md",
+    "MegaEDXCore/Research/mmx1-boomer-kuwanger.json",
+    "docs/parity/native-code/x1/x1-armored-armadillo.md"
+  ],
+  "blocks": [
+    {
+      "at": "80801B",
+      "m": 8,
+      "x": 8,
+      "role": "Boot data bank for absolute table reads.",
+      "notes": {
+        "80801E": "Install $86. Indexed program-bank calls still use their own code banks."
+      },
+      "count": 3
+    },
+    {
+      "at": "80D24D",
+      "m": 8,
+      "x": 8,
+      "role": "Select projectile pass.",
+      "notes": {
+        "80D250": "Zero selects the ordinary sweep.",
+        "80D252": "Nonzero selects the restricted sweep."
+      },
+      "count": 4
+    },
+    {
+      "at": "80D257",
+      "m": 8,
+      "x": 8,
+      "role": "Ordinary projectile sweep call.",
+      "notes": {
+        "80D257": "Dispatch before the actor and effect passes."
+      },
+      "count": 1
+    },
+    {
+      "at": "80D4A3",
+      "m": 8,
+      "x": 8,
+      "role": "Eight hostile slots from $1428 to $15E8.",
+      "notes": {
+        "80D4A8": "Use each record as the direct page.",
+        "80D4A9": "M8/X8 for the handler.",
+        "80D4AD": "Skip inactive slots.",
+        "80D4AF": "Snapshot integer position before dispatch.",
+        "80D4B5": "Stride $40.",
+        "80D4B8": "Stop before $1628."
+      },
+      "count": 14
+    },
+    {
+      "at": "80D4C0",
+      "m": 8,
+      "x": 8,
+      "role": "Restricted sweep starts earlier at $1228.",
+      "notes": {
+        "80D4CA": "Skip inactive records.",
+        "80D4CC": "Positive active bytes bypass the controller.",
+        "80D4CE": "Negative records use the dispatch entry without a snapshot."
+      },
+      "count": 9
+    },
+    {
+      "at": "80D4D3",
+      "m": 8,
+      "x": 8,
+      "role": "Only previously visible positive records repeat presentation.",
+      "notes": {
+        "80D4D5": "No update if the sign was clear.",
+        "80D4D7": "This path skips the projectile clock.",
+        "80D4E1": "Same exclusive bound as the normal sweep."
+      },
+      "count": 10
+    },
+    {
+      "at": "80D4E9",
+      "m": 8,
+      "x": 8,
+      "role": "Snapshot and projectile directory jump.",
+      "notes": {
+        "80D4ED": "Save X.",
+        "80D4F1": "Save Y.",
+        "80D4F7": "Clear visibility bit 7.",
+        "80D4FB": "Double the local selector.",
+        "80D4FD": "Offsets zero and two select the same bridge."
+      },
+      "count": 12
+    },
+    {
+      "at": "80F7F9",
+      "m": 8,
+      "x": 8,
+      "role": "Shared bridge for projectile $00 and $01.",
+      "notes": {
+        "80F7F9": "One physical JSL, including its bank byte.",
+        "80F7FD": "Return through the short scheduler call."
+      },
+      "count": 2
+    },
+    {
+      "at": "81A799",
+      "m": 8,
+      "x": 8,
+      "role": "Outer lifecycle. Every handler returns to the same long return.",
+      "notes": {
+        "81A799": "Direct-page +$01 is a raw byte offset.",
+        "81A79B": "Three bank-$81 words. No additional alias check."
+      },
+      "count": 3
+    },
+    {
+      "at": "81A7A5",
+      "m": 8,
+      "x": 8,
+      "role": "First dispatch initializes the ball without moving or allocating links.",
+      "notes": {
+        "81A7A7": "Set active lifecycle.",
+        "81A7A9": "Initial health two.",
+        "81A7AB": "Clear receiver selector.",
+        "81A7AF": "Set damage two.",
+        "81A7B5": "Use a word index for the parent address.",
+        "81A7BA": "Copy body attributes.",
+        "81A7BF": "Store descriptor $C06A as a word.",
+        "81A7C3": "Submit before script setup.",
+        "81A7C9": "Group two.",
+        "81A7CD": "Install script nine."
+      },
+      "count": 20
+    },
+    {
+      "at": "81A7D2",
+      "m": 8,
+      "x": 8,
+      "role": "Every active phase rejoins this tail, including phases that just cleared the ball.",
+      "notes": {
+        "81A7D4": "The phase call returns even on partial allocation failure and normal completion.",
+        "81A7D7": "Refresh presentation before reading the parent.",
+        "81A7E2": "Inherit current attributes again.",
+        "81A7E7": "Ignore parent health bit 7.",
+        "81A7ED": "Zero low seven bits schedules retirement.",
+        "81A7EF": "Enter its initial phase.",
+        "81A7F3": "Save the high byte of the fourth link pointer.",
+        "81A7F6": "Temporarily clear the byte used by the generic reaction timer gate.",
+        "81A7F8": "Run incoming contact.",
+        "81A7FD": "Restore the saved link byte.",
+        "81A7FF": "Run player contact last."
+      },
+      "count": 22
+    },
+    {
+      "at": "81A80C",
+      "m": 8,
+      "x": 8,
+      "role": "Launch angle selection for parent bit 6 set.",
+      "notes": {
+        "81A80E": "Advance to the outbound phase.",
+        "81A810": "Use the earlier body-to-player sample.",
+        "81A814": "V is copied from bit 6 of +$11.",
+        "81A818": "For input 0..31 keep 4..11 and raise 0..3 to four.",
+        "81A81E": "Map 12..23 to twelve and 24..31 to four.",
+        "81A829": "Join vector lookup."
+      },
+      "count": 16
+    },
+    {
+      "at": "81A82B",
+      "m": 8,
+      "x": 8,
+      "role": "Launch angle selection for parent bit 6 clear.",
+      "notes": {
+        "81A82D": "Cap 28..31 at 28.",
+        "81A833": "Keep 20..27.",
+        "81A839": "Map 8..19 to twenty and 0..7 to 28."
+      },
+      "count": 10
+    },
+    {
+      "at": "81A83E",
+      "m": 8,
+      "x": 8,
+      "role": "Compute signed motion and attempt all five links before the first displacement.",
+      "notes": {
+        "81A840": "Four-byte stride, two signed words.",
+        "81A841": "Initialize the sign selector as a byte.",
+        "81A849": "Store twice the first table word as X speed.",
+        "81A84D": "Two word increments add two for negative X. The cleared low byte prevents carry into +$0C.",
+        "81A855": "Six shifts of the magnitude give the unsigned per-tick step.",
+        "81A85D": "Store the X adjustment as a byte.",
+        "81A866": "Store twice the second word as upward speed.",
+        "81A86A": "Four word increments add four for negative Y.",
+        "81A87E": "Store the Y adjustment after six shifts.",
+        "81A882": "Load 37. There is no movement on launch.",
+        "81A887": "Z clear means all links were allocated.",
+        "81A88D": "On failure signal the owner immediately.",
+        "81A892": "Clear the projectile and return to the common active tail."
+      },
+      "count": 51
+    },
+    {
+      "at": "81A897",
+      "m": 8,
+      "x": 8,
+      "role": "Successful launch reinstalls the script.",
+      "notes": {
+        "81A89D": "Select group two, script nine again."
+      },
+      "count": 5
+    },
+    {
+      "at": "81A8A2",
+      "m": 8,
+      "x": 8,
+      "role": "Outbound countdown.",
+      "notes": {
+        "81A8A4": "Values 36 through one give 36 motion calls.",
+        "81A8A8": "At zero enter hold without motion.",
+        "81A8AC": "Load sixteen."
+      },
+      "count": 7
+    },
+    {
+      "at": "81A8AF",
+      "m": 8,
+      "x": 8,
+      "role": "Outbound motion and geometry.",
+      "notes": {
+        "81A8AF": "Apply the selected signed adjustment and integrate.",
+        "81A8B2": "Reposition all links after movement."
+      },
+      "count": 2
+    },
+    {
+      "at": "81A8B5",
+      "m": 8,
+      "x": 8,
+      "role": "Hold uses 16 calls and reverses on the last one.",
+      "notes": {
+        "81A8B7": "The first 15 only decrement the phase timer.",
+        "81A8BB": "Select return.",
+        "81A8BF": "Reload 37.",
+        "81A8C9": "Negate current X.",
+        "81A8D1": "Negate current Y. Leave adjustment signs unchanged. No movement on this transition."
+      },
+      "count": 17
+    },
+    {
+      "at": "81A8D6",
+      "m": 8,
+      "x": 8,
+      "role": "Return countdown.",
+      "notes": {
+        "81A8D8": "Again 36 motion calls.",
+        "81A8DE": "The zero transition increments owner +$36.",
+        "81A8E3": "Send the direct release command to every link."
+      },
+      "count": 7
+    },
+    {
+      "at": "81A8E5",
+      "m": 8,
+      "x": 8,
+      "role": "Return motion and geometry.",
+      "notes": {
+        "81A8E5": "Same signed adjustment, now increasing return speed.",
+        "81A8E8": "Recompute the link positions."
+      },
+      "count": 2
+    },
+    {
+      "at": "81A8EB",
+      "m": 8,
+      "x": 8,
+      "role": "Lifecycle four uses a separate phase table.",
+      "notes": {
+        "81A8ED": "Use +$02 directly."
+      },
+      "count": 2
+    },
+    {
+      "at": "81A8F6",
+      "m": 8,
+      "x": 8,
+      "role": "Parent loss sets up independent falling ball and link states.",
+      "notes": {
+        "81A8F8": "Select detached motion.",
+        "81A902": "Combine the upper attribute nibble with $7F8300.",
+        "81A909": "Word BIT samples +$11 bit 6 through +$10.",
+        "81A910": "Use +3 for set and -3 for clear.",
+        "81A915": "Initial upward speed three.",
+        "81A919": "No horizontal acceleration.",
+        "81A91D": "Subtract $40 from upward speed per move.",
+        "81A924": "Read link addresses from +$31 down to +$29.",
+        "81A928": "Set each link to lifecycle four.",
+        "81A92B": "Select breakup phase zero.",
+        "81A92F": "Pass byte offsets eight, six, four, two and zero.",
+        "81A938": "Submit the ball without moving it."
+      },
+      "count": 32
+    },
+    {
+      "at": "81A93D",
+      "m": 8,
+      "x": 8,
+      "role": "Detached lifetime is checked on odd parity only.",
+      "notes": {
+        "81A941": "Even parity goes straight to motion.",
+        "81A943": "Odd parity tests presentation first.",
+        "81A949": "Visible still moves.",
+        "81A94B": "An odd invisible pass clears the slot before movement."
+      },
+      "count": 8
+    },
+    {
+      "at": "81A950",
+      "m": 8,
+      "x": 8,
+      "role": "Detached movement.",
+      "notes": {
+        "81A950": "Use subtract/subtract adjustment with zero horizontal step."
+      },
+      "count": 2
+    },
+    {
+      "at": "81A955",
+      "m": 8,
+      "x": 8,
+      "role": "Ordinary completion uses release rather than breakup.",
+      "notes": {
+        "81A95A": "Each stored word addresses a small-effect record.",
+        "81A95E": "Set lifecycle four.",
+        "81A961": "Set its phase four to request a clear on its next callback.",
+        "81A96A": "Clear the projectile immediately."
+      },
+      "count": 12
+    },
+    {
+      "at": "81A96F",
+      "m": 8,
+      "x": 8,
+      "role": "First-fit allocation of five effect $05 records, storing reciprocal addresses.",
+      "notes": {
+        "81A971": "Five even offsets, eight down to zero.",
+        "81A974": "A reservation can fail at any iteration.",
+        "81A978": "Z clear enters rollback.",
+        "81A97F": "Set the small-effect selector to five.",
+        "81A984": "Copy auxiliary byte.",
+        "81A989": "Copy attributes.",
+        "81A993": "Set facing uses -4 from ball X. Clear uses +4.",
+        "81A99F": "Copy integer Y.",
+        "81A9A3": "Effect +$0C points back to this projectile.",
+        "81A9A8": "Wide STX writes a two-byte pointer into the ball.",
+        "81A9AC": "Stop after index zero.",
+        "81A9AE": "One leaves Z clear for success."
+      },
+      "count": 30
+    },
+    {
+      "at": "81A9B3",
+      "m": 8,
+      "x": 16,
+      "role": "Undo only the successfully claimed links.",
+      "notes": {
+        "81A9B6": "An initial miss exits with no rollback stores.",
+        "81A9BA": "Move upward to a previous pointer.",
+        "81A9BC": "M8 clears only that effect active byte."
+      },
+      "count": 7
+    },
+    {
+      "at": "81A9C1",
+      "m": 8,
+      "x": 16,
+      "role": "Rollback return.",
+      "notes": {
+        "81A9C1": "Set X8 and Z together. The caller interprets Z set as failure."
+      },
+      "count": 2
+    },
+    {
+      "at": "81A9C4",
+      "m": 8,
+      "x": 8,
+      "role": "Use live parent coordinates, then divide each absolute integer delta by six.",
+      "notes": {
+        "81A9C6": "Read the word at +$33.",
+        "81A9CB": "Anchor is parent X plus eight with bit 6 set, minus eight otherwise.",
+        "81A9DB": "Use parent Y directly.",
+        "81A9EC": "Submit absolute X separation to the hardware divider.",
+        "81A9F1": "Write divisor six as a byte.",
+        "81AA00": "Keep absolute Y separation while division completes.",
+        "81AA07": "Store the truncated X quotient.",
+        "81AA10": "Start Y division with the same divisor.",
+        "81AA15": "Reset the orientation selector.",
+        "81AA1D": "If ball X is less than anchor X, add two and use ball as low X.",
+        "81AA2A": "Join after the alternate ordering."
+      },
+      "count": 44
+    },
+    {
+      "at": "81AA2C",
+      "m": 16,
+      "x": 16,
+      "role": "Complete sorted X and choose the vertical orientation.",
+      "notes": {
+        "81AA2C": "Ball supplies high X in this branch.",
+        "81AA38": "Save the integer Y quotient.",
+        "81AA40": "When ball Y is lower numerically, add four to the selector.",
+        "81AA46": "Store low Y.",
+        "81AA4C": "Store high Y."
+      },
+      "count": 16
+    },
+    {
+      "at": "81AA51",
+      "m": 16,
+      "x": 16,
+      "role": "Set the middle link, place both ends, then average each end with the middle.",
+      "notes": {
+        "81AA51": "Ball supplies high Y on this branch.",
+        "81AA5A": "All endpoint orderings converge here.",
+        "81AA62": "Logical shift of the word sum yields the integer midpoint.",
+        "81AA66": "Keep middle X in scratch.",
+        "81AA73": "Keep middle Y in scratch.",
+        "81AA76": "Choose one of two slopes using the two ordering bits.",
+        "81AA7D": "Average link +$2B with the middle into +$2F.",
+        "81AA84": "Average +$2D with the middle into +$31.",
+        "81AA87": "Restore byte widths for the common tail."
+      },
+      "count": 25
+    },
+    {
+      "at": "81AA92",
+      "m": 16,
+      "x": 16,
+      "role": "Like ordering places +$2B near the low corner and +$2D near the high corner.",
+      "notes": {
+        "81AA9B": "Low X plus one horizontal quotient.",
+        "81AAA5": "Low Y plus one vertical quotient.",
+        "81AAB1": "High X minus one horizontal quotient.",
+        "81AABB": "High Y minus one vertical quotient."
+      },
+      "count": 19
+    },
+    {
+      "at": "81AABF",
+      "m": 16,
+      "x": 16,
+      "role": "Opposite ordering swaps only the end-link Y calculations.",
+      "notes": {
+        "81AAC8": "Low X plus the quotient.",
+        "81AAD2": "High Y minus the quotient.",
+        "81AADE": "High X minus the quotient.",
+        "81AAE8": "Low Y plus the quotient."
+      },
+      "count": 19
+    },
+    {
+      "at": "81AAEC",
+      "m": 16,
+      "x": 16,
+      "role": "One inner link, averaging the previous integer results with truncation.",
+      "notes": {
+        "81AAF4": "Store the integer X average.",
+        "81AAFF": "Store the integer Y average."
+      },
+      "count": 11
+    },
+    {
+      "at": "81AB03",
+      "m": 8,
+      "x": 8,
+      "role": "Motion uses the signs of the initial vector even after reversal.",
+      "notes": {
+        "81AB05": "The sign bits already form a word offset."
+      },
+      "count": 2
+    },
+    {
+      "at": "81AB10",
+      "m": 8,
+      "x": 8,
+      "role": "Subtract both adjustments.",
+      "notes": {
+        "81AB10": "The long helper integrates the updated velocities."
+      },
+      "count": 2
+    },
+    {
+      "at": "81AB15",
+      "m": 8,
+      "x": 8,
+      "role": "Add X, subtract Y.",
+      "notes": {
+        "81AB15": "The long helper integrates the updated velocities."
+      },
+      "count": 2
+    },
+    {
+      "at": "81AB1A",
+      "m": 8,
+      "x": 8,
+      "role": "Subtract X, add Y.",
+      "notes": {
+        "81AB1A": "The long helper integrates the updated velocities."
+      },
+      "count": 2
+    },
+    {
+      "at": "81AB1F",
+      "m": 8,
+      "x": 8,
+      "role": "Add both adjustments.",
+      "notes": {
+        "81AB1F": "The long helper integrates the updated velocities."
+      },
+      "count": 2
+    },
+    {
+      "at": "828174",
+      "m": 8,
+      "x": 8,
+      "role": "Signed adjustment for initial nonnegative X and Y.",
+      "notes": {
+        "828183": "Y speed minus the unsigned +$1E byte.",
+        "828191": "X speed minus the unsigned +$1F byte."
+      },
+      "count": 17
+    },
+    {
+      "at": "828195",
+      "m": 8,
+      "x": 8,
+      "role": "Initial negative X only.",
+      "notes": {
+        "8281A4": "Subtract Y step.",
+        "8281AE": "Add X step."
+      },
+      "count": 15
+    },
+    {
+      "at": "8281B2",
+      "m": 8,
+      "x": 8,
+      "role": "Initial negative Y only.",
+      "notes": {
+        "8281BD": "Add Y step.",
+        "8281CB": "Subtract X step."
+      },
+      "count": 15
+    },
+    {
+      "at": "8281CF",
+      "m": 8,
+      "x": 8,
+      "role": "Initially both components negative.",
+      "notes": {
+        "8281DA": "Add Y step.",
+        "8281E4": "Add X step."
+      },
+      "count": 13
+    },
+    {
+      "at": "82820B",
+      "m": 16,
+      "x": 8,
+      "role": "All four paths integrate two 16.8 coordinates with signed 8.8 velocities.",
+      "notes": {
+        "828225": "Subtract adjusted upward speed.",
+        "82820F": "Add adjusted horizontal speed.",
+        "82821E": "Propagate its sign and carry across the high byte.",
+        "82823A": "Propagate sign and borrow.",
+        "82823C": "Restore the saved widths."
+      },
+      "count": 25
+    },
+    {
+      "at": "82823D",
+      "m": 8,
+      "x": 8,
+      "role": "Return from motion.",
+      "notes": {
+        "82823D": "All calls shown here restore M8/X8."
+      },
+      "count": 1
+    },
+    {
+      "at": "8283A3",
+      "m": 8,
+      "x": 8,
+      "role": "Projectile release leaves the owner pointer and most other fields untouched.",
+      "notes": {
+        "8283A5": "Active and lifecycle.",
+        "8283A7": "Phase and timer.",
+        "8283A9": "Visibility and control.",
+        "8283AB": "Also clear the word spanning parts of the second and third link pointers."
+      },
+      "count": 7
+    },
+    {
+      "at": "828358",
+      "m": 8,
+      "x": 8,
+      "role": "Search the eight hostile records for a zero header word.",
+      "notes": {
+        "828360": "Return success through $833B.",
+        "828364": "Stride $40.",
+        "828368": "Exclusive end $1628.",
+        "82835A": "Start $1428.",
+        "82836F": "One clears Z on failure."
+      },
+      "count": 13
+    },
+    {
+      "at": "8282D3",
+      "m": 8,
+      "x": 16,
+      "role": "Search 31 compact records for each link.",
+      "notes": {
+        "8282D5": "Start $1928.",
+        "8282DB": "Return on a zero activation and lifecycle word.",
+        "8282DF": "Stride $20.",
+        "8282E3": "Exclusive end $1D08.",
+        "8282EA": "Failure sets A to one and clears Z."
+      },
+      "count": 13
+    },
+    {
+      "at": "82833B",
+      "m": 16,
+      "x": 16,
+      "role": "Both allocators accept the slot in X.",
+      "notes": {
+        "82833B": "Set M8 and Z, retaining X16."
+      },
+      "count": 2
+    },
+    {
+      "at": "80D35B",
+      "m": 8,
+      "x": 8,
+      "role": "Ordinary small-effect sweep can see new links after the projectile sweep.",
+      "notes": {
+        "80D365": "Skip inactive links.",
+        "80D36F": "The effect ID five selects byte offset ten."
+      },
+      "count": 19
+    },
+    {
+      "at": "80F470",
+      "m": 8,
+      "x": 8,
+      "role": "Chain link bridge.",
+      "notes": {
+        "80F470": "Call link controller in bank $81."
+      },
+      "count": 2
+    },
+    {
+      "at": "81EF6B",
+      "m": 8,
+      "x": 8,
+      "role": "Each link has its own lifecycle.",
+      "notes": {
+        "81EF6D": "The projectile commands lifecycle four on both kinds of exit."
+      },
+      "count": 3
+    },
+    {
+      "at": "81EF77",
+      "m": 8,
+      "x": 8,
+      "role": "Link setup.",
+      "notes": {
+        "81EF79": "Enter active lifecycle.",
+        "81EF7D": "Submit the initial position.",
+        "81EF87": "Set group two, script ten."
+      },
+      "count": 9
+    },
+    {
+      "at": "81EF8C",
+      "m": 8,
+      "x": 8,
+      "role": "While attached the ball supplies position.",
+      "notes": {
+        "81EF8C": "Submit the position the ball last wrote.",
+        "81EF92": "Read the projectile address.",
+        "81EF97": "Refresh attributes from the projectile."
+      },
+      "count": 7
+    },
+    {
+      "at": "81EF9C",
+      "m": 8,
+      "x": 8,
+      "role": "Link retirement phase dispatch.",
+      "notes": {
+        "81EF9E": "Use the phase written by the ball."
+      },
+      "count": 2
+    },
+    {
+      "at": "81EFA7",
+      "m": 8,
+      "x": 8,
+      "role": "Detached link setup uses overlapping velocity pairs.",
+      "notes": {
+        "81EFA9": "Advance link phase.",
+        "81EFB3": "Merge the same global attributes as the detached ball.",
+        "81EFB7": "Offsets are already byte-scaled.",
+        "81EFBA": "Read the horizontal component, optionally negated.",
+        "81EFC7": "Read the next word as the positive-up vertical component.",
+        "81EFD2": "Vertical decrement $40 each movement.",
+        "81EFD4": "First submit without moving."
+      },
+      "count": 23
+    },
+    {
+      "at": "81EFD9",
+      "m": 8,
+      "x": 8,
+      "role": "Detached links share the ball parity rule.",
+      "notes": {
+        "81EFDD": "Even parity goes straight to movement.",
+        "81EFE5": "An odd visibility miss clears the link immediately.",
+        "81EFE7": "The same motion helper applies gravity before displacement."
+      },
+      "count": 8
+    },
+    {
+      "at": "81EFEC",
+      "m": 8,
+      "x": 8,
+      "role": "Small-slot release requested by either path.",
+      "notes": {
+        "81EFEC": "Clear this link."
+      },
+      "count": 2
+    },
+    {
+      "at": "828398",
+      "m": 8,
+      "x": 8,
+      "role": "Clear three words in the compact record.",
+      "notes": {
+        "82839A": "Active and lifecycle.",
+        "82839C": "Both phase bytes.",
+        "82839E": "Visibility and control."
+      },
+      "count": 6
+    },
+    {
+      "at": "80D267",
+      "m": 8,
+      "x": 8,
+      "role": "Actor pass follows projectiles.",
+      "notes": {
+        "80D26A": "Zero selects ordinary actor updates."
+      },
+      "count": 4
+    },
+    {
+      "at": "80D271",
+      "m": 8,
+      "x": 8,
+      "role": "Full actor sweep.",
+      "notes": {
+        "80D271": "An actor spawning a ball here has missed this ordinary projectile sweep."
+      },
+      "count": 1
+    },
+    {
+      "at": "80D293",
+      "m": 8,
+      "x": 8,
+      "role": "Small effects are later again.",
+      "notes": {
+        "80D296": "A zero restriction enables the full effect sweep."
+      },
+      "count": 4
+    },
+    {
+      "at": "80D29D",
+      "m": 8,
+      "x": 8,
+      "role": "Ordinary effect sweep.",
+      "notes": {
+        "80D29D": "Links created in the projectile sweep can initialize in this pass."
+      },
+      "count": 1
+    },
+    {
+      "at": "80D500",
+      "m": 8,
+      "x": 8,
+      "role": "Ordinary actor scan.",
+      "notes": {
+        "80D502": "Start $0E68.",
+        "80D50C": "Dispatch nonzero records.",
+        "80D512": "Stride $40.",
+        "80D515": "Stop before $1228."
+      },
+      "count": 14
+    },
+    {
+      "at": "80D546",
+      "m": 8,
+      "x": 8,
+      "role": "Parent actor directory.",
+      "notes": {
+        "80D558": "Double the actor ID.",
+        "80D55A": "Actor one selects $F8F5."
+      },
+      "count": 12
+    },
+    {
+      "at": "80F9CC",
+      "m": 8,
+      "x": 8,
+      "role": "Hoganmer actor bridge.",
+      "notes": {
+        "80F9CC": "Dispatch to the parent in bank $83."
+      },
+      "count": 2
+    },
+    {
+      "at": "83AE81",
+      "m": 8,
+      "x": 8,
+      "role": "Actor direction is kept in parent +$33.",
+      "notes": {
+        "83AE83": "Use the parent lifecycle.",
+        "83AE8A": "Merge facing back after each callback."
+      },
+      "count": 7
+    },
+    {
+      "at": "83AED0",
+      "m": 8,
+      "x": 8,
+      "role": "Hoganmer body dispatch and health handling.",
+      "notes": {
+        "83AED2": "The throw is action offset four.",
+        "83AEE7": "Mask the status bit before testing health.",
+        "83AEED": "A depleted body enters lifecycle four."
+      },
+      "count": 17
+    },
+    {
+      "at": "83AF9B",
+      "m": 8,
+      "x": 8,
+      "role": "Parent throw substates.",
+      "notes": {
+        "83AF9D": "Separate aim, release, wait and recovery."
+      },
+      "count": 2
+    },
+    {
+      "at": "83AFA8",
+      "m": 8,
+      "x": 8,
+      "role": "Sample direction before the throw marker.",
+      "notes": {
+        "83AFAC": "Aim from the current body origin.",
+        "83AFB0": "Latch a 0..31 direction.",
+        "83AFB4": "Install the throw script."
+      },
+      "count": 7
+    },
+    {
+      "at": "83AFB9",
+      "m": 8,
+      "x": 8,
+      "role": "Control bit zero triggers a single reservation opportunity.",
+      "notes": {
+        "83AFBD": "No marker leaves the parent in this phase.",
+        "83AFC1": "Enter the wait before trying allocation.",
+        "83AFC3": "Zero the completion byte.",
+        "83AFC8": "Success returns Z set. A miss increments completion so waiting cannot stall.",
+        "83AFD3": "Parent contact sees a temporary descriptor and wide X."
+      },
+      "count": 13
+    },
+    {
+      "at": "83AFD7",
+      "m": 8,
+      "x": 8,
+      "role": "Restore parent descriptor and advance its script.",
+      "notes": {
+        "83AFDC": "Restore $C423.",
+        "83AFE0": "The wait path can also tick here."
+      },
+      "count": 6
+    },
+    {
+      "at": "83AFE5",
+      "m": 8,
+      "x": 8,
+      "role": "Wait for a signal from the projectile or allocation failure.",
+      "notes": {
+        "83AFE7": "Zero continues the parent script.",
+        "83AFEB": "Nonzero selects recovery."
+      },
+      "count": 7
+    },
+    {
+      "at": "83B109",
+      "m": 8,
+      "x": 8,
+      "role": "Parent allocator call changes the index width.",
+      "notes": {
+        "83B109": "On either result the allocator returns M8/X16."
+      },
+      "count": 1
+    },
+    {
+      "at": "83B10D",
+      "m": 8,
+      "x": 16,
+      "role": "Publish the ball in a free hostile slot.",
+      "notes": {
+        "83B10D": "A miss returns with Z clear.",
+        "83B114": "This path explicitly uses ID one.",
+        "83B11E": "Copy the sampled direction.",
+        "83B129": "Word BIT reads facing from parent +$33.",
+        "83B133": "Spawn at body X plus 20 for set or minus 20 for clear.",
+        "83B138": "Copy integer Y.",
+        "83B13C": "Store the body direct-page address.",
+        "83B13F": "Signal success with Z set.",
+        "83B141": "Restore byte indexes."
+      },
+      "count": 24
+    },
+    {
+      "at": "84A07C",
+      "m": 8,
+      "x": 8,
+      "role": "Prepare the aim helper coordinates.",
+      "notes": {
+        "84A081": "Body X.",
+        "84A086": "Body Y.",
+        "84A089": "Player X.",
+        "84A08F": "Player Y."
+      },
+      "count": 11
+    },
+    {
+      "at": "84A09A",
+      "m": 16,
+      "x": 8,
+      "role": "Select one of 32 direction codes by octant and slope.",
+      "notes": {
+        "84A0A0": "Use base zero for scratch.",
+        "84A0A6": "Player X minus body X.",
+        "84A0BB": "Body Y minus player Y.",
+        "84A0D1": "Sort magnitudes and encode the dominant axis.",
+        "84A0E6": "Minor magnitude times eight.",
+        "84A0ED": "At most four threshold increments.",
+        "84A0F3": "Stop at the first sufficient odd multiple of the major magnitude.",
+        "84A103": "Read one direction byte.",
+        "84A106": "Restore original widths."
+      },
+      "count": 64
+    },
+    {
+      "at": "84A107",
+      "m": 8,
+      "x": 8,
+      "role": "Return the direction.",
+      "notes": {
+        "84A107": "Parent caches the result before launch."
+      },
+      "count": 1
+    },
+    {
+      "at": "8280B4",
+      "m": 8,
+      "x": 8,
+      "role": "Camera gate for projectile and links.",
+      "notes": {
+        "8280C0": "Relative X in [-32,288).",
+        "8280CF": "Relative Y in [-16,240).",
+        "8280D6": "A miss clears visibility but does not itself free a slot."
+      },
+      "count": 18
+    },
+    {
+      "at": "8280D9",
+      "m": 16,
+      "x": 8,
+      "role": "Camera acceptance.",
+      "notes": {
+        "8280DD": "Set $81.",
+        "8280E7": "Use the presentation offset, zero on ordinary setup."
+      },
+      "count": 8
+    },
+    {
+      "at": "849B03",
+      "m": 8,
+      "x": 8,
+      "role": "Outgoing player contact gate.",
+      "notes": {
+        "849B07": "Zero health exits.",
+        "849B0B": "Zero visibility exits.",
+        "849B1C": "The ordinary target is the player record at $0BA8.",
+        "849B23": "Carry clear is a miss."
+      },
+      "count": 15
+    },
+    {
+      "at": "849B28",
+      "m": 8,
+      "x": 16,
+      "role": "Mounted target path.",
+      "notes": {
+        "849B32": "Check the active $0E18 record after its timer test."
+      },
+      "count": 8
+    },
+    {
+      "at": "849B3E",
+      "m": 8,
+      "x": 16,
+      "role": "Contact miss.",
+      "notes": {
+        "849B3E": "Return with narrow indexes."
+      },
+      "count": 3
+    },
+    {
+      "at": "849B43",
+      "m": 8,
+      "x": 8,
+      "role": "Incoming weapon scan.",
+      "notes": {
+        "849B49": "Keep the low seven health bits.",
+        "849B4F": "Reject a nonzero timer. The ball has just masked this byte.",
+        "849B53": "Also require visibility.",
+        "849B55": "Start with the first player shot at $1228.",
+        "849B62": "Skip candidates with their own active timer.",
+        "849B6A": "Enter the response lookup on overlap."
+      },
+      "count": 18
+    },
+    {
+      "at": "849B6D",
+      "m": 8,
+      "x": 16,
+      "role": "Continue or return on no match.",
+      "notes": {
+        "849B70": "Player-shot stride $40.",
+        "849B74": "End before the hostile pool.",
+        "849B79": "Return M8/X8."
+      },
+      "count": 9
+    },
+    {
+      "at": "83AFF4",
+      "m": 8,
+      "x": 8,
+      "role": "Parent recovery completion.",
+      "notes": {
+        "83AFF6": "A nonnegative control stays in recovery.",
+        "83AFFA": "Reload 60 when the script reaches its marker.",
+        "83AFFC": "Reset the body action and subphase."
+      },
+      "count": 5
+    },
+    {
+      "at": "83AFFF",
+      "m": 8,
+      "x": 8,
+      "role": "Parent recovery while the sign is clear.",
+      "notes": {
+        "83B001": "Control bit zero gates the extra contact check.",
+        "83B008": "Temporary descriptor.",
+        "83B015": "Restore the ordinary body descriptor.",
+        "83B019": "Tick recovery."
+      },
+      "count": 13
+    },
+    {
+      "at": "83B0B8",
+      "m": 8,
+      "x": 8,
+      "role": "Parent returns to action zero.",
+      "notes": {
+        "83B0B8": "Clear both body state selectors."
+      },
+      "count": 3
+    },
+    {
+      "at": "849C0E",
+      "m": 8,
+      "x": 16,
+      "role": "Overlap service requires a receiver descriptor.",
+      "notes": {
+        "849C0F": "Use both bytes at +$20.",
+        "849C13": "Zero returns carry clear."
+      },
+      "count": 6
+    },
+    {
+      "at": "849E10",
+      "m": 8,
+      "x": 16,
+      "role": "Incoming hit response lookup for the ball with receiver zero.",
+      "notes": {
+        "849E15": "Read the candidate shot ID as a column.",
+        "849E1E": "Read the receiver byte.",
+        "849E25": "Load the relative row word. Row zero adds $0082.",
+        "849E29": "Add the incoming column.",
+        "849E40": "Columns $00..$1A and $1D yield $80. Columns $1B/$1C give $7F/$10.",
+        "849E43": "Nonnegative responses use the damage path.",
+        "849E4B": "A response of $80 selects byte offset zero.",
+        "849E51": "Special responses skip direct health subtraction."
+      },
+      "count": 29
+    },
+    {
+      "at": "849E53",
+      "m": 8,
+      "x": 16,
+      "role": "Generic nonnegative damage path.",
+      "notes": {
+        "849E6E": "Subtract the response from low-seven-bit health. Both $7F and $10 exceed an initial two.",
+        "849E71": "Negative result enters depletion.",
+        "849E73": "So does exact zero.",
+        "849E75": "Otherwise store remaining health."
+      },
+      "count": 27
+    },
+    {
+      "at": "849E94",
+      "m": 8,
+      "x": 16,
+      "role": "Depletion changes the incoming shot state and leaves the receiver status flag.",
+      "notes": {
+        "849E94": "Clear receiver health.",
+        "849E9D": "State six is written to the incoming record indexed by X.",
+        "849EA2": "Set bit 7 on the receiver."
+      },
+      "count": 7
+    },
+    {
+      "at": "849EA4",
+      "m": 8,
+      "x": 16,
+      "role": "Post-response direction setup.",
+      "notes": {
+        "849EAC": "Zero horizontal speed uses position instead.",
+        "849EB2": "Set the direction flag for a negative component."
+      },
+      "count": 8
+    },
+    {
+      "at": "849EB7",
+      "m": 8,
+      "x": 16,
+      "role": "Resolve the zero horizontal speed case by position.",
+      "notes": {
+        "849EBA": "Compare the incoming integer X with the ball."
+      },
+      "count": 4
+    },
+    {
+      "at": "849EC0",
+      "m": 8,
+      "x": 16,
+      "role": "Record contact position on the incoming slot and restore narrow registers.",
+      "notes": {
+        "849ED3": "These stores target the player shot, leaving the ball owner link untouched.",
+        "849EDC": "M8/X8 on return.",
+        "849EE1": "Set overflow when the special-handler flag is nonzero."
+      },
+      "count": 18
+    },
+    {
+      "at": "849EE9",
+      "m": 8,
+      "x": 16,
+      "role": "The $80 response changes the incoming shot with no direct ball health decrement.",
+      "notes": {
+        "849EEE": "Set its lifecycle to four.",
+        "849EF1": "Clear its phase.",
+        "849EF9": "Column $1D bypasses the timer increment.",
+        "849F01": "Set the special-response flag.",
+        "849F06": "Issue the cue request only."
+      },
+      "count": 13
+    }
+  ],
+  "fields": [
+    {
+      "base": "Hoganmer projectile direct page",
+      "offset": "+$00",
+      "size": 1,
+      "meaning": "Allocation byte, one on the traced throw. Restricted scans require bit 7 for a controller call.",
+      "refs": [
+        "83B10F",
+        "80D4AB",
+        "80D4CC",
+        "8283A5"
+      ]
+    },
+    {
+      "base": "Hoganmer projectile direct page",
+      "offset": "+$01",
+      "size": 1,
+      "meaning": "Even lifecycle offset zero, two or four. Parent health zero redirects active updates to retirement.",
+      "refs": [
+        "81A799",
+        "81A7A7",
+        "81A7ED",
+        "8283A5"
+      ]
+    },
+    {
+      "base": "Hoganmer projectile direct page",
+      "offset": "+$02",
+      "size": 1,
+      "meaning": "Active phase 0/2/4/6 is launch, outbound, hold or return. Lifecycle four reuses 0/2/4 for breakup, falling or release.",
+      "refs": [
+        "81A7D2",
+        "81A80E",
+        "81A8A8",
+        "81A8BB",
+        "81A8EB",
+        "81A8F8"
+      ]
+    },
+    {
+      "base": "Hoganmer projectile direct page",
+      "offset": "+$03",
+      "size": 1,
+      "meaning": "Predecremented phase timer. Loads 37, 16 and 37. Only nonzero outbound and return results move the ball.",
+      "refs": [
+        "81A882",
+        "81A8A2",
+        "81A8AC",
+        "81A8B5",
+        "81A8BF",
+        "81A8D6"
+      ]
+    },
+    {
+      "base": "Hoganmer projectile direct page",
+      "offset": "+$04",
+      "size": 3,
+      "meaning": "X 16.8, integer word at +$05. The emitter writes only the integer portion.",
+      "refs": [
+        "83B133",
+        "828211",
+        "82821E",
+        "81A9E0"
+      ]
+    },
+    {
+      "base": "Hoganmer projectile direct page",
+      "offset": "+$07",
+      "size": 3,
+      "meaning": "Y 16.8, integer word at +$08. Positive vertical speed decreases Y.",
+      "refs": [
+        "83B138",
+        "828227",
+        "82823A",
+        "81A9F4"
+      ]
+    },
+    {
+      "base": "Hoganmer projectile direct page",
+      "offset": "+$0A",
+      "size": 1,
+      "meaning": "Projectile kind. Both $00 and $01 dispatch identically. The confirmed producer writes $01.",
+      "refs": [
+        "83B114",
+        "80D4F9"
+      ]
+    },
+    {
+      "base": "Hoganmer projectile direct page",
+      "offset": "+$0B",
+      "size": 1,
+      "meaning": "Motion-table byte offset 2 if X is negative plus 4 if Y is negative, computed once.",
+      "refs": [
+        "81A841",
+        "81A84D",
+        "81A86A",
+        "81AB03"
+      ]
+    },
+    {
+      "base": "Hoganmer projectile direct page",
+      "offset": "+$0E",
+      "size": 1,
+      "meaning": "Presentation flag, $81 on acceptance. The active handler still runs outside the camera. Detached checks use odd parity.",
+      "refs": [
+        "80D4F7",
+        "8280D6",
+        "8280DD",
+        "81A947"
+      ]
+    },
+    {
+      "base": "Hoganmer projectile direct page",
+      "offset": "+$11",
+      "size": 1,
+      "meaning": "Copied parent attributes. Bit 6 controls the angle clamp and anchor. The active tail refreshes it after movement.",
+      "refs": [
+        "81A7BA",
+        "81A812",
+        "81A9CB",
+        "81A7E2",
+        "81A902"
+      ]
+    },
+    {
+      "base": "Hoganmer projectile direct page",
+      "offset": "+$12",
+      "size": 1,
+      "meaning": "Presentation offset, initialized to zero.",
+      "refs": [
+        "81A7B1",
+        "8280E1"
+      ]
+    },
+    {
+      "base": "Hoganmer projectile direct page",
+      "offset": "+$16",
+      "size": 1,
+      "meaning": "Script group two. Script nine is installed during initialization and again after link success.",
+      "refs": [
+        "81A7C9",
+        "81A7CD",
+        "81A899",
+        "81A89D"
+      ]
+    },
+    {
+      "base": "Hoganmer projectile direct page",
+      "offset": "+$18",
+      "size": 1,
+      "meaning": "Auxiliary byte inherited from the parent and passed to all five effects.",
+      "refs": [
+        "83B119",
+        "81A982",
+        "81A984"
+      ]
+    },
+    {
+      "base": "Hoganmer projectile direct page",
+      "offset": "+$1A",
+      "size": 2,
+      "meaning": "Signed horizontal velocity in 8.8 units. Initial value doubles the angle component.",
+      "refs": [
+        "81A849",
+        "81A8C9",
+        "81A910",
+        "82820F"
+      ]
+    },
+    {
+      "base": "Hoganmer projectile direct page",
+      "offset": "+$1C",
+      "size": 2,
+      "meaning": "Signed upward velocity in 8.8 units. Hold negates the current word.",
+      "refs": [
+        "81A866",
+        "81A8D1",
+        "81A915",
+        "828225"
+      ]
+    },
+    {
+      "base": "Hoganmer projectile direct page",
+      "offset": "+$1E",
+      "size": 1,
+      "meaning": "Absolute vertical initial speed shifted right six. Detached value $40.",
+      "refs": [
+        "81A87E",
+        "81A91D",
+        "828178"
+      ]
+    },
+    {
+      "base": "Hoganmer projectile direct page",
+      "offset": "+$1F",
+      "size": 1,
+      "meaning": "Absolute horizontal initial speed shifted right six. Zero while detached.",
+      "refs": [
+        "81A85D",
+        "81A919",
+        "828186"
+      ]
+    },
+    {
+      "base": "Hoganmer projectile direct page",
+      "offset": "+$20",
+      "size": 2,
+      "meaning": "DBR-relative collision descriptor word $C06A.",
+      "refs": [
+        "81A7BF",
+        "849C0F"
+      ]
+    },
+    {
+      "base": "Hoganmer projectile direct page",
+      "offset": "+$22",
+      "size": 4,
+      "meaning": "Previous integer X and Y in ordinary processing. Restricted callbacks bypass the snapshot.",
+      "refs": [
+        "80D4ED",
+        "80D4F1"
+      ]
+    },
+    {
+      "base": "Hoganmer projectile direct page",
+      "offset": "+$26",
+      "size": 1,
+      "meaning": "Contact damage two, consistent with Hoganmer.SPIKE_BALL_DAMAGE.",
+      "refs": [
+        "81A7AF"
+      ]
+    },
+    {
+      "base": "Hoganmer projectile direct page",
+      "offset": "+$27",
+      "size": 1,
+      "meaning": "Health two. The incoming scan strips its status bit, then checks for zero.",
+      "refs": [
+        "81A7A9",
+        "849B49",
+        "849B4B"
+      ]
+    },
+    {
+      "base": "Hoganmer projectile direct page",
+      "offset": "+$28",
+      "size": 1,
+      "meaning": "Receiver row zero selects the displacement $0082 from $86:EF37.",
+      "refs": [
+        "83B121",
+        "81A7AB",
+        "849E1E"
+      ]
+    },
+    {
+      "base": "Hoganmer projectile direct page",
+      "offset": "+$29",
+      "size": 10,
+      "meaning": "Five small-effect pointers stored from $31 down to $29. $29 is the midpoint, $2B/$2D the outer pair, $2F/$31 the inner pair.",
+      "refs": [
+        "81A9A8",
+        "81A9BA",
+        "81AA5A",
+        "81AA92",
+        "81AAA8",
+        "81AA7B",
+        "81AA82",
+        "81A924",
+        "81A95A"
+      ]
+    },
+    {
+      "base": "Hoganmer projectile direct page",
+      "offset": "+$30",
+      "size": 1,
+      "meaning": "Overlaps the high byte of pointer +$2F. Temporarily cleared for the incoming timer gate, restored before outgoing contact.",
+      "refs": [
+        "81A7F3",
+        "81A7F6",
+        "849B4D",
+        "81A7FD"
+      ]
+    },
+    {
+      "base": "Hoganmer projectile direct page",
+      "offset": "+$33",
+      "size": 2,
+      "meaning": "Parent direct-page address used for facing, anchor, health and completion.",
+      "refs": [
+        "83B13C",
+        "81A7B5",
+        "81A7DD",
+        "81A88B",
+        "81A8DC",
+        "81A9C6"
+      ]
+    },
+    {
+      "base": "Hoganmer projectile direct page",
+      "offset": "+$35",
+      "size": 1,
+      "meaning": "Latched 32-way direction from the thrower, restricted by facing at launch.",
+      "refs": [
+        "83B11E",
+        "81A810"
+      ]
+    },
+    {
+      "base": "Hoganmer parent",
+      "offset": "+$33",
+      "size": 1,
+      "meaning": "Body facing bit 6 applied to attributes and used in the spawn offset.",
+      "refs": [
+        "83AE8A",
+        "83B129"
+      ]
+    },
+    {
+      "base": "Hoganmer parent",
+      "offset": "+$36",
+      "size": 1,
+      "meaning": "Completion latch for the throw. Incremented on projectile or link failure and on normal return.",
+      "refs": [
+        "83AFC3",
+        "83AFCA",
+        "83AFE5",
+        "81A88D",
+        "81A8DE"
+      ]
+    },
+    {
+      "base": "Hoganmer parent",
+      "offset": "+$39",
+      "size": 1,
+      "meaning": "Aim latched from the body before the throw marker.",
+      "refs": [
+        "83AFB0",
+        "83B11C"
+      ]
+    },
+    {
+      "base": "Hoganmer parent",
+      "offset": "+$27",
+      "size": 1,
+      "meaning": "Parent health. The projectile reads only bits 0..6.",
+      "refs": [
+        "83AEE5",
+        "81A7E4",
+        "81A7E7"
+      ]
+    },
+    {
+      "base": "Link direct page",
+      "offset": "+$01",
+      "size": 2,
+      "meaning": "Lifecycle followed by subphase. The ball writes 4/0 for independent breakup and 4/4 for release.",
+      "refs": [
+        "81A928",
+        "81A92B",
+        "81A95E",
+        "81A961",
+        "81EF6B",
+        "81EF9C"
+      ]
+    },
+    {
+      "base": "Link direct page",
+      "offset": "+$0B",
+      "size": 1,
+      "meaning": "Even byte offset into overlapping breakup velocity pairs.",
+      "refs": [
+        "81A92F",
+        "81EFB5"
+      ]
+    },
+    {
+      "base": "Link direct page",
+      "offset": "+$0C",
+      "size": 2,
+      "meaning": "Back-reference to the projectile while attached.",
+      "refs": [
+        "81A9A3",
+        "81EF92",
+        "81EF94"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$0000",
+      "size": 20,
+      "meaning": "Geometry scratch words for anchor XY, division quotients, low and high extents and the middle link coordinates.",
+      "refs": [
+        "81A9D5",
+        "81A9DB",
+        "81AA07",
+        "81AA38",
+        "81AA21",
+        "81AA27",
+        "81AA46",
+        "81AA4C",
+        "81AA66",
+        "81AA73"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$0B9C",
+      "size": 1,
+      "meaning": "Bit zero gates detached visibility checks for both the ball and the links.",
+      "refs": [
+        "81A93D",
+        "81EFD9"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$1F14",
+      "size": 1,
+      "meaning": "Projectile pass restriction, separate from actor and small-effect restrictions.",
+      "refs": [
+        "80D24D",
+        "80D250"
+      ]
+    }
+  ],
+  "pointers": [
+    {
+      "at": "80F793",
+      "width": 2,
+      "bank": "80",
+      "target": "80F7F9",
+      "use": "80D4FD",
+      "meaning": "First word, local projectile $00."
+    },
+    {
+      "at": "80F795",
+      "width": 2,
+      "bank": "80",
+      "target": "80F7F9",
+      "use": "80D4FD",
+      "meaning": "Second word, local projectile $01 as published at $83:B114."
+    },
+    {
+      "at": "80F7FA",
+      "width": 3,
+      "bank": "81",
+      "target": "81A799",
+      "use": "80F7F9",
+      "meaning": "Shared long-call operand for both words."
+    },
+    {
+      "at": "81A79F",
+      "width": 2,
+      "bank": "81",
+      "target": "81A7A5",
+      "use": "81A79B",
+      "meaning": "Offset $00 selects initialization in the 3-word program-bank table."
+    },
+    {
+      "at": "81A7A1",
+      "width": 2,
+      "bank": "81",
+      "target": "81A7D2",
+      "use": "81A79B",
+      "meaning": "Offset $02 selects active update in the 3-word program-bank table."
+    },
+    {
+      "at": "81A7A3",
+      "width": 2,
+      "bank": "81",
+      "target": "81A8EB",
+      "use": "81A79B",
+      "meaning": "Offset $04 selects retirement in the 3-word program-bank table."
+    },
+    {
+      "at": "81A7BD",
+      "width": 2,
+      "bank": "86",
+      "target": "86C06A",
+      "use": "81A7BC",
+      "meaning": "Immediate descriptor word resolved under DBR $86. Zero offsets and two eight-unit extents."
+    },
+    {
+      "at": "81A7CE",
+      "width": 3,
+      "bank": "84",
+      "target": "848F07",
+      "use": "81A7CD",
+      "meaning": "Initial script setup."
+    },
+    {
+      "at": "81A7D8",
+      "width": 3,
+      "bank": "82",
+      "target": "8280B4",
+      "use": "81A7D7",
+      "meaning": "Common presentation test."
+    },
+    {
+      "at": "81A7F9",
+      "width": 3,
+      "bank": "84",
+      "target": "849B43",
+      "use": "81A7F8",
+      "meaning": "Incoming scan with the timer byte temporarily cleared."
+    },
+    {
+      "at": "81A800",
+      "width": 3,
+      "bank": "84",
+      "target": "849B03",
+      "use": "81A7FF",
+      "meaning": "Player or mounted target contact."
+    },
+    {
+      "at": "81A804",
+      "width": 2,
+      "bank": "81",
+      "target": "81A80C",
+      "use": "81A7D4",
+      "meaning": "Offset $00 selects launch in the 4-word program-bank table."
+    },
+    {
+      "at": "81A806",
+      "width": 2,
+      "bank": "81",
+      "target": "81A8A2",
+      "use": "81A7D4",
+      "meaning": "Offset $02 selects outbound movement in the 4-word program-bank table."
+    },
+    {
+      "at": "81A808",
+      "width": 2,
+      "bank": "81",
+      "target": "81A8B5",
+      "use": "81A7D4",
+      "meaning": "Offset $04 selects hold and reversal in the 4-word program-bank table."
+    },
+    {
+      "at": "81A80A",
+      "width": 2,
+      "bank": "81",
+      "target": "81A8D6",
+      "use": "81A7D4",
+      "meaning": "Offset $06 selects return movement in the 4-word program-bank table."
+    },
+    {
+      "at": "81A846",
+      "width": 2,
+      "bank": "86",
+      "target": "86EEB7",
+      "use": "81A845",
+      "meaning": "Under DBR $86, X speed at four times the selected direction."
+    },
+    {
+      "at": "81A863",
+      "width": 2,
+      "bank": "86",
+      "target": "86EEB9",
+      "use": "81A862",
+      "meaning": "Under DBR $86, positive-up Y speed two bytes later."
+    },
+    {
+      "at": "81A885",
+      "width": 2,
+      "bank": "81",
+      "target": "81A96F",
+      "use": "81A884",
+      "meaning": "Create all five links or undo partial reservations."
+    },
+    {
+      "at": "81A8B0",
+      "width": 2,
+      "bank": "81",
+      "target": "81AB03",
+      "use": "81A8AF",
+      "meaning": "Outbound adjustment dispatcher."
+    },
+    {
+      "at": "81A8B3",
+      "width": 2,
+      "bank": "81",
+      "target": "81A9C4",
+      "use": "81A8B2",
+      "meaning": "Outbound geometry."
+    },
+    {
+      "at": "81A8E6",
+      "width": 2,
+      "bank": "81",
+      "target": "81AB03",
+      "use": "81A8E5",
+      "meaning": "Return adjustment dispatcher."
+    },
+    {
+      "at": "81A8E9",
+      "width": 2,
+      "bank": "81",
+      "target": "81A9C4",
+      "use": "81A8E8",
+      "meaning": "Return geometry."
+    },
+    {
+      "at": "81A8F0",
+      "width": 2,
+      "bank": "81",
+      "target": "81A8F6",
+      "use": "81A8ED",
+      "meaning": "Offset $00 selects breakup in the 3-word program-bank table."
+    },
+    {
+      "at": "81A8F2",
+      "width": 2,
+      "bank": "81",
+      "target": "81A93D",
+      "use": "81A8ED",
+      "meaning": "Offset $02 selects detached motion in the 3-word program-bank table."
+    },
+    {
+      "at": "81A8F4",
+      "width": 2,
+      "bank": "81",
+      "target": "81A955",
+      "use": "81A8ED",
+      "meaning": "Offset $04 selects immediate chain release in the 3-word program-bank table."
+    },
+    {
+      "at": "81A975",
+      "width": 3,
+      "bank": "82",
+      "target": "8282D3",
+      "use": "81A974",
+      "meaning": "Allocate one small effect per pass."
+    },
+    {
+      "at": "81AA8A",
+      "width": 2,
+      "bank": "81",
+      "target": "81AA92",
+      "use": "81AA76",
+      "meaning": "Offset $00 selects both coordinates ordered alike in the 4-word program-bank table."
+    },
+    {
+      "at": "81AA8C",
+      "width": 2,
+      "bank": "81",
+      "target": "81AABF",
+      "use": "81AA76",
+      "meaning": "Offset $02 selects reversed X ordering in the 4-word program-bank table."
+    },
+    {
+      "at": "81AA8E",
+      "width": 2,
+      "bank": "81",
+      "target": "81AABF",
+      "use": "81AA76",
+      "meaning": "Offset $04 selects reversed Y ordering in the 4-word program-bank table."
+    },
+    {
+      "at": "81AA90",
+      "width": 2,
+      "bank": "81",
+      "target": "81AA92",
+      "use": "81AA76",
+      "meaning": "Offset $06 selects both coordinates reversed in the 4-word program-bank table."
+    },
+    {
+      "at": "81AA7E",
+      "width": 2,
+      "bank": "81",
+      "target": "81AAEC",
+      "use": "81AA7D",
+      "meaning": "First inner link."
+    },
+    {
+      "at": "81AA85",
+      "width": 2,
+      "bank": "81",
+      "target": "81AAEC",
+      "use": "81AA84",
+      "meaning": "Second inner link."
+    },
+    {
+      "at": "81AB08",
+      "width": 2,
+      "bank": "81",
+      "target": "81AB10",
+      "use": "81AB05",
+      "meaning": "Offset $00 selects subtract X and Y steps in the 4-word program-bank table."
+    },
+    {
+      "at": "81AB0A",
+      "width": 2,
+      "bank": "81",
+      "target": "81AB15",
+      "use": "81AB05",
+      "meaning": "Offset $02 selects add X and subtract Y in the 4-word program-bank table."
+    },
+    {
+      "at": "81AB0C",
+      "width": 2,
+      "bank": "81",
+      "target": "81AB1A",
+      "use": "81AB05",
+      "meaning": "Offset $04 selects subtract X and add Y in the 4-word program-bank table."
+    },
+    {
+      "at": "81AB0E",
+      "width": 2,
+      "bank": "81",
+      "target": "81AB1F",
+      "use": "81AB05",
+      "meaning": "Offset $06 selects add both steps in the 4-word program-bank table."
+    },
+    {
+      "at": "81AB11",
+      "width": 3,
+      "bank": "82",
+      "target": "828174",
+      "use": "81AB10",
+      "meaning": "Subtract both adjustments."
+    },
+    {
+      "at": "81AB16",
+      "width": 3,
+      "bank": "82",
+      "target": "828195",
+      "use": "81AB15",
+      "meaning": "Add X, subtract Y."
+    },
+    {
+      "at": "81AB1B",
+      "width": 3,
+      "bank": "82",
+      "target": "8281B2",
+      "use": "81AB1A",
+      "meaning": "Subtract X, add Y."
+    },
+    {
+      "at": "81AB20",
+      "width": 3,
+      "bank": "82",
+      "target": "8281CF",
+      "use": "81AB1F",
+      "meaning": "Add both adjustments."
+    },
+    {
+      "at": "80F3D9",
+      "width": 2,
+      "bank": "80",
+      "target": "80F470",
+      "use": "80D36F",
+      "meaning": "Effect $05 through $F3CF + ten. This is a different directory from projectile $05."
+    },
+    {
+      "at": "80F471",
+      "width": 3,
+      "bank": "81",
+      "target": "81EF6B",
+      "use": "80F470",
+      "meaning": "Effect $05 link entry."
+    },
+    {
+      "at": "81EF71",
+      "width": 2,
+      "bank": "81",
+      "target": "81EF77",
+      "use": "81EF6D",
+      "meaning": "Offset $00 selects link setup in the 3-word program-bank table."
+    },
+    {
+      "at": "81EF73",
+      "width": 2,
+      "bank": "81",
+      "target": "81EF8C",
+      "use": "81EF6D",
+      "meaning": "Offset $02 selects attached update in the 3-word program-bank table."
+    },
+    {
+      "at": "81EF75",
+      "width": 2,
+      "bank": "81",
+      "target": "81EF9C",
+      "use": "81EF6D",
+      "meaning": "Offset $04 selects link release or fall in the 3-word program-bank table."
+    },
+    {
+      "at": "81EFA1",
+      "width": 2,
+      "bank": "81",
+      "target": "81EFA7",
+      "use": "81EF9E",
+      "meaning": "Offset $00 selects link breakup in the 3-word program-bank table."
+    },
+    {
+      "at": "81EFA3",
+      "width": 2,
+      "bank": "81",
+      "target": "81EFD9",
+      "use": "81EF9E",
+      "meaning": "Offset $02 selects independent motion in the 3-word program-bank table."
+    },
+    {
+      "at": "81EFA5",
+      "width": 2,
+      "bank": "81",
+      "target": "81EFEC",
+      "use": "81EF9E",
+      "meaning": "Offset $04 selects direct small-slot clear in the 3-word program-bank table."
+    },
+    {
+      "at": "81EFBB",
+      "width": 2,
+      "bank": "86",
+      "target": "86DBC8",
+      "use": "81EFBA",
+      "meaning": "Offsets 0,2,4,6,8 select overlapping 16-bit component pairs in DBR $86."
+    },
+    {
+      "at": "81EFC8",
+      "width": 2,
+      "bank": "86",
+      "target": "86DBCA",
+      "use": "81EFC7",
+      "meaning": "The second component is the next pair's first component except at the last offset."
+    },
+    {
+      "at": "81EFED",
+      "width": 3,
+      "bank": "82",
+      "target": "828398",
+      "use": "81EFEC",
+      "meaning": "Common small-effect release."
+    },
+    {
+      "at": "80F8F5",
+      "width": 2,
+      "bank": "80",
+      "target": "80F9CC",
+      "use": "80D55A",
+      "meaning": "Family three actor $01 at $F8F3 + two, identified by BaseEngine.AddObjectEvent as Hoganmer."
+    },
+    {
+      "at": "80F9CD",
+      "width": 3,
+      "bank": "83",
+      "target": "83AE81",
+      "use": "80F9CC",
+      "meaning": "Parent actor lifecycle."
+    },
+    {
+      "at": "83AE91",
+      "width": 2,
+      "bank": "83",
+      "target": "83AED0",
+      "use": "83AE83",
+      "meaning": "Parent lifecycle two, active."
+    },
+    {
+      "at": "83AEFE",
+      "width": 2,
+      "bank": "83",
+      "target": "83AF9B",
+      "use": "83AED2",
+      "meaning": "Throw action at $AEFA + four."
+    },
+    {
+      "at": "83AFA0",
+      "width": 2,
+      "bank": "83",
+      "target": "83AFA8",
+      "use": "83AF9D",
+      "meaning": "Offset $00 selects aim in the 4-word program-bank table."
+    },
+    {
+      "at": "83AFA2",
+      "width": 2,
+      "bank": "83",
+      "target": "83AFB9",
+      "use": "83AF9D",
+      "meaning": "Offset $02 selects release gate in the 4-word program-bank table."
+    },
+    {
+      "at": "83AFA4",
+      "width": 2,
+      "bank": "83",
+      "target": "83AFE5",
+      "use": "83AF9D",
+      "meaning": "Offset $04 selects completion wait in the 4-word program-bank table."
+    },
+    {
+      "at": "83AFA6",
+      "width": 2,
+      "bank": "83",
+      "target": "83AFF4",
+      "use": "83AF9D",
+      "meaning": "Offset $06 selects recovery in the 4-word program-bank table."
+    },
+    {
+      "at": "83AFAD",
+      "width": 3,
+      "bank": "84",
+      "target": "84A07C",
+      "use": "83AFAC",
+      "meaning": "Body-to-player integer aim."
+    },
+    {
+      "at": "83AFC6",
+      "width": 2,
+      "bank": "83",
+      "target": "83B109",
+      "use": "83AFC5",
+      "meaning": "Reserve and initialize projectile one."
+    },
+    {
+      "at": "83B10A",
+      "width": 3,
+      "bank": "82",
+      "target": "828358",
+      "use": "83B109",
+      "meaning": "First free hostile projectile."
+    },
+    {
+      "at": "84A104",
+      "width": 2,
+      "bank": "86",
+      "target": "86BB5A",
+      "use": "84A103",
+      "meaning": "Eight octant rows with eight-byte stride in DBR $86. Only columns zero through four are reached."
+    },
+    {
+      "at": "849E26",
+      "width": 2,
+      "bank": "86",
+      "target": "86EF37",
+      "use": "849E25",
+      "meaning": "DBR $86 response directory indexed by twice +$28. The selected word is a displacement from the same base."
+    },
+    {
+      "at": "849EE5",
+      "width": 2,
+      "bank": "84",
+      "target": "849EE9",
+      "use": "849E4B",
+      "meaning": "Program-bank response pointer selected by the low seven bits of $80."
+    }
+  ],
+  "gaps": [
+    "Both aliases are verified in the directory. Only $01 has a verified producer here. Placement data identifies the owner, not a second projectile source. The main aim and descriptor interpretations assume boot DBR $86 remains in force.",
+    "XSharp Hoganmer.ThrowSpikeBall spawns at +/-10, aims from that origin on attack frame 18 and uses a normalized vector. The original emits at +/-20 on a script marker using a previously sampled body angle. HoganmerSpikeBall uses distance 122 as a reversal threshold and five display offsets from the original throw point. The ROM uses counters, five actual reservations, integer rounding and the current body anchor. XSharp kills the ball on owner death, while this controller tests masked owner health and can scatter the chain.",
+    "Static checks only. Test a full projectile pool, zero to four free links, return coincident with owner loss, stale slot reuse and restricted pass ordering. Contact geometry internals and visual timing remain unverified."
+  ]
+}

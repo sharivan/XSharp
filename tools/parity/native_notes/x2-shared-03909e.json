@@ -1,0 +1,1331 @@
+{
+  "id": "x2-shared-03909e",
+  "game": "X2",
+  "title": "Cannon Driver opening smoke, allocation order and retained fractions",
+  "summary": "In X2 USA the three opening steps $06, $08 and $0A call $03:909E before handling motion, waiting or heavy fire. It temporarily points D at zero, builds five scratch words and restores the body before the long call. $03:B5C4 attempts a small slot on ticks divisible by four. Success alone consumes two random values. Both integer coordinates use parent minus 26 plus (draw AND 28). The separate $0020 scratch word has no reader in this path. In XSharp, CannonDriverEffects.Ambient uses the same low-byte masks, ReserveCannonDriverAmbient runs before the draws, and Emit reapplies the slot fractions. I checked the existing intro actor and event captures against the previous integer origin and current tick. All 108 requests succeeded, 6 airborne, 30 waiting and 72 during opening fire. Both axes cover the eight offsets from -26 through +2 in steps of four. Of 108 initial positions, 101 retain a nonzero fractional byte on at least one axis. All 89 repeat uses of a slot in these rows matched its previous observed starting fraction pair. All 2,700 ambient rows match initialization followed by 24 upward moves of 384 subpixels per lifetime when those fractions are included.",
+  "sources": [
+    "docs/parity/native-code/x2/x2-actor-cannon-driver.md",
+    "docs/enemies/native/cannon-driver-validation.md",
+    "XSharp.Enemies.X2/X2ActorDispatcher.cs",
+    "XSharp/Engine/RNG.cs",
+    "XSharp.Enemies.X2/Enemies/Functional/CannonDriver.cs",
+    "XSharp.Enemies.X2/Enemies/Functional/CannonDriverIntroMotion.cs",
+    "XSharp.Enemies.X2/Enemies/Functional/CannonDriverEffects.cs",
+    "XSharp.Enemies.X2/Enemies/Functional/CannonDriverAmbient.cs",
+    "XSharp.Enemies.X2/Enemies/Functional/CannonDriverAmbientMotion.cs",
+    "XSharp.Tests/CannonDriverIntroCaptureTests.cs",
+    "docs/enemies/native/captures/cannon-driver-intro-actors.csv",
+    "docs/enemies/native/captures/cannon-driver-intro-events.csv",
+    "docs/enemies/native/captures/cannon-driver-ambient.csv"
+  ],
+  "blocks": [
+    {
+      "at": "03909E",
+      "role": "Build a temporary parameter area and call the shared small-object emitter.",
+      "m": 8,
+      "x": 8,
+      "notes": {
+        "03909E": "Save the parent direct-page register. Caller has already selected M8/X8.",
+        "03909F": "Push a literal zero for PLD. Subsequent direct-page stores target low WRAM.",
+        "0390A5": "Set tick mask 3.",
+        "0390A9": "Both axis masks receive $1C.",
+        "0390AF": "A single bias of $1A is used for both axes.",
+        "0390B3": "Write $20 to scratch +8. The callee never reads it.",
+        "0390B5": "Clear all five high bytes while M remains 8.",
+        "0390BF": "Restore the parent before +$05 and +$08 become coordinate reads.",
+        "0390C0": "The JSL includes bank $03. Every exit from the callee sets M8/X8.",
+        "0390C4": "Short return to one of the three opening steps. No caller branches on this result."
+      },
+      "count": 20
+    },
+    {
+      "at": "03B5C4",
+      "role": "Gate the allocation before any random draw.",
+      "m": 8,
+      "x": 8,
+      "notes": {
+        "03B5C9": "Test the low tick byte against absolute scratch $0000 with the normal low WRAM mapping.",
+        "03B5CC": "A nonzero result skips allocation and both draws.",
+        "03B5D0": "X16 holds the returned slot base. Both allocator exits leave M8/X16."
+      },
+      "count": 6
+    },
+    {
+      "at": "03B5D4",
+      "role": "Configure one reserved object and choose its integer coordinates.",
+      "m": 8,
+      "x": 16,
+      "notes": {
+        "03B5D4": "Allocation failure skips every slot write and random call.",
+        "03B5D6": "Increment the known zero activity byte to one.",
+        "03B5DB": "Small-object ID $10 belongs to $F653.",
+        "03B5E3": "Its independent update selector is also $10.",
+        "03B5EB": "Initializer consumes subtype $14 once.",
+        "03B5F0": "Flags $34 already have a nonzero $0E field.",
+        "03B5F5": "First draw returns M16/X16 and leaves X on the slot.",
+        "03B5FD": "Subtract the shared $001A bias with SEC.",
+        "03B601": "Add the parent's integer X after CLC.",
+        "03B606": "Second draw independently determines Y.",
+        "03B60E": "Y also subtracts scratch $0006.",
+        "03B612": "Direct +$08 reads parent Y. Absolute scratch $0008 is unrelated.",
+        "03B614": "Store the Y integer only. Neither fractional byte was initialized here.",
+        "03B61D": "Set upward velocity to $0180 after clearing horizontal velocity."
+      },
+      "count": 30
+    },
+    {
+      "at": "03B620",
+      "role": "Common return, shown on the successful M16/X16 path.",
+      "m": 16,
+      "x": 16,
+      "notes": {
+        "03B620": "Skipped tick enters M8/X8, allocation failure M8/X16. SEP forces both widths to 8 without changing arithmetic flags.",
+        "03B622": "Z is clear on all paths. Carry is inherited on a tick skip, set by CPX on exhaustion, or left by Y addition on success. X is truncated."
+      },
+      "count": 2
+    },
+    {
+      "at": "00DA97",
+      "role": "Reserve by finding the first free small-object header.",
+      "m": 8,
+      "x": 16,
+      "notes": {
+        "00DA99": "Begin at $1818. The effect pool has 40 slots.",
+        "00DA9F": "Only a zero word at +0 qualifies. Branch to the common allocator success exit.",
+        "00DAA7": "Step $20 until the first excluded base $1D18.",
+        "00DAAE": "Return A=1 with Z clear and carry set, M8/X16."
+      },
+      "count": 13
+    },
+    {
+      "at": "00DAFF",
+      "role": "Shared successful scan exit.",
+      "m": 16,
+      "x": 16,
+      "notes": {
+        "00DAFF": "Set the M and Z bits. X stays 16 bits. The caller publishes activity."
+      },
+      "count": 2
+    },
+    {
+      "at": "08CB42",
+      "role": "Random draw with caller status preserved.",
+      "m": 16,
+      "x": 16,
+      "notes": {
+        "08CB48": "Compute the low word of three times the old seed.",
+        "08CB4D": "Swap product bytes. The old product low byte remains in B.",
+        "08CB50": "Store the product high byte as the new high seed byte.",
+        "08CB54": "Add the old low seed byte, modulo 256.",
+        "08CB5A": "Restore the caller's M16/X16 and flags. A low matches the new seed low."
+      },
+      "count": 13
+    },
+    {
+      "at": "08CB5B",
+      "role": "Generator returns without changing the slot index.",
+      "m": 16,
+      "x": 16,
+      "notes": {
+        "08CB5B": "The new seed high byte can differ from returned B. Mask $001C discards it, so XSharp NextValue is sufficient."
+      },
+      "count": 1
+    },
+    {
+      "at": "80D221",
+      "role": "Actor selection, separate from small-object dispatch.",
+      "m": 8,
+      "x": 8,
+      "notes": {
+        "80D225": "Actor $0C selects $FB8E + $18 in program bank $80."
+      },
+      "count": 4
+    },
+    {
+      "at": "80FC9E",
+      "role": "Actor bridge.",
+      "m": 8,
+      "x": 8,
+      "notes": {
+        "80FC9E": "Call the Cannon Driver lifecycle with the body as D."
+      },
+      "count": 2
+    },
+    {
+      "at": "038CF7",
+      "role": "Body lifecycle.",
+      "m": 8,
+      "x": 8,
+      "notes": {
+        "038CF9": "The program bank supplies these three two-byte targets."
+      },
+      "count": 2
+    },
+    {
+      "at": "038D02",
+      "role": "Choose the control triple at initialization.",
+      "m": 8,
+      "x": 8,
+      "notes": {
+        "038D06": "Multiply the event parameter by three for the data-bank lookup.",
+        "038D0D": "Normal DBR $06 selects rows (0,0,0), (2,0,0) or (2,2,0).",
+        "038D10": "Of the five type 3 ID $0C placements, only stage 0 index 4 has parameter zero and selects the opening.",
+        "038D1E": "Initialize the live heavy count to zero.",
+        "038D45": "Begin at opening offset zero."
+      },
+      "count": 34
+    },
+    {
+      "at": "038D4A",
+      "role": "First active control.",
+      "m": 8,
+      "x": 8,
+      "notes": {
+        "038D50": "The primary selector uses a word table. Zero calls the opening."
+      },
+      "count": 4
+    },
+    {
+      "at": "038D9C",
+      "role": "Opening dispatch saves P and forces byte widths.",
+      "m": 8,
+      "x": 8,
+      "notes": {
+        "038D9D": "M8/X8 applies to all three callers of $909E.",
+        "038DA1": "Use +$3D without scaling as the byte offset.",
+        "038DA4": "Restore the outer handler's P."
+      },
+      "count": 5
+    },
+    {
+      "at": "038DA5",
+      "role": "Return after restoring status.",
+      "m": 8,
+      "x": 8,
+      "notes": {
+        "038DA5": "Resume the active controller."
+      },
+      "count": 1
+    },
+    {
+      "at": "038DB2",
+      "role": "Opening setup.",
+      "m": 8,
+      "x": 8,
+      "notes": {
+        "038DBE": "Set health to ten.",
+        "038DC2": "Proceed to the signal wait."
+      },
+      "count": 10
+    },
+    {
+      "at": "038DC5",
+      "role": "Wait for the external scene signal.",
+      "m": 8,
+      "x": 8,
+      "notes": {
+        "038DC8": "Only a nonzero $1F53 leaves this wait."
+      },
+      "count": 3
+    },
+    {
+      "at": "038DCB",
+      "role": "Prepare fragment allocation.",
+      "m": 8,
+      "x": 8,
+      "notes": {
+        "038DCF": "Clear the counter before step 4."
+      },
+      "count": 6
+    },
+    {
+      "at": "038DD6",
+      "role": "Eight fragment attempts precede the first ambient request.",
+      "m": 8,
+      "x": 8,
+      "notes": {
+        "038DDA": "These allocations compete for the same 40 small slots.",
+        "038DDE": "On failure still advance the index.",
+        "038E13": "Repeat until eight attempts have been made."
+      },
+      "count": 28
+    },
+    {
+      "at": "038E15",
+      "role": "Arm the airborne step.",
+      "m": 8,
+      "x": 16,
+      "notes": {
+        "038E23": "Restore M8/X8 after the last allocation.",
+        "038E29": "Acceleration is $40. Initial velocities are both $0200.",
+        "038E33": "Write step 6 and return. Ambient emission begins next visit."
+      },
+      "count": 15
+    },
+    {
+      "at": "038E36",
+      "role": "Airborne step 6 emits before moving.",
+      "m": 8,
+      "x": 8,
+      "notes": {
+        "038E36": "Ambient eligibility uses the pre-motion position.",
+        "038E39": "A separate burst pass overwrites scratch after ambient returns.",
+        "038E3C": "Apply acceleration and then integrate.",
+        "038E48": "Only bit 2 of +$2B selects the landing path after terrain handling."
+      },
+      "count": 8
+    },
+    {
+      "at": "038E4B",
+      "role": "Land and enter the wait.",
+      "m": 8,
+      "x": 8,
+      "notes": {
+        "038E51": "Clear acceleration and the adjacent byte together after zeroing both velocities.",
+        "038E5D": "Arm 120 visits.",
+        "038E61": "Select step 8."
+      },
+      "count": 12
+    },
+    {
+      "at": "038E64",
+      "role": "Ground wait, step 8.",
+      "m": 8,
+      "x": 8,
+      "notes": {
+        "038E64": "Run the emitter before counting down, including on the last visit.",
+        "038E69": "Zero selects the transition."
+      },
+      "count": 4
+    },
+    {
+      "at": "038E6C",
+      "role": "Arm the first opening shot.",
+      "m": 8,
+      "x": 8,
+      "notes": {
+        "038E6E": "Set 45 without decrementing yet.",
+        "038E72": "Select step $0A."
+      },
+      "count": 5
+    },
+    {
+      "at": "038E75",
+      "role": "Opening fire, step $0A.",
+      "m": 8,
+      "x": 8,
+      "notes": {
+        "038E75": "Ambient processing continues even while the heavy counter is frozen.",
+        "038E7C": "Exactly one live heavy suppresses the decrement.",
+        "038E84": "A zero timer requests projectile ID 1 via a different allocator.",
+        "038E87": "Only this second helper supplies the Z flag for successful heavy allocation.",
+        "038E8B": "If the fire path did not succeed, test the current end marker for a sequence restart."
+      },
+      "count": 14
+    },
+    {
+      "at": "038E94",
+      "role": "Configure an independent heavy shot.",
+      "m": 8,
+      "x": 8,
+      "notes": {
+        "038E94": "Count the shot and reload 45 on success only.",
+        "038E9C": "Scratch now contains a projectile slot, replacing the ambient tick mask.",
+        "038EA5": "X is body X minus 32.",
+        "038EB4": "Y is body Y minus 15.",
+        "038EC1": "Issue a control request after the successful shot."
+      },
+      "count": 21
+    },
+    {
+      "at": "039047",
+      "role": "Airborne burst rewrites all five scratch words.",
+      "m": 8,
+      "x": 8,
+      "notes": {
+        "039056": "Both masks are $001F.",
+        "039062": "The burst draws before reserving a slot.",
+        "03904D": "Both origin adjustments are -31.",
+        "03905F": "Here scratch +8 is a timing mask of 7."
+      },
+      "count": 12
+    },
+    {
+      "at": "039067",
+      "role": "Return from the burst wrapper.",
+      "m": 8,
+      "x": 8,
+      "notes": {
+        "039067": "P restored to the opening caller's byte widths."
+      },
+      "count": 1
+    },
+    {
+      "at": "08E10B",
+      "role": "Independent airborne burst timing and order.",
+      "m": 16,
+      "x": 8,
+      "notes": {
+        "08E113": "When the low nibble is zero an extra control draw precedes the position test.",
+        "08E126": "Mask 7 tests the current tick independently.",
+        "08E12D": "Draw X before any burst allocation.",
+        "08E144": "Draw Y before allocation as well.",
+        "08E161": "Only now pass the integer coordinates to the allocator wrapper."
+      },
+      "count": 36
+    },
+    {
+      "at": "08E166",
+      "role": "Return to the burst wrapper.",
+      "m": 16,
+      "x": 8,
+      "notes": {
+        "08E166": "PLP restored M16/X8."
+      },
+      "count": 1
+    },
+    {
+      "at": "08E0BE",
+      "role": "Small burst allocation can fail after the position draws.",
+      "m": 16,
+      "x": 8,
+      "notes": {
+        "08E0C3": "Use the same pool as the ambient effect.",
+        "08E0C7": "An exhausted pool skips publishing the burst.",
+        "08E0CE": "Successful burst ID is 2."
+      },
+      "count": 19
+    },
+    {
+      "at": "08E0EF",
+      "role": "Return to the burst timing path.",
+      "m": 16,
+      "x": 8,
+      "notes": {
+        "08E0EF": "Caller widths restored."
+      },
+      "count": 1
+    },
+    {
+      "at": "039068",
+      "role": "Heavy allocator wrapper saves status and requested ID.",
+      "m": 8,
+      "x": 8,
+      "notes": {
+        "039072": "Branch to initialization only when a slot was found.",
+        "039075": "Restore the caller's widths after retrieving the saved ID.",
+        "03906E": "Use the separate $1318 projectile pool."
+      },
+      "count": 8
+    },
+    {
+      "at": "039076",
+      "role": "Heavy failure return.",
+      "m": 8,
+      "x": 8,
+      "notes": {
+        "039076": "Force Z clear. The opening fire timer remains zero and can wrap to $FF on the next allowed decrement."
+      },
+      "count": 2
+    },
+    {
+      "at": "039079",
+      "role": "Heavy allocation publishes the saved ID and owner.",
+      "m": 8,
+      "x": 16,
+      "notes": {
+        "039081": "Use the saved requested ID.",
+        "039094": "Link +$37 to the body.",
+        "039097": "Publish the full slot pointer over scratch $0000."
+      },
+      "count": 15
+    },
+    {
+      "at": "03909B",
+      "role": "Heavy success return.",
+      "m": 8,
+      "x": 8,
+      "notes": {
+        "03909B": "Force Z set for the caller's BEQ."
+      },
+      "count": 2
+    },
+    {
+      "at": "03B4F8",
+      "role": "A separate four-word dispatch reaches the alternate bias wrapper.",
+      "m": 8,
+      "x": 8,
+      "notes": {
+        "03B4FA": "Select by +$0C, independent of Cannon Driver's +$3D."
+      },
+      "count": 2
+    },
+    {
+      "at": "03B54E",
+      "role": "Alternate call from substate 2.",
+      "m": 8,
+      "x": 8,
+      "notes": {
+        "03B54E": "Call $B59D instead of $909E.",
+        "03B555": "Follow the separate +$37 test."
+      },
+      "count": 5
+    },
+    {
+      "at": "03B558",
+      "role": "Advance to substate 4.",
+      "m": 8,
+      "x": 8,
+      "notes": {
+        "03B564": "The next alternate caller also uses $B59D."
+      },
+      "count": 8
+    },
+    {
+      "at": "03B567",
+      "role": "Alternate call from substate 4.",
+      "m": 8,
+      "x": 8,
+      "notes": {
+        "03B567": "Use the alternate bias again.",
+        "03B56C": "The subsequent sign branch comes from +$0F."
+      },
+      "count": 4
+    },
+    {
+      "at": "03B56F",
+      "role": "Leave the alternate wrapper states.",
+      "m": 8,
+      "x": 8,
+      "notes": {
+        "03B579": "Set substate 6."
+      },
+      "count": 6
+    },
+    {
+      "at": "03B59D",
+      "role": "Another wrapper for the same common emitter.",
+      "m": 8,
+      "x": 8,
+      "notes": {
+        "03B59D": "Temporarily select direct page zero as at $909E.",
+        "03B5AE": "Both coordinate biases here use $10. Possible offsets are -16 through +12 in steps of four.",
+        "03B5B2": "This fifth word is $000C, also unused by the emitter.",
+        "03B5BF": "Restore the current owner before the same full long call."
+      },
+      "count": 20
+    },
+    {
+      "at": "80D008",
+      "role": "Normal small-object update.",
+      "m": 8,
+      "x": 8,
+      "notes": {
+        "80D00D": "Each record becomes D. The scheduler forces byte widths.",
+        "80D01C": "ID $10 selects $F653 + $20.",
+        "80D025": "Stop before $1D18."
+      },
+      "count": 19
+    },
+    {
+      "at": "80D02D",
+      "role": "Restricted small-object update.",
+      "m": 8,
+      "x": 8,
+      "notes": {
+        "80D039": "Positive activity, including the ambient value 1, bypasses logic.",
+        "80D043": "Negative activity can still use the same word table."
+      },
+      "count": 14
+    },
+    {
+      "at": "80D048",
+      "role": "Restricted visibility and record advance.",
+      "m": 8,
+      "x": 8,
+      "notes": {
+        "80D04A": "If the prior submission bit was clear, skip this request too.",
+        "80D053": "Advance by $20."
+      },
+      "count": 10
+    },
+    {
+      "at": "80F72B",
+      "role": "Bridge for small-object ID $10.",
+      "m": 8,
+      "x": 8,
+      "notes": {
+        "80F72B": "Call bank $03 with D now pointing to the small object.",
+        "80F72F": "Return to the pool loop."
+      },
+      "count": 2
+    },
+    {
+      "at": "03EAC3",
+      "role": "First consumer visit takes ownership of the subtype.",
+      "m": 8,
+      "x": 8,
+      "notes": {
+        "03EAC5": "With +$01 nonzero, dispatch by +$02 instead.",
+        "03EACB": "Clear subtype after loading it.",
+        "03EACF": "Four-byte descriptor index $14 times four is $50, locating $06:E83F under normal DBR $06.",
+        "03EAE4": "The published $34 flags bypass the optional merge.",
+        "03EAFF": "Tail initialization returns through the long bridge without motion or submission."
+      },
+      "count": 28
+    },
+    {
+      "at": "03EB03",
+      "role": "Subsequent visits use the update-state table.",
+      "m": 8,
+      "x": 8,
+      "notes": {
+        "03EB05": "Raw byte offset $10 selects the ninth word in program bank $03."
+      },
+      "count": 2
+    },
+    {
+      "at": "03EBC3",
+      "role": "Retire on the prior end marker.",
+      "m": 8,
+      "x": 8,
+      "notes": {
+        "03EBC5": "If clear, update once more.",
+        "03EBC7": "Release on the visit after the marker appeared."
+      },
+      "count": 3
+    },
+    {
+      "at": "03EBCB",
+      "role": "Active upward update.",
+      "m": 8,
+      "x": 8,
+      "notes": {
+        "03EBCB": "Advance, then move even if that advance produces the end marker.",
+        "03EBCF": "Add zero to X and subtract $0180 from Y with fractional carry.",
+        "03EBD3": "Request submission. There is no independent offscreen deletion test in this state."
+      },
+      "count": 3
+    },
+    {
+      "at": "00DB5C",
+      "role": "Clear a small-object header.",
+      "m": 8,
+      "x": 8,
+      "notes": {
+        "00DB5E": "Clear only words +$00, +$02 and +$0E. The fractions at +$04 and +$07 survive."
+      },
+      "count": 6
+    },
+    {
+      "at": "00D9AF",
+      "role": "Position integrator on the upward path.",
+      "m": 8,
+      "x": 8,
+      "notes": {
+        "00D9B4": "Add horizontal speed to the fractional byte and low integer byte.",
+        "00D9C1": "Propagate signed carry to the high integer byte.",
+        "00D9CA": "Subtract upward velocity from the Y pair.",
+        "00D9D0": "Prepare scratch for sign extension without changing carry.",
+        "00D9DC": "Propagate the borrow to Y's high byte.",
+        "00D9E1": "Restore the caller's status."
+      },
+      "count": 26
+    },
+    {
+      "at": "00D9E2",
+      "role": "Return to the upward update.",
+      "m": 8,
+      "x": 8,
+      "notes": {
+        "00D9E2": "Byte widths restored."
+      },
+      "count": 1
+    },
+    {
+      "at": "00D859",
+      "role": "Camera-relative visibility gate.",
+      "m": 8,
+      "x": 8,
+      "notes": {
+        "00D865": "Unsigned test admits relative X from -32 through 287.",
+        "00D874": "Relative Y must be -16 through 239.",
+        "00D87B": "On rejection clear the submission byte, leaving activity intact."
+      },
+      "count": 18
+    },
+    {
+      "at": "00D87E",
+      "role": "Accepted submission.",
+      "m": 16,
+      "x": 8,
+      "notes": {
+        "00D882": "Mark the object with $81.",
+        "00D88C": "Dispatch according to +$12 after normalizing a negative index."
+      },
+      "count": 8
+    }
+  ],
+  "fields": [
+    {
+      "offset": "$0000",
+      "size": 2,
+      "meaning": "Tick mask 3. The burst path replaces it with -31, and a successful heavy request uses this address for the projectile pointer.",
+      "refs": [
+        "0390A5",
+        "0390B5",
+        "03B5C9",
+        "03904D",
+        "039097",
+        "038E9C"
+      ],
+      "base": "Low WRAM"
+    },
+    {
+      "offset": "$0002",
+      "size": 2,
+      "meaning": "X mask $001C. Zeroing the high byte excludes the high accumulator byte of the generator.",
+      "refs": [
+        "0390A9",
+        "0390B7",
+        "03B5F9"
+      ],
+      "base": "Low WRAM"
+    },
+    {
+      "offset": "$0004",
+      "size": 2,
+      "meaning": "Y mask $001C for the second draw.",
+      "refs": [
+        "0390AB",
+        "0390B9",
+        "03B60A"
+      ],
+      "base": "Low WRAM"
+    },
+    {
+      "offset": "$0006",
+      "size": 2,
+      "meaning": "Shared unsigned bias subtracted from each masked draw, $001A here and $0010 for the other caller family.",
+      "refs": [
+        "0390AF",
+        "0390BB",
+        "03B5AE",
+        "03B5FD",
+        "03B60E"
+      ],
+      "base": "Low WRAM"
+    },
+    {
+      "offset": "$0008",
+      "size": 2,
+      "meaning": "Fifth parameter word $0020, unused by $B5C4. The burst overwrites it with 7 before testing it.",
+      "refs": [
+        "0390B3",
+        "0390BD",
+        "03B5B2",
+        "03905F",
+        "08E126"
+      ],
+      "base": "Low WRAM"
+    },
+    {
+      "offset": "$09CC",
+      "size": 1,
+      "meaning": "Current game tick. A nonzero masked result returns before allocation, so paused or missed visits cannot be counted as emitted particles.",
+      "refs": [
+        "03B5C6",
+        "08E10E",
+        "08E123"
+      ],
+      "base": "Low WRAM"
+    },
+    {
+      "offset": "$09D6",
+      "size": 2,
+      "meaning": "Updated seed. If T is three times the old word modulo 65536, the new high byte is high(T). Low becomes old low plus high(T) modulo 256. Returned B is low(T).",
+      "refs": [
+        "08CB45",
+        "08CB4A",
+        "08CB50",
+        "08CB54",
+        "08CB57"
+      ],
+      "base": "Low WRAM"
+    },
+    {
+      "offset": "+$05",
+      "size": 2,
+      "meaning": "Body integer X, read with D restored before the long call. The airborne visit has not yet integrated velocity.",
+      "refs": [
+        "0390BF",
+        "03B601",
+        "038E3C"
+      ],
+      "base": "Cannon Driver direct page"
+    },
+    {
+      "offset": "+$08",
+      "size": 2,
+      "meaning": "Body integer Y added to the second masked and biased draw.",
+      "refs": [
+        "03B612",
+        "038EAE"
+      ],
+      "base": "Cannon Driver direct page"
+    },
+    {
+      "offset": "+$0B",
+      "size": 1,
+      "meaning": "Type 3 actor parameter. Three times this byte selects the control triple. This is independent of the published small object's subtype.",
+      "refs": [
+        "038D06",
+        "038D0A",
+        "038D0D"
+      ],
+      "base": "Cannon Driver direct page"
+    },
+    {
+      "offset": "+$1F",
+      "size": 1,
+      "meaning": "Piece counter becomes a 120-update delay on landing. Atmospheric emission runs before each ground decrement.",
+      "refs": [
+        "038E0F",
+        "038E25",
+        "038E5D",
+        "038E67"
+      ],
+      "base": "Cannon Driver direct page"
+    },
+    {
+      "offset": "+$2B",
+      "size": 1,
+      "meaning": "After the terrain call, bit 2 triggers the landing transition.",
+      "refs": [
+        "038E44",
+        "038E46"
+      ],
+      "base": "Cannon Driver direct page"
+    },
+    {
+      "offset": "+$34",
+      "size": 1,
+      "meaning": "Primary control offset. Zero selects the opening table wrapper.",
+      "refs": [
+        "038D10",
+        "038D4E",
+        "038D50"
+      ],
+      "base": "Cannon Driver direct page"
+    },
+    {
+      "offset": "+$3B",
+      "size": 1,
+      "meaning": "Live heavy count. Exactly one inhibits only the shot timer, leaving ambient attempts enabled.",
+      "refs": [
+        "038D1E",
+        "038E78",
+        "038E7A",
+        "038E94"
+      ],
+      "base": "Cannon Driver direct page"
+    },
+    {
+      "offset": "+$3C",
+      "size": 1,
+      "meaning": "Heavy timer starts at 45. Only successful allocation reloads it in the firing step.",
+      "refs": [
+        "038E6E",
+        "038E7E",
+        "038E98"
+      ],
+      "base": "Cannon Driver direct page"
+    },
+    {
+      "offset": "+$3D",
+      "size": 1,
+      "meaning": "Even opening substate offsets 0 through $0A. The last three call the ambient wrapper.",
+      "refs": [
+        "038D9F",
+        "038E33",
+        "038E61",
+        "038E72"
+      ],
+      "base": "Cannon Driver direct page"
+    },
+    {
+      "offset": "+$00",
+      "size": 1,
+      "meaning": "Activity. A zero word covering this byte and the next is required for reservation. Publishing increments the byte to 1.",
+      "refs": [
+        "00DA9C",
+        "03B5D6",
+        "80D010",
+        "00DB5E"
+      ],
+      "base": "Small object at $1818 + $20 * i, i = 0 to 39"
+    },
+    {
+      "offset": "+$01",
+      "size": 1,
+      "meaning": "Initialization latch. Clear at allocation and increment to 1 on the first normal visit.",
+      "refs": [
+        "03B5DE",
+        "03EAC3",
+        "03EAC7"
+      ],
+      "base": "Small object at $1818 + $20 * i, i = 0 to 39"
+    },
+    {
+      "offset": "+$02",
+      "size": 2,
+      "meaning": "State $0010 stored as two byte writes. The low byte alone indexes the later state table.",
+      "refs": [
+        "03B5E3",
+        "03B5E6",
+        "03EB03"
+      ],
+      "base": "Small object at $1818 + $20 * i, i = 0 to 39"
+    },
+    {
+      "offset": "+$04",
+      "size": 6,
+      "meaning": "Two three-byte positions. The leading byte of each is the fraction. Emission updates only the following integer words. XSharp applies the reserved slot's fractions in Emit.",
+      "refs": [
+        "03B603",
+        "03B614",
+        "00D9B2",
+        "00D9B6",
+        "00D9C8",
+        "00D9CC"
+      ],
+      "base": "Small object at $1818 + $20 * i, i = 0 to 39"
+    },
+    {
+      "offset": "+$0A",
+      "size": 1,
+      "meaning": "Small-object family $10, doubled for the scheduler's word table.",
+      "refs": [
+        "03B5DB",
+        "80D018",
+        "80D01A"
+      ],
+      "base": "Small object at $1818 + $20 * i, i = 0 to 39"
+    },
+    {
+      "offset": "+$0B",
+      "size": 1,
+      "meaning": "One-use subtype $14 selects the descriptor at stride four. Initialization clears this field.",
+      "refs": [
+        "03B5EB",
+        "03EAC9",
+        "03EACB"
+      ],
+      "base": "Small object at $1818 + $20 * i, i = 0 to 39"
+    },
+    {
+      "offset": "+$0E",
+      "size": 1,
+      "meaning": "Submission byte, cleared on rejection and set to $81 on acceptance. The restricted scheduler uses its sign.",
+      "refs": [
+        "00D87B",
+        "00D882",
+        "80D048"
+      ],
+      "base": "Small object at $1818 + $20 * i, i = 0 to 39"
+    },
+    {
+      "offset": "+$0F",
+      "size": 1,
+      "meaning": "Sequence flag byte. Negative on entry releases immediately before advancing again.",
+      "refs": [
+        "03EBC3",
+        "03EBC5",
+        "00DB62"
+      ],
+      "base": "Small object at $1818 + $20 * i, i = 0 to 39"
+    },
+    {
+      "offset": "+$11",
+      "size": 1,
+      "meaning": "Initial flags $34 satisfy the nonzero mask $0E test, skipping the optional merge.",
+      "refs": [
+        "03B5F0",
+        "03EAE0",
+        "03EAE2"
+      ],
+      "base": "Small object at $1818 + $20 * i, i = 0 to 39"
+    },
+    {
+      "offset": "+$1A",
+      "size": 4,
+      "meaning": "Signed 8.8 horizontal and upward velocities, 0 and $0180. Y decreases by 1.5 pixels per active movement visit.",
+      "refs": [
+        "03B617",
+        "03B61D",
+        "00D9B4",
+        "00D9CA"
+      ],
+      "base": "Small object at $1818 + $20 * i, i = 0 to 39"
+    }
+  ],
+  "pointers": [
+    {
+      "at": "0390C1",
+      "width": 3,
+      "bank": "03",
+      "target": "03B5C4",
+      "use": "0390C0",
+      "meaning": "Restore D first, then call the common emitter."
+    },
+    {
+      "at": "03B5D1",
+      "width": 3,
+      "bank": "00",
+      "target": "00DA97",
+      "use": "03B5D0",
+      "meaning": "Scan the small-object pool before drawing."
+    },
+    {
+      "at": "03B5F6",
+      "width": 3,
+      "bank": "08",
+      "target": "08CB42",
+      "use": "03B5F5",
+      "meaning": "First positional draw, used for X."
+    },
+    {
+      "at": "03B607",
+      "width": 3,
+      "bank": "08",
+      "target": "08CB42",
+      "use": "03B606",
+      "meaning": "Second positional draw, used for Y."
+    },
+    {
+      "at": "80FBA6",
+      "width": 2,
+      "bank": "80",
+      "target": "80FC9E",
+      "use": "80D225",
+      "meaning": "Actor $0C, independent of the later effect ID."
+    },
+    {
+      "at": "80FC9F",
+      "width": 3,
+      "bank": "03",
+      "target": "038CF7",
+      "use": "80FC9E",
+      "meaning": "The long bridge changes program bank to $03."
+    },
+    {
+      "at": "038CFC",
+      "width": 2,
+      "bank": "03",
+      "target": "038D02",
+      "use": "038CF9",
+      "meaning": "Offset 0. Initialize."
+    },
+    {
+      "at": "038CFE",
+      "width": 2,
+      "bank": "03",
+      "target": "038D4A",
+      "use": "038CF9",
+      "meaning": "Offset 2. Active."
+    },
+    {
+      "at": "038D00",
+      "width": 2,
+      "bank": "03",
+      "target": "038FFB",
+      "use": "038CF9",
+      "meaning": "Offset 4. Retire."
+    },
+    {
+      "at": "038D88",
+      "width": 2,
+      "bank": "03",
+      "target": "038D9C",
+      "use": "038D50",
+      "meaning": "Offset 0. Opening."
+    },
+    {
+      "at": "038D8A",
+      "width": 2,
+      "bank": "03",
+      "target": "038EC6",
+      "use": "038D50",
+      "meaning": "Offset 2. Stationary fire."
+    },
+    {
+      "at": "038D8C",
+      "width": 2,
+      "bank": "03",
+      "target": "038F71",
+      "use": "038D50",
+      "meaning": "Offset 4. Alternate primary 4."
+    },
+    {
+      "at": "038D8E",
+      "width": 2,
+      "bank": "03",
+      "target": "038F76",
+      "use": "038D50",
+      "meaning": "Offset 6. Alternate primary 6."
+    },
+    {
+      "at": "038DA6",
+      "width": 2,
+      "bank": "03",
+      "target": "038DB2",
+      "use": "038DA1",
+      "meaning": "Offset 0. Initialize opening."
+    },
+    {
+      "at": "038DA8",
+      "width": 2,
+      "bank": "03",
+      "target": "038DC5",
+      "use": "038DA1",
+      "meaning": "Offset 2. Wait for signal."
+    },
+    {
+      "at": "038DAA",
+      "width": 2,
+      "bank": "03",
+      "target": "038DD6",
+      "use": "038DA1",
+      "meaning": "Offset 4. Attempt fragments."
+    },
+    {
+      "at": "038DAC",
+      "width": 2,
+      "bank": "03",
+      "target": "038E36",
+      "use": "038DA1",
+      "meaning": "Offset 6. Airborne."
+    },
+    {
+      "at": "038DAE",
+      "width": 2,
+      "bank": "03",
+      "target": "038E64",
+      "use": "038DA1",
+      "meaning": "Offset 8. Ground wait."
+    },
+    {
+      "at": "038DB0",
+      "width": 2,
+      "bank": "03",
+      "target": "038E75",
+      "use": "038DA1",
+      "meaning": "Offset 10. Heavy fire."
+    },
+    {
+      "at": "038E37",
+      "width": 2,
+      "bank": "03",
+      "target": "03909E",
+      "use": "038E36",
+      "meaning": "Airborne calls the ambient wrapper in program bank $03."
+    },
+    {
+      "at": "038E65",
+      "width": 2,
+      "bank": "03",
+      "target": "03909E",
+      "use": "038E64",
+      "meaning": "Waiting calls the ambient wrapper in program bank $03."
+    },
+    {
+      "at": "038E76",
+      "width": 2,
+      "bank": "03",
+      "target": "03909E",
+      "use": "038E75",
+      "meaning": "Opening fire calls the ambient wrapper in program bank $03."
+    },
+    {
+      "at": "038DDB",
+      "width": 3,
+      "bank": "00",
+      "target": "00DA97",
+      "use": "038DDA",
+      "meaning": "Small fragment allocation."
+    },
+    {
+      "at": "038E3A",
+      "width": 2,
+      "bank": "03",
+      "target": "039047",
+      "use": "038E39",
+      "meaning": "Separate burst wrapper."
+    },
+    {
+      "at": "038E3D",
+      "width": 3,
+      "bank": "00",
+      "target": "00D98D",
+      "use": "038E3C",
+      "meaning": "Apply gravity and movement."
+    },
+    {
+      "at": "038E41",
+      "width": 3,
+      "bank": "08",
+      "target": "08CD5E",
+      "use": "038E40",
+      "meaning": "Terrain handling before the landing test."
+    },
+    {
+      "at": "038E85",
+      "width": 2,
+      "bank": "03",
+      "target": "039068",
+      "use": "038E84",
+      "meaning": "Separate allocation and parent link for the heavy shot."
+    },
+    {
+      "at": "039063",
+      "width": 3,
+      "bank": "08",
+      "target": "08E10B",
+      "use": "039062",
+      "meaning": "Check the separate burst schedule."
+    },
+    {
+      "at": "08E162",
+      "width": 3,
+      "bank": "08",
+      "target": "08E0BE",
+      "use": "08E161",
+      "meaning": "Publish a burst only after its two positional draws."
+    },
+    {
+      "at": "08E0C4",
+      "width": 3,
+      "bank": "00",
+      "target": "00DA97",
+      "use": "08E0C3",
+      "meaning": "Attempt a small slot for the burst."
+    },
+    {
+      "at": "03906F",
+      "width": 3,
+      "bank": "00",
+      "target": "00DB1C",
+      "use": "03906E",
+      "meaning": "Projectile allocation uses another pool."
+    },
+    {
+      "at": "03B4FF",
+      "width": 2,
+      "bank": "03",
+      "target": "03B54E",
+      "use": "03B4FA",
+      "meaning": "Offset 2 of the alternate table."
+    },
+    {
+      "at": "03B501",
+      "width": 2,
+      "bank": "03",
+      "target": "03B567",
+      "use": "03B4FA",
+      "meaning": "Offset 4 of the alternate table."
+    },
+    {
+      "at": "03B54F",
+      "width": 2,
+      "bank": "03",
+      "target": "03B59D",
+      "use": "03B54E",
+      "meaning": "Use the second parameter set."
+    },
+    {
+      "at": "03B568",
+      "width": 2,
+      "bank": "03",
+      "target": "03B59D",
+      "use": "03B567",
+      "meaning": "Use the second parameter set."
+    },
+    {
+      "at": "03B5C0",
+      "width": 3,
+      "bank": "03",
+      "target": "03B5C4",
+      "use": "03B5BF",
+      "meaning": "Same full bank and word as at $03:90C0."
+    },
+    {
+      "at": "80F673",
+      "width": 2,
+      "bank": "80",
+      "target": "80F72B",
+      "use": "80D01C",
+      "meaning": "Bank $80 word at $F653 + 2 * $10."
+    },
+    {
+      "at": "80F673",
+      "width": 2,
+      "bank": "80",
+      "target": "80F72B",
+      "use": "80D043",
+      "meaning": "Same table on the restricted path for negative activity."
+    },
+    {
+      "at": "80F72C",
+      "width": 3,
+      "bank": "03",
+      "target": "03EAC3",
+      "use": "80F72B",
+      "meaning": "Initialize or update this small-object kind."
+    },
+    {
+      "at": "03EB18",
+      "width": 2,
+      "bank": "03",
+      "target": "03EBC3",
+      "use": "03EB05",
+      "meaning": "$EB08 + $10 identifies the upward path."
+    },
+    {
+      "at": "03EBC8",
+      "width": 3,
+      "bank": "00",
+      "target": "00DB5C",
+      "use": "03EBC7",
+      "meaning": "Release the small-object header."
+    },
+    {
+      "at": "03EBCC",
+      "width": 3,
+      "bank": "08",
+      "target": "08C673",
+      "use": "03EBCB",
+      "meaning": "Advance before integrating."
+    },
+    {
+      "at": "03EBD0",
+      "width": 3,
+      "bank": "00",
+      "target": "00D9AF",
+      "use": "03EBCF",
+      "meaning": "Integrate signed velocities into the fractional coordinates."
+    },
+    {
+      "at": "03EBD4",
+      "width": 3,
+      "bank": "00",
+      "target": "00D859",
+      "use": "03EBD3",
+      "meaning": "Tail call into the camera-relative submission test."
+    }
+  ],
+  "gaps": [
+    "Static decoding and read-only comparisons of existing captures. No new game run or test execution. These successful requests do not measure the full-pool branch or XSharp's extra entity-capacity check.",
+    "Each lifetime's starting fractional bytes were read from the capture. The first use of each of 19 distinct slots and any intervening use by unrelated effects cannot be reconstructed from these rows alone.",
+    "The low-bit masks make the global generator's returned high byte irrelevant here. The schedule of other actors' draws and placement activation in a full stage remain independent questions. No purpose is established for the unused fifth scratch word."
+  ]
+}

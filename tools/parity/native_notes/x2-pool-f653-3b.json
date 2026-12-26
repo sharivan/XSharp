@@ -1,0 +1,911 @@
+{
+  "id": "x2-pool-f653-3b",
+  "game": "X2",
+  "title": "Item Tracer target activation and camera release",
+  "summary": "X2 type 1 ID $3B is the passive Item Tracer marker. The handler checks whether it is still inside the outer camera window and otherwise frees the slot and rearms its placement. A separate weapon copies the first matching slot position once. The 31 source rows and packaged hints agree across ten stages. The reviewed XSharp target query sorts by entity index even when the camera spawner has assigned physical small-pool addresses.",
+  "sources": [
+    "docs/parity/x2-item-tracer/README.md",
+    "docs/parity/native-code/x2/x2-item-tracer.md",
+    "docs/levels/native-spatial-triggers.md",
+    "XSharp/Engine/NativeItemTracer.cs",
+    "XSharp/Engine/Entities/Logical/ItemTracerTarget.cs",
+    "XSharp/Engine/Entities/Weapons/X2ItemTracerWeapon.cs",
+    "XSharp/Engine/Entities/CameraEventSpawner.cs",
+    "XSharp/Engine/IO/LevelEntityLoader.cs",
+    "XSharp.Tests/X2ItemTracerTests.cs",
+    "XSharp.LevelSandbox/Assets/Levels/X2/01.xlevel",
+    "XSharp.LevelSandbox/Assets/Levels/X2/02.xlevel",
+    "XSharpShared/Engine/Players/X2/X2ItemTracerControl.cs",
+    "XSharp/Engine/Entities/Entity.cs",
+    "XSharp/Engine/Entities/Camera.cs"
+  ],
+  "blocks": [
+    {
+      "at": "80D008",
+      "m": 8,
+      "x": 8,
+      "count": 12,
+      "role": "Visit occupied small slots in increasing direct-page order.",
+      "notes": {
+        "80D008": "This listing uses the bank $80 mirror of bank $00. First direct page $1818.",
+        "80D00E": "Normalize both widths before testing each slot.",
+        "80D012": "Skip zero. The ordinary pass accepts either sign for a nonzero activation byte.",
+        "80D016": "Remove bit 7 of the previous visibility value before updating.",
+        "80D01C": "The byte ID is doubled to index the program-bank word table at $F653."
+      }
+    },
+    {
+      "at": "80D01F",
+      "m": 8,
+      "x": 8,
+      "count": 7,
+      "role": "Advance after a small-slot return.",
+      "notes": {
+        "80D01F": "Word A and clear carry independently of the incoming index width. No use of X until after SEP.",
+        "80D028": "The last of 40 slots begins at $1CF8. $1D18 is exclusive."
+      }
+    },
+    {
+      "at": "80D02D",
+      "m": 8,
+      "x": 8,
+      "count": 14,
+      "role": "Use the restricted scan for the same pool.",
+      "notes": {
+        "80D037": "An empty slot is skipped.",
+        "80D039": "Nonnegative occupied slots bypass the controller. Only an activation byte with bit 7 set reaches the call.",
+        "80D043": "Use the same word directory and skip the redraw path after the call."
+      }
+    },
+    {
+      "at": "80D048",
+      "m": 8,
+      "x": 8,
+      "count": 3,
+      "role": "Redraw selected positive slots without updating.",
+      "notes": {
+        "80D04A": "Test visibility bit 7. A clear bit skips even the inner draw.",
+        "80D04C": "The draw service does not call the controller."
+      }
+    },
+    {
+      "at": "80D050",
+      "m": 8,
+      "x": 8,
+      "count": 7,
+      "role": "Advance the restricted pass.",
+      "notes": {
+        "80D050": "Normalize word A and clear carry before adding $20. Either index width works.",
+        "80D059": "Loop to the direct-page transfer or finish with byte registers."
+      }
+    },
+    {
+      "at": "80F7FE",
+      "m": 8,
+      "x": 8,
+      "count": 2,
+      "role": "Call across banks and return to the near scan.",
+      "notes": {
+        "80F7FE": "The long operand selects bank $01 regardless of the near directory mirror.",
+        "80F802": "The in-window path returns M8/X8. The linked release path returns M8/X16. RTS itself is independent of X."
+      }
+    },
+    {
+      "at": "018A95",
+      "m": 8,
+      "x": 8,
+      "count": 3,
+      "role": "Retain or release the camera marker.",
+      "notes": {
+        "018A95": "M8/X8 from either dispatch. D identifies a small slot. The predicate returns M8/X8 with carry describing the outer bounds.",
+        "018A99": "Carry clear skips release and reaches one RTL.",
+        "018A9B": "Transfer directly to linked release. Its RTL returns to the bridge."
+      }
+    },
+    {
+      "at": "018A9F",
+      "m": 8,
+      "x": 8,
+      "count": 1,
+      "role": "Return with the marker intact.",
+      "notes": {
+        "018A9F": "No state dispatch, subtype test, timer, movement, draw call or child spawn. $01:8AA0 belongs to the $3E bridge at $00:F80D."
+      }
+    },
+    {
+      "at": "00D813",
+      "m": 8,
+      "x": 8,
+      "count": 16,
+      "role": "Test unsigned differences from the camera origin.",
+      "notes": {
+        "00D813": "Switch A to word width without changing X.",
+        "00D81F": "Accept (X - left + 64) modulo 65536 below 384.",
+        "00D822": "Carry set rejects X and bypasses Y.",
+        "00D82E": "Accept (Y - top + 64) modulo 65536 below 352. Relative X is -64 through 319 and Y is -64 through 287.",
+        "00D831": "Restore M8 without altering carry."
+      }
+    },
+    {
+      "at": "00DB4B",
+      "m": 8,
+      "x": 8,
+      "count": 16,
+      "role": "Rearm a linked placement and free its slot.",
+      "notes": {
+        "00DB4D": "Use a word X for the status pointer and keep it wide.",
+        "00DB51": "An absent link skips only the WRAM write.",
+        "00DB58": "Temporarily use DB=$7E to clear the status byte linked at +$0C.",
+        "00DB5C": "Zero three words at +$00, +$02 and +$0E. Stale coordinates, ID and link can survive.",
+        "00DB64": "Both paths return M8/X16."
+      }
+    },
+    {
+      "at": "00DA70",
+      "m": 16,
+      "x": 16,
+      "count": 2,
+      "role": "Route a packed event family to its allocator.",
+      "notes": {
+        "00DA72": "The caller doubles the low nibble before this word lookup. Family one selects $DA77."
+      }
+    },
+    {
+      "at": "00DA97",
+      "m": 16,
+      "x": 16,
+      "count": 13,
+      "role": "Find the first free small slot.",
+      "notes": {
+        "00DA9F": "A zero leading word selects a free slot. No data has been written yet.",
+        "00DAAA": "Step by $20 over the 40 pages.",
+        "00DAAE": "Failure gives Z clear and X=$1D18 with M8/X16."
+      }
+    },
+    {
+      "at": "00DAFF",
+      "m": 16,
+      "x": 16,
+      "count": 2,
+      "role": "Indicate successful allocation.",
+      "notes": {
+        "00DAFF": "SEP sets Z and selects byte A while retaining the word X address."
+      }
+    },
+    {
+      "at": "00DB8B",
+      "m": 8,
+      "x": 8,
+      "count": 86,
+      "role": "Index the packed stage rows for camera admission.",
+      "notes": {
+        "00DB93": "Use D=0 and DB=$29 for stage offsets.",
+        "00DBA1": "Read the stage stream word at $29:D3D1 + twice the stage number.",
+        "00DBA9": "Prepare a directory of word addresses at $7E:F800 and five-byte indexed rows beginning at $7E:FA02.",
+        "00DBC1": "A repeated column closes the stage.",
+        "00DBCD": "Set the starting row pointer for each column through the new index.",
+        "00DBE3": "X remembers the bank $29 address of the seven-byte packed row.",
+        "00DC07": "Preserve status $87. Other rows get a zero status before their coordinates are installed.",
+        "00DC12": "Write Y at indexed-row offset one.",
+        "00DC19": "Write the original source pointer at indexed-row offset three.",
+        "00DC2A": "Bit 7 of the packed X high byte ends this column. It accounts for flag four on 11 of the 31 hints.",
+        "00DC2D": "A clear bit continues at the next seven-byte row."
+      }
+    },
+    {
+      "at": "00DC31",
+      "m": 16,
+      "x": 16,
+      "count": 15,
+      "role": "Finish the WRAM column directory.",
+      "notes": {
+        "00DC3D": "Fill trailing entries with the final row pointer.",
+        "00DC4C": "Restore saved entry widths. The epilogue contains no width-sensitive operands."
+      }
+    },
+    {
+      "at": "00DC4D",
+      "m": 8,
+      "x": 8,
+      "count": 3,
+      "role": "Return with the original direct page and bank.",
+      "notes": {
+        "00DC4D": "PLD, PLB and RTS do not depend on the incoming widths."
+      }
+    },
+    {
+      "at": "00DCE9",
+      "m": 16,
+      "x": 16,
+      "count": 11,
+      "role": "Select the requested camera column.",
+      "notes": {
+        "00DCF4": "Align X to 32 pixels.",
+        "00DCFA": "Only unsigned coordinates below $2000 address the column map."
+      }
+    },
+    {
+      "at": "00DCFF",
+      "m": 16,
+      "x": 16,
+      "count": 18,
+      "role": "Read consecutive start and end pointers for the column.",
+      "notes": {
+        "00DD04": "Dividing the aligned X by 16 yields a two-byte directory offset.",
+        "00DD1C": "An empty range returns without examining any rows."
+      }
+    },
+    {
+      "at": "00DD21",
+      "m": 16,
+      "x": 16,
+      "count": 10,
+      "role": "Locate the first Y in the exposed band.",
+      "notes": {
+        "00DD28": "Unsigned (row Y minus band start) must be below the requested height.",
+        "00DD2D": "Advance by one status byte and two words."
+      }
+    },
+    {
+      "at": "00DD34",
+      "m": 16,
+      "x": 16,
+      "count": 18,
+      "role": "Skip claimed rows and select the family allocator.",
+      "notes": {
+        "00DD39": "Nonzero status advances without allocating.",
+        "00DD3D": "Read the packed source pointer at offset three.",
+        "00DD4C": "Mask the header to a family number. All 31 matching headers are $01.",
+        "00DD51": "The allocator returns M8/X16 with Z set on success for this family."
+      }
+    },
+    {
+      "at": "00DD55",
+      "m": 8,
+      "x": 16,
+      "count": 32,
+      "role": "Claim and populate a newly admitted marker.",
+      "notes": {
+        "00DD55": "No free slot leaves the status unchanged. Continue scanning other rows.",
+        "00DD60": "Mark the linked byte in bank $7E with one before restoring DB=$29.",
+        "00DD69": "Copy little-endian Y from source offsets one and two.",
+        "00DD75": "Source byte three supplies the ID in this family.",
+        "00DD7B": "The entire parameter byte at source offset four goes to +$0B. All markers use zero.",
+        "00DD86": "Retain only the five coordinate bits of the X high byte. Neither fractional byte is overwritten.",
+        "00DD8B": "Increment the zero low byte to one. Ordinary admission alone cannot pass the restricted update gate.",
+        "00DD92": "The link is the WRAM row address used by $00:DB4B on release."
+      }
+    },
+    {
+      "at": "00DD95",
+      "m": 16,
+      "x": 16,
+      "count": 15,
+      "role": "Advance after the allocation attempt.",
+      "notes": {
+        "00DD95": "A failed allocation reaches REP with M8. Success already has M16. Both restore DB=$7E.",
+        "00DDA2": "Stop at the next column.",
+        "00DDAE": "After finding the first in-band row, stop at the first later out-of-band Y."
+      }
+    },
+    {
+      "at": "00DDB3",
+      "m": 16,
+      "x": 16,
+      "count": 2,
+      "role": "Restore the bank and return from a column scan.",
+      "notes": {
+        "00DDB3": "No direct marker update occurs in the admission routine."
+      }
+    },
+    {
+      "at": "01899C",
+      "m": 16,
+      "x": 8,
+      "count": 3,
+      "role": "Set the independent weapon search delay.",
+      "notes": {
+        "01899C": "The weapon initialization has word A and byte indices here.",
+        "0189A0": "Set the search counter to 60. It belongs to the weapon."
+      }
+    },
+    {
+      "at": "0189B5",
+      "m": 8,
+      "x": 8,
+      "count": 2,
+      "role": "Select the active weapon phase.",
+      "notes": {
+        "0189B7": "Follow only phase zero into the small-slot lookup."
+      }
+    },
+    {
+      "at": "0189CF",
+      "m": 8,
+      "x": 8,
+      "count": 5,
+      "role": "Move before testing the search delay.",
+      "notes": {
+        "0189CF": "The motion helper saves and restores status.",
+        "0189D5": "A zero value on entry permits the lookup. Earliest search is motion update 61.",
+        "0189D9": "A decrement to zero still postpones the search."
+      }
+    },
+    {
+      "at": "0189DB",
+      "m": 8,
+      "x": 8,
+      "count": 17,
+      "role": "Snapshot the first matching position.",
+      "notes": {
+        "0189DD": "Temporarily set the cursor ID to $3B for a comparison against small-slot IDs.",
+        "0189DF": "Y returns the size in bytes of the matching address list.",
+        "0189E4": "An empty result leaves phase and counter at zero for another attempt.",
+        "0189E8": "Begin pursuit phase two.",
+        "0189EC": "Take only the first address in physical slot order. There is no nearest-target comparison.",
+        "0189F2": "Copy the integer X once.",
+        "0189F7": "Copy the integer Y without saving a parent link.",
+        "0189FD": "Restore weapon ID $02 on both outcomes."
+      }
+    },
+    {
+      "at": "08DEB4",
+      "m": 8,
+      "x": 8,
+      "count": 26,
+      "role": "Collect matching small-slot addresses.",
+      "notes": {
+        "08DEBF": "A nonzero first word qualifies for comparison. The update gate tests only one byte.",
+        "08DEC6": "Only the ID is compared. No parameter or visibility gate.",
+        "08DECD": "Write a word at scratch $0000 plus Y.",
+        "08DED4": "Exclude the caller from the count. The weapon is in a different pool.",
+        "08DED9": "Two count bytes per accepted slot.",
+        "08DEE4": "Check all 40 slots in ascending order.",
+        "08DEE6": "Restore M8/X8. The count fits in byte Y."
+      }
+    },
+    {
+      "at": "00DC50",
+      "m": 8,
+      "x": 8,
+      "count": 18,
+      "role": "Derive newly exposed camera columns.",
+      "notes": {
+        "00DC53": "Use D=0 and 16-bit registers for the camera calculations.",
+        "00DC5F": "A negative previous-left minus current-left takes the rightward path.",
+        "00DC6E": "Skip if both positions still select the same 32-pixel column.",
+        "00DC73": "Moving left selects the column at current left."
+      }
+    },
+    {
+      "at": "00DC77",
+      "m": 16,
+      "x": 16,
+      "count": 28,
+      "role": "Read the entering column and test for vertical movement.",
+      "notes": {
+        "00DC84": "No column change skips horizontal admission.",
+        "00DC8A": "Moving right selects left plus 256.",
+        "00DC93": "Start 32 pixels above the camera.",
+        "00DC98": "Scan a vertical span of 288 pixels.",
+        "00DCA6": "Unchanged Y skips the second pass.",
+        "00DCAE": "Upward movement requests a 32-pixel strip above the camera."
+      }
+    },
+    {
+      "at": "00DCBA",
+      "m": 16,
+      "x": 16,
+      "count": 20,
+      "role": "Test ten columns for a vertical strip.",
+      "notes": {
+        "00DCBE": "Downward movement requests the strip starting at top plus 240.",
+        "00DCCC": "Start one column to the left.",
+        "00DCD4": "Ten columns, each 32 pixels wide.",
+        "00DCE5": "Restore caller status after all requested strips."
+      }
+    },
+    {
+      "at": "00DCE6",
+      "m": 8,
+      "x": 8,
+      "count": 3,
+      "role": "Return after the camera strip pass.",
+      "notes": {
+        "00DCE6": "The saved direct page and bank are restored independently of the previous widths."
+      }
+    },
+    {
+      "at": "80CF2F",
+      "m": 8,
+      "x": 8,
+      "count": 4,
+      "role": "Choose the restricted or ordinary small-slot pass in the object scheduler.",
+      "notes": {
+        "80CF32": "A zero $1F29 selects the normal pass.",
+        "80CF34": "A nonzero value calls the restricted pass instead."
+      }
+    },
+    {
+      "at": "80CF39",
+      "m": 8,
+      "x": 8,
+      "count": 5,
+      "role": "Run the ordinary scan and continue to the controller pool.",
+      "notes": {
+        "80CF39": "Both versions of the small-slot loop finish with M8/X8.",
+        "80CF3C": "The next pool has its own independent restriction byte."
+      }
+    },
+    {
+      "at": "80CF46",
+      "m": 8,
+      "x": 8,
+      "count": 4,
+      "role": "Process the next pool and finish the scheduler.",
+      "notes": {
+        "80CF49": "After the next pool, run the common tail and restore the saved status."
+      }
+    }
+  ],
+  "fields": [
+    {
+      "base": "Small marker D",
+      "offset": "+$00",
+      "size": 1,
+      "meaning": "Active byte initialized to one on admission. A negative value is required to run on the restricted pass. Release zeros the first word.",
+      "refs": [
+        "00DD8B",
+        "80D010",
+        "80D035",
+        "80D039",
+        "00DB5E"
+      ]
+    },
+    {
+      "base": "Small marker D",
+      "offset": "+$01",
+      "size": 1,
+      "meaning": "Second byte of the occupancy word. Zero is required along with +$00 for an available slot. The marker does not dispatch by this field.",
+      "refs": [
+        "00DA9C",
+        "08DEBC",
+        "00DB5E"
+      ]
+    },
+    {
+      "base": "Small marker D",
+      "offset": "+$05",
+      "size": 2,
+      "meaning": "Integer X. High five bits of the coordinate come from the masked final byte. +$04 retains the previous fractional byte.",
+      "refs": [
+        "00DD81",
+        "00DD86",
+        "00DD88",
+        "00D816",
+        "0189EF"
+      ]
+    },
+    {
+      "base": "Small marker D",
+      "offset": "+$08",
+      "size": 2,
+      "meaning": "Integer Y copied from the packed row. +$07 retains the previous fraction.",
+      "refs": [
+        "00DD69",
+        "00DD6F",
+        "00D825",
+        "0189F4"
+      ]
+    },
+    {
+      "base": "Small marker D",
+      "offset": "+$0A",
+      "size": 1,
+      "meaning": "Family-local ID $3B is the table selector and the marker search key.",
+      "refs": [
+        "00DD75",
+        "80D018",
+        "80D03F",
+        "08DEC3"
+      ]
+    },
+    {
+      "base": "Small marker D",
+      "offset": "+$0B",
+      "size": 1,
+      "meaning": "Entire parameter byte copied from offset four. All 31 values are zero. Neither the marker nor cursor lookup tests it.",
+      "refs": [
+        "00DD78",
+        "00DD7B"
+      ]
+    },
+    {
+      "base": "Small marker D",
+      "offset": "+$0C",
+      "size": 2,
+      "meaning": "Address of the five-byte placement row in bank $7E. Zero suppresses the external rearm write.",
+      "refs": [
+        "00DD92",
+        "00DB4F",
+        "00DB58"
+      ]
+    },
+    {
+      "base": "Small marker D",
+      "offset": "+$0E",
+      "size": 1,
+      "meaning": "Visibility bit 7 is removed on dispatch. The marker does not draw or set it.",
+      "refs": [
+        "80D016",
+        "80D03D",
+        "80D048",
+        "00DB62"
+      ]
+    },
+    {
+      "base": "WRAM column index",
+      "offset": "$7E:F800",
+      "size": 514,
+      "meaning": "257 word boundaries for 256 columns. Adjacent words bound a range of status rows.",
+      "refs": [
+        "00DBA6",
+        "00DBCD",
+        "00DC3D",
+        "00DD04",
+        "00DD09",
+        "00DD11"
+      ]
+    },
+    {
+      "base": "WRAM placement list",
+      "offset": "$7E:FA02",
+      "size": 5,
+      "meaning": "Per row, one status byte followed by Y and a pointer in bank $29. A nonzero status prevents another claim.",
+      "refs": [
+        "00DBAB",
+        "00DC12",
+        "00DC19",
+        "00DD34",
+        "00DD60"
+      ]
+    },
+    {
+      "base": "Shared WRAM",
+      "offset": "$1F29",
+      "size": 1,
+      "meaning": "Select restricted small-slot processing when nonzero.",
+      "refs": [
+        "80CF2F",
+        "80CF32"
+      ]
+    },
+    {
+      "base": "Shared WRAM",
+      "offset": "$1E5D",
+      "size": 2,
+      "meaning": "Camera left used both for column scans and the later release comparison.",
+      "refs": [
+        "00DC5C",
+        "00D818"
+      ]
+    },
+    {
+      "base": "Shared WRAM",
+      "offset": "$1E60",
+      "size": 2,
+      "meaning": "Camera top used for vertical admission and release.",
+      "refs": [
+        "00DC8F",
+        "00D827"
+      ]
+    },
+    {
+      "base": "Item Tracer weapon D",
+      "offset": "+$0A",
+      "size": 1,
+      "meaning": "Set to $3B for the duration of the lookup. Restore weapon ID $02 on success or miss.",
+      "refs": [
+        "0189DD",
+        "08DEC6",
+        "0189FD"
+      ]
+    },
+    {
+      "base": "Item Tracer weapon D",
+      "offset": "+$02",
+      "size": 1,
+      "meaning": "Weapon phase goes from zero to two only after the search has found at least one slot.",
+      "refs": [
+        "0189B5",
+        "0189E8"
+      ]
+    },
+    {
+      "base": "Item Tracer weapon D",
+      "offset": "+$37",
+      "size": 4,
+      "meaning": "Two integer target words copied from the first eligible small slot. No persistent link to that slot.",
+      "refs": [
+        "0189F2",
+        "0189F7"
+      ]
+    },
+    {
+      "base": "Item Tracer weapon D",
+      "offset": "+$3B",
+      "size": 1,
+      "meaning": "Search delay of 60 horizontal movement updates. Unrelated to the equal numerical value of the marker ID.",
+      "refs": [
+        "0189A0",
+        "0189D3",
+        "0189D7"
+      ]
+    }
+  ],
+  "pointers": [
+    {
+      "at": "80D04D",
+      "width": 3,
+      "bank": "00",
+      "target": "00D859",
+      "use": "80D04C",
+      "meaning": "The draw service does not call the controller."
+    },
+    {
+      "at": "80F7FF",
+      "width": 3,
+      "bank": "01",
+      "target": "018A95",
+      "use": "80F7FE",
+      "meaning": "The long operand selects bank $01 regardless of the near directory mirror."
+    },
+    {
+      "at": "018A96",
+      "width": 3,
+      "bank": "00",
+      "target": "00D813",
+      "use": "018A95",
+      "meaning": "M8/X8 from either dispatch. D identifies a small slot. The predicate returns M8/X8 with carry describing the outer bounds."
+    },
+    {
+      "at": "018A9C",
+      "width": 3,
+      "bank": "00",
+      "target": "00DB4B",
+      "use": "018A9B",
+      "meaning": "Transfer directly to linked release. Its RTL returns to the bridge."
+    },
+    {
+      "at": "00DCFD",
+      "width": 2,
+      "bank": "00",
+      "target": "00DDB3",
+      "use": "00DCFC",
+      "meaning": "Select the requested camera column."
+    },
+    {
+      "at": "00DD1F",
+      "width": 2,
+      "bank": "00",
+      "target": "00DDB3",
+      "use": "00DD1E",
+      "meaning": "Read consecutive start and end pointers for the column."
+    },
+    {
+      "at": "00DD52",
+      "width": 3,
+      "bank": "00",
+      "target": "00DA70",
+      "use": "00DD51",
+      "meaning": "The allocator returns M8/X16 with Z set on success for this family."
+    },
+    {
+      "at": "00DDB1",
+      "width": 2,
+      "bank": "00",
+      "target": "00DD34",
+      "use": "00DDB0",
+      "meaning": "Advance after the allocation attempt."
+    },
+    {
+      "at": "0189D0",
+      "width": 3,
+      "bank": "00",
+      "target": "00D9E3",
+      "use": "0189CF",
+      "meaning": "The motion helper saves and restores status."
+    },
+    {
+      "at": "0189E0",
+      "width": 3,
+      "bank": "08",
+      "target": "08DEB4",
+      "use": "0189DF",
+      "meaning": "Y returns the size in bytes of the matching address list."
+    },
+    {
+      "at": "00DC9E",
+      "width": 2,
+      "bank": "00",
+      "target": "00DCE9",
+      "use": "00DC9D",
+      "meaning": "Read the entering column and test for vertical movement."
+    },
+    {
+      "at": "00DCD7",
+      "width": 2,
+      "bank": "00",
+      "target": "00DCE9",
+      "use": "00DCD6",
+      "meaning": "Test ten columns for a vertical strip."
+    },
+    {
+      "at": "80CF35",
+      "width": 2,
+      "bank": "80",
+      "target": "80D02D",
+      "use": "80CF34",
+      "meaning": "A nonzero value calls the restricted pass instead."
+    },
+    {
+      "at": "80CF3A",
+      "width": 2,
+      "bank": "80",
+      "target": "80D008",
+      "use": "80CF39",
+      "meaning": "Both versions of the small-slot loop finish with M8/X8."
+    },
+    {
+      "at": "80CF42",
+      "width": 2,
+      "bank": "80",
+      "target": "80D07F",
+      "use": "80CF41",
+      "meaning": "Run the ordinary scan and continue to the controller pool."
+    },
+    {
+      "at": "80CF47",
+      "width": 2,
+      "bank": "80",
+      "target": "80D05E",
+      "use": "80CF46",
+      "meaning": "Process the next pool and finish the scheduler."
+    },
+    {
+      "at": "80CF4A",
+      "width": 2,
+      "bank": "80",
+      "target": "80CF80",
+      "use": "80CF49",
+      "meaning": "After the next pool, run the common tail and restore the saved status."
+    },
+    {
+      "at": "80F6C9",
+      "width": 2,
+      "bank": "80",
+      "target": "80F7FE",
+      "use": "80D01C",
+      "meaning": "Ordinary scan. Word at $F653 + 2*$3B selects this same-bank bridge."
+    },
+    {
+      "at": "80F6C9",
+      "width": 2,
+      "bank": "80",
+      "target": "80F7FE",
+      "use": "80D043",
+      "meaning": "Restricted scan. Word at $F653 + 2*$3B selects this same-bank bridge."
+    },
+    {
+      "at": "00DA77",
+      "width": 2,
+      "bank": "00",
+      "target": "00DA97",
+      "use": "00DA72",
+      "meaning": "Second word in the allocator directory points to the small-slot scan."
+    },
+    {
+      "at": "0189C7",
+      "width": 2,
+      "bank": "01",
+      "target": "0189CF",
+      "use": "0189B7",
+      "meaning": "Weapon phase zero moves horizontally and then tests its search counter."
+    },
+    {
+      "at": "00DBA2",
+      "width": 2,
+      "bank": "29",
+      "target": "29D3D1",
+      "use": "00DBA1",
+      "meaning": "Table of word offsets indexed by stage, DB=$29."
+    },
+    {
+      "at": "29D3D3",
+      "width": 2,
+      "bank": "29",
+      "target": "29D626",
+      "use": "00DBA1",
+      "meaning": "Packed event stream for decimal stage 1. Seven-byte rows are grouped in numbered columns."
+    },
+    {
+      "at": "29D3D5",
+      "width": 2,
+      "bank": "29",
+      "target": "29DACD",
+      "use": "00DBA1",
+      "meaning": "Packed event stream for decimal stage 2. Seven-byte rows are grouped in numbered columns."
+    },
+    {
+      "at": "29D3D7",
+      "width": 2,
+      "bank": "29",
+      "target": "29DE05",
+      "use": "00DBA1",
+      "meaning": "Packed event stream for decimal stage 3. Seven-byte rows are grouped in numbered columns."
+    },
+    {
+      "at": "29D3DB",
+      "width": 2,
+      "bank": "29",
+      "target": "29E59E",
+      "use": "00DBA1",
+      "meaning": "Packed event stream for decimal stage 5. Seven-byte rows are grouped in numbered columns."
+    },
+    {
+      "at": "29D3DD",
+      "width": 2,
+      "bank": "29",
+      "target": "29E920",
+      "use": "00DBA1",
+      "meaning": "Packed event stream for decimal stage 6. Seven-byte rows are grouped in numbered columns."
+    },
+    {
+      "at": "29D3DF",
+      "width": 2,
+      "bank": "29",
+      "target": "29ECD6",
+      "use": "00DBA1",
+      "meaning": "Packed event stream for decimal stage 7. Seven-byte rows are grouped in numbered columns."
+    },
+    {
+      "at": "29D3E1",
+      "width": 2,
+      "bank": "29",
+      "target": "29F0B0",
+      "use": "00DBA1",
+      "meaning": "Packed event stream for decimal stage 8. Seven-byte rows are grouped in numbered columns."
+    },
+    {
+      "at": "29D3E5",
+      "width": 2,
+      "bank": "29",
+      "target": "29F80F",
+      "use": "00DBA1",
+      "meaning": "Packed event stream for decimal stage 10. Seven-byte rows are grouped in numbered columns."
+    },
+    {
+      "at": "29D3E7",
+      "width": 2,
+      "bank": "29",
+      "target": "29FA21",
+      "use": "00DBA1",
+      "meaning": "Packed event stream for decimal stage 11. Seven-byte rows are grouped in numbered columns."
+    },
+    {
+      "at": "29D3E9",
+      "width": 2,
+      "bank": "29",
+      "target": "29FD30",
+      "use": "00DBA1",
+      "meaning": "Packed event stream for decimal stage 12. Seven-byte rows are grouped in numbered columns."
+    }
+  ],
+  "gaps": [
+    "The X2 USA packed streams, 13 native event arrays and authored info_item_tracer_target origins agree. Stage counts in hexadecimal stage order are $01 (5), $02 (1), $03 (6), $05 (2), $06 (3), $07 (5), $08 (5), $0A (1), $0B (2), $0C (1). All have match zero. Of 31 packed rows, 20 carry flag zero and 11 carry flag four. The latter closes a column and never reaches +$0B.",
+    "Stage $01 rows 23 and 24 at (1392,928) and (1393,932) share column 43. The stage $02 reference at (32,808) is row 2, source $29:DADD. A useful test would expose the pair in the same sweep after different prior slot usage, then compare the selected target with FirstItemTracerTarget. No actual mismatch was observed in play.",
+    "With original slots enabled, CameraEventSpawner reserves the $1818 pool and applies retained fractions. NativeItemTracer.FirstItemTracerTarget filters alive, enabled markers and orders by entity Index. The ROM scans physical addresses. The two orders could diverge after slot reuse. X2ItemTracerControl floors both coordinates, preserves a chosen position and repeats after misses, consistent with the copied words and X2ItemTracerTests.",
+    "LevelEntityLoader can reconstruct markers from native rows when native controllers are enabled, giving authored positions priority. ItemTracerTarget also supports explicit enabling and uses the engine live box via KillOnOffscreen. Custom camera sizes and generic retirement timing need separate comparison with the fixed camera test. The static occupancy predicates differ for a stale nonzero +$01 paired with zero activation. No such active marker is demonstrated.",
+    "The HunterBaseStudio X2 runtime and shared research guides distinguish imported metadata from executed controllers. This review confirms code and data relationships only. It does not establish Studio runtime behavior or new emulator results."
+  ]
+}

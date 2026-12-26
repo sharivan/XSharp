@@ -1,0 +1,1151 @@
+{
+  "id": "x3-actor-17",
+  "game": "X3",
+  "title": "Player action $5A, a moving actor and a detaching effect",
+  "summary": "X3 USA, SHA-1 B226F7EC59283B05C1E276E2F433893F45027CAC. No type 3 placement in the fifteen stage streams uses ID $17. The producer is player action $5A. At substate $0A it requests a $40-byte enemy slot and retains its address in $1F57. The next state waits for the referenced integer X to reach $0840. Later player logic follows that record with offsets -32 and -16. Failure still advances to the wait without replacing $1F57. The selector also occurs in two unrelated allocation pools, which cannot establish a second entry into this routine. The body starts 128 pixels left of camera left and 128 below camera top, moving right by three pixels per update. If it has outrun camera left plus 128, the handler first replaces X with that bound and speed with two, then moves. Camera left at least $0A00 starts the falling phase on the next visit. The fall limits the old upward-positive speed to at least -1408 subpixels, then subtracts 64 before integrating. A sustained fall therefore moves down by 1472 subpixels per update. A linked effect follows the body until it observes the falling state. Ground contact requests up to 15 fragments, stopping after the first rejected allocation. The mode-4 body remains occupied for one more dispatch before release.",
+  "sources": [
+    "docs/parity/native-code/x3/x3-service-04a407.md",
+    "docs/parity/native-code/x3/x3-actor-hanging-rock.md",
+    "EnemyExtractor/RomImage.cs",
+    "docs/levels/entity-proximity-activation.md"
+  ],
+  "blocks": [
+    {
+      "at": "04956B",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Player action $5A uses an even substate byte.",
+      "notes": {
+        "04956B": "Read player +$03, without doubling it.",
+        "04956D": "The $0A word leads to the actor request."
+      }
+    },
+    {
+      "at": "049633",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Request a record in the enemy pool.",
+      "notes": {
+        "049633": "The allocator scans fifteen records from $0D18 in $40-byte steps. It returns byte A and word X."
+      }
+    },
+    {
+      "at": "049637",
+      "count": 10,
+      "m": 8,
+      "x": 16,
+      "role": "Advance the script even when no slot was available.",
+      "notes": {
+        "049637": "Failure skips the link store as well as the allocation writes.",
+        "049639": "Set activity in the returned record.",
+        "04963E": "Assign type 3 selector $17 to the new enemy.",
+        "049641": "Keep the low-WRAM address as a word.",
+        "049646": "Increment the player substate twice on both outcomes.",
+        "04964A": "Continue the common scripted-player update."
+      }
+    },
+    {
+      "at": "04964E",
+      "count": 16,
+      "m": 8,
+      "x": 8,
+      "role": "Wait at substate $0C for horizontal progress.",
+      "notes": {
+        "049650": "Reload the address with word X.",
+        "049653": "Read integer actor X without checking the slot ID or activity.",
+        "049659": "Stay in the wait while ordinary X is below $0840.",
+        "049662": "Set player X to camera left plus 32.",
+        "049666": "Advance the script on reaching the threshold.",
+        "04966A": "Increment the player submission byte.",
+        "04966C": "Normalize A on the waiting and advance paths."
+      }
+    },
+    {
+      "at": "0496AF",
+      "count": 14,
+      "m": 8,
+      "x": 8,
+      "role": "Follow the retained actor in later player substates.",
+      "notes": {
+        "0496B1": "Reuse the same word pointer.",
+        "0496B8": "Add -32 to the actor X.",
+        "0496BB": "Write player integer X.",
+        "0496C1": "Add -16 to the actor Y.",
+        "0496C4": "Write player integer Y. The record fractions are not copied.",
+        "0496C8": "Advance the player script."
+      }
+    },
+    {
+      "at": "80DD10",
+      "count": 12,
+      "m": 8,
+      "x": 8,
+      "role": "Ordinary enemy dispatch indexes words in bank $80.",
+      "notes": {
+        "80DD14": "Preserve integer X before the visit.",
+        "80DD18": "Preserve integer Y before the visit.",
+        "80DD1A": "Byte indices were selected by the slot loop.",
+        "80DD20": "Read the actor ID.",
+        "80DD22": "Double $17 to byte offset $2E.",
+        "80DD24": "Use $FA2F plus that displacement."
+      }
+    },
+    {
+      "at": "80FB7A",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Selected bridge to bank $07.",
+      "notes": {
+        "80FB7A": "Call the dynamically created actor.",
+        "80FB7E": "Return to the enemy walker."
+      }
+    },
+    {
+      "at": "07C2FC",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Dispatch the main actor mode.",
+      "notes": {
+        "07C2FE": "The six raw mode offsets are even, zero through ten."
+      }
+    },
+    {
+      "at": "07C30D",
+      "count": 25,
+      "m": 8,
+      "x": 8,
+      "role": "Set up the body in camera coordinates and attempt to reserve one effect.",
+      "notes": {
+        "07C30D": "ID minus one times five selects $06:E2FC in the shared initializer. Return with byte A and indices.",
+        "07C315": "Save flags with bit 6 set.",
+        "07C319": "Use class four for submission.",
+        "07C31D": "Select the initial script.",
+        "07C326": "Store the bank-$06 descriptor offset.",
+        "07C32C": "Set integer X to camera left minus 128.",
+        "07C335": "Set integer Y to camera top plus 128.",
+        "07C33D": "Set velocity to +$0300 horizontally.",
+        "07C342": "Store the pair of acceleration bytes $40 and zero.",
+        "07C346": "The small-effect pool has forty $20-byte slots from $1818. Return with word X."
+      }
+    },
+    {
+      "at": "07C34A",
+      "count": 8,
+      "m": 8,
+      "x": 16,
+      "role": "Effect allocation does not control activation.",
+      "notes": {
+        "07C34A": "A full pool skips the attachment.",
+        "07C34E": "Supply effect selector $13.",
+        "07C350": "Link the child to the current D register.",
+        "07C357": "Enter mode 2 on either path."
+      }
+    },
+    {
+      "at": "07C35A",
+      "count": 17,
+      "m": 8,
+      "x": 16,
+      "role": "Build a short effect record. Its link is at +$0C.",
+      "notes": {
+        "07C35F": "Write the selector to the effect pool record.",
+        "07C362": "Set activity without overwriting its mode.",
+        "07C367": "Copy current flags before the saved bit is reapplied by the active actor.",
+        "07C36C": "Copy the lookup byte.",
+        "07C371": "Copy the script set.",
+        "07C376": "Copy the priority class.",
+        "07C37B": "Capture D while it still identifies the actor.",
+        "07C37C": "Store the owner address as a word.",
+        "07C37F": "Restore caller widths."
+      }
+    },
+    {
+      "at": "07C380",
+      "count": 1,
+      "m": 8,
+      "x": 16,
+      "role": "Return to the allocation handler.",
+      "notes": {
+        "07C380": "The caller still has a word slot index."
+      }
+    },
+    {
+      "at": "07C381",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "Normal and three auxiliary modes share this action dispatch.",
+      "notes": {
+        "07C383": "Reapply saved flags by OR.",
+        "07C385": "Load the raw substate.",
+        "07C387": "Select one of two word targets."
+      }
+    },
+    {
+      "at": "07C38E",
+      "count": 29,
+      "m": 8,
+      "x": 8,
+      "role": "Catch up horizontally, check weapons and then test the camera trigger.",
+      "notes": {
+        "07C394": "Add 128 to camera left.",
+        "07C399": "BPL keeps the existing velocity when the bound is at or ahead of integer X.",
+        "07C39B": "Otherwise replace integer X with the bound before movement.",
+        "07C3A0": "Reduce horizontal speed to two pixels per visit.",
+        "07C3A4": "Integrate only X, even after repositioning.",
+        "07C3AA": "Reset HP to $7F on every horizontal visit.",
+        "07C3AC": "Check the player weapon pool.",
+        "07C3B0": "A miss skips flag correction.",
+        "07C3B2": "The overflow-set response also bypasses it.",
+        "07C3B4": "A negative response does not start a local defeat path.",
+        "07C3B8": "Clear mask $0E only on the remaining response.",
+        "07C3BF": "Compare camera left, not the actor coordinate, to $0A00.",
+        "07C3C4": "Stay horizontal below the ordinary camera threshold.",
+        "07C3C6": "Clear the low velocity byte.",
+        "07C3C8": "Clear the high velocity byte.",
+        "07C3CA": "Advance to action 2 for the next dispatch.",
+        "07C3CE": "Submit through the expanded window."
+      }
+    },
+    {
+      "at": "07C3D2",
+      "count": 24,
+      "m": 8,
+      "x": 8,
+      "role": "Apply the fall limit before acceleration and check the stored floor flag.",
+      "notes": {
+        "07C3D4": "Negative $0580 is the lower bound before acceleration.",
+        "07C3D9": "Skip the replacement when the current native velocity is greater than -1408.",
+        "07C3DB": "Restore the lower bound when equal or more negative.",
+        "07C3DF": "Subtract acceleration and integrate the updated speed.",
+        "07C3E3": "Resolve terrain.",
+        "07C3E7": "Read the stored result independently of the returned accumulator.",
+        "07C3EB": "No floor bit selects the periodic airborne effect path.",
+        "07C3EF": "Enter release mode 4.",
+        "07C3F1": "Start the two-visit release sequence at zero.",
+        "07C3F5": "Pass the body's submission class in shared scratch.",
+        "07C3F8": "Clear the scratch orientation mask.",
+        "07C3FB": "Begin with parameter two.",
+        "07C3FD": "Request a small fragment. Success returns the requested parameter in byte A and carry clear.",
+        "07C401": "Stop immediately when no effect slot is available.",
+        "07C405": "Stop after parameter 16 has been attempted.",
+        "07C408": "Repeat for each consecutive parameter from 2 through 16."
+      }
+    },
+    {
+      "at": "07C40A",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Restore byte widths and return without another body submission.",
+      "notes": {
+        "07C40A": "Restore byte widths and return without another body submission."
+      }
+    },
+    {
+      "at": "07C40D",
+      "count": 13,
+      "m": 8,
+      "x": 8,
+      "role": "Request intermittent effects while airborne.",
+      "notes": {
+        "07C412": "Horizontal origin bias is -63.",
+        "07C415": "Vertical bias is zero.",
+        "07C41B": "Random X mask $007F.",
+        "07C421": "Random Y mask $002F admits 0..15 and 32..47.",
+        "07C427": "Use frame mask 3.",
+        "07C42A": "Apply the frame gate, random masks and allocation attempt.",
+        "07C430": "Submit the body after the effect request."
+      }
+    },
+    {
+      "at": "07C434",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "Cleanup consumes two mode-4 visits after a normal floor hit.",
+      "notes": {
+        "07C436": "A nonzero substate releases immediately.",
+        "07C438": "Otherwise increment zero to one.",
+        "07C43A": "Keep the slot for this visit."
+      }
+    },
+    {
+      "at": "07C43B",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Release without rearming a placement marker.",
+      "notes": {
+        "07C43B": "Release without rearming a placement marker."
+      }
+    },
+    {
+      "at": "049699",
+      "count": 7,
+      "m": 8,
+      "x": 8,
+      "role": "Player phases $10 and $12 converge on the position follower.",
+      "notes": {
+        "04969B": "Wait for the previous high script flag before changing phase.",
+        "0496A3": "Seed a 60-visit timer on transition.",
+        "0496A5": "Transfer the position even while waiting."
+      }
+    },
+    {
+      "at": "0496A7",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "Countdown on subsequent visits.",
+      "notes": {
+        "0496A7": "Countdown on subsequent visits.",
+        "0496A9": "Reuse the same parent link before expiry.",
+        "0496AB": "Advance by two and fall through to one last transfer here."
+      }
+    },
+    {
+      "at": "80DB17",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "Index the small-effect directory by its own ID.",
+      "notes": {
+        "80DB19": "Double $13, giving displacement $26.",
+        "80DB1B": "The effect slot table is independent of the enemy directory."
+      }
+    },
+    {
+      "at": "80F60E",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Small-effect $13 bridge.",
+      "notes": {
+        "80F60E": "Enter the linked effect controller."
+      }
+    },
+    {
+      "at": "02F5E2",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Select the attached effect mode.",
+      "notes": {
+        "02F5E4": "Four word entries handle setup, tracking and a staged release."
+      }
+    },
+    {
+      "at": "02F5EF",
+      "count": 7,
+      "m": 8,
+      "x": 8,
+      "role": "Initialize without resetting the per-effect action byte here.",
+      "notes": {
+        "02F5F1": "Set submission class 4.",
+        "02F5F5": "Select script zero.",
+        "02F5FB": "Enable ordinary tracking next visit."
+      }
+    },
+    {
+      "at": "02F5FE",
+      "count": 22,
+      "m": 8,
+      "x": 8,
+      "role": "Follow the current actor until action two is seen.",
+      "notes": {
+        "02F602": "Inspect only the low action byte.",
+        "02F605": "A nonzero action goes directly to independent vertical motion.",
+        "02F607": "Load the raw parent address without an activity test.",
+        "02F60C": "Copy current integer X.",
+        "02F611": "Copy current integer Y.",
+        "02F618": "Detect the actor's falling state.",
+        "02F61C": "Latch independent motion for later visits.",
+        "02F623": "Set four pixels of upward velocity.",
+        "02F627": "Copy the parent flags even on the transition visit.",
+        "02F62C": "Advance the script.",
+        "02F630": "Submit without yet adding the stored vertical velocity."
+      }
+    },
+    {
+      "at": "02F634",
+      "count": 9,
+      "m": 16,
+      "x": 16,
+      "role": "Detached motion still samples the parent flags.",
+      "notes": {
+        "02F636": "The retained address still points into the enemy pool.",
+        "02F638": "Read flags without a type or generation comparison.",
+        "02F63D": "Integrate Y only.",
+        "02F641": "Advance the script before examining past visibility.",
+        "02F647": "A zero prior submission requests mode 4.",
+        "02F649": "Otherwise resubmit and refresh visibility."
+      }
+    },
+    {
+      "at": "02F64D",
+      "count": 3,
+      "m": 8,
+      "x": 16,
+      "role": "Request the first cleanup step.",
+      "notes": {
+        "02F64D": "Request the first cleanup step."
+      }
+    },
+    {
+      "at": "02F652",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Advance from effect mode 4 to 6, then free the effect on the next dispatch.",
+      "notes": {
+        "02F652": "Increment mode twice."
+      }
+    },
+    {
+      "at": "02F657",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Call the generic release routine by tail jump.",
+      "notes": {
+        "02F657": "Call the generic release routine by tail jump."
+      }
+    },
+    {
+      "at": "02D6F8",
+      "count": 17,
+      "m": 8,
+      "x": 8,
+      "role": "Unsigned acceleration bytes are subtracted from signed native speeds.",
+      "notes": {
+        "02D6FE": "Isolate vertical acceleration $40.",
+        "02D701": "Compute acceleration minus vertical speed.",
+        "02D707": "Store the negated result as the new upward-positive velocity.",
+        "02D70C": "Isolate horizontal acceleration zero.",
+        "02D715": "Store the adjusted horizontal component.",
+        "02D717": "Proceed to the common signed fixed-point integrator."
+      }
+    },
+    {
+      "at": "04D6FB",
+      "count": 36,
+      "m": 16,
+      "x": 8,
+      "role": "Frame-dependent allocation request and random position construction.",
+      "notes": {
+        "04D6FC": "Save word A at entry, then switch to byte widths.",
+        "04D703": "Only every sixteenth frame reaches the cue choice.",
+        "04D713": "The position gate also runs on non-cue visits.",
+        "04D716": "Test frame bits against the supplied low mask byte.",
+        "04D719": "If any masked bit is set, skip position construction.",
+        "04D721": "Restrict the first draw with the caller mask.",
+        "04D72E": "Add masked X to body X plus bias.",
+        "04D738": "Restrict the second draw with the independent Y mask.",
+        "04D745": "Add it to body Y plus bias.",
+        "04D751": "Request the shared effect allocation.",
+        "04D755": "Restore the caller's word A even on the skip path."
+      }
+    },
+    {
+      "at": "02D9C0",
+      "count": 8,
+      "m": 8,
+      "x": 8,
+      "role": "Common fragment request returns a distinct success flag.",
+      "notes": {
+        "02D9C5": "Save the caller byte before finding a slot.",
+        "02D9CA": "Select small-effect $2B.",
+        "02D9CD": "Search forty entries in the small-effect pool.",
+        "02D9D1": "A miss skips every child write and returns carry set."
+      }
+    },
+    {
+      "at": "02DA0D",
+      "count": 4,
+      "m": 16,
+      "x": 16,
+      "role": "Preserve the request byte across the slot-address return.",
+      "notes": {
+        "02DA0F": "Reload the requested parameter.",
+        "02DA12": "Return the new slot through the same scratch word after loading A.",
+        "02DA15": "Restore the fragment caller status."
+      }
+    },
+    {
+      "at": "02DA16",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Success returns to the parameter loop.",
+      "notes": {
+        "02DA16": "Clear carry explicitly."
+      }
+    },
+    {
+      "at": "02DA18",
+      "count": 1,
+      "m": 8,
+      "x": 16,
+      "role": "Restore caller status after exhaustion.",
+      "notes": {
+        "02DA18": "The allocator returned byte A and word X."
+      }
+    },
+    {
+      "at": "02DA19",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Skip the rest of the burst on a failed allocation.",
+      "notes": {
+        "02DA19": "Carry set indicates failure."
+      }
+    }
+  ],
+  "fields": [
+    {
+      "base": "Player direct page",
+      "offset": "+$03",
+      "size": 1,
+      "refs": [
+        "04956B",
+        "049646",
+        "049666",
+        "04969D"
+      ],
+      "meaning": "Even action $5A substate offsets. The slot request increments twice regardless of allocation."
+    },
+    {
+      "base": "Player direct page",
+      "offset": "+$05",
+      "size": 2,
+      "refs": [
+        "049662",
+        "0496BB"
+      ],
+      "meaning": "Integer X first placed relative to the camera, later relative to the actor."
+    },
+    {
+      "base": "Player direct page",
+      "offset": "+$08",
+      "size": 2,
+      "refs": [
+        "0496C4"
+      ],
+      "meaning": "Integer Y follows the actor with a -16 offset."
+    },
+    {
+      "base": "Player direct page",
+      "offset": "+$4E",
+      "size": 1,
+      "refs": [
+        "0496A3",
+        "0496A7"
+      ],
+      "meaning": "Sixty-visit timer in the later position follower."
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$1F57",
+      "size": 2,
+      "refs": [
+        "049641",
+        "049650",
+        "0496B1"
+      ],
+      "meaning": "Raw slot address. Failed allocation bypasses the only write on this request path."
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$1E5D",
+      "size": 2,
+      "refs": [
+        "07C328",
+        "07C390",
+        "07C3BC"
+      ],
+      "meaning": "Camera left drives initial X, the catch-up limit and the falling trigger."
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$1E60",
+      "size": 2,
+      "refs": [
+        "07C331"
+      ],
+      "meaning": "Camera top contributes to the initial Y."
+    },
+    {
+      "base": "Type 3 actor, $40-byte slot",
+      "offset": "+$01",
+      "size": 1,
+      "refs": [
+        "07C2FC",
+        "07C357",
+        "07C3EF"
+      ],
+      "meaning": "Mode offset. Four different values enter the same active routine."
+    },
+    {
+      "base": "Type 3 actor, $40-byte slot",
+      "offset": "+$02",
+      "size": 1,
+      "refs": [
+        "07C385",
+        "07C3CA",
+        "07C3F1",
+        "07C438"
+      ],
+      "meaning": "Horizontal 0 or falling 2. Reused as the retirement delay marker."
+    },
+    {
+      "base": "Type 3 actor, $40-byte slot",
+      "offset": "+$05",
+      "size": 2,
+      "refs": [
+        "07C32F",
+        "07C397",
+        "07C39B",
+        "049653",
+        "0496B4"
+      ],
+      "meaning": "Integer X read by the player through the retained address."
+    },
+    {
+      "base": "Type 3 actor, $40-byte slot",
+      "offset": "+$08",
+      "size": 2,
+      "refs": [
+        "07C338",
+        "0496BD"
+      ],
+      "meaning": "Integer Y supplied to the scripted player."
+    },
+    {
+      "base": "Type 3 actor, $40-byte slot",
+      "offset": "+$0A",
+      "size": 1,
+      "refs": [
+        "04963E",
+        "80DD20"
+      ],
+      "meaning": "Selector $17 in the enemy pool, distinct from a projectile or player weapon."
+    },
+    {
+      "base": "Type 3 actor, $40-byte slot",
+      "offset": "+$10",
+      "size": 1,
+      "refs": [
+        "07C315",
+        "07C381"
+      ],
+      "meaning": "Saved flags including mask $40."
+    },
+    {
+      "base": "Type 3 actor, $40-byte slot",
+      "offset": "+$11",
+      "size": 1,
+      "refs": [
+        "07C311",
+        "07C365",
+        "07C383",
+        "07C3B8"
+      ],
+      "meaning": "Current flags copied to the linked effect and selectively cleared by hit response."
+    },
+    {
+      "base": "Type 3 actor, $40-byte slot",
+      "offset": "+$1A",
+      "size": 2,
+      "refs": [
+        "07C33D",
+        "07C3A0",
+        "02D715"
+      ],
+      "meaning": "Signed 8.8 horizontal velocity starts at three pixels, then two or zero."
+    },
+    {
+      "base": "Type 3 actor, $40-byte slot",
+      "offset": "+$1C",
+      "size": 2,
+      "refs": [
+        "07C3D7",
+        "07C3DB",
+        "02D707"
+      ],
+      "meaning": "Signed native vertical speed. Positive means up."
+    },
+    {
+      "base": "Type 3 actor, $40-byte slot",
+      "offset": "+$1E",
+      "size": 2,
+      "refs": [
+        "07C342",
+        "02D6FC"
+      ],
+      "meaning": "The initial word $0040 supplies vertical acceleration 64 and zero horizontal acceleration."
+    },
+    {
+      "base": "Type 3 actor, $40-byte slot",
+      "offset": "+$20",
+      "size": 2,
+      "refs": [
+        "07C326"
+      ],
+      "meaning": "Bank-$06 descriptor pair at $C08B."
+    },
+    {
+      "base": "Type 3 actor, $40-byte slot",
+      "offset": "+$27",
+      "size": 1,
+      "refs": [
+        "07C3AA"
+      ],
+      "meaning": "HP refreshed to $7F before the horizontal weapon scan."
+    },
+    {
+      "base": "Type 3 actor, $40-byte slot",
+      "offset": "+$2B",
+      "size": 1,
+      "refs": [
+        "07C3E7"
+      ],
+      "meaning": "Terrain mask. Bit 2 requests retirement and a fragment sequence."
+    },
+    {
+      "base": "Effect $13, $20-byte slot",
+      "offset": "+$01",
+      "size": 1,
+      "refs": [
+        "02F5E2",
+        "02F5FB",
+        "02F64F",
+        "02F652"
+      ],
+      "meaning": "Mode offset 0, 2, 4 or 6."
+    },
+    {
+      "base": "Effect $13, $20-byte slot",
+      "offset": "+$02",
+      "size": 1,
+      "refs": [
+        "02F61C"
+      ],
+      "meaning": "Follow until the owner's falling action is detected. Nonzero selects detached motion."
+    },
+    {
+      "base": "Effect $13, $20-byte slot",
+      "offset": "+$05",
+      "size": 2,
+      "refs": [
+        "02F60C"
+      ],
+      "meaning": "Copy the current parent integer X while attached."
+    },
+    {
+      "base": "Effect $13, $20-byte slot",
+      "offset": "+$08",
+      "size": 2,
+      "refs": [
+        "02F611"
+      ],
+      "meaning": "Copy integer Y until the transition, then integrate independently."
+    },
+    {
+      "base": "Effect $13, $20-byte slot",
+      "offset": "+$0C",
+      "size": 2,
+      "refs": [
+        "07C37C",
+        "02F607",
+        "02F636"
+      ],
+      "meaning": "Parent direct-page address, unrelated to camera marker pointers in other objects."
+    },
+    {
+      "base": "Effect $13, $20-byte slot",
+      "offset": "+$0E",
+      "size": 1,
+      "refs": [
+        "02F645"
+      ],
+      "meaning": "The last submission status is tested before the next submission on detached updates."
+    },
+    {
+      "base": "Effect $13, $20-byte slot",
+      "offset": "+$1C",
+      "size": 2,
+      "refs": [
+        "02F623"
+      ],
+      "meaning": "Detached Y speed +$0400 means four pixels upward."
+    },
+    {
+      "base": "Data bank $06",
+      "offset": "$C08B",
+      "size": 10,
+      "refs": [
+        "07C323",
+        "07C326"
+      ],
+      "meaning": "Two five-byte records. Contact half-extents 16 by 36 and terrain half-extents 58 by 41. Both centers are zero. Last terrain byte 5."
+    },
+    {
+      "base": "Data bank $06",
+      "offset": "$E2FC",
+      "size": 5,
+      "refs": [
+        "07C30D"
+      ],
+      "meaning": "Row $E28E plus five times 22. The initializer reads set $27, lookup index $1F, damage 1, HP 5 and receiver 3."
+    }
+  ],
+  "pointers": [
+    {
+      "at": "80FA5D",
+      "target": "80FB7A",
+      "width": 2,
+      "use": "80DD24",
+      "meaning": "Type 3 selector $17, word displacement $2E.",
+      "bank": "80"
+    },
+    {
+      "at": "80F54D",
+      "target": "80F60E",
+      "width": 2,
+      "use": "80DB1B",
+      "meaning": "Type 1 selector $13, word displacement $26.",
+      "bank": "80"
+    },
+    {
+      "at": "04957A",
+      "target": "049633",
+      "width": 2,
+      "use": "04956D",
+      "meaning": "Player substate $0A. Allocate and retain the actor.",
+      "bank": "04"
+    },
+    {
+      "at": "04957C",
+      "target": "04964E",
+      "width": 2,
+      "use": "04956D",
+      "meaning": "Player substate $0C. Wait for the recorded X threshold.",
+      "bank": "04"
+    },
+    {
+      "at": "049580",
+      "target": "049699",
+      "width": 2,
+      "use": "04956D",
+      "meaning": "Player substate $10. Follow and test the script sign.",
+      "bank": "04"
+    },
+    {
+      "at": "049582",
+      "target": "0496A7",
+      "width": 2,
+      "use": "04956D",
+      "meaning": "Player substate $12. Follow and count down.",
+      "bank": "04"
+    },
+    {
+      "at": "07C301",
+      "target": "07C30D",
+      "width": 2,
+      "use": "07C2FE",
+      "meaning": "Offset $00. Initialize.",
+      "bank": "07"
+    },
+    {
+      "at": "07C303",
+      "target": "07C381",
+      "width": 2,
+      "use": "07C2FE",
+      "meaning": "Offset $02. Run the movement handler.",
+      "bank": "07"
+    },
+    {
+      "at": "07C305",
+      "target": "07C434",
+      "width": 2,
+      "use": "07C2FE",
+      "meaning": "Offset $04. Retire.",
+      "bank": "07"
+    },
+    {
+      "at": "07C307",
+      "target": "07C381",
+      "width": 2,
+      "use": "07C2FE",
+      "meaning": "Offset $06. Alias of active motion.",
+      "bank": "07"
+    },
+    {
+      "at": "07C309",
+      "target": "07C381",
+      "width": 2,
+      "use": "07C2FE",
+      "meaning": "Offset $08. Alias of active motion.",
+      "bank": "07"
+    },
+    {
+      "at": "07C30B",
+      "target": "07C381",
+      "width": 2,
+      "use": "07C2FE",
+      "meaning": "Offset $0A. Alias of active motion.",
+      "bank": "07"
+    },
+    {
+      "at": "07C38A",
+      "target": "07C38E",
+      "width": 2,
+      "use": "07C387",
+      "meaning": "Offset $00. Horizontal motion.",
+      "bank": "07"
+    },
+    {
+      "at": "07C38C",
+      "target": "07C3D2",
+      "width": 2,
+      "use": "07C387",
+      "meaning": "Offset $02. Falling motion.",
+      "bank": "07"
+    },
+    {
+      "at": "02F5E7",
+      "target": "02F5EF",
+      "width": 2,
+      "use": "02F5E4",
+      "meaning": "Offset $00. Initialize.",
+      "bank": "02"
+    },
+    {
+      "at": "02F5E9",
+      "target": "02F5FE",
+      "width": 2,
+      "use": "02F5E4",
+      "meaning": "Offset $02. Attached or detached update.",
+      "bank": "02"
+    },
+    {
+      "at": "02F5EB",
+      "target": "02F652",
+      "width": 2,
+      "use": "02F5E4",
+      "meaning": "Offset $04. Delay release.",
+      "bank": "02"
+    },
+    {
+      "at": "02F5ED",
+      "target": "02F657",
+      "width": 2,
+      "use": "02F5E4",
+      "meaning": "Offset $06. Free the record.",
+      "bank": "02"
+    },
+    {
+      "at": "07C324",
+      "target": "06C08B",
+      "width": 2,
+      "use": "07C323",
+      "meaning": "Immediate descriptor offset $C08B, resolved under ordinary DBR $06.",
+      "bank": "06"
+    },
+    {
+      "at": "049634",
+      "target": "02D8A7",
+      "width": 3,
+      "use": "049633",
+      "meaning": "The allocator scans fifteen records from $0D18 in $40-byte steps. It returns byte A and word X."
+    },
+    {
+      "at": "04964B",
+      "target": "0497C6",
+      "width": 2,
+      "use": "04964A",
+      "meaning": "Continue the common scripted-player update.",
+      "bank": "04"
+    },
+    {
+      "at": "80FB7B",
+      "target": "07C2FC",
+      "width": 3,
+      "use": "80FB7A",
+      "meaning": "Call the dynamically created actor."
+    },
+    {
+      "at": "07C30E",
+      "target": "02E15C",
+      "width": 3,
+      "use": "07C30D",
+      "meaning": "ID minus one times five selects $06:E2FC in the shared initializer. Return with byte A and indices."
+    },
+    {
+      "at": "07C31E",
+      "target": "04B967",
+      "width": 3,
+      "use": "07C31D",
+      "meaning": "Select the initial script."
+    },
+    {
+      "at": "07C347",
+      "target": "02D859",
+      "width": 3,
+      "use": "07C346",
+      "meaning": "The small-effect pool has forty $20-byte slots from $1818. Return with word X."
+    },
+    {
+      "at": "07C351",
+      "target": "07C35A",
+      "width": 2,
+      "use": "07C350",
+      "meaning": "Link the child to the current D register.",
+      "bank": "07"
+    },
+    {
+      "at": "07C3A5",
+      "target": "02D7F3",
+      "width": 3,
+      "use": "07C3A4",
+      "meaning": "Integrate only X, even after repositioning."
+    },
+    {
+      "at": "07C3AD",
+      "target": "04CB74",
+      "width": 3,
+      "use": "07C3AC",
+      "meaning": "Check the player weapon pool."
+    },
+    {
+      "at": "07C3CF",
+      "target": "02D611",
+      "width": 3,
+      "use": "07C3CE",
+      "meaning": "Submit through the expanded window."
+    },
+    {
+      "at": "07C3E0",
+      "target": "02D6F8",
+      "width": 3,
+      "use": "07C3DF",
+      "meaning": "Subtract acceleration and integrate the updated speed."
+    },
+    {
+      "at": "07C3E4",
+      "target": "04C0F7",
+      "width": 3,
+      "use": "07C3E3",
+      "meaning": "Resolve terrain."
+    },
+    {
+      "at": "07C3FE",
+      "target": "02D9C0",
+      "width": 3,
+      "use": "07C3FD",
+      "meaning": "Request a small fragment. Success returns the requested parameter in byte A and carry clear."
+    },
+    {
+      "at": "07C42B",
+      "target": "04D6FB",
+      "width": 3,
+      "use": "07C42A",
+      "meaning": "Apply the frame gate, random masks and allocation attempt."
+    },
+    {
+      "at": "07C431",
+      "target": "02D611",
+      "width": 3,
+      "use": "07C430",
+      "meaning": "Submit the body after the effect request."
+    },
+    {
+      "at": "07C43C",
+      "target": "02D928",
+      "width": 3,
+      "use": "07C43B",
+      "meaning": "Release without rearming a placement marker."
+    },
+    {
+      "at": "80F60F",
+      "target": "02F5E2",
+      "width": 3,
+      "use": "80F60E",
+      "meaning": "Enter the linked effect controller."
+    },
+    {
+      "at": "02F5F6",
+      "target": "04B967",
+      "width": 3,
+      "use": "02F5F5",
+      "meaning": "Select script zero."
+    },
+    {
+      "at": "02F62D",
+      "target": "04B94A",
+      "width": 3,
+      "use": "02F62C",
+      "meaning": "Advance the script."
+    },
+    {
+      "at": "02F631",
+      "target": "02D636",
+      "width": 3,
+      "use": "02F630",
+      "meaning": "Submit without yet adding the stored vertical velocity."
+    },
+    {
+      "at": "02F63E",
+      "target": "02D812",
+      "width": 3,
+      "use": "02F63D",
+      "meaning": "Integrate Y only."
+    },
+    {
+      "at": "02F642",
+      "target": "04B94A",
+      "width": 3,
+      "use": "02F641",
+      "meaning": "Advance the script before examining past visibility."
+    },
+    {
+      "at": "02F64A",
+      "target": "02D636",
+      "width": 3,
+      "use": "02F649",
+      "meaning": "Otherwise resubmit and refresh visibility."
+    },
+    {
+      "at": "02F658",
+      "target": "02D928",
+      "width": 3,
+      "use": "02F657",
+      "meaning": "Call the generic release routine by tail jump."
+    },
+    {
+      "at": "04D752",
+      "target": "04D6AE",
+      "width": 3,
+      "use": "04D751",
+      "meaning": "Request the shared effect allocation."
+    },
+    {
+      "at": "02D9CE",
+      "target": "02D859",
+      "width": 3,
+      "use": "02D9CD",
+      "meaning": "Search forty entries in the small-effect pool."
+    }
+  ],
+  "gaps": [
+    "The direct player producer and the actor behavior were verified statically. The original name, exact scene that admits action $5A, managed binding, rider synchronization and live timing remain unverified.",
+    "Allocation failure leaves the player pointer unchanged. An earlier record could still occupy the referenced address. The child also reads a raw parent pointer without checking identity, and its creation code does not set +$02. The ordinary attach path assumes a cleared child action.",
+    "All sign-branch inequalities here refer to ordinary stage coordinates. The machine tests the sign of the wrapped subtraction and does not correct signed overflow."
+  ]
+}

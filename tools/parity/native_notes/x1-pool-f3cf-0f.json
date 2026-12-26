@@ -1,0 +1,1101 @@
+{
+  "id": "x1-pool-f3cf-0f",
+  "game": "X1",
+  "title": "Road Attacker fragments, allocation and alternating retirement",
+  "summary": "No type 1 ID $0F appears in the default X1 stage tuples. The Road Attacker controller in the enemy pool allocates these effects on transitions from vehicle phase 2 to 4, 4 to 6 and 6 to 8. It selects a group using the old phase and then advances, while RoadAttackerDebris.Group uses the resulting phase. All three reverse allocation sequences and all 19 nine-byte launch descriptors matched the managed definitions in a static comparison. The alternating display rule also gates retirement.",
+  "sources": [
+    "XSharp.Enemies.X1/Enemies/Functional/RoadAttackerDebris.cs",
+    "XSharp.Enemies.X1/Enemies/Functional/RoadAttacker.cs",
+    "docs/parity/x1-intro/README.md",
+    "EnemyExtractor/RomImage.cs",
+    "XSharp.Tests/RoadAttackerSpawnTests.cs"
+  ],
+  "blocks": [
+    {
+      "at": "80D35B",
+      "count": 19,
+      "m": 8,
+      "x": 8,
+      "role": "Walk normal small-effect slots in address order.",
+      "notes": {
+        "80D35B": "Incoming widths are immaterial. REP selects word A and SEP selects byte registers before dispatch.",
+        "80D360": "D starts at $1928 for the first slot.",
+        "80D365": "A zero status skips the slot.",
+        "80D369": "Clear bit 7 of the prior submission flag before this update.",
+        "80D36D": "Double the local ID to a two-byte directory displacement.",
+        "80D36F": "Call the bank $80 bridge through $F3CF.",
+        "80D375": "Step by $20 bytes with carry cleared.",
+        "80D37B": "Thirty-one records span $1928 through $1CE8."
+      }
+    },
+    {
+      "at": "80D380",
+      "count": 14,
+      "m": 8,
+      "x": 8,
+      "role": "Restricted pass through the same directory.",
+      "notes": {
+        "80D385": "Use the same direct-page bases and stride as the normal loop.",
+        "80D38A": "Skip an empty record.",
+        "80D38C": "Only negative status enters the controller. A newly allocated status 1 follows the presentation-only test.",
+        "80D390": "Clear the previous submission bit before calling the controller.",
+        "80D396": "Index the same word directory at twice the ID.",
+        "80D399": "Go directly to the next slot."
+      }
+    },
+    {
+      "at": "80D39B",
+      "count": 10,
+      "m": 8,
+      "x": 8,
+      "role": "Resubmit without advancing an ordinary slot during the restricted pass.",
+      "notes": {
+        "80D39D": "Skip if the saved bit 7 is clear.",
+        "80D39F": "Call presentation only. This route does not advance a debris trajectory or run its parity check.",
+        "80D3AC": "Visit the next effect record until $1D08."
+      }
+    },
+    {
+      "at": "80D556",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "Locate the parent in the separate enemy pool.",
+      "notes": {
+        "80D556": "Enemy pass uses a different direct page, $0E68 plus $40 times the slot number.",
+        "80D55A": "Double the enemy ID for the $F8F3 word directory."
+      }
+    },
+    {
+      "at": "80F4A2",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Enter the fragment handler.",
+      "notes": {
+        "80F4A2": "Call the bank $81 handler with byte registers. The slot remains in D."
+      }
+    },
+    {
+      "at": "80FA1C",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Enter the Road Attacker controller.",
+      "notes": {
+        "80FA1C": "Vehicle state dispatch is in bank $81."
+      }
+    },
+    {
+      "at": "81D541",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "Read the vehicle phase before any fragment allocation.",
+      "notes": {
+        "81D543": "Merge the saved vehicle flags. The allocator copies these to each child.",
+        "81D547": "The current phase selects a bank $81 handler before the HP gate can increment it."
+      }
+    },
+    {
+      "at": "81D6E1",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "Dispatch the first driving states.",
+      "notes": {
+        "81D6E3": "Some of the driving state tails use the shared zero-HP test.",
+        "81D6E6": "Continue with the player-contact service after the selected handler."
+      }
+    },
+    {
+      "at": "81D6F3",
+      "count": 29,
+      "m": 8,
+      "x": 8,
+      "role": "Link the airborne and landing updates to the first fragment group.",
+      "notes": {
+        "81D6F5": "Skip the initial vehicle gravity setup after the first visit.",
+        "81D6F9": "Set vehicle gravity 48. Fragment gravity is independently initialized to 64.",
+        "81D6FF": "Advance vehicle motion.",
+        "81D703": "Resolve terrain before checking HP.",
+        "81D70E": "Clamp downward speed at -2048 in signed 8.8 units.",
+        "81D71B": "No floor skips the landing writes and proceeds to the shared animation and HP check.",
+        "81D71F": "Select driving substate 2 and reset the entry flag.",
+        "81D725": "Clear vertical speed on landing.",
+        "81D72F": "Notify the linked slot through byte +$37 before testing remaining HP."
+      }
+    },
+    {
+      "at": "81D734",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "One phase 2 path into the shared HP check.",
+      "notes": {
+        "81D734": "Advance vehicle animation.",
+        "81D738": "Check the remaining HP before returning."
+      }
+    },
+    {
+      "at": "81D805",
+      "count": 19,
+      "m": 8,
+      "x": 8,
+      "role": "Inspect the linked slot in phase 4.",
+      "notes": {
+        "81D807": "Run the chosen shell substate.",
+        "81D80F": "Install the first contact pointer.",
+        "81D813": "Run player contact.",
+        "81D81C": "Restore the second descriptor.",
+        "81D822": "Follow the word at vehicle +$33.",
+        "81D829": "A zero byte in linked +$2C runs the shell countdown.",
+        "81D82D": "Otherwise reload the byte timer to $FF.",
+        "81D82F": "Join the HP gate."
+      }
+    },
+    {
+      "at": "81D831",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "Apply the phase 4 timeout.",
+      "notes": {
+        "81D833": "Leave HP unchanged while the countdown remains nonzero.",
+        "81D835": "Expiry clears HP.",
+        "81D837": "Tail-call the shared HP test."
+      }
+    },
+    {
+      "at": "81D992",
+      "count": 10,
+      "m": 8,
+      "x": 8,
+      "role": "Inspect the link again in phase 6.",
+      "notes": {
+        "81D994": "Run the second shell substate.",
+        "81D999": "Read the linked slot pointer.",
+        "81D9A0": "A zero linked flag runs the countdown.",
+        "81D9A4": "A nonzero flag reloads $FF.",
+        "81D9A6": "Join the HP test."
+      }
+    },
+    {
+      "at": "81D9A8",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "Apply the phase 6 timeout.",
+      "notes": {
+        "81D9AA": "Wait until the byte decrements to zero.",
+        "81D9AC": "Clear HP at expiry.",
+        "81D9AE": "Check whether to allocate the last group."
+      }
+    },
+    {
+      "at": "81DA74",
+      "count": 8,
+      "m": 8,
+      "x": 8,
+      "role": "Connect the phase-change flag to carrier notification.",
+      "notes": {
+        "81DA74": "The sign-set vehicle subtype path releases its slot without rearming a placement.",
+        "81DA7A": "A zero saved +$32 bypasses the notification.",
+        "81DA7E": "Read the linked carrier address from vehicle +$0C.",
+        "81DA80": "Increment the carrier byte at +$0E. This is unrelated to the effect submission byte with the same offset."
+      }
+    },
+    {
+      "at": "81DB3A",
+      "count": 13,
+      "m": 8,
+      "x": 8,
+      "role": "Allocate from the old phase and commit the transition afterward.",
+      "notes": {
+        "81DB3E": "Any nonzero low seven HP bits bypass the entire transition.",
+        "81DB42": "Submit the shared command before requesting fragments.",
+        "81DB46": "Use the old phase to choose a list. Exhaustion does not cancel the transition.",
+        "81DB4B": "Two increments now advance to the next even phase.",
+        "81DB4F": "Reset both local substates.",
+        "81DB53": "Copy the recent hit flag +$31 to +$32. This is also the notification gate read by the vehicle death path at $81:DA78."
+      }
+    },
+    {
+      "at": "81DB56",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "Select one of three fragment groups.",
+      "notes": {
+        "81DB56": "Use vehicle +$01 while it is still 2, 4 or 6.",
+        "81DB5A": "Subtract two with two decrements. The resulting byte offset chooses a bank $81 entry without further scaling."
+      }
+    },
+    {
+      "at": "81DB63",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Request the phase 4 group in descending order.",
+      "notes": {
+        "81DB63": "Start with byte Y equal to 5.",
+        "81DB65": "Allocate one small-effect slot. First call enters with byte indexes, repeated calls with word indexes. REP in the allocator selects words on both paths."
+      }
+    },
+    {
+      "at": "81DB69",
+      "count": 17,
+      "m": 8,
+      "x": 16,
+      "role": "Fill each phase 4 child and repeat.",
+      "notes": {
+        "81DB69": "Stop at the first full-pool failure. Already created fragments remain active.",
+        "81DB6B": "Change a free status to one.",
+        "81DB70": "Install small effect ID $0F.",
+        "81DB73": "Read the piece ordinal at $86:C8F5 plus word Y.",
+        "81DB76": "Store the ordinal in the child parameter.",
+        "81DB7B": "Copy vehicle flags, including facing bit 6.",
+        "81DB80": "Copy the parent placement byte.",
+        "81DB86": "Store the parent direct-page address as a word. No coordinate is copied by this allocator.",
+        "81DB8C": "Repeat while the decremented word Y remains nonnegative.",
+        "81DB8E": "Restore byte indexes after exhaustion or the final piece."
+      }
+    },
+    {
+      "at": "81DB90",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Request the extra effect even after a truncated group.",
+      "notes": {
+        "81DB90": "This call follows both the normal loop exit and pool failure."
+      }
+    },
+    {
+      "at": "81DB95",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Request the phase 6 group in descending order.",
+      "notes": {
+        "81DB95": "Start with byte Y equal to 5.",
+        "81DB97": "Allocate one small-effect slot. First call enters with byte indexes, repeated calls with word indexes. REP in the allocator selects words on both paths."
+      }
+    },
+    {
+      "at": "81DB9B",
+      "count": 17,
+      "m": 8,
+      "x": 16,
+      "role": "Fill each phase 6 child and repeat.",
+      "notes": {
+        "81DB9B": "Stop at the first full-pool failure. Already created fragments remain active.",
+        "81DB9D": "Change a free status to one.",
+        "81DBA2": "Install small effect ID $0F.",
+        "81DBA5": "Read the piece ordinal at $86:C8FB plus word Y.",
+        "81DBA8": "Store the ordinal in the child parameter.",
+        "81DBAD": "Copy vehicle flags, including facing bit 6.",
+        "81DBB2": "Copy the parent placement byte.",
+        "81DBB8": "Store the parent direct-page address as a word. No coordinate is copied by this allocator.",
+        "81DBBE": "Repeat while the decremented word Y remains nonnegative.",
+        "81DBC0": "Restore byte indexes after exhaustion or the final piece."
+      }
+    },
+    {
+      "at": "81DBC2",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Request the extra effect even after a truncated group.",
+      "notes": {
+        "81DBC2": "This call follows both the normal loop exit and pool failure."
+      }
+    },
+    {
+      "at": "81DBC7",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Request the phase 8 group in descending order.",
+      "notes": {
+        "81DBC7": "Start with byte Y equal to 11.",
+        "81DBC9": "Allocate one small-effect slot. First call enters with byte indexes, repeated calls with word indexes. REP in the allocator selects words on both paths."
+      }
+    },
+    {
+      "at": "81DBCD",
+      "count": 17,
+      "m": 8,
+      "x": 16,
+      "role": "Fill each phase 8 child and repeat.",
+      "notes": {
+        "81DBCD": "Stop at the first full-pool failure. Already created fragments remain active.",
+        "81DBCF": "Change a free status to one.",
+        "81DBD4": "Install small effect ID $0F.",
+        "81DBD7": "Read the piece ordinal at $86:C901 plus word Y.",
+        "81DBDA": "Store the ordinal in the child parameter.",
+        "81DBDF": "Copy vehicle flags, including facing bit 6.",
+        "81DBE4": "Copy the parent placement byte.",
+        "81DBEA": "Store the parent direct-page address as a word. No coordinate is copied by this allocator.",
+        "81DBF0": "Repeat while the decremented word Y remains nonnegative.",
+        "81DBF2": "Restore byte indexes after exhaustion or the final piece."
+      }
+    },
+    {
+      "at": "81DBF4",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Finish the twelve-piece group.",
+      "notes": {
+        "81DBF4": "The last group has no extra call at this exit."
+      }
+    },
+    {
+      "at": "81F35E",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Separate initialization from continuing flight.",
+      "notes": {
+        "81F360": "Only phase zero reads the parent and launch table.",
+        "81F362": "Any nonzero phase jumps directly to movement."
+      }
+    },
+    {
+      "at": "81F365",
+      "count": 31,
+      "m": 8,
+      "x": 8,
+      "role": "Index the nine-byte descriptor and mirror horizontal components when facing right.",
+      "notes": {
+        "81F365": "Mark initialized before consuming the parent pointer.",
+        "81F36D": "Three left shifts followed by adding the original ordinal produce 9 times the piece number in byte A.",
+        "81F36F": "Transfer into byte Y before widening indexes. The highest referenced ordinal is 18, so the displacement 162 fits.",
+        "81F372": "Load the saved 16-bit vehicle address.",
+        "81F376": "Read bit 6 of the flags copied at allocation.",
+        "81F37A": "REP widened A without changing Z. Clear bit 6 uses the unmirrored path.",
+        "81F37C": "Read X displacement from descriptor +1 in DB=$86.",
+        "81F387": "Subtract that displacement from parent integer X.",
+        "81F390": "Add Y displacement unchanged to parent integer Y.",
+        "81F399": "Negate the horizontal speed word.",
+        "81F39E": "Keep the upward speed unchanged.",
+        "81F3A0": "Join the common animation initialization."
+      }
+    },
+    {
+      "at": "81F3A2",
+      "count": 12,
+      "m": 16,
+      "x": 16,
+      "role": "Use the signed launch values directly for left-facing vehicles.",
+      "notes": {
+        "81F3A9": "Add the signed X offset to the current parent X.",
+        "81F3B2": "Add the signed Y offset to current parent Y.",
+        "81F3B7": "Copy horizontal velocity.",
+        "81F3BC": "Copy upward velocity. Neither orientation copies the parent fractional bytes."
+      }
+    },
+    {
+      "at": "81F3BE",
+      "count": 9,
+      "m": 16,
+      "x": 16,
+      "role": "Initialize common motion and animation without submission.",
+      "notes": {
+        "81F3BE": "Narrow both indexes and A. The byte displacement in Y still addresses the descriptor.",
+        "81F3C2": "Set the local assembly selector to $1F.",
+        "81F3C6": "Load gravity 64 in units of 1/256 pixel per update squared.",
+        "81F3C8": "Clear the horizontal acceleration byte.",
+        "81F3CA": "Select presentation group zero.",
+        "81F3CC": "Read the animation selector at descriptor +0.",
+        "81F3CF": "Tail-call initialization. No motion, presentation or lifetime test occurs in this dispatch."
+      }
+    },
+    {
+      "at": "81F3D3",
+      "count": 10,
+      "m": 8,
+      "x": 8,
+      "role": "Advance every active dispatch and test visibility on alternating ticks.",
+      "notes": {
+        "81F3D3": "Subtract gravity from upward speed before translating X and Y.",
+        "81F3D7": "Advance the animation even on parity-skipped updates.",
+        "81F3DE": "XOR simulation clock with the piece ordinal. The subsequent shift puts bit 0 in carry.",
+        "81F3E1": "Equal parity skips both presentation and retirement.",
+        "81F3E3": "Different parity calls the current-scroll presentation helper.",
+        "81F3E9": "A nonzero result in +$0E retains the effect.",
+        "81F3EB": "Zero releases this slot without treating the vehicle pointer as a placement link."
+      }
+    },
+    {
+      "at": "81F3EF",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Return after a skipped or successful submission.",
+      "notes": {
+        "81F3EF": "The slot remains active until a later failed submission."
+      }
+    },
+    {
+      "at": "8280B4",
+      "count": 18,
+      "m": 8,
+      "x": 8,
+      "role": "Test the viewport only on eligible parity.",
+      "notes": {
+        "8280C3": "Unsigned X minus camera left plus 32 must be below 320.",
+        "8280D2": "Unsigned Y minus camera top plus 16 must be below 256. Both pass only within [-32,288) by [-16,240) camera-relative pixels.",
+        "8280D6": "Clear submission status on failure. The caller then removes this fragment."
+      }
+    },
+    {
+      "at": "8280D9",
+      "count": 8,
+      "m": 16,
+      "x": 8,
+      "role": "Submit a visible effect.",
+      "notes": {
+        "8280DD": "Write $81 before the presentation dispatch.",
+        "8280E3": "A nonnegative +$12 supplies the presentation offset. The debris initializer set zero.",
+        "8280E7": "Jump into the shared presentation code, outside the local motion review."
+      }
+    },
+    {
+      "at": "8281E8",
+      "count": 10,
+      "m": 8,
+      "x": 8,
+      "role": "Update the signed upward velocity before translation.",
+      "notes": {
+        "8281EE": "Read only the gravity byte.",
+        "8281F7": "The subtract and negation yield old upward velocity minus gravity.",
+        "8281F9": "The common integrator adds signed +$1A to the 24-bit X coordinate and subtracts +$1C from Y, then restores flags."
+      }
+    },
+    {
+      "at": "8282D3",
+      "count": 13,
+      "m": 8,
+      "x": 8,
+      "role": "Find the first available small-effect record.",
+      "notes": {
+        "8282D3": "Force 16-bit registers without modifying the ordinal in Y.",
+        "8282DB": "A zero header word reaches the shared success exit.",
+        "8282DF": "Advance by 32 bytes.",
+        "8282E6": "Test the last slot at $1CE8 before reaching $1D08.",
+        "8282EA": "Return nonzero with word X on exhaustion."
+      }
+    },
+    {
+      "at": "82833B",
+      "count": 2,
+      "m": 16,
+      "x": 16,
+      "role": "Report a vacant slot.",
+      "notes": {
+        "82833B": "Set byte A and the Z flag, retaining the word address in X and the list index in Y."
+      }
+    }
+  ],
+  "fields": [
+    {
+      "base": "Small effect, 32-byte slot",
+      "offset": "+$00",
+      "size": 1,
+      "meaning": "Status 1 is set on creation. The restricted pass tests the sign bit before deciding whether to run the controller.",
+      "refs": [
+        "81DB6B",
+        "81DB9D",
+        "81DBCF",
+        "80D363",
+        "80D388",
+        "80D38C"
+      ]
+    },
+    {
+      "base": "Small effect, 32-byte slot",
+      "offset": "+$01",
+      "size": 1,
+      "meaning": "Zero initializes. The first dispatch increments the phase and every nonzero phase runs motion.",
+      "refs": [
+        "81F35E",
+        "81F360",
+        "81F365"
+      ]
+    },
+    {
+      "base": "Small effect, 32-byte slot",
+      "offset": "+$04",
+      "size": 3,
+      "meaning": "World X with low fractional byte and integer word at +5. Initialization writes only that word.",
+      "refs": [
+        "81F387",
+        "81F3A9",
+        "81F3D3"
+      ]
+    },
+    {
+      "base": "Small effect, 32-byte slot",
+      "offset": "+$07",
+      "size": 3,
+      "meaning": "World Y with low fractional byte and integer word at +8. The vertical offset does not mirror.",
+      "refs": [
+        "81F390",
+        "81F3B2",
+        "81F3D3"
+      ]
+    },
+    {
+      "base": "Small effect, 32-byte slot",
+      "offset": "+$0A",
+      "size": 1,
+      "meaning": "Small-effect directory ID $0F, independent of ID values in other slot families.",
+      "refs": [
+        "81DB70",
+        "81DBA2",
+        "81DBD4",
+        "80D36B",
+        "80D392"
+      ]
+    },
+    {
+      "base": "Small effect, 32-byte slot",
+      "offset": "+$0B",
+      "size": 1,
+      "meaning": "Piece ordinal, used for both the nine-byte descriptor and tick parity. All three emitted lists use values in 0 through 18.",
+      "refs": [
+        "81DB76",
+        "81DBA8",
+        "81DBDA",
+        "81F367",
+        "81F36D",
+        "81F3DE"
+      ]
+    },
+    {
+      "base": "Small effect, 32-byte slot",
+      "offset": "+$0C",
+      "size": 2,
+      "meaning": "Parent direct-page address in low WRAM. Consulted only on initialization, without checking slot identity again.",
+      "refs": [
+        "81DB86",
+        "81DBB8",
+        "81DBEA",
+        "81F372"
+      ]
+    },
+    {
+      "base": "Small effect, 32-byte slot",
+      "offset": "+$0E",
+      "size": 1,
+      "meaning": "Presentation flag. A parity skip bypasses both visibility and retirement. The next eligible submitted update decides the lifetime.",
+      "refs": [
+        "80D369",
+        "8280D6",
+        "8280DD",
+        "81F3E7",
+        "81F3E9"
+      ]
+    },
+    {
+      "base": "Small effect, 32-byte slot",
+      "offset": "+$11",
+      "size": 1,
+      "meaning": "Vehicle flags copied on allocation. Bit 6 negates the X displacement and velocity for the mirrored launch.",
+      "refs": [
+        "81DB7B",
+        "81DBAD",
+        "81DBDF",
+        "81F374",
+        "81F376"
+      ]
+    },
+    {
+      "base": "Small effect, 32-byte slot",
+      "offset": "+$12",
+      "size": 1,
+      "meaning": "Presentation group index, cleared before the first animation setup.",
+      "refs": [
+        "81F3CA",
+        "8280E1"
+      ]
+    },
+    {
+      "base": "Small effect, 32-byte slot",
+      "offset": "+$16",
+      "size": 1,
+      "meaning": "Local animation family selector $1F. The per-piece selection is passed separately in A.",
+      "refs": [
+        "81F3C2",
+        "81F3CC",
+        "81F3CF"
+      ]
+    },
+    {
+      "base": "Small effect, 32-byte slot",
+      "offset": "+$18",
+      "size": 1,
+      "meaning": "Placement byte copied from the parent.",
+      "refs": [
+        "81DB80",
+        "81DBB2",
+        "81DBE4"
+      ]
+    },
+    {
+      "base": "Small effect, 32-byte slot",
+      "offset": "+$1A",
+      "size": 2,
+      "meaning": "Signed X speed in units of 1/256 pixel per update.",
+      "refs": [
+        "81F399",
+        "81F3B7",
+        "81F3D3"
+      ]
+    },
+    {
+      "base": "Small effect, 32-byte slot",
+      "offset": "+$1C",
+      "size": 2,
+      "meaning": "Signed upward speed in 1/256 pixel units. Positive values move toward smaller Y.",
+      "refs": [
+        "81F39E",
+        "81F3BC",
+        "8281F1",
+        "8281F7"
+      ]
+    },
+    {
+      "base": "Small effect, 32-byte slot",
+      "offset": "+$1E",
+      "size": 1,
+      "meaning": "Gravity of 64 in 1/256 pixel units, applied before position integration.",
+      "refs": [
+        "81F3C6",
+        "8281EC",
+        "8281EE"
+      ]
+    },
+    {
+      "base": "Road Attacker, 64-byte enemy slot",
+      "offset": "+$01",
+      "size": 1,
+      "meaning": "Incoming phase used for group selection. Only afterward is it incremented twice and the subordinate state reset.",
+      "refs": [
+        "81D545",
+        "81DB49",
+        "81DB4B",
+        "81DB56"
+      ]
+    },
+    {
+      "base": "Road Attacker, 64-byte enemy slot",
+      "offset": "+$27",
+      "size": 1,
+      "meaning": "Lower seven bits hold remaining HP. A nonzero result suppresses groups even if bit 7 is set.",
+      "refs": [
+        "81DB3A",
+        "81DB3C",
+        "81DB3E",
+        "81D835",
+        "81D9AC"
+      ]
+    },
+    {
+      "base": "Road Attacker, 64-byte enemy slot",
+      "offset": "+$31",
+      "size": 1,
+      "meaning": "Last response flag copied at the end of a damage transition.",
+      "refs": [
+        "81DB51",
+        "81DB53"
+      ]
+    },
+    {
+      "base": "Road Attacker, 64-byte enemy slot",
+      "offset": "+$32",
+      "size": 1,
+      "meaning": "Saved flag gating the linked retirement callback on the sign-set subtype path.",
+      "refs": [
+        "81DB53",
+        "81DA78",
+        "81DA7A"
+      ]
+    },
+    {
+      "base": "Road Attacker, 64-byte enemy slot",
+      "offset": "+$33",
+      "size": 2,
+      "meaning": "Raw link to a related slot. Nonzero byte at linked +$2C holds the vehicle countdown at $FF.",
+      "refs": [
+        "81D822",
+        "81D824",
+        "81D999",
+        "81D99B"
+      ]
+    },
+    {
+      "base": "Bank $86 ordinal groups",
+      "offset": "$C8F5, $C8FB and $C901",
+      "size": 1,
+      "meaning": "Three groups of 6, 6 and 12 byte ordinals. Y counts backward from 5, 5 and 11 respectively. On a partial allocation the earlier attempts in this reverse ordering survive.",
+      "refs": [
+        "81DB73",
+        "81DBA5",
+        "81DBD7",
+        "81DB8B",
+        "81DBBD",
+        "81DBEF"
+      ]
+    },
+    {
+      "base": "Bank $86 descriptor",
+      "offset": "$DC76 + 9 * ordinal",
+      "size": 1,
+      "meaning": "Leading selector. The 19 referenced records end at $DD20 inclusive. The code does not validate arbitrary larger ordinals.",
+      "refs": [
+        "81F36D",
+        "81F36F",
+        "81F3CC"
+      ]
+    },
+    {
+      "base": "Bank $86 descriptor",
+      "offset": "+$01",
+      "size": 2,
+      "meaning": "Signed integer X displacement from the parent.",
+      "refs": [
+        "81F37C",
+        "81F384",
+        "81F3A2",
+        "81F3A6"
+      ]
+    },
+    {
+      "base": "Bank $86 descriptor",
+      "offset": "+$03",
+      "size": 2,
+      "meaning": "Signed integer Y displacement from the parent.",
+      "refs": [
+        "81F389",
+        "81F38D",
+        "81F3AB",
+        "81F3AF"
+      ]
+    },
+    {
+      "base": "Bank $86 descriptor",
+      "offset": "+$05",
+      "size": 2,
+      "meaning": "Signed fixed-point X velocity before optional negation.",
+      "refs": [
+        "81F392",
+        "81F395",
+        "81F3B4"
+      ]
+    },
+    {
+      "base": "Bank $86 descriptor",
+      "offset": "+$07",
+      "size": 2,
+      "meaning": "Signed fixed-point initial upward velocity.",
+      "refs": [
+        "81F39B",
+        "81F3B9"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$0B9C",
+      "size": 1,
+      "meaning": "The low simulation-clock bit selects the opposite parity of piece ordinal for submission and retirement.",
+      "refs": [
+        "81F3DB",
+        "81F3DE",
+        "81F3E0"
+      ]
+    }
+  ],
+  "pointers": [
+    {
+      "at": "80F3ED",
+      "width": 2,
+      "bank": "80",
+      "target": "80F4A2",
+      "use": "80D36F",
+      "meaning": "Word for small effect $0F, read by both normal and restricted dispatch."
+    },
+    {
+      "at": "80F915",
+      "width": 2,
+      "bank": "80",
+      "target": "80FA1C",
+      "use": "80D55A",
+      "meaning": "Enemy $11 resolves to the vehicle bridge. It is independent of the effect directory."
+    },
+    {
+      "at": "81D5C3",
+      "width": 2,
+      "bank": "81",
+      "target": "81D6E1",
+      "use": "81D547",
+      "meaning": "Old phase 2 routes through the primary driving states."
+    },
+    {
+      "at": "81D5C5",
+      "width": 2,
+      "bank": "81",
+      "target": "81D805",
+      "use": "81D547",
+      "meaning": "Old phase 4 handles the first shell state."
+    },
+    {
+      "at": "81D5C7",
+      "width": 2,
+      "bank": "81",
+      "target": "81D992",
+      "use": "81D547",
+      "meaning": "Old phase 6 handles the second shell state."
+    },
+    {
+      "at": "81DB5D",
+      "width": 2,
+      "bank": "81",
+      "target": "81DB63",
+      "use": "81DB5A",
+      "meaning": "Offset $00 uses six entries before phase 4."
+    },
+    {
+      "at": "81DB5F",
+      "width": 2,
+      "bank": "81",
+      "target": "81DB95",
+      "use": "81DB5A",
+      "meaning": "Offset $02 uses six entries before phase 6."
+    },
+    {
+      "at": "81DB61",
+      "width": 2,
+      "bank": "81",
+      "target": "81DBC7",
+      "use": "81DB5A",
+      "meaning": "Offset $04 uses twelve entries before phase 8."
+    },
+    {
+      "at": "81D6EB",
+      "width": 2,
+      "bank": "81",
+      "target": "81D6F3",
+      "use": "81D6E3",
+      "meaning": "Driving substate zero reaches the same HP gate on airborne and landing updates."
+    },
+    {
+      "at": "80D3A0",
+      "use": "80D39F",
+      "width": 3,
+      "bank": "82",
+      "target": "8280B4",
+      "meaning": "Call presentation only. This route does not advance a debris trajectory or run its parity check."
+    },
+    {
+      "at": "80F4A3",
+      "use": "80F4A2",
+      "width": 3,
+      "bank": "81",
+      "target": "81F35E",
+      "meaning": "Call the bank $81 handler with byte registers. The slot remains in D."
+    },
+    {
+      "at": "80FA1D",
+      "use": "80FA1C",
+      "width": 3,
+      "bank": "81",
+      "target": "81D541",
+      "meaning": "Vehicle state dispatch is in bank $81."
+    },
+    {
+      "at": "81D6E7",
+      "use": "81D6E6",
+      "width": 3,
+      "bank": "84",
+      "target": "849B03",
+      "meaning": "Continue with the player-contact service after the selected handler."
+    },
+    {
+      "at": "81D700",
+      "use": "81D6FF",
+      "width": 3,
+      "bank": "82",
+      "target": "8281E8",
+      "meaning": "Advance vehicle motion."
+    },
+    {
+      "at": "81D704",
+      "use": "81D703",
+      "width": 3,
+      "bank": "84",
+      "target": "8491BE",
+      "meaning": "Resolve terrain before checking HP."
+    },
+    {
+      "at": "81D735",
+      "use": "81D734",
+      "width": 3,
+      "bank": "84",
+      "target": "848EEA",
+      "meaning": "Advance vehicle animation."
+    },
+    {
+      "at": "81D739",
+      "use": "81D738",
+      "width": 2,
+      "bank": "81",
+      "target": "81DB3A",
+      "meaning": "Check the remaining HP before returning."
+    },
+    {
+      "at": "81D814",
+      "use": "81D813",
+      "width": 3,
+      "bank": "84",
+      "target": "849B03",
+      "meaning": "Run player contact."
+    },
+    {
+      "at": "81D838",
+      "use": "81D837",
+      "width": 2,
+      "bank": "81",
+      "target": "81DB3A",
+      "meaning": "Tail-call the shared HP test."
+    },
+    {
+      "at": "81D9AF",
+      "use": "81D9AE",
+      "width": 2,
+      "bank": "81",
+      "target": "81DB3A",
+      "meaning": "Check whether to allocate the last group."
+    },
+    {
+      "at": "81DA75",
+      "use": "81DA74",
+      "width": 3,
+      "bank": "82",
+      "target": "828398",
+      "meaning": "The sign-set vehicle subtype path releases its slot without rearming a placement."
+    },
+    {
+      "at": "81DB43",
+      "use": "81DB42",
+      "width": 3,
+      "bank": "80",
+      "target": "8088A2",
+      "meaning": "Submit the shared command before requesting fragments."
+    },
+    {
+      "at": "81DB47",
+      "use": "81DB46",
+      "width": 2,
+      "bank": "81",
+      "target": "81DB56",
+      "meaning": "Use the old phase to choose a list. Exhaustion does not cancel the transition."
+    },
+    {
+      "at": "81DB66",
+      "use": "81DB65",
+      "width": 3,
+      "bank": "82",
+      "target": "8282D3",
+      "meaning": "Allocate one small-effect slot. First call enters with byte indexes, repeated calls with word indexes. REP in the allocator selects words on both paths."
+    },
+    {
+      "at": "81DB91",
+      "use": "81DB90",
+      "width": 3,
+      "bank": "84",
+      "target": "84A4AB",
+      "meaning": "This call follows both the normal loop exit and pool failure."
+    },
+    {
+      "at": "81DB98",
+      "use": "81DB97",
+      "width": 3,
+      "bank": "82",
+      "target": "8282D3",
+      "meaning": "Allocate one small-effect slot. First call enters with byte indexes, repeated calls with word indexes. REP in the allocator selects words on both paths."
+    },
+    {
+      "at": "81DBC3",
+      "use": "81DBC2",
+      "width": 3,
+      "bank": "84",
+      "target": "84A4AB",
+      "meaning": "This call follows both the normal loop exit and pool failure."
+    },
+    {
+      "at": "81DBCA",
+      "use": "81DBC9",
+      "width": 3,
+      "bank": "82",
+      "target": "8282D3",
+      "meaning": "Allocate one small-effect slot. First call enters with byte indexes, repeated calls with word indexes. REP in the allocator selects words on both paths."
+    },
+    {
+      "at": "81F363",
+      "use": "81F362",
+      "width": 2,
+      "bank": "81",
+      "target": "81F3D3",
+      "meaning": "Any nonzero phase jumps directly to movement."
+    },
+    {
+      "at": "81F3D0",
+      "use": "81F3CF",
+      "width": 3,
+      "bank": "84",
+      "target": "848F07",
+      "meaning": "Tail-call initialization. No motion, presentation or lifetime test occurs in this dispatch."
+    },
+    {
+      "at": "81F3D4",
+      "use": "81F3D3",
+      "width": 3,
+      "bank": "82",
+      "target": "8281E8",
+      "meaning": "Subtract gravity from upward speed before translating X and Y."
+    },
+    {
+      "at": "81F3D8",
+      "use": "81F3D7",
+      "width": 3,
+      "bank": "84",
+      "target": "848EEA",
+      "meaning": "Advance the animation even on parity-skipped updates."
+    },
+    {
+      "at": "81F3E4",
+      "use": "81F3E3",
+      "width": 3,
+      "bank": "82",
+      "target": "8280B4",
+      "meaning": "Different parity calls the current-scroll presentation helper."
+    },
+    {
+      "at": "81F3EC",
+      "use": "81F3EB",
+      "width": 3,
+      "bank": "82",
+      "target": "828398",
+      "meaning": "Zero releases this slot without treating the vehicle pointer as a placement link."
+    }
+  ],
+  "gaps": [
+    "Static X1 USA 1.0 SHA-1 449A00631208FBCC8D58209E66D0D488674B7FB1. The project references $81:F36E for a different revision. The verified directory in this image leads to $81:F35E. No emulator execution or movie comparison was performed.",
+    "Neither allocator nor effect initialization explicitly resets fractional offsets +$04 and +$07 in the listed paths. RoadAttackerDebris.Launch starts from a floored origin. The history of reused slot bytes, engine pool retention and actual fractional values at dispatch were not reproduced here.",
+    "Other ID $0F writes use distinct pools. For example $81:FB26 follows the $82:82B9 allocator at $1628 with stride $30. This is not evidence of another $F3CF producer. The vehicle paths are confirmed producers without a claim that every possible indirect producer has been found.",
+    "Only the vehicle branches needed to establish group provenance, the phase change and linked retirement are traced. Separate driving, shell, hit-stun and rendering procedures are not fully mapped here."
+  ]
+}

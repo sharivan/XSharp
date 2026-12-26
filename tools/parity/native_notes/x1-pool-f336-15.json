@@ -1,0 +1,870 @@
+{
+  "id": "x1-pool-f336-15",
+  "game": "X1",
+  "title": "Stage 09 auxiliary door and its separate opening signal",
+  "summary": "X1 USA 1.0, SHA-1 449A00631208FBCC8D58209E66D0D488674B7FB1. The stage 09 stream at $85:9CE8 places type 0 ID $15 at $85:9E2C, index 42, parameter $0A, X 2296, Y 1431. It shares the origin and parameter of ID $07 immediately before it. The handlers are distinct. ID $15 waits on $1F3F, reveals six maps, waits for the animation end, holds for 64 eligible dispatches, closes, restores six maps and bypasses its normal visibility tail. An independent type 1 ID $41 in the same stage can set $1F3F in state $0A. That writer is gated by its timer and bit 7 of $1F2C. The waiting door neither consumes nor clears the signal.",
+  "sources": [
+    "docs/levels/native-boss-doors.md",
+    "docs/parity/native-code/x1/x1-boss-door.md",
+    "docs/levels/x1-09-event-writer.md",
+    "MegaEDXCore/MegaEDX/MMXCore.cs",
+    "MegaEDXCore/MegaEDX/BossDoorMaps.cs",
+    "ROMExporter/MegaEDX/MMXCoreLoader.cs",
+    "XSharp.LevelSandbox/Assets/Levels/X1/09.xlevel"
+  ],
+  "blocks": [
+    {
+      "at": "80D2F4",
+      "m": 8,
+      "x": 8,
+      "role": "Ordinary type 0 sweep.",
+      "notes": {
+        "80D2F6": "First item record is $1628.",
+        "80D2F9": "Make the record the actor direct page.",
+        "80D2FA": "Select byte registers before dispatch.",
+        "80D2FE": "Skip an inactive record.",
+        "80D300": "Call the position-saving item dispatcher.",
+        "80D306": "A nonzero hold byte transfers to the restricted sweep continuation.",
+        "80D30B": "Advance by $30 bytes.",
+        "80D311": "Stop below $1928 exclusive, giving sixteen slots."
+      },
+      "count": 16
+    },
+    {
+      "at": "80D316",
+      "m": 8,
+      "x": 8,
+      "role": "Restricted pass dispatches negative status bytes.",
+      "notes": {
+        "80D31C": "Again use byte registers.",
+        "80D320": "Skip inactive records.",
+        "80D322": "Positive status bypasses handler dispatch.",
+        "80D324": "Negative status dispatches without saving the position again.",
+        "80D327": "Recheck the hold byte."
+      },
+      "count": 9
+    },
+    {
+      "at": "80D329",
+      "m": 8,
+      "x": 8,
+      "role": "Conditional visibility maintenance and sweep selection.",
+      "notes": {
+        "80D32B": "Skip visibility work if bit 7 is clear.",
+        "80D32D": "Only the common visibility helper runs here.",
+        "80D334": "Zero switches back to the ordinary continuation.",
+        "80D339": "Use the same 48-byte stride.",
+        "80D33F": "Continue while below $1928."
+      },
+      "count": 12
+    },
+    {
+      "at": "80D344",
+      "m": 8,
+      "x": 8,
+      "role": "Index the item table by twice the ID.",
+      "notes": {
+        "80D348": "Save previous integer X.",
+        "80D34C": "Save previous integer Y.",
+        "80D352": "Clear bit 7 of the visibility byte.",
+        "80D354": "Item-local selector $15.",
+        "80D358": "Use offset $2A in the bank $80 directory at $F336."
+      },
+      "count": 12
+    },
+    {
+      "at": "80F3C5",
+      "m": 8,
+      "x": 8,
+      "role": "Assigned type 0 bridge.",
+      "notes": {
+        "80F3C5": "Long call to the five-state auxiliary door.",
+        "80F3C9": "Return to the item sweep after the long return."
+      },
+      "count": 2
+    },
+    {
+      "at": "81EBA8",
+      "m": 8,
+      "x": 8,
+      "role": "The state subroutine normally returns to a visibility tail.",
+      "notes": {
+        "81EBA8": "Read an even byte offset without scaling.",
+        "81EBAA": "Call a program-bank target, stacking a two-byte return address.",
+        "81EBAD": "Normal returns reach this common visibility tail. Closing completion discards that return instead."
+      },
+      "count": 3
+    },
+    {
+      "at": "81EBBB",
+      "m": 8,
+      "x": 8,
+      "role": "Initialize local state in byte mode.",
+      "notes": {
+        "81EBBD": "Set local selector $1B.",
+        "81EBC3": "Copy the runtime byte from bank $7F.",
+        "81EBCB": "Copy the other byte with bit 5 forced.",
+        "81EBCF": "Set +$12 to four.",
+        "81EBD3": "Select the signal wait.",
+        "81EBD7": "Load the entire 64-tick hold now. The wait and opening do not decrement it.",
+        "81EBDB": "Initialize sequence zero. The service restores its caller widths."
+      },
+      "count": 15
+    },
+    {
+      "at": "81EBDF",
+      "m": 8,
+      "x": 8,
+      "role": "Save the original X anchor.",
+      "notes": {
+        "81EBE3": "Copy integer X into a word reused by both map writers. This controller does not integrate it as velocity.",
+        "81EBE5": "Restore byte A."
+      },
+      "count": 5
+    },
+    {
+      "at": "81EBE8",
+      "m": 8,
+      "x": 8,
+      "role": "Start on any nonzero signal.",
+      "notes": {
+        "81EBEB": "Zero waits, leaving the countdown intact.",
+        "81EBEF": "Select opening before the first animation step.",
+        "81EBF1": "Reveal all six maps immediately. No player contact test is made here."
+      },
+      "count": 6
+    },
+    {
+      "at": "81EBF5",
+      "m": 8,
+      "x": 8,
+      "role": "Advance the opening sequence.",
+      "notes": {
+        "81EBF5": "Advance the shared sequence clock.",
+        "81EBFB": "Only a fresh-frame bit runs the conditional command test.",
+        "81EBFF": "Consume bit 7 of +$17.",
+        "81EC05": "A zero low-seven-bit frame flag skips the command."
+      },
+      "count": 8
+    },
+    {
+      "at": "81EC09",
+      "m": 8,
+      "x": 8,
+      "role": "Check the end bit independently of the command.",
+      "notes": {
+        "81EC09": "Issue the conditional command and preserve caller widths.",
+        "81EC0D": "Reload the original byte, including bit 7.",
+        "81EC0F": "A negative byte ends the opening.",
+        "81EC11": "Otherwise return to the visibility tail."
+      },
+      "count": 4
+    },
+    {
+      "at": "81EC12",
+      "m": 8,
+      "x": 8,
+      "role": "Enter the timed hold.",
+      "notes": {
+        "81EC14": "Phase six starts on the next dispatch. The initial count remains $40."
+      },
+      "count": 3
+    },
+    {
+      "at": "81EC17",
+      "m": 8,
+      "x": 8,
+      "role": "Pre-decrement the hold.",
+      "notes": {
+        "81EC17": "Subtract one each time this phase actually runs.",
+        "81EC19": "The first 63 decrements branch to sequence-one initialization.",
+        "81EC1D": "Only the zero result selects phase eight."
+      },
+      "count": 4
+    },
+    {
+      "at": "81EC21",
+      "m": 8,
+      "x": 8,
+      "role": "Signal closing after the 64th countdown dispatch.",
+      "notes": {
+        "81EC21": "Send the control command once. No closing animation advance occurs on this update."
+      },
+      "count": 2
+    },
+    {
+      "at": "81EC26",
+      "m": 8,
+      "x": 8,
+      "role": "Restart the closing sequence during each nonterminal hold tick.",
+      "notes": {
+        "81EC28": "Initialize sequence one each time. This is a reset call, not the frame-advance service."
+      },
+      "count": 3
+    },
+    {
+      "at": "81EC2D",
+      "m": 8,
+      "x": 8,
+      "role": "Advance closure until its end marker.",
+      "notes": {
+        "81EC2D": "Advance the sequence selected during the hold.",
+        "81EC33": "Bit 7 of +$0F selects restoration.",
+        "81EC35": "Return to the ordinary path while waiting."
+      },
+      "count": 4
+    },
+    {
+      "at": "81EC36",
+      "m": 8,
+      "x": 8,
+      "role": "Restore maps and retire without a visibility update.",
+      "notes": {
+        "81EC36": "Use the stage-indexed closed map table.",
+        "81EC39": "Clear the slot via the common release entry. It returns with byte A.",
+        "81EC3D": "Discard the low byte of the state JSR return address.",
+        "81EC3E": "Discard its high byte.",
+        "81EC3F": "Return directly to the bridge at $80:F3C9, skipping $81:EBAD."
+      },
+      "count": 5
+    },
+    {
+      "at": "81E8CB",
+      "m": 8,
+      "x": 8,
+      "role": "Compute the opening record address and first sample.",
+      "notes": {
+        "81E8CF": "Mask the placement parameter to seven bits.",
+        "81E8D4": "Save four times the selector.",
+        "81E8D8": "Add that to eight times the selector, making a twelve-byte stride. The shifts of a seven-bit input leave carry clear.",
+        "81E8DC": "Base $D913 plus $78 selects $D98B for the placed parameter.",
+        "81E8DF": "Save this in-bank address in +$27.",
+        "81E8E1": "Read the first map word.",
+        "81E8E3": "Pass the selected map in absolute scratch.",
+        "81E8E8": "Use the saved anchor X.",
+        "81E8F1": "First Y sample is event Y minus sixteen."
+      },
+      "count": 19
+    },
+    {
+      "at": "81E8F4",
+      "m": 16,
+      "x": 8,
+      "role": "Opening visits three vertical samples per column.",
+      "notes": {
+        "81E8F4": "First write at (2296,1415). The shared map routine restores the incoming widths.",
+        "81E8F8": "Request the associated transfer.",
+        "81E8FE": "Two byte increments of the pointer value advance by one map word.",
+        "81E900": "Read left middle.",
+        "81E90A": "Write at event Y.",
+        "81E916": "Read left bottom.",
+        "81E924": "Write at Y plus sixteen.",
+        "81E930": "Read right top after the third two-byte advance.",
+        "81E93B": "Second column is X plus sixteen.",
+        "81E947": "Write its top at Y minus sixteen.",
+        "81E953": "Read right middle.",
+        "81E95D": "Write its middle.",
+        "81E969": "Read right bottom.",
+        "81E977": "Write its bottom.",
+        "81E97B": "Request the last transfer.",
+        "81E97F": "Return to byte A."
+      },
+      "count": 54
+    },
+    {
+      "at": "81E82C",
+      "m": 8,
+      "x": 8,
+      "role": "Closing uses a different index and stride.",
+      "notes": {
+        "81E831": "Isolate the low byte of stage number $09.",
+        "81E835": "Save twice the stage.",
+        "81E838": "Add the saved value to four times the stage.",
+        "81E83B": "Base $D8CB plus $36 yields $D901 in the usual data bank.",
+        "81E83E": "Store the closing cursor.",
+        "81E840": "Read the first map word.",
+        "81E847": "Return to the saved anchor.",
+        "81E850": "Start one row above the event."
+      },
+      "count": 18
+    },
+    {
+      "at": "81E853",
+      "m": 16,
+      "x": 8,
+      "role": "Closing reuses a single map word for both columns in each row.",
+      "notes": {
+        "81E853": "Write the left top.",
+        "81E864": "Write the right top using the same ID.",
+        "81E86E": "The cursor advances two bytes only after both writes.",
+        "81E87A": "Read the middle word.",
+        "81E87F": "Write left middle.",
+        "81E890": "Write right middle.",
+        "81E89A": "Advance to the final word.",
+        "81E8AA": "Read the bottom ID.",
+        "81E8AF": "Write left bottom.",
+        "81E8C0": "Write right bottom.",
+        "81E8C4": "Issue the last transfer request.",
+        "81E8C8": "Restore byte A before returning to release."
+      },
+      "count": 44
+    },
+    {
+      "at": "80D36B",
+      "m": 8,
+      "x": 8,
+      "role": "Cross-reference the co-placed signal writer in the type 1 table.",
+      "notes": {
+        "80D36B": "Here the ID is $41 in a different pool.",
+        "80D36F": "Select its word at $80:F451."
+      },
+      "count": 4
+    },
+    {
+      "at": "80F590",
+      "m": 8,
+      "x": 8,
+      "role": "Type 1 ID $41 bridge.",
+      "notes": {
+        "80F590": "Call the controller placed at (2251,1301) in the same stage."
+      },
+      "count": 2
+    },
+    {
+      "at": "88E3DE",
+      "m": 8,
+      "x": 8,
+      "role": "Dispatch the writer state.",
+      "notes": {
+        "88E3E0": "Its own +$01 selects a word in the bank $88 directory."
+      },
+      "count": 2
+    },
+    {
+      "at": "88E4B3",
+      "m": 8,
+      "x": 8,
+      "role": "Trace the predecessor of the flag writer.",
+      "notes": {
+        "88E4B5": "A zero local timer permits the spawn request.",
+        "88E4B7": "Otherwise consume a tick.",
+        "88E4B9": "Skip the allocation and state change."
+      },
+      "count": 4
+    },
+    {
+      "at": "88E4BC",
+      "m": 8,
+      "x": 8,
+      "role": "Prepare a child and arm the writer.",
+      "notes": {
+        "88E4BE": "Ask the enemy allocator for a free record.",
+        "88E4C2": "Immediately activate through X. This site contains no intervening failure branch.",
+        "88E4C7": "Write type 3 ID $66.",
+        "88E4CA": "Set its variant to zero.",
+        "88E4D2": "Set child X to 2178.",
+        "88E4D8": "Set child Y to 1268.",
+        "88E4DF": "Initialize the writer timer to 60.",
+        "88E4E3": "Advance the writer to byte offset ten.",
+        "88E4E5": "Join the visibility update."
+      },
+      "count": 18
+    },
+    {
+      "at": "88E4EA",
+      "m": 8,
+      "x": 8,
+      "role": "One concrete producer of the door signal.",
+      "notes": {
+        "88E4EC": "A nonzero timer branches to decrement without testing the global byte.",
+        "88E4F1": "After expiry, bit 7 of $1F2C keeps this writer waiting.",
+        "88E4F5": "Advance the writer to state $0C.",
+        "88E4F9": "Write one to the exact byte read by the door.",
+        "88E501": "Set the writer horizontal motion word to $0400.",
+        "88E507": "Load a new 60-tick interval.",
+        "88E509": "Join the common tail."
+      },
+      "count": 15
+    },
+    {
+      "at": "88E50C",
+      "m": 8,
+      "x": 8,
+      "role": "Decrement or maintain the writer.",
+      "notes": {
+        "88E50C": "A decrement to zero still waits for the next update.",
+        "88E50E": "Run the shared visibility helper."
+      },
+      "count": 3
+    },
+    {
+      "at": "848F38",
+      "m": 16,
+      "x": 16,
+      "role": "The sequence decoder publishes separate status and freshness bytes.",
+      "notes": {
+        "848F38": "Save the sequence cursor. Initialization can enter with wide indices and ordinary advance with byte indices.",
+        "848F3A": "Set both registers to byte width.",
+        "848F3E": "Set the local clock.",
+        "848F44": "Write the status byte used by both end tests.",
+        "848F49": "Publish the next local frame byte.",
+        "848F4D": "Set bit 7 to mark a fresh frame.",
+        "848F50": "Restore incoming widths."
+      },
+      "count": 14
+    },
+    {
+      "at": "848F51",
+      "m": 8,
+      "x": 8,
+      "role": "Return to the item caller.",
+      "notes": {
+        "848F51": "Door calls entered the initializer and advance service in byte mode."
+      },
+      "count": 1
+    }
+  ],
+  "fields": [
+    {
+      "base": "Type 0 item direct page",
+      "offset": "+$00",
+      "size": 1,
+      "meaning": "Active status. Normal dispatch requires nonzero, while restricted state dispatch requires bit 7.",
+      "refs": [
+        "80D2FC",
+        "80D31E",
+        "80D322"
+      ]
+    },
+    {
+      "base": "Type 0 item direct page",
+      "offset": "+$01",
+      "size": 1,
+      "meaning": "Even state offset 0, 2, 4, 6 or 8. Selects initialization, signal wait, opening, hold and closure.",
+      "refs": [
+        "81EBA8",
+        "81EBD3",
+        "81EBEF",
+        "81EC14",
+        "81EC1D"
+      ]
+    },
+    {
+      "base": "Type 0 item direct page",
+      "offset": "+$02",
+      "size": 1,
+      "meaning": "Countdown initialized to 64. Decrements only in state six, before the branch.",
+      "refs": [
+        "81EBD7",
+        "81EC17",
+        "81EC19"
+      ]
+    },
+    {
+      "base": "Type 0 item direct page",
+      "offset": "+$05",
+      "size": 2,
+      "meaning": "Integer placement X copied during initialization.",
+      "refs": [
+        "81EBE1"
+      ]
+    },
+    {
+      "base": "Type 0 item direct page",
+      "offset": "+$08",
+      "size": 2,
+      "meaning": "Integer Y used for the three sample heights in both directions.",
+      "refs": [
+        "81E8EB",
+        "81E905",
+        "81E84A"
+      ]
+    },
+    {
+      "base": "Type 0 item direct page",
+      "offset": "+$0A",
+      "size": 1,
+      "meaning": "ID within the type 0 directory. The co-located ordinary door uses $07. This entry uses $15.",
+      "refs": [
+        "80D354"
+      ]
+    },
+    {
+      "base": "Type 0 item direct page",
+      "offset": "+$0B",
+      "size": 1,
+      "meaning": "Placement parameter. The opening helper uses bits 0 through 6. The closing lookup instead reads the stage.",
+      "refs": [
+        "81E8CD",
+        "81E8CF"
+      ]
+    },
+    {
+      "base": "Type 0 item direct page",
+      "offset": "+$0F",
+      "size": 1,
+      "meaning": "Sequence status. Bit 7 advances both opening and closing. Low seven bits gate an auxiliary command on fresh opening frames.",
+      "refs": [
+        "81EC01",
+        "81EC0D",
+        "81EC31",
+        "848F44"
+      ]
+    },
+    {
+      "base": "Type 0 item direct page",
+      "offset": "+$13",
+      "size": 1,
+      "meaning": "Sequence countdown seeded by the decoder.",
+      "refs": [
+        "848F3E"
+      ]
+    },
+    {
+      "base": "Type 0 item direct page",
+      "offset": "+$14",
+      "size": 2,
+      "meaning": "Current sequence cursor, loaded by the common control routine.",
+      "refs": [
+        "848F38"
+      ]
+    },
+    {
+      "base": "Type 0 item direct page",
+      "offset": "+$17",
+      "size": 1,
+      "meaning": "Bit 7 indicates fresh sequence data. Opening consumes it separately from the +$0F state check.",
+      "refs": [
+        "81EBF9",
+        "81EBFF",
+        "848F4D"
+      ]
+    },
+    {
+      "base": "Type 0 item direct page",
+      "offset": "+$1A",
+      "size": 2,
+      "meaning": "Stable X anchor used by both map operations for two columns sixteen pixels apart.",
+      "refs": [
+        "81EBE3",
+        "81E8E6",
+        "81E935",
+        "81E845"
+      ]
+    },
+    {
+      "base": "Type 0 item direct page",
+      "offset": "+$27",
+      "size": 2,
+      "meaning": "Data-bank-relative map word cursor. Opening increments after each cell and closing after each pair.",
+      "refs": [
+        "81E8DF",
+        "81E8E1",
+        "81E8FC",
+        "81E83E",
+        "81E86C"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$1F3F",
+      "size": 1,
+      "meaning": "Any nonzero value leaves the door wait. The stage 09 type 1 actor writes one. The door makes no acknowledgement write here.",
+      "refs": [
+        "81EBE8",
+        "88E4F9"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$1F2C",
+      "size": 1,
+      "meaning": "Bit 7 blocks the writer when its own countdown reaches zero.",
+      "refs": [
+        "88E4EE",
+        "88E4F1"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$1F16",
+      "size": 1,
+      "meaning": "Hold flag used to choose the sweep continuation after individual item slots.",
+      "refs": [
+        "80D303",
+        "80D331"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$1F7A",
+      "size": 1,
+      "meaning": "Stage byte used for the closing table.",
+      "refs": [
+        "81E82E",
+        "81E831"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$0000",
+      "size": 4,
+      "meaning": "Scratch pair for integer sample X and Y. The pointer setup first reuses the X word as a temporary multiplier.",
+      "refs": [
+        "81E8D4",
+        "81E8E8",
+        "81E8F1",
+        "81E93B"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$0008",
+      "size": 2,
+      "meaning": "Current map ID passed to the foreground writer.",
+      "refs": [
+        "81E8E3",
+        "81E902",
+        "81E842",
+        "81E87C"
+      ]
+    },
+    {
+      "base": "Data bank $86",
+      "offset": "$D98B",
+      "size": 12,
+      "meaning": "Six opening map words for parameter $0A. Left column then right. Sample positions are X 2296 and 2312 at Y 1415, 1431 and 1447.",
+      "refs": [
+        "81E8DC",
+        "81E8E1",
+        "81E930",
+        "81E969"
+      ]
+    },
+    {
+      "base": "Data bank $86",
+      "offset": "$D901",
+      "size": 6,
+      "meaning": "Three closing words for stage nine. Both columns use each row ID before the next is fetched.",
+      "refs": [
+        "81E83B",
+        "81E840",
+        "81E87A",
+        "81E8AA"
+      ]
+    },
+    {
+      "base": "Type 1 writer direct page",
+      "offset": "+$01",
+      "size": 1,
+      "meaning": "Separate state offset for the type 1 signal writer. Its $0A entry can publish the latch.",
+      "refs": [
+        "88E3DE",
+        "88E4E3",
+        "88E4F5"
+      ]
+    },
+    {
+      "base": "Type 1 writer direct page",
+      "offset": "+$0C",
+      "size": 1,
+      "meaning": "Writer countdown. A successful zero test and a clear global sign bit are required before signaling.",
+      "refs": [
+        "88E4DF",
+        "88E4EA",
+        "88E50C"
+      ]
+    }
+  ],
+  "pointers": [
+    {
+      "at": "80F360",
+      "width": 2,
+      "bank": "80",
+      "target": "80F3C5",
+      "use": "80D358",
+      "meaning": "Item ID $15 entry at $F336 plus $2A."
+    },
+    {
+      "at": "80F3C6",
+      "width": 3,
+      "bank": "81",
+      "target": "81EBA8",
+      "use": "80F3C5",
+      "meaning": "Assigned auxiliary door entry."
+    },
+    {
+      "at": "81EBB1",
+      "width": 2,
+      "bank": "81",
+      "target": "81EBBB",
+      "use": "81EBAA",
+      "meaning": "Initialize."
+    },
+    {
+      "at": "81EBB3",
+      "width": 2,
+      "bank": "81",
+      "target": "81EBE8",
+      "use": "81EBAA",
+      "meaning": "Wait for $1F3F."
+    },
+    {
+      "at": "81EBB5",
+      "width": 2,
+      "bank": "81",
+      "target": "81EBF5",
+      "use": "81EBAA",
+      "meaning": "Advance opening."
+    },
+    {
+      "at": "81EBB7",
+      "width": 2,
+      "bank": "81",
+      "target": "81EC17",
+      "use": "81EBAA",
+      "meaning": "Run the 64-update hold."
+    },
+    {
+      "at": "81EBB9",
+      "width": 2,
+      "bank": "81",
+      "target": "81EC2D",
+      "use": "81EBAA",
+      "meaning": "Advance closing and retire."
+    },
+    {
+      "at": "81EBAE",
+      "width": 3,
+      "bank": "82",
+      "target": "8280B4",
+      "use": "81EBAD",
+      "meaning": "Nonterminal visibility path."
+    },
+    {
+      "at": "81EBDC",
+      "width": 3,
+      "bank": "84",
+      "target": "848F07",
+      "use": "81EBDB",
+      "meaning": "Initialize sequence zero."
+    },
+    {
+      "at": "81EBF2",
+      "width": 2,
+      "bank": "81",
+      "target": "81E8CB",
+      "use": "81EBF1",
+      "meaning": "Opening maps selected by parameter."
+    },
+    {
+      "at": "81EBF6",
+      "width": 3,
+      "bank": "84",
+      "target": "848EEA",
+      "use": "81EBF5",
+      "meaning": "Advance the opening clock."
+    },
+    {
+      "at": "81EC29",
+      "width": 3,
+      "bank": "84",
+      "target": "848F07",
+      "use": "81EC28",
+      "meaning": "Reinitialize sequence one during the hold."
+    },
+    {
+      "at": "81EC2E",
+      "width": 3,
+      "bank": "84",
+      "target": "848EEA",
+      "use": "81EC2D",
+      "meaning": "Advance the closing clock."
+    },
+    {
+      "at": "81EC37",
+      "width": 2,
+      "bank": "81",
+      "target": "81E82C",
+      "use": "81EC36",
+      "meaning": "Stage-selected closing maps."
+    },
+    {
+      "at": "81EC3A",
+      "width": 3,
+      "bank": "82",
+      "target": "828398",
+      "use": "81EC39",
+      "meaning": "Release without normal visibility processing."
+    },
+    {
+      "at": "81E8F5",
+      "width": 3,
+      "bank": "84",
+      "target": "849111",
+      "use": "81E8F4",
+      "meaning": "First opening foreground map write."
+    },
+    {
+      "at": "81E8F9",
+      "width": 3,
+      "bank": "80",
+      "target": "80B8D7",
+      "use": "81E8F8",
+      "meaning": "First associated transfer request."
+    },
+    {
+      "at": "81E854",
+      "width": 3,
+      "bank": "84",
+      "target": "849111",
+      "use": "81E853",
+      "meaning": "First closing foreground map write."
+    },
+    {
+      "at": "80F451",
+      "width": 2,
+      "bank": "80",
+      "target": "80F590",
+      "use": "80D36F",
+      "meaning": "Type 1 ID $41, stage 09 index 37 at (2251,1301), ROM $85:9E08."
+    },
+    {
+      "at": "80F591",
+      "width": 3,
+      "bank": "88",
+      "target": "88E3DE",
+      "use": "80F590",
+      "meaning": "Writer controller at a distinct stage position."
+    },
+    {
+      "at": "88E402",
+      "width": 2,
+      "bank": "88",
+      "target": "88E4B3",
+      "use": "88E3E0",
+      "meaning": "State eight precedes signal preparation."
+    },
+    {
+      "at": "88E404",
+      "width": 2,
+      "bank": "88",
+      "target": "88E4EA",
+      "use": "88E3E0",
+      "meaning": "State ten writes the shared byte."
+    },
+    {
+      "at": "88E4BF",
+      "width": 3,
+      "bank": "82",
+      "target": "828321",
+      "use": "88E4BE",
+      "meaning": "Request an enemy record before arming the signal timer."
+    }
+  ],
+  "gaps": [
+    "The X1 exporter switch binds ID $07 as a door. In the checked stage package both native rows survive and only one boss_door entity has this origin. A separate binding for the $15 latch, hold and return path was not found. Duplicate placement coordinates must not collapse the native rows.",
+    "The $41 writer is confirmed in code and has a stage placement. Its complete admission chain, other writers, initial latch value and frame of delivery to $15 are unverified. The 64 ticks count eligible object dispatches. Restricted item sweeps, animation durations and transfer queue timing prevent an exact gameplay-frame claim.",
+    "The map helpers use the normal $86 data bank, consistent with the source decoder. The transfer queue service and animation resources are outside this review. Peripheral command arguments have been left out. No emulator traces or build tests were run."
+  ]
+}

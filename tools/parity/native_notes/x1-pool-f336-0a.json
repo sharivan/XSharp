@@ -1,0 +1,1078 @@
+{
+  "id": "x1-pool-f336-0a",
+  "game": "X1",
+  "title": "Paired actor with parent-controlled contact and detached motion",
+  "summary": "Type 0 table $80F336 indexes a child allocated by the $82B706 parent helper. None of the 87 type 0 rows in the 1,147-row placement extract uses ID $0A. The parent records the child in +$1C, installs a reciprocal +$0C link and inhibits the contact pass until a later parent write. A live child chooses among three selectors based on parent state and an unsigned word comparison. It enters routine 4 on zero masked parent health or a negative return from its contact call. Detached motion alternates the draw path and releases the slot outside the camera margins. A separate table at $80F8F3 maps parent ID $21 to $82AE11. Stage 01 has two type 3 ID $21 rows at indices 19 and 33 with parameters $80 and $82, both consistent with the signed-parameter setup path. Other event families also use that number.",
+  "sources": [
+    "docs/parity/native-code/x1/x1-actor-flamer.md",
+    "docs/parity/native-code/x1/x1-drop-motion.md"
+  ],
+  "blocks": [
+    {
+      "at": "80D2F4",
+      "count": 16,
+      "m": 8,
+      "x": 8,
+      "role": "Visit the $30-byte type 0 records.",
+      "notes": {
+        "80D2F9": "D becomes the current slot and stays live through the bridge.",
+        "80D300": "An active byte enters the full position-preserving controller path.",
+        "80D306": "A change in $1F16 can switch sweeps between records.",
+        "80D30E": "The last normal starting address is $18F8."
+      }
+    },
+    {
+      "at": "80D316",
+      "count": 9,
+      "m": 8,
+      "x": 8,
+      "role": "Apply the alternate sweep activity test.",
+      "notes": {
+        "80D322": "Only negative +$00 invokes the controller through this entry.",
+        "80D324": "Skip the previous-position copy."
+      }
+    },
+    {
+      "at": "80D329",
+      "count": 12,
+      "m": 8,
+      "x": 8,
+      "role": "Check the display-only case and advance.",
+      "notes": {
+        "80D32D": "A positive active record with negative +$0E takes only this helper.",
+        "80D334": "Rejoin the ordinary sweep if the mode clears."
+      }
+    },
+    {
+      "at": "80D344",
+      "count": 5,
+      "m": 8,
+      "x": 8,
+      "role": "Snapshot the integer position.",
+      "notes": {
+        "80D348": "Previous X word.",
+        "80D34C": "Previous Y word."
+      }
+    },
+    {
+      "at": "80D34E",
+      "count": 7,
+      "m": 8,
+      "x": 8,
+      "role": "Use an eight-bit doubled type 0 selector.",
+      "notes": {
+        "80D352": "Clear the high bit in the current display flags.",
+        "80D354": "Local ID $0A becomes offset $14.",
+        "80D358": "Program-bank word at $80F34A supplies the bridge."
+      }
+    },
+    {
+      "at": "80F38E",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Cross banks for the child and return to the sweep.",
+      "notes": {
+        "80F38E": "The long operand is the actual entry address.",
+        "80F392": "Reuse the original scheduler JSR return."
+      }
+    },
+    {
+      "at": "8282B9",
+      "count": 13,
+      "m": 8,
+      "x": 8,
+      "role": "Find the first slot whose leading word is zero.",
+      "notes": {
+        "8282BE": "Both active byte and routine must be clear.",
+        "8282C9": "Sixteen candidates beginning at $1628.",
+        "8282D0": "Failure leaves X16 at $1928 with A8 equal to one."
+      }
+    },
+    {
+      "at": "82833B",
+      "count": 2,
+      "m": 16,
+      "x": 16,
+      "role": "Return a free type 0 slot in X16.",
+      "notes": {
+        "82833B": "Set M and Z together. The caller must still claim the slot."
+      }
+    },
+    {
+      "at": "82AE11",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Enter the parent routine table.",
+      "notes": {
+        "82AE13": "Routine zero reaches the secondary dispatcher."
+      }
+    },
+    {
+      "at": "82AE1C",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Use the parent substate byte directly.",
+      "notes": {
+        "82AE1C": "Offsets zero and four address the creator and a later gate transition."
+      }
+    },
+    {
+      "at": "82AE45",
+      "count": 25,
+      "m": 8,
+      "x": 8,
+      "role": "Create the linked group before finishing parent setup.",
+      "notes": {
+        "82AE4B": "Third helper allocates this type 0 child.",
+        "82AE5D": "Parent masked health starts at $40.",
+        "82AE5F": "The same value initializes the parent byte the child can later clear.",
+        "82AE73": "The parameter sign chooses a different initialization continuation."
+      }
+    },
+    {
+      "at": "82B706",
+      "count": 6,
+      "m": 8,
+      "x": 8,
+      "role": "Claim a child and save its index.",
+      "notes": {
+        "82B706": "The allocator returns A8 and X16.",
+        "82B70A": "No check of Z precedes this increment. On exhaustion X equals the first address beyond the pool.",
+        "82B712": "The ID doubles as a nonzero contact inhibit byte.",
+        "82B715": "Store the full child address in the parent."
+      }
+    },
+    {
+      "at": "82B717",
+      "count": 12,
+      "m": 8,
+      "x": 16,
+      "role": "Install the reverse link and initial coordinates.",
+      "notes": {
+        "82B717": "REP clears carry and widens A for address and displacement arithmetic.",
+        "82B71A": "D still points to the parent.",
+        "82B722": "Integer X starts fourteen pixels to the right.",
+        "82B72B": "Integer Y starts seventeen pixels above the parent."
+      }
+    },
+    {
+      "at": "82AF54",
+      "count": 12,
+      "m": 8,
+      "x": 8,
+      "role": "Subtract $000108 from the parent three-byte accumulator.",
+      "notes": {
+        "82AF54": "Two local helpers run before subtraction.",
+        "82AF68": "Borrow from the low word propagates into the high byte.",
+        "82AF6C": "A nonnegative result skips the unmasking write."
+      }
+    },
+    {
+      "at": "82AF6E",
+      "count": 14,
+      "m": 8,
+      "x": 8,
+      "role": "Enable the linked child on the negative result.",
+      "notes": {
+        "82AF70": "The first write is to a different link.",
+        "82AF7A": "Reload the child saved by $82B715.",
+        "82AF7C": "Clear the previously nonzero inhibit byte.",
+        "82AF83": "Parent enters main routine two with substate zero."
+      }
+    },
+    {
+      "at": "82EABD",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Dispatch the linked type 0 child.",
+      "notes": {
+        "82EABD": "The routine is already a byte offset.",
+        "82EABF": "Three bank $82 words cover offsets zero, two and four."
+      }
+    },
+    {
+      "at": "82EAC8",
+      "count": 21,
+      "m": 8,
+      "x": 8,
+      "role": "Initialize the child and fall directly into its live update.",
+      "notes": {
+        "82EACA": "Next entry uses offset two.",
+        "82EAD6": "Seed local health to six.",
+        "82EAE1": "Install the $DA9F descriptor word.",
+        "82EAE9": "Copy the shared byte indexed by $31.",
+        "82EAF3": "Initialize selector four in set $33. The live code runs immediately."
+      }
+    },
+    {
+      "at": "82EAF7",
+      "count": 11,
+      "m": 8,
+      "x": 8,
+      "role": "Read the parent using a 16-bit index.",
+      "notes": {
+        "82EAFB": "Refresh the local attribute byte before masking it.",
+        "82EB04": "Ignore bit seven of parent health.",
+        "82EB0A": "A zero result selects detachment for the next call.",
+        "82EB0E": "Skip the normal cache save and contact pass but enter the common tail."
+      }
+    },
+    {
+      "at": "82EB10",
+      "count": 16,
+      "m": 8,
+      "x": 16,
+      "role": "Select an alternate sequence in parent state two, substate two.",
+      "notes": {
+        "82EB15": "Any other main state uses selector four.",
+        "82EB23": "Unsigned comparison of the full parent word. Below $FF00 retains five.",
+        "82EB28": "At or above $FF00 choose six.",
+        "82EB2B": "Matching selectors skip the sequence restart."
+      }
+    },
+    {
+      "at": "82EB35",
+      "count": 5,
+      "m": 8,
+      "x": 16,
+      "role": "Restore the ordinary selector only on a change.",
+      "notes": {
+        "82EB39": "A matching four also skips the setup call."
+      }
+    },
+    {
+      "at": "82EB41",
+      "count": 17,
+      "m": 8,
+      "x": 16,
+      "role": "Apply parent flags and conditionally scan contacts.",
+      "notes": {
+        "82EB43": "Test the high bit from the parent, independently of the local cache.",
+        "82EB4C": "Clear bits one through three in the refreshed attribute.",
+        "82EB4E": "Offset $30 aliases byte zero of the next physical slot.",
+        "82EB52": "Temporarily clear that byte even on the inhibited path.",
+        "82EB56": "The parent's gate skips the first scan.",
+        "82EB5E": "Negative selects detachment. Positive clears the same attribute bits as a negative parent flag."
+      }
+    },
+    {
+      "at": "82EB66",
+      "count": 6,
+      "m": 8,
+      "x": 8,
+      "role": "Send a one-byte notification to the parent.",
+      "notes": {
+        "82EB68": "Schedule routine four.",
+        "82EB6E": "Clear parent +$29 through the 16-bit parent address."
+      }
+    },
+    {
+      "at": "82EB73",
+      "count": 5,
+      "m": 8,
+      "x": 8,
+      "role": "Restore the adjacent byte and finish the update.",
+      "notes": {
+        "82EB75": "The dead-parent shortcut also writes here using the existing local cache.",
+        "82EB77": "Run a separate player-side contact check.",
+        "82EB7B": "Advance the sequence before the display tail call.",
+        "82EB7F": "The continuing detached state can jump directly here."
+      }
+    },
+    {
+      "at": "82EB83",
+      "count": 15,
+      "m": 8,
+      "x": 8,
+      "role": "Set up detached motion once.",
+      "notes": {
+        "82EB85": "A nonzero substate skips all initialization.",
+        "82EB89": "Mark the setup as consumed.",
+        "82EB8E": "Horizontal word starts at $FF00.",
+        "82EB93": "Vertical word starts at $0100.",
+        "82EB99": "Set vertical decrement $10 with zero horizontal decrement.",
+        "82EBA5": "An outside first sample returns without the later release."
+      }
+    },
+    {
+      "at": "82EBA7",
+      "count": 1,
+      "m": 8,
+      "x": 16,
+      "role": "Take the initial in-range effect path.",
+      "notes": {
+        "82EBA7": "The long jump hands the controller return to this helper."
+      }
+    },
+    {
+      "at": "82EBAB",
+      "count": 1,
+      "m": 8,
+      "x": 16,
+      "role": "Finish first outside sample.",
+      "notes": {
+        "82EBAB": "The next visit enters the established substate."
+      }
+    },
+    {
+      "at": "82EBAC",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Check the camera boundary before each later step.",
+      "notes": {
+        "82EBB0": "Carry clear permits motion.",
+        "82EBB2": "Outside the window, tail-call the common slot reset."
+      }
+    },
+    {
+      "at": "82EBB6",
+      "count": 5,
+      "m": 8,
+      "x": 8,
+      "role": "Step every in-range call and display on even ticks.",
+      "notes": {
+        "82EBB6": "Integrate before testing parity.",
+        "82EBBE": "Bit zero clear bypasses contact and sequence processing, reaching only the display helper."
+      }
+    },
+    {
+      "at": "82806E",
+      "count": 16,
+      "m": 8,
+      "x": 16,
+      "role": "Compare two unsigned camera-relative words.",
+      "notes": {
+        "828089": "If X passes, Y minus camera Y plus $40 must be below $160.",
+        "82807A": "Outside when X minus camera X plus $40 is at least $180 modulo 65536.",
+        "82808C": "Restore A8 and preserve carry. X width follows the caller."
+      }
+    },
+    {
+      "at": "828174",
+      "count": 17,
+      "m": 8,
+      "x": 8,
+      "role": "Update the two motion words before position integration.",
+      "notes": {
+        "82817D": "Negating the difference yields old vertical word minus the unsigned byte at +$1E.",
+        "82818B": "Perform the same operation for +$1A and +$1F."
+      }
+    },
+    {
+      "at": "828398",
+      "count": 6,
+      "m": 8,
+      "x": 8,
+      "role": "Release by clearing three words.",
+      "notes": {
+        "82839A": "Clear activity and routine together.",
+        "82839E": "This path does not wipe the entire record."
+      }
+    },
+    {
+      "at": "80FA6C",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Enter the parent by a separate bridge.",
+      "notes": {
+        "80FA6C": "The parent has its own dispatch table and local ID."
+      }
+    },
+    {
+      "at": "82AE29",
+      "count": 12,
+      "m": 8,
+      "x": 8,
+      "role": "Prepare the parent before allocating linked records.",
+      "notes": {
+        "82AE3A": "Copy fourteen bytes then restore the data bank before the creator chain."
+      }
+    },
+    {
+      "at": "82AE7A",
+      "count": 18,
+      "m": 8,
+      "x": 8,
+      "role": "Shift the group when parent parameter bit seven is set.",
+      "notes": {
+        "82AE7C": "Use substate two.",
+        "82AE8E": "Address the newly created type 0 record.",
+        "82AE97": "Its integer Y gains $50 along with the other links."
+      }
+    },
+    {
+      "at": "82AF8B",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Retain the current state while the accumulator is nonnegative.",
+      "notes": {
+        "82AF8D": "The parent calls a separate local update."
+      }
+    },
+    {
+      "at": "82B759",
+      "count": 31,
+      "m": 8,
+      "x": 8,
+      "role": "Apply the parent's displacement to each of three links.",
+      "notes": {
+        "82B773": "Middle link is this child.",
+        "82B77C": "Subtract $0108 from its low two Y bytes.",
+        "82B77F": "SEP also truncates X. The following high-byte subtraction uses only the low byte of the earlier address.",
+        "82B78B": "The next link is independent."
+      }
+    },
+    {
+      "at": "849B43",
+      "count": 18,
+      "m": 8,
+      "x": 8,
+      "role": "Begin a scan of candidate contacts.",
+      "notes": {
+        "849B49": "Strip the high bit from local health.",
+        "849B4F": "The adjacent byte would suppress the scan. The child has just cleared it.",
+        "849B53": "Zero +$0E is another early exit.",
+        "849B64": "Test each active candidate with zero +$30.",
+        "849B6A": "A carry-set result transfers to a separate response handler."
+      }
+    },
+    {
+      "at": "849B6D",
+      "count": 9,
+      "m": 8,
+      "x": 16,
+      "role": "Advance by $40 and return zero on exhaustion.",
+      "notes": {
+        "849B74": "The scan covers eight records at $1228 through $13E8.",
+        "849B7B": "The child branches on the resulting zero."
+      }
+    },
+    {
+      "at": "849B03",
+      "count": 15,
+      "m": 8,
+      "x": 8,
+      "role": "Enter the independent contact path.",
+      "notes": {
+        "849B07": "Health zero shortcuts to the common zero return.",
+        "849B1C": "One path selects the $0BA8 record without the candidate sweep."
+      }
+    },
+    {
+      "at": "82820B",
+      "count": 17,
+      "m": 16,
+      "x": 8,
+      "role": "Add the horizontal increment and subtract the vertical one.",
+      "notes": {
+        "828225": "Positive vertical speed moves toward smaller Y.",
+        "82820F": "Add signed fixed-point X with the high byte extended separately."
+      }
+    },
+    {
+      "at": "80D550",
+      "count": 7,
+      "m": 8,
+      "x": 8,
+      "role": "Dispatch the separate parent table.",
+      "notes": {
+        "80D556": "For ID $21, doubling in eight bits gives $42.",
+        "80D55A": "The word at $F8F3 plus $42 leads to $FA6C."
+      }
+    },
+    {
+      "at": "82AEC4",
+      "count": 12,
+      "m": 8,
+      "x": 8,
+      "role": "Handle the parent camera approach.",
+      "notes": {
+        "82AECF": "Compare parent X less $120 with camera X.",
+        "82AEDB": "At or beyond this threshold, defer to substate six."
+      }
+    },
+    {
+      "at": "82AEDE",
+      "count": 37,
+      "m": 16,
+      "x": 8,
+      "role": "Set up the parent substate that enables contact.",
+      "notes": {
+        "82AEE4": "The second threshold uses parent X less $100.",
+        "82AEE7": "Carry set returns while the parent remains at substate two.",
+        "82AEEC": "Save four existing camera words before installing replacement bounds.",
+        "82AF2D": "Enter the subtract-and-test loop at substate four.",
+        "82AF37": "Issue a control request with A equal to $30."
+      }
+    },
+    {
+      "at": "82AF3C",
+      "count": 11,
+      "m": 8,
+      "x": 8,
+      "role": "Watch the outer camera threshold.",
+      "notes": {
+        "82AF48": "Stay at six until parent X less $120 is below camera X.",
+        "82AF4C": "Return to substate two."
+      }
+    },
+    {
+      "at": "82822B",
+      "count": 8,
+      "m": 8,
+      "x": 8,
+      "role": "Extend the signed vertical subtraction into the top byte.",
+      "notes": {
+        "828237": "Apply the low-word borrow and the sign extension.",
+        "82823C": "Recover the caller's width flags."
+      }
+    },
+    {
+      "at": "849B28",
+      "count": 8,
+      "m": 8,
+      "x": 16,
+      "role": "Check the alternate target record.",
+      "notes": {
+        "849B32": "Use $0E18 when that record is active with clear +$30."
+      }
+    },
+    {
+      "at": "849B3E",
+      "count": 3,
+      "m": 8,
+      "x": 16,
+      "role": "Finish an unsuccessful alternate contact test.",
+      "notes": {
+        "849B40": "Restore X8 and return zero."
+      }
+    }
+  ],
+  "fields": [
+    {
+      "base": "Type 0 slot",
+      "offset": "+$00",
+      "size": 1,
+      "meaning": "Activity byte. The alternate sweep uses bit seven to choose a full call.",
+      "refs": [
+        "80D2FC",
+        "80D31E",
+        "82B70A",
+        "82839A"
+      ]
+    },
+    {
+      "base": "Type 0 slot",
+      "offset": "+$01",
+      "size": 1,
+      "meaning": "Main routine offsets zero, two and four.",
+      "refs": [
+        "82EABD",
+        "82EACA",
+        "82EB0A",
+        "82EB68"
+      ]
+    },
+    {
+      "base": "Type 0 slot",
+      "offset": "+$02",
+      "size": 1,
+      "meaning": "Detached initialization latch. A nonzero value skips initial motion setup.",
+      "refs": [
+        "82EB83",
+        "82EB89",
+        "82839C"
+      ]
+    },
+    {
+      "base": "Type 0 slot",
+      "offset": "+$04",
+      "size": 3,
+      "meaning": "Fixed-point X, fraction first then integer word at +$05.",
+      "refs": [
+        "82B722",
+        "82820D",
+        "82821E"
+      ]
+    },
+    {
+      "base": "Type 0 slot",
+      "offset": "+$07",
+      "size": 3,
+      "meaning": "Fixed-point Y. The parent initially sets the integer word at +$08.",
+      "refs": [
+        "82B72B",
+        "82AE97",
+        "82B77C",
+        "828223"
+      ]
+    },
+    {
+      "base": "Type 0 slot",
+      "offset": "+$0A",
+      "size": 1,
+      "meaning": "Family-local index $0A, doubled to reach the bridge.",
+      "refs": [
+        "80D354",
+        "82B70F"
+      ]
+    },
+    {
+      "base": "Type 0 slot",
+      "offset": "+$0C",
+      "size": 2,
+      "meaning": "Parent direct page captured by TDC and used with X16.",
+      "refs": [
+        "82B71A",
+        "82EAFF",
+        "82EB41",
+        "82EB6C"
+      ]
+    },
+    {
+      "base": "Type 0 slot",
+      "offset": "+$0E",
+      "size": 1,
+      "meaning": "Display flags also gating contact.",
+      "refs": [
+        "80D352",
+        "849B51",
+        "849B09"
+      ]
+    },
+    {
+      "base": "Type 0 slot",
+      "offset": "+$11",
+      "size": 1,
+      "meaning": "Shared attributes with bits one through three selectively cleared.",
+      "refs": [
+        "82EAFB",
+        "82EB4C",
+        "82EB62",
+        "82EB9F"
+      ]
+    },
+    {
+      "base": "Type 0 slot",
+      "offset": "+$12",
+      "size": 1,
+      "meaning": "Initialization constant four.",
+      "refs": [
+        "82EACE"
+      ]
+    },
+    {
+      "base": "Type 0 slot",
+      "offset": "+$16",
+      "size": 1,
+      "meaning": "Set selector $33 used during sequence initialization.",
+      "refs": [
+        "82EAED",
+        "82EAF3"
+      ]
+    },
+    {
+      "base": "Type 0 slot",
+      "offset": "+$18",
+      "size": 1,
+      "meaning": "Copied from $7F8231 at activation.",
+      "refs": [
+        "82EAE9"
+      ]
+    },
+    {
+      "base": "Type 0 slot",
+      "offset": "+$1A",
+      "size": 2,
+      "meaning": "Horizontal step begins at minus one pixel per update.",
+      "refs": [
+        "82EB8E",
+        "828191",
+        "82820F"
+      ]
+    },
+    {
+      "base": "Type 0 slot",
+      "offset": "+$1C",
+      "size": 2,
+      "meaning": "Vertical step begins at plus one pixel before decrement.",
+      "refs": [
+        "82EB93",
+        "828183",
+        "828225"
+      ]
+    },
+    {
+      "base": "Type 0 slot",
+      "offset": "+$1E",
+      "size": 2,
+      "meaning": "Two unsigned decrement bytes for vertical then horizontal speed.",
+      "refs": [
+        "82EB95",
+        "82EB99",
+        "828178",
+        "828186"
+      ]
+    },
+    {
+      "base": "Type 0 slot",
+      "offset": "+$20",
+      "size": 2,
+      "meaning": "Descriptor initialized to $DA9F.",
+      "refs": [
+        "82EAE1"
+      ]
+    },
+    {
+      "base": "Type 0 slot",
+      "offset": "+$22",
+      "size": 4,
+      "meaning": "Previous X and Y integer words on a full sweep.",
+      "refs": [
+        "80D348",
+        "80D34C"
+      ]
+    },
+    {
+      "base": "Type 0 slot",
+      "offset": "+$26",
+      "size": 1,
+      "meaning": "Contact parameter initialized to four.",
+      "refs": [
+        "82EADA"
+      ]
+    },
+    {
+      "base": "Type 0 slot",
+      "offset": "+$27",
+      "size": 1,
+      "meaning": "Health initialized to six and masked with $7F by the scan.",
+      "refs": [
+        "82EAD6",
+        "849B45",
+        "849B49"
+      ]
+    },
+    {
+      "base": "Type 0 slot",
+      "offset": "+$28",
+      "size": 1,
+      "meaning": "Companion contact parameter initialized to three.",
+      "refs": [
+        "82EAD2"
+      ]
+    },
+    {
+      "base": "Type 0 slot",
+      "offset": "+$29",
+      "size": 1,
+      "meaning": "Last selected sequence among four, five and six.",
+      "refs": [
+        "82EAF1",
+        "82EB29",
+        "82EB2D",
+        "82EB3B"
+      ]
+    },
+    {
+      "base": "Type 0 slot",
+      "offset": "+$2A",
+      "size": 1,
+      "meaning": "Local temporary copy of the byte at D+$30.",
+      "refs": [
+        "82EB50",
+        "82EB73"
+      ]
+    },
+    {
+      "base": "Type 0 slot",
+      "offset": "+$2B",
+      "size": 1,
+      "meaning": "Nonzero inhibits the candidate scan without skipping the tail.",
+      "refs": [
+        "82B712",
+        "82AF7C",
+        "82EB54"
+      ]
+    },
+    {
+      "base": "Address relative to type 0 slot",
+      "offset": "+$30",
+      "size": 1,
+      "meaning": "At a $30-byte stride this byte lies past the record. It aliases the next activity byte, or $1928 for the last record.",
+      "refs": [
+        "82EB4E",
+        "82EB52",
+        "82EB75",
+        "849B4D"
+      ]
+    },
+    {
+      "base": "Parent",
+      "offset": "+$01",
+      "size": 2,
+      "meaning": "Main and subsidiary state bytes. Both must equal two for the alternate selector.",
+      "refs": [
+        "82AE11",
+        "82AE1C",
+        "82EB10",
+        "82EB17"
+      ]
+    },
+    {
+      "base": "Parent",
+      "offset": "+$1A",
+      "size": 2,
+      "meaning": "A linked address compared unsigned against $FF00 by the child.",
+      "refs": [
+        "82AE83",
+        "82AF70",
+        "82EB20"
+      ]
+    },
+    {
+      "base": "Parent",
+      "offset": "+$1C",
+      "size": 2,
+      "meaning": "Saved child direct page used for offsets and enabling contact.",
+      "refs": [
+        "82B715",
+        "82AE8E",
+        "82AF7A",
+        "82B773"
+      ]
+    },
+    {
+      "base": "Parent",
+      "offset": "+$27",
+      "size": 1,
+      "meaning": "Low seven bits control the child's continued operation.",
+      "refs": [
+        "82AE5D",
+        "82EB01"
+      ]
+    },
+    {
+      "base": "Parent",
+      "offset": "+$29",
+      "size": 1,
+      "meaning": "Starts at $40. Cleared by the child on the negative scan path.",
+      "refs": [
+        "82AE5F",
+        "82EB6E"
+      ]
+    },
+    {
+      "base": "Parent",
+      "offset": "+$2A",
+      "size": 1,
+      "meaning": "High bit causes attribute masking in the child.",
+      "refs": [
+        "82AE69",
+        "82EB43"
+      ]
+    },
+    {
+      "base": "Parent",
+      "offset": "+$33",
+      "size": 3,
+      "meaning": "Accumulator stepped by minus $0108, with sign tested after the subtraction.",
+      "refs": [
+        "82AF5C",
+        "82AF62",
+        "82AF66",
+        "82AF6A"
+      ]
+    }
+  ],
+  "pointers": [
+    {
+      "at": "80F34A",
+      "width": 2,
+      "bank": "80",
+      "target": "80F38E",
+      "use": "80D358",
+      "meaning": "Type 0 ID $0A in the bank $80 word table at $F336."
+    },
+    {
+      "at": "80F38F",
+      "width": 3,
+      "bank": "82",
+      "target": "82EABD",
+      "use": "80F38E",
+      "meaning": "JSL operand for the assigned child."
+    },
+    {
+      "at": "80FA6D",
+      "width": 3,
+      "bank": "82",
+      "target": "82AE11",
+      "use": "80FA6C",
+      "meaning": "Parent entry."
+    },
+    {
+      "at": "82AE16",
+      "width": 2,
+      "bank": "82",
+      "target": "82AE1C",
+      "use": "82AE13",
+      "meaning": "Parent offset zero selects the secondary table."
+    },
+    {
+      "at": "82AE21",
+      "width": 2,
+      "bank": "82",
+      "target": "82AE29",
+      "use": "82AE1E",
+      "meaning": "Parent setup at secondary offset zero."
+    },
+    {
+      "at": "82AE23",
+      "width": 2,
+      "bank": "82",
+      "target": "82AEC4",
+      "use": "82AE1E",
+      "meaning": "Secondary offset two."
+    },
+    {
+      "at": "82AE25",
+      "width": 2,
+      "bank": "82",
+      "target": "82AF54",
+      "use": "82AE1E",
+      "meaning": "Secondary offset four permits the contact gate write."
+    },
+    {
+      "at": "82AE27",
+      "width": 2,
+      "bank": "82",
+      "target": "82AF3C",
+      "use": "82AE1E",
+      "meaning": "Secondary offset six."
+    },
+    {
+      "at": "82AE4C",
+      "width": 2,
+      "bank": "82",
+      "target": "82B706",
+      "use": "82AE4B",
+      "meaning": "Local creator call."
+    },
+    {
+      "at": "82B707",
+      "width": 3,
+      "bank": "82",
+      "target": "8282B9",
+      "use": "82B706",
+      "meaning": "Type 0 slot search."
+    },
+    {
+      "at": "82AF55",
+      "width": 2,
+      "bank": "82",
+      "target": "82B759",
+      "use": "82AF54",
+      "meaning": "Linked displacement."
+    },
+    {
+      "at": "82EAC2",
+      "width": 2,
+      "bank": "82",
+      "target": "82EAC8",
+      "use": "82EABF",
+      "meaning": "Initialize on offset zero."
+    },
+    {
+      "at": "82EAC4",
+      "width": 2,
+      "bank": "82",
+      "target": "82EAF7",
+      "use": "82EABF",
+      "meaning": "Live processing on offset two."
+    },
+    {
+      "at": "82EAC6",
+      "width": 2,
+      "bank": "82",
+      "target": "82EB83",
+      "use": "82EABF",
+      "meaning": "Detached processing on offset four."
+    },
+    {
+      "at": "82EB59",
+      "width": 3,
+      "bank": "84",
+      "target": "849B43",
+      "use": "82EB58",
+      "meaning": "Candidate scan."
+    },
+    {
+      "at": "82EB78",
+      "width": 3,
+      "bank": "84",
+      "target": "849B03",
+      "use": "82EB77",
+      "meaning": "Common live contact call."
+    },
+    {
+      "at": "82EB80",
+      "width": 3,
+      "bank": "82",
+      "target": "8280B4",
+      "use": "82EB7F",
+      "meaning": "Display-window transfer."
+    },
+    {
+      "at": "82EBA2",
+      "width": 3,
+      "bank": "82",
+      "target": "82806E",
+      "use": "82EBA1",
+      "meaning": "Initial camera bounds."
+    },
+    {
+      "at": "82EBA8",
+      "width": 3,
+      "bank": "84",
+      "target": "84A4AB",
+      "use": "82EBA7",
+      "meaning": "First in-range detached effect."
+    },
+    {
+      "at": "82EBB3",
+      "width": 3,
+      "bank": "82",
+      "target": "828398",
+      "use": "82EBB2",
+      "meaning": "Out-of-range release."
+    },
+    {
+      "at": "82EBB7",
+      "width": 3,
+      "bank": "82",
+      "target": "828174",
+      "use": "82EBB6",
+      "meaning": "Velocity update and integration."
+    },
+    {
+      "at": "80F935",
+      "width": 2,
+      "bank": "80",
+      "target": "80FA6C",
+      "use": "80D55A",
+      "meaning": "Parent table $F8F3 at doubled ID $21."
+    }
+  ],
+  "gaps": [
+    "Static control flow and candidate parent rows do not establish the actual activation order, actor name, frequency or success of the unguarded allocation.",
+    "The path that unmasks contact is documented. The full external event ordering, individual hit tests and meanings of the indirect descriptor and selector data remain open.",
+    "The next-slot byte alias, its stale-cache write on parent death and the X8 truncation in the linked displacement helper need a live register trace to determine their effects."
+  ]
+}

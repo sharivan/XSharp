@@ -1,0 +1,1160 @@
+{
+  "id": "x1-actor-3e",
+  "game": "X1",
+  "title": "Main $3E counts and releases Tombots",
+  "summary": "On the supported X1 USA image, type 3 ID $3E leads from $80:F96F through $80:FAFD to $87:AF5D. The controller counts other main $3A records, delays opening while two already exist and closes early at two or six according to the argument. Successful allocation passes $0B unchanged to Tombot at X and Y+23. The six state words, script markers and 128-update active interval distinguish this routine from the separately placed Igloo $57 controller. No direct type 3 placement or confirmed producer of $3E appears in the checks described below.",
+  "sources": [
+    "docs/enemies/native/igloo-spawner-controller.md",
+    "docs/enemies/native/tombot-controller.md",
+    "XSharpShared/Engine/Enemies/X1/X1IglooSpawnerControl.cs",
+    "XSharpShared/Engine/Enemies/X1/X1TombotControl.cs",
+    "XSharp/Engine/IO/LevelEntityLoader.cs"
+  ],
+  "blocks": [
+    {
+      "at": "80801B",
+      "m": 8,
+      "x": 8,
+      "count": 3,
+      "role": "Startup data-bank baseline.",
+      "notes": {
+        "80801E": "Set DB to $86. This supports the absolute metadata and receiver addresses, independent of the dispatch program bank."
+      }
+    },
+    {
+      "at": "80D267",
+      "m": 8,
+      "x": 8,
+      "count": 4,
+      "role": "Select the main pool update mode.",
+      "notes": {
+        "80D26A": "A zero $1F15 selects the normal pass.",
+        "80D26C": "Otherwise use the sign-filtered pass."
+      }
+    },
+    {
+      "at": "80D271",
+      "m": 8,
+      "x": 8,
+      "count": 1,
+      "role": "Normal main pass.",
+      "notes": {
+        "80D271": "Walk active main slots before the subsequent small-pool call."
+      }
+    },
+    {
+      "at": "80D51D",
+      "m": 8,
+      "x": 8,
+      "count": 9,
+      "role": "Alternate main pass.",
+      "notes": {
+        "80D529": "Only negative activity reaches the handler here.",
+        "80D52B": "Enter the common dispatch at SEP #$20 without copying the coordinates."
+      }
+    },
+    {
+      "at": "80D530",
+      "m": 8,
+      "x": 8,
+      "count": 10,
+      "role": "Alternate pass for positive activity and common step.",
+      "notes": {
+        "80D534": "Only the visibility path for a negative +$0E. The state does not run.",
+        "80D53E": "Same upper bound and stride as the normal pass."
+      }
+    },
+    {
+      "at": "80D500",
+      "m": 8,
+      "x": 8,
+      "count": 14,
+      "role": "Main loop sets D for each of fifteen 64-byte records.",
+      "notes": {
+        "80D505": "The current record becomes direct page. SEP #$30 then forces byte accumulator and indices.",
+        "80D50A": "Dispatch only for a nonzero +$00 byte.",
+        "80D512": "Ascending order matters if a later slot is allocated on this pass.",
+        "80D515": "$1228 is excluded. The last candidate is $11E8."
+      }
+    },
+    {
+      "at": "80D546",
+      "m": 8,
+      "x": 8,
+      "count": 12,
+      "role": "Stage main record coordinates and tail-dispatch the local ID.",
+      "notes": {
+        "80D54A": "Save previous integer X at +$22, then Y at +$24.",
+        "80D554": "Clear bit 7 of +$0E before calling the actor.",
+        "80D556": "$3E doubles to $7C.",
+        "80D55A": "Read a word from the program bank at $80:F8F3+$7C. No data bank override applies."
+      }
+    },
+    {
+      "at": "80FAFD",
+      "m": 8,
+      "x": 8,
+      "count": 2,
+      "role": "Main $3E bridge with M8/X8 inherited from dispatch.",
+      "notes": {
+        "80FAFD": "Long call crosses into bank $87.",
+        "80FB01": "Return via the stack entry made by $80:D50C or $80:D52B."
+      }
+    },
+    {
+      "at": "87AF5D",
+      "m": 8,
+      "x": 8,
+      "count": 16,
+      "role": "Run the indexed state before body interaction, damage and removal.",
+      "notes": {
+        "87AF5D": "Use the even state byte directly as a byte displacement, without doubling.",
+        "87AF5F": "Program bank $87 holds six observed words. The state routines use RTS.",
+        "87AF64": "Zero entering the check skips body interactions and goes to the visibility service.",
+        "87AF66": "Select the receiver pair from the current script flags, including state changes this visit.",
+        "87AF69": "Shared weapon interaction tests remaining health, +$30 and +$0E.",
+        "87AF6D": "Zero result restores saved attribute bits.",
+        "87AF73": "A nonzero low-seven-bit health result takes the surviving-hit branch.",
+        "87AF75": "Death calls the common effect, then tries six small $2B records and one $38.",
+        "87AF7F": "Clear activity, state and flag words. The death path bypasses normal contact and visibility."
+      }
+    },
+    {
+      "at": "87AF87",
+      "m": 8,
+      "x": 8,
+      "count": 4,
+      "role": "Surviving-hit attribute change.",
+      "notes": {
+        "87AF8B": "Clear bits 1 to 3 while preserving the other bits."
+      }
+    },
+    {
+      "at": "87AF8F",
+      "m": 8,
+      "x": 8,
+      "count": 6,
+      "role": "Ordinary interaction tail.",
+      "notes": {
+        "87AF93": "OR saved bits into current attributes.",
+        "87AF95": "Shared contact check precedes the visibility update.",
+        "87AF99": "Camera-relative bounds service also receives the initial zero-health path.",
+        "87AF9D": "Skip the separate clear call at $87:AFA0."
+      }
+    },
+    {
+      "at": "87AFA4",
+      "m": 8,
+      "x": 8,
+      "count": 1,
+      "role": "Return to the bank $80 bridge.",
+      "notes": {
+        "87AFA4": "Long return. The words at $AFA5 are dispatch data."
+      }
+    },
+    {
+      "at": "87AFB1",
+      "m": 8,
+      "x": 8,
+      "count": 30,
+      "role": "State 0 initializes the generator.",
+      "notes": {
+        "87AFB1": "Common main initialization installs phase 2 and looks up the script family.",
+        "87AFBD": "Preserve bits 1 to 3 after setting bit 4.",
+        "87AFC1": "Any nonzero parameter sets bit 6. Zero leaves the loaded attributes alone.",
+        "87AFCD": "Only exact value 2 suppresses the initial $38 request.",
+        "87AFD4": "Start with six health, contact value four and +$12 set to four.",
+        "87AFE3": "Initial delay is 60 eligible updates, a word.",
+        "87AFE8": "Tentative receiver offset, subject to replacement by the same visit's body check.",
+        "87AFEE": "Start selector 0."
+      }
+    },
+    {
+      "at": "87AFF3",
+      "m": 8,
+      "x": 8,
+      "count": 25,
+      "role": "State 2 holds the opening countdown whenever two other Tombots exist.",
+      "notes": {
+        "87AFF5": "Substitute $3A as the key for the shared scan.",
+        "87AFF7": "Y returns twice the number of other matching slots.",
+        "87AFFD": "Restore this actor's ID before any branch.",
+        "87B002": "Y ranges from zero through 28. For Y >= 4 skip the word decrement but still clock the script.",
+        "87B006": "Only eligible visits consume the wait.",
+        "87B00D": "Preload 128 for phase 6. Phase 4 leaves this word alone.",
+        "87B013": "Set phase 4 and the first-attempt delay of 16.",
+        "87B024": "Load selector 1 immediately and skip the tick."
+      }
+    },
+    {
+      "at": "87B02B",
+      "m": 16,
+      "x": 8,
+      "count": 3,
+      "role": "Common wait tick.",
+      "notes": {
+        "87B02B": "Normalize M8 for both the M8 population branch and the M16 timer branch.",
+        "87B02D": "Advance selector 0."
+      }
+    },
+    {
+      "at": "87B032",
+      "m": 8,
+      "x": 8,
+      "count": 4,
+      "role": "State 4 observes the current selector 1 flag before advancing.",
+      "notes": {
+        "87B034": "Bit 7 selects the transition instead of another tick.",
+        "87B036": "Three nonterminal dwell counts of 8, 8 and 4 precede the terminal marker."
+      }
+    },
+    {
+      "at": "87B03D",
+      "m": 8,
+      "x": 8,
+      "count": 3,
+      "role": "Finish opening.",
+      "notes": {
+        "87B03F": "Visit 21 selects phase 6. Its countdown starts on the next dispatch."
+      }
+    },
+    {
+      "at": "87B042",
+      "m": 8,
+      "x": 8,
+      "count": 12,
+      "role": "State 6 tests duration first. Reaching the population limit also takes the close path.",
+      "notes": {
+        "87B044": "Word decrement precedes both the count and the attempt timer.",
+        "87B046": "A nonzero result proceeds to the population scan.",
+        "87B048": "Also reached from $B085 with M8. Force M16 on both paths.",
+        "87B04D": "Set cooldown to 128 before entering phase 8.",
+        "87B057": "Load selector 2. No attempt occurs on the closing visit."
+      }
+    },
+    {
+      "at": "87B05E",
+      "m": 16,
+      "x": 8,
+      "count": 13,
+      "role": "State 6 repeats the global census under the temporary $3A ID.",
+      "notes": {
+        "87B064": "Count all other active main Tombots regardless of parent or parameter.",
+        "87B06A": "Restore $3E. This write does not create a generator.",
+        "87B06E": "Use only argument bit 1.",
+        "87B076": "Set scratch threshold to 12 bytes for six records."
+      }
+    },
+    {
+      "at": "87B07C",
+      "m": 8,
+      "x": 8,
+      "count": 11,
+      "role": "Apply the cap and consume a due attempt before requesting the main slot.",
+      "notes": {
+        "87B07E": "Default threshold of four bytes means two records.",
+        "87B085": "At or above the threshold, close immediately even if the attempt timer is due.",
+        "87B087": "Count only nonterminal, below-limit visits.",
+        "87B08D": "Reload 96 before allocation. With no earlier cap, attempts fall on active visits 16 and 112.",
+        "87B091": "First free main slot returned in 16-bit X, M8 and Z set on success."
+      }
+    },
+    {
+      "at": "87B095",
+      "m": 8,
+      "x": 16,
+      "count": 16,
+      "role": "Initialize the detached main child or drop a failed attempt.",
+      "notes": {
+        "87B095": "No slot leaves the reloaded countdown intact.",
+        "87B09B": "Copy integer X only.",
+        "87B0A4": "Add 23 to the integer Y word. No fractional bytes are copied.",
+        "87B0AB": "Select main $3A and increment the empty slot's activity byte.",
+        "87B0B3": "Copy the full parameter. No parent address is written.",
+        "87B0B6": "Also reached before allocation with X8. Restore byte widths on every exit."
+      }
+    },
+    {
+      "at": "87B0B9",
+      "m": 8,
+      "x": 8,
+      "count": 4,
+      "role": "State 8 tests selector 2 before ticking.",
+      "notes": {
+        "87B0BB": "Bit 7 ends closing. Nonterminal durations 72 and 8 precede the test that succeeds."
+      }
+    },
+    {
+      "at": "87B0C4",
+      "m": 8,
+      "x": 8,
+      "count": 3,
+      "role": "Enter cooldown.",
+      "notes": {
+        "87B0C6": "Select phase $0A on visit 81. The duration word remains untouched."
+      }
+    },
+    {
+      "at": "87B0C9",
+      "m": 8,
+      "x": 8,
+      "count": 17,
+      "role": "State $0A counts down and rearms the next opening.",
+      "notes": {
+        "87B0CB": "Consume the word initialized on entry to closing.",
+        "87B0D2": "Subsequent waits require 64 eligible visits instead of the initial 60.",
+        "87B0D8": "Return to phase 2 and reset +$35 to 16.",
+        "87B0E0": "Restart selector 0. Its flag controls the effective receiver after RTS."
+      }
+    },
+    {
+      "at": "87B0F0",
+      "m": 16,
+      "x": 8,
+      "count": 3,
+      "role": "Cooldown tick for nonzero residual duration.",
+      "notes": {
+        "87B0F2": "Clock selector 2 until the reset visit."
+      }
+    },
+    {
+      "at": "87B0F7",
+      "m": 8,
+      "x": 8,
+      "count": 26,
+      "role": "Optional initial small $38.",
+      "notes": {
+        "87B0F9": "Allocate a 32-byte record. Failure skips just this request.",
+        "87B104": "Small selector $38 is independent of the main ID space.",
+        "87B114": "Set X unchanged and integer Y+28.",
+        "87B11F": "Combine saved and current attributes and clear bit 4.",
+        "87B12E": "Set +$02, +$0B and +$0C to zero."
+      }
+    },
+    {
+      "at": "87B134",
+      "m": 8,
+      "x": 8,
+      "count": 25,
+      "role": "Death's small $38 request.",
+      "notes": {
+        "87B13A": "Failure still permits main cleanup.",
+        "87B151": "X unchanged and Y+8.",
+        "87B15A": "Retain bit 4 when combining attributes.",
+        "87B169": "+$02 is zero, +$0B and +$0C are one."
+      }
+    },
+    {
+      "at": "87B16F",
+      "m": 8,
+      "x": 8,
+      "count": 27,
+      "role": "Bounded death requests for small $2B.",
+      "notes": {
+        "87B171": "Use a 16-bit loop count of six.",
+        "87B178": "First allocation failure ends the loop.",
+        "87B17F": "Initialize the small selector and copy integer X and Y.",
+        "87B190": "Save the iteration counter across random selection.",
+        "87B19D": "Use a two-bit index in the four-byte argument table at DB:$D1B6.",
+        "87B1A4": "Clear the secondary argument before decrementing the restored count."
+      }
+    },
+    {
+      "at": "87B1FA",
+      "m": 8,
+      "x": 8,
+      "count": 8,
+      "role": "Select the active body pair on every nonzero-health visit.",
+      "notes": {
+        "87B1FE": "Set the receiver row to the low bit of the current script flags.",
+        "87B207": "Row one sets +$20 to $D1AC."
+      }
+    },
+    {
+      "at": "87B20C",
+      "m": 8,
+      "x": 8,
+      "count": 5,
+      "role": "Alternative pair and common exit.",
+      "notes": {
+        "87B211": "Row zero sets +$20 to $D1B1.",
+        "87B213": "Both paths restore the byte accumulator."
+      }
+    },
+    {
+      "at": "84A1D0",
+      "m": 8,
+      "x": 8,
+      "count": 26,
+      "role": "The census returns a byte displacement in Y.",
+      "notes": {
+        "84A1D8": "Use the full header word as the occupied test. The actor dispatch itself tests just the low byte.",
+        "84A1E2": "Compare each candidate's byte ID to the current direct-page ID.",
+        "84A1E9": "Write the matching address as a word before testing self.",
+        "84A1F3": "On the caller's address leave Y unchanged. This provisional list entry may be overwritten.",
+        "84A1F5": "Two increments per counted slot, up to 14 others.",
+        "84A1FD": "Walk $0E68 through $11E8 by $40. Restore both byte widths on return."
+      }
+    },
+    {
+      "at": "828321",
+      "m": 8,
+      "x": 8,
+      "count": 13,
+      "role": "Main allocation scan.",
+      "notes": {
+        "828329": "First zero word reaches the shared success return with X16.",
+        "828331": "Exhaustion at $1228 returns A=1 with Z clear."
+      }
+    },
+    {
+      "at": "8282D3",
+      "m": 8,
+      "x": 16,
+      "count": 13,
+      "role": "Small allocation scan for the two auxiliary selectors.",
+      "notes": {
+        "8282D5": "31 slots of $20 bytes start at $1928.",
+        "8282DB": "Take the same success return as the main allocator.",
+        "8282E3": "Exclusive end is $1D08."
+      }
+    },
+    {
+      "at": "82833B",
+      "m": 16,
+      "x": 16,
+      "count": 2,
+      "role": "Allocator success.",
+      "notes": {
+        "82833B": "Force byte A and Z while keeping the 16-bit address in X."
+      }
+    },
+    {
+      "at": "82827D",
+      "m": 8,
+      "x": 8,
+      "count": 23,
+      "role": "Main setup and index into the two-byte ID metadata.",
+      "notes": {
+        "828283": "Default receiver row 3 will be replaced in the parent.",
+        "82827F": "Initial phase 2.",
+        "82828A": "Index is ($3E-1)*2=$7A. Under DB=$86 the first byte at $86:A65E is $8F.",
+        "82828F": "Second byte $88 selects the entries at $7F:8288 and $7F:8388.",
+        "82829D": "Install attributes before the caller changes them."
+      }
+    },
+    {
+      "at": "848F07",
+      "m": 8,
+      "x": 8,
+      "count": 38,
+      "role": "Script selector, directory and installation of timing and control flags.",
+      "notes": {
+        "848F18": "The family byte indexes three-byte directory records.",
+        "848F1C": "Family $8F uses the low word at $AF:A1AD.",
+        "848F24": "Load the third directory byte as the data bank.",
+        "848F34": "The selector indexes relative words based at $AF:DE15. Selectors 0, 1 and 2 resolve to $DE23, $DE28 and $DE36.",
+        "848F38": "Common entry from advance with M16. Store the new offset.",
+        "848F3E": "Load dwell byte.",
+        "848F44": "Install flags immediately. The parent checks both the sign and low bit.",
+        "848F50": "Restore the incoming widths after restoring DB."
+      }
+    },
+    {
+      "at": "848F51",
+      "m": 8,
+      "x": 8,
+      "count": 1,
+      "role": "Selector and advance return.",
+      "notes": {
+        "848F51": "Both callers here enter with byte A and indices."
+      }
+    },
+    {
+      "at": "848EEA",
+      "m": 8,
+      "x": 8,
+      "count": 16,
+      "role": "Advance the dwell counter by one tick.",
+      "notes": {
+        "848EF0": "When time remains, return through $8F4F preserving the flags byte.",
+        "848EFA": "Move three bytes to the next record.",
+        "848EFF": "For a nonterminal entry read the next one directly.",
+        "848F03": "Terminal entries use a relative loop word at the next address. Here the displacement is -3."
+      }
+    },
+    {
+      "at": "828398",
+      "m": 8,
+      "x": 8,
+      "count": 6,
+      "role": "Final clear after death requests.",
+      "notes": {
+        "82839A": "Clear +$00 and +$01 as a word, followed by +$02/+03 and +$0E/+0F."
+      }
+    },
+    {
+      "at": "80FAE9",
+      "m": 8,
+      "x": 8,
+      "count": 2,
+      "role": "Main $3A bridge dispatches the newly allocated actor.",
+      "notes": {
+        "80FAE9": "The child lands at the Tombot entry documented in XSharp."
+      }
+    },
+    {
+      "at": "83E404",
+      "m": 8,
+      "x": 8,
+      "count": 2,
+      "role": "Tombot's own table is in program bank $83.",
+      "notes": {
+        "83E406": "The allocator required a zero header before +$00 was incremented. Initial +$01 is zero."
+      }
+    },
+    {
+      "at": "83E450",
+      "m": 8,
+      "x": 8,
+      "count": 15,
+      "role": "First child tests of the inherited parameter.",
+      "notes": {
+        "83E456": "Exact value $80 also clears the child Y high byte.",
+        "83E45E": "Bit 1 skips the child attribute OR when set.",
+        "83E46C": "Child +$33 here holds attribute bits. Parent +$33 is a timer."
+      }
+    },
+    {
+      "at": "83E471",
+      "m": 8,
+      "x": 8,
+      "count": 6,
+      "role": "Child saves the alternate attributes.",
+      "notes": {
+        "83E475": "Save bits 1 to 3 even with argument bit 1 set.",
+        "83E479": "The next branch also consults argument bit 4."
+      }
+    },
+    {
+      "at": "88C44B",
+      "m": 8,
+      "x": 8,
+      "count": 1,
+      "role": "A potential $3E writer actually requests a small slot.",
+      "notes": {
+        "88C44B": "JSL returns X16 into the $1928 pool."
+      }
+    },
+    {
+      "at": "88C44F",
+      "m": 8,
+      "x": 16,
+      "count": 5,
+      "role": "Small ID $3E producer excluded from the main census.",
+      "notes": {
+        "88C456": "Store $3E in this small record. The following store saves X in the producer."
+      }
+    },
+    {
+      "at": "80D36B",
+      "m": 8,
+      "x": 8,
+      "count": 4,
+      "role": "Small pool selects a different word table.",
+      "notes": {
+        "80D36F": "Offset $7C here indexes $80:F44B."
+      }
+    },
+    {
+      "at": "80F581",
+      "m": 8,
+      "x": 8,
+      "count": 2,
+      "role": "Small $3E bridge.",
+      "notes": {
+        "80F581": "Absolute long operand targets $88:EB44."
+      }
+    },
+    {
+      "at": "88EB44",
+      "m": 8,
+      "x": 8,
+      "count": 2,
+      "role": "Distinct small $3E controller.",
+      "notes": {
+        "88EB46": "Separate program-bank table at $88:EB49."
+      }
+    }
+  ],
+  "fields": [
+    {
+      "base": "Main $3E direct page",
+      "offset": "+$00",
+      "size": 1,
+      "meaning": "Activity byte. Together with phase it forms the word used to find free records and count occupied slots.",
+      "refs": [
+        "80D508",
+        "84A1D8",
+        "828326",
+        "82839A"
+      ]
+    },
+    {
+      "base": "Main $3E direct page",
+      "offset": "+$01",
+      "size": 1,
+      "meaning": "Even displacement from zero to $0A into six bank $87 words. No range guard is present here.",
+      "refs": [
+        "87AF5D",
+        "82827F",
+        "87B013",
+        "87B03F",
+        "87B053",
+        "87B0C6",
+        "87B0D8"
+      ]
+    },
+    {
+      "base": "Main $3E direct page",
+      "offset": "+$05",
+      "size": 2,
+      "meaning": "Integer X copied to each successful child. The fraction at +$04 is outside this copy.",
+      "refs": [
+        "80D548",
+        "87B099",
+        "87B109",
+        "87B146",
+        "87B184"
+      ]
+    },
+    {
+      "base": "Main $3E direct page",
+      "offset": "+$08",
+      "size": 2,
+      "meaning": "Integer Y. Main child offset is +23, initial small $38 offset is +28, final small $38 offset is +8, $2B gets the same Y.",
+      "refs": [
+        "87B09E",
+        "87B10E",
+        "87B14B",
+        "87B189"
+      ]
+    },
+    {
+      "base": "Main $3E direct page",
+      "offset": "+$0A",
+      "size": 1,
+      "meaning": "Dispatch ID $3E, temporarily $3A only during the other-record census.",
+      "refs": [
+        "80D556",
+        "87AFF5",
+        "87AFFD",
+        "87B062",
+        "87B06A",
+        "84A1E2"
+      ]
+    },
+    {
+      "base": "Main $3E direct page",
+      "offset": "+$0B",
+      "size": 1,
+      "meaning": "Nonzero sets attribute bit 6. Exactly 2 suppresses the first small $38. Bit 1 chooses active cap six versus two. All bits go to the main child.",
+      "refs": [
+        "87AFBF",
+        "87AFCB",
+        "87B06C",
+        "87B0B1"
+      ]
+    },
+    {
+      "base": "Main $3E direct page",
+      "offset": "+$0E",
+      "size": 1,
+      "meaning": "Visibility and interaction flags. Main dispatch clears bit 7 before state execution.",
+      "refs": [
+        "80D554",
+        "87AF69",
+        "87AF99",
+        "82839E"
+      ]
+    },
+    {
+      "base": "Main $3E direct page",
+      "offset": "+$0F",
+      "size": 1,
+      "meaning": "Script control. Bit 7 gates opening and closing transitions before each tick. Bit 0 chooses the receiver pair after the state returns.",
+      "refs": [
+        "87B032",
+        "87B0B9",
+        "87B1FA",
+        "848F44"
+      ]
+    },
+    {
+      "base": "Main $3E direct page",
+      "offset": "+$11",
+      "size": 1,
+      "meaning": "Attribute byte from WRAM. Apply bits 4 and optionally 6 at initialization. Surviving hits mask bits 1 to 3.",
+      "refs": [
+        "82829D",
+        "87AFB9",
+        "87AFC7",
+        "87AF8B",
+        "87AF93"
+      ]
+    },
+    {
+      "base": "Main $3E direct page",
+      "offset": "+$12",
+      "size": 1,
+      "meaning": "Display order selector initialized to four.",
+      "refs": [
+        "87AFDC"
+      ]
+    },
+    {
+      "base": "Main $3E direct page",
+      "offset": "+$13",
+      "size": 1,
+      "meaning": "Dwell ticks, decremented only by explicit calls to the advance service.",
+      "refs": [
+        "848F3E",
+        "848EEE"
+      ]
+    },
+    {
+      "base": "Main $3E direct page",
+      "offset": "+$14",
+      "size": 2,
+      "meaning": "Script cursor. In this family the directory supplies bank $AF, and advance explicitly restores that bank for reads.",
+      "refs": [
+        "848F20",
+        "848EF5",
+        "848F38"
+      ]
+    },
+    {
+      "base": "Main $3E direct page",
+      "offset": "+$16",
+      "size": 1,
+      "meaning": "Family $8F from the two-byte metadata pair indexed by ID minus one.",
+      "refs": [
+        "82828A",
+        "82828D",
+        "848F0E"
+      ]
+    },
+    {
+      "base": "Main $3E direct page",
+      "offset": "+$20",
+      "size": 2,
+      "meaning": "Receiver offset. The post-state check selects DB:$D1AC if flag bit 0 is set, DB:$D1B1 otherwise, overriding tentative state stores.",
+      "refs": [
+        "87AFE8",
+        "87B01E",
+        "87B0E9",
+        "87B207",
+        "87B211"
+      ]
+    },
+    {
+      "base": "Main $3E direct page",
+      "offset": "+$26",
+      "size": 1,
+      "meaning": "Contact value initialized to four.",
+      "refs": [
+        "87AFD8"
+      ]
+    },
+    {
+      "base": "Main $3E direct page",
+      "offset": "+$27",
+      "size": 1,
+      "meaning": "Health six. On a reported interaction test only the low seven bits before deciding on death.",
+      "refs": [
+        "87AFD4",
+        "87AF62",
+        "87AF6F",
+        "87AF71"
+      ]
+    },
+    {
+      "base": "Main $3E direct page",
+      "offset": "+$28",
+      "size": 1,
+      "meaning": "Receiver row overwritten with the script low bit before the interaction check.",
+      "refs": [
+        "828283",
+        "87B1FE"
+      ]
+    },
+    {
+      "base": "Main $3E direct page",
+      "offset": "+$33",
+      "size": 2,
+      "meaning": "16-bit countdown reused for the opening wait, active duration and cooldown. Waiting pauses at the first cap. Active duration ends early at its own cap.",
+      "refs": [
+        "87AFE3",
+        "87B006",
+        "87B00D",
+        "87B044",
+        "87B04D",
+        "87B0CB",
+        "87B0D2"
+      ]
+    },
+    {
+      "base": "Main $3E direct page",
+      "offset": "+$35",
+      "size": 1,
+      "meaning": "Initial attempt delay 16. Later attempts cost 96 eligible visits regardless of allocator outcome.",
+      "refs": [
+        "87B017",
+        "87B087",
+        "87B08D",
+        "87B0DC"
+      ]
+    },
+    {
+      "base": "Main $3E direct page",
+      "offset": "+$37",
+      "size": 1,
+      "meaning": "Saved attribute mask $0E for restoration and for small $38 records.",
+      "refs": [
+        "87AFBD",
+        "87AF8F",
+        "87B119",
+        "87B156"
+      ]
+    },
+    {
+      "base": "Main $3A child at X",
+      "offset": "+$0B",
+      "size": 1,
+      "meaning": "Full parameter. Its own initializer consults equality to $80, bit 1 and bit 4.",
+      "refs": [
+        "87B0B3",
+        "83E454",
+        "83E45E",
+        "83E479"
+      ]
+    },
+    {
+      "base": "Small record at X",
+      "offset": "+$0A",
+      "size": 1,
+      "meaning": "$38 for initial and death auxiliary requests, $2B for the bounded death loop.",
+      "refs": [
+        "87B104",
+        "87B141",
+        "87B17F"
+      ]
+    },
+    {
+      "base": "Small record at X",
+      "offset": "+$0B",
+      "size": 2,
+      "meaning": "Two separate argument bytes. Initial $38 uses 0,0 and final $38 uses 1,1. $2B uses a selected argument then zero.",
+      "refs": [
+        "87B129",
+        "87B12E",
+        "87B164",
+        "87B169",
+        "87B1A0",
+        "87B1A4"
+      ]
+    },
+    {
+      "base": "Absolute scratch",
+      "offset": "$0000",
+      "size": 1,
+      "meaning": "After the census the low byte of its first address is reused as a threshold for Y. The code needs only the count at this point.",
+      "refs": [
+        "84A1E9",
+        "87B076",
+        "87B07E",
+        "87B082"
+      ]
+    }
+  ],
+  "pointers": [
+    {
+      "at": "80F96F",
+      "width": 2,
+      "bank": "80",
+      "target": "80FAFD",
+      "use": "80D55A",
+      "meaning": "Main selector $3E indexes word $F8F3+$7C in program bank $80."
+    },
+    {
+      "at": "80FAFE",
+      "width": 3,
+      "bank": "87",
+      "target": "87AF5D",
+      "use": "80FAFD",
+      "meaning": "Three-byte actor call in the main bridge."
+    },
+    {
+      "at": "87AFA5",
+      "width": 2,
+      "bank": "87",
+      "target": "87AFB1",
+      "use": "87AF5F",
+      "meaning": "State 0 by byte displacement in bank $87. Initialize."
+    },
+    {
+      "at": "87AFA7",
+      "width": 2,
+      "bank": "87",
+      "target": "87AFF3",
+      "use": "87AF5F",
+      "meaning": "State 2 by byte displacement in bank $87. Count and wait."
+    },
+    {
+      "at": "87AFA9",
+      "width": 2,
+      "bank": "87",
+      "target": "87B032",
+      "use": "87AF5F",
+      "meaning": "State 4 by byte displacement in bank $87. Opening marker."
+    },
+    {
+      "at": "87AFAB",
+      "width": 2,
+      "bank": "87",
+      "target": "87B042",
+      "use": "87AF5F",
+      "meaning": "State 6 by byte displacement in bank $87. Active attempts."
+    },
+    {
+      "at": "87AFAD",
+      "width": 2,
+      "bank": "87",
+      "target": "87B0B9",
+      "use": "87AF5F",
+      "meaning": "State 8 by byte displacement in bank $87. Closing marker."
+    },
+    {
+      "at": "87AFAF",
+      "width": 2,
+      "bank": "87",
+      "target": "87B0C9",
+      "use": "87AF5F",
+      "meaning": "State 10 by byte displacement in bank $87. Cooldown."
+    },
+    {
+      "at": "87AF67",
+      "width": 2,
+      "bank": "87",
+      "target": "87B1FA",
+      "use": "87AF66",
+      "meaning": "Local post-state receiver selection."
+    },
+    {
+      "at": "87AF6A",
+      "width": 3,
+      "bank": "84",
+      "target": "849B43",
+      "use": "87AF69",
+      "meaning": "Common interaction service."
+    },
+    {
+      "at": "87AF7A",
+      "width": 2,
+      "bank": "87",
+      "target": "87B16F",
+      "use": "87AF79",
+      "meaning": "Local loop for up to six small records."
+    },
+    {
+      "at": "87AF7D",
+      "width": 2,
+      "bank": "87",
+      "target": "87B134",
+      "use": "87AF7C",
+      "meaning": "Final small $38."
+    },
+    {
+      "at": "87AF80",
+      "width": 3,
+      "bank": "82",
+      "target": "828398",
+      "use": "87AF7F",
+      "meaning": "Clear the main header."
+    },
+    {
+      "at": "87AFB2",
+      "width": 3,
+      "bank": "82",
+      "target": "82827D",
+      "use": "87AFB1",
+      "meaning": "Initialize a main record."
+    },
+    {
+      "at": "87AFD0",
+      "width": 2,
+      "bank": "87",
+      "target": "87B0F7",
+      "use": "87AFCF",
+      "meaning": "Initial small $38."
+    },
+    {
+      "at": "87AFF8",
+      "width": 3,
+      "bank": "84",
+      "target": "84A1D0",
+      "use": "87AFF7",
+      "meaning": "Opening wait census."
+    },
+    {
+      "at": "87B065",
+      "width": 3,
+      "bank": "84",
+      "target": "84A1D0",
+      "use": "87B064",
+      "meaning": "Active population census."
+    },
+    {
+      "at": "87B092",
+      "width": 3,
+      "bank": "82",
+      "target": "828321",
+      "use": "87B091",
+      "meaning": "Main child allocator."
+    },
+    {
+      "at": "87B0FA",
+      "width": 3,
+      "bank": "82",
+      "target": "8282D3",
+      "use": "87B0F9",
+      "meaning": "Small allocator for $38."
+    },
+    {
+      "at": "87B137",
+      "width": 3,
+      "bank": "82",
+      "target": "8282D3",
+      "use": "87B136",
+      "meaning": "Death's small $38 allocator."
+    },
+    {
+      "at": "87B175",
+      "width": 3,
+      "bank": "82",
+      "target": "8282D3",
+      "use": "87B174",
+      "meaning": "Small $2B allocator."
+    },
+    {
+      "at": "87B025",
+      "width": 3,
+      "bank": "84",
+      "target": "848F07",
+      "use": "87B024",
+      "meaning": "Start opening script."
+    },
+    {
+      "at": "87B037",
+      "width": 3,
+      "bank": "84",
+      "target": "848EEA",
+      "use": "87B036",
+      "meaning": "Consume a nonterminal opening tick."
+    },
+    {
+      "at": "AFA1AD",
+      "width": 3,
+      "bank": "AF",
+      "target": "AFDE15",
+      "use": "848F1C",
+      "meaning": "Directory family $8F. Low word read here, bank byte at $84:8F24."
+    },
+    {
+      "at": "80F967",
+      "width": 2,
+      "bank": "80",
+      "target": "80FAE9",
+      "use": "80D55A",
+      "meaning": "Main $3A word at $F8F3+$74."
+    },
+    {
+      "at": "80FAEA",
+      "width": 3,
+      "bank": "83",
+      "target": "83E404",
+      "use": "80FAE9",
+      "meaning": "Long call to Tombot."
+    },
+    {
+      "at": "83E444",
+      "width": 2,
+      "bank": "83",
+      "target": "83E450",
+      "use": "83E406",
+      "meaning": "First bank $83 state word."
+    },
+    {
+      "at": "88C44C",
+      "width": 3,
+      "bank": "82",
+      "target": "8282D3",
+      "use": "88C44B",
+      "meaning": "Small pool source of the unrelated $3E."
+    },
+    {
+      "at": "80F44B",
+      "width": 2,
+      "bank": "80",
+      "target": "80F581",
+      "use": "80D36F",
+      "meaning": "Small $3E word at $F3CF+$7C."
+    },
+    {
+      "at": "80F582",
+      "width": 3,
+      "bank": "88",
+      "target": "88EB44",
+      "use": "80F581",
+      "meaning": "Small $3E reaches a separate bank $88 entry."
+    },
+    {
+      "at": "80D26D",
+      "width": 2,
+      "bank": "80",
+      "target": "80D51D",
+      "use": "80D26C",
+      "meaning": "Filtered main pass."
+    },
+    {
+      "at": "80D272",
+      "width": 2,
+      "bank": "80",
+      "target": "80D500",
+      "use": "80D271",
+      "meaning": "Normal main pass."
+    },
+    {
+      "at": "80D52C",
+      "width": 2,
+      "bank": "80",
+      "target": "80D550",
+      "use": "80D52B",
+      "meaning": "Direct entry to the common ID selection."
+    },
+    {
+      "at": "80D50D",
+      "width": 2,
+      "bank": "80",
+      "target": "80D546",
+      "use": "80D50C",
+      "meaning": "Normal record preparation."
+    }
+  ],
+  "gaps": [
+    "Static review of X1 USA SHA-1 449A00631208FBCC8D58209E66D0D488674B7FB1. No type 3 $3E in 1,147 event tuples. Stage $08 has $3A at indices 63, 64, 67 and 68 and $57 at 62, 65 and 70. Those separate placements do not establish a $3E placement.",
+    "Only $80:FAFD matches a direct long call to this entry. No direct long jump or bank $87 near call or jump to it was located. At all 62 byte matches for a long call to $82:8321, the first indexed +$0A store in the next 151 bytes had a preceding immediate other than $3E. The explicit small-pool writer at $88:C454 and the two self-restores are accounted for. This signature search cannot exclude computed IDs, alternate allocation or indirect entry.",
+    "Timing uses uninterrupted controller visits after initialization with the observed $86 data bank, no early limit and no removal. Opening and closing take 21 and 81 visits including marker recognition. Attempts fall on visits 97 and 193. The first return to state 2 is at 418 and a later full cycle takes 422. Slot order, visibility, allocation failure, continued child occupancy and alternate passes can change observed play.",
+    "No live execution, canonical actor name, full receiver damage matrix or downstream effect interpretation is established. HunterBaseStudio event editing separates category, ObjectId and SubId. Preserve that distinction and the independent XSharp Igloo timing when indexing the evidence."
+  ]
+}

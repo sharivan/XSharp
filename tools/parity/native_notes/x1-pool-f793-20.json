@@ -1,0 +1,1603 @@
+{
+  "id": "x1-pool-f793-20",
+  "game": "X1",
+  "title": "Flame Mammoth fire, slot admission and oil ignition",
+  "summary": "X1 USA, SHA-1 449A00631208FBCC8D58209E66D0D488674B7FB1. ID $20 belongs to the $F793 projectile pool and has no direct stage-event family. Its producer is the type 3 ID $0C Flame Mammoth action at $87:9503. The two type 3 placements are stage 04 #94 at (7935,672) and decimal stage 11 #82 at (3839,672), both parameter zero. Their seven-byte records at $85:91A0 and $85:A535 agree with the placement list. A positive attack marker consumes a burst attempt even on allocation failure. A successfully allocated shot checks the stored parent HP before choosing its speed or issuing a command. The normal walk processes shots before the type 3 body. A projectile allocated by that body first moves on its own later dispatch. Terrain impact stops future ballistic steps but leaves the shot eligible for player contact and oil ignition until retirement.",
+  "sources": [
+    "EnemyExtractor/RomImage.cs",
+    "docs/bosses/review/X1-FlameMammoth.md",
+    "docs/bosses/encounters/X1-FlameMammoth.md",
+    "docs/bosses/review/flame-mammoth/README.md",
+    "XSharp.Bosses.X1/Controllers/FlameMammothControl.cs",
+    "XSharp.Bosses.X1/Mammoth.cs",
+    "XSharp.Bosses.X1/MammothShot.cs",
+    "XSharp.Tests/X1FlameMammothControlTests.cs"
+  ],
+  "gaps": [
+    "Static analysis of the supplied image and source. No emulator, new test run, movie, or room timing validation. These counts describe dispatches. The alternate pass and relative slot order can change which states are visible to oil in an individual frame.",
+    "The raw parent link has no generation, occupancy or type check. The ignition scan accepts active ID $20 records without testing ownership, flight mode, current animation or visibility. The managed shot search is owner-scoped. If a puddle runs before a newly allocated higher-address fire slot, it can inspect that slot before initialization. A zero +$20 descriptor rejects overlap. Stale nonzero descriptors could change that result because the release service leaves +$20 intact. This ordering risk remains untested. The managed adapter initializes entity health to 1 and ignores weapon hits. The source record initializes +$27 to 2 and has no local weapon scan. Reused records, concurrent encounters and overlap timing need a live comparison.",
+    "The managed fire controller requests contact until its impact timer expires. The native shared contact service additionally reads prior submission and global gates. A requested check alone cannot establish damage on a particular frame. The full vehicle response and terrain-corner cases remain open."
+  ],
+  "blocks": [
+    {
+      "at": "80D4A3",
+      "count": 14,
+      "m": 8,
+      "x": 8,
+      "role": "Walk the normal projectile records.",
+      "notes": {
+        "80D4A5": "Begin at $1428.",
+        "80D4A8": "Each record becomes the direct page.",
+        "80D4AD": "Skip unoccupied slots.",
+        "80D4AF": "Dispatch occupied slots through the snapshot entry.",
+        "80D4B5": "Add $40 up to $1628 exclusive. This visits eight records."
+      }
+    },
+    {
+      "at": "80D4C0",
+      "count": 9,
+      "m": 8,
+      "x": 8,
+      "role": "Handle the alternate pass.",
+      "notes": {
+        "80D4C2": "This pass begins earlier at $1228 and covers sixteen records including the eight enemy projectiles.",
+        "80D4CC": "Only negative occupancy takes the controller call.",
+        "80D4CE": "Enter after the integer snapshot."
+      }
+    },
+    {
+      "at": "80D4D3",
+      "count": 10,
+      "m": 8,
+      "x": 8,
+      "role": "Keep positive records separate from actor updates.",
+      "notes": {
+        "80D4D5": "Without submission bit 7 this positive slot is skipped.",
+        "80D4D7": "Resubmit without ticking motion, contact, the owner check or animation.",
+        "80D4E1": "Stop at $1628."
+      }
+    },
+    {
+      "at": "80D4E9",
+      "count": 12,
+      "m": 8,
+      "x": 8,
+      "role": "Resolve the projectile ID.",
+      "notes": {
+        "80D4ED": "Save integer X and Y at +$22 and +$24.",
+        "80D4F3": "The alternate call joins here.",
+        "80D4F7": "Clear submission bit 7 while preserving the lower bits.",
+        "80D4FD": "Double byte ID $20 and index a word in the program bank."
+      }
+    },
+    {
+      "at": "80F894",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Enter the fire controller.",
+      "notes": {
+        "80F894": "Long-call bank $87. The final RTL returns to the local RTS."
+      }
+    },
+    {
+      "at": "878637",
+      "count": 5,
+      "m": 8,
+      "x": 8,
+      "role": "Check the parent on every mode.",
+      "notes": {
+        "878639": "Use the word at +$0C and byte index $27 to read parent HP.",
+        "87863B": "Ignore the high bit, so a parent byte $80 also retires the child.",
+        "87863F": "Tail-call slot release before any mode work if the low seven bits vanish."
+      }
+    },
+    {
+      "at": "878643",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Select one of three handlers.",
+      "notes": {
+        "878645": "Mode is an even byte offset into a program-bank word table."
+      }
+    },
+    {
+      "at": "87864E",
+      "count": 43,
+      "m": 8,
+      "x": 8,
+      "role": "Derive the launch velocity and begin sequence $17.",
+      "notes": {
+        "878650": "Select mode 2 and receiver 2.",
+        "878656": "Assembly 6 uses the resource at $7F:8201.",
+        "878662": "Merge $7F:8301 with the inherited facing.",
+        "878668": "Damage and local HP both start at 2.",
+        "878671": "Set the collision descriptor to $86:C365.",
+        "878676": "Subtract current player integer X from the already offset shot X.",
+        "878679": "No borrow means the difference is nonnegative. Otherwise negate the word to get its magnitude.",
+        "87867F": "Compare with 80 pixels unsigned.",
+        "878682": "Loading $0440 preserves carry from the comparison.",
+        "878685": "Distances at least 80 retain 1088 subpixels. At 79 or less use 608.",
+        "87868C": "Read +$10 and +$11 together. Two shifts put attribute bit 6 into carry.",
+        "878690": "Set keeps positive VX. Clear negates it, independent of the sign of the distance.",
+        "87869A": "Clear the full upward speed.",
+        "8786A0": "Set the gravity increment to 16 subpixels.",
+        "8786A4": "Select sequence $17.",
+        "8786AA": "Issue command $5B once, then fall through to movement without returning."
+      }
+    },
+    {
+      "at": "8786AE",
+      "count": 10,
+      "m": 8,
+      "x": 8,
+      "role": "Integrate, tick and resolve terrain before contact.",
+      "notes": {
+        "8786AE": "$82:81E8 subtracts the gravity byte from upward speed before moving. First VY is -16, so Y increases by 1/16 pixel before terrain correction.",
+        "8786B2": "Tick sequence $17 immediately. Its sign marker at 12 loops four ticks later without terminating flight.",
+        "8786B6": "Refresh terrain flags and position.",
+        "8786BC": "A zero result continues to contact. Any nonzero +$2B begins impact.",
+        "8786C0": "Select mode 4 without clearing velocity.",
+        "8786C4": "Select sequence $18 and continue directly to contact. Its first separate tick occurs on the next dispatch."
+      }
+    },
+    {
+      "at": "8786CA",
+      "count": 5,
+      "m": 8,
+      "x": 8,
+      "role": "Run impact until the terminal marker.",
+      "notes": {
+        "8786CA": "Advance the sequence without the velocity integrator.",
+        "8786CE": "The terrain service still runs and can adjust position.",
+        "8786D4": "A clear sign bit keeps the common contact path.",
+        "8786D6": "Sequence $18 at $AF:A7BA first sets bit 7 on tick 17. This releases the slot before final contact and submission."
+      }
+    },
+    {
+      "at": "8786DA",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Attempt contact before refreshing submission.",
+      "notes": {
+        "8786DA": "The shared service can reject the hit. Its return value does not choose a branch here.",
+        "8786DE": "Tail-call the ordinary camera bounds and submission service."
+      }
+    },
+    {
+      "at": "80D546",
+      "count": 12,
+      "m": 8,
+      "x": 8,
+      "role": "Resolve the parent selector in the type 3 pool.",
+      "notes": {
+        "80D55A": "Type 3 uses its own directory at $80:F8F3. Doubling $0C selects $F90B."
+      }
+    },
+    {
+      "at": "80FA03",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Enter the body controller.",
+      "notes": {
+        "80FA03": "Enter the same long program bank as the projectile through a different veneer."
+      }
+    },
+    {
+      "at": "8791A7",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "Find the combat path.",
+      "notes": {
+        "8791A9": "Reset the trunk request byte before mode selection.",
+        "8791AD": "The five program-bank words include combat at byte offset 4."
+      }
+    },
+    {
+      "at": "879303",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "Dispatch before processing incoming weapons.",
+      "notes": {
+        "879305": "Merge cached attributes.",
+        "879309": "Select by body +$02. Body weapon scanning follows at $87:9316, so allocation can precede a lethal result."
+      }
+    },
+    {
+      "at": "879503",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Choose the burst step.",
+      "notes": {
+        "879505": "The body uses byte +$03 as an even offset."
+      }
+    },
+    {
+      "at": "87950E",
+      "count": 18,
+      "m": 8,
+      "x": 8,
+      "role": "Select or resume a burst.",
+      "notes": {
+        "879510": "Advance to step 2.",
+        "879514": "Select sequence 5.",
+        "87951A": "Pass $0B to the trunk.",
+        "87951E": "A nonzero remaining count skips the new draw.",
+        "879522": "Default to four attempts.",
+        "879524": "Advance the shared random state once.",
+        "879529": "An even byte retains four.",
+        "87952B": "With an odd byte compare original bits 1 through 4 against 3.",
+        "87952F": "Values 3 through 15 increase the count to five.",
+        "879531": "Values 0 through 2 decrease the count to three."
+      }
+    },
+    {
+      "at": "879535",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Finish setup without firing.",
+      "notes": {
+        "879535": "Only the odd higher group increments.",
+        "879537": "All paths run the terrain service. A new sequence does not attempt allocation yet."
+      }
+    },
+    {
+      "at": "87953C",
+      "count": 7,
+      "m": 8,
+      "x": 8,
+      "role": "Use the marker produced on this update.",
+      "notes": {
+        "87953C": "Recompute facing from the current player and boss integer X. Equality sets bit 6.",
+        "879540": "Tick the sequence before the terrain probe and marker test.",
+        "87954A": "Zero takes the oil-edge test. Sequence 5 at $AF:A696 sets marker 1 on tick 19 and $80 on tick 44. Its one-tick terminal entry loops at 45.",
+        "87954C": "A negative marker takes the end-of-cycle path.",
+        "87954E": "Positive reaches the projectile allocator and returns M8/X16."
+      }
+    },
+    {
+      "at": "879552",
+      "count": 25,
+      "m": 8,
+      "x": 16,
+      "role": "Create a fire record or consume a failed attempt.",
+      "notes": {
+        "879552": "Full pool skips every child write.",
+        "879554": "Increment occupancy on a free first word.",
+        "879559": "Write ID $20 in the $1428 pool.",
+        "879560": "Transfer only attribute bit 6.",
+        "879564": "Two byte shifts move that bit into carry. REP and LDA preserve the decision.",
+        "87956A": "Right chooses +42, left chooses -42.",
+        "879572": "Write the integer X word. Fractions survive the allocation.",
+        "87957B": "Y is seven pixels above the body.",
+        "87957F": "Save the body direct page as a word in child +$0C.",
+        "879582": "Both paths restore byte widths.",
+        "879584": "Decrement once even on failure and return without the edge check."
+      }
+    },
+    {
+      "at": "879587",
+      "count": 11,
+      "m": 8,
+      "x": 8,
+      "role": "Leave a burst only when the count is depleted.",
+      "notes": {
+        "879589": "A nonzero remainder goes straight to the edge test.",
+        "87958D": "Select step 4 and arm 90 decrements.",
+        "879595": "Switch to sequence zero and write trunk request 6.",
+        "87959D": "Both the zero-marker path and negative-marker paths check the first oil slot."
+      }
+    },
+    {
+      "at": "8795A0",
+      "count": 6,
+      "m": 8,
+      "x": 8,
+      "role": "Recover after the final marker.",
+      "notes": {
+        "8795A8": "Refresh terrain after facing and animation.",
+        "8795AC": "Decrement the timer once per recovery dispatch.",
+        "8795B0": "Reenter action selection on the zero-producing update."
+      }
+    },
+    {
+      "at": "8795B3",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Keep recovering.",
+      "notes": {
+        "8795B3": "A nonzero count returns to combat processing."
+      }
+    },
+    {
+      "at": "87973C",
+      "count": 17,
+      "m": 8,
+      "x": 8,
+      "role": "Check the first physical shot slot for a reversal opportunity.",
+      "notes": {
+        "87973E": "Skip the override when +$36 is zero.",
+        "879742": "Begin at $1428.",
+        "87974D": "Require an occupied ID $21 slot. A fire record in this slot prevents the oil override here.",
+        "879753": "Select an edge by bit 0 of +$38.",
+        "87975C": "One side uses oil X minus $1E5E."
+      }
+    },
+    {
+      "at": "879761",
+      "count": 16,
+      "m": 16,
+      "x": 16,
+      "role": "Check the opposite edge and change the parent action.",
+      "notes": {
+        "879765": "Form $1E60 plus 256 before subtracting oil X.",
+        "87976C": "Reject borrow from either distance calculation.",
+        "879771": "Only unsigned distances below 64 qualify.",
+        "879777": "Select action 6 and update the saved action bytes.",
+        "87977F": "Reset the step without decrementing the burst."
+      }
+    },
+    {
+      "at": "879782",
+      "count": 10,
+      "m": 8,
+      "x": 16,
+      "role": "Audit the edge scan limit.",
+      "notes": {
+        "879782": "Enter from either A width. X still holds $1428.",
+        "879786": "Adding $40 makes the first successor $1468.",
+        "87978C": "This code compares that absolute address with $0040. The loop cannot reach slot two from the observed start.",
+        "879791": "Restore byte indexes."
+      }
+    },
+    {
+      "at": "828358",
+      "count": 13,
+      "m": 8,
+      "x": 8,
+      "role": "Find a free enemy projectile slot.",
+      "notes": {
+        "82835A": "Set X to $1428.",
+        "82835D": "Read the first word, testing both occupancy and mode for zero.",
+        "828360": "Success branches to the shared flag-setting return.",
+        "828364": "Otherwise increment the pointer by $40.",
+        "828368": "The range ends before $1628.",
+        "82836F": "Exhaustion returns A = 1 with Z clear and X16."
+      }
+    },
+    {
+      "at": "82833B",
+      "count": 2,
+      "m": 16,
+      "x": 16,
+      "role": "Report allocation success.",
+      "notes": {
+        "82833B": "SEP $22 sets M8 and Z together. X remains a word pointing at the free slot."
+      }
+    },
+    {
+      "at": "84AC9B",
+      "count": 14,
+      "m": 8,
+      "x": 8,
+      "role": "Recompute facing for the parent.",
+      "notes": {
+        "84ACA0": "Clear bit 6 before measuring.",
+        "84ACA8": "Unsigned player X minus boss X sets carry on equality or a larger player X.",
+        "84ACAE": "Rotate carry into the high bit and shift it into bit 6.",
+        "84ACB0": "Merge the resulting orientation without changing the shot speed.",
+        "84ACB2": "Restore caller status."
+      }
+    },
+    {
+      "at": "84ACB3",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Return the facing update.",
+      "notes": {
+        "84ACB3": "The call site expects byte widths."
+      }
+    },
+    {
+      "at": "8281E8",
+      "count": 10,
+      "m": 8,
+      "x": 8,
+      "role": "Apply the gravity byte before integrating.",
+      "notes": {
+        "8281EC": "Only +$1E contributes. Its neighboring byte is masked off.",
+        "8281F1": "Subtract old VY from gravity and negate the word.",
+        "8281F7": "Store old VY minus gravity modulo 65536.",
+        "8281F9": "Branch into the position integrator without changing the saved status."
+      }
+    },
+    {
+      "at": "82820B",
+      "count": 25,
+      "m": 16,
+      "x": 8,
+      "role": "Advance both fixed-point axes.",
+      "notes": {
+        "82820D": "Add signed VX to fraction and low integer X.",
+        "82821C": "Extend the sign and carry into X high.",
+        "828225": "Subtract signed upward speed from Y fraction and low byte.",
+        "828237": "Extend the borrow with the velocity sign into Y high.",
+        "82823C": "Restore the original register widths."
+      }
+    },
+    {
+      "at": "82823D",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Return after movement.",
+      "notes": {
+        "82823D": "The projectile passed M8/X8."
+      }
+    },
+    {
+      "at": "8283A3",
+      "count": 7,
+      "m": 8,
+      "x": 8,
+      "role": "Release a projectile record.",
+      "notes": {
+        "8283A5": "Clear the occupancy and mode word.",
+        "8283A7": "Also clear +$02/03 and +$0E/0F.",
+        "8283AB": "Clear +$2C/2D. The position fractions, descriptor and parent link are outside these writes."
+      }
+    },
+    {
+      "at": "849B03",
+      "count": 15,
+      "m": 8,
+      "x": 8,
+      "role": "Check the previous submission before player damage.",
+      "notes": {
+        "849B07": "Zero local HP bypasses contact.",
+        "849B0B": "Zero +$0E bypasses contact before the new position is submitted.",
+        "849B10": "A nonzero global $1F0C also blocks this check.",
+        "849B15": "Either player status routes to the alternative vehicle branch.",
+        "849B1C": "Otherwise compare against the player record at $0BA8.",
+        "849B23": "Only accepted overlap reaches the player damage service."
+      }
+    },
+    {
+      "at": "849B28",
+      "count": 8,
+      "m": 8,
+      "x": 16,
+      "role": "Route occupied-vehicle contact.",
+      "notes": {
+        "849B2B": "Require an occupied record at $0E18 with clear $0E48.",
+        "849B35": "Use the same descriptor-based overlap test.",
+        "849B3B": "Accepted overlap reaches the vehicle damage branch."
+      }
+    },
+    {
+      "at": "849B3E",
+      "count": 3,
+      "m": 8,
+      "x": 16,
+      "role": "Return no contact.",
+      "notes": {
+        "849B40": "Return A zero with byte indexes."
+      }
+    },
+    {
+      "at": "849B79",
+      "count": 3,
+      "m": 8,
+      "x": 16,
+      "role": "Reject an actor with zero HP.",
+      "notes": {
+        "849B79": "Normalize both widths before returning zero."
+      }
+    },
+    {
+      "at": "8280B4",
+      "count": 18,
+      "m": 8,
+      "x": 8,
+      "role": "Refresh the camera test independently of contact.",
+      "notes": {
+        "8280C0": "Check X minus camera left plus 32 against 320, unsigned.",
+        "8280CF": "Check Y minus camera top plus 16 against 256, unsigned.",
+        "8280D6": "Either out-of-range coordinate clears +$0E without freeing the slot."
+      }
+    },
+    {
+      "at": "8280D9",
+      "count": 8,
+      "m": 16,
+      "x": 8,
+      "role": "Record an accepted submission.",
+      "notes": {
+        "8280DD": "Write $81. The next normal dispatch clears only bit 7, leaving a nonzero value.",
+        "8280E1": "The actor submission class selects the final jump. Fire initialization does not write +$12."
+      }
+    },
+    {
+      "at": "8491BE",
+      "count": 17,
+      "m": 8,
+      "x": 8,
+      "role": "Rebuild terrain status while preserving the caller direct page.",
+      "notes": {
+        "8491C4": "A null descriptor bypasses terrain handling.",
+        "8491CB": "Use direct page zero and hold the slot address in X.",
+        "8491D3": "Clear only the low terrain byte.",
+        "8491D5": "Check X movement first, then Y.",
+        "8491DC": "Restore caller flags."
+      }
+    },
+    {
+      "at": "8491DD",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Return to the firing or impact path.",
+      "notes": {
+        "8491DD": "Each local caller expects M8/X8."
+      }
+    },
+    {
+      "at": "848EEA",
+      "count": 16,
+      "m": 8,
+      "x": 8,
+      "role": "Advance control flags using the script timer.",
+      "notes": {
+        "848EEE": "Decrement the byte before testing expiry.",
+        "848EF0": "A nonzero result preserves the current marker.",
+        "848EF2": "Reload data bank $AF on expiry.",
+        "848EFA": "Advance to the next three-byte entry.",
+        "848EFF": "With bit 7 clear the new address is ready.",
+        "848F03": "With bit 7 set, add the signed loop displacement before reading the next timer."
+      }
+    },
+    {
+      "at": "848F07",
+      "count": 38,
+      "m": 8,
+      "x": 8,
+      "role": "Initialize or refresh a control sequence.",
+      "notes": {
+        "848F0B": "Save the input selector. Only its low byte will index the table.",
+        "848F1B": "Multiply assembly by three.",
+        "848F1C": "The directory at $AF:A000 gives a base word and bank. Assembly 6 resolves at $AF:A012 to $AF:A637.",
+        "848F29": "Load the selected bank temporarily.",
+        "848F34": "Read a relative word at twice the sequence selector.",
+        "848F36": "Add the base to form a working pointer.",
+        "848F3E": "Set the duration byte.",
+        "848F44": "Set the marker byte used by the boss and projectile branches.",
+        "848F4F": "Restore data bank before restoring saved widths."
+      }
+    },
+    {
+      "at": "848F51",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Return to the local marker consumer.",
+      "notes": {
+        "848F51": "Body and shot callers use byte accumulator and indexes."
+      }
+    },
+    {
+      "at": "80F899",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Resolve the oil actor that tests for fire.",
+      "notes": {
+        "80F899": "The next projectile selector invokes the oil controller."
+      }
+    },
+    {
+      "at": "8786E2",
+      "count": 5,
+      "m": 8,
+      "x": 8,
+      "role": "Apply the same parent HP requirement to oil.",
+      "notes": {
+        "8786E6": "Mask to seven bits.",
+        "8786EA": "Zero removes the oil before it can check for a fire projectile."
+      }
+    },
+    {
+      "at": "8786EE",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Select the oil action.",
+      "notes": {
+        "8786F0": "The puddle runs only at mode 4."
+      }
+    },
+    {
+      "at": "87875B",
+      "count": 13,
+      "m": 8,
+      "x": 8,
+      "role": "Enter the puddle state on ground contact.",
+      "notes": {
+        "87875F": "Probe terrain after oil motion.",
+        "878765": "Test ground bit 2 specifically. Fire instead transitions on any nonzero status.",
+        "878771": "Enter mode 4 and clear +$2F.",
+        "878777": "Select sequence $0F. The ignition scan is deferred to a later dispatch."
+      }
+    },
+    {
+      "at": "87877F",
+      "count": 6,
+      "m": 8,
+      "x": 8,
+      "role": "Check player drag and side contact before ignition.",
+      "notes": {
+        "878787": "Invoke the midpoint adjustment first.",
+        "87878A": "Test the two side bits.",
+        "87878F": "Either bit retires the puddle before any fire lookup."
+      }
+    },
+    {
+      "at": "878793",
+      "count": 17,
+      "m": 8,
+      "x": 8,
+      "role": "Find an overlapping fire record.",
+      "notes": {
+        "878795": "Start at $1428 with a word index.",
+        "87879B": "Skip empty slots.",
+        "8787A0": "Only ID $20 is required after occupancy. An impact record still qualifies.",
+        "8787A4": "Test the two ordinary contact descriptors without filtering on +$0E or parent pointers.",
+        "8787A8": "Carry clear advances to the next physical slot.",
+        "8787AE": "First overlap changes only the puddle to mode 6.",
+        "8787B2": "Select sequence $11.",
+        "8787B8": "Issue command $5C and submit the oil. This path leaves the fire record alive."
+      }
+    },
+    {
+      "at": "8787C0",
+      "count": 9,
+      "m": 8,
+      "x": 16,
+      "role": "Continue the full ignition scan.",
+      "notes": {
+        "8787C4": "Add the $40 stride to the current absolute slot pointer.",
+        "8787CA": "The exclusive limit is $1628, so the last eligible address is $15E8.",
+        "8787CF": "No match still submits the puddle."
+      }
+    },
+    {
+      "at": "878881",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Select only the lateral terrain bits.",
+      "notes": {
+        "878883": "Keep bits 0 and 1 of oil +$2B."
+      }
+    },
+    {
+      "at": "878886",
+      "count": 20,
+      "m": 8,
+      "x": 8,
+      "role": "Apply puddle drag before the fire scan.",
+      "notes": {
+        "878888": "Test the player slot with the ordinary overlap service.",
+        "87888F": "A miss leaves player X untouched.",
+        "878896": "Read previous integer X and compare it to the current value.",
+        "87889E": "Use a rounding increment of 1 only if the current X is larger.",
+        "8788A8": "Halve the 16-bit sum, rounding an odd displacement toward current X.",
+        "8788AF": "Write back the integer portion. This can affect a later fire slot measuring distance in the same pass.",
+        "8788B2": "Both exits normalize M8/X8."
+      }
+    },
+    {
+      "at": "878701",
+      "count": 38,
+      "m": 8,
+      "x": 8,
+      "role": "Set up the oil record whose descriptor participates in ignition.",
+      "notes": {
+        "878705": "Oil explicitly sets submission class 2.",
+        "87871B": "Merge resource attributes before selecting horizontal direction.",
+        "878729": "Choose base VX +640 or -768.",
+        "878730": "Add the low seven bits of one draw.",
+        "87873C": "Set initial upward speed to 512.",
+        "878741": "The oil rectangle at $86:C36F has zero center offsets and both half extents 7.",
+        "878747": "Gravity is 48 on oil.",
+        "878755": "Set the terrain option to $FF until landing.",
+        "878757": "Oil initialization submits directly. Movement begins on the next dispatch."
+      }
+    },
+    {
+      "at": "80D24D",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "Choose the projectile traversal.",
+      "notes": {
+        "80D24D": "Inspect $1F14.",
+        "80D252": "A nonzero value uses the alternate pass.",
+        "80D255": "Rejoin before another pool and the type 3 actors."
+      }
+    },
+    {
+      "at": "80D257",
+      "count": 5,
+      "m": 8,
+      "x": 8,
+      "role": "Run shots before the body.",
+      "notes": {
+        "80D257": "Zero selects the normal projectile pass.",
+        "80D25D": "Both paths then select an intervening controller group."
+      }
+    },
+    {
+      "at": "80D264",
+      "count": 5,
+      "m": 8,
+      "x": 8,
+      "role": "Select the type 3 pass after projectiles.",
+      "notes": {
+        "80D267": "The type 3 pass has its own gate at $1F15.",
+        "80D26C": "Nonzero selects the alternate type 3 traversal."
+      }
+    },
+    {
+      "at": "80D271",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Run the normal body loop.",
+      "notes": {
+        "80D271": "With both gates clear the fire allocation happens after the projectile traversal."
+      }
+    },
+    {
+      "at": "80D500",
+      "count": 14,
+      "m": 8,
+      "x": 8,
+      "role": "Walk normal type 3 actors.",
+      "notes": {
+        "80D502": "Begin at $0E68.",
+        "80D50C": "Call the type 3 selector for each occupied record.",
+        "80D515": "Fifteen slots at stride $40 end before $1228."
+      }
+    },
+    {
+      "at": "8794A5",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Identify the competing oil allocation.",
+      "notes": {
+        "8794A5": "The oil action invokes the same projectile allocator. It returns M8/X16."
+      }
+    },
+    {
+      "at": "8794A9",
+      "count": 24,
+      "m": 8,
+      "x": 16,
+      "role": "Seed the related oil slot.",
+      "notes": {
+        "8794A9": "On exhaustion return without activating a slot.",
+        "8794B0": "ID $21 distinguishes oil from fire.",
+        "8794B7": "Copy bit 6 and choose the corresponding side.",
+        "8794C9": "Integer X uses a displacement of 46.",
+        "8794D2": "Integer Y uses a displacement of -6.",
+        "8794D6": "Store the same raw body pointer.",
+        "8794D9": "Restore byte widths on either exit."
+      }
+    },
+    {
+      "at": "849C0E",
+      "count": 6,
+      "m": 8,
+      "x": 16,
+      "role": "Reject a missing local descriptor.",
+      "notes": {
+        "849C0F": "Read the current slot descriptor pointer with 16-bit indexes.",
+        "849C14": "Return carry clear on a null word."
+      }
+    },
+    {
+      "at": "849C16",
+      "count": 5,
+      "m": 8,
+      "x": 16,
+      "role": "Reject a missing target descriptor.",
+      "notes": {
+        "849C16": "The other slot also needs a nonzero pointer. Retiring a slot need not clear this word.",
+        "849C1C": "Carry clear rejects the overlap."
+      }
+    },
+    {
+      "at": "849C1E",
+      "count": 30,
+      "m": 8,
+      "x": 16,
+      "role": "Compare using integer positions and the contact halves.",
+      "notes": {
+        "849C21": "Save the second slot coordinates, followed by the local slot coordinates.",
+        "849C39": "Save attributes for mirroring horizontal offsets.",
+        "849C44": "Y holds the second descriptor and X the first.",
+        "849C52": "Combine horizontal radii. Oil and fire give 7 plus 6.",
+        "849C5D": "Combine vertical radii. Oil and fire give 7 plus 5."
+      }
+    },
+    {
+      "at": "849CA6",
+      "count": 12,
+      "m": 16,
+      "x": 16,
+      "role": "Resolve the inclusive horizontal edge.",
+      "notes": {
+        "849CAB": "Subtract the absolute horizontal center distance from the summed radii.",
+        "849CAD": "Increment the overlap depth without altering carry.",
+        "849CBA": "Borrow rejects the overlap. Equality passes."
+      }
+    },
+    {
+      "at": "849CEF",
+      "count": 15,
+      "m": 16,
+      "x": 16,
+      "role": "Resolve the inclusive vertical edge.",
+      "notes": {
+        "849CF2": "Subtract absolute vertical distance, comparing oil Y with fire Y plus 2 for this pair.",
+        "849CF4": "Preserve carry through the overlap depth calculation.",
+        "849D01": "Return with the final axis result in carry.",
+        "849D04": "Restore the candidate pointer so the scan can continue."
+      }
+    }
+  ],
+  "pointers": [
+    {
+      "at": "80F7D3",
+      "target": "80F894",
+      "use": "80D4FD",
+      "meaning": "ID $20 selects the word at $80:F793 plus $40.",
+      "width": 2,
+      "bank": "80"
+    },
+    {
+      "at": "80F895",
+      "target": "878637",
+      "use": "80F894",
+      "meaning": "Fire entry shared by every record using this selector.",
+      "width": 3
+    },
+    {
+      "at": "878648",
+      "target": "87864E",
+      "use": "878645",
+      "meaning": "Even offset $00 selects initialization with immediate flight.",
+      "width": 2,
+      "bank": "87"
+    },
+    {
+      "at": "87864A",
+      "target": "8786AE",
+      "use": "878645",
+      "meaning": "Even offset $02 selects ballistic flight.",
+      "width": 2,
+      "bank": "87"
+    },
+    {
+      "at": "87864C",
+      "target": "8786CA",
+      "use": "878645",
+      "meaning": "Even offset $04 selects impact.",
+      "width": 2,
+      "bank": "87"
+    },
+    {
+      "at": "80F90B",
+      "target": "80FA03",
+      "use": "80D55A",
+      "meaning": "Type 3 Flame Mammoth event $0C uses word offset $18.",
+      "width": 2,
+      "bank": "80"
+    },
+    {
+      "at": "80FA04",
+      "target": "8791A7",
+      "use": "80FA03",
+      "meaning": "Type 3 body dispatcher.",
+      "width": 3
+    },
+    {
+      "at": "8791B4",
+      "target": "879303",
+      "use": "8791AD",
+      "meaning": "Parent mode 4 selects combat.",
+      "width": 2,
+      "bank": "87"
+    },
+    {
+      "at": "879398",
+      "target": "879503",
+      "use": "879309",
+      "meaning": "Parent action 4 selects fire via $87:9394 plus 4.",
+      "width": 2,
+      "bank": "87"
+    },
+    {
+      "at": "879508",
+      "target": "87950E",
+      "use": "879505",
+      "meaning": "Even offset $00 selects burst setup.",
+      "width": 2,
+      "bank": "87"
+    },
+    {
+      "at": "87950A",
+      "target": "87953C",
+      "use": "879505",
+      "meaning": "Even offset $02 selects the repeating fire markers.",
+      "width": 2,
+      "bank": "87"
+    },
+    {
+      "at": "87950C",
+      "target": "8795A0",
+      "use": "879505",
+      "meaning": "Even offset $04 selects the 90-count recovery.",
+      "width": 2,
+      "bank": "87"
+    },
+    {
+      "at": "AFA012",
+      "target": "AFA637",
+      "use": "848F1C",
+      "meaning": "Three-byte assembly 6 directory entry. The bank is fetched separately at $84:8F24.",
+      "width": 3
+    },
+    {
+      "at": "80F7D5",
+      "target": "80F899",
+      "use": "80D4FD",
+      "meaning": "ID $21 at $80:F793 plus $42.",
+      "width": 2,
+      "bank": "80"
+    },
+    {
+      "at": "80F89A",
+      "target": "8786E2",
+      "use": "80F899",
+      "meaning": "Oil entry which shares the enemy projectile pool.",
+      "width": 3
+    },
+    {
+      "at": "8786F7",
+      "target": "87877F",
+      "use": "8786F0",
+      "meaning": "Oil mode 4 selects the contact and ignition scan.",
+      "width": 2,
+      "bank": "87"
+    },
+    {
+      "at": "8786F5",
+      "target": "87875B",
+      "use": "8786F0",
+      "meaning": "Oil mode 2 handles flight and landing.",
+      "width": 2,
+      "bank": "87"
+    },
+    {
+      "at": "8786F3",
+      "target": "878701",
+      "use": "8786F0",
+      "meaning": "Oil mode zero selects initialization.",
+      "width": 2,
+      "bank": "87"
+    },
+    {
+      "at": "80D253",
+      "target": "80D4C0",
+      "use": "80D252",
+      "meaning": "Alternate shot traversal.",
+      "width": 2,
+      "bank": "80"
+    },
+    {
+      "at": "80D258",
+      "target": "80D4A3",
+      "use": "80D257",
+      "meaning": "Normal projectile traversal.",
+      "width": 2,
+      "bank": "80"
+    },
+    {
+      "at": "80D272",
+      "target": "80D500",
+      "use": "80D271",
+      "meaning": "Normal type 3 traversal.",
+      "width": 2,
+      "bank": "80"
+    },
+    {
+      "at": "80D4B0",
+      "target": "80D4E9",
+      "use": "80D4AF",
+      "meaning": "Snapshot and resolve shot ID.",
+      "width": 2,
+      "bank": "80"
+    },
+    {
+      "at": "80D50D",
+      "target": "80D546",
+      "use": "80D50C",
+      "meaning": "Resolve actor ID.",
+      "width": 2,
+      "bank": "80"
+    },
+    {
+      "at": "87959E",
+      "target": "87973C",
+      "use": "87959D",
+      "meaning": "Check the first oil slot.",
+      "width": 2,
+      "bank": "87"
+    },
+    {
+      "at": "8795B1",
+      "target": "879663",
+      "use": "8795B0",
+      "meaning": "Return to action selection.",
+      "width": 2,
+      "bank": "87"
+    },
+    {
+      "at": "878788",
+      "target": "878886",
+      "use": "878787",
+      "meaning": "Apply player drag.",
+      "width": 2,
+      "bank": "87"
+    },
+    {
+      "at": "87878B",
+      "target": "878881",
+      "use": "87878A",
+      "meaning": "Check for lateral terrain flags.",
+      "width": 2,
+      "bank": "87"
+    },
+    {
+      "at": "879525",
+      "target": "849086",
+      "use": "879524",
+      "meaning": "Choose the number of attempts.",
+      "width": 3
+    },
+    {
+      "at": "87953D",
+      "target": "84AC9B",
+      "use": "87953C",
+      "meaning": "Face the player each burst step.",
+      "width": 3
+    },
+    {
+      "at": "87954F",
+      "target": "828358",
+      "use": "87954E",
+      "meaning": "Reserve the fire record.",
+      "width": 3
+    },
+    {
+      "at": "8794A6",
+      "target": "828358",
+      "use": "8794A5",
+      "meaning": "Reserve an oil record.",
+      "width": 3
+    },
+    {
+      "at": "878640",
+      "target": "8283A3",
+      "use": "87863F",
+      "meaning": "Remove the projectile on parent defeat.",
+      "width": 3
+    },
+    {
+      "at": "8786A5",
+      "target": "848F07",
+      "use": "8786A4",
+      "meaning": "Begin the flight sequence.",
+      "width": 3
+    },
+    {
+      "at": "8786AB",
+      "target": "8088A2",
+      "use": "8786AA",
+      "meaning": "Issue the positional driver request.",
+      "width": 3
+    },
+    {
+      "at": "8786AF",
+      "target": "8281E8",
+      "use": "8786AE",
+      "meaning": "Apply gravity before motion.",
+      "width": 3
+    },
+    {
+      "at": "8786B3",
+      "target": "848EEA",
+      "use": "8786B2",
+      "meaning": "Tick the flight sequence.",
+      "width": 3
+    },
+    {
+      "at": "8786B7",
+      "target": "8491BE",
+      "use": "8786B6",
+      "meaning": "Test terrain before contact.",
+      "width": 3
+    },
+    {
+      "at": "8786C5",
+      "target": "848F07",
+      "use": "8786C4",
+      "meaning": "Begin impact.",
+      "width": 3
+    },
+    {
+      "at": "8786D7",
+      "target": "8283A3",
+      "use": "8786D6",
+      "meaning": "Retire before terminal contact.",
+      "width": 3
+    },
+    {
+      "at": "8786DB",
+      "target": "849B03",
+      "use": "8786DA",
+      "meaning": "Resolve player or vehicle contact.",
+      "width": 3
+    },
+    {
+      "at": "8786DF",
+      "target": "8280B4",
+      "use": "8786DE",
+      "meaning": "Refresh the camera flag.",
+      "width": 3
+    },
+    {
+      "at": "8787A5",
+      "target": "849C0E",
+      "use": "8787A4",
+      "meaning": "Oil checks an active fire record.",
+      "width": 3
+    }
+  ],
+  "fields": [
+    {
+      "base": "Flame Mammoth fire projectile direct page",
+      "offset": "+$00",
+      "size": 1,
+      "meaning": "Occupancy. A free first word requires this byte and mode zero. Activation increments this byte to 1. An alternate pass can resubmit it without advancing.",
+      "refs": [
+        "879554",
+        "80D4AB",
+        "80D4C8",
+        "82835D",
+        "8283A5"
+      ]
+    },
+    {
+      "base": "Flame Mammoth fire projectile direct page",
+      "offset": "+$01",
+      "size": 1,
+      "meaning": "Even mode 0 for initialization, 2 for flight, 4 for impact. Dispatch always follows the parent HP check.",
+      "refs": [
+        "878643",
+        "878650",
+        "8786C0"
+      ]
+    },
+    {
+      "base": "Flame Mammoth fire projectile direct page",
+      "offset": "+$04",
+      "size": 3,
+      "meaning": "X fraction followed by integer X. The launch only overwrites integer X at +$05. The integrator adds signed 8.8 speed to the full position.",
+      "refs": [
+        "879572",
+        "878673",
+        "82820D",
+        "828211",
+        "82821E"
+      ]
+    },
+    {
+      "base": "Flame Mammoth fire projectile direct page",
+      "offset": "+$07",
+      "size": 3,
+      "meaning": "Y fraction and integer Y. Launch preserves the fraction. Positive upward velocity subtracts from position.",
+      "refs": [
+        "87957B",
+        "828223",
+        "828227",
+        "82823A"
+      ]
+    },
+    {
+      "base": "Flame Mammoth fire projectile direct page",
+      "offset": "+$0A",
+      "size": 1,
+      "meaning": "Projectile ID $20 in the eight enemy shot records. Equal IDs after $82:82D3 at $82:B83F and $82:FDE9 belong to another pool beginning $1928.",
+      "refs": [
+        "879559",
+        "80D4F9",
+        "87879D",
+        "8787A0"
+      ]
+    },
+    {
+      "base": "Flame Mammoth fire projectile direct page",
+      "offset": "+$0C",
+      "size": 2,
+      "meaning": "Low memory body pointer built from D. The only early test reads parent +$27 through this link with index $27.",
+      "refs": [
+        "87957E",
+        "87957F",
+        "878637",
+        "878639"
+      ]
+    },
+    {
+      "base": "Flame Mammoth fire projectile direct page",
+      "offset": "+$0E",
+      "size": 1,
+      "meaning": "Previous submission. $81 is marked, then the dispatcher clears bit 7. A zero residual byte blocks contact until a later accepted submission.",
+      "refs": [
+        "80D4F7",
+        "849B09",
+        "849B0B",
+        "8280D6",
+        "8280DD"
+      ]
+    },
+    {
+      "base": "Flame Mammoth fire projectile direct page",
+      "offset": "+$0F",
+      "size": 1,
+      "meaning": "Marker flags. Flight ignores the sign bit and can loop. Impact reads the updated sign bit immediately after terrain.",
+      "refs": [
+        "8786D2",
+        "8786D4",
+        "848F44"
+      ]
+    },
+    {
+      "base": "Flame Mammoth fire projectile direct page",
+      "offset": "+$11",
+      "size": 1,
+      "meaning": "Bit 6 initially comes from the boss. Resource flags are ORed before speed sign selection. Set gives positive velocity.",
+      "refs": [
+        "879560",
+        "878662",
+        "878664",
+        "87868C",
+        "878690"
+      ]
+    },
+    {
+      "base": "Flame Mammoth fire projectile direct page",
+      "offset": "+$12",
+      "size": 1,
+      "meaning": "Submission selector read by the camera service. Oil selects 2 explicitly. Fire leaves this slot byte untouched during setup.",
+      "refs": [
+        "8280E1",
+        "878705"
+      ]
+    },
+    {
+      "base": "Flame Mammoth fire projectile direct page",
+      "offset": "+$13",
+      "size": 1,
+      "meaning": "Current sequence duration decremented before testing zero. This drives the impact lifetime without a dedicated 17-count field.",
+      "refs": [
+        "848EEE",
+        "848EF0",
+        "848F3E"
+      ]
+    },
+    {
+      "base": "Flame Mammoth fire projectile direct page",
+      "offset": "+$14",
+      "size": 2,
+      "meaning": "Sequence pointer in the selected bank. Assembly 6 uses the directory at $AF:A637. The relative word is read at twice the selector.",
+      "refs": [
+        "848F20",
+        "848F34",
+        "848F36",
+        "848F38"
+      ]
+    },
+    {
+      "base": "Flame Mammoth fire projectile direct page",
+      "offset": "+$16",
+      "size": 1,
+      "meaning": "Assembly 6. Flight selector $17 begins at $AF:A7AC. Impact selector $18 begins at $AF:A7BA.",
+      "refs": [
+        "878656",
+        "8786A2",
+        "8786C2",
+        "848F0E"
+      ]
+    },
+    {
+      "base": "Flame Mammoth fire projectile direct page",
+      "offset": "+$18",
+      "size": 1,
+      "meaning": "Resource byte from $7F:8201.",
+      "refs": [
+        "878658",
+        "87865C"
+      ]
+    },
+    {
+      "base": "Flame Mammoth fire projectile direct page",
+      "offset": "+$1A",
+      "size": 2,
+      "meaning": "Signed horizontal speed in 1/256 pixel units. Absolute distance to the player below 80 chooses 608, otherwise 1088. Direction comes from the facing bit.",
+      "refs": [
+        "87867F",
+        "87868A",
+        "878698",
+        "82820F"
+      ]
+    },
+    {
+      "base": "Flame Mammoth fire projectile direct page",
+      "offset": "+$1C",
+      "size": 2,
+      "meaning": "Signed upward velocity. Zero on launch, then reduced by 16 before each movement. The impact path keeps this word but no longer integrates it.",
+      "refs": [
+        "87869A",
+        "8281F1",
+        "8281F7",
+        "828225"
+      ]
+    },
+    {
+      "base": "Flame Mammoth fire projectile direct page",
+      "offset": "+$1E",
+      "size": 1,
+      "meaning": "Unsigned downward increment of 16 subpixels per flight dispatch.",
+      "refs": [
+        "8786A0",
+        "8281EC",
+        "8281EE"
+      ]
+    },
+    {
+      "base": "Flame Mammoth fire projectile direct page",
+      "offset": "+$20",
+      "size": 2,
+      "meaning": "Descriptor pointer $86:C365. The first five bytes encode center (0,+2) with radii (6,5) and flags zero. The terrain half uses (0,+3), radii (6,5) and final byte 4.",
+      "refs": [
+        "878671",
+        "8491C2",
+        "849C0F",
+        "849C16"
+      ]
+    },
+    {
+      "base": "Flame Mammoth fire projectile direct page",
+      "offset": "+$22",
+      "size": 4,
+      "meaning": "Previous integer X and Y words stored before normal dispatch. Terrain compares current position against these words.",
+      "refs": [
+        "80D4ED",
+        "80D4F1",
+        "8491D5",
+        "8491D8"
+      ]
+    },
+    {
+      "base": "Flame Mammoth fire projectile direct page",
+      "offset": "+$26",
+      "size": 1,
+      "meaning": "Contact damage 2. The shared contact call decides whether to apply it.",
+      "refs": [
+        "878668",
+        "8786DA"
+      ]
+    },
+    {
+      "base": "Flame Mammoth fire projectile direct page",
+      "offset": "+$27",
+      "size": 1,
+      "meaning": "Local HP byte 2 checked by the shared contact service. Separate from the parent HP byte.",
+      "refs": [
+        "87866A",
+        "849B05"
+      ]
+    },
+    {
+      "base": "Flame Mammoth fire projectile direct page",
+      "offset": "+$28",
+      "size": 1,
+      "meaning": "Receiver selector 2. This local flight path contains no separate incoming-weapon scan.",
+      "refs": [
+        "878652"
+      ]
+    },
+    {
+      "base": "Flame Mammoth fire projectile direct page",
+      "offset": "+$2B",
+      "size": 1,
+      "meaning": "Terrain result. The probe clears the low byte before rebuilding flags. All nonzero values trigger impact, unlike the two-bit side mask used on a puddle.",
+      "refs": [
+        "8491D3",
+        "8786BA",
+        "8786BC",
+        "878883"
+      ]
+    },
+    {
+      "base": "Flame Mammoth body direct page",
+      "offset": "+$02",
+      "size": 1,
+      "meaning": "Action 4 is fire. The edge override may replace it with 6.",
+      "refs": [
+        "879307",
+        "879309",
+        "879777"
+      ]
+    },
+    {
+      "base": "Flame Mammoth body direct page",
+      "offset": "+$03",
+      "size": 1,
+      "meaning": "Burst step 0 prepares, 2 checks markers and 4 recovers. An interrupted burst can resume with its nonzero remaining count.",
+      "refs": [
+        "879503",
+        "879510",
+        "87958D",
+        "87977F"
+      ]
+    },
+    {
+      "base": "Flame Mammoth body direct page",
+      "offset": "+$0F",
+      "size": 1,
+      "meaning": "Body sequence 5 fires on a positive marker, checks the remaining count on negative and otherwise tests the oil edge.",
+      "refs": [
+        "879548",
+        "87954A",
+        "87954C"
+      ]
+    },
+    {
+      "base": "Flame Mammoth body direct page",
+      "offset": "+$27",
+      "size": 1,
+      "meaning": "Only the low seven parent HP bits are tested for continued fire and oil lifetime.",
+      "refs": [
+        "878639",
+        "87863B",
+        "8786E4",
+        "8786E6"
+      ]
+    },
+    {
+      "base": "Flame Mammoth body direct page",
+      "offset": "+$34",
+      "size": 1,
+      "meaning": "Recovery timer loaded with 90 and predecremented in step 4.",
+      "refs": [
+        "879591",
+        "8795AC"
+      ]
+    },
+    {
+      "base": "Flame Mammoth body direct page",
+      "offset": "+$35",
+      "size": 1,
+      "meaning": "Remaining fire attempts. A fresh burst draws 3, 4 or 5. Failed reservations spend one too.",
+      "refs": [
+        "87951C",
+        "879522",
+        "879531",
+        "879535",
+        "879584",
+        "879587"
+      ]
+    },
+    {
+      "base": "Flame Mammoth body direct page",
+      "offset": "+$36",
+      "size": 1,
+      "meaning": "Nonzero enables a reversal check using only physical slot $1428.",
+      "refs": [
+        "87973C",
+        "87973E"
+      ]
+    },
+    {
+      "base": "Flame Mammoth body direct page",
+      "offset": "+$38",
+      "size": 1,
+      "meaning": "Bit 0 chooses the edge used for the oil-position test.",
+      "refs": [
+        "879751",
+        "879753",
+        "879756"
+      ]
+    },
+    {
+      "base": "Oil projectile direct page",
+      "offset": "+$01",
+      "size": 1,
+      "meaning": "Oil state 4 accepts a fire overlap. The first success changes this byte to 6 and exits the scan.",
+      "refs": [
+        "8786EE",
+        "878771",
+        "8787AE"
+      ]
+    },
+    {
+      "base": "Oil projectile direct page",
+      "offset": "+$20",
+      "size": 2,
+      "meaning": "The initial oil pointer $86:C36F contributes a centered 7 by 7 radius pair. Horizontal separation up to 13 and vertical center separation up to 12 can ignite it.",
+      "refs": [
+        "878741",
+        "8787A4",
+        "849C52",
+        "849C5D"
+      ]
+    },
+    {
+      "base": "WRAM bank $7E",
+      "offset": "$0BAD",
+      "size": 2,
+      "meaning": "Current integer player X. Used for facing and again for projectile speed at separate dispatch times. Overlapping puddles can update this value during their own turn.",
+      "refs": [
+        "84ACA4",
+        "878676",
+        "878899",
+        "8788AF"
+      ]
+    },
+    {
+      "base": "WRAM bank $7E",
+      "offset": "$1F14",
+      "size": 1,
+      "meaning": "Zero selects the normal enemy projectile loop. Otherwise the alternate pass tests occupancy sign.",
+      "refs": [
+        "80D24D",
+        "80D250",
+        "80D252"
+      ]
+    },
+    {
+      "base": "WRAM bank $7E",
+      "offset": "$1F15",
+      "size": 1,
+      "meaning": "Independently selects the type 3 pass after the projectile walk.",
+      "refs": [
+        "80D267",
+        "80D26A",
+        "80D26C"
+      ]
+    }
+  ]
+}

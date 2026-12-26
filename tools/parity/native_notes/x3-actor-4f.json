@@ -1,0 +1,2251 @@
+{
+  "id": "x3-actor-4f",
+  "game": "X3",
+  "blocks": [
+    {
+      "at": "80DD10",
+      "m": 8,
+      "x": 8,
+      "role": "Enemy dispatch with the current 64-byte slot in D.",
+      "notes": {
+        "80DD14": "Save previous integer X.",
+        "80DD18": "Save previous integer Y.",
+        "80DD1A": "Return to byte A, retaining byte indexes from the pool scan.",
+        "80DD1E": "Clear range bit seven.",
+        "80DD20": "Load the type 3 ID.",
+        "80DD22": "Double $4F to $9E.",
+        "80DD24": "Select the same-bank bridge from the word directory."
+      },
+      "count": 12
+    },
+    {
+      "at": "3CBECE",
+      "m": 8,
+      "x": 8,
+      "role": "Primary dispatch by an even byte offset.",
+      "notes": {
+        "3CBECE": "Read offset one.",
+        "3CBED0": "Jump through six bank-$3C words. No index scaling occurs here."
+      },
+      "count": 2
+    },
+    {
+      "at": "3CBEDF",
+      "m": 8,
+      "x": 8,
+      "role": "Status timer path.",
+      "notes": {
+        "3CBEE1": "Negative status bypasses decrement.",
+        "3CBEE3": "Consume one count.",
+        "3CBEE5": "Nonzero enters the active path.",
+        "3CBEE7": "Tail transfer to the shared status service."
+      },
+      "count": 5
+    },
+    {
+      "at": "3CBEEB",
+      "m": 8,
+      "x": 8,
+      "role": "Force the ramp action.",
+      "notes": {
+        "3CBEED": "Store two in the secondary byte, not the primary byte.",
+        "3CBEEF": "Resume active processing."
+      },
+      "count": 3
+    },
+    {
+      "at": "3CBEF1",
+      "m": 8,
+      "x": 8,
+      "role": "Check a shared status result for death.",
+      "notes": {
+        "3CBEF1": "Invoke the common status response.",
+        "3CBEF9": "Resume ordinary processing unless primary is four.",
+        "3CBEFB": "Jump to the terminal handoff."
+      },
+      "count": 5
+    },
+    {
+      "at": "3CBEFE",
+      "m": 8,
+      "x": 8,
+      "role": "Resume the active chain.",
+      "notes": {
+        "3CBEFE": "Jump to the action dispatcher."
+      },
+      "count": 1
+    },
+    {
+      "at": "3CBF04",
+      "m": 8,
+      "x": 8,
+      "role": "Initialize using four phases.",
+      "notes": {
+        "3CBF06": "Use the secondary offset as a bank-local word displacement."
+      },
+      "count": 2
+    },
+    {
+      "at": "3CBF11",
+      "m": 8,
+      "x": 8,
+      "role": "Clear a global forty-byte work area.",
+      "notes": {
+        "3CBF13": "Start at offset $26 using byte X.",
+        "3CBF15": "Clear two bytes at $0880 plus X.",
+        "3CBF1A": "Step down by two until X underflows.",
+        "3CBF20": "Advance to the ground gate."
+      },
+      "count": 10
+    },
+    {
+      "at": "3CBF23",
+      "m": 8,
+      "x": 8,
+      "role": "Wait for ground contact and replace the ordinary property defaults.",
+      "notes": {
+        "3CBF28": "Wait while player bit two is clear.",
+        "3CBF2C": "Install descriptor low byte.",
+        "3CBF30": "Complete $06:CDE3.",
+        "3CBF34": "Save the low integer X byte only.",
+        "3CBF3C": "Subtract eight from the low integer Y byte without propagating a borrow.",
+        "3CBF3E": "Save the adjusted byte.",
+        "3CBF43": "Select screen mask $13.",
+        "3CBF48": "Write range byte one.",
+        "3CBF4A": "Clear flags.",
+        "3CBF4C": "Reset the suppression timer.",
+        "3CBF50": "Start with 18 HP.",
+        "3CBF52": "Save the HP snapshot.",
+        "3CBF56": "Store nine for the half-health test.",
+        "3CBF5B": "Set contact damage three.",
+        "3CBF5F": "Install receiver $18.",
+        "3CBF66": "Update three consecutive working words from bank six.",
+        "3CBF79": "Set the additional-resource byte to $FF.",
+        "3CBF80": "Copy a source byte into two scratch positions.",
+        "3CBF88": "Request the first transfer through the shared selector service.",
+        "3CBF8E": "Set the mode shadow.",
+        "3CBF93": "Set the associated background shadow.",
+        "3CBF98": "Reinstate the screen mask.",
+        "3CBF9B": "Reset three local accumulators.",
+        "3CBFA1": "Clear byte $12.",
+        "3CBFA5": "Set the mode tested by the shared tail.",
+        "3CBFA9": "Initialize a sixty-count wait.",
+        "3CBFAD": "Advance to phase four."
+      },
+      "count": 61
+    },
+    {
+      "at": "3CBFB0",
+      "m": 8,
+      "x": 8,
+      "role": "Count sixty visits.",
+      "notes": {
+        "3CBFB0": "Decrement first.",
+        "3CBFB2": "A nonzero result returns.",
+        "3CBFB6": "Submit a second transfer at zero.",
+        "3CBFBC": "Select phase six."
+      },
+      "count": 7
+    },
+    {
+      "at": "3CBFBF",
+      "m": 8,
+      "x": 8,
+      "role": "Start active processing on the following dispatch.",
+      "notes": {
+        "3CBFBF": "Publish the initial eight-byte record.",
+        "3CBFC4": "Select primary two.",
+        "3CBFC6": "Reset action.",
+        "3CBFC8": "Reset its phase."
+      },
+      "count": 6
+    },
+    {
+      "at": "3CBFCB",
+      "m": 8,
+      "x": 8,
+      "role": "Run one action, then update health and receiver state.",
+      "notes": {
+        "3CBFCD": "Call one of five active actions.",
+        "3CBFD2": "Skip decrement at zero.",
+        "3CBFD4": "Decrement the suppression byte before scanning.",
+        "3CBFD8": "Zero HP skips the weapon scan.",
+        "3CBFDA": "Test incoming weapon contact.",
+        "3CBFDE": "A negative result selects death.",
+        "3CBFE0": "Zero leaves the receiver unchanged.",
+        "3CBFE4": "Select recovery receiver one.",
+        "3CBFE8": "Start sixty ticks of feedback.",
+        "3CBFEB": "Continue to the common tail."
+      },
+      "count": 15
+    },
+    {
+      "at": "3CBFED",
+      "m": 8,
+      "x": 8,
+      "role": "Even the lethal update runs the shared tail.",
+      "notes": {
+        "3CBFEF": "Schedule the terminal primary state.",
+        "3CBFF3": "Load 240 into the terminal timer.",
+        "3CBFF6": "Resolve player contact.",
+        "3CBFFA": "Update feedback or restore the normal receiver.",
+        "3CBFFD": "Apply requested accumulator steps.",
+        "3CC000": "Publish the new eight-byte work record.",
+        "3CC003": "Apply the final display gate."
+      },
+      "count": 10
+    },
+    {
+      "at": "3CC011",
+      "m": 8,
+      "x": 8,
+      "role": "Opening ramp.",
+      "notes": {
+        "3CC013": "Dispatch three phases by an even offset."
+      },
+      "count": 2
+    },
+    {
+      "at": "3CC01C",
+      "m": 8,
+      "x": 8,
+      "role": "First 48 visits from a cleared workspace.",
+      "notes": {
+        "3CC023": "Advance the third accumulator by three modulo 128.",
+        "3CC02B": "Unsigned values below 48 retain the current phase.",
+        "3CC02F": "Select phase two.",
+        "3CC033": "Store the size capped at 48."
+      },
+      "count": 14
+    },
+    {
+      "at": "3CC037",
+      "m": 8,
+      "x": 8,
+      "role": "Run the accumulator to the next half-turn.",
+      "notes": {
+        "3CC03C": "Add three without masking.",
+        "3CC040": "Wait below 128.",
+        "3CC042": "Clear on reaching or passing 128.",
+        "3CC046": "Select phase four.",
+        "3CC04A": "Set a 120-visit delay."
+      },
+      "count": 12
+    },
+    {
+      "at": "3CC04D",
+      "m": 8,
+      "x": 8,
+      "role": "Release the player after the delay.",
+      "notes": {
+        "3CC04D": "Decrement before testing.",
+        "3CC04F": "Wait until zero.",
+        "3CC051": "Undo the lock established by the spawning actor.",
+        "3CC055": "Clear suppression.",
+        "3CC059": "Begin action two.",
+        "3CC05B": "Reset phase."
+      },
+      "count": 8
+    },
+    {
+      "at": "3CC05E",
+      "m": 8,
+      "x": 8,
+      "role": "Waiting return.",
+      "notes": {
+        "3CC05E": "Return to the weapon scan."
+      },
+      "count": 1
+    },
+    {
+      "at": "3CC05F",
+      "m": 8,
+      "x": 8,
+      "role": "Signed step ramp.",
+      "notes": {
+        "3CC061": "Select initialization or acceleration."
+      },
+      "count": 2
+    },
+    {
+      "at": "3CC068",
+      "m": 8,
+      "x": 8,
+      "role": "Choose the negative increment when facing bit six is set.",
+      "notes": {
+        "3CC06C": "Bit clear selects plus one.",
+        "3CC070": "Join with $FF."
+      },
+      "count": 5
+    },
+    {
+      "at": "3CC072",
+      "m": 8,
+      "x": 8,
+      "role": "Prepare three changes of the same sign.",
+      "notes": {
+        "3CC074": "Set current step.",
+        "3CC077": "Save step increment.",
+        "3CC07C": "Count three changes.",
+        "3CC081": "Initial interval twenty.",
+        "3CC086": "Advance to phase two."
+      },
+      "count": 10
+    },
+    {
+      "at": "3CC089",
+      "m": 8,
+      "x": 8,
+      "role": "Expire three twenty-count intervals.",
+      "notes": {
+        "3CC089": "Decrement first.",
+        "3CC08C": "Still request one accumulator update while waiting.",
+        "3CC095": "Add the increment to the step.",
+        "3CC09A": "Reset interval.",
+        "3CC09D": "Consume a change.",
+        "3CC0A0": "Skip the switch until zero.",
+        "3CC0A4": "Select action six.",
+        "3CC0A6": "Reset phase.",
+        "3CC0AA": "Request one third-axis step."
+      },
+      "count": 16
+    },
+    {
+      "at": "3CC0AE",
+      "m": 8,
+      "x": 8,
+      "role": "Rate and position sequence.",
+      "notes": {
+        "3CC0B0": "Call one of six phases.",
+        "3CC0B5": "Request the third-axis update after every phase."
+      },
+      "count": 5
+    },
+    {
+      "at": "3CC0C5",
+      "m": 8,
+      "x": 8,
+      "role": "Reduce the step at a test-before-decrement cadence.",
+      "notes": {
+        "3CC0C7": "Request a third-axis update.",
+        "3CC0CD": "Zero starts the rate check.",
+        "3CC0CF": "Otherwise decrement and return."
+      },
+      "count": 6
+    },
+    {
+      "at": "3CC0D3",
+      "m": 8,
+      "x": 8,
+      "role": "Subtract the saved increment.",
+      "notes": {
+        "3CC0D8": "A literal one changes phase.",
+        "3CC0DE": "Store the wrapping difference.",
+        "3CC0E3": "Wait twenty further visits."
+      },
+      "count": 9
+    },
+    {
+      "at": "3CC0E7",
+      "m": 8,
+      "x": 8,
+      "role": "Begin the opposite ramp.",
+      "notes": {
+        "3CC0E9": "Select phase two.",
+        "3CC0ED": "Initialize its interval."
+      },
+      "count": 5
+    },
+    {
+      "at": "3CC0F1",
+      "m": 8,
+      "x": 8,
+      "role": "Test the interval first.",
+      "notes": {
+        "3CC0F3": "Request an update.",
+        "3CC0F9": "Check the rate only at zero.",
+        "3CC0FB": "Decrement while waiting."
+      },
+      "count": 6
+    },
+    {
+      "at": "3CC0FF",
+      "m": 8,
+      "x": 8,
+      "role": "Increase the step.",
+      "notes": {
+        "3CC104": "Exact equality to eight advances.",
+        "3CC10A": "Add the saved increment.",
+        "3CC10F": "Reset interval."
+      },
+      "count": 9
+    },
+    {
+      "at": "3CC113",
+      "m": 8,
+      "x": 8,
+      "role": "Start rectangular motion.",
+      "notes": {
+        "3CC115": "Select phase four."
+      },
+      "count": 3
+    },
+    {
+      "at": "3CC118",
+      "m": 8,
+      "x": 8,
+      "role": "Move left by three in the low X byte.",
+      "notes": {
+        "3CC11D": "Do not borrow from the high byte.",
+        "3CC123": "Return if the new byte is above $2C.",
+        "3CC125": "Clamp to $2C.",
+        "3CC129": "Select upward motion."
+      },
+      "count": 11
+    },
+    {
+      "at": "3CC12C",
+      "m": 8,
+      "x": 8,
+      "role": "Move up by three in the low Y byte.",
+      "notes": {
+        "3CC131": "Write the low byte only.",
+        "3CC137": "Return above $2C.",
+        "3CC139": "Clamp to $2C.",
+        "3CC13D": "Select rightward motion."
+      },
+      "count": 11
+    },
+    {
+      "at": "3CC140",
+      "m": 8,
+      "x": 8,
+      "role": "Move right by three.",
+      "notes": {
+        "3CC145": "Write the low X byte.",
+        "3CC14B": "Equality at $D8 still waits.",
+        "3CC14D": "Clamp after exceeding $D8.",
+        "3CC151": "Select downward motion."
+      },
+      "count": 11
+    },
+    {
+      "at": "3CC154",
+      "m": 8,
+      "x": 8,
+      "role": "Move down by three.",
+      "notes": {
+        "3CC159": "Write the low Y byte.",
+        "3CC15F": "Equality at $98 still waits.",
+        "3CC161": "Clamp after exceeding $98.",
+        "3CC163": "Reset phase.",
+        "3CC167": "Select action eight."
+      },
+      "count": 12
+    },
+    {
+      "at": "3CC16A",
+      "m": 8,
+      "x": 8,
+      "role": "Ground travel and reaction.",
+      "notes": {
+        "3CC16C": "Call the current phase.",
+        "3CC171": "Always request the third-axis step."
+      },
+      "count": 5
+    },
+    {
+      "at": "3CC17B",
+      "m": 8,
+      "x": 8,
+      "role": "Set horizontal speed to minus four and continue immediately.",
+      "notes": {
+        "3CC17D": "Set negative high byte.",
+        "3CC17F": "Clear fraction.",
+        "3CC181": "Zero both vertical velocity bytes and vertical acceleration.",
+        "3CC189": "Enter phase two.",
+        "3CC18D": "Save HP before the first motion."
+      },
+      "count": 10
+    },
+    {
+      "at": "3CC190",
+      "m": 8,
+      "x": 8,
+      "role": "Test previous contact results before the new weapon scan.",
+      "notes": {
+        "3CC190": "Integrate motion.",
+        "3CC194": "Sweep terrain.",
+        "3CC19C": "Skip reflection without either side bit.",
+        "3CC19E": "Negate the horizontal word and third-axis step.",
+        "3CC1A6": "Equal raw HP bypasses the reaction.",
+        "3CC1AC": "A changed HP byte plus ground bit enters the hop.",
+        "3CC1B2": "Otherwise save the masked HP.",
+        "3CC1BA": "Exit only on exactly eight counted reflections.",
+        "3CC1BC": "Clear reflection count.",
+        "3CC1BF": "Reset phase.",
+        "3CC1C3": "Start action four."
+      },
+      "count": 23
+    },
+    {
+      "at": "3CC1C6",
+      "m": 8,
+      "x": 8,
+      "role": "Calculate the byte difference from saved HP.",
+      "notes": {
+        "3CC1C8": "Remove current bit seven.",
+        "3CC1D0": "Negate the subtraction result.",
+        "3CC1D3": "Difference one also loads six.",
+        "3CC1D7": "Difference two also loads six.",
+        "3CC1DB": "Other values join with six."
+      },
+      "count": 12
+    },
+    {
+      "at": "3CC1DD",
+      "m": 8,
+      "x": 8,
+      "role": "Difference two.",
+      "notes": {
+        "3CC1DF": "Join with the same launch speed."
+      },
+      "count": 2
+    },
+    {
+      "at": "3CC1E1",
+      "m": 8,
+      "x": 8,
+      "role": "All three routes launch at six pixels upward.",
+      "notes": {
+        "3CC1E3": "Write velocity high.",
+        "3CC1E5": "Zero the fraction.",
+        "3CC1E9": "Set gravity to 64 subpixels.",
+        "3CC1EF": "Save masked HP.",
+        "3CC1F4": "Mark airborne.",
+        "3CC1F8": "Select phase four."
+      },
+      "count": 13
+    },
+    {
+      "at": "3CC1FB",
+      "m": 8,
+      "x": 8,
+      "role": "Airborne reaction.",
+      "notes": {
+        "3CC1FB": "Integrate.",
+        "3CC1FF": "Sweep terrain.",
+        "3CC207": "No side contact skips reflection.",
+        "3CC20B": "Ground contact suppresses reflection too.",
+        "3CC20D": "Reflect a wall-only hit.",
+        "3CC214": "Continue airborne until floor bit two.",
+        "3CC216": "Clear the vertical word and gravity.",
+        "3CC21E": "Return to phase two."
+      },
+      "count": 17
+    },
+    {
+      "at": "3CC221",
+      "m": 8,
+      "x": 8,
+      "role": "Reflect by twos complement.",
+      "notes": {
+        "3CC221": "Increment the shared reflection byte.",
+        "3CC22A": "Negate the third-axis step as a byte.",
+        "3CC235": "Negate the signed horizontal velocity word.",
+        "3CC237": "Return with byte A."
+      },
+      "count": 12
+    },
+    {
+      "at": "3CC23A",
+      "m": 8,
+      "x": 8,
+      "role": "Evaluate the health gate and optional jump sequence.",
+      "notes": {
+        "3CC23C": "Use five program-bank words."
+      },
+      "count": 2
+    },
+    {
+      "at": "3CC249",
+      "m": 8,
+      "x": 8,
+      "role": "Request another third-axis update.",
+      "notes": {
+        "3CC24B": "Set the update count to one.",
+        "3CC251": "A zero interval evaluates the step.",
+        "3CC253": "Otherwise decrement and return."
+      },
+      "count": 6
+    },
+    {
+      "at": "3CC257",
+      "m": 8,
+      "x": 8,
+      "role": "Step down toward one.",
+      "notes": {
+        "3CC25C": "Exact equality at one starts the alignment test.",
+        "3CC262": "Subtract the step increment.",
+        "3CC267": "Restart the interval."
+      },
+      "count": 9
+    },
+    {
+      "at": "3CC26B",
+      "m": 8,
+      "x": 8,
+      "role": "Require a multiple of 32.",
+      "notes": {
+        "3CC26F": "Continue only if the low five bits of the third accumulator are clear."
+      },
+      "count": 4
+    },
+    {
+      "at": "3CC272",
+      "m": 8,
+      "x": 8,
+      "role": "A strict low-health comparison.",
+      "notes": {
+        "3CC274": "Mask HP to five bits.",
+        "3CC279": "Values at least nine return to the earlier ramp, including exactly half HP.",
+        "3CC27D": "Advance to phase two.",
+        "3CC27F": "Clear the third accumulator.",
+        "3CC281": "Cancel its pending update.",
+        "3CC286": "Set the first step to one.",
+        "3CC289": "Use plus one as the saved increment.",
+        "3CC28E": "Initialize a twenty-count interval."
+      },
+      "count": 14
+    },
+    {
+      "at": "3CC292",
+      "m": 8,
+      "x": 8,
+      "role": "Health at least half.",
+      "notes": {
+        "3CC294": "Restart action two.",
+        "3CC296": "Begin phase zero."
+      },
+      "count": 4
+    },
+    {
+      "at": "3CC299",
+      "m": 8,
+      "x": 8,
+      "role": "Raise the second step to eight.",
+      "notes": {
+        "3CC299": "Decrement before testing.",
+        "3CC29C": "Wait unless zero.",
+        "3CC2A0": "Reload twenty.",
+        "3CC2AA": "Add one to the current step.",
+        "3CC2AF": "Continue until exactly eight.",
+        "3CC2B3": "Schedule launch.",
+        "3CC2B5": "Clear the landing index.",
+        "3CC2BA": "Set horizontal high byte to minus two.",
+        "3CC2BC": "Clear its fraction.",
+        "3CC2C0": "Request a second-axis update."
+      },
+      "count": 19
+    },
+    {
+      "at": "3CC2C4",
+      "m": 8,
+      "x": 8,
+      "role": "Select the next jump and fall through to motion.",
+      "notes": {
+        "3CC2C6": "Request a second-axis update.",
+        "3CC2C9": "Use the landing count as an unscaled byte index.",
+        "3CC2CC": "Read one of eight speeds at $06:CDED.",
+        "3CC2CF": "Write the high byte of upward velocity.",
+        "3CC2D1": "Clear its fraction.",
+        "3CC2D5": "Set acceleration to $40.",
+        "3CC2D9": "Select phase six."
+      },
+      "count": 10
+    },
+    {
+      "at": "3CC2DB",
+      "m": 8,
+      "x": 8,
+      "role": "Step and count floor contacts.",
+      "notes": {
+        "3CC2DD": "Set the update request to one again.",
+        "3CC2E0": "Integrate even on the launch pass.",
+        "3CC2E4": "Resolve terrain.",
+        "3CC2EC": "No side hit skips reflection.",
+        "3CC2F0": "Simultaneous ground also suppresses reflection.",
+        "3CC2F2": "Reflect a wall-only hit.",
+        "3CC2F9": "Wait for floor bit two.",
+        "3CC2FB": "Increment the landing index.",
+        "3CC303": "Earlier landings choose another launch.",
+        "3CC307": "The eighth selects recovery."
+      },
+      "count": 20
+    },
+    {
+      "at": "3CC30A",
+      "m": 8,
+      "x": 8,
+      "role": "Continue the jump list.",
+      "notes": {
+        "3CC30C": "Select launch on the next dispatch."
+      },
+      "count": 3
+    },
+    {
+      "at": "3CC30F",
+      "m": 8,
+      "x": 8,
+      "role": "Reduce the second step.",
+      "notes": {
+        "3CC311": "Continue second-axis updates.",
+        "3CC317": "A zero interval permits a change.",
+        "3CC319": "Otherwise decrement."
+      },
+      "count": 6
+    },
+    {
+      "at": "3CC31D",
+      "m": 8,
+      "x": 8,
+      "role": "Wait at step one for alignment.",
+      "notes": {
+        "3CC322": "A literal one selects the alignment test.",
+        "3CC328": "Subtract the saved increment.",
+        "3CC32D": "Restart the interval."
+      },
+      "count": 9
+    },
+    {
+      "at": "3CC331",
+      "m": 8,
+      "x": 8,
+      "role": "Require a multiple of 64.",
+      "notes": {
+        "3CC335": "Continue when the low six bits are clear."
+      },
+      "count": 4
+    },
+    {
+      "at": "3CC338",
+      "m": 8,
+      "x": 8,
+      "role": "Restart the main cycle.",
+      "notes": {
+        "3CC33A": "Select action two.",
+        "3CC33C": "Reset phase.",
+        "3CC33E": "Clear the second accumulator.",
+        "3CC340": "Cancel its pending update."
+      },
+      "count": 6
+    },
+    {
+      "at": "3CC344",
+      "m": 8,
+      "x": 8,
+      "role": "Run 240 terminal visits after the handoff.",
+      "notes": {
+        "3CC344": "Update screen offsets and mask from camera distance.",
+        "3CC34D": "Skip blinking if the third screen bit is already clear.",
+        "3CC354": "Leave the mask intact when counter bit one is clear.",
+        "3CC358": "Suppress BG3 on the alternate portion of the blink.",
+        "3CC35D": "Prepare signed negative sixteen for both offsets.",
+        "3CC360": "Write the first offset.",
+        "3CC363": "Write the second.",
+        "3CC369": "First extent 32.",
+        "3CC36C": "Second extent 32.",
+        "3CC372": "Pass mask seven.",
+        "3CC377": "Request the shared terminal effect.",
+        "3CC37B": "Count down once after service.",
+        "3CC37E": "Nonzero returns.",
+        "3CC382": "Restore mask $13.",
+        "3CC387": "Request the common completion service with one.",
+        "3CC38D": "Clear bit zero previously set by the parent.",
+        "3CC390": "Clear the extra resource selector.",
+        "3CC393": "Release without rearming the stage marker."
+      },
+      "count": 30
+    },
+    {
+      "at": "3CC397",
+      "m": 8,
+      "x": 8,
+      "role": "Terminal wait return.",
+      "notes": {
+        "3CC397": "Retain the slot."
+      },
+      "count": 1
+    },
+    {
+      "at": "3CC398",
+      "m": 8,
+      "x": 8,
+      "role": "Consume up to three independent pending increments.",
+      "notes": {
+        "3CC39B": "Skip axis one if no request.",
+        "3CC39D": "Consume one request.",
+        "3CC3A6": "Add its step modulo 256.",
+        "3CC3AB": "Skip axis two if no request.",
+        "3CC3AD": "Consume one request.",
+        "3CC3B6": "Add its step.",
+        "3CC3BB": "Skip axis three if no request.",
+        "3CC3BD": "Consume one request.",
+        "3CC3C6": "Add its step."
+      },
+      "count": 22
+    },
+    {
+      "at": "3CC3C9",
+      "m": 8,
+      "x": 8,
+      "role": "Publish an eight-byte work record after applying increments.",
+      "notes": {
+        "3CC3CB": "First byte eight.",
+        "3CC3D0": "First accumulator.",
+        "3CC3D5": "Second accumulator.",
+        "3CC3DA": "Third accumulator.",
+        "3CC3E0": "Size byte.",
+        "3CC3E6": "Adjacent workspace byte.",
+        "3CC3EB": "Constant sixteen.",
+        "3CC3F1": "Final source byte from scratch.",
+        "3CC3F4": "Clear two service bytes.",
+        "3CC3F7": "Clear the second byte.",
+        "3CC400": "Advance the low publication count by eight."
+      },
+      "count": 23
+    },
+    {
+      "at": "3CC404",
+      "m": 8,
+      "x": 8,
+      "role": "Alternate three working words during hit feedback.",
+      "notes": {
+        "3CC407": "A zero at entry restores the receiver.",
+        "3CC409": "Consume one count.",
+        "3CC40F": "Select bit one of the new count.",
+        "3CC413": "Two shifts yield offset zero or eight.",
+        "3CC419": "Replace the first word.",
+        "3CC41F": "Replace the second.",
+        "3CC425": "Replace the third.",
+        "3CC42C": "Request a full refresh even when this decrement reached zero."
+      },
+      "count": 19
+    },
+    {
+      "at": "3CC430",
+      "m": 8,
+      "x": 8,
+      "role": "Restore the receiver on the following zero-entry visit.",
+      "notes": {
+        "3CC432": "Set the ordinary row to $18."
+      },
+      "count": 3
+    },
+    {
+      "at": "3CC435",
+      "m": 8,
+      "x": 8,
+      "role": "Position the screen layer when enabled.",
+      "notes": {
+        "3CC437": "A zero local gate chooses the constant mask.",
+        "3CC439": "Run the camera-relative BG3 offset service."
+      },
+      "count": 4
+    },
+    {
+      "at": "3CC43E",
+      "m": 8,
+      "x": 8,
+      "role": "Disable BG3.",
+      "notes": {
+        "3CC440": "Force mask $13."
+      },
+      "count": 3
+    },
+    {
+      "at": "02DAE7",
+      "m": 8,
+      "x": 8,
+      "role": "Gate BG3 by both biased integer position differences.",
+      "notes": {
+        "02DAF0": "Compute camera left plus 128 minus X.",
+        "02DAF9": "Reject unsigned camera left plus 352 minus X at or above 448.",
+        "02DB02": "Repeat on Y using carry clear after the successful X comparison.",
+        "02DB0B": "Reject the vertical difference at or above 448.",
+        "02DB1B": "Write camera left minus actor X plus 48 to BG3 horizontal scroll.",
+        "02DB2C": "Apply the same formula to vertical scroll.",
+        "02DB33": "Enable BG3 through mask $17."
+      },
+      "count": 37
+    },
+    {
+      "at": "02DB37",
+      "m": 16,
+      "x": 8,
+      "role": "Out of range.",
+      "notes": {
+        "02DB3B": "Select mask $13 without writing either scroll offset."
+      },
+      "count": 4
+    },
+    {
+      "at": "80FBE3",
+      "m": 8,
+      "x": 8,
+      "role": "Bridge for the stage 01 spawning actor.",
+      "notes": {
+        "80FBE3": "Enter the ID $2C controller."
+      },
+      "count": 2
+    },
+    {
+      "at": "05B9CA",
+      "m": 8,
+      "x": 8,
+      "role": "Select the parent status.",
+      "notes": {
+        "05B9CC": "Index the three bank-five words."
+      },
+      "count": 2
+    },
+    {
+      "at": "05B9D5",
+      "m": 8,
+      "x": 8,
+      "role": "Lock the player and descend into the room.",
+      "notes": {
+        "05B9D5": "Lock player control.",
+        "05B9DB": "Set bit zero of $1F5F, cleared by the child on completion.",
+        "05B9DE": "Initialize the ordinary properties of ID $2C.",
+        "05B9E4": "Set byte $12.",
+        "05B9EF": "Place at camera left plus 160.",
+        "05B9F8": "Place at camera top minus 32.",
+        "05B9FD": "Native upward-positive speed minus two pixels.",
+        "05BA03": "Enter primary two.",
+        "05BA05": "Reset action and phase.",
+        "05BA0B": "Start sixty updates.",
+        "05BA0F": "Clear a shared long-address flag.",
+        "05BA15": "Start the first animation."
+      },
+      "count": 28
+    },
+    {
+      "at": "05BA19",
+      "m": 8,
+      "x": 8,
+      "role": "Dispatch the parent action before camera and animation work.",
+      "notes": {
+        "05BA1B": "Call an even action offset.",
+        "05BA1E": "Refresh range indication.",
+        "05BA22": "Advance animation."
+      },
+      "count": 4
+    },
+    {
+      "at": "05BA32",
+      "m": 8,
+      "x": 8,
+      "role": "Entry delay.",
+      "notes": {
+        "05BA32": "Decrement the sixty count.",
+        "05BA34": "Wait until zero.",
+        "05BA38": "Select descent."
+      },
+      "count": 5
+    },
+    {
+      "at": "05BA3B",
+      "m": 8,
+      "x": 8,
+      "role": "Descend past the camera threshold.",
+      "notes": {
+        "05BA3B": "Integrate vertical velocity.",
+        "05BA4B": "Nonnegative camera top plus 108 minus Y waits.",
+        "05BA4F": "Select deceleration.",
+        "05BA53": "Start script one."
+      },
+      "count": 12
+    },
+    {
+      "at": "05BA58",
+      "m": 8,
+      "x": 8,
+      "role": "Slow by 32 subpixels after moving.",
+      "notes": {
+        "05BA58": "Integrate first.",
+        "05BA64": "Add $20 to the native velocity.",
+        "05BA68": "Only exact zero advances.",
+        "05BA6C": "Select the spawning action.",
+        "05BA6E": "Clear the phase flag.",
+        "05BA72": "Set a sixty-count wait.",
+        "05BA76": "Start script two."
+      },
+      "count": 16
+    },
+    {
+      "at": "05BA7B",
+      "m": 8,
+      "x": 8,
+      "role": "Wait for zero at entry.",
+      "notes": {
+        "05BA7D": "A nonzero phase enters the delivery timer.",
+        "05BA81": "Zero tests animation.",
+        "05BA83": "Otherwise decrement and return."
+      },
+      "count": 6
+    },
+    {
+      "at": "05BA86",
+      "m": 8,
+      "x": 8,
+      "role": "Arm the delivery timer.",
+      "notes": {
+        "05BA88": "Wait for a negative animation flag.",
+        "05BA8C": "Start script three.",
+        "05BA90": "Advance the phase.",
+        "05BA94": "Set 120.",
+        "05BA96": "Return."
+      },
+      "count": 8
+    },
+    {
+      "at": "05BA98",
+      "m": 8,
+      "x": 8,
+      "role": "A single timed attempt.",
+      "notes": {
+        "05BA9A": "Zero at entry leaves the spawning action.",
+        "05BA9C": "Decrement before comparison.",
+        "05BAA2": "Only the transition to 90 requests the child.",
+        "05BAA4": "Tail jump to the allocator. A failed attempt does not restore this count."
+      },
+      "count": 7
+    },
+    {
+      "at": "05BAA7",
+      "m": 8,
+      "x": 8,
+      "role": "Choose the exit after the countdown.",
+      "notes": {
+        "05BAA9": "Restore script two.",
+        "05BAAD": "Increment phase flag.",
+        "05BAB1": "Select upward acceleration."
+      },
+      "count": 6
+    },
+    {
+      "at": "05BAB4",
+      "m": 8,
+      "x": 8,
+      "role": "Leave the child in the room.",
+      "notes": {
+        "05BAB4": "Integrate Y.",
+        "05BAC0": "Increase the upward word by 32.",
+        "05BAC7": "Wait for exactly two pixels per update.",
+        "05BACB": "Switch to the exit action.",
+        "05BACF": "Select script four."
+      },
+      "count": 14
+    },
+    {
+      "at": "05BAD4",
+      "m": 8,
+      "x": 8,
+      "role": "Exit the camera.",
+      "notes": {
+        "05BAD4": "Move upward.",
+        "05BADA": "Wait for the earlier camera flag to clear.",
+        "05BADE": "Schedule parent release."
+      },
+      "count": 6
+    },
+    {
+      "at": "05BAE1",
+      "m": 8,
+      "x": 8,
+      "role": "Release the parent.",
+      "notes": {
+        "05BAE1": "Retire without rearming the marker."
+      },
+      "count": 1
+    },
+    {
+      "at": "05BAE5",
+      "m": 8,
+      "x": 8,
+      "role": "Spawn ID $4F into a free enemy slot.",
+      "notes": {
+        "05BAE7": "Scan the common enemy pool.",
+        "05BAEB": "Failure skips all child writes.",
+        "05BAED": "Mark the record active.",
+        "05BAF2": "Write ID $4F.",
+        "05BAF9": "Copy only the integer X word.",
+        "05BB02": "Write integer Y plus 32. This path stores neither fractions nor an owner pointer."
+      },
+      "count": 13
+    },
+    {
+      "at": "05BB05",
+      "m": 16,
+      "x": 16,
+      "role": "Normalize both exits.",
+      "notes": {
+        "05BB05": "Success arrives with word A and failure with byte A. Both restore byte widths."
+      },
+      "count": 2
+    },
+    {
+      "at": "02D8A7",
+      "m": 8,
+      "x": 16,
+      "role": "Find the first empty enemy record.",
+      "notes": {
+        "02D8A9": "Start at $0D18.",
+        "02D8AF": "Test the combined status and primary word for zero.",
+        "02D8B3": "Step by 64 bytes.",
+        "02D8BA": "Stop before $10D8, after fifteen slots.",
+        "02D8BE": "Return nonzero on failure."
+      },
+      "count": 13
+    },
+    {
+      "at": "02D8C1",
+      "m": 16,
+      "x": 16,
+      "role": "Return a free address in word X.",
+      "notes": {
+        "02D8C1": "Set Z while restoring byte A."
+      },
+      "count": 2
+    },
+    {
+      "at": "80FC92",
+      "m": 8,
+      "x": 8,
+      "role": "Long-call bridge in bank $80, mirrored in bank zero.",
+      "notes": {
+        "80FC92": "Enter the controller in bank $3C.",
+        "80FC96": "Return to the calling pool scan."
+      },
+      "count": 2
+    }
+  ],
+  "fields": [
+    {
+      "base": "Current slot at D",
+      "offset": "+$00",
+      "size": 1,
+      "meaning": "Allocation increments the free status byte. Enemy slots are 64 bytes apart.",
+      "refs": [
+        "05BAED",
+        "02D8AC"
+      ]
+    },
+    {
+      "base": "Current slot at D",
+      "offset": "+$01",
+      "size": 1,
+      "meaning": "Primary dispatch offsets 0, 2, 4, 6, 8 and 10. Four starts the terminal sequence.",
+      "refs": [
+        "3CBECE",
+        "3CBFC4",
+        "3CBFEF"
+      ]
+    },
+    {
+      "base": "Current slot at D",
+      "offset": "+$02",
+      "size": 1,
+      "meaning": "Secondary selector. During entry it has four phases. Active offsets zero through eight index five handlers.",
+      "refs": [
+        "3CBF04",
+        "3CBFCB",
+        "3CBFCD",
+        "3CC059",
+        "3CC0A4",
+        "3CC1C3",
+        "3CC167"
+      ]
+    },
+    {
+      "base": "Current slot at D",
+      "offset": "+$03",
+      "size": 1,
+      "meaning": "Even byte offset within the active handler. Each table has its own length.",
+      "refs": [
+        "3CC011",
+        "3CC05F",
+        "3CC0AE",
+        "3CC16A",
+        "3CC23A"
+      ]
+    },
+    {
+      "base": "Current slot at D",
+      "offset": "+$05",
+      "size": 2,
+      "meaning": "Integer X copied from the parent. The rectangular path changes only the low byte, but camera gating reads the full word.",
+      "refs": [
+        "05BAF9",
+        "3CBF32",
+        "3CC11D",
+        "3CC145",
+        "02DAF0"
+      ]
+    },
+    {
+      "base": "Current slot at D",
+      "offset": "+$08",
+      "size": 2,
+      "meaning": "Integer Y set to parent Y plus 32. The ground gate subtracts eight from the low byte only.",
+      "refs": [
+        "05BB02",
+        "3CBF3C",
+        "3CC131",
+        "3CC159"
+      ]
+    },
+    {
+      "base": "Current slot at D",
+      "offset": "+$0A",
+      "size": 1,
+      "meaning": "Type 3 ID $4F in the child. The parent dispatches independently as $2C.",
+      "refs": [
+        "05BAF2",
+        "80DD20"
+      ]
+    },
+    {
+      "base": "Current slot at D",
+      "offset": "+$1A",
+      "size": 2,
+      "meaning": "Signed X velocity in 1/256 pixel units. Initial travel uses minus four pixels, later jumps start at minus two.",
+      "refs": [
+        "3CC17D",
+        "3CC17F",
+        "3CC235",
+        "3CC2BA",
+        "3CC2BC"
+      ]
+    },
+    {
+      "base": "Current slot at D",
+      "offset": "+$1C",
+      "size": 2,
+      "meaning": "Positive-up Y velocity. The reaction uses six pixels regardless of the three difference branches. The jump table supplies high bytes.",
+      "refs": [
+        "3CC1E3",
+        "3CC1E5",
+        "3CC2CF",
+        "3CC2D1"
+      ]
+    },
+    {
+      "base": "Current slot at D",
+      "offset": "+$1E",
+      "size": 1,
+      "meaning": "Vertical acceleration set to 64 subpixels during hops and zeroed after the ground reaction.",
+      "refs": [
+        "3CC1E9",
+        "3CC21A",
+        "3CC2D5"
+      ]
+    },
+    {
+      "base": "Current slot at D",
+      "offset": "+$20",
+      "size": 2,
+      "meaning": "Little-endian descriptor $CDE3 under normal DBR $06. Two five-byte records with centered 24-pixel half-extents precede the jump table.",
+      "refs": [
+        "3CBF2C",
+        "3CBF30"
+      ]
+    },
+    {
+      "base": "Current slot at D",
+      "offset": "+$26",
+      "size": 3,
+      "meaning": "One byte each for contact damage, HP and receiver. This initializer supplies three, eighteen and $18 directly.",
+      "refs": [
+        "3CBF5B",
+        "3CBF50",
+        "3CBF5F",
+        "3CBFE4",
+        "3CC432"
+      ]
+    },
+    {
+      "base": "Current slot at D",
+      "offset": "+$2B",
+      "size": 1,
+      "meaning": "Terrain feedback. Low two bits indicate side contact, bit two floor. Simultaneous floor suppresses the airborne reflection.",
+      "refs": [
+        "3CC198",
+        "3CC19A",
+        "3CC1AA",
+        "3CC209",
+        "3CC2EE"
+      ]
+    },
+    {
+      "base": "Current slot at D",
+      "offset": "+$30",
+      "size": 1,
+      "meaning": "Suppression byte decremented only when nonzero on the normal active path.",
+      "refs": [
+        "3CBF4C",
+        "3CBFD0",
+        "3CBFD4",
+        "3CC055"
+      ]
+    },
+    {
+      "base": "Current slot at D",
+      "offset": "+$3A",
+      "size": 1,
+      "meaning": "Countdown reused for the sixty-visit resource delay and 120-visit release delay.",
+      "refs": [
+        "3CBFA9",
+        "3CBFB0",
+        "3CC04A",
+        "3CC04D"
+      ]
+    },
+    {
+      "base": "Current slot at D",
+      "offset": "+$3D",
+      "size": 3,
+      "meaning": "Three wrapping accumulator bytes published after consuming their respective pending steps.",
+      "refs": [
+        "3CBF9B",
+        "3CBF9D",
+        "3CBF9F",
+        "3CC3A6",
+        "3CC3B6",
+        "3CC3C6",
+        "3CC3D0",
+        "3CC3D5",
+        "3CC3DA"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$0880",
+      "size": 40,
+      "meaning": "Global per-encounter workspace cleared in twenty aligned word stores. First byte grows to 48 during the opening.",
+      "refs": [
+        "3CBF15",
+        "3CC033"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$0884",
+      "size": 1,
+      "meaning": "Half the initial HP, nine. A current low-five-bit HP of nine still chooses the ordinary cycle.",
+      "refs": [
+        "3CBF56",
+        "3CC274",
+        "3CC276",
+        "3CC279"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$0888",
+      "size": 3,
+      "meaning": "Pending step counts. Each nonzero byte consumes one step per active dispatch.",
+      "refs": [
+        "3CC39D",
+        "3CC3AD",
+        "3CC3BD"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$088B",
+      "size": 3,
+      "meaning": "Signed additive steps applied modulo 256. Reflection reverses the third byte alongside X velocity.",
+      "refs": [
+        "3CC3A3",
+        "3CC3B3",
+        "3CC3C3",
+        "3CC22A"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$088E",
+      "size": 1,
+      "meaning": "Step increment. Initially plus or minus one according to bit six of the local flags.",
+      "refs": [
+        "3CC077",
+        "3CC092",
+        "3CC0DB",
+        "3CC289"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$088F",
+      "size": 1,
+      "meaning": "Recovery timer decremented after the weapon scan. A new hit starts at sixty and reaches 59 on that same active update.",
+      "refs": [
+        "3CBFE8",
+        "3CC404",
+        "3CC409",
+        "3CC432"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$0890",
+      "size": 1,
+      "meaning": "Terminal countdown. Starts at $F0 and decrements on primary-four visits only.",
+      "refs": [
+        "3CBFF3",
+        "3CC37B"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$0892",
+      "size": 1,
+      "meaning": "Cadence byte reused across ramps. Some phases test it before decrement while others decrement first.",
+      "refs": [
+        "3CC081",
+        "3CC089",
+        "3CC0CA",
+        "3CC0CF",
+        "3CC299"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$0898",
+      "size": 1,
+      "meaning": "Reflection count. Reset on exactly eight in the ground traversal. Other calls to the same reflection helper increment it too.",
+      "refs": [
+        "3CC1B5",
+        "3CC1BC",
+        "3CC221",
+        "3CC2F2"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$089F",
+      "size": 1,
+      "meaning": "Zero-based launch index. The eighth floor contact exits before a ninth speed read.",
+      "refs": [
+        "3CC2B5",
+        "3CC2C9",
+        "3CC2FB",
+        "3CC301"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$08A1",
+      "size": 1,
+      "meaning": "Previous HP sample. The ground reaction tests raw inequality before masking the current HP.",
+      "refs": [
+        "3CBF52",
+        "3CC18D",
+        "3CC1A3",
+        "3CC1EF"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$1E28",
+      "size": 8,
+      "meaning": "Eight-byte publication record. First byte eight, followed by three accumulators, two size bytes, sixteen and the value from $0883.",
+      "refs": [
+        "3CC3CB",
+        "3CC3D0",
+        "3CC3D5",
+        "3CC3DA",
+        "3CC3E0",
+        "3CC3E6",
+        "3CC3EB",
+        "3CC3F1"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$1F5F",
+      "size": 1,
+      "meaning": "Bit zero is set by the placed actor and cleared by the terminal path of the dynamically created actor.",
+      "refs": [
+        "05B9DB",
+        "3CC38D"
+      ]
+    },
+    {
+      "base": "ROM bank $06",
+      "offset": "$CDED",
+      "size": 8,
+      "meaning": "One-byte launch speeds 3, 4, 5, 6, 5, 4, 3 and 2 in upward pixels per step.",
+      "refs": [
+        "3CC2C9",
+        "3CC2CC",
+        "3CC2CF"
+      ]
+    }
+  ],
+  "pointers": [
+    {
+      "at": "3CBED3",
+      "bank": "3C",
+      "width": 2,
+      "target": "3CBF04",
+      "use": "3CBED0",
+      "meaning": "Initialize in four phases."
+    },
+    {
+      "at": "3CBED5",
+      "bank": "3C",
+      "width": 2,
+      "target": "3CBFCB",
+      "use": "3CBED0",
+      "meaning": "Run an active action and shared tail."
+    },
+    {
+      "at": "3CBED7",
+      "bank": "3C",
+      "width": 2,
+      "target": "3CC344",
+      "use": "3CBED0",
+      "meaning": "Run the terminal sequence."
+    },
+    {
+      "at": "3CBED9",
+      "bank": "3C",
+      "width": 2,
+      "target": "3CBEDF",
+      "use": "3CBED0",
+      "meaning": "Check a timed status."
+    },
+    {
+      "at": "3CBEDB",
+      "bank": "3C",
+      "width": 2,
+      "target": "3CBEEB",
+      "use": "3CBED0",
+      "meaning": "Force action two."
+    },
+    {
+      "at": "3CBEDD",
+      "bank": "3C",
+      "width": 2,
+      "target": "3CBEF1",
+      "use": "3CBED0",
+      "meaning": "Process the alternate status path."
+    },
+    {
+      "at": "3CBEE8",
+      "bank": "02",
+      "width": 3,
+      "target": "02DB3F",
+      "use": "3CBEE7",
+      "meaning": "Tail transfer to the shared status service."
+    },
+    {
+      "at": "3CBEF2",
+      "bank": "02",
+      "width": 3,
+      "target": "02DDFE",
+      "use": "3CBEF1",
+      "meaning": "Invoke the common status response."
+    },
+    {
+      "at": "3CBEFC",
+      "bank": "3C",
+      "width": 2,
+      "target": "3CBFED",
+      "use": "3CBEFB",
+      "meaning": "Jump to the terminal handoff."
+    },
+    {
+      "at": "3CBEFF",
+      "bank": "3C",
+      "width": 2,
+      "target": "3CBFCB",
+      "use": "3CBEFE",
+      "meaning": "Jump to the action dispatcher."
+    },
+    {
+      "at": "3CBF09",
+      "bank": "3C",
+      "width": 2,
+      "target": "3CBF11",
+      "use": "3CBF06",
+      "meaning": "Reset scratch."
+    },
+    {
+      "at": "3CBF0B",
+      "bank": "3C",
+      "width": 2,
+      "target": "3CBF23",
+      "use": "3CBF06",
+      "meaning": "Wait for the player."
+    },
+    {
+      "at": "3CBF0D",
+      "bank": "3C",
+      "width": 2,
+      "target": "3CBFB0",
+      "use": "3CBF06",
+      "meaning": "Count down."
+    },
+    {
+      "at": "3CBF0F",
+      "bank": "3C",
+      "width": 2,
+      "target": "3CBFBF",
+      "use": "3CBF06",
+      "meaning": "Publish initial state."
+    },
+    {
+      "at": "3CBF89",
+      "bank": "00",
+      "width": 3,
+      "target": "00872F",
+      "use": "3CBF88",
+      "meaning": "Request the first transfer through the shared selector service."
+    },
+    {
+      "at": "3CBFB7",
+      "bank": "00",
+      "width": 3,
+      "target": "00872F",
+      "use": "3CBFB6",
+      "meaning": "Submit a second transfer at zero."
+    },
+    {
+      "at": "3CBFC0",
+      "bank": "3C",
+      "width": 2,
+      "target": "3CC3C9",
+      "use": "3CBFBF",
+      "meaning": "Publish the initial eight-byte record."
+    },
+    {
+      "at": "3CBFDB",
+      "bank": "04",
+      "width": 3,
+      "target": "04CB74",
+      "use": "3CBFDA",
+      "meaning": "Test incoming weapon contact."
+    },
+    {
+      "at": "3CC007",
+      "bank": "3C",
+      "width": 2,
+      "target": "3CC011",
+      "use": "3CBFCD",
+      "meaning": "Initial ramp and release."
+    },
+    {
+      "at": "3CC009",
+      "bank": "3C",
+      "width": 2,
+      "target": "3CC05F",
+      "use": "3CBFCD",
+      "meaning": "Signed step ramp."
+    },
+    {
+      "at": "3CC00B",
+      "bank": "3C",
+      "width": 2,
+      "target": "3CC0AE",
+      "use": "3CBFCD",
+      "meaning": "Rate changes and rectangular motion."
+    },
+    {
+      "at": "3CC00D",
+      "bank": "3C",
+      "width": 2,
+      "target": "3CC16A",
+      "use": "3CBFCD",
+      "meaning": "Ground travel and hit reaction."
+    },
+    {
+      "at": "3CC00F",
+      "bank": "3C",
+      "width": 2,
+      "target": "3CC23A",
+      "use": "3CBFCD",
+      "meaning": "Health gate and eight-jump sequence."
+    },
+    {
+      "at": "3CBFF7",
+      "bank": "04",
+      "width": 3,
+      "target": "04CB31",
+      "use": "3CBFF6",
+      "meaning": "Resolve player contact."
+    },
+    {
+      "at": "3CBFFB",
+      "bank": "3C",
+      "width": 2,
+      "target": "3CC404",
+      "use": "3CBFFA",
+      "meaning": "Update feedback or restore the normal receiver."
+    },
+    {
+      "at": "3CBFFE",
+      "bank": "3C",
+      "width": 2,
+      "target": "3CC398",
+      "use": "3CBFFD",
+      "meaning": "Apply requested accumulator steps."
+    },
+    {
+      "at": "3CC001",
+      "bank": "3C",
+      "width": 2,
+      "target": "3CC3C9",
+      "use": "3CC000",
+      "meaning": "Publish the new eight-byte work record."
+    },
+    {
+      "at": "3CC004",
+      "bank": "3C",
+      "width": 2,
+      "target": "3CC435",
+      "use": "3CC003",
+      "meaning": "Apply the final display gate."
+    },
+    {
+      "at": "3CC016",
+      "bank": "3C",
+      "width": 2,
+      "target": "3CC01C",
+      "use": "3CC013",
+      "meaning": "Reach size 48."
+    },
+    {
+      "at": "3CC018",
+      "bank": "3C",
+      "width": 2,
+      "target": "3CC037",
+      "use": "3CC013",
+      "meaning": "Complete the cycle."
+    },
+    {
+      "at": "3CC01A",
+      "bank": "3C",
+      "width": 2,
+      "target": "3CC04D",
+      "use": "3CC013",
+      "meaning": "Release delay."
+    },
+    {
+      "at": "3CC052",
+      "bank": "04",
+      "width": 3,
+      "target": "04D1EF",
+      "use": "3CC051",
+      "meaning": "Undo the lock established by the spawning actor."
+    },
+    {
+      "at": "3CC064",
+      "bank": "3C",
+      "width": 2,
+      "target": "3CC068",
+      "use": "3CC061",
+      "meaning": "Choose sign."
+    },
+    {
+      "at": "3CC066",
+      "bank": "3C",
+      "width": 2,
+      "target": "3CC089",
+      "use": "3CC061",
+      "meaning": "Step every twenty visits."
+    },
+    {
+      "at": "3CC0B9",
+      "bank": "3C",
+      "width": 2,
+      "target": "3CC0C5",
+      "use": "3CC0B0",
+      "meaning": "Subtract toward one."
+    },
+    {
+      "at": "3CC0BB",
+      "bank": "3C",
+      "width": 2,
+      "target": "3CC0F1",
+      "use": "3CC0B0",
+      "meaning": "Add toward eight."
+    },
+    {
+      "at": "3CC0BD",
+      "bank": "3C",
+      "width": 2,
+      "target": "3CC118",
+      "use": "3CC0B0",
+      "meaning": "Move left."
+    },
+    {
+      "at": "3CC0BF",
+      "bank": "3C",
+      "width": 2,
+      "target": "3CC12C",
+      "use": "3CC0B0",
+      "meaning": "Move up."
+    },
+    {
+      "at": "3CC0C1",
+      "bank": "3C",
+      "width": 2,
+      "target": "3CC140",
+      "use": "3CC0B0",
+      "meaning": "Move right."
+    },
+    {
+      "at": "3CC0C3",
+      "bank": "3C",
+      "width": 2,
+      "target": "3CC154",
+      "use": "3CC0B0",
+      "meaning": "Move down."
+    },
+    {
+      "at": "3CC175",
+      "bank": "3C",
+      "width": 2,
+      "target": "3CC17B",
+      "use": "3CC16C",
+      "meaning": "Launch ground travel."
+    },
+    {
+      "at": "3CC177",
+      "bank": "3C",
+      "width": 2,
+      "target": "3CC190",
+      "use": "3CC16C",
+      "meaning": "Check walls and health."
+    },
+    {
+      "at": "3CC179",
+      "bank": "3C",
+      "width": 2,
+      "target": "3CC1FB",
+      "use": "3CC16C",
+      "meaning": "Resolve airborne motion."
+    },
+    {
+      "at": "3CC191",
+      "bank": "02",
+      "width": 3,
+      "target": "02D6F8",
+      "use": "3CC190",
+      "meaning": "Integrate motion."
+    },
+    {
+      "at": "3CC195",
+      "bank": "04",
+      "width": 3,
+      "target": "04C0F7",
+      "use": "3CC194",
+      "meaning": "Sweep terrain."
+    },
+    {
+      "at": "3CC19F",
+      "bank": "3C",
+      "width": 2,
+      "target": "3CC221",
+      "use": "3CC19E",
+      "meaning": "Negate the horizontal word and third-axis step."
+    },
+    {
+      "at": "3CC1FC",
+      "bank": "02",
+      "width": 3,
+      "target": "02D6F8",
+      "use": "3CC1FB",
+      "meaning": "Integrate."
+    },
+    {
+      "at": "3CC200",
+      "bank": "04",
+      "width": 3,
+      "target": "04C0F7",
+      "use": "3CC1FF",
+      "meaning": "Sweep terrain."
+    },
+    {
+      "at": "3CC20E",
+      "bank": "3C",
+      "width": 2,
+      "target": "3CC221",
+      "use": "3CC20D",
+      "meaning": "Reflect a wall-only hit."
+    },
+    {
+      "at": "3CC23F",
+      "bank": "3C",
+      "width": 2,
+      "target": "3CC249",
+      "use": "3CC23C",
+      "meaning": "Test HP after alignment."
+    },
+    {
+      "at": "3CC241",
+      "bank": "3C",
+      "width": 2,
+      "target": "3CC299",
+      "use": "3CC23C",
+      "meaning": "Ramp the second step."
+    },
+    {
+      "at": "3CC243",
+      "bank": "3C",
+      "width": 2,
+      "target": "3CC2C4",
+      "use": "3CC23C",
+      "meaning": "Launch an indexed jump."
+    },
+    {
+      "at": "3CC245",
+      "bank": "3C",
+      "width": 2,
+      "target": "3CC2DB",
+      "use": "3CC23C",
+      "meaning": "Move and count landings."
+    },
+    {
+      "at": "3CC247",
+      "bank": "3C",
+      "width": 2,
+      "target": "3CC30F",
+      "use": "3CC23C",
+      "meaning": "Restore the second step."
+    },
+    {
+      "at": "3CC2E1",
+      "bank": "02",
+      "width": 3,
+      "target": "02D6F8",
+      "use": "3CC2E0",
+      "meaning": "Integrate even on the launch pass."
+    },
+    {
+      "at": "3CC2E5",
+      "bank": "04",
+      "width": 3,
+      "target": "04C0F7",
+      "use": "3CC2E4",
+      "meaning": "Resolve terrain."
+    },
+    {
+      "at": "3CC2F3",
+      "bank": "3C",
+      "width": 2,
+      "target": "3CC221",
+      "use": "3CC2F2",
+      "meaning": "Reflect a wall-only hit."
+    },
+    {
+      "at": "3CC345",
+      "bank": "02",
+      "width": 3,
+      "target": "02DAE7",
+      "use": "3CC344",
+      "meaning": "Update screen offsets and mask from camera distance."
+    },
+    {
+      "at": "3CC378",
+      "bank": "04",
+      "width": 3,
+      "target": "04D6FB",
+      "use": "3CC377",
+      "meaning": "Request the shared terminal effect."
+    },
+    {
+      "at": "3CC388",
+      "bank": "04",
+      "width": 3,
+      "target": "04D5E5",
+      "use": "3CC387",
+      "meaning": "Request the common completion service with one."
+    },
+    {
+      "at": "3CC394",
+      "bank": "02",
+      "width": 3,
+      "target": "02D928",
+      "use": "3CC393",
+      "meaning": "Release without rearming the stage marker."
+    },
+    {
+      "at": "3CC43A",
+      "bank": "02",
+      "width": 3,
+      "target": "02DAE7",
+      "use": "3CC439",
+      "meaning": "Run the camera-relative BG3 offset service."
+    },
+    {
+      "at": "80FA87",
+      "bank": "80",
+      "width": 2,
+      "target": "80FBE3",
+      "use": "80DD24",
+      "meaning": "The placed ID $2C uses this separate bridge, establishing the parent link."
+    },
+    {
+      "at": "80FBE4",
+      "bank": "05",
+      "width": 3,
+      "target": "05B9CA",
+      "use": "80FBE3",
+      "meaning": "Enter the ID $2C controller."
+    },
+    {
+      "at": "05B9CF",
+      "bank": "05",
+      "width": 2,
+      "target": "05B9D5",
+      "use": "05B9CC",
+      "meaning": "Start the encounter."
+    },
+    {
+      "at": "05B9D1",
+      "bank": "05",
+      "width": 2,
+      "target": "05BA19",
+      "use": "05B9CC",
+      "meaning": "Run an action."
+    },
+    {
+      "at": "05B9D3",
+      "bank": "05",
+      "width": 2,
+      "target": "05BAE1",
+      "use": "05B9CC",
+      "meaning": "Release the parent."
+    },
+    {
+      "at": "05B9D6",
+      "bank": "04",
+      "width": 3,
+      "target": "04D1CA",
+      "use": "05B9D5",
+      "meaning": "Lock player control."
+    },
+    {
+      "at": "05B9DF",
+      "bank": "02",
+      "width": 3,
+      "target": "02E15C",
+      "use": "05B9DE",
+      "meaning": "Initialize the ordinary properties of ID $2C."
+    },
+    {
+      "at": "05BA16",
+      "bank": "04",
+      "width": 3,
+      "target": "04B967",
+      "use": "05BA15",
+      "meaning": "Start the first animation."
+    },
+    {
+      "at": "05BA1F",
+      "bank": "02",
+      "width": 3,
+      "target": "02D636",
+      "use": "05BA1E",
+      "meaning": "Refresh range indication."
+    },
+    {
+      "at": "05BA23",
+      "bank": "04",
+      "width": 3,
+      "target": "04B94A",
+      "use": "05BA22",
+      "meaning": "Advance animation."
+    },
+    {
+      "at": "05BA26",
+      "bank": "05",
+      "width": 2,
+      "target": "05BA32",
+      "use": "05BA1B",
+      "meaning": "Delay."
+    },
+    {
+      "at": "05BA28",
+      "bank": "05",
+      "width": 2,
+      "target": "05BA3B",
+      "use": "05BA1B",
+      "meaning": "Descend."
+    },
+    {
+      "at": "05BA2A",
+      "bank": "05",
+      "width": 2,
+      "target": "05BA58",
+      "use": "05BA1B",
+      "meaning": "Decelerate."
+    },
+    {
+      "at": "05BA2C",
+      "bank": "05",
+      "width": 2,
+      "target": "05BA7B",
+      "use": "05BA1B",
+      "meaning": "Schedule child."
+    },
+    {
+      "at": "05BA2E",
+      "bank": "05",
+      "width": 2,
+      "target": "05BAB4",
+      "use": "05BA1B",
+      "meaning": "Accelerate upward."
+    },
+    {
+      "at": "05BA30",
+      "bank": "05",
+      "width": 2,
+      "target": "05BAD4",
+      "use": "05BA1B",
+      "meaning": "Exit."
+    },
+    {
+      "at": "05BA3C",
+      "bank": "02",
+      "width": 3,
+      "target": "02D812",
+      "use": "05BA3B",
+      "meaning": "Integrate vertical velocity."
+    },
+    {
+      "at": "05BA54",
+      "bank": "04",
+      "width": 3,
+      "target": "04B967",
+      "use": "05BA53",
+      "meaning": "Start script one."
+    },
+    {
+      "at": "05BA59",
+      "bank": "02",
+      "width": 3,
+      "target": "02D812",
+      "use": "05BA58",
+      "meaning": "Integrate first."
+    },
+    {
+      "at": "05BA77",
+      "bank": "04",
+      "width": 3,
+      "target": "04B967",
+      "use": "05BA76",
+      "meaning": "Start script two."
+    },
+    {
+      "at": "05BA8D",
+      "bank": "04",
+      "width": 3,
+      "target": "04B967",
+      "use": "05BA8C",
+      "meaning": "Start script three."
+    },
+    {
+      "at": "05BAA5",
+      "bank": "05",
+      "width": 2,
+      "target": "05BAE5",
+      "use": "05BAA4",
+      "meaning": "Tail jump to the allocator. A failed attempt does not restore this count."
+    },
+    {
+      "at": "05BAAA",
+      "bank": "04",
+      "width": 3,
+      "target": "04B967",
+      "use": "05BAA9",
+      "meaning": "Restore script two."
+    },
+    {
+      "at": "05BAB5",
+      "bank": "02",
+      "width": 3,
+      "target": "02D812",
+      "use": "05BAB4",
+      "meaning": "Integrate Y."
+    },
+    {
+      "at": "05BAD0",
+      "bank": "04",
+      "width": 3,
+      "target": "04B967",
+      "use": "05BACF",
+      "meaning": "Select script four."
+    },
+    {
+      "at": "05BAD5",
+      "bank": "02",
+      "width": 3,
+      "target": "02D812",
+      "use": "05BAD4",
+      "meaning": "Move upward."
+    },
+    {
+      "at": "05BAE2",
+      "bank": "02",
+      "width": 3,
+      "target": "02D928",
+      "use": "05BAE1",
+      "meaning": "Retire without rearming the marker."
+    },
+    {
+      "at": "05BAE8",
+      "bank": "02",
+      "width": 3,
+      "target": "02D8A7",
+      "use": "05BAE7",
+      "meaning": "Scan the common enemy pool."
+    },
+    {
+      "at": "80FACD",
+      "bank": "80",
+      "width": 2,
+      "target": "80FC92",
+      "use": "80DD24",
+      "meaning": "Selector $4F uses byte offset $9E from $FA2F in the current program bank."
+    },
+    {
+      "at": "80FC93",
+      "bank": "3C",
+      "width": 3,
+      "target": "3CBECE",
+      "use": "80FC92",
+      "meaning": "Enter the controller in bank $3C."
+    }
+  ],
+  "sources": [
+    "EnemyExtractor/RomImage.cs",
+    "EnemyExtractor/Data/catalog.json",
+    "docs/bosses/X3.md",
+    "docs/bosses/review/x3-room-doors/Rooms.md",
+    "XSharp.Bosses.X3/Module.cs",
+    "XSharp.Enemies.X3/Roster.cs"
+  ],
+  "title": "Actor $4F spawned by the stage 01 room controller",
+  "summary": "X3 USA SHA-1 B226F7EC59283B05C1E276E2F433893F45027CAC. No direct type 3 ID $4F appears in the placement inventory. Stage 01 row 41 at $3C:D293 is ID $2C, parameter zero at (2720,1408), identified as Genjibo in the room review. Its action six attempts $4F on the thirtieth decrement from 120. The child inherits integer X and integer Y plus 32, then adjusts the low Y byte by minus eight. No explicit parent address is stored. The child releases the player after its opening, controls a global BG3 record, traverses the room, reacts to health changes and selects an eight-jump cycle strictly below half HP. The end path clears the shared bit set by $2C. These instructions establish a runtime relationship without relying on a second direct placement or assuming a separate name.",
+  "gaps": [
+    "The supplied catalog identifies the parent. It does not independently identify ID $4F as Shurikein. No explicit registration for these selectors was located in the reviewed X3 module and roster.",
+    "An exhausted enemy pool skips the only timed request in this parent phase. No retry or fallback player unlock appears in this sequence. Other systems and actual slot availability were not tested.",
+    "The $1E28 consumer, special status transitions, live collision timing and visual results remain unverified. All evidence here is static, including the assumed standard DBR $06 for absolute tables."
+  ]
+}

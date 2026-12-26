@@ -1,0 +1,1374 @@
+{
+  "id": "x1-shared-84a097",
+  "game": "X1",
+  "title": "Thirty-two directions from explicit points or the player position",
+  "summary": "X1 USA 1.0. $84:A097 reads two integer points from low WRAM. The nearby $84:A07C first supplies actor and player coordinates. Both return a direction in the low accumulator byte, clockwise from up (0), through right (8), down (16) and left (24). They restore the direct page, carry, condition flags and caller widths, while replacing X, Y and the high accumulator byte. The four assigned calls and four additional calls use the explicit-point entry for corner tests, approach checks, steering, movement or projectile selection. A 16-bit caller masks A before indexing a vector table.",
+  "sources": [
+    "EnemyExtractor/PlayerWeaponExtractor.BoomerangCutter.cs",
+    "XSharp/Engine/Players/X1BoomerangCutterControl.cs",
+    "XSharp/Engine/Players/X1BoomerangCutterData.g.cs",
+    "EnemyExtractor/Data/catalog.json",
+    "XSharp/Engine/Entities/Enemies/Bosses/Sigma/WolfSigma.cs",
+    "docs/parity/x1-boomerang-cutter/README.md"
+  ],
+  "blocks": [
+    {
+      "at": "80801B",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Establish the normal data bank.",
+      "notes": {
+        "80801E": "The ordinary data bank is $86. The absolute indexed lookup at $84:A103 uses this bank. The two direction services leave DBR unchanged."
+      }
+    },
+    {
+      "at": "84A07C",
+      "count": 11,
+      "m": 8,
+      "x": 8,
+      "role": "Convenience entry for aiming from the current object at the player.",
+      "notes": {
+        "84A07C": "Save P and switch A to words while D still identifies the actor.",
+        "84A081": "Copy integer X from actor +$05.",
+        "84A086": "Copy integer Y from actor +$08.",
+        "84A08C": "Target X comes from player $0BAD.",
+        "84A092": "Target Y comes from player $0BB0.",
+        "84A095": "Skip the explicit entry PHP and REP. Both paths reach $84:A09A with exactly one saved P and M16."
+      }
+    },
+    {
+      "at": "84A097",
+      "count": 66,
+      "m": 8,
+      "x": 8,
+      "role": "Quantize a pair of points already in $0000..$0007.",
+      "notes": {
+        "84A097": "PHP saves the input flags before any calculation. M8 and X8 at $82:B54D. The $88:89B6 caller enters M16 and X8.",
+        "84A098": "Normalize A to 16 bits. Arithmetic below assumes ordinary binary mode.",
+        "84A09A": "Force short indices. Any former high halves of X and Y are lost.",
+        "84A0A0": "D now equals zero. The actor direct page is on the stack.",
+        "84A0A6": "dx = target X minus source X with 16-bit subtraction.",
+        "84A0AA": "If bit 15 is set, take the two's complement and add $20 to X. The sign test uses N directly.",
+        "84A0BB": "dy = source Y minus target Y. Up is positive.",
+        "84A0BF": "Negative dy adds $10 to X after taking its magnitude.",
+        "84A0D1": "Unsigned |dy| >= |dx| keeps the order. Equality avoids the swap.",
+        "84A0DD": "Otherwise swap the magnitudes and add 8 to X. Now $08 is minor and $0A major.",
+        "84A0E6": "Store 8*minor modulo 65536.",
+        "84A0EB": "Store 2*major modulo 65536 for repeated addition.",
+        "84A0ED": "Allow at most four increments of X.",
+        "84A0F3": "Stop on unsigned trial >= 8*minor. Equality takes the smaller step count.",
+        "84A0FA": "Add twice the major leg after each failed comparison. The tested multiples are 1,3,5,7. If all four fail, scratch ends at 9*major without testing that value.",
+        "84A0FC": "Advance one table entry.",
+        "84A0FE": "Repeat while Y remains positive.",
+        "84A100": "Restore caller D before the absolute table read.",
+        "84A103": "A low = byte[$86:BB5A + X]. X is the sign and swap base plus step count. Y is 4 minus step count. A high is still the high byte of the final trial.",
+        "84A106": "Restore P, including the original carry, zero, negative and width bits. The caller must set flags from A explicitly."
+      }
+    },
+    {
+      "at": "84A107",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Return to the long caller.",
+      "notes": {
+        "84A107": "RTL is width independent. Shown for the usual M8 caller. $88:89BA resumes M16."
+      }
+    },
+    {
+      "at": "82B51C",
+      "count": 45,
+      "m": 8,
+      "x": 8,
+      "role": "Anglerge tests two opposite corners and a vertical limit.",
+      "notes": {
+        "82B51F": "Any nonzero $0C32 skips the test.",
+        "82B523": "Prepare the maximum allowed first direction in +$38 with M16 and X8.",
+        "82B526": "Prepare the minimum second direction in +$39.",
+        "82B534": "The origin is (actor X, actor Y minus 32).",
+        "82B548": "First target is (player X plus 8, player Y plus 16).",
+        "82B54D": "Caller sets M8. All three operand bytes resolve to the explicit-point service.",
+        "82B553": "Equality passes, as does a lower direction.",
+        "82B555": "Strictly greater rejects the first corner.",
+        "82B569": "Replace only the target with (player X minus 8, player Y minus 16). The first call preserved the origin.",
+        "82B56E": "Second explicit-point call.",
+        "82B574": "Reject directions below +$39. Equality is accepted on this side too.",
+        "82B583": "Require unsigned player Y minus camera Y strictly less than the scan bottom word. Values above the camera can wrap and fail.",
+        "82B585": "Return A=1, Z clear."
+      }
+    },
+    {
+      "at": "82B588",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Reject a corner, vertical bound or status check.",
+      "notes": {
+        "82B588": "Return A=0, Z set. The callers consume Z from this load."
+      }
+    },
+    {
+      "at": "82B58B",
+      "count": 22,
+      "m": 16,
+      "x": 8,
+      "role": "Map the first slope to the upper direction code.",
+      "notes": {
+        "82B58B": "Y8 starts at 15. Test -32,-96,-160,-224,-352,-399 in that order.",
+        "82B592": "BPL skips each increment when the 16-bit subtraction sign is clear. Equality does not increment. These are N tests without overflow correction.",
+        "82B5B3": "Store the resulting byte, range 15..21."
+      }
+    },
+    {
+      "at": "82B5B6",
+      "count": 22,
+      "m": 16,
+      "x": 8,
+      "role": "Map the second slope to the lower direction code.",
+      "notes": {
+        "82B5B6": "Y8 starts at 23. Use the same thresholds in reverse order.",
+        "82B5BD": "BMI skips each decrement on a negative subtraction result. Equality decrements.",
+        "82B5DE": "Store the resulting byte, range 17..23."
+      }
+    },
+    {
+      "at": "82B239",
+      "count": 13,
+      "m": 16,
+      "x": 8,
+      "role": "Count an accepted corner test during extension.",
+      "notes": {
+        "82B246": "Save actor Y minus 32 minus camera Y plus the current extent.",
+        "82B24D": "Skip increment if the test returned zero.",
+        "82B24F": "Increment the detection byte before jumping to the scan update."
+      }
+    },
+    {
+      "at": "82B28C",
+      "count": 14,
+      "m": 8,
+      "x": 8,
+      "role": "Use accumulated detections to finish a sweep.",
+      "notes": {
+        "82B28E": "An existing count bypasses another segment and enters the hold.",
+        "82B292": "A continuing duration goes to movement.",
+        "82B29D": "Nonnegative segment codes start another segment. The negative terminator takes the hold.",
+        "82B2A5": "The hold counter is 16."
+      }
+    },
+    {
+      "at": "82B282",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "Repeat the corner test while widening.",
+      "notes": {
+        "82B285": "Skip the increment on zero.",
+        "82B287": "Accumulate another detection."
+      }
+    },
+    {
+      "at": "82B2CA",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "Repeat the corner test while sweeping.",
+      "notes": {
+        "82B2CD": "Skip the increment on zero.",
+        "82B2CF": "Accumulate another detection."
+      }
+    },
+    {
+      "at": "82B310",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "Repeat the corner test while holding.",
+      "notes": {
+        "82B313": "Skip the increment on zero.",
+        "82B315": "Accumulate another detection."
+      }
+    },
+    {
+      "at": "82B338",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "Repeat the corner test while closing.",
+      "notes": {
+        "82B33B": "Skip the increment on zero.",
+        "82B33D": "Accumulate another detection."
+      }
+    },
+    {
+      "at": "82B5E1",
+      "count": 29,
+      "m": 8,
+      "x": 8,
+      "role": "A separate origin and angular range govern player displacement.",
+      "notes": {
+        "82B5E1": "Clear C before the horizontal bound addition and select M16. X stays short for both byte checks.",
+        "82B5E6": "A nonzero $0C32 returns zero.",
+        "82B5EB": "A nonzero $1F0C also returns zero.",
+        "82B5F5": "Unsigned (actor X minus 160) >= player X returns $FF before quantization.",
+        "82B606": "Origin is now (actor X plus 16, actor Y plus 9).",
+        "82B612": "The target is the unadjusted player position.",
+        "82B617": "The third assigned long call returns an unsigned direction code.",
+        "82B61D": "Reject codes at or above $1C.",
+        "82B621": "Reject codes below $15.",
+        "82B623": "Codes $15..$1B inclusive return 1."
+      }
+    },
+    {
+      "at": "82B626",
+      "count": 3,
+      "m": 16,
+      "x": 8,
+      "role": "No displacement this visit.",
+      "notes": {
+        "82B626": "Early status checks arrive with M16, failed direction checks with M8. SEP normalizes both.",
+        "82B628": "Return zero."
+      }
+    },
+    {
+      "at": "82B62B",
+      "count": 3,
+      "m": 16,
+      "x": 8,
+      "role": "Cancel on excessive horizontal separation.",
+      "notes": {
+        "82B62D": "Return $FF with N set."
+      }
+    },
+    {
+      "at": "82B0E3",
+      "count": 13,
+      "m": 8,
+      "x": 8,
+      "role": "Consume all three displacement results.",
+      "notes": {
+        "82B0E6": "Zero goes to the preceding RTS without moving.",
+        "82B0E8": "Negative cancels the current action.",
+        "82B0F0": "Positive selects the displacement path. Action 6 reads a separate table.",
+        "82B0FA": "Otherwise choose +$0200, or +$01C0 if player bit 2 is set."
+      }
+    },
+    {
+      "at": "82B0D3",
+      "count": 8,
+      "m": 8,
+      "x": 8,
+      "role": "Cancel the current attack and signal its linked record.",
+      "notes": {
+        "82B0D7": "Skip the indexed signal if the slot pointer is zero.",
+        "82B0D9": "Increment linked +$0B.",
+        "82B0DE": "Reset action and phase before returning."
+      }
+    },
+    {
+      "at": "82B101",
+      "count": 25,
+      "m": 8,
+      "x": 16,
+      "role": "Apply the displacement to player X in subpixels.",
+      "notes": {
+        "82B109": "Bit 2 selects the second pair of table words.",
+        "82B110": "A nonzero +$1F selects the odd word of that pair.",
+        "82B114": "Read signed words at $86:CBAE with offsets 0,2,4,6. The four displacements are -1024,-512,-768,-320.",
+        "82B117": "Both branches store the chosen displacement as a word.",
+        "82B120": "Add it to the player X fraction and low integer byte.",
+        "82B134": "Propagate carry with sign extension to high X."
+      }
+    },
+    {
+      "at": "80D550",
+      "count": 7,
+      "m": 8,
+      "x": 8,
+      "role": "Identify the two assigned actor selectors.",
+      "notes": {
+        "80D556": "Read +$0A and double the selector.",
+        "80D55A": "The actor directory at $80:F8F3 uses little-endian bridge words in program bank $80.",
+        "80D550": "Restricted dispatch can arrive with M8. Ordinary dispatch has M16 after snapshotting position. SEP selects M8 for either path."
+      }
+    },
+    {
+      "at": "80FA6C",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Bridge for type 3 $21.",
+      "notes": {
+        "80FA6C": "The actor directory leads to the bank $82 controller whose scan and displacement branches appear here."
+      }
+    },
+    {
+      "at": "80FBDE",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Bridge for type 3 $6B.",
+      "notes": {
+        "80FBDE": "Call the bank $88 platform controller."
+      }
+    },
+    {
+      "at": "88E53F",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Separate platform lifecycle from heading and phase.",
+      "notes": {
+        "88E541": "Index the program-bank lifecycle words directly by +$01."
+      }
+    },
+    {
+      "at": "88E556",
+      "count": 15,
+      "m": 8,
+      "x": 8,
+      "role": "Set the platform orbit center.",
+      "notes": {
+        "88E55A": "With M16 the high bit of +$0B goes to carry.",
+        "88E560": "Carry set keeps X center 42, clear changes it to 214.",
+        "88E569": "Retain this center for the return target.",
+        "88E574": "Initial orbit phase is zero."
+      }
+    },
+    {
+      "at": "88E598",
+      "count": 7,
+      "m": 8,
+      "x": 8,
+      "role": "Only the idle path advances the orbit phase here.",
+      "notes": {
+        "88E59D": "Odd global counter values leave the phase unchanged.",
+        "88E5A1": "Nonnegative subtype increments. Negative decrements."
+      }
+    },
+    {
+      "at": "88E5A7",
+      "count": 18,
+      "m": 8,
+      "x": 8,
+      "role": "Commit an orbit coordinate and test the command.",
+      "notes": {
+        "88E5AB": "Mask to the low five bits.",
+        "88E5AD": "Use the same orbit target helper as the later return.",
+        "88E5C0": "Nonnegative subtype checks the other command.",
+        "88E5C5": "For a negative subtype, nonzero $1F41 selects lifecycle 6 and clears the action."
+      }
+    },
+    {
+      "at": "88E5D0",
+      "count": 6,
+      "m": 8,
+      "x": 8,
+      "role": "Command the other side.",
+      "notes": {
+        "88E5D3": "Nonzero $1F40 selects the same lifecycle and clears the action."
+      }
+    },
+    {
+      "at": "88E5F8",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Dispatch the commanded action.",
+      "notes": {
+        "88E5FA": "Seven action words in program bank $88. Two different direction entry points appear in this one controller."
+      }
+    },
+    {
+      "at": "88E60B",
+      "count": 5,
+      "m": 8,
+      "x": 8,
+      "role": "Prepare the outward action.",
+      "notes": {
+        "88E60D": "Select phase 2 and request sequence 4."
+      }
+    },
+    {
+      "at": "88E618",
+      "count": 33,
+      "m": 8,
+      "x": 8,
+      "role": "Take one player heading for the outward leg.",
+      "notes": {
+        "88E61E": "Wait for bit 7 before choosing velocity.",
+        "88E624": "Convenience entry reads the current actor and player positions itself.",
+        "88E62A": "Index a signed word pair with 4*heading.",
+        "88E62D": "X and upward Y components at $86:EE37 and $86:EE39 are both doubled.",
+        "88E63C": "Retain the departure target as two integer words.",
+        "88E653": "Call the separate distance helper with the four coordinate words.",
+        "88E65E": "Store the low byte of its result shifted right twice. No minimum is imposed."
+      }
+    },
+    {
+      "at": "88E663",
+      "count": 8,
+      "m": 8,
+      "x": 8,
+      "role": "Advance the outward leg using the stored velocity.",
+      "notes": {
+        "88E667": "Move before decrement. An initial zero wraps and takes 256 movement visits.",
+        "88E66D": "Select phase 6 on expiry.",
+        "88E671": "Set the hold to 60."
+      }
+    },
+    {
+      "at": "88E676",
+      "count": 5,
+      "m": 8,
+      "x": 8,
+      "role": "Wait before returning.",
+      "notes": {
+        "88E678": "Only the final decrement selects phase 8. The return movement begins on a later dispatch."
+      }
+    },
+    {
+      "at": "88E681",
+      "count": 39,
+      "m": 8,
+      "x": 8,
+      "role": "Recompute the heading toward the orbit point on each return visit.",
+      "notes": {
+        "88E681": "Build target words at $0004 and $0006 using orbit phase, not the saved player position.",
+        "88E68D": "Put current integer X and Y in $0000 and $0002.",
+        "88E692": "The four target and origin words are caller-supplied. Use M8 and X8.",
+        "88E698": "Two shifts give a four-byte stride.",
+        "88E69B": "Use the base component pair this time, without doubling.",
+        "88E6A5": "Step with M16. The integrator leaves the two target words intact.",
+        "88E6AF": "Form absolute integer Y distance using the subtraction carry.",
+        "88E6B8": "Distance >=2 bypasses phase advancement. This branch reaches $88:E6D7 with M16.",
+        "88E6CB": "Require absolute X distance below 2 as well. The failed X path uses $88:E713.",
+        "88E6CF": "Both differences are at most one pixel. Select phase $0A and request sequence 5.",
+        "88E6D7": "The common tail starts with REP #$20 and accepts both M8 and M16."
+      }
+    },
+    {
+      "at": "88E713",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Exit a failed X tolerance check.",
+      "notes": {
+        "88E713": "Rejoin the common platform tail."
+      }
+    },
+    {
+      "at": "88E807",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Normalize the platform tail width.",
+      "notes": {
+        "88E807": "This normalizes the Y-failure M16 and the other M8 paths.",
+        "88E80C": "Install the first interaction offset."
+      }
+    },
+    {
+      "at": "88E841",
+      "count": 14,
+      "m": 8,
+      "x": 8,
+      "role": "Generate the orbit target from the current phase.",
+      "notes": {
+        "88E845": "Multiply the five-bit phase by four.",
+        "88E848": "Read a different vector table at $86:EEB7. Three shifts and XBA expose the high byte of the scaled word.",
+        "88E852": "Bit 7 distinguishes zero from sign extension. Values correspond to the signed table component shifted right by five."
+      }
+    },
+    {
+      "at": "88E859",
+      "count": 13,
+      "m": 16,
+      "x": 8,
+      "role": "Commit orbit X and scale orbit Y.",
+      "notes": {
+        "88E85D": "Add the signed component to the stored X center.",
+        "88E85F": "Target X survives the direction call.",
+        "88E862": "Read the corresponding vertical component at $86:EEB9 + 4*phase.",
+        "88E86C": "Use the same signed high-byte extraction."
+      }
+    },
+    {
+      "at": "88E873",
+      "count": 6,
+      "m": 16,
+      "x": 8,
+      "role": "Commit orbit Y and restore the accumulator width.",
+      "notes": {
+        "88E877": "Add the signed offset to 112.",
+        "88E87A": "Target Y is the second scratch word of the destination pair."
+      }
+    },
+    {
+      "at": "82820A",
+      "count": 26,
+      "m": 16,
+      "x": 8,
+      "role": "Integrate the chosen velocity and preserve the destination words.",
+      "notes": {
+        "828225": "Subtract upward velocity from Y.",
+        "82820A": "Save entry widths. The return leg calls with M16, the outbound leg with M8.",
+        "82820F": "Add horizontal velocity to the fraction and low integer byte of X.",
+        "82822B": "Sign extension temporarily uses $0000. It may destroy the old origin low byte but does not touch target words $0004 and $0006.",
+        "82823C": "Restore status including the caller widths."
+      }
+    },
+    {
+      "at": "82823D",
+      "count": 1,
+      "m": 16,
+      "x": 8,
+      "role": "Return after the movement update.",
+      "notes": {
+        "82823D": "The return leg resumes with M16 for the distance checks."
+      }
+    },
+    {
+      "at": "888972",
+      "count": 48,
+      "m": 8,
+      "x": 8,
+      "role": "A word-mode caller explicitly discards the residual high byte.",
+      "notes": {
+        "888982": "Only random low nibbles 0..5 take this branch.",
+        "888988": "REP sets M16 before target preparation.",
+        "888996": "If camera X plus 128 is below actor X use offset 48, otherwise 208. LDA preserves the carry used by BCC.",
+        "8889A9": "Target Y is camera Y plus 48.",
+        "8889B6": "Call the explicit entry with M16.",
+        "8889BA": "AND #$00FF is a three-byte instruction here. It keeps only the returned direction.",
+        "8889C0": "Index $86:EE37 with four times the code.",
+        "8889CA": "The distance helper reuses the preserved input points.",
+        "8889D4": "Store its low byte incremented by one."
+      }
+    },
+    {
+      "at": "8390AF",
+      "count": 41,
+      "m": 8,
+      "x": 8,
+      "role": "Steer toward a linked target by one heading step.",
+      "notes": {
+        "839101": "If the mapped selection already matches, skip the update.",
+        "8390B1": "Load the actor address with X16. Reject inactive records, zero low health or nonzero +$30.",
+        "8390C4": "Read the actor and target coordinates as words.",
+        "8390DC": "Select M8 and X8 for the call.",
+        "8390DE": "Quantize toward the linked integer point.",
+        "8390E7": "No turn on an exact match.",
+        "8390ED": "Wrapped differences 1..15 increment the current code. For 16..31 decrement twice before the common increment.",
+        "8390F9": "Mask the result back to 0..31."
+      }
+    },
+    {
+      "at": "83910E",
+      "count": 3,
+      "m": 8,
+      "x": 16,
+      "role": "Reject an invalid link.",
+      "notes": {
+        "839110": "Clear the high byte of the actor link.",
+        "83910E": "Restore short indices."
+      }
+    },
+    {
+      "at": "83AB6E",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "A second linked record switches between the two direction services.",
+      "notes": {
+        "83AB70": "Select by lifecycle offsets 0,2,4 in bank $83."
+      }
+    },
+    {
+      "at": "83AB79",
+      "count": 13,
+      "m": 8,
+      "x": 8,
+      "role": "Initially aim at the player.",
+      "notes": {
+        "83AB7B": "Use the convenience entry with the record as direct page.",
+        "83AB7F": "Save the direction, then double each selected velocity component."
+      }
+    },
+    {
+      "at": "83ABDD",
+      "count": 21,
+      "m": 8,
+      "x": 8,
+      "role": "The return branch changes the destination.",
+      "notes": {
+        "83ABDF": "Use the full linked slot address.",
+        "83ABEB": "Aim 16 pixels above the linked origin.",
+        "83ABFB": "Restore short registers before the long call.",
+        "83ABFD": "Use explicit points for the new target.",
+        "83AC04": "A zero difference goes straight to masking.",
+        "83AC08": "Difference bit 4 selects decrement when set and increment when clear."
+      }
+    },
+    {
+      "at": "83AC0E",
+      "count": 15,
+      "m": 8,
+      "x": 8,
+      "role": "Apply the adjusted heading.",
+      "notes": {
+        "83AC12": "Wrap to 32 directions even when the current direction just crossed zero.",
+        "83AC1B": "Read and double both components.",
+        "83AC27": "Advance the position with both registers wide."
+      }
+    },
+    {
+      "at": "888EB9",
+      "count": 22,
+      "m": 8,
+      "x": 8,
+      "role": "Convert a heading to a bounded projectile subtype.",
+      "notes": {
+        "888EC6": "Use the current object displaced down by 48 pixels.",
+        "888ED7": "Aim at the unadjusted player point.",
+        "888EDB": "Form floor(code / 2) minus 4.",
+        "888EDF": "Zero and negative results use 1.",
+        "888EE5": "Positive values below 8 survive. Larger values become 7."
+      }
+    },
+    {
+      "at": "888EEB",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "Prepare three allocation attempts.",
+      "notes": {
+        "888EED": "Save the clamped base from 1 through 7.",
+        "888EF2": "Search the $40-byte pool at $1428. The allocator returns X16."
+      }
+    },
+    {
+      "at": "888EF6",
+      "count": 24,
+      "m": 8,
+      "x": 16,
+      "role": "Use the direction in three descending subtypes.",
+      "notes": {
+        "888EF6": "Failure skips all remaining records.",
+        "888EFD": "Claim selector $11.",
+        "888F05": "Store base + Y for Y=2,1,0.",
+        "888F19": "Link the new record to the creator.",
+        "888F1F": "Continue until Y underflows."
+      }
+    },
+    {
+      "at": "828479",
+      "count": 12,
+      "m": 8,
+      "x": 8,
+      "role": "Compare ordinary Boomerang Cutter steering with the explicit callers.",
+      "notes": {
+        "828481": "Compute a player heading from this projectile.",
+        "82847B": "A nonzero delay skips the turn.",
+        "82847F": "Reload two ticks.",
+        "82848C": "With difference masked to 31, values 0..15 increment, including exact alignment. Values 16..31 decrement."
+      }
+    },
+    {
+      "at": "828492",
+      "count": 12,
+      "m": 8,
+      "x": 8,
+      "role": "Commit the updated heading and components.",
+      "notes": {
+        "828498": "Wrap the adjusted heading.",
+        "82849A": "Same-bank JSL still carries all three address bytes.",
+        "8284A3": "Write both scaled velocity words before movement."
+      }
+    },
+    {
+      "at": "8284F2",
+      "count": 38,
+      "m": 8,
+      "x": 8,
+      "role": "Scale each normal cutter component using signed shifts.",
+      "notes": {
+        "828502": "Save the X sign bit. Repeat for Y.",
+        "828519": "Restore the sign bit after each of two logical right shifts.",
+        "828532": "Store the same form for Y.",
+        "828534": "Restore the projectile page and return with M8.",
+        "8284F9": "Use scratch page zero after multiplying heading by four.",
+        "82851E": "Store 2*v + arithmetic_shift_right(v,2) for X."
+      }
+    }
+  ],
+  "fields": [
+    {
+      "base": "Low WRAM",
+      "offset": "$0000",
+      "size": 2,
+      "meaning": "Source integer X. The convenience entry writes this word. The explicit entry consumes it unchanged.",
+      "refs": [
+        "84A081",
+        "84A0A6",
+        "82B52B",
+        "88E688"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$0002",
+      "size": 2,
+      "meaning": "Source integer Y, independent of fractional position.",
+      "refs": [
+        "84A086",
+        "84A0B8",
+        "82B534",
+        "88E68D"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$0004",
+      "size": 2,
+      "meaning": "Target integer X. Inputs survive the direction routine and may be reused by the caller.",
+      "refs": [
+        "84A08C",
+        "84A0A3",
+        "82B53E",
+        "82B55F",
+        "88E85F"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$0006",
+      "size": 2,
+      "meaning": "Target integer Y. Subtracted from source Y in screen coordinates.",
+      "refs": [
+        "84A092",
+        "84A0BB",
+        "82B548",
+        "82B569",
+        "88E87A"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$0008",
+      "size": 2,
+      "meaning": "Scratch. Initially signed dx, then its magnitude, finally eight times the shorter leg modulo 65536.",
+      "refs": [
+        "84A0A8",
+        "84A0B0",
+        "84A0D9",
+        "84A0E6",
+        "84A0F1"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$000A",
+      "size": 2,
+      "meaning": "Scratch. Initially dy. After sorting it holds the major leg, then the final odd multiple modulo 65536.",
+      "refs": [
+        "84A0BD",
+        "84A0C5",
+        "84A0D6",
+        "84A0EF",
+        "84A0FA"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$000C",
+      "size": 2,
+      "meaning": "Scratch increment equal to double the major leg modulo 65536.",
+      "refs": [
+        "84A0EB",
+        "84A0F8"
+      ]
+    },
+    {
+      "base": "ROM bank $86",
+      "offset": "$BB5A",
+      "size": 64,
+      "meaning": "Eight groups of eight bytes. Base = (dx negative ? 32 : 0) + (dy negative ? 16 : 0) + (swapped ? 8 : 0). Only offsets 0 through 4 in each group are used. A zero displacement maps to 0.",
+      "refs": [
+        "84A103"
+      ]
+    },
+    {
+      "base": "Type 3 $21",
+      "offset": "+$0F",
+      "size": 2,
+      "meaning": "Unaligned screen-space bottom boundary in the scan action. Equality rejects the player.",
+      "refs": [
+        "82B246",
+        "82B57F"
+      ]
+    },
+    {
+      "base": "Type 3 $21",
+      "offset": "+$1A",
+      "size": 2,
+      "meaning": "First slope during the scan. The displacement action reuses it for the signed X adjustment.",
+      "refs": [
+        "82B58D",
+        "82B117",
+        "82B120"
+      ]
+    },
+    {
+      "base": "Type 3 $21",
+      "offset": "+$1C",
+      "size": 2,
+      "meaning": "Second slope during the scan.",
+      "refs": [
+        "82B5B8"
+      ]
+    },
+    {
+      "base": "Type 3 $21",
+      "offset": "+$38",
+      "size": 1,
+      "meaning": "Inclusive maximum code for the first corner.",
+      "refs": [
+        "82B5B3",
+        "82B551"
+      ]
+    },
+    {
+      "base": "Type 3 $21",
+      "offset": "+$39",
+      "size": 1,
+      "meaning": "Inclusive minimum code for the second corner.",
+      "refs": [
+        "82B5DE",
+        "82B572"
+      ]
+    },
+    {
+      "base": "Type 3 $21",
+      "offset": "+$3A",
+      "size": 1,
+      "meaning": "Detection count. A nonzero count can end a sweep segment.",
+      "refs": [
+        "82B24F",
+        "82B287",
+        "82B28C",
+        "82B2CF",
+        "82B315",
+        "82B33D"
+      ]
+    },
+    {
+      "base": "WRAM mirror",
+      "offset": "$0C32",
+      "size": 1,
+      "meaning": "Nonzero suppresses both the corner detector and directional displacement.",
+      "refs": [
+        "82B51C",
+        "82B5E3"
+      ]
+    },
+    {
+      "base": "WRAM mirror",
+      "offset": "$1F0C",
+      "size": 1,
+      "meaning": "Additional nonzero veto on displacement.",
+      "refs": [
+        "82B5E8"
+      ]
+    },
+    {
+      "base": "Player $0BA8",
+      "offset": "+$04",
+      "size": 3,
+      "meaning": "Fractional X plus integer X. Actor $21 can modify all three bytes after a successful approach test.",
+      "refs": [
+        "82B11D",
+        "82B122",
+        "82B131",
+        "82B137"
+      ]
+    },
+    {
+      "base": "Type 3 $6B",
+      "offset": "+$02",
+      "size": 1,
+      "meaning": "Commanded action byte. Even offsets 0,2,4,6,8,$0A,$0C.",
+      "refs": [
+        "88E5F8",
+        "88E622",
+        "88E66D",
+        "88E67C",
+        "88E6CF"
+      ]
+    },
+    {
+      "base": "Type 3 $6B",
+      "offset": "+$1A",
+      "size": 2,
+      "meaning": "Signed horizontal velocity in 1/256 pixel units. Doubled outward, base speed returning.",
+      "refs": [
+        "88E631",
+        "88E69E",
+        "82820F"
+      ]
+    },
+    {
+      "base": "Type 3 $6B",
+      "offset": "+$1C",
+      "size": 2,
+      "meaning": "Signed upward velocity. Positive values reduce Y.",
+      "refs": [
+        "88E637",
+        "88E6A3",
+        "828225"
+      ]
+    },
+    {
+      "base": "Type 3 $6B",
+      "offset": "+$35",
+      "size": 2,
+      "meaning": "Integer X center for the orbit target.",
+      "refs": [
+        "88E569",
+        "88E85D"
+      ]
+    },
+    {
+      "base": "Type 3 $6B",
+      "offset": "+$37",
+      "size": 1,
+      "meaning": "Five-bit orbit phase, advanced on even global counter visits in the idle branch.",
+      "refs": [
+        "88E574",
+        "88E5A3",
+        "88E5A7",
+        "88E5AB",
+        "88E841"
+      ]
+    },
+    {
+      "base": "Type 3 $6B",
+      "offset": "+$38",
+      "size": 1,
+      "meaning": "Travel count, then hold count.",
+      "refs": [
+        "88E65E",
+        "88E667",
+        "88E671",
+        "88E676"
+      ]
+    },
+    {
+      "base": "Type 3 $6B",
+      "offset": "+$39",
+      "size": 4,
+      "meaning": "Departure target integer X and Y. The return target is rebuilt independently.",
+      "refs": [
+        "88E63C",
+        "88E644"
+      ]
+    },
+    {
+      "base": "ROM bank $86",
+      "offset": "$EE37",
+      "size": 128,
+      "meaning": "32 signed velocity pairs of four bytes each. Heading 0 yields (0,512), 8 yields (512,0), 16 yields (0,-512) and 24 yields (-512,0).",
+      "refs": [
+        "88E62D",
+        "88E633",
+        "88E69B",
+        "88E6A0"
+      ]
+    },
+    {
+      "base": "ROM bank $86",
+      "offset": "$EEB7",
+      "size": 128,
+      "meaning": "32 signed pairs indexed by orbit phase. They supply position offsets independently of the heading lookup.",
+      "refs": [
+        "88E848",
+        "88E862"
+      ]
+    },
+    {
+      "base": "Linked record $83:90AF",
+      "offset": "+$37",
+      "size": 1,
+      "meaning": "Current heading. Adjust at most one step per accepted target visit, with wrapping at 32.",
+      "refs": [
+        "8390E5",
+        "8390EF",
+        "8390F3",
+        "8390F9"
+      ]
+    },
+    {
+      "base": "Linked record $83:90AF",
+      "offset": "+$3B",
+      "size": 1,
+      "meaning": "Requested heading before steering.",
+      "refs": [
+        "8390E2"
+      ]
+    },
+    {
+      "base": "Normal cutter",
+      "offset": "+$38",
+      "size": 1,
+      "meaning": "Current heading. Zero angular error still chooses the increment path.",
+      "refs": [
+        "828486",
+        "82848E",
+        "828492",
+        "828498"
+      ]
+    }
+  ],
+  "pointers": [
+    {
+      "at": "82B54E",
+      "width": 3,
+      "target": "84A097",
+      "use": "82B54D",
+      "meaning": "First corner."
+    },
+    {
+      "at": "82B56F",
+      "width": 3,
+      "target": "84A097",
+      "use": "82B56E",
+      "meaning": "Second corner with preserved origin."
+    },
+    {
+      "at": "82B618",
+      "width": 3,
+      "target": "84A097",
+      "use": "82B617",
+      "meaning": "Displacement direction."
+    },
+    {
+      "at": "82B24B",
+      "width": 2,
+      "target": "82B51C",
+      "use": "82B24A",
+      "meaning": "Test both corners and the vertical bound.",
+      "bank": "82"
+    },
+    {
+      "at": "82B283",
+      "width": 2,
+      "target": "82B51C",
+      "use": "82B282",
+      "meaning": "Test both corners and the vertical bound.",
+      "bank": "82"
+    },
+    {
+      "at": "82B2CB",
+      "width": 2,
+      "target": "82B51C",
+      "use": "82B2CA",
+      "meaning": "Test both corners and the vertical bound.",
+      "bank": "82"
+    },
+    {
+      "at": "82B311",
+      "width": 2,
+      "target": "82B51C",
+      "use": "82B310",
+      "meaning": "Test both corners and the vertical bound.",
+      "bank": "82"
+    },
+    {
+      "at": "82B339",
+      "width": 2,
+      "target": "82B51C",
+      "use": "82B338",
+      "meaning": "Test both corners and the vertical bound.",
+      "bank": "82"
+    },
+    {
+      "at": "82B524",
+      "width": 2,
+      "target": "82B58B",
+      "use": "82B523",
+      "meaning": "Prepare first bound.",
+      "bank": "82"
+    },
+    {
+      "at": "82B527",
+      "width": 2,
+      "target": "82B5B6",
+      "use": "82B526",
+      "meaning": "Prepare second bound.",
+      "bank": "82"
+    },
+    {
+      "at": "82B0E4",
+      "width": 2,
+      "target": "82B5E1",
+      "use": "82B0E3",
+      "meaning": "Compute the three-way result.",
+      "bank": "82"
+    },
+    {
+      "at": "80F935",
+      "width": 2,
+      "bank": "80",
+      "target": "80FA6C",
+      "use": "80D55A",
+      "meaning": "Actor $21."
+    },
+    {
+      "at": "80F9C9",
+      "width": 2,
+      "bank": "80",
+      "target": "80FBDE",
+      "use": "80D55A",
+      "meaning": "Actor $6B."
+    },
+    {
+      "at": "80FA6D",
+      "width": 3,
+      "target": "82AE11",
+      "use": "80FA6C",
+      "meaning": "Anglerge controller."
+    },
+    {
+      "at": "80FBDF",
+      "width": 3,
+      "target": "88E53F",
+      "use": "80FBDE",
+      "meaning": "Platform controller."
+    },
+    {
+      "at": "88E544",
+      "width": 2,
+      "bank": "88",
+      "target": "88E550",
+      "use": "88E541",
+      "meaning": "Set up the platform."
+    },
+    {
+      "at": "88E546",
+      "width": 2,
+      "bank": "88",
+      "target": "88E598",
+      "use": "88E541",
+      "meaning": "Idle orbit."
+    },
+    {
+      "at": "88E54A",
+      "width": 2,
+      "bank": "88",
+      "target": "88E5F8",
+      "use": "88E541",
+      "meaning": "Commanded action."
+    },
+    {
+      "at": "88E5AE",
+      "width": 2,
+      "target": "88E841",
+      "use": "88E5AD",
+      "meaning": "Idle point.",
+      "bank": "88"
+    },
+    {
+      "at": "88E625",
+      "width": 3,
+      "target": "84A07C",
+      "use": "88E624",
+      "meaning": "Player target convenience entry."
+    },
+    {
+      "at": "88E654",
+      "width": 3,
+      "target": "80CEB0",
+      "use": "88E653",
+      "meaning": "Distance helper."
+    },
+    {
+      "at": "88E664",
+      "width": 3,
+      "target": "82820A",
+      "use": "88E663",
+      "meaning": "Outward movement."
+    },
+    {
+      "at": "88E682",
+      "width": 2,
+      "target": "88E841",
+      "use": "88E681",
+      "meaning": "Return target.",
+      "bank": "88"
+    },
+    {
+      "at": "88E693",
+      "width": 3,
+      "target": "84A097",
+      "use": "88E692",
+      "meaning": "Explicit-point heading."
+    },
+    {
+      "at": "88E6A6",
+      "width": 3,
+      "target": "82820A",
+      "use": "88E6A5",
+      "meaning": "Return movement."
+    },
+    {
+      "at": "88E6D8",
+      "width": 2,
+      "target": "88E807",
+      "use": "88E6D7",
+      "meaning": "Common tail after success or Y rejection.",
+      "bank": "88"
+    },
+    {
+      "at": "88E714",
+      "width": 2,
+      "target": "88E807",
+      "use": "88E713",
+      "meaning": "Common tail after X rejection.",
+      "bank": "88"
+    },
+    {
+      "at": "88E5FD",
+      "width": 2,
+      "bank": "88",
+      "target": "88E60B",
+      "use": "88E5FA",
+      "meaning": "Prepare."
+    },
+    {
+      "at": "88E5FF",
+      "width": 2,
+      "bank": "88",
+      "target": "88E618",
+      "use": "88E5FA",
+      "meaning": "Aim at the player."
+    },
+    {
+      "at": "88E601",
+      "width": 2,
+      "bank": "88",
+      "target": "88E663",
+      "use": "88E5FA",
+      "meaning": "Travel."
+    },
+    {
+      "at": "88E603",
+      "width": 2,
+      "bank": "88",
+      "target": "88E676",
+      "use": "88E5FA",
+      "meaning": "Hold."
+    },
+    {
+      "at": "88E605",
+      "width": 2,
+      "bank": "88",
+      "target": "88E681",
+      "use": "88E5FA",
+      "meaning": "Return to the orbit."
+    },
+    {
+      "at": "88E607",
+      "width": 2,
+      "bank": "88",
+      "target": "88E6DA",
+      "use": "88E5FA",
+      "meaning": "Wait for the next sequence end."
+    },
+    {
+      "at": "88E609",
+      "width": 2,
+      "bank": "88",
+      "target": "88E6F2",
+      "use": "88E5FA",
+      "meaning": "Acknowledge completion."
+    },
+    {
+      "at": "8889B7",
+      "width": 3,
+      "target": "84A097",
+      "use": "8889B6",
+      "meaning": "Word-mode heading."
+    },
+    {
+      "at": "8390DF",
+      "width": 3,
+      "target": "84A097",
+      "use": "8390DE",
+      "meaning": "Linked actor heading."
+    },
+    {
+      "at": "83AB73",
+      "width": 2,
+      "bank": "83",
+      "target": "83AB79",
+      "use": "83AB70",
+      "meaning": "Initial aim."
+    },
+    {
+      "at": "83AB77",
+      "width": 2,
+      "bank": "83",
+      "target": "83ABDD",
+      "use": "83AB70",
+      "meaning": "Return aim."
+    },
+    {
+      "at": "83AB7C",
+      "width": 3,
+      "target": "84A07C",
+      "use": "83AB7B",
+      "meaning": "Initial player target."
+    },
+    {
+      "at": "83ABFE",
+      "width": 3,
+      "target": "84A097",
+      "use": "83ABFD",
+      "meaning": "Adjusted linked target."
+    },
+    {
+      "at": "888ED8",
+      "width": 3,
+      "target": "84A097",
+      "use": "888ED7",
+      "meaning": "Projectile subtype direction."
+    },
+    {
+      "at": "888EF3",
+      "width": 3,
+      "target": "828358",
+      "use": "888EF2",
+      "meaning": "Secondary allocation."
+    },
+    {
+      "at": "828482",
+      "width": 3,
+      "target": "84A07C",
+      "use": "828481",
+      "meaning": "Return toward the player."
+    },
+    {
+      "at": "82849B",
+      "width": 3,
+      "target": "8284F2",
+      "use": "82849A",
+      "meaning": "Same-bank long call to scale the direction."
+    }
+  ],
+  "gaps": [
+    "The source spans for AimPlayer and Aim in HunterBaseStudio mmx1-boomer-kuwanger.json match the local 27-byte and 113-byte ranges. The explicit-point direction service is shared across unrelated callers. The WolfSigma class in the checked XSharp source has no matching implementation of the platform return logic.",
+    "XSharp X1BoomerangCutterControl.DirectionTo subtracts floored coordinates and compares wider integer products. Its table, ordinary thresholds and tie policy match the reviewed path. The ROM wraps at 16 bits. For a synthetic dx=dy=8192, 8*minor wraps to zero and the ROM maps to 0 while the wider formula maps to 4. No stage reachability is implied.",
+    "Static analysis verifies control paths and tables. The additional caller search covered direct long operands in program banks $80 through $88. Mirrored calls, computed calls, live scheduling and exact scene behavior were not exhaustively tested."
+  ]
+}

@@ -1,0 +1,563 @@
+{
+  "id": "x2-pool-f653-28",
+  "game": "X2",
+  "title": "Stage 07 alternating scroll bands",
+  "summary": "Static X2 USA headerless SHA-1 637079014421563283CDED6AEAA0604597B2E33C. Three type 1 ID $28 records in stage $07 have parameter zero. Native indices 38, 48 and 126 at (1728,4784), (1888,5200) and (7808,1152) correspond to $29EDFA, $29EE45 and $29F0A1. There is also a direct allocation at $08AB08 for (7808,1152). Initialization excludes other type 1 records with the same ID. The normal update disables the shared control byte before testing the player, permits a nonzero $1FB2 override and alternates two bank $7F tables even while horizontally disabled. Twelve three-byte records pair a band count with a divided scroll word. This is consistent with a direct HDMA horizontal-scroll table. The CPU construction and pointer stores are verified independently of actual display output.",
+  "sources": [
+    "XSharp.LevelSandbox/Assets/Levels/X2/07.xlevel",
+    "docs/levels/x2-open-event-audit.md",
+    "docs/parity/native-code/x2/x2-additional-checkpoints-07.md",
+    "XSharp/Engine/Demos/X2StageOpening.cs",
+    "EnemyExtractor/RomImage.cs"
+  ],
+  "blocks": [
+    {
+      "at": "80D008",
+      "count": 19,
+      "m": 8,
+      "x": 8,
+      "role": "Ordinary type 1 scan.",
+      "notes": {
+        "80D00A": "Start at low WRAM $1818.",
+        "80D00D": "DP selects the current $20-byte record.",
+        "80D00E": "Use byte A and indexes for each handler.",
+        "80D012": "Skip empty status.",
+        "80D016": "Clear the display high bit before ordinary dispatch.",
+        "80D01A": "Double +$0A to select a word.",
+        "80D01C": "Call through the bank 80 directory at $F653.",
+        "80D01F": "Select word A and clear carry after the handler, regardless of index width.",
+        "80D028": "Advance by $20 through the forty records below $1D18."
+      }
+    },
+    {
+      "at": "80D02D",
+      "count": 14,
+      "m": 8,
+      "x": 8,
+      "role": "Restricted scan of the same type 1 records.",
+      "notes": {
+        "80D02F": "Same pool base as the ordinary scan.",
+        "80D033": "Force byte A and indexes.",
+        "80D037": "An empty record skips both logic and display.",
+        "80D039": "Positive status uses a display-only path. Negative status reaches the handler.",
+        "80D03D": "Clear bit 7 before running logic.",
+        "80D041": "Double the ID byte as in the ordinary pass.",
+        "80D043": "Use the same local directory and bridge.",
+        "80D046": "Proceed to the next record."
+      }
+    },
+    {
+      "at": "80D048",
+      "count": 10,
+      "m": 8,
+      "x": 8,
+      "role": "Restricted display and loop tail.",
+      "notes": {
+        "80D04A": "Skip display unless +$0E bit 7 is set.",
+        "80D04C": "Refresh visibility without invoking this object controller.",
+        "80D050": "Widen A and clear carry before adding the record stride.",
+        "80D059": "Repeat while the next slot is below $1D18."
+      }
+    },
+    {
+      "at": "80F79F",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "ID $28 long-call bridge.",
+      "notes": {
+        "80F79F": "Call the controller with the selected record in direct page.",
+        "80F7A3": "Return to the bank 80 caller after the long return."
+      }
+    },
+    {
+      "at": "03F326",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Three local mode words.",
+      "notes": {
+        "03F326": "Read byte mode without scaling.",
+        "03F328": "Use the even mode as a bank 03 word offset, with no local bounds check."
+      }
+    },
+    {
+      "at": "03F331",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "Reject an existing controller of the same type and ID.",
+      "notes": {
+        "03F331": "The duplicate scan returns byte widths and Y equal to twice the number of other matches.",
+        "03F336": "Only zero reaches shared setup.",
+        "03F338": "Duplicate releases its own record before writing any shared state."
+      }
+    },
+    {
+      "at": "03F33C",
+      "count": 20,
+      "m": 8,
+      "x": 8,
+      "role": "One-time descriptor copy and two buffer headers.",
+      "notes": {
+        "03F33E": "Install active mode 2.",
+        "03F340": "The first active update will select the even buffer.",
+        "03F342": "Widen A, X and Y for the block move.",
+        "03F344": "Save the data bank because MVN sets it to the destination bank.",
+        "03F345": "Source offset $EB17 in bank $06.",
+        "03F348": "Destination offset $08DF in the bank $00 low WRAM mirror.",
+        "03F34B": "A = 6 means seven bytes, through $08E5 inclusive.",
+        "03F34E": "MVN operand bytes are destination $00 then source $06. The decoded operand $0600 is not an address.",
+        "03F351": "Restore the prior data bank.",
+        "03F355": "Zero header bytes 1 and 2 of the $D000 buffer.",
+        "03F359": "Clear the same word in the $D200 buffer.",
+        "03F35D": "Zero bytes 3 and 4 of each buffer as well.",
+        "03F365": "Switch back to bytes.",
+        "03F369": "Set the first byte of each buffer to 1. This is separate from the shared enable flag.",
+        "03F36D": "The second buffer receives the same initial marker."
+      }
+    },
+    {
+      "at": "03F372",
+      "count": 9,
+      "m": 8,
+      "x": 8,
+      "role": "Clear the control byte before testing the active region.",
+      "notes": {
+        "03F372": "Disable first with a byte store, preserving $08E0.",
+        "03F375": "Use word A and word indexes through the two local calls.",
+        "03F37A": "Use just the low byte of the mode-transition flag.",
+        "03F37D": "A nonzero value skips both player coordinate checks and goes directly to enable.",
+        "03F385": "On the ordinary path Y at least 1152 permits the horizontal test.",
+        "03F387": "Y below 1152 retires with the control byte left clear. The release service returns A8 and leaves X16 on this path."
+      }
+    },
+    {
+      "at": "03F38B",
+      "count": 11,
+      "m": 16,
+      "x": 16,
+      "role": "Horizontal gating controls enable, independently of the buffer update.",
+      "notes": {
+        "03F38E": "Compare unsigned player X to 1584.",
+        "03F391": "A lower value bypasses enable but still builds a table.",
+        "03F396": "X at least 5808 likewise keeps the enable byte zero.",
+        "03F398": "Word INC follows a byte clear, making the low byte 1 without carry into $08E0.",
+        "03F39B": "Choose and publish the destination before filling it.",
+        "03F39E": "Generate all twelve records even when the horizontal condition failed.",
+        "03F3A1": "Reset A and indexes to bytes after the builder restored word indexes.",
+        "03F3A3": "Advance the alternating counter modulo 256."
+      }
+    },
+    {
+      "at": "03F3A6",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Explicit retirement mode.",
+      "notes": {
+        "03F3A6": "Release this slot directly. This mode does not first clear $08DF."
+      }
+    },
+    {
+      "at": "03F3AA",
+      "count": 8,
+      "m": 16,
+      "x": 16,
+      "role": "Alternate between two bank $7F destinations.",
+      "notes": {
+        "03F3AA": "Default to $D000.",
+        "03F3AF": "Only bit 0 of +$10 can affect carry, regardless of adjacent +$11.",
+        "03F3B0": "Odd parity keeps $D000.",
+        "03F3B2": "Even parity, including the first visit, selects $D200.",
+        "03F3B5": "Save the local destination pointer.",
+        "03F3B7": "Publish the same word in the shared seven-byte descriptor."
+      }
+    },
+    {
+      "at": "03F3BB",
+      "count": 21,
+      "m": 16,
+      "x": 16,
+      "role": "Forward seven-band pass.",
+      "notes": {
+        "03F3BB": "Push $067F. The next PLB pops $7F and the final PLB pops $06.",
+        "03F3BE": "Switch DBR to $7F for stores via ($14),Y.",
+        "03F3BF": "Use byte indexes while keeping A16.",
+        "03F3C1": "Read the integer scroll X through an explicit bank $00 long address.",
+        "03F3C6": "Save floor(scroll / 2).",
+        "03F3CA": "Start both source index and destination byte offset at zero.",
+        "03F3CB": "Read one band count from $06EB1E + X. The word load is masked to the low byte.",
+        "03F3D2": "Store the count as a word, then advance only one byte. The payload will replace the zero high byte.",
+        "03F3D7": "Divide the previous scroll value by two with a logical shift.",
+        "03F3DA": "Write the little-endian scroll payload at record +1. Divisors in forward order are 4 through 256 by powers of two.",
+        "03F3DF": "Seven source bytes produce seven records at destination offsets 0,3,...,18.",
+        "03F3E1": "Stop when X reaches 7, with 21 bytes occupied."
+      }
+    },
+    {
+      "at": "03F3E3",
+      "count": 24,
+      "m": 16,
+      "x": 8,
+      "role": "Reverse five-band pass and terminator.",
+      "notes": {
+        "03F3E3": "Reload unscaled scroll X to restart the division sequence.",
+        "03F3E9": "Begin with the last source count, index 4.",
+        "03F3EB": "Start at output byte 33, the twelfth record.",
+        "03F3ED": "Read bank $06 count at $EB25 plus the descending index.",
+        "03F3F4": "Write this record header, again overlapping the following word store by one byte.",
+        "03F3F9": "Halve the current scroll word before writing it.",
+        "03F3FC": "Write the payload. In increasing memory order these last five divisors are 32, 16, 8, 4 and 2.",
+        "03F400": "Y already advanced by one. Subtract four to move the next record start back by three bytes.",
+        "03F405": "Repeat through index zero. The five records occupy offsets 21 through 35.",
+        "03F40C": "Terminate with a zero word at offsets 36 and 37.",
+        "03F40E": "Restore 16-bit indexes for the local caller.",
+        "03F410": "Pop the pending $06 byte into DBR. This is a fixed bank selection, not a saved arbitrary bank."
+      }
+    },
+    {
+      "at": "08DEB4",
+      "count": 26,
+      "m": 8,
+      "x": 8,
+      "role": "Count other occupied type 1 slots with the current ID.",
+      "notes": {
+        "08DEB4": "Use word A and indexes for the first-word probe and list offsets.",
+        "08DEB9": "Scan the same $1818 base as both dispatchers.",
+        "08DEBF": "Skip a zero status-and-mode word.",
+        "08DEC6": "Compare one ID byte against caller +$0A. Position and parameter do not participate.",
+        "08DECA": "REP preserved the comparison result.",
+        "08DECD": "Store the matching slot address at scratch offset Y.",
+        "08DED1": "Save the caller direct-page address for comparison.",
+        "08DED7": "The self entry does not advance the output cursor.",
+        "08DED9": "Other matches advance Y by two bytes.",
+        "08DEE4": "Advance by $20 through all forty records.",
+        "08DEE6": "Return byte A and indexes. Y cannot exceed 78 for a matching occupied caller."
+      }
+    },
+    {
+      "at": "08AB08",
+      "count": 10,
+      "m": 8,
+      "x": 16,
+      "role": "Separate scripted allocation of type 1 ID $28.",
+      "notes": {
+        "08AB08": "Call the type 1 allocator. Prior work in this sequence already uses word indexes, and the allocator forces X16 on return.",
+        "08AB0C": "A nonzero result skips all child writes. The parent continues at $08AB24.",
+        "08AB0E": "Set the free status byte to 1.",
+        "08AB13": "Install selector $28. The active controller does not consume a subtype.",
+        "08AB1B": "Set integer X to 7808.",
+        "08AB21": "Set Y to 1152, matching the final stage 07 placement. No persistent parent link is written here."
+      }
+    },
+    {
+      "at": "00DA97",
+      "count": 13,
+      "m": 8,
+      "x": 16,
+      "role": "Allocate from the same type 1 pool.",
+      "notes": {
+        "00DA97": "Force word A and indexes.",
+        "00DA9F": "A zero first word reaches the allocator success exit.",
+        "00DAAA": "Forty slots below $1D18 at stride $20.",
+        "00DAAE": "Pool full returns byte A = 1 and Z clear."
+      }
+    },
+    {
+      "at": "00DAFF",
+      "count": 2,
+      "m": 16,
+      "x": 16,
+      "role": "Allocator success.",
+      "notes": {
+        "00DAFF": "Set Z explicitly and return A8 with X16 containing the slot."
+      }
+    }
+  ],
+  "fields": [
+    {
+      "base": "Type 1 DP, $1818 + $20 times slot",
+      "offset": "+$00",
+      "size": 1,
+      "meaning": "Status. Nonzero admits ordinary updates. Only a negative byte reaches logic in the restricted pass.",
+      "refs": [
+        "80D010",
+        "80D035"
+      ]
+    },
+    {
+      "base": "Type 1 DP, $1818 + $20 times slot",
+      "offset": "+$0A",
+      "size": 1,
+      "meaning": "Type 1 selector byte. Both dispatchers double the byte before indexing the bank 80 table.",
+      "refs": [
+        "80D018",
+        "80D03F"
+      ]
+    },
+    {
+      "base": "Type 1 DP, $1818 + $20 times slot",
+      "offset": "+$01",
+      "size": 1,
+      "meaning": "Mode selector. Even offsets 0, 2 and 4 dispatch through three local words.",
+      "refs": [
+        "03F326",
+        "03F33E"
+      ]
+    },
+    {
+      "base": "Type 1 DP, $1818 + $20 times slot",
+      "offset": "+$10",
+      "size": 1,
+      "meaning": "Alternation counter, initialized to zero. Bit 0 selects the next buffer regardless of the enable byte.",
+      "refs": [
+        "03F340",
+        "03F3AD",
+        "03F3A3"
+      ]
+    },
+    {
+      "base": "Type 1 DP, $1818 + $20 times slot",
+      "offset": "+$14",
+      "size": 2,
+      "meaning": "Dynamic destination word. Indirect writes use DBR $7F to reach $D000 or $D200.",
+      "refs": [
+        "03F3B5",
+        "03F3D2",
+        "03F3DA",
+        "03F3FC",
+        "03F40C"
+      ]
+    },
+    {
+      "base": "Type 1 DP, $1818 + $20 times slot",
+      "offset": "+$1C",
+      "size": 2,
+      "meaning": "Unsigned scroll accumulator. The forward and reverse passes use separate full input reads.",
+      "refs": [
+        "03F3C6",
+        "03F3D5",
+        "03F3D8",
+        "03F3E7",
+        "03F3FA"
+      ]
+    },
+    {
+      "base": "WRAM",
+      "offset": "$08DF",
+      "size": 7,
+      "meaning": "Copied descriptor. The gate is byte 0. Byte 1 is 2, byte 2 is $0F. Bytes 3 and 4 hold the local table pointer after selection. Byte 5 is the $7F bank. Byte 6 is zero.",
+      "refs": [
+        "03F348",
+        "03F34E",
+        "03F372",
+        "03F398",
+        "03F3B7"
+      ]
+    },
+    {
+      "base": "WRAM",
+      "offset": "$1FB2",
+      "size": 1,
+      "meaning": "Sequence flag. Nonzero bypasses both coordinate gates. The high byte of the word read is discarded.",
+      "refs": [
+        "03F377",
+        "03F37A"
+      ]
+    },
+    {
+      "base": "Player WRAM",
+      "offset": "$09DD",
+      "size": 2,
+      "meaning": "Integer X in pixels. Enable in the half-open interval [1584,5808) on the ordinary route.",
+      "refs": [
+        "03F38B"
+      ]
+    },
+    {
+      "base": "Player WRAM",
+      "offset": "$09E0",
+      "size": 2,
+      "meaning": "Integer Y. The ordinary route retires below 1152.",
+      "refs": [
+        "03F37F"
+      ]
+    },
+    {
+      "base": "WRAM",
+      "offset": "$1E5D",
+      "size": 2,
+      "meaning": "Integer horizontal scroll, accessed explicitly through bank zero even after switching to DBR $7F.",
+      "refs": [
+        "03F3C1",
+        "03F3E3"
+      ]
+    },
+    {
+      "base": "ROM bank $06",
+      "offset": "$EB1E",
+      "size": 7,
+      "meaning": "First seven unsigned band counts 20, 12, 8, 8, 8, 8 and 24. Combined with the second pass the twelve counts total 145.",
+      "refs": [
+        "03F3CB",
+        "03F3CF"
+      ]
+    },
+    {
+      "base": "ROM bank $06",
+      "offset": "$EB25",
+      "size": 5,
+      "meaning": "Remaining count bytes 8, 8, 16, 24 and 1. The writer walks backward but preserves this memory order in the output.",
+      "refs": [
+        "03F3ED",
+        "03F3F1"
+      ]
+    },
+    {
+      "base": "WRAM bank $7F",
+      "offset": "$D000 or $D200",
+      "size": 38,
+      "meaning": "Two alternating tables, each twelve three-byte entries followed by a two-byte zero. Count plus an unsigned little-endian word per entry.",
+      "refs": [
+        "03F355",
+        "03F359",
+        "03F369",
+        "03F36D",
+        "03F3D2",
+        "03F3DA",
+        "03F3F4",
+        "03F3FC",
+        "03F40C"
+      ]
+    },
+    {
+      "base": "Type 1 child, indexed by X",
+      "offset": "+$05",
+      "size": 2,
+      "meaning": "Scripted child integer X. The controller gate uses the player coordinate independently.",
+      "refs": [
+        "08AB1B"
+      ]
+    },
+    {
+      "base": "Type 1 child, indexed by X",
+      "offset": "+$08",
+      "size": 2,
+      "meaning": "Scripted child integer Y, $0480.",
+      "refs": [
+        "08AB21"
+      ]
+    }
+  ],
+  "pointers": [
+    {
+      "at": "80F6A3",
+      "width": 2,
+      "bank": "80",
+      "target": "80F79F",
+      "use": "80D01C",
+      "meaning": "Bank 80 local table $F653 plus twice ID $28. This scan reads the two-byte word at offset $50."
+    },
+    {
+      "at": "80F6A3",
+      "width": 2,
+      "bank": "80",
+      "target": "80F79F",
+      "use": "80D043",
+      "meaning": "Bank 80 local table $F653 plus twice ID $28. This scan reads the two-byte word at offset $50."
+    },
+    {
+      "at": "80F7A0",
+      "width": 3,
+      "bank": "03",
+      "target": "03F326",
+      "use": "80F79F",
+      "meaning": "Long address encoded in the assigned bridge."
+    },
+    {
+      "at": "03F32B",
+      "width": 2,
+      "bank": "03",
+      "target": "03F331",
+      "use": "03F328",
+      "meaning": "Program bank 03 local word at offset 0 to initialize."
+    },
+    {
+      "at": "03F32D",
+      "width": 2,
+      "bank": "03",
+      "target": "03F372",
+      "use": "03F328",
+      "meaning": "Program bank 03 local word at offset 2 to test and update."
+    },
+    {
+      "at": "03F32F",
+      "width": 2,
+      "bank": "03",
+      "target": "03F3A6",
+      "use": "03F328",
+      "meaning": "Program bank 03 local word at offset 4 to release."
+    },
+    {
+      "at": "03F332",
+      "width": 3,
+      "bank": "08",
+      "target": "08DEB4",
+      "use": "03F331",
+      "meaning": "Same-pool duplicate lookup."
+    },
+    {
+      "at": "03F339",
+      "width": 3,
+      "bank": "00",
+      "target": "00DB5C",
+      "use": "03F338",
+      "meaning": "Duplicate release."
+    },
+    {
+      "at": "03F388",
+      "width": 3,
+      "bank": "00",
+      "target": "00DB5C",
+      "use": "03F387",
+      "meaning": "Low-Y release after clearing the control byte."
+    },
+    {
+      "at": "03F39C",
+      "width": 2,
+      "bank": "03",
+      "target": "03F3AA",
+      "use": "03F39B",
+      "meaning": "Select the destination."
+    },
+    {
+      "at": "03F39F",
+      "width": 2,
+      "bank": "03",
+      "target": "03F3BB",
+      "use": "03F39E",
+      "meaning": "Write the two sets of scroll records."
+    },
+    {
+      "at": "03F3A7",
+      "width": 3,
+      "bank": "00",
+      "target": "00DB5C",
+      "use": "03F3A6",
+      "meaning": "Explicit mode 4 release."
+    },
+    {
+      "at": "08AB09",
+      "width": 3,
+      "bank": "00",
+      "target": "00DA97",
+      "use": "08AB08",
+      "meaning": "Scripted allocation from the type 1 pool."
+    }
+  ],
+  "gaps": [
+    "Static placements and a direct allocation do not establish which instance wins in a live scan or the surrounding sequence that invokes that allocation. The nonzero sequence flag is distinct from a checkpoint number.",
+    "No downstream hardware consumption or display timing was tested. The separate type 2 stage 07 controllers documented in the event audit do not by themselves implement this type 1 path. Mode 4 has an exit entry but this routine writes only mode 2."
+  ]
+}

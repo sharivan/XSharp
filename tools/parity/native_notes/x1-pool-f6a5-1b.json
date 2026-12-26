@@ -1,0 +1,1704 @@
+{
+  "id": "x1-pool-f6a5-1b",
+  "game": "X1",
+  "title": "Mine cart attack, owner tracking and full weapon pool behavior",
+  "summary": "X1 USA 449A00631208FBCC8D58209E66D0D488674B7FB1. Pool $F6A5 has no direct placement family. The three type 3 cart $2B parents in stage 03 match the ROM, placement tuples and 03.xlevel. Their decimal index, parameter, X and Y are 1/0/282/366 at $85:8A14, 24/0/1774/2394 at $85:8AC7 and 125/0/5847/1104 at $85:8DCC. Boarding creates a separate weapon after the normal weapon pass. It follows even an empty or crashing cart while ID and activity match. A surviving direct hit can suppress later scans even though state eight keeps copying. Rows one, two and three supply 127 for column $1B. MineCart.Strike uses the cart touch callbacks in nonzero modes and Common[0x1B]. It does not reserve a separate slot or model its suppression. On exhaustion the byte subtraction and word TAX at $88:9BCB imply writes to $14E8 in the adjacent pool. Its ordinary $1B dispatch goes to $83:AB58.",
+  "blocks": [
+    {
+      "at": "80801B",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Startup table bank.",
+      "notes": {
+        "80801B": "Load $86.",
+        "80801E": "Install the data bank assumed for the local rectangle and damage loads."
+      }
+    },
+    {
+      "at": "80D233",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "Choose the first shot sweep.",
+      "notes": {
+        "80D236": "Zero requests the full sweep.",
+        "80D238": "Use the filtered $1228 sweep when $1F13 is nonzero."
+      }
+    },
+    {
+      "at": "80D23D",
+      "count": 5,
+      "m": 8,
+      "x": 8,
+      "role": "Ordinary shot dispatch precedes the cart.",
+      "notes": {
+        "80D23D": "Visit eight player weapon records.",
+        "80D243": "Select a separate intervening sweep."
+      }
+    },
+    {
+      "at": "80D24A",
+      "count": 5,
+      "m": 8,
+      "x": 8,
+      "role": "Choose the next projectile sweep.",
+      "notes": {
+        "80D250": "Zero selects the ordinary $1428 range.",
+        "80D252": "Otherwise the $F793 scanner starts at $1228 and spans both sets."
+      }
+    },
+    {
+      "at": "80D257",
+      "count": 5,
+      "m": 8,
+      "x": 8,
+      "role": "Second ordinary projectile pass.",
+      "notes": {
+        "80D257": "The full-pool cart fallback address lies in this range.",
+        "80D25D": "Choose a separate sweep before the parent pass."
+      }
+    },
+    {
+      "at": "80D264",
+      "count": 5,
+      "m": 8,
+      "x": 8,
+      "role": "Choose the parent sweep.",
+      "notes": {
+        "80D26A": "Zero selects ordinary family three processing.",
+        "80D26C": "A nonzero gate selects filtered processing."
+      }
+    },
+    {
+      "at": "80D271",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Ordinary parent sweep.",
+      "notes": {
+        "80D271": "A shot created on boarding misses this scheduler iteration of $D3F3."
+      }
+    },
+    {
+      "at": "80D3F3",
+      "count": 14,
+      "m": 8,
+      "x": 8,
+      "role": "Eight player weapon slots.",
+      "notes": {
+        "80D3F8": "Set D to the slot base.",
+        "80D3F9": "Enter each slot in byte widths regardless of how the last handler returned.",
+        "80D3FD": "A zero activity byte skips dispatch.",
+        "80D3FF": "Save previous integer coordinates and dispatch.",
+        "80D402": "REP widens A and clears carry even when the controller returns with X wide.",
+        "80D40B": "Repeat in $40-byte strides to below $1428."
+      }
+    },
+    {
+      "at": "80D410",
+      "count": 9,
+      "m": 8,
+      "x": 8,
+      "role": "Filtered player weapon slots.",
+      "notes": {
+        "80D41C": "Positive activity bytes bypass the update.",
+        "80D41E": "A negative slot reaches dispatch without the coordinate snapshot."
+      }
+    },
+    {
+      "at": "80D423",
+      "count": 10,
+      "m": 8,
+      "x": 8,
+      "role": "Filtered weapon continuation.",
+      "notes": {
+        "80D425": "Only a negative +$0E takes the queue helper.",
+        "80D434": "The same eight base addresses are used."
+      }
+    },
+    {
+      "at": "80D439",
+      "count": 12,
+      "m": 8,
+      "x": 8,
+      "role": "Player weapon selector.",
+      "notes": {
+        "80D43D": "Snapshot X into +$22.",
+        "80D441": "Snapshot Y into +$24.",
+        "80D447": "Clear bit seven of +$0E.",
+        "80D449": "Read selector byte $1B and double it to $36.",
+        "80D44D": "Jump using the word in program bank $80 at $F6DB."
+      }
+    },
+    {
+      "at": "80F768",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Program-bank bridge for selector $1B.",
+      "notes": {
+        "80F768": "Enter the selected controller with D addressing this pool record.",
+        "80F76C": "Resume the pool scan via the local return."
+      }
+    },
+    {
+      "at": "81A751",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Mine cart weapon primary state.",
+      "notes": {
+        "81A751": "Load +$01 into the eight-bit index as a byte offset.",
+        "81A753": "The next five words route offset zero to setup and 2, 4, 6, 8 to the same mirror."
+      }
+    },
+    {
+      "at": "81A760",
+      "count": 7,
+      "m": 8,
+      "x": 8,
+      "role": "One-time attack setup.",
+      "notes": {
+        "81A762": "Set primary offset two.",
+        "81A764": "Clear weapon suppression only here.",
+        "81A768": "Store low byte $36.",
+        "81A76C": "Store high byte $C0 and fall through. The centered box at $86:C036 has half extents 24 and 11."
+      }
+    },
+    {
+      "at": "81A76E",
+      "count": 17,
+      "m": 8,
+      "x": 8,
+      "role": "Copy from the cart before validating the link.",
+      "notes": {
+        "81A770": "Load the 16-bit owner address at +$0C without a null or bounds guard.",
+        "81A775": "Copy integer X only.",
+        "81A77A": "Copy integer Y only.",
+        "81A77F": "Copy the signed horizontal velocity word. No Y velocity is copied.",
+        "81A781": "Narrow A while X retains the full parent address.",
+        "81A786": "Refresh the whole +$11 flag byte.",
+        "81A78D": "Reject any current owner ID other than $2B.",
+        "81A792": "Accept any nonzero activity. Neither rider presence nor cart primary state is tested.",
+        "81A794": "Tail call release on either failed check."
+      }
+    },
+    {
+      "at": "81A798",
+      "count": 1,
+      "m": 8,
+      "x": 16,
+      "role": "Live link return.",
+      "notes": {
+        "81A798": "RTL with A byte and X wide. No local animation, overlap, or lifetime countdown."
+      }
+    },
+    {
+      "at": "8283A3",
+      "count": 7,
+      "m": 8,
+      "x": 16,
+      "role": "Weapon release.",
+      "notes": {
+        "8283A5": "Clear activity and primary as one word.",
+        "8283A7": "Reset secondary bytes.",
+        "8283A9": "Clear view and marker bytes.",
+        "8283AB": "Clear the contact word. The parent address, rectangle, suppression and last copied coordinates survive.",
+        "8283AD": "Restore byte A. Index width is unchanged."
+      }
+    },
+    {
+      "at": "80D500",
+      "count": 14,
+      "m": 8,
+      "x": 8,
+      "role": "Parent pool normal scan.",
+      "notes": {
+        "80D505": "Set D from $0E68 upward.",
+        "80D50C": "Visit each occupied cart or other family three actor.",
+        "80D518": "Fifteen slots at stride $40, excluding $1228."
+      }
+    },
+    {
+      "at": "80D51D",
+      "count": 9,
+      "m": 8,
+      "x": 8,
+      "role": "Parent pool filtered scan.",
+      "notes": {
+        "80D529": "Only negative activity dispatches.",
+        "80D52B": "Skip position snapshot in this mode."
+      }
+    },
+    {
+      "at": "80D530",
+      "count": 10,
+      "m": 8,
+      "x": 8,
+      "role": "Filtered parent continuation.",
+      "notes": {
+        "80D532": "Only negative +$0E reaches the view helper.",
+        "80D541": "Use the same end bound."
+      }
+    },
+    {
+      "at": "80D546",
+      "count": 12,
+      "m": 8,
+      "x": 8,
+      "role": "Parent dispatch by type three ID.",
+      "notes": {
+        "80D54A": "Save previous X.",
+        "80D54E": "Save previous Y.",
+        "80D556": "Double the cart selector $2B to $56.",
+        "80D55A": "Resolve the word at $80:F949."
+      }
+    },
+    {
+      "at": "80FA9E",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Cart bridge.",
+      "notes": {
+        "80FA9E": "Call the stage actor, which later creates the weapon.",
+        "80FAA2": "Return to the parent sweep."
+      }
+    },
+    {
+      "at": "8897BA",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Cart primary dispatch.",
+      "notes": {
+        "8897BC": "Choose setup, normal operation or crash by even offset."
+      }
+    },
+    {
+      "at": "82827D",
+      "count": 23,
+      "m": 8,
+      "x": 8,
+      "role": "Shared parent initializer.",
+      "notes": {
+        "82827F": "Set primary two before returning.",
+        "828283": "Default receiver index three.",
+        "82828A": "Read metadata at twice selector minus two.",
+        "82829D": "Seed +$11 from the mapped metadata.",
+        "82829F": "Clear parent suppression.",
+        "8282A3": "Clear velocity and acceleration words."
+      }
+    },
+    {
+      "at": "8897C5",
+      "count": 23,
+      "m": 8,
+      "x": 8,
+      "role": "Cart setup.",
+      "notes": {
+        "8897C5": "Initialize the common actor fields.",
+        "8897CF": "Direction mask $40.",
+        "8897D1": "Set +$27 to $40, also read on the other-pool fallback path.",
+        "8897D3": "Suppress scanning the cart itself as a receiver.",
+        "8897DD": "Clear X and Y fractions.",
+        "8897EC": "Store deck address $CE43. The first four bytes match $C036.",
+        "8897F2": "Select sequence zero."
+      }
+    },
+    {
+      "at": "8897F7",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Normal cart bounds check.",
+      "notes": {
+        "8897FB": "Continue in range.",
+        "8897FD": "Retire the parent out of range. This does not immediately free the separate shot."
+      }
+    },
+    {
+      "at": "889801",
+      "count": 60,
+      "m": 8,
+      "x": 8,
+      "role": "Parent contact reconstruction, movement dispatch and rider transfer.",
+      "notes": {
+        "889803": "Save the previous contact byte.",
+        "889807": "Seed +$2C with $80 so the next test can add rider bit zero.",
+        "88980F": "Combine lower flags with direction.",
+        "889811": "Record position history.",
+        "889814": "Run player contact before the cart action.",
+        "88981A": "Call the action selected by +$02.",
+        "88981D": "Refresh terrain probes.",
+        "88982A": "No rider bypasses player transfer.",
+        "889830": "A changed contact byte skips X transfer but still applies Y.",
+        "889834": "Copy cart speed to the player.",
+        "889840": "Add horizontal displacement for unchanged contact.",
+        "88984C": "Add vertical displacement.",
+        "88985D": "Mark the player ride state.",
+        "88986F": "Temporarily use $CE4D.",
+        "88987B": "Repeat for $CE51.",
+        "889885": "Restore the deck pointer before queueing."
+      }
+    },
+    {
+      "at": "889895",
+      "count": 16,
+      "m": 8,
+      "x": 8,
+      "role": "Single boarding edge.",
+      "notes": {
+        "889898": "LSR moves rider bit zero into carry. Without it the parked cart returns.",
+        "88989C": "Leave the parked action before any allocation attempt.",
+        "8898A5": "Test bit 14 of the word at +$32, namely direction bit six of +$33.",
+        "8898AA": "Write $0100 if set, otherwise $FF00.",
+        "8898AC": "Clear vertical speed and acceleration words.",
+        "8898B2": "Create the attack once. Later movement states do not repeat this call."
+      }
+    },
+    {
+      "at": "889A08",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Parked alternate return.",
+      "notes": {
+        "889A08": "Return without another attack reservation."
+      }
+    },
+    {
+      "at": "889BC5",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Cart weapon reservation.",
+      "notes": {
+        "889BC5": "Request a player weapon slot. The helper returns byte A and wide X."
+      }
+    },
+    {
+      "at": "889BC9",
+      "count": 13,
+      "m": 8,
+      "x": 16,
+      "role": "Handle a free slot or the mixed-width fallback.",
+      "notes": {
+        "889BC9": "Z set uses the free slot directly. On failure X=$1428 and hidden B=$14.",
+        "889BCB": "TXA in M8 copies the low $28 while B remains $14.",
+        "889BCD": "Byte subtraction $28 minus $40 wraps to $E8. Borrow does not alter B.",
+        "889BCF": "TAX with a 16-bit destination takes the full accumulator $14E8, in the adjacent pool.",
+        "889BD0": "Increment activity as a byte even on failure. There is no clear of the existing primary state.",
+        "889BD5": "Write selector $1B.",
+        "889BDB": "Store D at +$0C, a pointer back to this cart.",
+        "889BDE": "Restore both byte widths."
+      }
+    },
+    {
+      "at": "82833B",
+      "count": 2,
+      "m": 16,
+      "x": 16,
+      "role": "Allocation success.",
+      "notes": {
+        "82833B": "Set Z and narrow A while keeping the empty slot in 16-bit X."
+      }
+    },
+    {
+      "at": "82833E",
+      "count": 13,
+      "m": 8,
+      "x": 8,
+      "role": "Player weapon allocation.",
+      "notes": {
+        "828340": "Start at $1228.",
+        "828343": "Read the complete activity and primary word.",
+        "828346": "Only a zero word is free.",
+        "82834A": "Advance by $40 in 16-bit A.",
+        "82834E": "The final occupied slot $13E8 advances to $1428 in both X and A.",
+        "828353": "Set M only, retaining wide X and the high accumulator byte.",
+        "828355": "Load one into the low byte. Z is clear and the full accumulator is $1401."
+      }
+    },
+    {
+      "at": "82D7D0",
+      "count": 10,
+      "m": 8,
+      "x": 8,
+      "role": "Player contact gate.",
+      "notes": {
+        "82D7DA": "A zero masked player byte skips contact.",
+        "82D7DF": "Test the player at $0BA8 against the deck.",
+        "82D7E3": "Carry set selects resolution."
+      }
+    },
+    {
+      "at": "82D7E6",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "No player contact.",
+      "notes": {
+        "82D7E6": "Return with the saved widths."
+      }
+    },
+    {
+      "at": "82D7E7",
+      "count": 25,
+      "m": 8,
+      "x": 16,
+      "role": "Resolve lateral contact.",
+      "notes": {
+        "82D7F9": "Vertical depth plus one below eight selects the vertical path.",
+        "82D804": "Cap lateral magnitude before subtracting one.",
+        "82D81A": "Correct player X.",
+        "82D821": "Skip the rider-bit write."
+      }
+    },
+    {
+      "at": "82D823",
+      "count": 14,
+      "m": 16,
+      "x": 16,
+      "role": "Top contact marks a rider.",
+      "notes": {
+        "82D829": "Only a negative signed vertical result enters the rider path.",
+        "82D82E": "Set bit zero in the parent contact word read by $88:9895.",
+        "82D843": "Join the vertical correction."
+      }
+    },
+    {
+      "at": "82D845",
+      "count": 20,
+      "m": 16,
+      "x": 16,
+      "role": "Other vertical contact and shared exit.",
+      "notes": {
+        "82D849": "Cart contact seed $80 skips the secondary response.",
+        "82D86C": "Apply Y correction.",
+        "82D870": "Set the player contact direction bits.",
+        "82D873": "Restore the saved processor status."
+      }
+    },
+    {
+      "at": "82D874",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Resolved contact return.",
+      "notes": {
+        "82D874": "Return to the cart before its action dispatch."
+      }
+    },
+    {
+      "at": "80D4A3",
+      "count": 14,
+      "m": 8,
+      "x": 8,
+      "role": "Adjacent projectile range on a normal update.",
+      "notes": {
+        "80D4A5": "The fourth base is $1428 + 3 * $40 = $14E8.",
+        "80D4AD": "Activity zero bypasses the handler.",
+        "80D4AF": "Occupied slots use $F793.",
+        "80D4BB": "Stop before $1628."
+      }
+    },
+    {
+      "at": "80D4C0",
+      "count": 9,
+      "m": 8,
+      "x": 8,
+      "role": "Alternate combined projectile sweep.",
+      "notes": {
+        "80D4C2": "This path includes both ranges from $1228.",
+        "80D4CC": "Positive activity bypasses dispatch.",
+        "80D4CE": "Negative records use the other table."
+      }
+    },
+    {
+      "at": "80D4D3",
+      "count": 10,
+      "m": 8,
+      "x": 8,
+      "role": "Combined sweep continuation.",
+      "notes": {
+        "80D4D5": "Queue only flagged records.",
+        "80D4E4": "The combined range ends before $1628."
+      }
+    },
+    {
+      "at": "80D4E9",
+      "count": 12,
+      "m": 8,
+      "x": 8,
+      "role": "Distinct same-ID dispatch.",
+      "notes": {
+        "80D4ED": "Snapshot X on normal updates.",
+        "80D4F1": "Snapshot Y.",
+        "80D4F9": "The same selector $1B now addresses $F7C9.",
+        "80D4FD": "Choose a distinct controller in this pool."
+      }
+    },
+    {
+      "at": "80F87B",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Other-pool $1B bridge.",
+      "notes": {
+        "80F87B": "A live fallback record in this sweep enters $83:AB58."
+      }
+    },
+    {
+      "at": "83AB58",
+      "count": 5,
+      "m": 8,
+      "x": 8,
+      "role": "Other-pool owner gate.",
+      "notes": {
+        "83AB5A": "Read parent +$27 via the stored pointer.",
+        "83AB5E": "A nonzero low seven bits pass, including cart initial $40.",
+        "83AB60": "Otherwise release immediately."
+      }
+    },
+    {
+      "at": "83AB64",
+      "count": 6,
+      "m": 8,
+      "x": 8,
+      "role": "Other-pool state dispatch.",
+      "notes": {
+        "83AB66": "Skip the command unless the marker is negative.",
+        "83AB70": "State is taken from the destination record. The cart producer does not set it."
+      }
+    },
+    {
+      "at": "83AB79",
+      "count": 33,
+      "m": 8,
+      "x": 8,
+      "role": "Other-pool setup if the fallback destination was empty.",
+      "notes": {
+        "83AB7F": "Store a helper result for subsequent targeting.",
+        "83AB8A": "Derive X velocity from a doubled table word.",
+        "83AB90": "Set Y velocity similarly.",
+        "83AB95": "This rectangle is $C319, different from the cart weapon box.",
+        "83AB9B": "Start a 40-update counter.",
+        "83ABB5": "Select state two.",
+        "83ABBD": "Invoke the contact helper.",
+        "83ABC1": "Queue through the shared view routine."
+      }
+    },
+    {
+      "at": "83ABC5",
+      "count": 8,
+      "m": 8,
+      "x": 8,
+      "role": "Other-pool timed state.",
+      "notes": {
+        "83ABCB": "Continue until the predecrement is zero.",
+        "83ABCF": "Select offset four but still finish this visit.",
+        "83ABD9": "Queue after the contact call."
+      }
+    },
+    {
+      "at": "82806E",
+      "count": 16,
+      "m": 8,
+      "x": 8,
+      "role": "View check for normal and wrecked carts.",
+      "notes": {
+        "82807D": "Reject unsigned X minus view X plus 64 at 384 or above.",
+        "828089": "Y uses threshold 352 and the same bias.",
+        "82808C": "Preserve the comparison carry."
+      }
+    },
+    {
+      "at": "828387",
+      "count": 16,
+      "m": 8,
+      "x": 8,
+      "role": "Parent release.",
+      "notes": {
+        "82838D": "Skip the external clear if the cart has no event link.",
+        "828394": "Clear the event byte in bank $7E.",
+        "82839A": "Clear parent activity and primary. The weapon checks this on its own turn."
+      }
+    },
+    {
+      "at": "889A09",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Wrecked cart still has an active record.",
+      "notes": {
+        "889A0D": "In range proceeds to crash states.",
+        "889A0F": "An out-of-range wreck follows the same release path."
+      }
+    },
+    {
+      "at": "889A13",
+      "count": 7,
+      "m": 8,
+      "x": 8,
+      "role": "Crash controller.",
+      "notes": {
+        "889A15": "Use crash substate instead of normal motion.",
+        "889A1C": "Submit the wreck only on odd ticks. The weapon mirror has no equivalent parity check."
+      }
+    },
+    {
+      "at": "889A29",
+      "count": 17,
+      "m": 8,
+      "x": 8,
+      "role": "Wreck setup.",
+      "notes": {
+        "889A2B": "Advance to offset two.",
+        "889A3D": "Keep the sign of X velocity with magnitude $0100.",
+        "889A42": "Start upward at $0400.",
+        "889A47": "Set acceleration $0040."
+      }
+    },
+    {
+      "at": "889A52",
+      "count": 7,
+      "m": 8,
+      "x": 8,
+      "role": "Wreck marker.",
+      "notes": {
+        "889A54": "Skip fragment production while the marker is nonnegative.",
+        "889A5B": "Advance to motion."
+      }
+    },
+    {
+      "at": "889A62",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Wreck motion.",
+      "notes": {
+        "889A62": "Move the still-active parent."
+      }
+    },
+    {
+      "at": "889A67",
+      "count": 7,
+      "m": 8,
+      "x": 8,
+      "role": "Leading contact.",
+      "notes": {
+        "889A6B": "No lateral flags returns immediately.",
+        "889A73": "Type $3C delegates to a separate handler."
+      }
+    },
+    {
+      "at": "889A76",
+      "count": 7,
+      "m": 8,
+      "x": 8,
+      "role": "Crash transition.",
+      "notes": {
+        "889A78": "Ordinary contacts reverse the cart.",
+        "889A7F": "Type $34 sets parent primary four without retiring the cart.",
+        "889A81": "Begin crash substate zero."
+      }
+    },
+    {
+      "at": "889A84",
+      "count": 10,
+      "m": 8,
+      "x": 8,
+      "role": "Rebound.",
+      "notes": {
+        "889A88": "Toggle direction bit six.",
+        "889A92": "Negate horizontal velocity. The weapon picks up the new velocity on its next mirror."
+      }
+    },
+    {
+      "at": "849B43",
+      "count": 18,
+      "m": 8,
+      "x": 8,
+      "role": "Receiver-side scan of weapon records.",
+      "notes": {
+        "849B49": "Clear receiver bit seven and reject zero health.",
+        "849B4F": "Receiver suppression blocks the scan.",
+        "849B53": "The receiver needs its view flag.",
+        "849B55": "Start with player weapon zero. No adjacent-pool entries are scanned.",
+        "849B5D": "Skip inactive shots.",
+        "849B62": "Skip suppressed shots. This does not test weapon +$0E, +$01 or the owner link.",
+        "849B68": "No overlap advances X.",
+        "849B6A": "Process the first matching pair."
+      }
+    },
+    {
+      "at": "849B6D",
+      "count": 9,
+      "m": 8,
+      "x": 16,
+      "role": "Weapon scan continuation.",
+      "notes": {
+        "849B70": "Advance one record.",
+        "849B77": "Use the same $1428 exclusive bound.",
+        "849B7B": "Return zero if none qualifies."
+      }
+    },
+    {
+      "at": "849C0E",
+      "count": 6,
+      "m": 8,
+      "x": 16,
+      "role": "Rectangle test entry.",
+      "notes": {
+        "849C11": "Missing receiver rectangle returns carry clear."
+      }
+    },
+    {
+      "at": "849C16",
+      "count": 5,
+      "m": 8,
+      "x": 16,
+      "role": "Candidate rectangle guard.",
+      "notes": {
+        "849C19": "Missing weapon rectangle returns carry clear."
+      }
+    },
+    {
+      "at": "849C1E",
+      "count": 110,
+      "m": 8,
+      "x": 16,
+      "role": "Box geometry for the deck and its attack.",
+      "notes": {
+        "849C24": "Stage candidate integer X and Y in low memory.",
+        "849C3C": "Copy flags used to mirror X offsets.",
+        "849C44": "Load the candidate box word, $C036 for the initialized attack.",
+        "849C47": "Load the direct-page receiver box.",
+        "849C4D": "Use zero direct page for scratch.",
+        "849C52": "Sum both half widths in byte A.",
+        "849C5D": "Sum both half heights.",
+        "849C6F": "Sign-extend the horizontal candidate offset.",
+        "849C76": "Negate the offset if candidate bit six is set. Zero stays zero.",
+        "849C9E": "Take the magnitude of the center difference and retain the sign in scratch.",
+        "849CAB": "Subtract absolute X separation from the combined half widths.",
+        "849CAD": "Store overlap plus one without changing carry.",
+        "849CBA": "Reject only a separation greater than the sum. Equality passes.",
+        "849CC5": "Sign-extend the vertical candidate offset.",
+        "849CF2": "The vertical subtraction likewise leaves carry set for equality.",
+        "849CFF": "Write signed Y depth.",
+        "849D03": "Restore D and both indexes, preserving carry."
+      }
+    },
+    {
+      "at": "849E10",
+      "count": 29,
+      "m": 8,
+      "x": 16,
+      "role": "Receiver row and weapon column.",
+      "notes": {
+        "849E12": "Save the weapon slot address.",
+        "849E18": "Use the low selector byte only, here $1B.",
+        "849E23": "Double the receiver index to find a word offset.",
+        "849E25": "Load a relative displacement from $86:EF37. Rows one and two share $0046 and row three uses $00A0.",
+        "849E29": "Add the weapon column to that displacement.",
+        "849E35": "Save the attack ID.",
+        "849E40": "Read one byte at $86:EF37 plus row displacement plus column.",
+        "849E43": "Values below $80 use the direct path.",
+        "849E4B": "High-bit entries use the masked offset in a response vector."
+      }
+    },
+    {
+      "at": "849E53",
+      "count": 27,
+      "m": 8,
+      "x": 16,
+      "role": "Direct receiver response.",
+      "notes": {
+        "849E55": "A zero damage entry clears the result flag.",
+        "849E61": "ID $1B skips the special command for $19 and $1A.",
+        "849E6E": "Subtract the selected byte from seven-bit receiver health.",
+        "849E71": "Negative or zero goes to the terminal case.",
+        "849E75": "Store positive remaining health.",
+        "849E7F": "Set the weapon primary to offset eight, another mirror alias.",
+        "849E82": "Clear the weapon secondary bytes.",
+        "849E8D": "Only $1D bypasses suppression here.",
+        "849E8F": "Increment weapon +$30. The cart mirror itself never clears this after setup."
+      }
+    },
+    {
+      "at": "849E94",
+      "count": 15,
+      "m": 8,
+      "x": 16,
+      "role": "Terminal hit and direction.",
+      "notes": {
+        "849E94": "Clear receiver health and set result $FF.",
+        "849E9D": "Set weapon primary six, also a mirror alias.",
+        "849EA2": "Mark receiver bit seven in both direct paths.",
+        "849EA9": "Inspect the signed X speed copied from the cart.",
+        "849EAC": "If stationary, use X order instead.",
+        "849EB2": "Negative speed sets the direction mask $40."
+      }
+    },
+    {
+      "at": "849EB7",
+      "count": 4,
+      "m": 8,
+      "x": 16,
+      "role": "Stationary direction.",
+      "notes": {
+        "849EBC": "Below the receiver X leave direction clear, otherwise set $40."
+      }
+    },
+    {
+      "at": "849EC0",
+      "count": 18,
+      "m": 8,
+      "x": 16,
+      "role": "Preserve the response around the shared helper.",
+      "notes": {
+        "849EC9": "Call with the weapon index saved.",
+        "849ED3": "Write two scratch words to weapon +$33 and +$35.",
+        "849EDF": "The secondary result controls whether V is explicitly set.",
+        "849EE3": "Restore the primary result to A."
+      }
+    },
+    {
+      "at": "83ABDD",
+      "count": 21,
+      "m": 8,
+      "x": 8,
+      "role": "Other-pool return toward the owner.",
+      "notes": {
+        "83ABE4": "Stage target X.",
+        "83ABEE": "Target owner Y minus sixteen.",
+        "83ABFD": "Get the target heading.",
+        "83AC04": "An exact match holds heading.",
+        "83AC0A": "Adjust one step by the wrapped difference."
+      }
+    },
+    {
+      "at": "83AC0E",
+      "count": 37,
+      "m": 8,
+      "x": 8,
+      "role": "Other-pool arrival callback.",
+      "notes": {
+        "83AC14": "Wrap the heading modulo 32.",
+        "83AC1F": "Update velocity components from four-byte rows.",
+        "83AC27": "Move before testing distance.",
+        "83AC3C": "Require X distance below six.",
+        "83AC51": "Require the adjusted Y distance below six as well.",
+        "83AC55": "Increment owner +$37. For a cart this is normally an even history cursor.",
+        "83AC58": "Free the returning projectile."
+      }
+    },
+    {
+      "at": "83AC5C",
+      "count": 4,
+      "m": 16,
+      "x": 16,
+      "role": "Still approaching.",
+      "notes": {
+        "83AC62": "Continue contact checks before queueing."
+      }
+    },
+    {
+      "at": "889A97",
+      "count": 11,
+      "m": 8,
+      "x": 8,
+      "role": "Why the alternate callback matters to a cart.",
+      "notes": {
+        "889A97": "Read +$37 as a byte offset.",
+        "889A9B": "Store a Y word at $7F:D000 plus the cursor.",
+        "889AA8": "Adding two and masking to four bits preserves parity. An increment by one elsewhere changes that parity."
+      }
+    },
+    {
+      "at": "8898B6",
+      "count": 8,
+      "m": 8,
+      "x": 8,
+      "role": "Rail action entry.",
+      "notes": {
+        "8898B8": "Continue on initialized rail updates.",
+        "8898BA": "Mark first update complete without reserving another shot."
+      }
+    },
+    {
+      "at": "8898C7",
+      "count": 40,
+      "m": 8,
+      "x": 8,
+      "role": "Normal rail and history-derived launch.",
+      "notes": {
+        "8898CB": "Handle lateral contact.",
+        "8898D3": "Skip the command on three out of four ticks.",
+        "8898DD": "No slope flag goes to the terrain check.",
+        "8898E5": "Only result four takes the launch path.",
+        "8898EB": "Read the next word after the advanced cursor modulo sixteen.",
+        "8898F7": "Clamp the signed difference to a minimum of zero.",
+        "889900": "Store the byte-swapped difference shifted right three as vertical speed.",
+        "88990C": "Enter ascent."
+      }
+    },
+    {
+      "at": "889917",
+      "count": 13,
+      "m": 8,
+      "x": 8,
+      "role": "Loss of rail.",
+      "notes": {
+        "88991B": "Ground bit two continues on the rail.",
+        "88991F": "Otherwise select descent.",
+        "88992B": "Apply gravity 13."
+      }
+    },
+    {
+      "at": "889930",
+      "count": 43,
+      "m": 8,
+      "x": 8,
+      "role": "Rail speed coupled to the attack.",
+      "notes": {
+        "889938": "Reuse the acceleration fields when category is unchanged.",
+        "88993C": "Read the two-byte category row.",
+        "88994F": "Combine direction and slope flags to choose the acceleration helper.",
+        "88995F": "Cap absolute speed at five pixels per update.",
+        "88996B": "Restore the original sign.",
+        "889976": "Loss of the rider skips the periodic effect. There is no weapon clear here."
+      }
+    },
+    {
+      "at": "889992",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "First rail integration path.",
+      "notes": {
+        "889992": "Subtract unsigned +$1F from X velocity and integrate position."
+      }
+    },
+    {
+      "at": "889999",
+      "count": 7,
+      "m": 8,
+      "x": 8,
+      "role": "Second rail integration path.",
+      "notes": {
+        "889999": "Add unsigned +$1F to X velocity and integrate position.",
+        "88999D": "Direction mask starts at $40.",
+        "8899A5": "Store zero for negative X speed."
+      }
+    },
+    {
+      "at": "8899A8",
+      "count": 8,
+      "m": 8,
+      "x": 8,
+      "role": "Ascent.",
+      "notes": {
+        "8899A8": "Check walls before moving.",
+        "8899B5": "A negative high velocity byte switches to descent."
+      }
+    },
+    {
+      "at": "8899BC",
+      "count": 22,
+      "m": 8,
+      "x": 8,
+      "role": "Descent and small landing.",
+      "notes": {
+        "8899C7": "Without ground contact continue moving.",
+        "8899DC": "Compare a quarter of the negated velocity against $00C0.",
+        "8899E1": "Carry survives SEP. At or above the threshold rebound.",
+        "8899E5": "Otherwise resume the rail."
+      }
+    },
+    {
+      "at": "8899EC",
+      "count": 6,
+      "m": 8,
+      "x": 8,
+      "role": "Larger landing.",
+      "notes": {
+        "8899EE": "Store the high byte of the rebound through XBA.",
+        "8899F3": "Select ascent."
+      }
+    },
+    {
+      "at": "8899F6",
+      "count": 8,
+      "m": 8,
+      "x": 8,
+      "role": "Continue descent.",
+      "notes": {
+        "889A01": "Only clamp when the signed comparison allows it.",
+        "889A03": "Store minus three pixels per update."
+      }
+    }
+  ],
+  "pointers": [
+    {
+      "at": "80F6DB",
+      "width": 2,
+      "bank": "80",
+      "target": "80F768",
+      "use": "80D44D",
+      "meaning": "Selector $1B uses the word at $F6A5 + 2 * $1B in the program bank."
+    },
+    {
+      "at": "80F769",
+      "width": 3,
+      "target": "81A751",
+      "use": "80F768",
+      "meaning": "Long operand at the selected same-bank bridge."
+    },
+    {
+      "at": "81A756",
+      "width": 2,
+      "bank": "81",
+      "target": "81A760",
+      "use": "81A753",
+      "meaning": "Offset 00 selects initialization."
+    },
+    {
+      "at": "81A758",
+      "width": 2,
+      "bank": "81",
+      "target": "81A76E",
+      "use": "81A753",
+      "meaning": "Offset 02 selects the same live owner copy."
+    },
+    {
+      "at": "81A75A",
+      "width": 2,
+      "bank": "81",
+      "target": "81A76E",
+      "use": "81A753",
+      "meaning": "Offset 04 selects the same live owner copy."
+    },
+    {
+      "at": "81A75C",
+      "width": 2,
+      "bank": "81",
+      "target": "81A76E",
+      "use": "81A753",
+      "meaning": "Offset 06 selects the same live owner copy."
+    },
+    {
+      "at": "81A75E",
+      "width": 2,
+      "bank": "81",
+      "target": "81A76E",
+      "use": "81A753",
+      "meaning": "Offset 08 selects the same live owner copy."
+    },
+    {
+      "at": "81A795",
+      "width": 3,
+      "target": "8283A3",
+      "use": "81A794",
+      "meaning": "Invalid links release the player weapon record."
+    },
+    {
+      "at": "80D239",
+      "width": 2,
+      "bank": "80",
+      "target": "80D410",
+      "use": "80D238",
+      "meaning": "Pool selection in scheduler order."
+    },
+    {
+      "at": "80D23E",
+      "width": 2,
+      "bank": "80",
+      "target": "80D3F3",
+      "use": "80D23D",
+      "meaning": "Pool selection in scheduler order."
+    },
+    {
+      "at": "80D253",
+      "width": 2,
+      "bank": "80",
+      "target": "80D4C0",
+      "use": "80D252",
+      "meaning": "Pool selection in scheduler order."
+    },
+    {
+      "at": "80D258",
+      "width": 2,
+      "bank": "80",
+      "target": "80D4A3",
+      "use": "80D257",
+      "meaning": "Pool selection in scheduler order."
+    },
+    {
+      "at": "80D26D",
+      "width": 2,
+      "bank": "80",
+      "target": "80D51D",
+      "use": "80D26C",
+      "meaning": "Pool selection in scheduler order."
+    },
+    {
+      "at": "80D272",
+      "width": 2,
+      "bank": "80",
+      "target": "80D500",
+      "use": "80D271",
+      "meaning": "Pool selection in scheduler order."
+    },
+    {
+      "at": "80F949",
+      "width": 2,
+      "bank": "80",
+      "target": "80FA9E",
+      "use": "80D55A",
+      "meaning": "Family three selector $2B belongs to the cart."
+    },
+    {
+      "at": "80FA9F",
+      "width": 3,
+      "target": "8897BA",
+      "use": "80FA9E",
+      "meaning": "Long cart controller operand."
+    },
+    {
+      "at": "8897BF",
+      "width": 2,
+      "bank": "88",
+      "target": "8897C5",
+      "use": "8897BC",
+      "meaning": "Offset 00 selects cart setup."
+    },
+    {
+      "at": "8897C1",
+      "width": 2,
+      "bank": "88",
+      "target": "8897F7",
+      "use": "8897BC",
+      "meaning": "Offset 02 selects normal cart operation."
+    },
+    {
+      "at": "8897C3",
+      "width": 2,
+      "bank": "88",
+      "target": "889A09",
+      "use": "8897BC",
+      "meaning": "Offset 04 selects crash."
+    },
+    {
+      "at": "88988B",
+      "width": 2,
+      "bank": "88",
+      "target": "889895",
+      "use": "88981A",
+      "meaning": "Offset 00 selects boarding."
+    },
+    {
+      "at": "88988D",
+      "width": 2,
+      "bank": "88",
+      "target": "8898B6",
+      "use": "88981A",
+      "meaning": "Offset 02 selects rail motion."
+    },
+    {
+      "at": "88988F",
+      "width": 2,
+      "bank": "88",
+      "target": "8899A8",
+      "use": "88981A",
+      "meaning": "Offset 04 selects ascent."
+    },
+    {
+      "at": "889891",
+      "width": 2,
+      "bank": "88",
+      "target": "8899BC",
+      "use": "88981A",
+      "meaning": "Offset 06 selects descent."
+    },
+    {
+      "at": "889893",
+      "width": 2,
+      "bank": "88",
+      "target": "889A08",
+      "use": "88981A",
+      "meaning": "Offset 08 selects immediate return."
+    },
+    {
+      "at": "8897C6",
+      "width": 3,
+      "target": "82827D",
+      "use": "8897C5",
+      "meaning": "Cart activation and allocation link."
+    },
+    {
+      "at": "889815",
+      "width": 3,
+      "target": "82D7D0",
+      "use": "889814",
+      "meaning": "Cart activation and allocation link."
+    },
+    {
+      "at": "8898B3",
+      "width": 2,
+      "bank": "88",
+      "target": "889BC5",
+      "use": "8898B2",
+      "meaning": "Cart activation and allocation link."
+    },
+    {
+      "at": "889BC6",
+      "width": 3,
+      "target": "82833E",
+      "use": "889BC5",
+      "meaning": "Cart activation and allocation link."
+    },
+    {
+      "at": "80F7C9",
+      "width": 2,
+      "bank": "80",
+      "target": "80F87B",
+      "use": "80D4FD",
+      "meaning": "Selector $1B in the $F793 table."
+    },
+    {
+      "at": "80F87C",
+      "width": 3,
+      "target": "83AB58",
+      "use": "80F87B",
+      "meaning": "Other-pool $1B entry."
+    },
+    {
+      "at": "83AB73",
+      "width": 2,
+      "bank": "83",
+      "target": "83AB79",
+      "use": "83AB70",
+      "meaning": "Offset 00 selects other-pool setup."
+    },
+    {
+      "at": "83AB75",
+      "width": 2,
+      "bank": "83",
+      "target": "83ABC5",
+      "use": "83AB70",
+      "meaning": "Offset 02 selects countdown."
+    },
+    {
+      "at": "83AB77",
+      "width": 2,
+      "bank": "83",
+      "target": "83ABDD",
+      "use": "83AB70",
+      "meaning": "Offset 04 selects owner-relative targeting."
+    },
+    {
+      "at": "889A23",
+      "width": 2,
+      "bank": "88",
+      "target": "889A29",
+      "use": "889A15",
+      "meaning": "Offset 00 selects wreck setup."
+    },
+    {
+      "at": "889A25",
+      "width": 2,
+      "bank": "88",
+      "target": "889A52",
+      "use": "889A15",
+      "meaning": "Offset 02 selects end marker."
+    },
+    {
+      "at": "889A27",
+      "width": 2,
+      "bank": "88",
+      "target": "889A62",
+      "use": "889A15",
+      "meaning": "Offset 04 selects wreck motion."
+    },
+    {
+      "at": "8897F8",
+      "width": 3,
+      "target": "82806E",
+      "use": "8897F7",
+      "meaning": "Cart bounds and release path."
+    },
+    {
+      "at": "8897FE",
+      "width": 3,
+      "target": "828387",
+      "use": "8897FD",
+      "meaning": "Cart bounds and release path."
+    },
+    {
+      "at": "889A0A",
+      "width": 3,
+      "target": "82806E",
+      "use": "889A09",
+      "meaning": "Cart bounds and release path."
+    },
+    {
+      "at": "889A10",
+      "width": 3,
+      "target": "828387",
+      "use": "889A0F",
+      "meaning": "Cart bounds and release path."
+    },
+    {
+      "at": "82D7E0",
+      "width": 3,
+      "target": "849C0E",
+      "use": "82D7DF",
+      "meaning": "Shared rectangle or response path."
+    },
+    {
+      "at": "849B65",
+      "width": 3,
+      "target": "849C0E",
+      "use": "849B64",
+      "meaning": "Shared rectangle or response path."
+    },
+    {
+      "at": "849B6B",
+      "width": 2,
+      "bank": "84",
+      "target": "849E10",
+      "use": "849B6A",
+      "meaning": "Shared rectangle or response path."
+    },
+    {
+      "at": "88998A",
+      "width": 2,
+      "bank": "88",
+      "target": "889992",
+      "use": "88994F",
+      "meaning": "Offset 00 selects first helper."
+    },
+    {
+      "at": "88998C",
+      "width": 2,
+      "bank": "88",
+      "target": "889999",
+      "use": "88994F",
+      "meaning": "Offset 02 selects second helper."
+    },
+    {
+      "at": "88998E",
+      "width": 2,
+      "bank": "88",
+      "target": "889999",
+      "use": "88994F",
+      "meaning": "Offset 04 selects second helper."
+    },
+    {
+      "at": "889990",
+      "width": 2,
+      "bank": "88",
+      "target": "889992",
+      "use": "88994F",
+      "meaning": "Offset 06 selects first helper."
+    }
+  ],
+  "fields": [
+    {
+      "base": "Weapon at $1228 + $40*n, n=0..7",
+      "offset": "+$00",
+      "size": 1,
+      "meaning": "Byte activity incremented on reservation. Allocation checks the word including primary.",
+      "refs": [
+        "889BD0",
+        "828343",
+        "80D3FB",
+        "8283A5"
+      ]
+    },
+    {
+      "base": "Weapon at $1228 + $40*n, n=0..7",
+      "offset": "+$01",
+      "size": 1,
+      "meaning": "Even primary. Offsets 2,4,6,8 all mirror the owner.",
+      "refs": [
+        "81A751",
+        "81A762",
+        "849E7F",
+        "849E9D"
+      ]
+    },
+    {
+      "base": "Weapon at $1228 + $40*n, n=0..7",
+      "offset": "+$05",
+      "size": 2,
+      "meaning": "Integer X. No fractional byte copied.",
+      "refs": [
+        "81A775",
+        "849C21"
+      ]
+    },
+    {
+      "base": "Weapon at $1228 + $40*n, n=0..7",
+      "offset": "+$08",
+      "size": 2,
+      "meaning": "Integer Y.",
+      "refs": [
+        "81A77A",
+        "849C27"
+      ]
+    },
+    {
+      "base": "Weapon at $1228 + $40*n, n=0..7",
+      "offset": "+$0A",
+      "size": 1,
+      "meaning": "Player weapon selector and damage column $1B.",
+      "refs": [
+        "889BD5",
+        "80D449",
+        "849E15"
+      ]
+    },
+    {
+      "base": "Weapon at $1228 + $40*n, n=0..7",
+      "offset": "+$0C",
+      "size": 2,
+      "meaning": "Absolute low WRAM owner base saved from D. No generation check.",
+      "refs": [
+        "889BDB",
+        "81A770"
+      ]
+    },
+    {
+      "base": "Weapon at $1228 + $40*n, n=0..7",
+      "offset": "+$0E",
+      "size": 1,
+      "meaning": "Queue flag high bit cleared by dispatch. Not required by the weapon side of the scan.",
+      "refs": [
+        "80D447",
+        "80D423"
+      ]
+    },
+    {
+      "base": "Weapon at $1228 + $40*n, n=0..7",
+      "offset": "+$11",
+      "size": 1,
+      "meaning": "Copies parent flags including horizontal mirror bit six.",
+      "refs": [
+        "81A786",
+        "849C39"
+      ]
+    },
+    {
+      "base": "Weapon at $1228 + $40*n, n=0..7",
+      "offset": "+$1A",
+      "size": 2,
+      "meaning": "Signed X velocity in 1/256 pixel units, used for hit direction.",
+      "refs": [
+        "81A77F",
+        "849EA9"
+      ]
+    },
+    {
+      "base": "Weapon at $1228 + $40*n, n=0..7",
+      "offset": "+$20",
+      "size": 2,
+      "meaning": "Little-endian $C036 under DBR $86, built from separate immediate byte stores.",
+      "refs": [
+        "81A768",
+        "81A76C",
+        "849C16",
+        "849C44"
+      ]
+    },
+    {
+      "base": "Weapon at $1228 + $40*n, n=0..7",
+      "offset": "+$22",
+      "size": 4,
+      "meaning": "Previous X and Y integer words on full updates.",
+      "refs": [
+        "80D43D",
+        "80D441"
+      ]
+    },
+    {
+      "base": "Weapon at $1228 + $40*n, n=0..7",
+      "offset": "+$30",
+      "size": 1,
+      "meaning": "Suppression byte cleared on setup and incremented by a surviving direct hit.",
+      "refs": [
+        "81A764",
+        "849B5F",
+        "849E8F"
+      ]
+    },
+    {
+      "base": "Weapon at $1228 + $40*n, n=0..7",
+      "offset": "+$33",
+      "size": 4,
+      "meaning": "Two words saved after the receiver response helper.",
+      "refs": [
+        "849ED3",
+        "849ED9"
+      ]
+    },
+    {
+      "base": "Mine cart at $0E68 + $40*n, n=0..14",
+      "offset": "+$00",
+      "size": 1,
+      "meaning": "Any nonzero activity keeps the attack alive if ID still matches.",
+      "refs": [
+        "81A78F",
+        "82839A"
+      ]
+    },
+    {
+      "base": "Mine cart at $0E68 + $40*n, n=0..14",
+      "offset": "+$01",
+      "size": 1,
+      "meaning": "Normal two, crash four. Neither value is checked by the linked attack.",
+      "refs": [
+        "8897BA",
+        "82827F",
+        "889A7F"
+      ]
+    },
+    {
+      "base": "Mine cart at $0E68 + $40*n, n=0..14",
+      "offset": "+$02",
+      "size": 1,
+      "meaning": "Boarding at zero enters two. Reused for crash progression.",
+      "refs": [
+        "889818",
+        "88989C",
+        "889A81",
+        "889A13"
+      ]
+    },
+    {
+      "base": "Mine cart at $0E68 + $40*n, n=0..14",
+      "offset": "+$0A",
+      "size": 1,
+      "meaning": "Owner selector $2B is checked only after copying.",
+      "refs": [
+        "80D556",
+        "81A788"
+      ]
+    },
+    {
+      "base": "Mine cart at $0E68 + $40*n, n=0..14",
+      "offset": "+$1A",
+      "size": 2,
+      "meaning": "Horizontal speed initially plus or minus $0100, capped at magnitude $0500 on the rail.",
+      "refs": [
+        "8898AA",
+        "88996B",
+        "81A77C"
+      ]
+    },
+    {
+      "base": "Mine cart at $0E68 + $40*n, n=0..14",
+      "offset": "+$20",
+      "size": 2,
+      "meaning": "Deck $CE43 and temporary contact pointers.",
+      "refs": [
+        "8897EC",
+        "889869",
+        "889875",
+        "889881"
+      ]
+    },
+    {
+      "base": "Mine cart at $0E68 + $40*n, n=0..14",
+      "offset": "+$27",
+      "size": 1,
+      "meaning": "Initial $40 also passes the alternate controller low-seven-bit gate.",
+      "refs": [
+        "8897D1",
+        "83AB5A"
+      ]
+    },
+    {
+      "base": "Mine cart at $0E68 + $40*n, n=0..14",
+      "offset": "+$2C",
+      "size": 1,
+      "meaning": "Bit zero signals a rider after player contact.",
+      "refs": [
+        "889807",
+        "82D82E",
+        "889895"
+      ]
+    },
+    {
+      "base": "Mine cart at $0E68 + $40*n, n=0..14",
+      "offset": "+$33",
+      "size": 1,
+      "meaning": "Direction bit six is tested through a word at +$32.",
+      "refs": [
+        "8897CF",
+        "8898A3",
+        "8899A5"
+      ]
+    },
+    {
+      "base": "Mine cart at $0E68 + $40*n, n=0..14",
+      "offset": "+$37",
+      "size": 1,
+      "meaning": "Normally even circular Y history offset. Other-pool arrival increments by one.",
+      "refs": [
+        "889A97",
+        "889AAA",
+        "8898E7",
+        "83AC55"
+      ]
+    },
+    {
+      "base": "Receiver direct page",
+      "offset": "+$27",
+      "size": 1,
+      "meaning": "Low seven health bits and high response marker.",
+      "refs": [
+        "849B49",
+        "849E75",
+        "849EA2"
+      ]
+    },
+    {
+      "base": "Receiver direct page",
+      "offset": "+$28",
+      "size": 1,
+      "meaning": "Doubled index into the relative word array at $86:EF37.",
+      "refs": [
+        "849E1E",
+        "849E25"
+      ]
+    },
+    {
+      "base": "Receiver direct page",
+      "offset": "+$30",
+      "size": 1,
+      "meaning": "Receiver suppression checked separately from weapon +$30.",
+      "refs": [
+        "849B4D"
+      ]
+    }
+  ],
+  "sources": [
+    "docs/objects/README.md",
+    "docs/parity/native-dispatch/x1.md",
+    "tools/parity/native_placements.py",
+    "docs/parity/native-code/x1/x1-service-80d2c1.md",
+    "docs/parity/native-code/x1/x1-sting-chameleon.md",
+    "docs/parity/native-code/x1/x1-terrain-motion.md",
+    "XSharp.Objects.X1/MineCart.cs",
+    "XSharpShared/Engine/Players/X1/X1EnemyDamageData.g.cs",
+    "XSharp.Tests/MineCartCombatTests.cs"
+  ],
+  "gaps": [
+    "Static only. Confirm full occupancy by tracing $88:9BC9 through $9BDB with M8, X16, binary arithmetic and B=$14. Prior contents at $14E8 decide activity and primary. Arrival at $83:AC55 is conditional, not an observed history change.",
+    "The scanner may see stale box data before first initialization. Reuse of a parent slot by another active $2B passes the link check. Live overlap order, other suppression writers and high-bit receiver special cases were not established."
+  ]
+}

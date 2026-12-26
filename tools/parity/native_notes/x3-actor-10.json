@@ -1,0 +1,1354 @@
+{
+  "id": "x3-actor-10",
+  "game": "X3",
+  "title": "Fixed screen and palette controller at $0D58",
+  "summary": "The X3 type 3 ID $10 bridge and a direct long call in the $0D18 sequence both enter $07:B440. It saves D, switches to $0D58 and indexes local states independently of the incoming actor. The direct caller waits on $08A7. The controller saves three palette words, queues two requests, updates an eight-byte record and restores the palette on exit. This supports the RayTrapper exclusion in Roster.cs. Zero type 3 ID $10 records occur in 1,637 stage tuples. The lone type 2 ID $10 belongs to a different table.",
+  "sources": [
+    "EnemyExtractor/RomImage.cs",
+    "XSharp.Enemies.X3/Roster.cs",
+    "docs/enemies/projectile-review.md",
+    "docs/enemies/common-enemy-roster.md"
+  ],
+  "blocks": [
+    {
+      "at": "80DD20",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "Type 3 dispatch by doubled actor ID.",
+      "notes": {
+        "80DD24": "The program-bank word at $FA2F + $20 selects the bridge."
+      }
+    },
+    {
+      "at": "80FB57",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Bridge for actor ID $10.",
+      "notes": {
+        "80FB57": "Direct call to bank $07. No slot or parameter is passed explicitly."
+      }
+    },
+    {
+      "at": "809DC8",
+      "count": 5,
+      "m": 8,
+      "x": 8,
+      "role": "Guard the separate sequence.",
+      "notes": {
+        "809DCB": "Bypass when $1FD5 is nonzero.",
+        "809DD0": "Also bypass on zero $1FAE.",
+        "809DD2": "Call the fixed parent sequence."
+      }
+    },
+    {
+      "at": "80A5C5",
+      "count": 14,
+      "m": 8,
+      "x": 8,
+      "role": "Parent state selection.",
+      "notes": {
+        "80A5CB": "Use $0D18 as the parent direct page.",
+        "80A5D2": "States zero and $0E skip the override.",
+        "80A5D9": "A set bit in mask $D0 forces state $10 for other states.",
+        "80A5E1": "Dispatch the even parent state as a byte displacement."
+      }
+    },
+    {
+      "at": "80A69D",
+      "count": 5,
+      "m": 16,
+      "x": 16,
+      "role": "Preserve the selector early in parent state zero.",
+      "notes": {
+        "80A6A2": "Save the old $1FAE before putting $10 in its place."
+      }
+    },
+    {
+      "at": "80A8A0",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Parent state $0C dispatches its substate.",
+      "notes": {
+        "80A8A2": "The eight table words start at $A8A5."
+      }
+    },
+    {
+      "at": "80A8ED",
+      "count": 5,
+      "m": 8,
+      "x": 8,
+      "role": "Enter the timed phase.",
+      "notes": {
+        "80A8EF": "Arm 64 calls for substate $04."
+      }
+    },
+    {
+      "at": "80A8F6",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Select a word for the offset.",
+      "notes": {
+        "80A8F6": "The countdown remains a byte."
+      }
+    },
+    {
+      "at": "80A8F8",
+      "count": 5,
+      "m": 16,
+      "x": 8,
+      "role": "Move by four for each call.",
+      "notes": {
+        "80A8FF": "Subtract four modulo 65536."
+      }
+    },
+    {
+      "at": "80A904",
+      "count": 15,
+      "m": 8,
+      "x": 8,
+      "role": "Advance on the decrement that reaches zero.",
+      "notes": {
+        "80A906": "A nonzero result returns immediately.",
+        "80A90A": "Issue control request $1D on expiry.",
+        "80A910": "Arm the following countdown with $1F.",
+        "80A925": "Switch to substate $06."
+      }
+    },
+    {
+      "at": "80A928",
+      "count": 7,
+      "m": 8,
+      "x": 8,
+      "role": "Parent state $0C, substate $06.",
+      "notes": {
+        "80A92A": "After 32 calls writing $1F down to zero, the next entry sees $FF.",
+        "80A935": "The zero write precedes the underflow."
+      }
+    },
+    {
+      "at": "80A938",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "Call the fixed controller until completion.",
+      "notes": {
+        "80A938": "This call bypasses the type 3 table entirely.",
+        "80A93F": "Zero returns to the parent loop. Nonzero continues immediately."
+      }
+    },
+    {
+      "at": "80A942",
+      "count": 9,
+      "m": 8,
+      "x": 8,
+      "role": "Acknowledge completion and call a service with D zero.",
+      "notes": {
+        "80A944": "Set bit 2 of $00A3.",
+        "80A950": "Stack-load direct page zero around the service.",
+        "80A955": "Restore the parent direct page."
+      }
+    },
+    {
+      "at": "80A97D",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "End of the parent completion path.",
+      "notes": {
+        "80A97F": "After additional work the parent installs substate $08."
+      }
+    },
+    {
+      "at": "07B440",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Enter the fixed controller.",
+      "notes": {
+        "07B440": "Only the accumulator changes width."
+      }
+    },
+    {
+      "at": "07B442",
+      "count": 4,
+      "m": 16,
+      "x": 8,
+      "role": "Select a fixed direct page.",
+      "notes": {
+        "07B442": "Preserve the caller page.",
+        "07B446": "D becomes $0D58 even on direct calls from $0D18."
+      }
+    },
+    {
+      "at": "07B449",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "Primary state table and shared return.",
+      "notes": {
+        "07B44B": "Use +$01 as an unscaled byte offset into six bank $07 words.",
+        "07B44E": "Restore D before returning to either long caller."
+      }
+    },
+    {
+      "at": "07B45F",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Initialization table.",
+      "notes": {
+        "07B461": "Four words for +$02 values 0, 2, 4 and 6."
+      }
+    },
+    {
+      "at": "07B46C",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Enter word clear.",
+      "notes": {
+        "07B46C": "X remains eight bits."
+      }
+    },
+    {
+      "at": "07B46E",
+      "count": 6,
+      "m": 16,
+      "x": 8,
+      "role": "Clear twenty adjacent words starting from the high end.",
+      "notes": {
+        "07B470": "Offsets $27, $25, ... $01 clear $0881 through $08A8 inclusive. This excludes $0880 and includes $08A7.",
+        "07B475": "Stop at X = $FF."
+      }
+    },
+    {
+      "at": "07B479",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Schedule the second initialization call.",
+      "notes": {
+        "07B47B": "Advance only the secondary state."
+      }
+    },
+    {
+      "at": "07B47E",
+      "count": 14,
+      "m": 8,
+      "x": 8,
+      "role": "Set screen controls and select a word group.",
+      "notes": {
+        "07B482": "Mirror the low X byte to $08A2.",
+        "07B489": "Likewise mirror the low Y byte to $08A3.",
+        "07B493": "Set +$0E to one.",
+        "07B498": "Translate the saved selector to a byte displacement using DB:$BD8A."
+      }
+    },
+    {
+      "at": "07B49E",
+      "count": 13,
+      "m": 16,
+      "x": 8,
+      "role": "Exchange exactly three words.",
+      "notes": {
+        "07B4A1": "Save the old $0302 through $0307 at $7F:C942 through $7F:C947.",
+        "07B4B3": "Load three consecutive words beginning at DB:$BD93 plus the translated displacement."
+      }
+    },
+    {
+      "at": "07B4C7",
+      "count": 27,
+      "m": 8,
+      "x": 8,
+      "role": "Prepare the request and reset the three channels.",
+      "notes": {
+        "07B4C9": "Mark the changed palette.",
+        "07B4D3": "Use a second mapping via DB:$BD82 for this long indexed read.",
+        "07B4DF": "First request with Y = $A2.",
+        "07B4F2": "Clear the three byte accumulators.",
+        "07B501": "The initial $3C is overwritten at the end of the rise.",
+        "07B505": "Schedule request $A4."
+      }
+    },
+    {
+      "at": "07B508",
+      "count": 5,
+      "m": 8,
+      "x": 8,
+      "role": "Submit the next request.",
+      "notes": {
+        "07B50A": "Both calls use the same routine. No success branch precedes the state change."
+      }
+    },
+    {
+      "at": "07B513",
+      "count": 6,
+      "m": 8,
+      "x": 8,
+      "role": "Publish once before the active phase.",
+      "notes": {
+        "07B513": "This call occurs before clearing the two nested selectors.",
+        "07B518": "Install primary state 2."
+      }
+    },
+    {
+      "at": "07B51F",
+      "count": 6,
+      "m": 8,
+      "x": 8,
+      "role": "Active update shared by four primary selectors.",
+      "notes": {
+        "07B521": "Only offset zero is evidenced at $B52E.",
+        "07B524": "Apply any independent corrections after the phase handler.",
+        "07B527": "Publish the result, even on the transition to cleanup.",
+        "07B52A": "Finally update display controls."
+      }
+    },
+    {
+      "at": "07B530",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Select one of five active phases.",
+      "notes": {
+        "07B532": "Index by +$03 without scaling."
+      }
+    },
+    {
+      "at": "809DD5",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Rejoin after the optional sequence.",
+      "notes": {
+        "809DD5": "The bypass branches converge here."
+      }
+    },
+    {
+      "at": "80A956",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Widen the parent offset.",
+      "notes": {
+        "80A956": "Enter a synchronous adjustment loop."
+      }
+    },
+    {
+      "at": "80A958",
+      "count": 7,
+      "m": 16,
+      "x": 8,
+      "role": "Wait and decrement the horizontal offset.",
+      "notes": {
+        "80A958": "Call the parent wait helper.",
+        "80A965": "Repeat until the offset reaches zero. This presumes a multiple of four."
+      }
+    },
+    {
+      "at": "80A969",
+      "count": 7,
+      "m": 8,
+      "x": 8,
+      "role": "Finish parent processing before substate 8.",
+      "notes": {
+        "80A96B": "Set bit 1.",
+        "80A979": "Issue a request with A = $82."
+      }
+    },
+    {
+      "at": "07B53F",
+      "count": 12,
+      "m": 8,
+      "x": 8,
+      "role": "Rise toward $50 by two per call.",
+      "notes": {
+        "07B546": "Compare the eight-bit result before storing. From zero this takes 40 calls.",
+        "07B54A": "On reaching the threshold select the first channel.",
+        "07B54E": "Arm 30 subsequent delay calls."
+      }
+    },
+    {
+      "at": "07B556",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "Wait before channel 1.",
+      "notes": {
+        "07B556": "Test before decrement. A call which reduces one to zero still returns from this phase without taking a step."
+      }
+    },
+    {
+      "at": "07B571",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "Wait before channel 2.",
+      "notes": {
+        "07B571": "Test before decrement. A call which reduces one to zero still returns from this phase without taking a step."
+      }
+    },
+    {
+      "at": "07B58C",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "Wait before channel 3.",
+      "notes": {
+        "07B58C": "Test before decrement. A call which reduces one to zero still returns from this phase without taking a step."
+      }
+    },
+    {
+      "at": "07B5A7",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "Wait before release.",
+      "notes": {
+        "07B5A7": "Test before decrement. A call which reduces one to zero still returns from this phase without taking a step."
+      }
+    },
+    {
+      "at": "07B55D",
+      "count": 10,
+      "m": 8,
+      "x": 8,
+      "role": "First channel threshold.",
+      "notes": {
+        "07B55D": "Add three to +$3D.",
+        "07B564": "Below $80 keep accumulating. Otherwise clear this channel, advance and rearm the delay."
+      }
+    },
+    {
+      "at": "07B578",
+      "count": 10,
+      "m": 8,
+      "x": 8,
+      "role": "Second channel threshold.",
+      "notes": {
+        "07B57F": "After adding three to +$3E, reaching $80 or higher clears it and arms phase 6."
+      }
+    },
+    {
+      "at": "07B593",
+      "count": 10,
+      "m": 8,
+      "x": 8,
+      "role": "Third channel threshold.",
+      "notes": {
+        "07B59A": "The first unadjusted crossing from zero is $81 on step 43. Reset and arm release."
+      }
+    },
+    {
+      "at": "07B5AE",
+      "count": 9,
+      "m": 8,
+      "x": 8,
+      "role": "Release all three channels together.",
+      "notes": {
+        "07B5B1": "Test before subtraction. Starting from $50, the 40th step stores zero and the next call advances.",
+        "07B5B8": "Add three to each channel after the subtraction."
+      }
+    },
+    {
+      "at": "07B5C2",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Request cleanup.",
+      "notes": {
+        "07B5C4": "Only changes +$01. Control still returns through the post-phase calls this time."
+      }
+    },
+    {
+      "at": "07B5C7",
+      "count": 5,
+      "m": 8,
+      "x": 8,
+      "role": "Step channel 1.",
+      "notes": {
+        "07B5C7": "This helper adds three modulo 256. Its caller owns any threshold check."
+      }
+    },
+    {
+      "at": "07B5CF",
+      "count": 5,
+      "m": 8,
+      "x": 8,
+      "role": "Step channel 2.",
+      "notes": {
+        "07B5CF": "This helper adds three modulo 256. Its caller owns any threshold check."
+      }
+    },
+    {
+      "at": "07B5D7",
+      "count": 5,
+      "m": 8,
+      "x": 8,
+      "role": "Step channel 3.",
+      "notes": {
+        "07B5D7": "This helper adds three modulo 256. Its caller owns any threshold check."
+      }
+    },
+    {
+      "at": "07B5DF",
+      "count": 5,
+      "m": 8,
+      "x": 8,
+      "role": "Cleanup on the next primary dispatch.",
+      "notes": {
+        "07B5DF": "Run the position check once more.",
+        "07B5E5": "Force $17 regardless of the range outcome.",
+        "07B5E8": "Signal the parent before clearing the header."
+      }
+    },
+    {
+      "at": "07B5ED",
+      "count": 10,
+      "m": 16,
+      "x": 8,
+      "role": "Clear three words and restore the saved palette.",
+      "notes": {
+        "07B5ED": "Word stores clear +$00 through +$03 and +$0E through +$0F.",
+        "07B5F3": "Read back the same six bytes saved during setup."
+      }
+    },
+    {
+      "at": "07B60A",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Mark the restoration.",
+      "notes": {
+        "07B60C": "Set the same request byte as on entry."
+      }
+    },
+    {
+      "at": "07B610",
+      "count": 22,
+      "m": 8,
+      "x": 8,
+      "role": "Apply three optional adjustments in order.",
+      "notes": {
+        "07B613": "Skip each zero counter independently.",
+        "07B61B": "A live counter consumes one tick and adds its paired delta, even on the last tick.",
+        "07B62B": "The second addition affects +$3E.",
+        "07B63B": "The third addition affects +$3F."
+      }
+    },
+    {
+      "at": "07B641",
+      "count": 24,
+      "m": 8,
+      "x": 8,
+      "role": "Write one fixed eight-byte record.",
+      "notes": {
+        "07B644": "Reuse the saved selector for the header.",
+        "07B64C": "Write channels in +$3D, +$3E, +$3F order.",
+        "07B65C": "Offsets four and five of the record copy $0880 and $0881.",
+        "07B667": "Byte six is constant $10.",
+        "07B67C": "Add eight to $1F69 as a byte. The write addresses themselves stay fixed."
+      }
+    },
+    {
+      "at": "07B680",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "Gate the position helper.",
+      "notes": {
+        "07B682": "When +$3C is zero force $13 directly."
+      }
+    },
+    {
+      "at": "07B689",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Inactive path.",
+      "notes": {
+        "07B68B": "No position write occurs."
+      }
+    },
+    {
+      "at": "02DAE7",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Use unsigned word comparisons.",
+      "notes": {
+        "02DAE7": "Clear carry for the first addition."
+      }
+    },
+    {
+      "at": "02DAE9",
+      "count": 33,
+      "m": 16,
+      "x": 8,
+      "role": "Check both axes, then derive display offsets.",
+      "notes": {
+        "02DAF9": "Reject if ($1E5D + $160 - X) modulo 65536 is at least $1C0. The accepted path carries zero into the Y addition.",
+        "02DB0B": "Apply the same test with $1E60 and Y.",
+        "02DB1B": "Write $1E5D - X + $30 modulo 65536.",
+        "02DB2C": "Write the matching Y value."
+      }
+    },
+    {
+      "at": "02DB31",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Both axes passed.",
+      "notes": {
+        "02DB33": "Select $17."
+      }
+    },
+    {
+      "at": "02DB37",
+      "count": 1,
+      "m": 16,
+      "x": 8,
+      "role": "Reject either axis.",
+      "notes": {
+        "02DB37": "Restore byte widths without changing the offsets."
+      }
+    },
+    {
+      "at": "02DB39",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Outside the two-axis window.",
+      "notes": {
+        "02DB3B": "Select $13."
+      }
+    },
+    {
+      "at": "00872F",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Request wrapper.",
+      "notes": {
+        "00872F": "Widen A before saving D."
+      }
+    },
+    {
+      "at": "008731",
+      "count": 4,
+      "m": 16,
+      "x": 8,
+      "role": "Temporarily switch to direct page zero.",
+      "notes": {
+        "008735": "The selector in Y survives this D switch.",
+        "008736": "The request path exits through SEP #$30 at $8799."
+      }
+    },
+    {
+      "at": "008739",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Return to fixed page.",
+      "notes": {
+        "008739": "Restore the controller page."
+      }
+    },
+    {
+      "at": "00873B",
+      "count": 1,
+      "m": 16,
+      "x": 8,
+      "role": "Request table width.",
+      "notes": {
+        "00873B": "The wrapper has already selected a word accumulator."
+      }
+    },
+    {
+      "at": "00873D",
+      "count": 4,
+      "m": 16,
+      "x": 8,
+      "role": "Read a request pointer.",
+      "notes": {
+        "00873D": "Use Y as a byte displacement from DB:$97AD.",
+        "008740": "Save the word in page-zero scratch for indirect reads."
+      }
+    },
+    {
+      "at": "008799",
+      "count": 1,
+      "m": 16,
+      "x": 8,
+      "role": "Request loop exit.",
+      "notes": {
+        "008799": "Return both registers to byte widths."
+      }
+    },
+    {
+      "at": "00879B",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Store queue cursor.",
+      "notes": {
+        "00879B": "On exit X is written to page-zero $A4."
+      }
+    }
+  ],
+  "fields": [
+    {
+      "base": "Incoming actor direct page",
+      "offset": "+$0A",
+      "size": 1,
+      "meaning": "Selector doubled by the type 3 dispatcher before D changes.",
+      "refs": [
+        "80DD20"
+      ]
+    },
+    {
+      "base": "Parent $0D18",
+      "offset": "+$01",
+      "size": 1,
+      "meaning": "Even state. $0C enters the timed sequence unless overridden.",
+      "refs": [
+        "80A5CC",
+        "80A5DD",
+        "80A5DF"
+      ]
+    },
+    {
+      "base": "Parent $0D18",
+      "offset": "+$02",
+      "size": 1,
+      "meaning": "Parent substate 4 times movement, 6 polls the controller, 8 follows acknowledgement.",
+      "refs": [
+        "80A8A0",
+        "80A8F3",
+        "80A925",
+        "80A97F"
+      ]
+    },
+    {
+      "base": "Parent $0D18",
+      "offset": "+$35",
+      "size": 1,
+      "meaning": "Counts $40 down to zero, then $1F through zero to $FF. The signed test enables repeated calls.",
+      "refs": [
+        "80A8EF",
+        "80A904",
+        "80A910",
+        "80A928",
+        "80A935"
+      ]
+    },
+    {
+      "base": "Fixed direct page $0D58",
+      "offset": "+$01",
+      "size": 1,
+      "meaning": "Even primary selector. Setup = 0, active = 2, cleanup = 4. Offsets 6, 8 and $0A alias the active path. Cleared with +$00 on exit.",
+      "refs": [
+        "07B449",
+        "07B518",
+        "07B5C4",
+        "07B5ED"
+      ]
+    },
+    {
+      "base": "Fixed direct page $0D58",
+      "offset": "+$02",
+      "size": 1,
+      "meaning": "Even initialization displacement, then zero for the sole active function word.",
+      "refs": [
+        "07B45F",
+        "07B47B",
+        "07B505",
+        "07B510",
+        "07B51A",
+        "07B51F"
+      ]
+    },
+    {
+      "base": "Fixed direct page $0D58",
+      "offset": "+$03",
+      "size": 1,
+      "meaning": "Phase 0 rises, 2, 4 and 6 step one channel each and 8 releases.",
+      "refs": [
+        "07B51C",
+        "07B530",
+        "07B54A",
+        "07B56A",
+        "07B585",
+        "07B5A0"
+      ]
+    },
+    {
+      "base": "Fixed direct page $0D58",
+      "offset": "+$05",
+      "size": 2,
+      "meaning": "Position X. Setup sets only the low byte to $40. The range helper reads a whole word.",
+      "refs": [
+        "07B480",
+        "02DAF0",
+        "02DB0D"
+      ]
+    },
+    {
+      "base": "Fixed direct page $0D58",
+      "offset": "+$08",
+      "size": 2,
+      "meaning": "Position Y with the same low-byte initialization.",
+      "refs": [
+        "07B487",
+        "02DB02",
+        "02DB1E"
+      ]
+    },
+    {
+      "base": "Fixed direct page $0D58",
+      "offset": "+$0E",
+      "size": 2,
+      "meaning": "Set the first byte to one at setup. Clear both bytes at cleanup.",
+      "refs": [
+        "07B493",
+        "07B5F1"
+      ]
+    },
+    {
+      "base": "Fixed direct page $0D58",
+      "offset": "+$3A",
+      "size": 1,
+      "meaning": "Delay in calls. Setup writes $3C but the rise installs $1E before the first countdown.",
+      "refs": [
+        "07B501",
+        "07B54E",
+        "07B556",
+        "07B56E",
+        "07B589",
+        "07B5A4",
+        "07B5AB"
+      ]
+    },
+    {
+      "base": "Fixed direct page $0D58",
+      "offset": "+$3C",
+      "size": 1,
+      "meaning": "Nonzero enables the position helper after publication.",
+      "refs": [
+        "07B4FD",
+        "07B680"
+      ]
+    },
+    {
+      "base": "Fixed direct page $0D58",
+      "offset": "+$3D",
+      "size": 1,
+      "meaning": "Channel 1 accumulator with a +3 step, optional correction and byte output.",
+      "refs": [
+        "07B4F2",
+        "07B560",
+        "07B5CC",
+        "07B61E",
+        "07B64A"
+      ]
+    },
+    {
+      "base": "Fixed direct page $0D58",
+      "offset": "+$3E",
+      "size": 1,
+      "meaning": "Channel 2 accumulator with a +3 step, optional correction and byte output.",
+      "refs": [
+        "07B4F4",
+        "07B57B",
+        "07B5D4",
+        "07B62E",
+        "07B64F"
+      ]
+    },
+    {
+      "base": "Fixed direct page $0D58",
+      "offset": "+$3F",
+      "size": 1,
+      "meaning": "Channel 3 accumulator with a +3 step, optional correction and byte output.",
+      "refs": [
+        "07B4F6",
+        "07B596",
+        "07B5DC",
+        "07B63E",
+        "07B654"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$0D4F",
+      "size": 1,
+      "meaning": "Parent copy of $1FAE. Raw byte index into two DB-relative maps.",
+      "refs": [
+        "80A6A2",
+        "07B495",
+        "07B4CC",
+        "07B641"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$0880",
+      "size": 1,
+      "meaning": "Rise and release magnitude. The initial clear starts one byte higher, so a zero starting value requires earlier initialization.",
+      "refs": [
+        "07B53F",
+        "07B552",
+        "07B5AE",
+        "07B5B5",
+        "07B659"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$0881",
+      "size": 40,
+      "meaning": "Twenty unaligned word clears through $08A8. Includes the optional counters and completion byte.",
+      "refs": [
+        "07B470"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$0888",
+      "size": 3,
+      "meaning": "Countdown bytes for independent corrections.",
+      "refs": [
+        "07B610",
+        "07B620",
+        "07B630"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$088B",
+      "size": 3,
+      "meaning": "Paired byte additions after each active phase.",
+      "refs": [
+        "07B61B",
+        "07B62B",
+        "07B63B"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$08A7",
+      "size": 1,
+      "meaning": "Completion latch cleared as part of setup. Cleanup increments it and the caller proceeds on nonzero.",
+      "refs": [
+        "07B470",
+        "07B5E8",
+        "80A93C"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$0302",
+      "size": 6,
+      "meaning": "Three working palette words replaced during setup and restored during cleanup.",
+      "refs": [
+        "07B49E",
+        "07B4B6",
+        "07B4C2",
+        "07B5F7",
+        "07B605"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$00A1",
+      "size": 1,
+      "meaning": "Request byte set to one after either group of palette writes.",
+      "refs": [
+        "07B4C9",
+        "07B60C"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$00BD",
+      "size": 4,
+      "meaning": "Two 16-bit display offsets written only inside both bounds.",
+      "refs": [
+        "02DB1B",
+        "02DB2C"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$00C1",
+      "size": 1,
+      "meaning": "Control value $13 or $17. Cleanup forces $17.",
+      "refs": [
+        "07B48E",
+        "07B5E5",
+        "02DB33",
+        "02DB3B"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$1E28",
+      "size": 8,
+      "meaning": "Mapped header, three channels, $0880, $0881, constant $10 and $0883.",
+      "refs": [
+        "07B647",
+        "07B64C",
+        "07B65C",
+        "07B667",
+        "07B66D"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$1F69",
+      "size": 1,
+      "meaning": "Advances by eight per publication with byte wrap.",
+      "refs": [
+        "07B676",
+        "07B67C"
+      ]
+    },
+    {
+      "base": "WRAM bank $7F",
+      "offset": "$C942",
+      "size": 6,
+      "meaning": "Backup of the three original words.",
+      "refs": [
+        "07B4A1",
+        "07B4A8",
+        "07B4AF",
+        "07B5F3",
+        "07B5FA",
+        "07B601"
+      ]
+    }
+  ],
+  "pointers": [
+    {
+      "use": "80DD24",
+      "at": "80FA4F",
+      "width": 2,
+      "bank": "80",
+      "target": "80FB57",
+      "meaning": "ID $10 in the type 3 bank $80 word table."
+    },
+    {
+      "use": "80FB57",
+      "at": "80FB58",
+      "width": 3,
+      "bank": "07",
+      "target": "07B440",
+      "meaning": "Bridge target stored in the long operand."
+    },
+    {
+      "use": "809DD2",
+      "at": "809DD3",
+      "width": 2,
+      "bank": "80",
+      "target": "80A5C5",
+      "meaning": "Alternate parent entry."
+    },
+    {
+      "use": "80A5E1",
+      "at": "80A60A",
+      "width": 2,
+      "bank": "80",
+      "target": "80A61C",
+      "meaning": "State 0 contains the selector save at $A69F."
+    },
+    {
+      "use": "80A5E1",
+      "at": "80A616",
+      "width": 2,
+      "bank": "80",
+      "target": "80A8A0",
+      "meaning": "Parent state $0C."
+    },
+    {
+      "use": "80A8A2",
+      "at": "80A8A9",
+      "width": 2,
+      "bank": "80",
+      "target": "80A8F6",
+      "meaning": "Timed motion in substate 4."
+    },
+    {
+      "use": "80A8A2",
+      "at": "80A8AB",
+      "width": 2,
+      "bank": "80",
+      "target": "80A928",
+      "meaning": "Wait and fixed controller in substate 6."
+    },
+    {
+      "use": "80A938",
+      "at": "80A939",
+      "width": 3,
+      "bank": "07",
+      "target": "07B440",
+      "meaning": "Independent direct call from the timed sequence."
+    },
+    {
+      "use": "07B44B",
+      "at": "07B450",
+      "width": 2,
+      "bank": "07",
+      "target": "07B45F",
+      "meaning": "Primary offset 0 selects initialization."
+    },
+    {
+      "use": "07B44B",
+      "at": "07B452",
+      "width": 2,
+      "bank": "07",
+      "target": "07B51F",
+      "meaning": "Primary offset 2 selects the active handler."
+    },
+    {
+      "use": "07B44B",
+      "at": "07B454",
+      "width": 2,
+      "bank": "07",
+      "target": "07B5DF",
+      "meaning": "Primary offset 4 selects cleanup."
+    },
+    {
+      "use": "07B44B",
+      "at": "07B456",
+      "width": 2,
+      "bank": "07",
+      "target": "07B51F",
+      "meaning": "Primary offset 6 selects the active handler."
+    },
+    {
+      "use": "07B44B",
+      "at": "07B458",
+      "width": 2,
+      "bank": "07",
+      "target": "07B51F",
+      "meaning": "Primary offset 8 selects the active handler."
+    },
+    {
+      "use": "07B44B",
+      "at": "07B45A",
+      "width": 2,
+      "bank": "07",
+      "target": "07B51F",
+      "meaning": "Primary offset 10 selects the active handler."
+    },
+    {
+      "use": "07B461",
+      "at": "07B464",
+      "width": 2,
+      "bank": "07",
+      "target": "07B46C",
+      "meaning": "Initialization phase 0."
+    },
+    {
+      "use": "07B461",
+      "at": "07B466",
+      "width": 2,
+      "bank": "07",
+      "target": "07B47E",
+      "meaning": "Initialization phase 2."
+    },
+    {
+      "use": "07B461",
+      "at": "07B468",
+      "width": 2,
+      "bank": "07",
+      "target": "07B508",
+      "meaning": "Initialization phase 4."
+    },
+    {
+      "use": "07B461",
+      "at": "07B46A",
+      "width": 2,
+      "bank": "07",
+      "target": "07B513",
+      "meaning": "Initialization phase 6."
+    },
+    {
+      "use": "07B4DF",
+      "at": "07B4E0",
+      "width": 3,
+      "bank": "00",
+      "target": "00872F",
+      "meaning": "First request, Y = $A2."
+    },
+    {
+      "use": "07B50A",
+      "at": "07B50B",
+      "width": 3,
+      "bank": "00",
+      "target": "00872F",
+      "meaning": "Second request, Y = $A4."
+    },
+    {
+      "use": "07B513",
+      "at": "07B514",
+      "width": 2,
+      "bank": "07",
+      "target": "07B641",
+      "meaning": "First publication."
+    },
+    {
+      "use": "07B521",
+      "at": "07B52E",
+      "width": 2,
+      "bank": "07",
+      "target": "07B530",
+      "meaning": "Active +$02 zero leads to a nested selector."
+    },
+    {
+      "use": "07B524",
+      "at": "07B525",
+      "width": 2,
+      "bank": "07",
+      "target": "07B610",
+      "meaning": "Apply independent corrections."
+    },
+    {
+      "use": "07B527",
+      "at": "07B528",
+      "width": 2,
+      "bank": "07",
+      "target": "07B641",
+      "meaning": "Publish updated parameters."
+    },
+    {
+      "use": "07B52A",
+      "at": "07B52B",
+      "width": 2,
+      "bank": "07",
+      "target": "07B680",
+      "meaning": "Test the control flag."
+    },
+    {
+      "use": "07B532",
+      "at": "07B535",
+      "width": 2,
+      "bank": "07",
+      "target": "07B53F",
+      "meaning": "Phase 0 selects rise."
+    },
+    {
+      "use": "07B532",
+      "at": "07B537",
+      "width": 2,
+      "bank": "07",
+      "target": "07B556",
+      "meaning": "Phase 2 selects channel one."
+    },
+    {
+      "use": "07B532",
+      "at": "07B539",
+      "width": 2,
+      "bank": "07",
+      "target": "07B571",
+      "meaning": "Phase 4 selects channel two."
+    },
+    {
+      "use": "07B532",
+      "at": "07B53B",
+      "width": 2,
+      "bank": "07",
+      "target": "07B58C",
+      "meaning": "Phase 6 selects channel three."
+    },
+    {
+      "use": "07B532",
+      "at": "07B53D",
+      "width": 2,
+      "bank": "07",
+      "target": "07B5A7",
+      "meaning": "Phase 8 selects release."
+    },
+    {
+      "use": "07B55D",
+      "at": "07B55E",
+      "width": 2,
+      "bank": "07",
+      "target": "07B5C7",
+      "meaning": "Channel 1 step during rise."
+    },
+    {
+      "use": "07B578",
+      "at": "07B579",
+      "width": 2,
+      "bank": "07",
+      "target": "07B5CF",
+      "meaning": "Channel 2 step during rise."
+    },
+    {
+      "use": "07B593",
+      "at": "07B594",
+      "width": 2,
+      "bank": "07",
+      "target": "07B5D7",
+      "meaning": "Channel 3 step during rise."
+    },
+    {
+      "use": "07B5B8",
+      "at": "07B5B9",
+      "width": 2,
+      "bank": "07",
+      "target": "07B5C7",
+      "meaning": "Channel 1 step during release."
+    },
+    {
+      "use": "07B5BB",
+      "at": "07B5BC",
+      "width": 2,
+      "bank": "07",
+      "target": "07B5CF",
+      "meaning": "Channel 2 step during release."
+    },
+    {
+      "use": "07B5BE",
+      "at": "07B5BF",
+      "width": 2,
+      "bank": "07",
+      "target": "07B5D7",
+      "meaning": "Channel 3 step during release."
+    },
+    {
+      "use": "07B5DF",
+      "at": "07B5E0",
+      "width": 3,
+      "bank": "02",
+      "target": "02DAE7",
+      "meaning": "Exit position check."
+    },
+    {
+      "use": "07B684",
+      "at": "07B685",
+      "width": 3,
+      "bank": "02",
+      "target": "02DAE7",
+      "meaning": "Active position check."
+    },
+    {
+      "use": "008736",
+      "at": "008737",
+      "width": 2,
+      "bank": "00",
+      "target": "00873B",
+      "meaning": "Request processing in bank zero."
+    }
+  ],
+  "gaps": [
+    "No dynamic type 3 spawn was established. The static direct caller proves a separate route. The number of calls can differ from elapsed frames, especially if $00A9 redirects the parent.",
+    "Absolute indexed loads at $BD82, $BD8A and $BD93 depend on the incoming data bank. Bank $06 is a candidate from the selector layout. JSL alone does not select the data bank. No asset values or visible output were inferred.",
+    "The producer of nonzero adjustment counters and the consumer of $1E28 were not established. This is static evidence for the controller contract, without a runtime trace."
+  ]
+}

@@ -1,0 +1,1962 @@
+{
+  "id": "x1-actor-0b",
+  "game": "X1",
+  "title": "Axe Max, linked logs and player contact",
+  "summary": "X1 USA v1.0, SHA-1 449A00631208FBCC8D58209E66D0D488674B7FB1. The two controller spans match the Axe Max catalog. The regular $0B body must reserve a base from the projectile pool, then independently requests two $08 logs. A missing lower link can be replaced by the surviving upper child. The child checks the body pointers against its own address before unlinking. Throwing reconciles links without counting down regeneration. A fatal body hit leaves the pile controller in phase six until camera retirement. Five static placements use parameter zero. Listed as stage, zero-based source event index, ID, parameter, X and Y with hexadecimal IDs and decimal coordinates, the rows are (02,5,$0B,0,440,666) at $85:87E3, (02,6,$0B,0,696,585) at $85:87EB, (02,9,$0B,0,944,663) at $85:8802, (08,1,$0B,0,469,1160) at $85:9A1F and (08,7,$0B,0,981,1128) at $85:9A4F.",
+  "sources": [
+    "docs/enemies/native/axemax-controller.md",
+    "MegaEDXCore/Research/mmx1-axemax.json",
+    "XSharpShared/Engine/Enemies/X1/X1AxeMaxCycle.cs",
+    "XSharp/Engine/Entities/Enemies/AxeMax/AxeMaxLumberjack.cs",
+    "XSharp/Engine/Entities/Enemies/AxeMax/AxeMaxTrunk.cs",
+    "XSharp.Tests/AxeMaxNativeCycleTests.cs",
+    "XSharp.Tests/AxeMaxProjectileSlotTests.cs",
+    "docs/parity/native-code/x1/x1-proximity.md",
+    "XSharp/Engine/Entities/Enemies/AxeMax/AxeMaxTrunkBase.cs",
+    "XSharp/Engine/Players/X3CapsuleCollisionControl.cs",
+    "XSharp.Tests/X1FullChargeMotionTests.cs"
+  ],
+  "blocks": [
+    {
+      "at": "80D4F9",
+      "m": 8,
+      "x": 8,
+      "role": "A separate projectile directory selects the base and both logs.",
+      "notes": {
+        "80D4F9": "Read the projectile selector with byte registers selected by the enclosing scanner.",
+        "80D4FB": "Double the byte index for a directory of words.",
+        "80D4FD": "Selector eight chooses $80:F7A3 in the program bank."
+      },
+      "count": 4
+    },
+    {
+      "at": "80D556",
+      "m": 8,
+      "x": 8,
+      "role": "Regular enemy dispatch in the byte-width actor scan.",
+      "notes": {
+        "80D556": "Read the live slot selector. The caller uses byte indexes and $D550 selects byte A.",
+        "80D558": "Scale the selector by the two-byte entry stride.",
+        "80D55A": "Use program-bank word $80:F909 for enemy $0B. The index has no local bounds check."
+      },
+      "count": 4
+    },
+    {
+      "at": "80F81C",
+      "m": 8,
+      "x": 8,
+      "role": "Projectile $08 bridge.",
+      "notes": {
+        "80F81C": "Enter the linked child controller with its own slot in D.",
+        "80F820": "Return to the projectile scan."
+      },
+      "count": 2
+    },
+    {
+      "at": "80F9FE",
+      "m": 8,
+      "x": 8,
+      "role": "Bridge for enemy $0B.",
+      "notes": {
+        "80F9FE": "Long call to the Axe Max body in bank $81. D remains the active enemy slot.",
+        "80FA02": "Return to the near dispatcher after the long return. RTS itself is width independent."
+      },
+      "count": 2
+    },
+    {
+      "at": "81B187",
+      "m": 8,
+      "x": 8,
+      "role": "Child update, temporary weapon row and cleanup.",
+      "notes": {
+        "81B189": "Install resistance row three for the update.",
+        "81B18D": "Zero suppresses parent refresh.",
+        "81B18F": "Widen indexes for the parent pointer.",
+        "81B191": "Read the body address from the child.",
+        "81B196": "Cache the parent low status byte without verifying its selector.",
+        "81B198": "Restore byte indexes before dispatch.",
+        "81B19C": "Merge child flag bits.",
+        "81B1A0": "Call one of five words selected by the even child state.",
+        "81B1A3": "Run the ordinary visibility and submission pass.",
+        "81B1A7": "Use the wider camera lifetime test at the current child position.",
+        "81B1AB": "Outside the region, unlink without a defeat effect.",
+        "81B1AD": "Apply the weapon scan to the child.",
+        "81B1B1": "A zero result skips flag clearing.",
+        "81B1B5": "Clear bits 1..3 after a reported hit.",
+        "81B1BB": "Nonzero low health skips defeat cleanup.",
+        "81B1BD": "Request the shared defeat effect.",
+        "81B1C1": "Unlink the matching child and clear its slot.",
+        "81B1C4": "Clear the temporary resistance row before returning."
+      },
+      "count": 27
+    },
+    {
+      "at": "81B1D1",
+      "m": 8,
+      "x": 8,
+      "role": "Borrow the body selector for setup and select a child role from the passed bytes.",
+      "notes": {
+        "81B1D3": "Temporarily use ID $0B for the shared initializer.",
+        "81B1D5": "Common actor setup also resets the velocity words.",
+        "81B1DB": "Enable parent status refresh.",
+        "81B1DF": "Restore projectile ID eight.",
+        "81B1E1": "Read the high byte of the construction argument.",
+        "81B1E3": "Enter state four for a stacked object or two for a replacement.",
+        "81B1E9": "Save flag bits 1..3.",
+        "81B1EB": "Read the low argument byte.",
+        "81B1EF": "Only kind two takes the extra base write.",
+        "81B1F1": "Increment the weapon-scan inhibition byte for the base.",
+        "81B1F3": "Pass the role byte as the sequence selector.",
+        "81B1F9": "Set low health to three.",
+        "81B1FD": "Set contact damage to two.",
+        "81B201": "Call the shared request service during setup. Its internals are outside this review.",
+        "81B205": "Use word A for the descriptor.",
+        "81B20A": "Set the default child collision descriptor to $C0D6.",
+        "81B20C": "Resume byte A and fall through to the resting path."
+      },
+      "count": 27
+    },
+    {
+      "at": "81B20E",
+      "m": 8,
+      "x": 8,
+      "role": "Resting state and first update of a new child.",
+      "notes": {
+        "81B210": "Set child byte +$12 to four.",
+        "81B212": "Run the solid-contact path. A new rising log first moves on its next state dispatch."
+      },
+      "count": 3
+    },
+    {
+      "at": "81B215",
+      "m": 8,
+      "x": 8,
+      "role": "Rise by one integer pixel on each of 16 movement updates.",
+      "notes": {
+        "81B217": "Later movements bypass entry setup.",
+        "81B219": "Mark the rising state initialized.",
+        "81B21D": "Start the 16-step counter.",
+        "81B221": "Set +$12 to six during the rise.",
+        "81B223": "Use word A for the integer coordinate.",
+        "81B225": "Subtract one from integer Y while preserving its fraction.",
+        "81B227": "Return to byte A for the timer.",
+        "81B229": "Count the movement on the first visit too.",
+        "81B22B": "Continue rising while steps remain.",
+        "81B22F": "Select resting state four on the final move.",
+        "81B231": "Reset the entry latch without resetting health.",
+        "81B233": "Resolve solid contact on every movement including the final one."
+      },
+      "count": 16
+    },
+    {
+      "at": "81B236",
+      "m": 8,
+      "x": 8,
+      "role": "Choose the thrown direction from parent and child X.",
+      "notes": {
+        "81B238": "Later updates continue directly to movement.",
+        "81B23A": "Mark throw initialization.",
+        "81B23C": "Use word coordinates and a full parent address.",
+        "81B23E": "Read the saved parent pointer.",
+        "81B244": "Subtract child X from parent X as unsigned integers.",
+        "81B246": "Borrow selects the positive direction.",
+        "81B248": "Parent X greater than or equal to child X gives minus three pixels per update.",
+        "81B24B": "Join the common speed write."
+      },
+      "count": 11
+    },
+    {
+      "at": "81B24D",
+      "m": 16,
+      "x": 16,
+      "role": "Parent left of log.",
+      "notes": {
+        "81B24D": "Use positive three pixels per update."
+      },
+      "count": 1
+    },
+    {
+      "at": "81B250",
+      "m": 16,
+      "x": 16,
+      "role": "Apply the horizontal launch speed.",
+      "notes": {
+        "81B250": "Write signed speed in 1/256 pixel units.",
+        "81B252": "Request the next selector with byte A while keeping word indexes.",
+        "81B256": "Select the thrown sequence once. The helper preserves status, including word indexes on this entry."
+      },
+      "count": 4
+    },
+    {
+      "at": "81B25A",
+      "m": 8,
+      "x": 16,
+      "role": "Apply horizontal movement, contact and terrain in sequence.",
+      "notes": {
+        "81B25A": "Advance fractional X. First entry has word indexes and later entry can have byte indexes.",
+        "81B25E": "Resolve child solidity against the player.",
+        "81B261": "Then test damaging contact separately.",
+        "81B265": "No contact skips the hit reaction.",
+        "81B267": "Request the hit effect.",
+        "81B26D": "Skip parent notification when its cached status is zero.",
+        "81B26F": "Widen indexes to address the body.",
+        "81B273": "Increment the parent laugh request.",
+        "81B276": "Release this projectile through matching-link cleanup.",
+        "81B279": "Restore byte indexes.",
+        "81B27B": "Even after the contact path, invoke the terrain pass.",
+        "81B281": "A zero terrain mask leaves health unchanged.",
+        "81B283": "Any nonzero terrain mask clears health before the outer child checks."
+      },
+      "count": 17
+    },
+    {
+      "at": "81B286",
+      "m": 8,
+      "x": 8,
+      "role": "A promoted upper log falls to the lower position.",
+      "notes": {
+        "81B288": "Skip initial velocity setup on repeated visits.",
+        "81B28A": "Mark falling initialized.",
+        "81B28C": "Use word velocities.",
+        "81B28E": "Clear vertical speed.",
+        "81B290": "Clear horizontal speed.",
+        "81B292": "Use a byte acceleration.",
+        "81B296": "Set the downward acceleration increment to 64 subpixels per update squared.",
+        "81B298": "Apply gravity before position integration.",
+        "81B29C": "Compare integer Y against the saved landing height.",
+        "81B2A3": "Unsigned Y below the target value continues falling.",
+        "81B2A7": "Snap the integer only. The fraction survives.",
+        "81B2A9": "The immediate byte index also confirms narrow indexes despite word A.",
+        "81B2AB": "Enter resting state four.",
+        "81B2AF": "Clear the substate.",
+        "81B2B1": "Resume byte A.",
+        "81B2B3": "Resolve solid contact whether falling or settled."
+      },
+      "count": 23
+    },
+    {
+      "at": "81B2B6",
+      "m": 8,
+      "x": 8,
+      "role": "Bypass player displacement when player health is empty.",
+      "notes": {
+        "81B2B6": "Read player health. This path can also arrive with word indexes from initial throw movement.",
+        "81B2BB": "Any nonzero low seven bits enable the first contact pass."
+      },
+      "count": 4
+    },
+    {
+      "at": "81B2BE",
+      "m": 8,
+      "x": 8,
+      "role": "Choose the smaller penetration, with horizontal priority on a tie.",
+      "notes": {
+        "81B2BE": "Force word indexes for player and descriptor addresses.",
+        "81B2C0": "Clear the local riding flag.",
+        "81B2C5": "Use the narrow descriptor at $86:C0CE, center (0,-4), half-extents (10,7).",
+        "81B2C7": "Target the player slot.",
+        "81B2CA": "The common intersection returns overlap in carry, signed corrections in $0000 and $0002 and unsigned depths in $0004 and $0006.",
+        "81B2D1": "Install the second descriptor before branching on the first result. STX preserves carry.",
+        "81B2D3": "A miss skips the primary correction.",
+        "81B2D5": "Compare unsigned depths as words.",
+        "81B2DD": "Equal depths take horizontal correction.",
+        "81B2DF": "Smaller horizontal depth also selects X.",
+        "81B2E1": "Read the signed Y correction.",
+        "81B2E4": "Nonnegative values skip the player Y write entirely and proceed to flag selection.",
+        "81B2E6": "Reduce the upward correction magnitude by one pixel.",
+        "81B2EB": "Apply only the adjusted negative result to integer player Y.",
+        "81B2EE": "Use byte A for the contact bits.",
+        "81B2F3": "A negative high byte selects support from above.",
+        "81B2F7": "Nonnegative Y sets bit 3 without setting the riding flag."
+      },
+      "count": 25
+    },
+    {
+      "at": "81B2F9",
+      "m": 8,
+      "x": 16,
+      "role": "Set vertical contact bits.",
+      "notes": {
+        "81B2FB": "Keep bit 2 in the riding latch only on the negative branch.",
+        "81B2FD": "Merge the selected vertical bit into the player contact byte.",
+        "81B300": "Join the riding check."
+      },
+      "count": 4
+    },
+    {
+      "at": "81B302",
+      "m": 16,
+      "x": 16,
+      "role": "Apply horizontal separation to the player.",
+      "notes": {
+        "81B302": "Read the signed X correction.",
+        "81B309": "Write the corrected integer player X, preserving fractional X.",
+        "81B30C": "Resume byte A.",
+        "81B311": "Negative X selects mask one.",
+        "81B315": "Nonnegative X selects mask two."
+      },
+      "count": 9
+    },
+    {
+      "at": "81B317",
+      "m": 8,
+      "x": 16,
+      "role": "Apply side flags and move a rider with the log.",
+      "notes": {
+        "81B319": "Merge the primary horizontal bit if this was an X correction.",
+        "81B31C": "Return to byte indexes on all paths.",
+        "81B320": "Without support, skip transport but still perform the second intersection.",
+        "81B322": "Compute a word horizontal delta.",
+        "81B327": "Subtract previous integer child X from current X.",
+        "81B32D": "Add that delta to integer player X.",
+        "81B330": "Return to byte A."
+      },
+      "count": 13
+    },
+    {
+      "at": "81B332",
+      "m": 8,
+      "x": 8,
+      "role": "Repeat the overlap with a wider side descriptor.",
+      "notes": {
+        "81B332": "Use word indexes for the player and descriptor.",
+        "81B337": "Test the updated player position using $86:C0D2, center (0,0), half-extents (13,7).",
+        "81B33E": "Restore $C0D6 before testing the carry result.",
+        "81B340": "Narrow indexes without changing carry.",
+        "81B342": "No second overlap ends contact processing.",
+        "81B347": "A negative X correction selects side bit zero.",
+        "81B34B": "Otherwise select bit one."
+      },
+      "count": 11
+    },
+    {
+      "at": "81B34D",
+      "m": 8,
+      "x": 8,
+      "role": "Second pass flags only.",
+      "notes": {
+        "81B34D": "Select mask one for a negative correction.",
+        "81B34F": "Merge a horizontal bit without moving the player again."
+      },
+      "count": 3
+    },
+    {
+      "at": "81B353",
+      "m": 8,
+      "x": 8,
+      "role": "Clear a lower link only when it still names this child.",
+      "notes": {
+        "81B353": "Preserve widths. The thrown-contact path can arrive with word indexes.",
+        "81B354": "Use byte A for the parent status latch.",
+        "81B356": "Force full pointers.",
+        "81B35A": "Skip parent writes for a zero cached status.",
+        "81B35C": "Use the saved parent address.",
+        "81B35E": "Compare 16-bit slot addresses.",
+        "81B360": "The current direct-page address is this child.",
+        "81B364": "If the lower pointer differs, try the upper pointer.",
+        "81B366": "Clear the entire lower word on an exact match.",
+        "81B369": "Continue to child-only release."
+      },
+      "count": 12
+    },
+    {
+      "at": "81B36B",
+      "m": 16,
+      "x": 16,
+      "role": "Check the upper link and release the child.",
+      "notes": {
+        "81B36E": "A mismatch leaves both links untouched. A previously thrown child can already have been detached.",
+        "81B370": "Clear the matching upper address.",
+        "81B373": "Release the projectile slot without interpreting its packed argument as an event pointer. The zero-parent branch can enter with byte A."
+      },
+      "count": 4
+    },
+    {
+      "at": "81B377",
+      "m": 8,
+      "x": 16,
+      "role": "Restore widths after the release helper finishes in byte A.",
+      "notes": {
+        "81B377": "Recover caller status including its index width."
+      },
+      "count": 1
+    },
+    {
+      "at": "81B378",
+      "m": 8,
+      "x": 8,
+      "role": "Return to the child caller.",
+      "notes": {
+        "81B378": "The ordinary outer release has byte indexes. RTS is independent of restored widths."
+      },
+      "count": 1
+    },
+    {
+      "at": "81D023",
+      "m": 8,
+      "x": 8,
+      "role": "Apply the flag mask and select one of four primary routines.",
+      "notes": {
+        "81D023": "Read the stored flag mask.",
+        "81D025": "Merge the mask into the actor flags before the state routine.",
+        "81D027": "Read the primary state as a byte offset.",
+        "81D029": "Call a primary handler by a two-byte word in bank $81. The first handler follows four table entries."
+      },
+      "count": 4
+    },
+    {
+      "at": "81D02C",
+      "m": 8,
+      "x": 8,
+      "role": "Check contact and health. Initialization returns with byte indexes. The complete-pile path can return with wide indexes, which do not change these operand lengths.",
+      "notes": {
+        "81D030": "Skip player-contact handling when the low seven health bits are zero.",
+        "81D032": "Test contact with the player while low health is nonzero.",
+        "81D036": "Run the separate weapon-contact scan. Its return restores byte widths.",
+        "81D03A": "A zero result bypasses the damage response.",
+        "81D03E": "Clear bits 1 through 3 of the actor flags on a reported hit.",
+        "81D044": "Remaining health skips the death transition.",
+        "81D048": "Select primary byte offset six for the next state call.",
+        "81D04A": "Request the common defeat effect before restoring the anchor.",
+        "81D04E": "Use word A for integer coordinates.",
+        "81D052": "Restore the saved integer X only.",
+        "81D056": "Restore the saved integer Y only.",
+        "81D058": "Resume byte A.",
+        "81D05A": "Apply the camera-retirement check after the state and damage paths."
+      },
+      "count": 21
+    },
+    {
+      "at": "81D05D",
+      "m": 8,
+      "x": 16,
+      "role": "The anchor check returns with word indexes. Test low health again.",
+      "notes": {
+        "81D061": "Request the drawing service only for nonzero remaining health.",
+        "81D063": "Only zero low health selects this immediate return. Event release does not itself clear +$27."
+      },
+      "count": 4
+    },
+    {
+      "at": "81D064",
+      "m": 8,
+      "x": 16,
+      "role": "Request the visibility pass for nonzero low health.",
+      "notes": {
+        "81D064": "A nonzero low health value still reaches the visibility helper after event release because $82:8398 leaves health untouched. Actual display is a separate decision."
+      },
+      "count": 1
+    },
+    {
+      "at": "81D070",
+      "m": 8,
+      "x": 8,
+      "role": "Initialize body health and require one projectile-pool slot for the base.",
+      "notes": {
+        "81D070": "Common enemy setup selects phase two and resistance row three.",
+        "81D078": "Cache actor flag bits 1..3.",
+        "81D07C": "Set contact damage to three.",
+        "81D080": "Initialize body health to eight.",
+        "81D082": "Clear the laugh request.",
+        "81D084": "Use words for the descriptor, coordinates and construction arguments.",
+        "81D089": "Set the body descriptor offset.",
+        "81D08D": "Keep placement X as the pile anchor.",
+        "81D08F": "Pass base X through absolute scratch.",
+        "81D094": "Save the original Y before moving the lumberjack.",
+        "81D096": "Pass base Y through scratch.",
+        "81D09C": "Pass child kind two and initial state four as little-endian bytes.",
+        "81D09F": "Try to create the mandatory base. The helper preserves caller widths.",
+        "81D0A2": "Explicitly test the returned address because PLP restored the caller flags.",
+        "81D0A5": "A nonzero base permits both log requests.",
+        "81D0A7": "Pop the two-byte near return from the state dispatch, skipping all post-state contact work.",
+        "81D0A8": "Release the uninitialized body through the event-aware cleanup. Its RTL returns to the long-call veneer."
+      },
+      "count": 25
+    },
+    {
+      "at": "81D0AC",
+      "m": 16,
+      "x": 8,
+      "role": "Request both logs independently and offset the body from its anchored base.",
+      "notes": {
+        "81D0AE": "Reuse placement X for the lower log.",
+        "81D0B7": "Start the lower log 16 pixels above the base.",
+        "81D0BD": "Pass kind three and state four for an already stacked log.",
+        "81D0C0": "The lower log can fail without aborting the actor.",
+        "81D0C3": "Save the returned address or zero.",
+        "81D0C7": "Reuse placement X again.",
+        "81D0D0": "Start the upper log 32 pixels above the base.",
+        "81D0D3": "This immediate is not stored. The upper call reuses the scratch word left at $0004 by $D0BD.",
+        "81D0D6": "Try the upper log even if the lower allocation failed.",
+        "81D0D9": "Store the independent upper address or zero.",
+        "81D0DB": "Return to byte fields.",
+        "81D0DF": "Set actor byte +$12 to four.",
+        "81D0E1": "Widen A for the integer position change.",
+        "81D0E9": "Place the body 32 pixels right of the base.",
+        "81D0F1": "Place the body 14 pixels above the base.",
+        "81D0F3": "Resume byte A for timers.",
+        "81D0F5": "Replace the incoming parameter with the regeneration countdown, initially zero.",
+        "81D0F9": "Set +$1E to $40.",
+        "81D0FD": "Start a 30-update wait.",
+        "81D101": "Select standing sequence five."
+      },
+      "count": 40
+    },
+    {
+      "at": "81D106",
+      "m": 8,
+      "x": 8,
+      "role": "Waiting and laughter share child maintenance.",
+      "notes": {
+        "81D106": "Return with byte indexes for a missing child but word indexes for two occupied links."
+      },
+      "count": 1
+    },
+    {
+      "at": "81D109",
+      "m": 8,
+      "x": 16,
+      "role": "Dispatch waiting behavior and then regenerate. Widths shown for two occupied links.",
+      "notes": {
+        "81D109": "With both links active, X reads +$02..03 as a word. Missing-child paths read only +$02. Table entries start at offsets 0, 2 and 4.",
+        "81D10B": "Use the wait table in bank $81. Offsets zero and two share the same routine.",
+        "81D10E": "Tail-call regeneration after the wait action. The complete-pile case can still have X16. Other paths return with X8. Both reach $D272 with byte A."
+      },
+      "count": 3
+    },
+    {
+      "at": "81D117",
+      "m": 8,
+      "x": 16,
+      "role": "Advance standing before checking the child feedback byte.",
+      "notes": {
+        "81D117": "Advance the current sequence. The helper preserves status. Byte indexes are also possible after missing-child maintenance.",
+        "81D11D": "No request continues to the ordinary timer.",
+        "81D121": "A request replaces the timer with 120.",
+        "81D125": "Select sequence zero.",
+        "81D12B": "Set wait substate four for laughter.",
+        "81D12D": "Consume the request. The new timer is first decremented on a later update."
+      },
+      "count": 11
+    },
+    {
+      "at": "81D130",
+      "m": 8,
+      "x": 16,
+      "role": "A completed wait requires a ready upper log.",
+      "notes": {
+        "81D130": "Count down the current wait.",
+        "81D132": "A nonzero remaining timer bypasses the readiness gate.",
+        "81D134": "Use word X regardless of how maintenance returned.",
+        "81D136": "Read the upper child address.",
+        "81D138": "Retry if there is no upper child.",
+        "81D13A": "Examine the upper primary state only.",
+        "81D13F": "Only state four passes.",
+        "81D141": "Restore byte indexes.",
+        "81D145": "Enter the throw controller on the next dispatch.",
+        "81D147": "Reset the throw substate to zero."
+      },
+      "count": 13
+    },
+    {
+      "at": "81D14A",
+      "m": 8,
+      "x": 16,
+      "role": "Retry readiness on the next waiting update.",
+      "notes": {
+        "81D14A": "Normalize byte indexes after a missing or unready upper log.",
+        "81D14E": "Reload one rather than restarting the long wait.",
+        "81D150": "Return to the regeneration tail. An early timer branch can arrive here with either index width."
+      },
+      "count": 4
+    },
+    {
+      "at": "81D151",
+      "m": 8,
+      "x": 16,
+      "role": "Finish laughter and resume the ordinary wait.",
+      "notes": {
+        "81D151": "Advance the current sequence with the entry widths preserved.",
+        "81D155": "Consume one laughter update.",
+        "81D157": "Skip the reset until the timer reaches zero.",
+        "81D15B": "Select standing sequence five.",
+        "81D161": "Wait another 32 admitted updates.",
+        "81D165": "Resume substate two."
+      },
+      "count": 10
+    },
+    {
+      "at": "81D168",
+      "m": 8,
+      "x": 8,
+      "role": "Throwing still reconciles missing links.",
+      "notes": {
+        "81D168": "Maintain links and arm a missing-child delay, without taking the regeneration tail."
+      },
+      "count": 1
+    },
+    {
+      "at": "81D16B",
+      "m": 8,
+      "x": 16,
+      "role": "Choose one of seven throw offsets.",
+      "notes": {
+        "81D16B": "X reads two bytes when both links are occupied and one otherwise. The actor normally uses zero in the high byte.",
+        "81D16D": "Tail jump to the throw substate. No code follows the selected routine before returning to the primary caller."
+      },
+      "count": 2
+    },
+    {
+      "at": "81D17E",
+      "m": 8,
+      "x": 16,
+      "role": "Offsets zero and six start the same throw preparation.",
+      "notes": {
+        "81D17E": "Advance by two bytes using successive byte increments.",
+        "81D184": "Select sequence one.",
+        "81D18A": "Store 36, then fall directly into the countdown. The first decrement occurs now."
+      },
+      "count": 6
+    },
+    {
+      "at": "81D18C",
+      "m": 8,
+      "x": 16,
+      "role": "Release the lower log on timer expiry.",
+      "notes": {
+        "81D18C": "Advance the sequence before the timer test. The second preparation can have byte indexes.",
+        "81D190": "Decrement the release timer.",
+        "81D192": "Keep waiting if nonzero.",
+        "81D194": "Force word X for the full slot address.",
+        "81D196": "Use the lower link, including an upper log promoted on an earlier update.",
+        "81D198": "Without a lower log skip to the final sequence wait.",
+        "81D19C": "Request child state six, the thrown-log path.",
+        "81D19F": "Reset the child secondary state.",
+        "81D1A2": "Restore byte indexes.",
+        "81D1A4": "Advance to the matching recovery offset.",
+        "81D1A8": "Clear the low byte of the released link.",
+        "81D1AA": "Clear its high byte. The child remains active separately."
+      },
+      "count": 15
+    },
+    {
+      "at": "81D1AD",
+      "m": 8,
+      "x": 16,
+      "role": "No lower child at release time.",
+      "notes": {
+        "81D1AD": "Return to byte indexes.",
+        "81D1B1": "Go directly to final recovery at $0C."
+      },
+      "count": 4
+    },
+    {
+      "at": "81D1B4",
+      "m": 8,
+      "x": 8,
+      "role": "Offsets four and ten wait for a terminal marker with two ticks left.",
+      "notes": {
+        "81D1B4": "Advance the sequence before testing its flags.",
+        "81D1BA": "Wait while bit 7 of +$0F is clear.",
+        "81D1C0": "Require exactly two remaining ticks.",
+        "81D1C2": "Advance by two to the second preparation or final recovery."
+      },
+      "count": 9
+    },
+    {
+      "at": "81D1C7",
+      "m": 8,
+      "x": 8,
+      "role": "Final recovery triggers standing and a regeneration delay.",
+      "notes": {
+        "81D1C7": "Advance before sampling the terminal condition.",
+        "81D1CD": "Require bit 7.",
+        "81D1D3": "Only remaining time one completes recovery.",
+        "81D1D7": "Select standing sequence five.",
+        "81D1DD": "Restore primary state two.",
+        "81D1DF": "Select waiting substate two.",
+        "81D1E3": "Set the normal action delay to 32.",
+        "81D1E7": "Set a distinct 40-update delay before a missing log can regenerate."
+      },
+      "count": 16
+    },
+    {
+      "at": "81D1EA",
+      "m": 8,
+      "x": 8,
+      "role": "Defeated body retains pile maintenance.",
+      "notes": {
+        "81D1EA": "Check the two links even though body health is zero.",
+        "81D1ED": "Continue regeneration after defeat with the X8 or X16 selected by $D22A. No wait or throw action is requested."
+      },
+      "count": 2
+    },
+    {
+      "at": "81D1F0",
+      "m": 16,
+      "x": 8,
+      "role": "Common constructor for projectile-pool object $08.",
+      "notes": {
+        "81D1F0": "Save widths and flags. Initial calls have byte indexes, regeneration has word indexes. Both supply word A.",
+        "81D1F1": "Search the eight $40-byte slots from $1428 to before $1628. Both returns give byte A and word indexes. Zero flag set indicates success."
+      },
+      "count": 2
+    },
+    {
+      "at": "81D1F5",
+      "m": 8,
+      "x": 16,
+      "role": "Construct a linked child in the selected slot.",
+      "notes": {
+        "81D1F5": "A full pool returns zero.",
+        "81D1F7": "Activate the low status byte of the selected slot.",
+        "81D1FC": "Write projectile selector eight.",
+        "81D1FF": "Use word A for the initialization payload.",
+        "81D204": "Copy integer X from scratch without touching fractional X.",
+        "81D20A": "Copy integer Y, preserving fractional Y.",
+        "81D210": "Copy the kind and requested initial state as a little-endian pair.",
+        "81D216": "Compute anchor Y minus 16.",
+        "81D219": "Save the landing height for a log promoted from the upper position.",
+        "81D21C": "Read the body slot address directly from D.",
+        "81D21D": "Link this child to the body.",
+        "81D220": "Return the allocated slot address in A.",
+        "81D221": "Restore the caller status. The address, not the resulting flags, indicates success."
+      },
+      "count": 19
+    },
+    {
+      "at": "81D222",
+      "m": 16,
+      "x": 8,
+      "role": "Successful constructor return.",
+      "notes": {
+        "81D222": "A is a word. Restored index width depends on the caller."
+      },
+      "count": 1
+    },
+    {
+      "at": "81D223",
+      "m": 8,
+      "x": 16,
+      "role": "Allocation failure.",
+      "notes": {
+        "81D223": "Widen A before returning a null address.",
+        "81D225": "Zero both result bytes.",
+        "81D228": "Restore saved status without changing the zero result in A."
+      },
+      "count": 3
+    },
+    {
+      "at": "81D229",
+      "m": 16,
+      "x": 8,
+      "role": "Null constructor return.",
+      "notes": {
+        "81D229": "Return with either caller index width."
+      },
+      "count": 1
+    },
+    {
+      "at": "81D22A",
+      "m": 8,
+      "x": 8,
+      "role": "Maintain linked addresses and clear the delay for a complete pile.",
+      "notes": {
+        "81D22C": "Do not restart an existing countdown.",
+        "81D230": "If initially zero, tentatively arm 16.",
+        "81D232": "Use full slot addresses.",
+        "81D236": "A null lower link takes the promotion path.",
+        "81D23B": "So does a zero low status byte in the referenced record.",
+        "81D23F": "A null upper link needs only upper cleanup.",
+        "81D244": "Treat an inactive upper slot the same way. No selector or owner equality test occurs here.",
+        "81D246": "This second REP leaves X wide. The incomplete-pile exits use SEP instead. The next LDX may therefore read a word.",
+        "81D248": "Two occupied links cancel the tentative or pending timer."
+      },
+      "count": 16
+    },
+    {
+      "at": "81D24B",
+      "m": 8,
+      "x": 16,
+      "role": "Preserve the lower log and the active countdown.",
+      "notes": {
+        "81D24B": "Clear both bytes of the missing upper link.",
+        "81D24F": "Narrow indexes on this return."
+      },
+      "count": 4
+    },
+    {
+      "at": "81D252",
+      "m": 8,
+      "x": 16,
+      "role": "Promote an occupied upper log into an empty lower position.",
+      "notes": {
+        "81D254": "Clear both links if no upper address remains.",
+        "81D259": "Also clear them for an inactive upper record.",
+        "81D25B": "Copy the full surviving address into the lower link.",
+        "81D25F": "Request child state eight to move down toward the saved landing height.",
+        "81D262": "Clear its entry latch.",
+        "81D265": "Skip the lower clear and discard only the former upper reference."
+      },
+      "count": 9
+    },
+    {
+      "at": "81D267",
+      "m": 8,
+      "x": 16,
+      "role": "Finish missing-lower maintenance.",
+      "notes": {
+        "81D267": "Clear both bytes of an absent lower child.",
+        "81D26B": "Clear the former upper word on either path.",
+        "81D26F": "Resume byte indexes."
+      },
+      "count": 6
+    },
+    {
+      "at": "81D272",
+      "m": 8,
+      "x": 8,
+      "role": "Decrement outside the throw controller. Both $D10E and $D1ED can enter with X8 or X16. The path through $D278 uses only byte A, direct-page memory and branches. An early RTS needs no index operand. Otherwise $D27A forces both widths to 16 before any index access.",
+      "notes": {
+        "81D274": "Zero bypasses regeneration. The complete-pile path can arrive with word indexes.",
+        "81D276": "Count down once after maintenance.",
+        "81D278": "Only the transition to zero attempts a new log.",
+        "81D27A": "Select word A and indexes for setup.",
+        "81D27E": "Use the original placement X.",
+        "81D284": "Pass kind three and state two, the rising state.",
+        "81D289": "With no lower address, create a lower log instead.",
+        "81D291": "Upper regeneration starts at anchor Y minus 16.",
+        "81D294": "Request a rising upper log.",
+        "81D297": "Store the address or zero. On failure, the next maintenance arms the next delay.",
+        "81D299": "Skip the explicit lower-path reload."
+      },
+      "count": 18
+    },
+    {
+      "at": "81D29B",
+      "m": 16,
+      "x": 16,
+      "role": "Recreate a lower log at the original placement.",
+      "notes": {
+        "81D29D": "The lower rising log starts at anchor Y.",
+        "81D2A0": "Try the same constructor.",
+        "81D2A3": "Save the address or zero.",
+        "81D2A5": "Restore byte A for the timer.",
+        "81D2A9": "Reload 16 regardless of lower allocation success."
+      },
+      "count": 7
+    },
+    {
+      "at": "81D2AB",
+      "m": 16,
+      "x": 16,
+      "role": "Normalize successful or failed requests.",
+      "notes": {
+        "81D2AB": "The upper branch brings word A and the lower branch byte A. Both leave with byte registers.",
+        "81D2AD": "Early timer exits retain their incoming X8 or X16. RTS is width independent. The next body instruction at $D02C uses only byte A."
+      },
+      "count": 2
+    },
+    {
+      "at": "81D2AE",
+      "m": 8,
+      "x": 8,
+      "role": "Evaluate lifetime using the pile anchor even while the body is offset.",
+      "notes": {
+        "81D2AE": "Use word indexes for coordinate saves, without changing byte A.",
+        "81D2B2": "Push the current integer body X.",
+        "81D2B5": "Push the current integer body Y.",
+        "81D2B8": "Substitute the original anchor X.",
+        "81D2BC": "Substitute the original anchor Y.",
+        "81D2BE": "Compare against camera-relative X in [-64,320) and Y in [-64,288) for ordinary coordinates. Carry set signals outside.",
+        "81D2C3": "Restore body Y without changing carry.",
+        "81D2C6": "Restore body X as well.",
+        "81D2C8": "Within the retention rectangle keep the event.",
+        "81D2CA": "Release the event record and clear the body status words. The cleanup leaves +$27 and the child records untouched.",
+        "81D2CE": "Both outcomes return with byte A and word indexes."
+      },
+      "count": 17
+    }
+  ],
+  "fields": [
+    {
+      "base": "Enemy $0B at D, regular pool stride $40",
+      "offset": "+$01",
+      "size": 1,
+      "meaning": "Even primary offset. Values 0, 2, 4 and 6 select setup, wait, throwing and defeated pile maintenance.",
+      "refs": [
+        "81D027",
+        "81D048",
+        "81D145",
+        "81D1DD"
+      ]
+    },
+    {
+      "base": "Enemy $0B at D, regular pool stride $40",
+      "offset": "+$02",
+      "size": 1,
+      "meaning": "Wait or throw byte offset. The complete-pile return leaves word indexes, so loads at $D109 and $D16B also read +$03. Offsets shown assume a zero high byte.",
+      "refs": [
+        "81D109",
+        "81D12B",
+        "81D147",
+        "81D165",
+        "81D16B",
+        "81D1A4",
+        "81D1DF"
+      ]
+    },
+    {
+      "base": "Enemy $0B at D, regular pool stride $40",
+      "offset": "+$05",
+      "size": 2,
+      "meaning": "Integer X, normally anchor plus 32 while alive. Camera retirement temporarily substitutes the anchor.",
+      "refs": [
+        "81D08B",
+        "81D0E9",
+        "81D052",
+        "81D2B8",
+        "81D2C6"
+      ]
+    },
+    {
+      "base": "Enemy $0B at D, regular pool stride $40",
+      "offset": "+$08",
+      "size": 2,
+      "meaning": "Integer Y, normally anchor minus 14 while alive.",
+      "refs": [
+        "81D092",
+        "81D0F1",
+        "81D056",
+        "81D2BC",
+        "81D2C3"
+      ]
+    },
+    {
+      "base": "Enemy $0B at D, regular pool stride $40",
+      "offset": "+$0B",
+      "size": 1,
+      "meaning": "Incoming source parameter cleared on setup and reused as the missing-child delay. A running delay survives incomplete-link checks.",
+      "refs": [
+        "81D0F5",
+        "81D1E7",
+        "81D22A",
+        "81D230",
+        "81D248",
+        "81D276",
+        "81D2A9"
+      ]
+    },
+    {
+      "base": "Enemy $0B at D, regular pool stride $40",
+      "offset": "+$0F",
+      "size": 1,
+      "meaning": "Sequence flags. Bit 7 gates both throw recovery transitions.",
+      "refs": [
+        "81D1B8",
+        "81D1CB"
+      ]
+    },
+    {
+      "base": "Enemy $0B at D, regular pool stride $40",
+      "offset": "+$13",
+      "size": 1,
+      "meaning": "Remaining sequence ticks after advancing. Recovery waits for two and then one.",
+      "refs": [
+        "81D1BC",
+        "81D1CF"
+      ]
+    },
+    {
+      "base": "Enemy $0B at D, regular pool stride $40",
+      "offset": "+$20",
+      "size": 2,
+      "meaning": "Body descriptor offset $C82F in the ordinary $86 data bank.",
+      "refs": [
+        "81D089"
+      ]
+    },
+    {
+      "base": "Enemy $0B at D, regular pool stride $40",
+      "offset": "+$26",
+      "size": 1,
+      "meaning": "Body contact damage three.",
+      "refs": [
+        "81D07C"
+      ]
+    },
+    {
+      "base": "Enemy $0B at D, regular pool stride $40",
+      "offset": "+$27",
+      "size": 1,
+      "meaning": "Health initially eight. The low seven bits gate contact, death and submission.",
+      "refs": [
+        "81D02C",
+        "81D040",
+        "81D05D",
+        "81D080"
+      ]
+    },
+    {
+      "base": "Enemy $0B at D, regular pool stride $40",
+      "offset": "+$33",
+      "size": 2,
+      "meaning": "Original integer X anchor for child placements, defeat, and camera retirement.",
+      "refs": [
+        "81D08D",
+        "81D050",
+        "81D27C",
+        "81D2B6"
+      ]
+    },
+    {
+      "base": "Enemy $0B at D, regular pool stride $40",
+      "offset": "+$35",
+      "size": 2,
+      "meaning": "Original integer Y anchor for the pile and promoted child landing height.",
+      "refs": [
+        "81D094",
+        "81D054",
+        "81D213",
+        "81D28B",
+        "81D29B",
+        "81D2BA"
+      ]
+    },
+    {
+      "base": "Enemy $0B at D, regular pool stride $40",
+      "offset": "+$37",
+      "size": 2,
+      "meaning": "Lower log address or zero. A throw detaches this link before a later maintenance pass promotes the survivor.",
+      "refs": [
+        "81D0C3",
+        "81D196",
+        "81D1A8",
+        "81D234",
+        "81D25B",
+        "81D2A3",
+        "81B361",
+        "81B366"
+      ]
+    },
+    {
+      "base": "Enemy $0B at D, regular pool stride $40",
+      "offset": "+$39",
+      "size": 2,
+      "meaning": "Upper log address or zero. Only the live upper child state is checked directly for readiness.",
+      "refs": [
+        "81D0D9",
+        "81D136",
+        "81D13A",
+        "81D23D",
+        "81D24B",
+        "81D26B",
+        "81D297",
+        "81B36B",
+        "81B370"
+      ]
+    },
+    {
+      "base": "Enemy $0B at D, regular pool stride $40",
+      "offset": "+$3B",
+      "size": 1,
+      "meaning": "Action countdown in admitted updates. Initial wait 30, retry one, throw 36, resumed wait 32, laugh 120.",
+      "refs": [
+        "81D0FD",
+        "81D121",
+        "81D130",
+        "81D14E",
+        "81D155",
+        "81D161",
+        "81D18A",
+        "81D190",
+        "81D1E3"
+      ]
+    },
+    {
+      "base": "Enemy $0B at D, regular pool stride $40",
+      "offset": "+$3C",
+      "size": 1,
+      "meaning": "Saved flag bits 1 through 3 restored before dispatch.",
+      "refs": [
+        "81D023",
+        "81D078"
+      ]
+    },
+    {
+      "base": "Enemy $0B at D, regular pool stride $40",
+      "offset": "+$3D",
+      "size": 1,
+      "meaning": "Pending laugh byte, incremented by a thrown child after contact. The standing handler consumes it.",
+      "refs": [
+        "81D082",
+        "81D11B",
+        "81D12D",
+        "81B273"
+      ]
+    },
+    {
+      "base": "Projectile $08 at X during creation and D during its update, stride $40",
+      "offset": "+$01",
+      "size": 1,
+      "meaning": "Even child state. Constructor parameter supplies two or four, parent release selects six and promotion selects eight.",
+      "refs": [
+        "81D19C",
+        "81D25F",
+        "81B19E",
+        "81B1E3",
+        "81B22F",
+        "81B2AB"
+      ]
+    },
+    {
+      "base": "Projectile $08 at X during creation and D during its update, stride $40",
+      "offset": "+$02",
+      "size": 1,
+      "meaning": "Child entry latch. Reset on release, promotion and transitions to rest.",
+      "refs": [
+        "81D19F",
+        "81D262",
+        "81B219",
+        "81B231",
+        "81B23A",
+        "81B28A",
+        "81B2AF"
+      ]
+    },
+    {
+      "base": "Projectile $08 at X during creation and D during its update, stride $40",
+      "offset": "+$05",
+      "size": 2,
+      "meaning": "Integer X initialized from the anchor. Fractional X at +$04 survives construction.",
+      "refs": [
+        "81D204",
+        "81B244",
+        "81B324"
+      ]
+    },
+    {
+      "base": "Projectile $08 at X during creation and D during its update, stride $40",
+      "offset": "+$08",
+      "size": 2,
+      "meaning": "Integer Y. Each rise subtracts one pixel. Promotion snaps to the saved height without rewriting the fraction.",
+      "refs": [
+        "81D20A",
+        "81B225",
+        "81B29E",
+        "81B2A7"
+      ]
+    },
+    {
+      "base": "Projectile $08 at X during creation and D during its update, stride $40",
+      "offset": "+$0A",
+      "size": 1,
+      "meaning": "Projectile selector eight, temporarily changed to $0B while invoking shared setup.",
+      "refs": [
+        "81D1FC",
+        "81B1D3",
+        "81B1DF"
+      ]
+    },
+    {
+      "base": "Projectile $08 at X during creation and D during its update, stride $40",
+      "offset": "+$0C",
+      "size": 2,
+      "meaning": "Packed little-endian kind and phase. $0402 creates a base, $0403 a stacked log, $0203 a rising replacement.",
+      "refs": [
+        "81D210",
+        "81B1E1",
+        "81B1EB"
+      ]
+    },
+    {
+      "base": "Projectile $08 at X during creation and D during its update, stride $40",
+      "offset": "+$1A",
+      "size": 2,
+      "meaning": "Signed horizontal speed in 1/256 pixel units. Launch magnitude is $0300.",
+      "refs": [
+        "81B250",
+        "81B25A",
+        "81B290"
+      ]
+    },
+    {
+      "base": "Projectile $08 at X during creation and D during its update, stride $40",
+      "offset": "+$20",
+      "size": 2,
+      "meaning": "Active descriptor. The two contact tests temporarily use $C0CE and $C0D2 before restoring $C0D6.",
+      "refs": [
+        "81B20A",
+        "81B2C5",
+        "81B2D1",
+        "81B33E"
+      ]
+    },
+    {
+      "base": "Projectile $08 at X during creation and D during its update, stride $40",
+      "offset": "+$22",
+      "size": 2,
+      "meaning": "Previous integer X used to transport a rider.",
+      "refs": [
+        "81B327"
+      ]
+    },
+    {
+      "base": "Projectile $08 at X during creation and D during its update, stride $40",
+      "offset": "+$27",
+      "size": 1,
+      "meaning": "Low health initially three, also cleared on thrown terrain contact.",
+      "refs": [
+        "81B1B7",
+        "81B1F9",
+        "81B283"
+      ]
+    },
+    {
+      "base": "Projectile $08 at X during creation and D during its update, stride $40",
+      "offset": "+$28",
+      "size": 1,
+      "meaning": "Weapon resistance row three for this update only.",
+      "refs": [
+        "81B189",
+        "81B1C4"
+      ]
+    },
+    {
+      "base": "Projectile $08 at X during creation and D during its update, stride $40",
+      "offset": "+$2C",
+      "size": 1,
+      "meaning": "Temporary support flag, set to four on negative Y correction.",
+      "refs": [
+        "81B2C0",
+        "81B2FB",
+        "81B31E"
+      ]
+    },
+    {
+      "base": "Projectile $08 at X during creation and D during its update, stride $40",
+      "offset": "+$30",
+      "size": 1,
+      "meaning": "Weapon scan inhibition byte incremented on kind two only.",
+      "refs": [
+        "81B1F1"
+      ]
+    },
+    {
+      "base": "Projectile $08 at X during creation and D during its update, stride $40",
+      "offset": "+$37",
+      "size": 2,
+      "meaning": "Parent address from TDC. Used to select throw direction and to unlink only the matching child address.",
+      "refs": [
+        "81D21D",
+        "81B191",
+        "81B23E",
+        "81B271",
+        "81B35C"
+      ]
+    },
+    {
+      "base": "Projectile $08 at X during creation and D during its update, stride $40",
+      "offset": "+$39",
+      "size": 1,
+      "meaning": "Rising motion counter, initialized to 16.",
+      "refs": [
+        "81B21D",
+        "81B229"
+      ]
+    },
+    {
+      "base": "Projectile $08 at X during creation and D during its update, stride $40",
+      "offset": "+$3A",
+      "size": 2,
+      "meaning": "Absolute lower landing Y, computed as anchor Y minus 16 for every new record.",
+      "refs": [
+        "81D219",
+        "81B2A1",
+        "81B2A5"
+      ]
+    },
+    {
+      "base": "Projectile $08 at X during creation and D during its update, stride $40",
+      "offset": "+$3D",
+      "size": 1,
+      "meaning": "Parent activity cache. Nonzero refreshes it from the parent low status byte. Zero suppresses subsequent refresh and parent writes.",
+      "refs": [
+        "81B18B",
+        "81B196",
+        "81B1DB",
+        "81B26B",
+        "81B358"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$0000",
+      "size": 6,
+      "meaning": "Constructor scratch words for X, Y and packed kind/phase. The upper initialization relies on the previous kind/phase word.",
+      "refs": [
+        "81D08F",
+        "81D096",
+        "81D09C",
+        "81D0BD",
+        "81D0D6",
+        "81D201",
+        "81D207",
+        "81D20D",
+        "81D284"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$0000",
+      "size": 8,
+      "meaning": "Intersection result in the child contact pass. Signed X and Y at +0/+2, unsigned depths at +4/+6. Equal depths use X.",
+      "refs": [
+        "81B2CA",
+        "81B2D7",
+        "81B2DA",
+        "81B2E1",
+        "81B302",
+        "81B337"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$0BAD",
+      "size": 2,
+      "meaning": "Integer player X after horizontal separation or rider transport.",
+      "refs": [
+        "81B309",
+        "81B32D"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$0BB0",
+      "size": 2,
+      "meaning": "Integer player Y. The log writes it only for an upward correction.",
+      "refs": [
+        "81B2E8",
+        "81B2EB"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$0BD4",
+      "size": 1,
+      "meaning": "Player contact mask. Side bits 0 and 1 and vertical bits 2 and 3 are accumulated with TSB.",
+      "refs": [
+        "81B2FD",
+        "81B319",
+        "81B34F"
+      ]
+    }
+  ],
+  "pointers": [
+    {
+      "at": "80F7A3",
+      "width": 2,
+      "bank": "80",
+      "target": "80F81C",
+      "use": "80D4FD",
+      "meaning": "Projectile selector eight at table offset $10."
+    },
+    {
+      "at": "80F81D",
+      "width": 3,
+      "bank": "81",
+      "target": "81B187",
+      "use": "80F81C",
+      "meaning": "Controller shared by base and logs."
+    },
+    {
+      "at": "80F909",
+      "width": 2,
+      "bank": "80",
+      "target": "80F9FE",
+      "use": "80D55A",
+      "meaning": "Regular enemy ID $0B selects $80:F8F3 + $16."
+    },
+    {
+      "at": "80F9FF",
+      "width": 3,
+      "bank": "81",
+      "target": "81D023",
+      "use": "80F9FE",
+      "meaning": "Long-call operand of the five-byte bridge."
+    },
+    {
+      "at": "81B1A4",
+      "width": 3,
+      "bank": "82",
+      "target": "8280B4",
+      "use": "81B1A3",
+      "meaning": "Child visibility and submission."
+    },
+    {
+      "at": "81B1A8",
+      "width": 3,
+      "bank": "82",
+      "target": "82806E",
+      "use": "81B1A7",
+      "meaning": "Camera lifetime."
+    },
+    {
+      "at": "81B1AE",
+      "width": 3,
+      "bank": "84",
+      "target": "849B43",
+      "use": "81B1AD",
+      "meaning": "Weapon collision scan."
+    },
+    {
+      "at": "81B1BE",
+      "width": 3,
+      "bank": "84",
+      "target": "84A4AB",
+      "use": "81B1BD",
+      "meaning": "Defeat effect."
+    },
+    {
+      "at": "81B1C2",
+      "width": 2,
+      "bank": "81",
+      "target": "81B353",
+      "use": "81B1C1",
+      "meaning": "Detach and retire."
+    },
+    {
+      "at": "81B1C7",
+      "width": 2,
+      "bank": "81",
+      "target": "81B1D1",
+      "use": "81B1A0",
+      "meaning": "Child state zero, setup."
+    },
+    {
+      "at": "81B1C9",
+      "width": 2,
+      "bank": "81",
+      "target": "81B215",
+      "use": "81B1A0",
+      "meaning": "Child state two, rise."
+    },
+    {
+      "at": "81B1CB",
+      "width": 2,
+      "bank": "81",
+      "target": "81B20E",
+      "use": "81B1A0",
+      "meaning": "Child state four, rest."
+    },
+    {
+      "at": "81B1CD",
+      "width": 2,
+      "bank": "81",
+      "target": "81B236",
+      "use": "81B1A0",
+      "meaning": "Child state six, throw."
+    },
+    {
+      "at": "81B1CF",
+      "width": 2,
+      "bank": "81",
+      "target": "81B286",
+      "use": "81B1A0",
+      "meaning": "Child state eight, settle."
+    },
+    {
+      "at": "81B1D6",
+      "width": 3,
+      "bank": "82",
+      "target": "82827D",
+      "use": "81B1D5",
+      "meaning": "Initialize through the temporary $0B association."
+    },
+    {
+      "at": "81B1F4",
+      "width": 3,
+      "bank": "84",
+      "target": "848F07",
+      "use": "81B1F3",
+      "meaning": "Set the initial role sequence."
+    },
+    {
+      "at": "81B202",
+      "width": 3,
+      "bank": "80",
+      "target": "8088A2",
+      "use": "81B201",
+      "meaning": "Common formation request."
+    },
+    {
+      "at": "81B213",
+      "width": 2,
+      "bank": "81",
+      "target": "81B2B6",
+      "use": "81B212",
+      "meaning": "Resting contact."
+    },
+    {
+      "at": "81B234",
+      "width": 2,
+      "bank": "81",
+      "target": "81B2B6",
+      "use": "81B233",
+      "meaning": "Rising contact."
+    },
+    {
+      "at": "81B257",
+      "width": 3,
+      "bank": "84",
+      "target": "848F07",
+      "use": "81B256",
+      "meaning": "Set thrown sequence."
+    },
+    {
+      "at": "81B25B",
+      "width": 3,
+      "bank": "82",
+      "target": "82823E",
+      "use": "81B25A",
+      "meaning": "Add stored horizontal speed."
+    },
+    {
+      "at": "81B25F",
+      "width": 2,
+      "bank": "81",
+      "target": "81B2B6",
+      "use": "81B25E",
+      "meaning": "Moving contact."
+    },
+    {
+      "at": "81B262",
+      "width": 3,
+      "bank": "84",
+      "target": "849B03",
+      "use": "81B261",
+      "meaning": "Player contact damage test."
+    },
+    {
+      "at": "81B268",
+      "width": 3,
+      "bank": "84",
+      "target": "84A4AB",
+      "use": "81B267",
+      "meaning": "Contact effect."
+    },
+    {
+      "at": "81B277",
+      "width": 2,
+      "bank": "81",
+      "target": "81B353",
+      "use": "81B276",
+      "meaning": "Release on successful contact."
+    },
+    {
+      "at": "81B27C",
+      "width": 3,
+      "bank": "84",
+      "target": "8491BE",
+      "use": "81B27B",
+      "meaning": "World terrain collision."
+    },
+    {
+      "at": "81B299",
+      "width": 3,
+      "bank": "82",
+      "target": "8281E8",
+      "use": "81B298",
+      "meaning": "Accelerate downward and integrate."
+    },
+    {
+      "at": "81B2B4",
+      "width": 2,
+      "bank": "81",
+      "target": "81B2B6",
+      "use": "81B2B3",
+      "meaning": "Falling contact."
+    },
+    {
+      "at": "81B2CB",
+      "width": 3,
+      "bank": "84",
+      "target": "849C0E",
+      "use": "81B2CA",
+      "meaning": "First overlap for correction and support."
+    },
+    {
+      "at": "81B338",
+      "width": 3,
+      "bank": "84",
+      "target": "849C0E",
+      "use": "81B337",
+      "meaning": "Second overlap for side flags only."
+    },
+    {
+      "at": "81B374",
+      "width": 3,
+      "bank": "82",
+      "target": "8283A3",
+      "use": "81B373",
+      "meaning": "Clear the projectile without freeing its parent event."
+    },
+    {
+      "at": "81D033",
+      "width": 3,
+      "bank": "84",
+      "target": "849B03",
+      "use": "81D032",
+      "meaning": "Player contact service."
+    },
+    {
+      "at": "81D037",
+      "width": 3,
+      "bank": "84",
+      "target": "849B43",
+      "use": "81D036",
+      "meaning": "Weapon contact service."
+    },
+    {
+      "at": "81D04B",
+      "width": 3,
+      "bank": "84",
+      "target": "84A4AB",
+      "use": "81D04A",
+      "meaning": "Common defeat effect request."
+    },
+    {
+      "at": "81D05B",
+      "width": 2,
+      "bank": "81",
+      "target": "81D2AE",
+      "use": "81D05A",
+      "meaning": "Temporary anchor-based camera test."
+    },
+    {
+      "at": "81D065",
+      "width": 3,
+      "bank": "82",
+      "target": "8280B4",
+      "use": "81D064",
+      "meaning": "Visibility and submission for the living body."
+    },
+    {
+      "at": "81D068",
+      "width": 2,
+      "bank": "81",
+      "target": "81D070",
+      "use": "81D029",
+      "meaning": "Offset zero initializes the body and linked slots."
+    },
+    {
+      "at": "81D06A",
+      "width": 2,
+      "bank": "81",
+      "target": "81D106",
+      "use": "81D029",
+      "meaning": "Second primary handler at byte offset two."
+    },
+    {
+      "at": "81D06C",
+      "width": 2,
+      "bank": "81",
+      "target": "81D168",
+      "use": "81D029",
+      "meaning": "Third primary handler at byte offset four."
+    },
+    {
+      "at": "81D06E",
+      "width": 2,
+      "bank": "81",
+      "target": "81D1EA",
+      "use": "81D029",
+      "meaning": "Primary offset six selected on defeat."
+    },
+    {
+      "at": "81D071",
+      "width": 3,
+      "bank": "82",
+      "target": "82827D",
+      "use": "81D070",
+      "meaning": "Common object initialization."
+    },
+    {
+      "at": "81D0A0",
+      "width": 2,
+      "bank": "81",
+      "target": "81D1F0",
+      "use": "81D09F",
+      "meaning": "Mandatory base."
+    },
+    {
+      "at": "81D0A9",
+      "width": 3,
+      "bank": "82",
+      "target": "828387",
+      "use": "81D0A8",
+      "meaning": "Release after failed base allocation."
+    },
+    {
+      "at": "81D0C1",
+      "width": 2,
+      "bank": "81",
+      "target": "81D1F0",
+      "use": "81D0C0",
+      "meaning": "Initial lower log."
+    },
+    {
+      "at": "81D0D7",
+      "width": 2,
+      "bank": "81",
+      "target": "81D1F0",
+      "use": "81D0D6",
+      "meaning": "Initial upper log."
+    },
+    {
+      "at": "81D102",
+      "width": 3,
+      "bank": "84",
+      "target": "848F07",
+      "use": "81D101",
+      "meaning": "Start standing."
+    },
+    {
+      "at": "81D107",
+      "width": 2,
+      "bank": "81",
+      "target": "81D22A",
+      "use": "81D106",
+      "meaning": "Reconcile links before any wait action."
+    },
+    {
+      "at": "81D10F",
+      "width": 2,
+      "bank": "81",
+      "target": "81D272",
+      "use": "81D10E",
+      "meaning": "Wait path regenerates after the substate."
+    },
+    {
+      "at": "81D111",
+      "width": 2,
+      "bank": "81",
+      "target": "81D117",
+      "use": "81D10B",
+      "meaning": "Initial standing wait."
+    },
+    {
+      "at": "81D113",
+      "width": 2,
+      "bank": "81",
+      "target": "81D117",
+      "use": "81D10B",
+      "meaning": "Resumed standing wait."
+    },
+    {
+      "at": "81D115",
+      "width": 2,
+      "bank": "81",
+      "target": "81D151",
+      "use": "81D10B",
+      "meaning": "Laughter."
+    },
+    {
+      "at": "81D118",
+      "width": 3,
+      "bank": "84",
+      "target": "848EEA",
+      "use": "81D117",
+      "meaning": "Advance standing."
+    },
+    {
+      "at": "81D126",
+      "width": 3,
+      "bank": "84",
+      "target": "848F07",
+      "use": "81D125",
+      "meaning": "Start laughter."
+    },
+    {
+      "at": "81D152",
+      "width": 3,
+      "bank": "84",
+      "target": "848EEA",
+      "use": "81D151",
+      "meaning": "Advance laughter."
+    },
+    {
+      "at": "81D15C",
+      "width": 3,
+      "bank": "84",
+      "target": "848F07",
+      "use": "81D15B",
+      "meaning": "Return to standing."
+    },
+    {
+      "at": "81D169",
+      "width": 2,
+      "bank": "81",
+      "target": "81D22A",
+      "use": "81D168",
+      "meaning": "Throw path reconciles without decrement."
+    },
+    {
+      "at": "81D170",
+      "width": 2,
+      "bank": "81",
+      "target": "81D17E",
+      "use": "81D16D",
+      "meaning": "First preparation."
+    },
+    {
+      "at": "81D172",
+      "width": 2,
+      "bank": "81",
+      "target": "81D18C",
+      "use": "81D16D",
+      "meaning": "First timer."
+    },
+    {
+      "at": "81D174",
+      "width": 2,
+      "bank": "81",
+      "target": "81D1B4",
+      "use": "81D16D",
+      "meaning": "First recovery."
+    },
+    {
+      "at": "81D176",
+      "width": 2,
+      "bank": "81",
+      "target": "81D17E",
+      "use": "81D16D",
+      "meaning": "Second preparation."
+    },
+    {
+      "at": "81D178",
+      "width": 2,
+      "bank": "81",
+      "target": "81D18C",
+      "use": "81D16D",
+      "meaning": "Second timer."
+    },
+    {
+      "at": "81D17A",
+      "width": 2,
+      "bank": "81",
+      "target": "81D1B4",
+      "use": "81D16D",
+      "meaning": "Second recovery."
+    },
+    {
+      "at": "81D17C",
+      "width": 2,
+      "bank": "81",
+      "target": "81D1C7",
+      "use": "81D16D",
+      "meaning": "Final recovery."
+    },
+    {
+      "at": "81D185",
+      "width": 3,
+      "bank": "84",
+      "target": "848F07",
+      "use": "81D184",
+      "meaning": "Start the current throw."
+    },
+    {
+      "at": "81D18D",
+      "width": 3,
+      "bank": "84",
+      "target": "848EEA",
+      "use": "81D18C",
+      "meaning": "Advance before decrement."
+    },
+    {
+      "at": "81D1B5",
+      "width": 3,
+      "bank": "84",
+      "target": "848EEA",
+      "use": "81D1B4",
+      "meaning": "Advance before testing for two ticks."
+    },
+    {
+      "at": "81D1C8",
+      "width": 3,
+      "bank": "84",
+      "target": "848EEA",
+      "use": "81D1C7",
+      "meaning": "Advance before testing for one tick."
+    },
+    {
+      "at": "81D1D8",
+      "width": 3,
+      "bank": "84",
+      "target": "848F07",
+      "use": "81D1D7",
+      "meaning": "Restore standing at recovery."
+    },
+    {
+      "at": "81D1EB",
+      "width": 2,
+      "bank": "81",
+      "target": "81D22A",
+      "use": "81D1EA",
+      "meaning": "Post-defeat link maintenance."
+    },
+    {
+      "at": "81D1EE",
+      "width": 2,
+      "bank": "81",
+      "target": "81D272",
+      "use": "81D1ED",
+      "meaning": "Post-defeat regeneration."
+    },
+    {
+      "at": "81D1F2",
+      "width": 3,
+      "bank": "82",
+      "target": "828358",
+      "use": "81D1F1",
+      "meaning": "Eight-slot projectile allocation."
+    },
+    {
+      "at": "81D295",
+      "width": 2,
+      "bank": "81",
+      "target": "81D1F0",
+      "use": "81D294",
+      "meaning": "Replacement upper."
+    },
+    {
+      "at": "81D2A1",
+      "width": 2,
+      "bank": "81",
+      "target": "81D1F0",
+      "use": "81D2A0",
+      "meaning": "Replacement lower."
+    },
+    {
+      "at": "81D2BF",
+      "width": 3,
+      "bank": "82",
+      "target": "82806E",
+      "use": "81D2BE",
+      "meaning": "Anchor camera test."
+    },
+    {
+      "at": "81D2CB",
+      "width": 3,
+      "bank": "82",
+      "target": "828387",
+      "use": "81D2CA",
+      "meaning": "Clear event ownership and release."
+    }
+  ],
+  "gaps": [
+    "The native primary contact branch skips player Y displacement for nonnegative signed Y. AxeMaxTrunk.RisingDisplacement returns the positive value in that case. For example, a log at (100,100) and a player at (100,117) with a centered half-size (7,14) give X depth 18 and Y depth 1. Native $81:B2E4 bypasses the Y store and sets contact mask $08 before the side test. The managed helper returns (0,+1). This is a static boundary case. No live occurrence or final scene divergence is established.",
+    "The native readiness gate tests an active upper link and its state four after maintenance. Managed AxeMaxLumberjack passes TrunkBase.IsReady, which requires the whole configured pile to be ready. Its release also checks the lower Ready property. These are different predicates. Reachability of a discrepancy was not tested.",
+    "The slot scan, packed parameters and controller branches are for USA v1.0. The complete-pile X16 dispatch reads the high byte at +$03. The listed states assume that byte is zero. Static placement and routine coverage do not verify runtime admission, cross-revision equivalence or gameplay parity."
+  ]
+}

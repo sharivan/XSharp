@@ -1,0 +1,977 @@
+{
+  "id": "x3-pool-f527-02",
+  "game": "X3",
+  "title": "Small effect $02 setup, lifetime and release",
+  "summary": "The X3 $F527 table routes ID $02 to a two-path effect handler. Zero +$01 initializes from the supplied selectors, even with stale time or visibility bytes. Later calls retire immediately if no low bits of +$0E survived dispatch, or retire after the control byte becomes negative. A coordinate rejection clears visibility and delays release until the next admitted update. Neither an allocator failure nor a deferred slot implies an additional update. No type 1 ID $02 placement occurs in the 1,637 stage tuples. The allocator at $04:D6AE is a separate producer. For the centered $08/$05 pair the directory points to $3F:8570 and the relative word at +$0A resolves to $3F:8598. Nine nonterminal control records span 22 ticks before a negative marker. This supports the pending and resumed cases of X3SmallExplosionEffect.TryRead for this pair only.",
+  "sources": [
+    "EnemyExtractor/RomImage.cs",
+    "docs/levels/native-spatial-triggers.md",
+    "docs/parity/native-code/x3/x3-actor-hamma-hamma.md",
+    "XSharp/Engine/Entities/Effects/X3SmallExplosionEffect.cs"
+  ],
+  "blocks": [
+    {
+      "at": "80DB07",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Normal traversal of the type 1 pool.",
+      "notes": {
+        "80DB07": "Prepare a 16-bit direct-page address."
+      }
+    },
+    {
+      "at": "80DB09",
+      "count": 3,
+      "m": 16,
+      "x": 8,
+      "role": "Install the first or next record.",
+      "notes": {
+        "80DB09": "Start at $1818.",
+        "80DB0C": "The loop returns here with the next address."
+      }
+    },
+    {
+      "at": "80DB0F",
+      "count": 9,
+      "m": 8,
+      "x": 8,
+      "role": "Dispatch each nonempty record.",
+      "notes": {
+        "80DB11": "Skip zero headers.",
+        "80DB15": "Clear only bit 7 of +$0E.",
+        "80DB1B": "Double ID $02 to reach the word at $F52B."
+      }
+    },
+    {
+      "at": "80DB20",
+      "count": 5,
+      "m": 16,
+      "x": 8,
+      "role": "Step through 40 slots.",
+      "notes": {
+        "80DB21": "Add $20 with carry cleared by REP #$21.",
+        "80DB27": "Stop before $1D18."
+      }
+    },
+    {
+      "at": "80DB2B",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Return to the normal caller.",
+      "notes": {
+        "80DB2B": "Widths are both eight bits."
+      }
+    },
+    {
+      "at": "80DB2C",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Restricted traversal of the same pool.",
+      "notes": {
+        "80DB2C": "Use the same initial address and stride."
+      }
+    },
+    {
+      "at": "80DB2E",
+      "count": 3,
+      "m": 16,
+      "x": 8,
+      "role": "Enter a record in the restricted pass.",
+      "notes": {
+        "80DB31": "Install the direct page."
+      }
+    },
+    {
+      "at": "80DB34",
+      "count": 10,
+      "m": 8,
+      "x": 8,
+      "role": "Only negative headers run the handler.",
+      "notes": {
+        "80DB36": "Skip vacant slots.",
+        "80DB38": "Positive headers branch to the visibility-only path.",
+        "80DB3C": "Negative headers receive the same flag mask as in the normal pass.",
+        "80DB42": "Use the same word and bridge."
+      }
+    },
+    {
+      "at": "80DB47",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "Conditional refresh for positive headers.",
+      "notes": {
+        "80DB49": "If bit 7 is clear, even refresh is skipped.",
+        "80DB4B": "Refresh without decrementing +$13 or testing +$0F."
+      }
+    },
+    {
+      "at": "80DB51",
+      "count": 5,
+      "m": 16,
+      "x": 8,
+      "role": "Restricted pass advances by the same stride.",
+      "notes": {
+        "80DB58": "Both passes end at the same exclusive upper bound."
+      }
+    },
+    {
+      "at": "80DB5C",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Return from the restricted pass.",
+      "notes": {
+        "80DB5C": "Byte accumulator and indexes."
+      }
+    },
+    {
+      "at": "80F5B9",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Long bridge for ID $02.",
+      "notes": {
+        "80F5B9": "The handler tail-jumps to a long-return service before this RTS."
+      }
+    },
+    {
+      "at": "01F31C",
+      "count": 8,
+      "m": 8,
+      "x": 8,
+      "role": "Test initialization independently of visibility.",
+      "notes": {
+        "01F31E": "Any nonzero +$01 enters the active check.",
+        "01F320": "The zero case sets +$01 to one.",
+        "01F327": "When global bit zero is set, choose $34 directly."
+      }
+    },
+    {
+      "at": "01F32D",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Alternate attributes.",
+      "notes": {
+        "01F330": "Keep only bits 4 and 5, then set bit 2."
+      }
+    },
+    {
+      "at": "01F334",
+      "count": 5,
+      "m": 8,
+      "x": 8,
+      "role": "Initialize the control cursor and refresh.",
+      "notes": {
+        "01F336": "Select bucket zero for the coordinate service.",
+        "01F33A": "Use +$0B as the selector within the directory chosen by +$16.",
+        "01F33E": "First call always takes this refresh path without checking the newly loaded flags."
+      }
+    },
+    {
+      "at": "01F342",
+      "count": 6,
+      "m": 8,
+      "x": 8,
+      "role": "Active update and retirement checks.",
+      "notes": {
+        "01F344": "No surviving visibility bits retires immediately, without stepping the timer.",
+        "01F346": "Decrement the duration and load another record if it expired.",
+        "01F34C": "A negative resulting control byte retires on this call.",
+        "01F34E": "Only a surviving record refreshes its visibility."
+      }
+    },
+    {
+      "at": "01F352",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Common release tail.",
+      "notes": {
+        "01F352": "Return through the three-word clear service."
+      }
+    },
+    {
+      "at": "02D928",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Release the small record.",
+      "notes": {
+        "02D928": "Widen only A."
+      }
+    },
+    {
+      "at": "02D92A",
+      "count": 4,
+      "m": 16,
+      "x": 8,
+      "role": "Clear exactly six bytes.",
+      "notes": {
+        "02D92A": "Free the header and reset +$01.",
+        "02D92E": "Clear visibility and control, leaving the old timer and cursor intact."
+      }
+    },
+    {
+      "at": "02D932",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Long return after release.",
+      "notes": {
+        "02D932": "The bridge resumes at its RTS."
+      }
+    },
+    {
+      "at": "02D636",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Refresh using two modular word tests.",
+      "notes": {
+        "02D636": "Use integer coordinate words at +$05 and +$08."
+      }
+    },
+    {
+      "at": "02D638",
+      "count": 14,
+      "m": 16,
+      "x": 8,
+      "role": "Coordinate window with exclusive upper edges.",
+      "notes": {
+        "02D645": "Reject when (X - $1E5D + $20) modulo 65536 is at least $140.",
+        "02D654": "Accept if (Y - $1E60 + $20) modulo 65536 is below $120. Signed deltas are -32 through 287 and -32 through 255 respectively."
+      }
+    },
+    {
+      "at": "02D656",
+      "count": 1,
+      "m": 16,
+      "x": 8,
+      "role": "Restore byte A on rejection.",
+      "notes": {
+        "02D656": "Either axis may arrive here."
+      }
+    },
+    {
+      "at": "02D658",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Defer retirement.",
+      "notes": {
+        "02D658": "Only +$0E is cleared here. The header remains allocated."
+      }
+    },
+    {
+      "at": "02D65B",
+      "count": 1,
+      "m": 16,
+      "x": 8,
+      "role": "Accept both axes.",
+      "notes": {
+        "02D65B": "Restore byte A."
+      }
+    },
+    {
+      "at": "02D65D",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Set the visible and refresh bits.",
+      "notes": {
+        "02D65F": "$81 leaves one after the next dispatch mask."
+      }
+    },
+    {
+      "at": "02D663",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "Choose a list by +$12.",
+      "notes": {
+        "02D665": "Setup stored zero, so the first word is selected. Negative values select offset $0A."
+      }
+    },
+    {
+      "at": "04B967",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Initialize a control stream with saved status and data bank.",
+      "notes": {
+        "04B969": "Widen A and both index registers."
+      }
+    },
+    {
+      "at": "04B96B",
+      "count": 11,
+      "m": 16,
+      "x": 16,
+      "role": "Resolve a three-byte directory entry.",
+      "notes": {
+        "04B96B": "Preserve input A in absolute scratch. The low byte is used later.",
+        "04B96E": "Mask +$16 to eight bits.",
+        "04B978": "Tripling selects a packed 24-bit entry.",
+        "04B980": "Save its low word as the base."
+      }
+    },
+    {
+      "at": "04B984",
+      "count": 4,
+      "m": 8,
+      "x": 16,
+      "role": "Install the directory bank.",
+      "notes": {
+        "04B989": "Load the stored bank into DB before offset lookup."
+      }
+    },
+    {
+      "at": "04B98C",
+      "count": 6,
+      "m": 16,
+      "x": 16,
+      "role": "Select a relative word and compute the initial cursor.",
+      "notes": {
+        "04B992": "Double the masked selector. ASL clears carry because the operand was at most $FF.",
+        "04B994": "Read the 16-bit displacement in the selected data bank.",
+        "04B996": "Add it to the base, keeping the low word."
+      }
+    },
+    {
+      "at": "04B94A",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Preserve status and DB for later steps.",
+      "notes": {
+        "04B94A": "Called with byte widths from the effect."
+      }
+    },
+    {
+      "at": "04B94E",
+      "count": 6,
+      "m": 8,
+      "x": 8,
+      "role": "Decrement before testing.",
+      "notes": {
+        "04B950": "If nonzero retain the current cursor and flags. A zero starting duration wraps to $FF.",
+        "04B955": "Use bank $3F for subsequent reads."
+      }
+    },
+    {
+      "at": "04B958",
+      "count": 7,
+      "m": 16,
+      "x": 8,
+      "role": "Advance by three and inspect the previous control byte.",
+      "notes": {
+        "04B95F": "A nonnegative previous flag goes directly to the new cursor store.",
+        "04B963": "Otherwise add a relative word from the next address, including carry from the first addition. This is distinct from the caller checking the new flags."
+      }
+    },
+    {
+      "at": "04B998",
+      "count": 2,
+      "m": 16,
+      "x": 8,
+      "role": "Join the initialization path at the cursor store.",
+      "notes": {
+        "04B998": "Initialization arrives with word indexes, advancement with byte indexes as shown. The word store is unindexed and SEP #$30 then normalizes both paths."
+      }
+    },
+    {
+      "at": "04B99C",
+      "count": 12,
+      "m": 8,
+      "x": 8,
+      "role": "Load three bytes at the resolved cursor and restore status.",
+      "notes": {
+        "04B99E": "Store duration first.",
+        "04B9A4": "The second byte carries the retirement sign bit.",
+        "04B9AD": "Set bit 7 in the copied third byte.",
+        "04B9B0": "PLP restores entry widths."
+      }
+    },
+    {
+      "at": "04B9B1",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Return from either control helper.",
+      "notes": {
+        "04B9B1": "Both calls in this effect return with byte widths."
+      }
+    },
+    {
+      "at": "02D859",
+      "count": 1,
+      "m": 8,
+      "x": 16,
+      "role": "Find one blank small record.",
+      "notes": {
+        "02D859": "The allocator forces word widths."
+      }
+    },
+    {
+      "at": "02D85B",
+      "count": 10,
+      "m": 16,
+      "x": 16,
+      "role": "Search the same forty records as the dispatcher.",
+      "notes": {
+        "02D85E": "Test the whole header word for zero.",
+        "02D861": "On success X names the candidate.",
+        "02D86C": "At $1D18 the scan fails."
+      }
+    },
+    {
+      "at": "02D870",
+      "count": 2,
+      "m": 8,
+      "x": 16,
+      "role": "Pool exhausted.",
+      "notes": {
+        "02D870": "A = 1 clears Z, retaining the 16-bit index width."
+      }
+    },
+    {
+      "at": "02D8C1",
+      "count": 1,
+      "m": 16,
+      "x": 16,
+      "role": "Found a zero header.",
+      "notes": {
+        "02D8C1": "Set Z and byte A, leaving X wide."
+      }
+    },
+    {
+      "at": "02D8C3",
+      "count": 1,
+      "m": 8,
+      "x": 16,
+      "role": "Return an unclaimed slot.",
+      "notes": {
+        "02D8C3": "The caller still has to claim it."
+      }
+    },
+    {
+      "at": "02D68F",
+      "count": 6,
+      "m": 8,
+      "x": 8,
+      "role": "Limit bucket zero to 32 addresses.",
+      "notes": {
+        "02D694": "At capacity, return without publishing a pointer or clearing +$0E.",
+        "02D696": "Double the current count for a word offset."
+      }
+    },
+    {
+      "at": "02D69A",
+      "count": 3,
+      "m": 16,
+      "x": 8,
+      "role": "Publish the direct-page pointer.",
+      "notes": {
+        "02D69B": "Store D itself in the next $0740 list word."
+      }
+    },
+    {
+      "at": "02D6A0",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Increment only after publication.",
+      "notes": {
+        "02D6A0": "The count is independent of the free-record check."
+      }
+    },
+    {
+      "at": "04D6E0",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "Concrete producer with selector pair $08 and $05.",
+      "notes": {
+        "04D6E3": "Issue request $23 before allocation. The request still occurs if the pool is full."
+      }
+    },
+    {
+      "at": "04D6E9",
+      "count": 7,
+      "m": 16,
+      "x": 8,
+      "role": "Prepare coordinates and the selector pair.",
+      "notes": {
+        "04D6EB": "Copy the parent integer coordinates to absolute scratch.",
+        "04D6F6": "Little-endian $0508 gives directory $08 and selector $05.",
+        "04D6F9": "Reuse the allocator body after PHP, retaining the wrapper status on the stack."
+      }
+    },
+    {
+      "at": "04D6AE",
+      "count": 2,
+      "m": 16,
+      "x": 8,
+      "role": "Generic entry for preloaded scratch parameters.",
+      "notes": {
+        "04D6AE": "Direct callers save their status here. The centered wrapper joins at the next instruction with its own status already saved.",
+        "04D6AF": "Force word indexes. Entry A can differ by caller before SEP."
+      }
+    },
+    {
+      "at": "04D6B1",
+      "count": 1,
+      "m": 16,
+      "x": 16,
+      "role": "Select byte A.",
+      "notes": {
+        "04D6B1": "Normalize the common body before allocation."
+      }
+    },
+    {
+      "at": "04D6B3",
+      "count": 11,
+      "m": 8,
+      "x": 16,
+      "role": "Claim and configure a small effect.",
+      "notes": {
+        "04D6B7": "Failure goes straight to PLP without touching any record.",
+        "04D6B9": "Increment a free header from zero to one. This is positive for the restricted pass.",
+        "04D6BE": "Assign the ID in the small-effect pool.",
+        "04D6C4": "Copy the directory.",
+        "04D6CA": "Copy the selector separately."
+      }
+    },
+    {
+      "at": "04D6D2",
+      "count": 5,
+      "m": 16,
+      "x": 16,
+      "role": "Copy only integer words on success.",
+      "notes": {
+        "04D6D5": "Store X at +$05, leaving the fraction at +$04 untouched.",
+        "04D6DB": "Y likewise retains its fraction.",
+        "04D6DE": "PLP is also reached with byte A on failure. It restores the caller widths on either path."
+      }
+    },
+    {
+      "at": "04D6DF",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Return to the producer.",
+      "notes": {
+        "04D6DF": "Widths shown for the centered byte-width caller."
+      }
+    },
+    {
+      "at": "07F302",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Hamma Hamma defeat path.",
+      "notes": {
+        "07F302": "This caller uses the centered request with the actor direct page still installed."
+      }
+    },
+    {
+      "at": "05AAE5",
+      "count": 9,
+      "m": 16,
+      "x": 8,
+      "role": "Three direct attempts with independently prepared vertical positions.",
+      "notes": {
+        "05AAEB": "Enter the generic helper with the word accumulator still active.",
+        "05AAF5": "No success check precedes the second attempt.",
+        "05AAFF": "The third attempt uses another Y value and the same packed selectors."
+      }
+    }
+  ],
+  "fields": [
+    {
+      "base": "Effect direct page, stride $20",
+      "offset": "+$00",
+      "size": 1,
+      "meaning": "Record header. The allocator tests it together with +$01. The restricted pass runs only negative headers.",
+      "refs": [
+        "02D85E",
+        "80DB0F",
+        "80DB34",
+        "02D92A",
+        "04D6B9"
+      ]
+    },
+    {
+      "base": "Effect direct page, stride $20",
+      "offset": "+$01",
+      "size": 1,
+      "meaning": "Initialization latch set to one on the first full call. Release clears it with the header.",
+      "refs": [
+        "01F31C",
+        "01F320",
+        "02D92A"
+      ]
+    },
+    {
+      "base": "Effect direct page, stride $20",
+      "offset": "+$05",
+      "size": 2,
+      "meaning": "Integer X, checked relative to $1E5D.",
+      "refs": [
+        "02D639",
+        "04D6D5"
+      ]
+    },
+    {
+      "base": "Effect direct page, stride $20",
+      "offset": "+$08",
+      "size": 2,
+      "meaning": "Integer Y, checked relative to $1E60.",
+      "refs": [
+        "02D648",
+        "04D6DB"
+      ]
+    },
+    {
+      "base": "Effect direct page, stride $20",
+      "offset": "+$0A",
+      "size": 1,
+      "meaning": "ID doubled for the $F527 table.",
+      "refs": [
+        "80DB17",
+        "80DB3E",
+        "04D6BE"
+      ]
+    },
+    {
+      "base": "Effect direct page, stride $20",
+      "offset": "+$0B",
+      "size": 1,
+      "meaning": "Initial selector within the directory entry. The word displacement index is twice this byte.",
+      "refs": [
+        "01F338",
+        "04B98F",
+        "04B992",
+        "04D6CA"
+      ]
+    },
+    {
+      "base": "Effect direct page, stride $20",
+      "offset": "+$0E",
+      "size": 1,
+      "meaning": "Refresh writes $81 on success or zero on rejection. Dispatch clears bit 7 before a full call. A zero result triggers retirement only on the active path.",
+      "refs": [
+        "80DB15",
+        "80DB3C",
+        "80DB47",
+        "01F342",
+        "02D658",
+        "02D65F"
+      ]
+    },
+    {
+      "base": "Effect direct page, stride $20",
+      "offset": "+$0F",
+      "size": 1,
+      "meaning": "Second control byte. Bit 7 controls the alternate cursor adjustment in the helper and retirement in the active caller.",
+      "refs": [
+        "04B95D",
+        "04B9A4",
+        "01F34A"
+      ]
+    },
+    {
+      "base": "Effect direct page, stride $20",
+      "offset": "+$11",
+      "size": 1,
+      "meaning": "Initial attributes, $34 if $1F5D bit zero is set. Otherwise ($09E9 AND $30) OR $04.",
+      "refs": [
+        "01F334"
+      ]
+    },
+    {
+      "base": "Effect direct page, stride $20",
+      "offset": "+$12",
+      "size": 1,
+      "meaning": "Even list offset reset to zero before the first refresh.",
+      "refs": [
+        "01F336",
+        "02D663"
+      ]
+    },
+    {
+      "base": "Effect direct page, stride $20",
+      "offset": "+$13",
+      "size": 1,
+      "meaning": "Remaining calls before advancing. Decrement precedes the zero test. Initialization replaces any stale duration.",
+      "refs": [
+        "04B94E",
+        "04B99E"
+      ]
+    },
+    {
+      "base": "Effect direct page, stride $20",
+      "offset": "+$14",
+      "size": 2,
+      "meaning": "Directory base becomes the current 16-bit control address. Initialization selects the data bank, later advances select $3F.",
+      "refs": [
+        "04B980",
+        "04B994",
+        "04B998",
+        "04B958",
+        "04B961",
+        "04B99C"
+      ]
+    },
+    {
+      "base": "Effect direct page, stride $20",
+      "offset": "+$16",
+      "size": 1,
+      "meaning": "Directory number scaled by three before the long indexed read.",
+      "refs": [
+        "04B96E",
+        "04B97C",
+        "04B984",
+        "04D6C4"
+      ]
+    },
+    {
+      "base": "Effect direct page, stride $20",
+      "offset": "+$17",
+      "size": 1,
+      "meaning": "Third control byte copied with its high bit forced on.",
+      "refs": [
+        "04B9A9",
+        "04B9AD"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$1F5D",
+      "size": 1,
+      "meaning": "Bit zero selects fixed attributes during initialization.",
+      "refs": [
+        "01F322",
+        "01F325"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$09E9",
+      "size": 1,
+      "meaning": "Source of the variable two-bit attribute field.",
+      "refs": [
+        "01F32D",
+        "01F330"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$1E5D",
+      "size": 2,
+      "meaning": "Horizontal reference for the two-sided margin.",
+      "refs": [
+        "02D63B"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$1E60",
+      "size": 2,
+      "meaning": "Vertical reference for the two-sided margin.",
+      "refs": [
+        "02D64A"
+      ]
+    },
+    {
+      "base": "Absolute scratch",
+      "offset": "$0000",
+      "size": 4,
+      "meaning": "Two integer coordinates for the allocator. Neither fraction is initialized by this producer.",
+      "refs": [
+        "04D6EB",
+        "04D6F0",
+        "04D6D2",
+        "04D6D8"
+      ]
+    },
+    {
+      "base": "Absolute scratch",
+      "offset": "$0004",
+      "size": 2,
+      "meaning": "Low byte becomes +$16, high byte becomes +$0B.",
+      "refs": [
+        "04D6F6",
+        "04D6C1",
+        "04D6C7"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$00E9",
+      "size": 1,
+      "meaning": "Number of pointers published in bucket zero, with limit $20.",
+      "refs": [
+        "02D68F",
+        "02D6A0"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$0740",
+      "size": 64,
+      "meaning": "Bucket of 32 record addresses. A full list suppresses the store without freeing the effect.",
+      "refs": [
+        "02D69B"
+      ]
+    },
+    {
+      "base": "Effect direct page, stride $20",
+      "offset": "+$18",
+      "size": 1,
+      "meaning": "Explicitly cleared by the allocator after copying the two selectors.",
+      "refs": [
+        "04D6CD"
+      ]
+    }
+  ],
+  "pointers": [
+    {
+      "use": "80DB1B",
+      "at": "80F52B",
+      "width": 2,
+      "bank": "80",
+      "target": "80F5B9",
+      "meaning": "Normal pass, $F527 plus twice ID $02."
+    },
+    {
+      "use": "80DB42",
+      "at": "80F52B",
+      "width": 2,
+      "bank": "80",
+      "target": "80F5B9",
+      "meaning": "Same word for negative headers in the restricted pass."
+    },
+    {
+      "use": "80F5B9",
+      "at": "80F5BA",
+      "width": 3,
+      "bank": "01",
+      "target": "01F31C",
+      "meaning": "Long operand of the effect bridge."
+    },
+    {
+      "use": "80DB4B",
+      "at": "80DB4C",
+      "width": 3,
+      "bank": "02",
+      "target": "02D636",
+      "meaning": "Refresh without running the handler."
+    },
+    {
+      "use": "01F33A",
+      "at": "01F33B",
+      "width": 3,
+      "bank": "04",
+      "target": "04B967",
+      "meaning": "Initialize from the supplied two selectors."
+    },
+    {
+      "use": "01F33E",
+      "at": "01F33F",
+      "width": 3,
+      "bank": "02",
+      "target": "02D636",
+      "meaning": "First refresh."
+    },
+    {
+      "use": "01F346",
+      "at": "01F347",
+      "width": 3,
+      "bank": "04",
+      "target": "04B94A",
+      "meaning": "Timer and optional cursor advance."
+    },
+    {
+      "use": "01F34E",
+      "at": "01F34F",
+      "width": 3,
+      "bank": "02",
+      "target": "02D636",
+      "meaning": "Active refresh."
+    },
+    {
+      "use": "01F352",
+      "at": "01F353",
+      "width": 3,
+      "bank": "02",
+      "target": "02D928",
+      "meaning": "Release on a failed active check."
+    },
+    {
+      "use": "02D669",
+      "at": "02D66C",
+      "width": 2,
+      "bank": "02",
+      "target": "02D68F",
+      "meaning": "Bucket-zero word selected after setup."
+    },
+    {
+      "use": "04D6B3",
+      "at": "04D6B4",
+      "width": 3,
+      "bank": "02",
+      "target": "02D859",
+      "meaning": "Find a zero header in the $1818 pool."
+    },
+    {
+      "use": "04B97C",
+      "at": "3F8018",
+      "width": 3,
+      "bank": "3F",
+      "target": "3F8570",
+      "meaning": "For directory $08 the 3-byte pointer starts at $3F8000 + 3 times $08. The third byte is loaded separately at $04:B984."
+    },
+    {
+      "use": "07F302",
+      "at": "07F303",
+      "width": 3,
+      "bank": "04",
+      "target": "04D6E0",
+      "meaning": "Centered request from a separate actor."
+    },
+    {
+      "use": "05AAEB",
+      "at": "05AAEC",
+      "width": 3,
+      "bank": "04",
+      "target": "04D6AE",
+      "meaning": "Direct scratch-based request with word A."
+    },
+    {
+      "use": "05AAF5",
+      "at": "05AAF6",
+      "width": 3,
+      "bank": "04",
+      "target": "04D6AE",
+      "meaning": "Direct scratch-based request with word A."
+    },
+    {
+      "use": "05AAFF",
+      "at": "05AB00",
+      "width": 3,
+      "bank": "04",
+      "target": "04D6AE",
+      "meaning": "Direct scratch-based request with word A."
+    }
+  ],
+  "gaps": [
+    "The full set of callers and live schedule of the two dispatcher passes are unresolved. Durations count admitted calls, not necessarily consecutive frames.",
+    "The per-selector tables have no bounds check in the reviewed path. No display assets were decoded. The update path fixes DB to $3F while initialization takes the bank from the directory."
+  ]
+}

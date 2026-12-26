@@ -1,0 +1,1441 @@
+{
+  "id": "x1-pool-f6a5-13",
+  "game": "X1",
+  "title": "Charged Fire Wave, propagating source, flame children and receiver column",
+  "summary": "On X1 USA SHA-1 449A00631208FBCC8D58209E66D0D488674B7FB1 this is a dynamic weapon slot without a stage family. XSharp menu slot 4 identifies Fire Wave. In the normal DBR $86 context established at $80:801B, weapon offset 8 and request 4 select ID $13 via 8/2 + 6 + 9. Its one-based pending value $14 indexes $86:BB33, not the damage row. The parent launches, falls and becomes a ground source on support. Its first child is attempted immediately on the first propagation call and every tenth call thereafter, before moving. Parent and children share the ID, but parameter $80 routes children straight to the stationary sequence. Both own separate increments of $0BDD and $0C25. Main states 4, 6 and 8 restore saved selectors after reflection, lethal and surviving hit responses. The Igloo comparison finds a specific native-column discrepancy. The row word at $86:EF59 yields $86:F15D, and $84:9E15 uses the actual weapon ID. Thus $13 selects 4 damage at $86:F170 and $14 selects $80 at $86:F171. Igloo.cs and IglooWeaponPolicyTests instead give native column $14 four damage and omit $13. The named charged fallback gives four. The raw bytes checked in extract_breakable_source.py match the ROM despite its $14 description.",
+  "sources": [
+    "XSharp/Engine/NativePauseMenu.cs",
+    "docs/parity/x1-charge-admission.md",
+    "tools/parity/extract_x1_charge_admission.py",
+    "tools/parity/native_dispatch.py",
+    "docs/parity/native-code/x1/x1-armored-armadillo.md",
+    "tools/parity/extract_breakable_source.py",
+    "docs/parity/x2-spin-wheel/drillable-blocks.md",
+    "XSharp/Engine/Entities/Enemies/Igloo.cs",
+    "XSharp.Tests/IglooWeaponPolicyTests.cs"
+  ],
+  "blocks": [
+    {
+      "at": "80D233",
+      "m": 8,
+      "x": 8,
+      "role": "Choose a weapon sweep.",
+      "notes": {
+        "80D236": "Zero $1F13 chooses the ordinary sweep. Otherwise dispatch selectively."
+      },
+      "count": 4
+    },
+    {
+      "at": "80D23D",
+      "m": 8,
+      "x": 8,
+      "role": "Ordinary gameplay call.",
+      "notes": {
+        "80D23D": "All occupied weapon slots participate."
+      },
+      "count": 1
+    },
+    {
+      "at": "80D36B",
+      "m": 8,
+      "x": 8,
+      "role": "Small pool effect dispatch.",
+      "notes": {
+        "80D36F": "The environment effect uses the independent small-object directory."
+      },
+      "count": 4
+    },
+    {
+      "at": "80D3F3",
+      "m": 8,
+      "x": 8,
+      "role": "Ordinary player weapon sweep.",
+      "notes": {
+        "80D3F5": "Begin at DP $1228.",
+        "80D3FF": "Each occupied slot calls the snapshot and dispatch path.",
+        "80D405": "Advance $40 bytes until $1428 exclusive. A new child in a later slot can run within the same sweep."
+      },
+      "count": 14
+    },
+    {
+      "at": "80D410",
+      "m": 8,
+      "x": 8,
+      "role": "Selective player weapon sweep.",
+      "notes": {
+        "80D41C": "Only headers with bit 7 set call the local handler. Ordinary positive headers skip it."
+      },
+      "count": 9
+    },
+    {
+      "at": "80D423",
+      "m": 8,
+      "x": 8,
+      "role": "Selective admission and next slot.",
+      "notes": {
+        "80D425": "For a positive header refresh admission only if +$0E has bit 7."
+      },
+      "count": 10
+    },
+    {
+      "at": "80D439",
+      "m": 8,
+      "x": 8,
+      "role": "Save prior coordinates and mask admission bit.",
+      "notes": {
+        "80D43D": "Ordinary pass copies X and Y. Selective calls enter at $D443 with M8 and skip the copy.",
+        "80D443": "Normalize both incoming accumulator widths.",
+        "80D447": "Retain the previous low seven status bits."
+      },
+      "count": 8
+    },
+    {
+      "at": "80D449",
+      "m": 8,
+      "x": 8,
+      "role": "Dispatch from the current direct page with M8/X8.",
+      "notes": {
+        "80D449": "Double the local ID in a byte and transfer to X.",
+        "80D44D": "The indexed word address resolves in program bank $80."
+      },
+      "count": 4
+    },
+    {
+      "at": "80F540",
+      "m": 8,
+      "x": 8,
+      "role": "Bridge for the small effect.",
+      "notes": {
+        "80F540": "Call ID $31, then return to its sweep."
+      },
+      "count": 2
+    },
+    {
+      "at": "80F740",
+      "m": 8,
+      "x": 8,
+      "role": "Enter the selected controller.",
+      "notes": {
+        "80F740": "JSL uses a 24-bit address. RTL returns to the bridge RTS."
+      },
+      "count": 2
+    },
+    {
+      "at": "8193A8",
+      "m": 8,
+      "x": 8,
+      "role": "Player firing admission with a pose offset.",
+      "notes": {
+        "8193A8": "A supplies a pose base, not a projectile ID.",
+        "8193AF": "Stop at the live projectile limit. Require $1F0D clear.",
+        "8193BE": "Weapon offset $08 also requires no charged owner.",
+        "8193C0": "Allocator returns X16 even when full."
+      },
+      "count": 12
+    },
+    {
+      "at": "8193C4",
+      "m": 8,
+      "x": 16,
+      "role": "Choose an ID and commit the player slot.",
+      "notes": {
+        "8193C4": "No object on pool exhaustion.",
+        "8193C9": "Check the returned zero flag before incrementing A.",
+        "8193CC": "Store ID plus one at $1F0D. The object ID itself is unchanged.",
+        "8193E4": "An additional player gate can still prevent activation.",
+        "8193E6": "Count one projectile, activate and set +$0B to zero.",
+        "8193F7": "This secondary check indexes with ID plus one.",
+        "81941E": "The pose-dependent path stores twice the base plus the low pose nibble, with the addition before doubling."
+      },
+      "count": 44
+    },
+    {
+      "at": "819426",
+      "m": 8,
+      "x": 8,
+      "role": "Exit the pose-dependent firing path.",
+      "notes": {
+        "819426": "Both X8 early rejection and X16 selection paths restore byte indices and clear the request."
+      },
+      "count": 3
+    },
+    {
+      "at": "81942B",
+      "m": 8,
+      "x": 8,
+      "role": "Alternate pose-independent firing entry.",
+      "notes": {
+        "819452": "Allocate from the same player weapon pool.",
+        "81943D": "Same count, pending-shot and weapon $08 ownership gates."
+      },
+      "count": 17
+    },
+    {
+      "at": "819456",
+      "m": 8,
+      "x": 16,
+      "role": "Commit the alternative player slot.",
+      "notes": {
+        "819458": "Reuse the ID and energy selector.",
+        "819476": "Increment the player count before activation with parameter zero.",
+        "819496": "This path doubles the base directly.",
+        "81945E": "Keep one-based pending ID separate from the slot ID."
+      },
+      "count": 31
+    },
+    {
+      "at": "8194A0",
+      "m": 8,
+      "x": 8,
+      "role": "Exit the alternative entry.",
+      "notes": {
+        "8194A0": "Normalize X8 and X16 return paths and clear the request."
+      },
+      "count": 3
+    },
+    {
+      "at": "8194A5",
+      "m": 8,
+      "x": 16,
+      "role": "Check charged ownership.",
+      "notes": {
+        "8194AB": "Request 0 or 1 bypasses this check. Higher requests require +$7D zero."
+      },
+      "count": 8
+    },
+    {
+      "at": "8194B4",
+      "m": 8,
+      "x": 16,
+      "role": "Map weapon and request to projectile ID.",
+      "notes": {
+        "819526": "Weapon offset 8 gives 4 + 6 = $0A.",
+        "819529": "Adding 9 for request 4 yields $13.",
+        "8194B4": "Y retains the free slot address.",
+        "8194BC": "Initial request-derived ID may be replaced for a special weapon.",
+        "8194D4": "Use the weapon offset word in X.",
+        "8194DC": "Zero masked high energy bits branch to the return with Z set.",
+        "8194E2": "Deduct first cost, clamping negative to zero.",
+        "8194FB": "Only request 4 applies the second debit and +9 adjustment.",
+        "81950F": "Write the second clamped energy with high status bits set.",
+        "81952C": "Store zero-based ID in the actual slot. TYX then restores its address and updates Z."
+      },
+      "count": 56
+    },
+    {
+      "at": "819533",
+      "m": 8,
+      "x": 16,
+      "role": "Return the selection result.",
+      "notes": {
+        "819533": "Insufficient energy enters with A16 and Z set. Success enters with A8. SEP affects neither Z nor X."
+      },
+      "count": 2
+    },
+    {
+      "at": "82806E",
+      "m": 8,
+      "x": 8,
+      "role": "Wide propagation bounds.",
+      "notes": {
+        "828089": "Otherwise return carry set for relative Y outside [-64,288). SEP preserves carry.",
+        "82807D": "Carry set rejects integer X relative to camera outside [-64,320)."
+      },
+      "count": 16
+    },
+    {
+      "at": "828174",
+      "m": 8,
+      "x": 8,
+      "role": "Airborne acceleration before shared position step.",
+      "notes": {
+        "828183": "Negate acceleration minus vertical speed.",
+        "828191": "Apply the corresponding horizontal byte. This projectile sets it to zero.",
+        "828193": "The shared $820B step adds X speed and subtracts Y speed with the saved status restored at exit."
+      },
+      "count": 17
+    },
+    {
+      "at": "82833B",
+      "m": 16,
+      "x": 16,
+      "role": "Shared allocation success.",
+      "notes": {
+        "82833B": "Return M8/X16, Z=1, with the direct-page address in X."
+      },
+      "count": 2
+    },
+    {
+      "at": "82833E",
+      "m": 8,
+      "x": 8,
+      "role": "Find a free weapon slot.",
+      "notes": {
+        "828343": "Test the 16-bit header of each of eight slots.",
+        "82834E": "Stride $40 to exclusive $1428. On exhaustion return A=1 and Z clear."
+      },
+      "count": 13
+    },
+    {
+      "at": "8283A3",
+      "m": 8,
+      "x": 8,
+      "role": "Release the weapon slot.",
+      "notes": {
+        "8283A5": "Clear only words +$00,+$02,+$0E and +$2C."
+      },
+      "count": 7
+    },
+    {
+      "at": "82F8FE",
+      "m": 8,
+      "x": 8,
+      "role": "Initialize the small effect.",
+      "notes": {
+        "82F900": "After the first call branch to status handling.",
+        "82F912": "Zero both speeds.",
+        "82F91B": "Parameter zero keeps acceleration $0010.",
+        "82F92A": "Start the sequence selected by the parameter."
+      },
+      "count": 22
+    },
+    {
+      "at": "82F92E",
+      "m": 8,
+      "x": 8,
+      "role": "Retire the small effect.",
+      "notes": {
+        "82F930": "Negative prior status takes the release tail."
+      },
+      "count": 3
+    },
+    {
+      "at": "82F936",
+      "m": 8,
+      "x": 8,
+      "role": "Update the effect.",
+      "notes": {
+        "82F93A": "Tick first, then apply movement and refresh admission."
+      },
+      "count": 3
+    },
+    {
+      "at": "839518",
+      "m": 8,
+      "x": 8,
+      "role": "Player pose to launch position.",
+      "notes": {
+        "839518": "Use the supplied even pose offset as an index into pairs in bank $86.",
+        "839526": "Sign-extend vertical displacement. X magnitude is unsigned.",
+        "839538": "Test bit 6 of the high byte +$11. Clear negates X.",
+        "83953F": "Add to player integer X and Y. The slot fractions are not overwritten."
+      },
+      "count": 24
+    },
+    {
+      "at": "839DD4",
+      "m": 8,
+      "x": 8,
+      "role": "Call a main state, then return through the bridge.",
+      "notes": {
+        "839DD6": "Use the even byte offset directly. The last three words alias one recovery path."
+      },
+      "count": 3
+    },
+    {
+      "at": "839DE4",
+      "m": 8,
+      "x": 8,
+      "role": "Initialize both forms.",
+      "notes": {
+        "839DE8": "Count this instance on its first dispatch.",
+        "839DEF": "Set the collision gate to 8 before clearing both saved selectors.",
+        "839DF9": "A nonnegative parameter takes the launch path. Negative selects phase 2 and keeps the supplied position.",
+        "839DFF": "Store child phase 2 as the recovery phase too."
+      },
+      "count": 16
+    },
+    {
+      "at": "839E05",
+      "m": 8,
+      "x": 8,
+      "role": "Launch setup and common admission.",
+      "notes": {
+        "839E0C": "Use player attribute bits 4 to 6 and force low bits $06.",
+        "839E0E": "Compute the launch point from the stored player pose offset.",
+        "839E14": "Install near descriptor $BFCA for the moving parent.",
+        "839E1C": "Both forms sample 16 pixels above their initial position.",
+        "839E1E": "This check can set phase 4 before any motion or child setup.",
+        "839E23": "Use group $8C and mark +$17 with bit 7."
+      },
+      "count": 16
+    },
+    {
+      "at": "839E29",
+      "m": 8,
+      "x": 8,
+      "role": "Return from setup or active processing.",
+      "notes": {
+        "839E29": "Shared RTS for initialization, empty slot and ground propagation."
+      },
+      "count": 1
+    },
+    {
+      "at": "839E2A",
+      "m": 8,
+      "x": 8,
+      "role": "Restore interrupted phase.",
+      "notes": {
+        "839E2C": "All three main aliases reset main to 2.",
+        "839E30": "Reload phase and local marker from +$38/+39.",
+        "839E36": "Clear collision gate and immediately resume the phase."
+      },
+      "count": 7
+    },
+    {
+      "at": "839E38",
+      "m": 8,
+      "x": 8,
+      "role": "Phase call and post-processing.",
+      "notes": {
+        "839E3A": "Use +$02 as an even byte offset.",
+        "839E3F": "After release do not restore fields in the free slot.",
+        "839E43": "Save phase and marker before the visibility check.",
+        "839E4D": "Propagation phase 6 skips ordinary admission and the gate toggle.",
+        "839E55": "Zero visibility schedules phase 4 without changing the just-saved phase.",
+        "839E5D": "Toggle bit 0 even after ordinary range rejection."
+      },
+      "count": 20
+    },
+    {
+      "at": "839E6A",
+      "m": 8,
+      "x": 8,
+      "role": "Start the airborne parent.",
+      "notes": {
+        "839E6C": "Skip setup after the first phase call.",
+        "839E77": "With A16 the overflow flag comes from bit 6 of +$11.",
+        "839E7E": "Store signed horizontal velocity +$0180 or -$0180.",
+        "839E85": "The word sets vertical acceleration to $40 and horizontal acceleration to zero.",
+        "839E8B": "Start sequence 1. No position update on this call."
+      },
+      "count": 17
+    },
+    {
+      "at": "839E90",
+      "m": 8,
+      "x": 8,
+      "role": "Airborne update.",
+      "notes": {
+        "839E90": "Probe terrain before advancing motion.",
+        "839E9C": "Floor bit 2 selects phase 6 for the next call, unless the later environment check overrides it.",
+        "839EA0": "Subtract acceleration and integrate both axes even on floor detection.",
+        "839EAB": "Test the sign of $FE00 minus upward speed. In the normal fall range this caps speed at -2 pixels after movement.",
+        "839EB5": "Read the environment at the current position after the tick."
+      },
+      "count": 17
+    },
+    {
+      "at": "839EBA",
+      "m": 8,
+      "x": 8,
+      "role": "Start a stationary child.",
+      "notes": {
+        "839EBE": "Initialize once and clear the collision gate.",
+        "839EC4": "Request feedback on the first active call.",
+        "839ECA": "Start sequence zero and derive the collision descriptor immediately."
+      },
+      "count": 9
+    },
+    {
+      "at": "839ED1",
+      "m": 8,
+      "x": 8,
+      "role": "Child lifetime.",
+      "notes": {
+        "839ED3": "A negative incoming sequence status schedules phase 4.",
+        "839ED9": "Advance even on terminal status. Recompute the descriptor from the resulting flags."
+      },
+      "count": 6
+    },
+    {
+      "at": "839EE0",
+      "m": 8,
+      "x": 8,
+      "role": "Retire either form.",
+      "notes": {
+        "839EE2": "Decrement both counters once and release the slot.",
+        "839EE8": "Shared release leaves coordinates, velocities and +$30 intact."
+      },
+      "count": 5
+    },
+    {
+      "at": "839EED",
+      "m": 8,
+      "x": 8,
+      "role": "Propagate along the floor.",
+      "notes": {
+        "839EF3": "Raise the collision gate and clear +$2F once.",
+        "839EF9": "Seed timer 1 for an immediate child attempt.",
+        "839EFF": "A forbidden environment schedules cleanup, but does not bypass this update.",
+        "839F02": "Predecrement. On zero reload 10 before attempting allocation.",
+        "839F0A": "Use the current integer position before movement. Failure still consumes the interval.",
+        "839F0D": "Move only along X, then resolve terrain.",
+        "839F19": "Carry set from the wide camera bounds requests cleanup.",
+        "839F23": "Continue only with floor present and both side bits clear. No branch here restores a phase already changed by the environment test."
+      },
+      "count": 27
+    },
+    {
+      "at": "839F2A",
+      "m": 8,
+      "x": 8,
+      "role": "Compute a child descriptor address.",
+      "notes": {
+        "839F2E": "Low nibble of the sequence status, multiplied by four without a range check.",
+        "839F36": "Store $BFB6 + 4*n in +$20/21."
+      },
+      "count": 9
+    },
+    {
+      "at": "839F3B",
+      "m": 8,
+      "x": 8,
+      "role": "Request a projectile slot for a child.",
+      "notes": {
+        "839F3B": "Return M8/X16 with Z set on a free slot."
+      },
+      "count": 1
+    },
+    {
+      "at": "839F3F",
+      "m": 8,
+      "x": 16,
+      "role": "Spawn another $13 with the negative parameter.",
+      "notes": {
+        "839F3F": "On failure skip all child writes and the active count increment.",
+        "839F44": "Increment the projectile count before the child first runs.",
+        "839F49": "Install the same ID in this same pool.",
+        "839F53": "Parameter $80 selects the non-propagating phase.",
+        "839F5A": "Copy integer X,Y only. There is no persistent owner pointer in this constructor."
+      },
+      "count": 14
+    },
+    {
+      "at": "839F62",
+      "m": 8,
+      "x": 16,
+      "role": "Restore caller widths.",
+      "notes": {
+        "839F62": "Both M8 failure and M16 success normalize here."
+      },
+      "count": 2
+    },
+    {
+      "at": "839F65",
+      "m": 8,
+      "x": 8,
+      "role": "Sample a six-bit environment code.",
+      "notes": {
+        "839F65": "Clear X offset. The caller supplies the Y offset.",
+        "839F6F": "Codes $0E and $0D always reject.",
+        "839F77": "Below $34 all other codes pass. At or above $34 reject only with nonzero $0C18.",
+        "839F80": "Write phase 4 and try the small effect."
+      },
+      "count": 14
+    },
+    {
+      "at": "839F84",
+      "m": 8,
+      "x": 8,
+      "role": "Allowed environment.",
+      "notes": {
+        "839F84": "Leave the phase unchanged."
+      },
+      "count": 1
+    },
+    {
+      "at": "839F85",
+      "m": 8,
+      "x": 8,
+      "role": "Attempt an environment effect.",
+      "notes": {
+        "839F85": "Small pool allocation returns X16."
+      },
+      "count": 1
+    },
+    {
+      "at": "839F89",
+      "m": 8,
+      "x": 16,
+      "role": "Create the rejection effect.",
+      "notes": {
+        "839F89": "Failure skips all writes. The requested phase 4 remains.",
+        "839F90": "Small pool ID $31, parameter zero, copied attributes and integer position."
+      },
+      "count": 12
+    },
+    {
+      "at": "839FA7",
+      "m": 8,
+      "x": 16,
+      "role": "Return to the environment caller.",
+      "notes": {
+        "839FA7": "Both M8 failure and M16 success restore byte widths."
+      },
+      "count": 2
+    },
+    {
+      "at": "849B43",
+      "m": 8,
+      "x": 8,
+      "role": "Find the first eligible weapon overlap.",
+      "notes": {
+        "849B4D": "Require receiver collision enabled and a prior admission byte.",
+        "849B55": "Search the same eight projectile slots.",
+        "849B5F": "An active projectile with nonzero +$30 cannot be selected.",
+        "849B6A": "Tail to column selection with X identifying the overlapping weapon."
+      },
+      "count": 18
+    },
+    {
+      "at": "849B6D",
+      "m": 8,
+      "x": 16,
+      "role": "Advance on ineligible or missed slots.",
+      "notes": {
+        "849B70": "Next $40-byte slot, stopping at $1428."
+      },
+      "count": 6
+    },
+    {
+      "at": "849B79",
+      "m": 8,
+      "x": 16,
+      "role": "No overlap.",
+      "notes": {
+        "849B79": "Both accumulator widths converge at SEP. Return zero."
+      },
+      "count": 3
+    },
+    {
+      "at": "849E10",
+      "m": 8,
+      "x": 16,
+      "role": "Resolve an enemy weapon response from the actual slot ID.",
+      "notes": {
+        "849E15": "Read the overlapping weapon ID directly. This is $13 for both forms, not the one-based $1F0D value.",
+        "849E25": "Row $11 uses the word $0226 at $86:EF59 relative to $EF37.",
+        "849E29": "Add the zero-based weapon column without incrementing it.",
+        "849E40": "Row $11 gives $04 at $86:F170 for ID $13 and $80 at $86:F171 for ID $14.",
+        "849E4B": "Negative response $80 selects special handler offset zero."
+      },
+      "count": 29
+    },
+    {
+      "at": "849E53",
+      "m": 8,
+      "x": 16,
+      "role": "Damage and surviving receiver.",
+      "notes": {
+        "849E6E": "Subtract the selected table byte from the low seven HP bits.",
+        "849E71": "Zero or negative result selects the lethal route.",
+        "849E7F": "Set incoming projectile main state 8, clear phase and marker and increment +$30 for ID $13."
+      },
+      "count": 27
+    },
+    {
+      "at": "849E94",
+      "m": 8,
+      "x": 16,
+      "role": "Lethal result and shared HP marker.",
+      "notes": {
+        "849E9D": "Weapon main state 6 also resumes from the saved selectors.",
+        "849EA2": "Mark the receiver HP byte on both damage paths."
+      },
+      "count": 7
+    },
+    {
+      "at": "849EE9",
+      "m": 8,
+      "x": 16,
+      "role": "Special response $80.",
+      "notes": {
+        "849EEE": "Set main 4 and clear phase. ID $13 treats this as restoration on its next update.",
+        "849EFB": "Increase the collision gate for all but $1D."
+      },
+      "count": 13
+    },
+    {
+      "at": "849F0B",
+      "m": 8,
+      "x": 16,
+      "role": "Special response $82.",
+      "notes": {
+        "849F10": "Set main 8 using the saved weapon address."
+      },
+      "count": 4
+    },
+    {
+      "at": "87E354",
+      "m": 8,
+      "x": 8,
+      "role": "Igloo example receiver.",
+      "notes": {
+        "87E356": "Dispatch by its own main selector before scanning for a hit.",
+        "87E361": "A live receiver without the +$3A gate calls the weapon sweep.",
+        "87E369": "Use remaining low seven HP bits to choose a response."
+      },
+      "count": 14
+    },
+    {
+      "at": "87E397",
+      "m": 8,
+      "x": 8,
+      "role": "Identify the Igloo response row.",
+      "notes": {
+        "87E3A5": "Initialize HP to 16.",
+        "87E3A9": "Initialize receiver row to $11."
+      },
+      "count": 9
+    }
+  ],
+  "fields": [
+    {
+      "base": "Projectile DP",
+      "offset": "+$00",
+      "size": 1,
+      "meaning": "Activation header. A zero header suppresses phase saving after cleanup.",
+      "refs": [
+        "8193E8",
+        "819478",
+        "839E3D",
+        "839F41"
+      ]
+    },
+    {
+      "base": "Projectile DP",
+      "offset": "+$01",
+      "size": 1,
+      "meaning": "Main 0 setup, 2 active, 4/6/8 restore saved selectors immediately.",
+      "refs": [
+        "839DD4",
+        "839DE6",
+        "839E2C",
+        "849EEE",
+        "849E9D",
+        "849E7F"
+      ]
+    },
+    {
+      "base": "Projectile DP",
+      "offset": "+$02",
+      "size": 1,
+      "meaning": "Phase 0 airborne parent, 2 child, 4 teardown, 6 ground source.",
+      "refs": [
+        "839DFD",
+        "839E38",
+        "839E59",
+        "839E9C",
+        "839ED7",
+        "839F27",
+        "839F80"
+      ]
+    },
+    {
+      "base": "Projectile DP",
+      "offset": "+$03",
+      "size": 1,
+      "meaning": "Per-phase setup latch, reset at landing.",
+      "refs": [
+        "839E01",
+        "839E6E",
+        "839E9E",
+        "839EBE",
+        "839EF1"
+      ]
+    },
+    {
+      "base": "Projectile DP",
+      "offset": "+$05",
+      "size": 2,
+      "meaning": "Integer X from player pose or copied from the moving source before stepping.",
+      "refs": [
+        "839542",
+        "839F58",
+        "839F5A"
+      ]
+    },
+    {
+      "base": "Projectile DP",
+      "offset": "+$08",
+      "size": 2,
+      "meaning": "Integer Y from player pose or the child spawn location.",
+      "refs": [
+        "83954B",
+        "839F5D",
+        "839F5F"
+      ]
+    },
+    {
+      "base": "Projectile DP",
+      "offset": "+$0A",
+      "size": 1,
+      "meaning": "Pool-local weapon ID $13 is also the native damage column.",
+      "refs": [
+        "80D449",
+        "81952C",
+        "839F49",
+        "849E15"
+      ]
+    },
+    {
+      "base": "Projectile DP",
+      "offset": "+$0B",
+      "size": 1,
+      "meaning": "Player writes zero. Ground source writes $80 to route its children to phase 2.",
+      "refs": [
+        "8193EB",
+        "81947B",
+        "839DF7",
+        "839F53"
+      ]
+    },
+    {
+      "base": "Projectile DP",
+      "offset": "+$0E",
+      "size": 1,
+      "meaning": "Admission status. A zero byte after the ordinary visibility call requests release.",
+      "refs": [
+        "80D447",
+        "839E53"
+      ]
+    },
+    {
+      "base": "Projectile DP",
+      "offset": "+$0F",
+      "size": 1,
+      "meaning": "Child sequence end flag in bit 7 and descriptor index in bits 0 through 3.",
+      "refs": [
+        "839ED1",
+        "839F2C"
+      ]
+    },
+    {
+      "base": "Projectile DP",
+      "offset": "+$11",
+      "size": 1,
+      "meaning": "Facing in bit 6, tested as overflow with a word BIT at +$10 and copied to children.",
+      "refs": [
+        "839E0C",
+        "839536",
+        "839E77",
+        "839F4C",
+        "839F4E"
+      ]
+    },
+    {
+      "base": "Projectile DP",
+      "offset": "+$1A",
+      "size": 2,
+      "meaning": "Signed 8.8 horizontal velocity retained through ground propagation.",
+      "refs": [
+        "839E7E",
+        "828191"
+      ]
+    },
+    {
+      "base": "Projectile DP",
+      "offset": "+$1C",
+      "size": 2,
+      "meaning": "Upward 8.8 speed. Gravity is applied before position, terminal clamp afterward.",
+      "refs": [
+        "839E80",
+        "839EA9",
+        "839EAD"
+      ]
+    },
+    {
+      "base": "Projectile DP",
+      "offset": "+$1E",
+      "size": 2,
+      "meaning": "Vertical and horizontal acceleration bytes initialized together to $40 and zero.",
+      "refs": [
+        "839E85",
+        "828178",
+        "828186"
+      ]
+    },
+    {
+      "base": "Projectile DP",
+      "offset": "+$20",
+      "size": 2,
+      "meaning": "Collision descriptor in DBR $86, fixed $BFCA or dynamic $BFB6 + 4*n.",
+      "refs": [
+        "839E14",
+        "839E18",
+        "839F36"
+      ]
+    },
+    {
+      "base": "Projectile DP",
+      "offset": "+$29",
+      "size": 2,
+      "meaning": "Signed environment offsets. X always zero here. Y is -16 at setup and during propagation, zero after flight integration.",
+      "refs": [
+        "839E1C",
+        "839EB5",
+        "839EFD",
+        "839F65"
+      ]
+    },
+    {
+      "base": "Projectile DP",
+      "offset": "+$2B",
+      "size": 1,
+      "meaning": "Terrain mask. Bit 2 indicates support. Bits 0 and 1 end ground propagation.",
+      "refs": [
+        "839E94",
+        "839F1B"
+      ]
+    },
+    {
+      "base": "Projectile DP",
+      "offset": "+$30",
+      "size": 1,
+      "meaning": "Nonzero blocks the weapon scan. Bit zero toggles after ordinary admission, skipped in phase 6.",
+      "refs": [
+        "839DEF",
+        "839E36",
+        "839E5F",
+        "839E70",
+        "839EC0",
+        "839EF3",
+        "849B5F",
+        "849E8F"
+      ]
+    },
+    {
+      "base": "Projectile DP",
+      "offset": "+$37",
+      "size": 1,
+      "meaning": "Predecremented propagation timer, first attempt on call one then every ten calls.",
+      "refs": [
+        "839EF9",
+        "839F02",
+        "839F08"
+      ]
+    },
+    {
+      "base": "Projectile DP",
+      "offset": "+$38",
+      "size": 2,
+      "meaning": "Saved phase and local marker. Restored after weapon responses.",
+      "refs": [
+        "839DF3",
+        "839DF5",
+        "839DFF",
+        "839E2E",
+        "839E32",
+        "839E43",
+        "839E47"
+      ]
+    },
+    {
+      "base": "Projectile DP",
+      "offset": "+$3C",
+      "size": 1,
+      "meaning": "Even index of the pose displacement pair.",
+      "refs": [
+        "81941E",
+        "819496",
+        "839518"
+      ]
+    },
+    {
+      "base": "Player DP $0BA8",
+      "offset": "+$33",
+      "size": 2,
+      "meaning": "Weapon offset. Slot 4 at word offset $0008 selects Fire Wave. Selector math uses its low byte.",
+      "refs": [
+        "8193B6",
+        "8194D4",
+        "81951A"
+      ]
+    },
+    {
+      "base": "Player DP $0BA8",
+      "offset": "+$35",
+      "size": 1,
+      "meaning": "$0BDD active projectile count. Ordinary admission and child allocation increment it. Every retirement decrements it.",
+      "refs": [
+        "8193AB",
+        "8193E6",
+        "819476",
+        "839F44",
+        "839EE2"
+      ]
+    },
+    {
+      "base": "Player DP $0BA8",
+      "offset": "+$59",
+      "size": 1,
+      "meaning": "Request code 4 triggers the extra energy debit and +9 ID adjustment.",
+      "refs": [
+        "8194A5",
+        "8194F3"
+      ]
+    },
+    {
+      "base": "Player DP $0BA8",
+      "offset": "+$7D",
+      "size": 1,
+      "meaning": "$0C25 charged ownership. Each form increments at setup, separate from slot allocation.",
+      "refs": [
+        "8193BC",
+        "8194AD",
+        "839DE8",
+        "839EE5"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$1F0D",
+      "size": 1,
+      "meaning": "Pending shot value is one-based. For projectile $13 this is $14.",
+      "refs": [
+        "8193B1",
+        "8193CC",
+        "81945E"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$0C18",
+      "size": 1,
+      "meaning": "Additional gate for codes $34 through $3F.",
+      "refs": [
+        "839F79"
+      ]
+    },
+    {
+      "base": "Data bank $86",
+      "offset": "$BFB6",
+      "size": 20,
+      "meaning": "Five four-byte descriptor entries precede the fixed parent descriptor at $BFCA. Nibble bounds depend on the selected sequence.",
+      "refs": [
+        "839F33",
+        "839F36"
+      ]
+    },
+    {
+      "base": "Data bank $86",
+      "offset": "$BE39",
+      "size": 2,
+      "meaning": "Base of position offset pairs at a byte stride of two. Unsigned X distance and signed Y displacement.",
+      "refs": [
+        "83951A",
+        "839526"
+      ]
+    },
+    {
+      "base": "Igloo DP",
+      "offset": "+$28",
+      "size": 1,
+      "meaning": "Receiver row $11 indexes a relative word at $86:EF59.",
+      "refs": [
+        "87E3A9",
+        "849E1E"
+      ]
+    },
+    {
+      "base": "Bank $86",
+      "offset": "$EF59",
+      "size": 2,
+      "meaning": "Relative row displacement $0226. Adding it to $EF37 yields $F15D.",
+      "refs": [
+        "849E25"
+      ]
+    },
+    {
+      "base": "Bank $86",
+      "offset": "$F15D",
+      "size": 30,
+      "meaning": "Row $11. Column $0A is 3, $13 is 4 and $14 is special response $80.",
+      "refs": [
+        "849E40",
+        "849E6E"
+      ]
+    },
+    {
+      "base": "Bank $86",
+      "offset": "$BA9A",
+      "size": 2,
+      "meaning": "Slot 4 first debit $0010.",
+      "refs": [
+        "8194E2"
+      ]
+    },
+    {
+      "base": "Bank $86",
+      "offset": "$BAAC",
+      "size": 2,
+      "meaning": "Slot 4 additional request-4 debit $02F0. Each subtraction clamps separately.",
+      "refs": [
+        "819504"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$1F13",
+      "size": 1,
+      "meaning": "Nonzero selects the restricted weapon pass.",
+      "refs": [
+        "80D233"
+      ]
+    }
+  ],
+  "pointers": [
+    {
+      "at": "80F6CB",
+      "width": 2,
+      "bank": "80",
+      "target": "80F740",
+      "use": "80D44D",
+      "meaning": "Word for ID $13 at table offset $26."
+    },
+    {
+      "at": "80F741",
+      "width": 3,
+      "bank": "83",
+      "target": "839DD4",
+      "use": "80F740",
+      "meaning": "Long target for ID $13."
+    },
+    {
+      "at": "839DDA",
+      "width": 2,
+      "bank": "83",
+      "target": "839DE4",
+      "use": "839DD6",
+      "meaning": "Main selector offset 0."
+    },
+    {
+      "at": "839DDC",
+      "width": 2,
+      "bank": "83",
+      "target": "839E38",
+      "use": "839DD6",
+      "meaning": "Main selector offset 2."
+    },
+    {
+      "at": "839DDE",
+      "width": 2,
+      "bank": "83",
+      "target": "839E2A",
+      "use": "839DD6",
+      "meaning": "Main selector offset 4."
+    },
+    {
+      "at": "839DE0",
+      "width": 2,
+      "bank": "83",
+      "target": "839E2A",
+      "use": "839DD6",
+      "meaning": "Main selector offset 6."
+    },
+    {
+      "at": "839DE2",
+      "width": 2,
+      "bank": "83",
+      "target": "839E2A",
+      "use": "839DD6",
+      "meaning": "Main selector offset 8."
+    },
+    {
+      "at": "839E62",
+      "width": 2,
+      "bank": "83",
+      "target": "839E6A",
+      "use": "839E3A",
+      "meaning": "Phase selector offset 0."
+    },
+    {
+      "at": "839E64",
+      "width": 2,
+      "bank": "83",
+      "target": "839EBA",
+      "use": "839E3A",
+      "meaning": "Phase selector offset 2."
+    },
+    {
+      "at": "839E66",
+      "width": 2,
+      "bank": "83",
+      "target": "839EE0",
+      "use": "839E3A",
+      "meaning": "Phase selector offset 4."
+    },
+    {
+      "at": "839E68",
+      "width": 2,
+      "bank": "83",
+      "target": "839EED",
+      "use": "839E3A",
+      "meaning": "Phase selector offset 6."
+    },
+    {
+      "at": "839E0F",
+      "width": 3,
+      "bank": "83",
+      "target": "839518",
+      "use": "839E0E",
+      "meaning": "Compute player-relative launch."
+    },
+    {
+      "at": "839E1F",
+      "width": 2,
+      "bank": "83",
+      "target": "839F65",
+      "use": "839E1E",
+      "meaning": "Initial material check."
+    },
+    {
+      "at": "839E50",
+      "width": 3,
+      "bank": "82",
+      "target": "8280B4",
+      "use": "839E4F",
+      "meaning": "Ordinary visibility."
+    },
+    {
+      "at": "839E91",
+      "width": 3,
+      "bank": "84",
+      "target": "8491BE",
+      "use": "839E90",
+      "meaning": "Flight terrain."
+    },
+    {
+      "at": "839EA1",
+      "width": 3,
+      "bank": "82",
+      "target": "828174",
+      "use": "839EA0",
+      "meaning": "Accelerated XY integration."
+    },
+    {
+      "at": "839EB8",
+      "width": 2,
+      "bank": "83",
+      "target": "839F65",
+      "use": "839EB7",
+      "meaning": "Flight environment check."
+    },
+    {
+      "at": "839ECF",
+      "width": 2,
+      "bank": "83",
+      "target": "839F2A",
+      "use": "839ECE",
+      "meaning": "Initial child box."
+    },
+    {
+      "at": "839EDE",
+      "width": 2,
+      "bank": "83",
+      "target": "839F2A",
+      "use": "839EDD",
+      "meaning": "Updated child box."
+    },
+    {
+      "at": "839EE9",
+      "width": 3,
+      "bank": "82",
+      "target": "8283A3",
+      "use": "839EE8",
+      "meaning": "Shared release."
+    },
+    {
+      "at": "839F00",
+      "width": 2,
+      "bank": "83",
+      "target": "839F65",
+      "use": "839EFF",
+      "meaning": "Ground environment check."
+    },
+    {
+      "at": "839F0B",
+      "width": 2,
+      "bank": "83",
+      "target": "839F3B",
+      "use": "839F0A",
+      "meaning": "Child construction."
+    },
+    {
+      "at": "839F0E",
+      "width": 3,
+      "bank": "82",
+      "target": "82823E",
+      "use": "839F0D",
+      "meaning": "Ground X integration."
+    },
+    {
+      "at": "839F16",
+      "width": 3,
+      "bank": "82",
+      "target": "82806E",
+      "use": "839F15",
+      "meaning": "Wider propagation bounds."
+    },
+    {
+      "at": "839F3C",
+      "width": 3,
+      "bank": "82",
+      "target": "82833E",
+      "use": "839F3B",
+      "meaning": "Allocate child in weapon pool."
+    },
+    {
+      "at": "839F68",
+      "width": 3,
+      "bank": "84",
+      "target": "8490A0",
+      "use": "839F67",
+      "meaning": "Read environment."
+    },
+    {
+      "at": "839F86",
+      "width": 3,
+      "bank": "82",
+      "target": "8282D3",
+      "use": "839F85",
+      "meaning": "Small slot for rejection effect."
+    },
+    {
+      "at": "80D400",
+      "width": 2,
+      "bank": "80",
+      "target": "80D439",
+      "use": "80D3FF",
+      "meaning": "Ordinary snapshot and dispatch."
+    },
+    {
+      "at": "80D41F",
+      "width": 2,
+      "bank": "80",
+      "target": "80D443",
+      "use": "80D41E",
+      "meaning": "Selective dispatch."
+    },
+    {
+      "at": "80D239",
+      "width": 2,
+      "bank": "80",
+      "target": "80D410",
+      "use": "80D238",
+      "meaning": "Selective sweep."
+    },
+    {
+      "at": "80D23E",
+      "width": 2,
+      "bank": "80",
+      "target": "80D3F3",
+      "use": "80D23D",
+      "meaning": "Ordinary sweep."
+    },
+    {
+      "at": "8193C1",
+      "width": 3,
+      "bank": "82",
+      "target": "82833E",
+      "use": "8193C0",
+      "meaning": "First allocation."
+    },
+    {
+      "at": "819453",
+      "width": 3,
+      "bank": "82",
+      "target": "82833E",
+      "use": "819452",
+      "meaning": "Alternative allocation."
+    },
+    {
+      "at": "8193C7",
+      "width": 2,
+      "bank": "81",
+      "target": "8194A5",
+      "use": "8193C6",
+      "meaning": "Pose-dependent ID selection."
+    },
+    {
+      "at": "819459",
+      "width": 2,
+      "bank": "81",
+      "target": "8194A5",
+      "use": "819458",
+      "meaning": "Pose-independent ID selection."
+    },
+    {
+      "at": "80F431",
+      "width": 2,
+      "bank": "80",
+      "target": "80F540",
+      "use": "80D36F",
+      "meaning": "Small object $31 word at offset $62."
+    },
+    {
+      "at": "80F541",
+      "width": 3,
+      "bank": "82",
+      "target": "82F8FE",
+      "use": "80F540",
+      "meaning": "Long target for the environment effect."
+    },
+    {
+      "at": "87E38D",
+      "width": 2,
+      "bank": "87",
+      "target": "87E397",
+      "use": "87E356",
+      "meaning": "Igloo setup at offset zero."
+    },
+    {
+      "at": "87E362",
+      "width": 3,
+      "bank": "84",
+      "target": "849B43",
+      "use": "87E361",
+      "meaning": "Projectile scan from this receiver."
+    },
+    {
+      "at": "849B6B",
+      "width": 2,
+      "bank": "84",
+      "target": "849E10",
+      "use": "849B6A",
+      "meaning": "Select response using actual overlapping slot."
+    },
+    {
+      "at": "849EE5",
+      "width": 2,
+      "bank": "84",
+      "target": "849EE9",
+      "use": "849E4B",
+      "meaning": "Response $80 after masking the high bit."
+    },
+    {
+      "at": "849EE7",
+      "width": 2,
+      "bank": "84",
+      "target": "849F0B",
+      "use": "849E4B",
+      "meaning": "Response $82 at offset 2."
+    }
+  ],
+  "gaps": [
+    "No live input, controller replay or managed execution. The Fire Wave name follows the slot mapping and selector arithmetic. No stage placement is inferred from the shared number $13 in other pools.",
+    "The Igloo difference concerns the native-index path. The named attack path is independent. A useful comparison would pass native indexes $13 and $14 separately to a fresh 16 HP receiver and check 12 and 16 respectively.",
+    "Child scheduling depends on which free slot is found. The code checks sequence markers, not a fixed child lifetime. Tile semantics for the rejected material codes and the complete player request-generation path remain outside this review."
+  ]
+}

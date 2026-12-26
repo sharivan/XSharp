@@ -1,0 +1,2078 @@
+{
+  "id": "x2-pool-fa37-16",
+  "game": "X2",
+  "title": "Magna Centipede tail volley, approach coordinates and return masks",
+  "summary": "The X2 USA projectile table at $80:FA37 sends selector $16 to $04:D00B. The source is boss $34's four-role volley, not a direct event record. The two type-three boss placements are stage 5 index 118 and stage 12 index 18. The allocator tries roles three down to zero and aborts on the first failure. The normal path waits for fixed departure and arrival masks, shares an orbit delay, snapshots the player, attacks and returns to the owner's moving joints. A correction to the earlier Tail.md note is needed. CMP at $04:D121 sets carry on equality, but the two 16-bit ASL instructions at $04:D130 and $04:D131 overwrite it. For the three eligible roles, the X addition at $04:D136 has carry zero. MagnaCentipedeTailControl.Advance adds one extra pixel. For player X 660 the original approach X words are 404, 916 and 660, compared with managed 405, 917 and 661.",
+  "sources": [
+    "docs/bosses/encounters/X2-MagnaCentipede.md",
+    "docs/bosses/review/magna-centipede/README.md",
+    "docs/bosses/review/magna-centipede/Tail.md",
+    "XSharp.Bosses.X2/Controllers/MagnaCentipedeTailControl.cs",
+    "XSharp.Bosses.X2/MagnaCentipedeTail.cs",
+    "XSharp.Bosses.X2/MagnaCentipede.cs",
+    "XSharp.Tests/X2MagnaCentipedeTailTests.cs",
+    "EnemyExtractor/RomImage.cs"
+  ],
+  "blocks": [
+    {
+      "at": "008036",
+      "count": 4,
+      "m": 16,
+      "x": 16,
+      "role": "Establish the ordinary data bank.",
+      "notes": {
+        "008036": "Narrow the registers.",
+        "00803B": "Install DBR $06 for absolute data accesses including the role tables."
+      }
+    },
+    {
+      "at": "80D15A",
+      "count": 16,
+      "m": 8,
+      "x": 8,
+      "role": "Eight projectile records at $1318 up to $1518 exclusive.",
+      "notes": {
+        "80D15F": "Transfer each slot address to direct page.",
+        "80D160": "Use byte widths for the active test.",
+        "80D164": "Skip empty slots.",
+        "80D166": "Snapshot and dispatch.",
+        "80D16C": "A mode change diverts to the alternate tail.",
+        "80D171": "Add $40 bytes.",
+        "80D177": "Continue below the bound."
+      }
+    },
+    {
+      "at": "80D17C",
+      "count": 9,
+      "m": 8,
+      "x": 8,
+      "role": "Alternate projectile pass.",
+      "notes": {
+        "80D186": "Skip empty slots.",
+        "80D188": "Positive activity bypasses normal logic.",
+        "80D18A": "Negative activity enters dispatch beyond the snapshots."
+      }
+    },
+    {
+      "at": "80D18F",
+      "count": 12,
+      "m": 8,
+      "x": 8,
+      "role": "Alternate submission and advance.",
+      "notes": {
+        "80D191": "Skip when the prior marker is nonnegative.",
+        "80D193": "Submit without advancing phases.",
+        "80D19A": "Rejoin the ordinary loop when the mode clears.",
+        "80D19F": "Use the same stride."
+      }
+    },
+    {
+      "at": "80D1AA",
+      "count": 12,
+      "m": 8,
+      "x": 8,
+      "role": "Capture integer coordinates before the ID jump.",
+      "notes": {
+        "80D1AE": "Save X.",
+        "80D1B2": "Save Y.",
+        "80D1B4": "Alternate dispatch joins here.",
+        "80D1B8": "Clear bit seven of +$0E. A prior visible value of $81 remains nonzero.",
+        "80D1BA": "Read ID $16.",
+        "80D1BE": "Twice $16 is $2C, selecting $80:FA63."
+      }
+    },
+    {
+      "at": "80FB06",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Projectile $16 bridge.",
+      "notes": {
+        "80FB06": "Enter bank $04 with eight-bit A and indexes.",
+        "80FB0A": "Return to the walker."
+      }
+    },
+    {
+      "at": "00D221",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "The separate type-three actor table identifies the owner.",
+      "notes": {
+        "00D221": "Body ID $34 has byte offset $68.",
+        "00D225": "Select the word at $00:FBF6."
+      }
+    },
+    {
+      "at": "00FD5E",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Body $34 bridge.",
+      "notes": {
+        "00FD5E": "Enter the body and linked-part dispatcher."
+      }
+    },
+    {
+      "at": "04AB67",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "Owner parameter determines its role.",
+      "notes": {
+        "04AB69": "The two boss placements have subtype zero. Subtype one is a different linked actor.",
+        "04AB6B": "Index the program-bank word table."
+      }
+    },
+    {
+      "at": "04AC21",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Owner initialization.",
+      "notes": {
+        "04AC21": "Reset the global break flag."
+      }
+    },
+    {
+      "at": "04AEFA",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Owner attack states.",
+      "notes": {
+        "04AEFC": "Five words include the launch and completion wait."
+      }
+    },
+    {
+      "at": "04AF22",
+      "count": 10,
+      "m": 8,
+      "x": 8,
+      "role": "Begin the returnable attack when the current sequence is ready.",
+      "notes": {
+        "04AF24": "Keep waiting on a clear terminal bit.",
+        "04AF28": "Select the completion wait before allocating.",
+        "04AF30": "Request up to four projectile slots.",
+        "04AF33": "Hide the linked tail even if allocation was incomplete.",
+        "04AF38": "Select sequence $0C."
+      }
+    },
+    {
+      "at": "04AF3B",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Sequence wait.",
+      "notes": {
+        "04AF3B": "Continue the current pose while waiting."
+      }
+    },
+    {
+      "at": "04AF3E",
+      "count": 8,
+      "m": 8,
+      "x": 8,
+      "role": "The owner requires exact return completion.",
+      "notes": {
+        "04AF43": "Only $F0 advances.",
+        "04AF47": "Select the recovery state.",
+        "04AF49": "Restore the linked tail.",
+        "04AF4E": "Start sequence $0D."
+      }
+    },
+    {
+      "at": "04AF51",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Incomplete volley.",
+      "notes": {
+        "04AF51": "Continue updating the waiting pose."
+      }
+    },
+    {
+      "at": "04B42C",
+      "count": 9,
+      "m": 8,
+      "x": 8,
+      "role": "Hide the attached tail.",
+      "notes": {
+        "04B42E": "Load the body's link to its separate tail record.",
+        "04B435": "Set bit six in that record's +$2C.",
+        "04B43C": "Set the matching bit in body +$36."
+      }
+    },
+    {
+      "at": "04B43F",
+      "count": 9,
+      "m": 8,
+      "x": 8,
+      "role": "Undo the hide flags after exact completion.",
+      "notes": {
+        "04B448": "Clear bit six of linked +$2C.",
+        "04B44F": "Clear body +$36 bit six."
+      }
+    },
+    {
+      "at": "04B452",
+      "count": 19,
+      "m": 8,
+      "x": 8,
+      "role": "Allocate parts in descending role order.",
+      "notes": {
+        "04B454": "Start Y at three.",
+        "04B457": "First-free scan returns M8 and X16, preserving Y.",
+        "04B45B": "A failed request terminates the loop without undoing earlier successes.",
+        "04B45D": "Activate.",
+        "04B462": "Store projectile ID $16.",
+        "04B466": "Store raw role three, two, one or zero.",
+        "04B469": "Inherit the owner's runtime key and orientation.",
+        "04B46E": "Capture the body's direct page.",
+        "04B46F": "Save the body address in the projectile, distinct from the body's link to its attached tail.",
+        "04B472": "Copy integer coordinates with wide A and X.",
+        "04B478": "Decrement Y as a word.",
+        "04B479": "Continue through role zero.",
+        "04B47B": "Restore byte indices on both outcomes."
+      }
+    },
+    {
+      "at": "04B47E",
+      "count": 7,
+      "m": 8,
+      "x": 16,
+      "role": "Copy owner attributes at creation.",
+      "notes": {
+        "04B480": "Copy +$18.",
+        "04B485": "Retain the low six flag bits.",
+        "04B487": "Merge the owner's mask at +$33.",
+        "04B489": "Store the launch orientation."
+      }
+    },
+    {
+      "at": "08E2D4",
+      "count": 5,
+      "m": 16,
+      "x": 16,
+      "role": "Two word stores for the launch position.",
+      "notes": {
+        "08E2D6": "Store integer X without overwriting the fractional byte.",
+        "08E2DB": "Store integer Y."
+      }
+    },
+    {
+      "at": "00DB1C",
+      "count": 13,
+      "m": 8,
+      "x": 16,
+      "role": "Allocate the first empty projectile slot.",
+      "notes": {
+        "00DB21": "Require a zero first word.",
+        "00DB24": "Success returns the record address in X.",
+        "00DB28": "Add the stride.",
+        "00DB2C": "Eight slots before the exclusive upper bound.",
+        "00DB33": "Return one on failure."
+      }
+    },
+    {
+      "at": "00DAFF",
+      "count": 2,
+      "m": 16,
+      "x": 16,
+      "role": "Common successful allocation.",
+      "notes": {
+        "00DAFF": "Set Z and narrow A. Indexes remain wide."
+      }
+    },
+    {
+      "at": "04D00B",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Projectile lifecycle dispatch.",
+      "notes": {
+        "04D00D": "Four word offsets zero, two, four and six select setup, active, release or broken motion."
+      }
+    },
+    {
+      "at": "04D018",
+      "count": 50,
+      "m": 8,
+      "x": 8,
+      "role": "Initialize a part and sample the owner's health.",
+      "notes": {
+        "04D01A": "Arm active processing.",
+        "04D020": "Initial HP six.",
+        "04D022": "Every initializing part clears the shared departure and return byte.",
+        "04D025": "Reset readiness.",
+        "04D028": "Clear the shared delay.",
+        "04D02D": "Contact strength three.",
+        "04D02F": "Clear response selector.",
+        "04D033": "Set group $3F.",
+        "04D037": "Replace flag bits one through three.",
+        "04D041": "Compute signed and mirrored joint offsets.",
+        "04D04A": "Add the joint X adjustment to the copied X word.",
+        "04D052": "Apply the Y adjustment.",
+        "04D05B": "Role-indexed starting angles 0, 128, 256, 384 in a 512-unit turn.",
+        "04D063": "Install collision descriptor $06:E082.",
+        "04D067": "Clear the private low-health indicator.",
+        "04D06B": "Use the owner's record pointer.",
+        "04D070": "Strip the upper HP bit.",
+        "04D076": "At 16 HP or above, leave +$10 clear.",
+        "04D07A": "Set bit six below 16 HP.",
+        "04D07E": "Roles zero through two select $18, role three selects $19.",
+        "04D085": "Submit once before the first movement."
+      }
+    },
+    {
+      "at": "04D089",
+      "count": 6,
+      "m": 8,
+      "x": 8,
+      "role": "A break takes precedence over the normal phase.",
+      "notes": {
+        "04D08C": "Only a zero break flag continues normally.",
+        "04D090": "Choose broken state six.",
+        "04D092": "Reset the broken substate.",
+        "04D094": "The random kick starts on the next dispatch."
+      }
+    },
+    {
+      "at": "04D095",
+      "count": 5,
+      "m": 8,
+      "x": 8,
+      "role": "Normal update order.",
+      "notes": {
+        "04D097": "Dispatch the phase first.",
+        "04D09A": "Weapon interaction before player contact.",
+        "04D09E": "Check player contact.",
+        "04D0A2": "Finally compute submission for the next update."
+      }
+    },
+    {
+      "at": "04D0B2",
+      "count": 13,
+      "m": 8,
+      "x": 8,
+      "role": "First departure visit disables hits and checks previous visibility.",
+      "notes": {
+        "04D0B4": "Later visits preserve speed.",
+        "04D0B8": "Zero HP during outbound travel.",
+        "04D0BF": "Initial magnitude is $0400.",
+        "04D0C5": "Continue travel while the preceding marker is nonzero.",
+        "04D0C7": "Otherwise restore HP to one.",
+        "04D0CB": "Enter phase two without another movement."
+      }
+    },
+    {
+      "at": "04D0CE",
+      "count": 16,
+      "m": 8,
+      "x": 8,
+      "role": "Accelerating departure.",
+      "notes": {
+        "04D0CE": "Project the current polar velocity.",
+        "04D0D1": "Move before changing angle or speed.",
+        "04D0D9": "Add four and wrap with $01FF.",
+        "04D0E4": "Increase speed by $40.",
+        "04D0EC": "Cap at $0800.",
+        "04D0F3": "Tail-call the common tick."
+      }
+    },
+    {
+      "at": "04D0F6",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Re-entry, alignment and pursuit.",
+      "notes": {
+        "04D0F8": "Four substate words."
+      }
+    },
+    {
+      "at": "04D103",
+      "count": 12,
+      "m": 8,
+      "x": 8,
+      "role": "Register every role as outside before deciding who approaches.",
+      "notes": {
+        "04D107": "Set the departure bit.",
+        "04D10E": "Roles zero and one always approach.",
+        "04D112": "Role three always parks.",
+        "04D116": "Role two approaches only when the earlier HP sample set bit six.",
+        "04D11A": "Otherwise select phase $0A."
+      }
+    },
+    {
+      "at": "04D11D",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Eligible role.",
+      "notes": {
+        "04D11D": "Wait in substate two on the next pass."
+      }
+    },
+    {
+      "at": "04D11E",
+      "count": 27,
+      "m": 8,
+      "x": 8,
+      "role": "Set the initial approach coordinates after all four departure bits are present.",
+      "notes": {
+        "04D121": "Equality sets C here but this carry does not survive to the X addition.",
+        "04D123": "Require exactly $0F.",
+        "04D127": "Select alignment.",
+        "04D129": "Use a 16-bit accumulator.",
+        "04D12D": "The role is masked into 0 through 255.",
+        "04D130": "First ASL writes zero to C because bit 15 is clear.",
+        "04D131": "Second ASL also writes zero to C. For eligible roles the byte offsets are 0, 4 or 8.",
+        "04D132": "TAX changes N and Z only.",
+        "04D133": "Load the signed X displacement. LDA preserves the carry from the second shift.",
+        "04D136": "ADC adds player X without an extra pixel. This differs from the explicit plus one in MagnaCentipedeTailControl.",
+        "04D139": "Store the integer X word without altering its fraction.",
+        "04D13E": "Clear carry separately for Y.",
+        "04D142": "Store the corresponding player-relative Y.",
+        "04D145": "Divide the row offset by two for the angle words.",
+        "04D147": "Load angle 416, 160 or 96.",
+        "04D14F": "Reset magnitude to $0400.",
+        "04D153": "Project velocity without integrating on this visit."
+      }
+    },
+    {
+      "at": "04D156",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Incomplete departure mask.",
+      "notes": {
+        "04D156": "No movement until the mask matches."
+      }
+    },
+    {
+      "at": "04D157",
+      "count": 19,
+      "m": 8,
+      "x": 8,
+      "role": "Align by increasing the current heading.",
+      "notes": {
+        "04D157": "Apply the player's integer displacement first.",
+        "04D15A": "Compute the heading to the role target.",
+        "04D163": "Subtract the current angle.",
+        "04D16C": "The unsigned difference plus five must be below ten. This is a direct word comparison before masking, with accepted differences -5 through +4.",
+        "04D171": "Otherwise turn by four.",
+        "04D174": "Wrap the updated angle to nine bits.",
+        "04D17B": "Project.",
+        "04D17E": "Move.",
+        "04D182": "Tick."
+      }
+    },
+    {
+      "at": "04D185",
+      "count": 4,
+      "m": 16,
+      "x": 8,
+      "role": "Alignment accepted.",
+      "notes": {
+        "04D189": "Select pursuit without integrating on this visit."
+      }
+    },
+    {
+      "at": "04D18C",
+      "count": 23,
+      "m": 8,
+      "x": 8,
+      "role": "Seek the moving surround position.",
+      "notes": {
+        "04D18C": "Compensate for player movement.",
+        "04D18F": "Compute target distance.",
+        "04D192": "At least twelve continues pursuit.",
+        "04D194": "A smaller result recomputes signed differences.",
+        "04D19E": "Snap integer X to the role target.",
+        "04D1A6": "Snap Y.",
+        "04D1AF": "Select orbit angle by role.",
+        "04D1B7": "Set the orbit radius operand to $2000.",
+        "04D1BD": "Enter phase four."
+      }
+    },
+    {
+      "at": "04D1C0",
+      "count": 8,
+      "m": 8,
+      "x": 8,
+      "role": "Pursuit continuation.",
+      "notes": {
+        "04D1C0": "Recompute heading from signed deltas.",
+        "04D1C6": "Copy both result bytes to the angular field.",
+        "04D1CD": "Project the new heading.",
+        "04D1D0": "Move before ticking."
+      }
+    },
+    {
+      "at": "04D1D7",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Readiness and orbit phase.",
+      "notes": {
+        "04D1D9": "Dispatch arrival, synchronization or orbit."
+      }
+    },
+    {
+      "at": "04D1E2",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Announce arrival once.",
+      "notes": {
+        "04D1E4": "Select synchronization.",
+        "04D1E6": "Set the role bit in $1F54."
+      }
+    },
+    {
+      "at": "04D1E9",
+      "count": 23,
+      "m": 8,
+      "x": 8,
+      "role": "Require an exact readiness mask and share the delay.",
+      "notes": {
+        "04D1ED": "Default is three for roles zero and one.",
+        "04D1EF": "Low-health parts require seven.",
+        "04D1F4": "Keep compensating for player movement until equality.",
+        "04D1FD": "Copy any existing delay to this part.",
+        "04D1FF": "Reuse a nonzero value without resampling.",
+        "04D204": "The first eligible part uses the low six frame bits.",
+        "04D207": "Add sixty, giving 60 through 123.",
+        "04D20B": "Publish the delay.",
+        "04D213": "Initialize angular step eight.",
+        "04D217": "Compensate for player movement even on the transition.",
+        "04D21A": "Tick."
+      }
+    },
+    {
+      "at": "04D21D",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "Orbit countdown.",
+      "notes": {
+        "04D21D": "Decrement before deciding whether to project this visit.",
+        "04D21F": "Continue while positive.",
+        "04D223": "Zero enters phase six without another orbit step."
+      }
+    },
+    {
+      "at": "04D226",
+      "count": 7,
+      "m": 8,
+      "x": 8,
+      "role": "Continue orbit.",
+      "notes": {
+        "04D22A": "Issue the command on positive multiples of sixteen only.",
+        "04D232": "Position relative to player and update angular step.",
+        "04D235": "Tick."
+      }
+    },
+    {
+      "at": "04D238",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Snapshot, rush and hold.",
+      "notes": {
+        "04D23A": "Four words indexed by +$03."
+      }
+    },
+    {
+      "at": "04D245",
+      "count": 18,
+      "m": 8,
+      "x": 8,
+      "role": "Lock the player target for a thirty-visit wait.",
+      "notes": {
+        "04D24B": "Seed thirty.",
+        "04D252": "Copy integer player X.",
+        "04D257": "Copy integer Y.",
+        "04D25B": "Fall through into the first decrement in the same update.",
+        "04D261": "At zero select the rush.",
+        "04D265": "Seven steps.",
+        "04D267": "Compute velocity toward the saved point, not the current player.",
+        "04D26A": "Tick without advancing position."
+      }
+    },
+    {
+      "at": "04D26D",
+      "count": 10,
+      "m": 8,
+      "x": 8,
+      "role": "Rush for seven integrations.",
+      "notes": {
+        "04D26F": "Earlier steps go directly to motion.",
+        "04D273": "On the seventh step select hold.",
+        "04D27D": "Load thirty for the next state.",
+        "04D27F": "Integrate even on the transition visit."
+      }
+    },
+    {
+      "at": "04D286",
+      "count": 6,
+      "m": 8,
+      "x": 8,
+      "role": "Hold and recall.",
+      "notes": {
+        "04D288": "Until zero only tick.",
+        "04D28C": "Publish exactly $FF at the end of the hold.",
+        "04D291": "Enter phase eight."
+      }
+    },
+    {
+      "at": "04D294",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Hold continuation.",
+      "notes": {
+        "04D294": "Advance the sequence."
+      }
+    },
+    {
+      "at": "04D297",
+      "count": 22,
+      "m": 8,
+      "x": 8,
+      "role": "Return to the moving owner and test distance after movement.",
+      "notes": {
+        "04D299": "An attached role skips motion.",
+        "04D29B": "Compute a normalized velocity toward the current mirrored joint.",
+        "04D29E": "Integrate first.",
+        "04D2A2": "Recompute distance after integration.",
+        "04D2A5": "Results of at least twelve keep moving.",
+        "04D2A7": "Mark attached.",
+        "04D2B1": "Recompute the joint offsets for snapping.",
+        "04D2B4": "Read the original body pointer.",
+        "04D2BD": "Snap integer X.",
+        "04D2C6": "Snap Y.",
+        "04D2CA": "Clear this role's bit through the shared helper."
+      }
+    },
+    {
+      "at": "04D2CD",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Return movement continues.",
+      "notes": {
+        "04D2CD": "Tick while outside the attachment threshold."
+      }
+    },
+    {
+      "at": "04D2D0",
+      "count": 6,
+      "m": 8,
+      "x": 8,
+      "role": "Attached part waits for all returns.",
+      "notes": {
+        "04D2D5": "Require exact $F0, matching the owner check.",
+        "04D2D9": "Queue outer state four."
+      }
+    },
+    {
+      "at": "04D2DC",
+      "count": 5,
+      "m": 8,
+      "x": 8,
+      "role": "Standby roles wait for the full recall byte.",
+      "notes": {
+        "04D2E1": "Native comparison requires exactly $FF. The managed Returning property accepts all values at least $F0.",
+        "04D2E5": "Select the same return phase as an attacker."
+      }
+    },
+    {
+      "at": "04D2E8",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Remain in standby.",
+      "notes": {
+        "04D2E8": "No position update."
+      }
+    },
+    {
+      "at": "04D2E9",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Retire projectile.",
+      "notes": {
+        "04D2E9": "Tail-call slot release."
+      }
+    },
+    {
+      "at": "04D2ED",
+      "count": 6,
+      "m": 8,
+      "x": 8,
+      "role": "Broken handling is independent of the shared return masks.",
+      "notes": {
+        "04D2EF": "Two substate words select launch or fall.",
+        "04D2F5": "Sample the global low frame bit.",
+        "04D2F6": "Even ticks skip submission.",
+        "04D2F8": "Odd ticks run the camera check."
+      }
+    },
+    {
+      "at": "04D2FC",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Skip the broken submission.",
+      "notes": {
+        "04D2FC": "Return directly."
+      }
+    },
+    {
+      "at": "04D301",
+      "count": 14,
+      "m": 8,
+      "x": 8,
+      "role": "Broken launch.",
+      "notes": {
+        "04D303": "Select falling substate.",
+        "04D307": "Draw a value with the accumulator wide.",
+        "04D30B": "Keep the low ten bits.",
+        "04D30F": "Add minus 512, giving -512 through 511 subpixels.",
+        "04D312": "Store horizontal kick.",
+        "04D317": "Upward speed $0400.",
+        "04D31C": "Gravity $40 and no horizontal acceleration."
+      }
+    },
+    {
+      "at": "04D321",
+      "count": 6,
+      "m": 8,
+      "x": 8,
+      "role": "Broken continuation.",
+      "notes": {
+        "04D323": "A nonzero marker keeps falling.",
+        "04D327": "Otherwise queue release.",
+        "04D329": "Integrate even on the last visit.",
+        "04D32D": "Tick before the parity decision."
+      }
+    },
+    {
+      "at": "04D330",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Common sequence tick.",
+      "notes": {
+        "04D330": "Many phase handlers tail-jump here and return to the normal interaction pair."
+      }
+    },
+    {
+      "at": "04D335",
+      "count": 20,
+      "m": 8,
+      "x": 8,
+      "role": "Cx4 projection interface.",
+      "notes": {
+        "04D339": "Pass a nine-bit angle.",
+        "04D33E": "Pass speed or orbit radius.",
+        "04D346": "Clear both operand extension bytes.",
+        "04D34B": "Select operation $10.",
+        "04D34D": "Call the shared WRAM entry.",
+        "04D356": "Store the horizontal result.",
+        "04D35F": "Negate the Y result for upward-positive velocity.",
+        "04D361": "Restore M8."
+      }
+    },
+    {
+      "at": "04D364",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Common phase change.",
+      "notes": {
+        "04D364": "Store the new even phase.",
+        "04D366": "Reset its local substate."
+      }
+    },
+    {
+      "at": "04D369",
+      "count": 5,
+      "m": 8,
+      "x": 8,
+      "role": "Heading interface.",
+      "notes": {
+        "04D369": "Prepare signed player-relative deltas.",
+        "04D36E": "Select operation $1F.",
+        "04D370": "The caller reads the heading from $7F86."
+      }
+    },
+    {
+      "at": "04D375",
+      "count": 23,
+      "m": 8,
+      "x": 8,
+      "role": "Distance to a surround target.",
+      "notes": {
+        "04D375": "Begin with signed deltas.",
+        "04D383": "Replace negative X with its magnitude.",
+        "04D38F": "Do the same for Y.",
+        "04D39C": "Select operation $15.",
+        "04D3A7": "Compare the returned word to twelve.",
+        "04D3AA": "Return M8 preserving carry."
+      }
+    },
+    {
+      "at": "04D3AD",
+      "count": 29,
+      "m": 8,
+      "x": 8,
+      "role": "Moving target for roles zero, one and two.",
+      "notes": {
+        "04D3B4": "Use twice the role.",
+        "04D3B6": "Read the X byte and sign-extend it.",
+        "04D3C5": "Add player X.",
+        "04D3CB": "Store target minus part X.",
+        "04D3CE": "Read and sign-extend the adjacent Y byte.",
+        "04D3DD": "Add player Y.",
+        "04D3E3": "Store target minus part Y.",
+        "04D3E8": "Clear the high extension bytes passed to the shared service."
+      }
+    },
+    {
+      "at": "04D3EF",
+      "count": 15,
+      "m": 8,
+      "x": 8,
+      "role": "Keep the part aligned to a moving player.",
+      "notes": {
+        "04D3F5": "Subtract previous X from current X.",
+        "04D3FB": "Add that delta to integer part X.",
+        "04D401": "Compute the vertical player delta.",
+        "04D407": "Apply it to integer Y."
+      }
+    },
+    {
+      "at": "04D40C",
+      "count": 34,
+      "m": 8,
+      "x": 8,
+      "role": "Orbit placement and acceleration.",
+      "notes": {
+        "04D40C": "Project angle and radius.",
+        "04D411": "Sign-extend the high byte of horizontal velocity.",
+        "04D421": "Place at player X plus this integer offset.",
+        "04D423": "Sign-extend the high byte of vertical velocity.",
+        "04D430": "Negate it before adding player Y.",
+        "04D438": "Store integer Y.",
+        "04D43D": "Add the current angular step.",
+        "04D43F": "Wrap to 512 units.",
+        "04D447": "Check the two lowest frame bits.",
+        "04D44C": "Increase the step every fourth global tick.",
+        "04D455": "Cap at sixteen."
+      }
+    },
+    {
+      "at": "04D45A",
+      "count": 27,
+      "m": 8,
+      "x": 8,
+      "role": "Compute rush velocity from the fixed target.",
+      "notes": {
+        "04D461": "Difference to the saved X.",
+        "04D469": "Difference to the saved Y.",
+        "04D46F": "Magnitude $0400.",
+        "04D47F": "Select operation $0D.",
+        "04D48A": "Store the horizontal output.",
+        "04D493": "Negate the vertical output."
+      }
+    },
+    {
+      "at": "04D498",
+      "count": 6,
+      "m": 8,
+      "x": 8,
+      "role": "Build departure mask from role.",
+      "notes": {
+        "04D49D": "A role of zero uses bit zero without shifting.",
+        "04D49F": "Shift once per remaining role.",
+        "04D4A0": "Repeat until negative."
+      }
+    },
+    {
+      "at": "04D4A2",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Record departure.",
+      "notes": {
+        "04D4A2": "OR one role bit into $1F53."
+      }
+    },
+    {
+      "at": "04D4A6",
+      "count": 6,
+      "m": 8,
+      "x": 8,
+      "role": "Build the return mask.",
+      "notes": {
+        "04D4AB": "Stop after as many shifts as the role number.",
+        "04D4AD": "Shift a single bit."
+      }
+    },
+    {
+      "at": "04D4B0",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Record attachment.",
+      "notes": {
+        "04D4B0": "Clear exactly the returned role bit. The upper nibble remains set."
+      }
+    },
+    {
+      "at": "04D4B4",
+      "count": 6,
+      "m": 8,
+      "x": 8,
+      "role": "Build the readiness mask.",
+      "notes": {
+        "04D4B9": "The same shift loop selects this role.",
+        "04D4BB": "Shift the bit."
+      }
+    },
+    {
+      "at": "04D4BE",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Record arrival.",
+      "notes": {
+        "04D4BE": "OR into the separate $1F54 byte."
+      }
+    },
+    {
+      "at": "04D4C2",
+      "count": 33,
+      "m": 8,
+      "x": 8,
+      "role": "Return vector from the present owner position and mirrored offset.",
+      "notes": {
+        "04D4C4": "Compute the offsets with M16 and X16.",
+        "04D4C7": "Load the parent slot, with no new ID test here.",
+        "04D4D3": "Horizontal difference.",
+        "04D4E0": "Vertical difference.",
+        "04D4E6": "Magnitude $0400.",
+        "04D4F6": "Select operation $0D.",
+        "04D501": "Save horizontal speed.",
+        "04D50A": "Negate the vertical result."
+      }
+    },
+    {
+      "at": "04D50F",
+      "count": 25,
+      "m": 16,
+      "x": 8,
+      "role": "Signed joint offsets. Lookup also occurs with X16 on the return path. Indexing is identical for roles zero to three.",
+      "notes": {
+        "04D514": "Double the role.",
+        "04D516": "Read the first byte of the pair.",
+        "04D521": "Sign-extend negative values.",
+        "04D524": "The 16-bit BIT reads orientation from the high byte at +$11.",
+        "04D526": "Negate X only for bit six set.",
+        "04D52C": "Store X in absolute scratch.",
+        "04D52F": "Read the Y byte.",
+        "04D53A": "Sign-extend it.",
+        "04D53F": "Bit seven determines whether to negate Y.",
+        "04D545": "Store Y in the other scratch word."
+      }
+    },
+    {
+      "at": "04D549",
+      "count": 32,
+      "m": 8,
+      "x": 8,
+      "role": "Re-evaluate attachment distance after integration.",
+      "notes": {
+        "04D54B": "Recompute offsets.",
+        "04D54E": "Use the owner pointer again.",
+        "04D560": "Store absolute horizontal distance.",
+        "04D573": "Store absolute vertical distance.",
+        "04D580": "Select operation $15.",
+        "04D58B": "Carry set means the returned distance is at least twelve.",
+        "04D58E": "Normalize M8 without losing the comparison."
+      }
+    },
+    {
+      "at": "04AD06",
+      "count": 20,
+      "m": 8,
+      "x": 8,
+      "role": "An accepted tail-breaking hit can interrupt the volley.",
+      "notes": {
+        "04AD09": "Already broken bypasses this branch.",
+        "04AD10": "IDs $1B and $20 take the special response.",
+        "04AD20": "Seed the longer response timer.",
+        "04AD2C": "Without body bit six, skip this immediate signal.",
+        "04AD2E": "During a volley, increment $1F55 to divert active parts."
+      }
+    },
+    {
+      "at": "04AFBC",
+      "count": 10,
+      "m": 8,
+      "x": 8,
+      "role": "Break response outside an already hidden volley.",
+      "notes": {
+        "04AFBE": "Wait for the timer.",
+        "04AFC2": "A previously set bit six skips the debris request.",
+        "04AFC4": "Set the global break signal.",
+        "04AFCB": "Use the independent short-effect factory here."
+      }
+    },
+    {
+      "at": "04AFD3",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Break timer wait.",
+      "notes": {
+        "04AFD3": "Return unchanged."
+      }
+    },
+    {
+      "at": "04B4B1",
+      "count": 17,
+      "m": 8,
+      "x": 8,
+      "role": "Distinguish independent debris from the broken-projectile branch.",
+      "notes": {
+        "04B4B6": "Request a short record, unlike $04:B457.",
+        "04B4BA": "Failure ends the attempts.",
+        "04B4C1": "This ID is effect $2B, distinct from projectile $16.",
+        "04B4C4": "Select the parameter using Y.",
+        "04B4D6": "Descend through four attempts."
+      }
+    },
+    {
+      "at": "00D859",
+      "count": 18,
+      "m": 8,
+      "x": 8,
+      "role": "Previous visibility is produced by this camera check.",
+      "notes": {
+        "00D868": "The X interval is [-32,288) relative to camera left.",
+        "00D877": "Y is in [-16,240) relative to camera top.",
+        "00D87B": "Rejection clears +$0E."
+      }
+    },
+    {
+      "at": "00D87E",
+      "count": 3,
+      "m": 16,
+      "x": 8,
+      "role": "Accepted submission marker.",
+      "notes": {
+        "00D882": "Store $81. The normal projectile walker clears only its high bit on the following pass."
+      }
+    },
+    {
+      "at": "00DB67",
+      "count": 7,
+      "m": 8,
+      "x": 8,
+      "role": "Projectile slot release.",
+      "notes": {
+        "00DB69": "Clear activity and state.",
+        "00DB6B": "Clear phase and substate.",
+        "00DB6D": "Clear both marker and sequence status.",
+        "00DB6F": "Clear +$2C and +$2D. This release does not reset the two position fractions."
+      }
+    }
+  ],
+  "fields": [
+    {
+      "base": "Projectile $16 direct page, $40-byte slot",
+      "offset": "+$00",
+      "size": 1,
+      "meaning": "Activity flag, incremented on creation.",
+      "refs": [
+        "04B45D",
+        "80D162",
+        "00DB69"
+      ]
+    },
+    {
+      "base": "Projectile $16 direct page, $40-byte slot",
+      "offset": "+$01",
+      "size": 1,
+      "meaning": "Lifecycle byte offsets zero initialize, two active, four release and six broken.",
+      "refs": [
+        "04D00B",
+        "04D01A",
+        "04D090",
+        "04D2D9",
+        "04D327"
+      ]
+    },
+    {
+      "base": "Projectile $16 direct page, $40-byte slot",
+      "offset": "+$02",
+      "size": 1,
+      "meaning": "Active offsets zero departure, two approach, four orbit, six rush, eight return, ten standby. Reused as the broken dispatch offset.",
+      "refs": [
+        "04D095",
+        "04D364",
+        "04D092",
+        "04D2ED"
+      ]
+    },
+    {
+      "base": "Projectile $16 direct page, $40-byte slot",
+      "offset": "+$03",
+      "size": 1,
+      "meaning": "Inner state offset or one-time latch. Cleared by the phase change helper.",
+      "refs": [
+        "04D366",
+        "04D0F6",
+        "04D1D7",
+        "04D238",
+        "04D297"
+      ]
+    },
+    {
+      "base": "Projectile $16 direct page, $40-byte slot",
+      "offset": "+$05",
+      "size": 2,
+      "meaning": "Integer X. Approach stores player X plus the role's signed word with carry clear.",
+      "refs": [
+        "08E2D6",
+        "04D04A",
+        "04D139",
+        "04D2BD"
+      ]
+    },
+    {
+      "base": "Projectile $16 direct page, $40-byte slot",
+      "offset": "+$08",
+      "size": 2,
+      "meaning": "Integer Y. The fractional bytes at +$04 and +$07 are outside these stores.",
+      "refs": [
+        "08E2DB",
+        "04D052",
+        "04D142",
+        "04D2C6"
+      ]
+    },
+    {
+      "base": "Projectile $16 direct page, $40-byte slot",
+      "offset": "+$0A",
+      "size": 1,
+      "meaning": "Projectile-pool ID $16.",
+      "refs": [
+        "04B462",
+        "80D1BA"
+      ]
+    },
+    {
+      "base": "Projectile $16 direct page, $40-byte slot",
+      "offset": "+$0B",
+      "size": 1,
+      "meaning": "Raw role three down to zero. Indexes angle and offset data and determines the role bit.",
+      "refs": [
+        "04B466",
+        "04D054",
+        "04D10A",
+        "04D498"
+      ]
+    },
+    {
+      "base": "Projectile $16 direct page, $40-byte slot",
+      "offset": "+$0C",
+      "size": 2,
+      "meaning": "Boss direct-page address. Position and health reads do not use an object-generation check.",
+      "refs": [
+        "04B46F",
+        "04D06B",
+        "04D2B4",
+        "04D4C7",
+        "04D54E"
+      ]
+    },
+    {
+      "base": "Projectile $16 direct page, $40-byte slot",
+      "offset": "+$0E",
+      "size": 1,
+      "meaning": "Prior submission result used by outbound and broken states.",
+      "refs": [
+        "80D1B8",
+        "00D882",
+        "04D0C3",
+        "04D321"
+      ]
+    },
+    {
+      "base": "Projectile $16 direct page, $40-byte slot",
+      "offset": "+$10",
+      "size": 1,
+      "meaning": "Private bit six marks a boss below sixteen HP on this part's initialization.",
+      "refs": [
+        "04D067",
+        "04D07A",
+        "04D114",
+        "04D1EB"
+      ]
+    },
+    {
+      "base": "Projectile $16 direct page, $40-byte slot",
+      "offset": "+$11",
+      "size": 1,
+      "meaning": "Orientation bits six and seven independently negate X and Y joint offsets through a word BIT starting at +$10.",
+      "refs": [
+        "04B489",
+        "04D037",
+        "04D524",
+        "04D53D"
+      ]
+    },
+    {
+      "base": "Projectile $16 direct page, $40-byte slot",
+      "offset": "+$1A",
+      "size": 2,
+      "meaning": "Horizontal velocity in signed 8.8 units.",
+      "refs": [
+        "04D356",
+        "04D48A",
+        "04D501",
+        "04D312"
+      ]
+    },
+    {
+      "base": "Projectile $16 direct page, $40-byte slot",
+      "offset": "+$1C",
+      "size": 2,
+      "meaning": "Upward velocity, sign reversed from the Cx4 Y output.",
+      "refs": [
+        "04D35F",
+        "04D493",
+        "04D50A",
+        "04D317"
+      ]
+    },
+    {
+      "base": "Projectile $16 direct page, $40-byte slot",
+      "offset": "+$1E",
+      "size": 2,
+      "meaning": "Broken motion uses $0040, vertical acceleration one quarter pixel with zero horizontal acceleration.",
+      "refs": [
+        "04D31C"
+      ]
+    },
+    {
+      "base": "Projectile $16 direct page, $40-byte slot",
+      "offset": "+$20",
+      "size": 2,
+      "meaning": "Descriptor $06:E082, centered with horizontal and vertical extents two.",
+      "refs": [
+        "04D063"
+      ]
+    },
+    {
+      "base": "Projectile $16 direct page, $40-byte slot",
+      "offset": "+$26",
+      "size": 1,
+      "meaning": "Contact damage three.",
+      "refs": [
+        "04D02D"
+      ]
+    },
+    {
+      "base": "Projectile $16 direct page, $40-byte slot",
+      "offset": "+$27",
+      "size": 1,
+      "meaning": "Six initially, zero on departure, one upon leaving the preceding draw window.",
+      "refs": [
+        "04D020",
+        "04D0B8",
+        "04D0C7"
+      ]
+    },
+    {
+      "base": "Projectile $16 direct page, $40-byte slot",
+      "offset": "+$29",
+      "size": 2,
+      "meaning": "Player X captured before the thirty-visit wait.",
+      "refs": [
+        "04D252",
+        "04D45C"
+      ]
+    },
+    {
+      "base": "Projectile $16 direct page, $40-byte slot",
+      "offset": "+$2D",
+      "size": 2,
+      "meaning": "Player Y from the same snapshot.",
+      "refs": [
+        "04D257",
+        "04D464"
+      ]
+    },
+    {
+      "base": "Projectile $16 direct page, $40-byte slot",
+      "offset": "+$37",
+      "size": 1,
+      "meaning": "Private countdown reused for orbit delay, targeting, rush and hold.",
+      "refs": [
+        "04D1FD",
+        "04D21D",
+        "04D24B",
+        "04D265",
+        "04D27D"
+      ]
+    },
+    {
+      "base": "Projectile $16 direct page, $40-byte slot",
+      "offset": "+$38",
+      "size": 2,
+      "meaning": "Angle, 512 units per turn.",
+      "refs": [
+        "04D05E",
+        "04D0DF",
+        "04D14A",
+        "04D442"
+      ]
+    },
+    {
+      "base": "Projectile $16 direct page, $40-byte slot",
+      "offset": "+$3A",
+      "size": 2,
+      "meaning": "Projected magnitude. $0400 at launch and approach, up to $0800 outbound, $2000 in orbit.",
+      "refs": [
+        "04D0BF",
+        "04D0EF",
+        "04D14F",
+        "04D1B7"
+      ]
+    },
+    {
+      "base": "Projectile $16 direct page, $40-byte slot",
+      "offset": "+$3C",
+      "size": 2,
+      "meaning": "Orbit increment, starting at eight and increasing to sixteen.",
+      "refs": [
+        "04D213",
+        "04D43D",
+        "04D44C",
+        "04D455"
+      ]
+    },
+    {
+      "base": "Boss direct page",
+      "offset": "+$0C",
+      "size": 2,
+      "meaning": "Link from the boss to the attached tail. This differs from the projectile's pointer back to the body.",
+      "refs": [
+        "04B42E",
+        "04B441"
+      ]
+    },
+    {
+      "base": "Boss direct page",
+      "offset": "+$36",
+      "size": 1,
+      "meaning": "Bit six mirrors the attached-tail hide flag and changes the break response.",
+      "refs": [
+        "04B43C",
+        "04B44F",
+        "04AD2A"
+      ]
+    },
+    {
+      "base": "Shared low RAM",
+      "offset": "$1F53",
+      "size": 1,
+      "meaning": "Each part initializes this to zero. The full departure value is $0F. Recall writes $FF and returns clear the low bits until exactly $F0.",
+      "refs": [
+        "04D022",
+        "04D4A2",
+        "04D11E",
+        "04D28C",
+        "04D4B0",
+        "04AF3E"
+      ]
+    },
+    {
+      "base": "Shared low RAM",
+      "offset": "$1F54",
+      "size": 1,
+      "meaning": "Readiness bits must equal three or seven depending on the HP sample.",
+      "refs": [
+        "04D025",
+        "04D4BE",
+        "04D1F1"
+      ]
+    },
+    {
+      "base": "Shared low RAM",
+      "offset": "$1F55",
+      "size": 1,
+      "meaning": "Global break byte, separate from return completion.",
+      "refs": [
+        "04AC21",
+        "04AD2E",
+        "04AFC4",
+        "04D089"
+      ]
+    },
+    {
+      "base": "Shared low RAM",
+      "offset": "$1F56",
+      "size": 1,
+      "meaning": "First part through readiness stores a shared 60 to 123 frame delay.",
+      "refs": [
+        "04D028",
+        "04D1FA",
+        "04D20B"
+      ]
+    },
+    {
+      "base": "Shared low RAM",
+      "offset": "$09CC",
+      "size": 1,
+      "meaning": "Low frame bits determine the initial delay, orbit acceleration cadence and odd-frame broken submission.",
+      "refs": [
+        "04D201",
+        "04D444",
+        "04D2F2"
+      ]
+    },
+    {
+      "base": "Data bank $06",
+      "offset": "$E086",
+      "size": 8,
+      "meaning": "Signed joint pairs (2,-16), (7,-18), (11,-24), (13,-30) before mirroring.",
+      "refs": [
+        "04D516",
+        "04D52F"
+      ]
+    },
+    {
+      "base": "Data bank $06",
+      "offset": "$E08E",
+      "size": 4,
+      "meaning": "Sequence selectors $18, $18, $18 and $19.",
+      "refs": [
+        "04D07E"
+      ]
+    },
+    {
+      "base": "Data bank $06",
+      "offset": "$E092",
+      "size": 8,
+      "meaning": "Four angular words spaced by 128.",
+      "refs": [
+        "04D05B"
+      ]
+    },
+    {
+      "base": "Data bank $06",
+      "offset": "$E09A",
+      "size": 12,
+      "meaning": "Three four-byte approach rows (-256,0), (256,0) and (0,-256).",
+      "refs": [
+        "04D133",
+        "04D13B"
+      ]
+    },
+    {
+      "base": "Data bank $06",
+      "offset": "$E0A6",
+      "size": 6,
+      "meaning": "Three heading words 416, 160 and 96.",
+      "refs": [
+        "04D147"
+      ]
+    },
+    {
+      "base": "Data bank $06",
+      "offset": "$E0AC",
+      "size": 6,
+      "meaning": "Three signed byte pairs for target offsets (-32,0), (32,0) and (0,-32).",
+      "refs": [
+        "04D3B6",
+        "04D3CE"
+      ]
+    },
+    {
+      "base": "Data bank $06",
+      "offset": "$E0B2",
+      "size": 6,
+      "meaning": "Three orbit angles 256, zero and 384.",
+      "refs": [
+        "04D1AF"
+      ]
+    }
+  ],
+  "pointers": [
+    {
+      "at": "80FA63",
+      "width": 2,
+      "bank": "80",
+      "target": "80FB06",
+      "use": "80D1BE",
+      "meaning": "Projectile $16 at byte offset 2C hex, one word in the program bank."
+    },
+    {
+      "at": "00FBF6",
+      "width": 2,
+      "bank": "00",
+      "target": "00FD5E",
+      "use": "00D225",
+      "meaning": "Owner ID $34 at byte offset 68 hex, one word in the program bank."
+    },
+    {
+      "at": "04AB6E",
+      "width": 2,
+      "bank": "04",
+      "target": "04AB76",
+      "use": "04AB6B",
+      "meaning": "Body or attached tail at byte offset 00 hex, one word in the program bank."
+    },
+    {
+      "at": "04AB70",
+      "width": 2,
+      "bank": "04",
+      "target": "04B1FA",
+      "use": "04AB6B",
+      "meaning": "Body or attached tail at byte offset 02 hex, one word in the program bank."
+    },
+    {
+      "at": "04AEFF",
+      "width": 2,
+      "bank": "04",
+      "target": "04AF09",
+      "use": "04AEFC",
+      "meaning": "Boss volley at byte offset 00 hex, one word in the program bank."
+    },
+    {
+      "at": "04AF01",
+      "width": 2,
+      "bank": "04",
+      "target": "04AF12",
+      "use": "04AEFC",
+      "meaning": "Boss volley at byte offset 02 hex, one word in the program bank."
+    },
+    {
+      "at": "04AF03",
+      "width": 2,
+      "bank": "04",
+      "target": "04AF22",
+      "use": "04AEFC",
+      "meaning": "Boss volley at byte offset 04 hex, one word in the program bank."
+    },
+    {
+      "at": "04AF05",
+      "width": 2,
+      "bank": "04",
+      "target": "04AF3E",
+      "use": "04AEFC",
+      "meaning": "Boss volley at byte offset 06 hex, one word in the program bank."
+    },
+    {
+      "at": "04AF07",
+      "width": 2,
+      "bank": "04",
+      "target": "04AF54",
+      "use": "04AEFC",
+      "meaning": "Boss volley at byte offset 08 hex, one word in the program bank."
+    },
+    {
+      "at": "04D010",
+      "width": 2,
+      "bank": "04",
+      "target": "04D018",
+      "use": "04D00D",
+      "meaning": "Projectile lifecycle at byte offset 00 hex, one word in the program bank."
+    },
+    {
+      "at": "04D012",
+      "width": 2,
+      "bank": "04",
+      "target": "04D089",
+      "use": "04D00D",
+      "meaning": "Projectile lifecycle at byte offset 02 hex, one word in the program bank."
+    },
+    {
+      "at": "04D014",
+      "width": 2,
+      "bank": "04",
+      "target": "04D2E9",
+      "use": "04D00D",
+      "meaning": "Projectile lifecycle at byte offset 04 hex, one word in the program bank."
+    },
+    {
+      "at": "04D016",
+      "width": 2,
+      "bank": "04",
+      "target": "04D2ED",
+      "use": "04D00D",
+      "meaning": "Projectile lifecycle at byte offset 06 hex, one word in the program bank."
+    },
+    {
+      "at": "04D0A6",
+      "width": 2,
+      "bank": "04",
+      "target": "04D0B2",
+      "use": "04D097",
+      "meaning": "Active phase at byte offset 00 hex, one word in the program bank."
+    },
+    {
+      "at": "04D0A8",
+      "width": 2,
+      "bank": "04",
+      "target": "04D0F6",
+      "use": "04D097",
+      "meaning": "Active phase at byte offset 02 hex, one word in the program bank."
+    },
+    {
+      "at": "04D0AA",
+      "width": 2,
+      "bank": "04",
+      "target": "04D1D7",
+      "use": "04D097",
+      "meaning": "Active phase at byte offset 04 hex, one word in the program bank."
+    },
+    {
+      "at": "04D0AC",
+      "width": 2,
+      "bank": "04",
+      "target": "04D238",
+      "use": "04D097",
+      "meaning": "Active phase at byte offset 06 hex, one word in the program bank."
+    },
+    {
+      "at": "04D0AE",
+      "width": 2,
+      "bank": "04",
+      "target": "04D297",
+      "use": "04D097",
+      "meaning": "Active phase at byte offset 08 hex, one word in the program bank."
+    },
+    {
+      "at": "04D0B0",
+      "width": 2,
+      "bank": "04",
+      "target": "04D2DC",
+      "use": "04D097",
+      "meaning": "Active phase at byte offset 0A hex, one word in the program bank."
+    },
+    {
+      "at": "04D0FB",
+      "width": 2,
+      "bank": "04",
+      "target": "04D103",
+      "use": "04D0F8",
+      "meaning": "Re-entry at byte offset 00 hex, one word in the program bank."
+    },
+    {
+      "at": "04D0FD",
+      "width": 2,
+      "bank": "04",
+      "target": "04D11E",
+      "use": "04D0F8",
+      "meaning": "Re-entry at byte offset 02 hex, one word in the program bank."
+    },
+    {
+      "at": "04D0FF",
+      "width": 2,
+      "bank": "04",
+      "target": "04D157",
+      "use": "04D0F8",
+      "meaning": "Re-entry at byte offset 04 hex, one word in the program bank."
+    },
+    {
+      "at": "04D101",
+      "width": 2,
+      "bank": "04",
+      "target": "04D18C",
+      "use": "04D0F8",
+      "meaning": "Re-entry at byte offset 06 hex, one word in the program bank."
+    },
+    {
+      "at": "04D1DC",
+      "width": 2,
+      "bank": "04",
+      "target": "04D1E2",
+      "use": "04D1D9",
+      "meaning": "Surround at byte offset 00 hex, one word in the program bank."
+    },
+    {
+      "at": "04D1DE",
+      "width": 2,
+      "bank": "04",
+      "target": "04D1E9",
+      "use": "04D1D9",
+      "meaning": "Surround at byte offset 02 hex, one word in the program bank."
+    },
+    {
+      "at": "04D1E0",
+      "width": 2,
+      "bank": "04",
+      "target": "04D21D",
+      "use": "04D1D9",
+      "meaning": "Surround at byte offset 04 hex, one word in the program bank."
+    },
+    {
+      "at": "04D23D",
+      "width": 2,
+      "bank": "04",
+      "target": "04D245",
+      "use": "04D23A",
+      "meaning": "Attack at byte offset 00 hex, one word in the program bank."
+    },
+    {
+      "at": "04D23F",
+      "width": 2,
+      "bank": "04",
+      "target": "04D25B",
+      "use": "04D23A",
+      "meaning": "Attack at byte offset 02 hex, one word in the program bank."
+    },
+    {
+      "at": "04D241",
+      "width": 2,
+      "bank": "04",
+      "target": "04D26D",
+      "use": "04D23A",
+      "meaning": "Attack at byte offset 04 hex, one word in the program bank."
+    },
+    {
+      "at": "04D243",
+      "width": 2,
+      "bank": "04",
+      "target": "04D286",
+      "use": "04D23A",
+      "meaning": "Attack at byte offset 06 hex, one word in the program bank."
+    },
+    {
+      "at": "04D2FD",
+      "width": 2,
+      "bank": "04",
+      "target": "04D301",
+      "use": "04D2EF",
+      "meaning": "Broken part at byte offset 00 hex, one word in the program bank."
+    },
+    {
+      "at": "04D2FF",
+      "width": 2,
+      "bank": "04",
+      "target": "04D321",
+      "use": "04D2EF",
+      "meaning": "Broken part at byte offset 02 hex, one word in the program bank."
+    },
+    {
+      "at": "80D167",
+      "width": 2,
+      "bank": "80",
+      "target": "80D1AA",
+      "use": "80D166",
+      "meaning": "Normal dispatch."
+    },
+    {
+      "at": "80D18B",
+      "width": 2,
+      "bank": "80",
+      "target": "80D1B4",
+      "use": "80D18A",
+      "meaning": "Alternate dispatch."
+    },
+    {
+      "at": "80FB07",
+      "width": 3,
+      "bank": "04",
+      "target": "04D00B",
+      "use": "80FB06",
+      "meaning": "Assigned projectile bridge."
+    },
+    {
+      "at": "00FD5F",
+      "width": 3,
+      "bank": "04",
+      "target": "04AB67",
+      "use": "00FD5E",
+      "meaning": "Boss-family bridge."
+    },
+    {
+      "at": "04AF31",
+      "width": 2,
+      "bank": "04",
+      "target": "04B452",
+      "use": "04AF30",
+      "meaning": "Allocate the volley."
+    },
+    {
+      "at": "04AF34",
+      "width": 2,
+      "bank": "04",
+      "target": "04B42C",
+      "use": "04AF33",
+      "meaning": "Hide the attached tail."
+    },
+    {
+      "at": "04AF4A",
+      "width": 2,
+      "bank": "04",
+      "target": "04B43F",
+      "use": "04AF49",
+      "meaning": "Show the attached tail."
+    },
+    {
+      "at": "04B458",
+      "width": 3,
+      "bank": "00",
+      "target": "00DB1C",
+      "use": "04B457",
+      "meaning": "Scan eight projectile slots."
+    },
+    {
+      "at": "04B46A",
+      "width": 2,
+      "bank": "04",
+      "target": "04B47E",
+      "use": "04B469",
+      "meaning": "Inherit orientation."
+    },
+    {
+      "at": "04B473",
+      "width": 3,
+      "bank": "08",
+      "target": "08E2D4",
+      "use": "04B472",
+      "meaning": "Copy starting coordinates."
+    },
+    {
+      "at": "04D042",
+      "width": 2,
+      "bank": "04",
+      "target": "04D50F",
+      "use": "04D041",
+      "meaning": "Mirrored offsets."
+    },
+    {
+      "at": "04D086",
+      "width": 3,
+      "bank": "00",
+      "target": "00D859",
+      "use": "04D085",
+      "meaning": "Initial visibility."
+    },
+    {
+      "at": "04D09B",
+      "width": 3,
+      "bank": "08",
+      "target": "08D79A",
+      "use": "04D09A",
+      "meaning": "Incoming weapon pass."
+    },
+    {
+      "at": "04D09F",
+      "width": 3,
+      "bank": "08",
+      "target": "08D752",
+      "use": "04D09E",
+      "meaning": "Player contact."
+    },
+    {
+      "at": "04D0CF",
+      "width": 2,
+      "bank": "04",
+      "target": "04D335",
+      "use": "04D0CE",
+      "meaning": "Projection before departure."
+    },
+    {
+      "at": "04D108",
+      "width": 2,
+      "bank": "04",
+      "target": "04D498",
+      "use": "04D107",
+      "meaning": "Set outside bit."
+    },
+    {
+      "at": "04D154",
+      "width": 2,
+      "bank": "04",
+      "target": "04D335",
+      "use": "04D153",
+      "meaning": "First projection without movement."
+    },
+    {
+      "at": "04D158",
+      "width": 2,
+      "bank": "04",
+      "target": "04D3EF",
+      "use": "04D157",
+      "meaning": "Compensate for player movement."
+    },
+    {
+      "at": "04D15B",
+      "width": 2,
+      "bank": "04",
+      "target": "04D369",
+      "use": "04D15A",
+      "meaning": "Heading."
+    },
+    {
+      "at": "04D190",
+      "width": 2,
+      "bank": "04",
+      "target": "04D375",
+      "use": "04D18F",
+      "meaning": "Pre-movement surround threshold."
+    },
+    {
+      "at": "04D1E7",
+      "width": 2,
+      "bank": "04",
+      "target": "04D4B4",
+      "use": "04D1E6",
+      "meaning": "Set arrival bit."
+    },
+    {
+      "at": "04D233",
+      "width": 2,
+      "bank": "04",
+      "target": "04D40C",
+      "use": "04D232",
+      "meaning": "Place and accelerate the orbit."
+    },
+    {
+      "at": "04D268",
+      "width": 2,
+      "bank": "04",
+      "target": "04D45A",
+      "use": "04D267",
+      "meaning": "Compute rush vector."
+    },
+    {
+      "at": "04D29C",
+      "width": 2,
+      "bank": "04",
+      "target": "04D4C2",
+      "use": "04D29B",
+      "meaning": "Aim at the moving joint."
+    },
+    {
+      "at": "04D29F",
+      "width": 3,
+      "bank": "00",
+      "target": "00D9AF",
+      "use": "04D29E",
+      "meaning": "Integrate on return."
+    },
+    {
+      "at": "04D2A3",
+      "width": 2,
+      "bank": "04",
+      "target": "04D549",
+      "use": "04D2A2",
+      "meaning": "Post-movement return threshold."
+    },
+    {
+      "at": "04D2CB",
+      "width": 2,
+      "bank": "04",
+      "target": "04D4A6",
+      "use": "04D2CA",
+      "meaning": "Clear the role bit."
+    },
+    {
+      "at": "04D2EA",
+      "width": 3,
+      "bank": "00",
+      "target": "00DB67",
+      "use": "04D2E9",
+      "meaning": "Release the record."
+    },
+    {
+      "at": "04D308",
+      "width": 3,
+      "bank": "08",
+      "target": "08CB42",
+      "use": "04D307",
+      "meaning": "Draw broken-part velocity."
+    },
+    {
+      "at": "04D32A",
+      "width": 3,
+      "bank": "00",
+      "target": "00D919",
+      "use": "04D329",
+      "meaning": "Gravity integration."
+    },
+    {
+      "at": "04D34E",
+      "width": 3,
+      "bank": "7E",
+      "target": "7E2683",
+      "use": "04D34D",
+      "meaning": "Cx4 projection entry in WRAM."
+    },
+    {
+      "at": "04D371",
+      "width": 3,
+      "bank": "7E",
+      "target": "7E2683",
+      "use": "04D370",
+      "meaning": "Cx4 heading entry in WRAM."
+    },
+    {
+      "at": "04D39F",
+      "width": 3,
+      "bank": "7E",
+      "target": "7E2683",
+      "use": "04D39E",
+      "meaning": "Cx4 distance entry in WRAM."
+    },
+    {
+      "at": "04D482",
+      "width": 3,
+      "bank": "7E",
+      "target": "7E2683",
+      "use": "04D481",
+      "meaning": "Cx4 vector scaling for the rush."
+    },
+    {
+      "at": "04D4F9",
+      "width": 3,
+      "bank": "7E",
+      "target": "7E2683",
+      "use": "04D4F8",
+      "meaning": "Cx4 vector scaling for the return."
+    },
+    {
+      "at": "04D583",
+      "width": 3,
+      "bank": "7E",
+      "target": "7E2683",
+      "use": "04D582",
+      "meaning": "Cx4 attachment-distance request."
+    },
+    {
+      "at": "04AFCC",
+      "width": 2,
+      "bank": "04",
+      "target": "04B4B1",
+      "use": "04AFCB",
+      "meaning": "Separate debris allocation."
+    }
+  ],
+  "gaps": [
+    "The one-pixel difference follows from the flags in this revision and the managed expression. A trace at $04:D139 before any projection would test it directly. No managed code or tests were changed.",
+    "Exact Cx4 result rounding, encounter timing, pointer reuse and the reachability of slot exhaustion were not measured. The command calls and their operand and result locations are visible. The RAM service implementation is outside this listing.",
+    "The managed volley deliberately compensates for missing roles. No such mask substitution appears in this producer or these waits. A full pool can leave stale global bytes when no child initializes, so a permanent stall on every failed allocation cannot be inferred."
+  ]
+}

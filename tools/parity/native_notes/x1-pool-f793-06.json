@@ -1,0 +1,1943 @@
+{
+  "id": "x1-pool-f793-06",
+  "game": "X1",
+  "title": "Chill Penguin ice volley, projectile $06 and fragment allocation",
+  "summary": "Actor $02 at $85:9CE0 and $85:A12C (stage 8 index 91 and stage 10 index 25) produces this projectile dynamically. The $F793 pool has no direct placement family. The script's durations 11, 11, 11, 11, 5, 6 give attempt ticks 44, 99, 154 and 209 from setup tick zero. The fourth high marker enters recovery at 214 and the next action draw is at 334 if uninterrupted. A full pool consumes the attempt. The ordinary projectile pass precedes the actor pass, so the shot first checks its parent and draws on the next admitted visit. Motion begins one visit later. Nibbles 0 through 9 give straight travel. Higher nibbles give two arcs then slower horizontal travel. Break order is wall, body, negative weapon response and active sculpture. Owner loss skips the burst. Each successfully allocated fragment consumes two full-accumulator draws.",
+  "sources": [
+    "docs/parity/native-dispatch/x1.md",
+    "docs/parity/native-code/x1/x1-chill-penguin.md",
+    "docs/parity/native-code/x1/x1-service-849b03.md",
+    "docs/parity/penguin-fight/README.md",
+    "XSharp/Engine/Entities/Enemies/Bosses/ChillPenguin/ChillPenguin.cs",
+    "XSharp/Engine/Entities/Enemies/Bosses/ChillPenguin/PenguinIce.cs",
+    "XSharp/Engine/Entities/Enemies/Bosses/ChillPenguin/PenguinIceExplosionEffect.cs",
+    "XSharp.Tests/ChillPenguinAttackTests.cs"
+  ],
+  "blocks": [
+    {
+      "at": "80D4A3",
+      "count": 14,
+      "m": 8,
+      "x": 8,
+      "role": "Ordinary projectile visit.",
+      "notes": {
+        "80D4A5": "Start at $1428.",
+        "80D4A8": "Set D to the current record.",
+        "80D4A9": "Force byte registers for the next visit.",
+        "80D4AD": "Nonzero activity requests a controller update.",
+        "80D4AF": "Snapshot coordinates before dispatch.",
+        "80D4B5": "Advance $40 bytes.",
+        "80D4B8": "Stop at $1628 exclusive after eight records."
+      }
+    },
+    {
+      "at": "80D4C0",
+      "count": 9,
+      "m": 8,
+      "x": 8,
+      "role": "Restricted visit begins earlier in memory.",
+      "notes": {
+        "80D4C2": "Start at $1228, including the preceding weapon records.",
+        "80D4CA": "Skip zero activity.",
+        "80D4CC": "Positive headers such as a freshly allocated ice shot bypass the controller.",
+        "80D4CE": "A negative header dispatches without the coordinate snapshot.",
+        "80D4D1": "Continue to the stride."
+      }
+    },
+    {
+      "at": "80D4D3",
+      "count": 10,
+      "m": 8,
+      "x": 8,
+      "role": "Optional presentation and restricted stride.",
+      "notes": {
+        "80D4D5": "Skip presentation unless status is negative.",
+        "80D4D7": "Use the shared visibility and presentation routine.",
+        "80D4DE": "Advance one record.",
+        "80D4E1": "Stop at the same upper bound."
+      }
+    },
+    {
+      "at": "80D4E9",
+      "count": 12,
+      "m": 8,
+      "x": 8,
+      "role": "Save coordinates and dispatch by local projectile ID.",
+      "notes": {
+        "80D4ED": "Save integer X.",
+        "80D4F1": "Save integer Y.",
+        "80D4F7": "Clear the high status bit only.",
+        "80D4F9": "Fetch the local ID.",
+        "80D4FB": "Double as a byte.",
+        "80D4FD": "Jump through bank $80 words starting at $F793."
+      }
+    },
+    {
+      "at": "80F812",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Projectile $06 bridge.",
+      "notes": {
+        "80F812": "Enter the linked Penguin ice shot in bank $81.",
+        "80F816": "Return to the visitor."
+      }
+    },
+    {
+      "at": "81BB77",
+      "count": 5,
+      "m": 8,
+      "x": 8,
+      "role": "Parent health guard precedes every action.",
+      "notes": {
+        "81BB79": "Read +$27 through the stored parent word.",
+        "81BB7B": "Ignore the high marker bit.",
+        "81BB7D": "A nonzero amount admits the update.",
+        "81BB7F": "A zero amount releases silently before initialization, movement or random draws."
+      }
+    },
+    {
+      "at": "81BB83",
+      "count": 9,
+      "m": 8,
+      "x": 8,
+      "role": "State call and shared break path.",
+      "notes": {
+        "81BB83": "State is already a byte displacement.",
+        "81BB85": "Call one of four word entries.",
+        "81BB8A": "Test the two horizontal terrain flags first.",
+        "81BB8C": "Neither set proceeds to contact.",
+        "81BB90": "Issue the break request to the driver.",
+        "81BB94": "Attempt four fragments from the smaller pool.",
+        "81BB97": "Always retire the original shot."
+      }
+    },
+    {
+      "at": "81BB9B",
+      "count": 7,
+      "m": 8,
+      "x": 8,
+      "role": "Body contact, then player-weapon contact, then the sculpture scan.",
+      "notes": {
+        "81BB9B": "Check body or Ride Armor contact using previous status.",
+        "81BB9F": "Any nonzero body result breaks the shot.",
+        "81BBA1": "Check player weapons using the shot's response row zero.",
+        "81BBA5": "Zero continues to the sculpture scan.",
+        "81BBA7": "Negative breaks. A positive result also continues to the scan.",
+        "81BBA9": "Use word indexes to address projectile records.",
+        "81BBAB": "Begin at the first hostile slot."
+      }
+    },
+    {
+      "at": "81BBAE",
+      "count": 11,
+      "m": 8,
+      "x": 16,
+      "role": "Scan all active sculpture candidates without a parent equality check.",
+      "notes": {
+        "81BBB1": "Skip inactive records.",
+        "81BBB6": "Require local ID $1A.",
+        "81BBBD": "Zero subtype is excluded.",
+        "81BBBF": "Compare the two boxes after the current action, including the initialization visit.",
+        "81BBC3": "Carry clear advances to the next slot.",
+        "81BBC5": "Restore byte indexes before the break path.",
+        "81BBC7": "A hit breaks only the ice shot here."
+      }
+    },
+    {
+      "at": "81BBC9",
+      "count": 9,
+      "m": 8,
+      "x": 16,
+      "role": "Continue the scan or publish the surviving shot.",
+      "notes": {
+        "81BBCD": "Step by $40.",
+        "81BBD1": "Restore byte A but keep word X.",
+        "81BBD3": "Compare X against the exclusive end $1628.",
+        "81BBD6": "Continue until all eight records have been considered.",
+        "81BBD8": "No break condition. Tail-call shared visibility, with no local release on a failed clip."
+      }
+    },
+    {
+      "at": "81BBE4",
+      "count": 38,
+      "m": 8,
+      "x": 8,
+      "role": "First visit selects one of two motion paths without moving.",
+      "notes": {
+        "81BBE8": "Copy the shared resource byte.",
+        "81BBF0": "Merge shared flags and bit zero into the inherited facing.",
+        "81BBF4": "Set group $67.",
+        "81BBF6": "Clear old terrain flags.",
+        "81BBFA": "Set HP to three.",
+        "81BBFC": "Select response row zero.",
+        "81BC00": "Set contact damage to two.",
+        "81BC02": "Clear the weapon-scan gate.",
+        "81BC06": "Set the terrain option to $FF.",
+        "81BC0A": "Set the presentation offset to two.",
+        "81BC0F": "Carry receives facing bit six.",
+        "81BC15": "Facing set keeps +$0400, clear selects -$0400.",
+        "81BC1A": "Initial speed is four pixels per visit.",
+        "81BC1F": "Set the short collision descriptor pointer.",
+        "81BC25": "Start script $0A.",
+        "81BC29": "Draw once on the first admitted update.",
+        "81BC31": "Nibbles ten through fifteen choose the bouncing path.",
+        "81BC35": "Other nibbles choose state six for horizontal motion."
+      }
+    },
+    {
+      "at": "81BC38",
+      "count": 14,
+      "m": 8,
+      "x": 8,
+      "role": "Bouncing setup retains the direction and halves the horizontal speed.",
+      "notes": {
+        "81BC3D": "Set upward speed to 545/256.",
+        "81BC42": "Read the previous high velocity byte with byte X.",
+        "81BC44": "A nonnegative speed selects +512/256.",
+        "81BC49": "Store the signed horizontal speed.",
+        "81BC4F": "Set gravity to 64/256 per update.",
+        "81BC53": "Start state two for the first arc."
+      }
+    },
+    {
+      "at": "81BC56",
+      "count": 12,
+      "m": 8,
+      "x": 8,
+      "role": "States two and four share the ballistic step.",
+      "notes": {
+        "81BC56": "Subtract gravity from upward speed before integrating both axes.",
+        "81BC5A": "Resolve terrain after motion.",
+        "81BC60": "Test bit two for landing.",
+        "81BC62": "No floor flag leaves state unchanged.",
+        "81BC66": "Two increments advance two to four or four to six.",
+        "81BC6D": "Both landings write 395/256 upward. State six never integrates that word."
+      }
+    },
+    {
+      "at": "81BC72",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Initial straight shot and post-bounce travel.",
+      "notes": {
+        "81BC72": "Integrate horizontal speed alone. The second landing leaves horizontal speed at two pixels per update.",
+        "81BC76": "Resolve terrain before returning to the common break tests."
+      }
+    },
+    {
+      "at": "8283A3",
+      "count": 7,
+      "m": 8,
+      "x": 8,
+      "role": "Return a projectile record to the pool.",
+      "notes": {
+        "8283A5": "Clear activity and state together.",
+        "8283A7": "Clear the next state pair.",
+        "8283A9": "Clear status and marker.",
+        "8283AB": "Clear the word at $2C. The parent word and fractional positions are untouched."
+      }
+    },
+    {
+      "at": "80D24D",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "Choose the projectile visitor before the actor pass.",
+      "notes": {
+        "80D24D": "Read $1F14 as a byte.",
+        "80D250": "Zero selects ordinary projectile processing.",
+        "80D252": "Use the restricted pass.",
+        "80D255": "Continue past the ordinary visitor."
+      }
+    },
+    {
+      "at": "80D257",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Ordinary projectile sweep.",
+      "notes": {
+        "80D257": "Visit existing hostile projectiles before the boss can create another."
+      }
+    },
+    {
+      "at": "80D267",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "Select the later actor visit.",
+      "notes": {
+        "80D267": "Read $1F15.",
+        "80D26A": "Zero selects the ordinary actor visitor.",
+        "80D26C": "Use the alternate actor visitor.",
+        "80D26F": "Continue after the normal actor pass."
+      }
+    },
+    {
+      "at": "80D271",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Ordinary actor visit.",
+      "notes": {
+        "80D271": "The shooter runs after the earlier projectile sweep."
+      }
+    },
+    {
+      "at": "80D556",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "Parent actor selector.",
+      "notes": {
+        "80D556": "Fetch actor ID $02 for Penguin.",
+        "80D558": "Double the byte.",
+        "80D55A": "Dispatch by an independent bank $80 word."
+      }
+    },
+    {
+      "at": "80F9D1",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Parent actor bridge.",
+      "notes": {
+        "80F9D1": "Enter Penguin's primary dispatcher.",
+        "80F9D5": "Resume the actor visitor."
+      }
+    },
+    {
+      "at": "81B50C",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Penguin primary state.",
+      "notes": {
+        "81B50C": "Fetch an even state offset.",
+        "81B50E": "Offset four selects combat."
+      }
+    },
+    {
+      "at": "81B62C",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Penguin combat action.",
+      "notes": {
+        "81B62C": "Action zero is the ice volley.",
+        "81B62E": "Call the action using its byte displacement."
+      }
+    },
+    {
+      "at": "81B6F5",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Ice action phases.",
+      "notes": {
+        "81B6F5": "Read the current substep.",
+        "81B6F7": "Select setup, emission or recovery without rescaling."
+      }
+    },
+    {
+      "at": "81B700",
+      "count": 10,
+      "m": 8,
+      "x": 8,
+      "role": "Volley setup, local tick zero.",
+      "notes": {
+        "81B702": "Select the emission substep.",
+        "81B706": "Load control script one.",
+        "81B70C": "Set four attempts for this volley.",
+        "81B70E": "Face the player.",
+        "81B714": "Enable ordinary recoil."
+      }
+    },
+    {
+      "at": "81B717",
+      "count": 9,
+      "m": 8,
+      "x": 8,
+      "role": "Consume a new script marker before requesting a projectile.",
+      "notes": {
+        "81B717": "Decrement the script timer and advance on zero.",
+        "81B71D": "An unchanged frame skips allocation.",
+        "81B721": "Acknowledge the new frame once.",
+        "81B727": "The low seven marker bits must be nonzero.",
+        "81B729": "Request a hostile projectile. This call returns M8/X16."
+      }
+    },
+    {
+      "at": "81B72D",
+      "count": 22,
+      "m": 8,
+      "x": 16,
+      "role": "Initialize the child in the first free record.",
+      "notes": {
+        "81B72D": "Shortage skips child writes but still consumes an attempt.",
+        "81B72F": "Increment the free activity byte to one.",
+        "81B734": "Set projectile ID six.",
+        "81B73B": "Pass only facing bit six.",
+        "81B73F": "Move bit six into carry.",
+        "81B745": "A set bit selects +26, clear selects -26.",
+        "81B74D": "Store child integer X without resetting the fraction.",
+        "81B756": "Store child integer Y two pixels above the parent.",
+        "81B759": "Read the current direct page, the parent itself.",
+        "81B75A": "Link the child back to Penguin."
+      }
+    },
+    {
+      "at": "81B75D",
+      "count": 2,
+      "m": 16,
+      "x": 16,
+      "role": "Merge success and failure at the width reset.",
+      "notes": {
+        "81B75D": "Success arrives with word A and failure with byte A. Both leave M8/X8.",
+        "81B75F": "Consume one attempt on either outcome."
+      }
+    },
+    {
+      "at": "81B761",
+      "count": 12,
+      "m": 8,
+      "x": 8,
+      "role": "End marker and recovery handoff.",
+      "notes": {
+        "81B763": "A nonnegative marker simply returns.",
+        "81B765": "Reface on each visit with the high marker active.",
+        "81B76B": "Keep firing while any attempts remain.",
+        "81B76F": "After the fourth request enter substep four.",
+        "81B773": "Reset to script zero.",
+        "81B779": "Seed 120 for the next visit."
+      }
+    },
+    {
+      "at": "81B77C",
+      "count": 6,
+      "m": 8,
+      "x": 8,
+      "role": "Recovery countdown.",
+      "notes": {
+        "81B77C": "Tick the idle script.",
+        "81B780": "Face the player before the final action draw.",
+        "81B784": "Count down once per recovery visit.",
+        "81B786": "Return unless the decrement reached zero.",
+        "81B788": "Select the next attack."
+      }
+    },
+    {
+      "at": "828358",
+      "count": 13,
+      "m": 8,
+      "x": 8,
+      "role": "First available hostile slot.",
+      "notes": {
+        "828358": "Force both registers to word widths.",
+        "82835A": "Scan from $1428.",
+        "82835D": "Require the full activity and state word to be zero.",
+        "828360": "Use the shared success exit.",
+        "828364": "Advance one $40-byte record.",
+        "828368": "Stop before $1628.",
+        "82836F": "Return one with Z clear and word X on exhaustion."
+      }
+    },
+    {
+      "at": "82833B",
+      "count": 2,
+      "m": 16,
+      "x": 16,
+      "role": "Shared successful allocation exit.",
+      "notes": {
+        "82833B": "Force M8 and Z set while preserving X16 and the candidate address."
+      }
+    },
+    {
+      "at": "848EEA",
+      "count": 13,
+      "m": 8,
+      "x": 8,
+      "role": "Script timing on the emission path.",
+      "notes": {
+        "848EEA": "Save caller flags.",
+        "848EEE": "Decrement the duration byte before testing.",
+        "848EF0": "Nonzero retains the current marker.",
+        "848EF5": "Select bank $AF.",
+        "848EFA": "Advance by three bytes per control entry.",
+        "848EFF": "A nonnegative marker reads the next entry directly."
+      }
+    },
+    {
+      "at": "848F01",
+      "count": 3,
+      "m": 16,
+      "x": 8,
+      "role": "Loop from the control word after a terminal entry.",
+      "notes": {
+        "848F01": "Store the address after the three-byte entry.",
+        "848F03": "Add the relative loop displacement at that address.",
+        "848F05": "Reload duration and marker at the resulting address."
+      }
+    },
+    {
+      "at": "848F07",
+      "count": 38,
+      "m": 8,
+      "x": 8,
+      "role": "Script selection and shared control-entry load.",
+      "notes": {
+        "848F0B": "Save the selector.",
+        "848F10": "Isolate group $67.",
+        "848F18": "Multiply the group by three.",
+        "848F1C": "Read the base address from a three-byte directory.",
+        "848F24": "Fetch its bank.",
+        "848F32": "Double the low selector byte.",
+        "848F34": "Read a word displacement from the selected base.",
+        "848F36": "Form the absolute script pointer.",
+        "848F3E": "Load the duration.",
+        "848F44": "Publish the marker byte.",
+        "848F4D": "Assert the new-frame flag.",
+        "848F50": "Restore the caller mode."
+      }
+    },
+    {
+      "at": "848F51",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Return to the setup or emission phase.",
+      "notes": {
+        "848F51": "Both local callers resume with byte registers."
+      }
+    },
+    {
+      "at": "81BF8F",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Set up a descending four-piece burst.",
+      "notes": {
+        "81BF91": "Store four in shared low-memory scratch.",
+        "81BF94": "Find an available $20-byte effect slot before consuming randomness."
+      }
+    },
+    {
+      "at": "81BF98",
+      "count": 56,
+      "m": 8,
+      "x": 16,
+      "role": "Populate successful fragments before requesting another.",
+      "notes": {
+        "81BF98": "A full pool ends the burst immediately.",
+        "81BF9A": "Mark the free record active.",
+        "81BF9F": "Use ID eight in the small-effect pool.",
+        "81BFA5": "Assign subtypes four through one.",
+        "81BFA9": "Select offset sign from bit zero of subtype minus one.",
+        "81BFB7": "Alternate between +8 and -8 pixels.",
+        "81BFBC": "Copy Penguin's address rather than the dying projectile address.",
+        "81BFC4": "Select vertical sign from bit one of subtype minus one.",
+        "81BFD0": "Use Y plus four for subtypes four and three, minus four for two and one.",
+        "81BFD3": "Draw a full accumulator for horizontal speed.",
+        "81BFDB": "Magnitude ranges from 128 to 639 in 8.8 units.",
+        "81BFE5": "Even subtypes keep the positive magnitude.",
+        "81BFEB": "Store signed horizontal speed.",
+        "81BFEE": "Draw the next full accumulator for upward speed.",
+        "81BFF2": "Keep the low ten bits provisionally.",
+        "81BFFD": "The lower pair keeps ten bits.",
+        "81BFFF": "The upper pair keeps nine bits.",
+        "81C002": "Store the nonnegative upward speed.",
+        "81C007": "Count only successful allocations.",
+        "81C00A": "Continue until the fourth success or first failure.",
+        "81C00C": "Restore byte registers on either exit."
+      }
+    },
+    {
+      "at": "8282D3",
+      "count": 13,
+      "m": 8,
+      "x": 8,
+      "role": "Allocate a fragment from a distinct 31-record pool.",
+      "notes": {
+        "8282D5": "Start at $1928.",
+        "8282D8": "Test the entire header word.",
+        "8282DB": "A zero header returns through $82:833B.",
+        "8282DF": "Step by $20 bytes.",
+        "8282E3": "Stop at the exclusive end $1D08.",
+        "8282EA": "Exhaustion returns one and leaves word X."
+      }
+    },
+    {
+      "at": "849086",
+      "count": 13,
+      "m": 16,
+      "x": 16,
+      "role": "RNG as entered by the fragment emitter.",
+      "notes": {
+        "849086": "Save the caller mode, word A here and byte A for the trajectory draw.",
+        "849089": "Fetch the word seed.",
+        "84908E": "Add the original to its double modulo 65536.",
+        "849091": "The product low byte becomes the accumulator high byte.",
+        "849094": "Store the product high byte as the new seed high byte.",
+        "849098": "Add the prior seed low byte modulo 256.",
+        "84909B": "Store the new seed low byte. It is also the low return byte.",
+        "84909E": "Restore the caller's original widths."
+      }
+    },
+    {
+      "at": "84909F",
+      "count": 1,
+      "m": 16,
+      "x": 16,
+      "role": "Return on the fragment path.",
+      "notes": {
+        "84909F": "The trajectory caller instead resumes with byte A and byte indexes."
+      }
+    },
+    {
+      "at": "80F47F",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Destination for a successful burst entry.",
+      "notes": {
+        "80F47F": "Small-effect ID eight reaches the Penguin effect dispatcher.",
+        "80F483": "Return to the small-effect visitor."
+      }
+    },
+    {
+      "at": "81BE11",
+      "count": 5,
+      "m": 8,
+      "x": 8,
+      "role": "Fragment owner check.",
+      "notes": {
+        "81BE13": "Follow the inherited link to Penguin.",
+        "81BE17": "Continue only while a masked parent HP bit remains.",
+        "81BE19": "Retire silently on parent loss."
+      }
+    },
+    {
+      "at": "81BE1D",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Dispatch the effect.",
+      "notes": {
+        "81BE1D": "Read the effect state byte.",
+        "81BE1F": "State zero initializes the selected subtype."
+      }
+    },
+    {
+      "at": "81BE28",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "Separate nonzero fragments from the other subtype.",
+      "notes": {
+        "81BE2C": "Set initial flags.",
+        "81BE30": "Any emitted subtype one through four takes the fragment branch."
+      }
+    },
+    {
+      "at": "81BE71",
+      "count": 14,
+      "m": 8,
+      "x": 8,
+      "role": "Fragment initialization.",
+      "notes": {
+        "81BE75": "Inherit the shared resource byte.",
+        "81BE7F": "Select effect state four.",
+        "81BE83": "Select group $67.",
+        "81BE87": "Start the fragment script.",
+        "81BE8D": "Gravity is $40.",
+        "81BE8F": "Publish the effect without an immediate movement call."
+      }
+    },
+    {
+      "at": "80D36B",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "Ordinary small-effect table dispatch.",
+      "notes": {
+        "80D36B": "Fetch the small-effect ID.",
+        "80D36D": "Double the byte.",
+        "80D36F": "Select the small-effect bridge using the separate table at $F3CF."
+      }
+    },
+    {
+      "at": "8281E8",
+      "count": 10,
+      "m": 8,
+      "x": 8,
+      "role": "Gravity precedes displacement.",
+      "notes": {
+        "8281E8": "Save caller flags.",
+        "8281EE": "Zero-extend gravity.",
+        "8281F1": "Compute gravity minus upward speed.",
+        "8281F7": "Store its two's complement, upward speed minus gravity.",
+        "8281F9": "Integrate both signed speeds."
+      }
+    },
+    {
+      "at": "82820B",
+      "count": 25,
+      "m": 16,
+      "x": 8,
+      "role": "Integrate 8.8 speeds into 16.8 coordinates.",
+      "notes": {
+        "82820B": "Clear carry and force word A.",
+        "82820F": "Add horizontal speed to the fraction and low integer byte.",
+        "828217": "Preserve carry while testing the sign.",
+        "82821C": "Add carry and sign extension to the high integer byte.",
+        "828225": "Subtract upward speed from the vertical fraction and low integer byte.",
+        "82822E": "Test the vertical sign.",
+        "828237": "Apply sign extension and borrow to high Y.",
+        "82823C": "Restore caller flags."
+      }
+    },
+    {
+      "at": "82823D",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Finish ballistic movement.",
+      "notes": {
+        "82823D": "Resume terrain processing."
+      }
+    },
+    {
+      "at": "82823E",
+      "count": 12,
+      "m": 8,
+      "x": 8,
+      "role": "Horizontal-only movement for state six.",
+      "notes": {
+        "828243": "Add the signed horizontal word.",
+        "82824B": "Negative speed selects the other sign extension.",
+        "82824F": "Include carry in the high byte.",
+        "828253": "Restore caller flags."
+      }
+    },
+    {
+      "at": "828254",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Return for nonnegative velocity.",
+      "notes": {
+        "828254": "Resume the horizontal state."
+      }
+    },
+    {
+      "at": "828255",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "Negative horizontal velocity.",
+      "notes": {
+        "828257": "Extend the sign and carry into the high byte.",
+        "82825B": "Restore caller flags."
+      }
+    },
+    {
+      "at": "82825C",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Return for negative velocity.",
+      "notes": {
+        "82825C": "Resume the horizontal state."
+      }
+    },
+    {
+      "at": "8491BE",
+      "count": 17,
+      "m": 8,
+      "x": 8,
+      "role": "Shared terrain wrapper.",
+      "notes": {
+        "8491C4": "Zero descriptor skips both resolutions.",
+        "8491CB": "Use D zero and index the caller via X.",
+        "8491D3": "Clear the low collision byte, retaining its neighbor.",
+        "8491D5": "Resolve horizontal displacement.",
+        "8491D8": "Resolve vertical contact using position and velocity.",
+        "8491DB": "Restore the shot direct page.",
+        "8491DC": "Restore caller widths."
+      }
+    },
+    {
+      "at": "8491DD",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Return from terrain resolution.",
+      "notes": {
+        "8491DD": "Both motion paths resume with byte registers."
+      }
+    },
+    {
+      "at": "8280B4",
+      "count": 18,
+      "m": 8,
+      "x": 16,
+      "role": "Offscreen status at the end of a surviving projectile visit.",
+      "notes": {
+        "8280B9": "Subtract camera X.",
+        "8280C0": "Require relative X in -32 through 287.",
+        "8280C3": "Outside clears status.",
+        "8280C8": "Subtract camera Y.",
+        "8280CF": "Require relative Y in -16 through 239.",
+        "8280D2": "In bounds selects shared presentation.",
+        "8280D6": "Clear status alone on an out-of-window result."
+      }
+    },
+    {
+      "at": "849B43",
+      "count": 18,
+      "m": 8,
+      "x": 8,
+      "role": "Player weapon scan from the ice caller.",
+      "notes": {
+        "849B45": "Read the shot HP.",
+        "849B49": "Clear its high marker.",
+        "849B4B": "A zero amount returns zero.",
+        "849B4F": "A nonzero shot gate skips scanning.",
+        "849B53": "A zero prior visibility byte also skips scanning.",
+        "849B55": "Begin at $1228.",
+        "849B5D": "Skip inactive weapons.",
+        "849B62": "Skip a gated weapon.",
+        "849B64": "Compare the current shot and weapon boxes.",
+        "849B68": "Carry clear continues the scan.",
+        "849B6A": "Resolve the first overlap."
+      }
+    },
+    {
+      "at": "849B6D",
+      "count": 9,
+      "m": 8,
+      "x": 16,
+      "role": "Scan stride and no-hit result.",
+      "notes": {
+        "849B70": "Advance $40 bytes with carry cleared.",
+        "849B74": "Stop before $1428.",
+        "849B79": "Restore byte widths.",
+        "849B7B": "Return a zero result."
+      }
+    },
+    {
+      "at": "849E10",
+      "count": 29,
+      "m": 8,
+      "x": 16,
+      "role": "Compute the response from the raw weapon selector and projectile row.",
+      "notes": {
+        "849E18": "Retain the low weapon ID without decrementing it.",
+        "849E23": "Double the row byte.",
+        "849E25": "Read the bank $86 displacement. Row zero gives $0082.",
+        "849E29": "Add the original weapon ID directly.",
+        "849E40": "Read one response byte. For this row the base is $86:EFB9.",
+        "849E43": "Positive or zero takes the numeric path.",
+        "849E48": "Remove the control bit.",
+        "849E4B": "The $80 cells select the first special handler.",
+        "849E51": "Rejoin the result path."
+      }
+    },
+    {
+      "at": "849E53",
+      "count": 27,
+      "m": 8,
+      "x": 16,
+      "role": "Numeric response path.",
+      "notes": {
+        "849E55": "A zero cell suppresses the normal hit result.",
+        "849E61": "Only weapon IDs $19 and $1A request this additional driver call.",
+        "849E65": "Issue the conditional request.",
+        "849E6E": "Subtract the response from masked ice HP.",
+        "849E71": "A negative or zero remainder takes the lethal path.",
+        "849E75": "Save any positive remainder.",
+        "849E79": "Issue the regular hit request.",
+        "849E7F": "Set the weapon phase to eight on survival.",
+        "849E8D": "Skip the per-weapon gate for $1D.",
+        "849E92": "Join HP marker publication."
+      }
+    },
+    {
+      "at": "849E94",
+      "count": 15,
+      "m": 8,
+      "x": 16,
+      "role": "Lethal result and shared side calculation.",
+      "notes": {
+        "849E94": "Clear the HP amount.",
+        "849E98": "Select $FF as the result for the caller's negative test.",
+        "849E9D": "Set the weapon phase to six.",
+        "849EA2": "Set the HP high marker after numeric processing.",
+        "849EAC": "A stationary weapon uses a positional comparison.",
+        "849EAE": "A positive velocity keeps the cleared direction.",
+        "849EB2": "A negative velocity sets direction bit six.",
+        "849EB5": "Join result preservation."
+      }
+    },
+    {
+      "at": "849EB7",
+      "count": 4,
+      "m": 8,
+      "x": 16,
+      "role": "Stationary weapon side test.",
+      "notes": {
+        "849EBA": "Compare the two X words.",
+        "849EBC": "A smaller weapon X retains the cleared bit.",
+        "849EBE": "Otherwise set the direction bit."
+      }
+    },
+    {
+      "at": "849EC0",
+      "count": 18,
+      "m": 8,
+      "x": 16,
+      "role": "Preserve results across common hit handling.",
+      "notes": {
+        "849EC3": "Save the result byte.",
+        "849EC7": "Preserve the extra flag separately.",
+        "849EC9": "Call the common hit helper.",
+        "849ED3": "Save the returned scratch pair on the weapon record.",
+        "849EDC": "Restore M8/X8.",
+        "849EE1": "The extra flag can set overflow.",
+        "849EE3": "Reload the original result to supply N and Z to the ice caller."
+      }
+    },
+    {
+      "at": "849EE9",
+      "count": 13,
+      "m": 8,
+      "x": 16,
+      "role": "Special $80 response for most weapon columns.",
+      "notes": {
+        "849EEE": "Set weapon phase four.",
+        "849EF1": "Clear its substate.",
+        "849EF9": "ID $1D skips the gate increment.",
+        "849EFB": "Otherwise increment weapon byte $30.",
+        "849EFE": "Return zero without changing shot HP.",
+        "849F01": "Set the extra result flag.",
+        "849F06": "Issue the special response request."
+      }
+    },
+    {
+      "at": "81B541",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Establish the actor script group at setup.",
+      "notes": {
+        "81B541": "Initialize the actor by ID before choosing an action."
+      }
+    },
+    {
+      "at": "828285",
+      "count": 6,
+      "m": 8,
+      "x": 8,
+      "role": "Actor group selection.",
+      "notes": {
+        "828285": "Read ID two.",
+        "828287": "Subtract one.",
+        "828288": "Double for a two-byte descriptor.",
+        "82828A": "Read the first byte of the record at $86:A5E6.",
+        "82828D": "Install group $67."
+      }
+    },
+    {
+      "at": "81BA6C",
+      "count": 8,
+      "m": 8,
+      "x": 8,
+      "role": "Two independent sculpture requests in the breath action.",
+      "notes": {
+        "81BA6E": "Supply a distance of 48.",
+        "81BA74": "Try the first sculpture.",
+        "81BA79": "Supply a distance of 80.",
+        "81BA7F": "Try the second independently."
+      }
+    },
+    {
+      "at": "81BF52",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Request one sculpture.",
+      "notes": {
+        "81BF52": "Use the same eight-slot allocator as ice."
+      }
+    },
+    {
+      "at": "81BF56",
+      "count": 27,
+      "m": 8,
+      "x": 16,
+      "role": "Populate a sculpture for the projectile scan.",
+      "notes": {
+        "81BF56": "Failure bypasses the writes.",
+        "81BF5D": "Use ID $1A.",
+        "81BF62": "Set nonzero subtype one.",
+        "81BF69": "Inherit facing bit six.",
+        "81BF73": "Facing sets the sign of the distance.",
+        "81BF7C": "Store the displaced X.",
+        "81BF85": "Place the sculpture 16 pixels above the parent.",
+        "81BF89": "Record the parent address.",
+        "81BF8C": "Reset both widths on either exit."
+      }
+    },
+    {
+      "at": "81BEFB",
+      "count": 5,
+      "m": 8,
+      "x": 8,
+      "role": "Subsequent visits for fragment subtypes.",
+      "notes": {
+        "81BEFB": "Integrate the stored arc.",
+        "81BEFF": "Test visibility.",
+        "81BF05": "A nonzero status retains the fragment.",
+        "81BF07": "Release the fragment when outside the window."
+      }
+    },
+    {
+      "at": "81BF0B",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Fragment remains visible.",
+      "notes": {
+        "81BF0B": "Return for another visit."
+      }
+    }
+  ],
+  "fields": [
+    {
+      "base": "Ice shot at D",
+      "offset": "+$00",
+      "size": 1,
+      "meaning": "Active byte. One on allocation.",
+      "refs": [
+        "81B72F",
+        "80D4AB",
+        "8283A5"
+      ]
+    },
+    {
+      "base": "Ice shot at D",
+      "offset": "+$01",
+      "size": 1,
+      "meaning": "Offsets zero for setup, two and four for arcs, six for horizontal motion.",
+      "refs": [
+        "81BB83",
+        "81BC35",
+        "81BC53",
+        "81BC64",
+        "81BC66"
+      ]
+    },
+    {
+      "base": "Ice shot at D",
+      "offset": "+$04",
+      "size": 3,
+      "meaning": "Horizontal fraction and integer X.",
+      "refs": [
+        "81B74D",
+        "828211",
+        "82821E",
+        "828245"
+      ]
+    },
+    {
+      "base": "Ice shot at D",
+      "offset": "+$07",
+      "size": 3,
+      "meaning": "Vertical fraction and integer Y.",
+      "refs": [
+        "81B756",
+        "828227",
+        "82823A"
+      ]
+    },
+    {
+      "base": "Ice shot at D",
+      "offset": "+$0A",
+      "size": 1,
+      "meaning": "Hostile selector six.",
+      "refs": [
+        "81B734",
+        "80D4F9"
+      ]
+    },
+    {
+      "base": "Ice shot at D",
+      "offset": "+$0C",
+      "size": 2,
+      "meaning": "Parent direct page. Read its HP at offset $27. Fragments inherit this same pointer.",
+      "refs": [
+        "81B75A",
+        "81BB79",
+        "81BFBA",
+        "81BFBC"
+      ]
+    },
+    {
+      "base": "Ice shot at D",
+      "offset": "+$0E",
+      "size": 1,
+      "meaning": "Status. High bit cleared before the action, low bits can survive from the prior clip.",
+      "refs": [
+        "80D4F7",
+        "849B51",
+        "8280D6"
+      ]
+    },
+    {
+      "base": "Ice shot at D",
+      "offset": "+$11",
+      "size": 1,
+      "meaning": "Parent facing in bit six merged with resource flags.",
+      "refs": [
+        "81B73B",
+        "81BBF0",
+        "81BC0C"
+      ]
+    },
+    {
+      "base": "Ice shot at D",
+      "offset": "+$16",
+      "size": 1,
+      "meaning": "Script group $67.",
+      "refs": [
+        "81BBF4",
+        "848F0E"
+      ]
+    },
+    {
+      "base": "Ice shot at D",
+      "offset": "+$1A",
+      "size": 2,
+      "meaning": "Signed horizontal 8.8 speed. Four pixels on straight selection and two through both arcs and their horizontal tail.",
+      "refs": [
+        "81BC1A",
+        "81BC49",
+        "82820F",
+        "828243"
+      ]
+    },
+    {
+      "base": "Ice shot at D",
+      "offset": "+$1C",
+      "size": 2,
+      "meaning": "Signed upward speed. Initially 545 for an arc, reset to 395 on both floor transitions.",
+      "refs": [
+        "81BC3D",
+        "81BC6D",
+        "8281F7"
+      ]
+    },
+    {
+      "base": "Ice shot at D",
+      "offset": "+$1E",
+      "size": 1,
+      "meaning": "Arc gravity 64 in 8.8 units.",
+      "refs": [
+        "81BC4F",
+        "8281EC"
+      ]
+    },
+    {
+      "base": "Ice shot at D",
+      "offset": "+$20",
+      "size": 2,
+      "meaning": "Bank $86 collision descriptor $C447.",
+      "refs": [
+        "81BC1F",
+        "8491C2"
+      ]
+    },
+    {
+      "base": "Ice shot at D",
+      "offset": "+$22",
+      "size": 2,
+      "meaning": "Previous X in integer pixels.",
+      "refs": [
+        "80D4ED"
+      ]
+    },
+    {
+      "base": "Ice shot at D",
+      "offset": "+$24",
+      "size": 2,
+      "meaning": "Previous Y in integer pixels.",
+      "refs": [
+        "80D4F1"
+      ]
+    },
+    {
+      "base": "Ice shot at D",
+      "offset": "+$26",
+      "size": 1,
+      "meaning": "Contact damage two.",
+      "refs": [
+        "81BC00"
+      ]
+    },
+    {
+      "base": "Ice shot at D",
+      "offset": "+$27",
+      "size": 1,
+      "meaning": "Initial HP three. Weapon processing sets the high hit marker on numeric responses.",
+      "refs": [
+        "81BBFA",
+        "849B49",
+        "849E94",
+        "849EA2"
+      ]
+    },
+    {
+      "base": "Ice shot at D",
+      "offset": "+$28",
+      "size": 1,
+      "meaning": "Weapon response row zero.",
+      "refs": [
+        "81BBFC",
+        "849E1E"
+      ]
+    },
+    {
+      "base": "Ice shot at D",
+      "offset": "+$2B",
+      "size": 1,
+      "meaning": "Low two bits break the shot. Bit two advances the ballistic state.",
+      "refs": [
+        "81BBF6",
+        "8491D3",
+        "81BC5E",
+        "81BB88"
+      ]
+    },
+    {
+      "base": "Ice shot at D",
+      "offset": "+$30",
+      "size": 1,
+      "meaning": "Weapon eligibility gate cleared at setup.",
+      "refs": [
+        "81BC02",
+        "849B4D"
+      ]
+    },
+    {
+      "base": "Penguin at D",
+      "offset": "+$03",
+      "size": 1,
+      "meaning": "Volley substep offset zero, two or four.",
+      "refs": [
+        "81B6F5",
+        "81B702",
+        "81B76F"
+      ]
+    },
+    {
+      "base": "Penguin at D",
+      "offset": "+$0F",
+      "size": 1,
+      "meaning": "Marker byte. Low seven bits request an attempt on entry. High bit refaces and can finish the volley.",
+      "refs": [
+        "81B723",
+        "81B761",
+        "848F44"
+      ]
+    },
+    {
+      "base": "Penguin at D",
+      "offset": "+$13",
+      "size": 1,
+      "meaning": "Current script entry duration.",
+      "refs": [
+        "848EEE",
+        "848F3E"
+      ]
+    },
+    {
+      "base": "Penguin at D",
+      "offset": "+$14",
+      "size": 2,
+      "meaning": "Bank $AF script pointer. Group $67 selector one reads relative word $0048 at $AF:CFE2 to reach $AF:D028. At $AF:D03A the signed displacement -18 loops to the beginning.",
+      "refs": [
+        "848EFA",
+        "848F03",
+        "848F34",
+        "848F38"
+      ]
+    },
+    {
+      "base": "Penguin at D",
+      "offset": "+$17",
+      "size": 1,
+      "meaning": "High bit indicates an unconsumed script entry.",
+      "refs": [
+        "848F4D",
+        "81B71B",
+        "81B721"
+      ]
+    },
+    {
+      "base": "Penguin at D",
+      "offset": "+$34",
+      "size": 1,
+      "meaning": "Recovery count $78.",
+      "refs": [
+        "81B779",
+        "81B784"
+      ]
+    },
+    {
+      "base": "Penguin at D",
+      "offset": "+$36",
+      "size": 1,
+      "meaning": "Attempts left. Both allocation outcomes count.",
+      "refs": [
+        "81B70C",
+        "81B75F",
+        "81B769"
+      ]
+    },
+    {
+      "base": "Shared scratch",
+      "offset": "$0000",
+      "size": 1,
+      "meaning": "Descending fragment subtype and remaining count.",
+      "refs": [
+        "81BF91",
+        "81BFA2",
+        "81C007"
+      ]
+    },
+    {
+      "base": "Low memory",
+      "offset": "$0BA6",
+      "size": 2,
+      "meaning": "Shared seed. Each successful fragment advances it twice.",
+      "refs": [
+        "849089",
+        "849094",
+        "84909B"
+      ]
+    },
+    {
+      "base": "Sculpture indexed by X",
+      "offset": "+$0B",
+      "size": 1,
+      "meaning": "Nonzero subtype required in addition to activity and ID $1A.",
+      "refs": [
+        "81BF62",
+        "81BBBA"
+      ]
+    },
+    {
+      "base": "Weapon indexed by X",
+      "offset": "+$0A",
+      "size": 1,
+      "meaning": "Raw column added to the row offset, with no decrement.",
+      "refs": [
+        "849E15",
+        "849E29"
+      ]
+    }
+  ],
+  "pointers": [
+    {
+      "at": "80F79F",
+      "width": 2,
+      "bank": "80",
+      "target": "80F812",
+      "use": "80D4FD",
+      "meaning": "The projectile word is $80:F793 plus twice ID six."
+    },
+    {
+      "at": "81BBDC",
+      "width": 2,
+      "bank": "81",
+      "target": "81BBE4",
+      "use": "81BB85",
+      "meaning": "First admitted visit."
+    },
+    {
+      "at": "81BBDE",
+      "width": 2,
+      "bank": "81",
+      "target": "81BC56",
+      "use": "81BB85",
+      "meaning": "First arc."
+    },
+    {
+      "at": "81BBE0",
+      "width": 2,
+      "bank": "81",
+      "target": "81BC56",
+      "use": "81BB85",
+      "meaning": "Rebound arc at the same address."
+    },
+    {
+      "at": "81BBE2",
+      "width": 2,
+      "bank": "81",
+      "target": "81BC72",
+      "use": "81BB85",
+      "meaning": "Horizontal-only motion."
+    },
+    {
+      "at": "81BC1D",
+      "width": 2,
+      "bank": "86",
+      "target": "86C447",
+      "use": "81BC1F",
+      "meaning": "Data bank $86 collision descriptor with zero offsets and half extents five on both axes."
+    },
+    {
+      "at": "80F8F7",
+      "width": 2,
+      "bank": "80",
+      "target": "80F9D1",
+      "use": "80D55A",
+      "meaning": "Actor $02 uses the bank $80 word at $F8F3 plus four."
+    },
+    {
+      "at": "81B515",
+      "width": 2,
+      "bank": "81",
+      "target": "81B61F",
+      "use": "81B50E",
+      "meaning": "Combat is primary offset four."
+    },
+    {
+      "at": "81B6E9",
+      "width": 2,
+      "bank": "81",
+      "target": "81B6F5",
+      "use": "81B62E",
+      "meaning": "Combat offset zero selects ice."
+    },
+    {
+      "at": "81B6FA",
+      "width": 2,
+      "bank": "81",
+      "target": "81B700",
+      "use": "81B6F7",
+      "meaning": "Ice substep zero initializes four attempts."
+    },
+    {
+      "at": "81B6FC",
+      "width": 2,
+      "bank": "81",
+      "target": "81B717",
+      "use": "81B6F7",
+      "meaning": "Ice substep two advances emission."
+    },
+    {
+      "at": "81B6FE",
+      "width": 2,
+      "bank": "81",
+      "target": "81B77C",
+      "use": "81B6F7",
+      "meaning": "Ice substep four handles recovery."
+    },
+    {
+      "at": "AFA135",
+      "width": 3,
+      "bank": "AF",
+      "target": "AFCFE0",
+      "use": "848F1C",
+      "meaning": "Directory entry $AFA000 plus three times group $67. The low word and the bank byte are read separately."
+    },
+    {
+      "at": "80F3DF",
+      "width": 2,
+      "bank": "80",
+      "target": "80F47F",
+      "use": "80D36F",
+      "meaning": "Small-effect word at $80:F3CF plus sixteen for fragment ID eight."
+    },
+    {
+      "at": "81BE22",
+      "width": 2,
+      "bank": "81",
+      "target": "81BE28",
+      "use": "81BE1F",
+      "meaning": "The first effect state selects subtype setup."
+    },
+    {
+      "at": "849E26",
+      "width": 2,
+      "bank": "86",
+      "target": "86EF37",
+      "use": "849E25",
+      "meaning": "Data bank $86 response directory. Two bytes per relative row displacement."
+    },
+    {
+      "at": "849EE5",
+      "width": 2,
+      "bank": "84",
+      "target": "849EE9",
+      "use": "849E4B",
+      "meaning": "A cell of $80 selects the first bank $84 word."
+    },
+    {
+      "at": "82828B",
+      "width": 2,
+      "bank": "86",
+      "target": "86A5E4",
+      "use": "82828A",
+      "meaning": "Actor data bank $86. Index twice the decremented ID for the group byte."
+    },
+    {
+      "at": "81BE26",
+      "width": 2,
+      "bank": "81",
+      "target": "81BEFB",
+      "use": "81BE1F",
+      "meaning": "Effect state four selects fragment movement on later visits."
+    },
+    {
+      "at": "80D4B0",
+      "width": 2,
+      "bank": "80",
+      "target": "80D4E9",
+      "use": "80D4AF",
+      "meaning": "Snapshot coordinates before dispatch."
+    },
+    {
+      "at": "80D4CF",
+      "width": 2,
+      "bank": "80",
+      "target": "80D4F3",
+      "use": "80D4CE",
+      "meaning": "A negative header dispatches without the coordinate snapshot."
+    },
+    {
+      "at": "80D4D8",
+      "width": 3,
+      "bank": "82",
+      "target": "8280B4",
+      "use": "80D4D7",
+      "meaning": "Use the shared visibility and presentation routine."
+    },
+    {
+      "at": "80F813",
+      "width": 3,
+      "bank": "81",
+      "target": "81BB77",
+      "use": "80F812",
+      "meaning": "Enter the linked Penguin ice shot in bank $81."
+    },
+    {
+      "at": "81BB80",
+      "width": 3,
+      "bank": "82",
+      "target": "8283A3",
+      "use": "81BB7F",
+      "meaning": "A zero amount releases silently before initialization, movement or random draws."
+    },
+    {
+      "at": "81BB91",
+      "width": 3,
+      "bank": "80",
+      "target": "8088A2",
+      "use": "81BB90",
+      "meaning": "Issue the break request to the driver."
+    },
+    {
+      "at": "81BB95",
+      "width": 2,
+      "bank": "81",
+      "target": "81BF8F",
+      "use": "81BB94",
+      "meaning": "Attempt four fragments from the smaller pool."
+    },
+    {
+      "at": "81BB98",
+      "width": 3,
+      "bank": "82",
+      "target": "8283A3",
+      "use": "81BB97",
+      "meaning": "Always retire the original shot."
+    },
+    {
+      "at": "81BB9C",
+      "width": 3,
+      "bank": "84",
+      "target": "849B03",
+      "use": "81BB9B",
+      "meaning": "Check body or Ride Armor contact using previous status."
+    },
+    {
+      "at": "81BBA2",
+      "width": 3,
+      "bank": "84",
+      "target": "849B43",
+      "use": "81BBA1",
+      "meaning": "Check player weapons using the shot's response row zero."
+    },
+    {
+      "at": "81BBC0",
+      "width": 3,
+      "bank": "84",
+      "target": "849C0E",
+      "use": "81BBBF",
+      "meaning": "Compare the two boxes after the current action, including the initialization visit."
+    },
+    {
+      "at": "81BBD9",
+      "width": 3,
+      "bank": "82",
+      "target": "8280B4",
+      "use": "81BBD8",
+      "meaning": "No break condition. Tail-call shared visibility, with no local release on a failed clip."
+    },
+    {
+      "at": "81BC26",
+      "width": 3,
+      "bank": "84",
+      "target": "848F07",
+      "use": "81BC25",
+      "meaning": "Start script $0A."
+    },
+    {
+      "at": "81BC2A",
+      "width": 3,
+      "bank": "84",
+      "target": "849086",
+      "use": "81BC29",
+      "meaning": "Draw once on the first admitted update."
+    },
+    {
+      "at": "81BC57",
+      "width": 3,
+      "bank": "82",
+      "target": "8281E8",
+      "use": "81BC56",
+      "meaning": "Subtract gravity from upward speed before integrating both axes."
+    },
+    {
+      "at": "81BC5B",
+      "width": 3,
+      "bank": "84",
+      "target": "8491BE",
+      "use": "81BC5A",
+      "meaning": "Resolve terrain after motion."
+    },
+    {
+      "at": "81BC73",
+      "width": 3,
+      "bank": "82",
+      "target": "82823E",
+      "use": "81BC72",
+      "meaning": "Integrate horizontal speed alone. The second landing leaves horizontal speed at two pixels per update."
+    },
+    {
+      "at": "81BC77",
+      "width": 3,
+      "bank": "84",
+      "target": "8491BE",
+      "use": "81BC76",
+      "meaning": "Resolve terrain before returning to the common break tests."
+    },
+    {
+      "at": "80D253",
+      "width": 2,
+      "bank": "80",
+      "target": "80D4C0",
+      "use": "80D252",
+      "meaning": "Use the restricted pass."
+    },
+    {
+      "at": "80D258",
+      "width": 2,
+      "bank": "80",
+      "target": "80D4A3",
+      "use": "80D257",
+      "meaning": "Visit existing hostile projectiles before the boss can create another."
+    },
+    {
+      "at": "80D26D",
+      "width": 2,
+      "bank": "80",
+      "target": "80D51D",
+      "use": "80D26C",
+      "meaning": "Use the alternate actor visitor."
+    },
+    {
+      "at": "80D272",
+      "width": 2,
+      "bank": "80",
+      "target": "80D500",
+      "use": "80D271",
+      "meaning": "The shooter runs after the earlier projectile sweep."
+    },
+    {
+      "at": "80F9D2",
+      "width": 3,
+      "bank": "81",
+      "target": "81B50C",
+      "use": "80F9D1",
+      "meaning": "Enter Penguin's primary dispatcher."
+    },
+    {
+      "at": "81B707",
+      "width": 3,
+      "bank": "84",
+      "target": "848F07",
+      "use": "81B706",
+      "meaning": "Load control script one."
+    },
+    {
+      "at": "81B70F",
+      "width": 3,
+      "bank": "84",
+      "target": "84AC9B",
+      "use": "81B70E",
+      "meaning": "Face the player."
+    },
+    {
+      "at": "81B718",
+      "width": 3,
+      "bank": "84",
+      "target": "848EEA",
+      "use": "81B717",
+      "meaning": "Decrement the script timer and advance on zero."
+    },
+    {
+      "at": "81B72A",
+      "width": 3,
+      "bank": "82",
+      "target": "828358",
+      "use": "81B729",
+      "meaning": "Request a hostile projectile. This call returns M8/X16."
+    },
+    {
+      "at": "81B766",
+      "width": 3,
+      "bank": "84",
+      "target": "84AC9B",
+      "use": "81B765",
+      "meaning": "Reface on each visit with the high marker active."
+    },
+    {
+      "at": "81B774",
+      "width": 3,
+      "bank": "84",
+      "target": "848F07",
+      "use": "81B773",
+      "meaning": "Reset to script zero."
+    },
+    {
+      "at": "81B77D",
+      "width": 3,
+      "bank": "84",
+      "target": "848EEA",
+      "use": "81B77C",
+      "meaning": "Tick the idle script."
+    },
+    {
+      "at": "81B781",
+      "width": 3,
+      "bank": "84",
+      "target": "84AC9B",
+      "use": "81B780",
+      "meaning": "Face the player before the final action draw."
+    },
+    {
+      "at": "81B789",
+      "width": 2,
+      "bank": "81",
+      "target": "81C00F",
+      "use": "81B788",
+      "meaning": "Select the next attack."
+    },
+    {
+      "at": "81BF95",
+      "width": 3,
+      "bank": "82",
+      "target": "8282D3",
+      "use": "81BF94",
+      "meaning": "Find an available $20-byte effect slot before consuming randomness."
+    },
+    {
+      "at": "81BFD4",
+      "width": 3,
+      "bank": "84",
+      "target": "849086",
+      "use": "81BFD3",
+      "meaning": "Draw a full accumulator for horizontal speed."
+    },
+    {
+      "at": "81BFEF",
+      "width": 3,
+      "bank": "84",
+      "target": "849086",
+      "use": "81BFEE",
+      "meaning": "Draw the next full accumulator for upward speed."
+    },
+    {
+      "at": "80F480",
+      "width": 3,
+      "bank": "81",
+      "target": "81BE11",
+      "use": "80F47F",
+      "meaning": "Small-effect ID eight reaches the Penguin effect dispatcher."
+    },
+    {
+      "at": "81BE1A",
+      "width": 3,
+      "bank": "82",
+      "target": "828398",
+      "use": "81BE19",
+      "meaning": "Retire silently on parent loss."
+    },
+    {
+      "at": "81BE88",
+      "width": 3,
+      "bank": "84",
+      "target": "848F07",
+      "use": "81BE87",
+      "meaning": "Start the fragment script."
+    },
+    {
+      "at": "81BE90",
+      "width": 3,
+      "bank": "82",
+      "target": "8280B4",
+      "use": "81BE8F",
+      "meaning": "Publish the effect without an immediate movement call."
+    },
+    {
+      "at": "8491D6",
+      "width": 2,
+      "bank": "84",
+      "target": "8492AC",
+      "use": "8491D5",
+      "meaning": "Resolve horizontal displacement."
+    },
+    {
+      "at": "8491D9",
+      "width": 2,
+      "bank": "84",
+      "target": "8491ED",
+      "use": "8491D8",
+      "meaning": "Resolve vertical contact using position and velocity."
+    },
+    {
+      "at": "849B65",
+      "width": 3,
+      "bank": "84",
+      "target": "849C0E",
+      "use": "849B64",
+      "meaning": "Compare the current shot and weapon boxes."
+    },
+    {
+      "at": "849B6B",
+      "width": 2,
+      "bank": "84",
+      "target": "849E10",
+      "use": "849B6A",
+      "meaning": "Resolve the first overlap."
+    },
+    {
+      "at": "849E66",
+      "width": 3,
+      "bank": "80",
+      "target": "8088A2",
+      "use": "849E65",
+      "meaning": "Issue the conditional request."
+    },
+    {
+      "at": "849E7A",
+      "width": 3,
+      "bank": "80",
+      "target": "8088A2",
+      "use": "849E79",
+      "meaning": "Issue the regular hit request."
+    },
+    {
+      "at": "849ECA",
+      "width": 3,
+      "bank": "84",
+      "target": "84A544",
+      "use": "849EC9",
+      "meaning": "Call the common hit helper."
+    },
+    {
+      "at": "849F07",
+      "width": 3,
+      "bank": "80",
+      "target": "8088A2",
+      "use": "849F06",
+      "meaning": "Issue the special response request."
+    },
+    {
+      "at": "81B542",
+      "width": 3,
+      "bank": "82",
+      "target": "82827D",
+      "use": "81B541",
+      "meaning": "Initialize the actor by ID before choosing an action."
+    },
+    {
+      "at": "81BA75",
+      "width": 2,
+      "bank": "81",
+      "target": "81BF52",
+      "use": "81BA74",
+      "meaning": "Try the first sculpture."
+    },
+    {
+      "at": "81BA80",
+      "width": 2,
+      "bank": "81",
+      "target": "81BF52",
+      "use": "81BA7F",
+      "meaning": "Try the second independently."
+    },
+    {
+      "at": "81BF53",
+      "width": 3,
+      "bank": "82",
+      "target": "828358",
+      "use": "81BF52",
+      "meaning": "Use the same eight-slot allocator as ice."
+    },
+    {
+      "at": "81BEFC",
+      "width": 3,
+      "bank": "82",
+      "target": "8281E8",
+      "use": "81BEFB",
+      "meaning": "Integrate the stored arc."
+    },
+    {
+      "at": "81BF00",
+      "width": 3,
+      "bank": "82",
+      "target": "8280B4",
+      "use": "81BEFF",
+      "meaning": "Test visibility."
+    },
+    {
+      "at": "81BF08",
+      "width": 3,
+      "bank": "82",
+      "target": "828398",
+      "use": "81BF07",
+      "meaning": "Release the fragment when outside the window."
+    }
+  ],
+  "gaps": [
+    "X1 USA 1.0 uses $81:BF8F and $81:BC29. The existing Rev 1 research uses $81:BF99 and $81:BC33. The C# volley schedule, launch offsets, bounce speeds and fragment formulas agree on the ordinary path. Managed SpawnFragments iterates four times without a local pool check. A native shortage truncates the burst and saves two RNG draws per omitted piece.",
+    "PenguinIce sets REFLECT. Native row zero at $86:EFB9 returns $80 for columns $00 through $1A and $1D, but $7F and $10 for $1B and $1C respectively. Both numeric cells exceed ice HP. Whether either selector reaches this target in managed or native gameplay remains unverified.",
+    "Native sculpture comparison runs even at setup, without checking owner identity. Managed DoPhysics checks the shooter's sculptures after motion and OnStartTouch also checks sculpture type. Initialization overlap, fractional slot reuse, blocked shots and parent loss need frame traces. This is static analysis only."
+  ]
+}

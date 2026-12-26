@@ -1,0 +1,447 @@
+{
+  "id": "x2-pool-f653-2f",
+  "game": "X2",
+  "title": "Stage 07 scene scroll bands and duplicate admission",
+  "summary": "X2 USA SHA-1 637079014421563283CDED6AEAA0604597B2E33C. The $F653 scene table maps selector $2F to $03:F412. Stage $07 has two matching type 1 placements, index 96 at (6112,384) and 98 at (6112,816), both parameter and match zero, flags 0 and 4. The seven-byte ROM records at $29:EFBB and $29:EFC9 agree with the package. Index 97 at $29:EFC2 is a separate type 2 selector $0F sharing the first coordinate. The scene controller ignores position and parameter in these handlers. It rejects another occupied same-id record, initializes a seven-byte control descriptor, then alternates two WRAM lists of twelve count/scroll pairs. The unique active path at $03:F41D sets the enable byte every update. The shared initializer and builder alone do not identify the separate $03:F326 controller's update policy. ROM bank $80 is the $00 mirror. Local dispatch words stay in the executing program bank. The table builder switches DBR explicitly.",
+  "sources": [
+    "MegaEDXCore/MegaEDX/MMXCore.cs",
+    "XSharp.LevelSandbox/Assets/Levels/X2/07.xlevel",
+    "docs/levels/x2-open-event-audit.md",
+    "tools/parity/test_x2_open_event_audit.py",
+    "docs/parity/native-code/x2/x2-proximity.md",
+    "docs/parity/native-code/x2/x2-boot-scheduler.md"
+  ],
+  "blocks": [
+    {
+      "at": "80D008",
+      "m": 8,
+      "x": 8,
+      "role": "Ordinary scene scan, forty records.",
+      "notes": {
+        "80D00A": "Begin at $1818.",
+        "80D00D": "Install the current record as D.",
+        "80D00E": "Force byte A and indices.",
+        "80D012": "Skip status zero.",
+        "80D016": "Clear bit 7 of the current display marker.",
+        "80D01A": "Double the local scene selector.",
+        "80D01C": "JSR through the word at $F653 + 2*selector in the program bank.",
+        "80D022": "The slot stride is $20 bytes.",
+        "80D028": "Continue below the exclusive $1D18 boundary."
+      },
+      "count": 19
+    },
+    {
+      "at": "80D02D",
+      "m": 8,
+      "x": 8,
+      "role": "Restricted scene scan with a status-bit gate.",
+      "notes": {
+        "80D032": "Set D from the slot address.",
+        "80D033": "Byte A and indices before checking eligibility.",
+        "80D037": "Skip a free record.",
+        "80D039": "Positive status bypasses the type handler.",
+        "80D03D": "Clear the old marker's sign bit for a negative status.",
+        "80D041": "Double the scene selector.",
+        "80D043": "The same word table is used here.",
+        "80D046": "Advance directly to the loop tail."
+      },
+      "count": 14
+    },
+    {
+      "at": "80D048",
+      "m": 8,
+      "x": 8,
+      "role": "Presentation-only branch and common iteration tail.",
+      "notes": {
+        "80D04A": "Skip the display service unless the old marker has bit 7 set.",
+        "80D04C": "Submit through the narrow camera gate without executing scene logic.",
+        "80D053": "Step to the next record.",
+        "80D059": "Repeat within the same forty-slot pool.",
+        "80D05B": "Restore byte widths."
+      },
+      "count": 10
+    },
+    {
+      "at": "80F7C2",
+      "m": 8,
+      "x": 8,
+      "role": "Scene $2F bridge.",
+      "notes": {
+        "80F7C2": "Call the bank-$03 controller with D at this scene slot.",
+        "80F7C6": "Return to the calling scene loop after RTL."
+      },
+      "count": 2
+    },
+    {
+      "at": "03F412",
+      "m": 8,
+      "x": 8,
+      "role": "Select this controller's phase.",
+      "notes": {
+        "03F412": "Read the even phase offset as a byte.",
+        "03F414": "Three bank-$03 words select entry, active list generation or retirement. No local index scaling."
+      },
+      "count": 2
+    },
+    {
+      "at": "03F331",
+      "m": 8,
+      "x": 8,
+      "role": "Admit an instance only when no other matching scene header was found.",
+      "notes": {
+        "03F331": "The scan returns byte A and indices with Y equal to twice the number of other matches.",
+        "03F335": "Copy Y to A to test that count.",
+        "03F336": "Zero reaches initialization.",
+        "03F338": "Otherwise clear this record with no descriptor initialization."
+      },
+      "count": 4
+    },
+    {
+      "at": "08DEB4",
+      "m": 8,
+      "x": 8,
+      "role": "Scan the scene pool, comparing the id alone and excluding the caller from the count.",
+      "notes": {
+        "08DEB4": "Widen A and both indices.",
+        "08DEB6": "Y is a byte cursor into a word list.",
+        "08DEB9": "X starts at the scene pool base.",
+        "08DEBC": "Read the full status/state word.",
+        "08DEBF": "Skip only a zero word.",
+        "08DEC1": "Narrow A for the two id bytes.",
+        "08DEC6": "Compare candidate +$0A with caller +$0A. No position, parameter or event-row test.",
+        "08DECA": "Unequal id skips the candidate.",
+        "08DECD": "Write the slot base to low-memory scratch before testing identity.",
+        "08DED1": "Store the caller's D for comparison.",
+        "08DED7": "Self does not advance the count, so its transient word can be overwritten.",
+        "08DED9": "Each other match consumes two bytes.",
+        "08DEDD": "Move forward $20 bytes.",
+        "08DEE4": "Repeat below $1D18. At most 39 other records can match.",
+        "08DEE6": "Return with byte A and indices."
+      },
+      "count": 26
+    },
+    {
+      "at": "03F33C",
+      "m": 8,
+      "x": 8,
+      "role": "Initialize state and seed both WRAM buffers without running the active loop yet.",
+      "notes": {
+        "03F33E": "Set phase two.",
+        "03F340": "Zero the local buffer bit.",
+        "03F342": "Use word registers for the block move.",
+        "03F344": "Save DBR.",
+        "03F345": "Source begins at $06:EB17.",
+        "03F348": "Destination begins at $00:08DF.",
+        "03F34B": "MVN transfers A+1, hence seven bytes.",
+        "03F34E": "Encoded banks are destination $00 then source $06.",
+        "03F351": "Restore the incoming DBR.",
+        "03F355": "The four word stores clear offsets one through four of both buffers.",
+        "03F365": "Return to byte widths.",
+        "03F369": "Initialize the first count at $7F:D000 to one.",
+        "03F36D": "Initialize $7F:D200 identically. Return before the first full list."
+      },
+      "count": 20
+    },
+    {
+      "at": "03F41D",
+      "m": 8,
+      "x": 8,
+      "role": "Alternate the list and enable the controller on every active update.",
+      "notes": {
+        "03F41D": "Widen A and indices before the two local calls.",
+        "03F41F": "Choose and publish the base word before populating the list.",
+        "03F422": "Build twelve entries and a terminator. Returns word A and indices with DBR $06.",
+        "03F425": "Restore byte A and indices.",
+        "03F429": "Set $08DF to one unconditionally on this controller's active path.",
+        "03F42E": "Toggle only bit zero after the list is complete.",
+        "03F430": "Keep the resulting value for next time."
+      },
+      "count": 10
+    },
+    {
+      "at": "03F3AA",
+      "m": 16,
+      "x": 16,
+      "role": "Publish the odd or even buffer address.",
+      "notes": {
+        "03F3AA": "Prepare the odd-phase base $D000.",
+        "03F3AF": "Move local bit zero into carry.",
+        "03F3B0": "Set bit keeps $D000.",
+        "03F3B2": "Clear bit selects $D200, including the first active update.",
+        "03F3B5": "Keep the two-byte pointer at +$14.",
+        "03F3B7": "Publish the same word inside the descriptor at $08E2."
+      },
+      "count": 8
+    },
+    {
+      "at": "03F3BB",
+      "m": 16,
+      "x": 16,
+      "role": "Construct two runs of three-byte records from unsigned camera X.",
+      "notes": {
+        "03F3BB": "PEA pushes $06 then $7F. Two PLB instructions consume those bytes in reverse order.",
+        "03F3BE": "Use DBR $7F for indirect writes via the local +$14 pointer.",
+        "03F3BF": "Narrow X and Y only. A remains a word.",
+        "03F3C1": "Long addressing reads the low WRAM camera word despite the bank switch.",
+        "03F3C5": "Predivide by two before the first loop.",
+        "03F3CA": "Start both cursors at zero.",
+        "03F3CB": "Read a word from $06:EB1E + X, then retain only the count byte.",
+        "03F3D2": "Store the masked count as a word. The next store replaces its high byte.",
+        "03F3D7": "Shift once per band. The first band uses X divided by four, the seventh by 256.",
+        "03F3DA": "Store the shifted scroll word one byte after the count.",
+        "03F3E1": "Seven forward records fill offsets 0 through 20.",
+        "03F3E3": "Restart from the unshifted camera X.",
+        "03F3E9": "Begin the second count run at index four.",
+        "03F3EB": "Destination offset $21 is the final record's count.",
+        "03F3ED": "Read $06:EB25 + X in reverse index order.",
+        "03F3F4": "Write the count, with the next word again replacing the high byte.",
+        "03F3F9": "Generate divisors 2, 4, 8, 16 and 32 while traversing backward.",
+        "03F3FC": "Store the corresponding scroll word.",
+        "03F400": "Y already points one byte past the count. Subtract four to step back three bytes overall.",
+        "03F405": "Stop after processing X zero.",
+        "03F40C": "Write a zero word at offset $24 immediately after twelve triples.",
+        "03F40E": "Restore word-sized indices.",
+        "03F410": "Pop the saved literal $06 into DBR, rather than an arbitrary previous bank."
+      },
+      "count": 45
+    },
+    {
+      "at": "03F3A6",
+      "m": 8,
+      "x": 8,
+      "role": "Phase four exits through the shared slot clearer.",
+      "notes": {
+        "03F3A6": "No separate descriptor disable is issued along this branch."
+      },
+      "count": 1
+    },
+    {
+      "at": "00DB5C",
+      "m": 8,
+      "x": 8,
+      "role": "Retire the caller's scene record.",
+      "notes": {
+        "00DB5C": "Clear three pairs of bytes with 16-bit A.",
+        "00DB5E": "Zero status and phase together.",
+        "00DB60": "Zero +$02 and +$03.",
+        "00DB62": "Clear display marker and the adjacent byte.",
+        "00DB64": "Return with byte A. These callers also have byte indices."
+      },
+      "count": 6
+    }
+  ],
+  "fields": [
+    {
+      "base": "Scene direct page",
+      "offset": "+$00",
+      "size": 1,
+      "meaning": "Any nonzero status runs in the ordinary pass. The restricted pass calls the handler only for negative status bytes.",
+      "refs": [
+        "80D010",
+        "80D035",
+        "80D039"
+      ]
+    },
+    {
+      "base": "Scene direct page",
+      "offset": "+$0A",
+      "size": 1,
+      "meaning": "Pool-local byte selector, doubled for a program-bank word lookup in both scans.",
+      "refs": [
+        "80D018",
+        "80D03F"
+      ]
+    },
+    {
+      "base": "Scene direct page",
+      "offset": "+$01",
+      "size": 1,
+      "meaning": "Even phase offset. Accepted initialization writes two. No transition to four occurs in this active routine.",
+      "refs": [
+        "03F412",
+        "03F33E",
+        "00DB5E"
+      ]
+    },
+    {
+      "base": "Scene direct page",
+      "offset": "+$10",
+      "size": 1,
+      "meaning": "Bit zero selects the WRAM buffer, initially clear. The builder reads a word, but only its original low bit matters.",
+      "refs": [
+        "03F340",
+        "03F3AD",
+        "03F42C",
+        "03F430"
+      ]
+    },
+    {
+      "base": "Scene direct page",
+      "offset": "+$14",
+      "size": 2,
+      "meaning": "Indirect destination address. The caller writes $D200 for clear parity or $D000 for set parity. The builder selects bank $7F.",
+      "refs": [
+        "03F3B5",
+        "03F3D2",
+        "03F3DA",
+        "03F3F4",
+        "03F3FC",
+        "03F40C"
+      ]
+    },
+    {
+      "base": "Scene direct page",
+      "offset": "+$1C",
+      "size": 2,
+      "meaning": "Unsigned running camera value. Logical right shifts round down. Reset between the two runs.",
+      "refs": [
+        "03F3C6",
+        "03F3D8",
+        "03F3E7",
+        "03F3FA"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$1E5D",
+      "size": 2,
+      "meaning": "Integer camera X in pixels, independently read at the start of each run.",
+      "refs": [
+        "03F3C1",
+        "03F3E3"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$08DF",
+      "size": 7,
+      "meaning": "Descriptor initially copied from $06:EB17. Byte zero is initially clear and becomes one on active updates. Bytes 1 and 2 are $02 and $0F. Bytes 3 and 4 hold the chosen base, byte 5 is $7F, and byte 6 is zero.",
+      "refs": [
+        "03F348",
+        "03F34E",
+        "03F3B7",
+        "03F429"
+      ]
+    },
+    {
+      "base": "ROM bank $06",
+      "offset": "$EB1E",
+      "size": 12,
+      "meaning": "Twelve count bytes in final buffer order, decimal 20, 12, 8, 8, 8, 8, 24, 8, 8, 16, 24 and 1. The first loop consumes seven bytes, the reverse loop consumes five.",
+      "refs": [
+        "03F3CB",
+        "03F3ED"
+      ]
+    },
+    {
+      "base": "WRAM bank $7F",
+      "offset": "$D000 or $D200",
+      "size": 38,
+      "meaning": "Twelve count-byte and little-endian scroll-word triples followed by a zero word. Divisors in memory order are 4, 8, 16, 32, 64, 128, 256, 32, 16, 8, 4 and 2.",
+      "refs": [
+        "03F3B5",
+        "03F3D2",
+        "03F3DA",
+        "03F3F4",
+        "03F3FC",
+        "03F40C"
+      ]
+    },
+    {
+      "base": "Low WRAM scratch",
+      "offset": "$002C",
+      "size": 2,
+      "meaning": "Temporary self address used to exclude this scene slot from Y's byte count.",
+      "refs": [
+        "08DED1",
+        "08DED4"
+      ]
+    }
+  ],
+  "pointers": [
+    {
+      "at": "80F6B1",
+      "width": 2,
+      "bank": "80",
+      "target": "80F7C2",
+      "use": "80D01C",
+      "meaning": "Scene selector $2F indexes $80:F653 + $5E. The restricted call at $80:D043 uses the identical pointer."
+    },
+    {
+      "at": "80F7C3",
+      "width": 3,
+      "bank": "03",
+      "target": "03F412",
+      "use": "80F7C2",
+      "meaning": "Three-byte operand of the scene $2F veneer."
+    },
+    {
+      "at": "03F417",
+      "width": 2,
+      "bank": "03",
+      "target": "03F331",
+      "use": "03F414",
+      "meaning": "Phase zero uses the shared duplicate check and initializer."
+    },
+    {
+      "at": "03F419",
+      "width": 2,
+      "bank": "03",
+      "target": "03F41D",
+      "use": "03F414",
+      "meaning": "Phase two uses the selector-specific active update."
+    },
+    {
+      "at": "03F41B",
+      "width": 2,
+      "bank": "03",
+      "target": "03F3A6",
+      "use": "03F414",
+      "meaning": "Phase four retires the slot."
+    },
+    {
+      "at": "03F332",
+      "width": 3,
+      "bank": "08",
+      "target": "08DEB4",
+      "use": "03F331",
+      "meaning": "Shared scene-list search in the same forty-record pool."
+    },
+    {
+      "at": "03F339",
+      "width": 3,
+      "bank": "00",
+      "target": "00DB5C",
+      "use": "03F338",
+      "meaning": "Immediate header clear on duplicate admission."
+    },
+    {
+      "at": "03F420",
+      "width": 2,
+      "bank": "03",
+      "target": "03F3AA",
+      "use": "03F41F",
+      "meaning": "Local selection helper in bank $03."
+    },
+    {
+      "at": "03F423",
+      "width": 2,
+      "bank": "03",
+      "target": "03F3BB",
+      "use": "03F422",
+      "meaning": "Local list generator in bank $03."
+    },
+    {
+      "at": "03F3A7",
+      "width": 3,
+      "bank": "00",
+      "target": "00DB5C",
+      "use": "03F3A6",
+      "meaning": "Common release tail for phase four."
+    }
+  ],
+  "gaps": [
+    "The two placements do not prove simultaneous residency. Which entry survives depends on allocation and update order. No live trace identified the winning record.",
+    "The data layout is consistent with a direct HDMA scroll table. This analysis covers CPU writes and list contents, not transfer arbitration, on-screen appearance, or an enabled engine implementation. The reviewed retirement branch contains no explicit store clearing $08DF. Later descriptor ownership is unresolved."
+  ]
+}

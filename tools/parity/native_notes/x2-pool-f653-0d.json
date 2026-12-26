@@ -1,0 +1,1008 @@
+{
+  "id": "x2-pool-f653-0d",
+  "title": "Cannon Driver heavy firing smoke in the $1818 pool",
+  "game": "X2",
+  "summary": "The Cannon Driver heavy shot allocates stationary firing smoke in the $1818 effect pool before flight. A failed request preserves action zero unless a later response intervenes. Group $0B sequence three begins at $2F:AAB6. After a separate initialization, 21 advances request a draw. Update 22 sets state four and 23 clears the record. The smoke retains its own fractions and does not follow the shot. The placement list contains zero family 1 ID $0D tuples.",
+  "sources": [
+    "docs/enemies/native/cannon-driver-validation.md",
+    "XSharp.Enemies.X2/X2ActorDispatcher.cs",
+    "XSharp.Enemies.X2/Enemies/Functional/CannonDriverHeavyMotion.cs",
+    "XSharp.Enemies.X2/Enemies/Functional/CannonDriverHeavyProjectile.cs",
+    "XSharp.Enemies.X2/Enemies/Functional/CannonDriverTrail.cs",
+    "XSharp.Enemies.X2/Enemies/Functional/CannonDriverTrailMotion.cs"
+  ],
+  "gaps": [
+    "The counts are effect-controller updates after initialization. The restricted pass skips +$00=1 and may only requeue it. Visibility and the queue capacity of 32 entries can suppress output without altering the countdown. This producer leaves +$12 untouched, so the actual queue depends on prior slot contents.",
+    "The specific ID stores at $07:BFA6 and $2A:F1AE follow allocators $00:DB1C and $00:DA7D for separate pools. They do not establish additional producers for this selector. Dynamic producers outside the checked paths remain possible.",
+    "CannonDriverTrailMotion and CannonDriverTrail implement the early flag check, independent cleanup and stationary position. X2ActorDispatcher also checks host entity capacity before allocation. The static comparison does not verify restricted-pass scheduling, queue saturation or the complete heavy projectile replay. The extra firing admission condition is Engine.Entities.Count below Consts.MAX_ENTITIES. A native $00:DA97 success alone checks the pool header.",
+    "HunterBaseStudio Mmx2Profile identifies the matching USA variant and symbol catalogs. This inspection established no equivalent controller there. No emulator or game test was run."
+  ],
+  "blocks": [
+    {
+      "at": "00D859",
+      "count": 18,
+      "role": "Check the tighter draw window.",
+      "m": 8,
+      "x": 8,
+      "notes": {
+        "00D85E": "Subtract camera X.",
+        "00D868": "Outside -32 through 287 horizontally skips the queue.",
+        "00D86D": "Subtract camera Y.",
+        "00D877": "Within -16 through 239 vertically continues.",
+        "00D87B": "Clear visibility only. The controller remains allocated."
+      }
+    },
+    {
+      "at": "00D87E",
+      "count": 8,
+      "role": "Select a queue from the record.",
+      "m": 16,
+      "x": 8,
+      "notes": {
+        "00D882": "Set visibility flags $81 before the capacity check.",
+        "00D886": "Use +$12 as a byte offset.",
+        "00D888": "Negative selectors fall back to $0A.",
+        "00D88C": "Indirect jump using the program bank."
+      }
+    },
+    {
+      "at": "00D89B",
+      "count": 11,
+      "role": "Queue offset $0A.",
+      "m": 8,
+      "x": 8,
+      "notes": {
+        "00D8A0": "Ignore requests when the count reaches $20.",
+        "00D8A7": "Append the direct page address.",
+        "00D8AC": "Advance the queue count."
+      }
+    },
+    {
+      "at": "00D8B0",
+      "count": 11,
+      "role": "Queue offset $00.",
+      "m": 8,
+      "x": 8,
+      "notes": {
+        "00D8B5": "Ignore requests when the count reaches $20.",
+        "00D8BC": "Append the direct page address at $0740 plus twice the old count.",
+        "00D8C1": "Advance the queue count."
+      }
+    },
+    {
+      "at": "00D8C5",
+      "count": 11,
+      "role": "Queue offset $02.",
+      "m": 8,
+      "x": 8,
+      "notes": {
+        "00D8CA": "Ignore requests when the count reaches $20.",
+        "00D8D1": "Append the direct page address at $0780 plus twice the old count.",
+        "00D8D6": "Advance the queue count."
+      }
+    },
+    {
+      "at": "00D8DA",
+      "count": 11,
+      "role": "Queue offset $04.",
+      "m": 8,
+      "x": 8,
+      "notes": {
+        "00D8DF": "Ignore requests when the count reaches $20.",
+        "00D8E6": "Append the direct page address at $07C0 plus twice the old count.",
+        "00D8EB": "Advance the queue count."
+      }
+    },
+    {
+      "at": "00D8EF",
+      "count": 11,
+      "role": "Queue offset $06.",
+      "m": 8,
+      "x": 8,
+      "notes": {
+        "00D8F4": "Ignore requests when the count reaches $20.",
+        "00D8FB": "Append the direct page address at $0800 plus twice the old count.",
+        "00D900": "Advance the queue count."
+      }
+    },
+    {
+      "at": "00D904",
+      "count": 11,
+      "role": "Queue offset $08.",
+      "m": 8,
+      "x": 8,
+      "notes": {
+        "00D909": "Ignore requests when the count reaches $20.",
+        "00D910": "Append the direct page address at $0840 plus twice the old count.",
+        "00D915": "Advance the queue count."
+      }
+    },
+    {
+      "at": "00DA97",
+      "count": 13,
+      "role": "Probe the effect pool.",
+      "m": 8,
+      "x": 8,
+      "notes": {
+        "00DA99": "Forty $20-byte records start at $1818.",
+        "00DA9F": "Zero header returns success.",
+        "00DAAA": "Repeat to exclusive end $1D18.",
+        "00DAAE": "A8 one on failure, X16."
+      }
+    },
+    {
+      "at": "00DAFF",
+      "count": 2,
+      "role": "Common allocation success.",
+      "m": 16,
+      "x": 16,
+      "notes": {
+        "00DAFF": "Set M and Z, retaining a word index X."
+      }
+    },
+    {
+      "at": "00DB5C",
+      "count": 6,
+      "role": "Release the attack.",
+      "m": 8,
+      "x": 8,
+      "notes": {
+        "00DB5E": "Clear active and state bytes.",
+        "00DB60": "Clear both substate bytes.",
+        "00DB62": "Clear the flag pair.",
+        "00DB64": "Restore byte A."
+      }
+    },
+    {
+      "at": "01EC32",
+      "count": 2,
+      "role": "Dispatch the stationary firing effect.",
+      "m": 8,
+      "x": 8,
+      "notes": {
+        "01EC32": "Read even state from +$01.",
+        "01EC34": "Three program-bank words."
+      }
+    },
+    {
+      "at": "01EC3D",
+      "count": 7,
+      "role": "Initialize the sequence and return.",
+      "m": 8,
+      "x": 8,
+      "notes": {
+        "01EC3F": "Select group $0B.",
+        "01EC43": "Sequence three. Durations are 6, 6, 5, 4, 2. The last record at $2F:AAC2 sets $80 and its two counts are never consumed.",
+        "01EC49": "Next update enters state two.",
+        "01EC4B": "No queue request or initial countdown decrement."
+      }
+    },
+    {
+      "at": "01EC4C",
+      "count": 4,
+      "role": "Test the previous flags before advancing.",
+      "m": 8,
+      "x": 8,
+      "notes": {
+        "01EC4E": "If bit seven was already set, skip the advance and queue.",
+        "01EC50": "Starting after initialization, advance to successive records on calls 6, 12, 17 and 21. The relative loop word $FFF1 after the terminal record is never used by this effect.",
+        "01EC54": "The call that first obtains a negative flag still reaches this queue."
+      }
+    },
+    {
+      "at": "01EC58",
+      "count": 3,
+      "role": "End the draw period.",
+      "m": 8,
+      "x": 8,
+      "notes": {
+        "01EC5A": "Schedule state four.",
+        "01EC5C": "No draw request or release yet."
+      }
+    },
+    {
+      "at": "01EC5D",
+      "count": 1,
+      "role": "Release on the following dispatch.",
+      "m": 8,
+      "x": 8,
+      "notes": {
+        "01EC5D": "Clear only header, substates and the two flag bytes."
+      }
+    },
+    {
+      "at": "02D638",
+      "count": 2,
+      "role": "Heavy shot main dispatch.",
+      "m": 8,
+      "x": 8,
+      "notes": {
+        "02D63A": "State two reaches the firing smoke request."
+      }
+    },
+    {
+      "at": "02D643",
+      "count": 22,
+      "role": "Heavy shot initialization.",
+      "m": 8,
+      "x": 8,
+      "notes": {
+        "02D643": "Widen registers.",
+        "02D648": "Set the local contact descriptor.",
+        "02D64A": "Return to byte A. Index width remains sixteen on this path.",
+        "02D65C": "The shot sets its own queue separately.",
+        "02D664": "Set sequence five.",
+        "02D66A": "Enter main state two.",
+        "02D66C": "Start with action zero.",
+        "02D670": "Index width remains sixteen until the caller resets it."
+      }
+    },
+    {
+      "at": "02D671",
+      "count": 13,
+      "role": "Heavy launch, motion and response order.",
+      "m": 8,
+      "x": 8,
+      "notes": {
+        "02D673": "Set response $14.",
+        "02D677": "Offset zero attempts allocation before entering flight.",
+        "02D67A": "Advance the heavy shot sequence even after allocation failure.",
+        "02D682": "A weapon response bypasses player contact.",
+        "02D688": "Player contact also schedules the ending.",
+        "02D68E": "Outside the broader camera window schedules release.",
+        "02D692": "Otherwise queue the heavy shot."
+      }
+    },
+    {
+      "at": "02D696",
+      "count": 5,
+      "role": "Contact interrupts the launch or flight.",
+      "m": 8,
+      "x": 8,
+      "notes": {
+        "02D69A": "Set parent +$02 to four.",
+        "02D69C": "Reset its nested phase."
+      }
+    },
+    {
+      "at": "02D69F",
+      "count": 3,
+      "role": "Schedule heavy retirement.",
+      "m": 8,
+      "x": 8,
+      "notes": {
+        "02D6A1": "Main state four bypasses future attempts."
+      }
+    },
+    {
+      "at": "02D6AA",
+      "count": 2,
+      "role": "Heavy shot requests a local effect.",
+      "m": 8,
+      "x": 8,
+      "notes": {
+        "02D6AA": "Set word indexes.",
+        "02D6AC": "Return byte A, word X and Z set on success."
+      }
+    },
+    {
+      "at": "02D6B0",
+      "count": 24,
+      "role": "Initialize the stationary child and commit parent flight only on success.",
+      "m": 8,
+      "x": 16,
+      "notes": {
+        "02D6B0": "Failure skips both child initialization and the parent phase change.",
+        "02D6B6": "Copy integer X only.",
+        "02D6BB": "Copy integer Y only.",
+        "02D6C2": "Set active to one.",
+        "02D6C7": "Store ID $0D.",
+        "02D6CC": "Copy +$11 from the heavy shot.",
+        "02D6D1": "Copy +$18.",
+        "02D6D4": "Start with state zero.",
+        "02D6D7": "Clear the two following bytes individually.",
+        "02D6DF": "Set the heavy shot timer to 64.",
+        "02D6E3": "Enter parent motion state two.",
+        "02D6E5": "Narrow indexes on both exits."
+      }
+    },
+    {
+      "at": "02D6E8",
+      "count": 7,
+      "role": "Heavy movement after the successful request.",
+      "m": 8,
+      "x": 8,
+      "notes": {
+        "02D6E8": "Integrate X.",
+        "02D6EC": "Query terrain.",
+        "02D6F2": "At or above $33 end without decrementing.",
+        "02D6F4": "Otherwise decrement the 64-step timer.",
+        "02D6F6": "End on zero."
+      }
+    },
+    {
+      "at": "02D6F9",
+      "count": 4,
+      "role": "Switch to the ending.",
+      "m": 8,
+      "x": 8,
+      "notes": {
+        "02D6FB": "Set parent +$02 to four.",
+        "02D6FD": "Reset nested phase."
+      }
+    },
+    {
+      "at": "02D744",
+      "count": 4,
+      "role": "Release the heavy shot.",
+      "m": 8,
+      "x": 8,
+      "notes": {
+        "02D746": "Load a pointer owned by the shot.",
+        "02D748": "Update its owner counter. The smoke has no corresponding operation.",
+        "02D74B": "Release the shot."
+      }
+    },
+    {
+      "at": "08C673",
+      "count": 16,
+      "role": "Decrement and advance sequence.",
+      "m": 8,
+      "x": 8,
+      "notes": {
+        "08C673": "Preserve caller widths.",
+        "08C677": "Decrement the duration once.",
+        "08C679": "Return early if it remains nonzero.",
+        "08C67E": "Select DB $2F.",
+        "08C683": "Advance by a three-byte record.",
+        "08C688": "A clear sign bit advances linearly.",
+        "08C68C": "A set sign bit adds a relative word after the record.",
+        "08C68E": "Continue in the common record loader."
+      }
+    },
+    {
+      "at": "08C690",
+      "count": 38,
+      "role": "Resolve a group and sequence and load one record.",
+      "m": 8,
+      "x": 8,
+      "notes": {
+        "08C690": "Save caller widths.",
+        "08C694": "Save requested selector. Only its low byte is used.",
+        "08C69C": "Save group as a zero-extended byte.",
+        "08C6A1": "Group times three.",
+        "08C6A5": "Load low word of a long group pointer.",
+        "08C6AD": "Read the bank from the same three-byte entry.",
+        "08C6B2": "Install the bank temporarily.",
+        "08C6BB": "Use twice the sequence selector.",
+        "08C6BD": "Read relative word $003F from $2F:AA7D for group $0B sequence three.",
+        "08C6BF": "Add the group base.",
+        "08C6C1": "Set the script cursor.",
+        "08C6C7": "Install duration.",
+        "08C6CD": "Install flags.",
+        "08C6D2": "Install the third byte.",
+        "08C6D6": "Set its high bit.",
+        "08C6D8": "Restore caller data bank.",
+        "08C6D9": "Restore original widths."
+      }
+    },
+    {
+      "at": "08C6DA",
+      "count": 1,
+      "role": "Return to byte-width callers.",
+      "m": 8,
+      "x": 8,
+      "notes": {
+        "08C6DA": "Long return."
+      }
+    },
+    {
+      "at": "80D008",
+      "count": 19,
+      "role": "Ordinary effect pass.",
+      "m": 8,
+      "x": 8,
+      "notes": {
+        "80D00A": "Begin at $1818.",
+        "80D00D": "Make the record the direct page.",
+        "80D00E": "Start every iteration with byte registers.",
+        "80D012": "Skip an inactive entry.",
+        "80D016": "Clear visibility bit seven.",
+        "80D018": "Read local ID.",
+        "80D01A": "Double to index by words.",
+        "80D01C": "Call via the $F653 table.",
+        "80D022": "Use $20-byte stride.",
+        "80D028": "Stop at $1D18 after forty slots."
+      }
+    },
+    {
+      "at": "80D02D",
+      "count": 14,
+      "role": "Restricted effect pass.",
+      "m": 8,
+      "x": 8,
+      "notes": {
+        "80D02F": "Same pool.",
+        "80D037": "Skip zero.",
+        "80D039": "Nonnegative active entries only consider the previous visibility flag.",
+        "80D03D": "Negative active entries clear the old visibility bit.",
+        "80D043": "Same ID table with byte indexes.",
+        "80D046": "Continue traversal."
+      }
+    },
+    {
+      "at": "80D048",
+      "count": 10,
+      "role": "Restricted refresh and scan continuation.",
+      "m": 8,
+      "x": 8,
+      "notes": {
+        "80D04A": "Only previously visible nonnegative records can requeue.",
+        "80D04C": "Refresh visibility without advancing the state machine.",
+        "80D053": "Advance by $20.",
+        "80D059": "Loop over the same forty records."
+      }
+    },
+    {
+      "at": "80D15A",
+      "count": 16,
+      "role": "Regular heavy shot pool pass.",
+      "m": 8,
+      "x": 8,
+      "notes": {
+        "80D15C": "Scan $1318..$1517.",
+        "80D166": "Active records dispatch here.",
+        "80D171": "Advance by $40.",
+        "80D177": "Eight slots in the normal pass."
+      }
+    },
+    {
+      "at": "80D1AA",
+      "count": 12,
+      "role": "Dispatch a shot.",
+      "m": 8,
+      "x": 8,
+      "notes": {
+        "80D1BA": "Load the distinct pool selector.",
+        "80D1BE": "Index by twice +$0A."
+      }
+    },
+    {
+      "at": "80F71C",
+      "count": 2,
+      "role": "Effect $0D bridge.",
+      "m": 8,
+      "x": 8,
+      "notes": {
+        "80F71C": "Call the bank $01 controller.",
+        "80F720": "Return to the relevant pass."
+      }
+    },
+    {
+      "at": "80FA9D",
+      "count": 2,
+      "role": "Heavy shot shared bridge.",
+      "m": 8,
+      "x": 8,
+      "notes": {
+        "80FA9D": "Both $FA37 and $FA39 select this call.",
+        "80FAA1": "Return from the shot to the pool loop."
+      }
+    }
+  ],
+  "fields": [
+    {
+      "base": "Effect $0D, D at $1818 + $20 times slot",
+      "offset": "+$00",
+      "size": 1,
+      "meaning": "One on activation. The restricted pass can only refresh this positive record, while negative values permit controller execution.",
+      "refs": [
+        "02D6C2",
+        "80D012",
+        "80D039",
+        "00DB5E"
+      ]
+    },
+    {
+      "base": "Effect $0D, D at $1818 + $20 times slot",
+      "offset": "+$01",
+      "size": 1,
+      "meaning": "Zero initializes, two checks flags and four releases. Byte offsets directly index program-bank words.",
+      "refs": [
+        "02D6D4",
+        "01EC32",
+        "01EC49",
+        "01EC5A",
+        "00DB5E"
+      ]
+    },
+    {
+      "base": "Effect $0D, D at $1818 + $20 times slot",
+      "offset": "+$02",
+      "size": 2,
+      "meaning": "Two bytes cleared separately by the producer and as a word on release. No subdispatch here.",
+      "refs": [
+        "02D6D7",
+        "02D6DA",
+        "00DB60"
+      ]
+    },
+    {
+      "base": "Effect $0D, D at $1818 + $20 times slot",
+      "offset": "+$04",
+      "size": 1,
+      "meaning": "X fraction is retained because the copied word starts one byte later.",
+      "refs": [
+        "02D6B6"
+      ]
+    },
+    {
+      "base": "Effect $0D, D at $1818 + $20 times slot",
+      "offset": "+$05",
+      "size": 2,
+      "meaning": "Stationary integer X copied once from the heavy shot.",
+      "refs": [
+        "02D6B6",
+        "00D85C"
+      ]
+    },
+    {
+      "base": "Effect $0D, D at $1818 + $20 times slot",
+      "offset": "+$07",
+      "size": 1,
+      "meaning": "Y fraction similarly left untouched.",
+      "refs": [
+        "02D6BB"
+      ]
+    },
+    {
+      "base": "Effect $0D, D at $1818 + $20 times slot",
+      "offset": "+$08",
+      "size": 2,
+      "meaning": "Stationary integer Y copied once.",
+      "refs": [
+        "02D6BB",
+        "00D86B"
+      ]
+    },
+    {
+      "base": "Effect $0D, D at $1818 + $20 times slot",
+      "offset": "+$0A",
+      "size": 1,
+      "meaning": "Effect ID $0D in the $F653 table.",
+      "refs": [
+        "02D6C7",
+        "80D018",
+        "80D03F"
+      ]
+    },
+    {
+      "base": "Effect $0D, D at $1818 + $20 times slot",
+      "offset": "+$0E",
+      "size": 1,
+      "meaning": "Visibility status set to $81 or cleared by the draw window. Independent of expiry.",
+      "refs": [
+        "80D016",
+        "00D87B",
+        "00D882",
+        "00DB62"
+      ]
+    },
+    {
+      "base": "Effect $0D, D at $1818 + $20 times slot",
+      "offset": "+$0F",
+      "size": 1,
+      "meaning": "Record flag. Bit seven is tested before advancing and leads to the non-drawing step.",
+      "refs": [
+        "08C6CD",
+        "01EC4C",
+        "01EC4E"
+      ]
+    },
+    {
+      "base": "Effect $0D, D at $1818 + $20 times slot",
+      "offset": "+$11",
+      "size": 1,
+      "meaning": "Flags copied from parent.",
+      "refs": [
+        "02D6CA",
+        "02D6CC"
+      ]
+    },
+    {
+      "base": "Effect $0D, D at $1818 + $20 times slot",
+      "offset": "+$12",
+      "size": 1,
+      "meaning": "Queue offset read from the reused slot. This producer does not set it.",
+      "refs": [
+        "00D886",
+        "00D88C"
+      ]
+    },
+    {
+      "base": "Effect $0D, D at $1818 + $20 times slot",
+      "offset": "+$13",
+      "size": 1,
+      "meaning": "Countdown in controller advances. The final record duration is installed but never decremented by the smoke.",
+      "refs": [
+        "08C6C7",
+        "08C677",
+        "01EC4E"
+      ]
+    },
+    {
+      "base": "Effect $0D, D at $1818 + $20 times slot",
+      "offset": "+$14",
+      "size": 2,
+      "meaning": "Sequence cursor. Group $0B resolves to $2F:AA77. Relative word $003F at $2F:AA7D selects $2F:AAB6. Advance in three-byte steps.",
+      "refs": [
+        "08C6A9",
+        "08C6BD",
+        "08C6BF",
+        "08C6C1",
+        "08C683"
+      ]
+    },
+    {
+      "base": "Effect $0D, D at $1818 + $20 times slot",
+      "offset": "+$16",
+      "size": 1,
+      "meaning": "Group $0B. The caller requests sequence three.",
+      "refs": [
+        "01EC3F",
+        "01EC43",
+        "08C697"
+      ]
+    },
+    {
+      "base": "Effect $0D, D at $1818 + $20 times slot",
+      "offset": "+$17",
+      "size": 1,
+      "meaning": "Third record byte with bit seven forced on load.",
+      "refs": [
+        "08C6D2",
+        "08C6D6"
+      ]
+    },
+    {
+      "base": "Effect $0D, D at $1818 + $20 times slot",
+      "offset": "+$18",
+      "size": 1,
+      "meaning": "Additional context inherited from the shot.",
+      "refs": [
+        "02D6CF",
+        "02D6D1"
+      ]
+    },
+    {
+      "base": "Heavy shot, D",
+      "offset": "+$02",
+      "size": 1,
+      "meaning": "Action zero retries allocation if no other response changed state. Two is flight and four is the ending.",
+      "refs": [
+        "02D675",
+        "02D6E3",
+        "02D69A",
+        "02D6FB"
+      ]
+    },
+    {
+      "base": "Heavy shot, D",
+      "offset": "+$39",
+      "size": 1,
+      "meaning": "Flight timer loaded with 64 only on successful launch.",
+      "refs": [
+        "02D6DF",
+        "02D6F4"
+      ]
+    },
+    {
+      "base": "Heavy shot, D",
+      "offset": "+$37",
+      "size": 2,
+      "meaning": "Owner record address used on release. The child setup copies neither this pointer nor an equivalent owner link.",
+      "refs": [
+        "02D746",
+        "02D748"
+      ]
+    }
+  ],
+  "pointers": [
+    {
+      "at": "00D88F",
+      "use": "00D88C",
+      "width": 2,
+      "target": "00D8B0",
+      "bank": "00",
+      "meaning": "Queue +$00, program-bank word."
+    },
+    {
+      "at": "00D891",
+      "use": "00D88C",
+      "width": 2,
+      "target": "00D8C5",
+      "bank": "00",
+      "meaning": "Queue +$02, program-bank word."
+    },
+    {
+      "at": "00D893",
+      "use": "00D88C",
+      "width": 2,
+      "target": "00D8DA",
+      "bank": "00",
+      "meaning": "Queue +$04, program-bank word."
+    },
+    {
+      "at": "00D895",
+      "use": "00D88C",
+      "width": 2,
+      "target": "00D8EF",
+      "bank": "00",
+      "meaning": "Queue +$06, program-bank word."
+    },
+    {
+      "at": "00D897",
+      "use": "00D88C",
+      "width": 2,
+      "target": "00D904",
+      "bank": "00",
+      "meaning": "Queue +$08, program-bank word."
+    },
+    {
+      "at": "00D899",
+      "use": "00D88C",
+      "width": 2,
+      "target": "00D89B",
+      "bank": "00",
+      "meaning": "Queue +$0A, program-bank word."
+    },
+    {
+      "at": "01EC37",
+      "use": "01EC34",
+      "width": 2,
+      "target": "01EC3D",
+      "bank": "01",
+      "meaning": "Smoke state +$00, program-bank word."
+    },
+    {
+      "at": "01EC39",
+      "use": "01EC34",
+      "width": 2,
+      "target": "01EC4C",
+      "bank": "01",
+      "meaning": "Smoke state +$02, program-bank word."
+    },
+    {
+      "at": "01EC3B",
+      "use": "01EC34",
+      "width": 2,
+      "target": "01EC5D",
+      "bank": "01",
+      "meaning": "Smoke state +$04, program-bank word."
+    },
+    {
+      "at": "01EC44",
+      "use": "01EC43",
+      "width": 3,
+      "target": "08C690",
+      "bank": "08",
+      "meaning": "Sequence three. Durations are 6, 6, 5, 4, 2. The last record at $2F:AAC2 sets $80 and its two counts are never consumed."
+    },
+    {
+      "at": "01EC51",
+      "use": "01EC50",
+      "width": 3,
+      "target": "08C673",
+      "bank": "08",
+      "meaning": "Starting after initialization, advance to successive records on calls 6, 12, 17 and 21. The relative loop word $FFF1 after the terminal record is never used by this effect."
+    },
+    {
+      "at": "01EC55",
+      "use": "01EC54",
+      "width": 3,
+      "target": "00D859",
+      "bank": "00",
+      "meaning": "The call that first obtains a negative flag still reaches this queue."
+    },
+    {
+      "at": "01EC5E",
+      "use": "01EC5D",
+      "width": 3,
+      "target": "00DB5C",
+      "bank": "00",
+      "meaning": "Clear only header, substates and the two flag bytes."
+    },
+    {
+      "at": "02D63D",
+      "use": "02D63A",
+      "width": 2,
+      "target": "02D643",
+      "bank": "02",
+      "meaning": "Heavy main state +$00, program-bank word."
+    },
+    {
+      "at": "02D63F",
+      "use": "02D63A",
+      "width": 2,
+      "target": "02D671",
+      "bank": "02",
+      "meaning": "Heavy main state +$02, program-bank word."
+    },
+    {
+      "at": "02D641",
+      "use": "02D63A",
+      "width": 2,
+      "target": "02D744",
+      "bank": "02",
+      "meaning": "Heavy main state +$04, program-bank word."
+    },
+    {
+      "at": "02D665",
+      "use": "02D664",
+      "width": 3,
+      "target": "08C690",
+      "bank": "08",
+      "meaning": "Set sequence five."
+    },
+    {
+      "at": "02D67B",
+      "use": "02D67A",
+      "width": 3,
+      "target": "08C673",
+      "bank": "08",
+      "meaning": "Advance the heavy shot sequence even after allocation failure."
+    },
+    {
+      "at": "02D67F",
+      "use": "02D67E",
+      "width": 3,
+      "target": "08D79A",
+      "bank": "08",
+      "meaning": "Heavy launch, motion and response order."
+    },
+    {
+      "at": "02D685",
+      "use": "02D684",
+      "width": 3,
+      "target": "08D752",
+      "bank": "08",
+      "meaning": "Heavy launch, motion and response order."
+    },
+    {
+      "at": "02D68B",
+      "use": "02D68A",
+      "width": 3,
+      "target": "00D813",
+      "bank": "00",
+      "meaning": "Heavy launch, motion and response order."
+    },
+    {
+      "at": "02D693",
+      "use": "02D692",
+      "width": 3,
+      "target": "00D859",
+      "bank": "00",
+      "meaning": "Otherwise queue the heavy shot."
+    },
+    {
+      "at": "02D6A4",
+      "use": "02D677",
+      "width": 2,
+      "target": "02D6AA",
+      "bank": "02",
+      "meaning": "Heavy action +$00, program-bank word."
+    },
+    {
+      "at": "02D6A6",
+      "use": "02D677",
+      "width": 2,
+      "target": "02D6E8",
+      "bank": "02",
+      "meaning": "Heavy action +$02, program-bank word."
+    },
+    {
+      "at": "02D6A8",
+      "use": "02D677",
+      "width": 2,
+      "target": "02D700",
+      "bank": "02",
+      "meaning": "Heavy action +$04, program-bank word."
+    },
+    {
+      "at": "02D6AD",
+      "use": "02D6AC",
+      "width": 3,
+      "target": "00DA97",
+      "bank": "00",
+      "meaning": "Return byte A, word X and Z set on success."
+    },
+    {
+      "at": "02D6E9",
+      "use": "02D6E8",
+      "width": 3,
+      "target": "00D9E3",
+      "bank": "00",
+      "meaning": "Integrate X."
+    },
+    {
+      "at": "02D6ED",
+      "use": "02D6EC",
+      "width": 3,
+      "target": "08CB5C",
+      "bank": "08",
+      "meaning": "Query terrain."
+    },
+    {
+      "at": "02D74C",
+      "use": "02D74B",
+      "width": 3,
+      "target": "00DB67",
+      "bank": "00",
+      "meaning": "Release the shot."
+    },
+    {
+      "at": "2FA021",
+      "use": "08C6A5",
+      "width": 3,
+      "target": "2FAA77",
+      "bank": "2F",
+      "meaning": "Group $0B in the three-byte directory. Third byte is read separately at $08:C6AD."
+    },
+    {
+      "at": "80D04D",
+      "use": "80D04C",
+      "width": 3,
+      "target": "00D859",
+      "bank": "00",
+      "meaning": "Refresh visibility without advancing the state machine."
+    },
+    {
+      "at": "80D167",
+      "use": "80D166",
+      "width": 2,
+      "target": "80D1AA",
+      "bank": "80",
+      "meaning": "Active records dispatch here."
+    },
+    {
+      "at": "80F66D",
+      "use": "80D01C",
+      "width": 2,
+      "target": "80F71C",
+      "bank": "80",
+      "meaning": "Effect selector $0D doubled to offset $1A in both passes. The second instruction at $80:D043 reads this same word for a negative active byte."
+    },
+    {
+      "at": "80F71D",
+      "use": "80F71C",
+      "width": 3,
+      "target": "01EC32",
+      "bank": "01",
+      "meaning": "Call the bank $01 controller."
+    },
+    {
+      "at": "80FA37",
+      "use": "80D1BE",
+      "width": 2,
+      "target": "80FA9D",
+      "bank": "80",
+      "meaning": "Heavy shot selector zero in this pool."
+    },
+    {
+      "at": "80FA39",
+      "use": "80D1BE",
+      "width": 2,
+      "target": "80FA9D",
+      "bank": "80",
+      "meaning": "Selector one is an alias."
+    },
+    {
+      "at": "80FA9E",
+      "use": "80FA9D",
+      "width": 3,
+      "target": "02D638",
+      "bank": "02",
+      "meaning": "Both $FA37 and $FA39 select this call."
+    }
+  ]
+}

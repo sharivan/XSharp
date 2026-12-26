@@ -1,0 +1,1715 @@
+{
+  "id": "x3-pool-f8a4-00",
+  "game": "X3",
+  "title": "Auxiliary ID $00, attached quadrants and upward motion",
+  "summary": "X3 USA, SHA-1 B226F7EC59283B05C1E276E2F433893F45027CAC. $80DC56 dispatches a separate twelve-record pool via the $80F8A4 directory. Its first word leads to $80F8BA and a long call to $0183A0 with byte A and X. With a clear subtype sign, initialization promotes the header, anchors at signed offsets from the player and starts a 52-visit delay. Two subsequent sequence markers schedule release. Only odd values of $09CC attempt to submit the attached record. A set subtype sign instead selects two random initial coordinates, initial upward speed and immediate submission. In the moving route a failed visibility test schedules retirement during the next active visit, which still accelerates and attempts submission. A full queue leaves visibility marked, so it cannot by itself cause retirement.",
+  "sources": [
+    "EnemyExtractor/RomImage.cs",
+    "docs/parity/native-code/x3/x3-armor-shield.md",
+    "docs/parity/native-code/x3/x3-service-04d4c9.md"
+  ],
+  "blocks": [
+    {
+      "at": "80DC06",
+      "m": 8,
+      "x": 8,
+      "count": 14,
+      "role": "Normal auxiliary scan.",
+      "notes": {
+        "80DC06": "Widen A to prepare the initial record address.",
+        "80DC08": "Start at $0B48.",
+        "80DC0B": "Transfer current record base to D.",
+        "80DC0C": "Force byte registers.",
+        "80DC10": "Skip empty records.",
+        "80DC12": "Both positive and negative headers dispatch.",
+        "80DC15": "Set word A and clear carry.",
+        "80DC18": "Advance one $20-byte record.",
+        "80DC1B": "Stop below $0CC8, twelve slots.",
+        "80DC1E": "Loop for another record.",
+        "80DC20": "Restore byte registers."
+      }
+    },
+    {
+      "at": "80DC23",
+      "m": 8,
+      "x": 8,
+      "count": 9,
+      "role": "Alternate scan dispatches negative headers only.",
+      "notes": {
+        "80DC25": "Begin at the same pool.",
+        "80DC28": "Select the record in D.",
+        "80DC29": "Reset byte widths.",
+        "80DC2D": "Zero bypasses all updates.",
+        "80DC2F": "Positive headers bypass the local controller.",
+        "80DC31": "Negative dispatches as usual.",
+        "80DC34": "Join the stride."
+      }
+    },
+    {
+      "at": "80DC36",
+      "m": 8,
+      "x": 8,
+      "count": 10,
+      "role": "Positive alternate records use the submission marker.",
+      "notes": {
+        "80DC38": "A clear high bit skips submission.",
+        "80DC3A": "Submit without advancing local state.",
+        "80DC3E": "Widen A and clear carry.",
+        "80DC41": "Same $20-byte step.",
+        "80DC44": "Same exclusive pool end.",
+        "80DC47": "Repeat.",
+        "80DC49": "Restore byte widths."
+      }
+    },
+    {
+      "at": "80DC4C",
+      "m": 8,
+      "x": 8,
+      "count": 7,
+      "role": "Shared auxiliary directory.",
+      "notes": {
+        "80DC4C": "Select byte A.",
+        "80DC50": "Clear only the high bit of +0E.",
+        "80DC52": "Read the auxiliary ID at +0A.",
+        "80DC54": "Double it to index words.",
+        "80DC56": "Jump via bank 80. ID zero selects the first word."
+      }
+    },
+    {
+      "at": "80F8BA",
+      "m": 8,
+      "x": 8,
+      "count": 2,
+      "role": "Bank 80 bridge.",
+      "notes": {
+        "80F8BA": "Call the dedicated bank 01 entry.",
+        "80F8BE": "Return to whichever auxiliary scan invoked the dispatcher."
+      }
+    },
+    {
+      "at": "0183A0",
+      "m": 8,
+      "x": 8,
+      "count": 3,
+      "role": "Subtype sign selects a different outer dispatch table.",
+      "notes": {
+        "0183A0": "Read +0B as a byte.",
+        "0183A2": "High bit clear selects the attached route.",
+        "0183A4": "High bit set jumps to $8422."
+      }
+    },
+    {
+      "at": "0183A7",
+      "m": 8,
+      "x": 8,
+      "count": 2,
+      "role": "Subtype sign selects a different outer dispatch table.",
+      "notes": {
+        "0183A7": "Load outer mode.",
+        "0183A9": "Select an attached routine by even byte index."
+      }
+    },
+    {
+      "at": "0183B2",
+      "m": 8,
+      "x": 8,
+      "count": 17,
+      "role": "Attached mode zero enables alternate-scan updates and selects the first sequence.",
+      "notes": {
+        "0183B2": "Select high header bit.",
+        "0183B4": "Merge bit 7 into existing +00.",
+        "0183B8": "Set outer mode 2.",
+        "0183BA": "Clear +12.",
+        "0183BC": "Clear +18.",
+        "0183BE": "Index by full low subtype.",
+        "0183C0": "Read the quadrant flag at $06B7C6+subtype.",
+        "0183C3": "Combine with $36.",
+        "0183C5": "Save combined flags.",
+        "0183C7": "Anchor to player before the first script.",
+        "0183CA": "Initial countdown $34 = 52 visits to phase zero.",
+        "0183CC": "Save countdown.",
+        "0183CE": "Select $83.",
+        "0183D0": "Store sequence bank selector.",
+        "0183D2": "Script index zero.",
+        "0183D4": "Tail-call initialization. No local submission on this entry."
+      }
+    },
+    {
+      "at": "0183D8",
+      "m": 8,
+      "x": 8,
+      "count": 7,
+      "role": "Advance first, reposition, then test the global low bit.",
+      "notes": {
+        "0183D8": "Load byte substate.",
+        "0183DA": "Indirect short call by even offset.",
+        "0183DD": "Re-anchor after any marker transition.",
+        "0183E0": "Read the global byte.",
+        "0183E3": "Carry receives bit zero.",
+        "0183E4": "Clear skips submission.",
+        "0183E6": "Set uses the wider submission rectangle."
+      }
+    },
+    {
+      "at": "0183EA",
+      "m": 8,
+      "x": 8,
+      "count": 1,
+      "role": "Advance first, reposition, then test the global low bit.",
+      "notes": {
+        "0183EA": "Return without submitting."
+      }
+    },
+    {
+      "at": "0183F1",
+      "m": 8,
+      "x": 8,
+      "count": 6,
+      "role": "Attached countdown.",
+      "notes": {
+        "0183F1": "Decrement before testing.",
+        "0183F3": "Nonzero skips phase change.",
+        "0183F5": "Select first marker wait.",
+        "0183F7": "On visit 52 switch to phase 2.",
+        "0183F9": "Advance the current sequence even on transition.",
+        "0183FD": "Return to anchor and parity gate."
+      }
+    },
+    {
+      "at": "0183FE",
+      "m": 8,
+      "x": 8,
+      "count": 8,
+      "role": "First marker wait.",
+      "notes": {
+        "0183FE": "Read status from the preceding sequence step.",
+        "018400": "Nonnegative bypasses switch.",
+        "018402": "Select second wait.",
+        "018404": "Store phase 4.",
+        "018406": "Select script one.",
+        "018408": "Initialize replacement on a negative marker.",
+        "01840C": "Advance in this same visit, including immediately after initialization.",
+        "018410": "Return to common logic."
+      }
+    },
+    {
+      "at": "018411",
+      "m": 8,
+      "x": 8,
+      "count": 6,
+      "role": "Second marker schedules retirement.",
+      "notes": {
+        "018411": "Test status before advancing.",
+        "018413": "Nonnegative keeps outer mode.",
+        "018415": "Prepare mode 4.",
+        "018417": "Schedule release next scan.",
+        "018419": "Still advance and allow caller to anchor and test submission.",
+        "01841D": "Return to common path."
+      }
+    },
+    {
+      "at": "01841E",
+      "m": 8,
+      "x": 8,
+      "count": 1,
+      "role": "Second marker schedules retirement.",
+      "notes": {
+        "01841E": "Both outer mode 4 cases clear through the same helper."
+      }
+    },
+    {
+      "at": "018422",
+      "m": 8,
+      "x": 8,
+      "count": 2,
+      "role": "Negative subtype routes through a separate table.",
+      "notes": {
+        "018422": "Read the same outer mode byte.",
+        "018424": "Jump by even offsets 0, 2 or 4."
+      }
+    },
+    {
+      "at": "01842D",
+      "m": 8,
+      "x": 8,
+      "count": 35,
+      "role": "Moving initialization indexes a word with a byte register and samples two consecutive offsets.",
+      "notes": {
+        "01842D": "Prepare outer mode 2.",
+        "01842F": "No explicit high-bit promotion of +00 on this route.",
+        "018431": "Clear +12.",
+        "018433": "Clear +18.",
+        "018437": "Use $36 without quadrant bits.",
+        "018439": "Widen A alone.",
+        "01843B": "Load subtype and adjacent byte.",
+        "01843D": "Keep subtype.",
+        "018440": "Double in word A.",
+        "018441": "Byte X truncates the shifted sign bit.",
+        "018442": "Read speed word at $06B7D2 + 2*(subtype & $7F).",
+        "018445": "Store initial Y velocity.",
+        "018447": "Zero X velocity.",
+        "018449": "Set low increment $20 and high decrement zero.",
+        "01844C": "Store both bytes.",
+        "01844E": "First random sample.",
+        "018452": "Keep 0..255.",
+        "018456": "Add global X origin with wrap.",
+        "018459": "Store X integer.",
+        "01845B": "Second random sample.",
+        "01845F": "Keep 0..255.",
+        "018463": "Add global Y origin.",
+        "018466": "Store Y integer.",
+        "018468": "Restore byte A.",
+        "01846A": "Select bank $83.",
+        "01846C": "Store sequence bank.",
+        "01846E": "Read subtype again.",
+        "018470": "Discard route bit.",
+        "018473": "Add two to obtain script index.",
+        "018475": "Initialize selected sequence.",
+        "018479": "Tail-submit immediately, before any motion."
+      }
+    },
+    {
+      "at": "01847D",
+      "m": 8,
+      "x": 8,
+      "count": 6,
+      "role": "Moving continuation uses previous visibility and always integrates.",
+      "notes": {
+        "01847D": "Test remaining +0E after dispatcher clears bit 7.",
+        "01847F": "Nonzero bypasses scheduling.",
+        "018481": "Select release mode.",
+        "018483": "Schedule release for next visit only.",
+        "018485": "Accelerate before integration, even after scheduling release.",
+        "018489": "Submit once more. No local sequence step here."
+      }
+    },
+    {
+      "at": "01848D",
+      "m": 8,
+      "x": 8,
+      "count": 23,
+      "role": "Anchor by signed offsets, leaving fractional components alone.",
+      "notes": {
+        "01848D": "Widen A, keep X byte-sized.",
+        "01848F": "Load subtype and adjacent byte.",
+        "018491": "Mask high byte.",
+        "018494": "Two bytes per offset pair.",
+        "018495": "X receives low byte of doubled subtype.",
+        "018496": "Read signed X offset from $06B7CA,X.",
+        "018499": "Keep low byte.",
+        "01849C": "Test sign.",
+        "01849F": "Positive jumps over extension.",
+        "0184A1": "Extend negative to word.",
+        "0184A5": "Add player X.",
+        "0184A8": "Write integer X only.",
+        "0184AA": "Read signed Y offset from $06B7CB,X.",
+        "0184AD": "Keep low byte.",
+        "0184B0": "Test sign.",
+        "0184B3": "Positive jumps over extension.",
+        "0184B5": "Sign-extend negative byte.",
+        "0184B9": "Add player Y.",
+        "0184BC": "Write integer Y only.",
+        "0184BE": "Restore byte A.",
+        "0184C0": "Return to initializer or shared continuation."
+      }
+    },
+    {
+      "at": "02D611",
+      "m": 8,
+      "x": 8,
+      "count": 18,
+      "role": "Wider visibility gate, only called here from the attached route on set parity.",
+      "notes": {
+        "02D611": "Use word coordinates.",
+        "02D614": "Record X.",
+        "02D616": "Subtract origin X.",
+        "02D61A": "Bias by 96.",
+        "02D61D": "Compare unsigned against 448.",
+        "02D620": "Outside clears +0E.",
+        "02D623": "Record Y.",
+        "02D625": "Subtract origin Y.",
+        "02D629": "Bias by 80.",
+        "02D62C": "Compare unsigned against 384.",
+        "02D62F": "Inside jumps to mark and enqueue.",
+        "02D631": "Restore bytes.",
+        "02D633": "Clear marker on either miss.",
+        "02D635": "Return directly through tail call."
+      }
+    },
+    {
+      "at": "02D636",
+      "m": 8,
+      "x": 8,
+      "count": 18,
+      "role": "Ordinary visibility gate for moving records, including the initializer.",
+      "notes": {
+        "02D636": "Widen A.",
+        "02D639": "Record X.",
+        "02D63B": "Subtract origin X.",
+        "02D63F": "Bias by 32.",
+        "02D642": "Compare unsigned against 320.",
+        "02D645": "Out of bounds clears +0E.",
+        "02D648": "Record Y.",
+        "02D64A": "Subtract origin Y.",
+        "02D64E": "Bias by 32.",
+        "02D651": "Compare unsigned against 288.",
+        "02D654": "Inside joins the same marker writer.",
+        "02D658": "Clear the whole byte on miss.",
+        "02D65A": "Return without a list entry."
+      }
+    },
+    {
+      "at": "02D65B",
+      "m": 8,
+      "x": 8,
+      "count": 8,
+      "role": "Ordinary visibility gate for moving records, including the initializer.",
+      "notes": {
+        "02D65B": "Restore byte A.",
+        "02D65D": "Prepare two bits.",
+        "02D65F": "Set +0E to $81. Next dispatch removes only $80.",
+        "02D661": "Force byte widths.",
+        "02D663": "Read queue selector, zero on both initializers.",
+        "02D665": "Nonnegative selects directly.",
+        "02D667": "Negative defaults to $0A.",
+        "02D669": "Jump through queue directory."
+      }
+    },
+    {
+      "at": "02D736",
+      "m": 8,
+      "x": 8,
+      "count": 15,
+      "role": "Accelerate before motion.",
+      "notes": {
+        "02D736": "Save processor status.",
+        "02D737": "Word A.",
+        "02D73A": "Load acceleration bytes.",
+        "02D73C": "Keep unsigned Y increment.",
+        "02D73F": "Add to current Y speed.",
+        "02D741": "Store before position update.",
+        "02D744": "Read X decrement byte.",
+        "02D746": "Mask next byte.",
+        "02D749": "Compute decrement minus speed.",
+        "02D74B": "Complement.",
+        "02D74E": "Complete negation.",
+        "02D74F": "Store speed minus decrement.",
+        "02D751": "Branch to full position integration."
+      }
+    },
+    {
+      "at": "02D78F",
+      "m": 16,
+      "x": 8,
+      "count": 25,
+      "role": "Integrate signed velocities into positions containing eight fractional bits.",
+      "notes": {
+        "02D78F": "Word A and clear carry.",
+        "02D791": "Load X fraction and low integer.",
+        "02D793": "Add X velocity.",
+        "02D795": "Store low word.",
+        "02D79B": "Test high velocity sign.",
+        "02D79F": "Negative extends by $FF.",
+        "02D7A0": "Include carry in X high byte.",
+        "02D7A2": "Save high integer.",
+        "02D7A6": "Begin subtraction with no borrow.",
+        "02D7A7": "Load Y fraction and low integer.",
+        "02D7A9": "Positive speed moves up.",
+        "02D7AB": "Store low word.",
+        "02D7AF": "Default extension zero.",
+        "02D7B2": "Test Y sign.",
+        "02D7B6": "Negative extends by $FF.",
+        "02D7BB": "Subtract extension with borrow.",
+        "02D7BE": "Store high Y.",
+        "02D7C0": "Recover status saved by $D736."
+      }
+    },
+    {
+      "at": "02D7C1",
+      "m": 8,
+      "x": 8,
+      "count": 1,
+      "role": "Integrate signed velocities into positions containing eight fractional bits.",
+      "notes": {
+        "02D7C1": "Return to submission."
+      }
+    },
+    {
+      "at": "02D928",
+      "m": 8,
+      "x": 8,
+      "count": 6,
+      "role": "Both terminal cases clear three words.",
+      "notes": {
+        "02D928": "Word A.",
+        "02D92A": "Clear header and outer mode.",
+        "02D92C": "Clear phase and next byte.",
+        "02D92E": "Clear submission and sequence status.",
+        "02D930": "Restore byte A.",
+        "02D932": "Coordinates, ID and subtype remain outside these writes."
+      }
+    },
+    {
+      "at": "04BE35",
+      "m": 16,
+      "x": 8,
+      "count": 13,
+      "role": "Two calls update shared state and restore word A on the moving path.",
+      "notes": {
+        "04BE35": "Save incoming word accumulator mode.",
+        "04BE38": "Read shared 16-bit state.",
+        "04BE3B": "Double.",
+        "04BE3D": "Add initial value modulo 65536.",
+        "04BE40": "Swap bytes.",
+        "04BE41": "Byte A for output calculation.",
+        "04BE43": "Store tripled high byte.",
+        "04BE47": "Add old low byte.",
+        "04BE4A": "Save and return the new low byte.",
+        "04BE4D": "Restore incoming status."
+      }
+    },
+    {
+      "at": "04BE4E",
+      "m": 8,
+      "x": 8,
+      "count": 1,
+      "role": "Two calls update shared state and restore word A on the moving path.",
+      "notes": {
+        "04BE4E": "Return to one of the two coordinate calculations."
+      }
+    },
+    {
+      "at": "80D98B",
+      "m": 8,
+      "x": 8,
+      "count": 8,
+      "role": "Optional player service precedes the first optional auxiliary pass.",
+      "notes": {
+        "80D98B": "Call the player service.",
+        "80D98F": "Clear the global byte.",
+        "80D992": "Read pass-order selector.",
+        "80D995": "Nonzero bypasses early pass.",
+        "80D997": "Read scan mode.",
+        "80D99A": "Zero selects ordinary preceding pass.",
+        "80D99C": "Alternate preceding pass.",
+        "80D99F": "Rejoin on scan mode."
+      }
+    },
+    {
+      "at": "80D9A1",
+      "m": 8,
+      "x": 8,
+      "count": 5,
+      "role": "Optional player service precedes the first optional auxiliary pass.",
+      "notes": {
+        "80D9A1": "Ordinary preceding pass.",
+        "80D9A4": "Read scan mode again.",
+        "80D9A7": "Zero selects ordinary auxiliary walk.",
+        "80D9A9": "Alternate auxiliary walk.",
+        "80D9AC": "Skip ordinary walk."
+      }
+    },
+    {
+      "at": "80D9AE",
+      "m": 8,
+      "x": 8,
+      "count": 1,
+      "role": "Optional player service precedes the first optional auxiliary pass.",
+      "notes": {
+        "80D9AE": "Ordinary auxiliary walk."
+      }
+    },
+    {
+      "at": "80D9D8",
+      "m": 8,
+      "x": 8,
+      "count": 6,
+      "role": "Later scheduling test rereads both flags after intervening pools.",
+      "notes": {
+        "80D9D8": "Recheck pass order.",
+        "80D9DB": "Zero bypasses this delayed pass.",
+        "80D9DD": "Read scan mode.",
+        "80D9E0": "Zero selects ordinary preceding pass.",
+        "80D9E2": "Alternate preceding pass.",
+        "80D9E5": "Join scan-mode test."
+      }
+    },
+    {
+      "at": "80D9E7",
+      "m": 8,
+      "x": 8,
+      "count": 5,
+      "role": "Later scheduling test rereads both flags after intervening pools.",
+      "notes": {
+        "80D9E7": "Ordinary preceding pass.",
+        "80D9EA": "Reread scan mode.",
+        "80D9ED": "Zero selects ordinary auxiliary walk.",
+        "80D9EF": "Alternate auxiliary walk.",
+        "80D9F2": "Skip ordinary call."
+      }
+    },
+    {
+      "at": "80D9F4",
+      "m": 8,
+      "x": 8,
+      "count": 1,
+      "role": "Later scheduling test rereads both flags after intervening pools.",
+      "notes": {
+        "80D9F4": "Ordinary auxiliary walk."
+      }
+    },
+    {
+      "at": "04D4E5",
+      "m": 16,
+      "x": 16,
+      "count": 18,
+      "role": "Bulk cleanup of this auxiliary pool skips three IDs, excluding zero.",
+      "notes": {
+        "04D4E5": "First record base.",
+        "04D4E8": "Read ID and subtype.",
+        "04D4EB": "Keep ID only.",
+        "04D4F1": "ID 1 survives.",
+        "04D4F6": "ID 7 survives.",
+        "04D4FB": "ID 4 survives.",
+        "04D4FD": "All other IDs including zero lose header and mode.",
+        "04D500": "Clear phase pair.",
+        "04D503": "Clear submission and sequence status.",
+        "04D508": "Step one record.",
+        "04D50C": "Exclusive end.",
+        "04D50F": "Repeat before switching pools."
+      }
+    },
+    {
+      "at": "04B94A",
+      "m": 8,
+      "x": 8,
+      "count": 16,
+      "role": "Advance when the byte delay expires. Word pointer updates are relative to bank $3F here.",
+      "notes": {
+        "04B94A": "Preserve caller status.",
+        "04B94B": "Save DBR.",
+        "04B94C": "Byte widths.",
+        "04B94E": "Decrement delay modulo 256.",
+        "04B950": "Nonzero takes the fast exit.",
+        "04B952": "Select bank $3F.",
+        "04B955": "Install data bank.",
+        "04B956": "Widen A and clear carry.",
+        "04B958": "Read current offset.",
+        "04B95A": "Advance by a three-byte record.",
+        "04B95D": "Read previous status.",
+        "04B95F": "Nonnegative uses the new offset directly.",
+        "04B961": "For a negative marker store the intermediate pointer.",
+        "04B963": "Add its indirect displacement, retaining previous carry.",
+        "04B965": "Join the shared record reader, X still byte-sized."
+      }
+    },
+    {
+      "at": "04B967",
+      "m": 8,
+      "x": 8,
+      "count": 24,
+      "role": "Select a sequence via a three-byte directory, then a word relative to that directory target.",
+      "notes": {
+        "04B967": "Preserve status.",
+        "04B968": "Save DBR.",
+        "04B969": "Widen A and both index registers.",
+        "04B96B": "Save selector, masked on reload.",
+        "04B96E": "Read bank selector and neighboring byte.",
+        "04B970": "Keep only selector.",
+        "04B973": "Save selector.",
+        "04B976": "Double.",
+        "04B978": "Add original for stride three.",
+        "04B97B": "Word X indexes directory.",
+        "04B97C": "Load base at $3F8000 + selector*3.",
+        "04B980": "Save offset.",
+        "04B982": "Byte A.",
+        "04B984": "Read bank from the third byte.",
+        "04B989": "Install directory-selected bank.",
+        "04B98A": "Restore word A.",
+        "04B98C": "Reload sequence selector.",
+        "04B98F": "Keep low byte.",
+        "04B992": "Double to index relative words.",
+        "04B993": "Transfer to word Y.",
+        "04B994": "Read relative word.",
+        "04B996": "Add base offset. Carry is clear after doubling a masked byte."
+      }
+    },
+    {
+      "at": "04B998",
+      "m": 16,
+      "x": 16,
+      "count": 14,
+      "role": "Shared sequence reader. X starts wide from selection or narrow from the advance path, then SEP normalizes both.",
+      "notes": {
+        "04B998": "Save current pointer.",
+        "04B99A": "Force byte widths before reads.",
+        "04B99C": "Read delay at byte zero.",
+        "04B99E": "Store delay.",
+        "04B9A2": "Read status at byte one.",
+        "04B9A4": "Save marker for subsequent decisions.",
+        "04B9A7": "Read third control byte.",
+        "04B9A9": "Store selector.",
+        "04B9AD": "Merge high bit.",
+        "04B9AF": "Restore data bank.",
+        "04B9B0": "Restore original status."
+      }
+    },
+    {
+      "at": "04B9B1",
+      "m": 8,
+      "x": 8,
+      "count": 1,
+      "role": "Shared sequence reader. X starts wide from selection or narrow from the advance path, then SEP normalizes both.",
+      "notes": {
+        "04B9B1": "Return."
+      }
+    },
+    {
+      "at": "02D68F",
+      "m": 8,
+      "x": 8,
+      "count": 11,
+      "role": "Queue zero stores record pointers and leaves the visibility marker set even on saturation.",
+      "notes": {
+        "02D68F": "Load queue size.",
+        "02D692": "Limit of 32 entries.",
+        "02D694": "No write when already full. +0E still reads $81.",
+        "02D696": "Two bytes per record pointer.",
+        "02D697": "X receives low-byte offset.",
+        "02D698": "Word A.",
+        "02D69A": "Read current direct page.",
+        "02D69B": "Save pointer in low WRAM.",
+        "02D69E": "Restore byte A.",
+        "02D6A0": "Advance count.",
+        "02D6A3": "Return through the original long call."
+      }
+    },
+    {
+      "at": "80D970",
+      "m": 8,
+      "x": 8,
+      "count": 6,
+      "role": "Scheduling counter and optional player update.",
+      "notes": {
+        "80D970": "Increment the byte consumed for submission parity.",
+        "80D973": "Reset pass state.",
+        "80D976": "Read preceding selector.",
+        "80D979": "Zero selects second short call.",
+        "80D97B": "First short call.",
+        "80D97E": "Rejoin."
+      }
+    },
+    {
+      "at": "80D980",
+      "m": 8,
+      "x": 8,
+      "count": 4,
+      "role": "Scheduling counter and optional player update.",
+      "notes": {
+        "80D980": "Second short call.",
+        "80D983": "Clear global byte.",
+        "80D986": "Test optional player bypass.",
+        "80D989": "Nonzero skips the player service."
+      }
+    },
+    {
+      "at": "02D873",
+      "m": 8,
+      "x": 8,
+      "count": 13,
+      "role": "Auxiliary allocation tests a whole word and keeps X wide on return.",
+      "notes": {
+        "02D873": "Word widths.",
+        "02D875": "Start at $0B48.",
+        "02D878": "Read header and outer state as one word.",
+        "02D87B": "Zero word selects this record.",
+        "02D87D": "Prepare next record address.",
+        "02D87F": "Add stride $20.",
+        "02D883": "Exclusive end $0CC8.",
+        "02D886": "Continue within pool.",
+        "02D888": "Byte A on failure.",
+        "02D88A": "A = 1 makes Z clear.",
+        "02D88C": "Failure still returns X wide."
+      }
+    },
+    {
+      "at": "02D8C1",
+      "m": 16,
+      "x": 16,
+      "count": 2,
+      "role": "Allocation success leaves X pointing to the slot.",
+      "notes": {
+        "02D8C1": "Set byte A and Z, retaining word X.",
+        "02D8C3": "Return to constructor."
+      }
+    },
+    {
+      "at": "0197C0",
+      "m": 8,
+      "x": 8,
+      "count": 2,
+      "role": "First direct allocator caller widens X before calling.",
+      "notes": {
+        "0197C0": "Prepare word indexes.",
+        "0197C2": "Allocate from this pool."
+      }
+    },
+    {
+      "at": "0197C6",
+      "m": 8,
+      "x": 16,
+      "count": 18,
+      "role": "Constructor selects ID 3, excluding ID zero.",
+      "notes": {
+        "0197C6": "Failure reaches width normalization.",
+        "0197C8": "Increment header.",
+        "0197CB": "Choose ID 3.",
+        "0197CD": "Save ID.",
+        "0197D2": "Store caller parameter.",
+        "0197DB": "Parent parameter lookup.",
+        "0197DE": "Save caller result.",
+        "0197E0": "Clear caller byte.",
+        "0197E2": "Word A.",
+        "0197E4": "Read caller base.",
+        "0197E5": "Link record to caller.",
+        "0197E8": "Normalize widths."
+      }
+    },
+    {
+      "at": "048820",
+      "m": 8,
+      "x": 8,
+      "count": 1,
+      "role": "Another direct allocator caller.",
+      "notes": {
+        "048820": "Allocate, returning X wide."
+      }
+    },
+    {
+      "at": "048824",
+      "m": 8,
+      "x": 16,
+      "count": 8,
+      "role": "This constructor selects ID 4.",
+      "notes": {
+        "048824": "Failure skips all writes.",
+        "048826": "Decrement zero byte to $FF.",
+        "048829": "Select ID 4.",
+        "04882B": "Write ID.",
+        "048831": "Merge flags on success.",
+        "048834": "Restore byte widths."
+      }
+    },
+    {
+      "at": "04B691",
+      "m": 8,
+      "x": 8,
+      "count": 1,
+      "role": "Third direct allocator caller.",
+      "notes": {
+        "04B691": "Allocate, returning X wide."
+      }
+    },
+    {
+      "at": "04B695",
+      "m": 8,
+      "x": 16,
+      "count": 6,
+      "role": "This constructor selects ID 1.",
+      "notes": {
+        "04B695": "Failure skips writes.",
+        "04B697": "Decrement header.",
+        "04B69A": "Select ID 1.",
+        "04B69C": "Save ID.",
+        "04B69F": "Restore byte indexes."
+      }
+    },
+    {
+      "at": "04B6AC",
+      "m": 8,
+      "x": 8,
+      "count": 1,
+      "role": "Fourth direct allocator caller.",
+      "notes": {
+        "04B6AC": "Allocate, returning X wide."
+      }
+    },
+    {
+      "at": "04B6B0",
+      "m": 8,
+      "x": 16,
+      "count": 8,
+      "role": "This constructor selects ID 7.",
+      "notes": {
+        "04B6B0": "Failure skips writes.",
+        "04B6B2": "Decrement header.",
+        "04B6B5": "Choose ID 7.",
+        "04B6B7": "Write ID.",
+        "04B6BD": "Store caller subtype.",
+        "04B6C0": "Restore byte indexes."
+      }
+    },
+    {
+      "at": "04B5CC",
+      "m": 8,
+      "x": 16,
+      "count": 21,
+      "role": "An apparent ID zero constructor targets three earlier fixed slots.",
+      "notes": {
+        "04B5CC": "Start at $0AE8, outside this auxiliary pool.",
+        "04B5CF": "Start selector zero.",
+        "04B5D2": "Shift next mask bit into carry.",
+        "04B5D5": "Skip setup if clear.",
+        "04B5D7": "Increment fixed header.",
+        "04B5DA": "This ID zero belongs to another table.",
+        "04B5DD": "Reset fixed mode.",
+        "04B5E1": "Save selector as subtype.",
+        "04B5E4": "Select $5D.",
+        "04B5E6": "Save fixed timer.",
+        "04B5E9": "Word A and clear carry.",
+        "04B5EC": "Advance by $20.",
+        "04B5F0": "Restore byte A.",
+        "04B5F2": "Increment selector.",
+        "04B5F3": "Stop at three, so last base is $0B28.",
+        "04B5F6": "Continue through the three potential slots.",
+        "04B5F8": "Restore byte widths."
+      }
+    },
+    {
+      "at": "80DA81",
+      "m": 16,
+      "x": 8,
+      "count": 9,
+      "role": "Distinct fixed-slot directory confirms why the ID zero constructor is excluded.",
+      "notes": {
+        "80DA81": "Begin at $0AE8.",
+        "80DA84": "Transfer fixed record address to D.",
+        "80DA85": "Byte widths.",
+        "80DA89": "Skip empty slots.",
+        "80DA8B": "Load fixed ID.",
+        "80DA8D": "Double it.",
+        "80DA8F": "The fixed table is $F6C8, separate from $F8A4."
+      }
+    },
+    {
+      "at": "80DA92",
+      "m": 8,
+      "x": 8,
+      "count": 7,
+      "role": "End the fixed scan before the first auxiliary slot.",
+      "notes": {
+        "80DA92": "Word A and clear carry.",
+        "80DA95": "Add stride $20.",
+        "80DA98": "Compare against $0B48.",
+        "80DA9B": "Stop on equality.",
+        "80DA9D": "Restore byte widths."
+      }
+    }
+  ],
+  "fields": [
+    {
+      "base": "Auxiliary record at D, $20-byte stride",
+      "offset": "+$00",
+      "size": 1,
+      "meaning": "Activity byte. Ordinary walks accept any nonzero value. Alternate walks update negative values and only consider resubmission for positive values. Attached initialization sets bit 7.",
+      "refs": [
+        "80DC0E",
+        "80DC2B",
+        "0183B4",
+        "02D92A"
+      ]
+    },
+    {
+      "base": "Auxiliary record at D, $20-byte stride",
+      "offset": "+$01",
+      "size": 1,
+      "meaning": "Outer even byte index. Zero initializes, two updates and four clears on the next active scan. Allocation requires the combined header and mode word to be zero.",
+      "refs": [
+        "0183A7",
+        "0183B8",
+        "018417",
+        "018422",
+        "01842F",
+        "018483",
+        "02D878"
+      ]
+    },
+    {
+      "base": "Auxiliary record at D, $20-byte stride",
+      "offset": "+$02",
+      "size": 1,
+      "meaning": "Even substate on attached path. Starts at zero if properly reset. Initialization relies on prior clearing, so stale values would bypass the countdown.",
+      "refs": [
+        "0183D8",
+        "0183F7",
+        "018404",
+        "02D92C"
+      ]
+    },
+    {
+      "base": "Auxiliary record at D, $20-byte stride",
+      "offset": "+$04",
+      "size": 3,
+      "meaning": "X position, fraction then little-endian integer. Initialization on either route writes only integer bytes. Moving updates add signed velocity with carry.",
+      "refs": [
+        "018459",
+        "0184A8",
+        "02D791",
+        "02D795",
+        "02D7A2"
+      ]
+    },
+    {
+      "base": "Auxiliary record at D, $20-byte stride",
+      "offset": "+$07",
+      "size": 3,
+      "meaning": "Y position with eight fractional bits. Positive Y velocity is subtracted, moving upward.",
+      "refs": [
+        "018466",
+        "0184BC",
+        "02D7A7",
+        "02D7AB",
+        "02D7BE"
+      ]
+    },
+    {
+      "base": "Auxiliary record at D, $20-byte stride",
+      "offset": "+$0A",
+      "size": 1,
+      "meaning": "Auxiliary ID shifted left once in byte A. ID zero selects $80F8A4. This ID is local to the twelve-record pool.",
+      "refs": [
+        "80DC52",
+        "80DC54",
+        "80DC56",
+        "04D4E8"
+      ]
+    },
+    {
+      "base": "Auxiliary record at D, $20-byte stride",
+      "offset": "+$0B",
+      "size": 1,
+      "meaning": "Route in bit 7. Attached low values select quadrant flags and offsets. Moving low seven bits choose a speed word and script index plus two. Neither route checks against four.",
+      "refs": [
+        "0183A0",
+        "0183BE",
+        "01843B",
+        "01846E",
+        "01848F"
+      ]
+    },
+    {
+      "base": "Auxiliary record at D, $20-byte stride",
+      "offset": "+$0E",
+      "size": 1,
+      "meaning": "Gate result. Dispatcher removes bit 7, leaving bit 0 on a previous in-range result. The moving handler tests the entire remainder. Queue saturation leaves $81 despite dropping the write.",
+      "refs": [
+        "80DC50",
+        "01847D",
+        "02D633",
+        "02D658",
+        "02D65F",
+        "02D694"
+      ]
+    },
+    {
+      "base": "Auxiliary record at D, $20-byte stride",
+      "offset": "+$0F",
+      "size": 1,
+      "meaning": "Control status byte. A negative value triggers each marker transition before the next delay decrement. Also steers the indirect displacement on advance.",
+      "refs": [
+        "0183FE",
+        "018411",
+        "04B95D",
+        "04B9A4"
+      ]
+    },
+    {
+      "base": "Auxiliary record at D, $20-byte stride",
+      "offset": "+$10",
+      "size": 1,
+      "meaning": "Byte countdown. $34 decrements to zero on the 52nd phase-zero call. Phase two starts checking markers on the following visit.",
+      "refs": [
+        "0183CC",
+        "0183F1",
+        "0183F7"
+      ]
+    },
+    {
+      "base": "Auxiliary record at D, $20-byte stride",
+      "offset": "+$11",
+      "size": 1,
+      "meaning": "Flags $36 plus quadrant bits on attached initialization. Fixed $36 on moving initialization.",
+      "refs": [
+        "0183C5",
+        "018437"
+      ]
+    },
+    {
+      "base": "Auxiliary record at D, $20-byte stride",
+      "offset": "+$12",
+      "size": 1,
+      "meaning": "Queue-dispatch offset. Both paths select zero.",
+      "refs": [
+        "0183BA",
+        "018431",
+        "02D663"
+      ]
+    },
+    {
+      "base": "Auxiliary record at D, $20-byte stride",
+      "offset": "+$13",
+      "size": 1,
+      "meaning": "Current delay byte. Decrement precedes test. If initially zero, 256 advance calls are needed to reach zero again.",
+      "refs": [
+        "04B94E",
+        "04B950",
+        "04B99E"
+      ]
+    },
+    {
+      "base": "Auxiliary record at D, $20-byte stride",
+      "offset": "+$14",
+      "size": 2,
+      "meaning": "Current control record offset. Selection uses three-byte directory then word offsets, subsequent advance uses fixed DBR $3F and increments by three before considering a displacement.",
+      "refs": [
+        "04B958",
+        "04B961",
+        "04B980",
+        "04B994",
+        "04B998"
+      ]
+    },
+    {
+      "base": "Auxiliary record at D, $20-byte stride",
+      "offset": "+$16",
+      "size": 1,
+      "meaning": "Directory selector $83 on both routes. This is an index into three-byte entries at $3F8000.",
+      "refs": [
+        "0183D0",
+        "01846C",
+        "04B96E",
+        "04B97C"
+      ]
+    },
+    {
+      "base": "Auxiliary record at D, $20-byte stride",
+      "offset": "+$17",
+      "size": 1,
+      "meaning": "Third sequence byte with bit 7 forced on load.",
+      "refs": [
+        "04B9A9",
+        "04B9AD"
+      ]
+    },
+    {
+      "base": "Auxiliary record at D, $20-byte stride",
+      "offset": "+$18",
+      "size": 1,
+      "meaning": "Cleared on both initialization paths. Its downstream meaning is unproven here.",
+      "refs": [
+        "0183BC",
+        "018433"
+      ]
+    },
+    {
+      "base": "Auxiliary record at D, $20-byte stride",
+      "offset": "+$1A",
+      "size": 2,
+      "meaning": "Signed X velocity, eight fractional bits. Starts at zero and stays zero while +1F is zero.",
+      "refs": [
+        "018447",
+        "02D749",
+        "02D74F",
+        "02D793"
+      ]
+    },
+    {
+      "base": "Auxiliary record at D, $20-byte stride",
+      "offset": "+$1C",
+      "size": 2,
+      "meaning": "Signed Y velocity, eight fractional bits. Increases before integration. The first four table values imply first upward steps of 2.125, 4.125, 6.125 or 8.125 pixels before overflow.",
+      "refs": [
+        "018445",
+        "02D73F",
+        "02D741",
+        "02D7A9"
+      ]
+    },
+    {
+      "base": "Auxiliary record at D, $20-byte stride",
+      "offset": "+$1E",
+      "size": 1,
+      "meaning": "Unsigned Y acceleration, $20 equals one eighth pixel per update squared.",
+      "refs": [
+        "01844C",
+        "02D73A",
+        "02D73C"
+      ]
+    },
+    {
+      "base": "Auxiliary record at D, $20-byte stride",
+      "offset": "+$1F",
+      "size": 1,
+      "meaning": "Unsigned X speed decrement. Zero from the high byte of the +1E word store.",
+      "refs": [
+        "01844C",
+        "02D744",
+        "02D746"
+      ]
+    },
+    {
+      "base": "Low WRAM mirror",
+      "offset": "$09CC",
+      "size": 1,
+      "meaning": "Global count byte. Only odd values reach the wider gate on active attached visits. Countdown and marker handling run independently of this bit.",
+      "refs": [
+        "80D970",
+        "0183E0",
+        "0183E3"
+      ]
+    },
+    {
+      "base": "Low WRAM mirror",
+      "offset": "$09D6",
+      "size": 2,
+      "meaning": "Shared random state. Two successive calls produce the moving X and Y offsets. Each caller masks the returned accumulator to one byte.",
+      "refs": [
+        "04BE38",
+        "04BE43",
+        "04BE4A",
+        "01844E",
+        "01845B"
+      ]
+    },
+    {
+      "base": "Low WRAM mirror",
+      "offset": "$09DD",
+      "size": 2,
+      "meaning": "Player X integer at $09D8+5. Both attached phases and initialization re-read it.",
+      "refs": [
+        "0184A5"
+      ]
+    },
+    {
+      "base": "Low WRAM mirror",
+      "offset": "$09E0",
+      "size": 2,
+      "meaning": "Player Y integer at $09D8+8.",
+      "refs": [
+        "0184B9"
+      ]
+    },
+    {
+      "base": "Low WRAM mirror",
+      "offset": "$1E5D",
+      "size": 2,
+      "meaning": "Horizontal camera origin. The signed equivalent of the wrapped visibility test is [-96,352) for attached and [-32,288) for moving.",
+      "refs": [
+        "018456",
+        "02D616",
+        "02D63B"
+      ]
+    },
+    {
+      "base": "Low WRAM mirror",
+      "offset": "$1E60",
+      "size": 2,
+      "meaning": "Vertical camera origin. Equivalent windows are [-80,304) and [-32,256). Randomized initial integer coordinates are always within the moving window at a stable origin.",
+      "refs": [
+        "018463",
+        "02D625",
+        "02D64A"
+      ]
+    },
+    {
+      "base": "Low WRAM mirror",
+      "offset": "$1F25",
+      "size": 1,
+      "meaning": "Zero selects full walk, nonzero alternate. Reread after the preceding pool.",
+      "refs": [
+        "80D9A4",
+        "80D9EA"
+      ]
+    },
+    {
+      "base": "Low WRAM mirror",
+      "offset": "$1F35",
+      "size": 1,
+      "meaning": "The early walk requires zero and the delayed walk requires nonzero. Rechecked on each side of intervening pool processing.",
+      "refs": [
+        "80D992",
+        "80D9D8"
+      ]
+    },
+    {
+      "base": "Low WRAM mirror",
+      "offset": "$00E9",
+      "size": 1,
+      "meaning": "Queue zero count. If at least 32, the handler does not write a pointer and leaves the visibility result intact.",
+      "refs": [
+        "02D68F",
+        "02D694",
+        "02D6A0"
+      ]
+    },
+    {
+      "base": "Low WRAM mirror",
+      "offset": "$0740",
+      "size": 64,
+      "meaning": "Queue zero, up to 32 word pointers into low WRAM. Successful insertion stores the record direct page.",
+      "refs": [
+        "02D69A",
+        "02D69B"
+      ]
+    },
+    {
+      "base": "ROM under DBR $06",
+      "offset": "$B7C6",
+      "size": 4,
+      "meaning": "Four adjacent quadrant flags in order $00, $40, $80, $C0. Indexed by subtype.",
+      "refs": [
+        "0183BE",
+        "0183C0",
+        "0183C3"
+      ]
+    },
+    {
+      "base": "ROM under DBR $06",
+      "offset": "$B7CA",
+      "size": 8,
+      "meaning": "Paired signed X,Y offsets for indices 0 through 3 are (-64,-64), (64,-64), (-64,64), (64,64). Each component is explicitly sign-extended before addition.",
+      "refs": [
+        "018496",
+        "0184A1",
+        "0184AA",
+        "0184B5"
+      ]
+    },
+    {
+      "base": "ROM under DBR $06",
+      "offset": "$B7D2",
+      "size": 8,
+      "meaning": "Four little-endian starting Y speeds $0200, $0400, $0600 and $0800. Byte X indexes by twice the low seven bits.",
+      "refs": [
+        "018440",
+        "018441",
+        "018442"
+      ]
+    }
+  ],
+  "pointers": [
+    {
+      "at": "80DC13",
+      "width": 2,
+      "bank": "80",
+      "target": "80DC4C",
+      "use": "80DC12",
+      "meaning": "Both positive and negative headers dispatch."
+    },
+    {
+      "at": "80DC32",
+      "width": 2,
+      "bank": "80",
+      "target": "80DC4C",
+      "use": "80DC31",
+      "meaning": "Negative dispatches as usual."
+    },
+    {
+      "at": "80DC3B",
+      "width": 3,
+      "bank": "02",
+      "target": "02D636",
+      "use": "80DC3A",
+      "meaning": "Submit without advancing local state."
+    },
+    {
+      "at": "80F8A4",
+      "width": 2,
+      "bank": "80",
+      "target": "80F8BA",
+      "use": "80DC56",
+      "meaning": "Auxiliary table ID zero. Eleven words fit before the first bridge."
+    },
+    {
+      "at": "80F8BB",
+      "width": 3,
+      "bank": "01",
+      "target": "0183A0",
+      "use": "80F8BA",
+      "meaning": "Call the dedicated bank 01 entry."
+    },
+    {
+      "at": "0183A5",
+      "width": 2,
+      "bank": "01",
+      "target": "018422",
+      "use": "0183A4",
+      "meaning": "High bit set jumps to $8422."
+    },
+    {
+      "at": "0183AC",
+      "width": 2,
+      "bank": "01",
+      "target": "0183B2",
+      "use": "0183A9",
+      "meaning": "Byte offset $00, initialize attached."
+    },
+    {
+      "at": "0183AE",
+      "width": 2,
+      "bank": "01",
+      "target": "0183D8",
+      "use": "0183A9",
+      "meaning": "Byte offset $02, advance attached."
+    },
+    {
+      "at": "0183B0",
+      "width": 2,
+      "bank": "01",
+      "target": "01841E",
+      "use": "0183A9",
+      "meaning": "Byte offset $04, release."
+    },
+    {
+      "at": "0183EB",
+      "width": 2,
+      "bank": "01",
+      "target": "0183F1",
+      "use": "0183DA",
+      "meaning": "Byte offset $00, countdown."
+    },
+    {
+      "at": "0183ED",
+      "width": 2,
+      "bank": "01",
+      "target": "0183FE",
+      "use": "0183DA",
+      "meaning": "Byte offset $02, first marker."
+    },
+    {
+      "at": "0183EF",
+      "width": 2,
+      "bank": "01",
+      "target": "018411",
+      "use": "0183DA",
+      "meaning": "Byte offset $04, second marker."
+    },
+    {
+      "at": "018427",
+      "width": 2,
+      "bank": "01",
+      "target": "01842D",
+      "use": "018424",
+      "meaning": "Byte offset $00, initialize moving."
+    },
+    {
+      "at": "018429",
+      "width": 2,
+      "bank": "01",
+      "target": "01847D",
+      "use": "018424",
+      "meaning": "Byte offset $02, advance moving."
+    },
+    {
+      "at": "01842B",
+      "width": 2,
+      "bank": "01",
+      "target": "01841E",
+      "use": "018424",
+      "meaning": "Byte offset $04, same release."
+    },
+    {
+      "at": "0183C8",
+      "width": 2,
+      "bank": "01",
+      "target": "01848D",
+      "use": "0183C7",
+      "meaning": "Anchor to player before the first script."
+    },
+    {
+      "at": "0183D5",
+      "width": 3,
+      "bank": "04",
+      "target": "04B967",
+      "use": "0183D4",
+      "meaning": "Tail-call initialization. No local submission on this entry."
+    },
+    {
+      "at": "0183DE",
+      "width": 2,
+      "bank": "01",
+      "target": "01848D",
+      "use": "0183DD",
+      "meaning": "Re-anchor after any marker transition."
+    },
+    {
+      "at": "0183E7",
+      "width": 3,
+      "bank": "02",
+      "target": "02D611",
+      "use": "0183E6",
+      "meaning": "Set uses the wider submission rectangle."
+    },
+    {
+      "at": "0183FA",
+      "width": 3,
+      "bank": "04",
+      "target": "04B94A",
+      "use": "0183F9",
+      "meaning": "Advance the current sequence even on transition."
+    },
+    {
+      "at": "018409",
+      "width": 3,
+      "bank": "04",
+      "target": "04B967",
+      "use": "018408",
+      "meaning": "Initialize replacement on a negative marker."
+    },
+    {
+      "at": "01840D",
+      "width": 3,
+      "bank": "04",
+      "target": "04B94A",
+      "use": "01840C",
+      "meaning": "Advance in this same visit, including immediately after initialization."
+    },
+    {
+      "at": "01841A",
+      "width": 3,
+      "bank": "04",
+      "target": "04B94A",
+      "use": "018419",
+      "meaning": "Still advance and allow caller to anchor and test submission."
+    },
+    {
+      "at": "01841F",
+      "width": 3,
+      "bank": "02",
+      "target": "02D928",
+      "use": "01841E",
+      "meaning": "Both outer mode 4 cases clear through the same helper."
+    },
+    {
+      "at": "01844F",
+      "width": 3,
+      "bank": "04",
+      "target": "04BE35",
+      "use": "01844E",
+      "meaning": "First random sample."
+    },
+    {
+      "at": "01845C",
+      "width": 3,
+      "bank": "04",
+      "target": "04BE35",
+      "use": "01845B",
+      "meaning": "Second random sample."
+    },
+    {
+      "at": "018476",
+      "width": 3,
+      "bank": "04",
+      "target": "04B967",
+      "use": "018475",
+      "meaning": "Initialize selected sequence."
+    },
+    {
+      "at": "01847A",
+      "width": 3,
+      "bank": "02",
+      "target": "02D636",
+      "use": "018479",
+      "meaning": "Tail-submit immediately, before any motion."
+    },
+    {
+      "at": "018486",
+      "width": 3,
+      "bank": "02",
+      "target": "02D736",
+      "use": "018485",
+      "meaning": "Accelerate before integration, even after scheduling release."
+    },
+    {
+      "at": "01848A",
+      "width": 3,
+      "bank": "02",
+      "target": "02D636",
+      "use": "018489",
+      "meaning": "Submit once more. No local sequence step here."
+    },
+    {
+      "at": "80D98C",
+      "width": 3,
+      "bank": "04",
+      "target": "048000",
+      "use": "80D98B",
+      "meaning": "Call the player service."
+    },
+    {
+      "at": "80D99D",
+      "width": 2,
+      "bank": "80",
+      "target": "80DBC1",
+      "use": "80D99C",
+      "meaning": "Alternate preceding pass."
+    },
+    {
+      "at": "80D9A2",
+      "width": 2,
+      "bank": "80",
+      "target": "80DB9F",
+      "use": "80D9A1",
+      "meaning": "Ordinary preceding pass."
+    },
+    {
+      "at": "80D9AA",
+      "width": 2,
+      "bank": "80",
+      "target": "80DC23",
+      "use": "80D9A9",
+      "meaning": "Alternate auxiliary walk."
+    },
+    {
+      "at": "80D9AF",
+      "width": 2,
+      "bank": "80",
+      "target": "80DC06",
+      "use": "80D9AE",
+      "meaning": "Ordinary auxiliary walk."
+    },
+    {
+      "at": "80D9E3",
+      "width": 2,
+      "bank": "80",
+      "target": "80DBC1",
+      "use": "80D9E2",
+      "meaning": "Alternate preceding pass."
+    },
+    {
+      "at": "80D9E8",
+      "width": 2,
+      "bank": "80",
+      "target": "80DB9F",
+      "use": "80D9E7",
+      "meaning": "Ordinary preceding pass."
+    },
+    {
+      "at": "80D9F0",
+      "width": 2,
+      "bank": "80",
+      "target": "80DC23",
+      "use": "80D9EF",
+      "meaning": "Alternate auxiliary walk."
+    },
+    {
+      "at": "80D9F5",
+      "width": 2,
+      "bank": "80",
+      "target": "80DC06",
+      "use": "80D9F4",
+      "meaning": "Ordinary auxiliary walk."
+    },
+    {
+      "at": "02D66C",
+      "width": 2,
+      "bank": "02",
+      "target": "02D68F",
+      "use": "02D669",
+      "meaning": "Selector zero indexes the first queue handler in program bank 02."
+    },
+    {
+      "at": "80D97C",
+      "width": 2,
+      "bank": "80",
+      "target": "80DA4E",
+      "use": "80D97B",
+      "meaning": "First short call."
+    },
+    {
+      "at": "80D981",
+      "width": 2,
+      "bank": "80",
+      "target": "80DA3B",
+      "use": "80D980",
+      "meaning": "Second short call."
+    },
+    {
+      "at": "0197C3",
+      "width": 3,
+      "bank": "02",
+      "target": "02D873",
+      "use": "0197C2",
+      "meaning": "Allocate from this pool."
+    },
+    {
+      "at": "048821",
+      "width": 3,
+      "bank": "02",
+      "target": "02D873",
+      "use": "048820",
+      "meaning": "Allocate, returning X wide."
+    },
+    {
+      "at": "04B692",
+      "width": 3,
+      "bank": "02",
+      "target": "02D873",
+      "use": "04B691",
+      "meaning": "Allocate, returning X wide."
+    },
+    {
+      "at": "04B6AD",
+      "width": 3,
+      "bank": "02",
+      "target": "02D873",
+      "use": "04B6AC",
+      "meaning": "Allocate, returning X wide."
+    },
+    {
+      "at": "3F8189",
+      "width": 3,
+      "bank": "3F",
+      "target": "3FA1B9",
+      "use": "04B97C",
+      "meaning": "Directory item $83 at $3F8000 + 3*$83. $04B97C reads the word and $04B984 supplies the bank. This agrees with the fixed bank used by the advance path."
+    },
+    {
+      "at": "0183C1",
+      "width": 2,
+      "bank": "06",
+      "target": "06B7C6",
+      "use": "0183C0",
+      "meaning": "Flags indexed from the absolute operand under DBR $06."
+    },
+    {
+      "at": "018443",
+      "width": 2,
+      "bank": "06",
+      "target": "06B7D2",
+      "use": "018442",
+      "meaning": "Velocity words indexed from the absolute operand under DBR $06."
+    },
+    {
+      "at": "018497",
+      "width": 2,
+      "bank": "06",
+      "target": "06B7CA",
+      "use": "018496",
+      "meaning": "Signed X offsets indexed from the absolute operand under DBR $06."
+    },
+    {
+      "at": "0184AB",
+      "width": 2,
+      "bank": "06",
+      "target": "06B7CB",
+      "use": "0184AA",
+      "meaning": "Signed Y offsets indexed from the absolute operand under DBR $06."
+    }
+  ],
+  "gaps": [
+    "The pool is outside the stage-event families. All four direct JSL sites for $02D873 select IDs 3, 4, 1 or 7. The ID zero store at $04B5DA addresses fixed slots ending at $0B28. No constructor for auxiliary ID zero is established here. Indirect and external initialization remain possible.",
+    "Both quadrant and velocity layouts are interpreted with gameplay DBR $06. Four logical indices fit each contiguous range, but neither dispatcher bounds the subtype or state. No gameplay identity or complete set of emitted subtypes is claimed.",
+    "The study stops at control selection and scheduling. Marker arrival times, actual queue contention and runtime behavior have no live verification."
+  ]
+}

@@ -1,0 +1,796 @@
+{
+  "id": "x2-pool-f653-31",
+  "game": "X2",
+  "title": "Rising effect shared by dash and actor emitters",
+  "summary": "Static X2 USA headerless SHA-1 637079014421563283CDED6AEAA0604597B2E33C. The 13 packaged streams have no direct type 1 ID $31. Six identified allocation paths set parameter zero and use the $1818 effect pool. The player dash is one caller. The active function checks its old marker before advancing. On the zero-parameter path the marked control record is reached on advance 24. That visit still moves and tests display. The next ordinary visit releases the slot without moving again. Starting at rest with 16 subpixels per update squared gives 384 subpixels per update upward and total displacement 4800 subpixels, or 18.75 pixels upward, before that release.",
+  "sources": [
+    "docs/parity/native-code/x2/x2-service-08ba64.md",
+    "docs/parity/native-code/x2/x2-service-00d98d.md",
+    "docs/parity/native-code/x2/x2-service-08c690.md",
+    "EnemyExtractor/RomImage.cs"
+  ],
+  "blocks": [
+    {
+      "at": "80D008",
+      "count": 19,
+      "m": 8,
+      "x": 8,
+      "role": "Ordinary type 1 scan.",
+      "notes": {
+        "80D00A": "Start at low WRAM $1818.",
+        "80D00D": "DP selects the current $20-byte record.",
+        "80D00E": "Use byte A and indexes for each handler.",
+        "80D012": "Skip empty status.",
+        "80D016": "Clear the display high bit before ordinary dispatch.",
+        "80D01A": "Double +$0A to select a word.",
+        "80D01C": "Call through the bank 80 directory at $F653.",
+        "80D01F": "Select word A and clear carry after the handler, regardless of index width.",
+        "80D028": "Advance by $20 through the forty records below $1D18."
+      }
+    },
+    {
+      "at": "80D02D",
+      "count": 14,
+      "m": 8,
+      "x": 8,
+      "role": "Restricted scan of the same type 1 records.",
+      "notes": {
+        "80D02F": "Same pool base as the ordinary scan.",
+        "80D033": "Force byte A and indexes.",
+        "80D037": "An empty record skips both logic and display.",
+        "80D039": "Positive status uses a display-only path. Negative status reaches the handler.",
+        "80D03D": "Clear bit 7 before running logic.",
+        "80D041": "Double the ID byte as in the ordinary pass.",
+        "80D043": "Use the same local directory and bridge.",
+        "80D046": "Proceed to the next record."
+      }
+    },
+    {
+      "at": "80D048",
+      "count": 10,
+      "m": 8,
+      "x": 8,
+      "role": "Restricted display and loop tail.",
+      "notes": {
+        "80D04A": "Skip display unless +$0E bit 7 is set.",
+        "80D04C": "Refresh visibility without invoking this object controller.",
+        "80D050": "Widen A and clear carry before adding the record stride.",
+        "80D059": "Repeat while the next slot is below $1D18."
+      }
+    },
+    {
+      "at": "80F7CC",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "ID $31 long-call bridge.",
+      "notes": {
+        "80F7CC": "Call the controller with the selected record in direct page.",
+        "80F7D0": "Return to the bank 80 caller after the long return."
+      }
+    },
+    {
+      "at": "01F177",
+      "count": 22,
+      "m": 8,
+      "x": 8,
+      "role": "Initialize once with parameter-dependent upward acceleration.",
+      "notes": {
+        "01F179": "Any nonzero mode bypasses initialization. There is no pointer dispatch inside this controller.",
+        "01F17B": "The free record has mode zero. Increment it to one.",
+        "01F17D": "Clear the local attribute selector.",
+        "01F181": "Preserve only bits 4 through 6 of the inherited attribute.",
+        "01F185": "Force low nibble 4 and clear bit 7.",
+        "01F187": "Select display queue offset zero.",
+        "01F189": "Widen A only. X remains a byte for the parameter test.",
+        "01F18B": "Reset signed horizontal velocity to zero.",
+        "01F18D": "Reset signed upward velocity to zero.",
+        "01F192": "Load one byte from +$0B.",
+        "01F194": "A zero parameter retains $0010.",
+        "01F196": "Every nonzero parameter substitutes $0008.",
+        "01F199": "Store both acceleration bytes. The high byte clears horizontal acceleration.",
+        "01F19F": "Use family $17.",
+        "01F1A1": "Pass the full parameter byte as the script selector.",
+        "01F1A3": "Tail-call initialization. No advance, motion or display request on this visit."
+      }
+    },
+    {
+      "at": "01F1A7",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Retire on the previously published marker.",
+      "notes": {
+        "01F1A7": "Read the live marker before calling the script advance helper.",
+        "01F1A9": "Bit 7 clear permits another update.",
+        "01F1AB": "A set bit releases the slot immediately. The marker record duration is not consumed by this controller."
+      }
+    },
+    {
+      "at": "01F1AF",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Advance, integrate, then test visibility.",
+      "notes": {
+        "01F1AF": "The script helper saves caller status. A newly reached bit-7 record is not retested here.",
+        "01F1B3": "Add the vertical acceleration and subtract the zero horizontal acceleration before displacement.",
+        "01F1B7": "Display uses scroll-relative X [-32,288) and Y [-16,240). An offscreen result clears visibility without retiring the slot."
+      }
+    },
+    {
+      "at": "08C690",
+      "count": 25,
+      "m": 8,
+      "x": 8,
+      "role": "Resolve the control table for this family.",
+      "notes": {
+        "08C690": "Preserve original status and bank. The effect enters with byte A and indexes.",
+        "08C694": "Keep the input selector. The helper later masks it to a byte.",
+        "08C699": "Zero-extend family $17.",
+        "08C6A1": "Multiply by three. Family $17 indexes byte offset $45.",
+        "08C6A5": "Read the low word at $2FA045.",
+        "08C6A9": "Temporarily store the local table base $C68B.",
+        "08C6AD": "The adjacent bank byte selects bank $2F.",
+        "08C6B2": "Use that data bank for the selector lookup.",
+        "08C6BB": "Double the selector for a local word index.",
+        "08C6BD": "For parameter zero, the first table word is relative displacement $0010.",
+        "08C6BF": "Add the table base. The first control record starts at $2FC69B.",
+        "08C6C1": "Publish the resulting local pointer."
+      }
+    },
+    {
+      "at": "08C6C3",
+      "count": 13,
+      "m": 16,
+      "x": 16,
+      "role": "Install timing and marker state.",
+      "notes": {
+        "08C6C3": "Force byte A and indexes for the control fields.",
+        "08C6C7": "Store the duration byte from record offset zero.",
+        "08C6CD": "Copy the marker flags from offset one.",
+        "08C6D2": "Publish the remaining record selector.",
+        "08C6D6": "Set its high bit.",
+        "08C6D8": "Restore the data bank.",
+        "08C6D9": "Restore the status saved by the caller-specific entry."
+      }
+    },
+    {
+      "at": "08C6DA",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Return from either script entry.",
+      "notes": {
+        "08C6DA": "Both calls in this object enter with byte A and indexes."
+      }
+    },
+    {
+      "at": "08C673",
+      "count": 16,
+      "m": 8,
+      "x": 8,
+      "role": "Timing advance used only for unmarked records here.",
+      "notes": {
+        "08C677": "Decrement the active record duration.",
+        "08C679": "A nonzero value restores status and returns without replacing the record.",
+        "08C67E": "Select bank $2F for control reads.",
+        "08C683": "Advance the local pointer by one three-byte record.",
+        "08C688": "The unmarked path selected by $01F1A9 goes directly to the installer. On this shared entry Y is a byte index.",
+        "08C68A": "The general marked-loop branch exists but this effect retires before calling it.",
+        "08C68E": "Other callers can rejoin the installer with the relative loop destination."
+      }
+    },
+    {
+      "at": "00D957",
+      "count": 15,
+      "m": 8,
+      "x": 8,
+      "role": "Apply the two acceleration bytes before moving.",
+      "notes": {
+        "00D957": "Save byte widths for the common integration return.",
+        "00D95D": "Keep the unsigned vertical magnitude at +$1E.",
+        "00D962": "Upward rate increases by 16 or 8 before displacement.",
+        "00D967": "Use only +$1F, initialized to zero by the effect.",
+        "00D96A": "Subtract horizontal speed from the magnitude, then negate the difference.",
+        "00D970": "Horizontal velocity therefore stays at zero for this effect.",
+        "00D972": "Jump to the common two-axis integrator, bypassing its standalone status push. PLP at $00D9E1 restores the caller widths."
+      }
+    },
+    {
+      "at": "08C1D0",
+      "count": 15,
+      "m": 8,
+      "x": 8,
+      "role": "Player dash request gates.",
+      "notes": {
+        "08C1D4": "Bit 0 of player +$70 suppresses the request.",
+        "08C1DA": "Stop after six successful allocations for the dash.",
+        "08C1E1": "Require both low counter bits clear.",
+        "08C1E3": "Check the global Y limit against the player.",
+        "08C1E6": "Zero limit or equality permits the material test.",
+        "08C1E8": "A nonzero limit below the player Y skips the request.",
+        "08C1EA": "Test for material $11 at two player-relative probes.",
+        "08C1ED": "Either match suppresses the effect.",
+        "08C1EF": "The allocator returns byte A, word indexes and Z set on success."
+      }
+    },
+    {
+      "at": "08C1F3",
+      "count": 16,
+      "m": 8,
+      "x": 16,
+      "role": "Dash emission at player X and Y plus fifteen pixels.",
+      "notes": {
+        "08C1F3": "Pool exhaustion bypasses the counter increment.",
+        "08C1F5": "Increment the player-local successful count.",
+        "08C1F7": "Set status one in the previously free slot.",
+        "08C1FC": "Select type 1 ID $31.",
+        "08C1FF": "Zero parameter selects the faster acceleration.",
+        "08C204": "Copy the player attribute. The child will mask it.",
+        "08C207": "Widen A and clear carry.",
+        "08C20E": "Write player integer Y plus 15.",
+        "08C213": "Copy integer X unchanged.",
+        "08C216": "Force byte widths for both success and early-exit paths."
+      }
+    },
+    {
+      "at": "08C01D",
+      "count": 6,
+      "m": 8,
+      "x": 8,
+      "role": "Player height predicate.",
+      "notes": {
+        "08C022": "A zero limit leaves Z set.",
+        "08C024": "Otherwise compare unsigned limit against integer player Y.",
+        "08C026": "Return to byte A without changing Z or carry."
+      }
+    },
+    {
+      "at": "08C219",
+      "count": 11,
+      "m": 8,
+      "x": 8,
+      "role": "Material exclusions for this caller.",
+      "notes": {
+        "08C219": "Probe at the player horizontal center.",
+        "08C21D": "First Y offset is 34 pixels.",
+        "08C21F": "Read the material.",
+        "08C225": "Return Z set when this sample is $11.",
+        "08C229": "Second Y offset is 16 pixels.",
+        "08C22B": "Sample the same horizontal center.",
+        "08C22F": "Return the comparison flags to the caller."
+      }
+    },
+    {
+      "at": "019130",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Exact-position producer.",
+      "notes": {
+        "019130": "Attempt the shared first-free allocation."
+      }
+    },
+    {
+      "at": "019134",
+      "count": 14,
+      "m": 8,
+      "x": 16,
+      "role": "Copy the parent position exactly.",
+      "notes": {
+        "019134": "On failure only restore byte widths.",
+        "019136": "Mark the effect active.",
+        "01913B": "Set ID $31.",
+        "01913E": "Use selector zero.",
+        "019143": "Inherit the attribute byte.",
+        "01914A": "Copy integer Y unchanged.",
+        "01914F": "Copy integer X unchanged.",
+        "019152": "Restore byte widths."
+      }
+    },
+    {
+      "at": "02A7C1",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "Threshold-gated emitter.",
+      "notes": {
+        "02A7C5": "The parent byte +$26 must be at least 100 unsigned.",
+        "02A7C7": "Allocate only after crossing this threshold."
+      }
+    },
+    {
+      "at": "02A7CB",
+      "count": 28,
+      "m": 8,
+      "x": 16,
+      "role": "Two independently drawn offsets.",
+      "notes": {
+        "02A7CB": "An exhausted pool also skips both random draws.",
+        "02A7CD": "Claim the slot.",
+        "02A7D2": "Set ID $31.",
+        "02A7D5": "Use selector zero.",
+        "02A7DA": "Inherit parent attributes.",
+        "02A7DF": "Draw the first value. The helper preserves the incoming word A and X widths.",
+        "02A7E6": "Keep the low five bits for X.",
+        "02A7E9": "Draw independently for Y.",
+        "02A7F0": "Keep the low five bits for Y.",
+        "02A7FD": "Write X in the inclusive range parent X minus 16 through parent X plus 15.",
+        "02A80A": "Write Y in the analogous range.",
+        "02A80D": "Restore byte widths."
+      }
+    },
+    {
+      "at": "02ABD8",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "Quarter-rate admission predicate.",
+      "notes": {
+        "02ABDD": "Admit only counter values divisible by four.",
+        "02ABDF": "Request a type 1 slot."
+      }
+    },
+    {
+      "at": "02ABE3",
+      "count": 16,
+      "m": 8,
+      "x": 16,
+      "role": "Quarter-rate exact-position emitter.",
+      "notes": {
+        "02ABE3": "Skip initialization if full.",
+        "02ABE5": "Activate the free slot.",
+        "02ABEA": "Set ID $31.",
+        "02ABED": "Set parameter zero.",
+        "02ABF6": "Copy parent high nibble and set low nibble 4. The child later clears bit 7.",
+        "02ABFD": "Copy integer X.",
+        "02AC02": "Copy integer Y.",
+        "02AC05": "Return to byte widths."
+      }
+    },
+    {
+      "at": "02B148",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "Even-counter emission predicate.",
+      "notes": {
+        "02B14D": "Skip odd counter values.",
+        "02B14F": "Request an effect slot."
+      }
+    },
+    {
+      "at": "02B153",
+      "count": 26,
+      "m": 8,
+      "x": 16,
+      "role": "Even-counter emitter with asymmetric X offsets.",
+      "notes": {
+        "02B153": "Do not draw random values after allocation failure.",
+        "02B155": "Activate this child.",
+        "02B15A": "Set ID $31.",
+        "02B15D": "Select parameter zero.",
+        "02B166": "Install the high attribute nibble with low value 4.",
+        "02B16B": "First random draw retains four low bits.",
+        "02B175": "X ranges from the parent X through X plus 15.",
+        "02B178": "Draw separately for Y.",
+        "02B17F": "Keep five low bits.",
+        "02B18C": "Y ranges from parent Y minus 16 through Y plus 15.",
+        "02B18F": "Restore both widths."
+      }
+    },
+    {
+      "at": "04BDC7",
+      "count": 7,
+      "m": 8,
+      "x": 8,
+      "role": "Second six-success counter.",
+      "notes": {
+        "04BDCB": "Parent +$10 at least 6 suppresses the request.",
+        "04BDD2": "Only a counter divisible by four admits the allocation.",
+        "04BDD4": "Attempt a free effect slot."
+      }
+    },
+    {
+      "at": "04BDD8",
+      "count": 16,
+      "m": 8,
+      "x": 16,
+      "role": "Counted emitter at Y plus 28.",
+      "notes": {
+        "04BDD8": "Do not increase the parent count on failure.",
+        "04BDDA": "Increment the successful count.",
+        "04BDDC": "Claim this child.",
+        "04BDE1": "Set ID $31.",
+        "04BDE4": "Select parameter zero.",
+        "04BDE9": "Copy parent attributes.",
+        "04BDF3": "Write integer Y plus 28.",
+        "04BDF8": "Copy integer X.",
+        "04BDFB": "Restore byte widths."
+      }
+    },
+    {
+      "at": "00DA97",
+      "count": 13,
+      "m": 8,
+      "x": 8,
+      "role": "Shared allocation used by these emitters.",
+      "notes": {
+        "00DA97": "Force word A and indexes.",
+        "00DA9F": "A zero status-and-mode word selects the successful exit.",
+        "00DAAA": "Scan forty addresses from $1818 by $20, stopping before $1D18.",
+        "00DAAE": "Failure returns A8 equal to one and X16, with Z clear."
+      }
+    },
+    {
+      "at": "00DAFF",
+      "count": 2,
+      "m": 16,
+      "x": 16,
+      "role": "Allocation success.",
+      "notes": {
+        "00DAFF": "Set Z explicitly, return byte A and retain the word slot address in X."
+      }
+    },
+    {
+      "at": "00DB5C",
+      "count": 6,
+      "m": 8,
+      "x": 8,
+      "role": "End-marker release.",
+      "notes": {
+        "00DB5E": "Clear status and mode together for future allocation.",
+        "00DB60": "Clear the two state bytes.",
+        "00DB62": "Clear display and marker. This helper does not clear the coordinate fractions.",
+        "00DB64": "Return to byte A."
+      }
+    }
+  ],
+  "fields": [
+    {
+      "base": "Type 1 DP, $1818 + $20 times slot",
+      "offset": "+$00",
+      "size": 1,
+      "meaning": "Status. Nonzero admits ordinary updates. Only a negative byte reaches logic in the restricted pass.",
+      "refs": [
+        "80D010",
+        "80D035"
+      ]
+    },
+    {
+      "base": "Type 1 DP, $1818 + $20 times slot",
+      "offset": "+$0A",
+      "size": 1,
+      "meaning": "Type 1 selector byte. Both dispatchers double the byte before indexing the bank 80 table.",
+      "refs": [
+        "80D018",
+        "80D03F"
+      ]
+    },
+    {
+      "base": "Type 1 DP, $1818 + $20 times slot",
+      "offset": "+$01",
+      "size": 1,
+      "meaning": "Zero initializes. The first call increments to one. All nonzero values select the marker check.",
+      "refs": [
+        "01F177",
+        "01F17B"
+      ]
+    },
+    {
+      "base": "Type 1 DP, $1818 + $20 times slot",
+      "offset": "+$0B",
+      "size": 1,
+      "meaning": "Raw selector and acceleration branch input. Every reviewed emitter writes zero.",
+      "refs": [
+        "01F192",
+        "01F1A1",
+        "08C1FF",
+        "01913E",
+        "02A7D5",
+        "02ABED",
+        "02B15D",
+        "04BDE4"
+      ]
+    },
+    {
+      "base": "Type 1 DP, $1818 + $20 times slot",
+      "offset": "+$0F",
+      "size": 1,
+      "meaning": "Control flags. Bit 7 already set on entry causes immediate release. A marker first published during advance still allows one integration.",
+      "refs": [
+        "01F1A7",
+        "08C6CD"
+      ]
+    },
+    {
+      "base": "Type 1 DP, $1818 + $20 times slot",
+      "offset": "+$11",
+      "size": 1,
+      "meaning": "Effective attribute is (inherited value AND $70) OR 4.",
+      "refs": [
+        "01F17F",
+        "01F185"
+      ]
+    },
+    {
+      "base": "Type 1 DP, $1818 + $20 times slot",
+      "offset": "+$13",
+      "size": 1,
+      "meaning": "Remaining duration, decremented by the control service. Selector zero reaches its first marked record after 6 + 5 + 5 + 3 + 3 + 2 = 24 advances.",
+      "refs": [
+        "08C6C7",
+        "08C677"
+      ]
+    },
+    {
+      "base": "Type 1 DP, $1818 + $20 times slot",
+      "offset": "+$14",
+      "size": 2,
+      "meaning": "Local control pointer in bank $2F. Family $17 indexes $2FA045, which selects $2FC68B. Selector zero adds relative offset $10. Active records are three bytes apart.",
+      "refs": [
+        "08C6A9",
+        "08C6BD",
+        "08C6C1",
+        "08C681"
+      ]
+    },
+    {
+      "base": "Type 1 DP, $1818 + $20 times slot",
+      "offset": "+$16",
+      "size": 1,
+      "meaning": "Family $17, used as a three-byte directory index.",
+      "refs": [
+        "01F19F",
+        "08C697"
+      ]
+    },
+    {
+      "base": "Type 1 DP, $1818 + $20 times slot",
+      "offset": "+$1A",
+      "size": 2,
+      "meaning": "Signed horizontal velocity in 8.8 pixels per update starts at zero and has zero horizontal acceleration.",
+      "refs": [
+        "01F18B",
+        "00D96A",
+        "00D970"
+      ]
+    },
+    {
+      "base": "Type 1 DP, $1818 + $20 times slot",
+      "offset": "+$1C",
+      "size": 2,
+      "meaning": "Signed upward velocity in 8.8 pixels per update. The updated rate is subtracted from Y by the common tail.",
+      "refs": [
+        "01F18D",
+        "00D960",
+        "00D962"
+      ]
+    },
+    {
+      "base": "Type 1 DP, $1818 + $20 times slot",
+      "offset": "+$1E",
+      "size": 2,
+      "meaning": "Unsigned acceleration bytes, vertical then horizontal. Vertical is 16 subpixels per update squared with parameter zero and 8 otherwise. Horizontal is zero.",
+      "refs": [
+        "01F199",
+        "00D95B",
+        "00D965"
+      ]
+    },
+    {
+      "base": "Allocated child via X",
+      "offset": "+$05",
+      "size": 2,
+      "meaning": "Integer X word. Some producers add a masked random offset. No fractional byte is written here.",
+      "refs": [
+        "08C213",
+        "01914F",
+        "02A7FD",
+        "02ABFD",
+        "02B175",
+        "04BDF8"
+      ]
+    },
+    {
+      "base": "Allocated child via X",
+      "offset": "+$08",
+      "size": 2,
+      "meaning": "Integer Y word, offset from the parent by 15, zero, a random value or 28 pixels depending on the producer.",
+      "refs": [
+        "08C20E",
+        "01914A",
+        "02A80A",
+        "02AC02",
+        "02B18C",
+        "04BDF3"
+      ]
+    },
+    {
+      "base": "Player DP $09D8",
+      "offset": "+$75",
+      "size": 1,
+      "meaning": "Successful dash effect count. The sixth successful allocation blocks further requests until reset.",
+      "refs": [
+        "08C1D6",
+        "08C1F5"
+      ]
+    },
+    {
+      "base": "Bank 04 emitter DP",
+      "offset": "+$10",
+      "size": 1,
+      "meaning": "Independent successful allocation count, also tested against six.",
+      "refs": [
+        "04BDC7",
+        "04BDDA"
+      ]
+    },
+    {
+      "base": "WRAM",
+      "offset": "$09CC",
+      "size": 1,
+      "meaning": "Low logic-counter byte. Tests use masks 3 or 1 rather than local decrementing timers.",
+      "refs": [
+        "08C1DC",
+        "02ABD8",
+        "02B148",
+        "04BDCD"
+      ]
+    },
+    {
+      "base": "WRAM",
+      "offset": "$1F40",
+      "size": 2,
+      "meaning": "Word Y limit for the player emitter. Zero permits the material test directly.",
+      "refs": [
+        "08C01F",
+        "08C024"
+      ]
+    }
+  ],
+  "pointers": [
+    {
+      "at": "80F6B5",
+      "width": 2,
+      "bank": "80",
+      "target": "80F7CC",
+      "use": "80D01C",
+      "meaning": "Bank 80 local table $F653 plus twice ID $31. This scan reads the two-byte word at offset $62."
+    },
+    {
+      "at": "80F6B5",
+      "width": 2,
+      "bank": "80",
+      "target": "80F7CC",
+      "use": "80D043",
+      "meaning": "Bank 80 local table $F653 plus twice ID $31. This scan reads the two-byte word at offset $62."
+    },
+    {
+      "at": "80F7CD",
+      "width": 3,
+      "bank": "01",
+      "target": "01F177",
+      "use": "80F7CC",
+      "meaning": "Long address encoded in the assigned bridge."
+    },
+    {
+      "at": "01F1A4",
+      "width": 3,
+      "bank": "08",
+      "target": "08C690",
+      "use": "01F1A3",
+      "meaning": "Initialize selected script."
+    },
+    {
+      "at": "01F1AC",
+      "width": 3,
+      "bank": "00",
+      "target": "00DB5C",
+      "use": "01F1AB",
+      "meaning": "Retire on the previously loaded marker."
+    },
+    {
+      "at": "01F1B0",
+      "width": 3,
+      "bank": "08",
+      "target": "08C673",
+      "use": "01F1AF",
+      "meaning": "Advance an unmarked record."
+    },
+    {
+      "at": "01F1B4",
+      "width": 3,
+      "bank": "00",
+      "target": "00D957",
+      "use": "01F1B3",
+      "meaning": "Accelerate upward and integrate."
+    },
+    {
+      "at": "01F1B8",
+      "width": 3,
+      "bank": "00",
+      "target": "00D859",
+      "use": "01F1B7",
+      "meaning": "Visibility and submission."
+    },
+    {
+      "at": "08C1E4",
+      "width": 2,
+      "bank": "08",
+      "target": "08C01D",
+      "use": "08C1E3",
+      "meaning": "Dash Y gate."
+    },
+    {
+      "at": "08C1EB",
+      "width": 2,
+      "bank": "08",
+      "target": "08C219",
+      "use": "08C1EA",
+      "meaning": "Two terrain probes."
+    },
+    {
+      "at": "019131",
+      "width": 3,
+      "bank": "00",
+      "target": "00DA97",
+      "use": "019130",
+      "meaning": "Type 1 first-free request from an emitter that writes ID $31."
+    },
+    {
+      "at": "02A7C8",
+      "width": 3,
+      "bank": "00",
+      "target": "00DA97",
+      "use": "02A7C7",
+      "meaning": "Type 1 first-free request from an emitter that writes ID $31."
+    },
+    {
+      "at": "02ABE0",
+      "width": 3,
+      "bank": "00",
+      "target": "00DA97",
+      "use": "02ABDF",
+      "meaning": "Type 1 first-free request from an emitter that writes ID $31."
+    },
+    {
+      "at": "02B150",
+      "width": 3,
+      "bank": "00",
+      "target": "00DA97",
+      "use": "02B14F",
+      "meaning": "Type 1 first-free request from an emitter that writes ID $31."
+    },
+    {
+      "at": "04BDD5",
+      "width": 3,
+      "bank": "00",
+      "target": "00DA97",
+      "use": "04BDD4",
+      "meaning": "Type 1 first-free request from an emitter that writes ID $31."
+    },
+    {
+      "at": "08C1F0",
+      "width": 3,
+      "bank": "00",
+      "target": "00DA97",
+      "use": "08C1EF",
+      "meaning": "Type 1 first-free request from an emitter that writes ID $31."
+    },
+    {
+      "at": "2FA045",
+      "width": 3,
+      "bank": "2F",
+      "target": "2FC68B",
+      "use": "08C6A5",
+      "meaning": "Three-byte family $17 table address. The low word is loaded here and the bank byte separately at $08C6AD."
+    }
+  ],
+  "gaps": [
+    "The six emitters establish programmatic creation. They are not an exhaustive caller inventory. No live timing, simultaneous slot pressure or visual identity is claimed. The script timing calculation counts actual advances, excluding initialization and held visits that skip the handler.",
+    "The nonzero-parameter branch has half the acceleration and uses the raw parameter as its script selector. None of the six identified type 1 emitters supplies a nonzero parameter, so the 24-advance lifetime is limited to selector zero.",
+    "The integer-position stores in the reviewed emitters and the allocator do not initialize subpixel bytes. Exact integer screen coordinates depend on the starting fraction. The displacement calculation is relative and assumes uninterrupted updates and ordinary binary arithmetic."
+  ]
+}

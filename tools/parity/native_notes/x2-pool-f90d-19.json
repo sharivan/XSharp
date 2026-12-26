@@ -1,0 +1,1373 @@
+{
+  "id": "x2-pool-f90d-19",
+  "game": "X2",
+  "title": "Rabbit Ride Armor attack collision and the $19 to $1A weapon change",
+  "summary": "Both X2 USA weapon IDs are runtime records in the $10D8 pool. A separate type 3 event, $2F, can initialize the Rabbit Ride Armor at $0CC8. Four actions of that fixed source try to create $19. The weapon samples the current source status, copies its coordinates and attribute and can switch to $1A without allocating again. Both bridge to the same code, yet a receiver can select a different response byte for each ID. The XSharp Rideroid G review treats player vehicle creation separately from the mounted enemy's own fist boxes.",
+  "sources": [
+    "EnemyExtractor/RomImage.cs",
+    "docs/parity/x2-spin-wheel/README.md",
+    "docs/parity/x2-strike-chain/README.md",
+    "docs/parity/x2-bubble-splash/README.md",
+    "EnemyExtractor/Data/catalog.json",
+    "docs/enemies/native/review/X2-RideroidG.md",
+    "XSharp.Enemies.X2/Enemies/Functional/RideroidG.cs"
+  ],
+  "blocks": [
+    {
+      "at": "80D0A0",
+      "role": "Ordinary weapon pass walks nine $40-byte records.",
+      "notes": {
+        "80D0A5": "Install each slot as D, beginning at $10D8.",
+        "80D0A6": "Normalize M and X to byte widths.",
+        "80D0AC": "Nonzero activity calls the position snapshot and dispatch.",
+        "80D0B2": "A changed $1F25 can switch the next iteration to restricted rules.",
+        "80D0BD": "The exclusive upper address is $1318."
+      },
+      "m": 8,
+      "x": 8,
+      "count": 16
+    },
+    {
+      "at": "80D0C2",
+      "role": "Restricted pass over the same records.",
+      "notes": {
+        "80D0CC": "Skip zero activity.",
+        "80D0CE": "Positive nonzero slots take only the visibility path.",
+        "80D0D0": "Negative activity dispatches at $D0FA without saving a new position.",
+        "80D0D3": "Skip visibility fallback after dispatch."
+      },
+      "m": 8,
+      "x": 8,
+      "count": 9
+    },
+    {
+      "at": "80D0D5",
+      "role": "Restricted visibility and loop continuation.",
+      "notes": {
+        "80D0D7": "Bit 7 of +$0E gates the common visibility service.",
+        "80D0DD": "Re-read $1F25 after the slot. Zero can return to ordinary processing.",
+        "80D0ED": "Restore byte widths before RTS."
+      },
+      "m": 8,
+      "x": 8,
+      "count": 12
+    },
+    {
+      "at": "80D0F0",
+      "role": "Shared indexed dispatch, with optional ordinary snapshot.",
+      "notes": {
+        "80D0F4": "Save integer X to +$22.",
+        "80D0F8": "Save integer Y to +$24.",
+        "80D0FA": "Restricted processing enters here. Normalize M before clearing bit 7 of +$0E.",
+        "80D100": "Read the weapon-local ID.",
+        "80D104": "Double in A8 and jump via a program-bank word. The bridge returns to the JSR that entered this routine."
+      },
+      "m": 8,
+      "x": 8,
+      "count": 12
+    },
+    {
+      "at": "80F9D1",
+      "role": "Weapon ID $19 bridge.",
+      "notes": {
+        "80F9D1": "Call the same bank $01 controller with M8/X8.",
+        "80F9D5": "The controller's RTL lands here for the short return to the loop."
+      },
+      "m": 8,
+      "x": 8,
+      "count": 2
+    },
+    {
+      "at": "80F9D6",
+      "role": "Weapon ID $1A bridge.",
+      "notes": {
+        "80F9D6": "Call the same bank $01 controller with M8/X8.",
+        "80F9DA": "The controller's RTL lands here for the short return to the loop."
+      },
+      "m": 8,
+      "x": 8,
+      "count": 2
+    },
+    {
+      "at": "01A8DE",
+      "role": "Dispatch by phase rather than ID.",
+      "notes": {
+        "01A8DE": "Read +$01 as a byte offset.",
+        "01A8E0": "No scale or validation. Four even nonzero offsets share a single destination."
+      },
+      "m": 8,
+      "x": 8,
+      "count": 2
+    },
+    {
+      "at": "01A8ED",
+      "role": "Initialize the weapon record and continue immediately.",
+      "notes": {
+        "01A8EF": "Phase becomes 2 but X still holds entry phase 0.",
+        "01A8F2": "Set +$0E to 1.",
+        "01A8F4": "Clear both bytes of +$1A. No velocity integration follows."
+      },
+      "m": 8,
+      "x": 8,
+      "count": 6
+    },
+    {
+      "at": "01A8F8",
+      "role": "Use the fixed source at $0CC8.",
+      "notes": {
+        "01A8F8": "Store the incoming phase byte at +$30. For a new slot it is zero.",
+        "01A8FA": "BIT puts bit 6 of $0CD7 into V.",
+        "01A8FD": "A clear V releases the slot without reading the coordinates.",
+        "01A904": "With bit 3 clear, preserve the current ID.",
+        "01A908": "With bit 3 set, force $1A. There is no reverse store of $19 here.",
+        "01A90A": "Clear +$30 for any live update before copying the source attribute.",
+        "01A911": "Set A16 and clear carry, leaving X8.",
+        "01A916": "Keep only bits 4 and 5 of $0CD7. The high byte fetched at $0CD8 does not contribute.",
+        "01A91B": "After two right shifts the addend is 0, 4, 8 or 12 and carry is clear.",
+        "01A91E": "Write the collision descriptor offset, $BA3D, $BA41, $BA45 or $BA49.",
+        "01A923": "Copy integer X from $0CCD, leaving the fractional byte unchanged.",
+        "01A928": "Copy integer Y from $0CD0 in the same way.",
+        "01A92A": "Return with M8/X8."
+      },
+      "m": 8,
+      "x": 8,
+      "count": 24
+    },
+    {
+      "at": "01A92D",
+      "role": "Exit immediately when the source window closes.",
+      "notes": {
+        "01A92D": "Tail-call the weapon clear service. Its RTL returns to either bridge."
+      },
+      "m": 8,
+      "x": 8,
+      "count": 1
+    },
+    {
+      "at": "00DB67",
+      "role": "Release the weapon without clearing its entire record.",
+      "notes": {
+        "00DB69": "Clear words at +$00, +$02, +$0E and +$2C.",
+        "00DB6F": "The ID, position, collision pointer and +$30 survive. The activity word is already zero.",
+        "00DB71": "Restore M8, preserving X8 from these two callers."
+      },
+      "m": 8,
+      "x": 8,
+      "count": 7
+    },
+    {
+      "at": "80CEF1",
+      "role": "Late weapon pass selection.",
+      "notes": {
+        "80CEF1": "Read the ordering flag after the actor pass.",
+        "80CEF4": "Zero skips the later weapon and secondary passes.",
+        "80CEF9": "A zero $1F25 selects ordinary processing.",
+        "80CEFB": "Otherwise run the restricted pass."
+      },
+      "m": 8,
+      "x": 8,
+      "count": 6
+    },
+    {
+      "at": "80CF00",
+      "role": "Late ordinary weapon pass.",
+      "notes": {
+        "80CF00": "Run the ordinary dispatcher with the weapon pool before the next secondary pool selection."
+      },
+      "m": 8,
+      "x": 8,
+      "count": 1
+    },
+    {
+      "at": "80CF4F",
+      "role": "Dispatch the fixed source before weapon processing.",
+      "notes": {
+        "80CF52": "A zero byte at $0CC8 skips this source.",
+        "80CF57": "Set D = $0CC8.",
+        "80CF58": "Double the source's own +$0A independently of the weapon directory.",
+        "80CF5C": "Entry zero reaches the controller with the four $19 allocation sites."
+      },
+      "m": 8,
+      "x": 8,
+      "count": 9
+    },
+    {
+      "at": "80CF60",
+      "role": "Restricted source pass.",
+      "notes": {
+        "80CF63": "Return if $0CC8 is inactive.",
+        "80CF6B": "Only +$0E bit 7 permits the bounds check in this path.",
+        "80CF6D": "No call to the normal source controller here."
+      },
+      "m": 8,
+      "x": 8,
+      "count": 8
+    },
+    {
+      "at": "80CF76",
+      "role": "ID 0 fixed source bridge.",
+      "notes": {
+        "80CF76": "Use D = $0CC8 to enter bank $03."
+      },
+      "m": 8,
+      "x": 8,
+      "count": 2
+    },
+    {
+      "at": "80CF7B",
+      "role": "ID 1 fixed source bridge.",
+      "notes": {
+        "80CF7B": "The other source ID enters a different controller. The weapon allocator traced here belongs to ID 0."
+      },
+      "m": 8,
+      "x": 8,
+      "count": 2
+    },
+    {
+      "at": "038000",
+      "role": "Source controller snapshots input and position, runs an action and updates its attribute.",
+      "notes": {
+        "038005": "Copy the input words from $0A0E and $0A12 to +$36 and +$3A.",
+        "03800E": "Remember the source's own X and Y at +$22 and +$24.",
+        "038018": "Indirectly call a phase in bank $03.",
+        "038025": "Merge (+$11 & $3F) with +$33. The weapon later samples this attribute at $0CD9."
+      },
+      "m": 8,
+      "x": 8,
+      "count": 19
+    },
+    {
+      "at": "038A9C",
+      "role": "Attempt a weapon allocation with A = $19.",
+      "notes": {
+        "038A9C": "Preserve the requested ID in scratch $0000.",
+        "038A9F": "Both allocator exits leave M8/X16 with Z reporting availability."
+      },
+      "m": 8,
+      "x": 8,
+      "count": 2
+    },
+    {
+      "at": "038AA3",
+      "role": "Create a weapon slot or leave the pool untouched.",
+      "notes": {
+        "038AA3": "Nonzero skips activation and the ID write.",
+        "038AA5": "Increment a free record's +$00 from zero to one. The ordinary pass can dispatch it.",
+        "038AAB": "Restore the requested ID. No owner pointer or position is stored here.",
+        "038AAE": "Restore X8 without changing A. Success returns $19 and failure returns 1."
+      },
+      "m": 8,
+      "x": 16,
+      "count": 6
+    },
+    {
+      "at": "00DB02",
+      "role": "Find a free weapon record.",
+      "notes": {
+        "00DB04": "Search from the first weapon at $10D8.",
+        "00DB0A": "The entire word +$00..01 must be zero.",
+        "00DB15": "Advance $40 bytes to an exclusive limit of $1318.",
+        "00DB19": "No free slot returns A = 1 with X = $1318."
+      },
+      "m": 8,
+      "x": 8,
+      "count": 13
+    },
+    {
+      "at": "00DAFF",
+      "role": "Signal availability.",
+      "notes": {
+        "00DAFF": "Set Z and narrow the accumulator while retaining a 16-bit slot address in X."
+      },
+      "m": 16,
+      "x": 16,
+      "count": 2
+    },
+    {
+      "at": "08D79A",
+      "role": "Receiver-side eligibility check.",
+      "notes": {
+        "08D7A2": "Skip receivers with zero low-seven-bit HP.",
+        "08D7A6": "Check receiver +$30 and +$0E before the scan.",
+        "08D7AC": "Start at the same $10D8 pool with 16-bit indexes.",
+        "08D7B4": "Skip an inactive weapon.",
+        "08D7B9": "A nonzero weapon +$30 inhibits collision. Both live aliases clear it.",
+        "08D7BB": "Test the two descriptors and branch on carry.",
+        "08D7C1": "A hit enters the response lookup."
+      },
+      "m": 8,
+      "x": 8,
+      "count": 18
+    },
+    {
+      "at": "08D7C4",
+      "role": "Advance to the next weapon or return a miss.",
+      "notes": {
+        "08D7C7": "Advance by $40. The next iteration narrows A at $08:D7AF.",
+        "08D7CE": "Continue only while the next address is below $1318.",
+        "08D7D0": "Early misses also join with A8. Normalize M/X and return zero."
+      },
+      "m": 8,
+      "x": 16,
+      "count": 9
+    },
+    {
+      "at": "08DA9B",
+      "role": "Use the current weapon ID to index a receiver response.",
+      "notes": {
+        "08DA9D": "Save the weapon slot address at $1F30.",
+        "08DAA3": "Keep only the byte at weapon +$0A.",
+        "08DAAC": "Both $19 and $1A bypass the ID 7 special case.",
+        "08DAB9": "Read the receiver's row offset from $06:F3A4 + 2 * receiver +$28.",
+        "08DABD": "Add the live ID to the row offset.",
+        "08DAC9": "Publish the current weapon ID at $1F2F.",
+        "08DAD4": "Fetch the response byte. Promotion to $1A selects the next column without changing controllers.",
+        "08DAD7": "Nonnegative bytes enter the direct response. Negative entries use the separate handler dispatch at $08:DADF."
+      },
+      "m": 8,
+      "x": 16,
+      "count": 27
+    },
+    {
+      "at": "808036",
+      "role": "Data bank setup.",
+      "notes": {
+        "80803B": "Use DBR $06 for absolute descriptor and response data, distinct from program-bank dispatch words."
+      },
+      "m": 16,
+      "x": 16,
+      "count": 4
+    },
+    {
+      "at": "80CE92",
+      "role": "Choose the source pass before the weapon scan.",
+      "notes": {
+        "80CE95": "Zero at $1F27 selects the normal fixed-slot update.",
+        "80CE97": "Otherwise use the restricted source pass."
+      },
+      "m": 8,
+      "x": 8,
+      "count": 4
+    },
+    {
+      "at": "80CE9C",
+      "role": "Select whether to update weapons before the actors.",
+      "notes": {
+        "80CE9C": "Run the source controller, including potential weapon construction.",
+        "80CEA2": "A separate player update is gated by $1F24.",
+        "80CEAE": "Nonzero $1F35 skips these early passes. The flag is re-read at $80:CEF1.",
+        "80CEB3": "Zero $1F25 selects the ordinary pass.",
+        "80CEB5": "Otherwise use the restricted pass."
+      },
+      "m": 8,
+      "x": 8,
+      "count": 11
+    },
+    {
+      "at": "80CEBA",
+      "role": "Run the early ordinary pass.",
+      "notes": {
+        "80CEBA": "Weapons allocated by the source can run in this pass."
+      },
+      "m": 8,
+      "x": 8,
+      "count": 1
+    },
+    {
+      "at": "038070",
+      "role": "Source phase 2 tests the active area.",
+      "notes": {
+        "038070": "Evaluate the source position relative to the camera.",
+        "038073": "Carry clear permits the action pass.",
+        "038075": "Otherwise clear this slot."
+      },
+      "m": 8,
+      "x": 8,
+      "count": 4
+    },
+    {
+      "at": "03860D",
+      "role": "Nested action dispatcher for the fourth construction site.",
+      "notes": {
+        "03860F": "Use +$03 as a byte offset in the bank $03 word table."
+      },
+      "m": 8,
+      "x": 8,
+      "count": 2
+    },
+    {
+      "at": "03825F",
+      "role": "Source action selecting animation 2.",
+      "notes": {
+        "03825F": "Only a zero +$03 tries to allocate. Increment before the attempt.",
+        "038267": "Pass ID $19 to the shared constructor.",
+        "03826B": "Store the returned A plus 1 at $1F1E.",
+        "038273": "Select animation 2 even after allocation failure."
+      },
+      "m": 8,
+      "x": 8,
+      "count": 10
+    },
+    {
+      "at": "038360",
+      "role": "Source action selecting animation 5.",
+      "notes": {
+        "038360": "Only a zero +$03 tries to allocate. Increment before the attempt.",
+        "038368": "Pass ID $19 to the shared constructor.",
+        "03836C": "Store the returned A plus 1 at $1F1E.",
+        "038374": "Select animation 5 even after allocation failure."
+      },
+      "m": 8,
+      "x": 8,
+      "count": 10
+    },
+    {
+      "at": "03847E",
+      "role": "Source action selecting animation 8.",
+      "notes": {
+        "03847E": "Only a zero +$03 tries to allocate. Increment before the attempt.",
+        "038486": "Pass ID $19 to the shared constructor.",
+        "03848A": "Store the returned A plus 1 at $1F1E.",
+        "038492": "Select animation 8 even after allocation failure."
+      },
+      "m": 8,
+      "x": 8,
+      "count": 10
+    },
+    {
+      "at": "03861E",
+      "role": "Source action selecting animation $0B.",
+      "notes": {
+        "03861E": "Enter nested offset 2 before requesting the slot.",
+        "038624": "Pass ID $19 to the shared constructor.",
+        "038628": "Store the returned A plus 1 at $1F1E.",
+        "038630": "Select animation $0B even after allocation failure."
+      },
+      "m": 8,
+      "x": 8,
+      "count": 9
+    },
+    {
+      "at": "03882D",
+      "role": "Preserve the animation selector in A.",
+      "notes": {
+        "03882F": "Suppress the player-side stores for nonzero source +$3E.",
+        "038831": "Otherwise publish A at $0A53 and clear $09DB. Neither path changes A."
+      },
+      "m": 8,
+      "x": 8,
+      "count": 5
+    },
+    {
+      "at": "038838",
+      "role": "Switch the source action.",
+      "notes": {
+        "038838": "Store the next action and reset +$03 for its entry logic."
+      },
+      "m": 8,
+      "x": 8,
+      "count": 3
+    },
+    {
+      "at": "08C6C3",
+      "role": "Source of the control bits read by both weapon aliases.",
+      "notes": {
+        "08C6C3": "The animation selection path arrives M16/X16. Normalize the reader to byte widths.",
+        "08C6CD": "Write the per-step status byte to source +$0F, which is $0CD7 when D = $0CC8.",
+        "08C6D9": "Restore the caller's status before RTL."
+      },
+      "m": 16,
+      "x": 16,
+      "count": 13
+    },
+    {
+      "at": "08D875",
+      "role": "Interpret the dynamic pointer and source-facing attribute.",
+      "notes": {
+        "08D878": "Read the weapon integer coordinates, then the receiver's.",
+        "08D890": "Copy the weapon attribute to scratch $0008.",
+        "08D89B": "Use Y for the weapon's descriptor and X for the receiver's.",
+        "08D8A4": "Set D to zero for the overlap arithmetic.",
+        "08D8A9": "Combine the horizontal radii at descriptor offset 2. Vertical offsets are sign-extended separately at $08:D913.",
+        "08D8B4": "Combine the vertical extents at offset 3.",
+        "08D8BD": "Word load, then isolate and sign-extend the horizontal center byte.",
+        "08D8CB": "In A16, BIT $07 tests bit 6 of the high byte at $0008 through V.",
+        "08D8CD": "Negate the weapon center X offset when its copied attribute has bit 6 set."
+      },
+      "m": 8,
+      "x": 16,
+      "count": 41
+    },
+    {
+      "at": "0380DA",
+      "role": "Source action table in phase 2.",
+      "notes": {
+        "0380DC": "Nonzero +$3E skips action dispatch.",
+        "0380E0": "Index by the even byte at +$02. The four actions leading to the constructor use $06, $0C, $12 and $1A."
+      },
+      "m": 8,
+      "x": 8,
+      "count": 4
+    },
+    {
+      "at": "038734",
+      "role": "Source phase 4 retires.",
+      "notes": {
+        "038734": "Clear this source record and return to its dispatcher."
+      },
+      "m": 8,
+      "x": 8,
+      "count": 2
+    },
+    {
+      "at": "0397DA",
+      "role": "One type 3 route to the fixed armor record.",
+      "notes": {
+        "0397DC": "A negative parameter bypasses this setup. Stage 8 #25 (800,1888), #31 (1104,1920) and #43 (1296,1920) use $80.",
+        "0397E1": "Skip creation if the fixed source is already occupied.",
+        "0397E3": "Activate $0CC8 and select source ID 0.",
+        "0397F6": "Player X below actor X takes the +32 branch with carry clear.",
+        "0397FB": "Otherwise mark facing bit 6. TSB preserves carry from CPX.",
+        "039801": "There is no CLC on the second path. For X at or above the actor, ADC uses -32 plus carry, giving -31.",
+        "03980C": "Set source Y to actor Y minus 16.",
+        "03980F": "Clear +$01..04 of the source with two word stores.",
+        "039819": "Parameter 0 continues to the pilot. Parameter 1 takes the actor release branch."
+      },
+      "m": 8,
+      "x": 8,
+      "count": 27
+    },
+    {
+      "at": "08DAE7",
+      "role": "Direct response path and the next weapon scan.",
+      "notes": {
+        "08DAEC": "Both $19 and $1A share an extra service request.",
+        "08DB02": "Subtract the indexed response from the receiver's low-seven-bit HP.",
+        "08DB05": "A negative or zero result takes the depleted path.",
+        "08DB13": "With HP remaining, set weapon phase 8, then clear +$02 and +$03.",
+        "08DB23": "Increment weapon +$30 for either ID. The next live update at $01:A8F8 clears it again."
+      },
+      "m": 8,
+      "x": 16,
+      "count": 27
+    },
+    {
+      "at": "03802E",
+      "role": "Initialize the source in phase 0.",
+      "notes": {
+        "038030": "Select phase 2.",
+        "038034": "Set animation set $1E.",
+        "03805C": "Clear the action inhibit.",
+        "03805E": "Clear +$0F, the byte that later gates the weapon.",
+        "03806B": "This is the source body's own collision reference."
+      },
+      "m": 8,
+      "x": 8,
+      "count": 32
+    },
+    {
+      "at": "80D221",
+      "role": "Separate type 3 directory for the possible producer.",
+      "notes": {
+        "80D225": "The actor ID $2F leads to the Rideroid G and armor placement handler."
+      },
+      "m": 8,
+      "x": 8,
+      "count": 4
+    },
+    {
+      "at": "80FD45",
+      "role": "Type 3 ID $2F bridge call.",
+      "notes": {
+        "80FD45": "Enter the actor in bank $03 with the actor record as D."
+      },
+      "m": 8,
+      "x": 8,
+      "count": 1
+    },
+    {
+      "at": "80FD49",
+      "role": "Type 3 bridge return.",
+      "notes": {
+        "80FD49": "The armor-only release via $00:DB4B returns M8/X16. A normal actor return can have X8."
+      },
+      "m": 8,
+      "x": 16,
+      "count": 1
+    },
+    {
+      "at": "039790",
+      "role": "Select the type 3 actor phase.",
+      "notes": {
+        "039792": "Entry through +$01 = 0 selects initialization."
+      },
+      "m": 8,
+      "x": 8,
+      "count": 2
+    },
+    {
+      "at": "03979B",
+      "role": "Admit an armor-capable producer.",
+      "notes": {
+        "03979F": "Parameter 1 bypasses the extra scan. These markers occur at stage 6 #11 (1088,872) and stage 8 #24 (800,1696).",
+        "0397A6": "Zero from the scan allows initialization. Stage 8 #13 (592,1871) has parameter 0.",
+        "0397A8": "Otherwise tail-call actor release."
+      },
+      "m": 8,
+      "x": 8,
+      "count": 7
+    },
+    {
+      "at": "0397AC",
+      "role": "Initialize the type 3 actor before testing the fixed slot.",
+      "notes": {
+        "0397AC": "Common actor setup.",
+        "0397CD": "Use a separate actor collision reference.",
+        "0397D8": "Return to byte operations for the fixed slot check."
+      },
+      "m": 8,
+      "x": 8,
+      "count": 21
+    },
+    {
+      "at": "08DB28",
+      "role": "Direct response with depleted HP.",
+      "notes": {
+        "08DB28": "Clear receiver HP.",
+        "08DB31": "Set weapon phase 6, another entry to $01:A8F8.",
+        "08DB36": "Both direct paths set the receiver HP status bit."
+      },
+      "m": 8,
+      "x": 16,
+      "count": 7
+    }
+  ],
+  "fields": [
+    {
+      "base": "Weapon D",
+      "offset": "+$00",
+      "size": 1,
+      "meaning": "Ordinary activity test. Bit 7 also allows dispatch during the restricted pass.",
+      "refs": [
+        "80D0A8",
+        "80D0CA",
+        "80D0CE",
+        "00DB69",
+        "038AA5"
+      ]
+    },
+    {
+      "base": "Weapon D",
+      "offset": "+$01",
+      "size": 1,
+      "meaning": "Even phase offset. Initialization chooses 2. A direct hit can write 8 or 6, both of which re-enter the same live test.",
+      "refs": [
+        "01A8DE",
+        "01A8EF",
+        "08DB13",
+        "08DB31"
+      ]
+    },
+    {
+      "base": "Weapon D",
+      "offset": "+$05",
+      "size": 2,
+      "meaning": "Integer X copied from the fixed source.",
+      "refs": [
+        "01A920",
+        "01A923"
+      ]
+    },
+    {
+      "base": "Weapon D",
+      "offset": "+$08",
+      "size": 2,
+      "meaning": "Integer Y copied from the fixed source.",
+      "refs": [
+        "01A925",
+        "01A928"
+      ]
+    },
+    {
+      "base": "Weapon D",
+      "offset": "+$0A",
+      "size": 1,
+      "meaning": "Weapon-local ID. Both $19 and $1A resolve to this entry. The live path can promote $19 to $1A.",
+      "refs": [
+        "80D100",
+        "01A908",
+        "038AAB",
+        "08DAA0"
+      ]
+    },
+    {
+      "base": "Weapon D",
+      "offset": "+$0E",
+      "size": 1,
+      "meaning": "Dispatch clears bit 7. Phase 0 sets 1. Release clears both this and +$0F.",
+      "refs": [
+        "80D0FE",
+        "01A8F2",
+        "00DB6D"
+      ]
+    },
+    {
+      "base": "Weapon D",
+      "offset": "+$11",
+      "size": 1,
+      "meaning": "Attribute byte copied on every live update.",
+      "refs": [
+        "01A90C",
+        "01A90F",
+        "08D890"
+      ]
+    },
+    {
+      "base": "Weapon D",
+      "offset": "+$1A",
+      "size": 2,
+      "meaning": "Two bytes zeroed on entry. No local integration.",
+      "refs": [
+        "01A8F4",
+        "01A8F6"
+      ]
+    },
+    {
+      "base": "Weapon D",
+      "offset": "+$20",
+      "size": 2,
+      "meaning": "Runtime collision descriptor offset selected by $0CD7 bits 4 and 5.",
+      "refs": [
+        "01A916",
+        "01A91B",
+        "01A91E",
+        "08D89B"
+      ]
+    },
+    {
+      "base": "Weapon D",
+      "offset": "+$22",
+      "size": 4,
+      "meaning": "Previous integer X and Y words. Restricted dispatch bypasses both stores.",
+      "refs": [
+        "80D0F4",
+        "80D0F8",
+        "80D0D0"
+      ]
+    },
+    {
+      "base": "Weapon D",
+      "offset": "+$30",
+      "size": 1,
+      "meaning": "Incoming phase saved transiently. Every live update clears it.",
+      "refs": [
+        "01A8F8",
+        "01A90A",
+        "00DB6F",
+        "08D7B6",
+        "08DB23"
+      ]
+    },
+    {
+      "base": "Source $0CC8",
+      "offset": "+$05",
+      "size": 2,
+      "meaning": "Source integer X at $0CCD.",
+      "refs": [
+        "01A920",
+        "039803"
+      ]
+    },
+    {
+      "base": "Source $0CC8",
+      "offset": "+$08",
+      "size": 2,
+      "meaning": "Source integer Y at $0CD0.",
+      "refs": [
+        "01A925",
+        "03980C"
+      ]
+    },
+    {
+      "base": "Source $0CC8",
+      "offset": "+$0F",
+      "size": 1,
+      "meaning": "At $0CD7, bit 6 enables the weapon, bits 4 and 5 select a record and bit 3 selects $1A.",
+      "refs": [
+        "01A8FA",
+        "01A902",
+        "01A916",
+        "08C6CD"
+      ]
+    },
+    {
+      "base": "Source $0CC8",
+      "offset": "+$11",
+      "size": 1,
+      "meaning": "Source attribute at $0CD9.",
+      "refs": [
+        "01A90C"
+      ]
+    },
+    {
+      "base": "WRAM",
+      "offset": "$1F25",
+      "size": 1,
+      "meaning": "Restricted pass selector re-read during either traversal.",
+      "refs": [
+        "80CEF6",
+        "80D0AF",
+        "80D0DD"
+      ]
+    },
+    {
+      "base": "WRAM",
+      "offset": "$1F35",
+      "size": 1,
+      "meaning": "The late pass requires a nonzero byte.",
+      "refs": [
+        "80CEF1",
+        "80CEAB"
+      ]
+    },
+    {
+      "base": "Source $0CC8",
+      "offset": "+$0A",
+      "size": 1,
+      "meaning": "Source controller selector, independent of weapon ID.",
+      "refs": [
+        "80CF58",
+        "80CF5C",
+        "0397E6"
+      ]
+    },
+    {
+      "base": "WRAM",
+      "offset": "$1F30",
+      "size": 2,
+      "meaning": "Address of the weapon selected during receiver contact.",
+      "refs": [
+        "08DA9D"
+      ]
+    },
+    {
+      "base": "WRAM",
+      "offset": "$1F2F",
+      "size": 1,
+      "meaning": "Receiver-side copy of the weapon ID at contact time.",
+      "refs": [
+        "08DAA0",
+        "08DAC9"
+      ]
+    },
+    {
+      "base": "WRAM",
+      "offset": "$1F1E",
+      "size": 1,
+      "meaning": "Four callers increment the helper result. The stored byte is $1A on successful allocation and $02 on failure. It is not the new slot ID.",
+      "refs": [
+        "03826B",
+        "03836C",
+        "03848A",
+        "038628"
+      ]
+    },
+    {
+      "base": "Source $0CC8",
+      "offset": "+$03",
+      "size": 1,
+      "meaning": "Entry latch for three actions or a nested byte offset for the fourth. The controller advances it before allocation.",
+      "refs": [
+        "038263",
+        "038364",
+        "038482",
+        "038620",
+        "03883A"
+      ]
+    },
+    {
+      "base": "Source $0CC8",
+      "offset": "+$02",
+      "size": 1,
+      "meaning": "Source action byte. Switching writes the next action and clears the nested latch.",
+      "refs": [
+        "038838",
+        "03883A",
+        "0380DE",
+        "0380E0"
+      ]
+    },
+    {
+      "base": "Receiver D",
+      "offset": "+$28",
+      "size": 1,
+      "meaning": "Row selector. For row 3 the $19 and $1A columns at $06:F4E1..E2 hold $10 and $20. Row $0C instead has $05 and $10 at $06:F5EA..EB.",
+      "refs": [
+        "08DAB2",
+        "08DAB9",
+        "08DAD4",
+        "08DB02"
+      ]
+    },
+    {
+      "base": "Collision record in DBR $06",
+      "offset": "+$00",
+      "size": 4,
+      "meaning": "Signed center offsets and unsigned radii. In selector order the tuples (dx,dy,rx,ry) are (-7,7,21,15), (-32,2,21,15), (-40,4,21,19) and (-11,8,27,16). Facing can negate dx.",
+      "refs": [
+        "01A91E",
+        "08D8A9",
+        "08D8B4",
+        "08D8BD",
+        "08D8CD"
+      ]
+    }
+  ],
+  "pointers": [
+    {
+      "at": "80F93F",
+      "width": 2,
+      "bank": "80",
+      "target": "80F9D1",
+      "use": "80D104",
+      "meaning": "ID $19 indexes $F90D + twice its value in the $80 mirror of bank $00."
+    },
+    {
+      "at": "80F9D2",
+      "width": 3,
+      "bank": "01",
+      "target": "01A8DE",
+      "use": "80F9D1",
+      "meaning": "Shared long target for weapon $19."
+    },
+    {
+      "at": "80F941",
+      "width": 2,
+      "bank": "80",
+      "target": "80F9D6",
+      "use": "80D104",
+      "meaning": "ID $1A indexes $F90D + twice its value in the $80 mirror of bank $00."
+    },
+    {
+      "at": "80F9D7",
+      "width": 3,
+      "bank": "01",
+      "target": "01A8DE",
+      "use": "80F9D6",
+      "meaning": "Shared long target for weapon $1A."
+    },
+    {
+      "at": "01A8E3",
+      "width": 2,
+      "bank": "01",
+      "target": "01A8ED",
+      "use": "01A8E0",
+      "meaning": "Phase 0 initializes and falls through."
+    },
+    {
+      "at": "01A8E5",
+      "width": 2,
+      "bank": "01",
+      "target": "01A8F8",
+      "use": "01A8E0",
+      "meaning": "Phase 2 uses the common live test."
+    },
+    {
+      "at": "01A8E7",
+      "width": 2,
+      "bank": "01",
+      "target": "01A8F8",
+      "use": "01A8E0",
+      "meaning": "Phase 4 uses the common live test."
+    },
+    {
+      "at": "01A8E9",
+      "width": 2,
+      "bank": "01",
+      "target": "01A8F8",
+      "use": "01A8E0",
+      "meaning": "Phase 6 uses the common live test."
+    },
+    {
+      "at": "01A8EB",
+      "width": 2,
+      "bank": "01",
+      "target": "01A8F8",
+      "use": "01A8E0",
+      "meaning": "Phase 8 uses the common live test."
+    },
+    {
+      "at": "80D0AD",
+      "width": 2,
+      "bank": "80",
+      "target": "80D0F0",
+      "use": "80D0AC",
+      "meaning": "Ordinary update with position snapshot."
+    },
+    {
+      "at": "80D0D1",
+      "width": 2,
+      "bank": "80",
+      "target": "80D0FA",
+      "use": "80D0D0",
+      "meaning": "Restricted update without the snapshot."
+    },
+    {
+      "at": "01A92E",
+      "width": 3,
+      "bank": "00",
+      "target": "00DB67",
+      "use": "01A92D",
+      "meaning": "Long release tail target."
+    },
+    {
+      "at": "80CEFC",
+      "width": 2,
+      "bank": "80",
+      "target": "80D0C2",
+      "use": "80CEFB",
+      "meaning": "Restricted pass when scheduled late."
+    },
+    {
+      "at": "80CF01",
+      "width": 2,
+      "bank": "80",
+      "target": "80D0A0",
+      "use": "80CF00",
+      "meaning": "Ordinary pass when scheduled late."
+    },
+    {
+      "at": "80CF72",
+      "width": 2,
+      "bank": "80",
+      "target": "80CF76",
+      "use": "80CF5C",
+      "meaning": "First source slot word, ID 0."
+    },
+    {
+      "at": "80CF74",
+      "width": 2,
+      "bank": "80",
+      "target": "80CF7B",
+      "use": "80CF5C",
+      "meaning": "Second source slot word, ID 1."
+    },
+    {
+      "at": "80CF77",
+      "width": 3,
+      "bank": "03",
+      "target": "038000",
+      "use": "80CF76",
+      "meaning": "Long call to the observed source controller."
+    },
+    {
+      "at": "80CF7C",
+      "width": 3,
+      "bank": "02",
+      "target": "02A000",
+      "use": "80CF7B",
+      "meaning": "Long call for the other source type."
+    },
+    {
+      "at": "038AA0",
+      "width": 3,
+      "bank": "00",
+      "target": "00DB02",
+      "use": "038A9F",
+      "meaning": "Nine-slot weapon allocator."
+    },
+    {
+      "at": "80CE98",
+      "width": 2,
+      "bank": "80",
+      "target": "80CF60",
+      "use": "80CE97",
+      "meaning": "Restricted source call."
+    },
+    {
+      "at": "80CE9D",
+      "width": 2,
+      "bank": "80",
+      "target": "80CF4F",
+      "use": "80CE9C",
+      "meaning": "Normal source call."
+    },
+    {
+      "at": "80CEB6",
+      "width": 2,
+      "bank": "80",
+      "target": "80D0C2",
+      "use": "80CEB5",
+      "meaning": "Early restricted weapon call."
+    },
+    {
+      "at": "80CEBB",
+      "width": 2,
+      "bank": "80",
+      "target": "80D0A0",
+      "use": "80CEBA",
+      "meaning": "Early ordinary weapon call."
+    },
+    {
+      "at": "038028",
+      "width": 2,
+      "bank": "03",
+      "target": "03802E",
+      "use": "038018",
+      "meaning": "Initialize."
+    },
+    {
+      "at": "03802A",
+      "width": 2,
+      "bank": "03",
+      "target": "038070",
+      "use": "038018",
+      "meaning": "Normal update."
+    },
+    {
+      "at": "03802C",
+      "width": 2,
+      "bank": "03",
+      "target": "038734",
+      "use": "038018",
+      "meaning": "Clear the source."
+    },
+    {
+      "at": "038612",
+      "width": 2,
+      "bank": "03",
+      "target": "03861E",
+      "use": "03860F",
+      "meaning": "Initialize the action and request $19."
+    },
+    {
+      "at": "038614",
+      "width": 2,
+      "bank": "03",
+      "target": "038634",
+      "use": "03860F",
+      "meaning": "Nested offset 2."
+    },
+    {
+      "at": "038616",
+      "width": 2,
+      "bank": "03",
+      "target": "038691",
+      "use": "03860F",
+      "meaning": "Nested offset 4."
+    },
+    {
+      "at": "038618",
+      "width": 2,
+      "bank": "03",
+      "target": "0386CE",
+      "use": "03860F",
+      "meaning": "Nested offset 6."
+    },
+    {
+      "at": "03861A",
+      "width": 2,
+      "bank": "03",
+      "target": "0386DC",
+      "use": "03860F",
+      "meaning": "Nested offset 8."
+    },
+    {
+      "at": "03861C",
+      "width": 2,
+      "bank": "03",
+      "target": "038691",
+      "use": "03860F",
+      "meaning": "Nested offset 10."
+    },
+    {
+      "at": "038268",
+      "width": 2,
+      "bank": "03",
+      "target": "038A9C",
+      "use": "038267",
+      "meaning": "Weapon $19 request before animation 2."
+    },
+    {
+      "at": "038369",
+      "width": 2,
+      "bank": "03",
+      "target": "038A9C",
+      "use": "038368",
+      "meaning": "Weapon $19 request before animation 5."
+    },
+    {
+      "at": "038487",
+      "width": 2,
+      "bank": "03",
+      "target": "038A9C",
+      "use": "038486",
+      "meaning": "Weapon $19 request before animation 8."
+    },
+    {
+      "at": "038625",
+      "width": 2,
+      "bank": "03",
+      "target": "038A9C",
+      "use": "038624",
+      "meaning": "Weapon $19 request before animation $0B."
+    },
+    {
+      "at": "03810C",
+      "width": 2,
+      "bank": "03",
+      "target": "038128",
+      "use": "0380E0",
+      "meaning": "Source action $00."
+    },
+    {
+      "at": "03810E",
+      "width": 2,
+      "bank": "03",
+      "target": "03818F",
+      "use": "0380E0",
+      "meaning": "Source action $02."
+    },
+    {
+      "at": "038110",
+      "width": 2,
+      "bank": "03",
+      "target": "0381EB",
+      "use": "0380E0",
+      "meaning": "Source action $04."
+    },
+    {
+      "at": "038112",
+      "width": 2,
+      "bank": "03",
+      "target": "03825F",
+      "use": "0380E0",
+      "meaning": "Source action $06 requests weapon $19 on entry."
+    },
+    {
+      "at": "038114",
+      "width": 2,
+      "bank": "03",
+      "target": "038285",
+      "use": "0380E0",
+      "meaning": "Source action $08."
+    },
+    {
+      "at": "038116",
+      "width": 2,
+      "bank": "03",
+      "target": "0382ED",
+      "use": "0380E0",
+      "meaning": "Source action $0A."
+    },
+    {
+      "at": "038118",
+      "width": 2,
+      "bank": "03",
+      "target": "038360",
+      "use": "0380E0",
+      "meaning": "Source action $0C requests weapon $19 on entry."
+    },
+    {
+      "at": "03811A",
+      "width": 2,
+      "bank": "03",
+      "target": "0383C9",
+      "use": "0380E0",
+      "meaning": "Source action $0E."
+    },
+    {
+      "at": "03811C",
+      "width": 2,
+      "bank": "03",
+      "target": "03842A",
+      "use": "0380E0",
+      "meaning": "Source action $10."
+    },
+    {
+      "at": "03811E",
+      "width": 2,
+      "bank": "03",
+      "target": "03847E",
+      "use": "0380E0",
+      "meaning": "Source action $12 requests weapon $19 on entry."
+    },
+    {
+      "at": "038120",
+      "width": 2,
+      "bank": "03",
+      "target": "0384CC",
+      "use": "0380E0",
+      "meaning": "Source action $14."
+    },
+    {
+      "at": "038122",
+      "width": 2,
+      "bank": "03",
+      "target": "0384F7",
+      "use": "0380E0",
+      "meaning": "Source action $16."
+    },
+    {
+      "at": "038124",
+      "width": 2,
+      "bank": "03",
+      "target": "038569",
+      "use": "0380E0",
+      "meaning": "Source action $18."
+    },
+    {
+      "at": "038126",
+      "width": 2,
+      "bank": "03",
+      "target": "03860D",
+      "use": "0380E0",
+      "meaning": "Source action $1A contains a nested $19 request."
+    },
+    {
+      "at": "80FBEC",
+      "width": 2,
+      "bank": "80",
+      "target": "80FD45",
+      "use": "80D225",
+      "meaning": "Type 3 actor $2F, independent of either weapon ID."
+    },
+    {
+      "at": "80FD46",
+      "width": 3,
+      "bank": "03",
+      "target": "039790",
+      "use": "80FD45",
+      "meaning": "Type 3 bridge operand."
+    },
+    {
+      "at": "039795",
+      "width": 2,
+      "bank": "03",
+      "target": "03979B",
+      "use": "039792",
+      "meaning": "Actor phase 0."
+    },
+    {
+      "at": "039797",
+      "width": 2,
+      "bank": "03",
+      "target": "039839",
+      "use": "039792",
+      "meaning": "Actor phase 2."
+    },
+    {
+      "at": "039799",
+      "width": 2,
+      "bank": "03",
+      "target": "039C9B",
+      "use": "039792",
+      "meaning": "Actor phase 4."
+    }
+  ],
+  "gaps": [
+    "The type 3 ancestry identifies a possible producer. The two weapon IDs have no direct event family. A placement cannot prove boarding, attack selection or the duration of a particular active window.",
+    "This static review does not establish actual pool contention, contact order, damage to any live target, other possible producers or parity of a host vehicle controller.",
+    "Negative response codes and the remainder of the armor's input, physics and exit logic are outside this weapon review."
+  ]
+}

@@ -1,0 +1,1172 @@
+{
+  "id": "x2-pool-f90d-25",
+  "game": "X2",
+  "title": "Vehicle release creates weapon $25",
+  "summary": "The X2 USA $F90D directory has no direct placement family. One verified source of weapon $25 is vehicle ID 1 at $0CC8. Stage 07 has two type 1 ID $35 events with argument $40 at ordinal 15 (824,5520) and 68 (3544,4944), each able to seed this vehicle when free. Its ordinary release checks copied input bits. Terminal release bypasses those checks when the vehicle is occupied. Both require nonzero low seven bits of $09FF. A failed weapon allocation still allows the player state changes and clears the mounted bit. A successful request links the weapon directly to $0CC8. On admission it installs a collision descriptor, clears +$30 once, and copies the owner's integer coordinates. All four nonzero phase offsets in its table share the owner check, so responses changing the weapon phase to 4, 6 or 8 do not by themselves retire it. Only a zero owner activity byte enters the local release path here. XSharp can model the two return widths and the scheduler order separately from the vehicle's countdown. Under DBR $06 two numeric cases differ sharply. Receiver selector 5 supplies zero damage but still switches the slot to phase 8 and inhibits later scans. Selector 9 supplies $7F damage, exhausting the scanned seven-bit health, switching to phase 6 and leaving +$30 unchanged.",
+  "sources": [
+    "docs/parity/native-code/x2/x2-weapon-slots.md",
+    "docs/parity/native-code/x2/x2-item-tracer.md",
+    "docs/parity/native-code/x2/x2-service-08d865.md",
+    "docs/parity/native-code/x2/x2-boss-damage.md",
+    "docs/parity/native-code/x2/x2-boot-scheduler.md",
+    "XSharp.LevelSandbox/Assets/Levels/X2/07.xlevel",
+    "MegaEDXCore/Research/mmx2-usa-runtime.json"
+  ],
+  "blocks": [
+    {
+      "at": "80CEB0",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "Choose which weapon pass to run.",
+      "notes": {
+        "80CEB0": "Read the restriction byte.",
+        "80CEB3": "If zero, run the ordinary pass.",
+        "80CEB5": "Otherwise run the restricted pass."
+      }
+    },
+    {
+      "at": "80CEBA",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Ordinary pool entry.",
+      "notes": {
+        "80CEBA": "Normal pass enters with byte registers."
+      }
+    },
+    {
+      "at": "80D0A0",
+      "count": 16,
+      "m": 8,
+      "x": 8,
+      "role": "Nine direct pages in the ordinary weapon loop.",
+      "notes": {
+        "80D0A2": "Start at $10D8.",
+        "80D0A6": "Ensure byte A and byte indices on each admission.",
+        "80D0AA": "A zero activity byte skips the call.",
+        "80D0AC": "Enter through the snapshot routine for each nonzero slot.",
+        "80D0AF": "A is eight bits after either $25 return. Index width can vary until the next SEP.",
+        "80D0B2": "A newly set restriction reroutes the stride decision.",
+        "80D0B7": "Each stride is $40.",
+        "80D0BA": "Stop before $1318. Last base is $12D8.",
+        "80D0BF": "Return with byte widths."
+      }
+    },
+    {
+      "at": "80D0C2",
+      "count": 9,
+      "m": 8,
+      "x": 8,
+      "role": "Restricted pass admission.",
+      "notes": {
+        "80D0C8": "Reset both widths for the slot.",
+        "80D0CC": "Zero activity skips the slot.",
+        "80D0CE": "Positive activity bypasses the update. Bit 7 is needed to keep updating.",
+        "80D0D0": "Skip the coordinate snapshots and enter at the presentation-bit reset.",
+        "80D0D3": "Shown with X8 for the live-owner case. An inactive owner returns X16 before this width-independent branch."
+      }
+    },
+    {
+      "at": "80D0D5",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Restricted positive-status path.",
+      "notes": {
+        "80D0D7": "Only an existing negative presentation byte admits the side call."
+      }
+    },
+    {
+      "at": "80D0DD",
+      "count": 9,
+      "m": 8,
+      "x": 8,
+      "role": "Recheck pass restrictions and stride.",
+      "notes": {
+        "80D0E0": "A clear restriction rejoins the ordinary pass at its stride gate.",
+        "80D0E5": "Advance by one record.",
+        "80D0EB": "Loop only below the same bound.",
+        "80D0DD": "Either index width is safe until the next SEP. A is eight bits on both weapon $25 exits."
+      }
+    },
+    {
+      "at": "80D0F0",
+      "count": 12,
+      "m": 8,
+      "x": 8,
+      "role": "Snapshot previous positions when admitted normally, then dispatch.",
+      "notes": {
+        "80D0F4": "Save integer X before the controller changes it.",
+        "80D0F8": "Do the same for Y.",
+        "80D0FA": "Also the restricted entry with A already narrow. Both routes reach the following TRB in byte mode.",
+        "80D0FE": "Remove bit 7 only.",
+        "80D100": "Use the weapon ID, independent of stage placement families.",
+        "80D104": "The byte ID doubles to an even index. The table and the veneer share program bank $80."
+      }
+    },
+    {
+      "at": "80F9E5",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Weapon directory ID $25 veneer.",
+      "notes": {
+        "80F9E5": "Pass the current weapon DP through to bank $01.",
+        "80F9E9": "Shown for the live-owner return. The inactive-owner path returns M8/X16 here. RTS is width independent."
+      }
+    },
+    {
+      "at": "01A9CA",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Weapon $25 phase selection.",
+      "notes": {
+        "01A9CA": "Use +$01 directly as a byte displacement. No shift and no bounds test.",
+        "01A9CC": "Jump via the five adjacent bank $01 words."
+      }
+    },
+    {
+      "at": "01A9D9",
+      "count": 7,
+      "m": 8,
+      "x": 8,
+      "role": "First admission installs the descriptor and falls through.",
+      "notes": {
+        "01A9DB": "Select phase two for the next update.",
+        "01A9DD": "Clear the one-byte collision latch once, at initialization.",
+        "01A9E1": "Load a 16-bit descriptor offset. The bank must be supplied at consumption.",
+        "01A9E4": "Install the candidate descriptor before checking the linked owner.",
+        "01A9E6": "The next instruction immediately widens both registers."
+      }
+    },
+    {
+      "at": "01A9E8",
+      "count": 6,
+      "m": 8,
+      "x": 8,
+      "role": "Every admitted phase checks the owner.",
+      "notes": {
+        "01A9E8": "Widen A and the index registers.",
+        "01A9EA": "Load a raw record address from +$0C.",
+        "01A9EC": "Read a word from owner +$00.",
+        "01A9EF": "Ignore phase in its high byte. Only activity in the low byte matters.",
+        "01A9F2": "Any nonzero activity, including a negative byte, permits the copies.",
+        "01A9F4": "Tail-release immediately with both widths wide. No final coordinate copy."
+      }
+    },
+    {
+      "at": "01A9F8",
+      "count": 6,
+      "m": 16,
+      "x": 16,
+      "role": "Copy integer position from a live owner.",
+      "notes": {
+        "01A9F8": "Read owner integer X without its fraction.",
+        "01A9FB": "Overwrite weapon integer X.",
+        "01A9FD": "Read integer Y through the same link.",
+        "01AA00": "Overwrite weapon integer Y without touching the fraction.",
+        "01AA02": "Restore M8/X8 on success.",
+        "01AA04": "No local animation step, countdown or camera cull on this path."
+      }
+    },
+    {
+      "at": "00DB67",
+      "count": 7,
+      "m": 16,
+      "x": 16,
+      "role": "Retire weapon on zero owner activity.",
+      "notes": {
+        "00DB69": "Clear activity and phase together.",
+        "00DB6B": "Clear the next two state bytes.",
+        "00DB6D": "Clear the presentation pair.",
+        "00DB6F": "Clear a further word. The owner pointer and descriptor are outside these four stores.",
+        "00DB71": "Restore only accumulator width.",
+        "00DB73": "Return M8/X16 to the shared RTS."
+      }
+    },
+    {
+      "at": "02A77F",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Vehicle requests one weapon slot.",
+      "notes": {
+        "02A77F": "First free header word in the $10D8 pool. Both outcomes leave X wide."
+      }
+    },
+    {
+      "at": "02A783",
+      "count": 9,
+      "m": 8,
+      "x": 16,
+      "role": "Activate a linked weapon on success only.",
+      "notes": {
+        "02A783": "A nonzero result skips every candidate store.",
+        "02A785": "Increment a zero header low byte to one. The high byte is still zero.",
+        "02A78A": "Write ID $25 in the weapon pool.",
+        "02A78F": "Capture the current direct page, using word A.",
+        "02A790": "The slot receives the vehicle address. Coordinates wait for handler admission.",
+        "02A793": "Restore byte widths after either outcome."
+      }
+    },
+    {
+      "at": "00DB02",
+      "count": 13,
+      "m": 8,
+      "x": 8,
+      "role": "Weapon slot search.",
+      "notes": {
+        "00DB07": "Test the full header word rather than only the activity byte.",
+        "00DB0A": "A free record branches to common success.",
+        "00DB0E": "Stride is $40.",
+        "00DB12": "$1318 is the exclusive bound and the final failure index.",
+        "00DB19": "Return nonzero with byte A and word X."
+      }
+    },
+    {
+      "at": "00DAFF",
+      "count": 2,
+      "m": 16,
+      "x": 16,
+      "role": "Successful allocation.",
+      "notes": {
+        "00DAFF": "Set M and Z while leaving X wide. X indexes the selected record."
+      }
+    },
+    {
+      "at": "03F5E8",
+      "count": 17,
+      "m": 8,
+      "x": 8,
+      "role": "Stage event producing the linked owner.",
+      "notes": {
+        "03F5E8": "Stage 07 type 1 ID $35 has two placements. Both test this fixed vehicle slot.",
+        "03F5EB": "Occupied slots skip initialization and still release the event.",
+        "03F5F2": "Select vehicle ID 1.",
+        "03F5F5": "Clear phase, action and substate.",
+        "03F600": "Inherit the event argument as vehicle +$33.",
+        "03F607": "Seed vehicle X and Y from the event.",
+        "03F611": "The vehicle outlives the event record."
+      }
+    },
+    {
+      "at": "80CF54",
+      "count": 7,
+      "m": 8,
+      "x": 8,
+      "role": "Fixed vehicle dispatch after admission.",
+      "notes": {
+        "80CF54": "Install the single $0CC8 record as direct page.",
+        "80CF58": "Read vehicle ID one and double it.",
+        "80CF5C": "Select a program-bank vehicle bridge, independent of the weapon directory."
+      }
+    },
+    {
+      "at": "80CF7B",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Vehicle ID 1 veneer.",
+      "notes": {
+        "80CF7B": "Pass the vehicle direct page to bank $02.",
+        "80CF7F": "Return to the scheduler."
+      }
+    },
+    {
+      "at": "02A000",
+      "count": 17,
+      "m": 8,
+      "x": 8,
+      "role": "Vehicle input and phase dispatch.",
+      "notes": {
+        "02A004": "Copy the word at $0A0E to +$37. Its high byte supplies the first ordinary release test.",
+        "02A009": "Copy a second word from $0A12 to +$39.",
+        "02A00E": "With A wide, V comes from bit 6 of +$10, the high byte of the tested word.",
+        "02A012": "Clear both copied words unless that bit is set.",
+        "02A020": "Select the normal or terminal phase using an unscaled byte.",
+        "02A022": "Bank $02 supplies the vehicle phase words."
+      }
+    },
+    {
+      "at": "02A25F",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Vehicle terminal phase.",
+      "notes": {
+        "02A25F": "Use an unscaled action byte.",
+        "02A261": "Three near targets select setup, countdown and local release."
+      }
+    },
+    {
+      "at": "02A26A",
+      "count": 12,
+      "m": 8,
+      "x": 8,
+      "role": "Terminal release bypasses the two input checks.",
+      "notes": {
+        "02A26C": "Select action two before requesting any weapon.",
+        "02A26E": "Clear vehicle presentation independently of activity.",
+        "02A270": "Request type 1 $2B slots before testing bit 6. The two loops end at $02:A719 with byte widths restored.",
+        "02A275": "Bit 6 clear skips the shared release routine.",
+        "02A277": "Direct entry starts at the $09FF test, bypassing the two input tests.",
+        "02A282": "Initialize a count of thirty independently of the allocation result.",
+        "02A284": "Tail transfer after the request."
+      }
+    },
+    {
+      "at": "02A288",
+      "count": 17,
+      "m": 8,
+      "x": 8,
+      "role": "Vehicle terminal countdown.",
+      "notes": {
+        "02A288": "Decrement once per visit.",
+        "02A28A": "A nonzero result leaves action two in place.",
+        "02A28E": "On the thirtieth decrement select action four. Finish this visit through the same tail.",
+        "02A2B2": "Transfer to the common service on both zero and nonzero results."
+      }
+    },
+    {
+      "at": "02A2B6",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Clear the vehicle activity on the following terminal visit.",
+      "notes": {
+        "02A2B6": "The weapon sees the cleared activity on its next admitted check."
+      }
+    },
+    {
+      "at": "02A3CA",
+      "count": 6,
+      "m": 8,
+      "x": 8,
+      "role": "Ordinary release requires both copied input bits.",
+      "notes": {
+        "02A3CC": "Require bit 3 in the high byte copied from $0A0E.",
+        "02A3CE": "A missing bit takes the common RTS without a request.",
+        "02A3D2": "Require bit 7 in the high byte copied from $0A12.",
+        "02A3D4": "The terminal caller enters after these two gates."
+      }
+    },
+    {
+      "at": "02A3D6",
+      "count": 34,
+      "m": 8,
+      "x": 8,
+      "role": "Shared release path, including the unsuccessful allocation case.",
+      "notes": {
+        "02A3D9": "Ignore bit 7 of $09FF.",
+        "02A3DB": "Zero in the remaining seven bits suppresses the entire release path.",
+        "02A3DF": "Begin updating player state before attempting allocation.",
+        "02A3F2": "Store one in $09E6.",
+        "02A3F5": "Request the linked weapon. No success branch follows this call.",
+        "02A3FC": "Keep nonnegative values and negate negative ones as words.",
+        "02A402": "Unsigned lower bound on the speed magnitude.",
+        "02A40A": "Store max(abs16(vehicle +$1A), $0178).",
+        "02A410": "The ROM clears the same word twice.",
+        "02A41C": "Both wide player-state stores also occur on allocator exhaustion.",
+        "02A429": "Clear vehicle bit 6 after the request, on success or failure.",
+        "02A42B": "The failed input and health gates also return here."
+      }
+    },
+    {
+      "at": "80CF4F",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Only active vehicles use the normal vehicle directory.",
+      "notes": {
+        "80CF52": "Inactive slots return at $80:CF5F."
+      }
+    },
+    {
+      "at": "02A074",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Vehicle phase two checks its range first.",
+      "notes": {
+        "02A077": "Carry clear retains the vehicle and admits the ordinary logic.",
+        "02A079": "An out-of-range vehicle can release before requesting a weapon."
+      }
+    },
+    {
+      "at": "02A0A3",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "Ordinary vehicle release precedes the motion action.",
+      "notes": {
+        "02A0A3": "Test both copied input conditions before entering the common release code.",
+        "02A0A6": "Motion processing resumes even on failed allocation."
+      }
+    },
+    {
+      "at": "02A0D0",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Vehicle terminal condition check.",
+      "notes": {
+        "02A0D0": "Call the condition that tests bits 0 and 1."
+      }
+    },
+    {
+      "at": "02A6A5",
+      "count": 7,
+      "m": 8,
+      "x": 8,
+      "role": "One source of terminal phase four.",
+      "notes": {
+        "02A6A7": "Test the low two bits of +$19.",
+        "02A6A9": "If neither is set, keep the previous phase.",
+        "02A6AD": "Select terminal phase four and reset action."
+      }
+    },
+    {
+      "at": "08D79A",
+      "count": 18,
+      "m": 8,
+      "x": 8,
+      "role": "Example receiver-side scan of the weapon pool.",
+      "notes": {
+        "08D79E": "Strip the previous high flag from receiver +$27.",
+        "08D7A2": "No remaining value skips the scan.",
+        "08D7A6": "The receiver also needs zero +$30.",
+        "08D7AA": "Zero receiver presentation exits early.",
+        "08D7B1": "The candidate needs a nonzero activity byte.",
+        "08D7B6": "A latched candidate is skipped independently of phase.",
+        "08D7BB": "Compare the two descriptors with X addressing the potential weapon.",
+        "08D7BF": "Carry clear means continue the scan.",
+        "08D7C1": "Carry set routes this slot to the response table."
+      }
+    },
+    {
+      "at": "08D7C4",
+      "count": 9,
+      "m": 8,
+      "x": 16,
+      "role": "Failed contact or rejected candidate.",
+      "notes": {
+        "08D7C7": "Advance by the weapon stride.",
+        "08D7CB": "End at the same exclusive limit.",
+        "08D7D0": "Return byte widths and zero when no contact wins."
+      }
+    },
+    {
+      "at": "08D865",
+      "count": 6,
+      "m": 8,
+      "x": 16,
+      "role": "Collision helper checks the receiver first.",
+      "notes": {
+        "08D866": "No receiver descriptor returns carry clear.",
+        "08D868": "Otherwise check the candidate."
+      }
+    },
+    {
+      "at": "08D86D",
+      "count": 5,
+      "m": 8,
+      "x": 16,
+      "role": "Candidate descriptor gate.",
+      "notes": {
+        "08D86D": "For initialized weapon $25 this is $BAB5.",
+        "08D870": "Reject zero. A nonzero offset admits the geometry test."
+      }
+    },
+    {
+      "at": "08D875",
+      "count": 32,
+      "m": 8,
+      "x": 16,
+      "role": "Resolve the descriptor through the current data bank.",
+      "notes": {
+        "08D878": "Read the weapon position most recently copied from the owner.",
+        "08D89B": "Use candidate +$20 as the Y index.",
+        "08D8A4": "D becomes zero for scratch. DBR still governs indexed descriptor reads.",
+        "08D8A9": "Candidate byte two adds $13 to the horizontal half extent under DBR $06.",
+        "08D8B4": "Candidate byte three contributes $0E vertically.",
+        "08D8BD": "Load the candidate offset bytes. Both are zero for this descriptor under DBR $06."
+      }
+    },
+    {
+      "at": "80CE92",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "Vehicle updates precede weapon scans.",
+      "notes": {
+        "80CE95": "Zero $1F27 admits the normal vehicle dispatch.",
+        "80CE97": "Otherwise use the vehicle presentation route."
+      }
+    },
+    {
+      "at": "80CE9C",
+      "count": 7,
+      "m": 8,
+      "x": 8,
+      "role": "Ordinary scheduler and early weapon window.",
+      "notes": {
+        "80CE9C": "The vehicle can allocate the linked slot here.",
+        "80CEA2": "Skip the intervening player service if restricted.",
+        "80CEAB": "The early weapon window requires $1F35 zero.",
+        "80CEAE": "Nonzero skips this window. The scheduler tests the opposite condition later."
+      }
+    },
+    {
+      "at": "80CEF1",
+      "count": 6,
+      "m": 8,
+      "x": 8,
+      "role": "Late weapon window.",
+      "notes": {
+        "80CEF4": "Zero bypasses the later window.",
+        "80CEF6": "Choose restricted or ordinary admission again.",
+        "80CEFB": "Restricted pass in the late window."
+      }
+    },
+    {
+      "at": "80CF00",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Late ordinary pass.",
+      "notes": {
+        "80CF00": "Call the same $10D8 loop."
+      }
+    },
+    {
+      "at": "02A07D",
+      "count": 16,
+      "m": 8,
+      "x": 8,
+      "role": "Vehicle phase two reaches the release tests.",
+      "notes": {
+        "02A085": "A nonnegative status reaches the pre-release helper immediately.",
+        "02A08D": "Status $80 seeds two counters with thirty.",
+        "02A0A0": "The ordinary release call follows this helper."
+      }
+    },
+    {
+      "at": "02A810",
+      "count": 14,
+      "m": 8,
+      "x": 8,
+      "role": "Second path into terminal phase four.",
+      "notes": {
+        "02A812": "A zero inner count disables this path.",
+        "02A816": "Wait until decrement reaches zero.",
+        "02A81E": "Reload from the current outer count before decrementing it.",
+        "02A822": "With both initialized to thirty, intervals are 30, 30, 29 down through 2. This totals 494 visits without interruption or reseeding.",
+        "02A826": "On the last decrement schedule phase four and action zero."
+      }
+    },
+    {
+      "at": "02A0D9",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Vehicle nested counter call.",
+      "notes": {
+        "02A0D9": "Run the paired countdown before presentation."
+      }
+    },
+    {
+      "at": "008038",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Evidence for the usual data bank.",
+      "notes": {
+        "008038": "Reset path selects $06.",
+        "00803B": "PLB installs it. This is separate from the program bank of the jumps."
+      }
+    },
+    {
+      "at": "08D958",
+      "count": 5,
+      "m": 16,
+      "x": 16,
+      "role": "Common collision return.",
+      "notes": {
+        "08D958": "Byte A and word indexes on return, preserving overlap carry.",
+        "08D95B": "Restore the candidate slot address."
+      }
+    },
+    {
+      "at": "08DA9B",
+      "count": 33,
+      "m": 8,
+      "x": 16,
+      "role": "Read the weapon column in the receiver response table.",
+      "notes": {
+        "08DAA3": "Use only the weapon ID, here $25.",
+        "08DAAC": "Bypass the $07-specific link write.",
+        "08DAB9": "Fetch a row displacement indexed by twice receiver +$28.",
+        "08DABD": "Add column $25 to the displacement.",
+        "08DAD4": "Under DBR $06, selectors 0, 5 and 9 give bytes $80, $00 and $7F at $06:F47B, $06:F455 and $06:F585.",
+        "08DAD7": "Nonnegative cells select the arithmetic path.",
+        "08DADF": "The $80 case uses entry zero in the program-bank control table."
+      }
+    },
+    {
+      "at": "08DAE7",
+      "count": 27,
+      "m": 8,
+      "x": 16,
+      "role": "Numeric response with health remaining.",
+      "notes": {
+        "08DAE9": "Zero changes the reported result, but still reaches the weapon state writes.",
+        "08DB02": "Subtract the cell from positive seven-bit health.",
+        "08DB05": "A negative or zero result reaches the lethal case.",
+        "08DB13": "State 8 rejoins the same owner check as phase 2.",
+        "08DB23": "ID $25 has no exemption. Future scans skip this slot while the latch stays nonzero."
+      }
+    },
+    {
+      "at": "08DB28",
+      "count": 7,
+      "m": 8,
+      "x": 16,
+      "role": "Numeric response exhausting health.",
+      "notes": {
+        "08DB28": "Clear remaining health.",
+        "08DB31": "Set weapon phase 6 without incrementing +$30.",
+        "08DB36": "Both numeric outcomes set the high flag on the receiver."
+      }
+    },
+    {
+      "at": "08DB7D",
+      "count": 10,
+      "m": 8,
+      "x": 16,
+      "role": "Control byte $80 response.",
+      "notes": {
+        "08DB7D": "Recover the weapon address.",
+        "08DB82": "Set phase 4, also an alias.",
+        "08DB93": "Neither exemption applies to ID $25, so this path also inhibits further scans."
+      }
+    }
+  ],
+  "fields": [
+    {
+      "base": "Weapon record at $10D8 + $40 * i",
+      "offset": "+$00",
+      "size": 1,
+      "meaning": "Activity byte. Free acquisition tests a zero word, then one byte is incremented to one. Positive activity skips restricted updates.",
+      "refs": [
+        "00DB07",
+        "02A785",
+        "80D0CE",
+        "00DB69"
+      ]
+    },
+    {
+      "base": "Weapon direct page",
+      "offset": "+$01",
+      "size": 1,
+      "meaning": "Phase offset. The local path uses zero then two. The words at four, six and eight alias the same active code.",
+      "refs": [
+        "01A9CA",
+        "01A9DB",
+        "00DB69",
+        "08DB82",
+        "08DB31",
+        "08DB13"
+      ]
+    },
+    {
+      "base": "Weapon direct page",
+      "offset": "+$05",
+      "size": 2,
+      "meaning": "Integer X mirrored from owner only when its activity is nonzero.",
+      "refs": [
+        "01A9F8",
+        "01A9FB"
+      ]
+    },
+    {
+      "base": "Weapon direct page",
+      "offset": "+$08",
+      "size": 2,
+      "meaning": "Integer Y mirrored without fractional movement.",
+      "refs": [
+        "01A9FD",
+        "01AA00"
+      ]
+    },
+    {
+      "base": "Weapon direct page",
+      "offset": "+$0A",
+      "size": 1,
+      "meaning": "ID $25 in weapon directory $F90D.",
+      "refs": [
+        "02A78A",
+        "80D100"
+      ]
+    },
+    {
+      "base": "Weapon direct page",
+      "offset": "+$0C",
+      "size": 2,
+      "meaning": "Raw low WRAM address copied from creator D. No owner ID, generation count or role check precedes dereference.",
+      "refs": [
+        "02A790",
+        "01A9EA",
+        "01A9EC"
+      ]
+    },
+    {
+      "base": "Weapon direct page",
+      "offset": "+$0E",
+      "size": 2,
+      "meaning": "The scheduler clears bit 7 of the low byte before dispatch. Retirement clears both bytes.",
+      "refs": [
+        "80D0FE",
+        "00DB6D"
+      ]
+    },
+    {
+      "base": "Weapon direct page",
+      "offset": "+$20",
+      "size": 2,
+      "meaning": "Little-endian descriptor offset $BAB5. The indexed reads of the collision helper use the data bank.",
+      "refs": [
+        "01A9E4",
+        "08D86D",
+        "08D89B"
+      ]
+    },
+    {
+      "base": "Weapon direct page",
+      "offset": "+$22",
+      "size": 2,
+      "meaning": "Prior X captured by the ordinary scheduler.",
+      "refs": [
+        "80D0F4"
+      ]
+    },
+    {
+      "base": "Weapon direct page",
+      "offset": "+$24",
+      "size": 2,
+      "meaning": "Prior Y captured by the ordinary scheduler.",
+      "refs": [
+        "80D0F8"
+      ]
+    },
+    {
+      "base": "Weapon direct page",
+      "offset": "+$2C",
+      "size": 2,
+      "meaning": "A further word cleared on retirement. Its live interpretation is unresolved here.",
+      "refs": [
+        "00DB6F"
+      ]
+    },
+    {
+      "base": "Weapon direct page",
+      "offset": "+$30",
+      "size": 1,
+      "meaning": "Collision eligibility latch cleared on first admission only by this handler.",
+      "refs": [
+        "01A9DD",
+        "08D7B6",
+        "08D7B9",
+        "08DB23",
+        "08DB93"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$1F25",
+      "size": 1,
+      "meaning": "Chooses a pass and can switch the scheduler between records.",
+      "refs": [
+        "80CEB0",
+        "80D0AF",
+        "80D0DD"
+      ]
+    },
+    {
+      "base": "Vehicle at $0CC8",
+      "offset": "+$00",
+      "size": 1,
+      "meaning": "Any nonzero low byte is sufficient for the weapon to keep following. The high byte can be any phase.",
+      "refs": [
+        "03F5ED",
+        "01A9EC",
+        "01A9EF",
+        "02A2B6"
+      ]
+    },
+    {
+      "base": "Vehicle at $0CC8",
+      "offset": "+$10",
+      "size": 1,
+      "meaning": "Bit 6 keeps the input words live and enables the terminal path. A successful release path clears the bit regardless of allocation.",
+      "refs": [
+        "02A00E",
+        "02A273",
+        "02A429"
+      ]
+    },
+    {
+      "base": "Vehicle at $0CC8",
+      "offset": "+$35",
+      "size": 1,
+      "meaning": "Thirty-count terminal delay before action four. This timer belongs to the vehicle.",
+      "refs": [
+        "02A282",
+        "02A288"
+      ]
+    },
+    {
+      "base": "Vehicle at $0CC8",
+      "offset": "+$37",
+      "size": 4,
+      "meaning": "Two copied input words. Ordinary release needs +$38 bit 3 and +$3A bit 7.",
+      "refs": [
+        "02A007",
+        "02A00C",
+        "02A3CC",
+        "02A3D2"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$09FF",
+      "size": 1,
+      "meaning": "The release routine requires at least one of the low seven bits.",
+      "refs": [
+        "02A3D6",
+        "02A3D9"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$0A34",
+      "size": 2,
+      "meaning": "Receives a bounded speed magnitude even if the weapon request fails.",
+      "refs": [
+        "02A3FA",
+        "02A402",
+        "02A40A"
+      ]
+    },
+    {
+      "base": "Descriptor in DBR $06",
+      "offset": "$BAB5",
+      "size": 4,
+      "meaning": "Horizontal and vertical center offsets 0, 0 followed by unsigned half extents 19 and 14. Index is weapon +$20.",
+      "refs": [
+        "01A9E1",
+        "08D89B",
+        "08D8A9",
+        "08D8B4",
+        "08D8BD"
+      ]
+    },
+    {
+      "base": "Receiver direct page",
+      "offset": "+$28",
+      "size": 1,
+      "meaning": "Response row selector multiplied by two for a little-endian displacement from DBR:$F3A4.",
+      "refs": [
+        "08DAB2",
+        "08DAB7",
+        "08DAB9",
+        "08DAD4"
+      ]
+    },
+    {
+      "base": "Vehicle at $0CC8",
+      "offset": "+$3E",
+      "size": 2,
+      "meaning": "Two byte counters seeded to thirty. The inner one reloads from the outer count before the outer decrement.",
+      "refs": [
+        "02A08D",
+        "02A08F",
+        "02A814",
+        "02A81E",
+        "02A820"
+      ]
+    }
+  ],
+  "pointers": [
+    {
+      "at": "80F957",
+      "width": 2,
+      "bank": "80",
+      "target": "80F9E5",
+      "use": "80D104",
+      "meaning": "Program-bank word at $F90D + 2 * $25."
+    },
+    {
+      "at": "80F9E6",
+      "width": 3,
+      "bank": "01",
+      "target": "01A9CA",
+      "use": "80F9E5",
+      "meaning": "Three-byte handler address carried by the long call."
+    },
+    {
+      "at": "80CEB6",
+      "width": 2,
+      "bank": "80",
+      "target": "80D0C2",
+      "use": "80CEB5",
+      "meaning": "Restricted pass."
+    },
+    {
+      "at": "80CEBB",
+      "width": 2,
+      "bank": "80",
+      "target": "80D0A0",
+      "use": "80CEBA",
+      "meaning": "Ordinary pass."
+    },
+    {
+      "at": "80D0AD",
+      "width": 2,
+      "bank": "80",
+      "target": "80D0F0",
+      "use": "80D0AC",
+      "meaning": "JSR enters the full snapshot path."
+    },
+    {
+      "at": "80D0D1",
+      "width": 2,
+      "bank": "80",
+      "target": "80D0FA",
+      "use": "80D0D0",
+      "meaning": "JSR into the common dispatcher without saving old coordinates."
+    },
+    {
+      "at": "01A9CF",
+      "width": 2,
+      "bank": "01",
+      "target": "01A9D9",
+      "use": "01A9CC",
+      "meaning": "Offset 0 initializes and immediately follows."
+    },
+    {
+      "at": "01A9D1",
+      "width": 2,
+      "bank": "01",
+      "target": "01A9E8",
+      "use": "01A9CC",
+      "meaning": "Offset 2 goes directly to the common owner test."
+    },
+    {
+      "at": "01A9D3",
+      "width": 2,
+      "bank": "01",
+      "target": "01A9E8",
+      "use": "01A9CC",
+      "meaning": "Offset 4 goes directly to the common owner test."
+    },
+    {
+      "at": "01A9D5",
+      "width": 2,
+      "bank": "01",
+      "target": "01A9E8",
+      "use": "01A9CC",
+      "meaning": "Offset 6 goes directly to the common owner test."
+    },
+    {
+      "at": "01A9D7",
+      "width": 2,
+      "bank": "01",
+      "target": "01A9E8",
+      "use": "01A9CC",
+      "meaning": "Offset 8 goes directly to the common owner test."
+    },
+    {
+      "at": "01A9F5",
+      "width": 3,
+      "bank": "00",
+      "target": "00DB67",
+      "use": "01A9F4",
+      "meaning": "Tail transfer for an inactive owner."
+    },
+    {
+      "at": "02A780",
+      "width": 3,
+      "bank": "00",
+      "target": "00DB02",
+      "use": "02A77F",
+      "meaning": "Long call to the nine-slot allocator."
+    },
+    {
+      "at": "80CF74",
+      "width": 2,
+      "bank": "80",
+      "target": "80CF7B",
+      "use": "80CF5C",
+      "meaning": "Vehicle ID 1 word at $CF72 + 2."
+    },
+    {
+      "at": "80CF7C",
+      "width": 3,
+      "bank": "02",
+      "target": "02A000",
+      "use": "80CF7B",
+      "meaning": "Vehicle long call."
+    },
+    {
+      "at": "02A025",
+      "width": 2,
+      "bank": "02",
+      "target": "02A02B",
+      "use": "02A022",
+      "meaning": "Vehicle phase zero."
+    },
+    {
+      "at": "02A027",
+      "width": 2,
+      "bank": "02",
+      "target": "02A074",
+      "use": "02A022",
+      "meaning": "Vehicle phase two."
+    },
+    {
+      "at": "02A029",
+      "width": 2,
+      "bank": "02",
+      "target": "02A25F",
+      "use": "02A022",
+      "meaning": "Vehicle phase four."
+    },
+    {
+      "at": "02A264",
+      "width": 2,
+      "bank": "02",
+      "target": "02A26A",
+      "use": "02A261",
+      "meaning": "Terminal action zero."
+    },
+    {
+      "at": "02A266",
+      "width": 2,
+      "bank": "02",
+      "target": "02A288",
+      "use": "02A261",
+      "meaning": "Terminal action two."
+    },
+    {
+      "at": "02A268",
+      "width": 2,
+      "bank": "02",
+      "target": "02A2B6",
+      "use": "02A261",
+      "meaning": "Terminal action four."
+    },
+    {
+      "at": "02A278",
+      "width": 2,
+      "bank": "02",
+      "target": "02A3D6",
+      "use": "02A277",
+      "meaning": "Terminal entry after the normal input checks."
+    },
+    {
+      "at": "02A3F6",
+      "width": 2,
+      "bank": "02",
+      "target": "02A77F",
+      "use": "02A3F5",
+      "meaning": "Common constructor for the linked weapon."
+    },
+    {
+      "at": "01A9E2",
+      "width": 2,
+      "bank": "06",
+      "target": "06BAB5",
+      "use": "01A9E1",
+      "meaning": "Immediate 16-bit descriptor offset stored at +$20. Assuming DBR $06 on collision, the four bytes are 00 00 13 0E."
+    },
+    {
+      "at": "02A0A4",
+      "width": 2,
+      "bank": "02",
+      "target": "02A3CA",
+      "use": "02A0A3",
+      "meaning": "Ordinary vehicle release begins at the copied-input test."
+    },
+    {
+      "at": "02A0D1",
+      "width": 2,
+      "bank": "02",
+      "target": "02A6A5",
+      "use": "02A0D0",
+      "meaning": "Vehicle phase change test."
+    },
+    {
+      "at": "08D7BC",
+      "width": 3,
+      "bank": "08",
+      "target": "08D865",
+      "use": "08D7BB",
+      "meaning": "Common contact routine."
+    },
+    {
+      "at": "08D7C2",
+      "width": 2,
+      "bank": "08",
+      "target": "08DA9B",
+      "use": "08D7C1",
+      "meaning": "Receiver-side response dispatch on contact."
+    },
+    {
+      "at": "80CE9D",
+      "width": 2,
+      "bank": "80",
+      "target": "80CF4F",
+      "use": "80CE9C",
+      "meaning": "Normal fixed vehicle dispatch."
+    },
+    {
+      "at": "80CEFC",
+      "width": 2,
+      "bank": "80",
+      "target": "80D0C2",
+      "use": "80CEFB",
+      "meaning": "Late restricted pass."
+    },
+    {
+      "at": "80CF01",
+      "width": 2,
+      "bank": "80",
+      "target": "80D0A0",
+      "use": "80CF00",
+      "meaning": "Late ordinary pass."
+    },
+    {
+      "at": "02A0DA",
+      "width": 2,
+      "bank": "02",
+      "target": "02A810",
+      "use": "02A0D9",
+      "meaning": "Phase two terminal countdown."
+    },
+    {
+      "at": "08DB79",
+      "width": 2,
+      "bank": "08",
+      "target": "08DB7D",
+      "use": "08DADF",
+      "meaning": "The $80 control response masks to offset zero."
+    }
+  ],
+  "gaps": [
+    "No emulator observation confirms input timing, slot reuse, or the result of a specific collision. A reused $0CC8 with a nonzero entry byte is accepted, regardless of its ID. No generation check or independent lifetime limit is visible here.",
+    "DBR $06 for the collision descriptor and response rows follows the reset setup and existing X2 collision studies. The indexed reads depend on the actual data bank, whose value was not proven across every intervening call.",
+    "Phase offsets 4, 6 and 8 are confirmed aliases. Their generic writers do not guarantee that a given receiver or stage can produce every response. The two direct events belong to the owner chain only."
+  ]
+}

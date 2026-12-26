@@ -1,0 +1,1278 @@
+{
+  "id": "x3-pool-f7a8-19",
+  "game": "X3",
+  "title": "Ride Armor weapon attachment and promotion from $19 to $1A",
+  "summary": "Two distinct player weapon bridges share $01:C095. Four verified Ride Armor action-table routes request $19 before installing scripts 2, 5, 8 and $0B respectively. The active weapon follows fixed record $0CC8 and uses its script byte $0CD7. Bit 6 gates lifetime, bits 4 and 5 select one of four boxes, and bit 3 promotes the weapon to $1A without a reverse write. The two IDs use separate receiver response columns. A failed allocation advances the owner step anyway and yields a different $1F1E result. No stage event family directly indexes this pool.",
+  "sources": [
+    "docs/parity/native-code/x3/x3-actor-hangerter.md",
+    "docs/parity/native-code/x3/x3-buster-hit.md",
+    "docs/parity/native-code/x3/x3-ride-dock.md",
+    "docs/enemies/native/x3-weapon-scan.md",
+    "EnemyExtractor/RomImage.cs"
+  ],
+  "blocks": [
+    {
+      "at": "80DBFF",
+      "m": 8,
+      "x": 8,
+      "count": 4,
+      "role": "Slot dispatch",
+      "notes": {
+        "80DC03": "Double +0A and select the program-bank word."
+      }
+    },
+    {
+      "at": "80F871",
+      "m": 8,
+      "x": 8,
+      "count": 2,
+      "role": "Bank $80 veneer",
+      "notes": {
+        "80F871": "Return from a long call before the local RTS."
+      }
+    },
+    {
+      "at": "80F876",
+      "m": 8,
+      "x": 8,
+      "count": 2,
+      "role": "Bank $80 veneer",
+      "notes": {
+        "80F876": "Return from a long call before the local RTS."
+      }
+    },
+    {
+      "at": "01C095",
+      "m": 8,
+      "x": 8,
+      "count": 2,
+      "role": "Weapon mode dispatch",
+      "notes": {
+        "01C097": "Index by +01 with no doubling. Offsets 2,4,6 and 8 all enter the same update."
+      }
+    },
+    {
+      "at": "01C0A4",
+      "m": 8,
+      "x": 8,
+      "count": 6,
+      "role": "First entry",
+      "notes": {
+        "01C0A6": "Set mode 2.",
+        "01C0A9": "Seed +0E with 1 then clear horizontal velocity. Fall through using X=0 from the initial dispatch."
+      }
+    },
+    {
+      "at": "01C0AF",
+      "m": 8,
+      "x": 8,
+      "count": 24,
+      "role": "Follow fixed record at $0CC8",
+      "notes": {
+        "01C0AF": "Temporarily write the incoming mode index to the weapon contact inhibitor.",
+        "01C0B4": "Bit 6 of $0CD7 must be set. BIT sends this bit to V, independent of A.",
+        "01C0BB": "Bit 3 clear preserves the existing ID.",
+        "01C0BF": "Bit 3 set writes $1A, also handled by this body.",
+        "01C0C1": "Reenable receiver scans for any surviving mode.",
+        "01C0C6": "Copy parent attributes without a mask.",
+        "01C0D2": "Isolate bits 4 and 5, divide by four and add $BB0A to select one of four records. Carry is clear after the shifts.",
+        "01C0DA": "Copy integer X and Y only."
+      }
+    },
+    {
+      "at": "01C0E4",
+      "m": 8,
+      "x": 8,
+      "count": 1,
+      "role": "End attachment",
+      "notes": {
+        "01C0E4": "Loss of source bit 6 jumps directly to weapon cleanup."
+      }
+    },
+    {
+      "at": "02D933",
+      "m": 8,
+      "x": 8,
+      "count": 7,
+      "role": "Release weapon",
+      "notes": {
+        "02D935": "Clear words +00, +02, +0E and +2C. ID and previous position are not cleared here."
+      }
+    },
+    {
+      "at": "80DB9F",
+      "m": 8,
+      "x": 8,
+      "count": 16,
+      "role": "Normal weapon sweep",
+      "notes": {
+        "80DBA1": "Begin at $10D8.",
+        "80DBAB": "Occupied slots call the position snapshot and dispatcher.",
+        "80DBB1": "Recheck $1F25 after dispatch.",
+        "80DBB9": "Step by $40 through nine slots before $1318."
+      }
+    },
+    {
+      "at": "80DBC1",
+      "m": 8,
+      "x": 8,
+      "count": 9,
+      "role": "Restricted weapon sweep",
+      "notes": {
+        "80DBCD": "Full update requires bit 7 of +00.",
+        "80DBCF": "Skip the normal position snapshot."
+      }
+    },
+    {
+      "at": "80DBD4",
+      "m": 8,
+      "x": 8,
+      "count": 12,
+      "role": "Restricted fallback",
+      "notes": {
+        "80DBD6": "For the other occupied slots, only negative +0E requests a submission.",
+        "80DBDF": "Recheck the sweep selector before advancing."
+      }
+    },
+    {
+      "at": "80DBEF",
+      "m": 8,
+      "x": 8,
+      "count": 8,
+      "role": "Preserve prior coordinates",
+      "notes": {
+        "80DBF3": "Save integer X in +22 and Y in +24.",
+        "80DBFD": "Both dispatch paths clear bit 7 in +0E."
+      }
+    },
+    {
+      "at": "80DA3B",
+      "m": 8,
+      "x": 8,
+      "count": 10,
+      "role": "Fixed owner dispatch",
+      "notes": {
+        "80DA43": "Install D=$0CC8 only when occupied.",
+        "80DA48": "Double +0A for a separate fixed-slot directory."
+      }
+    },
+    {
+      "at": "80DA75",
+      "m": 8,
+      "x": 8,
+      "count": 2,
+      "role": "Ride Armor bridge",
+      "notes": {
+        "80DA75": "Enter $03:93ED with D pointing to the fixed record."
+      }
+    },
+    {
+      "at": "80DA7A",
+      "m": 8,
+      "x": 8,
+      "count": 2,
+      "role": "Alternate fixed record",
+      "notes": {
+        "80DA7A": "The same slot also supports a different owner."
+      }
+    },
+    {
+      "at": "04CB74",
+      "m": 8,
+      "x": 8,
+      "count": 21,
+      "role": "Weapon receiver scan",
+      "notes": {
+        "04CB7E": "Nonzero receiver +30 blocks the entire scan.",
+        "04CB86": "The scan starts at $10D8 using a wide index.",
+        "04CB93": "Nonzero weapon +30 skips it.",
+        "04CB9A": "Neither $19 nor $1A takes the $12 exception."
+      }
+    },
+    {
+      "at": "0393ED",
+      "m": 8,
+      "x": 8,
+      "count": 19,
+      "role": "Ride Armor main update",
+      "notes": {
+        "0393FB": "Save integer position before dispatch.",
+        "039405": "Select a mode by +01 in the fixed slot.",
+        "039412": "Refresh the attributes that the weapon reads at $0CD9."
+      }
+    },
+    {
+      "at": "03A5D4",
+      "m": 8,
+      "x": 8,
+      "count": 2,
+      "role": "Request attachment",
+      "notes": {
+        "03A5D4": "Save requested weapon type in absolute scratch.",
+        "03A5D7": "Request a weapon slot. A is narrow and X wide on return."
+      }
+    },
+    {
+      "at": "03A5DB",
+      "m": 8,
+      "x": 16,
+      "count": 7,
+      "role": "Conditional allocation",
+      "notes": {
+        "03A5DB": "Failure skips every slot write, preserving A=1 from the allocator.",
+        "03A5DD": "On success increment +00 to 1.",
+        "03A5E3": "Copy the requested ID and clear subtype. No parent pointer is necessary.",
+        "03A5E9": "Narrow indexes and return with A equal to requested ID or 1."
+      }
+    },
+    {
+      "at": "02D8C4",
+      "m": 8,
+      "x": 8,
+      "count": 13,
+      "role": "Search player weapon pool",
+      "notes": {
+        "02D8C9": "Success requires a zero word across +00 and +01.",
+        "02D8D4": "Test nine candidates $40 apart.",
+        "02D8DB": "Return A=1 when full."
+      }
+    },
+    {
+      "at": "02D8C1",
+      "m": 16,
+      "x": 16,
+      "count": 2,
+      "role": "Successful search",
+      "notes": {
+        "02D8C1": "Return byte A, wide X and Z set."
+      }
+    },
+    {
+      "at": "03A267",
+      "m": 8,
+      "x": 8,
+      "count": 5,
+      "role": "Owner action handoff",
+      "notes": {
+        "03A269": "Skip the player fields when fixed +3E is nonzero, retaining A either way."
+      }
+    },
+    {
+      "at": "04CBA2",
+      "m": 8,
+      "x": 16,
+      "count": 7,
+      "role": "Receiver contact",
+      "notes": {
+        "04CBAA": "Neither $19 nor $1A matches the $0C or $15 exclusions.",
+        "04CBB0": "Carry set forwards the first overlap to damage."
+      }
+    },
+    {
+      "at": "04CC5C",
+      "m": 8,
+      "x": 16,
+      "count": 6,
+      "role": "Receiver descriptor guard",
+      "notes": {
+        "04CC5F": "Require a nonzero receiver box."
+      }
+    },
+    {
+      "at": "04CC64",
+      "m": 8,
+      "x": 16,
+      "count": 5,
+      "role": "Weapon descriptor guard",
+      "notes": {
+        "04CC67": "Require a nonzero +20 on the weapon too."
+      }
+    },
+    {
+      "at": "03946F",
+      "m": 8,
+      "x": 8,
+      "count": 4,
+      "role": "Ride Armor active gate",
+      "notes": {
+        "039472": "Carry clear continues toward the action table. Carry set releases the fixed slot."
+      }
+    },
+    {
+      "at": "03A144",
+      "m": 8,
+      "x": 8,
+      "count": 2,
+      "role": "Owner retirement",
+      "notes": {
+        "03A144": "Clear the fixed slot header."
+      }
+    },
+    {
+      "at": "0397CE",
+      "m": 8,
+      "x": 8,
+      "count": 14,
+      "role": "First launch site",
+      "notes": {
+        "0397D0": "Only zero +03 attempts allocation.",
+        "0397D6": "Request ID $19 once, before installing script 2.",
+        "0397DA": "Store $1A on success or 2 on failure.",
+        "0397E8": "A negative script marker switches owner action."
+      }
+    },
+    {
+      "at": "039ADA",
+      "m": 8,
+      "x": 8,
+      "count": 16,
+      "role": "Second launch site",
+      "notes": {
+        "039ADE": "Advance +03 before calling the allocator.",
+        "039AE2": "Spawn $19 and install script 5 even if allocation fails.",
+        "039AF8": "Test combined terrain bit 2."
+      }
+    },
+    {
+      "at": "039C28",
+      "m": 8,
+      "x": 8,
+      "count": 17,
+      "role": "Third launch site",
+      "notes": {
+        "039C30": "Request $19 once with script 8.",
+        "039C40": "Decrement owner +4F before testing combined terrain."
+      }
+    },
+    {
+      "at": "039C80",
+      "m": 8,
+      "x": 8,
+      "count": 17,
+      "role": "Additional launch code with unverified caller",
+      "notes": {
+        "039C88": "Request $19 once with script $12.",
+        "039C98": "Decrement owner +4F before testing combined terrain."
+      }
+    },
+    {
+      "at": "039E48",
+      "m": 8,
+      "x": 8,
+      "count": 2,
+      "role": "Action $1A substep dispatch",
+      "notes": {
+        "039E4A": "Enter through the owner substep table."
+      }
+    },
+    {
+      "at": "039E59",
+      "m": 8,
+      "x": 8,
+      "count": 9,
+      "role": "Action $1A launch site",
+      "notes": {
+        "039E5B": "Move +03 to 2 before the request.",
+        "039E5F": "Request ID $19 with script $0B."
+      }
+    },
+    {
+      "at": "039E6F",
+      "m": 8,
+      "x": 8,
+      "count": 9,
+      "role": "Continue action $1A",
+      "notes": {
+        "039E74": "Only a multiple of 16 reaches the optional call."
+      }
+    },
+    {
+      "at": "039EDD",
+      "m": 8,
+      "x": 8,
+      "count": 16,
+      "role": "Exclude another request",
+      "notes": {
+        "039EE9": "This branch requests $22 through the same helper, outside the $19 to $1A pair."
+      }
+    },
+    {
+      "at": "03A272",
+      "m": 8,
+      "x": 8,
+      "count": 3,
+      "role": "Owner action change",
+      "notes": {
+        "03A274": "Reset substep after changing the action."
+      }
+    },
+    {
+      "at": "04CC6C",
+      "m": 8,
+      "x": 16,
+      "count": 29,
+      "role": "Read geometry",
+      "notes": {
+        "04CC6F": "Copy the weapon's X and Y.",
+        "04CC87": "Copy both attribute bytes for facing-aware offsets.",
+        "04CC92": "Use weapon +20 as a data-bank descriptor.",
+        "04CCA0": "Add horizontal half-extents before testing overlap."
+      }
+    },
+    {
+      "at": "04CEDC",
+      "m": 8,
+      "x": 16,
+      "count": 24,
+      "role": "Read weapon-specific response",
+      "notes": {
+        "04CEE3": "Isolate the ID byte as the damage column, without doubling it.",
+        "04CEF3": "Look up the row displacement with twice receiver +28.",
+        "04CEF7": "Add the weapon column to that row.",
+        "04CF0E": "Read the resulting response byte. Its sign determines whether additional handling is required."
+      }
+    },
+    {
+      "at": "80D973",
+      "m": 8,
+      "x": 8,
+      "count": 5,
+      "role": "Choose fixed-controller pass",
+      "notes": {
+        "80D973": "Reset $1F1E before considering the owner.",
+        "80D979": "Zero $1F27 admits the normal fixed actor sweep."
+      }
+    },
+    {
+      "at": "80D980",
+      "m": 8,
+      "x": 8,
+      "count": 12,
+      "role": "Owner before early weapon pass",
+      "notes": {
+        "80D980": "Update fixed actor before the weapon sweeps.",
+        "80D995": "Nonzero $1F35 skips the early weapon pass.",
+        "80D99A": "Zero $1F25 admits a normal sweep, otherwise select the restricted pass."
+      }
+    },
+    {
+      "at": "80D9A1",
+      "m": 8,
+      "x": 8,
+      "count": 1,
+      "role": "Early normal sweep",
+      "notes": {
+        "80D9A1": "A fresh +00=1 weapon can dispatch here."
+      }
+    },
+    {
+      "at": "80D9D8",
+      "m": 8,
+      "x": 8,
+      "count": 6,
+      "role": "Late weapon pass",
+      "notes": {
+        "80D9DB": "Check $1F35 again and skip if zero.",
+        "80D9E0": "Use $1F25 to choose sweep again."
+      }
+    },
+    {
+      "at": "80D9E7",
+      "m": 8,
+      "x": 8,
+      "count": 1,
+      "role": "Late normal sweep",
+      "notes": {
+        "80D9E7": "Run the normal pass at this later point."
+      }
+    },
+    {
+      "at": "0394E8",
+      "m": 8,
+      "x": 8,
+      "count": 18,
+      "role": "Ride Armor action dispatch",
+      "notes": {
+        "0394EA": "Index the action table by raw +02. Four verified offsets lead to requests for weapon $19.",
+        "0394F0": "Evaluate terrain after the action handler.",
+        "03950C": "Optionally submit the owner."
+      }
+    },
+    {
+      "at": "0397EF",
+      "m": 8,
+      "x": 8,
+      "count": 2,
+      "role": "Advance first owner script",
+      "notes": {
+        "0397EF": "The script service updates +0F on transitions. The weapon reads this same byte as $0CD7."
+      }
+    },
+    {
+      "at": "04B998",
+      "m": 16,
+      "x": 8,
+      "count": 14,
+      "role": "Commit script flags",
+      "notes": {
+        "04B99E": "Update the script timer.",
+        "04B9A4": "Copy byte 1 into +0F, supplying the attachment gate and selector.",
+        "04B9B0": "Restore saved widths."
+      }
+    }
+  ],
+  "fields": [
+    {
+      "base": "Weapon slot at D",
+      "offset": "+$01",
+      "size": 1,
+      "refs": [
+        "01C095",
+        "01C0A6"
+      ],
+      "meaning": "Mode is a raw word-table displacement. Initialization enters mode 2 on its first call."
+    },
+    {
+      "base": "Weapon slot at D",
+      "offset": "+$0A",
+      "size": 1,
+      "refs": [
+        "80DBFF",
+        "01C0BF"
+      ],
+      "meaning": "Selector $19 or $1A. Promotion is one-way here. Clearing the source bit later leaves $1A in place."
+    },
+    {
+      "base": "Weapon slot at D",
+      "offset": "+$0E",
+      "size": 1,
+      "refs": [
+        "01C0A9",
+        "02D939"
+      ],
+      "meaning": "Set to 1 at initialization, cleared during release."
+    },
+    {
+      "base": "Weapon slot at D",
+      "offset": "+$11",
+      "size": 1,
+      "refs": [
+        "01C0C6"
+      ],
+      "meaning": "Exact copy of fixed owner +11."
+    },
+    {
+      "base": "Weapon slot at D",
+      "offset": "+$1A",
+      "size": 2,
+      "refs": [
+        "01C0AB",
+        "01C0AD"
+      ],
+      "meaning": "Horizontal speed cleared at startup. Position is then copied from owner coordinates."
+    },
+    {
+      "base": "Weapon slot at D",
+      "offset": "+$20",
+      "size": 2,
+      "refs": [
+        "01C0D5"
+      ],
+      "meaning": "Bank-relative hitbox address selected by source bits 4 and 5."
+    },
+    {
+      "base": "Weapon slot at D",
+      "offset": "+$30",
+      "size": 1,
+      "refs": [
+        "01C0AF",
+        "01C0C1"
+      ],
+      "meaning": "Transient mode index, cleared for every surviving attachment."
+    },
+    {
+      "base": "Fixed owner at $0CC8",
+      "offset": "+$05",
+      "size": 2,
+      "refs": [
+        "01C0D7"
+      ],
+      "meaning": "Integer X copied from $0CCD."
+    },
+    {
+      "base": "Fixed owner at $0CC8",
+      "offset": "+$08",
+      "size": 2,
+      "refs": [
+        "01C0DC"
+      ],
+      "meaning": "Integer Y copied from $0CD0."
+    },
+    {
+      "base": "Fixed owner at $0CC8",
+      "offset": "+$0F",
+      "size": 1,
+      "refs": [
+        "01C0B1",
+        "01C0B6",
+        "01C0CA"
+      ],
+      "meaning": "Bit 6 enables attachment, bit 3 promotes the weapon ID, bits 4 and 5 select a box. The word read masks out adjacent +10."
+    },
+    {
+      "base": "Fixed owner at $0CC8",
+      "offset": "+$11",
+      "size": 1,
+      "refs": [
+        "01C0C3"
+      ],
+      "meaning": "Attributes copied from $0CD9."
+    },
+    {
+      "base": "Weapon slot at D",
+      "offset": "+$00",
+      "size": 1,
+      "refs": [
+        "80DBA7",
+        "80DBC9",
+        "02D935"
+      ],
+      "meaning": "Occupied when nonzero. Restricted pass requires the sign bit for normal execution."
+    },
+    {
+      "base": "Weapon slot at D",
+      "offset": "+$05",
+      "size": 2,
+      "refs": [
+        "80DBF1",
+        "01C0DA"
+      ],
+      "meaning": "Integer X, replaced without writing the fraction at +04."
+    },
+    {
+      "base": "Weapon slot at D",
+      "offset": "+$08",
+      "size": 2,
+      "refs": [
+        "80DBF5",
+        "01C0DF"
+      ],
+      "meaning": "Integer Y, replaced without writing the fraction at +07."
+    },
+    {
+      "base": "Weapon slot at D",
+      "offset": "+$22",
+      "size": 4,
+      "refs": [
+        "80DBF3",
+        "80DBF7"
+      ],
+      "meaning": "Last X and Y integer words, saved only in the normal dispatch."
+    },
+    {
+      "base": "Weapon slot at D",
+      "offset": "+$2C",
+      "size": 2,
+      "refs": [
+        "02D93B"
+      ],
+      "meaning": "Additional weapon word zeroed by this release path."
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "+$1F25",
+      "size": 1,
+      "refs": [
+        "80DBAE",
+        "80DBDC"
+      ],
+      "meaning": "Current sweep selector, rechecked before continuing each loop."
+    },
+    {
+      "base": "Fixed owner at $0CC8",
+      "offset": "+$00",
+      "size": 1,
+      "refs": [
+        "80DA3B"
+      ],
+      "meaning": "Occupancy checked by the fixed controller scheduler."
+    },
+    {
+      "base": "Fixed owner at $0CC8",
+      "offset": "+$0A",
+      "size": 1,
+      "refs": [
+        "80DA44"
+      ],
+      "meaning": "Zero selects the Ride Armor body, one the alternate scene owner."
+    },
+    {
+      "base": "ROM bank $06",
+      "offset": "+$BB0A",
+      "size": 4,
+      "refs": [
+        "01C0D2",
+        "04CC64"
+      ],
+      "meaning": "Selector 0. Signed offsets (-7,7), half-extents (21,15)."
+    },
+    {
+      "base": "ROM bank $06",
+      "offset": "+$BB0E",
+      "size": 4,
+      "refs": [
+        "01C0D2",
+        "04CC64"
+      ],
+      "meaning": "Selector 1. Signed offsets (-32,2), half-extents (21,15)."
+    },
+    {
+      "base": "ROM bank $06",
+      "offset": "+$BB12",
+      "size": 4,
+      "refs": [
+        "01C0D2",
+        "04CC64"
+      ],
+      "meaning": "Selector 2. Signed offsets (-40,4), half-extents (21,19)."
+    },
+    {
+      "base": "ROM bank $06",
+      "offset": "+$BB16",
+      "size": 4,
+      "refs": [
+        "01C0D2",
+        "04CC64"
+      ],
+      "meaning": "Selector 3. Signed offsets (-11,8), half-extents (27,16)."
+    },
+    {
+      "base": "Weapon slot at X",
+      "offset": "+$00",
+      "size": 2,
+      "refs": [
+        "02D8C9",
+        "03A5DD",
+        "04CB8B"
+      ],
+      "meaning": "Allocation tests both bytes together. Successful spawn changes only the first byte."
+    },
+    {
+      "base": "Weapon slot at X",
+      "offset": "+$0A",
+      "size": 1,
+      "refs": [
+        "03A5E3",
+        "04CB95"
+      ],
+      "meaning": "Requested weapon ID, then the receiver scan column."
+    },
+    {
+      "base": "Weapon slot at X",
+      "offset": "+$0B",
+      "size": 1,
+      "refs": [
+        "03A5E6"
+      ],
+      "meaning": "Subtype cleared by the fixed owner allocation."
+    },
+    {
+      "base": "Weapon slot at X",
+      "offset": "+$20",
+      "size": 2,
+      "refs": [
+        "04CC64"
+      ],
+      "meaning": "Hitbox address required before overlap can succeed."
+    },
+    {
+      "base": "Weapon slot at X",
+      "offset": "+$30",
+      "size": 1,
+      "refs": [
+        "04CB90"
+      ],
+      "meaning": "Receiver scan skips a weapon whose inhibitor remains nonzero."
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "+$0000",
+      "size": 1,
+      "refs": [
+        "03A5D4",
+        "03A5E0"
+      ],
+      "meaning": "Requested ID saved across the allocator call."
+    },
+    {
+      "base": "Fixed owner at $0CC8",
+      "offset": "+$01",
+      "size": 1,
+      "refs": [
+        "039403"
+      ],
+      "meaning": "Primary state offset 0, 2 or 4."
+    },
+    {
+      "base": "Fixed owner at $0CC8",
+      "offset": "+$03",
+      "size": 1,
+      "refs": [
+        "0397CE",
+        "039ADE",
+        "039E5B",
+        "03A274"
+      ],
+      "meaning": "One-shot guard or substep. Each launch advances this before requesting a slot, so failure does not retry immediately."
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "+$1F1E",
+      "size": 1,
+      "refs": [
+        "0397DA",
+        "039AE6",
+        "039C34",
+        "039C8C",
+        "039E63"
+      ],
+      "meaning": "Each launch writes the incremented allocator result. Success writes $1A. Failure writes 2 and still starts the owner script."
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "+$1F27",
+      "size": 1,
+      "refs": [
+        "80D976"
+      ],
+      "meaning": "Fixed-actor sweep selector."
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "+$1F35",
+      "size": 1,
+      "refs": [
+        "80D992",
+        "80D9D8"
+      ],
+      "meaning": "Early versus late weapon pass gate, read separately at each site."
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "+$1F30",
+      "size": 2,
+      "refs": [
+        "04CEE0"
+      ],
+      "meaning": "Record address of overlapping weapon."
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "+$1F2F",
+      "size": 1,
+      "refs": [
+        "04CF03"
+      ],
+      "meaning": "Record weapon ID used to select the response."
+    },
+    {
+      "base": "Fixed owner at $0CC8",
+      "offset": "+$02",
+      "size": 1,
+      "refs": [
+        "0394E8",
+        "03A272"
+      ],
+      "meaning": "Action offsets $06, $0C, $12 and $1A lead to verified request branches for weapon $19."
+    },
+    {
+      "base": "Fixed owner at $0CC8",
+      "offset": "+$13",
+      "size": 1,
+      "refs": [
+        "04B99E"
+      ],
+      "meaning": "Script timer. Weapon lifetime is tied to owner marker transitions, with no independent countdown."
+    },
+    {
+      "base": "ROM bank $06",
+      "offset": "+$E4C5",
+      "size": 2,
+      "refs": [
+        "04CEF3"
+      ],
+      "meaning": "Receiver $10 has row displacement $0176 relative to $E4A5."
+    },
+    {
+      "base": "ROM bank $06",
+      "offset": "+$E634",
+      "size": 2,
+      "refs": [
+        "04CEF7",
+        "04CF0E"
+      ],
+      "meaning": "For receiver $10 the raw response is 5 in column $19 and 9 in column $1A."
+    },
+    {
+      "base": "ROM bank $06",
+      "offset": "+$E764",
+      "size": 2,
+      "refs": [
+        "04CEF7",
+        "04CF0E"
+      ],
+      "meaning": "Receiver $12 instead selects raw responses 2 and 3 for the same two columns."
+    }
+  ],
+  "pointers": [
+    {
+      "at": "80F7DA",
+      "width": 2,
+      "bank": "80",
+      "use": "80DC03",
+      "target": "80F871",
+      "meaning": "Word at byte displacement $32. Selector $19."
+    },
+    {
+      "at": "80F872",
+      "width": 3,
+      "target": "01C095",
+      "use": "80F871",
+      "meaning": "Far transfer to the assigned controller"
+    },
+    {
+      "at": "80F7DC",
+      "width": 2,
+      "bank": "80",
+      "use": "80DC03",
+      "target": "80F876",
+      "meaning": "Word at byte displacement $34. Selector $1A."
+    },
+    {
+      "at": "80F877",
+      "width": 3,
+      "target": "01C095",
+      "use": "80F876",
+      "meaning": "Far transfer to the assigned controller"
+    },
+    {
+      "at": "01C09A",
+      "width": 2,
+      "bank": "01",
+      "use": "01C097",
+      "target": "01C0A4",
+      "meaning": "Word at byte displacement $00. Initialize then follow."
+    },
+    {
+      "at": "01C09C",
+      "width": 2,
+      "bank": "01",
+      "use": "01C097",
+      "target": "01C0AF",
+      "meaning": "Word at byte displacement $02. Follow."
+    },
+    {
+      "at": "01C09E",
+      "width": 2,
+      "bank": "01",
+      "use": "01C097",
+      "target": "01C0AF",
+      "meaning": "Word at byte displacement $04. Follow."
+    },
+    {
+      "at": "01C0A0",
+      "width": 2,
+      "bank": "01",
+      "use": "01C097",
+      "target": "01C0AF",
+      "meaning": "Word at byte displacement $06. Follow."
+    },
+    {
+      "at": "01C0A2",
+      "width": 2,
+      "bank": "01",
+      "use": "01C097",
+      "target": "01C0AF",
+      "meaning": "Word at byte displacement $08. Follow."
+    },
+    {
+      "at": "01C0E5",
+      "width": 3,
+      "target": "02D933",
+      "use": "01C0E4",
+      "meaning": "Weapon cleanup when source no longer advertises an active attachment"
+    },
+    {
+      "at": "80DA71",
+      "width": 2,
+      "bank": "80",
+      "use": "80DA48",
+      "target": "80DA75",
+      "meaning": "Word at byte displacement $00. Fixed Ride Armor controller."
+    },
+    {
+      "at": "80DA73",
+      "width": 2,
+      "bank": "80",
+      "use": "80DA48",
+      "target": "80DA7A",
+      "meaning": "Word at byte displacement $02. Alternate fixed controller."
+    },
+    {
+      "at": "80DA76",
+      "width": 3,
+      "target": "0393ED",
+      "use": "80DA75",
+      "meaning": "Ride Armor body"
+    },
+    {
+      "at": "80DA7B",
+      "width": 3,
+      "target": "03A822",
+      "use": "80DA7A",
+      "meaning": "Alternate fixed controller"
+    },
+    {
+      "at": "80DBAC",
+      "width": 2,
+      "target": "80DBEF",
+      "use": "80DBAB",
+      "meaning": "Dispatch after preserving old coordinates",
+      "bank": "80"
+    },
+    {
+      "at": "80DBD0",
+      "width": 2,
+      "target": "80DBF9",
+      "use": "80DBCF",
+      "meaning": "Restricted dispatch without snapshots",
+      "bank": "80"
+    },
+    {
+      "at": "03A5D8",
+      "width": 3,
+      "target": "02D8C4",
+      "use": "03A5D7",
+      "meaning": "Search the nine player weapon records"
+    },
+    {
+      "at": "04CBAB",
+      "width": 3,
+      "target": "04CC5C",
+      "use": "04CBAA",
+      "meaning": "Test the active weapon against this receiver"
+    },
+    {
+      "at": "04CBB1",
+      "width": 2,
+      "target": "04CEDC",
+      "use": "04CBB0",
+      "meaning": "Transfer an accepted overlap to damage",
+      "bank": "04"
+    },
+    {
+      "at": "039415",
+      "width": 2,
+      "bank": "03",
+      "use": "039405",
+      "target": "03941B",
+      "meaning": "Word at byte displacement $00. Ride Armor startup."
+    },
+    {
+      "at": "039417",
+      "width": 2,
+      "bank": "03",
+      "use": "039405",
+      "target": "03946F",
+      "meaning": "Word at byte displacement $02. Ride Armor active."
+    },
+    {
+      "at": "039419",
+      "width": 2,
+      "bank": "03",
+      "use": "039405",
+      "target": "03A144",
+      "meaning": "Word at byte displacement $04. Ride Armor retirement."
+    },
+    {
+      "at": "039E4D",
+      "width": 2,
+      "bank": "03",
+      "use": "039E4A",
+      "target": "039E59",
+      "meaning": "Word at byte displacement $00. Request $19."
+    },
+    {
+      "at": "039E4F",
+      "width": 2,
+      "bank": "03",
+      "use": "039E4A",
+      "target": "039E6F",
+      "meaning": "Word at byte displacement $02. Continue current action."
+    },
+    {
+      "at": "039E51",
+      "width": 2,
+      "bank": "03",
+      "use": "039E4A",
+      "target": "039EDD",
+      "meaning": "Word at byte displacement $04. Other request."
+    },
+    {
+      "at": "039E53",
+      "width": 2,
+      "bank": "03",
+      "use": "039E4A",
+      "target": "039F02",
+      "meaning": "Word at byte displacement $06. Next substep."
+    },
+    {
+      "at": "039E55",
+      "width": 2,
+      "bank": "03",
+      "use": "039E4A",
+      "target": "039F10",
+      "meaning": "Word at byte displacement $08. Further substep."
+    },
+    {
+      "at": "039E57",
+      "width": 2,
+      "bank": "03",
+      "use": "039E4A",
+      "target": "039EDD",
+      "meaning": "Word at byte displacement $0A. Other request."
+    },
+    {
+      "at": "0397D7",
+      "width": 2,
+      "target": "03A5D4",
+      "use": "0397D6",
+      "meaning": "Request weapon ID $19 through common owner helper",
+      "bank": "03"
+    },
+    {
+      "at": "039AE3",
+      "width": 2,
+      "target": "03A5D4",
+      "use": "039AE2",
+      "meaning": "Request weapon ID $19 through common owner helper",
+      "bank": "03"
+    },
+    {
+      "at": "039C31",
+      "width": 2,
+      "target": "03A5D4",
+      "use": "039C30",
+      "meaning": "Request weapon ID $19 through common owner helper",
+      "bank": "03"
+    },
+    {
+      "at": "039C89",
+      "width": 2,
+      "target": "03A5D4",
+      "use": "039C88",
+      "meaning": "Request weapon ID $19 through common owner helper",
+      "bank": "03"
+    },
+    {
+      "at": "039E60",
+      "width": 2,
+      "target": "03A5D4",
+      "use": "039E5F",
+      "meaning": "Request weapon ID $19 through common owner helper",
+      "bank": "03"
+    },
+    {
+      "at": "039EEA",
+      "width": 2,
+      "target": "03A5D4",
+      "use": "039EE9",
+      "meaning": "Separate $22 request through the same helper",
+      "bank": "03"
+    },
+    {
+      "at": "03951C",
+      "width": 2,
+      "bank": "03",
+      "use": "0394EA",
+      "target": "0397CE",
+      "meaning": "Word at byte displacement $06. Owner action requesting weapon $19 with script $02."
+    },
+    {
+      "at": "039522",
+      "width": 2,
+      "bank": "03",
+      "use": "0394EA",
+      "target": "039ADA",
+      "meaning": "Word at byte displacement $0C. Owner action requesting weapon $19 with script $05."
+    },
+    {
+      "at": "039528",
+      "width": 2,
+      "bank": "03",
+      "use": "0394EA",
+      "target": "039C28",
+      "meaning": "Word at byte displacement $12. Owner action requesting weapon $19 with script $08."
+    },
+    {
+      "at": "039530",
+      "width": 2,
+      "bank": "03",
+      "use": "0394EA",
+      "target": "039E48",
+      "meaning": "Word at byte displacement $1A. Owner action requesting weapon $19 with script $0B."
+    },
+    {
+      "at": "80D981",
+      "width": 2,
+      "target": "80DA3B",
+      "use": "80D980",
+      "meaning": "Normal fixed controller before weapons",
+      "bank": "80"
+    },
+    {
+      "at": "80D99D",
+      "width": 2,
+      "target": "80DBC1",
+      "use": "80D99C",
+      "meaning": "Early restricted weapon sweep",
+      "bank": "80"
+    },
+    {
+      "at": "80D9A2",
+      "width": 2,
+      "target": "80DB9F",
+      "use": "80D9A1",
+      "meaning": "Early ordinary weapon sweep",
+      "bank": "80"
+    },
+    {
+      "at": "80D9E3",
+      "width": 2,
+      "target": "80DBC1",
+      "use": "80D9E2",
+      "meaning": "Late restricted weapon sweep",
+      "bank": "80"
+    },
+    {
+      "at": "80D9E8",
+      "width": 2,
+      "target": "80DB9F",
+      "use": "80D9E7",
+      "meaning": "Late ordinary weapon sweep",
+      "bank": "80"
+    },
+    {
+      "at": "0397F0",
+      "width": 3,
+      "target": "04B94A",
+      "use": "0397EF",
+      "meaning": "Progress the owner script when its remaining time permits"
+    }
+  ],
+  "gaps": [
+    "The bank $06 assumption for hitboxes and receiver rows follows the contact ABI. The records describe local geometry before facing transforms. Response bytes are lookup results, not guaranteed HP changes.",
+    "Five code sites request $19, with four tied to action-table entries. A fifth site at $03:9C80 starts script $12, but a direct caller for that routine was not established. The word at action offset $16 targets $03:9D03, a different action. The body supplies $1A by promotion. Other indirect producers were not ruled out. The fixed slot also supports a scene controller. This attachment checks flags rather than owner type or occupancy.",
+    "The scheduler permits immediate dispatch of a newly occupied slot on an ordinary pass. A restricted sweep does not fully dispatch the initial +00=1. Actual input routes, marker durations, live contact order, final damage and end-to-end parity remain unverified."
+  ]
+}

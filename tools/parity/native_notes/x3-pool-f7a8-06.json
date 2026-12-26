@@ -1,0 +1,1079 @@
+{
+  "id": "x3-pool-f7a8-06",
+  "game": "X3",
+  "title": "Dash buster in player weapon slot $06, including reflection and impact",
+  "summary": "X3 USA uses $06 in the $F7A8 weapon directory for the dash buster. The player shot builder can replace candidate zero with $06 when +$55 is nonzero and +$63 is zero. Ordinary buster selection retains that ID. Two launch paths can activate the selected $40-byte slot. The controller increments $0A3B when it actually initializes, inherits facing and starts at six pixels per tick with no acceleration. Reflection reverses X without moving, then the next flight tick applies downward acceleration before integration. The two hit modes share a saved-contact effect request. A shot leaving the active window bypasses that request, but all three exits balance the global shot and dash counters. This is a runtime pool, with no stage-event family for this directory.",
+  "sources": [
+    "docs/parity/native-dispatch/x3.md",
+    "docs/parity/native-code/x3/x3-buster-hit.md",
+    "docs/parity/native-code/x3/x3-hyper-charge.md",
+    "docs/parity/native-code/x3/x3-service-04d757.md",
+    "docs/parity/native-code/x3/x3-air-dash.md",
+    "docs/parity/native-code/x3/x3-vertical-dash.md",
+    "tools/parity/extract_x3_buster.py",
+    "XSharp/Engine/Players/X3BusterControl.cs",
+    "XSharp/Engine/Entities/Weapons/NativeX3Buster.cs",
+    "XSharp.Tests/X3BusterControlTests.cs",
+    "XSharp.Tests/X3BusterSlotTests.cs"
+  ],
+  "blocks": [
+    {
+      "at": "80DB9F",
+      "count": 16,
+      "m": 8,
+      "x": 8,
+      "role": "Visit nine player weapon slots in the ordinary pass.",
+      "notes": {
+        "80DBA1": "First slot $10D8, distinct from the hostile projectile array at $1318.",
+        "80DBA5": "Force M8/X8 before each header test.",
+        "80DBA9": "Ignore an inactive slot.",
+        "80DBAB": "Call the snapshot and dispatch routine.",
+        "80DBB1": "A change in $1F25 can switch to the alternate scan tail.",
+        "80DBB6": "Advance by $40 bytes.",
+        "80DBB9": "Stop at $1318 exclusive."
+      }
+    },
+    {
+      "at": "80DBC1",
+      "count": 9,
+      "m": 8,
+      "x": 8,
+      "role": "Alternate pass for the same slots.",
+      "notes": {
+        "80DBC9": "Check the activation byte.",
+        "80DBCD": "Positive headers skip controller execution.",
+        "80DBCF": "Negative headers enter dispatch without making a new position snapshot.",
+        "80DBD2": "Join the shared alternate tail."
+      }
+    },
+    {
+      "at": "80DBD4",
+      "count": 12,
+      "m": 8,
+      "x": 8,
+      "role": "Resubmit eligible positive slots without running movement.",
+      "notes": {
+        "80DBD6": "Skip if +$0E bit 7 is clear.",
+        "80DBD8": "Only refresh submission.",
+        "80DBDF": "Return to the ordinary tail if $1F25 clears.",
+        "80DBEA": "Use the same $40 stride."
+      }
+    },
+    {
+      "at": "80DBEF",
+      "count": 12,
+      "m": 8,
+      "x": 8,
+      "role": "Save the integer coordinates and jump through the weapon word table.",
+      "notes": {
+        "80DBF3": "Snapshot integer X.",
+        "80DBF7": "Snapshot integer Y.",
+        "80DBF9": "Select M8. The alternate path joins here.",
+        "80DBFD": "Clear bit 7 before the controller runs.",
+        "80DBFF": "Read the weapon ID.",
+        "80DC01": "Double $06 to get byte displacement $0C.",
+        "80DC03": "Word $80:F7B4 selects the near bridge."
+      }
+    },
+    {
+      "at": "80F812",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Cross into the dash buster controller.",
+      "notes": {
+        "80F812": "The operand explicitly names bank $01.",
+        "80F816": "Return to the slot scan after the far return."
+      }
+    },
+    {
+      "at": "018AE9",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Dispatch by weapon lifecycle using byte registers.",
+      "notes": {
+        "018AE9": "D selects the current weapon record. The lifecycle is already a word-table offset.",
+        "018AEB": "Five entries at $01:8AEF. The last two alias a shared cleanup path.",
+        "018AEE": "Return to the bank $80 bridge."
+      }
+    },
+    {
+      "at": "018AF9",
+      "count": 20,
+      "m": 8,
+      "x": 8,
+      "role": "Initialize a dash buster without moving it.",
+      "notes": {
+        "018AF9": "The helper sets mode 2, supplies facing and attempts the gun lookup. Carry is ignored on return.",
+        "018AFC": "Increment the dash count only when the shot first runs.",
+        "018B04": "M16 BIT at +$10 reads bit 6 of +$11 into V.",
+        "018B06": "Keep +$0600 for a right-facing shot.",
+        "018B08": "Otherwise use -$0600.",
+        "018B0B": "Start immediately at six pixels per tick.",
+        "018B0D": "Initial vertical speed is zero.",
+        "018B12": "DB $06 offset $B7FB describes centered half-extents 4 by 4.",
+        "018B16": "Horizontal acceleration stays zero.",
+        "018B18": "Vertical acceleration is zero until reflection.",
+        "018B1A": "Submit before setting the initial sequence. This call has no local removal check.",
+        "018B20": "Use group 8.",
+        "018B24": "Apply selector 4 and leave the first integration for mode 2."
+      }
+    },
+    {
+      "at": "018B29",
+      "count": 6,
+      "m": 8,
+      "x": 8,
+      "role": "Apply acceleration, integrate, then decide whether to keep the shot.",
+      "notes": {
+        "018B29": "$02:D6F8 subtracts the two acceleration bytes from the corresponding signed speeds before movement.",
+        "018B2D": "The shared visibility service clears +$0E outside camera-relative X [-32,288) or Y [-32,256).",
+        "018B33": "Zero jumps directly to the counter decrements, skipping the impact request.",
+        "018B35": "Only continuing flight advances the sequence."
+      }
+    },
+    {
+      "at": "018B3A",
+      "count": 15,
+      "m": 8,
+      "x": 8,
+      "role": "Handle reflection on a separate dispatch.",
+      "notes": {
+        "018B3E": "Ones complement followed by increment negates the horizontal word.",
+        "018B42": "Keep the magnitude, reverse the direction.",
+        "018B47": "Native positive vertical speed $0300 goes upward.",
+        "018B4D": "Set downward acceleration to $40, or one quarter pixel per tick squared.",
+        "018B4F": "Resubmit without integrating or checking for retirement here.",
+        "018B53": "Increment the contact inhibitor again after the receiver handler.",
+        "018B57": "Return to flight. The first new vertical step uses $0300 - $0040 = $02C0."
+      }
+    },
+    {
+      "at": "018B5A",
+      "count": 6,
+      "m": 8,
+      "x": 8,
+      "role": "Merge lethal and surviving hit cleanup with the offscreen exit.",
+      "notes": {
+        "018B5A": "Both contact modes increment the inhibitor before requesting a separate impact slot.",
+        "018B5C": "$04:D757 requests effect $09 with argument 1, copies +$33 and +$35 and records the weapon address. Exhaustion skips the writes and returns.",
+        "018B60": "Every local exit decrements player +$35, even if the effect failed.",
+        "018B63": "Balance the dash count increment from initialization.",
+        "018B66": "Release the weapon record in place."
+      }
+    },
+    {
+      "at": "018B6B",
+      "count": 20,
+      "m": 8,
+      "x": 8,
+      "role": "Set the shared buster launch state for ID $06.",
+      "notes": {
+        "018B6D": "Select flight for the following weapon dispatch.",
+        "018B75": "ID $06 takes the default low bits $04 rather than the ID 1 override.",
+        "018B82": "Inherit bits 4 through 6 from the player.",
+        "018B87": "Store the combined attributes used by the speed and offset sign tests.",
+        "018B89": "Permit receiver contact again on reuse.",
+        "018B8B": "Clear the suppress-Y byte in absolute scratch.",
+        "018B92": "ID $06 skips the special decrement for ID 1.",
+        "018B97": "Tail-branch into the common origin lookup. Its RTS returns to $01:8AFC."
+      }
+    },
+    {
+      "at": "018BA0",
+      "count": 17,
+      "m": 8,
+      "x": 8,
+      "role": "Keep the slot base in X while using a zero direct page for lookup pointers.",
+      "notes": {
+        "018BA0": "Save the weapon D.",
+        "018BA4": "Retain the full slot address in X.",
+        "018BA8": "Switch D to zero for scratch.",
+        "018BAF": "A clear low byte at $0A8E selects the default pair.",
+        "018BB4": "Both scratch long pointers use bank $39.",
+        "018BBB": "Alternate index table $39:9161.",
+        "018BC0": "Alternate signed displacement table $39:91D9."
+      }
+    },
+    {
+      "at": "018BC4",
+      "count": 16,
+      "m": 16,
+      "x": 16,
+      "role": "Build the default long pointers and look up the player state index.",
+      "notes": {
+        "018BC7": "Supply bank $39 for the first pointer.",
+        "018BCE": "Use $39:9000 for the default index.",
+        "018BD3": "Use $39:9064 for the signed pair.",
+        "018BD8": "Use only seven bits of $09EF.",
+        "018BDC": "Read through the 24-bit scratch pointer and keep only the low byte.",
+        "018BE2": "A nonzero offset locates the Y byte of a consecutive Y,X pair.",
+        "018BE4": "Zero returns carry set, leaving the slot coordinates untouched.",
+        "018BE5": "Skip all writes on lookup failure."
+      }
+    },
+    {
+      "at": "018BE7",
+      "count": 28,
+      "m": 16,
+      "x": 16,
+      "role": "Apply signed Y and mirrored X while leaving both fractional bytes intact.",
+      "notes": {
+        "018BF1": "Sign-extend the first displacement.",
+        "018BF6": "The high byte in this word test is scratch $04.",
+        "018BF8": "ID $06 cleared that byte, so a valid pair writes both axes.",
+        "018BFE": "Write integer Y at slot +$08.",
+        "018C02": "Read the next byte for X.",
+        "018C0F": "Test the facing bit in the slot via indexed word BIT.",
+        "018C12": "Only a set facing bit negates the displacement.",
+        "018C1C": "Write integer X at slot +$05.",
+        "018C1F": "Signal successful lookup by clearing carry.",
+        "018C20": "The failure path also rejoins here. Restore M8/X8 without changing carry.",
+        "018C22": "Restore D to the weapon."
+      }
+    },
+    {
+      "at": "04A371",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Ask for a player weapon record in the first launch path.",
+      "notes": {
+        "04A371": "Both returns leave byte A and 16-bit indexes."
+      }
+    },
+    {
+      "at": "04A375",
+      "count": 2,
+      "m": 8,
+      "x": 16,
+      "role": "Exit if no record is available.",
+      "notes": {
+        "04A375": "Z set indicates an available slot in X.",
+        "04A377": "No build or count increment on failure."
+      }
+    },
+    {
+      "at": "04A37A",
+      "count": 3,
+      "m": 8,
+      "x": 16,
+      "role": "Check the common candidate builder.",
+      "notes": {
+        "04A37A": "Y retains the slot address while constructing the candidate.",
+        "04A37D": "The ordinary accepted return gets Z from TYX. This is a flag check, not a comparison of A to zero.",
+        "04A37F": "Abort through request cleanup when Z is set."
+      }
+    },
+    {
+      "at": "04A382",
+      "count": 24,
+      "m": 8,
+      "x": 16,
+      "role": "Activate only after the additional player-side gate.",
+      "notes": {
+        "04A383": "Store the accepted ID plus one. ID $06 becomes 7.",
+        "04A386": "The helper saves and recovers X across selection.",
+        "04A38B": "Bit 6 controls a separate command request.",
+        "04A399": "A nonzero +$3D bypasses activation.",
+        "04A39B": "Increment the overall shot count at player +$35.",
+        "04A39D": "Activate the selected record. The dash count is incremented later by the controller.",
+        "04A3A5": "A zero request retains the cleared +$18.",
+        "04A3B1": "Only the ordinary selection copies the low byte from +$B6.",
+        "04A3B6": "Write the slot parameter."
+      }
+    },
+    {
+      "at": "04A402",
+      "count": 3,
+      "m": 8,
+      "x": 16,
+      "role": "End the first request.",
+      "notes": {
+        "04A402": "Restore X8.",
+        "04A404": "Consume the request even on the early exit."
+      }
+    },
+    {
+      "at": "04A44A",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Find a free weapon slot in the second launcher.",
+      "notes": {
+        "04A44A": "Same word-header scan, returning M8/X16."
+      }
+    },
+    {
+      "at": "04A44E",
+      "count": 19,
+      "m": 8,
+      "x": 16,
+      "role": "Confirm the second path to the same builder and activation pair.",
+      "notes": {
+        "04A44E": "Skip the request on exhaustion.",
+        "04A450": "Call the common builder.",
+        "04A453": "Test its Z result before proceeding.",
+        "04A456": "Retain the biased ID.",
+        "04A45E": "Skip an optional control request.",
+        "04A468": "Selection $12 also skips it.",
+        "04A472": "Check +$3D before either activation write.",
+        "04A474": "Increment the overall shot count.",
+        "04A476": "Activate the weapon header."
+      }
+    },
+    {
+      "at": "04A4C5",
+      "count": 3,
+      "m": 8,
+      "x": 16,
+      "role": "Consume the second request.",
+      "notes": {
+        "04A4C5": "Restore X8 on the common exit.",
+        "04A4C7": "Clear player +$59."
+      }
+    },
+    {
+      "at": "04A4CA",
+      "count": 21,
+      "m": 8,
+      "x": 16,
+      "role": "Distinguish ordinary buster requests from special-weapon gating.",
+      "notes": {
+        "04A4CC": "Request 0 goes straight to the builder.",
+        "04A4D0": "Request 1 does too.",
+        "04A4D4": "Ordinary selection 0 bypasses the later special-weapon checks.",
+        "04A4D8": "Selection 4 rejects this remaining request class.",
+        "04A4DC": "Selection $10 also rejects it.",
+        "04A4E0": "Selection 6 checks +$3C.",
+        "04A4E4": "Selection $12 takes the same gate.",
+        "04A4E8": "Reject other gated requests with shots already active.",
+        "04A4EE": "Proceed only if both additional flags are clear.",
+        "04A4F0": "Explicit failure sets Z."
+      }
+    },
+    {
+      "at": "04A4F3",
+      "count": 2,
+      "m": 8,
+      "x": 16,
+      "role": "Finish the gate for selections 6 and $12.",
+      "notes": {
+        "04A4F5": "Reject nonzero player +$3C, otherwise fall through."
+      }
+    },
+    {
+      "at": "04A4F7",
+      "count": 23,
+      "m": 8,
+      "x": 16,
+      "role": "Identify the dash buster substitution before special-weapon overrides.",
+      "notes": {
+        "04A4F7": "Save the 16-bit free slot address in Y.",
+        "04A4FC": "Use four bytes per player +$B6 group.",
+        "04A501": "Divide the request by two for the within-group index.",
+        "04A507": "Load the candidate from DB $06 at $B336 plus the index.",
+        "04A50A": "Write the tentative weapon ID.",
+        "04A50D": "Only a zero candidate can be promoted here.",
+        "04A511": "A clear player +$55 skips the dash variant.",
+        "04A515": "A nonzero player +$63 means an initialized dash shot is already counted.",
+        "04A519": "Replace the candidate with ID $06 at the selected slot.",
+        "04A51E": "Set the priority selector to zero.",
+        "04A523": "Ordinary selection keeps the candidate and skips the debit and override path."
+      }
+    },
+    {
+      "at": "04A525",
+      "count": 18,
+      "m": 8,
+      "x": 16,
+      "role": "Distinguish provisional ID $06 from a committed selection.",
+      "notes": {
+        "04A52B": "The input bit bypasses the debit call.",
+        "04A52F": "The debit helper can update the secondary index at $0004.",
+        "04A532": "Carry exits ahead of the successful TYX path.",
+        "04A538": "Selection $12 also keeps its candidate.",
+        "04A542": "Other selections can load a replacement from $06:B38B.",
+        "04A545": "A negative replacement bypasses the store.",
+        "04A547": "This write supersedes the dash candidate if reached."
+      }
+    },
+    {
+      "at": "04A54A",
+      "count": 6,
+      "m": 8,
+      "x": 16,
+      "role": "Return the selected ID and recover the slot address.",
+      "notes": {
+        "04A54F": "Load the accepted byte into A.",
+        "04A552": "Restore X to the nonzero slot address. TYX supplies Z on this path.",
+        "04A553": "SEP touches only M."
+      }
+    },
+    {
+      "at": "04A6EA",
+      "count": 6,
+      "m": 8,
+      "x": 8,
+      "role": "Confirm that the movement flag can clear independently of the shot count.",
+      "notes": {
+        "04A6EC": "Clear +$55 without decrementing +$63.",
+        "04A6F0": "Reset the action pair."
+      }
+    },
+    {
+      "at": "048AD3",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Verify one source of the player dash flag.",
+      "notes": {
+        "048AD5": "The air dash path sets +$55 to $40."
+      }
+    },
+    {
+      "at": "048C1C",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Verify the vertical dash source.",
+      "notes": {
+        "048C1E": "This path also sets +$55 to $40."
+      }
+    },
+    {
+      "at": "02D8C4",
+      "count": 13,
+      "m": 8,
+      "x": 8,
+      "role": "Search the nine weapon headers by word.",
+      "notes": {
+        "02D8C6": "Start at $10D8.",
+        "02D8C9": "Require both the activation and lifecycle bytes to be zero.",
+        "02D8CC": "Free slot returns through the shared Z-set exit.",
+        "02D8D0": "Each candidate is $40 bytes.",
+        "02D8D4": "The next array begins at $1318.",
+        "02D8DB": "Report exhaustion with A = 1 and Z clear."
+      }
+    },
+    {
+      "at": "02D8C1",
+      "count": 2,
+      "m": 16,
+      "x": 16,
+      "role": "Return a free weapon address in X16.",
+      "notes": {
+        "02D8C1": "Set M and Z together. The allocator does not clear payload or fractions."
+      }
+    },
+    {
+      "at": "02D6F8",
+      "count": 17,
+      "m": 8,
+      "x": 8,
+      "role": "Verify acceleration order for this controller.",
+      "notes": {
+        "02D6F8": "Preserve the caller status for the shared integrator tail.",
+        "02D6FE": "Use only the unsigned low byte of +$1E.",
+        "02D701": "Subtract old VY from the acceleration byte, then negate.",
+        "02D707": "New native VY is old VY minus +$1E.",
+        "02D70C": "The horizontal term is byte +$1F, zero in this controller.",
+        "02D715": "Store the new horizontal speed before movement.",
+        "02D717": "Join the integrator with 16-bit A and the original P saved."
+      }
+    },
+    {
+      "at": "02D78F",
+      "count": 25,
+      "m": 16,
+      "x": 8,
+      "role": "Integrate the new velocities in three-byte positions.",
+      "notes": {
+        "02D793": "Add VX at the fractional byte.",
+        "02D7A0": "Propagate signed carry into the high byte of X.",
+        "02D7A9": "Subtract the already adjusted native VY.",
+        "02D7AB": "Store the low two bytes of Y.",
+        "02D7BB": "Extend the signed subtraction through the high byte.",
+        "02D7C0": "Restore P for the original caller."
+      }
+    },
+    {
+      "at": "02D7C1",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Return from the movement path.",
+      "notes": {
+        "02D7C1": "The dash controller resumes with M8/X8."
+      }
+    },
+    {
+      "at": "02D933",
+      "count": 7,
+      "m": 8,
+      "x": 8,
+      "role": "Release the weapon while leaving velocity and fractional payload intact.",
+      "notes": {
+        "02D935": "Clear the header and lifecycle.",
+        "02D937": "Clear action and substep.",
+        "02D939": "Clear submission state.",
+        "02D93B": "Also clear the contact word at +$2C."
+      }
+    },
+    {
+      "at": "04CB8B",
+      "count": 5,
+      "m": 8,
+      "x": 16,
+      "role": "Show why a reflected shot cannot immediately damage another receiver.",
+      "notes": {
+        "04CB8E": "Skip inactive slots.",
+        "04CB90": "Read the weapon inhibitor through the 16-bit slot address.",
+        "04CB93": "Nonzero skips the record ahead of the ID check."
+      }
+    },
+    {
+      "at": "04CF38",
+      "count": 15,
+      "m": 8,
+      "x": 16,
+      "role": "Observe the ordinary receiver damage branch for a surviving target.",
+      "notes": {
+        "04CF3A": "Use the low seven HP bits.",
+        "04CF3D": "Subtract the damage selected by the receiver path.",
+        "04CF40": "A negative result takes the lethal branch.",
+        "04CF42": "Exactly zero also takes it.",
+        "04CF4E": "A surviving receiver writes weapon mode 8.",
+        "04CF57": "Disable further contacts before next weapon dispatch."
+      }
+    },
+    {
+      "at": "04CF5C",
+      "count": 6,
+      "m": 8,
+      "x": 16,
+      "role": "Observe the companion lethal branch.",
+      "notes": {
+        "04CF5C": "Clear the receiver HP.",
+        "04CF60": "Write weapon mode 6. It aliases mode 8 in the dash controller."
+      }
+    },
+    {
+      "at": "04CFEF",
+      "count": 12,
+      "m": 8,
+      "x": 16,
+      "role": "Record a reflection response on the selected weapon.",
+      "notes": {
+        "04CFF1": "Write mode 4. Reversal waits for the next weapon update.",
+        "04CFFC": "The exception applies to ID $12, so $06 continues.",
+        "04CFFE": "Increment the inhibitor here, before the separate increment in the reflected controller.",
+        "04D003": "Issue a reflection control request.",
+        "04D00A": "Increment the secondary result byte."
+      }
+    }
+  ],
+  "fields": [
+    {
+      "base": "Weapon slot",
+      "offset": "+$00",
+      "size": 1,
+      "meaning": "Activation byte. Allocation requires a zero word with +$01. A positive header skips controller dispatch in the alternate pass.",
+      "refs": [
+        "80DBA7",
+        "80DBCD",
+        "02D8C9",
+        "04A39D",
+        "04A476",
+        "02D935"
+      ]
+    },
+    {
+      "base": "Weapon slot",
+      "offset": "+$01",
+      "size": 1,
+      "meaning": "Even lifecycle offset. Zero initializes, 2 moves, 4 reflects and 6 or 8 consumes the shot.",
+      "refs": [
+        "018AE9",
+        "018B6D",
+        "04CFF1",
+        "018B57",
+        "04CF60",
+        "04CF4E"
+      ]
+    },
+    {
+      "base": "Weapon slot",
+      "offset": "+$04",
+      "size": 3,
+      "meaning": "X in units of 1/256 pixel. The launcher stores the integer word at +$05 and retains the previous low fraction.",
+      "refs": [
+        "018C1C",
+        "02D793",
+        "02D7A0",
+        "80DBF1"
+      ]
+    },
+    {
+      "base": "Weapon slot",
+      "offset": "+$07",
+      "size": 3,
+      "meaning": "Y in units of 1/256 pixel. Integer gun positioning starts at +$08. Positive native vertical speed moves the shot upward.",
+      "refs": [
+        "018BFE",
+        "02D7A9",
+        "02D7BB",
+        "80DBF5"
+      ]
+    },
+    {
+      "base": "Weapon slot",
+      "offset": "+$0A",
+      "size": 1,
+      "meaning": "Runtime player weapon ID. The dash promotion writes 6 before any applicable special-weapon replacement.",
+      "refs": [
+        "04A50A",
+        "04A519",
+        "04A547",
+        "04A54F",
+        "80DBFF"
+      ]
+    },
+    {
+      "base": "Weapon slot",
+      "offset": "+$0B",
+      "size": 1,
+      "meaning": "Slot argument copied from the player grouping byte on the ordinary launch path. ID selection uses +$0A.",
+      "refs": [
+        "04A3B3",
+        "04A3B6"
+      ]
+    },
+    {
+      "base": "Weapon slot",
+      "offset": "+$0E",
+      "size": 1,
+      "meaning": "Bit 7 is cleared before dispatch. The flight path treats a zero result after submission as an offscreen exit.",
+      "refs": [
+        "80DBFD",
+        "018B2D",
+        "018B31",
+        "018B33"
+      ]
+    },
+    {
+      "base": "Weapon slot",
+      "offset": "+$11",
+      "size": 1,
+      "meaning": "Bits 4 through 6 copied from player +$11, combined with $04. Bit 6 chooses right-facing speed and mirrors the horizontal gun offset.",
+      "refs": [
+        "018B82",
+        "018B87",
+        "018C0F",
+        "018B04"
+      ]
+    },
+    {
+      "base": "Weapon slot",
+      "offset": "+$1A",
+      "size": 2,
+      "meaning": "Signed horizontal velocity in 1/256 pixel per update. Initialized to plus or minus 1536 and negated on reflection.",
+      "refs": [
+        "018B0B",
+        "018B3C",
+        "018B42",
+        "02D715"
+      ]
+    },
+    {
+      "base": "Weapon slot",
+      "offset": "+$1C",
+      "size": 2,
+      "meaning": "Signed native vertical velocity in the same units. Starts at zero and is reset to 768 on reflection.",
+      "refs": [
+        "018B0D",
+        "018B47",
+        "02D707",
+        "02D7A9"
+      ]
+    },
+    {
+      "base": "Weapon slot",
+      "offset": "+$1E",
+      "size": 1,
+      "meaning": "Vertical acceleration subtracted before integration. Initially zero, then $40 after reflection.",
+      "refs": [
+        "018B18",
+        "018B4D",
+        "02D6FC",
+        "02D707"
+      ]
+    },
+    {
+      "base": "Weapon slot",
+      "offset": "+$1F",
+      "size": 1,
+      "meaning": "Unsigned amount subtracted from VX. Zero during normal and reflected dash-shot flight.",
+      "refs": [
+        "018B16",
+        "02D70A",
+        "02D715"
+      ]
+    },
+    {
+      "base": "Weapon slot",
+      "offset": "+$20",
+      "size": 2,
+      "meaning": "Collision descriptor offset in data bank $06. $B7FB has signed offsets zero and half-extents 4 by 4.",
+      "refs": [
+        "018B0F",
+        "018B12"
+      ]
+    },
+    {
+      "base": "Weapon slot",
+      "offset": "+$22",
+      "size": 2,
+      "meaning": "Integer X snapshot taken on the ordinary scan.",
+      "refs": [
+        "80DBF3"
+      ]
+    },
+    {
+      "base": "Weapon slot",
+      "offset": "+$24",
+      "size": 2,
+      "meaning": "Integer Y snapshot taken on the ordinary scan.",
+      "refs": [
+        "80DBF7"
+      ]
+    },
+    {
+      "base": "Weapon slot",
+      "offset": "+$30",
+      "size": 1,
+      "meaning": "Receiver scan inhibitor. The generic reflection response increments it before the controller increments it again. The byte is tested for nonzero.",
+      "refs": [
+        "018B89",
+        "04CB90",
+        "04CFFE",
+        "018B53",
+        "018B5A"
+      ]
+    },
+    {
+      "base": "Weapon slot",
+      "offset": "+$33",
+      "size": 4,
+      "meaning": "Saved integer contact X then Y, consumed by the $04:D757 effect request before the weapon slot is released.",
+      "refs": [
+        "018B5C"
+      ]
+    },
+    {
+      "base": "Player D = $09D8",
+      "offset": "+$33",
+      "size": 1,
+      "meaning": "Current selection. Zero preserves the primary candidate. Selection $12 bypasses the final replacement lookup.",
+      "refs": [
+        "04A4D2",
+        "04A521",
+        "04A534",
+        "04A538"
+      ]
+    },
+    {
+      "base": "Player D = $09D8",
+      "offset": "+$35",
+      "size": 1,
+      "meaning": "Active shot count at $0A0D. Incremented when the launch activates the slot, decremented at release.",
+      "refs": [
+        "04A39B",
+        "04A474",
+        "018B60"
+      ]
+    },
+    {
+      "base": "Player D = $09D8",
+      "offset": "+$55",
+      "size": 1,
+      "meaning": "Dash state byte checked for nonzero when the original candidate is zero. Air and vertical dash paths both seed $40.",
+      "refs": [
+        "048AD5",
+        "048C1E",
+        "04A6EC",
+        "04A50F"
+      ]
+    },
+    {
+      "base": "Player D = $09D8",
+      "offset": "+$59",
+      "size": 1,
+      "meaning": "Shot request. Its upper seven bits after a right shift contribute to the primary candidate index.",
+      "refs": [
+        "04A4CA",
+        "04A4FF",
+        "04A501",
+        "04A404",
+        "04A4C7"
+      ]
+    },
+    {
+      "base": "Player D = $09D8",
+      "offset": "+$63",
+      "size": 1,
+      "meaning": "Initialized dash shot count at $0A3B. A nonzero value blocks another promotion.",
+      "refs": [
+        "04A513",
+        "04A515",
+        "018AFC",
+        "018B63"
+      ]
+    },
+    {
+      "base": "Player D = $09D8",
+      "offset": "+$B6",
+      "size": 1,
+      "meaning": "Candidate table group. Multiply by four, then add the request shifted right one.",
+      "refs": [
+        "04A4F8",
+        "04A4FA",
+        "04A4FC",
+        "04A503"
+      ]
+    },
+    {
+      "base": "Zero direct page",
+      "offset": "$10",
+      "size": 3,
+      "meaning": "Long pointer for the player index. $39:9000 or $39:9161 according to the low byte of $0A8E. The seven-bit state selects one byte.",
+      "refs": [
+        "018BAF",
+        "018BB4",
+        "018BBB",
+        "018BC7",
+        "018BCE",
+        "018BDC"
+      ]
+    },
+    {
+      "base": "Zero direct page",
+      "offset": "$14",
+      "size": 3,
+      "meaning": "Long pointer to the displacement pairs. $39:9064 or $39:91D9. A zero first-stage index suppresses both reads.",
+      "refs": [
+        "018BB6",
+        "018BC0",
+        "018BC9",
+        "018BD3",
+        "018BE7",
+        "018C02"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$1F25",
+      "size": 1,
+      "meaning": "The two scan tails test this byte after each weapon and can switch passes before the next slot.",
+      "refs": [
+        "80DBAE",
+        "80DBB1",
+        "80DBDC",
+        "80DBDF"
+      ]
+    }
+  ],
+  "pointers": [
+    {
+      "at": "80DBAC",
+      "width": 2,
+      "bank": "80",
+      "target": "80DBEF",
+      "use": "80DBAB",
+      "meaning": "Ordinary weapon slot dispatch with coordinate snapshot."
+    },
+    {
+      "at": "80DBD0",
+      "width": 2,
+      "bank": "80",
+      "target": "80DBF9",
+      "use": "80DBCF",
+      "meaning": "Alternate dispatch without a new snapshot."
+    },
+    {
+      "at": "80F7B4",
+      "width": 2,
+      "bank": "80",
+      "target": "80F812",
+      "use": "80DC03",
+      "meaning": "Word in bank $80 at $F7A8 + 2 * $06."
+    },
+    {
+      "at": "80F813",
+      "width": 3,
+      "bank": "01",
+      "target": "018AE9",
+      "use": "80F812",
+      "meaning": "Three-byte operand of the assigned weapon bridge."
+    },
+    {
+      "at": "018AEF",
+      "width": 2,
+      "bank": "01",
+      "target": "018AF9",
+      "use": "018AEB",
+      "meaning": "Mode 0 selects initialization."
+    },
+    {
+      "at": "018AF1",
+      "width": 2,
+      "bank": "01",
+      "target": "018B29",
+      "use": "018AEB",
+      "meaning": "Mode 2 selects flight."
+    },
+    {
+      "at": "018AF3",
+      "width": 2,
+      "bank": "01",
+      "target": "018B3A",
+      "use": "018AEB",
+      "meaning": "Mode 4 selects reflection."
+    },
+    {
+      "at": "018AF5",
+      "width": 2,
+      "bank": "01",
+      "target": "018B5A",
+      "use": "018AEB",
+      "meaning": "Mode 6 selects lethal hit cleanup."
+    },
+    {
+      "at": "018AF7",
+      "width": 2,
+      "bank": "01",
+      "target": "018B5A",
+      "use": "018AEB",
+      "meaning": "Mode 8 selects nonlethal hit cleanup."
+    },
+    {
+      "at": "018AFA",
+      "width": 2,
+      "bank": "01",
+      "target": "018B6B",
+      "use": "018AF9",
+      "meaning": "Common positioning and facing setup."
+    },
+    {
+      "at": "018B1B",
+      "width": 3,
+      "bank": "02",
+      "target": "02D636",
+      "use": "018B1A",
+      "meaning": "Initial submission with no local visibility branch."
+    },
+    {
+      "at": "018B25",
+      "width": 3,
+      "bank": "04",
+      "target": "04B967",
+      "use": "018B24",
+      "meaning": "Initialize the dash shot sequence."
+    },
+    {
+      "at": "018B2A",
+      "width": 3,
+      "bank": "02",
+      "target": "02D6F8",
+      "use": "018B29",
+      "meaning": "Subtract acceleration before movement."
+    },
+    {
+      "at": "018B2E",
+      "width": 3,
+      "bank": "02",
+      "target": "02D636",
+      "use": "018B2D",
+      "meaning": "Visibility check after movement."
+    },
+    {
+      "at": "018B36",
+      "width": 3,
+      "bank": "04",
+      "target": "04B94A",
+      "use": "018B35",
+      "meaning": "Advance the visible sequence."
+    },
+    {
+      "at": "018B50",
+      "width": 3,
+      "bank": "02",
+      "target": "02D636",
+      "use": "018B4F",
+      "meaning": "Submit reflection state without another integration."
+    },
+    {
+      "at": "018B5D",
+      "width": 3,
+      "bank": "04",
+      "target": "04D757",
+      "use": "018B5C",
+      "meaning": "Attempt one stationary impact from the saved coordinates."
+    },
+    {
+      "at": "018B67",
+      "width": 3,
+      "bank": "02",
+      "target": "02D933",
+      "use": "018B66",
+      "meaning": "Release the weapon after both decrements."
+    },
+    {
+      "at": "04A372",
+      "width": 3,
+      "bank": "02",
+      "target": "02D8C4",
+      "use": "04A371",
+      "meaning": "First launcher requests a weapon slot."
+    },
+    {
+      "at": "04A37B",
+      "width": 2,
+      "bank": "04",
+      "target": "04A4CA",
+      "use": "04A37A",
+      "meaning": "First launcher tries the common builder."
+    },
+    {
+      "at": "04A44B",
+      "width": 3,
+      "bank": "02",
+      "target": "02D8C4",
+      "use": "04A44A",
+      "meaning": "Second launcher requests a weapon slot."
+    },
+    {
+      "at": "04A451",
+      "width": 2,
+      "bank": "04",
+      "target": "04A4CA",
+      "use": "04A450",
+      "meaning": "Second launcher uses the same builder."
+    },
+    {
+      "at": "04A530",
+      "width": 2,
+      "bank": "04",
+      "target": "04A55A",
+      "use": "04A52F",
+      "meaning": "Selection-dependent resource check."
+    }
+  ],
+  "gaps": [
+    "No live input, emulator, test run or rendering evidence was added. The first reflected movement from (200,100) to (194,97.25) is an arithmetic check matching the existing DashLemonReflectionAppliesNativeQuarterPixelGravityBeforeMovement test.",
+    "A zero gun index returns carry set with both integer origins unchanged. Initialization continues anyway. NativeX3Buster can keep a supplied origin or use a motion-specific origin, so reused-slot behavior when neither lookup succeeds needs a direct comparison.",
+    "The shot builder tests the initialized-shot counter, not every reserved header. A second request before the first initialization, outside resets and the alternate scan schedule could affect the admission window. Such interleaving has not been established.",
+    "Contact routing depends on the receiver response and weapon column. The listed handlers establish the mode writes for applicable responses. The permitted responses of every enemy and all external shot cleanup paths have not been enumerated."
+  ]
+}

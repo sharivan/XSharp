@@ -1,0 +1,2477 @@
+{
+  "id": "x3-pool-f8d8-23",
+  "game": "X3",
+  "title": "Toxic Seahorse acid orbs, droplet splits and paired rebounds",
+  "summary": "Toxic Seahorse creates ID $23 dynamically in the eight-slot $F8D8 projectile pool. Type 3 ID $57 placements are stage 4 index 131 and stage $0C index 67. The parent assigns subtype 0 for a delayed single and 4 for a pair. A launched single creates subtype 2 droplets in the same pool. Subtype 6 aliases the single handlers, but no corresponding producer was established. Only the second paired orb consumes a six-cycle limit. The first can keep bouncing until a side contact or another retirement condition. The 1,323-byte controller, descriptor and speed data, direction table and parent allocation span match the code and data hashes pinned by X3ToxicSeahorseProjectileControlTests.",
+  "sources": [
+    "docs/parity/native-code/x3/x3-toxic-seahorse.md",
+    "XSharp.Bosses.X3/Controllers/ToxicSeahorseControl.cs",
+    "XSharp.Bosses.X3/Controllers/ToxicSeahorseProjectileControl.cs",
+    "XSharp.Tests/X3ToxicSeahorseProjectileControlTests.cs",
+    "docs/parity/native-code/x3/x3-terrain-motion.md"
+  ],
+  "gaps": [
+    "This is static ordering. No runtime frame or room trace confirms contact flag combinations, exact effect positions, accepted receiver columns, dynamic slot order or end-to-end parity. Absolute ROM data references assume DBR $06.",
+    "The primary body writes the parent address at +$38, but the live routines here test mirror bytes $1F54 through $1F56 rather than following that pointer. Timing if other objects overwrite those bytes remains open.",
+    "Initial droplet speed uses the supplied +$36 without a local range check. The six documented indices come from the two verified split paths. Uninitialized slot bytes, including horizontal acceleration +$1F, can matter to the shared integrator.",
+    "The spray helper adds scratch $0002 to Y. Its callers here set only scratch X. The managed Spray uses zero vertical displacement. Confirm the scratch value after terrain and player checks before claiming equivalence or a discrepancy."
+  ],
+  "pointers": [
+    {
+      "at": "04C10F",
+      "use": "04C10E",
+      "width": 2,
+      "bank": "04",
+      "target": "04C1E5",
+      "meaning": "Horizontal probe."
+    },
+    {
+      "at": "04C112",
+      "use": "04C111",
+      "width": 2,
+      "bank": "04",
+      "target": "04C126",
+      "meaning": "Vertical probe."
+    },
+    {
+      "at": "13E642",
+      "use": "13E641",
+      "width": 3,
+      "bank": "04",
+      "target": "04D8D5",
+      "meaning": "Shared combat service."
+    },
+    {
+      "at": "13E646",
+      "use": "13E645",
+      "width": 3,
+      "bank": "02",
+      "target": "02DF64",
+      "meaning": "Common timer and state handling."
+    },
+    {
+      "at": "13E6BD",
+      "use": "13E6BC",
+      "width": 3,
+      "bank": "02",
+      "target": "02D636",
+      "meaning": "Submit parent."
+    },
+    {
+      "at": "13E6C1",
+      "use": "13E6C0",
+      "width": 3,
+      "bank": "04",
+      "target": "04B94A",
+      "meaning": "Advance owner sequence."
+    },
+    {
+      "at": "13E6C5",
+      "use": "13E6C4",
+      "width": 3,
+      "bank": "04",
+      "target": "04BCA2",
+      "meaning": "Refresh sequence-linked state."
+    },
+    {
+      "at": "13E8BA",
+      "use": "13E8B9",
+      "width": 2,
+      "bank": "13",
+      "target": "13EA04",
+      "meaning": "Attempt one projectile."
+    },
+    {
+      "at": "13E8BF",
+      "use": "13E8BE",
+      "width": 3,
+      "bank": "04",
+      "target": "04B967",
+      "meaning": "Continue to sequence 6 even on failure."
+    },
+    {
+      "at": "13E949",
+      "use": "13E948",
+      "width": 2,
+      "bank": "13",
+      "target": "13E9DC",
+      "meaning": "Attempt two ordered allocations."
+    },
+    {
+      "at": "13E94E",
+      "use": "13E94D",
+      "width": 3,
+      "bank": "01",
+      "target": "01802B",
+      "meaning": "Issue control request $74."
+    },
+    {
+      "at": "13E9DF",
+      "use": "13E9DE",
+      "width": 3,
+      "bank": "02",
+      "target": "02D8DE",
+      "meaning": "Search the projectile pool."
+    },
+    {
+      "at": "13E9E5",
+      "use": "13E9E4",
+      "width": 2,
+      "bank": "13",
+      "target": "13EA21",
+      "meaning": "Seed the first pair member."
+    },
+    {
+      "at": "13E9F0",
+      "use": "13E9EF",
+      "width": 3,
+      "bank": "02",
+      "target": "02D8DE",
+      "meaning": "Search again after publishing the first."
+    },
+    {
+      "at": "13E9F6",
+      "use": "13E9F5",
+      "width": 2,
+      "bank": "13",
+      "target": "13EA21",
+      "meaning": "Seed second member."
+    },
+    {
+      "at": "13EA07",
+      "use": "13EA06",
+      "width": 3,
+      "bank": "02",
+      "target": "02D8DE",
+      "meaning": "Search the same pool."
+    },
+    {
+      "at": "13EA0D",
+      "use": "13EA0C",
+      "width": 2,
+      "bank": "13",
+      "target": "13EA21",
+      "meaning": "Common projectile setup."
+    },
+    {
+      "at": "39A573",
+      "use": "39A572",
+      "width": 3,
+      "bank": "02",
+      "target": "02DB3F",
+      "meaning": "External status transition."
+    },
+    {
+      "at": "39A57D",
+      "use": "39A57C",
+      "width": 3,
+      "bank": "02",
+      "target": "02DDFE",
+      "meaning": "Run the external status helper."
+    },
+    {
+      "at": "39A581",
+      "use": "39A580",
+      "width": 2,
+      "bank": "39",
+      "target": "39A61C",
+      "meaning": "Jump into the owner gate."
+    },
+    {
+      "at": "39A5B5",
+      "use": "39A5B4",
+      "width": 3,
+      "bank": "04",
+      "target": "04B967",
+      "meaning": "Select sequence 1."
+    },
+    {
+      "at": "39A5ED",
+      "use": "39A5EC",
+      "width": 3,
+      "bank": "04",
+      "target": "04B967",
+      "meaning": "Select sequence 0."
+    },
+    {
+      "at": "39A619",
+      "use": "39A618",
+      "width": 3,
+      "bank": "04",
+      "target": "04B967",
+      "meaning": "Select sequence 3."
+    },
+    {
+      "at": "39A639",
+      "use": "39A638",
+      "width": 3,
+      "bank": "04",
+      "target": "04CB74",
+      "meaning": "Weapon pass before player contact and display refresh."
+    },
+    {
+      "at": "39A641",
+      "use": "39A640",
+      "width": 2,
+      "bank": "39",
+      "target": "39A96D",
+      "meaning": "Check the accepted weapon column."
+    },
+    {
+      "at": "39A648",
+      "use": "39A647",
+      "width": 2,
+      "bank": "39",
+      "target": "39A986",
+      "meaning": "Force the ordinary fragment path."
+    },
+    {
+      "at": "39A652",
+      "use": "39A651",
+      "width": 3,
+      "bank": "04",
+      "target": "04CB31",
+      "meaning": "Player contact pass."
+    },
+    {
+      "at": "39A656",
+      "use": "39A655",
+      "width": 3,
+      "bank": "02",
+      "target": "02D636",
+      "meaning": "Update display."
+    },
+    {
+      "at": "39A65A",
+      "use": "39A659",
+      "width": 3,
+      "bank": "04",
+      "target": "04B94A",
+      "meaning": "Advance sequence after the marker test."
+    },
+    {
+      "at": "39A66E",
+      "use": "39A66D",
+      "width": 3,
+      "bank": "04",
+      "target": "04B967",
+      "meaning": "Select sequence 2."
+    },
+    {
+      "at": "39A6A4",
+      "use": "39A6A3",
+      "width": 3,
+      "bank": "04",
+      "target": "04B967",
+      "meaning": "Select sequence 3. Movement begins next dispatch."
+    },
+    {
+      "at": "39A6A9",
+      "use": "39A6A8",
+      "width": 3,
+      "bank": "02",
+      "target": "02D78E",
+      "meaning": "Integrate constant velocity."
+    },
+    {
+      "at": "39A6AD",
+      "use": "39A6AC",
+      "width": 3,
+      "bank": "04",
+      "target": "04C0F7",
+      "meaning": "Resolve terrain."
+    },
+    {
+      "at": "39A6BD",
+      "use": "39A6BC",
+      "width": 2,
+      "bank": "39",
+      "target": "39A9F8",
+      "meaning": "First droplet request."
+    },
+    {
+      "at": "39A6C0",
+      "use": "39A6BF",
+      "width": 2,
+      "bank": "39",
+      "target": "39A9F8",
+      "meaning": "Second request."
+    },
+    {
+      "at": "39A6C3",
+      "use": "39A6C2",
+      "width": 2,
+      "bank": "39",
+      "target": "39A9F8",
+      "meaning": "Third request."
+    },
+    {
+      "at": "39A6C6",
+      "use": "39A6C5",
+      "width": 2,
+      "bank": "39",
+      "target": "39A9F8",
+      "meaning": "Fourth request."
+    },
+    {
+      "at": "39A6CD",
+      "use": "39A6CC",
+      "width": 2,
+      "bank": "39",
+      "target": "39A9AD",
+      "meaning": "Request a splash after all attempts."
+    },
+    {
+      "at": "39A6F7",
+      "use": "39A6F6",
+      "width": 2,
+      "bank": "39",
+      "target": "39A9F8",
+      "meaning": "First droplet attempt."
+    },
+    {
+      "at": "39A6FA",
+      "use": "39A6F9",
+      "width": 2,
+      "bank": "39",
+      "target": "39A9F8",
+      "meaning": "Tail-call the second and keep the parent alive."
+    },
+    {
+      "at": "39A6FE",
+      "use": "39A6FD",
+      "width": 2,
+      "bank": "39",
+      "target": "39A70C",
+      "meaning": "Integrate and test floor."
+    },
+    {
+      "at": "39A701",
+      "use": "39A700",
+      "width": 3,
+      "bank": "02",
+      "target": "02D636",
+      "meaning": "Refresh display even on the retirement tick."
+    },
+    {
+      "at": "39A705",
+      "use": "39A704",
+      "width": 3,
+      "bank": "04",
+      "target": "04CB31",
+      "meaning": "Check player contact without a weapon pass."
+    },
+    {
+      "at": "39A709",
+      "use": "39A708",
+      "width": 3,
+      "bank": "04",
+      "target": "04B94A",
+      "meaning": "Advance sequence."
+    },
+    {
+      "at": "39A70D",
+      "use": "39A70C",
+      "width": 3,
+      "bank": "02",
+      "target": "02D6F8",
+      "meaning": "Apply acceleration then move."
+    },
+    {
+      "at": "39A711",
+      "use": "39A710",
+      "width": 3,
+      "bank": "04",
+      "target": "04C0F7",
+      "meaning": "Check terrain."
+    },
+    {
+      "at": "39A73E",
+      "use": "39A73D",
+      "width": 3,
+      "bank": "04",
+      "target": "04CB74",
+      "meaning": "Weapon pass after the selected step."
+    },
+    {
+      "at": "39A746",
+      "use": "39A745",
+      "width": 2,
+      "bank": "39",
+      "target": "39A96D",
+      "meaning": "Apply the same column rules as the single."
+    },
+    {
+      "at": "39A74D",
+      "use": "39A74C",
+      "width": 2,
+      "bank": "39",
+      "target": "39A986",
+      "meaning": "Force ordinary fragments."
+    },
+    {
+      "at": "39A757",
+      "use": "39A756",
+      "width": 3,
+      "bank": "04",
+      "target": "04CB31",
+      "meaning": "Test player contact."
+    },
+    {
+      "at": "39A762",
+      "use": "39A761",
+      "width": 2,
+      "bank": "39",
+      "target": "39AA37",
+      "meaning": "Center spray."
+    },
+    {
+      "at": "39A76B",
+      "use": "39A76A",
+      "width": 2,
+      "bank": "39",
+      "target": "39AA37",
+      "meaning": "Spray at X +4."
+    },
+    {
+      "at": "39A774",
+      "use": "39A773",
+      "width": 2,
+      "bank": "39",
+      "target": "39AA37",
+      "meaning": "Spray at X -4."
+    },
+    {
+      "at": "39A77F",
+      "use": "39A77E",
+      "width": 3,
+      "bank": "02",
+      "target": "02D636",
+      "meaning": "Submit on both paths."
+    },
+    {
+      "at": "39A783",
+      "use": "39A782",
+      "width": 3,
+      "bank": "04",
+      "target": "04B94A",
+      "meaning": "Advance again after the fall routine or once on other paths."
+    },
+    {
+      "at": "39A7B0",
+      "use": "39A7AF",
+      "width": 3,
+      "bank": "04",
+      "target": "04B967",
+      "meaning": "Select sequence 2."
+    },
+    {
+      "at": "39A7B5",
+      "use": "39A7B4",
+      "width": 2,
+      "bank": "39",
+      "target": "39A7C0",
+      "meaning": "Motion and terrain."
+    },
+    {
+      "at": "39A7B8",
+      "use": "39A7B7",
+      "width": 3,
+      "bank": "02",
+      "target": "02D636",
+      "meaning": "Refresh visibility before outer combat."
+    },
+    {
+      "at": "39A7BC",
+      "use": "39A7BB",
+      "width": 3,
+      "bank": "04",
+      "target": "04B94A",
+      "meaning": "Advance here before the second potential advance at $A782."
+    },
+    {
+      "at": "39A7C1",
+      "use": "39A7C0",
+      "width": 3,
+      "bank": "02",
+      "target": "02D6F8",
+      "meaning": "Accelerate and move."
+    },
+    {
+      "at": "39A7C5",
+      "use": "39A7C4",
+      "width": 3,
+      "bank": "04",
+      "target": "04C0F7",
+      "meaning": "Check terrain."
+    },
+    {
+      "at": "39A7FF",
+      "use": "39A7FE",
+      "width": 2,
+      "bank": "39",
+      "target": "39AA37",
+      "meaning": "Center spray."
+    },
+    {
+      "at": "39A808",
+      "use": "39A807",
+      "width": 2,
+      "bank": "39",
+      "target": "39AA37",
+      "meaning": "Right spray."
+    },
+    {
+      "at": "39A811",
+      "use": "39A810",
+      "width": 2,
+      "bank": "39",
+      "target": "39AA37",
+      "meaning": "Left spray."
+    },
+    {
+      "at": "39A81C",
+      "use": "39A81B",
+      "width": 2,
+      "bank": "39",
+      "target": "39AA37",
+      "meaning": "Center spray."
+    },
+    {
+      "at": "39A825",
+      "use": "39A824",
+      "width": 2,
+      "bank": "39",
+      "target": "39AA37",
+      "meaning": "Right spray."
+    },
+    {
+      "at": "39A82E",
+      "use": "39A82D",
+      "width": 2,
+      "bank": "39",
+      "target": "39AA37",
+      "meaning": "Left spray."
+    },
+    {
+      "at": "39A83F",
+      "use": "39A83E",
+      "width": 2,
+      "bank": "39",
+      "target": "39A9AD",
+      "meaning": "Splash helper subtracts 4, giving net Y +5."
+    },
+    {
+      "at": "39A8AB",
+      "use": "39A8AA",
+      "width": 3,
+      "bank": "02",
+      "target": "02D6F8",
+      "meaning": "Integrate acceleration and position."
+    },
+    {
+      "at": "39A8AF",
+      "use": "39A8AE",
+      "width": 3,
+      "bank": "04",
+      "target": "04C0F7",
+      "meaning": "Resolve terrain."
+    },
+    {
+      "at": "39A8C8",
+      "use": "39A8C7",
+      "width": 2,
+      "bank": "39",
+      "target": "39AA37",
+      "meaning": "Center spray."
+    },
+    {
+      "at": "39A8D1",
+      "use": "39A8D0",
+      "width": 2,
+      "bank": "39",
+      "target": "39AA37",
+      "meaning": "Right spray."
+    },
+    {
+      "at": "39A8DA",
+      "use": "39A8D9",
+      "width": 2,
+      "bank": "39",
+      "target": "39AA37",
+      "meaning": "Left spray."
+    },
+    {
+      "at": "39A8F3",
+      "use": "39A8F2",
+      "width": 2,
+      "bank": "39",
+      "target": "39AA37",
+      "meaning": "Center spray."
+    },
+    {
+      "at": "39A8FC",
+      "use": "39A8FB",
+      "width": 2,
+      "bank": "39",
+      "target": "39AA37",
+      "meaning": "Right spray."
+    },
+    {
+      "at": "39A905",
+      "use": "39A904",
+      "width": 2,
+      "bank": "39",
+      "target": "39AA37",
+      "meaning": "Left spray."
+    },
+    {
+      "at": "39A916",
+      "use": "39A915",
+      "width": 2,
+      "bank": "39",
+      "target": "39AA37",
+      "meaning": "Center spray."
+    },
+    {
+      "at": "39A91F",
+      "use": "39A91E",
+      "width": 2,
+      "bank": "39",
+      "target": "39AA37",
+      "meaning": "Right spray."
+    },
+    {
+      "at": "39A928",
+      "use": "39A927",
+      "width": 2,
+      "bank": "39",
+      "target": "39AA37",
+      "meaning": "Left spray."
+    },
+    {
+      "at": "39A939",
+      "use": "39A938",
+      "width": 2,
+      "bank": "39",
+      "target": "39A9AD",
+      "meaning": "Request splash at net Y +5."
+    },
+    {
+      "at": "39A94F",
+      "use": "39A94E",
+      "width": 3,
+      "bank": "02",
+      "target": "02E13F",
+      "meaning": "Face player using integer X."
+    },
+    {
+      "at": "39A964",
+      "use": "39A963",
+      "width": 3,
+      "bank": "04",
+      "target": "04D6E0",
+      "meaning": "Request cleanup for a retained substep."
+    },
+    {
+      "at": "39A96A",
+      "use": "39A969",
+      "width": 3,
+      "bank": "02",
+      "target": "02D933",
+      "meaning": "Release through shared projectile cleanup."
+    },
+    {
+      "at": "39A9A4",
+      "use": "39A9A3",
+      "width": 3,
+      "bank": "02",
+      "target": "02D9C0",
+      "meaning": "Try one small effect."
+    },
+    {
+      "at": "39A9B1",
+      "use": "39A9B0",
+      "width": 3,
+      "bank": "02",
+      "target": "02D859",
+      "meaning": "Search the separate small pool with X16."
+    },
+    {
+      "at": "39A9F2",
+      "use": "39A9F1",
+      "width": 3,
+      "bank": "04",
+      "target": "04B967",
+      "meaning": "Start sequence 4."
+    },
+    {
+      "at": "39A9FB",
+      "use": "39A9FA",
+      "width": 3,
+      "bank": "02",
+      "target": "02D8DE",
+      "meaning": "Query the same eight-slot pool with X16."
+    },
+    {
+      "at": "39AA3B",
+      "use": "39AA3A",
+      "width": 3,
+      "bank": "02",
+      "target": "02D859",
+      "meaning": "Search small slots, returning M8 X16."
+    },
+    {
+      "at": "39AA75",
+      "use": "39AA74",
+      "width": 3,
+      "bank": "04",
+      "target": "04BE35",
+      "meaning": "Successful records draw RNG."
+    },
+    {
+      "at": "80DC66",
+      "use": "80DC65",
+      "width": 2,
+      "bank": "80",
+      "target": "80DCA9",
+      "meaning": "Dispatch nonzero records."
+    },
+    {
+      "at": "80DC8A",
+      "use": "80DC89",
+      "width": 2,
+      "bank": "80",
+      "target": "80DCB3",
+      "meaning": "Negative activity calls the second entry without saving X and Y."
+    },
+    {
+      "at": "80DC93",
+      "use": "80DC92",
+      "width": 3,
+      "bank": "02",
+      "target": "02D636",
+      "meaning": "Resubmit a positive record only when display bit 7 is set."
+    },
+    {
+      "at": "80F9E9",
+      "use": "80F9E8",
+      "width": 3,
+      "bank": "39",
+      "target": "39A559",
+      "meaning": "Long call to the bank $39 phase controller."
+    },
+    {
+      "at": "80FCBB",
+      "use": "80FCBA",
+      "width": 3,
+      "bank": "13",
+      "target": "13E493",
+      "meaning": "Parent ID $57 in bank $13."
+    },
+    {
+      "at": "80F91E",
+      "use": "80DCBD",
+      "width": 2,
+      "bank": "80",
+      "target": "80F9E8",
+      "meaning": "Projectile $23, byte offset $46 into $F8D8."
+    },
+    {
+      "at": "39A55E",
+      "use": "39A55B",
+      "width": 2,
+      "bank": "39",
+      "target": "39A583",
+      "meaning": "Phase $00, Subtype initialization"
+    },
+    {
+      "at": "39A560",
+      "use": "39A55B",
+      "width": 2,
+      "bank": "39",
+      "target": "39A61C",
+      "meaning": "Phase $02, Owner gate"
+    },
+    {
+      "at": "39A562",
+      "use": "39A55B",
+      "width": 2,
+      "bank": "39",
+      "target": "39A95F",
+      "meaning": "Phase $04, Removal"
+    },
+    {
+      "at": "39A564",
+      "use": "39A55B",
+      "width": 2,
+      "bank": "39",
+      "target": "39A56A",
+      "meaning": "Phase $06, Phase 6 countdown"
+    },
+    {
+      "at": "39A566",
+      "use": "39A55B",
+      "width": 2,
+      "bank": "39",
+      "target": "39A576",
+      "meaning": "Phase $08, Phase 8 resume"
+    },
+    {
+      "at": "39A568",
+      "use": "39A55B",
+      "width": 2,
+      "bank": "39",
+      "target": "39A57C",
+      "meaning": "Phase $0A, Phase $0A and common resume"
+    },
+    {
+      "at": "39A588",
+      "use": "39A585",
+      "width": 2,
+      "bank": "39",
+      "target": "39A590",
+      "meaning": "Subtype init $00, Single setup"
+    },
+    {
+      "at": "39A58A",
+      "use": "39A585",
+      "width": 2,
+      "bank": "39",
+      "target": "39A5B8",
+      "meaning": "Subtype init $02, Droplet setup"
+    },
+    {
+      "at": "39A58C",
+      "use": "39A585",
+      "width": 2,
+      "bank": "39",
+      "target": "39A5F0",
+      "meaning": "Subtype init $04, Pair setup"
+    },
+    {
+      "at": "39A58E",
+      "use": "39A585",
+      "width": 2,
+      "bank": "39",
+      "target": "39A590",
+      "meaning": "Subtype init $06, Single setup"
+    },
+    {
+      "at": "39A62B",
+      "use": "39A628",
+      "width": 2,
+      "bank": "39",
+      "target": "39A633",
+      "meaning": "Subtype update $00, Single update and combat"
+    },
+    {
+      "at": "39A62D",
+      "use": "39A628",
+      "width": 2,
+      "bank": "39",
+      "target": "39A6FD",
+      "meaning": "Subtype update $02, Droplet update"
+    },
+    {
+      "at": "39A62F",
+      "use": "39A628",
+      "width": 2,
+      "bank": "39",
+      "target": "39A738",
+      "meaning": "Subtype update $04, Pair update and combat"
+    },
+    {
+      "at": "39A631",
+      "use": "39A628",
+      "width": 2,
+      "bank": "39",
+      "target": "39A633",
+      "meaning": "Subtype update $06, Single update and combat"
+    },
+    {
+      "at": "39A65D",
+      "use": "39A635",
+      "width": 2,
+      "bank": "39",
+      "target": "39A661",
+      "meaning": "Single step $00, Charge"
+    },
+    {
+      "at": "39A65F",
+      "use": "39A635",
+      "width": 2,
+      "bank": "39",
+      "target": "39A6A8",
+      "meaning": "Single step $02, Flight and ceiling split"
+    },
+    {
+      "at": "39A786",
+      "use": "39A73A",
+      "width": 2,
+      "bank": "39",
+      "target": "39A78C",
+      "meaning": "Pair step $00, Begin paired fall"
+    },
+    {
+      "at": "39A788",
+      "use": "39A73A",
+      "width": 2,
+      "bank": "39",
+      "target": "39A7B4",
+      "meaning": "Pair step $02, Fall pass"
+    },
+    {
+      "at": "39A78A",
+      "use": "39A73A",
+      "width": 2,
+      "bank": "39",
+      "target": "39A876",
+      "meaning": "Pair step $04, Rebound dispatch"
+    },
+    {
+      "at": "39A87B",
+      "use": "39A878",
+      "width": 2,
+      "bank": "39",
+      "target": "39A881",
+      "meaning": "Bounce step $00, Prepare rebound"
+    },
+    {
+      "at": "39A87D",
+      "use": "39A878",
+      "width": 2,
+      "bank": "39",
+      "target": "39A8AA",
+      "meaning": "Bounce step $02, Airborne tests"
+    },
+    {
+      "at": "39A87F",
+      "use": "39A878",
+      "width": 2,
+      "bank": "39",
+      "target": "39A94C",
+      "meaning": "Bounce step $04, Reset rebound"
+    },
+    {
+      "at": "80FADD",
+      "use": "80DD24",
+      "width": 2,
+      "bank": "80",
+      "target": "80FCBA",
+      "meaning": "Actor $57, byte offset $AE into $FA2F."
+    },
+    {
+      "at": "13E49A",
+      "use": "13E495",
+      "width": 2,
+      "bank": "13",
+      "target": "13E641",
+      "meaning": "Toxic Seahorse combat, phase 2."
+    },
+    {
+      "at": "13E8A5",
+      "use": "13E8A2",
+      "width": 2,
+      "bank": "13",
+      "target": "13E8AD",
+      "meaning": "Single attack opening countdown."
+    },
+    {
+      "at": "13E6CC",
+      "use": "13E64B",
+      "width": 2,
+      "bank": "13",
+      "target": "13E8A0",
+      "meaning": "Single action 4."
+    },
+    {
+      "at": "13E6D0",
+      "use": "13E64B",
+      "width": 2,
+      "bank": "13",
+      "target": "13E928",
+      "meaning": "Paired action 8."
+    },
+    {
+      "at": "13E92F",
+      "use": "13E92A",
+      "width": 2,
+      "bank": "13",
+      "target": "13E942",
+      "meaning": "Paired substep 2, emission test."
+    }
+  ],
+  "fields": [
+    {
+      "base": "Projectile slot, D",
+      "offset": "+$00",
+      "size": 1,
+      "meaning": "Activity byte. Normal pass updates any nonzero value, restricted pass only negative.",
+      "refs": [
+        "80DC61",
+        "80DC83",
+        "13EA23",
+        "39AA00"
+      ]
+    },
+    {
+      "base": "Projectile slot, D",
+      "offset": "+$01",
+      "size": 1,
+      "meaning": "Even phase byte, cleared on release together with activity.",
+      "refs": [
+        "39A559",
+        "39A5A8",
+        "39A623",
+        "39A64E",
+        "39A6D1",
+        "39A735",
+        "39A95C",
+        "02D935"
+      ]
+    },
+    {
+      "base": "Projectile slot, D",
+      "offset": "+$02",
+      "size": 1,
+      "meaning": "Single or paired step, directly indexing bank $39 words.",
+      "refs": [
+        "39A633",
+        "39A69F",
+        "39A738",
+        "39A7A9",
+        "39A84F"
+      ]
+    },
+    {
+      "base": "Projectile slot, D",
+      "offset": "+$03",
+      "size": 1,
+      "meaning": "Single charge latch or even bounce substep. Nonzero requests cleanup on owner defeat.",
+      "refs": [
+        "39A661",
+        "39A669",
+        "39A7AB",
+        "39A876",
+        "39A8A7",
+        "39A949",
+        "39A94C",
+        "39A95F"
+      ]
+    },
+    {
+      "base": "Projectile slot, D",
+      "offset": "+$04",
+      "size": 1,
+      "meaning": "X fraction. Integration adds the horizontal velocity to +$04..06. Integer-only creation preserves this byte.",
+      "refs": [
+        "02D791",
+        "02D795"
+      ]
+    },
+    {
+      "base": "Projectile slot, D",
+      "offset": "+$05",
+      "size": 2,
+      "meaning": "Integer X. Paired muzzle uses owner X plus or minus 32. Single factory overwrites that offset.",
+      "refs": [
+        "13EA54",
+        "13EA16",
+        "39AA25",
+        "39AA27",
+        "39A88A"
+      ]
+    },
+    {
+      "base": "Projectile slot, D",
+      "offset": "+$07",
+      "size": 1,
+      "meaning": "Y fraction. Integration subtracts vertical velocity from the three-byte coordinate.",
+      "refs": [
+        "02D7A7",
+        "02D7AB"
+      ]
+    },
+    {
+      "base": "Projectile slot, D",
+      "offset": "+$08",
+      "size": 2,
+      "meaning": "Integer Y. Pair starts 38 above the owner. Landing calls temporarily shift it down 9.",
+      "refs": [
+        "13EA5D",
+        "13EA1B",
+        "39A836",
+        "39A849",
+        "39AA2A"
+      ]
+    },
+    {
+      "base": "Projectile slot, D",
+      "offset": "+$0A",
+      "size": 1,
+      "meaning": "ID $23 dispatched within the projectile pool only.",
+      "refs": [
+        "80DCB9",
+        "13EA28",
+        "39AA05"
+      ]
+    },
+    {
+      "base": "Projectile slot, D",
+      "offset": "+$0B",
+      "size": 1,
+      "meaning": "Subtype byte offsets 0 single, 2 droplet, 4 pair, 6 single alias.",
+      "refs": [
+        "13EA0F",
+        "13E9E9",
+        "13E9FA",
+        "39AA19",
+        "39A583",
+        "39A626"
+      ]
+    },
+    {
+      "base": "Projectile slot, D",
+      "offset": "+$0E",
+      "size": 1,
+      "meaning": "Display bit 7 gates restricted resubmission.",
+      "refs": [
+        "80DC8E",
+        "80DCB7"
+      ]
+    },
+    {
+      "base": "Projectile slot, D",
+      "offset": "+$0F",
+      "size": 1,
+      "meaning": "Charge marker sign drives the transition to waiting.",
+      "refs": [
+        "39A665"
+      ]
+    },
+    {
+      "base": "Projectile slot, D",
+      "offset": "+$10",
+      "size": 1,
+      "meaning": "Cache of the starting flags for single and paired orbs.",
+      "refs": [
+        "39A5A4",
+        "39A604"
+      ]
+    },
+    {
+      "base": "Projectile slot, D",
+      "offset": "+$11",
+      "size": 1,
+      "meaning": "Bit 6 sets initial direction. First paired wall forces it on while subsequent reflections toggle it.",
+      "refs": [
+        "13EA32",
+        "39A5C7",
+        "39A680",
+        "39A6DA",
+        "39A7EF",
+        "39A90D"
+      ]
+    },
+    {
+      "base": "Projectile slot, D",
+      "offset": "+$12",
+      "size": 1,
+      "meaning": "Main orbs use display selector 4.",
+      "refs": [
+        "39A5A0",
+        "39A600"
+      ]
+    },
+    {
+      "base": "Projectile slot, D",
+      "offset": "+$16",
+      "size": 1,
+      "meaning": "Owner sequence group plus one. Copied directly for droplets.",
+      "refs": [
+        "13EA3D",
+        "39AA0F"
+      ]
+    },
+    {
+      "base": "Projectile slot, D",
+      "offset": "+$1A",
+      "size": 2,
+      "meaning": "Signed X velocity in subpixels. Droplet and initial pair deceleration use steps of $10.",
+      "refs": [
+        "39A694",
+        "39A6EA",
+        "39A726",
+        "39A72E",
+        "39A7F9",
+        "39A85F",
+        "39A891",
+        "39A8ED"
+      ]
+    },
+    {
+      "base": "Projectile slot, D",
+      "offset": "+$1C",
+      "size": 2,
+      "meaning": "Signed vertical velocity, positive upward.",
+      "refs": [
+        "39A699",
+        "39A6F0",
+        "39A85A",
+        "39A89D",
+        "02D707"
+      ]
+    },
+    {
+      "base": "Projectile slot, D",
+      "offset": "+$1E",
+      "size": 1,
+      "meaning": "Vertical decrement $40 applied before movement on accelerated paths.",
+      "refs": [
+        "39A5E4",
+        "39A7A5",
+        "39A8A3",
+        "02D6FC"
+      ]
+    },
+    {
+      "base": "Projectile slot, D",
+      "offset": "+$1F",
+      "size": 1,
+      "meaning": "Horizontal decrement consumed by the shared accelerated integrator.",
+      "refs": [
+        "02D70A"
+      ]
+    },
+    {
+      "base": "Projectile slot, D",
+      "offset": "+$20",
+      "size": 2,
+      "meaning": "Hitbox offsets $EF50, $EF5A or $EF64. Supplied to terrain with a word load.",
+      "refs": [
+        "39A5AC",
+        "39A5B0",
+        "39A5DC",
+        "39A5E0",
+        "39A60C",
+        "39A610",
+        "04C0FB"
+      ]
+    },
+    {
+      "base": "Projectile slot, D",
+      "offset": "+$22",
+      "size": 2,
+      "meaning": "Previous integer X in the ordinary pass.",
+      "refs": [
+        "80DCAD"
+      ]
+    },
+    {
+      "base": "Projectile slot, D",
+      "offset": "+$24",
+      "size": 2,
+      "meaning": "Previous integer Y in the ordinary pass.",
+      "refs": [
+        "80DCB1"
+      ]
+    },
+    {
+      "base": "Projectile slot, D",
+      "offset": "+$26",
+      "size": 1,
+      "meaning": "Player contact damage 4 for main orbs and 2 for droplets.",
+      "refs": [
+        "39A592",
+        "39A5C1",
+        "39A5F2"
+      ]
+    },
+    {
+      "base": "Projectile slot, D",
+      "offset": "+$27",
+      "size": 1,
+      "meaning": "Initial HP 16 for main orbs and 2 for droplets.",
+      "refs": [
+        "39A596",
+        "39A5C3",
+        "39A5F6"
+      ]
+    },
+    {
+      "base": "Projectile slot, D",
+      "offset": "+$28",
+      "size": 1,
+      "meaning": "Receiver defaults to 3. Main orbs replace it with 2.",
+      "refs": [
+        "02D8FC",
+        "39A59A",
+        "39A5FA"
+      ]
+    },
+    {
+      "base": "Projectile slot, D",
+      "offset": "+$2B",
+      "size": 1,
+      "meaning": "Terrain bits 1 and 2 sides, 4 floor, 8 ceiling. Priority varies by state.",
+      "refs": [
+        "04C10C",
+        "39A6B0",
+        "39A714",
+        "39A7C8",
+        "39A8B2"
+      ]
+    },
+    {
+      "base": "Projectile slot, D",
+      "offset": "+$30",
+      "size": 1,
+      "meaning": "Cleared on initialization. Phase 6 predecrements unless +$33 is negative.",
+      "refs": [
+        "39A59C",
+        "39A5C5",
+        "39A5FC",
+        "39A56E"
+      ]
+    },
+    {
+      "base": "Projectile slot, D",
+      "offset": "+$33",
+      "size": 1,
+      "meaning": "Negative status bypasses phase 6 countdown.",
+      "refs": [
+        "39A56A"
+      ]
+    },
+    {
+      "base": "Projectile slot, D",
+      "offset": "+$35",
+      "size": 1,
+      "meaning": "Six-reset budget for pair index 1. Reused as signed 3 through -1 fragment counter on forced break.",
+      "refs": [
+        "39A608",
+        "39A956",
+        "39A98E",
+        "39A99A",
+        "39A9A7"
+      ]
+    },
+    {
+      "base": "Projectile slot, D",
+      "offset": "+$36",
+      "size": 1,
+      "meaning": "Pair index, split cursor or droplet velocity index depending on subtype.",
+      "refs": [
+        "13E9EC",
+        "13E9FF",
+        "39A5B8",
+        "39A6BA",
+        "39A6F4",
+        "39A851",
+        "39A881",
+        "39A952",
+        "39AA1E",
+        "39AA21"
+      ]
+    },
+    {
+      "base": "Projectile slot, D",
+      "offset": "+$38",
+      "size": 2,
+      "meaning": "Owner D word, supplied to the original projectiles. No equivalent store in the droplet factory.",
+      "refs": [
+        "13EA61"
+      ]
+    },
+    {
+      "base": "Projectile slot, D",
+      "offset": "+$39",
+      "size": 1,
+      "meaning": "Splash flag parameter $3B at the ceiling and $BB on the floor.",
+      "refs": [
+        "39A6CA",
+        "39A83C",
+        "39A936",
+        "39A9CB"
+      ]
+    },
+    {
+      "base": "WRAM",
+      "offset": "+$0000",
+      "size": 2,
+      "meaning": "Signed integer X spray offset 0, 4 or -4.",
+      "refs": [
+        "39A75E",
+        "39A767",
+        "39A770",
+        "39AA5F"
+      ]
+    },
+    {
+      "base": "WRAM",
+      "offset": "+$0002",
+      "size": 2,
+      "meaning": "Signed Y added during spray setup. Its source depends on prior helpers.",
+      "refs": [
+        "39AA68"
+      ]
+    },
+    {
+      "base": "WRAM",
+      "offset": "+$1F26",
+      "size": 1,
+      "meaning": "Nonzero selects restricted processing for the remainder of the loop.",
+      "refs": [
+        "80DC68",
+        "80DC96"
+      ]
+    },
+    {
+      "base": "WRAM",
+      "offset": "+$1F2F",
+      "size": 1,
+      "meaning": "Accepted weapon column read after a nonzero nonnegative weapon result.",
+      "refs": [
+        "39A96D"
+      ]
+    },
+    {
+      "base": "WRAM",
+      "offset": "+$1F54",
+      "size": 1,
+      "meaning": "Mirrored owner phase. Exact 4 requests removal.",
+      "refs": [
+        "13E6AF",
+        "39A61C"
+      ]
+    },
+    {
+      "base": "WRAM",
+      "offset": "+$1F55",
+      "size": 1,
+      "meaning": "Mirrored action. $0A permits single launch.",
+      "refs": [
+        "13E6B4",
+        "39A679"
+      ]
+    },
+    {
+      "base": "WRAM",
+      "offset": "+$1F56",
+      "size": 1,
+      "meaning": "Mirrored substep. 6 independently permits launch.",
+      "refs": [
+        "13E6B9",
+        "39A672"
+      ]
+    },
+    {
+      "base": "ROM, assumed DBR $06",
+      "offset": "+$EF6E",
+      "size": 6,
+      "meaning": "Six signed integer speeds -2, -3, -2, -3, 2, 3 before facing adjustment.",
+      "refs": [
+        "39A5BA"
+      ]
+    },
+    {
+      "base": "ROM, assumed DBR $06",
+      "offset": "+$E18E",
+      "size": 128,
+      "meaning": "Pairs of signed X and Y velocity words, stride 4. The reflected path uses explicit bank $06.",
+      "refs": [
+        "39A691",
+        "39A696",
+        "39A6E6",
+        "39A6EC"
+      ]
+    }
+  ],
+  "blocks": [
+    {
+      "at": "02D6F8",
+      "count": 17,
+      "m": 8,
+      "x": 8,
+      "role": "Accelerated motion",
+      "notes": {
+        "02D701": "Subtract unsigned +$1E from signed vertical velocity using reverse subtraction then negation.",
+        "02D70F": "Do the same for X using +$1F.",
+        "02D717": "Join constant motion after status save."
+      }
+    },
+    {
+      "at": "02D78E",
+      "count": 26,
+      "m": 8,
+      "x": 8,
+      "role": "Fixed-point integration",
+      "notes": {
+        "02D78E": "Save flags on direct entry.",
+        "02D793": "Add X velocity to fractional and low integer bytes.",
+        "02D7A0": "Sign extend into high X using carry.",
+        "02D7A9": "Subtract Y velocity, so positive words move upward.",
+        "02D7BB": "Propagate borrow into high Y.",
+        "02D7C0": "Restore original widths."
+      }
+    },
+    {
+      "at": "02D8DE",
+      "count": 13,
+      "m": 8,
+      "x": 16,
+      "role": "Projectile allocation",
+      "notes": {
+        "02D8E3": "Search for zero header words.",
+        "02D8EA": "Stride $40.",
+        "02D8EE": "Exclusive limit $1518.",
+        "02D8F5": "Exhaustion returns A=1 and Z clear."
+      }
+    },
+    {
+      "at": "02D8F8",
+      "count": 5,
+      "m": 16,
+      "x": 16,
+      "role": "Free record",
+      "notes": {
+        "02D8FC": "Set receiver 3 before returning.",
+        "02D8FF": "Success sets Z with M8 X16."
+      }
+    },
+    {
+      "at": "02D933",
+      "count": 7,
+      "m": 8,
+      "x": 8,
+      "role": "Release projectile",
+      "notes": {
+        "02D935": "Clear the header word and words at +$02, +$0E and +$2C. Fractional positions persist."
+      }
+    },
+    {
+      "at": "02E13F",
+      "count": 10,
+      "m": 8,
+      "x": 8,
+      "role": "Reorient toward player",
+      "notes": {
+        "02E146": "Subtract integer X from the player coordinate.",
+        "02E14A": "BPL includes equality.",
+        "02E14E": "Negative clears facing bit 6."
+      }
+    },
+    {
+      "at": "02E152",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Nonnegative facing difference",
+      "notes": {
+        "02E154": "Set bit 6."
+      }
+    },
+    {
+      "at": "04C0F7",
+      "count": 17,
+      "m": 8,
+      "x": 8,
+      "role": "Terrain resolution",
+      "notes": {
+        "04C0FD": "Zero descriptor skips both probes.",
+        "04C104": "Temporarily direct page zero with object address in X.",
+        "04C10C": "Clear the contact byte preserving +$2C.",
+        "04C10E": "Horizontal probe.",
+        "04C111": "Vertical probe.",
+        "04C114": "Restore D and status."
+      }
+    },
+    {
+      "at": "13E493",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Parent phase",
+      "notes": {
+        "13E495": "Read a word at phase offset in $E498."
+      }
+    },
+    {
+      "at": "13E641",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "Parent combat",
+      "notes": {
+        "13E641": "Shared combat service.",
+        "13E645": "Common timer and state handling.",
+        "13E64B": "Select action using the byte at +$02."
+      }
+    },
+    {
+      "at": "13E6AD",
+      "count": 9,
+      "m": 8,
+      "x": 8,
+      "role": "Mirror owner state",
+      "notes": {
+        "13E6AF": "Expose phase to children.",
+        "13E6B4": "Expose action.",
+        "13E6B9": "Expose substep before submission.",
+        "13E6BC": "Submit parent.",
+        "13E6C0": "Advance owner sequence.",
+        "13E6C4": "Refresh sequence-linked state."
+      }
+    },
+    {
+      "at": "13E8A0",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Single substep",
+      "notes": {
+        "13E8A2": "Substep zero selects the countdown."
+      }
+    },
+    {
+      "at": "13E8AD",
+      "count": 10,
+      "m": 8,
+      "x": 8,
+      "role": "Request a single",
+      "notes": {
+        "13E8AD": "Predecrement the parent timer.",
+        "13E8B7": "Reload 30 before the request.",
+        "13E8B9": "Attempt one projectile.",
+        "13E8BE": "Continue to sequence 6 even on failure."
+      }
+    },
+    {
+      "at": "13E928",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Pair substep",
+      "notes": {
+        "13E92A": "Substep 2 selects the marker test."
+      }
+    },
+    {
+      "at": "13E942",
+      "count": 11,
+      "m": 8,
+      "x": 8,
+      "role": "Request a pair",
+      "notes": {
+        "13E946": "Require marker bit 6.",
+        "13E948": "Attempt two ordered allocations.",
+        "13E94D": "Issue control request $74.",
+        "13E953": "Set eight ticks and advance the parent even if no slot was available."
+      }
+    },
+    {
+      "at": "13E9DC",
+      "count": 15,
+      "m": 8,
+      "x": 8,
+      "role": "Paired factory",
+      "notes": {
+        "13E9DE": "Search the projectile pool.",
+        "13E9E2": "If full do not attempt the second record.",
+        "13E9E4": "Seed the first pair member.",
+        "13E9EC": "Index zero.",
+        "13E9EF": "Search again after publishing the first.",
+        "13E9F3": "Failure leaves the first alive.",
+        "13E9F5": "Seed second member.",
+        "13E9FF": "Index one."
+      }
+    },
+    {
+      "at": "13EA04",
+      "count": 12,
+      "m": 8,
+      "x": 8,
+      "role": "Single factory",
+      "notes": {
+        "13EA06": "Search the same pool.",
+        "13EA0A": "Failure skips every write.",
+        "13EA0C": "Common projectile setup.",
+        "13EA0F": "Subtype zero.",
+        "13EA16": "Replace the common muzzle offset with the parent integer X and Y.",
+        "13EA1E": "All paths restore byte widths."
+      }
+    },
+    {
+      "at": "13EA21",
+      "count": 20,
+      "m": 8,
+      "x": 16,
+      "role": "Common parent setup",
+      "notes": {
+        "13EA23": "Activate the free record.",
+        "13EA28": "Set projectile ID $23.",
+        "13EA32": "Combine parent flags and saved bits before adding 2.",
+        "13EA3D": "Use parent group plus one.",
+        "13EA47": "Facing selects horizontal offset."
+      }
+    },
+    {
+      "at": "13EA4E",
+      "count": 12,
+      "m": 16,
+      "x": 16,
+      "role": "Position and backlink",
+      "notes": {
+        "13EA4E": "Facing clear gives -32, otherwise +32.",
+        "13EA5A": "Set Y to parent Y minus 38.",
+        "13EA61": "Store owner direct page. Integer stores preserve fractional bytes."
+      }
+    },
+    {
+      "at": "39A559",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Primary phase dispatch",
+      "notes": {
+        "39A559": "Phase is already a byte offset.",
+        "39A55B": "Six program-bank words, no local bounds check."
+      }
+    },
+    {
+      "at": "39A56A",
+      "count": 5,
+      "m": 8,
+      "x": 8,
+      "role": "Phase 6 countdown",
+      "notes": {
+        "39A56C": "Negative special status bypasses the decrement.",
+        "39A570": "Nonzero result resumes active processing.",
+        "39A572": "External status transition."
+      }
+    },
+    {
+      "at": "39A576",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Phase 8 resume",
+      "notes": {
+        "39A578": "Restore phase 2 before entering active handling."
+      }
+    },
+    {
+      "at": "39A57C",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Phase $0A and common resume",
+      "notes": {
+        "39A57C": "Run the external status helper.",
+        "39A580": "Jump into the owner gate."
+      }
+    },
+    {
+      "at": "39A583",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Subtype initialization",
+      "notes": {
+        "39A585": "Four words for byte offsets 0, 2, 4 and 6."
+      }
+    },
+    {
+      "at": "39A590",
+      "count": 19,
+      "m": 8,
+      "x": 8,
+      "role": "Single setup",
+      "notes": {
+        "39A592": "Contact 4, HP 16, receiver 2.",
+        "39A59C": "Clear timer.",
+        "39A5A4": "Cache initial flags.",
+        "39A5AC": "Install $EF50 as two bytes.",
+        "39A5B4": "Select sequence 1."
+      }
+    },
+    {
+      "at": "39A5B8",
+      "count": 27,
+      "m": 8,
+      "x": 8,
+      "role": "Droplet setup",
+      "notes": {
+        "39A5BA": "Index a signed byte table at $06EF6E.",
+        "39A5C1": "Both contact and HP are 2. Keep allocator receiver 3.",
+        "39A5CB": "Negate speed only if facing bit $40 is set.",
+        "39A5D4": "Zero fraction and vertical speed, replacing inherited X speed.",
+        "39A5DC": "Install $EF5A.",
+        "39A5E4": "Vertical deceleration $40.",
+        "39A5EC": "Select sequence 0."
+      }
+    },
+    {
+      "at": "39A5F0",
+      "count": 21,
+      "m": 8,
+      "x": 8,
+      "role": "Pair setup",
+      "notes": {
+        "39A5F2": "Contact 4, HP 16, receiver 2.",
+        "39A604": "Save parent-derived flags.",
+        "39A608": "Initialize six cycles for both members.",
+        "39A60C": "Install $EF64.",
+        "39A618": "Select sequence 3."
+      }
+    },
+    {
+      "at": "39A61C",
+      "count": 5,
+      "m": 8,
+      "x": 8,
+      "role": "Owner gate",
+      "notes": {
+        "39A621": "Only owner phase 4 queues removal here.",
+        "39A623": "Copy 4 to phase without clearing +$03. That affects cleanup."
+      }
+    },
+    {
+      "at": "39A626",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Live dispatch",
+      "notes": {
+        "39A628": "Same four subtype offsets as initialization."
+      }
+    },
+    {
+      "at": "39A633",
+      "count": 8,
+      "m": 8,
+      "x": 8,
+      "role": "Single update and combat",
+      "notes": {
+        "39A635": "Update even if it queues retirement.",
+        "39A638": "Weapon pass before player contact and display refresh.",
+        "39A63C": "Negative result forces fragmentation.",
+        "39A63E": "Zero bypasses the column filter.",
+        "39A640": "Check the accepted weapon column.",
+        "39A643": "Carry clear keeps normal processing."
+      }
+    },
+    {
+      "at": "39A647",
+      "count": 5,
+      "m": 8,
+      "x": 8,
+      "role": "Single hit retirement",
+      "notes": {
+        "39A647": "Force the ordinary fragment path.",
+        "39A64A": "Clear +$03 to suppress a second cleanup effect."
+      }
+    },
+    {
+      "at": "39A651",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Single submission",
+      "notes": {
+        "39A651": "Player contact pass.",
+        "39A655": "Update display.",
+        "39A659": "Advance sequence after the marker test."
+      }
+    },
+    {
+      "at": "39A661",
+      "count": 8,
+      "m": 8,
+      "x": 8,
+      "role": "Charge",
+      "notes": {
+        "39A663": "A latched marker enters waiting.",
+        "39A667": "A nonnegative marker keeps charging.",
+        "39A669": "Latch once, without testing the owner on this tick.",
+        "39A66D": "Select sequence 2."
+      }
+    },
+    {
+      "at": "39A672",
+      "count": 11,
+      "m": 8,
+      "x": 8,
+      "role": "Wait for launch",
+      "notes": {
+        "39A677": "Owner substep 6 suffices.",
+        "39A67E": "Otherwise require owner action $0A.",
+        "39A686": "Facing clear selects direction $18."
+      }
+    },
+    {
+      "at": "39A68A",
+      "count": 15,
+      "m": 8,
+      "x": 8,
+      "role": "Launch",
+      "notes": {
+        "39A68A": "Facing set selects direction 8.",
+        "39A68C": "Four-byte stride indexes a velocity pair.",
+        "39A691": "At $06E18E the two offsets give signed X speeds +$0200 or -$0200 and zero Y.",
+        "39A69F": "Select motion step 2.",
+        "39A6A3": "Select sequence 3. Movement begins next dispatch."
+      }
+    },
+    {
+      "at": "39A6A8",
+      "count": 19,
+      "m": 8,
+      "x": 8,
+      "role": "Flight and ceiling split",
+      "notes": {
+        "39A6A8": "Integrate constant velocity.",
+        "39A6AC": "Resolve terrain.",
+        "39A6B2": "No contact returns.",
+        "39A6B6": "Ceiling bit 8 wins over all other flags.",
+        "39A6BA": "Begin at index 2.",
+        "39A6BC": "First droplet request.",
+        "39A6BF": "Second request.",
+        "39A6C2": "Third request.",
+        "39A6C5": "Fourth request.",
+        "39A6CC": "Request a splash after all attempts.",
+        "39A6D1": "Mark phase 4 but still return through combat."
+      }
+    },
+    {
+      "at": "39A6D6",
+      "count": 16,
+      "m": 8,
+      "x": 8,
+      "role": "Other nonzero contact",
+      "notes": {
+        "39A6D8": "Toggle facing.",
+        "39A6E0": "Negative prior X speed uses index $1C, otherwise $64.",
+        "39A6E6": "Signed X becomes +496 or -496 subpixels. Vertical word is +124, subtracted by movement.",
+        "39A6F4": "Start index zero.",
+        "39A6F6": "First droplet attempt.",
+        "39A6F9": "Tail-call the second and keep the parent alive."
+      }
+    },
+    {
+      "at": "39A6FC",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Isolated RTS",
+      "notes": {
+        "39A6FC": "Return byte between the droplet tail jump and the next table target. No entry path established."
+      }
+    },
+    {
+      "at": "39A6FD",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "Droplet update",
+      "notes": {
+        "39A6FD": "Integrate and test floor.",
+        "39A700": "Refresh display even on the retirement tick.",
+        "39A704": "Check player contact without a weapon pass.",
+        "39A708": "Advance sequence."
+      }
+    },
+    {
+      "at": "39A70C",
+      "count": 13,
+      "m": 8,
+      "x": 8,
+      "role": "Droplet flight",
+      "notes": {
+        "39A70C": "Apply acceleration then move.",
+        "39A710": "Check terrain.",
+        "39A718": "Floor bit 4 queues retirement.",
+        "39A71E": "Zero horizontal speed remains zero.",
+        "39A723": "Add 16 subpixels to a negative X speed."
+      }
+    },
+    {
+      "at": "39A72A",
+      "count": 5,
+      "m": 16,
+      "x": 8,
+      "role": "Positive speed",
+      "notes": {
+        "39A72B": "Subtract 16 from a positive X speed. Both signs return with M8."
+      }
+    },
+    {
+      "at": "39A733",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Droplet floor",
+      "notes": {
+        "39A735": "Queue phase 4 before returning to display and contact."
+      }
+    },
+    {
+      "at": "39A738",
+      "count": 8,
+      "m": 8,
+      "x": 8,
+      "role": "Pair update and combat",
+      "notes": {
+        "39A73A": "Three words for start, fall and rebounds.",
+        "39A73D": "Weapon pass after the selected step.",
+        "39A741": "Negative result takes the ordinary fragment path.",
+        "39A743": "Zero allows the touch test.",
+        "39A745": "Apply the same column rules as the single.",
+        "39A748": "Clear carry preserves touch handling."
+      }
+    },
+    {
+      "at": "39A74C",
+      "count": 5,
+      "m": 8,
+      "x": 8,
+      "role": "Pair hit retirement",
+      "notes": {
+        "39A74C": "Force ordinary fragments.",
+        "39A74F": "Clear +$03 and queue removal."
+      }
+    },
+    {
+      "at": "39A756",
+      "count": 17,
+      "m": 8,
+      "x": 8,
+      "role": "Pair contact",
+      "notes": {
+        "39A756": "Test player contact.",
+        "39A75A": "Zero skips the spray.",
+        "39A761": "Center spray.",
+        "39A76A": "Spray at X +4.",
+        "39A773": "Spray at X -4.",
+        "39A77A": "Queue removal.",
+        "39A77E": "Submit on both paths.",
+        "39A782": "Advance again after the fall routine or once on other paths."
+      }
+    },
+    {
+      "at": "39A78C",
+      "count": 20,
+      "m": 8,
+      "x": 8,
+      "role": "Begin paired fall",
+      "notes": {
+        "39A78E": "Signed integer speed -4.",
+        "39A794": "Set bit 6 negates that to +4.",
+        "39A79D": "Clear fractional X velocity and vertical velocity.",
+        "39A7A5": "Set vertical deceleration 64.",
+        "39A7A9": "Enter step 2.",
+        "39A7AF": "Select sequence 2."
+      }
+    },
+    {
+      "at": "39A7B4",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "Fall pass",
+      "notes": {
+        "39A7B4": "Motion and terrain.",
+        "39A7B7": "Refresh visibility before outer combat.",
+        "39A7BB": "Advance here before the second potential advance at $A782."
+      }
+    },
+    {
+      "at": "39A7C0",
+      "count": 15,
+      "m": 8,
+      "x": 8,
+      "role": "Falling contact priority",
+      "notes": {
+        "39A7C0": "Accelerate and move.",
+        "39A7C4": "Check terrain.",
+        "39A7CC": "Floor overrides simultaneous side bits.",
+        "39A7D0": "Either side takes the first reflection path.",
+        "39A7DB": "Negative speed increases by 16 subpixels when clear."
+      }
+    },
+    {
+      "at": "39A7E2",
+      "count": 5,
+      "m": 16,
+      "x": 8,
+      "role": "Positive fall speed",
+      "notes": {
+        "39A7E3": "Decrease positive speed by 16. Zero bypasses both adjustments."
+      }
+    },
+    {
+      "at": "39A7EB",
+      "count": 18,
+      "m": 8,
+      "x": 8,
+      "role": "First side reflection",
+      "notes": {
+        "39A7ED": "Force bit 6 on regardless of its previous value.",
+        "39A7F5": "Negate actual X velocity independently.",
+        "39A7FE": "Center spray.",
+        "39A807": "Right spray.",
+        "39A810": "Left spray."
+      }
+    },
+    {
+      "at": "39A816",
+      "count": 27,
+      "m": 8,
+      "x": 8,
+      "role": "Initial landing",
+      "notes": {
+        "39A81B": "Center spray.",
+        "39A824": "Right spray.",
+        "39A82D": "Left spray.",
+        "39A833": "Temporarily move Y down 9.",
+        "39A83E": "Splash helper subtracts 4, giving net Y +5.",
+        "39A849": "Restore Y.",
+        "39A84F": "Begin rebounds.",
+        "39A853": "Index 1 skips the fixed X launch."
+      }
+    },
+    {
+      "at": "39A855",
+      "count": 16,
+      "m": 8,
+      "x": 8,
+      "role": "First member launch",
+      "notes": {
+        "39A85A": "Upward word $0480.",
+        "39A85F": "Horizontal magnitude $0150.",
+        "39A867": "Facing set keeps the positive value."
+      }
+    },
+    {
+      "at": "39A876",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Rebound dispatch",
+      "notes": {
+        "39A878": "Three substep words selected by +$03."
+      }
+    },
+    {
+      "at": "39A881",
+      "count": 9,
+      "m": 8,
+      "x": 8,
+      "role": "Prepare rebound",
+      "notes": {
+        "39A885": "Zero index reuses existing X velocity. REP does not change Z.",
+        "39A88A": "Compare player integer X against projectile X.",
+        "39A88C": "Negative difference chooses -384. Equality chooses +384 subpixels."
+      }
+    },
+    {
+      "at": "39A895",
+      "count": 10,
+      "m": 16,
+      "x": 8,
+      "role": "Arm rebound",
+      "notes": {
+        "39A895": "Negative direction for member 1.",
+        "39A89D": "Both indices receive upward speed $0480.",
+        "39A8A3": "Reapply vertical deceleration $40.",
+        "39A8A7": "Enter airborne substep 2."
+      }
+    },
+    {
+      "at": "39A8AA",
+      "count": 24,
+      "m": 8,
+      "x": 8,
+      "role": "Airborne tests",
+      "notes": {
+        "39A8AA": "Integrate acceleration and position.",
+        "39A8AE": "Resolve terrain.",
+        "39A8B6": "Floor first.",
+        "39A8BC": "Neither side means return.",
+        "39A8C0": "Member 1 redirects instead of retiring.",
+        "39A8C7": "Center spray.",
+        "39A8D0": "Right spray.",
+        "39A8D9": "Left spray.",
+        "39A8E0": "Member 0 queues retirement on a wall."
+      }
+    },
+    {
+      "at": "39A8E5",
+      "count": 18,
+      "m": 8,
+      "x": 8,
+      "role": "Second member wall",
+      "notes": {
+        "39A8ED": "Negate X speed.",
+        "39A8F2": "Center spray.",
+        "39A8FB": "Right spray.",
+        "39A904": "Left spray.",
+        "39A90B": "Toggle facing only after spray creation."
+      }
+    },
+    {
+      "at": "39A910",
+      "count": 26,
+      "m": 8,
+      "x": 8,
+      "role": "Rebound landing",
+      "notes": {
+        "39A915": "Center spray.",
+        "39A91E": "Right spray.",
+        "39A927": "Left spray.",
+        "39A930": "Apply temporary Y +9.",
+        "39A938": "Request splash at net Y +5.",
+        "39A943": "Restore Y.",
+        "39A949": "Select substep 4 for next update."
+      }
+    },
+    {
+      "at": "39A94C",
+      "count": 9,
+      "m": 8,
+      "x": 8,
+      "role": "Reset rebound",
+      "notes": {
+        "39A94C": "Clear the substep.",
+        "39A94E": "Face player using integer X.",
+        "39A954": "Member 0 skips the budget.",
+        "39A956": "Member 1 decrements on reset after a rebound landing, excluding initial fall.",
+        "39A95C": "The sixth reset queues phase 4."
+      }
+    },
+    {
+      "at": "39A95F",
+      "count": 5,
+      "m": 8,
+      "x": 8,
+      "role": "Removal",
+      "notes": {
+        "39A961": "Zero +$03 skips the cleanup effect.",
+        "39A963": "Request cleanup for a retained substep.",
+        "39A969": "Release through shared projectile cleanup."
+      }
+    },
+    {
+      "at": "39A96D",
+      "count": 13,
+      "m": 8,
+      "x": 8,
+      "role": "Accepted weapon column",
+      "notes": {
+        "39A96D": "Load global column.",
+        "39A972": "Values $0D, $16 and $21 branch to masked flags.",
+        "39A97E": "Values 4 and 5 take the ordinary forced path.",
+        "39A984": "Other columns return carry clear."
+      }
+    },
+    {
+      "at": "39A986",
+      "count": 6,
+      "m": 8,
+      "x": 8,
+      "role": "Ordinary fragmentation",
+      "notes": {
+        "39A988": "Force $2B bits, including hits already returning negative.",
+        "39A98E": "Seed counter 3."
+      }
+    },
+    {
+      "at": "39A992",
+      "count": 5,
+      "m": 8,
+      "x": 8,
+      "role": "Frozen fragmentation",
+      "notes": {
+        "39A994": "Clear $0E bits before the shared loop.",
+        "39A99A": "Use the same seed 3."
+      }
+    },
+    {
+      "at": "39A99C",
+      "count": 8,
+      "m": 8,
+      "x": 8,
+      "role": "Four fragment attempts",
+      "notes": {
+        "39A99E": "Set request scratch byte 2.",
+        "39A9A3": "Try one small effect.",
+        "39A9A9": "Repeat through 3, 2, 1 and 0 regardless of allocation success.",
+        "39A9AB": "Return carry set to retire."
+      }
+    },
+    {
+      "at": "39A9AD",
+      "count": 33,
+      "m": 8,
+      "x": 8,
+      "role": "Splash",
+      "notes": {
+        "39A9B0": "Search the separate small pool with X16.",
+        "39A9B4": "A miss restores status without writing a slot.",
+        "39A9BD": "Set small ID $10.",
+        "39A9CD": "Inherit request flags $3B or $BB.",
+        "39A9E4": "Subtract four from the caller Y.",
+        "39A9EC": "Temporarily switch D to the small record.",
+        "39A9F1": "Start sequence 4.",
+        "39A9F5": "Restore caller D before restoring status."
+      }
+    },
+    {
+      "at": "39A9F7",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Splash return",
+      "notes": {
+        "39A9F7": "Byte widths restored."
+      }
+    },
+    {
+      "at": "39A9F8",
+      "count": 26,
+      "m": 8,
+      "x": 8,
+      "role": "Spawn a droplet",
+      "notes": {
+        "39A9FA": "Query the same eight-slot pool with X16.",
+        "39A9FE": "Failure consumes no index.",
+        "39AA05": "Reuse projectile ID $23.",
+        "39AA14": "Copy facing before assigning subtype 2.",
+        "39AA1E": "Store current speed index.",
+        "39AA21": "Increment only after successful allocation.",
+        "39AA27": "Copy integer position without fractions.",
+        "39AA31": "The initial copied X speed is replaced during child setup.",
+        "39AA34": "Restore M8 X8 even on failure."
+      }
+    },
+    {
+      "at": "39AA37",
+      "count": 3,
+      "m": 16,
+      "x": 8,
+      "role": "Spray",
+      "notes": {
+        "39AA37": "Save M16 X8 caller state.",
+        "39AA3A": "Search small slots, returning M8 X16."
+      }
+    },
+    {
+      "at": "39AA3E",
+      "count": 29,
+      "m": 8,
+      "x": 16,
+      "role": "Spray slot writes",
+      "notes": {
+        "39AA3E": "Failure bypasses the random draw.",
+        "39AA49": "Assign small ID $10.",
+        "39AA4E": "Set parameter $0D.",
+        "39AA5A": "Keep caller bits $70.",
+        "39AA63": "Apply the signed scratch X offset.",
+        "39AA6C": "Add a separate scratch Y word.",
+        "39AA74": "Successful records draw RNG.",
+        "39AA7C": "Low byte plus $0100 gives upward velocity.",
+        "39AA82": "Restore caller status."
+      }
+    },
+    {
+      "at": "39AA83",
+      "count": 1,
+      "m": 16,
+      "x": 8,
+      "role": "Spray return",
+      "notes": {
+        "39AA83": "Return to the wide accumulator sequence."
+      }
+    },
+    {
+      "at": "80DC59",
+      "count": 16,
+      "m": 8,
+      "x": 8,
+      "role": "Ordinary projectile pass",
+      "notes": {
+        "80DC5B": "Start at $1318.",
+        "80DC65": "Dispatch nonzero records.",
+        "80DC6B": "A nonzero selector switches to the restricted pass.",
+        "80DC70": "Add $40 and stop before $1518."
+      }
+    },
+    {
+      "at": "80DC7B",
+      "count": 9,
+      "m": 8,
+      "x": 8,
+      "role": "Restricted pass",
+      "notes": {
+        "80DC87": "Positive activity skips the controller.",
+        "80DC89": "Negative activity calls the second entry without saving X and Y."
+      }
+    },
+    {
+      "at": "80DC8E",
+      "count": 12,
+      "m": 8,
+      "x": 8,
+      "role": "Restricted advance",
+      "notes": {
+        "80DC92": "Resubmit a positive record only when display bit 7 is set.",
+        "80DC99": "Resume the ordinary pass if $1F26 clears."
+      }
+    },
+    {
+      "at": "80DCA9",
+      "count": 12,
+      "m": 8,
+      "x": 8,
+      "role": "Projectile selection",
+      "notes": {
+        "80DCAD": "Save both integer positions on the ordinary path.",
+        "80DCB7": "Clear display bit 7.",
+        "80DCB9": "Double the byte ID.",
+        "80DCBD": "Bank $80 table of two-byte bridge addresses."
+      }
+    },
+    {
+      "at": "80DD20",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "Parent pool",
+      "notes": {
+        "80DD24": "Type 3 actor IDs use the separate $FA2F word table."
+      }
+    },
+    {
+      "at": "80F9E8",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Projectile $23 bridge",
+      "notes": {
+        "80F9E8": "Long call to the bank $39 phase controller.",
+        "80F9EC": "Return to the walker."
+      }
+    },
+    {
+      "at": "80FCBA",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Toxic Seahorse bridge",
+      "notes": {
+        "80FCBA": "Parent ID $57 in bank $13."
+      }
+    }
+  ]
+}

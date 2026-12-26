@@ -1,0 +1,1780 @@
+{
+  "title": "X3 pause slot refresh and character page handoff",
+  "summary": "All four bank $00 callers reach $00CD6E with D=$1ED8 and M8 X8. Three JMPs reuse the return address from $00C5D8. The active JSR returns to $00C6D9 before mapped input processing. PHP and PHD save status and direct page. PLD and PLP restore both, including incoming carry, before RTS. A, X and Y are scratch. No caller uses a scalar result. The four complete little-endian operands resolve within the caller program bank. Bank $80 mirrors this code. No relocated copy is needed. Absolute control tables assume DBR $06 from $008036. Seven $20-byte effect records are backed up and their +$01 latches reset. The service visits at most six. For character 0 the armor mask selects up to three optional records and a mandatory base. Character 2 uses one base. Both then visit $1898 and $18B8. The common $1898 script advances once per call even during opening. The $18B8 setup has no local latch increment. XSharp deliberately disables Zero selection. X3PauseMenuController tests Start first and X3PauseMenuRaster requests the armor mask from its view. The ROM processes the page request before Start and uses $1898 base plus two for switching, then selects the base again. A simultaneous $1010 in ordinary equipment state therefore reaches the slide in this path. A direct call to X3PauseMenuController.Update with cursor zero closes from that state. This comparison excludes host interception.",
+  "sources": [
+    "XSharpShared/Engine/Menus/X3PauseMenuController.cs",
+    "XSharpShared/Engine/Menus/X3PauseMenuRaster.cs",
+    "XSharp/Engine/NativePauseMenu.cs",
+    "XSharp.Tests/X3PauseMenuTests.cs",
+    "docs/parity/pause-menus/source.json",
+    "tools/parity/build_pause_menu_fixtures.py"
+  ],
+  "gaps": [
+    "Static code establishes the queue requests, direct pages and controller order. Frame timing, other writers of $18B9 and any full-queue loss in a running session are unverified. No assumption of valid dispatch for character offsets beyond 0 and 2.",
+    "NativePauseMenu.cs builds ArmorMask with body bit 1 and arms bit 2. The slot logic establishes the numerical mask and order. Assigning individual physical pieces to those slots would require additional evidence."
+  ],
+  "blocks": [
+    {
+      "at": "00CD6E",
+      "count": 5,
+      "role": "Save caller context and select character.",
+      "m": 8,
+      "x": 8,
+      "notes": {
+        "00CD6E": "Preserve all status bits including carry.",
+        "00CD6F": "Save menu D.",
+        "00CD70": "Force byte registers.",
+        "00CD72": "Use the character byte without scaling.",
+        "00CD75": "Two program-bank words indexed by 0 or 2."
+      }
+    },
+    {
+      "at": "00CD7C",
+      "count": 31,
+      "role": "Character 0 slot selection.",
+      "m": 8,
+      "x": 8,
+      "notes": {
+        "00CD7C": "Push first effect slot address.",
+        "00CD7F": "Make it the direct page.",
+        "00CD87": "Bit 3 clear skips $1818.",
+        "00CD89": "Record selector 4.",
+        "00CD8B": "Initialize or submit.",
+        "00CD8E": "Second slot.",
+        "00CD99": "Bit 2 clear skips $1838.",
+        "00CD9B": "Selector 3.",
+        "00CD9D": "Initialize or submit.",
+        "00CDA0": "Third slot.",
+        "00CDAB": "Bit 1 clear skips $1858.",
+        "00CDAD": "Selector 2.",
+        "00CDAF": "Initialize or submit.",
+        "00CDB2": "Always visit $1878.",
+        "00CDB9": "Use bit 0 as selector 0 or 1.",
+        "00CDBD": "Initialize or submit.",
+        "00CDC0": "Join shared slots."
+      }
+    },
+    {
+      "at": "00CDC2",
+      "count": 21,
+      "role": "Character 2 and shared mode check.",
+      "m": 8,
+      "x": 8,
+      "notes": {
+        "00CDC2": "Direct page $1878.",
+        "00CDC8": "Use selector 5.",
+        "00CDCA": "Initialize or submit.",
+        "00CDCD": "Both paths set D to $1898.",
+        "00CDD1": "Read menu +$39 by absolute address.",
+        "00CDD4": "Mode 0 forces base 0.",
+        "00CDD8": "Mode 4 also forces 0.",
+        "00CDDD": "Mode 2 only uses armor bits 0 and 2.",
+        "00CDE1": "Both bits select 12.",
+        "00CDE5": "Bit 0 alone selects 4.",
+        "00CDE9": "Bit 2 alone selects 8.",
+        "00CDED": "Neither selects 0."
+      }
+    },
+    {
+      "at": "00CDEF",
+      "count": 2,
+      "role": "Armor bit 0.",
+      "m": 8,
+      "x": 8,
+      "notes": {
+        "00CDEF": "Base 4."
+      }
+    },
+    {
+      "at": "00CDF3",
+      "count": 2,
+      "role": "Armor bit 2.",
+      "m": 8,
+      "x": 8,
+      "notes": {
+        "00CDF3": "Base 8."
+      }
+    },
+    {
+      "at": "00CDF7",
+      "count": 2,
+      "role": "Both armor bits.",
+      "m": 8,
+      "x": 8,
+      "notes": {
+        "00CDF7": "Base 12."
+      }
+    },
+    {
+      "at": "00CDFB",
+      "count": 2,
+      "role": "Fixed base.",
+      "m": 8,
+      "x": 8,
+      "notes": {
+        "00CDFB": "Zero for modes 0 and 4.",
+        "00CDFD": "Zero-displacement branch enters the store."
+      }
+    },
+    {
+      "at": "00CDFF",
+      "count": 2,
+      "role": "Shared slot.",
+      "m": 8,
+      "x": 8,
+      "notes": {
+        "00CDFF": "Write base each visit, including warm ones.",
+        "00CE01": "Refresh $1898. Normal in-bounds submission returns M8 X8."
+      }
+    },
+    {
+      "at": "00CE04",
+      "count": 19,
+      "role": "Final slot.",
+      "m": 8,
+      "x": 8,
+      "notes": {
+        "00CE04": "Set D to $18B8.",
+        "00CE0A": "Skip setup if +$01 is already nonzero.",
+        "00CE0E": "Flags $20.",
+        "00CE10": "Queue zero.",
+        "00CE12": "Clear attribute byte.",
+        "00CE16": "Select $11.",
+        "00CE1A": "Start script zero. This path never increments +$01.",
+        "00CE23": "Integer X 156.",
+        "00CE28": "Integer Y 47.",
+        "00CE2C": "Submit once."
+      }
+    },
+    {
+      "at": "00CE30",
+      "count": 2,
+      "role": "Restore service context.",
+      "m": 8,
+      "x": 8,
+      "notes": {
+        "00CE30": "Restore D before status so PLD flags cannot escape.",
+        "00CE31": "Restore widths and original N, V, Z and C."
+      }
+    },
+    {
+      "at": "00CE32",
+      "count": 1,
+      "role": "Return with caller widths.",
+      "m": 8,
+      "x": 8,
+      "notes": {
+        "00CE32": "Active call resumes at $00C6D9. Tail callers return to $00C5DB."
+      }
+    },
+    {
+      "at": "00CE33",
+      "count": 21,
+      "role": "Mandatory and optional body slots.",
+      "m": 8,
+      "x": 8,
+      "notes": {
+        "00CE35": "Warm slot skips setup and script selection.",
+        "00CE37": "Clear high coordinate bytes.",
+        "00CE3D": "Integer X 208.",
+        "00CE41": "Integer Y 49.",
+        "00CE43": "Selector 0 through 5.",
+        "00CE45": "One byte per selector at $06:9F59.",
+        "00CE48": "Cache family.",
+        "00CE4C": "Flags $22.",
+        "00CE4E": "Queue zero.",
+        "00CE52": "Attribute $B0.",
+        "00CE54": "Mark initialized.",
+        "00CE58": "Start script $50 once.",
+        "00CE5C": "Submit without an explicit animation step."
+      }
+    },
+    {
+      "at": "00CE61",
+      "count": 31,
+      "role": "Shared character-page slot setup.",
+      "m": 8,
+      "x": 8,
+      "notes": {
+        "00CE63": "Warm path goes straight to update with X8.",
+        "00CE68": "Divide even mode by two.",
+        "00CE6A": "Byte table $06:9F91 indexed 0, 1 or 2.",
+        "00CE6D": "Cache family.",
+        "00CE6F": "Widen A and indexes.",
+        "00CE74": "Keep mode byte as raw word-table offset.",
+        "00CE78": "Read matching word at $06:9F94.",
+        "00CE7C": "Request index $20.",
+        "00CE7F": "Call with M16 X16. PHP and PLP restore widths.",
+        "00CE83": "Only A narrows.",
+        "00CE87": "Flags $24.",
+        "00CE89": "Queue zero.",
+        "00CE8D": "Attribute $80.",
+        "00CE8F": "Clear high coordinate bytes.",
+        "00CE95": "Integer X 68.",
+        "00CE99": "Integer Y 56.",
+        "00CE9B": "Set initialization latch.",
+        "00CE9D": "Use selected base.",
+        "00CE9F": "Start once with M8 X16.",
+        "00CEA3": "Advance on both paths, first entry X16 or warm X8."
+      }
+    },
+    {
+      "at": "00CEA7",
+      "count": 1,
+      "role": "Shared character-page slot submission.",
+      "m": 8,
+      "x": 16,
+      "notes": {
+        "00CEA7": "The script service preserves status. First entry has X16, later visits X8. In bounds $02D661 narrows both."
+      }
+    },
+    {
+      "at": "00CEAB",
+      "count": 1,
+      "role": "Shared slot return.",
+      "m": 8,
+      "x": 8,
+      "notes": {
+        "00CEAB": "Return to $00CE04 after normal submission."
+      }
+    },
+    {
+      "at": "00C5CE",
+      "count": 9,
+      "role": "Pause wrapper. Initial save opcodes accept either width.",
+      "m": 8,
+      "x": 8,
+      "notes": {
+        "00C5CE": "Save outer status.",
+        "00C5CF": "Save outer D.",
+        "00C5D0": "Establish M8 X8 regardless of incoming widths.",
+        "00C5D2": "Push $1ED8.",
+        "00C5D5": "Select menu direct page.",
+        "00C5D6": "Read even phase.",
+        "00C5D8": "Push one return address for the selected phase.",
+        "00C5DB": "Restore outer D.",
+        "00C5DC": "Restore outer status."
+      }
+    },
+    {
+      "at": "00C5DD",
+      "count": 1,
+      "role": "Outer continuation.",
+      "m": 8,
+      "x": 8,
+      "notes": {
+        "00C5DD": "Continue shared work. JMP operand size is independent of restored widths."
+      }
+    },
+    {
+      "at": "00C5E6",
+      "count": 2,
+      "role": "Opening dispatch.",
+      "m": 8,
+      "x": 8,
+      "notes": {
+        "00C5E6": "State offsets 0 and 2.",
+        "00C5E8": "Jump without another return address."
+      }
+    },
+    {
+      "at": "00C5EF",
+      "count": 56,
+      "role": "Opening setup and slot backup.",
+      "m": 8,
+      "x": 8,
+      "notes": {
+        "00C633": "Back up menu work areas.",
+        "00C636": "Save control fields.",
+        "00C65B": "Prime both scratch areas.",
+        "00C65E": "Start alternating updates.",
+        "00C5EF": "Word A and indexes.",
+        "00C5FF": "Reset the two-byte exit field.",
+        "00C604": "Save camera X.",
+        "00C609": "Save camera Y.",
+        "00C60B": "Zero both camera coordinates for menu records.",
+        "00C627": "Restore byte widths.",
+        "00C64B": "Prepare menu including $1F11.",
+        "00C651": "Save selected weapon.",
+        "00C655": "Clear transition gate.",
+        "00C661": "Widen for transfers.",
+        "00C670": "Source $00:1818.",
+        "00C673": "Destination $7F:C840.",
+        "00C676": "Count minus one, 224 bytes.",
+        "00C679": "Preserve seven consecutive records.",
+        "00C67C": "Restore DBR."
+      }
+    },
+    {
+      "at": "00C67D",
+      "count": 17,
+      "role": "First opening tail.",
+      "m": 8,
+      "x": 8,
+      "notes": {
+        "00C67D": "Restore bytes.",
+        "00C682": "Halve character offset for a separate byte table.",
+        "00C688": "Queue setup.",
+        "00C68C": "Clear +$01 at seven $20-byte intervals.",
+        "00C69E": "Last latch is $18D9.",
+        "00C6A3": "Advance opening state to 2.",
+        "00C6A5": "Enter refresh without pushing a return address."
+      }
+    },
+    {
+      "at": "00C6A8",
+      "count": 14,
+      "role": "Second opening tail, ordinary mode.",
+      "m": 8,
+      "x": 8,
+      "notes": {
+        "00C6A8": "Save menu D.",
+        "00C6AC": "Switch to D zero for fade.",
+        "00C6B1": "Fade using X 1 and Y 2.",
+        "00C6B4": "Return to menu D.",
+        "00C6B7": "Enter active phase 2.",
+        "00C6B9": "Reset step.",
+        "00C6BE": "Bit 6 set selects special entry.",
+        "00C6C0": "Ordinary state zero.",
+        "00C6C2": "Refresh and return directly to the wrapper."
+      }
+    },
+    {
+      "at": "00C6C5",
+      "count": 8,
+      "role": "Special opening tail.",
+      "m": 8,
+      "x": 8,
+      "notes": {
+        "00C6C7": "State $10.",
+        "00C6C9": "Inhibit normal close.",
+        "00C6CD": "Set saved step 2.",
+        "00C6D1": "Countdown 60.",
+        "00C6D3": "Refresh using the same stack as the ordinary path."
+      }
+    },
+    {
+      "at": "00C6D6",
+      "count": 27,
+      "role": "Active phase.",
+      "m": 8,
+      "x": 8,
+      "notes": {
+        "00C6D6": "Refresh before reading mapped buttons.",
+        "00C6D9": "Page transition has first opportunity.",
+        "00C6DE": "Transition gate bypasses normal Start.",
+        "00C6E5": "No Start dispatches current state.",
+        "00C6EB": "Valid states 6 and above bypass normal close.",
+        "00C6F1": "Only state 4 requires exit permission.",
+        "00C6F3": "Test exit.",
+        "00C6F6": "A zero result stays open.",
+        "00C6F8": "Mark exit.",
+        "00C6FC": "Request confirmation cue.",
+        "00C707": "Wait with parameter 60.",
+        "00C70A": "Restore menu D.",
+        "00C70D": "Select closing phase 4."
+      }
+    },
+    {
+      "at": "00C710",
+      "count": 2,
+      "role": "Active dispatch.",
+      "m": 8,
+      "x": 8,
+      "notes": {
+        "00C710": "Read menu state after page handling.",
+        "00C712": "Eleven program-bank words at two-byte intervals."
+      }
+    },
+    {
+      "at": "00C72B",
+      "count": 15,
+      "role": "Begin alternate page.",
+      "m": 8,
+      "x": 8,
+      "notes": {
+        "00C72F": "States 6 and up test the other path.",
+        "00C734": "Mapped mask $0010.",
+        "00C736": "Missing bit skips entry.",
+        "00C73A": "Save state.",
+        "00C73E": "Save step alongside it.",
+        "00C740": "Lock Start.",
+        "00C744": "Set state 6.",
+        "00C746": "Reset step.",
+        "00C748": "Return."
+      }
+    },
+    {
+      "at": "00C74A",
+      "count": 10,
+      "role": "Return-page check.",
+      "m": 8,
+      "x": 8,
+      "notes": {
+        "00C74A": "Compare current A with 8. It holds state on the branch from $C72F.",
+        "00C74C": "Other values return.",
+        "00C751": "Mapped mask $0020.",
+        "00C753": "No request returns.",
+        "00C755": "Lock Start.",
+        "00C759": "Select state $0E.",
+        "00C75B": "Clear step."
+      }
+    },
+    {
+      "at": "00CEF4",
+      "count": 15,
+      "role": "Stage exit check.",
+      "m": 8,
+      "x": 8,
+      "notes": {
+        "00CEF7": "Stage zero denies.",
+        "00CEFB": "Unsigned 9 or greater denies.",
+        "00CEFF": "Only stage 5 checks variant.",
+        "00CF06": "Variant 4 denies.",
+        "00CF08": "Map stage to inventory offset.",
+        "00CF0F": "Keep bit 6.",
+        "00CF11": "Clear denies.",
+        "00CF13": "Return A=$40 and Z clear."
+      }
+    },
+    {
+      "at": "00CF14",
+      "count": 4,
+      "role": "Denied exit.",
+      "m": 8,
+      "x": 8,
+      "notes": {
+        "00CF16": "Request denial cue.",
+        "00CF1A": "Set A zero and Z for $00C6F6."
+      }
+    },
+    {
+      "at": "00CBB2",
+      "count": 26,
+      "role": "Determine menu mode during opening.",
+      "m": 8,
+      "x": 8,
+      "notes": {
+        "00CBB7": "Player state $2C blocks.",
+        "00CBBB": "State $76 also blocks.",
+        "00CBC0": "Stage 0 blocks.",
+        "00CBC4": "Stage 9 blocks.",
+        "00CBC8": "Stage 12 blocks.",
+        "00CBCC": "Stage 13 blocks.",
+        "00CBD1": "$1F5D bit 7 blocks.",
+        "00CBD8": "Character bit 1 selects mode 2 after these checks.",
+        "00CBDF": "$1FE1 bit 0 blocks mode 0.",
+        "00CBE4": "$1FB2 bit 6 blocks mode 0.",
+        "00CBE6": "Otherwise set mode 0.",
+        "00CBEB": "Join common setup."
+      }
+    },
+    {
+      "at": "00CBED",
+      "count": 4,
+      "role": "Alternate character allowed.",
+      "m": 8,
+      "x": 8,
+      "notes": {
+        "00CBEF": "Set mode 2.",
+        "00CBF4": "Join common setup."
+      }
+    },
+    {
+      "at": "00CBF6",
+      "count": 4,
+      "role": "Restricted page.",
+      "m": 8,
+      "x": 8,
+      "notes": {
+        "00CBF8": "Mode 4 blocks character confirmation.",
+        "00CBFD": "Continue opening with the selected parameter."
+      }
+    },
+    {
+      "at": "00C996",
+      "count": 21,
+      "role": "Slide to alternate page.",
+      "m": 8,
+      "x": 8,
+      "notes": {
+        "00C998": "Skip one-time setup.",
+        "00C99C": "Prepare current selection.",
+        "00C9A5": "Subtract three pixels.",
+        "00C9AB": "Continue while result is at least minus 115.",
+        "00C9B1": "Set saved step 2.",
+        "00C9B5": "At crossing select page state 8.",
+        "00C9B9": "Unlock normal gate.",
+        "00C9BD": "Clamp to minus 115.",
+        "00C9C0": "Store scroll.",
+        "00C9C3": "Tail with word A."
+      }
+    },
+    {
+      "at": "00C9C6",
+      "count": 18,
+      "role": "Return slide.",
+      "m": 8,
+      "x": 8,
+      "notes": {
+        "00C9C8": "Skip one-time setup.",
+        "00C9CC": "Reset saved step.",
+        "00C9D4": "Add three pixels.",
+        "00C9D7": "While negative keep sliding.",
+        "00C9DB": "Restore state and step with one word write.",
+        "00C9DF": "Apply selection.",
+        "00C9E2": "Unlock Start.",
+        "00C9E9": "Store scroll.",
+        "00C9EC": "Tail with word A."
+      }
+    },
+    {
+      "at": "00C9EF",
+      "count": 28,
+      "role": "Manual character page.",
+      "m": 8,
+      "x": 8,
+      "notes": {
+        "00C9F4": "Require Start.",
+        "00C9F6": "Read $1F11 as menu +$39.",
+        "00C9FA": "Mode 4 rejects switch.",
+        "00C9FE": "Request confirmation cue.",
+        "00CA04": "Set transition bit.",
+        "00CA0E": "Issue character-specific request.",
+        "00CA12": "Increment state by two.",
+        "00CA16": "Clear both input bytes.",
+        "00CA1D": "Select page slot directly.",
+        "00CA21": "Reload base maintained by $00CDFF.",
+        "00CA24": "Add two.",
+        "00CA26": "Select transition script.",
+        "00CA2A": "Restore menu D.",
+        "00CA2B": "Common tail."
+      }
+    },
+    {
+      "at": "00CA2E",
+      "count": 7,
+      "role": "Special automatic route.",
+      "m": 8,
+      "x": 8,
+      "notes": {
+        "00CA2E": "Decrement the 60-tick countdown.",
+        "00CA30": "Until zero skip transition.",
+        "00CA34": "Set transition bit.",
+        "00CA39": "Issue automatic request.",
+        "00CA3D": "Reuse the base plus two path."
+      }
+    },
+    {
+      "at": "00CA3F",
+      "count": 15,
+      "role": "Wait for completion.",
+      "m": 8,
+      "x": 8,
+      "notes": {
+        "00CA5E": "Shared page tail.",
+        "00CA42": "Keep input bytes clear.",
+        "00CA48": "Nonzero delays progress.",
+        "00CA4C": "Reload 60.",
+        "00CA4F": "Set D to $1898.",
+        "00CA53": "Read current base.",
+        "00CA55": "Restore base script without adding two.",
+        "00CA59": "Restore menu D.",
+        "00CA5A": "Advance state by two."
+      }
+    },
+    {
+      "at": "00CA61",
+      "count": 13,
+      "role": "Finish character switch.",
+      "m": 8,
+      "x": 8,
+      "notes": {
+        "00CA7E": "Shared page tail.",
+        "00CA61": "Count down.",
+        "00CA63": "Nonzero waits.",
+        "00CA68": "Toggle bit 1.",
+        "00CA6A": "Store pending choice.",
+        "00CA71": "Set player state $76.",
+        "00CA74": "Reset player step.",
+        "00CA7C": "Enter closing phase."
+      }
+    },
+    {
+      "at": "00CAD1",
+      "count": 11,
+      "role": "Closing entry.",
+      "m": 8,
+      "x": 8,
+      "notes": {
+        "00CAD5": "Start closing work.",
+        "00CADB": "Zero exit marker selects ordinary fade.",
+        "00CAE2": "Stage exit fade with direct page zero.",
+        "00CAE6": "Join camera restore."
+      }
+    },
+    {
+      "at": "00CAE8",
+      "count": 7,
+      "role": "Ordinary close.",
+      "m": 8,
+      "x": 8,
+      "notes": {
+        "00CAEC": "D zero.",
+        "00CAF1": "Call ordinary fade.",
+        "00CAF4": "Restore menu D."
+      }
+    },
+    {
+      "at": "00CAF5",
+      "count": 55,
+      "role": "Restore gameplay camera and slots.",
+      "m": 8,
+      "x": 8,
+      "notes": {
+        "00CB28": "Restore menu context.",
+        "00CB42": "Restore saved work areas.",
+        "00CB45": "Restore control fields.",
+        "00CB64": "Process return state.",
+        "00CAF9": "Restore camera X.",
+        "00CB01": "Restore camera Y.",
+        "00CB39": "Publish exit marker with high bit.",
+        "00CB3C": "Reset phase and state bytes.",
+        "00CB48": "Save data bank.",
+        "00CB49": "Set M16 X16.",
+        "00CB4B": "Source $7F:C840.",
+        "00CB4E": "Destination $00:1818.",
+        "00CB51": "Length minus one.",
+        "00CB54": "Restore all seven records.",
+        "00CB57": "Restore data bank.",
+        "00CB62": "Restore byte widths.",
+        "00CB6E": "Clear special opening bit.",
+        "00CB76": "Call shared continuation with D zero.",
+        "00CB79": "Restore menu D."
+      }
+    },
+    {
+      "at": "02D636",
+      "count": 18,
+      "role": "Check menu position against camera.",
+      "m": 8,
+      "x": 8,
+      "notes": {
+        "02D636": "Widen A. First shared-page call can enter with X16.",
+        "02D645": "If adjusted X is outside 320, reject.",
+        "02D654": "Adjusted Y below 288 accepts.",
+        "02D656": "Out-of-bounds path narrows only A.",
+        "02D658": "Clear submission status."
+      }
+    },
+    {
+      "at": "02D65B",
+      "count": 8,
+      "role": "Accept normal menu position.",
+      "m": 16,
+      "x": 8,
+      "notes": {
+        "02D65B": "Entry has M16. First shared-page call may still have X16.",
+        "02D65F": "Mark $81 before checking queue capacity.",
+        "02D661": "Ensure byte X.",
+        "02D665": "Menu records select zero.",
+        "02D669": "Dispatch by even queue selector."
+      }
+    },
+    {
+      "at": "02D68F",
+      "count": 11,
+      "role": "Queue zero.",
+      "m": 8,
+      "x": 8,
+      "notes": {
+        "02D692": "Capacity 32.",
+        "02D694": "Already full returns with $81 unchanged.",
+        "02D696": "Double count for word slots.",
+        "02D69A": "Read current direct-page address.",
+        "02D69B": "Append address.",
+        "02D6A0": "Increment count."
+      }
+    },
+    {
+      "at": "00CB7B",
+      "count": 9,
+      "role": "Enter mode preparation.",
+      "m": 8,
+      "x": 8,
+      "notes": {
+        "00CB7B": "Preserve data bank and direct page.",
+        "00CB7D": "Save status.",
+        "00CB83": "Use D zero while preparing menu state.",
+        "00CB84": "Narrow A."
+      }
+    },
+    {
+      "at": "00CD6A",
+      "count": 1,
+      "role": "End mode preparation.",
+      "m": 8,
+      "x": 8,
+      "notes": {
+        "00CD6A": "Restore saved status before the direct page."
+      }
+    },
+    {
+      "at": "00CD6B",
+      "count": 3,
+      "role": "Restore context.",
+      "m": 8,
+      "x": 8,
+      "notes": {
+        "00CD6B": "Restore D.",
+        "00CD6C": "Restore DBR before returning to opening code."
+      }
+    }
+  ],
+  "fields": [
+    {
+      "base": "Effect slot",
+      "offset": "+$01",
+      "size": 1,
+      "meaning": "Zero requests setup. Body and shared page set this to 1. The final slot checks it without incrementing.",
+      "refs": [
+        "00CE08",
+        "00CE33",
+        "00CE54",
+        "00CE61",
+        "00CE9B"
+      ]
+    },
+    {
+      "base": "Effect slot",
+      "offset": "+$05",
+      "size": 2,
+      "meaning": "Integer X 208, 68 or 156. Separate low and high writes on the first two paths.",
+      "refs": [
+        "00CE37",
+        "00CE3D",
+        "00CE8F",
+        "00CE95",
+        "00CE23"
+      ]
+    },
+    {
+      "base": "Effect slot",
+      "offset": "+$08",
+      "size": 2,
+      "meaning": "Integer Y 49, 56 or 47.",
+      "refs": [
+        "00CE39",
+        "00CE41",
+        "00CE91",
+        "00CE99",
+        "00CE28"
+      ]
+    },
+    {
+      "base": "Effect slot",
+      "offset": "+$0B",
+      "size": 1,
+      "meaning": "Body table index or character-page script base. The values belong to different slots.",
+      "refs": [
+        "00CD89",
+        "00CD9B",
+        "00CDAD",
+        "00CDBB",
+        "00CDC8",
+        "00CDFF",
+        "00CE43",
+        "00CE9D",
+        "00CA21",
+        "00CA53"
+      ]
+    },
+    {
+      "base": "Effect slot",
+      "offset": "+$11",
+      "size": 1,
+      "meaning": "Flags $22 on body, $24 on page, $20 on final record.",
+      "refs": [
+        "00CE4C",
+        "00CE87",
+        "00CE0E"
+      ]
+    },
+    {
+      "base": "Effect slot",
+      "offset": "+$12",
+      "size": 1,
+      "meaning": "Submission queue selector zero on every initialization.",
+      "refs": [
+        "00CE4E",
+        "00CE89",
+        "00CE10"
+      ]
+    },
+    {
+      "base": "Effect slot",
+      "offset": "+$16",
+      "size": 1,
+      "meaning": "Script family fetched once per body or page initialization. Final record uses $11.",
+      "refs": [
+        "00CE48",
+        "00CE6D",
+        "00CE16"
+      ]
+    },
+    {
+      "base": "Effect slot",
+      "offset": "+$18",
+      "size": 1,
+      "meaning": "Attribute byte $B0, $80 or 0.",
+      "refs": [
+        "00CE52",
+        "00CE8D",
+        "00CE12"
+      ]
+    },
+    {
+      "base": "Low RAM",
+      "offset": "$0A8E",
+      "size": 1,
+      "meaning": "Character selector. 0 takes the X path, 2 the Zero path.",
+      "refs": [
+        "00CD72",
+        "00C67F",
+        "00CBD3",
+        "00CA07"
+      ]
+    },
+    {
+      "base": "Low RAM",
+      "offset": "$1FD1",
+      "size": 1,
+      "meaning": "Low nibble is the armor mask. Bits 3, 2 and 1 gate optional records. Bit 0 selects the base. Bits 0 and 2 combine for mode 2.",
+      "refs": [
+        "00CD82",
+        "00CD94",
+        "00CDA6",
+        "00CDB6",
+        "00CDDA"
+      ]
+    },
+    {
+      "base": "Menu at $1ED8",
+      "offset": "+$39",
+      "size": 1,
+      "meaning": "Absolute $1F11 is the secondary mode 0, 2 or 4. It selects a byte family and a word parameter with different indexing.",
+      "refs": [
+        "00CDD1",
+        "00CE65",
+        "00CE71",
+        "00CBE6",
+        "00CBEF",
+        "00CBF8",
+        "00C9F6"
+      ]
+    },
+    {
+      "base": "Menu at $1ED8",
+      "offset": "+$01",
+      "size": 1,
+      "meaning": "Phase 0 opens, 2 accepts input and 4 closes. This is distinct from the per-effect initialization latch.",
+      "refs": [
+        "00C5D6",
+        "00C6B7",
+        "00C70D",
+        "00CA7C",
+        "00CB3C"
+      ]
+    },
+    {
+      "base": "Menu at $1ED8",
+      "offset": "+$02",
+      "size": 1,
+      "meaning": "Even opening or active state controlling word dispatch.",
+      "refs": [
+        "00C5E6",
+        "00C6A3",
+        "00C6C0",
+        "00C6C7",
+        "00C710",
+        "00C744",
+        "00C759",
+        "00C9B5",
+        "00C9DB",
+        "00CA12",
+        "00CA5A",
+        "00CB3E"
+      ]
+    },
+    {
+      "base": "Menu at $1ED8",
+      "offset": "+$03",
+      "size": 1,
+      "meaning": "Step within a state.",
+      "refs": [
+        "00C6B9",
+        "00C73C",
+        "00C746",
+        "00C75B",
+        "00C9B7",
+        "00C9DB",
+        "00CB40"
+      ]
+    },
+    {
+      "base": "Menu at $1ED8",
+      "offset": "+$05",
+      "size": 2,
+      "meaning": "Saved camera X.",
+      "refs": [
+        "00C604",
+        "00CAF7"
+      ]
+    },
+    {
+      "base": "Menu at $1ED8",
+      "offset": "+$08",
+      "size": 2,
+      "meaning": "Saved camera Y.",
+      "refs": [
+        "00C609",
+        "00CAFF"
+      ]
+    },
+    {
+      "base": "Menu at $1ED8",
+      "offset": "+$27",
+      "size": 1,
+      "meaning": "Stage exit marker incremented only on allowed exit.",
+      "refs": [
+        "00C5FF",
+        "00C6F8",
+        "00CAD9",
+        "00CB35"
+      ]
+    },
+    {
+      "base": "Menu at $1ED8",
+      "offset": "+$34",
+      "size": 1,
+      "meaning": "Nonzero suppresses normal Start handling.",
+      "refs": [
+        "00C655",
+        "00C6C9",
+        "00C6DC",
+        "00C740",
+        "00C755",
+        "00C9B9",
+        "00C9E2"
+      ]
+    },
+    {
+      "base": "Menu at $1ED8",
+      "offset": "+$37",
+      "size": 2,
+      "meaning": "Previous state and step saved for the return slide.",
+      "refs": [
+        "00C73A",
+        "00C73E",
+        "00C6CD",
+        "00C9DB",
+        "00C9B1",
+        "00C9CC"
+      ]
+    },
+    {
+      "base": "Menu at $1ED8",
+      "offset": "+$3D",
+      "size": 1,
+      "meaning": "Special page countdown initialized to 60.",
+      "refs": [
+        "00C6D1",
+        "00CA2E",
+        "00CA4C",
+        "00CA61"
+      ]
+    },
+    {
+      "base": "Low RAM",
+      "offset": "$0A12",
+      "size": 2,
+      "meaning": "Little-endian mapped button edges. $0010 opens page, $0020 returns and $1000 is Start.",
+      "refs": [
+        "00C731",
+        "00C74E",
+        "00C6E0",
+        "00C9EF"
+      ]
+    },
+    {
+      "base": "Low RAM",
+      "offset": "$1F5D",
+      "size": 1,
+      "meaning": "Bit 6 requests the special opening route. Bit 7 selects mode 4.",
+      "refs": [
+        "00C6BB",
+        "00CBCE",
+        "00CB6E"
+      ]
+    },
+    {
+      "base": "Low RAM",
+      "offset": "$1818",
+      "size": 224,
+      "meaning": "Seven $20-byte records saved before resetting the latch at offset 1 of each. $18D8 is outside the six-slot refresh.",
+      "refs": [
+        "00C670",
+        "00C679",
+        "00C68C",
+        "00C68F",
+        "00C692",
+        "00C695",
+        "00C698",
+        "00C69B",
+        "00C69E",
+        "00CB4E",
+        "00CB54"
+      ]
+    },
+    {
+      "base": "WRAM",
+      "offset": "$7FC840",
+      "size": 224,
+      "meaning": "Pause backup of $1818 through $18F7.",
+      "refs": [
+        "00C673",
+        "00C676",
+        "00C679",
+        "00CB4B",
+        "00CB54"
+      ]
+    },
+    {
+      "base": "Low RAM",
+      "offset": "$1FAE",
+      "size": 1,
+      "meaning": "Stage number gates exit and indexes the inventory mapping.",
+      "refs": [
+        "00CEF4",
+        "00CBBD"
+      ]
+    },
+    {
+      "base": "Low RAM",
+      "offset": "$1FAF",
+      "size": 1,
+      "meaning": "Stage 5 variant 4 blocks exit.",
+      "refs": [
+        "00CF01"
+      ]
+    },
+    {
+      "base": "Menu at $1ED8",
+      "offset": "+$0A",
+      "size": 1,
+      "meaning": "Equipment selection, cleared at character switch.",
+      "refs": [
+        "00C651",
+        "00CA6D"
+      ]
+    },
+    {
+      "base": "Low RAM",
+      "offset": "$1FFF",
+      "size": 1,
+      "meaning": "Bit 1 toggled by the final switch countdown. Distinct from live selector $0A8E.",
+      "refs": [
+        "00CA65",
+        "00CA6A"
+      ]
+    },
+    {
+      "base": "Low RAM",
+      "offset": "$09DA",
+      "size": 1,
+      "meaning": "Player state gates the page and later receives $76.",
+      "refs": [
+        "00CBB2",
+        "00CA71"
+      ]
+    },
+    {
+      "base": "Low RAM",
+      "offset": "$00B5",
+      "size": 2,
+      "meaning": "Signed horizontal scroll from 0 to minus 115, three pixels per update.",
+      "refs": [
+        "00C9A1",
+        "00C9C0",
+        "00C9D0",
+        "00C9E9"
+      ]
+    },
+    {
+      "base": "Low RAM",
+      "offset": "$1F5E",
+      "size": 1,
+      "meaning": "Bit 6 set for both manual and automatic transition.",
+      "refs": [
+        "00CA04",
+        "00CA34"
+      ]
+    },
+    {
+      "base": "Low RAM",
+      "offset": "$00E9",
+      "size": 1,
+      "meaning": "Queue-zero count in records. At 32 no additional address is written.",
+      "refs": [
+        "02D68F",
+        "02D6A0"
+      ]
+    },
+    {
+      "base": "Low RAM",
+      "offset": "$0740",
+      "size": 64,
+      "meaning": "Queue of 32 little-endian direct-page addresses indexed by twice the count.",
+      "refs": [
+        "02D69B"
+      ]
+    },
+    {
+      "base": "Effect slot",
+      "offset": "+$0E",
+      "size": 1,
+      "meaning": "Zero when rejected by camera bounds. In bounds sets $81 even when queue zero is full.",
+      "refs": [
+        "02D658",
+        "02D65F"
+      ]
+    },
+    {
+      "base": "Low RAM",
+      "offset": "$1FE1",
+      "size": 1,
+      "meaning": "Bit 0 rejects mode 0 after the character test.",
+      "refs": [
+        "00CBDA",
+        "00CBDD"
+      ]
+    },
+    {
+      "base": "Low RAM",
+      "offset": "$1FB2",
+      "size": 1,
+      "meaning": "Bit 6 rejects mode 0 at the last test.",
+      "refs": [
+        "00CBE1",
+        "00CBE4"
+      ]
+    },
+    {
+      "base": "Low RAM",
+      "offset": "$1FBC,X",
+      "size": 1,
+      "meaning": "Inventory byte at index from the DBR-relative stage table $BCBA. Bit 6 authorizes stage exit.",
+      "refs": [
+        "00CF08",
+        "00CF0C",
+        "00CF0F"
+      ]
+    },
+    {
+      "base": "Low RAM",
+      "offset": "$1E5D",
+      "size": 2,
+      "meaning": "Camera X cleared for the menu and restored on close.",
+      "refs": [
+        "00C601",
+        "00C60B",
+        "00CAF9",
+        "02D63B"
+      ]
+    },
+    {
+      "base": "Low RAM",
+      "offset": "$1E60",
+      "size": 2,
+      "meaning": "Camera Y cleared for the menu and restored on close.",
+      "refs": [
+        "00C606",
+        "00C60E",
+        "00CB01",
+        "02D64A"
+      ]
+    }
+  ],
+  "pointers": [
+    {
+      "at": "00CD78",
+      "width": 2,
+      "bank": "00",
+      "target": "00CD7C",
+      "use": "00CD75",
+      "meaning": "Character 0."
+    },
+    {
+      "at": "00CD7A",
+      "width": 2,
+      "bank": "00",
+      "target": "00CDC2",
+      "use": "00CD75",
+      "meaning": "Character 2."
+    },
+    {
+      "at": "00C5E0",
+      "width": 2,
+      "bank": "00",
+      "target": "00C5E6",
+      "use": "00C5D8",
+      "meaning": "Phase 0 opening."
+    },
+    {
+      "at": "00C5E2",
+      "width": 2,
+      "bank": "00",
+      "target": "00C6D6",
+      "use": "00C5D8",
+      "meaning": "Phase 2 active."
+    },
+    {
+      "at": "00C5E4",
+      "width": 2,
+      "bank": "00",
+      "target": "00CAD1",
+      "use": "00C5D8",
+      "meaning": "Phase 4 closing."
+    },
+    {
+      "at": "00C5EB",
+      "width": 2,
+      "bank": "00",
+      "target": "00C5EF",
+      "use": "00C5E8",
+      "meaning": "Opening state 0."
+    },
+    {
+      "at": "00C5ED",
+      "width": 2,
+      "bank": "00",
+      "target": "00C6A8",
+      "use": "00C5E8",
+      "meaning": "Opening state 2."
+    },
+    {
+      "at": "00C6A6",
+      "width": 2,
+      "bank": "00",
+      "target": "00CD6E",
+      "use": "00C6A5",
+      "meaning": "First opening tail."
+    },
+    {
+      "at": "00C6C3",
+      "width": 2,
+      "bank": "00",
+      "target": "00CD6E",
+      "use": "00C6C2",
+      "meaning": "Normal activation tail."
+    },
+    {
+      "at": "00C6D4",
+      "width": 2,
+      "bank": "00",
+      "target": "00CD6E",
+      "use": "00C6D3",
+      "meaning": "Special activation tail."
+    },
+    {
+      "at": "00C6D7",
+      "width": 2,
+      "bank": "00",
+      "target": "00CD6E",
+      "use": "00C6D6",
+      "meaning": "Active refresh returns to $00C6D9."
+    },
+    {
+      "at": "00C715",
+      "width": 2,
+      "bank": "00",
+      "target": "00C75E",
+      "use": "00C712",
+      "meaning": "State 0 equipment."
+    },
+    {
+      "at": "00C717",
+      "width": 2,
+      "bank": "00",
+      "target": "00C830",
+      "use": "00C712",
+      "meaning": "State 2 tank."
+    },
+    {
+      "at": "00C719",
+      "width": 2,
+      "bank": "00",
+      "target": "00C93F",
+      "use": "00C712",
+      "meaning": "State 4 exit."
+    },
+    {
+      "at": "00C71B",
+      "width": 2,
+      "bank": "00",
+      "target": "00C996",
+      "use": "00C712",
+      "meaning": "State 6 slide out."
+    },
+    {
+      "at": "00C71D",
+      "width": 2,
+      "bank": "00",
+      "target": "00C9EF",
+      "use": "00C712",
+      "meaning": "State 8 page input."
+    },
+    {
+      "at": "00C71F",
+      "width": 2,
+      "bank": "00",
+      "target": "00CA3F",
+      "use": "00C712",
+      "meaning": "State $0A wait."
+    },
+    {
+      "at": "00C721",
+      "width": 2,
+      "bank": "00",
+      "target": "00CA61",
+      "use": "00C712",
+      "meaning": "State $0C countdown."
+    },
+    {
+      "at": "00C723",
+      "width": 2,
+      "bank": "00",
+      "target": "00C9C6",
+      "use": "00C712",
+      "meaning": "State $0E slide back."
+    },
+    {
+      "at": "00C725",
+      "width": 2,
+      "bank": "00",
+      "target": "00CA2E",
+      "use": "00C712",
+      "meaning": "State $10 automatic start."
+    },
+    {
+      "at": "00C727",
+      "width": 2,
+      "bank": "00",
+      "target": "00CA3F",
+      "use": "00C712",
+      "meaning": "State $12 shares the wait."
+    },
+    {
+      "at": "00C729",
+      "width": 2,
+      "bank": "00",
+      "target": "00CA61",
+      "use": "00C712",
+      "meaning": "State $14 shares the countdown."
+    },
+    {
+      "at": "02D66C",
+      "width": 2,
+      "bank": "02",
+      "target": "02D68F",
+      "use": "02D669",
+      "meaning": "Selector zero used by all newly initialized menu records."
+    },
+    {
+      "at": "00CD8C",
+      "width": 2,
+      "bank": "00",
+      "target": "00CE33",
+      "use": "00CD8B",
+      "meaning": "Initialize or submit."
+    },
+    {
+      "at": "00CD9E",
+      "width": 2,
+      "bank": "00",
+      "target": "00CE33",
+      "use": "00CD9D",
+      "meaning": "Initialize or submit."
+    },
+    {
+      "at": "00CDB0",
+      "width": 2,
+      "bank": "00",
+      "target": "00CE33",
+      "use": "00CDAF",
+      "meaning": "Initialize or submit."
+    },
+    {
+      "at": "00CDBE",
+      "width": 2,
+      "bank": "00",
+      "target": "00CE33",
+      "use": "00CDBD",
+      "meaning": "Initialize or submit."
+    },
+    {
+      "at": "00CDCB",
+      "width": 2,
+      "bank": "00",
+      "target": "00CE33",
+      "use": "00CDCA",
+      "meaning": "Initialize or submit."
+    },
+    {
+      "at": "00CE02",
+      "width": 2,
+      "bank": "00",
+      "target": "00CE61",
+      "use": "00CE01",
+      "meaning": "Refresh $1898. Normal in-bounds submission returns M8 X8."
+    },
+    {
+      "at": "00CE1B",
+      "width": 3,
+      "bank": "04",
+      "target": "04B967",
+      "use": "00CE1A",
+      "meaning": "Start script zero. This path never increments +$01."
+    },
+    {
+      "at": "00CE2D",
+      "width": 3,
+      "bank": "02",
+      "target": "02D636",
+      "use": "00CE2C",
+      "meaning": "Submit once."
+    },
+    {
+      "at": "00CE59",
+      "width": 3,
+      "bank": "04",
+      "target": "04B967",
+      "use": "00CE58",
+      "meaning": "Start script $50 once."
+    },
+    {
+      "at": "00CE5D",
+      "width": 3,
+      "bank": "02",
+      "target": "02D636",
+      "use": "00CE5C",
+      "meaning": "Submit without an explicit animation step."
+    },
+    {
+      "at": "00CE80",
+      "width": 3,
+      "bank": "01",
+      "target": "01804A",
+      "use": "00CE7F",
+      "meaning": "Call with M16 X16. PHP and PLP restore widths."
+    },
+    {
+      "at": "00CEA0",
+      "width": 3,
+      "bank": "04",
+      "target": "04B967",
+      "use": "00CE9F",
+      "meaning": "Start once with M8 X16."
+    },
+    {
+      "at": "00CEA4",
+      "width": 3,
+      "bank": "04",
+      "target": "04B94A",
+      "use": "00CEA3",
+      "meaning": "Advance on both paths, first entry X16 or warm X8."
+    },
+    {
+      "at": "00CEA8",
+      "width": 3,
+      "bank": "02",
+      "target": "02D636",
+      "use": "00CEA7",
+      "meaning": "The script service preserves status. First entry has X16, later visits X8. In bounds $02D661 narrows both."
+    },
+    {
+      "at": "00C5DE",
+      "width": 2,
+      "bank": "00",
+      "target": "00DD59",
+      "use": "00C5DD",
+      "meaning": "Continue shared work. JMP operand size is independent of restored widths."
+    },
+    {
+      "at": "00C634",
+      "width": 2,
+      "bank": "00",
+      "target": "00CF92",
+      "use": "00C633",
+      "meaning": "Back up menu work areas."
+    },
+    {
+      "at": "00C637",
+      "width": 2,
+      "bank": "00",
+      "target": "00CFEA",
+      "use": "00C636",
+      "meaning": "Save control fields."
+    },
+    {
+      "at": "00C64C",
+      "width": 2,
+      "bank": "00",
+      "target": "00CB7B",
+      "use": "00C64B",
+      "meaning": "Prepare menu including $1F11."
+    },
+    {
+      "at": "00C65C",
+      "width": 2,
+      "bank": "00",
+      "target": "00CF1D",
+      "use": "00C65B",
+      "meaning": "Prime both scratch areas."
+    },
+    {
+      "at": "00C65F",
+      "width": 2,
+      "bank": "00",
+      "target": "00CF2E",
+      "use": "00C65E",
+      "meaning": "Start alternating updates."
+    },
+    {
+      "at": "00C689",
+      "width": 3,
+      "bank": "00",
+      "target": "00872F",
+      "use": "00C688",
+      "meaning": "Queue setup."
+    },
+    {
+      "at": "00C6B2",
+      "width": 2,
+      "bank": "00",
+      "target": "008625",
+      "use": "00C6B1",
+      "meaning": "Fade using X 1 and Y 2."
+    },
+    {
+      "at": "00C6DA",
+      "width": 2,
+      "bank": "00",
+      "target": "00C72B",
+      "use": "00C6D9",
+      "meaning": "Page transition has first opportunity."
+    },
+    {
+      "at": "00C6F4",
+      "width": 2,
+      "bank": "00",
+      "target": "00CEF4",
+      "use": "00C6F3",
+      "meaning": "Test exit."
+    },
+    {
+      "at": "00C6FD",
+      "width": 3,
+      "bank": "01",
+      "target": "01802B",
+      "use": "00C6FC",
+      "meaning": "Request confirmation cue."
+    },
+    {
+      "at": "00C708",
+      "width": 2,
+      "bank": "00",
+      "target": "00816E",
+      "use": "00C707",
+      "meaning": "Wait with parameter 60."
+    },
+    {
+      "at": "00CF17",
+      "width": 3,
+      "bank": "01",
+      "target": "01802B",
+      "use": "00CF16",
+      "meaning": "Request denial cue."
+    },
+    {
+      "at": "00CBFE",
+      "width": 2,
+      "bank": "00",
+      "target": "00B47A",
+      "use": "00CBFD",
+      "meaning": "Continue opening with the selected parameter."
+    },
+    {
+      "at": "00C99D",
+      "width": 2,
+      "bank": "00",
+      "target": "00CAA9",
+      "use": "00C99C",
+      "meaning": "Prepare current selection."
+    },
+    {
+      "at": "00C9C4",
+      "width": 2,
+      "bank": "00",
+      "target": "00CF2E",
+      "use": "00C9C3",
+      "meaning": "Tail with word A."
+    },
+    {
+      "at": "00C9E0",
+      "width": 2,
+      "bank": "00",
+      "target": "00CA81",
+      "use": "00C9DF",
+      "meaning": "Apply selection."
+    },
+    {
+      "at": "00C9ED",
+      "width": 2,
+      "bank": "00",
+      "target": "00CF2E",
+      "use": "00C9EC",
+      "meaning": "Tail with word A."
+    },
+    {
+      "at": "00C9FF",
+      "width": 3,
+      "bank": "01",
+      "target": "01802B",
+      "use": "00C9FE",
+      "meaning": "Request confirmation cue."
+    },
+    {
+      "at": "00CA0F",
+      "width": 3,
+      "bank": "00",
+      "target": "00E97B",
+      "use": "00CA0E",
+      "meaning": "Issue character-specific request."
+    },
+    {
+      "at": "00CA27",
+      "width": 3,
+      "bank": "04",
+      "target": "04B967",
+      "use": "00CA26",
+      "meaning": "Select transition script."
+    },
+    {
+      "at": "00CA2C",
+      "width": 2,
+      "bank": "00",
+      "target": "00CF2E",
+      "use": "00CA2B",
+      "meaning": "Common tail."
+    },
+    {
+      "at": "00CA3A",
+      "width": 3,
+      "bank": "00",
+      "target": "00E97B",
+      "use": "00CA39",
+      "meaning": "Issue automatic request."
+    },
+    {
+      "at": "00CA56",
+      "width": 3,
+      "bank": "04",
+      "target": "04B967",
+      "use": "00CA55",
+      "meaning": "Restore base script without adding two."
+    },
+    {
+      "at": "00CA5F",
+      "width": 2,
+      "bank": "00",
+      "target": "00CF2E",
+      "use": "00CA5E",
+      "meaning": "Shared page tail."
+    },
+    {
+      "at": "00CA7F",
+      "width": 2,
+      "bank": "00",
+      "target": "00CF2E",
+      "use": "00CA7E",
+      "meaning": "Shared page tail."
+    },
+    {
+      "at": "00CAD6",
+      "width": 3,
+      "bank": "00",
+      "target": "00856D",
+      "use": "00CAD5",
+      "meaning": "Start closing work."
+    },
+    {
+      "at": "00CAE3",
+      "width": 2,
+      "bank": "00",
+      "target": "008641",
+      "use": "00CAE2",
+      "meaning": "Stage exit fade with direct page zero."
+    },
+    {
+      "at": "00CAF2",
+      "width": 2,
+      "bank": "00",
+      "target": "008647",
+      "use": "00CAF1",
+      "meaning": "Call ordinary fade."
+    },
+    {
+      "at": "00CB29",
+      "width": 2,
+      "bank": "00",
+      "target": "00CC88",
+      "use": "00CB28",
+      "meaning": "Restore menu context."
+    },
+    {
+      "at": "00CB43",
+      "width": 2,
+      "bank": "00",
+      "target": "00CFCB",
+      "use": "00CB42",
+      "meaning": "Restore saved work areas."
+    },
+    {
+      "at": "00CB46",
+      "width": 2,
+      "bank": "00",
+      "target": "00D0A5",
+      "use": "00CB45",
+      "meaning": "Restore control fields."
+    },
+    {
+      "at": "00CB65",
+      "width": 2,
+      "bank": "00",
+      "target": "00D632",
+      "use": "00CB64",
+      "meaning": "Process return state."
+    },
+    {
+      "at": "00CB77",
+      "width": 2,
+      "bank": "00",
+      "target": "00DD59",
+      "use": "00CB76",
+      "meaning": "Call shared continuation with D zero."
+    }
+  ],
+  "id": "x3-shared-00cd6e",
+  "game": "X3"
+}

@@ -1,0 +1,1520 @@
+{
+  "id": "x1-pool-f6a5-08",
+  "game": "X1",
+  "title": "Normal Chameleon Sting launch, three-way split and projectile retirement",
+  "summary": "X1 USA 1.0. Selector $08 in the $80:F6A5 weapon pool has no direct stage family. Player admission computes this selector for the normal Chameleon Sting. The stationary parent then creates up to three records of the same selector with subtypes 3, 2 and 1. The creator stops at the first allocation failure. Each child takes one update to initialize and another to install its velocity before moving. Carry the physical slot order, preserved fractions and deferred release into XSharp or HunterBaseStudio comparisons. For an uninterrupted parent, tick 20 of the active action splits, tick 22 marks retirement and the next lifecycle visit clears the slot. The initialization visit precedes these ticks.",
+  "sources": [
+    "EnemyExtractor/PlayerWeaponExtractor.ChameleonSting.cs",
+    "XSharp/Engine/Players/X1ChameleonStingControl.cs",
+    "XSharp/Engine/Players/X1ChameleonStingData.g.cs",
+    "XSharp/Engine/Entities/Weapons/X1ChameleonStingWeapon.cs",
+    "docs/parity/x1-charge-admission-source.json",
+    "docs/parity/x1-basic-buster.md"
+  ],
+  "blocks": [
+    {
+      "at": "80801B",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Establish the ordinary data bank.",
+      "notes": {
+        "80801E": "PLB sets DBR to $86 for absolute ROM parameter reads. Indexed subroutine and jump words come from the current program bank."
+      }
+    },
+    {
+      "at": "80D22C",
+      "count": 6,
+      "m": 8,
+      "x": 8,
+      "role": "Select the weapon pass immediately after the player update.",
+      "notes": {
+        "80D22C": "Player processing precedes the weapon scan. A new parent may be initialized during the same outer update.",
+        "80D236": "Zero selects the ordinary path.",
+        "80D238": "Nonzero selects the restricted path."
+      }
+    },
+    {
+      "at": "80D23D",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Call the ordinary weapon pass.",
+      "notes": {
+        "80D23D": "Start with the lowest address."
+      }
+    },
+    {
+      "at": "81812E",
+      "count": 6,
+      "m": 8,
+      "x": 8,
+      "role": "Install the player direct page.",
+      "notes": {
+        "818130": "Set short accumulator and index registers.",
+        "818135": "D becomes $0BA8. Player +$35 and absolute $0BDD refer to the same counter."
+      }
+    },
+    {
+      "at": "80D3F3",
+      "count": 14,
+      "m": 8,
+      "x": 8,
+      "role": "Scan eight weapon records.",
+      "notes": {
+        "80D3F8": "Set D to the current slot and force M8 and X8.",
+        "80D3FD": "Zero skips the visit.",
+        "80D3FF": "Dispatch other records immediately. New children at higher addresses can run in this pass. A lower slot already visited must wait.",
+        "80D405": "Advance by $40 from $1228 to the exclusive end $1428."
+      }
+    },
+    {
+      "at": "80D410",
+      "count": 9,
+      "m": 8,
+      "x": 8,
+      "role": "Apply the restricted weapon pass.",
+      "notes": {
+        "80D41A": "Zero skips all work for this record.",
+        "80D41C": "Positive flags bypass the handler.",
+        "80D41E": "A negative live byte joins after the normal position snapshot.",
+        "80D421": "Rejoin the loop stride."
+      }
+    },
+    {
+      "at": "80D423",
+      "count": 10,
+      "m": 8,
+      "x": 8,
+      "role": "Recheck visibility without a weapon update.",
+      "notes": {
+        "80D425": "Positive live slots only run the camera helper when +$0E bit 7 was set.",
+        "80D434": "Repeat the same $40 stride under $1428."
+      }
+    },
+    {
+      "at": "80D439",
+      "count": 12,
+      "m": 8,
+      "x": 8,
+      "role": "Snapshot the normal position and select the bridge.",
+      "notes": {
+        "80D43D": "Preserve integer X in +$22.",
+        "80D441": "Preserve integer Y in +$24.",
+        "80D443": "Restricted dispatch also joins here with M8.",
+        "80D447": "Clear bit 7 of +$0E.",
+        "80D449": "Read local weapon selector and double it with an eight-bit shift.",
+        "80D44D": "Program-bank table $80:F6A5 + $10 gives word $F709."
+      }
+    },
+    {
+      "at": "80F709",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Bridge the weapon call to bank $83.",
+      "notes": {
+        "80F709": "Operand $83:91D2 occupies all three bytes. RTL returns to the following RTS.",
+        "80F70D": "Return to the scanner that called the dispatcher."
+      }
+    },
+    {
+      "at": "8391D2",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Select the lifecycle without doubling the offset.",
+      "notes": {
+        "8391D2": "Read the even state byte.",
+        "8391D4": "JSR uses the six program-bank words at $83:91D8. Each local branch returns to RTL."
+      }
+    },
+    {
+      "at": "8193A8",
+      "count": 12,
+      "m": 8,
+      "x": 8,
+      "role": "Admit a shot from the pose-dependent route.",
+      "notes": {
+        "8193A8": "Save the caller pose base in absolute scratch.",
+        "8193AF": "Reject when the ownership count reaches the per-player cap.",
+        "8193B4": "Reject if another firing request has latched this update.",
+        "8193BA": "The special case for player +$33=$08 does not apply to normal Sting, which uses +$33=$04.",
+        "8193C0": "Search the weapon pool. Return X16."
+      }
+    },
+    {
+      "at": "8193C4",
+      "count": 47,
+      "m": 8,
+      "x": 16,
+      "role": "Claim the parent and set its pose-dependent origin index.",
+      "notes": {
+        "819410": "Preserve the candidate index while updating the player sequence.",
+        "819426": "Restore X8 and clear the player request on all exits.",
+        "8193C4": "No slot goes to a common request reset.",
+        "8193C9": "A zero result from admission also skips activation.",
+        "8193CC": "Latch selector plus one in $1F0D.",
+        "8193CF": "The helper preserves the candidate X across a temporary X8 section.",
+        "8193D4": "If bit 6 was set, clear it and issue the extra command.",
+        "8193E4": "Nonzero +$3D suppresses the claim after the energy and latch path.",
+        "8193E6": "Increment player +$35, then the leading byte of the free slot.",
+        "8193EB": "Set subtype zero for the parent.",
+        "8193EE": "The extra base-weapon allocation is skipped for nonzero player +$33.",
+        "8193F7": "$86:BB1F + 9 is 1, so selector $08 proceeds.",
+        "81941E": "Set +$3C to twice the sum of the low status nibble and the pose base."
+      }
+    },
+    {
+      "at": "81942B",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Save the direct pose base on the second route.",
+      "notes": {
+        "81942B": "This route stores the supplied offset without adding the status nibble."
+      }
+    },
+    {
+      "at": "81943D",
+      "count": 11,
+      "m": 8,
+      "x": 8,
+      "role": "Apply the same ownership and latch gates.",
+      "notes": {
+        "819441": "At or above the cap, reject.",
+        "819446": "Reject a nonzero update latch.",
+        "819452": "Find the first free weapon slot, widening X.",
+        "81944C": "Player selector $04 bypasses the $08-specific check."
+      }
+    },
+    {
+      "at": "819456",
+      "count": 34,
+      "m": 8,
+      "x": 16,
+      "role": "Claim the second route and use a direct origin index.",
+      "notes": {
+        "819456": "Skip writes on exhaustion.",
+        "819474": "A nonzero player +$3D skips the claim.",
+        "819476": "Increment ownership for this parent.",
+        "819496": "Set +$3C to twice the saved pose base.",
+        "81945B": "Reject zero admission.",
+        "81945E": "Store selector plus one.",
+        "81947B": "Clear subtype.",
+        "81948A": "The selector-plus-one gate is nonzero for $08.",
+        "8194A0": "Restore short indices and clear the request."
+      }
+    },
+    {
+      "at": "8194A5",
+      "count": 8,
+      "m": 8,
+      "x": 16,
+      "role": "Decide whether charged ownership blocks the request.",
+      "notes": {
+        "8194A7": "Requests zero and one take the admission path regardless of charged ownership.",
+        "8194AF": "Other requests require +$7D to be zero.",
+        "8194B1": "Return zero for rejection."
+      }
+    },
+    {
+      "at": "8194B4",
+      "count": 58,
+      "m": 8,
+      "x": 16,
+      "role": "Resolve selector $08 from player selection $04 and normal charge mode.",
+      "notes": {
+        "819518": "Return to M8 before reading the player selection.",
+        "819524": "Compute (selection >> 1) + 6 + surcharge index. With selection 4 this gives $08 normally and $11 for charged.",
+        "819532": "TYX restores the nonzero slot address and sets Z clear on success.",
+        "819533": "Restore M8 on either exit. X stays wide.",
+        "8194B4": "Save the weapon slot in Y.",
+        "8194BC": "Write a preliminary selector. The special-weapon path replaces this value.",
+        "8194CE": "Selection zero uses the base-weapon result.",
+        "8194D4": "Load a word index from +$33 with X16. For Sting it must be $0004.",
+        "8194D9": "Test the six high energy bits. A fractional remainder below $0100 fails and Z survives the exit SEP.",
+        "8194E2": "For $0004, subtract $0080 from $86:BA96. Clamp below zero and set bits $C000 on writeback.",
+        "8194FB": "Only request $04 incurs the additional cost at $86:BAA8 and adds nine to the selector.",
+        "81952C": "Write the final selector into the candidate slot before the caller claims it."
+      }
+    },
+    {
+      "at": "819FFA",
+      "count": 4,
+      "m": 8,
+      "x": 16,
+      "role": "Preserve the caller slot while selecting a command.",
+      "notes": {
+        "819FFA": "Save X16 before shortening indices.",
+        "819FFF": "A nonzero selection goes directly to the special-weapon branch."
+      }
+    },
+    {
+      "at": "81A013",
+      "count": 14,
+      "m": 8,
+      "x": 8,
+      "role": "Restore the slot after the command branch.",
+      "notes": {
+        "81A019": "Request $04 increments the command index.",
+        "81A023": "Negative skips the command.",
+        "81A029": "Restore X16 before PLX."
+      }
+    },
+    {
+      "at": "819D3D",
+      "count": 2,
+      "m": 8,
+      "x": 16,
+      "role": "Skip a base-weapon-only secondary allocation.",
+      "notes": {
+        "819D3F": "Nonzero selection returns through $81:9D58 without changing the candidate."
+      }
+    },
+    {
+      "at": "819D58",
+      "count": 1,
+      "m": 8,
+      "x": 16,
+      "role": "Return with the slot preserved.",
+      "notes": {
+        "819D58": "The Sting path bypasses the secondary allocation."
+      }
+    },
+    {
+      "at": "82833E",
+      "count": 13,
+      "m": 8,
+      "x": 8,
+      "role": "Find the first free weapon record.",
+      "notes": {
+        "828346": "Require a zero leading word, including lifecycle.",
+        "828351": "Exhaustion leaves X=$1428, A=1, M8 and Z clear.",
+        "82833E": "REP #$30 accepts the player X8 or the split loop X16.",
+        "82834A": "Advance by $40 in [$1228,$1428). Y survives this search."
+      }
+    },
+    {
+      "at": "82833B",
+      "count": 2,
+      "m": 16,
+      "x": 16,
+      "role": "Signal a free slot.",
+      "notes": {
+        "82833B": "SEP #$22 forces M8 and sets Z with X16 pointing at the slot."
+      }
+    },
+    {
+      "at": "80D21A",
+      "count": 2,
+      "m": 16,
+      "x": 8,
+      "role": "Reset the firing latch before player logic.",
+      "notes": {
+        "80D21C": "Clear $1F0D once for this outer update."
+      }
+    },
+    {
+      "at": "818425",
+      "count": 7,
+      "m": 8,
+      "x": 8,
+      "role": "Example caller using a status-adjusted origin.",
+      "notes": {
+        "818427": "A nonzero request reaches the shot helper. Otherwise require bit 6 of +$3B.",
+        "81842F": "Pass 9 as the pose base."
+      }
+    },
+    {
+      "at": "818327",
+      "count": 9,
+      "m": 8,
+      "x": 8,
+      "role": "Example caller using a direct pose offset.",
+      "notes": {
+        "818336": "A carries the player +$73 pose offset.",
+        "81832F": "If no request and bit 6 clear, skip firing."
+      }
+    },
+    {
+      "at": "8391E4",
+      "count": 19,
+      "m": 8,
+      "x": 8,
+      "role": "Initialize either the parent or a ray.",
+      "notes": {
+        "839201": "Subtype zero leaves the cleared action at zero.",
+        "839205": "Rays select action 2.",
+        "839209": "Use sequence directory $0F. No action runs on this visit.",
+        "8391E6": "Select lifecycle 2.",
+        "8391EA": "Set +$30=2 to suppress contact until action setup.",
+        "8391EC": "Select camera list zero.",
+        "8391F0": "A nonzero subtype keeps its creator-supplied coordinates and attributes.",
+        "8391F9": "Parent preserves player +$11 bits $70 and sets low bits $06.",
+        "8391FB": "The same-bank JSL retains the full three-byte operand. Compute a gun position from the player pose."
+      }
+    },
+    {
+      "at": "839518",
+      "count": 24,
+      "m": 8,
+      "x": 8,
+      "role": "Place the parent at the gun using the precomputed byte offset.",
+      "notes": {
+        "839518": "X8 is already twice the pose index.",
+        "839526": "Read signed vertical displacement from the next byte.",
+        "839538": "M16 BIT +$10 puts +$11 bit 6 into V. When set, use positive X. Otherwise negate the magnitude.",
+        "839548": "Add signed offset to player Y. The slot fractions are not overwritten.",
+        "83951A": "Read unsigned horizontal magnitude at $86:BE39 + X.",
+        "83952C": "Negative values require a high byte of $FF.",
+        "83953F": "Add to player integer X and write only the weapon integer coordinate."
+      }
+    },
+    {
+      "at": "83920C",
+      "count": 8,
+      "m": 8,
+      "x": 8,
+      "role": "Dispatch one action before the camera check.",
+      "notes": {
+        "839211": "Even an action that just scheduled cleanup still calls the camera helper.",
+        "839217": "Nonzero preserves the action result. Zero forces lifecycle $0A for the next dispatch.",
+        "83920E": "Two local words select the parent or the ray."
+      }
+    },
+    {
+      "at": "839222",
+      "count": 12,
+      "m": 8,
+      "x": 8,
+      "role": "Parent action, including the first tick.",
+      "notes": {
+        "839224": "A nonzero setup latch skips reselection.",
+        "839228": "Permit contact by clearing +$30.",
+        "839230": "Tick immediately, including on setup. No motion routine is called for the parent.",
+        "839236": "Nonnegative status continues to the split test.",
+        "83922C": "Install sequence zero.",
+        "83923A": "Bit 7 schedules direct release next visit. $83:923C itself is RTS."
+      }
+    },
+    {
+      "at": "83923D",
+      "count": 17,
+      "m": 8,
+      "x": 8,
+      "role": "Read the split marker and select the contact record.",
+      "notes": {
+        "839243": "Issue command $67 on the split tick.",
+        "839247": "Attempt the batch without first clearing the parent.",
+        "839252": "Reload status as a word and isolate its low nibble.",
+        "839259": "Form $BEDC + 4*(status & 15) in bank $86. Observed indices 0..3 select X offsets 0,-6,-10,-18 and Y offset zero. Half sizes are (15,9) for 0..2 and (15,15) for 3.",
+        "83923F": "If bit 5 is clear, A is the status at the following bit 6 test.",
+        "83924A": "After that call A is no longer guaranteed to equal status. Failure returns 1. A complete batch leaves the last Y low byte. Earlier $40 status already disabled ordinary contact.",
+        "83924E": "Store A to +$30 only when bit 6 is set. No clear occurs here."
+      }
+    },
+    {
+      "at": "8392A4",
+      "count": 35,
+      "m": 8,
+      "x": 8,
+      "role": "Create up to three rays in descending subtype order.",
+      "notes": {
+        "8392A6": "Y16 starts at 3.",
+        "8392A9": "Search from the first pool slot for each attempt. The allocator preserves Y.",
+        "8392AD": "The first failure aborts all remaining rays. Previous claims survive. No retry loop on a subsequent marker-free visit.",
+        "8392AF": "Claim the free slot.",
+        "8392B2": "Increment the shared ownership byte without rechecking the launch cap.",
+        "8392B7": "Reuse weapon selector $08.",
+        "8392BB": "Subtype equals the current loop index.",
+        "8392C0": "Copy the parent attributes.",
+        "8392C9": "Preserve Y on stack and use 4*i for signed coordinate pairs.",
+        "8392CA": "$86:BEF2 + 4*i gives X. Pairs for i=1,2,3 are (-40,-1), (-34,-15), (-34,12).",
+        "8392CF": "Bit 6 clear keeps the negative X offset. Bit 6 set negates it. The two shifts of 1..3 left carry clear for ADC.",
+        "8392D7": "Add the parent integer X, preserving the destination fraction.",
+        "8392DA": "Read signed Y at $86:BEF4 + 4*i.",
+        "8392E0": "Write only integer Y. The low byte remains in A after SEP.",
+        "8392E7": "Repeat for 2 and 1, then restore X8."
+      }
+    },
+    {
+      "at": "839261",
+      "count": 22,
+      "m": 8,
+      "x": 8,
+      "role": "Install a ray velocity, contact box and sequence.",
+      "notes": {
+        "839263": "After the first setup go directly to motion.",
+        "839267": "Clear the contact inhibit.",
+        "839271": "X8 takes twice the subtype.",
+        "839272": "Bank $86:BEEE + 2*i gives vertical velocities 0, +768 and -768 for i=1..3. Positive moves up.",
+        "839286": "Use centered $86:BEEC with half sizes 16 and 13.",
+        "83927C": "Word BIT tests +$11 bit 6. Set keeps +1536 horizontal, clear selects -1536.",
+        "83928C": "Select sequence by subtype and return. There is no movement on this setup visit."
+      }
+    },
+    {
+      "at": "839291",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Step an initialized ray.",
+      "notes": {
+        "839291": "Move only. No sequence tick, acceleration or terrain query occurs here."
+      }
+    },
+    {
+      "at": "82820A",
+      "count": 26,
+      "m": 8,
+      "x": 8,
+      "role": "Integrate two 24-bit positions at 256 units per pixel.",
+      "notes": {
+        "828225": "Subtract upward velocity from fraction and low Y.",
+        "828237": "Propagate signed borrow. PLP restores original widths.",
+        "82820F": "Add horizontal velocity to the fraction and low X byte.",
+        "82821C": "Propagate carry and sign extension to high X."
+      }
+    },
+    {
+      "at": "82823D",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Return to the ray.",
+      "notes": {
+        "82823D": "The caller resumes with M8 and X8."
+      }
+    },
+    {
+      "at": "839296",
+      "count": 5,
+      "m": 8,
+      "x": 8,
+      "role": "Retire the weapon with or without a short effect.",
+      "notes": {
+        "839296": "Only lifecycle 6 or 8 calls the effect helper.",
+        "83929A": "States 4 and $0A enter here directly. Increment +$30 before clearing selected words.",
+        "83929C": "Decrement shared ownership once for this record.",
+        "83929F": "Free the slot. The increment of +$30 survives cleanup."
+      }
+    },
+    {
+      "at": "84A51A",
+      "count": 18,
+      "m": 8,
+      "x": 8,
+      "role": "Attempt the impact effect before releasing its source.",
+      "notes": {
+        "84A51F": "The short allocator is separate from the weapon pool.",
+        "84A523": "Failure jumps to PLP and cannot prevent weapon retirement.",
+        "84A52A": "Set short selector 9 and subtype 1.",
+        "84A534": "Use stored impact coordinates at +$33 and +$35.",
+        "84A53F": "Write the weapon slot address as a word at short +$1A. The creator is about to be released."
+      }
+    },
+    {
+      "at": "84A543",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Resume common retirement.",
+      "notes": {
+        "84A543": "PLP restored the M8 and X8 caller."
+      }
+    },
+    {
+      "at": "8282D3",
+      "count": 13,
+      "m": 8,
+      "x": 16,
+      "role": "Search the separate short pool for an impact slot.",
+      "notes": {
+        "8282DB": "A zero first word shares the Z-set exit at $82:833B.",
+        "8282DF": "Stride $20 through [$1928,$1D08), giving 31 candidates."
+      }
+    },
+    {
+      "at": "8283A3",
+      "count": 7,
+      "m": 8,
+      "x": 8,
+      "role": "Clear the ownership and dispatch words only.",
+      "notes": {
+        "8283A5": "Clear +$00 and +$01.",
+        "8283A7": "Clear both action and setup.",
+        "8283A9": "Clear camera and status bytes.",
+        "8283AB": "Clear +$2C and +$2D. Position fractions and many other bytes survive."
+      }
+    },
+    {
+      "at": "848F07",
+      "count": 38,
+      "m": 8,
+      "x": 8,
+      "role": "Resolve a sequence through a long directory and relative words.",
+      "notes": {
+        "848F0B": "Save the caller selection in absolute scratch. The subsequent mask keeps the low byte.",
+        "848F13": "Use the low byte of +$16 to form index i. ASL and ADC compute 3*i.",
+        "848F1C": "Load the pointer word from $AF:A000 + 3*i.",
+        "848F24": "The third byte supplies the temporary data bank.",
+        "848F34": "For index $0F the base is $AF:ABB2. Offsets $0008,$0031,$0036,$003B select the parent and three rays.",
+        "848F36": "Add the directory base. The masked ASL left carry clear.",
+        "848F38": "The tick path reaches this store with X8. Initial selection uses X16. The next SEP normalizes both.",
+        "848F3E": "Install the remaining ticks.",
+        "848F44": "Install status including the end bit.",
+        "848F49": "Store the third byte then set its high bit.",
+        "848F4F": "Restore the caller data bank and status."
+      }
+    },
+    {
+      "at": "848F51",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Return after restoring the caller widths.",
+      "notes": {
+        "848F51": "RTL returns with the saved widths. The weapon calls use X8. The player pose calls preserve X16."
+      }
+    },
+    {
+      "at": "848EEA",
+      "count": 16,
+      "m": 8,
+      "x": 8,
+      "role": "Advance one tick when the caller allows it.",
+      "notes": {
+        "848EF0": "A nonzero count restores DBR and P without replacing the record.",
+        "848EF5": "Use bank $AF for this path.",
+        "848EFA": "Advance by three bytes.",
+        "848EFF": "Nonnegative status chooses the next record directly.",
+        "848F03": "The alternate path adds an indirect displacement before joining $84:8F38."
+      }
+    },
+    {
+      "at": "8280B4",
+      "count": 18,
+      "m": 8,
+      "x": 8,
+      "role": "Check the stored position against the current camera.",
+      "notes": {
+        "8280C3": "Reject an unsigned (X - cameraX + 32) of 320 or more.",
+        "8280D2": "Accept when unsigned (Y - cameraY + 16) is below 256.",
+        "8280D6": "Outside the rectangle clear only +$0E. This does not release the slot."
+      }
+    },
+    {
+      "at": "8280D9",
+      "count": 8,
+      "m": 16,
+      "x": 8,
+      "role": "Mark the slot eligible and select a list.",
+      "notes": {
+        "8280DD": "Set +$0E to $81 before the capacity check.",
+        "8280E1": "Use +$12 as a byte offset. Negative values are forced to $0A.",
+        "8280E7": "The destination words are in program bank $82."
+      }
+    },
+    {
+      "at": "82810B",
+      "count": 11,
+      "m": 8,
+      "x": 8,
+      "role": "Inspect list zero when the stored offset is zero.",
+      "notes": {
+        "828110": "Reject a count of 32 or more. The eligibility byte was already set.",
+        "828117": "Store the direct-page slot address at $0960 plus twice the previous count.",
+        "82811C": "Advance the byte count."
+      }
+    },
+    {
+      "at": "849B43",
+      "count": 18,
+      "m": 8,
+      "x": 8,
+      "role": "See how a target admits a weapon collision.",
+      "notes": {
+        "849B4B": "No low seven health bits means no candidate scan.",
+        "849B4F": "The target must have +$30 clear and nonzero +$0E.",
+        "849B55": "X16 starts at the first weapon.",
+        "849B62": "Ignore any live projectile with nonzero +$30.",
+        "849B68": "Carry clear means no overlap. Otherwise enter the common response with the target in D and weapon in X."
+      }
+    },
+    {
+      "at": "849B6D",
+      "count": 9,
+      "m": 8,
+      "x": 16,
+      "role": "Continue to the next weapon or return no contact.",
+      "notes": {
+        "849B77": "Scan by $40 up to the exclusive end $1428.",
+        "849B79": "Return A=0 with both widths short."
+      }
+    },
+    {
+      "at": "849C0E",
+      "count": 6,
+      "m": 8,
+      "x": 16,
+      "role": "Reject an absent target box.",
+      "notes": {
+        "849C11": "If target +$20 is zero restore Y and clear carry."
+      }
+    },
+    {
+      "at": "849C16",
+      "count": 5,
+      "m": 8,
+      "x": 16,
+      "role": "Reject an absent projectile box.",
+      "notes": {
+        "849C19": "Likewise require the weapon +$20 word."
+      }
+    },
+    {
+      "at": "849C44",
+      "count": 16,
+      "m": 8,
+      "x": 16,
+      "role": "Consume bank-relative box records.",
+      "notes": {
+        "849C44": "Y takes the weapon box offset while X takes the target offset.",
+        "849C4D": "Use direct page zero for scratch.",
+        "849C52": "Add both horizontal half sizes at record byte 2.",
+        "849C5D": "Add both vertical half sizes at byte 3."
+      }
+    },
+    {
+      "at": "849E10",
+      "count": 29,
+      "m": 8,
+      "x": 16,
+      "role": "Select the contact response by target row and weapon column.",
+      "notes": {
+        "849E12": "Record the weapon address before indexing.",
+        "849E25": "Use $86:EF37 + twice the target +$28 to obtain a row displacement.",
+        "849E29": "Add the zero-extended weapon selector, here 8.",
+        "849E43": "A nonnegative table byte takes the damage path.",
+        "849E4B": "For a negative byte, the low seven bits already give a byte offset into program-bank words."
+      }
+    },
+    {
+      "at": "849E53",
+      "count": 27,
+      "m": 8,
+      "x": 16,
+      "role": "Apply the ordinary damage response.",
+      "notes": {
+        "849E55": "A zero entry clears the result scratch byte.",
+        "849E6E": "Subtract the response from the low seven target health bits.",
+        "849E71": "A negative or zero remainder selects the other lifecycle.",
+        "849E7F": "Positive remainder schedules weapon lifecycle 8.",
+        "849E8F": "Selector $08 increments the contact inhibit and skips the lifecycle 6 store."
+      }
+    },
+    {
+      "at": "849E94",
+      "count": 15,
+      "m": 8,
+      "x": 16,
+      "role": "Apply the zero or negative remainder path.",
+      "notes": {
+        "849E94": "Clear target health before setting the response bit.",
+        "849E9D": "Write weapon lifecycle 6.",
+        "849EA9": "Determine contact side using X velocity, or use the X coordinate if stationary."
+      }
+    },
+    {
+      "at": "849EB7",
+      "count": 4,
+      "m": 8,
+      "x": 16,
+      "role": "Determine side for a stationary weapon.",
+      "notes": {
+        "849EBC": "A lower weapon X keeps the side byte zero. The other branch writes $40."
+      }
+    },
+    {
+      "at": "849EC0",
+      "count": 18,
+      "m": 8,
+      "x": 16,
+      "role": "Store the resolved impact location.",
+      "notes": {
+        "849EC9": "Compute the contact point with the weapon index saved.",
+        "849ED3": "Copy scratch X to weapon +$33.",
+        "849ED9": "Copy scratch Y to weapon +$35. The optional effect uses this pair."
+      }
+    },
+    {
+      "at": "849EE9",
+      "count": 13,
+      "m": 8,
+      "x": 16,
+      "role": "Special response offset zero.",
+      "notes": {
+        "849EEE": "Select lifecycle 4, which bypasses the small effect.",
+        "849EFB": "Selector $08 increments the inhibit byte."
+      }
+    },
+    {
+      "at": "849F0B",
+      "count": 4,
+      "m": 8,
+      "x": 16,
+      "role": "Special response offset two.",
+      "notes": {
+        "849F10": "Select lifecycle 8 for impact then release."
+      }
+    }
+  ],
+  "fields": [
+    {
+      "base": "Weapon slot",
+      "offset": "+$00",
+      "size": 1,
+      "meaning": "Live flags. A negative byte also qualifies for restricted dispatch. The allocator tests the first two bytes together.",
+      "refs": [
+        "80D3FB",
+        "80D418",
+        "828343",
+        "8193E8",
+        "8392AF",
+        "8283A5"
+      ]
+    },
+    {
+      "base": "Weapon slot",
+      "offset": "+$01",
+      "size": 1,
+      "meaning": "Even lifecycle offset. 0 initializes, 2 updates, 4 and $0A retire directly, 6 and 8 attempt an effect before release.",
+      "refs": [
+        "8391D2",
+        "8391E6",
+        "83921B",
+        "83923A",
+        "849E7F",
+        "849E9D",
+        "849EEE"
+      ]
+    },
+    {
+      "base": "Weapon slot",
+      "offset": "+$02",
+      "size": 1,
+      "meaning": "Action byte. Zero is the parent, 2 is ray motion.",
+      "refs": [
+        "839205",
+        "83920C",
+        "8283A7"
+      ]
+    },
+    {
+      "base": "Weapon slot",
+      "offset": "+$03",
+      "size": 1,
+      "meaning": "Setup latch incremented on the first action visit.",
+      "refs": [
+        "839222",
+        "839226",
+        "839261",
+        "839265",
+        "8283A7"
+      ]
+    },
+    {
+      "base": "Weapon slot",
+      "offset": "+$04",
+      "size": 1,
+      "meaning": "X fraction in 1/256 pixel units, untouched by the integer spawn stores.",
+      "refs": [
+        "82820D",
+        "828211"
+      ]
+    },
+    {
+      "base": "Weapon slot",
+      "offset": "+$05",
+      "size": 2,
+      "meaning": "Integer X from player and pose or from parent and ray displacement.",
+      "refs": [
+        "839542",
+        "8392D5",
+        "8392D7",
+        "8280B7"
+      ]
+    },
+    {
+      "base": "Weapon slot",
+      "offset": "+$07",
+      "size": 1,
+      "meaning": "Y fraction in 1/256 pixel units, retained across these integer writes.",
+      "refs": [
+        "828223",
+        "828227"
+      ]
+    },
+    {
+      "base": "Weapon slot",
+      "offset": "+$08",
+      "size": 2,
+      "meaning": "Integer Y. Positive velocity decreases the position.",
+      "refs": [
+        "83954B",
+        "8392DE",
+        "8392E0",
+        "8280C6"
+      ]
+    },
+    {
+      "base": "Weapon slot",
+      "offset": "+$0A",
+      "size": 1,
+      "meaning": "Weapon selector. Both the player formula and the matching child store produce $08.",
+      "refs": [
+        "81952C",
+        "8392B7",
+        "80D449",
+        "849E15"
+      ]
+    },
+    {
+      "base": "Weapon slot",
+      "offset": "+$0B",
+      "size": 1,
+      "meaning": "Subtype. Zero for each parent, 1..3 for rays. Indexes direction and sequence tables.",
+      "refs": [
+        "8193EB",
+        "81947B",
+        "8392BB",
+        "8391EE",
+        "83926B",
+        "83928A"
+      ]
+    },
+    {
+      "base": "Weapon slot",
+      "offset": "+$0E",
+      "size": 1,
+      "meaning": "Camera eligibility. Zero after the active check schedules direct retirement.",
+      "refs": [
+        "80D447",
+        "839215",
+        "8280D6",
+        "8280DD"
+      ]
+    },
+    {
+      "base": "Weapon slot",
+      "offset": "+$0F",
+      "size": 1,
+      "meaning": "Sequence status. Bit 7 ends the parent, bit 5 splits and the low nibble selects a box. Bit 6 is tested in A.",
+      "refs": [
+        "839234",
+        "83923D",
+        "83924A",
+        "839252",
+        "848F44"
+      ]
+    },
+    {
+      "base": "Weapon slot",
+      "offset": "+$11",
+      "size": 1,
+      "meaning": "Attributes. Bit 6 is the horizontal direction read by word BIT at +$10. Rays copy the parent byte.",
+      "refs": [
+        "8391F9",
+        "839536",
+        "8392C0",
+        "8392CD",
+        "83927A"
+      ]
+    },
+    {
+      "base": "Weapon slot",
+      "offset": "+$12",
+      "size": 1,
+      "meaning": "Camera list offset zero.",
+      "refs": [
+        "8391EC",
+        "8280E1"
+      ]
+    },
+    {
+      "base": "Weapon slot",
+      "offset": "+$13",
+      "size": 1,
+      "meaning": "Sequence duration countdown. Only parent action calls the tick.",
+      "refs": [
+        "848F3E",
+        "848EEE",
+        "839230"
+      ]
+    },
+    {
+      "base": "Weapon slot",
+      "offset": "+$14",
+      "size": 2,
+      "meaning": "Sequence cursor into the selected bank. Relative entry word added to the base.",
+      "refs": [
+        "848F20",
+        "848F34",
+        "848F38",
+        "848EF8"
+      ]
+    },
+    {
+      "base": "Weapon slot",
+      "offset": "+$16",
+      "size": 1,
+      "meaning": "Sequence directory index $0F, giving byte offset $2D in a three-byte directory.",
+      "refs": [
+        "839209",
+        "848F0E"
+      ]
+    },
+    {
+      "base": "Weapon slot",
+      "offset": "+$18",
+      "size": 1,
+      "meaning": "Cleared on initialization for all subtypes.",
+      "refs": [
+        "8391E8"
+      ]
+    },
+    {
+      "base": "Weapon slot",
+      "offset": "+$1A",
+      "size": 2,
+      "meaning": "Ray signed horizontal velocity in 1/256 pixel units, magnitude 1536.",
+      "refs": [
+        "839281",
+        "82820F",
+        "849EA9"
+      ]
+    },
+    {
+      "base": "Weapon slot",
+      "offset": "+$1C",
+      "size": 2,
+      "meaning": "Signed upward velocity in the same units, 0 or plus or minus 768.",
+      "refs": [
+        "839275",
+        "828225"
+      ]
+    },
+    {
+      "base": "Weapon slot",
+      "offset": "+$20",
+      "size": 2,
+      "meaning": "Bank $86 contact offset. Parent starts at $BEDC plus four times a status index. Rays use $BEEC.",
+      "refs": [
+        "83925C",
+        "839286",
+        "849C16",
+        "849C44"
+      ]
+    },
+    {
+      "base": "Weapon slot",
+      "offset": "+$22",
+      "size": 2,
+      "meaning": "Normal pre-dispatch integer X snapshot.",
+      "refs": [
+        "80D43D"
+      ]
+    },
+    {
+      "base": "Weapon slot",
+      "offset": "+$24",
+      "size": 2,
+      "meaning": "Normal pre-dispatch integer Y snapshot.",
+      "refs": [
+        "80D441"
+      ]
+    },
+    {
+      "base": "Weapon slot",
+      "offset": "+$30",
+      "size": 1,
+      "meaning": "Contact inhibit. Nonzero skips the shared target scan. Initialization, split timing and collision paths all affect it.",
+      "refs": [
+        "8391EA",
+        "839228",
+        "83924E",
+        "839267",
+        "849B5F",
+        "849E8F",
+        "83929A"
+      ]
+    },
+    {
+      "base": "Weapon slot",
+      "offset": "+$33",
+      "size": 2,
+      "meaning": "Impact X used for the optional effect.",
+      "refs": [
+        "849ED3",
+        "84A534"
+      ]
+    },
+    {
+      "base": "Weapon slot",
+      "offset": "+$35",
+      "size": 2,
+      "meaning": "Impact Y used for the optional effect.",
+      "refs": [
+        "849ED9",
+        "84A539"
+      ]
+    },
+    {
+      "base": "Weapon slot",
+      "offset": "+$3C",
+      "size": 1,
+      "meaning": "Byte offset of a paired gun origin selected before initial dispatch.",
+      "refs": [
+        "81941E",
+        "819496",
+        "839518"
+      ]
+    },
+    {
+      "base": "Player $0BA8",
+      "offset": "+$33",
+      "size": 2,
+      "meaning": "The low byte selects the weapon and the full word indexes energy and cost. Sting uses $0004.",
+      "refs": [
+        "8194CE",
+        "8194D4",
+        "81951A"
+      ]
+    },
+    {
+      "base": "Player $0BA8",
+      "offset": "+$35",
+      "size": 1,
+      "meaning": "Shared ownership count at $0BDD. The parent and each claimed ray increment it. Retirement decrements once per record.",
+      "refs": [
+        "8193AB",
+        "8193E6",
+        "819476",
+        "8392B2",
+        "83929C"
+      ]
+    },
+    {
+      "base": "Player $0BA8",
+      "offset": "+$3D",
+      "size": 1,
+      "meaning": "Nonzero suppresses activation after the earlier latch and cost handling.",
+      "refs": [
+        "8193E2",
+        "819472"
+      ]
+    },
+    {
+      "base": "Player $0BA8",
+      "offset": "+$59",
+      "size": 1,
+      "meaning": "Firing request. Value 4 adds the charged cost and selector displacement 9.",
+      "refs": [
+        "818425",
+        "8194A5",
+        "8194F3",
+        "8194A2"
+      ]
+    },
+    {
+      "base": "Player $0BA8",
+      "offset": "+$67",
+      "size": 1,
+      "meaning": "Ownership limit compared at initial admission, outside the ray allocation loop.",
+      "refs": [
+        "8193AD",
+        "81943F"
+      ]
+    },
+    {
+      "base": "Player $0BA8",
+      "offset": "+$7D",
+      "size": 1,
+      "meaning": "Existing charged ownership used to gate requests other than 0 and 1.",
+      "refs": [
+        "8194AD"
+      ]
+    },
+    {
+      "base": "WRAM mirror",
+      "offset": "$1F0D",
+      "size": 1,
+      "meaning": "Per-update firing latch holding selector plus one after admission.",
+      "refs": [
+        "80D21C",
+        "8193B1",
+        "8193CC",
+        "81945E"
+      ]
+    },
+    {
+      "base": "WRAM mirror",
+      "offset": "$1F13",
+      "size": 1,
+      "meaning": "Nonzero selects restricted weapon processing.",
+      "refs": [
+        "80D233"
+      ]
+    },
+    {
+      "base": "WRAM mirror",
+      "offset": "$1F89",
+      "size": 2,
+      "meaning": "Sting energy at $1F85 + 4. Lower 14 bits hold units. High two bits set on writeback.",
+      "refs": [
+        "8194D6",
+        "8194ED",
+        "8194FD",
+        "81950F"
+      ]
+    },
+    {
+      "base": "Impact short slot",
+      "offset": "+$1A",
+      "size": 2,
+      "meaning": "Weapon page retained as a link at effect creation. The source can be cleared immediately afterward.",
+      "refs": [
+        "84A53E",
+        "84A53F"
+      ]
+    }
+  ],
+  "pointers": [
+    {
+      "at": "80D22D",
+      "width": 3,
+      "target": "81812E",
+      "use": "80D22C",
+      "meaning": "Player update."
+    },
+    {
+      "at": "80D239",
+      "width": 2,
+      "target": "80D410",
+      "use": "80D238",
+      "meaning": "Restricted weapon loop.",
+      "bank": "80"
+    },
+    {
+      "at": "80D23E",
+      "width": 2,
+      "target": "80D3F3",
+      "use": "80D23D",
+      "meaning": "Ordinary weapon loop.",
+      "bank": "80"
+    },
+    {
+      "at": "80D400",
+      "width": 2,
+      "target": "80D439",
+      "use": "80D3FF",
+      "meaning": "Normal snapshot and dispatch.",
+      "bank": "80"
+    },
+    {
+      "at": "80D41F",
+      "width": 2,
+      "target": "80D443",
+      "use": "80D41E",
+      "meaning": "Dispatch without taking the snapshot.",
+      "bank": "80"
+    },
+    {
+      "at": "80F6B5",
+      "width": 2,
+      "bank": "80",
+      "target": "80F709",
+      "use": "80D44D",
+      "meaning": "Weapon selector $08."
+    },
+    {
+      "at": "80F70A",
+      "width": 3,
+      "target": "8391D2",
+      "use": "80F709",
+      "meaning": "Three-byte long call to the weapon."
+    },
+    {
+      "at": "8391D8",
+      "width": 2,
+      "bank": "83",
+      "target": "8391E4",
+      "use": "8391D4",
+      "meaning": "Initialize. Offset $0."
+    },
+    {
+      "at": "8391DA",
+      "width": 2,
+      "bank": "83",
+      "target": "83920C",
+      "use": "8391D4",
+      "meaning": "Update. Offset $2."
+    },
+    {
+      "at": "8391DC",
+      "width": 2,
+      "bank": "83",
+      "target": "83929A",
+      "use": "8391D4",
+      "meaning": "Release directly. Offset $4."
+    },
+    {
+      "at": "8391DE",
+      "width": 2,
+      "bank": "83",
+      "target": "839296",
+      "use": "8391D4",
+      "meaning": "Attempt a small effect before release. Offset $6."
+    },
+    {
+      "at": "8391E0",
+      "width": 2,
+      "bank": "83",
+      "target": "839296",
+      "use": "8391D4",
+      "meaning": "Same effect and release. Offset $8."
+    },
+    {
+      "at": "8391E2",
+      "width": 2,
+      "bank": "83",
+      "target": "83929A",
+      "use": "8391D4",
+      "meaning": "Same direct release. Offset $A."
+    },
+    {
+      "at": "8193C1",
+      "width": 3,
+      "target": "82833E",
+      "use": "8193C0",
+      "meaning": "First pose route allocates."
+    },
+    {
+      "at": "819453",
+      "width": 3,
+      "target": "82833E",
+      "use": "819452",
+      "meaning": "Second pose route allocates."
+    },
+    {
+      "at": "8193C7",
+      "width": 2,
+      "target": "8194A5",
+      "use": "8193C6",
+      "meaning": "First route computes the selector.",
+      "bank": "81"
+    },
+    {
+      "at": "819459",
+      "width": 2,
+      "target": "8194A5",
+      "use": "819458",
+      "meaning": "Second route computes the selector.",
+      "bank": "81"
+    },
+    {
+      "at": "8193D0",
+      "width": 2,
+      "target": "819FFA",
+      "use": "8193CF",
+      "meaning": "Preserve X around command selection.",
+      "bank": "81"
+    },
+    {
+      "at": "819462",
+      "width": 2,
+      "target": "819FFA",
+      "use": "819461",
+      "meaning": "Same command helper.",
+      "bank": "81"
+    },
+    {
+      "at": "8193EF",
+      "width": 2,
+      "target": "819D3D",
+      "use": "8193EE",
+      "meaning": "Skip extra base-only claim.",
+      "bank": "81"
+    },
+    {
+      "at": "81947F",
+      "width": 2,
+      "target": "819D3D",
+      "use": "81947E",
+      "meaning": "Skip extra base-only claim.",
+      "bank": "81"
+    },
+    {
+      "at": "818432",
+      "width": 2,
+      "target": "8193A8",
+      "use": "818431",
+      "meaning": "Pose-dependent caller.",
+      "bank": "81"
+    },
+    {
+      "at": "818337",
+      "width": 2,
+      "target": "81942B",
+      "use": "818336",
+      "meaning": "Direct-index caller.",
+      "bank": "81"
+    },
+    {
+      "at": "8391FC",
+      "width": 3,
+      "target": "839518",
+      "use": "8391FB",
+      "meaning": "Same-bank long gun positioning call."
+    },
+    {
+      "at": "83921E",
+      "width": 2,
+      "bank": "83",
+      "target": "839222",
+      "use": "83920E",
+      "meaning": "Offset 0 parent."
+    },
+    {
+      "at": "839220",
+      "width": 2,
+      "bank": "83",
+      "target": "839261",
+      "use": "83920E",
+      "meaning": "Offset 2 ray."
+    },
+    {
+      "at": "839212",
+      "width": 3,
+      "target": "8280B4",
+      "use": "839211",
+      "meaning": "Check camera after action."
+    },
+    {
+      "at": "83922D",
+      "width": 3,
+      "target": "848F07",
+      "use": "83922C",
+      "meaning": "Install parent sequence."
+    },
+    {
+      "at": "839231",
+      "width": 3,
+      "target": "848EEA",
+      "use": "839230",
+      "meaning": "Advance the parent."
+    },
+    {
+      "at": "839248",
+      "width": 2,
+      "target": "8392A4",
+      "use": "839247",
+      "meaning": "Split on bit 5.",
+      "bank": "83"
+    },
+    {
+      "at": "8392AA",
+      "width": 3,
+      "target": "82833E",
+      "use": "8392A9",
+      "meaning": "Allocate rays."
+    },
+    {
+      "at": "83928D",
+      "width": 3,
+      "target": "848F07",
+      "use": "83928C",
+      "meaning": "Install ray sequence."
+    },
+    {
+      "at": "839292",
+      "width": 3,
+      "target": "82820A",
+      "use": "839291",
+      "meaning": "Move rays."
+    },
+    {
+      "at": "839297",
+      "width": 3,
+      "target": "84A51A",
+      "use": "839296",
+      "meaning": "Optional impact effect."
+    },
+    {
+      "at": "84A520",
+      "width": 3,
+      "target": "8282D3",
+      "use": "84A51F",
+      "meaning": "Impact allocation."
+    },
+    {
+      "at": "8392A0",
+      "width": 3,
+      "target": "8283A3",
+      "use": "83929F",
+      "meaning": "Release the weapon."
+    },
+    {
+      "at": "8280EA",
+      "width": 2,
+      "bank": "82",
+      "target": "82810B",
+      "use": "8280E7",
+      "meaning": "List zero dispatch word."
+    },
+    {
+      "at": "AFA02D",
+      "width": 3,
+      "target": "AFABB2",
+      "use": "848F1C",
+      "meaning": "Sequence index $0F times three. The word is loaded first and $84:8F24 reads its bank."
+    },
+    {
+      "at": "849B65",
+      "width": 3,
+      "target": "849C0E",
+      "use": "849B64",
+      "meaning": "Test both rectangles."
+    },
+    {
+      "at": "849B6B",
+      "width": 2,
+      "target": "849E10",
+      "use": "849B6A",
+      "meaning": "Dispatch an overlap.",
+      "bank": "84"
+    },
+    {
+      "at": "849EE5",
+      "width": 2,
+      "bank": "84",
+      "target": "849EE9",
+      "use": "849E4B",
+      "meaning": "Special response 0."
+    },
+    {
+      "at": "849EE7",
+      "width": 2,
+      "bank": "84",
+      "target": "849F0B",
+      "use": "849E4B",
+      "meaning": "Special response 2."
+    }
+  ],
+  "gaps": [
+    "Static checks only. The two pose callers are examples. The charged selector $11 follows a different bridge. The local control comment naming $83:923C as the split marker is one instruction early. That address returns on terminal status, $83:923D tests bit 5 and $83:9247 calls the split routine.",
+    "The verified control durations assume a normal active pass every update, no earlier collision, no rejected camera check and no external state changes. The source loop in X1ChameleonStingWeapon also tries 3,2,1 and stops on failure. Its host scheduling, slot reuse and exact removal timing need a separate trace.",
+    "The common contact code supplies possible lifecycle writes. Target-specific row values, other collision callers, exact hit response and the origin of all pose and ownership fields are not exhaustively traced. The checked pointers and control flags do not establish visual or runtime parity."
+  ]
+}

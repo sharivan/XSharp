@@ -1,0 +1,1029 @@
+{
+  "id": "x3-actor-4b",
+  "game": "X3",
+  "title": "A linked column becomes a repeating falling obstacle",
+  "summary": "Static review of the X3 USA LoROM, SHA-1 B226F7EC59283B05C1E276E2F433893F45027CAC. Type 3 ID $4B uses slot $80:FAC5, bridge $80:FC7E and controller $05:C378. The four stage 01 native records also appear as original_object entries in X3/01.xlevel. Index 107 at (6656,2216), subtype $80, clears a shared mask. Index 108 at (6792,2264) uses bit $01 and attempts five children. Indices 110 at (7000,2216) and 112 at (7208,2216) use bits $02 and $04 and attempt four each. With all allocations successful, each column's highest child has integer Y 2024. A cleared bit initially creates a weapon-sensitive parent with vertically spaced children. After the parent's breakup it signals the children and sets the corresponding bit. Initialization with that bit already set chooses a falling body above the camera. The first wait is 30 updates. Repeat waits are 60 and start four pixels higher. These are functional descriptions, with no confirmed actor name.",
+  "sources": [
+    "EnemyExtractor/RomImage.cs",
+    "XSharp.LevelSandbox/Assets/Levels/X3/01.xlevel",
+    "ROMExporter/MegaEDX/MMXCoreLoader.cs",
+    "XSharp/Engine/IO/LevelEntityLoader.cs",
+    "XSharp/Engine/BaseEngine.cs",
+    "XSharp/Engine/StageProgress.cs",
+    "XSharp.Enemies.X3/Roster.cs",
+    "docs/enemies/native/x3-weapon-scan.md"
+  ],
+  "gaps": [
+    "Source placements and packaged entities are verified independently of gameplay. The generic loader admits these records through StageObjectEnabled and AddObjectEvent. No $4B mapping was found in the inspected X3 roster, its definition metadata or the BaseEngine fallback switch. An optional external content provider, actual spawn order and runtime behavior were not tested.",
+    "The mask at $7F:CD90 also appears outside this controller. Persistence across scene changes, the reachability of the auxiliary outer states and the circumstances of each reset require a trace. No child-generation check protects the raw parent pointer. The order in which a child observes a reused slot has not been measured.",
+    "The two descriptor addresses are data-bank offsets interpreted under DBR $06. Common collision and effect helpers are summarized at the call sites. Their per-material outcomes, resource availability, individual player damage and exact visibility during camera changes are unverified. The six effect attempts are independent of the $1C written at impact. A successful effect allocation is not guaranteed."
+  ],
+  "pointers": [
+    {
+      "at": "80FC7F",
+      "use": "80FC7E",
+      "width": 3,
+      "bank": "05",
+      "target": "05C378",
+      "meaning": "The three-byte operand points directly to $05:C378. D is still the actor slot."
+    },
+    {
+      "at": "05C394",
+      "use": "05C393",
+      "width": 3,
+      "bank": "02",
+      "target": "02D928",
+      "meaning": "Clear local words +$00, +$02 and +$0E through $02:D928, bypassing the placement rearm at $02:D917."
+    },
+    {
+      "at": "05C39A",
+      "use": "05C399",
+      "width": 3,
+      "bank": "02",
+      "target": "02E158",
+      "meaning": "The alternate initializer masks A to a byte, indexes $06:E28E + 5*(A-1), zeroes motion words and restores byte widths. Here the record is $06:E2E8."
+    },
+    {
+      "at": "05C3E0",
+      "use": "05C3DF",
+      "width": 3,
+      "bank": "04",
+      "target": "04B967",
+      "meaning": "Initialize selector two via a long tail transfer."
+    },
+    {
+      "at": "05C3FD",
+      "use": "05C3FC",
+      "width": 2,
+      "bank": "05",
+      "target": "05C564",
+      "meaning": "Construct children synchronously. Any failed allocation consumes one attempt."
+    },
+    {
+      "at": "05C412",
+      "use": "05C411",
+      "width": 3,
+      "bank": "04",
+      "target": "04B967",
+      "meaning": "Initialize selector two for the parent."
+    },
+    {
+      "at": "05C42A",
+      "use": "05C429",
+      "width": 3,
+      "bank": "04",
+      "target": "04BFAE",
+      "meaning": "Resolve player displacement through the shared overlap path, subject to the helper's player-state gates."
+    },
+    {
+      "at": "05C42E",
+      "use": "05C42D",
+      "width": 3,
+      "bank": "04",
+      "target": "04CA30",
+      "meaning": "A second overlap call can set bits 7 and 6 of player $0A04, clearing bit 6 on a negative horizontal correction."
+    },
+    {
+      "at": "05C43D",
+      "use": "05C43C",
+      "width": 3,
+      "bank": "04",
+      "target": "04CB74",
+      "meaning": "Roles zero and one enter the shared incoming-weapon scan. Its gates include HP, +$30 and +$0E."
+    },
+    {
+      "at": "05C447",
+      "use": "05C446",
+      "width": 3,
+      "bank": "04",
+      "target": "04CB31",
+      "meaning": "Only role zero reaches this player or vehicle damage service."
+    },
+    {
+      "at": "05C44B",
+      "use": "05C44A",
+      "width": 3,
+      "bank": "02",
+      "target": "02D636",
+      "meaning": "Refresh visibility after the action and combat tests. The helper checks unsigned camera deltas plus 32 against 320 and 288."
+    },
+    {
+      "at": "05C453",
+      "use": "05C452",
+      "width": 3,
+      "bank": "04",
+      "target": "04B94A",
+      "meaning": "A visible instance advances animation through the tail call."
+    },
+    {
+      "at": "05C48C",
+      "use": "05C48B",
+      "width": 2,
+      "bank": "05",
+      "target": "05C4E6",
+      "meaning": "For a negative difference, enter the role-specific finish directly, skipping the impact burst."
+    },
+    {
+      "at": "05C48F",
+      "use": "05C48E",
+      "width": 3,
+      "bank": "02",
+      "target": "02D6F8",
+      "meaning": "The shared motion routine subtracts +$1E from upward velocity and subtracts the new velocity from Y."
+    },
+    {
+      "at": "05C49E",
+      "use": "05C49D",
+      "width": 3,
+      "bank": "04",
+      "target": "04C0F7",
+      "meaning": "Resolve terrain through the current descriptor."
+    },
+    {
+      "at": "05C4B2",
+      "use": "05C4B1",
+      "width": 3,
+      "bank": "01",
+      "target": "01802B",
+      "meaning": "Request the shared impact notification."
+    },
+    {
+      "at": "05C4BC",
+      "use": "05C4BB",
+      "width": 3,
+      "bank": "04",
+      "target": "04D5A2",
+      "meaning": "Invoke the shake service with A=$20, X=2 and Y=1. It sets bit 1 of $1E88."
+    },
+    {
+      "at": "05C4E2",
+      "use": "05C4E1",
+      "width": 3,
+      "bank": "04",
+      "target": "04D6FB",
+      "meaning": "The helper draws independent masked offsets, giving -23 through +8 on each axis, and attempts an ID two effect in the small-object pool."
+    },
+    {
+      "at": "05C551",
+      "use": "05C550",
+      "width": 3,
+      "bank": "04",
+      "target": "04B967",
+      "meaning": "Initialize selector two. The parent flag is first polled on a later action pass."
+    },
+    {
+      "at": "05C55D",
+      "use": "05C55C",
+      "width": 3,
+      "bank": "02",
+      "target": "02D917",
+      "meaning": "If +$0C is nonzero, clear the placement byte at that offset in bank $7E, then release the local record."
+    },
+    {
+      "at": "05C561",
+      "use": "05C560",
+      "width": 3,
+      "bank": "02",
+      "target": "02D928",
+      "meaning": "Clear the local slot header and +$0E without rearming a map placement."
+    },
+    {
+      "at": "05C567",
+      "use": "05C566",
+      "width": 3,
+      "bank": "02",
+      "target": "02D8A7",
+      "meaning": "$02:D8A7 scans 15 slots in $40-byte steps from $0D18 up to but excluding $10D8. A zero word at +$00 gives Z set and a 16-bit slot base in X, with A narrowed to a byte."
+    },
+    {
+      "at": "80FAC5",
+      "use": "80DD24",
+      "width": 2,
+      "bank": "80",
+      "target": "80FC7E",
+      "meaning": "ID $4B selects word $FA2F + 2*$4B using program bank $80."
+    },
+    {
+      "at": "05C37D",
+      "use": "05C37A",
+      "width": 2,
+      "bank": "05",
+      "target": "05C389",
+      "meaning": "Outer phase $00, Treat a negative subtype as a mask reset, independent of its low bits."
+    },
+    {
+      "at": "05C37F",
+      "use": "05C37A",
+      "width": 2,
+      "bank": "05",
+      "target": "05C425",
+      "meaning": "Outer phase $02, Main active handler. Resolve solid contact before processing the action, combat and visibility."
+    },
+    {
+      "at": "05C381",
+      "use": "05C37A",
+      "width": 2,
+      "bank": "05",
+      "target": "05C558",
+      "meaning": "Outer phase $04, Phase-four cleanup of role zero."
+    },
+    {
+      "at": "05C383",
+      "use": "05C37A",
+      "width": 2,
+      "bank": "05",
+      "target": "05C415",
+      "meaning": "Outer phase $06, Outer phases six and ten share a countdown check before active processing."
+    },
+    {
+      "at": "05C385",
+      "use": "05C37A",
+      "width": 2,
+      "bank": "05",
+      "target": "05C421",
+      "meaning": "Outer phase $08, Phase eight restores active phase two and falls through."
+    },
+    {
+      "at": "05C387",
+      "use": "05C37A",
+      "width": 2,
+      "bank": "05",
+      "target": "05C415",
+      "meaning": "Outer phase $0A, Outer phases six and ten share a countdown check before active processing."
+    },
+    {
+      "at": "05C469",
+      "use": "05C433",
+      "width": 2,
+      "bank": "05",
+      "target": "05C473",
+      "meaning": "Active action $00, Wait above the camera before falling."
+    },
+    {
+      "at": "05C46B",
+      "use": "05C433",
+      "width": 2,
+      "bank": "05",
+      "target": "05C47C",
+      "meaning": "Active action $02, Check whether the body already passed the lower threshold before integrating."
+    },
+    {
+      "at": "05C46D",
+      "use": "05C433",
+      "width": 2,
+      "bank": "05",
+      "target": "05C4C0",
+      "meaning": "Active action $04, Request one scattered effect on each of the first six action-four passes."
+    },
+    {
+      "at": "05C46F",
+      "use": "05C433",
+      "width": 2,
+      "bank": "05",
+      "target": "05C52C",
+      "meaning": "Active action $06, Action six either idles the stationary parent, starts a child or polls the parent's release flag."
+    },
+    {
+      "at": "05C471",
+      "use": "05C433",
+      "width": 2,
+      "bank": "05",
+      "target": "05C555",
+      "meaning": "Active action $08, No-op action offset eight in the observed table."
+    }
+  ],
+  "fields": [
+    {
+      "base": "Actor direct page",
+      "offset": "+$00",
+      "size": 1,
+      "meaning": "Occupied byte. A successful child request increments it in a record whose first word was zero.",
+      "refs": [
+        "05C566",
+        "05C56C"
+      ]
+    },
+    {
+      "base": "Actor direct page",
+      "offset": "+$01",
+      "size": 1,
+      "meaning": "Outer phase byte indexes the six bank-$05 words at $C37D. Phase zero initializes, two runs the active update and four releases the slot.",
+      "refs": [
+        "05C378",
+        "05C3D7",
+        "05C401",
+        "05C466",
+        "05C4EF",
+        "05C50D",
+        "05C597"
+      ]
+    },
+    {
+      "base": "Actor direct page",
+      "offset": "+$02",
+      "size": 1,
+      "meaning": "Action offset zero waits, two falls, four runs the burst, six manages the column and eight immediately returns. All entries are indexed by byte displacement.",
+      "refs": [
+        "05C431",
+        "05C479",
+        "05C4A7",
+        "05C529",
+        "05C545",
+        "05C59C"
+      ]
+    },
+    {
+      "base": "Actor direct page",
+      "offset": "+$03",
+      "size": 1,
+      "meaning": "Local role. Zero is the falling form, one is the stationary parent, two is a new linked child and three is a child polling its owner. Gating follows the action update.",
+      "refs": [
+        "05C3DB",
+        "05C409",
+        "05C436",
+        "05C460",
+        "05C4E6",
+        "05C4F6",
+        "05C52C",
+        "05C548",
+        "05C5A1"
+      ]
+    },
+    {
+      "base": "Actor direct page",
+      "offset": "+$05",
+      "size": 2,
+      "meaning": "Integer X in pixels, copied to every linked child at the same horizontal location. The write leaves the fractional byte at +$04 alone.",
+      "refs": [
+        "05C5B3",
+        "05C5B5"
+      ]
+    },
+    {
+      "base": "Actor direct page",
+      "offset": "+$08",
+      "size": 2,
+      "meaning": "Integer Y in pixels. A child receives the parent Y plus its accumulated vertical displacement. Camera-relative restarts only replace this word.",
+      "refs": [
+        "05C3C0",
+        "05C485",
+        "05C497",
+        "05C519",
+        "05C5AE",
+        "05C5B0"
+      ]
+    },
+    {
+      "base": "Actor direct page",
+      "offset": "+$0A",
+      "size": 1,
+      "meaning": "Actor ID. A linked child is also ID $4B and starts at phase two. It does not need to repeat phase zero.",
+      "refs": [
+        "80DD20",
+        "05C571",
+        "05C597"
+      ]
+    },
+    {
+      "base": "Actor direct page",
+      "offset": "+$0B",
+      "size": 1,
+      "meaning": "Subtype. Bit 7 takes the reset exit. Otherwise the low seven bits test or accumulate shared progress. Bit zero adds a fifth child request when constructing a column.",
+      "refs": [
+        "05C389",
+        "05C3B1",
+        "05C3F2",
+        "05C4F8",
+        "05C4FA"
+      ]
+    },
+    {
+      "base": "Actor direct page",
+      "offset": "+$0C",
+      "size": 2,
+      "meaning": "Optional placement offset used by the role-zero cleanup helper. The reset and linked-child paths jump past its external clear.",
+      "refs": [
+        "05C393",
+        "05C55C",
+        "05C560"
+      ]
+    },
+    {
+      "base": "Actor direct page",
+      "offset": "+$0E",
+      "size": 1,
+      "meaning": "Bounds and submission flags. A zero result after the draw-window service only schedules removal for role zero.",
+      "refs": [
+        "05C44A",
+        "05C44E",
+        "05C450",
+        "05C462"
+      ]
+    },
+    {
+      "base": "Actor direct page",
+      "offset": "+$1A",
+      "size": 2,
+      "meaning": "Signed 8.8 horizontal velocity. The initial falling setup clears it.",
+      "refs": [
+        "05C3C4",
+        "05C48E"
+      ]
+    },
+    {
+      "base": "Actor direct page",
+      "offset": "+$1C",
+      "size": 2,
+      "meaning": "Signed upward 8.8 velocity. The repeated fall zeros this word without repeating full initialization.",
+      "refs": [
+        "05C3C2",
+        "05C48E",
+        "05C51B"
+      ]
+    },
+    {
+      "base": "Actor direct page",
+      "offset": "+$1E",
+      "size": 1,
+      "meaning": "Vertical acceleration magnitude $40 or 64 subpixels per update squared. The movement helper subtracts it from upward velocity before applying velocity.",
+      "refs": [
+        "05C3CF",
+        "05C48E"
+      ]
+    },
+    {
+      "base": "Actor direct page",
+      "offset": "+$20",
+      "size": 2,
+      "meaning": "Data-bank collision pointer. The standing parent uses $CC82. Children, the newly released parent and the falling form use $CC78.",
+      "refs": [
+        "05C3C9",
+        "05C3E8",
+        "05C509",
+        "05C5BB"
+      ]
+    },
+    {
+      "base": "Actor direct page",
+      "offset": "+$26",
+      "size": 1,
+      "meaning": "Contact damage set to eight. The explicit player damage call only runs for role zero.",
+      "refs": [
+        "05C3A9",
+        "05C446",
+        "05C527",
+        "05C592"
+      ]
+    },
+    {
+      "base": "Actor direct page",
+      "offset": "+$27",
+      "size": 1,
+      "meaning": "Health byte initialized to eight. The shared weapon scan tests the low seven bits. The special countdown path tests the entire byte for zero.",
+      "refs": [
+        "05C3A7",
+        "05C41B",
+        "05C43C",
+        "05C525",
+        "05C58F"
+      ]
+    },
+    {
+      "base": "Actor direct page",
+      "offset": "+$28",
+      "size": 1,
+      "meaning": "Receiver row $0F, replacing the initializer's $0E. The word at $06:E4C3 is $006C relative to $06:E4A5, selecting row $06:E511.",
+      "refs": [
+        "05C3A3",
+        "05C43C",
+        "05C588",
+        "05C58A"
+      ]
+    },
+    {
+      "base": "Actor direct page",
+      "offset": "+$2B",
+      "size": 1,
+      "meaning": "Terrain flags after resolution. The fall handler accepts any nonzero value as impact.",
+      "refs": [
+        "05C49D",
+        "05C4A1",
+        "05C4A3"
+      ]
+    },
+    {
+      "base": "Actor direct page",
+      "offset": "+$2C",
+      "size": 1,
+      "meaning": "Set to $80 before the solid-overlap helpers, even on the linked children that skip later combat calls.",
+      "refs": [
+        "05C427",
+        "05C429",
+        "05C42D"
+      ]
+    },
+    {
+      "base": "Actor direct page",
+      "offset": "+$30",
+      "size": 1,
+      "meaning": "Incoming weapon inhibitor cleared on normal initialization and conditionally decremented by phases six and ten.",
+      "refs": [
+        "05C3AB",
+        "05C415",
+        "05C419"
+      ]
+    },
+    {
+      "base": "Actor direct page",
+      "offset": "+$35",
+      "size": 1,
+      "meaning": "Delay in active waiting updates. First wait $1E, subsequent waits $3C. The $1C stored at impact is not the count used by action four.",
+      "refs": [
+        "05C3D3",
+        "05C473",
+        "05C4AB",
+        "05C521"
+      ]
+    },
+    {
+      "base": "Actor direct page",
+      "offset": "+$36",
+      "size": 1,
+      "meaning": "Scatter-request count, initialized to zero on lethal contact, terrain contact or a parent signal. Incremented before each service call until six.",
+      "refs": [
+        "05C458",
+        "05C4AD",
+        "05C4C0",
+        "05C4DF",
+        "05C541"
+      ]
+    },
+    {
+      "base": "Actor direct page",
+      "offset": "+$37",
+      "size": 1,
+      "meaning": "Remaining allocation attempts. Copies to a successful child before decrementing, but its later purpose in the child is unresolved.",
+      "refs": [
+        "05C3F0",
+        "05C3FA",
+        "05C574",
+        "05C576",
+        "05C5C4"
+      ]
+    },
+    {
+      "base": "Linked child direct page",
+      "offset": "+$38",
+      "size": 2,
+      "meaning": "Absolute low WRAM address of the parent record. The child reads the low byte at parent +$3A through this link.",
+      "refs": [
+        "05C536",
+        "05C538",
+        "05C5BE",
+        "05C5BF"
+      ]
+    },
+    {
+      "base": "Parent direct page",
+      "offset": "+$3A",
+      "size": 2,
+      "meaning": "Word used for temporary downward-axis displacement while allocating, subtracting 48 pixels per success. After setup both bytes are zero. The low byte later becomes $FF on release.",
+      "refs": [
+        "05C3EA",
+        "05C3FC",
+        "05C40B",
+        "05C40D",
+        "05C4F4",
+        "05C538",
+        "05C5A9",
+        "05C5AB"
+      ]
+    },
+    {
+      "base": "Absolute low WRAM",
+      "offset": "+$1E60",
+      "size": 2,
+      "meaning": "Integer camera top used by the initial wait, repeat wait and both vertical motion bounds.",
+      "refs": [
+        "05C3B9",
+        "05C47E",
+        "05C494",
+        "05C512"
+      ]
+    },
+    {
+      "base": "Bank $7F WRAM",
+      "offset": "+$CD90",
+      "size": 1,
+      "meaning": "Shared mask. A negative subtype clears all bits. Other records test the intersection with their low seven bits or merge those bits after breakup.",
+      "refs": [
+        "05C38F",
+        "05C3AD",
+        "05C4FC",
+        "05C500"
+      ]
+    },
+    {
+      "base": "Data bank $06",
+      "offset": "$E2E8",
+      "size": 5,
+      "meaning": "Explicit descriptor $13 at five-byte stride. It provides initial contact zero, HP ten and receiver $0E. The controller immediately overrides all three. The nominal $4B descriptor at $E400 has HP five and is bypassed here.",
+      "refs": [
+        "05C397",
+        "05C399",
+        "05C3A3",
+        "05C3A7",
+        "05C3A9"
+      ]
+    },
+    {
+      "base": "Data bank $06",
+      "offset": "$CC78",
+      "size": 10,
+      "meaning": "Two five-byte records. The four leading bytes of each give zero center displacements and half-extents 18 by 20 then 22 by 24 pixels.",
+      "refs": [
+        "05C3C9",
+        "05C509",
+        "05C5BB"
+      ]
+    },
+    {
+      "base": "Data bank $06",
+      "offset": "$CC82",
+      "size": 10,
+      "meaning": "Both five-byte parent records begin with zero offsets and extent bytes $18 and $E0. The shared box overlap uses unsigned byte sums for the half-extents.",
+      "refs": [
+        "05C3E8",
+        "05C429",
+        "05C43C"
+      ]
+    }
+  ],
+  "blocks": [
+    {
+      "at": "80DD20",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "Use the current actor's ID as a byte index into program-bank words. The ordinary $80:DCC0 loop walks $0D18 through $1098 at stride $40 and sets byte indexes at $80:DCC6.",
+      "notes": {
+        "80DD20": "Read ID $4B from direct page +$0A.",
+        "80DD22": "Double it to reach byte offset $96.",
+        "80DD24": "Tail-jump through the bank $80 directory. The indexed word at $80:FAC5 holds $FC7E."
+      }
+    },
+    {
+      "at": "80FC7E",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Type 3 bridge for ID $4B.",
+      "notes": {
+        "80FC7E": "The three-byte operand points directly to $05:C378. D is still the actor slot.",
+        "80FC82": "Return to the actor loop after the controller's long return."
+      }
+    },
+    {
+      "at": "05C378",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Select one of six phase entries with byte registers inherited from the bank $80 walker.",
+      "notes": {
+        "05C378": "Phase is already a byte offset, with known values 0,2,4,6,8 and $0A.",
+        "05C37A": "Use program bank $05 for the word table at $C37D. Entries six and ten share code."
+      }
+    },
+    {
+      "at": "05C389",
+      "count": 5,
+      "m": 8,
+      "x": 8,
+      "role": "Treat a negative subtype as a mask reset, independent of its low bits.",
+      "notes": {
+        "05C389": "Read the subtype as a byte.",
+        "05C38B": "Bit 7 clear enters ordinary initialization.",
+        "05C38F": "The stage's $80 marker clears the full shared byte, not just one bit.",
+        "05C393": "Clear local words +$00, +$02 and +$0E through $02:D928, bypassing the placement rearm at $02:D917."
+      }
+    },
+    {
+      "at": "05C397",
+      "count": 34,
+      "m": 8,
+      "x": 8,
+      "role": "Initialize a nonnegative subtype, then enter the falling form when its shared bit is already set.",
+      "notes": {
+        "05C397": "Pass explicit descriptor ID $13 rather than the actor ID in +$0A.",
+        "05C399": "The alternate initializer masks A to a byte, indexes $06:E28E + 5*(A-1), zeroes motion words and restores byte widths. Here the record is $06:E2E8.",
+        "05C39F": "Set local class six.",
+        "05C3A3": "Override receiver selection with row $0F.",
+        "05C3A7": "Set HP to eight.",
+        "05C3A9": "Also set contact damage to eight.",
+        "05C3AB": "Clear the local weapon inhibitor.",
+        "05C3AD": "Read the shared stage byte through a long address.",
+        "05C3B1": "Test the intersection with this instance's subtype bits.",
+        "05C3B5": "A zero result selects the linked-column path.",
+        "05C3BD": "Subtract 24 from the current camera top.",
+        "05C3C0": "Assign only the integer Y word. The slot fraction survives.",
+        "05C3C2": "Clear vertical and horizontal velocity as words.",
+        "05C3C9": "Point to the paired descriptor at $06:CC78.",
+        "05C3CF": "Set downward acceleration magnitude to 64 subpixels per update squared.",
+        "05C3D3": "First countdown is 30.",
+        "05C3D7": "Enter active phase two.",
+        "05C3D9": "Select waiting action zero.",
+        "05C3DB": "Role zero denotes the independently falling body.",
+        "05C3DF": "Initialize selector two via a long tail transfer."
+      }
+    },
+    {
+      "at": "05C3E3",
+      "count": 23,
+      "m": 8,
+      "x": 8,
+      "role": "A clear mask bit creates the stationary parent and attempts to build its column.",
+      "notes": {
+        "05C3E8": "Use $06:CC82 for the parent descriptor.",
+        "05C3EA": "Clear both bytes of the running vertical displacement.",
+        "05C3F0": "Start with four allocation attempts.",
+        "05C3F6": "Keep four unless the subtype contains bit zero.",
+        "05C3FA": "With bit zero set, use five attempts.",
+        "05C3FC": "Construct children synchronously. Any failed allocation consumes one attempt.",
+        "05C401": "Store active phase two.",
+        "05C405": "Action six handles the parent and its linked children.",
+        "05C409": "Mark the originating record as role one.",
+        "05C40B": "Clear both displacement bytes after the loop. Children now poll the low byte as a release flag.",
+        "05C411": "Initialize selector two for the parent."
+      }
+    },
+    {
+      "at": "05C415",
+      "count": 6,
+      "m": 8,
+      "x": 8,
+      "role": "Outer phases six and ten share a countdown check before active processing.",
+      "notes": {
+        "05C417": "A zero +$30 skips both the decrement and the HP check.",
+        "05C419": "Decrement a nonzero inhibitor.",
+        "05C41D": "A zero HP byte now branches directly to breakup setup.",
+        "05C41F": "Otherwise process the active action without writing phase two here."
+      }
+    },
+    {
+      "at": "05C421",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Phase eight restores active phase two and falls through.",
+      "notes": {
+        "05C423": "Phase eight alone enters at this store. Phase two starts at $C425."
+      }
+    },
+    {
+      "at": "05C425",
+      "count": 18,
+      "m": 8,
+      "x": 8,
+      "role": "Main active handler. Resolve solid contact before processing the action, combat and visibility.",
+      "notes": {
+        "05C427": "Set bit 7 of the actor's contact flags before resolving solid overlap.",
+        "05C429": "Resolve player displacement through the shared overlap path, subject to the helper's player-state gates.",
+        "05C42D": "A second overlap call can set bits 7 and 6 of player $0A04, clearing bit 6 on a negative horizontal correction.",
+        "05C431": "Read the current action after the solid-object checks.",
+        "05C433": "Call a program-bank word indexed by the unscaled action offset.",
+        "05C436": "Test the role after the action. An action can change it immediately.",
+        "05C43A": "BPL tests the sign of role minus two. For roles 0-3, both child roles skip the two combat calls.",
+        "05C43C": "Roles zero and one enter the shared incoming-weapon scan. Its gates include HP, +$30 and +$0E.",
+        "05C440": "A negative response skips player damage and queues breakup.",
+        "05C444": "The stationary parent skips the direct player damage call.",
+        "05C446": "Only role zero reaches this player or vehicle damage service.",
+        "05C44A": "Refresh visibility after the action and combat tests. The helper checks unsigned camera deltas plus 32 against 320 and 288.",
+        "05C450": "A rejected position enters the role-specific retirement test.",
+        "05C452": "A visible instance advances animation through the tail call."
+      }
+    },
+    {
+      "at": "05C456",
+      "count": 5,
+      "m": 8,
+      "x": 8,
+      "role": "Start the breakup action after the negative weapon response or auxiliary zero-HP branch.",
+      "notes": {
+        "05C456": "Clear the local delay byte.",
+        "05C458": "Reset the burst counter.",
+        "05C45C": "Select action four for a later dispatch.",
+        "05C45E": "Rejoin the visibility test without executing the burst immediately."
+      }
+    },
+    {
+      "at": "05C460",
+      "count": 5,
+      "m": 8,
+      "x": 8,
+      "role": "A failed draw-window test requests removal for role zero only.",
+      "notes": {
+        "05C462": "Parent and linked roles retain their phase on this branch.",
+        "05C466": "Role zero schedules phase-four cleanup.",
+        "05C468": "Return directly to the bank $80 bridge."
+      }
+    },
+    {
+      "at": "05C473",
+      "count": 5,
+      "m": 8,
+      "x": 8,
+      "role": "Wait above the camera before falling.",
+      "notes": {
+        "05C473": "Decrement the byte once per waiting action.",
+        "05C475": "Retain action zero until it reaches zero.",
+        "05C479": "Set action two without integrating on this pass."
+      }
+    },
+    {
+      "at": "05C47C",
+      "count": 8,
+      "m": 8,
+      "x": 8,
+      "role": "Check whether the body already passed the lower threshold before integrating.",
+      "notes": {
+        "05C482": "Use camera top plus 240 pixels.",
+        "05C489": "A nonnegative 16-bit difference includes equality and allows movement.",
+        "05C48B": "For a negative difference, enter the role-specific finish directly, skipping the impact burst."
+      }
+    },
+    {
+      "at": "05C48E",
+      "count": 21,
+      "m": 8,
+      "x": 8,
+      "role": "A falling body accelerates before movement. Test terrain only after it descends below the camera top.",
+      "notes": {
+        "05C48E": "The shared motion routine subtracts +$1E from upward velocity and subtracts the new velocity from Y.",
+        "05C497": "Compare camera top with the updated integer Y.",
+        "05C49B": "Skip terrain while the difference is nonnegative, including equality.",
+        "05C49D": "Resolve terrain through the current descriptor.",
+        "05C4A3": "Any nonzero +$2B qualifies. This handler does not mask for a particular wall or floor.",
+        "05C4A7": "Switch to action four.",
+        "05C4AB": "Store $1C in +$35. The action below uses +$36 for its six attempts.",
+        "05C4AD": "Start the burst counter at zero.",
+        "05C4B1": "Request the shared impact notification.",
+        "05C4BB": "Invoke the shake service with A=$20, X=2 and Y=1. It sets bit 1 of $1E88."
+      }
+    },
+    {
+      "at": "05C4C0",
+      "count": 15,
+      "m": 8,
+      "x": 8,
+      "role": "Request one scattered effect on each of the first six action-four passes.",
+      "notes": {
+        "05C4C4": "For counts zero through five continue here. Count six reaches the role-specific finish on its own pass.",
+        "05C4CB": "Set the horizontal base displacement to -23.",
+        "05C4CE": "Use the same vertical displacement.",
+        "05C4D4": "Store horizontal random mask $001F.",
+        "05C4D7": "Store the vertical mask as well.",
+        "05C4DC": "Clear the helper's cadence mask, so none of these requests are filtered by its $09CC test.",
+        "05C4DF": "Count the attempt before the effect allocation.",
+        "05C4E1": "The helper draws independent masked offsets, giving -23 through +8 on each axis, and attempts an ID two effect in the small-object pool."
+      }
+    },
+    {
+      "at": "05C4E6",
+      "count": 7,
+      "m": 8,
+      "x": 8,
+      "role": "Choose the post-breakup path by role.",
+      "notes": {
+        "05C4E8": "Role zero resets its fall above the camera.",
+        "05C4EB": "Role one publishes a completion flag and changes form.",
+        "05C4EF": "Remaining roles schedule local cleanup through phase four."
+      }
+    },
+    {
+      "at": "05C4F2",
+      "count": 13,
+      "m": 8,
+      "x": 8,
+      "role": "A broken column publishes the parent flag, sets its shared bit and asks to initialize again.",
+      "notes": {
+        "05C4F4": "Set parent +$3A to $FF for children observing this slot.",
+        "05C4F6": "Switch the parent's role to zero before the outer post-action checks.",
+        "05C4FA": "Keep only subtype bits 0-6.",
+        "05C4FC": "Merge existing bits to preserve the other columns.",
+        "05C500": "Publish the result to $7F:CD90.",
+        "05C509": "Replace the large parent descriptor with $CC78.",
+        "05C50D": "Reset phase to zero. The outer routine still checks combat and visibility, so offscreen retirement can supersede reinitialization."
+      }
+    },
+    {
+      "at": "05C510",
+      "count": 14,
+      "m": 8,
+      "x": 8,
+      "role": "Reset the independent falling form for another pass.",
+      "notes": {
+        "05C516": "Use camera top minus 28 instead of the first entry's minus 24.",
+        "05C519": "Replace integer Y without clearing its fraction.",
+        "05C51B": "Zero the word velocity, retaining the earlier acceleration.",
+        "05C521": "Load the longer 60-update wait.",
+        "05C525": "Restore eight HP.",
+        "05C527": "Restore contact damage eight.",
+        "05C529": "Select the waiting action."
+      }
+    },
+    {
+      "at": "05C52C",
+      "count": 15,
+      "m": 8,
+      "x": 8,
+      "role": "Action six either idles the stationary parent, starts a child or polls the parent's release flag.",
+      "notes": {
+        "05C52F": "Role one returns immediately.",
+        "05C532": "Role two performs its one-time setup.",
+        "05C536": "In role three load the parent address with a wide index.",
+        "05C538": "Read the parent's low +$3A byte with byte A. No lifetime or ID comparison precedes this read.",
+        "05C53D": "A zero flag leaves the child waiting.",
+        "05C53F": "Clear the delay and burst count after the signal.",
+        "05C545": "Switch to action four without changing the child role."
+      }
+    },
+    {
+      "at": "05C548",
+      "count": 6,
+      "m": 8,
+      "x": 8,
+      "role": "Initialize a newly allocated linked child.",
+      "notes": {
+        "05C548": "Increment role two to three.",
+        "05C54C": "Set class six.",
+        "05C550": "Initialize selector two. The parent flag is first polled on a later action pass."
+      }
+    },
+    {
+      "at": "05C555",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "No-op action offset eight in the observed table.",
+      "notes": {
+        "05C555": "Set byte A and return. No assignment to this action was found in the controller."
+      }
+    },
+    {
+      "at": "05C558",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Phase-four cleanup of role zero.",
+      "notes": {
+        "05C55A": "Nonzero roles use the local-only cleanup.",
+        "05C55C": "If +$0C is nonzero, clear the placement byte at that offset in bank $7E, then release the local record."
+      }
+    },
+    {
+      "at": "05C560",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Release a nonzero-role object.",
+      "notes": {
+        "05C560": "Clear the local slot header and +$0E without rearming a map placement."
+      }
+    },
+    {
+      "at": "05C564",
+      "count": 42,
+      "m": 8,
+      "x": 8,
+      "role": "Attempt to create one linked child per remaining count in the ordinary enemy pool.",
+      "notes": {
+        "05C564": "Widen indexes before allocation.",
+        "05C566": "$02:D8A7 scans 15 slots in $40-byte steps from $0D18 up to but excluding $10D8. A zero word at +$00 gives Z set and a 16-bit slot base in X, with A narrowed to a byte.",
+        "05C56A": "A full pool skips all child writes and the Y displacement update, but still decrements the attempt count.",
+        "05C56C": "Claim the selected record.",
+        "05C571": "Give the child the same ID $4B.",
+        "05C576": "Copy the current pre-decrement attempt count.",
+        "05C57B": "Copy the parent's +$18 byte.",
+        "05C580": "Copy +$16.",
+        "05C585": "Copy live flags.",
+        "05C58A": "Copy the receiver row.",
+        "05C58F": "Initialize HP and contact damage to eight.",
+        "05C597": "Set phase two, bypassing the normal subtype initializer.",
+        "05C59C": "Set linked action six.",
+        "05C5A1": "Mark the new child as role two.",
+        "05C5A4": "Widen A and clear carry together.",
+        "05C5A9": "Subtract 48 from the signed displacement for each successful allocation.",
+        "05C5AB": "Accumulate this word in the parent, not the child.",
+        "05C5AE": "Add the parent integer Y.",
+        "05C5B0": "Store the child's integer Y only.",
+        "05C5B5": "Copy the parent's integer X without overwriting the slot fraction.",
+        "05C5BB": "Set the smaller descriptor $CC78.",
+        "05C5BE": "Fetch the parent direct-page base in A.",
+        "05C5BF": "Store that address in the child's +$38 word.",
+        "05C5C2": "Restore both byte widths. On a failed request A is already eight bits.",
+        "05C5C4": "Consume one trial in either case.",
+        "05C5C6": "Repeat until the byte reaches zero."
+      }
+    }
+  ]
+}

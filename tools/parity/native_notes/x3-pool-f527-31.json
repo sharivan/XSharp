@@ -1,0 +1,1044 @@
+{
+  "id": "x3-pool-f527-31",
+  "game": "X3",
+  "title": "Grounded dash dust requests and delayed marker retirement",
+  "summary": "X3 USA family one ID $31 has no direct placements in the indexed streams. The player requests subtype zero at $04:8A5D before checking whether the grounded dash will continue. Two low-bit inhibits, a six-success cap, the global four-step phase, a nonzero water line strictly above the player and two terrain probes can block a request. A full forty-slot pool consumes no allowance. A successful request writes player X and player Y plus 15 while leaving both slot fractions intact. It can coexist with the later $0B request at $04:8AAE. Initialization takes one dispatch without motion. The first sign marker arrives on active update 24. That call still moves and attempts submission. Update 25 retires before motion. With no intervening external writes, after n steps subtype zero has moved upward by 8*n*(n+1) subpixels. At step 24 that is 4800 subpixels, or 18.75 pixels, regardless of the retained fraction. With starting fraction 0 through 191 the last integer Y is 19 pixels higher. With fraction 192 through 255 it is 18 pixels higher.",
+  "sources": [
+    "docs/parity/native-code/x3/x3-service-04b497.md",
+    "docs/parity/native-code/x3/x3-service-04be4f.md",
+    "XSharp/Engine/Entities/Player.cs",
+    "XSharp/Engine/BaseEngine.cs",
+    "XSharp/Engine/Entities/Effects/DashSmokeEffect.cs",
+    "XSharp/Engine/Entities/Effects/X1DashDust.cs",
+    "XSharp.Tests/X1DashPresentationEffectsTests.cs",
+    "XSharp.Tests/HorizontalDashPresentationTests.cs",
+    "XSharp.Tests/X3WaterEffectTests.cs"
+  ],
+  "gaps": [
+    "These are counts of controller dispatches. A restricted scan can refresh a positive record without advancing its countdown. No runtime capture or managed suite was run. Neither the number of visible updates nor the number of requests accepted during a particular dash follows from the phase test alone.",
+    "Only the subtype zero producer was established here. The nonzero branch uses half the acceleration and forwards the full subtype. This does not establish a particular nonzero producer, duration or safe index range.",
+    "The count is a per-dash success budget, independent of how many child slots are active. An observed $0B dash effect or the separate X3 water-splash pool test cannot validate the $31 material filters, slot residue or last movement.",
+    "Player.cs lines 2722 to 2730 gate the non-X1 request on the local dash counter modulo four after increment and the Underwater predicate. The native path uses $09CC and two specific material reads before allocation. BaseEngine.StartDashSmokeEffect first allows a custom effect. Its generic DashSmokeEffect fallback positions relative to the hitbox and retires on animation end. The six-success path and fraction test in X1DashDust and X1DashPresentationEffectsTests apply to X1. No X3 equivalence for this controller is established by those tests."
+  ],
+  "blocks": [
+    {
+      "at": "80DB07",
+      "count": 19,
+      "m": 8,
+      "x": 8,
+      "role": "Scan forty small effects in order.",
+      "notes": {
+        "80DB09": "First direct page is $1818.",
+        "80DB0D": "Reset both operand widths on each iteration.",
+        "80DB11": "A vacant low activity byte skips dispatch.",
+        "80DB15": "Clear the old visibility bit.",
+        "80DB1B": "Index program bank $80 with twice the effect ID.",
+        "80DB21": "Each effect occupies $20 bytes.",
+        "80DB24": "The last direct page is $1CF8."
+      }
+    },
+    {
+      "at": "80DB2C",
+      "count": 14,
+      "m": 8,
+      "x": 8,
+      "role": "Restricted scan of the same records.",
+      "notes": {
+        "80DB38": "Positive activity cannot execute its logic on this pass.",
+        "80DB42": "Negative activity selects the same bridge table."
+      }
+    },
+    {
+      "at": "80DB47",
+      "count": 10,
+      "m": 8,
+      "x": 8,
+      "role": "Restricted visibility refresh and loop tail.",
+      "notes": {
+        "80DB49": "Bit 7 must already be set to request a refresh for positive activity.",
+        "80DB4B": "Refresh from the old position without moving or advancing the countdown.",
+        "80DB52": "Keep the same stride.",
+        "80DB55": "Exclusive end $1D18."
+      }
+    },
+    {
+      "at": "80F69A",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Family one bridge for ID $31.",
+      "notes": {
+        "80F69A": "Enter the small effect through a long call.",
+        "80F69E": "Return to either indexed caller."
+      }
+    },
+    {
+      "at": "01FE20",
+      "count": 22,
+      "m": 8,
+      "x": 8,
+      "role": "Initialize exactly once, without integrating motion.",
+      "notes": {
+        "01FE22": "Every nonzero state selects the update path.",
+        "01FE24": "Mark the slot initialized.",
+        "01FE26": "Clear the resource byte.",
+        "01FE2A": "Preserve only bits 4 to 6 of the inherited attributes.",
+        "01FE2E": "Install those bits plus four.",
+        "01FE30": "Choose queue index zero.",
+        "01FE34": "Clear both velocity words. The separate position fractions survive.",
+        "01FE3B": "LDX reads only the subtype because the index registers remain narrow.",
+        "01FE3D": "Zero subtype keeps $0010.",
+        "01FE42": "Write the entire acceleration pair so the horizontal term is zero.",
+        "01FE48": "Select group $17.",
+        "01FE4C": "Pass the raw subtype to initialization. The service returns directly to the bridge."
+      }
+    },
+    {
+      "at": "01FE50",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Test the previous marker before doing any work.",
+      "notes": {
+        "01FE52": "A clear top bit permits this update.",
+        "01FE54": "A set marker clears the slot without taking a final step."
+      }
+    },
+    {
+      "at": "01FE58",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Advance, accelerate and submit in order.",
+      "notes": {
+        "01FE58": "A marker produced here is consumed only on the next active call.",
+        "01FE5C": "Apply acceleration before integrating the fractional coordinates.",
+        "01FE60": "Test the new position and return via the shared queue path."
+      }
+    },
+    {
+      "at": "04B42F",
+      "count": 19,
+      "m": 8,
+      "x": 8,
+      "role": "Filter requests before committing an effect.",
+      "notes": {
+        "04B433": "Bit zero at player +$70 blocks the request.",
+        "04B439": "The same bit at +$AE independently blocks it.",
+        "04B43F": "At least six successes suppress further allocations.",
+        "04B446": "Accept only a zero low pair at $09CC.",
+        "04B448": "Query the water line against integer player Y.",
+        "04B44B": "A missing line or equality proceeds to the material test.",
+        "04B44D": "A nonzero line below the numeric value of Y suppresses the request.",
+        "04B44F": "Probe the two material positions.",
+        "04B452": "A match at either point suppresses allocation.",
+        "04B454": "Request a free effect record. Both returns leave 16-bit indices.",
+        "04B458": "A pool miss leaves +$75 unchanged and skips all child writes."
+      }
+    },
+    {
+      "at": "04B45A",
+      "count": 15,
+      "m": 8,
+      "x": 16,
+      "role": "Publish one successful effect request.",
+      "notes": {
+        "04B45A": "Charge the successful emission before setting child activity.",
+        "04B45C": "A zero occupancy word becomes a positive one so restricted scans will skip the handler.",
+        "04B461": "Write family one ID $31.",
+        "04B464": "Only subtype zero is emitted here.",
+        "04B469": "Copy player orientation and attributes for masking in the child.",
+        "04B470": "Position fifteen pixels below the player.",
+        "04B478": "Write integer X only. No fraction or owner field is touched.",
+        "04B47B": "Normalize widths for success and every early exit."
+      }
+    },
+    {
+      "at": "04B174",
+      "count": 6,
+      "m": 8,
+      "x": 8,
+      "role": "Check water-line suppression.",
+      "notes": {
+        "04B176": "Read the word water Y.",
+        "04B179": "Zero returns with Z set without a coordinate comparison.",
+        "04B17B": "Unsigned comparison of water Y against player Y.",
+        "04B17D": "Preserve carry and zero for the caller."
+      }
+    },
+    {
+      "at": "04B47E",
+      "count": 11,
+      "m": 8,
+      "x": 8,
+      "role": "Reject material $11 at either of two points.",
+      "notes": {
+        "04B47E": "Both probes use zero horizontal offset.",
+        "04B482": "Start at Y plus $22 pixels.",
+        "04B484": "Read the stage collision material.",
+        "04B48A": "Return immediately with Z set on a match.",
+        "04B48E": "Fall back to Y plus sixteen.",
+        "04B490": "Sample the second point.",
+        "04B494": "Return the comparison result unchanged."
+      }
+    },
+    {
+      "at": "02D859",
+      "count": 13,
+      "m": 8,
+      "x": 8,
+      "role": "Find an effect record by its first word.",
+      "notes": {
+        "02D85B": "First candidate direct page.",
+        "02D85E": "Both activity and state must be zero.",
+        "02D861": "A free header branches to a success epilogue with X unchanged.",
+        "02D865": "Advance by 32 bytes.",
+        "02D869": "Stop before $1D18.",
+        "02D870": "Return one with Z clear when all forty are occupied."
+      }
+    },
+    {
+      "at": "02D8C1",
+      "count": 2,
+      "m": 16,
+      "x": 16,
+      "role": "Return success without clearing or reserving the slot.",
+      "notes": {
+        "02D8C1": "Set both M and Z, leaving X 16-bit and the existing position fractions intact."
+      }
+    },
+    {
+      "at": "02D736",
+      "count": 15,
+      "m": 8,
+      "x": 8,
+      "role": "Apply the packed accelerations.",
+      "notes": {
+        "02D73A": "Read low acceleration and mask off its neighbor.",
+        "02D73F": "Add it to vertical velocity modulo 65536.",
+        "02D744": "The high acceleration is unsigned too.",
+        "02D749": "Subtract old horizontal velocity from the acceleration.",
+        "02D74B": "Negate the result to obtain old velocity minus acceleration.",
+        "02D751": "Integrate the newly stored values with the caller's status still on the stack."
+      }
+    },
+    {
+      "at": "02D78F",
+      "count": 25,
+      "m": 16,
+      "x": 8,
+      "role": "Integrate two signed Q8 velocities into three-byte coordinates.",
+      "notes": {
+        "02D793": "Add the horizontal velocity to the lower coordinate word.",
+        "02D79B": "Preserve carry while selecting the sign extension.",
+        "02D7A2": "Complete X.",
+        "02D7A9": "Subtract the vertical velocity from the lower word of Y.",
+        "02D7B2": "Preserve borrow across the sign test.",
+        "02D7BB": "Propagate the borrow through the high Y byte.",
+        "02D7C0": "Restore the caller's status saved at $02:D736."
+      }
+    },
+    {
+      "at": "02D7C1",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Return after restoring the caller's widths.",
+      "notes": {
+        "02D7C1": "The active effect path entered with M and X both eight."
+      }
+    },
+    {
+      "at": "02D636",
+      "count": 18,
+      "m": 8,
+      "x": 8,
+      "role": "Check the camera margins without retiring the effect.",
+      "notes": {
+        "02D63B": "Subtract integer camera X.",
+        "02D642": "Compare the adjusted X against 320 using an unsigned word.",
+        "02D64A": "Repeat for Y.",
+        "02D651": "Adjusted Y must be below 288.",
+        "02D658": "Rejection clears visibility only."
+      }
+    },
+    {
+      "at": "02D65B",
+      "count": 8,
+      "m": 16,
+      "x": 8,
+      "role": "Publish a visible record before checking queue capacity.",
+      "notes": {
+        "02D65F": "Set flags to $81 even when the queue later proves full.",
+        "02D663": "The initialized effect reads zero.",
+        "02D669": "Select by a byte offset. Index zero points at $02:D68F."
+      }
+    },
+    {
+      "at": "02D928",
+      "count": 6,
+      "m": 8,
+      "x": 8,
+      "role": "Erase the activity, state and flags on retirement.",
+      "notes": {
+        "02D92A": "Clear the header word.",
+        "02D92C": "Clear two more control bytes.",
+        "02D92E": "Clear visibility and the old marker together. Fractional coordinates are outside all three stores."
+      }
+    },
+    {
+      "at": "048A29",
+      "count": 20,
+      "m": 8,
+      "x": 8,
+      "role": "Initialize the grounded dash before the common request site.",
+      "notes": {
+        "048A2B": "A nonzero dash substate skips setup and goes straight to the common request.",
+        "048A33": "Reset the successful emission count.",
+        "048A35": "Call the local setup service.",
+        "048A3A": "Send the initial request once.",
+        "048A3E": "Apply the grounded dash setup.",
+        "048A46": "Select the dash action from the biased selector.",
+        "048A52": "Seed $0375 before the motion service.",
+        "048A54": "Call the local descriptor setup helper."
+      }
+    },
+    {
+      "at": "048A57",
+      "count": 18,
+      "m": 8,
+      "x": 8,
+      "role": "Request this effect before the grounded dash tests.",
+      "notes": {
+        "048A5B": "Seed the countdown at $20 on the initial path.",
+        "048A5D": "New and continuing grounded dashes converge on the ID $31 request.",
+        "048A62": "Test the post-request player flags.",
+        "048A75": "Check the subsequent action independently of allocation success.",
+        "048A7E": "Tail transfer on the action branch."
+      }
+    },
+    {
+      "at": "048A81",
+      "count": 5,
+      "m": 8,
+      "x": 8,
+      "role": "Check the contact flag after the effect request.",
+      "notes": {
+        "048A85": "Continue only while bit 2 at +$5E is set."
+      }
+    },
+    {
+      "at": "048A8D",
+      "count": 9,
+      "m": 8,
+      "x": 8,
+      "role": "Handle the directional continuation test.",
+      "notes": {
+        "048A91": "Choose a direction bit from +$69.",
+        "048A99": "A second local condition can also continue the dash.",
+        "048A9E": "The countdown can exit here as well."
+      }
+    },
+    {
+      "at": "048AA1",
+      "count": 9,
+      "m": 8,
+      "x": 8,
+      "role": "Decrement the countdown and only then test for the other effect.",
+      "notes": {
+        "048AA4": "Decrement to a negative value to exit.",
+        "048AAA": "A clear bit 6 skips the separate effect request.",
+        "048AAE": "Request effect $0B subtype one. This is independent of the earlier $31 request."
+      }
+    },
+    {
+      "at": "04BE4F",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Read the material at the selected player-relative probe.",
+      "notes": {
+        "04BE4F": "Bridge to the short service while D still identifies the player."
+      }
+    },
+    {
+      "at": "04BE53",
+      "count": 10,
+      "m": 8,
+      "x": 8,
+      "role": "Build a player pointer from D and select scratch page zero.",
+      "notes": {
+        "04BE54": "Preserve caller X at its original width.",
+        "04BE59": "Use the original D as a 16-bit index.",
+        "04BE60": "Join the common probe."
+      }
+    },
+    {
+      "at": "04BE69",
+      "count": 42,
+      "m": 8,
+      "x": 16,
+      "role": "Build world coordinates and look up the material.",
+      "notes": {
+        "04BE6B": "Sign extend the X probe.",
+        "04BE72": "Add the original X low byte.",
+        "04BE7E": "Use offset $22 or $10 on this request.",
+        "04BE85": "Add the original Y low byte.",
+        "04BE8F": "Complete the high byte with carry.",
+        "04BEA5": "Convert the point to a map offset.",
+        "04BEA8": "Fetch the current work map word.",
+        "04BEB0": "Install the table pointer's low word.",
+        "04BEB5": "The next word includes the bank byte.",
+        "04BEB7": "Read the map's terrain classification.",
+        "04BEB9": "Return the low byte only.",
+        "04BEBC": "Restore the caller's widths before popping X."
+      }
+    },
+    {
+      "at": "04BEBD",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Restore saved registers.",
+      "notes": {
+        "04BEBD": "Both probe callers used 8-bit X."
+      }
+    },
+    {
+      "at": "02D68F",
+      "count": 11,
+      "m": 8,
+      "x": 8,
+      "role": "Append a visible direct page to the ordinary queue.",
+      "notes": {
+        "02D692": "Capacity is 32 words.",
+        "02D694": "An already full queue skips the append and preserves +$0E.",
+        "02D69B": "Append the address of the effect record.",
+        "02D6A0": "Increment the entry count only on success."
+      }
+    },
+    {
+      "at": "04B94A",
+      "count": 16,
+      "m": 8,
+      "x": 8,
+      "role": "Decrement the current countdown first.",
+      "notes": {
+        "04B94E": "Zero after decrement advances the cursor.",
+        "04B950": "A nonzero result reuses the old marker.",
+        "04B95A": "The next entry is three bytes later.",
+        "04B95F": "The effect's earlier sign check ensures the old marker is nonnegative here.",
+        "04B963": "The generic redirect branch is bypassed for this active path."
+      }
+    },
+    {
+      "at": "04B967",
+      "count": 38,
+      "m": 8,
+      "x": 8,
+      "role": "Resolve the initial cursor and load a new control entry.",
+      "notes": {
+        "04B96B": "Save the request before masking to the low byte.",
+        "04B973": "Save the group as a word.",
+        "04B978": "Triple the group for a long pointer directory.",
+        "04B97C": "Load the cursor base.",
+        "04B984": "Read the pointer bank separately.",
+        "04B989": "Select the bank only for the sequence reads.",
+        "04B98F": "Mask the request so hidden accumulator B cannot change the subtype.",
+        "04B994": "Read a relative word at twice the subtype.",
+        "04B996": "Add the same group base. ASL of the masked byte cleared carry.",
+        "04B998": "Shared cursor store for initialization and advancement. The advance path can have X8 here.",
+        "04B99A": "Normalize widths immediately.",
+        "04B99E": "Load the next countdown.",
+        "04B9A4": "Load the flags. The next effect call sees the new sign bit.",
+        "04B9AD": "Mark the selector pending.",
+        "04B9B0": "Restore the caller's processor status."
+      }
+    },
+    {
+      "at": "04B9B1",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Return to the effect or the bridge.",
+      "notes": {
+        "04B9B1": "Both reviewed callers use byte widths."
+      }
+    }
+  ],
+  "fields": [
+    {
+      "base": "ROM bank $3F",
+      "offset": "$A97E",
+      "size": 2,
+      "meaning": "Subtype zero selects a relative word $0010. Adding it to this group base produces $3F:A98E, the first countdown triplet.",
+      "refs": [
+        "04B994",
+        "04B996",
+        "04B998"
+      ]
+    },
+    {
+      "base": "ROM bank $3F",
+      "offset": "$A98E",
+      "size": 21,
+      "meaning": "Seven three-byte control entries through the first sign marker. Durations before that marker are 6, 5, 5, 3, 3 and 2. The marker row loads two but is never decremented by this effect.",
+      "refs": [
+        "04B95A",
+        "04B99E",
+        "04B9A4",
+        "01FE52"
+      ]
+    },
+    {
+      "base": "Player direct page $09D8",
+      "offset": "+$05",
+      "size": 2,
+      "meaning": "Integer X copied to the new effect record without a horizontal bias.",
+      "refs": [
+        "04B476",
+        "04B478"
+      ]
+    },
+    {
+      "base": "Player direct page $09D8",
+      "offset": "+$08",
+      "size": 2,
+      "meaning": "Integer Y used by the water test and as the origin of both contact probes. The effect starts fifteen pixels lower.",
+      "refs": [
+        "04B17B",
+        "04B46E",
+        "04B470"
+      ]
+    },
+    {
+      "base": "Player direct page $09D8",
+      "offset": "+$11",
+      "size": 1,
+      "meaning": "The child initially receives this whole byte before masking it in state zero.",
+      "refs": [
+        "04B467",
+        "04B469"
+      ]
+    },
+    {
+      "base": "Player direct page $09D8",
+      "offset": "+$29",
+      "size": 2,
+      "meaning": "Signed probe pair. X remains zero. Y first takes decimal 34 and falls back to 16 unless the first probe already returned $11.",
+      "refs": [
+        "04B47E",
+        "04B482",
+        "04B48E",
+        "04BE6B",
+        "04BE7E"
+      ]
+    },
+    {
+      "base": "Player direct page $09D8",
+      "offset": "+$52",
+      "size": 1,
+      "meaning": "Grounded dash countdown seeded to 32. Its negative exit follows the $31 request.",
+      "refs": [
+        "048A5B",
+        "048AA4",
+        "048AA6"
+      ]
+    },
+    {
+      "base": "Player direct page $09D8",
+      "offset": "+$70",
+      "size": 1,
+      "meaning": "Low bit inhibits this specific request before the pool search.",
+      "refs": [
+        "04B42F",
+        "04B431"
+      ]
+    },
+    {
+      "base": "Player direct page $09D8",
+      "offset": "+$75",
+      "size": 1,
+      "meaning": "Number of successful emissions since the reset. Six reaches the cap. Visibility and retirement never decrement it here.",
+      "refs": [
+        "048A33",
+        "04B43B",
+        "04B43D",
+        "04B45A"
+      ]
+    },
+    {
+      "base": "Player direct page $09D8",
+      "offset": "+$AE",
+      "size": 1,
+      "meaning": "Another low-bit inhibit tested before the local count and global phase.",
+      "refs": [
+        "04B435",
+        "04B437"
+      ]
+    },
+    {
+      "base": "Small effect direct page",
+      "offset": "+$00",
+      "size": 1,
+      "meaning": "Positive activity one on the observed path. The restricted pass can refresh a visible record but does not execute the update.",
+      "refs": [
+        "04B45C",
+        "80DB0F",
+        "80DB34",
+        "80DB38",
+        "02D92A"
+      ]
+    },
+    {
+      "base": "Small effect direct page",
+      "offset": "+$01",
+      "size": 1,
+      "meaning": "Zero in the allocated word. Set to one at initialization and left there until retirement.",
+      "refs": [
+        "02D85E",
+        "01FE20",
+        "01FE24",
+        "02D92A"
+      ]
+    },
+    {
+      "base": "Small effect direct page",
+      "offset": "+$04",
+      "size": 3,
+      "meaning": "X fraction and integer word. The spawner overwrites only the two integer bytes. This controller leaves X velocity and acceleration zero.",
+      "refs": [
+        "04B478",
+        "01FE34",
+        "02D791",
+        "02D795",
+        "02D7A2"
+      ]
+    },
+    {
+      "base": "Small effect direct page",
+      "offset": "+$07",
+      "size": 3,
+      "meaning": "Y fraction and integer word. The low fraction can survive reuse. Each active integration subtracts the newly accelerated Q8 velocity from the whole coordinate.",
+      "refs": [
+        "04B473",
+        "02D7A7",
+        "02D7AB",
+        "02D7BE"
+      ]
+    },
+    {
+      "base": "Small effect direct page",
+      "offset": "+$0A",
+      "size": 1,
+      "meaning": "Family one ID $31. Both schedulers double it before indexing the table.",
+      "refs": [
+        "04B461",
+        "80DB17",
+        "80DB3E"
+      ]
+    },
+    {
+      "base": "Small effect direct page",
+      "offset": "+$0B",
+      "size": 1,
+      "meaning": "Raw subtype also selects the sequence. Zero chooses acceleration $10 and every nonzero value chooses $08. No bounds check in this handler.",
+      "refs": [
+        "04B464",
+        "01FE3B",
+        "01FE4A"
+      ]
+    },
+    {
+      "base": "Small effect direct page",
+      "offset": "+$0E",
+      "size": 1,
+      "meaning": "Visibility byte. A successful bounds test writes $81 before even a full queue check. Rejection clears the byte but leaves activity intact.",
+      "refs": [
+        "80DB15",
+        "80DB47",
+        "02D658",
+        "02D65F"
+      ]
+    },
+    {
+      "base": "Small effect direct page",
+      "offset": "+$0F",
+      "size": 1,
+      "meaning": "A set sign bit on entry to an active update skips both motion and queue submission and releases the slot.",
+      "refs": [
+        "01FE50",
+        "01FE52",
+        "04B9A4",
+        "02D92E"
+      ]
+    },
+    {
+      "base": "Small effect direct page",
+      "offset": "+$11",
+      "size": 1,
+      "meaning": "Inherited attributes masked to $70 before OR with four.",
+      "refs": [
+        "04B469",
+        "01FE28",
+        "01FE2A",
+        "01FE2E"
+      ]
+    },
+    {
+      "base": "Small effect direct page",
+      "offset": "+$12",
+      "size": 1,
+      "meaning": "Queue offset zero, mapping to the $0740 list.",
+      "refs": [
+        "01FE30",
+        "02D663",
+        "02D669"
+      ]
+    },
+    {
+      "base": "Small effect direct page",
+      "offset": "+$13",
+      "size": 1,
+      "meaning": "Countdown for the current sequence step. Checked after decrement.",
+      "refs": [
+        "04B94E",
+        "04B99E"
+      ]
+    },
+    {
+      "base": "Small effect direct page",
+      "offset": "+$14",
+      "size": 2,
+      "meaning": "Short cursor. The group directory gives the initial bank. Ordinary advancement selects bank $3F.",
+      "refs": [
+        "04B980",
+        "04B958",
+        "04B998"
+      ]
+    },
+    {
+      "base": "Small effect direct page",
+      "offset": "+$16",
+      "size": 1,
+      "meaning": "Group $17 used with the raw subtype to initialize the control sequence.",
+      "refs": [
+        "01FE48",
+        "04B96E"
+      ]
+    },
+    {
+      "base": "Small effect direct page",
+      "offset": "+$18",
+      "size": 1,
+      "meaning": "Cleared once when the effect initializes.",
+      "refs": [
+        "01FE26"
+      ]
+    },
+    {
+      "base": "Small effect direct page",
+      "offset": "+$1A",
+      "size": 2,
+      "meaning": "Signed horizontal velocity in Q8. Starts at zero and loses the unsigned high acceleration byte each step.",
+      "refs": [
+        "01FE34",
+        "02D749",
+        "02D74F",
+        "02D793"
+      ]
+    },
+    {
+      "base": "Small effect direct page",
+      "offset": "+$1C",
+      "size": 2,
+      "meaning": "Signed vertical velocity in Q8. Starts at zero. A positive value is subtracted from world Y.",
+      "refs": [
+        "01FE36",
+        "02D73F",
+        "02D741",
+        "02D7A9"
+      ]
+    },
+    {
+      "base": "Small effect direct page",
+      "offset": "+$1E",
+      "size": 2,
+      "meaning": "Vertical acceleration followed by horizontal acceleration. The word store sets the second byte to zero in both cases.",
+      "refs": [
+        "01FE38",
+        "01FE3F",
+        "01FE42",
+        "02D73A",
+        "02D744"
+      ]
+    },
+    {
+      "base": "Low RAM mirror",
+      "offset": "$09CC",
+      "size": 1,
+      "meaning": "Global phase. Both low bits must be zero to reach the water test.",
+      "refs": [
+        "04B441",
+        "04B444"
+      ]
+    },
+    {
+      "base": "Low RAM mirror",
+      "offset": "$1F40",
+      "size": 2,
+      "meaning": "Water line. Zero or a value greater than or equal to player Y permits the subsequent terrain probes.",
+      "refs": [
+        "04B176",
+        "04B179",
+        "04B17B",
+        "04B44B"
+      ]
+    },
+    {
+      "base": "Low RAM mirror",
+      "offset": "$00E9",
+      "size": 1,
+      "meaning": "Queue zero word count with a 32-entry cap.",
+      "refs": [
+        "02D68F",
+        "02D692",
+        "02D6A0"
+      ]
+    },
+    {
+      "base": "Low RAM mirror",
+      "offset": "$0740",
+      "size": 64,
+      "meaning": "List of two-byte slot addresses indexed at twice the count.",
+      "refs": [
+        "02D696",
+        "02D69B"
+      ]
+    },
+    {
+      "base": "Low RAM mirror",
+      "offset": "$09C2",
+      "size": 3,
+      "meaning": "Terrain classification table long address used by both probes.",
+      "refs": [
+        "04BEAD",
+        "04BEB2",
+        "04BEB7"
+      ]
+    }
+  ],
+  "pointers": [
+    {
+      "at": "80F589",
+      "use": "80DB1B",
+      "target": "80F69A",
+      "width": 2,
+      "meaning": "ID $31 times two is $62. Both normal and restricted scans dereference the same bank-$80 slot.",
+      "bank": "80"
+    },
+    {
+      "at": "02D66C",
+      "use": "02D669",
+      "target": "02D68F",
+      "width": 2,
+      "meaning": "The first queue handler serves index zero.",
+      "bank": "02"
+    },
+    {
+      "at": "3F8045",
+      "use": "04B97C",
+      "target": "3FA97E",
+      "width": 3,
+      "meaning": "Group $17 indexes the three-byte directory at $3F:8000 with $45. The word fetch and the subsequent bank-byte fetch form one long address."
+    },
+    {
+      "at": "80DB4C",
+      "use": "80DB4B",
+      "target": "02D636",
+      "width": 3,
+      "meaning": "Refresh from the old position without moving or advancing the countdown."
+    },
+    {
+      "at": "80F69B",
+      "use": "80F69A",
+      "target": "01FE20",
+      "width": 3,
+      "meaning": "Enter the small effect through a long call."
+    },
+    {
+      "at": "01FE4D",
+      "use": "01FE4C",
+      "target": "04B967",
+      "width": 3,
+      "meaning": "Pass the raw subtype to initialization. The service returns directly to the bridge."
+    },
+    {
+      "at": "01FE55",
+      "use": "01FE54",
+      "target": "02D928",
+      "width": 3,
+      "meaning": "A set marker clears the slot without taking a final step."
+    },
+    {
+      "at": "01FE59",
+      "use": "01FE58",
+      "target": "04B94A",
+      "width": 3,
+      "meaning": "A marker produced here is consumed only on the next active call."
+    },
+    {
+      "at": "01FE5D",
+      "use": "01FE5C",
+      "target": "02D736",
+      "width": 3,
+      "meaning": "Apply acceleration before integrating the fractional coordinates."
+    },
+    {
+      "at": "01FE61",
+      "use": "01FE60",
+      "target": "02D636",
+      "width": 3,
+      "meaning": "Test the new position and return via the shared queue path."
+    },
+    {
+      "at": "04B449",
+      "use": "04B448",
+      "target": "04B174",
+      "width": 2,
+      "meaning": "Query the water line against integer player Y.",
+      "bank": "04"
+    },
+    {
+      "at": "04B450",
+      "use": "04B44F",
+      "target": "04B47E",
+      "width": 2,
+      "meaning": "Probe the two material positions.",
+      "bank": "04"
+    },
+    {
+      "at": "04B455",
+      "use": "04B454",
+      "target": "02D859",
+      "width": 3,
+      "meaning": "Request a free effect record. Both returns leave 16-bit indices."
+    },
+    {
+      "at": "04B485",
+      "use": "04B484",
+      "target": "04BE4F",
+      "width": 3,
+      "meaning": "Read the stage collision material."
+    },
+    {
+      "at": "04B491",
+      "use": "04B490",
+      "target": "04BE4F",
+      "width": 3,
+      "meaning": "Sample the second point."
+    },
+    {
+      "at": "048A36",
+      "use": "048A35",
+      "target": "04AF67",
+      "width": 2,
+      "meaning": "Call the local setup service.",
+      "bank": "04"
+    },
+    {
+      "at": "048A3B",
+      "use": "048A3A",
+      "target": "01802B",
+      "width": 3,
+      "meaning": "Send the initial request once."
+    },
+    {
+      "at": "048A3F",
+      "use": "048A3E",
+      "target": "04A63C",
+      "width": 2,
+      "meaning": "Apply the grounded dash setup.",
+      "bank": "04"
+    },
+    {
+      "at": "048A47",
+      "use": "048A46",
+      "target": "04B8F4",
+      "width": 2,
+      "meaning": "Select the dash action from the biased selector.",
+      "bank": "04"
+    },
+    {
+      "at": "048A55",
+      "use": "048A54",
+      "target": "04B658",
+      "width": 2,
+      "meaning": "Call the local descriptor setup helper.",
+      "bank": "04"
+    },
+    {
+      "at": "048A5E",
+      "use": "048A5D",
+      "target": "04B42F",
+      "width": 2,
+      "meaning": "New and continuing grounded dashes converge on the ID $31 request.",
+      "bank": "04"
+    },
+    {
+      "at": "048A76",
+      "use": "048A75",
+      "target": "04C988",
+      "width": 3,
+      "meaning": "Check the subsequent action independently of allocation success."
+    },
+    {
+      "at": "048A7F",
+      "use": "048A7E",
+      "target": "04A6FE",
+      "width": 2,
+      "meaning": "Tail transfer on the action branch.",
+      "bank": "04"
+    },
+    {
+      "at": "048A9A",
+      "use": "048A99",
+      "target": "04B563",
+      "width": 2,
+      "meaning": "A second local condition can also continue the dash.",
+      "bank": "04"
+    },
+    {
+      "at": "048A9F",
+      "use": "048A9E",
+      "target": "04A7A8",
+      "width": 2,
+      "meaning": "The countdown can exit here as well.",
+      "bank": "04"
+    },
+    {
+      "at": "048AAF",
+      "use": "048AAE",
+      "target": "04B497",
+      "width": 2,
+      "meaning": "Request effect $0B subtype one. This is independent of the earlier $31 request.",
+      "bank": "04"
+    },
+    {
+      "at": "04BE50",
+      "use": "04BE4F",
+      "target": "04BE53",
+      "width": 2,
+      "meaning": "Bridge to the short service while D still identifies the player.",
+      "bank": "04"
+    },
+    {
+      "at": "04BEA6",
+      "use": "04BEA5",
+      "target": "04BF2F",
+      "width": 2,
+      "meaning": "Convert the point to a map offset.",
+      "bank": "04"
+    }
+  ]
+}

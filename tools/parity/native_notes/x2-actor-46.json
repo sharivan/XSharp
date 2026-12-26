@@ -1,0 +1,842 @@
+{
+  "id": "x2-actor-46",
+  "game": "X2",
+  "title": "Actor $46 and the stage 07 foreground changes",
+  "summary": "X2 USA. The only static type 3 placement for $46 is Overdrive Ostrich stage $07, native event 73 at (4176,5056), subtype 0, flags and match 0. The event at $29:EF08 agrees with the packaged native event and original_object entity 63. LevelEntityLoader delegates this unqualified object to AddObjectEvent when enabled. The controller waits for a nonzero weapon result. Class $17 admits lethal damage from weapon slots with IDs $04 and $25 among the 38 examined codes. It starts a shake, applies seven stage-specific foreground commands spanning 64 cells, makes three pickup rolls and increments $1F53 on the next update. All timing below counts calls that actually execute mode 4. The actor never consults its subtype, stores no child slot and does not look up the nearby item marker.",
+  "sources": [
+    "EnemyExtractor/RomImage.cs",
+    "XSharp.LevelSandbox/Assets/Levels/X2/07.xlevel",
+    "XSharp/Engine/IO/LevelEntityLoader.cs",
+    "docs/levels/x2-open-event-audit.md",
+    "docs/parity/native-code/x2/x2-event-1b.md",
+    "docs/parity/native-code/x2/x2-boss-damage.md",
+    "docs/parity/native-code/x2/x2-gator-scroll.md",
+    "docs/enemies/native/cannon-driver-validation.md"
+  ],
+  "blocks": [
+    {
+      "at": "80D1C1",
+      "count": 16,
+      "m": 8,
+      "x": 8,
+      "role": "Normal type 3 actor scan and width setup.",
+      "notes": {
+        "80D1C6": "D selects a slot beginning at $0D18.",
+        "80D1C7": "Enter actor processing with eight-bit A and indexes.",
+        "80D1CB": "Skip free slots.",
+        "80D1D3": "A nonzero global selects another continuation.",
+        "80D1DE": "Normal stride $40, exclusive limit $10D8."
+      }
+    },
+    {
+      "at": "80D211",
+      "count": 12,
+      "m": 8,
+      "x": 8,
+      "role": "Index the bank $80 actor table.",
+      "notes": {
+        "80D21F": "Remove transient bit 7 of the receiver flags.",
+        "80D221": "Object selector $46.",
+        "80D225": "Byte offset $8C selects the word at $80:FC1A."
+      }
+    },
+    {
+      "at": "80FDB8",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Bridge from the common actor dispatcher.",
+      "notes": {
+        "80FDB8": "Long call with the current actor in D.",
+        "80FDBC": "Return to the pool scan after the actor returns long."
+      }
+    },
+    {
+      "at": "08F6CE",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Select an even mode directly with eight-bit indexes.",
+      "notes": {
+        "08F6CE": "Already a byte displacement.",
+        "08F6D0": "Four bank $08 words. No bounds check here."
+      }
+    },
+    {
+      "at": "08F6DB",
+      "count": 13,
+      "m": 8,
+      "x": 8,
+      "role": "Mode 0 installs a stationary weapon receiver.",
+      "notes": {
+        "08F6DD": "Wait from the next update.",
+        "08F6DF": "Enable receiver with value 2.",
+        "08F6E3": "Response class $17.",
+        "08F6E5": "Open the hit gate.",
+        "08F6E9": "Ten HP.",
+        "08F6F0": "Store the 16-bit collision record address under the bank $06 data convention.",
+        "08F6F4": "No hit scan during setup."
+      }
+    },
+    {
+      "at": "08F6F5",
+      "count": 6,
+      "m": 8,
+      "x": 8,
+      "role": "Mode 2 checks the common weapon result.",
+      "notes": {
+        "08F6F5": "Scan weapon slots. A and indexes return eight-bit.",
+        "08F6F9": "A zero result, including deflection, keeps the actor waiting.",
+        "08F6FD": "Any nonzero result schedules mode 4.",
+        "08F6FF": "Reset the one-time entry latch."
+      }
+    },
+    {
+      "at": "08F702",
+      "count": 26,
+      "m": 8,
+      "x": 8,
+      "role": "Mode 4 counts down to seven edits and the pickup rolls.",
+      "notes": {
+        "08F704": "Bypass setup on later calls.",
+        "08F70A": "Load 120 ticks.",
+        "08F70C": "Start at command 0.",
+        "08F710": "Start horizontal shake with the same duration.",
+        "08F714": "Even the setup call decrements the counter.",
+        "08F716": "Between edits, go directly to the effect requests.",
+        "08F71A": "Reload two ticks.",
+        "08F71E": "Pass the current command in A. The stage selects the command list.",
+        "08F722": "Increment only after the map service returns.",
+        "08F728": "Issue commands 0 through 6 on turns 120, 122, 124, 126, 128, 130 and 132.",
+        "08F72C": "Schedule teardown for the next call.",
+        "08F730": "First row 1 pickup roll.",
+        "08F736": "Second draw with a fresh selector.",
+        "08F73C": "Third draw, then continue through both effect requests."
+      }
+    },
+    {
+      "at": "08F740",
+      "count": 26,
+      "m": 8,
+      "x": 8,
+      "role": "Mode 4 makes two region effect requests per turn.",
+      "notes": {
+        "08F745": "Left edge minus 32.",
+        "08F74B": "Top edge minus 32.",
+        "08F751": "X draw mask $003F.",
+        "08F757": "Y draw mask $003F.",
+        "08F75D": "The frame counter must have both low bits clear to allocate.",
+        "08F762": "First request consumes shared scratch.",
+        "08F76B": "Rebuild the entire argument set.",
+        "08F788": "Tail call for a second request, including on the final edit."
+      }
+    },
+    {
+      "at": "08F78C",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Mode 6 signals completion before deactivation.",
+      "notes": {
+        "08F78C": "Increment the shared byte once.",
+        "08F78F": "Use the direct clear path at $00:DB5C."
+      }
+    },
+    {
+      "at": "00DB5C",
+      "count": 6,
+      "m": 8,
+      "x": 8,
+      "role": "Clear the actor header and flag words.",
+      "notes": {
+        "00DB5E": "Clear active byte and mode.",
+        "00DB60": "Clear submode pair.",
+        "00DB62": "Clear flag pair."
+      }
+    },
+    {
+      "at": "08D79A",
+      "count": 18,
+      "m": 8,
+      "x": 8,
+      "role": "Receiver and weapon gates on the wait path.",
+      "notes": {
+        "08D7A2": "Reject zero low-seven-bit HP.",
+        "08D7A6": "Skip a blocked receiver.",
+        "08D7AA": "Skip if flags are zero.",
+        "08D7AC": "First weapon slot with sixteen-bit X.",
+        "08D7B9": "Skip a blocked weapon.",
+        "08D7BF": "Continue on failed overlap.",
+        "08D7C1": "Process the first accepted overlap."
+      }
+    },
+    {
+      "at": "08D7C4",
+      "count": 9,
+      "m": 8,
+      "x": 16,
+      "role": "Advance the weapon cursor or return zero.",
+      "notes": {
+        "08D7CE": "Stride $40 up to, excluding, $1318.",
+        "08D7D2": "Return A=0 with Z set."
+      }
+    },
+    {
+      "at": "08DA9B",
+      "count": 25,
+      "m": 8,
+      "x": 16,
+      "role": "Select a response from the receiver class and weapon ID.",
+      "notes": {
+        "08DAA6": "Zero-extended weapon selector.",
+        "08DAAC": "Both damaging codes here skip the special case for ID 7.",
+        "08DAB9": "Class $17 indexes $06:F3D2. Its word $00D8 is relative to $F3A4.",
+        "08DABD": "Add the weapon ID in bytes.",
+        "08DAC3": "Clear the secondary flag.",
+        "08DACE": "Default primary result 1."
+      }
+    },
+    {
+      "at": "08DAD4",
+      "count": 8,
+      "m": 8,
+      "x": 16,
+      "role": "Separate ordinary damage from special responses.",
+      "notes": {
+        "08DAD4": "Row at $06:F47C. Of IDs $00 through $25, only $04 and $25 lack bit 7.",
+        "08DAD7": "Positive $10 and $7F responses take the normal damage path.",
+        "08DADF": "All other examined codes yield $80 and select offset zero."
+      }
+    },
+    {
+      "at": "08DB7D",
+      "count": 12,
+      "m": 8,
+      "x": 16,
+      "role": "Special response zero redirects the weapon.",
+      "notes": {
+        "08DB82": "Set weapon mode 4.",
+        "08DB93": "Block the weapon except on the two bypasses.",
+        "08DB96": "Clear primary result so actor $46 stays in mode 2.",
+        "08DB99": "Raise the separate secondary flag."
+      }
+    },
+    {
+      "at": "08DAFD",
+      "count": 6,
+      "m": 8,
+      "x": 16,
+      "role": "Subtract ordinary damage from the low HP bits.",
+      "notes": {
+        "08DB02": "At 10 HP both 16 and 127 damage leave a negative difference.",
+        "08DB05": "Take the lethal branch.",
+        "08DB07": "Exact depletion also qualifies."
+      }
+    },
+    {
+      "at": "08DB28",
+      "count": 7,
+      "m": 8,
+      "x": 16,
+      "role": "Lethal response for the two damaging codes.",
+      "notes": {
+        "08DB28": "Zero receiver HP.",
+        "08DB2C": "Report $FF in the primary result.",
+        "08DB31": "Set weapon mode 6.",
+        "08DB36": "Mark the receiver HP high bit."
+      }
+    },
+    {
+      "at": "08DB70",
+      "count": 6,
+      "m": 16,
+      "x": 16,
+      "role": "Restore the response flags saved at $08:DB54.",
+      "notes": {
+        "08DB73": "Secondary flag controls overflow.",
+        "08DB77": "Final pull restores the primary result and sets Z tested by $08:F6F9."
+      }
+    },
+    {
+      "at": "02A77F",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "A producer of weapon ID $25.",
+      "notes": {
+        "02A77F": "The call from $02:A3F5 requests a weapon slot through $00:DB02."
+      }
+    },
+    {
+      "at": "02A783",
+      "count": 8,
+      "m": 8,
+      "x": 16,
+      "role": "Bind the allocated weapon to its producer.",
+      "notes": {
+        "02A783": "On failure skip all writes. The allocator returns 8-bit A and 16-bit X.",
+        "02A78A": "Weapon selector $25.",
+        "02A790": "Copy D to the weapon owner link. This is separate from actor $46."
+      }
+    },
+    {
+      "at": "01A9E8",
+      "count": 6,
+      "m": 8,
+      "x": 8,
+      "role": "Weapon $25 checks its own owner.",
+      "notes": {
+        "01A9EA": "Load the producer address.",
+        "01A9F2": "A live owner keeps the link usable.",
+        "01A9F4": "Otherwise release this weapon."
+      }
+    },
+    {
+      "at": "2AA800",
+      "count": 7,
+      "m": 8,
+      "x": 8,
+      "role": "Remove caller displacement before applying a map command.",
+      "notes": {
+        "2AA803": "Clear both displacement words.",
+        "2AA80F": "A still contains the command index."
+      }
+    },
+    {
+      "at": "2AA814",
+      "count": 22,
+      "m": 8,
+      "x": 8,
+      "role": "Resolve the stage and command tables.",
+      "notes": {
+        "2AA818": "Double the command ID.",
+        "2AA81F": "Set DBR to $04.",
+        "2AA823": "Move D to zero.",
+        "2AA82F": "Stage 7 contributes the byte displacement $00AA.",
+        "2AA833": "Read one word at $04:DECE + twice the command.",
+        "2AA836": "Store the command pointer in scratch."
+      }
+    },
+    {
+      "at": "2AA84E",
+      "count": 2,
+      "m": 16,
+      "x": 16,
+      "role": "Select the foreground path.",
+      "notes": {
+        "2AA84F": "Each header is 1. Keep the default zero layer offset."
+      }
+    },
+    {
+      "at": "2AA873",
+      "count": 13,
+      "m": 16,
+      "x": 16,
+      "role": "Interpret the command control byte.",
+      "notes": {
+        "2AA878": "End on a zero masked value.",
+        "2AA87A": "Controls $91 and $90 each request eight cells.",
+        "2AA87B": "Even selects horizontal progression.",
+        "2AA883": "Odd advances the coordinate selector to Y.",
+        "2AA888": "Store the count.",
+        "2AA88F": "Keep the orientation and high mode bit."
+      }
+    },
+    {
+      "at": "2AA8A5",
+      "count": 4,
+      "m": 16,
+      "x": 16,
+      "role": "Resolve the command-relative source word.",
+      "notes": {
+        "2AA8A8": "Add the current command base.",
+        "2AA8AA": "Commands 0 and 2 through 6 share $04:E508. Command 1 uses $04:E4CB."
+      }
+    },
+    {
+      "at": "2AA8C2",
+      "count": 14,
+      "m": 16,
+      "x": 16,
+      "role": "Write each foreground cell then advance the selected coordinate.",
+      "notes": {
+        "2AA8C4": "Commit the map word.",
+        "2AA8C8": "Check refresh after the write.",
+        "2AA8D0": "Select the advancing coordinate.",
+        "2AA8D9": "Add 16 world units.",
+        "2AA8DE": "Repeat for the remaining cells."
+      }
+    },
+    {
+      "at": "08DFF5",
+      "count": 15,
+      "m": 8,
+      "x": 8,
+      "role": "Each row 1 pickup request uses one weighted draw.",
+      "notes": {
+        "08DFFA": "One new random byte per invocation.",
+        "08E000": "Subtract row weights until borrow.",
+        "08E003": "Continue while the byte covers the bucket.",
+        "08E00A": "Select one of the five nonempty buckets. Each needs a free pickup slot."
+      }
+    },
+    {
+      "at": "08E123",
+      "count": 26,
+      "m": 8,
+      "x": 8,
+      "role": "Frame-gated effect coordinates.",
+      "notes": {
+        "08E129": "No allocation if either low frame bit is set. The earlier $08:E115 can also consume RNG on a multiple of 16.",
+        "08E131": "Mask the X draw to 0..63.",
+        "08E141": "World X + draw - 32.",
+        "08E148": "Mask a separate Y draw.",
+        "08E158": "World Y + draw - 32.",
+        "08E161": "Ask $08:E0BE to allocate effect ID 2, subtype 5, parameter 8. Pool failure can skip creation."
+      }
+    }
+  ],
+  "fields": [
+    {
+      "base": "Actor $46 direct page",
+      "offset": "+$00",
+      "size": 1,
+      "meaning": "Active byte tested by the slot loop and cleared by teardown.",
+      "refs": [
+        "80D1C9",
+        "00DB5E"
+      ]
+    },
+    {
+      "base": "Actor $46 direct page",
+      "offset": "+$01",
+      "size": 1,
+      "meaning": "Even mode offset. Setup 0, wait 2, timed commands 4, teardown 6.",
+      "refs": [
+        "08F6CE",
+        "08F6DD",
+        "08F6FD",
+        "08F72C"
+      ]
+    },
+    {
+      "base": "Actor $46 direct page",
+      "offset": "+$02",
+      "size": 1,
+      "meaning": "Mode 4 initialization latch. Zero schedules setup, then nonzero skips it.",
+      "refs": [
+        "08F6FF",
+        "08F702",
+        "08F706"
+      ]
+    },
+    {
+      "base": "Actor $46 direct page",
+      "offset": "+$05",
+      "size": 2,
+      "meaning": "Integer world X, used for the effect center.",
+      "refs": [
+        "80D213",
+        "08E137"
+      ]
+    },
+    {
+      "base": "Actor $46 direct page",
+      "offset": "+$08",
+      "size": 2,
+      "meaning": "Integer world Y, used for the effect center.",
+      "refs": [
+        "80D217",
+        "08E14E"
+      ]
+    },
+    {
+      "base": "Actor $46 direct page",
+      "offset": "+$0A",
+      "size": 1,
+      "meaning": "Type 3 selector $46, doubled for the bank $80 table.",
+      "refs": [
+        "80D221"
+      ]
+    },
+    {
+      "base": "Actor $46 direct page",
+      "offset": "+$0E",
+      "size": 1,
+      "meaning": "Receiver flags initialized to 2. The overlap scan rejects zero.",
+      "refs": [
+        "08F6DF",
+        "08D7A8"
+      ]
+    },
+    {
+      "base": "Actor $46 direct page",
+      "offset": "+$20",
+      "size": 2,
+      "meaning": "Short collision record pointer $D5C6, bank $06.",
+      "refs": [
+        "08F6F0"
+      ]
+    },
+    {
+      "base": "Actor $46 direct page",
+      "offset": "+$27",
+      "size": 1,
+      "meaning": "Low seven bits hold HP, initially 10. Lethal damage sets bit 7.",
+      "refs": [
+        "08F6E9",
+        "08D79C",
+        "08DB28",
+        "08DB36"
+      ]
+    },
+    {
+      "base": "Actor $46 direct page",
+      "offset": "+$28",
+      "size": 1,
+      "meaning": "Class $17 selects a relative damage row.",
+      "refs": [
+        "08F6E3",
+        "08DAB2"
+      ]
+    },
+    {
+      "base": "Actor $46 direct page",
+      "offset": "+$30",
+      "size": 1,
+      "meaning": "Nonzero suppresses the receiver scan.",
+      "refs": [
+        "08F6E5",
+        "08D7A4"
+      ]
+    },
+    {
+      "base": "Actor $46 direct page",
+      "offset": "+$33",
+      "size": 1,
+      "meaning": "Zero-based stage command, incremented after each service call. Seven ends the sequence.",
+      "refs": [
+        "08F70C",
+        "08F71C",
+        "08F722",
+        "08F724"
+      ]
+    },
+    {
+      "base": "Actor $46 direct page",
+      "offset": "+$34",
+      "size": 1,
+      "meaning": "Mode 4 countdown in actor updates. Starts at 120 and reloads 2.",
+      "refs": [
+        "08F70A",
+        "08F714",
+        "08F71A"
+      ]
+    },
+    {
+      "base": "Weapon slot",
+      "offset": "+$0A",
+      "size": 1,
+      "meaning": "Code indexed into the receiver row. A producer writes $25 after the weapon allocator succeeds.",
+      "refs": [
+        "02A78A",
+        "08DAA0"
+      ]
+    },
+    {
+      "base": "Weapon $25",
+      "offset": "+$0C",
+      "size": 2,
+      "meaning": "Producer address checked by the weapon. No matching link is written to the receiver.",
+      "refs": [
+        "02A790",
+        "01A9EA"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$1F53",
+      "size": 1,
+      "meaning": "Shared byte incremented on the teardown update.",
+      "refs": [
+        "08F78C"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$09CC",
+      "size": 1,
+      "meaning": "Frame counter. Mask 3 permits paired effect attempts every fourth counter value. Consecutive ticks over 132 updates yield 33 qualifying ticks and 66 allocation attempts.",
+      "refs": [
+        "08E123",
+        "08E126"
+      ]
+    },
+    {
+      "base": "Bank $04",
+      "offset": "$DE32",
+      "size": 2,
+      "meaning": "Stage 7 table displacement $00AA from $DE24.",
+      "refs": [
+        "2AA82F"
+      ]
+    },
+    {
+      "base": "Bank $06",
+      "offset": "$F47C",
+      "size": 38,
+      "meaning": "Inspected weapon ID range $00..$25. All entries are $80 except $04 at $10 and $25 at $7F.",
+      "refs": [
+        "08DAD4",
+        "08DB02"
+      ]
+    },
+    {
+      "base": "Bank $06",
+      "offset": "$B09E",
+      "size": 8,
+      "meaning": "Pickup weight row 1. Five positive weights sum to 256, so each of the three draws requests a pickup.",
+      "refs": [
+        "08E000"
+      ]
+    }
+  ],
+  "pointers": [
+    {
+      "at": "80FC1A",
+      "target": "80FDB8",
+      "use": "80D225",
+      "width": 2,
+      "bank": "80",
+      "meaning": "Word at $FB8E + 2 * $46 in the dispatcher's program bank."
+    },
+    {
+      "at": "80FDB9",
+      "target": "08F6CE",
+      "use": "80FDB8",
+      "width": 3,
+      "bank": "08",
+      "meaning": "Full target of the assigned type 3 bridge."
+    },
+    {
+      "at": "08F6D3",
+      "target": "08F6DB",
+      "use": "08F6D0",
+      "width": 2,
+      "bank": "08",
+      "meaning": "Mode 0 setup in bank $08."
+    },
+    {
+      "at": "08F6D5",
+      "target": "08F6F5",
+      "use": "08F6D0",
+      "width": 2,
+      "bank": "08",
+      "meaning": "Mode 2 wait for hit in bank $08."
+    },
+    {
+      "at": "08F6D7",
+      "target": "08F702",
+      "use": "08F6D0",
+      "width": 2,
+      "bank": "08",
+      "meaning": "Mode 4 timed edits in bank $08."
+    },
+    {
+      "at": "08F6D9",
+      "target": "08F78C",
+      "use": "08F6D0",
+      "width": 2,
+      "bank": "08",
+      "meaning": "Mode 6 teardown in bank $08."
+    },
+    {
+      "at": "08F6EE",
+      "target": "06D5C6",
+      "use": "08F6ED",
+      "width": 2,
+      "bank": "06",
+      "meaning": "Immediate word subsequently stored in the actor collision pointer. Bank $06 supplies centered offsets and two $30 extents."
+    },
+    {
+      "at": "08F6F6",
+      "target": "08D79A",
+      "use": "08F6F5",
+      "width": 3,
+      "bank": "08",
+      "meaning": "Weapon overlap and response."
+    },
+    {
+      "at": "08F711",
+      "target": "08DF87",
+      "use": "08F710",
+      "width": 3,
+      "bank": "08",
+      "meaning": "Shake initialization."
+    },
+    {
+      "at": "08F71F",
+      "target": "2AA800",
+      "use": "08F71E",
+      "width": 3,
+      "bank": "2A",
+      "meaning": "Stage map command with no displacement."
+    },
+    {
+      "at": "08F731",
+      "target": "08DFF5",
+      "use": "08F730",
+      "width": 3,
+      "bank": "08",
+      "meaning": "Pickup draw 1."
+    },
+    {
+      "at": "08F737",
+      "target": "08DFF5",
+      "use": "08F736",
+      "width": 3,
+      "bank": "08",
+      "meaning": "Pickup draw 2."
+    },
+    {
+      "at": "08F73D",
+      "target": "08DFF5",
+      "use": "08F73C",
+      "width": 3,
+      "bank": "08",
+      "meaning": "Pickup draw 3."
+    },
+    {
+      "at": "08F763",
+      "target": "08E10B",
+      "use": "08F762",
+      "width": 3,
+      "bank": "08",
+      "meaning": "Region request 1."
+    },
+    {
+      "at": "08F789",
+      "target": "08E10B",
+      "use": "08F788",
+      "width": 3,
+      "bank": "08",
+      "meaning": "Region request 2."
+    },
+    {
+      "at": "08F790",
+      "target": "00DB5C",
+      "use": "08F78F",
+      "width": 3,
+      "bank": "00",
+      "meaning": "Slot release."
+    },
+    {
+      "at": "08DB79",
+      "target": "08DB7D",
+      "use": "08DADF",
+      "width": 2,
+      "bank": "08",
+      "meaning": "First bank $08 special response word, indexed by the low seven bits of $80."
+    },
+    {
+      "at": "04DECE",
+      "target": "04E4B2",
+      "use": "2AA833",
+      "width": 2,
+      "bank": "04",
+      "meaning": "Stage $07 command 0 on turn 120. Two columns at X=4160 and 4176, Y=4864 through 4976."
+    },
+    {
+      "at": "04DED0",
+      "target": "04E4C2",
+      "use": "2AA833",
+      "width": 2,
+      "bank": "04",
+      "meaning": "Stage $07 command 1 on turn 122. Eight cells from X=4112 through 4224 at Y=5072."
+    },
+    {
+      "at": "04DED2",
+      "target": "04E4DB",
+      "use": "2AA833",
+      "width": 2,
+      "bank": "04",
+      "meaning": "Stage $07 command 2 on turn 124. Eight cells from X=4112 through 4224 at Y=5056."
+    },
+    {
+      "at": "04DED4",
+      "target": "04E4E4",
+      "use": "2AA833",
+      "width": 2,
+      "bank": "04",
+      "meaning": "Stage $07 command 3 on turn 126. Eight cells from X=4112 through 4224 at Y=5040."
+    },
+    {
+      "at": "04DED6",
+      "target": "04E4ED",
+      "use": "2AA833",
+      "width": 2,
+      "bank": "04",
+      "meaning": "Stage $07 command 4 on turn 128. Eight cells from X=4112 through 4224 at Y=5024."
+    },
+    {
+      "at": "04DED8",
+      "target": "04E4F6",
+      "use": "2AA833",
+      "width": 2,
+      "bank": "04",
+      "meaning": "Stage $07 command 5 on turn 130. Eight cells from X=4112 through 4224 at Y=5008."
+    },
+    {
+      "at": "04DEDA",
+      "target": "04E4FF",
+      "use": "2AA833",
+      "width": 2,
+      "bank": "04",
+      "meaning": "Stage $07 command 6 on turn 132. Eight cells from X=4112 through 4224 at Y=4992."
+    },
+    {
+      "at": "08E00F",
+      "target": "08E02A",
+      "use": "08E00A",
+      "width": 2,
+      "bank": "08",
+      "meaning": "Row 1 draw 0-59 selects ID 2 subtype 2."
+    },
+    {
+      "at": "08E011",
+      "target": "08E026",
+      "use": "08E00A",
+      "width": 2,
+      "bank": "08",
+      "meaning": "Row 1 draw 60-144 selects ID 2 subtype 0."
+    },
+    {
+      "at": "08E013",
+      "target": "08E021",
+      "use": "08E00A",
+      "width": 2,
+      "bank": "08",
+      "meaning": "Row 1 draw 145-194 selects ID 1 subtype 1."
+    },
+    {
+      "at": "08E015",
+      "target": "08E01D",
+      "use": "08E00A",
+      "width": 2,
+      "bank": "08",
+      "meaning": "Row 1 draw 195-239 selects ID 1 subtype 0."
+    },
+    {
+      "at": "08E017",
+      "target": "08E02F",
+      "use": "08E00A",
+      "width": 2,
+      "bank": "08",
+      "meaning": "Row 1 draw 240-255 selects ID 4."
+    }
+  ],
+  "gaps": [
+    "Static review only. Confirm which weapon owners reach this placement, which update first qualifies for the frame mask, and how slot pressure affects each allocation in a live run.",
+    "No verified object name, terrain material, downstream interpretation of $1F53 or XSharp runtime parity. Native event 74 is a separate marker at (4176,5060). Proximity alone does not identify it as a child or reward."
+  ]
+}

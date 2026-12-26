@@ -1,0 +1,952 @@
+{
+  "id": "x2-pool-f653-2e",
+  "game": "X2",
+  "title": "Morph Moth thread extension and the terminal return at $03:E8B9",
+  "summary": "No static type 1 placement of $2E appears in the X2 USA event tuples. The thread head dynamically creates these links through $00:DA97. The first active substate mirrors bit 1 of $09CC into the $40 attribute and waits for $1F5B. A nonzero signal sets selector $0A and changes +$02 to $02. The next dispatch calls the single RTS at $03:E8B9. The neighboring position routine starts one byte later and is explicitly called by small ID $2D.",
+  "sources": [
+    "MegaEDXCore/Research/mmx2-morph-moth.json",
+    "docs/parity/native-code/x2/x2-morph-moth.md",
+    "docs/bosses/review/morph-moth/Timing.md",
+    "docs/parity/native-code/x2/x2-service-08c690.md"
+  ],
+  "blocks": [
+    {
+      "at": "80D008",
+      "m": 8,
+      "x": 8,
+      "role": "Main scan of forty $20-byte records",
+      "notes": {
+        "80D00D": "Select the current record as direct page, starting at $1818.",
+        "80D012": "Skip an empty record.",
+        "80D016": "Clear bit 7 of +$0E before updating.",
+        "80D01A": "Double the byte ID in A8 for the indexed word lookup.",
+        "80D01C": "Call the selected bank-$80 bridge."
+      },
+      "count": 12
+    },
+    {
+      "at": "80D01F",
+      "m": 8,
+      "x": 8,
+      "role": "Advance after each bridge returns",
+      "notes": {
+        "80D022": "Add $20 with carry cleared.",
+        "80D028": "Repeat below the exclusive $1D18 limit."
+      },
+      "count": 7
+    },
+    {
+      "at": "80D02D",
+      "m": 8,
+      "x": 8,
+      "role": "Alternate scan of the same records",
+      "notes": {
+        "80D039": "The alternate update path requires bit 7 of +$00.",
+        "80D043": "Use the same doubled ID and table."
+      },
+      "count": 14
+    },
+    {
+      "at": "80D048",
+      "m": 8,
+      "x": 8,
+      "role": "Alternate path for positive headers and common advance",
+      "notes": {
+        "80D04A": "Skip the secondary service when +$0E bit 7 is clear.",
+        "80D050": "Resume the same $20 stride."
+      },
+      "count": 10
+    },
+    {
+      "at": "80F7BD",
+      "m": 8,
+      "x": 8,
+      "role": "Bridge for $F653 ID $2E",
+      "notes": {
+        "80F7BD": "The long call preserves the short return to the pool scan."
+      },
+      "count": 2
+    },
+    {
+      "at": "03E86E",
+      "m": 8,
+      "x": 8,
+      "role": "Select the major state of a small $2E link",
+      "notes": {
+        "03E86E": "Use +$01 as an even byte displacement without doubling.",
+        "03E870": "The two program-bank words start at $03:E873."
+      },
+      "count": 2
+    },
+    {
+      "at": "03E877",
+      "m": 8,
+      "x": 8,
+      "role": "Initialize a new extension link",
+      "notes": {
+        "03E877": "Use the same slot and group setup as $2D.",
+        "03E87C": "Submit selector $09 to the sequence initializer.",
+        "03E882": "Advance to major offset $02.",
+        "03E884": "Start with substate zero and tail-call the common visibility service."
+      },
+      "count": 7
+    },
+    {
+      "at": "03E921",
+      "m": 8,
+      "x": 8,
+      "role": "Common link fields",
+      "notes": {
+        "03E923": "Read the slot-specific byte for index $4A.",
+        "03E929": "Read the corresponding attribute byte.",
+        "03E931": "Set +$12 to $06.",
+        "03E935": "Set sequence group $4F."
+      },
+      "count": 10
+    },
+    {
+      "at": "03E88A",
+      "m": 8,
+      "x": 8,
+      "role": "Update by a second unscaled byte displacement",
+      "notes": {
+        "03E88C": "Call one of two entries with a local return address.",
+        "03E88F": "Both entries return here and then run the visibility service."
+      },
+      "count": 3
+    },
+    {
+      "at": "03E897",
+      "m": 8,
+      "x": 8,
+      "role": "Mirror the shared bit into the link attributes",
+      "notes": {
+        "03E899": "Clear only bit $40 of +$11.",
+        "03E89E": "Isolate bit 1.",
+        "03E8A4": "Set bit $40 when that bit was one."
+      },
+      "count": 7
+    },
+    {
+      "at": "03E8A6",
+      "m": 8,
+      "x": 8,
+      "role": "Latch the transition on the shared signal",
+      "notes": {
+        "03E8A9": "A zero signal leaves the substate unchanged.",
+        "03E8AD": "A nonzero signal overrides the preceding toggle by clearing $40.",
+        "03E8B1": "Select sequence $0A once.",
+        "03E8B7": "Change the substate to $02, bypassing future toggles and signal reads."
+      },
+      "count": 8
+    },
+    {
+      "at": "03E8B9",
+      "m": 8,
+      "x": 8,
+      "role": "Both substate paths return at this same opcode",
+      "notes": {
+        "03E8B9": "The substate $02 table entry points directly here. The caller still reaches $03:E88F."
+      },
+      "count": 1
+    },
+    {
+      "at": "00DA97",
+      "m": 8,
+      "x": 8,
+      "role": "Search the exact pool dispatched by $F653",
+      "notes": {
+        "00DA9C": "Read both header bytes.",
+        "00DA9F": "A zero word gives the first free address.",
+        "00DAA7": "Stop at the exclusive end after $20-byte strides.",
+        "00DAAE": "Return A8=1, Z clear and X16 on exhaustion."
+      },
+      "count": 13
+    },
+    {
+      "at": "00DAFF",
+      "m": 16,
+      "x": 16,
+      "role": "Return the selected address",
+      "notes": {
+        "00DAFF": "Set Z and M8 while preserving the chosen X16."
+      },
+      "count": 2
+    },
+    {
+      "at": "03E7F6",
+      "m": 8,
+      "x": 16,
+      "role": "Activate a new link in the free small record",
+      "notes": {
+        "03E7F6": "Raise the header from zero to one.",
+        "03E7FB": "The dynamic ID belongs to the $F653 table.",
+        "03E800": "Logical shift of the incremented producer counter gives the parameter.",
+        "03E804": "Initialize the major offset to zero."
+      },
+      "count": 7
+    },
+    {
+      "at": "03E807",
+      "m": 8,
+      "x": 16,
+      "role": "Copy the starting coordinates and append the record address",
+      "notes": {
+        "03E80C": "Set the producer word +$1C to $0400.",
+        "03E810": "Copy integer X.",
+        "03E815": "Copy integer Y.",
+        "03E818": "Clear both +$02 and +$03 in the new record.",
+        "03E81B": "Preserve the allocated slot address in Y.",
+        "03E822": "Twice the unsigned count gives a byte offset.",
+        "03E825": "Store the low-RAM slot address in the bank-$7F word array.",
+        "03E82B": "Increment the count only after publishing the address."
+      },
+      "count": 18
+    },
+    {
+      "at": "80F62B",
+      "m": 8,
+      "x": 8,
+      "role": "Bridge for the thread head in a separate record pool",
+      "notes": {
+        "80F62B": "The head uses the $F59A table. It allocates its $2E links through $00:DA97."
+      },
+      "count": 2
+    },
+    {
+      "at": "03E768",
+      "m": 8,
+      "x": 8,
+      "role": "Select the thread head major state",
+      "notes": {
+        "03E76A": "Two bank-$03 words at $E76D."
+      },
+      "count": 2
+    },
+    {
+      "at": "03E771",
+      "m": 8,
+      "x": 8,
+      "role": "Prepare the link producer",
+      "notes": {
+        "03E785": "The head uses the same group as its links.",
+        "03E797": "Start with a $0400 vertical velocity word.",
+        "03E79B": "Initialize the alternating counter.",
+        "03E79D": "Clear the list count.",
+        "03E7A0": "Start with the taut signal off.",
+        "03E7A9": "Enter major offset two and reset the action."
+      },
+      "count": 27
+    },
+    {
+      "at": "03E7B0",
+      "m": 8,
+      "x": 8,
+      "role": "Select the head action",
+      "notes": {
+        "03E7B2": "Dispatch extension or hold through a separate pair of words.",
+        "03E7B5": "After either action transfer to the visibility service."
+      },
+      "count": 3
+    },
+    {
+      "at": "03E7BD",
+      "m": 8,
+      "x": 8,
+      "role": "Contact takes priority over another allocation",
+      "notes": {
+        "03E7C7": "Test ceiling bit $08 after the movement and contact services.",
+        "03E7C9": "A clear bit continues to the alternating request counter.",
+        "03E7CD": "Publish $FF to the cocoon-ready byte.",
+        "03E7D2": "Reuse the counter for a ten-update hold.",
+        "03E7D4": "Publish $0A as the signal seen by the links.",
+        "03E7D9": "Switch to the hold action."
+      },
+      "count": 13
+    },
+    {
+      "at": "03E7DC",
+      "m": 8,
+      "x": 8,
+      "role": "Attempt on even pre-increment counts only",
+      "notes": {
+        "03E7DF": "Store the new counter.",
+        "03E7E1": "Undo the increment in A only to test the prior parity.",
+        "03E7E4": "The first extension call qualifies. Odd prior counts return."
+      },
+      "count": 7
+    },
+    {
+      "at": "03E7E7",
+      "m": 8,
+      "x": 8,
+      "role": "Search for a $20-byte slot",
+      "notes": {
+        "03E7E7": "Use the small allocator. Both return paths leave wide indices."
+      },
+      "count": 1
+    },
+    {
+      "at": "03E7EB",
+      "m": 8,
+      "x": 16,
+      "role": "Handle allocation failure",
+      "notes": {
+        "03E7EB": "Z set selects the success path.",
+        "03E7ED": "Zero both velocity bytes on failure.",
+        "03E7F1": "Decrement twice to undo two ticks. Starting at zero this leaves $FF, then the next counter step wraps and skips allocation."
+      },
+      "count": 6
+    },
+    {
+      "at": "03E82F",
+      "m": 8,
+      "x": 8,
+      "role": "Hold for exactly ten subsequent action calls",
+      "notes": {
+        "03E831": "The call reducing one to zero branches to the release block."
+      },
+      "count": 3
+    },
+    {
+      "at": "03E834",
+      "m": 8,
+      "x": 8,
+      "role": "End the signal and release the head",
+      "notes": {
+        "03E834": "Clear $1F5B. Latched $2E links no longer read the signal.",
+        "03E837": "Release the head record and return through its action caller."
+      },
+      "count": 3
+    },
+    {
+      "at": "80F7B8",
+      "m": 8,
+      "x": 8,
+      "role": "Compare the adjacent small ID $2D",
+      "notes": {
+        "80F7B8": "This distinct bridge reaches the moving link."
+      },
+      "count": 2
+    },
+    {
+      "at": "03E83C",
+      "m": 8,
+      "x": 8,
+      "role": "Select a $2D link routine",
+      "notes": {
+        "03E83E": "Three program-bank words including a direct release path."
+      },
+      "count": 2
+    },
+    {
+      "at": "03E847",
+      "m": 8,
+      "x": 8,
+      "role": "Differentiate the neighboring initialization",
+      "notes": {
+        "03E847": "Both IDs share the common setup.",
+        "03E852": "Here the pose cache starts at $FF.",
+        "03E856": "This explicit short call reaches the opcode after the $2E return."
+      },
+      "count": 10
+    },
+    {
+      "at": "03E861",
+      "m": 8,
+      "x": 8,
+      "role": "Move the $2D link again on updates",
+      "notes": {
+        "03E863": "Call $E8BA and return to the visibility tail."
+      },
+      "count": 3
+    },
+    {
+      "at": "03E86A",
+      "m": 8,
+      "x": 8,
+      "role": "Release a $2D link",
+      "notes": {
+        "03E86A": "Major offset four tail-calls the release service."
+      },
+      "count": 1
+    },
+    {
+      "at": "03E8BA",
+      "m": 8,
+      "x": 8,
+      "role": "Pose selection reached from $2D",
+      "notes": {
+        "03E8BC": "Use the high nibble of the shared angle.",
+        "03E8C5": "An unchanged pose still continues to positioning.",
+        "03E8C9": "Double the nibble for a pair of byte fields.",
+        "03E8CF": "The second table byte contributes attribute bits.",
+        "03E8D4": "The first table byte selects the sequence."
+      },
+      "count": 17
+    },
+    {
+      "at": "03E8DB",
+      "m": 8,
+      "x": 8,
+      "role": "A separate list convention used by the moving $2D links",
+      "notes": {
+        "03E8E2": "Skip the predecessor lookup for zero.",
+        "03E8E4": "Subtract two from the unscaled parameter, interpreted here as a byte displacement.",
+        "03E8E7": "Load the predecessor slot address from bank $7F.",
+        "03E8F0": "Add the X delta to the low word.",
+        "03E8FF": "Add sign extension and carry to the high coordinate byte.",
+        "03E90A": "Apply the analogous Y delta.",
+        "03E919": "Preserve carry while completing the high Y byte."
+      },
+      "count": 34
+    },
+    {
+      "at": "03B0DD",
+      "m": 8,
+      "x": 8,
+      "role": "Trace head creation back to the cocoon",
+      "notes": {
+        "03B0DF": "Request a $30-byte record with X16.",
+        "03B0E3": "No local branch checks Z before activating the returned address.",
+        "03B0E8": "Set head ID $13.",
+        "03B0F8": "Copy integer X and Y from the cocoon.",
+        "03B102": "Clear the ready flag before entering the wait."
+      },
+      "count": 18
+    },
+    {
+      "at": "00DA7D",
+      "m": 8,
+      "x": 16,
+      "role": "Check the head allocation limit",
+      "notes": {
+        "00DA82": "Search for a zero header word.",
+        "00DA8D": "The exclusive endpoint is $1818, also the first small slot.",
+        "00DA94": "A full search returns X=$1818 and Z clear."
+      },
+      "count": 13
+    },
+    {
+      "at": "80CFF1",
+      "m": 8,
+      "x": 8,
+      "role": "Locate the head table",
+      "notes": {
+        "80D001": "Load the head ID as a byte.",
+        "80D005": "ID $13 doubles to $26 for the bank-$80 word table."
+      },
+      "count": 12
+    },
+    {
+      "at": "03B10A",
+      "m": 8,
+      "x": 8,
+      "role": "Cocoon reaction to the head signal",
+      "notes": {
+        "03B10D": "Wait for the nonzero $1F55 written on contact.",
+        "03B11A": "Reset the list byte index.",
+        "03B11E": "Initialize the ascent countdown to $80.",
+        "03B122": "Select action $06."
+      },
+      "count": 13
+    },
+    {
+      "at": "03B125",
+      "m": 8,
+      "x": 8,
+      "role": "Cocoon removal cadence",
+      "notes": {
+        "03B127": "The zero countdown takes another path before list access.",
+        "03B130": "Reject a negative byte. Zero still passes this test.",
+        "03B136": "Only countdown values divisible by four continue."
+      },
+      "count": 8
+    },
+    {
+      "at": "03B138",
+      "m": 8,
+      "x": 8,
+      "role": "Consume a bank-$7F link list entry",
+      "notes": {
+        "03B13C": "Mask the byte cursor without doubling it.",
+        "03B140": "Read a 16-bit low-RAM address.",
+        "03B145": "Clear header and action words at that address.",
+        "03B14D": "Move to the next two-byte entry.",
+        "03B151": "Decrement even if the old count was zero."
+      },
+      "count": 13
+    }
+  ],
+  "fields": [
+    {
+      "base": "Small record",
+      "offset": "+$00",
+      "size": 1,
+      "meaning": "Nonzero selects the main pass. Bit 7 also selects updates in the alternate pass.",
+      "refs": [
+        "80D010",
+        "80D035",
+        "80D039"
+      ]
+    },
+    {
+      "base": "Small record",
+      "offset": "+$0A",
+      "size": 1,
+      "meaning": "ID $2E in the $F653 table. Other pools use separate ID spaces.",
+      "refs": [
+        "80D018",
+        "80D03F"
+      ]
+    },
+    {
+      "base": "Extension link",
+      "offset": "+$01",
+      "size": 1,
+      "meaning": "Major offset zero on allocation and two after initialization.",
+      "refs": [
+        "03E804",
+        "03E86E",
+        "03E882"
+      ]
+    },
+    {
+      "base": "Extension link",
+      "offset": "+$02",
+      "size": 1,
+      "meaning": "Waiting at zero, latched at two. The latter dispatch returns immediately.",
+      "refs": [
+        "03E884",
+        "03E88A",
+        "03E8B7"
+      ]
+    },
+    {
+      "base": "Extension link",
+      "offset": "+$05",
+      "size": 2,
+      "meaning": "Starting integer X copied from the thread head.",
+      "refs": [
+        "03E80E",
+        "03E810"
+      ]
+    },
+    {
+      "base": "Extension link",
+      "offset": "+$08",
+      "size": 2,
+      "meaning": "Starting integer Y copied from the thread head.",
+      "refs": [
+        "03E813",
+        "03E815"
+      ]
+    },
+    {
+      "base": "Extension link",
+      "offset": "+$0B",
+      "size": 1,
+      "meaning": "Producer stores the incremented counter shifted right once. This immediate $2E controller does not consume the parameter.",
+      "refs": [
+        "03E7FE",
+        "03E800",
+        "03E801"
+      ]
+    },
+    {
+      "base": "Extension link",
+      "offset": "+$11",
+      "size": 1,
+      "meaning": "Initial attribute from bank $7F. In substate zero bit $40 mirrors the shared toggle unless the signal clears it.",
+      "refs": [
+        "03E92D",
+        "03E899",
+        "03E8A4",
+        "03E8AD"
+      ]
+    },
+    {
+      "base": "Extension link",
+      "offset": "+$12",
+      "size": 1,
+      "meaning": "Shared link initializer sets $06.",
+      "refs": [
+        "03E931"
+      ]
+    },
+    {
+      "base": "Extension link",
+      "offset": "+$16",
+      "size": 1,
+      "meaning": "Sequence group $4F shared by selectors $09 and $0A.",
+      "refs": [
+        "03E935",
+        "03E87C",
+        "03E8B1"
+      ]
+    },
+    {
+      "base": "Extension link",
+      "offset": "+$18",
+      "size": 1,
+      "meaning": "Slot-specific value read from $7F:824A.",
+      "refs": [
+        "03E923",
+        "03E927"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$09CC",
+      "size": 1,
+      "meaning": "Only bit 1 is sampled by the waiting state.",
+      "refs": [
+        "03E89B",
+        "03E89E"
+      ]
+    },
+    {
+      "base": "Thread head",
+      "offset": "+$1A",
+      "size": 1,
+      "meaning": "Old even values request a link. Failed requests subtract two from the incremented byte. After contact this becomes a ten-update countdown.",
+      "refs": [
+        "03E79B",
+        "03E7DF",
+        "03E7F3",
+        "03E7D2",
+        "03E82F"
+      ]
+    },
+    {
+      "base": "Thread head",
+      "offset": "+$1C",
+      "size": 2,
+      "meaning": "Starts at $0400. Allocation failure clears both bytes and success sets $0400 again.",
+      "refs": [
+        "03E797",
+        "03E7ED",
+        "03E7EF",
+        "03E80C"
+      ]
+    },
+    {
+      "base": "Thread head",
+      "offset": "+$2B",
+      "size": 1,
+      "meaning": "The $08 contact bit ends extension before checking the counter.",
+      "refs": [
+        "03E7C5",
+        "03E7C7"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$1F5B",
+      "size": 1,
+      "meaning": "Zero during extension, then $0A during the head hold, finally zero. A link can latch the nonzero value just once.",
+      "refs": [
+        "03E7A0",
+        "03E7D4",
+        "03E8A6",
+        "03E834"
+      ]
+    },
+    {
+      "base": "Moving $2D link",
+      "offset": "+$0B",
+      "size": 1,
+      "meaning": "A separate parameter convention. Zero omits position copying. Nonzero addresses $7F:BE00 plus the byte value minus two.",
+      "refs": [
+        "03E8DD",
+        "03E8E2",
+        "03E8E4",
+        "03E8E7"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$1F55",
+      "size": 1,
+      "meaning": "The cocoon waits for this ready byte. The head writes $FF when it sees contact.",
+      "refs": [
+        "03B102",
+        "03E7CD",
+        "03B10A"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$1F56",
+      "size": 1,
+      "meaning": "Successful links increment a byte count after storing their addresses. The cocoon later tests its sign and decrements after removal.",
+      "refs": [
+        "03E79D",
+        "03E81C",
+        "03E82B",
+        "03B12D",
+        "03B151"
+      ]
+    },
+    {
+      "base": "WRAM word list",
+      "offset": "$7F:BE00 + 2*i",
+      "size": 2,
+      "meaning": "Each appended word holds a low-RAM record address. The producer doubles its count. The cocoon uses a byte cursor incremented by two.",
+      "refs": [
+        "03E822",
+        "03E825",
+        "03B140",
+        "03B145",
+        "03B148"
+      ]
+    },
+    {
+      "base": "Cocoon",
+      "offset": "+$34",
+      "size": 1,
+      "meaning": "Ascent timer starts at $80. The first eligible removal occurs at $7C and the last possible one at $04.",
+      "refs": [
+        "03B11E",
+        "03B125",
+        "03B132",
+        "03B134"
+      ]
+    },
+    {
+      "base": "Cocoon",
+      "offset": "+$36",
+      "size": 1,
+      "meaning": "Byte cursor for consuming the word list.",
+      "refs": [
+        "03B11A",
+        "03B13A",
+        "03B14D",
+        "03B14F"
+      ]
+    }
+  ],
+  "pointers": [
+    {
+      "at": "80F6AF",
+      "target": "80F7BD",
+      "use": "80D01C",
+      "width": 2,
+      "meaning": "Bank-$80 word at $F653 + 2 * $2E, also read by $80:D043.",
+      "bank": "80"
+    },
+    {
+      "at": "80F7BE",
+      "target": "03E86E",
+      "use": "80F7BD",
+      "width": 3,
+      "meaning": "Encoded long target for the $2E bridge.",
+      "bank": "03"
+    },
+    {
+      "at": "03E873",
+      "target": "03E877",
+      "use": "03E870",
+      "width": 2,
+      "meaning": "Offset zero initializes the record.",
+      "bank": "03"
+    },
+    {
+      "at": "03E875",
+      "target": "03E88A",
+      "use": "03E870",
+      "width": 2,
+      "meaning": "Offset two enters the update dispatcher.",
+      "bank": "03"
+    },
+    {
+      "at": "03E878",
+      "target": "03E921",
+      "use": "03E877",
+      "width": 2,
+      "meaning": "Shared link initializer in the same program bank.",
+      "bank": "03"
+    },
+    {
+      "at": "03E87D",
+      "target": "08C690",
+      "use": "03E87C",
+      "width": 3,
+      "meaning": "Initialize the link sequence with selector $09.",
+      "bank": "08"
+    },
+    {
+      "at": "03E887",
+      "target": "00D859",
+      "use": "03E886",
+      "width": 3,
+      "meaning": "Initial visibility test.",
+      "bank": "00"
+    },
+    {
+      "at": "03E893",
+      "target": "03E897",
+      "use": "03E88C",
+      "width": 2,
+      "meaning": "Offset zero performs the attribute toggle and signal check.",
+      "bank": "03"
+    },
+    {
+      "at": "03E895",
+      "target": "03E8B9",
+      "use": "03E88C",
+      "width": 2,
+      "meaning": "Offset two targets the RTS itself. There is no fallthrough into $03:E8BA.",
+      "bank": "03"
+    },
+    {
+      "at": "03E890",
+      "target": "00D859",
+      "use": "03E88F",
+      "width": 3,
+      "meaning": "Repeat visibility after either update.",
+      "bank": "00"
+    },
+    {
+      "at": "03E8B2",
+      "target": "08C690",
+      "use": "03E8B1",
+      "width": 3,
+      "meaning": "One-time sequence transition on a nonzero signal.",
+      "bank": "08"
+    },
+    {
+      "at": "80F62C",
+      "target": "03E768",
+      "use": "80F62B",
+      "width": 3,
+      "meaning": "Head routine for ID $13 in the $F59A table.",
+      "bank": "03"
+    },
+    {
+      "at": "03E76D",
+      "target": "03E771",
+      "use": "03E76A",
+      "width": 2,
+      "meaning": "Head setup at offset zero.",
+      "bank": "03"
+    },
+    {
+      "at": "03E76F",
+      "target": "03E7B0",
+      "use": "03E76A",
+      "width": 2,
+      "meaning": "Head update at offset two.",
+      "bank": "03"
+    },
+    {
+      "at": "03E7B9",
+      "target": "03E7BD",
+      "use": "03E7B2",
+      "width": 2,
+      "meaning": "Offset zero checks contact before allocating.",
+      "bank": "03"
+    },
+    {
+      "at": "03E7BB",
+      "target": "03E82F",
+      "use": "03E7B2",
+      "width": 2,
+      "meaning": "Offset two counts down the hold.",
+      "bank": "03"
+    },
+    {
+      "at": "03E7E8",
+      "target": "00DA97",
+      "use": "03E7E7",
+      "width": 3,
+      "meaning": "Small-record allocation for a dynamic $2E link.",
+      "bank": "00"
+    },
+    {
+      "at": "03E838",
+      "target": "00DB5C",
+      "use": "03E837",
+      "width": 3,
+      "meaning": "Clear the head record header and status.",
+      "bank": "00"
+    },
+    {
+      "at": "80F6AD",
+      "target": "80F7B8",
+      "use": "80D01C",
+      "width": 2,
+      "meaning": "Table neighbor $F653 + 2 * $2D.",
+      "bank": "80"
+    },
+    {
+      "at": "80F7B9",
+      "target": "03E83C",
+      "use": "80F7B8",
+      "width": 3,
+      "meaning": "Long destination of small $2D.",
+      "bank": "03"
+    },
+    {
+      "at": "03E841",
+      "target": "03E847",
+      "use": "03E83E",
+      "width": 2,
+      "meaning": "Initialize a $2D link.",
+      "bank": "03"
+    },
+    {
+      "at": "03E843",
+      "target": "03E861",
+      "use": "03E83E",
+      "width": 2,
+      "meaning": "Update a $2D link.",
+      "bank": "03"
+    },
+    {
+      "at": "03E845",
+      "target": "03E86A",
+      "use": "03E83E",
+      "width": 2,
+      "meaning": "Release a $2D link.",
+      "bank": "03"
+    },
+    {
+      "at": "03E857",
+      "target": "03E8BA",
+      "use": "03E856",
+      "width": 2,
+      "meaning": "Initial $2D pose call.",
+      "bank": "03"
+    },
+    {
+      "at": "03E864",
+      "target": "03E8BA",
+      "use": "03E863",
+      "width": 2,
+      "meaning": "Repeated $2D pose call.",
+      "bank": "03"
+    },
+    {
+      "at": "03B0E0",
+      "target": "00DA7D",
+      "use": "03B0DF",
+      "width": 3,
+      "meaning": "Request the head from the $1518 pool.",
+      "bank": "00"
+    },
+    {
+      "at": "80F5C0",
+      "target": "80F62B",
+      "use": "80D005",
+      "width": 2,
+      "meaning": "Head dispatch slot $F59A + 2 * $13.",
+      "bank": "80"
+    }
+  ],
+  "gaps": [
+    "No runtime trace establishes actual link counts, pool contention, whether every link sees the signal or the number of displayed frames.",
+    "Absence of a direct stage placement does not exclude other dynamic producers. The link list stores bare addresses without an ownership check at the shown accesses.",
+    "The head request continues without checking the allocator result. The cocoon also permits a removal when $1F56 equals zero. A full head pool or an extra eligible removal could therefore address an unintended record. No runtime occurrence is established."
+  ]
+}

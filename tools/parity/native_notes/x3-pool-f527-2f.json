@@ -1,0 +1,1314 @@
+{
+  "id": "x3-pool-f527-2f",
+  "game": "X3",
+  "title": "Press Disposer water effects and the projectile owner link",
+  "summary": "For X3 USA, $80:F527 selector $2F is a short record created dynamically from Press Disposer projectile $1B. No direct family-one placement was found. Two callers pass zero for a falling cargo effect and one for the rising flood effect. The child snapshots X and the parent slot address. Mode zero waits for sequence bit seven. Mode one tracks the camera-relative surface using the shared scroll word, then retires on the flood-complete byte. A missing owner exits before the common tick, but a mode-local retirement still reaches the tick and submission calls on that dispatch. The native logic separates the forty-slot effect pool from the eight-slot projectile pool. XSharp's PressDisposerShot computes the same 200-to-176 surface progression on its flood object and kills cargo on the Flooded check. Its inspected switch has no equivalent $2F request at the cargo height gate.",
+  "sources": [
+    "docs/bosses/encounters/X3-PressDisposer.md",
+    "XSharp.Bosses.X3/PressDisposer.cs",
+    "XSharp.Bosses.X3/PressDisposerShot.cs",
+    "XSharp.Bosses.X3/Controllers/PressDisposerControl.cs",
+    "XSharp.Tests/PressDisposerTests.cs",
+    "EnemyExtractor/RomImage.cs"
+  ],
+  "blocks": [
+    {
+      "at": "008036",
+      "count": 4,
+      "m": 16,
+      "x": 16,
+      "role": "Ordinary data-bank setup.",
+      "notes": {
+        "008036": "Normalize both registers.",
+        "00803B": "Install DBR $06. The child parameter table at $D4C1 is data in this bank."
+      }
+    },
+    {
+      "at": "80D9B1",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "Projectile pass selection.",
+      "notes": {
+        "80D9B1": "Read the projectile mode flag.",
+        "80D9B6": "Alternate scan."
+      }
+    },
+    {
+      "at": "80D9BB",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Ordinary projectile pass before the short effect pass.",
+      "notes": {
+        "80D9BB": "A spawned child can initialize later during this same scheduler pass."
+      }
+    },
+    {
+      "at": "80DA16",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "Short-record pass selection.",
+      "notes": {
+        "80DA16": "A nonzero $1F29 requests the alternate scan.",
+        "80DA1B": "Alternate scan."
+      }
+    },
+    {
+      "at": "80DA20",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Ordinary effect scan.",
+      "notes": {
+        "80DA20": "Visit all active short records."
+      }
+    },
+    {
+      "at": "80DB07",
+      "count": 19,
+      "m": 8,
+      "x": 8,
+      "role": "Forty $20-byte records at $1818 through $1D17.",
+      "notes": {
+        "80DB0C": "Install the record as direct page.",
+        "80DB0D": "Enter byte mode for the activity test.",
+        "80DB11": "Skip empty slots.",
+        "80DB15": "Clear bit seven of +$0E.",
+        "80DB17": "Read selector $2F.",
+        "80DB1B": "The byte offset $5E selects $80:F585.",
+        "80DB21": "Advance one stride.",
+        "80DB27": "Stop before $1D18."
+      }
+    },
+    {
+      "at": "80DB2C",
+      "count": 14,
+      "m": 8,
+      "x": 8,
+      "role": "Alternate scan of the same records.",
+      "notes": {
+        "80DB36": "Skip empty slots.",
+        "80DB38": "Positive records do not dispatch. This includes an ordinary newly allocated activity byte of one.",
+        "80DB3C": "Clear the marker before dispatching a negative record.",
+        "80DB42": "Same word table and bridge as the ordinary scan."
+      }
+    },
+    {
+      "at": "80DB47",
+      "count": 10,
+      "m": 8,
+      "x": 8,
+      "role": "Positive activity in the alternate pass can resubmit without running the child.",
+      "notes": {
+        "80DB49": "No submission without the previous marker bit.",
+        "80DB4B": "Call the submission service only.",
+        "80DB52": "Advance $20 bytes.",
+        "80DB58": "Continue below the same limit."
+      }
+    },
+    {
+      "at": "80F690",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Effect $2F bridge.",
+      "notes": {
+        "80F690": "Long-call bank $02 with M8 and X8 on both dispatch paths.",
+        "80F694": "Return to the short-record pass."
+      }
+    },
+    {
+      "at": "02FDF3",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Effect lifecycle.",
+      "notes": {
+        "02FDF5": "Three words indexed by the raw even state at +$01. State four shares the cleanup target used on parent failure."
+      }
+    },
+    {
+      "at": "02FDFF",
+      "count": 10,
+      "m": 8,
+      "x": 8,
+      "role": "Initialize without a first-tick submission.",
+      "notes": {
+        "02FE01": "Set submission index two.",
+        "02FE03": "Use the sequence byte stored by the producer.",
+        "02FE05": "Initialize the sequence. The helper saves status and restores it before returning.",
+        "02FE0B": "Arm state two for the next dispatch.",
+        "02FE0F": "Double the subtype to form a byte offset.",
+        "02FE10": "Save offset zero or two. No local bounds check.",
+        "02FE12": "No owner test or common tick on this initial call."
+      }
+    },
+    {
+      "at": "02FE13",
+      "count": 13,
+      "m": 8,
+      "x": 8,
+      "role": "Validate the parent first, then update a mode and run the common tail.",
+      "notes": {
+        "02FE13": "Use word indexes for the parent pointer.",
+        "02FE15": "Load the saved slot address.",
+        "02FE1A": "An inactive parent takes immediate cleanup.",
+        "02FE21": "Parent state four also retires the child. Other nonzero states are not rejected here.",
+        "02FE23": "Restore byte indexes.",
+        "02FE27": "Dispatch by the doubled subtype.",
+        "02FE2A": "Both mode handlers return here, even if they already cleared the child slot.",
+        "02FE2E": "The submission service follows the sequence tick."
+      }
+    },
+    {
+      "at": "02FE37",
+      "count": 2,
+      "m": 8,
+      "x": 16,
+      "role": "Direct retirement path avoids both common calls.",
+      "notes": {
+        "02FE37": "Parent failure arrives with X16. State four reaches the same encoding with X8. Release leaves index width unchanged."
+      }
+    },
+    {
+      "at": "02FE3C",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "Cargo effect, subtype zero.",
+      "notes": {
+        "02FE3E": "Continue while bit seven of +$0F is clear.",
+        "02FE40": "Release on the existing terminal flag, before the common sequence tick.",
+        "02FE44": "Return to $02:FE2A even after release."
+      }
+    },
+    {
+      "at": "02FE45",
+      "count": 16,
+      "m": 8,
+      "x": 8,
+      "role": "Flood effect, subtype one.",
+      "notes": {
+        "02FE47": "Read the shared vertical scroll word.",
+        "02FE4C": "Subtract the baseline $0138.",
+        "02FE4F": "Save the difference in absolute scratch, not the child direct page.",
+        "02FE52": "Use camera top as the world-space origin.",
+        "02FE56": "Add 200 pixels.",
+        "02FE5A": "Subtract the rise accumulated by the parent.",
+        "02FE5D": "Replace Y every active dispatch. The valid progression is camera top plus 200 down to plus 176.",
+        "02FE61": "Read the flood-complete byte after placing Y.",
+        "02FE65": "A zero byte keeps this effect active.",
+        "02FE67": "A nonzero byte clears the slot, then RTS rejoins the common tail."
+      }
+    },
+    {
+      "at": "02D928",
+      "count": 6,
+      "m": 8,
+      "x": 16,
+      "role": "Release only clears three words.",
+      "notes": {
+        "02D92A": "Clear activity and outer state.",
+        "02D92C": "Clear the two inner state bytes.",
+        "02D92E": "Clear +$0E and +$0F. The owner word, position and sequence timer are not reset by these stores.",
+        "02D930": "Return with M8. Local mode calls may enter with X8."
+      }
+    },
+    {
+      "at": "02D636",
+      "count": 18,
+      "m": 8,
+      "x": 8,
+      "role": "Camera-relative submission test, also reached after local retirement.",
+      "notes": {
+        "02D645": "Require X relative to camera left in [-32,288).",
+        "02D654": "Require Y relative to camera top in [-32,256).",
+        "02D658": "Rejection clears the marker."
+      }
+    },
+    {
+      "at": "02D65B",
+      "count": 8,
+      "m": 16,
+      "x": 8,
+      "role": "Submission test acceptance.",
+      "notes": {
+        "02D65F": "Write $81 to +$0E without another live test.",
+        "02D663": "The child sets this index to two.",
+        "02D669": "The second program-bank word selects the next routine."
+      }
+    },
+    {
+      "at": "02D6A4",
+      "count": 11,
+      "m": 8,
+      "x": 8,
+      "role": "Submission index two stores record addresses.",
+      "notes": {
+        "02D6A9": "Skip if the list already contains 32 entries.",
+        "02D6AC": "Double the list index.",
+        "02D6AF": "Capture the current direct page.",
+        "02D6B0": "Append the word address at $0780 plus the offset.",
+        "02D6B5": "Advance the list count."
+      }
+    },
+    {
+      "at": "04B94A",
+      "count": 5,
+      "m": 8,
+      "x": 8,
+      "role": "Sequence tick entry only.",
+      "notes": {
+        "04B94E": "Decrement the byte timer regardless of the live flag.",
+        "04B950": "Nonzero goes to the shared restore. The caller did not recheck activity after returning from either mode."
+      }
+    },
+    {
+      "at": "08D2F7",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Common producer with Y equal to zero or one.",
+      "notes": {
+        "08D2F7": "Widen indexes before allocation.",
+        "08D2F9": "Returns X16, A8, Z set on success. Y is unchanged."
+      }
+    },
+    {
+      "at": "08D2FD",
+      "count": 34,
+      "m": 8,
+      "x": 16,
+      "role": "Fill the short slot and link to the calling projectile.",
+      "notes": {
+        "08D2FD": "Exhaustion skips all child writes and the success-only command.",
+        "08D2FF": "Activate the slot.",
+        "08D304": "ID $2F belongs to the $F527 pool.",
+        "08D309": "Copy the parent's +$18 byte.",
+        "08D30E": "Copy its +$16 byte.",
+        "08D313": "Set flags $3B.",
+        "08D317": "Store Y as the raw subtype.",
+        "08D31A": "Select $12 for cargo and $13 for flood in ordinary DBR $06.",
+        "08D31D": "Store the sequence argument.",
+        "08D326": "Double the original subtype for a separate word table.",
+        "08D32B": "Subtract zero or four from the parent's integer X.",
+        "08D32E": "Snapshot X. The child never follows later parent X changes.",
+        "08D339": "Seed Y at camera top plus 176 in either mode.",
+        "08D33C": "Read the caller's direct-page address.",
+        "08D33D": "Save it in the child at +$1C.",
+        "08D340": "Restore both byte widths.",
+        "08D344": "Submit the command for a successful request.",
+        "08D348": "Failure joins here with X16 and restores X8."
+      }
+    },
+    {
+      "at": "02D859",
+      "count": 13,
+      "m": 8,
+      "x": 16,
+      "role": "First-free scan for short effects.",
+      "notes": {
+        "02D85E": "Test the first word of the record.",
+        "02D861": "Branch to the common zero-result exit.",
+        "02D865": "Stride $20.",
+        "02D869": "End is exclusive.",
+        "02D870": "No free slot returns one."
+      }
+    },
+    {
+      "at": "02D8C1",
+      "count": 2,
+      "m": 16,
+      "x": 16,
+      "role": "Successful allocation.",
+      "notes": {
+        "02D8C1": "Set Z and M8, retaining a word-sized slot pointer in X."
+      }
+    },
+    {
+      "at": "80DC59",
+      "count": 16,
+      "m": 8,
+      "x": 8,
+      "role": "Ordinary projectile pool uses eight $40-byte records, separate from the effect pool.",
+      "notes": {
+        "80DC5E": "Install the projectile record.",
+        "80DC63": "Skip empty slots.",
+        "80DC65": "Use the projectile dispatch.",
+        "80DC70": "Advance one stride.",
+        "80DC76": "Continue below $1518."
+      }
+    },
+    {
+      "at": "80DCA9",
+      "count": 12,
+      "m": 8,
+      "x": 8,
+      "role": "Projectile table dispatch.",
+      "notes": {
+        "80DCAD": "Snapshot X.",
+        "80DCB1": "Snapshot Y.",
+        "80DCB9": "Read projectile ID.",
+        "80DCBD": "ID $1B doubles to $36, selecting $80:F90E."
+      }
+    },
+    {
+      "at": "80F9C0",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Press Disposer projectile bridge.",
+      "notes": {
+        "80F9C0": "Call the parent of the $2F effect."
+      }
+    },
+    {
+      "at": "08CEFD",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Projectile $1B outer state.",
+      "notes": {
+        "08CEFF": "Word offsets zero and two select setup and active handling."
+      }
+    },
+    {
+      "at": "08CF0F",
+      "count": 11,
+      "m": 8,
+      "x": 8,
+      "role": "Initialize projectile state and dispatch its parameter.",
+      "notes": {
+        "08CF11": "Enter the active state on the next update.",
+        "08CF13": "Clear the inner state.",
+        "08CF1F": "Use the raw, already even subtype.",
+        "08CF21": "Parameter two chooses cargo and four chooses flood."
+      }
+    },
+    {
+      "at": "08CF50",
+      "count": 21,
+      "m": 8,
+      "x": 8,
+      "role": "Cargo setup.",
+      "notes": {
+        "08CF56": "Set HP to 16.",
+        "08CF64": "Clear the velocity words.",
+        "08CF6C": "Set the gravity step to $40.",
+        "08CF70": "Clear the alternate path flag.",
+        "08CF77": "Select cargo handling."
+      }
+    },
+    {
+      "at": "08CF7A",
+      "count": 26,
+      "m": 8,
+      "x": 8,
+      "role": "Flood setup.",
+      "notes": {
+        "08CF7E": "Set initial HP and contact strength to three.",
+        "08CF9B": "Start the shared scroll at $0138.",
+        "08CF9F": "Mirror the same value to the active scroll register buffer.",
+        "08CFAB": "Select sequence $0F.",
+        "08CFB4": "Select flood handling."
+      }
+    },
+    {
+      "at": "08D02A",
+      "count": 16,
+      "m": 8,
+      "x": 8,
+      "role": "Before either path, the parent checks the encounter owner through a different link.",
+      "notes": {
+        "08D030": "Read the shared owner pointer, independent of the effect's +$1C.",
+        "08D03A": "Inactive encounter owner forces projectile retirement.",
+        "08D041": "Owner state four does too.",
+        "08D045": "Call the submission gate before the phase logic.",
+        "08D04B": "Dispatch active behavior via +$02."
+      }
+    },
+    {
+      "at": "08D04F",
+      "count": 5,
+      "m": 8,
+      "x": 16,
+      "role": "Propagate owner loss.",
+      "notes": {
+        "08D053": "Set projectile state four. That value invalidates its linked $2F during the next effect check.",
+        "08D055": "Clear active phase."
+      }
+    },
+    {
+      "at": "08D0E0",
+      "count": 15,
+      "m": 8,
+      "x": 8,
+      "role": "Cargo must reach the falling substate to request subtype zero.",
+      "notes": {
+        "08D0E6": "A zero submission marker retires cargo.",
+        "08D0EA": "A nonzero local flag diverts to another handler.",
+        "08D0EE": "Substate zero enters $08:D117.",
+        "08D0F1": "Motion follows this substate call.",
+        "08D0F5": "Then test the incoming response."
+      }
+    },
+    {
+      "at": "08D106",
+      "count": 6,
+      "m": 8,
+      "x": 8,
+      "role": "Cargo rejection.",
+      "notes": {
+        "08D108": "Select outer state four.",
+        "08D10E": "Set the local response marker to two."
+      }
+    },
+    {
+      "at": "08D117",
+      "count": 20,
+      "m": 8,
+      "x": 8,
+      "role": "Check for a water effect before the ground branch.",
+      "notes": {
+        "08D117": "Adjust falling velocity if required.",
+        "08D11A": "Check the flood-complete byte and cargo height.",
+        "08D11D": "Terrain call after the effect request.",
+        "08D125": "Continue falling if no ground bit.",
+        "08D131": "Otherwise leave the falling substate.",
+        "08D13D": "A negative +$36 selects an alternate grounded path."
+      }
+    },
+    {
+      "at": "08D442",
+      "count": 16,
+      "m": 8,
+      "x": 8,
+      "role": "The zero-subtype request depends only on the completion byte and low Y at this site.",
+      "notes": {
+        "08D446": "No effect before flooding.",
+        "08D44C": "Isolate Y modulo 256. This is not a general camera-relative subtraction.",
+        "08D450": "Add eight in word mode.",
+        "08D458": "Below $B0 exit. This accepts an original low Y byte of $A8 through $FF.",
+        "08D461": "Select raw subtype zero.",
+        "08D463": "Call without a persistent local allocation latch."
+      }
+    },
+    {
+      "at": "08D1C0",
+      "count": 5,
+      "m": 8,
+      "x": 8,
+      "role": "Flood phase uses four word targets.",
+      "notes": {
+        "08D1C2": "Dispatch +$03 before the parent tick.",
+        "08D1C5": "Perform the shared interaction check.",
+        "08D1C9": "Advance the parent sequence after the substate."
+      }
+    },
+    {
+      "at": "08D1D6",
+      "count": 17,
+      "m": 8,
+      "x": 8,
+      "role": "One attempt for subtype one when sequence $0F signals completion.",
+      "notes": {
+        "08D1D8": "Wait while bit seven is clear.",
+        "08D1DC": "Start sequence $10.",
+        "08D1E2": "Seed a 96-visit pour timer.",
+        "08D1EE": "Advance to two before allocating. Slot failure does not roll this back.",
+        "08D1F7": "Pass one in Y.",
+        "08D1F9": "Request a short record."
+      }
+    },
+    {
+      "at": "08D1FD",
+      "count": 10,
+      "m": 8,
+      "x": 8,
+      "role": "Pour update.",
+      "notes": {
+        "08D1FD": "Increment shared scroll up to its cap.",
+        "08D206": "Decrement once per visit.",
+        "08D208": "Continue until zero.",
+        "08D20C": "Select sequence $11.",
+        "08D212": "Enter substate four."
+      }
+    },
+    {
+      "at": "08D42C",
+      "count": 9,
+      "m": 8,
+      "x": 8,
+      "role": "Increment the vertical scroll once per pour visit.",
+      "notes": {
+        "08D435": "Stop on reaching $0150 for the normal nonnegative range.",
+        "08D438": "This advances for 24 visits, then holds through the remaining 72.",
+        "08D43C": "Mirror each change."
+      }
+    },
+    {
+      "at": "08D215",
+      "count": 23,
+      "m": 8,
+      "x": 8,
+      "role": "Commit flood completion on the next terminal status.",
+      "notes": {
+        "08D217": "Wait for the sequence flag.",
+        "08D21B": "Set the byte that retires subtype one and permits subtype zero.",
+        "08D22C": "Position the projectile at camera left plus 128.",
+        "08D235": "Camera top plus 184 is the projectile center. The linked surface has reached plus 176.",
+        "08D23A": "Replace the parent descriptor.",
+        "08D244": "Enter the final substate."
+      }
+    },
+    {
+      "at": "08D247",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Flood parent remains in its final substate.",
+      "notes": {
+        "08D247": "Return to the interaction and tick calls."
+      }
+    },
+    {
+      "at": "13C70A",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Encounter setup clears both flood bytes.",
+      "notes": {
+        "13C70C": "Initialize the first flag.",
+        "13C710": "Clear the byte later tested by $2F."
+      }
+    },
+    {
+      "at": "13C967",
+      "count": 9,
+      "m": 8,
+      "x": 8,
+      "role": "Press waits for flood completion independently of the short effect.",
+      "notes": {
+        "13C96B": "While zero, do not advance.",
+        "13C96F": "Seed a 50-visit delay.",
+        "13C978": "Select the press's next phase."
+      }
+    },
+    {
+      "at": "13CD51",
+      "count": 5,
+      "m": 8,
+      "x": 8,
+      "role": "Encounter cargo request.",
+      "notes": {
+        "13CD55": "If the first flag is zero, try allocation.",
+        "13CD5B": "Otherwise a zero completion flag prevents the attempt.",
+        "13CD5D": "Allocate in the projectile pool. The return uses X16."
+      }
+    },
+    {
+      "at": "13CD61",
+      "count": 36,
+      "m": 8,
+      "x": 16,
+      "role": "Set cargo projectile subtype two and its links.",
+      "notes": {
+        "13CD61": "Failure skips child writes.",
+        "13CD6A": "Projectile ID $1B.",
+        "13CD82": "Parameter two.",
+        "13CD92": "Save the spawning record address at +$3E.",
+        "13CDAD": "Publish the cargo slot separately in shared RAM."
+      }
+    },
+    {
+      "at": "13CE11",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Encounter flood request.",
+      "notes": {
+        "13CE11": "Allocate a projectile with a different service from the short effect."
+      }
+    },
+    {
+      "at": "13CE15",
+      "count": 24,
+      "m": 8,
+      "x": 16,
+      "role": "Flood projectile allocation can fail independently of the later $2F request.",
+      "notes": {
+        "13CE15": "A nonzero result takes the return path.",
+        "13CE1E": "Set ID $1B.",
+        "13CE36": "Parameter four.",
+        "13CE3E": "X 5813, or room left plus 181.",
+        "13CE44": "Y 1684, or room top plus 148.",
+        "13CE48": "Save the caller address in the new projectile.",
+        "13CE4B": "Normalize both widths on success."
+      }
+    },
+    {
+      "at": "13CE4D",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Flood allocation return.",
+      "notes": {
+        "13CE4D": "Also reachable with X16 on failure."
+      }
+    }
+  ],
+  "fields": [
+    {
+      "base": "Short effect $2F direct page, stride $20",
+      "offset": "+$00",
+      "size": 1,
+      "meaning": "Activation byte and alternate-pass sign.",
+      "refs": [
+        "08D2FF",
+        "80DB0F",
+        "80DB34",
+        "02D92A"
+      ]
+    },
+    {
+      "base": "Short effect $2F direct page, stride $20",
+      "offset": "+$01",
+      "size": 1,
+      "meaning": "Outer state offsets zero initialize, two active, four release. No transition to four occurs in the two mode handlers.",
+      "refs": [
+        "02FDF3",
+        "02FE0B",
+        "02D92A"
+      ]
+    },
+    {
+      "base": "Short effect $2F direct page, stride $20",
+      "offset": "+$02",
+      "size": 1,
+      "meaning": "Mode dispatch offset, twice the subtype.",
+      "refs": [
+        "02FE10",
+        "02FE25",
+        "02D92C"
+      ]
+    },
+    {
+      "base": "Short effect $2F direct page, stride $20",
+      "offset": "+$05",
+      "size": 2,
+      "meaning": "Integer X at allocation. Parent X for zero, parent X minus four for one.",
+      "refs": [
+        "08D32E",
+        "02D639"
+      ]
+    },
+    {
+      "base": "Short effect $2F direct page, stride $20",
+      "offset": "+$08",
+      "size": 2,
+      "meaning": "Y initially camera top plus 176. Only subtype one recomputes it during motion.",
+      "refs": [
+        "08D339",
+        "02FE5D",
+        "02D648"
+      ]
+    },
+    {
+      "base": "Short effect $2F direct page, stride $20",
+      "offset": "+$0A",
+      "size": 1,
+      "meaning": "Effect pool ID $2F.",
+      "refs": [
+        "08D304",
+        "80DB17",
+        "80DB3E"
+      ]
+    },
+    {
+      "base": "Short effect $2F direct page, stride $20",
+      "offset": "+$0B",
+      "size": 1,
+      "meaning": "Raw subtype zero or one from the caller's Y register.",
+      "refs": [
+        "08D317",
+        "02FE0D"
+      ]
+    },
+    {
+      "base": "Short effect $2F direct page, stride $20",
+      "offset": "+$0E",
+      "size": 1,
+      "meaning": "Per-pass marker. Visible local retirement can reach the $81 write after the release clear.",
+      "refs": [
+        "80DB15",
+        "80DB47",
+        "02D92E",
+        "02D65F"
+      ]
+    },
+    {
+      "base": "Short effect $2F direct page, stride $20",
+      "offset": "+$0F",
+      "size": 1,
+      "meaning": "Bit seven triggers local retirement in cargo mode.",
+      "refs": [
+        "02FE3C",
+        "02D92E"
+      ]
+    },
+    {
+      "base": "Short effect $2F direct page, stride $20",
+      "offset": "+$11",
+      "size": 1,
+      "meaning": "Fixed flags $3B.",
+      "refs": [
+        "08D313"
+      ]
+    },
+    {
+      "base": "Short effect $2F direct page, stride $20",
+      "offset": "+$12",
+      "size": 1,
+      "meaning": "Submission selector two.",
+      "refs": [
+        "02FE01",
+        "02D663"
+      ]
+    },
+    {
+      "base": "Short effect $2F direct page, stride $20",
+      "offset": "+$13",
+      "size": 1,
+      "meaning": "Sequence timer decremented in the common tick.",
+      "refs": [
+        "04B94E",
+        "02FE2A"
+      ]
+    },
+    {
+      "base": "Short effect $2F direct page, stride $20",
+      "offset": "+$16",
+      "size": 1,
+      "meaning": "Copied parent group byte.",
+      "refs": [
+        "08D30E"
+      ]
+    },
+    {
+      "base": "Short effect $2F direct page, stride $20",
+      "offset": "+$18",
+      "size": 1,
+      "meaning": "Copied parent key.",
+      "refs": [
+        "08D309"
+      ]
+    },
+    {
+      "base": "Short effect $2F direct page, stride $20",
+      "offset": "+$1C",
+      "size": 2,
+      "meaning": "Parent direct-page address used with X16. No owner ID comparison precedes the active mode call.",
+      "refs": [
+        "08D33D",
+        "02FE15",
+        "02FE17",
+        "02FE1C"
+      ]
+    },
+    {
+      "base": "Short effect $2F direct page, stride $20",
+      "offset": "+$1F",
+      "size": 1,
+      "meaning": "Sequence parameter from the two-entry byte table.",
+      "refs": [
+        "08D31D",
+        "02FE03"
+      ]
+    },
+    {
+      "base": "Ordinary data bank $06",
+      "offset": "$D4C1",
+      "size": 2,
+      "meaning": "Two sequence selectors indexed by raw subtype, $12 and $13.",
+      "refs": [
+        "08D31A"
+      ]
+    },
+    {
+      "base": "Ordinary data bank $06",
+      "offset": "$D4C3",
+      "size": 4,
+      "meaning": "Two unsigned X offsets, zero and four, read at twice the subtype.",
+      "refs": [
+        "08D326",
+        "08D32B"
+      ]
+    },
+    {
+      "base": "Press Disposer projectile $1B direct page, stride $40",
+      "offset": "+$01",
+      "size": 1,
+      "meaning": "Parent state. Four causes the linked effect to retire.",
+      "refs": [
+        "08CEFD",
+        "08CF11",
+        "08D053",
+        "08D108",
+        "02FE1C"
+      ]
+    },
+    {
+      "base": "Press Disposer projectile $1B direct page, stride $40",
+      "offset": "+$02",
+      "size": 1,
+      "meaning": "Active cargo offset two or flood offset four.",
+      "refs": [
+        "08CF77",
+        "08CFB4",
+        "08D049"
+      ]
+    },
+    {
+      "base": "Press Disposer projectile $1B direct page, stride $40",
+      "offset": "+$03",
+      "size": 1,
+      "meaning": "Inner substate. Flood visits zero, two, four and six.",
+      "refs": [
+        "08CF13",
+        "08D0EC",
+        "08D1C0",
+        "08D1EE",
+        "08D212",
+        "08D244"
+      ]
+    },
+    {
+      "base": "Press Disposer projectile $1B direct page, stride $40",
+      "offset": "+$05",
+      "size": 2,
+      "meaning": "Parent X captured by the child at creation.",
+      "refs": [
+        "08D328",
+        "08D22C"
+      ]
+    },
+    {
+      "base": "Press Disposer projectile $1B direct page, stride $40",
+      "offset": "+$08",
+      "size": 2,
+      "meaning": "Cargo tests its low byte before collision while flood later replaces the word.",
+      "refs": [
+        "08D44A",
+        "08D235"
+      ]
+    },
+    {
+      "base": "Press Disposer projectile $1B direct page, stride $40",
+      "offset": "+$0B",
+      "size": 1,
+      "meaning": "Initial raw parameter from the encounter, two for cargo or four for flood.",
+      "refs": [
+        "13CD82",
+        "13CE36",
+        "08CF1F"
+      ]
+    },
+    {
+      "base": "Press Disposer projectile $1B direct page, stride $40",
+      "offset": "+$0F",
+      "size": 1,
+      "meaning": "Parent sequence flag, distinct from the child's own flag.",
+      "refs": [
+        "08D1D6",
+        "08D215"
+      ]
+    },
+    {
+      "base": "Press Disposer projectile $1B direct page, stride $40",
+      "offset": "+$34",
+      "size": 1,
+      "meaning": "Pour timer initialized to 96 independently of short-effect availability.",
+      "refs": [
+        "08D1E2",
+        "08D206"
+      ]
+    },
+    {
+      "base": "Press Disposer projectile $1B direct page, stride $40",
+      "offset": "+$3E",
+      "size": 2,
+      "meaning": "Spawner address written by the encounter. The effect links to the projectile, not this original caller.",
+      "refs": [
+        "13CD92",
+        "13CE48"
+      ]
+    },
+    {
+      "base": "Shared encounter and camera state",
+      "offset": "$7FCD97",
+      "size": 1,
+      "meaning": "Flood-complete latch. Zero allows subtype one to continue and suppresses the cargo effect. One reverses both conditions.",
+      "refs": [
+        "13C710",
+        "08D21B",
+        "08D442",
+        "02FE61",
+        "13C967"
+      ]
+    },
+    {
+      "base": "Shared encounter and camera state",
+      "offset": "$7FCD98",
+      "size": 2,
+      "meaning": "Encounter owner address checked by the parent projectile.",
+      "refs": [
+        "08D030"
+      ]
+    },
+    {
+      "base": "Shared encounter and camera state",
+      "offset": "$7FCD9A",
+      "size": 2,
+      "meaning": "Scroll word. The child computes its rise as the current value minus $0138.",
+      "refs": [
+        "08CF9B",
+        "08D42E",
+        "08D438",
+        "02FE47"
+      ]
+    },
+    {
+      "base": "Shared encounter and camera state",
+      "offset": "$1E60",
+      "size": 2,
+      "meaning": "Camera top. The spawn uses plus 176. Subtype one updates to plus 200 minus the scroll change.",
+      "refs": [
+        "08D331",
+        "02FE52",
+        "02D64A"
+      ]
+    },
+    {
+      "base": "Shared encounter and camera state",
+      "offset": "$1F29",
+      "size": 1,
+      "meaning": "Mode flag selecting the short-record scan.",
+      "refs": [
+        "80DA16"
+      ]
+    }
+  ],
+  "pointers": [
+    {
+      "at": "80F585",
+      "width": 2,
+      "bank": "80",
+      "target": "80F690",
+      "use": "80DB1B",
+      "meaning": "Short effect $2F at byte offset 5E hex, one word in the program bank."
+    },
+    {
+      "at": "02FDF9",
+      "width": 2,
+      "bank": "02",
+      "target": "02FDFF",
+      "use": "02FDF5",
+      "meaning": "Effect lifecycle at byte offset 00 hex, one word in the program bank."
+    },
+    {
+      "at": "02FDFB",
+      "width": 2,
+      "bank": "02",
+      "target": "02FE13",
+      "use": "02FDF5",
+      "meaning": "Effect lifecycle at byte offset 02 hex, one word in the program bank."
+    },
+    {
+      "at": "02FDFD",
+      "width": 2,
+      "bank": "02",
+      "target": "02FE37",
+      "use": "02FDF5",
+      "meaning": "Effect lifecycle at byte offset 04 hex, one word in the program bank."
+    },
+    {
+      "at": "02FE33",
+      "width": 2,
+      "bank": "02",
+      "target": "02FE3C",
+      "use": "02FE27",
+      "meaning": "Cargo or flood effect at byte offset 00 hex, one word in the program bank."
+    },
+    {
+      "at": "02FE35",
+      "width": 2,
+      "bank": "02",
+      "target": "02FE45",
+      "use": "02FE27",
+      "meaning": "Cargo or flood effect at byte offset 02 hex, one word in the program bank."
+    },
+    {
+      "at": "02D66E",
+      "width": 2,
+      "bank": "02",
+      "target": "02D6A4",
+      "use": "02D669",
+      "meaning": "Submission list at byte offset 02 hex, one word in the program bank."
+    },
+    {
+      "at": "80D9BC",
+      "width": 2,
+      "bank": "80",
+      "target": "80DC59",
+      "use": "80D9BB",
+      "meaning": "Ordinary projectile pass."
+    },
+    {
+      "at": "80DA1C",
+      "width": 2,
+      "bank": "80",
+      "target": "80DB2C",
+      "use": "80DA1B",
+      "meaning": "Alternate effect pass."
+    },
+    {
+      "at": "80DA21",
+      "width": 2,
+      "bank": "80",
+      "target": "80DB07",
+      "use": "80DA20",
+      "meaning": "Ordinary effect pass."
+    },
+    {
+      "at": "80F691",
+      "width": 3,
+      "bank": "02",
+      "target": "02FDF3",
+      "use": "80F690",
+      "meaning": "Short effect $2F bridge."
+    },
+    {
+      "at": "02FE06",
+      "width": 3,
+      "bank": "04",
+      "target": "04B967",
+      "use": "02FE05",
+      "meaning": "Initialize from the producer-supplied sequence byte."
+    },
+    {
+      "at": "02FE2B",
+      "width": 3,
+      "bank": "04",
+      "target": "04B94A",
+      "use": "02FE2A",
+      "meaning": "Common sequence tick."
+    },
+    {
+      "at": "02FE2F",
+      "width": 3,
+      "bank": "02",
+      "target": "02D636",
+      "use": "02FE2E",
+      "meaning": "Common submission gate."
+    },
+    {
+      "at": "02FE38",
+      "width": 3,
+      "bank": "02",
+      "target": "02D928",
+      "use": "02FE37",
+      "meaning": "Direct retirement."
+    },
+    {
+      "at": "02FE41",
+      "width": 3,
+      "bank": "02",
+      "target": "02D928",
+      "use": "02FE40",
+      "meaning": "Cargo mode retirement, returning through the common tick."
+    },
+    {
+      "at": "02FE68",
+      "width": 3,
+      "bank": "02",
+      "target": "02D928",
+      "use": "02FE67",
+      "meaning": "Flood mode retirement, returning through the common tick."
+    },
+    {
+      "at": "08D2FA",
+      "width": 3,
+      "bank": "02",
+      "target": "02D859",
+      "use": "08D2F9",
+      "meaning": "Allocate a short record."
+    },
+    {
+      "at": "80F90E",
+      "width": 2,
+      "bank": "80",
+      "target": "80F9C0",
+      "use": "80DCBD",
+      "meaning": "Press Disposer projectile $1B at byte offset 36 hex, one word in the program bank."
+    },
+    {
+      "at": "08CF03",
+      "width": 2,
+      "bank": "08",
+      "target": "08CF0F",
+      "use": "08CEFF",
+      "meaning": "Projectile state at byte offset 00 hex, one word in the program bank."
+    },
+    {
+      "at": "08CF05",
+      "width": 2,
+      "bank": "08",
+      "target": "08D02A",
+      "use": "08CEFF",
+      "meaning": "Projectile state at byte offset 02 hex, one word in the program bank."
+    },
+    {
+      "at": "08CF27",
+      "width": 2,
+      "bank": "08",
+      "target": "08CF50",
+      "use": "08CF21",
+      "meaning": "Projectile initialization subtype at byte offset 02 hex, one word in the program bank."
+    },
+    {
+      "at": "08CF29",
+      "width": 2,
+      "bank": "08",
+      "target": "08CF7A",
+      "use": "08CF21",
+      "meaning": "Projectile initialization subtype at byte offset 04 hex, one word in the program bank."
+    },
+    {
+      "at": "08D05A",
+      "width": 2,
+      "bank": "08",
+      "target": "08D0E0",
+      "use": "08D04B",
+      "meaning": "Active projectile phase at byte offset 02 hex, one word in the program bank."
+    },
+    {
+      "at": "08D05C",
+      "width": 2,
+      "bank": "08",
+      "target": "08D1C0",
+      "use": "08D04B",
+      "meaning": "Active projectile phase at byte offset 04 hex, one word in the program bank."
+    },
+    {
+      "at": "08D111",
+      "width": 2,
+      "bank": "08",
+      "target": "08D117",
+      "use": "08D0EE",
+      "meaning": "Airborne cargo at byte offset 00 hex, one word in the program bank."
+    },
+    {
+      "at": "08D1CE",
+      "width": 2,
+      "bank": "08",
+      "target": "08D1D6",
+      "use": "08D1C2",
+      "meaning": "Flood controller at byte offset 00 hex, one word in the program bank."
+    },
+    {
+      "at": "08D1D0",
+      "width": 2,
+      "bank": "08",
+      "target": "08D1FD",
+      "use": "08D1C2",
+      "meaning": "Flood controller at byte offset 02 hex, one word in the program bank."
+    },
+    {
+      "at": "08D1D2",
+      "width": 2,
+      "bank": "08",
+      "target": "08D215",
+      "use": "08D1C2",
+      "meaning": "Flood controller at byte offset 04 hex, one word in the program bank."
+    },
+    {
+      "at": "08D1D4",
+      "width": 2,
+      "bank": "08",
+      "target": "08D247",
+      "use": "08D1C2",
+      "meaning": "Flood controller at byte offset 06 hex, one word in the program bank."
+    },
+    {
+      "at": "80DC66",
+      "width": 2,
+      "bank": "80",
+      "target": "80DCA9",
+      "use": "80DC65",
+      "meaning": "Projectile dispatcher."
+    },
+    {
+      "at": "80F9C1",
+      "width": 3,
+      "bank": "08",
+      "target": "08CEFD",
+      "use": "80F9C0",
+      "meaning": "Parent projectile."
+    },
+    {
+      "at": "08D11B",
+      "width": 2,
+      "bank": "08",
+      "target": "08D442",
+      "use": "08D11A",
+      "meaning": "Cargo placement gate."
+    },
+    {
+      "at": "08D464",
+      "width": 2,
+      "bank": "08",
+      "target": "08D2F7",
+      "use": "08D463",
+      "meaning": "Cargo request, subtype zero."
+    },
+    {
+      "at": "08D1FA",
+      "width": 2,
+      "bank": "08",
+      "target": "08D2F7",
+      "use": "08D1F9",
+      "meaning": "Flood request, subtype one."
+    },
+    {
+      "at": "08D1FE",
+      "width": 2,
+      "bank": "08",
+      "target": "08D42C",
+      "use": "08D1FD",
+      "meaning": "Scroll advance."
+    },
+    {
+      "at": "13CD5E",
+      "width": 3,
+      "bank": "02",
+      "target": "02D8DE",
+      "use": "13CD5D",
+      "meaning": "Allocate cargo projectile."
+    },
+    {
+      "at": "13CE12",
+      "width": 3,
+      "bank": "02",
+      "target": "02D8DE",
+      "use": "13CE11",
+      "meaning": "Allocate flood projectile."
+    }
+  ],
+  "gaps": [
+    "These are static CPU paths. Actual falling cargo at the height threshold after flooding, free slot counts and whether multiple requests occur on consecutive visits need a trace. The request site itself has no one-shot latch.",
+    "An owner slot can be reused. The child checks activity and state without an ID or generation. No observed stale-reference failure is claimed.",
+    "Compare the native final mode-local update with a live capture, including whether a submission after clearing the slot becomes observable. No presentation data or audio were examined."
+  ]
+}

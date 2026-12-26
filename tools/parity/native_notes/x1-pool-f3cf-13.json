@@ -1,0 +1,802 @@
+{
+  "id": "x1-pool-f3cf-13",
+  "game": "X1",
+  "title": "Small object $13, parameter-selected ballistic step and sequence retirement",
+  "summary": "The $80:F3CF word at offset $26 selects ID $13 from both small-slot sweeps. No type 1 placement in the supplied X1 stage tuples has this ID. This is a conditional controller path. It splits +$0B into a seven-bit sequence index and a motion flag. Initialization loads the first control record, sets acceleration and tests range without ticking or moving. Later eligible updates apply gravity and both position changes only for bit 7 set, then tick before testing completion. The shared signed 8.8 helper agrees with the X1 Creeper research in both workspaces. A negative result releases the slot even if it just moved. Range rejection or a full queue does not retire it. At $80:D293 a nonzero $1F17 selects the sweep that calls only negative headers. Positive headers can still be queued through a narrower range check while their motion and sequence timer remain unchanged.",
+  "sources": [
+    "tools/parity/native_dispatch.py",
+    "tools/parity/extract_x1_snowball_controller.py",
+    "tools/parity/extract_x1_hotarion_source.py",
+    "docs/enemies/native/review/X1-Creeper.md"
+  ],
+  "blocks": [
+    {
+      "at": "80D293",
+      "m": 8,
+      "x": 8,
+      "role": "Choose the gameplay sweep.",
+      "notes": {
+        "80D296": "When $1F17 is nonzero choose selective processing. A zero value branches to ordinary processing."
+      },
+      "count": 4
+    },
+    {
+      "at": "80D29D",
+      "m": 8,
+      "x": 8,
+      "role": "Ordinary gameplay sweep.",
+      "notes": {
+        "80D29D": "Process all occupied small slots."
+      },
+      "count": 1
+    },
+    {
+      "at": "80D35B",
+      "m": 8,
+      "x": 8,
+      "role": "Ordinary small-slot sweep.",
+      "notes": {
+        "80D35D": "Begin with DP $1928.",
+        "80D365": "Zero header skips the slot.",
+        "80D369": "Clear status bit 7 before dispatch."
+      },
+      "count": 8
+    },
+    {
+      "at": "80D36B",
+      "m": 8,
+      "x": 8,
+      "role": "Dispatch every occupied slot in the ordinary sweep.",
+      "notes": {
+        "80D36B": "Double the local ID in a byte and transfer to X.",
+        "80D36F": "The indexed word address resolves in program bank $80."
+      },
+      "count": 4
+    },
+    {
+      "at": "80D372",
+      "m": 8,
+      "x": 8,
+      "role": "Advance the ordinary sweep.",
+      "notes": {
+        "80D375": "DP advances by $20. Stop before $1D08, after 31 slots."
+      },
+      "count": 7
+    },
+    {
+      "at": "80D380",
+      "m": 8,
+      "x": 8,
+      "role": "Selective small-slot sweep.",
+      "notes": {
+        "80D38A": "Skip unused slots.",
+        "80D38C": "A positive header skips the local controller.",
+        "80D390": "Clear bit 7 in +$0E for slots that do run."
+      },
+      "count": 9
+    },
+    {
+      "at": "80D392",
+      "m": 8,
+      "x": 8,
+      "role": "Dispatch negative slot headers during the selective sweep.",
+      "notes": {
+        "80D392": "Double the local ID in a byte and transfer to X.",
+        "80D396": "The indexed word address resolves in program bank $80."
+      },
+      "count": 4
+    },
+    {
+      "at": "80D399",
+      "m": 8,
+      "x": 8,
+      "role": "Exit the selective dispatch.",
+      "notes": {
+        "80D399": "A processed slot bypasses the alternate service."
+      },
+      "count": 1
+    },
+    {
+      "at": "80D39B",
+      "m": 8,
+      "x": 8,
+      "role": "Positive header during selective sweep.",
+      "notes": {
+        "80D39D": "Bit 7 of +$0E alone permits the common service on the skipped object."
+      },
+      "count": 3
+    },
+    {
+      "at": "80D3A3",
+      "m": 8,
+      "x": 8,
+      "role": "Advance the selective sweep.",
+      "notes": {
+        "80D3A6": "Same $20 stride and exclusive bound as ordinary processing."
+      },
+      "count": 7
+    },
+    {
+      "at": "80DD5D",
+      "m": 8,
+      "x": 16,
+      "role": "Generic stage-record allocation path.",
+      "notes": {
+        "80DD61": "Mask the low nibble and double it for the allocator table. A type value of 1 gives offset 2.",
+        "80DD66": "Return X16 and M8. The later LDY immediate uses a word."
+      },
+      "count": 6
+    },
+    {
+      "at": "80DD6A",
+      "m": 8,
+      "x": 16,
+      "role": "Stage loader on a successful allocation.",
+      "notes": {
+        "80DD6A": "A failed allocation jumps to $DDAA before marking or copying.",
+        "80DD75": "Mark the event through the WRAM pointer.",
+        "80DD8A": "Copy record byte 3 to +$0A, independently of the family selector.",
+        "80DD90": "Copy byte 4 to +$0B without masking its high bit.",
+        "80DD9B": "Keep five high X bits.",
+        "80DDA7": "Store the event owner pointer at +$0C."
+      },
+      "count": 32
+    },
+    {
+      "at": "80F4B6",
+      "m": 8,
+      "x": 8,
+      "role": "Enter the selected controller.",
+      "notes": {
+        "80F4B6": "JSL uses a 24-bit address. RTL returns to the bridge RTS."
+      },
+      "count": 2
+    },
+    {
+      "at": "82808F",
+      "m": 8,
+      "x": 8,
+      "role": "Check a wide camera-relative range.",
+      "notes": {
+        "82809E": "Unsigned wrapped comparison accepts integer X relative to $1E4D from -96 to +351.",
+        "8280AD": "Accept integer Y relative to $1E50 from -80 to +303.",
+        "8280B1": "Rejection clears +$0E only, preserving the active header and state."
+      },
+      "count": 18
+    },
+    {
+      "at": "8280B4",
+      "m": 8,
+      "x": 8,
+      "role": "Selective-sweep admission for positive headers.",
+      "notes": {
+        "8280C3": "Accept relative X in [-32,288).",
+        "8280D2": "Relative Y in [-16,240) reaches the same queue logic. Otherwise clear status."
+      },
+      "count": 18
+    },
+    {
+      "at": "8280D9",
+      "m": 16,
+      "x": 8,
+      "role": "Admit to the queue selected by the slot.",
+      "notes": {
+        "8280DD": "Set +$0E to $81 for an in-range slot.",
+        "8280E1": "The initializer sets +$12 to zero. Negative selectors in the common helper default to $0A.",
+        "8280E7": "Select a program-bank queue routine by even byte offset."
+      },
+      "count": 8
+    },
+    {
+      "at": "82810B",
+      "m": 8,
+      "x": 8,
+      "role": "Enqueue the current direct-page address if space remains.",
+      "notes": {
+        "828110": "A queue count of 32 or more skips the store. +$0E remains $81.",
+        "828117": "Append one 16-bit slot address at $0960 plus twice the count.",
+        "82811C": "Increment the byte count only on success."
+      },
+      "count": 11
+    },
+    {
+      "at": "8281E8",
+      "m": 8,
+      "x": 8,
+      "role": "Apply a downward acceleration before integrating.",
+      "notes": {
+        "8281E8": "Save the original flags for the shared movement exit.",
+        "8281EE": "Use only the low byte of +$1E.",
+        "8281F7": "Negating (acceleration minus speed) gives signed vertical speed minus $0040 for ID $13.",
+        "8281F9": "Enter shared integration after its PHP, with A16 and the saved flags already on the stack."
+      },
+      "count": 10
+    },
+    {
+      "at": "82820B",
+      "m": 16,
+      "x": 8,
+      "role": "Integrate fractional coordinates and restore caller flags.",
+      "notes": {
+        "828211": "Store fraction and low integer byte together.",
+        "828225": "Y subtracts signed speed, so the negative acceleration drives downward.",
+        "828237": "Propagate borrow with signed extension.",
+        "82820B": "Clear carry for X addition.",
+        "82821C": "Propagate carry with sign extension into the high integer byte.",
+        "82823C": "Restore the status saved at $81E8."
+      },
+      "count": 25
+    },
+    {
+      "at": "82823D",
+      "m": 8,
+      "x": 8,
+      "role": "Complete the optional step.",
+      "notes": {
+        "82823D": "Return to $82:EE52 with original byte widths."
+      },
+      "count": 1
+    },
+    {
+      "at": "8282AC",
+      "m": 16,
+      "x": 16,
+      "role": "Stage allocator dispatch.",
+      "notes": {
+        "8282AE": "Use the doubled selector for a bank $82 word."
+      },
+      "count": 2
+    },
+    {
+      "at": "8282D3",
+      "m": 16,
+      "x": 16,
+      "role": "Type 1 free-slot search.",
+      "notes": {
+        "8282D8": "Check the entire first word before accepting a slot.",
+        "8282E3": "Stop at $1D08 exclusive. Exhaustion returns A8=1 with Z clear."
+      },
+      "count": 13
+    },
+    {
+      "at": "82833B",
+      "m": 16,
+      "x": 16,
+      "role": "Common allocation success.",
+      "notes": {
+        "82833B": "Return a byte accumulator with Z set and leave X16 pointing at the slot."
+      },
+      "count": 2
+    },
+    {
+      "at": "828398",
+      "m": 8,
+      "x": 8,
+      "role": "Release the small slot.",
+      "notes": {
+        "82839A": "Clear the words at offsets 0, 2 and $0E. Position and velocity remain in memory."
+      },
+      "count": 6
+    },
+    {
+      "at": "82EE19",
+      "m": 8,
+      "x": 8,
+      "role": "State dispatcher.",
+      "notes": {
+        "82EE1B": "State is already a byte offset into two bank $82 words. No range check."
+      },
+      "count": 2
+    },
+    {
+      "at": "82EE22",
+      "m": 8,
+      "x": 8,
+      "role": "Initialize the slot and tail out.",
+      "notes": {
+        "82EE24": "Set state 2 without falling through to the active update.",
+        "82EE26": "Read the runtime byte at resource offset $23.",
+        "82EE30": "Force attribute bits 4 and 5.",
+        "82EE34": "Clear +$12 and set +$16 to $27.",
+        "82EE3C": "Pass only the low seven parameter bits to sequence setup.",
+        "82EE44": "Set +$1E to $40 as a byte. No high byte store here.",
+        "82EE46": "The shared tail returns through the bridge."
+      },
+      "count": 16
+    },
+    {
+      "at": "82EE4A",
+      "m": 8,
+      "x": 8,
+      "role": "Conditional step, sequence tick and termination.",
+      "notes": {
+        "82EE4C": "Bit 7 clear skips the optional service.",
+        "82EE52": "Advance the sequence in both cases.",
+        "82EE58": "Test status after advancing. Nonnegative values keep the slot.",
+        "82EE5A": "Negative status selects the shared release immediately.",
+        "82EE4E": "Subtract acceleration then integrate both axes, including on an update that terminates."
+      },
+      "count": 7
+    },
+    {
+      "at": "82EE5E",
+      "m": 8,
+      "x": 8,
+      "role": "Active tail.",
+      "notes": {
+        "82EE5E": "Reuse the same common service as initialization."
+      },
+      "count": 1
+    },
+    {
+      "at": "848EEA",
+      "m": 8,
+      "x": 8,
+      "role": "Countdown and step through three-byte control records.",
+      "notes": {
+        "848EEE": "Predecrement a byte. An initial zero wraps to $FF.",
+        "848EF0": "When nonzero, keep the prior flags and restore the banks and status.",
+        "848EF2": "Use bank $AF during the tick.",
+        "848EFA": "Compute current pointer plus three.",
+        "848EFF": "If prior status is negative, take the extra relative-word step before loading the record."
+      },
+      "count": 16
+    },
+    {
+      "at": "848F07",
+      "m": 8,
+      "x": 8,
+      "role": "Resolve the initial control pointer.",
+      "notes": {
+        "848F0E": "The low byte of +$16 selects a three-byte entry.",
+        "848F1C": "Index $27 addresses $AF:A075, with the bank byte two bytes later.",
+        "848F29": "Override DBR for the indirect lookup.",
+        "848F32": "Twice the masked parameter selects a word offset.",
+        "848F36": "Add the base to the relative word."
+      },
+      "count": 24
+    },
+    {
+      "at": "848F38",
+      "m": 16,
+      "x": 16,
+      "role": "Load the current control record and restore DBR.",
+      "notes": {
+        "848F38": "Both X16 from setup and X8 from ticking immediately converge at SEP #$30 after this unindexed STA.",
+        "848F3E": "Load the duration byte.",
+        "848F44": "Record byte one sets +$0F, tested immediately after active updates.",
+        "848F4D": "Mark the new third byte with bit 7.",
+        "848F4F": "Also reached directly on non-expiry with byte widths."
+      },
+      "count": 13
+    },
+    {
+      "at": "848F50",
+      "m": 8,
+      "x": 8,
+      "role": "Restore the saved status.",
+      "notes": {
+        "848F50": "Both sequence entry points save flags before changing widths."
+      },
+      "count": 1
+    },
+    {
+      "at": "848F51",
+      "m": 8,
+      "x": 8,
+      "role": "Return to the slot.",
+      "notes": {
+        "848F51": "The reviewed callers both entered with M8 and X8."
+      },
+      "count": 1
+    }
+  ],
+  "fields": [
+    {
+      "base": "Small object DP",
+      "offset": "+$01",
+      "size": 1,
+      "meaning": "Even state offset 0 for initialization or 2 for update.",
+      "refs": [
+        "82EE19",
+        "82EE24"
+      ]
+    },
+    {
+      "base": "Small object DP",
+      "offset": "+$0A",
+      "size": 1,
+      "meaning": "Pool-local selector $13 in the $F3CF table, doubled by both callers.",
+      "refs": [
+        "80D36B",
+        "80D392"
+      ]
+    },
+    {
+      "base": "Small object DP",
+      "offset": "+$0B",
+      "size": 1,
+      "meaning": "Bits 0 through 6 choose the initial sequence. Bit 7 independently gates the service each active update.",
+      "refs": [
+        "82EE3A",
+        "82EE4A"
+      ]
+    },
+    {
+      "base": "Small object DP",
+      "offset": "+$0F",
+      "size": 1,
+      "meaning": "Completion in bit 7 after the sequence tick.",
+      "refs": [
+        "82EE56",
+        "848F44",
+        "848EFD"
+      ]
+    },
+    {
+      "base": "Small object DP",
+      "offset": "+$11",
+      "size": 1,
+      "meaning": "Runtime byte $7F:8323 OR $30.",
+      "refs": [
+        "82EE32"
+      ]
+    },
+    {
+      "base": "Small object DP",
+      "offset": "+$12",
+      "size": 1,
+      "meaning": "Queue selector, zeroed at setup and used as a byte offset.",
+      "refs": [
+        "82EE34",
+        "8280E1"
+      ]
+    },
+    {
+      "base": "Small object DP",
+      "offset": "+$16",
+      "size": 1,
+      "meaning": "Index $27 into the three-byte control-pointer table at $AF:A000.",
+      "refs": [
+        "82EE38",
+        "848F0E"
+      ]
+    },
+    {
+      "base": "Small object DP",
+      "offset": "+$18",
+      "size": 1,
+      "meaning": "Runtime byte copied from $7F:8223.",
+      "refs": [
+        "82EE2A"
+      ]
+    },
+    {
+      "base": "Small object DP",
+      "offset": "+$1E",
+      "size": 1,
+      "meaning": "Downward acceleration of 64 subpixels per active step when parameter bit 7 is set.",
+      "refs": [
+        "82EE44",
+        "8281EC"
+      ]
+    },
+    {
+      "base": "Small object DP",
+      "offset": "+$00",
+      "size": 1,
+      "meaning": "Zero slots are skipped. The selective sweep only dispatches when bit 7 is set.",
+      "refs": [
+        "80D363",
+        "80D388",
+        "82839A"
+      ]
+    },
+    {
+      "base": "Small object DP",
+      "offset": "+$0E",
+      "size": 1,
+      "meaning": "Status byte. In-range sets $81 before the append attempt. Out-of-range clears this byte only.",
+      "refs": [
+        "80D369",
+        "80D390",
+        "80D39B",
+        "8280B1",
+        "8280DD",
+        "82839E"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$1E4D",
+      "size": 2,
+      "meaning": "Camera X reference for range checks.",
+      "refs": [
+        "828094"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$1E50",
+      "size": 2,
+      "meaning": "Camera Y reference for range checks.",
+      "refs": [
+        "8280A3"
+      ]
+    },
+    {
+      "base": "Small object DP",
+      "offset": "+$04",
+      "size": 3,
+      "meaning": "X fraction and little-endian integer. Only integer bytes participate in admission.",
+      "refs": [
+        "82820D",
+        "828211",
+        "82821E",
+        "828092"
+      ]
+    },
+    {
+      "base": "Small object DP",
+      "offset": "+$07",
+      "size": 3,
+      "meaning": "Y fraction and integer. Movement subtracts speed.",
+      "refs": [
+        "828223",
+        "828227",
+        "82823A",
+        "8280A1"
+      ]
+    },
+    {
+      "base": "Small object DP",
+      "offset": "+$13",
+      "size": 1,
+      "meaning": "Byte timer loaded from the current control record and predecremented on a tick.",
+      "refs": [
+        "848F3E",
+        "848EEE"
+      ]
+    },
+    {
+      "base": "Small object DP",
+      "offset": "+$14",
+      "size": 2,
+      "meaning": "Near control pointer. Setup uses DBR from the three-byte entry and the tick selects bank $AF.",
+      "refs": [
+        "848F20",
+        "848F34",
+        "848F38",
+        "848EF8"
+      ]
+    },
+    {
+      "base": "Small object DP",
+      "offset": "+$17",
+      "size": 1,
+      "meaning": "Third control byte, with bit 7 forced on load.",
+      "refs": [
+        "848F49",
+        "848F4D"
+      ]
+    },
+    {
+      "base": "Small object DP",
+      "offset": "+$1A",
+      "size": 2,
+      "meaning": "Signed X velocity in 8.8 units, used as supplied.",
+      "refs": [
+        "82820F"
+      ]
+    },
+    {
+      "base": "Small object DP",
+      "offset": "+$1C",
+      "size": 2,
+      "meaning": "Signed Y velocity in 8.8 units, adjusted before movement.",
+      "refs": [
+        "8281F1",
+        "8281F7",
+        "828225"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$00E8",
+      "size": 1,
+      "meaning": "Queue zero count. The append capacity is 32.",
+      "refs": [
+        "82810B",
+        "82811C"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$0960",
+      "size": 64,
+      "meaning": "Queue zero holds at most 32 direct-page addresses in word slots.",
+      "refs": [
+        "828117"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$1F17",
+      "size": 1,
+      "meaning": "Nonzero selects the selective sweep at this call site.",
+      "refs": [
+        "80D293"
+      ]
+    },
+    {
+      "base": "Stage record",
+      "offset": "+$03",
+      "size": 1,
+      "meaning": "Pool-local ID loaded before the write to the slot. No stage instance with this ID and type was found.",
+      "refs": [
+        "80DD87",
+        "80DD8A"
+      ]
+    },
+    {
+      "base": "Stage record",
+      "offset": "+$04",
+      "size": 1,
+      "meaning": "Parameter copied to the new object.",
+      "refs": [
+        "80DD8D",
+        "80DD90"
+      ]
+    }
+  ],
+  "pointers": [
+    {
+      "at": "80F3F5",
+      "width": 2,
+      "bank": "80",
+      "target": "80F4B6",
+      "use": "80D36F",
+      "meaning": "Word for ID $13 at table offset $26."
+    },
+    {
+      "at": "80F3F5",
+      "width": 2,
+      "bank": "80",
+      "target": "80F4B6",
+      "use": "80D396",
+      "meaning": "Word for ID $13 at table offset $26."
+    },
+    {
+      "at": "80F4B7",
+      "width": 3,
+      "bank": "82",
+      "target": "82EE19",
+      "use": "80F4B6",
+      "meaning": "Long target for ID $13."
+    },
+    {
+      "at": "82EE1E",
+      "width": 2,
+      "bank": "82",
+      "target": "82EE22",
+      "use": "82EE1B",
+      "meaning": "State zero, setup."
+    },
+    {
+      "at": "82EE20",
+      "width": 2,
+      "bank": "82",
+      "target": "82EE4A",
+      "use": "82EE1B",
+      "meaning": "State two, update."
+    },
+    {
+      "at": "82EE3F",
+      "width": 3,
+      "bank": "84",
+      "target": "848F07",
+      "use": "82EE3E",
+      "meaning": "Start sequence."
+    },
+    {
+      "at": "82EE47",
+      "width": 3,
+      "bank": "82",
+      "target": "82808F",
+      "use": "82EE46",
+      "meaning": "First common tail."
+    },
+    {
+      "at": "82EE4F",
+      "width": 3,
+      "bank": "82",
+      "target": "8281E8",
+      "use": "82EE4E",
+      "meaning": "Conditional service."
+    },
+    {
+      "at": "82EE53",
+      "width": 3,
+      "bank": "84",
+      "target": "848EEA",
+      "use": "82EE52",
+      "meaning": "Advance sequence."
+    },
+    {
+      "at": "82EE5B",
+      "width": 3,
+      "bank": "82",
+      "target": "828398",
+      "use": "82EE5A",
+      "meaning": "Release slot."
+    },
+    {
+      "at": "82EE5F",
+      "width": 3,
+      "bank": "82",
+      "target": "82808F",
+      "use": "82EE5E",
+      "meaning": "Active common tail."
+    },
+    {
+      "at": "8280EA",
+      "width": 2,
+      "bank": "82",
+      "target": "82810B",
+      "use": "8280E7",
+      "meaning": "First queue routine when +$12 remains zero."
+    },
+    {
+      "at": "AFA075",
+      "width": 3,
+      "bank": "AF",
+      "target": "AFB725",
+      "use": "848F1C",
+      "meaning": "Three-byte entry $27. The word load at $8F1C and bank load at $8F24 form the control pointer."
+    },
+    {
+      "at": "80D299",
+      "width": 2,
+      "bank": "80",
+      "target": "80D380",
+      "use": "80D298",
+      "meaning": "Selective gameplay sweep."
+    },
+    {
+      "at": "80D29E",
+      "width": 2,
+      "bank": "80",
+      "target": "80D35B",
+      "use": "80D29D",
+      "meaning": "Ordinary gameplay sweep."
+    },
+    {
+      "at": "80D3A0",
+      "width": 3,
+      "bank": "82",
+      "target": "8280B4",
+      "use": "80D39F",
+      "meaning": "Alternate admission check when the controller itself was skipped."
+    },
+    {
+      "at": "80DD67",
+      "width": 3,
+      "bank": "82",
+      "target": "8282AC",
+      "use": "80DD66",
+      "meaning": "Stage allocation, independent of the eventual object ID."
+    },
+    {
+      "at": "8282B3",
+      "width": 2,
+      "bank": "82",
+      "target": "8282D3",
+      "use": "8282AE",
+      "meaning": "Type 1 in the stage allocation table."
+    }
+  ],
+  "gaps": [
+    "No verified live producer or gameplay name. A focused search for LDA #$13 followed by STA $000A,X found different pools. Examples include $81:FB89 after $82:82B9, $83:9F47 after $82:833E and $87:9DDD after $82:8358. Table-driven or indirect producers remain possible.",
+    "Sequence contents and exact lifetimes were not enumerated. Neither velocity is initialized by this handler. A caller must supply meaningful values for a moving instance. No live scheduling or occupied-slot behavior was tested."
+  ]
+}

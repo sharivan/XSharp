@@ -1,0 +1,1533 @@
+{
+  "id": "x1-pool-f3cf-05",
+  "game": "X1",
+  "title": "Small $05 links in Hoganmer's five-record chain",
+  "summary": "X1 USA's small $05 has no type 1 stage placement. The main $01 Hoganmer instead requests projectile $01 through $83:B109. That projectile reserves exactly five small records through $81:A96F. It places the links between itself and the main owner, rolls back partial groups, and assigns distinct release paths on normal return and owner loss. The child follows the producer's attributes while attached. Its own movement and alternating offscreen test begin only after scatter.",
+  "sources": [
+    "docs/enemies/native/x1-small-explosion-slots.md",
+    "XSharp/Engine/X1SmallEffectSlots.cs",
+    "docs/levels/x1-event-review.md",
+    "docs/enemies/common-enemy-inventory.json",
+    "XSharp/Engine/Entities/Enemies/Hoganmer/Hoganmer.cs",
+    "XSharp/Engine/Entities/Enemies/Hoganmer/HoganmerSpikeBall.cs"
+  ],
+  "blocks": [
+    {
+      "at": "80D293",
+      "m": 8,
+      "x": 8,
+      "count": 4,
+      "role": "Select the restricted small-record pass.",
+      "notes": {
+        "80D296": "A zero $1F17 selects the regular pass instead.",
+        "80D298": "Use the sign-filtered pass for nonzero."
+      }
+    },
+    {
+      "at": "80D29D",
+      "m": 8,
+      "x": 8,
+      "count": 1,
+      "role": "Regular small-record pass.",
+      "notes": {
+        "80D29D": "The main scheduler chooses the full pool walk."
+      }
+    },
+    {
+      "at": "80D35B",
+      "m": 8,
+      "x": 8,
+      "count": 19,
+      "role": "Normal pass through 31 direct pages of $20 bytes.",
+      "notes": {
+        "80D360": "Start D at $1928. SEP #$30 forces byte A and indices for every slot.",
+        "80D365": "Skip empty slots. Either sign of nonzero +$00 qualifies here.",
+        "80D369": "Clear bit 7 of +$0E before dispatch.",
+        "80D36B": "Multiply local +$0A by two in byte mode.",
+        "80D36F": "Program bank $80 supplies the word at $F3CF+$0A.",
+        "80D378": "Advance in ascending order to the exclusive bound $1D08."
+      }
+    },
+    {
+      "at": "80D380",
+      "m": 8,
+      "x": 8,
+      "count": 14,
+      "role": "Alternate pass through the same pool.",
+      "notes": {
+        "80D38C": "After the zero test only negative activity reaches the controller.",
+        "80D390": "Clear +$0E bit 7 for a dispatched slot.",
+        "80D396": "Same program-bank lookup and byte widths as $80:D36F."
+      }
+    },
+    {
+      "at": "80D39B",
+      "m": 8,
+      "x": 8,
+      "count": 10,
+      "role": "Restricted pass for positive activity and common stepping.",
+      "notes": {
+        "80D39D": "A positive active header bypasses the state routine. Only negative +$0E invokes the bounds service.",
+        "80D3A9": "Stop before $1D08 after stepping by $20."
+      }
+    },
+    {
+      "at": "80F470",
+      "m": 8,
+      "x": 8,
+      "count": 2,
+      "role": "Small $05 bridge.",
+      "notes": {
+        "80F470": "Long call uses the full three-byte target in bank $81. RTL returns here for the local RTS."
+      }
+    },
+    {
+      "at": "81EF6B",
+      "m": 8,
+      "x": 8,
+      "count": 3,
+      "role": "Dispatch by +$01 with M8/X8 inherited from the pool.",
+      "notes": {
+        "81EF6B": "The state is already an even byte displacement. No additional shift or validation.",
+        "81EF6D": "Read a word in program bank $81 and push a short return.",
+        "81EF70": "Each state eventually uses RTS. This RTL returns to the bridge."
+      }
+    },
+    {
+      "at": "81EF77",
+      "m": 8,
+      "x": 8,
+      "count": 9,
+      "role": "State zero starts the attached record.",
+      "notes": {
+        "81EF79": "Select state 2 and clear the display-order byte.",
+        "81EF7D": "Bounds check precedes script selection.",
+        "81EF83": "Use family 2.",
+        "81EF87": "Start selector $0A. No advance call occurs here."
+      }
+    },
+    {
+      "at": "81EF8C",
+      "m": 8,
+      "x": 8,
+      "count": 7,
+      "role": "State 2 copies a byte from a linked record.",
+      "notes": {
+        "81EF8C": "Apply camera-relative visibility to the current position first.",
+        "81EF92": "Load the full owner address with 16-bit X.",
+        "81EF97": "Copy the owner's current +$11. This path has no local ownership test or position copy."
+      }
+    },
+    {
+      "at": "81EF9C",
+      "m": 8,
+      "x": 8,
+      "count": 2,
+      "role": "State 4 dispatches a secondary byte.",
+      "notes": {
+        "81EF9E": "A short indirect jump through bank $81 words keeps the original $EF6D return on the stack."
+      }
+    },
+    {
+      "at": "81EFA7",
+      "m": 8,
+      "x": 8,
+      "count": 23,
+      "role": "Secondary state 0 sets free motion.",
+      "notes": {
+        "81EFA9": "Select secondary state 2 for future updates.",
+        "81EFAD": "Keep the high nibble of +$11 and OR in the entire byte at $7F:8300.",
+        "81EFB5": "Use +$0B directly as a byte offset. The two word loads are two bytes apart.",
+        "81EFBD": "BIT on +$10 as a word sets V from +$11 bit 6.",
+        "81EFBF": "A set bit keeps the first word. Otherwise take its two's complement.",
+        "81EFD4": "Recompute visibility at the existing coordinates.",
+        "81EFCA": "Install the second word unchanged.",
+        "81EFD2": "Combined with +$1F=0, the $40 byte yields vertical deceleration only."
+      }
+    },
+    {
+      "at": "81EFD9",
+      "m": 8,
+      "x": 8,
+      "count": 8,
+      "role": "Secondary state 2 uses the low bit of the shared counter.",
+      "notes": {
+        "81EFDC": "Carry receives $0B9C bit 0.",
+        "81EFDD": "Even skips the bounds check.",
+        "81EFDF": "Odd updates check visibility first.",
+        "81EFE7": "Common position and velocity step.",
+        "81EFE5": "Odd updates with +$0E cleared branch into the common slot release."
+      }
+    },
+    {
+      "at": "81EFEC",
+      "m": 8,
+      "x": 8,
+      "count": 2,
+      "role": "Secondary state 4 releases this slot.",
+      "notes": {
+        "81EFEC": "Clear the header and flags via the shared service, then return through the outer dispatch."
+      }
+    },
+    {
+      "at": "81A96F",
+      "m": 8,
+      "x": 8,
+      "count": 30,
+      "role": "Allocate all five linked records in descending pointer order.",
+      "notes": {
+        "81A971": "Start the byte displacement at 8 and step down by 2, through zero.",
+        "81A974": "Each success sets Z and selects X in the small pool. The helper preserves Y.",
+        "81A978": "Allocation failure rolls back the already reserved records.",
+        "81A97F": "The $05 byte identifies the controller through $80:F3CF.",
+        "81A984": "Copy +$18 and +$11 from the producer.",
+        "81A991": "Test producer attribute bit 6 after clearing carry. Keep +4 when clear and use -4 when set.",
+        "81A99A": "Apply the X offset. The Y word is copied unchanged.",
+        "81A9A3": "TDC supplies the 16-bit producer address to child +$0C.",
+        "81A9A8": "Save the child address to producer +$29,Y. X and Y remain wide here.",
+        "81A9AE": "Return A=1, Z clear after five successes."
+      }
+    },
+    {
+      "at": "81A9B3",
+      "m": 8,
+      "x": 16,
+      "count": 7,
+      "role": "Roll back a partial group on allocation failure.",
+      "notes": {
+        "81A9B3": "Y=8 leaves nothing to undo. Otherwise increase Y by two before loading the preceding success.",
+        "81A9BC": "Clear only the child's activity byte. The saved addresses remain."
+      }
+    },
+    {
+      "at": "81A9C1",
+      "m": 8,
+      "x": 16,
+      "count": 2,
+      "role": "Failure return.",
+      "notes": {
+        "81A9C1": "Set Z and narrow the indices. The caller tests Z, not the value in A."
+      }
+    },
+    {
+      "at": "81A955",
+      "m": 8,
+      "x": 8,
+      "count": 12,
+      "role": "Producer directs all five small children to release.",
+      "notes": {
+        "81A95A": "Follow the same five words in reverse address order.",
+        "81A95E": "Set each child's +$01 and +$02 both to 4. Their next dispatch selects the clear handler.",
+        "81A96A": "Clear the producer after setting all child states."
+      }
+    },
+    {
+      "at": "8282D3",
+      "m": 8,
+      "x": 16,
+      "count": 13,
+      "role": "Select the first free small record.",
+      "notes": {
+        "8282D8": "Check the full two-byte header.",
+        "8282DB": "The shared exit leaves X wide and forces Z.",
+        "8282E3": "Increment by $20 until reaching $1D08. Exhaustion sets A=1 and clears Z."
+      }
+    },
+    {
+      "at": "82833B",
+      "m": 16,
+      "x": 16,
+      "count": 2,
+      "role": "Shared successful allocation.",
+      "notes": {
+        "82833B": "Return in M8/X16 with Z set."
+      }
+    },
+    {
+      "at": "828398",
+      "m": 8,
+      "x": 8,
+      "count": 6,
+      "role": "Release the selected small record.",
+      "notes": {
+        "82839A": "Clear both bytes of +$00, +$02 and +$0E, covering both state bytes. The owner pointer is retained."
+      }
+    },
+    {
+      "at": "828174",
+      "m": 8,
+      "x": 8,
+      "count": 17,
+      "role": "The shared routine updates velocities before position.",
+      "notes": {
+        "828183": "Store VY minus $0040 in this case.",
+        "828188": "Only the low byte at +$1F matters despite the adjacent byte read.",
+        "828191": "Analogously subtract +$1F from VX. Here the value is zero.",
+        "828193": "Branch into the common integrator with a wide accumulator.",
+        "82817D": "Compute zero-extended +$1E minus the vertical velocity, then negate the result."
+      }
+    },
+    {
+      "at": "81A799",
+      "m": 8,
+      "x": 8,
+      "count": 3,
+      "role": "The intermediate producer has its own state table.",
+      "notes": {
+        "81A79B": "Program bank $81. Offset 2 drives the attached group. Offset 4 scatters or clears it."
+      }
+    },
+    {
+      "at": "81A7A5",
+      "m": 8,
+      "x": 8,
+      "count": 20,
+      "role": "Intermediate setup.",
+      "notes": {
+        "81A7A7": "Enter producer phase 2 with health 2.",
+        "81A7B5": "+$33 points one level farther up the ownership chain.",
+        "81A7BA": "Copy the upper owner's attributes.",
+        "81A7CD": "Select family 2 script 9, distinct from the small record's selector $0A."
+      }
+    },
+    {
+      "at": "81A7D2",
+      "m": 8,
+      "x": 8,
+      "count": 22,
+      "role": "Producer executes its own substate before checking its upper owner.",
+      "notes": {
+        "81A7D4": "Invoke one of four byte-indexed substates.",
+        "81A7E2": "Refresh the producer's attribute from the upper owner.",
+        "81A7E7": "If masked upper-owner health reaches zero, set producer state 4 and substate 0.",
+        "81A7F8": "Interaction test with +$30 temporarily clear, followed by contact."
+      }
+    },
+    {
+      "at": "81A880",
+      "m": 8,
+      "x": 8,
+      "count": 10,
+      "role": "At the end of producer setup, request all five children together.",
+      "notes": {
+        "81A882": "Prime a 37-visit counter.",
+        "81A884": "Single local caller of the group allocator.",
+        "81A887": "Z clear indicates all five were created.",
+        "81A88D": "Failure increments the upper owner's +$36 and clears the producer. Its caller at $A7D7 still has a tail."
+      }
+    },
+    {
+      "at": "81A897",
+      "m": 8,
+      "x": 8,
+      "count": 5,
+      "role": "Success keeps the producer active.",
+      "notes": {
+        "81A89D": "Reload its selector 9."
+      }
+    },
+    {
+      "at": "81A8A2",
+      "m": 8,
+      "x": 8,
+      "count": 7,
+      "role": "Outbound counter.",
+      "notes": {
+        "81A8A4": "Nonzero updates move and distribute the linked children.",
+        "81A8AC": "On expiry load a 16-visit hold."
+      }
+    },
+    {
+      "at": "81A8AF",
+      "m": 8,
+      "x": 8,
+      "count": 2,
+      "role": "Outbound movement.",
+      "notes": {
+        "81A8AF": "Advance the producer.",
+        "81A8B2": "Tail-call the placement routine with the five slot addresses."
+      }
+    },
+    {
+      "at": "81A8B5",
+      "m": 8,
+      "x": 8,
+      "count": 17,
+      "role": "Hold followed by reversal.",
+      "notes": {
+        "81A8B7": "Wait until zero.",
+        "81A8BF": "Initialize a second 37-visit timer and negate both velocity words."
+      }
+    },
+    {
+      "at": "81A8D6",
+      "m": 8,
+      "x": 8,
+      "count": 7,
+      "role": "On return expiry release the group.",
+      "notes": {
+        "81A8D8": "Nonzero visits move as in the outbound state.",
+        "81A8DE": "Increment upper-owner +$36.",
+        "81A8E3": "Take the explicit group-clear path."
+      }
+    },
+    {
+      "at": "81A8E5",
+      "m": 8,
+      "x": 8,
+      "count": 2,
+      "role": "Return movement.",
+      "notes": {
+        "81A8E8": "Redistribute the children after moving."
+      }
+    },
+    {
+      "at": "81A8EB",
+      "m": 8,
+      "x": 8,
+      "count": 2,
+      "role": "Producer phase 4 uses three substate words.",
+      "notes": {
+        "81A8ED": "Jump with the original short return address still stacked."
+      }
+    },
+    {
+      "at": "81A8F6",
+      "m": 8,
+      "x": 8,
+      "count": 32,
+      "role": "Upper-owner loss causes a distinct release into free motion.",
+      "notes": {
+        "81A8F8": "Advance the producer's own substate.",
+        "81A910": "Producer starts with horizontal speed +$300 or -$300, vertical speed $300.",
+        "81A924": "Follow child words +$31 through +$29.",
+        "81A928": "Set each main child phase to 4 and its secondary phase to zero.",
+        "81A92F": "Copy only low Y to +$0B. Its values 8, 6, 4, 2 and 0 are byte offsets."
+      }
+    },
+    {
+      "at": "81A93D",
+      "m": 8,
+      "x": 8,
+      "count": 8,
+      "role": "Moving producer checks the same counter bit as the small record.",
+      "notes": {
+        "81A941": "Even visits go straight to motion.",
+        "81A94B": "Odd and outside clears just the producer."
+      }
+    },
+    {
+      "at": "81A950",
+      "m": 8,
+      "x": 8,
+      "count": 2,
+      "role": "Producer motion.",
+      "notes": {
+        "81A950": "Reuse the velocity update service."
+      }
+    },
+    {
+      "at": "82820B",
+      "m": 16,
+      "x": 8,
+      "count": 25,
+      "role": "Integrate velocity into 24-bit positions.",
+      "notes": {
+        "828225": "Subtract positive-up vertical speed from Y, again starting with its fraction.",
+        "828237": "Sign-extend the high-byte subtraction.",
+        "82820F": "Add horizontal signed 8.8 speed to X starting with the fractional byte.",
+        "82821C": "Carry and sign extension reach the X high byte.",
+        "82823C": "Restore saved flags and widths."
+      }
+    },
+    {
+      "at": "82823D",
+      "m": 8,
+      "x": 8,
+      "count": 1,
+      "role": "Return to the byte-mode motion caller.",
+      "notes": {
+        "82823D": "Long return."
+      }
+    },
+    {
+      "at": "8280B4",
+      "m": 8,
+      "x": 8,
+      "count": 18,
+      "role": "Visibility service checks camera-relative coordinates.",
+      "notes": {
+        "8280C3": "Reject unsigned X minus camera X plus 32 when at least 320.",
+        "8280D2": "Pass only if unsigned Y minus camera Y plus 16 is below 256.",
+        "8280D6": "An out-of-bounds visit clears the flag byte."
+      }
+    },
+    {
+      "at": "8280D9",
+      "m": 16,
+      "x": 8,
+      "count": 8,
+      "role": "In-range visibility.",
+      "notes": {
+        "8280DD": "Store $81.",
+        "8280E7": "Dispatch through display order. Small $05 initializes this offset to zero."
+      }
+    },
+    {
+      "at": "80801B",
+      "m": 8,
+      "x": 8,
+      "count": 3,
+      "role": "Initial data bank.",
+      "notes": {
+        "80801E": "Install DB=$86. Absolute velocity table reads assume this bank, separate from program-bank dispatch."
+      }
+    },
+    {
+      "at": "80D4A3",
+      "m": 8,
+      "x": 8,
+      "count": 14,
+      "role": "The intermediate producer uses a separate 64-byte pool.",
+      "notes": {
+        "80D4A8": "Normal pass starts with D=$1428 and forces byte widths.",
+        "80D4AF": "Run the projectile dispatcher before the later small update.",
+        "80D4B8": "Stop at $1628."
+      }
+    },
+    {
+      "at": "80D4E9",
+      "m": 8,
+      "x": 8,
+      "count": 12,
+      "role": "Projectile dispatch.",
+      "notes": {
+        "80D4F9": "Selector 1 doubles to offset 2.",
+        "80D4FD": "Read program-bank word $80:F795. Word zero aliases the same bridge."
+      }
+    },
+    {
+      "at": "80F7F9",
+      "m": 8,
+      "x": 8,
+      "count": 2,
+      "role": "Intermediate controller bridge.",
+      "notes": {
+        "80F7F9": "A long call enters $81:A799."
+      }
+    },
+    {
+      "at": "81A80C",
+      "m": 8,
+      "x": 8,
+      "count": 16,
+      "role": "Producer direction preparation, attribute bit 6 set.",
+      "notes": {
+        "81A80E": "Select outbound movement.",
+        "81A814": "When clear take the alternate selection.",
+        "81A825": "The set-bit path enforces a lower bound of 4 on the selected direction."
+      }
+    },
+    {
+      "at": "81A82B",
+      "m": 8,
+      "x": 8,
+      "count": 51,
+      "role": "Prepare signed producer speeds and select the motion variant.",
+      "notes": {
+        "81A83E": "Scale the chosen direction by four for DB:$EEB7 and DB:$EEB9.",
+        "81A849": "Double the horizontal word. A negative value adds two to the variant.",
+        "81A85D": "Save the absolute horizontal value shifted down six bits.",
+        "81A866": "Double the vertical word. A negative value adds four.",
+        "81A87E": "Save its absolute value shifted down six bits."
+      }
+    },
+    {
+      "at": "81A9C4",
+      "m": 8,
+      "x": 8,
+      "count": 44,
+      "role": "Calculate the span between the moving producer and the upper owner's anchor.",
+      "notes": {
+        "81A9C6": "Read the upper owner pointer. Anchor X is owner X+8 if attribute bit 6 is set and X-8 otherwise.",
+        "81A9DB": "Save the owner's unmodified Y.",
+        "81A9F1": "Divide the absolute horizontal difference by six using the hardware divider.",
+        "81AA10": "Repeat for Y after saving the X quotient.",
+        "81AA1F": "Set offset bit 1 if the producer X comparison is negative."
+      }
+    },
+    {
+      "at": "81AA2C",
+      "m": 16,
+      "x": 16,
+      "count": 16,
+      "role": "Sort endpoints per coordinate.",
+      "notes": {
+        "81AA35": "Store the second quotient.",
+        "81AA42": "Negative Y comparison adds four to the dispatch offset."
+      }
+    },
+    {
+      "at": "81AA51",
+      "m": 16,
+      "x": 16,
+      "count": 25,
+      "role": "Place the center, end-adjacent and remaining two children.",
+      "notes": {
+        "81AA5A": "The +$29 child receives the midpoint formed by word addition and logical right shift.",
+        "81AA76": "Select interpolation orientation from the coordinate comparisons.",
+        "81AA7D": "+$2F is halfway between +$2B and center.",
+        "81AA84": "+$31 is halfway between +$2D and center."
+      }
+    },
+    {
+      "at": "81AA92",
+      "m": 16,
+      "x": 16,
+      "count": 19,
+      "role": "Positive-slope placement.",
+      "notes": {
+        "81AA9B": "Place +$2B one quotient from the lower X and lower Y endpoints.",
+        "81AAB1": "Place +$2D one quotient back from the upper endpoints."
+      }
+    },
+    {
+      "at": "81AABF",
+      "m": 16,
+      "x": 16,
+      "count": 19,
+      "role": "Negative-slope placement.",
+      "notes": {
+        "81AAC8": "Pair low X plus its quotient with high Y minus its quotient.",
+        "81AADE": "Use the other endpoint pair for +$2D."
+      }
+    },
+    {
+      "at": "81AAEC",
+      "m": 16,
+      "x": 16,
+      "count": 11,
+      "role": "Two inner links use averaged coordinates.",
+      "notes": {
+        "81AAF4": "Set the selected destination X to the half sum with center.",
+        "81AAFF": "Repeat for integer Y. No fractional coordinate is initialized."
+      }
+    },
+    {
+      "at": "81AB03",
+      "m": 8,
+      "x": 8,
+      "count": 2,
+      "role": "Producer speed variant selection.",
+      "notes": {
+        "81AB05": "The index is two for negative X plus four for negative Y at preparation."
+      }
+    },
+    {
+      "at": "81AB10",
+      "m": 8,
+      "x": 8,
+      "count": 2,
+      "role": "Producer motion variant 0.",
+      "notes": {
+        "81AB10": "Long call to the shared signed-speed update."
+      }
+    },
+    {
+      "at": "81AB15",
+      "m": 8,
+      "x": 8,
+      "count": 2,
+      "role": "Producer motion variant 1.",
+      "notes": {
+        "81AB15": "Long call to the shared signed-speed update."
+      }
+    },
+    {
+      "at": "81AB1A",
+      "m": 8,
+      "x": 8,
+      "count": 2,
+      "role": "Producer motion variant 2.",
+      "notes": {
+        "81AB1A": "Long call to the shared signed-speed update."
+      }
+    },
+    {
+      "at": "81AB1F",
+      "m": 8,
+      "x": 8,
+      "count": 2,
+      "role": "Producer motion variant 3.",
+      "notes": {
+        "81AB1F": "Long call to the shared signed-speed update."
+      }
+    },
+    {
+      "at": "80D556",
+      "m": 8,
+      "x": 8,
+      "count": 4,
+      "role": "The main owner uses a third ID space.",
+      "notes": {
+        "80D55A": "Under M8/X8 the doubled main ID 1 selects $80:F8F5."
+      }
+    },
+    {
+      "at": "80F9CC",
+      "m": 8,
+      "x": 8,
+      "count": 2,
+      "role": "Main $01 bridge.",
+      "notes": {
+        "80F9CC": "The long operand selects the Hoganmer entry."
+      }
+    },
+    {
+      "at": "83AE81",
+      "m": 8,
+      "x": 8,
+      "count": 7,
+      "role": "Upper owner dispatch.",
+      "notes": {
+        "83AE83": "State displacement 2 selects the active handler.",
+        "83AE8C": "Merge the upper direction bits into the owner's attributes."
+      }
+    },
+    {
+      "at": "83AED0",
+      "m": 8,
+      "x": 8,
+      "count": 17,
+      "role": "Active Hoganmer dispatch.",
+      "notes": {
+        "83AED2": "A secondary byte selects the action.",
+        "83AEE7": "Only the low seven health bits count for the death transition."
+      }
+    },
+    {
+      "at": "83B109",
+      "m": 8,
+      "x": 8,
+      "count": 1,
+      "role": "Request the projectile that will produce the links.",
+      "notes": {
+        "83B109": "$82:8358 returns X16, distinct from the small allocator."
+      }
+    },
+    {
+      "at": "83B10D",
+      "m": 8,
+      "x": 16,
+      "count": 24,
+      "role": "Initialize the projectile and its upper owner pointer.",
+      "notes": {
+        "83B10D": "Failure skips all writes to the new record.",
+        "83B114": "Local projectile ID 1.",
+        "83B11E": "Copy owner +$39 to the projectile's +$35.",
+        "83B129": "Test owner +$33 bit 6 for +20 or -20 initial X placement.",
+        "83B13C": "Store the main owner's D in projectile +$33.",
+        "83B13F": "Signal success with Z set. Both outcomes narrow the indices."
+      }
+    },
+    {
+      "at": "828358",
+      "m": 8,
+      "x": 8,
+      "count": 13,
+      "role": "Projectile pool allocator.",
+      "notes": {
+        "828360": "Share the small allocator's success exit.",
+        "828368": "Step by $40 to just before $1628.",
+        "82835A": "First candidate $1428."
+      }
+    },
+    {
+      "at": "83AF9B",
+      "m": 8,
+      "x": 8,
+      "count": 2,
+      "role": "Hoganmer action 4 selects the throw substate.",
+      "notes": {
+        "83AF9D": "Use +$03 directly as a byte displacement."
+      }
+    },
+    {
+      "at": "83AFA8",
+      "m": 8,
+      "x": 8,
+      "count": 7,
+      "role": "Prepare the throw.",
+      "notes": {
+        "83AFAA": "Select substate 2.",
+        "83AFB0": "Store the direction argument for the projectile.",
+        "83AFB4": "Start selector 2."
+      }
+    },
+    {
+      "at": "83AFB9",
+      "m": 8,
+      "x": 8,
+      "count": 13,
+      "role": "Request a ball at the marker.",
+      "notes": {
+        "83AFBD": "Until flag bit 0 is set, skip allocation and continue to contact.",
+        "83AFC3": "Clear the completion signal.",
+        "83AFC8": "Z set indicates allocation succeeded. Otherwise signal completion immediately.",
+        "83AFD3": "Temporary contact with offset $C41F."
+      }
+    },
+    {
+      "at": "83AFD7",
+      "m": 8,
+      "x": 8,
+      "count": 6,
+      "role": "Restore contact offset and tick.",
+      "notes": {
+        "83AFDC": "Restore $C423.",
+        "83AFE0": "Wait substate also reaches this script tick."
+      }
+    },
+    {
+      "at": "83AFE5",
+      "m": 8,
+      "x": 8,
+      "count": 7,
+      "role": "Wait for the producer's completion signal.",
+      "notes": {
+        "83AFE7": "Keep ticking while +$36 is zero.",
+        "83AFEF": "Once signaled, enter substate 6 and start selector 4."
+      }
+    }
+  ],
+  "fields": [
+    {
+      "base": "Small direct page",
+      "offset": "+$00",
+      "size": 1,
+      "meaning": "Nonzero activity for the normal pass. The restricted pass executes this controller only if bit 7 is set.",
+      "refs": [
+        "80D363",
+        "80D388",
+        "80D38C"
+      ]
+    },
+    {
+      "base": "Small direct page",
+      "offset": "+$0A",
+      "size": 1,
+      "meaning": "Local selector $05 doubled in byte mode to $0A for both program-bank word lookups.",
+      "refs": [
+        "80D36B",
+        "80D392"
+      ]
+    },
+    {
+      "base": "Small direct page",
+      "offset": "+$0E",
+      "size": 1,
+      "meaning": "Dispatch clears bit 7. A skipped positive active record may receive only the visibility service depending on this bit.",
+      "refs": [
+        "80D369",
+        "80D390",
+        "80D39B"
+      ]
+    },
+    {
+      "base": "Small $05",
+      "offset": "+$01",
+      "size": 1,
+      "meaning": "Outer displacement 0 initializes, 2 follows owner attributes, 4 enters the free-motion or removal table.",
+      "refs": [
+        "81EF6B",
+        "81EF79",
+        "81A928",
+        "81A95E"
+      ]
+    },
+    {
+      "base": "Small $05",
+      "offset": "+$02",
+      "size": 1,
+      "meaning": "Inside phase 4, offsets 0, 2 and 4 mean initialize free motion, step or remove. The producer writes this explicitly.",
+      "refs": [
+        "81EF9C",
+        "81EFA9",
+        "81A92B",
+        "81A961"
+      ]
+    },
+    {
+      "base": "Small $05",
+      "offset": "+$04",
+      "size": 3,
+      "meaning": "Fraction plus little-endian integer X. Only the integer is initialized or redistributed until free movement.",
+      "refs": [
+        "81A99A",
+        "81AA63",
+        "81AAF4",
+        "82820D",
+        "82821E"
+      ]
+    },
+    {
+      "base": "Small $05",
+      "offset": "+$07",
+      "size": 3,
+      "meaning": "Fraction plus little-endian integer Y. Free movement subtracts positive-up vertical speed.",
+      "refs": [
+        "81A99F",
+        "81AA70",
+        "81AAFF",
+        "828223",
+        "82823A"
+      ]
+    },
+    {
+      "base": "Small $05",
+      "offset": "+$0B",
+      "size": 1,
+      "meaning": "Scatter velocity offset 0, 2, 4, 6 or 8. The adjacent two-word windows overlap by one word. This is not an ordinal scaled by four.",
+      "refs": [
+        "81A92F",
+        "81EFB5",
+        "81EFBA",
+        "81EFC7"
+      ]
+    },
+    {
+      "base": "Small $05",
+      "offset": "+$0C",
+      "size": 2,
+      "meaning": "Pointer to intermediate producer, stored from its direct-page base. Used with X16 while attached.",
+      "refs": [
+        "81A9A2",
+        "81A9A3",
+        "81EF92",
+        "81EF94"
+      ]
+    },
+    {
+      "base": "Small $05",
+      "offset": "+$11",
+      "size": 1,
+      "meaning": "Attributes copied from the producer. Scatter merges WRAM $7F:8300 and uses the resulting bit 6 to choose the sign of VX.",
+      "refs": [
+        "81A989",
+        "81EF97",
+        "81EFAF",
+        "81EFB3",
+        "81EFBD"
+      ]
+    },
+    {
+      "base": "Small $05",
+      "offset": "+$12",
+      "size": 1,
+      "meaning": "Display dispatch displacement initialized to zero.",
+      "refs": [
+        "81EF7B",
+        "8280E1"
+      ]
+    },
+    {
+      "base": "Small $05",
+      "offset": "+$16",
+      "size": 1,
+      "meaning": "Script family 2, selector $0A chosen on initialization.",
+      "refs": [
+        "81EF83",
+        "81EF87"
+      ]
+    },
+    {
+      "base": "Small $05",
+      "offset": "+$18",
+      "size": 1,
+      "meaning": "Copied from the intermediate producer on allocation.",
+      "refs": [
+        "81A982",
+        "81A984"
+      ]
+    },
+    {
+      "base": "Small $05",
+      "offset": "+$1A",
+      "size": 2,
+      "meaning": "Signed horizontal 8.8 speed. Select the first word and optionally negate before integration.",
+      "refs": [
+        "81EFBA",
+        "81EFC5",
+        "828191",
+        "82820F"
+      ]
+    },
+    {
+      "base": "Small $05",
+      "offset": "+$1C",
+      "size": 2,
+      "meaning": "Signed vertical 8.8 speed from the next word. Subtract $40 before each integration.",
+      "refs": [
+        "81EFC7",
+        "81EFCA",
+        "828183",
+        "828225"
+      ]
+    },
+    {
+      "base": "Small $05",
+      "offset": "+$1E",
+      "size": 1,
+      "meaning": "Unsigned vertical speed decrement $40 per movement call.",
+      "refs": [
+        "81EFD2",
+        "828178"
+      ]
+    },
+    {
+      "base": "Small $05",
+      "offset": "+$1F",
+      "size": 1,
+      "meaning": "Unsigned horizontal speed decrement cleared at scatter setup.",
+      "refs": [
+        "81EFCE",
+        "828186"
+      ]
+    },
+    {
+      "base": "Projectile producer",
+      "offset": "+$29",
+      "size": 10,
+      "meaning": "Five 16-bit child addresses at +$29, +$2B, +$2D, +$2F, +$31. Allocated from the high displacement down and independent of contiguous availability.",
+      "refs": [
+        "81A9A8",
+        "81A9BA",
+        "81A924",
+        "81A95A",
+        "81AA5A",
+        "81AA79",
+        "81AA7B",
+        "81AA80",
+        "81AA82"
+      ]
+    },
+    {
+      "base": "Projectile producer",
+      "offset": "+$33",
+      "size": 2,
+      "meaning": "Pointer to upper owner, used to copy attributes, check health, set the placement anchor and signal completion.",
+      "refs": [
+        "81A7B5",
+        "81A7DD",
+        "81A88B",
+        "81A8DC",
+        "81A9C6"
+      ]
+    },
+    {
+      "base": "Projectile producer",
+      "offset": "+$03",
+      "size": 1,
+      "meaning": "Counting visits for the outbound, holding and return substates. Movement occurs only for the nonzero decrements on the two travel legs.",
+      "refs": [
+        "81A882",
+        "81A8A2",
+        "81A8AC",
+        "81A8B5",
+        "81A8BF",
+        "81A8D6"
+      ]
+    },
+    {
+      "base": "Absolute WRAM",
+      "offset": "$0B9C",
+      "size": 1,
+      "meaning": "Bit 0 gates visibility and retirement while moving freely. Even skips the visibility check but still moves.",
+      "refs": [
+        "81EFD9",
+        "81EFDD",
+        "81A93D"
+      ]
+    },
+    {
+      "base": "DB=$86 control table",
+      "offset": "$DBC8",
+      "size": 12,
+      "meaning": "For five even indices in ascending order, the first/second word pairs in hex are 0340/03A0, 03A0/0270, 0270/0280, 0280/0380 and 0380/03E0.",
+      "refs": [
+        "81EFBA",
+        "81EFC7",
+        "81A92F"
+      ]
+    },
+    {
+      "base": "Main Hoganmer",
+      "offset": "+$36",
+      "size": 1,
+      "meaning": "Completion byte cleared at launch, incremented on projectile allocation failure, link allocation failure or completed return.",
+      "refs": [
+        "83AFC3",
+        "83AFCA",
+        "81A88D",
+        "81A8DE",
+        "83AFE5"
+      ]
+    }
+  ],
+  "pointers": [
+    {
+      "at": "80D299",
+      "width": 2,
+      "bank": "80",
+      "target": "80D380",
+      "use": "80D298",
+      "meaning": "Filtered update pass."
+    },
+    {
+      "at": "80D29E",
+      "width": 2,
+      "bank": "80",
+      "target": "80D35B",
+      "use": "80D29D",
+      "meaning": "Normal update pass."
+    },
+    {
+      "at": "80F3D9",
+      "width": 2,
+      "bank": "80",
+      "target": "80F470",
+      "use": "80D36F",
+      "meaning": "Normal pass reads the $05 word from bank $80."
+    },
+    {
+      "at": "80F3D9",
+      "width": 2,
+      "bank": "80",
+      "target": "80F470",
+      "use": "80D396",
+      "meaning": "Alternate pass uses the same $05 word."
+    },
+    {
+      "at": "80F471",
+      "width": 3,
+      "bank": "81",
+      "target": "81EF6B",
+      "use": "80F470",
+      "meaning": "Full long operand for the selected controller."
+    },
+    {
+      "at": "81EF71",
+      "width": 2,
+      "bank": "81",
+      "target": "81EF77",
+      "use": "81EF6D",
+      "meaning": "Initialize. Bank $81 outer word."
+    },
+    {
+      "at": "81EF73",
+      "width": 2,
+      "bank": "81",
+      "target": "81EF8C",
+      "use": "81EF6D",
+      "meaning": "Track the owner attribute. Bank $81 outer word."
+    },
+    {
+      "at": "81EF75",
+      "width": 2,
+      "bank": "81",
+      "target": "81EF9C",
+      "use": "81EF6D",
+      "meaning": "Select the secondary state. Bank $81 outer word."
+    },
+    {
+      "at": "81EFA1",
+      "width": 2,
+      "bank": "81",
+      "target": "81EFA7",
+      "use": "81EF9E",
+      "meaning": "Initialize free motion. Bank $81 inner word."
+    },
+    {
+      "at": "81EFA3",
+      "width": 2,
+      "bank": "81",
+      "target": "81EFD9",
+      "use": "81EF9E",
+      "meaning": "Update motion. Bank $81 inner word."
+    },
+    {
+      "at": "81EFA5",
+      "width": 2,
+      "bank": "81",
+      "target": "81EFEC",
+      "use": "81EF9E",
+      "meaning": "Clear the record. Bank $81 inner word."
+    },
+    {
+      "at": "81A975",
+      "width": 3,
+      "bank": "82",
+      "target": "8282D3",
+      "use": "81A974",
+      "meaning": "Request one small record."
+    },
+    {
+      "at": "81EF7E",
+      "width": 3,
+      "bank": "82",
+      "target": "8280B4",
+      "use": "81EF7D",
+      "meaning": "Initial bounds service."
+    },
+    {
+      "at": "81EF88",
+      "width": 3,
+      "bank": "84",
+      "target": "848F07",
+      "use": "81EF87",
+      "meaning": "Script initializer."
+    },
+    {
+      "at": "81EF8D",
+      "width": 3,
+      "bank": "82",
+      "target": "8280B4",
+      "use": "81EF8C",
+      "meaning": "Visibility before copying the owner attribute."
+    },
+    {
+      "at": "81EFD5",
+      "width": 3,
+      "bank": "82",
+      "target": "8280B4",
+      "use": "81EFD4",
+      "meaning": "Visibility on release into motion."
+    },
+    {
+      "at": "81EFE0",
+      "width": 3,
+      "bank": "82",
+      "target": "8280B4",
+      "use": "81EFDF",
+      "meaning": "Conditional visibility update."
+    },
+    {
+      "at": "81EFE8",
+      "width": 3,
+      "bank": "82",
+      "target": "828174",
+      "use": "81EFE7",
+      "meaning": "Update velocity and position."
+    },
+    {
+      "at": "81EFED",
+      "width": 3,
+      "bank": "82",
+      "target": "828398",
+      "use": "81EFEC",
+      "meaning": "Clear the slot."
+    },
+    {
+      "at": "81A96B",
+      "width": 3,
+      "bank": "82",
+      "target": "8283A3",
+      "use": "81A96A",
+      "meaning": "Clear the producer."
+    },
+    {
+      "at": "81A79F",
+      "width": 2,
+      "bank": "81",
+      "target": "81A7A5",
+      "use": "81A79B",
+      "meaning": "Producer initialization."
+    },
+    {
+      "at": "81A7A1",
+      "width": 2,
+      "bank": "81",
+      "target": "81A7D2",
+      "use": "81A79B",
+      "meaning": "Producer linked phase."
+    },
+    {
+      "at": "81A7A3",
+      "width": 2,
+      "bank": "81",
+      "target": "81A8EB",
+      "use": "81A79B",
+      "meaning": "Producer scatter phase."
+    },
+    {
+      "at": "81A804",
+      "width": 2,
+      "bank": "81",
+      "target": "81A80C",
+      "use": "81A7D4",
+      "meaning": "Initialize group."
+    },
+    {
+      "at": "81A806",
+      "width": 2,
+      "bank": "81",
+      "target": "81A8A2",
+      "use": "81A7D4",
+      "meaning": "Outbound motion."
+    },
+    {
+      "at": "81A808",
+      "width": 2,
+      "bank": "81",
+      "target": "81A8B5",
+      "use": "81A7D4",
+      "meaning": "Hold and reverse."
+    },
+    {
+      "at": "81A80A",
+      "width": 2,
+      "bank": "81",
+      "target": "81A8D6",
+      "use": "81A7D4",
+      "meaning": "Return and clear."
+    },
+    {
+      "at": "81A8F0",
+      "width": 2,
+      "bank": "81",
+      "target": "81A8F6",
+      "use": "81A8ED",
+      "meaning": "Scatter children."
+    },
+    {
+      "at": "81A8F2",
+      "width": 2,
+      "bank": "81",
+      "target": "81A93D",
+      "use": "81A8ED",
+      "meaning": "Independent movement."
+    },
+    {
+      "at": "81A8F4",
+      "width": 2,
+      "bank": "81",
+      "target": "81A955",
+      "use": "81A8ED",
+      "meaning": "Clear entire group."
+    },
+    {
+      "at": "81A885",
+      "width": 2,
+      "bank": "81",
+      "target": "81A96F",
+      "use": "81A884",
+      "meaning": "Request five small $05 children."
+    },
+    {
+      "at": "81A8B3",
+      "width": 2,
+      "bank": "81",
+      "target": "81A9C4",
+      "use": "81A8B2",
+      "meaning": "Outbound placement."
+    },
+    {
+      "at": "81A8E9",
+      "width": 2,
+      "bank": "81",
+      "target": "81A9C4",
+      "use": "81A8E8",
+      "meaning": "Return placement."
+    },
+    {
+      "at": "80F793",
+      "width": 2,
+      "bank": "80",
+      "target": "80F7F9",
+      "use": "80D4FD",
+      "meaning": "Alias at projectile index zero."
+    },
+    {
+      "at": "80F795",
+      "width": 2,
+      "bank": "80",
+      "target": "80F7F9",
+      "use": "80D4FD",
+      "meaning": "Producer projectile ID 1."
+    },
+    {
+      "at": "80F7FA",
+      "width": 3,
+      "bank": "81",
+      "target": "81A799",
+      "use": "80F7F9",
+      "meaning": "Long call from producer bridge."
+    },
+    {
+      "at": "81AA8A",
+      "width": 2,
+      "bank": "81",
+      "target": "81AA92",
+      "use": "81AA76",
+      "meaning": "Coordinate ordering index 0 in program bank $81."
+    },
+    {
+      "at": "81AA8C",
+      "width": 2,
+      "bank": "81",
+      "target": "81AABF",
+      "use": "81AA76",
+      "meaning": "Coordinate ordering index 2 in program bank $81."
+    },
+    {
+      "at": "81AA8E",
+      "width": 2,
+      "bank": "81",
+      "target": "81AABF",
+      "use": "81AA76",
+      "meaning": "Coordinate ordering index 4 in program bank $81."
+    },
+    {
+      "at": "81AA90",
+      "width": 2,
+      "bank": "81",
+      "target": "81AA92",
+      "use": "81AA76",
+      "meaning": "Coordinate ordering index 6 in program bank $81."
+    },
+    {
+      "at": "81AB08",
+      "width": 2,
+      "bank": "81",
+      "target": "81AB10",
+      "use": "81AB05",
+      "meaning": "Speed variant index 0 in program bank $81."
+    },
+    {
+      "at": "81AB0A",
+      "width": 2,
+      "bank": "81",
+      "target": "81AB15",
+      "use": "81AB05",
+      "meaning": "Speed variant index 2 in program bank $81."
+    },
+    {
+      "at": "81AB0C",
+      "width": 2,
+      "bank": "81",
+      "target": "81AB1A",
+      "use": "81AB05",
+      "meaning": "Speed variant index 4 in program bank $81."
+    },
+    {
+      "at": "81AB0E",
+      "width": 2,
+      "bank": "81",
+      "target": "81AB1F",
+      "use": "81AB05",
+      "meaning": "Speed variant index 6 in program bank $81."
+    },
+    {
+      "at": "81AA7E",
+      "width": 2,
+      "bank": "81",
+      "target": "81AAEC",
+      "use": "81AA7D",
+      "meaning": "First inner midpoint."
+    },
+    {
+      "at": "81AA85",
+      "width": 2,
+      "bank": "81",
+      "target": "81AAEC",
+      "use": "81AA84",
+      "meaning": "Second inner midpoint."
+    },
+    {
+      "at": "80F8F5",
+      "width": 2,
+      "bank": "80",
+      "target": "80F9CC",
+      "use": "80D55A",
+      "meaning": "Main ID 1 is Hoganmer."
+    },
+    {
+      "at": "80F9CD",
+      "width": 3,
+      "bank": "83",
+      "target": "83AE81",
+      "use": "80F9CC",
+      "meaning": "Hoganmer long call."
+    },
+    {
+      "at": "83AE91",
+      "width": 2,
+      "bank": "83",
+      "target": "83AED0",
+      "use": "83AE83",
+      "meaning": "Main active state."
+    },
+    {
+      "at": "83AFC6",
+      "width": 2,
+      "bank": "83",
+      "target": "83B109",
+      "use": "83AFC5",
+      "meaning": "Main requests a projectile."
+    },
+    {
+      "at": "83B10A",
+      "width": 3,
+      "bank": "82",
+      "target": "828358",
+      "use": "83B109",
+      "meaning": "Projectile allocator."
+    },
+    {
+      "at": "83AEFE",
+      "width": 2,
+      "bank": "83",
+      "target": "83AF9B",
+      "use": "83AED2",
+      "meaning": "Action offset 4 selects the throw."
+    },
+    {
+      "at": "83AFA0",
+      "width": 2,
+      "bank": "83",
+      "target": "83AFA8",
+      "use": "83AF9D",
+      "meaning": "Prepare."
+    },
+    {
+      "at": "83AFA2",
+      "width": 2,
+      "bank": "83",
+      "target": "83AFB9",
+      "use": "83AF9D",
+      "meaning": "Await marker."
+    },
+    {
+      "at": "83AFA4",
+      "width": 2,
+      "bank": "83",
+      "target": "83AFE5",
+      "use": "83AF9D",
+      "meaning": "Await completion."
+    },
+    {
+      "at": "83AFA6",
+      "width": 2,
+      "bank": "83",
+      "target": "83AFF4",
+      "use": "83AF9D",
+      "meaning": "Post-throw phase."
+    }
+  ],
+  "gaps": [
+    "X1 USA SHA-1 449A00631208FBCC8D58209E66D0D488674B7FB1. Zero type 1 $05 tuples out of 1,147. The 18 type 3 $01 placements span stages $02, $04, $05, $07, $09 and $0A. Stage $04 alone passes $80. No claim that every placement produces the chain.",
+    "The immediate $05 writes at $81:C39E and $84:A42C follow calls to $82:8358 and $82:82B9 in different pools. Only $81:A97D among these three follows $82:82D3. A computed ID at $80:A335 yields 0 or 6. Indirect producers remain possible.",
+    "Static tracing assumes the startup data bank $86 and normal ascending scheduler order. Dynamic occupancy, interrupted owner loss during a failed group reservation and exact in-game cadence remain unverified.",
+    "HoganmerSpikeBall.cs defines five chain animations. That count agrees with the producer. It does not establish equivalence of small-slot pressure, retained fractional coordinates, scatter physics or timer ordering."
+  ]
+}

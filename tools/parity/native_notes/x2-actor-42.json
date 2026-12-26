@@ -1,0 +1,1178 @@
+{
+  "id": "x2-actor-42",
+  "game": "X2",
+  "title": "Wheel Gator stage barrier and four-column demolition",
+  "summary": "Static X2 USA headerless SHA-1 637079014421563283CDED6AEAA0604597B2E33C. The single packaged type 3 ID $42 placement is stage $08 index 9, subtype $00 at (512,1696), matching the seven-byte event at $29F0F7. The type 1 item-tracer target at the same position is a separate record. This solid actor has 32 HP and a selective response row. A lethal hit immediately requests stage edit 0. Four descending columns follow on demolition visits 1, 5, 9 and 13. Each requests four fixed-position effects and two one-cell map edits. The fourth changes the requested camera bounds and moves the actor to a new effect origin for 240 further updates before retirement. No proper name is established.",
+  "sources": [
+    "EnemyExtractor/RomImage.cs",
+    "XSharp.LevelSandbox/Assets/Levels/X2/08.xlevel",
+    "ROMExporter/MegaEDX/MMXCoreLoader.cs",
+    "XSharp/Engine/IO/LevelEntityLoader.cs",
+    "docs/parity/native-code/x2/x2-actor-rideroid-g.md",
+    "docs/parity/native-code/x2/x2-service-08cc7f.md",
+    "docs/parity/native-code/x2/x2-event-1b.md",
+    "docs/parity/native-code/x2/x2-actor-chop-register.md",
+    "docs/parity/native-code/x2/x2-service-00851e.md",
+    "docs/bosses/review/wheel-gator/README.md"
+  ],
+  "blocks": [
+    {
+      "at": "80D1C1",
+      "count": 16,
+      "m": 8,
+      "x": 8,
+      "role": "Ordinary enemy scan in the bank 80 mirror.",
+      "notes": {
+        "80D1C3": "First of fifteen actor slots at $0D18.",
+        "80D1C6": "Set direct page to the current actor.",
+        "80D1C7": "Force byte A and byte indexes before each visit.",
+        "80D1CB": "Only nonzero status reaches the normal handler.",
+        "80D1CD": "Call the snapshot and ID dispatcher.",
+        "80D1D3": "A hold can transfer remaining slots to the restricted scan.",
+        "80D1D8": "Advance DP by $40 bytes.",
+        "80D1DE": "Stop before $10D8."
+      }
+    },
+    {
+      "at": "80D211",
+      "count": 12,
+      "m": 8,
+      "x": 8,
+      "role": "Snapshot and word-table dispatch.",
+      "notes": {
+        "80D215": "Save integer X at +$22 before this action.",
+        "80D219": "Save integer Y at +$24.",
+        "80D21F": "Clear bit 7 of the display status while preserving its other bits.",
+        "80D223": "Double ID $42 for byte index $84.",
+        "80D225": "Read the local word at $80FC12 from table $FB8E."
+      }
+    },
+    {
+      "at": "80FDA4",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "ID $42 bridge.",
+      "notes": {
+        "80FDA4": "Call $03CF68 with actor DP and byte A, X and Y.",
+        "80FDA8": "Return to the local scan after the long return."
+      }
+    },
+    {
+      "at": "03CF68",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Outer state dispatch.",
+      "notes": {
+        "03CF68": "Read +$01 as a byte offset, already even.",
+        "03CF6A": "Two bank 03 words select initialization or active dispatch. There is no local bounds check."
+      }
+    },
+    {
+      "at": "03CF71",
+      "count": 20,
+      "m": 8,
+      "x": 8,
+      "role": "Initialize a stationary solid actor.",
+      "notes": {
+        "03CF71": "The common routine selects mode 2, clears motion and returns with A8 and the incoming byte indexes.",
+        "03CF77": "Retain the original attribute bits for later refresh.",
+        "03CF7B": "Initialize health to 32.",
+        "03CF7F": "Select weapon response row $15.",
+        "03CF83": "Store 1 in the contact value field. The active path uses a solid-player service.",
+        "03CF87": "Write the low byte of the contact descriptor.",
+        "03CF8B": "The high byte completes $D545. In data bank $06 this describes center (0,0) and radii (33,32).",
+        "03CF8F": "Set script zero. The setter restores bank and status at $08C6D8 and $08C6D9.",
+        "03CF95": "Select active mode 2.",
+        "03CF97": "Start at the intact phase.",
+        "03CF99": "Clear the subordinate state byte."
+      }
+    },
+    {
+      "at": "03CF9C",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Active phase table.",
+      "notes": {
+        "03CF9E": "Use +$02 directly as an even byte offset into three bank 03 words."
+      }
+    },
+    {
+      "at": "03CFA7",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Only the intact phase tests residency.",
+      "notes": {
+        "03CFA7": "$00D813 returns carry clear inside scroll-relative X [-64,320) and Y [-64,288).",
+        "03CFAB": "Keep the actor inside this rectangle.",
+        "03CFAD": "Otherwise $00DB4B clears a nonzero linked event status via +$0C before clearing the slot. The final demolition exit skips that linked clear."
+      }
+    },
+    {
+      "at": "03CFB1",
+      "count": 10,
+      "m": 8,
+      "x": 8,
+      "role": "Solid player contact precedes shot processing.",
+      "notes": {
+        "03CFB3": "Refresh the saved bits in +$11.",
+        "03CFB7": "Seed +$2C with bit 7 only. This suppresses the optional underside damage branch in the solid helper.",
+        "03CFB9": "The player service saves and restores status. Its shallow top path sets bit 0 of +$2C.",
+        "03CFC1": "With no low result bit, probe the separate vehicle instead.",
+        "03CFC3": "Carry the player by the integer deltas +$05 minus +$22 and +$08 minus +$24. Ordinary stationary updates have zero delta.",
+        "03CFC7": "Skip vehicle rollback after a positive top-contact result."
+      }
+    },
+    {
+      "at": "03CFC9",
+      "count": 8,
+      "m": 8,
+      "x": 8,
+      "role": "Vehicle overlap fallback.",
+      "notes": {
+        "03CFC9": "Use a word X for the vehicle address.",
+        "03CFCE": "Test the current actor against $0CC8. The overlap service returns carry with byte A and word indexes.",
+        "03CFD2": "No overlap skips correction.",
+        "03CFD6": "Read vehicle +$22, the previous integer X.",
+        "03CFD9": "Restore only vehicle +$05. No vehicle Y or fractional byte is written."
+      }
+    },
+    {
+      "at": "03CFDE",
+      "count": 1,
+      "m": 8,
+      "x": 16,
+      "role": "Restore byte indexes on the vehicle path.",
+      "notes": {
+        "03CFDE": "Both overlap outcomes rejoin the player path at $03CFE0 with A8 and X8."
+      }
+    },
+    {
+      "at": "03CFE0",
+      "count": 6,
+      "m": 8,
+      "x": 8,
+      "role": "Classify the shot result.",
+      "notes": {
+        "03CFE0": "$08D79A scans eligible player shots. Its no-hit and hit exits return byte A and indexes.",
+        "03CFE4": "Zero goes directly to the display tail. This includes the reflected response.",
+        "03CFE6": "Negative response selects demolition.",
+        "03CFEA": "A positive result clears attribute bits 1 through 3.",
+        "03CFEC": "Retain the intact phase after a nonlethal hit."
+      }
+    },
+    {
+      "at": "03CFEE",
+      "count": 9,
+      "m": 8,
+      "x": 8,
+      "role": "Lethal transition and last intact display.",
+      "notes": {
+        "03CFF0": "Request stage selector 0 immediately. This single-cell edit is at (552,1736).",
+        "03CFF6": "Begin with column index 3.",
+        "03CFFA": "Set delay 1 so the next active visit emits the first column.",
+        "03CFFE": "Switch to phase 2. Neither later phase checks player contact or shots.",
+        "03D000": "Tail-call display service $00D834 on all in-range intact paths, including the trigger update."
+      }
+    },
+    {
+      "at": "03D004",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Demolition countdown.",
+      "notes": {
+        "03D004": "Predecrement the byte delay.",
+        "03D006": "Only zero enters the column loop. Delay 1 followed by reloads of 4 produces visits 1, 5, 9 and 13."
+      }
+    },
+    {
+      "at": "03D009",
+      "count": 42,
+      "m": 8,
+      "x": 8,
+      "role": "Emit one four-row column and apply its two patch selectors.",
+      "notes": {
+        "03D00B": "Reload the delay to four updates.",
+        "03D00F": "Begin row index at 3 for every column.",
+        "03D015": "Mask out the adjacent row byte before multiplying the column by 16.",
+        "03D020": "Set effect X = 488 + 16 times the column. This is absolute, independent of the spawn X.",
+        "03D025": "Mask to a single row index.",
+        "03D030": "Set effect Y = 1680 + 16 times the row, descending from 1728 to 1680.",
+        "03D036": "Supply packed effect arguments $0508.",
+        "03D03B": "Attempt one effect. PHP and PLP preserve byte caller widths even if no effect slot is free.",
+        "03D041": "Positive or zero repeats for rows 2, 1 and 0. Underflow ends this column.",
+        "03D045": "Submit one CPU-side command for this column. The service preserves incoming widths.",
+        "03D04C": "Compute the odd selector 2 times column plus 1.",
+        "03D04D": "Save the byte because the patch routine may change A.",
+        "03D04E": "First patch uses the lower point at Y 1736.",
+        "03D052": "Restore the odd selector and increment once.",
+        "03D054": "Second patch uses Y 1656 at the same X. Selector pairs are 7/8, 5/6, 3/4 and 1/2.",
+        "03D058": "Decrement the column after both patches.",
+        "03D05A": "Only underflow from zero takes the camera handoff, on this same visit."
+      }
+    },
+    {
+      "at": "03D05D",
+      "count": 17,
+      "m": 8,
+      "x": 8,
+      "role": "Request camera limits and relocate the effect origin.",
+      "notes": {
+        "03D062": "Request minimum scroll X = 256.",
+        "03D068": "Request maximum scroll X = 512.",
+        "03D06E": "Request maximum scroll Y = 1792. The minimum Y is untouched.",
+        "03D074": "Move this actor integer X to 288.",
+        "03D079": "Move integer Y to 1568. The next phase samples these coordinates.",
+        "03D07F": "Load a new countdown of 240 visits.",
+        "03D083": "Phase 4 begins on the following visit."
+      }
+    },
+    {
+      "at": "03D086",
+      "count": 24,
+      "m": 8,
+      "x": 8,
+      "role": "Two independently gated effect bands per visit.",
+      "notes": {
+        "03D088": "First band has X and Y offsets zero.",
+        "03D091": "Mask random X by 127 for positions 288 through 415.",
+        "03D097": "Mask Y by 255 for positions 1568 through 1823.",
+        "03D09D": "Counter mask 1 admits even logic counts.",
+        "03D0A0": "Enter with A16 X8. $08E165 restores this status, allowing the following word immediates.",
+        "03D0A7": "Second band starts 128 pixels to the right.",
+        "03D0AA": "Zero the second Y offset.",
+        "03D0B0": "Mask X by 63 for positions 416 through 479.",
+        "03D0B6": "Use the same 256-pixel Y range.",
+        "03D0BC": "Counter mask 3 admits counts divisible by four.",
+        "03D0BF": "Call again before decrementing the lifetime. Both calls may attempt effects on the same visit.",
+        "03D0C5": "Decrement once regardless of either gate or pool failure.",
+        "03D0C7": "Visit 240 still attempts both bands before retirement."
+      }
+    },
+    {
+      "at": "03D0CA",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Final retirement.",
+      "notes": {
+        "03D0CA": "$00DB5C clears the current record header and display word. It does not follow the event link or restore the camera limits."
+      }
+    },
+    {
+      "at": "08D79A",
+      "count": 18,
+      "m": 8,
+      "x": 8,
+      "role": "Shot gating for the intact actor.",
+      "notes": {
+        "08D79A": "Use word indexes with byte A.",
+        "08D7A0": "Strip bit 7 from HP before checking for a live receiver.",
+        "08D7A6": "A nonzero reaction gate prevents admission.",
+        "08D7AA": "No shot processing when +$0E is zero. The normal scan has already cleared its high bit.",
+        "08D7AC": "First player shot slot at $10D8.",
+        "08D7B4": "Skip empty shots.",
+        "08D7B9": "Skip disabled shots.",
+        "08D7BB": "Test the shot descriptor against the solid body.",
+        "08D7BF": "Continue on no overlap.",
+        "08D7C1": "An overlapping shot transfers directly to the response table."
+      }
+    },
+    {
+      "at": "08D7C4",
+      "count": 9,
+      "m": 8,
+      "x": 16,
+      "role": "Next shot or zero response.",
+      "notes": {
+        "08D7C7": "Step $40 bytes.",
+        "08D7CE": "Nine slots below $1318.",
+        "08D7D0": "All no-hit paths force byte A and indexes.",
+        "08D7D2": "Return result zero."
+      }
+    },
+    {
+      "at": "08DA9B",
+      "count": 33,
+      "m": 8,
+      "x": 16,
+      "role": "Resolve weapon row $15 and high-bit outcomes.",
+      "notes": {
+        "08DA9D": "Retain the overlapping shot address.",
+        "08DAA6": "Save the zero-extended shot ID.",
+        "08DAAC": "Only shot ID 7 takes the owner-link write.",
+        "08DAAF": "Save the actor address in shot +$38.",
+        "08DAB2": "Read response row +$28 and mask out the adjacent byte.",
+        "08DAB9": "With DBR $06 and row $15, $06F3CE supplies relative offset $0311.",
+        "08DABD": "Add the shot ID to the relative offset.",
+        "08DAC9": "Save the current shot ID separately.",
+        "08DACE": "Default result byte to 1.",
+        "08DAD4": "Effective table base for this row is $06F6B5. Neighboring row offsets differ by 38 bytes.",
+        "08DAD7": "Bit 7 clear continues to the direct damage path.",
+        "08DAD9": "Keep the shot pointer while selecting a special response.",
+        "08DADC": "The high-bit entries within the observed row are all $80, selecting local offset zero.",
+        "08DADF": "Word $DB79 dispatches this special response to $08DB7D.",
+        "08DAE5": "Skip direct HP subtraction and join result handling."
+      }
+    },
+    {
+      "at": "08DAE7",
+      "count": 27,
+      "m": 8,
+      "x": 16,
+      "role": "Direct damage and nonlethal outcome.",
+      "notes": {
+        "08DAE7": "A nonzero table value retains the default positive result.",
+        "08DAE9": "A zero value would suppress feedback. No zero occurs in the 38-byte row reviewed.",
+        "08DAF1": "Shot $19 takes the extra command path.",
+        "08DAF5": "Shot $1A shares that path. Other IDs skip to subtraction.",
+        "08DAF9": "The command helper preserves the word shot index.",
+        "08DB02": "Subtract the same table byte from low-seven-bit HP.",
+        "08DB05": "A negative result takes the lethal path.",
+        "08DB07": "Exactly zero also takes it.",
+        "08DB09": "Otherwise retain the reduced HP.",
+        "08DB0D": "Issue the nonlethal feedback command.",
+        "08DB13": "Set the shot mode to 8 and clear its next two states.",
+        "08DB21": "Shot $0F skips the response-gate increment.",
+        "08DB23": "Otherwise increment the shot response gate.",
+        "08DB26": "Join the common hit path."
+      }
+    },
+    {
+      "at": "08DB28",
+      "count": 7,
+      "m": 8,
+      "x": 16,
+      "role": "Lethal return value.",
+      "notes": {
+        "08DB28": "Clear low HP.",
+        "08DB2C": "Write $FF to the result byte later returned to the barrier.",
+        "08DB31": "Select shot mode 6.",
+        "08DB36": "Mark HP bit 7 for both direct damage outcomes."
+      }
+    },
+    {
+      "at": "08DB54",
+      "count": 18,
+      "m": 8,
+      "x": 16,
+      "role": "Deliver the result to the caller.",
+      "notes": {
+        "08DB57": "Preserve the result on the stack while computing contact feedback.",
+        "08DB5B": "Save the auxiliary response byte separately.",
+        "08DB5D": "Compute feedback offsets for the shot.",
+        "08DB67": "Copy the first word back to the shot.",
+        "08DB6D": "Copy the second word.",
+        "08DB70": "Restore byte widths explicitly.",
+        "08DB73": "A zero auxiliary byte skips setting overflow.",
+        "08DB77": "The final PLA returns the result in A and sets Z and N for $03CFE4 and $03CFE6."
+      }
+    },
+    {
+      "at": "08DB7D",
+      "count": 15,
+      "m": 8,
+      "x": 16,
+      "role": "Row entry $80 changes the shot instead of damaging the actor.",
+      "notes": {
+        "08DB7D": "Recover the saved shot address.",
+        "08DB82": "Select reflected shot mode 4.",
+        "08DB85": "Clear shot substate.",
+        "08DB8D": "ID 4 would skip the gate increment. Its row $15 entry actually takes direct damage.",
+        "08DB91": "ID $0F also skips that increment.",
+        "08DB93": "Increment the other shots response gate.",
+        "08DB96": "Return a zero combat result.",
+        "08DB99": "Increment the auxiliary byte.",
+        "08DB9E": "Request feedback then return to the shared path."
+      }
+    },
+    {
+      "at": "2AA800",
+      "count": 7,
+      "m": 8,
+      "x": 8,
+      "role": "Stage-edit call with zero coordinate offsets.",
+      "notes": {
+        "2AA800": "Save caller flags before forcing byte widths.",
+        "2AA803": "Clear both word offsets in absolute scratch $002C through $002F.",
+        "2AA80F": "Skip the alternate entry that keeps caller offsets."
+      }
+    },
+    {
+      "at": "2AA814",
+      "count": 30,
+      "m": 8,
+      "x": 8,
+      "role": "Decode this stage and selector in bank 04.",
+      "notes": {
+        "2AA814": "XBA, zero and XBA clear the hidden accumulator high byte.",
+        "2AA818": "Double the selector for the second word table.",
+        "2AA81F": "Load DBR $04 explicitly. The program remains in bank $2A.",
+        "2AA823": "Use direct page zero for scratch.",
+        "2AA824": "Select word A and indexes and clear carry.",
+        "2AA82C": "Double the low byte of stage $1FAD.",
+        "2AA82F": "For stage 8 the word at $04DE34 is $00C2. Add twice the selector.",
+        "2AA833": "Read the bank 04 pointer at $04DEE6 plus twice the selector.",
+        "2AA836": "Publish the local record pointer in scratch +$20.",
+        "2AA83B": "Initialize the default destination setting.",
+        "2AA841": "Capture its associated word.",
+        "2AA847": "Load the first word. The nine reviewed records begin with $8201.",
+        "2AA849": "Nonzero continues to layer selection.",
+        "2AA84B": "Empty records would exit through the restore path."
+      }
+    },
+    {
+      "at": "2AA84E",
+      "count": 2,
+      "m": 16,
+      "x": 16,
+      "role": "Layer bit for the reviewed records.",
+      "notes": {
+        "2AA84F": "Bit zero is set, retaining the default path with X zero."
+      }
+    },
+    {
+      "at": "2AA860",
+      "count": 12,
+      "m": 16,
+      "x": 16,
+      "role": "One-cell strip count.",
+      "notes": {
+        "2AA860": "Store the zero destination offset for these records.",
+        "2AA862": "Start strip decoding at record offset 1.",
+        "2AA867": "Clear per-strip admission counters.",
+        "2AA870": "Initialize the coordinate index to zero.",
+        "2AA875": "The command byte $82 becomes 2 under mask $7F.",
+        "2AA878": "Zero ends the list. The byte at offset 8 terminates each of these nine records.",
+        "2AA87B": "Shifting 2 right yields count 1 and carry clear, selecting the default axis."
+      }
+    },
+    {
+      "at": "2AA886",
+      "count": 29,
+      "m": 16,
+      "x": 16,
+      "role": "Resolve map coordinates and relative source.",
+      "notes": {
+        "2AA886": "Keep the strip increment selected by the command.",
+        "2AA888": "One cell in each of the nine referenced commands.",
+        "2AA88F": "Retain command flags $80.",
+        "2AA898": "Store X from record +2 after adding the cleared offset.",
+        "2AA8A1": "Store Y from record +4 in the same way.",
+        "2AA8A8": "Add the word at record +6 to the record base, not to the command cursor.",
+        "2AA8AA": "Keep the computed bank 04 source pointer at scratch +$24.",
+        "2AA8B1": "The retained zero layer offset takes the first lookup.",
+        "2AA8B3": "Resolve the destination from the two coordinates.",
+        "2AA8B7": "Continue at the common cell store."
+      }
+    },
+    {
+      "at": "2AA8BD",
+      "count": 7,
+      "m": 16,
+      "x": 16,
+      "role": "Write the cell before testing downstream admission.",
+      "notes": {
+        "2AA8BF": "Add the selected layer offset.",
+        "2AA8C2": "Read the map word through the bank 04 relative pointer.",
+        "2AA8C4": "Update WRAM even if later display admission fails.",
+        "2AA8C8": "Run the camera-dependent admission helper."
+      }
+    },
+    {
+      "at": "2AA8EB",
+      "count": 3,
+      "m": 16,
+      "x": 16,
+      "role": "Restore stage-edit caller.",
+      "notes": {
+        "2AA8EB": "Restore the prior data bank.",
+        "2AA8EC": "Recover actor DP.",
+        "2AA8ED": "Restore the original byte widths and flags."
+      }
+    },
+    {
+      "at": "2AA8EE",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Return to the barrier.",
+      "notes": {
+        "2AA8EE": "The caller can pull the previously saved selector as a byte."
+      }
+    },
+    {
+      "at": "08E10B",
+      "count": 36,
+      "m": 16,
+      "x": 8,
+      "role": "Effect counter gate and masked coordinates for both final bands.",
+      "notes": {
+        "08E10B": "Save A16 and X8 from the barrier.",
+        "08E113": "The low-nibble gate controls an extra command before testing the band mask.",
+        "08E115": "Consume one random draw for that optional branch.",
+        "08E11F": "Submit the CPU-side command.",
+        "08E126": "Test logic counter $09CC against the caller mask at $0008.",
+        "08E129": "A nonzero intersection skips the positional draws and allocation attempt.",
+        "08E12D": "The random service restores its incoming word A status.",
+        "08E134": "Keep a masked X offset.",
+        "08E141": "Compute actor X plus base offset plus masked draw.",
+        "08E144": "Draw independently for Y.",
+        "08E14B": "Mask the Y draw.",
+        "08E158": "Compute the absolute Y in scratch.",
+        "08E15E": "Overwrite the consumed X mask with effect arguments $0508.",
+        "08E161": "Call the same effect allocator used for the fixed columns.",
+        "08E165": "Restore A16 X8 for either of the two barrier calls."
+      }
+    },
+    {
+      "at": "08E166",
+      "count": 1,
+      "m": 16,
+      "x": 8,
+      "role": "Effect band return.",
+      "notes": {
+        "08E166": "Return with caller status restored."
+      }
+    },
+    {
+      "at": "08E0BE",
+      "count": 19,
+      "m": 8,
+      "x": 8,
+      "role": "One effect request, shown with byte A for the fixed columns.",
+      "notes": {
+        "08E0BE": "Preserve status. The band helper can also enter with word A.",
+        "08E0C3": "The first-free type 1 service returns X16 and byte A.",
+        "08E0C7": "Failure restores caller status without initializing a child.",
+        "08E0C9": "Mark the allocated effect active.",
+        "08E0CE": "Set its ID to 2.",
+        "08E0D4": "Use packed low byte 8 for +$16.",
+        "08E0DA": "Use packed high byte 5 for +$0B.",
+        "08E0DD": "Zero child +$18.",
+        "08E0E5": "Copy integer X.",
+        "08E0EB": "Copy integer Y.",
+        "08E0EE": "Restore entry status on success or exhaustion."
+      }
+    },
+    {
+      "at": "08E0EF",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Effect request return.",
+      "notes": {
+        "08E0EF": "The fixed-column caller resumes at byte width. No child pointer is kept by the barrier."
+      }
+    }
+  ],
+  "fields": [
+    {
+      "base": "Barrier DP, $0D18 plus $40 times slot",
+      "offset": "+$00",
+      "size": 1,
+      "meaning": "Nonzero status admits the ordinary scan, with fifteen possible records in the pool.",
+      "refs": [
+        "80D1C9"
+      ]
+    },
+    {
+      "base": "Barrier DP, $0D18 plus $40 times slot",
+      "offset": "+$01",
+      "size": 1,
+      "meaning": "Even mode offset. Zero initializes and 2 selects the active phase table.",
+      "refs": [
+        "03CF68",
+        "03CF95"
+      ]
+    },
+    {
+      "base": "Barrier DP, $0D18 plus $40 times slot",
+      "offset": "+$02",
+      "size": 1,
+      "meaning": "Byte offsets 0, 2 and 4 select intact, four-column demolition and the timed effect bands.",
+      "refs": [
+        "03CF97",
+        "03CF9C",
+        "03CFFE",
+        "03D083"
+      ]
+    },
+    {
+      "base": "Barrier DP, $0D18 plus $40 times slot",
+      "offset": "+$05",
+      "size": 2,
+      "meaning": "Integer X in pixels. Starts at the event point 512 and becomes 288 before phase 4.",
+      "refs": [
+        "80D213",
+        "03D074",
+        "08E137"
+      ]
+    },
+    {
+      "base": "Barrier DP, $0D18 plus $40 times slot",
+      "offset": "+$08",
+      "size": 2,
+      "meaning": "Integer Y in pixels. Starts at 1696 and becomes 1568 before phase 4.",
+      "refs": [
+        "80D217",
+        "03D079",
+        "08E14E"
+      ]
+    },
+    {
+      "base": "Barrier DP, $0D18 plus $40 times slot",
+      "offset": "+$0A",
+      "size": 1,
+      "meaning": "Type 3 ID $42. The dispatcher doubles this byte for its local word lookup. The handler does not branch on subtype +$0B.",
+      "refs": [
+        "80D221"
+      ]
+    },
+    {
+      "base": "Barrier DP, $0D18 plus $40 times slot",
+      "offset": "+$0E",
+      "size": 1,
+      "meaning": "The normal dispatcher clears bit 7. A zero value prevents the shot scan for that update.",
+      "refs": [
+        "80D21F",
+        "08D7A8"
+      ]
+    },
+    {
+      "base": "Barrier DP, $0D18 plus $40 times slot",
+      "offset": "+$11",
+      "size": 1,
+      "meaning": "Display attribute. Refresh from the saved mask before contact. Positive shot results clear bits 1 through 3.",
+      "refs": [
+        "03CF75",
+        "03CFB3",
+        "03CFEA"
+      ]
+    },
+    {
+      "base": "Barrier DP, $0D18 plus $40 times slot",
+      "offset": "+$20",
+      "size": 2,
+      "meaning": "Contact descriptor at $06D545 with signed offsets zero and radii 33 and 32 pixels. The low and high bytes are written separately.",
+      "refs": [
+        "03CF87",
+        "03CF8B"
+      ]
+    },
+    {
+      "base": "Barrier DP, $0D18 plus $40 times slot",
+      "offset": "+$22",
+      "size": 4,
+      "meaning": "Two snapshot words for previous integer X and Y. The contact carry helper uses these to compute the actor displacement.",
+      "refs": [
+        "80D215",
+        "80D219",
+        "03CFC3"
+      ]
+    },
+    {
+      "base": "Barrier DP, $0D18 plus $40 times slot",
+      "offset": "+$26",
+      "size": 1,
+      "meaning": "Contact value initialized to one. This alone does not establish damage to the player.",
+      "refs": [
+        "03CF83"
+      ]
+    },
+    {
+      "base": "Barrier DP, $0D18 plus $40 times slot",
+      "offset": "+$27",
+      "size": 1,
+      "meaning": "Low seven bits hold HP. Starts at 32, hit feedback sets bit 7 and the next shot scan masks it off.",
+      "refs": [
+        "03CF7B",
+        "08D79C",
+        "08D7A0",
+        "08DB09",
+        "08DB28",
+        "08DB36"
+      ]
+    },
+    {
+      "base": "Barrier DP, $0D18 plus $40 times slot",
+      "offset": "+$28",
+      "size": 1,
+      "meaning": "Weapon response row $15. The code doubles it to read an offset from data bank $06.",
+      "refs": [
+        "03CF7F",
+        "08DAB2"
+      ]
+    },
+    {
+      "base": "Barrier DP, $0D18 plus $40 times slot",
+      "offset": "+$2C",
+      "size": 1,
+      "meaning": "Solid result byte initialized to $80 each intact update. Any low-seven-bit result selects player carry over vehicle rollback.",
+      "refs": [
+        "03CFB7",
+        "03CFBD"
+      ]
+    },
+    {
+      "base": "Barrier DP, $0D18 plus $40 times slot",
+      "offset": "+$33",
+      "size": 1,
+      "meaning": "Latched attribute bits restored by TSB on every in-range intact visit.",
+      "refs": [
+        "03CF77",
+        "03CFB1"
+      ]
+    },
+    {
+      "base": "Barrier DP, $0D18 plus $40 times slot",
+      "offset": "+$34",
+      "size": 1,
+      "meaning": "Phase countdown. Initially 1, reloaded with 4 for each column, then reused for the 240-update effect lifetime.",
+      "refs": [
+        "03CFFA",
+        "03D004",
+        "03D00B",
+        "03D07F",
+        "03D0C5"
+      ]
+    },
+    {
+      "base": "Barrier DP, $0D18 plus $40 times slot",
+      "offset": "+$35",
+      "size": 1,
+      "meaning": "Descending column 3 through 0. Underflow to $FF ends demolition. Used for both effect X and patch-pair order.",
+      "refs": [
+        "03CFF6",
+        "03D013",
+        "03D049",
+        "03D058"
+      ]
+    },
+    {
+      "base": "Barrier DP, $0D18 plus $40 times slot",
+      "offset": "+$36",
+      "size": 1,
+      "meaning": "Descending row 3 through 0, reinitialized every column. Underflow exits the inner loop.",
+      "refs": [
+        "03D00F",
+        "03D023",
+        "03D03F"
+      ]
+    },
+    {
+      "base": "Vehicle record at $0CC8",
+      "offset": "+$05",
+      "size": 2,
+      "meaning": "Current vehicle X word, replaced by the previous X on overlap when no low player-result bit was set.",
+      "refs": [
+        "03CFD9"
+      ]
+    },
+    {
+      "base": "Vehicle record at $0CC8",
+      "offset": "+$22",
+      "size": 2,
+      "meaning": "Previous integer vehicle X at $0CEA, copied without fractional or vertical correction.",
+      "refs": [
+        "03CFD6"
+      ]
+    },
+    {
+      "base": "WRAM",
+      "offset": "$1E6E",
+      "size": 2,
+      "meaning": "Requested minimum scroll X in pixels, set to 256.",
+      "refs": [
+        "03D062"
+      ]
+    },
+    {
+      "base": "WRAM",
+      "offset": "$1E70",
+      "size": 2,
+      "meaning": "Requested maximum scroll X in pixels, set to 512.",
+      "refs": [
+        "03D068"
+      ]
+    },
+    {
+      "base": "WRAM",
+      "offset": "$1E7E",
+      "size": 2,
+      "meaning": "Requested maximum scroll Y in pixels, set to 1792.",
+      "refs": [
+        "03D06E"
+      ]
+    },
+    {
+      "base": "WRAM",
+      "offset": "$09CC",
+      "size": 1,
+      "meaning": "Low logic-counter byte. Bit mask 1 gates the first effect band and 3 gates the second, independently of +$34.",
+      "refs": [
+        "08E10E",
+        "08E123"
+      ]
+    },
+    {
+      "base": "Effect scratch",
+      "offset": "$0000",
+      "size": 10,
+      "meaning": "Five little-endian words for X offset, Y offset, X mask, Y mask and counter mask. Each helper destructively converts the offsets to absolute positions and reuses the X mask for effect arguments.",
+      "refs": [
+        "03D088",
+        "03D08B",
+        "03D091",
+        "03D097",
+        "03D09D",
+        "08E141",
+        "08E158",
+        "08E15E"
+      ]
+    },
+    {
+      "base": "ROM data bank $06",
+      "offset": "$F3CE",
+      "size": 2,
+      "meaning": "Relative row offset $0311 from $F3A4. Adding the shot ID addresses the response byte beginning at $06F6B5.",
+      "refs": [
+        "08DAB9",
+        "08DABD"
+      ]
+    },
+    {
+      "base": "ROM data bank $06",
+      "offset": "$F6B5",
+      "size": 38,
+      "meaning": "The next row offset is $0337. Within this 38-byte interval the direct entries by hexadecimal shot ID are 04 = 16 damage, 19 = 1, 1A = 2, 23 = 1, 24 = 7 and 25 = 127. The remaining entries are $80. The lookup has no per-row bounds check.",
+      "refs": [
+        "08DAD4",
+        "08DB02"
+      ]
+    },
+    {
+      "base": "ROM data bank $04",
+      "offset": "$DE34",
+      "size": 2,
+      "meaning": "Stage $08 directory word $00C2 relative to $DE24. The next stage word is $00D6, leaving ten two-byte entries in this interval. This actor uses selectors 0 through 8.",
+      "refs": [
+        "2AA82F",
+        "2AA833"
+      ]
+    },
+    {
+      "base": "Stage-edit scratch, DP zero",
+      "offset": "+$20",
+      "size": 2,
+      "meaning": "Record address in bank $04. The nine selected records have a one-byte header, one seven-byte command and a terminator at offset 8.",
+      "refs": [
+        "2AA836",
+        "2AA847",
+        "2AA873",
+        "2AA8A8"
+      ]
+    },
+    {
+      "base": "Stage-edit scratch, DP zero",
+      "offset": "+$24",
+      "size": 2,
+      "meaning": "Record address plus the relative source displacement at record offset 6. Used for the WRAM cell write.",
+      "refs": [
+        "2AA8AA",
+        "2AA8C2"
+      ]
+    }
+  ],
+  "pointers": [
+    {
+      "at": "80FC12",
+      "width": 2,
+      "bank": "80",
+      "target": "80FDA4",
+      "use": "80D225",
+      "meaning": "Bank 80 table $FB8E plus twice the type 3 ID $42."
+    },
+    {
+      "at": "80FDA5",
+      "width": 3,
+      "bank": "03",
+      "target": "03CF68",
+      "use": "80FDA4",
+      "meaning": "Long call in the assigned ID $42 bridge."
+    },
+    {
+      "at": "03CF6D",
+      "width": 2,
+      "bank": "03",
+      "target": "03CF71",
+      "use": "03CF6A",
+      "meaning": "Bank 03 local table $CF6D, even byte offset 0 to initialize."
+    },
+    {
+      "at": "03CF6F",
+      "width": 2,
+      "bank": "03",
+      "target": "03CF9C",
+      "use": "03CF6A",
+      "meaning": "Bank 03 local table $CF6D, even byte offset 2 to dispatch active phase."
+    },
+    {
+      "at": "03CFA1",
+      "width": 2,
+      "bank": "03",
+      "target": "03CFA7",
+      "use": "03CF9E",
+      "meaning": "Bank 03 local table $CFA1, even byte offset 0 to check contact."
+    },
+    {
+      "at": "03CFA3",
+      "width": 2,
+      "bank": "03",
+      "target": "03D004",
+      "use": "03CF9E",
+      "meaning": "Bank 03 local table $CFA1, even byte offset 2 to demolish columns."
+    },
+    {
+      "at": "03CFA5",
+      "width": 2,
+      "bank": "03",
+      "target": "03D086",
+      "use": "03CF9E",
+      "meaning": "Bank 03 local table $CFA1, even byte offset 4 to emit final effects."
+    },
+    {
+      "at": "03CF72",
+      "width": 3,
+      "bank": "00",
+      "target": "00DA22",
+      "use": "03CF71",
+      "meaning": "Initialize the actor."
+    },
+    {
+      "at": "03CF90",
+      "width": 3,
+      "bank": "08",
+      "target": "08C690",
+      "use": "03CF8F",
+      "meaning": "Set script zero."
+    },
+    {
+      "at": "03CFA8",
+      "width": 3,
+      "bank": "00",
+      "target": "00D813",
+      "use": "03CFA7",
+      "meaning": "Residency test."
+    },
+    {
+      "at": "03CFAE",
+      "width": 3,
+      "bank": "00",
+      "target": "00DB4B",
+      "use": "03CFAD",
+      "meaning": "Out-of-range unlink and release."
+    },
+    {
+      "at": "03CFBA",
+      "width": 3,
+      "bank": "08",
+      "target": "08CC7F",
+      "use": "03CFB9",
+      "meaning": "Player solid-body correction."
+    },
+    {
+      "at": "03CFC4",
+      "width": 3,
+      "bank": "08",
+      "target": "08CD2E",
+      "use": "03CFC3",
+      "meaning": "Player displacement."
+    },
+    {
+      "at": "03CFCF",
+      "width": 3,
+      "bank": "08",
+      "target": "08D865",
+      "use": "03CFCE",
+      "meaning": "Vehicle overlap with X = $0CC8."
+    },
+    {
+      "at": "03CFE1",
+      "width": 3,
+      "bank": "08",
+      "target": "08D79A",
+      "use": "03CFE0",
+      "meaning": "Shot receiver."
+    },
+    {
+      "at": "03CFF1",
+      "width": 3,
+      "bank": "2A",
+      "target": "2AA800",
+      "use": "03CFF0",
+      "meaning": "Initial stage edit."
+    },
+    {
+      "at": "03D001",
+      "width": 3,
+      "bank": "00",
+      "target": "00D834",
+      "use": "03D000",
+      "meaning": "Intact display tail."
+    },
+    {
+      "at": "03D03C",
+      "width": 3,
+      "bank": "08",
+      "target": "08E0BE",
+      "use": "03D03B",
+      "meaning": "Fixed-column effect."
+    },
+    {
+      "at": "03D04F",
+      "width": 3,
+      "bank": "2A",
+      "target": "2AA800",
+      "use": "03D04E",
+      "meaning": "Odd stage selector."
+    },
+    {
+      "at": "03D055",
+      "width": 3,
+      "bank": "2A",
+      "target": "2AA800",
+      "use": "03D054",
+      "meaning": "Even stage selector."
+    },
+    {
+      "at": "03D0A1",
+      "width": 3,
+      "bank": "08",
+      "target": "08E10B",
+      "use": "03D0A0",
+      "meaning": "First effect band."
+    },
+    {
+      "at": "03D0C0",
+      "width": 3,
+      "bank": "08",
+      "target": "08E10B",
+      "use": "03D0BF",
+      "meaning": "Second effect band."
+    },
+    {
+      "at": "03D0CB",
+      "width": 3,
+      "bank": "00",
+      "target": "00DB5C",
+      "use": "03D0CA",
+      "meaning": "Final slot release."
+    },
+    {
+      "at": "08E162",
+      "width": 3,
+      "bank": "08",
+      "target": "08E0BE",
+      "use": "08E161",
+      "meaning": "Allocate an effect at the gated coordinates."
+    },
+    {
+      "at": "08E0C4",
+      "width": 3,
+      "bank": "00",
+      "target": "00DA97",
+      "use": "08E0C3",
+      "meaning": "First-free effect pool."
+    },
+    {
+      "at": "08DB79",
+      "width": 2,
+      "bank": "08",
+      "target": "08DB7D",
+      "use": "08DADF",
+      "meaning": "Bank 08 response table, index zero after masking bit 7 of $80."
+    },
+    {
+      "at": "04DEE6",
+      "width": 2,
+      "bank": "04",
+      "target": "04E892",
+      "use": "2AA833",
+      "meaning": "Bank 04 stage 8 selector 0 addresses a single edit at (552,1736)."
+    },
+    {
+      "at": "04DEE8",
+      "width": 2,
+      "bank": "04",
+      "target": "04E89B",
+      "use": "2AA833",
+      "meaning": "Bank 04 stage 8 selector 1 addresses a single edit at (488,1736)."
+    },
+    {
+      "at": "04DEEA",
+      "width": 2,
+      "bank": "04",
+      "target": "04E8A4",
+      "use": "2AA833",
+      "meaning": "Bank 04 stage 8 selector 2 addresses a single edit at (488,1656)."
+    },
+    {
+      "at": "04DEEC",
+      "width": 2,
+      "bank": "04",
+      "target": "04E8AD",
+      "use": "2AA833",
+      "meaning": "Bank 04 stage 8 selector 3 addresses a single edit at (504,1736)."
+    },
+    {
+      "at": "04DEEE",
+      "width": 2,
+      "bank": "04",
+      "target": "04E8B6",
+      "use": "2AA833",
+      "meaning": "Bank 04 stage 8 selector 4 addresses a single edit at (504,1656)."
+    },
+    {
+      "at": "04DEF0",
+      "width": 2,
+      "bank": "04",
+      "target": "04E8BF",
+      "use": "2AA833",
+      "meaning": "Bank 04 stage 8 selector 5 addresses a single edit at (520,1736)."
+    },
+    {
+      "at": "04DEF2",
+      "width": 2,
+      "bank": "04",
+      "target": "04E8C8",
+      "use": "2AA833",
+      "meaning": "Bank 04 stage 8 selector 6 addresses a single edit at (520,1656)."
+    },
+    {
+      "at": "04DEF4",
+      "width": 2,
+      "bank": "04",
+      "target": "04E8D1",
+      "use": "2AA833",
+      "meaning": "Bank 04 stage 8 selector 7 addresses a single edit at (536,1736)."
+    },
+    {
+      "at": "04DEF6",
+      "width": 2,
+      "bank": "04",
+      "target": "04E8DA",
+      "use": "2AA833",
+      "meaning": "Bank 04 stage 8 selector 8 addresses a single edit at (536,1656)."
+    }
+  ],
+  "gaps": [
+    "The stage package exports original_object with ID 66 and subid 0. The reviewed loader routes this through StageObjectEnabled and AddObjectEvent. That record alone does not prove a matching enabled controller, a specific identity or runtime parity.",
+    "The camera admission frame, actual attack IDs available at this location, slot exhaustion and visible update timing are unmeasured. The effect requests depend on the logic counter and a shared pool. No actual spawn count or immediate camera snap is implied.",
+    "Data-bank reads assume the usual bank $06 setup. The map helper explicitly selects bank $04 and restores it. Only the nine requested edit records and their control fields are interpreted. No map artwork, cue contents or unrelated selector semantics are included."
+  ]
+}

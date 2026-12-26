@@ -1,0 +1,1221 @@
+{
+  "id": "x1-actor-57",
+  "game": "X1",
+  "title": "Igloo spawner, resistance columns and deferred destruction",
+  "summary": "X1 USA 1.0, SHA-1 449a00631208fbcc8d58209e66d0d488674b7fb1. Type 3 selector $57 resolves to Igloo. Stage $08 records 62, 65 and 70 at $85:9BFD, $85:9C15 and $85:9C3C have subtype zero and coordinates (4816,890), (5264,682) and (5648,602). The ROM subtracts four HP for weapon column $13 and sends $14 to a non-damaging response. The C# switch and test assign four to $14. Destruction runs after a phase change and consumes up to 25 random draws for small effects before the map edit and two explosion requests.",
+  "sources": [
+    "docs/enemies/native/igloo-spawner-controller.md",
+    "docs/enemies/native/tombot-source.json",
+    "docs/enemies/native/tombot-controller.md",
+    "tools/parity/extract_x1_tombot_source.py",
+    "tools/parity/extract_breakable_source.py",
+    "EnemyExtractor/Data/catalog.json",
+    "MegaEDXCore/MegaEDX/MMXCore.cs",
+    "XSharpShared/Engine/Enemies/X1/X1IglooSpawnerControl.cs",
+    "XSharpShared/Engine/Enemies/X1/X1TombotControl.cs",
+    "XSharp/Engine/Entities/Enemies/Igloo.cs",
+    "XSharp/Engine/Entities/Enemies/Enemy.cs",
+    "XSharp/Engine/Entities/Enemies/Tombot/Tombot.cs",
+    "XSharp/Engine/Entities/INativeWeaponAttack.cs",
+    "XSharp.Tests/X1IglooSpawnerControlTests.cs",
+    "XSharp.Tests/IglooWeaponPolicyTests.cs",
+    "tools/parity/audit_x1_penguin_ending.py"
+  ],
+  "blocks": [
+    {
+      "at": "80D500",
+      "count": 14,
+      "m": 8,
+      "x": 8,
+      "role": "Regular actor pass.",
+      "notes": {
+        "80D505": "Set D to the current record, starting at $0E68.",
+        "80D506": "Set M8/X8 for dispatch.",
+        "80D50A": "Zero activity skips the slot.",
+        "80D50C": "Call the regular switch.",
+        "80D512": "Advance by $40 bytes.",
+        "80D518": "The exclusive end $1228 gives fifteen slots."
+      }
+    },
+    {
+      "at": "80D546",
+      "count": 12,
+      "m": 8,
+      "x": 8,
+      "role": "Regular actor selector.",
+      "notes": {
+        "80D54A": "Save previous X.",
+        "80D54E": "Save previous Y.",
+        "80D550": "Restore byte A.",
+        "80D554": "Clear status bit seven.",
+        "80D55A": "Double ID $57 to index the word at $80:F9A1."
+      }
+    },
+    {
+      "at": "80FB7A",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Igloo bridge.",
+      "notes": {
+        "80FB7A": "Long-call the Igloo controller with the active slot as D.",
+        "80FB7E": "Return through the regular dispatcher."
+      }
+    },
+    {
+      "at": "87E354",
+      "count": 14,
+      "m": 8,
+      "x": 8,
+      "role": "Run the phase before checking damage.",
+      "notes": {
+        "87E354": "Use the phase as a byte displacement.",
+        "87E356": "Select one of five words in the program bank.",
+        "87E35B": "The release flag bypasses combat and presentation.",
+        "87E35F": "With a zero HP byte skip the weapon receiver.",
+        "87E361": "Scan weapons against this slot.",
+        "87E365": "No hit restores the cached status mask.",
+        "87E369": "Check the low seven HP bits.",
+        "87E36B": "A surviving hit takes the flash path.",
+        "87E36F": "Select destruction for the next admitted update.",
+        "87E371": "Return without presenting or releasing yet."
+      }
+    },
+    {
+      "at": "87E373",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "Surviving hit.",
+      "notes": {
+        "87E377": "Clear status bits 1..3.",
+        "87E379": "Continue to presentation."
+      }
+    },
+    {
+      "at": "87E37B",
+      "count": 5,
+      "m": 8,
+      "x": 8,
+      "role": "Normal presentation.",
+      "notes": {
+        "87E37F": "Restore cached status bits.",
+        "87E381": "Present without a local offscreen release test.",
+        "87E385": "Skip retirement."
+      }
+    },
+    {
+      "at": "87E388",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Destruction exit.",
+      "notes": {
+        "87E388": "Release the record after the destruction requests.",
+        "87E38C": "The lethal hit also reaches this long return directly."
+      }
+    },
+    {
+      "at": "87E397",
+      "count": 22,
+      "m": 8,
+      "x": 8,
+      "role": "Initialize the placed generator.",
+      "notes": {
+        "87E397": "Shared setup sets phase two.",
+        "87E39F": "Cache status mask $0E.",
+        "87E3A1": "Clear the release latch.",
+        "87E3A5": "Start at 16 HP.",
+        "87E3A9": "Select row $11.",
+        "87E3AD": "Store eight at offset $12.",
+        "87E3B1": "Store $CB at $3B. Its consumer is outside this body.",
+        "87E3B8": "Initialize a 60-update word timer without decrementing it here.",
+        "87E3BD": "Set the combat descriptor to $D465.",
+        "87E3C3": "Select animation six."
+      }
+    },
+    {
+      "at": "87E3C8",
+      "count": 11,
+      "m": 8,
+      "x": 8,
+      "role": "Initial delay.",
+      "notes": {
+        "87E3CA": "Predecrement the word.",
+        "87E3CC": "Return if time remains.",
+        "87E3D1": "Load 288 active updates.",
+        "87E3D7": "Enter phase four.",
+        "87E3DB": "Initialize the interval byte to 96.",
+        "87E3DD": "Do not spend a spawn tick yet."
+      }
+    },
+    {
+      "at": "87E3E0",
+      "count": 2,
+      "m": 16,
+      "x": 8,
+      "role": "Delay return.",
+      "notes": {
+        "87E3E0": "Narrow A after the nonzero path.",
+        "87E3E2": "Expiry already restored M8."
+      }
+    },
+    {
+      "at": "87E3E3",
+      "count": 10,
+      "m": 8,
+      "x": 8,
+      "role": "Active interval and cooldown entry.",
+      "notes": {
+        "87E3E5": "Decrement the word before testing population.",
+        "87E3E7": "Nonzero permits a count.",
+        "87E3E9": "Join expiry in M16 and the population cutoff in M8.",
+        "87E3EE": "Set 288 cooldown updates.",
+        "87E3F4": "Enter phase six.",
+        "87E3F6": "Skip decrementing the spawn interval."
+      }
+    },
+    {
+      "at": "87E3F9",
+      "count": 17,
+      "m": 16,
+      "x": 8,
+      "role": "Count Tombots through temporary selector substitution.",
+      "notes": {
+        "87E3F9": "Restore byte A.",
+        "87E3FD": "Temporarily give the Igloo selector $3A.",
+        "87E3FF": "Count matching other regular slots. Y returns twice their number in byte mode.",
+        "87E405": "Restore ID $57.",
+        "87E409": "Overwrite scratch byte zero with threshold $0C.",
+        "87E40D": "Compare the list length to twelve.",
+        "87E410": "BPL tests the sign of the subtraction. With Y from zero to 28 this means at least six other matches.",
+        "87E412": "Decrement only below the cap.",
+        "87E414": "Skip allocation while nonzero.",
+        "87E418": "Reset to 96 before testing capacity, so a failed request consumes this attempt.",
+        "87E41C": "First-free regular slot search returns M8/X16, Z set on success."
+      }
+    },
+    {
+      "at": "87E420",
+      "count": 17,
+      "m": 8,
+      "x": 16,
+      "role": "Install the new Tombot.",
+      "notes": {
+        "87E420": "Failure skips every child write.",
+        "87E426": "Copy the integer X word only.",
+        "87E42C": "Add 38 pixels to integer Y.",
+        "87E42F": "Write the adjusted word. Both child fraction bytes remain untouched.",
+        "87E436": "Store child ID $3A.",
+        "87E439": "Activate the slot.",
+        "87E43C": "Load the parent parameter, immediately discarded.",
+        "87E43E": "Force $12 regardless of placement subtype.",
+        "87E440": "Commit the constant. There is no parent pointer store here.",
+        "87E443": "Restore both widths on all paths, including earlier M8/X8 exits."
+      }
+    },
+    {
+      "at": "87E446",
+      "count": 14,
+      "m": 8,
+      "x": 8,
+      "role": "Cooldown and later bursts.",
+      "notes": {
+        "87E448": "Predecrement the timer word.",
+        "87E44A": "Return through SEP while waiting.",
+        "87E44F": "Later bursts last 384 updates.",
+        "87E455": "Return to phase four.",
+        "87E459": "Reassert receiver row $11.",
+        "87E45D": "Start another 96-update interval.",
+        "87E45F": "Normalize the word countdown and byte transition paths."
+      }
+    },
+    {
+      "at": "87E462",
+      "count": 5,
+      "m": 8,
+      "x": 8,
+      "role": "Begin deferred destruction.",
+      "notes": {
+        "87E468": "Request camera shake with A=$10, X=3, Y=1.",
+        "87E46C": "Try two fixed small effects. The helper returns with 16-bit indexes."
+      }
+    },
+    {
+      "at": "87E46F",
+      "count": 1,
+      "m": 8,
+      "x": 16,
+      "role": "Randomized destruction loop call.",
+      "notes": {
+        "87E46F": "Request up to 25 further effects. The helper restores byte indexes."
+      }
+    },
+    {
+      "at": "87E472",
+      "count": 24,
+      "m": 8,
+      "x": 8,
+      "role": "Translate the map command and request two explosions.",
+      "notes": {
+        "87E47A": "Set horizontal translation to X minus 48.",
+        "87E483": "Set vertical translation to Y minus 32.",
+        "87E48A": "Clear the subtype. A remains zero for the command.",
+        "87E48C": "Translated entry keeps both offsets. Stage $08 command zero resolves to $84:C078.",
+        "87E492": "Mark the slot for release.",
+        "87E494": "Request an explosion at the original position.",
+        "87E4A0": "Replace integer X with X minus 32 after the map edit.",
+        "87E4A4": "Request another explosion at shifted X. The body does not restore X before retirement."
+      }
+    },
+    {
+      "at": "87E4A9",
+      "count": 16,
+      "m": 8,
+      "x": 8,
+      "role": "Fixed pair allocation.",
+      "notes": {
+        "87E4A9": "Select word indexes only.",
+        "87E4AB": "Start Y at two.",
+        "87E4AE": "Allocate a small-effect record, preserving Y.",
+        "87E4B2": "Failure returns without the remaining fixed requests.",
+        "87E4B4": "Activate the first free slot.",
+        "87E4B9": "Set ID $2B.",
+        "87E4BF": "First pass uses the negative offset branch.",
+        "87E4C6": "Second pass uses positive 36.",
+        "87E4CD": "Right side uses subtype $D4.",
+        "87E4D0": "Join position writes."
+      }
+    },
+    {
+      "at": "87E4D3",
+      "count": 22,
+      "m": 8,
+      "x": 16,
+      "role": "Place and advance the fixed effects.",
+      "notes": {
+        "87E4D8": "Set displacement to -36 pixels.",
+        "87E4DF": "Left side uses subtype $D3.",
+        "87E4EA": "Store integer X plus the signed offset.",
+        "87E4F3": "Store Y minus 18 for both effects.",
+        "87E4F6": "Zero the word at offset $0C.",
+        "87E4FD": "Copy parent status.",
+        "87E501": "Continue to the right side after the first success.",
+        "87E503": "Return with M8/X16 even on failure."
+      }
+    },
+    {
+      "at": "87E504",
+      "count": 29,
+      "m": 8,
+      "x": 16,
+      "role": "Up to 25 centered small effects with one draw per success.",
+      "notes": {
+        "87E506": "Load the word loop count $0019.",
+        "87E509": "Request a slot before drawing.",
+        "87E50D": "A failed attempt exits without a draw.",
+        "87E50F": "Activate the effect.",
+        "87E514": "Set ID $2B.",
+        "87E51B": "Copy integer X.",
+        "87E520": "Copy integer Y.",
+        "87E523": "Clear the word at offset $0C.",
+        "87E528": "Preserve the word loop counter.",
+        "87E529": "Draw once from the shared generator. It preserves the incoming widths.",
+        "87E52F": "Keep only the low nibble.",
+        "87E532": "Use the bounded result as Y.",
+        "87E535": "Index the 16-byte list at $86:D46A under the normal data bank.",
+        "87E538": "Commit the selected subtype.",
+        "87E53B": "Restore the loop counter.",
+        "87E53E": "Copy parent status.",
+        "87E542": "Loop while attempts remain.",
+        "87E544": "Restore byte indexes."
+      }
+    },
+    {
+      "at": "84A1D0",
+      "count": 26,
+      "m": 8,
+      "x": 8,
+      "role": "Population scan excludes its own temporarily substituted selector.",
+      "notes": {
+        "84A1D0": "Select word widths.",
+        "84A1D2": "Set Y to zero for a list of word addresses.",
+        "84A1D8": "Test the initial word, including phase, unlike the dispatcher's single activity byte.",
+        "84A1DB": "Skip a free record.",
+        "84A1DF": "Load the candidate ID with byte A.",
+        "84A1E2": "Compare to the caller's temporary ID.",
+        "84A1E6": "REP preserves the comparison flags. Skip unequal IDs.",
+        "84A1E9": "Write the candidate address even for the calling slot.",
+        "84A1ED": "Save D in scratch.",
+        "84A1F3": "For the caller, leave Y unchanged so a later match overwrites this address.",
+        "84A1F6": "Count two bytes per other match.",
+        "84A1F9": "Advance by 64 bytes.",
+        "84A200": "Stop before $1228.",
+        "84A202": "Return byte indexes with at most fourteen other records counted."
+      }
+    },
+    {
+      "at": "828321",
+      "count": 13,
+      "m": 8,
+      "x": 8,
+      "role": "First-free Tombot reservation.",
+      "notes": {
+        "828321": "Widen A and indexes.",
+        "828323": "Search from $0E68 regardless of parent address.",
+        "828326": "Test activity and phase as a word.",
+        "828329": "A zero word selects the success exit.",
+        "82832D": "Advance by 64 bytes.",
+        "828334": "Stop before $1228.",
+        "828338": "Failure returns byte one with Z clear and X16."
+      }
+    },
+    {
+      "at": "8282D3",
+      "count": 13,
+      "m": 8,
+      "x": 16,
+      "role": "Small-effect reservation for both destruction loops.",
+      "notes": {
+        "8282D3": "Widen A and indexes.",
+        "8282D5": "Begin at $1928.",
+        "8282DB": "Return the first zero header word.",
+        "8282DF": "Advance by 32 bytes.",
+        "8282E6": "Exclusive end $1D08 gives 31 records, preserving Y.",
+        "8282EA": "Failure clears Z and retains word indexes."
+      }
+    },
+    {
+      "at": "82833B",
+      "count": 2,
+      "m": 16,
+      "x": 16,
+      "role": "Shared success exit.",
+      "notes": {
+        "82833B": "Set M and Z while preserving the word slot address in X."
+      }
+    },
+    {
+      "at": "80FAE9",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Regular selector $3A bridge.",
+      "notes": {
+        "80FAE9": "Resolve the generated selector to the Tombot controller."
+      }
+    },
+    {
+      "at": "83E404",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Spawned child dispatch.",
+      "notes": {
+        "83E404": "The newly reserved slot starts at phase zero.",
+        "83E406": "First word selects initialization."
+      }
+    },
+    {
+      "at": "83E450",
+      "count": 9,
+      "m": 8,
+      "x": 8,
+      "role": "Decode the forced child parameter.",
+      "notes": {
+        "83E450": "Install regular defaults.",
+        "83E458": "$12 differs from exact $80 and preserves Y high.",
+        "83E462": "Bit one is set, skipping the alternative status adjustment."
+      }
+    },
+    {
+      "at": "83E471",
+      "count": 16,
+      "m": 8,
+      "x": 8,
+      "role": "Evaluate direction when the child initializes.",
+      "notes": {
+        "83E475": "Cache status bits.",
+        "83E47B": "Subtype bit four admits comparison with player X.",
+        "83E483": "Subtract the child integer position from player X.",
+        "83E485": "Borrow takes the left branch.",
+        "83E48D": "Player at or right sets bit zero, changing $12 to $13.",
+        "83E48F": "Join the facing test."
+      }
+    },
+    {
+      "at": "83E492",
+      "count": 10,
+      "m": 16,
+      "x": 8,
+      "role": "Left and right child flags.",
+      "notes": {
+        "83E492": "Restore byte A.",
+        "83E498": "OR with zero keeps $12 unchanged on the left branch.",
+        "83E49E": "Clear bit zero skips setting facing.",
+        "83E4A4": "Set facing bit six on the right branch."
+      }
+    },
+    {
+      "at": "83E4C5",
+      "count": 15,
+      "m": 16,
+      "x": 8,
+      "role": "Tombot immediate takeoff fields.",
+      "notes": {
+        "83E4C8": "Set upward speed $0180.",
+        "83E4CC": "Save home X.",
+        "83E4CE": "Return to byte stores.",
+        "83E4D4": "The generated child's bit four selects the immediate path.",
+        "83E4D8": "Start a two-update timer.",
+        "83E4DC": "Select phase four.",
+        "83E4DE": "Clear only the low horizontal byte.",
+        "83E4E0": "Clear only upward velocity low, retaining $0100.",
+        "83E4E2": "Join the animation setup."
+      }
+    },
+    {
+      "at": "848011",
+      "count": 22,
+      "m": 8,
+      "x": 8,
+      "role": "Stage command pointer resolution.",
+      "notes": {
+        "848011": "Save status while retaining displacements.",
+        "848012": "Use byte widths.",
+        "848018": "Doubling command zero clears carry.",
+        "84801A": "Save the actor direct page.",
+        "84801B": "Save DBR.",
+        "84801F": "Make $84 the data bank.",
+        "848023": "Install scratch direct page zero.",
+        "848025": "Read stage ID.",
+        "848028": "Add stage-eight displacement $A9 to the doubled command.",
+        "84802C": "Read low pointer byte at $84:B94B.",
+        "84802F": "Save its low byte.",
+        "848031": "Read the adjacent high byte.",
+        "848034": "Complete the script pointer."
+      }
+    },
+    {
+      "at": "849E10",
+      "count": 29,
+      "m": 8,
+      "x": 16,
+      "role": "Igloo receiver column calculation and high-bit branch.",
+      "notes": {
+        "849E12": "Save the weapon slot.",
+        "849E15": "Use the weapon object's selector at offset $0A.",
+        "849E1B": "Save the zero-extended byte without subtracting one.",
+        "849E23": "Double the actor's row $11 to $22.",
+        "849E25": "The relative word at $86:EF59 is $0226.",
+        "849E29": "Add the weapon column directly, indexing from $86:F15D.",
+        "849E2F": "Initialize response scratch.",
+        "849E35": "Remember the weapon ID.",
+        "849E3A": "Initialize result one.",
+        "849E40": "Column $13 reads $04 at $86:F170. Column $14 reads $80 at $86:F171.",
+        "849E43": "A positive numeric response enters the HP path.",
+        "849E45": "Save the weapon address for special handling.",
+        "849E4B": "For $80, mask to offset zero and dispatch via $84:9EE5.",
+        "849E51": "Bypass subtraction after the special response."
+      }
+    },
+    {
+      "at": "849E53",
+      "count": 16,
+      "m": 8,
+      "x": 16,
+      "role": "Numeric damage path.",
+      "notes": {
+        "849E53": "Nonzero entries leave the hit result set.",
+        "849E55": "Zero clears the scratch result.",
+        "849E5D": "Handle the first fist column.",
+        "849E61": "Other than the second fist, skip its command.",
+        "849E65": "Invoke the shared command service.",
+        "849E6B": "Ignore HP bit seven.",
+        "849E6E": "Subtract the actual table byte. On a fresh Igloo, $13 changes 16 to 12.",
+        "849E71": "Negative result enters lethal handling.",
+        "849E73": "Zero also enters lethal handling.",
+        "849E75": "Store positive remaining HP."
+      }
+    },
+    {
+      "at": "849EE9",
+      "count": 13,
+      "m": 8,
+      "x": 16,
+      "role": "Special response for column $14 and other $80 entries.",
+      "notes": {
+        "849EE9": "Restore weapon slot address.",
+        "849EEE": "Set weapon phase four.",
+        "849EF1": "Clear its substate.",
+        "849EF9": "Skip increment only for weapon ID $1D.",
+        "849EFB": "Increment the weapon response byte.",
+        "849EFE": "Clear the ordinary result.",
+        "849F01": "Increment the special result.",
+        "849F06": "Request response feedback. No actor HP store occurs on this branch."
+      }
+    },
+    {
+      "at": "80D36B",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "Small-effect selector in the ordinary effect pass.",
+      "notes": {
+        "80D36B": "Read the small-effect ID.",
+        "80D36F": "Double $2B to select $80:F425."
+      }
+    },
+    {
+      "at": "80F522",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Small effect $2B bridge.",
+      "notes": {
+        "80F522": "The fixed pair and centered effects share this handler."
+      }
+    },
+    {
+      "at": "83F945",
+      "count": 9,
+      "m": 8,
+      "x": 8,
+      "role": "First use of the effect subtype.",
+      "notes": {
+        "83F947": "Nonzero phase skips initialization.",
+        "83F949": "Mark initialization.",
+        "83F94F": "Keep subtype bits zero through six.",
+        "83F954": "Multiply by four for a record offset."
+      }
+    },
+    {
+      "at": "82827D",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "First phase assignment in common initialization.",
+      "notes": {
+        "82827F": "Set phase two.",
+        "828283": "Set default receiver row before the Igloo overrides it."
+      }
+    },
+    {
+      "at": "84A4AB",
+      "count": 11,
+      "m": 8,
+      "x": 8,
+      "role": "Shared explosion request parameters.",
+      "notes": {
+        "84A4AB": "Preserve the caller's status.",
+        "84A4AE": "Submit a command before allocation.",
+        "84A4B6": "Copy current integer X.",
+        "84A4BB": "Copy current integer Y.",
+        "84A4C1": "Set request parameters $08 and $05.",
+        "84A4C4": "Continue to shared effect allocation."
+      }
+    },
+    {
+      "at": "84A463",
+      "count": 4,
+      "m": 16,
+      "x": 8,
+      "role": "Explosion capacity gate.",
+      "notes": {
+        "84A463": "Widen indexes.",
+        "84A465": "Restore byte A.",
+        "84A467": "Request a small-effect slot.",
+        "84A46B": "Failure skips initialization and restores caller status. Neither explosion has a reserved slot."
+      }
+    }
+  ],
+  "fields": [
+    {
+      "base": "Igloo direct page",
+      "offset": "+$01",
+      "size": 1,
+      "meaning": "Even byte offsets 0, 2, 4, 6 and 8 for initialization, delay, active, cooldown and destruction.",
+      "refs": [
+        "87E354",
+        "82827F",
+        "87E3D7",
+        "87E3F4",
+        "87E36F"
+      ]
+    },
+    {
+      "base": "Igloo direct page",
+      "offset": "+$05",
+      "size": 2,
+      "meaning": "Integer X, shifted left by 32 for the final explosion after the map edit.",
+      "refs": [
+        "87E424",
+        "87E474",
+        "87E4A0",
+        "87E519"
+      ]
+    },
+    {
+      "base": "Igloo direct page",
+      "offset": "+$08",
+      "size": 2,
+      "meaning": "Integer Y for child generation, the map command and destruction effects.",
+      "refs": [
+        "87E429",
+        "87E47D",
+        "87E4ED",
+        "87E51E"
+      ]
+    },
+    {
+      "base": "Igloo direct page",
+      "offset": "+$0A",
+      "size": 1,
+      "meaning": "ID $57 temporarily replaced by $3A as the population match key.",
+      "refs": [
+        "87E3FD",
+        "84A1E2",
+        "87E405"
+      ]
+    },
+    {
+      "base": "Igloo direct page",
+      "offset": "+$0B",
+      "size": 1,
+      "meaning": "Placed subtype zero, ignored when generating the child and cleared on destruction.",
+      "refs": [
+        "87E43C",
+        "87E43E",
+        "87E48A"
+      ]
+    },
+    {
+      "base": "Igloo direct page",
+      "offset": "+$11",
+      "size": 1,
+      "meaning": "Status bits 1..3 are cleared and restored on hits. Destruction children copy the whole byte.",
+      "refs": [
+        "87E377",
+        "87E37F",
+        "87E39B",
+        "87E4FB",
+        "87E53C"
+      ]
+    },
+    {
+      "base": "Igloo direct page",
+      "offset": "+$20",
+      "size": 2,
+      "meaning": "Bank $86 descriptor $D465. Center (0,0), half extents (48,24) pixels.",
+      "refs": [
+        "87E3BD",
+        "87E361"
+      ]
+    },
+    {
+      "base": "Igloo direct page",
+      "offset": "+$27",
+      "size": 1,
+      "meaning": "16 HP at setup, low seven bits tested after a weapon response.",
+      "refs": [
+        "87E3A5",
+        "87E35D",
+        "87E367",
+        "87E369"
+      ]
+    },
+    {
+      "base": "Igloo direct page",
+      "offset": "+$28",
+      "size": 1,
+      "meaning": "Receiver row $11 reasserted at cooldown expiry.",
+      "refs": [
+        "87E3A9",
+        "87E459",
+        "849E1E"
+      ]
+    },
+    {
+      "base": "Igloo direct page",
+      "offset": "+$33",
+      "size": 2,
+      "meaning": "Phase countdown. Initial delay 60, first burst and cooldown 288, later bursts 384.",
+      "refs": [
+        "87E3B8",
+        "87E3CA",
+        "87E3D1",
+        "87E3E5",
+        "87E3EE",
+        "87E448",
+        "87E44F"
+      ]
+    },
+    {
+      "base": "Igloo direct page",
+      "offset": "+$35",
+      "size": 1,
+      "meaning": "Spawn interval 96, reset before allocation. Neither expiry nor the population cap decrements it.",
+      "refs": [
+        "87E3DB",
+        "87E412",
+        "87E418",
+        "87E45D"
+      ]
+    },
+    {
+      "base": "Igloo direct page",
+      "offset": "+$37",
+      "size": 1,
+      "meaning": "Cached mask $0E.",
+      "refs": [
+        "87E39F",
+        "87E37B"
+      ]
+    },
+    {
+      "base": "Igloo direct page",
+      "offset": "+$3A",
+      "size": 1,
+      "meaning": "Release latch set after the foreground edit.",
+      "refs": [
+        "87E3A1",
+        "87E492",
+        "87E359"
+      ]
+    },
+    {
+      "base": "Igloo direct page",
+      "offset": "+$3B",
+      "size": 1,
+      "meaning": "Setup value $CB. No subsequent read inside the body span.",
+      "refs": [
+        "87E3B1"
+      ]
+    },
+    {
+      "base": "New regular slot indexed by X",
+      "offset": "+$0B",
+      "size": 1,
+      "meaning": "Constant $12 selects immediate takeoff and the later facing comparison.",
+      "refs": [
+        "87E440",
+        "83E45C",
+        "83E477",
+        "83E4D4"
+      ]
+    },
+    {
+      "base": "Small-effect slot indexed by X",
+      "offset": "+$0B",
+      "size": 1,
+      "meaning": "$D3 on the left, $D4 on the right, low-nibble random lookup for centered effects.",
+      "refs": [
+        "87E4DF",
+        "87E4CD",
+        "87E538"
+      ]
+    },
+    {
+      "base": "Small-effect slot indexed by X",
+      "offset": "+$0C",
+      "size": 2,
+      "meaning": "Both generation loops clear this word rather than storing an owner pointer.",
+      "refs": [
+        "87E4F6",
+        "87E523"
+      ]
+    },
+    {
+      "base": "Low WRAM mirror",
+      "offset": "$0000",
+      "size": 2,
+      "meaning": "Start of the count list. Reused for a comparison byte and for signed horizontal displacement.",
+      "refs": [
+        "84A1E9",
+        "87E409",
+        "87E4D8",
+        "87E4C6",
+        "87E4E7"
+      ]
+    },
+    {
+      "base": "Low WRAM mirror",
+      "offset": "$002C",
+      "size": 4,
+      "meaning": "Pixel offsets X minus 48 and Y minus 32. The count helper earlier used the first word to compare with D.",
+      "refs": [
+        "84A1ED",
+        "87E47A",
+        "87E483",
+        "87E48C"
+      ]
+    },
+    {
+      "base": "ROM bank $86",
+      "offset": "$D46A",
+      "size": 16,
+      "meaning": "One-byte subtype entries selected with RNG bits zero through three. Multiplicities for $CC through $D2 are 1, 1, 2, 5, 3, 3 and 1.",
+      "refs": [
+        "87E529",
+        "87E52F",
+        "87E535"
+      ]
+    },
+    {
+      "base": "ROM bank $86",
+      "offset": "$F15D",
+      "size": 30,
+      "meaning": "Numeric columns $04, $0A, $13, $19 and $1A give 32, 3, 4, 5 and 10. All remaining checked entries are $80.",
+      "refs": [
+        "849E25",
+        "849E40",
+        "849E6E"
+      ]
+    }
+  ],
+  "pointers": [
+    {
+      "at": "80F9A1",
+      "width": 2,
+      "bank": "80",
+      "target": "80FB7A",
+      "use": "80D55A",
+      "meaning": "Regular table $80:F8F3 plus $AE for $57."
+    },
+    {
+      "at": "80F967",
+      "width": 2,
+      "bank": "80",
+      "target": "80FAE9",
+      "use": "80D55A",
+      "meaning": "Regular selector $3A, Tombot."
+    },
+    {
+      "at": "80F425",
+      "width": 2,
+      "bank": "80",
+      "target": "80F522",
+      "use": "80D36F",
+      "meaning": "Effect $2B at offset $56 in the small-effect table."
+    },
+    {
+      "at": "83E444",
+      "width": 2,
+      "bank": "83",
+      "target": "83E450",
+      "use": "83E406",
+      "meaning": "Initial Tombot phase."
+    },
+    {
+      "at": "849EE5",
+      "width": 2,
+      "bank": "84",
+      "target": "849EE9",
+      "use": "849E4B",
+      "meaning": "Weapon special response for the $80 table value with low seven bits zero."
+    },
+    {
+      "at": "84B94B",
+      "width": 2,
+      "bank": "84",
+      "target": "84C078",
+      "use": "84802C",
+      "meaning": "Stage $08 command zero. Four horizontal runs of six cells. The first three use six zeros at $84:C096 and the last reads $029A through $029F at $84:C0A2."
+    },
+    {
+      "at": "87E38D",
+      "width": 2,
+      "bank": "87",
+      "target": "87E397",
+      "use": "87E356",
+      "meaning": "Setup."
+    },
+    {
+      "at": "87E38F",
+      "width": 2,
+      "bank": "87",
+      "target": "87E3C8",
+      "use": "87E356",
+      "meaning": "Initial wait."
+    },
+    {
+      "at": "87E391",
+      "width": 2,
+      "bank": "87",
+      "target": "87E3E3",
+      "use": "87E356",
+      "meaning": "Population and spawning."
+    },
+    {
+      "at": "87E393",
+      "width": 2,
+      "bank": "87",
+      "target": "87E446",
+      "use": "87E356",
+      "meaning": "Cooldown."
+    },
+    {
+      "at": "87E395",
+      "width": 2,
+      "bank": "87",
+      "target": "87E462",
+      "use": "87E356",
+      "meaning": "Deferred destruction."
+    },
+    {
+      "at": "80D50D",
+      "width": 2,
+      "bank": "80",
+      "target": "80D546",
+      "use": "80D50C",
+      "meaning": "Call the regular switch."
+    },
+    {
+      "at": "80FB7B",
+      "width": 3,
+      "bank": "87",
+      "target": "87E354",
+      "use": "80FB7A",
+      "meaning": "Long-call the Igloo controller with the active slot as D."
+    },
+    {
+      "at": "87E362",
+      "width": 3,
+      "bank": "84",
+      "target": "849B43",
+      "use": "87E361",
+      "meaning": "Scan weapons against this slot."
+    },
+    {
+      "at": "87E382",
+      "width": 3,
+      "bank": "82",
+      "target": "8280B4",
+      "use": "87E381",
+      "meaning": "Present without a local offscreen release test."
+    },
+    {
+      "at": "87E386",
+      "width": 2,
+      "bank": "87",
+      "target": "87E38C",
+      "use": "87E385",
+      "meaning": "Skip retirement."
+    },
+    {
+      "at": "87E389",
+      "width": 3,
+      "bank": "82",
+      "target": "828398",
+      "use": "87E388",
+      "meaning": "Release the record after the destruction requests."
+    },
+    {
+      "at": "87E398",
+      "width": 3,
+      "bank": "82",
+      "target": "82827D",
+      "use": "87E397",
+      "meaning": "Shared setup sets phase two."
+    },
+    {
+      "at": "87E3C4",
+      "width": 3,
+      "bank": "84",
+      "target": "848F07",
+      "use": "87E3C3",
+      "meaning": "Select animation six."
+    },
+    {
+      "at": "87E3DE",
+      "width": 2,
+      "bank": "87",
+      "target": "87E3E2",
+      "use": "87E3DD",
+      "meaning": "Do not spend a spawn tick yet."
+    },
+    {
+      "at": "87E3F7",
+      "width": 2,
+      "bank": "87",
+      "target": "87E443",
+      "use": "87E3F6",
+      "meaning": "Skip decrementing the spawn interval."
+    },
+    {
+      "at": "87E400",
+      "width": 3,
+      "bank": "84",
+      "target": "84A1D0",
+      "use": "87E3FF",
+      "meaning": "Count matching other regular slots. Y returns twice their number in byte mode."
+    },
+    {
+      "at": "87E41D",
+      "width": 3,
+      "bank": "82",
+      "target": "828321",
+      "use": "87E41C",
+      "meaning": "First-free regular slot search returns M8/X16, Z set on success."
+    },
+    {
+      "at": "87E469",
+      "width": 3,
+      "bank": "84",
+      "target": "84A31A",
+      "use": "87E468",
+      "meaning": "Request camera shake with A=$10, X=3, Y=1."
+    },
+    {
+      "at": "87E46D",
+      "width": 2,
+      "bank": "87",
+      "target": "87E4A9",
+      "use": "87E46C",
+      "meaning": "Try two fixed small effects. The helper returns with 16-bit indexes."
+    },
+    {
+      "at": "87E470",
+      "width": 2,
+      "bank": "87",
+      "target": "87E504",
+      "use": "87E46F",
+      "meaning": "Request up to 25 further effects. The helper restores byte indexes."
+    },
+    {
+      "at": "87E48D",
+      "width": 3,
+      "bank": "84",
+      "target": "848011",
+      "use": "87E48C",
+      "meaning": "Translated entry keeps both offsets. Stage $08 command zero resolves to $84:C078."
+    },
+    {
+      "at": "87E495",
+      "width": 3,
+      "bank": "84",
+      "target": "84A4AB",
+      "use": "87E494",
+      "meaning": "Request an explosion at the original position."
+    },
+    {
+      "at": "87E4A5",
+      "width": 3,
+      "bank": "84",
+      "target": "84A4AB",
+      "use": "87E4A4",
+      "meaning": "Request another explosion at shifted X. The body does not restore X before retirement."
+    },
+    {
+      "at": "87E4AF",
+      "width": 3,
+      "bank": "82",
+      "target": "8282D3",
+      "use": "87E4AE",
+      "meaning": "Allocate a small-effect record, preserving Y."
+    },
+    {
+      "at": "87E4D1",
+      "width": 2,
+      "bank": "87",
+      "target": "87E4E2",
+      "use": "87E4D0",
+      "meaning": "Join position writes."
+    },
+    {
+      "at": "87E50A",
+      "width": 3,
+      "bank": "82",
+      "target": "8282D3",
+      "use": "87E509",
+      "meaning": "Request a slot before drawing."
+    },
+    {
+      "at": "87E52A",
+      "width": 3,
+      "bank": "84",
+      "target": "849086",
+      "use": "87E529",
+      "meaning": "Draw once from the shared generator. It preserves the incoming widths."
+    },
+    {
+      "at": "80FAEA",
+      "width": 3,
+      "bank": "83",
+      "target": "83E404",
+      "use": "80FAE9",
+      "meaning": "Resolve the generated selector to the Tombot controller."
+    },
+    {
+      "at": "83E451",
+      "width": 3,
+      "bank": "82",
+      "target": "82827D",
+      "use": "83E450",
+      "meaning": "Install regular defaults."
+    },
+    {
+      "at": "83E490",
+      "width": 2,
+      "bank": "83",
+      "target": "83E49A",
+      "use": "83E48F",
+      "meaning": "Join the facing test."
+    },
+    {
+      "at": "83E4E3",
+      "width": 2,
+      "bank": "83",
+      "target": "83E4E9",
+      "use": "83E4E2",
+      "meaning": "Join the animation setup."
+    },
+    {
+      "at": "849E66",
+      "width": 3,
+      "bank": "80",
+      "target": "8088A2",
+      "use": "849E65",
+      "meaning": "Invoke the shared command service."
+    },
+    {
+      "at": "849F07",
+      "width": 3,
+      "bank": "80",
+      "target": "8088A2",
+      "use": "849F06",
+      "meaning": "Request response feedback. No actor HP store occurs on this branch."
+    },
+    {
+      "at": "80F523",
+      "width": 3,
+      "bank": "83",
+      "target": "83F945",
+      "use": "80F522",
+      "meaning": "The fixed pair and centered effects share this handler."
+    },
+    {
+      "at": "84A4AF",
+      "width": 3,
+      "bank": "80",
+      "target": "8088A2",
+      "use": "84A4AE",
+      "meaning": "Submit a command before allocation."
+    },
+    {
+      "at": "84A468",
+      "width": 3,
+      "bank": "82",
+      "target": "8282D3",
+      "use": "84A467",
+      "meaning": "Request a small-effect slot."
+    }
+  ],
+  "gaps": [
+    "Igloo.OnTakeDamage assigns four to native column $14 and omits $13. IglooWeaponPolicyTests expects 12 HP for $14. The extract_breakable_source.py description repeats that mismatch. For a fresh receiver and raw native selectors this revision instead gives 12 HP for $13 and preserves 16 for $14. The mapping from equipped weapon names to these columns was not traced here.",
+    "Static placements were decoded independently from all 13 unexpanded X1 streams. The stage-eight pointer at $85:82D2 selects $85:9A16. Placement does not establish activation times, offscreen admission or room cleanup.",
+    "For f free small-effect slots at destruction with no intervening changes, the centered loop draws min(25, max(0, f - 2)) times. The two explosions compete for remaining capacity. Igloo.OnBroke delegates to a single inherited explosion and applies the matching foreground edit. The reviewed C# path lacks the fixed pair, randomized loop and shifted explosion. Total host RNG differences were not measured.",
+    "X1IglooSpawnerControl preserves countdown ordering and the cutoff. The host counts queued or living Tombots and checks general entity capacity. The ROM tests slot header words in a fixed pool. The ROM resolves child facing on its setup dispatch while the adapter supplies an earlier preset as well. A player crossing between the two calls is a potential timing difference.",
+    "Absolute reads assume the usual $86 data bank and low WRAM mirror. Shared secondary effect behavior, complete child flight and presentation were outside this static review. No emulator or managed tests were run."
+  ]
+}

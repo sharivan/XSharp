@@ -1,0 +1,1363 @@
+{
+  "id": "x1-pool-f336-09",
+  "game": "X1",
+  "title": "Highway slab warning, support masks and release order",
+  "summary": "X1 USA 1.0, SHA-1 449A00631208FBCC8D58209E66D0D488674B7FB1. The ten type 0 records with ID $09 belong to stage 00. Six parameters select four warning paths and four aliases of a common fall. Single slabs issue their map change before a second debris burst. Joined plates emit before the change and may select the same patch from different support masks. A center can detach without a player, without spending the remaining warning, and without another patch. The first gravity integration belongs to the subsequent dispatch. All four release calls use a different index-register setup from the initial explicit player test. The ten matching packaged sections have 22 outputs. Commands 3 through 11 use nine verified bank $84 map program pointers.",
+  "sources": [
+    "docs/parity/x1-intro/README.md",
+    "docs/parity/x1-intro/highway-graphics.md",
+    "XSharp.Enemies.X1/Enemies/Functional/HighwayCollapse.cs",
+    "XSharp.Enemies.X1/Enemies/Functional/HighwayCollapseEffect.cs",
+    "XSharp.Enemies.X1/Enemies/Functional/HighwayCollapseEffectMotion.cs",
+    "XSharp.Enemies.X1/Enemies/Functional/HighwayCollapseMotion.cs",
+    "XSharp.Tests/HighwayCollapseEffectMotionTests.cs",
+    "XSharp.Tests/HighwayCollapseExportTests.cs",
+    "XSharp.Tests/HighwayCollapseMotionTests.cs",
+    "XSharp.LevelSandbox/Assets/Levels/X1/00.xlevel"
+  ],
+  "blocks": [
+    {
+      "at": "80D2F4",
+      "m": 8,
+      "x": 8,
+      "role": "Scan sixteen large records in the normal pass.",
+      "notes": {
+        "80D2F6": "Start at $1628.",
+        "80D2FA": "Force byte registers before reading activity.",
+        "80D300": "The active record is already in D. Dispatch by +$0A.",
+        "80D306": "The override flag can terminate this sweep early.",
+        "80D30B": "Stride 48 bytes, stopping before $1928."
+      },
+      "count": 16
+    },
+    {
+      "at": "80D344",
+      "m": 8,
+      "x": 8,
+      "role": "Save integer coordinates and dispatch by local ID.",
+      "notes": {
+        "80D34A": "Record the old X and Y for later transfer.",
+        "80D352": "Clear only bit seven of the visibility byte.",
+        "80D358": "The doubled selector $12 reads the word at $80:F348."
+      },
+      "count": 12
+    },
+    {
+      "at": "80DB90",
+      "m": 8,
+      "x": 8,
+      "role": "Verify stage 00 event provenance.",
+      "notes": {
+        "80DB95": "The directory and event stream are in bank $85.",
+        "80DB9D": "Read stage zero from $85:82C2.",
+        "80DBBD": "A repeated column terminates the stage stream. The thirteen streams reproduced all 1,147 supplied tuples."
+      },
+      "count": 23
+    },
+    {
+      "at": "80F389",
+      "m": 8,
+      "x": 8,
+      "role": "Large ID $09 veneer.",
+      "notes": {
+        "80F389": "Call the bank $82 controller with A8 and X8."
+      },
+      "count": 2
+    },
+    {
+      "at": "8280D9",
+      "m": 8,
+      "x": 8,
+      "role": "Check the visible-path index register.",
+      "notes": {
+        "8280DD": "Set the presentation byte.",
+        "8280DF": "Force both widths narrow.",
+        "8280E7": "The normal slab priority four selects $82:8135."
+      },
+      "count": 8
+    },
+    {
+      "at": "828135",
+      "m": 8,
+      "x": 8,
+      "role": "Enqueue a visible slab while capacity remains.",
+      "notes": {
+        "828141": "Store this direct page in the queue. The return does not load a player pointer.",
+        "82813A": "When full return with the incoming narrow ordering index.",
+        "82813D": "Otherwise X becomes twice the queue length."
+      },
+      "count": 11
+    },
+    {
+      "at": "82E720",
+      "m": 8,
+      "x": 8,
+      "role": "Index the slab state directory.",
+      "notes": {
+        "82E722": "Nine words. Offsets 4, 8, 12 and 16 all enter the same fall routine."
+      },
+      "count": 2
+    },
+    {
+      "at": "82E737",
+      "m": 8,
+      "x": 8,
+      "role": "Initialize a road slab.",
+      "notes": {
+        "82E739": "Subtype 0 through 5 indexes the six bytes beginning at $86:DA44.",
+        "82E73E": "No warning pending.",
+        "82E750": "Clear rider state.",
+        "82E754": "Use submission index four.",
+        "82E75E": "Clear both velocity words without resetting fractional coordinates.",
+        "82E765": "Install the first of two contact boxes.",
+        "82E76B": "Vertical decrement is 48 subpixels per update.",
+        "82E76F": "The selected state starts on a later dispatch."
+      },
+      "count": 25
+    },
+    {
+      "at": "82E770",
+      "m": 8,
+      "x": 8,
+      "role": "Watch one of the three single sections.",
+      "notes": {
+        "82E774": "An active countdown bypasses this branch of the camera check."
+      },
+      "count": 3
+    },
+    {
+      "at": "82E777",
+      "m": 8,
+      "x": 8,
+      "role": "Trigger a single section and check camera retention.",
+      "notes": {
+        "82E777": "Test the player using an explicit word index.",
+        "82E780": "An accepted trigger requests one impact.",
+        "82E785": "Draw and allocate debris independently of impact success.",
+        "82E78C": "While idle or newly triggered, outside the retention window releases the claim."
+      },
+      "count": 10
+    },
+    {
+      "at": "82E78F",
+      "m": 8,
+      "x": 8,
+      "role": "Release an unfallen single section.",
+      "notes": {
+        "82E78F": "The claim at +$0C can be cleared."
+      },
+      "count": 1
+    },
+    {
+      "at": "82E793",
+      "m": 8,
+      "x": 8,
+      "role": "Move a falling section and process its rider.",
+      "notes": {
+        "82E793": "Subtract 48 from upward velocity before integrating.",
+        "82E79C": "Restore the narrow box each update.",
+        "82E79E": "Transfer old support, resolve contact and update the latch.",
+        "82E7A5": "Switch to the wider side box.",
+        "82E7A7": "Resolve lateral flags after displacement.",
+        "82E7B1": "An outside slab clears only its record.",
+        "82E7B3": "Test the narrower display window separately."
+      },
+      "count": 12
+    },
+    {
+      "at": "82E7B7",
+      "m": 8,
+      "x": 8,
+      "role": "Retire a falling slab.",
+      "notes": {
+        "82E7B7": "The foreground has already changed. Skip placement release."
+      },
+      "count": 1
+    },
+    {
+      "at": "82E7BB",
+      "m": 8,
+      "x": 8,
+      "role": "Check the two immediate supports of an idle center.",
+      "notes": {
+        "82E7BD": "An armed center instead samples the center tile.",
+        "82E7C3": "Probe 32 pixels right.",
+        "82E7CB": "Either side at least $34 retains support.",
+        "82E7D1": "Probe 32 pixels left only if the right probe failed.",
+        "82E7D9": "No supports lead to immediate release without a patch.",
+        "82E7DB": "At least one support permits the player test."
+      },
+      "count": 15
+    },
+    {
+      "at": "82E7DE",
+      "m": 8,
+      "x": 8,
+      "role": "Detach a center without integrating gravity yet.",
+      "notes": {
+        "82E7DE": "Request display before changing phase.",
+        "82E7E4": "State six advances to eight.",
+        "82E7E6": "This overlap call lacks the explicit player index loaded at $E9E8.",
+        "82E7F1": "On carry set retain the prior ground bit and merge it into $0BD4."
+      },
+      "count": 10
+    },
+    {
+      "at": "82E7F7",
+      "m": 8,
+      "x": 8,
+      "role": "Keep a center during its warning.",
+      "notes": {
+        "82E7FB": "Carry clear retains the record.",
+        "82E7FD": "Outside uses placement release."
+      },
+      "count": 3
+    },
+    {
+      "at": "82E801",
+      "m": 8,
+      "x": 8,
+      "role": "Return while a supported center waits.",
+      "notes": {
+        "82E801": "Delay remains active."
+      },
+      "count": 1
+    },
+    {
+      "at": "82E802",
+      "m": 8,
+      "x": 8,
+      "role": "Revalidate an armed center and build its release mask.",
+      "notes": {
+        "82E80C": "A missing center tile skips decrement, debris and map change.",
+        "82E80E": "Otherwise count down once.",
+        "82E812": "Reuse the old scratch byte for support bits.",
+        "82E824": "Right support requests a release burst.",
+        "82E829": "Set bit zero regardless of how many fragments fit.",
+        "82E83B": "Left support requests the other burst.",
+        "82E840": "Set bit two for that support.",
+        "82E84A": "Patch origin X minus 64.",
+        "82E853": "Patch origin Y minus 34.",
+        "82E85A": "Masks 0, 1, 4, 5 select commands 6, 7, 9, 10.",
+        "82E861": "Detach in the same update."
+      },
+      "count": 42
+    },
+    {
+      "at": "82E864",
+      "m": 8,
+      "x": 8,
+      "role": "Watch the right end.",
+      "notes": {
+        "82E866": "An armed right end enters the countdown.",
+        "82E868": "Otherwise use the joined-section player test."
+      },
+      "count": 3
+    },
+    {
+      "at": "82E86B",
+      "m": 8,
+      "x": 8,
+      "role": "Release the right end.",
+      "notes": {
+        "82E871": "State ten advances to twelve.",
+        "82E873": "As with the center, this branch does not explicitly load a player index."
+      },
+      "count": 10
+    },
+    {
+      "at": "82E884",
+      "m": 8,
+      "x": 8,
+      "role": "Check right-end retention while waiting.",
+      "notes": {
+        "82E88A": "A failed window test clears the claim."
+      },
+      "count": 3
+    },
+    {
+      "at": "82E88E",
+      "m": 8,
+      "x": 8,
+      "role": "Return before right-end expiry.",
+      "notes": {
+        "82E88E": "Do not advance gravity."
+      },
+      "count": 1
+    },
+    {
+      "at": "82E88F",
+      "m": 8,
+      "x": 8,
+      "role": "Detach the right end using leftward support.",
+      "notes": {
+        "82E891": "Delay must expire first.",
+        "82E895": "Always issue a right-side burst.",
+        "82E8A6": "Only material at least $34 at X minus 32 requests left debris.",
+        "82E8AF": "The near support contributes bit one.",
+        "82E8B5": "Probe X minus 64 for bit two only.",
+        "82E8CB": "Patch at X minus 96, Y minus 34.",
+        "82E8DB": "Masks 0, 2, 4, 6 select 6, 6, 9, 11. Near support can change debris without changing command 6."
+      },
+      "count": 37
+    },
+    {
+      "at": "82E8E4",
+      "m": 8,
+      "x": 8,
+      "role": "Watch the left end.",
+      "notes": {
+        "82E8E6": "A pending delay selects the left-end countdown.",
+        "82E8E8": "Otherwise test for a new trigger."
+      },
+      "count": 3
+    },
+    {
+      "at": "82E8EB",
+      "m": 8,
+      "x": 8,
+      "role": "Release the left end.",
+      "notes": {
+        "82E8F1": "State fourteen advances to sixteen.",
+        "82E8F3": "The inherited index is not explicitly reset to the player."
+      },
+      "count": 10
+    },
+    {
+      "at": "82E904",
+      "m": 8,
+      "x": 8,
+      "role": "Check left-end retention while waiting.",
+      "notes": {
+        "82E90A": "Outside releases the placement."
+      },
+      "count": 3
+    },
+    {
+      "at": "82E90E",
+      "m": 8,
+      "x": 8,
+      "role": "Return before left-end expiry.",
+      "notes": {
+        "82E90E": "Still attached."
+      },
+      "count": 1
+    },
+    {
+      "at": "82E90F",
+      "m": 8,
+      "x": 8,
+      "role": "Detach the left end using rightward support.",
+      "notes": {
+        "82E911": "Wait for zero.",
+        "82E915": "Always issue left debris first.",
+        "82E926": "X plus 32 controls the optional right burst.",
+        "82E92F": "Set bit one on near support.",
+        "82E935": "X plus 64 contributes only bit zero.",
+        "82E94B": "Patch at X minus 32, Y minus 34.",
+        "82E95B": "Masks 0, 1, 2, 3 select commands 6, 7, 6, 8."
+      },
+      "count": 37
+    },
+    {
+      "at": "82E964",
+      "m": 8,
+      "x": 8,
+      "role": "Commit a single-section change.",
+      "notes": {
+        "82E966": "A nonzero delay returns directly. It does not visit the camera gate.",
+        "82E970": "Patch X minus 32.",
+        "82E979": "Patch Y minus 32.",
+        "82E97E": "Read a word with an unscaled byte index. Only the low byte survives the command dispatcher.",
+        "82E981": "Issue command 3, 4 or 5 before debris.",
+        "82E985": "The display helper returns A8."
+      },
+      "count": 15
+    },
+    {
+      "at": "82E989",
+      "m": 8,
+      "x": 8,
+      "role": "Finish the single-section release.",
+      "notes": {
+        "82E98B": "Advance state two to four.",
+        "82E98F": "Draw one more burst. The loop exits A8 X8.",
+        "82E992": "No player pointer reload intervenes before this call.",
+        "82E996": "Carry clear reaches the common return. The other exit is left unresolved."
+      },
+      "count": 6
+    },
+    {
+      "at": "82E9A3",
+      "m": 8,
+      "x": 8,
+      "role": "Return from a single-section tick.",
+      "notes": {
+        "82E9A3": "A countdown with remaining time also arrives here."
+      },
+      "count": 1
+    },
+    {
+      "at": "82E9A4",
+      "m": 8,
+      "x": 8,
+      "role": "Begin a joined-section warning.",
+      "notes": {
+        "82E9A4": "Check player support and position.",
+        "82E9A9": "Without a new warning, continue to camera retention.",
+        "82E9B7": "Test the right support first.",
+        "82E9BB": "A positive support test requests one impact.",
+        "82E9C0": "Then issue debris even if the impact did not fit.",
+        "82E9CF": "Test left support independently.",
+        "82E9D8": "Each qualifying side has its own random draw and allocation loop."
+      },
+      "count": 24
+    },
+    {
+      "at": "82E9DC",
+      "m": 8,
+      "x": 8,
+      "role": "Check retention for an untriggered joined section.",
+      "notes": {
+        "82E9E0": "A live in-window plate stays attached.",
+        "82E9E2": "Outside, release the claim."
+      },
+      "count": 3
+    },
+    {
+      "at": "82E9E6",
+      "m": 8,
+      "x": 8,
+      "role": "Qualify the player and arm a 30-update delay.",
+      "notes": {
+        "82E9E8": "Explicitly load the player address in X16.",
+        "82E9EF": "Require overlap.",
+        "82E9F6": "Require prior ground bit two.",
+        "82E9FD": "The signed vertical correction must be negative.",
+        "82EA05": "Form the absolute integer X difference using the borrow.",
+        "82EA0E": "Distance 16 already rejects the trigger.",
+        "82EA10": "Reset both velocity words.",
+        "82EA1C": "Load 30. Decrementing begins on a subsequent update.",
+        "82EA24": "Return with both registers narrow."
+      },
+      "count": 29
+    },
+    {
+      "at": "82EA27",
+      "m": 8,
+      "x": 8,
+      "role": "Choose an impact side and request a small slot.",
+      "notes": {
+        "82EA27": "Read the orientation byte using selector 0, 1 or 2.",
+        "82EA2D": "Return Z set on success with X16 and A8."
+      },
+      "count": 3
+    },
+    {
+      "at": "82EA31",
+      "m": 8,
+      "x": 16,
+      "role": "Populate small impact $22.",
+      "notes": {
+        "82EA31": "Failure bypasses this child only.",
+        "82EA38": "Set the independent small-pool ID.",
+        "82EA3D": "Use impact subtype two.",
+        "82EA43": "Copy the orientation flag.",
+        "82EA4A": "Write the two integer coordinates and preserve inherited fractions.",
+        "82EA52": "Force narrow widths on every exit."
+      },
+      "count": 15
+    },
+    {
+      "at": "82EA55",
+      "m": 8,
+      "x": 8,
+      "role": "Draw one pattern before allocating debris.",
+      "notes": {
+        "82EA59": "The second shift moves facing bit six into carry.",
+        "82EA5F": "Choose +16 on the right and -16 otherwise.",
+        "82EA69": "First Y offset is -16.",
+        "82EA6B": "One RNG call per requested side, even when the small pool is full.",
+        "82EA75": "Three shifts give eight-byte row offsets between 0 and 56 with clear carry.",
+        "82EA78": "Store the resulting data-bank word at +$26.",
+        "82EA7A": "Walk that row backward starting at seven.",
+        "82EA7E": "The first call has X8. Later calls have X16. Return A8 X16."
+      },
+      "count": 20
+    },
+    {
+      "at": "82EA82",
+      "m": 8,
+      "x": 16,
+      "role": "Allocate up to eight debris records per side.",
+      "notes": {
+        "82EA82": "Stop at the first unavailable slot.",
+        "82EA89": "Small ID $23.",
+        "82EA8C": "Read a fragment selector through the row word.",
+        "82EA98": "Copy attributes and the resource binding from the slab.",
+        "82EAA2": "Write integer X plus or minus sixteen.",
+        "82EAAA": "Integer Y offsets progress from -16 through +12.",
+        "82EAB3": "Advance four pixels after each successful child.",
+        "82EAB6": "The allocator widened Y, so zero decrements to $FFFF.",
+        "82EAB8": "Return with byte registers on both exhaustion and normal completion.",
+        "82EABA": "Clear +$19 before returning."
+      },
+      "count": 28
+    },
+    {
+      "at": "848011",
+      "m": 16,
+      "x": 8,
+      "role": "Resolve the selected map program.",
+      "notes": {
+        "848011": "Save caller flags, then normalize to byte widths. The single-section caller supplies A16. Joined sections supply A8.",
+        "848017": "Discard the high byte of the caller value.",
+        "848018": "Double the command. Values 3 through 11 clear carry here.",
+        "848028": "Stage 00 adds $0D to twice the command.",
+        "848031": "Read the adjacent high byte and assemble a pointer in scratch $20.",
+        "84801F": "Use data bank $84 explicitly.",
+        "84802C": "Read the low byte of the stage-relative word."
+      },
+      "count": 22
+    },
+    {
+      "at": "8480E9",
+      "m": 16,
+      "x": 16,
+      "role": "Restore the map caller context.",
+      "notes": {
+        "8480E9": "Restore DBR followed by D and P.",
+        "8480EB": "The single slab resumes with A16."
+      },
+      "count": 3
+    },
+    {
+      "at": "849C0E",
+      "m": 8,
+      "x": 16,
+      "role": "Check the first overlap pointer.",
+      "notes": {
+        "849C0F": "LDY uses the caller index width. No REP #$10 occurs here.",
+        "849C13": "A zero pointer restores Y and returns carry clear."
+      },
+      "count": 6
+    },
+    {
+      "at": "849C16",
+      "m": 8,
+      "x": 16,
+      "role": "Check the record indexed by the caller.",
+      "notes": {
+        "849C16": "With X16=$0BA8 the second box belongs to the player. Under X8 the address calculation differs.",
+        "849C1D": "The second null check is also a miss."
+      },
+      "count": 5
+    },
+    {
+      "at": "849CF1",
+      "m": 16,
+      "x": 16,
+      "role": "Return overlap status and signed depth.",
+      "notes": {
+        "849CF2": "Subtract absolute separation from the sum of half heights. Equality retains carry.",
+        "849CF4": "Increment the penetration magnitude even on equality.",
+        "849CFF": "Store the signed vertical correction in scratch.",
+        "849D01": "Force A8 without changing the index width or comparison carry."
+      },
+      "count": 14
+    },
+    {
+      "at": "84AB4C",
+      "m": 16,
+      "x": 8,
+      "role": "Check the broader lateral box.",
+      "notes": {
+        "84AB54": "A preexisting high bit bypasses this check.",
+        "84AB56": "Load the explicit player address again.",
+        "84AB62": "The original signed X correction chooses bit six."
+      },
+      "count": 13
+    },
+    {
+      "at": "84AB6B",
+      "m": 8,
+      "x": 16,
+      "role": "Finish the lateral flags.",
+      "notes": {
+        "84AB6D": "Clear bit six for the opposite side.",
+        "84AB72": "Mark bit seven on either overlap.",
+        "84AB75": "Restore the caller widths."
+      },
+      "count": 5
+    },
+    {
+      "at": "84AB77",
+      "m": 16,
+      "x": 8,
+      "role": "Transfer prior support and resolve the narrow overlap.",
+      "notes": {
+        "84AB7C": "No previous rider means no transfer.",
+        "84AB86": "Either current or previous ground bit suppresses the carry displacement.",
+        "84AB93": "Transfer whole X displacement only.",
+        "84AB9F": "Transfer whole Y displacement only.",
+        "84ABA4": "Clear the old support latch before testing again.",
+        "84ABAB": "Skip the new check when bit 6 of $0E22 was set.",
+        "84ABAF": "Explicitly load the player in X16 here.",
+        "84ABC0": "A tie resolves vertically.",
+        "84ABC2": "Only a strictly smaller horizontal depth selects side resolution.",
+        "84ABCF": "Cap upward correction at eight pixels.",
+        "84ABDE": "A negative vertical correction establishes support.",
+        "84ABE8": "The opposite side only marks contact if there is no floor flag."
+      },
+      "count": 54
+    },
+    {
+      "at": "84ABEE",
+      "m": 8,
+      "x": 16,
+      "role": "Establish fresh support.",
+      "notes": {
+        "84ABF0": "The new latch is one, distinct from the release path mask four.",
+        "84ABF4": "Merge the chosen contact bit into player flags."
+      },
+      "count": 5
+    },
+    {
+      "at": "84ABF9",
+      "m": 16,
+      "x": 16,
+      "role": "Limit a positive horizontal correction.",
+      "notes": {
+        "84ABFE": "Remove the extra pixel used in the inclusive comparison.",
+        "84AC04": "Cap the move at eight pixels."
+      },
+      "count": 7
+    },
+    {
+      "at": "84AC09",
+      "m": 16,
+      "x": 16,
+      "role": "Limit and apply a negative horizontal correction.",
+      "notes": {
+        "84AC09": "Remove the extra penetration pixel.",
+        "84AC0F": "Clamp at minus eight.",
+        "84AC16": "Write the corrected integer player X."
+      },
+      "count": 12
+    },
+    {
+      "at": "84AC24",
+      "m": 8,
+      "x": 16,
+      "role": "Finalize the first box.",
+      "notes": {
+        "84AC26": "Merge the selected side flag.",
+        "84AC29": "Restore the caller widths."
+      },
+      "count": 3
+    }
+  ],
+  "fields": [
+    {
+      "base": "Low WRAM",
+      "offset": "$1628",
+      "size": 768,
+      "meaning": "Sixteen records of $30 bytes. The actor owns a direct page only for its current dispatch.",
+      "refs": [
+        "80D2F6",
+        "80D30B",
+        "80D30E"
+      ]
+    },
+    {
+      "base": "Road slab direct page",
+      "offset": "+$01",
+      "size": 1,
+      "meaning": "Even offset into a nine-word program-bank directory. Incrementing twice converts each attached state to its shared falling successor.",
+      "refs": [
+        "82E720",
+        "82E73C",
+        "82E7E2",
+        "82E86F",
+        "82E8EF",
+        "82E989"
+      ]
+    },
+    {
+      "base": "Road slab direct page",
+      "offset": "+$05",
+      "size": 2,
+      "meaning": "Integer origin X. Map anchors and fragment X use this word.",
+      "refs": [
+        "82E844",
+        "82E8C5",
+        "82E945",
+        "82E96A",
+        "82EA03",
+        "82EA9D"
+      ]
+    },
+    {
+      "base": "Road slab direct page",
+      "offset": "+$08",
+      "size": 2,
+      "meaning": "Integer origin Y, excluding +$07 fraction.",
+      "refs": [
+        "82E84D",
+        "82E8CE",
+        "82E94E",
+        "82E973",
+        "82EAA5"
+      ]
+    },
+    {
+      "base": "Road slab direct page",
+      "offset": "+$0B",
+      "size": 1,
+      "meaning": "Section parameter 0 to 5 in the checked placements. Only the first three directly index the single command and orientation rows.",
+      "refs": [
+        "82E737",
+        "82E77E",
+        "82E97C",
+        "82E98D"
+      ]
+    },
+    {
+      "base": "Road slab direct page",
+      "offset": "+$0C",
+      "size": 2,
+      "meaning": "Placement claim address used for a normal attached release. An offscreen falling slab bypasses this service.",
+      "refs": [
+        "82E78F",
+        "82E7B7",
+        "82E9E2"
+      ]
+    },
+    {
+      "base": "Road slab direct page",
+      "offset": "+$12",
+      "size": 1,
+      "meaning": "Display ordering index four.",
+      "refs": [
+        "82E754",
+        "8280E1"
+      ]
+    },
+    {
+      "base": "Road slab direct page",
+      "offset": "+$1A",
+      "size": 2,
+      "meaning": "Horizontal speed word reset on creation and trigger.",
+      "refs": [
+        "82E75E",
+        "82EA10"
+      ]
+    },
+    {
+      "base": "Road slab direct page",
+      "offset": "+$1C",
+      "size": 2,
+      "meaning": "Signed upward speed word reset on creation and trigger. From zero the first integration gives -48 subpixels per update.",
+      "refs": [
+        "82E760",
+        "82EA12",
+        "82E793"
+      ]
+    },
+    {
+      "base": "Road slab direct page",
+      "offset": "+$1E",
+      "size": 1,
+      "meaning": "Downward acceleration 48 in subpixel units.",
+      "refs": [
+        "82E76B",
+        "82E793"
+      ]
+    },
+    {
+      "base": "Road slab direct page",
+      "offset": "+$1F",
+      "size": 1,
+      "meaning": "Warning initialization writes $30. Joined releases reuse the byte as a three-bit support mask.",
+      "refs": [
+        "82EA18",
+        "82E812",
+        "82E829",
+        "82E840",
+        "82E8AF",
+        "82E8C1",
+        "82E92F",
+        "82E941"
+      ]
+    },
+    {
+      "base": "Road slab direct page",
+      "offset": "+$20",
+      "size": 2,
+      "meaning": "Active geometry word. Falling switches from $DA55 to $DA5A only after primary resolution.",
+      "refs": [
+        "82E765",
+        "82E79C",
+        "82E7A5"
+      ]
+    },
+    {
+      "base": "Road slab direct page",
+      "offset": "+$22",
+      "size": 4,
+      "meaning": "Pre-dispatch integer X and Y for rider transfer.",
+      "refs": [
+        "80D34A",
+        "80D34E",
+        "84AB8D",
+        "84AB99"
+      ]
+    },
+    {
+      "base": "Road slab direct page",
+      "offset": "+$26",
+      "size": 2,
+      "meaning": "Burst data pointer formed from $DA5F plus eight times the low three random bits, using DBR $86.",
+      "refs": [
+        "82EA75",
+        "82EA78",
+        "82EA8C"
+      ]
+    },
+    {
+      "base": "Road slab direct page",
+      "offset": "+$29",
+      "size": 2,
+      "meaning": "Two signed byte probe offsets for terrain. The debris helper overwrites them as a word with horizontal displacement.",
+      "refs": [
+        "82E7BF",
+        "82E7C3",
+        "82E89E",
+        "82E935",
+        "82EA64",
+        "82EAA0"
+      ]
+    },
+    {
+      "base": "Road slab direct page",
+      "offset": "+$2C",
+      "size": 1,
+      "meaning": "Support latch. A separate absolute $002C scratch word carries the map origin, independent of the direct page.",
+      "refs": [
+        "82E750",
+        "82E7F1",
+        "84AB7A",
+        "84ABA4",
+        "84ABF0"
+      ]
+    },
+    {
+      "base": "Road slab direct page",
+      "offset": "+$2D",
+      "size": 2,
+      "meaning": "Vertical debris offset from -16 to +12 in increments of four.",
+      "refs": [
+        "82EA69",
+        "82EAA8",
+        "82EAB3"
+      ]
+    },
+    {
+      "base": "Road slab direct page",
+      "offset": "+$2F",
+      "size": 1,
+      "meaning": "Warning countdown. An armed center can enter the fall state with this byte still nonzero.",
+      "refs": [
+        "82E73E",
+        "82E802",
+        "82E80E",
+        "82E88F",
+        "82E90F",
+        "82E964",
+        "82EA1C"
+      ]
+    },
+    {
+      "base": "ROM bank $86",
+      "offset": "$DA39",
+      "size": 3,
+      "meaning": "Single-section command selectors 3, 4 and 5. The high byte of each word load is discarded by the map helper.",
+      "refs": [
+        "82E97E",
+        "848017"
+      ]
+    },
+    {
+      "base": "ROM bank $86",
+      "offset": "$DA3C",
+      "size": 7,
+      "meaning": "Joined commands 6, 7, 6, 8, 9, 10, 11 indexed by verified masks 0 through 6. No reviewed path produces 7.",
+      "refs": [
+        "82E85A",
+        "82E8DB",
+        "82E95B"
+      ]
+    },
+    {
+      "base": "ROM bank $86",
+      "offset": "$DA44",
+      "size": 6,
+      "meaning": "Initial states 2, 2, 2, 6, 10 and 14. There is no bounds check in the loader.",
+      "refs": [
+        "82E739",
+        "82E73C"
+      ]
+    },
+    {
+      "base": "ROM bank $86",
+      "offset": "$DA4A",
+      "size": 3,
+      "meaning": "Direction masks 0, 0 and $40. Two left-facing selectors share a sign.",
+      "refs": [
+        "82EA27",
+        "82EA55",
+        "82EA59"
+      ]
+    },
+    {
+      "base": "ROM bank $86",
+      "offset": "$DA55",
+      "size": 4,
+      "meaning": "Primary center offsets (0,0), half sizes (12,28).",
+      "refs": [
+        "82E762",
+        "82E799"
+      ]
+    },
+    {
+      "base": "ROM bank $86",
+      "offset": "$DA5A",
+      "size": 4,
+      "meaning": "Secondary offsets (0,2), half sizes (20,26).",
+      "refs": [
+        "82E7A2"
+      ]
+    },
+    {
+      "base": "ROM bank $86",
+      "offset": "$DA5F",
+      "size": 64,
+      "meaning": "Eight rows of eight selectors. All 64 entries match HighwayCollapseEffectMotion.Bursts and the managed reverse indexing.",
+      "refs": [
+        "82EA75",
+        "82EA8C",
+        "82EAB5"
+      ]
+    },
+    {
+      "base": "ROM bank $85",
+      "offset": "$8498",
+      "size": 7,
+      "meaning": "First placement at (3984,386). The ten record indices are 56, 59, 61, 63, 65, 66, 68, 69, 70 and 74. Their parameter order is 0,0,1,2,3,4,5,3,4,2. The last starts at $85:8523.",
+      "refs": [
+        "80DB9D",
+        "80DBBD"
+      ]
+    }
+  ],
+  "pointers": [
+    {
+      "at": "8582C2",
+      "width": 2,
+      "bank": "85",
+      "target": "8582E2",
+      "use": "80DB9D",
+      "meaning": "Stage 00 event stream."
+    },
+    {
+      "at": "80F348",
+      "width": 2,
+      "bank": "80",
+      "target": "80F389",
+      "use": "80D358",
+      "meaning": "Large object ID $09, word at table base plus $12."
+    },
+    {
+      "at": "80F38A",
+      "width": 3,
+      "bank": "82",
+      "target": "82E720",
+      "use": "80F389",
+      "meaning": "Enter the slab controller."
+    },
+    {
+      "at": "82E725",
+      "width": 2,
+      "bank": "82",
+      "target": "82E737",
+      "use": "82E722",
+      "meaning": "Initialize."
+    },
+    {
+      "at": "82E727",
+      "width": 2,
+      "bank": "82",
+      "target": "82E770",
+      "use": "82E722",
+      "meaning": "Single warning."
+    },
+    {
+      "at": "82E729",
+      "width": 2,
+      "bank": "82",
+      "target": "82E793",
+      "use": "82E722",
+      "meaning": "Single fall."
+    },
+    {
+      "at": "82E72B",
+      "width": 2,
+      "bank": "82",
+      "target": "82E7BB",
+      "use": "82E722",
+      "meaning": "Center warning."
+    },
+    {
+      "at": "82E72D",
+      "width": 2,
+      "bank": "82",
+      "target": "82E793",
+      "use": "82E722",
+      "meaning": "Center fall."
+    },
+    {
+      "at": "82E72F",
+      "width": 2,
+      "bank": "82",
+      "target": "82E864",
+      "use": "82E722",
+      "meaning": "Right-end warning."
+    },
+    {
+      "at": "82E731",
+      "width": 2,
+      "bank": "82",
+      "target": "82E793",
+      "use": "82E722",
+      "meaning": "Right-end fall."
+    },
+    {
+      "at": "82E733",
+      "width": 2,
+      "bank": "82",
+      "target": "82E8E4",
+      "use": "82E722",
+      "meaning": "Left-end warning."
+    },
+    {
+      "at": "82E735",
+      "width": 2,
+      "bank": "82",
+      "target": "82E793",
+      "use": "82E722",
+      "meaning": "Left-end fall."
+    },
+    {
+      "at": "82E778",
+      "width": 2,
+      "bank": "82",
+      "target": "82E9E6",
+      "use": "82E777",
+      "meaning": "Test the single trigger."
+    },
+    {
+      "at": "82E781",
+      "width": 2,
+      "bank": "82",
+      "target": "82EA27",
+      "use": "82E780",
+      "meaning": "Initial impact."
+    },
+    {
+      "at": "82E786",
+      "width": 2,
+      "bank": "82",
+      "target": "82EA55",
+      "use": "82E785",
+      "meaning": "Initial debris."
+    },
+    {
+      "at": "82E775",
+      "width": 2,
+      "bank": "82",
+      "target": "82E964",
+      "use": "82E774",
+      "meaning": "Single timer."
+    },
+    {
+      "at": "82E7DC",
+      "width": 2,
+      "bank": "82",
+      "target": "82E9A4",
+      "use": "82E7DB",
+      "meaning": "Joined trigger."
+    },
+    {
+      "at": "82E9A5",
+      "width": 2,
+      "bank": "82",
+      "target": "82E9E6",
+      "use": "82E9A4",
+      "meaning": "Explicit player test."
+    },
+    {
+      "at": "82E990",
+      "width": 2,
+      "bank": "82",
+      "target": "82EA55",
+      "use": "82E98F",
+      "meaning": "Single release debris."
+    },
+    {
+      "at": "82E825",
+      "width": 2,
+      "bank": "82",
+      "target": "82EA55",
+      "use": "82E824",
+      "meaning": "Center right release."
+    },
+    {
+      "at": "82E83C",
+      "width": 2,
+      "bank": "82",
+      "target": "82EA55",
+      "use": "82E83B",
+      "meaning": "Center left release."
+    },
+    {
+      "at": "82E896",
+      "width": 2,
+      "bank": "82",
+      "target": "82EA55",
+      "use": "82E895",
+      "meaning": "Right-end guaranteed debris."
+    },
+    {
+      "at": "82E916",
+      "width": 2,
+      "bank": "82",
+      "target": "82EA55",
+      "use": "82E915",
+      "meaning": "Left-end guaranteed debris."
+    },
+    {
+      "at": "82E794",
+      "width": 3,
+      "bank": "82",
+      "target": "8281E8",
+      "use": "82E793",
+      "meaning": "Apply gravity."
+    },
+    {
+      "at": "82E79F",
+      "width": 3,
+      "bank": "84",
+      "target": "84AB77",
+      "use": "82E79E",
+      "meaning": "Prior rider and primary contact."
+    },
+    {
+      "at": "82E7A8",
+      "width": 3,
+      "bank": "84",
+      "target": "84AB4C",
+      "use": "82E7A7",
+      "meaning": "Secondary box."
+    },
+    {
+      "at": "82E790",
+      "width": 3,
+      "bank": "82",
+      "target": "828387",
+      "use": "82E78F",
+      "meaning": "Release attached claim."
+    },
+    {
+      "at": "82E7B8",
+      "width": 3,
+      "bank": "82",
+      "target": "828398",
+      "use": "82E7B7",
+      "meaning": "Release detached slot."
+    },
+    {
+      "at": "82E9EC",
+      "width": 3,
+      "bank": "84",
+      "target": "849C0E",
+      "use": "82E9EB",
+      "meaning": "Configured player check."
+    },
+    {
+      "at": "82E993",
+      "width": 3,
+      "bank": "84",
+      "target": "849C0E",
+      "use": "82E992",
+      "meaning": "Post-burst check without explicit player index."
+    },
+    {
+      "at": "82EA2E",
+      "width": 3,
+      "bank": "82",
+      "target": "8282D3",
+      "use": "82EA2D",
+      "meaning": "Allocate an impact."
+    },
+    {
+      "at": "82EA7F",
+      "width": 3,
+      "bank": "82",
+      "target": "8282D3",
+      "use": "82EA7E",
+      "meaning": "Allocate one chip."
+    },
+    {
+      "at": "82EA6C",
+      "width": 3,
+      "bank": "84",
+      "target": "849086",
+      "use": "82EA6B",
+      "meaning": "One random pattern per burst."
+    },
+    {
+      "at": "82E85E",
+      "width": 3,
+      "bank": "84",
+      "target": "848011",
+      "use": "82E85D",
+      "meaning": "Apply center patch."
+    },
+    {
+      "at": "82E8DF",
+      "width": 3,
+      "bank": "84",
+      "target": "848011",
+      "use": "82E8DE",
+      "meaning": "Apply right-end patch."
+    },
+    {
+      "at": "82E95F",
+      "width": 3,
+      "bank": "84",
+      "target": "848011",
+      "use": "82E95E",
+      "meaning": "Apply left-end patch."
+    },
+    {
+      "at": "82E982",
+      "width": 3,
+      "bank": "84",
+      "target": "848011",
+      "use": "82E981",
+      "meaning": "Apply single patch."
+    },
+    {
+      "at": "82E763",
+      "width": 2,
+      "bank": "86",
+      "target": "86DA55",
+      "use": "82E762",
+      "meaning": "Initial narrow box in the standard data bank."
+    },
+    {
+      "at": "82E7A3",
+      "width": 2,
+      "bank": "86",
+      "target": "86DA5A",
+      "use": "82E7A2",
+      "meaning": "Second box for lateral contact."
+    },
+    {
+      "at": "8280EE",
+      "width": 2,
+      "bank": "82",
+      "target": "828135",
+      "use": "8280E7",
+      "meaning": "Priority four selects the third word."
+    },
+    {
+      "at": "84B8B5",
+      "width": 2,
+      "bank": "84",
+      "target": "84C2EA",
+      "use": "84802C",
+      "meaning": "Stage 00 command 3. The next byte is fetched at $84:8031."
+    },
+    {
+      "at": "84B8B7",
+      "width": 2,
+      "bank": "84",
+      "target": "84C308",
+      "use": "84802C",
+      "meaning": "Stage 00 command 4. The next byte is fetched at $84:8031."
+    },
+    {
+      "at": "84B8B9",
+      "width": 2,
+      "bank": "84",
+      "target": "84C356",
+      "use": "84802C",
+      "meaning": "Stage 00 command 5. The next byte is fetched at $84:8031."
+    },
+    {
+      "at": "84B8BB",
+      "width": 2,
+      "bank": "84",
+      "target": "84C394",
+      "use": "84802C",
+      "meaning": "Stage 00 command 6. The next byte is fetched at $84:8031."
+    },
+    {
+      "at": "84B8BD",
+      "width": 2,
+      "bank": "84",
+      "target": "84C3F2",
+      "use": "84802C",
+      "meaning": "Stage 00 command 7. The next byte is fetched at $84:8031."
+    },
+    {
+      "at": "84B8BF",
+      "width": 2,
+      "bank": "84",
+      "target": "84C440",
+      "use": "84802C",
+      "meaning": "Stage 00 command 8. The next byte is fetched at $84:8031."
+    },
+    {
+      "at": "84B8C1",
+      "width": 2,
+      "bank": "84",
+      "target": "84C47E",
+      "use": "84802C",
+      "meaning": "Stage 00 command 9. The next byte is fetched at $84:8031."
+    },
+    {
+      "at": "84B8C3",
+      "width": 2,
+      "bank": "84",
+      "target": "84C4CC",
+      "use": "84802C",
+      "meaning": "Stage 00 command 10. The next byte is fetched at $84:8031."
+    },
+    {
+      "at": "84B8C5",
+      "width": 2,
+      "bank": "84",
+      "target": "84C50A",
+      "use": "84802C",
+      "meaning": "Stage 00 command 11. The next byte is fetched at $84:8031."
+    }
+  ],
+  "gaps": [
+    "The project describes USA Rev 1. The local USA 1.0 controller starts at $82:E720 and its helper ends at $82:EABC. Physical slot state, callback timing and an exact frame comparison were not measured.",
+    "HighwayCollapse.OnThink checks camera retention after each managed update. The native $E964 countdown returns directly on nonzero, and setup at $E76F also returns without the common window check. Whether a slab leaves the window in those intervals is unverified.",
+    "HighwayCollapseMotion.Release uses a managed player-box overlap. The release calls at $E7E6, $E873, $E8F3 and $E992 do not re-establish X16=$0BA8, unlike the $E9E8 setup test. The single-slab debris loop finishes with SEP #$30. The overlap routine does not widen its indices and its normal exit selects A8. The bytes after $E996 cannot safely be described as a word-mask player update under that ABI, so the carry-set tail through $E9A2 is excluded. No live execution of that tail is assumed.",
+    "The native player check combines integer center overlap with a strict comparison of player origin X to slab origin X. HighwayCollapseMotion uses the managed hitbox center for both. A horizontal center offset could change the trigger threshold. Ordinary in-range examples alone do not prove equivalence for every player pose."
+  ]
+}

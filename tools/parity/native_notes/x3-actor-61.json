@@ -1,0 +1,3122 @@
+{
+  "id": "x3-actor-61",
+  "game": "X3",
+  "title": "Vile rider creation and pilot handoff",
+  "summary": "USA X3 SHA-1 B226F7EC59283B05C1E276E2F433893F45027CAC. None of 559 type 3 placements in the 1,637-record inventory directly specifies $61. Two independently verified producers reach its bank-$05 controller. Stage $09 row 31 places $49 at (2208,640). Its vehicle requests a separate rider with +$0B zero, following a parent pointer until ejection. Stage $0E row 90 places $63 at (5024,640). Its armor rewrites itself as $61 with +$0B two. Both routes reach the same 32 HP pilot, but stage $09 indexes a shorter action table and never takes the random snare choice. Projectile ID $2B belongs to the separate $F8D8 pool.",
+  "sources": [
+    "docs/bosses/encounters/X3-VileFortress.md",
+    "docs/bosses/encounters/X3-VileMkII.md",
+    "docs/parity/native-code/x3/x3-doppler-route.md",
+    "docs/parity/native-code/x3/x3-proximity.md",
+    "XSharp.Bosses.X3/Controllers/VileMkIIControl.cs",
+    "XSharp.Bosses.X3/Controllers/VileFortressControl.cs",
+    "XSharp.Bosses.X3/VileMkII.cs",
+    "XSharp.Tests/VileMkIITests.cs"
+  ],
+  "gaps": [
+    "XSharp represents the rider and vehicle through one VileMkII controller. The ROM's independent $49 child allocation can fail, leaving the vehicle on its ordinary path. The effect of saturation and same-update ordering in a live room has not been measured.",
+    "The ROM climb decrements only the low Y byte twice before a word comparison. VileMkIIControl.Climb subtracts two from a room-relative coordinate. The ROM pursuit accepts integer player-minus-pilot deltas [-32,32) and [-24,24). VileMkIIControl.Pursue uses strict absolute limits on floored differences, excluding the negative integer endpoints. No live boundary test was run.",
+    "Controller and state pointers are static evidence. The complete armor phases, projectile behavior after dispatch, transfer completion timing, landing surfaces and destruction effects are outside this trace. The existing route review describes the individual exit phases. No full-scene parity claim is made."
+  ],
+  "blocks": [
+    {
+      "at": "80DD20",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "Dispatch the enemy ID",
+      "notes": {
+        "80DD20": "The regular pass sets D to $0D18 plus $40 per slot and narrows both registers.",
+        "80DD22": "Double the ID byte.",
+        "80DD24": "Index the program-bank directory at $FA2F. The inventory uses bank $80, the LoROM alias of bank zero."
+      }
+    },
+    {
+      "at": "80FCEC",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Shared rider and pilot bridge",
+      "notes": {
+        "80FCEC": "Call the $61 entry in bank $05.",
+        "80FCF0": "Return to the actor loop."
+      }
+    },
+    {
+      "at": "80FC74",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Fortress vehicle bridge",
+      "notes": {
+        "80FC74": "Enter event $49 from the same actor table."
+      }
+    },
+    {
+      "at": "079474",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Vehicle mode dispatch",
+      "notes": {
+        "079476": "Mode zero enters placement initialization."
+      }
+    },
+    {
+      "at": "0794A7",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Vehicle setup dispatch",
+      "notes": {
+        "0794A9": "The second word waits for the transfer before creating the rider."
+      }
+    },
+    {
+      "at": "0794B2",
+      "count": 10,
+      "m": 8,
+      "x": 8,
+      "role": "Enter vehicle setup",
+      "notes": {
+        "0794B2": "Initialize the actor record.",
+        "0794B8": "Save its receiver.",
+        "0794BD": "Advance the setup phase.",
+        "0794BF": "Retain mode zero.",
+        "0794C5": "Mark the encounter active.",
+        "0794C8": "Enter the player lock service."
+      }
+    },
+    {
+      "at": "0794CC",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Vehicle load guard",
+      "notes": {
+        "0794CF": "Wait until the task byte clears."
+      }
+    },
+    {
+      "at": "0794D2",
+      "count": 34,
+      "m": 8,
+      "x": 8,
+      "role": "Prepare the vehicle and request the rider once",
+      "notes": {
+        "0794DA": "Set draw offset six.",
+        "0794EA": "Write camera left plus 192.",
+        "0794F3": "Store camera top plus 160 as the arrival target.",
+        "079504": "Select the vehicle descriptor.",
+        "079507": "Publish the vehicle address.",
+        "07950E": "Advance beyond this setup before allocation.",
+        "079512": "Start a 30-visit counter.",
+        "079514": "Attempt rider creation without a retry branch.",
+        "079519": "Publish parent selector zero on either outcome.",
+        "07951B": "Initialize the vehicle script."
+      }
+    },
+    {
+      "at": "07975C",
+      "count": 12,
+      "m": 8,
+      "x": 8,
+      "role": "Allocate a separate rider",
+      "notes": {
+        "07975E": "$02:D8A7 tests zero first words at $0D18 through $1098 in steps of $40. It returns M8 X16 with Z set for a free slot.",
+        "079762": "Exhaustion skips every child write.",
+        "079764": "Activate the new record.",
+        "079769": "Set child ID $61.",
+        "07976C": "Set rider selector zero.",
+        "079772": "Save the parent direct page in child +$3C.",
+        "079775": "SEP #$30 joins M16 X16 success and M8 X16 failure."
+      }
+    },
+    {
+      "at": "80FCF6",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Doppler armor bridge",
+      "notes": {
+        "80FCF6": "Enter the type 3 $63 controller."
+      }
+    },
+    {
+      "at": "05AB30",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Armor mode dispatch",
+      "notes": {
+        "05AB32": "Mode four enters the dismantling phases."
+      }
+    },
+    {
+      "at": "05AEF0",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Armor dismantling dispatch",
+      "notes": {
+        "05AEF2": "Index the five words at $AEF5 with +$3B. Offsets six and eight lead to the final guard and conversion."
+      }
+    },
+    {
+      "at": "05AFC4",
+      "count": 9,
+      "m": 8,
+      "x": 8,
+      "role": "Prepare conversion",
+      "notes": {
+        "05AFC6": "Switch to assembly $77.",
+        "05AFCA": "Select dismantling offset six.",
+        "05AFCC": "Reset the shared progress byte.",
+        "05AFD4": "Initialize selector zero."
+      }
+    },
+    {
+      "at": "05AFD9",
+      "count": 9,
+      "m": 8,
+      "x": 8,
+      "role": "Check for both completion flags",
+      "notes": {
+        "05AFE0": "Until both low bits are set run the waiting helper.",
+        "05AFE4": "Seed 30.",
+        "05AFE8": "Select offset eight.",
+        "05AFEA": "Submit and return before the countdown begins."
+      }
+    },
+    {
+      "at": "05AFEE",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Continue waiting",
+      "notes": {
+        "05AFEE": "Run the progress helper.",
+        "05AFF2": "Submit the armor."
+      }
+    },
+    {
+      "at": "05AFF6",
+      "count": 21,
+      "m": 8,
+      "x": 8,
+      "role": "Convert armor to pilot in the same record",
+      "notes": {
+        "05AFF8": "Keep submitting until the count reaches zero.",
+        "05B002": "Call the shared service with 16-bit indices.",
+        "05B00A": "Issue the transition command.",
+        "05B010": "Rewrite +$0A with $61, with no new allocation.",
+        "05B014": "Clear bit 7 of the encounter flags.",
+        "05B019": "Enter directly as subtype two.",
+        "05B01B": "Clear all three mode and action bytes.",
+        "05B021": "Clear both shared action mirrors.",
+        "05B027": "Submit and return. The next dispatch uses the $61 bridge."
+      }
+    },
+    {
+      "at": "05A2D2",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Choose rider or pilot by subtype",
+      "notes": {
+        "05A2D2": "Load the unscaled byte selector.",
+        "05A2D4": "Only offsets zero and two are established. The indexed jump performs no bounds check."
+      }
+    },
+    {
+      "at": "05A2DB",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Dispatch the rider by mode",
+      "notes": {
+        "05A2DD": "Six program-bank words select the attached and ejected states."
+      }
+    },
+    {
+      "at": "05A2EC",
+      "count": 6,
+      "m": 8,
+      "x": 8,
+      "role": "Process a field response then follow the vehicle",
+      "notes": {
+        "05A2EE": "Negative skips the delay.",
+        "05A2F2": "Nonzero delay goes directly to synchronization.",
+        "05A2F4": "Run the shared field service.",
+        "05A2F8": "Rejoin the attached pass."
+      }
+    },
+    {
+      "at": "05A2FA",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Resume attached mode",
+      "notes": {
+        "05A2FC": "Select mode two.",
+        "05A2FE": "Synchronize immediately."
+      }
+    },
+    {
+      "at": "05A300",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Alternate response entry",
+      "notes": {
+        "05A300": "Run the boss response variant.",
+        "05A304": "Jump to the ordinary synchronization pass."
+      }
+    },
+    {
+      "at": "05A308",
+      "count": 22,
+      "m": 8,
+      "x": 8,
+      "role": "Initialize the attached rider",
+      "notes": {
+        "05A30E": "Contact four.",
+        "05A312": "Set rider assembly $75.",
+        "05A31A": "Select attached mode two.",
+        "05A31E": "Initialize receiver one.",
+        "05A324": "Cache the base flags.",
+        "05A326": "Face the player.",
+        "05A32C": "Invalidate the cached parent selector with $FF.",
+        "05A334": "Complete descriptor $EDBB in the normal data bank $06. Fall through to synchronization."
+      }
+    },
+    {
+      "at": "05A336",
+      "count": 21,
+      "m": 8,
+      "x": 8,
+      "role": "Follow integer coordinates and detect parent defeat",
+      "notes": {
+        "05A338": "Read the 16-bit vehicle address without a fresh ID check.",
+        "05A33D": "Copy X without its fraction.",
+        "05A342": "Copy Y without its fraction.",
+        "05A349": "Strip flag bits 1 and 2.",
+        "05A34D": "After masking, only bit 3 can request the cached OR.",
+        "05A351": "Store rider flags.",
+        "05A358": "Any mode other than exactly four uses script synchronization.",
+        "05A35A": "Switch the rider to mode four.",
+        "05A35C": "Begin ejection at offset zero.",
+        "05A35E": "Increment both global counters.",
+        "05A364": "Clear active weapon records and reset player attack state. This entry preserves $1F45 and returns M8 X8."
+      }
+    },
+    {
+      "at": "05A368",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Enter the ejection script",
+      "notes": {
+        "05A36A": "Select $11 before this pass advances the script.",
+        "05A36E": "Skip the old vehicle selector."
+      }
+    },
+    {
+      "at": "05A370",
+      "count": 6,
+      "m": 8,
+      "x": 16,
+      "role": "Avoid restarting unchanged scripts",
+      "notes": {
+        "05A370": "Read the vehicle's +$36 byte.",
+        "05A377": "A matching cached selector skips initialization.",
+        "05A379": "Save the new selector.",
+        "05A37B": "Initialize only on change."
+      }
+    },
+    {
+      "at": "05A37F",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Submit the rider",
+      "notes": {
+        "05A37F": "Submit the synchronized position.",
+        "05A383": "Advance its current animation."
+      }
+    },
+    {
+      "at": "05A387",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Dispatch six ejection phases",
+      "notes": {
+        "05A389": "+$02 is an even offset into the table."
+      }
+    },
+    {
+      "at": "05A398",
+      "count": 6,
+      "m": 8,
+      "x": 8,
+      "role": "Choose motion away from the player",
+      "notes": {
+        "05A398": "Resolve current facing from integer X.",
+        "05A3A0": "A clear bit selects rightward travel.",
+        "05A3A4": "When facing right, use high velocity byte $FF."
+      }
+    },
+    {
+      "at": "05A3A6",
+      "count": 13,
+      "m": 8,
+      "x": 8,
+      "role": "Launch the rider",
+      "notes": {
+        "05A3A8": "Store horizontal speed high byte and clear its fraction.",
+        "05A3B0": "Set upward speed to six pixels per step.",
+        "05A3B4": "Subtract 64 subpixels from upward speed each motion pass.",
+        "05A3B8": "Select the flight phase.",
+        "05A3BC": "Restart selector $11.",
+        "05A3C0": "Submit and advance without integrating on launch."
+      }
+    },
+    {
+      "at": "05A3C3",
+      "count": 10,
+      "m": 8,
+      "x": 8,
+      "role": "Resolve the airborne rider",
+      "notes": {
+        "05A3C3": "Apply acceleration and integrate 16.8 position.",
+        "05A3C7": "Resolve terrain.",
+        "05A3CF": "Bit 2 clear keeps flying.",
+        "05A3D3": "Select landing phase four.",
+        "05A3D7": "Initialize selector $12.",
+        "05A3DB": "Submit and advance."
+      }
+    },
+    {
+      "at": "05A3DE",
+      "count": 5,
+      "m": 8,
+      "x": 8,
+      "role": "Wait for landing completion",
+      "notes": {
+        "05A3E0": "Keep advancing until marker bit 7.",
+        "05A3E4": "Select phase six.",
+        "05A3E6": "Submit without advancing again."
+      }
+    },
+    {
+      "at": "05A3EA",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Common moving rider return",
+      "notes": {
+        "05A3EA": "Submit the current record.",
+        "05A3EE": "Advance its animation."
+      }
+    },
+    {
+      "at": "05A3F2",
+      "count": 22,
+      "m": 8,
+      "x": 8,
+      "role": "Switch the rider resource state",
+      "notes": {
+        "05A3F7": "Save $F228 in the local transfer field.",
+        "05A3FF": "Select interim assembly $76.",
+        "05A405": "Clear the low three flag bits.",
+        "05A409": "Enter delay offset eight.",
+        "05A40D": "Initialize selector zero.",
+        "05A411": "Submit once.",
+        "05A415": "Advance before updating the transfer state.",
+        "05A419": "Process the new frame.",
+        "05A41F": "Write resource byte $30.",
+        "05A423": "Wait 60 visits."
+      }
+    },
+    {
+      "at": "05A426",
+      "count": 8,
+      "m": 8,
+      "x": 8,
+      "role": "Schedule the pilot transfer",
+      "notes": {
+        "05A428": "Continue drawing during countdown.",
+        "05A42C": "Enter phase ten.",
+        "05A430": "Request program seven.",
+        "05A433": "Schedule the transfer task.",
+        "05A437": "Submit while waiting."
+      }
+    },
+    {
+      "at": "05A43B",
+      "count": 8,
+      "m": 8,
+      "x": 8,
+      "role": "Change subtype after transfer",
+      "notes": {
+        "05A43E": "Wait on the task byte.",
+        "05A440": "Reset mode and action bytes.",
+        "05A448": "Keep the same $61 ID but switch to subtype two.",
+        "05A44A": "Return via submission, not direct pilot dispatch."
+      }
+    },
+    {
+      "at": "05A44C",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Pilot mode dispatch",
+      "notes": {
+        "05A44E": "Index six pointers with +$01."
+      }
+    },
+    {
+      "at": "05A45D",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "Delay the common field response",
+      "notes": {
+        "05A45F": "A negative status bypasses the decrement.",
+        "05A463": "Continue in the field service."
+      }
+    },
+    {
+      "at": "05A467",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Restore battle mode",
+      "notes": {
+        "05A469": "Set mode two.",
+        "05A46B": "Fall back into the battle handler."
+      }
+    },
+    {
+      "at": "05A46D",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Apply another response",
+      "notes": {
+        "05A46D": "Enter the boss response helper.",
+        "05A471": "Proceed with battle."
+      }
+    },
+    {
+      "at": "05A474",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Pilot setup",
+      "notes": {
+        "05A476": "Offset zero sets up the record. Two fills HP."
+      }
+    },
+    {
+      "at": "05A47D",
+      "count": 6,
+      "m": 8,
+      "x": 8,
+      "role": "Guard stage nine setup",
+      "notes": {
+        "05A482": "Other stages skip this guard and cleanup.",
+        "05A484": "Wait for the task byte to clear."
+      }
+    },
+    {
+      "at": "05A48A",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Clean up vehicle state",
+      "notes": {
+        "05A48A": "Invoke the stage-specific service.",
+        "05A48E": "Clear the encounter counter.",
+        "05A491": "Clear the second counter."
+      }
+    },
+    {
+      "at": "05A494",
+      "count": 31,
+      "m": 8,
+      "x": 8,
+      "role": "Initialize the pilot",
+      "notes": {
+        "05A494": "Read ID record at $06:E28E plus 5 * (ID - 1). $06:E46E supplies assembly $77, byte $74, contact four, HP 32 and receiver $1C.",
+        "05A49A": "Save the normal receiver.",
+        "05A49F": "Reset the pursuit condition.",
+        "05A4A7": "Set setup phase two.",
+        "05A4B7": "Face the player.",
+        "05A4C0": "Install $EDBB in the normal data bank.",
+        "05A4C5": "Install the transfer word $F1D7.",
+        "05A4C8": "Publish this record's address.",
+        "05A4CD": "Start at zero HP.",
+        "05A4D1": "Set the divider to two.",
+        "05A4D7": "Initialize selector zero.",
+        "05A4DB": "Finish via the common draw path."
+      }
+    },
+    {
+      "at": "05A4DD",
+      "count": 14,
+      "m": 8,
+      "x": 8,
+      "role": "Advance HP on alternate visits",
+      "notes": {
+        "05A4DF": "Draw until the divider reaches zero.",
+        "05A4EB": "Compare the low seven bits with 32 before incrementing. This recognizes full HP on visit 66.",
+        "05A4F0": "Store the increment with bit 7 set.",
+        "05A4F4": "Send the control command.",
+        "05A4F8": "Draw the incremented value."
+      }
+    },
+    {
+      "at": "05A4FA",
+      "count": 8,
+      "m": 8,
+      "x": 8,
+      "role": "Finish the fill and submit",
+      "notes": {
+        "05A4FC": "Enter mode two with zero action and phase.",
+        "05A502": "Release player lock.",
+        "05A506": "Submit the pilot.",
+        "05A50A": "Advance its script.",
+        "05A50E": "Continue to the transfer service."
+      }
+    },
+    {
+      "at": "05A512",
+      "count": 8,
+      "m": 8,
+      "x": 8,
+      "role": "Run the stage nine actions",
+      "notes": {
+        "05A512": "Check player HP.",
+        "05A516": "Tick the flash and restore receiver from $1F57 on expiration.",
+        "05A51F": "Other stages take the longer table.",
+        "05A523": "Three entries use even action offsets.",
+        "05A526": "Both tables converge before the weapon scan."
+      }
+    },
+    {
+      "at": "05A528",
+      "count": 9,
+      "m": 8,
+      "x": 8,
+      "role": "Run the longer table and test damage",
+      "notes": {
+        "05A52A": "Five actions are available.",
+        "05A52D": "Scan weapons after the action handler.",
+        "05A531": "Negative selects defeat.",
+        "05A533": "Positive selects flash.",
+        "05A537": "Zero HP also enters defeat.",
+        "05A539": "Resolve contact on the ordinary path.",
+        "05A53D": "Continue to the state mirrors."
+      }
+    },
+    {
+      "at": "05A53F",
+      "count": 9,
+      "m": 8,
+      "x": 8,
+      "role": "Start hit feedback",
+      "notes": {
+        "05A541": "Send the hit command.",
+        "05A547": "Start a 60-visit interval.",
+        "05A54B": "Use receiver one.",
+        "05A54F": "Clear flag bits 1 to 3.",
+        "05A551": "Skip the contact call."
+      }
+    },
+    {
+      "at": "05A553",
+      "count": 13,
+      "m": 8,
+      "x": 8,
+      "role": "Classify the finishing hit",
+      "notes": {
+        "05A553": "Compare $1F2F against $0A, $13, $0B, $14 and $1C.",
+        "05A56A": "Other values clear the former parent low byte.",
+        "05A56C": "Bypass the increment."
+      }
+    },
+    {
+      "at": "05A56E",
+      "count": 24,
+      "m": 8,
+      "x": 8,
+      "role": "Enter defeat or submit the live pilot",
+      "notes": {
+        "05A56E": "For a listed hit increment the existing byte, without assigning one.",
+        "05A572": "Set mode four and reset actions, exit phase and motion.",
+        "05A588": "Issue the transition command.",
+        "05A58C": "Lock the player.",
+        "05A592": "Mirror mode, action and phase at $1F54..56.",
+        "05A59F": "Submit.",
+        "05A5A3": "Advance.",
+        "05A5A7": "Update the transfer."
+      }
+    },
+    {
+      "at": "05A5BB",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Jump attack dispatch",
+      "notes": {
+        "05A5BD": "Five phases use even offsets."
+      }
+    },
+    {
+      "at": "05A5CA",
+      "count": 8,
+      "m": 8,
+      "x": 8,
+      "role": "Prepare the jump",
+      "notes": {
+        "05A5CA": "Turn to face the player.",
+        "05A5D0": "Select phase two.",
+        "05A5D6": "A clear facing bit chooses left.",
+        "05A5DA": "Preserve positive speed."
+      }
+    },
+    {
+      "at": "05A5DC",
+      "count": 12,
+      "m": 8,
+      "x": 8,
+      "role": "Set jump velocity",
+      "notes": {
+        "05A5DE": "Horizontal high byte is plus or minus three.",
+        "05A5E6": "Upward speed seven.",
+        "05A5EA": "Use $40 subpixels of gravity.",
+        "05A5EC": "Reset the shot latch.",
+        "05A5F0": "Start selector two."
+      }
+    },
+    {
+      "at": "05A5F5",
+      "count": 9,
+      "m": 8,
+      "x": 8,
+      "role": "Hold until launch",
+      "notes": {
+        "05A5F7": "Wait on marker bit 7.",
+        "05A5FB": "Mark airborne.",
+        "05A5FF": "Select phase four.",
+        "05A603": "Begin selector three."
+      }
+    },
+    {
+      "at": "05A608",
+      "count": 17,
+      "m": 8,
+      "x": 8,
+      "role": "Fire during the jump",
+      "notes": {
+        "05A608": "Integrate.",
+        "05A60C": "Resolve terrain.",
+        "05A614": "Side contact clears horizontal velocity.",
+        "05A61C": "Wait for marker bit 7.",
+        "05A620": "Advance to phase six before allocation.",
+        "05A622": "Attempt one subtype two projectile.",
+        "05A627": "Start selector four.",
+        "05A62D": "Issue the attack command."
+      }
+    },
+    {
+      "at": "05A632",
+      "count": 15,
+      "m": 8,
+      "x": 8,
+      "role": "Descend after firing",
+      "notes": {
+        "05A632": "Integrate.",
+        "05A636": "Resolve terrain.",
+        "05A63E": "Skip the velocity clear if side bits are absent.",
+        "05A646": "Wait for floor bit 2.",
+        "05A64A": "Select phase eight and clear airborne.",
+        "05A650": "Start landing selector eight."
+      }
+    },
+    {
+      "at": "05A655",
+      "count": 11,
+      "m": 8,
+      "x": 8,
+      "role": "Choose after landing",
+      "notes": {
+        "05A657": "Wait for the terminal marker.",
+        "05A65E": "Stage nine skips the random choice.",
+        "05A660": "Sample the generator.",
+        "05A666": "A clear low bit chooses the burst.",
+        "05A66A": "Stage the snare at offset six.",
+        "05A66C": "Join the delay."
+      }
+    },
+    {
+      "at": "05A66E",
+      "count": 10,
+      "m": 8,
+      "x": 8,
+      "role": "Rest after the jump",
+      "notes": {
+        "05A670": "Stage the burst at offset two.",
+        "05A674": "Set action four.",
+        "05A678": "Wait 30 visits.",
+        "05A67A": "Turn to the player.",
+        "05A680": "Resume selector zero."
+      }
+    },
+    {
+      "at": "05A685",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Burst dispatch",
+      "notes": {
+        "05A687": "The snare shares the climb and fall phases."
+      }
+    },
+    {
+      "at": "05A696",
+      "count": 8,
+      "m": 8,
+      "x": 8,
+      "role": "Arm the burst",
+      "notes": {
+        "05A698": "Select phase six.",
+        "05A69C": "Start the signed counter at five.",
+        "05A6A2": "Initialize selector seven."
+      }
+    },
+    {
+      "at": "05A6A7",
+      "count": 26,
+      "m": 8,
+      "x": 8,
+      "role": "Emit up to six burst projectiles",
+      "notes": {
+        "05A6A9": "A set latch blocks repeated launches.",
+        "05A6AF": "Require marker bit 6.",
+        "05A6B1": "Latch before allocating.",
+        "05A6B3": "Attempt a subtype four projectile.",
+        "05A6B6": "Request the companion effect.",
+        "05A6BB": "Send a control command.",
+        "05A6C1": "Require marker bit 7 for a new cycle.",
+        "05A6C5": "Restart selector seven and clear the latch.",
+        "05A6CD": "Continue for nonnegative results. Five reaches $FF on the sixth decrement.",
+        "05A6D1": "Switch to phase eight.",
+        "05A6DD": "Start the fall script."
+      }
+    },
+    {
+      "at": "05A6E2",
+      "count": 11,
+      "m": 8,
+      "x": 8,
+      "role": "Common fall",
+      "notes": {
+        "05A6E2": "Integrate.",
+        "05A6E6": "Resolve terrain.",
+        "05A6EE": "Wait for floor contact.",
+        "05A6F2": "Advance to phase ten.",
+        "05A6F4": "Clear airborne.",
+        "05A6F8": "Begin landing."
+      }
+    },
+    {
+      "at": "05A6FD",
+      "count": 12,
+      "m": 8,
+      "x": 8,
+      "role": "Decide whether to pursue",
+      "notes": {
+        "05A6FF": "Hold until terminal marker.",
+        "05A701": "Face the player.",
+        "05A70A": "Stage nine bypasses pursuit.",
+        "05A70C": "Read the pursuit trigger.",
+        "05A710": "Zero chooses another jump after resting.",
+        "05A714": "Otherwise select action eight.",
+        "05A718": "Join script setup."
+      }
+    },
+    {
+      "at": "05A71A",
+      "count": 9,
+      "m": 8,
+      "x": 8,
+      "role": "Rest before jumping",
+      "notes": {
+        "05A71A": "Queue action zero.",
+        "05A720": "Select rest.",
+        "05A724": "Set a 30-visit delay.",
+        "05A728": "Start selector zero."
+      }
+    },
+    {
+      "at": "05A72D",
+      "count": 6,
+      "m": 8,
+      "x": 8,
+      "role": "Consume the delay",
+      "notes": {
+        "05A72F": "Hold until zero.",
+        "05A733": "Copy the queued action and clear phase."
+      }
+    },
+    {
+      "at": "05A738",
+      "count": 7,
+      "m": 8,
+      "x": 8,
+      "role": "Start climbing",
+      "notes": {
+        "05A738": "Resolve facing.",
+        "05A73E": "Enter phase two.",
+        "05A742": "Mark airborne.",
+        "05A746": "Start selector five and immediately test it."
+      }
+    },
+    {
+      "at": "05A74A",
+      "count": 13,
+      "m": 8,
+      "x": 8,
+      "role": "Rise two low-byte steps",
+      "notes": {
+        "05A74C": "Wait for marker bit 7.",
+        "05A74E": "Both decrements operate on the low Y byte, without borrowing from +$09.",
+        "05A75A": "Compare the camera threshold and actor Y as words.",
+        "05A75E": "Hold while camera top plus 64 is below Y.",
+        "05A760": "Advance phase by two."
+      }
+    },
+    {
+      "at": "05A765",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Snare dispatch",
+      "notes": {
+        "05A767": "Offsets four and six differ from the burst."
+      }
+    },
+    {
+      "at": "05A776",
+      "count": 6,
+      "m": 8,
+      "x": 8,
+      "role": "Begin the snare",
+      "notes": {
+        "05A778": "Select phase six.",
+        "05A77A": "Clear the latch.",
+        "05A77E": "Initialize selector six."
+      }
+    },
+    {
+      "at": "05A783",
+      "count": 20,
+      "m": 8,
+      "x": 8,
+      "role": "Attempt one snare",
+      "notes": {
+        "05A785": "Skip if already attempted.",
+        "05A78B": "Require marker bit 6.",
+        "05A78D": "Latch before requesting a slot.",
+        "05A78F": "Launch subtype six.",
+        "05A794": "Send the control command.",
+        "05A79A": "Wait on marker bit 7.",
+        "05A79E": "Switch to fall and clear velocities.",
+        "05A7AA": "Initialize selector two."
+      }
+    },
+    {
+      "at": "05A7AF",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Pursuit dispatch",
+      "notes": {
+        "05A7B1": "Four phases cover rush and capture."
+      }
+    },
+    {
+      "at": "05A7BC",
+      "count": 6,
+      "m": 8,
+      "x": 8,
+      "role": "Choose pursuit direction",
+      "notes": {
+        "05A7BC": "Face the player.",
+        "05A7C8": "Keep positive speed for rightward travel."
+      }
+    },
+    {
+      "at": "05A7CA",
+      "count": 8,
+      "m": 8,
+      "x": 8,
+      "role": "Begin pursuit",
+      "notes": {
+        "05A7CC": "Horizontal speed is plus or minus four.",
+        "05A7D2": "Enter phase two.",
+        "05A7D6": "Initialize selector nine."
+      }
+    },
+    {
+      "at": "05A7DB",
+      "count": 19,
+      "m": 8,
+      "x": 8,
+      "role": "Rush and test capture",
+      "notes": {
+        "05A7DB": "Request a trail every fourth clock tick.",
+        "05A7DE": "Move only X.",
+        "05A7E2": "Resolve terrain.",
+        "05A7EA": "A wall selects rest.",
+        "05A7EE": "Test integer player X minus pilot X in [-32,32).",
+        "05A7F2": "Carry rejects.",
+        "05A7F6": "Test integer Y delta in [-24,24).",
+        "05A7FA": "Carry rejects.",
+        "05A7FF": "Also require $0A62 zero.",
+        "05A803": "Enter phase four.",
+        "05A807": "Start selector ten."
+      }
+    },
+    {
+      "at": "05A80C",
+      "count": 9,
+      "m": 8,
+      "x": 8,
+      "role": "Stop at an obstacle",
+      "notes": {
+        "05A80C": "Queue jump.",
+        "05A812": "Enter rest.",
+        "05A816": "Wait 30 visits.",
+        "05A81A": "Start selector zero."
+      }
+    },
+    {
+      "at": "05A81F",
+      "count": 14,
+      "m": 8,
+      "x": 8,
+      "role": "Begin the hold",
+      "notes": {
+        "05A821": "Wait for the terminal marker.",
+        "05A828": "Skip the preliminary unlock unless player state is $1E.",
+        "05A82A": "Release the player.",
+        "05A82E": "Set player position.",
+        "05A831": "Capture the player.",
+        "05A835": "Apply the first hit.",
+        "05A83B": "Enter phase six.",
+        "05A83F": "Hold for 60 visits."
+      }
+    },
+    {
+      "at": "05A842",
+      "count": 10,
+      "m": 8,
+      "x": 8,
+      "role": "Maintain the hold",
+      "notes": {
+        "05A844": "Zero skips to script completion.",
+        "05A846": "Reposition the player before decrement.",
+        "05A84B": "Return until the count reaches zero.",
+        "05A84D": "Apply a second hit.",
+        "05A851": "Release the player.",
+        "05A857": "Start selector eleven."
+      }
+    },
+    {
+      "at": "05A85C",
+      "count": 11,
+      "m": 8,
+      "x": 8,
+      "role": "Recover from capture",
+      "notes": {
+        "05A85C": "Wait for marker bit 7 and rest for 30 visits.",
+        "05A86E": "Resume selector zero."
+      }
+    },
+    {
+      "at": "05A873",
+      "count": 6,
+      "m": 8,
+      "x": 8,
+      "role": "Choose capture offset",
+      "notes": {
+        "05A879": "Choose left if facing bit is clear.",
+        "05A87E": "Keep positive 18."
+      }
+    },
+    {
+      "at": "05A880",
+      "count": 10,
+      "m": 16,
+      "x": 8,
+      "role": "Anchor the player",
+      "notes": {
+        "05A886": "Write player X at pilot X plus or minus 18.",
+        "05A88F": "Write player Y at pilot Y minus 24."
+      }
+    },
+    {
+      "at": "05A895",
+      "count": 7,
+      "m": 8,
+      "x": 8,
+      "role": "Special stage nine defeat",
+      "notes": {
+        "05A897": "Nonzero discriminator selects the alternate exit.",
+        "05A89E": "Other stages also use the alternate exit.",
+        "05A8A2": "Index the first exit table by +$3A."
+      }
+    },
+    {
+      "at": "05A8A5",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Alternate defeat",
+      "notes": {
+        "05A8A7": "The second exit table also has seven words."
+      }
+    },
+    {
+      "at": "05AA77",
+      "count": 7,
+      "m": 8,
+      "x": 8,
+      "role": "Jump projectile",
+      "notes": {
+        "05AA79": "Search eight $40-byte slots from $1318 to $14D8.",
+        "05AA7D": "Failure branches to width restoration.",
+        "05AA7F": "Fill the common child fields.",
+        "05AA84": "Choose subtype two.",
+        "05AA87": "Join the common return."
+      }
+    },
+    {
+      "at": "05AA89",
+      "count": 7,
+      "m": 8,
+      "x": 8,
+      "role": "Burst projectile",
+      "notes": {
+        "05AA8B": "Try the same allocator.",
+        "05AA8F": "Exhaustion skips all writes.",
+        "05AA91": "Fill common fields.",
+        "05AA96": "Choose subtype four.",
+        "05AA99": "Join the common return."
+      }
+    },
+    {
+      "at": "05AA9B",
+      "count": 8,
+      "m": 8,
+      "x": 8,
+      "role": "Snare projectile",
+      "notes": {
+        "05AA9D": "Try the same allocator.",
+        "05AAA1": "Skip on failure.",
+        "05AAA3": "Fill common fields.",
+        "05AAA8": "Choose subtype six.",
+        "05AAAB": "Restore byte widths for all three paths."
+      }
+    },
+    {
+      "at": "05AAAE",
+      "count": 17,
+      "m": 8,
+      "x": 16,
+      "role": "Create the projectile link",
+      "notes": {
+        "05AAB0": "Activate the free slot.",
+        "05AAB5": "Set ID $2B in the projectile pool.",
+        "05AABB": "Derive assembly from the pilot.",
+        "05AAC5": "Combine flags.",
+        "05AACB": "Store the pilot's direct page as the back link."
+      }
+    },
+    {
+      "at": "80DCB9",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "Projectile dispatch",
+      "notes": {
+        "80DCBD": "The doubled ID selects a word in $80:F8D8."
+      }
+    },
+    {
+      "at": "80FA10",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Projectile bridge",
+      "notes": {
+        "80FA10": "Enter the projectile controller."
+      }
+    },
+    {
+      "at": "39AE36",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Projectile subtype dispatch",
+      "notes": {
+        "39AE38": "Offsets two, four and six address distinct handlers."
+      }
+    }
+  ],
+  "fields": [
+    {
+      "base": "Actor D = $0D18 + $40*n, n = 0..14",
+      "offset": "+$01",
+      "size": 1,
+      "refs": [
+        "05A2DB",
+        "05A44C",
+        "05A4FC",
+        "05A572"
+      ],
+      "meaning": "Mode byte is an even offset. Both subtypes use zero for setup, two for live behavior and four for transition."
+    },
+    {
+      "base": "Actor D = $0D18 + $40*n, n = 0..14",
+      "offset": "+$02",
+      "size": 1,
+      "refs": [
+        "05A387",
+        "05A474",
+        "05A4A7",
+        "05A674",
+        "05A733"
+      ],
+      "meaning": "Rider ejection phase, then pilot setup phase or live action. Equals four while resting."
+    },
+    {
+      "base": "Actor D = $0D18 + $40*n, n = 0..14",
+      "offset": "+$03",
+      "size": 1,
+      "refs": [
+        "05A5BB",
+        "05A685",
+        "05A765",
+        "05A7AF"
+      ],
+      "meaning": "Live action phase in byte offsets."
+    },
+    {
+      "base": "Actor D = $0D18 + $40*n, n = 0..14",
+      "offset": "+$05",
+      "size": 2,
+      "refs": [
+        "05A33D",
+        "05A884"
+      ],
+      "meaning": "Integer X. The attached rider leaves the preceding fractional byte unchanged."
+    },
+    {
+      "base": "Actor D = $0D18 + $40*n, n = 0..14",
+      "offset": "+$08",
+      "size": 2,
+      "refs": [
+        "05A342",
+        "05A74E",
+        "05A75A"
+      ],
+      "meaning": "Integer Y. Climbing changes the low byte only before testing the whole word."
+    },
+    {
+      "base": "Actor D = $0D18 + $40*n, n = 0..14",
+      "offset": "+$0A",
+      "size": 1,
+      "refs": [
+        "079769",
+        "05B010",
+        "80DD20"
+      ],
+      "meaning": "Actor ID. A newly allocated child or an existing armor record becomes $61."
+    },
+    {
+      "base": "Actor D = $0D18 + $40*n, n = 0..14",
+      "offset": "+$0B",
+      "size": 1,
+      "refs": [
+        "07976C",
+        "05A2D2",
+        "05A448",
+        "05B019"
+      ],
+      "meaning": "Zero selects the rider, two the pilot."
+    },
+    {
+      "base": "Actor D = $0D18 + $40*n, n = 0..14",
+      "offset": "+$11",
+      "size": 1,
+      "refs": [
+        "05A351",
+        "05A405",
+        "05A54F"
+      ],
+      "meaning": "Orientation and display flags. While attached, the parent supplies the masked value."
+    },
+    {
+      "base": "Actor D = $0D18 + $40*n, n = 0..14",
+      "offset": "+$12",
+      "size": 1,
+      "refs": [
+        "05A4AB"
+      ],
+      "meaning": "Draw offset set to six."
+    },
+    {
+      "base": "Actor D = $0D18 + $40*n, n = 0..14",
+      "offset": "+$20",
+      "size": 2,
+      "refs": [
+        "05A334",
+        "05A4C0"
+      ],
+      "meaning": "Descriptor word $EDBB."
+    },
+    {
+      "base": "Actor D = $0D18 + $40*n, n = 0..14",
+      "offset": "+$27",
+      "size": 1,
+      "refs": [
+        "05A4CD",
+        "05A4F0"
+      ],
+      "meaning": "Pilot HP and high flag. The fill compares only the low seven bits."
+    },
+    {
+      "base": "Actor D = $0D18 + $40*n, n = 0..14",
+      "offset": "+$28",
+      "size": 1,
+      "refs": [
+        "05A31E",
+        "05A54B"
+      ],
+      "meaning": "Receiver selector. The hit path temporarily selects one."
+    },
+    {
+      "base": "Actor D = $0D18 + $40*n, n = 0..14",
+      "offset": "+$2F",
+      "size": 1,
+      "refs": [
+        "05A5FB",
+        "05A64C",
+        "05A742",
+        "05A6F4"
+      ],
+      "meaning": "Airborne marker for jump and climb."
+    },
+    {
+      "base": "Actor D = $0D18 + $40*n, n = 0..14",
+      "offset": "+$31",
+      "size": 2,
+      "refs": [
+        "05A3F7",
+        "05A4C5"
+      ],
+      "meaning": "Transfer pointer, $F228 during ejection and $F1D7 in pilot setup."
+    },
+    {
+      "base": "Actor D = $0D18 + $40*n, n = 0..14",
+      "offset": "+$34",
+      "size": 1,
+      "refs": [
+        "05A32C",
+        "05A379"
+      ],
+      "meaning": "Cached parent script selector. Initialized to $FF to force first synchronization."
+    },
+    {
+      "base": "Actor D = $0D18 + $40*n, n = 0..14",
+      "offset": "+$36",
+      "size": 1,
+      "refs": [
+        "079519",
+        "05A370",
+        "05A66A",
+        "05A670"
+      ],
+      "meaning": "Selector on the vehicle. On the pilot it queues the next action."
+    },
+    {
+      "base": "Actor D = $0D18 + $40*n, n = 0..14",
+      "offset": "+$37",
+      "size": 1,
+      "refs": [
+        "05A4D3",
+        "05A547"
+      ],
+      "meaning": "Hit flash countdown set to 60."
+    },
+    {
+      "base": "Actor D = $0D18 + $40*n, n = 0..14",
+      "offset": "+$38",
+      "size": 1,
+      "refs": [
+        "05A324",
+        "05A4B5"
+      ],
+      "meaning": "Cached base flags."
+    },
+    {
+      "base": "Actor D = $0D18 + $40*n, n = 0..14",
+      "offset": "+$39",
+      "size": 1,
+      "refs": [
+        "05AFE4",
+        "05A4D1",
+        "05A678",
+        "05A83F"
+      ],
+      "meaning": "Reused timer for armor handoff, HP divider, rest or player hold."
+    },
+    {
+      "base": "Actor D = $0D18 + $40*n, n = 0..14",
+      "offset": "+$3A",
+      "size": 1,
+      "refs": [
+        "05A69C",
+        "05A6CB",
+        "05A8A5"
+      ],
+      "meaning": "Signed burst counter during action two and exit phase in mode four."
+    },
+    {
+      "base": "Actor D = $0D18 + $40*n, n = 0..14",
+      "offset": "+$3B",
+      "size": 1,
+      "refs": [
+        "05AEF0",
+        "05A5EC",
+        "05A6B1",
+        "05A78D"
+      ],
+      "meaning": "Armor phase, later a one-shot latch reset for each attack cycle."
+    },
+    {
+      "base": "Actor D = $0D18 + $40*n, n = 0..14",
+      "offset": "+$3C",
+      "size": 2,
+      "refs": [
+        "079772",
+        "05A338",
+        "05A56A",
+        "05A56E"
+      ],
+      "meaning": "Parent address stored by the vehicle. Pilot defeat repurposes only the low byte."
+    },
+    {
+      "base": "Projectile child X = $1318 + $40*n, n = 0..7",
+      "offset": "+$0A",
+      "size": 1,
+      "refs": [
+        "05AAB5"
+      ],
+      "meaning": "Local ID $2B for the projectile pass."
+    },
+    {
+      "base": "Projectile child X = $1318 + $40*n, n = 0..7",
+      "offset": "+$0B",
+      "size": 1,
+      "refs": [
+        "05AA84",
+        "05AA96",
+        "05AAA8"
+      ],
+      "meaning": "Launch subtype, two, four or six."
+    },
+    {
+      "base": "Projectile child X = $1318 + $40*n, n = 0..7",
+      "offset": "+$3C",
+      "size": 2,
+      "refs": [
+        "05AACB"
+      ],
+      "meaning": "Pilot direct page saved in the child."
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "+$09DD",
+      "size": 2,
+      "refs": [
+        "05A886"
+      ],
+      "meaning": "Integer player X during capture."
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "+$09E0",
+      "size": 2,
+      "refs": [
+        "05A88F"
+      ],
+      "meaning": "Integer player Y during capture."
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "+$1F1F",
+      "size": 2,
+      "refs": [
+        "05A4C8"
+      ],
+      "meaning": "Published pilot record address."
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "+$1F54",
+      "size": 3,
+      "refs": [
+        "05A592",
+        "05A597",
+        "05A59C"
+      ],
+      "meaning": "Adjacent mode, action and phase mirrors."
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "+$1F57",
+      "size": 1,
+      "refs": [
+        "05AFCC",
+        "05A49A"
+      ],
+      "meaning": "Shared armor progress, later the saved pilot receiver."
+    },
+    {
+      "base": "Long WRAM bank $7F",
+      "offset": "+$CD91",
+      "size": 1,
+      "refs": [
+        "05A49F",
+        "05A70C"
+      ],
+      "meaning": "Pursuit trigger reset on pilot entry."
+    }
+  ],
+  "pointers": [
+    {
+      "at": "80FAF1",
+      "target": "80FCEC",
+      "use": "80DD24",
+      "bank": "80",
+      "width": 2,
+      "meaning": "Byte offset $C2. Shared rider and pilot bridge."
+    },
+    {
+      "at": "80FAC1",
+      "target": "80FC74",
+      "use": "80DD24",
+      "bank": "80",
+      "width": 2,
+      "meaning": "Byte offset $92. Fortress vehicle bridge."
+    },
+    {
+      "at": "80FAF5",
+      "target": "80FCF6",
+      "use": "80DD24",
+      "bank": "80",
+      "width": 2,
+      "meaning": "Byte offset $C6. Doppler armor bridge."
+    },
+    {
+      "at": "079479",
+      "target": "0794A7",
+      "use": "079476",
+      "bank": "07",
+      "width": 2,
+      "meaning": "Byte offset $00. Vehicle setup dispatch."
+    },
+    {
+      "at": "0794AC",
+      "target": "0794B2",
+      "use": "0794A9",
+      "bank": "07",
+      "width": 2,
+      "meaning": "Byte offset $00. Enter vehicle setup."
+    },
+    {
+      "at": "0794AE",
+      "target": "0794CC",
+      "use": "0794A9",
+      "bank": "07",
+      "width": 2,
+      "meaning": "Byte offset $02. Vehicle load guard."
+    },
+    {
+      "at": "0794B0",
+      "target": "07951F",
+      "use": "0794A9",
+      "bank": "07",
+      "width": 2,
+      "meaning": "Byte offset $04. External continuation in program bank $07."
+    },
+    {
+      "at": "05AB39",
+      "target": "05AEF0",
+      "use": "05AB32",
+      "bank": "05",
+      "width": 2,
+      "meaning": "Byte offset $04. Armor dismantling dispatch."
+    },
+    {
+      "at": "05AEF5",
+      "target": "05AEFF",
+      "use": "05AEF2",
+      "bank": "05",
+      "width": 2,
+      "meaning": "Byte offset $00. External continuation in program bank $05."
+    },
+    {
+      "at": "05AEF7",
+      "target": "05AF56",
+      "use": "05AEF2",
+      "bank": "05",
+      "width": 2,
+      "meaning": "Byte offset $02. External continuation in program bank $05."
+    },
+    {
+      "at": "05AEF9",
+      "target": "05AF87",
+      "use": "05AEF2",
+      "bank": "05",
+      "width": 2,
+      "meaning": "Byte offset $04. External continuation in program bank $05."
+    },
+    {
+      "at": "05AEFB",
+      "target": "05AFD9",
+      "use": "05AEF2",
+      "bank": "05",
+      "width": 2,
+      "meaning": "Byte offset $06. Check for both completion flags."
+    },
+    {
+      "at": "05AEFD",
+      "target": "05AFF6",
+      "use": "05AEF2",
+      "bank": "05",
+      "width": 2,
+      "meaning": "Byte offset $08. Convert armor to pilot in the same record."
+    },
+    {
+      "at": "05A2D7",
+      "target": "05A2DB",
+      "use": "05A2D4",
+      "bank": "05",
+      "width": 2,
+      "meaning": "Byte offset $00. Dispatch the rider by mode."
+    },
+    {
+      "at": "05A2D9",
+      "target": "05A44C",
+      "use": "05A2D4",
+      "bank": "05",
+      "width": 2,
+      "meaning": "Byte offset $02. Pilot mode dispatch."
+    },
+    {
+      "at": "05A2E0",
+      "target": "05A308",
+      "use": "05A2DD",
+      "bank": "05",
+      "width": 2,
+      "meaning": "Byte offset $00. Initialize the attached rider."
+    },
+    {
+      "at": "05A2E2",
+      "target": "05A336",
+      "use": "05A2DD",
+      "bank": "05",
+      "width": 2,
+      "meaning": "Byte offset $02. Follow integer coordinates and detect parent defeat."
+    },
+    {
+      "at": "05A2E4",
+      "target": "05A387",
+      "use": "05A2DD",
+      "bank": "05",
+      "width": 2,
+      "meaning": "Byte offset $04. Dispatch six ejection phases."
+    },
+    {
+      "at": "05A2E6",
+      "target": "05A2EC",
+      "use": "05A2DD",
+      "bank": "05",
+      "width": 2,
+      "meaning": "Byte offset $06. Process a field response then follow the vehicle."
+    },
+    {
+      "at": "05A2E8",
+      "target": "05A2FA",
+      "use": "05A2DD",
+      "bank": "05",
+      "width": 2,
+      "meaning": "Byte offset $08. Resume attached mode."
+    },
+    {
+      "at": "05A2EA",
+      "target": "05A300",
+      "use": "05A2DD",
+      "bank": "05",
+      "width": 2,
+      "meaning": "Byte offset $0A. Alternate response entry."
+    },
+    {
+      "at": "05A38C",
+      "target": "05A398",
+      "use": "05A389",
+      "bank": "05",
+      "width": 2,
+      "meaning": "Byte offset $00. Choose motion away from the player."
+    },
+    {
+      "at": "05A38E",
+      "target": "05A3C3",
+      "use": "05A389",
+      "bank": "05",
+      "width": 2,
+      "meaning": "Byte offset $02. Resolve the airborne rider."
+    },
+    {
+      "at": "05A390",
+      "target": "05A3DE",
+      "use": "05A389",
+      "bank": "05",
+      "width": 2,
+      "meaning": "Byte offset $04. Wait for landing completion."
+    },
+    {
+      "at": "05A392",
+      "target": "05A3F2",
+      "use": "05A389",
+      "bank": "05",
+      "width": 2,
+      "meaning": "Byte offset $06. Switch the rider resource state."
+    },
+    {
+      "at": "05A394",
+      "target": "05A426",
+      "use": "05A389",
+      "bank": "05",
+      "width": 2,
+      "meaning": "Byte offset $08. Schedule the pilot transfer."
+    },
+    {
+      "at": "05A396",
+      "target": "05A43B",
+      "use": "05A389",
+      "bank": "05",
+      "width": 2,
+      "meaning": "Byte offset $0A. Change subtype after transfer."
+    },
+    {
+      "at": "05A451",
+      "target": "05A474",
+      "use": "05A44E",
+      "bank": "05",
+      "width": 2,
+      "meaning": "Byte offset $00. Pilot setup."
+    },
+    {
+      "at": "05A453",
+      "target": "05A512",
+      "use": "05A44E",
+      "bank": "05",
+      "width": 2,
+      "meaning": "Byte offset $02. Run the stage nine actions."
+    },
+    {
+      "at": "05A455",
+      "target": "05A895",
+      "use": "05A44E",
+      "bank": "05",
+      "width": 2,
+      "meaning": "Byte offset $04. Special stage nine defeat."
+    },
+    {
+      "at": "05A457",
+      "target": "05A45D",
+      "use": "05A44E",
+      "bank": "05",
+      "width": 2,
+      "meaning": "Byte offset $06. Delay the common field response."
+    },
+    {
+      "at": "05A459",
+      "target": "05A467",
+      "use": "05A44E",
+      "bank": "05",
+      "width": 2,
+      "meaning": "Byte offset $08. Restore battle mode."
+    },
+    {
+      "at": "05A45B",
+      "target": "05A46D",
+      "use": "05A44E",
+      "bank": "05",
+      "width": 2,
+      "meaning": "Byte offset $0A. Apply another response."
+    },
+    {
+      "at": "05A479",
+      "target": "05A47D",
+      "use": "05A476",
+      "bank": "05",
+      "width": 2,
+      "meaning": "Byte offset $00. Guard stage nine setup."
+    },
+    {
+      "at": "05A47B",
+      "target": "05A4DD",
+      "use": "05A476",
+      "bank": "05",
+      "width": 2,
+      "meaning": "Byte offset $02. Advance HP on alternate visits."
+    },
+    {
+      "at": "05A5AB",
+      "target": "05A5BB",
+      "use": "05A523",
+      "bank": "05",
+      "width": 2,
+      "meaning": "Byte offset $00. Jump attack dispatch."
+    },
+    {
+      "at": "05A5AD",
+      "target": "05A685",
+      "use": "05A523",
+      "bank": "05",
+      "width": 2,
+      "meaning": "Byte offset $02. Burst dispatch."
+    },
+    {
+      "at": "05A5AF",
+      "target": "05A72D",
+      "use": "05A523",
+      "bank": "05",
+      "width": 2,
+      "meaning": "Byte offset $04. Consume the delay."
+    },
+    {
+      "at": "05A5B1",
+      "target": "05A5BB",
+      "use": "05A52A",
+      "bank": "05",
+      "width": 2,
+      "meaning": "Byte offset $00. Jump attack dispatch."
+    },
+    {
+      "at": "05A5B3",
+      "target": "05A685",
+      "use": "05A52A",
+      "bank": "05",
+      "width": 2,
+      "meaning": "Byte offset $02. Burst dispatch."
+    },
+    {
+      "at": "05A5B5",
+      "target": "05A72D",
+      "use": "05A52A",
+      "bank": "05",
+      "width": 2,
+      "meaning": "Byte offset $04. Consume the delay."
+    },
+    {
+      "at": "05A5B7",
+      "target": "05A765",
+      "use": "05A52A",
+      "bank": "05",
+      "width": 2,
+      "meaning": "Byte offset $06. Snare dispatch."
+    },
+    {
+      "at": "05A5B9",
+      "target": "05A7AF",
+      "use": "05A52A",
+      "bank": "05",
+      "width": 2,
+      "meaning": "Byte offset $08. Pursuit dispatch."
+    },
+    {
+      "at": "05A5C0",
+      "target": "05A5CA",
+      "use": "05A5BD",
+      "bank": "05",
+      "width": 2,
+      "meaning": "Byte offset $00. Prepare the jump."
+    },
+    {
+      "at": "05A5C2",
+      "target": "05A5F5",
+      "use": "05A5BD",
+      "bank": "05",
+      "width": 2,
+      "meaning": "Byte offset $02. Hold until launch."
+    },
+    {
+      "at": "05A5C4",
+      "target": "05A608",
+      "use": "05A5BD",
+      "bank": "05",
+      "width": 2,
+      "meaning": "Byte offset $04. Fire during the jump."
+    },
+    {
+      "at": "05A5C6",
+      "target": "05A632",
+      "use": "05A5BD",
+      "bank": "05",
+      "width": 2,
+      "meaning": "Byte offset $06. Descend after firing."
+    },
+    {
+      "at": "05A5C8",
+      "target": "05A655",
+      "use": "05A5BD",
+      "bank": "05",
+      "width": 2,
+      "meaning": "Byte offset $08. Choose after landing."
+    },
+    {
+      "at": "05A68A",
+      "target": "05A738",
+      "use": "05A687",
+      "bank": "05",
+      "width": 2,
+      "meaning": "Byte offset $00. Start climbing."
+    },
+    {
+      "at": "05A68C",
+      "target": "05A74A",
+      "use": "05A687",
+      "bank": "05",
+      "width": 2,
+      "meaning": "Byte offset $02. Rise two low-byte steps."
+    },
+    {
+      "at": "05A68E",
+      "target": "05A696",
+      "use": "05A687",
+      "bank": "05",
+      "width": 2,
+      "meaning": "Byte offset $04. Arm the burst."
+    },
+    {
+      "at": "05A690",
+      "target": "05A6A7",
+      "use": "05A687",
+      "bank": "05",
+      "width": 2,
+      "meaning": "Byte offset $06. Emit up to six burst projectiles."
+    },
+    {
+      "at": "05A692",
+      "target": "05A6E2",
+      "use": "05A687",
+      "bank": "05",
+      "width": 2,
+      "meaning": "Byte offset $08. Common fall."
+    },
+    {
+      "at": "05A694",
+      "target": "05A6FD",
+      "use": "05A687",
+      "bank": "05",
+      "width": 2,
+      "meaning": "Byte offset $0A. Decide whether to pursue."
+    },
+    {
+      "at": "05A76A",
+      "target": "05A738",
+      "use": "05A767",
+      "bank": "05",
+      "width": 2,
+      "meaning": "Byte offset $00. Start climbing."
+    },
+    {
+      "at": "05A76C",
+      "target": "05A74A",
+      "use": "05A767",
+      "bank": "05",
+      "width": 2,
+      "meaning": "Byte offset $02. Rise two low-byte steps."
+    },
+    {
+      "at": "05A76E",
+      "target": "05A776",
+      "use": "05A767",
+      "bank": "05",
+      "width": 2,
+      "meaning": "Byte offset $04. Begin the snare."
+    },
+    {
+      "at": "05A770",
+      "target": "05A783",
+      "use": "05A767",
+      "bank": "05",
+      "width": 2,
+      "meaning": "Byte offset $06. Attempt one snare."
+    },
+    {
+      "at": "05A772",
+      "target": "05A6E2",
+      "use": "05A767",
+      "bank": "05",
+      "width": 2,
+      "meaning": "Byte offset $08. Common fall."
+    },
+    {
+      "at": "05A774",
+      "target": "05A6FD",
+      "use": "05A767",
+      "bank": "05",
+      "width": 2,
+      "meaning": "Byte offset $0A. Decide whether to pursue."
+    },
+    {
+      "at": "05A7B4",
+      "target": "05A7BC",
+      "use": "05A7B1",
+      "bank": "05",
+      "width": 2,
+      "meaning": "Byte offset $00. Choose pursuit direction."
+    },
+    {
+      "at": "05A7B6",
+      "target": "05A7DB",
+      "use": "05A7B1",
+      "bank": "05",
+      "width": 2,
+      "meaning": "Byte offset $02. Rush and test capture."
+    },
+    {
+      "at": "05A7B8",
+      "target": "05A81F",
+      "use": "05A7B1",
+      "bank": "05",
+      "width": 2,
+      "meaning": "Byte offset $04. Begin the hold."
+    },
+    {
+      "at": "05A7BA",
+      "target": "05A842",
+      "use": "05A7B1",
+      "bank": "05",
+      "width": 2,
+      "meaning": "Byte offset $06. Maintain the hold."
+    },
+    {
+      "at": "05A8AA",
+      "target": "05A8C6",
+      "use": "05A8A2",
+      "bank": "05",
+      "width": 2,
+      "meaning": "Byte offset $00. External continuation in program bank $05."
+    },
+    {
+      "at": "05A8AC",
+      "target": "05A90C",
+      "use": "05A8A2",
+      "bank": "05",
+      "width": 2,
+      "meaning": "Byte offset $02. External continuation in program bank $05."
+    },
+    {
+      "at": "05A8AE",
+      "target": "05A918",
+      "use": "05A8A2",
+      "bank": "05",
+      "width": 2,
+      "meaning": "Byte offset $04. External continuation in program bank $05."
+    },
+    {
+      "at": "05A8B0",
+      "target": "05A9B2",
+      "use": "05A8A2",
+      "bank": "05",
+      "width": 2,
+      "meaning": "Byte offset $06. External continuation in program bank $05."
+    },
+    {
+      "at": "05A8B2",
+      "target": "05A9CB",
+      "use": "05A8A2",
+      "bank": "05",
+      "width": 2,
+      "meaning": "Byte offset $08. External continuation in program bank $05."
+    },
+    {
+      "at": "05A8B4",
+      "target": "05AA06",
+      "use": "05A8A2",
+      "bank": "05",
+      "width": 2,
+      "meaning": "Byte offset $0A. External continuation in program bank $05."
+    },
+    {
+      "at": "05A8B6",
+      "target": "05AA23",
+      "use": "05A8A2",
+      "bank": "05",
+      "width": 2,
+      "meaning": "Byte offset $0C. External continuation in program bank $05."
+    },
+    {
+      "at": "05A8B8",
+      "target": "05A8C6",
+      "use": "05A8A7",
+      "bank": "05",
+      "width": 2,
+      "meaning": "Byte offset $00. External continuation in program bank $05."
+    },
+    {
+      "at": "05A8BA",
+      "target": "05A922",
+      "use": "05A8A7",
+      "bank": "05",
+      "width": 2,
+      "meaning": "Byte offset $02. External continuation in program bank $05."
+    },
+    {
+      "at": "05A8BC",
+      "target": "05A938",
+      "use": "05A8A7",
+      "bank": "05",
+      "width": 2,
+      "meaning": "Byte offset $04. External continuation in program bank $05."
+    },
+    {
+      "at": "05A8BE",
+      "target": "05A953",
+      "use": "05A8A7",
+      "bank": "05",
+      "width": 2,
+      "meaning": "Byte offset $06. External continuation in program bank $05."
+    },
+    {
+      "at": "05A8C0",
+      "target": "05A970",
+      "use": "05A8A7",
+      "bank": "05",
+      "width": 2,
+      "meaning": "Byte offset $08. External continuation in program bank $05."
+    },
+    {
+      "at": "05A8C2",
+      "target": "05A98A",
+      "use": "05A8A7",
+      "bank": "05",
+      "width": 2,
+      "meaning": "Byte offset $0A. External continuation in program bank $05."
+    },
+    {
+      "at": "05A8C4",
+      "target": "05AA23",
+      "use": "05A8A7",
+      "bank": "05",
+      "width": 2,
+      "meaning": "Byte offset $0C. External continuation in program bank $05."
+    },
+    {
+      "at": "80F92E",
+      "target": "80FA10",
+      "use": "80DCBD",
+      "bank": "80",
+      "width": 2,
+      "meaning": "Byte offset $56. Projectile bridge."
+    },
+    {
+      "at": "39AE3B",
+      "target": "39AE43",
+      "use": "39AE38",
+      "bank": "39",
+      "width": 2,
+      "meaning": "Byte offset $00. External continuation in program bank $39."
+    },
+    {
+      "at": "39AE3D",
+      "target": "39AF00",
+      "use": "39AE38",
+      "bank": "39",
+      "width": 2,
+      "meaning": "Byte offset $02. External continuation in program bank $39."
+    },
+    {
+      "at": "39AE3F",
+      "target": "39B092",
+      "use": "39AE38",
+      "bank": "39",
+      "width": 2,
+      "meaning": "Byte offset $04. External continuation in program bank $39."
+    },
+    {
+      "at": "39AE41",
+      "target": "39B11F",
+      "use": "39AE38",
+      "bank": "39",
+      "width": 2,
+      "meaning": "Byte offset $06. External continuation in program bank $39."
+    },
+    {
+      "at": "80FCED",
+      "use": "80FCEC",
+      "width": 3,
+      "meaning": "Call the $61 entry in bank $05.",
+      "target": "05A2D2",
+      "bank": "05"
+    },
+    {
+      "at": "80FC75",
+      "use": "80FC74",
+      "width": 3,
+      "meaning": "Enter event $49 from the same actor table.",
+      "target": "079474",
+      "bank": "07"
+    },
+    {
+      "at": "0794B3",
+      "use": "0794B2",
+      "width": 3,
+      "meaning": "Initialize the actor record.",
+      "target": "02E15C",
+      "bank": "02"
+    },
+    {
+      "at": "0794C9",
+      "use": "0794C8",
+      "width": 3,
+      "meaning": "Enter the player lock service.",
+      "target": "04D1CA",
+      "bank": "04"
+    },
+    {
+      "at": "079515",
+      "use": "079514",
+      "width": 2,
+      "meaning": "Attempt rider creation without a retry branch.",
+      "target": "07975C",
+      "bank": "07"
+    },
+    {
+      "at": "07951C",
+      "use": "07951B",
+      "width": 3,
+      "meaning": "Initialize the vehicle script.",
+      "target": "04B967",
+      "bank": "04"
+    },
+    {
+      "at": "07975F",
+      "use": "07975E",
+      "width": 3,
+      "meaning": "$02:D8A7 tests zero first words at $0D18 through $1098 in steps of $40. It returns M8 X16 with Z set for a free slot.",
+      "target": "02D8A7",
+      "bank": "02"
+    },
+    {
+      "at": "80FCF7",
+      "use": "80FCF6",
+      "width": 3,
+      "meaning": "Enter the type 3 $63 controller.",
+      "target": "05AB30",
+      "bank": "05"
+    },
+    {
+      "at": "05AFD5",
+      "use": "05AFD4",
+      "width": 3,
+      "meaning": "Initialize selector zero.",
+      "target": "04B967",
+      "bank": "04"
+    },
+    {
+      "at": "05AFEB",
+      "use": "05AFEA",
+      "width": 3,
+      "meaning": "Submit and return before the countdown begins.",
+      "target": "02D636",
+      "bank": "02"
+    },
+    {
+      "at": "05AFEF",
+      "use": "05AFEE",
+      "width": 3,
+      "meaning": "Run the progress helper.",
+      "target": "02E1FD",
+      "bank": "02"
+    },
+    {
+      "at": "05AFF3",
+      "use": "05AFF2",
+      "width": 3,
+      "meaning": "Submit the armor.",
+      "target": "02D636",
+      "bank": "02"
+    },
+    {
+      "at": "05B003",
+      "use": "05B002",
+      "width": 3,
+      "meaning": "Call the shared service with 16-bit indices.",
+      "target": "01804A",
+      "bank": "01"
+    },
+    {
+      "at": "05B00B",
+      "use": "05B00A",
+      "width": 3,
+      "meaning": "Issue the transition command.",
+      "target": "0084BC",
+      "bank": "00"
+    },
+    {
+      "at": "05B028",
+      "use": "05B027",
+      "width": 3,
+      "meaning": "Submit and return. The next dispatch uses the $61 bridge.",
+      "target": "02D636",
+      "bank": "02"
+    },
+    {
+      "at": "05A2F5",
+      "use": "05A2F4",
+      "width": 3,
+      "meaning": "Run the shared field service.",
+      "target": "02DB3F",
+      "bank": "02"
+    },
+    {
+      "at": "05A301",
+      "use": "05A300",
+      "width": 3,
+      "meaning": "Run the boss response variant.",
+      "target": "02DDFE",
+      "bank": "02"
+    },
+    {
+      "at": "05A305",
+      "use": "05A304",
+      "width": 3,
+      "meaning": "Jump to the ordinary synchronization pass.",
+      "target": "05A336",
+      "bank": "05"
+    },
+    {
+      "at": "05A327",
+      "use": "05A326",
+      "width": 3,
+      "meaning": "Face the player.",
+      "target": "02E13F",
+      "bank": "02"
+    },
+    {
+      "at": "05A365",
+      "use": "05A364",
+      "width": 3,
+      "meaning": "Clear active weapon records and reset player attack state. This entry preserves $1F45 and returns M8 X8.",
+      "target": "04D4BF",
+      "bank": "04"
+    },
+    {
+      "at": "05A36B",
+      "use": "05A36A",
+      "width": 3,
+      "meaning": "Select $11 before this pass advances the script.",
+      "target": "04B967",
+      "bank": "04"
+    },
+    {
+      "at": "05A37C",
+      "use": "05A37B",
+      "width": 3,
+      "meaning": "Initialize only on change.",
+      "target": "04B967",
+      "bank": "04"
+    },
+    {
+      "at": "05A380",
+      "use": "05A37F",
+      "width": 3,
+      "meaning": "Submit the synchronized position.",
+      "target": "02D636",
+      "bank": "02"
+    },
+    {
+      "at": "05A384",
+      "use": "05A383",
+      "width": 3,
+      "meaning": "Advance its current animation.",
+      "target": "04B94A",
+      "bank": "04"
+    },
+    {
+      "at": "05A399",
+      "use": "05A398",
+      "width": 3,
+      "meaning": "Resolve current facing from integer X.",
+      "target": "02E13F",
+      "bank": "02"
+    },
+    {
+      "at": "05A3BD",
+      "use": "05A3BC",
+      "width": 3,
+      "meaning": "Restart selector $11.",
+      "target": "04B967",
+      "bank": "04"
+    },
+    {
+      "at": "05A3C1",
+      "use": "05A3C0",
+      "width": 2,
+      "meaning": "Submit and advance without integrating on launch.",
+      "target": "05A3EA",
+      "bank": "05"
+    },
+    {
+      "at": "05A3C4",
+      "use": "05A3C3",
+      "width": 3,
+      "meaning": "Apply acceleration and integrate 16.8 position.",
+      "target": "02D6F8",
+      "bank": "02"
+    },
+    {
+      "at": "05A3C8",
+      "use": "05A3C7",
+      "width": 3,
+      "meaning": "Resolve terrain.",
+      "target": "04C0F7",
+      "bank": "04"
+    },
+    {
+      "at": "05A3D8",
+      "use": "05A3D7",
+      "width": 3,
+      "meaning": "Initialize selector $12.",
+      "target": "04B967",
+      "bank": "04"
+    },
+    {
+      "at": "05A3DC",
+      "use": "05A3DB",
+      "width": 2,
+      "meaning": "Submit and advance.",
+      "target": "05A3EA",
+      "bank": "05"
+    },
+    {
+      "at": "05A3E7",
+      "use": "05A3E6",
+      "width": 3,
+      "meaning": "Submit without advancing again.",
+      "target": "02D636",
+      "bank": "02"
+    },
+    {
+      "at": "05A3EB",
+      "use": "05A3EA",
+      "width": 3,
+      "meaning": "Submit the current record.",
+      "target": "02D636",
+      "bank": "02"
+    },
+    {
+      "at": "05A3EF",
+      "use": "05A3EE",
+      "width": 3,
+      "meaning": "Advance its animation.",
+      "target": "04B94A",
+      "bank": "04"
+    },
+    {
+      "at": "05A40E",
+      "use": "05A40D",
+      "width": 3,
+      "meaning": "Initialize selector zero.",
+      "target": "04B967",
+      "bank": "04"
+    },
+    {
+      "at": "05A412",
+      "use": "05A411",
+      "width": 3,
+      "meaning": "Submit once.",
+      "target": "02D636",
+      "bank": "02"
+    },
+    {
+      "at": "05A416",
+      "use": "05A415",
+      "width": 3,
+      "meaning": "Advance before updating the transfer state.",
+      "target": "04B94A",
+      "bank": "04"
+    },
+    {
+      "at": "05A41A",
+      "use": "05A419",
+      "width": 3,
+      "meaning": "Process the new frame.",
+      "target": "04BCA2",
+      "bank": "04"
+    },
+    {
+      "at": "05A434",
+      "use": "05A433",
+      "width": 3,
+      "meaning": "Schedule the transfer task.",
+      "target": "00B1DC",
+      "bank": "00"
+    },
+    {
+      "at": "05A438",
+      "use": "05A437",
+      "width": 3,
+      "meaning": "Submit while waiting.",
+      "target": "02D636",
+      "bank": "02"
+    },
+    {
+      "at": "05A464",
+      "use": "05A463",
+      "width": 3,
+      "meaning": "Continue in the field service.",
+      "target": "02DB3F",
+      "bank": "02"
+    },
+    {
+      "at": "05A46E",
+      "use": "05A46D",
+      "width": 3,
+      "meaning": "Enter the boss response helper.",
+      "target": "02DDFE",
+      "bank": "02"
+    },
+    {
+      "at": "05A472",
+      "use": "05A471",
+      "width": 2,
+      "meaning": "Proceed with battle.",
+      "target": "05A512",
+      "bank": "05"
+    },
+    {
+      "at": "05A48B",
+      "use": "05A48A",
+      "width": 3,
+      "meaning": "Invoke the stage-specific service.",
+      "target": "03BB84",
+      "bank": "03"
+    },
+    {
+      "at": "05A495",
+      "use": "05A494",
+      "width": 3,
+      "meaning": "Read ID record at $06:E28E plus 5 * (ID - 1). $06:E46E supplies assembly $77, byte $74, contact four, HP 32 and receiver $1C.",
+      "target": "02E15C",
+      "bank": "02"
+    },
+    {
+      "at": "05A4B8",
+      "use": "05A4B7",
+      "width": 3,
+      "meaning": "Face the player.",
+      "target": "02E13F",
+      "bank": "02"
+    },
+    {
+      "at": "05A4D8",
+      "use": "05A4D7",
+      "width": 3,
+      "meaning": "Initialize selector zero.",
+      "target": "04B967",
+      "bank": "04"
+    },
+    {
+      "at": "05A4F5",
+      "use": "05A4F4",
+      "width": 3,
+      "meaning": "Send the control command.",
+      "target": "01802B",
+      "bank": "01"
+    },
+    {
+      "at": "05A503",
+      "use": "05A502",
+      "width": 3,
+      "meaning": "Release player lock.",
+      "target": "04D1EF",
+      "bank": "04"
+    },
+    {
+      "at": "05A507",
+      "use": "05A506",
+      "width": 3,
+      "meaning": "Submit the pilot.",
+      "target": "02D636",
+      "bank": "02"
+    },
+    {
+      "at": "05A50B",
+      "use": "05A50A",
+      "width": 3,
+      "meaning": "Advance its script.",
+      "target": "04B94A",
+      "bank": "04"
+    },
+    {
+      "at": "05A50F",
+      "use": "05A50E",
+      "width": 3,
+      "meaning": "Continue to the transfer service.",
+      "target": "04BCA2",
+      "bank": "04"
+    },
+    {
+      "at": "05A513",
+      "use": "05A512",
+      "width": 3,
+      "meaning": "Check player HP.",
+      "target": "04D8D5",
+      "bank": "04"
+    },
+    {
+      "at": "05A517",
+      "use": "05A516",
+      "width": 3,
+      "meaning": "Tick the flash and restore receiver from $1F57 on expiration.",
+      "target": "02DF64",
+      "bank": "02"
+    },
+    {
+      "at": "05A52E",
+      "use": "05A52D",
+      "width": 3,
+      "meaning": "Scan weapons after the action handler.",
+      "target": "04CB74",
+      "bank": "04"
+    },
+    {
+      "at": "05A53A",
+      "use": "05A539",
+      "width": 3,
+      "meaning": "Resolve contact on the ordinary path.",
+      "target": "04CB31",
+      "bank": "04"
+    },
+    {
+      "at": "05A542",
+      "use": "05A541",
+      "width": 3,
+      "meaning": "Send the hit command.",
+      "target": "018000",
+      "bank": "01"
+    },
+    {
+      "at": "05A589",
+      "use": "05A588",
+      "width": 3,
+      "meaning": "Issue the transition command.",
+      "target": "00856D",
+      "bank": "00"
+    },
+    {
+      "at": "05A58D",
+      "use": "05A58C",
+      "width": 3,
+      "meaning": "Lock the player.",
+      "target": "04D1CA",
+      "bank": "04"
+    },
+    {
+      "at": "05A5A0",
+      "use": "05A59F",
+      "width": 3,
+      "meaning": "Submit.",
+      "target": "02D636",
+      "bank": "02"
+    },
+    {
+      "at": "05A5A4",
+      "use": "05A5A3",
+      "width": 3,
+      "meaning": "Advance.",
+      "target": "04B94A",
+      "bank": "04"
+    },
+    {
+      "at": "05A5A8",
+      "use": "05A5A7",
+      "width": 3,
+      "meaning": "Update the transfer.",
+      "target": "04BCA2",
+      "bank": "04"
+    },
+    {
+      "at": "05A5CB",
+      "use": "05A5CA",
+      "width": 3,
+      "meaning": "Turn to face the player.",
+      "target": "02E13F",
+      "bank": "02"
+    },
+    {
+      "at": "05A5F1",
+      "use": "05A5F0",
+      "width": 3,
+      "meaning": "Start selector two.",
+      "target": "04B967",
+      "bank": "04"
+    },
+    {
+      "at": "05A604",
+      "use": "05A603",
+      "width": 3,
+      "meaning": "Begin selector three.",
+      "target": "04B967",
+      "bank": "04"
+    },
+    {
+      "at": "05A609",
+      "use": "05A608",
+      "width": 3,
+      "meaning": "Integrate.",
+      "target": "02D6F8",
+      "bank": "02"
+    },
+    {
+      "at": "05A60D",
+      "use": "05A60C",
+      "width": 3,
+      "meaning": "Resolve terrain.",
+      "target": "04C0F7",
+      "bank": "04"
+    },
+    {
+      "at": "05A623",
+      "use": "05A622",
+      "width": 2,
+      "meaning": "Attempt one subtype two projectile.",
+      "target": "05AA77",
+      "bank": "05"
+    },
+    {
+      "at": "05A628",
+      "use": "05A627",
+      "width": 3,
+      "meaning": "Start selector four.",
+      "target": "04B967",
+      "bank": "04"
+    },
+    {
+      "at": "05A62E",
+      "use": "05A62D",
+      "width": 3,
+      "meaning": "Issue the attack command.",
+      "target": "01802B",
+      "bank": "01"
+    },
+    {
+      "at": "05A633",
+      "use": "05A632",
+      "width": 3,
+      "meaning": "Integrate.",
+      "target": "02D6F8",
+      "bank": "02"
+    },
+    {
+      "at": "05A637",
+      "use": "05A636",
+      "width": 3,
+      "meaning": "Resolve terrain.",
+      "target": "04C0F7",
+      "bank": "04"
+    },
+    {
+      "at": "05A651",
+      "use": "05A650",
+      "width": 3,
+      "meaning": "Start landing selector eight.",
+      "target": "04B967",
+      "bank": "04"
+    },
+    {
+      "at": "05A661",
+      "use": "05A660",
+      "width": 3,
+      "meaning": "Sample the generator.",
+      "target": "04BE35",
+      "bank": "04"
+    },
+    {
+      "at": "05A67B",
+      "use": "05A67A",
+      "width": 3,
+      "meaning": "Turn to the player.",
+      "target": "02E13F",
+      "bank": "02"
+    },
+    {
+      "at": "05A681",
+      "use": "05A680",
+      "width": 3,
+      "meaning": "Resume selector zero.",
+      "target": "04B967",
+      "bank": "04"
+    },
+    {
+      "at": "05A6A3",
+      "use": "05A6A2",
+      "width": 3,
+      "meaning": "Initialize selector seven.",
+      "target": "04B967",
+      "bank": "04"
+    },
+    {
+      "at": "05A6B4",
+      "use": "05A6B3",
+      "width": 2,
+      "meaning": "Attempt a subtype four projectile.",
+      "target": "05AA89",
+      "bank": "05"
+    },
+    {
+      "at": "05A6B7",
+      "use": "05A6B6",
+      "width": 2,
+      "meaning": "Request the companion effect.",
+      "target": "05AA37",
+      "bank": "05"
+    },
+    {
+      "at": "05A6BC",
+      "use": "05A6BB",
+      "width": 3,
+      "meaning": "Send a control command.",
+      "target": "01802B",
+      "bank": "01"
+    },
+    {
+      "at": "05A6C6",
+      "use": "05A6C5",
+      "width": 3,
+      "meaning": "Restart selector seven and clear the latch.",
+      "target": "04B967",
+      "bank": "04"
+    },
+    {
+      "at": "05A6DE",
+      "use": "05A6DD",
+      "width": 3,
+      "meaning": "Start the fall script.",
+      "target": "04B967",
+      "bank": "04"
+    },
+    {
+      "at": "05A6E3",
+      "use": "05A6E2",
+      "width": 3,
+      "meaning": "Integrate.",
+      "target": "02D6F8",
+      "bank": "02"
+    },
+    {
+      "at": "05A6E7",
+      "use": "05A6E6",
+      "width": 3,
+      "meaning": "Resolve terrain.",
+      "target": "04C0F7",
+      "bank": "04"
+    },
+    {
+      "at": "05A6F9",
+      "use": "05A6F8",
+      "width": 3,
+      "meaning": "Begin landing.",
+      "target": "04B967",
+      "bank": "04"
+    },
+    {
+      "at": "05A702",
+      "use": "05A701",
+      "width": 3,
+      "meaning": "Face the player.",
+      "target": "02E13F",
+      "bank": "02"
+    },
+    {
+      "at": "05A729",
+      "use": "05A728",
+      "width": 3,
+      "meaning": "Start selector zero.",
+      "target": "04B967",
+      "bank": "04"
+    },
+    {
+      "at": "05A739",
+      "use": "05A738",
+      "width": 3,
+      "meaning": "Resolve facing.",
+      "target": "02E13F",
+      "bank": "02"
+    },
+    {
+      "at": "05A747",
+      "use": "05A746",
+      "width": 3,
+      "meaning": "Start selector five and immediately test it.",
+      "target": "04B967",
+      "bank": "04"
+    },
+    {
+      "at": "05A77F",
+      "use": "05A77E",
+      "width": 3,
+      "meaning": "Initialize selector six.",
+      "target": "04B967",
+      "bank": "04"
+    },
+    {
+      "at": "05A790",
+      "use": "05A78F",
+      "width": 2,
+      "meaning": "Launch subtype six.",
+      "target": "05AA9B",
+      "bank": "05"
+    },
+    {
+      "at": "05A795",
+      "use": "05A794",
+      "width": 3,
+      "meaning": "Send the control command.",
+      "target": "01802B",
+      "bank": "01"
+    },
+    {
+      "at": "05A7AB",
+      "use": "05A7AA",
+      "width": 3,
+      "meaning": "Initialize selector two.",
+      "target": "04B967",
+      "bank": "04"
+    },
+    {
+      "at": "05A7BD",
+      "use": "05A7BC",
+      "width": 3,
+      "meaning": "Face the player.",
+      "target": "02E13F",
+      "bank": "02"
+    },
+    {
+      "at": "05A7D7",
+      "use": "05A7D6",
+      "width": 3,
+      "meaning": "Initialize selector nine.",
+      "target": "04B967",
+      "bank": "04"
+    },
+    {
+      "at": "05A7DC",
+      "use": "05A7DB",
+      "width": 2,
+      "meaning": "Request a trail every fourth clock tick.",
+      "target": "05AA52",
+      "bank": "05"
+    },
+    {
+      "at": "05A7DF",
+      "use": "05A7DE",
+      "width": 3,
+      "meaning": "Move only X.",
+      "target": "02D7F3",
+      "bank": "02"
+    },
+    {
+      "at": "05A7E3",
+      "use": "05A7E2",
+      "width": 3,
+      "meaning": "Resolve terrain.",
+      "target": "04C0F7",
+      "bank": "04"
+    },
+    {
+      "at": "05A7EF",
+      "use": "05A7EE",
+      "width": 3,
+      "meaning": "Test integer player X minus pilot X in [-32,32).",
+      "target": "02DA99",
+      "bank": "02"
+    },
+    {
+      "at": "05A7F7",
+      "use": "05A7F6",
+      "width": 3,
+      "meaning": "Test integer Y delta in [-24,24).",
+      "target": "02DAB8",
+      "bank": "02"
+    },
+    {
+      "at": "05A808",
+      "use": "05A807",
+      "width": 3,
+      "meaning": "Start selector ten.",
+      "target": "04B967",
+      "bank": "04"
+    },
+    {
+      "at": "05A81B",
+      "use": "05A81A",
+      "width": 3,
+      "meaning": "Start selector zero.",
+      "target": "04B967",
+      "bank": "04"
+    },
+    {
+      "at": "05A82B",
+      "use": "05A82A",
+      "width": 3,
+      "meaning": "Release the player.",
+      "target": "04D1EF",
+      "bank": "04"
+    },
+    {
+      "at": "05A82F",
+      "use": "05A82E",
+      "width": 2,
+      "meaning": "Set player position.",
+      "target": "05A873",
+      "bank": "05"
+    },
+    {
+      "at": "05A832",
+      "use": "05A831",
+      "width": 3,
+      "meaning": "Capture the player.",
+      "target": "04D034",
+      "bank": "04"
+    },
+    {
+      "at": "05A836",
+      "use": "05A835",
+      "width": 3,
+      "meaning": "Apply the first hit.",
+      "target": "04CD6A",
+      "bank": "04"
+    },
+    {
+      "at": "05A847",
+      "use": "05A846",
+      "width": 2,
+      "meaning": "Reposition the player before decrement.",
+      "target": "05A873",
+      "bank": "05"
+    },
+    {
+      "at": "05A84E",
+      "use": "05A84D",
+      "width": 3,
+      "meaning": "Apply a second hit.",
+      "target": "04CD6A",
+      "bank": "04"
+    },
+    {
+      "at": "05A852",
+      "use": "05A851",
+      "width": 3,
+      "meaning": "Release the player.",
+      "target": "04D0C0",
+      "bank": "04"
+    },
+    {
+      "at": "05A858",
+      "use": "05A857",
+      "width": 3,
+      "meaning": "Start selector eleven.",
+      "target": "04B967",
+      "bank": "04"
+    },
+    {
+      "at": "05A86F",
+      "use": "05A86E",
+      "width": 3,
+      "meaning": "Resume selector zero.",
+      "target": "04B967",
+      "bank": "04"
+    },
+    {
+      "at": "05AA7A",
+      "use": "05AA79",
+      "width": 3,
+      "meaning": "Search eight $40-byte slots from $1318 to $14D8.",
+      "target": "02D8DE",
+      "bank": "02"
+    },
+    {
+      "at": "05AA80",
+      "use": "05AA7F",
+      "width": 2,
+      "meaning": "Fill the common child fields.",
+      "target": "05AAAE",
+      "bank": "05"
+    },
+    {
+      "at": "05AA8C",
+      "use": "05AA8B",
+      "width": 3,
+      "meaning": "Try the same allocator.",
+      "target": "02D8DE",
+      "bank": "02"
+    },
+    {
+      "at": "05AA92",
+      "use": "05AA91",
+      "width": 2,
+      "meaning": "Fill common fields.",
+      "target": "05AAAE",
+      "bank": "05"
+    },
+    {
+      "at": "05AA9E",
+      "use": "05AA9D",
+      "width": 3,
+      "meaning": "Try the same allocator.",
+      "target": "02D8DE",
+      "bank": "02"
+    },
+    {
+      "at": "05AAA4",
+      "use": "05AAA3",
+      "width": 2,
+      "meaning": "Fill common fields.",
+      "target": "05AAAE",
+      "bank": "05"
+    },
+    {
+      "at": "80FA11",
+      "use": "80FA10",
+      "width": 3,
+      "meaning": "Enter the projectile controller.",
+      "target": "39AE36",
+      "bank": "39"
+    }
+  ]
+}

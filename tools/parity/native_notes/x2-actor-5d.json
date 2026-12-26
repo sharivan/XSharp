@@ -1,0 +1,1754 @@
+{
+  "id": "x2-actor-5d",
+  "title": "Agile Flyer attack launch and companion synchronization",
+  "game": "X2",
+  "summary": "Type 3 $5D has no direct stage tuples. The stage $0B type 3 $59 owner catalogued as Agile Flyer can allocate it in combat step $0C. On its fourth startup dispatch the child raises $1F57. The owner then attempts six companions in a separate pool. The final descriptor marks a publisher which clears $1F57 and supplies X, Y and VX at exact target X. The child flies, speeds up after a three-step cycle change and ends on contact or culling. Release writes $FF for the owner poll.",
+  "sources": [
+    "EnemyExtractor/RomImage.cs",
+    "docs/bosses/X2.md",
+    "docs/parity/native-code/x2/x2-proximity.md",
+    "XSharp.LevelSandbox/Assets/Levels/X2/11.xlevel",
+    "XSharp/Engine/BaseEngine.cs",
+    "XSharp.Bosses.X2/Module.cs",
+    "XSharp.Enemies.X2/Roster.cs"
+  ],
+  "gaps": [
+    "The $59 owner link uses stage $0B tuple index 104, parameter zero, X=Y=3200, also present in 11.xlevel. Neither a placement nor an observed attack trace for $5D follows from that single owner event. Only the relevant owner and companion paths were followed.",
+    "At $15:F837 the companion allocator can fail with X=$1518. The caller at $15:F465 compares X with zero. Six attempts do not guarantee six initialized actors. The waiting $5D path has no local timeout if the marked publisher never clears $1F57. No pool pressure was observed live.",
+    "From launch with cycle index one and uninterrupted execution, flight drops scale on updates 3 through 24 every third update, changes acceleration on 27 and tests contact from 28. The next three drops are on 30, 33 and 36 unless interrupted. Actual frame timing depends on scheduler gates.",
+    "XSharp lists the owner in docs/bosses/X2.md. The X2 boss module, enemy roster and BaseEngine object switch inspected do not establish an executable $59 to $5D implementation. X1 selector reuse cannot identify this X2 record. No gameplay or host parity is claimed. The sibling HunterBaseStudio MMX2 sources also yielded no exact entry or owner-specific match in this review."
+  ],
+  "blocks": [
+    {
+      "at": "00DA97",
+      "count": 13,
+      "role": "Probe the effect pool.",
+      "m": 8,
+      "x": 8,
+      "notes": {
+        "00DA99": "Forty $20-byte records start at $1818.",
+        "00DA9F": "Zero header returns success.",
+        "00DAAA": "Repeat to exclusive end $1D18.",
+        "00DAAE": "A8 one on failure, X16."
+      }
+    },
+    {
+      "at": "00DAE5",
+      "count": 13,
+      "role": "Probe the type 3 pool.",
+      "m": 8,
+      "x": 8,
+      "notes": {
+        "00DAE7": "Begin at $0D18.",
+        "00DAED": "Zero header selects the shared success return.",
+        "00DAF1": "Advance by $40.",
+        "00DAF8": "Exclusive end $10D8.",
+        "00DAFC": "A8 one on failure, X16."
+      }
+    },
+    {
+      "at": "00DAFF",
+      "count": 2,
+      "role": "Common allocation success.",
+      "m": 16,
+      "x": 16,
+      "notes": {
+        "00DAFF": "Set M and Z, retaining a word index X."
+      }
+    },
+    {
+      "at": "00DB1C",
+      "count": 13,
+      "role": "Search the companion pool.",
+      "m": 8,
+      "x": 16,
+      "notes": {
+        "00DB1E": "Start at $1318.",
+        "00DB21": "Probe record header.",
+        "00DB24": "Free returns through the shared success exit.",
+        "00DB2F": "Repeat at $40 stride below $1518.",
+        "00DB33": "Failure returns one in byte A."
+      }
+    },
+    {
+      "at": "00DB5C",
+      "count": 6,
+      "role": "Release the attack.",
+      "m": 8,
+      "x": 8,
+      "notes": {
+        "00DB5E": "Clear active and state bytes.",
+        "00DB60": "Clear both substate bytes.",
+        "00DB62": "Clear the flag pair.",
+        "00DB64": "Restore byte A."
+      }
+    },
+    {
+      "at": "00DB67",
+      "count": 7,
+      "role": "Release the companion.",
+      "m": 8,
+      "x": 8,
+      "notes": {
+        "00DB69": "Clear active and state bytes.",
+        "00DB6F": "Also clear +$2C..2D."
+      }
+    },
+    {
+      "at": "15F000",
+      "count": 2,
+      "role": "Select owner subtype.",
+      "m": 8,
+      "x": 8,
+      "notes": {
+        "15F002": "Placed subtype zero uses the first word."
+      }
+    },
+    {
+      "at": "15F00B",
+      "count": 2,
+      "role": "Choose main owner state.",
+      "m": 8,
+      "x": 8,
+      "notes": {
+        "15F00D": "State two selects combat."
+      }
+    },
+    {
+      "at": "15F172",
+      "count": 26,
+      "role": "Dispatch owner combat action.",
+      "m": 8,
+      "x": 8,
+      "notes": {
+        "15F177": "Check remaining player HP.",
+        "15F19F": "Clamp the working vertical coordinate.",
+        "15F1A2": "Restore byte A.",
+        "15F1A6": "Select by +$02. Step $0C requests this attack.",
+        "15F1A9": "Perform shared contact after the action.",
+        "15F1AD": "Continue through the owner tail."
+      }
+    },
+    {
+      "at": "15F1EC",
+      "count": 11,
+      "role": "Select action with owner condition clear.",
+      "m": 8,
+      "x": 8,
+      "notes": {
+        "15F1EE": "Set condition selects the other threshold.",
+        "15F1F0": "Random draw.",
+        "15F1F8": "Below $6C choose four.",
+        "15F1FE": "Below $AA choose ten after the lower cutoff.",
+        "15F202": "At least $AA selects twelve."
+      }
+    },
+    {
+      "at": "15F204",
+      "count": 8,
+      "role": "Select action with owner condition set and commit either decision.",
+      "m": 8,
+      "x": 8,
+      "notes": {
+        "15F204": "Random draw.",
+        "15F20C": "Below $30 choose ten. Otherwise choose twelve.",
+        "15F210": "Save action byte.",
+        "15F212": "Restart action at zero."
+      }
+    },
+    {
+      "at": "15F417",
+      "count": 2,
+      "role": "Attack action dispatch.",
+      "m": 8,
+      "x": 8,
+      "notes": {
+        "15F419": "Three even byte offsets."
+      }
+    },
+    {
+      "at": "15F422",
+      "count": 2,
+      "role": "Reset the shared flag and allocate a type 3 record.",
+      "m": 8,
+      "x": 8,
+      "notes": {
+        "15F422": "Clear $1F57.",
+        "15F425": "Return A8 and X16, Z set on success."
+      }
+    },
+    {
+      "at": "15F429",
+      "count": 8,
+      "role": "Activate an allocated record.",
+      "m": 8,
+      "x": 16,
+      "notes": {
+        "15F429": "Allocation failure leaves X16.",
+        "15F42B": "Mark child active.",
+        "15F42E": "Use selector $5D.",
+        "15F430": "Write child +$0A. No coordinates or owner pointer are copied.",
+        "15F433": "Restore byte indexes.",
+        "15F437": "Advance owner attack to two."
+      }
+    },
+    {
+      "at": "15F43A",
+      "count": 2,
+      "role": "Abort on failed type 3 request.",
+      "m": 8,
+      "x": 16,
+      "notes": {
+        "15F43A": "Restore byte indexes.",
+        "15F43C": "Reset both owner action bytes."
+      }
+    },
+    {
+      "at": "15F43E",
+      "count": 40,
+      "role": "Wait for ready and request companions.",
+      "m": 8,
+      "x": 8,
+      "notes": {
+        "15F441": "Zero skips all work.",
+        "15F443": "Draw a row selector and keep three bits.",
+        "15F452": "Multiply that index by six.",
+        "15F458": "Widen indexes for slot writes.",
+        "15F45C": "Save remaining iterations.",
+        "15F462": "Attempt an ID $2A subtype six allocation.",
+        "15F468": "A zero returned index bypasses the row store.",
+        "15F46D": "Six bytes per row in $06:D9CD. Only the last has bit seven set.",
+        "15F470": "Store companion descriptor.",
+        "15F478": "Repeat six times.",
+        "15F485": "Choose signed horizontal direction around player X $0C80.",
+        "15F48A": "Store owner speed.",
+        "15F492": "Start polling in one update.",
+        "15F496": "Next attack step four."
+      }
+    },
+    {
+      "at": "15F499",
+      "count": 7,
+      "role": "Finish on negative signal.",
+      "m": 8,
+      "x": 8,
+      "notes": {
+        "15F49B": "Skip polling while the timer is nonzero.",
+        "15F4A0": "A nonnegative value reloads the poll timer.",
+        "15F4A2": "On negative signal or allocation abort clear owner action.",
+        "15F4A4": "Clear action substate."
+      }
+    },
+    {
+      "at": "15F4A7",
+      "count": 3,
+      "role": "Continue owner while awaiting release.",
+      "m": 8,
+      "x": 8,
+      "notes": {
+        "15F4A7": "Refresh motion and poll interval.",
+        "15F4AA": "Integrate owner motion."
+      }
+    },
+    {
+      "at": "15F513",
+      "count": 22,
+      "role": "Refresh owner polling interval and choose horizontal motion.",
+      "m": 8,
+      "x": 8,
+      "notes": {
+        "15F515": "Reload the eight-step interval.",
+        "15F517": "Sample a direction.",
+        "15F51D": "Use word indexes for positions.",
+        "15F527": "At the upper endpoint reverse the first candidate.",
+        "15F536": "At the lower endpoint reverse the second candidate.",
+        "15F53F": "Last range selects stationary.",
+        "15F542": "Apply velocity.",
+        "15F544": "Narrow indexes before return."
+      }
+    },
+    {
+      "at": "15F830",
+      "count": 23,
+      "role": "Create one companion.",
+      "m": 8,
+      "x": 16,
+      "notes": {
+        "15F833": "Try the separate $1318 pool.",
+        "15F837": "On failure return before initialization.",
+        "15F839": "Activate record.",
+        "15F83E": "Store ID $2A.",
+        "15F844": "Copy requested subtype six.",
+        "15F855": "Adjust source flags.",
+        "15F85C": "Copy integer X.",
+        "15F861": "Copy integer Y.",
+        "15F864": "Return A8 with X16."
+      }
+    },
+    {
+      "at": "29B5A3",
+      "count": 2,
+      "role": "Main control dispatch.",
+      "m": 8,
+      "x": 8,
+      "notes": {
+        "29B5A3": "Load the even byte offset from the child.",
+        "29B5A5": "Three program-bank words select startup, active processing or retirement."
+      }
+    },
+    {
+      "at": "29B5AE",
+      "count": 4,
+      "role": "Run one startup step and advance the three-step cycle.",
+      "m": 8,
+      "x": 8,
+      "notes": {
+        "29B5B0": "Dispatch on +$02.",
+        "29B5B3": "Also runs on the update that signals readiness.",
+        "29B5B6": "Return before active motion."
+      }
+    },
+    {
+      "at": "29B5BB",
+      "count": 28,
+      "role": "Initialize without reading spawn coordinates.",
+      "m": 8,
+      "x": 8,
+      "notes": {
+        "29B5BD": "Set local flags $29.",
+        "29B5BF": "Clear +$18.",
+        "29B5C3": "Queue selector two.",
+        "29B5C7": "Set response row $0C.",
+        "29B5CB": "Start at one HP.",
+        "29B5CF": "Contact field six.",
+        "29B5D3": "Clear the orientation word.",
+        "29B5D8": "Set near pointer $A4D1 for the shared helper.",
+        "29B5DD": "Use descriptor $DAA0, centered with radii 24.",
+        "29B5E2": "Start scale at $5000.",
+        "29B5EC": "Initialize sequence zero.",
+        "29B5F0": "Set cycle index zero.",
+        "29B5F4": "Select startup step two."
+      }
+    },
+    {
+      "at": "29B5F7",
+      "count": 8,
+      "role": "Signal readiness on the first wrap.",
+      "m": 8,
+      "x": 8,
+      "notes": {
+        "29B5F9": "Nonzero cycle index returns to the common startup tail.",
+        "29B5FD": "Write one to the shared handshake.",
+        "29B602": "Enter main state two.",
+        "29B604": "Substate zero waits for launch data."
+      }
+    },
+    {
+      "at": "29B607",
+      "count": 2,
+      "role": "Choose active phase.",
+      "m": 8,
+      "x": 8,
+      "notes": {
+        "29B609": "Three words select waiting, movement and terminal effects."
+      }
+    },
+    {
+      "at": "29B612",
+      "count": 22,
+      "role": "Wait for release and sample three shared words.",
+      "m": 8,
+      "x": 8,
+      "notes": {
+        "29B615": "Any nonzero signal returns immediately without cycling.",
+        "29B617": "Widen both A and indexes.",
+        "29B61C": "Read signed horizontal speed.",
+        "29B61F": "Nonnegative uses plus eight pixels. Negative uses minus eight.",
+        "29B628": "Store launch X plus the signed displacement.",
+        "29B62A": "Copy the speed.",
+        "29B62C": "Clear vertical speed.",
+        "29B631": "Copy launch Y. Neither local position fraction is written.",
+        "29B633": "Narrow both registers.",
+        "29B637": "Set horizontal acceleration magnitude sixteen.",
+        "29B639": "No initial vertical acceleration.",
+        "29B63D": "Start movement on the next dispatch.",
+        "29B63F": "Select motion step zero."
+      }
+    },
+    {
+      "at": "29B642",
+      "count": 4,
+      "role": "Order flight, cycle and queue.",
+      "m": 8,
+      "x": 8,
+      "notes": {
+        "29B644": "Choose movement via +$03.",
+        "29B647": "Advance the cycle after movement even when it changed +$01 or +$02.",
+        "29B64A": "Tail transfer to the visibility queue without another phase test."
+      }
+    },
+    {
+      "at": "29B656",
+      "count": 14,
+      "role": "First size ramp.",
+      "m": 8,
+      "x": 8,
+      "notes": {
+        "29B656": "Choose acceleration opposing horizontal speed and integrate.",
+        "29B65C": "Skip the size change when cycle index is nonzero.",
+        "29B666": "Subtract $0800.",
+        "29B66D": "Eight reductions reach exactly $1000.",
+        "29B671": "Select the transition step."
+      }
+    },
+    {
+      "at": "29B674",
+      "count": 15,
+      "role": "Switch mode on the next cycle zero.",
+      "m": 8,
+      "x": 8,
+      "notes": {
+        "29B674": "Integrate under the first sign rule.",
+        "29B67A": "Wait for a zero index.",
+        "29B67E": "Pass duration $3C to the shared control helper.",
+        "29B684": "Set bits $30.",
+        "29B688": "Set horizontal and vertical acceleration magnitudes to $10.",
+        "29B68E": "Issue a shared command.",
+        "29B694": "Choose the second size ramp."
+      }
+    },
+    {
+      "at": "29B697",
+      "count": 14,
+      "role": "Second size ramp and first collisions.",
+      "m": 8,
+      "x": 8,
+      "notes": {
+        "29B697": "Accelerate along the horizontal sign and integrate with vertical acceleration.",
+        "29B69D": "Nonzero cycle indexes bypass only the size change.",
+        "29B6A7": "Subtract $0200 on cycle zero.",
+        "29B6AE": "Three reductions take $1000 to $0A00.",
+        "29B6B2": "Choose sustained motion.",
+        "29B6B4": "All paths now test contact."
+      }
+    },
+    {
+      "at": "29B6B7",
+      "count": 4,
+      "role": "Sustain motion or schedule off-screen retirement.",
+      "m": 8,
+      "x": 8,
+      "notes": {
+        "29B6B7": "Integrate before culling.",
+        "29B6BB": "Accept camera-relative X -64..319 and Y -64..287.",
+        "29B6BF": "Carry set skips collision and schedules retirement.",
+        "29B6C1": "Inside the window test contact."
+      }
+    },
+    {
+      "at": "29B6C4",
+      "count": 3,
+      "role": "Schedule off-screen removal.",
+      "m": 8,
+      "x": 8,
+      "notes": {
+        "29B6C6": "Main state four releases on the next dispatch. The flight tail still runs this update."
+      }
+    },
+    {
+      "at": "29B6C9",
+      "count": 6,
+      "role": "Terminal countdown.",
+      "m": 8,
+      "x": 8,
+      "notes": {
+        "29B6C9": "One effect attempt precedes each decrement.",
+        "29B6CC": "Decrement even after a failed allocation.",
+        "29B6CE": "Nonzero keeps this phase active.",
+        "29B6D2": "Schedule main state four on expiry."
+      }
+    },
+    {
+      "at": "29B6D5",
+      "count": 3,
+      "role": "Notify owner and retire.",
+      "m": 8,
+      "x": 8,
+      "notes": {
+        "29B6D7": "Set $1F57 to $FF, negative for the owner poll.",
+        "29B6DA": "Local record release without an external placement latch write."
+      }
+    },
+    {
+      "at": "29B6DE",
+      "count": 6,
+      "role": "Draw a command index before the effect slot search.",
+      "m": 8,
+      "x": 8,
+      "notes": {
+        "29B6DE": "One unconditional random draw.",
+        "29B6E2": "Mask to eight possible byte entries.",
+        "29B6E8": "Submit the command.",
+        "29B6EC": "Search the $1818 pool. Returns with byte A and word indexes."
+      }
+    },
+    {
+      "at": "29B6F0",
+      "count": 22,
+      "role": "Initialize an effect if allocation succeeded.",
+      "m": 8,
+      "x": 16,
+      "notes": {
+        "29B6F0": "Failure skips two offset draws and all record writes.",
+        "29B6F2": "Activate the slot.",
+        "29B6F7": "ID $10 in this pool.",
+        "29B6FC": "Subtype $2A in this effect record.",
+        "29B6FF": "Clear its nested state.",
+        "29B706": "Copy source flags plus two.",
+        "29B70B": "Get signed random X offset.",
+        "29B711": "Write integer X.",
+        "29B714": "Draw Y independently.",
+        "29B71A": "Write integer Y.",
+        "29B71D": "Normalize both widths on either path."
+      }
+    },
+    {
+      "at": "29B720",
+      "count": 7,
+      "role": "Convert a random word to an offset.",
+      "m": 16,
+      "x": 16,
+      "notes": {
+        "29B720": "The draw preserves the word-width caller.",
+        "29B724": "Shift bit zero into carry.",
+        "29B725": "Original bits one to five give magnitude 0..31.",
+        "29B728": "Carry clear retains positive magnitude.",
+        "29B72A": "Negate if bit zero was set."
+      }
+    },
+    {
+      "at": "29B72F",
+      "count": 16,
+      "role": "Stop on player HP loss or nonzero weapon result.",
+      "m": 8,
+      "x": 8,
+      "notes": {
+        "29B734": "Save the masked player HP.",
+        "29B736": "Check player and ride contact.",
+        "29B73F": "Compare masked HP after the call with the saved value.",
+        "29B741": "A decrease bypasses the weapon scan.",
+        "29B743": "Otherwise check weapons.",
+        "29B747": "Zero continues flight. Any nonzero result enters the timed ending.",
+        "29B74B": "Initialize 45 ticks.",
+        "29B74F": "Choose terminal active phase.",
+        "29B751": "Reset movement selector."
+      }
+    },
+    {
+      "at": "29B754",
+      "count": 3,
+      "role": "First horizontal sign rule.",
+      "m": 8,
+      "x": 8,
+      "notes": {
+        "29B756": "Negative speed selects addition.",
+        "29B758": "Nonnegative speed selects subtraction including zero."
+      }
+    },
+    {
+      "at": "29B75A",
+      "count": 3,
+      "role": "Second horizontal sign rule.",
+      "m": 8,
+      "x": 8,
+      "notes": {
+        "29B75C": "Nonnegative now selects addition.",
+        "29B75E": "Subtract +$1F from VX and +$1E from VY before integrating."
+      }
+    },
+    {
+      "at": "29B762",
+      "count": 1,
+      "role": "Additive route.",
+      "m": 8,
+      "x": 8,
+      "notes": {
+        "29B762": "Add +$1F to VX and subtract +$1E from VY before integrating. The shared helper returns to the long-call site."
+      }
+    },
+    {
+      "at": "29B766",
+      "count": 56,
+      "role": "Prepare one cycle step and advance the index.",
+      "m": 8,
+      "x": 8,
+      "notes": {
+        "29B766": "The shared lookup uses +$31 and restores byte widths.",
+        "29B771": "Use nine low bits of the complemented orientation.",
+        "29B774": "Write the word parameter.",
+        "29B7AA": "Copy both scale bytes into the first parameter.",
+        "29B7B7": "Repeat them for the second parameter.",
+        "29B7C2": "Read the old cycle index.",
+        "29B7C4": "DB $06:DAAD supplies $00, $10 or $20.",
+        "29B7D8": "Call the WRAM service with A=3, X=1 and Y=0.",
+        "29B7DF": "Translate the index to $1C, $1D or $1E.",
+        "29B7E1": "Transfer helper returns through SEP #$30.",
+        "29B7E5": "Increment the cycle byte.",
+        "29B7EB": "Return unless it now equals three.",
+        "29B7ED": "Wrap to zero.",
+        "29B7F1": "One further update runs on wrap."
+      }
+    },
+    {
+      "at": "29CCD6",
+      "count": 2,
+      "role": "Companion subtype dispatch.",
+      "m": 8,
+      "x": 8,
+      "notes": {
+        "29CCD8": "Subtype six enters $CE33."
+      }
+    },
+    {
+      "at": "29CD32",
+      "count": 1,
+      "role": "Companion release.",
+      "m": 8,
+      "x": 8,
+      "notes": {
+        "29CD32": "Clear extended record header."
+      }
+    },
+    {
+      "at": "29CE33",
+      "count": 2,
+      "role": "Companion main dispatch.",
+      "m": 8,
+      "x": 8,
+      "notes": {
+        "29CE35": "Main states zero, two and four."
+      }
+    },
+    {
+      "at": "29CE3E",
+      "count": 41,
+      "role": "Read one eight-byte companion path descriptor.",
+      "m": 8,
+      "x": 8,
+      "notes": {
+        "29CE54": "Strip signal bit.",
+        "29CE59": "Index is eight times the lower seven bits.",
+        "29CE61": "Set X from $06:E197.",
+        "29CE6A": "Set Y from shared $1F55 less row displacement.",
+        "29CE73": "Use row speed.",
+        "29CE78": "Save target X. All eight rows use speeds +4 or -4 pixels per integration. The corresponding distances take 20, 22, 20, 22, 22, 24, 22 or 24 steps.",
+        "29CE83": "Initialize sequence ten.",
+        "29CE89": "Choose movement."
+      }
+    },
+    {
+      "at": "29CE8E",
+      "count": 7,
+      "role": "Companions with bit seven clear.",
+      "m": 8,
+      "x": 8,
+      "notes": {
+        "29CE90": "Bit seven chooses the only launch writer.",
+        "29CE96": "Outside camera window enters state four.",
+        "29CE9C": "Integrate before queue.",
+        "29CEA0": "Skip the shared output block."
+      }
+    },
+    {
+      "at": "29CEA2",
+      "count": 19,
+      "role": "Marked companion publishes the launch words.",
+      "m": 8,
+      "x": 8,
+      "notes": {
+        "29CEA6": "Integrate first.",
+        "29CEAE": "Compare current integer X with saved target.",
+        "29CEB2": "Require exact equality.",
+        "29CEB4": "Clear $1F57 to release the waiting attack.",
+        "29CEBB": "Publish integer X.",
+        "29CEC0": "Publish integer Y.",
+        "29CEC5": "Publish signed VX.",
+        "29CECC": "Advance this companion to four.",
+        "29CECE": "Queue on both matching and nonmatching movement updates."
+      }
+    },
+    {
+      "at": "80D15A",
+      "count": 16,
+      "role": "Companion pass.",
+      "m": 8,
+      "x": 8,
+      "notes": {
+        "80D15C": "Scan $1318..$1517.",
+        "80D166": "Active records dispatch here.",
+        "80D171": "Advance by $40.",
+        "80D177": "Eight slots in the normal pass."
+      }
+    },
+    {
+      "at": "80D1AA",
+      "count": 12,
+      "role": "Dispatch a companion.",
+      "m": 8,
+      "x": 8,
+      "notes": {
+        "80D1BA": "Load the distinct pool selector.",
+        "80D1BE": "Index by twice +$0A."
+      }
+    },
+    {
+      "at": "80D1C1",
+      "count": 16,
+      "role": "Regular type 3 pass.",
+      "m": 8,
+      "x": 8,
+      "notes": {
+        "80D1C3": "Pool base $0D18.",
+        "80D1C7": "Force byte A and indexes.",
+        "80D1CB": "Skip inactive slots.",
+        "80D1CD": "Dispatch with D at this slot.",
+        "80D1D3": "Shared pass gate can change scan handling.",
+        "80D1D8": "Move to the next $40-byte record.",
+        "80D1DE": "Exclusive end $10D8 gives fifteen records."
+      }
+    },
+    {
+      "at": "80D211",
+      "count": 12,
+      "role": "Resolve owner and child through one directory.",
+      "m": 8,
+      "x": 8,
+      "notes": {
+        "80D215": "Save previous integer X.",
+        "80D219": "Save previous Y.",
+        "80D21F": "Clear bit seven of +$0E.",
+        "80D221": "Read +$0A.",
+        "80D223": "Double the selector.",
+        "80D225": "Index the table at $FB8E. Bank $80 mirrors the $00 listing."
+      }
+    },
+    {
+      "at": "80FB6A",
+      "count": 2,
+      "role": "Companion bridge.",
+      "m": 8,
+      "x": 8,
+      "notes": {
+        "80FB6A": "Long call for ID $2A."
+      }
+    },
+    {
+      "at": "80FE17",
+      "count": 2,
+      "role": "Owner bridge.",
+      "m": 8,
+      "x": 8,
+      "notes": {
+        "80FE17": "Call selector $59.",
+        "80FE1B": "Return to the type 3 pass."
+      }
+    },
+    {
+      "at": "80FE2B",
+      "count": 2,
+      "role": "Allocated attack bridge.",
+      "m": 8,
+      "x": 8,
+      "notes": {
+        "80FE2B": "Call the bank $29 controller with byte A and indexes.",
+        "80FE2F": "Return after its long return."
+      }
+    }
+  ],
+  "fields": [
+    {
+      "base": "Type 3 $5D, D",
+      "offset": "+$00",
+      "size": 1,
+      "meaning": "Activation byte set via the allocated X pointer, then cleared at release.",
+      "refs": [
+        "15F42B",
+        "00DB5E"
+      ]
+    },
+    {
+      "base": "Type 3 $5D, D",
+      "offset": "+$01",
+      "size": 1,
+      "meaning": "Even byte offset for initialization, main processing and release.",
+      "refs": [
+        "29B5A3",
+        "29B602",
+        "29B6C6",
+        "29B6D2"
+      ]
+    },
+    {
+      "base": "Type 3 $5D, D",
+      "offset": "+$02",
+      "size": 1,
+      "meaning": "Startup step zero or two. Reused for active wait zero, flight two and terminal four.",
+      "refs": [
+        "29B5F4",
+        "29B604",
+        "29B63D",
+        "29B74F"
+      ]
+    },
+    {
+      "base": "Type 3 $5D, D",
+      "offset": "+$03",
+      "size": 1,
+      "meaning": "Flight offset zero, two, four or six. Reset on launch and terminal entry.",
+      "refs": [
+        "29B63F",
+        "29B671",
+        "29B694",
+        "29B6B2",
+        "29B751"
+      ]
+    },
+    {
+      "base": "Type 3 $5D, D",
+      "offset": "+$05",
+      "size": 2,
+      "meaning": "Integer X copied from shared origin plus eight if VX is nonnegative, minus eight otherwise.",
+      "refs": [
+        "29B61F",
+        "29B625",
+        "29B628"
+      ]
+    },
+    {
+      "base": "Type 3 $5D, D",
+      "offset": "+$08",
+      "size": 2,
+      "meaning": "Integer Y copied without displacement.",
+      "refs": [
+        "29B62E",
+        "29B631"
+      ]
+    },
+    {
+      "base": "Type 3 $5D, D",
+      "offset": "+$0A",
+      "size": 1,
+      "meaning": "Selector $5D in the $FB8E directory.",
+      "refs": [
+        "15F430",
+        "80D221"
+      ]
+    },
+    {
+      "base": "Type 3 $5D, D",
+      "offset": "+$11",
+      "size": 1,
+      "meaning": "Flags initialized to $29. Set bits $30 at transition.",
+      "refs": [
+        "29B5BD",
+        "29B684"
+      ]
+    },
+    {
+      "base": "Type 3 $5D, D",
+      "offset": "+$12",
+      "size": 1,
+      "meaning": "Queue selector two.",
+      "refs": [
+        "29B5C3"
+      ]
+    },
+    {
+      "base": "Type 3 $5D, D",
+      "offset": "+$16",
+      "size": 1,
+      "meaning": "Group $99 before sequence zero.",
+      "refs": [
+        "29B5E8",
+        "29B5EC"
+      ]
+    },
+    {
+      "base": "Type 3 $5D, D",
+      "offset": "+$1A",
+      "size": 2,
+      "meaning": "Signed VX copied from launch record. High byte used by acceleration sign tests.",
+      "refs": [
+        "29B62A",
+        "29B754",
+        "29B75A"
+      ]
+    },
+    {
+      "base": "Type 3 $5D, D",
+      "offset": "+$1C",
+      "size": 2,
+      "meaning": "VY starts at zero.",
+      "refs": [
+        "29B62C"
+      ]
+    },
+    {
+      "base": "Type 3 $5D, D",
+      "offset": "+$1E",
+      "size": 1,
+      "meaning": "Vertical acceleration magnitude starts at zero and later becomes sixteen.",
+      "refs": [
+        "29B639",
+        "29B68A"
+      ]
+    },
+    {
+      "base": "Type 3 $5D, D",
+      "offset": "+$1F",
+      "size": 1,
+      "meaning": "Horizontal acceleration magnitude sixteen.",
+      "refs": [
+        "29B637",
+        "29B688"
+      ]
+    },
+    {
+      "base": "Type 3 $5D, D",
+      "offset": "+$20",
+      "size": 2,
+      "meaning": "Near descriptor $06:DAA0.",
+      "refs": [
+        "29B5DD"
+      ]
+    },
+    {
+      "base": "Type 3 $5D, D",
+      "offset": "+$26",
+      "size": 1,
+      "meaning": "Contact damage six.",
+      "refs": [
+        "29B5CF"
+      ]
+    },
+    {
+      "base": "Type 3 $5D, D",
+      "offset": "+$27",
+      "size": 1,
+      "meaning": "One initial HP.",
+      "refs": [
+        "29B5CB"
+      ]
+    },
+    {
+      "base": "Type 3 $5D, D",
+      "offset": "+$28",
+      "size": 1,
+      "meaning": "Response row $0C.",
+      "refs": [
+        "29B5C7"
+      ]
+    },
+    {
+      "base": "Type 3 $5D, D",
+      "offset": "+$31",
+      "size": 2,
+      "meaning": "Near pointer $A4D1 used by $08:CA5C under temporary DB $05.",
+      "refs": [
+        "29B5D8",
+        "29B766"
+      ]
+    },
+    {
+      "base": "Type 3 $5D, D",
+      "offset": "+$33",
+      "size": 1,
+      "meaning": "Modulo-three index used by startup, size changes and transfer selection.",
+      "refs": [
+        "29B5F0",
+        "29B5F7",
+        "29B65A",
+        "29B7C2",
+        "29B7E5",
+        "29B7ED"
+      ]
+    },
+    {
+      "base": "Type 3 $5D, D",
+      "offset": "+$35",
+      "size": 2,
+      "meaning": "Orientation input. Starts at zero and is complemented then masked to nine bits.",
+      "refs": [
+        "29B5D3",
+        "29B76C",
+        "29B771"
+      ]
+    },
+    {
+      "base": "Type 3 $5D, D",
+      "offset": "+$37",
+      "size": 2,
+      "meaning": "Scale word. Two descent rates and exact threshold tests.",
+      "refs": [
+        "29B5E2",
+        "29B666",
+        "29B6A7",
+        "29B7A8"
+      ]
+    },
+    {
+      "base": "Type 3 $5D, D",
+      "offset": "+$3C",
+      "size": 1,
+      "meaning": "Masked player HP saved across contact.",
+      "refs": [
+        "29B734",
+        "29B73F"
+      ]
+    },
+    {
+      "base": "Type 3 $5D, D",
+      "offset": "+$3D",
+      "size": 1,
+      "meaning": "45 attempts until retirement after contact. Each consumes one count regardless of success.",
+      "refs": [
+        "29B74B",
+        "29B6CC"
+      ]
+    },
+    {
+      "base": "Type 3 $59, D",
+      "offset": "+$02",
+      "size": 1,
+      "meaning": "Combat selector $0C enters the attack. Reset on allocation failure or negative terminal flag.",
+      "refs": [
+        "15F210",
+        "15F1A4",
+        "15F4A2"
+      ]
+    },
+    {
+      "base": "Type 3 $59, D",
+      "offset": "+$03",
+      "size": 1,
+      "meaning": "Attack substate zero, two or four.",
+      "refs": [
+        "15F417",
+        "15F437",
+        "15F496",
+        "15F4A4"
+      ]
+    },
+    {
+      "base": "Type 3 $59, D",
+      "offset": "+$33",
+      "size": 1,
+      "meaning": "Polling countdown. One initially, then eight on recheck.",
+      "refs": [
+        "15F492",
+        "15F499",
+        "15F515"
+      ]
+    },
+    {
+      "base": "Pool $1318 ID $2A subtype six, D",
+      "offset": "+$37",
+      "size": 1,
+      "meaning": "Lower bits select an eight-byte row. Only bit seven set may publish.",
+      "refs": [
+        "15F470",
+        "29CE52",
+        "29CE90"
+      ]
+    },
+    {
+      "base": "Pool $1318 ID $2A subtype six, D",
+      "offset": "+$38",
+      "size": 2,
+      "meaning": "Target X requires exact equality after movement.",
+      "refs": [
+        "29CE78",
+        "29CEAE"
+      ]
+    },
+    {
+      "base": "Shared low WRAM",
+      "offset": "$1F57",
+      "size": 1,
+      "meaning": "Owner resets to zero, child signals one, marked companion signals zero, child finally writes $FF.",
+      "refs": [
+        "15F422",
+        "29B5FD",
+        "15F43E",
+        "29CEB4",
+        "29B612",
+        "29B6D7",
+        "15F49D"
+      ]
+    },
+    {
+      "base": "Shared low WRAM",
+      "offset": "$1F58",
+      "size": 2,
+      "meaning": "Integer origin X.",
+      "refs": [
+        "29CEBB",
+        "29B625"
+      ]
+    },
+    {
+      "base": "Shared low WRAM",
+      "offset": "$1F5A",
+      "size": 2,
+      "meaning": "Integer origin Y.",
+      "refs": [
+        "29CEC0",
+        "29B62E"
+      ]
+    },
+    {
+      "base": "Shared low WRAM",
+      "offset": "$1F5C",
+      "size": 2,
+      "meaning": "Signed launch velocity X.",
+      "refs": [
+        "29CEC5",
+        "29B61C"
+      ]
+    }
+  ],
+  "pointers": [
+    {
+      "at": "15F005",
+      "use": "15F002",
+      "width": 2,
+      "target": "15F00B",
+      "bank": "15",
+      "meaning": "Owner subtype zero from stage $0B placement index 104."
+    },
+    {
+      "at": "15F012",
+      "use": "15F00D",
+      "width": 2,
+      "target": "15F172",
+      "bank": "15",
+      "meaning": "Owner main state two reaches combat."
+    },
+    {
+      "at": "15F1AA",
+      "use": "15F1A9",
+      "width": 3,
+      "target": "08D752",
+      "bank": "08",
+      "meaning": "Perform shared contact after the action."
+    },
+    {
+      "at": "15F1AE",
+      "use": "15F1AD",
+      "width": 2,
+      "target": "15F58C",
+      "bank": "15",
+      "meaning": "Continue through the owner tail."
+    },
+    {
+      "at": "15F1B2",
+      "use": "15F1A6",
+      "width": 2,
+      "target": "15F1EC",
+      "bank": "15",
+      "meaning": "Owner combat step two selects the next action."
+    },
+    {
+      "at": "15F1BC",
+      "use": "15F1A6",
+      "width": 2,
+      "target": "15F417",
+      "bank": "15",
+      "meaning": "Combat offset $0C selects the three-step launch controller."
+    },
+    {
+      "at": "15F1F1",
+      "use": "15F1F0",
+      "width": 3,
+      "target": "08CB42",
+      "bank": "08",
+      "meaning": "Random draw."
+    },
+    {
+      "at": "15F205",
+      "use": "15F204",
+      "width": 3,
+      "target": "08CB42",
+      "bank": "08",
+      "meaning": "Random draw."
+    },
+    {
+      "at": "15F41C",
+      "use": "15F419",
+      "width": 2,
+      "target": "15F422",
+      "bank": "15",
+      "meaning": "Owner launch step zero requests $5D."
+    },
+    {
+      "at": "15F41E",
+      "use": "15F419",
+      "width": 2,
+      "target": "15F43E",
+      "bank": "15",
+      "meaning": "Owner step two waits for readiness and requests the companion group."
+    },
+    {
+      "at": "15F420",
+      "use": "15F419",
+      "width": 2,
+      "target": "15F499",
+      "bank": "15",
+      "meaning": "Owner step four periodically polls the terminal sign."
+    },
+    {
+      "at": "15F426",
+      "use": "15F425",
+      "width": 3,
+      "target": "00DAE5",
+      "bank": "00",
+      "meaning": "Return A8 and X16, Z set on success."
+    },
+    {
+      "at": "15F444",
+      "use": "15F443",
+      "width": 3,
+      "target": "08CB42",
+      "bank": "08",
+      "meaning": "Draw a row selector and keep three bits."
+    },
+    {
+      "at": "15F463",
+      "use": "15F462",
+      "width": 2,
+      "target": "15F830",
+      "bank": "15",
+      "meaning": "Attempt an ID $2A subtype six allocation."
+    },
+    {
+      "at": "15F4A8",
+      "use": "15F4A7",
+      "width": 2,
+      "target": "15F513",
+      "bank": "15",
+      "meaning": "Refresh motion and poll interval."
+    },
+    {
+      "at": "15F4AB",
+      "use": "15F4AA",
+      "width": 3,
+      "target": "00D9AF",
+      "bank": "00",
+      "meaning": "Integrate owner motion."
+    },
+    {
+      "at": "15F518",
+      "use": "15F517",
+      "width": 3,
+      "target": "08CB42",
+      "bank": "08",
+      "meaning": "Sample a direction."
+    },
+    {
+      "at": "15F834",
+      "use": "15F833",
+      "width": 3,
+      "target": "00DB1C",
+      "bank": "00",
+      "meaning": "Try the separate $1318 pool."
+    },
+    {
+      "at": "29B5A8",
+      "use": "29B5A5",
+      "width": 2,
+      "target": "29B5AE",
+      "bank": "29",
+      "meaning": "Main action +$00, program-bank word."
+    },
+    {
+      "at": "29B5AA",
+      "use": "29B5A5",
+      "width": 2,
+      "target": "29B607",
+      "bank": "29",
+      "meaning": "Main action +$02, program-bank word."
+    },
+    {
+      "at": "29B5AC",
+      "use": "29B5A5",
+      "width": 2,
+      "target": "29B6D5",
+      "bank": "29",
+      "meaning": "Main action +$04, program-bank word."
+    },
+    {
+      "at": "29B5B4",
+      "use": "29B5B3",
+      "width": 2,
+      "target": "29B766",
+      "bank": "29",
+      "meaning": "Also runs on the update that signals readiness."
+    },
+    {
+      "at": "29B5B7",
+      "use": "29B5B0",
+      "width": 2,
+      "target": "29B5BB",
+      "bank": "29",
+      "meaning": "Startup +$00, program-bank word."
+    },
+    {
+      "at": "29B5B9",
+      "use": "29B5B0",
+      "width": 2,
+      "target": "29B5F7",
+      "bank": "29",
+      "meaning": "Startup +$02, program-bank word."
+    },
+    {
+      "at": "29B5ED",
+      "use": "29B5EC",
+      "width": 3,
+      "target": "08C690",
+      "bank": "08",
+      "meaning": "Initialize sequence zero."
+    },
+    {
+      "at": "29B60C",
+      "use": "29B609",
+      "width": 2,
+      "target": "29B612",
+      "bank": "29",
+      "meaning": "Active phase +$00, program-bank word."
+    },
+    {
+      "at": "29B60E",
+      "use": "29B609",
+      "width": 2,
+      "target": "29B642",
+      "bank": "29",
+      "meaning": "Active phase +$02, program-bank word."
+    },
+    {
+      "at": "29B610",
+      "use": "29B609",
+      "width": 2,
+      "target": "29B6C9",
+      "bank": "29",
+      "meaning": "Active phase +$04, program-bank word."
+    },
+    {
+      "at": "29B648",
+      "use": "29B647",
+      "width": 2,
+      "target": "29B766",
+      "bank": "29",
+      "meaning": "Advance the cycle after movement even when it changed +$01 or +$02."
+    },
+    {
+      "at": "29B64B",
+      "use": "29B64A",
+      "width": 3,
+      "target": "00D859",
+      "bank": "00",
+      "meaning": "Tail transfer to the visibility queue without another phase test."
+    },
+    {
+      "at": "29B64E",
+      "use": "29B644",
+      "width": 2,
+      "target": "29B656",
+      "bank": "29",
+      "meaning": "Flight subphase +$00, program-bank word."
+    },
+    {
+      "at": "29B650",
+      "use": "29B644",
+      "width": 2,
+      "target": "29B674",
+      "bank": "29",
+      "meaning": "Flight subphase +$02, program-bank word."
+    },
+    {
+      "at": "29B652",
+      "use": "29B644",
+      "width": 2,
+      "target": "29B697",
+      "bank": "29",
+      "meaning": "Flight subphase +$04, program-bank word."
+    },
+    {
+      "at": "29B654",
+      "use": "29B644",
+      "width": 2,
+      "target": "29B6B7",
+      "bank": "29",
+      "meaning": "Flight subphase +$06, program-bank word."
+    },
+    {
+      "at": "29B657",
+      "use": "29B656",
+      "width": 3,
+      "target": "29B754",
+      "bank": "29",
+      "meaning": "Choose acceleration opposing horizontal speed and integrate."
+    },
+    {
+      "at": "29B675",
+      "use": "29B674",
+      "width": 3,
+      "target": "29B754",
+      "bank": "29",
+      "meaning": "Integrate under the first sign rule."
+    },
+    {
+      "at": "29B67F",
+      "use": "29B67E",
+      "width": 3,
+      "target": "08DF87",
+      "bank": "08",
+      "meaning": "Pass duration $3C to the shared control helper."
+    },
+    {
+      "at": "29B68F",
+      "use": "29B68E",
+      "width": 3,
+      "target": "00851E",
+      "bank": "00",
+      "meaning": "Issue a shared command."
+    },
+    {
+      "at": "29B698",
+      "use": "29B697",
+      "width": 3,
+      "target": "29B75A",
+      "bank": "29",
+      "meaning": "Accelerate along the horizontal sign and integrate with vertical acceleration."
+    },
+    {
+      "at": "29B6B5",
+      "use": "29B6B4",
+      "width": 2,
+      "target": "29B72F",
+      "bank": "29",
+      "meaning": "All paths now test contact."
+    },
+    {
+      "at": "29B6B8",
+      "use": "29B6B7",
+      "width": 3,
+      "target": "29B75A",
+      "bank": "29",
+      "meaning": "Integrate before culling."
+    },
+    {
+      "at": "29B6BC",
+      "use": "29B6BB",
+      "width": 3,
+      "target": "00D813",
+      "bank": "00",
+      "meaning": "Accept camera-relative X -64..319 and Y -64..287."
+    },
+    {
+      "at": "29B6C2",
+      "use": "29B6C1",
+      "width": 2,
+      "target": "29B72F",
+      "bank": "29",
+      "meaning": "Inside the window test contact."
+    },
+    {
+      "at": "29B6CA",
+      "use": "29B6C9",
+      "width": 2,
+      "target": "29B6DE",
+      "bank": "29",
+      "meaning": "One effect attempt precedes each decrement."
+    },
+    {
+      "at": "29B6DB",
+      "use": "29B6DA",
+      "width": 3,
+      "target": "00DB5C",
+      "bank": "00",
+      "meaning": "Local record release without an external placement latch write."
+    },
+    {
+      "at": "29B6DF",
+      "use": "29B6DE",
+      "width": 3,
+      "target": "08CB42",
+      "bank": "08",
+      "meaning": "One unconditional random draw."
+    },
+    {
+      "at": "29B6E9",
+      "use": "29B6E8",
+      "width": 3,
+      "target": "00851E",
+      "bank": "00",
+      "meaning": "Submit the command."
+    },
+    {
+      "at": "29B6ED",
+      "use": "29B6EC",
+      "width": 3,
+      "target": "00DA97",
+      "bank": "00",
+      "meaning": "Search the $1818 pool. Returns with byte A and word indexes."
+    },
+    {
+      "at": "29B70C",
+      "use": "29B70B",
+      "width": 2,
+      "target": "29B720",
+      "bank": "29",
+      "meaning": "Get signed random X offset."
+    },
+    {
+      "at": "29B715",
+      "use": "29B714",
+      "width": 2,
+      "target": "29B720",
+      "bank": "29",
+      "meaning": "Draw Y independently."
+    },
+    {
+      "at": "29B721",
+      "use": "29B720",
+      "width": 3,
+      "target": "08CB42",
+      "bank": "08",
+      "meaning": "The draw preserves the word-width caller."
+    },
+    {
+      "at": "29B737",
+      "use": "29B736",
+      "width": 3,
+      "target": "08D752",
+      "bank": "08",
+      "meaning": "Check player and ride contact."
+    },
+    {
+      "at": "29B744",
+      "use": "29B743",
+      "width": 3,
+      "target": "08D79A",
+      "bank": "08",
+      "meaning": "Otherwise check weapons."
+    },
+    {
+      "at": "29B75F",
+      "use": "29B75E",
+      "width": 3,
+      "target": "00D919",
+      "bank": "00",
+      "meaning": "Subtract +$1F from VX and +$1E from VY before integrating."
+    },
+    {
+      "at": "29B763",
+      "use": "29B762",
+      "width": 3,
+      "target": "00D93A",
+      "bank": "00",
+      "meaning": "Add +$1F to VX and subtract +$1E from VY before integrating. The shared helper returns to the long-call site."
+    },
+    {
+      "at": "29B767",
+      "use": "29B766",
+      "width": 3,
+      "target": "08CA5C",
+      "bank": "08",
+      "meaning": "The shared lookup uses +$31 and restores byte widths."
+    },
+    {
+      "at": "29B7D9",
+      "use": "29B7D8",
+      "width": 3,
+      "target": "7E2680",
+      "bank": "7E",
+      "meaning": "Call the WRAM service with A=3, X=1 and Y=0."
+    },
+    {
+      "at": "29B7E2",
+      "use": "29B7E1",
+      "width": 3,
+      "target": "08E39B",
+      "bank": "08",
+      "meaning": "Transfer helper returns through SEP #$30."
+    },
+    {
+      "at": "29B7F2",
+      "use": "29B7F1",
+      "width": 3,
+      "target": "08E303",
+      "bank": "08",
+      "meaning": "One further update runs on wrap."
+    },
+    {
+      "at": "29CCE1",
+      "use": "29CCD8",
+      "width": 2,
+      "target": "29CE33",
+      "bank": "29",
+      "meaning": "Companion subtype six."
+    },
+    {
+      "at": "29CD33",
+      "use": "29CD32",
+      "width": 3,
+      "target": "00DB67",
+      "bank": "00",
+      "meaning": "Clear extended record header."
+    },
+    {
+      "at": "29CE38",
+      "use": "29CE35",
+      "width": 2,
+      "target": "29CE3E",
+      "bank": "29",
+      "meaning": "Companion phase +$00, program-bank word."
+    },
+    {
+      "at": "29CE3A",
+      "use": "29CE35",
+      "width": 2,
+      "target": "29CE8E",
+      "bank": "29",
+      "meaning": "Companion phase +$02, program-bank word."
+    },
+    {
+      "at": "29CE3C",
+      "use": "29CE35",
+      "width": 2,
+      "target": "29CD32",
+      "bank": "29",
+      "meaning": "Companion phase +$04, program-bank word."
+    },
+    {
+      "at": "29CE84",
+      "use": "29CE83",
+      "width": 3,
+      "target": "08C690",
+      "bank": "08",
+      "meaning": "Initialize sequence ten."
+    },
+    {
+      "at": "29CE93",
+      "use": "29CE92",
+      "width": 3,
+      "target": "00D813",
+      "bank": "00",
+      "meaning": "Companions with bit seven clear."
+    },
+    {
+      "at": "29CE99",
+      "use": "29CE98",
+      "width": 3,
+      "target": "08C673",
+      "bank": "08",
+      "meaning": "Companions with bit seven clear."
+    },
+    {
+      "at": "29CE9D",
+      "use": "29CE9C",
+      "width": 3,
+      "target": "00D9AF",
+      "bank": "00",
+      "meaning": "Integrate before queue."
+    },
+    {
+      "at": "29CEA3",
+      "use": "29CEA2",
+      "width": 3,
+      "target": "08C673",
+      "bank": "08",
+      "meaning": "Marked companion publishes the launch words."
+    },
+    {
+      "at": "29CEA7",
+      "use": "29CEA6",
+      "width": 3,
+      "target": "00D9AF",
+      "bank": "00",
+      "meaning": "Integrate first."
+    },
+    {
+      "at": "29CECF",
+      "use": "29CECE",
+      "width": 3,
+      "target": "00D859",
+      "bank": "00",
+      "meaning": "Queue on both matching and nonmatching movement updates."
+    },
+    {
+      "at": "80D167",
+      "use": "80D166",
+      "width": 2,
+      "target": "80D1AA",
+      "bank": "80",
+      "meaning": "Active records dispatch here."
+    },
+    {
+      "at": "80D1CE",
+      "use": "80D1CD",
+      "width": 2,
+      "target": "80D211",
+      "bank": "80",
+      "meaning": "Dispatch with D at this slot."
+    },
+    {
+      "at": "80FA8B",
+      "use": "80D1BE",
+      "width": 2,
+      "target": "80FB6A",
+      "bank": "80",
+      "meaning": "Selector $2A in the separate companion pool."
+    },
+    {
+      "at": "80FB6B",
+      "use": "80FB6A",
+      "width": 3,
+      "target": "29CCD6",
+      "bank": "29",
+      "meaning": "Long call for ID $2A."
+    },
+    {
+      "at": "80FC40",
+      "use": "80D225",
+      "width": 2,
+      "target": "80FE17",
+      "bank": "80",
+      "meaning": "Type 3 selector $59 is the placed owner. Its doubled index is $B2."
+    },
+    {
+      "at": "80FC48",
+      "use": "80D225",
+      "width": 2,
+      "target": "80FE2B",
+      "bank": "80",
+      "meaning": "Type 3 selector $5D, doubled byte index $BA at $80:FB8E."
+    },
+    {
+      "at": "80FE18",
+      "use": "80FE17",
+      "width": 3,
+      "target": "15F000",
+      "bank": "15",
+      "meaning": "Call selector $59."
+    },
+    {
+      "at": "80FE2C",
+      "use": "80FE2B",
+      "width": 3,
+      "target": "29B5A3",
+      "bank": "29",
+      "meaning": "Call the bank $29 controller with byte A and indexes."
+    }
+  ]
+}

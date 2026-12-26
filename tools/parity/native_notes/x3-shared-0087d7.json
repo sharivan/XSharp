@@ -1,0 +1,1599 @@
+{
+  "id": "x3-shared-0087d7",
+  "game": "X3",
+  "title": "Shared VRAM initialization during checkpoint and task changes",
+  "summary": "X3 USA revision 00, SHA-1 B226F7EC59283B05C1E276E2F433893F45027CAC. With byte registers and DBR $06, the X selector chooses a VRAM word address, independent of stage and checkpoint numbers. The routine gates NMI and HDMA, forces blank, writes 256 words, zeros the display shadow and enables NMI. Live display state and the shadow differ on return. Of 32 direct JSR sites in the first physical LoROM bank, 28 form fourteen ordered $00 then $01 pairs. Three use a single literal and the direct-page wrapper inherits X. No shown caller tests a returned status. A checkpoint reader should keep these side effects separate from record selection.",
+  "sources": [
+    "docs/parity/native-code/x3/x3-boot-scheduler.md",
+    "docs/parity/native-code/x3/x3-interrupts.md",
+    "docs/parity/native-code/x3/x3-additional-checkpoints-00.md",
+    "docs/parity/native-code/x3/x3-additional-checkpoints-12.md",
+    "docs/parity/native-code/x3/x3-additional-checkpoints-14.md",
+    "docs/parity/native-code/x3/x3-life-cycle.md",
+    "docs/parity/native-code/x3/x3-checkpoint-loader.md",
+    "docs/parity/native-code/x3/x3-stage-route.md"
+  ],
+  "blocks": [
+    {
+      "at": "0087D7",
+      "m": 8,
+      "x": 8,
+      "count": 24,
+      "role": "Enter in M8/X8. Keep X intact until the one-byte high-address lookup.",
+      "notes": {
+        "008801": "Consume the next bit in the same way.",
+        "008806": "Return the first result to the low byte and move the second to the high byte.",
+        "008807": "Reload seven for an inclusive countdown to zero. The input X is no longer live.",
+        "008809": "Widen only A for the paired port write.",
+        "0087D7": "Write shadow $C3 bit 0 alone to $4200, suppressing its NMI and timer enable bits.",
+        "0087DB": "Disable all HDMA channels in hardware without clearing the software mask here.",
+        "0087DE": "Acknowledge the NMI latch, force blank, and update the shadow.",
+        "0087E4": "$80 selects increment by one word after the high-port write.",
+        "0087E7": "Begin with low address byte zero.",
+        "0087EA": "DBR $06 selects $10 for X=0 and $00 for X=1. The program-bank byte at $00:817C is a different instruction.",
+        "0087ED": "Set the high byte of the VRAM word address.",
+        "0087F0": "Start the outer counter at zero.",
+        "0087F2": "Save one byte for recovery after the two Y passes.",
+        "0087F3": "The direct-page copy is shifted destructively.",
+        "0087F5": "Two eight-word runs per outer iteration.",
+        "0087F9": "Pop the low bit into carry.",
+        "0087FB": "Carry clear keeps zero. A set bit decrements zero to $FF.",
+        "0087FE": "Park the first byte in the hidden accumulator byte."
+      }
+    },
+    {
+      "at": "00880B",
+      "m": 16,
+      "x": 8,
+      "count": 4,
+      "role": "Repeat one 16-bit port write eight times, with 8-bit X.",
+      "notes": {
+        "008811": "Narrow A before retrieving the saved counter.",
+        "00880B": "The low and high bytes go to $2118 and $2119 in that order.",
+        "00880F": "X=7 through zero each write once. Underflow leaves $FF and exits."
+      }
+    },
+    {
+      "at": "008813",
+      "m": 8,
+      "x": 8,
+      "count": 9,
+      "role": "Complete the two-pass inner loop and advance the saved outer counter.",
+      "notes": {
+        "008814": "Y=1 repeats with the two remaining bits. Y=0 reaches PLA.",
+        "008816": "Recover the original byte, balancing the PHA at $87F2.",
+        "008818": "The terminal value $10 sets carry. Later instructions leave it set.",
+        "008823": "Return M8/X8 with X=$FF, Y=0 and A low equal to $C3 OR $80. D and DBR are unchanged.",
+        "00881A": "Unsigned counter below 16 repeats. The total is 16 * 2 * 8 word writes.",
+        "00881C": "Clear the shadow only. The routine does not send zero directly to $2100.",
+        "00881F": "Re-enable NMI using shadow $C3 with bit 7 forced on. HDMA remains disabled by this service."
+      }
+    },
+    {
+      "at": "04DA74",
+      "m": 8,
+      "x": 8,
+      "count": 4,
+      "role": "Temporarily mask NMITIMEN without changing its software copy.",
+      "notes": {
+        "04DA74": "Read the absolute shadow rather than direct page.",
+        "04DA77": "Retain only the automatic controller-read enable bit.",
+        "04DA79": "Write $4200. X and Y are untouched.",
+        "04DA7C": "Long return in byte mode."
+      }
+    },
+    {
+      "at": "04DA51",
+      "m": 8,
+      "x": 8,
+      "count": 8,
+      "role": "Acknowledge the pending latch and set forced blank in the live register and its shadow.",
+      "notes": {
+        "04DA51": "Read RDNMI, which acknowledges the latch.",
+        "04DA54": "When the returned sign bit is clear, skip the second read.",
+        "04DA56": "One conditional reread, with no polling loop.",
+        "04DA5C": "Set forced blank, retaining the existing low bits.",
+        "04DA5E": "Write display control immediately.",
+        "04DA61": "Mirror the same value in WRAM before returning."
+      }
+    },
+    {
+      "at": "04DA6B",
+      "m": 8,
+      "x": 8,
+      "count": 4,
+      "role": "Re-enable the NMI bit, irrespective of its previous value in the shadow.",
+      "notes": {
+        "04DA6B": "Re-read the unchanged interrupt-control shadow.",
+        "04DA6E": "Set bit 7 unconditionally.",
+        "04DA70": "Write NMITIMEN only. This leaves $420C for another path.",
+        "04DA73": "Carry still reflects the outer loop comparison."
+      }
+    },
+    {
+      "at": "0087CD",
+      "m": 8,
+      "x": 8,
+      "count": 6,
+      "role": "Long-return wrapper explicitly supplies D zero and forwards X.",
+      "notes": {
+        "0087CD": "Save the original direct page.",
+        "0087CE": "Push a zero word independently of M.",
+        "0087D1": "Replace D so that temporary +$02 maps to $0002.",
+        "0087D2": "Forward X without a bound check. Byte entry widths are required here too.",
+        "0087D5": "Restore the caller direct page, changing N and Z.",
+        "0087D6": "The worker uses RTS, while this wrapper uses RTL."
+      }
+    },
+    {
+      "at": "008036",
+      "m": 16,
+      "x": 16,
+      "count": 4,
+      "role": "Boot initializes the data bank used by the absolute lookup.",
+      "notes": {
+        "008036": "Narrow both register classes.",
+        "008038": "The literal is the data bank number.",
+        "00803B": "Install $06. This does not change PBR."
+      }
+    },
+    {
+      "at": "0080BE",
+      "m": 8,
+      "x": 8,
+      "count": 1,
+      "role": "Bank-zero scheduler entry from the reset path.",
+      "notes": {
+        "0080BE": "Continue in PBR $00 with DBR $06."
+      }
+    },
+    {
+      "at": "008178",
+      "m": 16,
+      "x": 8,
+      "count": 6,
+      "role": "The program-bank mirror at the same low address belongs to scheduler stack handling.",
+      "notes": {
+        "00817C": "TSC at $00:817C demonstrates why the worker must resolve $817C,X using the data bank.",
+        "00817D": "Store the saved stack pointer as a word.",
+        "00817F": "Reestablish both byte widths for dispatch."
+      }
+    },
+    {
+      "at": "088314",
+      "m": 8,
+      "x": 8,
+      "count": 3,
+      "role": "Consumer in the common NMI path, copied from ROM $08:8314 to WRAM $7E:2314.",
+      "notes": {
+        "088314": "Read the software channel mask on the admitted common update.",
+        "088316": "This later path can re-enable HDMA after $87DB.",
+        "088319": "A zero mask skips the extra copy and reaches the display shadow."
+      }
+    },
+    {
+      "at": "08832B",
+      "m": 8,
+      "x": 8,
+      "count": 3,
+      "role": "Common NMI path at runtime $7E:232B, also reached when normal transfers are skipped.",
+      "notes": {
+        "088330": "Relative branch within the relocated block reaches $7E:2334.",
+        "08832B": "Read the current shadow through D zero. It can have changed since the worker returned.",
+        "08832D": "Transfer that value to live INIDISP here."
+      }
+    },
+    {
+      "at": "088345",
+      "m": 8,
+      "x": 8,
+      "count": 4,
+      "role": "Alternate display path at runtime $7E:2345 uses a literal brightness.",
+      "notes": {
+        "088347": "Set the alternate interrupt mask.",
+        "08834C": "This path sends $0F to $2100 independently of $B4."
+      }
+    },
+    {
+      "at": "00813C",
+      "m": 8,
+      "x": 8,
+      "count": 8,
+      "role": "Start a task in the same program bank through its descriptor.",
+      "notes": {
+        "008147": "Install the saved task stack.",
+        "008148": "The descriptor word at $0032+X supplies a short target in PBR $00.",
+        "00813C": "Remember which $10-byte descriptor is active."
+      }
+    },
+    {
+      "at": "008162",
+      "m": 8,
+      "x": 8,
+      "count": 7,
+      "role": "After selected calls the task saves registers and yields to the dispatcher.",
+      "notes": {
+        "008162": "Preserve the current X, even if the initialization loop left it at $FF.",
+        "008169": "Store a waiting state and count as one word in the shared tail.",
+        "00816C": "Join $8178 with M16/X8."
+      }
+    },
+    {
+      "at": "0086F5",
+      "m": 8,
+      "x": 8,
+      "count": 4,
+      "role": "A common caller continuation schedules further work.",
+      "notes": {
+        "0086F5": "Run the common record reset.",
+        "0086FA": "Set the three low bits of +$A3.",
+        "0086FC": "Enter the scheduler save path."
+      }
+    },
+    {
+      "at": "008824",
+      "m": 8,
+      "x": 8,
+      "count": 9,
+      "role": "Independent cleanup in the common continuation.",
+      "notes": {
+        "008824": "Start clearing eight entries, each seven bytes apart.",
+        "008836": "Final byte at $0902 minus seven.",
+        "008839": "Disable HDMA again. The mask in WRAM is a separate field."
+      }
+    },
+    {
+      "at": "008841",
+      "m": 8,
+      "x": 8,
+      "count": 15,
+      "role": "Identify the separate work-area reset reached by many callers.",
+      "notes": {
+        "008841": "Preserve the data bank.",
+        "008848": "Switch the data bank temporarily to $00.",
+        "008851": "Clear a word and advance two bytes.",
+        "008857": "Loop on the remaining word count.",
+        "008859": "Restore caller widths before returning.",
+        "00884B": "Begin at $09D8.",
+        "00884E": "Write $0ACF words in total."
+      }
+    },
+    {
+      "at": "00885A",
+      "m": 8,
+      "x": 8,
+      "count": 2,
+      "role": "Restore the caller data bank.",
+      "notes": {
+        "00885A": "The temporary DBR zero does not persist across this helper."
+      }
+    },
+    {
+      "at": "0088E9",
+      "m": 8,
+      "x": 8,
+      "count": 15,
+      "role": "Stage 00 initialization explicitly clears the HDMA mask before both passes.",
+      "notes": {
+        "008902": "Begin common display setup.",
+        "008905": "Clear work records separately.",
+        "008908": "Reset channel records and $420C.",
+        "0088EB": "Advance the task state.",
+        "0088EF": "Set a separate 60-tick timer.",
+        "0088F4": "Reset the software HDMA mask.",
+        "0088F6": "Clear the same byte a second time.",
+        "0088FA": "Initialize the word range $1000 through $10FF.",
+        "0088FD": "Reload X because the worker returns $FF.",
+        "0088FF": "Initialize $0000 through $00FF.",
+        "00890B": "Complete setup via the scheduler tail."
+      }
+    },
+    {
+      "at": "009F26",
+      "m": 8,
+      "x": 8,
+      "count": 30,
+      "role": "Doppler III rematch setup runs both passes before preserving six player bytes.",
+      "notes": {
+        "009F28": "Advance the transition subphase to two.",
+        "009F2A": "Invoke transition setup.",
+        "009F2F": "Run the control service with $F1.",
+        "009F34": "Pass $20 to the next setup helper.",
+        "009F39": "X zero initializes at word $1000.",
+        "009F3E": "X one initializes at word zero.",
+        "009F41": "Replace the returned A with the player HP byte.",
+        "009F44": "Save the first byte at $7F:BE00.",
+        "009F4B": "The weapon selector is saved independently of the two passes.",
+        "009F67": "Final snapshot byte precedes work-area clearing.",
+        "009F6B": "Reinitialize display state.",
+        "009F6E": "Clear records after saving the player fields.",
+        "009F71": "Reset channel records.",
+        "009F76": "Process the list with Y=$20.",
+        "009F79": "Finish common setup.",
+        "009F7C": "Yield through the scheduler."
+      }
+    },
+    {
+      "at": "009AED",
+      "m": 8,
+      "x": 8,
+      "count": 16,
+      "role": "Doppler II initialization calls the worker only on the initial subphase.",
+      "notes": {
+        "009AEF": "A nonzero step skips these calls.",
+        "009AF5": "Long call to a WRAM service before the pair.",
+        "009AFE": "Advance the step.",
+        "009B02": "X zero selects the high-address pass.",
+        "009B07": "X one selects the low-address pass.",
+        "009B0A": "Supply a fresh Y, independent of the worker return.",
+        "009B0C": "Read the list for offset $20.",
+        "009B0F": "Run the common setup tail.",
+        "009B12": "Yield through the scheduler."
+      }
+    },
+    {
+      "at": "009D2F",
+      "m": 8,
+      "x": 8,
+      "count": 15,
+      "role": "The death transition decides any stage $0C checkpoint rewrite before the shared pair.",
+      "notes": {
+        "009D34": "Other stages skip the rewrite and still run both passes.",
+        "009D39": "A zero checkpoint also bypasses the write.",
+        "009D3D": "Nonzero checkpoint on stage $0C becomes one.",
+        "009D42": "Start at $1000 even if the checkpoint was changed.",
+        "009D47": "Then initialize $0000.",
+        "009D4A": "Prepare the display.",
+        "009D4D": "Clear the work area.",
+        "009D50": "Reset channel records.",
+        "009D53": "Finish via the scheduler tail."
+      }
+    },
+    {
+      "at": "00A193",
+      "m": 8,
+      "x": 8,
+      "count": 14,
+      "role": "A second life-cycle path yields before entering the same ordered pair.",
+      "notes": {
+        "00A197": "Initial indexed service, with X=$10 and Y=0.",
+        "00A19D": "Run the second indexed service.",
+        "00A1A1": "Yield before the display passes.",
+        "00A1A6": "Run selector zero.",
+        "00A1AB": "Run selector one with no intermediate branch on carry.",
+        "00A1AE": "Reinitialize display state.",
+        "00A1B1": "Clear work records.",
+        "00A1B4": "Reset channel records.",
+        "00A1B7": "Run shared completion."
+      }
+    },
+    {
+      "at": "00A277",
+      "m": 8,
+      "x": 8,
+      "count": 8,
+      "role": "The checkpoint loader uses only selector zero in this sequence.",
+      "notes": {
+        "00A277": "Expand the stage layout first.",
+        "00A27C": "Only words $1000 through $10FF are addressed by this pass.",
+        "00A27F": "Yield immediately, without loading selector one.",
+        "00A282": "Resume at the stage-load service.",
+        "00A285": "First follow-up helper.",
+        "00A288": "Second follow-up helper.",
+        "00A28B": "Yield again."
+      }
+    },
+    {
+      "at": "009A90",
+      "m": 8,
+      "x": 8,
+      "count": 8,
+      "role": "The stage transition runs a pair before the common reset.",
+      "notes": {
+        "009A92": "Selector zero initializes the first range.",
+        "009A97": "Selector one initializes the second.",
+        "009A9A": "Continue with the display reset.",
+        "009A9D": "Reset work records.",
+        "009AA0": "Reset the channel records.",
+        "009AA3": "Finish setup before a later isolated pass."
+      }
+    },
+    {
+      "at": "009AAF",
+      "m": 8,
+      "x": 8,
+      "count": 7,
+      "role": "A subsequent stage-transition call selects only the second range.",
+      "notes": {
+        "009AAF": "X one is loaded explicitly.",
+        "009AB1": "Initialize words $0000 through $00FF again.",
+        "009AB6": "Process the offset-$20 list.",
+        "009AB9": "Yield before inspecting the stage.",
+        "009ABC": "Read stage independently of the display selector."
+      }
+    },
+    {
+      "at": "00A2F2",
+      "m": 8,
+      "x": 8,
+      "count": 3,
+      "role": "One further independent selector-zero call ends in the scheduler.",
+      "notes": {
+        "00A2F4": "Initialize the range at word $1000 only.",
+        "00A2F7": "Tail-call the scheduler with no result test."
+      }
+    },
+    {
+      "at": "0081F0",
+      "m": 8,
+      "x": 8,
+      "count": 8,
+      "role": "An early paired caller replaces the main-screen enable after the passes.",
+      "notes": {
+        "008201": "Yield.",
+        "0081F2": "Initialize at word $1000.",
+        "0081F7": "Initialize at word $0000.",
+        "0081FC": "Store $17 to the main-screen shadow.",
+        "0081FE": "Finish the common setup."
+      }
+    },
+    {
+      "at": "00826F",
+      "m": 8,
+      "x": 8,
+      "count": 7,
+      "role": "A second early transition uses both selectors before a literal control value.",
+      "notes": {
+        "008271": "Start at word $1000.",
+        "008276": "Start at word zero.",
+        "008279": "Run common completion.",
+        "00827E": "Pass the newly loaded value five to the next helper."
+      }
+    },
+    {
+      "at": "008C01",
+      "m": 8,
+      "x": 8,
+      "count": 9,
+      "role": "Both ranges are initialized before the display registers and work area.",
+      "notes": {
+        "008C03": "First pass with X zero.",
+        "008C08": "Second pass with X one.",
+        "008C0B": "Prepare display registers.",
+        "008C0E": "Continue display initialization.",
+        "008C11": "Clear work records.",
+        "008C14": "Reset the channel records.",
+        "008C17": "Tail-call common completion."
+      }
+    },
+    {
+      "at": "008C3A",
+      "m": 8,
+      "x": 8,
+      "count": 8,
+      "role": "A second nearby pair continues via the offset-$20 list.",
+      "notes": {
+        "008C3C": "First pass at $1000.",
+        "008C41": "Second pass at $0000.",
+        "008C46": "Supply Y=$20 to the list service.",
+        "008C49": "Run setup completion.",
+        "008C4C": "Return control to the task scheduler."
+      }
+    },
+    {
+      "at": "008E35",
+      "m": 8,
+      "x": 8,
+      "count": 9,
+      "role": "The register setup sequence also follows the pair in this task.",
+      "notes": {
+        "008E37": "First pass, X zero.",
+        "008E3C": "Second pass, X one.",
+        "008E3F": "Set display registers.",
+        "008E42": "Continue display initialization.",
+        "008E45": "Clear work records.",
+        "008E48": "Reset channel records.",
+        "008E4B": "Call common completion."
+      }
+    },
+    {
+      "at": "008FFE",
+      "m": 8,
+      "x": 8,
+      "count": 8,
+      "role": "The pair crosses the $9000 boundary with no bank switch.",
+      "notes": {
+        "009000": "Selector zero in PBR $00.",
+        "009005": "Selector one in the same bank.",
+        "009008": "Initialize the display.",
+        "009011": "Finish shared setup.",
+        "00900B": "Clear the work area.",
+        "00900E": "Clear channel records."
+      }
+    },
+    {
+      "at": "0099E3",
+      "m": 8,
+      "x": 8,
+      "count": 8,
+      "role": "The paired calls also precede a tail transfer through $86F5.",
+      "notes": {
+        "0099E5": "X zero selects word $1000.",
+        "0099EA": "X one selects word $0000.",
+        "0099ED": "Set display state.",
+        "0099F0": "Clear work records.",
+        "0099F3": "Clear channel records.",
+        "0099F6": "Finish via a tail jump."
+      }
+    },
+    {
+      "at": "00A52B",
+      "m": 8,
+      "x": 8,
+      "count": 8,
+      "role": "The last physical pair in this bank shares the regular completion chain.",
+      "notes": {
+        "00A52D": "Run the selector-zero pass.",
+        "00A532": "Run the selector-one pass.",
+        "00A535": "Continue with display initialization.",
+        "00A538": "Reset work records.",
+        "00A53B": "Reset channel records.",
+        "00A53E": "Call common completion."
+      }
+    }
+  ],
+  "fields": [
+    {
+      "base": "Absolute table, DBR $06",
+      "offset": "$817C",
+      "size": 2,
+      "meaning": "Two high-address bytes at stride one. Literal selectors zero and one read $10 and $00, respectively. With low byte zero these produce VRAM word bases $1000 and $0000.",
+      "refs": [
+        "00803B",
+        "0087EA",
+        "0087ED"
+      ]
+    },
+    {
+      "base": "Worker direct page",
+      "offset": "+$02",
+      "size": 1,
+      "meaning": "Destructive copy of the outer counter, separate from its saved stack byte. Two low bits per Y pass are consumed. After four shifts it is zero for all 16 iterations.",
+      "refs": [
+        "0087F3",
+        "0087F9",
+        "008801",
+        "0087D1"
+      ]
+    },
+    {
+      "base": "Native stack",
+      "offset": "S+1 after PHA",
+      "size": 1,
+      "meaning": "The saved counter runs from zero through fifteen. The push and pull both occur in M8, with the intervening word store bracketed by REP and SEP.",
+      "refs": [
+        "0087F2",
+        "008809",
+        "008811",
+        "008816",
+        "008817",
+        "008818"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$00B4",
+      "size": 1,
+      "meaning": "Display-control shadow. Forced blank is ORed into the old value on entry. The exit clears the entire shadow without changing live $2100 again. The common NMI path can apply it later.",
+      "refs": [
+        "04DA59",
+        "04DA61",
+        "00881C",
+        "08832B"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$00C3",
+      "size": 1,
+      "meaning": "Interrupt-control shadow read twice. Entry uses only bit 0. Exit forces bit 7 on and otherwise preserves the re-read byte. Neither helper changes this shadow.",
+      "refs": [
+        "04DA74",
+        "04DA6B"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$00C4",
+      "size": 1,
+      "meaning": "HDMA channel mask. The stage 00 caller clears it separately. The worker disables hardware channels only. A later admitted common NMI pass reloads the hardware mask.",
+      "refs": [
+        "0088F4",
+        "0088F6",
+        "088314",
+        "088316"
+      ]
+    },
+    {
+      "base": "I/O",
+      "offset": "$4200",
+      "size": 1,
+      "meaning": "NMITIMEN. Bit 7 enables NMI and bit 0 enables automatic controller reading. The worker does not restore the exact previous hardware value.",
+      "refs": [
+        "04DA79",
+        "04DA70"
+      ]
+    },
+    {
+      "base": "I/O",
+      "offset": "$420C",
+      "size": 1,
+      "meaning": "HDMAEN receives zero before display blanking. Re-enabling NMI does not restore this register.",
+      "refs": [
+        "0087DB",
+        "008839",
+        "088316"
+      ]
+    },
+    {
+      "base": "I/O",
+      "offset": "$4210",
+      "size": 1,
+      "meaning": "NMI latch read once unconditionally and once more if the first read had bit 7 set.",
+      "refs": [
+        "04DA51",
+        "04DA56"
+      ]
+    },
+    {
+      "base": "I/O",
+      "offset": "$2100",
+      "size": 1,
+      "meaning": "Immediate display-control write has forced blank set. Two later NMI paths use either the current shadow or a literal $0F.",
+      "refs": [
+        "04DA5E",
+        "08832D",
+        "08834C"
+      ]
+    },
+    {
+      "base": "I/O",
+      "offset": "$2115",
+      "size": 1,
+      "meaning": "VRAM increment control is set to $80 and left there.",
+      "refs": [
+        "0087E4"
+      ]
+    },
+    {
+      "base": "I/O",
+      "offset": "$2116",
+      "size": 2,
+      "meaning": "VRAM word address set in separate low and high byte stores. With no intervening changes the final address is the selected base plus $0100 words.",
+      "refs": [
+        "0087E7",
+        "0087ED",
+        "00880B"
+      ]
+    },
+    {
+      "base": "I/O",
+      "offset": "$2118",
+      "size": 2,
+      "meaning": "The word store spans both VRAM ports. Eight writes for each of two passes at 16 counter values produce 256 words per call.",
+      "refs": [
+        "008807",
+        "00880B",
+        "00880F",
+        "008814",
+        "00881A"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$1FB5",
+      "size": 1,
+      "meaning": "Checkpoint byte rewritten conditionally by the death handler, before passing constant X selectors. No checkpoint byte is read by the shared worker.",
+      "refs": [
+        "009D36",
+        "009D3D",
+        "009D40",
+        "009D45"
+      ]
+    },
+    {
+      "base": "WRAM bank $7F",
+      "offset": "$BE00",
+      "size": 6,
+      "meaning": "Player snapshot in the rematch sequence after the paired calls and before clearing the live work area. Source bytes are $09FF, $0A0B, $0A66, $0A67, $0A8F and $0A96.",
+      "refs": [
+        "009F44",
+        "009F4B",
+        "009F52",
+        "009F59",
+        "009F60",
+        "009F67",
+        "009F6E"
+      ]
+    }
+  ],
+  "pointers": [
+    {
+      "at": "0087EB",
+      "width": 2,
+      "bank": "06",
+      "target": "06817C",
+      "use": "0087EA",
+      "meaning": "The two-byte absolute operand names a byte table in inherited DBR $06. Index X is unscaled."
+    },
+    {
+      "at": "0087D8",
+      "target": "04DA74",
+      "bank": "04",
+      "width": 3,
+      "use": "0087D7",
+      "meaning": "Write shadow $C3 bit 0 alone to $4200, suppressing its NMI and timer enable bits."
+    },
+    {
+      "at": "0087DF",
+      "target": "04DA51",
+      "bank": "04",
+      "width": 3,
+      "use": "0087DE",
+      "meaning": "Acknowledge the NMI latch, force blank, and update the shadow."
+    },
+    {
+      "at": "008820",
+      "target": "04DA6B",
+      "bank": "04",
+      "width": 3,
+      "use": "00881F",
+      "meaning": "Re-enable NMI using shadow $C3 with bit 7 forced on. HDMA remains disabled by this service."
+    },
+    {
+      "at": "0087D3",
+      "target": "0087D7",
+      "bank": "00",
+      "width": 2,
+      "use": "0087D2",
+      "meaning": "Forward X without a bound check. Byte entry widths are required here too."
+    },
+    {
+      "at": "0080BF",
+      "target": "0080FB",
+      "bank": "00",
+      "width": 2,
+      "use": "0080BE",
+      "meaning": "Continue in PBR $00 with DBR $06."
+    },
+    {
+      "at": "0086F6",
+      "target": "008703",
+      "bank": "00",
+      "width": 2,
+      "use": "0086F5",
+      "meaning": "Run the common record reset."
+    },
+    {
+      "at": "0086FD",
+      "target": "008162",
+      "bank": "00",
+      "width": 2,
+      "use": "0086FC",
+      "meaning": "Enter the scheduler save path."
+    },
+    {
+      "at": "0088FB",
+      "target": "0087D7",
+      "bank": "00",
+      "width": 2,
+      "use": "0088FA",
+      "meaning": "Initialize the word range $1000 through $10FF."
+    },
+    {
+      "at": "008900",
+      "target": "0087D7",
+      "bank": "00",
+      "width": 2,
+      "use": "0088FF",
+      "meaning": "Initialize $0000 through $00FF."
+    },
+    {
+      "at": "008903",
+      "target": "0085C5",
+      "bank": "00",
+      "width": 2,
+      "use": "008902",
+      "meaning": "Begin common display setup."
+    },
+    {
+      "at": "008906",
+      "target": "008841",
+      "bank": "00",
+      "width": 2,
+      "use": "008905",
+      "meaning": "Clear work records separately."
+    },
+    {
+      "at": "008909",
+      "target": "008824",
+      "bank": "00",
+      "width": 2,
+      "use": "008908",
+      "meaning": "Reset channel records and $420C."
+    },
+    {
+      "at": "00890C",
+      "target": "0086F5",
+      "bank": "00",
+      "width": 2,
+      "use": "00890B",
+      "meaning": "Complete setup via the scheduler tail."
+    },
+    {
+      "at": "009F2B",
+      "target": "008641",
+      "bank": "00",
+      "width": 2,
+      "use": "009F2A",
+      "meaning": "Invoke transition setup."
+    },
+    {
+      "at": "009F30",
+      "target": "008579",
+      "bank": "00",
+      "width": 2,
+      "use": "009F2F",
+      "meaning": "Run the control service with $F1."
+    },
+    {
+      "at": "009F35",
+      "target": "0081C0",
+      "bank": "00",
+      "width": 2,
+      "use": "009F34",
+      "meaning": "Pass $20 to the next setup helper."
+    },
+    {
+      "at": "009F3A",
+      "target": "0087D7",
+      "bank": "00",
+      "width": 2,
+      "use": "009F39",
+      "meaning": "X zero initializes at word $1000."
+    },
+    {
+      "at": "009F3F",
+      "target": "0087D7",
+      "bank": "00",
+      "width": 2,
+      "use": "009F3E",
+      "meaning": "X one initializes at word zero."
+    },
+    {
+      "at": "009F6C",
+      "target": "0085C5",
+      "bank": "00",
+      "width": 2,
+      "use": "009F6B",
+      "meaning": "Reinitialize display state."
+    },
+    {
+      "at": "009F6F",
+      "target": "008841",
+      "bank": "00",
+      "width": 2,
+      "use": "009F6E",
+      "meaning": "Clear records after saving the player fields."
+    },
+    {
+      "at": "009F72",
+      "target": "008824",
+      "bank": "00",
+      "width": 2,
+      "use": "009F71",
+      "meaning": "Reset channel records."
+    },
+    {
+      "at": "009F77",
+      "target": "00B47A",
+      "bank": "00",
+      "width": 2,
+      "use": "009F76",
+      "meaning": "Process the list with Y=$20."
+    },
+    {
+      "at": "009F7A",
+      "target": "0086F5",
+      "bank": "00",
+      "width": 2,
+      "use": "009F79",
+      "meaning": "Finish common setup."
+    },
+    {
+      "at": "009F7D",
+      "target": "008162",
+      "bank": "00",
+      "width": 2,
+      "use": "009F7C",
+      "meaning": "Yield through the scheduler."
+    },
+    {
+      "at": "009AF6",
+      "target": "7E26A6",
+      "bank": "7E",
+      "width": 3,
+      "use": "009AF5",
+      "meaning": "Long call to a WRAM service before the pair."
+    },
+    {
+      "at": "009B03",
+      "target": "0087D7",
+      "bank": "00",
+      "width": 2,
+      "use": "009B02",
+      "meaning": "X zero selects the high-address pass."
+    },
+    {
+      "at": "009B08",
+      "target": "0087D7",
+      "bank": "00",
+      "width": 2,
+      "use": "009B07",
+      "meaning": "X one selects the low-address pass."
+    },
+    {
+      "at": "009B0D",
+      "target": "00B47A",
+      "bank": "00",
+      "width": 2,
+      "use": "009B0C",
+      "meaning": "Read the list for offset $20."
+    },
+    {
+      "at": "009B10",
+      "target": "0086F5",
+      "bank": "00",
+      "width": 2,
+      "use": "009B0F",
+      "meaning": "Run the common setup tail."
+    },
+    {
+      "at": "009B13",
+      "target": "008162",
+      "bank": "00",
+      "width": 2,
+      "use": "009B12",
+      "meaning": "Yield through the scheduler."
+    },
+    {
+      "at": "009D43",
+      "target": "0087D7",
+      "bank": "00",
+      "width": 2,
+      "use": "009D42",
+      "meaning": "Start at $1000 even if the checkpoint was changed."
+    },
+    {
+      "at": "009D48",
+      "target": "0087D7",
+      "bank": "00",
+      "width": 2,
+      "use": "009D47",
+      "meaning": "Then initialize $0000."
+    },
+    {
+      "at": "009D4B",
+      "target": "0085C5",
+      "bank": "00",
+      "width": 2,
+      "use": "009D4A",
+      "meaning": "Prepare the display."
+    },
+    {
+      "at": "009D4E",
+      "target": "008841",
+      "bank": "00",
+      "width": 2,
+      "use": "009D4D",
+      "meaning": "Clear the work area."
+    },
+    {
+      "at": "009D51",
+      "target": "008824",
+      "bank": "00",
+      "width": 2,
+      "use": "009D50",
+      "meaning": "Reset channel records."
+    },
+    {
+      "at": "009D54",
+      "target": "0086F5",
+      "bank": "00",
+      "width": 2,
+      "use": "009D53",
+      "meaning": "Finish via the scheduler tail."
+    },
+    {
+      "at": "00A198",
+      "target": "01804A",
+      "bank": "01",
+      "width": 3,
+      "use": "00A197",
+      "meaning": "Initial indexed service, with X=$10 and Y=0."
+    },
+    {
+      "at": "00A19E",
+      "target": "01805B",
+      "bank": "01",
+      "width": 3,
+      "use": "00A19D",
+      "meaning": "Run the second indexed service."
+    },
+    {
+      "at": "00A1A2",
+      "target": "008162",
+      "bank": "00",
+      "width": 2,
+      "use": "00A1A1",
+      "meaning": "Yield before the display passes."
+    },
+    {
+      "at": "00A1A7",
+      "target": "0087D7",
+      "bank": "00",
+      "width": 2,
+      "use": "00A1A6",
+      "meaning": "Run selector zero."
+    },
+    {
+      "at": "00A1AC",
+      "target": "0087D7",
+      "bank": "00",
+      "width": 2,
+      "use": "00A1AB",
+      "meaning": "Run selector one with no intermediate branch on carry."
+    },
+    {
+      "at": "00A1AF",
+      "target": "0085C5",
+      "bank": "00",
+      "width": 2,
+      "use": "00A1AE",
+      "meaning": "Reinitialize display state."
+    },
+    {
+      "at": "00A1B2",
+      "target": "008841",
+      "bank": "00",
+      "width": 2,
+      "use": "00A1B1",
+      "meaning": "Clear work records."
+    },
+    {
+      "at": "00A1B5",
+      "target": "008824",
+      "bank": "00",
+      "width": 2,
+      "use": "00A1B4",
+      "meaning": "Reset channel records."
+    },
+    {
+      "at": "00A1B8",
+      "target": "0086F5",
+      "bank": "00",
+      "width": 2,
+      "use": "00A1B7",
+      "meaning": "Run shared completion."
+    },
+    {
+      "at": "00A278",
+      "target": "00BD0C",
+      "bank": "00",
+      "width": 2,
+      "use": "00A277",
+      "meaning": "Expand the stage layout first."
+    },
+    {
+      "at": "00A27D",
+      "target": "0087D7",
+      "bank": "00",
+      "width": 2,
+      "use": "00A27C",
+      "meaning": "Only words $1000 through $10FF are addressed by this pass."
+    },
+    {
+      "at": "00A280",
+      "target": "008162",
+      "bank": "00",
+      "width": 2,
+      "use": "00A27F",
+      "meaning": "Yield immediately, without loading selector one."
+    },
+    {
+      "at": "00A283",
+      "target": "00E552",
+      "bank": "00",
+      "width": 2,
+      "use": "00A282",
+      "meaning": "Resume at the stage-load service."
+    },
+    {
+      "at": "00A286",
+      "target": "00B819",
+      "bank": "00",
+      "width": 2,
+      "use": "00A285",
+      "meaning": "First follow-up helper."
+    },
+    {
+      "at": "00A289",
+      "target": "00B822",
+      "bank": "00",
+      "width": 2,
+      "use": "00A288",
+      "meaning": "Second follow-up helper."
+    },
+    {
+      "at": "00A28C",
+      "target": "008162",
+      "bank": "00",
+      "width": 2,
+      "use": "00A28B",
+      "meaning": "Yield again."
+    },
+    {
+      "at": "009A93",
+      "target": "0087D7",
+      "bank": "00",
+      "width": 2,
+      "use": "009A92",
+      "meaning": "Selector zero initializes the first range."
+    },
+    {
+      "at": "009A98",
+      "target": "0087D7",
+      "bank": "00",
+      "width": 2,
+      "use": "009A97",
+      "meaning": "Selector one initializes the second."
+    },
+    {
+      "at": "009A9B",
+      "target": "0085C5",
+      "bank": "00",
+      "width": 2,
+      "use": "009A9A",
+      "meaning": "Continue with the display reset."
+    },
+    {
+      "at": "009A9E",
+      "target": "008841",
+      "bank": "00",
+      "width": 2,
+      "use": "009A9D",
+      "meaning": "Reset work records."
+    },
+    {
+      "at": "009AA1",
+      "target": "008824",
+      "bank": "00",
+      "width": 2,
+      "use": "009AA0",
+      "meaning": "Reset the channel records."
+    },
+    {
+      "at": "009AA4",
+      "target": "0086F5",
+      "bank": "00",
+      "width": 2,
+      "use": "009AA3",
+      "meaning": "Finish setup before a later isolated pass."
+    },
+    {
+      "at": "009AB2",
+      "target": "0087D7",
+      "bank": "00",
+      "width": 2,
+      "use": "009AB1",
+      "meaning": "Initialize words $0000 through $00FF again."
+    },
+    {
+      "at": "009AB7",
+      "target": "00B47A",
+      "bank": "00",
+      "width": 2,
+      "use": "009AB6",
+      "meaning": "Process the offset-$20 list."
+    },
+    {
+      "at": "009ABA",
+      "target": "008162",
+      "bank": "00",
+      "width": 2,
+      "use": "009AB9",
+      "meaning": "Yield before inspecting the stage."
+    },
+    {
+      "at": "00A2F5",
+      "target": "0087D7",
+      "bank": "00",
+      "width": 2,
+      "use": "00A2F4",
+      "meaning": "Initialize the range at word $1000 only."
+    },
+    {
+      "at": "00A2F8",
+      "target": "008162",
+      "bank": "00",
+      "width": 2,
+      "use": "00A2F7",
+      "meaning": "Tail-call the scheduler with no result test."
+    },
+    {
+      "at": "0081F3",
+      "target": "0087D7",
+      "bank": "00",
+      "width": 2,
+      "use": "0081F2",
+      "meaning": "Initialize at word $1000."
+    },
+    {
+      "at": "0081F8",
+      "target": "0087D7",
+      "bank": "00",
+      "width": 2,
+      "use": "0081F7",
+      "meaning": "Initialize at word $0000."
+    },
+    {
+      "at": "0081FF",
+      "target": "0086F5",
+      "bank": "00",
+      "width": 2,
+      "use": "0081FE",
+      "meaning": "Finish the common setup."
+    },
+    {
+      "at": "008202",
+      "target": "008162",
+      "bank": "00",
+      "width": 2,
+      "use": "008201",
+      "meaning": "Yield."
+    },
+    {
+      "at": "008272",
+      "target": "0087D7",
+      "bank": "00",
+      "width": 2,
+      "use": "008271",
+      "meaning": "Start at word $1000."
+    },
+    {
+      "at": "008277",
+      "target": "0087D7",
+      "bank": "00",
+      "width": 2,
+      "use": "008276",
+      "meaning": "Start at word zero."
+    },
+    {
+      "at": "00827A",
+      "target": "0086F5",
+      "bank": "00",
+      "width": 2,
+      "use": "008279",
+      "meaning": "Run common completion."
+    },
+    {
+      "at": "00827F",
+      "target": "008691",
+      "bank": "00",
+      "width": 2,
+      "use": "00827E",
+      "meaning": "Pass the newly loaded value five to the next helper."
+    },
+    {
+      "at": "008C04",
+      "target": "0087D7",
+      "bank": "00",
+      "width": 2,
+      "use": "008C03",
+      "meaning": "First pass with X zero."
+    },
+    {
+      "at": "008C09",
+      "target": "0087D7",
+      "bank": "00",
+      "width": 2,
+      "use": "008C08",
+      "meaning": "Second pass with X one."
+    },
+    {
+      "at": "008C0C",
+      "target": "008590",
+      "bank": "00",
+      "width": 2,
+      "use": "008C0B",
+      "meaning": "Prepare display registers."
+    },
+    {
+      "at": "008C0F",
+      "target": "0085C5",
+      "bank": "00",
+      "width": 2,
+      "use": "008C0E",
+      "meaning": "Continue display initialization."
+    },
+    {
+      "at": "008C12",
+      "target": "008841",
+      "bank": "00",
+      "width": 2,
+      "use": "008C11",
+      "meaning": "Clear work records."
+    },
+    {
+      "at": "008C15",
+      "target": "008824",
+      "bank": "00",
+      "width": 2,
+      "use": "008C14",
+      "meaning": "Reset the channel records."
+    },
+    {
+      "at": "008C18",
+      "target": "0086F5",
+      "bank": "00",
+      "width": 2,
+      "use": "008C17",
+      "meaning": "Tail-call common completion."
+    },
+    {
+      "at": "008C3D",
+      "target": "0087D7",
+      "bank": "00",
+      "width": 2,
+      "use": "008C3C",
+      "meaning": "First pass at $1000."
+    },
+    {
+      "at": "008C42",
+      "target": "0087D7",
+      "bank": "00",
+      "width": 2,
+      "use": "008C41",
+      "meaning": "Second pass at $0000."
+    },
+    {
+      "at": "008C47",
+      "target": "00B47A",
+      "bank": "00",
+      "width": 2,
+      "use": "008C46",
+      "meaning": "Supply Y=$20 to the list service."
+    },
+    {
+      "at": "008C4A",
+      "target": "0086F5",
+      "bank": "00",
+      "width": 2,
+      "use": "008C49",
+      "meaning": "Run setup completion."
+    },
+    {
+      "at": "008C4D",
+      "target": "008162",
+      "bank": "00",
+      "width": 2,
+      "use": "008C4C",
+      "meaning": "Return control to the task scheduler."
+    },
+    {
+      "at": "008E38",
+      "target": "0087D7",
+      "bank": "00",
+      "width": 2,
+      "use": "008E37",
+      "meaning": "First pass, X zero."
+    },
+    {
+      "at": "008E3D",
+      "target": "0087D7",
+      "bank": "00",
+      "width": 2,
+      "use": "008E3C",
+      "meaning": "Second pass, X one."
+    },
+    {
+      "at": "008E40",
+      "target": "008590",
+      "bank": "00",
+      "width": 2,
+      "use": "008E3F",
+      "meaning": "Set display registers."
+    },
+    {
+      "at": "008E43",
+      "target": "0085C5",
+      "bank": "00",
+      "width": 2,
+      "use": "008E42",
+      "meaning": "Continue display initialization."
+    },
+    {
+      "at": "008E46",
+      "target": "008841",
+      "bank": "00",
+      "width": 2,
+      "use": "008E45",
+      "meaning": "Clear work records."
+    },
+    {
+      "at": "008E49",
+      "target": "008824",
+      "bank": "00",
+      "width": 2,
+      "use": "008E48",
+      "meaning": "Reset channel records."
+    },
+    {
+      "at": "008E4C",
+      "target": "0086F5",
+      "bank": "00",
+      "width": 2,
+      "use": "008E4B",
+      "meaning": "Call common completion."
+    },
+    {
+      "at": "009001",
+      "target": "0087D7",
+      "bank": "00",
+      "width": 2,
+      "use": "009000",
+      "meaning": "Selector zero in PBR $00."
+    },
+    {
+      "at": "009006",
+      "target": "0087D7",
+      "bank": "00",
+      "width": 2,
+      "use": "009005",
+      "meaning": "Selector one in the same bank."
+    },
+    {
+      "at": "009009",
+      "target": "0085C5",
+      "bank": "00",
+      "width": 2,
+      "use": "009008",
+      "meaning": "Initialize the display."
+    },
+    {
+      "at": "00900C",
+      "target": "008841",
+      "bank": "00",
+      "width": 2,
+      "use": "00900B",
+      "meaning": "Clear the work area."
+    },
+    {
+      "at": "00900F",
+      "target": "008824",
+      "bank": "00",
+      "width": 2,
+      "use": "00900E",
+      "meaning": "Clear channel records."
+    },
+    {
+      "at": "009012",
+      "target": "0086F5",
+      "bank": "00",
+      "width": 2,
+      "use": "009011",
+      "meaning": "Finish shared setup."
+    },
+    {
+      "at": "0099E6",
+      "target": "0087D7",
+      "bank": "00",
+      "width": 2,
+      "use": "0099E5",
+      "meaning": "X zero selects word $1000."
+    },
+    {
+      "at": "0099EB",
+      "target": "0087D7",
+      "bank": "00",
+      "width": 2,
+      "use": "0099EA",
+      "meaning": "X one selects word $0000."
+    },
+    {
+      "at": "0099EE",
+      "target": "0085C5",
+      "bank": "00",
+      "width": 2,
+      "use": "0099ED",
+      "meaning": "Set display state."
+    },
+    {
+      "at": "0099F1",
+      "target": "008841",
+      "bank": "00",
+      "width": 2,
+      "use": "0099F0",
+      "meaning": "Clear work records."
+    },
+    {
+      "at": "0099F4",
+      "target": "008824",
+      "bank": "00",
+      "width": 2,
+      "use": "0099F3",
+      "meaning": "Clear channel records."
+    },
+    {
+      "at": "0099F7",
+      "target": "0086F5",
+      "bank": "00",
+      "width": 2,
+      "use": "0099F6",
+      "meaning": "Finish via a tail jump."
+    },
+    {
+      "at": "00A52E",
+      "target": "0087D7",
+      "bank": "00",
+      "width": 2,
+      "use": "00A52D",
+      "meaning": "Run the selector-zero pass."
+    },
+    {
+      "at": "00A533",
+      "target": "0087D7",
+      "bank": "00",
+      "width": 2,
+      "use": "00A532",
+      "meaning": "Run the selector-one pass."
+    },
+    {
+      "at": "00A536",
+      "target": "0085C5",
+      "bank": "00",
+      "width": 2,
+      "use": "00A535",
+      "meaning": "Continue with display initialization."
+    },
+    {
+      "at": "00A539",
+      "target": "008841",
+      "bank": "00",
+      "width": 2,
+      "use": "00A538",
+      "meaning": "Reset work records."
+    },
+    {
+      "at": "00A53C",
+      "target": "008824",
+      "bank": "00",
+      "width": 2,
+      "use": "00A53B",
+      "meaning": "Reset channel records."
+    },
+    {
+      "at": "00A53F",
+      "target": "0086F5",
+      "bank": "00",
+      "width": 2,
+      "use": "00A53E",
+      "meaning": "Call common completion."
+    }
+  ],
+  "gaps": [
+    "Static review only. The display writes and later shadow consumption do not establish how many blank intervals occur or when another routine changes the shadow. No display content was extracted.",
+    "The $06 data bank is established at startup and assumed at these calls. The reset and scheduler use bank $00. Its $80 LoROM mirror has identical bytes and is counted only once. Dynamic execution of every caller and all intervening bank changes remain unverified.",
+    "No direct long caller of $00:87CD or its $80 mirror appeared in the image. The wrapper may have an indirect caller. The worker never bounds X, so the two literal selectors shown here are not a general validation rule."
+  ]
+}

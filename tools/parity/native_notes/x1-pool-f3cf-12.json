@@ -1,0 +1,667 @@
+{
+  "id": "x1-pool-f3cf-12",
+  "game": "X1",
+  "title": "Crusher terrain impact and the small debris pool",
+  "summary": "Static X1 USA 1.0, SHA-1 449A00631208FBCC8D58209E66D0D488674B7FB1. No type 1 ID $12 placement occurs in the thirteen stage streams. The Crusher head probes two columns and asks for at most one batch per call. It reserves up to six small records in descending subtype order. Initialization indexes the launch pairs using the shared counter and subtype. The next 120 controller calls apply gravity before translation. Odd remaining counts request a queue entry, even counts skip it and zero releases the record after translation.",
+  "sources": [
+    "docs/parity/native-code/x1/x1-service-8490a0.md",
+    "docs/parity/native-code/x1/x1-actor-metal-wing.md",
+    "docs/parity/native-code/x1/x1-airborne-movement.md",
+    "XSharp.Enemies.X1/Enemies/Functional/CrusherDebris.cs",
+    "XSharp.Enemies.X1/Enemies/Functional/CrusherParts.cs",
+    "XSharp.Enemies.X1/Enemies/Functional/CrusherMotion.cs",
+    "XSharp.Tests/CrusherMotionTests.cs",
+    "XSharp.Tests/CrusherTerrainTests.cs",
+    "EnemyExtractor/RomImage.cs"
+  ],
+  "blocks": [
+    {
+      "at": "80D35B",
+      "count": 19,
+      "m": 8,
+      "x": 8,
+      "role": "Sweep active small effects in ascending address order.",
+      "notes": {
+        "80D35D": "First D is $1928. The exclusive bound leaves 31 records.",
+        "80D365": "Skip inactive entries even if the rest of the record is stale.",
+        "80D369": "Clear the queue request bit before dispatch.",
+        "80D36B": "Use the small effect ID as a word index.",
+        "80D36F": "ID $12 selects $80F3F3 and enters $80F4B1.",
+        "80D375": "Add the $20-byte stride with carry cleared."
+      }
+    },
+    {
+      "at": "80D380",
+      "count": 14,
+      "m": 8,
+      "x": 8,
+      "role": "Use the same directory for sign-set records during the restricted pass.",
+      "notes": {
+        "80D38C": "A newly allocated status $01 takes the non-updating branch.",
+        "80D396": "Only a negative status reaches this indirect call.",
+        "80D399": "Continue after the optional queue-only path."
+      }
+    },
+    {
+      "at": "80D39B",
+      "count": 10,
+      "m": 8,
+      "x": 8,
+      "role": "Consider only an existing request for a positive status.",
+      "notes": {
+        "80D39D": "A clear request sign skips the shared service too.",
+        "80D39F": "No decrement of the effect countdown in this branch.",
+        "80D3A9": "Use the same exclusive end as the full sweep."
+      }
+    },
+    {
+      "at": "80F4B1",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Bridge the local table to the long controller.",
+      "notes": {
+        "80F4B1": "Long call with D on the current slot. ID 12 selects the bank $80 word at 80F3F3.",
+        "80F4B5": "Return to the slot sweep after the long return."
+      }
+    },
+    {
+      "at": "828715",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Call the column check from detached head logic.",
+      "notes": {
+        "828715": "Shared impact routine in the same program bank."
+      }
+    },
+    {
+      "at": "8287AA",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Call the column check from attached drill logic.",
+      "notes": {
+        "8287AA": "The second caller uses the same per-call latch."
+      }
+    },
+    {
+      "at": "8289B2",
+      "count": 15,
+      "m": 8,
+      "x": 8,
+      "role": "Test the right column and reserve the batch before editing the column.",
+      "notes": {
+        "8289B2": "Signed probe offset is (+8,+24) from the head.",
+        "8289BA": "Reset the one-batch latch for both columns.",
+        "8289BE": "Read the material through the shared point probe.",
+        "8289C4": "A value below $34 skips ahead to the left probe.",
+        "8289C8": "Only $35 sets the special column offset.",
+        "8289CE": "Latch before allocation, including when the pool is already full.",
+        "8289D0": "The subsequent map writes run independently of the number accepted."
+      }
+    },
+    {
+      "at": "828A2A",
+      "count": 15,
+      "m": 8,
+      "x": 8,
+      "role": "Probe the left column after any right-side terrain writes.",
+      "notes": {
+        "828A2E": "Use (-8,+24) and retain the right-side latch.",
+        "828A3A": "Values below $34 skip this column.",
+        "828A3E": "Handle the same $35 special case on the left.",
+        "828A46": "If the right side qualified, even an empty or partial batch is final.",
+        "828A48": "Left qualifies on its own. Enter the same emitter."
+      }
+    },
+    {
+      "at": "828AA5",
+      "count": 22,
+      "m": 8,
+      "x": 8,
+      "role": "Request the impact event and reserve up to six records independently.",
+      "notes": {
+        "828AA9": "Issue the event before looking for a free slot.",
+        "828AAD": "Y counts down from five through zero.",
+        "828AB0": "Search from the front of the $20-byte pool on every attempt.",
+        "828AB4": "Failure ends the batch. Previously initialized records stay active.",
+        "828AB6": "Set the low active byte in the free word.",
+        "828ABB": "Install local pool ID $12.",
+        "828ABF": "Copy the low byte of Y as the subtype.",
+        "828AC6": "Copy the head integer X. The preceding fractional byte is untouched.",
+        "828ACB": "Spawn at integer Y plus 32 with no write to the fractional byte.",
+        "828AD4": "Stop after subtype zero. A partial batch always keeps the higher subtypes."
+      }
+    },
+    {
+      "at": "8282D3",
+      "count": 13,
+      "m": 8,
+      "x": 16,
+      "role": "Find the first zero status word in the small pool.",
+      "notes": {
+        "8282D8": "Test both activation and controller state in a single word.",
+        "8282DB": "Branch to the shared success return with the free address in X.",
+        "8282E3": "Stop before $1D08.",
+        "8282EA": "One returns with Z clear, aborting emission."
+      }
+    },
+    {
+      "at": "82833B",
+      "count": 2,
+      "m": 16,
+      "x": 16,
+      "role": "Signal success in the processor flags.",
+      "notes": {
+        "82833B": "Set M and Z together and keep X sixteen bits."
+      }
+    },
+    {
+      "at": "81F427",
+      "count": 31,
+      "m": 8,
+      "x": 8,
+      "role": "Initialize debris once and tail-call the setup service.",
+      "notes": {
+        "81F429": "Any nonzero state goes directly to the motion step.",
+        "81F42B": "The allocator checked a zero word, so the first state becomes one.",
+        "81F42D": "Load two setup bytes from the same index in parallel WRAM pages.",
+        "81F43B": "Byte offset six selects the fourth queue service.",
+        "81F43D": "No horizontal acceleration.",
+        "81F441": "Subtract $40 from the upward velocity on every later update.",
+        "81F445": "The shared counter supplies the phase without a random call.",
+        "81F448": "This word overlaps the old lifetime byte. The mask drops that high byte.",
+        "81F44A": "Multiply the low three sum bits by four for a pair of words.",
+        "81F450": "Signed X velocity at DBR $86, base $DDE3.",
+        "81F455": "Upward velocity follows at row offset two.",
+        "81F45E": "Set 120 before returning. No motion or decrement on setup.",
+        "81F464": "The selector uses the subtype alone, independent of the clock.",
+        "81F469": "Tail transfer to the setup service. Return to the bank $80 bridge."
+      }
+    },
+    {
+      "at": "81F46D",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "Integrate before testing lifetime.",
+      "notes": {
+        "81F46D": "Apply both acceleration fields, then write both 24-bit positions.",
+        "81F471": "First post-setup result is 119. The last motion still executes.",
+        "81F475": "On zero, release immediately without a queue attempt."
+      }
+    },
+    {
+      "at": "81F479",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "Check the parity of the remaining count.",
+      "notes": {
+        "81F47B": "Carry is the low bit of the countdown. The stored value is unchanged.",
+        "81F47C": "Even counts bypass the camera test.",
+        "81F47E": "The 60 odd values from 119 to 1 reach the camera test."
+      }
+    },
+    {
+      "at": "81F482",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Return without queuing.",
+      "notes": {
+        "81F482": "A skipped request leaves the object allocated."
+      }
+    },
+    {
+      "at": "828174",
+      "count": 17,
+      "m": 8,
+      "x": 8,
+      "role": "Subtract unsigned accelerations from signed velocities.",
+      "notes": {
+        "82817A": "Isolate the low vertical acceleration byte.",
+        "82817D": "Negating acceleration minus velocity gives the new upward velocity.",
+        "828188": "Ignore the adjacent byte outside this $20-byte record.",
+        "828191": "The zero horizontal acceleration leaves VX constant.",
+        "828193": "Enter the shared position update with the saved processor flags on stack."
+      }
+    },
+    {
+      "at": "82820B",
+      "count": 25,
+      "m": 16,
+      "x": 8,
+      "role": "Translate fractional coordinates and propagate signed carry or borrow.",
+      "notes": {
+        "82820D": "Begin at the X fraction, eight bits below the integer coordinate.",
+        "828217": "Sign-extend VX while retaining the low-word carry.",
+        "82821E": "Write the high byte of the 24-bit sum.",
+        "828225": "Subtract the upward velocity from Y.",
+        "82822E": "Choose zero or minus one for the high byte without changing carry.",
+        "82823A": "Finish the 24-bit difference before restoring processor state."
+      }
+    },
+    {
+      "at": "82823D",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Return after restoring caller widths.",
+      "notes": {
+        "82823D": "The debris caller resumes with eight-bit A and X."
+      }
+    },
+    {
+      "at": "828398",
+      "count": 6,
+      "m": 8,
+      "x": 8,
+      "role": "Release the record without clearing positions.",
+      "notes": {
+        "82839A": "Zero the whole word checked by the allocator.",
+        "82839E": "Remove request flags. Coordinates and launch words are outside the cleared ranges."
+      }
+    },
+    {
+      "at": "8280B4",
+      "count": 18,
+      "m": 8,
+      "x": 8,
+      "role": "Check integer coordinates against the expanded camera rectangle.",
+      "notes": {
+        "8280C0": "Unsigned X delta plus 32 must be below 320, allowing -32 through 287.",
+        "8280CF": "Unsigned Y delta plus 16 must be below 256, allowing -16 through 239.",
+        "8280D6": "Out of range clears the request without releasing the slot."
+      }
+    },
+    {
+      "at": "8280D9",
+      "count": 8,
+      "m": 16,
+      "x": 8,
+      "role": "Mark the request and index the queue service directory.",
+      "notes": {
+        "8280DD": "The in-range marker is written even if the downstream queue is full.",
+        "8280E1": "Read a byte offset, already doubled.",
+        "8280E7": "Offset six selects the word at $8280F0."
+      }
+    },
+    {
+      "at": "82814A",
+      "count": 11,
+      "m": 8,
+      "x": 8,
+      "role": "Append the slot address if the selected list is below capacity.",
+      "notes": {
+        "82814F": "At 32 requests there is no write, rollback or deallocation.",
+        "828151": "Double the old count to address a word.",
+        "828156": "Store D itself, retaining a reference to the current object.",
+        "82815B": "Increase the count only after a successful append."
+      }
+    }
+  ],
+  "fields": [
+    {
+      "base": "Crusher head at D",
+      "offset": "+$0F",
+      "size": 1,
+      "meaning": "Right column latch, checked before invoking a left-side batch.",
+      "refs": [
+        "8289BA",
+        "8289CE",
+        "828A44"
+      ]
+    },
+    {
+      "base": "Crusher head at D",
+      "offset": "+$29",
+      "size": 2,
+      "meaning": "Signed horizontal and vertical material probe offsets.",
+      "refs": [
+        "8289B4",
+        "8289B8",
+        "828A2C",
+        "828A30"
+      ]
+    },
+    {
+      "base": "Small effect at D",
+      "offset": "+$00",
+      "size": 1,
+      "meaning": "Active byte. The restricted pass only dispatches negative values.",
+      "refs": [
+        "828AB6",
+        "80D363",
+        "80D38C",
+        "82839A"
+      ]
+    },
+    {
+      "base": "Small effect at D",
+      "offset": "+$01",
+      "size": 1,
+      "meaning": "Zero before setup and one after it. The allocator tests both leading bytes.",
+      "refs": [
+        "8282D8",
+        "81F427",
+        "81F42B"
+      ]
+    },
+    {
+      "base": "Small effect at D",
+      "offset": "+$04",
+      "size": 3,
+      "meaning": "Fraction followed by integer X. Spawning overwrites the integer word only.",
+      "refs": [
+        "828AC6",
+        "828211",
+        "82821E"
+      ]
+    },
+    {
+      "base": "Small effect at D",
+      "offset": "+$07",
+      "size": 3,
+      "meaning": "Fraction followed by integer Y. Spawning adds 32 to head Y.",
+      "refs": [
+        "828ACE",
+        "828227",
+        "82823A"
+      ]
+    },
+    {
+      "base": "Small effect at D",
+      "offset": "+$0A",
+      "size": 1,
+      "meaning": "Local ID $12 in the $F3CF table.",
+      "refs": [
+        "828ABB",
+        "80D36B",
+        "80D392"
+      ]
+    },
+    {
+      "base": "Small effect at D",
+      "offset": "+$0B",
+      "size": 1,
+      "meaning": "Producer supplies subtype five down to zero.",
+      "refs": [
+        "828ABF",
+        "81F448",
+        "81F464"
+      ]
+    },
+    {
+      "base": "Small effect at D",
+      "offset": "+$0C",
+      "size": 1,
+      "meaning": "Lifetime in motion updates, initialized to 120.",
+      "refs": [
+        "81F45E",
+        "81F471",
+        "81F479"
+      ]
+    },
+    {
+      "base": "Small effect at D",
+      "offset": "+$0E",
+      "size": 1,
+      "meaning": "Queue request marker, cleared on an out-of-range test.",
+      "refs": [
+        "80D369",
+        "8280DD",
+        "8280D6"
+      ]
+    },
+    {
+      "base": "Small effect at D",
+      "offset": "+$11",
+      "size": 1,
+      "meaning": "Setup byte from $7F831E.",
+      "refs": [
+        "81F433",
+        "81F437"
+      ]
+    },
+    {
+      "base": "Small effect at D",
+      "offset": "+$12",
+      "size": 1,
+      "meaning": "Byte offset six into the queue dispatch table.",
+      "refs": [
+        "81F43B",
+        "8280E1"
+      ]
+    },
+    {
+      "base": "Small effect at D",
+      "offset": "+$16",
+      "size": 1,
+      "meaning": "Constant $20 passed to setup.",
+      "refs": [
+        "81F462"
+      ]
+    },
+    {
+      "base": "Small effect at D",
+      "offset": "+$18",
+      "size": 1,
+      "meaning": "Setup byte from $7F821E.",
+      "refs": [
+        "81F42D",
+        "81F431"
+      ]
+    },
+    {
+      "base": "Small effect at D",
+      "offset": "+$1A",
+      "size": 2,
+      "meaning": "Signed VX in 1/256 pixel units.",
+      "refs": [
+        "81F453",
+        "828191",
+        "82820F"
+      ]
+    },
+    {
+      "base": "Small effect at D",
+      "offset": "+$1C",
+      "size": 2,
+      "meaning": "Signed upward VY in 1/256 pixel units.",
+      "refs": [
+        "81F458",
+        "828183",
+        "828225"
+      ]
+    },
+    {
+      "base": "Small effect at D",
+      "offset": "+$1E",
+      "size": 2,
+      "meaning": "Unsigned vertical and horizontal acceleration bytes, 64 and zero.",
+      "refs": [
+        "81F441",
+        "81F43D",
+        "828178",
+        "828186"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$0B9C",
+      "size": 1,
+      "meaning": "Shared counter. Only its three low bits contribute to the launch row.",
+      "refs": [
+        "81F445",
+        "81F44A"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$00EB",
+      "size": 1,
+      "meaning": "Number of occupied words in the selected queue.",
+      "refs": [
+        "82814A",
+        "82815B"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$0A20",
+      "size": 64,
+      "meaning": "Space for 32 direct-page addresses.",
+      "refs": [
+        "828156"
+      ]
+    },
+    {
+      "base": "ROM bank $86",
+      "offset": "$DDDD",
+      "size": 6,
+      "meaning": "Six subtype selectors. Entries zero and four match, as do one and five, and two and three.",
+      "refs": [
+        "81F466"
+      ]
+    },
+    {
+      "base": "ROM bank $86",
+      "offset": "$DDE3",
+      "size": 32,
+      "meaning": "Eight launch pairs, signed X then upward speed. CrusherDebrisMotion negates the second component because its Y axis points down.",
+      "refs": [
+        "81F450",
+        "81F455"
+      ]
+    }
+  ],
+  "pointers": [
+    {
+      "at": "80F3F3",
+      "width": 2,
+      "bank": "80",
+      "target": "80F4B1",
+      "use": "80D36F",
+      "meaning": "ID 12 selects the bank $80 word at 80F3F3."
+    },
+    {
+      "at": "80F4B2",
+      "width": 3,
+      "bank": "81",
+      "target": "81F427",
+      "use": "80F4B1",
+      "meaning": "Three-byte controller address for ID 12 selects the bank $80 word at 80F3F3."
+    },
+    {
+      "at": "80D3A0",
+      "width": 3,
+      "bank": "82",
+      "target": "8280B4",
+      "use": "80D39F",
+      "meaning": "Check the previous request without updating the effect."
+    },
+    {
+      "at": "828716",
+      "width": 2,
+      "bank": "82",
+      "target": "8289B2",
+      "use": "828715",
+      "meaning": "Detached head column check."
+    },
+    {
+      "at": "8287AB",
+      "width": 2,
+      "bank": "82",
+      "target": "8289B2",
+      "use": "8287AA",
+      "meaning": "Attached drill column check."
+    },
+    {
+      "at": "8289BF",
+      "width": 3,
+      "bank": "84",
+      "target": "8490A0",
+      "use": "8289BE",
+      "meaning": "Right material probe."
+    },
+    {
+      "at": "828A35",
+      "width": 3,
+      "bank": "84",
+      "target": "8490A0",
+      "use": "828A34",
+      "meaning": "Left material probe."
+    },
+    {
+      "at": "8289D1",
+      "width": 2,
+      "bank": "82",
+      "target": "828AA5",
+      "use": "8289D0",
+      "meaning": "Right column impact."
+    },
+    {
+      "at": "828A49",
+      "width": 2,
+      "bank": "82",
+      "target": "828AA5",
+      "use": "828A48",
+      "meaning": "Left-only impact."
+    },
+    {
+      "at": "828AB1",
+      "width": 3,
+      "bank": "82",
+      "target": "8282D3",
+      "use": "828AB0",
+      "meaning": "Find an unused small record with X sixteen bits."
+    },
+    {
+      "at": "81F46A",
+      "width": 3,
+      "bank": "84",
+      "target": "848F07",
+      "use": "81F469",
+      "meaning": "Initialize the selected sequence."
+    },
+    {
+      "at": "81F46E",
+      "width": 3,
+      "bank": "82",
+      "target": "828174",
+      "use": "81F46D",
+      "meaning": "Apply acceleration and translate."
+    },
+    {
+      "at": "81F476",
+      "width": 3,
+      "bank": "82",
+      "target": "828398",
+      "use": "81F475",
+      "meaning": "Release at zero lifetime."
+    },
+    {
+      "at": "81F47F",
+      "width": 3,
+      "bank": "82",
+      "target": "8280B4",
+      "use": "81F47E",
+      "meaning": "Queue only on odd ticks in range."
+    },
+    {
+      "at": "8280F0",
+      "width": 2,
+      "bank": "82",
+      "target": "82814A",
+      "use": "8280E7",
+      "meaning": "Queue directory offset six selects the $0A20 list."
+    }
+  ],
+  "gaps": [
+    "No runtime trace. The elapsed time until the first effect pass, the frequency of restricted passes, and contention with other occupants need live verification.",
+    "The launch table interpretation assumes DBR $86. Other producers with out-of-range subtypes have not been established. This review treats the external setup and request routines as calls only.",
+    "The column edits between the two probes are covered separately in the terrain service review. Zero static placements cannot exclude a different dynamic caller."
+  ]
+}

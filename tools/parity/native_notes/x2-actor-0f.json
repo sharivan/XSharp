@@ -1,0 +1,1399 @@
+{
+  "id": "x2-actor-0f",
+  "game": "X2",
+  "title": "Type 3 actor $0F player displacement, channel response and two launch profiles",
+  "summary": "X2 USA SHA1 637079014421563283CDED6AEAA0604597B2E33C. Type 3 selector $0F reaches $01:B8EF through the normal body directory. The low seven subtype bits directly index two words. Index zero can move the player by eight pixels per update. Index two services channel 1 or 2 of $1F5B according to the sign of the original subtype. A nonzero $1F5A takes both forms out of normal contact processing. They use distinct launch velocities, acceleration, bounce and visibility tests. None of the 550 supplied type 3 placements selects $0F. The code identifies possible behavior if instantiated. A live instance, actor name, stage association and intended visual effect remain unconfirmed. XSharp comparisons should preserve the final push addition even on cancellation and account for a consumed random value on a deferred launch.",
+  "sources": [
+    "docs/parity/native-code/x2/x2-actor-sea-canthller.md",
+    "docs/parity/native-code/x2/x2-actor-hanged-reploid.md",
+    "docs/parity/native-code/x2/x2-actor-cannon-driver.md"
+  ],
+  "blocks": [
+    {
+      "at": "80D1C1",
+      "m": 8,
+      "x": 8,
+      "role": "Select active $40-byte body records.",
+      "notes": {
+        "80D1C3": "Start at $0D18.",
+        "80D1C6": "Point D at this record.",
+        "80D1CB": "Skip an inactive slot.",
+        "80D1CD": "Call the type 3 dispatch path.",
+        "80D1D3": "A global flag can interrupt the normal scan.",
+        "80D1D8": "Advance by $40.",
+        "80D1DB": "Stop at $10D8 exclusive."
+      },
+      "count": 16
+    },
+    {
+      "at": "80D211",
+      "m": 8,
+      "x": 8,
+      "role": "Snapshot the integer coordinates and enter the body directory.",
+      "notes": {
+        "80D213": "Read integer X.",
+        "80D215": "Save X at +$22.",
+        "80D219": "Save Y at +$24.",
+        "80D21F": "Clear bit 7 of status before dispatch.",
+        "80D221": "Read the actor ID.",
+        "80D223": "Double only this directory selector.",
+        "80D225": "ID $0F selects $80:FBAC."
+      },
+      "count": 12
+    },
+    {
+      "at": "80FCA9",
+      "m": 8,
+      "x": 8,
+      "role": "Cross-bank veneer for type 3 ID $0F.",
+      "notes": {
+        "80FCA9": "Enter bank $01 with the selected actor in D.",
+        "80FCAD": "Return to the slot loop."
+      },
+      "count": 2
+    },
+    {
+      "at": "01B8EF",
+      "m": 8,
+      "x": 8,
+      "role": "Dispatch on the unscaled low seven bits of subtype.",
+      "notes": {
+        "01B8EF": "Read +$0B without modifying the stored value.",
+        "01B8F1": "Remove the sign bit from the index.",
+        "01B8F4": "Read a bank $01 word. No shift or bounds test precedes this jump."
+      },
+      "count": 4
+    },
+    {
+      "at": "01B8FB",
+      "m": 8,
+      "x": 8,
+      "role": "Index the first form by primary state.",
+      "notes": {
+        "01B8FB": "+$01 is an even byte offset.",
+        "01B8FD": "Select initialization, active contact or launch."
+      },
+      "count": 2
+    },
+    {
+      "at": "01B906",
+      "m": 8,
+      "x": 8,
+      "role": "Initialize the first form and tail-call the sequence setter.",
+      "notes": {
+        "01B908": "Select primary state 2.",
+        "01B90F": "Set the descriptor word to $C2C6.",
+        "01B915": "Write 2 at +$26.",
+        "01B917": "Set +$27 to 2.",
+        "01B919": "Clear +$28.",
+        "01B91D": "Select group 9.",
+        "01B921": "Pass sequence 2 to the common setter."
+      },
+      "count": 14
+    },
+    {
+      "at": "01B925",
+      "m": 8,
+      "x": 8,
+      "role": "Give the global transition priority over motion and contacts.",
+      "notes": {
+        "01B925": "Any nonzero $1F5A requests primary state 4.",
+        "01B92C": "Enter the launch controller.",
+        "01B92E": "Clear its phase index.",
+        "01B932": "Save the current attributes from +$11.",
+        "01B934": "Run the phase-zero local no-op before the regular visibility test."
+      },
+      "count": 8
+    },
+    {
+      "at": "01B936",
+      "m": 8,
+      "x": 8,
+      "role": "Apply optional motion and sample contacts before the first form's local action.",
+      "notes": {
+        "01B938": "Skip the motion step for a zero count.",
+        "01B93A": "Count down once per motion step.",
+        "01B93C": "Integrate position without acceleration.",
+        "01B942": "Negative +$19 skips both contact calls.",
+        "01B944": "Run the weapon contact service first.",
+        "01B948": "Then test player contact.",
+        "01B94C": "A zero result leaves the action index unchanged.",
+        "01B950": "Require bit 6 of +$19 as well.",
+        "01B954": "Select action 2 without resetting its latch.",
+        "01B958": "Call a local action in bank $01.",
+        "01B95B": "Tail-call the regular visibility path."
+      },
+      "count": 16
+    },
+    {
+      "at": "01B963",
+      "m": 8,
+      "x": 8,
+      "role": "Latch a signed player step on the first action update.",
+      "notes": {
+        "01B965": "A nonzero +$03 resumes the existing push.",
+        "01B967": "Mark setup complete.",
+        "01B96B": "Seed $3C updates.",
+        "01B972": "Read the sign of the horizontal velocity high byte.",
+        "01B974": "Use +8 when nonnegative.",
+        "01B976": "Otherwise use -8.",
+        "01B979": "Save the signed word. This setup update does not move the player."
+      },
+      "count": 13
+    },
+    {
+      "at": "01B97E",
+      "m": 8,
+      "x": 8,
+      "role": "Check stop conditions before an unconditional final addition.",
+      "notes": {
+        "01B97E": "Mask bit 7 from the player's +$27 byte.",
+        "01B983": "A zero low-seven-bit value stops the action.",
+        "01B988": "Test the player's low two +$2B bits.",
+        "01B98A": "Either bit also stops the action before counting down.",
+        "01B98C": "Otherwise consume one update.",
+        "01B990": "Clear the local action index.",
+        "01B992": "Clear its setup latch. Execution still falls through to the addition.",
+        "01B994": "Set a 16-bit accumulator and clear carry.",
+        "01B999": "Add the latched step to player integer X.",
+        "01B99B": "Write back even on the update that stops the action. An uninterrupted run makes 60 additions.",
+        "01B9A0": "This return is also the idle action."
+      },
+      "count": 16
+    },
+    {
+      "at": "01B9A1",
+      "m": 8,
+      "x": 8,
+      "role": "Select a phase of the first launch profile.",
+      "notes": {
+        "01B9A1": "Read the reused +$02 phase.",
+        "01B9A3": "Dispatch to wait, fall or post-bounce flight."
+      },
+      "count": 2
+    },
+    {
+      "at": "01B9AC",
+      "m": 8,
+      "x": 8,
+      "role": "Test the launch flag, reposition and conditionally arm profile one.",
+      "notes": {
+        "01B9AC": "Test bit 6 of the global transition byte.",
+        "01B9AF": "Skip repositioning if that bit is clear.",
+        "01B9B3": "Draw a random value in 16-bit mode.",
+        "01B9BB": "Add its low byte to camera X.",
+        "01B9BE": "Store integer X without clearing its fraction.",
+        "01B9C4": "Compute camera Y minus 48.",
+        "01B9C7": "Store integer Y.",
+        "01B9CE": "Nonzero $0040 defers the launch after the random draw and both coordinate writes.",
+        "01B9D4": "Save the byte at $7F:822A.",
+        "01B9D8": "Switch to group $2A.",
+        "01B9DC": "Request sequence 2.",
+        "01B9E2": "Enter phase 2.",
+        "01B9E9": "Set horizontal speed to +$0040.",
+        "01B9EB": "Take a second random draw only on success.",
+        "01B9F7": "Set upward speed to (2 + (draw & 7)) * $100.",
+        "01B9FC": "Store $0050 across both acceleration bytes.",
+        "01BA02": "Set attribute bits $B0 in the saved copy.",
+        "01BA06": "Return without a visibility call."
+      },
+      "count": 39
+    },
+    {
+      "at": "01BA07",
+      "m": 8,
+      "x": 8,
+      "role": "Restore attributes while profile one waits.",
+      "notes": {
+        "01BA09": "Copy saved attributes back each time.",
+        "01BA0E": "Skip bit removal if $1F5A is nonnegative.",
+        "01BA12": "Clear mask $0E in the live byte only.",
+        "01BA14": "Use the regular window."
+      },
+      "count": 7
+    },
+    {
+      "at": "01BA18",
+      "m": 8,
+      "x": 8,
+      "role": "Advance profile one until the first strict floor crossing.",
+      "notes": {
+        "01BA1B": "Nonzero $00CB skips both motion and the floor test.",
+        "01BA1D": "Apply acceleration then integrate X and Y.",
+        "01BA23": "Check the sign of $FA minus the vertical velocity high byte.",
+        "01BA27": "Replace only the high byte and retain fractional speed after this update's movement.",
+        "01BA30": "Skip the bounce for unsigned integer Y less than or equal to $05B0.",
+        "01BA32": "Clamp the integer part only.",
+        "01BA37": "Set upward speed $0600.",
+        "01BA3D": "Select final phase 4.",
+        "01BA41": "Pass command $34 to the common service."
+      },
+      "count": 19
+    },
+    {
+      "at": "01BA45",
+      "m": 8,
+      "x": 8,
+      "role": "Merge width paths and apply the odd-update visibility test.",
+      "notes": {
+        "01BA45": "Normalize M after both 8-bit and 16-bit entries.",
+        "01BA4A": "Shift bit 0 of $09CC into carry.",
+        "01BA4B": "Return on even values.",
+        "01BA4D": "Use the regular window on odd values."
+      },
+      "count": 5
+    },
+    {
+      "at": "01BA51",
+      "m": 8,
+      "x": 8,
+      "role": "Skip visibility for even values.",
+      "notes": {
+        "01BA51": "Shared return also used after the bounce."
+      },
+      "count": 1
+    },
+    {
+      "at": "01BA52",
+      "m": 8,
+      "x": 8,
+      "role": "Check incoming status before the final flight.",
+      "notes": {
+        "01BA52": "Read the remaining +$0E bits after the slot prelude.",
+        "01BA56": "Zero tail-calls the release routine, which clears words +$00, +$02 and +$0E."
+      },
+      "count": 3
+    },
+    {
+      "at": "01BA5A",
+      "m": 8,
+      "x": 8,
+      "role": "Advance final flight without the earlier pause or floor test.",
+      "notes": {
+        "01BA5A": "Integrate with acceleration unconditionally on this path.",
+        "01BA62": "Skip visibility when $09CC is even.",
+        "01BA64": "Recheck the regular window when odd."
+      },
+      "count": 5
+    },
+    {
+      "at": "01BA68",
+      "m": 8,
+      "x": 8,
+      "role": "Index the second form by primary state.",
+      "notes": {
+        "01BA68": "Read +$01.",
+        "01BA6A": "Use the parallel bank $01 state table."
+      },
+      "count": 2
+    },
+    {
+      "at": "01BA73",
+      "m": 8,
+      "x": 8,
+      "role": "Initialize the second form.",
+      "notes": {
+        "01BA75": "Select state 2.",
+        "01BA7C": "Assign the wider descriptor at $C2CA.",
+        "01BA82": "Set +$26 to 2.",
+        "01BA84": "Set +$27 to 2.",
+        "01BA86": "Clear +$28.",
+        "01BA8A": "Assign group 9.",
+        "01BA8E": "Pass sequence 5 to the common setter."
+      },
+      "count": 14
+    },
+    {
+      "at": "01BA92",
+      "m": 8,
+      "x": 8,
+      "role": "Interrupt the channel action on any global transition.",
+      "notes": {
+        "01BA95": "Zero continues normal operation.",
+        "01BA99": "Enter primary state 4.",
+        "01BA9B": "Reset its phase to zero.",
+        "01BA9F": "Preserve live attributes.",
+        "01BAA1": "Skip the channel action and both contact calls this update."
+      },
+      "count": 8
+    },
+    {
+      "at": "01BAA3",
+      "m": 8,
+      "x": 8,
+      "role": "Move for a limited number of active updates.",
+      "notes": {
+        "01BAA5": "A zero count branches to the fraction reset.",
+        "01BAA7": "Consume one motion update.",
+        "01BAA9": "Integrate without acceleration.",
+        "01BAAD": "Keep the horizontal fraction for this update."
+      },
+      "count": 5
+    },
+    {
+      "at": "01BAAF",
+      "m": 8,
+      "x": 8,
+      "role": "Select a channel from the stored subtype and run its action before both contact calls.",
+      "notes": {
+        "01BAAF": "Clear the X fraction only when the count was zero on entry.",
+        "01BAB3": "Re-read the full subtype.",
+        "01BAB5": "Positive or zero keeps mask 1.",
+        "01BAB7": "A negative subtype selects mask 2.",
+        "01BAB9": "Test that bit in $1F5B.",
+        "01BABC": "A clear bit leaves a previously started action running.",
+        "01BAC0": "Otherwise select action 2.",
+        "01BAC4": "Call the local action.",
+        "01BAC7": "Check weapons.",
+        "01BACB": "Check player contact. No local test consumes its return here.",
+        "01BACF": "Tail-call the extended visibility path."
+      },
+      "count": 14
+    },
+    {
+      "at": "01BAD7",
+      "m": 8,
+      "x": 8,
+      "role": "Advance the channel action until its status byte becomes negative.",
+      "notes": {
+        "01BAD7": "Advance the current sequence.",
+        "01BADD": "Wait while +$0F has bit 7 clear.",
+        "01BAE1": "Reload the subtype to choose the acknowledgement mask.",
+        "01BAE7": "Clear just the selected bit of $1F5B, preserving the other channel and bit 7.",
+        "01BAEA": "Return to idle.",
+        "01BAEE": "Request sequence 5 again.",
+        "01BAF2": "Idle actions also return here."
+      },
+      "count": 12
+    },
+    {
+      "at": "01BAF3",
+      "m": 8,
+      "x": 8,
+      "role": "Dispatch the second launch profile.",
+      "notes": {
+        "01BAF3": "Read the reused phase offset.",
+        "01BAF5": "Select wait, fall or post-bounce flight."
+      },
+      "count": 2
+    },
+    {
+      "at": "01BAFE",
+      "m": 8,
+      "x": 8,
+      "role": "Reposition and arm the second launch profile.",
+      "notes": {
+        "01BB01": "Require bit 6 of $1F5A before consuming randomness.",
+        "01BB05": "First random draw.",
+        "01BB10": "Store camera X plus the low random byte.",
+        "01BB19": "Store camera Y minus 48.",
+        "01BB20": "Defer on nonzero $0040 after both stores.",
+        "01BB26": "Copy $7F:822A.",
+        "01BB2A": "Switch to group $2A.",
+        "01BB2E": "Set sequence 1.",
+        "01BB34": "Select phase 2.",
+        "01BB3B": "Horizontal speed is +$0080.",
+        "01BB3D": "Draw again.",
+        "01BB49": "Upward speed is (4 + (draw & 15)) * $100.",
+        "01BB4E": "Set vertical acceleration to $80 and horizontal acceleration to zero.",
+        "01BB54": "Set attribute mask $30 in the saved copy.",
+        "01BB58": "Return before any visibility call."
+      },
+      "count": 39
+    },
+    {
+      "at": "01BB59",
+      "m": 8,
+      "x": 8,
+      "role": "Restore attributes while profile two waits.",
+      "notes": {
+        "01BB5B": "Restore +$11 from +$34.",
+        "01BB60": "Check the sign of $1F5A.",
+        "01BB64": "For negative values clear mask $0E.",
+        "01BB66": "Use the extended window."
+      },
+      "count": 7
+    },
+    {
+      "at": "01BB6A",
+      "m": 8,
+      "x": 8,
+      "role": "Move profile two and handle its single floor crossing.",
+      "notes": {
+        "01BB6D": "Nonzero $00CB skips both motion and the floor test.",
+        "01BB6F": "Advance via the accelerated integrator.",
+        "01BB75": "Compare the velocity high byte against $F8.",
+        "01BB79": "Replace only the high byte if the subtraction was nonnegative.",
+        "01BB82": "Bounce only on unsigned integer Y greater than $05B0.",
+        "01BB84": "Clamp integer Y to $05B0.",
+        "01BB89": "Write upward velocity $0800.",
+        "01BB8F": "Enter final phase 4.",
+        "01BB93": "Issue command $34."
+      },
+      "count": 19
+    },
+    {
+      "at": "01BB97",
+      "m": 8,
+      "x": 8,
+      "role": "Perform the extended visibility test on odd counts.",
+      "notes": {
+        "01BB97": "Normalize M for both branches and the final-flight entry.",
+        "01BB9D": "Even values return immediately.",
+        "01BB9F": "Odd values take the extended visibility path."
+      },
+      "count": 5
+    },
+    {
+      "at": "01BBA3",
+      "m": 8,
+      "x": 8,
+      "role": "Skip visibility for even counts.",
+      "notes": {
+        "01BBA3": "Return to the bridge."
+      },
+      "count": 1
+    },
+    {
+      "at": "01BBA4",
+      "m": 8,
+      "x": 8,
+      "role": "Release the second form on zero incoming status.",
+      "notes": {
+        "01BBA6": "A nonzero +$0E permits another step.",
+        "01BBA8": "Tail-call the same release as profile one."
+      },
+      "count": 3
+    },
+    {
+      "at": "01BBAC",
+      "m": 8,
+      "x": 8,
+      "role": "Advance post-bounce flight for the second form.",
+      "notes": {
+        "01BBAC": "Apply acceleration with no local $00CB test.",
+        "01BBB0": "Reuse the parity gate and extended visibility test."
+      },
+      "count": 2
+    },
+    {
+      "at": "00DAE5",
+      "m": 8,
+      "x": 8,
+      "role": "Identify the allocation pool counted by the same directory scan.",
+      "notes": {
+        "00DAE7": "Search from $0D18 in 16-bit mode.",
+        "00DAEA": "Read the first word.",
+        "00DAED": "Return a free slot with Z set.",
+        "00DAF1": "Advance by $40.",
+        "00DAF5": "The upper bound $10D8 matches the slot loop.",
+        "00DAFC": "Failure returns 1 in byte A with Z clear."
+      },
+      "count": 13
+    },
+    {
+      "at": "00DAFF",
+      "m": 16,
+      "x": 16,
+      "role": "Shared successful allocation return.",
+      "notes": {
+        "00DAFF": "Set M and Z, leaving X and Y wide.",
+        "00DB01": "X addresses the selected slot."
+      },
+      "count": 2
+    },
+    {
+      "at": "01BE4F",
+      "m": 8,
+      "x": 8,
+      "role": "Disambiguate the first ID match in the Hanged Reploid handler.",
+      "notes": {
+        "01BE4F": "$00:DA97 starts at $1818 and steps by $20."
+      },
+      "count": 1
+    },
+    {
+      "at": "01BE53",
+      "m": 8,
+      "x": 16,
+      "role": "Inspect the ID write with X wide after the allocator.",
+      "notes": {
+        "01BE53": "Abort on failure.",
+        "01BE59": "Save the resulting wide slot address.",
+        "01BE62": "The $0F ID goes to the $1818 pool."
+      },
+      "count": 8
+    },
+    {
+      "at": "01F9BC",
+      "m": 8,
+      "x": 8,
+      "role": "Disambiguate an ID write in the $1518 pool.",
+      "notes": {
+        "01F9BC": "$00:DA7D selects a $30-byte slot starting at $1518."
+      },
+      "count": 1
+    },
+    {
+      "at": "01F9C0",
+      "m": 8,
+      "x": 16,
+      "role": "Inspect the ID write with X wide after the allocator.",
+      "notes": {
+        "01F9C0": "Failure skips the writes. Success leaves indexes wide.",
+        "01F9C7": "Assign $0F in that pool.",
+        "01F9CB": "Use Y as the subtype."
+      },
+      "count": 6
+    },
+    {
+      "at": "07E4E8",
+      "m": 8,
+      "x": 8,
+      "role": "Disambiguate the $1318 pool ID match.",
+      "notes": {
+        "07E4E8": "$00:DB1C selects a $40-byte slot starting at $1318."
+      },
+      "count": 1
+    },
+    {
+      "at": "07E4EC",
+      "m": 8,
+      "x": 16,
+      "role": "Inspect the ID write with X wide after the allocator.",
+      "notes": {
+        "07E4EC": "Branch away if full.",
+        "07E4F3": "Store $0F into this separate pool."
+      },
+      "count": 4
+    },
+    {
+      "at": "08A1B6",
+      "m": 8,
+      "x": 8,
+      "role": "Disambiguate the $10D8 pool ID match.",
+      "notes": {
+        "08A1B6": "$00:DB02 searches from $10D8, precisely the body pool's exclusive end."
+      },
+      "count": 1
+    },
+    {
+      "at": "08A1BA",
+      "m": 8,
+      "x": 16,
+      "role": "Inspect the ID write with X wide after the allocator.",
+      "notes": {
+        "08A1BA": "Branch on unavailable slot.",
+        "08A1C1": "Assign $0F within that pool.",
+        "08A1C4": "Restore short indexes."
+      },
+      "count": 6
+    },
+    {
+      "at": "80FCA4",
+      "m": 8,
+      "x": 8,
+      "role": "Check the adjacent directory entry against the supplied placement.",
+      "notes": {
+        "80FCA4": "Stage 00 event 72 at (7296,864) names ID $0E subtype 0. Its directory word at $80:FBAA calls this separate controller.",
+        "80FCA8": "Return to the same slot loop."
+      },
+      "count": 2
+    },
+    {
+      "at": "079329",
+      "m": 8,
+      "x": 8,
+      "role": "Follow the adjacent actor's subtype-zero entry.",
+      "notes": {
+        "079329": "Read the neighboring record's subtype.",
+        "07932B": "Zero selects the first bank $07 word."
+      },
+      "count": 2
+    },
+    {
+      "at": "07933C",
+      "m": 8,
+      "x": 8,
+      "role": "Locate the neighboring parent's child setup state.",
+      "notes": {
+        "07933C": "Index by even primary state.",
+        "07933E": "The word for byte index 8 points to $93EA."
+      },
+      "count": 2
+    },
+    {
+      "at": "0793EA",
+      "m": 8,
+      "x": 8,
+      "role": "Rule out the neighboring parent's six allocation attempts as a source of $0F.",
+      "notes": {
+        "0793EC": "Advance the parent to $0A before allocation.",
+        "0793F0": "Set the local action through $A2D3.",
+        "0793F5": "Iterate Y from 6 down to 1.",
+        "0793F8": "Request the same type 3 pool.",
+        "0793FC": "A failed allocation leaves earlier children intact and ends the loop.",
+        "0793FE": "Activate the new record.",
+        "079403": "Write literal ID $0E to the child.",
+        "079408": "Assign subtype twice Y, descending from $0C to 2 if all six succeed.",
+        "079418": "Store the parent address from D in child +$0C.",
+        "07941B": "Copy integer position into the child.",
+        "079422": "Continue with the next subtype.",
+        "079426": "Clear the shared channel byte even after partial success.",
+        "079429": "Also clear the global transition byte."
+      },
+      "count": 28
+    },
+    {
+      "at": "079551",
+      "m": 8,
+      "x": 8,
+      "role": "Identify an adjacent controller request for both channels.",
+      "notes": {
+        "079551": "Load mask $83.",
+        "079553": "Set both low bits and bit 7 of the channel byte. Shared flags alone do not prove that actor $0F is present."
+      },
+      "count": 2
+    },
+    {
+      "at": "0799F8",
+      "m": 8,
+      "x": 8,
+      "role": "Identify an adjacent controller write to the launch flag.",
+      "notes": {
+        "0799F8": "Select bit 6.",
+        "0799FA": "Set $1F5A bit 6 without clearing existing bits."
+      },
+      "count": 2
+    },
+    {
+      "at": "079DF1",
+      "m": 8,
+      "x": 8,
+      "role": "Distinguish a neighboring immediate argument from an ID assignment.",
+      "notes": {
+        "079DF1": "Load the literal $0F.",
+        "079DF3": "Pass it to $08:C705. The callee saves the argument at $000E and indexes its table via +$16.",
+        "079DF7": "Return without a store to child +$0A here."
+      },
+      "count": 3
+    }
+  ],
+  "fields": [
+    {
+      "base": "Type 3 record in D",
+      "offset": "+$00",
+      "size": 1,
+      "meaning": "Nonzero enables routine dispatch. The allocator checks a full word here, including primary state.",
+      "refs": [
+        "80D1C9",
+        "00DAEA"
+      ]
+    },
+    {
+      "base": "Type 3 record in D",
+      "offset": "+$01",
+      "size": 1,
+      "meaning": "Byte offsets 0, 2 and 4 for setup, normal processing and launch. No local transition back to normal processing appears.",
+      "refs": [
+        "01B8FB",
+        "01B908",
+        "01B92C",
+        "01BA68",
+        "01BA75",
+        "01BA99"
+      ]
+    },
+    {
+      "base": "Type 3 record in D",
+      "offset": "+$02",
+      "size": 1,
+      "meaning": "Normal action offset 0 or 2. Repurposed during launch as waiting 0, accelerated flight 2 or final flight 4.",
+      "refs": [
+        "01B92E",
+        "01B954",
+        "01B956",
+        "01B9A1",
+        "01B9E2",
+        "01BA3D",
+        "01BA9B",
+        "01BAC0",
+        "01BAEA",
+        "01BAF3",
+        "01BB34",
+        "01BB8F"
+      ]
+    },
+    {
+      "base": "Type 3 record in D",
+      "offset": "+$03",
+      "size": 1,
+      "meaning": "First form push latch. A nonzero value bypasses setup. The initialization routine does not clear it.",
+      "refs": [
+        "01B963",
+        "01B967",
+        "01B992"
+      ]
+    },
+    {
+      "base": "Type 3 record in D",
+      "offset": "+$04",
+      "size": 3,
+      "meaning": "Horizontal position with fraction at +$04, integer at +$05. The second form zeros the fraction on active updates that start with no motion budget.",
+      "refs": [
+        "80D213",
+        "01B9BE",
+        "01BAAF",
+        "01BB10"
+      ]
+    },
+    {
+      "base": "Type 3 record in D",
+      "offset": "+$07",
+      "size": 3,
+      "meaning": "Vertical position with fraction at +$07, integer at +$08. Reposition and floor correction overwrite only the integer.",
+      "refs": [
+        "80D217",
+        "01B9C7",
+        "01BA2E",
+        "01BA32",
+        "01BB19",
+        "01BB84"
+      ]
+    },
+    {
+      "base": "Type 3 record in D",
+      "offset": "+$0A",
+      "size": 1,
+      "meaning": "ID doubled for the bank $80 directory. Validating the pool is essential when following other writes with the same literal.",
+      "refs": [
+        "80D221",
+        "80D223",
+        "80D225",
+        "079403"
+      ]
+    },
+    {
+      "base": "Type 3 record in D",
+      "offset": "+$0B",
+      "size": 1,
+      "meaning": "Unscaled subtype index after masking off bit 7. The second form reads the original byte again to distinguish $02 and $82.",
+      "refs": [
+        "01B8EF",
+        "01B8F1",
+        "01BAB3",
+        "01BAE1"
+      ]
+    },
+    {
+      "base": "Type 3 record in D",
+      "offset": "+$0E",
+      "size": 1,
+      "meaning": "Visibility status. The slot loop clears bit 7. The common window paths write $81 for an accepted position or zero on rejection. Final flight tests the remaining bits before moving.",
+      "refs": [
+        "80D21F",
+        "01BA52",
+        "01BBA4"
+      ]
+    },
+    {
+      "base": "Type 3 record in D",
+      "offset": "+$0F",
+      "size": 1,
+      "meaning": "Sequence status examined after $08:C673. Bit 7 permits acknowledgement and resetting the normal channel action.",
+      "refs": [
+        "01BAD7",
+        "01BADB",
+        "01BADD"
+      ]
+    },
+    {
+      "base": "Type 3 record in D",
+      "offset": "+$10",
+      "size": 1,
+      "meaning": "Remaining normal motion calls to $00:D9AF. No local seed was found in either setup.",
+      "refs": [
+        "01B936",
+        "01B93A",
+        "01BAA3",
+        "01BAA7"
+      ]
+    },
+    {
+      "base": "Type 3 record in D",
+      "offset": "+$11",
+      "size": 1,
+      "meaning": "Live attribute byte. A launch ORs in $B0 or $30. Waiting clears mask $0E when $1F5A is negative.",
+      "refs": [
+        "01B930",
+        "01BA04",
+        "01BA09",
+        "01BA12",
+        "01BB56",
+        "01BB64"
+      ]
+    },
+    {
+      "base": "Type 3 record in D",
+      "offset": "+$16",
+      "size": 1,
+      "meaning": "Group 9 on setup, $2A at launch. $08:C690 selects a sequence using this group and the A argument and seeds +$13, +$0F and +$17.",
+      "refs": [
+        "01B91D",
+        "01B921",
+        "01B9D8",
+        "01B9DC",
+        "01BA8A",
+        "01BB2A",
+        "01BB2E"
+      ]
+    },
+    {
+      "base": "Type 3 record in D",
+      "offset": "+$18",
+      "size": 1,
+      "meaning": "Parameter copied from long address $7F:822A on successful launches.",
+      "refs": [
+        "01B9D0",
+        "01B9D4",
+        "01BB22",
+        "01BB26"
+      ]
+    },
+    {
+      "base": "Type 3 record in D",
+      "offset": "+$19",
+      "size": 1,
+      "meaning": "First form skips contact if bit 7 is set. Selecting a push requires both a nonzero contact return and bit 6 set after the call.",
+      "refs": [
+        "01B940",
+        "01B942",
+        "01B94E",
+        "01B950"
+      ]
+    },
+    {
+      "base": "Type 3 record in D",
+      "offset": "+$1A",
+      "size": 2,
+      "meaning": "Signed horizontal velocity with eight fractional bits. The first form derives push direction from the high byte. Launch speeds are 1/4 and 1/2 pixel per integration.",
+      "refs": [
+        "01B972",
+        "01B9E9",
+        "01BB3B"
+      ]
+    },
+    {
+      "base": "Type 3 record in D",
+      "offset": "+$1C",
+      "size": 2,
+      "meaning": "Signed vertical velocity with eight fractional bits. The integrator subtracts this word from Y. Only the high byte is limited in phase 2. Bounce replaces both bytes.",
+      "refs": [
+        "01B9F7",
+        "01BA23",
+        "01BA27",
+        "01BA37",
+        "01BB49",
+        "01BB75",
+        "01BB79",
+        "01BB89"
+      ]
+    },
+    {
+      "base": "Type 3 record in D",
+      "offset": "+$1E",
+      "size": 2,
+      "meaning": "$00:D919 subtracts the low acceleration byte from +$1C and the high byte from +$1A before integrating. Launch writes $0050 or $0080 so horizontal speed is constant in this path.",
+      "refs": [
+        "01B9FC",
+        "01BA1D",
+        "01BB4E",
+        "01BB6F"
+      ]
+    },
+    {
+      "base": "Type 3 record in D",
+      "offset": "+$20",
+      "size": 2,
+      "meaning": "Collision descriptor offset. Assuming DB $06, $C2C6 gives offsets (0,0) and radii (12,12), $C2CA gives raw signed offsets (-9,18) and radii (28,18). The overlap helper at $08:D865 uses each record's word and attributes.",
+      "refs": [
+        "01B90F",
+        "01BA7C"
+      ]
+    },
+    {
+      "base": "Type 3 record in D",
+      "offset": "+$26",
+      "size": 3,
+      "meaning": "Three bytes initialized to 2, 2 and 0. Both contact services inspect the middle byte. $08:D79A first clears its high bit.",
+      "refs": [
+        "01B915",
+        "01B917",
+        "01B919",
+        "01BA82",
+        "01BA84",
+        "01BA86"
+      ]
+    },
+    {
+      "base": "Type 3 record in D",
+      "offset": "+$34",
+      "size": 1,
+      "meaning": "Snapshot of +$11 taken once when leaving the active state. The wait path can repeatedly restore it.",
+      "refs": [
+        "01B932",
+        "01BA00",
+        "01BA07",
+        "01BA9F",
+        "01BB52",
+        "01BB59"
+      ]
+    },
+    {
+      "base": "Type 3 record in D",
+      "offset": "+$35",
+      "size": 1,
+      "meaning": "Push duration seeded at 60. The two early stop checks bypass the decrement without preventing that update's displacement.",
+      "refs": [
+        "01B96B",
+        "01B98C"
+      ]
+    },
+    {
+      "base": "Type 3 record in D",
+      "offset": "+$36",
+      "size": 2,
+      "meaning": "Signed integer player step, +8 or -8. Sixty local additions contribute +480 or -480 before any external adjustments.",
+      "refs": [
+        "01B979",
+        "01B999"
+      ]
+    },
+    {
+      "base": "Player $09D8",
+      "offset": "+$05",
+      "size": 2,
+      "meaning": "Player integer X at $09DD. Direct word addition leaves fractional X untouched.",
+      "refs": [
+        "01B996",
+        "01B99B"
+      ]
+    },
+    {
+      "base": "Player $09D8",
+      "offset": "+$27",
+      "size": 1,
+      "meaning": "The push cancels if the low seven bits at $09FF are zero.",
+      "refs": [
+        "01B97E",
+        "01B981"
+      ]
+    },
+    {
+      "base": "Player $09D8",
+      "offset": "+$2B",
+      "size": 1,
+      "meaning": "Either low bit at $0A03 cancels the push. Their separate directional meanings are unnecessary to this test.",
+      "refs": [
+        "01B985",
+        "01B988"
+      ]
+    },
+    {
+      "base": "Low RAM",
+      "offset": "$1F5A",
+      "size": 1,
+      "meaning": "Any nonzero value starts the transition. Bit 6 enables the reposition attempt and bit 7 affects restored attributes while waiting.",
+      "refs": [
+        "01B925",
+        "01B9AC",
+        "01BA0B",
+        "01BA92",
+        "01BAFE",
+        "01BB5D",
+        "079429",
+        "0799FA"
+      ]
+    },
+    {
+      "base": "Low RAM",
+      "offset": "$1F5B",
+      "size": 1,
+      "meaning": "Masks 1 and 2 request the second form's action. Completion clears the chosen bit with TRB. The first form never acknowledges either bit.",
+      "refs": [
+        "01BAB9",
+        "01BAE7",
+        "079426",
+        "079553"
+      ]
+    },
+    {
+      "base": "Low RAM",
+      "offset": "$0040",
+      "size": 1,
+      "meaning": "Nonzero defers arming after the position random draw. Each retry with bit 6 still set can move the actor and consume another draw.",
+      "refs": [
+        "01B9CB",
+        "01BB1D"
+      ]
+    },
+    {
+      "base": "Low RAM",
+      "offset": "$00CB",
+      "size": 1,
+      "meaning": "Nonzero freezes phase-2 integration and the floor check. Phase 4 bypasses this test.",
+      "refs": [
+        "01BA18",
+        "01BB6A"
+      ]
+    },
+    {
+      "base": "Low RAM",
+      "offset": "$09CC",
+      "size": 1,
+      "meaning": "Bit 0 gates presentation during both phases of flight. Even values still permit position updates.",
+      "refs": [
+        "01BA47",
+        "01BA5E",
+        "01BB99"
+      ]
+    },
+    {
+      "base": "Low RAM",
+      "offset": "$1E5D",
+      "size": 2,
+      "meaning": "Camera integer X. The first random low byte is added before launching.",
+      "refs": [
+        "01B9BB",
+        "01BB0D"
+      ]
+    },
+    {
+      "base": "Low RAM",
+      "offset": "$1E60",
+      "size": 2,
+      "meaning": "Camera integer Y. The entry position is 48 pixels above this value.",
+      "refs": [
+        "01B9C0",
+        "01BB12"
+      ]
+    }
+  ],
+  "pointers": [
+    {
+      "at": "80FBAC",
+      "width": 2,
+      "target": "80FCA9",
+      "use": "80D225",
+      "meaning": "Directory word at $FB8E + 2 * $0F.",
+      "bank": "80"
+    },
+    {
+      "at": "80FCAA",
+      "width": 3,
+      "target": "01B8EF",
+      "use": "80FCA9",
+      "meaning": "Body ID $0F long call operand."
+    },
+    {
+      "at": "01B8F7",
+      "width": 2,
+      "target": "01B8FB",
+      "use": "01B8F4",
+      "meaning": "Low seven bits zero.",
+      "bank": "01"
+    },
+    {
+      "at": "01B8F9",
+      "width": 2,
+      "target": "01BA68",
+      "use": "01B8F4",
+      "meaning": "Low seven bits two.",
+      "bank": "01"
+    },
+    {
+      "at": "01B900",
+      "width": 2,
+      "target": "01B906",
+      "use": "01B8FD",
+      "meaning": "First form initializes.",
+      "bank": "01"
+    },
+    {
+      "at": "01B902",
+      "width": 2,
+      "target": "01B925",
+      "use": "01B8FD",
+      "meaning": "First form active.",
+      "bank": "01"
+    },
+    {
+      "at": "01B904",
+      "width": 2,
+      "target": "01B9A1",
+      "use": "01B8FD",
+      "meaning": "First form launch.",
+      "bank": "01"
+    },
+    {
+      "at": "01B95F",
+      "width": 2,
+      "target": "01B9A0",
+      "use": "01B958",
+      "meaning": "Idle return.",
+      "bank": "01"
+    },
+    {
+      "at": "01B961",
+      "width": 2,
+      "target": "01B963",
+      "use": "01B958",
+      "meaning": "Arm or apply a player step.",
+      "bank": "01"
+    },
+    {
+      "at": "01B9A6",
+      "width": 2,
+      "target": "01B9AC",
+      "use": "01B9A3",
+      "meaning": "First launch wait.",
+      "bank": "01"
+    },
+    {
+      "at": "01B9A8",
+      "width": 2,
+      "target": "01BA18",
+      "use": "01B9A3",
+      "meaning": "First launch fall.",
+      "bank": "01"
+    },
+    {
+      "at": "01B9AA",
+      "width": 2,
+      "target": "01BA52",
+      "use": "01B9A3",
+      "meaning": "First launch final flight.",
+      "bank": "01"
+    },
+    {
+      "at": "01BA6D",
+      "width": 2,
+      "target": "01BA73",
+      "use": "01BA6A",
+      "meaning": "Second form initializes.",
+      "bank": "01"
+    },
+    {
+      "at": "01BA6F",
+      "width": 2,
+      "target": "01BA92",
+      "use": "01BA6A",
+      "meaning": "Second form active.",
+      "bank": "01"
+    },
+    {
+      "at": "01BA71",
+      "width": 2,
+      "target": "01BAF3",
+      "use": "01BA6A",
+      "meaning": "Second form launch.",
+      "bank": "01"
+    },
+    {
+      "at": "01BAD3",
+      "width": 2,
+      "target": "01BAF2",
+      "use": "01BAC4",
+      "meaning": "Idle return.",
+      "bank": "01"
+    },
+    {
+      "at": "01BAD5",
+      "width": 2,
+      "target": "01BAD7",
+      "use": "01BAC4",
+      "meaning": "Advance and acknowledge the chosen channel.",
+      "bank": "01"
+    },
+    {
+      "at": "01BAF8",
+      "width": 2,
+      "target": "01BAFE",
+      "use": "01BAF5",
+      "meaning": "Second launch wait.",
+      "bank": "01"
+    },
+    {
+      "at": "01BAFA",
+      "width": 2,
+      "target": "01BB6A",
+      "use": "01BAF5",
+      "meaning": "Second launch fall.",
+      "bank": "01"
+    },
+    {
+      "at": "01BAFC",
+      "width": 2,
+      "target": "01BBA4",
+      "use": "01BAF5",
+      "meaning": "Second launch final flight.",
+      "bank": "01"
+    },
+    {
+      "at": "01B93D",
+      "width": 3,
+      "target": "00D9AF",
+      "use": "01B93C",
+      "meaning": "Integrate signed X and inverted Y without applying acceleration."
+    },
+    {
+      "at": "01B945",
+      "width": 3,
+      "target": "08D79A",
+      "use": "01B944",
+      "meaning": "Weapon contact service scans the $10D8 pool."
+    },
+    {
+      "at": "01B949",
+      "width": 3,
+      "target": "08D752",
+      "use": "01B948",
+      "meaning": "Player contact service can select the player at $09D8 or a separate record at $0CC8. The caller tests Z."
+    },
+    {
+      "at": "01B95C",
+      "width": 3,
+      "target": "00D859",
+      "use": "01B95B",
+      "meaning": "Regular camera-relative window X -32 through 287, Y -16 through 239."
+    },
+    {
+      "at": "01BAD0",
+      "width": 3,
+      "target": "00D834",
+      "use": "01BACF",
+      "meaning": "Extended camera-relative window X -96 through 351, Y -80 through 303."
+    },
+    {
+      "at": "01B9B4",
+      "width": 3,
+      "target": "08CB42",
+      "use": "01B9B3",
+      "meaning": "Update the common random state at $09D6 with the accumulator width preserved."
+    },
+    {
+      "at": "01BAD8",
+      "width": 3,
+      "target": "08C673",
+      "use": "01BAD7",
+      "meaning": "Decrement sequence delay +$13 and advance the sequence on expiry."
+    },
+    {
+      "at": "01BAEF",
+      "width": 3,
+      "target": "08C690",
+      "use": "01BAEE",
+      "meaning": "Reset the sequence to 5."
+    },
+    {
+      "at": "01BA1E",
+      "width": 3,
+      "target": "00D919",
+      "use": "01BA1D",
+      "meaning": "Apply acceleration before position integration."
+    },
+    {
+      "at": "01BA57",
+      "width": 3,
+      "target": "00DB5C",
+      "use": "01BA56",
+      "meaning": "Release the body record."
+    },
+    {
+      "at": "80FBAA",
+      "width": 2,
+      "target": "80FCA4",
+      "use": "80D225",
+      "meaning": "Adjacent ID $0E separate directory word.",
+      "bank": "80"
+    },
+    {
+      "at": "80FCA5",
+      "width": 3,
+      "target": "079329",
+      "use": "80FCA4",
+      "meaning": "Long call for the placed neighboring ID."
+    },
+    {
+      "at": "07932E",
+      "width": 2,
+      "target": "07933C",
+      "use": "07932B",
+      "meaning": "ID $0E subtype 0 parent.",
+      "bank": "07"
+    },
+    {
+      "at": "079349",
+      "width": 2,
+      "target": "0793EA",
+      "use": "07933E",
+      "meaning": "Parent primary state 8.",
+      "bank": "07"
+    },
+    {
+      "at": "0793F9",
+      "width": 3,
+      "target": "00DAE5",
+      "use": "0793F8",
+      "meaning": "Allocate a type 3 child."
+    },
+    {
+      "at": "07941C",
+      "width": 3,
+      "target": "08E2D4",
+      "use": "07941B",
+      "meaning": "Copy the parent integer X and Y to the new record."
+    },
+    {
+      "at": "01BE50",
+      "width": 3,
+      "target": "00DA97",
+      "use": "01BE4F",
+      "meaning": "Separate pool with $20-byte stride."
+    },
+    {
+      "at": "01F9BD",
+      "width": 3,
+      "target": "00DA7D",
+      "use": "01F9BC",
+      "meaning": "Separate pool with $30-byte stride."
+    },
+    {
+      "at": "07E4E9",
+      "width": 3,
+      "target": "00DB1C",
+      "use": "07E4E8",
+      "meaning": "Separate $1318 pool."
+    },
+    {
+      "at": "08A1B7",
+      "width": 3,
+      "target": "00DB02",
+      "use": "08A1B6",
+      "meaning": "Separate $10D8 pool."
+    },
+    {
+      "at": "079DF4",
+      "width": 3,
+      "target": "08C705",
+      "use": "079DF3",
+      "meaning": "The adjacent actor uses $0F as an argument at this call site."
+    }
+  ],
+  "gaps": [
+    "No ID $0F row occurs in the supplied X2 stage tuples. The neighboring ID $0E parent uses the same global bytes but its six-child loop explicitly assigns ID $0E. All four consecutive byte-mode LDA #$0F, STA $000A,X patterns found in banks $00 through $08 use other allocation pools. At $07:9DF1 the immediate $0F is an argument to $08:C705. Computed creation and writes through aliases remain open.",
+    "Only aligned subtype indexes $00 and $02 feed ordinary table entries here. Invalid or odd indexes are unchecked. No player input, in-game execution, graphics identification or observed trajectories were used.",
+    "Position deltas describe the local stores. Other controllers can update the player, hit flags, camera or pause bytes within a frame. The visibility tests use incoming status on alternate updates. Actual lifetime depends on that status and the update schedule.",
+    "The two forms assume valid record state on entry. The X2 data bank $06 is assumed for the collision descriptors. The exact caller width before each unrelated allocator is less important than its unconditional REP #$30 and byte-A, wide-index return."
+  ]
+}

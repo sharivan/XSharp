@@ -1,0 +1,1546 @@
+{
+  "id": "x2-actor-25",
+  "game": "X2",
+  "title": "Bubble Crab summons, individual shields and the transition from ascent to pursuit",
+  "summary": "X2 USA. No placed type 3 ID $25 occurs in the supplied stage index. Bubble Crab, type 3 $1E subtype zero, is placed at $29:E286 in stage $03 event 155 (3968,663) and $29:FD64 in stage $0C event 7 (384,1175). Its special action $08 can request up to three $25 actors. Each successful actor must obtain a separate $09/$06 projectile shield or retire. The shield tracks integer coordinates and protects the actor until cleared or broken. The released actor finishes its current movement before committing to one Cx4 aim on the following visit. Addresses in bank $80 use the high mirror of the bank $00 slot code. The standard data bank is $06 from $00:8038..803B.",
+  "sources": [
+    "EnemyExtractor/RomImage.cs",
+    "docs/parity/native-code/x2/x2-boot-scheduler.md",
+    "docs/parity/native-code/x2/x2-proximity.md",
+    "docs/bosses/review/bubble-crab/Projectiles.md",
+    "docs/bosses/encounters/X2-BubbleCrab.md",
+    "docs/parity/native-code/x2/x2-bubble-crab.md",
+    "XSharp.Bosses.X2/BubbleCrab.cs",
+    "XSharp.Bosses.X2/BubbleCrabShot.cs",
+    "XSharp.Bosses.X2/Controllers/BubbleCrabControl.cs",
+    "XSharp.Bosses.X2/Controllers/BubbleCrabProjectile.cs",
+    "XSharp.Bosses.X2/Controllers/BubbleCrabContact.cs",
+    "XSharp.Tests/X2BubbleCrabProjectileTests.cs",
+    "XSharp/Engine/BaseEngine.cs"
+  ],
+  "blocks": [
+    {
+      "at": "80D211",
+      "count": 12,
+      "m": 8,
+      "x": 8,
+      "role": "Type 3 dispatch with actor direct page.",
+      "notes": {
+        "80D211": "Copy the integer coordinates to the prior-position words on ordinary visits. $80:D1C7 selected M8/X8.",
+        "80D21B": "The alternate pass joins here.",
+        "80D21F": "Clear bit 7 of the contact flags.",
+        "80D221": "Double the byte ID for the bank-local word table.",
+        "80D225": "Offset $4A selects the $25 bridge."
+      }
+    },
+    {
+      "at": "80FD17",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Summon bridge.",
+      "notes": {
+        "80FD17": "Enter with M8/X8. The bridge RTS and handler RTL are independent of returned widths."
+      }
+    },
+    {
+      "at": "04A9CE",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Summon lifetime selector.",
+      "notes": {
+        "04A9CE": "Phase is an even byte offset with no local bounds check.",
+        "04A9D0": "Use a short call in bank $04. The following RTL rejoins the bridge."
+      }
+    },
+    {
+      "at": "04A9DA",
+      "count": 16,
+      "m": 8,
+      "x": 8,
+      "role": "Reserve a projectile companion.",
+      "notes": {
+        "04A9DC": "Search the eight slots at $1318 through $14D8, stride $40. The result is M8/X16 with Z set for success.",
+        "04A9E0": "Failure skips the count and backlink.",
+        "04A9E2": "Activate the free projectile.",
+        "04A9E7": "Write projectile ID $09.",
+        "04A9EC": "Choose subtype $06.",
+        "04A9F4": "Increment the shared count once after a successful reservation.",
+        "04A9FB": "Publish this actor direct page as the word at projectile +$37.",
+        "04AA00": "Keep indexes wide on the setup path."
+      }
+    },
+    {
+      "at": "04AA02",
+      "count": 2,
+      "m": 8,
+      "x": 16,
+      "role": "Projectile pool exhaustion.",
+      "notes": {
+        "04AA02": "Clear actor words +$00, +$02 and +$0E. Return with X16, bypassing all motion."
+      }
+    },
+    {
+      "at": "04AA07",
+      "count": 37,
+      "m": 8,
+      "x": 16,
+      "role": "Initialize the summon from the boss.",
+      "notes": {
+        "04AA07": "Read a word address from +$33, without validating owner identity.",
+        "04AA0B": "Set phase $02 and clear both subordinate selectors.",
+        "04AA11": "Copy owner +$18.",
+        "04AA19": "Retain owner +$11 outside mask $0E and force $0C.",
+        "04AA21": "Save $0C for restoration.",
+        "04AA25": "Three HP.",
+        "04AA29": "Two contact damage.",
+        "04AA31": "Clear horizontal velocity.",
+        "04AA36": "Start upward at 384 units per tick.",
+        "04AA38": "Copy integer owner X and Y. No fraction reset appears in this setup.",
+        "04AA45": "Use $06:C9F0 for collision.",
+        "04AA47": "Restore M8/X8.",
+        "04AA49": "Increment the protection gate, without first clearing it.",
+        "04AA4D": "Set response row $08.",
+        "04AA55": "Request group $33 sequence $13. The service restores M8/X8 and this pass falls directly into movement."
+      }
+    },
+    {
+      "at": "04AA59",
+      "count": 23,
+      "m": 8,
+      "x": 8,
+      "role": "Live update, protection, contact and camera checks.",
+      "notes": {
+        "04AA59": "Restore saved attribute bits.",
+        "04AA5F": "Use +$02 directly as a byte offset.",
+        "04AA62": "Check protection only after the movement returns.",
+        "04AA68": "Zero forces motion $06 for the next visit without resetting +$03.",
+        "04AA6A": "Scan player or vehicle overlap.",
+        "04AA6E": "Weapon scan establishes X16 internally and returns M8/X8. Nonzero +$30 or zero +$0E suppresses the scan.",
+        "04AA72": "A zero result skips the HP branch.",
+        "04AA76": "Clear the restored bits on a nonzero response.",
+        "04AA7A": "Ignore HP bit 7.",
+        "04AA80": "Zero HP selects phase $04 for a later visit.",
+        "04AA82": "Check integer camera bounds even on the phase change.",
+        "04AA88": "Remove immediately on rejection, potentially preempting phase $04.",
+        "04AA8C": "Both paths run the display-window check, even after slot clearing."
+      }
+    },
+    {
+      "at": "04AA99",
+      "count": 36,
+      "m": 8,
+      "x": 8,
+      "role": "Rise and compute the surface velocity once.",
+      "notes": {
+        "04AA99": "Add X velocity and subtract Y velocity with sign propagation. PHP and PLP preserve caller widths.",
+        "04AA9D": "Clear +$29 and +$2A.",
+        "04AAA3": "Compare water Y against the updated integer Y.",
+        "04AAAA": "Continue rising if bit 15 of the subtraction is set. Equality takes the transition.",
+        "04AAAC": "Clear both Y velocity bytes without snapping to the surface yet.",
+        "04AAB0": "Multiply the pattern by eight.",
+        "04AAB8": "Add twice the attempt index using byte arithmetic.",
+        "04AAC2": "Read one of four words per pattern at $06:C9FA.",
+        "04AAC6": "Subtract actor X and add current camera X.",
+        "04AACC": "Multiply the pixel difference by four for 64 steps in 8.8 units.",
+        "04AAD4": "Set the count to $40.",
+        "04AAD8": "Choose motion $02 unless the common release check overrides it.",
+        "04AADA": "Advance the sequence once."
+      }
+    },
+    {
+      "at": "04AADF",
+      "count": 13,
+      "m": 8,
+      "x": 8,
+      "role": "Surface crossing.",
+      "notes": {
+        "04AADF": "Integrate first, including the final step.",
+        "04AAE8": "Only overwrite integer Y, preserving fraction +$07.",
+        "04AAEC": "Decrement after movement. Normally 64 visits reach zero.",
+        "04AAF2": "Enter motion $04 and stop X.",
+        "04AAF8": "Advance once."
+      }
+    },
+    {
+      "at": "04AAFD",
+      "count": 6,
+      "m": 8,
+      "x": 8,
+      "role": "Surface hold.",
+      "notes": {
+        "04AB02": "Track integer water Y without a countdown.",
+        "04AB06": "Advance before the common protection check."
+      }
+    },
+    {
+      "at": "04AB0B",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Released actor dispatch.",
+      "notes": {
+        "04AB0D": "Tail dispatch shares the return pushed at $04:AA5F."
+      }
+    },
+    {
+      "at": "04AB14",
+      "count": 28,
+      "m": 8,
+      "x": 8,
+      "role": "Aim once at the player.",
+      "notes": {
+        "04AB16": "Latch +$03=$02 before aiming.",
+        "04AB1D": "Request vector length $0400.",
+        "04AB24": "Horizontal input is player X minus actor X.",
+        "04AB2C": "Vertical input is actor Y minus player Y.",
+        "04AB38": "Call WRAM with A=$02 and Y=$0D. REP immediately reasserts M16. Byte indexes on the outgoing path follow the service ABI assumed by the caller.",
+        "04AB3E": "Read X then Y from the output registers.",
+        "04AB4A": "Only a zero result pair enters the fallback.",
+        "04AB4E": "Set Y to $FC00 for four pixels downward per tick.",
+        "04AB53": "Switch to byte A and fall through to motion."
+      }
+    },
+    {
+      "at": "04AB55",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Continue the released trajectory.",
+      "notes": {
+        "04AB55": "Integrate on the first aimed visit as well as later visits.",
+        "04AB59": "Advance once and return to protection and contact checks."
+      }
+    },
+    {
+      "at": "04AB5E",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Delayed removal.",
+      "notes": {
+        "04AB5E": "Request the effect at integer coordinates. $08:E0F0 stages $0508 and uses the type 1 allocator. Its PLP restores the caller status.",
+        "04AB62": "Clear the slot even if the effect allocation failed. This actor never decrements the shield count."
+      }
+    },
+    {
+      "at": "80FCF4",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Owner bridge.",
+      "notes": {
+        "80FCF4": "Enter the placed boss controller."
+      }
+    },
+    {
+      "at": "07C09D",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "Owner role selector.",
+      "notes": {
+        "07C09F": "Both checked placements give zero after masking bit seven."
+      }
+    },
+    {
+      "at": "07C0A9",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Owner phase selector.",
+      "notes": {
+        "07C0AB": "Offset two leads into combat."
+      }
+    },
+    {
+      "at": "07C12D",
+      "count": 5,
+      "m": 8,
+      "x": 8,
+      "role": "Initialize encounter state.",
+      "notes": {
+        "07C12F": "Clear the linked shield count.",
+        "07C133": "Clear the group release request."
+      }
+    },
+    {
+      "at": "07C29F",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Owner combat dispatch.",
+      "notes": {
+        "07C29F": "Check remaining player HP.",
+        "07C2A5": "Owner action $16 routes to special selection."
+      }
+    },
+    {
+      "at": "07C350",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Defeat signal.",
+      "notes": {
+        "07C352": "Set the group clear byte to $FF."
+      }
+    },
+    {
+      "at": "07C76A",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Owner special selector.",
+      "notes": {
+        "07C76C": "Use +$03 as a byte offset."
+      }
+    },
+    {
+      "at": "07C779",
+      "count": 12,
+      "m": 8,
+      "x": 8,
+      "role": "Choose the special before checking the main barrier.",
+      "notes": {
+        "07C779": "Take a random low nibble.",
+        "07C783": "The table result $08 can activate summons.",
+        "07C785": "Reset +$3B.",
+        "07C787": "If the main barrier status is zero, override the selection with action $18."
+      }
+    },
+    {
+      "at": "07C8A1",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Summon sequence dispatch.",
+      "notes": {
+        "07C8A3": "Seven words indexed directly by +$3B."
+      }
+    },
+    {
+      "at": "07C8B4",
+      "count": 6,
+      "m": 8,
+      "x": 8,
+      "role": "Capacity gate.",
+      "notes": {
+        "07C8BA": "Branch on N after subtracting three. In normal range counts at least three redirect to shot $02."
+      }
+    },
+    {
+      "at": "07C8C1",
+      "count": 5,
+      "m": 8,
+      "x": 8,
+      "role": "Owner HP threshold.",
+      "notes": {
+        "07C8C3": "Mask marker bit.",
+        "07C8C9": "Below eight HP switch to the separate spread route."
+      }
+    },
+    {
+      "at": "07C8CC",
+      "count": 20,
+      "m": 8,
+      "x": 8,
+      "role": "Clear older shields before choosing a formation.",
+      "notes": {
+        "07C8CE": "Set subphase two.",
+        "07C8D2": "Select sequence $0F.",
+        "07C8D6": "Wait for the sign marker.",
+        "07C8DC": "Set the release request to one.",
+        "07C8E4": "Wait for count zero.",
+        "07C8E8": "Cancel the release request.",
+        "07C8EE": "Select subphase four.",
+        "07C8F0": "Draw once, retaining two bits as the formation.",
+        "07C8F8": "Start at attempt zero.",
+        "07C8FA": "Advance the sequence."
+      }
+    },
+    {
+      "at": "07C8FF",
+      "count": 14,
+      "m": 8,
+      "x": 8,
+      "role": "Attempt one summon on each eligible frame.",
+      "notes": {
+        "07C902": "Low four bits of $09CC must be zero.",
+        "07C904": "Other frames still advance the sequence.",
+        "07C91E": "Request a separate type 1 effect at offsets -4,-16. $07:CAC6 restores X8 even after failure.",
+        "07C921": "Find a free $40-byte type 3 slot from $0D18 to below $10D8. Both returns are M8/X16."
+      }
+    },
+    {
+      "at": "07C925",
+      "count": 15,
+      "m": 8,
+      "x": 16,
+      "role": "Publish a type 3 actor on success.",
+      "notes": {
+        "07C925": "Failure still consumes the attempt.",
+        "07C927": "Activate the slot.",
+        "07C92C": "Store ID $25, confirming the indirect origin.",
+        "07C931": "Write subtype zero.",
+        "07C936": "Copy pattern to actor +$36.",
+        "07C93B": "Copy ordinal to +$37.",
+        "07C941": "Store the owner direct page at actor +$33.",
+        "07C946": "Restore byte indexes on both paths."
+      }
+    },
+    {
+      "at": "07C948",
+      "count": 12,
+      "m": 8,
+      "x": 8,
+      "role": "Count every eligible attempt.",
+      "notes": {
+        "07C948": "Advance even when no slot was available.",
+        "07C94C": "Only ordinals 0, 1 and 2 are supplied.",
+        "07C952": "Replace the attempt count with $3C.",
+        "07C956": "Select the end sequence.",
+        "07C95C": "Set subphase six.",
+        "07C95E": "Advance once."
+      }
+    },
+    {
+      "at": "07C963",
+      "count": 6,
+      "m": 8,
+      "x": 8,
+      "role": "Finish the ordinary volley.",
+      "notes": {
+        "07C963": "Decrement the seeded byte once.",
+        "07C965": "The branch displacement is zero. Both outcomes clear the action immediately, so this path has no 60-tick wait.",
+        "07C96B": "Advance before returning."
+      }
+    },
+    {
+      "at": "80D1BA",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "Separate projectile dispatch from $80:D166.",
+      "notes": {
+        "80D1BA": "Double the projectile ID.",
+        "80D1BE": "Use the projectile directory at $FA37."
+      }
+    },
+    {
+      "at": "80FAC5",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Projectile bridge.",
+      "notes": {
+        "80FAC5": "Enter the projectile variant dispatcher."
+      }
+    },
+    {
+      "at": "07E5D0",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Projectile subtype selector.",
+      "notes": {
+        "07E5D2": "Index directly by the subtype supplied at $04:A9EC."
+      }
+    },
+    {
+      "at": "07E792",
+      "count": 6,
+      "m": 8,
+      "x": 8,
+      "role": "Temporary response row and shield phases.",
+      "notes": {
+        "07E794": "Use response row $03 during this call.",
+        "07E798": "Phase byte directly selects one of three words.",
+        "07E79B": "Clear the response row on return."
+      }
+    },
+    {
+      "at": "07E7A4",
+      "count": 31,
+      "m": 8,
+      "x": 8,
+      "role": "Initialize the companion shield.",
+      "notes": {
+        "07E7A8": "Enter phase two.",
+        "07E7AC": "Read the type 3 backlink as a word.",
+        "07E7AE": "Increment actor +$30 again. Release clears the full byte.",
+        "07E7B1": "Copy actor +$18 and replace attribute bits $0E with $0A.",
+        "07E7C1": "Three HP and two contact damage.",
+        "07E7CB": "Clear the shield weapon gate.",
+        "07E7CF": "Copy integer coordinates.",
+        "07E7DC": "Set descriptor $06:DECA.",
+        "07E7E6": "Select sequence $14 with M8/X16. Fall through to follow."
+      }
+    },
+    {
+      "at": "07E7EA",
+      "count": 20,
+      "m": 8,
+      "x": 8,
+      "role": "Follow and resolve release.",
+      "notes": {
+        "07E7EA": "Force M16/X16. The initializer arrives with X16 and later phase calls with X8.",
+        "07E7EE": "Copy integer X and Y without checking slot identity.",
+        "07E7F8": "Restore byte widths.",
+        "07E7FE": "Any nonzero group clear skips both contact scans.",
+        "07E800": "Check player or vehicle.",
+        "07E804": "Check weapon response.",
+        "07E808": "Zero skips the HP test.",
+        "07E80C": "Mask HP bit seven.",
+        "07E814": "Clear the linked actor protection gate on clear or lethal contact.",
+        "07E819": "Jump directly to the phase four code."
+      }
+    },
+    {
+      "at": "07E81B",
+      "count": 5,
+      "m": 8,
+      "x": 8,
+      "role": "Check the shield camera boundary.",
+      "notes": {
+        "07E81B": "Apply the actor camera margin.",
+        "07E81F": "The camera rejection bypasses the gate clear at $07:E814.",
+        "07E821": "Advance on admission.",
+        "07E825": "Apply the display window."
+      }
+    },
+    {
+      "at": "07E82A",
+      "count": 5,
+      "m": 8,
+      "x": 8,
+      "role": "Retire the shield reservation.",
+      "notes": {
+        "07E82E": "Decrement count with no zero guard.",
+        "07E833": "Clear words +$00, +$02, +$0E and +$2C via $00:DB67."
+      }
+    },
+    {
+      "at": "80CECA",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "Projectile scheduling gate.",
+      "notes": {
+        "80CECD": "Zero selects the ordinary projectile pass.",
+        "80CECF": "Restricted projectile pass."
+      }
+    },
+    {
+      "at": "80CED4",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Ordinary projectile pass.",
+      "notes": {
+        "80CED4": "Scan the $1318 slots before type 3 on this path."
+      }
+    },
+    {
+      "at": "80CEE4",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "Type 3 scheduling gate.",
+      "notes": {
+        "80CEE7": "Zero selects the normal actor pass.",
+        "80CEE9": "Restricted type 3 pass."
+      }
+    },
+    {
+      "at": "80CEEE",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Ordinary type 3 pass.",
+      "notes": {
+        "80CEEE": "Scan fifteen actor slots in ascending address order."
+      }
+    }
+  ],
+  "fields": [
+    {
+      "base": "Type 3 summon",
+      "offset": "+$01",
+      "size": 1,
+      "meaning": "Phase offsets zero for setup, two for live and four for delayed removal.",
+      "refs": [
+        "04A9CE",
+        "04AA0B",
+        "04AA80"
+      ]
+    },
+    {
+      "base": "Type 3 summon",
+      "offset": "+$02",
+      "size": 1,
+      "meaning": "Motion offsets zero, two, four and six mean rise, cross, hold and release.",
+      "refs": [
+        "04AA0D",
+        "04AA5D",
+        "04AA68",
+        "04AAD8",
+        "04AAF2"
+      ]
+    },
+    {
+      "base": "Type 3 summon",
+      "offset": "+$03",
+      "size": 1,
+      "meaning": "Released motion selector. Zero computes the aim and two reuses it.",
+      "refs": [
+        "04AA0F",
+        "04AB0B",
+        "04AB16"
+      ]
+    },
+    {
+      "base": "Type 3 summon",
+      "offset": "+$05",
+      "size": 2,
+      "meaning": "Integer X above a fraction at +$04.",
+      "refs": [
+        "04AA3B",
+        "04AAC6",
+        "04AB24"
+      ]
+    },
+    {
+      "base": "Type 3 summon",
+      "offset": "+$08",
+      "size": 2,
+      "meaning": "Integer Y. The surface overwrite preserves the fraction at +$07.",
+      "refs": [
+        "04AA40",
+        "04AAA6",
+        "04AAE8",
+        "04AB02",
+        "04AB29"
+      ]
+    },
+    {
+      "base": "Type 3 summon",
+      "offset": "+$0A",
+      "size": 1,
+      "meaning": "Type 3 ID $25 assigned by the owner.",
+      "refs": [
+        "07C92C",
+        "80D221"
+      ]
+    },
+    {
+      "base": "Type 3 summon",
+      "offset": "+$0B",
+      "size": 1,
+      "meaning": "Subtype zero.",
+      "refs": [
+        "07C931"
+      ]
+    },
+    {
+      "base": "Type 3 summon",
+      "offset": "+$11",
+      "size": 1,
+      "meaning": "Owner attributes with bits $0E replaced. Nonzero weapon response clears those bits temporarily.",
+      "refs": [
+        "04AA1D",
+        "04AA5B",
+        "04AA76"
+      ]
+    },
+    {
+      "base": "Type 3 summon",
+      "offset": "+$1A",
+      "size": 2,
+      "meaning": "X velocity in signed 1/256 pixels per step.",
+      "refs": [
+        "04AA31",
+        "04AACE",
+        "04AAF4",
+        "04AB41"
+      ]
+    },
+    {
+      "base": "Type 3 summon",
+      "offset": "+$1C",
+      "size": 2,
+      "meaning": "Y velocity in the same units, positive upward.",
+      "refs": [
+        "04AA36",
+        "04AAAC",
+        "04AB46",
+        "04AB51"
+      ]
+    },
+    {
+      "base": "Type 3 summon",
+      "offset": "+$20",
+      "size": 2,
+      "meaning": "Collision descriptor $06:C9F0, offset (0,-1), half extents (8,6).",
+      "refs": [
+        "04AA42",
+        "04AA45"
+      ]
+    },
+    {
+      "base": "Type 3 summon",
+      "offset": "+$26",
+      "size": 1,
+      "meaning": "Two contact damage.",
+      "refs": [
+        "04AA29",
+        "04AA6A"
+      ]
+    },
+    {
+      "base": "Type 3 summon",
+      "offset": "+$27",
+      "size": 1,
+      "meaning": "Three HP with marker bit 7 ignored by the life test.",
+      "refs": [
+        "04AA25",
+        "04AA78",
+        "04AA7A"
+      ]
+    },
+    {
+      "base": "Type 3 summon",
+      "offset": "+$28",
+      "size": 1,
+      "meaning": "Response row $08.",
+      "refs": [
+        "04AA4D",
+        "04AA6E"
+      ]
+    },
+    {
+      "base": "Type 3 summon",
+      "offset": "+$30",
+      "size": 1,
+      "meaning": "Protection byte incremented by both actor and shield. Any nonzero value inhibits weapon processing.",
+      "refs": [
+        "04AA49",
+        "04AA62",
+        "07E7AE",
+        "07E814",
+        "04AA6E"
+      ]
+    },
+    {
+      "base": "Type 3 summon",
+      "offset": "+$33",
+      "size": 2,
+      "meaning": "Boss direct page.",
+      "refs": [
+        "07C941",
+        "04AA07"
+      ]
+    },
+    {
+      "base": "Type 3 summon",
+      "offset": "+$35",
+      "size": 1,
+      "meaning": "Saved attribute mask $0C.",
+      "refs": [
+        "04AA21",
+        "04AA59"
+      ]
+    },
+    {
+      "base": "Type 3 summon",
+      "offset": "+$36",
+      "size": 1,
+      "meaning": "Pattern zero through three.",
+      "refs": [
+        "07C936",
+        "04AAB0"
+      ]
+    },
+    {
+      "base": "Type 3 summon",
+      "offset": "+$37",
+      "size": 1,
+      "meaning": "Ordinal zero through two. Failures can leave gaps.",
+      "refs": [
+        "07C93B",
+        "04AAB8"
+      ]
+    },
+    {
+      "base": "Type 3 summon",
+      "offset": "+$38",
+      "size": 1,
+      "meaning": "Surface movement countdown.",
+      "refs": [
+        "04AAD4",
+        "04AAEC"
+      ]
+    },
+    {
+      "base": "Bubble Crab owner",
+      "offset": "+$03",
+      "size": 1,
+      "meaning": "Special action $08 for the summon or spread branch.",
+      "refs": [
+        "07C76A",
+        "07C783",
+        "07C8BE"
+      ]
+    },
+    {
+      "base": "Bubble Crab owner",
+      "offset": "+$34",
+      "size": 1,
+      "meaning": "Attempt counter, then $3C at volley end.",
+      "refs": [
+        "07C8F8",
+        "07C939",
+        "07C948",
+        "07C952",
+        "07C963"
+      ]
+    },
+    {
+      "base": "Bubble Crab owner",
+      "offset": "+$3B",
+      "size": 1,
+      "meaning": "Current special subphase.",
+      "refs": [
+        "07C785",
+        "07C8A1",
+        "07C8CE",
+        "07C8EE",
+        "07C95C"
+      ]
+    },
+    {
+      "base": "Bubble Crab owner",
+      "offset": "+$3D",
+      "size": 1,
+      "meaning": "Destination pattern shared by the volley.",
+      "refs": [
+        "07C8F6",
+        "07C934"
+      ]
+    },
+    {
+      "base": "Projectile $09 subtype $06",
+      "offset": "+$01",
+      "size": 1,
+      "meaning": "Phase offset into $07:E79E.",
+      "refs": [
+        "07E796",
+        "07E7A8"
+      ]
+    },
+    {
+      "base": "Projectile $09 subtype $06",
+      "offset": "+$20",
+      "size": 2,
+      "meaning": "Shield descriptor $06:DECA, centered with half extents 12.",
+      "refs": [
+        "07E7D9",
+        "07E7DC"
+      ]
+    },
+    {
+      "base": "Projectile $09 subtype $06",
+      "offset": "+$27",
+      "size": 1,
+      "meaning": "Three initial HP.",
+      "refs": [
+        "07E7C1",
+        "07E80A"
+      ]
+    },
+    {
+      "base": "Projectile $09 subtype $06",
+      "offset": "+$28",
+      "size": 1,
+      "meaning": "Response row three during the call and zero on return.",
+      "refs": [
+        "07E794",
+        "07E79B"
+      ]
+    },
+    {
+      "base": "Projectile $09 subtype $06",
+      "offset": "+$37",
+      "size": 2,
+      "meaning": "16-bit backlink to the summoned actor.",
+      "refs": [
+        "04A9FB",
+        "07E7AC",
+        "07E7EC",
+        "07E812"
+      ]
+    },
+    {
+      "base": "WRAM bank $7F",
+      "offset": "$CD90",
+      "size": 1,
+      "meaning": "Count of allocated shields, excluding crabs remaining after release.",
+      "refs": [
+        "07C12F",
+        "07C8B4",
+        "07C8E0",
+        "04A9EF",
+        "04A9F4",
+        "07E82A",
+        "07E82F"
+      ]
+    },
+    {
+      "base": "WRAM bank $7F",
+      "offset": "$CD91",
+      "size": 1,
+      "meaning": "Normal group clearing writes one. Defeat writes $FF.",
+      "refs": [
+        "07C133",
+        "07C350",
+        "07C8DC",
+        "07C8E8",
+        "07E7FA"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$1F40",
+      "size": 2,
+      "meaning": "Integer water surface Y.",
+      "refs": [
+        "04AAA3",
+        "04AAE5",
+        "04AAFF"
+      ]
+    },
+    {
+      "base": "ROM bank $06",
+      "offset": "$C9FA",
+      "size": 32,
+      "meaning": "Four rows with four little-endian pixel targets each. Rows are (36,108,204,204), (52,156,204,220), (60,92,212,212), (44,148,204,188). This owner uses the first three in each row.",
+      "refs": [
+        "04AAC2"
+      ]
+    },
+    {
+      "base": "Cx4 registers",
+      "offset": "$7F80",
+      "size": 2,
+      "meaning": "Horizontal delta.",
+      "refs": [
+        "04AB26"
+      ]
+    },
+    {
+      "base": "Cx4 registers",
+      "offset": "$7F83",
+      "size": 2,
+      "meaning": "Vertical delta, positive up.",
+      "refs": [
+        "04AB2F"
+      ]
+    },
+    {
+      "base": "Cx4 registers",
+      "offset": "$7F86",
+      "size": 2,
+      "meaning": "Requested length $0400.",
+      "refs": [
+        "04AB1D"
+      ]
+    },
+    {
+      "base": "Cx4 registers",
+      "offset": "$7F89",
+      "size": 2,
+      "meaning": "Returned X component.",
+      "refs": [
+        "04AB3E"
+      ]
+    },
+    {
+      "base": "Cx4 registers",
+      "offset": "$7F8C",
+      "size": 2,
+      "meaning": "Returned Y component.",
+      "refs": [
+        "04AB43"
+      ]
+    }
+  ],
+  "pointers": [
+    {
+      "at": "80FBD8",
+      "width": 2,
+      "bank": "80",
+      "target": "80FD17",
+      "use": "80D225",
+      "meaning": "Type 3 directory $FB8E plus 2*$25."
+    },
+    {
+      "at": "80FD18",
+      "width": 3,
+      "bank": "04",
+      "target": "04A9CE",
+      "use": "80FD17",
+      "meaning": "Enter with M8/X8. The bridge RTS and handler RTL are independent of returned widths."
+    },
+    {
+      "at": "04A9D4",
+      "width": 2,
+      "bank": "04",
+      "target": "04A9DA",
+      "use": "04A9D0",
+      "meaning": "Phase zero initializes."
+    },
+    {
+      "at": "04A9D6",
+      "width": 2,
+      "bank": "04",
+      "target": "04AA59",
+      "use": "04A9D0",
+      "meaning": "Phase two updates."
+    },
+    {
+      "at": "04A9D8",
+      "width": 2,
+      "bank": "04",
+      "target": "04AB5E",
+      "use": "04A9D0",
+      "meaning": "Phase four removes."
+    },
+    {
+      "at": "04A9DD",
+      "width": 3,
+      "bank": "00",
+      "target": "00DB1C",
+      "use": "04A9DC",
+      "meaning": "Search the eight slots at $1318 through $14D8, stride $40. The result is M8/X16 with Z set for success."
+    },
+    {
+      "at": "04AA03",
+      "width": 3,
+      "bank": "00",
+      "target": "00DB5C",
+      "use": "04AA02",
+      "meaning": "Clear actor words +$00, +$02 and +$0E. Return with X16, bypassing all motion."
+    },
+    {
+      "at": "04AA56",
+      "width": 3,
+      "bank": "08",
+      "target": "08C690",
+      "use": "04AA55",
+      "meaning": "Request group $33 sequence $13. The service restores M8/X8 and this pass falls directly into movement."
+    },
+    {
+      "at": "04AA6B",
+      "width": 3,
+      "bank": "08",
+      "target": "08D752",
+      "use": "04AA6A",
+      "meaning": "Scan player or vehicle overlap."
+    },
+    {
+      "at": "04AA6F",
+      "width": 3,
+      "bank": "08",
+      "target": "08D79A",
+      "use": "04AA6E",
+      "meaning": "Weapon scan establishes X16 internally and returns M8/X8. Nonzero +$30 or zero +$0E suppresses the scan."
+    },
+    {
+      "at": "04AA83",
+      "width": 3,
+      "bank": "00",
+      "target": "00D813",
+      "use": "04AA82",
+      "meaning": "Check integer camera bounds even on the phase change."
+    },
+    {
+      "at": "04AA89",
+      "width": 3,
+      "bank": "00",
+      "target": "00DB5C",
+      "use": "04AA88",
+      "meaning": "Remove immediately on rejection, potentially preempting phase $04."
+    },
+    {
+      "at": "04AA8D",
+      "width": 3,
+      "bank": "00",
+      "target": "00D859",
+      "use": "04AA8C",
+      "meaning": "Both paths run the display-window check, even after slot clearing."
+    },
+    {
+      "at": "04AA91",
+      "width": 2,
+      "bank": "04",
+      "target": "04AA99",
+      "use": "04AA5F",
+      "meaning": "Motion zero rises."
+    },
+    {
+      "at": "04AA93",
+      "width": 2,
+      "bank": "04",
+      "target": "04AADF",
+      "use": "04AA5F",
+      "meaning": "Motion two crosses the surface."
+    },
+    {
+      "at": "04AA95",
+      "width": 2,
+      "bank": "04",
+      "target": "04AAFD",
+      "use": "04AA5F",
+      "meaning": "Motion four waits."
+    },
+    {
+      "at": "04AA97",
+      "width": 2,
+      "bank": "04",
+      "target": "04AB0B",
+      "use": "04AA5F",
+      "meaning": "Motion six uses the release selector."
+    },
+    {
+      "at": "04AA9A",
+      "width": 3,
+      "bank": "00",
+      "target": "00D9AF",
+      "use": "04AA99",
+      "meaning": "Add X velocity and subtract Y velocity with sign propagation. PHP and PLP preserve caller widths."
+    },
+    {
+      "at": "04AADB",
+      "width": 3,
+      "bank": "08",
+      "target": "08C673",
+      "use": "04AADA",
+      "meaning": "Advance the sequence once."
+    },
+    {
+      "at": "04AAE0",
+      "width": 3,
+      "bank": "00",
+      "target": "00D9AF",
+      "use": "04AADF",
+      "meaning": "Integrate first, including the final step."
+    },
+    {
+      "at": "04AAF9",
+      "width": 3,
+      "bank": "08",
+      "target": "08C673",
+      "use": "04AAF8",
+      "meaning": "Advance once."
+    },
+    {
+      "at": "04AB07",
+      "width": 3,
+      "bank": "08",
+      "target": "08C673",
+      "use": "04AB06",
+      "meaning": "Advance before the common protection check."
+    },
+    {
+      "at": "04AB10",
+      "width": 2,
+      "bank": "04",
+      "target": "04AB14",
+      "use": "04AB0D",
+      "meaning": "Selector zero aims and moves."
+    },
+    {
+      "at": "04AB12",
+      "width": 2,
+      "bank": "04",
+      "target": "04AB55",
+      "use": "04AB0D",
+      "meaning": "Selector two moves without retargeting."
+    },
+    {
+      "at": "04AB39",
+      "width": 3,
+      "bank": "7E",
+      "target": "7E2683",
+      "use": "04AB38",
+      "meaning": "Call WRAM with A=$02 and Y=$0D. REP immediately reasserts M16. Byte indexes on the outgoing path follow the service ABI assumed by the caller."
+    },
+    {
+      "at": "04AB56",
+      "width": 3,
+      "bank": "00",
+      "target": "00D9AF",
+      "use": "04AB55",
+      "meaning": "Integrate on the first aimed visit as well as later visits."
+    },
+    {
+      "at": "04AB5A",
+      "width": 3,
+      "bank": "08",
+      "target": "08C673",
+      "use": "04AB59",
+      "meaning": "Advance once and return to protection and contact checks."
+    },
+    {
+      "at": "04AB5F",
+      "width": 3,
+      "bank": "08",
+      "target": "08E0F0",
+      "use": "04AB5E",
+      "meaning": "Request the effect at integer coordinates. $08:E0F0 stages $0508 and uses the type 1 allocator. Its PLP restores the caller status."
+    },
+    {
+      "at": "04AB63",
+      "width": 3,
+      "bank": "00",
+      "target": "00DB5C",
+      "use": "04AB62",
+      "meaning": "Clear the slot even if the effect allocation failed. This actor never decrements the shield count."
+    },
+    {
+      "at": "80FBCA",
+      "width": 2,
+      "bank": "80",
+      "target": "80FCF4",
+      "use": "80D225",
+      "meaning": "Type 3 owner $1E."
+    },
+    {
+      "at": "80FCF5",
+      "width": 3,
+      "bank": "07",
+      "target": "07C09D",
+      "use": "80FCF4",
+      "meaning": "Enter the placed boss controller."
+    },
+    {
+      "at": "07C0A5",
+      "width": 2,
+      "bank": "07",
+      "target": "07C0A9",
+      "use": "07C0A2",
+      "meaning": "Subtype zero selects the boss body."
+    },
+    {
+      "at": "07C0B0",
+      "width": 2,
+      "bank": "07",
+      "target": "07C29F",
+      "use": "07C0AB",
+      "meaning": "Combat phase."
+    },
+    {
+      "at": "07C2A0",
+      "width": 3,
+      "bank": "08",
+      "target": "08E2E5",
+      "use": "07C29F",
+      "meaning": "Check remaining player HP."
+    },
+    {
+      "at": "07C389",
+      "width": 2,
+      "bank": "07",
+      "target": "07C76A",
+      "use": "07C2A5",
+      "meaning": "Combat action $16."
+    },
+    {
+      "at": "07C76F",
+      "width": 2,
+      "bank": "07",
+      "target": "07C779",
+      "use": "07C76C",
+      "meaning": "Special zero chooses a new attack."
+    },
+    {
+      "at": "07C777",
+      "width": 2,
+      "bank": "07",
+      "target": "07C8A1",
+      "use": "07C76C",
+      "meaning": "Special eight enters summon or spread."
+    },
+    {
+      "at": "07C77A",
+      "width": 3,
+      "bank": "08",
+      "target": "08CB42",
+      "use": "07C779",
+      "meaning": "Take a random low nibble."
+    },
+    {
+      "at": "07C8A6",
+      "width": 2,
+      "bank": "07",
+      "target": "07C8B4",
+      "use": "07C8A3",
+      "meaning": "Check capacity."
+    },
+    {
+      "at": "07C8A8",
+      "width": 2,
+      "bank": "07",
+      "target": "07C8D6",
+      "use": "07C8A3",
+      "meaning": "Wait and clear."
+    },
+    {
+      "at": "07C8AA",
+      "width": 2,
+      "bank": "07",
+      "target": "07C8FF",
+      "use": "07C8A3",
+      "meaning": "Issue attempts."
+    },
+    {
+      "at": "07C8AC",
+      "width": 2,
+      "bank": "07",
+      "target": "07C963",
+      "use": "07C8A3",
+      "meaning": "Finish the volley."
+    },
+    {
+      "at": "07C8AE",
+      "width": 2,
+      "bank": "07",
+      "target": "07C970",
+      "use": "07C8A3",
+      "meaning": "Prepare spread."
+    },
+    {
+      "at": "07C8B0",
+      "width": 2,
+      "bank": "07",
+      "target": "07C980",
+      "use": "07C8A3",
+      "meaning": "Spread continuation."
+    },
+    {
+      "at": "07C8B2",
+      "width": 2,
+      "bank": "07",
+      "target": "07C9DD",
+      "use": "07C8A3",
+      "meaning": "End alternate volley."
+    },
+    {
+      "at": "07C8D3",
+      "width": 3,
+      "bank": "08",
+      "target": "08C690",
+      "use": "07C8D2",
+      "meaning": "Select sequence $0F."
+    },
+    {
+      "at": "07C8F1",
+      "width": 3,
+      "bank": "08",
+      "target": "08CB42",
+      "use": "07C8F0",
+      "meaning": "Draw once, retaining two bits as the formation."
+    },
+    {
+      "at": "07C8FB",
+      "width": 3,
+      "bank": "08",
+      "target": "08C673",
+      "use": "07C8FA",
+      "meaning": "Advance the sequence."
+    },
+    {
+      "at": "07C91F",
+      "width": 2,
+      "bank": "07",
+      "target": "07CA94",
+      "use": "07C91E",
+      "meaning": "Request a separate type 1 effect at offsets -4,-16. $07:CAC6 restores X8 even after failure."
+    },
+    {
+      "at": "07C922",
+      "width": 3,
+      "bank": "00",
+      "target": "00DAE5",
+      "use": "07C921",
+      "meaning": "Find a free $40-byte type 3 slot from $0D18 to below $10D8. Both returns are M8/X16."
+    },
+    {
+      "at": "07C957",
+      "width": 3,
+      "bank": "08",
+      "target": "08C690",
+      "use": "07C956",
+      "meaning": "Select the end sequence."
+    },
+    {
+      "at": "07C95F",
+      "width": 3,
+      "bank": "08",
+      "target": "08C673",
+      "use": "07C95E",
+      "meaning": "Advance once."
+    },
+    {
+      "at": "07C96C",
+      "width": 3,
+      "bank": "08",
+      "target": "08C673",
+      "use": "07C96B",
+      "meaning": "Advance before returning."
+    },
+    {
+      "at": "80FA49",
+      "width": 2,
+      "bank": "80",
+      "target": "80FAC5",
+      "use": "80D1BE",
+      "meaning": "Projectile ID nine."
+    },
+    {
+      "at": "80FAC6",
+      "width": 3,
+      "bank": "07",
+      "target": "07E5D0",
+      "use": "80FAC5",
+      "meaning": "Enter the projectile variant dispatcher."
+    },
+    {
+      "at": "07E5DC",
+      "width": 2,
+      "bank": "07",
+      "target": "07E792",
+      "use": "07E5D2",
+      "meaning": "Shield variant six."
+    },
+    {
+      "at": "07E79E",
+      "width": 2,
+      "bank": "07",
+      "target": "07E7A4",
+      "use": "07E798",
+      "meaning": "Initialize."
+    },
+    {
+      "at": "07E7A0",
+      "width": 2,
+      "bank": "07",
+      "target": "07E7EA",
+      "use": "07E798",
+      "meaning": "Follow and check hits."
+    },
+    {
+      "at": "07E7A2",
+      "width": 2,
+      "bank": "07",
+      "target": "07E82A",
+      "use": "07E798",
+      "meaning": "Retire, also reached by branch."
+    },
+    {
+      "at": "07E7E7",
+      "width": 3,
+      "bank": "08",
+      "target": "08C690",
+      "use": "07E7E6",
+      "meaning": "Select sequence $14 with M8/X16. Fall through to follow."
+    },
+    {
+      "at": "07E801",
+      "width": 3,
+      "bank": "08",
+      "target": "08D752",
+      "use": "07E800",
+      "meaning": "Check player or vehicle."
+    },
+    {
+      "at": "07E805",
+      "width": 3,
+      "bank": "08",
+      "target": "08D79A",
+      "use": "07E804",
+      "meaning": "Check weapon response."
+    },
+    {
+      "at": "07E81C",
+      "width": 3,
+      "bank": "00",
+      "target": "00D813",
+      "use": "07E81B",
+      "meaning": "Apply the actor camera margin."
+    },
+    {
+      "at": "07E822",
+      "width": 3,
+      "bank": "08",
+      "target": "08C673",
+      "use": "07E821",
+      "meaning": "Advance on admission."
+    },
+    {
+      "at": "07E826",
+      "width": 3,
+      "bank": "00",
+      "target": "00D859",
+      "use": "07E825",
+      "meaning": "Apply the display window."
+    },
+    {
+      "at": "07E834",
+      "width": 3,
+      "bank": "00",
+      "target": "00DB67",
+      "use": "07E833",
+      "meaning": "Clear words +$00, +$02, +$0E and +$2C via $00:DB67."
+    },
+    {
+      "at": "80CED0",
+      "width": 2,
+      "bank": "80",
+      "target": "80D17C",
+      "use": "80CECF",
+      "meaning": "Restricted projectile pass."
+    },
+    {
+      "at": "80CED5",
+      "width": 2,
+      "bank": "80",
+      "target": "80D15A",
+      "use": "80CED4",
+      "meaning": "Scan the $1318 slots before type 3 on this path."
+    },
+    {
+      "at": "80CEEA",
+      "width": 2,
+      "bank": "80",
+      "target": "80D1E3",
+      "use": "80CEE9",
+      "meaning": "Restricted type 3 pass."
+    },
+    {
+      "at": "80CEEF",
+      "width": 2,
+      "bank": "80",
+      "target": "80D1C1",
+      "use": "80CEEE",
+      "meaning": "Scan fifteen actor slots in ascending address order."
+    }
+  ],
+  "gaps": [
+    "Instruction boundaries refine Projectiles.md and the AdvanceCrab comment. The owner allocator call begins at $07:C921. $07:C923 lies inside its operand. The post-motion protection test begins at $04:AA62. $04:AA61 is the last operand byte of the indirect call. The two exclusive-end test digests in X2BubbleCrabProjectileTests were independently matched against this image. No C# tests were executed.",
+    "BubbleCrabControl.Summon follows the count, HP, frame and attempt gates. BubbleCrabShot uses the same pool dimensions, counts active shields and kills the summon on failed shield allocation. BubbleCrabProjectile matches the 16 destination words, rise speed, surface timing and retained Y fraction. BubbleCrabContact maps the descriptor bounds and response rows correctly. Only twelve destinations are exercised by the reviewed boss branch.",
+    "Order differs for already active entities on the ordinary scheduler path. $00:CED4 processes shields before $00:CEEE processes the summons. BubbleCrabShot.ControllerPriority returns 1 for the crab and 2 for the shield, and BaseEngine orders ascending. A shield clear can therefore reach the ROM protection test in the same iteration and the managed test in a later one. This is a static scheduling difference. Timings for new slots, freezes and interruptions need a live trace.",
+    "The managed shield calls Release on camera rejection or missing crab. The ROM camera branch $07:E81F skips $07:E814, and the shield follows its backlink without an identity check. The ROM actor also checks contacts before camera retirement, whereas OnThink can return after Advance culls it. Consequences near camera edges remain unmeasured.",
+    "The managed constructor clears fractional position bits, while the ROM copies only integer words. Reused RAM contents and initialization latency could affect a trajectory. Cx4 rounding is unverified. The managed code normalizes using a double while the ROM invokes the WRAM service and tests its returned pair. No standalone claim of encounter reachability or live parity follows from these placements."
+  ]
+}

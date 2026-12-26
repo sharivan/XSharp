@@ -1,0 +1,1132 @@
+{
+  "id": "x1-actor-6a",
+  "game": "X1",
+  "title": "Actor $6A and the shared three-child limit of creator $68",
+  "summary": "X1 USA 1.0, revision byte zero, profile 449A00631208FBCC8D58209E66D0D488674B7FB1. No type 3 ID $6A placements occur in the 13 stage streams. The creator $68 does have two, both in stage $0C. Decimal (stage,index,type,id,parameter,x,y) tuples are (12,0,3,104,64,94,1064) at $85:A56E and (12,4,3,104,0,162,1384) at $85:A58C. Both also appear in 12.xlevel. At $88:D8DC each creator attempts a spawn every 100 active phase-two updates, counting every occupied $6A in the shared 15-slot pool. The three-child limit and a failed allocation each cost a full interval. The child takes its initial attributes, metadata and integer origin directly from its creator. It waits for a program flag, descends vertically, then gains lateral motion and tests for ground before switching to a wall-reversing phase. An implementation must retain slot order and residual fractions. CameraEventSpawner.cs already models the pool geometry and fraction reuse. BaseEngine.cs falls through to null after the $67 case in the reviewed factory.",
+  "sources": [
+    "EnemyExtractor/RomImage.cs",
+    "MegaEDXCore/MegaEDX/MMXCore.cs",
+    "XSharp.LevelSandbox/Assets/Levels/X1/12.xlevel",
+    "XSharp/Engine/Entities/CameraEventSpawner.cs",
+    "XSharp/Engine/BaseEngine.cs",
+    "docs/parity/native-code/x1/x1-proximity.md",
+    "docs/parity/native-code/x1/x1-service-8280b4.md",
+    "docs/parity/native-code/x1/x1-service-849b03.md",
+    "docs/parity/native-code/x1/x1-service-84a4ab.md",
+    "docs/parity/native-code/x1/x1-terrain-motion.md"
+  ],
+  "blocks": [
+    {
+      "at": "80D500",
+      "count": 14,
+      "m": 8,
+      "x": 8,
+      "role": "Ordinary actor pass. REP selects 16-bit A for each direct page change. SEP selects M8/X8 for the dispatch.",
+      "notes": {
+        "80D502": "Start at the first of 15 direct pages.",
+        "80D505": "Assign D to this actor.",
+        "80D50A": "Skip a zero activity byte.",
+        "80D50C": "Call the dispatcher.",
+        "80D50F": "Widen A and clear carry.",
+        "80D512": "Advance $40 bytes from the processed D.",
+        "80D518": "Repeat below $1228. A child placed above its creator can run in this pass, a lower slot has already been visited.",
+        "80D51A": "Leave A and indexes narrow."
+      }
+    },
+    {
+      "at": "80D546",
+      "count": 12,
+      "m": 8,
+      "x": 8,
+      "role": "Snapshot integer coordinates and dispatch by actor ID.",
+      "notes": {
+        "80D54A": "Save previous X.",
+        "80D54E": "Save previous Y.",
+        "80D554": "Remove only bit 7 so low visibility bits survive for hit checks.",
+        "80D556": "Read the table-local ID.",
+        "80D558": "Double it in byte mode.",
+        "80D559": "Transfer the byte displacement.",
+        "80D55A": "Fetch a 16-bit target from bank $80 without a local bounds check."
+      }
+    },
+    {
+      "at": "80FBD9",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Actor $6A bridge.",
+      "notes": {
+        "80FBD9": "Call bank $88.",
+        "80FBDD": "Return to the actor loop."
+      }
+    },
+    {
+      "at": "80FBCF",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Actor $68 bridge.",
+      "notes": {
+        "80FBCF": "Call bank $88.",
+        "80FBD3": "Return to the actor loop."
+      }
+    },
+    {
+      "at": "88D8A2",
+      "count": 5,
+      "m": 8,
+      "x": 8,
+      "role": "Placed creator $68 runs its phase before testing the camera envelope.",
+      "notes": {
+        "88D8A2": "Use the even phase as a byte offset.",
+        "88D8A4": "Select one of two bank $88 words.",
+        "88D8A7": "Check the origin after any creation attempt.",
+        "88D8AB": "Carry clear keeps the creator.",
+        "88D8AD": "Outside, release through the placement-aware path. A nonzero +$0C names the byte to clear in bank $7E."
+      }
+    },
+    {
+      "at": "88D8B1",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Creator visibility tail.",
+      "notes": {
+        "88D8B1": "Update visibility and attempt queue admission."
+      }
+    },
+    {
+      "at": "88D8B9",
+      "count": 16,
+      "m": 8,
+      "x": 8,
+      "role": "Initialize the creator and seed the 100-update delay.",
+      "notes": {
+        "88D8B9": "Initialize the creator. With DBR $86, ($68-1)*2 selects $86:A6B2, giving +$16=$2C and index $2A into the runtime +$18 and +$11 lookup arrays.",
+        "88D8BF": "Set HP to one.",
+        "88D8C1": "Set attack inhibit.",
+        "88D8C5": "Queue offset six.",
+        "88D8C7": "Clear the response row.",
+        "88D8C9": "Fetch the placement parameter.",
+        "88D8CB": "OR $40 or zero into the existing attributes.",
+        "88D8CF": "Arm phase two.",
+        "88D8D3": "Write decimal 100.",
+        "88D8D7": "Start program six."
+      }
+    },
+    {
+      "at": "88D8DC",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Only a transition to zero triggers the scan.",
+      "notes": {
+        "88D8DC": "Decrement one byte. Unexpected zero underflows to $FF.",
+        "88D8DE": "Nonzero returns directly."
+      }
+    },
+    {
+      "at": "88D8E0",
+      "count": 5,
+      "m": 8,
+      "x": 8,
+      "role": "Scan all actor slots. D stays on the creator.",
+      "notes": {
+        "88D8E2": "Y counts $6A across creators.",
+        "88D8E5": "Start at the first actor.",
+        "88D8E8": "Test activity and phase together.",
+        "88D8EB": "Skip an all-zero word."
+      }
+    },
+    {
+      "at": "88D8ED",
+      "count": 6,
+      "m": 16,
+      "x": 16,
+      "role": "Compare the ID byte in a nonempty slot.",
+      "notes": {
+        "88D8EF": "Read the ID at X.",
+        "88D8F2": "Look for $6A.",
+        "88D8F4": "Restore wide A without disturbing Z.",
+        "88D8F6": "Skip nonmatches.",
+        "88D8F8": "Count one more child."
+      }
+    },
+    {
+      "at": "88D8F9",
+      "count": 11,
+      "m": 16,
+      "x": 16,
+      "role": "Request a free slot only below the cap.",
+      "notes": {
+        "88D8FB": "Advance one $40-byte actor.",
+        "88D902": "Continue through $11E8.",
+        "88D906": "Compare the 16-bit count with three.",
+        "88D909": "At or above the cap, reload the full delay.",
+        "88D90B": "Search from $0E68 in strides of $40 for the first zero word below $1228. Returns M8/X16, Z set on success.",
+        "88D90F": "Exhaustion also consumes the attempt."
+      }
+    },
+    {
+      "at": "88D911",
+      "count": 14,
+      "m": 8,
+      "x": 16,
+      "role": "Publish a new child into slot X.",
+      "notes": {
+        "88D911": "Increment activity to one. Phase stays zero.",
+        "88D916": "Set ID $6A.",
+        "88D91B": "Copy +$18.",
+        "88D920": "Copy +$16.",
+        "88D925": "Inherit all attributes, including direction.",
+        "88D92C": "Copy integer X only.",
+        "88D931": "Copy integer Y only. No fractions, owner pointer or event link are written."
+      }
+    },
+    {
+      "at": "88D934",
+      "count": 1,
+      "m": 16,
+      "x": 16,
+      "role": "Normalize widths. Successful publication reaches SEP with M16. Both failure branches enter with M8.",
+      "notes": {
+        "88D934": "Force A and indexes back to eight bits."
+      }
+    },
+    {
+      "at": "88D936",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Reload on success, cap or exhaustion.",
+      "notes": {
+        "88D938": "Schedule the next attempt in 100 active updates.",
+        "88D93A": "Return to the creator's camera check."
+      }
+    },
+    {
+      "at": "88D93B",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Child $6A. Dispatch by an unscaled even offset under M8/X8.",
+      "notes": {
+        "88D93B": "Read phase directly.",
+        "88D93D": "Call one of five bank $88 words without bounds checking."
+      }
+    },
+    {
+      "at": "88D940",
+      "count": 18,
+      "m": 8,
+      "x": 8,
+      "role": "Run this common tail after every phase. The negative hit path stages an effect before adjusting X.",
+      "notes": {
+        "88D942": "OR back cached bits $0E.",
+        "88D944": "Weapon scan masks HP with $7F and requires HP, clear +$30 and prior visibility.",
+        "88D948": "Zero goes straight to body contact.",
+        "88D94A": "Positive result clears attribute bits for this update.",
+        "88D94C": "Request centered effect $02 at the current origin. Allocation failure still allows the next step.",
+        "88D954": "Set direction bit takes the additive path.",
+        "88D958": "Compare +$02 as a byte before widening A.",
+        "88D95C": "At least two reduces the shift to six.",
+        "88D964": "Subtract ten from integer X.",
+        "88D966": "Join the row-five selector."
+      }
+    },
+    {
+      "at": "88D968",
+      "count": 5,
+      "m": 16,
+      "x": 8,
+      "role": "Smaller negative displacement.",
+      "notes": {
+        "88D96E": "Subtract six from integer X.",
+        "88D970": "Join selection."
+      }
+    },
+    {
+      "at": "88D972",
+      "count": 9,
+      "m": 8,
+      "x": 8,
+      "role": "Positive displacement. This branch begins with A8.",
+      "notes": {
+        "88D974": "Use the same auxiliary byte threshold.",
+        "88D978": "At least two selects six.",
+        "88D980": "Add ten to integer X.",
+        "88D982": "Join selection."
+      }
+    },
+    {
+      "at": "88D984",
+      "count": 4,
+      "m": 16,
+      "x": 8,
+      "role": "Smaller positive displacement.",
+      "notes": {
+        "88D98A": "Add six to integer X."
+      }
+    },
+    {
+      "at": "88D98C",
+      "count": 3,
+      "m": 16,
+      "x": 8,
+      "role": "Run the random selector at the displaced origin.",
+      "notes": {
+        "88D990": "A=5 starts the cumulative subtraction at DBR:$BBC7. The row weights are 0,60,60,60,60,16,0,0."
+      }
+    },
+    {
+      "at": "88D994",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Remove on a negative result or outside the envelope.",
+      "notes": {
+        "88D994": "Direct release clears words +$00, +$02 and +$0E, bypassing the creator's placement rearm."
+      }
+    },
+    {
+      "at": "88D998",
+      "count": 6,
+      "m": 8,
+      "x": 8,
+      "role": "Survival path handles body contact, camera culling and visibility in that order.",
+      "notes": {
+        "88D99A": "Clear bits 1 to 3 on positive weapon status.",
+        "88D99C": "Test body contact through the shared player or Ride Armor selector.",
+        "88D9A0": "Carry set outside relative X [-64,320) or Y [-64,288), with 16-bit wrap.",
+        "88D9A4": "Cull directly without a death effect or drop request.",
+        "88D9A6": "Queue only inside the tighter X [-32,288) and Y [-16,240) window, writing visibility $81 inside or zero outside."
+      }
+    },
+    {
+      "at": "88D9B4",
+      "count": 22,
+      "m": 8,
+      "x": 8,
+      "role": "Phase zero uses the inherited metadata. No call to $82:827D here.",
+      "notes": {
+        "88D9B8": "Cache attribute bits 1 through 3.",
+        "88D9BC": "Set HP to two.",
+        "88D9BE": "Contact damage two.",
+        "88D9C2": "Response row three.",
+        "88D9C6": "Queue offset four.",
+        "88D9C8": "Clear attack inhibit.",
+        "88D9CE": "Capture starting integer Y.",
+        "88D9D3": "Install descriptor $D802.",
+        "88D9D9": "Advance to offset two.",
+        "88D9DD": "Start program seven."
+      }
+    },
+    {
+      "at": "88D9E2",
+      "count": 12,
+      "m": 8,
+      "x": 8,
+      "role": "Phase two waits for the sign bit after advancing the program.",
+      "notes": {
+        "88D9E2": "Advance the program timer and flags.",
+        "88D9E8": "A clear bit 7 returns without displacement.",
+        "88D9F1": "Bit 6 set selects right.",
+        "88D9F9": "Shift four pixels left.",
+        "88D9FB": "Join the rate setup."
+      }
+    },
+    {
+      "at": "88D9FD",
+      "count": 4,
+      "m": 16,
+      "x": 8,
+      "role": "Right-facing start.",
+      "notes": {
+        "88DA03": "Shift four pixels right."
+      }
+    },
+    {
+      "at": "88DA05",
+      "count": 10,
+      "m": 16,
+      "x": 8,
+      "role": "Configure fixed-rate descent.",
+      "notes": {
+        "88DA08": "Store -$00C0. Subtracting this value advances Y by 0.75 pixel.",
+        "88DA0D": "Use descriptor $D80C.",
+        "88DA13": "Enter phase four.",
+        "88DA17": "Start program five.",
+        "88DA1B": "Return to the common hit test."
+      }
+    },
+    {
+      "at": "88DA1C",
+      "count": 15,
+      "m": 8,
+      "x": 8,
+      "role": "Phase four moves vertically before comparing the unsigned integer displacement.",
+      "notes": {
+        "88DA1C": "Subtract signed +$1C from 16.8 Y.",
+        "88DA20": "Advance the program.",
+        "88DA29": "Subtract the starting integer Y.",
+        "88DA30": "Below 128 returns. For unperturbed motion, a starting fraction below $80 takes 171 calls, otherwise 170.",
+        "88DA38": "Bit 6 set selects positive X velocity.",
+        "88DA3D": "Use minus one pixel per update."
+      }
+    },
+    {
+      "at": "88DA3F",
+      "count": 1,
+      "m": 16,
+      "x": 8,
+      "role": "Rightward rate.",
+      "notes": {
+        "88DA3F": "Use plus one pixel per update."
+      }
+    },
+    {
+      "at": "88DA42",
+      "count": 11,
+      "m": 16,
+      "x": 8,
+      "role": "Finish the transition to accelerated motion.",
+      "notes": {
+        "88DA42": "Set X velocity.",
+        "88DA47": "Restore $D802.",
+        "88DA4D": "Vertical rate decreases by $40 each call. The horizontal decrement +$1F is left untouched.",
+        "88DA51": "Set phase six.",
+        "88DA55": "Start program three.",
+        "88DA59": "Return to the shared tail."
+      }
+    },
+    {
+      "at": "88DA5A",
+      "count": 20,
+      "m": 8,
+      "x": 8,
+      "role": "Phase six integrates, resolves terrain, advances the program and tests both landing conditions.",
+      "notes": {
+        "88DA5A": "Subtract zero-extended +$1E from +$1C and +$1F from +$1A. Apply X plus horizontal rate and Y minus vertical rate.",
+        "88DA5E": "Clear the low contact byte and perform horizontal then vertical probes with the current descriptor.",
+        "88DA62": "Advance the program.",
+        "88DA6B": "Subtract initial Y after terrain correction.",
+        "88DA72": "Delta below 192 waits even on solid ground.",
+        "88DA78": "A missing ground bit also waits.",
+        "88DA80": "Direction set selects right.",
+        "88DA85": "Set horizontal velocity to -0.75.",
+        "88DA87": "Join the last transition."
+      }
+    },
+    {
+      "at": "88DA89",
+      "count": 2,
+      "m": 16,
+      "x": 8,
+      "role": "Set positive travel.",
+      "notes": {
+        "88DA8C": "Set horizontal velocity to +0.75."
+      }
+    },
+    {
+      "at": "88DA8E",
+      "count": 8,
+      "m": 16,
+      "x": 8,
+      "role": "Enter the final phase.",
+      "notes": {
+        "88DA91": "Select descriptor $D816.",
+        "88DA97": "Set phase eight.",
+        "88DA9B": "Start program four.",
+        "88DA9F": "Return to the shared tail."
+      }
+    },
+    {
+      "at": "88DAA0",
+      "count": 9,
+      "m": 8,
+      "x": 8,
+      "role": "Phase eight moves only in X before resolving terrain and inspecting the new side contacts.",
+      "notes": {
+        "88DAA0": "Add signed +$1A to 16.8 X.",
+        "88DAA4": "Resolve terrain.",
+        "88DAA8": "Advance the program.",
+        "88DAB0": "Left probe bit $02 takes priority even if both bits are present.",
+        "88DAB4": "Right probe bit $01 alone selects leftward travel.",
+        "88DAB6": "No side bit retains direction and speed."
+      }
+    },
+    {
+      "at": "88DAB7",
+      "count": 7,
+      "m": 8,
+      "x": 8,
+      "role": "Turn right for subsequent updates.",
+      "notes": {
+        "88DAB9": "Set direction bit 6.",
+        "88DAC0": "Write +0.75 pixel per update."
+      }
+    },
+    {
+      "at": "88DAC5",
+      "count": 7,
+      "m": 8,
+      "x": 8,
+      "role": "Turn left for subsequent updates.",
+      "notes": {
+        "88DAC7": "Clear direction bit 6.",
+        "88DACE": "Write -0.75 pixel per update."
+      }
+    }
+  ],
+  "fields": [
+    {
+      "base": "Actor $6A at $0E68 + $40 * slot",
+      "offset": "+$00",
+      "size": 1,
+      "meaning": "Activity. The dispatcher tests a byte while counting and allocation test the word including phase.",
+      "refs": [
+        "80D508",
+        "88D8E8",
+        "88D911"
+      ]
+    },
+    {
+      "base": "Actor $6A at $0E68 + $40 * slot",
+      "offset": "+$01",
+      "size": 1,
+      "meaning": "Even phase byte indexes five program-bank words.",
+      "refs": [
+        "88D93B",
+        "88D9D9",
+        "88DA13",
+        "88DA51",
+        "88DA97"
+      ]
+    },
+    {
+      "base": "Actor $6A at $0E68 + $40 * slot",
+      "offset": "+$02",
+      "size": 1,
+      "meaning": "Auxiliary byte controlling the fatal shift magnitude. No local assignment before this comparison.",
+      "refs": [
+        "88D956",
+        "88D972"
+      ]
+    },
+    {
+      "base": "Actor $6A at $0E68 + $40 * slot",
+      "offset": "+$04",
+      "size": 3,
+      "meaning": "16.8 X. Integer part starts at +$05. Publication leaves the low fraction in the reused slot.",
+      "refs": [
+        "88D92C",
+        "88D9F9",
+        "88DA03",
+        "88DAA0"
+      ]
+    },
+    {
+      "base": "Actor $6A at $0E68 + $40 * slot",
+      "offset": "+$07",
+      "size": 3,
+      "meaning": "16.8 Y. Integer part starts at +$08. Publication preserves its fraction.",
+      "refs": [
+        "88D931",
+        "88D9CC",
+        "88DA1C",
+        "88DA68"
+      ]
+    },
+    {
+      "base": "Actor $6A at $0E68 + $40 * slot",
+      "offset": "+$0A",
+      "size": 1,
+      "meaning": "Table-local actor ID $6A written by $68.",
+      "refs": [
+        "80D556",
+        "88D8EF",
+        "88D916"
+      ]
+    },
+    {
+      "base": "Actor $6A at $0E68 + $40 * slot",
+      "offset": "+$0E",
+      "size": 1,
+      "meaning": "Visibility from the last submission. Bit 7 clears at dispatch. Bit 0 survives until the next submission.",
+      "refs": [
+        "80D554",
+        "88D944",
+        "88D9A6"
+      ]
+    },
+    {
+      "base": "Actor $6A at $0E68 + $40 * slot",
+      "offset": "+$0F",
+      "size": 1,
+      "meaning": "Program flags. Bit 7 releases the wait after a program step.",
+      "refs": [
+        "88D9E6",
+        "88D9E8"
+      ]
+    },
+    {
+      "base": "Actor $6A at $0E68 + $40 * slot",
+      "offset": "+$11",
+      "size": 1,
+      "meaning": "Inherited attributes. Bit 6 selects positive motion and displacement. Bits 1 to 3 can be cleared for one hit response.",
+      "refs": [
+        "88D925",
+        "88D942",
+        "88D99A",
+        "88DAB9",
+        "88DAC7"
+      ]
+    },
+    {
+      "base": "Actor $6A at $0E68 + $40 * slot",
+      "offset": "+$12",
+      "size": 1,
+      "meaning": "Visibility queue byte offset four.",
+      "refs": [
+        "88D9C6",
+        "88D9A6"
+      ]
+    },
+    {
+      "base": "Actor $6A at $0E68 + $40 * slot",
+      "offset": "+$16",
+      "size": 1,
+      "meaning": "Program group copied from $68. The nominal $6A profile row is bypassed.",
+      "refs": [
+        "88D920",
+        "88D9DD"
+      ]
+    },
+    {
+      "base": "Actor $6A at $0E68 + $40 * slot",
+      "offset": "+$18",
+      "size": 1,
+      "meaning": "Inherited lookup result from the creator.",
+      "refs": [
+        "88D919",
+        "88D91B"
+      ]
+    },
+    {
+      "base": "Actor $6A at $0E68 + $40 * slot",
+      "offset": "+$1A",
+      "size": 2,
+      "meaning": "Signed 8.8 horizontal velocity.",
+      "refs": [
+        "88DA42",
+        "88DA85",
+        "88DA8C",
+        "88DAC0",
+        "88DACE"
+      ]
+    },
+    {
+      "base": "Actor $6A at $0E68 + $40 * slot",
+      "offset": "+$1C",
+      "size": 2,
+      "meaning": "Signed 8.8 vertical velocity subtracted from Y.",
+      "refs": [
+        "88DA08",
+        "88DA1C",
+        "88DA5A"
+      ]
+    },
+    {
+      "base": "Actor $6A at $0E68 + $40 * slot",
+      "offset": "+$1E",
+      "size": 2,
+      "meaning": "Separate unsigned decrements, vertical then horizontal. Only the first is explicitly set by the child.",
+      "refs": [
+        "88DA4D",
+        "88DA5A"
+      ]
+    },
+    {
+      "base": "Actor $6A at $0E68 + $40 * slot",
+      "offset": "+$20",
+      "size": 2,
+      "meaning": "Descriptor address in assumed DBR $86. Records at $D802, $D80C, $D816 are ten bytes apart. Horizontal and vertical terrain extents at record offsets seven and eight are (6,6), (5,9), (7,6) respectively.",
+      "refs": [
+        "88D9D3",
+        "88DA0D",
+        "88DA47",
+        "88DA91",
+        "88DAA4"
+      ]
+    },
+    {
+      "base": "Actor $6A at $0E68 + $40 * slot",
+      "offset": "+$22",
+      "size": 4,
+      "meaning": "Saved integer X and Y used by the terrain resolver.",
+      "refs": [
+        "80D54A",
+        "80D54E",
+        "88DA5E"
+      ]
+    },
+    {
+      "base": "Actor $6A at $0E68 + $40 * slot",
+      "offset": "+$26",
+      "size": 1,
+      "meaning": "Contact damage parameter two.",
+      "refs": [
+        "88D9BE",
+        "88D99C"
+      ]
+    },
+    {
+      "base": "Actor $6A at $0E68 + $40 * slot",
+      "offset": "+$27",
+      "size": 1,
+      "meaning": "Initial HP two, subject to the weapon scan mask.",
+      "refs": [
+        "88D9BC",
+        "88D944"
+      ]
+    },
+    {
+      "base": "Actor $6A at $0E68 + $40 * slot",
+      "offset": "+$28",
+      "size": 1,
+      "meaning": "Weapon response selector three.",
+      "refs": [
+        "88D9C2",
+        "88D944"
+      ]
+    },
+    {
+      "base": "Actor $6A at $0E68 + $40 * slot",
+      "offset": "+$2B",
+      "size": 1,
+      "meaning": "Resolved contacts. Masks $01 right, $02 left, $04 ground.",
+      "refs": [
+        "88DA74",
+        "88DA76",
+        "88DAAC",
+        "88DAAE",
+        "88DAB2"
+      ]
+    },
+    {
+      "base": "Actor $6A at $0E68 + $40 * slot",
+      "offset": "+$30",
+      "size": 1,
+      "meaning": "Attack inhibit cleared at initialization.",
+      "refs": [
+        "88D9C8",
+        "88D944"
+      ]
+    },
+    {
+      "base": "Actor $6A at $0E68 + $40 * slot",
+      "offset": "+$34",
+      "size": 1,
+      "meaning": "Cache of attribute mask $0E. Restored with TSB after every phase.",
+      "refs": [
+        "88D9B8",
+        "88D940",
+        "88D942"
+      ]
+    },
+    {
+      "base": "Actor $6A at $0E68 + $40 * slot",
+      "offset": "+$35",
+      "size": 2,
+      "meaning": "Starting integer Y for the two unsigned displacement gates.",
+      "refs": [
+        "88D9CE",
+        "88DA29",
+        "88DA6B"
+      ]
+    },
+    {
+      "base": "Creator $68",
+      "offset": "+$01",
+      "size": 1,
+      "meaning": "Creator selector zero or two.",
+      "refs": [
+        "88D8A2",
+        "88D8CF"
+      ]
+    },
+    {
+      "base": "Creator $68",
+      "offset": "+$0B",
+      "size": 1,
+      "meaning": "Placement parameter ORed into the inherited attributes.",
+      "refs": [
+        "88D8C9",
+        "88D8CB"
+      ]
+    },
+    {
+      "base": "Creator $68",
+      "offset": "+$0C",
+      "size": 2,
+      "meaning": "Optional placement link cleared through the linked release entry.",
+      "refs": [
+        "88D8AD"
+      ]
+    },
+    {
+      "base": "Creator $68",
+      "offset": "+$33",
+      "size": 1,
+      "meaning": "Countdown reloaded to $64 after every attempt.",
+      "refs": [
+        "88D8D3",
+        "88D8DC",
+        "88D938"
+      ]
+    }
+  ],
+  "pointers": [
+    {
+      "at": "80D50D",
+      "width": 2,
+      "bank": "80",
+      "target": "80D546",
+      "use": "80D50C",
+      "meaning": "Occupied actor dispatcher."
+    },
+    {
+      "at": "80F9C7",
+      "width": 2,
+      "bank": "80",
+      "target": "80FBD9",
+      "use": "80D55A",
+      "meaning": "ID $6A uses $80:F8F3 + $D4."
+    },
+    {
+      "at": "80FBDA",
+      "width": 3,
+      "bank": "88",
+      "target": "88D93B",
+      "use": "80FBD9",
+      "meaning": "Long operand for actor $6A."
+    },
+    {
+      "at": "80F9C3",
+      "width": 2,
+      "bank": "80",
+      "target": "80FBCF",
+      "use": "80D55A",
+      "meaning": "ID $68 uses $80:F8F3 + $D0."
+    },
+    {
+      "at": "80FBD0",
+      "width": 3,
+      "bank": "88",
+      "target": "88D8A2",
+      "use": "80FBCF",
+      "meaning": "Long operand for actor $68."
+    },
+    {
+      "at": "88D8B5",
+      "width": 2,
+      "bank": "88",
+      "target": "88D8B9",
+      "use": "88D8A4",
+      "meaning": "Creator initialization."
+    },
+    {
+      "at": "88D8B7",
+      "width": 2,
+      "bank": "88",
+      "target": "88D8DC",
+      "use": "88D8A4",
+      "meaning": "Creator countdown and publication."
+    },
+    {
+      "at": "88D8A8",
+      "width": 3,
+      "bank": "82",
+      "target": "82806E",
+      "use": "88D8A7",
+      "meaning": "Camera envelope."
+    },
+    {
+      "at": "88D8AE",
+      "width": 3,
+      "bank": "82",
+      "target": "828387",
+      "use": "88D8AD",
+      "meaning": "Linked removal."
+    },
+    {
+      "at": "88D8B2",
+      "width": 3,
+      "bank": "82",
+      "target": "8280B4",
+      "use": "88D8B1",
+      "meaning": "Visibility submission."
+    },
+    {
+      "at": "88D8BA",
+      "width": 3,
+      "bank": "82",
+      "target": "82827D",
+      "use": "88D8B9",
+      "meaning": "Shared creator initializer."
+    },
+    {
+      "at": "88D8D8",
+      "width": 3,
+      "bank": "84",
+      "target": "848F07",
+      "use": "88D8D7",
+      "meaning": "Program selection."
+    },
+    {
+      "at": "88D90C",
+      "width": 3,
+      "bank": "82",
+      "target": "828321",
+      "use": "88D90B",
+      "meaning": "First free actor search."
+    },
+    {
+      "at": "88D9AA",
+      "width": 2,
+      "bank": "88",
+      "target": "88D9B4",
+      "use": "88D93D",
+      "meaning": "Phase 0. Initialize."
+    },
+    {
+      "at": "88D9AC",
+      "width": 2,
+      "bank": "88",
+      "target": "88D9E2",
+      "use": "88D93D",
+      "meaning": "Phase 2. Wait for program flag."
+    },
+    {
+      "at": "88D9AE",
+      "width": 2,
+      "bank": "88",
+      "target": "88DA1C",
+      "use": "88D93D",
+      "meaning": "Phase 4. Descend vertically."
+    },
+    {
+      "at": "88D9B0",
+      "width": 2,
+      "bank": "88",
+      "target": "88DA5A",
+      "use": "88D93D",
+      "meaning": "Phase 6. Move with acceleration and check ground."
+    },
+    {
+      "at": "88D9B2",
+      "width": 2,
+      "bank": "88",
+      "target": "88DAA0",
+      "use": "88D93D",
+      "meaning": "Phase 8. Move sideways and reverse."
+    },
+    {
+      "at": "88D945",
+      "width": 3,
+      "bank": "84",
+      "target": "849B43",
+      "use": "88D944",
+      "meaning": "Weapon status."
+    },
+    {
+      "at": "88D94D",
+      "width": 3,
+      "bank": "84",
+      "target": "84A4AB",
+      "use": "88D94C",
+      "meaning": "Centered effect."
+    },
+    {
+      "at": "88D991",
+      "width": 3,
+      "bank": "84",
+      "target": "84A37F",
+      "use": "88D990",
+      "meaning": "Drop selector."
+    },
+    {
+      "at": "88D995",
+      "width": 3,
+      "bank": "82",
+      "target": "828398",
+      "use": "88D994",
+      "meaning": "Unlinked removal."
+    },
+    {
+      "at": "88D99D",
+      "width": 3,
+      "bank": "84",
+      "target": "849B03",
+      "use": "88D99C",
+      "meaning": "Body contact."
+    },
+    {
+      "at": "88D9A1",
+      "width": 3,
+      "bank": "82",
+      "target": "82806E",
+      "use": "88D9A0",
+      "meaning": "Camera envelope."
+    },
+    {
+      "at": "88D9A7",
+      "width": 3,
+      "bank": "82",
+      "target": "8280B4",
+      "use": "88D9A6",
+      "meaning": "Visibility tail."
+    },
+    {
+      "at": "88D9DE",
+      "width": 3,
+      "bank": "84",
+      "target": "848F07",
+      "use": "88D9DD",
+      "meaning": "Start program."
+    },
+    {
+      "at": "88DA18",
+      "width": 3,
+      "bank": "84",
+      "target": "848F07",
+      "use": "88DA17",
+      "meaning": "Start program."
+    },
+    {
+      "at": "88DA56",
+      "width": 3,
+      "bank": "84",
+      "target": "848F07",
+      "use": "88DA55",
+      "meaning": "Start program."
+    },
+    {
+      "at": "88DA9C",
+      "width": 3,
+      "bank": "84",
+      "target": "848F07",
+      "use": "88DA9B",
+      "meaning": "Start program."
+    },
+    {
+      "at": "88D9E3",
+      "width": 3,
+      "bank": "84",
+      "target": "848EEA",
+      "use": "88D9E2",
+      "meaning": "Advance program."
+    },
+    {
+      "at": "88DA21",
+      "width": 3,
+      "bank": "84",
+      "target": "848EEA",
+      "use": "88DA20",
+      "meaning": "Advance program."
+    },
+    {
+      "at": "88DA63",
+      "width": 3,
+      "bank": "84",
+      "target": "848EEA",
+      "use": "88DA62",
+      "meaning": "Advance program."
+    },
+    {
+      "at": "88DAA9",
+      "width": 3,
+      "bank": "84",
+      "target": "848EEA",
+      "use": "88DAA8",
+      "meaning": "Advance program."
+    },
+    {
+      "at": "88DA1D",
+      "width": 3,
+      "bank": "82",
+      "target": "82825D",
+      "use": "88DA1C",
+      "meaning": "Vertical integration."
+    },
+    {
+      "at": "88DA5B",
+      "width": 3,
+      "bank": "82",
+      "target": "828174",
+      "use": "88DA5A",
+      "meaning": "Accelerated integration."
+    },
+    {
+      "at": "88DA5F",
+      "width": 3,
+      "bank": "84",
+      "target": "8491BE",
+      "use": "88DA5E",
+      "meaning": "Terrain resolution."
+    },
+    {
+      "at": "88DAA5",
+      "width": 3,
+      "bank": "84",
+      "target": "8491BE",
+      "use": "88DAA4",
+      "meaning": "Terrain resolution."
+    },
+    {
+      "at": "88DAA1",
+      "width": 3,
+      "bank": "82",
+      "target": "82823E",
+      "use": "88DAA0",
+      "meaning": "Horizontal integration."
+    },
+    {
+      "at": "88D9D1",
+      "width": 2,
+      "bank": "86",
+      "target": "86D802",
+      "use": "88D9D0",
+      "meaning": "Immediate word for the initial descriptor. Assumes DBR $86."
+    },
+    {
+      "at": "88DA0B",
+      "width": 2,
+      "bank": "86",
+      "target": "86D80C",
+      "use": "88DA0A",
+      "meaning": "Immediate word for the vertical descriptor. Assumes DBR $86."
+    },
+    {
+      "at": "88DA45",
+      "width": 2,
+      "bank": "86",
+      "target": "86D802",
+      "use": "88DA44",
+      "meaning": "Immediate word for the accelerated descriptor. Assumes DBR $86."
+    },
+    {
+      "at": "88DA8F",
+      "width": 2,
+      "bank": "86",
+      "target": "86D816",
+      "use": "88DA8E",
+      "meaning": "Immediate word for the horizontal descriptor. Assumes DBR $86."
+    }
+  ],
+  "gaps": [
+    "Static analysis establishes a creator and two placements. Camera activation, simultaneous occupancy, update scheduling under restricted passes and observed lifetimes remain untested. No unique gameplay name is assigned.",
+    "DBR $86 follows the normal setup at $80:801B. No path-specific bank trace or runtime value for the attribute arrays was captured. The creator ORs its parameter, so zero alone cannot guarantee a clear direction bit.",
+    "The creator and child do not initialize all reused bytes. In particular the source of +$02 values at least two and any residual +$1F horizontal decrement remain unresolved. Exact program durations, effect allocation outcomes and terrain-dependent landing times are outside this review."
+  ]
+}

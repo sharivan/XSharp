@@ -1,0 +1,1060 @@
+{
+  "title": "REX-2000 creates a parent and three timed terrain writers",
+  "summary": "X3 USA SHA-1 B226F7EC59283B05C1E276E2F433893F45027CAC. The type 3 inventory has no stand-alone $3E records. REX-2000 ($51) at stage $0A event 45, (2688,672), requests a $3E controller with parameter zero. It tries to allocate three more $3E records with parameters 1 to 3 in the same 15-slot pool. Each child independently requests patch 9 every 300 eligible dispatches. The three ten-cell-wide regions line up horizontally, and successive three-row patches overlap by two rows. The ninth request is still made. The shared remaining count stays at 1 on this exit, as decrementing to zero skips the global store. REX-2000 reacts to that shared byte, including a defeat test at exactly 2.",
+  "sources": [
+    "docs/bosses/X3.md",
+    "docs/parity/native-code/x3/x3-proximity.md",
+    "EnemyExtractor/RomImage.cs",
+    "MegaEDXCore/MegaEDX/MMXCore.cs"
+  ],
+  "gaps": [
+    "The boss name follows the X3 boss inventory and its verified $51 bridge. No independent in-game name is assigned to $3E. Static placement and the allocation path do not establish successful creation in a live encounter.",
+    "The span addresses assume ordinary DB=$06 except where the patch reader explicitly selects $05. The shared byte is updated independently by each admitted child. No assumption is made that all three start together or every allocation succeeds.",
+    "The external source and timing of $1F5F bit 1, the consumer of $09FA, visible transfer timing and any owner-slot reuse before a child's next check are unresolved. The child's owner check tests activity and mode without comparing ID."
+  ],
+  "id": "x3-actor-3e",
+  "game": "X3",
+  "blocks": [
+    {
+      "at": "80DD20",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "Dispatch inside the byte-width enemy pass.",
+      "notes": {
+        "80DD20": "Use +$0A as the local ID.",
+        "80DD24": "Double the ID for a word in the program bank."
+      }
+    },
+    {
+      "at": "80FC3D",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Bridge the requested $3E controller.",
+      "notes": {
+        "80FC3D": "Call the bank-$3C routine with D at its enemy slot."
+      }
+    },
+    {
+      "at": "80FC9C",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Bridge the placed $51 boss.",
+      "notes": {
+        "80FC9C": "Enter the verified REX-2000 controller."
+      }
+    },
+    {
+      "at": "3CCA25",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Identify the creator's outer dispatch.",
+      "notes": {
+        "3CCA27": "Mode zero indexes the first word."
+      }
+    },
+    {
+      "at": "3CCA36",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Follow the boss introduction steps.",
+      "notes": {
+        "3CCA38": "Step zero reaches the allocation path."
+      }
+    },
+    {
+      "at": "3CCA41",
+      "count": 44,
+      "m": 8,
+      "x": 8,
+      "role": "Create the auxiliary actor during REX-2000 setup.",
+      "notes": {
+        "3CCA46": "Save the first camera word.",
+        "3CCA4D": "Save the second.",
+        "3CCA58": "Set boss X relative to the camera.",
+        "3CCA61": "Set boss Y relative to the camera.",
+        "3CCA66": "Bind the boss descriptor.",
+        "3CCA6A": "Apply the common five-byte metadata record.",
+        "3CCA70": "Preserve the receiver.",
+        "3CCA79": "Advance the intro step.",
+        "3CCA7B": "Keep intro mode active.",
+        "3CCA81": "Set bit 0. The $3E parent separately clears bit 1.",
+        "3CCA92": "Face the player.",
+        "3CCA96": "Request the wait action.",
+        "3CCA9A": "Try an independent small-effect allocation.",
+        "3CCA9D": "Request the $3E parent.",
+        "3CCAA2": "Continue regardless of the result.",
+        "3CCAAB": "Tail-call script initialization."
+      }
+    },
+    {
+      "at": "3CCE35",
+      "count": 9,
+      "m": 8,
+      "x": 8,
+      "role": "Try a parent allocation once.",
+      "notes": {
+        "3CCE37": "Ask for a free enemy slot with a 16-bit index.",
+        "3CCE3B": "Failure skips all writes.",
+        "3CCE3D": "Activate the returned record.",
+        "3CCE42": "Install ID $3E.",
+        "3CCE45": "Clear its parameter for parent initialization.",
+        "3CCE48": "Restore byte widths."
+      }
+    },
+    {
+      "at": "02D8A7",
+      "count": 13,
+      "m": 8,
+      "x": 16,
+      "role": "Search the 15-record enemy pool.",
+      "notes": {
+        "02D8A9": "Start at $0D18.",
+        "02D8AC": "Test both activity and mode.",
+        "02D8AF": "A zero word reports success.",
+        "02D8B3": "Advance 64 bytes.",
+        "02D8BA": "Loop below $10D8.",
+        "02D8BE": "Return one on exhaustion."
+      }
+    },
+    {
+      "at": "02D8C1",
+      "count": 2,
+      "m": 16,
+      "x": 16,
+      "role": "Report a free record.",
+      "notes": {
+        "02D8C1": "Set Z and narrow A while keeping the slot index 16-bit."
+      }
+    },
+    {
+      "at": "3CB357",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Select the $3E mode.",
+      "notes": {
+        "3CB357": "Load a byte offset from the current slot.",
+        "3CB359": "Call one of six near routines."
+      }
+    },
+    {
+      "at": "3CB369",
+      "count": 11,
+      "m": 8,
+      "x": 8,
+      "role": "Initialize and dispatch by parameter.",
+      "notes": {
+        "3CB369": "Apply the default $06:E3BF metadata row for $3E.",
+        "3CB36F": "Enter mode 2.",
+        "3CB373": "Set current attributes to $29.",
+        "3CB375": "Save the same bits.",
+        "3CB377": "Load the parameter and double it.",
+        "3CB37B": "Four words cover parameters 0 through 3. There is no bounds check here."
+      }
+    },
+    {
+      "at": "3CB387",
+      "count": 27,
+      "m": 8,
+      "x": 8,
+      "role": "Parameter zero establishes the parent.",
+      "notes": {
+        "3CB389": "Set priority 6.",
+        "3CB38B": "Use substate zero.",
+        "3CB38F": "Override HP with 48.",
+        "3CB393": "Set contact damage 3.",
+        "3CB395": "Clear the weapon inhibit byte.",
+        "3CB399": "Clear bit 1 of $1F5F.",
+        "3CB3A1": "Set integer X to 3024.",
+        "3CB3A6": "Set Y to 680.",
+        "3CB3AB": "Install near descriptor $C6B1.",
+        "3CB3B1": "Select script zero.",
+        "3CB3B7": "Try child 1.",
+        "3CB3BC": "Try child 2 independently.",
+        "3CB3C1": "Try child 3 even after earlier failures."
+      }
+    },
+    {
+      "at": "3CB3C5",
+      "count": 22,
+      "m": 8,
+      "x": 8,
+      "role": "Parameters 1 through 3 share a child initializer.",
+      "notes": {
+        "3CB3C7": "Set priority 12.",
+        "3CB3CB": "Give this child nine patch requests.",
+        "3CB3CD": "Also initialize the shared count to 9.",
+        "3CB3D2": "Use substate 2.",
+        "3CB3D6": "Set the local inhibit byte.",
+        "3CB3DC": "Twice parameter minus two selects one of three words.",
+        "3CB3DF": "Read X using DB=$06 and byte-sized Y.",
+        "3CB3E2": "Install the selected integer X.",
+        "3CB3E7": "Set initial Y to 552.",
+        "3CB3EC": "Seed the 16-bit interval at 300."
+      }
+    },
+    {
+      "at": "3CB3F1",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Resume from mode 6.",
+      "notes": {
+        "3CB3F3": "Set mode 2.",
+        "3CB3F5": "Immediately run the active handler."
+      }
+    },
+    {
+      "at": "3CB3F7",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Mode 8 resumes the same way.",
+      "notes": {
+        "3CB3F9": "Restore active mode.",
+        "3CB3FB": "Continue directly to active processing."
+      }
+    },
+    {
+      "at": "3CB3FD",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "Special mode $0A uses a shared helper.",
+      "notes": {
+        "3CB3FF": "Restore saved attribute bits.",
+        "3CB401": "Delegate this mode."
+      }
+    },
+    {
+      "at": "3CB406",
+      "count": 13,
+      "m": 8,
+      "x": 8,
+      "role": "Submit first and update the selected substate before the weapon check.",
+      "notes": {
+        "3CB408": "Merge saved attributes.",
+        "3CB40A": "Submit at the current position.",
+        "3CB410": "Choose the parent or child update.",
+        "3CB415": "Nonzero parameters skip the weapon pass.",
+        "3CB417": "Test the parent even after the substate may have changed its mode.",
+        "3CB41B": "A zero result returns.",
+        "3CB41D": "Negative schedules burst cleanup.",
+        "3CB421": "Otherwise clear attribute bits 1 through 3."
+      }
+    },
+    {
+      "at": "3CB42B",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "Select the destruction path.",
+      "notes": {
+        "3CB42D": "Set mode 4.",
+        "3CB42F": "Substate zero permits the burst."
+      }
+    },
+    {
+      "at": "3CB436",
+      "count": 19,
+      "m": 8,
+      "x": 8,
+      "role": "Distinguish destructive from quiet retirement.",
+      "notes": {
+        "3CB438": "Merge saved attributes.",
+        "3CB43C": "A nonzero substate skips both sets of requests.",
+        "3CB440": "Set scratch context 2.",
+        "3CB445": "Set the second context byte to $2B.",
+        "3CB44A": "Request selector zero.",
+        "3CB450": "Request one.",
+        "3CB456": "Request two.",
+        "3CB45C": "Request three.",
+        "3CB460": "Process the signed offset list.",
+        "3CB463": "Clear the local slot."
+      }
+    },
+    {
+      "at": "3CB468",
+      "count": 11,
+      "m": 8,
+      "x": 8,
+      "role": "Monitor the global exit bit on the parent.",
+      "notes": {
+        "3CB468": "Advance its script.",
+        "3CB46E": "Set +$2C to $80 before the contact helper.",
+        "3CB470": "Test player contact.",
+        "3CB479": "Leave mode unchanged when bit 1 is clear.",
+        "3CB47D": "Otherwise schedule mode 4.",
+        "3CB47F": "Substate 4 requests quiet retirement."
+      }
+    },
+    {
+      "at": "3CB482",
+      "count": 31,
+      "m": 8,
+      "x": 8,
+      "role": "Check ownership before ticking the 16-bit child counter.",
+      "notes": {
+        "3CB484": "Load the owner slot address.",
+        "3CB489": "Retire on zero owner activity.",
+        "3CB490": "Retire when the owner is in mode 4.",
+        "3CB496": "Decrement one word per eligible dispatch.",
+        "3CB498": "A nonzero result returns without moving.",
+        "3CB49D": "Reload 300 before the patch request.",
+        "3CB4A1": "Apply the patch at the current position.",
+        "3CB4A4": "Increment the global byte once per request.",
+        "3CB4A9": "Issue the associated command.",
+        "3CB4AF": "Request 16 shake ticks.",
+        "3CB4B3": "Consume a local request.",
+        "3CB4B5": "Zero skips both the global count update and the Y step.",
+        "3CB4B9": "Otherwise publish the remaining count.",
+        "3CB4C4": "Move 16 pixels down."
+      }
+    },
+    {
+      "at": "3CB4C9",
+      "count": 5,
+      "m": 8,
+      "x": 16,
+      "role": "Quiet retirement accepts either index width.",
+      "notes": {
+        "3CB4C9": "Normalize word indexes from the owner test or byte indexes from the final request.",
+        "3CB4CD": "Select cleanup.",
+        "3CB4CF": "Skip destructive effects."
+      }
+    },
+    {
+      "at": "3CB4D2",
+      "count": 14,
+      "m": 8,
+      "x": 8,
+      "role": "Link a successful child to its creator.",
+      "notes": {
+        "3CB4D4": "Search the enemy pool, preserving parameter Y.",
+        "3CB4D8": "On failure leave the prior parent link alone.",
+        "3CB4DA": "Activate the allocated slot.",
+        "3CB4DF": "Install ID $3E again.",
+        "3CB4E3": "Store the requested parameter from Y.",
+        "3CB4E9": "Copy parent D to the child link.",
+        "3CB4EC": "Replace the parent link with this successful child's address.",
+        "3CB4EE": "Restore byte widths."
+      }
+    },
+    {
+      "at": "3CB4F1",
+      "count": 14,
+      "m": 8,
+      "x": 8,
+      "role": "Supply the upper-left point of patch 9.",
+      "notes": {
+        "3CB4F9": "Write child X minus 72 pixels.",
+        "3CB502": "Write child Y minus 32 pixels.",
+        "3CB50C": "Request selector 9 in the current stage."
+      }
+    },
+    {
+      "at": "02C411",
+      "count": 32,
+      "m": 8,
+      "x": 8,
+      "role": "Resolve the stage stride before loading the near patch pointer.",
+      "notes": {
+        "02C418": "Double the eight-bit selector.",
+        "02C41F": "Select bank $05.",
+        "02C423": "D becomes zero for shared working words.",
+        "02C424": "Widen A and indexes and clear carry.",
+        "02C429": "Use the stage low byte.",
+        "02C42F": "Add selector times two to the stage-directory displacement. Stage $0A supplies $0082.",
+        "02C433": "Read at $05:E739 plus $94 for selector 9.",
+        "02C436": "Store the near pointer $EE72 in scratch.",
+        "02C43B": "Initialize the foreground base.",
+        "02C441": "Copy the foreground definition offset.",
+        "02C449": "The first word is nonzero.",
+        "02C44B": "A zero word exits."
+      }
+    },
+    {
+      "at": "02C44E",
+      "count": 51,
+      "m": 16,
+      "x": 16,
+      "role": "Decode the foreground patch's seven-byte row descriptors.",
+      "notes": {
+        "02C44F": "Low bit set keeps foreground and X zero.",
+        "02C454": "The alternate path chooses a different base.",
+        "02C460": "Save the layer offset.",
+        "02C462": "The first row begins at +1.",
+        "02C470": "Default to advancing X.",
+        "02C475": "Mask the high flag. $94 becomes $14.",
+        "02C478": "A zero low-seven-bit header ends the list.",
+        "02C47B": "Even headers use horizontal steps.",
+        "02C486": "Save the chosen stride value.",
+        "02C488": "The shifted count is ten words for each of these rows.",
+        "02C48F": "Save the flag bits separately.",
+        "02C498": "Add the signed X displacement to the supplied origin.",
+        "02C4A1": "Add the Y displacement.",
+        "02C4A5": "Load the relative source word.",
+        "02C4AA": "Resolve its offset relative to the patch itself.",
+        "02C4B1": "A nonzero layer would choose the other resolver.",
+        "02C4B3": "Translate this foreground coordinate.",
+        "02C4B7": "Join the write loop."
+      }
+    },
+    {
+      "at": "02C4BD",
+      "count": 22,
+      "m": 16,
+      "x": 16,
+      "role": "Store the map words and step to the next descriptor.",
+      "notes": {
+        "02C4BD": "Recover the next descriptor displacement.",
+        "02C4C2": "Read one map ID through the patch source pointer.",
+        "02C4C4": "Write it in the mutable map array.",
+        "02C4C8": "Submit the cell for further processing.",
+        "02C4CB": "Two pointer increments advance one word.",
+        "02C4D0": "Zero selects the X scratch word.",
+        "02C4D9": "Add 16 pixels to the selected coordinate.",
+        "02C4DC": "Decrement the row count.",
+        "02C4DE": "Continue until all ten cells are written.",
+        "02C4E3": "Skip the secondary call on a zero flag.",
+        "02C4E5": "Run the pending row helper.",
+        "02C4E8": "Continue with Y advanced by seven bytes."
+      }
+    },
+    {
+      "at": "02C4EB",
+      "count": 3,
+      "m": 16,
+      "x": 16,
+      "role": "Restore patch caller context.",
+      "notes": {
+        "02C4EB": "Restore DB.",
+        "02C4EC": "Restore the child slot as D.",
+        "02C4ED": "Restore saved status."
+      }
+    },
+    {
+      "at": "02C4EE",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Return to the child.",
+      "notes": {
+        "02C4EE": "The patch caller used byte widths."
+      }
+    },
+    {
+      "at": "3CB511",
+      "count": 13,
+      "m": 8,
+      "x": 8,
+      "role": "Iterate four packed offset words in the destructive path.",
+      "notes": {
+        "3CB512": "Force byte widths before clearing X.",
+        "3CB517": "Widen only A for the packed pair.",
+        "3CB519": "Read a near word in bank $06.",
+        "3CB51C": "The zero word at $06:C6C3 terminates this list.",
+        "3CB51E": "Save the one-byte index.",
+        "3CB51F": "Pass the offset pair to a status-preserving service.",
+        "3CB523": "Restore X.",
+        "3CB526": "Loop in steps of two bytes."
+      }
+    },
+    {
+      "at": "3CB528",
+      "count": 1,
+      "m": 16,
+      "x": 8,
+      "role": "Finish the packed list.",
+      "notes": {
+        "3CB528": "Recover saved flags."
+      }
+    },
+    {
+      "at": "3CB529",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "End the parent's burst pass.",
+      "notes": {
+        "3CB529": "Return to local cleanup."
+      }
+    },
+    {
+      "at": "02DED5",
+      "count": 27,
+      "m": 16,
+      "x": 8,
+      "role": "Interpret each packed pair as two signed pixel offsets.",
+      "notes": {
+        "02DED8": "Preserve the pair.",
+        "02DEE1": "Skip sign extension for a nonnegative low byte.",
+        "02DEE9": "Add signed low byte to actor X.",
+        "02DEEF": "Exchange halves to inspect the original high byte.",
+        "02DEF6": "Skip sign extension for a nonnegative high byte.",
+        "02DEFF": "Add the signed high byte to actor Y.",
+        "02DF05": "Save the request descriptor.",
+        "02DF08": "Submit one effect at the resulting coordinates.",
+        "02DF10": "Issue the associated command.",
+        "02DF14": "Restore word A and byte indexes."
+      }
+    },
+    {
+      "at": "02DF15",
+      "count": 1,
+      "m": 16,
+      "x": 8,
+      "role": "Return to the offset loop.",
+      "notes": {
+        "02DF15": "The caller restores its saved X next."
+      }
+    },
+    {
+      "at": "3CCB3B",
+      "count": 15,
+      "m": 8,
+      "x": 8,
+      "role": "REX-2000 reads the count independently from the $3E slots.",
+      "notes": {
+        "3CCB40": "Skip the boss action below 4.",
+        "3CCB44": "Otherwise dispatch the current boss action.",
+        "3CCB47": "Test weapons in either case.",
+        "3CCB4B": "Negative starts boss defeat.",
+        "3CCB4D": "A different nonzero result takes the hit path before the count check.",
+        "3CCB54": "Exactly 2 starts defeat on the zero-result path.",
+        "3CCB58": "Zero HP also starts defeat.",
+        "3CCB5A": "Otherwise continue to contact.",
+        "3CCB5E": "Proceed to state publication."
+      }
+    },
+    {
+      "at": "3CCB74",
+      "count": 12,
+      "m": 8,
+      "x": 8,
+      "role": "Schedule the boss's own cleanup.",
+      "notes": {
+        "3CCB76": "Set mode 4.",
+        "3CCB78": "Clear action.",
+        "3CCB7A": "Clear nested step.",
+        "3CCB7C": "Clear the defeat phase.",
+        "3CCB7E": "Request the player wait.",
+        "3CCB84": "Publish mode.",
+        "3CCB89": "Publish action.",
+        "3CCB8E": "Publish step."
+      }
+    },
+    {
+      "at": "3CCB95",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "Compare the shared count again after submission.",
+      "notes": {
+        "3CCB9A": "Below 4 return without advancing the boss script.",
+        "3CCB9C": "Otherwise tail-call the script update."
+      }
+    },
+    {
+      "at": "3CCBA0",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Hold the script.",
+      "notes": {
+        "3CCBA0": "Return from this body update."
+      }
+    }
+  ],
+  "fields": [
+    {
+      "base": "Enemy slot",
+      "offset": "+$00",
+      "size": 1,
+      "meaning": "Activity byte at the start of each 64-byte slot. The allocator tests the first word.",
+      "refs": [
+        "02D8AC",
+        "3CCE3D",
+        "3CB4DA",
+        "3CB486"
+      ]
+    },
+    {
+      "base": "Enemy slot",
+      "offset": "+$01",
+      "size": 1,
+      "meaning": "Even outer mode. Mode 4 retires the actor and tells its children to stop.",
+      "refs": [
+        "3CB357",
+        "3CB36F",
+        "3CB48B",
+        "3CB4CD"
+      ]
+    },
+    {
+      "base": "Enemy slot",
+      "offset": "+$02",
+      "size": 1,
+      "meaning": "Zero runs parent logic, 2 runs child logic. In mode 4 any nonzero value suppresses requests.",
+      "refs": [
+        "3CB38B",
+        "3CB3D2",
+        "3CB40E",
+        "3CB43A"
+      ]
+    },
+    {
+      "base": "Enemy slot",
+      "offset": "+$05",
+      "size": 2,
+      "meaning": "Integer X in pixels. Parent X is fixed. Children use 2656, 2816 and 2976.",
+      "refs": [
+        "3CB3A1",
+        "3CB3E2",
+        "3CB4F3"
+      ]
+    },
+    {
+      "base": "Enemy slot",
+      "offset": "+$08",
+      "size": 2,
+      "meaning": "Integer Y. Each child starts at 552 and advances by 16 after each of its first eight requests.",
+      "refs": [
+        "3CB3A6",
+        "3CB3E7",
+        "3CB4C4"
+      ]
+    },
+    {
+      "base": "Enemy slot",
+      "offset": "+$0A",
+      "size": 1,
+      "meaning": "The same local ID $3E is assigned to the parent and its three children.",
+      "refs": [
+        "3CCE42",
+        "3CB4DF",
+        "80DD20"
+      ]
+    },
+    {
+      "base": "Enemy slot",
+      "offset": "+$0B",
+      "size": 1,
+      "meaning": "Zero chooses the parent. Values 1 through 3 select child columns.",
+      "refs": [
+        "3CCE45",
+        "3CB377",
+        "3CB4E3",
+        "3CB413"
+      ]
+    },
+    {
+      "base": "Parent",
+      "offset": "+$20",
+      "size": 2,
+      "meaning": "Near descriptor $06:C6B1, containing two centered groups with half extents 24.",
+      "refs": [
+        "3CB3A8",
+        "3CB3AB"
+      ]
+    },
+    {
+      "base": "Parent",
+      "offset": "+$26",
+      "size": 1,
+      "meaning": "Contact damage override 3.",
+      "refs": [
+        "3CB393"
+      ]
+    },
+    {
+      "base": "Parent",
+      "offset": "+$27",
+      "size": 1,
+      "meaning": "HP override 48 instead of metadata default 32.",
+      "refs": [
+        "3CB38F"
+      ]
+    },
+    {
+      "base": "Enemy slot",
+      "offset": "+$30",
+      "size": 1,
+      "meaning": "Cleared on the parent, set on the children. The wrapper also excludes child parameters from its weapon call.",
+      "refs": [
+        "3CB395",
+        "3CB3D6",
+        "3CB415"
+      ]
+    },
+    {
+      "base": "Child",
+      "offset": "+$34",
+      "size": 2,
+      "meaning": "Unsigned countdown reset to 300 before every request. Nine complete intervals require 2700 eligible child updates.",
+      "refs": [
+        "3CB3EC",
+        "3CB496",
+        "3CB49D"
+      ]
+    },
+    {
+      "base": "Child",
+      "offset": "+$36",
+      "size": 1,
+      "meaning": "Nine local requests. The last decrement to zero retires instead of publishing zero.",
+      "refs": [
+        "3CB3CB",
+        "3CB4B3",
+        "3CB4B5"
+      ]
+    },
+    {
+      "base": "Enemy slot",
+      "offset": "+$3E",
+      "size": 2,
+      "meaning": "Each child keeps the parent address. The parent retains only the most recently allocated child.",
+      "refs": [
+        "3CB4E9",
+        "3CB4EC",
+        "3CB484"
+      ]
+    },
+    {
+      "base": "Low RAM",
+      "offset": "$1F58",
+      "size": 1,
+      "meaning": "Shared remaining count. The boss gates actions and animation at four and checks equality with two on the no-hit path.",
+      "refs": [
+        "3CB3CD",
+        "3CB4B9",
+        "3CCB3B",
+        "3CCB4F",
+        "3CCB95"
+      ]
+    },
+    {
+      "base": "Low RAM",
+      "offset": "$1F5F",
+      "size": 1,
+      "meaning": "Parent clears bit 1 on creation and checks it for retirement. REX-2000 sets a separate bit 0.",
+      "refs": [
+        "3CB399",
+        "3CB474",
+        "3CB477",
+        "3CCAA2"
+      ]
+    },
+    {
+      "base": "Low RAM",
+      "offset": "$09FA",
+      "size": 1,
+      "meaning": "Incremented after each child patch including the last.",
+      "refs": [
+        "3CB4A4"
+      ]
+    },
+    {
+      "base": "Low RAM",
+      "offset": "$002C",
+      "size": 4,
+      "meaning": "Two word coordinates. The three initial origins are (2584,520), (2744,520), (2904,520).",
+      "refs": [
+        "3CB4F9",
+        "3CB502",
+        "02C496",
+        "02C49F"
+      ]
+    },
+    {
+      "base": "Bank $06",
+      "offset": "$C6BB",
+      "size": 10,
+      "meaning": "Four signed X,Y byte pairs followed by a zero word. Coordinates are (-16,-16), (16,-4), (-20,8), (24,16).",
+      "refs": [
+        "3CB519",
+        "02DEE9",
+        "02DEFF"
+      ]
+    },
+    {
+      "base": "Bank $06",
+      "offset": "$C6C5",
+      "size": 6,
+      "meaning": "Three little-endian child X words indexed by twice the zero-based child number.",
+      "refs": [
+        "3CB3DC",
+        "3CB3DF"
+      ]
+    },
+    {
+      "base": "Stage patch $05:EE72",
+      "offset": "+$01",
+      "size": 7,
+      "meaning": "Three seven-byte rows at offsets 1, 8 and 15 share header $94. Y offsets are 0, 16 and 32. Relative sources are $0126, $013A and $014E. A zero header follows.",
+      "refs": [
+        "02C473",
+        "02C478",
+        "02C493",
+        "02C49C",
+        "02C4A5",
+        "02C4AA"
+      ]
+    }
+  ],
+  "pointers": [
+    {
+      "at": "3CB35D",
+      "width": 2,
+      "bank": "3C",
+      "target": "3CB369",
+      "use": "3CB359",
+      "meaning": "Offset $00. Initialize and dispatch by parameter."
+    },
+    {
+      "at": "3CB35F",
+      "width": 2,
+      "bank": "3C",
+      "target": "3CB406",
+      "use": "3CB359",
+      "meaning": "Offset $02. Submit first and update the selected substate before the weapon check."
+    },
+    {
+      "at": "3CB361",
+      "width": 2,
+      "bank": "3C",
+      "target": "3CB436",
+      "use": "3CB359",
+      "meaning": "Offset $04. Distinguish destructive from quiet retirement."
+    },
+    {
+      "at": "3CB363",
+      "width": 2,
+      "bank": "3C",
+      "target": "3CB3F1",
+      "use": "3CB359",
+      "meaning": "Offset $06. Resume from mode 6."
+    },
+    {
+      "at": "3CB365",
+      "width": 2,
+      "bank": "3C",
+      "target": "3CB3F7",
+      "use": "3CB359",
+      "meaning": "Offset $08. Mode 8 resumes the same way."
+    },
+    {
+      "at": "3CB367",
+      "width": 2,
+      "bank": "3C",
+      "target": "3CB3FD",
+      "use": "3CB359",
+      "meaning": "Offset $0A. Special mode $0A uses a shared helper."
+    },
+    {
+      "at": "3CB37F",
+      "width": 2,
+      "bank": "3C",
+      "target": "3CB387",
+      "use": "3CB37B",
+      "meaning": "Offset $00. Parameter zero establishes the parent."
+    },
+    {
+      "at": "3CB381",
+      "width": 2,
+      "bank": "3C",
+      "target": "3CB3C5",
+      "use": "3CB37B",
+      "meaning": "Offset $02. Parameters 1 through 3 share a child initializer."
+    },
+    {
+      "at": "3CB383",
+      "width": 2,
+      "bank": "3C",
+      "target": "3CB3C5",
+      "use": "3CB37B",
+      "meaning": "Offset $04. Parameters 1 through 3 share a child initializer."
+    },
+    {
+      "at": "3CB385",
+      "width": 2,
+      "bank": "3C",
+      "target": "3CB3C5",
+      "use": "3CB37B",
+      "meaning": "Offset $06. Parameters 1 through 3 share a child initializer."
+    },
+    {
+      "at": "3CB432",
+      "width": 2,
+      "bank": "3C",
+      "target": "3CB468",
+      "use": "3CB410",
+      "meaning": "Offset $00. Monitor the global exit bit on the parent."
+    },
+    {
+      "at": "3CB434",
+      "width": 2,
+      "bank": "3C",
+      "target": "3CB482",
+      "use": "3CB410",
+      "meaning": "Offset $02. Check ownership before ticking the 16-bit child counter."
+    },
+    {
+      "at": "80FAD1",
+      "width": 2,
+      "bank": "80",
+      "target": "80FC9C",
+      "use": "80DD24",
+      "meaning": "Enemy $51 indexes the same table at byte offset $A2."
+    },
+    {
+      "at": "3CCA2A",
+      "width": 2,
+      "bank": "3C",
+      "target": "3CCA36",
+      "use": "3CCA27",
+      "meaning": "The first boss mode selects entry setup."
+    },
+    {
+      "at": "3CCA3B",
+      "width": 2,
+      "bank": "3C",
+      "target": "3CCA41",
+      "use": "3CCA38",
+      "meaning": "The first introduction step creates the auxiliary parent."
+    },
+    {
+      "at": "05E7CD",
+      "width": 2,
+      "bank": "05",
+      "target": "05EE72",
+      "use": "02C433",
+      "meaning": "Stage $0A displacement $0082 plus selector 9 times 2 resolves patch 9."
+    },
+    {
+      "at": "80FAAB",
+      "width": 2,
+      "bank": "80",
+      "target": "80FC3D",
+      "use": "80DD24",
+      "meaning": "Local ID $3E selects this bridge through the $FA2F word directory."
+    },
+    {
+      "at": "02C44C",
+      "width": 2,
+      "bank": "02",
+      "target": "02C4EB",
+      "use": "02C44B",
+      "meaning": "A zero word exits."
+    },
+    {
+      "at": "02C4E9",
+      "width": 2,
+      "bank": "02",
+      "target": "02C467",
+      "use": "02C4E8",
+      "meaning": "Continue with Y advanced by seven bytes."
+    },
+    {
+      "at": "3CB3B8",
+      "width": 2,
+      "bank": "3C",
+      "target": "3CB4D2",
+      "use": "3CB3B7",
+      "meaning": "Try child 1."
+    },
+    {
+      "at": "3CB3BD",
+      "width": 2,
+      "bank": "3C",
+      "target": "3CB4D2",
+      "use": "3CB3BC",
+      "meaning": "Try child 2 independently."
+    },
+    {
+      "at": "3CB3C2",
+      "width": 2,
+      "bank": "3C",
+      "target": "3CB4D2",
+      "use": "3CB3C1",
+      "meaning": "Try child 3 even after earlier failures."
+    },
+    {
+      "at": "3CB461",
+      "width": 2,
+      "bank": "3C",
+      "target": "3CB511",
+      "use": "3CB460",
+      "meaning": "Process the signed offset list."
+    },
+    {
+      "at": "3CB4A2",
+      "width": 2,
+      "bank": "3C",
+      "target": "3CB4F1",
+      "use": "3CB4A1",
+      "meaning": "Apply the patch at the current position."
+    },
+    {
+      "at": "3CB4D5",
+      "width": 3,
+      "bank": "02",
+      "target": "02D8A7",
+      "use": "3CB4D4",
+      "meaning": "Search the enemy pool, preserving parameter Y."
+    },
+    {
+      "at": "3CB50D",
+      "width": 3,
+      "bank": "02",
+      "target": "02C411",
+      "use": "3CB50C",
+      "meaning": "Request selector 9 in the current stage."
+    },
+    {
+      "at": "3CB520",
+      "width": 3,
+      "bank": "02",
+      "target": "02DED5",
+      "use": "3CB51F",
+      "meaning": "Pass the offset pair to a status-preserving service."
+    },
+    {
+      "at": "3CCA9E",
+      "width": 2,
+      "bank": "3C",
+      "target": "3CCE35",
+      "use": "3CCA9D",
+      "meaning": "Request the $3E parent."
+    },
+    {
+      "at": "3CCE38",
+      "width": 3,
+      "bank": "02",
+      "target": "02D8A7",
+      "use": "3CCE37",
+      "meaning": "Ask for a free enemy slot with a 16-bit index."
+    },
+    {
+      "at": "80FC3E",
+      "width": 3,
+      "bank": "3C",
+      "target": "3CB357",
+      "use": "80FC3D",
+      "meaning": "Call the bank-$3C routine with D at its enemy slot."
+    },
+    {
+      "at": "80FC9D",
+      "width": 3,
+      "bank": "3C",
+      "target": "3CCA25",
+      "use": "80FC9C",
+      "meaning": "Enter the verified REX-2000 controller."
+    }
+  ]
+}

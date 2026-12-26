@@ -1,0 +1,666 @@
+{
+  "id": "x3-pool-f527-2c",
+  "game": "X3",
+  "title": "Vehicle-linked effect with delayed coordinate tracking",
+  "summary": "Static X3 USA SHA-1 B226F7EC59283B05C1E276E2F433893F45027CAC. Neither the fifteen-stream placement inventory nor the family-one table alone explains activation. Two bank-$03 constructors supply the missing link. The zero route bypasses the source check. The other route requires source +$4B equal to two and installs parameter four. Six caller sites include a periodic branch requiring +$37 bit seven and a nonzero +$4A divisible by four. Both constructors write D to +$0C and omit the initial coordinates. The child first sets up its script and copies integer X and Y only from the second normal visit. A negative incoming marker releases it even after that visit's coordinate copy. Alternate processing can submit it without advancing.",
+  "sources": [
+    "docs/parity/native-code/x3/x3-ride-dock.md",
+    "XSharp/Engine/Entities/Objects/ChimeraRideArmor.cs",
+    "XSharp/Engine/Entities/Objects/X3RideArmorMotion.cs",
+    "XSharp.Tests/X3RideArmorMotionTests.cs",
+    "MegaEDXCore/MegaEDX/MMXCore.cs"
+  ],
+  "blocks": [
+    {
+      "at": "80DB17",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "ID lookup in the inventory's bank-$80 ROM mirror.",
+      "notes": {
+        "80DB17": "Read the current slot's local selector.",
+        "80DB19": "Double the byte to index little-endian words.",
+        "80DB1B": "Use the program-bank directory at $F527 with byte displacement $58."
+      }
+    },
+    {
+      "at": "80DB3E",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "ID lookup in the inventory's bank-$80 ROM mirror.",
+      "notes": {
+        "80DB3E": "Read the current slot's local selector.",
+        "80DB40": "Double the byte to index little-endian words.",
+        "80DB42": "Use the program-bank directory at $F527 with byte displacement $58."
+      }
+    },
+    {
+      "at": "80F681",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Short bridge into the selected controller.",
+      "notes": {
+        "80F681": "The full long-call operand selects the execution bank.",
+        "80F685": "Return to the slot pass after RTL."
+      }
+    },
+    {
+      "at": "80DB07",
+      "count": 8,
+      "m": 8,
+      "x": 8,
+      "role": "Ordinary pass walks the 32-byte effect records.",
+      "notes": {
+        "80DB09": "Select the pool at $1818.",
+        "80DB0C": "D points at the current effect.",
+        "80DB0D": "Force byte registers before dispatch.",
+        "80DB11": "A zero active byte skips the handler.",
+        "80DB15": "Clear the prior submission bit before selecting the handler."
+      }
+    },
+    {
+      "at": "80DB1E",
+      "count": 7,
+      "m": 8,
+      "x": 8,
+      "role": "Ordinary loop advance.",
+      "notes": {
+        "80DB1E": "Use word A and clear carry.",
+        "80DB21": "Step by $20.",
+        "80DB27": "The exclusive end $1D18 gives forty slots.",
+        "80DB29": "Leave byte A and indexes."
+      }
+    },
+    {
+      "at": "80DB2C",
+      "count": 9,
+      "m": 8,
+      "x": 8,
+      "role": "Alternate pass admits only slots with a negative active byte.",
+      "notes": {
+        "80DB2E": "Begin at the same first record.",
+        "80DB31": "Select the current record.",
+        "80DB32": "Use byte A and indexes.",
+        "80DB36": "Zero skips all processing for this record.",
+        "80DB38": "Positive slots take the visibility-only path.",
+        "80DB3C": "Clear the submission bit for a slot whose handler will execute."
+      }
+    },
+    {
+      "at": "80DB45",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "After alternate dispatch.",
+      "notes": {
+        "80DB45": "Skip the visibility-only case."
+      }
+    },
+    {
+      "at": "80DB47",
+      "count": 10,
+      "m": 8,
+      "x": 8,
+      "role": "Positive slots can be resubmitted without advancing their controller.",
+      "notes": {
+        "80DB49": "Skip submission if +$0E bit seven is clear.",
+        "80DB4B": "Call the common visibility helper without loading the owner or advancing the pose.",
+        "80DB52": "Step one effect record.",
+        "80DB58": "Stop at the same $1D18 boundary.",
+        "80DB5A": "Return byte registers."
+      }
+    },
+    {
+      "at": "01FB24",
+      "count": 14,
+      "m": 8,
+      "x": 8,
+      "role": "One-time setup consumes the raw parameter before any position synchronization.",
+      "notes": {
+        "01FB26": "Any nonzero phase skips initialization.",
+        "01FB28": "A fresh zero phase becomes one.",
+        "01FB2A": "Read a runtime resource byte through an explicit long address.",
+        "01FB2E": "Store it at +$18.",
+        "01FB30": "Reset the submission selector even if the source copied one.",
+        "01FB34": "Parameter zero leaves selector zero.",
+        "01FB36": "A nonzero parameter samples $0CDA, the byte at +$12 of the fixed vehicle record.",
+        "01FB39": "Store the sampled submission selector.",
+        "01FB3D": "Set +$16 to $3D.",
+        "01FB3F": "Pass the unmasked parameter as the initial script selector.",
+        "01FB41": "Tail transfer to the initializer. Its RTL returns directly to the veneer."
+      }
+    },
+    {
+      "at": "01FB45",
+      "count": 11,
+      "m": 8,
+      "x": 8,
+      "role": "Later visits follow a nonzero owner address and test the previous marker.",
+      "notes": {
+        "01FB45": "Widen A and both indexes.",
+        "01FB47": "Load a 16-bit slot address from +$0C.",
+        "01FB49": "A null address leaves both coordinates unchanged.",
+        "01FB4B": "Read the source's integer X without testing occupancy.",
+        "01FB4E": "Replace only the integer word, preserving +$04.",
+        "01FB50": "Read the corresponding Y word.",
+        "01FB53": "Leave the child's Y fraction at +$07 unchanged.",
+        "01FB55": "Restore byte A and indexes on both paths.",
+        "01FB57": "Read the marker before advancing.",
+        "01FB59": "A clear sign bit permits another animation update.",
+        "01FB5B": "A set sign bit tail-calls direct release after the optional position copy."
+      }
+    },
+    {
+      "at": "01FB5F",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Advance first, then attempt submission.",
+      "notes": {
+        "01FB5F": "Advance the script once. A newly loaded negative marker is not tested until a later visit.",
+        "01FB63": "The visibility helper supplies the long return. There is no separate camera-retirement test here."
+      }
+    },
+    {
+      "at": "02D859",
+      "count": 13,
+      "m": 8,
+      "x": 8,
+      "role": "Allocation uses the entire first word as the free test.",
+      "notes": {
+        "02D859": "Return paths share a word index but narrow A.",
+        "02D85B": "Start at $1818.",
+        "02D861": "A zero header yields the slot address.",
+        "02D865": "Advance by 32 bytes.",
+        "02D86C": "Continue below the exclusive limit.",
+        "02D870": "Return a nonzero byte on exhaustion."
+      }
+    },
+    {
+      "at": "02D8C1",
+      "count": 2,
+      "m": 16,
+      "x": 16,
+      "role": "Successful search.",
+      "notes": {
+        "02D8C1": "SEP sets Z and narrows A, preserving word X."
+      }
+    },
+    {
+      "at": "02D928",
+      "count": 6,
+      "m": 8,
+      "x": 8,
+      "role": "Marker-aware release is bypassed.",
+      "notes": {
+        "02D92A": "Clear active and phase bytes.",
+        "02D92C": "Clear the next local word.",
+        "02D92E": "Clear flags and script marker. The source pointer itself is not followed during release.",
+        "02D930": "Return with byte A."
+      }
+    },
+    {
+      "at": "03A678",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Parameter zero bypasses the source-mode test.",
+      "notes": {
+        "03A678": "Select parameter zero.",
+        "03A67A": "Go straight to allocation."
+      }
+    },
+    {
+      "at": "03A67C",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "The second constructor is gated by the source record.",
+      "notes": {
+        "03A67C": "Read the source byte at +$4B.",
+        "03A680": "Only the exact value two passes.",
+        "03A682": "All other values return without reserving a slot."
+      }
+    },
+    {
+      "at": "03A683",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Select parameter four or use the earlier zero.",
+      "notes": {
+        "03A683": "The accepted second route requests parameter four.",
+        "03A685": "Save the parameter in absolute scratch.",
+        "03A688": "Search the 32-byte pool. A returns as a byte with word indexes."
+      }
+    },
+    {
+      "at": "03A68C",
+      "count": 17,
+      "m": 8,
+      "x": 16,
+      "role": "Initialize ID $2C and attach it to the current direct page.",
+      "notes": {
+        "03A68C": "Exhaustion restores byte indexes and returns without activating a child.",
+        "03A68E": "Increment the low active byte from zero to one, leaving phase zero.",
+        "03A693": "Use the effect directory ID $2C.",
+        "03A699": "Install the selected zero or four.",
+        "03A69E": "Copy the source's +$12. First dispatch clears it and may then sample $0CDA.",
+        "03A6A3": "Merge the source attribute byte with +$33.",
+        "03A6A5": "Store the merged byte.",
+        "03A6AA": "Read the 16-bit direct-page base of the creator.",
+        "03A6AB": "Store the source address in the link field. No initial X or Y copy occurs.",
+        "03A6AE": "Restore byte A.",
+        "03A6B0": "Restore byte indexes on either result."
+      }
+    },
+    {
+      "at": "03948D",
+      "count": 7,
+      "m": 8,
+      "x": 8,
+      "role": "One parameter-zero request follows setup of two 30-count bytes.",
+      "notes": {
+        "03948F": "Set bit two of $1FE1.",
+        "039494": "Load 30 into +$47.",
+        "039496": "Mirror the count into +$32.",
+        "039498": "Clear +$26.",
+        "03949A": "Use the unconditional zero-parameter constructor."
+      }
+    },
+    {
+      "at": "03A814",
+      "count": 7,
+      "m": 8,
+      "x": 8,
+      "role": "A second zero-parameter request follows clearing the source health byte.",
+      "notes": {
+        "03A816": "Set +$27 to zero.",
+        "03A81A": "Set bit five of +$4C.",
+        "03A81C": "Clear +$3F.",
+        "03A81E": "Call the same constructor and return."
+      }
+    },
+    {
+      "at": "0399D1",
+      "count": 4,
+      "m": 16,
+      "x": 8,
+      "role": "Request parameter four after a motion change.",
+      "notes": {
+        "0399D1": "Resume byte A after storing a word velocity.",
+        "0399D5": "Clear bit seven of +$4C.",
+        "0399D7": "Call the +$4B-gated constructor."
+      }
+    },
+    {
+      "at": "039E20",
+      "count": 6,
+      "m": 8,
+      "x": 8,
+      "role": "Only nonzero multiples of four in a local countdown attempt this request.",
+      "notes": {
+        "039E22": "Zero bypasses the request and decrement.",
+        "039E24": "Test both low bits.",
+        "039E26": "A nonzero remainder skips only the request.",
+        "039E28": "Request parameter four, subject to +$4B and free slots.",
+        "039E2B": "Consume one count even if the request was skipped or failed."
+      }
+    },
+    {
+      "at": "039EBF",
+      "count": 5,
+      "m": 8,
+      "x": 8,
+      "role": "Transition to substate four.",
+      "notes": {
+        "039EC1": "A nonzero +$49 skips this transition.",
+        "039EC5": "Set the source substate to four.",
+        "039EC7": "Attempt the same gated allocation."
+      }
+    },
+    {
+      "at": "039F50",
+      "count": 5,
+      "m": 8,
+      "x": 8,
+      "role": "Transition to substate ten.",
+      "notes": {
+        "039F52": "Require +$49 to be zero here too.",
+        "039F56": "Set the source substate to ten.",
+        "039F58": "Attempt the gated allocation."
+      }
+    },
+    {
+      "at": "0399CA",
+      "count": 3,
+      "m": 16,
+      "x": 8,
+      "role": "Word velocity setup immediately before the gated request.",
+      "notes": {
+        "0399CA": "Clear horizontal motion.",
+        "0399CC": "Load +$0553 into the word accumulator.",
+        "0399CF": "Store upward velocity before restoring byte A."
+      }
+    },
+    {
+      "at": "039E1A",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Input gate for the periodic attempt.",
+      "notes": {
+        "039E1C": "Test bit seven of +$37.",
+        "039E1E": "A clear bit bypasses the periodic countdown branch."
+      }
+    }
+  ],
+  "fields": [
+    {
+      "base": "Effect D, 32 bytes, selected by X during allocation",
+      "offset": "+$00",
+      "size": 1,
+      "meaning": "Newly created active byte one. Normal processing admits it. The alternate loop dispatches only if the high bit has been set separately.",
+      "refs": [
+        "03A68E",
+        "80DB0F",
+        "80DB38"
+      ]
+    },
+    {
+      "base": "Effect D, 32 bytes, selected by X during allocation",
+      "offset": "+$01",
+      "size": 1,
+      "meaning": "Zero enters setup, then the incremented phase uses position and marker handling on later controller visits.",
+      "refs": [
+        "01FB24",
+        "01FB28",
+        "02D92A"
+      ]
+    },
+    {
+      "base": "Effect D, 32 bytes, selected by X during allocation",
+      "offset": "+$05",
+      "size": 2,
+      "meaning": "Integer X copied from source +$05, leaving fraction +$04 intact.",
+      "refs": [
+        "01FB4B",
+        "01FB4E"
+      ]
+    },
+    {
+      "base": "Effect D, 32 bytes, selected by X during allocation",
+      "offset": "+$08",
+      "size": 2,
+      "meaning": "Integer Y copied from source +$08, leaving fraction +$07 intact.",
+      "refs": [
+        "01FB50",
+        "01FB53"
+      ]
+    },
+    {
+      "base": "Effect D, 32 bytes, selected by X during allocation",
+      "offset": "+$0A",
+      "size": 1,
+      "meaning": "Effect ID $2C selects offset $58 in the bank-$80 $F527 directory.",
+      "refs": [
+        "03A693",
+        "80DB17",
+        "80DB3E"
+      ]
+    },
+    {
+      "base": "Effect D, 32 bytes, selected by X during allocation",
+      "offset": "+$0B",
+      "size": 1,
+      "meaning": "Unmasked initial script selector. Both verified producer paths supply zero or four. A nonzero value also samples the vehicle submission byte.",
+      "refs": [
+        "03A699",
+        "01FB32",
+        "01FB3F"
+      ]
+    },
+    {
+      "base": "Effect D, 32 bytes, selected by X during allocation",
+      "offset": "+$0C",
+      "size": 2,
+      "meaning": "Optional absolute low-memory source base, copied from D by the constructor. The release routine does not use this as a stage marker.",
+      "refs": [
+        "03A6AB",
+        "01FB47",
+        "01FB5B"
+      ]
+    },
+    {
+      "base": "Effect D, 32 bytes, selected by X during allocation",
+      "offset": "+$0E",
+      "size": 1,
+      "meaning": "Prior submission sign. Positive active slots use this for alternate-pass resubmission only.",
+      "refs": [
+        "80DB15",
+        "80DB47",
+        "02D92E"
+      ]
+    },
+    {
+      "base": "Effect D, 32 bytes, selected by X during allocation",
+      "offset": "+$0F",
+      "size": 1,
+      "meaning": "A negative marker on entry to the active visit releases the record before another pose step.",
+      "refs": [
+        "01FB57",
+        "01FB59"
+      ]
+    },
+    {
+      "base": "Effect D, 32 bytes, selected by X during allocation",
+      "offset": "+$11",
+      "size": 1,
+      "meaning": "Initial combined attribute byte copied from source +$11 OR +$33.",
+      "refs": [
+        "03A6A5"
+      ]
+    },
+    {
+      "base": "Effect D, 32 bytes, selected by X during allocation",
+      "offset": "+$12",
+      "size": 1,
+      "meaning": "Submission selector reset during setup. Parameter four replaces it with the fixed vehicle value.",
+      "refs": [
+        "03A69E",
+        "01FB30",
+        "01FB39"
+      ]
+    },
+    {
+      "base": "Effect D, 32 bytes, selected by X during allocation",
+      "offset": "+$16",
+      "size": 1,
+      "meaning": "Common selector $3D for this effect.",
+      "refs": [
+        "01FB3D"
+      ]
+    },
+    {
+      "base": "Effect D, 32 bytes, selected by X during allocation",
+      "offset": "+$18",
+      "size": 1,
+      "meaning": "Byte copied from $7F:8225 on initialization.",
+      "refs": [
+        "01FB2A",
+        "01FB2E"
+      ]
+    },
+    {
+      "base": "Creator direct page in bank-$03 routines",
+      "offset": "+$4B",
+      "size": 1,
+      "meaning": "The parameter-four constructor requires exact equality to two.",
+      "refs": [
+        "03A67C",
+        "03A67E"
+      ]
+    },
+    {
+      "base": "Creator direct page in bank-$03 routines",
+      "offset": "+$4A",
+      "size": 1,
+      "meaning": "A nonzero countdown tested before decrement. Only multiples of four attempt the periodic request.",
+      "refs": [
+        "039E20",
+        "039E2B"
+      ]
+    },
+    {
+      "base": "Creator direct page in bank-$03 routines",
+      "offset": "+$49",
+      "size": 1,
+      "meaning": "Both substate transitions shown require this byte to be zero.",
+      "refs": [
+        "039EBF",
+        "039F50"
+      ]
+    },
+    {
+      "base": "Absolute memory",
+      "offset": "$0CDA",
+      "size": 1,
+      "meaning": "Fixed vehicle record $0CC8 plus $12, sampled independently of the owner address.",
+      "refs": [
+        "01FB36"
+      ]
+    },
+    {
+      "base": "Creator direct page in bank-$03 routines",
+      "offset": "+$37",
+      "size": 1,
+      "meaning": "Bit seven must be set for this periodic constructor call site.",
+      "refs": [
+        "039E1A",
+        "039E1C"
+      ]
+    }
+  ],
+  "pointers": [
+    {
+      "at": "80F57F",
+      "target": "80F681",
+      "width": 2,
+      "use": "80DB1B",
+      "meaning": "ID $2C in the $F527 directory. The bridge is bank-local.",
+      "bank": "80"
+    },
+    {
+      "at": "80F57F",
+      "target": "80F681",
+      "width": 2,
+      "use": "80DB42",
+      "meaning": "ID $2C in the $F527 directory. The bridge is bank-local.",
+      "bank": "80"
+    },
+    {
+      "at": "80F682",
+      "target": "01FB24",
+      "width": 3,
+      "use": "80F681",
+      "meaning": "Three-byte controller address embedded in the long call."
+    },
+    {
+      "at": "01FB42",
+      "target": "04B967",
+      "width": 3,
+      "use": "01FB41",
+      "meaning": "Tail transfer for initial pose setup."
+    },
+    {
+      "at": "01FB5C",
+      "target": "02D928",
+      "width": 3,
+      "use": "01FB5B",
+      "meaning": "Direct slot clearing, without touching a placement marker."
+    },
+    {
+      "at": "01FB60",
+      "target": "04B94A",
+      "width": 3,
+      "use": "01FB5F",
+      "meaning": "Single pose step."
+    },
+    {
+      "at": "01FB64",
+      "target": "02D636",
+      "width": 3,
+      "use": "01FB63",
+      "meaning": "Tail transfer to visibility submission."
+    },
+    {
+      "at": "03A689",
+      "target": "02D859",
+      "width": 3,
+      "use": "03A688",
+      "meaning": "Search the matching $1818 pool."
+    },
+    {
+      "at": "03949B",
+      "target": "03A678",
+      "width": 2,
+      "use": "03949A",
+      "meaning": "Parameter zero.",
+      "bank": "03"
+    },
+    {
+      "at": "03A81F",
+      "target": "03A678",
+      "width": 2,
+      "use": "03A81E",
+      "meaning": "Parameter zero after the health clear.",
+      "bank": "03"
+    },
+    {
+      "at": "0399D8",
+      "target": "03A67C",
+      "width": 2,
+      "use": "0399D7",
+      "meaning": "Gated motion request.",
+      "bank": "03"
+    },
+    {
+      "at": "039E29",
+      "target": "03A67C",
+      "width": 2,
+      "use": "039E28",
+      "meaning": "Gated periodic request.",
+      "bank": "03"
+    },
+    {
+      "at": "039EC8",
+      "target": "03A67C",
+      "width": 2,
+      "use": "039EC7",
+      "meaning": "Substate four request.",
+      "bank": "03"
+    },
+    {
+      "at": "039F59",
+      "target": "03A67C",
+      "width": 2,
+      "use": "039F58",
+      "meaning": "Substate ten request.",
+      "bank": "03"
+    },
+    {
+      "at": "80DB4C",
+      "target": "02D636",
+      "width": 3,
+      "use": "80DB4B",
+      "meaning": "Long call using the bank encoded in the instruction."
+    }
+  ],
+  "gaps": [
+    "The periodic path is consistent with XSharp's Hawk motion, but no independent mapping from every +$4B producer to a named model or visual appearance is asserted. No execution, timing or rendering was tested.",
+    "The link is an unversioned slot address. No local occupancy check guards a stale link. Source reuse during this object's lifetime is not demonstrated.",
+    "Another writer at $04:E9D3 also assigns ID $2C, but its allocator is $02:D8DE for the separate projectile pool. Its writes are not evidence for this effect. The reviewed call sites do not rule out other creators."
+  ]
+}

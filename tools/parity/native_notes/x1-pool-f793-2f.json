@@ -1,0 +1,1562 @@
+{
+  "id": "x1-pool-f793-2f",
+  "game": "X1",
+  "title": "Type 3 actor $69, hostile projectile $2F and the player-following effect $3F",
+  "summary": "X1 USA SHA1 449A00631208FBCC8D58209E66D0D488674B7FB1. Type 3 actor $69 caches aim before firing. The $1428 pool dispatches ID $2F through $80:F7F1. A local state runs before three global gates and the overlap call. A successful overlap requests a separate family 1 record at the player position. Only successful allocation changes the player state and retires the shot immediately. A failed allocation, skipped test or missed overlap lets the sequence advance and a presentation check determine retention. Effect $3F clears player state on the first negative timer result with $0C32 clear. With both retention guards satisfied and no other changes, this takes 301 countdown calls at one unit per call or 28 when $0BE3 is continuously nonzero.",
+  "sources": [
+    "docs/parity/native-code/x1/x1-actor-amenhopper.md",
+    "docs/parity/native-code/x1/x1-actor-armor-soldier.md",
+    "docs/parity/native-code/x1/x1-actor-lift-cannon.md",
+    "docs/parity/native-code/x1/x1-actor-compressor.md",
+    "docs/parity/native-code/x1/x1-event-0c.md",
+    "docs/parity/native-code/x1/x1-actor-batton-m501.md",
+    "docs/parity/native-code/x1/x1-actor-sky-claw.md",
+    "docs/parity/native-code/x1/x1-actor-batton-bone.md"
+  ],
+  "blocks": [
+    {
+      "at": "80D4A3",
+      "m": 8,
+      "x": 8,
+      "role": "Select the ordinary hostile projectile pool.",
+      "notes": {
+        "80D4A5": "Start at $1428.",
+        "80D4A8": "Point D at the current projectile.",
+        "80D4AD": "Skip inactive slots.",
+        "80D4AF": "Call the coordinate and dispatch prelude.",
+        "80D4B5": "Advance by $40.",
+        "80D4B8": "Stop at $1628 exclusive after eight slots."
+      },
+      "count": 14
+    },
+    {
+      "at": "80D4C0",
+      "m": 8,
+      "x": 8,
+      "role": "Distinguish the alternate scan using the same directory.",
+      "notes": {
+        "80D4C2": "This scan starts at $1228.",
+        "80D4CA": "Inactive slots are skipped.",
+        "80D4CC": "Positive active flags bypass the controller.",
+        "80D4CE": "Negative flags enter the prelude after the coordinate copies.",
+        "80D4D1": "Continue to the step logic."
+      },
+      "count": 9
+    },
+    {
+      "at": "80D4E9",
+      "m": 8,
+      "x": 8,
+      "role": "Save integer coordinates and resolve ID $2F in bank $80.",
+      "notes": {
+        "80D4ED": "Save integer X at +$22.",
+        "80D4F1": "Save integer Y at +$24.",
+        "80D4F3": "The alternate scan enters here.",
+        "80D4F7": "Clear status bit 7.",
+        "80D4F9": "Read the local ID.",
+        "80D4FB": "Double to a word offset.",
+        "80D4FD": "Index the program-bank table at $F793. ID $2F gives byte offset $5E."
+      },
+      "count": 12
+    },
+    {
+      "at": "80F8DF",
+      "m": 8,
+      "x": 8,
+      "role": "Bridge projectile $2F into bank $88.",
+      "notes": {
+        "80F8DF": "Long call with the selected slot in D.",
+        "80F8E3": "Return to the projectile loop."
+      },
+      "count": 2
+    },
+    {
+      "at": "8884B0",
+      "m": 8,
+      "x": 8,
+      "role": "Run the active state and then test for player overlap.",
+      "notes": {
+        "8884B0": "Use the state byte as an unscaled table offset.",
+        "8884B2": "The current state returns here before any blocking checks.",
+        "8884B5": "Select wide indexes for the player pointer.",
+        "8884BA": "Nonzero $0C16 bypasses contact.",
+        "8884BF": "Nonzero $1F0C also bypasses contact.",
+        "8884C4": "Require $0C32 to be zero as well.",
+        "8884C6": "Point X at the player record.",
+        "8884C9": "Test the two records using the overlap service.",
+        "8884CD": "Clear carry takes the ordinary sequence and presentation path.",
+        "8884CF": "Set carry requests the contact effect."
+      },
+      "count": 13
+    },
+    {
+      "at": "828358",
+      "m": 8,
+      "x": 16,
+      "role": "Confirm that the creator allocates from the ordinary projectile pool.",
+      "notes": {
+        "82835A": "Begin a wide search at $1428.",
+        "82835D": "Test the first word of each slot.",
+        "828360": "A zero word returns with Z set and byte A, leaving X wide.",
+        "828364": "Step $40 bytes.",
+        "828368": "Stop at $1628 exclusive.",
+        "82836F": "Failure returns 1 with Z clear."
+      },
+      "count": 13
+    },
+    {
+      "at": "80D4D3",
+      "m": 8,
+      "x": 8,
+      "role": "Advance the alternate scan over the wider address range.",
+      "notes": {
+        "80D4D5": "Bypass presentation unless the status bit is set.",
+        "80D4D7": "Present without updating.",
+        "80D4DE": "Step by $40 bytes.",
+        "80D4E1": "Stop at $1628, covering both adjacent ranges."
+      },
+      "count": 10
+    },
+    {
+      "at": "8884D2",
+      "m": 8,
+      "x": 16,
+      "role": "Retire after successful effect creation.",
+      "notes": {
+        "8884D2": "Restore byte indexes.",
+        "8884D4": "Tail-call the projectile release service."
+      },
+      "count": 2
+    },
+    {
+      "at": "8884D8",
+      "m": 8,
+      "x": 16,
+      "role": "Require a free family 1 slot before calling the player-state service.",
+      "notes": {
+        "8884D8": "Allocate one small effect slot.",
+        "8884DC": "A failed allocation branches to ordinary presentation and bypasses the player writes.",
+        "8884DE": "Activate the returned slot.",
+        "8884E3": "Assign family 1 ID $3F.",
+        "8884E8": "Copy the projectile group.",
+        "8884ED": "Copy the live attributes.",
+        "8884F2": "Copy the secondary parameter.",
+        "8884F7": "Read integer player X, independently of the projectile position.",
+        "8884FA": "Store effect X.",
+        "8884FD": "Read integer player Y.",
+        "888500": "Store effect Y.",
+        "888505": "Set the player state only after the new effect is committed.",
+        "888509": "Jump to the immediate projectile release."
+      },
+      "count": 19
+    },
+    {
+      "at": "88850C",
+      "m": 8,
+      "x": 16,
+      "role": "Present after blocked contact, missed overlap or allocation failure.",
+      "notes": {
+        "88850C": "Restore byte indexes on all ordinary paths.",
+        "88850E": "Advance the projectile sequence even on a failed impact allocation.",
+        "888512": "Check and present the current coordinates.",
+        "888516": "Read the resulting status.",
+        "888518": "A nonzero result retains the shot for another update.",
+        "88851A": "Zero releases it here without changing the player state.",
+        "88851E": "Return to the bridge."
+      },
+      "count": 7
+    },
+    {
+      "at": "888523",
+      "m": 8,
+      "x": 8,
+      "role": "Initialize the shot without integrating on the first update.",
+      "notes": {
+        "888525": "Request sequence $0E using the inherited group.",
+        "88852B": "Set primary state 2.",
+        "888532": "Set the collision descriptor word to $C3FF.",
+        "888536": "Clear +$28.",
+        "888538": "Return to the same-update gate and overlap checks."
+      },
+      "count": 10
+    },
+    {
+      "at": "888539",
+      "m": 8,
+      "x": 8,
+      "role": "Primary state 2 integrates before testing player overlap.",
+      "notes": {
+        "888539": "Update both coordinates without acceleration.",
+        "88853D": "Return directly to the gate checks."
+      },
+      "count": 2
+    },
+    {
+      "at": "8282D3",
+      "m": 8,
+      "x": 16,
+      "role": "Identify the separate allocation pool for family 1 ID $3F.",
+      "notes": {
+        "8282D5": "Search from $1928.",
+        "8282D8": "Check the activation and primary state word.",
+        "8282DB": "A free slot takes the same allocator success exit as the projectile request.",
+        "8282DF": "Advance by $20.",
+        "8282E3": "Stop at $1D08 after 31 slots.",
+        "8282EA": "Return a nonzero byte when no free slot exists."
+      },
+      "count": 13
+    },
+    {
+      "at": "82833B",
+      "m": 16,
+      "x": 16,
+      "role": "Shared success return for both allocations.",
+      "notes": {
+        "82833B": "Set byte A and Z without narrowing X.",
+        "82833D": "Return the free record address in X."
+      },
+      "count": 2
+    },
+    {
+      "at": "8283A3",
+      "m": 8,
+      "x": 8,
+      "role": "Confirm the projectile release mask.",
+      "notes": {
+        "8283A5": "Clear activation and primary state.",
+        "8283A7": "Clear actions and phases.",
+        "8283A9": "Clear status and the adjacent byte.",
+        "8283AB": "Clear the extra word at +$2C. The position and velocity words survive this cleanup."
+      },
+      "count": 7
+    },
+    {
+      "at": "849FE6",
+      "m": 8,
+      "x": 8,
+      "role": "Confirm the exact player changes on successful contact.",
+      "notes": {
+        "849FE8": "Set player +$02 to $1E.",
+        "849FEB": "Clear player +$03.",
+        "849FEE": "Set the first overlap gate $0C16 to $1E."
+      },
+      "count": 5
+    },
+    {
+      "at": "82820A",
+      "m": 8,
+      "x": 8,
+      "role": "Verify velocity signs and position fractions for the moving shot.",
+      "notes": {
+        "82820A": "Save caller flags.",
+        "82820F": "Add signed horizontal velocity to the fractional and low integer X bytes.",
+        "828217": "Test the sign of the high velocity byte.",
+        "82821E": "Propagate the signed carry into the high byte of X.",
+        "828225": "Subtract signed vertical velocity from the fractional and low integer Y bytes.",
+        "82822E": "Check vertical velocity sign for extension.",
+        "828237": "Apply the borrow and sign extension.",
+        "82823A": "Write the high byte of Y.",
+        "82823C": "Restore the entry flags."
+      },
+      "count": 26
+    },
+    {
+      "at": "82823D",
+      "m": 8,
+      "x": 8,
+      "role": "Return from the position integrator.",
+      "notes": {
+        "82823D": "Return to the projectile state in bank $88."
+      },
+      "count": 1
+    },
+    {
+      "at": "8280B4",
+      "m": 8,
+      "x": 8,
+      "role": "Calculate the regular presentation window used for ordinary retention.",
+      "notes": {
+        "8280B9": "Subtract camera X.",
+        "8280C0": "Compare unsigned X plus 32 with 320.",
+        "8280C3": "Reject X values outside the local range -32 through 287.",
+        "8280C8": "Subtract camera Y.",
+        "8280CF": "Compare unsigned Y plus 16 against 256.",
+        "8280D2": "Accept Y values from -16 through 239.",
+        "8280D6": "Clear the status on either failed axis.",
+        "8280D8": "Return before presentation."
+      },
+      "count": 18
+    },
+    {
+      "at": "8280D9",
+      "m": 16,
+      "x": 8,
+      "role": "Set status when both coordinates pass.",
+      "notes": {
+        "8280D9": "Restore byte A.",
+        "8280DD": "Write $81 before continuing into the presentation selector."
+      },
+      "count": 3
+    },
+    {
+      "at": "80D35B",
+      "m": 8,
+      "x": 8,
+      "role": "Confirm the family 1 directory for the newly created contact effect.",
+      "notes": {
+        "80D35D": "Begin at $1928, matching the allocator.",
+        "80D365": "Skip inactive records.",
+        "80D369": "Clear the high status bit.",
+        "80D36B": "Read family 1 ID $3F.",
+        "80D36F": "Program-bank word $F44D selects the effect bridge.",
+        "80D375": "Step one $20-byte record.",
+        "80D378": "Stop before $1D08."
+      },
+      "count": 19
+    },
+    {
+      "at": "80F586",
+      "m": 8,
+      "x": 8,
+      "role": "Bridge family 1 ID $3F to its own controller.",
+      "notes": {
+        "80F586": "The projectile creates this independently scheduled effect.",
+        "80F58A": "Return to the small-slot loop."
+      },
+      "count": 2
+    },
+    {
+      "at": "88E364",
+      "m": 8,
+      "x": 8,
+      "role": "Run the effect state before checking its two retention conditions.",
+      "notes": {
+        "88E364": "Read the small effect state.",
+        "88E366": "Call its local subroutine.",
+        "88E369": "Read the player health byte.",
+        "88E36C": "Ignore its high bit.",
+        "88E36E": "A zero low-seven-bit value releases the effect.",
+        "88E370": "Check the player-state gate set by the projectile.",
+        "88E373": "A nonzero gate with remaining health allows presentation.",
+        "88E375": "Otherwise clear this small slot."
+      },
+      "count": 8
+    },
+    {
+      "at": "88E379",
+      "m": 8,
+      "x": 8,
+      "role": "Present the player-following effect.",
+      "notes": {
+        "88E379": "Tail-call regular presentation. This path contains no local test of the resulting status."
+      },
+      "count": 1
+    },
+    {
+      "at": "88E381",
+      "m": 8,
+      "x": 8,
+      "role": "The effect starts with a separate player-following countdown.",
+      "notes": {
+        "88E383": "Set sequence $0D on the inherited group.",
+        "88E389": "Select effect state 2.",
+        "88E390": "Refresh integer X from the player.",
+        "88E395": "Refresh integer Y from the player.",
+        "88E39A": "Use +$1A as a 300-count word in this small slot.",
+        "88E39E": "Return to the health and gate checks before the first decrement."
+      },
+      "count": 13
+    },
+    {
+      "at": "88E39F",
+      "m": 8,
+      "x": 8,
+      "role": "Refresh the effect position and consume the countdown.",
+      "notes": {
+        "88E3A4": "Track the current player integer X.",
+        "88E3A9": "Track integer Y.",
+        "88E3B0": "A zero player byte $0BE3 skips the extra subtraction.",
+        "88E3B7": "Otherwise subtract ten as a word.",
+        "88E3BC": "A negative result expires immediately, skipping the ordinary decrement.",
+        "88E3C0": "Consume one unit on every other call.",
+        "88E3C4": "Only a negative word expires. Zero survives this update.",
+        "88E3C6": "A nonnegative result continues to the local sequence path."
+      },
+      "count": 19
+    },
+    {
+      "at": "88DEAD",
+      "m": 8,
+      "x": 8,
+      "role": "Select a firing phase by the producer substate.",
+      "notes": {
+        "88DEAD": "Read +$03 in the main actor.",
+        "88DEAF": "Call one of four local phases through bank $88.",
+        "88DEB2": "Return to the higher-level action."
+      },
+      "count": 3
+    },
+    {
+      "at": "88DEBB",
+      "m": 8,
+      "x": 8,
+      "role": "Aim once at the start of the firing action.",
+      "notes": {
+        "88DEBD": "Request producer sequence 1.",
+        "88DEC3": "Select phase 2.",
+        "88DEC5": "Get an actor-to-player direction based on integer positions.",
+        "88DECA": "Two shifts convert the returned sector to a four-byte row offset.",
+        "88DECE": "Read the signed X component from DB:$EE37 plus X.",
+        "88DED1": "Nonnegative values take the short doubling path.",
+        "88DED3": "Double a negative component.",
+        "88DED4": "Force the top nibble to $F.",
+        "88DED7": "Merge at the velocity store."
+      },
+      "count": 14
+    },
+    {
+      "at": "88DEDA",
+      "m": 16,
+      "x": 8,
+      "role": "Cache both velocity words on the producer before the delay.",
+      "notes": {
+        "88DEDA": "Double nonnegative X.",
+        "88DEDB": "Store the signed projectile X step in the producer at +$3C.",
+        "88DEDD": "Read the signed Y component two bytes into the same row.",
+        "88DEE0": "Use the short path for nonnegative values.",
+        "88DEE2": "Double negative Y.",
+        "88DEE3": "Force the top nibble to $F.",
+        "88DEE6": "Merge at the vertical step store."
+      },
+      "count": 7
+    },
+    {
+      "at": "88DEF3",
+      "m": 8,
+      "x": 8,
+      "role": "Wait for a zero-on-entry counter before polling the firing marker.",
+      "notes": {
+        "88DEF5": "Nonzero counter takes the decrement path.",
+        "88DEF9": "Zero selects phase 4.",
+        "88DEFB": "Return without testing the marker in this invocation."
+      },
+      "count": 5
+    },
+    {
+      "at": "88DEFE",
+      "m": 8,
+      "x": 8,
+      "role": "Decrement the firing delay.",
+      "notes": {
+        "88DEFE": "Consume one delay unit.",
+        "88DF00": "Return even on the update that reaches zero."
+      },
+      "count": 2
+    },
+    {
+      "at": "88DF01",
+      "m": 8,
+      "x": 8,
+      "role": "Require the low sequence bit and a free projectile slot.",
+      "notes": {
+        "88DF01": "Read the current producer sequence status.",
+        "88DF03": "Isolate bit zero.",
+        "88DF05": "Skip the request when the marker is absent.",
+        "88DF07": "Select wide indexes.",
+        "88DF09": "Request an ordinary hostile projectile record.",
+        "88DF0D": "On failure leave phase 4 unchanged and advance the sequence.",
+        "88DF11": "Assign ID $2F.",
+        "88DF14": "Activate the returned record.",
+        "88DF19": "Read a word starting at producer attributes.",
+        "88DF1B": "Isolate bit 6 of the low byte.",
+        "88DF1E": "A set bit takes the positive X offset.",
+        "88DF20": "Otherwise use -24.",
+        "88DF23": "Save the signed offset in scratch.",
+        "88DF26": "Merge at the position calculation."
+      },
+      "count": 16
+    },
+    {
+      "at": "88DF29",
+      "m": 16,
+      "x": 16,
+      "role": "Seed coordinates, velocities and appearance parameters only on success.",
+      "notes": {
+        "88DF29": "Select +24 for bit 6 set.",
+        "88DF2C": "Save this offset.",
+        "88DF32": "Add the signed offset to current producer X.",
+        "88DF35": "Store integer projectile X.",
+        "88DF3B": "Subtract 7 from current producer Y.",
+        "88DF3E": "Store integer projectile Y.",
+        "88DF43": "Copy the earlier horizontal step at +$3C.",
+        "88DF48": "Copy the earlier vertical step at +$3E.",
+        "88DF4F": "Copy the producer group to the projectile.",
+        "88DF54": "Combine producer attributes with +$34.",
+        "88DF56": "Store the result in shot +$11.",
+        "88DF5B": "Copy the secondary parameter.",
+        "88DF60": "Select phase 6 on the producer only after all the writes."
+      },
+      "count": 24
+    },
+    {
+      "at": "88DF62",
+      "m": 8,
+      "x": 8,
+      "role": "Advance the producer sequence on all marker paths.",
+      "notes": {
+        "88DF62": "This service preserves incoming flags. The no-marker path has short indexes while allocation paths have wide indexes.",
+        "88DF66": "Return without an additional allocation attempt."
+      },
+      "count": 2
+    },
+    {
+      "at": "88DF67",
+      "m": 8,
+      "x": 8,
+      "role": "End the firing action when sequence status becomes negative.",
+      "notes": {
+        "88DF69": "A clear sign bit keeps advancing the current sequence.",
+        "88DF6D": "A negative value selects producer action 4.",
+        "88DF6F": "Reset its phase.",
+        "88DF73": "Set the next delay to 30.",
+        "88DF77": "Set sequence zero.",
+        "88DF7B": "Bypass the ordinary advance on this transition."
+      },
+      "count": 10
+    },
+    {
+      "at": "88DF7E",
+      "m": 8,
+      "x": 8,
+      "role": "Advance the producer sequence while awaiting completion.",
+      "notes": {
+        "88DF7E": "Advance the current sequence.",
+        "88DF82": "Return to the producer action wrapper."
+      },
+      "count": 2
+    },
+    {
+      "at": "88E3C9",
+      "m": 16,
+      "x": 8,
+      "role": "Process a negative effect countdown before the retention checks.",
+      "notes": {
+        "88E3C9": "Return to byte A.",
+        "88E3CE": "Nonzero $0C32 skips the player reset and takes the sequence path.",
+        "88E3D0": "Otherwise clear the player-state bytes and $0C16.",
+        "88E3D4": "Return to the wrapper without a separate sequence advance."
+      },
+      "count": 5
+    },
+    {
+      "at": "88E3D7",
+      "m": 16,
+      "x": 8,
+      "role": "Advance the sequence when unexpired or blocked from resetting the player.",
+      "notes": {
+        "88E3D7": "Normalize byte A on both entries.",
+        "88E3D9": "Advance the current effect sequence.",
+        "88E3DD": "Recheck health and $0C16 in the wrapper."
+      },
+      "count": 3
+    },
+    {
+      "at": "849FFE",
+      "m": 8,
+      "x": 8,
+      "role": "Player release called when the countdown expires with $0C32 clear.",
+      "notes": {
+        "849FFE": "Clear player +$02.",
+        "84A001": "Clear player +$03.",
+        "84A004": "Clear $0C16, so the subsequent effect guard releases the effect."
+      },
+      "count": 4
+    },
+    {
+      "at": "88DEE9",
+      "m": 16,
+      "x": 8,
+      "role": "Complete the velocity cache and seed the one-count delay.",
+      "notes": {
+        "88DEE9": "Double nonnegative Y.",
+        "88DEEA": "Store the vertical step at producer +$3E.",
+        "88DEF0": "Set the byte counter to one.",
+        "88DEF2": "Return before the first delay update."
+      },
+      "count": 6
+    },
+    {
+      "at": "80D546",
+      "m": 8,
+      "x": 8,
+      "role": "Identify the independent type 3 dispatch for the producer.",
+      "notes": {
+        "80D54A": "Save actor integer X.",
+        "80D54E": "Save actor integer Y.",
+        "80D554": "Clear status bit 7.",
+        "80D556": "Read the type 3 actor ID.",
+        "80D558": "Double for its directory.",
+        "80D55A": "Actor $69 selects $80:F9C5 in the $F8F3 table."
+      },
+      "count": 12
+    },
+    {
+      "at": "80FBD4",
+      "m": 8,
+      "x": 8,
+      "role": "Type 3 $69 long-call bridge.",
+      "notes": {
+        "80FBD4": "Enter the firing actor controller.",
+        "80FBD8": "Return to the body scan."
+      },
+      "count": 2
+    },
+    {
+      "at": "88DAD3",
+      "m": 8,
+      "x": 8,
+      "role": "Actor $69 primary dispatch.",
+      "notes": {
+        "88DAD3": "Read the main actor state.",
+        "88DAD5": "State 4 selects the action dispatcher at $DC8E."
+      },
+      "count": 2
+    },
+    {
+      "at": "88DC8E",
+      "m": 8,
+      "x": 8,
+      "role": "Select the main actor action before its contact handling.",
+      "notes": {
+        "88DC8E": "Read producer +$02.",
+        "88DC90": "Action 2 selects the four-phase shot sequence at $DEAD."
+      },
+      "count": 2
+    },
+    {
+      "at": "83E7EC",
+      "m": 8,
+      "x": 8,
+      "role": "Follow an encounter request for the firing actor.",
+      "notes": {
+        "83E7EC": "The placed actor $67 checks encounter progress.",
+        "83E7F1": "State 3 releases the caller.",
+        "83E7F5": "Only progress 2 reaches the requests on this branch.",
+        "83E7FC": "Set $1E5E and $1E60 to $0A80.",
+        "83E804": "First request actor $66.",
+        "83E807": "Separately request actor $69.",
+        "83E80B": "Retire the original actor after the requests."
+      },
+      "count": 13
+    },
+    {
+      "at": "88D808",
+      "m": 8,
+      "x": 8,
+      "role": "Allocate actor $69 in the main body pool.",
+      "notes": {
+        "88D808": "Request a $40-byte slot through the type 3 allocator."
+      },
+      "count": 1
+    },
+    {
+      "at": "88D80C",
+      "m": 8,
+      "x": 16,
+      "role": "Initialize the actor only on allocation success.",
+      "notes": {
+        "88D80C": "Failure returns without creating the actor.",
+        "88D80E": "Activate the returned record.",
+        "88D813": "Set ID $69.",
+        "88D81B": "Set integer X $0B30.",
+        "88D821": "Set integer Y $059B.",
+        "88D824": "Restore byte widths on both paths."
+      },
+      "count": 11
+    },
+    {
+      "at": "84A07C",
+      "m": 8,
+      "x": 8,
+      "role": "Determine the exact coordinates sampled by the firing actor.",
+      "notes": {
+        "84A081": "Save actor integer X in scratch.",
+        "84A086": "Save actor integer Y.",
+        "84A08C": "Save player integer X.",
+        "84A092": "Save player integer Y.",
+        "84A095": "Continue to the direction quantizer."
+      },
+      "count": 11
+    },
+    {
+      "at": "80FBCA",
+      "m": 8,
+      "x": 8,
+      "role": "Placed type 3 actor $67.",
+      "notes": {
+        "80FBCA": "Stage $09 index 48 at (2864,1422) uses this bridge."
+      },
+      "count": 2
+    },
+    {
+      "at": "83E7E1",
+      "m": 8,
+      "x": 8,
+      "role": "Check the placed actor initial state.",
+      "notes": {
+        "83E7E3": "Offset zero selects the encounter check."
+      },
+      "count": 2
+    },
+    {
+      "at": "88D661",
+      "m": 8,
+      "x": 8,
+      "role": "Second call site for the same actor request.",
+      "notes": {
+        "88D661": "Wait for $0040 to clear.",
+        "88D66D": "Request actor $69 through the same allocator."
+      },
+      "count": 7
+    },
+    {
+      "at": "88E058",
+      "m": 8,
+      "x": 8,
+      "role": "Action 4 waits before selecting a new attack.",
+      "notes": {
+        "88E05D": "Restore descriptor $D820.",
+        "88E067": "Zero permits selection.",
+        "88E069": "Otherwise decrement and skip selection."
+      },
+      "count": 9
+    },
+    {
+      "at": "88E06E",
+      "m": 8,
+      "x": 8,
+      "role": "Suppress firing while the first player gate is set.",
+      "notes": {
+        "88E071": "Zero permits the distance calculation.",
+        "88E073": "Nonzero selects a different action."
+      },
+      "count": 3
+    },
+    {
+      "at": "88E0CD",
+      "m": 8,
+      "x": 8,
+      "role": "Commit to firing.",
+      "notes": {
+        "88E0CF": "Set action 2.",
+        "88E0D1": "Reset its phase for aiming.",
+        "88E0D3": "Jump to the sequence advance."
+      },
+      "count": 4
+    },
+    {
+      "at": "88E076",
+      "m": 8,
+      "x": 8,
+      "role": "The first selector takes a negated separation into the sign test.",
+      "notes": {
+        "88E07C": "Subtract actor X from player X.",
+        "88E07E": "A borrow keeps the negative difference.",
+        "88E080": "Otherwise negate it, producing minus the unsigned separation modulo $10000.",
+        "88E087": "Branch on N clear after comparing with 80. For every separation through 32688 this falls through, including values above 80.",
+        "88E08B": "Draw a byte.",
+        "88E08F": "Retain three low bits.",
+        "88E099": "Values 2 through 4 select action 6.",
+        "88E09B": "Values 5 through 7 select firing."
+      },
+      "count": 18
+    },
+    {
+      "at": "88E09E",
+      "m": 16,
+      "x": 8,
+      "role": "Second selector compares the same word with 160.",
+      "notes": {
+        "88E0A3": "N clear selects the last branch.",
+        "88E0B1": "After excluding zero, low bits 1 through 3 select firing."
+      },
+      "count": 12
+    },
+    {
+      "at": "88E0BA",
+      "m": 16,
+      "x": 8,
+      "role": "Last selector.",
+      "notes": {
+        "88E0C4": "Low bits 0 and 1 select firing."
+      },
+      "count": 8
+    },
+    {
+      "at": "88E0D6",
+      "m": 8,
+      "x": 8,
+      "role": "Select a competing action.",
+      "notes": {
+        "88E0D8": "Set action 6.",
+        "88E0DA": "Reset phase."
+      },
+      "count": 4
+    },
+    {
+      "at": "88E0DF",
+      "m": 8,
+      "x": 8,
+      "role": "Set the alternate action-zero flag.",
+      "notes": {
+        "88E0E1": "Mark +$38."
+      },
+      "count": 3
+    },
+    {
+      "at": "88E0E6",
+      "m": 8,
+      "x": 8,
+      "role": "Action zero and the shared sequence advance.",
+      "notes": {
+        "88E0EA": "Select action zero.",
+        "88E0EE": "Advance the sequence after all choices."
+      },
+      "count": 6
+    },
+    {
+      "at": "88D531",
+      "m": 8,
+      "x": 8,
+      "role": "Actor $66 request path.",
+      "notes": {
+        "88D533": "Phase $0C selects the other caller of $D808."
+      },
+      "count": 2
+    }
+  ],
+  "fields": [
+    {
+      "base": "Projectile in D",
+      "offset": "+$00",
+      "size": 1,
+      "meaning": "Activation checked by the dispatcher. The allocator tests a word and therefore also requires zero primary state.",
+      "refs": [
+        "80D4AB",
+        "82835D"
+      ]
+    },
+    {
+      "base": "Projectile in D",
+      "offset": "+$0A",
+      "size": 1,
+      "meaning": "ID $2F doubled for the $F793 directory. The effect requested on contact uses a different pool.",
+      "refs": [
+        "80D4F9",
+        "80D4FB",
+        "80D4FD",
+        "88DF11"
+      ]
+    },
+    {
+      "base": "Projectile in D",
+      "offset": "+$22",
+      "size": 4,
+      "meaning": "Ordinary scan copies integer X and Y here before the state update.",
+      "refs": [
+        "80D4ED",
+        "80D4F1"
+      ]
+    },
+    {
+      "base": "Low RAM",
+      "offset": "$0C16",
+      "size": 1,
+      "meaning": "First gate suppressing player overlap while nonzero.",
+      "refs": [
+        "8884B7",
+        "8884BA",
+        "849FEE",
+        "88E370",
+        "84A004"
+      ]
+    },
+    {
+      "base": "Low RAM",
+      "offset": "$1F0C",
+      "size": 1,
+      "meaning": "Second nonzero gate bypasses contact without canceling the preceding state action.",
+      "refs": [
+        "8884BC",
+        "8884BF"
+      ]
+    },
+    {
+      "base": "Low RAM",
+      "offset": "$0C32",
+      "size": 1,
+      "meaning": "Final nonzero gate before the player pointer is set up.",
+      "refs": [
+        "8884C1",
+        "8884C4",
+        "88E3CB",
+        "88E3CE"
+      ]
+    },
+    {
+      "base": "Projectile in D",
+      "offset": "+$01",
+      "size": 1,
+      "meaning": "Unscaled primary offsets 0 and 2. Setup returns to the player checks without moving. State 2 integrates before those checks.",
+      "refs": [
+        "8884B0",
+        "8884B2",
+        "88852B",
+        "888539"
+      ]
+    },
+    {
+      "base": "Projectile in D",
+      "offset": "+$04",
+      "size": 3,
+      "meaning": "X fraction at +$04 followed by a two-byte integer. The creator writes the integer only.",
+      "refs": [
+        "82820D",
+        "828211",
+        "82821E",
+        "80D4EB"
+      ]
+    },
+    {
+      "base": "Projectile in D",
+      "offset": "+$07",
+      "size": 3,
+      "meaning": "Y fraction at +$07 followed by a two-byte integer. Vertical speed is subtracted.",
+      "refs": [
+        "828223",
+        "828227",
+        "82823A",
+        "80D4EF"
+      ]
+    },
+    {
+      "base": "Projectile in D",
+      "offset": "+$0E",
+      "size": 1,
+      "meaning": "Status bit 7 is cleared before dispatch. Presentation rejection clears this byte. The ordinary post-state path releases only a zero status.",
+      "refs": [
+        "80D4F7",
+        "8280D6",
+        "8280DD",
+        "888516",
+        "888518"
+      ]
+    },
+    {
+      "base": "Projectile in D",
+      "offset": "+$20",
+      "size": 2,
+      "meaning": "Overlap descriptor offset $C3FF. With data bank $86 the descriptor has signed offsets (0,0) and radii (8,8). The player uses its own descriptor.",
+      "refs": [
+        "88852F",
+        "888532",
+        "8884C9"
+      ]
+    },
+    {
+      "base": "Projectile in D",
+      "offset": "+$28",
+      "size": 1,
+      "meaning": "Cleared once in initialization before the first overlap test.",
+      "refs": [
+        "888536"
+      ]
+    },
+    {
+      "base": "Player $0BA8",
+      "offset": "+$02",
+      "size": 2,
+      "meaning": "The player-state service writes $1E and zero to these neighboring bytes. It does not perform an HP subtraction in this path.",
+      "refs": [
+        "849FE8",
+        "849FEB"
+      ]
+    },
+    {
+      "base": "Player $0BA8",
+      "offset": "+$05",
+      "size": 2,
+      "meaning": "Integer player X copied into the effect on successful overlap and allocation.",
+      "refs": [
+        "8884F7",
+        "8884FA"
+      ]
+    },
+    {
+      "base": "Player $0BA8",
+      "offset": "+$08",
+      "size": 2,
+      "meaning": "Integer player Y copied to the effect when it is created.",
+      "refs": [
+        "8884FD",
+        "888500"
+      ]
+    },
+    {
+      "base": "Effect in X",
+      "offset": "+$00",
+      "size": 1,
+      "meaning": "The allocator requires a zero word. The projectile increments only the low activation byte.",
+      "refs": [
+        "8282D8",
+        "8884DE"
+      ]
+    },
+    {
+      "base": "Effect in X",
+      "offset": "+$0A",
+      "size": 1,
+      "meaning": "Family 1 selector $3F. The small pool has its own $F3CF directory.",
+      "refs": [
+        "8884E1",
+        "8884E3"
+      ]
+    },
+    {
+      "base": "Projectile in D",
+      "offset": "+$11",
+      "size": 1,
+      "meaning": "Inherited attributes equal to producer +$11 OR +$34. These are passed to the effect on successful overlap.",
+      "refs": [
+        "88DF52",
+        "88DF54",
+        "88DF56",
+        "8884EB",
+        "8884ED"
+      ]
+    },
+    {
+      "base": "Projectile in D",
+      "offset": "+$16",
+      "size": 1,
+      "meaning": "Inherit the group from the firing actor, use it for sequence $0E and pass it to the effect for sequence $0D.",
+      "refs": [
+        "88DF4D",
+        "88DF4F",
+        "888525",
+        "8884E6",
+        "8884E8",
+        "88E383"
+      ]
+    },
+    {
+      "base": "Projectile in D",
+      "offset": "+$18",
+      "size": 1,
+      "meaning": "Second producer parameter passed through unchanged to family 1 ID $3F.",
+      "refs": [
+        "88DF59",
+        "88DF5B",
+        "8884F0",
+        "8884F2"
+      ]
+    },
+    {
+      "base": "Projectile in D",
+      "offset": "+$1A",
+      "size": 2,
+      "meaning": "Signed 8.8 X step copied from the firing actor. Added to the projectile position from the second update onward.",
+      "refs": [
+        "88DF41",
+        "88DF43",
+        "82820F"
+      ]
+    },
+    {
+      "base": "Projectile in D",
+      "offset": "+$1C",
+      "size": 2,
+      "meaning": "Signed 8.8 Y step copied from the firing actor. Subtracted by the integrator.",
+      "refs": [
+        "88DF46",
+        "88DF48",
+        "828225"
+      ]
+    },
+    {
+      "base": "Firing actor in D",
+      "offset": "+$03",
+      "size": 1,
+      "meaning": "Even offset 0 aims, 2 waits, 4 checks the sequence marker and 6 waits for completion. Failure to allocate leaves the producer in phase 4.",
+      "refs": [
+        "88DEAD",
+        "88DEC3",
+        "88DEF9",
+        "88DF0D",
+        "88DF60",
+        "88DF6F"
+      ]
+    },
+    {
+      "base": "Firing actor in D",
+      "offset": "+$0F",
+      "size": 1,
+      "meaning": "Bit zero permits the creation attempt. Bit 7 terminates phase 6 on a subsequent invocation.",
+      "refs": [
+        "88DF01",
+        "88DF03",
+        "88DF67",
+        "88DF69"
+      ]
+    },
+    {
+      "base": "Firing actor in D",
+      "offset": "+$11",
+      "size": 1,
+      "meaning": "Bit 6 selects the horizontal spawn offset. Clear gives -24 and set gives +24. This is independent of the earlier direction calculation.",
+      "refs": [
+        "88DF19",
+        "88DF1B",
+        "88DF20",
+        "88DF29"
+      ]
+    },
+    {
+      "base": "Firing actor in D",
+      "offset": "+$3C",
+      "size": 4,
+      "meaning": "Cached signed X and Y steps. The actor samples the player position when aiming. At creation it copies those saved steps without aiming a second time.",
+      "refs": [
+        "88DEDB",
+        "88DF41",
+        "88DF43",
+        "88DF46",
+        "88DF48",
+        "88DEEA"
+      ]
+    },
+    {
+      "base": "Effect in D",
+      "offset": "+$01",
+      "size": 1,
+      "meaning": "Even state offsets 0 and 2. Both states run before the checks that determine whether to retain the effect.",
+      "refs": [
+        "88E364",
+        "88E366",
+        "88E389"
+      ]
+    },
+    {
+      "base": "Effect in D",
+      "offset": "+$1A",
+      "size": 2,
+      "meaning": "Countdown starting at $012C. Nonzero $0BE3 subtracts ten first. The normal decrement is one. Each test checks the sign bit, allowing a result of zero to survive.",
+      "refs": [
+        "88E39A",
+        "88E3B7",
+        "88E3BC",
+        "88E3C0",
+        "88E3C4"
+      ]
+    },
+    {
+      "base": "Player $0BA8",
+      "offset": "+$27",
+      "size": 1,
+      "meaning": "Low seven health bits at $0BCF must be nonzero for the effect to continue.",
+      "refs": [
+        "88E369",
+        "88E36C",
+        "88E36E"
+      ]
+    },
+    {
+      "base": "Player $0BA8",
+      "offset": "+$3B",
+      "size": 1,
+      "meaning": "Any nonzero value at $0BE3 accelerates the effect countdown. The input source of this byte is separate from the timer logic.",
+      "refs": [
+        "88E3AD",
+        "88E3B0",
+        "88E3B7"
+      ]
+    },
+    {
+      "base": "Firing actor in D",
+      "offset": "+$01",
+      "size": 1,
+      "meaning": "Type 3 actor $69 primary offset 4 reaches the four-action dispatcher.",
+      "refs": [
+        "88DAD3",
+        "88DAD5",
+        "88DC8E"
+      ]
+    },
+    {
+      "base": "Firing actor in D",
+      "offset": "+$02",
+      "size": 1,
+      "meaning": "Action 2 calls the shot phases. The final phase restores action 4.",
+      "refs": [
+        "88DC8E",
+        "88DC90",
+        "88DF6D"
+      ]
+    },
+    {
+      "base": "Firing actor in D",
+      "offset": "+$0C",
+      "size": 1,
+      "meaning": "Set to one after aiming. The next phase uses one decrement and a separate zero-on-entry transition before the first marker check.",
+      "refs": [
+        "88DEF0",
+        "88DEF3",
+        "88DEFE",
+        "88DF71"
+      ]
+    },
+    {
+      "base": "ROM data bank $86",
+      "offset": "$EE37",
+      "size": 128,
+      "meaning": "32 signed (X,Y) word pairs, stride four. Each stored component is doubled. The negative path forces the top nibble high after shifting.",
+      "refs": [
+        "88DEC9",
+        "88DECA",
+        "88DECE",
+        "88DEDD",
+        "88DEEA"
+      ]
+    }
+  ],
+  "pointers": [
+    {
+      "at": "80D4B0",
+      "width": 2,
+      "target": "80D4E9",
+      "use": "80D4AF",
+      "meaning": "Ordinary prelude before snapshot copies.",
+      "bank": "80"
+    },
+    {
+      "at": "80D4CF",
+      "width": 2,
+      "target": "80D4F3",
+      "use": "80D4CE",
+      "meaning": "Alternate entry after the copies.",
+      "bank": "80"
+    },
+    {
+      "at": "80F7F1",
+      "width": 2,
+      "target": "80F8DF",
+      "use": "80D4FD",
+      "meaning": "Bank $80 table word $F793 plus twice ID $2F.",
+      "bank": "80"
+    },
+    {
+      "at": "80F8E0",
+      "width": 3,
+      "target": "8884B0",
+      "use": "80F8DF",
+      "meaning": "Three-byte operand identifying the projectile controller."
+    },
+    {
+      "at": "88851F",
+      "width": 2,
+      "target": "888523",
+      "use": "8884B2",
+      "meaning": "State zero sets up the projectile.",
+      "bank": "88"
+    },
+    {
+      "at": "888521",
+      "width": 2,
+      "target": "888539",
+      "use": "8884B2",
+      "meaning": "State two updates the position.",
+      "bank": "88"
+    },
+    {
+      "at": "8884CA",
+      "width": 3,
+      "target": "849C0E",
+      "use": "8884C9",
+      "meaning": "Overlap test called with X equal to $0BA8."
+    },
+    {
+      "at": "8884D0",
+      "width": 2,
+      "target": "8884D8",
+      "use": "8884CF",
+      "meaning": "Successful overlap enters the effect request with X wide.",
+      "bank": "88"
+    },
+    {
+      "at": "8884D5",
+      "width": 3,
+      "target": "8283A3",
+      "use": "8884D4",
+      "meaning": "Immediate release following successful contact and effect creation."
+    },
+    {
+      "at": "8884D9",
+      "width": 3,
+      "target": "8282D3",
+      "use": "8884D8",
+      "meaning": "Allocate one family 1 slot."
+    },
+    {
+      "at": "888506",
+      "width": 3,
+      "target": "849FE6",
+      "use": "888505",
+      "meaning": "Set player +$02 and the gate byte to $1E."
+    },
+    {
+      "at": "88850A",
+      "width": 2,
+      "target": "8884D2",
+      "use": "888509",
+      "meaning": "Jump after the player writes.",
+      "bank": "88"
+    },
+    {
+      "at": "88850F",
+      "width": 3,
+      "target": "848EEA",
+      "use": "88850E",
+      "meaning": "Advance the current sequence."
+    },
+    {
+      "at": "888513",
+      "width": 3,
+      "target": "8280B4",
+      "use": "888512",
+      "meaning": "Camera-relative presentation."
+    },
+    {
+      "at": "88851B",
+      "width": 3,
+      "target": "8283A3",
+      "use": "88851A",
+      "meaning": "Ordinary release when presentation status is zero."
+    },
+    {
+      "at": "888526",
+      "width": 3,
+      "target": "848F07",
+      "use": "888525",
+      "meaning": "Set sequence $0E."
+    },
+    {
+      "at": "88853A",
+      "width": 3,
+      "target": "82820A",
+      "use": "888539",
+      "meaning": "Integrate the inherited velocity pair."
+    },
+    {
+      "at": "80F44D",
+      "width": 2,
+      "target": "80F586",
+      "use": "80D36F",
+      "meaning": "Family 1 ID $3F selects the word at $F3CF plus $7E.",
+      "bank": "80"
+    },
+    {
+      "at": "80F587",
+      "width": 3,
+      "target": "88E364",
+      "use": "80F586",
+      "meaning": "Long call for the independently scheduled effect."
+    },
+    {
+      "at": "88E37D",
+      "width": 2,
+      "target": "88E381",
+      "use": "88E366",
+      "meaning": "Initial player-following state.",
+      "bank": "88"
+    },
+    {
+      "at": "88E37F",
+      "width": 2,
+      "target": "88E39F",
+      "use": "88E366",
+      "meaning": "Follow the player and process the timer.",
+      "bank": "88"
+    },
+    {
+      "at": "88E376",
+      "width": 3,
+      "target": "828398",
+      "use": "88E375",
+      "meaning": "Release the small effect."
+    },
+    {
+      "at": "88E37A",
+      "width": 3,
+      "target": "8280B4",
+      "use": "88E379",
+      "meaning": "Presentation for the retained effect."
+    },
+    {
+      "at": "88DEB3",
+      "width": 2,
+      "target": "88DEBB",
+      "use": "88DEAF",
+      "meaning": "Prepare the shot.",
+      "bank": "88"
+    },
+    {
+      "at": "88DEB5",
+      "width": 2,
+      "target": "88DEF3",
+      "use": "88DEAF",
+      "meaning": "Delay the request.",
+      "bank": "88"
+    },
+    {
+      "at": "88DEB7",
+      "width": 2,
+      "target": "88DF01",
+      "use": "88DEAF",
+      "meaning": "Check the marker and attempt allocation.",
+      "bank": "88"
+    },
+    {
+      "at": "88DEB9",
+      "width": 2,
+      "target": "88DF67",
+      "use": "88DEAF",
+      "meaning": "Return to the next action on sequence completion.",
+      "bank": "88"
+    },
+    {
+      "at": "88DEC6",
+      "width": 3,
+      "target": "84A07C",
+      "use": "88DEC5",
+      "meaning": "Quantize the player direction at the beginning of the action."
+    },
+    {
+      "at": "88DF0A",
+      "width": 3,
+      "target": "828358",
+      "use": "88DF09",
+      "meaning": "Request a hostile projectile record."
+    },
+    {
+      "at": "88E3D1",
+      "width": 3,
+      "target": "849FFE",
+      "use": "88E3D0",
+      "meaning": "Reset the player when the effect countdown is negative and the gate permits it."
+    },
+    {
+      "at": "80F9C5",
+      "width": 2,
+      "target": "80FBD4",
+      "use": "80D55A",
+      "meaning": "Type 3 ID $69 selects the body directory word at offset $D2.",
+      "bank": "80"
+    },
+    {
+      "at": "80FBD5",
+      "width": 3,
+      "target": "88DAD3",
+      "use": "80FBD4",
+      "meaning": "Firing actor long call."
+    },
+    {
+      "at": "88DADC",
+      "width": 2,
+      "target": "88DC8E",
+      "use": "88DAD5",
+      "meaning": "Primary state 4 of the firing actor.",
+      "bank": "88"
+    },
+    {
+      "at": "88DD09",
+      "width": 2,
+      "target": "88DEAD",
+      "use": "88DC90",
+      "meaning": "Action 2 aims and fires the shot.",
+      "bank": "88"
+    },
+    {
+      "at": "88DD0B",
+      "width": 2,
+      "target": "88E058",
+      "use": "88DC90",
+      "meaning": "Action 4 is selected after firing.",
+      "bank": "88"
+    },
+    {
+      "at": "83E808",
+      "width": 3,
+      "target": "88D808",
+      "use": "83E807",
+      "meaning": "Actor $67 requests actor $69."
+    },
+    {
+      "at": "88D809",
+      "width": 3,
+      "target": "828321",
+      "use": "88D808",
+      "meaning": "Type 3 actor allocator."
+    },
+    {
+      "at": "80F9C1",
+      "width": 2,
+      "target": "80FBCA",
+      "use": "80D55A",
+      "meaning": "Placed type 3 $67.",
+      "bank": "80"
+    },
+    {
+      "at": "80FBCB",
+      "width": 3,
+      "target": "83E7E1",
+      "use": "80FBCA",
+      "meaning": "Long call for actor $67."
+    },
+    {
+      "at": "83E7E6",
+      "width": 2,
+      "target": "83E7EC",
+      "use": "83E7E3",
+      "meaning": "Encounter check.",
+      "bank": "83"
+    },
+    {
+      "at": "88D66E",
+      "width": 3,
+      "target": "88D808",
+      "use": "88D66D",
+      "meaning": "Second call site for $69 creation."
+    },
+    {
+      "at": "88D542",
+      "width": 2,
+      "target": "88D661",
+      "use": "88D533",
+      "meaning": "Phase $0C request.",
+      "bank": "88"
+    },
+    {
+      "at": "88E08C",
+      "width": 3,
+      "target": "849086",
+      "use": "88E08B",
+      "meaning": "Update the shared random state."
+    }
+  ],
+  "gaps": [
+    "The projectile pool has no directly placed family. The listing follows a producer and the host dispatch. It does not establish an observed player contact, effect lifetime in real time or full encounter timing.",
+    "An uninterrupted countdown is a local timing example. The health and $0C16 checks can end the effect earlier. A nonzero $0C32 suppresses the timeout reset. The controller reads the full $0BE3 byte, so the extra subtraction is not restricted to one button.",
+    "The producer writes only integer positions, the two speed words and selected parameters. It does not explicitly clear the projectile fractions or every status field. An allocator success only guarantees the first word was zero.",
+    "Creation and release are verified local branches. The actor introduction, competing actions and precise availability of free slots in a live encounter were not replayed. The same actor setup is also requested at $88:D66D."
+  ]
+}

@@ -1,0 +1,564 @@
+{
+  "id": "x1-actor-40",
+  "game": "X1",
+  "title": "Coil contact and forced player ascent",
+  "summary": "Static X1 USA 1.0, SHA-1 449A00631208FBCC8D58209E66D0D488674B7FB1. XSharp names this type 3 controller Coil through the X1-specific AddObjectEvent case $40. The native controller keeps a private vertical position and writes only the player's integer Y. Contact seeds that position from the coil, seven pixels above its origin. The next phase visit always takes one step. Each accepted step reduces upward speed by 1/4 pixel per update before subtracting it from the private position. With no interruption, step n gives an upward displacement of 8n - n(n+1)/8 pixels from the seed. Steps 31 and 32 are 124 pixels above it. The return overlap test first becomes eligible on step 34 because it reads velocity before the decrement. Any nonzero current or saved player contact byte can end the sequence after the mandatory step. The handler creates no child and writes neither player X nor player velocity. The only six placements across the 13 default stage streams occur in stage $09. All tuples below use decimal stage, index, ID, subtype, X and Y. (9,56,64,0,3368,1450) at $85:9E98, (9,59,64,0,3468,1386) at $85:9EB0, (9,60,64,0,3511,1386) at $85:9EB8, (9,62,64,0,3573,1418) at $85:9EC7, (9,65,64,0,3655,1450) at $85:9EDE and (9,68,64,0,3792,1450) at $85:9EF5. All six match the current stage package.",
+  "sources": [
+    "EnemyExtractor/RomImage.cs",
+    "XSharp.LevelSandbox/Assets/Levels/X1/09.xlevel",
+    "ROMExporter/MegaEDX/MMXCoreLoader.cs",
+    "XSharp/Engine/IO/LevelEntityLoader.cs",
+    "XSharp/Engine/BaseEngine.cs",
+    "XSharp/Engine/Entities/Objects/Coil.cs",
+    "docs/parity/native-code/x1/x1-wall-contact.md",
+    "docs/parity/native-code/x1/x1-service-849b03.md"
+  ],
+  "blocks": [
+    {
+      "at": "80DB96",
+      "m": 8,
+      "x": 8,
+      "role": "Resolve the stage event stream from the current stage byte.",
+      "notes": {
+        "80DB99": "Use a two-byte index into the table under DB = $85.",
+        "80DB9D": "Stage $09 reads $9CE8 at $85:82D4, the source stream for the six records.",
+        "80DBA0": "Store this bank-relative source cursor before the column builder."
+      },
+      "count": 6
+    },
+    {
+      "at": "80D556",
+      "m": 8,
+      "x": 8,
+      "role": "Resolve the type 3 dispatch word using the actor ID.",
+      "notes": {
+        "80D556": "Read the byte at actor +$0A with D pointing into the enemy pool.",
+        "80D558": "ID $40 becomes byte offset $80.",
+        "80D55A": "Use program bank $80 at $F8F3 + $80 to reach $FB07."
+      },
+      "count": 4
+    },
+    {
+      "at": "80FB07",
+      "m": 8,
+      "x": 8,
+      "role": "Coil bridge.",
+      "notes": {
+        "80FB07": "Enter the controller in bank $87 with byte A and byte indexes.",
+        "80FB0B": "Return to the enemy iterator. No operand depends on whether retirement widened X."
+      },
+      "count": 2
+    },
+    {
+      "at": "87B443",
+      "m": 8,
+      "x": 8,
+      "role": "Run one state, then shared hit, presentation and retirement services.",
+      "notes": {
+        "87B443": "Read phase as an even byte offset.",
+        "87B445": "Use the program-bank table at $87:B45B. A descending miss can return with X = 16.",
+        "87B448": "The shared weapon scan widens X on entry. Its result is not branched on here.",
+        "87B44C": "Submit the stationary actor through the standard visibility service.",
+        "87B450": "Test the actor origin against the larger camera rectangle, relative X in [-64,320) and Y in [-64,288).",
+        "87B454": "Carry clear retains the actor.",
+        "87B456": "Rearm the linked event if present and release the slot, even if a Y write occurred earlier in this dispatch.",
+        "87B45A": "Return to the bridge."
+      },
+      "count": 8
+    },
+    {
+      "at": "87B461",
+      "m": 8,
+      "x": 8,
+      "role": "Initialize the fixed contact area and idle state.",
+      "notes": {
+        "87B461": "Common setup selects phase 2 and clears the velocity and acceleration words.",
+        "87B467": "Set the health byte to one.",
+        "87B469": "Clear the common +$28 setting.",
+        "87B46B": "Clear the first-step latch.",
+        "87B46F": "Select presentation group 4.",
+        "87B473": "Load a little-endian contact-record pointer in word mode.",
+        "87B476": "Install $86:D1CB, centered with half-extents 7 by 7.",
+        "87B47C": "Start script zero. The first contact test waits for the next dispatch."
+      },
+      "count": 14
+    },
+    {
+      "at": "87B481",
+      "m": 8,
+      "x": 8,
+      "role": "Test the player in idle and prepare a launch on contact.",
+      "notes": {
+        "87B483": "Only exact flag byte $81 restarts script zero.",
+        "87B485": "Other values skip the restart without skipping contact.",
+        "87B489": "Select script zero.",
+        "87B48D": "Use 16-bit X for the target address.",
+        "87B48F": "Target the player record at $0BA8.",
+        "87B492": "The common box test returns overlap in carry, including equality at the summed half-extents. Missing contact pointers clear carry.",
+        "87B496": "A miss goes directly to index restoration and script advance.",
+        "87B49A": "On overlap select script 1. The helper saves and restores processor status.",
+        "87B4A0": "Issue the contact command once on admission. The service restores the incoming index width.",
+        "87B4A6": "Set phase 4.",
+        "87B4A8": "Copy 4 to the latch. The next dispatch clears it in one operation.",
+        "87B4AF": "Subtract seven from the actor's integer Y.",
+        "87B4B2": "Seed the high 16 bits of the private position, without changing the actor's own Y.",
+        "87B4B7": "Set the initial upward speed to $0800, or 8 pixels per update.",
+        "87B4BD": "Copy the actor's own fractional Y byte into the low position byte.",
+        "87B4C1": "Set the decrement to $40 subpixels, one quarter pixel.",
+        "87B4C3": "Normalize to byte indexes on hit or miss.",
+        "87B4C5": "Advance the script. No player position is written on the admission update."
+      },
+      "count": 31
+    },
+    {
+      "at": "87B4CA",
+      "m": 8,
+      "x": 8,
+      "role": "Perform the first launch step without checking player contacts.",
+      "notes": {
+        "87B4CE": "As in idle, restart the script only for $81.",
+        "87B4D2": "Install script zero without changing the launch phase.",
+        "87B4D8": "A zero latch enables the normal exit checks.",
+        "87B4DA": "Consume any nonzero latch immediately.",
+        "87B4DC": "The first step bypasses the overlap and both contact-byte gates."
+      },
+      "count": 9
+    },
+    {
+      "at": "87B4DF",
+      "m": 8,
+      "x": 8,
+      "role": "Retest player overlap only when the previous speed is negative.",
+      "notes": {
+        "87B4E1": "Read the full signed 8.8 speed before deceleration.",
+        "87B4E3": "Nonnegative speeds, including zero, skip the overlap test.",
+        "87B4E5": "Widen indexes again on descent.",
+        "87B4E9": "Compare with the same player record.",
+        "87B4EC": "Test player contact against the fixed coil origin, independent of the private launch Y.",
+        "87B4F0": "A descending overlap returns to idle before any new Y write."
+      },
+      "count": 8
+    },
+    {
+      "at": "87B4F2",
+      "m": 16,
+      "x": 8,
+      "role": "Check the current contact byte.",
+      "notes": {
+        "87B4F2": "A nonnegative speed arrives with word A and byte X. A descending miss arrives with byte A and word X. Only byte A is needed below.",
+        "87B4F4": "Read the player's live contact byte at +$2B.",
+        "87B4F7": "Only zero permits the second check. The entire byte participates.",
+        "87B4F9": "Any nonzero value returns to idle."
+      },
+      "count": 4
+    },
+    {
+      "at": "87B4FC",
+      "m": 8,
+      "x": 8,
+      "role": "Check the saved contact mask and end the launch when blocked.",
+      "notes": {
+        "87B4FC": "Read the +$5E snapshot of player +$2B OR +$2C.",
+        "87B4FF": "Zero permits integration. X can still be 16 bits on a descending miss.",
+        "87B501": "Normalize indexes for every cancellation path.",
+        "87B505": "Set phase 2 immediately. There is no cooldown assignment here.",
+        "87B507": "Skip both the velocity update and the player position write."
+      },
+      "count": 6
+    },
+    {
+      "at": "87B50A",
+      "m": 8,
+      "x": 8,
+      "role": "Integrate the private position with a signed speed, then overwrite only integer player Y.",
+      "notes": {
+        "87B50A": "Widen A. The first-step and rising paths use byte X. An accepted descending path can retain word X, unused by these operands.",
+        "87B50F": "Mask the decrement to its unsigned low byte.",
+        "87B512": "Form decrement minus previous velocity in a word.",
+        "87B517": "Complement followed by increment reverses that subtraction.",
+        "87B518": "Store v = v - $0040 before motion. The first applied speed is $07C0.",
+        "87B51D": "Subtract the new velocity from the low 16 bits of the private 24-bit coordinate.",
+        "87B51F": "Store the fractional and low integer bytes while preserving borrow.",
+        "87B523": "Set the high extension byte to zero without disturbing carry.",
+        "87B526": "Check bit 7 of the velocity high byte. BIT also preserves carry.",
+        "87B528": "A nonnegative velocity uses the zero high extension.",
+        "87B52A": "A negative velocity uses $FF.",
+        "87B52F": "Subtract the extension and borrow from the high coordinate byte.",
+        "87B532": "Complete the 24-bit position update.",
+        "87B536": "Read the upper two bytes, dropping the fraction.",
+        "87B538": "Overwrite the player Y word at +8. The player's own fractional byte at +7 is untouched.",
+        "87B53D": "Advance the script on both continuing and cancelled updates. The helper preserves register widths."
+      },
+      "count": 26
+    },
+    {
+      "at": "81813C",
+      "m": 8,
+      "x": 8,
+      "role": "Identify the source of the saved player contact mask.",
+      "notes": {
+        "818140": "Store the combined mask at $0C06.",
+        "81813C": "D = $0BA8 in the player update. Begin with the contact byte also checked directly by Coil.",
+        "81813E": "Include the second contact byte."
+      },
+      "count": 3
+    },
+    {
+      "at": "81A02D",
+      "m": 8,
+      "x": 8,
+      "role": "Disambiguate a separate ID $40 write in the effect pool.",
+      "notes": {
+        "81A02D": "Select 16-bit indexes for this producer.",
+        "81A032": "The allocator scans $1928..$1CE8 in steps of $20. These records do not use the enemy table at $80:F8F3.",
+        "81A036": "Skip the writes on exhaustion.",
+        "81A038": "Activate the selected effect slot.",
+        "81A03D": "Write the same numeric ID $40 into this other pool.",
+        "81A041": "Use the loop counter as its parameter."
+      },
+      "count": 9
+    }
+  ],
+  "fields": [
+    {
+      "base": "Coil direct page, $0E68 + $40*n for n = 0..14",
+      "offset": "+$01",
+      "size": 1,
+      "meaning": "Even byte offset into the three program-bank words at $87:B45B. Initialization selects 2 through the common helper. Contact sets 4 and cancellation restores 2.",
+      "refs": [
+        "87B443",
+        "87B445",
+        "87B461",
+        "87B4A6",
+        "87B505"
+      ]
+    },
+    {
+      "base": "Coil direct page, $0E68 + $40*n for n = 0..14",
+      "offset": "+$07",
+      "size": 1,
+      "meaning": "Fractional Y byte of the fixed actor. Copied once per launch into the private position.",
+      "refs": [
+        "87B4BB",
+        "87B4BD"
+      ]
+    },
+    {
+      "base": "Coil direct page, $0E68 + $40*n for n = 0..14",
+      "offset": "+$08",
+      "size": 2,
+      "meaning": "Actor integer Y in pixels. The launch seed is this word minus seven, not the player's starting Y.",
+      "refs": [
+        "87B4AC",
+        "87B4AF",
+        "87B4B2"
+      ]
+    },
+    {
+      "base": "Coil direct page, $0E68 + $40*n for n = 0..14",
+      "offset": "+$0A",
+      "size": 1,
+      "meaning": "Type 3 ID $40 selects the dispatch word at $80:F973.",
+      "refs": [
+        "80D556",
+        "80D558",
+        "80D55A"
+      ]
+    },
+    {
+      "base": "Coil direct page, $0E68 + $40*n for n = 0..14",
+      "offset": "+$0F",
+      "size": 1,
+      "meaning": "Script flags. Idle and launch both compare the whole byte to $81 before reinstalling script zero.",
+      "refs": [
+        "87B481",
+        "87B483",
+        "87B4CA",
+        "87B4CC"
+      ]
+    },
+    {
+      "base": "Coil direct page, $0E68 + $40*n for n = 0..14",
+      "offset": "+$1C",
+      "size": 2,
+      "meaning": "Signed upward-positive speed in units of 1/256 pixel per update. Begins at $0800. The descent check is made before the current subtraction.",
+      "refs": [
+        "87B4B7",
+        "87B4E1",
+        "87B512",
+        "87B518",
+        "87B51D"
+      ]
+    },
+    {
+      "base": "Coil direct page, $0E68 + $40*n for n = 0..14",
+      "offset": "+$1E",
+      "size": 1,
+      "meaning": "Unsigned deceleration in subpixels per update squared. Only the low byte $40 is taken from the word load.",
+      "refs": [
+        "87B4C1",
+        "87B50D",
+        "87B50F"
+      ]
+    },
+    {
+      "base": "Coil direct page, $0E68 + $40*n for n = 0..14",
+      "offset": "+$20",
+      "size": 2,
+      "meaning": "Address of the contact record in bank $86. Zero center offsets and half-extents 7,7 describe the fixed actor's contact area.",
+      "refs": [
+        "87B473",
+        "87B476",
+        "87B492",
+        "87B4EC"
+      ]
+    },
+    {
+      "base": "Coil direct page, $0E68 + $40*n for n = 0..14",
+      "offset": "+$27",
+      "size": 1,
+      "meaning": "Initialized to one before the common hit scan. This routine does not branch on the scan's return value.",
+      "refs": [
+        "87B467",
+        "87B448"
+      ]
+    },
+    {
+      "base": "Coil direct page, $0E68 + $40*n for n = 0..14",
+      "offset": "+$33",
+      "size": 3,
+      "meaning": "Private Y in 16.8 fixed point, low byte fractional and +$34..+$35 the integer coordinate. The high byte propagates borrow and velocity sign.",
+      "refs": [
+        "87B4B2",
+        "87B4BD",
+        "87B51B",
+        "87B51F",
+        "87B52D",
+        "87B532",
+        "87B536"
+      ]
+    },
+    {
+      "base": "Coil direct page, $0E68 + $40*n for n = 0..14",
+      "offset": "+$36",
+      "size": 1,
+      "meaning": "One-use latch set to 4 with the active phase. It is cleared immediately on the first phase-4 update and does not count down.",
+      "refs": [
+        "87B46B",
+        "87B4A8",
+        "87B4D6",
+        "87B4DA"
+      ]
+    },
+    {
+      "base": "Player at $0BA8",
+      "offset": "+$08",
+      "size": 2,
+      "meaning": "Integer player Y at $0BB0. Updated on accepted steps, without modifying horizontal position, player fraction or stored velocity here.",
+      "refs": [
+        "87B538"
+      ]
+    },
+    {
+      "base": "Player at $0BA8",
+      "offset": "+$2B",
+      "size": 1,
+      "meaning": "Current player contact byte at $0BD3. Every bit can cancel the launch after the first step.",
+      "refs": [
+        "81813C",
+        "87B4F4",
+        "87B4F7"
+      ]
+    },
+    {
+      "base": "Player at $0BA8",
+      "offset": "+$2C",
+      "size": 1,
+      "meaning": "Second contact byte included when constructing the saved mask.",
+      "refs": [
+        "81813E"
+      ]
+    },
+    {
+      "base": "Player at $0BA8",
+      "offset": "+$5E",
+      "size": 1,
+      "meaning": "Saved OR of +$2B and +$2C at $0C06. This is tested separately if the direct contact byte is zero.",
+      "refs": [
+        "818140",
+        "87B4FC",
+        "87B4FF"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$0000",
+      "size": 1,
+      "meaning": "Temporary zero or $FF sign extension for the high-byte subtract. Carry from the low word is retained.",
+      "refs": [
+        "87B523",
+        "87B52A",
+        "87B52F"
+      ]
+    }
+  ],
+  "pointers": [
+    {
+      "at": "8582D4",
+      "width": 2,
+      "bank": "85",
+      "target": "859CE8",
+      "use": "80DB9D",
+      "meaning": "Stage $09 event stream pointer, word at $82C2 + 2*9 in data bank $85."
+    },
+    {
+      "at": "80F973",
+      "width": 2,
+      "bank": "80",
+      "target": "80FB07",
+      "use": "80D55A",
+      "meaning": "Type 3 ID $40 word in the bank-$80 table at $F8F3."
+    },
+    {
+      "at": "80FB08",
+      "width": 3,
+      "bank": "87",
+      "target": "87B443",
+      "use": "80FB07",
+      "meaning": "Long-call operand of the verified JSL and RTS bridge."
+    },
+    {
+      "at": "87B45B",
+      "width": 2,
+      "bank": "87",
+      "target": "87B461",
+      "use": "87B445",
+      "meaning": "Phase 0 initializes the stationary actor."
+    },
+    {
+      "at": "87B45D",
+      "width": 2,
+      "bank": "87",
+      "target": "87B481",
+      "use": "87B445",
+      "meaning": "Phase 2 tests the player and seeds the private position."
+    },
+    {
+      "at": "87B45F",
+      "width": 2,
+      "bank": "87",
+      "target": "87B4CA",
+      "use": "87B445",
+      "meaning": "Phase 4 can end the launch or integrate one step."
+    },
+    {
+      "at": "87B449",
+      "width": 3,
+      "bank": "84",
+      "target": "849B43",
+      "use": "87B448",
+      "meaning": "Common player-weapon scan."
+    },
+    {
+      "at": "87B44D",
+      "width": 3,
+      "bank": "82",
+      "target": "8280B4",
+      "use": "87B44C",
+      "meaning": "Standard presentation gate."
+    },
+    {
+      "at": "87B451",
+      "width": 3,
+      "bank": "82",
+      "target": "82806E",
+      "use": "87B450",
+      "meaning": "Return carry set outside the larger camera rectangle."
+    },
+    {
+      "at": "87B457",
+      "width": 3,
+      "bank": "82",
+      "target": "828387",
+      "use": "87B456",
+      "meaning": "Release and rearm a nonzero slot +$0C event address."
+    },
+    {
+      "at": "87B462",
+      "width": 3,
+      "bank": "82",
+      "target": "82827D",
+      "use": "87B461",
+      "meaning": "Common enemy initialization, returning byte A."
+    },
+    {
+      "at": "87B474",
+      "width": 2,
+      "bank": "86",
+      "target": "86D1CB",
+      "use": "87B473",
+      "meaning": "Immediate contact word stored at actor +$20. Contact fields are read in data bank $86."
+    },
+    {
+      "at": "87B493",
+      "width": 3,
+      "bank": "84",
+      "target": "849C0E",
+      "use": "87B492",
+      "meaning": "Idle contact test against X = $0BA8."
+    },
+    {
+      "at": "87B4ED",
+      "width": 3,
+      "bank": "84",
+      "target": "849C0E",
+      "use": "87B4EC",
+      "meaning": "Descending recontact test with the same target."
+    },
+    {
+      "at": "87B4DD",
+      "width": 2,
+      "bank": "87",
+      "target": "87B50A",
+      "use": "87B4DC",
+      "meaning": "Initial update transfers directly to vertical integration."
+    },
+    {
+      "at": "87B4FA",
+      "width": 2,
+      "bank": "87",
+      "target": "87B501",
+      "use": "87B4F9",
+      "meaning": "Cancel when current player contact is nonzero."
+    },
+    {
+      "at": "87B508",
+      "width": 2,
+      "bank": "87",
+      "target": "87B53D",
+      "use": "87B507",
+      "meaning": "Cancellation still advances the current script."
+    },
+    {
+      "at": "87B53E",
+      "width": 3,
+      "bank": "84",
+      "target": "848EEA",
+      "use": "87B53D",
+      "meaning": "Shared state advance with status restoration."
+    },
+    {
+      "at": "81A033",
+      "width": 3,
+      "bank": "82",
+      "target": "8282D3",
+      "use": "81A032",
+      "meaning": "Separate effect-pool allocator, included to distinguish the numeric ID."
+    }
+  ],
+  "gaps": [
+    "The stage package stores all six rows as original_object with decimal ID 64. With enemies enabled and no earlier content registration handling this ID, BaseEngine.AddObjectEvent selects AddCoil. That method places the entity at the supplied origin. Coil.cs defines an empty Sprite subclass with no matching phase logic or player-Y writes. The fallback mapping alone does not establish runtime activation.",
+    "The arithmetic is conditional on consecutive accepted integrations. Collision timing, competing player-position writes, offscreen exits and actual traversal were not tested. The native branch has no fixed flight timer. A nonnegative speed skips recontact but does not bypass the contact bytes after the first step.",
+    "The controller does not read a subtype or child link in its three states. Another ID $40 assignment at $81:A03B follows the separate $82:82D3 allocator for the $1928 pool, so that assignment is not evidence of a dynamically spawned Coil."
+  ]
+}

@@ -1,0 +1,1234 @@
+{
+  "id": "x3-actor-39",
+  "game": "X3",
+  "title": "Vile escape floor release chain and fall speed",
+  "summary": "X3 USA SHA-1 B226F7EC59283B05C1E276E2F433893F45027CAC. Type 3 ID $39 enters $3C:B1B6 through $80:FC24. Stage $09 has three root records at source indices 66, 67 and 69 with parameters 0, 1 and 2, X positions 3976, 4200 and 4504, and Y 424. The root moves to Y 423. Horizontal admission leads to a one-call delay. Each release patches its own map first, decrements the remaining count and optionally creates the next falling floor in a free enemy slot. No parent link is installed. The three chains cover 8, 10 and 8 columns. The final two selector sequences overlap by two bytes at $06:C60E. On an unobstructed fall from rest the first integration descends 64 subpixels, then a sign test immediately stores a downward speed of 1024 subpixels per call and clears acceleration. This differs from the gradual acceleration implemented in VileFloor.OnThink. These are static control-flow and data results, not a frame comparison.",
+  "sources": [
+    "docs/levels/native-stage-variants.md",
+    "EnemyExtractor/RomImage.cs",
+    "XSharp/Engine/BaseEngine.cs",
+    "XSharp/Engine/Entities/Objects/VileFloor.cs",
+    "XSharp.Tests/X3LiftImportTests.cs",
+    "tests/XSharp.LevelSmoke/VileEscapeSmoke.cs"
+  ],
+  "blocks": [
+    {
+      "at": "80DCC0",
+      "count": 16,
+      "m": 8,
+      "x": 8,
+      "role": "Ordinary type 3 scan in ascending slot order.",
+      "notes": {
+        "80DCC2": "Begin at $0D18.",
+        "80DCC6": "Force byte accumulator and indices before each test.",
+        "80DCCA": "Skip a zero activity byte.",
+        "80DCCC": "Snapshot and dispatch the occupied record.",
+        "80DCD2": "A nonzero global flag switches to the alternate iteration path.",
+        "80DCD7": "Advance by $40 bytes.",
+        "80DCDD": "Below $10D8, continue to the next slot. A child in a higher slot can participate in the same ordinary pass."
+      }
+    },
+    {
+      "at": "80DD10",
+      "count": 12,
+      "m": 8,
+      "x": 8,
+      "role": "Snapshot position and index the type 3 directory.",
+      "notes": {
+        "80DD14": "Save integer X at +22.",
+        "80DD18": "Save integer Y at +24 for movement and rider transfer.",
+        "80DD1E": "Clear the submission high bit.",
+        "80DD22": "Double the byte ID. $39 yields $72.",
+        "80DD24": "The program-bank word at $80:FA2F plus $72 gives the veneer at $80:FC24."
+      }
+    },
+    {
+      "at": "80FC24",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Type 3 floor veneer.",
+      "notes": {
+        "80FC24": "Long call into bank $3C. The bank-zero mirror in older documentation resolves the same physical bytes.",
+        "80FC28": "Return to the slot pass."
+      }
+    },
+    {
+      "at": "3CB1B6",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Mode dispatch for one block.",
+      "notes": {
+        "3CB1B6": "Use the even mode byte directly as X.",
+        "3CB1B8": "Six program-bank words precede initialization. No local bounds test.",
+        "3CB1BB": "Return after the selected short routine."
+      }
+    },
+    {
+      "at": "3CB1C8",
+      "count": 22,
+      "m": 8,
+      "x": 8,
+      "role": "Initialize a placed root. Children skip this routine.",
+      "notes": {
+        "3CB1C8": "The common initializer uses five times (ID minus one). Row $06:E3A6 is selected here. It clears both velocities and accelerations and returns M8 X8.",
+        "3CB1CE": "Switch to mode two.",
+        "3CB1D1": "Shifting two gives one for the common timer or scan guard.",
+        "3CB1D3": "Begin at the proximity check.",
+        "3CB1D7": "Set submission selector $0C. The corresponding $02:D66C table entry is an RTL at $02:D68E.",
+        "3CB1D9": "Index directly by section byte.",
+        "3CB1DB": "Read the section length from DB:$C5F2 plus index.",
+        "3CB1DE": "Initialize the remaining column count, including this root.",
+        "3CB1E5": "Subtract one from the integer Y word, retaining the fraction.",
+        "3CB1EA": "Install $C5E8 in the collision pointer.",
+        "3CB1F0": "Load selector zero.",
+        "3CB1F4": "Refresh the palette mirror once. No proximity check on this call."
+      }
+    },
+    {
+      "at": "3CB1F8",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Mode six recovery.",
+      "notes": {
+        "3CB1FA": "Restore mode two.",
+        "3CB1FC": "Join the ordinary body immediately."
+      }
+    },
+    {
+      "at": "3CB20B",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Mode eight recovery.",
+      "notes": {
+        "3CB20D": "Restore mode two.",
+        "3CB20F": "Join the ordinary body immediately."
+      }
+    },
+    {
+      "at": "3CB211",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Mode ten shared processing.",
+      "notes": {
+        "3CB211": "Delegate to the common stun helper. No ordinary phase dispatch on this route."
+      }
+    },
+    {
+      "at": "3CB216",
+      "count": 5,
+      "m": 8,
+      "x": 8,
+      "role": "Present before updating the current phase.",
+      "notes": {
+        "3CB216": "Submit the old position. There is no lifetime test or conditional exit here.",
+        "3CB21A": "Repeat the mirror refresh and restore M8 X8.",
+        "3CB21D": "Use the phase byte without doubling.",
+        "3CB21F": "Three words map zero, two and four to waiting, delayed release and falling."
+      }
+    },
+    {
+      "at": "3CB229",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Impact exit on the next mode dispatch.",
+      "notes": {
+        "3CB229": "Request the common impact effect. Allocation success is not required.",
+        "3CB22D": "Jump into the shared word-clear entry, skipping the optional source byte release in $02:D917."
+      }
+    },
+    {
+      "at": "3CB232",
+      "count": 5,
+      "m": 8,
+      "x": 8,
+      "role": "Check only horizontal player distance.",
+      "notes": {
+        "3CB234": "Use radii 5, 10 or 14 for the three section parameters.",
+        "3CB237": "The helper receives the radius in Y8 and returns carry clear inside the interval.",
+        "3CB23B": "In range, arm a one-call delay. A miss simply returns."
+      }
+    },
+    {
+      "at": "3CB23E",
+      "count": 7,
+      "m": 8,
+      "x": 8,
+      "role": "Arm a root without patching yet.",
+      "notes": {
+        "3CB240": "Select the delay routine.",
+        "3CB244": "The next decrement reaches zero.",
+        "3CB248": "Change the root's submission selector to four."
+      }
+    },
+    {
+      "at": "3CB24B",
+      "count": 11,
+      "m": 8,
+      "x": 8,
+      "role": "Patch one column and optionally continue the chain.",
+      "notes": {
+        "3CB24D": "Wait until the pre-decremented byte reaches zero.",
+        "3CB24F": "Patch the current cell before changing the remaining count.",
+        "3CB252": "Consume this column.",
+        "3CB254": "Zero terminates the chain normally.",
+        "3CB256": "Attempt one child. Failure does not undo the patch or cause a retry.",
+        "3CB25B": "Set vertical acceleration to $40.",
+        "3CB25F": "Select falling for the next call. This update does not integrate velocity."
+      }
+    },
+    {
+      "at": "3CB262",
+      "count": 15,
+      "m": 8,
+      "x": 8,
+      "role": "Falling update orders support, integration, rider transfer and terrain tests.",
+      "notes": {
+        "3CB264": "Seed contact flags with only bit seven.",
+        "3CB266": "Resolve player contact at the current origin.",
+        "3CB26A": "Subtract signed acceleration from stored speed, then subtract speed from Y. The movement helper restores caller widths.",
+        "3CB272": "Skip rider displacement unless bit zero is set.",
+        "3CB274": "Apply integer movement to the rider before checking the terrain.",
+        "3CB278": "Use the shared terrain resolver with this block's collision pointer.",
+        "3CB280": "If bit two remains clear, run the post-move speed test.",
+        "3CB284": "On floor contact request mode four. Teardown is deferred."
+      }
+    },
+    {
+      "at": "3CB287",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "No floor contact.",
+      "notes": {
+        "3CB287": "Revisit vertical speed after this update's displacement."
+      }
+    },
+    {
+      "at": "3CB28B",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Try to allocate a neighboring column.",
+      "notes": {
+        "3CB28B": "Widen indices.",
+        "3CB28D": "The first-free search returns M8 X16. Z set indicates a free record."
+      }
+    },
+    {
+      "at": "3CB291",
+      "count": 41,
+      "m": 8,
+      "x": 16,
+      "role": "Construct another ID $39 directly in delayed release.",
+      "notes": {
+        "3CB291": "A failed search jumps to the byte-width return.",
+        "3CB293": "Increment the zero activity byte of the new record.",
+        "3CB298": "Use the same object ID.",
+        "3CB29D": "Copy the resource byte.",
+        "3CB2A2": "Copy the assembly byte.",
+        "3CB2A7": "Copy the working flags.",
+        "3CB2AC": "Set mode two.",
+        "3CB2AF": "Set phase two. The child bypasses root initialization and the player range test.",
+        "3CB2B4": "Keep the section parameter.",
+        "3CB2B9": "Inherit the already reduced column count.",
+        "3CB2BE": "Store eight delay calls regardless of address order.",
+        "3CB2C3": "Seed vertical acceleration. This is only a byte store.",
+        "3CB2CE": "Add 16 pixels to integer X. The fraction in the reused slot is untouched.",
+        "3CB2D3": "Copy only the integer Y word, avoiding a second one-pixel shift.",
+        "3CB2D8": "Copy the collision pointer.",
+        "3CB2DB": "Clear both velocity words. This initializer does not write +12 or +1F.",
+        "3CB2E3": "Use the new slot as direct page temporarily.",
+        "3CB2E8": "Install selector zero on the child.",
+        "3CB2EC": "Restore the original direct page.",
+        "3CB2ED": "Return M8 X8 on success or failure."
+      }
+    },
+    {
+      "at": "3CB2F0",
+      "count": 26,
+      "m": 8,
+      "x": 8,
+      "role": "Resolve the section and released-column patch selector.",
+      "notes": {
+        "3CB2F4": "Pass the block's integer X through absolute scratch $002C.",
+        "3CB2F9": "Pass integer Y through $002E. These are not the local +2C contact flags.",
+        "3CB300": "Read the original width by section.",
+        "3CB304": "Subtract the count before its decrement. The first column index is zero.",
+        "3CB308": "Discard the hidden accumulator high byte.",
+        "3CB30B": "Save the zero-based column index.",
+        "3CB310": "Isolate the section byte from the adjacent field.",
+        "3CB313": "Double the section for a two-byte pointer table.",
+        "3CB315": "Read a little-endian sequence address in DB $06.",
+        "3CB319": "Add the unscaled column index.",
+        "3CB31D": "Read a word at the indexed address.",
+        "3CB320": "Only the low byte selects the patch. The last entry does not consume the neighboring byte as a second selector.",
+        "3CB325": "Pass the byte selector to the stage-specific map service."
+      }
+    },
+    {
+      "at": "3CB32A",
+      "count": 10,
+      "m": 8,
+      "x": 8,
+      "role": "The speed branch tests the subtraction sign, not a gradual cap.",
+      "notes": {
+        "3CB32E": "Compute N from the 16-bit difference between stored velocity and $FC00.",
+        "3CB331": "BMI skips both stores when the wrapped difference has bit 15 set. For $FFC0 the difference is $03C0, so execution falls through.",
+        "3CB336": "Store $FC00, signed minus 1024. The position helper subtracts this on the next movement.",
+        "3CB33A": "Clear vertical acceleration. At $FC00 equality also falls through.",
+        "3CB33C": "Restore byte A on both paths."
+      }
+    },
+    {
+      "at": "3CB33F",
+      "count": 11,
+      "m": 8,
+      "x": 8,
+      "role": "Refresh the working palette mirror.",
+      "notes": {
+        "3CB33F": "Use word-width source, destination and move count.",
+        "3CB341": "Preserve the incoming data bank.",
+        "3CB34B": "Copy 32 bytes in bank zero, $0320 through $033F to $04C0 through $04DF. MVN uses count minus one.",
+        "3CB34E": "Restore DB after the move.",
+        "3CB34F": "Force M8 X8.",
+        "3CB353": "Write one to the update byte."
+      }
+    },
+    {
+      "at": "02DA99",
+      "count": 15,
+      "m": 8,
+      "x": 8,
+      "role": "Half-open horizontal trigger in actor coordinates.",
+      "notes": {
+        "02DA9D": "Keep the low byte of Y as the radius.",
+        "02DAA0": "Save radius r.",
+        "02DAA4": "Save 2r for the unsigned comparison.",
+        "02DAA7": "Read player integer X. No vertical coordinate is loaded.",
+        "02DAAB": "Subtract the block's integer X.",
+        "02DAAE": "Bias the difference by r.",
+        "02DAB4": "An unsigned value at least 2r is outside.",
+        "02DAB6": "Inside corresponds to -r inclusive through +r exclusive for these stage coordinates."
+      }
+    },
+    {
+      "at": "02DAD5",
+      "count": 1,
+      "m": 16,
+      "x": 8,
+      "role": "Inside status restore.",
+      "notes": {
+        "02DAD5": "Restore caller status."
+      }
+    },
+    {
+      "at": "02DAD6",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Inside result.",
+      "notes": {
+        "02DAD6": "Return carry clear."
+      }
+    },
+    {
+      "at": "02DAD8",
+      "count": 1,
+      "m": 16,
+      "x": 8,
+      "role": "Outside status restore.",
+      "notes": {
+        "02DAD8": "Restore caller status."
+      }
+    },
+    {
+      "at": "02DAD9",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Outside result.",
+      "notes": {
+        "02DAD9": "Return carry set."
+      }
+    },
+    {
+      "at": "02D8A7",
+      "count": 13,
+      "m": 8,
+      "x": 16,
+      "role": "First-free allocation in the 15-record enemy pool.",
+      "notes": {
+        "02D8A9": "Start at $0D18.",
+        "02D8AF": "Only a zero leading word counts as free.",
+        "02D8B3": "Step forward by $40.",
+        "02D8BA": "Stop before $10D8.",
+        "02D8BE": "Exhaustion returns A equal to one with Z clear."
+      }
+    },
+    {
+      "at": "02D8C1",
+      "count": 2,
+      "m": 16,
+      "x": 16,
+      "role": "Successful allocation.",
+      "notes": {
+        "02D8C1": "Set M and Z together, preserving X16 as the free slot address."
+      }
+    },
+    {
+      "at": "02D7C2",
+      "count": 23,
+      "m": 8,
+      "x": 8,
+      "role": "Apply signed byte accelerations before position integration.",
+      "notes": {
+        "02D7C2": "Preserve the entry status for the common movement tail.",
+        "02D7C8": "Read just the vertical acceleration byte.",
+        "02D7CE": "Skip sign extension for $40.",
+        "02D7D3": "Compute acceleration minus old speed.",
+        "02D7D9": "After complement and increment the new word is old speed minus signed acceleration. Rest with $40 becomes $FFC0.",
+        "02D7DE": "Use the separate byte at +1F for horizontal acceleration.",
+        "02D7E4": "Sign-extend it if negative.",
+        "02D7EF": "Store the updated horizontal velocity.",
+        "02D7F1": "Continue at the movement arithmetic without saving status a second time."
+      }
+    },
+    {
+      "at": "02D78F",
+      "count": 25,
+      "m": 16,
+      "x": 8,
+      "role": "Integrate the two signed speed words into 24-bit coordinates.",
+      "notes": {
+        "02D78F": "Start with clear carry for the horizontal sum.",
+        "02D795": "Write the fraction and low integer X byte.",
+        "02D79D": "Sign-extend the horizontal speed.",
+        "02D7A2": "Include carry into the high byte.",
+        "02D7A9": "Subtract the just-computed vertical velocity from the low position word.",
+        "02D7AB": "A velocity of $FFC0 therefore moves down $40 subpixels, and $FC00 moves down $400.",
+        "02D7B4": "Choose zero or $FF as the speed extension.",
+        "02D7BB": "Include low-word borrow in the high-byte subtraction.",
+        "02D7BE": "Store the resulting high Y byte.",
+        "02D7C0": "Restore the status saved at $02:D7C2."
+      }
+    },
+    {
+      "at": "02D7C1",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Return from movement.",
+      "notes": {
+        "02D7C1": "Resume the floor controller in byte mode."
+      }
+    },
+    {
+      "at": "04C0F7",
+      "count": 17,
+      "m": 8,
+      "x": 8,
+      "role": "Prepare the terrain tests for the new origin.",
+      "notes": {
+        "04C0FD": "A missing collision pointer bypasses the tests.",
+        "04C104": "Move direct page to zero and keep the original slot address in X.",
+        "04C105": "Clear the candidate-position flag word.",
+        "04C10C": "Clear local +2B while preserving the adjacent platform contact byte.",
+        "04C10E": "Check horizontal changes first. Equal X returns through $04:C23E with word registers.",
+        "04C111": "Compare new and saved Y for the vertical tests.",
+        "04C114": "Restore the actor direct page.",
+        "04C115": "Restore caller status."
+      }
+    },
+    {
+      "at": "04C116",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Terrain resolver return.",
+      "notes": {
+        "04C116": "Resume the floor's bit-two test."
+      }
+    },
+    {
+      "at": "04C11E",
+      "count": 4,
+      "m": 16,
+      "x": 16,
+      "role": "Resolve vertical direction even when integer Y has not changed.",
+      "notes": {
+        "04C120": "Only a zero speed takes the separate stationary route.",
+        "04C122": "A positive word uses the upward route.",
+        "04C124": "A negative speed reaches the lower probes even on a fractional first step."
+      }
+    },
+    {
+      "at": "04C126",
+      "count": 4,
+      "m": 16,
+      "x": 16,
+      "role": "Compare integer Y before consulting speed.",
+      "notes": {
+        "04C12A": "Equal words use the speed sign at $C11E.",
+        "04C12C": "Increasing Y selects the lower edge."
+      }
+    },
+    {
+      "at": "04C17B",
+      "count": 50,
+      "m": 16,
+      "x": 16,
+      "role": "Test the bottom center, left corner and right corner in order.",
+      "notes": {
+        "04C17D": "Begin with a center probe extension of four pixels.",
+        "04C183": "A nonzero $1F2E selects six instead.",
+        "04C18A": "Nonzero slot +2F overrides the extension to zero.",
+        "04C192": "Set the high flag bit for the center call.",
+        "04C19D": "Use second-record vertical center plus half-height. For $C5E8 this gives seven.",
+        "04C1A4": "Mirror the horizontal center if required. This record's center is zero.",
+        "04C1AB": "Test the center first with the selected extension.",
+        "04C1AE": "Stop at the first accepted surface.",
+        "04C1B4": "Mask off bit 7. The low extension bits are retained for subsequent samples.",
+        "04C1BD": "Apply the same center mirroring before subtracting the half-width.",
+        "04C1C6": "Write the left offset, minus seven here.",
+        "04C1C8": "Probe the left corner.",
+        "04C1CB": "Skip the right if the left succeeded.",
+        "04C1D4": "Obtain the mirrored center for the last test.",
+        "04C1DD": "Write the right offset, plus seven.",
+        "04C1DF": "Probe the right corner.",
+        "04C1E2": "Restore word widths for the caller."
+      }
+    },
+    {
+      "at": "04C4F7",
+      "count": 45,
+      "m": 8,
+      "x": 16,
+      "role": "Decode a lower-edge sample and latch floor contact on success.",
+      "notes": {
+        "04C501": "Temporarily add the low seven extension bits to the Y offset.",
+        "04C503": "Read the collision byte.",
+        "04C506": "Save the raw sample in slot +2E.",
+        "04C50A": "Only the low six bits index the surface methods.",
+        "04C512": "Save twice the surface index for the word table.",
+        "04C517": "Restore the original Y probe offset.",
+        "04C51F": "Clear bit 2 of +2B before dispatch.",
+        "04C529": "Sign-extend the original Y offset.",
+        "04C52F": "Keep the integer origin in scratch for the surface operation.",
+        "04C537": "Index program-bank words by surface type. Entry zero leads to $C5D3.",
+        "04C53A": "Zero result skips setting the contact flag.",
+        "04C542": "Set +2B bit 2 on a successful surface result.",
+        "04C544": "Apply the terrain resolution helper.",
+        "04C547": "Commit a candidate position if enabled.",
+        "04C54A": "Return nonzero on contact."
+      }
+    },
+    {
+      "at": "04C54D",
+      "count": 3,
+      "m": 8,
+      "x": 16,
+      "role": "Miss return.",
+      "notes": {
+        "04C54D": "Recover the actor address.",
+        "04C54F": "For the ordinary empty-space case $14 is zero and the helper returns without writing actor coordinates."
+      }
+    },
+    {
+      "at": "04C241",
+      "count": 7,
+      "m": 8,
+      "x": 16,
+      "role": "Conditional coordinate writeback.",
+      "notes": {
+        "04C243": "Zero leaves the origin untouched.",
+        "04C247": "Otherwise copy candidate integer X.",
+        "04C24B": "Then copy integer Y. This helper does not adjust +1C."
+      }
+    },
+    {
+      "at": "04C5D3",
+      "count": 10,
+      "m": 8,
+      "x": 16,
+      "role": "Surface zero returns a miss.",
+      "notes": {
+        "04C5D6": "Normally $1F2E is clear and this goes directly to the zero result.",
+        "04C5DA": "The alternate path changes player fields before returning the same result.",
+        "04C5E8": "Return A equal to zero without writing the floor's velocity."
+      }
+    },
+    {
+      "at": "02C411",
+      "count": 32,
+      "m": 8,
+      "x": 8,
+      "role": "Resolve a patch descriptor from stage and selector.",
+      "notes": {
+        "02C418": "Double the byte selector after clearing the hidden high byte.",
+        "02C41F": "Switch DB to bank $05.",
+        "02C423": "Use direct page zero to read the caller coordinates.",
+        "02C424": "Select word registers and clear carry for address arithmetic.",
+        "02C42C": "Double stage $09 to index $05:E74B.",
+        "02C42F": "Add the directory displacement $007C to twice the selector.",
+        "02C433": "Load one of the three descriptor pointers beginning at $05:E7B5.",
+        "02C436": "Keep the descriptor base at scratch +20.",
+        "02C43B": "Select the initial foreground destination.",
+        "02C449": "A nonzero first word enters the patch parser.",
+        "02C44B": "A zero word exits immediately."
+      }
+    },
+    {
+      "at": "02C44E",
+      "count": 51,
+      "m": 16,
+      "x": 16,
+      "role": "Decode the single-cell foreground records used by this chain.",
+      "notes": {
+        "02C44F": "The leading $01 has bit zero set, preserving the foreground path.",
+        "02C460": "Save zero as the foreground offset for these three patches.",
+        "02C462": "Start with control byte one in the descriptor.",
+        "02C478": "A zero control terminates the list. Each reviewed record has a zero at offset eight.",
+        "02C47B": "Control $83 masked to $03 yields one cell and sets carry on the shift.",
+        "02C488": "Store the cell count.",
+        "02C48F": "Preserve control bits 7 and 0.",
+        "02C496": "Add descriptor X displacement to the block X. These displacements are zero.",
+        "02C49F": "Likewise use the unchanged Y.",
+        "02C4A8": "Add the descriptor-relative word at offset six to its base.",
+        "02C4AA": "The three sources are $05:EDFF, $05:EE01 and $05:EE03.",
+        "02C4B1": "Nonzero would use the alternate layer.",
+        "02C4B3": "Resolve the foreground coordinate into a map offset.",
+        "02C4B7": "Continue at the shared map write."
+      }
+    },
+    {
+      "at": "02C4BD",
+      "count": 22,
+      "m": 16,
+      "x": 16,
+      "role": "Write the resolved map and advance the descriptor.",
+      "notes": {
+        "02C4C2": "Read the selected word in DB $05. Selectors zero, one and two give $0049, $0048 and $0000.",
+        "02C4C4": "Write one word to $7E:2800 plus the computed map offset.",
+        "02C4C8": "Run the shared map update bookkeeping.",
+        "02C4CD": "Advance the source word pointer by two bytes in total.",
+        "02C4D9": "Step the selected coordinate by 16 for a possible next cell.",
+        "02C4DE": "The reviewed descriptors all finish after one cell.",
+        "02C4E3": "Skip the flush if nothing is pending.",
+        "02C4E5": "Perform the shared update when requested.",
+        "02C4E8": "Read the next control byte."
+      }
+    },
+    {
+      "at": "02C4EB",
+      "count": 3,
+      "m": 16,
+      "x": 16,
+      "role": "Restore bank, direct page and status.",
+      "notes": {
+        "02C4EB": "Return the data bank to the caller's value.",
+        "02C4EC": "Restore the floor record as direct page.",
+        "02C4ED": "Recover byte widths."
+      }
+    },
+    {
+      "at": "02C4EE",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Patch return.",
+      "notes": {
+        "02C4EE": "Return before decrementing the remaining width."
+      }
+    },
+    {
+      "at": "02D928",
+      "count": 6,
+      "m": 8,
+      "x": 8,
+      "role": "Release without clearing an optional external source byte.",
+      "notes": {
+        "02D92A": "Clear activity and mode.",
+        "02D92C": "Clear phase and adjacent byte.",
+        "02D92E": "Clear the submission word. Slot fractions are untouched.",
+        "02D930": "Restore the byte accumulator."
+      }
+    },
+    {
+      "at": "04D6E0",
+      "count": 11,
+      "m": 8,
+      "x": 8,
+      "role": "Prepare an impact effect at the final integer origin.",
+      "notes": {
+        "04D6E3": "Issue a CPU command through the long-call service.",
+        "04D6EB": "Copy the impact X into scratch.",
+        "04D6F0": "Copy the impact Y.",
+        "04D6F6": "Provide the effect parameter pair.",
+        "04D6F9": "Tail-branch to the common small-effect request."
+      }
+    },
+    {
+      "at": "04D6AF",
+      "count": 18,
+      "m": 16,
+      "x": 8,
+      "role": "Attempt a small effect without blocking retirement.",
+      "notes": {
+        "04D6B3": "The small effect allocator returns M8 X16.",
+        "04D6B7": "On failure restore the saved status directly.",
+        "04D6B9": "Activate the effect record.",
+        "04D6BE": "Use effect ID two.",
+        "04D6C4": "Apply the first parameter.",
+        "04D6CA": "Apply the second parameter.",
+        "04D6D5": "Copy integer X.",
+        "04D6DB": "Copy integer Y.",
+        "04D6DE": "PLP restores the caller's byte widths. On allocation failure this same PLP is reached with M8 X16."
+      }
+    },
+    {
+      "at": "04D6DF",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Effect helper exit.",
+      "notes": {
+        "04D6DF": "Return to the unconditional block release."
+      }
+    }
+  ],
+  "fields": [
+    {
+      "base": "Floor record at D",
+      "offset": "+$00",
+      "size": 1,
+      "meaning": "Active byte in a 64-byte enemy slot. The allocator tests the first word and the ordinary pass tests the low byte.",
+      "refs": [
+        "80DCC8",
+        "02D8AC",
+        "3CB293",
+        "02D92A"
+      ]
+    },
+    {
+      "base": "Floor record at D",
+      "offset": "+$01",
+      "size": 1,
+      "meaning": "Even byte offset into the mode table. Zero initializes a placed block, two runs and four clears the landed record.",
+      "refs": [
+        "3CB1B6",
+        "3CB1CE",
+        "3CB284",
+        "3CB2AC"
+      ]
+    },
+    {
+      "base": "Floor record at D",
+      "offset": "+$02",
+      "size": 1,
+      "meaning": "Even phase offset. Zero checks X, two counts down, four falls. Children start directly at two.",
+      "refs": [
+        "3CB1D3",
+        "3CB21D",
+        "3CB240",
+        "3CB25F",
+        "3CB2AF"
+      ]
+    },
+    {
+      "base": "Floor record at D",
+      "offset": "+$04",
+      "size": 3,
+      "meaning": "Horizontal position, one fractional byte and a little-endian integer word. A child receives only the integer word plus sixteen pixels.",
+      "refs": [
+        "3CB2C8",
+        "3CB2CE",
+        "02D795"
+      ]
+    },
+    {
+      "base": "Floor record at D",
+      "offset": "+$07",
+      "size": 3,
+      "meaning": "Vertical position with eight fractional bits. Root initialization changes only the integer word. A child retains its own slot fraction.",
+      "refs": [
+        "3CB1E2",
+        "3CB1E5",
+        "3CB2D3",
+        "02D7AB"
+      ]
+    },
+    {
+      "base": "Floor record at D",
+      "offset": "+$0A",
+      "size": 1,
+      "meaning": "Type 3 ID $39. A successor is the same controller in a separate slot.",
+      "refs": [
+        "80DD20",
+        "3CB298"
+      ]
+    },
+    {
+      "base": "Floor record at D",
+      "offset": "+$0B",
+      "size": 1,
+      "meaning": "Section number, observed as zero, one or two. It indexes byte counts and radii directly and the sequence pointers at twice the index.",
+      "refs": [
+        "3CB1D9",
+        "3CB232",
+        "3CB2B2",
+        "3CB30E"
+      ]
+    },
+    {
+      "base": "Floor record at D",
+      "offset": "+$12",
+      "size": 1,
+      "meaning": "Submission selector. The root switches from $0C to $04 on admission. The child constructor here does not explicitly store this field.",
+      "refs": [
+        "3CB1D7",
+        "3CB248"
+      ]
+    },
+    {
+      "base": "Floor record at D",
+      "offset": "+$1A",
+      "size": 2,
+      "meaning": "Signed horizontal speed in 1/256 pixel units. The child constructor clears it.",
+      "refs": [
+        "3CB2DE",
+        "02D7EF",
+        "02D793"
+      ]
+    },
+    {
+      "base": "Floor record at D",
+      "offset": "+$1C",
+      "size": 2,
+      "meaning": "Signed 8.8 vertical speed. Negative values move downward because integration subtracts the word. The clear-air branch writes $FC00 after the first step from rest.",
+      "refs": [
+        "3CB2DB",
+        "02D7D9",
+        "02D7A9",
+        "3CB336"
+      ]
+    },
+    {
+      "base": "Floor record at D",
+      "offset": "+$1E",
+      "size": 1,
+      "meaning": "Signed vertical acceleration in subpixels per update squared. Seed $40 then clear on the nonnegative comparison result.",
+      "refs": [
+        "3CB25B",
+        "3CB2C3",
+        "02D7C6",
+        "3CB33A"
+      ]
+    },
+    {
+      "base": "Floor record at D",
+      "offset": "+$1F",
+      "size": 1,
+      "meaning": "Signed horizontal acceleration, independent of the vertical byte. A child only explicitly sets +1E in the controller.",
+      "refs": [
+        "02D7DC",
+        "02D7E6"
+      ]
+    },
+    {
+      "base": "Floor record at D",
+      "offset": "+$20",
+      "size": 2,
+      "meaning": "Collision record pointer, normally $06:C5E8. Two five-byte records each have zero center offsets and half extents seven by seven.",
+      "refs": [
+        "3CB1EA",
+        "3CB2D8",
+        "04C0FB",
+        "04C194"
+      ]
+    },
+    {
+      "base": "Floor record at D",
+      "offset": "+$22",
+      "size": 4,
+      "meaning": "Saved integer X and Y from the ordinary object pass. The vertical comparison checks the prior integer Y before consulting velocity.",
+      "refs": [
+        "80DD14",
+        "80DD18",
+        "04C128"
+      ]
+    },
+    {
+      "base": "Floor record at D",
+      "offset": "+$2B",
+      "size": 1,
+      "meaning": "Terrain flags. Accepted lower-edge contact sets bit two. The actor queues retirement only when this bit survives.",
+      "refs": [
+        "04C10C",
+        "04C542",
+        "3CB27C"
+      ]
+    },
+    {
+      "base": "Floor record at D",
+      "offset": "+$2C",
+      "size": 1,
+      "meaning": "Player contact flags. Bit zero selects rider displacement. This field is distinct from the absolute patch scratch at $002C.",
+      "refs": [
+        "3CB264",
+        "3CB26E"
+      ]
+    },
+    {
+      "base": "Floor record at D",
+      "offset": "+$34",
+      "size": 1,
+      "meaning": "Delay measured in calls of this slot. One for an admitted root, eight for a new child. DEC occurs before the zero test.",
+      "refs": [
+        "3CB244",
+        "3CB24B",
+        "3CB2BE"
+      ]
+    },
+    {
+      "base": "Floor record at D",
+      "offset": "+$35",
+      "size": 1,
+      "meaning": "Remaining columns including the current one. The offset is original width minus this value before the release decrement.",
+      "refs": [
+        "3CB1DE",
+        "3CB252",
+        "3CB2B9",
+        "3CB304"
+      ]
+    },
+    {
+      "base": "Data bank $06",
+      "offset": "$C5F2",
+      "size": 3,
+      "meaning": "Section widths 8, 10 and 8. There is no local validation of an out-of-range parameter.",
+      "refs": [
+        "3CB1DB",
+        "3CB300"
+      ]
+    },
+    {
+      "base": "Data bank $06",
+      "offset": "$C5F5",
+      "size": 3,
+      "meaning": "Radii 5, 10 and 14 pixels. The recorded integer X windows are [3971,3981), [4190,4210) and [4490,4518).",
+      "refs": [
+        "3CB234",
+        "02DAAE",
+        "02DAB1"
+      ]
+    },
+    {
+      "base": "Data bank $06",
+      "offset": "$C5F8",
+      "size": 6,
+      "meaning": "Three little-endian sequence words. The first eight selectors are 0,0,1,0 twice. The ten entries at $C606 and eight at $C60E are all 2. They share bytes $C60E and $C60F.",
+      "refs": [
+        "3CB315",
+        "3CB319",
+        "3CB31D"
+      ]
+    },
+    {
+      "base": "Absolute low WRAM",
+      "offset": "$002C",
+      "size": 4,
+      "meaning": "Scratch X and Y words supplied to the patch service. The service temporarily sets D to zero.",
+      "refs": [
+        "3CB2F4",
+        "3CB2F9",
+        "02C496",
+        "02C49F"
+      ]
+    },
+    {
+      "base": "Data bank $05",
+      "offset": "$E7B5",
+      "size": 6,
+      "meaning": "Three patch pointers. The stage word at $E74B gives displacement $007C from $E739. Selector index is doubled.",
+      "refs": [
+        "02C42F",
+        "02C433"
+      ]
+    },
+    {
+      "base": "Stage 09 patch descriptor in bank $05",
+      "offset": "+$00",
+      "size": 9,
+      "meaning": "Byte zero selects foreground, control $83 encodes a single cell. Two zero coordinate words follow, then a little-endian offset from the descriptor to its map word, then a zero terminator.",
+      "refs": [
+        "02C447",
+        "02C473",
+        "02C493",
+        "02C49C",
+        "02C4A5"
+      ]
+    }
+  ],
+  "pointers": [
+    {
+      "at": "80FAA1",
+      "width": 2,
+      "bank": "80",
+      "target": "80FC24",
+      "use": "80DD24",
+      "meaning": "Program-bank directory at $80:FA2F plus twice $39."
+    },
+    {
+      "at": "80FC25",
+      "width": 3,
+      "bank": "3C",
+      "target": "3CB1B6",
+      "use": "80FC24",
+      "meaning": "Long-call operand used by the ID $39 veneer."
+    },
+    {
+      "at": "3CB1BC",
+      "width": 2,
+      "bank": "3C",
+      "target": "3CB1C8",
+      "use": "3CB1B8",
+      "meaning": "Mode $00 selects root initialization."
+    },
+    {
+      "at": "3CB1BE",
+      "width": 2,
+      "bank": "3C",
+      "target": "3CB216",
+      "use": "3CB1B8",
+      "meaning": "Mode $02 selects ordinary processing."
+    },
+    {
+      "at": "3CB1C0",
+      "width": 2,
+      "bank": "3C",
+      "target": "3CB229",
+      "use": "3CB1B8",
+      "meaning": "Mode $04 selects impact exit."
+    },
+    {
+      "at": "3CB1C2",
+      "width": 2,
+      "bank": "3C",
+      "target": "3CB1F8",
+      "use": "3CB1B8",
+      "meaning": "Mode $06 selects first resume."
+    },
+    {
+      "at": "3CB1C4",
+      "width": 2,
+      "bank": "3C",
+      "target": "3CB20B",
+      "use": "3CB1B8",
+      "meaning": "Mode $08 selects second resume."
+    },
+    {
+      "at": "3CB1C6",
+      "width": 2,
+      "bank": "3C",
+      "target": "3CB211",
+      "use": "3CB1B8",
+      "meaning": "Mode $0A selects stun."
+    },
+    {
+      "at": "3CB223",
+      "width": 2,
+      "bank": "3C",
+      "target": "3CB232",
+      "use": "3CB21F",
+      "meaning": "Phase $00 selects horizontal gate."
+    },
+    {
+      "at": "3CB225",
+      "width": 2,
+      "bank": "3C",
+      "target": "3CB24B",
+      "use": "3CB21F",
+      "meaning": "Phase $02 selects delayed release."
+    },
+    {
+      "at": "3CB227",
+      "width": 2,
+      "bank": "3C",
+      "target": "3CB262",
+      "use": "3CB21F",
+      "meaning": "Phase $04 selects fall."
+    },
+    {
+      "at": "06C5F8",
+      "width": 2,
+      "bank": "06",
+      "target": "06C5FE",
+      "use": "3CB315",
+      "meaning": "Section 0 byte sequence in DB $06."
+    },
+    {
+      "at": "05E7B5",
+      "width": 2,
+      "bank": "05",
+      "target": "05EDE4",
+      "use": "02C433",
+      "meaning": "Selector 0 descriptor in DB $05."
+    },
+    {
+      "at": "06C5FA",
+      "width": 2,
+      "bank": "06",
+      "target": "06C606",
+      "use": "3CB315",
+      "meaning": "Section 1 byte sequence in DB $06."
+    },
+    {
+      "at": "05E7B7",
+      "width": 2,
+      "bank": "05",
+      "target": "05EDED",
+      "use": "02C433",
+      "meaning": "Selector 1 descriptor in DB $05."
+    },
+    {
+      "at": "06C5FC",
+      "width": 2,
+      "bank": "06",
+      "target": "06C60E",
+      "use": "3CB315",
+      "meaning": "Section 2 byte sequence in DB $06."
+    },
+    {
+      "at": "05E7B9",
+      "width": 2,
+      "bank": "05",
+      "target": "05EDF6",
+      "use": "02C433",
+      "meaning": "Selector 2 descriptor in DB $05."
+    },
+    {
+      "at": "04C553",
+      "width": 2,
+      "bank": "04",
+      "target": "04C5D3",
+      "use": "04C537",
+      "meaning": "Program-bank zero-surface method, indexed by twice the low six collision bits."
+    },
+    {
+      "at": "3CB250",
+      "width": 2,
+      "bank": "3C",
+      "target": "3CB2F0",
+      "use": "3CB24F",
+      "meaning": "Patch current map."
+    },
+    {
+      "at": "3CB257",
+      "width": 2,
+      "bank": "3C",
+      "target": "3CB28B",
+      "use": "3CB256",
+      "meaning": "Request the next column."
+    },
+    {
+      "at": "3CB288",
+      "width": 2,
+      "bank": "3C",
+      "target": "3CB32A",
+      "use": "3CB287",
+      "meaning": "Apply post-move speed comparison."
+    },
+    {
+      "at": "3CB21B",
+      "width": 2,
+      "bank": "3C",
+      "target": "3CB33F",
+      "use": "3CB21A",
+      "meaning": "Refresh the mirror."
+    },
+    {
+      "at": "04C112",
+      "width": 2,
+      "bank": "04",
+      "target": "04C126",
+      "use": "04C111",
+      "meaning": "Select vertical probes."
+    },
+    {
+      "at": "04C1AC",
+      "width": 2,
+      "bank": "04",
+      "target": "04C4F7",
+      "use": "04C1AB",
+      "meaning": "Bottom center sample."
+    },
+    {
+      "at": "3CB238",
+      "width": 3,
+      "bank": "02",
+      "target": "02DA99",
+      "use": "3CB237",
+      "meaning": "Horizontal interval."
+    },
+    {
+      "at": "3CB28E",
+      "width": 3,
+      "bank": "02",
+      "target": "02D8A7",
+      "use": "3CB28D",
+      "meaning": "First-free enemy slot."
+    },
+    {
+      "at": "3CB26B",
+      "width": 3,
+      "bank": "02",
+      "target": "02D7C2",
+      "use": "3CB26A",
+      "meaning": "Accelerate and integrate."
+    },
+    {
+      "at": "3CB279",
+      "width": 3,
+      "bank": "04",
+      "target": "04C0F7",
+      "use": "3CB278",
+      "meaning": "Terrain resolver."
+    },
+    {
+      "at": "3CB326",
+      "width": 3,
+      "bank": "02",
+      "target": "02C411",
+      "use": "3CB325",
+      "meaning": "Stage map update."
+    },
+    {
+      "at": "3CB22A",
+      "width": 3,
+      "bank": "04",
+      "target": "04D6E0",
+      "use": "3CB229",
+      "meaning": "Impact request."
+    },
+    {
+      "at": "3CB22E",
+      "width": 3,
+      "bank": "02",
+      "target": "02D928",
+      "use": "3CB22D",
+      "meaning": "Record clear."
+    }
+  ],
+  "gaps": [
+    "In XSharp/Engine/Entities/Objects/VileFloor.cs, OnThink adds $40 to positive downward speed and caps it at $400 before integration. On the ROM clear-air branch the first speed is $FFC0, then $FFC0 minus $FC00 gives $03C0 so BMI is not taken. The next displacement is four pixels. From identical rest the first two updates total 1088 subpixels in the ROM and 192 in the managed method. Confirm the no-contact branch, initial fractions and frame alignment in an original trace before changing behavior.",
+    "VileFloor.OnThink treats any nonempty map at the bottom center as landing. The native falling path samples center and, on misses, both edges through a collision-type dispatch. VileFloor.StartNext approximates native scan order with a delay of seven or eight. Normal slot order explains the distinction, but route-specific scheduling, stale slot bytes and pool pressure were not measured.",
+    "Only three root placements are documented here. Original camera admission, completion of a full escape, nonzero hit routing, precise rider response on each terrain type, and presentation timing were not verified. An adjacent sequence at $3C:B1FE is absent from the six local mode words and is not assigned a normal state.",
+    "Absolute low-memory accesses use the ordinary WRAM mirrors. The actor's data tables assume DB $06. The map-patch service sets its own DB to $05. No external data, emulator, build or project changes were used."
+  ]
+}

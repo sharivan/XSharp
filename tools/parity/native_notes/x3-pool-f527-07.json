@@ -1,0 +1,763 @@
+{
+  "id": "x3-pool-f527-07",
+  "game": "X3",
+  "title": "Gravity Well conversion and tracking of family 1 objects, ID $07",
+  "summary": "Type 1 ID $07 has no direct X3 stage placement. Ordinary and charged Gravity Well both call $01:A628, which converts eligible small slots in place. Converted objects preserve their old ID in +$10 and take the converting weapon ID in +$0B. Parameter $0C steers toward the first weapon slot while $15 selects a fixed upward velocity. Target loss permanently switches to downward acceleration. Either mode retires on horizontal proximity to the first weapon slot or on leaving the wider camera margin.",
+  "sources": [
+    "docs/levels/native-spatial-triggers.md",
+    "docs/parity/native-code/x3/x3-actor-blady.md",
+    "docs/parity/x3-frost-shield/README.md",
+    "docs/parity/x3-gravity-well/README.md",
+    "docs/parity/x3-gravity-well/native/ordinary.asm",
+    "docs/parity/x3-gravity-well/native/charged.asm",
+    "XSharp/Engine/Entities/Weapons/X3GravityWellWeapon.cs",
+    "XSharp.Tests/GravityWellIntegrationTests.cs"
+  ],
+  "blocks": [
+    {
+      "at": "80DB07",
+      "count": 19,
+      "m": 8,
+      "x": 8,
+      "role": "Scan 40 family 1 slots at $1818 through $1CF8 in $20-byte steps.",
+      "notes": {
+        "80DB0C": "D is the current slot address. SEP forces byte widths before the status check.",
+        "80DB11": "Skip an unused slot.",
+        "80DB15": "Clear bit 7 in +$0E before running the controller.",
+        "80DB1B": "Double ID $07 and select the word at $F535 in program bank $80.",
+        "80DB1E": "REP resets carry and selects 16-bit A for the stride even when the controller returned with wide registers."
+      }
+    },
+    {
+      "at": "80DB2C",
+      "count": 14,
+      "m": 8,
+      "x": 8,
+      "role": "An alternate scan runs only slots with a negative status byte.",
+      "notes": {
+        "80DB36": "A zero status skips the slot.",
+        "80DB38": "A positive status can request the camera helper without executing the object.",
+        "80DB42": "The negative path uses the same local word table."
+      }
+    },
+    {
+      "at": "80DB47",
+      "count": 10,
+      "m": 8,
+      "x": 8,
+      "role": "Finish the restricted scan.",
+      "notes": {
+        "80DB49": "A nonnegative +$0E skips the camera helper.",
+        "80DB4F": "Advance to the next direct page just as in the full scan."
+      }
+    },
+    {
+      "at": "80F5D2",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Long-call the controller and unwind the table JSR.",
+      "notes": {
+        "80F5D2": "ID $07 in the $F527 table enters bank $02."
+      }
+    },
+    {
+      "at": "02F0C9",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Initialize on the first call and bypass setup on later updates.",
+      "notes": {
+        "02F0CB": "A zero +$01 enters initialization.",
+        "02F0CD": "All nonzero values lead directly to the secondary dispatcher."
+      }
+    },
+    {
+      "at": "02F0D0",
+      "count": 12,
+      "m": 8,
+      "x": 8,
+      "role": "Prime tracking and compute the initial velocity before dispatch.",
+      "notes": {
+        "02F0D0": "Increment +$01 from zero to one and clear the +$03 latch.",
+        "02F0D6": "Force status $88, so this slot is eligible for both passes.",
+        "02F0DC": "The relative displacement is zero. Both outcomes reach $F0DE, so the comparison with $0C does not choose a different state.",
+        "02F0E0": "Clear the secondary state and both acceleration bytes.",
+        "02F0E6": "Aim once before checking whether the weapon is still valid."
+      }
+    },
+    {
+      "at": "02F0E9",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Dispatch by an even offset in +$02.",
+      "notes": {
+        "02F0EB": "Both bank $02 table words reach $F0F2. The private initialization selects offset zero."
+      }
+    },
+    {
+      "at": "02F0F2",
+      "count": 19,
+      "m": 8,
+      "x": 8,
+      "role": "Test the first weapon record or enter the latched acceleration path.",
+      "notes": {
+        "02F0F4": "A nonzero latch bypasses every future target check.",
+        "02F0F9": "An empty first slot at $10D8 drops the target.",
+        "02F0FE": "A nonzero first weapon +$30 also drops it.",
+        "02F105": "ID $15 bypasses the requirement for a nonzero weapon +$0E.",
+        "02F10A": "Other IDs continue only if $10E6 is nonzero.",
+        "02F10C": "Latch the loss and zero both velocity words.",
+        "02F118": "Set the vertical acceleration byte to $20 and integrate on this same call."
+      }
+    },
+    {
+      "at": "02F11C",
+      "count": 7,
+      "m": 8,
+      "x": 8,
+      "role": "Refresh the direction and move before checking proximity.",
+      "notes": {
+        "02F11F": "The only incoming paths established +$03 = 0. The AND therefore gives zero regardless of the counter.",
+        "02F123": "Recompute the vector on every valid tracking update, including the first.",
+        "02F126": "The shared movement service updates velocities before position.",
+        "02F12C": "Read the updated integer X in word mode."
+      }
+    },
+    {
+      "at": "02F12E",
+      "count": 7,
+      "m": 16,
+      "x": 8,
+      "role": "Use the carry from subtraction in the horizontal proximity test.",
+      "notes": {
+        "02F12F": "Subtract first weapon X with initial carry set.",
+        "02F132": "Add 16 plus the no-borrow carry. At ordinary coordinates this removes the object for X differences from -16 through +15 inclusive.",
+        "02F135": "A negative biased difference bypasses the proximity exit.",
+        "02F13A": "Equality with $20 also retires. There is no Y-distance test."
+      }
+    },
+    {
+      "at": "02F13E",
+      "count": 11,
+      "m": 16,
+      "x": 8,
+      "role": "Apply the wider camera test and alternate visibility for one original ID.",
+      "notes": {
+        "02F13E": "$02:D58A returns C set outside relative X [-64,319] or relative Y [-64,287], with A back in byte mode.",
+        "02F142": "The outer camera test can retire the object independently of proximity.",
+        "02F148": "Only saved ID $2B uses the odd-counter skip.",
+        "02F151": "On odd ticks, skip the narrow camera service without undoing motion.",
+        "02F153": "$02:D636 uses relative X [-32,287] and Y [-32,255] before setting the visibility byte and dispatching by priority."
+      }
+    },
+    {
+      "at": "02F158",
+      "count": 1,
+      "m": 16,
+      "x": 8,
+      "role": "Release the current slot.",
+      "notes": {
+        "02F158": "The proximity path can arrive with wide A and the camera path with byte A. $02:D928 widens A itself and clears words +$00, +$02 and +$0E."
+      }
+    },
+    {
+      "at": "02F15C",
+      "count": 8,
+      "m": 8,
+      "x": 8,
+      "role": "Choose a fixed or calculated direction.",
+      "notes": {
+        "02F15C": "Save flags. The caller uses M8/X8 and the calculation uses M16/X16.",
+        "02F161": "Ignore +$0C, which was included in the wide load.",
+        "02F164": "Compare the converted parameter to $15 independently of the current first weapon ID.",
+        "02F169": "Parameter $15 selects vector zero, initially (0,+512) and doubled to (0,+1024). Integration therefore moves upward four pixels per tracking update."
+      }
+    },
+    {
+      "at": "02F16E",
+      "count": 20,
+      "m": 16,
+      "x": 16,
+      "role": "Aim at the first weapon slot and double a signed vector pair.",
+      "notes": {
+        "02F16E": "Copy first weapon integer XY to scratch $0004 and $0006.",
+        "02F17A": "Copy current integer XY to $0000 and $0002.",
+        "02F184": "$04:D323 takes destination X minus source X and source Y minus destination Y.",
+        "02F188": "Scale the low five bits by four into 32 records.",
+        "02F18E": "Read the first signed word at $06:E18E + 4 * index.",
+        "02F193": "Double before storing the horizontal velocity.",
+        "02F195": "Read the second word of the same record, then double it too.",
+        "02F19C": "Restore the caller flags before returning."
+      }
+    },
+    {
+      "at": "02F19D",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Return to initialization or continued tracking.",
+      "notes": {
+        "02F19D": "Both local callers resume in byte widths."
+      }
+    },
+    {
+      "at": "01A628",
+      "count": 30,
+      "m": 8,
+      "x": 8,
+      "role": "Convert qualifying objects in place without allocating slots.",
+      "notes": {
+        "01A628": "Use 16-bit Y and word A for pool arithmetic.",
+        "01A62A": "Begin at $1818 and test each record in byte mode.",
+        "01A632": "Skip an empty status.",
+        "01A634": "Require bit 6 of the old status.",
+        "01A63B": "Skip slots that have not advanced past primary state zero.",
+        "01A640": "Strip bits 6 and 7, leaving only the low six bits for subsequent admission.",
+        "01A648": "Preserve the previous ID at +$10.",
+        "01A64D": "Change the local selector to $07.",
+        "01A652": "Copy the converting weapon selector into +$0B.",
+        "01A657": "Reset +$01, +$02 and +$03 for the first family update.",
+        "01A664": "Step $20 bytes and stop before $1D18.",
+        "01A66D": "Continue across all forty slots without a free-slot test."
+      }
+    },
+    {
+      "at": "01A66F",
+      "count": 2,
+      "m": 16,
+      "x": 16,
+      "role": "Finish the conversion scan.",
+      "notes": {
+        "01A66F": "Restore byte widths before returning to the weapon caller."
+      }
+    },
+    {
+      "at": "02D6F8",
+      "count": 17,
+      "m": 8,
+      "x": 8,
+      "role": "Subtract unsigned acceleration bytes before integration.",
+      "notes": {
+        "02D6FE": "Keep only +$1E as a positive word. The following subtract and negate produce old VY minus acceleration.",
+        "02D707": "On the first lost-target update this gives $FFE0, or -32 subpixels in the upward-positive convention.",
+        "02D70C": "The same operation subtracts +$1F from VX.",
+        "02D717": "Branch to the shared signed integrator with the saved flags still on the stack."
+      }
+    },
+    {
+      "at": "02D78F",
+      "count": 25,
+      "m": 16,
+      "x": 8,
+      "role": "Update both 16.8 coordinates with carry and borrow propagation.",
+      "notes": {
+        "02D793": "Add VX to the two low bytes of X, starting at the fractional byte.",
+        "02D79B": "Sign-extend VX into the high X byte along with carry.",
+        "02D7A9": "Subtract VY from the low pair of Y, so a negative velocity moves downward.",
+        "02D7B2": "Use the sign of VY to form the extension byte.",
+        "02D7BE": "Finish the high Y byte and restore the caller flags."
+      }
+    },
+    {
+      "at": "02D7C1",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Return from shared integration.",
+      "notes": {
+        "02D7C1": "Resume the caller with byte widths before its X test."
+      }
+    },
+    {
+      "at": "01A506",
+      "count": 8,
+      "m": 8,
+      "x": 8,
+      "role": "Ordinary Gravity Well requests two receiver scans and the small-slot scan in order.",
+      "notes": {
+        "01A508": "Write delay 60 to scratch $0002 for earlier receiver scans.",
+        "01A511": "Convert small slots last. This scan does not read the delay.",
+        "01A51C": "Tail-call the camera helper after the shared update calls."
+      }
+    },
+    {
+      "at": "01A452",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Select the ordinary weapon substate.",
+      "notes": {
+        "01A454": "Offset four points to the active phase."
+      }
+    },
+    {
+      "at": "01A4B3",
+      "count": 10,
+      "m": 8,
+      "x": 8,
+      "role": "Arm the ordinary field timer at the preceding phase transition.",
+      "notes": {
+        "01A4B5": "The transition requires a negative +$0F.",
+        "01A4BB": "The marker at +$13 must also be one.",
+        "01A4C5": "Set +$3A to 180 after advancing the substate."
+      }
+    },
+    {
+      "at": "01A4E6",
+      "count": 13,
+      "m": 8,
+      "x": 8,
+      "role": "Skip conversion when the ordinary field expires or becomes inactive.",
+      "notes": {
+        "01A4E8": "A zero +$0E takes the closing path without decrementing.",
+        "01A4EC": "Nonzero after decrement runs the scans, giving 179 active scans if the field stays eligible.",
+        "01A504": "The terminal update bypasses conversion."
+      }
+    },
+    {
+      "at": "01B9D8",
+      "count": 6,
+      "m": 16,
+      "x": 8,
+      "role": "Charged Gravity Well also requests all three scans.",
+      "notes": {
+        "01B9D8": "Narrow A from the active timer check.",
+        "01B9DC": "The first two receiver scans get delay 1 instead of 60.",
+        "01B9E5": "Scan the same small-object pool before the charged particle request."
+      }
+    }
+  ],
+  "fields": [
+    {
+      "base": "Object direct page",
+      "offset": "+$00",
+      "size": 1,
+      "meaning": "Zero skips dispatch. The restricted pass also requires bit 7 to execute this controller.",
+      "refs": [
+        "80DB0F",
+        "80DB34",
+        "80DB38"
+      ]
+    },
+    {
+      "base": "Object direct page",
+      "offset": "+$0A",
+      "size": 1,
+      "meaning": "Local selector $07 in the $F527 family.",
+      "refs": [
+        "80DB17",
+        "80DB3E"
+      ]
+    },
+    {
+      "base": "Object direct page",
+      "offset": "+$0E",
+      "size": 1,
+      "meaning": "Bit 7 controls the restricted scan camera call and is reset before dispatch.",
+      "refs": [
+        "80DB15",
+        "80DB3C",
+        "80DB47"
+      ]
+    },
+    {
+      "base": "Object direct page",
+      "offset": "+$01",
+      "size": 1,
+      "meaning": "Initialization flag. Zero causes setup and any nonzero value skips it.",
+      "refs": [
+        "02F0C9",
+        "02F0D0"
+      ]
+    },
+    {
+      "base": "Object direct page",
+      "offset": "+$02",
+      "size": 1,
+      "meaning": "Secondary dispatch offset with identical targets at zero and two.",
+      "refs": [
+        "02F0E0",
+        "02F0E9"
+      ]
+    },
+    {
+      "base": "Object direct page",
+      "offset": "+$03",
+      "size": 1,
+      "meaning": "Loss latch. Tracking requires zero and a failed weapon check sets it to one.",
+      "refs": [
+        "02F0D2",
+        "02F0F2",
+        "02F10C",
+        "02F11F"
+      ]
+    },
+    {
+      "base": "Object direct page",
+      "offset": "+$05",
+      "size": 2,
+      "meaning": "Integer X used to compute the direction and the post-motion proximity exit.",
+      "refs": [
+        "02F12C",
+        "02F17A"
+      ]
+    },
+    {
+      "base": "Object direct page",
+      "offset": "+$08",
+      "size": 2,
+      "meaning": "Integer Y used for direction and camera bounds.",
+      "refs": [
+        "02F17F"
+      ]
+    },
+    {
+      "base": "Object direct page",
+      "offset": "+$0B",
+      "size": 1,
+      "meaning": "Converting selector, with a fixed vector for $15. The comparison with $0C has no effect.",
+      "refs": [
+        "02F0D8",
+        "02F15F",
+        "02F164"
+      ]
+    },
+    {
+      "base": "Object direct page",
+      "offset": "+$10",
+      "size": 1,
+      "meaning": "Saved selector before conversion, used to alternate calls for ID $2B.",
+      "refs": [
+        "02F146",
+        "02F148"
+      ]
+    },
+    {
+      "base": "Object direct page",
+      "offset": "+$1A",
+      "size": 2,
+      "meaning": "Signed horizontal velocity in 1/256 pixel per update, twice the table word. Target loss clears it.",
+      "refs": [
+        "02F10E",
+        "02F110",
+        "02F193",
+        "02D715",
+        "02D793"
+      ]
+    },
+    {
+      "base": "Object direct page",
+      "offset": "+$1C",
+      "size": 2,
+      "meaning": "Signed velocity in 1/256 pixel per update with positive values moving upward. Target loss clears it before subtracting $20 each update.",
+      "refs": [
+        "02F112",
+        "02F114",
+        "02F19A",
+        "02D707",
+        "02D7A9"
+      ]
+    },
+    {
+      "base": "Object direct page",
+      "offset": "+$1E",
+      "size": 1,
+      "meaning": "Vertical acceleration magnitude, initially zero and then $20 after loss.",
+      "refs": [
+        "02F0E4",
+        "02F118",
+        "02D6FC"
+      ]
+    },
+    {
+      "base": "Object direct page",
+      "offset": "+$1F",
+      "size": 1,
+      "meaning": "Horizontal acceleration byte initialized to zero.",
+      "refs": [
+        "02F0E2",
+        "02D70A"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$09CC",
+      "size": 1,
+      "meaning": "Counter low bit suppresses the visibility request for saved ID $2B on odd ticks.",
+      "refs": [
+        "02F11C",
+        "02F14C",
+        "02F14F"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$10D8",
+      "size": 1,
+      "meaning": "Status byte of the first weapon slot. No parent pointer is dereferenced.",
+      "refs": [
+        "02F0F6"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$10DD",
+      "size": 2,
+      "meaning": "First weapon integer X. Read even after target loss in the proximity test.",
+      "refs": [
+        "02F12F",
+        "02F16E"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$10E0",
+      "size": 2,
+      "meaning": "First weapon integer Y for the aim routine.",
+      "refs": [
+        "02F174"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$10E2",
+      "size": 1,
+      "meaning": "Current first weapon ID. Value $15 exempts the slot from the +$0E check.",
+      "refs": [
+        "02F100",
+        "02F103"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$10E6",
+      "size": 1,
+      "meaning": "First weapon +$0E must be nonzero unless the first weapon ID is $15.",
+      "refs": [
+        "02F107"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$1108",
+      "size": 1,
+      "meaning": "First weapon +$30 must be zero for tracking.",
+      "refs": [
+        "02F0FB"
+      ]
+    },
+    {
+      "base": "Object direct page",
+      "offset": "+$04",
+      "size": 1,
+      "meaning": "Horizontal fractional byte kept across the conversion. The integrator adds signed VX to X in units of 1/256 pixel.",
+      "refs": [
+        "02D791",
+        "02D795"
+      ]
+    },
+    {
+      "base": "Object direct page",
+      "offset": "+$07",
+      "size": 1,
+      "meaning": "Vertical fractional byte. The shared integrator subtracts signed VY from Y.",
+      "refs": [
+        "02D7A7",
+        "02D7AB"
+      ]
+    },
+    {
+      "base": "Converting weapon direct page",
+      "offset": "+$0A",
+      "size": 1,
+      "meaning": "Weapon selector passed to each converted slot as its parameter.",
+      "refs": [
+        "01A650",
+        "01A652"
+      ]
+    },
+    {
+      "base": "Pool slot indexed by Y",
+      "offset": "+$00",
+      "size": 1,
+      "meaning": "Require bit 6, then retain only bits 0 through 5. If none remain set, the scan skips this slot on the next pass.",
+      "refs": [
+        "01A62F",
+        "01A634",
+        "01A640",
+        "01A642"
+      ]
+    },
+    {
+      "base": "Pool slot indexed by Y",
+      "offset": "+$01",
+      "size": 1,
+      "meaning": "Prior nonzero primary state is required. Reset to zero after conversion.",
+      "refs": [
+        "01A638",
+        "01A657"
+      ]
+    },
+    {
+      "base": "Pool slot indexed by Y",
+      "offset": "+$0A",
+      "size": 1,
+      "meaning": "Previous family selector saved before replacing it with $07.",
+      "refs": [
+        "01A645",
+        "01A64D"
+      ]
+    },
+    {
+      "base": "Pool slot indexed by Y",
+      "offset": "+$0B",
+      "size": 1,
+      "meaning": "Copied weapon selector.",
+      "refs": [
+        "01A652"
+      ]
+    },
+    {
+      "base": "Pool slot indexed by Y",
+      "offset": "+$10",
+      "size": 1,
+      "meaning": "Previous family selector. ID $2B selects alternate visibility.",
+      "refs": [
+        "01A648",
+        "02F146"
+      ]
+    },
+    {
+      "base": "Converting weapon direct page",
+      "offset": "+$3A",
+      "size": 1,
+      "meaning": "Ordinary field timer set to 180 and decremented before each eligible scan.",
+      "refs": [
+        "01A4C5",
+        "01A4EA"
+      ]
+    }
+  ],
+  "pointers": [
+    {
+      "at": "80F535",
+      "width": 2,
+      "bank": "80",
+      "target": "80F5D2",
+      "use": "80DB1B",
+      "meaning": "The two-byte word selected by ID $07 addresses a bank $80 bridge. The second scan uses the same slot at $80:DB42."
+    },
+    {
+      "at": "80F5D3",
+      "width": 3,
+      "bank": "02",
+      "target": "02F0C9",
+      "use": "80F5D2",
+      "meaning": "The JSL operand contains the full 24-bit controller address."
+    },
+    {
+      "at": "02F0EE",
+      "width": 2,
+      "bank": "02",
+      "target": "02F0F2",
+      "use": "02F0EB",
+      "meaning": "Secondary state zero, entered on initialization."
+    },
+    {
+      "at": "02F0F0",
+      "width": 2,
+      "bank": "02",
+      "target": "02F0F2",
+      "use": "02F0EB",
+      "meaning": "Alias at offset two. No local transition assigns it."
+    },
+    {
+      "at": "02F0E7",
+      "width": 2,
+      "bank": "02",
+      "target": "02F15C",
+      "use": "02F0E6",
+      "meaning": "Initial vector assignment."
+    },
+    {
+      "at": "02F124",
+      "width": 2,
+      "bank": "02",
+      "target": "02F15C",
+      "use": "02F123",
+      "meaning": "Repeat the vector calculation while tracking."
+    },
+    {
+      "at": "02F127",
+      "width": 3,
+      "bank": "02",
+      "target": "02D6F8",
+      "use": "02F126",
+      "meaning": "Update the velocity words using the two byte accelerations and integrate."
+    },
+    {
+      "at": "02F13F",
+      "width": 3,
+      "bank": "02",
+      "target": "02D58A",
+      "use": "02F13E",
+      "meaning": "Outer camera bounds with a 64-pixel margin."
+    },
+    {
+      "at": "02F154",
+      "width": 3,
+      "bank": "02",
+      "target": "02D636",
+      "use": "02F153",
+      "meaning": "Inner camera check and priority dispatch."
+    },
+    {
+      "at": "02F159",
+      "width": 3,
+      "bank": "02",
+      "target": "02D928",
+      "use": "02F158",
+      "meaning": "Direct-page release without the source-marker cleanup of $02:D917."
+    },
+    {
+      "at": "02F185",
+      "width": 3,
+      "bank": "04",
+      "target": "04D323",
+      "use": "02F184",
+      "meaning": "Resolve the aim index from the scratch coordinate pairs."
+    },
+    {
+      "at": "01A512",
+      "width": 2,
+      "bank": "01",
+      "target": "01A628",
+      "use": "01A511",
+      "meaning": "Ordinary Gravity Well scans family 1 after both receiver passes."
+    },
+    {
+      "at": "01B9E6",
+      "width": 2,
+      "bank": "01",
+      "target": "01A628",
+      "use": "01B9E5",
+      "meaning": "Charged Gravity Well shares the same conversion scan."
+    },
+    {
+      "at": "01A45B",
+      "width": 2,
+      "bank": "01",
+      "target": "01A4E6",
+      "use": "01A454",
+      "meaning": "Ordinary Gravity Well active substate at byte offset $04."
+    }
+  ],
+  "gaps": [
+    "No type 1 placement uses ID $07. Actual conversion requires a live, initialized slot with bit 6 set and retained low status bits. The weapon call chain supplies a static route, without proving which stage or item undergoes it.",
+    "The new slot reads fixed weapon addresses even when its converting weapon belonged to another slot. A trace is needed to establish first-slot ownership and the timing of conversion versus both scan modes.",
+    "No emulator or managed tests were run. Item collection, disappearance, and parity across original selectors require runtime confirmation.",
+    "X3GravityWellWeapon.OnThink requests a particle before its Enemy binding loop. The original calls both receiver scans and the separate $1818 conversion before the charged particle request. GravityWellIntegrationTests checks allocation for a separate particle. These sources do not establish a counterpart for ID $07 conversion or its ordering."
+  ]
+}

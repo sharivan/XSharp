@@ -1,0 +1,1111 @@
+{
+  "id": "x3-actor-2c",
+  "game": "X3",
+  "title": "Stage 01 carrier and its timed actor $4F release",
+  "summary": "X3 USA SHA-1 B226F7EC59283B05C1E276E2F433893F45027CAC. Across the 15 original event streams, type 3 ID $2C appears only at stage $01 index 41, subtype zero, (2720,1408). The little-endian word at $3CCE4D selects $3CD15C. Its seven-byte record at $3CD293 has the block terminator in the X word. The controller replaces that position with camera offsets (+160,-32), descends and makes one allocation attempt for $4F before ascending. No direct $4F placement was found. The catalog calls $2C Genjibo. The traceable relationship is a placed carrier and a separate active encounter, without a verified name for the latter. The common five-byte row supplies $05 at +$27 on the carrier. The spawned actor explicitly sets its own +$27 to $12 after its entry gate. The bridge and dispatcher use the bank $80 LoROM mirror of $00. The low-RAM slot loop sets both widths to eight bits. Absolute ROM data examples assume DBR $06 as established at $008038..$00803B.",
+  "sources": [
+    "EnemyExtractor/RomImage.cs",
+    "MegaEDXCore/MegaEDX/MMXCore.cs",
+    "EnemyExtractor/Data/catalog.json",
+    "docs/bosses/X3.md",
+    "docs/enemies/common-enemy-roster.md",
+    "XSharp.Bosses.X3/Module.cs",
+    "XSharp.Enemies.X3/Roster.cs"
+  ],
+  "blocks": [
+    {
+      "at": "80DCC0",
+      "count": 16,
+      "m": 8,
+      "x": 8,
+      "role": "Ordinary type 3 processing loop.",
+      "notes": {
+        "80DCC2": "Start at the same low-RAM address as the allocator.",
+        "80DCC5": "Set D to the current slot.",
+        "80DCC6": "Normalize accumulator and index widths before reading a slot.",
+        "80DCCA": "Skip an inactive slot.",
+        "80DCCC": "Process the actor selected by D.",
+        "80DCD2": "A nonzero global changes the subsequent processing path.",
+        "80DCD7": "Advance by $40 bytes.",
+        "80DCDD": "Repeat below $10D8 exclusive."
+      }
+    },
+    {
+      "at": "80DD10",
+      "count": 12,
+      "m": 8,
+      "x": 8,
+      "role": "Type 3 dispatch.",
+      "notes": {
+        "80DD14": "Snapshot the integer X and Y words.",
+        "80DD1E": "Clear bit seven in the prior +$0E value.",
+        "80DD20": "Read ID.",
+        "80DD24": "Index the word table at $FA2F by twice the ID."
+      }
+    },
+    {
+      "at": "80FBE3",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "ID $2C bridge.",
+      "notes": {
+        "80FBE3": "Long call to the carrier in bank $05, then return to the slot loop."
+      }
+    },
+    {
+      "at": "05B9CA",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Carrier phase table.",
+      "notes": {
+        "05B9CC": "Use the even phase directly as a byte offset into three bank $05 words."
+      }
+    },
+    {
+      "at": "05B9D5",
+      "count": 28,
+      "m": 8,
+      "x": 8,
+      "role": "Initialize the carrier independently of the placement coordinates.",
+      "notes": {
+        "05B9D5": "Run player setup. Its internal zero-HP check returns to this caller.",
+        "05B9DB": "Set bit zero of the shared room byte while retaining other bits.",
+        "05B9DE": "Apply the type 3 five-byte defaults. The helper returns with both widths eight.",
+        "05B9E4": "Select processing class four.",
+        "05B9EF": "Set integer X to camera X plus 160.",
+        "05B9F8": "Set integer Y to camera Y minus 32.",
+        "05B9FD": "Initial signed native vertical speed is -512 in 1/256 pixel units.",
+        "05BA03": "Set active phase two.",
+        "05BA05": "Reset both step bytes.",
+        "05BA0B": "Wait sixty handler visits.",
+        "05BA0F": "Clear the explicit long-addressed byte.",
+        "05BA15": "Start script zero and return through the shared service."
+      }
+    },
+    {
+      "at": "05BA19",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "Active carrier dispatcher.",
+      "notes": {
+        "05BA1B": "Call one of six bank $05 states selected by the byte offset.",
+        "05BA1E": "Refresh the range and processing flag after the state returns.",
+        "05BA22": "Advance the current script last. State logic sees the earlier marker."
+      }
+    },
+    {
+      "at": "05BA32",
+      "count": 5,
+      "m": 8,
+      "x": 8,
+      "role": "Initial wait.",
+      "notes": {
+        "05BA32": "Decrement before testing.",
+        "05BA34": "Wait while nonzero.",
+        "05BA38": "Set offset two. Movement begins on the next dispatch."
+      }
+    },
+    {
+      "at": "05BA3B",
+      "count": 12,
+      "m": 8,
+      "x": 8,
+      "role": "Descend at fixed speed.",
+      "notes": {
+        "05BA3B": "Subtract the signed speed from Y, moving down two pixels.",
+        "05BA3F": "Widen A and clear carry.",
+        "05BA44": "Form camera Y plus 108.",
+        "05BA47": "Compare that threshold against the moved integer Y.",
+        "05BA4B": "Stay while bit 15 of threshold minus Y is clear, including equality.",
+        "05BA4F": "On crossing set step four.",
+        "05BA53": "Start script one."
+      }
+    },
+    {
+      "at": "05BA58",
+      "count": 16,
+      "m": 8,
+      "x": 8,
+      "role": "Brake to zero.",
+      "notes": {
+        "05BA58": "Move using the old speed.",
+        "05BA62": "Increase the native speed by 32 subpixels.",
+        "05BA64": "Store the new signed speed.",
+        "05BA68": "Stay until the 16-bit sum is exactly zero. SEP preserves Z.",
+        "05BA6C": "Enter the release sequence.",
+        "05BA6E": "Reset the release stage.",
+        "05BA72": "Set a sixty-visit wait.",
+        "05BA76": "Start script two."
+      }
+    },
+    {
+      "at": "05BA7B",
+      "count": 6,
+      "m": 8,
+      "x": 8,
+      "role": "Wait before release.",
+      "notes": {
+        "05BA7D": "A nonzero release stage runs the longer countdown.",
+        "05BA81": "Only an already-zero timer samples the marker.",
+        "05BA83": "Decrement and return even if the result is zero."
+      }
+    },
+    {
+      "at": "05BA86",
+      "count": 8,
+      "m": 8,
+      "x": 8,
+      "role": "Check the previous script marker.",
+      "notes": {
+        "05BA88": "Bit seven clear leaves the timer at zero and retries this check.",
+        "05BA8C": "Start script three.",
+        "05BA90": "Set the release stage to one.",
+        "05BA94": "Load a fresh 120-count delay.",
+        "05BA96": "Return without spending a count yet."
+      }
+    },
+    {
+      "at": "05BA98",
+      "count": 7,
+      "m": 8,
+      "x": 8,
+      "role": "Single allocation opportunity.",
+      "notes": {
+        "05BA9A": "An already-zero timer ends this stage.",
+        "05BA9C": "Decrement once.",
+        "05BAA0": "Compare the reduced value with 90.",
+        "05BAA2": "All other values skip allocation.",
+        "05BAA4": "Tail-jump into the spawn helper on visit 30. Its RTS returns to the active dispatcher."
+      }
+    },
+    {
+      "at": "05BAA7",
+      "count": 6,
+      "m": 8,
+      "x": 8,
+      "role": "Finish the release hold.",
+      "notes": {
+        "05BAA9": "Return to script two.",
+        "05BAAD": "Advance the release stage.",
+        "05BAB1": "Enter acceleration step eight on the visit after reaching zero."
+      }
+    },
+    {
+      "at": "05BAB4",
+      "count": 14,
+      "m": 8,
+      "x": 8,
+      "role": "Accelerate upward.",
+      "notes": {
+        "05BAB4": "Integrate first, starting with zero speed.",
+        "05BABE": "Increase speed by 32 subpixels.",
+        "05BAC0": "Save the new velocity.",
+        "05BAC7": "Continue until the word is exactly +512.",
+        "05BACB": "Enter fixed-speed exit.",
+        "05BACF": "Start script four."
+      }
+    },
+    {
+      "at": "05BAD4",
+      "count": 6,
+      "m": 8,
+      "x": 8,
+      "role": "Leave the active range.",
+      "notes": {
+        "05BAD4": "Move up two pixels.",
+        "05BADA": "Nonzero +$0E permits another update. This flag is read before the wrapper refreshes it.",
+        "05BADE": "Zero selects retirement phase four."
+      }
+    },
+    {
+      "at": "05BAE1",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Carrier retirement.",
+      "notes": {
+        "05BAE1": "Clear the slot through the shared service, independently of the spawned actor."
+      }
+    },
+    {
+      "at": "05BAE5",
+      "count": 15,
+      "m": 8,
+      "x": 8,
+      "role": "Attempt to allocate actor $4F.",
+      "notes": {
+        "05BAE5": "Use wide indexes for the slot address.",
+        "05BAE7": "Scan the type 3 pool. Both exits give byte A and wide X.",
+        "05BAEB": "Failure skips all child writes. The timer has already passed its sole trigger.",
+        "05BAED": "Activate the free leading byte.",
+        "05BAF2": "Assign ID $4F. No subtype or owner pointer is initialized here.",
+        "05BAF9": "Copy the parent integer X only.",
+        "05BAFF": "Add 32 to the parent integer Y.",
+        "05BB02": "Store the child Y word.",
+        "05BB05": "Normalize both widths on either path. Failure arrives with byte A, success with word A."
+      }
+    },
+    {
+      "at": "02E15C",
+      "count": 38,
+      "m": 8,
+      "x": 8,
+      "role": "Compute the ID-based record used by the carrier.",
+      "notes": {
+        "02E15C": "Widen both widths.",
+        "02E15E": "Clear the pair at +$30.",
+        "02E162": "Keep just the ID byte.",
+        "02E166": "Save ID minus one.",
+        "02E16C": "Form five times ID minus one in parentheses, $00D7 for $2C.",
+        "02E16F": "Save the offset and transfer it to X.",
+        "02E173": "Clear three motion words through +$1F.",
+        "02E17D": "Set phase two.",
+        "02E182": "Copy table byte two to +$26, one here.",
+        "02E187": "Byte three supplies HP five.",
+        "02E18C": "Byte four gives response $0E.",
+        "02E191": "Store the first selector $67.",
+        "02E193": "Read selector $5E and zero extend with XBA.",
+        "02E19F": "Store the first indexed lookup result.",
+        "02E1A5": "Store the second result as flags.",
+        "02E1A7": "Clear +$10.",
+        "02E1A9": "Return to both byte widths."
+      }
+    },
+    {
+      "at": "02D8A7",
+      "count": 13,
+      "m": 8,
+      "x": 16,
+      "role": "Find a type 3 slot.",
+      "notes": {
+        "02D8A7": "Widen A and indexes.",
+        "02D8A9": "First candidate $0D18.",
+        "02D8AC": "Test the complete first word including phase.",
+        "02D8AF": "Zero preserves the address in X.",
+        "02D8B3": "Advance by $40 bytes.",
+        "02D8BA": "Scan fifteen slots ending before $10D8.",
+        "02D8BE": "Return one with Z clear on exhaustion."
+      }
+    },
+    {
+      "at": "02D8C1",
+      "count": 2,
+      "m": 16,
+      "x": 16,
+      "role": "Allocation success.",
+      "notes": {
+        "02D8C1": "Set M and Z, retain wide X and the free address."
+      }
+    },
+    {
+      "at": "02D928",
+      "count": 6,
+      "m": 8,
+      "x": 8,
+      "role": "Common retirement.",
+      "notes": {
+        "02D92A": "Clear two bytes starting at activity.",
+        "02D92C": "Clear both state bytes.",
+        "02D92E": "Clear the flag and marker pair. This helper does not reset the global room bit."
+      }
+    },
+    {
+      "at": "02D636",
+      "count": 18,
+      "m": 8,
+      "x": 8,
+      "role": "Refresh camera-relative range after a carrier step.",
+      "notes": {
+        "02D63B": "Subtract the camera X origin.",
+        "02D63F": "Add 32 modulo 65536.",
+        "02D645": "An unsigned result of at least 320 fails.",
+        "02D64A": "Subtract camera Y from the actor integer Y.",
+        "02D64E": "Bias by 32.",
+        "02D654": "An unsigned result below 288 passes.",
+        "02D658": "Clear the whole range byte on failure."
+      }
+    },
+    {
+      "at": "02D65B",
+      "count": 8,
+      "m": 16,
+      "x": 8,
+      "role": "Accept the actor and select its processing class.",
+      "notes": {
+        "02D65B": "Restore byte A without changing branch flags.",
+        "02D65F": "Set +$0E to $81.",
+        "02D663": "Use class four for the carrier.",
+        "02D665": "Nonnegative class values index the dispatch unchanged.",
+        "02D669": "Use the class as a bank $02 byte offset."
+      }
+    },
+    {
+      "at": "02D6B9",
+      "count": 11,
+      "m": 8,
+      "x": 8,
+      "role": "Queue an in-range class-four slot.",
+      "notes": {
+        "02D6BE": "At 32 entries return without queuing. The parent flag was already set.",
+        "02D6C0": "Double the byte count for word storage.",
+        "02D6C4": "Read the actor direct-page address.",
+        "02D6C5": "Write the two-byte slot address.",
+        "02D6CA": "Advance the queue count."
+      }
+    },
+    {
+      "at": "80FC92",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "ID $4F bridge.",
+      "notes": {
+        "80FC92": "The allocated actor goes to bank $3C, not the routine following the carrier helper."
+      }
+    },
+    {
+      "at": "3CBECE",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Independent actor $4F phase dispatch.",
+      "notes": {
+        "3CBED0": "Index the bank $3C phase table. This review follows phases zero, two and four."
+      }
+    },
+    {
+      "at": "3CBF04",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Child setup step table.",
+      "notes": {
+        "3CBF06": "Four byte offsets select clear, gate, delay and entry. The parent does not explicitly zero this step."
+      }
+    },
+    {
+      "at": "3CBF11",
+      "count": 10,
+      "m": 8,
+      "x": 8,
+      "role": "Start with setup step zero.",
+      "notes": {
+        "3CBF13": "Start at offset $26 for a descending word loop.",
+        "3CBF15": "Clear bytes $0880 through $08A7.",
+        "3CBF1A": "Continue through offset zero for twenty writes.",
+        "3CBF20": "Select the gate step."
+      }
+    },
+    {
+      "at": "3CBF23",
+      "count": 61,
+      "m": 8,
+      "x": 8,
+      "role": "Wait for the child entry condition and initialize dedicated combat fields.",
+      "notes": {
+        "3CBF28": "A clear bit two of $0A03 returns without advancing.",
+        "3CBF2C": "Set the low byte of the descriptor address.",
+        "3CBF30": "Complete the $CDE3 descriptor word.",
+        "3CBF34": "Copy the low integer X byte.",
+        "3CBF3A": "Subtract eight from the low integer Y byte only.",
+        "3CBF3C": "Commit the byte without propagation to the next one.",
+        "3CBF3E": "Copy that result to the shared state.",
+        "3CBF43": "Set a global control byte.",
+        "3CBF48": "Set the activity flag for contact.",
+        "3CBF4A": "Clear local flags and the +$30 timer.",
+        "3CBF50": "Set HP to eighteen without calling the common $2C initializer.",
+        "3CBF52": "Duplicate the starting value.",
+        "3CBF56": "Store half that amount, nine.",
+        "3CBF5B": "Set contact value three.",
+        "3CBF5F": "Set response byte $18.",
+        "3CBF66": "Copy three setup words through $0306.",
+        "3CBF79": "Set the adjacent shared byte to $FF.",
+        "3CBF80": "Seed two shared bytes from one long read.",
+        "3CBF88": "Run the common request helper. It returns in byte modes via $008799.",
+        "3CBF8E": "Set the paired control bytes at $00CF and $00CE to nine.",
+        "3CBF98": "Set the global control byte again.",
+        "3CBF9B": "Clear the three end-of-slot bytes through +$3F.",
+        "3CBFA1": "Reset the class byte.",
+        "3CBFA5": "Set +$3C to one.",
+        "3CBFA9": "Arm a 60-count delay.",
+        "3CBFAD": "Enter child step four."
+      }
+    },
+    {
+      "at": "3CBFB0",
+      "count": 7,
+      "m": 8,
+      "x": 8,
+      "role": "Delay before entry.",
+      "notes": {
+        "3CBFB2": "Wait until the decremented byte reaches zero.",
+        "3CBFB6": "Submit a second request.",
+        "3CBFBC": "Enter step six."
+      }
+    },
+    {
+      "at": "3CBFBF",
+      "count": 6,
+      "m": 8,
+      "x": 8,
+      "role": "Switch to child combat.",
+      "notes": {
+        "3CBFBF": "Call the local setup helper.",
+        "3CBFC4": "Set phase two.",
+        "3CBFC6": "Reset both attack state bytes."
+      }
+    },
+    {
+      "at": "3CBFCB",
+      "count": 15,
+      "m": 8,
+      "x": 8,
+      "role": "Check for the end of child combat.",
+      "notes": {
+        "3CBFCD": "Run a child-specific state before checking counters or HP.",
+        "3CBFD2": "A zero timer skips decrement.",
+        "3CBFD4": "Decrease a running timer.",
+        "3CBFD8": "Zero HP enters the ending path.",
+        "3CBFDA": "Query the shared hit service.",
+        "3CBFDE": "A negative result also enters the ending path.",
+        "3CBFE0": "Zero skips the positive-response writes.",
+        "3CBFE4": "Set response one on a positive result.",
+        "3CBFE8": "Load sixty in the shared timer.",
+        "3CBFEB": "Join the common post-update calls."
+      }
+    },
+    {
+      "at": "3CBFED",
+      "count": 10,
+      "m": 8,
+      "x": 8,
+      "role": "Select the child ending phase.",
+      "notes": {
+        "3CBFEF": "Set phase four.",
+        "3CBFF3": "Load $F0 into the ending countdown.",
+        "3CBFF6": "Even on the transition the common contact service still runs.",
+        "3CBFFA": "Begin the local post-update sequence.",
+        "3CBFFD": "Run the second local helper.",
+        "3CC000": "Repeat the helper used when combat began.",
+        "3CC003": "Run the last local helper."
+      }
+    },
+    {
+      "at": "3CC344",
+      "count": 30,
+      "m": 8,
+      "x": 8,
+      "role": "Release room state when the child ending countdown expires.",
+      "notes": {
+        "3CC344": "Call the shared service before the final timer test.",
+        "3CC34D": "Bit two clear skips the conditional control write.",
+        "3CC354": "The second bit of $09CB must also be set.",
+        "3CC358": "Write $13 to the control byte.",
+        "3CC360": "Seed two signed scratch words with -16.",
+        "3CC369": "Write two dimensions of 32.",
+        "3CC372": "Pass the final scratch word seven.",
+        "3CC377": "Run the helper with those scratch arguments.",
+        "3CC37B": "Count down from $F0.",
+        "3CC37E": "Return while nonzero.",
+        "3CC382": "Restore the control byte.",
+        "3CC387": "Run the final service with argument one.",
+        "3CC38D": "Clear precisely the bit set by the $2C carrier.",
+        "3CC390": "Clear the byte set to $FF by this child.",
+        "3CC393": "Tail-call slot retirement."
+      }
+    },
+    {
+      "at": "3CC397",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Keep the ending phase active.",
+      "notes": {
+        "3CC397": "Return for another countdown visit."
+      }
+    }
+  ],
+  "fields": [
+    {
+      "base": "Low RAM",
+      "offset": "$0D18 through $10D7",
+      "size": 960,
+      "meaning": "Fifteen actor records, stride $40. Processing tests the activity byte. Allocation requires zero activity and phase as one word.",
+      "refs": [
+        "80DCC2",
+        "80DCC8",
+        "80DCD7",
+        "80DCDA",
+        "02D8A9",
+        "02D8AC",
+        "02D8B3",
+        "02D8B7"
+      ]
+    },
+    {
+      "base": "Type 3 slot",
+      "offset": "+$0A",
+      "size": 1,
+      "meaning": "ID multiplied by two in byte A at dispatch. The carrier writes $4F to the new slot.",
+      "refs": [
+        "80DD20",
+        "05BAF2",
+        "02E160"
+      ]
+    },
+    {
+      "base": "Carrier direct page",
+      "offset": "+$01",
+      "size": 1,
+      "meaning": "Phase offsets zero, two and four for setup, active logic and retirement.",
+      "refs": [
+        "05B9CA",
+        "05BA03",
+        "05BADE"
+      ]
+    },
+    {
+      "base": "Carrier direct page",
+      "offset": "+$02",
+      "size": 1,
+      "meaning": "Active step offsets zero through ten in increments of two. Six selects the release sequence.",
+      "refs": [
+        "05BA05",
+        "05BA19",
+        "05BA38",
+        "05BA4F",
+        "05BA6C",
+        "05BAB1",
+        "05BACB"
+      ]
+    },
+    {
+      "base": "Carrier direct page",
+      "offset": "+$05",
+      "size": 2,
+      "meaning": "Integer X in pixels. Replaced by camera X plus 160 and copied directly to the spawned slot.",
+      "refs": [
+        "05B9EF",
+        "05BAF7",
+        "05BAF9"
+      ]
+    },
+    {
+      "base": "Carrier direct page",
+      "offset": "+$08",
+      "size": 2,
+      "meaning": "Integer Y in pixels. Starts at camera Y minus 32. Release copies this word plus 32 to the child. Fractional position is not copied.",
+      "refs": [
+        "05B9F8",
+        "05BA47",
+        "05BAFC",
+        "05BB02"
+      ]
+    },
+    {
+      "base": "Carrier direct page",
+      "offset": "+$0E",
+      "size": 1,
+      "meaning": "Range flag refreshed after movement. The dispatcher first clears bit seven. An accepted $81 still reads as nonzero on the following visit.",
+      "refs": [
+        "80DD1E",
+        "05BAD8",
+        "02D658",
+        "02D65F"
+      ]
+    },
+    {
+      "base": "Carrier direct page",
+      "offset": "+$0F",
+      "size": 1,
+      "meaning": "Previous marker byte. Bit seven is required after the 60-count hold, before entering the 120-count release stage.",
+      "refs": [
+        "05BA86",
+        "05BA88",
+        "05BA22"
+      ]
+    },
+    {
+      "base": "Carrier direct page",
+      "offset": "+$12",
+      "size": 1,
+      "meaning": "Queue class four. Even offsets address words in bank $02.",
+      "refs": [
+        "05B9E4",
+        "02D663"
+      ]
+    },
+    {
+      "base": "Carrier direct page",
+      "offset": "+$1C",
+      "size": 2,
+      "meaning": "Signed word in 1/256 pixel per movement visit. The service at $02D812 subtracts it from Y. Starts at -512 and steps toward +512 in increments of 32 separated by a hold at zero.",
+      "refs": [
+        "05B9FD",
+        "05BA62",
+        "05BA64",
+        "05BABE",
+        "05BAC0"
+      ]
+    },
+    {
+      "base": "Carrier direct page",
+      "offset": "+$34",
+      "size": 1,
+      "meaning": "Sixty initial visits, then sixty before the marker check. The next 120-count interval triggers allocation exactly when decrement leaves 90.",
+      "refs": [
+        "05BA0B",
+        "05BA32",
+        "05BA72",
+        "05BA7F",
+        "05BA83",
+        "05BA94",
+        "05BA9C",
+        "05BA9E"
+      ]
+    },
+    {
+      "base": "Carrier direct page",
+      "offset": "+$35",
+      "size": 1,
+      "meaning": "Zero before the marker, one during the 120-count delay, two when exiting that step. The counter advances independently of spawn success.",
+      "refs": [
+        "05BA6E",
+        "05BA7B",
+        "05BA90",
+        "05BAAD"
+      ]
+    },
+    {
+      "base": "ROM assuming DBR $06",
+      "offset": "$E365",
+      "size": 5,
+      "meaning": "Row $E28E + 5 * ($2C - 1). Selectors $67 and $5E precede contact one, HP five and response $0E.",
+      "refs": [
+        "02E16C",
+        "02E17F",
+        "02E184",
+        "02E189",
+        "02E18E",
+        "02E193"
+      ]
+    },
+    {
+      "base": "Carrier direct page",
+      "offset": "+$26",
+      "size": 3,
+      "meaning": "Consecutive contact, HP and response bytes populated from the common row. The reviewed carrier active wrapper has no incoming hit call equivalent to the child check.",
+      "refs": [
+        "02E182",
+        "02E187",
+        "02E18C"
+      ]
+    },
+    {
+      "base": "Low RAM",
+      "offset": "$1E5D",
+      "size": 2,
+      "meaning": "Camera integer X used during initialization and the subsequent range checks.",
+      "refs": [
+        "05B9EC",
+        "02D63B"
+      ]
+    },
+    {
+      "base": "Low RAM",
+      "offset": "$1E60",
+      "size": 2,
+      "meaning": "Camera integer Y used during entry, descent threshold and range checks. In ordinary relative pixels, accepted Y runs from -32 through 255.",
+      "refs": [
+        "05B9F5",
+        "05BA44",
+        "02D64A"
+      ]
+    },
+    {
+      "base": "Low RAM",
+      "offset": "$00EB",
+      "size": 1,
+      "meaning": "Class-four queue count, bounded by 32.",
+      "refs": [
+        "02D6B9",
+        "02D6BC",
+        "02D6CA"
+      ]
+    },
+    {
+      "base": "Low RAM",
+      "offset": "$07C0",
+      "size": 64,
+      "meaning": "Up to 32 low-RAM slot base addresses with a two-byte stride.",
+      "refs": [
+        "02D6C0",
+        "02D6C5"
+      ]
+    },
+    {
+      "base": "Low RAM",
+      "offset": "$1F5F",
+      "size": 1,
+      "meaning": "Bit zero is raised by the carrier and cleared by the spawned actor on its delayed ending path. Other bits are preserved.",
+      "refs": [
+        "05B9DB",
+        "3CC38D"
+      ]
+    },
+    {
+      "base": "Low RAM",
+      "offset": "$1F60",
+      "size": 1,
+      "meaning": "Child entry sets $FF, delayed cleanup restores zero.",
+      "refs": [
+        "3CBF79",
+        "3CC390"
+      ]
+    },
+    {
+      "base": "Extended WRAM",
+      "offset": "$7FCD90",
+      "size": 1,
+      "meaning": "Cleared by the carrier at initialization. Later use is not established here.",
+      "refs": [
+        "05BA0F"
+      ]
+    },
+    {
+      "base": "Low RAM",
+      "offset": "$0A03",
+      "size": 1,
+      "meaning": "Child initialization waits for bit two. No timeout is visible in that step.",
+      "refs": [
+        "3CBF23",
+        "3CBF26"
+      ]
+    },
+    {
+      "base": "Actor $4F direct page",
+      "offset": "+$01",
+      "size": 1,
+      "meaning": "Child phase byte. Zero handles setup, two combat and four the ending delay.",
+      "refs": [
+        "3CBECE",
+        "3CBFC4",
+        "3CBFEF"
+      ]
+    },
+    {
+      "base": "Actor $4F direct page",
+      "offset": "+$02",
+      "size": 1,
+      "meaning": "Setup offsets 0, 2, 4 and 6. Reused for the combat table after reset.",
+      "refs": [
+        "3CBF04",
+        "3CBF20",
+        "3CBFAD",
+        "3CBFBC",
+        "3CBFC6",
+        "3CBFCB"
+      ]
+    },
+    {
+      "base": "Actor $4F direct page",
+      "offset": "+$20",
+      "size": 2,
+      "meaning": "The entry path writes the low and high descriptor bytes separately to form $CDE3.",
+      "refs": [
+        "3CBF2C",
+        "3CBF30"
+      ]
+    },
+    {
+      "base": "Actor $4F direct page",
+      "offset": "+$26",
+      "size": 3,
+      "meaning": "Explicit contact value three, HP eighteen and response $18. A positive hit result later writes response one.",
+      "refs": [
+        "3CBF50",
+        "3CBF5B",
+        "3CBF5F",
+        "3CBFD6",
+        "3CBFE4"
+      ]
+    },
+    {
+      "base": "Actor $4F direct page",
+      "offset": "+$3A",
+      "size": 1,
+      "meaning": "Child-specific 60-visit setup countdown.",
+      "refs": [
+        "3CBFA9",
+        "3CBFB0"
+      ]
+    },
+    {
+      "base": "Low RAM",
+      "offset": "$0880",
+      "size": 40,
+      "meaning": "Twenty words zeroed at child step zero, including the later shared counters and coordinate bytes.",
+      "refs": [
+        "3CBF13",
+        "3CBF15",
+        "3CBF1A"
+      ]
+    },
+    {
+      "base": "Low RAM",
+      "offset": "$08A1",
+      "size": 3,
+      "meaning": "Initial HP copy and the low integer X and adjusted Y bytes, in that order.",
+      "refs": [
+        "3CBF52",
+        "3CBF34",
+        "3CBF3E"
+      ]
+    },
+    {
+      "base": "Low RAM",
+      "offset": "$0890",
+      "size": 1,
+      "meaning": "Countdown loaded with 240 at the transition to phase four. Final cleanup follows decrement to zero.",
+      "refs": [
+        "3CBFF3",
+        "3CC37B",
+        "3CC37E"
+      ]
+    }
+  ],
+  "pointers": [
+    {
+      "at": "80FA87",
+      "width": 2,
+      "bank": "80",
+      "target": "80FBE3",
+      "use": "80DD24",
+      "meaning": "ID $2C bridge. Program-bank table offset $58."
+    },
+    {
+      "at": "80FACD",
+      "width": 2,
+      "bank": "80",
+      "target": "80FC92",
+      "use": "80DD24",
+      "meaning": "ID $4F bridge. Program-bank table offset $9E."
+    },
+    {
+      "at": "05B9CF",
+      "width": 2,
+      "bank": "05",
+      "target": "05B9D5",
+      "use": "05B9CC",
+      "meaning": "Initialize the carrier independently of the placement coordinates. Program-bank table offset $00."
+    },
+    {
+      "at": "05B9D1",
+      "width": 2,
+      "bank": "05",
+      "target": "05BA19",
+      "use": "05B9CC",
+      "meaning": "Active carrier dispatcher. Program-bank table offset $02."
+    },
+    {
+      "at": "05B9D3",
+      "width": 2,
+      "bank": "05",
+      "target": "05BAE1",
+      "use": "05B9CC",
+      "meaning": "Carrier retirement. Program-bank table offset $04."
+    },
+    {
+      "at": "05BA26",
+      "width": 2,
+      "bank": "05",
+      "target": "05BA32",
+      "use": "05BA1B",
+      "meaning": "Initial wait. Program-bank table offset $00."
+    },
+    {
+      "at": "05BA28",
+      "width": 2,
+      "bank": "05",
+      "target": "05BA3B",
+      "use": "05BA1B",
+      "meaning": "Descend at fixed speed. Program-bank table offset $02."
+    },
+    {
+      "at": "05BA2A",
+      "width": 2,
+      "bank": "05",
+      "target": "05BA58",
+      "use": "05BA1B",
+      "meaning": "Brake to zero. Program-bank table offset $04."
+    },
+    {
+      "at": "05BA2C",
+      "width": 2,
+      "bank": "05",
+      "target": "05BA7B",
+      "use": "05BA1B",
+      "meaning": "Wait before release. Program-bank table offset $06."
+    },
+    {
+      "at": "05BA2E",
+      "width": 2,
+      "bank": "05",
+      "target": "05BAB4",
+      "use": "05BA1B",
+      "meaning": "Accelerate upward. Program-bank table offset $08."
+    },
+    {
+      "at": "05BA30",
+      "width": 2,
+      "bank": "05",
+      "target": "05BAD4",
+      "use": "05BA1B",
+      "meaning": "Leave the active range. Program-bank table offset $0A."
+    },
+    {
+      "at": "02D670",
+      "width": 2,
+      "bank": "02",
+      "target": "02D6B9",
+      "use": "02D669",
+      "meaning": "Queue an in-range class-four slot. Program-bank table offset $04."
+    },
+    {
+      "at": "3CBED3",
+      "width": 2,
+      "bank": "3C",
+      "target": "3CBF04",
+      "use": "3CBED0",
+      "meaning": "Child setup step table. Program-bank table offset $00."
+    },
+    {
+      "at": "3CBED5",
+      "width": 2,
+      "bank": "3C",
+      "target": "3CBFCB",
+      "use": "3CBED0",
+      "meaning": "Check for the end of child combat. Program-bank table offset $02."
+    },
+    {
+      "at": "3CBED7",
+      "width": 2,
+      "bank": "3C",
+      "target": "3CC344",
+      "use": "3CBED0",
+      "meaning": "Release room state when the child ending countdown expires. Program-bank table offset $04."
+    },
+    {
+      "at": "3CBF09",
+      "width": 2,
+      "bank": "3C",
+      "target": "3CBF11",
+      "use": "3CBF06",
+      "meaning": "Start with setup step zero. Program-bank table offset $00."
+    },
+    {
+      "at": "3CBF0B",
+      "width": 2,
+      "bank": "3C",
+      "target": "3CBF23",
+      "use": "3CBF06",
+      "meaning": "Wait for the child entry condition and initialize dedicated combat fields. Program-bank table offset $02."
+    },
+    {
+      "at": "3CBF0D",
+      "width": 2,
+      "bank": "3C",
+      "target": "3CBFB0",
+      "use": "3CBF06",
+      "meaning": "Delay before entry. Program-bank table offset $04."
+    },
+    {
+      "at": "3CBF0F",
+      "width": 2,
+      "bank": "3C",
+      "target": "3CBFBF",
+      "use": "3CBF06",
+      "meaning": "Switch to child combat. Program-bank table offset $06."
+    },
+    {
+      "at": "80DCCD",
+      "width": 2,
+      "bank": "80",
+      "target": "80DD10",
+      "use": "80DCCC",
+      "meaning": "Type 3 dispatch."
+    },
+    {
+      "at": "80FBE4",
+      "width": 3,
+      "bank": "05",
+      "target": "05B9CA",
+      "use": "80FBE3",
+      "meaning": "Carrier phase table."
+    },
+    {
+      "at": "05B9DF",
+      "width": 3,
+      "bank": "02",
+      "target": "02E15C",
+      "use": "05B9DE",
+      "meaning": "Compute the ID-based record used by the carrier."
+    },
+    {
+      "at": "05BA1F",
+      "width": 3,
+      "bank": "02",
+      "target": "02D636",
+      "use": "05BA1E",
+      "meaning": "Refresh camera-relative range after a carrier step."
+    },
+    {
+      "at": "05BAA5",
+      "width": 2,
+      "bank": "05",
+      "target": "05BAE5",
+      "use": "05BAA4",
+      "meaning": "Attempt to allocate actor $4F."
+    },
+    {
+      "at": "05BAE2",
+      "width": 3,
+      "bank": "02",
+      "target": "02D928",
+      "use": "05BAE1",
+      "meaning": "Common retirement."
+    },
+    {
+      "at": "05BAE8",
+      "width": 3,
+      "bank": "02",
+      "target": "02D8A7",
+      "use": "05BAE7",
+      "meaning": "Find a type 3 slot."
+    },
+    {
+      "at": "80FC93",
+      "width": 3,
+      "bank": "3C",
+      "target": "3CBECE",
+      "use": "80FC92",
+      "meaning": "Independent actor $4F phase dispatch."
+    },
+    {
+      "at": "3CC394",
+      "width": 3,
+      "bank": "02",
+      "target": "02D928",
+      "use": "3CC393",
+      "meaning": "Common retirement."
+    }
+  ],
+  "gaps": [
+    "No runtime capture. The event establishes a placement, not activation or an observed room transition. The roster and boss module show no named Genjibo or Shurikein binding. The ID link alone does not resolve the Shurikein label in the inventory.",
+    "With fixed camera and zero Y fraction, the descent exceeds +108 on move 71 at +110. Braking adds 17 pixels over sixteen visits, placing the carrier at +127 and the successful release at +159 before the child adjusts itself. These are arithmetic predictions. The actual wait for marker bit seven varies with script timing.",
+    "Only the child entry, handoff and exit are covered here. The child attack table, the source of the $0A03 gate and the wider effects of the shared room bytes need separate review. No parent backpointer is written by the spawn helper. The normal child exit clears the room bit. No equivalent clear on a failed allocation appears in this carrier path. Other cleanup mechanisms remain possible."
+  ]
+}

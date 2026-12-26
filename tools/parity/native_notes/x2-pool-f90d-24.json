@@ -1,0 +1,1252 @@
+{
+  "id": "x2-pool-f90d-24",
+  "game": "X2",
+  "title": "Vehicle shot that inherits its launch frame motion",
+  "summary": "Static X2 USA SHA-1 637079014421563283CDED6AEAA0604597B2E33C. The $F90D weapon pool has no direct stage family. One construction path starts with stage 07 type 1 id $35 placements at indices 15 and 68, parameter $40, positions (824,5520) and (3544,4944). If $0CC8 is free, this scene id initializes its selector to 1. That controller can emit weapon id $24 in response to a masked input edge. Its pose timer permits new requests while nonzero and resets even on pool exhaustion. The weapon first inherits the creator's integer displacement. On the first update beginning with a negative animation marker it still follows the creator. Independent signed 8.8 horizontal motion starts on the next eligible update. Both weapon scans establish byte A and indices. The $80 mirror of $00 supplies program-bank dispatch words. Data reads assume DBR $06 retained from $00:8038..803B.",
+  "sources": [
+    "docs/parity/native-code/x2/x2-weapon-slots.md",
+    "docs/parity/native-code/x2/x2-service-00d834.md",
+    "docs/parity/native-code/x2/x2-actor-rideroid-g.md",
+    "docs/parity/native-code/x2/x2-service-08d865.md",
+    "docs/parity/native-code/x2/x2-boot-scheduler.md",
+    "MegaEDXCore/MegaEDX/MMXCore.cs",
+    "EnemyExtractor/RomImage.cs"
+  ],
+  "blocks": [
+    {
+      "at": "80D0A0",
+      "m": 8,
+      "x": 8,
+      "role": "Ordinary weapon scan.",
+      "notes": {
+        "80D0A2": "Start at $10D8.",
+        "80D0A5": "D is the active weapon record.",
+        "80D0A6": "Byte accumulator and indices.",
+        "80D0AA": "Skip free records.",
+        "80D0AC": "Save coordinates, then dispatch.",
+        "80D0B2": "Use the other loop tail when $1F25 is set.",
+        "80D0B7": "Add the $40-byte stride.",
+        "80D0BD": "Nine slots before $1318."
+      },
+      "count": 16
+    },
+    {
+      "at": "80D0C2",
+      "m": 8,
+      "x": 8,
+      "role": "Restricted weapon scan.",
+      "notes": {
+        "80D0C8": "Restore byte widths per slot.",
+        "80D0CC": "Skip free records.",
+        "80D0CE": "Positive status bypasses the controller.",
+        "80D0D0": "Negative status skips the ordinary coordinate snapshot.",
+        "80D0D3": "Rejoin the loop tail."
+      },
+      "count": 9
+    },
+    {
+      "at": "80D0D5",
+      "m": 8,
+      "x": 8,
+      "role": "Restricted presentation and iteration.",
+      "notes": {
+        "80D0D7": "Require bit 7 of the old display marker for presentation.",
+        "80D0D9": "Run just the camera gate.",
+        "80D0E0": "Return to the ordinary loop tail when the global switch clears.",
+        "80D0EB": "Walk the same nine slots."
+      },
+      "count": 12
+    },
+    {
+      "at": "80D0F0",
+      "m": 8,
+      "x": 8,
+      "role": "Snapshot the previous integer coordinates.",
+      "notes": {
+        "80D0F4": "Save integer X.",
+        "80D0F8": "Save integer Y. Fall through to the common dispatch."
+      },
+      "count": 5
+    },
+    {
+      "at": "80D0FA",
+      "m": 8,
+      "x": 8,
+      "role": "Shared controller dispatch.",
+      "notes": {
+        "80D0FA": "Byte A. X is already 8-bit.",
+        "80D0FE": "Clear only bit 7 of the admission marker.",
+        "80D102": "Double the weapon id for word indexing.",
+        "80D104": "Indexed jump via the program bank. The bridge RTS returns to the scan."
+      },
+      "count": 7
+    },
+    {
+      "at": "80F9E0",
+      "m": 8,
+      "x": 8,
+      "role": "Weapon selector $24 bridge.",
+      "notes": {
+        "80F9E0": "Long call into bank $01.",
+        "80F9E4": "Pop the original scan's local return."
+      },
+      "count": 2
+    },
+    {
+      "at": "01A931",
+      "m": 8,
+      "x": 8,
+      "role": "Primary phase dispatch.",
+      "notes": {
+        "01A931": "Read the even byte offset directly.",
+        "01A933": "Five words in bank $01. No index check."
+      },
+      "count": 2
+    },
+    {
+      "at": "01A940",
+      "m": 8,
+      "x": 8,
+      "role": "Initialize without a movement tick.",
+      "notes": {
+        "01A942": "Advance to primary phase 02.",
+        "01A944": "Reset the contact counter.",
+        "01A946": "Choose queue offset zero.",
+        "01A94D": "Word BIT, so V reads bit 6 of +$11.",
+        "01A94F": "Keep +$0800 if set.",
+        "01A951": "Otherwise select -$0800.",
+        "01A954": "Store horizontal 8.8 velocity.",
+        "01A959": "Select a centered descriptor with half extents 6,6 under DBR $06.",
+        "01A95F": "Set animation group $22.",
+        "01A963": "Initialize sequence $21. The helper restores P.",
+        "01A967": "Tail-call camera admission. RTL returns to the bridge."
+      },
+      "count": 18
+    },
+    {
+      "at": "01A96B",
+      "m": 8,
+      "x": 8,
+      "role": "Continue after phase 06.",
+      "notes": {
+        "01A96D": "Re-enter primary phase 02.",
+        "01A96F": "Clear the counter without resetting the movement phase. Fall through."
+      },
+      "count": 3
+    },
+    {
+      "at": "01A971",
+      "m": 8,
+      "x": 8,
+      "role": "Check the residual admission marker.",
+      "notes": {
+        "01A973": "A previous $81 survives the scan as $01.",
+        "01A975": "Zero immediately releases the record."
+      },
+      "count": 3
+    },
+    {
+      "at": "01A979",
+      "m": 8,
+      "x": 8,
+      "role": "Advance movement, then test the camera again.",
+      "notes": {
+        "01A97B": "Two word calls indexed by the raw secondary phase.",
+        "01A97E": "Both RTS paths return with byte A and indices."
+      },
+      "count": 3
+    },
+    {
+      "at": "01A986",
+      "m": 8,
+      "x": 8,
+      "role": "Inherit creator displacement through the transition tick.",
+      "notes": {
+        "01A988": "Test the sign before animation advancement.",
+        "01A98C": "Negative selects independent motion for the next dispatch.",
+        "01A990": "Initialize sequence $1E on transition.",
+        "01A994": "Advance animation on both branches, including the switch.",
+        "01A998": "Read word indices and coordinates.",
+        "01A99A": "Use the creator pointer directly, with no status check.",
+        "01A9A0": "Subtract its saved X from current X.",
+        "01A9A6": "Add the signed delta to the shot's current integer X.",
+        "01A9AC": "Repeat for Y.",
+        "01A9B2": "Leave both fractional bytes intact.",
+        "01A9B4": "Restore byte widths before returning."
+      },
+      "count": 23
+    },
+    {
+      "at": "01A9B7",
+      "m": 8,
+      "x": 8,
+      "role": "Independent motion.",
+      "notes": {
+        "01A9B7": "Apply horizontal velocity only, preserving P.",
+        "01A9BB": "Advance animation after moving."
+      },
+      "count": 3
+    },
+    {
+      "at": "01A9C0",
+      "m": 8,
+      "x": 8,
+      "role": "Common exit for phases 04 and 08.",
+      "notes": {
+        "01A9C0": "Increment the counter even if the scene pool is full.",
+        "01A9C2": "Try to spawn scene id $09, parameter 1.",
+        "01A9C6": "Always release the weapon."
+      },
+      "count": 3
+    },
+    {
+      "at": "80D00E",
+      "m": 8,
+      "x": 8,
+      "role": "Ordinary scene call site, after D installation.",
+      "notes": {
+        "80D00E": "Force byte widths.",
+        "80D012": "Skip free scene records.",
+        "80D016": "Clear the display sign bit.",
+        "80D01C": "Word dispatch by doubled scene id."
+      },
+      "count": 9
+    },
+    {
+      "at": "80D033",
+      "m": 8,
+      "x": 8,
+      "role": "Restricted scene call site.",
+      "notes": {
+        "80D037": "Skip free records.",
+        "80D039": "Only a negative status executes the handler in this pass.",
+        "80D043": "Same table as the ordinary scan."
+      },
+      "count": 10
+    },
+    {
+      "at": "80F7E0",
+      "m": 8,
+      "x": 8,
+      "role": "Scene id $35 bridge.",
+      "notes": {
+        "80F7E0": "Long call to the vehicle initializer."
+      },
+      "count": 1
+    },
+    {
+      "at": "80F7E4",
+      "m": 8,
+      "x": 16,
+      "role": "Scene bridge return.",
+      "notes": {
+        "80F7E4": "Returns from $00:DB4B with word indices. The scan reestablishes byte widths before the next dispatch."
+      },
+      "count": 1
+    },
+    {
+      "at": "03F5E8",
+      "m": 8,
+      "x": 8,
+      "role": "Create the singleton vehicle if available.",
+      "notes": {
+        "03F5EB": "An occupied record consumes the scene without replacing the vehicle.",
+        "03F5ED": "Activate $0CC8.",
+        "03F5F2": "Set its +$0A to 1.",
+        "03F5FB": "Clear the three phase bytes.",
+        "03F600": "Copy the scene parameter to +$33.",
+        "03F607": "Copy integer X.",
+        "03F60C": "Copy integer Y.",
+        "03F611": "Tail-call scene cleanup on both branches."
+      },
+      "count": 17
+    },
+    {
+      "at": "00DB4B",
+      "m": 8,
+      "x": 8,
+      "role": "Scene release and index width on return.",
+      "notes": {
+        "00DB4D": "Word indices even if the optional link is zero.",
+        "00DB51": "Skip backing marker cleanup for a null link.",
+        "00DB58": "Clear the byte through bank $7E.",
+        "00DB5B": "Restore DBR.",
+        "00DB62": "Finish clearing three record words.",
+        "00DB64": "Return with byte A and word indices."
+      },
+      "count": 16
+    },
+    {
+      "at": "80CF4F",
+      "m": 8,
+      "x": 8,
+      "role": "Singleton vehicle dispatch.",
+      "notes": {
+        "80CF52": "No update for an empty record.",
+        "80CF57": "Set D to $0CC8.",
+        "80CF5C": "Use the doubled selector in the program bank."
+      },
+      "count": 9
+    },
+    {
+      "at": "80CF7B",
+      "m": 8,
+      "x": 8,
+      "role": "Vehicle selector 1.",
+      "notes": {
+        "80CF7B": "Call the input and state controller."
+      },
+      "count": 2
+    },
+    {
+      "at": "00E52E",
+      "m": 8,
+      "x": 8,
+      "role": "Input history before remapping.",
+      "notes": {
+        "00E533": "Save the old logical word before the remapping pass."
+      },
+      "count": 4
+    },
+    {
+      "at": "00E55A",
+      "m": 8,
+      "x": 8,
+      "role": "Newly asserted input bits.",
+      "notes": {
+        "00E55F": "Complement the previous logical word.",
+        "00E562": "Keep current bits absent from the old word.",
+        "00E565": "Write the edge word. Its high byte becomes vehicle +$3A."
+      },
+      "count": 7
+    },
+    {
+      "at": "02A000",
+      "m": 8,
+      "x": 8,
+      "role": "Cache input and pre-update coordinates.",
+      "notes": {
+        "02A007": "Store held input.",
+        "02A00C": "Store new edges.",
+        "02A010": "Word BIT tests bit 6 of +$10 via V. Retain both inputs only if set.",
+        "02A014": "Otherwise clear both word copies.",
+        "02A018": "Record previous integer X.",
+        "02A01C": "Record previous integer Y.",
+        "02A022": "Raw byte offsets into the three-word primary table."
+      },
+      "count": 17
+    },
+    {
+      "at": "02A02B",
+      "m": 8,
+      "x": 8,
+      "role": "Vehicle initialization excerpt.",
+      "notes": {
+        "02A02D": "Set the primary phase to two.",
+        "02A043": "Clear the flag byte controlling input.",
+        "02A049": "Reset the firing pose timer."
+      },
+      "count": 15
+    },
+    {
+      "at": "02A074",
+      "m": 8,
+      "x": 8,
+      "role": "Vehicle update guard.",
+      "notes": {
+        "02A077": "Continue at $A07D when the bounds test clears carry.",
+        "02A079": "Otherwise clear the record."
+      },
+      "count": 3
+    },
+    {
+      "at": "02A0A6",
+      "m": 8,
+      "x": 8,
+      "role": "Vehicle substate call after the update guard.",
+      "notes": {
+        "02A0AA": "Merge the two status masks.",
+        "02A0AE": "Six word targets indexed by even offset."
+      },
+      "count": 5
+    },
+    {
+      "at": "02A16B",
+      "m": 8,
+      "x": 8,
+      "role": "Substate 04 gate.",
+      "notes": {
+        "02A172": "Status bit 2 permits the firing path.",
+        "02A176": "Otherwise transfer to a state change."
+      },
+      "count": 6
+    },
+    {
+      "at": "02A179",
+      "m": 8,
+      "x": 8,
+      "role": "Substate 04 order.",
+      "notes": {
+        "02A179": "Check the request before the later animation tick.",
+        "02A188": "Service the pose timer in the same update.",
+        "02A18B": "Tail-branch into the common end of this path."
+      },
+      "count": 7
+    },
+    {
+      "at": "02A18E",
+      "m": 8,
+      "x": 8,
+      "role": "Substate 06 firing site.",
+      "notes": {
+        "02A190": "Skip one-time setup on later visits.",
+        "02A1A1": "Check the input on either path."
+      },
+      "count": 10
+    },
+    {
+      "at": "02A1C2",
+      "m": 8,
+      "x": 8,
+      "role": "Substate 08 firing site.",
+      "notes": {
+        "02A1C4": "Skip one-time setup on later visits.",
+        "02A1D5": "Use the same request gate."
+      },
+      "count": 10
+    },
+    {
+      "at": "02A2BA",
+      "m": 8,
+      "x": 8,
+      "role": "Request gate and pose refresh.",
+      "notes": {
+        "02A2BC": "Reject when +$10 is negative.",
+        "02A2C2": "Require bit 6 of the buffered high edge byte.",
+        "02A2C6": "A running timer skips pose selection only. Allocation still runs.",
+        "02A2D2": "Select current animation nibble plus base plus three.",
+        "02A2DA": "Advance pose base by three.",
+        "02A2DC": "Try to emit a weapon.",
+        "02A2E1": "Reload 16 even when the allocator failed."
+      },
+      "count": 22
+    },
+    {
+      "at": "02A2E4",
+      "m": 8,
+      "x": 8,
+      "role": "Pose expiration and animation tick.",
+      "notes": {
+        "02A2E6": "Zero skips the countdown.",
+        "02A2EA": "Restore the prior pose only on the one-to-zero transition.",
+        "02A2F6": "Select the sequence three positions earlier.",
+        "02A2FE": "Reduce base modulo 256.",
+        "02A300": "Advance animation on all three paths."
+      },
+      "count": 17
+    },
+    {
+      "at": "02A619",
+      "m": 8,
+      "x": 8,
+      "role": "Local animation adapter.",
+      "notes": {
+        "02A619": "Shared selector restores processor status before RTL."
+      },
+      "count": 2
+    },
+    {
+      "at": "02A71C",
+      "m": 8,
+      "x": 8,
+      "role": "Try the weapon allocator.",
+      "notes": {
+        "02A71C": "Returns M8 X16 on both exits. X is a slot address only when Z is set."
+      },
+      "count": 1
+    },
+    {
+      "at": "02A720",
+      "m": 8,
+      "x": 16,
+      "role": "Construct the child on successful allocation.",
+      "notes": {
+        "02A720": "On failure go straight to the byte-width epilogue.",
+        "02A722": "Zero header becomes status 1.",
+        "02A727": "Issue control request $7A. The saved index returns intact after PLP, PLY, PLX at $00:8564.",
+        "02A72D": "Set id $24 in the weapon pool.",
+        "02A736": "Combine masked flags with creator +$33.",
+        "02A73B": "Copy +$18.",
+        "02A745": "Y = (+$0F & $30) >> 3. The successful zero-word read left the hidden high byte zero.",
+        "02A749": "Store the current D as the creator link.",
+        "02A74C": "Signed byte at pair offset Y in DBR $06.",
+        "02A755": "Skip sign fill for nonnegative X.",
+        "02A75C": "Word BIT tests +$33 bit 6. If clear skip negation.",
+        "02A765": "Write integer launch X.",
+        "02A768": "Read the second signed byte of the pair.",
+        "02A771": "Skip sign fill for nonnegative Y.",
+        "02A779": "Write integer launch Y without mirroring."
+      },
+      "count": 41
+    },
+    {
+      "at": "02A77C",
+      "m": 16,
+      "x": 16,
+      "role": "Allocation return, success shown.",
+      "notes": {
+        "02A77C": "Normalize both widths to 8. The failure branch enters here with M8 X16."
+      },
+      "count": 2
+    },
+    {
+      "at": "00DB02",
+      "m": 8,
+      "x": 8,
+      "role": "Find the first zero header in nine weapon records.",
+      "notes": {
+        "00DB07": "Both status and primary phase must be zero.",
+        "00DB0A": "Return success with A zero.",
+        "00DB0E": "Advance by $40.",
+        "00DB15": "Stop before $1318.",
+        "00DB19": "Return nonzero, byte A and word indices."
+      },
+      "count": 13
+    },
+    {
+      "at": "00DAFF",
+      "m": 16,
+      "x": 16,
+      "role": "Shared success exit for both pools.",
+      "notes": {
+        "00DAFF": "Force byte accumulator and Z set. Leave X 16-bit."
+      },
+      "count": 2
+    },
+    {
+      "at": "00D859",
+      "m": 8,
+      "x": 8,
+      "role": "Narrow camera test.",
+      "notes": {
+        "00D868": "Reject integer X outside [-32,287] relative to the camera.",
+        "00D877": "Accept Y in [-16,239].",
+        "00D87B": "Clear admission on either rejection."
+      },
+      "count": 18
+    },
+    {
+      "at": "00D87E",
+      "m": 16,
+      "x": 8,
+      "role": "Accepted before queue capacity testing.",
+      "notes": {
+        "00D882": "Write $81 before selecting a queue.",
+        "00D888": "Negative selector falls back to offset $0A.",
+        "00D88C": "Queue 0 applies to this shot at initialization."
+      },
+      "count": 8
+    },
+    {
+      "at": "00D8B0",
+      "m": 8,
+      "x": 8,
+      "role": "Queue zero return.",
+      "notes": {
+        "00D8B5": "A full queue leaves the marker intact.",
+        "00D8BC": "Write the record address.",
+        "00D8C4": "Return with byte widths."
+      },
+      "count": 11
+    },
+    {
+      "at": "00D9E3",
+      "m": 8,
+      "x": 8,
+      "role": "Signed X motion, nonnegative case.",
+      "notes": {
+        "00D9E4": "Clear carry and widen A.",
+        "00D9E8": "Add the signed 8.8 word to fraction and integer low byte.",
+        "00D9F0": "Choose extension from the velocity sign without disturbing carry.",
+        "00D9F4": "Carry into the integer high byte.",
+        "00D9F8": "Recover incoming widths."
+      },
+      "count": 12
+    },
+    {
+      "at": "00D9F9",
+      "m": 8,
+      "x": 8,
+      "role": "Return after positive step.",
+      "notes": {
+        "00D9F9": "Shot caller supplied M8 X8."
+      },
+      "count": 1
+    },
+    {
+      "at": "00D9FA",
+      "m": 8,
+      "x": 8,
+      "role": "Signed X motion, negative case.",
+      "notes": {
+        "00D9FC": "Sign-extend with $FF and include carry.",
+        "00DA00": "Restore processor status."
+      },
+      "count": 4
+    },
+    {
+      "at": "00DA01",
+      "m": 8,
+      "x": 8,
+      "role": "Return after negative step.",
+      "notes": {
+        "00DA01": "Restore control to the animation call."
+      },
+      "count": 1
+    },
+    {
+      "at": "08DAFD",
+      "m": 8,
+      "x": 16,
+      "role": "One receiver path assigning weapon phase 08.",
+      "notes": {
+        "08DB05": "A negative subtraction result takes the phase 06 branch.",
+        "08DB07": "Zero also takes that branch.",
+        "08DB09": "Store the positive remainder.",
+        "08DB13": "Set the indexed weapon phase to 08.",
+        "08DB19": "Reset both secondary state bytes.",
+        "08DB21": "Only id $0F skips the increment.",
+        "08DB23": "Id $24 increments +$30 here and again at $01:A9C0."
+      },
+      "count": 18
+    },
+    {
+      "at": "08DB28",
+      "m": 8,
+      "x": 16,
+      "role": "Receiver phase 06 and shared flag.",
+      "notes": {
+        "08DB28": "Zero the receiver value.",
+        "08DB31": "Set the weapon to phase 06 without clearing its movement substate.",
+        "08DB36": "Both paths set bit 7 on the receiver."
+      },
+      "count": 7
+    },
+    {
+      "at": "08DB54",
+      "m": 8,
+      "x": 16,
+      "role": "Cache contact coordinates in the weapon.",
+      "notes": {
+        "08DB5D": "Call the contact helper while preserving the weapon index on the stack.",
+        "08DB67": "Copy scratch X to the weapon.",
+        "08DB6D": "Copy scratch Y.",
+        "08DB70": "Return to byte widths.",
+        "08DB73": "Skip the V flag set if the stacked byte was zero."
+      },
+      "count": 18
+    },
+    {
+      "at": "08E167",
+      "m": 8,
+      "x": 8,
+      "role": "Try an effect at cached coordinates.",
+      "notes": {
+        "08E167": "Save caller widths.",
+        "08E16C": "Request a scene record with byte A and word X.",
+        "08E170": "Pool full skips all writes.",
+        "08E172": "Activate the new record.",
+        "08E177": "Scene id $09.",
+        "08E17C": "Set parameter 1.",
+        "08E183": "Use cached X, not current X.",
+        "08E188": "Use cached Y.",
+        "08E18C": "Link to the weapon about to be cleared.",
+        "08E18F": "Restore incoming P on either path."
+      },
+      "count": 18
+    },
+    {
+      "at": "08E190",
+      "m": 8,
+      "x": 8,
+      "role": "Effect return.",
+      "notes": {
+        "08E190": "Byte widths restored for the weapon caller."
+      },
+      "count": 1
+    },
+    {
+      "at": "00DA97",
+      "m": 8,
+      "x": 16,
+      "role": "Scan forty scene records.",
+      "notes": {
+        "00DA9F": "A zero header reaches the shared success exit at $00:DAFF.",
+        "00DAA3": "Step by $20.",
+        "00DAAA": "Stop before $1D18.",
+        "00DAAE": "Failure returns byte 1 with 16-bit X."
+      },
+      "count": 13
+    },
+    {
+      "at": "00DB67",
+      "m": 8,
+      "x": 8,
+      "role": "Release this weapon.",
+      "notes": {
+        "00DB69": "Clear status and primary phase.",
+        "00DB6B": "Clear both substate bytes.",
+        "00DB6D": "Clear admission and animation flags.",
+        "00DB6F": "Also clear +$2C..2D. The creator link, counter and fractions survive these stores.",
+        "00DB71": "Return with byte A and unchanged index width."
+      },
+      "count": 7
+    }
+  ],
+  "fields": [
+    {
+      "base": "Weapon D",
+      "offset": "+$00",
+      "size": 1,
+      "meaning": "Status. Allocation tests the entire header word, then increments the low byte on success.",
+      "refs": [
+        "00DB07",
+        "02A722",
+        "80D0A8",
+        "80D0CA"
+      ]
+    },
+    {
+      "base": "Weapon D",
+      "offset": "+$01",
+      "size": 1,
+      "meaning": "Even phase offset 00,02,04,06,08. The two exit values alias. Phase 06 returns to 02.",
+      "refs": [
+        "01A931",
+        "01A942",
+        "01A96D",
+        "08DB13",
+        "08DB31"
+      ]
+    },
+    {
+      "base": "Weapon D",
+      "offset": "+$02",
+      "size": 1,
+      "meaning": "Secondary byte offset 0 for inheritance and 2 for independent motion. Cleared on release.",
+      "refs": [
+        "01A979",
+        "01A98C",
+        "00DB6B"
+      ]
+    },
+    {
+      "base": "Weapon D",
+      "offset": "+$04",
+      "size": 3,
+      "meaning": "Fraction followed by integer X. Inheritance adjusts only the integer. Independent motion updates all three bytes.",
+      "refs": [
+        "02A765",
+        "01A9A6",
+        "00D9EA",
+        "00D9F6",
+        "00D9FE"
+      ]
+    },
+    {
+      "base": "Weapon D",
+      "offset": "+$07",
+      "size": 3,
+      "meaning": "Fraction and integer Y. This controller writes the integer portion on creation and during inheritance only.",
+      "refs": [
+        "02A779",
+        "01A9B2"
+      ]
+    },
+    {
+      "base": "Weapon D",
+      "offset": "+$0A",
+      "size": 1,
+      "meaning": "Weapon id $24, doubled to select a word under $80:F90D.",
+      "refs": [
+        "02A72D",
+        "80D100",
+        "80D104"
+      ]
+    },
+    {
+      "base": "Weapon D",
+      "offset": "+$0C",
+      "size": 2,
+      "meaning": "Address of the creator record, obtained from D. A word index reads its current and saved coordinates.",
+      "refs": [
+        "02A749",
+        "01A99A",
+        "01A99C",
+        "01A9A0"
+      ]
+    },
+    {
+      "base": "Weapon D",
+      "offset": "+$0E",
+      "size": 1,
+      "meaning": "$81 on admission, including queue saturation. The scheduler clears bit 7 before the active check.",
+      "refs": [
+        "80D0FE",
+        "01A971",
+        "00D87B",
+        "00D882"
+      ]
+    },
+    {
+      "base": "Weapon D",
+      "offset": "+$0F",
+      "size": 1,
+      "meaning": "Animation flags sampled before ticking. A negative byte switches the motion selector for the following update.",
+      "refs": [
+        "01A986",
+        "01A988",
+        "01A98C"
+      ]
+    },
+    {
+      "base": "Weapon D",
+      "offset": "+$11",
+      "size": 1,
+      "meaning": "Creator +$11 masked to six bits, OR creator +$33. Its bit 6 chooses positive velocity.",
+      "refs": [
+        "02A736",
+        "01A94D",
+        "01A94F"
+      ]
+    },
+    {
+      "base": "Weapon D",
+      "offset": "+$12",
+      "size": 1,
+      "meaning": "Queue table byte offset. Zero at initialization.",
+      "refs": [
+        "01A946",
+        "00D886"
+      ]
+    },
+    {
+      "base": "Weapon D",
+      "offset": "+$16",
+      "size": 1,
+      "meaning": "Group $22 for the launch and travel sequences.",
+      "refs": [
+        "01A95F",
+        "01A963",
+        "01A990"
+      ]
+    },
+    {
+      "base": "Weapon D",
+      "offset": "+$1A",
+      "size": 2,
+      "meaning": "Signed 8.8 velocity, +8 or -8 pixels per independent step.",
+      "refs": [
+        "01A954",
+        "00D9E8",
+        "00D9EE"
+      ]
+    },
+    {
+      "base": "Weapon D",
+      "offset": "+$20",
+      "size": 2,
+      "meaning": "Rectangle pointer $BAB1, assuming DBR $06. The four bytes describe zero center offsets and half extents of six.",
+      "refs": [
+        "01A956",
+        "01A959"
+      ]
+    },
+    {
+      "base": "Weapon D",
+      "offset": "+$30",
+      "size": 1,
+      "meaning": "Contact counter. Reset initially and on phase 06. Increments in phase 04 or 08 and on one receiver branch.",
+      "refs": [
+        "01A944",
+        "01A96F",
+        "01A9C0",
+        "08DB23"
+      ]
+    },
+    {
+      "base": "Weapon D",
+      "offset": "+$33",
+      "size": 4,
+      "meaning": "Two cached integer contact words X and Y, copied to a newly allocated scene record before exit.",
+      "refs": [
+        "08DB67",
+        "08DB6D",
+        "08E181",
+        "08E186"
+      ]
+    },
+    {
+      "base": "Vehicle $0CC8",
+      "offset": "+$0A",
+      "size": 1,
+      "meaning": "Selector 1 installed by scene id $35 and doubled for the $CF72 table.",
+      "refs": [
+        "03F5F2",
+        "80CF58",
+        "80CF5C"
+      ]
+    },
+    {
+      "base": "Vehicle $0CC8",
+      "offset": "+$10",
+      "size": 1,
+      "meaning": "Bit 6 permits input retention. Bit 7 independently blocks firing.",
+      "refs": [
+        "02A00E",
+        "02A010",
+        "02A2BA",
+        "02A2BC"
+      ]
+    },
+    {
+      "base": "Vehicle $0CC8",
+      "offset": "+$22",
+      "size": 4,
+      "meaning": "Pre-update integer X,Y. Weapon movement subtracts these from creator +$05 and +$08.",
+      "refs": [
+        "02A018",
+        "02A01C",
+        "01A9A0",
+        "01A9AC"
+      ]
+    },
+    {
+      "base": "Vehicle $0CC8",
+      "offset": "+$33",
+      "size": 1,
+      "meaning": "Scene parameter copied into the vehicle. Bit 6 mirrors the signed X offset and selects positive speed through the child's flags.",
+      "refs": [
+        "03F600",
+        "02A734",
+        "02A75A",
+        "02A75C"
+      ]
+    },
+    {
+      "base": "Vehicle $0CC8",
+      "offset": "+$34",
+      "size": 1,
+      "meaning": "Pose base, raised by three only on the first request with a zero timer. Reversed on timer expiration.",
+      "refs": [
+        "02A2DA",
+        "02A2FE"
+      ]
+    },
+    {
+      "base": "Vehicle $0CC8",
+      "offset": "+$39",
+      "size": 2,
+      "meaning": "Buffered logical edge word, cleared with the held input if disabled. Mask $4000 permits the shot.",
+      "refs": [
+        "00E565",
+        "02A00C",
+        "02A014",
+        "02A2BE",
+        "02A2C0"
+      ]
+    },
+    {
+      "base": "Vehicle $0CC8",
+      "offset": "+$3C",
+      "size": 1,
+      "meaning": "Pose timer. Reloaded to 16 on each eligible attempt. Substate 04 services it in that same update.",
+      "refs": [
+        "02A049",
+        "02A2C4",
+        "02A2E1",
+        "02A2E8",
+        "02A188"
+      ]
+    }
+  ],
+  "pointers": [
+    {
+      "at": "80F955",
+      "width": 2,
+      "bank": "80",
+      "target": "80F9E0",
+      "use": "80D104",
+      "meaning": "Word at $F90D + 2*$24, in bank $80."
+    },
+    {
+      "at": "80F9E1",
+      "width": 3,
+      "bank": "01",
+      "target": "01A931",
+      "use": "80F9E0",
+      "meaning": "Controller address for weapon id $24."
+    },
+    {
+      "at": "01A936",
+      "width": 2,
+      "bank": "01",
+      "target": "01A940",
+      "use": "01A933",
+      "meaning": "00 initializes the shot."
+    },
+    {
+      "at": "01A938",
+      "width": 2,
+      "bank": "01",
+      "target": "01A971",
+      "use": "01A933",
+      "meaning": "02 checks admission before updating."
+    },
+    {
+      "at": "01A93A",
+      "width": 2,
+      "bank": "01",
+      "target": "01A9C0",
+      "use": "01A933",
+      "meaning": "04 requests an effect and retires."
+    },
+    {
+      "at": "01A93C",
+      "width": 2,
+      "bank": "01",
+      "target": "01A96B",
+      "use": "01A933",
+      "meaning": "06 resumes update after resetting +$30."
+    },
+    {
+      "at": "01A93E",
+      "width": 2,
+      "bank": "01",
+      "target": "01A9C0",
+      "use": "01A933",
+      "meaning": "08 shares the phase 04 exit."
+    },
+    {
+      "at": "01A957",
+      "width": 2,
+      "bank": "06",
+      "target": "06BAB1",
+      "use": "01A956",
+      "meaning": "The immediate descriptor word goes to +$20. The shared receiver dereferences it in the data bank."
+    },
+    {
+      "at": "01A964",
+      "width": 3,
+      "bank": "08",
+      "target": "08C690",
+      "use": "01A963",
+      "meaning": "Set the launch animation."
+    },
+    {
+      "at": "01A968",
+      "width": 3,
+      "bank": "00",
+      "target": "00D859",
+      "use": "01A967",
+      "meaning": "Camera admission on initialization."
+    },
+    {
+      "at": "01A982",
+      "width": 2,
+      "bank": "01",
+      "target": "01A986",
+      "use": "01A97B",
+      "meaning": "Offset zero follows the linked creator."
+    },
+    {
+      "at": "01A984",
+      "width": 2,
+      "bank": "01",
+      "target": "01A9B7",
+      "use": "01A97B",
+      "meaning": "Offset two moves horizontally."
+    },
+    {
+      "at": "01A976",
+      "width": 3,
+      "bank": "00",
+      "target": "00DB67",
+      "use": "01A975",
+      "meaning": "Release after loss of admission."
+    },
+    {
+      "at": "01A97F",
+      "width": 3,
+      "bank": "00",
+      "target": "00D859",
+      "use": "01A97E",
+      "meaning": "Refresh the marker after either motion phase."
+    },
+    {
+      "at": "01A9B8",
+      "width": 3,
+      "bank": "00",
+      "target": "00D9E3",
+      "use": "01A9B7",
+      "meaning": "Fixed-point horizontal step."
+    },
+    {
+      "at": "01A9C3",
+      "width": 3,
+      "bank": "08",
+      "target": "08E167",
+      "use": "01A9C2",
+      "meaning": "Conditional scene allocation using cached coordinates."
+    },
+    {
+      "at": "01A9C7",
+      "width": 3,
+      "bank": "00",
+      "target": "00DB67",
+      "use": "01A9C6",
+      "meaning": "Release regardless of scene allocation outcome."
+    },
+    {
+      "at": "80F6BD",
+      "width": 2,
+      "bank": "80",
+      "target": "80F7E0",
+      "use": "80D01C",
+      "meaning": "Scene word $F653 + 2*$35, also used at $80:D043."
+    },
+    {
+      "at": "80F7E1",
+      "width": 3,
+      "bank": "03",
+      "target": "03F5E8",
+      "use": "80F7E0",
+      "meaning": "Source scene for selector 1."
+    },
+    {
+      "at": "80CF74",
+      "width": 2,
+      "bank": "80",
+      "target": "80CF7B",
+      "use": "80CF5C",
+      "meaning": "Selector 1 uses the second word of $CF72."
+    },
+    {
+      "at": "80CF7C",
+      "width": 3,
+      "bank": "02",
+      "target": "02A000",
+      "use": "80CF7B",
+      "meaning": "Singleton parent controller."
+    },
+    {
+      "at": "02A025",
+      "width": 2,
+      "bank": "02",
+      "target": "02A02B",
+      "use": "02A022",
+      "meaning": "Vehicle phase zero initializes."
+    },
+    {
+      "at": "02A027",
+      "width": 2,
+      "bank": "02",
+      "target": "02A074",
+      "use": "02A022",
+      "meaning": "Phase two is the update path with firing substates."
+    },
+    {
+      "at": "02A029",
+      "width": 2,
+      "bank": "02",
+      "target": "02A25F",
+      "use": "02A022",
+      "meaning": "Phase four bypasses the phase-two dispatcher."
+    },
+    {
+      "at": "02A0EC",
+      "width": 2,
+      "bank": "02",
+      "target": "02A0F8",
+      "use": "02A0AE",
+      "meaning": "Vehicle substate 00."
+    },
+    {
+      "at": "02A0EE",
+      "width": 2,
+      "bank": "02",
+      "target": "02A13F",
+      "use": "02A0AE",
+      "meaning": "Vehicle substate 02."
+    },
+    {
+      "at": "02A0F0",
+      "width": 2,
+      "bank": "02",
+      "target": "02A16B",
+      "use": "02A0AE",
+      "meaning": "Vehicle substate 04, conditional firing call."
+    },
+    {
+      "at": "02A0F2",
+      "width": 2,
+      "bank": "02",
+      "target": "02A18E",
+      "use": "02A0AE",
+      "meaning": "Vehicle substate 06, firing call at $A1A1."
+    },
+    {
+      "at": "02A0F4",
+      "width": 2,
+      "bank": "02",
+      "target": "02A1C2",
+      "use": "02A0AE",
+      "meaning": "Vehicle substate 08, firing call at $A1D5."
+    },
+    {
+      "at": "02A0F6",
+      "width": 2,
+      "bank": "02",
+      "target": "02A208",
+      "use": "02A0AE",
+      "meaning": "Vehicle substate 0A."
+    },
+    {
+      "at": "02A2DD",
+      "width": 2,
+      "bank": "02",
+      "target": "02A71C",
+      "use": "02A2DC",
+      "meaning": "Request site for the vehicle shot."
+    },
+    {
+      "at": "02A71D",
+      "width": 3,
+      "bank": "00",
+      "target": "00DB02",
+      "use": "02A71C",
+      "meaning": "First free word in the weapon pool."
+    },
+    {
+      "at": "00D88F",
+      "width": 2,
+      "bank": "00",
+      "target": "00D8B0",
+      "use": "00D88C",
+      "meaning": "First queue word selected by +$12 equal to zero."
+    },
+    {
+      "at": "08E16D",
+      "width": 3,
+      "bank": "00",
+      "target": "00DA97",
+      "use": "08E16C",
+      "meaning": "Optional effect allocation."
+    }
+  ],
+  "gaps": [
+    "Stage records establish a possible creator chain only. No playthrough verified which vehicle instance fired, how the logical input was bound, or whether a particular request succeeded. The creator trace focuses on the firing states.",
+    "The linked record is used without a local lifetime check. The weapon initializer does not clear fractions or the secondary state. The shared release path clears that state. An arbitrary externally prepared record could behave differently.",
+    "Offset lookup permits four indices by arithmetic. A fourth intended pair and its reachability are unconfirmed. The receiver excerpt shows two possible phase writes and the coordinate cache. It does not enumerate all contacts or prove a given target accepts this weapon."
+  ]
+}

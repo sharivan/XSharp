@@ -1,0 +1,1436 @@
+{
+  "id": "x1-pool-f3cf-42",
+  "game": "X1",
+  "title": "Short object $42 waits for every active actor $66 to clear",
+  "summary": "X1 USA 1.0. No type 1 $42 placements occur. Stage 09 index 45 places type 3 $66 with parameter 6 at (2432,1424). Row 48 places $67 at (2864,1422) with parameter 0 and can generate $66/08. A $66 actor in action $0E can create $42. The placed $66/06 normally takes a separate action and encounter state 2 overrides either subtype at initialization. The child sets fixed coordinates, advances a sequence until bit 7 is seen and subsequently borrows selector $66 for a main-actor scan. Any matching nonzero leading word keeps the child alive. The child stores no specific creator address. In XSharp or HunterBaseStudio a parent-only lifetime rule would miss additional matching actors.",
+  "sources": [
+    "docs/levels/x1-09-event-writer.md",
+    "XSharp.LevelSandbox/Assets/Levels/X1/09.xlevel",
+    "docs/parity/x1-capsule-particle-source.json",
+    "ROMExporter/MegaEDX/MMXCoreLoader.cs"
+  ],
+  "blocks": [
+    {
+      "at": "80D35B",
+      "count": 19,
+      "m": 8,
+      "x": 8,
+      "role": "Scan the normal short-object pool in ascending order.",
+      "notes": {
+        "80D360": "Set the direct page to this slot. SEP #$30 makes both accumulator and index registers eight bits.",
+        "80D365": "Zero skips dispatch. A newly populated later slot can be seen during this pass.",
+        "80D369": "Clear bit 7 in +$0E before the update.",
+        "80D36B": "Read the local selector and double it in eight bits.",
+        "80D36F": "JSR through words in program bank $80. Selector $42 uses $80:F453.",
+        "80D375": "Advance by $20 in [$1928,$1D08), 31 records."
+      }
+    },
+    {
+      "at": "80D380",
+      "count": 14,
+      "m": 8,
+      "x": 8,
+      "role": "Scan the same pool in the restricted pass.",
+      "notes": {
+        "80D385": "Set D to the record and restore both short widths.",
+        "80D38A": "Skip free slots.",
+        "80D38C": "Positive live flags bypass object code. Only bit 7 set in +$00 admits this dispatch.",
+        "80D396": "Same program-bank table as the normal pass.",
+        "80D399": "Rejoin the common stride after a dispatched return."
+      }
+    },
+    {
+      "at": "80D39B",
+      "count": 10,
+      "m": 8,
+      "x": 8,
+      "role": "Check the non-dispatched record and advance.",
+      "notes": {
+        "80D39B": "Test +$0E on the positive-flag path.",
+        "80D39F": "If bit 7 is set run the common camera helper without executing the object handler.",
+        "80D3AC": "Repeat below $1D08."
+      }
+    },
+    {
+      "at": "80F595",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Bridge the bank $80 subroutine to the long entry.",
+      "notes": {
+        "80F595": "The three operand bytes supply the entire target. RTL returns here for RTS to either scanner."
+      }
+    },
+    {
+      "at": "80D293",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "Choose the pass from the short-object control byte.",
+      "notes": {
+        "80D296": "Zero takes the normal call. Otherwise the restricted pass handles the same records.",
+        "80D29B": "Skip the normal call after the restricted pass."
+      }
+    },
+    {
+      "at": "80D29D",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Run the normal scan.",
+      "notes": {
+        "80D29D": "The shared event update selected the unrestricted scanner."
+      }
+    },
+    {
+      "at": "848F07",
+      "count": 38,
+      "m": 8,
+      "x": 8,
+      "role": "Resolve a sequence through a long directory and relative words.",
+      "notes": {
+        "848F0B": "Save the caller selection in absolute scratch. The subsequent mask keeps the low byte.",
+        "848F13": "Use the low byte of +$16 to form index i. ASL and ADC compute 3*i.",
+        "848F1C": "Load the pointer word from $AF:A000 + 3*i.",
+        "848F24": "The third byte supplies the temporary data bank.",
+        "848F34": "Index $AA resolves through $AF:A1FE to $AF:E856. Sequence zero adds the first relative word 2, producing cursor $E858.",
+        "848F36": "Add the directory base. The masked ASL left carry clear.",
+        "848F38": "Save the cursor. The advance path arrives here with X8, selection with X16. STA is independent of index size and the next SEP normalizes both.",
+        "848F3E": "Install the remaining ticks.",
+        "848F44": "Install status including the end bit.",
+        "848F49": "Store the third byte then set its high bit.",
+        "848F4F": "Restore the caller data bank and status."
+      }
+    },
+    {
+      "at": "848F51",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Return after restoring the caller widths.",
+      "notes": {
+        "848F51": "RTL serves both the initial selection and the advance paths."
+      }
+    },
+    {
+      "at": "848EEA",
+      "count": 16,
+      "m": 8,
+      "x": 8,
+      "role": "Advance one tick when the caller allows it.",
+      "notes": {
+        "848EF0": "A nonzero count restores DBR and P without replacing the record.",
+        "848EF5": "Use bank $AF for this path.",
+        "848EFA": "Advance by three bytes.",
+        "848EFF": "Nonnegative status chooses the next record directly.",
+        "848F03": "The alternate path adds an indirect displacement before joining $84:8F38."
+      }
+    },
+    {
+      "at": "828398",
+      "count": 6,
+      "m": 8,
+      "x": 8,
+      "role": "Release only selected words of the short slot.",
+      "notes": {
+        "82839A": "Clear +$00 and +$01 together.",
+        "82839C": "Clear +$02 and +$03.",
+        "82839E": "Clear +$0E and +$0F. The rest of the record can survive reuse."
+      }
+    },
+    {
+      "at": "8280B4",
+      "count": 18,
+      "m": 8,
+      "x": 8,
+      "role": "Check the stored position against the current camera.",
+      "notes": {
+        "8280C3": "Reject an unsigned (X - cameraX + 32) of 320 or more.",
+        "8280D2": "Accept when unsigned (Y - cameraY + 16) is below 256.",
+        "8280D6": "Outside the rectangle clear only +$0E. This does not release the slot."
+      }
+    },
+    {
+      "at": "8280D9",
+      "count": 8,
+      "m": 16,
+      "x": 8,
+      "role": "Mark the slot eligible and select a list.",
+      "notes": {
+        "8280DD": "Set +$0E to $81 before the capacity check.",
+        "8280E1": "Use +$12 as a byte offset. Negative values are forced to $0A.",
+        "8280E7": "The destination words are in program bank $82."
+      }
+    },
+    {
+      "at": "82810B",
+      "count": 11,
+      "m": 8,
+      "x": 8,
+      "role": "Inspect list zero when the stored offset is zero.",
+      "notes": {
+        "828110": "Reject a count of 32 or more. The eligibility byte was already set.",
+        "828117": "Store the direct-page slot address at $0960 plus twice the previous count.",
+        "82811C": "Advance the byte count."
+      }
+    },
+    {
+      "at": "88D852",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Select the short object lifecycle.",
+      "notes": {
+        "88D852": "X8 directly loads the even lifecycle byte.",
+        "88D854": "Index the word table at $88:D857 in program bank $88. No additional shift."
+      }
+    },
+    {
+      "at": "88D85D",
+      "count": 15,
+      "m": 8,
+      "x": 8,
+      "role": "Install fixed coordinates and select sequence zero.",
+      "notes": {
+        "88D85F": "Set lifecycle offset 2.",
+        "88D861": "Clear +$18, the list index and the attributes.",
+        "88D869": "Store directory selector $AA.",
+        "88D870": "Write integer X=$0BE4 (3044) with M16.",
+        "88D875": "Write integer Y=$05A7 (1447). Neither position is copied from the creator.",
+        "88D87B": "Set up sequence 0 with M8. Fall directly into the status test on this same visit."
+      }
+    },
+    {
+      "at": "88D87F",
+      "count": 6,
+      "m": 8,
+      "x": 8,
+      "role": "Check the current status before advancing.",
+      "notes": {
+        "88D881": "A nonnegative value keeps the lifecycle unchanged.",
+        "88D885": "A negative value schedules offset 4 without skipping the current tick.",
+        "88D887": "Both initial paths advance the sequence. The waiting state also rejoins here when its test passes.",
+        "88D88B": "Always check camera eligibility after the advance."
+      }
+    },
+    {
+      "at": "88D88F",
+      "count": 8,
+      "m": 8,
+      "x": 8,
+      "role": "Temporarily replace the selector to perform the lifetime check.",
+      "notes": {
+        "88D891": "Change this slot selector to $66 during the helper.",
+        "88D897": "Reload the original $42 unconditionally.",
+        "88D89B": "TYA sets Z from the returned low byte after the selector has been restored.",
+        "88D89C": "A nonzero result rejoins the advance and camera path, keeping offset 4.",
+        "88D89E": "Zero tail-calls common release without advancing."
+      }
+    },
+    {
+      "at": "84A1D0",
+      "count": 26,
+      "m": 8,
+      "x": 8,
+      "role": "Collect matching actor addresses and return the used byte count.",
+      "notes": {
+        "84A1D2": "Y is a 16-bit destination offset, initially zero.",
+        "84A1D5": "Start at the first main actor.",
+        "84A1DB": "Skip only when the leading word, including lifecycle, is zero.",
+        "84A1E2": "Compare an eight-bit actor selector with the caller direct-page +$0A, now $66.",
+        "84A1E6": "REP changed width and preserved Z from CMP. Mismatch skips the append.",
+        "84A1E9": "Store the matching 16-bit slot address at absolute $0000 + Y.",
+        "84A1ED": "Store the caller page at $002C for a self test.",
+        "84A1F3": "A self match would not advance Y. This child occupies a disjoint range so all matches count.",
+        "84A1F5": "Two increments make Y twice the number of matches.",
+        "84A1F9": "Advance by $40.",
+        "84A200": "Stop at $1228 after 15 possible records.",
+        "84A202": "M8 and X8 restored. Y fits in 0..30 and the caller uses only zero versus nonzero."
+      }
+    },
+    {
+      "at": "88D827",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Attempt a short allocation once by tail transfer from the parent.",
+      "notes": {
+        "88D827": "Returns X16, Z set on success. No parent address or coordinates are passed to the new record."
+      }
+    },
+    {
+      "at": "88D82B",
+      "count": 6,
+      "m": 8,
+      "x": 16,
+      "role": "Claim the child and install its selector.",
+      "notes": {
+        "88D82B": "Failure skips both writes. The parent has already advanced its action and started its timer.",
+        "88D82D": "Increment the leading byte of a slot whose first word was zero.",
+        "88D832": "Write $42 to +$0A. Subtype and other stale fields remain untouched.",
+        "88D835": "Restore X8 on either outcome and return to the parent dispatcher."
+      }
+    },
+    {
+      "at": "8282D3",
+      "count": 13,
+      "m": 8,
+      "x": 8,
+      "role": "Find the first free $20-byte short record.",
+      "notes": {
+        "8282D5": "Start at $1928 with 16-bit registers.",
+        "8282DB": "A zero first word admits the record.",
+        "8282DF": "Advance 32 bytes in the same order as the scanner.",
+        "8282E6": "Use $1D08 as an exclusive bound. Exhaustion returns A=1 with X16."
+      }
+    },
+    {
+      "at": "82833B",
+      "count": 2,
+      "m": 16,
+      "x": 16,
+      "role": "Return a successful claim candidate.",
+      "notes": {
+        "82833B": "SEP #$22 sets M and Z. X16 still points at the first free record."
+      }
+    },
+    {
+      "at": "80D546",
+      "count": 12,
+      "m": 8,
+      "x": 8,
+      "role": "Find the creator through the main actor directory.",
+      "notes": {
+        "80D556": "Use +$0A after saving both integer coordinates.",
+        "80D55A": "$66*2 indexes $80:F8F3 at $80:F9BF. This table differs from the short dispatch."
+      }
+    },
+    {
+      "at": "80FBC5",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Type 3 $66 bridge.",
+      "notes": {
+        "80FBC5": "Call the bank $88 parent with short registers."
+      }
+    },
+    {
+      "at": "88D1B1",
+      "count": 8,
+      "m": 8,
+      "x": 8,
+      "role": "Run one parent lifecycle state and then the common tail.",
+      "notes": {
+        "88D1B3": "Program-bank word dispatch indexed directly by +$01.",
+        "88D1B6": "Every returning lifecycle action reaches the common helper.",
+        "88D1C0": "Merge +$33 with the low six attribute bits."
+      }
+    },
+    {
+      "at": "88D214",
+      "count": 8,
+      "m": 8,
+      "x": 8,
+      "role": "Select the parent action.",
+      "notes": {
+        "88D216": "Even +$02 indexes eight action words.",
+        "88D223": "Run the camera test after the action.",
+        "88D21D": "Bit $20 set in +$3B skips the intervening helper."
+      }
+    },
+    {
+      "at": "88D65A",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "Enter the final parent action from the preceding action.",
+      "notes": {
+        "88D65C": "Install +$02=$0E.",
+        "88D65E": "Clear the nested phase byte."
+      }
+    },
+    {
+      "at": "88D672",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Select one of the seven final-action phases.",
+      "notes": {
+        "88D674": "Use +$03 directly as a byte offset in $88:D677."
+      }
+    },
+    {
+      "at": "88D685",
+      "count": 14,
+      "m": 8,
+      "x": 8,
+      "role": "Phase 0 sets up the location shared with the later short object.",
+      "notes": {
+        "88D687": "Select phase 2.",
+        "88D68D": "Set bit $20 in +$3B.",
+        "88D694": "Install the fixed X used again by the child.",
+        "88D699": "Install the corresponding Y.",
+        "88D69F": "Select sequence $0A."
+      }
+    },
+    {
+      "at": "88D6A4",
+      "count": 34,
+      "m": 8,
+      "x": 8,
+      "role": "Phase 2 waits for player X to reach 3000.",
+      "notes": {
+        "88D6AE": "Unsigned X below $0BB8 goes to the sequence tick.",
+        "88D6BC": "Select phase 4 and write the same value to three control bytes.",
+        "88D6E5": "Switch to 16-bit indices.",
+        "88D6F1": "Store target $0B38 in $1E5E.",
+        "88D6F8": "Select sequence $0B.",
+        "88D6FC": "Advance even on the threshold visit."
+      }
+    },
+    {
+      "at": "88D701",
+      "count": 8,
+      "m": 8,
+      "x": 8,
+      "role": "Phase 4 tests the player flag.",
+      "notes": {
+        "88D706": "Return while $0BD3 bit 2 is clear.",
+        "88D70A": "Select 6, clear $1F49 and call the helper."
+      }
+    },
+    {
+      "at": "88D714",
+      "count": 27,
+      "m": 8,
+      "x": 8,
+      "role": "Phase 6 waits for a word match before issuing the window request.",
+      "notes": {
+        "88D71E": "Unequal $1E56 and $1E5E postpone the request.",
+        "88D722": "Select phase 8.",
+        "88D727": "Cache the current $1F3D value.",
+        "88D744": "$1F99 bit 1 set selects $1C. Otherwise increment to $1D.",
+        "88D74A": "Request the window. The caller does not branch on allocation success.",
+        "88D750": "Separate long call inside bank $88 requesting actor $3C with subtype 6."
+      }
+    },
+    {
+      "at": "88D838",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Save the subtype and request the separate main actor.",
+      "notes": {
+        "88D838": "Use the low scratch byte.",
+        "88D83B": "The main allocator returns a 16-bit X."
+      }
+    },
+    {
+      "at": "88D83F",
+      "count": 8,
+      "m": 8,
+      "x": 16,
+      "role": "Complete or skip the actor $3C claim.",
+      "notes": {
+        "88D83F": "Failure skips all slot writes.",
+        "88D846": "Set the actor selector.",
+        "88D84C": "Copy the previously saved subtype."
+      }
+    },
+    {
+      "at": "88D755",
+      "count": 9,
+      "m": 8,
+      "x": 8,
+      "role": "Phase 8 checks the window state.",
+      "notes": {
+        "88D758": "Zero only refreshes the cached value.",
+        "88D75C": "Other nonzero states except 2 take the change detector.",
+        "88D760": "Exactly 2 selects phase $0A.",
+        "88D764": "Select sequence $0C and return without ticking it here."
+      }
+    },
+    {
+      "at": "88D769",
+      "count": 8,
+      "m": 8,
+      "x": 8,
+      "role": "Detect changes to $1F3D.",
+      "notes": {
+        "88D76E": "If unchanged, skip sequence selection and proceed to the tick at $88:D782.",
+        "88D772": "A nonzero previous value selects sequence $0B.",
+        "88D776": "A zero previous value selects $0A."
+      }
+    },
+    {
+      "at": "88D77C",
+      "count": 6,
+      "m": 8,
+      "x": 8,
+      "role": "Step the selected sequence and update the cache.",
+      "notes": {
+        "88D782": "Common tick for phase 8 when the window state is neither 0 nor 2.",
+        "88D789": "Refresh +$3C from $1F3D."
+      }
+    },
+    {
+      "at": "88D78C",
+      "count": 10,
+      "m": 8,
+      "x": 8,
+      "role": "Phase $0A creates one short child at the end bit.",
+      "notes": {
+        "88D78E": "Nonnegative status defers creation.",
+        "88D792": "Advance to phase $0C before attempting the allocation.",
+        "88D79E": "Start a 60-visit parent countdown.",
+        "88D7A0": "Tail jump into the only direct creator found for short selector $42."
+      }
+    },
+    {
+      "at": "88D7A3",
+      "count": 7,
+      "m": 8,
+      "x": 8,
+      "role": "Wait for the window to permit the end sequence.",
+      "notes": {
+        "88D7A6": "Bit 7 of $1F2C blocks both writes and the tick. The earlier negative-status branch bypasses this test.",
+        "88D7AD": "Write 1 to both control bytes.",
+        "88D7B0": "Tick the parent sequence."
+      }
+    },
+    {
+      "at": "88D7B5",
+      "count": 9,
+      "m": 8,
+      "x": 8,
+      "role": "Phase $0C expires independently of child allocation.",
+      "notes": {
+        "88D7B7": "Nonzero remaining count returns immediately.",
+        "88D7BE": "If $1F99 bit 1 is clear, take the first-time path.",
+        "88D7C4": "If the bit was set, clear both control bytes after the helper.",
+        "88D7CA": "Join the common state transition."
+      }
+    },
+    {
+      "at": "88D7CC",
+      "count": 21,
+      "m": 8,
+      "x": 8,
+      "role": "Commit the first-time effects and common parent transition.",
+      "notes": {
+        "88D7CE": "Set $1F99 bit 1.",
+        "88D7DF": "Write $5D after resetting the related bytes.",
+        "88D7E8": "Both paths set lifecycle 4. The actor remains present until its next lifecycle dispatch.",
+        "88D7FA": "Write encounter state 3.",
+        "88D7FF": "Write checkpoint 2.",
+        "88D7F2": "The second immediate load overrides the preceding A=3 before the call."
+      }
+    },
+    {
+      "at": "88D803",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Release the parent on lifecycle 4.",
+      "notes": {
+        "88D803": "Clear the leading actor word. The next short-pool lookup cannot match this actor unless its slot is reused."
+      }
+    },
+    {
+      "at": "80D267",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "Choose the main actor scan before either short pass.",
+      "notes": {
+        "80D26A": "Zero goes to the ordinary actor call.",
+        "80D26F": "After the alternate scan rejoin at $80:D274."
+      }
+    },
+    {
+      "at": "80D271",
+      "count": 12,
+      "m": 8,
+      "x": 8,
+      "role": "Order actor updates ahead of short dispatch.",
+      "notes": {
+        "80D271": "The normal actor pass can create or release before the short scanner runs.",
+        "80D288": "The intervening gate can bypass three calls. Either route reaches $80:D293."
+      }
+    },
+    {
+      "at": "88D1C9",
+      "count": 34,
+      "m": 8,
+      "x": 8,
+      "role": "Initialize $66 and distinguish the placed variant from re-entry.",
+      "notes": {
+        "88D1C9": "Common initializer selects lifecycle 2.",
+        "88D1FB": "Set a fixed X and then Y, replacing placement coordinates.",
+        "88D206": "Use the subtype as the initial action offset. The placed $06 and dynamic $08 normally diverge.",
+        "88D20D": "A state different from 2 preserves the subtype route.",
+        "88D211": "Encounter state 2 replaces the action with $0E, the route leading to the short child."
+      }
+    },
+    {
+      "at": "88D352",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Locate the ordinary placed $66/06 branch.",
+      "notes": {
+        "88D354": "Index the separate action-6 phase table."
+      }
+    },
+    {
+      "at": "88D35D",
+      "count": 5,
+      "m": 8,
+      "x": 8,
+      "role": "The placement alone does not prove a short spawn.",
+      "notes": {
+        "88D360": "State zero takes a separate sequence.",
+        "88D364": "Nonzero here selects lifecycle 4. State 2 at initialization already bypassed this branch."
+      }
+    },
+    {
+      "at": "88D531",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Find the transition into action $0E from action $0C.",
+      "notes": {
+        "88D533": "The word at $88:D540 is selected by phase $0A."
+      }
+    },
+    {
+      "at": "88D643",
+      "count": 10,
+      "m": 8,
+      "x": 8,
+      "role": "Reach the final phase of the previous action.",
+      "notes": {
+        "88D648": "Odd counter values skip this countdown.",
+        "88D653": "Only the result of decrementing $00CD controls this branch.",
+        "88D657": "Zero selects phase $0A, which installs action $0E on its next visit."
+      }
+    },
+    {
+      "at": "83F74A",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "The earlier window uses the same short-slot pool.",
+      "notes": {
+        "83F74A": "Returns X16. An exhausted pool has consequences for the later parent wait."
+      }
+    },
+    {
+      "at": "83F74E",
+      "count": 19,
+      "m": 8,
+      "x": 16,
+      "role": "Commit the window only on allocation success.",
+      "notes": {
+        "83F74E": "Failure exits without setting the window flag.",
+        "83F755": "Short selector $2A.",
+        "83F75D": "Set bit 7 of $1F2C.",
+        "83F77B": "Copy the chosen control value from scratch.",
+        "83F77E": "Restore short indices."
+      }
+    },
+    {
+      "at": "80FBCA",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Bridge the second placed actor $67.",
+      "notes": {
+        "80FBCA": "The stage 09 row 48 actor has its own controller in bank $83."
+      }
+    },
+    {
+      "at": "83E7EC",
+      "count": 13,
+      "m": 8,
+      "x": 8,
+      "role": "Compare two encounter states at $67 initialization.",
+      "notes": {
+        "83E7F1": "State 3 retires without creating another actor.",
+        "83E7F5": "Other states except 2 take the ordinary path.",
+        "83E804": "State 2 tries to create $66/08.",
+        "83E807": "Also try $69, independently of whether the first attempt succeeded.",
+        "83E80B": "Release the current actor."
+      }
+    },
+    {
+      "at": "83E855",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "The ordinary initialization path also attempts $66/08.",
+      "notes": {
+        "83E855": "Use the same helper before sequence setup."
+      }
+    },
+    {
+      "at": "83EF1F",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Try to allocate another main actor.",
+      "notes": {
+        "83EF1F": "Returns X16. The producer has no guard against an already present $66."
+      }
+    },
+    {
+      "at": "83EF23",
+      "count": 8,
+      "m": 8,
+      "x": 16,
+      "role": "Commit the dynamic $66 variant.",
+      "notes": {
+        "83EF23": "No available slot skips creation.",
+        "83EF2A": "Write selector $66.",
+        "83EF2F": "Subtype $08 distinguishes this actor from the placement."
+      }
+    },
+    {
+      "at": "83E7E1",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Actor $67 lifecycle dispatch.",
+      "notes": {
+        "83E7E3": "The initial phase leads to the encounter-state test."
+      }
+    }
+  ],
+  "fields": [
+    {
+      "base": "Type 1 $42",
+      "offset": "+$00",
+      "size": 1,
+      "meaning": "Live flags. Zero skips both passes. A negative byte also qualifies for the restricted update.",
+      "refs": [
+        "80D363",
+        "80D388",
+        "88D82D",
+        "8282D8",
+        "82839A"
+      ]
+    },
+    {
+      "base": "Type 1 $42",
+      "offset": "+$0A",
+      "size": 1,
+      "meaning": "Local selector $42 times two indexes the word dispatch. Keep this table separate from the type 3 actor directory. Temporarily changed to $66 for the actor lookup and restored before the branch.",
+      "refs": [
+        "80D36B",
+        "80D392",
+        "88D832",
+        "88D891",
+        "84A1E2",
+        "88D899"
+      ]
+    },
+    {
+      "base": "Type 1 $42",
+      "offset": "+$0E",
+      "size": 1,
+      "meaning": "Bit 7 is cleared before an ordinary update. A positive live flag in the restricted pass can request the camera check through this bit.",
+      "refs": [
+        "80D369",
+        "80D390",
+        "80D39B",
+        "8280D6",
+        "8280DD"
+      ]
+    },
+    {
+      "base": "WRAM mirror",
+      "offset": "$1F17",
+      "size": 1,
+      "meaning": "Selects restricted scanning when nonzero on this path.",
+      "refs": [
+        "80D293"
+      ]
+    },
+    {
+      "base": "Type 1 $42",
+      "offset": "+$01",
+      "size": 1,
+      "meaning": "Even lifecycle offsets 0 for initialization, 2 for the status test, 4 for the lifetime check.",
+      "refs": [
+        "88D852",
+        "88D85F",
+        "88D885",
+        "82839A"
+      ]
+    },
+    {
+      "base": "Type 1 $42",
+      "offset": "+$05",
+      "size": 2,
+      "meaning": "Integer X fixed at 3044 by initialization.",
+      "refs": [
+        "88D870",
+        "8280B7"
+      ]
+    },
+    {
+      "base": "Type 1 $42",
+      "offset": "+$08",
+      "size": 2,
+      "meaning": "Integer Y fixed at 1447 by initialization.",
+      "refs": [
+        "88D875",
+        "8280C6"
+      ]
+    },
+    {
+      "base": "Type 1 $42",
+      "offset": "+$0F",
+      "size": 1,
+      "meaning": "Current sequence status. A negative value selects lifecycle 4 before the next tick.",
+      "refs": [
+        "848F44",
+        "88D87F",
+        "82839E"
+      ]
+    },
+    {
+      "base": "Type 1 $42",
+      "offset": "+$11",
+      "size": 1,
+      "meaning": "Initial attributes cleared to zero.",
+      "refs": [
+        "88D865"
+      ]
+    },
+    {
+      "base": "Type 1 $42",
+      "offset": "+$12",
+      "size": 1,
+      "meaning": "Zero selects camera list at $0960, with its count at $00E8.",
+      "refs": [
+        "88D863",
+        "8280E1",
+        "828117"
+      ]
+    },
+    {
+      "base": "Type 1 $42",
+      "offset": "+$13",
+      "size": 1,
+      "meaning": "Sequence tick counter decremented even on the first visit.",
+      "refs": [
+        "848F3E",
+        "848EEE",
+        "88D887"
+      ]
+    },
+    {
+      "base": "Type 1 $42",
+      "offset": "+$14",
+      "size": 2,
+      "meaning": "In-bank sequence cursor. May follow a relative jump when the current status is negative and its counter expires.",
+      "refs": [
+        "848F20",
+        "848F34",
+        "848F38",
+        "848EF8",
+        "848F03"
+      ]
+    },
+    {
+      "base": "Type 1 $42",
+      "offset": "+$16",
+      "size": 1,
+      "meaning": "Directory index $AA. The three-byte entry is at $AF:A1FE.",
+      "refs": [
+        "88D869",
+        "848F0E"
+      ]
+    },
+    {
+      "base": "Type 1 $42",
+      "offset": "+$17",
+      "size": 1,
+      "meaning": "Third sequence control byte with bit 7 forced on.",
+      "refs": [
+        "848F49",
+        "848F4D"
+      ]
+    },
+    {
+      "base": "Type 1 $42",
+      "offset": "+$18",
+      "size": 1,
+      "meaning": "Cleared on initialization. Further use outside this routine is unresolved.",
+      "refs": [
+        "88D861"
+      ]
+    },
+    {
+      "base": "Main actor record",
+      "offset": "+$00",
+      "size": 2,
+      "meaning": "The lifetime helper treats the first two bytes as one nonzero test. This includes the lifecycle byte.",
+      "refs": [
+        "84A1D8",
+        "84A1DB"
+      ]
+    },
+    {
+      "base": "Main actor record",
+      "offset": "+$0A",
+      "size": 1,
+      "meaning": "Compared to the temporarily changed selector of the short object.",
+      "refs": [
+        "84A1DF",
+        "84A1E2",
+        "83EF2A"
+      ]
+    },
+    {
+      "base": "WRAM scratch",
+      "offset": "$0000",
+      "size": 30,
+      "meaning": "Up to 15 matching slot addresses at two-byte stride. Y is the used length in bytes, not an object pointer.",
+      "refs": [
+        "84A1E9",
+        "84A1F5",
+        "84A1F6",
+        "88D89B"
+      ]
+    },
+    {
+      "base": "WRAM scratch",
+      "offset": "$002C",
+      "size": 2,
+      "meaning": "Current direct page used to suppress a self match.",
+      "refs": [
+        "84A1ED",
+        "84A1F0"
+      ]
+    },
+    {
+      "base": "Type 3 $66",
+      "offset": "+$01",
+      "size": 1,
+      "meaning": "Even lifecycle offsets 0, 2 and 4. The last one releases the actor.",
+      "refs": [
+        "88D1B1",
+        "88D364",
+        "88D7E8"
+      ]
+    },
+    {
+      "base": "Type 3 $66",
+      "offset": "+$02",
+      "size": 1,
+      "meaning": "Initial action from subtype, replaced with $0E when encounter state equals 2 or at the end of action $0C.",
+      "refs": [
+        "88D206",
+        "88D211",
+        "88D214",
+        "88D65C"
+      ]
+    },
+    {
+      "base": "Type 3 $66",
+      "offset": "+$03",
+      "size": 1,
+      "meaning": "Nested phase offset. Phase $0A installs $0C before attempting the short allocation.",
+      "refs": [
+        "88D65E",
+        "88D672",
+        "88D760",
+        "88D792"
+      ]
+    },
+    {
+      "base": "Type 3 $66",
+      "offset": "+$0B",
+      "size": 1,
+      "meaning": "Subtype byte copied as an even action offset.",
+      "refs": [
+        "88D204",
+        "83EF2F"
+      ]
+    },
+    {
+      "base": "Type 3 $66",
+      "offset": "+$0F",
+      "size": 1,
+      "meaning": "Sequence status. A negative value in action $0E phase $0A causes the single child attempt.",
+      "refs": [
+        "88D78C"
+      ]
+    },
+    {
+      "base": "Type 3 $66",
+      "offset": "+$34",
+      "size": 1,
+      "meaning": "Countdown of 60 subsequent parent phase visits, independent of whether the child exists.",
+      "refs": [
+        "88D79E",
+        "88D7B5"
+      ]
+    },
+    {
+      "base": "Type 3 $66",
+      "offset": "+$3B",
+      "size": 1,
+      "meaning": "Bit $20 suppresses a common call after action dispatch.",
+      "refs": [
+        "88D219",
+        "88D68D"
+      ]
+    },
+    {
+      "base": "Type 3 $66",
+      "offset": "+$3C",
+      "size": 1,
+      "meaning": "Previous $1F3D value used by phase 8 to choose the next sequence.",
+      "refs": [
+        "88D727",
+        "88D76C",
+        "88D770",
+        "88D789"
+      ]
+    },
+    {
+      "base": "WRAM mirror",
+      "offset": "$1F2C",
+      "size": 1,
+      "meaning": "Window flag. Set bit 7 on successful short $2A allocation. The nonnegative-status wait suspends its tick while this bit is set.",
+      "refs": [
+        "83F75D",
+        "88D7A3"
+      ]
+    },
+    {
+      "base": "WRAM mirror",
+      "offset": "$1F3C",
+      "size": 1,
+      "meaning": "Phase 8 advances to $0A only when this byte equals 2.",
+      "refs": [
+        "88D755",
+        "88D75A"
+      ]
+    },
+    {
+      "base": "WRAM mirror",
+      "offset": "$1F7D",
+      "size": 1,
+      "meaning": "Encounter state 2 can force action $0E. The final countdown writes state 3.",
+      "refs": [
+        "88D208",
+        "88D7FA",
+        "83E7EC"
+      ]
+    },
+    {
+      "base": "WRAM mirror",
+      "offset": "$1F99",
+      "size": 1,
+      "meaning": "Bit 1 selects the window variant and the effect of timer expiration. It is set on the first-time path.",
+      "refs": [
+        "88D73F",
+        "88D7B9",
+        "88D7CE"
+      ]
+    }
+  ],
+  "pointers": [
+    {
+      "at": "80F453",
+      "width": 2,
+      "bank": "80",
+      "target": "80F595",
+      "use": "80D36F",
+      "meaning": "Normal pass. Read the little-endian bridge word for type 1 $42."
+    },
+    {
+      "at": "80F453",
+      "width": 2,
+      "bank": "80",
+      "target": "80F595",
+      "use": "80D396",
+      "meaning": "Restricted pass. Read the same bridge word for this selector."
+    },
+    {
+      "at": "80F596",
+      "width": 3,
+      "target": "88D852",
+      "use": "80F595",
+      "meaning": "Long call to the object routine."
+    },
+    {
+      "at": "80D299",
+      "width": 2,
+      "target": "80D380",
+      "use": "80D298",
+      "meaning": "Restricted scan of the short slots.",
+      "bank": "80"
+    },
+    {
+      "at": "80D29E",
+      "width": 2,
+      "target": "80D35B",
+      "use": "80D29D",
+      "meaning": "Normal scan of the short slots.",
+      "bank": "80"
+    },
+    {
+      "at": "80D3A0",
+      "width": 3,
+      "target": "8280B4",
+      "use": "80D39F",
+      "meaning": "Recheck the camera without running the handler."
+    },
+    {
+      "at": "8280EA",
+      "width": 2,
+      "bank": "82",
+      "target": "82810B",
+      "use": "8280E7",
+      "meaning": "List zero dispatch word."
+    },
+    {
+      "at": "88D857",
+      "width": 2,
+      "bank": "88",
+      "target": "88D85D",
+      "use": "88D854",
+      "meaning": "Initialization at offset 0."
+    },
+    {
+      "at": "88D859",
+      "width": 2,
+      "bank": "88",
+      "target": "88D87F",
+      "use": "88D854",
+      "meaning": "Status check at offset 2."
+    },
+    {
+      "at": "88D85B",
+      "width": 2,
+      "bank": "88",
+      "target": "88D88F",
+      "use": "88D854",
+      "meaning": "Wait at offset 4."
+    },
+    {
+      "at": "88D87C",
+      "width": 3,
+      "target": "848F07",
+      "use": "88D87B",
+      "meaning": "Set up sequence."
+    },
+    {
+      "at": "88D888",
+      "width": 3,
+      "target": "848EEA",
+      "use": "88D887",
+      "meaning": "Advance sequence."
+    },
+    {
+      "at": "88D88C",
+      "width": 3,
+      "target": "8280B4",
+      "use": "88D88B",
+      "meaning": "Camera and list handling."
+    },
+    {
+      "at": "88D894",
+      "width": 3,
+      "target": "84A1D0",
+      "use": "88D893",
+      "meaning": "Check lifetime under a borrowed selector."
+    },
+    {
+      "at": "88D89F",
+      "width": 3,
+      "target": "828398",
+      "use": "88D89E",
+      "meaning": "Release when Y returns zero."
+    },
+    {
+      "at": "88D828",
+      "width": 3,
+      "target": "8282D3",
+      "use": "88D827",
+      "meaning": "Separate short-object allocator."
+    },
+    {
+      "at": "AFA1FE",
+      "width": 3,
+      "target": "AFE856",
+      "use": "848F1C",
+      "meaning": "Directory index $AA times three. The loader reads the word, then the separate bank byte at $84:8F24."
+    },
+    {
+      "at": "80F9BF",
+      "width": 2,
+      "bank": "80",
+      "target": "80FBC5",
+      "use": "80D55A",
+      "meaning": "Actor $66 bridge word."
+    },
+    {
+      "at": "80FBC6",
+      "width": 3,
+      "target": "88D1B1",
+      "use": "80FBC5",
+      "meaning": "Actor $66 entry."
+    },
+    {
+      "at": "88D1C3",
+      "width": 2,
+      "bank": "88",
+      "target": "88D1C9",
+      "use": "88D1B3",
+      "meaning": "Parent initialization."
+    },
+    {
+      "at": "88D1C5",
+      "width": 2,
+      "bank": "88",
+      "target": "88D214",
+      "use": "88D1B3",
+      "meaning": "Parent update."
+    },
+    {
+      "at": "88D1C7",
+      "width": 2,
+      "bank": "88",
+      "target": "88D803",
+      "use": "88D1B3",
+      "meaning": "Parent release."
+    },
+    {
+      "at": "88D234",
+      "width": 2,
+      "bank": "88",
+      "target": "88D531",
+      "use": "88D216",
+      "meaning": "Preceding action $0C."
+    },
+    {
+      "at": "88D236",
+      "width": 2,
+      "bank": "88",
+      "target": "88D672",
+      "use": "88D216",
+      "meaning": "Final action $0E."
+    },
+    {
+      "at": "88D74B",
+      "width": 3,
+      "target": "83F74A",
+      "use": "88D74A",
+      "meaning": "Window request."
+    },
+    {
+      "at": "88D751",
+      "width": 3,
+      "target": "88D838",
+      "use": "88D750",
+      "meaning": "Request the separate main actor, using all three operand bytes."
+    },
+    {
+      "at": "88D83C",
+      "width": 3,
+      "target": "828321",
+      "use": "88D83B",
+      "meaning": "Main actor allocator."
+    },
+    {
+      "at": "88D7A1",
+      "width": 2,
+      "target": "88D827",
+      "use": "88D7A0",
+      "meaning": "Tail call the short creator.",
+      "bank": "88"
+    },
+    {
+      "at": "88D804",
+      "width": 3,
+      "target": "828398",
+      "use": "88D803",
+      "meaning": "Clear parent words."
+    },
+    {
+      "at": "88D677",
+      "width": 2,
+      "bank": "88",
+      "target": "88D685",
+      "use": "88D674",
+      "meaning": "Final-action phase at byte offset 0."
+    },
+    {
+      "at": "88D679",
+      "width": 2,
+      "bank": "88",
+      "target": "88D6A4",
+      "use": "88D674",
+      "meaning": "Final-action phase at byte offset 2."
+    },
+    {
+      "at": "88D67B",
+      "width": 2,
+      "bank": "88",
+      "target": "88D701",
+      "use": "88D674",
+      "meaning": "Final-action phase at byte offset 4."
+    },
+    {
+      "at": "88D67D",
+      "width": 2,
+      "bank": "88",
+      "target": "88D714",
+      "use": "88D674",
+      "meaning": "Final-action phase at byte offset 6."
+    },
+    {
+      "at": "88D67F",
+      "width": 2,
+      "bank": "88",
+      "target": "88D755",
+      "use": "88D674",
+      "meaning": "Final-action phase at byte offset 8."
+    },
+    {
+      "at": "88D681",
+      "width": 2,
+      "bank": "88",
+      "target": "88D78C",
+      "use": "88D674",
+      "meaning": "Final-action phase at byte offset 10."
+    },
+    {
+      "at": "88D683",
+      "width": 2,
+      "bank": "88",
+      "target": "88D7B5",
+      "use": "88D674",
+      "meaning": "Final-action phase at byte offset 12."
+    },
+    {
+      "at": "80D272",
+      "width": 2,
+      "target": "80D500",
+      "use": "80D271",
+      "meaning": "Normal main actor pass.",
+      "bank": "80"
+    },
+    {
+      "at": "88D1CA",
+      "width": 3,
+      "target": "82827D",
+      "use": "88D1C9",
+      "meaning": "Common actor setup."
+    },
+    {
+      "at": "88D22E",
+      "width": 2,
+      "bank": "88",
+      "target": "88D352",
+      "use": "88D216",
+      "meaning": "Placed subtype $06 action."
+    },
+    {
+      "at": "88D357",
+      "width": 2,
+      "bank": "88",
+      "target": "88D35D",
+      "use": "88D354",
+      "meaning": "Placed action phase zero."
+    },
+    {
+      "at": "88D53E",
+      "width": 2,
+      "bank": "88",
+      "target": "88D643",
+      "use": "88D533",
+      "meaning": "Action $0C phase 8."
+    },
+    {
+      "at": "88D540",
+      "width": 2,
+      "bank": "88",
+      "target": "88D65A",
+      "use": "88D533",
+      "meaning": "Action $0C phase $0A."
+    },
+    {
+      "at": "83F74B",
+      "width": 3,
+      "target": "8282D3",
+      "use": "83F74A",
+      "meaning": "Window uses the short pool."
+    },
+    {
+      "at": "80F9C1",
+      "width": 2,
+      "bank": "80",
+      "target": "80FBCA",
+      "use": "80D55A",
+      "meaning": "Actor $67 bridge word."
+    },
+    {
+      "at": "80FBCB",
+      "width": 3,
+      "target": "83E7E1",
+      "use": "80FBCA",
+      "meaning": "Actor $67 entry."
+    },
+    {
+      "at": "83E805",
+      "width": 2,
+      "target": "83EF1F",
+      "use": "83E804",
+      "meaning": "Re-entry producer.",
+      "bank": "83"
+    },
+    {
+      "at": "83E856",
+      "width": 2,
+      "target": "83EF1F",
+      "use": "83E855",
+      "meaning": "Ordinary producer.",
+      "bank": "83"
+    },
+    {
+      "at": "83EF20",
+      "width": 3,
+      "target": "828321",
+      "use": "83EF1F",
+      "meaning": "Request a main actor."
+    },
+    {
+      "at": "83E808",
+      "width": 3,
+      "target": "88D808",
+      "use": "83E807",
+      "meaning": "Independent $69 attempt."
+    },
+    {
+      "at": "83E7E6",
+      "width": 2,
+      "bank": "83",
+      "target": "83E7EC",
+      "use": "83E7E3",
+      "meaning": "Actor $67 initialization."
+    }
+  ],
+  "gaps": [
+    "Static paths only. The re-entry route is conditional on $1F7D=2 and a successful allocation. The ordinary $66/08 action sequence before $0E is only partially covered. The window lifetime and actual number of simultaneous matching actors remain unverified.",
+    "The child tests a set of all $66 actors. No parent pointer or guaranteed one-to-one pairing was found. An exhausted window pool can skip the $1F2C bit write. Whether the parent reaches the later phase after such a failure depends on external state.",
+    "A separate immediate selector search found one indexed $42 assignment and the direct-page restore here. Computed writes elsewhere remain possible. Sequence contents and live replay timing are outside this review."
+  ]
+}

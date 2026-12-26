@@ -1,0 +1,2893 @@
+{
+  "id": "x1-pool-f3cf-2d",
+  "game": "X1",
+  "title": "Intro carrier passenger clamp and armor timing",
+  "summary": "X1 USA, SHA-1 449A00631208FBCC8D58209E66D0D488674B7FB1. There are no type 1 placements of ID $2D. Intro row 87, type 2 ID $0E at (6848,384) with parameter zero, can produce carrier enemy $1A. The ship tries to allocate a small $2D on delivery and again on pickup. Passenger enemy $32 keeps the clamp address at +$0C. In ordinary scan order it can sample the previous clamp timer and, on return, shorten the open hold to one tick before the effect pass runs. The clamp itself carries no owner check. The five local offsets govern 84 half-pixel downward steps, opening, a hold up to 60 visits, closure, and 42 one-pixel upward steps. The last step and visibility test occur after the leading occupancy word is cleared. The checked passenger samples descend from 212 through 295. The seven timer matches end at 319. The return offsets match samples 1962, 1966, 1970 and 1974. The passenger rises on 1975 through 2016 and the carrier reports boarding at 2017. Given a closure request at 1958 the clamp itself starts moving one visit later than the passenger, with a predicted final subtraction after release at 2017.",
+  "sources": [
+    "EnemyExtractor/RomImage.cs",
+    "docs/parity/native-dispatch/x1.md",
+    "docs/parity/native-code/x1/x1-actor-scrap.md",
+    "docs/parity/x1-intro/README.md",
+    "docs/parity/x1-intro/carrier-slot.md",
+    "docs/parity/x1-intro/passenger.csv",
+    "docs/parity/x1-intro/rescue.csv",
+    "docs/parity/x1-intro/return.csv",
+    "XSharp.Enemies.X1/Enemies/Functional/IntroArmorEffects.cs",
+    "XSharp.Enemies.X1/Enemies/Functional/RoadAttackerCarrier.cs"
+  ],
+  "blocks": [
+    {
+      "at": "80801B",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Establish the normal data-bank convention.",
+      "notes": {
+        "80801E": "PLB consumes the pushed byte $86. Low addresses use the WRAM mirror."
+      }
+    },
+    {
+      "at": "80D35B",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Normal scan of 31 small records.",
+      "notes": {
+        "80D35B": "The following path uses 16-bit A and 8-bit indexes."
+      }
+    },
+    {
+      "at": "80D35D",
+      "count": 3,
+      "m": 16,
+      "x": 8,
+      "role": "Normal scan of 31 small records.",
+      "notes": {
+        "80D35D": "Select the base $1928.",
+        "80D360": "Bind the candidate as direct page.",
+        "80D361": "Force byte A and indexes before each visit."
+      }
+    },
+    {
+      "at": "80D363",
+      "count": 9,
+      "m": 8,
+      "x": 8,
+      "role": "Normal scan of 31 small records.",
+      "notes": {
+        "80D365": "Skip a zero leading byte.",
+        "80D369": "Clear bit 7 of +$0E before running the handler.",
+        "80D36D": "Double the local ID to a byte offset.",
+        "80D36F": "The indirect call reads a word in program bank $80.",
+        "80D372": "Widen A and clear carry independent of the handler return widths."
+      }
+    },
+    {
+      "at": "80D374",
+      "count": 5,
+      "m": 16,
+      "x": 8,
+      "role": "Normal scan of 31 small records.",
+      "notes": {
+        "80D375": "Step by $20 bytes.",
+        "80D37B": "Stop before $1D08."
+      }
+    },
+    {
+      "at": "80D37F",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Normal scan of 31 small records.",
+      "notes": {
+        "80D37F": "Return to the local caller."
+      }
+    },
+    {
+      "at": "80D380",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Restricted scan of the same bank.",
+      "notes": {
+        "80D380": "The following path uses 16-bit A and 8-bit indexes."
+      }
+    },
+    {
+      "at": "80D382",
+      "count": 3,
+      "m": 16,
+      "x": 8,
+      "role": "Restricted scan of the same bank.",
+      "notes": {
+        "80D382": "Use the same initial record.",
+        "80D386": "Reestablish byte widths."
+      }
+    },
+    {
+      "at": "80D388",
+      "count": 10,
+      "m": 8,
+      "x": 8,
+      "role": "Restricted scan of the same bank.",
+      "notes": {
+        "80D38A": "Zero skips the record.",
+        "80D38C": "A positive activity byte bypasses the handler.",
+        "80D390": "For negative activity clear bit 7 of +$0E.",
+        "80D394": "Double the one-byte selector.",
+        "80D396": "Use the same bank $80 table as the normal pass."
+      }
+    },
+    {
+      "at": "80D39B",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "Restricted scan of the same bank.",
+      "notes": {
+        "80D39D": "A positive record gets only a visibility call if its +$0E has bit 7 set."
+      }
+    },
+    {
+      "at": "80D3A5",
+      "count": 5,
+      "m": 16,
+      "x": 8,
+      "role": "Restricted scan of the same bank.",
+      "notes": {
+        "80D3A9": "Same exclusive upper bound."
+      }
+    },
+    {
+      "at": "80D3B0",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Restricted scan of the same bank.",
+      "notes": {
+        "80D3B0": "Return to the local caller."
+      }
+    },
+    {
+      "at": "8282D3",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Reserve the first zero leading word in the small pool.",
+      "notes": {
+        "8282D3": "The following path uses 16-bit A and 16-bit indexes."
+      }
+    },
+    {
+      "at": "8282D5",
+      "count": 10,
+      "m": 16,
+      "x": 16,
+      "role": "Reserve the first zero leading word in the small pool.",
+      "notes": {
+        "8282D5": "Start at $1928.",
+        "8282DB": "A zero word selects the shared success return.",
+        "8282DF": "Add 32.",
+        "8282E6": "Reject an address at or above $1D08."
+      }
+    },
+    {
+      "at": "8282EA",
+      "count": 2,
+      "m": 8,
+      "x": 16,
+      "role": "Reserve the first zero leading word in the small pool.",
+      "notes": {
+        "8282EA": "Return A=1 and Z clear with word X on failure."
+      }
+    },
+    {
+      "at": "82833B",
+      "count": 1,
+      "m": 16,
+      "x": 16,
+      "role": "Signal an available slot.",
+      "notes": {
+        "82833B": "Set M and Z. X still holds the 16-bit slot address. The caller is responsible for claiming it."
+      }
+    },
+    {
+      "at": "82833D",
+      "count": 1,
+      "m": 8,
+      "x": 16,
+      "role": "Signal an available slot.",
+      "notes": {
+        "82833D": "Return to the long-call site."
+      }
+    },
+    {
+      "at": "828398",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Release an unlinked small record.",
+      "notes": {
+        "828398": "The following path uses 16-bit A and 8-bit indexes."
+      }
+    },
+    {
+      "at": "82839A",
+      "count": 4,
+      "m": 16,
+      "x": 8,
+      "role": "Release an unlinked small record.",
+      "notes": {
+        "82839A": "Clear the leading word including phase. The event path retains X16 while the clamp path has X8.",
+        "82839C": "Reset +$02 and +$03.",
+        "82839E": "Clear activity and animation flags. The other fields are not wiped.",
+        "8283A0": "Return with byte A."
+      }
+    },
+    {
+      "at": "8283A2",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Release an unlinked small record.",
+      "notes": {
+        "8283A2": "Return to the long-call site."
+      }
+    },
+    {
+      "at": "80D267",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "Select the enemy pass before the small pool.",
+      "notes": {
+        "80D267": "Flag $1F15 controls the enemy scan."
+      }
+    },
+    {
+      "at": "80D271",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Select the enemy pass before the small pool.",
+      "notes": {
+        "80D271": "Ordinary enemy scan visits the carrier and passenger when active."
+      }
+    },
+    {
+      "at": "80D293",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "Small records precede event records at the end of this pass.",
+      "notes": {
+        "80D293": "A separate flag controls the small pool."
+      }
+    },
+    {
+      "at": "80D29D",
+      "count": 5,
+      "m": 8,
+      "x": 8,
+      "role": "Small records precede event records at the end of this pass.",
+      "notes": {
+        "80D29D": "Normal path sees earlier enemy writes in the same pass.",
+        "80D2A0": "Select a separate event scan."
+      }
+    },
+    {
+      "at": "80D2AA",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Small records precede event records at the end of this pass.",
+      "notes": {
+        "80D2AA": "An event can create a carrier after its normal scan has completed."
+      }
+    },
+    {
+      "at": "80F52C",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Small pool ID $2D bridge.",
+      "notes": {
+        "80F52C": "Use the full 24-bit target and preserve the current D.",
+        "80F530": "Return to the selected bank $80 scan."
+      }
+    },
+    {
+      "at": "83FA36",
+      "count": 11,
+      "m": 8,
+      "x": 8,
+      "role": "Initialize the clamp once, then dispatch by even byte offset.",
+      "notes": {
+        "83FA38": "Any nonzero phase skips initialization.",
+        "83FA3A": "Claim the initialized phase. The allocator must supply clean +$02.",
+        "83FA3C": "Sample two resource arrays by long address at fixed index $26.",
+        "83FA4A": "Queue selector four.",
+        "83FA4C": "Clear only the Y fraction. X retains the old slot fraction."
+      }
+    },
+    {
+      "at": "83FA50",
+      "count": 5,
+      "m": 16,
+      "x": 8,
+      "role": "Initialize the clamp once, then dispatch by even byte offset.",
+      "notes": {
+        "83FA50": "Zero horizontal motion.",
+        "83FA55": "Subtract signed $FF80 for half-pixel descent.",
+        "83FA57": "Zero the next word. Neither acceleration nor horizontal integration runs in this body."
+      }
+    },
+    {
+      "at": "83FA5B",
+      "count": 6,
+      "m": 8,
+      "x": 8,
+      "role": "Initialize the clamp once, then dispatch by even byte offset.",
+      "notes": {
+        "83FA5D": "Load 84 for the next update.",
+        "83FA61": "Sequence family $29.",
+        "83FA65": "Tail-enter selector zero without stepping the countdown or submitting visibility."
+      }
+    },
+    {
+      "at": "83FA69",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Initialize the clamp once, then dispatch by even byte offset.",
+      "notes": {
+        "83FA69": "Read an unscaled byte offset, with no bounds check.",
+        "83FA6B": "The word table immediately follows the tail transfer.",
+        "83FA6E": "All five state handlers return here, including the final release."
+      }
+    },
+    {
+      "at": "83FA7C",
+      "count": 6,
+      "m": 8,
+      "x": 8,
+      "role": "Offset zero extends the clamp.",
+      "notes": {
+        "83FA7C": "Predecrement 84 times.",
+        "83FA82": "Switch to opening on the same visit as the last half step.",
+        "83FA84": "The total descent is 42 pixels. Animation delay is still untouched."
+      }
+    },
+    {
+      "at": "83FA89",
+      "count": 8,
+      "m": 8,
+      "x": 8,
+      "role": "Offset two watches the opening sequence.",
+      "notes": {
+        "83FA8B": "Test old bit 7 before stepping the sequence.",
+        "83FA8F": "Start a 60-visit hold when bit 7 is already set.",
+        "83FA93": "The hold countdown begins next visit. The 26 delay ticks plus one precheck yield 27 visits here.",
+        "83FA95": "Advance even on the transition visit."
+      }
+    },
+    {
+      "at": "83FA9A",
+      "count": 7,
+      "m": 8,
+      "x": 8,
+      "role": "Offset four holds open.",
+      "notes": {
+        "83FA9A": "A passenger store of 1 expires here on the next small-record pass.",
+        "83FA9C": "The hold freezes sequence progression until zero.",
+        "83FAA0": "Enter offset six.",
+        "83FAA4": "Initialize selector two, without a step on this visit."
+      }
+    },
+    {
+      "at": "83FAA9",
+      "count": 12,
+      "m": 8,
+      "x": 8,
+      "role": "Offset six watches closure.",
+      "notes": {
+        "83FAAB": "Test the previous status first.",
+        "83FAAF": "Load 42.",
+        "83FAB7": "The two byte writes form +$0100 for upward motion.",
+        "83FABB": "Select offset eight without integrating yet.",
+        "83FABD": "The last closure visit still advances the delay. Four delays of four plus the terminal check yield 17 visits here."
+      }
+    },
+    {
+      "at": "83FAC2",
+      "count": 5,
+      "m": 8,
+      "x": 8,
+      "role": "Offset eight retracts, including its release tick.",
+      "notes": {
+        "83FAC2": "Predecrement the remaining 42 steps.",
+        "83FAC6": "Zero occupancy, phase, substate and visibility words only on expiry.",
+        "83FACA": "The final subtraction still executes with retained +$1C. The local RTS reaches $83:FA6E."
+      }
+    },
+    {
+      "at": "82825D",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Subtract the signed velocity from a 24-bit fixed-point Y.",
+      "notes": {
+        "82825D": "Preserve the caller widths."
+      }
+    },
+    {
+      "at": "828260",
+      "count": 5,
+      "m": 16,
+      "x": 8,
+      "role": "Subtract the signed velocity from a 24-bit fixed-point Y.",
+      "notes": {
+        "828263": "Subtract from fraction and low pixel byte."
+      }
+    },
+    {
+      "at": "828269",
+      "count": 6,
+      "m": 8,
+      "x": 8,
+      "role": "Subtract the signed velocity from a 24-bit fixed-point Y.",
+      "notes": {
+        "828269": "BIT preserves the borrow and selects sign extension.",
+        "82826F": "Apply zero extension and borrow to the high pixel byte."
+      }
+    },
+    {
+      "at": "828274",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Subtract the signed velocity from a 24-bit fixed-point Y.",
+      "notes": {
+        "828274": "Return to the long-call site."
+      }
+    },
+    {
+      "at": "828275",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "Subtract the signed velocity from a 24-bit fixed-point Y.",
+      "notes": {
+        "828277": "Apply $FF extension and borrow for negative velocity.",
+        "82827B": "Restore the same caller widths."
+      }
+    },
+    {
+      "at": "82827C",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Subtract the signed velocity from a 24-bit fixed-point Y.",
+      "notes": {
+        "82827C": "Return to the long-call site."
+      }
+    },
+    {
+      "at": "8280B4",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Visibility and queue selection do not recheck occupancy.",
+      "notes": {
+        "8280B4": "The following path uses 16-bit A and 8-bit indexes."
+      }
+    },
+    {
+      "at": "8280B6",
+      "count": 15,
+      "m": 16,
+      "x": 8,
+      "role": "Visibility and queue selection do not recheck occupancy.",
+      "notes": {
+        "8280C0": "Reject unsigned X minus camera plus 32 at or above 320.",
+        "8280CF": "Accept unsigned Y minus camera plus 16 below 256."
+      }
+    },
+    {
+      "at": "8280D6",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Visibility and queue selection do not recheck occupancy.",
+      "notes": {
+        "8280D6": "Off-camera clears the visibility byte without releasing the record."
+      }
+    },
+    {
+      "at": "8280D9",
+      "count": 1,
+      "m": 16,
+      "x": 8,
+      "role": "Visibility and queue selection do not recheck occupancy.",
+      "notes": {
+        "8280D9": "The following path uses 8-bit A and 8-bit indexes."
+      }
+    },
+    {
+      "at": "8280DB",
+      "count": 7,
+      "m": 8,
+      "x": 8,
+      "role": "Visibility and queue selection do not recheck occupancy.",
+      "notes": {
+        "8280DD": "Record an in-range result even when called after release.",
+        "8280E1": "The clamp loads four.",
+        "8280E7": "Read the corresponding bank $82 dispatch word."
+      }
+    },
+    {
+      "at": "828135",
+      "count": 6,
+      "m": 8,
+      "x": 8,
+      "role": "Append a direct page to queue four if there is capacity.",
+      "notes": {
+        "828138": "A count of 32 or more bypasses the append.",
+        "82813C": "Double the count for a two-byte address."
+      }
+    },
+    {
+      "at": "828140",
+      "count": 3,
+      "m": 16,
+      "x": 8,
+      "role": "Append a direct page to queue four if there is capacity.",
+      "notes": {
+        "828141": "Store D itself, without copying coordinates."
+      }
+    },
+    {
+      "at": "828146",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Append a direct page to queue four if there is capacity.",
+      "notes": {
+        "828146": "Increment the byte count."
+      }
+    },
+    {
+      "at": "848EEA",
+      "count": 9,
+      "m": 8,
+      "x": 8,
+      "role": "Advance a delay before selecting the next three-byte record.",
+      "notes": {
+        "848EEE": "Decrement the current record delay.",
+        "848EF0": "Skip all pointer changes when nonzero.",
+        "848EF5": "Use bank $AF on expiry."
+      }
+    },
+    {
+      "at": "848EF8",
+      "count": 7,
+      "m": 16,
+      "x": 8,
+      "role": "Advance a delay before selecting the next three-byte record.",
+      "notes": {
+        "848EFA": "Advance the local pointer by three.",
+        "848EFF": "Test the old status sign.",
+        "848F03": "A terminal record uses the signed displacement after it.",
+        "848F05": "Join the loader with word A and byte indexes."
+      }
+    },
+    {
+      "at": "848F07",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Resolve a family and a relative sequence selector.",
+      "notes": {
+        "848F09": "The following path uses 16-bit A and 16-bit indexes."
+      }
+    },
+    {
+      "at": "848F0B",
+      "count": 11,
+      "m": 16,
+      "x": 16,
+      "role": "Resolve a family and a relative sequence selector.",
+      "notes": {
+        "848F0B": "Temporarily save the caller selector.",
+        "848F10": "Keep the low byte of the family.",
+        "848F18": "Add the original to its double for a three-byte stride.",
+        "848F1C": "Family $29 uses directory address $AF:A07B."
+      }
+    },
+    {
+      "at": "848F24",
+      "count": 4,
+      "m": 8,
+      "x": 16,
+      "role": "Resolve a family and a relative sequence selector.",
+      "notes": {
+        "848F24": "Read the bank from the third byte.",
+        "848F29": "Install this bank only for the local reads."
+      }
+    },
+    {
+      "at": "848F2C",
+      "count": 6,
+      "m": 16,
+      "x": 16,
+      "role": "Resolve a family and a relative sequence selector.",
+      "notes": {
+        "848F32": "Double selector zero or two.",
+        "848F34": "Read the relative word at $AF:B790 or $AF:B794.",
+        "848F36": "Add the family base to get $AF:B796 or $AF:B7C7."
+      }
+    },
+    {
+      "at": "848F38",
+      "count": 2,
+      "m": 16,
+      "x": 16,
+      "role": "Install a cursor and expose delay and status to the two controllers.",
+      "notes": {
+        "848F38": "Both paths enter with word A. X is wide on direct selection and narrow on advancement. Neither path reads an index until SEP."
+      }
+    },
+    {
+      "at": "848F3C",
+      "count": 12,
+      "m": 8,
+      "x": 8,
+      "role": "Install a cursor and expose delay and status to the two controllers.",
+      "notes": {
+        "848F3E": "Store delay for the passenger and clamp.",
+        "848F44": "The clamp checks bit 7 on a later visit.",
+        "848F4D": "Set bit 7 of a different field.",
+        "848F4F": "Restore the caller data bank.",
+        "848F50": "Restore caller status."
+      }
+    },
+    {
+      "at": "848F51",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Install a cursor and expose delay and status to the two controllers.",
+      "notes": {
+        "848F51": "Return to the long-call site."
+      }
+    },
+    {
+      "at": "80D3B1",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Sixteen event records of 16 bytes each.",
+      "notes": {
+        "80D3B1": "The following path uses 16-bit A and 8-bit indexes."
+      }
+    },
+    {
+      "at": "80D3B3",
+      "count": 3,
+      "m": 16,
+      "x": 8,
+      "role": "Sixteen event records of 16 bytes each.",
+      "notes": {
+        "80D3B3": "Start at $1D08."
+      }
+    },
+    {
+      "at": "80D3B9",
+      "count": 7,
+      "m": 8,
+      "x": 8,
+      "role": "Sixteen event records of 16 bytes each.",
+      "notes": {
+        "80D3C1": "Event ID $0E selects byte offset $1C."
+      }
+    },
+    {
+      "at": "80D3C6",
+      "count": 5,
+      "m": 16,
+      "x": 8,
+      "role": "Sixteen event records of 16 bytes each.",
+      "notes": {
+        "80D3CA": "Stop before $1E08."
+      }
+    },
+    {
+      "at": "80D3D1",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Sixteen event records of 16 bytes each.",
+      "notes": {
+        "80D3D1": "Return to the local caller."
+      }
+    },
+    {
+      "at": "80D3D2",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Sixteen event records of 16 bytes each.",
+      "notes": {
+        "80D3D2": "The following path uses 16-bit A and 8-bit indexes."
+      }
+    },
+    {
+      "at": "80D3D4",
+      "count": 3,
+      "m": 16,
+      "x": 8,
+      "role": "Sixteen event records of 16 bytes each.",
+      "notes": {
+        "80D3D8": "The following path uses 8-bit A and 8-bit indexes."
+      }
+    },
+    {
+      "at": "80D3DA",
+      "count": 7,
+      "m": 8,
+      "x": 8,
+      "role": "Sixteen event records of 16 bytes each.",
+      "notes": {
+        "80D3DC": "Restricted mode skips positive and zero records.",
+        "80D3E2": "Both variants read the program-bank word."
+      }
+    },
+    {
+      "at": "80D3E7",
+      "count": 5,
+      "m": 16,
+      "x": 8,
+      "role": "Sixteen event records of 16 bytes each.",
+      "notes": {
+        "80D3F0": "The following path uses 8-bit A and 8-bit indexes."
+      }
+    },
+    {
+      "at": "80D3F2",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Sixteen event records of 16 bytes each.",
+      "notes": {
+        "80D3F2": "Return to the local caller."
+      }
+    },
+    {
+      "at": "80F63C",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Bridge from the Intro event.",
+      "notes": {
+        "80F63C": "Event ID $0E supplies a possible carrier source."
+      }
+    },
+    {
+      "at": "82FB2F",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Arm the camera trigger, then try to reserve the carrier.",
+      "notes": {
+        "82FB31": "On later visits test the camera."
+      }
+    },
+    {
+      "at": "82FB35",
+      "count": 11,
+      "m": 16,
+      "x": 8,
+      "role": "Arm the camera trigger, then try to reserve the carrier.",
+      "notes": {
+        "82FB38": "Wait for unsigned player X of at least $1B60.",
+        "82FB40": "Set the requested camera bounds.",
+        "82FB4E": "Advance the event phase once."
+      }
+    },
+    {
+      "at": "82FB51",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Arm the camera trigger, then try to reserve the carrier.",
+      "notes": {
+        "82FB51": "The following path uses 8-bit A and 16-bit indexes."
+      }
+    },
+    {
+      "at": "82FB53",
+      "count": 9,
+      "m": 8,
+      "x": 16,
+      "role": "Arm the camera trigger, then try to reserve the carrier.",
+      "notes": {
+        "82FB56": "Do not allocate before camera X reaches $1AE0.",
+        "82FB5F": "A failed enemy reservation leaves the event available for retry.",
+        "82FB66": "Install $1A as an enemy ID.",
+        "82FB69": "Clear this event after success."
+      }
+    },
+    {
+      "at": "80D500",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Enemy pass and its separate bank $80 table.",
+      "notes": {
+        "80D500": "The following path uses 16-bit A and 8-bit indexes."
+      }
+    },
+    {
+      "at": "80D502",
+      "count": 3,
+      "m": 16,
+      "x": 8,
+      "role": "Enemy pass and its separate bank $80 table.",
+      "notes": {
+        "80D502": "Bind D to each of fifteen $40-byte slots."
+      }
+    },
+    {
+      "at": "80D508",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "Enemy pass and its separate bank $80 table.",
+      "notes": {
+        "80D50C": "A nonzero first byte enters the ordinary path."
+      }
+    },
+    {
+      "at": "80D511",
+      "count": 5,
+      "m": 16,
+      "x": 8,
+      "role": "Enemy pass and its separate bank $80 table.",
+      "notes": {
+        "80D515": "Stop before $1228."
+      }
+    },
+    {
+      "at": "80D51C",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Enemy pass and its separate bank $80 table.",
+      "notes": {
+        "80D51C": "Return to the local caller."
+      }
+    },
+    {
+      "at": "80D51D",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Enemy pass and its separate bank $80 table.",
+      "notes": {
+        "80D51D": "The following path uses 16-bit A and 8-bit indexes."
+      }
+    },
+    {
+      "at": "80D51F",
+      "count": 3,
+      "m": 16,
+      "x": 8,
+      "role": "Enemy pass and its separate bank $80 table.",
+      "notes": {
+        "80D523": "The following path uses 8-bit A and 8-bit indexes."
+      }
+    },
+    {
+      "at": "80D525",
+      "count": 5,
+      "m": 8,
+      "x": 8,
+      "role": "Enemy pass and its separate bank $80 table.",
+      "notes": {
+        "80D529": "Restricted scan visits negative activity only."
+      }
+    },
+    {
+      "at": "80D530",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "Enemy pass and its separate bank $80 table.",
+      "notes": {
+        "80D534": "Positive visible records use the alternate path."
+      }
+    },
+    {
+      "at": "80D53A",
+      "count": 5,
+      "m": 16,
+      "x": 8,
+      "role": "Enemy pass and its separate bank $80 table.",
+      "notes": {
+        "80D543": "The following path uses 8-bit A and 8-bit indexes."
+      }
+    },
+    {
+      "at": "80D545",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Enemy pass and its separate bank $80 table.",
+      "notes": {
+        "80D545": "Return to the local caller."
+      }
+    },
+    {
+      "at": "80D546",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Enemy pass and its separate bank $80 table.",
+      "notes": {
+        "80D546": "The following path uses 16-bit A and 8-bit indexes."
+      }
+    },
+    {
+      "at": "80D548",
+      "count": 5,
+      "m": 16,
+      "x": 8,
+      "role": "Enemy pass and its separate bank $80 table.",
+      "notes": {
+        "80D54A": "Save the old pixel coordinates on the normal pass."
+      }
+    },
+    {
+      "at": "80D552",
+      "count": 6,
+      "m": 8,
+      "x": 8,
+      "role": "Enemy pass and its separate bank $80 table.",
+      "notes": {
+        "80D556": "Load the enemy ID.",
+        "80D55A": "Jump through a word after doubling the ID."
+      }
+    },
+    {
+      "at": "828321",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Enemy reservation. REP normalizes the event X16 and carrier X8 paths.",
+      "notes": {
+        "828321": "The following path uses 16-bit A and 16-bit indexes."
+      }
+    },
+    {
+      "at": "828323",
+      "count": 10,
+      "m": 16,
+      "x": 16,
+      "role": "Enemy reservation. REP normalizes the event X16 and carrier X8 paths.",
+      "notes": {
+        "828323": "Start the word search at $0E68.",
+        "828329": "Jump to the same success return used by the small-pool allocator.",
+        "82832D": "Advance by 64 bytes.",
+        "828331": "Stop before $1228."
+      }
+    },
+    {
+      "at": "828338",
+      "count": 2,
+      "m": 8,
+      "x": 16,
+      "role": "Enemy reservation. REP normalizes the event X16 and carrier X8 paths.",
+      "notes": {
+        "828338": "Return with Z clear when full."
+      }
+    },
+    {
+      "at": "80FA49",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Carrier bridge.",
+      "notes": {
+        "80FA49": "Enter with D bound to enemy $1A."
+      }
+    },
+    {
+      "at": "8893A4",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Carrier outer phase.",
+      "notes": {
+        "8893A6": "Phase two reaches the flight and passenger path."
+      }
+    },
+    {
+      "at": "8893AF",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Carrier startup steps.",
+      "notes": {
+        "8893B1": "The final startup step can select flight."
+      }
+    },
+    {
+      "at": "889415",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Enter flight after the initial wait.",
+      "notes": {
+        "889418": "Wait for the gate to clear."
+      }
+    },
+    {
+      "at": "88941B",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "Enter flight after the initial wait.",
+      "notes": {
+        "88941D": "Set outer phase two.",
+        "88941F": "Clear the activity selector."
+      }
+    },
+    {
+      "at": "889423",
+      "count": 8,
+      "m": 16,
+      "x": 8,
+      "role": "Enter flight after the initial wait.",
+      "notes": {
+        "889435": "Increment a word after the external call."
+      }
+    },
+    {
+      "at": "889439",
+      "count": 5,
+      "m": 8,
+      "x": 8,
+      "role": "Carrier dispatch precedes its final adjustment.",
+      "notes": {
+        "88943B": "Skip the periodic request until expiry."
+      }
+    },
+    {
+      "at": "889443",
+      "count": 3,
+      "m": 16,
+      "x": 8,
+      "role": "Carrier dispatch precedes its final adjustment.",
+      "notes": {
+        "889448": "The following path uses 8-bit A and 8-bit indexes."
+      }
+    },
+    {
+      "at": "88944A",
+      "count": 18,
+      "m": 8,
+      "x": 8,
+      "role": "Carrier dispatch precedes its final adjustment.",
+      "notes": {
+        "889454": "Activity offset $0A runs the passenger controller.",
+        "88945D": "Keep an existing passenger activity.",
+        "889463": "Otherwise require +$0E greater than one.",
+        "889467": "Select the passenger activity.",
+        "889469": "Reset the substate and passenger pointer."
+      }
+    },
+    {
+      "at": "889471",
+      "count": 18,
+      "m": 16,
+      "x": 8,
+      "role": "Carrier dispatch precedes its final adjustment.",
+      "notes": {
+        "889471": "Run the ordinary X limit check after any clamp allocation.",
+        "889478": "Odd stage ticks skip the final Y adjustment.",
+        "88947E": "Change the ship after a newly allocated effect has copied its origin.",
+        "889486": "Negate the adjustment for next time.",
+        "889495": "Publish D for camera processing."
+      }
+    },
+    {
+      "at": "889558",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Passenger activity uses an even byte offset in +$03.",
+      "notes": {
+        "88955A": "The call can change the passenger pointer."
+      }
+    },
+    {
+      "at": "88955F",
+      "count": 8,
+      "m": 16,
+      "x": 16,
+      "role": "Passenger activity uses an even byte offset in +$03.",
+      "notes": {
+        "889561": "Skip following if no pointer was installed.",
+        "889568": "Only copy passenger X when ship Y is below $0100.",
+        "88956D": "Replace the integer X after dispatch."
+      }
+    },
+    {
+      "at": "889571",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Passenger activity uses an even byte offset in +$03.",
+      "notes": {
+        "889571": "Return to the local caller."
+      }
+    },
+    {
+      "at": "889614",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Horizontal approach.",
+      "notes": {
+        "889614": "The following path uses 16-bit A and 8-bit indexes."
+      }
+    },
+    {
+      "at": "889616",
+      "count": 14,
+      "m": 16,
+      "x": 8,
+      "role": "Horizontal approach.",
+      "notes": {
+        "889618": "Test ship X minus 180 relative to the player.",
+        "889626": "Accept differences from minus eight through seven.",
+        "88962D": "Request the gate operation.",
+        "889633": "Offset eight waits for its completion."
+      }
+    },
+    {
+      "at": "889637",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Horizontal approach.",
+      "notes": {
+        "889637": "Integrate X on both branches."
+      }
+    },
+    {
+      "at": "88963C",
+      "count": 11,
+      "m": 8,
+      "x": 8,
+      "role": "Coordinate delivery and the return trip.",
+      "notes": {
+        "88963F": "A nonzero $0040 holds the carrier.",
+        "889643": "Leave this step before allocating.",
+        "88964B": "$00E8 is a 232-update word hold.",
+        "88964D": "First clamp attempt.",
+        "889650": "Attempt enemy $32 even if the first search failed."
+      }
+    },
+    {
+      "at": "889654",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Coordinate delivery and the return trip.",
+      "notes": {
+        "889654": "The following path uses 16-bit A and 8-bit indexes."
+      }
+    },
+    {
+      "at": "889656",
+      "count": 9,
+      "m": 16,
+      "x": 8,
+      "role": "Coordinate delivery and the return trip.",
+      "notes": {
+        "889656": "Word countdown.",
+        "889662": "Initialize 180 for the following byte countdown."
+      }
+    },
+    {
+      "at": "88966A",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Coordinate delivery and the return trip.",
+      "notes": {
+        "88966A": "Return to the local caller."
+      }
+    },
+    {
+      "at": "88966B",
+      "count": 6,
+      "m": 8,
+      "x": 8,
+      "role": "Coordinate delivery and the return trip.",
+      "notes": {
+        "889673": "Integrate on the last tick too."
+      }
+    },
+    {
+      "at": "889678",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Coordinate delivery and the return trip.",
+      "notes": {
+        "889678": "The following path uses 8-bit A and 16-bit indexes."
+      }
+    },
+    {
+      "at": "88967A",
+      "count": 3,
+      "m": 8,
+      "x": 16,
+      "role": "Coordinate delivery and the return trip.",
+      "notes": {
+        "88967C": "Read passenger bit 6 through the saved address."
+      }
+    },
+    {
+      "at": "889681",
+      "count": 6,
+      "m": 8,
+      "x": 8,
+      "role": "Coordinate delivery and the return trip.",
+      "notes": {
+        "889681": "Wait while clear.",
+        "889685": "A second 180-count wait follows."
+      }
+    },
+    {
+      "at": "88968C",
+      "count": 13,
+      "m": 8,
+      "x": 8,
+      "role": "Coordinate delivery and the return trip.",
+      "notes": {
+        "88969A": "Install negative $0100 for descent.",
+        "8896A4": "Load 90."
+      }
+    },
+    {
+      "at": "8896A7",
+      "count": 6,
+      "m": 8,
+      "x": 8,
+      "role": "Coordinate delivery and the return trip.",
+      "notes": {
+        "8896AF": "Request a fresh clamp on the final descent update."
+      }
+    },
+    {
+      "at": "8896B4",
+      "count": 4,
+      "m": 16,
+      "x": 16,
+      "role": "Coordinate delivery and the return trip.",
+      "notes": {
+        "8896B4": "Follow the previous passenger link without testing it.",
+        "8896B9": "Replace its clamp pointer from scratch without checking allocation success."
+      }
+    },
+    {
+      "at": "8896BE",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Coordinate delivery and the return trip.",
+      "notes": {
+        "8896BE": "Integrate after sampling the clamp origin."
+      }
+    },
+    {
+      "at": "8896C3",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Coordinate delivery and the return trip.",
+      "notes": {
+        "8896C3": "The following path uses 8-bit A and 16-bit indexes."
+      }
+    },
+    {
+      "at": "8896C5",
+      "count": 4,
+      "m": 8,
+      "x": 16,
+      "role": "Coordinate delivery and the return trip.",
+      "notes": {
+        "8896CA": "Wait for passenger bit 1."
+      }
+    },
+    {
+      "at": "8896CE",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "Coordinate delivery and the return trip.",
+      "notes": {
+        "8896D4": "The following path uses 16-bit A and 8-bit indexes."
+      }
+    },
+    {
+      "at": "8896D6",
+      "count": 5,
+      "m": 16,
+      "x": 8,
+      "role": "Coordinate delivery and the return trip.",
+      "notes": {
+        "8896D9": "Set a positive half-pixel vertical step when boarding completes."
+      }
+    },
+    {
+      "at": "8896E2",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Coordinate delivery and the return trip.",
+      "notes": {
+        "8896E2": "Return to the local caller."
+      }
+    },
+    {
+      "at": "889750",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Both transfers request a new small record.",
+      "notes": {
+        "889750": "Returns byte A and word X."
+      }
+    },
+    {
+      "at": "889754",
+      "count": 6,
+      "m": 8,
+      "x": 16,
+      "role": "Both transfers request a new small record.",
+      "notes": {
+        "889754": "Failure leaves absolute $0000 unchanged.",
+        "889756": "Claim with a positive activity byte.",
+        "88975B": "Set the family 1 ID.",
+        "88975E": "Publish the address through two scratch bytes."
+      }
+    },
+    {
+      "at": "889763",
+      "count": 5,
+      "m": 16,
+      "x": 16,
+      "role": "Both transfers request a new small record.",
+      "notes": {
+        "889765": "Signed minus 32 from the current ship Y.",
+        "889768": "Store only the pixel word.",
+        "88976D": "Copy integer X with its old slot fraction untouched."
+      }
+    },
+    {
+      "at": "889770",
+      "count": 1,
+      "m": 16,
+      "x": 16,
+      "role": "Both transfers request a new small record.",
+      "notes": {
+        "889770": "Restore byte widths. Failure enters with M8 and success with M16."
+      }
+    },
+    {
+      "at": "889772",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Both transfers request a new small record.",
+      "notes": {
+        "889772": "Return to the local caller."
+      }
+    },
+    {
+      "at": "889773",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "First delivery also requests a passenger.",
+      "notes": {
+        "889773": "First delivery also requests a passenger."
+      }
+    },
+    {
+      "at": "889777",
+      "count": 6,
+      "m": 8,
+      "x": 16,
+      "role": "First delivery also requests a passenger.",
+      "notes": {
+        "889777": "No retry here when the separate enemy pool is full.",
+        "88977E": "Enemy ID $32.",
+        "889781": "Save the full pointer in the carrier."
+      }
+    },
+    {
+      "at": "889785",
+      "count": 8,
+      "m": 16,
+      "x": 16,
+      "role": "First delivery also requests a passenger.",
+      "notes": {
+        "889787": "Start 64 pixels above the ship.",
+        "889792": "Read the last published scratch word.",
+        "889795": "Install the small record pointer. Failure rejoins at SEP with M8."
+      }
+    },
+    {
+      "at": "88979A",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "First delivery also requests a passenger.",
+      "notes": {
+        "88979A": "Return to the local caller."
+      }
+    },
+    {
+      "at": "80FAC1",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Passenger bridge.",
+      "notes": {
+        "80FAC1": "Enter with D bound to enemy $32."
+      }
+    },
+    {
+      "at": "83CF70",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Passenger outer phase.",
+      "notes": {
+        "83CF72": "Initialization and active control use separate words."
+      }
+    },
+    {
+      "at": "83CF7B",
+      "count": 15,
+      "m": 8,
+      "x": 8,
+      "role": "Passenger initialization and inner dispatch.",
+      "notes": {
+        "83CF7B": "Common setup installs phase two.",
+        "83CF8D": "Health starts at 127.",
+        "83CF95": "Clear handshake flags."
+      }
+    },
+    {
+      "at": "83CF9B",
+      "count": 7,
+      "m": 16,
+      "x": 8,
+      "role": "Passenger initialization and inner dispatch.",
+      "notes": {
+        "83CF9E": "This is a bank-local word."
+      }
+    },
+    {
+      "at": "83CFAB",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Passenger initialization and inner dispatch.",
+      "notes": {
+        "83CFAB": "Return to the long-call site."
+      }
+    },
+    {
+      "at": "83CFAC",
+      "count": 5,
+      "m": 8,
+      "x": 8,
+      "role": "Passenger initialization and inner dispatch.",
+      "notes": {
+        "83CFB6": "Offset $02 watches clamp opening and $20 watches closure."
+      }
+    },
+    {
+      "at": "82827D",
+      "count": 18,
+      "m": 8,
+      "x": 8,
+      "role": "Common enemy setup used by the passenger.",
+      "notes": {
+        "82827F": "Set the active outer phase.",
+        "828288": "Double the ID minus one.",
+        "82828A": "The lookup uses data bank $86."
+      }
+    },
+    {
+      "at": "8282A3",
+      "count": 4,
+      "m": 16,
+      "x": 8,
+      "role": "Common enemy setup used by the passenger.",
+      "notes": {
+        "8282A3": "Clear three motion words without overwriting the supplied clamp link."
+      }
+    },
+    {
+      "at": "8282AB",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Common enemy setup used by the passenger.",
+      "notes": {
+        "8282AB": "Return to the long-call site."
+      }
+    },
+    {
+      "at": "8386F1",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Apply a passenger transition.",
+      "notes": {
+        "8386F1": "Install the inner offset.",
+        "8386F3": "Reset the per-offset step."
+      }
+    },
+    {
+      "at": "83D064",
+      "count": 6,
+      "m": 8,
+      "x": 8,
+      "role": "Passenger descent also lasts 84 steps.",
+      "notes": {
+        "83D070": "The following path uses 16-bit A and 8-bit indexes."
+      }
+    },
+    {
+      "at": "83D072",
+      "count": 5,
+      "m": 16,
+      "x": 8,
+      "role": "Passenger descent also lasts 84 steps.",
+      "notes": {
+        "83D075": "Use the same half-pixel descent speed."
+      }
+    },
+    {
+      "at": "83D07E",
+      "count": 8,
+      "m": 8,
+      "x": 8,
+      "role": "Passenger descent also lasts 84 steps.",
+      "notes": {
+        "83D082": "Consume the first count immediately on entering the state.",
+        "83D088": "Move to offset two on the final step.",
+        "83D08B": "Still apply the displacement."
+      }
+    },
+    {
+      "at": "83D090",
+      "count": 7,
+      "m": 8,
+      "x": 8,
+      "role": "Use clamp delay one to time seven passenger corrections.",
+      "notes": {
+        "83D09A": "Set the correction count."
+      }
+    },
+    {
+      "at": "83D09E",
+      "count": 4,
+      "m": 8,
+      "x": 16,
+      "role": "Use clamp delay one to time seven passenger corrections.",
+      "notes": {
+        "83D09E": "Follow the raw clamp address.",
+        "83D0A0": "Read its previous animation delay."
+      }
+    },
+    {
+      "at": "83D0A7",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Use clamp delay one to time seven passenger corrections.",
+      "notes": {
+        "83D0A7": "Any value other than one skips the correction."
+      }
+    },
+    {
+      "at": "83D0AB",
+      "count": 11,
+      "m": 16,
+      "x": 8,
+      "role": "Use clamp delay one to time seven passenger corrections.",
+      "notes": {
+        "83D0B0": "Read a word from $86:CFF3 plus the byte cursor, masking off the high byte.",
+        "83D0BB": "Set scratch to $FFFF for a negative value.",
+        "83D0C3": "Add the signed offset to the pixel word."
+      }
+    },
+    {
+      "at": "83D0C7",
+      "count": 9,
+      "m": 8,
+      "x": 8,
+      "role": "Use clamp delay one to time seven passenger corrections.",
+      "notes": {
+        "83D0C9": "The second byte addition uses carry from the word sum and the low scratch byte.",
+        "83D0D0": "Count a correction only on timer matches.",
+        "83D0D6": "After seven matches enter passenger offset $24."
+      }
+    },
+    {
+      "at": "83D565",
+      "count": 5,
+      "m": 8,
+      "x": 8,
+      "role": "Rise to the boarding height.",
+      "notes": {
+        "83D56E": "The following path uses 16-bit A and 8-bit indexes."
+      }
+    },
+    {
+      "at": "83D570",
+      "count": 5,
+      "m": 16,
+      "x": 8,
+      "role": "Rise to the boarding height.",
+      "notes": {
+        "83D573": "Store five pixels upward."
+      }
+    },
+    {
+      "at": "83D57B",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "Rise to the boarding height.",
+      "notes": {
+        "83D585": "The following path uses 16-bit A and 8-bit indexes."
+      }
+    },
+    {
+      "at": "83D587",
+      "count": 5,
+      "m": 16,
+      "x": 8,
+      "role": "Rise to the boarding height.",
+      "notes": {
+        "83D58A": "Compare 310 against the new Y.",
+        "83D58E": "Write 310 to the pixel word, leaving its fraction alone."
+      }
+    },
+    {
+      "at": "83D592",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Rise to the boarding height.",
+      "notes": {
+        "83D594": "Transfer to offset $20 through the shared setter."
+      }
+    },
+    {
+      "at": "83D597",
+      "count": 1,
+      "m": 16,
+      "x": 8,
+      "role": "Rise to the boarding height.",
+      "notes": {
+        "83D597": "The following path uses 8-bit A and 8-bit indexes."
+      }
+    },
+    {
+      "at": "83D599",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Rise to the boarding height.",
+      "notes": {
+        "83D59D": "The previous handler ends here."
+      }
+    },
+    {
+      "at": "83D59E",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Passenger offset $20 starts at this call.",
+      "notes": {
+        "83D59E": "Run a periodic small-pool request before the check.",
+        "83D5A3": "Dispatch by the passenger step."
+      }
+    },
+    {
+      "at": "83D5AC",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Signal early closure and align the returning passenger.",
+      "notes": {
+        "83D5AC": "The following path uses 8-bit A and 16-bit indexes."
+      }
+    },
+    {
+      "at": "83D5AE",
+      "count": 9,
+      "m": 8,
+      "x": 16,
+      "role": "Signal early closure and align the returning passenger.",
+      "notes": {
+        "83D5AE": "Recover the new clamp address.",
+        "83D5B3": "Test its local offset for the open hold.",
+        "83D5B9": "Force only the clamp countdown to one.",
+        "83D5BE": "Advance the passenger step to two."
+      }
+    },
+    {
+      "at": "83D5C2",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Signal early closure and align the returning passenger.",
+      "notes": {
+        "83D5C2": "Continue passenger animation even while waiting."
+      }
+    },
+    {
+      "at": "83D5C7",
+      "count": 8,
+      "m": 8,
+      "x": 8,
+      "role": "Signal early closure and align the returning passenger.",
+      "notes": {
+        "83D5C9": "Enter step four.",
+        "83D5D5": "Expect four alignment samples."
+      }
+    },
+    {
+      "at": "83D5D9",
+      "count": 4,
+      "m": 8,
+      "x": 16,
+      "role": "Signal early closure and align the returning passenger.",
+      "notes": {
+        "83D5DB": "Read the clamp delay before its next update."
+      }
+    },
+    {
+      "at": "83D5E2",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Signal early closure and align the returning passenger.",
+      "notes": {
+        "83D5E2": "Skip unless it equals one."
+      }
+    },
+    {
+      "at": "83D5E6",
+      "count": 11,
+      "m": 16,
+      "x": 8,
+      "role": "Signal early closure and align the returning passenger.",
+      "notes": {
+        "83D5EB": "Signed bytes start at $86:CFFA.",
+        "83D5FE": "Add to the pixel word."
+      }
+    },
+    {
+      "at": "83D602",
+      "count": 9,
+      "m": 8,
+      "x": 8,
+      "role": "Signal early closure and align the returning passenger.",
+      "notes": {
+        "83D604": "As on descent, apply the sign and carry to the low byte again.",
+        "83D60B": "Count only accepted corrections.",
+        "83D611": "After the fourth match enter offset $22."
+      }
+    },
+    {
+      "at": "83D615",
+      "count": 18,
+      "m": 8,
+      "x": 8,
+      "role": "Passenger ascent signals boarding to the carrier.",
+      "notes": {
+        "83D624": "Velocity is one pixel up per visit.",
+        "83D628": "Load 42.",
+        "83D62A": "Consume the first count on entry.",
+        "83D630": "Set bit one before the final integration.",
+        "83D634": "Change the passenger outer state to four.",
+        "83D636": "Include the last upward step."
+      }
+    },
+    {
+      "at": "83D80D",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "Passenger can compete for the small pool on the return path.",
+      "notes": {
+        "83D812": "Only once per eight stage ticks."
+      }
+    },
+    {
+      "at": "83D818",
+      "count": 10,
+      "m": 8,
+      "x": 16,
+      "role": "Passenger can compete for the small pool on the return path.",
+      "notes": {
+        "83D818": "Failure skips the emission.",
+        "83D81F": "The competing record has local ID nine."
+      }
+    },
+    {
+      "at": "83D832",
+      "count": 8,
+      "m": 16,
+      "x": 16,
+      "role": "Passenger can compete for the small pool on the return path.",
+      "notes": {
+        "83D840": "Set Y eleven pixels above its producer. Failure rejoins at SEP with M8."
+      }
+    },
+    {
+      "at": "83D845",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Passenger can compete for the small pool on the return path.",
+      "notes": {
+        "83D845": "Return to the local caller."
+      }
+    },
+    {
+      "at": "88C86E",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "An unrelated immediate $2D belongs to the projectile pool.",
+      "notes": {
+        "88C86E": "This routine requests the $1428 pool."
+      }
+    },
+    {
+      "at": "88C872",
+      "count": 4,
+      "m": 8,
+      "x": 16,
+      "role": "An unrelated immediate $2D belongs to the projectile pool.",
+      "notes": {
+        "88C879": "Its +$0A write does not select the clamp."
+      }
+    },
+    {
+      "at": "828358",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Projectile allocator for comparison.",
+      "notes": {
+        "828358": "The following path uses 16-bit A and 16-bit indexes."
+      }
+    },
+    {
+      "at": "82835A",
+      "count": 10,
+      "m": 16,
+      "x": 16,
+      "role": "Projectile allocator for comparison.",
+      "notes": {
+        "82835A": "Start at $1428.",
+        "828364": "The record stride is $40.",
+        "828368": "Stop at $1628."
+      }
+    },
+    {
+      "at": "82836F",
+      "count": 2,
+      "m": 8,
+      "x": 16,
+      "role": "Projectile allocator for comparison.",
+      "notes": {
+        "828371": "Return to the long-call site."
+      }
+    },
+    {
+      "at": "80D4F3",
+      "count": 1,
+      "m": 16,
+      "x": 8,
+      "role": "The projectile selector has a different directory.",
+      "notes": {
+        "80D4F3": "The following path uses 8-bit A and 8-bit indexes."
+      }
+    },
+    {
+      "at": "80D4F5",
+      "count": 6,
+      "m": 8,
+      "x": 8,
+      "role": "The projectile selector has a different directory.",
+      "notes": {
+        "80D4F9": "Read its own +$0A.",
+        "80D4FD": "Use $F793 for the $1428 pool."
+      }
+    },
+    {
+      "at": "80F8D5",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Separate projectile ID $2D.",
+      "notes": {
+        "80F8D5": "This bridge leads to $88:833C."
+      }
+    }
+  ],
+  "fields": [
+    {
+      "base": "Small record D=$1928 + $20 * i, 0 <= i < 31",
+      "offset": "+$00",
+      "size": 1,
+      "meaning": "Occupancy. Nonzero passes the ordinary scan. The restricted scan dispatches only if bit 7 is set.",
+      "refs": [
+        "80D363",
+        "80D388",
+        "80D38C",
+        "82839A"
+      ]
+    },
+    {
+      "base": "Small record D=$1928 + $20 * i, 0 <= i < 31",
+      "offset": "+$0A",
+      "size": 1,
+      "meaning": "Pool-local ID doubled for the $80:F3CF directory.",
+      "refs": [
+        "80D36B",
+        "80D392"
+      ]
+    },
+    {
+      "base": "Small record D=$1928 + $20 * i, 0 <= i < 31",
+      "offset": "+$01",
+      "size": 1,
+      "meaning": "Initialization latch. Zero sets up the clamp without a visibility submission.",
+      "refs": [
+        "83FA36",
+        "83FA3A",
+        "82839A"
+      ]
+    },
+    {
+      "base": "Small record D=$1928 + $20 * i, 0 <= i < 31",
+      "offset": "+$02",
+      "size": 1,
+      "meaning": "Even byte offset into $83:FA72. The passenger checks four before signaling. Cleanup clears this byte with +$03.",
+      "refs": [
+        "83FA69",
+        "83FA82",
+        "83FA93",
+        "83FAA0",
+        "83FABB",
+        "83D5B0",
+        "82839C"
+      ]
+    },
+    {
+      "base": "Small record D=$1928 + $20 * i, 0 <= i < 31",
+      "offset": "+$04",
+      "size": 3,
+      "meaning": "X in 1/256 pixels. Creation replaces only the integer word at +$05. The old X fraction survives.",
+      "refs": [
+        "88976D",
+        "8280B7"
+      ]
+    },
+    {
+      "base": "Small record D=$1928 + $20 * i, 0 <= i < 31",
+      "offset": "+$07",
+      "size": 3,
+      "meaning": "Y in 1/256 pixels. Creation copies ship Y minus 32 at +$08. Initialization clears the low fractional byte.",
+      "refs": [
+        "889768",
+        "83FA4C",
+        "828260",
+        "828265",
+        "828271",
+        "828279"
+      ]
+    },
+    {
+      "base": "Small record D=$1928 + $20 * i, 0 <= i < 31",
+      "offset": "+$0A",
+      "size": 1,
+      "meaning": "Dynamic writer of small-pool selector $2D.",
+      "refs": [
+        "88975B"
+      ]
+    },
+    {
+      "base": "Small record D=$1928 + $20 * i, 0 <= i < 31",
+      "offset": "+$0E",
+      "size": 1,
+      "meaning": "Visibility result. The final submission may write $81 again after the release.",
+      "refs": [
+        "82839E",
+        "8280D6",
+        "8280DD"
+      ]
+    },
+    {
+      "base": "Small record D=$1928 + $20 * i, 0 <= i < 31",
+      "offset": "+$0F",
+      "size": 1,
+      "meaning": "Sequence status. A negative byte is checked before advancing the sequence.",
+      "refs": [
+        "83FA89",
+        "83FAA9",
+        "848EFD",
+        "848F44"
+      ]
+    },
+    {
+      "base": "Small record D=$1928 + $20 * i, 0 <= i < 31",
+      "offset": "+$10",
+      "size": 1,
+      "meaning": "Shared counter. Loaded with 84, 60 and 42 in succession. A linked passenger can replace 60 or its remainder with one.",
+      "refs": [
+        "83FA5D",
+        "83FA8F",
+        "83FA9A",
+        "83FAAF",
+        "83FAC2",
+        "83D5B9"
+      ]
+    },
+    {
+      "base": "Small record D=$1928 + $20 * i, 0 <= i < 31",
+      "offset": "+$11",
+      "size": 1,
+      "meaning": "Resource flags copied from $7F8326.",
+      "refs": [
+        "83FA42",
+        "83FA46"
+      ]
+    },
+    {
+      "base": "Small record D=$1928 + $20 * i, 0 <= i < 31",
+      "offset": "+$12",
+      "size": 1,
+      "meaning": "Queue offset four.",
+      "refs": [
+        "83FA4A",
+        "8280E1"
+      ]
+    },
+    {
+      "base": "Small record D=$1928 + $20 * i, 0 <= i < 31",
+      "offset": "+$13",
+      "size": 1,
+      "meaning": "Per-record delay. The passenger tests for one before the clamp pass decrements it.",
+      "refs": [
+        "848EEE",
+        "848F3E",
+        "83D0A0",
+        "83D5DB"
+      ]
+    },
+    {
+      "base": "Small record D=$1928 + $20 * i, 0 <= i < 31",
+      "offset": "+$14",
+      "size": 2,
+      "meaning": "Current local cursor in bank $AF. Selector zero starts at $B796 and two at $B7C7. Ordinary stride three.",
+      "refs": [
+        "848EF8",
+        "848F20",
+        "848F34",
+        "848F38"
+      ]
+    },
+    {
+      "base": "Small record D=$1928 + $20 * i, 0 <= i < 31",
+      "offset": "+$16",
+      "size": 1,
+      "meaning": "Family index $29.",
+      "refs": [
+        "83FA61",
+        "848F0E"
+      ]
+    },
+    {
+      "base": "Small record D=$1928 + $20 * i, 0 <= i < 31",
+      "offset": "+$18",
+      "size": 1,
+      "meaning": "Resource byte from $7F8226.",
+      "refs": [
+        "83FA3C",
+        "83FA40"
+      ]
+    },
+    {
+      "base": "Small record D=$1928 + $20 * i, 0 <= i < 31",
+      "offset": "+$1A",
+      "size": 2,
+      "meaning": "Horizontal velocity cleared at initialization.",
+      "refs": [
+        "83FA50"
+      ]
+    },
+    {
+      "base": "Small record D=$1928 + $20 * i, 0 <= i < 31",
+      "offset": "+$1C",
+      "size": 2,
+      "meaning": "Signed upward velocity in units of 1/256 pixel. Subtract $FF80 on descent and $0100 on retraction.",
+      "refs": [
+        "83FA55",
+        "83FAB3",
+        "83FAB7",
+        "828263"
+      ]
+    },
+    {
+      "base": "Small record D=$1928 + $20 * i, 0 <= i < 31",
+      "offset": "+$1E",
+      "size": 2,
+      "meaning": "Word cleared at initialization and unused by the fixed-step Y helper.",
+      "refs": [
+        "83FA57"
+      ]
+    },
+    {
+      "base": "Event $0E at D=$1D08 + $10 * i, i=0..15",
+      "offset": "+$01",
+      "size": 1,
+      "meaning": "Trigger phase. Retry later if the camera or free slot is unavailable.",
+      "refs": [
+        "82FB2F",
+        "82FB4E"
+      ]
+    },
+    {
+      "base": "Carrier enemy $1A at D=$0E68 + $40 * i, i=0..14",
+      "offset": "+$03",
+      "size": 1,
+      "meaning": "Even carrier transfer step. Eight and $12 perform the two allocation attempts.",
+      "refs": [
+        "889558",
+        "889633",
+        "889643",
+        "889692",
+        "8896AD"
+      ]
+    },
+    {
+      "base": "Carrier enemy $1A at D=$0E68 + $40 * i, i=0..14",
+      "offset": "+$33",
+      "size": 2,
+      "meaning": "Initial hold is a word. Later steps use the low byte until the boarding transition reloads both bytes.",
+      "refs": [
+        "889647",
+        "88964B",
+        "889656",
+        "88966B",
+        "8896A4",
+        "8896DE"
+      ]
+    },
+    {
+      "base": "Carrier enemy $1A at D=$0E68 + $40 * i, i=0..14",
+      "offset": "+$3B",
+      "size": 2,
+      "meaning": "Address of the passenger. Cleared at transfer entry and assigned only on successful reservation.",
+      "refs": [
+        "88946B",
+        "88946D",
+        "889781",
+        "8896B4",
+        "8896C5"
+      ]
+    },
+    {
+      "base": "Passenger enemy $32 in the same enemy pool",
+      "offset": "+$02",
+      "size": 1,
+      "meaning": "Passenger phase selector. Return synchronization uses byte offset $20.",
+      "refs": [
+        "83CFB4",
+        "8386F1",
+        "83D592"
+      ]
+    },
+    {
+      "base": "Passenger enemy $32 in the same enemy pool",
+      "offset": "+$03",
+      "size": 1,
+      "meaning": "Substep. In phase $20, offsets zero, two and four select the three entries.",
+      "refs": [
+        "83D5A1",
+        "83D5BE",
+        "83D5C9",
+        "8386F3"
+      ]
+    },
+    {
+      "base": "Passenger enemy $32 in the same enemy pool",
+      "offset": "+$0C",
+      "size": 2,
+      "meaning": "DB-relative address of the clamp. Delivery and pickup both copy it from $0000.",
+      "refs": [
+        "889795",
+        "8896B9",
+        "83D09E",
+        "83D5AE",
+        "83D5D9"
+      ]
+    },
+    {
+      "base": "Passenger enemy $32 in the same enemy pool",
+      "offset": "+$10",
+      "size": 1,
+      "meaning": "Passenger handshake byte. The carrier observes bit 6 then bit 1. Distinct from the clamp countdown.",
+      "refs": [
+        "83CF95",
+        "88967C",
+        "8896C7",
+        "83D630"
+      ]
+    },
+    {
+      "base": "Passenger enemy $32 in the same enemy pool",
+      "offset": "+$34",
+      "size": 1,
+      "meaning": "Countdown on descent or ascent. Becomes a byte index for signed alignment samples.",
+      "refs": [
+        "83D080",
+        "83D082",
+        "83D0AE",
+        "83D0CE",
+        "83D5E9",
+        "83D609",
+        "83D62A"
+      ]
+    },
+    {
+      "base": "Passenger enemy $32 in the same enemy pool",
+      "offset": "+$35",
+      "size": 1,
+      "meaning": "Remaining correction samples. Seven on delivery and four on boarding.",
+      "refs": [
+        "83D09A",
+        "83D0D0",
+        "83D5D5",
+        "83D60B"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$0000",
+      "size": 2,
+      "meaning": "Transient clamp address. Reused for sign extension during passenger alignment.",
+      "refs": [
+        "88975E",
+        "889792",
+        "8896B6",
+        "83D0AB",
+        "83D5F6"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$00EA",
+      "size": 1,
+      "meaning": "Queue count with a capacity of 32 two-byte addresses at $09E0.",
+      "refs": [
+        "828135",
+        "828141",
+        "828146"
+      ]
+    }
+  ],
+  "pointers": [
+    {
+      "at": "80F429",
+      "width": 2,
+      "bank": "80",
+      "target": "80F52C",
+      "use": "80D36F",
+      "meaning": "Word at byte offset $5A. Small ID $2D, passenger clamp."
+    },
+    {
+      "at": "80F429",
+      "width": 2,
+      "bank": "80",
+      "target": "80F52C",
+      "use": "80D396",
+      "meaning": "Word at byte offset $5A. Small ID $2D, passenger clamp."
+    },
+    {
+      "at": "80F5CC",
+      "width": 2,
+      "bank": "80",
+      "target": "80F63C",
+      "use": "80D3C1",
+      "meaning": "Word at byte offset $1C. Intro event $0E."
+    },
+    {
+      "at": "80F5CC",
+      "width": 2,
+      "bank": "80",
+      "target": "80F63C",
+      "use": "80D3E2",
+      "meaning": "Word at byte offset $1C. Intro event $0E."
+    },
+    {
+      "at": "80F927",
+      "width": 2,
+      "bank": "80",
+      "target": "80FA49",
+      "use": "80D55A",
+      "meaning": "Word at byte offset $34. Carrier enemy $1A."
+    },
+    {
+      "at": "80F957",
+      "width": 2,
+      "bank": "80",
+      "target": "80FAC1",
+      "use": "80D55A",
+      "meaning": "Word at byte offset $64. Passenger enemy $32."
+    },
+    {
+      "at": "80F7ED",
+      "width": 2,
+      "bank": "80",
+      "target": "80F8D5",
+      "use": "80D4FD",
+      "meaning": "Word at byte offset $5A. Unrelated projectile $2D."
+    },
+    {
+      "at": "83FA72",
+      "width": 2,
+      "bank": "83",
+      "target": "83FA7C",
+      "use": "83FA6B",
+      "meaning": "Word at byte offset $00. Descend."
+    },
+    {
+      "at": "83FA74",
+      "width": 2,
+      "bank": "83",
+      "target": "83FA89",
+      "use": "83FA6B",
+      "meaning": "Word at byte offset $02. Open."
+    },
+    {
+      "at": "83FA76",
+      "width": 2,
+      "bank": "83",
+      "target": "83FA9A",
+      "use": "83FA6B",
+      "meaning": "Word at byte offset $04. Hold."
+    },
+    {
+      "at": "83FA78",
+      "width": 2,
+      "bank": "83",
+      "target": "83FAA9",
+      "use": "83FA6B",
+      "meaning": "Word at byte offset $06. Close."
+    },
+    {
+      "at": "83FA7A",
+      "width": 2,
+      "bank": "83",
+      "target": "83FAC2",
+      "use": "83FA6B",
+      "meaning": "Word at byte offset $08. Retract."
+    },
+    {
+      "at": "8280EE",
+      "width": 2,
+      "bank": "82",
+      "target": "828135",
+      "use": "8280E7",
+      "meaning": "Word at byte offset $04. Queue the current slot."
+    },
+    {
+      "at": "8893A9",
+      "width": 2,
+      "bank": "88",
+      "target": "8893AF",
+      "use": "8893A6",
+      "meaning": "Word at byte offset $00. Startup."
+    },
+    {
+      "at": "8893AB",
+      "width": 2,
+      "bank": "88",
+      "target": "889439",
+      "use": "8893A6",
+      "meaning": "Word at byte offset $02. Flight."
+    },
+    {
+      "at": "8893B8",
+      "width": 2,
+      "bank": "88",
+      "target": "889415",
+      "use": "8893B1",
+      "meaning": "Word at byte offset $04. Last startup gate."
+    },
+    {
+      "at": "8894A3",
+      "width": 2,
+      "bank": "88",
+      "target": "889558",
+      "use": "889454",
+      "meaning": "Word at byte offset $0A. Passenger sequence."
+    },
+    {
+      "at": "889578",
+      "width": 2,
+      "bank": "88",
+      "target": "889614",
+      "use": "88955A",
+      "meaning": "Word at byte offset $06. Approach."
+    },
+    {
+      "at": "88957A",
+      "width": 2,
+      "bank": "88",
+      "target": "88963C",
+      "use": "88955A",
+      "meaning": "Word at byte offset $08. Deliver."
+    },
+    {
+      "at": "88957C",
+      "width": 2,
+      "bank": "88",
+      "target": "889654",
+      "use": "88955A",
+      "meaning": "Word at byte offset $0A. Wait 232."
+    },
+    {
+      "at": "88957E",
+      "width": 2,
+      "bank": "88",
+      "target": "88966B",
+      "use": "88955A",
+      "meaning": "Word at byte offset $0C. Ascend."
+    },
+    {
+      "at": "889580",
+      "width": 2,
+      "bank": "88",
+      "target": "889678",
+      "use": "88955A",
+      "meaning": "Word at byte offset $0E. Wait on passenger."
+    },
+    {
+      "at": "889582",
+      "width": 2,
+      "bank": "88",
+      "target": "88968C",
+      "use": "88955A",
+      "meaning": "Word at byte offset $10. Hold."
+    },
+    {
+      "at": "889584",
+      "width": 2,
+      "bank": "88",
+      "target": "8896A7",
+      "use": "88955A",
+      "meaning": "Word at byte offset $12. Descend and allocate again."
+    },
+    {
+      "at": "889586",
+      "width": 2,
+      "bank": "88",
+      "target": "8896C3",
+      "use": "88955A",
+      "meaning": "Word at byte offset $14. Wait for boarding."
+    },
+    {
+      "at": "83CF75",
+      "width": 2,
+      "bank": "83",
+      "target": "83CF7B",
+      "use": "83CF72",
+      "meaning": "Word at byte offset $00. Initialize."
+    },
+    {
+      "at": "83CF77",
+      "width": 2,
+      "bank": "83",
+      "target": "83CFAC",
+      "use": "83CF72",
+      "meaning": "Word at byte offset $02. Passenger controller."
+    },
+    {
+      "at": "83D03C",
+      "width": 2,
+      "bank": "83",
+      "target": "83D064",
+      "use": "83CFB6",
+      "meaning": "Word at byte offset $00. Descend."
+    },
+    {
+      "at": "83D03E",
+      "width": 2,
+      "bank": "83",
+      "target": "83D090",
+      "use": "83CFB6",
+      "meaning": "Word at byte offset $02. Opening corrections."
+    },
+    {
+      "at": "83D05A",
+      "width": 2,
+      "bank": "83",
+      "target": "83D565",
+      "use": "83CFB6",
+      "meaning": "Word at byte offset $1E. Rise to Y 310."
+    },
+    {
+      "at": "83D05C",
+      "width": 2,
+      "bank": "83",
+      "target": "83D59E",
+      "use": "83CFB6",
+      "meaning": "Word at byte offset $20. Request closure."
+    },
+    {
+      "at": "83D05E",
+      "width": 2,
+      "bank": "83",
+      "target": "83D615",
+      "use": "83CFB6",
+      "meaning": "Word at byte offset $22. Ascend."
+    },
+    {
+      "at": "83D5A6",
+      "width": 2,
+      "bank": "83",
+      "target": "83D5AC",
+      "use": "83D5A3",
+      "meaning": "Word at byte offset $00. Wait for open hold."
+    },
+    {
+      "at": "83D5A8",
+      "width": 2,
+      "bank": "83",
+      "target": "83D5C7",
+      "use": "83D5A3",
+      "meaning": "Word at byte offset $02. Begin return correction."
+    },
+    {
+      "at": "83D5AA",
+      "width": 2,
+      "bank": "83",
+      "target": "83D5D7",
+      "use": "83D5A3",
+      "meaning": "Word at byte offset $04. Consume return correction."
+    },
+    {
+      "at": "AFA07B",
+      "width": 3,
+      "bank": "AF",
+      "target": "AFB790",
+      "use": "848F1C",
+      "meaning": "Family $29 at stride three. The word load combines with the byte at $84:8F24. Selector offsets at the destination are relative."
+    },
+    {
+      "at": "80F52D",
+      "width": 3,
+      "bank": "83",
+      "target": "83FA36",
+      "use": "80F52C",
+      "meaning": "Small-pool bridge to the clamp."
+    },
+    {
+      "at": "80F63D",
+      "width": 3,
+      "bank": "82",
+      "target": "82FB2F",
+      "use": "80F63C",
+      "meaning": "Event bridge."
+    },
+    {
+      "at": "80FA4A",
+      "width": 3,
+      "bank": "88",
+      "target": "8893A4",
+      "use": "80FA49",
+      "meaning": "Carrier bridge."
+    },
+    {
+      "at": "80FAC2",
+      "width": 3,
+      "bank": "83",
+      "target": "83CF70",
+      "use": "80FAC1",
+      "meaning": "Passenger bridge."
+    },
+    {
+      "at": "80F8D6",
+      "width": 3,
+      "bank": "88",
+      "target": "88833C",
+      "use": "80F8D5",
+      "meaning": "Separate projectile bridge."
+    },
+    {
+      "at": "80D272",
+      "width": 2,
+      "bank": "80",
+      "target": "80D500",
+      "use": "80D271",
+      "meaning": "Ordinary enemy scan."
+    },
+    {
+      "at": "80D29E",
+      "width": 2,
+      "bank": "80",
+      "target": "80D35B",
+      "use": "80D29D",
+      "meaning": "Ordinary small scan."
+    },
+    {
+      "at": "80D2AB",
+      "width": 2,
+      "bank": "80",
+      "target": "80D3B1",
+      "use": "80D2AA",
+      "meaning": "Ordinary event scan."
+    },
+    {
+      "at": "80D50D",
+      "width": 2,
+      "bank": "80",
+      "target": "80D546",
+      "use": "80D50C",
+      "meaning": "Enter the enemy dispatcher."
+    },
+    {
+      "at": "82FB5C",
+      "width": 3,
+      "bank": "82",
+      "target": "828321",
+      "use": "82FB5B",
+      "meaning": "Request an enemy record."
+    },
+    {
+      "at": "82FB6A",
+      "width": 3,
+      "bank": "82",
+      "target": "828398",
+      "use": "82FB69",
+      "meaning": "Release the successful event."
+    },
+    {
+      "at": "83FA66",
+      "width": 3,
+      "bank": "84",
+      "target": "848F07",
+      "use": "83FA65",
+      "meaning": "Start selector zero."
+    },
+    {
+      "at": "83FA6F",
+      "width": 3,
+      "bank": "82",
+      "target": "8280B4",
+      "use": "83FA6E",
+      "meaning": "Submit after every state call."
+    },
+    {
+      "at": "83FA85",
+      "width": 3,
+      "bank": "82",
+      "target": "82825D",
+      "use": "83FA84",
+      "meaning": "Half-step motion."
+    },
+    {
+      "at": "83FA96",
+      "width": 3,
+      "bank": "84",
+      "target": "848EEA",
+      "use": "83FA95",
+      "meaning": "Opening delay."
+    },
+    {
+      "at": "83FAA5",
+      "width": 3,
+      "bank": "84",
+      "target": "848F07",
+      "use": "83FAA4",
+      "meaning": "Set closure selector."
+    },
+    {
+      "at": "83FABE",
+      "width": 3,
+      "bank": "84",
+      "target": "848EEA",
+      "use": "83FABD",
+      "meaning": "Closure delay."
+    },
+    {
+      "at": "83FAC7",
+      "width": 3,
+      "bank": "82",
+      "target": "828398",
+      "use": "83FAC6",
+      "meaning": "Release the clamp."
+    },
+    {
+      "at": "83FACB",
+      "width": 3,
+      "bank": "82",
+      "target": "82825D",
+      "use": "83FACA",
+      "meaning": "Retraction motion."
+    },
+    {
+      "at": "88964E",
+      "width": 2,
+      "bank": "88",
+      "target": "889750",
+      "use": "88964D",
+      "meaning": "First clamp attempt."
+    },
+    {
+      "at": "889651",
+      "width": 2,
+      "bank": "88",
+      "target": "889773",
+      "use": "889650",
+      "meaning": "Passenger attempt."
+    },
+    {
+      "at": "8896B0",
+      "width": 2,
+      "bank": "88",
+      "target": "889750",
+      "use": "8896AF",
+      "meaning": "Return clamp attempt."
+    },
+    {
+      "at": "8896BF",
+      "width": 3,
+      "bank": "82",
+      "target": "82825D",
+      "use": "8896BE",
+      "meaning": "Apply final descent after the attempt."
+    },
+    {
+      "at": "889751",
+      "width": 3,
+      "bank": "82",
+      "target": "8282D3",
+      "use": "889750",
+      "meaning": "Request a small record."
+    },
+    {
+      "at": "889774",
+      "width": 3,
+      "bank": "82",
+      "target": "828321",
+      "use": "889773",
+      "meaning": "Request an enemy record."
+    },
+    {
+      "at": "88C86F",
+      "width": 3,
+      "bank": "82",
+      "target": "828358",
+      "use": "88C86E",
+      "meaning": "Distinct projectile allocation."
+    },
+    {
+      "at": "83CF7C",
+      "width": 3,
+      "bank": "82",
+      "target": "82827D",
+      "use": "83CF7B",
+      "meaning": "Common enemy initialization."
+    },
+    {
+      "at": "83D089",
+      "width": 2,
+      "bank": "83",
+      "target": "8386F1",
+      "use": "83D088",
+      "meaning": "Enter opening correction."
+    },
+    {
+      "at": "83D08C",
+      "width": 3,
+      "bank": "82",
+      "target": "82825D",
+      "use": "83D08B",
+      "meaning": "Apply passenger descent."
+    },
+    {
+      "at": "83D0D7",
+      "width": 2,
+      "bank": "83",
+      "target": "8386F1",
+      "use": "83D0D6",
+      "meaning": "Finish seven samples."
+    },
+    {
+      "at": "83D595",
+      "width": 2,
+      "bank": "83",
+      "target": "8386F1",
+      "use": "83D594",
+      "meaning": "Enter passenger offset $20."
+    },
+    {
+      "at": "83D59F",
+      "width": 2,
+      "bank": "83",
+      "target": "83D80D",
+      "use": "83D59E",
+      "meaning": "Periodic emission before synchronization."
+    },
+    {
+      "at": "83D5CE",
+      "width": 3,
+      "bank": "84",
+      "target": "848F07",
+      "use": "83D5CD",
+      "meaning": "Set passenger sequence."
+    },
+    {
+      "at": "83D612",
+      "width": 2,
+      "bank": "83",
+      "target": "8386F1",
+      "use": "83D611",
+      "meaning": "Enter passenger offset $22."
+    },
+    {
+      "at": "83D637",
+      "width": 3,
+      "bank": "82",
+      "target": "82825D",
+      "use": "83D636",
+      "meaning": "Apply ascent."
+    },
+    {
+      "at": "83D815",
+      "width": 3,
+      "bank": "82",
+      "target": "8282D3",
+      "use": "83D814",
+      "meaning": "Try the same small pool."
+    }
+  ],
+  "gaps": [
+    "Static reading and checks against the existing Intro CSVs only. The counts assume uninterrupted ordinary scans, fresh phase and substate bytes, and successful allocation. The carrier and passenger may run in different slot order on other paths. The separate car clamp and the projectile using ID $2D belong to other handlers.",
+    "IntroArmorEffects.cs links the managed clamp to a passenger and stops early if it disappears before closing. The native clamp never reads such a link. Its passenger stores a raw slot address and checks neither ID nor generation. A failed allocation leaves scratch unchanged. A stale address is possible, but the existing traces do not show that case.",
+    "The late visibility pass can still queue the just-cleared address. The downstream renderer and slot reuse determine whether anything is displayed. A queue entry alone does not establish a visible frame.",
+    "The existing Intro timing table labels synchronization $83:D59D. That byte is the preceding RTS. Table offset $20 actually contains $D59E. The carrier and armor paths below cover assignment and synchronization, leaving unrelated combat phases, background processing and allocator pressure outside this review."
+  ]
+}

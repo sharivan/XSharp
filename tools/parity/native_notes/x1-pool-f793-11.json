@@ -1,0 +1,1366 @@
+{
+  "id": "x1-pool-f793-11",
+  "game": "X1",
+  "title": "Sting Chameleon spike rain and aimed dart volley",
+  "summary": "X1 USA 1.0, SHA-1 449a00631208fbcc8d58209e66d0d488674b7fb1. The regular actor directory reaches Sting Chameleon via type 3 ID $0A, present in stages $02 and $0B at event indices 74 and 23. The two attacks create ID $11 dynamically in the upper eight projectile records. The distinct $80:F793 directory reaches $80:F849 via $80:F7B5 and calls $87:8328. HunterBaseStudio's same-revision Sting Chameleon symbol records corroborate the two parent handlers, spread routine and projectile extent. Short data accesses assume DBR $86. Every eligible child call tests parent HP first. Rain checks the marker while its countdown is nonzero. An admitted spike draws its X and one of two requests only when the child initializes. The shared shake request sets horizontal duration eight, amplitude three and period one. Darts start at boss X and Y plus 48. For direction code a, the lowest parameter is clamp(floor(a/2) minus four, one, seven). The descending three-shot allocation preserves earlier successes. A target directly below gives parameters six, five and four with horizontal speeds -456, zero and +456 in 8.8 units. The first failure aborts the rest but still issues the volley request. Neither form moves on initialization. Later updates apply motion before body contact and final visibility. With initial Y fraction f and stationary camera, a spike's relative raw Y after n steps is 2048 + f + 32*n*(n-15). Steps seven and eight share the apex. It returns to starting height at fifteen. For every fraction the first position beyond the native bottom margin is step 52, if the owner remains alive and nothing else intervenes.",
+  "blocks": [
+    {
+      "at": "80F849",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Call the controller through its bank $80 bridge.",
+      "notes": {
+        "80F849": "The long operand selects $87:8328 with D pointing at the selected slot.",
+        "80F84D": "Return to the pool sweep."
+      }
+    },
+    {
+      "at": "878328",
+      "count": 6,
+      "m": 8,
+      "x": 8,
+      "role": "Require a live parent before any projectile phase.",
+      "notes": {
+        "878328": "Select byte +$27 of the record referenced by +$0C.",
+        "87832A": "Indirect addressing uses the stored 16-bit address plus Y.",
+        "87832C": "Ignore bit seven. Any low-seven-bit value passes.",
+        "87832E": "A zero result skips both initialization and motion.",
+        "878330": "The independent phase byte is an even table offset.",
+        "878332": "Use the program-bank word at $87:8339 plus that offset."
+      }
+    },
+    {
+      "at": "878335",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Retire on parent condition failure.",
+      "notes": {
+        "878335": "Exit through the shared clear routine without dispatching a phase."
+      }
+    },
+    {
+      "at": "80D4A3",
+      "count": 14,
+      "m": 8,
+      "x": 8,
+      "role": "Process the upper eight projectile records in the ordinary sweep.",
+      "notes": {
+        "80D4A5": "The allocator and this loop begin at $1428.",
+        "80D4A8": "Use the slot base as direct page D.",
+        "80D4A9": "Restore M8 and X8 before the activity test.",
+        "80D4AD": "Skip an inactive slot.",
+        "80D4AF": "Call the record snapshot and selector lookup.",
+        "80D4B5": "Advance by $40 bytes.",
+        "80D4BB": "Stop before $1628."
+      }
+    },
+    {
+      "at": "80D4C0",
+      "count": 9,
+      "m": 8,
+      "x": 8,
+      "role": "The restricted pass also traverses the lower records but dispatches only negative activity.",
+      "notes": {
+        "80D4C2": "Start at $1228, eight records earlier than the ordinary loop above.",
+        "80D4C6": "Reset both widths to eight bits.",
+        "80D4CA": "Zero activity skips the record.",
+        "80D4CC": "Positive activity can receive presentation only.",
+        "80D4CE": "Negative activity enters without refreshing the old position.",
+        "80D4D1": "Resume the restricted stride."
+      }
+    },
+    {
+      "at": "80D4D3",
+      "count": 10,
+      "m": 8,
+      "x": 8,
+      "role": "Restricted positive records test their previous presentation bit.",
+      "notes": {
+        "80D4D5": "Skip if the high bit is clear.",
+        "80D4D7": "No projectile state or parent test runs along this route.",
+        "80D4DE": "Keep the $40-byte stride.",
+        "80D4E4": "Stop at the shared exclusive end."
+      }
+    },
+    {
+      "at": "80D4E9",
+      "count": 12,
+      "m": 8,
+      "x": 8,
+      "role": "Resolve projectile ID $11 through the bank $80 table.",
+      "notes": {
+        "80D4ED": "Snapshot integer X.",
+        "80D4F1": "Snapshot integer Y.",
+        "80D4F3": "The negative restricted path joins here.",
+        "80D4F7": "Clear the previous presentation high bit.",
+        "80D4F9": "Read the pool-local ID.",
+        "80D4FB": "Double $11 to byte offset $22.",
+        "80D4FD": "Jump through $80:F793 + $22 = $80:F7B5. The bridge returns to the sweep's JSR."
+      }
+    },
+    {
+      "at": "87833F",
+      "count": 15,
+      "m": 8,
+      "x": 8,
+      "role": "Initialize the common slot and branch by parameter.",
+      "notes": {
+        "87833F": "Load the runtime attribute at index $20.",
+        "878345": "Read the corresponding flag byte.",
+        "87834D": "Set the group to $23.",
+        "878351": "Write two to three separate bytes at +$26, +$27 and +$28.",
+        "878357": "Clear +$30.",
+        "87835B": "Choose presentation selector two.",
+        "87835F": "Zero selects the camera-relative falling form. Any nonzero value uses the directed form."
+      }
+    },
+    {
+      "at": "878361",
+      "count": 30,
+      "m": 8,
+      "x": 8,
+      "role": "Initialize a falling projectile at the camera top.",
+      "notes": {
+        "878363": "Request the default horizontal shake with duration eight.",
+        "87836C": "Choose the $C2B3 contact descriptor.",
+        "87836E": "The first random call is made with M16.",
+        "878372": "Keep the low eight bits for the camera-relative X offset.",
+        "878379": "Write the integer position from camera X through camera X plus 255.",
+        "878382": "Set integer Y eight pixels below the current camera top.",
+        "878384": "Zero horizontal velocity.",
+        "878389": "Initial upward velocity is $0200 in 8.8 units.",
+        "87838F": "Install the unsigned acceleration byte $40.",
+        "878393": "Set phase two.",
+        "878395": "Draw a second sample in M8.",
+        "87839C": "The low bit chooses request $7A or $7B.",
+        "8783A4": "Initialize sequence $10.",
+        "8783A8": "Publish the initial visibility without applying a motion step."
+      }
+    },
+    {
+      "at": "8783AC",
+      "count": 27,
+      "m": 8,
+      "x": 8,
+      "role": "Initialize a projectile using the parent's selected direction.",
+      "notes": {
+        "8783AE": "Split the parameter at five.",
+        "8783B0": "Five and higher keep the inherited flags unchanged.",
+        "8783B4": "One through four set bit six. No corresponding clear is made on the other branch.",
+        "8783B8": "Read the selector at $86:C2BA plus the parameter.",
+        "8783BB": "Set the selected sequence.",
+        "8783C1": "Double the parameter in byte width. For the producer range one through nine this clears carry.",
+        "8783C2": "ADC uses that carry. The supported range adds six.",
+        "8783C6": "After two more shifts the byte offset is 8*p + 24.",
+        "8783C9": "Read the signed horizontal component at $86:EE37 plus the offset.",
+        "8783CD": "Double the 16-bit value and store the 8.8 speed.",
+        "8783CF": "Read the upward-positive component two bytes later.",
+        "8783D3": "Double that component too.",
+        "8783D8": "Choose the $C2B7 contact descriptor.",
+        "8783DE": "Set phase four and keep both integer position words inherited at spawn.",
+        "8783E0": "The first motion step is deferred."
+      }
+    },
+    {
+      "at": "80D24D",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "Choose the upper projectile sweep.",
+      "notes": {
+        "80D24D": "Check the scheduling flag after earlier actor processing.",
+        "80D250": "Zero uses the normal eight-slot pass.",
+        "80D252": "A nonzero flag selects the restricted scan."
+      }
+    },
+    {
+      "at": "80D257",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Run the regular projectile sweep.",
+      "notes": {
+        "80D257": "Dispatch positive or negative active slots."
+      }
+    },
+    {
+      "at": "8783E4",
+      "count": 6,
+      "m": 8,
+      "x": 8,
+      "role": "Apply spike motion, then contact and visibility in that order for both forms.",
+      "notes": {
+        "8783E4": "Update vertical speed before moving. Directed shots join only after this call.",
+        "8783E8": "Run the shared contact service using the incoming visibility and the new coordinates.",
+        "8783EC": "Refresh presentation using the post-motion position.",
+        "8783F0": "Read the newly published byte.",
+        "8783F2": "Zero retires immediately, after the contact pass.",
+        "8783F4": "Otherwise retain the slot until the next eligible dispatch."
+      }
+    },
+    {
+      "at": "8783F5",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Retire after the post-move visibility check.",
+      "notes": {
+        "8783F5": "Tail-call the same cleanup used for owner loss."
+      }
+    },
+    {
+      "at": "8783F9",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Advance a dart with unchanged velocities.",
+      "notes": {
+        "8783F9": "Enter the common integrator without applying gravity.",
+        "8783FD": "Join the contact step, bypassing the spike's acceleration."
+      }
+    },
+    {
+      "at": "828358",
+      "count": 13,
+      "m": 8,
+      "x": 8,
+      "role": "Allocate the first projectile record whose first word is zero.",
+      "notes": {
+        "82835A": "Scan the same eight regular addresses as $80:D4A3.",
+        "82835D": "Test activity and phase as a single word.",
+        "828360": "Branch to the success return with X equal to the address.",
+        "828364": "Advance by 64 bytes.",
+        "828368": "Do not search past $1628.",
+        "82836F": "Failure returns Z clear and A equal to one. X and Y remain wide."
+      }
+    },
+    {
+      "at": "82833B",
+      "count": 2,
+      "m": 16,
+      "x": 16,
+      "role": "Return a free address in X.",
+      "notes": {
+        "82833B": "Set M8 and Z, keeping X16 and Y16. No child fields are initialized here."
+      }
+    },
+    {
+      "at": "8283A3",
+      "count": 7,
+      "m": 8,
+      "x": 8,
+      "role": "Retire locally without writing to the parent.",
+      "notes": {
+        "8283A5": "Clear activity and phase.",
+        "8283A7": "Clear the nested state pair.",
+        "8283A9": "Clear the presentation flags.",
+        "8283AB": "Clear +$2C and +$2D. This helper leaves position fractions and +$0C intact."
+      }
+    },
+    {
+      "at": "8281E8",
+      "count": 10,
+      "m": 8,
+      "x": 8,
+      "role": "Gravity path for parameter zero.",
+      "notes": {
+        "8281EE": "Take only the low byte at +$1E, zero extended.",
+        "8281F1": "Subtract old vertical velocity from this value.",
+        "8281F7": "After negation, new velocity is old velocity minus $40.",
+        "8281F9": "Reuse the integrator after its own PHP. This path already saved status."
+      }
+    },
+    {
+      "at": "82820A",
+      "count": 26,
+      "m": 8,
+      "x": 8,
+      "role": "Add X and subtract Y velocity across packed 16.8 coordinates.",
+      "notes": {
+        "82820A": "Darts enter here. The spike branch enters at $82:820B with M16.",
+        "82820F": "Add the 8.8 horizontal word to the low coordinate word.",
+        "82821C": "Combine the sign extension and carry into the integer high byte.",
+        "828225": "Subtract upward-positive speed from the packed Y low word.",
+        "82822B": "Start with sign extension zero.",
+        "828232": "Negative vertical speed needs an extension of $FF.",
+        "828237": "Propagate the borrow across the high byte.",
+        "82823C": "Restore the caller's status."
+      }
+    },
+    {
+      "at": "82823D",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Return to the shared contact pass.",
+      "notes": {
+        "82823D": "Both projectile motion paths return here."
+      }
+    },
+    {
+      "at": "88870A",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "Distinguish the parent action from the projectile state.",
+      "notes": {
+        "88870E": "The Sting Chameleon combat dispatcher uses parent +$02 as an even offset.",
+        "888710": "The rain and volley paths each dispatch a separate subphase."
+      }
+    },
+    {
+      "at": "888AE7",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Dispatch rain subphases in bank $88.",
+      "notes": {
+        "888AE9": "Use +$03 directly as a byte offset."
+      }
+    },
+    {
+      "at": "888AF4",
+      "count": 7,
+      "m": 8,
+      "x": 8,
+      "role": "Begin a 32-call rain wait.",
+      "notes": {
+        "888AF6": "Advance to subphase two.",
+        "888AFA": "Select sequence four.",
+        "888B00": "Install $20 in the shared parent timer."
+      }
+    },
+    {
+      "at": "888B03",
+      "count": 10,
+      "m": 8,
+      "x": 8,
+      "role": "At wait expiry choose the rain interval.",
+      "notes": {
+        "888B05": "Nonzero countdown exits immediately.",
+        "888B07": "Consume one random sample at expiry.",
+        "888B0E": "Add 60 to the low seven bits, yielding 60 through 187.",
+        "888B14": "Move to the marker loop on the next dispatch."
+      }
+    },
+    {
+      "at": "888B17",
+      "count": 12,
+      "m": 8,
+      "x": 8,
+      "role": "Advance the sequence before checking the timer and exit pose.",
+      "notes": {
+        "888B17": "Advance once per rain-phase call, including the final wait for pose ten.",
+        "888B1D": "A nonzero timer goes to the emission gate.",
+        "888B21": "At zero ignore bit seven of the pose.",
+        "888B25": "Keep waiting for low seven bits equal to ten.",
+        "888B29": "Move to subphase six.",
+        "888B2D": "Start 32 calls of rest."
+      }
+    },
+    {
+      "at": "888B30",
+      "count": 6,
+      "m": 8,
+      "x": 8,
+      "role": "Consume the spike marker before attempting allocation.",
+      "notes": {
+        "888B30": "Decrement first. The last nonzero timer call can still create a spike.",
+        "888B34": "Without a negative pose byte there is no attempt.",
+        "888B38": "Remove bit seven before allocation, so failure consumes this opportunity.",
+        "888B3A": "One attempt with byte indexes on entry and word indexes on return."
+      }
+    },
+    {
+      "at": "888B3E",
+      "count": 10,
+      "m": 8,
+      "x": 16,
+      "role": "Publish a spike linked to the boss only on success.",
+      "notes": {
+        "888B3E": "Failure skips every child write.",
+        "888B40": "Set activity to one.",
+        "888B45": "Use the projectile ID $11.",
+        "888B48": "Zero the parameter so the child picks camera-relative coordinates on its own first call.",
+        "888B4D": "Transfer the parent direct page into A.",
+        "888B4E": "Store both bytes of the raw parent address.",
+        "888B51": "Restore byte widths."
+      }
+    },
+    {
+      "at": "888B54",
+      "count": 6,
+      "m": 8,
+      "x": 8,
+      "role": "Finish the rain rest.",
+      "notes": {
+        "888B56": "Wait until the countdown expires.",
+        "888B5A": "Return to parent action two and clear its subphase."
+      }
+    },
+    {
+      "at": "888B5F",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Dispatch the volley subphases.",
+      "notes": {
+        "888B61": "Use the same parent +$03 with a different three-word directory."
+      }
+    },
+    {
+      "at": "888B6A",
+      "count": 7,
+      "m": 8,
+      "x": 8,
+      "role": "Start the first volley.",
+      "notes": {
+        "888B6C": "Enter subphase two.",
+        "888B6E": "Reset the repeat counter.",
+        "888B72": "Set sequence eight.",
+        "888B76": "Call the parent orientation helper before returning."
+      }
+    },
+    {
+      "at": "888B7B",
+      "count": 9,
+      "m": 8,
+      "x": 8,
+      "role": "Test the firing marker before deciding between a volley or rest.",
+      "notes": {
+        "888B7B": "Advance the current sequence.",
+        "888B81": "A zero flag byte simply returns.",
+        "888B83": "A positive nonzero marker enters the spawn route.",
+        "888B87": "A negative byte changes to rest subphase four.",
+        "888B8B": "Rest is 32 eligible calls."
+      }
+    },
+    {
+      "at": "888B9A",
+      "count": 16,
+      "m": 8,
+      "x": 8,
+      "role": "After the rest, allow no more than two repeats.",
+      "notes": {
+        "888B9C": "Wait until zero before drawing a repeat decision.",
+        "888BA4": "Compare the low nibble with twelve.",
+        "888BA6": "Twelve through fifteen take the exit.",
+        "888BAB": "Increment the repeat count only on the candidate path.",
+        "888BAF": "Three also forces exit.",
+        "888BB3": "Otherwise restart sequence eight.",
+        "888BB9": "Return to the marker subphase."
+      }
+    },
+    {
+      "at": "888EB9",
+      "count": 22,
+      "m": 8,
+      "x": 8,
+      "role": "Aim at player coordinates and bound the low projectile parameter.",
+      "notes": {
+        "888EBD": "Origin X is the boss integer X.",
+        "888EC6": "Origin Y is boss Y plus 48.",
+        "888ECC": "Player integer X is the target X.",
+        "888ED2": "Player integer Y is the target Y.",
+        "888ED7": "Receive a direction code from the shared helper.",
+        "888EDB": "Divide by two with a logical right shift.",
+        "888EDD": "Subtract four with carry set.",
+        "888EDF": "Zero clamps to one.",
+        "888EE1": "Negative also clamps to one.",
+        "888EE5": "Preserve values one through seven.",
+        "888EE7": "Eight or greater clamps to seven."
+      }
+    },
+    {
+      "at": "888EEB",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "Prepare the ordered three-shot attempt.",
+      "notes": {
+        "888EEB": "The low clamp supplies one.",
+        "888EED": "Keep the minimum parameter in absolute scratch.",
+        "888EF0": "Initialize Y to two.",
+        "888EF2": "The first call has X8. Repeats arrive with X16. The allocator forces X16 and preserves Y."
+      }
+    },
+    {
+      "at": "888EF6",
+      "count": 24,
+      "m": 8,
+      "x": 16,
+      "role": "Emit in descending parameter order until the third success or first failure.",
+      "notes": {
+        "888EF6": "A full pool aborts the remaining attempts.",
+        "888EF8": "Increment the newly reserved activity byte.",
+        "888EFD": "Publish projectile $11.",
+        "888F02": "Add the saved minimum to the low byte of Y.",
+        "888F05": "Assign minimum plus two, minimum plus one, then minimum. Partial volleys keep the higher parameters.",
+        "888F0C": "Copy integer X from the boss.",
+        "888F15": "Copy boss Y plus 48. Neither fraction is initialized here.",
+        "888F19": "Write the parent base to the linked slot.",
+        "888F1E": "Decrement Y as a word.",
+        "888F1F": "After zero underflows to $FFFF the loop ends.",
+        "888F21": "Restore M8 and X8 even on failure.",
+        "888F25": "Request $79 exactly once, even when the first allocation failed."
+      }
+    },
+    {
+      "at": "888B8E",
+      "count": 5,
+      "m": 8,
+      "x": 8,
+      "role": "Require the additional pending-pose bit for a volley.",
+      "notes": {
+        "888B90": "A nonnegative +$17 skips the attempt even after a positive sequence flag.",
+        "888B94": "Clear bit seven before looking for slots.",
+        "888B96": "Tail-jump to aiming and allocation. Its RTS returns to the combat wrapper."
+      }
+    },
+    {
+      "at": "888B99",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "No volley on this call.",
+      "notes": {
+        "888B99": "Leave the marker phase active."
+      }
+    },
+    {
+      "at": "888BBC",
+      "count": 9,
+      "m": 8,
+      "x": 8,
+      "role": "Resolve the parent action only when leaving the volley.",
+      "notes": {
+        "888BBE": "Default to parent action two and clear the subphase.",
+        "888BC2": "Exiting consumes another random sample.",
+        "888BCA": "Low nibble three or more retains action two.",
+        "888BCC": "Zero through two select action zero."
+      }
+    },
+    {
+      "at": "84A097",
+      "count": 66,
+      "m": 8,
+      "x": 8,
+      "role": "Quantize the aiming vector before the volley clamp.",
+      "notes": {
+        "84A09C": "Save D and install zero for the absolute scratch packet.",
+        "84A0A6": "Compute target X minus source X.",
+        "84A0B4": "A negative horizontal component contributes $20 to the table offset.",
+        "84A0BB": "Vertical component is source Y minus target Y.",
+        "84A0C9": "A negative vertical component contributes $10.",
+        "84A0D1": "If the vertical magnitude is at least the horizontal magnitude, leave the two axes in order.",
+        "84A0DD": "Otherwise swap them and add eight to the offset.",
+        "84A0E6": "Scale the smaller magnitude by eight in word arithmetic.",
+        "84A0EB": "Store twice the larger magnitude.",
+        "84A0ED": "Allow at most four increments of the sector index.",
+        "84A0F3": "Stop when the current odd multiple of the larger magnitude reaches the scaled smaller one.",
+        "84A0FC": "Otherwise advance the direction index.",
+        "84A100": "Restore the boss direct page.",
+        "84A103": "Read the byte direction code at $86:BB5A plus X.",
+        "84A106": "Restore M8 and X8 for this caller."
+      }
+    },
+    {
+      "at": "84A107",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Return the direction code in A.",
+      "notes": {
+        "84A107": "The caller halves and clamps this result."
+      }
+    },
+    {
+      "at": "80D556",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "Identify the parent through the separate type 3 actor directory.",
+      "notes": {
+        "80D556": "The placed parent has ID $0A.",
+        "80D55A": "Byte offset $14 selects $80:F907 in the actor directory."
+      }
+    },
+    {
+      "at": "80F9F9",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Call the parent controller.",
+      "notes": {
+        "80F9F9": "The actor directory reaches bank $88, separate from the projectile's $87 entry."
+      }
+    },
+    {
+      "at": "88853E",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Reach the combat wrapper through primary offset four.",
+      "notes": {
+        "888540": "Select the local word with +$01."
+      }
+    },
+    {
+      "at": "8280B4",
+      "count": 18,
+      "m": 8,
+      "x": 8,
+      "role": "Resolve projectile visibility with margins.",
+      "notes": {
+        "8280C0": "Require unsigned X minus camera X plus 32 below 320.",
+        "8280C3": "An outside X bypasses Y.",
+        "8280CF": "Require unsigned Y minus camera Y plus 16 below 256.",
+        "8280D2": "An accepted origin reaches the queue path.",
+        "8280D6": "An outside origin gets zero. The movement caller tests this immediately."
+      }
+    },
+    {
+      "at": "8280D9",
+      "count": 8,
+      "m": 16,
+      "x": 8,
+      "role": "Publish visible status independently of queue capacity.",
+      "notes": {
+        "8280DD": "Write $81 before trying to submit a pointer.",
+        "8280E1": "The projectile sets selector two.",
+        "8280E7": "Resolve the queue routine through bank $82."
+      }
+    },
+    {
+      "at": "828120",
+      "count": 11,
+      "m": 8,
+      "x": 8,
+      "role": "Submit an address only with room in this queue.",
+      "notes": {
+        "828125": "At 32 entries skip submission without clearing +$0E.",
+        "82812C": "Publish the projectile's direct page as a word at $09A0 plus twice the count."
+      }
+    }
+  ],
+  "fields": [
+    {
+      "base": "Projectile record at $1428 + $40*i, i = 0 through 7",
+      "offset": "+$00",
+      "size": 1,
+      "meaning": "Activity. Both producers turn zero into one. A restricted pass does not advance positive records.",
+      "refs": [
+        "888B40",
+        "888EF8",
+        "80D4AB",
+        "80D4CC",
+        "8283A5"
+      ]
+    },
+    {
+      "base": "Projectile record at $1428 + $40*i, i = 0 through 7",
+      "offset": "+$01",
+      "size": 1,
+      "meaning": "Even phase offset zero, two or four. The allocator tests this with activity.",
+      "refs": [
+        "82835D",
+        "878330",
+        "878393",
+        "8783DE"
+      ]
+    },
+    {
+      "base": "Projectile record at $1428 + $40*i, i = 0 through 7",
+      "offset": "+$04",
+      "size": 3,
+      "meaning": "Packed X. Initialization writes integer bytes +$05 and +$06, preserving the fraction. The motion helper adds signed horizontal speed.",
+      "refs": [
+        "878379",
+        "888F0C",
+        "82820D",
+        "82821E"
+      ]
+    },
+    {
+      "base": "Projectile record at $1428 + $40*i, i = 0 through 7",
+      "offset": "+$07",
+      "size": 3,
+      "meaning": "Packed Y. The initial integer word leaves +$07 intact. Motion subtracts the upward-positive speed.",
+      "refs": [
+        "878382",
+        "888F15",
+        "828223",
+        "82823A"
+      ]
+    },
+    {
+      "base": "Projectile record at $1428 + $40*i, i = 0 through 7",
+      "offset": "+$0A",
+      "size": 1,
+      "meaning": "Pool selector $11 for both forms.",
+      "refs": [
+        "888B45",
+        "888EFD",
+        "80D4F9"
+      ]
+    },
+    {
+      "base": "Projectile record at $1428 + $40*i, i = 0 through 7",
+      "offset": "+$0B",
+      "size": 1,
+      "meaning": "Zero for rain. The aimed branch supplies one through nine in descending groups of up to three.",
+      "refs": [
+        "888B48",
+        "888F05",
+        "87835D",
+        "8783BF"
+      ]
+    },
+    {
+      "base": "Projectile record at $1428 + $40*i, i = 0 through 7",
+      "offset": "+$0C",
+      "size": 2,
+      "meaning": "Boss direct page address, a short indirect reference. The child tests only parent +$27 masked by $7F. No owner ID or generation check occurs.",
+      "refs": [
+        "888B4E",
+        "888F19",
+        "87832A"
+      ]
+    },
+    {
+      "base": "Projectile record at $1428 + $40*i, i = 0 through 7",
+      "offset": "+$0E",
+      "size": 1,
+      "meaning": "Presentation state. Ordinary dispatch clears bit seven. Contact uses the prior low bits before presentation refresh.",
+      "refs": [
+        "80D4F7",
+        "8783E8",
+        "8783F0",
+        "8280DD"
+      ]
+    },
+    {
+      "base": "Projectile record at $1428 + $40*i, i = 0 through 7",
+      "offset": "+$11",
+      "size": 1,
+      "meaning": "Base flags from $7F:8320. Directed values one through four force bit six.",
+      "refs": [
+        "878349",
+        "8783B4"
+      ]
+    },
+    {
+      "base": "Projectile record at $1428 + $40*i, i = 0 through 7",
+      "offset": "+$12",
+      "size": 1,
+      "meaning": "Presentation offset two.",
+      "refs": [
+        "87835B",
+        "8280E1"
+      ]
+    },
+    {
+      "base": "Projectile record at $1428 + $40*i, i = 0 through 7",
+      "offset": "+$16",
+      "size": 1,
+      "meaning": "Presentation group $23.",
+      "refs": [
+        "87834D"
+      ]
+    },
+    {
+      "base": "Projectile record at $1428 + $40*i, i = 0 through 7",
+      "offset": "+$18",
+      "size": 1,
+      "meaning": "Runtime attribute copied from $7F:8220.",
+      "refs": [
+        "878343"
+      ]
+    },
+    {
+      "base": "Projectile record at $1428 + $40*i, i = 0 through 7",
+      "offset": "+$1A",
+      "size": 2,
+      "meaning": "8.8 horizontal velocity, zero for rain.",
+      "refs": [
+        "878384",
+        "8783CD",
+        "82820F"
+      ]
+    },
+    {
+      "base": "Projectile record at $1428 + $40*i, i = 0 through 7",
+      "offset": "+$1C",
+      "size": 2,
+      "meaning": "Signed upward-positive 8.8 vertical velocity.",
+      "refs": [
+        "878389",
+        "8783D3",
+        "8281F7",
+        "828225"
+      ]
+    },
+    {
+      "base": "Projectile record at $1428 + $40*i, i = 0 through 7",
+      "offset": "+$1E",
+      "size": 1,
+      "meaning": "Gravity magnitude 64 for spikes only.",
+      "refs": [
+        "87838F",
+        "8281EC"
+      ]
+    },
+    {
+      "base": "Projectile record at $1428 + $40*i, i = 0 through 7",
+      "offset": "+$20",
+      "size": 2,
+      "meaning": "Contact descriptor in DBR $86. $C2B3 gives half-extents (3,5) for spikes. $C2B7 gives (1,1) for darts. Both center offsets are zero.",
+      "refs": [
+        "87836C",
+        "8783D8"
+      ]
+    },
+    {
+      "base": "Projectile record at $1428 + $40*i, i = 0 through 7",
+      "offset": "+$22",
+      "size": 4,
+      "meaning": "Previous integer X and Y words, saved during ordinary processing.",
+      "refs": [
+        "80D4ED",
+        "80D4F1"
+      ]
+    },
+    {
+      "base": "Projectile record at $1428 + $40*i, i = 0 through 7",
+      "offset": "+$26",
+      "size": 1,
+      "meaning": "Contact damage two.",
+      "refs": [
+        "878351",
+        "8783E8"
+      ]
+    },
+    {
+      "base": "Projectile record at $1428 + $40*i, i = 0 through 7",
+      "offset": "+$27",
+      "size": 1,
+      "meaning": "Projectile HP byte initialized to two, separate from parent HP.",
+      "refs": [
+        "878353",
+        "8783E8"
+      ]
+    },
+    {
+      "base": "Projectile record at $1428 + $40*i, i = 0 through 7",
+      "offset": "+$28",
+      "size": 1,
+      "meaning": "Additional initialized byte two. No local reader in the controller.",
+      "refs": [
+        "878355"
+      ]
+    },
+    {
+      "base": "Projectile record at $1428 + $40*i, i = 0 through 7",
+      "offset": "+$30",
+      "size": 1,
+      "meaning": "Control byte cleared on initialization. The body contact service has its own gates.",
+      "refs": [
+        "878357"
+      ]
+    },
+    {
+      "base": "Sting Chameleon direct page",
+      "offset": "+$02",
+      "size": 1,
+      "meaning": "Combat action six for rain or eight for the volley.",
+      "refs": [
+        "88870E",
+        "888B5A",
+        "888BBE"
+      ]
+    },
+    {
+      "base": "Sting Chameleon direct page",
+      "offset": "+$03",
+      "size": 1,
+      "meaning": "Subphase offset reused by two tables.",
+      "refs": [
+        "888AE7",
+        "888B5F"
+      ]
+    },
+    {
+      "base": "Sting Chameleon direct page",
+      "offset": "+$0F",
+      "size": 1,
+      "meaning": "Volley sequence flag. Zero waits, negative ends the sequence and positive checks the pose marker.",
+      "refs": [
+        "888B7F",
+        "888B83"
+      ]
+    },
+    {
+      "base": "Sting Chameleon direct page",
+      "offset": "+$17",
+      "size": 1,
+      "meaning": "Bit seven is consumed before the first allocation attempt. Low seven bits select the rain exit pose.",
+      "refs": [
+        "888B1F",
+        "888B38",
+        "888B94"
+      ]
+    },
+    {
+      "base": "Sting Chameleon direct page",
+      "offset": "+$27",
+      "size": 1,
+      "meaning": "Parent HP. The child tests only the low seven bits through its link.",
+      "refs": [
+        "87832A",
+        "87832C"
+      ]
+    },
+    {
+      "base": "Sting Chameleon direct page",
+      "offset": "+$34",
+      "size": 1,
+      "meaning": "Countdown shared by attack preparation, active rain and rests.",
+      "refs": [
+        "888B00",
+        "888B10",
+        "888B30",
+        "888B8B",
+        "888B9A"
+      ]
+    },
+    {
+      "base": "Sting Chameleon direct page",
+      "offset": "+$38",
+      "size": 1,
+      "meaning": "Volley repeat counter.",
+      "refs": [
+        "888B6E",
+        "888BAB"
+      ]
+    },
+    {
+      "base": "WRAM mirror",
+      "offset": "$0000",
+      "size": 8,
+      "meaning": "Aim source and player target as four integer words. The low byte is reused for the minimum parameter.",
+      "refs": [
+        "888EBD",
+        "888EC6",
+        "888ECC",
+        "888ED2",
+        "888EED",
+        "888F02"
+      ]
+    },
+    {
+      "base": "WRAM mirror",
+      "offset": "$1F14",
+      "size": 1,
+      "meaning": "Nonzero selects restricted processing.",
+      "refs": [
+        "80D24D"
+      ]
+    },
+    {
+      "base": "WRAM mirror",
+      "offset": "$1E4D",
+      "size": 2,
+      "meaning": "Camera X for placement and visibility.",
+      "refs": [
+        "878376",
+        "8280B9"
+      ]
+    },
+    {
+      "base": "WRAM mirror",
+      "offset": "$1E50",
+      "size": 2,
+      "meaning": "Camera Y for placement and visibility.",
+      "refs": [
+        "87837B",
+        "8280C8"
+      ]
+    },
+    {
+      "base": "ROM bank $86",
+      "offset": "$C2BB",
+      "size": 9,
+      "meaning": "Sequence commands by parameter one through nine are $09, $0A, $0B, $14, $13, $14, $0B, $0A, $09.",
+      "refs": [
+        "8783B8"
+      ]
+    },
+    {
+      "base": "ROM bank $86",
+      "offset": "$EE57",
+      "size": 68,
+      "meaning": "Nine selected word pairs at eight-byte strides, sampling alternate direction entries. Doubled signed (X,upward Y) values are (1024,0), (914,-456), (722,-722), (456,-914), (0,-1024), (-456,-914), (-722,-722), (-914,-456), (-1024,0).",
+      "refs": [
+        "8783C9",
+        "8783CF"
+      ]
+    }
+  ],
+  "pointers": [
+    {
+      "at": "80F7B5",
+      "width": 2,
+      "target": "80F849",
+      "use": "80D4FD",
+      "meaning": "Selector $11 doubled to $22 chooses this bank $80 word in table $F793.",
+      "bank": "80"
+    },
+    {
+      "at": "80F84A",
+      "width": 3,
+      "target": "878328",
+      "use": "80F849",
+      "meaning": "The three-byte JSL operand contains the controller address, including its program bank."
+    },
+    {
+      "at": "878336",
+      "width": 3,
+      "target": "8283A3",
+      "use": "878335",
+      "meaning": "Parent no longer qualifies."
+    },
+    {
+      "at": "878339",
+      "width": 2,
+      "target": "87833F",
+      "use": "878332",
+      "meaning": "Offset zero initializes either form.",
+      "bank": "87"
+    },
+    {
+      "at": "87833B",
+      "width": 2,
+      "target": "8783E4",
+      "use": "878332",
+      "meaning": "Offset two updates the zero-parameter form.",
+      "bank": "87"
+    },
+    {
+      "at": "87833D",
+      "width": 2,
+      "target": "8783F9",
+      "use": "878332",
+      "meaning": "Offset four updates the nonzero form.",
+      "bank": "87"
+    },
+    {
+      "at": "80D4B0",
+      "width": 2,
+      "target": "80D4E9",
+      "use": "80D4AF",
+      "meaning": "Full controller entry with snapshots.",
+      "bank": "80"
+    },
+    {
+      "at": "80D4CF",
+      "width": 2,
+      "target": "80D4F3",
+      "use": "80D4CE",
+      "meaning": "Restricted negative entry.",
+      "bank": "80"
+    },
+    {
+      "at": "80D4D8",
+      "width": 3,
+      "target": "8280B4",
+      "use": "80D4D7",
+      "meaning": "Restricted presentation route."
+    },
+    {
+      "at": "878364",
+      "width": 3,
+      "target": "84A311",
+      "use": "878363",
+      "meaning": "Eight-tick horizontal shake request."
+    },
+    {
+      "at": "87836F",
+      "width": 3,
+      "target": "849086",
+      "use": "87836E",
+      "meaning": "Draw the horizontal offset."
+    },
+    {
+      "at": "878396",
+      "width": 3,
+      "target": "849086",
+      "use": "878395",
+      "meaning": "Draw the request selector independently."
+    },
+    {
+      "at": "87839F",
+      "width": 3,
+      "target": "8088A2",
+      "use": "87839E",
+      "meaning": "Issue one of two requests."
+    },
+    {
+      "at": "8783A5",
+      "width": 3,
+      "target": "848F07",
+      "use": "8783A4",
+      "meaning": "Set the falling sequence."
+    },
+    {
+      "at": "8783A9",
+      "width": 3,
+      "target": "8280B4",
+      "use": "8783A8",
+      "meaning": "Present the initialized falling projectile."
+    },
+    {
+      "at": "8783BC",
+      "width": 3,
+      "target": "848F07",
+      "use": "8783BB",
+      "meaning": "Initialize the direction-specific sequence."
+    },
+    {
+      "at": "8783E1",
+      "width": 3,
+      "target": "8280B4",
+      "use": "8783E0",
+      "meaning": "Publish initial visibility for the directed form."
+    },
+    {
+      "at": "80D253",
+      "width": 2,
+      "target": "80D4C0",
+      "use": "80D252",
+      "meaning": "Restricted loop.",
+      "bank": "80"
+    },
+    {
+      "at": "80D258",
+      "width": 2,
+      "target": "80D4A3",
+      "use": "80D257",
+      "meaning": "Ordinary loop.",
+      "bank": "80"
+    },
+    {
+      "at": "8783E5",
+      "width": 3,
+      "target": "8281E8",
+      "use": "8783E4",
+      "meaning": "Apply unsigned gravity and integrate."
+    },
+    {
+      "at": "8783E9",
+      "width": 3,
+      "target": "849B03",
+      "use": "8783E8",
+      "meaning": "Shared contact gate for both forms."
+    },
+    {
+      "at": "8783ED",
+      "width": 3,
+      "target": "8280B4",
+      "use": "8783EC",
+      "meaning": "Update visibility before the final test."
+    },
+    {
+      "at": "8783F6",
+      "width": 3,
+      "target": "8283A3",
+      "use": "8783F5",
+      "meaning": "Clear the offscreen record."
+    },
+    {
+      "at": "8783FA",
+      "width": 3,
+      "target": "82820A",
+      "use": "8783F9",
+      "meaning": "Constant-velocity integration."
+    },
+    {
+      "at": "8887C3",
+      "width": 2,
+      "target": "888AE7",
+      "use": "888710",
+      "meaning": "Parent action six selects rain.",
+      "bank": "88"
+    },
+    {
+      "at": "8887C5",
+      "width": 2,
+      "target": "888B5F",
+      "use": "888710",
+      "meaning": "Parent action eight selects the dart volley.",
+      "bank": "88"
+    },
+    {
+      "at": "888AEC",
+      "width": 2,
+      "target": "888AF4",
+      "use": "888AE9",
+      "meaning": "Prepare rain.",
+      "bank": "88"
+    },
+    {
+      "at": "888AEE",
+      "width": 2,
+      "target": "888B03",
+      "use": "888AE9",
+      "meaning": "Wait before rain.",
+      "bank": "88"
+    },
+    {
+      "at": "888AF0",
+      "width": 2,
+      "target": "888B17",
+      "use": "888AE9",
+      "meaning": "Consume frame markers and try to emit.",
+      "bank": "88"
+    },
+    {
+      "at": "888AF2",
+      "width": 2,
+      "target": "888B54",
+      "use": "888AE9",
+      "meaning": "Rest after rain.",
+      "bank": "88"
+    },
+    {
+      "at": "888B08",
+      "width": 3,
+      "target": "849086",
+      "use": "888B07",
+      "meaning": "Choose the duration independently of projectile allocation."
+    },
+    {
+      "at": "888B3B",
+      "width": 3,
+      "target": "828358",
+      "use": "888B3A",
+      "meaning": "Allocate one falling spike."
+    },
+    {
+      "at": "888B64",
+      "width": 2,
+      "target": "888B6A",
+      "use": "888B61",
+      "meaning": "Initialize the volley.",
+      "bank": "88"
+    },
+    {
+      "at": "888B66",
+      "width": 2,
+      "target": "888B7B",
+      "use": "888B61",
+      "meaning": "Check the firing marker.",
+      "bank": "88"
+    },
+    {
+      "at": "888B68",
+      "width": 2,
+      "target": "888B9A",
+      "use": "888B61",
+      "meaning": "Wait and decide whether to repeat.",
+      "bank": "88"
+    },
+    {
+      "at": "888ED8",
+      "width": 3,
+      "target": "84A097",
+      "use": "888ED7",
+      "meaning": "Angle from the boss firing point to the player."
+    },
+    {
+      "at": "888EF3",
+      "width": 3,
+      "target": "828358",
+      "use": "888EF2",
+      "meaning": "Try to allocate the next dart."
+    },
+    {
+      "at": "888F26",
+      "width": 3,
+      "target": "8088A2",
+      "use": "888F25",
+      "meaning": "Volley request independent of the success count."
+    },
+    {
+      "at": "888B97",
+      "width": 2,
+      "target": "888EB9",
+      "use": "888B96",
+      "meaning": "Run the three-shot producer at the consumed marker.",
+      "bank": "88"
+    },
+    {
+      "at": "888B9F",
+      "width": 3,
+      "target": "849086",
+      "use": "888B9E",
+      "meaning": "Repeat decision."
+    },
+    {
+      "at": "888BC3",
+      "width": 3,
+      "target": "849086",
+      "use": "888BC2",
+      "meaning": "Separate exit decision."
+    },
+    {
+      "at": "80F907",
+      "width": 2,
+      "target": "80F9F9",
+      "use": "80D55A",
+      "meaning": "Actor $0A bridge for Sting Chameleon.",
+      "bank": "80"
+    },
+    {
+      "at": "80F9FA",
+      "width": 3,
+      "target": "88853E",
+      "use": "80F9F9",
+      "meaning": "Type 3 parent entry."
+    },
+    {
+      "at": "888547",
+      "width": 2,
+      "target": "88870A",
+      "use": "888540",
+      "meaning": "The boss main phase four leads to combat action dispatch.",
+      "bank": "88"
+    },
+    {
+      "at": "8280EC",
+      "width": 2,
+      "target": "828120",
+      "use": "8280E7",
+      "meaning": "Offset two selects the word at $82:80EC.",
+      "bank": "82"
+    }
+  ],
+  "sources": [
+    "docs/parity/native-code/x1/x1-sting-chameleon.md",
+    "docs/parity/native-code/x1/x1-service-849b03.md",
+    "docs/parity/native-code/x1/x1-service-8280b4.md",
+    "docs/parity/native-code/x1/x1-service-84a333.md",
+    "docs/bosses/encounters/X1-StingChameleon.md",
+    "XSharp.Bosses.X1/Controllers/StingChameleonControl.cs",
+    "XSharp.Bosses.X1/Chameleon.cs",
+    "XSharp.Bosses.X1/ChameleonShot.cs",
+    "XSharp/Engine/Entities/Camera.cs",
+    "XSharp.Tests/X1StingChameleonControlTests.cs"
+  ],
+  "gaps": [
+    "XSharp ChameleonShot.OnThink passes camera.BoundingBox.Contains(next) into Motion.Step. BoundingBox uses unexpanded camera size. Native $82:80B4 accepts relative X [-32,288) and Y [-16,240). A stationary 256 by 224 viewport would lose the spike at step 50 instead of 52. This is a source-level prediction, not a measured replay.",
+    "The native contact service gates on prior visibility and player or Ride Armor state. XSharp checks its linked parent and managed collision target. Native phase dispatch checks the raw owner address only through masked HP. Slot reuse and simultaneous contacts remain unverified.",
+    "Managed fixed-tick rain and volley timing is documented in controller tests. The native producer consumes sequence and pose flags. Marker cadence, encounter reachability and queue pressure were not tested in a running game."
+  ]
+}

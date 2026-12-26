@@ -1,0 +1,901 @@
+{
+  "id": "x1-pool-f336-0d",
+  "game": "X1",
+  "title": "Stage 02 camera-relative spawner and subtype-zero enemy admission",
+  "summary": "X1 USA 1.0 SHA-1 449A00631208FBCC8D58209E66D0D488674B7FB1. Type 0 ID $0D occurs twice in stage 02, records 20 and 32 at $85:8856 and $85:88B4. Their coordinates are (1472,616) and (3104,616). Initialization checks for another active spawner, then the first attempt occurs on update 30 including admission. The current camera determines X. Each attempt excludes the previous high nibble before checking terrain and searching the separate enemy pool. Generated type 3 ID $18 uses subtype zero and a second X and proximity filter. The adjacent placed subtype-one records at Y 608 use a different path.",
+  "sources": [
+    "docs/parity/native-code/x1/x1-drop-motion.md",
+    "docs/parity/native-code/x1/x1-event-02.md",
+    "ROMExporter/MegaEDX/MMXCoreLoader.cs",
+    "XSharp.LevelSandbox/Assets/Levels/X1/02.xlevel"
+  ],
+  "blocks": [
+    {
+      "at": "80D316",
+      "count": 9,
+      "m": 8,
+      "x": 8,
+      "role": "Scan the X1 type 0 pool.",
+      "notes": {
+        "80D318": "First slot at $1628.",
+        "80D31B": "Transfer the current slot base to D.",
+        "80D31C": "Force byte A, X and Y.",
+        "80D320": "Skip inactive slots.",
+        "80D322": "Nonnegative active bytes follow a separate update route.",
+        "80D324": "Negative active bytes reach the dispatch directly.",
+        "80D327": "Continue to the scheduling test."
+      }
+    },
+    {
+      "at": "80D329",
+      "count": 5,
+      "m": 8,
+      "x": 8,
+      "role": "Test the alternate slot path.",
+      "notes": {
+        "80D32B": "A clear high bit in +$0E skips the alternate call.",
+        "80D32D": "Invoke the common presentation service on the other path.",
+        "80D331": "Read a scheduling byte. The continuation can select a separate pass.",
+        "80D334": "Return to the shared scheduling test on zero."
+      }
+    },
+    {
+      "at": "80D336",
+      "count": 7,
+      "m": 8,
+      "x": 8,
+      "role": "Advance in 48-byte steps.",
+      "notes": {
+        "80D336": "Widen A and clear carry on the direct continuation.",
+        "80D339": "Advance by $30 bytes.",
+        "80D33C": "The exclusive upper bound is $1928.",
+        "80D33F": "Repeat for a total of sixteen slots.",
+        "80D341": "Restore byte registers."
+      }
+    },
+    {
+      "at": "80D34E",
+      "count": 7,
+      "m": 8,
+      "x": 8,
+      "role": "Index the object directory.",
+      "notes": {
+        "80D34E": "Narrow A on the shared dispatch path.",
+        "80D352": "Clear bit 7 of +$0E.",
+        "80D354": "Read the local ID, here $0D.",
+        "80D356": "Double it for the directory byte offset $1A.",
+        "80D358": "Index a word in program bank $80 at $F336 plus the offset."
+      }
+    },
+    {
+      "at": "80F39D",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Enter the stage 02 spawner.",
+      "notes": {
+        "80F39D": "Long-call the object controller through the verified bridge.",
+        "80F3A1": "Return to the pool caller. RTS does not depend on the returned widths."
+      }
+    },
+    {
+      "at": "83EF35",
+      "count": 18,
+      "m": 8,
+      "x": 8,
+      "role": "Check camera limits and compute a moving X reference.",
+      "notes": {
+        "83EF38": "A nonzero global byte skips the placement-marker clear on retirement.",
+        "83EF3A": "Widen A for unsigned integer camera comparisons.",
+        "83EF42": "Retire below left coordinate 1088.",
+        "83EF47": "Retire at or above 3232.",
+        "83EF49": "Round left down to a 16-pixel multiple.",
+        "83EF4D": "Add 136 pixels to reach the center of a 16-pixel column.",
+        "83EF50": "Replace the integer X of the object on every qualifying horizontal update.",
+        "83EF58": "Retire if camera top is below 320 numerically. There is no upper Y bound in this handler.",
+        "83EF5C": "Read the phase as an unscaled byte offset.",
+        "83EF5E": "Offsets zero and two select initialization and the timed attempt."
+      }
+    },
+    {
+      "at": "83EF61",
+      "count": 1,
+      "m": 16,
+      "x": 8,
+      "role": "Retire on camera rejection.",
+      "notes": {
+        "83EF61": "Tail-call the marker-aware slot reset with a word accumulator."
+      }
+    },
+    {
+      "at": "83EF65",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Retire on global suppression.",
+      "notes": {
+        "83EF65": "Skip the external marker reset and clear only the current slot fields."
+      }
+    },
+    {
+      "at": "83EF6D",
+      "count": 20,
+      "m": 8,
+      "x": 8,
+      "role": "Seed an exclusion value and reject active duplicates.",
+      "notes": {
+        "83EF6F": "Select phase 2 before the pool scan.",
+        "83EF71": "Consume an initial random result even if a duplicate will retire this slot.",
+        "83EF75": "Retain the upper nibble in place.",
+        "83EF77": "Overwrite the supplied parameter with the initial excluded offset.",
+        "83EF7B": "Load a byte timer with 30.",
+        "83EF7D": "Widen X and Y for the pool walk.",
+        "83EF7F": "Start at the first of sixteen 48-byte records.",
+        "83EF85": "Skip records with a zero first byte.",
+        "83EF8C": "Only compare addresses for another ID $0D.",
+        "83EF91": "Store the current direct page for a full-word comparison.",
+        "83EF97": "Skip the current object itself.",
+        "83EF99": "Any other occupied matching slot retires this object and clears its optional marker. Neither position nor phase is compared."
+      }
+    },
+    {
+      "at": "83EF9D",
+      "count": 9,
+      "m": 8,
+      "x": 16,
+      "role": "Advance the duplicate scan and fall into the timer.",
+      "notes": {
+        "83EF9D": "Normalize A to a word after either a byte test or the wide self comparison.",
+        "83EFA1": "Advance by 48 bytes.",
+        "83EFA5": "Restore byte A while X stays wide.",
+        "83EFA7": "Compare against exclusive end $1928.",
+        "83EFAA": "Continue through the last slot at $18F8.",
+        "83EFAC": "Narrow the indices and fall through to the first decrement."
+      }
+    },
+    {
+      "at": "83EFAE",
+      "count": 16,
+      "m": 8,
+      "x": 8,
+      "role": "Resample a different horizontal offset and gate the attempt by material.",
+      "notes": {
+        "83EFAE": "Decrement immediately on initialization. The first surviving update ends at 29.",
+        "83EFB0": "Return while nonzero.",
+        "83EFB4": "Reload 30 before drawing. Material rejection and allocation failure keep this reload.",
+        "83EFB6": "Draw a new byte.",
+        "83EFBA": "Keep the high nibble, yielding sixteen multiples of 16 from signed -128 through +112.",
+        "83EFBE": "Redraw on equality with the previous offset. The retry does not tick the timer again.",
+        "83EFC0": "Record the new exclusion value even for a rejected attempt.",
+        "83EFC2": "Use the same value as a signed horizontal probe offset.",
+        "83EFC6": "Probe 32 pixels below object Y.",
+        "83EFC8": "Sample the raw foreground collision material at the displaced point.",
+        "83EFCE": "Reject unsigned material $34 and above.",
+        "83EFD0": "Search fifteen 64-byte enemy slots from $0E68 to before $1228. The helper returns M8/X16 with Z set for success."
+      }
+    },
+    {
+      "at": "83EFD4",
+      "count": 18,
+      "m": 8,
+      "x": 16,
+      "role": "Create an enemy in the separate type 3 pool.",
+      "notes": {
+        "83EFD4": "A failed allocation skips all child writes.",
+        "83EFD6": "Increment the selected inactive byte to one.",
+        "83EFDB": "Set enemy ID $18.",
+        "83EFDE": "Set subtype zero, unlike the separately placed subtype-one records.",
+        "83EFE5": "Copy the original integer Y. The +32 offset belongs to the probe only.",
+        "83EFEA": "Mask off the adjacent Y offset byte.",
+        "83EFF0": "Positive offsets bypass sign extension.",
+        "83EFF2": "Sign-extend bit 7 to a word.",
+        "83EFF6": "Add the moving X reference.",
+        "83EFF8": "Store only the child integer X. No owner link or fraction copy occurs in this path.",
+        "83EFFB": "Restore both widths on success or failed allocation.",
+        "83EFFD": "Return without retiring the spawner."
+      }
+    },
+    {
+      "at": "828387",
+      "count": 10,
+      "m": 16,
+      "x": 8,
+      "role": "Clear the optional external placement marker.",
+      "notes": {
+        "828389": "Widen X and Y.",
+        "82838B": "Read the offset at object +$0C.",
+        "82838D": "Skip the external write when the offset is zero.",
+        "828393": "Switch to bank $7E.",
+        "828394": "Clear exactly one byte at the supplied WRAM address.",
+        "828397": "Restore DBR."
+      }
+    },
+    {
+      "at": "828398",
+      "count": 6,
+      "m": 8,
+      "x": 16,
+      "role": "Clear the current object record selectively.",
+      "notes": {
+        "828398": "Also entered directly on global suppression. Normalize A to a word.",
+        "82839A": "Clear active and phase bytes.",
+        "82839C": "Clear offsets 2 and 3.",
+        "82839E": "Clear offsets $0E and $0F. No coordinates are erased here.",
+        "8283A0": "Restore byte A before the long return."
+      }
+    },
+    {
+      "at": "8490A0",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Enter the point material query.",
+      "notes": {
+        "8490A0": "Call the same-bank worker and return its byte result."
+      }
+    },
+    {
+      "at": "8490A4",
+      "count": 10,
+      "m": 8,
+      "x": 8,
+      "role": "Borrow direct page zero for the signed offsets.",
+      "notes": {
+        "8490A4": "Save the object direct page.",
+        "8490A6": "Preserve status before changing widths.",
+        "8490AA": "Transfer the original slot base to X.",
+        "8490AE": "Install direct page zero for scratch.",
+        "8490B1": "Join the common probe calculation."
+      }
+    },
+    {
+      "at": "8490BA",
+      "count": 23,
+      "m": 8,
+      "x": 16,
+      "role": "Resolve the displaced probe position.",
+      "notes": {
+        "8490BC": "Read object +$29 using X as its base.",
+        "8490BE": "Nonnegative horizontal offsets need zero extension.",
+        "8490C0": "Form $FF for negative offsets.",
+        "8490C5": "Store the low X sum.",
+        "8490CB": "Propagate carry and sign into the high X byte.",
+        "8490CF": "Read object +$2A, here $20.",
+        "8490D1": "Nonnegative vertical offset skips the sign fix.",
+        "8490D8": "Store the low Y sum.",
+        "8490DC": "Cache the aligned low byte.",
+        "8490E2": "Complete the vertical word.",
+        "8490E4": "Preserve its high byte for other collision consumers."
+      }
+    },
+    {
+      "at": "8490E6",
+      "count": 19,
+      "m": 8,
+      "x": 16,
+      "role": "Read the material for the selected foreground map.",
+      "notes": {
+        "8490EB": "Record the one-based X position within the 16-pixel cell.",
+        "8490F2": "Record the corresponding Y position.",
+        "8490F6": "Compute the map word index from the staged point.",
+        "8490F9": "Load the word from WRAM and use its value as a byte offset in Y.",
+        "849101": "Copy the source pointer low word.",
+        "849106": "Supply the bank from the next source byte.",
+        "849108": "Read a word through the constructed long pointer plus Y.",
+        "84910A": "Only the low byte is the returned material code.",
+        "84910D": "Restore caller status, here M8/X8."
+      }
+    },
+    {
+      "at": "84910E",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Return from the probe worker.",
+      "notes": {
+        "84910E": "Restore the saved byte X.",
+        "84910F": "Restore the original object direct page."
+      }
+    },
+    {
+      "at": "80D2F9",
+      "count": 7,
+      "m": 16,
+      "x": 8,
+      "role": "Alternate pass with position snapshots.",
+      "notes": {
+        "80D2F9": "Put the candidate address into D.",
+        "80D2FA": "Normalize both widths to bytes.",
+        "80D2FE": "Skip a zero active byte.",
+        "80D300": "Call the position-saving path for each occupied record.",
+        "80D303": "Read the scheduling byte. Both scanning paths can reach this test.",
+        "80D306": "A nonzero byte uses the shared increment path at $80:D331."
+      }
+    },
+    {
+      "at": "80D308",
+      "count": 7,
+      "m": 8,
+      "x": 8,
+      "role": "Advance the alternate scan.",
+      "notes": {
+        "80D308": "Clear carry and widen A.",
+        "80D30B": "Step by $30 bytes.",
+        "80D311": "Repeat below the same $1928 limit.",
+        "80D313": "Narrow both widths on exit."
+      }
+    },
+    {
+      "at": "80D344",
+      "count": 5,
+      "m": 8,
+      "x": 8,
+      "role": "Snapshot integer coordinates before alternate dispatch.",
+      "notes": {
+        "80D344": "Use a word accumulator.",
+        "80D348": "Save integer X before the handler recomputes it.",
+        "80D34C": "Save integer Y and continue to the common directory."
+      }
+    },
+    {
+      "at": "80D556",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "Resolve spawned ID $18 in the enemy directory.",
+      "notes": {
+        "80D556": "In the enemy update context read the newly assigned ID.",
+        "80D558": "This time the doubled offset is $30.",
+        "80D55A": "Use the program-bank word at $80:F923, independent of the type 0 directory."
+      }
+    },
+    {
+      "at": "80FA3F",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Bridge to the generated or placed enemy.",
+      "notes": {
+        "80FA3F": "Enter the enemy root in bank $83 with the enemy direct page.",
+        "80FA43": "Return to the enemy caller."
+      }
+    },
+    {
+      "at": "83BBD2",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Resolve the initial enemy mode.",
+      "notes": {
+        "83BBD2": "The allocated enemy has phase zero because its first word was free.",
+        "83BBD4": "Use a program-bank word. The zero entry points to the subtype discriminator."
+      }
+    },
+    {
+      "at": "83BBDF",
+      "count": 19,
+      "m": 8,
+      "x": 8,
+      "role": "Separate the emitted subtype from the nearby placed records.",
+      "notes": {
+        "83BBDF": "Shared enemy initialization sets the mode to 2.",
+        "83BBE5": "The emitted subtype 0 skips the placed-actor duplicate scan.",
+        "83BBE9": "Nonzero subtypes start their own search in the enemy pool.",
+        "83BBF1": "Skip inactive slots.",
+        "83BBF8": "Ignore other enemy IDs.",
+        "83BBFD": "Ignore generated subtype-zero instances as well.",
+        "83BC02": "Store the current enemy direct page.",
+        "83BC08": "Ignore the querying slot.",
+        "83BC0A": "Retire on a distinct active nonzero subtype of ID $18."
+      }
+    },
+    {
+      "at": "83BC0E",
+      "count": 12,
+      "m": 8,
+      "x": 16,
+      "role": "Finish the nonzero-subtype path.",
+      "notes": {
+        "83BC0E": "Normalize A and clear carry.",
+        "83BC11": "Advance 64 bytes per enemy record.",
+        "83BC18": "Repeat until the exclusive end at $1228.",
+        "83BC1D": "Install the nonzero-subtype reference.",
+        "83BC23": "Phase 6 distinguishes these stage placements from a new subtype-zero child."
+      }
+    },
+    {
+      "at": "83BC26",
+      "count": 16,
+      "m": 8,
+      "x": 8,
+      "role": "Reject generated enemies outside a stricter world-X interval.",
+      "notes": {
+        "83BC28": "Initialize the auxiliary byte.",
+        "83BC2C": "Set 1 HP.",
+        "83BC2E": "Set contact damage 1.",
+        "83BC32": "Select the initial animation.",
+        "83BC3B": "Set the reference word to $CA9C.",
+        "83BC42": "Reject X at or above 3104.",
+        "83BC47": "Retain X at or above 1504 after the upper test. Otherwise retire.",
+        "83BC49": "Clear the slot. Also reached by a later byte-width draw rejection."
+      }
+    },
+    {
+      "at": "83BC4D",
+      "count": 30,
+      "m": 16,
+      "x": 8,
+      "role": "Test proximity and move the generated enemy up toward terrain.",
+      "notes": {
+        "83BC50": "Compute integer enemy X minus player X.",
+        "83BC53": "Skip negation if the difference is already nonnegative.",
+        "83BC58": "Complete the absolute distance.",
+        "83BC5E": "At 24 pixels or more skip the proximity draw.",
+        "83BC60": "Only a closer child consumes this additional random result.",
+        "83BC68": "Nibbles 0 through 9 retire the child. Values 10 through 15 continue.",
+        "83BC6C": "Call the shared notification service.",
+        "83BC72": "Call the shared effect service.",
+        "83BC76": "Probe at the current X.",
+        "83BC7A": "Use signed Y offset -9.",
+        "83BC7C": "Query the displaced material again for each step.",
+        "83BC82": "Stop moving upward when the code reaches $34 or higher.",
+        "83BC8C": "Subtract 16 from integer Y.",
+        "83BC90": "Repeat the probe without consuming another parent timer tick."
+      }
+    },
+    {
+      "at": "83BC92",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Distinguish material $34 from larger values.",
+      "notes": {
+        "83BC94": "Larger values continue to motion setup.",
+        "83BC96": "The exact value $34 retires the child."
+      }
+    },
+    {
+      "at": "83BC9A",
+      "count": 5,
+      "m": 8,
+      "x": 8,
+      "role": "Finish the generated child initialization.",
+      "notes": {
+        "83BC9C": "Set the motion parameter to $40.",
+        "83BCA0": "Write $FF to the auxiliary byte.",
+        "83BCA2": "Transfer to the common visibility service."
+      }
+    }
+  ],
+  "fields": [
+    {
+      "base": "Current object direct page",
+      "offset": "+$00",
+      "size": 1,
+      "meaning": "Occupied when nonzero. The duplicate check uses the first byte rather than the activation and phase word tested by the enemy allocator.",
+      "refs": [
+        "80D31E",
+        "83EF82",
+        "82839A"
+      ]
+    },
+    {
+      "base": "Current object direct page",
+      "offset": "+$01",
+      "size": 1,
+      "meaning": "Even offset into two program-bank words. Zero initializes, 2 runs the countdown.",
+      "refs": [
+        "83EF5C",
+        "83EF6F"
+      ]
+    },
+    {
+      "base": "Current object direct page",
+      "offset": "+$05",
+      "size": 2,
+      "meaning": "Integer X in pixels, reset every horizontal pass to (camera left AND $FFF0) plus 136. The original placement X is not the child origin.",
+      "refs": [
+        "83EF50",
+        "83EFF6"
+      ]
+    },
+    {
+      "base": "Current object direct page",
+      "offset": "+$08",
+      "size": 2,
+      "meaning": "Integer placement Y, 616 for both records. Copied directly into the child.",
+      "refs": [
+        "80D34A",
+        "83EFE3"
+      ]
+    },
+    {
+      "base": "Current object direct page",
+      "offset": "+$0A",
+      "size": 1,
+      "meaning": "Type 0 ID $0D used for dispatch and duplicate rejection.",
+      "refs": [
+        "80D354",
+        "83EF87"
+      ]
+    },
+    {
+      "base": "Current object direct page",
+      "offset": "+$0B",
+      "size": 1,
+      "meaning": "Initial parameter zero is overwritten by a random high nibble. Holds the excluded choice for the next draw, even if the last attempt failed.",
+      "refs": [
+        "83EF77",
+        "83EFBC",
+        "83EFC0"
+      ]
+    },
+    {
+      "base": "Current object direct page",
+      "offset": "+$0C",
+      "size": 2,
+      "meaning": "Optional bank $7E marker address. Cleared through the pointer only on the marker-aware retirement path.",
+      "refs": [
+        "82838B",
+        "828394"
+      ]
+    },
+    {
+      "base": "Current object direct page",
+      "offset": "+$1A",
+      "size": 1,
+      "meaning": "Countdown. Starts at 30, falls through to 29 and reloads to 30 before every attempt. Later attempts are 30 eligible updates apart.",
+      "refs": [
+        "83EF7B",
+        "83EFAE",
+        "83EFB4"
+      ]
+    },
+    {
+      "base": "Current object direct page",
+      "offset": "+$29",
+      "size": 1,
+      "meaning": "Signed X displacement in pixels. Allowed multiples of 16 range from -128 to +112. The chosen X lies between 8 and 248 pixels after the aligned camera origin.",
+      "refs": [
+        "83EFC2",
+        "83EFE8",
+        "83EFED",
+        "8490BC"
+      ]
+    },
+    {
+      "base": "Current object direct page",
+      "offset": "+$2A",
+      "size": 1,
+      "meaning": "Signed probe Y displacement of 32 pixels. Both stage records therefore probe at Y 648.",
+      "refs": [
+        "83EFC6",
+        "8490CF"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$1F3F",
+      "size": 1,
+      "meaning": "A nonzero value selects direct slot retirement without resetting the optional bank $7E marker. The wider progression meaning remains unconfirmed.",
+      "refs": [
+        "83EF35"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$1E4D",
+      "size": 2,
+      "meaning": "Unsigned camera left in pixels, accepted from 1088 through 3231.",
+      "refs": [
+        "83EF3C",
+        "83EF3F",
+        "83EF44"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$1E50",
+      "size": 2,
+      "meaning": "Unsigned camera top. A value of 320 or higher passes the vertical test.",
+      "refs": [
+        "83EF52",
+        "83EF55"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$0B92",
+      "size": 3,
+      "meaning": "Base address of the material-byte table, assembled from the two source loads into the long pointer at direct page zero plus $10.",
+      "refs": [
+        "8490FE",
+        "849103",
+        "849108"
+      ]
+    },
+    {
+      "base": "Allocated enemy",
+      "offset": "+$0A",
+      "size": 1,
+      "meaning": "Enemy ID $18 is independent of type 0 ID $0D.",
+      "refs": [
+        "83EFDB",
+        "80D556",
+        "83BBF3"
+      ]
+    },
+    {
+      "base": "Allocated enemy",
+      "offset": "+$0B",
+      "size": 1,
+      "meaning": "Zero for generated enemies. Both neighboring placed records use 1 and enter mode 6 after the duplicate scan.",
+      "refs": [
+        "83EFDE",
+        "83BBE3",
+        "83BBFA",
+        "83BC23"
+      ]
+    },
+    {
+      "base": "Allocated enemy",
+      "offset": "+$05",
+      "size": 2,
+      "meaning": "Child integer X. Its own update rejects values outside 1504 through 3103, even if the parent passed the camera checks.",
+      "refs": [
+        "83EFF8",
+        "83BC3D",
+        "83BC50"
+      ]
+    },
+    {
+      "base": "Allocated enemy",
+      "offset": "+$08",
+      "size": 2,
+      "meaning": "Child integer Y before climbing in 16-pixel steps.",
+      "refs": [
+        "83EFE5",
+        "83BC86",
+        "83BC8C"
+      ]
+    }
+  ],
+  "pointers": [
+    {
+      "at": "80F350",
+      "width": 2,
+      "bank": "80",
+      "target": "80F39D",
+      "use": "80D358",
+      "meaning": "Word at directory $80:F336 plus $1A for type 0 ID $0D."
+    },
+    {
+      "at": "83EF69",
+      "width": 2,
+      "bank": "83",
+      "target": "83EF6D",
+      "use": "83EF5E",
+      "meaning": "Program-bank initialization word at offset zero."
+    },
+    {
+      "at": "83EF6B",
+      "width": 2,
+      "bank": "83",
+      "target": "83EFAE",
+      "use": "83EF5E",
+      "meaning": "Program-bank timed update word at offset two."
+    },
+    {
+      "at": "80F923",
+      "width": 2,
+      "bank": "80",
+      "target": "80FA3F",
+      "use": "80D55A",
+      "meaning": "Independent type 3 ID $18 word at $80:F8F3 plus $30."
+    },
+    {
+      "at": "83BBD7",
+      "width": 2,
+      "bank": "83",
+      "target": "83BBDF",
+      "use": "83BBD4",
+      "meaning": "Enemy phase zero resolves within program bank $83."
+    },
+    {
+      "at": "80D325",
+      "width": 2,
+      "bank": "80",
+      "target": "80D34E",
+      "use": "80D324",
+      "meaning": "Negative active bytes reach the dispatch directly."
+    },
+    {
+      "at": "80D32E",
+      "width": 3,
+      "bank": "82",
+      "target": "8280B4",
+      "use": "80D32D",
+      "meaning": "Invoke the common presentation service on the other path."
+    },
+    {
+      "at": "80F39E",
+      "width": 3,
+      "bank": "83",
+      "target": "83EF35",
+      "use": "80F39D",
+      "meaning": "Long-call the object controller through the verified bridge."
+    },
+    {
+      "at": "83EF62",
+      "width": 3,
+      "bank": "82",
+      "target": "828387",
+      "use": "83EF61",
+      "meaning": "Tail-call the marker-aware slot reset with a word accumulator."
+    },
+    {
+      "at": "83EF66",
+      "width": 3,
+      "bank": "82",
+      "target": "828398",
+      "use": "83EF65",
+      "meaning": "Skip the external marker reset and clear only the current slot fields."
+    },
+    {
+      "at": "83EF72",
+      "width": 3,
+      "bank": "84",
+      "target": "849086",
+      "use": "83EF71",
+      "meaning": "Consume an initial random result even if a duplicate will retire this slot."
+    },
+    {
+      "at": "83EF9A",
+      "width": 3,
+      "bank": "82",
+      "target": "828387",
+      "use": "83EF99",
+      "meaning": "Any other occupied matching slot retires this object and clears its optional marker. Neither position nor phase is compared."
+    },
+    {
+      "at": "83EFB7",
+      "width": 3,
+      "bank": "84",
+      "target": "849086",
+      "use": "83EFB6",
+      "meaning": "Draw a new byte."
+    },
+    {
+      "at": "83EFC9",
+      "width": 3,
+      "bank": "84",
+      "target": "8490A0",
+      "use": "83EFC8",
+      "meaning": "Sample the raw foreground collision material at the displaced point."
+    },
+    {
+      "at": "83EFD1",
+      "width": 3,
+      "bank": "82",
+      "target": "828321",
+      "use": "83EFD0",
+      "meaning": "Search fifteen 64-byte enemy slots from $0E68 to before $1228. The helper returns M8/X16 with Z set for success."
+    },
+    {
+      "at": "8490A1",
+      "width": 2,
+      "bank": "84",
+      "target": "8490A4",
+      "use": "8490A0",
+      "meaning": "Call the same-bank worker and return its byte result."
+    },
+    {
+      "at": "8490F7",
+      "width": 2,
+      "bank": "84",
+      "target": "84916A",
+      "use": "8490F6",
+      "meaning": "Compute the map word index from the staged point."
+    },
+    {
+      "at": "80D301",
+      "width": 2,
+      "bank": "80",
+      "target": "80D344",
+      "use": "80D300",
+      "meaning": "Call the position-saving path for each occupied record."
+    },
+    {
+      "at": "80FA40",
+      "width": 3,
+      "bank": "83",
+      "target": "83BBD2",
+      "use": "80FA3F",
+      "meaning": "Enter the enemy root in bank $83 with the enemy direct page."
+    },
+    {
+      "at": "83BBE0",
+      "width": 3,
+      "bank": "82",
+      "target": "82827D",
+      "use": "83BBDF",
+      "meaning": "Shared enemy initialization sets the mode to 2."
+    },
+    {
+      "at": "83BC0B",
+      "width": 3,
+      "bank": "82",
+      "target": "828387",
+      "use": "83BC0A",
+      "meaning": "Retire on a distinct active nonzero subtype of ID $18."
+    },
+    {
+      "at": "83BC33",
+      "width": 3,
+      "bank": "84",
+      "target": "848F07",
+      "use": "83BC32",
+      "meaning": "Select the initial animation."
+    },
+    {
+      "at": "83BC4A",
+      "width": 3,
+      "bank": "82",
+      "target": "828398",
+      "use": "83BC49",
+      "meaning": "Clear the slot. Also reached by a later byte-width draw rejection."
+    },
+    {
+      "at": "83BC61",
+      "width": 3,
+      "bank": "84",
+      "target": "849086",
+      "use": "83BC60",
+      "meaning": "Only a closer child consumes this additional random result."
+    },
+    {
+      "at": "83BC6D",
+      "width": 3,
+      "bank": "80",
+      "target": "8088CD",
+      "use": "83BC6C",
+      "meaning": "Call the shared notification service."
+    },
+    {
+      "at": "83BC73",
+      "width": 3,
+      "bank": "84",
+      "target": "84A333",
+      "use": "83BC72",
+      "meaning": "Call the shared effect service."
+    },
+    {
+      "at": "83BC7D",
+      "width": 3,
+      "bank": "84",
+      "target": "8490A0",
+      "use": "83BC7C",
+      "meaning": "Query the displaced material again for each step."
+    },
+    {
+      "at": "83BC97",
+      "width": 3,
+      "bank": "82",
+      "target": "828398",
+      "use": "83BC96",
+      "meaning": "The exact value $34 retires the child."
+    },
+    {
+      "at": "83BCA3",
+      "width": 3,
+      "bank": "82",
+      "target": "8280B4",
+      "use": "83BCA2",
+      "meaning": "Transfer to the common visibility service."
+    }
+  ],
+  "gaps": [
+    "The raw package preserves the two records. The inspected type 0 exporter switch does not have a matching X1 $0D case, and the two nearby exported original_object entities are subtype-one enemies. Other host admission paths and runtime coverage remain unconfirmed.",
+    "The name of the generated hazard, the full meaning of $1F3F, stage marker ownership, concurrent slot ordering and later enemy modes remain unresolved. No emulator or builds were run."
+  ]
+}

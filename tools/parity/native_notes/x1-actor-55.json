@@ -1,0 +1,1081 @@
+{
+  "id": "x1-actor-55",
+  "game": "X1",
+  "title": "Storm Eagle egg flight, slot pressure and ordered hatching",
+  "summary": "X1 USA 1.0. The type 2 room records $20 in stages 05 and 0A provide a route to regular actor $52. Its attack six produces $55 dynamically. None of the 581 type 3 rows directly places this egg. Setup preserves the producer facing and defers movement. Before terrain correction, after n active visits the horizontal displacement is plus or minus 2n pixels and the downward displacement is n(n+1)/8 pixels from the initial fixed-point position. A floor split creates up to four $56 children in variant order 3, 2, 1, 0. Their initial direction indices are 28, 20, 12, 4. The egg slot becomes free only after the last attempt. Checking all 245760 combinations of egg index and free-slot mask gives min(4, free slots) children. If there are k free slots below the egg, at most max(0, children minus k) new slots can still be visited on the same ordinary ascending scan.",
+  "sources": [
+    "docs/bosses/review/X1-StormEagle.md",
+    "docs/bosses/encounters/X1-StormEagle.md",
+    "XSharp.Bosses.X1/Controllers/StormEagleControl.cs",
+    "XSharp.Bosses.X1/EagleShot.cs",
+    "XSharp.Bosses.X1/Eagle.cs",
+    "XSharp.Tests/X1StormEagleControlTests.cs"
+  ],
+  "blocks": [
+    {
+      "at": "80D500",
+      "count": 7,
+      "m": 8,
+      "x": 8,
+      "role": "Normal regular-actor scan",
+      "notes": {
+        "80D502": "The first slot begins at $0E68.",
+        "80D505": "Install the current slot as direct page.",
+        "80D506": "Start each dispatch with byte accumulator and indices.",
+        "80D50A": "Skip a zero status byte.",
+        "80D50C": "Dispatch the current ID. The scan reads each slot when it reaches it."
+      }
+    },
+    {
+      "at": "80D50F",
+      "count": 7,
+      "m": 8,
+      "x": 8,
+      "role": "Advance in address order",
+      "notes": {
+        "80D50F": "The egg returns with byte A. REP normalizes A and clears carry.",
+        "80D512": "The next slot is 64 bytes higher.",
+        "80D515": "Stop before $1228. A new child in a higher slot is eligible later in this same normal scan."
+      }
+    },
+    {
+      "at": "80D546",
+      "count": 12,
+      "m": 8,
+      "x": 8,
+      "role": "Save integer coordinates and index the common actor directory",
+      "notes": {
+        "80D54A": "Remember the old integer X and Y at +$22 and +$24 before dispatch.",
+        "80D550": "Use byte A again for ID arithmetic.",
+        "80D554": "Clear bit 7 of the previous visibility byte.",
+        "80D556": "The egg ID doubles from $55 to $AA.",
+        "80D55A": "The word at $80:F99D transfers control within bank $80."
+      }
+    },
+    {
+      "at": "80FB70",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Egg bridge",
+      "notes": {
+        "80FB70": "JSL enters bank $87 with byte A and indices.",
+        "80FB74": "After the controller or its terminal service returns, RTS unwinds the dispatch call."
+      }
+    },
+    {
+      "at": "87E23A",
+      "count": 25,
+      "m": 8,
+      "x": 8,
+      "role": "Initialize from inherited facing on the first dispatch",
+      "notes": {
+        "87E23C": "Any nonzero phase enters flight. This controller does not need a state table.",
+        "87E240": "Force bits 4 and 5 of the flags inherited from the producer.",
+        "87E242": "Save the combined byte across the common initializer.",
+        "87E243": "Initialize phase two, install resource defaults and reset motion.",
+        "87E248": "Merge the saved flags into the defaults. TSB preserves A.",
+        "87E24B": "Two shifts move saved bit 6 into carry. Velocity therefore uses the saved facing even if the defaults add bits.",
+        "87E251": "Carry set keeps +$0200. The other path uses $FE00 for minus two pixels per update.",
+        "87E256": "Store the full signed horizontal velocity.",
+        "87E258": "Start with zero upward velocity.",
+        "87E25D": "Use the bank $86 descriptor at $D457. Its terrain half contains (0, 0, 5, 8, 5).",
+        "87E263": "Gravity subtracts $40 subpixels from upward speed per active visit.",
+        "87E265": "Submit to queue zero.",
+        "87E269": "Select sequence seven.",
+        "87E26D": "Return through the viewport service. Setup performs no movement, floor check or local retirement test."
+      }
+    },
+    {
+      "at": "87E271",
+      "count": 8,
+      "m": 8,
+      "x": 8,
+      "role": "Resolve movement and test floor contact before viewport rejection",
+      "notes": {
+        "87E271": "Apply gravity and integrate both axes.",
+        "87E275": "Resolve the new position using the saved previous integer coordinates.",
+        "87E27B": "Test only bit 2. Side contact alone cannot split an egg.",
+        "87E27D": "Without support, submit and inspect the new visibility byte.",
+        "87E281": "Start subtype at three for up to four hatchlings.",
+        "87E283": "Request the lowest free regular slot. The first call has X8 and retries have X16. The callee forces both widths to sixteen."
+      }
+    },
+    {
+      "at": "87E287",
+      "count": 16,
+      "m": 8,
+      "x": 16,
+      "role": "Claim a prefix of hatchling variants in reverse order",
+      "notes": {
+        "87E287": "A failed allocation ends the entire loop and leaves earlier children active.",
+        "87E289": "Claim the zero status byte of the returned slot.",
+        "87E28E": "Write ordinary ID $56, in the same pool as the egg.",
+        "87E293": "Store subtype 3, 2, 1 or 0 according to prior successes.",
+        "87E29A": "Copy resolved integer X. The fractional byte at +$04 remains outside the store.",
+        "87E29F": "Copy resolved integer Y. No parent pointer is written.",
+        "87E2A4": "Consume one subtype only after a successful claim.",
+        "87E2A6": "Underflow after the fourth success ends the loop. Before then, restart the search at the first slot.",
+        "87E2A8": "Restore byte indices on failure or exhaustion of the subtype counter.",
+        "87E2AA": "Release the egg directly. During every request the egg itself still occupied its own slot."
+      }
+    },
+    {
+      "at": "87E2AC",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Airborne survival depends on current visibility",
+      "notes": {
+        "87E2AC": "Test the new position after terrain correction.",
+        "87E2B0": "Read the actual visibility byte, independent of queue capacity.",
+        "87E2B2": "Retain the airborne egg only when this result is nonzero."
+      }
+    },
+    {
+      "at": "87E2B4",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Release on split or failed visibility",
+      "notes": {
+        "87E2B4": "Tail-call direct slot clearing. No placement rearm or delayed retry follows."
+      }
+    },
+    {
+      "at": "87E2B8",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Return while still visible",
+      "notes": {
+        "87E2B8": "Leave the slot active for the next visit."
+      }
+    },
+    {
+      "at": "828321",
+      "count": 13,
+      "m": 8,
+      "x": 8,
+      "role": "Regular free-slot search shared by producer and egg",
+      "notes": {
+        "828321": "Force word accumulator and indices before scanning.",
+        "828323": "Start at the lowest regular address on every request.",
+        "828326": "Read status and primary state as a word.",
+        "828329": "Only a zero word is available.",
+        "82832D": "Advance by $40 bytes.",
+        "828331": "The end bound excludes $1228. Fifteen records are possible.",
+        "828338": "On failure, byte A is one and Z is clear. X remains wide."
+      }
+    },
+    {
+      "at": "82833B",
+      "count": 2,
+      "m": 16,
+      "x": 16,
+      "role": "Pass the candidate address to the caller",
+      "notes": {
+        "82833B": "Set M and Z. X remains a word and identifies the slot to claim."
+      }
+    },
+    {
+      "at": "828398",
+      "count": 6,
+      "m": 8,
+      "x": 8,
+      "role": "Release without erasing the entire record",
+      "notes": {
+        "82839A": "Clear bytes zero through three with two word writes.",
+        "82839E": "Clear the visibility and sequence flag pair. The two position fractions remain outside these stores."
+      }
+    },
+    {
+      "at": "8281E8",
+      "count": 10,
+      "m": 8,
+      "x": 8,
+      "role": "Per-visit vertical acceleration",
+      "notes": {
+        "8281EC": "Mask the adjacent byte out of the gravity word.",
+        "8281F1": "Compute gravity minus upward speed.",
+        "8281F7": "After negation the result is old upward speed minus 64.",
+        "8281F9": "Continue directly into the shared integration code."
+      }
+    },
+    {
+      "at": "82820B",
+      "count": 25,
+      "m": 16,
+      "x": 8,
+      "role": "Integrate fixed-point position before terrain correction",
+      "notes": {
+        "82820D": "The low X word begins at the fractional byte.",
+        "828211": "Add horizontal velocity and propagate its signed carry to +$06.",
+        "828223": "The low Y word begins at +$07.",
+        "828225": "Subtract upward speed. A negative speed increases Y.",
+        "82823A": "Store the high Y byte.",
+        "82823C": "Restore caller widths."
+      }
+    },
+    {
+      "at": "8280B4",
+      "count": 18,
+      "m": 8,
+      "x": 8,
+      "role": "Viewport bounds used on both egg paths",
+      "notes": {
+        "8280B9": "Bias camera-relative X by 32.",
+        "8280C3": "Accept horizontal offsets from -32 through 287.",
+        "8280C8": "Bias camera-relative Y by 16.",
+        "8280D2": "Accept vertical offsets from -16 through 239.",
+        "8280D6": "Write zero outside the rectangle. Setup just returns, while flight releases immediately."
+      }
+    },
+    {
+      "at": "8280D9",
+      "count": 8,
+      "m": 16,
+      "x": 8,
+      "role": "Visibility is set before checking queue capacity",
+      "notes": {
+        "8280DD": "Publish $81 before looking at the selected queue.",
+        "8280E1": "The egg initialized +$12 to zero.",
+        "8280E7": "Read the first program-bank word at $82:80EA."
+      }
+    },
+    {
+      "at": "82810B",
+      "count": 11,
+      "m": 8,
+      "x": 8,
+      "role": "Queue zero can reject a pointer while retaining the actor",
+      "notes": {
+        "82810E": "Capacity is 32 addresses.",
+        "828110": "At capacity return with visibility still set.",
+        "828117": "Append the direct-page address at $0960 plus twice the queue count.",
+        "82811C": "Increment only after a successful append."
+      }
+    },
+    {
+      "at": "87FDA7",
+      "count": 5,
+      "m": 8,
+      "x": 8,
+      "role": "Room control requests the boss from the same regular pool",
+      "notes": {
+        "87FDA9": "Read horizontal camera coordinate.",
+        "87FDAF": "Only equality with the target permits an allocation attempt here.",
+        "87FDB1": "The regular search normalizes both widths before looking for a slot."
+      }
+    },
+    {
+      "at": "87FDB5",
+      "count": 6,
+      "m": 8,
+      "x": 16,
+      "role": "Dynamic creation of the producer",
+      "notes": {
+        "87FDB5": "Failure bypasses the body write.",
+        "87FDB7": "Claim the status byte of the free slot.",
+        "87FDBC": "Install ID $52. This explains why the stage data need no direct $52 or $55 record.",
+        "87FDC2": "Release the room event through the slot clear."
+      }
+    },
+    {
+      "at": "80FB61",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Separate bridge for the producer",
+      "notes": {
+        "80FB61": "Actor $52 enters the Storm Eagle state dispatcher."
+      }
+    },
+    {
+      "at": "87D85C",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Storm Eagle primary state table",
+      "notes": {
+        "87D85E": "Primary byte offset four reaches the combat routine."
+      }
+    },
+    {
+      "at": "87D9A1",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "Pick the combat action before handling hits",
+      "notes": {
+        "87D9A5": "The attack selector at +$02 is already a byte offset.",
+        "87D9A7": "Offset six selects the egg action in the fourth word."
+      }
+    },
+    {
+      "at": "87DD31",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Select the egg action subphase",
+      "notes": {
+        "87DD31": "Load the even subphase from +$03.",
+        "87DD33": "Four bank-local words cover setup, climbing, release and recovery."
+      }
+    },
+    {
+      "at": "87DD3E",
+      "count": 17,
+      "m": 8,
+      "x": 8,
+      "role": "Grounded launch prepares a climb",
+      "notes": {
+        "87DD3E": "Choose facing before testing airborne state.",
+        "87DD44": "A nonzero airborne marker skips the climb.",
+        "87DD4B": "Upward speed is one pixel per climb visit.",
+        "87DD59": "Initialize 90 updates. Setup does not consume an update.",
+        "87DD5D": "Set airborne state to $FF.",
+        "87DD61": "Select subphase two."
+      }
+    },
+    {
+      "at": "87DD64",
+      "count": 6,
+      "m": 8,
+      "x": 8,
+      "role": "Enter the release sequence",
+      "notes": {
+        "87DD66": "Set pose six.",
+        "87DD68": "Initialize the sequence timer before the first release visit.",
+        "87DD6E": "The next combat dispatch selects subphase four."
+      }
+    },
+    {
+      "at": "87DD71",
+      "count": 6,
+      "m": 8,
+      "x": 8,
+      "role": "Climb and face the player before decrementing",
+      "notes": {
+        "87DD75": "Move vertically.",
+        "87DD79": "Update facing during the climb.",
+        "87DD7F": "The ninetieth climb update enters release setup directly."
+      }
+    },
+    {
+      "at": "87DD82",
+      "count": 12,
+      "m": 8,
+      "x": 8,
+      "role": "Sequence flags control the single launch opportunity",
+      "notes": {
+        "87DD82": "Advance the timer before checking the flags.",
+        "87DD88": "Zero returns without a request.",
+        "87DD8A": "The positive nonzero marker at advance 78 lasts one tick. It permits one allocation attempt.",
+        "87DD8E": "The negative marker at advance 89 selects recovery.",
+        "87DD94": "Switch to sequence five.",
+        "87DD9A": "Load 20 recovery visits."
+      }
+    },
+    {
+      "at": "87DD9D",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Allocate an egg from the common pool",
+      "notes": {
+        "87DD9D": "Return with byte A, word X and Z set on success."
+      }
+    },
+    {
+      "at": "87DDA1",
+      "count": 22,
+      "m": 8,
+      "x": 16,
+      "role": "Seed facing and integer position for a new egg",
+      "notes": {
+        "87DDA1": "On exhaustion skip all writes. The release sequence keeps advancing.",
+        "87DDA3": "Claim the zero status byte.",
+        "87DDA8": "Write ID $55 into the free regular slot.",
+        "87DDAD": "Keep only the horizontal facing bit for the new actor.",
+        "87DDAF": "Write the inherited flag before its common setup.",
+        "87DDB3": "Shift bit 6 into carry.",
+        "87DDB9": "Select horizontal offset +18 for right or -18 for left.",
+        "87DDC1": "Write integer X and preserve the destination fraction.",
+        "87DDC7": "Subtract six from the boss integer Y.",
+        "87DDCA": "Copy integer Y without installing a slot link.",
+        "87DDCD": "Reset both widths on either allocation outcome."
+      }
+    },
+    {
+      "at": "87DDD0",
+      "count": 6,
+      "m": 8,
+      "x": 8,
+      "role": "Recovery before choosing another action",
+      "notes": {
+        "87DDD4": "Resume facing updates.",
+        "87DDDA": "Defer the decision while the timer is nonzero.",
+        "87DDDC": "Choose again after 20 visits."
+      }
+    },
+    {
+      "at": "80FB75",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Hatchling bridge",
+      "notes": {
+        "80FB75": "ID $56 has its own controller. Its first visit can occur later in the same regular scan."
+      }
+    },
+    {
+      "at": "87E2B9",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Hatchling state selection",
+      "notes": {
+        "87E2BB": "The newly claimed word has phase zero, selecting initialization."
+      }
+    },
+    {
+      "at": "87E2C4",
+      "count": 18,
+      "m": 8,
+      "x": 8,
+      "role": "Verify how child order determines initial direction",
+      "notes": {
+        "87E2CE": "Read the descending subtype supplied by the egg.",
+        "87E2D4": "Multiply it by eight and add four, giving indices 28, 20, 12 and 4 in request order.",
+        "87E2D8": "Each velocity pair uses four bytes.",
+        "87E2DB": "Read the horizontal word using DBR $86.",
+        "87E2E0": "Read the upward word two bytes after it.",
+        "87E2E3": "The first failure can truncate this ordered set of directions."
+      }
+    }
+  ],
+  "fields": [
+    {
+      "base": "Storm Eagle egg, direct page",
+      "offset": "+$00",
+      "size": 1,
+      "meaning": "Active status. Set by the producer and cleared on release.",
+      "refs": [
+        "87DDA3",
+        "80D508",
+        "82839A"
+      ]
+    },
+    {
+      "base": "Storm Eagle egg, direct page",
+      "offset": "+$01",
+      "size": 1,
+      "meaning": "Zero selects setup and any nonzero value selects flight.",
+      "refs": [
+        "87E23A"
+      ]
+    },
+    {
+      "base": "Storm Eagle egg, direct page",
+      "offset": "+$04",
+      "size": 1,
+      "meaning": "Horizontal fractional position in 1/256 pixel units. The producer writes only the integer part.",
+      "refs": [
+        "82820D",
+        "828211",
+        "87DDC1"
+      ]
+    },
+    {
+      "base": "Storm Eagle egg, direct page",
+      "offset": "+$05",
+      "size": 2,
+      "meaning": "Integer X starts 18 pixels in the selected direction from the boss.",
+      "refs": [
+        "87DDC1",
+        "87E298"
+      ]
+    },
+    {
+      "base": "Storm Eagle egg, direct page",
+      "offset": "+$07",
+      "size": 1,
+      "meaning": "Vertical fraction participates in every active integration.",
+      "refs": [
+        "828223",
+        "828227"
+      ]
+    },
+    {
+      "base": "Storm Eagle egg, direct page",
+      "offset": "+$08",
+      "size": 2,
+      "meaning": "Integer Y starts six pixels above the boss.",
+      "refs": [
+        "87DDCA",
+        "87E29D"
+      ]
+    },
+    {
+      "base": "Storm Eagle egg, direct page",
+      "offset": "+$0A",
+      "size": 1,
+      "meaning": "Regular actor selector $55, distinct from selectors in the projectile and small effect directories.",
+      "refs": [
+        "87DDA8",
+        "80D556"
+      ]
+    },
+    {
+      "base": "Storm Eagle egg, direct page",
+      "offset": "+$0E",
+      "size": 1,
+      "meaning": "Visibility. Accepted submission sets $81 before any queue capacity check.",
+      "refs": [
+        "8280DD",
+        "8280D6",
+        "87E2B0"
+      ]
+    },
+    {
+      "base": "Storm Eagle egg, direct page",
+      "offset": "+$11",
+      "size": 1,
+      "meaning": "Saved producer facing at bit 6. The setup path also forces bits 4 and 5.",
+      "refs": [
+        "87DDAF",
+        "87E23E",
+        "87E248"
+      ]
+    },
+    {
+      "base": "Storm Eagle egg, direct page",
+      "offset": "+$12",
+      "size": 1,
+      "meaning": "Queue selector zero.",
+      "refs": [
+        "87E265",
+        "8280E1"
+      ]
+    },
+    {
+      "base": "Storm Eagle egg, direct page",
+      "offset": "+$1A",
+      "size": 2,
+      "meaning": "Signed horizontal velocity, plus or minus 512 subpixels per visit.",
+      "refs": [
+        "87E256",
+        "82820F"
+      ]
+    },
+    {
+      "base": "Storm Eagle egg, direct page",
+      "offset": "+$1C",
+      "size": 2,
+      "meaning": "Signed upward velocity, integrated by subtraction.",
+      "refs": [
+        "87E258",
+        "8281F7",
+        "828225"
+      ]
+    },
+    {
+      "base": "Storm Eagle egg, direct page",
+      "offset": "+$1E",
+      "size": 1,
+      "meaning": "Gravity of 64 subpixels per update squared.",
+      "refs": [
+        "87E263",
+        "8281EC"
+      ]
+    },
+    {
+      "base": "Storm Eagle egg, direct page",
+      "offset": "+$20",
+      "size": 2,
+      "meaning": "Collision and terrain descriptor word. The normal data bank is $86.",
+      "refs": [
+        "87E25D"
+      ]
+    },
+    {
+      "base": "Storm Eagle egg, direct page",
+      "offset": "+$2B",
+      "size": 1,
+      "meaning": "Terrain contact byte. Only bit 2 is tested by the egg.",
+      "refs": [
+        "87E279",
+        "87E27B"
+      ]
+    },
+    {
+      "base": "Storm Eagle egg, direct page",
+      "offset": "+$33",
+      "size": 1,
+      "meaning": "Descending argument for child creation. A failure leaves the current value unused.",
+      "refs": [
+        "87E281",
+        "87E291",
+        "87E2A4"
+      ]
+    },
+    {
+      "base": "Storm Eagle body, direct page",
+      "offset": "+$01",
+      "size": 1,
+      "meaning": "Primary selector four for combat.",
+      "refs": [
+        "87D85C"
+      ]
+    },
+    {
+      "base": "Storm Eagle body, direct page",
+      "offset": "+$02",
+      "size": 1,
+      "meaning": "Attack displacement six selects egg release.",
+      "refs": [
+        "87D9A5"
+      ]
+    },
+    {
+      "base": "Storm Eagle body, direct page",
+      "offset": "+$03",
+      "size": 1,
+      "meaning": "Even subphase offset from zero to six.",
+      "refs": [
+        "87DD31",
+        "87DD61",
+        "87DD6E",
+        "87DD8E"
+      ]
+    },
+    {
+      "base": "Storm Eagle body, direct page",
+      "offset": "+$0F",
+      "size": 1,
+      "meaning": "Release flags sampled after advancement.",
+      "refs": [
+        "87DD86"
+      ]
+    },
+    {
+      "base": "Storm Eagle body, direct page",
+      "offset": "+$11",
+      "size": 1,
+      "meaning": "Facing bit copied to the egg.",
+      "refs": [
+        "87DDAB"
+      ]
+    },
+    {
+      "base": "Storm Eagle body, direct page",
+      "offset": "+$2F",
+      "size": 1,
+      "meaning": "Nonzero skips the 90-visit climb.",
+      "refs": [
+        "87DD42",
+        "87DD5D"
+      ]
+    },
+    {
+      "base": "Storm Eagle body, direct page",
+      "offset": "+$34",
+      "size": 1,
+      "meaning": "Climb or recovery countdown.",
+      "refs": [
+        "87DD59",
+        "87DD7D",
+        "87DD9A",
+        "87DDD8"
+      ]
+    },
+    {
+      "base": "Storm Eagle body, direct page",
+      "offset": "+$38",
+      "size": 1,
+      "meaning": "Current sequence selector.",
+      "refs": [
+        "87DD51",
+        "87DD66",
+        "87DD92"
+      ]
+    },
+    {
+      "base": "Hatchling slot at X, then child direct page",
+      "offset": "+$00",
+      "size": 1,
+      "meaning": "Claimed status.",
+      "refs": [
+        "87E289"
+      ]
+    },
+    {
+      "base": "Hatchling slot at X, then child direct page",
+      "offset": "+$05",
+      "size": 2,
+      "meaning": "Integer X copied from the corrected egg position.",
+      "refs": [
+        "87E29A"
+      ]
+    },
+    {
+      "base": "Hatchling slot at X, then child direct page",
+      "offset": "+$08",
+      "size": 2,
+      "meaning": "Integer Y copied from the corrected egg position.",
+      "refs": [
+        "87E29F"
+      ]
+    },
+    {
+      "base": "Hatchling slot at X, then child direct page",
+      "offset": "+$0A",
+      "size": 1,
+      "meaning": "Regular actor ID $56.",
+      "refs": [
+        "87E28E"
+      ]
+    },
+    {
+      "base": "Hatchling slot at X, then child direct page",
+      "offset": "+$0B",
+      "size": 1,
+      "meaning": "Variant consumed at child setup.",
+      "refs": [
+        "87E293",
+        "87E2CE"
+      ]
+    },
+    {
+      "base": "WRAM mirror",
+      "offset": "$00E8",
+      "size": 1,
+      "meaning": "Queue zero count.",
+      "refs": [
+        "82810B",
+        "82811C"
+      ]
+    },
+    {
+      "base": "WRAM mirror",
+      "offset": "$0960",
+      "size": 64,
+      "meaning": "Up to 32 direct-page words.",
+      "refs": [
+        "828117"
+      ]
+    }
+  ],
+  "pointers": [
+    {
+      "at": "80F99D",
+      "width": 2,
+      "bank": "80",
+      "target": "80FB70",
+      "use": "80D55A",
+      "meaning": "ID $55 selects this word at twice the ID relative to $F8F3, in program bank $80."
+    },
+    {
+      "at": "80FB71",
+      "width": 3,
+      "bank": "87",
+      "target": "87E23A",
+      "use": "80FB70",
+      "meaning": "The three-byte operand reaches the assigned controller and retains the normal data bank."
+    },
+    {
+      "at": "8280EA",
+      "width": 2,
+      "bank": "82",
+      "target": "82810B",
+      "use": "8280E7",
+      "meaning": "Queue offset zero uses a byte length at $00E8 and a 32-word list at $0960."
+    },
+    {
+      "at": "80F997",
+      "width": 2,
+      "bank": "80",
+      "target": "80FB61",
+      "use": "80D55A",
+      "meaning": "The same table selects actor $52 through its own word."
+    },
+    {
+      "at": "80FB62",
+      "width": 3,
+      "bank": "87",
+      "target": "87D85C",
+      "use": "80FB61",
+      "meaning": "Dispatch to the boss that releases the egg."
+    },
+    {
+      "at": "87D865",
+      "width": 2,
+      "bank": "87",
+      "target": "87D9A1",
+      "use": "87D85E",
+      "meaning": "Combat entry in the four-word primary table."
+    },
+    {
+      "at": "87DA28",
+      "width": 2,
+      "bank": "87",
+      "target": "87DD31",
+      "use": "87D9A7",
+      "meaning": "The fourth combat action is the launch sequence."
+    },
+    {
+      "at": "87DD36",
+      "width": 2,
+      "bank": "87",
+      "target": "87DD3E",
+      "use": "87DD33",
+      "meaning": "Setup at offset $00."
+    },
+    {
+      "at": "87DD38",
+      "width": 2,
+      "bank": "87",
+      "target": "87DD71",
+      "use": "87DD33",
+      "meaning": "Climb at offset $02."
+    },
+    {
+      "at": "87DD3A",
+      "width": 2,
+      "bank": "87",
+      "target": "87DD82",
+      "use": "87DD33",
+      "meaning": "Release at offset $04."
+    },
+    {
+      "at": "87DD3C",
+      "width": 2,
+      "bank": "87",
+      "target": "87DDD0",
+      "use": "87DD33",
+      "meaning": "Recovery at offset $06."
+    },
+    {
+      "at": "80F99F",
+      "width": 2,
+      "bank": "80",
+      "target": "80FB75",
+      "use": "80D55A",
+      "meaning": "The hatchling uses the word immediately after the egg word."
+    },
+    {
+      "at": "80FB76",
+      "width": 3,
+      "bank": "87",
+      "target": "87E2B9",
+      "use": "80FB75",
+      "meaning": "Enter the hatchling dispatcher."
+    },
+    {
+      "at": "87E2BE",
+      "width": 2,
+      "bank": "87",
+      "target": "87E2C4",
+      "use": "87E2BB",
+      "meaning": "The first child state consumes the supplied subtype."
+    },
+    {
+      "at": "87E2DC",
+      "width": 2,
+      "bank": "86",
+      "target": "86EE37",
+      "use": "87E2DB",
+      "meaning": "Horizontal word in each velocity pair."
+    },
+    {
+      "at": "87E2E1",
+      "width": 2,
+      "bank": "86",
+      "target": "86EE39",
+      "use": "87E2E0",
+      "meaning": "Signed upward word in the same pair."
+    },
+    {
+      "at": "87E25B",
+      "width": 2,
+      "bank": "86",
+      "target": "86D457",
+      "use": "87E25A",
+      "meaning": "Descriptor installed on the egg. The terrain parameters begin five bytes after the base."
+    },
+    {
+      "at": "80D50D",
+      "width": 2,
+      "bank": "80",
+      "target": "80D546",
+      "use": "80D50C",
+      "meaning": "Per-slot dispatcher."
+    },
+    {
+      "at": "87FDB2",
+      "width": 3,
+      "bank": "82",
+      "target": "828321",
+      "use": "87FDB1",
+      "meaning": "Claim the body slot."
+    },
+    {
+      "at": "87DD3F",
+      "width": 3,
+      "bank": "84",
+      "target": "84AC9B",
+      "use": "87DD3E",
+      "meaning": "Choose initial facing."
+    },
+    {
+      "at": "87DD54",
+      "width": 3,
+      "bank": "84",
+      "target": "848F07",
+      "use": "87DD53",
+      "meaning": "Climbing sequence."
+    },
+    {
+      "at": "87DD69",
+      "width": 3,
+      "bank": "84",
+      "target": "848F07",
+      "use": "87DD68",
+      "meaning": "Release sequence."
+    },
+    {
+      "at": "87DD72",
+      "width": 3,
+      "bank": "84",
+      "target": "848EEA",
+      "use": "87DD71",
+      "meaning": "Climbing sequence advance."
+    },
+    {
+      "at": "87DD76",
+      "width": 3,
+      "bank": "82",
+      "target": "82825D",
+      "use": "87DD75",
+      "meaning": "Vertical movement."
+    },
+    {
+      "at": "87DD7A",
+      "width": 3,
+      "bank": "84",
+      "target": "84AC9B",
+      "use": "87DD79",
+      "meaning": "Facing while climbing."
+    },
+    {
+      "at": "87DD83",
+      "width": 3,
+      "bank": "84",
+      "target": "848EEA",
+      "use": "87DD82",
+      "meaning": "Advance release before the flag test."
+    },
+    {
+      "at": "87DD95",
+      "width": 3,
+      "bank": "84",
+      "target": "848F07",
+      "use": "87DD94",
+      "meaning": "Recovery sequence."
+    },
+    {
+      "at": "87DD9E",
+      "width": 3,
+      "bank": "82",
+      "target": "828321",
+      "use": "87DD9D",
+      "meaning": "Claim an egg slot."
+    },
+    {
+      "at": "87DDD1",
+      "width": 3,
+      "bank": "84",
+      "target": "848EEA",
+      "use": "87DDD0",
+      "meaning": "Advance during recovery."
+    },
+    {
+      "at": "87DDDD",
+      "width": 2,
+      "bank": "87",
+      "target": "87DE1F",
+      "use": "87DDDC",
+      "meaning": "Choose another attack."
+    },
+    {
+      "at": "87E244",
+      "width": 3,
+      "bank": "82",
+      "target": "82827D",
+      "use": "87E243",
+      "meaning": "Common initialization."
+    },
+    {
+      "at": "87E26A",
+      "width": 3,
+      "bank": "84",
+      "target": "848F07",
+      "use": "87E269",
+      "meaning": "Select sequence seven."
+    },
+    {
+      "at": "87E26E",
+      "width": 3,
+      "bank": "82",
+      "target": "8280B4",
+      "use": "87E26D",
+      "meaning": "Submit without moving."
+    },
+    {
+      "at": "87E272",
+      "width": 3,
+      "bank": "82",
+      "target": "8281E8",
+      "use": "87E271",
+      "meaning": "Integrate motion under gravity."
+    },
+    {
+      "at": "87E276",
+      "width": 3,
+      "bank": "84",
+      "target": "8491BE",
+      "use": "87E275",
+      "meaning": "Resolve terrain."
+    },
+    {
+      "at": "87E284",
+      "width": 3,
+      "bank": "82",
+      "target": "828321",
+      "use": "87E283",
+      "meaning": "Claim a hatchling slot."
+    },
+    {
+      "at": "87E2AD",
+      "width": 3,
+      "bank": "82",
+      "target": "8280B4",
+      "use": "87E2AC",
+      "meaning": "Update airborne visibility."
+    },
+    {
+      "at": "87E2B5",
+      "width": 3,
+      "bank": "82",
+      "target": "828398",
+      "use": "87E2B4",
+      "meaning": "Clear the egg slot."
+    }
+  ],
+  "gaps": [
+    "EagleShot uses the same 15-slot range, retained fractions, gravity and descending variant order. Its airborne retirement check compares the hitbox with the camera box. The native controller tests padded origin bounds. For example a centered egg 20 pixels left of the camera passes the native horizontal check even though its five-pixel half-width cannot overlap a camera box beginning at that edge.",
+    "EagleShot.OnThink also requires a live player and a nonexploding Eagle. The local egg controller tests neither parent state nor player life. A separate cleanup path could still intervene.",
+    "The mask check models the allocator with uninterrupted requests. Other actor visits, recycled fractions, actual ground correction and host scheduling were not compared in play. Controller timings count eligible updates, independent of pause or skipped scans."
+  ]
+}

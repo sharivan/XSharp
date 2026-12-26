@@ -1,0 +1,858 @@
+{
+  "id": "x3-actor-3b",
+  "game": "X3",
+  "title": "Crush Crawfish floor gate for the Vile route",
+  "summary": "X3 USA SHA-1 B226F7EC59283B05C1E276E2F433893F45027CAC. Type 3 selector $3B is a one-shot stage patch controller. The sole supplied placement is stage $06, zero-based event 50, subtype zero at (2944,1648). The stage directory word at $3C:CE57 selects $3C:E4BF. The seven-byte record at $3C:E63A matches events/native.json in 06.xlevel, including match zero and flags four. The controller counts eight stage-weapon ownership bits. With two through seven owned and neither $1FD8 bit in mask $30 set, it leaves the floor alone. In every other case it submits patch seven at fixed (3176,1736), writing map word $0097 across columns 198 through 201 of row 108. Either path queues phase four to free the slot on its next dispatch. No child or actor-to-actor link is created. This is the floor gate documented for Vile access, separate from the admission logic on a transporter. An independent parse of all 15 streams matched all 559 type 3 tuples. The package also retains this row as original_object ID 59. Its layouts/variants.json closes the same four cells from $0096 to $0097 under VileUnavailable. Stage six event 53 at $3C:E652 is the separate type 0 ID $1A transporter at (3144,1930). Both actors use byte-identical ownership counters in different locations. The transporter rejects precisely the cases that cause the floor patch here.",
+  "sources": [
+    "EnemyExtractor/RomImage.cs",
+    "docs/levels/native-stage-variants.md",
+    "XSharp.LevelSandbox/Assets/Levels/X3/06.xlevel",
+    "docs/parity/native-code/x3/x3-doppler-route.md",
+    "docs/parity/native-code/x3/x3-service-04be4f.md",
+    "XSharp.Enemies.X3/Roster.cs",
+    "XSharp/Engine/StageProgress.cs",
+    "XSharp/Engine/IO/JsonLevelLoader.cs",
+    "XSharp/Engine/BaseEngine.cs",
+    "XSharp/Engine/Entities/Objects/VileTransporter.cs",
+    "XSharp.Tests/LevelReaderTests.cs",
+    "XSharp.Tests/X3VerticalLiftTests.cs"
+  ],
+  "blocks": [
+    {
+      "at": "80DCC0",
+      "count": 16,
+      "m": 8,
+      "x": 8,
+      "role": "Ordinary type 3 slots occupy fifteen 64-byte records. The active byte controls dispatch.",
+      "notes": {
+        "80DCC2": "Start at $0D18.",
+        "80DCC5": "Make this record the direct page.",
+        "80DCC6": "Force byte A, X and Y before every slot.",
+        "80DCC8": "Test the status byte.",
+        "80DCCA": "Skip inactive slots.",
+        "80DCCC": "Enter the dispatcher in the current program bank.",
+        "80DCD2": "Leave this loop if the mode changes.",
+        "80DCD4": "Use word A and clear carry.",
+        "80DCD7": "Advance by one $40-byte record.",
+        "80DCDA": "The exclusive upper bound is $10D8.",
+        "80DCDD": "Repeat for an unsigned lower address."
+      }
+    },
+    {
+      "at": "80DD10",
+      "count": 12,
+      "m": 8,
+      "x": 8,
+      "role": "The dispatcher preserves both integer coordinates before selecting a word from the program bank.",
+      "notes": {
+        "80DD10": "Use word A for the snapshot.",
+        "80DD14": "Save X at +$22.",
+        "80DD18": "Save Y at +$24.",
+        "80DD1A": "Return to byte A.",
+        "80DD1E": "Clear bit 7 of +$0E.",
+        "80DD20": "Read the selector at +$0A.",
+        "80DD22": "Double $3B to get byte offset $76.",
+        "80DD24": "Read the word at $80:FAA5 and jump in bank $80."
+      }
+    },
+    {
+      "at": "80FC2E",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Type 3 selector $3B bridge in the bank-$80 LoROM mirror.",
+      "notes": {
+        "80FC2E": "The three-byte operand explicitly names bank $01 for the floor controller.",
+        "80FC32": "Return to the scan that called the dispatcher. The indexed jump did not push another return address."
+      }
+    },
+    {
+      "at": "01CD9B",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "The phase byte directly indexes six local words.",
+      "notes": {
+        "01CD9B": "X is byte-sized on entry. It reads the phase, independently of the subtype.",
+        "01CD9D": "Offsets zero, two, six, eight and ten share the gate. Four selects cleanup.",
+        "01CDA0": "The local routine returned with RTS. Return across banks to the bridge."
+      }
+    },
+    {
+      "at": "01CDAD",
+      "count": 12,
+      "m": 8,
+      "x": 8,
+      "role": "The actor makes one admission decision. The available route skips the patch entirely.",
+      "notes": {
+        "01CDAD": "Count stage weapon ownership flags, yielding zero through eight in A.",
+        "01CDB0": "Compare the byte count with two.",
+        "01CDB2": "BMI tests N from the subtraction. For the actual range only zero and one branch to closure.",
+        "01CDB4": "Test the maximum separately.",
+        "01CDB6": "Exactly eight also closes the route.",
+        "01CDB8": "Only counts two through seven consult the live outcome flags.",
+        "01CDBB": "Immediate BIT sets Z from A & $30, leaving A unchanged.",
+        "01CDBD": "When both bits are clear, jump over the patch request. There is no inverse write.",
+        "01CDBF": "The unavailable route writes the floor through a stage-local command.",
+        "01CDC2": "Both outcomes select phase four.",
+        "01CDC4": "Queue cleanup without waiting for contact, camera or timer conditions.",
+        "01CDC6": "Return to the phase dispatcher."
+      }
+    },
+    {
+      "at": "01CDC7",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Phase four releases the actor on a later dispatch.",
+      "notes": {
+        "01CDC7": "Clear the actor's core words via the ordinary release service.",
+        "01CDCB": "Return to the phase dispatcher."
+      }
+    },
+    {
+      "at": "01CDCC",
+      "count": 9,
+      "m": 8,
+      "x": 8,
+      "role": "Count bit 6 in every other byte from $1FCA down to $1FBC.",
+      "notes": {
+        "01CDCC": "Start byte A at zero.",
+        "01CDCE": "Start byte X at fourteen for the last of eight records.",
+        "01CDD0": "Memory BIT loads V from bit 6 of the indexed byte. A is unchanged.",
+        "01CDD3": "BVC skips the increment when ownership is clear. Ammunition and the BIT zero result do not affect the branch.",
+        "01CDD5": "Count the present weapon exactly once.",
+        "01CDD6": "Decrement X twice for the two-byte record stride.",
+        "01CDD8": "BPL follows N from the second decrement. After zero the byte wraps to $FE and the scan ends.",
+        "01CDDA": "Return count zero through eight. The caller compares it explicitly."
+      }
+    },
+    {
+      "at": "01CDDB",
+      "count": 10,
+      "m": 8,
+      "x": 8,
+      "role": "Prepare fixed absolute world coordinates for the stage patch interpreter.",
+      "notes": {
+        "01CDDB": "Widen A only. The actor remains the direct page.",
+        "01CDDD": "Use X = $0C68, or 3176.",
+        "01CDE0": "Write absolute low WRAM $002C. This is independent of the actor's +$2C.",
+        "01CDE3": "Use Y = $06C8, or 1736.",
+        "01CDE6": "Write absolute low WRAM $002E.",
+        "01CDE9": "Clear the hidden high accumulator byte before narrowing.",
+        "01CDEC": "Return to byte A.",
+        "01CDEE": "Select stage-local patch seven.",
+        "01CDF0": "The interpreter saves the caller's direct page, data bank and flags before switching context.",
+        "01CDF4": "Return after the request."
+      }
+    },
+    {
+      "at": "02D928",
+      "count": 6,
+      "m": 8,
+      "x": 8,
+      "role": "The ordinary release helper clears three words and restores byte A.",
+      "notes": {
+        "02D928": "Widen the accumulator for word clears.",
+        "02D92A": "Reset both status and phase.",
+        "02D92C": "Reset the two lower state bytes.",
+        "02D92E": "Reset +$0E and +$0F. The coordinates and ID are untouched.",
+        "02D930": "Restore byte A.",
+        "02D932": "Return to the phase-four routine."
+      }
+    },
+    {
+      "at": "02C411",
+      "count": 32,
+      "m": 8,
+      "x": 8,
+      "role": "Resolve patch seven. The helper converts the stage directory's relative byte offset to a bank-$05 address word.",
+      "notes": {
+        "02C411": "Preserve the caller's status, including both widths.",
+        "02C412": "Use byte registers to form the selector.",
+        "02C414": "Expose the hidden accumulator byte for clearing.",
+        "02C418": "Double selector seven to $0E.",
+        "02C419": "Keep that byte index in Y.",
+        "02C41A": "Preserve the actor direct page.",
+        "02C41B": "Preserve the data bank.",
+        "02C41F": "Install DBR $05 for the ROM table and stream reads.",
+        "02C423": "Install direct page zero for the scratch words.",
+        "02C424": "Set word A and word indexes and clear carry.",
+        "02C426": "Read the current stage from low WRAM.",
+        "02C429": "Discard the neighboring byte.",
+        "02C42C": "Doubling stage six gives $0C and guarantees a clear carry.",
+        "02C42E": "Recover the doubled selector.",
+        "02C42F": "Add $004E from $05:E745. It is a relative byte offset, not an absolute address.",
+        "02C432": "Use offset $005C in X. The next stage offset $005E bounds stage six at eight entries.",
+        "02C433": "Read $EC23 at $05:E795. The interpreter now has the patch address in DBR $05.",
+        "02C436": "Store the stream base in zero-page scratch.",
+        "02C43B": "Start with the foreground destination setting.",
+        "02C441": "Keep the foreground layout argument.",
+        "02C444": "Default the layer displacement to zero.",
+        "02C447": "The first word is $8801. The low byte is the header and $88 is the first command.",
+        "02C449": "The nonzero stream takes the layer-selection branch.",
+        "02C44B": "An empty stream would leave immediately."
+      }
+    },
+    {
+      "at": "02C44E",
+      "count": 51,
+      "m": 16,
+      "x": 16,
+      "role": "Read one horizontal four-cell command. The terminator follows the seven-byte descriptor.",
+      "notes": {
+        "02C44E": "Shift the header's low bit into carry.",
+        "02C44F": "Header $01 preserves the foreground settings and zero layer displacement.",
+        "02C45D": "The other layer would use $7E00 instead.",
+        "02C460": "Record the selected layer displacement.",
+        "02C462": "Begin command decoding one byte after the stream base.",
+        "02C467": "Clear both command bookkeeping words for this run.",
+        "02C46D": "Start with the horizontal value $20.",
+        "02C470": "Select the X coordinate at scratch offset zero.",
+        "02C473": "Read the command at $05:EC24. After the first run, Y equals eight and $05:EC2B supplies the zero terminator.",
+        "02C475": "Discard the following byte and command bit seven. $88 becomes eight.",
+        "02C478": "A zero low-seven-bit value ends the stream.",
+        "02C47A": "Divide by two. The length is four and bit zero is clear.",
+        "02C47B": "Horizontal selection skips the change to coordinate offset two.",
+        "02C486": "Save the run parameter.",
+        "02C488": "Store the count of four cells.",
+        "02C48C": "Retain bits seven and zero independently of the length.",
+        "02C493": "Read the relative X word, zero here.",
+        "02C496": "Add the caller's fixed X to make the first cell center.",
+        "02C49C": "Read the relative Y word, also zero.",
+        "02C49F": "Add the fixed Y for every cell in the run.",
+        "02C4A5": "Read the data offset $007F from $05:EC29.",
+        "02C4A8": "Add the stream base, yielding $ECA2 in bank $05.",
+        "02C4AA": "Keep the source word cursor separate from the next command index.",
+        "02C4AE": "Preserve Y at the next command while computing each map destination.",
+        "02C4B1": "A nonzero layer displacement would choose the other lookup.",
+        "02C4B3": "Resolve the current foreground position to a map byte offset.",
+        "02C4B7": "Continue at the common cell write."
+      }
+    },
+    {
+      "at": "02C4BD",
+      "count": 22,
+      "m": 16,
+      "x": 16,
+      "role": "The WRAM cell write happens before the separate visibility and update checks.",
+      "notes": {
+        "02C4BD": "Recover the next command index.",
+        "02C4BF": "Add zero for the foreground layer.",
+        "02C4C1": "Use the computed byte displacement in X.",
+        "02C4C2": "Read one of four $0097 words at $05:ECA2 through $05:ECA8.",
+        "02C4C4": "Write the word to $7E:2800 plus X. This store precedes the following conditional work.",
+        "02C4C8": "Perform the per-cell update check only after the foreground word is in memory.",
+        "02C4CB": "Advance the source pointer twice for a two-byte word.",
+        "02C4D0": "Offset zero selects X for this run.",
+        "02C4D3": "Read the selected coordinate.",
+        "02C4D6": "Move by sixteen pixels, giving centers 3176, 3192, 3208 and 3224.",
+        "02C4D9": "Store the next center. Y remains 1736.",
+        "02C4DC": "Subtract one cell from the word count.",
+        "02C4DE": "Repeat until all four writes have occurred.",
+        "02C4E0": "Check the conditional update count.",
+        "02C4E3": "Skip the batch call when the count is zero.",
+        "02C4E8": "Read the next command, the terminator in this stream."
+      }
+    },
+    {
+      "at": "02C4EB",
+      "count": 3,
+      "m": 16,
+      "x": 16,
+      "role": "Exit the interpreter through the saved execution context.",
+      "notes": {
+        "02C4EB": "Restore the data bank.",
+        "02C4EC": "Reinstall the actor slot as direct page.",
+        "02C4ED": "Restore the saved status. The selector $3B caller regains byte A and byte indexes."
+      }
+    },
+    {
+      "at": "02C4EE",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "The cross-bank return follows the caller-width restoration.",
+      "notes": {
+        "02C4EE": "Return to $01:CDF4."
+      }
+    },
+    {
+      "at": "04BF1B",
+      "count": 2,
+      "m": 16,
+      "x": 16,
+      "role": "Resolve a foreground destination with word A and indexes.",
+      "notes": {
+        "04BF1B": "Use the current scratch center at $00 and $02.",
+        "04BF1E": "Return the calculated byte offset in A and X."
+      }
+    },
+    {
+      "at": "04BF2F",
+      "count": 38,
+      "m": 16,
+      "x": 16,
+      "role": "Derive an address from a live 32-column scene grid, then add the in-scene displacement.",
+      "notes": {
+        "04BF32": "Set the low word of the foreground scene map pointer to $E800.",
+        "04BF37": "Set its bank to $7E.",
+        "04BF3B": "Take the in-scene pixel row nibble from Y.",
+        "04BF3E": "Double to convert sixteen-pixel rows to 32 bytes.",
+        "04BF43": "Take X within the 256-pixel scene.",
+        "04BF49": "After three right shifts, clear the low bit. The result is twice the cell column.",
+        "04BF4D": "Add the in-scene row offset.",
+        "04BF4F": "For this patch, the four displacements are $018C, $018E, $0190 and $0192.",
+        "04BF54": "Obtain the low five bits of the scene column, twelve here.",
+        "04BF5B": "Extract the five scene row bits, six here.",
+        "04BF62": "Add scene X after converting the row to a 32-entry pitch.",
+        "04BF65": "Read the live scene entry at $7E:E8CC for all four positions.",
+        "04BF67": "Keep only the byte scene identifier.",
+        "04BF6B": "Shift the scene byte to the high byte.",
+        "04BF6C": "Double to a $0200-byte scene stride in word arithmetic.",
+        "04BF6E": "Add the local displacement. The caller adds the foreground base during the long indexed store.",
+        "04BF70": "Copy the byte offset to X while retaining A.",
+        "04BF71": "Return to the foreground lookup wrapper."
+      }
+    },
+    {
+      "at": "01EBBC",
+      "count": 20,
+      "m": 8,
+      "x": 8,
+      "role": "Independent type 0 transporter initializer. The admission branch corroborates the route condition without sharing an actor.",
+      "notes": {
+        "01EBBC": "Advance the transporter's own phase.",
+        "01EBC3": "Install its bounds pointer.",
+        "01EBC5": "Restore byte A before reading the event ID.",
+        "01EBC9": "Only ID $1A uses this admission test.",
+        "01EBCB": "Other transporters branch elsewhere.",
+        "01EBD0": "Stage nine is the return route.",
+        "01EBD2": "That route bypasses the weapon and flag checks.",
+        "01EBD4": "Call the separate weapon counter at $01:F0E6.",
+        "01EBD9": "Reject counts below two.",
+        "01EBDD": "Reject eight.",
+        "01EBDF": "Read the same outcome flags.",
+        "01EBE2": "Check the same two bits.",
+        "01EBE4": "Admit only when both are clear.",
+        "01EBE6": "Release the transporter when access is unavailable. No floor command occurs in this branch."
+      }
+    },
+    {
+      "at": "01F0E6",
+      "count": 9,
+      "m": 8,
+      "x": 8,
+      "role": "Transporter weapon count, separate from the identical local count in selector $3B.",
+      "notes": {
+        "01F0E8": "Start at the eighth ownership byte.",
+        "01F0EA": "Read bit 6 through V.",
+        "01F0ED": "Skip unowned weapons.",
+        "01F0EF": "Increment the count for an acquired weapon.",
+        "01F0F2": "Repeat while the byte index stays nonnegative.",
+        "01F0F4": "Return to the transporter test."
+      }
+    },
+    {
+      "at": "80F522",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Separate type 0 transporter bridge used by the stage-six route.",
+      "notes": {
+        "80F522": "Long-call the transporter. The stage's type 0 ID $1A is a distinct placement at (3144,1930).",
+        "80F526": "Return through the type 0 dispatcher."
+      }
+    },
+    {
+      "at": "01ECEC",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Transporter entry on initial state zero.",
+      "notes": {
+        "01ECEC": "Read the transporter's own phase in byte X.",
+        "01ECEE": "Later states branch past admission.",
+        "01ECF0": "State zero enters the independent transporter initializer."
+      }
+    }
+  ],
+  "fields": [
+    {
+      "base": "Type 3 actor direct page",
+      "offset": "+$00",
+      "size": 1,
+      "meaning": "Nonzero status admits this actor to the ordinary scan. Cleanup clears it with the phase.",
+      "refs": [
+        "80DCC8",
+        "02D92A"
+      ]
+    },
+    {
+      "base": "Type 3 actor direct page",
+      "offset": "+$01",
+      "size": 1,
+      "meaning": "Even phase offset into the six-word table in bank $01. The single decision writes four. The next admitted visit clears the record header.",
+      "refs": [
+        "01CD9B",
+        "01CDC4",
+        "02D92A"
+      ]
+    },
+    {
+      "base": "Type 3 actor direct page",
+      "offset": "+$02",
+      "size": 2,
+      "meaning": "State and substate word. No local timer or child state is installed. Cleanup clears both bytes.",
+      "refs": [
+        "02D92C"
+      ]
+    },
+    {
+      "base": "Type 3 actor direct page",
+      "offset": "+$05",
+      "size": 2,
+      "meaning": "Integer event X, 2944 in the supplied placement. The dispatcher snapshots it, but the patch uses a fixed X.",
+      "refs": [
+        "80DD12",
+        "80DD14",
+        "01CDE0"
+      ]
+    },
+    {
+      "base": "Type 3 actor direct page",
+      "offset": "+$08",
+      "size": 2,
+      "meaning": "Integer event Y, 1648 in the supplied placement. The patch uses a fixed Y instead of the snapshot.",
+      "refs": [
+        "80DD16",
+        "80DD18",
+        "01CDE6"
+      ]
+    },
+    {
+      "base": "Type 3 actor direct page",
+      "offset": "+$0A",
+      "size": 1,
+      "meaning": "Event ID $3B selects the bridge. The adjacent subtype byte is zero in stage six and is never read by this decision.",
+      "refs": [
+        "80DD20",
+        "80DD22",
+        "80DD24"
+      ]
+    },
+    {
+      "base": "Type 3 actor direct page",
+      "offset": "+$0E",
+      "size": 2,
+      "meaning": "Dispatch clears the low byte's high bit. Release clears both bytes.",
+      "refs": [
+        "80DD1E",
+        "02D92E"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$1FBC + 2*i",
+      "size": 2,
+      "meaning": "Eight weapon records for i from zero through seven. Only the low byte's bit 6 contributes to the count. X traverses the records in reverse.",
+      "refs": [
+        "01CDCE",
+        "01CDD0",
+        "01CDD3",
+        "01CDD5",
+        "01CDD8",
+        "01F0EA"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$1FD8",
+      "size": 1,
+      "meaning": "Outcome flags, with mask $10 for Vile destruction and $20 for completion. Either set bit is sufficient for closure when the weapon count is two through seven.",
+      "refs": [
+        "01CDB8",
+        "01CDBB",
+        "01CDBD",
+        "01EBDF",
+        "01EBE2"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$1FAE",
+      "size": 1,
+      "meaning": "Current stage. The patch lookup masks off the adjacent byte and multiplies by two before fetching the stage offset.",
+      "refs": [
+        "02C426",
+        "02C429",
+        "02C42C",
+        "02C42F"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$002C",
+      "size": 2,
+      "meaning": "Fixed horizontal world anchor $0C68, 232 pixels to the right of the event position.",
+      "refs": [
+        "01CDE0",
+        "02C496"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$002E",
+      "size": 2,
+      "meaning": "Fixed vertical world anchor $06C8, 88 pixels below the event position.",
+      "refs": [
+        "01CDE6",
+        "02C49F"
+      ]
+    },
+    {
+      "base": "Patch scratch with direct page zero",
+      "offset": "+$00",
+      "size": 2,
+      "meaning": "Current cell center X, advanced in 16-pixel steps.",
+      "refs": [
+        "02C498",
+        "02C4D3",
+        "02C4D9"
+      ]
+    },
+    {
+      "base": "Patch scratch with direct page zero",
+      "offset": "+$02",
+      "size": 2,
+      "meaning": "Current cell center Y. Horizontal commands leave this word unchanged.",
+      "refs": [
+        "02C4A1",
+        "02C470",
+        "02C4D0"
+      ]
+    },
+    {
+      "base": "Patch scratch with direct page zero",
+      "offset": "+$0A",
+      "size": 2,
+      "meaning": "Cells left in this command. The low seven command bits shifted right give the length, four in this case.",
+      "refs": [
+        "02C475",
+        "02C47A",
+        "02C488",
+        "02C4DC"
+      ]
+    },
+    {
+      "base": "Patch scratch with direct page zero",
+      "offset": "+$20",
+      "size": 2,
+      "meaning": "Stream address $EC23 in DBR $05. Indirect reads are relative to this base.",
+      "refs": [
+        "02C436",
+        "02C447",
+        "02C473",
+        "02C4A8"
+      ]
+    },
+    {
+      "base": "Patch scratch with direct page zero",
+      "offset": "+$24",
+      "size": 2,
+      "meaning": "Data cursor. Relative offset $007F plus $EC23 points at $ECA2. Advance by two bytes for each source word.",
+      "refs": [
+        "02C4AA",
+        "02C4C2",
+        "02C4CB",
+        "02C4CD"
+      ]
+    },
+    {
+      "base": "Patch scratch with direct page zero",
+      "offset": "+$28",
+      "size": 2,
+      "meaning": "Foreground displacement zero. The alternate layer uses $7E00.",
+      "refs": [
+        "02C460",
+        "02C4AF",
+        "02C4BF"
+      ]
+    },
+    {
+      "base": "Stage patch bank $05",
+      "offset": "$E745",
+      "size": 2,
+      "meaning": "Stage six list offset $004E relative to $E739. The next stage's $005E leaves eight address words, so selector seven is the last entry.",
+      "refs": [
+        "02C42F",
+        "02C433"
+      ]
+    },
+    {
+      "base": "Stage patch bank $05",
+      "offset": "$EC23",
+      "size": 1,
+      "meaning": "Stream header $01 takes the foreground branch.",
+      "refs": [
+        "02C447",
+        "02C44E",
+        "02C44F"
+      ]
+    },
+    {
+      "base": "Stage patch bank $05",
+      "offset": "$EC24",
+      "size": 7,
+      "meaning": "One record with control byte $88, two zero word displacements and a word source offset of $007F. A zero byte at $EC2B ends the stream.",
+      "refs": [
+        "02C473",
+        "02C493",
+        "02C49C",
+        "02C4A5",
+        "02C478"
+      ]
+    },
+    {
+      "base": "Stage patch bank $05",
+      "offset": "$ECA2",
+      "size": 8,
+      "meaning": "Four little-endian map entries with value $0097. The four source words span $ECA2 through $ECA9.",
+      "refs": [
+        "02C4C2",
+        "02C4C4"
+      ]
+    },
+    {
+      "base": "WRAM foreground map",
+      "offset": "$7E2800 + X",
+      "size": 2,
+      "meaning": "The patch writes each map word before performing the conditional update check.",
+      "refs": [
+        "02C4C4",
+        "02C4C8"
+      ]
+    },
+    {
+      "base": "Foreground scene lookup",
+      "offset": "$7EE800 + 32*row + column",
+      "size": 1,
+      "meaning": "Scene index from a 32-column WRAM grid. This patch uses column twelve and row six. The runtime index need not equal the package's expanded scene number.",
+      "refs": [
+        "04BF32",
+        "04BF37",
+        "04BF62",
+        "04BF65",
+        "04BF67"
+      ]
+    },
+    {
+      "base": "Foreground scene lookup",
+      "offset": "+$06",
+      "size": 2,
+      "meaning": "Scratch byte displacement within a scene. The high nibble of the low Y byte selects a 32-byte row. Each X cell adds two bytes.",
+      "refs": [
+        "04BF3B",
+        "04BF49",
+        "04BF4D",
+        "04BF4F",
+        "04BF6E"
+      ]
+    }
+  ],
+  "pointers": [
+    {
+      "at": "80FAA5",
+      "target": "80FC2E",
+      "use": "80DD24",
+      "meaning": "Directory word at $80:FA2F + 2 * $3B selects the same-bank bridge.",
+      "width": 2,
+      "bank": "80"
+    },
+    {
+      "at": "01CDA1",
+      "target": "01CDAD",
+      "use": "01CD9D",
+      "meaning": "Phase offset $00 enters the one-shot decision.",
+      "width": 2,
+      "bank": "01"
+    },
+    {
+      "at": "01CDA3",
+      "target": "01CDAD",
+      "use": "01CD9D",
+      "meaning": "Phase offset $02 aliases the same decision. This entry is not written by the decision itself.",
+      "width": 2,
+      "bank": "01"
+    },
+    {
+      "at": "01CDA5",
+      "target": "01CDC7",
+      "use": "01CD9D",
+      "meaning": "Phase offset $04 selects cleanup.",
+      "width": 2,
+      "bank": "01"
+    },
+    {
+      "at": "01CDA7",
+      "target": "01CDAD",
+      "use": "01CD9D",
+      "meaning": "Phase offset $06 aliases the same decision. This entry is not written by the decision itself.",
+      "width": 2,
+      "bank": "01"
+    },
+    {
+      "at": "01CDA9",
+      "target": "01CDAD",
+      "use": "01CD9D",
+      "meaning": "Phase offset $08 aliases the same decision. This entry is not written by the decision itself.",
+      "width": 2,
+      "bank": "01"
+    },
+    {
+      "at": "01CDAB",
+      "target": "01CDAD",
+      "use": "01CD9D",
+      "meaning": "Phase offset $0A aliases the same decision. This entry is not written by the decision itself.",
+      "width": 2,
+      "bank": "01"
+    },
+    {
+      "at": "05E795",
+      "target": "05EC23",
+      "use": "02C433",
+      "meaning": "Last patch pointer for stage six, read at $E739 + $004E + 2 * 7 with DBR $05.",
+      "width": 2,
+      "bank": "05"
+    },
+    {
+      "at": "80DCCD",
+      "target": "80DD10",
+      "use": "80DCCC",
+      "meaning": "Ordinary occupied-slot dispatch.",
+      "width": 2,
+      "bank": "80"
+    },
+    {
+      "at": "80FC2F",
+      "target": "01CD9B",
+      "use": "80FC2E",
+      "meaning": "Long operand in the selector $3B bridge. The destination bank is explicitly $01.",
+      "width": 3
+    },
+    {
+      "at": "01CDAE",
+      "target": "01CDCC",
+      "use": "01CDAD",
+      "meaning": "Count weapon ownership bits.",
+      "width": 2,
+      "bank": "01"
+    },
+    {
+      "at": "01CDC0",
+      "target": "01CDDB",
+      "use": "01CDBF",
+      "meaning": "Set fixed world coordinates and select patch seven.",
+      "width": 2,
+      "bank": "01"
+    },
+    {
+      "at": "01CDC8",
+      "target": "02D928",
+      "use": "01CDC7",
+      "meaning": "Ordinary release on phase four.",
+      "width": 3
+    },
+    {
+      "at": "01CDF1",
+      "target": "02C411",
+      "use": "01CDF0",
+      "meaning": "Stage patch interpreter using byte A and absolute anchor words.",
+      "width": 3
+    },
+    {
+      "at": "02C44C",
+      "target": "02C4EB",
+      "use": "02C44B",
+      "meaning": "Empty stream exit restores caller context.",
+      "width": 2,
+      "bank": "02"
+    },
+    {
+      "at": "02C4B4",
+      "target": "04BF1B",
+      "use": "02C4B3",
+      "meaning": "Foreground position to scene-relative map offset.",
+      "width": 3
+    },
+    {
+      "at": "04BF1C",
+      "target": "04BF2F",
+      "use": "04BF1B",
+      "meaning": "Compute the destination byte displacement.",
+      "width": 2,
+      "bank": "04"
+    },
+    {
+      "at": "02C4C9",
+      "target": "02C4EF",
+      "use": "02C4C8",
+      "meaning": "Post-store cell visibility check.",
+      "width": 2,
+      "bank": "02"
+    },
+    {
+      "at": "02C4E6",
+      "target": "02C55A",
+      "use": "02C4E5",
+      "meaning": "Conditional batch service after the last cell.",
+      "width": 2,
+      "bank": "02"
+    },
+    {
+      "at": "02C4E9",
+      "target": "02C467",
+      "use": "02C4E8",
+      "meaning": "Advance to the next command or terminator.",
+      "width": 2,
+      "bank": "02"
+    },
+    {
+      "at": "01EBD5",
+      "target": "01F0E6",
+      "use": "01EBD4",
+      "meaning": "The type 0 transporter uses a separate ownership counter.",
+      "width": 2,
+      "bank": "01"
+    },
+    {
+      "at": "01EBE7",
+      "target": "02D928",
+      "use": "01EBE6",
+      "meaning": "Rejected transporter jumps to actor cleanup.",
+      "width": 3
+    },
+    {
+      "at": "80F523",
+      "target": "01ECEC",
+      "use": "80F522",
+      "meaning": "Separate transporter bridge operand. The $3B controller does not call this one.",
+      "width": 3
+    },
+    {
+      "at": "01ECF1",
+      "target": "01EBBC",
+      "use": "01ECF0",
+      "meaning": "Transporter phase zero jumps to its own initializer.",
+      "width": 2,
+      "bank": "01"
+    }
+  ],
+  "gaps": [
+    "The admission expression was checked over 256 ownership masks and 256 outcome bytes using the decoded branch conditions. Of 65,536 combinations, 49,792 request closure and 15,744 skip the write. These are truth-table counts, not probabilities or evidence that each combination occurs during play.",
+    "JsonLevelLoader selects VileUnavailable using the inverse of VileStageAccessible. StageProgress allows an explicit stage variant override and counts a campaign defeat or native exit weapon once per stage in automatic mode. The ROM decision reads only the eight ownership bits and the two outcome bits on actor dispatch. A changed story state between loading and dispatch could distinguish these paths.",
+    "JsonLevelLoader.ApplyForegroundVariants compares the underlying map by reference with the resolved From map ($0096 here) before applying each $0097. The native foreground store has no previous-word test. An edited source cell can therefore be preserved by that C# path while this ROM controller overwrites it. An open route skips the write and cannot undo an earlier closure by itself. The comparison is static and has not been exercised in a running level.",
+    "The X3 VileFloor class registration in BaseEngine belongs to stage nine ID $39. It should not be used to identify this stage-six $3B event. Neither the X3 enemy roster nor that object switch supplies a dedicated $3B actor. The package variant is the corroborated floor change.",
+    "The local controller does not test the camera, stage number, player position or subtype before the decision. The event scheduler controls when it is reached. No entry into the other phase aliases, live scene number, display timing, host scheduling equivalence or encounter completion has been established by this static review."
+  ]
+}

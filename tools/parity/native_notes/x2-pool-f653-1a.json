@@ -1,0 +1,1625 @@
+{
+  "game": "X2",
+  "id": "x2-pool-f653-1a",
+  "title": "Type 1 ID $1A movement under the stage 01 magnetic field",
+  "summary": "Static X2 USA code, SHA-1 637079014421563283CDED6AEAA0604597B2E33C. No direct type 1 ID $1A appears in the thirteen supplied stage streams. Type 1 ID $1B can allocate it from the same pool. Stage 01 records 12, 19 and 43 use region zero, records 101 and 122 use one, 74 and 135 use two, and 113 uses three. Region zero holds positive direction. Regions one through three cycle through neutral, positive, neutral and negative phases. The child changes target sign before stepping the current velocity by eight, integrates signed upward speed, then tests one inclusive edge selected by the current speed sign. The negative constructor writes a word via Y at $29:D1EB, leaving child +$0C uninitialized by that constructor. The positive constructor uses X. This difference matters on reversal.",
+  "sources": [
+    "EnemyExtractor/RomImage.cs",
+    "docs/levels/x2-event-review.md",
+    "docs/parity/native-code/x2/x2-actor-pararoid-s38.md",
+    "docs/parity/native-code/x2/x2-service-00d834.md",
+    "docs/parity/native-code/x2/x2-service-08c690.md",
+    "docs/parity/native-code/x2/x2-service-00d98d.md",
+    "MegaEDXCore/Research/mmx2-usa-runtime.json"
+  ],
+  "blocks": [
+    {
+      "at": "80D008",
+      "count": 19,
+      "m": 8,
+      "x": 8,
+      "role": "Normal traversal of forty type 1 records.",
+      "notes": {
+        "80D00A": "First direct page is $1818.",
+        "80D00E": "Force byte registers before testing status.",
+        "80D012": "Empty records skip the call.",
+        "80D016": "Clear only bit seven of the admission byte.",
+        "80D018": "Fetch this pool ID.",
+        "80D01A": "Double the byte to form a word offset.",
+        "80D01C": "Call the word selected in program bank $80.",
+        "80D022": "Add the $20 stride with carry clear.",
+        "80D028": "Continue below $1D18."
+      }
+    },
+    {
+      "at": "80D02D",
+      "count": 14,
+      "m": 8,
+      "x": 8,
+      "role": "Restricted traversal of the same pool.",
+      "notes": {
+        "80D02F": "Start at the same base.",
+        "80D033": "Force byte registers.",
+        "80D037": "Empty records skip both paths.",
+        "80D039": "Positive records go to the marker check.",
+        "80D03D": "Negative records clear the admission bit.",
+        "80D043": "Invoke the same ID through the same word table.",
+        "80D046": "Skip the held display path."
+      }
+    },
+    {
+      "at": "80D048",
+      "count": 10,
+      "m": 8,
+      "x": 8,
+      "role": "Restricted display and stride.",
+      "notes": {
+        "80D04A": "Positive records with clear marker bit seven skip display.",
+        "80D04C": "Retest the narrow camera gate without invoking this controller.",
+        "80D053": "Advance D by $20.",
+        "80D059": "Stop at the same exclusive limit."
+      }
+    },
+    {
+      "at": "80F759",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Long call with a local return to the pool traversal.",
+      "notes": {
+        "80F759": "The 24-bit target includes bank $04 and receives D at the current record.",
+        "80F75D": "After RTL, unwind the bank-local caller with RTS."
+      }
+    },
+    {
+      "at": "04D850",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Dispatch on an unscaled state byte.",
+      "notes": {
+        "04D850": "The caller supplied byte X. State zero initializes and two moves.",
+        "04D852": "Two bank-local words immediately follow the jump."
+      }
+    },
+    {
+      "at": "04D859",
+      "count": 40,
+      "m": 8,
+      "x": 8,
+      "role": "Choose a target speed and install a script without moving.",
+      "notes": {
+        "04D85B": "Advance the shared random generator once.",
+        "04D85F": "Widen A while keeping byte X.",
+        "04D863": "Discard bit seven of the parameter and the adjacent byte.",
+        "04D866": "Double the low seven bits for a word table.",
+        "04D86B": "Retain six random bits.",
+        "04D86F": "Add the speed base from the normal data bank.",
+        "04D872": "Start with this positive target.",
+        "04D874": "Default to zero current speed.",
+        "04D87B": "Bit seven set keeps this convention.",
+        "04D87F": "Otherwise double the target.",
+        "04D880": "Negate the word with the following increment.",
+        "04D884": "Install the negative target.",
+        "04D886": "The negative case starts with current speed already at target.",
+        "04D88E": "Copy a runtime resource byte.",
+        "04D894": "Copy its attribute companion.",
+        "04D898": "Select group $3B.",
+        "04D89E": "Script selector is the low seven bits plus one.",
+        "04D89F": "Install the script now.",
+        "04D8A5": "Use queue offset four.",
+        "04D8A9": "Enter the active state.",
+        "04D8AB": "Clear both subordinate state bytes.",
+        "04D8AF": "Do not move or enqueue in this routine on initialization."
+      }
+    },
+    {
+      "at": "04D8B0",
+      "count": 6,
+      "m": 8,
+      "x": 8,
+      "role": "Apply direction, step speed, integrate Y and check the selected edge.",
+      "notes": {
+        "04D8B0": "Normalize the sign of the target using the shared control byte.",
+        "04D8B4": "Change current speed by exactly eight toward or past that target.",
+        "04D8B8": "Subtract the signed upward velocity from the fractional Y position.",
+        "04D8BC": "Choose the stopping boundary using the updated velocity sign.",
+        "04D8C0": "Carry set means the integer coordinate crossed the boundary.",
+        "04D8C2": "Otherwise attempt display. This active path makes no script countdown call."
+      }
+    },
+    {
+      "at": "04D8C6",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Crossing an edge retires the slot.",
+      "notes": {
+        "04D8C6": "Tail-call the standard status, state and marker clear."
+      }
+    },
+    {
+      "at": "04D8CA",
+      "count": 8,
+      "m": 8,
+      "x": 8,
+      "role": "Subtract eight when the word difference has bit 15 clear.",
+      "notes": {
+        "04D8CA": "Preserve the caller widths and flags.",
+        "04D8CF": "Compare current minus target as a word.",
+        "04D8D1": "BMI tests N alone. No overflow correction is present.",
+        "04D8D4": "Equality also subtracts eight.",
+        "04D8D7": "Both branches share a word store."
+      }
+    },
+    {
+      "at": "04D8D9",
+      "count": 4,
+      "m": 16,
+      "x": 8,
+      "role": "Add eight for a negative comparison result.",
+      "notes": {
+        "04D8D9": "Start the addition with carry clear.",
+        "04D8DA": "No clamp to the target is performed.",
+        "04D8DD": "Save the adjusted word.",
+        "04D8DF": "Restore the caller status."
+      }
+    },
+    {
+      "at": "04D8E0",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Return with the active caller widths.",
+      "notes": {
+        "04D8E0": "Resume the Y integration."
+      }
+    },
+    {
+      "at": "04D8E1",
+      "count": 10,
+      "m": 8,
+      "x": 8,
+      "role": "Choose the sign of the target velocity.",
+      "notes": {
+        "04D8E1": "Save the incoming status.",
+        "04D8E4": "Consult the current producer direction on every active visit.",
+        "04D8E7": "Zero preserves the current target.",
+        "04D8EB": "Widen A without changing the result of CMP.",
+        "04D8ED": "Other nonzero values use the opposite sign test.",
+        "04D8F1": "For one, preserve a nonnegative target.",
+        "04D8F3": "Otherwise negate it."
+      }
+    },
+    {
+      "at": "04D8F5",
+      "count": 6,
+      "m": 16,
+      "x": 8,
+      "role": "Normalize other nonzero control values toward a negative target.",
+      "notes": {
+        "04D8F7": "Preserve a negative target.",
+        "04D8F9": "Complement and increment the word to negate it.",
+        "04D8FD": "Change the target only. The current velocity remains continuous.",
+        "04D8FF": "Restore saved flags. The control-zero shortcut reaches this same PLP with byte A."
+      }
+    },
+    {
+      "at": "04D900",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Return to the adjustment call.",
+      "notes": {
+        "04D900": "The saved status restores byte widths."
+      }
+    },
+    {
+      "at": "04D901",
+      "count": 9,
+      "m": 8,
+      "x": 8,
+      "role": "Test the upper edge when current speed is nonnegative.",
+      "notes": {
+        "04D904": "Inspect the sign of current speed, including the step just applied.",
+        "04D906": "Negative speed uses the other boundary.",
+        "04D90A": "Compare integer Y with +$0C.",
+        "04D90E": "Strictly smaller is outside.",
+        "04D910": "Equality is accepted."
+      }
+    },
+    {
+      "at": "04D912",
+      "count": 6,
+      "m": 16,
+      "x": 8,
+      "role": "Test the lower edge when current speed is negative.",
+      "notes": {
+        "04D914": "Compare integer Y with +$1A.",
+        "04D918": "Equality is still in range.",
+        "04D91A": "Carry after excluding equality means Y is too large.",
+        "04D91C": "Restore status before explicitly clearing carry."
+      }
+    },
+    {
+      "at": "04D91D",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Report inside.",
+      "notes": {
+        "04D91D": "Clear carry with REP without changing widths."
+      }
+    },
+    {
+      "at": "04D920",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Restore status on either exit branch.",
+      "notes": {
+        "04D920": "Pop the status before setting the result."
+      }
+    },
+    {
+      "at": "04D921",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Report outside.",
+      "notes": {
+        "04D921": "Set carry explicitly with SEP."
+      }
+    },
+    {
+      "at": "00DA02",
+      "count": 13,
+      "m": 8,
+      "x": 8,
+      "role": "Subtract the velocity from fractional Y with sign extension.",
+      "notes": {
+        "00DA02": "Save caller flags.",
+        "00DA05": "Load the fraction and low integer byte.",
+        "00DA08": "Subtract the 16-bit speed.",
+        "00DA0A": "Save the low word.",
+        "00DA10": "The high speed byte selects the extension.",
+        "00DA14": "Subtract zero and the incoming borrow for a nonnegative speed.",
+        "00DA16": "Update the high integer byte.",
+        "00DA18": "Restore saved flags."
+      }
+    },
+    {
+      "at": "00DA19",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Return from the nonnegative path.",
+      "notes": {
+        "00DA19": "Resume the boundary test."
+      }
+    },
+    {
+      "at": "00DA1A",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "Extend a negative speed into the high position byte.",
+      "notes": {
+        "00DA1C": "Subtract $FF with the borrow from the low word.",
+        "00DA1E": "Finish the 24-bit update.",
+        "00DA20": "Restore the caller status."
+      }
+    },
+    {
+      "at": "00DA21",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Return from the negative path.",
+      "notes": {
+        "00DA21": "Resume the boundary test."
+      }
+    },
+    {
+      "at": "00DB5C",
+      "count": 6,
+      "m": 8,
+      "x": 8,
+      "role": "Clear only the standard status and flags.",
+      "notes": {
+        "00DB5E": "Clear the status and state word.",
+        "00DB60": "Clear both subordinate state bytes.",
+        "00DB62": "Clear the admission and script flags. Position and boundary words survive in the freed record."
+      }
+    },
+    {
+      "at": "80F75E",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Parent bridge under the same pool scheduler.",
+      "notes": {
+        "80F75E": "Enter the separate producer at $29:CFDD.",
+        "80F762": "Return locally to the type 1 pass."
+      }
+    },
+    {
+      "at": "29CFDD",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Dispatch the placed producer.",
+      "notes": {
+        "29CFDD": "Read its own primary state.",
+        "29CFDF": "Use the two bank $29 words at $CFE2."
+      }
+    },
+    {
+      "at": "29CFE6",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "Reject an already occupied producer context.",
+      "notes": {
+        "29CFE6": "Query records matching this ID.",
+        "29CFEC": "Continue setup only for a zero Y count.",
+        "29CFEE": "Release the duplicate through the linked-record path."
+      }
+    },
+    {
+      "at": "29CFF2",
+      "count": 22,
+      "m": 8,
+      "x": 8,
+      "role": "Read a nine-byte region row using the producer parameter.",
+      "notes": {
+        "29CFF7": "Start a ten-visit word clock.",
+        "29CFF9": "Clear auxiliary slot storage.",
+        "29D001": "First generation countdown begins at one.",
+        "29D005": "Publish the producer parameter.",
+        "29D00C": "Three shifts and an addition form nine times that byte.",
+        "29D00F": "Read the row mode from the normal data bank.",
+        "29D012": "Store the even phase offset.",
+        "29D014": "Substate starts at zero.",
+        "29D018": "Enter the active mode."
+      }
+    },
+    {
+      "at": "29D01B",
+      "count": 6,
+      "m": 8,
+      "x": 8,
+      "role": "Check region admission before applying a field.",
+      "notes": {
+        "29D01B": "Evaluate the producer region.",
+        "29D01E": "Carry clear permits the active phase.",
+        "29D020": "Otherwise return the shared direction to neutral.",
+        "29D023": "Release tracked auxiliary records.",
+        "29D026": "Restore the associated state.",
+        "29D029": "Retire the source."
+      }
+    },
+    {
+      "at": "29D02D",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Choose the field schedule by row.",
+      "notes": {
+        "29D02D": "Load the mode set at initialization.",
+        "29D02F": "Three words select the steady or rotating phases."
+      }
+    },
+    {
+      "at": "29D038",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Steady positive-direction dispatch.",
+      "notes": {
+        "29D038": "Read the substate.",
+        "29D03A": "Call a local word. The setup step precedes the recurring constructor.",
+        "29D03D": "Return to the bridge."
+      }
+    },
+    {
+      "at": "29D042",
+      "count": 5,
+      "m": 8,
+      "x": 8,
+      "role": "Prepare the steady positive phase.",
+      "notes": {
+        "29D042": "Request auxiliary selector $1C.",
+        "29D044": "Run the auxiliary setup helper.",
+        "29D049": "Advance to recurring production."
+      }
+    },
+    {
+      "at": "29D04C",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Steady negative-direction dispatch.",
+      "notes": {
+        "29D04C": "Read the substate.",
+        "29D04E": "Resolve the other two-entry table.",
+        "29D051": "Return to the producer bridge."
+      }
+    },
+    {
+      "at": "29D056",
+      "count": 5,
+      "m": 8,
+      "x": 8,
+      "role": "Prepare the steady negative phase.",
+      "notes": {
+        "29D056": "Request auxiliary selector $1D.",
+        "29D058": "Call the same auxiliary helper.",
+        "29D05D": "Advance to substate two."
+      }
+    },
+    {
+      "at": "29D060",
+      "count": 8,
+      "m": 8,
+      "x": 8,
+      "role": "Cycling rows decrement a word counter before choosing a producer.",
+      "notes": {
+        "29D064": "Count one eligible visit.",
+        "29D068": "Zero moves to a transition without invoking the old producer.",
+        "29D06A": "Select by raw substate offsets 0,2,4,6.",
+        "29D06C": "The first and third table entries alias the neutral routine."
+      }
+    },
+    {
+      "at": "29D070",
+      "count": 15,
+      "m": 8,
+      "x": 8,
+      "role": "Advance the cycling phase on expiration.",
+      "notes": {
+        "29D070": "Release auxiliary records.",
+        "29D073": "Restore the associated state.",
+        "29D076": "Force byte registers.",
+        "29D07A": "Increment twice to the next word offset.",
+        "29D07E": "Wrap offsets at eight.",
+        "29D082": "Store the new phase.",
+        "29D086": "Positive phase needs selector $1C.",
+        "29D08A": "Negative phase needs selector $1D.",
+        "29D08C": "Neutral phases skip auxiliary creation."
+      }
+    },
+    {
+      "at": "29D08E",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Positive transition.",
+      "notes": {
+        "29D08E": "Load auxiliary selector $1C.",
+        "29D090": "Join the shared request."
+      }
+    },
+    {
+      "at": "29D092",
+      "count": 8,
+      "m": 8,
+      "x": 8,
+      "role": "Negative or common transition and clock reload.",
+      "notes": {
+        "29D092": "Load auxiliary selector $1D.",
+        "29D094": "Request the new auxiliary records.",
+        "29D097": "Read the new phase as a word offset.",
+        "29D09B": "Fetch a duration from the data-bank table.",
+        "29D09E": "Reload the producer word countdown."
+      }
+    },
+    {
+      "at": "29D0AB",
+      "count": 8,
+      "m": 8,
+      "x": 8,
+      "role": "Positive phase sets direction and clocks the next attempt.",
+      "notes": {
+        "29D0AD": "Publish one for nonnegative target velocity.",
+        "29D0B2": "Supply gravity $20.",
+        "29D0B5": "Apply the in-region gravity selection.",
+        "29D0B8": "Decrement the producer byte countdown.",
+        "29D0BA": "Only zero permits an allocation attempt."
+      }
+    },
+    {
+      "at": "29D0BD",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "Check the positive phase population gate.",
+      "notes": {
+        "29D0BF": "Compare the temporary ID $1A population byte length with $40.",
+        "29D0C2": "Carry clear permits a random countdown reload.",
+        "29D0C4": "A failed gate returns with a zero timer."
+      }
+    },
+    {
+      "at": "29D0C5",
+      "count": 18,
+      "m": 8,
+      "x": 8,
+      "role": "Positive phase chooses a pool and child parameter.",
+      "notes": {
+        "29D0C5": "Step random state for the interval.",
+        "29D0CC": "Reload one through 32 before any allocation.",
+        "29D0CE": "Use a second draw for the branch.",
+        "29D0D4": "Zero selects an alternate projectile ID.",
+        "29D0D6": "For rolls one, two and three map to zero, one and one.",
+        "29D0DD": "Save the low parameter.",
+        "29D0E1": "Allocate from the forty type 1 slots.",
+        "29D0E5": "Exhaustion spends this attempt.",
+        "29D0E9": "Store the small-object ID $1A.",
+        "29D0EC": "Join common initialization for this phase."
+      }
+    },
+    {
+      "at": "29D0EE",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Alternate positive-phase pool request.",
+      "notes": {
+        "29D0EE": "Request a projectile slot. The allocator leaves word indices."
+      }
+    },
+    {
+      "at": "29D0F2",
+      "count": 4,
+      "m": 8,
+      "x": 16,
+      "role": "Select the other class only for a successful projectile request.",
+      "notes": {
+        "29D0F2": "Return on failure.",
+        "29D0F6": "Store projectile ID $0A, separate from the type 1 directory.",
+        "29D0F9": "Use low parameter zero."
+      }
+    },
+    {
+      "at": "29D0FB",
+      "count": 37,
+      "m": 8,
+      "x": 16,
+      "role": "Set high parameter bit and start at the lower edge.",
+      "notes": {
+        "29D0FB": "Activate the free slot.",
+        "29D0FE": "Clear its state and both following bytes.",
+        "29D109": "Mark the positive-speed initialization convention.",
+        "29D10B": "Store the child parameter.",
+        "29D116": "Calculate nine times the source parameter.",
+        "29D118": "Restrict the table offset to a byte.",
+        "29D11C": "Repeat random generation for every rejected X.",
+        "29D128": "Form the even offset from minus 256 through plus 254.",
+        "29D132": "Add it to player X.",
+        "29D138": "Below the left bound retries.",
+        "29D13D": "At or above the right bound retries.",
+        "29D13F": "Store accepted integer X.",
+        "29D145": "Begin at the lower Y boundary.",
+        "29D148": "Store that same value in child +$1A.",
+        "29D14E": "Store the upper boundary at child +$0C using X.",
+        "29D151": "Successful construction reaches RTS with word A and indices. Earlier failed allocation paths retain byte A."
+      }
+    },
+    {
+      "at": "29D152",
+      "count": 8,
+      "m": 8,
+      "x": 8,
+      "role": "Negative phase shares the countdown but changes the control values.",
+      "notes": {
+        "29D154": "Publish two for a nonpositive target.",
+        "29D159": "Supply gravity $80.",
+        "29D15C": "Apply the in-region gravity selection.",
+        "29D15F": "Decrement the same producer byte.",
+        "29D161": "On zero test the population."
+      }
+    },
+    {
+      "at": "29D164",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Check population in the negative phase.",
+      "notes": {
+        "29D164": "Test the temporary ID $1A count.",
+        "29D167": "Carry clear allows another attempt."
+      }
+    },
+    {
+      "at": "29D16A",
+      "count": 18,
+      "m": 8,
+      "x": 8,
+      "role": "Negative phase chooses between the same two pools.",
+      "notes": {
+        "29D16A": "Step the random generator.",
+        "29D171": "Reload one through 32 before attempting creation.",
+        "29D173": "Select the pool and parameter from another draw.",
+        "29D179": "Zero chooses the projectile path.",
+        "29D17E": "Preserve zero or one after decrement.",
+        "29D182": "Save the low selector.",
+        "29D186": "Search the type 1 pool.",
+        "29D18A": "Return on failure without rolling back the timer.",
+        "29D18E": "Set child ID $1A.",
+        "29D191": "Join the negative constructor."
+      }
+    },
+    {
+      "at": "29D193",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Alternate negative phase allocation.",
+      "notes": {
+        "29D193": "Request a projectile instead. Success and failure leave word indices."
+      }
+    },
+    {
+      "at": "29D197",
+      "count": 4,
+      "m": 8,
+      "x": 16,
+      "role": "Set the alternate projectile ID.",
+      "notes": {
+        "29D197": "Return on exhaustion.",
+        "29D19B": "Write ID $0A for this other pool.",
+        "29D19E": "Its low selector is zero."
+      }
+    },
+    {
+      "at": "29D1A0",
+      "count": 36,
+      "m": 8,
+      "x": 16,
+      "role": "Negative constructor starts at the upper edge and uses a distinct indexed store.",
+      "notes": {
+        "29D1A0": "Activate the selected slot.",
+        "29D1A3": "Clear its state and both following bytes.",
+        "29D1AE": "Keep parameter bit seven clear.",
+        "29D1B9": "Form nine times the source parameter.",
+        "29D1BE": "Y is the masked table offset. X is the child slot.",
+        "29D1BF": "Redraw until the candidate lies inside the row interval.",
+        "29D1CB": "Calculate an even displacement from minus 256 to plus 254.",
+        "29D1D5": "Add player X.",
+        "29D1DB": "Reject below the lower X bound.",
+        "29D1E0": "Reject at or above the upper X bound.",
+        "29D1E2": "Store integer X in the allocated slot.",
+        "29D1E8": "Start at the upper Y boundary.",
+        "29D1EB": "The ROM uses STA $000C,Y here. This writes low scratch indexed by the row offset, leaving the child upper boundary untouched.",
+        "29D1F1": "Store the lower Y boundary using X.",
+        "29D1F4": "On success return with word A and indices. Allocation failure arrives with byte A."
+      }
+    },
+    {
+      "at": "29D1F5",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "Neutral phase preserves existing child target signs.",
+      "notes": {
+        "29D1F5": "Zero the shared direction.",
+        "29D1FA": "Supply ordinary gravity $40.",
+        "29D1FD": "Tail-call the region test."
+      }
+    },
+    {
+      "at": "29D298",
+      "count": 20,
+      "m": 8,
+      "x": 8,
+      "role": "Apply the supplied gravity only inside the horizontal interval.",
+      "notes": {
+        "29D298": "Normalize byte widths.",
+        "29D2A3": "Compute the nine-byte row offset.",
+        "29D2AB": "Compare player X to the inclusive lower edge.",
+        "29D2AE": "Outside to the left uses the default.",
+        "29D2B3": "The right edge is exclusive.",
+        "29D2BA": "Write the caller-supplied gravity.",
+        "29D2BD": "Join the common return."
+      }
+    },
+    {
+      "at": "29D2BF",
+      "count": 5,
+      "m": 16,
+      "x": 8,
+      "role": "Restore normal gravity outside the region.",
+      "notes": {
+        "29D2C3": "Use $40.",
+        "29D2C6": "Both paths return with byte A."
+      }
+    },
+    {
+      "at": "29D2C9",
+      "count": 8,
+      "m": 8,
+      "x": 8,
+      "role": "Temporarily change producer ID for the population query.",
+      "notes": {
+        "29D2CD": "Query as $1A.",
+        "29D2CF": "Run the common count service.",
+        "29D2D5": "Restore ID $1B before testing the count.",
+        "29D2D7": "Compare byte length Y with $40, equivalent to 32 other matching slots."
+      }
+    },
+    {
+      "at": "29D25A",
+      "count": 29,
+      "m": 8,
+      "x": 8,
+      "role": "Admit the producer over a wider interval than the gravity write.",
+      "notes": {
+        "29D25A": "Save entry flags.",
+        "29D26A": "Form nine times the producer parameter.",
+        "29D273": "Test player X plus 192 against left bound.",
+        "29D279": "A lower value is outside.",
+        "29D27B": "Carry from the passed comparison makes the next candidate player X minus 192.",
+        "29D281": "A value at or beyond the right bound is outside.",
+        "29D289": "Player Y must reach the upper bound.",
+        "29D28E": "The lower bound is exclusive here.",
+        "29D292": "Restore status."
+      }
+    },
+    {
+      "at": "29D293",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Allow the current producer visit.",
+      "notes": {
+        "29D293": "Return carry clear."
+      }
+    },
+    {
+      "at": "29D295",
+      "count": 1,
+      "m": 16,
+      "x": 16,
+      "role": "Restore status on rejection.",
+      "notes": {
+        "29D295": "All rejected paths enter with word registers."
+      }
+    },
+    {
+      "at": "29D296",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Reject this producer.",
+      "notes": {
+        "29D296": "Return carry set."
+      }
+    },
+    {
+      "at": "08DEB4",
+      "count": 26,
+      "m": 8,
+      "x": 8,
+      "role": "Count other occupied matching slots in units of two bytes.",
+      "notes": {
+        "08DEB4": "Widen A and indices.",
+        "08DEB6": "Start the byte length at zero.",
+        "08DEB9": "First type 1 record.",
+        "08DEBF": "Ignore slots with a zero leading word.",
+        "08DEC6": "Match IDs against the current direct page.",
+        "08DECD": "Append the candidate address at scratch offset Y.",
+        "08DED1": "Publish the caller base for comparison.",
+        "08DED7": "The caller itself does not advance the length.",
+        "08DED9": "Two increments account for one other matching record.",
+        "08DEDD": "Advance by $20 bytes.",
+        "08DEE4": "Stop before $1D18.",
+        "08DEE6": "Return Y in bytes and restore byte widths."
+      }
+    }
+  ],
+  "fields": [
+    {
+      "base": "Controller direct page",
+      "offset": "+$00",
+      "size": 1,
+      "meaning": "Status. Both producer paths activate with one. Positive records are held in the restricted traversal.",
+      "refs": [
+        "80D010",
+        "80D035",
+        "80D039",
+        "29D0FB",
+        "29D1A0",
+        "00DB5E"
+      ]
+    },
+    {
+      "base": "Controller direct page",
+      "offset": "+$01",
+      "size": 1,
+      "meaning": "Byte offset $00 for setup and $02 for motion. No other state word is defined by this table.",
+      "refs": [
+        "04D850",
+        "04D852",
+        "04D8A9",
+        "00DB5E"
+      ]
+    },
+    {
+      "base": "Controller direct page",
+      "offset": "+$02",
+      "size": 2,
+      "meaning": "The setup routine clears these two bytes independently. The active routine has no subdispatch.",
+      "refs": [
+        "04D8AB",
+        "04D8AD"
+      ]
+    },
+    {
+      "base": "Controller direct page",
+      "offset": "+$05",
+      "size": 2,
+      "meaning": "Integer X generated by the source. This controller moves only vertically.",
+      "refs": [
+        "29D13F",
+        "29D1E2",
+        "04D8B8"
+      ]
+    },
+    {
+      "base": "Controller direct page",
+      "offset": "+$07",
+      "size": 3,
+      "meaning": "Fraction followed by little-endian integer Y. The movement helper subtracts a signed 8.8 velocity with borrow propagation. The bounds tests read integer Y alone.",
+      "refs": [
+        "00DA05",
+        "00DA0A",
+        "00DA16",
+        "00DA1E",
+        "04D908",
+        "04D912"
+      ]
+    },
+    {
+      "base": "Controller direct page",
+      "offset": "+$0A",
+      "size": 1,
+      "meaning": "Type 1 ID $1A selects slot $80:F687. Projectile class $0A on the alternate branch uses another directory.",
+      "refs": [
+        "80D018",
+        "80D01C",
+        "80D043",
+        "29D0E9",
+        "29D18E"
+      ]
+    },
+    {
+      "base": "Controller direct page",
+      "offset": "+$0B",
+      "size": 1,
+      "meaning": "Low seven bits select a word and script. Bit seven selects initial motion. The two traced branches generate $80, $81, $00 or $01 for this pool.",
+      "refs": [
+        "04D861",
+        "04D863",
+        "04D876",
+        "04D878",
+        "04D89A",
+        "29D10B",
+        "29D1AE"
+      ]
+    },
+    {
+      "base": "Controller direct page",
+      "offset": "+$0C",
+      "size": 2,
+      "meaning": "Upper Y boundary compared when velocity is nonnegative. The second constructor has a different index register at the corresponding store.",
+      "refs": [
+        "04D90A",
+        "04D90E",
+        "29D14E",
+        "29D1EB"
+      ]
+    },
+    {
+      "base": "Controller direct page",
+      "offset": "+$0E",
+      "size": 1,
+      "meaning": "Bit seven indicates prior admission for the held display path. Normal dispatch first clears this bit.",
+      "refs": [
+        "80D016",
+        "80D03D",
+        "80D048",
+        "00DB62"
+      ]
+    },
+    {
+      "base": "Controller direct page",
+      "offset": "+$11",
+      "size": 1,
+      "meaning": "Attribute byte fetched from absolute long $7F833A.",
+      "refs": [
+        "04D890",
+        "04D894"
+      ]
+    },
+    {
+      "base": "Controller direct page",
+      "offset": "+$12",
+      "size": 1,
+      "meaning": "Display queue selector four. The producer also reuses its own +$12 for a different purpose.",
+      "refs": [
+        "04D8A3",
+        "04D8A5"
+      ]
+    },
+    {
+      "base": "Controller direct page",
+      "offset": "+$16",
+      "size": 1,
+      "meaning": "Group $3B used when loading script one or two.",
+      "refs": [
+        "04D898",
+        "04D89F"
+      ]
+    },
+    {
+      "base": "Controller direct page",
+      "offset": "+$18",
+      "size": 1,
+      "meaning": "Resource byte fetched from absolute long $7F823A.",
+      "refs": [
+        "04D88A",
+        "04D88E"
+      ]
+    },
+    {
+      "base": "Controller direct page",
+      "offset": "+$1A",
+      "size": 2,
+      "meaning": "Lower Y boundary. Both traced constructors use the X-indexed child slot. Treating this word as horizontal velocity would alter the result.",
+      "refs": [
+        "04D914",
+        "04D918",
+        "04D91A",
+        "29D148",
+        "29D1F1"
+      ]
+    },
+    {
+      "base": "Controller direct page",
+      "offset": "+$1C",
+      "size": 2,
+      "meaning": "Signed upward velocity, adjusted by eight subpixels per active call. Equality with the target subtracts eight and can produce a two-value oscillation.",
+      "refs": [
+        "04D874",
+        "04D886",
+        "04D8CD",
+        "04D8DD",
+        "04D904",
+        "00DA08"
+      ]
+    },
+    {
+      "base": "Controller direct page",
+      "offset": "+$1E",
+      "size": 2,
+      "meaning": "Target upward speed. Nonnegative initialization uses table plus noise. Negative initialization doubles and negates. Later sign changes do not rescale magnitude.",
+      "refs": [
+        "04D872",
+        "04D884",
+        "04D8CF",
+        "04D8EF",
+        "04D8F5",
+        "04D8FD"
+      ]
+    },
+    {
+      "base": "Data bank $06",
+      "offset": "$E9D5",
+      "size": 4,
+      "meaning": "Two verified words, $0100 and $0200, for the two observed low parameters. The child has no two-entry range check of its own.",
+      "refs": [
+        "04D863",
+        "04D866",
+        "04D86F"
+      ]
+    },
+    {
+      "base": "Absolute low WRAM",
+      "offset": "$09D6",
+      "size": 2,
+      "meaning": "Shared random state. Setup masks the updated low byte to 0..63 and adds it to the speed base.",
+      "refs": [
+        "04D85B",
+        "04D868",
+        "04D86B",
+        "04D86F"
+      ]
+    },
+    {
+      "base": "Absolute low WRAM",
+      "offset": "$1F53",
+      "size": 1,
+      "meaning": "Shared direction control. Zero preserves the sign, one selects nonnegative, and all other nonzero bytes select nonpositive.",
+      "refs": [
+        "04D8E4",
+        "04D8E7",
+        "04D8E9",
+        "04D8ED",
+        "29D0AD",
+        "29D154"
+      ]
+    },
+    {
+      "base": "Type 1 ID $1B producer direct page",
+      "offset": "+$0B",
+      "size": 1,
+      "meaning": "Region parameter times nine selects one row. Observed placement parameters are zero through three.",
+      "refs": [
+        "29D003",
+        "29D00C",
+        "29D00F",
+        "29D116",
+        "29D1B9"
+      ]
+    },
+    {
+      "base": "Type 1 ID $1B producer direct page",
+      "offset": "+$11",
+      "size": 1,
+      "meaning": "Emission timer. Initial one, then random intervals 1..32 on reaching the generation path. Failure of the free-slot search does not reset it again.",
+      "refs": [
+        "29D001",
+        "29D0B8",
+        "29D0CC",
+        "29D15F",
+        "29D171"
+      ]
+    },
+    {
+      "base": "Type 1 ID $1B producer direct page",
+      "offset": "+$12",
+      "size": 1,
+      "meaning": "Temporary low selector. Rolls one, two and three produce zero, one and one. Roll zero enters the projectile allocator.",
+      "refs": [
+        "29D0D4",
+        "29D0DD",
+        "29D107",
+        "29D179",
+        "29D182",
+        "29D1AC"
+      ]
+    },
+    {
+      "base": "Type 1 ID $1B producer direct page",
+      "offset": "+$1A",
+      "size": 2,
+      "meaning": "Cycling transition timer. Starts at ten. When decrement reaches zero the transition replaces the normal phase visit.",
+      "refs": [
+        "29CFF7",
+        "29D064",
+        "29D068",
+        "29D09E"
+      ]
+    },
+    {
+      "base": "Absolute low WRAM",
+      "offset": "$09F6",
+      "size": 1,
+      "meaning": "The producer also writes player gravity. Inside the row X interval it uses $20, $40 or $80. Outside it writes $40. The child movement helper reads its own signed speed instead.",
+      "refs": [
+        "29D0B2",
+        "29D159",
+        "29D1FA",
+        "29D2BA",
+        "29D2C3"
+      ]
+    },
+    {
+      "base": "Bank $06",
+      "offset": "$E9D9",
+      "size": 36,
+      "meaning": "Four nine-byte rows contain an even mode byte and four little-endian words for inclusive left X, exclusive right X, upper Y and lower Y.",
+      "refs": [
+        "29D00F",
+        "29D135",
+        "29D13A",
+        "29D142",
+        "29D14B",
+        "29D1E5",
+        "29D1EE"
+      ]
+    },
+    {
+      "base": "Absolute low WRAM",
+      "offset": "$000C,Y",
+      "size": 2,
+      "meaning": "Negative path writes through the region index Y, at $000C plus nine times the producer parameter. X remains the allocated slot address.",
+      "refs": [
+        "29D1BE",
+        "29D1E8",
+        "29D1EB",
+        "29D1F1"
+      ]
+    },
+    {
+      "base": "Data bank $06",
+      "offset": "$E9FD",
+      "size": 8,
+      "meaning": "Four words 600, 300, 600 and 300. The transition visit itself does not call the phase writer.",
+      "refs": [
+        "29D097",
+        "29D09B",
+        "29D09E"
+      ]
+    },
+    {
+      "base": "Absolute low WRAM",
+      "offset": "$0000",
+      "size": 2,
+      "meaning": "The population service emits slot words into scratch with byte-length Y. The temporary-ID query includes the producer in the scan, but excludes it from the length. Comparing with $40 therefore gates at 32 other matches.",
+      "refs": [
+        "08DECD",
+        "08DED7",
+        "08DED9",
+        "08DEDA",
+        "29D2D7"
+      ]
+    }
+  ],
+  "pointers": [
+    {
+      "at": "80F687",
+      "width": 2,
+      "bank": "80",
+      "target": "80F759",
+      "use": "80D01C",
+      "meaning": "Bank $80 word table $F653 plus $34 from twice ID $1A selects the bridge."
+    },
+    {
+      "at": "80F687",
+      "width": 2,
+      "bank": "80",
+      "target": "80F759",
+      "use": "80D043",
+      "meaning": "Bank $80 word table $F653 plus $34 from twice ID $1A selects the bridge."
+    },
+    {
+      "at": "80F75A",
+      "width": 3,
+      "bank": "04",
+      "target": "04D850",
+      "use": "80F759",
+      "meaning": "Three operand bytes supply the complete controller address, low byte through program bank."
+    },
+    {
+      "at": "04D855",
+      "width": 2,
+      "bank": "04",
+      "target": "04D859",
+      "use": "04D852",
+      "meaning": "Even offset $00 selects initial velocity setup."
+    },
+    {
+      "at": "04D857",
+      "width": 2,
+      "bank": "04",
+      "target": "04D8B0",
+      "use": "04D852",
+      "meaning": "Even offset $02 selects vertical movement."
+    },
+    {
+      "at": "80F689",
+      "width": 2,
+      "bank": "80",
+      "target": "80F75E",
+      "use": "80D01C",
+      "meaning": "The adjacent type 1 ID $1B word selects the parent, a different bank and controller."
+    },
+    {
+      "at": "29CFE2",
+      "width": 2,
+      "bank": "29",
+      "target": "29CFE6",
+      "use": "29CFDF",
+      "meaning": "Even offset $00 selects producer initialization."
+    },
+    {
+      "at": "29CFE4",
+      "width": 2,
+      "bank": "29",
+      "target": "29D01B",
+      "use": "29CFDF",
+      "meaning": "Even offset $02 selects producer active processing."
+    },
+    {
+      "at": "29D032",
+      "width": 2,
+      "bank": "29",
+      "target": "29D038",
+      "use": "29D02F",
+      "meaning": "Even offset $00 selects fixed positive direction."
+    },
+    {
+      "at": "29D034",
+      "width": 2,
+      "bank": "29",
+      "target": "29D04C",
+      "use": "29D02F",
+      "meaning": "Even offset $02 selects fixed negative direction."
+    },
+    {
+      "at": "29D036",
+      "width": 2,
+      "bank": "29",
+      "target": "29D060",
+      "use": "29D02F",
+      "meaning": "Even offset $04 selects cycling directions."
+    },
+    {
+      "at": "29D03E",
+      "width": 2,
+      "bank": "29",
+      "target": "29D042",
+      "use": "29D03A",
+      "meaning": "Even offset $00 selects initial auxiliary setup."
+    },
+    {
+      "at": "29D040",
+      "width": 2,
+      "bank": "29",
+      "target": "29D0AB",
+      "use": "29D03A",
+      "meaning": "Even offset $02 selects positive direction producer."
+    },
+    {
+      "at": "29D052",
+      "width": 2,
+      "bank": "29",
+      "target": "29D056",
+      "use": "29D04E",
+      "meaning": "Even offset $00 selects initial auxiliary setup."
+    },
+    {
+      "at": "29D054",
+      "width": 2,
+      "bank": "29",
+      "target": "29D152",
+      "use": "29D04E",
+      "meaning": "Even offset $02 selects negative direction producer."
+    },
+    {
+      "at": "29D0A3",
+      "width": 2,
+      "bank": "29",
+      "target": "29D1F5",
+      "use": "29D06C",
+      "meaning": "Even offset $00 selects neutral gravity."
+    },
+    {
+      "at": "29D0A5",
+      "width": 2,
+      "bank": "29",
+      "target": "29D0AB",
+      "use": "29D06C",
+      "meaning": "Even offset $02 selects positive direction."
+    },
+    {
+      "at": "29D0A7",
+      "width": 2,
+      "bank": "29",
+      "target": "29D1F5",
+      "use": "29D06C",
+      "meaning": "Even offset $04 selects neutral gravity again."
+    },
+    {
+      "at": "29D0A9",
+      "width": 2,
+      "bank": "29",
+      "target": "29D152",
+      "use": "29D06C",
+      "meaning": "Even offset $06 selects negative direction."
+    },
+    {
+      "at": "80D04D",
+      "width": 3,
+      "bank": "00",
+      "target": "00D859",
+      "use": "80D04C",
+      "meaning": "Retest the narrow camera gate without invoking this controller."
+    },
+    {
+      "at": "04D85C",
+      "width": 3,
+      "bank": "08",
+      "target": "08CB42",
+      "use": "04D85B",
+      "meaning": "Advance the shared random generator once."
+    },
+    {
+      "at": "04D8A0",
+      "width": 3,
+      "bank": "08",
+      "target": "08C690",
+      "use": "04D89F",
+      "meaning": "Install the script now."
+    },
+    {
+      "at": "04D8B1",
+      "width": 3,
+      "bank": "04",
+      "target": "04D8E1",
+      "use": "04D8B0",
+      "meaning": "Normalize the sign of the target using the shared control byte."
+    },
+    {
+      "at": "04D8B5",
+      "width": 3,
+      "bank": "04",
+      "target": "04D8CA",
+      "use": "04D8B4",
+      "meaning": "Change current speed by exactly eight toward or past that target."
+    },
+    {
+      "at": "04D8B9",
+      "width": 3,
+      "bank": "00",
+      "target": "00DA02",
+      "use": "04D8B8",
+      "meaning": "Subtract the signed upward velocity from the fractional Y position."
+    },
+    {
+      "at": "04D8BD",
+      "width": 3,
+      "bank": "04",
+      "target": "04D901",
+      "use": "04D8BC",
+      "meaning": "Choose the stopping boundary using the updated velocity sign."
+    },
+    {
+      "at": "04D8C3",
+      "width": 3,
+      "bank": "00",
+      "target": "00D859",
+      "use": "04D8C2",
+      "meaning": "Otherwise attempt display. This active path makes no script countdown call."
+    },
+    {
+      "at": "04D8C7",
+      "width": 3,
+      "bank": "00",
+      "target": "00DB5C",
+      "use": "04D8C6",
+      "meaning": "Tail-call the standard status, state and marker clear."
+    },
+    {
+      "at": "80F75F",
+      "width": 3,
+      "bank": "29",
+      "target": "29CFDD",
+      "use": "80F75E",
+      "meaning": "Enter the separate producer at $29:CFDD."
+    },
+    {
+      "at": "29CFE7",
+      "width": 3,
+      "bank": "08",
+      "target": "08DEB4",
+      "use": "29CFE6",
+      "meaning": "Query records matching this ID."
+    },
+    {
+      "at": "29CFEF",
+      "width": 3,
+      "bank": "00",
+      "target": "00DB4B",
+      "use": "29CFEE",
+      "meaning": "Release the duplicate through the linked-record path."
+    },
+    {
+      "at": "29D01C",
+      "width": 2,
+      "bank": "29",
+      "target": "29D25A",
+      "use": "29D01B",
+      "meaning": "Evaluate the producer region."
+    },
+    {
+      "at": "29D024",
+      "width": 2,
+      "bank": "29",
+      "target": "29D2F1",
+      "use": "29D023",
+      "meaning": "Release tracked auxiliary records."
+    },
+    {
+      "at": "29D027",
+      "width": 2,
+      "bank": "29",
+      "target": "29D2DA",
+      "use": "29D026",
+      "meaning": "Restore the associated state."
+    },
+    {
+      "at": "29D02A",
+      "width": 3,
+      "bank": "00",
+      "target": "00DB4B",
+      "use": "29D029",
+      "meaning": "Retire the source."
+    },
+    {
+      "at": "29D045",
+      "width": 2,
+      "bank": "29",
+      "target": "29D200",
+      "use": "29D044",
+      "meaning": "Run the auxiliary setup helper."
+    },
+    {
+      "at": "29D059",
+      "width": 2,
+      "bank": "29",
+      "target": "29D200",
+      "use": "29D058",
+      "meaning": "Call the same auxiliary helper."
+    },
+    {
+      "at": "29D071",
+      "width": 2,
+      "bank": "29",
+      "target": "29D2F1",
+      "use": "29D070",
+      "meaning": "Release auxiliary records."
+    },
+    {
+      "at": "29D074",
+      "width": 2,
+      "bank": "29",
+      "target": "29D2DA",
+      "use": "29D073",
+      "meaning": "Restore the associated state."
+    },
+    {
+      "at": "29D095",
+      "width": 2,
+      "bank": "29",
+      "target": "29D200",
+      "use": "29D094",
+      "meaning": "Request the new auxiliary records."
+    },
+    {
+      "at": "29D0B6",
+      "width": 2,
+      "bank": "29",
+      "target": "29D298",
+      "use": "29D0B5",
+      "meaning": "Apply the in-region gravity selection."
+    },
+    {
+      "at": "29D0C0",
+      "width": 2,
+      "bank": "29",
+      "target": "29D2C9",
+      "use": "29D0BF",
+      "meaning": "Compare the temporary ID $1A population byte length with $40."
+    },
+    {
+      "at": "29D0C6",
+      "width": 3,
+      "bank": "08",
+      "target": "08CB42",
+      "use": "29D0C5",
+      "meaning": "Step random state for the interval."
+    },
+    {
+      "at": "29D0CF",
+      "width": 3,
+      "bank": "08",
+      "target": "08CB42",
+      "use": "29D0CE",
+      "meaning": "Use a second draw for the branch."
+    },
+    {
+      "at": "29D0E2",
+      "width": 3,
+      "bank": "00",
+      "target": "00DA97",
+      "use": "29D0E1",
+      "meaning": "Allocate from the forty type 1 slots."
+    },
+    {
+      "at": "29D0EF",
+      "width": 3,
+      "bank": "00",
+      "target": "00DB1C",
+      "use": "29D0EE",
+      "meaning": "Request a projectile slot. The allocator leaves word indices."
+    },
+    {
+      "at": "29D11D",
+      "width": 3,
+      "bank": "08",
+      "target": "08CB42",
+      "use": "29D11C",
+      "meaning": "Repeat random generation for every rejected X."
+    },
+    {
+      "at": "29D15D",
+      "width": 2,
+      "bank": "29",
+      "target": "29D298",
+      "use": "29D15C",
+      "meaning": "Apply the in-region gravity selection."
+    },
+    {
+      "at": "29D165",
+      "width": 2,
+      "bank": "29",
+      "target": "29D2C9",
+      "use": "29D164",
+      "meaning": "Test the temporary ID $1A count."
+    },
+    {
+      "at": "29D16B",
+      "width": 3,
+      "bank": "08",
+      "target": "08CB42",
+      "use": "29D16A",
+      "meaning": "Step the random generator."
+    },
+    {
+      "at": "29D174",
+      "width": 3,
+      "bank": "08",
+      "target": "08CB42",
+      "use": "29D173",
+      "meaning": "Select the pool and parameter from another draw."
+    },
+    {
+      "at": "29D187",
+      "width": 3,
+      "bank": "00",
+      "target": "00DA97",
+      "use": "29D186",
+      "meaning": "Search the type 1 pool."
+    },
+    {
+      "at": "29D194",
+      "width": 3,
+      "bank": "00",
+      "target": "00DB1C",
+      "use": "29D193",
+      "meaning": "Request a projectile instead. Success and failure leave word indices."
+    },
+    {
+      "at": "29D1C0",
+      "width": 3,
+      "bank": "08",
+      "target": "08CB42",
+      "use": "29D1BF",
+      "meaning": "Redraw until the candidate lies inside the row interval."
+    },
+    {
+      "at": "29D1FE",
+      "width": 2,
+      "bank": "29",
+      "target": "29D298",
+      "use": "29D1FD",
+      "meaning": "Tail-call the region test."
+    },
+    {
+      "at": "29D2D0",
+      "width": 3,
+      "bank": "08",
+      "target": "08DEB4",
+      "use": "29D2CF",
+      "meaning": "Run the common count service."
+    }
+  ],
+  "gaps": [
+    "Timing depends on slot order, eligibility and other writers of shared direction. The ordinary traversal can initialize a newly allocated later slot in the same pass. The field update that a child observes depends on whether it runs before or after that writer. No live execution, gameplay parity or specific visual identity is claimed.",
+    "The observed mode bytes are zero and four. The fixed negative table entry at offset two is valid code but the four reviewed region rows do not select it directly. The producer can also allocate a separate projectile. The transition at $29:D097 is listed for byte indices as on the auxiliary success path. The auxiliary helper can return with word indices on allocation failure, so +$04 may participate in that load on failure. Its own controller and the auxiliary requests are outside this review.",
+    "The negative constructor stores through the region offset Y instead of the allocated base X at one instruction. An older upper bound can remain in reused memory. Its actual value and consequences were not observed. The child admission check uses the selected boundary only, independent of camera queue acceptance."
+  ]
+}

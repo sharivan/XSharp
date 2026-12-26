@@ -1,0 +1,1497 @@
+{
+  "id": "x3-pool-f7a8-15",
+  "game": "X3",
+  "title": "Charged Gravity Well weapon $15 in the $F7A8 pool",
+  "summary": "Equipment $0C with charge byte four selects ID $15 in the dynamic X3 weapon pool. The charged Gravity Well waits for the player marker, rises, then maintains a timed field. Each active scan checks two receiver pools and converts small slots before attempting a particle every fourth scan. The expiry predicate can extend the field one update at a time. No stage-placement family is assigned to this weapon table.",
+  "sources": [
+    "docs/parity/x3-gravity-well/README.md",
+    "docs/parity/x3-gravity-well/native/charged.asm",
+    "XSharp/Engine/Entities/Weapons/X3GravityWellWeapon.cs",
+    "XSharp.Tests/GravityWellIntegrationTests.cs",
+    "XSharp.Tests/GravityWellTests.cs",
+    "XSharp/Engine/Players/X3GravityWellControl.cs",
+    "XSharp/Engine/Entities/Effects/X3GravityParticle.cs",
+    "XSharp/Engine/NativeGravityWell.cs"
+  ],
+  "blocks": [
+    {
+      "at": "018C7C",
+      "count": 11,
+      "m": 8,
+      "x": 8,
+      "role": "Position the rising field relative to the player.",
+      "notes": {
+        "018C7E": "Supply a two-pixel horizontal magnitude.",
+        "018C81": "Adjust its sign from the weapon attributes.",
+        "018C89": "Write integer X only, retaining the slot fraction.",
+        "018C91": "Player equipment bit 1 selects the higher launch.",
+        "018C93": "Normal launch Y offset is -36."
+      }
+    },
+    {
+      "at": "018C98",
+      "count": 6,
+      "m": 16,
+      "x": 8,
+      "role": "Finish the normal or raised launch.",
+      "notes": {
+        "018C98": "The alternate offset is -44 pixels.",
+        "018C9B": "Both branches add the selected displacement to player Y.",
+        "018C9F": "Keep the existing fractional Y byte."
+      }
+    },
+    {
+      "at": "018CA4",
+      "count": 7,
+      "m": 16,
+      "x": 8,
+      "role": "Compute the signed launch X displacement.",
+      "notes": {
+        "018CA7": "The word BIT reads V from bit 6 of +$11.",
+        "018CA9": "If clear, return the supplied +2.",
+        "018CAE": "Otherwise negate to -2 before restoring status."
+      }
+    },
+    {
+      "at": "018CB0",
+      "count": 1,
+      "m": 16,
+      "x": 8,
+      "role": "Return the negated displacement.",
+      "notes": {
+        "018CB0": "The saved status restores wide A to the launch caller."
+      }
+    },
+    {
+      "at": "018CB1",
+      "count": 1,
+      "m": 16,
+      "x": 8,
+      "role": "Restore status on the positive displacement path.",
+      "notes": {
+        "018CB1": "Keep the original magnitude in A."
+      }
+    },
+    {
+      "at": "018CB2",
+      "count": 1,
+      "m": 16,
+      "x": 8,
+      "role": "Return the unmodified displacement.",
+      "notes": {
+        "018CB2": "The launch caller receives +2."
+      }
+    },
+    {
+      "at": "01B915",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Dispatch by an even primary state byte.",
+      "notes": {
+        "01B915": "Read +$01 as the offset without a local range check.",
+        "01B917": "The table holds six bank-local words."
+      }
+    },
+    {
+      "at": "01B926",
+      "count": 32,
+      "m": 8,
+      "x": 8,
+      "role": "Initialize the charged weapon and its 300-update timer.",
+      "notes": {
+        "01B928": "Set primary $02. This code does not clear +$02 or +$39.",
+        "01B92A": "Increment the shared byte at $0A55.",
+        "01B931": "Both +$10 and +$27 become $FF.",
+        "01B937": "Increment +$30 until the end of the rise.",
+        "01B940": "Copy player bits 4 through 6 and force low bits 1 and 2.",
+        "01B944": "Write the low byte of the local $E31D word, followed by the high byte.",
+        "01B950": "Pass selector four to the common state setup.",
+        "01B95C": "The signed motion helper interprets $C0 as -64 subpixels of acceleration. The horizontal byte is zero.",
+        "01B963": "Set +$37 to $012C. No countdown occurs during the waiting and rising phases.",
+        "01B967": "Both initial velocity words are zero."
+      }
+    },
+    {
+      "at": "01B96C",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Select a charged phase by direct byte offset.",
+      "notes": {
+        "01B96E": "The three local words lead to $B983, $B9A5 and $B9C0. They skip the instructions at $B977."
+      }
+    },
+    {
+      "at": "01B983",
+      "count": 7,
+      "m": 8,
+      "x": 8,
+      "role": "Cancel the cast when the required player action is missing.",
+      "notes": {
+        "01B988": "Only $6E reaches the marker test.",
+        "01B98C": "Select primary $0A for cleanup on a later dispatch. Expiry also enters here via $B98A.",
+        "01B98E": "Clear the secondary offset."
+      }
+    },
+    {
+      "at": "01B991",
+      "count": 9,
+      "m": 8,
+      "x": 8,
+      "role": "Gate the launch on a player marker.",
+      "notes": {
+        "01B994": "Test bit 6 at $09E7.",
+        "01B996": "Return immediately while the marker is clear.",
+        "01B99A": "Advance +$02 to offset two before calling the launch helper.",
+        "01B9A2": "Seed +$0E with one. Movement starts next update."
+      }
+    },
+    {
+      "at": "01B9A5",
+      "count": 6,
+      "m": 8,
+      "x": 8,
+      "role": "Integrate the rising field before consulting +$0E.",
+      "notes": {
+        "01B9A5": "The signed movement helper runs first.",
+        "01B9AB": "A zero status selects activation immediately.",
+        "01B9B5": "Otherwise continue via the camera service, whose status influences the next check."
+      }
+    },
+    {
+      "at": "01B9B9",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "Enter the field phase.",
+      "notes": {
+        "01B9B9": "Advance the secondary offset by two.",
+        "01B9BD": "Clear +$30 before returning. The scans start on the next dispatch."
+      }
+    },
+    {
+      "at": "01B9C0",
+      "count": 7,
+      "m": 8,
+      "x": 8,
+      "role": "Count down the word timer and test for pending receivers at expiry.",
+      "notes": {
+        "01B9C2": "Decrement the word timer from 300. Nonzero bypasses the pending test.",
+        "01B9C4": "With no extensions the first 299 calls scan. The 300th call exits before scanning.",
+        "01B9C6": "On zero, query the two receiver pools.",
+        "01B9C9": "Carry clear takes the end path.",
+        "01B9CB": "A pending receiver resets the word from zero to one and keeps this update active.",
+        "01B9CD": "Re-enter the scan despite the original expiry. A pending record can extend the field again on the next update."
+      }
+    },
+    {
+      "at": "01B9CF",
+      "count": 4,
+      "m": 16,
+      "x": 8,
+      "role": "Exit when no receiver still matches.",
+      "notes": {
+        "01B9D3": "Clear bit 3 of $1FFF without changing other bits.",
+        "01B9D6": "Use the cancellation state assignment. Skip all scans and particles this update."
+      }
+    },
+    {
+      "at": "01B9D8",
+      "count": 6,
+      "m": 16,
+      "x": 8,
+      "role": "Run the three scans before particle allocation.",
+      "notes": {
+        "01B9DC": "Write delay one to $0002.",
+        "01B9DF": "The $0D18 pool is checked first.",
+        "01B9E2": "The $1318 pool follows.",
+        "01B9E5": "The $1818 pool undergoes a separate in-place conversion pass, without a new allocation."
+      }
+    },
+    {
+      "at": "01B9E8",
+      "count": 7,
+      "m": 8,
+      "x": 8,
+      "role": "Try one particle for every fourth increment of +$39.",
+      "notes": {
+        "01B9ED": "Increment the byte even if there are no free slots.",
+        "01B9F1": "Skip the request unless the low two bits are zero.",
+        "01B9F3": "$02:D859 returns a 16-bit X and byte A. The long call changes index width."
+      }
+    },
+    {
+      "at": "01B9F7",
+      "count": 17,
+      "m": 8,
+      "x": 16,
+      "role": "Populate the first free family 1 slot and draw one random selector.",
+      "notes": {
+        "01B9F7": "On exhaustion branch directly to return. Neither random draw occurs.",
+        "01B9FB": "Status $88 is eligible for both the full and restricted scans.",
+        "01BA00": "Set the family 1 ID to $10, independent of this weapon ID.",
+        "01BA05": "Inherit the field attribute byte.",
+        "01BA0B": "Preserve the word-sized slot index across the first random draw.",
+        "01BA16": "Parameter = 3 + (random byte AND 3), giving 3 through 6.",
+        "01BA1B": "Set secondary offset $1C."
+      }
+    },
+    {
+      "at": "01BA1E",
+      "count": 21,
+      "m": 8,
+      "x": 16,
+      "role": "Draw the horizontal displacement and initialize particle motion.",
+      "notes": {
+        "01BA20": "The second random draw supplies a seven-bit displacement.",
+        "01BA28": "Add camera X and preserve the partial sum.",
+        "01BA30": "The mask uses only bit 2 of the field clock.",
+        "01BA35": "Set the high-half bias to 128. Bit clear leaves the bias zero.",
+        "01BA3C": "Store integer X only, preserving the fractional byte.",
+        "01BA46": "Place integer Y at camera Y plus 224, also preserving the fraction.",
+        "01BA49": "Clear VX.",
+        "01BA4F": "Set upward VY to $1000, or 16 pixels per movement update.",
+        "01BA52": "Clear both acceleration bytes. No backlink to this weapon is assigned."
+      }
+    },
+    {
+      "at": "01BA55",
+      "count": 2,
+      "m": 16,
+      "x": 16,
+      "role": "Return after a successful, skipped or failed request.",
+      "notes": {
+        "01BA55": "Normalize A to byte width. X stays wide after allocation and byte-wide when no request was made."
+      }
+    },
+    {
+      "at": "01BA58",
+      "count": 17,
+      "m": 16,
+      "x": 8,
+      "role": "Check the two receiver pools with a shared predicate.",
+      "notes": {
+        "01BA59": "Both ranges use word arithmetic and $40-byte records.",
+        "01BA6A": "Search $0D18 through $1098.",
+        "01BA6D": "A match skips the second scan.",
+        "01BA7E": "Search $1318 through $14D8 only if needed.",
+        "01BA83": "Restore caller flags before explicitly reporting carry.",
+        "01BA6F": "An exhausted first search returns M16/X16, so the second stride load is still word-wide."
+      }
+    },
+    {
+      "at": "01BA84",
+      "count": 2,
+      "m": 16,
+      "x": 8,
+      "role": "Return a negative pending test.",
+      "notes": {
+        "01BA84": "After restoring status, explicitly clear carry."
+      }
+    },
+    {
+      "at": "01BA86",
+      "count": 1,
+      "m": 8,
+      "x": 16,
+      "role": "Restore flags after a matching receiver.",
+      "notes": {
+        "01BA86": "The matching predicate returned byte A and a word index. PLP restores word A and byte index."
+      }
+    },
+    {
+      "at": "01BA87",
+      "count": 2,
+      "m": 16,
+      "x": 8,
+      "role": "Report a pending receiver.",
+      "notes": {
+        "01BA87": "Set carry after PLP so the caller can extend the timer."
+      }
+    },
+    {
+      "at": "01BA89",
+      "count": 14,
+      "m": 16,
+      "x": 16,
+      "role": "Require a live receiver in state six with zero +$0E and bit 6 of +$33 set.",
+      "notes": {
+        "01BA89": "Clear the scratch result word before each pool.",
+        "01BA91": "Ignore unused records.",
+        "01BA98": "The primary mode must be six.",
+        "01BA9D": "A nonzero +$0E rejects this record.",
+        "01BAA4": "Skip records without bit 6 set in their response.",
+        "01BAA6": "Record success and return immediately. No weapon back-reference is compared."
+      }
+    },
+    {
+      "at": "01BAAB",
+      "count": 8,
+      "m": 8,
+      "x": 16,
+      "role": "Advance to the next receiver when a condition fails.",
+      "notes": {
+        "01BAAF": "Add the scratch stride to Y.",
+        "01BAB5": "The upper limit is exclusive.",
+        "01BAB8": "Re-enter after the scratch result reset."
+      }
+    },
+    {
+      "at": "01BABA",
+      "count": 2,
+      "m": 16,
+      "x": 16,
+      "role": "Return the scratch result in A and Z.",
+      "notes": {
+        "01BABA": "An exhausted search returns word zero. A matching record arrives with byte A and returns one. Either result sets Z correctly."
+      }
+    },
+    {
+      "at": "01BABE",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Account for the retiring weapon and free its slot.",
+      "notes": {
+        "01BABE": "Decrement $0A0D as well as the counter at $0A55.",
+        "01BAC4": "Tail-call the common weapon release service."
+      }
+    },
+    {
+      "at": "02F263",
+      "count": 8,
+      "m": 8,
+      "x": 8,
+      "role": "Initialize the allocated particle separately from movement.",
+      "notes": {
+        "02F265": "A nonzero +$01 selects the movement dispatch. The allocator found a zero status word and the spawner wrote only the low byte.",
+        "02F26B": "Consume and clear the parameter.",
+        "02F26F": "Use a four-byte record stride. This first update does not execute the movement substate."
+      }
+    },
+    {
+      "at": "02F2A7",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Use the child secondary routine byte on subsequent updates.",
+      "notes": {
+        "02F2A9": "Byte offset $1C selects the word at $F2C8."
+      }
+    },
+    {
+      "at": "02F414",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Retire the particle before movement if outside the wider camera margin.",
+      "notes": {
+        "02F414": "Test the 64-pixel margin first.",
+        "02F418": "Carry clear allows movement.",
+        "02F41A": "Otherwise release this slot immediately."
+      }
+    },
+    {
+      "at": "02F41E",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Move the particle and apply the narrower camera test.",
+      "notes": {
+        "02F422": "Integrate the stored velocity with no new acceleration.",
+        "02F426": "Call the narrower camera service after movement."
+      }
+    },
+    {
+      "at": "04A255",
+      "count": 5,
+      "m": 8,
+      "x": 8,
+      "role": "Select the charged player-side action for equipment selector $0C.",
+      "notes": {
+        "04A259": "Other equipment branches away. This selector is distinct from the $15 weapon slot ID.",
+        "04A25D": "Use the player +$03 byte as a direct offset into three bank $04 words."
+      }
+    },
+    {
+      "at": "04A266",
+      "count": 11,
+      "m": 8,
+      "x": 8,
+      "role": "Set the field lock and select the airborne path when appropriate.",
+      "notes": {
+        "04A268": "Set bit 3 of $1FFF. Normal field expiry clears this bit.",
+        "04A272": "Advance the player state offset from zero to two.",
+        "04A278": "Bit 2 of player +$5E selects the ground branch.",
+        "04A27A": "Air selector $24 joins at $A280."
+      }
+    },
+    {
+      "at": "04A27E",
+      "count": 8,
+      "m": 8,
+      "x": 8,
+      "role": "Set the ground selector and test the subsequent player marker.",
+      "notes": {
+        "04A27E": "Select $23 for the ground path.",
+        "04A280": "The airborne branch also enters this helper call.",
+        "04A285": "The player action advances on bit 5, distinct from the bit-6 test in the weapon.",
+        "04A28B": "Advance the player offset to four."
+      }
+    },
+    {
+      "at": "04A28E",
+      "count": 7,
+      "m": 8,
+      "x": 8,
+      "role": "Resolve the continuation when the player marker bit is clear.",
+      "notes": {
+        "04A290": "A nonnegative marker continues via $A2A1.",
+        "04A296": "Otherwise the ground bit selects another helper before the shared continuation.",
+        "04A29B": "Return to the common player sequence logic."
+      }
+    },
+    {
+      "at": "04A29E",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Grounded continuation of the player cast.",
+      "notes": {
+        "04A29E": "Invoke the alternate player helper.",
+        "04A2A1": "Rejoin the common continuation."
+      }
+    },
+    {
+      "at": "04A2A4",
+      "count": 7,
+      "m": 8,
+      "x": 8,
+      "role": "Observe the shared lock from the player routine.",
+      "notes": {
+        "04A2A9": "While bit 3 is set, return without changing the offset.",
+        "04A2AD": "After it clears, back up one word-table offset before calling the player helper."
+      }
+    },
+    {
+      "at": "04A44A",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "One player firing branch searches the weapon pool.",
+      "notes": {
+        "04A44A": "$02:D8C4 searches nine status words in steps of $40 and returns a word-sized X with byte A."
+      }
+    },
+    {
+      "at": "04A44E",
+      "count": 5,
+      "m": 8,
+      "x": 16,
+      "role": "Reject failed searches and failed weapon selection before initializing the new slot.",
+      "notes": {
+        "04A44E": "No free record skips to the common return path.",
+        "04A450": "Call the selector helper with X holding the free slot.",
+        "04A453": "A zero result also bypasses activation.",
+        "04A456": "Preserve the incremented result in $1F1E."
+      }
+    },
+    {
+      "at": "04A470",
+      "count": 15,
+      "m": 8,
+      "x": 16,
+      "role": "Finish activating the chosen weapon slot.",
+      "notes": {
+        "04A472": "A nonzero player +$3D suppresses activation.",
+        "04A474": "Increment the active count before setting the allocated status.",
+        "04A476": "Increment the candidate slot status from zero to one.",
+        "04A485": "Parameter defaults to zero for nonzero equipment.",
+        "04A48F": "Store the parameter at weapon +$0B."
+      }
+    },
+    {
+      "at": "04A4C5",
+      "count": 3,
+      "m": 8,
+      "x": 16,
+      "role": "Normalize player state after the firing attempt.",
+      "notes": {
+        "04A4C5": "Shrink the index registers.",
+        "04A4C7": "Clear the player charge byte before returning."
+      }
+    },
+    {
+      "at": "04A4CA",
+      "count": 21,
+      "m": 8,
+      "x": 16,
+      "role": "Gate the selector by charge state, equipment and active counters.",
+      "notes": {
+        "04A4CC": "A zero charge byte enters the common assignment logic.",
+        "04A4D0": "Value one also enters that path.",
+        "04A4D2": "Nonzero special equipment has additional gates for higher charge values.",
+        "04A4E6": "Selector $0C reaches the active-count test after bypassing four exceptions.",
+        "04A4EE": "The $7D and $AA bytes must both be zero to proceed here.",
+        "04A4F0": "Immediate rejection returns zero."
+      }
+    },
+    {
+      "at": "04A4F7",
+      "count": 47,
+      "m": 8,
+      "x": 16,
+      "role": "Select a weapon ID and restore the allocated slot pointer on success.",
+      "notes": {
+        "04A4F7": "Keep the candidate address in word-sized Y while using X for table offsets.",
+        "04A50A": "Store a preliminary selector that the special-weapon path can replace.",
+        "04A523": "Equipment $0C proceeds to the special-weapon branch.",
+        "04A52B": "Bit 3 of +$AC bypasses the consumption helper.",
+        "04A52F": "Otherwise pass the charge byte to the helper.",
+        "04A532": "Carry set exits before the special ID write.",
+        "04A53C": "Halve equipment $0C to column six.",
+        "04A53E": "Add the selected row displacement in scratch $0004.",
+        "04A542": "Bank $06 at $B38B + 6 gives ordinary ID $0C. Adding $0B selects $B39C and charged ID $15.",
+        "04A545": "A negative lookup exits before writing the final selector.",
+        "04A547": "Assign the selected ID at +$0A of the candidate weapon.",
+        "04A552": "Return the slot address to X."
+      }
+    },
+    {
+      "at": "04A55A",
+      "count": 46,
+      "m": 8,
+      "x": 16,
+      "role": "Consume equipment energy and choose the charged selector row.",
+      "notes": {
+        "04A55A": "Preserve the candidate address and processor flags before narrowing the indexes.",
+        "04A566": "Player equipment $0C selects the energy words at $06:B35E and $06:B374.",
+        "04A56B": "The base cost here is 256 units.",
+        "04A57C": "Both tested equipment bits must be present to halve that base cost.",
+        "04A585": "Zero remaining energy branches to the carry-set rejection.",
+        "04A58B": "Clamp a negative remainder to zero before OR with $C000.",
+        "04A596": "Default to row displacement zero.",
+        "04A59F": "Only charge byte four selects the additional cost and charged row.",
+        "04A5A4": "The additional cost for this equipment is zero.",
+        "04A5CD": "Set row displacement $0B. Equipment column six now selects ID $15.",
+        "04A5D0": "Restore M8/X16 on this call path."
+      }
+    },
+    {
+      "at": "04A5D1",
+      "count": 3,
+      "m": 8,
+      "x": 16,
+      "role": "Accept the selected row.",
+      "notes": {
+        "04A5D1": "Restore the candidate address to Y and clear carry."
+      }
+    },
+    {
+      "at": "04A5D4",
+      "count": 1,
+      "m": 16,
+      "x": 8,
+      "role": "Restore caller widths on energy rejection.",
+      "notes": {
+        "04A5D4": "Restore flags before popping the word-sized slot pointer."
+      }
+    },
+    {
+      "at": "04A5D5",
+      "count": 3,
+      "m": 8,
+      "x": 16,
+      "role": "Reject depleted equipment.",
+      "notes": {
+        "04A5D5": "Recover the saved candidate address in Y.",
+        "04A5D6": "SEP sets both carry and zero before returning."
+      }
+    },
+    {
+      "at": "80DB0D",
+      "count": 9,
+      "m": 16,
+      "x": 8,
+      "role": "Dispatch nonempty records in the small-object pool.",
+      "notes": {
+        "80DB0D": "The caller has installed the small slot as D.",
+        "80DB1B": "Twice $10 selects $F547."
+      }
+    },
+    {
+      "at": "80DB9F",
+      "count": 16,
+      "m": 8,
+      "x": 8,
+      "role": "Normal weapon scan across nine records with $40-byte stride.",
+      "notes": {
+        "80DBA1": "Start at $10D8 and install each record as direct page.",
+        "80DBA9": "Only nonzero status reaches the controller.",
+        "80DBAE": "The shared byte at $1F25 can switch which scan advances to the next slot.",
+        "80DBB3": "Force word A and clear carry even when a previous weapon returned with wide indexes.",
+        "80DBB9": "Stop before $1318."
+      }
+    },
+    {
+      "at": "80DBC1",
+      "count": 9,
+      "m": 8,
+      "x": 8,
+      "role": "Restricted scan admits only negative-status slots to the controller.",
+      "notes": {
+        "80DBCD": "Positive status reaches the visibility-only branch.",
+        "80DBCF": "Enter below the position snapshot, immediately before the bit-7 clear."
+      }
+    },
+    {
+      "at": "80DBD4",
+      "count": 12,
+      "m": 8,
+      "x": 8,
+      "role": "Handle visibility-only slots and advance the restricted scan.",
+      "notes": {
+        "80DBD6": "Skip the helper when +$0E has bit 7 clear.",
+        "80DBDF": "A zero $1F25 switches back to the normal scan continuation.",
+        "80DBE7": "Both scans share the same exclusive limit."
+      }
+    },
+    {
+      "at": "80DBEF",
+      "count": 12,
+      "m": 8,
+      "x": 8,
+      "role": "Snapshot integer coordinates and dispatch the local selector.",
+      "notes": {
+        "80DBF3": "Copy X and Y to +$22 and +$24 in the full scan.",
+        "80DBF9": "The restricted scan enters here.",
+        "80DBFD": "Only clear bit 7 of +$0E. Low bits persist into the weapon update.",
+        "80DC03": "Use twice the byte ID as a bank $80 table offset."
+      }
+    },
+    {
+      "at": "80F5FF",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Follow the spawned particle through the family 1 bridge.",
+      "notes": {
+        "80F5FF": "Selector $10 in the $F527 pool reaches a different controller from the weapon."
+      }
+    },
+    {
+      "at": "80F85D",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Bridge the bank $80 weapon dispatch to bank $01.",
+      "notes": {
+        "80F85D": "The long call returns by RTL to the local RTS."
+      }
+    }
+  ],
+  "fields": [
+    {
+      "base": "Weapon direct page",
+      "offset": "+$00",
+      "size": 1,
+      "meaning": "Weapon status. The restricted scan dispatches only if bit 7 is set.",
+      "refs": [
+        "80DBA7",
+        "80DBC9",
+        "80DBCD",
+        "04A476"
+      ]
+    },
+    {
+      "base": "Weapon direct page",
+      "offset": "+$01",
+      "size": 1,
+      "meaning": "Primary routine offset. Zero initializes, offsets two through eight dispatch phases, ten releases.",
+      "refs": [
+        "01B915",
+        "01B928",
+        "01B98C"
+      ]
+    },
+    {
+      "base": "Weapon direct page",
+      "offset": "+$02",
+      "size": 1,
+      "meaning": "Secondary phase, normally zero for pose check, two for rise and four for field.",
+      "refs": [
+        "01B96C",
+        "01B98E",
+        "01B998",
+        "01B9B9"
+      ]
+    },
+    {
+      "base": "Weapon direct page",
+      "offset": "+$05",
+      "size": 2,
+      "meaning": "Integer X, copied from the launch calculation without resetting fraction +$04.",
+      "refs": [
+        "80DBF1",
+        "018C89"
+      ]
+    },
+    {
+      "base": "Weapon direct page",
+      "offset": "+$08",
+      "size": 2,
+      "meaning": "Integer Y, copied without resetting fraction +$07.",
+      "refs": [
+        "80DBF5",
+        "018C9F"
+      ]
+    },
+    {
+      "base": "Weapon direct page",
+      "offset": "+$0A",
+      "size": 1,
+      "meaning": "Local weapon table selector $15.",
+      "refs": [
+        "80DBFF",
+        "04A547"
+      ]
+    },
+    {
+      "base": "Weapon direct page",
+      "offset": "+$0E",
+      "size": 1,
+      "meaning": "Low bits carry camera eligibility into the next rise update. Bit 7 is cleared before dispatch.",
+      "refs": [
+        "80DBFD",
+        "01B9A2",
+        "01B9A9"
+      ]
+    },
+    {
+      "base": "Weapon direct page",
+      "offset": "+$11",
+      "size": 1,
+      "meaning": "Inherited player bits $70 plus $06, copied to particles.",
+      "refs": [
+        "01B940",
+        "01BA03",
+        "018CA7"
+      ]
+    },
+    {
+      "base": "Weapon direct page",
+      "offset": "+$1A",
+      "size": 2,
+      "meaning": "Horizontal velocity initialized to zero.",
+      "refs": [
+        "01B965"
+      ]
+    },
+    {
+      "base": "Weapon direct page",
+      "offset": "+$1C",
+      "size": 2,
+      "meaning": "Upward-positive velocity in subpixels, initially zero. The rise adds 64 per update.",
+      "refs": [
+        "01B967",
+        "01B9A5"
+      ]
+    },
+    {
+      "base": "Weapon direct page",
+      "offset": "+$1E",
+      "size": 1,
+      "meaning": "Signed vertical acceleration byte $C0, subtracted from velocity by the common integrator.",
+      "refs": [
+        "01B95C",
+        "01B9A5"
+      ]
+    },
+    {
+      "base": "Weapon direct page",
+      "offset": "+$1F",
+      "size": 1,
+      "meaning": "Horizontal acceleration initialized to zero.",
+      "refs": [
+        "01B958"
+      ]
+    },
+    {
+      "base": "Weapon direct page",
+      "offset": "+$22",
+      "size": 2,
+      "meaning": "Previous integer X stored by normal scan.",
+      "refs": [
+        "80DBF3"
+      ]
+    },
+    {
+      "base": "Weapon direct page",
+      "offset": "+$24",
+      "size": 2,
+      "meaning": "Previous integer Y stored by normal scan.",
+      "refs": [
+        "80DBF7"
+      ]
+    },
+    {
+      "base": "Weapon direct page",
+      "offset": "+$30",
+      "size": 1,
+      "meaning": "Raised at initialization and cleared when the field becomes active.",
+      "refs": [
+        "01B937",
+        "01B9BD"
+      ]
+    },
+    {
+      "base": "Weapon direct page",
+      "offset": "+$37",
+      "size": 2,
+      "meaning": "Countdown word initialized to 300 and extended one step at a time while pending.",
+      "refs": [
+        "01B963",
+        "01B9C2",
+        "01B9CB"
+      ]
+    },
+    {
+      "base": "Weapon direct page",
+      "offset": "+$39",
+      "size": 1,
+      "meaning": "Byte clock selecting every fourth active scan and alternating halves by bit 2.",
+      "refs": [
+        "01B9EA",
+        "01B9ED",
+        "01BA2E",
+        "01BA30"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$0000",
+      "size": 2,
+      "meaning": "Scratch result for the pending search. Reused as the partial X coordinate for a particle.",
+      "refs": [
+        "01BA89",
+        "01BAA6",
+        "01BABA",
+        "01BA2B"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$0002",
+      "size": 1,
+      "meaning": "Receiver delay set to one.",
+      "refs": [
+        "01B9DC"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$0010",
+      "size": 2,
+      "meaning": "Receiver stride $0040.",
+      "refs": [
+        "01BA5E",
+        "01BA72",
+        "01BAAF"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$0014",
+      "size": 2,
+      "meaning": "Exclusive end address of each receiver range.",
+      "refs": [
+        "01BA64",
+        "01BA78",
+        "01BAB2"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$09DA",
+      "size": 1,
+      "meaning": "Player action must equal $6E while waiting.",
+      "refs": [
+        "01B983"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$09E7",
+      "size": 1,
+      "meaning": "Player release marker bit 6.",
+      "refs": [
+        "01B991",
+        "01B994"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$0A0D",
+      "size": 1,
+      "meaning": "Player active count, incremented through +$35 on activation and decremented on weapon release.",
+      "refs": [
+        "01BABE",
+        "04A474"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$0A55",
+      "size": 1,
+      "meaning": "Counter incremented on initialization and decremented on release.",
+      "refs": [
+        "01B92A",
+        "01BAC1"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$1FD1",
+      "size": 2,
+      "meaning": "Bit 1 selects -44 instead of -36 for the launch offset.",
+      "refs": [
+        "018C8B",
+        "018C8E"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$1FFF",
+      "size": 1,
+      "meaning": "Bit 3 is cleared on normal expiry before cleanup is scheduled.",
+      "refs": [
+        "01B9D3",
+        "04A268",
+        "04A2A4"
+      ]
+    },
+    {
+      "base": "Receiver indexed by Y",
+      "offset": "+$00",
+      "size": 1,
+      "meaning": "Nonzero receiver status.",
+      "refs": [
+        "01BA8E"
+      ]
+    },
+    {
+      "base": "Receiver indexed by Y",
+      "offset": "+$01",
+      "size": 1,
+      "meaning": "Primary routine must be six.",
+      "refs": [
+        "01BA93",
+        "01BA96"
+      ]
+    },
+    {
+      "base": "Receiver indexed by Y",
+      "offset": "+$0E",
+      "size": 1,
+      "meaning": "An eligible pending record requires a zero visibility byte.",
+      "refs": [
+        "01BA9A"
+      ]
+    },
+    {
+      "base": "Receiver indexed by Y",
+      "offset": "+$33",
+      "size": 1,
+      "meaning": "Response bit 6 must be set.",
+      "refs": [
+        "01BA9F",
+        "01BAA2"
+      ]
+    },
+    {
+      "base": "Particle indexed by X",
+      "offset": "+$00",
+      "size": 1,
+      "meaning": "Allocated particle status $88.",
+      "refs": [
+        "01B9FB"
+      ]
+    },
+    {
+      "base": "Particle indexed by X",
+      "offset": "+$02",
+      "size": 1,
+      "meaning": "Secondary routine offset $1C.",
+      "refs": [
+        "01BA1B"
+      ]
+    },
+    {
+      "base": "Particle indexed by X",
+      "offset": "+$05",
+      "size": 2,
+      "meaning": "Camera-relative X, offset 0 through 255 depending on clock bit 2 and the second random draw.",
+      "refs": [
+        "01BA3C"
+      ]
+    },
+    {
+      "base": "Particle indexed by X",
+      "offset": "+$08",
+      "size": 2,
+      "meaning": "Camera Y plus 224.",
+      "refs": [
+        "01BA46"
+      ]
+    },
+    {
+      "base": "Particle indexed by X",
+      "offset": "+$0A",
+      "size": 1,
+      "meaning": "Family 1 ID $10.",
+      "refs": [
+        "01BA00"
+      ]
+    },
+    {
+      "base": "Particle indexed by X",
+      "offset": "+$0B",
+      "size": 1,
+      "meaning": "Parameter in the range 3 through 6 from the first draw.",
+      "refs": [
+        "01BA16"
+      ]
+    },
+    {
+      "base": "Particle indexed by X",
+      "offset": "+$11",
+      "size": 1,
+      "meaning": "Copied weapon attributes.",
+      "refs": [
+        "01BA05"
+      ]
+    },
+    {
+      "base": "Particle indexed by X",
+      "offset": "+$1A",
+      "size": 2,
+      "meaning": "Initial horizontal velocity zero.",
+      "refs": [
+        "01BA49"
+      ]
+    },
+    {
+      "base": "Particle indexed by X",
+      "offset": "+$1C",
+      "size": 2,
+      "meaning": "Initial upward velocity $1000.",
+      "refs": [
+        "01BA4F"
+      ]
+    },
+    {
+      "base": "Particle indexed by X",
+      "offset": "+$1E",
+      "size": 2,
+      "meaning": "Both acceleration bytes cleared.",
+      "refs": [
+        "01BA52"
+      ]
+    },
+    {
+      "base": "Player direct page",
+      "offset": "+$03",
+      "size": 1,
+      "meaning": "Player-side action offset for this equipment selection.",
+      "refs": [
+        "04A25B",
+        "04A270",
+        "04A289",
+        "04A2AB"
+      ]
+    },
+    {
+      "base": "Player direct page",
+      "offset": "+$33",
+      "size": 1,
+      "meaning": "Player equipment selector $0C for Gravity Well.",
+      "refs": [
+        "04A255",
+        "04A257",
+        "04A53A"
+      ]
+    },
+    {
+      "base": "Player direct page",
+      "offset": "+$5E",
+      "size": 1,
+      "meaning": "Bit 2 selects the ground launch sequence.",
+      "refs": [
+        "04A274",
+        "04A276"
+      ]
+    },
+    {
+      "base": "Player direct page",
+      "offset": "+$59",
+      "size": 1,
+      "meaning": "Player charge state checked for weapon eligibility and cleared when the firing branch returns.",
+      "refs": [
+        "04A4CA",
+        "04A4C7"
+      ]
+    },
+    {
+      "base": "Player direct page",
+      "offset": "+$35",
+      "size": 1,
+      "meaning": "Active weapon count consulted by the higher charge branch for selector $0C.",
+      "refs": [
+        "04A4E6",
+        "04A474"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$0004",
+      "size": 2,
+      "meaning": "Offset in bytes from the normal selector row to the charged row, $0B when charge is four.",
+      "refs": [
+        "04A596",
+        "04A5CD",
+        "04A53E"
+      ]
+    }
+  ],
+  "pointers": [
+    {
+      "at": "80F7D2",
+      "width": 2,
+      "bank": "80",
+      "target": "80F85D",
+      "use": "80DC03",
+      "meaning": "Weapon selector $15 selects the word at $F7A8 + $2A in bank $80."
+    },
+    {
+      "at": "80F85E",
+      "width": 3,
+      "bank": "01",
+      "target": "01B915",
+      "use": "80F85D",
+      "meaning": "Charged Gravity Well entry, with a full three-byte address."
+    },
+    {
+      "at": "01B9A6",
+      "width": 3,
+      "bank": "02",
+      "target": "02D7C2",
+      "use": "01B9A5",
+      "meaning": "Move the rising field using signed acceleration."
+    },
+    {
+      "at": "01B9B6",
+      "width": 3,
+      "bank": "02",
+      "target": "02D636",
+      "use": "01B9B5",
+      "meaning": "Tail call to the camera and visibility handler."
+    },
+    {
+      "at": "01B9C7",
+      "width": 2,
+      "bank": "01",
+      "target": "01BA58",
+      "use": "01B9C6",
+      "meaning": "Use carry as the pending-receiver result."
+    },
+    {
+      "at": "01B9E0",
+      "width": 2,
+      "bank": "01",
+      "target": "01A5AB",
+      "use": "01B9DF",
+      "meaning": "Scan the fifteen slots from $0D18."
+    },
+    {
+      "at": "01B9E3",
+      "width": 2,
+      "bank": "01",
+      "target": "01A5BE",
+      "use": "01B9E2",
+      "meaning": "Scan the eight slots from $1318."
+    },
+    {
+      "at": "01B9E6",
+      "width": 2,
+      "bank": "01",
+      "target": "01A628",
+      "use": "01B9E5",
+      "meaning": "Scan forty $20-byte slots and remap eligible IDs to family 1 selector $07."
+    },
+    {
+      "at": "01BA6B",
+      "width": 2,
+      "bank": "01",
+      "target": "01BA89",
+      "use": "01BA6A",
+      "meaning": "First pending-receiver test."
+    },
+    {
+      "at": "01BA7F",
+      "width": 2,
+      "bank": "01",
+      "target": "01BA89",
+      "use": "01BA7E",
+      "meaning": "Second pending-receiver test."
+    },
+    {
+      "at": "01B91A",
+      "width": 2,
+      "bank": "01",
+      "target": "01B926",
+      "use": "01B917",
+      "meaning": "Initialize at offset zero."
+    },
+    {
+      "at": "01B91C",
+      "width": 2,
+      "bank": "01",
+      "target": "01B96C",
+      "use": "01B917",
+      "meaning": "Primary $02 selects the phase dispatcher."
+    },
+    {
+      "at": "01B91E",
+      "width": 2,
+      "bank": "01",
+      "target": "01B96C",
+      "use": "01B917",
+      "meaning": "Primary $04 also selects the phase dispatcher."
+    },
+    {
+      "at": "01B920",
+      "width": 2,
+      "bank": "01",
+      "target": "01B96C",
+      "use": "01B917",
+      "meaning": "Primary $06 also selects the phase dispatcher."
+    },
+    {
+      "at": "01B922",
+      "width": 2,
+      "bank": "01",
+      "target": "01B96C",
+      "use": "01B917",
+      "meaning": "Primary $08 also selects the phase dispatcher."
+    },
+    {
+      "at": "01B924",
+      "width": 2,
+      "bank": "01",
+      "target": "01BABE",
+      "use": "01B917",
+      "meaning": "Primary $0A decrements counters and releases the slot."
+    },
+    {
+      "at": "01B971",
+      "width": 2,
+      "bank": "01",
+      "target": "01B983",
+      "use": "01B96E",
+      "meaning": "Offset zero requires the player pose and release marker."
+    },
+    {
+      "at": "01B973",
+      "width": 2,
+      "bank": "01",
+      "target": "01B9A5",
+      "use": "01B96E",
+      "meaning": "Offset two rises until camera eligibility clears."
+    },
+    {
+      "at": "01B975",
+      "width": 2,
+      "bank": "01",
+      "target": "01B9C0",
+      "use": "01B96E",
+      "meaning": "Offset four counts down, scans and maintains the field."
+    },
+    {
+      "at": "01B99D",
+      "width": 3,
+      "bank": "01",
+      "target": "018C7C",
+      "use": "01B99C",
+      "meaning": "Player-relative launch helper called after the marker succeeds."
+    },
+    {
+      "at": "01B9F4",
+      "width": 3,
+      "bank": "02",
+      "target": "02D859",
+      "use": "01B9F3",
+      "meaning": "Scan forty status words from $1818 to $1CF8 in steps of $20. Success sets Z and failure clears it."
+    },
+    {
+      "at": "01BA0D",
+      "width": 3,
+      "bank": "04",
+      "target": "04BE35",
+      "use": "01BA0C",
+      "meaning": "Consume one shared seed update for the particle parameter."
+    },
+    {
+      "at": "01BA21",
+      "width": 3,
+      "bank": "04",
+      "target": "04BE35",
+      "use": "01BA20",
+      "meaning": "Consume a second shared seed update for the displacement."
+    },
+    {
+      "at": "01BAC5",
+      "width": 3,
+      "bank": "02",
+      "target": "02D933",
+      "use": "01BAC4",
+      "meaning": "Release the slot and clear the extra word at +$2C."
+    },
+    {
+      "at": "80DBAC",
+      "width": 2,
+      "bank": "80",
+      "target": "80DBEF",
+      "use": "80DBAB",
+      "meaning": "Normal weapon pass with snapshots."
+    },
+    {
+      "at": "80DBD0",
+      "width": 2,
+      "bank": "80",
+      "target": "80DBF9",
+      "use": "80DBCF",
+      "meaning": "Restricted weapon pass skips snapshots."
+    },
+    {
+      "at": "018C82",
+      "width": 3,
+      "bank": "01",
+      "target": "018CA4",
+      "use": "018C81",
+      "meaning": "Apply the orientation bit to the horizontal displacement."
+    },
+    {
+      "at": "80F600",
+      "width": 3,
+      "bank": "02",
+      "target": "02F263",
+      "use": "80F5FF",
+      "meaning": "Particle handler for family 1 ID $10."
+    },
+    {
+      "at": "80F547",
+      "width": 2,
+      "bank": "80",
+      "target": "80F5FF",
+      "use": "80DB1B",
+      "meaning": "The new family 1 ID $10 resolves through a bank $80 word."
+    },
+    {
+      "at": "04A260",
+      "width": 2,
+      "bank": "04",
+      "target": "04A266",
+      "use": "04A25D",
+      "meaning": "Offset zero asserts the bit-3 lock and selects a ground or air sequence."
+    },
+    {
+      "at": "04A262",
+      "width": 2,
+      "bank": "04",
+      "target": "04A283",
+      "use": "04A25D",
+      "meaning": "Offset two tests a player marker."
+    },
+    {
+      "at": "04A264",
+      "width": 2,
+      "bank": "04",
+      "target": "04A2A4",
+      "use": "04A25D",
+      "meaning": "Offset four waits for bit 3 to clear."
+    },
+    {
+      "at": "02F2C8",
+      "width": 2,
+      "bank": "02",
+      "target": "02F414",
+      "use": "02F2A9",
+      "meaning": "The weapon seeds this movement offset on every successfully allocated particle."
+    },
+    {
+      "at": "02F415",
+      "width": 3,
+      "bank": "02",
+      "target": "02D58A",
+      "use": "02F414",
+      "meaning": "Outer margin before motion."
+    },
+    {
+      "at": "02F41B",
+      "width": 3,
+      "bank": "02",
+      "target": "02D928",
+      "use": "02F41A",
+      "meaning": "Release the particle without a parent notification."
+    },
+    {
+      "at": "02F423",
+      "width": 3,
+      "bank": "02",
+      "target": "02D78E",
+      "use": "02F422",
+      "meaning": "Move with the existing velocity words."
+    },
+    {
+      "at": "02F427",
+      "width": 3,
+      "bank": "02",
+      "target": "02D636",
+      "use": "02F426",
+      "meaning": "Apply the 32-pixel visibility margin after motion."
+    },
+    {
+      "at": "04A44B",
+      "width": 3,
+      "bank": "02",
+      "target": "02D8C4",
+      "use": "04A44A",
+      "meaning": "Search the same nine $40-byte records used by the $F7A8 dispatcher."
+    },
+    {
+      "at": "04A451",
+      "width": 2,
+      "bank": "04",
+      "target": "04A4CA",
+      "use": "04A450",
+      "meaning": "Select the weapon and return a status byte while keeping the candidate slot pointer."
+    },
+    {
+      "at": "04A530",
+      "width": 2,
+      "bank": "04",
+      "target": "04A55A",
+      "use": "04A52F",
+      "meaning": "Check energy and write the selector-row offset when the player bypass bit is clear."
+    }
+  ],
+  "gaps": [
+    "Static review only. The charged weapon is dynamically selected and has no direct stage record. The code at $01:B977 is skipped by all three phase entries. No route to it, or local writer of primary offsets four through eight, is established here.",
+    "The recovered charged.asm listing labels X as 8-bit after $01:B9F3. $02:D859 and its $02:D8C1 success exit leave X at 16 bits. PHX and PLX therefore preserve the full particle slot address. The blocks here use the helper return widths.",
+    "A fresh $01:B926 initialization does not itself reset the field clock. With +$39 initially zero, no extensions and no interruptions, 299 scans yield 74 requests before expiry. An extension allows scan 300 and its request. Verify reused slots, interrupted casts and the resulting lock and counter values in a trace.",
+    "X3GravityWellControl.Begin sets effectClock to zero and StepCharged implements the countdown and extension. X3GravityWellWeapon.Sample checks Enemy.HoldsGravityWell(this), while the native pending predicate tests two pools without a weapon pointer comparison. The host requests the particle before binding enemies. The native scans precede the request. The cited tests cover specific controller and particle cases. No test or emulator was run, and full ordering parity remains open.",
+    "The managed particle emitter scales the sampled X and uses the camera height for Y. The ROM uses offsets in the native 256 by 224 window. The cited tests describe intended behavior, without demonstrating non-native viewport equivalence.",
+    "The assignment path assumes the ordinary energy check runs. Player +$AC bit 3 bypasses that helper. The source of the row offset on that alternate path is unresolved."
+  ]
+}

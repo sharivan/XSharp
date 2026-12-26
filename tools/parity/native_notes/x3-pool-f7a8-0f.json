@@ -1,0 +1,1401 @@
+{
+  "id": "x3-pool-f7a8-0f",
+  "game": "X3",
+  "title": "Charged Triad Thunder ground discharge pair",
+  "summary": "X3 USA SHA-1 B226F7EC59283B05C1E276E2F433893F45027CAC. Player weapon $0F is the paired ground discharge of charged Triad Thunder. It has no direct stage placement family. Field $12 makes two independent reservations, subtype zero first. With one slot available, only the negative-X child is admitted. The controller uses player state $72 and marker bit six for release. It has no child-to-field address and no local expiry timer. Movement alternates four-pixel horizontal and vertical steps. Side contact, lost support and a pair of material probes have different velocity and alignment effects. At a horizontal edge the arithmetic maps X=120 moving left to 125, and X=136 moving right to 131. At a climb exit, Y=108 snaps to 110. These values agree with the examples in TriadThunderChargedTests.",
+  "sources": [
+    "docs/parity/x3-triad-thunder/README.md",
+    "docs/parity/native-code/x3/x3-triad-thunder.md",
+    "docs/parity/native-code/x3/x3-buster-hit.md",
+    "docs/parity/native-code/x3/x3-service-04d5a2.md",
+    "XSharp/Engine/NativeTriadThunder.cs",
+    "XSharp/Engine/Players/X3TriadCharged.cs",
+    "XSharp/Engine/Entities/Weapons/X3TriadThunderWeapon.cs",
+    "XSharp.Tests/TriadThunderChargedTests.cs",
+    "docs/parity/native-code/x3/x3-service-04be4f.md"
+  ],
+  "blocks": [
+    {
+      "at": "80F83F",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Weapon bridge from the bank-$80 pointer table.",
+      "notes": {
+        "80F83F": "The operand explicitly selects bank $01 and routine $B230.",
+        "80F843": "Return to the scan's near call after the indexed jump."
+      }
+    },
+    {
+      "at": "01B230",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "The outer phase selects one of six bank-$01 address words.",
+      "notes": {
+        "01B230": "Read the current phase as an existing byte offset.",
+        "01B232": "Jump to the selected handler in the current program bank. The handler returns directly to the long caller."
+      }
+    },
+    {
+      "at": "01B29A",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Active phase two selects by action.",
+      "notes": {
+        "01B29A": "Read the even action offset from +$02.",
+        "01B29C": "Read one of three words at $01:B29F. Action zero targets $B2B1 directly."
+      }
+    },
+    {
+      "at": "80DB9F",
+      "count": 16,
+      "m": 8,
+      "x": 8,
+      "role": "Ordinary player weapon scan covers nine $40-byte records.",
+      "notes": {
+        "80DBA1": "Start at $10D8.",
+        "80DBA4": "Install the current direct page.",
+        "80DBA5": "Set both widths to eight before testing the slot.",
+        "80DBA9": "An empty slot skips dispatch.",
+        "80DBAB": "Run the coordinate snapshot and directory lookup.",
+        "80DBAE": "Read the mode in the width returned by the controller. The $0F initializer leaves word A, so that path reads $1F25 and $1F26 together.",
+        "80DBB1": "A nonzero value takes the other mode check.",
+        "80DBB3": "Select word A and clear carry.",
+        "80DBB6": "Advance one $40-byte record.",
+        "80DBB9": "Stop before $1318.",
+        "80DBBC": "Repeat on unsigned lower."
+      }
+    },
+    {
+      "at": "80DBC1",
+      "count": 9,
+      "m": 8,
+      "x": 8,
+      "role": "Restricted player weapon scan.",
+      "notes": {
+        "80DBC3": "Start at the same first slot.",
+        "80DBC7": "Restore both byte widths.",
+        "80DBCB": "Skip empty slots.",
+        "80DBCD": "A positive status skips the controller.",
+        "80DBCF": "Bit seven admits the handler without taking the ordinary coordinate snapshot.",
+        "80DBD2": "Continue to the mode check."
+      }
+    },
+    {
+      "at": "80DBD4",
+      "count": 12,
+      "m": 8,
+      "x": 8,
+      "role": "Restricted submission and mode transition.",
+      "notes": {
+        "80DBD4": "Inspect the transient flag.",
+        "80DBD6": "A clear bit seven skips even submission.",
+        "80DBD8": "No motion controller executes on this path.",
+        "80DBDC": "Recheck the pool mode.",
+        "80DBDF": "A cleared mode rejoins the ordinary loop.",
+        "80DBE4": "Use the same record stride.",
+        "80DBE7": "Stop at the same exclusive bound."
+      }
+    },
+    {
+      "at": "80DBEF",
+      "count": 12,
+      "m": 8,
+      "x": 8,
+      "role": "The bank-$80 player weapon table is independent of the stage event families.",
+      "notes": {
+        "80DBEF": "Use word A for the ordinary position snapshot.",
+        "80DBF3": "Save X at +$22.",
+        "80DBF7": "Save Y at +$24.",
+        "80DBF9": "Restore byte A. Restricted dispatch enters here.",
+        "80DBFD": "Clear bit seven of +$0E.",
+        "80DBFF": "Read selector $0F.",
+        "80DC01": "Double to $1E.",
+        "80DC03": "Read the bank-$80 word at $F7C6 and jump to its target."
+      }
+    },
+    {
+      "at": "01B241",
+      "count": 32,
+      "m": 8,
+      "x": 8,
+      "role": "Set the discharge state and choose the sign of the initial horizontal speed.",
+      "notes": {
+        "01B243": "Select active outer phase two.",
+        "01B247": "Set +$10 to $FF.",
+        "01B249": "Store the same $FF in +$27.",
+        "01B24B": "Clear the X fractional byte.",
+        "01B24D": "Clear the Y fractional byte.",
+        "01B251": "Zero the control byte.",
+        "01B253": "Increment the pre-release byte.",
+        "01B255": "Increment the shared player weapon counter separately from the allocation-time increment of $0A0D.",
+        "01B25B": "Keep player attribute bits four and five.",
+        "01B25D": "Force bits one and two.",
+        "01B25F": "Replace the attribute byte copied when the slot was allocated.",
+        "01B267": "Initialize state $0A.",
+        "01B26B": "Clear +$2F.",
+        "01B26D": "Use word A for pointers, subtype masking and speed initialization.",
+        "01B272": "Install the paired bounds address.",
+        "01B277": "Install the second descriptor address at +$31.",
+        "01B27B": "Ignore the adjacent byte while testing the subtype.",
+        "01B27E": "Any nonzero subtype keeps the positive horizontal word.",
+        "01B280": "Read $0400 from the ordinary data bank.",
+        "01B286": "Complement and increment to obtain minus $0400.",
+        "01B287": "Join the word stores."
+      }
+    },
+    {
+      "at": "01B289",
+      "count": 8,
+      "m": 16,
+      "x": 8,
+      "role": "Initialize both velocities and save the first horizontal direction.",
+      "notes": {
+        "01B289": "Load plus $0400 on the nonzero route.",
+        "01B28C": "Store the current horizontal speed.",
+        "01B28E": "Preserve this original signed speed independently at +$37.",
+        "01B290": "Reload the unsigned magnitude.",
+        "01B297": "Store minus $0400 in vertical speed for either side.",
+        "01B299": "Return with word A and byte indexes. The bridge's RTS leaves that width unchanged."
+      }
+    },
+    {
+      "at": "01B2B1",
+      "count": 16,
+      "m": 8,
+      "x": 8,
+      "role": "Action zero follows the player until the release marker.",
+      "notes": {
+        "01B2B1": "Use word A for world coordinates.",
+        "01B2B3": "Read integer player X.",
+        "01B2B6": "Copy to current X.",
+        "01B2B8": "Also replace the dispatcher's saved X. The saved Y is not replaced here.",
+        "01B2BA": "Read integer player Y.",
+        "01B2BE": "Add sixteen pixels.",
+        "01B2C1": "Install the anchor Y.",
+        "01B2C3": "Restore byte A.",
+        "01B2C8": "Require player state $72.",
+        "01B2CA": "A match checks the release bit.",
+        "01B2CC": "Shared cancellation selects phase ten.",
+        "01B2CE": "Queue final slot release.",
+        "01B2D0": "Clear the action byte.",
+        "01B2D2": "No counter decrement until phase ten runs."
+      }
+    },
+    {
+      "at": "01B2D3",
+      "count": 9,
+      "m": 8,
+      "x": 8,
+      "role": "The player animation controls launch of both children.",
+      "notes": {
+        "01B2D6": "Test $09E7 bit six.",
+        "01B2D8": "While clear, return without motion.",
+        "01B2DA": "Clear the pre-release byte.",
+        "01B2DC": "Increment the action twice to offset two.",
+        "01B2E0": "Resolve terrain at the anchor before the first horizontal motion visit.",
+        "01B2E4": "Submit this position.",
+        "01B2E8": "The next visit runs action two."
+      }
+    },
+    {
+      "at": "01B2E9",
+      "count": 13,
+      "m": 8,
+      "x": 8,
+      "role": "Horizontal travel checks the previous activity byte before movement, then gives bit three highest priority.",
+      "notes": {
+        "01B2E9": "Read +$0E after the dispatcher's bit-seven clear.",
+        "01B2EB": "Zero queues phase ten before movement.",
+        "01B2ED": "Apply the horizontal velocity.",
+        "01B2F1": "Run the common terrain solver.",
+        "01B2F5": "Read the resulting contact byte.",
+        "01B2F9": "Bit three cancels immediately even when other bits are present.",
+        "01B2FD": "A side bit selects the corner path before the support-only check.",
+        "01B301": "With no side or support, align X at a grid edge.",
+        "01B303": "Support without a side keeps action two and advances the state.",
+        "01B307": "Tail-call position submission."
+      }
+    },
+    {
+      "at": "01B30B",
+      "count": 7,
+      "m": 8,
+      "x": 8,
+      "role": "Side contact with support selects upward motion.",
+      "notes": {
+        "01B30B": "Use word A for the contact mask and velocities.",
+        "01B30F": "Check support bit two.",
+        "01B312": "Without support, choose negative vertical speed.",
+        "01B314": "Read plus $0400.",
+        "01B317": "Store upward speed.",
+        "01B319": "Join the horizontal reversal."
+      }
+    },
+    {
+      "at": "01B31B",
+      "count": 15,
+      "m": 16,
+      "x": 8,
+      "role": "Without support, use downward motion. Both side routes negate the current horizontal velocity.",
+      "notes": {
+        "01B31B": "Load the speed magnitude.",
+        "01B322": "Store minus $0400.",
+        "01B324": "Read the current horizontal velocity.",
+        "01B32A": "Store its two's-complement negative while retaining the original at +$37.",
+        "01B32E": "Test side bit one again.",
+        "01B331": "A clear bit selects minus one pixel.",
+        "01B335": "Increment integer X by one.",
+        "01B336": "The plus-one route wins if both side bits are present.",
+        "01B338": "Join the transition to vertical travel."
+      }
+    },
+    {
+      "at": "01B33A",
+      "count": 4,
+      "m": 16,
+      "x": 8,
+      "role": "Negative one-pixel side adjustment.",
+      "notes": {
+        "01B33C": "Subtract one from integer X.",
+        "01B33D": "Store the new position.",
+        "01B33F": "Enter vertical travel."
+      }
+    },
+    {
+      "at": "01B341",
+      "count": 14,
+      "m": 8,
+      "x": 8,
+      "role": "Loss of support without a side causes a grid snap with no velocity reversal.",
+      "notes": {
+        "01B343": "Read the horizontal radius byte of the second box.",
+        "01B346": "Mask to two pixels.",
+        "01B349": "Store this value as a scratch word.",
+        "01B34C": "Memory BIT puts bit fifteen of horizontal speed into N.",
+        "01B34E": "Nonnegative speed uses the other edge.",
+        "01B353": "For leftward motion, add sixteen before alignment.",
+        "01B356": "Align to a sixteen-pixel boundary.",
+        "01B35A": "Subtract the two-pixel radius.",
+        "01B35D": "One more pixel gives the current cell origin plus thirteen.",
+        "01B35E": "Join the integer X write."
+      }
+    },
+    {
+      "at": "01B360",
+      "count": 11,
+      "m": 16,
+      "x": 8,
+      "role": "Rightward loss of support and common transition to action four.",
+      "notes": {
+        "01B362": "Align X to its current cell origin.",
+        "01B366": "Add the two-pixel radius.",
+        "01B369": "The extra pixel gives origin plus three.",
+        "01B36A": "Write integer X.",
+        "01B36C": "Restore byte A for all side and edge routes.",
+        "01B370": "Select vertical action four.",
+        "01B372": "Advance the current state.",
+        "01B376": "Tail-call submission."
+      }
+    },
+    {
+      "at": "01B37A",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Vertical travel also requires a surviving activity byte.",
+      "notes": {
+        "01B37C": "Nonzero proceeds with movement.",
+        "01B37E": "Zero jumps to the shared cancellation."
+      }
+    },
+    {
+      "at": "01B381",
+      "count": 6,
+      "m": 8,
+      "x": 8,
+      "role": "Move vertically and recompute contact before checking for support.",
+      "notes": {
+        "01B381": "Integrate the vertical speed.",
+        "01B385": "Run terrain resolution.",
+        "01B38B": "Check bit three first.",
+        "01B38D": "A clear bit permits the support test.",
+        "01B38F": "Otherwise cancel."
+      }
+    },
+    {
+      "at": "01B392",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "A support contact bypasses both probes.",
+      "notes": {
+        "01B392": "Check bit two.",
+        "01B394": "Without support, evaluate terrain behind the current horizontal direction.",
+        "01B396": "Support alone goes directly to action two. This path does not restore the saved horizontal speed."
+      }
+    },
+    {
+      "at": "01B398",
+      "count": 21,
+      "m": 8,
+      "x": 8,
+      "role": "Two material samples can keep vertical travel active. The first qualifying sample short-circuits the second.",
+      "notes": {
+        "01B39A": "Use only the signed high byte of current horizontal speed.",
+        "01B39C": "Double the byte.",
+        "01B39F": "Negate it, yielding plus eight for leftward velocity or minus eight for rightward velocity.",
+        "01B3A0": "Store the signed horizontal probe offset.",
+        "01B3A2": "Read the second box's Y radius.",
+        "01B3A5": "Use plus two first.",
+        "01B3A7": "Read the material at the positive vertical offset.",
+        "01B3AB": "Compare against $33 as an unsigned byte.",
+        "01B3AD": "At least $33 goes directly to advance and submission, retaining action four.",
+        "01B3B4": "Invert the offset to minus two.",
+        "01B3B6": "Read the other material.",
+        "01B3BC": "The same threshold keeps vertical travel.",
+        "01B3BE": "Both probes failed. Test the signed high byte of vertical speed.",
+        "01B3C0": "Only zero or positive speed enters the alignment path.",
+        "01B3C2": "Negative speed cancels instead."
+      }
+    },
+    {
+      "at": "01B3C5",
+      "count": 13,
+      "m": 8,
+      "x": 8,
+      "role": "After two failed probes with nonnegative vertical speed, align to the lower edge of the cell.",
+      "notes": {
+        "01B3C7": "Read the vertical radius.",
+        "01B3CA": "Mask to two.",
+        "01B3CD": "Keep it in a scratch word.",
+        "01B3D0": "Test bit fifteen of the full vertical speed.",
+        "01B3D2": "The preceding high-byte sign test already excluded this negative case on the known path.",
+        "01B3D7": "Add sixteen to integer Y.",
+        "01B3DA": "Align down.",
+        "01B3DE": "Subtract the radius, giving the cell origin plus fourteen.",
+        "01B3E1": "Join the coordinate write."
+      }
+    },
+    {
+      "at": "01B3E3",
+      "count": 18,
+      "m": 16,
+      "x": 8,
+      "role": "The alternate Y expression and shared horizontal restoration have different entry conditions.",
+      "notes": {
+        "01B3E3": "The alternate signed path computes the previous cell origin plus two. No preceding negative-speed path through $B3C0 reaches this instruction.",
+        "01B3F0": "Write integer Y on the alignment path.",
+        "01B3F2": "Reload the original horizontal direction from +$37.",
+        "01B3F4": "Replace the current horizontal speed.",
+        "01B3FC": "Negate vertical speed for a later return to vertical travel.",
+        "01B3FE": "Restore byte A.",
+        "01B400": "Direct support rejoins here with byte A and no velocity repair.",
+        "01B402": "Select horizontal action two.",
+        "01B404": "A successful material probe enters here, bypassing action selection.",
+        "01B408": "Tail-call the common submission service."
+      }
+    },
+    {
+      "at": "01B40C",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "Three outer phase entries converge on deferred cleanup.",
+      "notes": {
+        "01B40E": "Select phase ten.",
+        "01B410": "Clear the action byte.",
+        "01B412": "Return without falling through to the adjacent request code."
+      }
+    },
+    {
+      "at": "01B419",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Phase ten balances both counters and releases the slot.",
+      "notes": {
+        "01B419": "Decrement the successful allocation count.",
+        "01B41C": "Decrement the count incremented in the child's initializer.",
+        "01B41F": "Tail-call the $40-byte weapon-slot release."
+      }
+    },
+    {
+      "at": "01B167",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "The charged field's own phase table is separate from the two discharges.",
+      "notes": {
+        "01B167": "Read the field phase.",
+        "01B169": "Dispatch through the table at $01:B16C."
+      }
+    },
+    {
+      "at": "01B178",
+      "count": 20,
+      "m": 8,
+      "x": 8,
+      "role": "The charged field independently requests two weapon records in left-to-right order.",
+      "notes": {
+        "01B17A": "Set field phase two.",
+        "01B17C": "Increment the field's own player weapon count.",
+        "01B17F": "Increment the field gate.",
+        "01B181": "Clear X fraction.",
+        "01B183": "Clear Y fraction.",
+        "01B185": "Clear the field counter.",
+        "01B193": "First request carries subtype zero.",
+        "01B195": "Attempt the negative-X child.",
+        "01B198": "Discard that request's result and select subtype one.",
+        "01B19A": "Attempt the positive-X child even if the first attempt failed.",
+        "01B19F": "Install the field's own low box byte.",
+        "01B1A3": "Finish the $BA72 address.",
+        "01B1A5": "Neither failure cancels the field."
+      }
+    },
+    {
+      "at": "01B201",
+      "count": 17,
+      "m": 8,
+      "x": 8,
+      "role": "The local factory returns carry clear on success. It stores no pointer to the field.",
+      "notes": {
+        "01B201": "Save the caller flags and widths.",
+        "01B202": "Use a byte accumulator.",
+        "01B204": "Use word indexes.",
+        "01B206": "Preserve the subtype in absolute scratch $0001.",
+        "01B209": "Request a player weapon slot.",
+        "01B20D": "Z clear skips the counter and all child stores.",
+        "01B20F": "Increment $0A0D only after reservation succeeds.",
+        "01B214": "Activate the child with status one.",
+        "01B219": "Write the player weapon selector $0F.",
+        "01B21E": "Copy the field attributes, later replaced during setup.",
+        "01B221": "Recover the subtype.",
+        "01B224": "Store it at child +$0B.",
+        "01B227": "Force outer phase zero. This factory does not explicitly clear +$02.",
+        "01B22A": "Restore the saved status before setting carry."
+      }
+    },
+    {
+      "at": "01B22B",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Successful child allocation.",
+      "notes": {
+        "01B22B": "Report success with carry clear."
+      }
+    },
+    {
+      "at": "01B22D",
+      "count": 1,
+      "m": 8,
+      "x": 16,
+      "role": "Failed child allocation restores the caller's status first.",
+      "notes": {
+        "01B22D": "The failure route arrives with word indexes. PLP restores the caller widths."
+      }
+    },
+    {
+      "at": "01B22E",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Failed child allocation.",
+      "notes": {
+        "01B22E": "Report failure with carry set. The caller does not test this result."
+      }
+    },
+    {
+      "at": "02D8C4",
+      "count": 13,
+      "m": 8,
+      "x": 16,
+      "role": "First-free scan matches the nine-record dispatch range.",
+      "notes": {
+        "02D8C4": "Set both widths to sixteen.",
+        "02D8C6": "Try $10D8 first.",
+        "02D8C9": "Read status and phase as one word.",
+        "02D8CC": "Zero branches to a common success return.",
+        "02D8D0": "Advance by $40.",
+        "02D8D4": "Stop at $1318.",
+        "02D8D7": "Repeat while lower.",
+        "02D8D9": "Narrow the accumulator only.",
+        "02D8DB": "Return one with Z clear."
+      }
+    },
+    {
+      "at": "02D8C1",
+      "count": 2,
+      "m": 16,
+      "x": 16,
+      "role": "Successful search retains word X.",
+      "notes": {
+        "02D8C1": "Set Z and restore byte A.",
+        "02D8C3": "Return the free slot address in X."
+      }
+    },
+    {
+      "at": "02D933",
+      "count": 7,
+      "m": 8,
+      "x": 8,
+      "role": "Weapon release clears four words.",
+      "notes": {
+        "02D935": "Clear status and phase.",
+        "02D937": "Clear action and substate, which the ground factory relies on.",
+        "02D939": "Clear +$0E and +$0F.",
+        "02D93B": "Clear the word at +$2C. This sequence leaves +$30 and +$3A unchanged.",
+        "02D93D": "Restore byte A."
+      }
+    },
+    {
+      "at": "01B413",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Only the field's phase-ten pointer enters this adjacent request before shared cleanup.",
+      "notes": {
+        "01B413": "Field-specific request argument.",
+        "01B415": "Issue the request and fall through into the shared decrements. The ground actors' table points directly past this call."
+      }
+    },
+    {
+      "at": "80F84E",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "The charged field uses weapon ID $12 in the same directory.",
+      "notes": {
+        "80F84E": "Call the separate charged field controller.",
+        "80F852": "Return to the weapon scan."
+      }
+    },
+    {
+      "at": "04C0F7",
+      "count": 17,
+      "m": 8,
+      "x": 8,
+      "role": "Contact resolution replaces the low contact byte while preserving the adjacent byte.",
+      "notes": {
+        "04C0F7": "Save caller status.",
+        "04C0FB": "Read the current bounds pointer.",
+        "04C0FD": "Skip both tests if no descriptor is installed.",
+        "04C100": "Save the caller slot in X.",
+        "04C104": "Switch to direct page zero.",
+        "04C109": "Keep the high byte only.",
+        "04C10C": "Clear the previous +$2B flags.",
+        "04C10E": "Run the first contact pass.",
+        "04C111": "Run the second contact pass.",
+        "04C114": "Restore the actor direct page.",
+        "04C115": "Restore the caller's byte widths."
+      }
+    },
+    {
+      "at": "04BE4F",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Material query wrapper for both probes.",
+      "notes": {
+        "04BE4F": "Use the slot in direct page.",
+        "04BE52": "Return a byte to the $33 comparison."
+      }
+    },
+    {
+      "at": "04BE53",
+      "count": 10,
+      "m": 8,
+      "x": 8,
+      "role": "Preserve the caller context and use word X to reference the weapon slot.",
+      "notes": {
+        "04BE53": "Save direct page.",
+        "04BE55": "Save flags after X.",
+        "04BE59": "Move the actor address into X.",
+        "04BE5D": "Switch direct page to zero.",
+        "04BE5E": "Use byte A for signed component addition.",
+        "04BE60": "Skip the alternate entry."
+      }
+    },
+    {
+      "at": "04BE69",
+      "count": 42,
+      "m": 8,
+      "x": 16,
+      "role": "Signed offsets select a live foreground map word, which in turn selects the material.",
+      "notes": {
+        "04BE6B": "Read signed probe X.",
+        "04BE6F": "Sign-extend negative X.",
+        "04BE72": "Add the weapon's integer X low byte.",
+        "04BE78": "Propagate carry and sign extension.",
+        "04BE7E": "Read signed probe Y.",
+        "04BE82": "Sign-extend negative Y.",
+        "04BE85": "Add the weapon's integer Y low byte.",
+        "04BE8F": "Propagate carry and sign extension.",
+        "04BEA3": "Widen A for the map lookup.",
+        "04BEA5": "Resolve the foreground byte offset.",
+        "04BEA8": "Read the mutable map word.",
+        "04BEAC": "Use that word as the material index.",
+        "04BEB0": "Store the low address of the material table.",
+        "04BEB5": "Supply the bank from $09C4.",
+        "04BEB7": "Read through the long pointer.",
+        "04BEB9": "Keep only the low material byte.",
+        "04BEBC": "Restore the caller widths."
+      }
+    },
+    {
+      "at": "02D7F3",
+      "count": 12,
+      "m": 8,
+      "x": 8,
+      "role": "Horizontal integration preserves the fractional byte and propagates the carry.",
+      "notes": {
+        "02D7F4": "Widen A and clear carry.",
+        "02D7F8": "Add the signed horizontal word to fraction and low X.",
+        "02D7FE": "Test the velocity's high byte.",
+        "02D800": "A negative value uses $FF as the extension byte.",
+        "02D804": "Otherwise add only carry to high X.",
+        "02D808": "Restore the caller status."
+      }
+    },
+    {
+      "at": "02D80A",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "Negative horizontal branch.",
+      "notes": {
+        "02D80C": "Add $FF and carry to complete the signed displacement.",
+        "02D810": "Restore caller status."
+      }
+    },
+    {
+      "at": "02D812",
+      "count": 13,
+      "m": 8,
+      "x": 8,
+      "role": "Vertical integration subtracts the signed word from the coordinate.",
+      "notes": {
+        "02D817": "Set carry for subtraction.",
+        "02D818": "Subtract vertical speed from fraction and low integer Y.",
+        "02D820": "Negative speed takes the sign extension branch.",
+        "02D824": "Subtract the borrow from high Y.",
+        "02D828": "Restore caller status."
+      }
+    },
+    {
+      "at": "02D82A",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "Negative native vertical speed increases Y.",
+      "notes": {
+        "02D82C": "Subtract $FF and the borrow from the high coordinate byte.",
+        "02D830": "Restore caller status."
+      }
+    },
+    {
+      "at": "02D809",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Width-restored return.",
+      "notes": {
+        "02D809": "Resume in byte mode."
+      }
+    },
+    {
+      "at": "02D811",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Width-restored return.",
+      "notes": {
+        "02D811": "Resume in byte mode."
+      }
+    },
+    {
+      "at": "02D829",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Width-restored return.",
+      "notes": {
+        "02D829": "Resume in byte mode."
+      }
+    },
+    {
+      "at": "02D831",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Width-restored return.",
+      "notes": {
+        "02D831": "Resume in byte mode."
+      }
+    },
+    {
+      "at": "04C116",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Width-restored return.",
+      "notes": {
+        "04C116": "Resume in byte mode."
+      }
+    },
+    {
+      "at": "04BEBD",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Complete the material lookup after restoring widths.",
+      "notes": {
+        "04BEBD": "Recover X in its saved byte width.",
+        "04BEBE": "Restore the weapon slot as direct page.",
+        "04BEBF": "Return through the wrapper."
+      }
+    },
+    {
+      "at": "04CB86",
+      "count": 9,
+      "m": 8,
+      "x": 16,
+      "role": "The receiver scan distinguishes the pre-release gate from weapon ID.",
+      "notes": {
+        "04CB86": "Start the weapon scan at $10D8.",
+        "04CB8E": "Skip empty slots.",
+        "04CB90": "Read the candidate weapon's +$30, independently of the receiver's own gate.",
+        "04CB93": "A nonzero value prevents collision testing.",
+        "04CB98": "The field's ID $12 takes a separate special case.",
+        "04CB9A": "A released $0F follows the other branch."
+      }
+    }
+  ],
+  "fields": [
+    {
+      "base": "Ground discharge direct page",
+      "offset": "+$00",
+      "size": 1,
+      "meaning": "Status one on allocation. Restricted execution only runs the full controller if bit seven is set.",
+      "refs": [
+        "01B214",
+        "80DBC9",
+        "80DBCD",
+        "02D935"
+      ]
+    },
+    {
+      "base": "Ground discharge direct page",
+      "offset": "+$01",
+      "size": 1,
+      "meaning": "Even phase offset. Setup selects two. Cleanup converges at ten.",
+      "refs": [
+        "01B230",
+        "01B243",
+        "01B2CE",
+        "01B40E",
+        "02D935"
+      ]
+    },
+    {
+      "base": "Ground discharge direct page",
+      "offset": "+$02",
+      "size": 1,
+      "meaning": "Action zero tracks the player, two travels horizontally and four travels vertically.",
+      "refs": [
+        "01B29A",
+        "01B2DC",
+        "01B2DE",
+        "01B370",
+        "01B402",
+        "01B410",
+        "02D937"
+      ]
+    },
+    {
+      "base": "Ground discharge direct page",
+      "offset": "+$04",
+      "size": 3,
+      "meaning": "X fraction then integer word. Setup clears the fraction and windup copies the player's integer X.",
+      "refs": [
+        "01B24B",
+        "01B2B6",
+        "01B336",
+        "01B33D",
+        "01B36A"
+      ]
+    },
+    {
+      "base": "Ground discharge direct page",
+      "offset": "+$07",
+      "size": 3,
+      "meaning": "Y fraction then integer word. The initial integer coordinate is player Y plus 16.",
+      "refs": [
+        "01B24D",
+        "01B2C1",
+        "01B3F0"
+      ]
+    },
+    {
+      "base": "Ground discharge direct page",
+      "offset": "+$0A",
+      "size": 1,
+      "meaning": "Weapon $0F. This pool has no level-event placement family.",
+      "refs": [
+        "01B219",
+        "80DBFF"
+      ]
+    },
+    {
+      "base": "Ground discharge direct page",
+      "offset": "+$0B",
+      "size": 1,
+      "meaning": "Subtype zero requests the negative horizontal velocity. Nonzero selects the positive velocity.",
+      "refs": [
+        "01B224",
+        "01B279",
+        "01B27B",
+        "01B27E"
+      ]
+    },
+    {
+      "base": "Ground discharge direct page",
+      "offset": "+$0E",
+      "size": 1,
+      "meaning": "Activity byte. Dispatch removes bit seven. Both moving actions cancel if the remaining byte is zero.",
+      "refs": [
+        "80DBFD",
+        "01B2E9",
+        "01B37A"
+      ]
+    },
+    {
+      "base": "Ground discharge direct page",
+      "offset": "+$11",
+      "size": 1,
+      "meaning": "Copied attributes are replaced with player bits $30 and constant bits $06.",
+      "refs": [
+        "01B21E",
+        "01B25B",
+        "01B25D",
+        "01B25F"
+      ]
+    },
+    {
+      "base": "Ground discharge direct page",
+      "offset": "+$1A",
+      "size": 2,
+      "meaning": "Current horizontal speed, signed plus or minus $0400 subpixels per update. Side contact reverses it.",
+      "refs": [
+        "01B28C",
+        "01B324",
+        "01B32A",
+        "01B34C",
+        "01B39A",
+        "01B3F4"
+      ]
+    },
+    {
+      "base": "Ground discharge direct page",
+      "offset": "+$1C",
+      "size": 2,
+      "meaning": "Positive is up. Both sides initially store minus $0400. A supported side collision sets plus $0400.",
+      "refs": [
+        "01B297",
+        "01B317",
+        "01B322",
+        "01B3BE",
+        "01B3D0",
+        "01B3FC"
+      ]
+    },
+    {
+      "base": "Ground discharge direct page",
+      "offset": "+$20",
+      "size": 2,
+      "meaning": "Bounds pointer $BA76. The snap and sample routines read dimensions from the trailing box directly.",
+      "refs": [
+        "01B272",
+        "01B343",
+        "01B3A2",
+        "01B3C7"
+      ]
+    },
+    {
+      "base": "Ground discharge direct page",
+      "offset": "+$22",
+      "size": 2,
+      "meaning": "Previous integer X, overwritten during windup together with current X.",
+      "refs": [
+        "80DBF3",
+        "01B2B8"
+      ]
+    },
+    {
+      "base": "Ground discharge direct page",
+      "offset": "+$29",
+      "size": 1,
+      "meaning": "Signed horizontal probe displacement opposite current velocity, eight pixels.",
+      "refs": [
+        "01B39A",
+        "01B3A0",
+        "04BE6B"
+      ]
+    },
+    {
+      "base": "Ground discharge direct page",
+      "offset": "+$2A",
+      "size": 1,
+      "meaning": "Signed vertical sample displacement. Test plus two before minus two.",
+      "refs": [
+        "01B3A5",
+        "01B3B4",
+        "04BE7E"
+      ]
+    },
+    {
+      "base": "Ground discharge direct page",
+      "offset": "+$2B",
+      "size": 1,
+      "meaning": "Terrain result. Side mask three, support bit two, cancellation bit three.",
+      "refs": [
+        "01B2F5",
+        "01B2F7",
+        "01B2FB",
+        "01B2FF",
+        "01B32E",
+        "01B389",
+        "01B38B",
+        "01B392",
+        "04C10C"
+      ]
+    },
+    {
+      "base": "Ground discharge direct page",
+      "offset": "+$30",
+      "size": 1,
+      "meaning": "Pre-release byte incremented on setup and cleared at launch. Common cleanup does not clear it.",
+      "refs": [
+        "01B253",
+        "01B2DA",
+        "02D93B",
+        "04CB90",
+        "04CB93"
+      ]
+    },
+    {
+      "base": "Ground discharge direct page",
+      "offset": "+$31",
+      "size": 2,
+      "meaning": "Additional descriptor address $E076 installed at setup.",
+      "refs": [
+        "01B277"
+      ]
+    },
+    {
+      "base": "Ground discharge direct page",
+      "offset": "+$37",
+      "size": 2,
+      "meaning": "Saved initial horizontal velocity, unchanged by a side turn and restored on the two-probe exit with nonnegative vertical speed.",
+      "refs": [
+        "01B28E",
+        "01B3F2",
+        "01B3F4"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$0001",
+      "size": 1,
+      "meaning": "Factory scratch for the subtype across the pool search.",
+      "refs": [
+        "01B206",
+        "01B221"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$09DA",
+      "size": 1,
+      "meaning": "Player state must equal $72 while the discharge is waiting.",
+      "refs": [
+        "01B2C5",
+        "01B2C8"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$09E7",
+      "size": 1,
+      "meaning": "Player marker bit six releases this discharge.",
+      "refs": [
+        "01B2D3",
+        "01B2D6"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$0A0D",
+      "size": 1,
+      "meaning": "Successful allocation increments this counter before the child runs. Final retirement decrements it.",
+      "refs": [
+        "01B20F",
+        "01B419"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$0A55",
+      "size": 1,
+      "meaning": "Each child increments this only in its initializer. The field increments it separately. Shared phase ten decrements once per record.",
+      "refs": [
+        "01B17C",
+        "01B255",
+        "01B41C"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$1F25",
+      "size": 1,
+      "meaning": "Weapon scheduling mode. The first return after ground setup is a word-width exception that includes the next byte.",
+      "refs": [
+        "80DBAE",
+        "80DBDC"
+      ]
+    },
+    {
+      "base": "Ordinary ROM data bank $06",
+      "offset": "$BA76",
+      "size": 10,
+      "meaning": "Two centered five-byte boxes. The leading radii are thirteen and fifteen. The second radii at $BA7D and $BA7E are two and two.",
+      "refs": [
+        "01B26F",
+        "01B343",
+        "01B3A2",
+        "01B3C7"
+      ]
+    },
+    {
+      "base": "Ordinary ROM data bank $06",
+      "offset": "$BA80",
+      "size": 2,
+      "meaning": "Unsigned speed magnitude $0400, four pixels per update. Negations use word complement followed by increment.",
+      "refs": [
+        "01B280",
+        "01B289",
+        "01B290",
+        "01B314",
+        "01B31B"
+      ]
+    }
+  ],
+  "pointers": [
+    {
+      "at": "80F7C6",
+      "width": 2,
+      "target": "80F83F",
+      "use": "80DC03",
+      "meaning": "The same-bank table at $F7A8 plus twice $0F points to the bridge.",
+      "bank": "80"
+    },
+    {
+      "at": "01B235",
+      "width": 2,
+      "target": "01B241",
+      "use": "01B232",
+      "meaning": "Phase zero setup.",
+      "bank": "01"
+    },
+    {
+      "at": "01B237",
+      "width": 2,
+      "target": "01B29A",
+      "use": "01B232",
+      "meaning": "Phase two active action.",
+      "bank": "01"
+    },
+    {
+      "at": "01B239",
+      "width": 2,
+      "target": "01B40C",
+      "use": "01B232",
+      "meaning": "Phase four shares the first cleanup.",
+      "bank": "01"
+    },
+    {
+      "at": "01B23B",
+      "width": 2,
+      "target": "01B40C",
+      "use": "01B232",
+      "meaning": "Phase six aliases phase four.",
+      "bank": "01"
+    },
+    {
+      "at": "01B23D",
+      "width": 2,
+      "target": "01B40C",
+      "use": "01B232",
+      "meaning": "Phase eight aliases phase four.",
+      "bank": "01"
+    },
+    {
+      "at": "01B23F",
+      "width": 2,
+      "target": "01B419",
+      "use": "01B232",
+      "meaning": "Phase ten has a separate handler.",
+      "bank": "01"
+    },
+    {
+      "at": "01B29F",
+      "width": 2,
+      "target": "01B2B1",
+      "use": "01B29C",
+      "meaning": "Action zero follows player state.",
+      "bank": "01"
+    },
+    {
+      "at": "01B2A1",
+      "width": 2,
+      "target": "01B2E9",
+      "use": "01B29C",
+      "meaning": "Action two.",
+      "bank": "01"
+    },
+    {
+      "at": "01B2A3",
+      "width": 2,
+      "target": "01B37A",
+      "use": "01B29C",
+      "meaning": "Action four.",
+      "bank": "01"
+    },
+    {
+      "at": "01B16C",
+      "width": 2,
+      "target": "01B178",
+      "use": "01B169",
+      "meaning": "Phase zero initializes the field and requests the two discharges.",
+      "bank": "01"
+    },
+    {
+      "at": "01B176",
+      "width": 2,
+      "target": "01B413",
+      "use": "01B169",
+      "meaning": "Field phase ten enters the request before the common cleanup.",
+      "bank": "01"
+    },
+    {
+      "at": "01B270",
+      "width": 2,
+      "target": "06BA76",
+      "use": "01B26F",
+      "meaning": "Word for the ordinary weapon boxes in data bank $06.",
+      "bank": "06"
+    },
+    {
+      "at": "01B275",
+      "width": 2,
+      "target": "06E076",
+      "use": "01B274",
+      "meaning": "Second descriptor address in data bank $06.",
+      "bank": "06"
+    },
+    {
+      "at": "80F7CC",
+      "width": 2,
+      "target": "80F84E",
+      "use": "80DC03",
+      "meaning": "Directory word at $F7A8 + 2 * $12 for the parent.",
+      "bank": "80"
+    },
+    {
+      "at": "80F840",
+      "width": 3,
+      "target": "01B230",
+      "use": "80F83F",
+      "meaning": "Long operand selects the weapon controller in bank $01."
+    },
+    {
+      "at": "80DBAC",
+      "width": 2,
+      "target": "80DBEF",
+      "use": "80DBAB",
+      "meaning": "Ordinary weapon dispatch.",
+      "bank": "80"
+    },
+    {
+      "at": "80DBD0",
+      "width": 2,
+      "target": "80DBF9",
+      "use": "80DBCF",
+      "meaning": "Restricted weapon dispatch.",
+      "bank": "80"
+    },
+    {
+      "at": "01B196",
+      "width": 2,
+      "target": "01B201",
+      "use": "01B195",
+      "meaning": "Create subtype zero.",
+      "bank": "01"
+    },
+    {
+      "at": "01B19B",
+      "width": 2,
+      "target": "01B201",
+      "use": "01B19A",
+      "meaning": "Create subtype one.",
+      "bank": "01"
+    },
+    {
+      "at": "01B20A",
+      "width": 3,
+      "target": "02D8C4",
+      "use": "01B209",
+      "meaning": "Allocate a player weapon slot."
+    },
+    {
+      "at": "01B268",
+      "width": 3,
+      "target": "04B967",
+      "use": "01B267",
+      "meaning": "Initialize the ground state."
+    },
+    {
+      "at": "01B2E1",
+      "width": 3,
+      "target": "04C0F7",
+      "use": "01B2E0",
+      "meaning": "Resolve terrain at launch."
+    },
+    {
+      "at": "01B2EE",
+      "width": 3,
+      "target": "02D7F3",
+      "use": "01B2ED",
+      "meaning": "Integrate X only."
+    },
+    {
+      "at": "01B2F2",
+      "width": 3,
+      "target": "04C0F7",
+      "use": "01B2F1",
+      "meaning": "Horizontal contact check."
+    },
+    {
+      "at": "01B308",
+      "width": 3,
+      "target": "02D636",
+      "use": "01B307",
+      "meaning": "Transfer to position submission."
+    },
+    {
+      "at": "01B377",
+      "width": 3,
+      "target": "02D636",
+      "use": "01B376",
+      "meaning": "Submit after changing to vertical travel."
+    },
+    {
+      "at": "01B37F",
+      "width": 2,
+      "target": "01B2CC",
+      "use": "01B37E",
+      "meaning": "Cancel on an inactive prior pass.",
+      "bank": "01"
+    },
+    {
+      "at": "01B382",
+      "width": 3,
+      "target": "02D812",
+      "use": "01B381",
+      "meaning": "Integrate Y only."
+    },
+    {
+      "at": "01B386",
+      "width": 3,
+      "target": "04C0F7",
+      "use": "01B385",
+      "meaning": "Vertical contact check."
+    },
+    {
+      "at": "01B390",
+      "width": 2,
+      "target": "01B2CC",
+      "use": "01B38F",
+      "meaning": "Cancel on bit three.",
+      "bank": "01"
+    },
+    {
+      "at": "01B3A8",
+      "width": 3,
+      "target": "04BE4F",
+      "use": "01B3A7",
+      "meaning": "First material probe."
+    },
+    {
+      "at": "01B3B7",
+      "width": 3,
+      "target": "04BE4F",
+      "use": "01B3B6",
+      "meaning": "Second material probe."
+    },
+    {
+      "at": "01B3C3",
+      "width": 2,
+      "target": "01B2CC",
+      "use": "01B3C2",
+      "meaning": "Cancel on missing support in the downward direction.",
+      "bank": "01"
+    },
+    {
+      "at": "01B409",
+      "width": 3,
+      "target": "02D636",
+      "use": "01B408",
+      "meaning": "End the vertical pass by submitting the position."
+    },
+    {
+      "at": "01B420",
+      "width": 3,
+      "target": "02D933",
+      "use": "01B41F",
+      "meaning": "Tail-call common weapon release."
+    },
+    {
+      "at": "80F84F",
+      "width": 3,
+      "target": "01B167",
+      "use": "80F84E",
+      "meaning": "Long call to the charged field."
+    },
+    {
+      "at": "04BE50",
+      "width": 2,
+      "target": "04BE53",
+      "use": "04BE4F",
+      "meaning": "Near call into the direct-page material query.",
+      "bank": "04"
+    },
+    {
+      "at": "04BEA6",
+      "width": 2,
+      "target": "04BF2F",
+      "use": "04BEA5",
+      "meaning": "Foreground scene lookup.",
+      "bank": "04"
+    }
+  ],
+  "gaps": [
+    "The direct support branch at $01:B396 bypasses $01:B3F2 through $01:B3FC. X3TriadGround.Vertical always restores initial X velocity and negates Y velocity when support is present. For example, rightward launch then horizontal flags $05 then vertical flags $04 leaves native X velocity at minus four, whereas C# restores plus four. The inspected charged tests check an inside corner followed by zero flags. Whether the alternate contact sequence occurs on a real map is unverified.",
+    "The active table starts at $01:B2B1 for action zero. Its three words do not point at the adjacent $01:B2A5 sequence. X3TriadGround.Step uses a setup step before anchoring. The adapter reads an exact $40 leader pose, while native $01:B2D6 tests a player bit. The host also sweeps the initial probe from the player. Frame alignment and combined marker values need comparison.",
+    "Native material comparisons use all eight bits. X3TriadThunderWeapon.Material masks to seven. This could affect high-bit values below $33 after masking. The existence of a relevant high-bit terrain sample has not been established. The negative branch at $01:B3D2 likewise lacks an admitted predecessor on the traced path.",
+    "Static review only. The placement count is inapplicable to the player weapon pool. No live cast, stage replay or receiver damage test was run."
+  ]
+}

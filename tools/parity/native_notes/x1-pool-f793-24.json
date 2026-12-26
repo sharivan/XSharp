@@ -1,0 +1,1585 @@
+{
+  "id": "x1-pool-f793-24",
+  "game": "X1",
+  "title": "Storm Eagle tornado $24 admission, expansion and player displacement",
+  "summary": "Room event $20 creates enemy $52. Its tornado action has one opportunity to reserve projectile $24, consuming the marker even if all eight slots are occupied. The first active child call with flags $10 changes phase and decrements the newly loaded $55 counter before any horizontal motion. Counting setup as call zero, the first move is call 57 and the last possible move is call 140. A successful overlap shifts player integer X by four pixels even though the projectile damage byte is zero.",
+  "sources": [
+    "docs/bosses/review/X1-StormEagle.md",
+    "docs/bosses/encounters/X1-StormEagle.md",
+    "docs/parity/native-code/x1/x1-storm-eagle.md",
+    "MegaEDXCore/Research/mmx1-storm-eagle.json",
+    "XSharp.Bosses.X1/Controllers/StormEagleControl.cs",
+    "XSharp.Bosses.X1/EagleShot.cs",
+    "XSharp.Tests/X1StormEagleControlTests.cs",
+    "tests/XSharp.LevelSmoke/EagleSmoke.cs"
+  ],
+  "blocks": [
+    {
+      "at": "80D3B1",
+      "count": 17,
+      "m": 8,
+      "x": 8,
+      "role": "Placed event scan",
+      "notes": {
+        "80D3B3": "Start at $1D08.",
+        "80D3B7": "Force byte widths before examining each event.",
+        "80D3BB": "Skip unoccupied records.",
+        "80D3BF": "Double the event ID.",
+        "80D3C1": "Index the bank $80 event directory.",
+        "80D3C7": "Step sixteen bytes.",
+        "80D3CA": "Stop before $1E08."
+      }
+    },
+    {
+      "at": "80F696",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Room bridge",
+      "notes": {
+        "80F696": "Enter the room controller with D at a placed event."
+      }
+    },
+    {
+      "at": "87FD4F",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Room phase dispatch",
+      "notes": {
+        "87FD4F": "Read the raw phase byte.",
+        "87FD51": "Select a word from the program bank."
+      }
+    },
+    {
+      "at": "87FD5A",
+      "count": 7,
+      "m": 8,
+      "x": 8,
+      "role": "Reject admission beyond the trigger",
+      "notes": {
+        "87FD5C": "Record phase two before comparing.",
+        "87FD65": "If the player is already strictly right of the event, remove the event.",
+        "87FD67": "Otherwise wait for another call."
+      }
+    },
+    {
+      "at": "87FD68",
+      "count": 1,
+      "m": 16,
+      "x": 8,
+      "role": "Past the trigger on first admission",
+      "notes": {
+        "87FD68": "Clear the room record."
+      }
+    },
+    {
+      "at": "87FD6C",
+      "count": 5,
+      "m": 8,
+      "x": 8,
+      "role": "Subsequent crossing check",
+      "notes": {
+        "87FD73": "Carry clear means event X is strictly less than player X.",
+        "87FD75": "Equality still waits."
+      }
+    },
+    {
+      "at": "87FD76",
+      "count": 10,
+      "m": 16,
+      "x": 8,
+      "role": "Regular room limits",
+      "notes": {
+        "87FD7B": "Stage values nine and above branch to alternate limits.",
+        "87FD80": "Fix both horizontal limits at 7008.",
+        "87FD89": "Fix both vertical limits at 47.",
+        "87FD8F": "Join the lock sequence."
+      }
+    },
+    {
+      "at": "87FD91",
+      "count": 13,
+      "m": 16,
+      "x": 8,
+      "role": "Alternate room and common admission",
+      "notes": {
+        "87FD94": "The alternate room fixes horizontal bounds at 4192.",
+        "87FD9C": "Request the encounter lock.",
+        "87FDA5": "Keep phase four until the boss fits.",
+        "87FDAF": "Wait until the camera reaches its target.",
+        "87FDB1": "Request an enemy record, returning byte A and word indexes."
+      }
+    },
+    {
+      "at": "87FDB5",
+      "count": 6,
+      "m": 8,
+      "x": 16,
+      "role": "Enemy construction",
+      "notes": {
+        "87FDB5": "A full enemy pool leaves the event pending for retry.",
+        "87FDB7": "Mark the chosen slot occupied.",
+        "87FDBC": "Write enemy ID $52.",
+        "87FDBF": "Clear the setup latch after success.",
+        "87FDC2": "Retire the event."
+      }
+    },
+    {
+      "at": "87FDC6",
+      "count": 1,
+      "m": 16,
+      "x": 8,
+      "role": "Return with event pending",
+      "notes": {
+        "87FDC6": "Both failure routes return here. RTL does not depend on the different incoming widths."
+      }
+    },
+    {
+      "at": "80D24D",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "Projectile pass order",
+      "notes": {
+        "80D24D": "Test the projectile scheduling gate.",
+        "80D250": "Zero selects ordinary admission.",
+        "80D252": "Run the restricted scan.",
+        "80D255": "Join the next pool."
+      }
+    },
+    {
+      "at": "80D257",
+      "count": 5,
+      "m": 8,
+      "x": 8,
+      "role": "Ordinary pass and intervening work",
+      "notes": {
+        "80D257": "Run the ordinary projectile scan before the enemy scan.",
+        "80D25D": "Choose the intervening pool pass.",
+        "80D262": "Continue to the enemy gate."
+      }
+    },
+    {
+      "at": "80D264",
+      "count": 5,
+      "m": 8,
+      "x": 8,
+      "role": "Enemy pass selection",
+      "notes": {
+        "80D267": "Test the enemy scheduling gate.",
+        "80D26A": "Zero selects the ordinary enemy path.",
+        "80D26C": "Otherwise run the restricted enemy path."
+      }
+    },
+    {
+      "at": "80D271",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Ordinary enemy call and common continuation",
+      "notes": {
+        "80D271": "Run enemies after the hostile projectile pool has already been visited.",
+        "80D274": "Both choices resume here.",
+        "80D276": "Set the post-scan latch."
+      }
+    },
+    {
+      "at": "80D500",
+      "count": 14,
+      "m": 8,
+      "x": 8,
+      "role": "Enemy record scan",
+      "notes": {
+        "80D502": "Start at $0E68.",
+        "80D50A": "Skip empty slots.",
+        "80D50C": "Dispatch an active enemy.",
+        "80D512": "Advance by $40.",
+        "80D515": "Stop before $1228."
+      }
+    },
+    {
+      "at": "80D546",
+      "count": 12,
+      "m": 8,
+      "x": 8,
+      "role": "Enemy directory",
+      "notes": {
+        "80D54A": "Save previous X.",
+        "80D54E": "Save previous Y.",
+        "80D554": "Clear the visibility high bit.",
+        "80D558": "Double enemy ID.",
+        "80D55A": "Jump through the enemy table."
+      }
+    },
+    {
+      "at": "80FB61",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Body bridge",
+      "notes": {
+        "80FB61": "Enter the Storm Eagle body."
+      }
+    },
+    {
+      "at": "87D85C",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Body phase selector",
+      "notes": {
+        "87D85C": "Use the body phase directly.",
+        "87D85E": "Read the handler from bank $87."
+      }
+    },
+    {
+      "at": "87D9A1",
+      "count": 11,
+      "m": 8,
+      "x": 8,
+      "role": "Attack before the weapon scan",
+      "notes": {
+        "87D9A5": "Load the attack byte offset.",
+        "87D9A7": "Offset four selects the tornado action.",
+        "87D9B5": "Set the temporary damage class.",
+        "87D9B7": "Weapon processing follows the attack call."
+      }
+    },
+    {
+      "at": "87DC7C",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Tornado body steps",
+      "notes": {
+        "87DC7C": "The step is distinct from both the attack and projectile identifiers.",
+        "87DC7E": "Select a bank $87 word using the raw offset."
+      }
+    },
+    {
+      "at": "87DC89",
+      "count": 21,
+      "m": 8,
+      "x": 8,
+      "role": "Orient and admit the attack",
+      "notes": {
+        "87DC89": "Update facing.",
+        "87DC8F": "Zero skips descent and enters windup.",
+        "87DC93": "Prepare the descent step.",
+        "87DC9F": "Form the room midpoint using the two horizontal limits and $100.",
+        "87DCA4": "Subtract the body X coordinate.",
+        "87DCA6": "Negate negative differences to obtain distance.",
+        "87DCAF": "A distance below 240 admits the descent.",
+        "87DCB3": "Reselect an attack at or above 240."
+      }
+    },
+    {
+      "at": "87DCB6",
+      "count": 4,
+      "m": 16,
+      "x": 8,
+      "role": "Begin descent",
+      "notes": {
+        "87DCB9": "Store upward velocity -256, one pixel down per motion step."
+      }
+    },
+    {
+      "at": "87DCBE",
+      "count": 7,
+      "m": 8,
+      "x": 8,
+      "role": "Begin windup",
+      "notes": {
+        "87DCC0": "Select the one-shot emission gate.",
+        "87DCC2": "Clear the descent condition.",
+        "87DCC6": "Remember selector three.",
+        "87DCC8": "Start the sequence without advancing its duration yet."
+      }
+    },
+    {
+      "at": "87DCCD",
+      "count": 8,
+      "m": 8,
+      "x": 8,
+      "role": "Descend to ground",
+      "notes": {
+        "87DCD1": "Integrate vertical position.",
+        "87DCD9": "Resolve terrain after updating orientation.",
+        "87DCE1": "Floor bit two enters windup on the same visit."
+      }
+    },
+    {
+      "at": "87DCE4",
+      "count": 29,
+      "m": 8,
+      "x": 8,
+      "role": "One projectile request per tornado attack",
+      "notes": {
+        "87DCE4": "Advance the body sequence.",
+        "87DCEA": "Zero flags leave the gate waiting. The first nonzero marker is at advance sixteen.",
+        "87DCEE": "Search the eight-slot projectile pool.",
+        "87DCF2": "Failure skips the writes but still enters recovery.",
+        "87DCF4": "Mark the free slot active.",
+        "87DCF9": "Write projectile ID $24.",
+        "87DD00": "Copy only facing bit six.",
+        "87DD04": "The second shift transfers facing into carry.",
+        "87DD0A": "Carry set retains +39, otherwise use -39.",
+        "87DD12": "Copy displaced integer X, leaving its fraction untouched.",
+        "87DD1B": "Set integer Y ten pixels above the body.",
+        "87DD1E": "Both reservation outcomes restore byte widths.",
+        "87DD22": "Select recovery even on exhaustion. There is no retry here."
+      }
+    },
+    {
+      "at": "87DD25",
+      "count": 5,
+      "m": 8,
+      "x": 8,
+      "role": "Body recovery",
+      "notes": {
+        "87DD25": "Continue the same sequence.",
+        "87DD2B": "Wait for the negative marker at advance 180.",
+        "87DD2D": "Select the next attack."
+      }
+    },
+    {
+      "at": "828358",
+      "count": 13,
+      "m": 8,
+      "x": 16,
+      "role": "Hostile projectile allocator",
+      "notes": {
+        "828358": "Force word A and word indexes.",
+        "82835A": "Begin at $1428.",
+        "828360": "Accept a zero two-byte header.",
+        "828364": "Advance by $40 bytes.",
+        "828368": "The exclusive limit $1628 admits eight records.",
+        "82836F": "Return nonzero on exhaustion."
+      }
+    },
+    {
+      "at": "82833B",
+      "count": 2,
+      "m": 16,
+      "x": 16,
+      "role": "Successful pool reservation",
+      "notes": {
+        "82833B": "Return Z set, byte A and a word address in X."
+      }
+    },
+    {
+      "at": "80D4A3",
+      "count": 14,
+      "m": 8,
+      "x": 8,
+      "role": "Ordinary projectile scan",
+      "notes": {
+        "80D4A5": "First hostile slot is $1428.",
+        "80D4A8": "D becomes the current record address.",
+        "80D4A9": "Set byte A and indexes for each record.",
+        "80D4AD": "Skip inactive slots.",
+        "80D4AF": "Enter the position snapshot.",
+        "80D4B8": "Use the same upper limit as the allocator."
+      }
+    },
+    {
+      "at": "80D4C0",
+      "count": 9,
+      "m": 8,
+      "x": 8,
+      "role": "Restricted projectile scan",
+      "notes": {
+        "80D4C2": "Start earlier at $1228, also covering the preceding eight records.",
+        "80D4CA": "Skip inactive records.",
+        "80D4CC": "Positive activity bypasses the controller.",
+        "80D4CE": "Negative activity enters without a snapshot."
+      }
+    },
+    {
+      "at": "80D4D3",
+      "count": 10,
+      "m": 8,
+      "x": 8,
+      "role": "Restricted visibility-only path",
+      "notes": {
+        "80D4D5": "A clear high bit bypasses visibility work.",
+        "80D4D7": "Check the narrow window without advancing projectile state.",
+        "80D4E4": "Continue to the same exclusive upper bound."
+      }
+    },
+    {
+      "at": "80D4E9",
+      "count": 12,
+      "m": 8,
+      "x": 8,
+      "role": "Ordinary snapshot and shared projectile dispatch",
+      "notes": {
+        "80D4ED": "Save prior integer X.",
+        "80D4F1": "Save prior integer Y.",
+        "80D4F3": "Restricted entrance joins here.",
+        "80D4F7": "Clear only bit seven of +$0E.",
+        "80D4F9": "Fetch the projectile ID.",
+        "80D4FB": "Double the byte to index words.",
+        "80D4FD": "Jump through the program-bank directory while retaining the scan return address."
+      }
+    },
+    {
+      "at": "80F8A8",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Tornado bridge",
+      "notes": {
+        "80F8A8": "Enter the tornado controller with byte widths and D at the active projectile.",
+        "80F8AC": "Resume the projectile scan after the long return."
+      }
+    },
+    {
+      "at": "8789BF",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Projectile state dispatch",
+      "notes": {
+        "8789BF": "Load the state directly as a byte offset.",
+        "8789C1": "Select one of the three program-bank words."
+      }
+    },
+    {
+      "at": "8789CA",
+      "count": 38,
+      "m": 8,
+      "x": 8,
+      "role": "Tornado setup at call zero",
+      "notes": {
+        "8789CC": "Next call uses the expansion state.",
+        "8789CE": "Clear the local class byte.",
+        "8789D4": "Use submission queue zero.",
+        "8789D8": "Replace the parameter byte with the initial $FF countdown.",
+        "8789DC": "Read the shared attribute byte.",
+        "8789E7": "Store the combined attributes after adding two.",
+        "8789EA": "Shift bit six into carry.",
+        "8789F0": "Set means +$0400. Otherwise load -$0400.",
+        "8789F5": "Store signed horizontal velocity before motion is enabled.",
+        "8789FA": "Store the auxiliary word.",
+        "8789FF": "Initialize the collision pointer to the first row.",
+        "878A03": "Contact damage is zero.",
+        "878A07": "Set the active contact HP byte to one.",
+        "878A0B": "Set group $8A.",
+        "878A0F": "Start selector zero.",
+        "878A13": "Perform the shared setup service.",
+        "878A19": "Issue a CPU request only after the child exists.",
+        "878A1D": "Check the narrow window. Setup neither decrements the timer nor retires on a rejected submission."
+      }
+    },
+    {
+      "at": "878A21",
+      "count": 9,
+      "m": 8,
+      "x": 8,
+      "role": "Expand without motion",
+      "notes": {
+        "878A21": "Advance the sequence before examining its flags.",
+        "878A29": "Only exact equality with $10 enters flight.",
+        "878A2D": "Select motion for the next dispatch.",
+        "878A31": "Load $55 on active call 56.",
+        "878A33": "Skip the integrator and enter the common tail, which immediately reduces $55 to $54 if retained."
+      }
+    },
+    {
+      "at": "878A35",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Move on subsequent visits",
+      "notes": {
+        "878A35": "Continue the sequence.",
+        "878A39": "Add the horizontal velocity before contact. The earliest visit is active call 57."
+      }
+    },
+    {
+      "at": "878A3D",
+      "count": 18,
+      "m": 8,
+      "x": 8,
+      "role": "Update descriptor and test contact",
+      "notes": {
+        "878A41": "Isolate the low five flag bits even though the load also read +$10.",
+        "878A45": "Add the byte offset directly to the descriptor base.",
+        "878A48": "Store the current box pointer before checking overlap.",
+        "878A4C": "Check contact using the previous submission state after the scan cleared bit seven.",
+        "878A50": "Zero skips player displacement.",
+        "878A55": "Copy orientation bit six into carry.",
+        "878A58": "Carry set takes the positive displacement.",
+        "878A5E": "Subtract four from player integer X.",
+        "878A61": "Join the common word store."
+      }
+    },
+    {
+      "at": "878A63",
+      "count": 4,
+      "m": 16,
+      "x": 8,
+      "role": "Apply the push",
+      "notes": {
+        "878A67": "Add four for positive orientation.",
+        "878A6A": "Write the integer word directly. The fractional byte and stored velocity are untouched."
+      }
+    },
+    {
+      "at": "878A6D",
+      "count": 6,
+      "m": 8,
+      "x": 8,
+      "role": "Recheck range and count down",
+      "notes": {
+        "878A6D": "Recompute wide-window visibility after contact. The callee forces word A on both incoming widths.",
+        "878A73": "A rejected position retires before the countdown.",
+        "878A75": "Decrement on retained expansion, transition and moving calls.",
+        "878A77": "Zero retires after this call has already attempted submission.",
+        "878A79": "A nonzero count keeps the projectile active."
+      }
+    },
+    {
+      "at": "878A7A",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Range or timer release",
+      "notes": {
+        "878A7A": "Transfer to the common projectile cleanup."
+      }
+    },
+    {
+      "at": "8283A3",
+      "count": 7,
+      "m": 8,
+      "x": 8,
+      "role": "Release without wiping position",
+      "notes": {
+        "8283A5": "Clear activity and phase.",
+        "8283A7": "Clear both secondary bytes.",
+        "8283A9": "Clear submission and marker bytes.",
+        "8283AB": "Clear the word at +$2C. Position fractions survive these writes."
+      }
+    },
+    {
+      "at": "82823E",
+      "count": 12,
+      "m": 8,
+      "x": 8,
+      "role": "Signed horizontal integration",
+      "notes": {
+        "828243": "Add signed 8.8 velocity to the low two position bytes.",
+        "828245": "Store fraction and low integer byte.",
+        "82824B": "A negative high velocity byte needs sign extension.",
+        "828251": "Incorporate carry into the high X byte.",
+        "828253": "Restore entry flags."
+      }
+    },
+    {
+      "at": "828254",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Positive return",
+      "notes": {
+        "828254": "Return with original widths."
+      }
+    },
+    {
+      "at": "828255",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "Negative horizontal carry",
+      "notes": {
+        "828257": "Add $FF and the previous carry for sign extension.",
+        "82825B": "Restore entry flags."
+      }
+    },
+    {
+      "at": "82825C",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Negative return",
+      "notes": {
+        "82825C": "Resume the common contact tail."
+      }
+    },
+    {
+      "at": "82808F",
+      "count": 18,
+      "m": 8,
+      "x": 8,
+      "role": "Active retention and submission margins",
+      "notes": {
+        "82808F": "Force 16-bit A regardless of contact outcome.",
+        "82809B": "The allowed X difference is -96 through 351.",
+        "82809E": "Carry set rejects before Y.",
+        "8280AA": "The allowed Y difference is -80 through 303.",
+        "8280AD": "Carry clear joins the accepted path.",
+        "8280B1": "Zero visibility causes the active controller to release the slot."
+      }
+    },
+    {
+      "at": "8280B4",
+      "count": 18,
+      "m": 8,
+      "x": 8,
+      "role": "Setup and restricted submission margins",
+      "notes": {
+        "8280C0": "Accept X differences -32 through 287.",
+        "8280C3": "Skip the Y test on horizontal rejection.",
+        "8280CF": "Accept Y differences -16 through 239.",
+        "8280D2": "Success joins the same queue path.",
+        "8280D6": "A failed setup clears +$0E and returns without projectile cleanup."
+      }
+    },
+    {
+      "at": "8280D9",
+      "count": 8,
+      "m": 16,
+      "x": 8,
+      "role": "Mark eligible before queue capacity",
+      "notes": {
+        "8280DD": "Set +$0E to $81 before attempting insertion.",
+        "8280E1": "Use the tornado selector zero.",
+        "8280E7": "Read a queue handler word in bank $82."
+      }
+    },
+    {
+      "at": "82810B",
+      "count": 11,
+      "m": 8,
+      "x": 8,
+      "role": "Queue zero",
+      "notes": {
+        "828110": "At capacity 32, return without clearing the eligibility flag.",
+        "828112": "Scale count by two.",
+        "828117": "Append the projectile direct-page address.",
+        "82811C": "Increment only on insertion."
+      }
+    },
+    {
+      "at": "848EEA",
+      "count": 16,
+      "m": 8,
+      "x": 8,
+      "role": "Advance duration and CPU flags",
+      "notes": {
+        "848EEE": "Count down the current row.",
+        "848EF0": "Nonzero retains its current control flags.",
+        "848EFA": "Each row advances by three bytes.",
+        "848EFF": "Nonnegative flags select the next row directly.",
+        "848F03": "A negative marker instead applies the relative loop word.",
+        "848F05": "Rejoin at the new control record."
+      }
+    },
+    {
+      "at": "848F07",
+      "count": 38,
+      "m": 8,
+      "x": 8,
+      "role": "Initialize a group and selector",
+      "notes": {
+        "848F13": "Keep only the byte-sized group.",
+        "848F1B": "Select the three-byte group entry.",
+        "848F1C": "Read its address word.",
+        "848F24": "Read the group bank.",
+        "848F32": "Double the selector to index relative words.",
+        "848F34": "Fetch the offset from the group header.",
+        "848F38": "Store the control record pointer.",
+        "848F3E": "Load duration.",
+        "848F44": "Install the control flags used by both body and child.",
+        "848F50": "Restore caller widths."
+      }
+    },
+    {
+      "at": "848F51",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Return from sequence service",
+      "notes": {
+        "848F51": "The reviewed callers enter with byte widths."
+      }
+    },
+    {
+      "at": "849B03",
+      "count": 15,
+      "m": 8,
+      "x": 8,
+      "role": "Contact admission",
+      "notes": {
+        "849B07": "Zero HP skips contact.",
+        "849B0B": "A zero prior visibility byte skips overlap.",
+        "849B10": "The global lock also denies contact.",
+        "849B15": "Either player gate redirects to the alternate target checks.",
+        "849B1C": "Use the player record at $0BA8.",
+        "849B1F": "Test collision descriptors.",
+        "849B23": "Carry clear returns a miss.",
+        "849B25": "Enter the player contact response. Its zero-damage decision is shown separately."
+      }
+    },
+    {
+      "at": "849B28",
+      "count": 8,
+      "m": 8,
+      "x": 16,
+      "role": "Alternative contact target",
+      "notes": {
+        "849B2B": "An inactive alternate record cannot qualify.",
+        "849B30": "A nonzero exclusion byte blocks it.",
+        "849B32": "Select the vehicle record.",
+        "849B35": "Test overlap against that target.",
+        "849B39": "Carry clear returns zero.",
+        "849B3B": "Enter the alternate response."
+      }
+    },
+    {
+      "at": "849B3E",
+      "count": 3,
+      "m": 8,
+      "x": 16,
+      "role": "Miss result",
+      "notes": {
+        "849B40": "Return zero to suppress the push."
+      }
+    },
+    {
+      "at": "849B79",
+      "count": 3,
+      "m": 8,
+      "x": 16,
+      "role": "No HP result",
+      "notes": {
+        "849B7B": "Restore byte widths and return zero."
+      }
+    },
+    {
+      "at": "849D23",
+      "count": 3,
+      "m": 8,
+      "x": 16,
+      "role": "Normal player overlap decision",
+      "notes": {
+        "849D23": "Read contact damage.",
+        "849D25": "Zero branches to the successful return while skipping HP subtraction."
+      }
+    },
+    {
+      "at": "849D79",
+      "count": 3,
+      "m": 8,
+      "x": 16,
+      "role": "Normal overlap result",
+      "notes": {
+        "849D7B": "Return one, allowing the four-pixel push without ordinary contact damage."
+      }
+    },
+    {
+      "at": "849DC0",
+      "count": 3,
+      "m": 8,
+      "x": 16,
+      "role": "Vehicle overlap return",
+      "notes": {
+        "849DC2": "The normal vehicle response can also return one to the same displacement code."
+      }
+    }
+  ],
+  "fields": [
+    {
+      "base": "Projectile at D",
+      "offset": "+$00",
+      "size": 1,
+      "meaning": "Activity byte. The constructor increments a zero header and the normal pass admits nonzero activity.",
+      "refs": [
+        "87DCF4",
+        "80D4AB",
+        "80D4C8",
+        "8283A5"
+      ]
+    },
+    {
+      "base": "Projectile at D",
+      "offset": "+$01",
+      "size": 1,
+      "meaning": "State byte zero for setup, two for expansion and four for movement.",
+      "refs": [
+        "8789BF",
+        "8789CC",
+        "878A2D"
+      ]
+    },
+    {
+      "base": "Projectile at D",
+      "offset": "+$04",
+      "size": 3,
+      "meaning": "Fraction followed by integer X. The creator writes only the integer word at boss X plus or minus 39.",
+      "refs": [
+        "87DD12",
+        "828245",
+        "828251",
+        "828259"
+      ]
+    },
+    {
+      "base": "Projectile at D",
+      "offset": "+$07",
+      "size": 3,
+      "meaning": "Fraction followed by integer Y. The constructor writes body Y minus ten. No vertical movement in the reviewed controller.",
+      "refs": [
+        "87DD1B",
+        "8280A1",
+        "8280C6"
+      ]
+    },
+    {
+      "base": "Projectile at D",
+      "offset": "+$0A",
+      "size": 1,
+      "meaning": "Local projectile ID $24.",
+      "refs": [
+        "87DCF9",
+        "80D4F9"
+      ]
+    },
+    {
+      "base": "Projectile at D",
+      "offset": "+$0B",
+      "size": 1,
+      "meaning": "Timer $FF before the exact $10 marker. The transition reloads 85 then immediately consumes one, leaving at most 84 four-pixel moves or 336 pixels.",
+      "refs": [
+        "8789D8",
+        "878A31",
+        "878A75"
+      ]
+    },
+    {
+      "base": "Projectile at D",
+      "offset": "+$0E",
+      "size": 1,
+      "meaning": "Eligibility from the prior submission. Ordinary dispatch changes $81 to one before the contact check.",
+      "refs": [
+        "80D4F7",
+        "849B09",
+        "8280DD",
+        "878A71"
+      ]
+    },
+    {
+      "base": "Projectile at D",
+      "offset": "+$0F",
+      "size": 1,
+      "meaning": "Full flags control the state transition. The low five bits select a collision row.",
+      "refs": [
+        "848F44",
+        "878A25",
+        "878A3F"
+      ]
+    },
+    {
+      "base": "Projectile at D",
+      "offset": "+$11",
+      "size": 1,
+      "meaning": "Constructor copies facing bit six. The combined attributes determine velocity and push sign.",
+      "refs": [
+        "87DD00",
+        "8789E7",
+        "878A52"
+      ]
+    },
+    {
+      "base": "Projectile at D",
+      "offset": "+$12",
+      "size": 1,
+      "meaning": "Submission queue offset zero.",
+      "refs": [
+        "8789D4",
+        "8280E1"
+      ]
+    },
+    {
+      "base": "Projectile at D",
+      "offset": "+$13",
+      "size": 1,
+      "meaning": "Control row duration.",
+      "refs": [
+        "848F3E",
+        "848EEE"
+      ]
+    },
+    {
+      "base": "Projectile at D",
+      "offset": "+$14",
+      "size": 2,
+      "meaning": "Current control row address within the selected bank.",
+      "refs": [
+        "848F38",
+        "848EF8"
+      ]
+    },
+    {
+      "base": "Projectile at D",
+      "offset": "+$16",
+      "size": 1,
+      "meaning": "Sequence group $8A, selector zero.",
+      "refs": [
+        "878A0B",
+        "848F0E"
+      ]
+    },
+    {
+      "base": "Projectile at D",
+      "offset": "+$1A",
+      "size": 2,
+      "meaning": "Signed horizontal velocity +$0400 or -$0400 in 8.8 units.",
+      "refs": [
+        "8789F5",
+        "828243"
+      ]
+    },
+    {
+      "base": "Projectile at D",
+      "offset": "+$20",
+      "size": 2,
+      "meaning": "Collision descriptor address. Initially $C3A7, then $C3A7 plus the masked flag value.",
+      "refs": [
+        "8789FF",
+        "878A48"
+      ]
+    },
+    {
+      "base": "Projectile at D",
+      "offset": "+$22",
+      "size": 4,
+      "meaning": "Ordinary-pass snapshot of prior integer coordinates.",
+      "refs": [
+        "80D4ED",
+        "80D4F1"
+      ]
+    },
+    {
+      "base": "Projectile at D",
+      "offset": "+$26",
+      "size": 1,
+      "meaning": "Zero contact damage still admits a successful overlap result.",
+      "refs": [
+        "878A03",
+        "849D23"
+      ]
+    },
+    {
+      "base": "Projectile at D",
+      "offset": "+$27",
+      "size": 1,
+      "meaning": "One at setup enables the contact path.",
+      "refs": [
+        "878A07",
+        "849B05"
+      ]
+    },
+    {
+      "base": "Projectile at D",
+      "offset": "+$28",
+      "size": 1,
+      "meaning": "Local class byte cleared by the setup state.",
+      "refs": [
+        "8789CE"
+      ]
+    },
+    {
+      "base": "Projectile at D",
+      "offset": "+$31",
+      "size": 2,
+      "meaning": "Auxiliary setup value $B32E.",
+      "refs": [
+        "8789FA"
+      ]
+    },
+    {
+      "base": "Body at D",
+      "offset": "+$02",
+      "size": 1,
+      "meaning": "Attack offset four selects tornado through $87:DA26.",
+      "refs": [
+        "87D9A5",
+        "87D9A7"
+      ]
+    },
+    {
+      "base": "Body at D",
+      "offset": "+$03",
+      "size": 1,
+      "meaning": "Attack step. Six denotes recovery even on failed allocation.",
+      "refs": [
+        "87DC7C",
+        "87DCC0",
+        "87DD22"
+      ]
+    },
+    {
+      "base": "Body at D",
+      "offset": "+$0F",
+      "size": 1,
+      "meaning": "First nonzero control marker requests the shot on advance 16. Negative marker ends recovery on advance 180.",
+      "refs": [
+        "87DCE8",
+        "87DD29"
+      ]
+    },
+    {
+      "base": "Body at D",
+      "offset": "+$2F",
+      "size": 1,
+      "meaning": "Nonzero routes through the midpoint test and descent. Cleared on entry to windup.",
+      "refs": [
+        "87DC8D",
+        "87DCC2"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$0BAD",
+      "size": 2,
+      "meaning": "Integer player X at $0BA8 plus five. The push writes this word even though alternate collision admission uses $0E18.",
+      "refs": [
+        "878A5A",
+        "878A63",
+        "878A6A"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$1F14",
+      "size": 1,
+      "meaning": "Projectile pass gate. Nonzero chooses restricted admission.",
+      "refs": [
+        "80D24D"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$00E8",
+      "size": 1,
+      "meaning": "Queue zero length in addresses.",
+      "refs": [
+        "82810B",
+        "82811C"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$0960",
+      "size": 64,
+      "meaning": "Up to 32 queued words. A full queue does not itself cause projectile release.",
+      "refs": [
+        "828117"
+      ]
+    },
+    {
+      "base": "ROM data bank $86",
+      "offset": "$C3A7",
+      "size": 20,
+      "meaning": "Five four-byte collision rows with signed X and Y offsets then horizontal and vertical radii. Unmirrored X offsets are -7, -21, -32, -48 and -56. Radii are 20, 33, 46, 63 and 72 horizontally and 15 vertically. All Y offsets are zero.",
+      "refs": [
+        "8789FC",
+        "878A45"
+      ]
+    },
+    {
+      "base": "Control bank $AF",
+      "offset": "$DBD0",
+      "size": 3,
+      "meaning": "First group $8A selector-zero control record. The masked collision byte switches to four at active call 16, eight at 30, twelve at 38 and sixteen at 56. The later $90 loop marker retains offset sixteen.",
+      "refs": [
+        "848F34",
+        "848F3E",
+        "848F44",
+        "878A29",
+        "878A41"
+      ]
+    },
+    {
+      "base": "Type 2 room event at D",
+      "offset": "+$0A",
+      "size": 1,
+      "meaning": "Event ID $20. The supplied matching room events are stage 5 row 105 at (7040,160) and stage 10 row 56 at (4224,624), each with parameter zero. They create the boss that can later request the projectile.",
+      "refs": [
+        "80D3BD",
+        "80D3C1",
+        "87FDBC"
+      ]
+    }
+  ],
+  "pointers": [
+    {
+      "at": "80F5F0",
+      "target": "80F696",
+      "width": 2,
+      "use": "80D3C1",
+      "meaning": "Type 2 event $20 selects the room controller through offset $40.",
+      "bank": "80"
+    },
+    {
+      "at": "87FD54",
+      "target": "87FD5A",
+      "width": 2,
+      "use": "87FD51",
+      "meaning": "Event state offset $00 selects first admission.",
+      "bank": "87"
+    },
+    {
+      "at": "87FD56",
+      "target": "87FD6C",
+      "width": 2,
+      "use": "87FD51",
+      "meaning": "Event state offset $02 selects strict crossing.",
+      "bank": "87"
+    },
+    {
+      "at": "87FD58",
+      "target": "87FDA7",
+      "width": 2,
+      "use": "87FD51",
+      "meaning": "Event state offset $04 selects body reservation.",
+      "bank": "87"
+    },
+    {
+      "at": "80F997",
+      "target": "80FB61",
+      "width": 2,
+      "use": "80D55A",
+      "meaning": "Enemy $52 contributes $A4 to $F8F3.",
+      "bank": "80"
+    },
+    {
+      "at": "87D861",
+      "target": "87D869",
+      "width": 2,
+      "use": "87D85E",
+      "meaning": "Body phase offset $00 selects initialization.",
+      "bank": "87"
+    },
+    {
+      "at": "87D863",
+      "target": "87D8BE",
+      "width": 2,
+      "use": "87D85E",
+      "meaning": "Body phase offset $02 selects entrance.",
+      "bank": "87"
+    },
+    {
+      "at": "87D865",
+      "target": "87D9A1",
+      "width": 2,
+      "use": "87D85E",
+      "meaning": "Body phase offset $04 selects combat.",
+      "bank": "87"
+    },
+    {
+      "at": "87D867",
+      "target": "87DDE0",
+      "width": 2,
+      "use": "87D85E",
+      "meaning": "Body phase offset $06 selects defeat.",
+      "bank": "87"
+    },
+    {
+      "at": "87DA22",
+      "target": "87DA2A",
+      "width": 2,
+      "use": "87D9A7",
+      "meaning": "Attack offset $00 selects wind.",
+      "bank": "87"
+    },
+    {
+      "at": "87DA24",
+      "target": "87DB33",
+      "width": 2,
+      "use": "87D9A7",
+      "meaning": "Attack offset $02 selects dive.",
+      "bank": "87"
+    },
+    {
+      "at": "87DA26",
+      "target": "87DC7C",
+      "width": 2,
+      "use": "87D9A7",
+      "meaning": "Attack offset $04 selects tornado.",
+      "bank": "87"
+    },
+    {
+      "at": "87DA28",
+      "target": "87DD31",
+      "width": 2,
+      "use": "87D9A7",
+      "meaning": "Attack offset $06 selects egg.",
+      "bank": "87"
+    },
+    {
+      "at": "87DC81",
+      "target": "87DC89",
+      "width": 2,
+      "use": "87DC7E",
+      "meaning": "Tornado step offset $00 selects admission.",
+      "bank": "87"
+    },
+    {
+      "at": "87DC83",
+      "target": "87DCCD",
+      "width": 2,
+      "use": "87DC7E",
+      "meaning": "Tornado step offset $02 selects descent.",
+      "bank": "87"
+    },
+    {
+      "at": "87DC85",
+      "target": "87DCE4",
+      "width": 2,
+      "use": "87DC7E",
+      "meaning": "Tornado step offset $04 selects emission marker.",
+      "bank": "87"
+    },
+    {
+      "at": "87DC87",
+      "target": "87DD25",
+      "width": 2,
+      "use": "87DC7E",
+      "meaning": "Tornado step offset $06 selects recovery.",
+      "bank": "87"
+    },
+    {
+      "at": "80F7DB",
+      "target": "80F8A8",
+      "width": 2,
+      "use": "80D4FD",
+      "meaning": "Projectile $24 selects $F793 plus $48 in bank $80.",
+      "bank": "80"
+    },
+    {
+      "at": "8789C4",
+      "target": "8789CA",
+      "width": 2,
+      "use": "8789C1",
+      "meaning": "Projectile state offset $00 selects setup.",
+      "bank": "87"
+    },
+    {
+      "at": "8789C6",
+      "target": "878A21",
+      "width": 2,
+      "use": "8789C1",
+      "meaning": "Projectile state offset $02 selects expansion.",
+      "bank": "87"
+    },
+    {
+      "at": "8789C8",
+      "target": "878A35",
+      "width": 2,
+      "use": "8789C1",
+      "meaning": "Projectile state offset $04 selects horizontal motion.",
+      "bank": "87"
+    },
+    {
+      "at": "8280EA",
+      "target": "82810B",
+      "width": 2,
+      "use": "8280E7",
+      "meaning": "Selector zero enters the $0960 address queue.",
+      "bank": "82"
+    },
+    {
+      "at": "AFA19E",
+      "target": "AFDBCA",
+      "width": 3,
+      "use": "848F1C",
+      "meaning": "Group $8A uses this three-byte control header entry. The bank byte is read separately at $84:8F24."
+    },
+    {
+      "at": "AFA19B",
+      "target": "AFDB1B",
+      "width": 3,
+      "use": "848F1C",
+      "meaning": "Body group $89 uses the previous control header entry."
+    },
+    {
+      "at": "80F697",
+      "target": "87FD4F",
+      "width": 3,
+      "use": "80F696",
+      "meaning": "Enter the room controller with D at a placed event."
+    },
+    {
+      "at": "87FD69",
+      "target": "828398",
+      "width": 3,
+      "use": "87FD68",
+      "meaning": "Clear the room record."
+    },
+    {
+      "at": "87FD9D",
+      "target": "849FE6",
+      "width": 3,
+      "use": "87FD9C",
+      "meaning": "Request the encounter lock."
+    },
+    {
+      "at": "87FDB2",
+      "target": "828321",
+      "width": 3,
+      "use": "87FDB1",
+      "meaning": "Request an enemy record, returning byte A and word indexes."
+    },
+    {
+      "at": "87FDC3",
+      "target": "828398",
+      "width": 3,
+      "use": "87FDC2",
+      "meaning": "Retire the event."
+    },
+    {
+      "at": "80D253",
+      "target": "80D4C0",
+      "width": 2,
+      "use": "80D252",
+      "meaning": "Run the restricted scan.",
+      "bank": "80"
+    },
+    {
+      "at": "80D258",
+      "target": "80D4A3",
+      "width": 2,
+      "use": "80D257",
+      "meaning": "Run the ordinary projectile scan before the enemy scan.",
+      "bank": "80"
+    },
+    {
+      "at": "80D26D",
+      "target": "80D51D",
+      "width": 2,
+      "use": "80D26C",
+      "meaning": "Otherwise run the restricted enemy path.",
+      "bank": "80"
+    },
+    {
+      "at": "80D272",
+      "target": "80D500",
+      "width": 2,
+      "use": "80D271",
+      "meaning": "Run enemies after the hostile projectile pool has already been visited.",
+      "bank": "80"
+    },
+    {
+      "at": "80D50D",
+      "target": "80D546",
+      "width": 2,
+      "use": "80D50C",
+      "meaning": "Dispatch an active enemy.",
+      "bank": "80"
+    },
+    {
+      "at": "80FB62",
+      "target": "87D85C",
+      "width": 3,
+      "use": "80FB61",
+      "meaning": "Enter the Storm Eagle body."
+    },
+    {
+      "at": "87D9B8",
+      "target": "849B43",
+      "width": 3,
+      "use": "87D9B7",
+      "meaning": "Weapon processing follows the attack call."
+    },
+    {
+      "at": "87DC8A",
+      "target": "84AC9B",
+      "width": 3,
+      "use": "87DC89",
+      "meaning": "Update facing."
+    },
+    {
+      "at": "87DCB4",
+      "target": "87DE1F",
+      "width": 2,
+      "use": "87DCB3",
+      "meaning": "Reselect an attack at or above 240.",
+      "bank": "87"
+    },
+    {
+      "at": "87DCC9",
+      "target": "848F07",
+      "width": 3,
+      "use": "87DCC8",
+      "meaning": "Start the sequence without advancing its duration yet."
+    },
+    {
+      "at": "87DCD2",
+      "target": "82825D",
+      "width": 3,
+      "use": "87DCD1",
+      "meaning": "Integrate vertical position."
+    },
+    {
+      "at": "87DCDA",
+      "target": "8491BE",
+      "width": 3,
+      "use": "87DCD9",
+      "meaning": "Resolve terrain after updating orientation."
+    },
+    {
+      "at": "87DCE5",
+      "target": "848EEA",
+      "width": 3,
+      "use": "87DCE4",
+      "meaning": "Advance the body sequence."
+    },
+    {
+      "at": "87DCEF",
+      "target": "828358",
+      "width": 3,
+      "use": "87DCEE",
+      "meaning": "Search the eight-slot projectile pool."
+    },
+    {
+      "at": "87DD26",
+      "target": "848EEA",
+      "width": 3,
+      "use": "87DD25",
+      "meaning": "Continue the same sequence."
+    },
+    {
+      "at": "87DD2E",
+      "target": "87DE1F",
+      "width": 2,
+      "use": "87DD2D",
+      "meaning": "Select the next attack.",
+      "bank": "87"
+    },
+    {
+      "at": "80D4B0",
+      "target": "80D4E9",
+      "width": 2,
+      "use": "80D4AF",
+      "meaning": "Enter the position snapshot.",
+      "bank": "80"
+    },
+    {
+      "at": "80D4CF",
+      "target": "80D4F3",
+      "width": 2,
+      "use": "80D4CE",
+      "meaning": "Negative activity enters without a snapshot.",
+      "bank": "80"
+    },
+    {
+      "at": "80D4D8",
+      "target": "8280B4",
+      "width": 3,
+      "use": "80D4D7",
+      "meaning": "Check the narrow window without advancing projectile state."
+    },
+    {
+      "at": "80F8A9",
+      "target": "8789BF",
+      "width": 3,
+      "use": "80F8A8",
+      "meaning": "Enter the tornado controller with byte widths and D at the active projectile."
+    },
+    {
+      "at": "878A10",
+      "target": "848F07",
+      "width": 3,
+      "use": "878A0F",
+      "meaning": "Start selector zero."
+    },
+    {
+      "at": "878A14",
+      "target": "848FCA",
+      "width": 3,
+      "use": "878A13",
+      "meaning": "Perform the shared setup service."
+    },
+    {
+      "at": "878A1A",
+      "target": "8088A2",
+      "width": 3,
+      "use": "878A19",
+      "meaning": "Issue a CPU request only after the child exists."
+    },
+    {
+      "at": "878A1E",
+      "target": "8280B4",
+      "width": 3,
+      "use": "878A1D",
+      "meaning": "Check the narrow window. Setup neither decrements the timer nor retires on a rejected submission."
+    },
+    {
+      "at": "878A22",
+      "target": "848EEA",
+      "width": 3,
+      "use": "878A21",
+      "meaning": "Advance the sequence before examining its flags."
+    },
+    {
+      "at": "878A36",
+      "target": "848EEA",
+      "width": 3,
+      "use": "878A35",
+      "meaning": "Continue the sequence."
+    },
+    {
+      "at": "878A3A",
+      "target": "82823E",
+      "width": 3,
+      "use": "878A39",
+      "meaning": "Add the horizontal velocity before contact. The earliest visit is active call 57."
+    },
+    {
+      "at": "878A4D",
+      "target": "849B03",
+      "width": 3,
+      "use": "878A4C",
+      "meaning": "Check contact using the previous submission state after the scan cleared bit seven."
+    },
+    {
+      "at": "878A6E",
+      "target": "82808F",
+      "width": 3,
+      "use": "878A6D",
+      "meaning": "Recompute wide-window visibility after contact. The callee forces word A on both incoming widths."
+    },
+    {
+      "at": "878A7B",
+      "target": "8283A3",
+      "width": 3,
+      "use": "878A7A",
+      "meaning": "Transfer to the common projectile cleanup."
+    },
+    {
+      "at": "849B20",
+      "target": "849C0E",
+      "width": 3,
+      "use": "849B1F",
+      "meaning": "Test collision descriptors."
+    },
+    {
+      "at": "849B36",
+      "target": "849C0E",
+      "width": 3,
+      "use": "849B35",
+      "meaning": "Test overlap against that target."
+    }
+  ],
+  "gaps": [
+    "The source check covered the 190 bytes beginning at $87:89BF against the local StormEagle.Tornado receipt. Timing uses CPU control durations and flags on uninterrupted controller calls. Earlier range rejection, paused admission or external removal can shorten or delay the observed lifetime. No emulator, test suite or live presentation was run.",
+    "The ordinary scheduler scans projectiles before enemies. A newly allocated projectile normally waits for the next scan. The restricted scan also visits $1228 through $1427. Its positive activity path can update visibility without advancing the projectile or decrementing its timer.",
+    "EagleShot.OnThink implements the delayed movement and same-call timer decrement. Its final cull compares a camera box with the hitbox. This native path compares the integer origin to fixed margins. The equivalence of the two offscreen decisions and native contact gates versus managed NoClip and mounted-vehicle checks remains open.",
+    "Absolute collision descriptors assume the ordinary X1 data bank $86. Program-bank directories use their displayed LoROM mirror. The review follows CPU control, geometry and the returned contact result. Other attack phases, the full vehicle response and sequence presentation are outside this slice."
+  ]
+}

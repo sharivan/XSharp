@@ -1,0 +1,3320 @@
+{
+  "id": "x1-actor-66",
+  "game": "X1",
+  "title": "Stage 09 actor $66, encounter phases and the Arm Parts decision",
+  "summary": "On X1 USA 1.0, $80:F9BF selects $80:FBC5 and the long call to $88:D1B1. All 581 type 3 tuples from 13 event streams agree with the placement inventory. Its sole $66 row is stage $09 index 45, column 76 at $85:9E43, parameter $06 and integer position (2432,1424). The controller immediately replaces both coordinates. Parameter $06 runs a timed sequence when encounter state is zero. The same controller has distinct dynamic entries. The type 1 actor $41 can create $66/00 and actor $67 can request $66/08. Encounter state two overrides any of these with phase $0E. The latter compares the Arm Parts mask before choosing a window and checks it again 60 updates after the final sequence flag, granting the upgrade only when absent. The stage code separately coordinates actors $67 and $69 via $1F40, $1F42 and $1F7D. XSharp's BaseEngine routes X1 $66 to AddVile but passes only Origin to its entity. The subtype-dependent behavior here and the empty Vile subclass do not establish that character identification. A scripted encounter role is directly supported by control flow. The ordinary effect pass follows the body pass. The separate $41 producer is stage nine row 37 at $85:9E08, and the $67 partner is row 48 at $85:9E5B. The final $42 effect temporarily uses $66 as a search key instead of creating another actor.",
+  "sources": [
+    "docs/levels/x1-09-event-writer.md",
+    "docs/levels/x1-event-review.md",
+    "tools/parity/test_x1_09_event_writer.py",
+    "tools/parity/capture_x1_gunvolt.py",
+    "EnemyExtractor/RomImage.cs",
+    "MegaEDXCore/MegaEDX/MMXCore.cs",
+    "XSharp/Engine/BaseEngine.cs",
+    "XSharp/Engine/IO/LevelEntityLoader.cs",
+    "XSharp/Engine/Entities/Enemies/Bosses/Vile/Vile.cs",
+    "XSharp/Engine/Entities/Enemies/Bosses/Vile/RideArmorVile.cs",
+    "XSharp/Engine/Players/X1CapsuleDialogueWindowControl.cs",
+    "XSharp.Enemies.X1/NPCs/Zero.cs"
+  ],
+  "blocks": [
+    {
+      "at": "80801B",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Startup establishes the ordinary data bank.",
+      "notes": {
+        "80801B": "Load $86 on the byte path.",
+        "80801E": "Install DBR. This is the bank of ordinary absolute data references such as $D7C7, independent of the $88 program bank."
+      }
+    },
+    {
+      "at": "80DB92",
+      "count": 9,
+      "m": 8,
+      "x": 8,
+      "role": "Event directory uses a separate data bank.",
+      "notes": {
+        "80DB95": "Install $85 for event lookup.",
+        "80DB96": "Read the stage selector.",
+        "80DB99": "Double it for a two-byte entry.",
+        "80DB9D": "The word at $85:82D4 selects $85:9CE8 for stage nine.",
+        "80DBA0": "Save the local address in page zero."
+      }
+    },
+    {
+      "at": "80D500",
+      "count": 14,
+      "m": 8,
+      "x": 8,
+      "role": "Ordinary forward scan of fifteen actor records.",
+      "notes": {
+        "80D505": "Install direct page at the actor address.",
+        "80D506": "Enter the activity test with byte widths.",
+        "80D50A": "Skip empty records.",
+        "80D50C": "Dispatch the active actor.",
+        "80D512": "Add $40 bytes.",
+        "80D518": "Continue below $1228."
+      }
+    },
+    {
+      "at": "80D546",
+      "count": 12,
+      "m": 8,
+      "x": 8,
+      "role": "Snapshot the current position and dispatch an ID through a bank $80 table.",
+      "notes": {
+        "80D54A": "Save the integer X word at +$22.",
+        "80D54E": "Save Y at +$24.",
+        "80D550": "Restore M8 before accessing the individual fields.",
+        "80D554": "Clear bit seven of the per-pass marker.",
+        "80D556": "$66 doubled in an eight-bit index gives $CC.",
+        "80D55A": "$F8F3 plus $CC selects the bank-local bridge word. ID zero has its own entry."
+      }
+    },
+    {
+      "at": "80FBC5",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "The assigned type 3 bridge.",
+      "notes": {
+        "80FBC5": "Call bank $88 with M8 and X8, preserving the direct-page actor context.",
+        "80FBC9": "Return to the short-call walker."
+      }
+    },
+    {
+      "at": "88D1B1",
+      "count": 8,
+      "m": 8,
+      "x": 8,
+      "role": "Outer actor state is already a byte offset, unlike the doubled ID.",
+      "notes": {
+        "88D1B3": "Select initialization, active handling or release from three words.",
+        "88D1B6": "Call the post-state service even on release. The service checks +$17 bit seven before looking up the +$31 pointer.",
+        "88D1BC": "Discard the upper two live flag bits.",
+        "88D1BE": "Merge the saved mask from +$33.",
+        "88D1C0": "Write the recombined byte after the service."
+      }
+    },
+    {
+      "at": "88D1C9",
+      "count": 34,
+      "m": 8,
+      "x": 8,
+      "role": "Initialize dimensions, fixed position and initial phase.",
+      "notes": {
+        "88D1C9": "The shared default loader sets +$01 to two and resets the velocities.",
+        "88D1CF": "Override the record key with $51.",
+        "88D1D5": "Store six at +$12 and +$30.",
+        "88D1DB": "Save mask $40.",
+        "88D1E1": "Seed +$27 with $7F. The controller itself has no ordinary HP-driven state transition.",
+        "88D1E3": "Clear the local terrain bypass flags.",
+        "88D1EC": "Store descriptor word $D7BD. The ordinary data bank is $86, so $88:D7BD is unrelated code.",
+        "88D1F1": "Store $A96E at +$31. The conditional indirect access at $84:8FFE follows PEA $8685 and PLB, so DBR is $85 for the lookup.",
+        "88D1F6": "Seed vertical acceleration $40 and horizontal acceleration zero.",
+        "88D1FB": "Force X to 2176 even for the stage row at 2432.",
+        "88D200": "Force Y to 1280.",
+        "88D206": "Copy the parameter directly to the phase byte, with no doubling or range check.",
+        "88D20D": "Only encounter value two overrides the parameter.",
+        "88D211": "Force the last phase, $0E. Even a newly placed $66/06 can take this route."
+      }
+    },
+    {
+      "at": "88D214",
+      "count": 8,
+      "m": 8,
+      "x": 8,
+      "role": "Dispatch an active phase before testing terrain.",
+      "notes": {
+        "88D216": "Eight even byte offsets run from zero to $0E.",
+        "88D21D": "Skip terrain when bit five of +$3B is set.",
+        "88D21F": "Resolve terrain after the phase. The initial fall reads the previously computed contact flags.",
+        "88D223": "Always call the camera submission gate on this active tail."
+      }
+    },
+    {
+      "at": "88D238",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Phase zero, the dynamic fall route.",
+      "notes": {
+        "88D23A": "Three substate words indexed by +$03."
+      }
+    },
+    {
+      "at": "88D243",
+      "count": 11,
+      "m": 8,
+      "x": 8,
+      "role": "Begin a fixed-speed descent.",
+      "notes": {
+        "88D245": "Select substate two.",
+        "88D24D": "Store $F800 across +$1C..1D, so subtracting it moves Y down eight pixels.",
+        "88D257": "Select sequence $0E."
+      }
+    },
+    {
+      "at": "88D25C",
+      "count": 9,
+      "m": 8,
+      "x": 8,
+      "role": "Test prior ground contact before one more vertical step.",
+      "notes": {
+        "88D260": "A clear bit two continues descending.",
+        "88D264": "On contact enter substate four.",
+        "88D268": "Start sequence $0D.",
+        "88D26C": "The call runs even on the contact transition. It subtracts +$1C from fractional Y."
+      }
+    },
+    {
+      "at": "88D271",
+      "count": 7,
+      "m": 8,
+      "x": 8,
+      "role": "Wait for the landing sequence flag.",
+      "notes": {
+        "88D273": "Keep waiting while bit seven is clear.",
+        "88D277": "Enter phase two.",
+        "88D279": "Reset the inner index.",
+        "88D27B": "Tick the current sequence."
+      }
+    },
+    {
+      "at": "88D280",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Phase two, first dialogue.",
+      "notes": {
+        "88D282": "Three word targets."
+      }
+    },
+    {
+      "at": "88D28B",
+      "count": 20,
+      "m": 8,
+      "x": 8,
+      "role": "Start window $15 and request companion $3C/08.",
+      "notes": {
+        "88D28D": "Select substate two before either allocation.",
+        "88D292": "Cache the current dialogue byte.",
+        "88D296": "Select sequence two.",
+        "88D29C": "Store byte arguments $80, $50, $58 and $30 in alternate low scratch bytes.",
+        "88D2B0": "Window selector $15.",
+        "88D2B3": "Request effect $2A. A full pool skips its busy flag.",
+        "88D2B9": "Independently request a type 3 record with parameter eight."
+      }
+    },
+    {
+      "at": "88D2BE",
+      "count": 9,
+      "m": 8,
+      "x": 8,
+      "role": "Poll the first window state.",
+      "notes": {
+        "88D2C1": "Zero only refreshes the cached byte.",
+        "88D2C5": "Nonzero values other than two enter the transition test.",
+        "88D2C9": "State two selects the close wait.",
+        "88D2CD": "Switch to sequence one."
+      }
+    },
+    {
+      "at": "88D2D2",
+      "count": 8,
+      "m": 8,
+      "x": 8,
+      "role": "The cached previous value controls the sequence change.",
+      "notes": {
+        "88D2D7": "No change just advances the sequence.",
+        "88D2DB": "A prior nonzero value selects two.",
+        "88D2DF": "A prior zero selects one."
+      }
+    },
+    {
+      "at": "88D2E5",
+      "count": 6,
+      "m": 8,
+      "x": 8,
+      "role": "Continue and refresh the cached value after the first dialogue tick.",
+      "notes": {
+        "88D2E7": "Select sequence two.",
+        "88D2EB": "Advance the current sequence.",
+        "88D2F2": "Save the latest $1F3D."
+      }
+    },
+    {
+      "at": "88D2F5",
+      "count": 6,
+      "m": 8,
+      "x": 8,
+      "role": "Wait for window closure.",
+      "notes": {
+        "88D2F8": "Bit seven still set means wait.",
+        "88D2FC": "Select phase four.",
+        "88D2FE": "Reset the inner index."
+      }
+    },
+    {
+      "at": "88D301",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Phase four, delayed horizontal departure.",
+      "notes": {
+        "88D303": "Three word targets."
+      }
+    },
+    {
+      "at": "88D30C",
+      "count": 13,
+      "m": 8,
+      "x": 8,
+      "role": "Prepare the departure.",
+      "notes": {
+        "88D30E": "Select countdown substate.",
+        "88D316": "Store +$0400, four pixels per integration.",
+        "88D31A": "Suppress terrain after this phase handler.",
+        "88D31E": "Seed 80 updates.",
+        "88D322": "Select sequence one."
+      }
+    },
+    {
+      "at": "88D327",
+      "count": 7,
+      "m": 8,
+      "x": 8,
+      "role": "Wait 80 handler visits.",
+      "notes": {
+        "88D329": "Do nothing further while nonzero.",
+        "88D32D": "Select motion.",
+        "88D331": "Start sequence zero."
+      }
+    },
+    {
+      "at": "88D336",
+      "count": 11,
+      "m": 8,
+      "x": 8,
+      "role": "Compare integer X before the horizontal step.",
+      "notes": {
+        "88D33F": "Below $0910 skip the release request.",
+        "88D341": "Clear the scripted player state.",
+        "88D347": "Queue outer release.",
+        "88D349": "Add horizontal velocity even on the last pass.",
+        "88D34D": "Advance the sequence."
+      }
+    },
+    {
+      "at": "88D352",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Phase six, the sole direct placement parameter.",
+      "notes": {
+        "88D354": "Three word targets."
+      }
+    },
+    {
+      "at": "88D35D",
+      "count": 5,
+      "m": 8,
+      "x": 8,
+      "role": "Encounter state two already diverted at initialization. Other nonzero states take this exit.",
+      "notes": {
+        "88D360": "A zero state proceeds to the timed route.",
+        "88D364": "A nonzero state here queues release."
+      }
+    },
+    {
+      "at": "88D367",
+      "count": 16,
+      "m": 8,
+      "x": 8,
+      "role": "Set up the stage-row sequence.",
+      "notes": {
+        "88D369": "Select substate two.",
+        "88D371": "Replace X with $0A80, leaving forced Y unchanged.",
+        "88D373": "Start the pair-table offset at zero.",
+        "88D37F": "First pair runs on the first timed pass.",
+        "88D383": "Independent 180-visit player timer.",
+        "88D385": "Enter scripted player state $1E."
+      }
+    },
+    {
+      "at": "88D38A",
+      "count": 8,
+      "m": 8,
+      "x": 8,
+      "role": "Wait for player X, without advancing either timer.",
+      "notes": {
+        "88D38F": "Compare unsigned X against 2304.",
+        "88D394": "A smaller X holds substate two.",
+        "88D398": "Select substate four. Timers start on its next dispatch."
+      }
+    },
+    {
+      "at": "88D39B",
+      "count": 14,
+      "m": 8,
+      "x": 8,
+      "role": "Run two independent byte countdowns.",
+      "notes": {
+        "88D39D": "Zero permanently bypasses the player timer.",
+        "88D3A1": "A nonzero result skips player-state clearing.",
+        "88D3A3": "Clear it on the 180th timed visit.",
+        "88D3A7": "Decrement the inter-command delay on every visit.",
+        "88D3A9": "Nonzero returns without advancing the table.",
+        "88D3AD": "Read the command from DBR $86, independent of the instruction at $88:D7C7.",
+        "88D3B2": "A value other than $FF consumes a pair.",
+        "88D3B6": "The sentinel at $86:D7DB queues release without reading a delay."
+      }
+    },
+    {
+      "at": "88D3B9",
+      "count": 6,
+      "m": 8,
+      "x": 8,
+      "role": "The command service preserves X for the adjacent delay read.",
+      "notes": {
+        "88D3B9": "Submit a command. PHX at $80:88A2 and PLX at $80:88EA preserve the pair offset for the following load.",
+        "88D3BD": "Read the delay byte at pair offset plus one. Low values of $35 are offsets into DBR $86, not bank $88 code.",
+        "88D3C0": "Reload the countdown. Ten delays sum to 289 visits.",
+        "88D3C2": "Advance twice for a two-byte stride. Including the initial countdown of one, the sentinel is read on visit 290."
+      }
+    },
+    {
+      "at": "88D3C7",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Phase eight, the parameter supplied by actor $67.",
+      "notes": {
+        "88D3C9": "Four word targets."
+      }
+    },
+    {
+      "at": "88D3D4",
+      "count": 15,
+      "m": 8,
+      "x": 8,
+      "role": "Reposition the dynamically created actor.",
+      "notes": {
+        "88D3D6": "Select the first synchronization state.",
+        "88D3DD": "Set integer X to 2912.",
+        "88D3E2": "Set integer Y to 1422.",
+        "88D3E6": "Clear the saved upper mask.",
+        "88D3ED": "Value one bypasses both dialogue-state waits and joins $D409.",
+        "88D3F1": "Otherwise select sequence $11."
+      }
+    },
+    {
+      "at": "88D3F6",
+      "count": 6,
+      "m": 8,
+      "x": 8,
+      "role": "First synchronization gate.",
+      "notes": {
+        "88D3FB": "Wait for $1F3C equal to three.",
+        "88D3FF": "Advance to substate four."
+      }
+    },
+    {
+      "at": "88D402",
+      "count": 9,
+      "m": 8,
+      "x": 8,
+      "role": "Second synchronization gate.",
+      "notes": {
+        "88D407": "Continue ticking while the state differs from four.",
+        "88D40B": "Select substate six, also on the phase-eight shortcut.",
+        "88D40F": "Start sequence $11.",
+        "88D413": "Tick."
+      }
+    },
+    {
+      "at": "88D418",
+      "count": 6,
+      "m": 8,
+      "x": 8,
+      "role": "Actor $67 signals the next action.",
+      "notes": {
+        "88D41B": "Keep waiting while $1F40 is zero.",
+        "88D41F": "Enter phase $0A.",
+        "88D421": "Clear the inner state."
+      }
+    },
+    {
+      "at": "88D424",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Phase $0A, jump, second dialogue and delay.",
+      "notes": {
+        "88D426": "Seven substate offsets in steps of two."
+      }
+    },
+    {
+      "at": "88D437",
+      "count": 11,
+      "m": 8,
+      "x": 8,
+      "role": "Prepare the jump.",
+      "notes": {
+        "88D439": "Select the sequence wait.",
+        "88D441": "Store Y $0588 as two bytes.",
+        "88D44B": "Start sequence six."
+      }
+    },
+    {
+      "at": "88D450",
+      "count": 14,
+      "m": 8,
+      "x": 8,
+      "role": "Sequence completion arms the jump.",
+      "notes": {
+        "88D452": "Continue ticking while the status is nonnegative.",
+        "88D456": "Select the integration substate.",
+        "88D45D": "Initial X speed is minus half a pixel.",
+        "88D462": "Initial upward speed is $0674 in 8.8 units.",
+        "88D467": "Set vertical acceleration to one quarter pixel and horizontal acceleration to zero.",
+        "88D46B": "Advance the current sequence."
+      }
+    },
+    {
+      "at": "88D470",
+      "count": 8,
+      "m": 8,
+      "x": 8,
+      "role": "Update until the stored upward velocity turns negative.",
+      "notes": {
+        "88D470": "Apply acceleration, then integrate position.",
+        "88D476": "A nonnegative high byte keeps this substate.",
+        "88D47A": "Start descent handling.",
+        "88D47E": "Select sequence seven."
+      }
+    },
+    {
+      "at": "88D483",
+      "count": 28,
+      "m": 8,
+      "x": 8,
+      "role": "Clamp on crossing Y $0570 and open the second dialogue.",
+      "notes": {
+        "88D48A": "While current Y is at or above that height, go straight to integration.",
+        "88D48C": "Clamp the integer Y only once it exceeds $0570.",
+        "88D492": "Select substate eight.",
+        "88D497": "Save $1F3D.",
+        "88D49B": "Select sequence eight.",
+        "88D4B5": "Use the same four scratch arguments with window $14.",
+        "88D4B8": "Request the window.",
+        "88D4BE": "Independently request $3C/05.",
+        "88D4C2": "Restore M8 on both paths.",
+        "88D4C4": "Integrate once more even after the clamp."
+      }
+    },
+    {
+      "at": "88D4C9",
+      "count": 9,
+      "m": 8,
+      "x": 8,
+      "role": "Second dialogue state.",
+      "notes": {
+        "88D4CC": "Zero refreshes the cache.",
+        "88D4D0": "A nonzero state other than two checks the cached dialogue byte.",
+        "88D4D4": "Two selects substate $0A.",
+        "88D4D8": "Select sequence $0F."
+      }
+    },
+    {
+      "at": "88D4DD",
+      "count": 8,
+      "m": 8,
+      "x": 8,
+      "role": "Second dialogue change detection.",
+      "notes": {
+        "88D4E2": "Unchanged values only tick.",
+        "88D4E6": "A previous nonzero value selects eight.",
+        "88D4EA": "A previous zero selects $0F."
+      }
+    },
+    {
+      "at": "88D4F0",
+      "count": 6,
+      "m": 8,
+      "x": 8,
+      "role": "Second dialogue update.",
+      "notes": {
+        "88D4F2": "Select sequence eight.",
+        "88D4F6": "Tick.",
+        "88D4FD": "Refresh +$3C."
+      }
+    },
+    {
+      "at": "88D500",
+      "count": 14,
+      "m": 8,
+      "x": 8,
+      "role": "Require the closed-window flag before starting a 120-visit delay.",
+      "notes": {
+        "88D503": "Remain here while bit seven is set.",
+        "88D507": "Enter substate $0C.",
+        "88D513": "Set the delay to 120.",
+        "88D51D": "Start sequence nine."
+      }
+    },
+    {
+      "at": "88D522",
+      "count": 7,
+      "m": 8,
+      "x": 8,
+      "role": "End the second dialogue phase.",
+      "notes": {
+        "88D524": "Wait for zero.",
+        "88D528": "Select phase $0C.",
+        "88D52A": "Reset the substate.",
+        "88D52C": "Advance the sequence on both paths."
+      }
+    },
+    {
+      "at": "88D531",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Phase $0C, two countdowns, object-group request, actor $69 and transition.",
+      "notes": {
+        "88D533": "Seven substate words. The code visits offsets zero, two, four, six, $0C, eight and $0A in that order."
+      }
+    },
+    {
+      "at": "88D544",
+      "count": 8,
+      "m": 8,
+      "x": 8,
+      "role": "Start the first countdown.",
+      "notes": {
+        "88D546": "Advance to two.",
+        "88D552": "Load 255 visits."
+      }
+    },
+    {
+      "at": "88D555",
+      "count": 24,
+      "m": 8,
+      "x": 8,
+      "role": "Timed activity tests the global update counter and then the local timer.",
+      "notes": {
+        "88D55A": "Every time the global low five bits are zero, request the extra operation.",
+        "88D562": "Decrement on every visit.",
+        "88D568": "At zero select four without skipping this tick's calls.",
+        "88D56F": "Supply signed offsets minus 32 and minus 16 followed by masks $003F and $001F.",
+        "88D588": "Pass three in the last byte.",
+        "88D58B": "Per-visit service.",
+        "88D58F": "Tick the sequence."
+      }
+    },
+    {
+      "at": "88D594",
+      "count": 24,
+      "m": 8,
+      "x": 8,
+      "role": "Set up the second countdown with a pair of fixed-length block moves.",
+      "notes": {
+        "88D596": "Select substate six.",
+        "88D598": "Preserve DBR across both moves.",
+        "88D5A4": "MVN operands encode destination $00 and source $86. A starts at six, so seven bytes move to $0AA1.",
+        "88D5B0": "The second move transfers ten bytes to $0B22.",
+        "88D5B3": "Clear the staging range with wide registers.",
+        "88D5B8": "Restore the data bank.",
+        "88D5C3": "Initialize the ramp at one.",
+        "88D5C5": "Use the first staging helper.",
+        "88D5CA": "Seed 192 visits."
+      }
+    },
+    {
+      "at": "88D5CD",
+      "count": 31,
+      "m": 8,
+      "x": 8,
+      "role": "Stage changes depend on both the old and new timer values.",
+      "notes": {
+        "88D5D2": "Odd scheduler ticks bypass the ramp.",
+        "88D5D8": "Stop incrementing at 31.",
+        "88D5DE": "Compare the pre-decrement value against 176.",
+        "88D5E4": "The command is issued before decrementing from 176 to 175. The next motion branch sees the new value.",
+        "88D5E8": "Decrement the local timer.",
+        "88D5EC": "A nonzero result reaches the motion split.",
+        "88D5F0": "At zero, go to substate $0C, out of numeric order.",
+        "88D5F4": "Seed three global countdown bytes to 31.",
+        "88D5FD": "Clear the first staging byte.",
+        "88D610": "Request decimal group ten.",
+        "88D613": "Start the group job. This precedes the $69 creation attempt and is distinct from the stage event $0C request."
+      }
+    },
+    {
+      "at": "88D618",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Early part of the second countdown.",
+      "notes": {
+        "88D61A": "Values below 176 reach the second motion path.",
+        "88D61C": "Tail-call the first staging helper, returning directly to the phase caller."
+      }
+    },
+    {
+      "at": "88D61F",
+      "count": 14,
+      "m": 8,
+      "x": 8,
+      "role": "Start moving on the visit that leaves 175.",
+      "notes": {
+        "88D621": "Other nonzero values below 176 skip initialization.",
+        "88D625": "Start sequence $0B.",
+        "88D62E": "Set horizontal velocity to two pixels.",
+        "88D633": "Set upward velocity to two pixels.",
+        "88D638": "Set vertical acceleration to one sixteenth pixel.",
+        "88D63C": "Integrate after acceleration.",
+        "88D640": "Tail-call the second staging helper."
+      }
+    },
+    {
+      "at": "88D643",
+      "count": 10,
+      "m": 8,
+      "x": 8,
+      "role": "After the group gate, lower three bytes on even scheduler ticks.",
+      "notes": {
+        "88D648": "Odd ticks do nothing.",
+        "88D64A": "Decrement $CB, $CC and $CD in lockstep.",
+        "88D653": "The branch uses the last decrement, at $CD.",
+        "88D657": "Select $0A on the final even tick."
+      }
+    },
+    {
+      "at": "88D65A",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "Leave the group phase.",
+      "notes": {
+        "88D65C": "Enter phase $0E.",
+        "88D65E": "Reset substate."
+      }
+    },
+    {
+      "at": "88D661",
+      "count": 7,
+      "m": 8,
+      "x": 8,
+      "role": "Group completion selects substate eight and triggers a single $69 attempt.",
+      "notes": {
+        "88D664": "Stay here while $0040 is nonzero.",
+        "88D668": "Advance before allocation.",
+        "88D66A": "Increment the partner signal unconditionally.",
+        "88D66D": "A full pool does not undo this signal or rearm the attempt."
+      }
+    },
+    {
+      "at": "88D672",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Phase $0E, player and camera gates followed by the Arm Parts decision.",
+      "notes": {
+        "88D674": "Seven word targets. Encounter value two enters this phase without first going through the group request."
+      }
+    },
+    {
+      "at": "88D685",
+      "count": 14,
+      "m": 8,
+      "x": 8,
+      "role": "Initialize the last phase.",
+      "notes": {
+        "88D687": "Select the player-X wait.",
+        "88D689": "Clear the upper flag mask.",
+        "88D68D": "Suppress terrain resolution.",
+        "88D694": "Force X to 3044.",
+        "88D699": "Force Y to 1447.",
+        "88D69F": "Select sequence ten."
+      }
+    },
+    {
+      "at": "88D6A4",
+      "count": 34,
+      "m": 8,
+      "x": 8,
+      "role": "Activate the scene when player X reaches 3000.",
+      "notes": {
+        "88D6AE": "A smaller unsigned X keeps ticking.",
+        "88D6B6": "Enter scripted player state.",
+        "88D6BC": "Select substate four.",
+        "88D6BE": "Store four at $1F31, $1F3B and $1F49.",
+        "88D6C7": "Clear the player byte at $0BDB.",
+        "88D6D1": "Set $0C0F to three.",
+        "88D6D8": "Pass X=$30 and Y=$40 to the first service.",
+        "88D6DC": "Call the shared cleanup service.",
+        "88D6E2": "Store one at $0BB6.",
+        "88D6E5": "Use word indices for the second service and camera target.",
+        "88D6F1": "Store 2872 at $1E5E.",
+        "88D6F4": "Restore byte indices.",
+        "88D6F8": "Start sequence $0B.",
+        "88D6FC": "Tick."
+      }
+    },
+    {
+      "at": "88D701",
+      "count": 8,
+      "m": 8,
+      "x": 8,
+      "role": "Require ground contact on the player record.",
+      "notes": {
+        "88D706": "Wait for bit two of $0BD3.",
+        "88D70A": "Select substate six.",
+        "88D70C": "Release $1F49.",
+        "88D70F": "Write player state $3C and clear its substate."
+      }
+    },
+    {
+      "at": "88D714",
+      "count": 27,
+      "m": 8,
+      "x": 8,
+      "role": "Wait for camera equality and choose the third window.",
+      "notes": {
+        "88D719": "Compare $1E56 and $1E5E as words.",
+        "88D71E": "Inequality keeps this substate.",
+        "88D722": "Enter eight before issuing the requests.",
+        "88D727": "Cache $1F3D.",
+        "88D72B": "Use the previous window geometry arguments.",
+        "88D73D": "Default to selector $1C.",
+        "88D742": "Test Arm Parts bit one.",
+        "88D744": "Existing ownership retains $1C.",
+        "88D746": "Otherwise increment to $1D.",
+        "88D747": "Store the selected window parameter.",
+        "88D74A": "Allocate window $2A.",
+        "88D750": "Independently request actor $3C/06."
+      }
+    },
+    {
+      "at": "88D755",
+      "count": 9,
+      "m": 8,
+      "x": 8,
+      "role": "Last dialogue state.",
+      "notes": {
+        "88D758": "Zero only refreshes the cache.",
+        "88D75C": "Other nonzero states check for a byte change.",
+        "88D760": "Exactly two selects $0A.",
+        "88D764": "Switch to sequence $0C."
+      }
+    },
+    {
+      "at": "88D769",
+      "count": 8,
+      "m": 8,
+      "x": 8,
+      "role": "Last dialogue change detection.",
+      "notes": {
+        "88D76E": "No change just ticks.",
+        "88D772": "A previous nonzero value selects sequence $0B.",
+        "88D776": "A previous zero selects $0A."
+      }
+    },
+    {
+      "at": "88D77C",
+      "count": 6,
+      "m": 8,
+      "x": 8,
+      "role": "Last dialogue continuation.",
+      "notes": {
+        "88D77E": "Start $0B.",
+        "88D782": "Tick.",
+        "88D789": "Refresh cached $1F3D."
+      }
+    },
+    {
+      "at": "88D78C",
+      "count": 10,
+      "m": 8,
+      "x": 8,
+      "role": "A terminal sequence flag has priority over the window busy check.",
+      "notes": {
+        "88D78E": "Nonterminal enters the window test.",
+        "88D792": "Terminal selects $0C.",
+        "88D79E": "Seed 60 visits.",
+        "88D7A0": "Tail-call the optional $42 effect attempt. A failed allocation leaves the countdown active."
+      }
+    },
+    {
+      "at": "88D7A3",
+      "count": 7,
+      "m": 8,
+      "x": 8,
+      "role": "Nonterminal final sequence.",
+      "notes": {
+        "88D7A6": "Bit seven set prevents ticking here.",
+        "88D7AA": "Once clear, set $1F3B and $1F31 to one.",
+        "88D7B0": "Advance the sequence."
+      }
+    },
+    {
+      "at": "88D7B5",
+      "count": 9,
+      "m": 8,
+      "x": 8,
+      "role": "Retest Arm Parts after the 60-visit delay.",
+      "notes": {
+        "88D7B7": "Wait while nonzero.",
+        "88D7BC": "Ownership is sampled anew, independent of which message was selected.",
+        "88D7BE": "No Arm Parts yet takes the grant branch.",
+        "88D7C0": "Existing ownership clears the scripted player state.",
+        "88D7C4": "Clear $1F31 and $1F3B only on this branch.",
+        "88D7CA": "Join common completion."
+      }
+    },
+    {
+      "at": "88D7CC",
+      "count": 21,
+      "m": 8,
+      "x": 8,
+      "role": "Conditional Arm Parts grant and shared completion.",
+      "notes": {
+        "88D7CE": "Merge mask two into $1F99 without clearing other upgrades.",
+        "88D7D1": "Increment $0C38 and reset $0C42, $0C43 and $0C39.",
+        "88D7DF": "Store $5D in $0C48.",
+        "88D7E2": "Set player state $40.",
+        "88D7E8": "Both outcomes queue outer release.",
+        "88D7F2": "The preceding immediate three in A is overwritten before this call.",
+        "88D7FA": "Set encounter state three, which suppresses actor $67 on re-entry.",
+        "88D7FF": "Set the separate $1F81 byte to two."
+      }
+    },
+    {
+      "at": "88D803",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Final outer state.",
+      "notes": {
+        "88D803": "Release the current slot. Return through the common post-state call and flag write."
+      }
+    },
+    {
+      "at": "88D808",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Request the next encounter actor.",
+      "notes": {
+        "88D808": "The body allocator returns M8 and X16 with Z set on success."
+      }
+    },
+    {
+      "at": "88D80C",
+      "count": 11,
+      "m": 8,
+      "x": 16,
+      "role": "Initialize actor $69 on success only.",
+      "notes": {
+        "88D80C": "Failure skips all child writes.",
+        "88D80E": "Activate the free slot.",
+        "88D813": "Set ID $69.",
+        "88D81B": "Store integer X 2864.",
+        "88D821": "Store integer Y 1435. No +$0B or parent-pointer write occurs here.",
+        "88D824": "Restore both byte widths."
+      }
+    },
+    {
+      "at": "88D827",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Request the optional short effect.",
+      "notes": {
+        "88D827": "Scan the $20-byte pool with the same return convention."
+      }
+    },
+    {
+      "at": "88D82B",
+      "count": 6,
+      "m": 8,
+      "x": 16,
+      "role": "Spawn $42 without installing an owner pointer.",
+      "notes": {
+        "88D82B": "Failure returns to the active phase tail.",
+        "88D82D": "Activate.",
+        "88D832": "Store effect ID $42.",
+        "88D835": "Narrow indices."
+      }
+    },
+    {
+      "at": "88D838",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Create a separate type 3 companion for each dialogue.",
+      "notes": {
+        "88D838": "Save the parameter in absolute scratch, independent of the actor direct page.",
+        "88D83B": "A successful allocation returns X16 and Z set."
+      }
+    },
+    {
+      "at": "88D83F",
+      "count": 8,
+      "m": 8,
+      "x": 16,
+      "role": "Parameter-only companion setup.",
+      "notes": {
+        "88D83F": "Failure skips the writes.",
+        "88D841": "Activate.",
+        "88D846": "Store $3C.",
+        "88D84C": "Copy parameter eight, five or six. No explicit owner link or position is written.",
+        "88D84F": "Restore X8."
+      }
+    },
+    {
+      "at": "80D267",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "First scheduler decision, ordinary actor pass when $1F15 is zero.",
+      "notes": {
+        "80D26C": "Otherwise request the alternate actor pass.",
+        "80D26F": "Skip the ordinary pass."
+      }
+    },
+    {
+      "at": "80D271",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Forward actor pass.",
+      "notes": {
+        "80D271": "Actor $66 and its type 3 partners share this walker."
+      }
+    },
+    {
+      "at": "80D293",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "Later decision for effects.",
+      "notes": {
+        "80D293": "Read $1F17.",
+        "80D298": "Alternate effect pass."
+      }
+    },
+    {
+      "at": "80D29D",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Forward effect pass.",
+      "notes": {
+        "80D29D": "Effects $41, $42 and window $2A are scanned later than the ordinary type 3 pass."
+      }
+    },
+    {
+      "at": "80D35B",
+      "count": 19,
+      "m": 8,
+      "x": 8,
+      "role": "Short effect walker from $1928 to $1D08 exclusive.",
+      "notes": {
+        "80D360": "Install the slot direct page.",
+        "80D361": "Dispatch in byte mode.",
+        "80D365": "Skip empty slots.",
+        "80D36B": "Read the effect ID.",
+        "80D36F": "ID doubled into the bank $80 word table at $F3CF.",
+        "80D375": "Add $20 to visit the next of 31 records."
+      }
+    },
+    {
+      "at": "80F590",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Effect $41, stage nine row 37.",
+      "notes": {
+        "80F590": "A separate type 1 controller provides the zero-parameter $66 creation path."
+      }
+    },
+    {
+      "at": "88E3DE",
+      "count": 10,
+      "m": 8,
+      "x": 8,
+      "role": "Effect $41 checks its removal conditions after its handler.",
+      "notes": {
+        "88E3E0": "Eight substate entries in the program bank.",
+        "88E3E6": "Nonzero encounter status jumps directly to release.",
+        "88E3EC": "Compare current effect X with 2304.",
+        "88E3EF": "Ordinary smaller coordinates continue.",
+        "88E3F3": "Release through the shared clear."
+      }
+    },
+    {
+      "at": "88E3F7",
+      "count": 2,
+      "m": 16,
+      "x": 8,
+      "role": "Continue effect $41.",
+      "notes": {
+        "88E3F7": "Restore byte mode and retain the slot."
+      }
+    },
+    {
+      "at": "88E40A",
+      "count": 24,
+      "m": 8,
+      "x": 8,
+      "role": "Conditions that start effect $41, whose row at $85:9E08 has coordinates (2251,1301).",
+      "notes": {
+        "88E40D": "Encounter state must be zero.",
+        "88E417": "Wait for player Y $059F.",
+        "88E420": "Require player ground bit two.",
+        "88E424": "Temporarily put $69 in this existing record.",
+        "88E426": "Load common defaults.",
+        "88E42C": "Restore $41. No new $69 was allocated here.",
+        "88E430": "Select state two.",
+        "88E432": "Set scripted player state.",
+        "88E440": "Return in byte mode."
+      }
+    },
+    {
+      "at": "88E443",
+      "count": 14,
+      "m": 8,
+      "x": 8,
+      "role": "Prepare the producer's movement.",
+      "notes": {
+        "88E448": "Select state four.",
+        "88E44C": "Clear both velocities as words.",
+        "88E454": "Set a $40 step.",
+        "88E458": "Start sequence three."
+      }
+    },
+    {
+      "at": "88E463",
+      "count": 15,
+      "m": 8,
+      "x": 8,
+      "role": "Advance to the short wait.",
+      "notes": {
+        "88E463": "Update motion.",
+        "88E46E": "Continue while Y is below the threshold in coordinate value.",
+        "88E473": "Clamp to $059B.",
+        "88E479": "Select state six.",
+        "88E47D": "Seed four visits before the next transition.",
+        "88E485": "Join the submission path."
+      }
+    },
+    {
+      "at": "88E488",
+      "count": 4,
+      "m": 16,
+      "x": 8,
+      "role": "Movement continuation.",
+      "notes": {
+        "88E488": "Reset M8.",
+        "88E48E": "Submit the producer."
+      }
+    },
+    {
+      "at": "88E493",
+      "count": 9,
+      "m": 8,
+      "x": 8,
+      "role": "Select the creation delay.",
+      "notes": {
+        "88E495": "Nonzero uses the countdown path.",
+        "88E49F": "At zero enter state eight.",
+        "88E4A3": "Set 60 visits before the creation check."
+      }
+    },
+    {
+      "at": "88E4A8",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "Tick the short wait and submit.",
+      "notes": {
+        "88E4A8": "Decrement only after testing for zero.",
+        "88E4AE": "Common submission."
+      }
+    },
+    {
+      "at": "88E4B3",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "Effect $41 tests the creation timer before decrementing.",
+      "notes": {
+        "88E4B5": "A previously zero timer enters the allocation path.",
+        "88E4B7": "Otherwise decrement and defer the check to the next visit."
+      }
+    },
+    {
+      "at": "88E4BC",
+      "count": 18,
+      "m": 8,
+      "x": 8,
+      "role": "Dynamic $66/00 producer. This differs from the checked $67 producer.",
+      "notes": {
+        "88E4BE": "Request a $40-byte slot, already using X16.",
+        "88E4C2": "The code activates the returned slot without testing Z first. Availability of a free slot at runtime remains unverified.",
+        "88E4C7": "Store ID $66.",
+        "88E4CA": "Force parameter zero.",
+        "88E4D2": "Set provisional X to $0882.",
+        "88E4D8": "Set provisional Y to $04F4. The $66 initializer will replace both coordinates.",
+        "88E4DB": "Return to byte widths.",
+        "88E4E3": "Advance the producer to $0A.",
+        "88E4E5": "Submit without another attempt."
+      }
+    },
+    {
+      "at": "80FBCA",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Stage row 48 dispatch for type 3 ID $67.",
+      "notes": {
+        "80FBCA": "This is the partner that requests parameter eight."
+      }
+    },
+    {
+      "at": "83E7E1",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Partner $67 outer dispatch.",
+      "notes": {
+        "83E7E3": "Offset zero selects its initialization gate."
+      }
+    },
+    {
+      "at": "83E7EC",
+      "count": 13,
+      "m": 8,
+      "x": 8,
+      "role": "Partner re-entry cases.",
+      "notes": {
+        "83E7F1": "Encounter three releases the partner without spawning.",
+        "83E7F5": "Values other than two continue to ordinary initialization.",
+        "83E7FC": "At two set both camera limits to $0A80.",
+        "83E804": "Request $66/08. Its own initializer will force $0E while $1F7D remains two.",
+        "83E807": "Independently request $69.",
+        "83E80B": "Release the partner."
+      }
+    },
+    {
+      "at": "83E855",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Ordinary partner initialization also requests $66/08.",
+      "notes": {
+        "83E855": "The $66 request uses the same helper as re-entry.",
+        "83E85A": "Tail-call the sequence service."
+      }
+    },
+    {
+      "at": "83EF1F",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Actor $67 attempts an allocation.",
+      "notes": {
+        "83EF1F": "The body allocator returns X16 with Z set on success."
+      }
+    },
+    {
+      "at": "83EF23",
+      "count": 8,
+      "m": 8,
+      "x": 16,
+      "role": "Initialize the $66 child only after success.",
+      "notes": {
+        "83EF23": "A full pool skips all stores.",
+        "83EF25": "Activate the body.",
+        "83EF2A": "ID $66.",
+        "83EF2F": "Parameter eight. This path supplies neither a position nor an owner link.",
+        "83EF32": "Restore byte indices."
+      }
+    },
+    {
+      "at": "83E931",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Encounter state one from the partner.",
+      "notes": {
+        "83E933": "This value shortcuts phase eight when $66 samples it at $88:D3E8.",
+        "83E936": "Mirror it in $1F81."
+      }
+    },
+    {
+      "at": "83EE37",
+      "count": 7,
+      "m": 8,
+      "x": 8,
+      "role": "Actor $67 produces the signal watched at $88:D418.",
+      "notes": {
+        "83EE39": "Wait for its private timer to reach zero.",
+        "83EE3D": "Advance its own substate to $10.",
+        "83EE3F": "Write the same nonzero value to $1F40.",
+        "83EE42": "Tick."
+      }
+    },
+    {
+      "at": "83EE47",
+      "count": 5,
+      "m": 8,
+      "x": 8,
+      "role": "Partner consumes the reciprocal signal from actor $66.",
+      "notes": {
+        "83EE4A": "A zero $1F42 keeps waiting.",
+        "83EE4E": "Nonzero queues partner release, even if the $69 allocation failed."
+      }
+    },
+    {
+      "at": "80FBD4",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Type 3 ID $69 veneer.",
+      "notes": {
+        "80FBD4": "Dynamic actor requested by $66 after the group job or by $67 on re-entry."
+      }
+    },
+    {
+      "at": "88DAD3",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Actor $69 outer dispatch.",
+      "notes": {
+        "88DAD5": "Its first two words identify the initialization and active paths."
+      }
+    },
+    {
+      "at": "88DB19",
+      "count": 8,
+      "m": 8,
+      "x": 8,
+      "role": "Actor $69 recognizes re-entry independently.",
+      "notes": {
+        "88DB1E": "Only state two bypasses phase zero.",
+        "88DB22": "Start in phase eight.",
+        "88DB26": "Seed $2E.",
+        "88DB28": "Jump to the initializer return."
+      }
+    },
+    {
+      "at": "88DB2B",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Ordinary $69 start.",
+      "notes": {
+        "88DB2D": "Begin its own sequence at zero."
+      }
+    },
+    {
+      "at": "88DB30",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Partner active dispatch.",
+      "notes": {
+        "88DB32": "Offset six selects the encounter-state writer."
+      }
+    },
+    {
+      "at": "88DBD9",
+      "count": 7,
+      "m": 8,
+      "x": 8,
+      "role": "The $69 window gate is the earlier writer of encounter state two.",
+      "notes": {
+        "88DBDC": "A busy window prevents the transition.",
+        "88DBE0": "Advance this actor to phase eight.",
+        "88DBE4": "Set $1F7D to two. The $66 request itself did not set it.",
+        "88DBE7": "Clear this actor's timer."
+      }
+    },
+    {
+      "at": "80F595",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Short effect $42 at the final countdown.",
+      "notes": {
+        "80F595": "Call its independent lifecycle."
+      }
+    },
+    {
+      "at": "88D852",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Effect $42 uses a three-word state table.",
+      "notes": {
+        "88D854": "Its final state scans for a live $66 rather than following an address."
+      }
+    },
+    {
+      "at": "88D85D",
+      "count": 21,
+      "m": 8,
+      "x": 8,
+      "role": "Effect $42 starts at the final actor position and waits for its sequence flag.",
+      "notes": {
+        "88D85F": "Advance to two.",
+        "88D870": "Fixed X $0BE4.",
+        "88D875": "Fixed Y $05A7.",
+        "88D881": "Wait until the sequence flag is negative.",
+        "88D885": "Select state four.",
+        "88D88B": "Submit through the shared service."
+      }
+    },
+    {
+      "at": "88D88F",
+      "count": 8,
+      "m": 8,
+      "x": 8,
+      "role": "Link by pooled actor ID, without spawning a duplicate.",
+      "notes": {
+        "88D891": "Replace this effect's ID for the duration of a search.",
+        "88D893": "Search the type 3 pool for $66.",
+        "88D899": "Restore $42 immediately.",
+        "88D89C": "A nonzero result keeps this effect ticking while any match remains.",
+        "88D89E": "No match releases the effect."
+      }
+    },
+    {
+      "at": "84A1D0",
+      "count": 26,
+      "m": 8,
+      "x": 8,
+      "role": "ID lookup used by the final effect.",
+      "notes": {
+        "84A1D2": "Clear the output byte count in Y16.",
+        "84A1D5": "Scan from $0E68.",
+        "84A1DB": "Skip a zero first word.",
+        "84A1E2": "Compare slot ID with the temporary query byte.",
+        "84A1E9": "Save the matching slot address in the result buffer.",
+        "84A1F3": "The caller itself does not contribute to the count.",
+        "84A1F5": "Count in two-byte units.",
+        "84A1F9": "Advance one actor stride.",
+        "84A200": "Stop before $1228.",
+        "84A202": "Return byte indices, so TYA in the caller tests the low result."
+      }
+    },
+    {
+      "at": "80FAF3",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Type 3 $3C dialogue companion.",
+      "notes": {
+        "80FAF3": "Uses the parameter provided at $88:D84C."
+      }
+    },
+    {
+      "at": "87ABA3",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Companion state dispatch.",
+      "notes": {
+        "87ABA5": "Initialization and continuation converge on a subtype-based jump."
+      }
+    },
+    {
+      "at": "87ABBC",
+      "count": 14,
+      "m": 16,
+      "x": 8,
+      "role": "Companion positions itself relative to the camera.",
+      "notes": {
+        "87ABBE": "Mask +$0B to one byte before doubling.",
+        "87ABC3": "Use a two-byte offset pair.",
+        "87ABCA": "Add camera X.",
+        "87ABD6": "Add camera Y."
+      }
+    },
+    {
+      "at": "87ABF9",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "Companion subtype dispatch.",
+      "notes": {
+        "87ABFB": "Double the subtype, unlike the raw byte offsets at $88:D216.",
+        "87ABFD": "Parameters five and eight share a destination. Six selects the other relevant handler."
+      }
+    },
+    {
+      "at": "87AD03",
+      "count": 5,
+      "m": 8,
+      "x": 8,
+      "role": "Companion subtypes five and eight await the window.",
+      "notes": {
+        "87AD05": "A nonzero local state goes to the running check.",
+        "87AD0A": "A nonzero dialogue state enables initialization.",
+        "87AD0C": "Wait with no change."
+      }
+    },
+    {
+      "at": "87AD0D",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "First companion activation.",
+      "notes": {
+        "87AD0D": "Mark active.",
+        "87AD11": "Select sequence five.",
+        "87AD15": "Tail-jump to the shared companion continuation."
+      }
+    },
+    {
+      "at": "87AD18",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "Running check for parameters five and eight.",
+      "notes": {
+        "87AD1D": "Other values continue.",
+        "87AD1F": "A dialogue state of two releases this companion."
+      }
+    },
+    {
+      "at": "87AD2F",
+      "count": 5,
+      "m": 8,
+      "x": 8,
+      "role": "Companion subtype six uses its own initialization.",
+      "notes": {
+        "87AD31": "A nonzero local state goes to its running check.",
+        "87AD36": "A nonzero dialogue state permits initialization.",
+        "87AD38": "Wait."
+      }
+    },
+    {
+      "at": "87AD39",
+      "count": 6,
+      "m": 8,
+      "x": 8,
+      "role": "Subtype six caches the dialogue byte.",
+      "notes": {
+        "87AD39": "Advance state.",
+        "87AD3E": "Cache $1F3D locally.",
+        "87AD42": "Select sequence seven.",
+        "87AD46": "Tail-jump to the shared companion continuation."
+      }
+    },
+    {
+      "at": "87AD49",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "Running check for parameter six.",
+      "notes": {
+        "87AD4E": "Other values continue.",
+        "87AD50": "A dialogue state of two releases this companion."
+      }
+    },
+    {
+      "at": "82827D",
+      "count": 23,
+      "m": 8,
+      "x": 8,
+      "role": "Default actor setup shared by $66 and the temporary ID in the $41 producer.",
+      "notes": {
+        "82827F": "Select state two.",
+        "828287": "Subtract one, then double for a two-byte row.",
+        "82828A": "ID $66 selects $86:A6AE, beginning with $53.",
+        "82828F": "The adjacent key is $51.",
+        "82829D": "Store the flags before the controller's final upper-bit merge.",
+        "8282A3": "Reset the velocities and acceleration as words."
+      }
+    },
+    {
+      "at": "828321",
+      "count": 13,
+      "m": 8,
+      "x": 8,
+      "role": "Body allocation contract for all four producers and companions.",
+      "notes": {
+        "828326": "Find a zero first word.",
+        "828329": "Success preserves the slot address in X16.",
+        "82832D": "Stride $40.",
+        "828331": "Upper limit $1228 exclusive.",
+        "828338": "Return one on exhaustion, with X still wide."
+      }
+    },
+    {
+      "at": "82833B",
+      "count": 2,
+      "m": 16,
+      "x": 16,
+      "role": "Common allocator success.",
+      "notes": {
+        "82833B": "Set Z and narrow A, retaining X16."
+      }
+    },
+    {
+      "at": "828398",
+      "count": 6,
+      "m": 8,
+      "x": 8,
+      "role": "Release clears three words rather than wiping the record.",
+      "notes": {
+        "82839A": "Clear activity and outer state.",
+        "82839C": "Clear both inner states.",
+        "82839E": "Clear the per-pass and sequence status bytes. Coordinates and timers survive."
+      }
+    },
+    {
+      "at": "83F74A",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Shared window allocator entry.",
+      "notes": {
+        "83F74A": "Attempt a separate $20-byte effect slot. Returns X16 and Z set on success."
+      }
+    },
+    {
+      "at": "83F74E",
+      "count": 19,
+      "m": 8,
+      "x": 16,
+      "role": "Successful window setup is the source of the busy bit.",
+      "notes": {
+        "83F74E": "Failure does not raise the bit or initialize a new window.",
+        "83F750": "Activate the short record.",
+        "83F755": "Set ID $2A.",
+        "83F758": "Also write $2A to $1F3B.",
+        "83F75D": "Set $1F2C bit seven.",
+        "83F763": "Copy the four byte arguments to +$04, +$05, +$07 and +$08.",
+        "83F77B": "Store the final window selector in +$06.",
+        "83F77E": "Restore byte indices."
+      }
+    },
+    {
+      "at": "83F623",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Window closure clears the flag used by $66 and $69.",
+      "notes": {
+        "83F625": "Clear bit seven while preserving the other bits."
+      }
+    },
+    {
+      "at": "80B087",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Actor $66 requests group ten through the long-call wrapper.",
+      "notes": {
+        "80B087": "Call the job launcher in the same bank."
+      }
+    },
+    {
+      "at": "80B09A",
+      "count": 2,
+      "m": 16,
+      "x": 8,
+      "role": "Job launch signal after REP $20 and SEP $10.",
+      "notes": {
+        "80B09A": "Load the byte-sized busy value.",
+        "80B09C": "Set $0040 to $10. The job exit at $80:B127 clears it."
+      }
+    }
+  ],
+  "fields": [
+    {
+      "base": "Actor $66 direct page, $40-byte record",
+      "offset": "+$00",
+      "size": 1,
+      "meaning": "Activity byte. The walker skips zero.",
+      "refs": [
+        "80D508"
+      ]
+    },
+    {
+      "base": "Actor $66 direct page, $40-byte record",
+      "offset": "+$01",
+      "size": 1,
+      "meaning": "Outer offsets zero initialize, two active, four release.",
+      "refs": [
+        "88D1B1",
+        "88D347",
+        "88D364",
+        "88D3B6",
+        "88D7E8",
+        "82827F"
+      ]
+    },
+    {
+      "base": "Actor $66 direct page, $40-byte record",
+      "offset": "+$02",
+      "size": 1,
+      "meaning": "Raw phase offset. Paths are 00 to 02 to 04, standalone 06, and 08 to 0A to 0C to 0E. State two of $1F7D forces 0E at initialization.",
+      "refs": [
+        "88D206",
+        "88D211",
+        "88D214",
+        "88D277",
+        "88D2FC",
+        "88D41F",
+        "88D528",
+        "88D65C"
+      ]
+    },
+    {
+      "base": "Actor $66 direct page, $40-byte record",
+      "offset": "+$03",
+      "size": 1,
+      "meaning": "Inner byte offset. Each phase owns a different bank-local word table.",
+      "refs": [
+        "88D238",
+        "88D280",
+        "88D301",
+        "88D352",
+        "88D3C7",
+        "88D424",
+        "88D531",
+        "88D672"
+      ]
+    },
+    {
+      "base": "Actor $66 direct page, $40-byte record",
+      "offset": "+$05",
+      "size": 2,
+      "meaning": "Integer X, forced to $0880 on entry, then $0A80 for placement, $0B60 for phase eight or $0BE4 in the last phase.",
+      "refs": [
+        "80D548",
+        "88D1FB",
+        "88D36D",
+        "88D371",
+        "88D3DD",
+        "88D694"
+      ]
+    },
+    {
+      "base": "Actor $66 direct page, $40-byte record",
+      "offset": "+$08",
+      "size": 2,
+      "meaning": "Integer Y word. Phase-specific writes leave the fractional byte at +$07 outside the write.",
+      "refs": [
+        "80D54C",
+        "88D200",
+        "88D3E2",
+        "88D48C",
+        "88D699"
+      ]
+    },
+    {
+      "base": "Actor $66 direct page, $40-byte record",
+      "offset": "+$0A",
+      "size": 1,
+      "meaning": "Type 3 selector $66.",
+      "refs": [
+        "80D556"
+      ]
+    },
+    {
+      "base": "Actor $66 direct page, $40-byte record",
+      "offset": "+$0B",
+      "size": 1,
+      "meaning": "Unscaled phase parameter, observed as zero and eight from producers and six in the sole stage placement.",
+      "refs": [
+        "88D204"
+      ]
+    },
+    {
+      "base": "Actor $66 direct page, $40-byte record",
+      "offset": "+$0E",
+      "size": 1,
+      "meaning": "The walker clears the upper marker bit before the camera submission service.",
+      "refs": [
+        "80D554",
+        "88D223"
+      ]
+    },
+    {
+      "base": "Actor $66 direct page, $40-byte record",
+      "offset": "+$0F",
+      "size": 1,
+      "meaning": "Bit seven is the sequence status gate.",
+      "refs": [
+        "88D271",
+        "88D450",
+        "88D78C"
+      ]
+    },
+    {
+      "base": "Actor $66 direct page, $40-byte record",
+      "offset": "+$10",
+      "size": 1,
+      "meaning": "Record key explicitly set to $51.",
+      "refs": [
+        "88D1CF"
+      ]
+    },
+    {
+      "base": "Actor $66 direct page, $40-byte record",
+      "offset": "+$11",
+      "size": 1,
+      "meaning": "Low six bits survive the common tail. The saved mask replaces the two upper bits.",
+      "refs": [
+        "88D1BA",
+        "88D1C0"
+      ]
+    },
+    {
+      "base": "Actor $66 direct page, $40-byte record",
+      "offset": "+$12",
+      "size": 1,
+      "meaning": "Submission selector six.",
+      "refs": [
+        "88D1D5"
+      ]
+    },
+    {
+      "base": "Actor $66 direct page, $40-byte record",
+      "offset": "+$1A",
+      "size": 2,
+      "meaning": "Signed 8.8 horizontal velocity. Integer four on departure, minus half on the jump, plus two in the later motion.",
+      "refs": [
+        "88D312",
+        "88D316",
+        "88D45D",
+        "88D62E"
+      ]
+    },
+    {
+      "base": "Actor $66 direct page, $40-byte record",
+      "offset": "+$1C",
+      "size": 2,
+      "meaning": "Signed upward velocity in 8.8 units. The jump tests the high byte after acceleration.",
+      "refs": [
+        "88D249",
+        "88D24D",
+        "88D462",
+        "88D474",
+        "88D633"
+      ]
+    },
+    {
+      "base": "Actor $66 direct page, $40-byte record",
+      "offset": "+$1E",
+      "size": 2,
+      "meaning": "Low byte is subtracted from upward speed and the high byte from horizontal speed by $82:8174.",
+      "refs": [
+        "88D1F6",
+        "88D467",
+        "88D638"
+      ]
+    },
+    {
+      "base": "Actor $66 direct page, $40-byte record",
+      "offset": "+$20",
+      "size": 2,
+      "meaning": "Terrain descriptor pointer $86:D7BD under the default DBR.",
+      "refs": [
+        "88D1EC"
+      ]
+    },
+    {
+      "base": "Actor $66 direct page, $40-byte record",
+      "offset": "+$22",
+      "size": 2,
+      "meaning": "Previous integer X.",
+      "refs": [
+        "80D54A"
+      ]
+    },
+    {
+      "base": "Actor $66 direct page, $40-byte record",
+      "offset": "+$24",
+      "size": 2,
+      "meaning": "Previous integer Y.",
+      "refs": [
+        "80D54E"
+      ]
+    },
+    {
+      "base": "Actor $66 direct page, $40-byte record",
+      "offset": "+$27",
+      "size": 1,
+      "meaning": "Initial value $7F. These script phases do not branch on its depletion.",
+      "refs": [
+        "88D1E1"
+      ]
+    },
+    {
+      "base": "Actor $66 direct page, $40-byte record",
+      "offset": "+$30",
+      "size": 1,
+      "meaning": "Initialized to six together with +$12.",
+      "refs": [
+        "88D1D7"
+      ]
+    },
+    {
+      "base": "Actor $66 direct page, $40-byte record",
+      "offset": "+$31",
+      "size": 2,
+      "meaning": "Second pointer, $85:A96E. The conditional lookup at $84:8FFE uses a temporary DBR of $85.",
+      "refs": [
+        "88D1F1",
+        "88D1B6"
+      ]
+    },
+    {
+      "base": "Actor $66 direct page, $40-byte record",
+      "offset": "+$33",
+      "size": 1,
+      "meaning": "Upper flag mask initialized to $40, cleared at phases eight and $0E.",
+      "refs": [
+        "88D1BE",
+        "88D1DB",
+        "88D3E6",
+        "88D689"
+      ]
+    },
+    {
+      "base": "Actor $66 direct page, $40-byte record",
+      "offset": "+$34",
+      "size": 1,
+      "meaning": "Reused byte timer, with seeds 80, one then table delays, 120, 255, 192 and 60 in the respective phases.",
+      "refs": [
+        "88D31E",
+        "88D37F",
+        "88D3C0",
+        "88D513",
+        "88D552",
+        "88D5CA",
+        "88D79E"
+      ]
+    },
+    {
+      "base": "Actor $66 direct page, $40-byte record",
+      "offset": "+$35",
+      "size": 1,
+      "meaning": "Byte offset into timed pairs, even values zero to twenty including the sentinel.",
+      "refs": [
+        "88D373",
+        "88D3AB",
+        "88D3C2",
+        "88D3C4"
+      ]
+    },
+    {
+      "base": "Actor $66 direct page, $40-byte record",
+      "offset": "+$36",
+      "size": 1,
+      "meaning": "Independent 180-visit timer used only by the stage-row sequence.",
+      "refs": [
+        "88D383",
+        "88D39B",
+        "88D39F"
+      ]
+    },
+    {
+      "base": "Actor $66 direct page, $40-byte record",
+      "offset": "+$3B",
+      "size": 1,
+      "meaning": "Bit five disables the common terrain call during departure and the final phase.",
+      "refs": [
+        "88D1E3",
+        "88D219",
+        "88D31A",
+        "88D68D"
+      ]
+    },
+    {
+      "base": "Actor $66 direct page, $40-byte record",
+      "offset": "+$3C",
+      "size": 1,
+      "meaning": "Cached dialogue byte, compared against $1F3D before refresh.",
+      "refs": [
+        "88D292",
+        "88D2D5",
+        "88D497",
+        "88D4E0",
+        "88D727",
+        "88D76C"
+      ]
+    },
+    {
+      "base": "Actor $66 direct page, $40-byte record",
+      "offset": "+$3D",
+      "size": 1,
+      "meaning": "Ramp from one to 31 on even scheduler ticks.",
+      "refs": [
+        "88D5C3",
+        "88D5D4",
+        "88D5DA"
+      ]
+    },
+    {
+      "base": "Ordinary data bank $86",
+      "offset": "$D7C7",
+      "size": 21,
+      "meaning": "Ten two-byte command and delay pairs followed by a single $FF sentinel at $D7DB. Only the first byte of the sentinel is read.",
+      "refs": [
+        "88D3AD",
+        "88D3BD"
+      ]
+    },
+    {
+      "base": "Shared low RAM",
+      "offset": "$0040",
+      "size": 1,
+      "meaning": "Zero releases the group-job wait.",
+      "refs": [
+        "88D661",
+        "80B09C"
+      ]
+    },
+    {
+      "base": "Shared low RAM",
+      "offset": "$0B9C",
+      "size": 1,
+      "meaning": "Counter sampled through masks $1F and one.",
+      "refs": [
+        "88D555",
+        "88D5CD",
+        "88D643"
+      ]
+    },
+    {
+      "base": "Shared low RAM",
+      "offset": "$0BAD",
+      "size": 2,
+      "meaning": "Integer player X. Tested against 2304 on the placed route and 3000 during the last phase.",
+      "refs": [
+        "88D38C",
+        "88D6A6"
+      ]
+    },
+    {
+      "base": "Shared low RAM",
+      "offset": "$0BD3",
+      "size": 1,
+      "meaning": "Player ground bit two.",
+      "refs": [
+        "88D701"
+      ]
+    },
+    {
+      "base": "Shared low RAM",
+      "offset": "$1E5E",
+      "size": 2,
+      "meaning": "Camera target compared with $1E56.",
+      "refs": [
+        "88D6F1",
+        "88D719"
+      ]
+    },
+    {
+      "base": "Shared low RAM",
+      "offset": "$1F08",
+      "size": 1,
+      "meaning": "Group selector ten.",
+      "refs": [
+        "88D610"
+      ]
+    },
+    {
+      "base": "Shared low RAM",
+      "offset": "$1F2C",
+      "size": 1,
+      "meaning": "Bit seven gates the waits following window creation.",
+      "refs": [
+        "88D2F5",
+        "88D500",
+        "88D7A3",
+        "83F75D",
+        "83F625",
+        "88DBD9"
+      ]
+    },
+    {
+      "base": "Shared low RAM",
+      "offset": "$1F3C",
+      "size": 1,
+      "meaning": "Dialogue phase. Two selects the close paths. Three then four control the encounter synchronization.",
+      "refs": [
+        "88D2BE",
+        "88D3F6",
+        "88D402",
+        "88D4C9",
+        "88D755"
+      ]
+    },
+    {
+      "base": "Shared low RAM",
+      "offset": "$1F3D",
+      "size": 1,
+      "meaning": "Dialogue change byte cached at actor +$3C.",
+      "refs": [
+        "88D28F",
+        "88D2D2",
+        "88D494",
+        "88D4DD",
+        "88D724",
+        "88D769"
+      ]
+    },
+    {
+      "base": "Shared low RAM",
+      "offset": "$1F40",
+      "size": 1,
+      "meaning": "Nonzero allows actor $66 to progress from phase eight.",
+      "refs": [
+        "88D418",
+        "83EE3F"
+      ]
+    },
+    {
+      "base": "Shared low RAM",
+      "offset": "$1F42",
+      "size": 1,
+      "meaning": "Incremented on the group job gate before attempting $69.",
+      "refs": [
+        "88D66A",
+        "83EE47"
+      ]
+    },
+    {
+      "base": "Shared low RAM",
+      "offset": "$1F7D",
+      "size": 1,
+      "meaning": "Encounter marker. Zero permits the placed sequence, one shortcuts dynamic phase eight, two overrides initialization and three marks completion.",
+      "refs": [
+        "88D208",
+        "88D35D",
+        "88D3E8",
+        "88D7FA",
+        "83E7EC",
+        "83E933",
+        "88DB19",
+        "88DBE4"
+      ]
+    },
+    {
+      "base": "Shared low RAM",
+      "offset": "$1F81",
+      "size": 1,
+      "meaning": "Separate completion byte set to two.",
+      "refs": [
+        "88D7FF"
+      ]
+    },
+    {
+      "base": "Shared low RAM",
+      "offset": "$1F99",
+      "size": 1,
+      "meaning": "Mask $02 denotes Arm Parts. Both selector choice and reward logic check it, then the grant sets it by TSB.",
+      "refs": [
+        "88D73F",
+        "88D7B9",
+        "88D7CE"
+      ]
+    },
+    {
+      "base": "Effect $41 direct page, $20-byte record",
+      "offset": "+$01",
+      "size": 1,
+      "meaning": "Zero through eight prepare the dynamic $66/00 request. State $0A follows it.",
+      "refs": [
+        "88E3DE",
+        "88E430",
+        "88E448",
+        "88E479",
+        "88E49F",
+        "88E4E3"
+      ]
+    },
+    {
+      "base": "Effect $41 direct page, $20-byte record",
+      "offset": "+$0A",
+      "size": 1,
+      "meaning": "The temporary $69 is used only for default lookup. The later $66 store at $88:E4C7 targets a separate actor slot.",
+      "refs": [
+        "88E424",
+        "88E42C"
+      ]
+    },
+    {
+      "base": "Effect $41 direct page, $20-byte record",
+      "offset": "+$0C",
+      "size": 1,
+      "meaning": "Producer waits four then sixty decrements. Each zero is recognized on a later visit because the test precedes the decrement.",
+      "refs": [
+        "88E47D",
+        "88E4A3",
+        "88E4B3",
+        "88E4B7"
+      ]
+    },
+    {
+      "base": "Type 3 slot selected by X16",
+      "offset": "+$00",
+      "size": 1,
+      "meaning": "Activity incremented on the $66/00, $66/08, $69 and $3C paths, respectively. The first of these lacks a failure branch.",
+      "refs": [
+        "88E4C2",
+        "83EF25",
+        "88D80E",
+        "88D841"
+      ]
+    },
+    {
+      "base": "Type 3 slot selected by X16",
+      "offset": "+$0A",
+      "size": 1,
+      "meaning": "Separate identity stores for the two ways to create $66, its next actor and its dialogue companion.",
+      "refs": [
+        "88E4C7",
+        "83EF2A",
+        "88D813",
+        "88D846"
+      ]
+    },
+    {
+      "base": "Type 3 slot selected by X16",
+      "offset": "+$0B",
+      "size": 1,
+      "meaning": "Zero for the $41 producer and eight for $67. Dialogue companion creation copies its own caller parameter.",
+      "refs": [
+        "88E4CA",
+        "83EF2F",
+        "88D84C"
+      ]
+    },
+    {
+      "base": "Dialogue companion $3C direct page",
+      "offset": "+$02",
+      "size": 1,
+      "meaning": "One-time activation flag, incremented once the shared dialogue state is nonzero.",
+      "refs": [
+        "87AD03",
+        "87AD0D",
+        "87AD2F",
+        "87AD39"
+      ]
+    },
+    {
+      "base": "Dialogue companion $3C direct page",
+      "offset": "+$0B",
+      "size": 1,
+      "meaning": "Parameter selects both the camera-relative origin and a code-table index.",
+      "refs": [
+        "87ABBC",
+        "87ABF9"
+      ]
+    },
+    {
+      "base": "Dialogue companion $3C direct page",
+      "offset": "+$33",
+      "size": 1,
+      "meaning": "Subtype six snapshots the dialogue byte here.",
+      "refs": [
+        "87AD3E"
+      ]
+    },
+    {
+      "base": "Window $2A short record addressed by X",
+      "offset": "+$06",
+      "size": 1,
+      "meaning": "Window parameter copied from $0008. Actor $66 supplies $15, $14 or the Arm Parts choice $1C/$1D.",
+      "refs": [
+        "83F778",
+        "83F77B"
+      ]
+    },
+    {
+      "base": "Effect $42 direct page",
+      "offset": "+$0A",
+      "size": 1,
+      "meaning": "Temporary search key $66 is compared against all body IDs. The effect restores $42 before testing the result.",
+      "refs": [
+        "88D891",
+        "84A1E2",
+        "88D899"
+      ]
+    },
+    {
+      "base": "Actor $66 direct page, $40-byte record",
+      "offset": "+$2B",
+      "size": 1,
+      "meaning": "Bit two of the terrain response gates the landing. The common active terrain call is later in the same dispatch.",
+      "refs": [
+        "88D25C",
+        "88D260",
+        "88D21F"
+      ]
+    }
+  ],
+  "pointers": [
+    {
+      "at": "8582D4",
+      "width": 2,
+      "bank": "85",
+      "target": "859CE8",
+      "use": "80DB9D",
+      "meaning": "Stage $09 event stream. DBR $85 is installed at $80:DB95 and X holds twice the stage index."
+    },
+    {
+      "at": "80F9BF",
+      "width": 2,
+      "bank": "80",
+      "target": "80FBC5",
+      "use": "80D55A",
+      "meaning": "Type 3 ID $66 at byte offset CC hex, one word in the program bank."
+    },
+    {
+      "at": "88D1C3",
+      "width": 2,
+      "bank": "88",
+      "target": "88D1C9",
+      "use": "88D1B3",
+      "meaning": "Outer state initialize at byte offset 00 hex, one word in the program bank."
+    },
+    {
+      "at": "88D1C5",
+      "width": 2,
+      "bank": "88",
+      "target": "88D214",
+      "use": "88D1B3",
+      "meaning": "Outer state active at byte offset 02 hex, one word in the program bank."
+    },
+    {
+      "at": "88D1C7",
+      "width": 2,
+      "bank": "88",
+      "target": "88D803",
+      "use": "88D1B3",
+      "meaning": "Outer state release at byte offset 04 hex, one word in the program bank."
+    },
+    {
+      "at": "88D228",
+      "width": 2,
+      "bank": "88",
+      "target": "88D238",
+      "use": "88D216",
+      "meaning": "Phase fall at byte offset 00 hex, one word in the program bank."
+    },
+    {
+      "at": "88D22A",
+      "width": 2,
+      "bank": "88",
+      "target": "88D280",
+      "use": "88D216",
+      "meaning": "Phase first window at byte offset 02 hex, one word in the program bank."
+    },
+    {
+      "at": "88D22C",
+      "width": 2,
+      "bank": "88",
+      "target": "88D301",
+      "use": "88D216",
+      "meaning": "Phase departure at byte offset 04 hex, one word in the program bank."
+    },
+    {
+      "at": "88D22E",
+      "width": 2,
+      "bank": "88",
+      "target": "88D352",
+      "use": "88D216",
+      "meaning": "Phase placed sequence at byte offset 06 hex, one word in the program bank."
+    },
+    {
+      "at": "88D230",
+      "width": 2,
+      "bank": "88",
+      "target": "88D3C7",
+      "use": "88D216",
+      "meaning": "Phase wait for partner at byte offset 08 hex, one word in the program bank."
+    },
+    {
+      "at": "88D232",
+      "width": 2,
+      "bank": "88",
+      "target": "88D424",
+      "use": "88D216",
+      "meaning": "Phase jump and second window at byte offset 0A hex, one word in the program bank."
+    },
+    {
+      "at": "88D234",
+      "width": 2,
+      "bank": "88",
+      "target": "88D531",
+      "use": "88D216",
+      "meaning": "Phase group request at byte offset 0C hex, one word in the program bank."
+    },
+    {
+      "at": "88D236",
+      "width": 2,
+      "bank": "88",
+      "target": "88D672",
+      "use": "88D216",
+      "meaning": "Phase Arm Parts decision at byte offset 0E hex, one word in the program bank."
+    },
+    {
+      "at": "88D23D",
+      "width": 2,
+      "bank": "88",
+      "target": "88D243",
+      "use": "88D23A",
+      "meaning": "Fall at byte offset 00 hex, one word in the program bank."
+    },
+    {
+      "at": "88D23F",
+      "width": 2,
+      "bank": "88",
+      "target": "88D25C",
+      "use": "88D23A",
+      "meaning": "Fall at byte offset 02 hex, one word in the program bank."
+    },
+    {
+      "at": "88D241",
+      "width": 2,
+      "bank": "88",
+      "target": "88D271",
+      "use": "88D23A",
+      "meaning": "Fall at byte offset 04 hex, one word in the program bank."
+    },
+    {
+      "at": "88D285",
+      "width": 2,
+      "bank": "88",
+      "target": "88D28B",
+      "use": "88D282",
+      "meaning": "First dialogue at byte offset 00 hex, one word in the program bank."
+    },
+    {
+      "at": "88D287",
+      "width": 2,
+      "bank": "88",
+      "target": "88D2BE",
+      "use": "88D282",
+      "meaning": "First dialogue at byte offset 02 hex, one word in the program bank."
+    },
+    {
+      "at": "88D289",
+      "width": 2,
+      "bank": "88",
+      "target": "88D2F5",
+      "use": "88D282",
+      "meaning": "First dialogue at byte offset 04 hex, one word in the program bank."
+    },
+    {
+      "at": "88D306",
+      "width": 2,
+      "bank": "88",
+      "target": "88D30C",
+      "use": "88D303",
+      "meaning": "Departure at byte offset 00 hex, one word in the program bank."
+    },
+    {
+      "at": "88D308",
+      "width": 2,
+      "bank": "88",
+      "target": "88D327",
+      "use": "88D303",
+      "meaning": "Departure at byte offset 02 hex, one word in the program bank."
+    },
+    {
+      "at": "88D30A",
+      "width": 2,
+      "bank": "88",
+      "target": "88D336",
+      "use": "88D303",
+      "meaning": "Departure at byte offset 04 hex, one word in the program bank."
+    },
+    {
+      "at": "88D357",
+      "width": 2,
+      "bank": "88",
+      "target": "88D35D",
+      "use": "88D354",
+      "meaning": "Placed route at byte offset 00 hex, one word in the program bank."
+    },
+    {
+      "at": "88D359",
+      "width": 2,
+      "bank": "88",
+      "target": "88D38A",
+      "use": "88D354",
+      "meaning": "Placed route at byte offset 02 hex, one word in the program bank."
+    },
+    {
+      "at": "88D35B",
+      "width": 2,
+      "bank": "88",
+      "target": "88D39B",
+      "use": "88D354",
+      "meaning": "Placed route at byte offset 04 hex, one word in the program bank."
+    },
+    {
+      "at": "88D3CC",
+      "width": 2,
+      "bank": "88",
+      "target": "88D3D4",
+      "use": "88D3C9",
+      "meaning": "Partner synchronization at byte offset 00 hex, one word in the program bank."
+    },
+    {
+      "at": "88D3CE",
+      "width": 2,
+      "bank": "88",
+      "target": "88D3F6",
+      "use": "88D3C9",
+      "meaning": "Partner synchronization at byte offset 02 hex, one word in the program bank."
+    },
+    {
+      "at": "88D3D0",
+      "width": 2,
+      "bank": "88",
+      "target": "88D402",
+      "use": "88D3C9",
+      "meaning": "Partner synchronization at byte offset 04 hex, one word in the program bank."
+    },
+    {
+      "at": "88D3D2",
+      "width": 2,
+      "bank": "88",
+      "target": "88D418",
+      "use": "88D3C9",
+      "meaning": "Partner synchronization at byte offset 06 hex, one word in the program bank."
+    },
+    {
+      "at": "88D429",
+      "width": 2,
+      "bank": "88",
+      "target": "88D437",
+      "use": "88D426",
+      "meaning": "Jump and second dialogue at byte offset 00 hex, one word in the program bank."
+    },
+    {
+      "at": "88D42B",
+      "width": 2,
+      "bank": "88",
+      "target": "88D450",
+      "use": "88D426",
+      "meaning": "Jump and second dialogue at byte offset 02 hex, one word in the program bank."
+    },
+    {
+      "at": "88D42D",
+      "width": 2,
+      "bank": "88",
+      "target": "88D470",
+      "use": "88D426",
+      "meaning": "Jump and second dialogue at byte offset 04 hex, one word in the program bank."
+    },
+    {
+      "at": "88D42F",
+      "width": 2,
+      "bank": "88",
+      "target": "88D483",
+      "use": "88D426",
+      "meaning": "Jump and second dialogue at byte offset 06 hex, one word in the program bank."
+    },
+    {
+      "at": "88D431",
+      "width": 2,
+      "bank": "88",
+      "target": "88D4C9",
+      "use": "88D426",
+      "meaning": "Jump and second dialogue at byte offset 08 hex, one word in the program bank."
+    },
+    {
+      "at": "88D433",
+      "width": 2,
+      "bank": "88",
+      "target": "88D500",
+      "use": "88D426",
+      "meaning": "Jump and second dialogue at byte offset 0A hex, one word in the program bank."
+    },
+    {
+      "at": "88D435",
+      "width": 2,
+      "bank": "88",
+      "target": "88D522",
+      "use": "88D426",
+      "meaning": "Jump and second dialogue at byte offset 0C hex, one word in the program bank."
+    },
+    {
+      "at": "80D50D",
+      "width": 2,
+      "bank": "80",
+      "target": "80D546",
+      "use": "80D50C",
+      "meaning": "Ordinary body dispatch."
+    },
+    {
+      "at": "80FBC6",
+      "width": 3,
+      "bank": "88",
+      "target": "88D1B1",
+      "use": "80FBC5",
+      "meaning": "Long-call bridge to the assigned actor."
+    },
+    {
+      "at": "88D1CA",
+      "width": 3,
+      "bank": "82",
+      "target": "82827D",
+      "use": "88D1C9",
+      "meaning": "Common defaults at byte index 2 times (ID minus 1)."
+    },
+    {
+      "at": "88D1B7",
+      "width": 3,
+      "bank": "84",
+      "target": "848FCA",
+      "use": "88D1B6",
+      "meaning": "Shared post-state service."
+    },
+    {
+      "at": "88D220",
+      "width": 3,
+      "bank": "84",
+      "target": "8491BE",
+      "use": "88D21F",
+      "meaning": "Shared terrain solver unless +$3B bit five is set."
+    },
+    {
+      "at": "88D224",
+      "width": 3,
+      "bank": "82",
+      "target": "8280B4",
+      "use": "88D223",
+      "meaning": "Camera-relative submission."
+    },
+    {
+      "at": "88D26D",
+      "width": 3,
+      "bank": "82",
+      "target": "82825D",
+      "use": "88D26C",
+      "meaning": "Vertical integration without acceleration."
+    },
+    {
+      "at": "88D2B4",
+      "width": 3,
+      "bank": "83",
+      "target": "83F74A",
+      "use": "88D2B3",
+      "meaning": "First window allocation."
+    },
+    {
+      "at": "88D2BA",
+      "width": 3,
+      "bank": "88",
+      "target": "88D838",
+      "use": "88D2B9",
+      "meaning": "Companion request with parameter eight."
+    },
+    {
+      "at": "88D342",
+      "width": 3,
+      "bank": "84",
+      "target": "849FFE",
+      "use": "88D341",
+      "meaning": "Release scripted player state."
+    },
+    {
+      "at": "88D34A",
+      "width": 3,
+      "bank": "82",
+      "target": "82823E",
+      "use": "88D349",
+      "meaning": "Horizontal integration only."
+    },
+    {
+      "at": "88D386",
+      "width": 3,
+      "bank": "84",
+      "target": "849FE6",
+      "use": "88D385",
+      "meaning": "Install scripted player state."
+    },
+    {
+      "at": "88D3A4",
+      "width": 3,
+      "bank": "84",
+      "target": "849FFE",
+      "use": "88D3A3",
+      "meaning": "Player timer expiration."
+    },
+    {
+      "at": "88D3BA",
+      "width": 3,
+      "bank": "80",
+      "target": "8088A2",
+      "use": "88D3B9",
+      "meaning": "Register-preserving command service."
+    },
+    {
+      "at": "88D471",
+      "width": 3,
+      "bank": "82",
+      "target": "828174",
+      "use": "88D470",
+      "meaning": "Full motion integration."
+    },
+    {
+      "at": "88D4B9",
+      "width": 3,
+      "bank": "83",
+      "target": "83F74A",
+      "use": "88D4B8",
+      "meaning": "Second window allocation."
+    },
+    {
+      "at": "88D4BF",
+      "width": 3,
+      "bank": "88",
+      "target": "88D838",
+      "use": "88D4BE",
+      "meaning": "Companion request with parameter five."
+    },
+    {
+      "at": "88D536",
+      "width": 2,
+      "bank": "88",
+      "target": "88D544",
+      "use": "88D533",
+      "meaning": "Group phase at byte offset 00 hex, one word in the program bank."
+    },
+    {
+      "at": "88D538",
+      "width": 2,
+      "bank": "88",
+      "target": "88D555",
+      "use": "88D533",
+      "meaning": "Group phase at byte offset 02 hex, one word in the program bank."
+    },
+    {
+      "at": "88D53A",
+      "width": 2,
+      "bank": "88",
+      "target": "88D594",
+      "use": "88D533",
+      "meaning": "Group phase at byte offset 04 hex, one word in the program bank."
+    },
+    {
+      "at": "88D53C",
+      "width": 2,
+      "bank": "88",
+      "target": "88D5CD",
+      "use": "88D533",
+      "meaning": "Group phase at byte offset 06 hex, one word in the program bank."
+    },
+    {
+      "at": "88D53E",
+      "width": 2,
+      "bank": "88",
+      "target": "88D643",
+      "use": "88D533",
+      "meaning": "Group phase at byte offset 08 hex, one word in the program bank."
+    },
+    {
+      "at": "88D540",
+      "width": 2,
+      "bank": "88",
+      "target": "88D65A",
+      "use": "88D533",
+      "meaning": "Group phase at byte offset 0A hex, one word in the program bank."
+    },
+    {
+      "at": "88D542",
+      "width": 2,
+      "bank": "88",
+      "target": "88D661",
+      "use": "88D533",
+      "meaning": "Group phase at byte offset 0C hex, one word in the program bank."
+    },
+    {
+      "at": "88D677",
+      "width": 2,
+      "bank": "88",
+      "target": "88D685",
+      "use": "88D674",
+      "meaning": "Final phase at byte offset 00 hex, one word in the program bank."
+    },
+    {
+      "at": "88D679",
+      "width": 2,
+      "bank": "88",
+      "target": "88D6A4",
+      "use": "88D674",
+      "meaning": "Final phase at byte offset 02 hex, one word in the program bank."
+    },
+    {
+      "at": "88D67B",
+      "width": 2,
+      "bank": "88",
+      "target": "88D701",
+      "use": "88D674",
+      "meaning": "Final phase at byte offset 04 hex, one word in the program bank."
+    },
+    {
+      "at": "88D67D",
+      "width": 2,
+      "bank": "88",
+      "target": "88D714",
+      "use": "88D674",
+      "meaning": "Final phase at byte offset 06 hex, one word in the program bank."
+    },
+    {
+      "at": "88D67F",
+      "width": 2,
+      "bank": "88",
+      "target": "88D755",
+      "use": "88D674",
+      "meaning": "Final phase at byte offset 08 hex, one word in the program bank."
+    },
+    {
+      "at": "88D681",
+      "width": 2,
+      "bank": "88",
+      "target": "88D78C",
+      "use": "88D674",
+      "meaning": "Final phase at byte offset 0A hex, one word in the program bank."
+    },
+    {
+      "at": "88D683",
+      "width": 2,
+      "bank": "88",
+      "target": "88D7B5",
+      "use": "88D674",
+      "meaning": "Final phase at byte offset 0C hex, one word in the program bank."
+    },
+    {
+      "at": "88D5B4",
+      "width": 2,
+      "bank": "88",
+      "target": "88ADFC",
+      "use": "88D5B3",
+      "meaning": "Clear staging workspace, M16 and X16."
+    },
+    {
+      "at": "88D5C6",
+      "width": 2,
+      "bank": "88",
+      "target": "88AD92",
+      "use": "88D5C5",
+      "meaning": "Initial staging helper."
+    },
+    {
+      "at": "88D614",
+      "width": 3,
+      "bank": "80",
+      "target": "80B087",
+      "use": "88D613",
+      "meaning": "Request group ten."
+    },
+    {
+      "at": "88D61D",
+      "width": 2,
+      "bank": "88",
+      "target": "88AD92",
+      "use": "88D61C",
+      "meaning": "Return via the first staging helper."
+    },
+    {
+      "at": "88D63D",
+      "width": 3,
+      "bank": "82",
+      "target": "828174",
+      "use": "88D63C",
+      "meaning": "Both axes integrate with acceleration."
+    },
+    {
+      "at": "88D641",
+      "width": 2,
+      "bank": "88",
+      "target": "88ADB9",
+      "use": "88D640",
+      "meaning": "Return via the second staging helper."
+    },
+    {
+      "at": "88D66E",
+      "width": 3,
+      "bank": "88",
+      "target": "88D808",
+      "use": "88D66D",
+      "meaning": "The group's single actor $69 request."
+    },
+    {
+      "at": "88D6B7",
+      "width": 3,
+      "bank": "84",
+      "target": "849FE6",
+      "use": "88D6B6",
+      "meaning": "Enter scripted player state $1E."
+    },
+    {
+      "at": "88D710",
+      "width": 3,
+      "bank": "84",
+      "target": "84A026",
+      "use": "88D70F",
+      "meaning": "Player state $3C after ground contact."
+    },
+    {
+      "at": "88D74B",
+      "width": 3,
+      "bank": "83",
+      "target": "83F74A",
+      "use": "88D74A",
+      "meaning": "Window selected by the current Arm Parts flag."
+    },
+    {
+      "at": "88D751",
+      "width": 3,
+      "bank": "88",
+      "target": "88D838",
+      "use": "88D750",
+      "meaning": "Companion parameter six."
+    },
+    {
+      "at": "88D7A1",
+      "width": 2,
+      "bank": "88",
+      "target": "88D827",
+      "use": "88D7A0",
+      "meaning": "Jump to the effect allocator without another return link."
+    },
+    {
+      "at": "88D7C1",
+      "width": 3,
+      "bank": "84",
+      "target": "849FFE",
+      "use": "88D7C0",
+      "meaning": "Release scripted state for an already-equipped player."
+    },
+    {
+      "at": "88D7E3",
+      "width": 3,
+      "bank": "84",
+      "target": "84A038",
+      "use": "88D7E2",
+      "meaning": "Player state $40 on grant."
+    },
+    {
+      "at": "88D804",
+      "width": 3,
+      "bank": "82",
+      "target": "828398",
+      "use": "88D803",
+      "meaning": "Actor release."
+    },
+    {
+      "at": "88D809",
+      "width": 3,
+      "bank": "82",
+      "target": "828321",
+      "use": "88D808",
+      "meaning": "Body allocator for $69."
+    },
+    {
+      "at": "88D828",
+      "width": 3,
+      "bank": "82",
+      "target": "8282D3",
+      "use": "88D827",
+      "meaning": "Short effect allocator for $42."
+    },
+    {
+      "at": "88D83C",
+      "width": 3,
+      "bank": "82",
+      "target": "828321",
+      "use": "88D83B",
+      "meaning": "Body allocator for $3C."
+    },
+    {
+      "at": "80F96B",
+      "width": 2,
+      "bank": "80",
+      "target": "80FAF3",
+      "use": "80D55A",
+      "meaning": "Linked type 3 actor at byte offset 78 hex, one word in the program bank."
+    },
+    {
+      "at": "80F9C1",
+      "width": 2,
+      "bank": "80",
+      "target": "80FBCA",
+      "use": "80D55A",
+      "meaning": "Linked type 3 actor at byte offset CE hex, one word in the program bank."
+    },
+    {
+      "at": "80F9C5",
+      "width": 2,
+      "bank": "80",
+      "target": "80FBD4",
+      "use": "80D55A",
+      "meaning": "Linked type 3 actor at byte offset D2 hex, one word in the program bank."
+    },
+    {
+      "at": "80F451",
+      "width": 2,
+      "bank": "80",
+      "target": "80F590",
+      "use": "80D36F",
+      "meaning": "Linked short effect at byte offset 82 hex, one word in the program bank."
+    },
+    {
+      "at": "80F453",
+      "width": 2,
+      "bank": "80",
+      "target": "80F595",
+      "use": "80D36F",
+      "meaning": "Linked short effect at byte offset 84 hex, one word in the program bank."
+    },
+    {
+      "at": "88E3FA",
+      "width": 2,
+      "bank": "88",
+      "target": "88E40A",
+      "use": "88E3E0",
+      "meaning": "Effect $41 state at byte offset 00 hex, one word in the program bank."
+    },
+    {
+      "at": "88E3FC",
+      "width": 2,
+      "bank": "88",
+      "target": "88E443",
+      "use": "88E3E0",
+      "meaning": "Effect $41 state at byte offset 02 hex, one word in the program bank."
+    },
+    {
+      "at": "88E3FE",
+      "width": 2,
+      "bank": "88",
+      "target": "88E463",
+      "use": "88E3E0",
+      "meaning": "Effect $41 state at byte offset 04 hex, one word in the program bank."
+    },
+    {
+      "at": "88E400",
+      "width": 2,
+      "bank": "88",
+      "target": "88E493",
+      "use": "88E3E0",
+      "meaning": "Effect $41 state at byte offset 06 hex, one word in the program bank."
+    },
+    {
+      "at": "88E402",
+      "width": 2,
+      "bank": "88",
+      "target": "88E4B3",
+      "use": "88E3E0",
+      "meaning": "Effect $41 state at byte offset 08 hex, one word in the program bank."
+    },
+    {
+      "at": "88E404",
+      "width": 2,
+      "bank": "88",
+      "target": "88E4EA",
+      "use": "88E3E0",
+      "meaning": "Effect $41 state at byte offset 0A hex, one word in the program bank."
+    },
+    {
+      "at": "88E406",
+      "width": 2,
+      "bank": "88",
+      "target": "88E513",
+      "use": "88E3E0",
+      "meaning": "Effect $41 state at byte offset 0C hex, one word in the program bank."
+    },
+    {
+      "at": "88E408",
+      "width": 2,
+      "bank": "88",
+      "target": "88E532",
+      "use": "88E3E0",
+      "meaning": "Effect $41 state at byte offset 0E hex, one word in the program bank."
+    },
+    {
+      "at": "83E7E6",
+      "width": 2,
+      "bank": "83",
+      "target": "83E7EC",
+      "use": "83E7E3",
+      "meaning": "Partner $67 outer state at byte offset 00 hex, one word in the program bank."
+    },
+    {
+      "at": "83E7E8",
+      "width": 2,
+      "bank": "83",
+      "target": "83E85E",
+      "use": "83E7E3",
+      "meaning": "Partner $67 outer state at byte offset 02 hex, one word in the program bank."
+    },
+    {
+      "at": "83E7EA",
+      "width": 2,
+      "bank": "83",
+      "target": "83EE51",
+      "use": "83E7E3",
+      "meaning": "Partner $67 outer state at byte offset 04 hex, one word in the program bank."
+    },
+    {
+      "at": "88DAD8",
+      "width": 2,
+      "bank": "88",
+      "target": "88DAE0",
+      "use": "88DAD5",
+      "meaning": "Actor $69 outer state at byte offset 00 hex, one word in the program bank."
+    },
+    {
+      "at": "88DADA",
+      "width": 2,
+      "bank": "88",
+      "target": "88DB30",
+      "use": "88DAD5",
+      "meaning": "Actor $69 outer state at byte offset 02 hex, one word in the program bank."
+    },
+    {
+      "at": "88DB3C",
+      "width": 2,
+      "bank": "88",
+      "target": "88DBD9",
+      "use": "88DB32",
+      "meaning": "Actor $69 window wait at byte offset 06 hex, one word in the program bank."
+    },
+    {
+      "at": "88D857",
+      "width": 2,
+      "bank": "88",
+      "target": "88D85D",
+      "use": "88D854",
+      "meaning": "Effect $42 state at byte offset 00 hex, one word in the program bank."
+    },
+    {
+      "at": "88D859",
+      "width": 2,
+      "bank": "88",
+      "target": "88D87F",
+      "use": "88D854",
+      "meaning": "Effect $42 state at byte offset 02 hex, one word in the program bank."
+    },
+    {
+      "at": "88D85B",
+      "width": 2,
+      "bank": "88",
+      "target": "88D88F",
+      "use": "88D854",
+      "meaning": "Effect $42 state at byte offset 04 hex, one word in the program bank."
+    },
+    {
+      "at": "87ABA8",
+      "width": 2,
+      "bank": "87",
+      "target": "87ABAE",
+      "use": "87ABA5",
+      "meaning": "Companion $3C state at byte offset 00 hex, one word in the program bank."
+    },
+    {
+      "at": "87ABAA",
+      "width": 2,
+      "bank": "87",
+      "target": "87ABF9",
+      "use": "87ABA5",
+      "meaning": "Companion $3C state at byte offset 02 hex, one word in the program bank."
+    },
+    {
+      "at": "87ABAC",
+      "width": 2,
+      "bank": "87",
+      "target": "87ADCC",
+      "use": "87ABA5",
+      "meaning": "Companion $3C state at byte offset 04 hex, one word in the program bank."
+    },
+    {
+      "at": "87AC0A",
+      "width": 2,
+      "bank": "87",
+      "target": "87AD03",
+      "use": "87ABFD",
+      "meaning": "Companion parameter at byte offset 0A hex, one word in the program bank."
+    },
+    {
+      "at": "87AC0C",
+      "width": 2,
+      "bank": "87",
+      "target": "87AD2F",
+      "use": "87ABFD",
+      "meaning": "Companion parameter at byte offset 0C hex, one word in the program bank."
+    },
+    {
+      "at": "87AC10",
+      "width": 2,
+      "bank": "87",
+      "target": "87AD03",
+      "use": "87ABFD",
+      "meaning": "Companion parameter at byte offset 10 hex, one word in the program bank."
+    },
+    {
+      "at": "80D272",
+      "width": 2,
+      "bank": "80",
+      "target": "80D500",
+      "use": "80D271",
+      "meaning": "Ordinary type 3 scan."
+    },
+    {
+      "at": "80D29E",
+      "width": 2,
+      "bank": "80",
+      "target": "80D35B",
+      "use": "80D29D",
+      "meaning": "Later effect scan."
+    },
+    {
+      "at": "80F591",
+      "width": 3,
+      "bank": "88",
+      "target": "88E3DE",
+      "use": "80F590",
+      "meaning": "Effect $41 producer."
+    },
+    {
+      "at": "88E427",
+      "width": 3,
+      "bank": "82",
+      "target": "82827D",
+      "use": "88E426",
+      "meaning": "Common defaults using temporary ID $69."
+    },
+    {
+      "at": "88E4BF",
+      "width": 3,
+      "bank": "82",
+      "target": "828321",
+      "use": "88E4BE",
+      "meaning": "Request the slot for $66/00."
+    },
+    {
+      "at": "80FBCB",
+      "width": 3,
+      "bank": "83",
+      "target": "83E7E1",
+      "use": "80FBCA",
+      "meaning": "Partner $67."
+    },
+    {
+      "at": "83E805",
+      "width": 2,
+      "bank": "83",
+      "target": "83EF1F",
+      "use": "83E804",
+      "meaning": "Re-entry request for $66/08."
+    },
+    {
+      "at": "83E808",
+      "width": 3,
+      "bank": "88",
+      "target": "88D808",
+      "use": "83E807",
+      "meaning": "Re-entry request for $69."
+    },
+    {
+      "at": "83E856",
+      "width": 2,
+      "bank": "83",
+      "target": "83EF1F",
+      "use": "83E855",
+      "meaning": "Ordinary request for $66/08."
+    },
+    {
+      "at": "83EF20",
+      "width": 3,
+      "bank": "82",
+      "target": "828321",
+      "use": "83EF1F",
+      "meaning": "Body allocator for partner creation."
+    },
+    {
+      "at": "80FBD5",
+      "width": 3,
+      "bank": "88",
+      "target": "88DAD3",
+      "use": "80FBD4",
+      "meaning": "Dynamic actor $69."
+    },
+    {
+      "at": "80F596",
+      "width": 3,
+      "bank": "88",
+      "target": "88D852",
+      "use": "80F595",
+      "meaning": "Final effect $42."
+    },
+    {
+      "at": "88D894",
+      "width": 3,
+      "bank": "84",
+      "target": "84A1D0",
+      "use": "88D893",
+      "meaning": "Temporary ID query."
+    },
+    {
+      "at": "88D89F",
+      "width": 3,
+      "bank": "82",
+      "target": "828398",
+      "use": "88D89E",
+      "meaning": "Effect release without matching actor."
+    },
+    {
+      "at": "80FAF4",
+      "width": 3,
+      "bank": "87",
+      "target": "87ABA3",
+      "use": "80FAF3",
+      "meaning": "Dialogue companion $3C."
+    },
+    {
+      "at": "83F74B",
+      "width": 3,
+      "bank": "82",
+      "target": "8282D3",
+      "use": "83F74A",
+      "meaning": "Allocate the window as a short effect."
+    },
+    {
+      "at": "80B088",
+      "width": 2,
+      "bank": "80",
+      "target": "80B08B",
+      "use": "80B087",
+      "meaning": "Start the group job."
+    }
+  ],
+  "gaps": [
+    "The dispatch, stage tuples and script transitions are static. They do not show which records are active together or establish a canonical character name. The XSharp Zero NPC exposes poses, without a binding to this entry in the inspected class.",
+    "Trace both allocation results for the $41 producer. It does not test the returned zero flag. Whether the pool can actually be exhausted then is unknown. The $67 producer, dialogue, companion and effect cases explicitly test for failure.",
+    "Observe timing with the real scheduler, terrain output, window state and object-group job. Logical countdowns below count visits to the corresponding handler. The shared window backend, presentations and external jobs are not expanded in full.",
+    "The existing nonzero-stage X1CapsuleDialogueWindowControl constructor asks X1CapsuleHologramData for a stage message. No equivalent of the three actor-selected windows and their encounter coordination was verified in that path."
+  ]
+}

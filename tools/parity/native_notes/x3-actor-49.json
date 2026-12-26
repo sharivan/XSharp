@@ -1,0 +1,1678 @@
+{
+  "id": "x3-actor-49",
+  "game": "X3",
+  "title": "Vile's fortress armor, punch and rider handoff",
+  "summary": "Type 3 selector $49 enters $07:9474 via word $80:FAC1 and veneer $80:FC74. Stage $09 uses word $3C:CE5D pointing to $3C:EFC8. Record $3C:F0B3 in column $45 matches event index 31 in the level package (subtype 0, flags 4, position 2208,640). The armor later sets a camera-relative position. A separate enemy $61/0 follows and takes over after the wreck begins. Projectile $2B/0 supplies a stationary punch volume and can hold player control at a wall. The $63 encounter in stage $0E is a distinct route.",
+  "sources": [
+    "docs/bosses/encounters/X3-VileFortress.md",
+    "docs/levels/native-stage-variants.md",
+    "EnemyExtractor/RomImage.cs",
+    "XSharp.LevelSandbox/Assets/Levels/X3/09.xlevel",
+    "XSharp.Bosses.X3/Module.cs",
+    "XSharp.Bosses.X3/Controllers/VileFortressControl.cs",
+    "XSharp.Bosses.X3/Controllers/VileMkIIControl.cs",
+    "XSharp.Bosses.X3/VileMkII.cs",
+    "XSharp.Bosses.X3/VileMkIIShot.cs",
+    "XSharp/Engine/Entities/Entity.cs",
+    "XSharp/Engine/Entities/Enemies/Enemy.cs",
+    "XSharpShared/Math/Fixed/Geometry/Box.cs",
+    "XSharp.Tests/VileMkIITests.cs"
+  ],
+  "blocks": [
+    {
+      "at": "80DD10",
+      "count": 12,
+      "m": 8,
+      "x": 8,
+      "role": "Enemy update dispatcher",
+      "notes": {
+        "80DD14": "Save previous integer X.",
+        "80DD18": "Save previous integer Y.",
+        "80DD1E": "Clear the submission bit.",
+        "80DD24": "Doubled slot ID indexes 16-bit destinations in bank $80."
+      }
+    },
+    {
+      "at": "80FC74",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Enemy veneer for armor",
+      "notes": {
+        "80FC74": "Enter the armor controller with the active slot in direct page."
+      }
+    },
+    {
+      "at": "80FCEC",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Enemy veneer for rider",
+      "notes": {
+        "80FCEC": "Enter the rider controller with the active slot in direct page."
+      }
+    },
+    {
+      "at": "079474",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Armor mode dispatch",
+      "notes": {
+        "079474": "Use the raw even mode byte. Subtype does not index this table."
+      }
+    },
+    {
+      "at": "079485",
+      "count": 5,
+      "m": 8,
+      "x": 8,
+      "role": "Temporary status gate",
+      "notes": {
+        "079487": "Negative +$33 or exhausted +$30 enters the shared routine. Other ticks still run combat.",
+        "07948D": "Tail to $02:DB3F."
+      }
+    },
+    {
+      "at": "079491",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Resume combat",
+      "notes": {
+        "079493": "Set mode 2 and run it this update."
+      }
+    },
+    {
+      "at": "079497",
+      "count": 5,
+      "m": 8,
+      "x": 8,
+      "role": "Recheck after shared status",
+      "notes": {
+        "079497": "The shared routine may change +$01.",
+        "0794A1": "A resulting mode 4 enters wreck setup."
+      }
+    },
+    {
+      "at": "0794A4",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Status continuation",
+      "notes": {
+        "0794A4": "Join live processing."
+      }
+    },
+    {
+      "at": "0794A7",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Entrance dispatch",
+      "notes": {
+        "0794A9": "Three 16-bit entries select initialization, wait and arrival."
+      }
+    },
+    {
+      "at": "0794B2",
+      "count": 10,
+      "m": 8,
+      "x": 8,
+      "role": "Initialize armor and lock control",
+      "notes": {
+        "0794B2": "Load enemy profile. The $49 row at $06:E3F6 gives +$26..28 = 2,32,$1C.",
+        "0794B8": "Keep a global copy of the receiver for flash recovery.",
+        "0794BF": "Remain in entrance mode at step 2.",
+        "0794C5": "Assert bit 0 of $1F5F.",
+        "0794C8": "Transfer to the shared player lock."
+      }
+    },
+    {
+      "at": "02E15C",
+      "count": 24,
+      "m": 8,
+      "x": 8,
+      "role": "Profile copy within $02:E15C",
+      "notes": {
+        "02E172": "DBR $06 and X = 5 * ($49 - 1).",
+        "02E182": "Base contact amount.",
+        "02E187": "Initial HP.",
+        "02E18C": "Receiver row selector."
+      }
+    },
+    {
+      "at": "0794CC",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Wait for scene completion",
+      "notes": {
+        "0794CC": "Any nonzero $0040 defers placement."
+      }
+    },
+    {
+      "at": "0794D2",
+      "count": 34,
+      "m": 8,
+      "x": 8,
+      "role": "Stage the entrance and request a rider",
+      "notes": {
+        "0794D2": "Start the visible fill from zero.",
+        "0794E0": "Copy $2D into live flags and their backup.",
+        "0794EA": "Camera X plus 192.",
+        "0794F3": "Camera Y plus 160 supplies target Y.",
+        "0794FA": "Oscillation step 32.",
+        "0794FF": "Initial displacement 240.",
+        "079504": "Collision descriptor in bank $06.",
+        "079507": "Store the slot direct page as encounter owner.",
+        "079512": "Delay 30, then take a separate transition tick.",
+        "079514": "One allocation attempt for the rider.",
+        "07951B": "Select animation zero."
+      }
+    },
+    {
+      "at": "07951F",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "Entrance update and presentation",
+      "notes": {
+        "079521": "Dispatch by +$03.",
+        "079524": "Submit the armor.",
+        "079528": "Tail to animation service."
+      }
+    },
+    {
+      "at": "079534",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "Wait 30 decrements",
+      "notes": {
+        "079534": "Test before decrement."
+      }
+    },
+    {
+      "at": "07953B",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Enter oscillation",
+      "notes": {
+        "07953B": "Counter is now zero."
+      }
+    },
+    {
+      "at": "079540",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Oscillate until settled",
+      "notes": {
+        "079540": "The helper returns Z set on settlement."
+      }
+    },
+    {
+      "at": "0598CA",
+      "count": 16,
+      "m": 8,
+      "x": 8,
+      "role": "Oscillator clock and odd half-cycle",
+      "notes": {
+        "0598CA": "Count up from zero.",
+        "0598D2": "Halve the low-byte step every eighth call.",
+        "0598D4": "Counter parity goes to carry.",
+        "0598DE": "Reduce the distance on odd calls only.",
+        "0598E3": "Place below target."
+      }
+    },
+    {
+      "at": "0598E7",
+      "count": 13,
+      "m": 16,
+      "x": 8,
+      "role": "Even half-cycle and completion",
+      "notes": {
+        "0598EC": "Place above target.",
+        "0598F6": "Continue at distance >= 4. From 240 and step 32 the first settlement is call 32.",
+        "0598FA": "Snap to target, then set Z in SEP."
+      }
+    },
+    {
+      "at": "0598FF",
+      "count": 3,
+      "m": 16,
+      "x": 8,
+      "role": "Continue oscillating",
+      "notes": {
+        "059901": "Clear Z explicitly."
+      }
+    },
+    {
+      "at": "079547",
+      "count": 13,
+      "m": 8,
+      "x": 8,
+      "role": "Clear oscillator and branch on conversation history",
+      "notes": {
+        "079551": "Check $1FB2 bit 4.",
+        "07955A": "When set, wait 120 calls for the first fill increment.",
+        "07955E": "Skip the text wait."
+      }
+    },
+    {
+      "at": "079561",
+      "count": 8,
+      "m": 8,
+      "x": 8,
+      "role": "Request first conversation",
+      "notes": {
+        "079563": "Latch bit 4.",
+        "07956C": "Pass conversation $1A through scratch $0008.",
+        "07956F": "Start text service."
+      }
+    },
+    {
+      "at": "079574",
+      "count": 7,
+      "m": 8,
+      "x": 8,
+      "role": "Wait for conversation",
+      "notes": {
+        "079574": "Wait while bit 7 of $1F3F is set.",
+        "07957F": "First increment in two fill calls."
+      }
+    },
+    {
+      "at": "079582",
+      "count": 14,
+      "m": 8,
+      "x": 8,
+      "role": "Fill HP in two-call steps",
+      "notes": {
+        "079588": "Reload before checking current health.",
+        "079590": "Unlock only on another expiry after reaching 32.",
+        "079595": "Reassert bit 7 when writing each increment."
+      }
+    },
+    {
+      "at": "07959E",
+      "count": 11,
+      "m": 8,
+      "x": 8,
+      "role": "Unlock and arm combat",
+      "notes": {
+        "0795A0": "Switch to active mode with both inner offsets zero.",
+        "0795AC": "Release player control."
+      }
+    },
+    {
+      "at": "0795B7",
+      "count": 11,
+      "m": 8,
+      "x": 8,
+      "role": "Live combat and hit precedence",
+      "notes": {
+        "0795B7": "Shared player-health gate.",
+        "0795BB": "Service flash countdown and receiver recovery.",
+        "0795C1": "Call the sole combat family at offset zero.",
+        "0795C4": "Weapon scan precedes body contact.",
+        "0795C8": "Negative result breaks armor.",
+        "0795CA": "Positive result skips the player scan.",
+        "0795CE": "Zero raw HP also breaks armor.",
+        "0795D0": "Check player contact on the surviving no-hit path."
+      }
+    },
+    {
+      "at": "0795D6",
+      "count": 9,
+      "m": 8,
+      "x": 8,
+      "role": "Surviving weapon response",
+      "notes": {
+        "0795DE": "Start 60-count flash.",
+        "0795E2": "Temporary receiver 1.",
+        "0795E6": "Clear bits 1 through 3 of the live flags."
+      }
+    },
+    {
+      "at": "0795EA",
+      "count": 16,
+      "m": 8,
+      "x": 8,
+      "role": "Wreck setup and shared active tail",
+      "notes": {
+        "0795EC": "Signal the rider by setting mode 4.",
+        "0795F6": "Initialize 96-count wreck.",
+        "0795F8": "Lock player control.",
+        "0795FC": "Ordinary combat and surviving hits rejoin here.",
+        "079608": "Publish mode, step and action to $1F54..56.",
+        "07960B": "Submit before advancing animation."
+      }
+    },
+    {
+      "at": "079615",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Combat actions",
+      "notes": {
+        "079615": "Index by even action offsets 0 through 8."
+      }
+    },
+    {
+      "at": "079624",
+      "count": 8,
+      "m": 8,
+      "x": 8,
+      "role": "Choose approach direction",
+      "notes": {
+        "079624": "Face the current player.",
+        "07962C": "Bit 6 clear selects left.",
+        "079630": "Right seed is +40 subpixels."
+      }
+    },
+    {
+      "at": "079636",
+      "count": 12,
+      "m": 8,
+      "x": 8,
+      "role": "Start approach",
+      "notes": {
+        "07963C": "Left seed is -64 subpixels.",
+        "079640": "Both orientations enter approach.",
+        "079644": "Publish animation 6 for the rider."
+      }
+    },
+    {
+      "at": "079651",
+      "count": 16,
+      "m": 8,
+      "x": 8,
+      "role": "Range gate, movement and brake",
+      "notes": {
+        "079653": "Y = 48. Carry clear means delta X in [-48,48).",
+        "079657": "Inside range, skip movement.",
+        "079659": "Move using the prior velocity.",
+        "07965D": "Change velocity for the next update.",
+        "079660": "Request periodic effect.",
+        "079663": "Resolve terrain before examining side flags.",
+        "07966B": "Keep approaching if neither low bit is set.",
+        "079673": "Brake uses selector 7. No explicit velocity clear here."
+      }
+    },
+    {
+      "at": "02DA99",
+      "count": 15,
+      "m": 8,
+      "x": 8,
+      "role": "Shared horizontal range calculation",
+      "notes": {
+        "02DA9D": "Zero-extend radius Y.",
+        "02DAA4": "Double the radius.",
+        "02DAAB": "Player integer X minus actor integer X.",
+        "02DAB4": "Unsigned comparison of delta plus radius with full width."
+      }
+    },
+    {
+      "at": "02DAD5",
+      "count": 1,
+      "m": 16,
+      "x": 8,
+      "role": "Restore caller widths",
+      "notes": {
+        "02DAD5": "Restore saved P before setting carry."
+      }
+    },
+    {
+      "at": "02DAD6",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Return range result",
+      "notes": {
+        "02DAD6": "Return carry clear."
+      }
+    },
+    {
+      "at": "02DAD8",
+      "count": 1,
+      "m": 16,
+      "x": 8,
+      "role": "Restore caller widths",
+      "notes": {
+        "02DAD8": "Restore saved P before setting carry."
+      }
+    },
+    {
+      "at": "02DAD9",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Return range result",
+      "notes": {
+        "02DAD9": "Return carry set."
+      }
+    },
+    {
+      "at": "07967A",
+      "count": 11,
+      "m": 8,
+      "x": 8,
+      "role": "Brake to punch",
+      "notes": {
+        "07967C": "Wait for animation bit 7.",
+        "07967E": "A close repeat attack enters here directly.",
+        "079684": "Publish selector 2.",
+        "07968A": "Arm exactly one attempt."
+      }
+    },
+    {
+      "at": "079693",
+      "count": 13,
+      "m": 8,
+      "x": 8,
+      "role": "Create punch once, then await completion",
+      "notes": {
+        "079697": "Latch before allocation. Failure cannot retry during this action.",
+        "079699": "Create projectile $2B/0.",
+        "07969E": "Remain until animation bit 7.",
+        "0796A9": "Use longer delay for player byte $09DA equal to $74.",
+        "0796AB": "Default is 60."
+      }
+    },
+    {
+      "at": "0796AF",
+      "count": 6,
+      "m": 8,
+      "x": 8,
+      "role": "Begin recovery",
+      "notes": {
+        "0796AF": "Exceptional delay is 120.",
+        "0796B1": "Save countdown and return to selector zero."
+      }
+    },
+    {
+      "at": "0796BC",
+      "count": 7,
+      "m": 8,
+      "x": 8,
+      "role": "Recovery expiration",
+      "notes": {
+        "0796C2": "Repeat the same horizontal range test.",
+        "0796C6": "Outside the window, restart approach next call.",
+        "0796C8": "Inside the window, face again and repeat punch."
+      }
+    },
+    {
+      "at": "0796CF",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Leave recovery",
+      "notes": {
+        "0796CF": "Return to action zero."
+      }
+    },
+    {
+      "at": "0796D2",
+      "count": 21,
+      "m": 8,
+      "x": 8,
+      "role": "Wreck countdown and flicker",
+      "notes": {
+        "0796D6": "Zero retires immediately.",
+        "0796DA": "Trigger the effect at nonzero multiples of eight.",
+        "0796F5": "Pass words -7,0,31,31 and byte zero. Eleven requests at 88 through 8.",
+        "0796FD": "Remaining values 20 or higher submit on even counts.",
+        "079701": "Below 20 submit at 16,12,8,4."
+      }
+    },
+    {
+      "at": "079704",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Wreck submission",
+      "notes": {
+        "079708": "42 possible submissions over the nonzero countdown."
+      }
+    },
+    {
+      "at": "07970C",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Retire wreck",
+      "notes": {
+        "07970C": "Enemy release service."
+      }
+    },
+    {
+      "at": "079710",
+      "count": 14,
+      "m": 8,
+      "x": 8,
+      "role": "Periodic approach effect",
+      "notes": {
+        "079715": "Only when the low two clock bits are zero.",
+        "079730": "Scratch words 16,32,0,192."
+      }
+    },
+    {
+      "at": "079735",
+      "count": 11,
+      "m": 8,
+      "x": 8,
+      "role": "Right acceleration",
+      "notes": {
+        "079742": "Test before adding 64. Seed 40 can reach 1576."
+      }
+    },
+    {
+      "at": "07974C",
+      "count": 8,
+      "m": 16,
+      "x": 8,
+      "role": "Left acceleration",
+      "notes": {
+        "079751": "Unsigned comparison stops below $FA00. Equality still subtracts 64 for a possible -1600.",
+        "079759": "Restore 8-bit A."
+      }
+    },
+    {
+      "at": "07975C",
+      "count": 12,
+      "m": 8,
+      "x": 8,
+      "role": "Attach rider",
+      "notes": {
+        "07975E": "Search 15 enemy slots at $0D18 with stride $40. Z means X is a free slot.",
+        "079762": "Failure exits without a retry.",
+        "079769": "Create enemy $61, subtype zero.",
+        "079772": "Write the full parent direct page at child +$3C."
+      }
+    },
+    {
+      "at": "079778",
+      "count": 16,
+      "m": 8,
+      "x": 8,
+      "role": "Emit punch",
+      "notes": {
+        "07977A": "Search eight projectile slots at $1318 with stride $40.",
+        "07977E": "Failure consumes the attempted attack.",
+        "079785": "Projectile ID $2B, subtype zero.",
+        "07978D": "Copy facing and flags.",
+        "079799": "Integer coordinates are copied once. No backlink is written here."
+      }
+    },
+    {
+      "at": "80DCA9",
+      "count": 12,
+      "m": 8,
+      "x": 8,
+      "role": "Projectile update dispatcher",
+      "notes": {
+        "80DCBD": "Doubled projectile ID selects a bank $80 veneer."
+      }
+    },
+    {
+      "at": "80FA10",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Punch family veneer",
+      "notes": {
+        "80FA10": "Long call to projectile family $2B."
+      }
+    },
+    {
+      "at": "39AE36",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Projectile family",
+      "notes": {
+        "39AE36": "The armor explicitly initializes subtype zero."
+      }
+    },
+    {
+      "at": "39AE43",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Punch mode",
+      "notes": {
+        "39AE43": "Select initialization or active update."
+      }
+    },
+    {
+      "at": "39AE7A",
+      "count": 15,
+      "m": 8,
+      "x": 8,
+      "role": "Initialize contact volume",
+      "notes": {
+        "39AE84": "Build +$20 from two byte stores. $06:F2EA gives signed offsets (-40,4) and half-extents (20,12).",
+        "39AE88": "Nominal contact amount 4.",
+        "39AE8E": "Receiver 2.",
+        "39AE92": "Ten decrements during active collision passes."
+      }
+    },
+    {
+      "at": "39AE97",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Active punch step",
+      "notes": {
+        "39AE97": "Three step offsets for probing, holding and ordinary expiry."
+      }
+    },
+    {
+      "at": "39AEA2",
+      "count": 17,
+      "m": 8,
+      "x": 8,
+      "role": "Check terrain ahead",
+      "notes": {
+        "39AEAC": "Set horizontal probe offset to -60 or +60 according to bit 6. Vertical offset is zero.",
+        "39AEB6": "No low terrain bits means no shake and no transition.",
+        "39AEBD": "If $0A03 low bits are zero, proceed directly to ordinary countdown.",
+        "39AEC1": "Otherwise enter hold on the next tick.",
+        "39AEC3": "Lock the player now."
+      }
+    },
+    {
+      "at": "39AEC9",
+      "count": 14,
+      "m": 8,
+      "x": 8,
+      "role": "Impact, collision order and lifetime",
+      "notes": {
+        "39AECB": "Step 4 bypasses future probes.",
+        "39AED3": "Both wall branches request shake for eight ticks. Service entry replaces X with 3 and Y with 1.",
+        "39AED9": "Expose temporary flags $81.",
+        "39AEDB": "Player contact first.",
+        "39AEDF": "Weapon check second.",
+        "39AEE3": "Clear the temporary flags.",
+        "39AEE7": "Retire at zero even on a transition tick."
+      }
+    },
+    {
+      "at": "39AEEA",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Retire punch",
+      "notes": {
+        "39AEEA": "Projectile release service."
+      }
+    },
+    {
+      "at": "39AEEE",
+      "count": 7,
+      "m": 8,
+      "x": 8,
+      "role": "Hold player control",
+      "notes": {
+        "39AEEE": "Test the low byte of player Y only.",
+        "39AEF3": "Below $90 the timer and collision passes are bypassed.",
+        "39AEF9": "Release and immediately retire on the threshold branch."
+      }
+    },
+    {
+      "at": "39AEFF",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Remain in hold",
+      "notes": {
+        "39AEFF": "No local timeout."
+      }
+    },
+    {
+      "at": "04D577",
+      "count": 5,
+      "m": 8,
+      "x": 8,
+      "role": "Shake entry used by punch",
+      "notes": {
+        "04D57A": "Replace caller X = 2 with 3.",
+        "04D57C": "Force Y = 1."
+      }
+    },
+    {
+      "at": "04D583",
+      "count": 8,
+      "m": 8,
+      "x": 8,
+      "role": "Publish shake parameters",
+      "notes": {
+        "04D583": "Duration from A.",
+        "04D586": "Store the effective X parameter.",
+        "04D594": "Set shake bit zero."
+      }
+    },
+    {
+      "at": "04D598",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Shake return",
+      "notes": {
+        "04D598": "Resume the punch caller."
+      }
+    },
+    {
+      "at": "04CC6C",
+      "count": 52,
+      "m": 8,
+      "x": 16,
+      "role": "Resolve slot shape X in the overlap service",
+      "notes": {
+        "04CC7D": "Save current slot integer X.",
+        "04CC8F": "Save slot flags at byte $0009.",
+        "04CC95": "X receives the slot descriptor word.",
+        "04CC9B": "Add the two half-widths.",
+        "04CCB2": "Use 16-bit A and clear carry.",
+        "04CCCE": "Sign-extend the first byte of the current descriptor.",
+        "04CCDC": "BIT over $08..09 puts the current flags bit 6 in V.",
+        "04CCE0": "Negate the displacement if facing right.",
+        "04CCE4": "Add to slot X. Punch center is 40 pixels from the slot, the terrain probe is 60."
+      }
+    },
+    {
+      "at": "04CD6A",
+      "count": 10,
+      "m": 8,
+      "x": 16,
+      "role": "Player contact amount in the shared path",
+      "notes": {
+        "04CD6E": "Read local nominal contact damage.",
+        "04CD7C": "Pass the positive amount to the remaining damage logic."
+      }
+    },
+    {
+      "at": "05A2D2",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Enemy $61 subtype dispatch",
+      "notes": {
+        "05A2D2": "Selector starts at 0 and changes to 2 after landing and scene completion."
+      }
+    },
+    {
+      "at": "05A2DB",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Rider mode",
+      "notes": {
+        "05A2DB": "Select initial setup, follow, or ejection sequence."
+      }
+    },
+    {
+      "at": "05A308",
+      "count": 43,
+      "m": 8,
+      "x": 8,
+      "role": "Initialize rider, follow armor and detect wreck",
+      "notes": {
+        "05A31A": "Set follow mode and continue into its code on the initial call.",
+        "05A32C": "Force initial selector change detection.",
+        "05A334": "Construct descriptor $EDBB.",
+        "05A338": "Use the 16-bit parent pointer from the allocation.",
+        "05A342": "Copy integer coordinates.",
+        "05A351": "Copy parent flags with bits 1 and 2 removed, OR in the saved flags if bit 3 remains set.",
+        "05A358": "Parent mode 4 triggers ejection.",
+        "05A35A": "Adopt mode 4 locally.",
+        "05A35E": "Increment $1F45 and $1F4F.",
+        "05A364": "Shared cleanup uses 16-bit operations and returns to 8-bit widths."
+      }
+    },
+    {
+      "at": "05A368",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Start departure from the wreck",
+      "notes": {
+        "05A36A": "Request rider animation $11."
+      }
+    },
+    {
+      "at": "05A370",
+      "count": 8,
+      "m": 8,
+      "x": 16,
+      "role": "Synchronize attached rider",
+      "notes": {
+        "05A370": "Read the parent's animation selector using the retained 16-bit index.",
+        "05A377": "Avoid resetting the animation every update.",
+        "05A379": "Cache the new selector.",
+        "05A37F": "Both paths submit the rider."
+      }
+    },
+    {
+      "at": "05A387",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Ejection step",
+      "notes": {
+        "05A387": "Dispatch by even byte offsets from 0 through $0A."
+      }
+    },
+    {
+      "at": "05A398",
+      "count": 6,
+      "m": 8,
+      "x": 8,
+      "role": "Reacquire player before launch",
+      "notes": {
+        "05A398": "Face the current player again.",
+        "05A3A0": "Facing right selects a negative launch X speed."
+      }
+    },
+    {
+      "at": "05A3A6",
+      "count": 13,
+      "m": 8,
+      "x": 8,
+      "role": "Set launch parameters",
+      "notes": {
+        "05A3A8": "Signed horizontal high byte, moving away from player.",
+        "05A3B0": "Vertical speed +6 in upward-positive convention.",
+        "05A3B4": "Gravity low byte $40.",
+        "05A3B8": "Enter flight."
+      }
+    },
+    {
+      "at": "05A3C3",
+      "count": 10,
+      "m": 8,
+      "x": 8,
+      "role": "Airborne rider",
+      "notes": {
+        "05A3C3": "Integrate the ejection arc.",
+        "05A3C7": "Resolve terrain.",
+        "05A3CF": "Wait for floor bit 2.",
+        "05A3D7": "Select landing animation $12."
+      }
+    },
+    {
+      "at": "05A3DE",
+      "count": 5,
+      "m": 8,
+      "x": 8,
+      "role": "Landing completion",
+      "notes": {
+        "05A3E0": "Advance while animation bit 7 is clear.",
+        "05A3E6": "Submit without another advance on transition."
+      }
+    },
+    {
+      "at": "05A3EA",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Flight presentation",
+      "notes": {
+        "05A3EE": "Advance after submission."
+      }
+    },
+    {
+      "at": "05A3F2",
+      "count": 22,
+      "m": 8,
+      "x": 8,
+      "role": "Prepare independent pilot",
+      "notes": {
+        "05A3F7": "Install the $F228 word.",
+        "05A3FF": "Switch identifier at +$16 to $76.",
+        "05A405": "Clear the three low flag bits.",
+        "05A409": "Move to timed wait.",
+        "05A423": "Set 60-count delay."
+      }
+    },
+    {
+      "at": "05A426",
+      "count": 8,
+      "m": 8,
+      "x": 8,
+      "role": "Wait and request scene change",
+      "notes": {
+        "05A42C": "Advance to the final wait.",
+        "05A430": "Write 7 to $1F18.",
+        "05A433": "Call shared scene service."
+      }
+    },
+    {
+      "at": "05A43B",
+      "count": 8,
+      "m": 8,
+      "x": 8,
+      "role": "Switch the same slot to pilot mode",
+      "notes": {
+        "05A43E": "Wait while $0040 is nonzero.",
+        "05A440": "Clear mode, step and action.",
+        "05A448": "Subtype 2 dispatches to $05:A44C on the next update."
+      }
+    }
+  ],
+  "fields": [
+    {
+      "base": "Armor direct page",
+      "offset": "+$01",
+      "size": 1,
+      "meaning": "Mode, an even index. Entrance 0, combat 2, wreck 4, shared status paths 6/8/$0A.",
+      "refs": [
+        "079474",
+        "0795A0",
+        "0795EC"
+      ]
+    },
+    {
+      "base": "Armor direct page",
+      "offset": "+$02",
+      "size": 1,
+      "meaning": "Entrance family 0/2/4. Combat uses offset 0 only.",
+      "refs": [
+        "0794A7",
+        "0794BD",
+        "07950E",
+        "0795BF"
+      ]
+    },
+    {
+      "base": "Armor direct page",
+      "offset": "+$03",
+      "size": 1,
+      "meaning": "Entrance delay, oscillation, dialogue, fill. Reused for face, approach, brake, punch and recovery.",
+      "refs": [
+        "07951F",
+        "079615",
+        "079640",
+        "07966F",
+        "079680",
+        "0796A2"
+      ]
+    },
+    {
+      "base": "Armor direct page",
+      "offset": "+$05",
+      "size": 2,
+      "meaning": "Integer X. Starts at camera X + 192. Copied into the punch and rider.",
+      "refs": [
+        "0794EA",
+        "079792",
+        "05A33A"
+      ]
+    },
+    {
+      "base": "Armor direct page",
+      "offset": "+$08",
+      "size": 2,
+      "meaning": "Integer Y. Oscillates around camera Y + 160 before combat.",
+      "refs": [
+        "0794F5",
+        "0598E3",
+        "0598EC",
+        "0598FA"
+      ]
+    },
+    {
+      "base": "Armor direct page",
+      "offset": "+$0F",
+      "size": 1,
+      "meaning": "Animation bit 7 ends braking and punching.",
+      "refs": [
+        "07967A",
+        "07969C"
+      ]
+    },
+    {
+      "base": "Armor direct page",
+      "offset": "+$11",
+      "size": 1,
+      "meaning": "Bit 6 means right. Positive weapon result clears bits 1 through 3.",
+      "refs": [
+        "0794E0",
+        "0795E6",
+        "079628",
+        "07978B"
+      ]
+    },
+    {
+      "base": "Armor direct page",
+      "offset": "+$1A",
+      "size": 2,
+      "meaning": "Entrance displacement in pixels, then signed horizontal velocity in 1/256 pixels per update.",
+      "refs": [
+        "0794FF",
+        "0598DE",
+        "079630",
+        "079748",
+        "079757"
+      ]
+    },
+    {
+      "base": "Armor direct page",
+      "offset": "+$1C",
+      "size": 2,
+      "meaning": "Initial step 32. Halve its low byte every eighth oscillator call.",
+      "refs": [
+        "0794FA",
+        "0598D2",
+        "07954B"
+      ]
+    },
+    {
+      "base": "Armor direct page",
+      "offset": "+$1E",
+      "size": 2,
+      "meaning": "Target Y used on both halves of the entrance motion.",
+      "refs": [
+        "0794F3",
+        "0598E1",
+        "0598E7"
+      ]
+    },
+    {
+      "base": "Armor direct page",
+      "offset": "+$20",
+      "size": 2,
+      "meaning": "Bank $06 collision descriptor $EA79. Centered with half-extents 32 by 32.",
+      "refs": [
+        "079504",
+        "04CC95"
+      ]
+    },
+    {
+      "base": "Armor direct page",
+      "offset": "+$26",
+      "size": 1,
+      "meaning": "Nominal player contact amount from enemy profile, 2 for $49.",
+      "refs": [
+        "02E182",
+        "04CD6E"
+      ]
+    },
+    {
+      "base": "Armor direct page",
+      "offset": "+$27",
+      "size": 1,
+      "meaning": "HP. Fill compares low seven bits to 32 and writes with bit 7 set. Combat fallback tests the whole byte.",
+      "refs": [
+        "0794D2",
+        "07958A",
+        "079595",
+        "0795CC"
+      ]
+    },
+    {
+      "base": "Armor direct page",
+      "offset": "+$28",
+      "size": 1,
+      "meaning": "Weapon-response row. Initial $1C is backed up to $1F57 before temporary substitution with 1.",
+      "refs": [
+        "02E18C",
+        "0794B6",
+        "0795E2"
+      ]
+    },
+    {
+      "base": "Armor direct page",
+      "offset": "+$2B",
+      "size": 1,
+      "meaning": "Low two terrain flags can end approach.",
+      "refs": [
+        "079667"
+      ]
+    },
+    {
+      "base": "Armor direct page",
+      "offset": "+$35",
+      "size": 1,
+      "meaning": "Punch creation latch. Set before attempting a slot.",
+      "refs": [
+        "07968A",
+        "079693",
+        "079697"
+      ]
+    },
+    {
+      "base": "Armor direct page",
+      "offset": "+$36",
+      "size": 1,
+      "meaning": "Animation selector mirrored to the rider when changed.",
+      "refs": [
+        "079519",
+        "079644",
+        "079673",
+        "079684",
+        "0796B5",
+        "05A370"
+      ]
+    },
+    {
+      "base": "Armor direct page",
+      "offset": "+$37",
+      "size": 1,
+      "meaning": "Flash countdown loaded with 60 after surviving a hit.",
+      "refs": [
+        "0794D6",
+        "0795DE"
+      ]
+    },
+    {
+      "base": "Armor direct page",
+      "offset": "+$39",
+      "size": 1,
+      "meaning": "Delay 30, oscillator count, fill interval, recovery 60 or 120 and wreck countdown 96 in successive phases.",
+      "refs": [
+        "079512",
+        "0598CA",
+        "07955A",
+        "07957F",
+        "0796B1",
+        "0795F6"
+      ]
+    },
+    {
+      "base": "Punch projectile direct page",
+      "offset": "+$02",
+      "size": 1,
+      "meaning": "Probe 0, hold 2 or ordinary no-probe countdown 4.",
+      "refs": [
+        "39AE97",
+        "39AEC1",
+        "39AECB",
+        "39AEF7"
+      ]
+    },
+    {
+      "base": "Punch projectile direct page",
+      "offset": "+$0E",
+      "size": 1,
+      "meaning": "Temporary $81 during the two collision checks.",
+      "refs": [
+        "39AED9",
+        "39AEE3"
+      ]
+    },
+    {
+      "base": "Punch projectile direct page",
+      "offset": "+$11",
+      "size": 1,
+      "meaning": "Inherited flags including bit 6 for the right-facing probe and reflected hit volume.",
+      "refs": [
+        "07978D",
+        "39AEA4",
+        "04CC8D"
+      ]
+    },
+    {
+      "base": "Punch projectile direct page",
+      "offset": "+$20",
+      "size": 2,
+      "meaning": "$F2EA assembled from separate stores. Horizontal center -40 or +40, vertical center +4. Full size 40 by 24.",
+      "refs": [
+        "39AE80",
+        "39AE84",
+        "04CC95",
+        "04CCCE",
+        "04CCDC"
+      ]
+    },
+    {
+      "base": "Punch projectile direct page",
+      "offset": "+$26",
+      "size": 1,
+      "meaning": "Nominal contact damage 4.",
+      "refs": [
+        "39AE88"
+      ]
+    },
+    {
+      "base": "Punch projectile direct page",
+      "offset": "+$29",
+      "size": 2,
+      "meaning": "Two signed probe bytes. X = +/-60, Y = 0.",
+      "refs": [
+        "39AEAC",
+        "39AEAE",
+        "39AEB0"
+      ]
+    },
+    {
+      "base": "Punch projectile direct page",
+      "offset": "+$39",
+      "size": 1,
+      "meaning": "Remaining collision passes. Paused while held.",
+      "refs": [
+        "39AE92",
+        "39AEE5"
+      ]
+    },
+    {
+      "base": "Rider direct page",
+      "offset": "+$01",
+      "size": 1,
+      "meaning": "Initialize at 0, follow at 2, eject at 4. Reset on pilot handoff.",
+      "refs": [
+        "05A2DB",
+        "05A31A",
+        "05A35A",
+        "05A440"
+      ]
+    },
+    {
+      "base": "Rider direct page",
+      "offset": "+$02",
+      "size": 1,
+      "meaning": "Ejection step in the six-word table.",
+      "refs": [
+        "05A387",
+        "05A3B8",
+        "05A3D3",
+        "05A3E4",
+        "05A409",
+        "05A42C"
+      ]
+    },
+    {
+      "base": "Rider direct page",
+      "offset": "+$0B",
+      "size": 1,
+      "meaning": "Enemy $61 subtype changes from 0 to 2 in the existing slot.",
+      "refs": [
+        "07976C",
+        "05A2D2",
+        "05A448"
+      ]
+    },
+    {
+      "base": "Rider direct page",
+      "offset": "+$34",
+      "size": 1,
+      "meaning": "Last mirrored selector. Initial $FF forces first refresh.",
+      "refs": [
+        "05A32C",
+        "05A375",
+        "05A379"
+      ]
+    },
+    {
+      "base": "Rider direct page",
+      "offset": "+$39",
+      "size": 1,
+      "meaning": "60-count pause before the scene request.",
+      "refs": [
+        "05A423",
+        "05A426"
+      ]
+    },
+    {
+      "base": "Rider direct page",
+      "offset": "+$3C",
+      "size": 2,
+      "meaning": "Parent pointer in low RAM, stored via TDC and loaded as 16-bit X.",
+      "refs": [
+        "079772",
+        "05A338"
+      ]
+    }
+  ],
+  "pointers": [
+    {
+      "at": "80FAC1",
+      "width": 2,
+      "bank": "80",
+      "target": "80FC74",
+      "use": "80DD24",
+      "meaning": "Enemy $49 selects the armor veneer."
+    },
+    {
+      "at": "80FC75",
+      "width": 3,
+      "bank": "07",
+      "target": "079474",
+      "use": "80FC74",
+      "meaning": "Long call to the armor controller."
+    },
+    {
+      "at": "80FAF1",
+      "width": 2,
+      "bank": "80",
+      "target": "80FCEC",
+      "use": "80DD24",
+      "meaning": "Enemy $61 selects the rider veneer."
+    },
+    {
+      "at": "80FCED",
+      "width": 3,
+      "bank": "05",
+      "target": "05A2D2",
+      "use": "80FCEC",
+      "meaning": "Long call to the rider controller."
+    },
+    {
+      "at": "079479",
+      "width": 2,
+      "bank": "07",
+      "target": "0794A7",
+      "use": "079476",
+      "meaning": "Byte offset $00 in the program-bank table at $9479. Entrance."
+    },
+    {
+      "at": "07947B",
+      "width": 2,
+      "bank": "07",
+      "target": "0795B7",
+      "use": "079476",
+      "meaning": "Byte offset $02 in the program-bank table at $9479. Combat."
+    },
+    {
+      "at": "07947D",
+      "width": 2,
+      "bank": "07",
+      "target": "0796D2",
+      "use": "079476",
+      "meaning": "Byte offset $04 in the program-bank table at $9479. Wreck."
+    },
+    {
+      "at": "07947F",
+      "width": 2,
+      "bank": "07",
+      "target": "079485",
+      "use": "079476",
+      "meaning": "Byte offset $06 in the program-bank table at $9479. Shared status countdown."
+    },
+    {
+      "at": "079481",
+      "width": 2,
+      "bank": "07",
+      "target": "079491",
+      "use": "079476",
+      "meaning": "Byte offset $08 in the program-bank table at $9479. Restore active mode."
+    },
+    {
+      "at": "079483",
+      "width": 2,
+      "bank": "07",
+      "target": "079497",
+      "use": "079476",
+      "meaning": "Byte offset $0A in the program-bank table at $9479. Shared status handler."
+    },
+    {
+      "at": "0794AC",
+      "width": 2,
+      "bank": "07",
+      "target": "0794B2",
+      "use": "0794A9",
+      "meaning": "Byte offset $00 in the program-bank table at $94AC. Load defaults."
+    },
+    {
+      "at": "0794AE",
+      "width": 2,
+      "bank": "07",
+      "target": "0794CC",
+      "use": "0794A9",
+      "meaning": "Byte offset $02 in the program-bank table at $94AC. Await scene."
+    },
+    {
+      "at": "0794B0",
+      "width": 2,
+      "bank": "07",
+      "target": "07951F",
+      "use": "0794A9",
+      "meaning": "Byte offset $04 in the program-bank table at $94AC. Update arrival."
+    },
+    {
+      "at": "07952C",
+      "width": 2,
+      "bank": "07",
+      "target": "079534",
+      "use": "079521",
+      "meaning": "Byte offset $00 in the program-bank table at $952C. Delay."
+    },
+    {
+      "at": "07952E",
+      "width": 2,
+      "bank": "07",
+      "target": "079540",
+      "use": "079521",
+      "meaning": "Byte offset $02 in the program-bank table at $952C. Oscillation."
+    },
+    {
+      "at": "079530",
+      "width": 2,
+      "bank": "07",
+      "target": "079574",
+      "use": "079521",
+      "meaning": "Byte offset $04 in the program-bank table at $952C. Dialogue wait."
+    },
+    {
+      "at": "079532",
+      "width": 2,
+      "bank": "07",
+      "target": "079582",
+      "use": "079521",
+      "meaning": "Byte offset $06 in the program-bank table at $952C. Health fill."
+    },
+    {
+      "at": "079613",
+      "width": 2,
+      "bank": "07",
+      "target": "079615",
+      "use": "0795C1",
+      "meaning": "Sole live action family."
+    },
+    {
+      "at": "07961A",
+      "width": 2,
+      "bank": "07",
+      "target": "079624",
+      "use": "079617",
+      "meaning": "Byte offset $00 in the program-bank table at $961A. Face target."
+    },
+    {
+      "at": "07961C",
+      "width": 2,
+      "bank": "07",
+      "target": "079651",
+      "use": "079617",
+      "meaning": "Byte offset $02 in the program-bank table at $961A. Approach."
+    },
+    {
+      "at": "07961E",
+      "width": 2,
+      "bank": "07",
+      "target": "07967A",
+      "use": "079617",
+      "meaning": "Byte offset $04 in the program-bank table at $961A. Brake."
+    },
+    {
+      "at": "079620",
+      "width": 2,
+      "bank": "07",
+      "target": "079693",
+      "use": "079617",
+      "meaning": "Byte offset $06 in the program-bank table at $961A. Punch."
+    },
+    {
+      "at": "079622",
+      "width": 2,
+      "bank": "07",
+      "target": "0796BC",
+      "use": "079617",
+      "meaning": "Byte offset $08 in the program-bank table at $961A. Recover."
+    },
+    {
+      "at": "80F92E",
+      "width": 2,
+      "bank": "80",
+      "target": "80FA10",
+      "use": "80DCBD",
+      "meaning": "Projectile $2B veneer."
+    },
+    {
+      "at": "80FA11",
+      "width": 3,
+      "bank": "39",
+      "target": "39AE36",
+      "use": "80FA10",
+      "meaning": "Subtype dispatcher for projectile $2B."
+    },
+    {
+      "at": "39AE3B",
+      "width": 2,
+      "bank": "39",
+      "target": "39AE43",
+      "use": "39AE38",
+      "meaning": "Subtype zero selects punch."
+    },
+    {
+      "at": "39AE48",
+      "width": 2,
+      "bank": "39",
+      "target": "39AE7A",
+      "use": "39AE45",
+      "meaning": "Byte offset $00 in the program-bank table at $AE48. Punch initialization."
+    },
+    {
+      "at": "39AE4A",
+      "width": 2,
+      "bank": "39",
+      "target": "39AE97",
+      "use": "39AE45",
+      "meaning": "Byte offset $02 in the program-bank table at $AE48. Active punch."
+    },
+    {
+      "at": "39AE9C",
+      "width": 2,
+      "bank": "39",
+      "target": "39AEA2",
+      "use": "39AE99",
+      "meaning": "Byte offset $00 in the program-bank table at $AE9C. Probe leading edge."
+    },
+    {
+      "at": "39AE9E",
+      "width": 2,
+      "bank": "39",
+      "target": "39AEEE",
+      "use": "39AE99",
+      "meaning": "Byte offset $02 in the program-bank table at $AE9C. Hold control."
+    },
+    {
+      "at": "39AEA0",
+      "width": 2,
+      "bank": "39",
+      "target": "39AED7",
+      "use": "39AE99",
+      "meaning": "Byte offset $04 in the program-bank table at $AE9C. Skip further wall probes."
+    },
+    {
+      "at": "05A2D7",
+      "width": 2,
+      "bank": "05",
+      "target": "05A2DB",
+      "use": "05A2D4",
+      "meaning": "Byte offset $00 in the program-bank table at $A2D7. Attached rider and ejection."
+    },
+    {
+      "at": "05A2D9",
+      "width": 2,
+      "bank": "05",
+      "target": "05A44C",
+      "use": "05A2D4",
+      "meaning": "Byte offset $02 in the program-bank table at $A2D7. Independent pilot route."
+    },
+    {
+      "at": "05A2E0",
+      "width": 2,
+      "bank": "05",
+      "target": "05A308",
+      "use": "05A2DD",
+      "meaning": "Byte offset $00 in the program-bank table at $A2E0. Initialize."
+    },
+    {
+      "at": "05A2E2",
+      "width": 2,
+      "bank": "05",
+      "target": "05A336",
+      "use": "05A2DD",
+      "meaning": "Byte offset $02 in the program-bank table at $A2E0. Follow parent."
+    },
+    {
+      "at": "05A2E4",
+      "width": 2,
+      "bank": "05",
+      "target": "05A387",
+      "use": "05A2DD",
+      "meaning": "Byte offset $04 in the program-bank table at $A2E0. Eject."
+    },
+    {
+      "at": "05A38C",
+      "width": 2,
+      "bank": "05",
+      "target": "05A398",
+      "use": "05A389",
+      "meaning": "Byte offset $00 in the program-bank table at $A38C. Launch."
+    },
+    {
+      "at": "05A38E",
+      "width": 2,
+      "bank": "05",
+      "target": "05A3C3",
+      "use": "05A389",
+      "meaning": "Byte offset $02 in the program-bank table at $A38C. Flight."
+    },
+    {
+      "at": "05A390",
+      "width": 2,
+      "bank": "05",
+      "target": "05A3DE",
+      "use": "05A389",
+      "meaning": "Byte offset $04 in the program-bank table at $A38C. Landing animation."
+    },
+    {
+      "at": "05A392",
+      "width": 2,
+      "bank": "05",
+      "target": "05A3F2",
+      "use": "05A389",
+      "meaning": "Byte offset $06 in the program-bank table at $A38C. Prepare pilot."
+    },
+    {
+      "at": "05A394",
+      "width": 2,
+      "bank": "05",
+      "target": "05A426",
+      "use": "05A389",
+      "meaning": "Byte offset $08 in the program-bank table at $A38C. Delay."
+    },
+    {
+      "at": "05A396",
+      "width": 2,
+      "bank": "05",
+      "target": "05A43B",
+      "use": "05A389",
+      "meaning": "Byte offset $0A in the program-bank table at $A38C. Wait and switch subtype."
+    }
+  ],
+  "gaps": [
+    "Static review of the supplied X3 revision. The stage tuple matches the stage and subtype guard in Module.cs. There is no default actor $61 placement. Its child link depends on successful allocation. Scheduler order, losing that slot, scene state and actual gameplay reachability remain untested. Review ends at the switch to $61/2.",
+    "VileFortressControl.AdvanceFortress starts the oscillator after the 30 decrements and always enters Dialogue. Native takes a separate zero-test update and has a $1FB2 bit 4 bypass. From zero HP the two fill paths require 66 or 184 fill calls, including the final expiry without an increment. The managed punch recovery is fixed at 60. Native also allows 120 for $09DA = $74.",
+    "KangarooUsesHalfOpenRangeAndAsymmetricVelocity covers the same half-open window and unequal initial speeds. The managed approach clamps room X to 48 or 208 and clears vx when braking. Native consults terrain and has no local velocity reset in the brake transition. Terrain effects and exact positions require traces.",
+    "The 38 entries in VileMkIIControl.Damage(true,...) match the row at $06:E4A5 + word($06:E4DD) = $06:E8C7. The armor profile gives nominal contact 2. VileMkII.cs uses 4 for ordinary fortress contact before checking weapons. Native scans weapons first and suppresses this player check after an accepted hit. Final HP loss depends on shared damage processing.",
+    "VileMkIIShot.GetHitbox uses local centers +/-60, the native terrain probe distance. Native $06:F2EA instead centers the hit volume at +/-40. The managed shot sets default direction left and supplies its own direction-dependent box. Entity.Hitbox mirrors again for right facing, predicting a center at X - 60 in both directions on the normal live path. Verify world coordinates for both facings.",
+    "VileMkIIShot.OnThink gives weapons precedence and counts down unconditionally while active. Native checks player first and has a wall-dependent control lock that bypasses the timer while the low Y byte is below $90. No runtime evidence establishes which walls and player states reach that branch.",
+    "BreakArmor uses vehicle facing within one managed controller and AdvanceFortress lands at Y = 168. The native rider reacquires player direction on launch and checks a floor flag while the wreck updates separately. Exact ejection timing and the pilot encounter after the handoff were not replayed."
+  ]
+}

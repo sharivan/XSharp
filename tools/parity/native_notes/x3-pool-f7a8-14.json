@@ -1,0 +1,1702 @@
+{
+  "id": "x3-pool-f7a8-14",
+  "game": "X3",
+  "title": "Ray Splasher charged emitter and child ray allocation",
+  "summary": "The $80:F7A8 player weapon pool selects ID $14 through $80:F7D0 and $80:F858. There is no stage-placement family for this pool. Player selection $0A with charge 4 uses table entry $06:B39B, enters player action $70 and waits for a throw marker. The emitter rises 34.5 pixels over 24 updates, then has 22 opportunities to request child $1C during 180 hover updates. Only successful child allocations advance the direction index. The emitter, its rays and the smaller trail effects have distinct lifetimes.",
+  "sources": [
+    "docs/parity/x3-ray-splasher/README.md",
+    "docs/levels/native-spatial-triggers.md",
+    "XSharp/Engine/NativeRaySplasher.cs",
+    "XSharp/Engine/Entities/Weapons/X3RaySplasherWeapon.cs",
+    "XSharp/Engine/Entities/Weapons/X3WeaponArea.cs",
+    "XSharp.Tests/RaySplasherTests.cs",
+    "XSharp.Tests/RaySplasherInterruptionTests.cs"
+  ],
+  "blocks": [
+    {
+      "at": "80DBFF",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "Dispatch through $F7A8",
+      "notes": {
+        "80DBFF": "Use +$0A from the active slot in direct page. Eight-bit A and index registers select a word by doubling the local ID.",
+        "80DC03": "Index bank $80 words with the doubled byte. Index $14 selects the charged emitter, $1C selects a child ray."
+      }
+    },
+    {
+      "at": "80F858",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Veneer for local ID $14",
+      "notes": {
+        "80F858": "Long call preserving the slot direct page.",
+        "80F85C": "The target returns long. Resume the pool caller with RTS."
+      }
+    },
+    {
+      "at": "80D997",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "Player weapon scan gate",
+      "notes": {
+        "80D997": "Nonzero $1F25 selects restricted processing.",
+        "80D99C": "Call restricted scan."
+      }
+    },
+    {
+      "at": "80D9A1",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Normal scan choice",
+      "notes": {
+        "80D9A1": "A clear gate calls the ordinary updater."
+      }
+    },
+    {
+      "at": "80DB9F",
+      "count": 16,
+      "m": 8,
+      "x": 8,
+      "role": "Nine player-weapon slots",
+      "notes": {
+        "80DBA1": "Start at $10D8.",
+        "80DBA4": "Set D and force 8-bit widths.",
+        "80DBAB": "Run occupied slots through the position backup.",
+        "80DBB1": "Gate can change within the scan.",
+        "80DBB6": "Stride $40.",
+        "80DBB9": "Stop at $1318 exclusive."
+      }
+    },
+    {
+      "at": "80DBC1",
+      "count": 9,
+      "m": 8,
+      "x": 8,
+      "role": "Restricted weapon updates",
+      "notes": {
+        "80DBCD": "Only negative status dispatches. A positive slot can be resubmitted.",
+        "80DBCF": "Skip position backup."
+      }
+    },
+    {
+      "at": "80DBD4",
+      "count": 12,
+      "m": 8,
+      "x": 8,
+      "role": "Restricted scan continuation",
+      "notes": {
+        "80DBD6": "Require +$0E bit 7 for resubmission.",
+        "80DBDF": "Test the gate again.",
+        "80DBE4": "Same stride and bound."
+      }
+    },
+    {
+      "at": "80DBEF",
+      "count": 8,
+      "m": 8,
+      "x": 8,
+      "role": "Weapon dispatch preparation",
+      "notes": {
+        "80DBF3": "Save old integer X.",
+        "80DBF7": "Save old integer Y.",
+        "80DBF9": "Restricted entry joins here.",
+        "80DBFD": "Clear bit 7 of +$0E, preserving the low participation bit."
+      }
+    },
+    {
+      "at": "04A412",
+      "count": 20,
+      "m": 8,
+      "x": 8,
+      "role": "Player admission checks",
+      "notes": {
+        "04A414": "Compare current emitter count against the stored limit before refreshing it.",
+        "04A41C": "Player selection $0A halves to five. $06:B385 supplies limit 1.",
+        "04A424": "Reject a pending request.",
+        "04A432": "For this special weapon reject bit 2 of +$A5.",
+        "04A436": "Zero +$7D permits allocation."
+      }
+    },
+    {
+      "at": "04A43B",
+      "count": 7,
+      "m": 8,
+      "x": 8,
+      "role": "Pre-allocation special case",
+      "notes": {
+        "04A43F": "Ordinary charged request 4 continues to the allocator. Value $20 uses a different action."
+      }
+    },
+    {
+      "at": "04A44A",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Request player weapon record",
+      "notes": {
+        "04A44A": "The allocator returns with X 16-bit. It sets Z for a free slot."
+      }
+    },
+    {
+      "at": "04A44E",
+      "count": 39,
+      "m": 8,
+      "x": 16,
+      "role": "Select, reserve and publish the charged request",
+      "notes": {
+        "04A44E": "Failure skips selection and the energy debit.",
+        "04A450": "Return local ID in A, slot pointer in X.",
+        "04A453": "Reject zero.",
+        "04A456": "Store ID plus one, $15 for the charged orb.",
+        "04A459": "Shared request service restores 16-bit X.",
+        "04A472": "A nonzero +$3D bypasses the claim.",
+        "04A474": "Increment player count $0A0D.",
+        "04A476": "Claim the slot.",
+        "04A48F": "Store subtype zero for this special weapon.",
+        "04A498": "$06:B3DB + $15 = $06:B3F0 selects action 4.",
+        "04A4A1": "Pass the action to player +$B8."
+      }
+    },
+    {
+      "at": "04A4C5",
+      "count": 3,
+      "m": 8,
+      "x": 16,
+      "role": "End admission",
+      "notes": {
+        "04A4C5": "Restore 8-bit indexes and clear the charge request."
+      }
+    },
+    {
+      "at": "04A4CA",
+      "count": 21,
+      "m": 8,
+      "x": 16,
+      "role": "Preselection gate",
+      "notes": {
+        "04A4D2": "Nonzero weapon and charge above 1 enter the special checks.",
+        "04A4E8": "For selection $0A reject an outstanding emitter.",
+        "04A4EE": "Also require +$7D and +$AA both zero.",
+        "04A4F0": "Zero return aborts this request."
+      }
+    },
+    {
+      "at": "04A4F3",
+      "count": 49,
+      "m": 8,
+      "x": 16,
+      "role": "Resolve the special-weapon table index",
+      "notes": {
+        "04A4F7": "Keep slot address in Y.",
+        "04A50A": "Store provisional ID.",
+        "04A52B": "Bit 3 of +$AC bypasses normal charging. This review follows the ordinary debit path.",
+        "04A52F": "Pass +$59 as charge.",
+        "04A532": "Insufficient starting energy returns carry set and Z set.",
+        "04A53E": "Add the row offset to selection divided by two.",
+        "04A542": "$06:B38B + 5 + 11 reads $14. With offset zero it reads the ordinary $0B.",
+        "04A547": "Write the actual weapon ID.",
+        "04A552": "Return the reserved pointer to X."
+      }
+    },
+    {
+      "at": "04A55A",
+      "count": 46,
+      "m": 8,
+      "x": 16,
+      "role": "Two energy debits and charged row index",
+      "notes": {
+        "04A55A": "Preserve slot pointer and caller widths.",
+        "04A566": "Weapon selector $0A indexes words directly.",
+        "04A56B": "$06:B35C supplies 256 units.",
+        "04A57C": "Halve base cost when both $1FD1 bits 0 and 2 are set.",
+        "04A585": "Reject zero masked energy.",
+        "04A58D": "Clamp negative remainder to zero.",
+        "04A596": "Initialize row offset zero.",
+        "04A5A2": "Only charge value 4 pays the additional cost.",
+        "04A5A4": "$06:B372 supplies 384 extra units.",
+        "04A5B2": "Halve extra cost when bit 0 is set.",
+        "04A5C4": "Preserve the high marker bits by setting both again.",
+        "04A5CD": "Select the second eleven-byte ID row.",
+        "04A5D0": "Restore caller widths."
+      }
+    },
+    {
+      "at": "04A5D1",
+      "count": 3,
+      "m": 8,
+      "x": 16,
+      "role": "Energy success",
+      "notes": {
+        "04A5D1": "Restore the weapon pointer and clear carry."
+      }
+    },
+    {
+      "at": "04A5D4",
+      "count": 1,
+      "m": 16,
+      "x": 8,
+      "role": "Energy failure restore",
+      "notes": {
+        "04A5D4": "Restore saved status."
+      }
+    },
+    {
+      "at": "04A5D5",
+      "count": 3,
+      "m": 8,
+      "x": 16,
+      "role": "Energy failure",
+      "notes": {
+        "04A5D5": "Restore Y, force carry and Z set."
+      }
+    },
+    {
+      "at": "04A600",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Pending action test",
+      "notes": {
+        "04A600": "Return immediately when the request is zero."
+      }
+    },
+    {
+      "at": "04A605",
+      "count": 5,
+      "m": 8,
+      "x": 8,
+      "role": "Use the pending action",
+      "notes": {
+        "04A606": "Subtract two from the action. Action 4 selects offset 2.",
+        "04A609": "Consume it before dispatch."
+      }
+    },
+    {
+      "at": "04A7F5",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "Choose the throw state",
+      "notes": {
+        "04A7F7": "Pass $70 for the charged throw."
+      }
+    },
+    {
+      "at": "04B900",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Write player action",
+      "notes": {
+        "04B900": "Set player +$02 and clear +$03."
+      }
+    },
+    {
+      "at": "04A246",
+      "count": 5,
+      "m": 8,
+      "x": 8,
+      "role": "Throw substep dispatch",
+      "notes": {
+        "04A248": "Require player weapon selector $0A.",
+        "04A24E": "Use the raw throw substep."
+      }
+    },
+    {
+      "at": "04A26B",
+      "count": 9,
+      "m": 8,
+      "x": 8,
+      "role": "Choose cast by footing",
+      "notes": {
+        "04A270": "Advance the substep twice.",
+        "04A278": "Bit 2 of +$5E selects grounded selector $23.",
+        "04A27A": "Otherwise use $24."
+      }
+    },
+    {
+      "at": "04A27E",
+      "count": 8,
+      "m": 8,
+      "x": 8,
+      "role": "Activate cast",
+      "notes": {
+        "04A280": "Both selectors enter the same script service.",
+        "04A285": "Bit 5 is a separate substep condition. The orb watches bit 6."
+      }
+    },
+    {
+      "at": "04A28E",
+      "count": 7,
+      "m": 8,
+      "x": 8,
+      "role": "Wait for player script completion",
+      "notes": {
+        "04A290": "Bit 7 ends the throw script.",
+        "04A296": "Choose the grounded return path if appropriate."
+      }
+    },
+    {
+      "at": "04A29E",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Grounded throw return",
+      "notes": {
+        "04A29E": "Restore the grounded action."
+      }
+    },
+    {
+      "at": "01B7B6",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Emitter mode dispatch",
+      "notes": {
+        "01B7B6": "Read +$01 as a raw even offset.",
+        "01B7B8": "Six program-bank words. Three entries share a split handler."
+      }
+    },
+    {
+      "at": "01B7C7",
+      "count": 32,
+      "m": 8,
+      "x": 8,
+      "role": "Initialize the charged orb",
+      "notes": {
+        "01B7C9": "Enter mode 2.",
+        "01B7CB": "Increment shared $0A55.",
+        "01B7DF": "Preserve player flag bits 4..6 and add $06.",
+        "01B7E3": "Set initial hand position.",
+        "01B7EB": "Vertical deceleration 32. Horizontal acceleration is zero.",
+        "01B7ED": "Start direction cursor at zero.",
+        "01B7F6": "Initial vertical velocity +768 subpixels in upward-positive convention.",
+        "01B7FB": "$06:BAC6 is centered with half-extents 16 and 8.",
+        "01B800": "Install $E2DC at +$31.",
+        "01B80A": "Select animation 0."
+      }
+    },
+    {
+      "at": "01B80F",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Active emitter step",
+      "notes": {
+        "01B80F": "Index by +$02, initially zero in a cleared slot."
+      }
+    },
+    {
+      "at": "01B81A",
+      "count": 7,
+      "m": 8,
+      "x": 8,
+      "role": "Cancel an interrupted cast",
+      "notes": {
+        "01B81D": "Require player state $70 only while waiting.",
+        "01B823": "Schedule direct retirement without split effects."
+      }
+    },
+    {
+      "at": "01B828",
+      "count": 9,
+      "m": 8,
+      "x": 8,
+      "role": "Release on the player marker",
+      "notes": {
+        "01B82D": "Wait while player +$0F bit 6 is clear.",
+        "01B82F": "Advance the step by two.",
+        "01B833": "Resample player position on release.",
+        "01B839": "Keep low participation bit 1. Motion starts next update."
+      }
+    },
+    {
+      "at": "018C7C",
+      "count": 11,
+      "m": 8,
+      "x": 8,
+      "role": "Compute release position",
+      "notes": {
+        "018C81": "Sign the two-pixel X offset using emitter flags.",
+        "018C89": "Write integer X only.",
+        "018C8E": "Equipment bit 1 distinguishes X3 arms.",
+        "018C93": "Normal offset -36."
+      }
+    },
+    {
+      "at": "018C98",
+      "count": 6,
+      "m": 16,
+      "x": 8,
+      "role": "Finish release position",
+      "notes": {
+        "018C98": "Arm offset -44.",
+        "018C9F": "Write integer Y only."
+      }
+    },
+    {
+      "at": "018CA4",
+      "count": 7,
+      "m": 16,
+      "x": 8,
+      "role": "Mirror horizontal offset",
+      "notes": {
+        "018CA7": "16-bit BIT $10 reads V from +$11 bit 6.",
+        "018CAB": "Set bit means negate to -2."
+      }
+    },
+    {
+      "at": "018CB0",
+      "count": 1,
+      "m": 16,
+      "x": 8,
+      "role": "Return mirrored offset",
+      "notes": {
+        "018CB0": "Return with caller widths."
+      }
+    },
+    {
+      "at": "018CB1",
+      "count": 1,
+      "m": 16,
+      "x": 8,
+      "role": "Keep positive offset",
+      "notes": {
+        "018CB1": "Restore saved flags with A still +2."
+      }
+    },
+    {
+      "at": "018CB2",
+      "count": 1,
+      "m": 16,
+      "x": 8,
+      "role": "Return positive offset",
+      "notes": {
+        "018CB2": "Return with caller widths."
+      }
+    },
+    {
+      "at": "01B83C",
+      "count": 11,
+      "m": 8,
+      "x": 8,
+      "role": "Integrate ascent",
+      "notes": {
+        "01B840": "Subtract acceleration before integrating velocity.",
+        "01B848": "Only exact zero enters hover.",
+        "01B84E": "Reset hover timer at the apex.",
+        "01B852": "Select animation 1."
+      }
+    },
+    {
+      "at": "02D7C2",
+      "count": 23,
+      "m": 8,
+      "x": 8,
+      "role": "Signed acceleration before motion",
+      "notes": {
+        "02D7CB": "Sign-extend vertical acceleration byte.",
+        "02D7D9": "Store old vertical velocity minus acceleration.",
+        "02D7E1": "Repeat for horizontal acceleration.",
+        "02D7F1": "Join the integration path with P already saved."
+      }
+    },
+    {
+      "at": "02D78F",
+      "count": 25,
+      "m": 16,
+      "x": 8,
+      "role": "Integrate the fractional and integer components",
+      "notes": {
+        "02D795": "Add signed horizontal velocity to X fraction and low integer byte.",
+        "02D7A2": "Propagate the carry into high X.",
+        "02D7A9": "Subtract upward velocity from screen Y.",
+        "02D7BE": "Propagate the borrow into high Y.",
+        "02D7C0": "Restore status saved in the acceleration helper."
+      }
+    },
+    {
+      "at": "02D7C1",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Motion return",
+      "notes": {
+        "02D7C1": "Return with original 8-bit widths."
+      }
+    },
+    {
+      "at": "01B858",
+      "count": 5,
+      "m": 8,
+      "x": 8,
+      "role": "Hover lifetime",
+      "notes": {
+        "01B858": "Preincrement hover count.",
+        "01B85E": "Only counts below 180 can fire.",
+        "01B860": "At 180 jump directly to split."
+      }
+    },
+    {
+      "at": "01B862",
+      "count": 10,
+      "m": 8,
+      "x": 8,
+      "role": "Fire cadence and participation check",
+      "notes": {
+        "01B864": "Attempt a ray on multiples of eight from 8 to 176.",
+        "01B869": "Advance the hover script even on allocation failure.",
+        "01B86F": "Rise and hover both check the previous submission result here.",
+        "01B875": "Zero schedules retirement without splitting."
+      }
+    },
+    {
+      "at": "01B878",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Submit the orb",
+      "notes": {
+        "01B878": "The shared service can clear +$0E outside the camera margin."
+      }
+    },
+    {
+      "at": "01B87C",
+      "count": 5,
+      "m": 8,
+      "x": 8,
+      "role": "Split on expiry or impact",
+      "notes": {
+        "01B880": "Schedule mode $0A before requesting effects.",
+        "01B882": "Request fragments, then return without freeing the slot."
+      }
+    },
+    {
+      "at": "01B886",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Release emitter counts",
+      "notes": {
+        "01B886": "Decrement player +$35.",
+        "01B889": "Balance the shared count increment from initialization.",
+        "01B88C": "Release slot words."
+      }
+    },
+    {
+      "at": "02D933",
+      "count": 7,
+      "m": 8,
+      "x": 8,
+      "role": "Weapon slot release",
+      "notes": {
+        "02D935": "Clear words at +$00, +$02, +$0E and +$2C. Position and fraction bytes remain untouched."
+      }
+    },
+    {
+      "at": "01B890",
+      "count": 33,
+      "m": 8,
+      "x": 8,
+      "role": "Six fragment allocation attempts",
+      "notes": {
+        "01B897": "Pass the emitter submission index in scratch byte zero.",
+        "01B89F": "Load subtype 8 once for the four centered calls. A successful call returns the subtype.",
+        "01B8B3": "Clear flag bits 6 and 7.",
+        "01B8BD": "First cap at X minus eight.",
+        "01B8C3": "Request subtype 7.",
+        "01B8C9": "Flip both high orientation bits for the other cap.",
+        "01B8D4": "Advance by 16 to the other side, leaving X eight pixels right of the initial center.",
+        "01B8DA": "Request the second cap."
+      }
+    },
+    {
+      "at": "01B8DF",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Return after the split",
+      "notes": {
+        "01B8DF": "Slot remains claimed until the release update."
+      }
+    },
+    {
+      "at": "02D9A8",
+      "count": 10,
+      "m": 8,
+      "x": 16,
+      "role": "Fragment allocation service",
+      "notes": {
+        "02D9AD": "Save requested subtype in scratch.",
+        "02D9B2": "Use effect ID $37.",
+        "02D9B5": "Allocate a $20-byte effect record from the separate forty-slot pool at $1818.",
+        "02D9B9": "Failure exits with carry set. The emitter ignores it.",
+        "02D9BB": "Increment $0A82 on success."
+      }
+    },
+    {
+      "at": "02D9D3",
+      "count": 26,
+      "m": 8,
+      "x": 16,
+      "role": "Initialize the fragment",
+      "notes": {
+        "02D9D5": "Claim the slot.",
+        "02D9F1": "Save subtype.",
+        "02D9F9": "XOR the orientation mask with parent flags.",
+        "02DA05": "Copy adjusted integer X.",
+        "02DA0F": "Return subtype in A.",
+        "02DA12": "Return the slot address in scratch."
+      }
+    },
+    {
+      "at": "02DA16",
+      "count": 2,
+      "m": 8,
+      "x": 16,
+      "role": "Successful fragment allocation",
+      "notes": {
+        "02DA16": "Return carry clear."
+      }
+    },
+    {
+      "at": "02DA18",
+      "count": 1,
+      "m": 8,
+      "x": 16,
+      "role": "Failed fragment allocation",
+      "notes": {
+        "02DA18": "Restore the status saved on entry."
+      }
+    },
+    {
+      "at": "02DA19",
+      "count": 2,
+      "m": 8,
+      "x": 16,
+      "role": "Failure return",
+      "notes": {
+        "02DA19": "Return carry set."
+      }
+    },
+    {
+      "at": "01B8E0",
+      "count": 23,
+      "m": 8,
+      "x": 8,
+      "role": "Request one $1C child ray",
+      "notes": {
+        "01B8E5": "Use the player-weapon allocator again.",
+        "01B8E9": "No slot means no direction advance or queuing.",
+        "01B8ED": "Set child ID $1C.",
+        "01B8F3": "Initialize child mode zero.",
+        "01B8F8": "Copy flags.",
+        "01B8FD": "Increment the cursor before passing it to the child.",
+        "01B900": "Keep the low nibble.",
+        "01B904": "Set bit 7 to signal the charged pattern.",
+        "01B90B": "Copy integer X.",
+        "01B910": "Copy integer Y. No parent pointer is installed."
+      }
+    },
+    {
+      "at": "01B914",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Return after ray request",
+      "notes": {
+        "01B914": "Restore the caller's 8-bit register widths via the preceding PLP."
+      }
+    },
+    {
+      "at": "02D8C4",
+      "count": 13,
+      "m": 8,
+      "x": 16,
+      "role": "First-free player-weapon record",
+      "notes": {
+        "02D8C6": "Search from $10D8.",
+        "02D8CC": "A zero word at the slot base indicates success.",
+        "02D8D0": "Add $40.",
+        "02D8D4": "End at $1318 exclusive.",
+        "02D8DB": "Return A = 1 and Z clear on exhaustion."
+      }
+    },
+    {
+      "at": "02D8C1",
+      "count": 2,
+      "m": 16,
+      "x": 16,
+      "role": "Player-weapon allocation success",
+      "notes": {
+        "02D8C1": "Set Z and switch A to eight bits. X remains a 16-bit slot address."
+      }
+    },
+    {
+      "at": "80F880",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Ray child veneer",
+      "notes": {
+        "80F880": "Same weapon pool, local ID $1C."
+      }
+    },
+    {
+      "at": "01A243",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Ray mode dispatch",
+      "notes": {
+        "01A243": "The charged and ordinary emitters use the same child controller."
+      }
+    },
+    {
+      "at": "01A254",
+      "count": 18,
+      "m": 8,
+      "x": 8,
+      "role": "Select the direction source",
+      "notes": {
+        "01A254": "Advance initial mode to 2.",
+        "01A266": "Bit 7 of the subtype selects the charged direction table.",
+        "01A269": "Only the ordinary pattern uses $06:B9C8.",
+        "01A271": "Ordinary left-facing direction is rotated by 16 sectors."
+      }
+    },
+    {
+      "at": "01A277",
+      "count": 39,
+      "m": 8,
+      "x": 8,
+      "role": "Initialize the charged direction and trail ring",
+      "notes": {
+        "01A277": "Strip the charged marker.",
+        "01A27A": "Load an absolute direction from $06:B9D0. The first success uses index 1 and direction $14.",
+        "01A27D": "Both paths multiply the direction by four.",
+        "01A282": "Read X from the first signed component.",
+        "01A289": "Three shifts multiply it by eight.",
+        "01A292": "Store the second component times eight in upward-positive convention.",
+        "01A297": "Collision descriptor $06:B9C4 has half-extents 8 and 8.",
+        "01A2AA": "Reserve a trail ring.",
+        "01A2AD": "Remember the reservation mask.",
+        "01A2BF": "Store $B800 + 128 times the ring index.",
+        "01A2C1": "Initialize the ring and restore 8-bit A and indexes."
+      }
+    },
+    {
+      "at": "01A2C4",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Create trail effects and submit",
+      "notes": {
+        "01A2C4": "Attempt two effects independently of the weapon slot.",
+        "01A2C7": "Submit the ray."
+      }
+    },
+    {
+      "at": "01A2CB",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "Ray travel",
+      "notes": {
+        "01A2CD": "If participation is clear skip movement and enter retirement.",
+        "01A2CF": "Integrate signed velocity. There is no local terrain test."
+      }
+    },
+    {
+      "at": "01A2D5",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "Travel tail",
+      "notes": {
+        "01A2D7": "Missing participation schedules mode $0A.",
+        "01A2D9": "Both paths append an integer sample.",
+        "01A2DC": "Submit after writing."
+      }
+    },
+    {
+      "at": "01A2E0",
+      "count": 8,
+      "m": 8,
+      "x": 8,
+      "role": "Start ray impact",
+      "notes": {
+        "01A2E4": "Nonzero step skips initialization.",
+        "01A2EA": "Select script 6 once.",
+        "01A2EE": "Immediately append an invalid sample."
+      }
+    },
+    {
+      "at": "01A2F5",
+      "count": 8,
+      "m": 8,
+      "x": 8,
+      "role": "Ray impact follow-up",
+      "notes": {
+        "01A2FB": "Wait for animation bit 7.",
+        "01A2FF": "Enter retirement and clear step.",
+        "01A303": "Invalidate another sample."
+      }
+    },
+    {
+      "at": "01A30A",
+      "count": 5,
+      "m": 8,
+      "x": 8,
+      "role": "Retirement step dispatch",
+      "notes": {
+        "01A30C": "Zero initializes the delay.",
+        "01A312": "Step 2 releases the slot."
+      }
+    },
+    {
+      "at": "01A314",
+      "count": 5,
+      "m": 8,
+      "x": 8,
+      "role": "Initialize trail drain",
+      "notes": {
+        "01A316": "Increment the local hit marker.",
+        "01A31A": "Delay eight."
+      }
+    },
+    {
+      "at": "01A31D",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "Drain ring",
+      "notes": {
+        "01A31F": "On the eighth decrement release the reservation.",
+        "01A321": "Write invalid coordinates on the preceding seven decrements."
+      }
+    },
+    {
+      "at": "01A325",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "Release trail ring",
+      "notes": {
+        "01A325": "Set the final step.",
+        "01A329": "TRB clears this ray's saved bit from $1F64."
+      }
+    },
+    {
+      "at": "01A32D",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Release ray slot",
+      "notes": {
+        "01A32D": "Clear the record one update after releasing the reservation."
+      }
+    },
+    {
+      "at": "01A331",
+      "count": 9,
+      "m": 8,
+      "x": 8,
+      "role": "Find a ring index",
+      "notes": {
+        "01A338": "Read the mask of reserved rings.",
+        "01A33C": "Carry clear indicates the first available bit.",
+        "01A33E": "Shift a one-byte mask while incrementing Y."
+      }
+    },
+    {
+      "at": "01A344",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Claim ring",
+      "notes": {
+        "01A347": "Set the bit and leave the mask in A."
+      }
+    },
+    {
+      "at": "01A34B",
+      "count": 18,
+      "m": 8,
+      "x": 8,
+      "role": "Append trail coordinates",
+      "notes": {
+        "01A350": "Use bank $7F for the indirect writes.",
+        "01A355": "Store integer X.",
+        "01A35B": "Store integer Y.",
+        "01A35D": "Restore bank $06.",
+        "01A366": "Wrap the four-byte stride at 128 bytes."
+      }
+    },
+    {
+      "at": "01A369",
+      "count": 17,
+      "m": 8,
+      "x": 8,
+      "role": "Append an invalid sample",
+      "notes": {
+        "01A371": "Use $FFFF in each coordinate word.",
+        "01A383": "Advance with the same byte mask."
+      }
+    },
+    {
+      "at": "01A386",
+      "count": 22,
+      "m": 8,
+      "x": 8,
+      "role": "Attach two trail effects",
+      "notes": {
+        "01A388": "Attempt subtypes 1 then 0.",
+        "01A38F": "Stop on the first failed allocation. Earlier success is retained.",
+        "01A393": "Assign local effect ID $0F.",
+        "01A398": "Status $88 includes the restricted-update bit.",
+        "01A3A7": "Save the ray slot address at effect +$0C.",
+        "01A3AC": "Copy the shared ring base to effect +$1A."
+      }
+    },
+    {
+      "at": "01A3B7",
+      "count": 12,
+      "m": 16,
+      "x": 8,
+      "role": "Initialize ring storage",
+      "notes": {
+        "01A3B9": "Stack the two banks $06 and $7F.",
+        "01A3C3": "Fill 64 words starting from byte offset $7E with $7F00.",
+        "01A3CA": "Return with 8-bit registers."
+      }
+    },
+    {
+      "at": "04CF38",
+      "count": 15,
+      "m": 8,
+      "x": 16,
+      "role": "Surviving target in the ordinary damage path",
+      "notes": {
+        "04CF3D": "Subtract damage from masked target HP.",
+        "04CF40": "Negative or zero is lethal.",
+        "04CF4E": "Set attacking weapon mode 8.",
+        "04CF51": "Clear secondary state bytes.",
+        "04CF57": "Increment weapon +$30."
+      }
+    },
+    {
+      "at": "04CF5C",
+      "count": 6,
+      "m": 8,
+      "x": 16,
+      "role": "Lethal branch",
+      "notes": {
+        "04CF60": "Set weapon mode 6. Both 6 and 8 select the same emitter split or ray impact."
+      }
+    },
+    {
+      "at": "02D656",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Rejected camera submission",
+      "notes": {
+        "02D658": "The camera service clears +$0E outside its integer window. The slot itself remains allocated."
+      }
+    },
+    {
+      "at": "02D65B",
+      "count": 8,
+      "m": 8,
+      "x": 8,
+      "role": "Accepted camera submission",
+      "notes": {
+        "02D65F": "Write $81. The next ordinary dispatch preserves bit zero when it clears bit seven.",
+        "02D669": "Continue to the appropriate submission handler."
+      }
+    }
+  ],
+  "fields": [
+    {
+      "base": "Player direct page $09D8",
+      "offset": "+$02",
+      "size": 1,
+      "meaning": "Current action $70 is required until release.",
+      "refs": [
+        "04B900",
+        "01B81A"
+      ]
+    },
+    {
+      "base": "Player direct page $09D8",
+      "offset": "+$0F",
+      "size": 1,
+      "meaning": "Script bit 6 releases the orb. Bit 7 controls cast completion separately.",
+      "refs": [
+        "01B828",
+        "01B82B",
+        "04A28E"
+      ]
+    },
+    {
+      "base": "Player direct page $09D8",
+      "offset": "+$33",
+      "size": 1,
+      "meaning": "Special-weapon selection $0A, halved to five for the player ID table.",
+      "refs": [
+        "04A418",
+        "04A53A",
+        "04A246"
+      ]
+    },
+    {
+      "base": "Player direct page $09D8",
+      "offset": "+$35",
+      "size": 1,
+      "meaning": "Emitter occupancy count at $0A0D, compared against +$67. Child rays do not claim this count.",
+      "refs": [
+        "04A412",
+        "04A474",
+        "01B886"
+      ]
+    },
+    {
+      "base": "Player direct page $09D8",
+      "offset": "+$59",
+      "size": 1,
+      "meaning": "Charge class. Value 4 enables the second energy debit and alternate ID row.",
+      "refs": [
+        "04A52D",
+        "04A59F",
+        "04A4C7"
+      ]
+    },
+    {
+      "base": "Player direct page $09D8",
+      "offset": "+$B8",
+      "size": 1,
+      "meaning": "Pending action. The ID-plus-one mapping returns 4 and the dispatcher subtracts two.",
+      "refs": [
+        "04A4A1",
+        "04A600",
+        "04A609"
+      ]
+    },
+    {
+      "base": "Charged emitter direct page",
+      "offset": "+$01",
+      "size": 1,
+      "meaning": "Even mode byte. Three impact modes converge at $01:B87C. Mode $0A releases on a subsequent dispatch.",
+      "refs": [
+        "01B7B6",
+        "01B7C9",
+        "01B880",
+        "01B886"
+      ]
+    },
+    {
+      "base": "Charged emitter direct page",
+      "offset": "+$02",
+      "size": 1,
+      "meaning": "Step 0 waits for release, 2 rises, 4 hovers.",
+      "refs": [
+        "01B80F",
+        "01B82F",
+        "01B84A"
+      ]
+    },
+    {
+      "base": "Charged emitter direct page",
+      "offset": "+$07",
+      "size": 3,
+      "meaning": "Screen Y with fractional byte at +$07 and integer word at +$08. Placement writes the integer only.",
+      "refs": [
+        "018C9F",
+        "02D7A7",
+        "02D7BE"
+      ]
+    },
+    {
+      "base": "Charged emitter direct page",
+      "offset": "+$0A",
+      "size": 1,
+      "meaning": "Pool-local ID $14. This slot is independent of any type 3 actor with the same numeric ID.",
+      "refs": [
+        "04A547",
+        "80DBFF"
+      ]
+    },
+    {
+      "base": "Charged emitter direct page",
+      "offset": "+$0E",
+      "size": 1,
+      "meaning": "Release sets 1. Submission can set $81 or clear the byte. Dispatch clears just bit 7 before the controller tests the remainder.",
+      "refs": [
+        "01B839",
+        "80DBFD",
+        "01B86F",
+        "01B878"
+      ]
+    },
+    {
+      "base": "Charged emitter direct page",
+      "offset": "+$11",
+      "size": 1,
+      "meaning": "Copy player bits 4 through 6 and add $06. Bit 6 controls the release offset. Mask $C0 is cleared for the caps.",
+      "refs": [
+        "01B7E1",
+        "018CA7",
+        "01B8B3"
+      ]
+    },
+    {
+      "base": "Charged emitter direct page",
+      "offset": "+$1C",
+      "size": 2,
+      "meaning": "Signed upward velocity in units of 1/256 pixel per update. Initially $0300, reduced by $20 each rise call.",
+      "refs": [
+        "01B7F6",
+        "02D7D9",
+        "01B844",
+        "01B846"
+      ]
+    },
+    {
+      "base": "Charged emitter direct page",
+      "offset": "+$1E",
+      "size": 2,
+      "meaning": "Signed byte accelerations. Vertical $20 followed by horizontal zero.",
+      "refs": [
+        "01B7EB",
+        "01B7E7",
+        "02D7C6",
+        "02D7DC"
+      ]
+    },
+    {
+      "base": "Charged emitter direct page",
+      "offset": "+$20",
+      "size": 2,
+      "meaning": "Descriptor word $BAC6 in bank $06, centered 32 by 16 collision area.",
+      "refs": [
+        "01B7FB"
+      ]
+    },
+    {
+      "base": "Charged emitter direct page",
+      "offset": "+$37",
+      "size": 1,
+      "meaning": "Hover update counter. Starts at zero, splits on 180 before attempting a ray.",
+      "refs": [
+        "01B84E",
+        "01B858",
+        "01B85C"
+      ]
+    },
+    {
+      "base": "Charged emitter direct page",
+      "offset": "+$3D",
+      "size": 1,
+      "meaning": "Low-nibble cursor. Incremented and wrapped only on successful allocation.",
+      "refs": [
+        "01B7ED",
+        "01B8FB",
+        "01B900"
+      ]
+    },
+    {
+      "base": "Child ray direct page",
+      "offset": "+$0B",
+      "size": 1,
+      "meaning": "Charged bit $80 plus the incremented pattern index. Charged headings are absolute.",
+      "refs": [
+        "01B904",
+        "01A264",
+        "01A277",
+        "01A27A"
+      ]
+    },
+    {
+      "base": "Child ray direct page",
+      "offset": "+$1A",
+      "size": 4,
+      "meaning": "Two signed velocity words in X then upward Y order from the four-byte vector table, scaled by eight.",
+      "refs": [
+        "01A289",
+        "01A292"
+      ]
+    },
+    {
+      "base": "Child ray direct page",
+      "offset": "+$37",
+      "size": 1,
+      "meaning": "Retirement delay eight. Ring release and weapon slot release are separate dispatches.",
+      "refs": [
+        "01A31A",
+        "01A31D"
+      ]
+    },
+    {
+      "base": "Child ray direct page",
+      "offset": "+$38",
+      "size": 1,
+      "meaning": "One-bit mask for reservation byte $1F64.",
+      "refs": [
+        "01A2AD",
+        "01A327",
+        "01A329"
+      ]
+    },
+    {
+      "base": "Child ray direct page",
+      "offset": "+$39",
+      "size": 2,
+      "meaning": "Bank $7F ring base word, $B800 + 128 times the first free bit index.",
+      "refs": [
+        "01A2BF",
+        "01A3C3",
+        "01A3AA"
+      ]
+    },
+    {
+      "base": "Child ray direct page",
+      "offset": "+$3D",
+      "size": 1,
+      "meaning": "Byte offset in the 32-entry ring. Each coordinate pair advances it by four modulo $80.",
+      "refs": [
+        "01A2AF",
+        "01A351",
+        "01A366",
+        "01A383"
+      ]
+    },
+    {
+      "base": "Trail effect direct page",
+      "offset": "+$0C",
+      "size": 2,
+      "meaning": "Parent ray direct-page address.",
+      "refs": [
+        "01A3A6",
+        "01A3A7"
+      ]
+    },
+    {
+      "base": "Trail effect direct page",
+      "offset": "+$1A",
+      "size": 2,
+      "meaning": "Copy of the bank $7F ring base.",
+      "refs": [
+        "01A3AA",
+        "01A3AC"
+      ]
+    },
+    {
+      "base": "Shared low RAM",
+      "offset": "+$A55",
+      "size": 1,
+      "meaning": "Secondary shared count incremented on initialization and decremented at retirement.",
+      "refs": [
+        "01B7CB",
+        "01B889"
+      ]
+    }
+  ],
+  "pointers": [
+    {
+      "at": "80F7D0",
+      "width": 2,
+      "bank": "80",
+      "target": "80F858",
+      "use": "80DC03",
+      "meaning": "Local ID $14 times two selects this veneer. The dispatch reads a 16-bit address in bank $80."
+    },
+    {
+      "at": "80F859",
+      "width": 3,
+      "bank": "01",
+      "target": "01B7B6",
+      "use": "80F858",
+      "meaning": "24-bit entry of the slot controller."
+    },
+    {
+      "at": "80D99D",
+      "width": 2,
+      "bank": "80",
+      "target": "80DBC1",
+      "use": "80D99C",
+      "meaning": "Restricted player-weapon scan."
+    },
+    {
+      "at": "80D9A2",
+      "width": 2,
+      "bank": "80",
+      "target": "80DB9F",
+      "use": "80D9A1",
+      "meaning": "Ordinary player-weapon scan."
+    },
+    {
+      "at": "04A44B",
+      "width": 3,
+      "bank": "02",
+      "target": "02D8C4",
+      "use": "04A44A",
+      "meaning": "Emitter allocation."
+    },
+    {
+      "at": "04A451",
+      "width": 2,
+      "bank": "04",
+      "target": "04A4CA",
+      "use": "04A450",
+      "meaning": "Resolve selected weapon and debit ammunition."
+    },
+    {
+      "at": "04A530",
+      "width": 2,
+      "bank": "04",
+      "target": "04A55A",
+      "use": "04A52F",
+      "meaning": "Energy-dependent offset selection."
+    },
+    {
+      "at": "04A610",
+      "width": 2,
+      "bank": "04",
+      "target": "04A7F5",
+      "use": "04A60B",
+      "meaning": "Action 4 selects the charged throw."
+    },
+    {
+      "at": "04A7FA",
+      "width": 2,
+      "bank": "04",
+      "target": "04B900",
+      "use": "04A7F9",
+      "meaning": "Set player state."
+    },
+    {
+      "at": "04A251",
+      "width": 2,
+      "bank": "04",
+      "target": "04A26B",
+      "use": "04A24E",
+      "meaning": "Byte offset $00 in the program-bank table at $A251. Initialize throw."
+    },
+    {
+      "at": "04A253",
+      "width": 2,
+      "bank": "04",
+      "target": "04A28E",
+      "use": "04A24E",
+      "meaning": "Byte offset $02 in the program-bank table at $A251. Throw completion check."
+    },
+    {
+      "at": "01B7BB",
+      "width": 2,
+      "bank": "01",
+      "target": "01B7C7",
+      "use": "01B7B8",
+      "meaning": "Byte offset $00 in the program-bank table at $B7BB. Initialize."
+    },
+    {
+      "at": "01B7BD",
+      "width": 2,
+      "bank": "01",
+      "target": "01B80F",
+      "use": "01B7B8",
+      "meaning": "Byte offset $02 in the program-bank table at $B7BB. Update."
+    },
+    {
+      "at": "01B7BF",
+      "width": 2,
+      "bank": "01",
+      "target": "01B87C",
+      "use": "01B7B8",
+      "meaning": "Byte offset $04 in the program-bank table at $B7BB. Split."
+    },
+    {
+      "at": "01B7C1",
+      "width": 2,
+      "bank": "01",
+      "target": "01B87C",
+      "use": "01B7B8",
+      "meaning": "Byte offset $06 in the program-bank table at $B7BB. Split on lethal hit."
+    },
+    {
+      "at": "01B7C3",
+      "width": 2,
+      "bank": "01",
+      "target": "01B87C",
+      "use": "01B7B8",
+      "meaning": "Byte offset $08 in the program-bank table at $B7BB. Split on surviving hit."
+    },
+    {
+      "at": "01B7C5",
+      "width": 2,
+      "bank": "01",
+      "target": "01B886",
+      "use": "01B7B8",
+      "meaning": "Byte offset $0A in the program-bank table at $B7BB. Release slot."
+    },
+    {
+      "at": "01B814",
+      "width": 2,
+      "bank": "01",
+      "target": "01B81A",
+      "use": "01B811",
+      "meaning": "Byte offset $00 in the program-bank table at $B814. Wait for release."
+    },
+    {
+      "at": "01B816",
+      "width": 2,
+      "bank": "01",
+      "target": "01B83C",
+      "use": "01B811",
+      "meaning": "Byte offset $02 in the program-bank table at $B814. Rise."
+    },
+    {
+      "at": "01B818",
+      "width": 2,
+      "bank": "01",
+      "target": "01B858",
+      "use": "01B811",
+      "meaning": "Byte offset $04 in the program-bank table at $B814. Hover."
+    },
+    {
+      "at": "80F7E0",
+      "width": 2,
+      "bank": "80",
+      "target": "80F880",
+      "use": "80DC03",
+      "meaning": "ID $1C at byte offset $38."
+    },
+    {
+      "at": "80F881",
+      "width": 3,
+      "bank": "01",
+      "target": "01A243",
+      "use": "80F880",
+      "meaning": "Ray child controller."
+    },
+    {
+      "at": "01A248",
+      "width": 2,
+      "bank": "01",
+      "target": "01A254",
+      "use": "01A245",
+      "meaning": "Byte offset $00 in the program-bank table at $A248. Initialize ray."
+    },
+    {
+      "at": "01A24A",
+      "width": 2,
+      "bank": "01",
+      "target": "01A2CB",
+      "use": "01A245",
+      "meaning": "Byte offset $02 in the program-bank table at $A248. Travel."
+    },
+    {
+      "at": "01A24C",
+      "width": 2,
+      "bank": "01",
+      "target": "01A2E0",
+      "use": "01A245",
+      "meaning": "Byte offset $04 in the program-bank table at $A248. Impact."
+    },
+    {
+      "at": "01A24E",
+      "width": 2,
+      "bank": "01",
+      "target": "01A2E0",
+      "use": "01A245",
+      "meaning": "Byte offset $06 in the program-bank table at $A248. Impact."
+    },
+    {
+      "at": "01A250",
+      "width": 2,
+      "bank": "01",
+      "target": "01A2E0",
+      "use": "01A245",
+      "meaning": "Byte offset $08 in the program-bank table at $A248. Impact."
+    },
+    {
+      "at": "01A252",
+      "width": 2,
+      "bank": "01",
+      "target": "01A30A",
+      "use": "01A245",
+      "meaning": "Byte offset $0A in the program-bank table at $A248. Drain trail and release."
+    },
+    {
+      "at": "01B7E4",
+      "width": 3,
+      "bank": "01",
+      "target": "018C7C",
+      "use": "01B7E3",
+      "meaning": "Initial placement."
+    },
+    {
+      "at": "01B834",
+      "width": 3,
+      "bank": "01",
+      "target": "018C7C",
+      "use": "01B833",
+      "meaning": "Release placement."
+    },
+    {
+      "at": "018C82",
+      "width": 3,
+      "bank": "01",
+      "target": "018CA4",
+      "use": "018C81",
+      "meaning": "Sign the X offset."
+    },
+    {
+      "at": "01B841",
+      "width": 3,
+      "bank": "02",
+      "target": "02D7C2",
+      "use": "01B840",
+      "meaning": "Accelerated rise."
+    },
+    {
+      "at": "01B8E6",
+      "width": 3,
+      "bank": "02",
+      "target": "02D8C4",
+      "use": "01B8E5",
+      "meaning": "Ray allocation."
+    },
+    {
+      "at": "01B88D",
+      "width": 3,
+      "bank": "02",
+      "target": "02D933",
+      "use": "01B88C",
+      "meaning": "Emitter release."
+    },
+    {
+      "at": "01A32E",
+      "width": 3,
+      "bank": "02",
+      "target": "02D933",
+      "use": "01A32D",
+      "meaning": "Ray release."
+    },
+    {
+      "at": "01B867",
+      "width": 2,
+      "bank": "01",
+      "target": "01B8E0",
+      "use": "01B866",
+      "meaning": "Attempt a child."
+    },
+    {
+      "at": "01B883",
+      "width": 2,
+      "bank": "01",
+      "target": "01B890",
+      "use": "01B882",
+      "meaning": "Call fragment builder."
+    },
+    {
+      "at": "01A2AB",
+      "width": 2,
+      "bank": "01",
+      "target": "01A331",
+      "use": "01A2AA",
+      "meaning": "Get trail reservation."
+    },
+    {
+      "at": "01A2C2",
+      "width": 2,
+      "bank": "01",
+      "target": "01A3B7",
+      "use": "01A2C1",
+      "meaning": "Fill ring."
+    },
+    {
+      "at": "01A2C5",
+      "width": 2,
+      "bank": "01",
+      "target": "01A386",
+      "use": "01A2C4",
+      "meaning": "Create trail effects."
+    },
+    {
+      "at": "01A2DA",
+      "width": 2,
+      "bank": "01",
+      "target": "01A34B",
+      "use": "01A2D9",
+      "meaning": "Append sample."
+    },
+    {
+      "at": "01A322",
+      "width": 2,
+      "bank": "01",
+      "target": "01A369",
+      "use": "01A321",
+      "meaning": "Drain ring."
+    },
+    {
+      "at": "01B8A2",
+      "width": 3,
+      "bank": "02",
+      "target": "02D9A8",
+      "use": "01B8A1",
+      "meaning": "Request one fragment in the separate effect pool."
+    },
+    {
+      "at": "01B8A6",
+      "width": 3,
+      "bank": "02",
+      "target": "02D9A8",
+      "use": "01B8A5",
+      "meaning": "Request one fragment in the separate effect pool."
+    },
+    {
+      "at": "01B8AA",
+      "width": 3,
+      "bank": "02",
+      "target": "02D9A8",
+      "use": "01B8A9",
+      "meaning": "Request one fragment in the separate effect pool."
+    },
+    {
+      "at": "01B8AE",
+      "width": 3,
+      "bank": "02",
+      "target": "02D9A8",
+      "use": "01B8AD",
+      "meaning": "Request one fragment in the separate effect pool."
+    },
+    {
+      "at": "01B8C4",
+      "width": 3,
+      "bank": "02",
+      "target": "02D9A8",
+      "use": "01B8C3",
+      "meaning": "Request one fragment in the separate effect pool."
+    },
+    {
+      "at": "01B8DB",
+      "width": 3,
+      "bank": "02",
+      "target": "02D9A8",
+      "use": "01B8DA",
+      "meaning": "Request one fragment in the separate effect pool."
+    }
+  ],
+  "gaps": [
+    "Static control flow and arithmetic on the supplied X3 revision. No emulator, gameplay tests or asset extraction. The existing RaySplasherUsesPlayerScriptMarkers expectations place the release marker at update 36 on ground or 25 in air. This review verifies the bit test and positioning independently of those timing fixtures.",
+    "NativeRaySplasher checks for one active emitter and optionally reserves a player weapon slot for each ray. FireRay commits the charged cursor only on successful allocation. An uninterrupted run with sufficient capacity visits indexes 1..15,0,1..6. Capacity, child ordering, collision outcomes and actual timing of the last visible update were not measured.",
+    "X3RaySplasherWeapon.Orb checks the current position with X3WeaponArea after motion. Native checks the prior low submission flag before calling $02:D636 to compute the next one. An out-of-range submission clears +$0E. On a later active call the emitter can update motion or attempt a ray before noticing zero. That branch schedules mode $0A, which releases on another slot update. Compare edge crossings and the next allowed shot.",
+    "XSharp Burst emits fragments and calls Kill on the same managed update. The native split path sets mode $0A, requests effects and returns before the separate count decrements. Interruption tests exercise managed boarding and encounter control. Exact restricted-scan ordering, deallocation and whether any host scheduling cancels these differences remain unverified.",
+    "The generic hit path documents modes 6 and 8. This review verifies that 4 also aliases the split handler without assigning every source of mode 4. It stops at the trail constructors and shared effect allocation rather than following the independent effect controllers."
+  ]
+}

@@ -1,0 +1,1028 @@
+{
+  "id": "x2-actor-48",
+  "game": "X2",
+  "title": "Stage 07 segmented surface and contact checks",
+  "summary": "Static X2 USA analysis, SHA-1 637079014421563283CDED6AEAA0604597B2E33C. The single packaged type 3 id $48 is stage $07 event 55, subtype 0 at (2360,5096), match 0, flags 4. The stage directory word at $29:D3DF points to $29:ECD6. Its seven-byte row at $29:EE7C matches the package. This controller requests up to thirteen scene id $38 records, remembers their addresses, checks weapon responses at segment positions and rebuilds their geometry through the CX4. State two advances the angle by two for each active timer tick, up to $01E4. State four stops that advance. It tests the player and a second record at $0CC8 against the computed surface, then releases the group outside player X in [2128,2816). This describes observed code roles without assigning an enemy name. Ordinary actor and scene dispatch force byte A and indices. ROM bank $80 mirrors $00. Absolute data references assume DBR $06 from the boot setup at $00:8038..803B and the bank restoration after $08:CA5C. The program-bank jump tables are independent of DBR.",
+  "sources": [
+    "EnemyExtractor/RomImage.cs",
+    "MegaEDXCore/MegaEDX/MMXCore.cs",
+    "ROMExporter/MegaEDX/MMXCoreLoader.cs",
+    "XSharp.LevelSandbox/Assets/Levels/X2/07.xlevel",
+    "docs/parity/native-code/x2/x2-boot-scheduler.md",
+    "docs/parity/native-code/x2/x2-proximity.md",
+    "docs/parity/native-code/x2/x2-service-08d865.md",
+    "docs/parity/native-code/x2/x2-service-00d834.md",
+    "docs/parity/native-code/x2/x2-service-08cc7f.md",
+    "docs/parity/native-code/x2/x2-actor-rideroid-g.md"
+  ],
+  "blocks": [
+    {
+      "at": "80D1C1",
+      "m": 8,
+      "x": 8,
+      "role": "Ordinary main-actor dispatch establishes D and byte widths.",
+      "notes": {
+        "80D1C3": "Start at $0D18. The enclosing iterator advances by $40 to the exclusive bound $10D8.",
+        "80D1C6": "Install the actor slot as direct page.",
+        "80D1C7": "A and indices are byte-sized before dispatch.",
+        "80D1CB": "Skip a zero status.",
+        "80D1CD": "Call the position snapshot and selector routine."
+      },
+      "count": 7
+    },
+    {
+      "at": "80D211",
+      "m": 8,
+      "x": 8,
+      "role": "Dispatch the type 3 id in the program bank.",
+      "notes": {
+        "80D215": "Save old X.",
+        "80D219": "Save old Y.",
+        "80D21B": "Return to byte A.",
+        "80D21F": "Clear only display bit 7.",
+        "80D223": "Double the id to a byte offset.",
+        "80D225": "Read a 16-bit pointer at $FB8E + 2*id in the current code bank."
+      },
+      "count": 12
+    },
+    {
+      "at": "80FDC2",
+      "m": 8,
+      "x": 8,
+      "role": "Bridge for main actor $48.",
+      "notes": {
+        "80FDC2": "Enter bank $05 preserving the actor's direct page.",
+        "80FDC6": "Return to the main pool iterator after the long return."
+      },
+      "count": 2
+    },
+    {
+      "at": "0587F6",
+      "m": 8,
+      "x": 8,
+      "role": "Execute state logic before geometry and target selection.",
+      "notes": {
+        "0587F6": "Start with the player side-effect gate clear.",
+        "0587FA": "Dispatch state through one of three words indexed by +$01.",
+        "0587FD": "Prepare the angle-dependent presentation request.",
+        "058800": "Compute geometry and update linked positions before either surface check.",
+        "058806": "An empty secondary record takes the player path.",
+        "058808": "BIT copies bit 6 of $0CD8 into V.",
+        "05880B": "An occupied record with that bit clear still takes the player path.",
+        "05880D": "With bit 6 set, check only the secondary record and bypass the player reset.",
+        "058810": "Rejoin at parent display admission."
+      },
+      "count": 11
+    },
+    {
+      "at": "058812",
+      "m": 8,
+      "x": 8,
+      "role": "Common player path and ordered tail.",
+      "notes": {
+        "058812": "Clear the player's $0A3C flag only on this path.",
+        "058815": "Allow player-specific writes on successful contact.",
+        "058817": "Test the player record.",
+        "05881A": "Also consider the secondary record if occupied.",
+        "05881D": "Submit the parent to narrow camera admission. This returns with byte A and indices on these paths.",
+        "058821": "Check player X after display submission. Cleanup bypasses the following RTL.",
+        "058824": "Normal return to the veneer."
+      },
+      "count": 7
+    },
+    {
+      "at": "05882B",
+      "m": 8,
+      "x": 8,
+      "role": "Shared parent and scene initialization.",
+      "notes": {
+        "05882D": "Set attributes to $29.",
+        "058831": "Queue selector four.",
+        "058833": "Clear local tile base.",
+        "058837": "Set request id $0A.",
+        "05883B": "Set assembly id $84.",
+        "05883F": "Select animation zero via the P-preserving service. Its PLP/RTL are at $08:C6D9..C6DA."
+      },
+      "count": 12
+    },
+    {
+      "at": "058844",
+      "m": 8,
+      "x": 8,
+      "role": "Set parent fields and prepare thirteen requests.",
+      "notes": {
+        "058844": "Initialize the same presentation fields as each child.",
+        "058849": "The following byte pair forms $A4C1 at +$31.",
+        "05884D": "Finish the low/high pointer for $08:CA5C.",
+        "058852": "Read subtype zero from the placed row.",
+        "058854": "Double it to a word offset, without a local bounds check.",
+        "058859": "Store low step byte.",
+        "05885F": "Store high step byte. The placed subtype uses $000F.",
+        "058864": "Set receiver health to ten.",
+        "05886C": "Complete the $D5D2 contact descriptor word.",
+        "05886E": "Use receiver row zero.",
+        "058870": "Reset the four-phase index.",
+        "058872": "Reset the angle hold timer.",
+        "05887A": "Initialize the angle word to $01A0.",
+        "05887E": "Request thirteen linked slots.",
+        "058888": "Finish copying integer parent X to $0004..0005.",
+        "05888B": "Clear both bytes of the pointer-list cursor.",
+        "058891": "Clear the actual count."
+      },
+      "count": 35
+    },
+    {
+      "at": "058893",
+      "m": 8,
+      "x": 8,
+      "role": "Ask for a free record in the small scene pool.",
+      "notes": {
+        "058893": "The $00:DA97 scan tests 40 header words at $1818 + $20*i. Both outcomes return byte A and 16-bit indices. Z set denotes a free slot in X."
+      },
+      "count": 1
+    },
+    {
+      "at": "058897",
+      "m": 8,
+      "x": 16,
+      "role": "Store each successful slot address and stop at the first failure.",
+      "notes": {
+        "058897": "Z clear skips the remaining requests and still enters state two.",
+        "058899": "Claim the low byte of the zero header.",
+        "05889E": "Assign scene id $38.",
+        "0588A7": "Advance X before storing the first coordinate. The placed step is 15 pixels.",
+        "0588AA": "Keep the running X for the next iteration.",
+        "0588AD": "Write the child's integer X.",
+        "0588B2": "Start each child at parent Y.",
+        "0588B5": "Transfer the full 16-bit slot base to A.",
+        "0588B6": "Repurpose X for the pointer-list byte offset.",
+        "0588B9": "Store the scene base word at $7F:D400 + 2*i.",
+        "0588BD": "Two word increments advance the cursor by two bytes.",
+        "0588C3": "Restore byte A and indices.",
+        "0588C5": "Count only successful claims.",
+        "0588CA": "Loop until thirteen slots have been claimed.",
+        "0588CC": "Normalize index width on failure and completion.",
+        "0588CE": "Two byte increments select state two even after a partial pass."
+      },
+      "count": 25
+    },
+    {
+      "at": "0588D3",
+      "m": 8,
+      "x": 8,
+      "role": "Use returned overflow to refresh a three-tick angle timer.",
+      "notes": {
+        "0588D3": "Probe the existing segment positions before their common update.",
+        "0588D6": "V clear leaves any earlier countdown intact.",
+        "0588DA": "V set loads three.",
+        "0588DE": "Zero skips the angle change.",
+        "0588E0": "Consume one tick immediately, including on the refresh update.",
+        "0588E2": "Word A, clear carry.",
+        "0588E9": "Wrap the two-unit advance to nine bits.",
+        "0588EC": "Store the updated angle.",
+        "0588EE": "Compare as an unsigned word against $01E4.",
+        "0588F3": "Below threshold remain in state two.",
+        "0588F5": "Advance to state four after 34 increments from $01A0."
+      },
+      "count": 18
+    },
+    {
+      "at": "0588FA",
+      "m": 8,
+      "x": 8,
+      "role": "Keep scanning once angle motion has stopped.",
+      "notes": {
+        "0588FA": "Run the same scan, with no timer or angle update in this state."
+      },
+      "count": 2
+    },
+    {
+      "at": "0588FE",
+      "m": 8,
+      "x": 8,
+      "role": "Cycle a four-step request independently of the current actor state.",
+      "notes": {
+        "0588FE": "The service reads +$31, restores DBR to $06 and restores P at $08:CAC3..CAC5.",
+        "058906": "Use the low nine bits of the complemented angle.",
+        "05890C": "Write that word to the CX4 request.",
+        "058916": "Set up fixed request parameters.",
+        "058954": "Read phase zero through three.",
+        "058956": "The four bytes at $06:D5CE select offsets $00, $08, $10 and $18.",
+        "058959": "Write the phase-specific value.",
+        "05896A": "Call the RAM bridge with A=3, X=1 and Y=0. Its ROM source begins at $00:CCF2.",
+        "058971": "Add $15 to the current phase.",
+        "058973": "The copy service at $08:E39B restores DBR and exits with byte A and indices.",
+        "058977": "Increment the phase.",
+        "05897D": "Keep two bits.",
+        "05897F": "Only the wrap from three to zero issues the additional request.",
+        "058983": "Dispatch request index $38. The helper returns with byte widths."
+      },
+      "count": 53
+    },
+    {
+      "at": "058988",
+      "m": 8,
+      "x": 8,
+      "role": "Probe each linked center by borrowing the parent's receiver.",
+      "notes": {
+        "05898A": "Force the parent receiver's +$0E test to pass.",
+        "05898E": "Use the allocated count, not the requested count.",
+        "058993": "Start the pointer byte offset at zero.",
+        "05899A": "Save the complete six-byte position in three words through +$3B.",
+        "0589A6": "Use the current byte offset, then widen both registers.",
+        "0589AB": "Read the next low-memory scene base word.",
+        "0589B3": "Temporarily replace integer parent X with child X.",
+        "0589B8": "Do the same for Y.",
+        "0589BA": "Restore byte widths before weapon processing.",
+        "0589BC": "The shared weapon receiver clears V on entry, returns byte widths and may signal V at $08:DB75. It operates on the parent's own fields.",
+        "0589C0": "Stop at the first V-set response. Other responses continue even when A is nonzero.",
+        "0589C2": "Advance the list cursor by two.",
+        "0589CB": "Continue until all allocated centers were checked.",
+        "0589CD": "Restore the original position with loads and stores that preserve V.",
+        "0589DB": "Only the A-width flag changes here. The caller can still test V."
+      },
+      "count": 38
+    },
+    {
+      "at": "0589DE",
+      "m": 8,
+      "x": 8,
+      "role": "Select the player fields.",
+      "notes": {
+        "0589E0": "Word X=0 selects the player at $09D8.",
+        "0589E3": "All exits from the common test return byte widths."
+      },
+      "count": 4
+    },
+    {
+      "at": "0589E7",
+      "m": 8,
+      "x": 8,
+      "role": "Select the secondary $0CC8 record and optionally replace its response code.",
+      "notes": {
+        "0589EA": "Skip an empty secondary slot on the two-target path.",
+        "0589EC": "The secondary-only caller enters here after confirming occupancy.",
+        "0589F1": "Skip state four.",
+        "0589F5": "Add $02F0 to the player field offsets to select the secondary record.",
+        "0589F8": "The common routine returns success in carry and restores byte widths.",
+        "0589FB": "On failure leave its response alone.",
+        "058A01": "Compare the angle word against $01C0.",
+        "058A06": "Angles at or above $01C0 keep the common response $04.",
+        "058A0A": "For a lower angle, replace $04 at $0CF4 with $01."
+      },
+      "count": 17
+    },
+    {
+      "at": "058A0E",
+      "m": 16,
+      "x": 16,
+      "role": "Early horizontal rejection.",
+      "notes": {
+        "058A0E": "Restore byte A and indices.",
+        "058A10": "Return carry clear."
+      },
+      "count": 3
+    },
+    {
+      "at": "058A12",
+      "m": 8,
+      "x": 16,
+      "role": "Bound target X against the computed horizontal reach.",
+      "notes": {
+        "058A12": "Entry has a 16-bit selector X. Widen A for integer subtraction.",
+        "058A18": "Compute target X minus parent X.",
+        "058A1A": "Reject an unsigned borrow, so target X must not be left of the anchor.",
+        "058A1C": "Save the nonnegative difference.",
+        "058A22": "Pass the first geometry component's low word.",
+        "058A28": "The reach factor is fixed at 195 (13 times 15), independent of actual count.",
+        "058A2B": "Save both index bytes before narrowing.",
+        "058A38": "Request CX4 program 2, command $25 via the second WRAM entry.",
+        "058A3E": "Restore full target offset.",
+        "058A42": "Keep only the byte at $7F81 as horizontal limit.",
+        "058A48": "Reject limit below the saved difference. Equality passes."
+      },
+      "count": 23
+    },
+    {
+      "at": "058A4A",
+      "m": 16,
+      "x": 16,
+      "role": "Derive a target-specific vertical surface and the lower test bound.",
+      "notes": {
+        "058A51": "Place the negated second component shifted by one byte in the first input.",
+        "058A57": "Write the low word of the first component as the other input.",
+        "058A5A": "Preserve full target offset around both CX4 calls.",
+        "058A67": "Program 2, command $05. The bridge preserves byte widths.",
+        "058A6B": "Read only the low X difference byte after the unsigned limit test.",
+        "058A7B": "Program 2, command $25 uses that difference with the prior result.",
+        "058A81": "Restore the word selector.",
+        "058A85": "Surface Y is parent Y minus the returned word at $7F81.",
+        "058A88": "Keep the surface Y word.",
+        "058A8F": "Upper exclusive bound is surface Y plus 24.",
+        "058A95": "Isolate byte at $0A07 or $0CF7.",
+        "058A98": "Nonzero selects 26. Zero uses 31.",
+        "058A9D": "Join the shared Y comparison."
+      },
+      "count": 34
+    },
+    {
+      "at": "058A9F",
+      "m": 16,
+      "x": 16,
+      "role": "Accept a 24-pixel band and snap both target types to the same Y.",
+      "notes": {
+        "058A9F": "Select 26 for a nonzero target field.",
+        "058AA3": "Add 31 or 26 to the target's integer Y.",
+        "058AA9": "Reject if the biased Y is below the surface.",
+        "058AAE": "Reject if it reaches or exceeds surface plus 24. Successful comparison leaves C clear.",
+        "058AB0": "LDA preserves that clear carry.",
+        "058AB3": "SBC #$0019 with C=0 subtracts 26, even when the preceding test used 31.",
+        "058AB6": "Write the snapped Y word at $09E0 or $0CD0.",
+        "058ABD": "Set the response byte at $0A04 or $0CF4 to four.",
+        "058AC0": "TXA with byte A sees $00 for player and $F0 for the secondary target.",
+        "058AC1": "The secondary record skips the player-only side effects.",
+        "058AC5": "Require the player path's +$3D marker.",
+        "058AC7": "Set the previously cleared $0A3C to one.",
+        "058ACA": "Clear player byte $0A03.",
+        "058ACD": "SEP #$31 sets C for success and returns A and indices to byte mode."
+      },
+      "count": 21
+    },
+    {
+      "at": "058AD0",
+      "m": 16,
+      "x": 16,
+      "role": "Late vertical rejection.",
+      "notes": {
+        "058AD0": "Restore byte widths.",
+        "058AD2": "Report failure with carry clear."
+      },
+      "count": 3
+    },
+    {
+      "at": "058AD4",
+      "m": 8,
+      "x": 8,
+      "role": "Prepare the same orientation for segment placement and both surface checks.",
+      "notes": {
+        "058AD9": "List extent is twice the successful allocation count in bytes.",
+        "058ADC": "Zero-extend it to a word.",
+        "058AE6": "Finish copying the angle into $7F80..81.",
+        "058AEE": "Supply one as the second 24-bit operand.",
+        "058AFB": "Call program 2, command $13, through $7E:2683. The RAM code does not change M/X.",
+        "058B02": "Save the first three-byte result in scratch $28..2A and copy it back into $7F80..82.",
+        "058B1C": "Pass 15 as the second operand.",
+        "058B29": "Command $25 returns the X step at $7F80..82.",
+        "058B3C": "Complete the X step copy into $7F86..88.",
+        "058B42": "Save the second result at $2C..2E and also feed it into $7F80..82.",
+        "058B69": "Command $25 processes the Y component.",
+        "058B7C": "Complete the Y step copy into $7F89..8B.",
+        "058B5C": "Use the same factor 15 for this component."
+      },
+      "count": 61
+    },
+    {
+      "at": "058B7F",
+      "m": 8,
+      "x": 8,
+      "role": "Accumulate subpixel steps and write segment coordinates in list order.",
+      "notes": {
+        "058B83": "Seed the integer X at scratch $11..12.",
+        "058B88": "Seed the integer Y at $15..16.",
+        "058B8D": "Clear fractional X.",
+        "058B90": "Clear fractional Y.",
+        "058B95": "Widen A and indices for the pointer walk.",
+        "058B97": "Fetch a word from the shared bank-$7F list into Y.",
+        "058BA3": "Store the low accumulator word after adding X step.",
+        "058BAC": "Include carry in the high word. Only the low three accumulator bytes affect the coordinate extraction.",
+        "058BB2": "Write integer X after adding the step, including on the first segment.",
+        "058BBF": "Accumulate the Y step similarly.",
+        "058BC8": "Read the middle two bytes as the updated integer Y.",
+        "058BCB": "Write that Y through the scene slot pointer.",
+        "058BD0": "Compare the two-byte cursor with twice the actual count.",
+        "058BD3": "Repeat until equal. There is no initial zero-count guard here.",
+        "058BD5": "Return to byte widths."
+      },
+      "count": 36
+    },
+    {
+      "at": "058BD8",
+      "m": 16,
+      "x": 8,
+      "role": "Return when the player is still in the active horizontal interval.",
+      "notes": {
+        "058BD8": "The range comparisons used word A. Restore byte A before RTS."
+      },
+      "count": 2
+    },
+    {
+      "at": "058BDB",
+      "m": 8,
+      "x": 8,
+      "role": "Outside the horizontal interval clear linked records and rearm the parent event.",
+      "notes": {
+        "058BDD": "Use player X, independent of whether a vehicle was selected for contact.",
+        "058BE3": "Below $0850 enter cleanup.",
+        "058BE8": "Return when X is still below $0B00. Equality initiates cleanup.",
+        "058BEE": "Use the actual linked count.",
+        "058BF3": "Widen indices for the bank-$7F list.",
+        "058BF5": "Read high byte first.",
+        "058BF9": "Move that high byte into B.",
+        "058BFA": "Read the low byte before transferring the reconstructed word to Y.",
+        "058C01": "Clear child +$00..03 and +$0E, without an id or ownership check here.",
+        "058C12": "Consume one linked slot.",
+        "058C15": "Walk until the byte counter reaches zero.",
+        "058C17": "Restore byte indices.",
+        "058C19": "Two byte pulls discard the return address of the local JSR at $05:8821.",
+        "058C1B": "Tail-call $00:DB4B. It clears a nonzero row link in $7E, then the actor header, and uses the original long return."
+      },
+      "count": 29
+    },
+    {
+      "at": "80D00D",
+      "m": 16,
+      "x": 8,
+      "role": "Use the separate scene directory for the linked children.",
+      "notes": {
+        "80D00D": "TCD installs a $20-byte scene slot at $1818 + $20*i.",
+        "80D00E": "Use byte A and indices.",
+        "80D012": "Skip a zero status.",
+        "80D016": "Clear display bit 7.",
+        "80D01A": "Double the scene id.",
+        "80D01C": "Program-bank word dispatch at $F653."
+      },
+      "count": 10
+    },
+    {
+      "at": "80F7EF",
+      "m": 8,
+      "x": 8,
+      "role": "Bridge for scene id $38.",
+      "notes": {
+        "80F7EF": "Call the lightweight child routine in bank $05."
+      },
+      "count": 2
+    },
+    {
+      "at": "0587E6",
+      "m": 8,
+      "x": 8,
+      "role": "Initialize the child once.",
+      "notes": {
+        "0587E8": "Any nonzero state uses the presentation-only path.",
+        "0587EA": "Reuse the parent's setup.",
+        "0587ED": "Two increments select state two. No geometry computation occurs here."
+      },
+      "count": 6
+    },
+    {
+      "at": "0587F2",
+      "m": 8,
+      "x": 8,
+      "role": "Submit the linked segment.",
+      "notes": {
+        "0587F2": "Tail-call the narrow camera gate using coordinates maintained by the parent."
+      },
+      "count": 1
+    }
+  ],
+  "fields": [
+    {
+      "base": "Main actor direct page",
+      "offset": "+$01",
+      "size": 1,
+      "meaning": "Even state offset 0, 2 or 4. The dispatch does not rescale this byte.",
+      "refs": [
+        "0587F8",
+        "0588CE",
+        "0588D0",
+        "0588F5",
+        "0588F7"
+      ]
+    },
+    {
+      "base": "Main actor direct page",
+      "offset": "+$05",
+      "size": 2,
+      "meaning": "Integer anchor X. Temporarily replaced during weapon tests, restored for geometry and surface checks.",
+      "refs": [
+        "058881",
+        "0589B3",
+        "0589D1",
+        "058A18",
+        "058B81"
+      ]
+    },
+    {
+      "base": "Main actor direct page",
+      "offset": "+$08",
+      "size": 2,
+      "meaning": "Integer anchor Y, also borrowed for per-segment weapon checks.",
+      "refs": [
+        "0588B0",
+        "0589B8",
+        "0589D9",
+        "058A83",
+        "058B86"
+      ]
+    },
+    {
+      "base": "Main actor direct page",
+      "offset": "+$0B",
+      "size": 1,
+      "meaning": "Placed subtype zero. Doubled only for the initial signed step lookup.",
+      "refs": [
+        "058852",
+        "058854"
+      ]
+    },
+    {
+      "base": "Main actor direct page",
+      "offset": "+$20",
+      "size": 2,
+      "meaning": "Receiver descriptor $D5D2 in bank $06, with center offsets zero and half-extents 10 and 8.",
+      "refs": [
+        "058868",
+        "05886C"
+      ]
+    },
+    {
+      "base": "Main actor direct page",
+      "offset": "+$27",
+      "size": 1,
+      "meaning": "Receiver health initialized to ten before the repeated $08:D79A calls.",
+      "refs": [
+        "058864",
+        "0589BC"
+      ]
+    },
+    {
+      "base": "Main actor direct page",
+      "offset": "+$31",
+      "size": 2,
+      "meaning": "Pointer word $A4C1 consumed by the service at $08:CA5C. That service switches banks for the lookup.",
+      "refs": [
+        "058849",
+        "05884D",
+        "0588FE"
+      ]
+    },
+    {
+      "base": "Main actor direct page",
+      "offset": "+$33",
+      "size": 2,
+      "meaning": "Nine-bit angle starts at $01A0, increments by two, and stops at $01E4. Secondary response threshold is $01C0.",
+      "refs": [
+        "058876",
+        "05887A",
+        "0588E4",
+        "0588EC",
+        "0589FF",
+        "058ADF",
+        "058AE4"
+      ]
+    },
+    {
+      "base": "Main actor direct page",
+      "offset": "+$35",
+      "size": 1,
+      "meaning": "Two-bit request phase. Wrap to zero requests an additional transfer.",
+      "refs": [
+        "058870",
+        "058954",
+        "058977",
+        "05897D"
+      ]
+    },
+    {
+      "base": "Main actor direct page",
+      "offset": "+$36",
+      "size": 6,
+      "meaning": "Backup of the position bytes +$04..09 while the receiver borrows successive segment centers.",
+      "refs": [
+        "05899A",
+        "05899E",
+        "0589A2",
+        "0589CF",
+        "0589D3",
+        "0589D7"
+      ]
+    },
+    {
+      "base": "Main actor direct page",
+      "offset": "+$3C",
+      "size": 1,
+      "meaning": "Number of scene records actually claimed, at most thirteen. Drives probe, geometry and cleanup loops.",
+      "refs": [
+        "058891",
+        "0588C5",
+        "05898C",
+        "058AD6",
+        "058BEC"
+      ]
+    },
+    {
+      "base": "Main actor direct page",
+      "offset": "+$3D",
+      "size": 1,
+      "meaning": "Reset at dispatch. Incremented only on the path that tests the player.",
+      "refs": [
+        "0587F6",
+        "058815",
+        "058AC3"
+      ]
+    },
+    {
+      "base": "Main actor direct page",
+      "offset": "+$3E",
+      "size": 1,
+      "meaning": "Angle timer. A V-set scan refreshes three ticks including the current one.",
+      "refs": [
+        "058872",
+        "0588DA",
+        "0588DC",
+        "0588E0"
+      ]
+    },
+    {
+      "base": "ROM data bank $06",
+      "offset": "$D5CA",
+      "size": 4,
+      "meaning": "Two step words before the separate phase table. Byte offset zero gives +15 and offset two gives -15. Only subtype zero was placed.",
+      "refs": [
+        "058856",
+        "05885C"
+      ]
+    },
+    {
+      "base": "ROM data bank $06",
+      "offset": "$D5CE",
+      "size": 4,
+      "meaning": "Four one-byte phase values 0, 8, 16 and 24.",
+      "refs": [
+        "058956"
+      ]
+    },
+    {
+      "base": "WRAM bank $7F",
+      "offset": "$D400",
+      "size": 26,
+      "meaning": "Up to thirteen scene slot base words at two-byte stride. No bank byte or per-entry owner is stored.",
+      "refs": [
+        "0588B9",
+        "0589AB",
+        "058B97",
+        "058BF5",
+        "058BFA"
+      ]
+    },
+    {
+      "base": "Scene id $38",
+      "offset": "+$05",
+      "size": 2,
+      "meaning": "Integer X initially stepped by the subtype value and then overwritten from the common geometry accumulator.",
+      "refs": [
+        "0588AD",
+        "0589B0",
+        "058BB2"
+      ]
+    },
+    {
+      "base": "Scene id $38",
+      "offset": "+$08",
+      "size": 2,
+      "meaning": "Integer Y first copied from the parent and then overwritten by the second geometry accumulator.",
+      "refs": [
+        "0588B2",
+        "0589B5",
+        "058BCB"
+      ]
+    },
+    {
+      "base": "Low WRAM mirror",
+      "offset": "$0028",
+      "size": 3,
+      "meaning": "Saved first CX4 component. The contact check reuses the low two bytes.",
+      "refs": [
+        "058B02",
+        "058B0B",
+        "058B14",
+        "058A1F",
+        "058A54"
+      ]
+    },
+    {
+      "base": "Low WRAM mirror",
+      "offset": "$002C",
+      "size": 3,
+      "meaning": "Saved second component. Earlier in the same update $2C and $2D served as count and pointer cursor.",
+      "refs": [
+        "05898E",
+        "058993",
+        "058B42",
+        "058B4B",
+        "058B54",
+        "058A4A"
+      ]
+    },
+    {
+      "base": "Low WRAM mirror",
+      "offset": "$0CD8",
+      "size": 1,
+      "meaning": "Bit 6 of the occupied secondary record selects the secondary-only path.",
+      "refs": [
+        "058808",
+        "05880B"
+      ]
+    },
+    {
+      "base": "Player $09D8 or secondary $0CC8",
+      "offset": "+$05",
+      "size": 2,
+      "meaning": "Integer target X at $09DD or $0CCD. The lifetime test always reads the player.",
+      "refs": [
+        "058A15",
+        "058BDD"
+      ]
+    },
+    {
+      "base": "Player $09D8 or secondary $0CC8",
+      "offset": "+$08",
+      "size": 2,
+      "meaning": "Integer Y at $09E0 or $0CD0. A successful contact writes surface minus 26.",
+      "refs": [
+        "058AA3",
+        "058AB6"
+      ]
+    },
+    {
+      "base": "Player $09D8 or secondary $0CC8",
+      "offset": "+$2F",
+      "size": 1,
+      "meaning": "At $0A07 or $0CF7 select the contact bias of 31 for zero or 26 otherwise.",
+      "refs": [
+        "058A92",
+        "058A98"
+      ]
+    },
+    {
+      "base": "Player $09D8 or secondary $0CC8",
+      "offset": "+$2C",
+      "size": 1,
+      "meaning": "Response at $0A04 or $0CF4. Initially four on contact, overridden with one for the lower-angle secondary case.",
+      "refs": [
+        "058ABD",
+        "058A0A"
+      ]
+    },
+    {
+      "base": "Low WRAM mirror",
+      "offset": "$0A3C",
+      "size": 1,
+      "meaning": "Player correction gate cleared on the player path and set on its successful contact. The secondary-only route bypasses both writes.",
+      "refs": [
+        "058812",
+        "058AC7"
+      ]
+    }
+  ],
+  "pointers": [
+    {
+      "at": "80FC1E",
+      "width": 2,
+      "bank": "80",
+      "target": "80FDC2",
+      "use": "80D225",
+      "meaning": "Type 3 id $48 uses offset $90 from $80:FB8E."
+    },
+    {
+      "at": "80FDC3",
+      "width": 3,
+      "bank": "05",
+      "target": "0587F6",
+      "use": "80FDC2",
+      "meaning": "Long target of the assigned main actor veneer."
+    },
+    {
+      "at": "058825",
+      "width": 2,
+      "bank": "05",
+      "target": "058844",
+      "use": "0587FA",
+      "meaning": "Even state $00 initializes the group."
+    },
+    {
+      "at": "058827",
+      "width": 2,
+      "bank": "05",
+      "target": "0588D3",
+      "use": "0587FA",
+      "meaning": "State $02 scans contacts and updates the angle."
+    },
+    {
+      "at": "058829",
+      "width": 2,
+      "bank": "05",
+      "target": "0588FA",
+      "use": "0587FA",
+      "meaning": "State $04 only scans contacts before the common tail."
+    },
+    {
+      "at": "0587FE",
+      "width": 2,
+      "bank": "05",
+      "target": "0588FE",
+      "use": "0587FD",
+      "meaning": "Angle-related four-phase request."
+    },
+    {
+      "at": "058801",
+      "width": 2,
+      "bank": "05",
+      "target": "058AD4",
+      "use": "058800",
+      "meaning": "Recompute the segment positions."
+    },
+    {
+      "at": "05880E",
+      "width": 2,
+      "bank": "05",
+      "target": "0589EC",
+      "use": "05880D",
+      "meaning": "Secondary-only path."
+    },
+    {
+      "at": "058818",
+      "width": 2,
+      "bank": "05",
+      "target": "0589DE",
+      "use": "058817",
+      "meaning": "Primary surface check."
+    },
+    {
+      "at": "05881B",
+      "width": 2,
+      "bank": "05",
+      "target": "0589E7",
+      "use": "05881A",
+      "meaning": "Conditional secondary surface check."
+    },
+    {
+      "at": "058822",
+      "width": 2,
+      "bank": "05",
+      "target": "058BDB",
+      "use": "058821",
+      "meaning": "Group lifetime check."
+    },
+    {
+      "at": "058894",
+      "width": 3,
+      "bank": "00",
+      "target": "00DA97",
+      "use": "058893",
+      "meaning": "Long call to scene allocation. The exclusive bound is $1D18."
+    },
+    {
+      "at": "0588D4",
+      "width": 2,
+      "bank": "05",
+      "target": "058988",
+      "use": "0588D3",
+      "meaning": "State two consumes the scan's V flag."
+    },
+    {
+      "at": "0588FB",
+      "width": 2,
+      "bank": "05",
+      "target": "058988",
+      "use": "0588FA",
+      "meaning": "State four discards the scan's V result."
+    },
+    {
+      "at": "05896B",
+      "width": 3,
+      "bank": "7E",
+      "target": "7E2680",
+      "use": "05896A",
+      "meaning": "Busy-wait and command bridge copied from $00:CCF2. The distinct $2683 entry skips the X register write."
+    },
+    {
+      "at": "0589BD",
+      "width": 3,
+      "bank": "08",
+      "target": "08D79A",
+      "use": "0589BC",
+      "meaning": "Weapon receiver. This caller branches on V rather than carry or the sign of A."
+    },
+    {
+      "at": "0589E4",
+      "width": 2,
+      "bank": "05",
+      "target": "058A12",
+      "use": "0589E3",
+      "meaning": "First contact pass uses X=0."
+    },
+    {
+      "at": "0589F9",
+      "width": 2,
+      "bank": "05",
+      "target": "058A12",
+      "use": "0589F8",
+      "meaning": "Second contact pass uses X=$02F0."
+    },
+    {
+      "at": "058A39",
+      "width": 3,
+      "bank": "7E",
+      "target": "7E2683",
+      "use": "058A38",
+      "meaning": "Compute the horizontal limit using the constant 195. Runtime bridge copied from $00:CCF5."
+    },
+    {
+      "at": "058A68",
+      "width": 3,
+      "bank": "7E",
+      "target": "7E2683",
+      "use": "058A67",
+      "meaning": "Compute the slope input with command $05. Runtime bridge copied from $00:CCF5."
+    },
+    {
+      "at": "058A7C",
+      "width": 3,
+      "bank": "7E",
+      "target": "7E2683",
+      "use": "058A7B",
+      "meaning": "Apply the horizontal difference with command $25. Runtime bridge copied from $00:CCF5."
+    },
+    {
+      "at": "058AFC",
+      "width": 3,
+      "bank": "7E",
+      "target": "7E2683",
+      "use": "058AFB",
+      "meaning": "Request the two components from the current angle. Runtime bridge copied from $00:CCF5."
+    },
+    {
+      "at": "058B2A",
+      "width": 3,
+      "bank": "7E",
+      "target": "7E2683",
+      "use": "058B29",
+      "meaning": "Process the first component with constant 15. Runtime bridge copied from $00:CCF5."
+    },
+    {
+      "at": "058B6A",
+      "width": 3,
+      "bank": "7E",
+      "target": "7E2683",
+      "use": "058B69",
+      "meaning": "Process the second component with constant 15. Runtime bridge copied from $00:CCF5."
+    },
+    {
+      "at": "058C1C",
+      "width": 3,
+      "bank": "00",
+      "target": "00DB4B",
+      "use": "058C1B",
+      "meaning": "Rearm the proximity row when linked and free the parent."
+    },
+    {
+      "at": "80F6C3",
+      "width": 2,
+      "bank": "80",
+      "target": "80F7EF",
+      "use": "80D01C",
+      "meaning": "Scene id $38 uses offset $70 in the scene directory."
+    },
+    {
+      "at": "80F7F0",
+      "width": 3,
+      "bank": "05",
+      "target": "0587E6",
+      "use": "80F7EF",
+      "meaning": "Scene handler used by the thirteen requested records."
+    },
+    {
+      "at": "0587EB",
+      "width": 2,
+      "bank": "05",
+      "target": "05882B",
+      "use": "0587EA",
+      "meaning": "The same initialization helper serves scene and main slots."
+    },
+    {
+      "at": "0587F3",
+      "width": 3,
+      "bank": "00",
+      "target": "00D859",
+      "use": "0587F2",
+      "meaning": "Child display admission, with no parent link read here."
+    }
+  ],
+  "gaps": [
+    "The package and raw row establish placement. No live trace established admission, player or vehicle state on arrival, or an enabled matching XSharp controller. The exporter preserves original events. No specific enemy identity is inferred from the numeric id.",
+    "The normal span and list walks assume at least one successful scene allocation. The code advances the state on allocation failure and checks loop bounds after the first iteration. No zero-allocation run, concurrent producer, stale link or pool pressure scenario was tested.",
+    "Overflow is the observed trigger. No particular weapon is asserted to set it. The CX4 command inputs, result-byte reads and CPU-side contact arithmetic are traced, without validating the internal coprocessor math, presentation or on-screen collision timing. DBR was not captured dynamically."
+  ]
+}

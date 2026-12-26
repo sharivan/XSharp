@@ -1,0 +1,2246 @@
+{
+  "id": "x3-actor-55",
+  "game": "X3",
+  "title": "Tunnel Rhino entrance, rematch and combat controller",
+  "summary": "X3 USA SHA-1 B226F7EC59283B05C1E276E2F433893F45027CAC. The X3 boss module and Tunnel Rhino review identify selector $55. ROM and packaged events agree on parameter zero at stage $07 index 137 ($3C:EC85, X 5920, Y 384) and stage $0C index 76 ($3C:FAB3, X 3968, Y 896). The rematch pad at $3C:F934 uses type zero ID $0D and parameter seven. Its table lookups select checkpoint eight and room $0A. It checks the same $1FDA mask $40 that the boss sets on rematch completion. The native checkpoint offset at $06:A962 resolves to $06:AF6C, with camera (3840,768) and player (3888,768). If the camera stays there, initialization relocates the actor from (3968,896) to (4048,736) after facing the player. The normal type 3 pool has $40-byte records from $0D18 through $10D7. D selects the actor and ordinary data tables use the bank $06 context. Program-bank jumps index the body tables by byte offset.",
+  "sources": [
+    "MegaEDXCore/MegaEDX/MMXCore.cs",
+    "EnemyExtractor/RomImage.cs",
+    "docs/bosses/review/X3-TunnelRhino.md",
+    "docs/bosses/encounters/X3-TunnelRhino.md",
+    "docs/bosses/review/tunnel-rhino/README.md",
+    "docs/bosses/review/tunnel-rhino/Drills.md",
+    "docs/bosses/review/tunnel-rhino/Contact.md",
+    "XSharp.Bosses.X3/Controllers/TunnelRhinoControl.cs",
+    "XSharp.Bosses.X3/TunnelRhino.cs",
+    "XSharp.Bosses.X3/Module.cs",
+    "docs/levels/native-stage-variants.md",
+    "docs/parity/native-checkpoints/README.md",
+    "XSharp.LevelSandbox/Assets/Levels/X3/07.xlevel",
+    "XSharp.LevelSandbox/Assets/Levels/X3/12.xlevel"
+  ],
+  "blocks": [
+    {
+      "at": "80DD10",
+      "m": 8,
+      "x": 8,
+      "role": "Resolve the type 3 slot ID in the ordinary actor pass.",
+      "notes": {
+        "80DD14": "Save the integer X word at +$22.",
+        "80DD18": "Save the integer Y word at +$24.",
+        "80DD1A": "Restore byte A. The slot pass established byte X at $00:DCC6.",
+        "80DD1E": "Clear bit 7 of the display status.",
+        "80DD20": "Read the actor ID from direct page +$0A.",
+        "80DD24": "Twice $55 gives $AA, selecting the word at $80:FAD9 from the $FA2F table. The bank $00 mirror has identical code and data."
+      },
+      "count": 12
+    },
+    {
+      "at": "80FCB0",
+      "m": 8,
+      "x": 8,
+      "role": "Call the bank $3F handler and return to the slot pass.",
+      "notes": {
+        "80FCB0": "The three operand bytes select $3F:E5E4.",
+        "80FCB4": "RTS returns to the actor loop once the long call returns."
+      },
+      "count": 2
+    },
+    {
+      "at": "3FE5E4",
+      "m": 8,
+      "x": 8,
+      "role": "Dispatch the main state through six program-bank words.",
+      "notes": {
+        "3FE5E4": "Read +$01 as an eight-bit offset.",
+        "3FE5E6": "The offset already counts bytes. No bounds check precedes the jump."
+      },
+      "count": 2
+    },
+    {
+      "at": "3FE617",
+      "m": 8,
+      "x": 8,
+      "role": "Dispatch three admission and entrance states.",
+      "notes": {
+        "3FE617": "Use +$02 while main state is zero.",
+        "3FE619": "Index the second table by even byte offsets."
+      },
+      "count": 2
+    },
+    {
+      "at": "3FE5F5",
+      "m": 8,
+      "x": 8,
+      "role": "Handle the alternate timer state.",
+      "notes": {
+        "3FE5F7": "Bit 7 of +$33 bypasses the timer.",
+        "3FE5FB": "A nonzero post-decrement count continues to active processing.",
+        "3FE5FD": "Otherwise tail-call the shared status handler."
+      },
+      "count": 5
+    },
+    {
+      "at": "3FE601",
+      "m": 8,
+      "x": 8,
+      "role": "Reenter the active state.",
+      "notes": {
+        "3FE603": "Restore main state two before resuming."
+      },
+      "count": 3
+    },
+    {
+      "at": "3FE607",
+      "m": 8,
+      "x": 8,
+      "role": "Check the main state after external processing.",
+      "notes": {
+        "3FE607": "Run the shared status update.",
+        "3FE60F": "Anything except state four joins normal active processing.",
+        "3FE611": "State four branches to local defeat setup."
+      },
+      "count": 5
+    },
+    {
+      "at": "3FE614",
+      "m": 8,
+      "x": 8,
+      "role": "Join the active handler.",
+      "notes": {
+        "3FE614": "Use the program-bank continuation at $3F:E793."
+      },
+      "count": 1
+    },
+    {
+      "at": "3FE622",
+      "m": 8,
+      "x": 8,
+      "role": "Check the selected stage before admitting the boss.",
+      "notes": {
+        "3FE627": "Stage $0C uses a dedicated rematch selector.",
+        "3FE629": "BIT absolute puts bit 6 of $1FCA in V.",
+        "3FE62C": "V clear enters the normal encounter directly, bypassing the $09DA wait.",
+        "3FE62E": "An already-set completion bit jumps to the stage result handler."
+      },
+      "count": 6
+    },
+    {
+      "at": "3FE631",
+      "m": 8,
+      "x": 8,
+      "role": "Reject unrelated rematch rooms.",
+      "notes": {
+        "3FE636": "Only selector $0A continues to the remaining player-state check.",
+        "3FE638": "Remove the unrelated actor through $02:D928 without requesting a stage result."
+      },
+      "count": 4
+    },
+    {
+      "at": "3FE63C",
+      "m": 8,
+      "x": 8,
+      "role": "Start the encounter once its stage gates admit it.",
+      "notes": {
+        "3FE63F": "In the matching rematch wait for $09DA to clear.",
+        "3FE641": "Run the shared control-lock helper.",
+        "3FE645": "Reset the three global state mirrors.",
+        "3FE650": "Advance to initialization substate two.",
+        "3FE654": "Pass a fixed argument to the transition service.",
+        "3FE65C": "The zero flag here skips only an optional command.",
+        "3FE669": "The rematch alone runs the additional request.",
+        "3FE66D": "Set $1F18 to $0A before the shared command.",
+        "3FE670": "Call the bank-zero request helper."
+      },
+      "count": 21
+    },
+    {
+      "at": "3FE675",
+      "m": 8,
+      "x": 8,
+      "role": "Wait for the player and set the initial slot fields.",
+      "notes": {
+        "3FE678": "A busy $0040 returns immediately.",
+        "3FE67F": "Wait for bit 2 of $0A03.",
+        "3FE683": "Use byte X with word A for a descending sixteen-word copy.",
+        "3FE688": "Copy $0480..049F to $04A0..04BF.",
+        "3FE68D": "The final two DEX instructions wrap X to $FE and stop the loop.",
+        "3FE693": "Request the display refresh.",
+        "3FE696": "Load the five-byte definition for ID $55 at $06:E432.",
+        "3FE69C": "Mirror the initial receiver $18.",
+        "3FE69F": "Start HP at zero and clear local flags.",
+        "3FE6A9": "Override the contact byte with three.",
+        "3FE6B3": "Keep the initial $29 mask.",
+        "3FE6B5": "Call the facing helper before installing the entry position.",
+        "3FE6B9": "Widen A and clear carry for camera-relative placement.",
+        "3FE6C1": "Set X to camera left plus $D0.",
+        "3FE6CA": "Set Y to camera top minus $20.",
+        "3FE6CF": "Native Y speed $FD00 yields downward motion of three pixels per update.",
+        "3FE6D6": "Use the contact records at $06:EC87.",
+        "3FE6D9": "Publish the current direct page as the boss slot address.",
+        "3FE6E0": "Choose substate four.",
+        "3FE6E4": "Undo the generic state-two assignment. Fall through into the entrance dispatcher now."
+      },
+      "count": 50
+    },
+    {
+      "at": "3FE6E6",
+      "m": 8,
+      "x": 8,
+      "role": "Run the entrance substate before display and pose advancement.",
+      "notes": {
+        "3FE6E8": "Use the even byte offset in +$03 to select a local word.",
+        "3FE6EB": "Submit after the selected entrance update.",
+        "3FE6EF": "Tail-call the animation advance."
+      },
+      "count": 4
+    },
+    {
+      "at": "3FE6FD",
+      "m": 8,
+      "x": 8,
+      "role": "Start descent and retain the display state for defeat.",
+      "notes": {
+        "3FE6FF": "Select script eight.",
+        "3FE705": "Schedule the descent update.",
+        "3FE70C": "Save 32 bytes at $7F:CAC0..CADF in descending byte order.",
+        "3FE711": "Stop after X underflows from zero."
+      },
+      "count": 10
+    },
+    {
+      "at": "3FE714",
+      "m": 8,
+      "x": 8,
+      "role": "Move before deciding whether to test the floor.",
+      "notes": {
+        "3FE714": "Integrate the native signed words.",
+        "3FE718": "Set word A and clear carry.",
+        "3FE720": "Compare camera top plus 152 to the updated Y word.",
+        "3FE724": "Skip the probe while the difference has N clear, including equality.",
+        "3FE726": "Resolve terrain once the boss has descended far enough.",
+        "3FE72E": "Require floor bit 2 before advancing.",
+        "3FE736": "Set the landing countdown to 20."
+      },
+      "count": 16
+    },
+    {
+      "at": "3FE739",
+      "m": 8,
+      "x": 8,
+      "role": "Count the landing delay.",
+      "notes": {
+        "3FE73B": "Only an already-zero timer advances.",
+        "3FE73D": "Decrement and return even when the new value is zero."
+      },
+      "count": 4
+    },
+    {
+      "at": "3FE740",
+      "m": 8,
+      "x": 8,
+      "role": "Begin the post-landing pose.",
+      "notes": {
+        "3FE742": "Select script $0B.",
+        "3FE748": "Substate six waits for the current pose flag."
+      },
+      "count": 5
+    },
+    {
+      "at": "3FE74B",
+      "m": 8,
+      "x": 8,
+      "role": "Arm the HP clock.",
+      "notes": {
+        "3FE74D": "Bit 7 clear keeps waiting.",
+        "3FE751": "Select substate eight.",
+        "3FE755": "Initialize a two-update interval."
+      },
+      "count": 7
+    },
+    {
+      "at": "3FE758",
+      "m": 8,
+      "x": 8,
+      "role": "Increase the low seven bits of HP every two updates.",
+      "notes": {
+        "3FE75A": "Skip the fill operation on odd updates of each pair.",
+        "3FE762": "Ignore bit 7 for the comparison.",
+        "3FE766": "Release only if HP was already 32 on this check.",
+        "3FE76B": "Increment once and set bit 7.",
+        "3FE76F": "Issue one shared command per increment."
+      },
+      "count": 14
+    },
+    {
+      "at": "3FE774",
+      "m": 8,
+      "x": 8,
+      "role": "Enter normal combat after a final two-update interval.",
+      "notes": {
+        "3FE776": "Main state two selects combat.",
+        "3FE778": "Clear action and substate to select the ordinary charge.",
+        "3FE77C": "Clear the local control latch.",
+        "3FE780": "Store 30 in the shared timer byte.",
+        "3FE782": "Run the player-control release helper.",
+        "3FE78A": "Skip the optional command if the global gate is clear."
+      },
+      "count": 13
+    },
+    {
+      "at": "3FE793",
+      "m": 8,
+      "x": 8,
+      "role": "Process the chosen attack before weapons and player contact.",
+      "notes": {
+        "3FE793": "Check player status through the common boss prepass.",
+        "3FE797": "Run the shared flash update.",
+        "3FE79D": "Dispatch +$02 through seven words in bank $3F.",
+        "3FE7A2": "With the local latch set, skip the independent player-state check.",
+        "3FE7A4": "Otherwise service $09DA = $1E.",
+        "3FE7A7": "Classify the weapon interaction.",
+        "3FE7AB": "Negative result branches directly to defeat.",
+        "3FE7AD": "Zero skips the reaction helper.",
+        "3FE7AF": "Process a nonzero, nonnegative result, retaining the incoming V flag.",
+        "3FE7B4": "Check the raw HP byte for zero.",
+        "3FE7BB": "Player state $74 bypasses ordinary contact.",
+        "3FE7C0": "A nonzero $0A43 also bypasses contact.",
+        "3FE7C2": "Only the remaining path calls player contact."
+      },
+      "count": 20
+    },
+    {
+      "at": "3FE7C8",
+      "m": 8,
+      "x": 8,
+      "role": "Install the defeat state or publish the active state.",
+      "notes": {
+        "3FE7CA": "Set main state four.",
+        "3FE7D0": "Reuse the release cursor as defeat offset zero after clearing action and substate.",
+        "3FE7D4": "Select script $0A.",
+        "3FE7DA": "Publish all three updated state bytes at $1F54..$1F56. Active paths join at $3F:E7D8.",
+        "3FE7E7": "Submit the body.",
+        "3FE7EB": "End with shared animation advancement."
+      },
+      "count": 15
+    },
+    {
+      "at": "3FE7EF",
+      "m": 8,
+      "x": 8,
+      "role": "Account for V and Z in the hit result.",
+      "notes": {
+        "3FE7EF": "ORA zero sets N and Z from A but preserves V.",
+        "3FE7F1": "V set forces the restricted column test.",
+        "3FE7F3": "With V clear and A nonzero, also permit the fallback reaction.",
+        "3FE7F8": "A matching column selects the special action. A miss returns here."
+      },
+      "count": 6
+    },
+    {
+      "at": "3FE7FB",
+      "m": 8,
+      "x": 8,
+      "role": "Test columns before fallback.",
+      "notes": {
+        "3FE7FE": "Matching columns enter the same special action path.",
+        "3FE800": "A miss jumps past the script change to the common flash and receiver stores."
+      },
+      "count": 3
+    },
+    {
+      "at": "3FE802",
+      "m": 8,
+      "x": 8,
+      "role": "Select the special reaction by current action.",
+      "notes": {
+        "3FE804": "Store 30 in the action timer.",
+        "3FE80A": "Action two uses the separate armored reaction.",
+        "3FE80E": "Other actions select offset eight."
+      },
+      "count": 8
+    },
+    {
+      "at": "3FE812",
+      "m": 8,
+      "x": 8,
+      "role": "Handle the armored reaction.",
+      "notes": {
+        "3FE814": "Select action $0A.",
+        "3FE818": "Request script $0A, then return with carry set before the ordinary receiver changes."
+      },
+      "count": 6
+    },
+    {
+      "at": "3FE81E",
+      "m": 8,
+      "x": 8,
+      "role": "Apply ordinary recoil or shared fallback hit effects.",
+      "notes": {
+        "3FE820": "Request script $0A before the common fallback.",
+        "3FE826": "The fallback branch joins at $3F:E824.",
+        "3FE82C": "Set the flash countdown to 60.",
+        "3FE830": "Set the local receiver to one.",
+        "3FE834": "Clear mask $0E from the flags."
+      },
+      "count": 12
+    },
+    {
+      "at": "3FE838",
+      "m": 8,
+      "x": 8,
+      "role": "Test the last weapon column.",
+      "notes": {
+        "3FE838": "Read the global column.",
+        "3FE83D": "Columns $07, $10, $18 and $21 branch to the carry-set return.",
+        "3FE84B": "All other values clear carry."
+      },
+      "count": 11
+    },
+    {
+      "at": "3FE84D",
+      "m": 8,
+      "x": 8,
+      "role": "Return a recognized column.",
+      "notes": {
+        "3FE84D": "Signal the special reaction with carry set."
+      },
+      "count": 2
+    },
+    {
+      "at": "3FE85D",
+      "m": 8,
+      "x": 8,
+      "role": "Dispatch the ordinary charge.",
+      "notes": {
+        "3FE85F": "Five words indexed by the current even substate."
+      },
+      "count": 2
+    },
+    {
+      "at": "3FE86C",
+      "m": 8,
+      "x": 8,
+      "role": "Start a charge.",
+      "notes": {
+        "3FE86C": "Choose facing, speed and whether to brake.",
+        "3FE871": "Advance to windup.",
+        "3FE875": "Select script one."
+      },
+      "count": 6
+    },
+    {
+      "at": "3FE87A",
+      "m": 8,
+      "x": 8,
+      "role": "Wait for windup completion.",
+      "notes": {
+        "3FE87C": "Return while bit 7 is clear.",
+        "3FE880": "Advance to horizontal travel.",
+        "3FE884": "Select script two."
+      },
+      "count": 7
+    },
+    {
+      "at": "3FE889",
+      "m": 8,
+      "x": 8,
+      "role": "Move, then choose the wall test or the braking test.",
+      "notes": {
+        "3FE889": "Integrate X alone, leaving the descent Y word unused.",
+        "3FE88D": "Check the task counter for a movement effect.",
+        "3FE892": "A nonzero +$35 forces the wall path.",
+        "3FE896": "Otherwise +$3B nonzero replaces the wall test with a half-screen test.",
+        "3FE898": "Resolve terrain.",
+        "3FE8A0": "Neither side bit set means no impact.",
+        "3FE8A4": "Count 60 subsequent wall updates.",
+        "3FE8AC": "Pass duration 50, strength two and Y one to horizontal shake.",
+        "3FE8B6": "Clear the forced-wall flag.",
+        "3FE8BA": "Select wall recovery at offset eight."
+      },
+      "count": 22
+    },
+    {
+      "at": "3FE8BD",
+      "m": 8,
+      "x": 8,
+      "role": "Check the leftward braking boundary.",
+      "notes": {
+        "3FE8BF": "Use the velocity sign to select a side.",
+        "3FE8C3": "Negative speed keeps moving while bit 7 of the low X position byte is set.",
+        "3FE8C5": "When it clears, start braking."
+      },
+      "count": 5
+    },
+    {
+      "at": "3FE8C7",
+      "m": 8,
+      "x": 8,
+      "role": "Check rightward travel or begin braking.",
+      "notes": {
+        "3FE8C9": "Positive speed waits until low X bit 7 becomes set.",
+        "3FE8CD": "Select script five.",
+        "3FE8D9": "Switch to substate six without decelerating on this update."
+      },
+      "count": 9
+    },
+    {
+      "at": "3FE8DC",
+      "m": 8,
+      "x": 8,
+      "role": "Move before reducing positive speed.",
+      "notes": {
+        "3FE8DC": "Advance X with the old speed.",
+        "3FE8E0": "Run the same periodic effect check.",
+        "3FE8E7": "Only an already-zero speed reaches the drill decision.",
+        "3FE8E9": "Negative speed uses addition.",
+        "3FE8EC": "Reduce positive speed by 64 subpixels."
+      },
+      "count": 10
+    },
+    {
+      "at": "3FE8F3",
+      "m": 16,
+      "x": 8,
+      "role": "Bring negative speed toward zero.",
+      "notes": {
+        "3FE8F4": "Add 64 subpixels without clamping.",
+        "3FE8F9": "Both nonzero paths restore byte A."
+      },
+      "count": 5
+    },
+    {
+      "at": "3FE8FC",
+      "m": 16,
+      "x": 8,
+      "role": "Check outstanding drill reservations when braking has stopped.",
+      "notes": {
+        "3FE900": "Zero selects spread drills.",
+        "3FE902": "A nonzero reservation clears the countdown.",
+        "3FE904": "Enter the recovery gate instead of allocating another spread."
+      },
+      "count": 5
+    },
+    {
+      "at": "3FE907",
+      "m": 8,
+      "x": 8,
+      "role": "Enter spread mode.",
+      "notes": {
+        "3FE909": "Action $06 starts the spread.",
+        "3FE90B": "Reset its substate and clear the contact byte."
+      },
+      "count": 5
+    },
+    {
+      "at": "3FE910",
+      "m": 8,
+      "x": 8,
+      "role": "Handle the normal wall countdown.",
+      "notes": {
+        "3FE912": "A nonzero count goes to the restraint handler.",
+        "3FE916": "Skip release when no control latch is set.",
+        "3FE91A": "Release on expiry if the latch was set.",
+        "3FE920": "Enter the common recovery action."
+      },
+      "count": 8
+    },
+    {
+      "at": "3FE923",
+      "m": 8,
+      "x": 8,
+      "role": "Continue waiting after impact.",
+      "notes": {
+        "3FE923": "Tail-call the restraint helper."
+      },
+      "count": 1
+    },
+    {
+      "at": "3FE926",
+      "m": 8,
+      "x": 8,
+      "role": "Dispatch the armored rush.",
+      "notes": {
+        "3FE928": "Five substate words start at $3F:E92B."
+      },
+      "count": 2
+    },
+    {
+      "at": "3FE935",
+      "m": 8,
+      "x": 8,
+      "role": "Begin rush setup.",
+      "notes": {
+        "3FE935": "Refresh the transient display state.",
+        "3FE939": "Face the player.",
+        "3FE941": "Bit 6 clear selects the negative speed.",
+        "3FE943": "Positive speed is five pixels per update."
+      },
+      "count": 7
+    },
+    {
+      "at": "3FE947",
+      "m": 8,
+      "x": 8,
+      "role": "Set the rush speed, damage and receiver.",
+      "notes": {
+        "3FE947": "Signed high byte $FB means -5.",
+        "3FE94B": "Clear the low byte to make speed integral.",
+        "3FE955": "Store two in both the substate and +$3B.",
+        "3FE959": "Raise contact damage to five.",
+        "3FE95D": "Select receiver $0D.",
+        "3FE95F": "Keep that receiver in the restoration mirror as well.",
+        "3FE964": "Start windup."
+      },
+      "count": 16
+    },
+    {
+      "at": "3FE969",
+      "m": 8,
+      "x": 8,
+      "role": "Wait for rush windup.",
+      "notes": {
+        "3FE969": "Continue the display update.",
+        "3FE96F": "Wait for bit 7.",
+        "3FE977": "Begin script three for travel."
+      },
+      "count": 8
+    },
+    {
+      "at": "3FE97C",
+      "m": 8,
+      "x": 8,
+      "role": "Resolve the player overlap before the rush wall probe.",
+      "notes": {
+        "3FE980": "Move along X by five.",
+        "3FE987": "Use a 16-bit index for the player slot.",
+        "3FE98C": "Test against the record at $09D8.",
+        "3FE992": "Clear carry skips the carry-object request. SEP preserved C.",
+        "3FE994": "Attempt the carry child on overlap.",
+        "3FE997": "Test terrain after any child request.",
+        "3FE99F": "Both side bits clear skip impact.",
+        "3FE9A3": "Restart a 60-tick wall countdown.",
+        "3FE9AB": "Horizontal shake uses duration 60, strength three and Y one.",
+        "3FE9B7": "Offset six owns the wall delay."
+      },
+      "count": 24
+    },
+    {
+      "at": "3FE9BA",
+      "m": 8,
+      "x": 8,
+      "role": "Count down the armored wall stop.",
+      "notes": {
+        "3FE9BE": "Decrement after refreshing the transient display state.",
+        "3FE9C0": "Until zero, run the shared restraint logic.",
+        "3FE9C8": "Release a latched player on expiry.",
+        "3FE9D0": "Advance to offset eight.",
+        "3FE9D4": "Start recovery script four."
+      },
+      "count": 13
+    },
+    {
+      "at": "3FE9D9",
+      "m": 8,
+      "x": 8,
+      "role": "Share the restrained-player check.",
+      "notes": {
+        "3FE9D9": "Continue through the same helper as an ordinary impact."
+      },
+      "count": 1
+    },
+    {
+      "at": "3FE9DC",
+      "m": 8,
+      "x": 8,
+      "role": "Restore ordinary damage and receiver after the rush.",
+      "notes": {
+        "3FE9DC": "The helper checks completion of the display transition.",
+        "3FE9E0": "Carry set defers restoration.",
+        "3FE9E4": "The terminal script flag is required as well.",
+        "3FE9E8": "Return contact damage to three.",
+        "3FE9EE": "Restore receiver $18 both locally and in its saved mirror.",
+        "3FE9F1": "Enter the recovery gate."
+      },
+      "count": 10
+    },
+    {
+      "at": "3FE9F4",
+      "m": 8,
+      "x": 8,
+      "role": "Dispatch the line volley.",
+      "notes": {
+        "3FE9F6": "Choose one of six release stages."
+      },
+      "count": 2
+    },
+    {
+      "at": "3FEA05",
+      "m": 8,
+      "x": 8,
+      "role": "Prepare a three-drill line.",
+      "notes": {
+        "3FEA05": "Face the player.",
+        "3FEA0B": "Set the descending selector to three.",
+        "3FEA0D": "Reserve three outstanding drills before checking capacity.",
+        "3FEA15": "Select opening script six."
+      },
+      "count": 9
+    },
+    {
+      "at": "3FEA1A",
+      "m": 8,
+      "x": 8,
+      "role": "Wait for the end of the opening motion.",
+      "notes": {
+        "3FEA1C": "Wait on bit 7.",
+        "3FEA24": "Select the release script."
+      },
+      "count": 7
+    },
+    {
+      "at": "3FEA29",
+      "m": 8,
+      "x": 8,
+      "role": "Request the first line drill.",
+      "notes": {
+        "3FEA2D": "Wait for marker bit 6.",
+        "3FEA2F": "Attempt selector three.",
+        "3FEA32": "Decrement the cursor even if allocation failed."
+      },
+      "count": 8
+    },
+    {
+      "at": "3FEA39",
+      "m": 8,
+      "x": 8,
+      "role": "Separate the release markers.",
+      "notes": {
+        "3FEA3B": "Require bit 7 before accepting another bit 6.",
+        "3FEA3F": "Advance to the second release state."
+      },
+      "count": 5
+    },
+    {
+      "at": "3FEA42",
+      "m": 8,
+      "x": 8,
+      "role": "Request two line drills on one update.",
+      "notes": {
+        "3FEA46": "Wait for bit 6 again.",
+        "3FEA48": "Attempt selector two.",
+        "3FEA4D": "Attempt selector one regardless of the preceding allocation result.",
+        "3FEA52": "Enter the terminal wait."
+      },
+      "count": 9
+    },
+    {
+      "at": "3FEA55",
+      "m": 8,
+      "x": 8,
+      "role": "Return from the volley to a wall-bound charge.",
+      "notes": {
+        "3FEA57": "Bit 7 clear leaves the action unchanged.",
+        "3FEA59": "Set the forced-wall path by incrementing +$35.",
+        "3FEA5B": "Clear the brake selector, substate and action."
+      },
+      "count": 7
+    },
+    {
+      "at": "3FEA62",
+      "m": 8,
+      "x": 8,
+      "role": "Dispatch the spread volley.",
+      "notes": {
+        "3FEA64": "Three even offsets govern the spread."
+      },
+      "count": 2
+    },
+    {
+      "at": "3FEA6D",
+      "m": 8,
+      "x": 8,
+      "role": "Arm the spread cursor.",
+      "notes": {
+        "3FEA6D": "Face the player.",
+        "3FEA73": "Start at selector three while retaining the prior braking script."
+      },
+      "count": 6
+    },
+    {
+      "at": "3FEA7A",
+      "m": 8,
+      "x": 8,
+      "role": "Allocate on the current script marker.",
+      "notes": {
+        "3FEA7E": "Require bit 6.",
+        "3FEA80": "Attempt up to three spread requests.",
+        "3FEA85": "Write three even if the helper returned early on allocation failure.",
+        "3FEA8F": "Select terminal wait."
+      },
+      "count": 11
+    },
+    {
+      "at": "3FEA92",
+      "m": 8,
+      "x": 8,
+      "role": "Leave the spread on the terminal flag.",
+      "notes": {
+        "3FEA94": "Return if bit 7 is clear.",
+        "3FEA96": "Enter recovery."
+      },
+      "count": 3
+    },
+    {
+      "at": "3FEA99",
+      "m": 8,
+      "x": 8,
+      "role": "Wait without a state change.",
+      "notes": {
+        "3FEA99": "Return to the post-action checks."
+      },
+      "count": 1
+    },
+    {
+      "at": "3FEA9A",
+      "m": 8,
+      "x": 8,
+      "role": "Resolve ordinary stagger.",
+      "notes": {
+        "3FEA9C": "Wait for the countdown set at $3F:E804.",
+        "3FEAA4": "Load a 90-tick flash after resetting the timer to 30.",
+        "3FEAA6": "Choose immediately without the player-state gate."
+      },
+      "count": 7
+    },
+    {
+      "at": "3FEAA9",
+      "m": 8,
+      "x": 8,
+      "role": "Defer a reaction.",
+      "notes": {
+        "3FEAA9": "Return to the post-action checks."
+      },
+      "count": 1
+    },
+    {
+      "at": "3FEAAA",
+      "m": 8,
+      "x": 8,
+      "role": "Restore the staggered rush.",
+      "notes": {
+        "3FEAAE": "Wait for the transition helper to return carry clear.",
+        "3FEAB2": "Restore ordinary damage.",
+        "3FEAB8": "Set both receiver bytes to $18.",
+        "3FEABB": "Go straight to selection without checking the terminal pose."
+      },
+      "count": 8
+    },
+    {
+      "at": "3FEABE",
+      "m": 8,
+      "x": 8,
+      "role": "Start recovery once the player is available.",
+      "notes": {
+        "3FEAC0": "An existing countdown skips the two player gates.",
+        "3FEAC7": "State $74 keeps waiting.",
+        "3FEACC": "Nonzero $0A43 also delays startup.",
+        "3FEACE": "Use one as the armed flag. This particular substate is not a table offset.",
+        "3FEAD2": "Start 30 ticks without decrementing on the same update."
+      },
+      "count": 11
+    },
+    {
+      "at": "3FEAD5",
+      "m": 8,
+      "x": 8,
+      "role": "Finish the recovery delay.",
+      "notes": {
+        "3FEAD7": "Wait until zero.",
+        "3FEADB": "Clear the restraint latch.",
+        "3FEADF": "Restore contact three.",
+        "3FEAE1": "Select the next attack."
+      },
+      "count": 7
+    },
+    {
+      "at": "3FEAE4",
+      "m": 8,
+      "x": 8,
+      "role": "Dispatch defeat using the old drill cursor.",
+      "notes": {
+        "3FEAE6": "Offsets zero, two and four select setup, continuation and result."
+      },
+      "count": 2
+    },
+    {
+      "at": "3FEAEF",
+      "m": 8,
+      "x": 8,
+      "role": "Begin defeat.",
+      "notes": {
+        "3FEAF5": "Restore the 32-byte block saved during entry.",
+        "3FEAFD": "Mark the display state pending.",
+        "3FEB00": "Clear the parameter.",
+        "3FEB02": "$02:E0BA advances +$3A twice, writes 60 at +$39, clears the boss pointer and requests control lock."
+      },
+      "count": 9
+    },
+    {
+      "at": "3FEB06",
+      "m": 8,
+      "x": 8,
+      "role": "Run the defeat continuation.",
+      "notes": {
+        "3FEB06": "$02:E0E6 decrements +$39 while nonzero. Later it calls $3F:E1C9 and advances +$3A twice only when +$34 has bit 7 set."
+      },
+      "count": 1
+    },
+    {
+      "at": "3FEB0A",
+      "m": 8,
+      "x": 8,
+      "role": "Resolve a normal-stage result.",
+      "notes": {
+        "3FEB0A": "$04:D8CF compares $1FAE against $0C and returns with those flags.",
+        "3FEB0E": "The rematch leaves the ordinary stage flag untouched.",
+        "3FEB12": "Set the complete byte to $FF, not just bit 6.",
+        "3FEB15": "Increment the stage transition byte."
+      },
+      "count": 6
+    },
+    {
+      "at": "3FEB1A",
+      "m": 8,
+      "x": 8,
+      "role": "Resolve the rematch or finish either result.",
+      "notes": {
+        "3FEB1A": "$04:D8E1 writes $01 to $1FB5 and $80 to $1F36.",
+        "3FEB20": "Set bit 6 of the rematch completion byte without disturbing other bits.",
+        "3FEB23": "Both outcomes remove the slot without the marker-rearm prelude."
+      },
+      "count": 4
+    },
+    {
+      "at": "3FEB27",
+      "m": 8,
+      "x": 8,
+      "role": "Choose facing after an earlier impact.",
+      "notes": {
+        "3FEB2B": "Without lateral contact turn toward the player.",
+        "3FEB30": "Compare the shifted facing bit with bit 7 of the low X byte using EOR.",
+        "3FEB32": "An unequal pair preserves facing.",
+        "3FEB36": "Otherwise reverse bit 6."
+      },
+      "count": 11
+    },
+    {
+      "at": "3FEB3C",
+      "m": 8,
+      "x": 8,
+      "role": "Convert facing to horizontal speed.",
+      "notes": {
+        "3FEB3C": "Call the facing helper on a clear path.",
+        "3FEB40": "Zero the fractional velocity byte.",
+        "3FEB46": "Clear bit 6 selects -4.",
+        "3FEB48": "Set bit 6 selects +4."
+      },
+      "count": 7
+    },
+    {
+      "at": "3FEB4C",
+      "m": 8,
+      "x": 8,
+      "role": "Gate the optional brake draw.",
+      "notes": {
+        "3FEB4E": "Store the signed speed high byte.",
+        "3FEB54": "If its sign differs from low X bit 7, clear the brake selector.",
+        "3FEB58": "An existing selector also suppresses the draw and clears the selector.",
+        "3FEB5A": "Draw only with matching bits and a zero selector.",
+        "3FEB60": "Keep just the low random bit."
+      },
+      "count": 11
+    },
+    {
+      "at": "3FEB63",
+      "m": 8,
+      "x": 8,
+      "role": "Disallow braking this time.",
+      "notes": {
+        "3FEB63": "Zero selects the wall probe during travel."
+      },
+      "count": 2
+    },
+    {
+      "at": "3FEB66",
+      "m": 8,
+      "x": 8,
+      "role": "Release an impact restraint on grounding.",
+      "notes": {
+        "3FEB68": "A clear latch selects the acquisition check.",
+        "3FEB6F": "Bit 2 clear retains restraint.",
+        "3FEB71": "Clear the latch before the release call."
+      },
+      "count": 8
+    },
+    {
+      "at": "3FEB78",
+      "m": 8,
+      "x": 8,
+      "role": "Acquire restraint during impact.",
+      "notes": {
+        "3FEB7D": "Only player state $12 sets the latch.",
+        "3FEB83": "Request the lock."
+      },
+      "count": 7
+    },
+    {
+      "at": "3FEB88",
+      "m": 8,
+      "x": 8,
+      "role": "Service a player left in the locked state.",
+      "notes": {
+        "3FEB8D": "Only player state $1E reaches the release helper.",
+        "3FEB8F": "Attempt release when the local latch is clear."
+      },
+      "count": 5
+    },
+    {
+      "at": "3FEB94",
+      "m": 8,
+      "x": 8,
+      "role": "Enter the common recovery gate.",
+      "notes": {
+        "3FEB96": "Select action $0C.",
+        "3FEB98": "Clear the timer-armed flag.",
+        "3FEB9C": "Select script zero."
+      },
+      "count": 6
+    },
+    {
+      "at": "3FEBA1",
+      "m": 8,
+      "x": 8,
+      "role": "Choose the next action according to masked HP and available reservations.",
+      "notes": {
+        "3FEBA3": "Ignore HP bit 7.",
+        "3FEBA7": "With the masked range, BMI means HP below twelve. That bypasses both random reads here.",
+        "3FEBA9": "First draw supplies two bits.",
+        "3FEBAF": "Zero attempts the line volley.",
+        "3FEBB1": "Only a nonzero first result draws the next bit.",
+        "3FEBB7": "A zero bit clears the selector.",
+        "3FEBBD": "Set action and substate to zero for a normal charge."
+      },
+      "count": 15
+    },
+    {
+      "at": "3FEBC2",
+      "m": 8,
+      "x": 8,
+      "role": "Choose a normal charge with the selector clear.",
+      "notes": {
+        "3FEBC2": "Reset +$3B, the action and its substate."
+      },
+      "count": 4
+    },
+    {
+      "at": "3FEBC9",
+      "m": 8,
+      "x": 8,
+      "role": "Admit a line volley only with no outstanding drills.",
+      "notes": {
+        "3FEBCB": "An outstanding count forces a charge.",
+        "3FEBD3": "Select action four."
+      },
+      "count": 7
+    },
+    {
+      "at": "3FEBD6",
+      "m": 8,
+      "x": 8,
+      "role": "Choose below twelve HP.",
+      "notes": {
+        "3FEBD8": "A nonzero selector checks the same volley admission gate.",
+        "3FEBDC": "Zero selects action two, the armored rush."
+      },
+      "count": 6
+    },
+    {
+      "at": "3FEBE1",
+      "m": 8,
+      "x": 8,
+      "role": "Create the carry object only on successful overlap allocation.",
+      "notes": {
+        "3FEBE3": "Try one of the eight projectile slots with word indexes.",
+        "3FEBE7": "Failure skips the child writes.",
+        "3FEBE9": "Initialize a common drill.",
+        "3FEBEE": "Set role offset two.",
+        "3FEBF6": "Replace the body X with player X.",
+        "3FEBFC": "Replace Y with the player word."
+      },
+      "count": 11
+    },
+    {
+      "at": "3FEBFF",
+      "m": 16,
+      "x": 16,
+      "role": "Normalize widths after allocation.",
+      "notes": {
+        "3FEBFF": "Restore both byte widths. Some paths arrive with byte A and others with word A."
+      },
+      "count": 2
+    },
+    {
+      "at": "3FEC02",
+      "m": 8,
+      "x": 8,
+      "role": "Allocate one line drill.",
+      "notes": {
+        "3FEC08": "A nonzero status returns through the shared width restore.",
+        "3FEC0A": "Fill the common child fields.",
+        "3FEC0D": "Set role zero.",
+        "3FEC12": "Pass the descending selector at child +$0B."
+      },
+      "count": 8
+    },
+    {
+      "at": "3FEC1A",
+      "m": 8,
+      "x": 8,
+      "role": "Allocate the next spread drill.",
+      "notes": {
+        "3FEC20": "The first failed reservation exits the entire loop.",
+        "3FEC22": "Create a drill with integer body coordinates.",
+        "3FEC29": "Clear facing selects -4.",
+        "3FEC2B": "Set facing selects +4."
+      },
+      "count": 9
+    },
+    {
+      "at": "3FEC2F",
+      "m": 8,
+      "x": 16,
+      "role": "Adjust only the low byte of X and consume a spread selector.",
+      "notes": {
+        "3FEC32": "Add in byte mode without carrying into X high.",
+        "3FEC3A": "Choose role four.",
+        "3FEC3F": "Write the current selector.",
+        "3FEC44": "Repeat after success until the cursor reaches zero."
+      },
+      "count": 11
+    },
+    {
+      "at": "3FEC48",
+      "m": 8,
+      "x": 16,
+      "role": "Write the common projectile record.",
+      "notes": {
+        "3FEC4C": "Set active flags $41.",
+        "3FEC51": "Write projectile ID $26.",
+        "3FEC54": "Initialize main state zero.",
+        "3FEC63": "Merge the stored mask and add two.",
+        "3FEC6E": "Copy integer X and Y without overwriting the fractional bytes.",
+        "3FEC76": "Read the actual body address from D.",
+        "3FEC77": "Publish the owner word at child +$38.",
+        "3FEC7A": "Restore byte A, leaving X wide for caller-specific writes."
+      },
+      "count": 24
+    },
+    {
+      "at": "3FEC7D",
+      "m": 8,
+      "x": 8,
+      "role": "Gate a movement effect on the task clock.",
+      "notes": {
+        "3FEC82": "Only every fourth $09CB value passes.",
+        "3FEC89": "Set four scratch words to $001C, $0014, zero and $00C0.",
+        "3FEC9D": "Request the effect after restoring byte A."
+      },
+      "count": 14
+    },
+    {
+      "at": "80DB00",
+      "m": 8,
+      "x": 8,
+      "role": "Resolve the rematch pad ID in the type zero directory.",
+      "notes": {
+        "80DB04": "ID $0D doubled gives byte offset $1A from $F49B."
+      },
+      "count": 4
+    },
+    {
+      "at": "80F504",
+      "m": 8,
+      "x": 8,
+      "role": "Call the rematch pad controller.",
+      "notes": {
+        "80F504": "The pad handler is independent of the boss actor."
+      },
+      "count": 2
+    },
+    {
+      "at": "01EBB8",
+      "m": 8,
+      "x": 8,
+      "role": "Distinguish rematch pads from the stage nine transporter.",
+      "notes": {
+        "01EBBA": "An initialized pad enters the secondary dispatch.",
+        "01EBC3": "Install a contact pointer.",
+        "01EBCB": "ID $0D is not $1A and therefore selects the completion mask test."
+      },
+      "count": 10
+    },
+    {
+      "at": "01EBF3",
+      "m": 8,
+      "x": 8,
+      "role": "Check completion with the original parameter.",
+      "notes": {
+        "01EBF5": "Parameter seven selects $06:D850 = $40 without subtracting one here.",
+        "01EBFB": "A completed rematch branches to the removal tail at $01:EBE6."
+      },
+      "count": 5
+    },
+    {
+      "at": "01EBFE",
+      "m": 8,
+      "x": 8,
+      "role": "Dispatch the pad by state.",
+      "notes": {
+        "01EC00": "The fourth word selects the actual room write."
+      },
+      "count": 2
+    },
+    {
+      "at": "01EC0B",
+      "m": 8,
+      "x": 8,
+      "role": "Recheck completion and player contact.",
+      "notes": {
+        "01EC13": "A set bit blocks reuse.",
+        "01EC18": "Wait for $0A60 to clear.",
+        "01EC1F": "Check contact with the player slot at $09D8.",
+        "01EC25": "Carry clear rejects contact.",
+        "01EC2B": "ID $0D bypasses the $1A-specific test."
+      },
+      "count": 14
+    },
+    {
+      "at": "01EC35",
+      "m": 8,
+      "x": 8,
+      "role": "Center the player on the pad.",
+      "notes": {
+        "01EC37": "Enter substate two.",
+        "01EC3D": "Transfer both integer position words to the player.",
+        "01EC47": "Request control lock."
+      },
+      "count": 10
+    },
+    {
+      "at": "01EC4C",
+      "m": 8,
+      "x": 8,
+      "role": "Wait for ground before starting the transition.",
+      "notes": {
+        "01EC51": "Player bit 2 must be set.",
+        "01EC57": "Skip the $1A-only write for this rematch pad.",
+        "01EC60": "Select substate four.",
+        "01EC69": "Pin both horizontal limits to the current camera X."
+      },
+      "count": 17
+    },
+    {
+      "at": "01EC72",
+      "m": 8,
+      "x": 8,
+      "role": "Arm the final phase after 24 counts.",
+      "notes": {
+        "01EC78": "Earlier updates branch to the position oscillation.",
+        "01EC7C": "Select substate six.",
+        "01EC80": "Install a 24-tick countdown.",
+        "01EC82": "Invoke the shared transition helper."
+      },
+      "count": 12
+    },
+    {
+      "at": "01ECB3",
+      "m": 8,
+      "x": 8,
+      "role": "Write the rematch room checked at $3F:E631.",
+      "notes": {
+        "01ECB5": "Nonzero countdown branches to the position oscillation.",
+        "01ECB9": "Parameter seven becomes table index six.",
+        "01ECBA": "$06:D870 gives checkpoint eight.",
+        "01ECC0": "$06:D87C gives room $0A.",
+        "01ECC3": "Write the room before requesting transition.",
+        "01ECC8": "Request the transition with $80."
+      },
+      "count": 11
+    },
+    {
+      "at": "80F9F7",
+      "m": 8,
+      "x": 8,
+      "role": "Enter the projectile from the ID $26 bridge.",
+      "notes": {
+        "80F9F7": "The projectile table word at $80:F924 selects this veneer."
+      },
+      "count": 2
+    },
+    {
+      "at": "08AB9B",
+      "m": 8,
+      "x": 8,
+      "role": "Select a projectile main state.",
+      "notes": {
+        "08AB9D": "Index the bank $08 state table."
+      },
+      "count": 2
+    },
+    {
+      "at": "08ABAC",
+      "m": 8,
+      "x": 8,
+      "role": "Initialize the new drill.",
+      "notes": {
+        "08ABAE": "Set main state two.",
+        "08ABB0": "Clear action and substate.",
+        "08ABB6": "Set receiver $0D."
+      },
+      "count": 7
+    },
+    {
+      "at": "08ABCF",
+      "m": 8,
+      "x": 8,
+      "role": "Check the global boss state before role dispatch.",
+      "notes": {
+        "08ABD4": "If the published main state is not four, continue with the role.",
+        "08ABDA": "Otherwise replace the role with six and go directly to removal."
+      },
+      "count": 7
+    },
+    {
+      "at": "08ABDF",
+      "m": 8,
+      "x": 8,
+      "role": "Choose the role through the body-provided byte offset.",
+      "notes": {
+        "08ABE1": "Read a bank $08 word using +$3C."
+      },
+      "count": 2
+    },
+    {
+      "at": "08AE02",
+      "m": 8,
+      "x": 8,
+      "role": "Return one reservation without underflow.",
+      "notes": {
+        "08AE04": "Use the owner word supplied at $3F:EC77.",
+        "08AE09": "Leave an already-zero count intact.",
+        "08AE0B": "Decrement one byte at owner +$3D.",
+        "08AE12": "Schedule state four on the drill."
+      },
+      "count": 9
+    }
+  ],
+  "fields": [
+    {
+      "base": "Body direct page",
+      "offset": "+$01",
+      "size": 1,
+      "meaning": "Primary byte offset into six words. Zero enters the room, two drives the fight and four dispatches defeat.",
+      "refs": [
+        "3FE5E4",
+        "3FE603",
+        "3FE6E4",
+        "3FE776",
+        "3FE7CA"
+      ]
+    },
+    {
+      "base": "Body direct page",
+      "offset": "+$02",
+      "size": 1,
+      "meaning": "Even byte offset into the entrance table in state zero or the seven-action table in state two.",
+      "refs": [
+        "3FE617",
+        "3FE650",
+        "3FE6E0",
+        "3FE79B",
+        "3FE80E",
+        "3FE814",
+        "3FEB96"
+      ]
+    },
+    {
+      "base": "Body direct page",
+      "offset": "+$03",
+      "size": 1,
+      "meaning": "Substate. Normally an even table offset. The recovery action increments it to one to mark an armed countdown.",
+      "refs": [
+        "3FE6E6",
+        "3FE85D",
+        "3FE926",
+        "3FE9F4",
+        "3FEA62",
+        "3FEACE"
+      ]
+    },
+    {
+      "base": "Body direct page",
+      "offset": "+$05",
+      "size": 2,
+      "meaning": "Integer X in pixels. Relocation preserves the fractional byte at +$04. Charge braking reads bit 7 of this word.",
+      "refs": [
+        "3FE6C1",
+        "3FE8C1",
+        "3FE8C7",
+        "3FEB50"
+      ]
+    },
+    {
+      "base": "Body direct page",
+      "offset": "+$08",
+      "size": 2,
+      "meaning": "Integer Y in pixels. The entrance starts 32 pixels above the camera top. The floor test compares the moved Y against camera top plus 152.",
+      "refs": [
+        "3FE6CA",
+        "3FE720"
+      ]
+    },
+    {
+      "base": "Body direct page",
+      "offset": "+$0F",
+      "size": 1,
+      "meaning": "Current script marker. Bit 7 is terminal and bit 6 permits firing. Reads precede script advancement.",
+      "refs": [
+        "3FE74B",
+        "3FE87A",
+        "3FE96D",
+        "3FEA29",
+        "3FEA42",
+        "3FEA7A"
+      ]
+    },
+    {
+      "base": "Body direct page",
+      "offset": "+$1A..$1D",
+      "size": 4,
+      "meaning": "Signed 8.8 velocity words. The drop subtracts the Y word. Charge and rush integrate X alone.",
+      "refs": [
+        "3FE6CF",
+        "3FE6D1",
+        "3FE714",
+        "3FE889",
+        "3FE8EF",
+        "3FE8F7",
+        "3FE949",
+        "3FE94B"
+      ]
+    },
+    {
+      "base": "Body direct page",
+      "offset": "+$20",
+      "size": 2,
+      "meaning": "Low address $EC87 in data bank $06. Both five-byte contact records begin with X offset zero, Y offset -3 and radii 30 and 26. The final bytes are zero and four.",
+      "refs": [
+        "3FE6D3",
+        "3FE6D6",
+        "3FE98C"
+      ]
+    },
+    {
+      "base": "Body direct page",
+      "offset": "+$26",
+      "size": 1,
+      "meaning": "Player contact damage. Normal mode uses three, armored mode five.",
+      "refs": [
+        "3FE6A9",
+        "3FE959",
+        "3FE9E8",
+        "3FEAB2",
+        "3FEADF"
+      ]
+    },
+    {
+      "base": "Body direct page",
+      "offset": "+$27",
+      "size": 1,
+      "meaning": "HP in the low seven bits. The fill pulse sets bit 7. The chooser masks this bit before the threshold at twelve.",
+      "refs": [
+        "3FE69F",
+        "3FE762",
+        "3FE76B",
+        "3FE7B2",
+        "3FEBA1",
+        "3FEBA3"
+      ]
+    },
+    {
+      "base": "Body direct page",
+      "offset": "+$28",
+      "size": 1,
+      "meaning": "Current receiver. $18 normally, $0D for the rush and one during ordinary hit flash. $1F57 mirrors the normal or armored value.",
+      "refs": [
+        "3FE69A",
+        "3FE830",
+        "3FE95D",
+        "3FE9EC",
+        "3FEAB6"
+      ]
+    },
+    {
+      "base": "Body direct page",
+      "offset": "+$35",
+      "size": 1,
+      "meaning": "Forced-wall flag. Incremented after a line volley, checked before braking and cleared on normal impact.",
+      "refs": [
+        "3FE6A5",
+        "3FE890",
+        "3FE8B6",
+        "3FEA59"
+      ]
+    },
+    {
+      "base": "Body direct page",
+      "offset": "+$36",
+      "size": 1,
+      "meaning": "Local player restraint latch, separate from the player state byte.",
+      "refs": [
+        "3FE77C",
+        "3FE7A0",
+        "3FE914",
+        "3FEADB",
+        "3FEB66",
+        "3FEB81"
+      ]
+    },
+    {
+      "base": "Body direct page",
+      "offset": "+$39",
+      "size": 1,
+      "meaning": "Update countdown reused for landing, HP intervals, wall holds, recoil and recovery delays.",
+      "refs": [
+        "3FE736",
+        "3FE758",
+        "3FE804",
+        "3FE8A4",
+        "3FE9A3",
+        "3FEAD2"
+      ]
+    },
+    {
+      "base": "Body direct page",
+      "offset": "+$3A",
+      "size": 1,
+      "meaning": "Descending drill number, later reset to zero as the even defeat table offset.",
+      "refs": [
+        "3FE7D0",
+        "3FEA0B",
+        "3FEA32",
+        "3FEA73",
+        "3FEAE4",
+        "3FEC42"
+      ]
+    },
+    {
+      "base": "Body direct page",
+      "offset": "+$3B",
+      "size": 1,
+      "meaning": "Choice byte shared by braking and low-HP action selection. Rush setup stores two. Its truth value also gates the optional brake draw.",
+      "refs": [
+        "3FE6A1",
+        "3FE894",
+        "3FE955",
+        "3FEB56",
+        "3FEB60",
+        "3FEBD6"
+      ]
+    },
+    {
+      "base": "Body direct page",
+      "offset": "+$3D",
+      "size": 1,
+      "meaning": "Outstanding drill count. Line volleys set three before requesting any slots. Spread writes three after its allocation loop. Both paths can reserve more than were created.",
+      "refs": [
+        "3FE8FE",
+        "3FEA0D",
+        "3FEA85",
+        "3FEBC9",
+        "08AE06",
+        "08AE0B"
+      ]
+    },
+    {
+      "base": "Drill slot",
+      "offset": "+$0B",
+      "size": 1,
+      "meaning": "Line or spread number from the descending body cursor.",
+      "refs": [
+        "3FEC12",
+        "3FEC3F"
+      ]
+    },
+    {
+      "base": "Drill slot",
+      "offset": "+$38",
+      "size": 2,
+      "meaning": "Body slot address copied from D. This field belongs to the child rather than the body mask at the same offset.",
+      "refs": [
+        "3FEC76",
+        "3FEC77",
+        "08AE04"
+      ]
+    },
+    {
+      "base": "Drill slot",
+      "offset": "+$3C",
+      "size": 1,
+      "meaning": "Role offset. Zero for a line drill, two for the carry helper, four for spread.",
+      "refs": [
+        "3FEBEE",
+        "3FEC0D",
+        "3FEC3A"
+      ]
+    },
+    {
+      "base": "Encounter state",
+      "offset": "$1F54..$1F56",
+      "size": 3,
+      "meaning": "Mirror of the body state, action and substate. Cleared on admission and published after contact processing.",
+      "refs": [
+        "3FE645",
+        "3FE648",
+        "3FE64B",
+        "3FE7DA",
+        "3FE7DF",
+        "3FE7E4"
+      ]
+    },
+    {
+      "base": "Campaign state",
+      "offset": "$1FCA",
+      "size": 1,
+      "meaning": "Outside stage $0C, admission tests bit 6 and the completed path stores $FF.",
+      "refs": [
+        "3FE629",
+        "3FE62C",
+        "3FEB12"
+      ]
+    },
+    {
+      "base": "Campaign state",
+      "offset": "$1FDA",
+      "size": 1,
+      "meaning": "Rematch completion mask. The boss sets bit 6 at the end of the rematch.",
+      "refs": [
+        "3FEB20",
+        "01EBF8",
+        "01EC10"
+      ]
+    },
+    {
+      "base": "Campaign state",
+      "offset": "$1FE0",
+      "size": 1,
+      "meaning": "Room selector tested against $0A on stage $0C only.",
+      "refs": [
+        "3FE631",
+        "3FE634",
+        "01ECC3"
+      ]
+    },
+    {
+      "base": "Type zero pad",
+      "offset": "+$0B",
+      "size": 1,
+      "meaning": "Seven at stage $0C event 25. The activation mask uses this value directly and the destination tables use its predecessor.",
+      "refs": [
+        "01EBF3",
+        "01EC0B",
+        "01ECB7",
+        "01ECB9"
+      ]
+    },
+    {
+      "base": "Rematch configuration",
+      "offset": "$06:D850",
+      "size": 1,
+      "meaning": "Mask $40 for pad seven at (968,1330). Tests the bit written by the boss.",
+      "refs": [
+        "01EBF5",
+        "01EBF8",
+        "01EC0D",
+        "01EC10",
+        "3FEB20"
+      ]
+    },
+    {
+      "base": "Rematch configuration",
+      "offset": "$06:D870",
+      "size": 1,
+      "meaning": "Checkpoint table byte at index six, value eight.",
+      "refs": [
+        "01ECBA",
+        "01ECBD"
+      ]
+    },
+    {
+      "base": "Rematch configuration",
+      "offset": "$06:D87C",
+      "size": 1,
+      "meaning": "Room table byte at index six, value $0A.",
+      "refs": [
+        "01ECC0",
+        "01ECC3",
+        "3FE634"
+      ]
+    }
+  ],
+  "pointers": [
+    {
+      "at": "80FAD9",
+      "target": "80FCB0",
+      "use": "80DD24",
+      "width": 2,
+      "meaning": "Program-bank word for selector $55 at byte offset $AA. The dispatch and veneer use the bank $80 LoROM mirror here.",
+      "bank": "80"
+    },
+    {
+      "at": "80FCB1",
+      "target": "3FE5E4",
+      "use": "80FCB0",
+      "width": 3,
+      "meaning": "Long call operand in the type 3 selector $55 bridge.",
+      "bank": "3F"
+    },
+    {
+      "at": "3FE5E9",
+      "target": "3FE617",
+      "use": "3FE5E6",
+      "width": 2,
+      "meaning": "Admission and entrance. Byte offset $00 from the start of the table.",
+      "bank": "3F"
+    },
+    {
+      "at": "3FE5EB",
+      "target": "3FE793",
+      "use": "3FE5E6",
+      "width": 2,
+      "meaning": "Active update. Byte offset $02 from the start of the table.",
+      "bank": "3F"
+    },
+    {
+      "at": "3FE5ED",
+      "target": "3FEAE4",
+      "use": "3FE5E6",
+      "width": 2,
+      "meaning": "Defeat. Byte offset $04 from the start of the table.",
+      "bank": "3F"
+    },
+    {
+      "at": "3FE5EF",
+      "target": "3FE5F5",
+      "use": "3FE5E6",
+      "width": 2,
+      "meaning": "Timer alternate. Byte offset $06 from the start of the table.",
+      "bank": "3F"
+    },
+    {
+      "at": "3FE5F1",
+      "target": "3FE601",
+      "use": "3FE5E6",
+      "width": 2,
+      "meaning": "Restore active state. Byte offset $08 from the start of the table.",
+      "bank": "3F"
+    },
+    {
+      "at": "3FE5F3",
+      "target": "3FE607",
+      "use": "3FE5E6",
+      "width": 2,
+      "meaning": "Shared status handling. Byte offset $0A from the start of the table.",
+      "bank": "3F"
+    },
+    {
+      "at": "3FE61C",
+      "target": "3FE622",
+      "use": "3FE619",
+      "width": 2,
+      "meaning": "Route admission. Byte offset $00 from the start of the table.",
+      "bank": "3F"
+    },
+    {
+      "at": "3FE61E",
+      "target": "3FE675",
+      "use": "3FE619",
+      "width": 2,
+      "meaning": "Wait before actor initialization. Byte offset $02 from the start of the table.",
+      "bank": "3F"
+    },
+    {
+      "at": "3FE620",
+      "target": "3FE6E6",
+      "use": "3FE619",
+      "width": 2,
+      "meaning": "Entrance and health preparation. Byte offset $04 from the start of the table.",
+      "bank": "3F"
+    },
+    {
+      "at": "3FE6F3",
+      "target": "3FE6FD",
+      "use": "3FE6E8",
+      "width": 2,
+      "meaning": "Start descent at byte offset $00.",
+      "bank": "3F"
+    },
+    {
+      "at": "3FE6F5",
+      "target": "3FE714",
+      "use": "3FE6E8",
+      "width": 2,
+      "meaning": "Wait for ground at byte offset $02.",
+      "bank": "3F"
+    },
+    {
+      "at": "3FE6F7",
+      "target": "3FE739",
+      "use": "3FE6E8",
+      "width": 2,
+      "meaning": "Count down at byte offset $04.",
+      "bank": "3F"
+    },
+    {
+      "at": "3FE6F9",
+      "target": "3FE74B",
+      "use": "3FE6E8",
+      "width": 2,
+      "meaning": "Wait for terminal pose at byte offset $06.",
+      "bank": "3F"
+    },
+    {
+      "at": "3FE6FB",
+      "target": "3FE758",
+      "use": "3FE6E8",
+      "width": 2,
+      "meaning": "Fill HP at byte offset $08.",
+      "bank": "3F"
+    },
+    {
+      "at": "3FE84F",
+      "target": "3FE85D",
+      "use": "3FE79D",
+      "width": 2,
+      "meaning": "Normal charge at byte offset $00.",
+      "bank": "3F"
+    },
+    {
+      "at": "3FE851",
+      "target": "3FE926",
+      "use": "3FE79D",
+      "width": 2,
+      "meaning": "Armored rush at byte offset $02.",
+      "bank": "3F"
+    },
+    {
+      "at": "3FE853",
+      "target": "3FE9F4",
+      "use": "3FE79D",
+      "width": 2,
+      "meaning": "Line drill volley at byte offset $04.",
+      "bank": "3F"
+    },
+    {
+      "at": "3FE855",
+      "target": "3FEA62",
+      "use": "3FE79D",
+      "width": 2,
+      "meaning": "Spread drill attack at byte offset $06.",
+      "bank": "3F"
+    },
+    {
+      "at": "3FE857",
+      "target": "3FEA9A",
+      "use": "3FE79D",
+      "width": 2,
+      "meaning": "Timed recoil at byte offset $08.",
+      "bank": "3F"
+    },
+    {
+      "at": "3FE859",
+      "target": "3FEAAA",
+      "use": "3FE79D",
+      "width": 2,
+      "meaning": "End armored reaction at byte offset $0A.",
+      "bank": "3F"
+    },
+    {
+      "at": "3FE85B",
+      "target": "3FEABE",
+      "use": "3FE79D",
+      "width": 2,
+      "meaning": "Alternate recovery at byte offset $0C.",
+      "bank": "3F"
+    },
+    {
+      "at": "3FE862",
+      "target": "3FE86C",
+      "use": "3FE85F",
+      "width": 2,
+      "meaning": "Prepare charge at byte offset $00.",
+      "bank": "3F"
+    },
+    {
+      "at": "3FE864",
+      "target": "3FE87A",
+      "use": "3FE85F",
+      "width": 2,
+      "meaning": "Wait for opening at byte offset $02.",
+      "bank": "3F"
+    },
+    {
+      "at": "3FE866",
+      "target": "3FE889",
+      "use": "3FE85F",
+      "width": 2,
+      "meaning": "Travel at byte offset $04.",
+      "bank": "3F"
+    },
+    {
+      "at": "3FE868",
+      "target": "3FE8DC",
+      "use": "3FE85F",
+      "width": 2,
+      "meaning": "Decelerate at byte offset $06.",
+      "bank": "3F"
+    },
+    {
+      "at": "3FE86A",
+      "target": "3FE910",
+      "use": "3FE85F",
+      "width": 2,
+      "meaning": "Wall recovery at byte offset $08.",
+      "bank": "3F"
+    },
+    {
+      "at": "3FE92B",
+      "target": "3FE935",
+      "use": "3FE928",
+      "width": 2,
+      "meaning": "Prepare armored charge at byte offset $00.",
+      "bank": "3F"
+    },
+    {
+      "at": "3FE92D",
+      "target": "3FE969",
+      "use": "3FE928",
+      "width": 2,
+      "meaning": "Wait for opening at byte offset $02.",
+      "bank": "3F"
+    },
+    {
+      "at": "3FE92F",
+      "target": "3FE97C",
+      "use": "3FE928",
+      "width": 2,
+      "meaning": "Travel at byte offset $04.",
+      "bank": "3F"
+    },
+    {
+      "at": "3FE931",
+      "target": "3FE9BA",
+      "use": "3FE928",
+      "width": 2,
+      "meaning": "Wall recovery at byte offset $06.",
+      "bank": "3F"
+    },
+    {
+      "at": "3FE933",
+      "target": "3FE9DC",
+      "use": "3FE928",
+      "width": 2,
+      "meaning": "Restore receiver at byte offset $08.",
+      "bank": "3F"
+    },
+    {
+      "at": "3FE9F9",
+      "target": "3FEA05",
+      "use": "3FE9F6",
+      "width": 2,
+      "meaning": "Prepare volley at byte offset $00.",
+      "bank": "3F"
+    },
+    {
+      "at": "3FE9FB",
+      "target": "3FEA1A",
+      "use": "3FE9F6",
+      "width": 2,
+      "meaning": "Wait for opening at byte offset $02.",
+      "bank": "3F"
+    },
+    {
+      "at": "3FE9FD",
+      "target": "3FEA29",
+      "use": "3FE9F6",
+      "width": 2,
+      "meaning": "First release at byte offset $04.",
+      "bank": "3F"
+    },
+    {
+      "at": "3FE9FF",
+      "target": "3FEA39",
+      "use": "3FE9F6",
+      "width": 2,
+      "meaning": "Wait for terminal flag at byte offset $06.",
+      "bank": "3F"
+    },
+    {
+      "at": "3FEA01",
+      "target": "3FEA42",
+      "use": "3FE9F6",
+      "width": 2,
+      "meaning": "Further releases at byte offset $08.",
+      "bank": "3F"
+    },
+    {
+      "at": "3FEA03",
+      "target": "3FEA55",
+      "use": "3FE9F6",
+      "width": 2,
+      "meaning": "Finish at byte offset $0A.",
+      "bank": "3F"
+    },
+    {
+      "at": "3FEA67",
+      "target": "3FEA6D",
+      "use": "3FEA64",
+      "width": 2,
+      "meaning": "Prepare at byte offset $00.",
+      "bank": "3F"
+    },
+    {
+      "at": "3FEA69",
+      "target": "3FEA7A",
+      "use": "3FEA64",
+      "width": 2,
+      "meaning": "Release at byte offset $02.",
+      "bank": "3F"
+    },
+    {
+      "at": "3FEA6B",
+      "target": "3FEA92",
+      "use": "3FEA64",
+      "width": 2,
+      "meaning": "Finish at byte offset $04.",
+      "bank": "3F"
+    },
+    {
+      "at": "3FEAE9",
+      "target": "3FEAEF",
+      "use": "3FEAE6",
+      "width": 2,
+      "meaning": "Begin defeat at byte offset $00.",
+      "bank": "3F"
+    },
+    {
+      "at": "3FEAEB",
+      "target": "3FEB06",
+      "use": "3FEAE6",
+      "width": 2,
+      "meaning": "Continue defeat at byte offset $02.",
+      "bank": "3F"
+    },
+    {
+      "at": "3FEAED",
+      "target": "3FEB0A",
+      "use": "3FEAE6",
+      "width": 2,
+      "meaning": "Apply stage result at byte offset $04.",
+      "bank": "3F"
+    },
+    {
+      "at": "3FE86D",
+      "target": "3FEB27",
+      "use": "3FE86C",
+      "width": 2,
+      "meaning": "Facing and brake selection.",
+      "bank": "3F"
+    },
+    {
+      "at": "3FE995",
+      "target": "3FEBE1",
+      "use": "3FE994",
+      "width": 2,
+      "meaning": "Request a carry helper on overlap.",
+      "bank": "3F"
+    },
+    {
+      "at": "3FEA30",
+      "target": "3FEC02",
+      "use": "3FEA2F",
+      "width": 2,
+      "meaning": "First line drill request.",
+      "bank": "3F"
+    },
+    {
+      "at": "3FEA81",
+      "target": "3FEC1A",
+      "use": "3FEA80",
+      "width": 2,
+      "meaning": "Start the spread loop.",
+      "bank": "3F"
+    },
+    {
+      "at": "3FEC23",
+      "target": "3FEC48",
+      "use": "3FEC22",
+      "width": 2,
+      "meaning": "Common child slot setup.",
+      "bank": "3F"
+    },
+    {
+      "at": "3FE7B0",
+      "target": "3FE7EF",
+      "use": "3FE7AF",
+      "width": 2,
+      "meaning": "Local weapon reaction.",
+      "bank": "3F"
+    },
+    {
+      "at": "3FE7F6",
+      "target": "3FE838",
+      "use": "3FE7F5",
+      "width": 2,
+      "meaning": "Column whitelist.",
+      "bank": "3F"
+    },
+    {
+      "at": "3FE62F",
+      "target": "3FEB0A",
+      "use": "3FE62E",
+      "width": 2,
+      "meaning": "Already-completed ordinary stage takes the result path.",
+      "bank": "3F"
+    },
+    {
+      "at": "3FE697",
+      "target": "02E15C",
+      "use": "3FE696",
+      "width": 3,
+      "meaning": "Enemy definition loader using five bytes per ID.",
+      "bank": "02"
+    },
+    {
+      "at": "3FEB03",
+      "target": "02E0BA",
+      "use": "3FEB02",
+      "width": 3,
+      "meaning": "Common defeat setup.",
+      "bank": "02"
+    },
+    {
+      "at": "3FEB07",
+      "target": "02E0E6",
+      "use": "3FEB06",
+      "width": 3,
+      "meaning": "Common defeat continuation.",
+      "bank": "02"
+    },
+    {
+      "at": "3FEB1B",
+      "target": "04D8E1",
+      "use": "3FEB1A",
+      "width": 3,
+      "meaning": "Rematch checkpoint and transition writes.",
+      "bank": "04"
+    },
+    {
+      "at": "3FEC1D",
+      "target": "02D8DE",
+      "use": "3FEC1C",
+      "width": 3,
+      "meaning": "Eight-slot projectile allocator.",
+      "bank": "02"
+    },
+    {
+      "at": "80F4B5",
+      "target": "80F504",
+      "use": "80DB04",
+      "width": 2,
+      "meaning": "Type zero pad word in the same LoROM bank mirror.",
+      "bank": "80"
+    },
+    {
+      "at": "80F505",
+      "target": "01EBB8",
+      "use": "80F504",
+      "width": 3,
+      "meaning": "Pad controller long address.",
+      "bank": "01"
+    },
+    {
+      "at": "01EC09",
+      "target": "01ECB3",
+      "use": "01EC00",
+      "width": 2,
+      "meaning": "Pad substate six runs the final countdown and table reads.",
+      "bank": "01"
+    },
+    {
+      "at": "80F9F8",
+      "target": "08AB9B",
+      "use": "80F9F7",
+      "width": 3,
+      "meaning": "Long address for all three drill roles.",
+      "bank": "08"
+    },
+    {
+      "at": "08ABA0",
+      "target": "08ABAC",
+      "use": "08AB9D",
+      "width": 2,
+      "meaning": "Initialize the child without yet running its role.",
+      "bank": "08"
+    },
+    {
+      "at": "08ABA2",
+      "target": "08ABCF",
+      "use": "08AB9D",
+      "width": 2,
+      "meaning": "Dispatch the active child or suppress it on boss defeat.",
+      "bank": "08"
+    },
+    {
+      "at": "08ABE4",
+      "target": "08ABEA",
+      "use": "08ABE1",
+      "width": 2,
+      "meaning": "Line drill.",
+      "bank": "08"
+    },
+    {
+      "at": "08ABE6",
+      "target": "08ACED",
+      "use": "08ABE1",
+      "width": 2,
+      "meaning": "Carry helper.",
+      "bank": "08"
+    },
+    {
+      "at": "08ABE8",
+      "target": "08AD4C",
+      "use": "08ABE1",
+      "width": 2,
+      "meaning": "Spread drill.",
+      "bank": "08"
+    }
+  ],
+  "gaps": [
+    "XSharp.Bosses.X3/Module.cs returns null for this registration when the variant is nonzero or CurrentStage equals 12. TunnelRhinoControl.Tick has a separate rematch predicate, but the registered callback excludes the packaged rematch. No alternate host route is established here. The packaged stage 12 checkpoint list also contains only IDs 0, 1 and 2. Restoring the native rematch requires the checkpoint-eight route as well as the room selector.",
+    "Static evidence only. The pad chain does not establish a completed round trip or exact frame timing. Player-control requests can fail their own gates. The attack helpers consume external collision, script and RNG state.",
+    "The slot counter can remain nonzero after partial allocation. The reviewed removal path decrements it for a retiring drill. Additional child physics, offscreen scheduling and simultaneous contacts were not replayed.",
+    "The three bytes at $3F:EC17..EC19 lie between an unconditional branch and the spread entry. No direct reference was identified in the reviewed bank, so they are not counted as executed instructions."
+  ]
+}

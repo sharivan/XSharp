@@ -1,0 +1,1348 @@
+{
+  "id": "x2-pool-f90d-0e",
+  "game": "X2",
+  "title": "Speed Burner shot $0E, ground child and underwater alias $23",
+  "summary": "Speed Burner weapon IDs $0E and $23 share a single bridge at $80:F99F. A zero parameter starts the primary shot. A nonzero parameter starts a timed moving child. The primary shot can also rewrite its own ID to $23 and enter major offset $0E in the same record. This third path uses a pair of linked effects from the separate $0B48 pool. The $F90D pool has no direct stage-event family.",
+  "sources": [
+    "docs/parity/x2-speed-burner/README.md",
+    "docs/parity/native-code/x2/x2-weapon-slots.md",
+    "docs/parity/native-code/x2/x2-service-01892b.md",
+    "docs/parity/native-code/x2/x2-service-08ba64.md"
+  ],
+  "blocks": [
+    {
+      "at": "80D0A0",
+      "m": 8,
+      "x": 8,
+      "role": "Ordinary pass over nine $40-byte weapon slots",
+      "notes": {
+        "80D0A5": "Select each record as direct page.",
+        "80D0AC": "Update any nonzero header.",
+        "80D0B2": "Switch scan path if the mode changed.",
+        "80D0BA": "Limit $1318 is exclusive. The last record starts at $12D8."
+      },
+      "count": 16
+    },
+    {
+      "at": "80D0C2",
+      "m": 8,
+      "x": 8,
+      "role": "Restricted pass",
+      "notes": {
+        "80D0CE": "Only a negative active header updates.",
+        "80D0D0": "Enter after the coordinate snapshot."
+      },
+      "count": 9
+    },
+    {
+      "at": "80D0D5",
+      "m": 8,
+      "x": 8,
+      "role": "Visibility-only alternative and loop advance",
+      "notes": {
+        "80D0D7": "A positive active header reaches the service only with bit 7 of +$0E set.",
+        "80D0E0": "If the mode cleared, return to the ordinary advance."
+      },
+      "count": 12
+    },
+    {
+      "at": "80D0F0",
+      "m": 8,
+      "x": 8,
+      "role": "Select a weapon bridge by doubled byte ID",
+      "notes": {
+        "80D0F4": "Snapshot integer X at +$22.",
+        "80D0F8": "Snapshot integer Y at +$24.",
+        "80D0FE": "Clear bit 7 of +$0E.",
+        "80D104": "The tail jump keeps the short return address of the scan caller."
+      },
+      "count": 12
+    },
+    {
+      "at": "80F99F",
+      "m": 8,
+      "x": 8,
+      "role": "Single bridge shared by two indexed words",
+      "notes": {
+        "80F99F": "Both IDs enter the same long routine. RTS then returns to the scan caller."
+      },
+      "count": 2
+    },
+    {
+      "at": "02ADB5",
+      "m": 8,
+      "x": 8,
+      "role": "Dispatch major offsets without scaling",
+      "notes": {
+        "02ADB5": "The stored byte is already an even table offset.",
+        "02ADB7": "Eight bank-$02 words cover offsets $00 through $0E. No local bounds check."
+      },
+      "count": 2
+    },
+    {
+      "at": "02ADCA",
+      "m": 8,
+      "x": 8,
+      "role": "Default to the primary path",
+      "notes": {
+        "02ADCC": "Start at major offset $02.",
+        "02ADD6": "Reset the termination latch.",
+        "02ADDA": "Set sequence group $25.",
+        "02ADDE": "Zero parameter branches to primary setup."
+      },
+      "count": 11
+    },
+    {
+      "at": "02ADE0",
+      "m": 8,
+      "x": 8,
+      "role": "Nonzero parameter selects the timed child",
+      "notes": {
+        "02ADE2": "Set the major offset and +$30 to $0C.",
+        "02ADE8": "Set the first timer to $3C.",
+        "02ADEE": "Account for the child here.",
+        "02ADF6": "Set signed horizontal speed of magnitude $0100.",
+        "02ADFC": "Store $FC00 for downward movement under the subtraction service.",
+        "02AE05": "Clear contact flags.",
+        "02AE09": "Initialize sequence one."
+      },
+      "count": 19
+    },
+    {
+      "at": "02AE0D",
+      "m": 8,
+      "x": 8,
+      "role": "Primary shot setup and first environment check",
+      "notes": {
+        "02AE18": "Adopt bits $70 of player attributes and set $06.",
+        "02AE1A": "Place using the player and the +$3C offset index.",
+        "02AE25": "Set signed horizontal speed of magnitude $0500.",
+        "02AE2D": "Set the initial table reference to $B7B4.",
+        "02AE38": "This initial check also tests $0A48.",
+        "02AE3D": "Select request $39 after a rewrite."
+      },
+      "count": 22
+    },
+    {
+      "at": "02AE41",
+      "m": 8,
+      "x": 8,
+      "role": "Finish initialization even if the ID changed",
+      "notes": {
+        "02AE41": "Choose request $38 for the ordinary result.",
+        "02AE43": "Submit the chosen request.",
+        "02AE49": "Both outcomes initialize sequence six.",
+        "02AE51": "Transfer to the visibility service."
+      },
+      "count": 6
+    },
+    {
+      "at": "02AFAE",
+      "m": 16,
+      "x": 8,
+      "role": "Horizontal sign from a word BIT",
+      "notes": {
+        "02AFAE": "With M16, V samples bit 6 of +$11.",
+        "02AFB0": "Set means keep the positive magnitude. Otherwise negate it.",
+        "02AFB6": "Store the signed velocity word."
+      },
+      "count": 6
+    },
+    {
+      "at": "02AE55",
+      "m": 8,
+      "x": 8,
+      "role": "Primary visibility gate",
+      "notes": {
+        "02AE57": "Continue only for nonzero +$0E.",
+        "02AE5B": "Otherwise schedule release for the next update."
+      },
+      "count": 5
+    },
+    {
+      "at": "02AE5E",
+      "m": 8,
+      "x": 8,
+      "role": "Update the primary action and recheck the environment",
+      "notes": {
+        "02AE60": "Two local action words.",
+        "02AE63": "Clear the probe offset after the action.",
+        "02AE65": "The repeated check bypasses the initial $0A48 test.",
+        "02AE6C": "Move horizontally even on an ID rewrite."
+      },
+      "count": 7
+    },
+    {
+      "at": "02AE78",
+      "m": 8,
+      "x": 8,
+      "role": "First primary action",
+      "notes": {
+        "02AE7A": "Negative +$0F selects action two and sequence seven.",
+        "02AE8A": "Try the timed child before refreshing the table reference.",
+        "02AE8D": "Tail jump to the low-nibble lookup."
+      },
+      "count": 9
+    },
+    {
+      "at": "02AE90",
+      "m": 8,
+      "x": 8,
+      "role": "Second primary action",
+      "notes": {
+        "02AE94": "Attempt a separate effect first.",
+        "02AE97": "Then attempt the same timed child."
+      },
+      "count": 3
+    },
+    {
+      "at": "02AF6A",
+      "m": 8,
+      "x": 8,
+      "role": "Update the primary reference",
+      "notes": {
+        "02AF6E": "Only the low nibble of +$0F participates.",
+        "02AF73": "The shifts give a four-byte stride and clear carry.",
+        "02AF76": "Store $B7B4 + 4 * nibble."
+      },
+      "count": 9
+    },
+    {
+      "at": "02B018",
+      "m": 8,
+      "x": 8,
+      "role": "Decide whether to rewrite this record",
+      "notes": {
+        "02B01B": "Only setup includes the $0A48 shortcut.",
+        "02B023": "Mask the probe result to six bits.",
+        "02B02B": "Codes $0E and $0D both select the rewrite.",
+        "02B032": "A zero height reference disables this comparison.",
+        "02B038": "Equality also leaves the ID alone.",
+        "02B03A": "Rewrite if the nonzero reference is strictly less than unsigned integer Y.",
+        "02B03C": "Return zero otherwise."
+      },
+      "count": 18
+    },
+    {
+      "at": "02B03F",
+      "m": 8,
+      "x": 8,
+      "role": "Reclassify the existing shot in place",
+      "notes": {
+        "02B041": "Set major offset $0E.",
+        "02B043": "Restart its local action at zero.",
+        "02B045": "Set the parameter to $0E.",
+        "02B049": "Set ID $23 and return with A=$23. No allocation occurs."
+      },
+      "count": 7
+    },
+    {
+      "at": "02AE9A",
+      "m": 8,
+      "x": 8,
+      "role": "Timed child dispatcher",
+      "notes": {
+        "02AE9C": "Select the three child actions.",
+        "02AE9F": "Every local return reaches the contact service, even when scheduling release."
+      },
+      "count": 3
+    },
+    {
+      "at": "02AEA9",
+      "m": 8,
+      "x": 8,
+      "role": "Expire before testing contact",
+      "notes": {
+        "02AEAB": "The call reducing the first timer to zero bypasses the contact test.",
+        "02AEAF": "Schedule release directly."
+      },
+      "count": 5
+    },
+    {
+      "at": "02AEB2",
+      "m": 8,
+      "x": 8,
+      "role": "Handle contact during the first countdown",
+      "notes": {
+        "02AEB4": "Default +$2F to one.",
+        "02AEBA": "Bit $04 clear skips the transition and keeps moving.",
+        "02AEBE": "Bit set enters action two.",
+        "02AEC4": "Restart at $3C.",
+        "02AECB": "Set horizontal magnitude $0200.",
+        "02AED2": "Update both axes after either outcome."
+      },
+      "count": 17
+    },
+    {
+      "at": "02AED7",
+      "m": 8,
+      "x": 8,
+      "role": "Second timeout starts the final sequence",
+      "notes": {
+        "02AED9": "Nonzero remaining time still requires the continuation tests.",
+        "02AEDD": "Select action four.",
+        "02AEE1": "Initialize sequence two."
+      },
+      "count": 7
+    },
+    {
+      "at": "02AEE6",
+      "m": 8,
+      "x": 8,
+      "role": "Continue only with contact and visibility",
+      "notes": {
+        "02AEEA": "Loss of bit $04 also starts action four.",
+        "02AEEE": "Either low contact bit terminates this action.",
+        "02AEFA": "A zero visibility result does likewise.",
+        "02AEFC": "Only the continuing path moves horizontally here."
+      },
+      "count": 11
+    },
+    {
+      "at": "02AF01",
+      "m": 8,
+      "x": 8,
+      "role": "Wait for sequence flag bit 7",
+      "notes": {
+        "02AF03": "Skip scheduling release while bit 7 is clear.",
+        "02AF07": "Write major offset $0A.",
+        "02AF11": "Still move on the transition update."
+      },
+      "count": 8
+    },
+    {
+      "at": "02AF16",
+      "m": 8,
+      "x": 8,
+      "role": "Three major offsets share this termination handler",
+      "notes": {
+        "02AF18": "A nonzero parameter branches directly to release.",
+        "02AF1E": "For parameter zero set the one-time latch.",
+        "02AF22": "Initialize sequence eight just once.",
+        "02AF2C": "Negative +$0F schedules release."
+      },
+      "count": 14
+    },
+    {
+      "at": "02AF3A",
+      "m": 8,
+      "x": 8,
+      "role": "Common release",
+      "notes": {
+        "02AF3A": "Decrement the shared active count.",
+        "02AF3D": "Tail-call the record clear service."
+      },
+      "count": 2
+    },
+    {
+      "at": "00DB67",
+      "m": 8,
+      "x": 8,
+      "role": "Clear the weapon record",
+      "notes": {
+        "00DB69": "Zero the header and action words.",
+        "00DB6D": "Also zero the words at +$0E and +$2C."
+      },
+      "count": 7
+    },
+    {
+      "at": "02AF41",
+      "m": 8,
+      "x": 8,
+      "role": "Range gate for major offset $0E",
+      "notes": {
+        "02AF45": "Carry clear permits the action dispatch.",
+        "02AF49": "Outside the expanded window schedule release."
+      },
+      "count": 5
+    },
+    {
+      "at": "02AF4C",
+      "m": 8,
+      "x": 8,
+      "role": "Select the rewritten record action",
+      "notes": {
+        "02AF4E": "Tail dispatch by +$02 through two words."
+      },
+      "count": 2
+    },
+    {
+      "at": "02AF55",
+      "m": 8,
+      "x": 8,
+      "role": "First action of the rewritten shot",
+      "notes": {
+        "02AF57": "Advance before attempting either effect, preventing automatic retry.",
+        "02AF59": "Request up to two linked effects.",
+        "02AF5E": "Select sequence five."
+      },
+      "count": 6
+    },
+    {
+      "at": "02AF66",
+      "m": 8,
+      "x": 8,
+      "role": "Later action of the rewritten shot",
+      "notes": {
+        "02AF66": "Horizontal motion only after passing the range gate."
+      },
+      "count": 1
+    },
+    {
+      "at": "02AF7B",
+      "m": 8,
+      "x": 8,
+      "role": "Check before requesting a ground child",
+      "notes": {
+        "02AF80": "Only updates with $09CC modulo four equal to zero attempt the probe.",
+        "02AF84": "Set vertical offset $18 before the terrain service.",
+        "02AF8C": "Use the unmasked result. Values below $33 skip the allocation.",
+        "02AF8E": "Request another weapon slot."
+      },
+      "count": 9
+    },
+    {
+      "at": "02AF92",
+      "m": 8,
+      "x": 16,
+      "role": "Configure the child only when allocation succeeds",
+      "notes": {
+        "02AF92": "Exhaustion skips initialization. The primary remains active.",
+        "02AF99": "Write ID $0E into this distinct weapon slot.",
+        "02AF9E": "Parameter one selects the ground path.",
+        "02AFA3": "Copy attributes including the direction bit.",
+        "02AFA8": "Copy the two integer coordinates only."
+      },
+      "count": 12
+    },
+    {
+      "at": "00DB02",
+      "m": 8,
+      "x": 8,
+      "role": "Scan the nine weapon slots",
+      "notes": {
+        "00DB07": "Test for a zero word.",
+        "00DB0A": "Select the first match.",
+        "00DB12": "A full search ends with X=$1318 and Z clear."
+      },
+      "count": 13
+    },
+    {
+      "at": "00DAFF",
+      "m": 16,
+      "x": 16,
+      "role": "Return from a successful allocation",
+      "notes": {
+        "00DAFF": "Set M8 and Z, leaving X16."
+      },
+      "count": 2
+    },
+    {
+      "at": "02AFB9",
+      "m": 8,
+      "x": 8,
+      "role": "Try an independent trail effect during primary action two",
+      "notes": {
+        "02AFBE": "Only every fourth shared tick qualifies.",
+        "02AFC0": "Use the $20-byte effect pool."
+      },
+      "count": 4
+    },
+    {
+      "at": "02AFC4",
+      "m": 8,
+      "x": 16,
+      "role": "Set up a trail effect",
+      "notes": {
+        "02AFC4": "An unsuccessful search skips the stores.",
+        "02AFCB": "Assign effect ID $06.",
+        "02AFD3": "Parameter zero selects the unlinked variant."
+      },
+      "count": 11
+    },
+    {
+      "at": "02AFDE",
+      "m": 8,
+      "x": 8,
+      "role": "Request up to two linked underwater effects",
+      "notes": {
+        "02AFE0": "Start with Y=1 and repeat for Y=0.",
+        "02AFE7": "Stop on the first failure. An earlier success is retained.",
+        "02AFF4": "The variants are $81 then $80.",
+        "02B001": "Transfer the parent direct page into A16.",
+        "02B002": "Store it as the two-byte parent link.",
+        "02B008": "After the second success Y wraps to $FFFF and terminates the loop."
+      },
+      "count": 21
+    },
+    {
+      "at": "02B00D",
+      "m": 16,
+      "x": 16,
+      "role": "Share the integer position copy",
+      "notes": {
+        "02B00F": "Copy X at +$05 to the allocated slot.",
+        "02B014": "Copy Y at +$08. Fraction bytes are untouched."
+      },
+      "count": 5
+    },
+    {
+      "at": "00DAB1",
+      "m": 8,
+      "x": 16,
+      "role": "Locate an effect record",
+      "notes": {
+        "00DAB6": "Read a word header in the effect pool.",
+        "00DAC1": "There are twelve $20-byte slots below $0CC8."
+      },
+      "count": 13
+    },
+    {
+      "at": "80D14D",
+      "m": 8,
+      "x": 8,
+      "role": "Dispatch the separate effects",
+      "notes": {
+        "80D153": "ID $06 selects a $0C displacement.",
+        "80D157": "Read a bank-$80 word from the effect table."
+      },
+      "count": 7
+    },
+    {
+      "at": "80FA1E",
+      "m": 8,
+      "x": 8,
+      "role": "Effect bridge used by the two producer paths",
+      "notes": {
+        "80FA1E": "ID $06 in the effect pool reaches $02:AAA4."
+      },
+      "count": 2
+    },
+    {
+      "at": "02AAA4",
+      "m": 8,
+      "x": 8,
+      "role": "Separate the two parameter classes",
+      "notes": {
+        "02AAA6": "The zero-parameter trail uses $02:AAAB.",
+        "02AAA8": "Negative parameters $81 and $80 enter $02:AB37."
+      },
+      "count": 3
+    },
+    {
+      "at": "08B6EA",
+      "m": 8,
+      "x": 8,
+      "role": "Player admission and weapon search",
+      "notes": {
+        "08B6EE": "Require the active count below the selected limit.",
+        "08B6F3": "A pending $1F1E blocks admission.",
+        "08B70F": "Selection $10 also passes through this state gate.",
+        "08B711": "Request a free weapon slot before resolving the selected ID."
+      },
+      "count": 20
+    },
+    {
+      "at": "08B715",
+      "m": 8,
+      "x": 16,
+      "role": "Activate an accepted candidate",
+      "notes": {
+        "08B715": "Pool exhaustion exits without calling the descriptor helper.",
+        "08B717": "The descriptor writes the selected actor byte.",
+        "08B733": "A nonzero +$3D can still prevent activation.",
+        "08B735": "Count the primary shot in the player record.",
+        "08B737": "Set the low header byte.",
+        "08B74D": "Selection $10 leaves Y at zero.",
+        "08B75B": "Primary Speed Burner starts with parameter zero."
+      },
+      "count": 31
+    },
+    {
+      "at": "08B8C9",
+      "m": 16,
+      "x": 16,
+      "role": "Select the default actor row after the resource gate",
+      "notes": {
+        "08B8C9": "Start with row displacement zero.",
+        "08B8D4": "Only request four takes the surcharge path."
+      },
+      "count": 5
+    },
+    {
+      "at": "08B8FC",
+      "m": 16,
+      "x": 16,
+      "role": "Resolve selection $10 to a weapon actor",
+      "notes": {
+        "08B8FC": "The surcharge path sets the second row offset to eleven.",
+        "08B902": "Ordinary requests enter here.",
+        "08B906": "Selection $10 halves to ordinal eight.",
+        "08B90C": "With DBR=$06, $AF69 holds $0E. The second row at $AF74 holds $17.",
+        "08B913": "Both results branch to the ordinary descriptor write."
+      },
+      "count": 12
+    },
+    {
+      "at": "08B923",
+      "m": 8,
+      "x": 16,
+      "role": "Commit the selected ID to the candidate in Y",
+      "notes": {
+        "08B923": "Store the selected actor in +$0A.",
+        "08B926": "X still holds the row index here.",
+        "08B92C": "Recover the candidate address for the caller."
+      },
+      "count": 6
+    },
+    {
+      "at": "80CEF1",
+      "m": 8,
+      "x": 8,
+      "role": "One scheduler path into the two record scans",
+      "notes": {
+        "80CEF4": "On this path zero $1F35 skips both calls.",
+        "80CEF9": "A clear $1F25 selects the ordinary weapon scan.",
+        "80CEFB": "Otherwise use the restricted scan."
+      },
+      "count": 6
+    },
+    {
+      "at": "80CF00",
+      "m": 8,
+      "x": 8,
+      "role": "Ordinary weapon scan and selection of the effect pass",
+      "notes": {
+        "80CF00": "Process weapon records.",
+        "80CF06": "With $1F25 clear the ordinary effect scan follows."
+      },
+      "count": 5
+    },
+    {
+      "at": "80CF0D",
+      "m": 8,
+      "x": 8,
+      "role": "Ordinary effect scan",
+      "notes": {
+        "80CF0D": "Call the $0B48 record loop."
+      },
+      "count": 1
+    },
+    {
+      "at": "80D107",
+      "m": 8,
+      "x": 8,
+      "role": "Match the effect dispatcher to the effect allocator",
+      "notes": {
+        "80D109": "The first record begins at $0B48.",
+        "80D113": "Process every occupied header.",
+        "80D11C": "The exclusive $0CC8 endpoint matches the allocator."
+      },
+      "count": 14
+    },
+    {
+      "at": "02AB37",
+      "m": 8,
+      "x": 8,
+      "role": "Initialize the two linked effects",
+      "notes": {
+        "02AB39": "Subsequent calls go straight to the parent check.",
+        "02AB3D": "Each initialized effect contributes to the shared active count.",
+        "02AB49": "Use the low seven parameter bits to select a starting offset.",
+        "02AB5C": "Even $80 adds three pixels to Y. Odd $81 selects minus three.",
+        "02AB65": "Store the displaced integer Y."
+      },
+      "count": 29
+    },
+    {
+      "at": "02AB73",
+      "m": 8,
+      "x": 8,
+      "role": "Check parent and visibility before updating an effect",
+      "notes": {
+        "02AB75": "Use the two-byte link as a low-RAM address.",
+        "02AB7C": "Zero parent header releases the effect. There is no ID comparison.",
+        "02AB80": "A live parent and nonzero local visibility continue at $02:AB89.",
+        "02AB82": "Otherwise undo the active count and release."
+      },
+      "count": 9
+    },
+    {
+      "at": "02AB89",
+      "m": 8,
+      "x": 8,
+      "role": "Update a live linked effect",
+      "notes": {
+        "02AB89": "Renew the motion row if its timer expired.",
+        "02AB8C": "Apply the two velocity components.",
+        "02AB96": "Finish with the visibility test."
+      },
+      "count": 5
+    },
+    {
+      "at": "02AB9A",
+      "m": 8,
+      "x": 8,
+      "role": "Eight-row linked-effect motion cycle",
+      "notes": {
+        "02AB9C": "Keep the existing velocities until the timer reaches zero.",
+        "02ABA0": "Load a new duration at the byte cursor.",
+        "02ABAC": "Read the horizontal word from row offset two.",
+        "02ABB1": "Read the vertical word at offset four.",
+        "02ABBA": "Advance by six bytes and wrap at $30."
+      },
+      "count": 21
+    },
+    {
+      "at": "08CB76",
+      "m": 8,
+      "x": 16,
+      "role": "Construct the terrain sample using signed offsets",
+      "notes": {
+        "08CB78": "X indexes the calling record while the direct page is zero.",
+        "08CB7F": "Add the sign-extended horizontal offset to integer X.",
+        "08CB8B": "Read the vertical offset.",
+        "08CB92": "Use integer Y plus that signed byte."
+      },
+      "count": 22
+    },
+    {
+      "at": "00D9AF",
+      "m": 8,
+      "x": 8,
+      "role": "Integrate the falling child coordinates",
+      "notes": {
+        "00D9B4": "Add horizontal speed to the low position word.",
+        "00D9C1": "Use the horizontal sign and carry for the high byte.",
+        "00D9CA": "Subtract vertical velocity from the low Y word.",
+        "00D9DC": "Complete the high byte using sign extension and borrow."
+      },
+      "count": 26
+    },
+    {
+      "at": "08CD5E",
+      "m": 8,
+      "x": 8,
+      "role": "Refresh contact flags after the child action",
+      "notes": {
+        "08CD64": "A zero +$20 pointer bypasses contact work.",
+        "08CD70": "Clear the contact byte while retaining the adjacent byte.",
+        "08CD75": "Run both contact helpers after the action has consumed the previous flags."
+      },
+      "count": 17
+    }
+  ],
+  "fields": [
+    {
+      "base": "Weapon record",
+      "offset": "+$00",
+      "size": 2,
+      "meaning": "The allocator tests a zero word. Successful allocation increments its low byte.",
+      "refs": [
+        "00DB07",
+        "02AF94",
+        "00DB69"
+      ]
+    },
+    {
+      "base": "Weapon record",
+      "offset": "+$01",
+      "size": 1,
+      "meaning": "Even major offset. The three paths use $02, $0C and $0E, and all may schedule $0A release.",
+      "refs": [
+        "02ADB5",
+        "02ADCC",
+        "02ADE2",
+        "02B041",
+        "02AF49"
+      ]
+    },
+    {
+      "base": "Weapon record",
+      "offset": "+$02",
+      "size": 1,
+      "meaning": "Unscaled action displacement within the current major state. The in-place alias change resets this byte.",
+      "refs": [
+        "02AE5E",
+        "02AE9A",
+        "02B043",
+        "02AF4C"
+      ]
+    },
+    {
+      "base": "Weapon record",
+      "offset": "+$0A",
+      "size": 1,
+      "meaning": "Weapon ID $0E for the primary and timed child. Conversion writes $23, which shares the same bridge.",
+      "refs": [
+        "80D100",
+        "02AF99",
+        "02B049"
+      ]
+    },
+    {
+      "base": "Weapon record",
+      "offset": "+$0B",
+      "size": 1,
+      "meaning": "Zero selects the primary setup. Ground children receive one. The alias rewrite stores $0E after initialization.",
+      "refs": [
+        "02ADDC",
+        "02AF9E",
+        "02B045",
+        "02AF16"
+      ]
+    },
+    {
+      "base": "Weapon record",
+      "offset": "+$0E",
+      "size": 1,
+      "meaning": "Visibility byte. The scan clears bit 7 before the controller tests for zero.",
+      "refs": [
+        "80D0FE",
+        "02AE55",
+        "02AEF8"
+      ]
+    },
+    {
+      "base": "Weapon record",
+      "offset": "+$0F",
+      "size": 1,
+      "meaning": "The sign bit gates sequence changes, while the low nibble indexes a four-byte table.",
+      "refs": [
+        "02AE78",
+        "02AF01",
+        "02AF26",
+        "02AF6C"
+      ]
+    },
+    {
+      "base": "Weapon record",
+      "offset": "+$11",
+      "size": 1,
+      "meaning": "Attributes include direction bit $40, sampled as V by BIT on the word at +$10.",
+      "refs": [
+        "02AE18",
+        "02AFAE",
+        "02AFA3"
+      ]
+    },
+    {
+      "base": "Weapon record",
+      "offset": "+$1A",
+      "size": 2,
+      "meaning": "Signed horizontal velocity. Magnitudes are $0500 primary, $0100 child before contact and $0200 child after contact.",
+      "refs": [
+        "02AE22",
+        "02ADF3",
+        "02AEC8",
+        "02AFB6"
+      ]
+    },
+    {
+      "base": "Weapon record",
+      "offset": "+$1C",
+      "size": 2,
+      "meaning": "Zero on the primary, $FC00 on the ground child. The two-axis service subtracts this word from Y.",
+      "refs": [
+        "02AE28",
+        "02ADFC",
+        "02AED2"
+      ]
+    },
+    {
+      "base": "Weapon record",
+      "offset": "+$20",
+      "size": 2,
+      "meaning": "Table reference initialized to $B7B4 for the shot and $B7C4 for the child. Primary action zero adds four times the low nibble of +$0F.",
+      "refs": [
+        "02AE01",
+        "02AE2D",
+        "02AF76"
+      ]
+    },
+    {
+      "base": "Weapon record",
+      "offset": "+$29",
+      "size": 2,
+      "meaning": "Horizontal and vertical probe offsets. The child check sets the vertical byte to $18, then the primary clears it for conversion.",
+      "refs": [
+        "02AF84",
+        "02AE63",
+        "02B01D"
+      ]
+    },
+    {
+      "base": "Weapon record",
+      "offset": "+$2B",
+      "size": 1,
+      "meaning": "Bit $04 allows the ground transition. In the second action either low contact bit ends travel.",
+      "refs": [
+        "02AE05",
+        "02AEB6",
+        "02AEE6",
+        "02AEEC"
+      ]
+    },
+    {
+      "base": "Weapon record",
+      "offset": "+$37",
+      "size": 1,
+      "meaning": "Two consecutive countdowns of up to 60 calls each. A pre-contact timeout schedules release. The later timeout starts the final sequence.",
+      "refs": [
+        "02ADE8",
+        "02AEA9",
+        "02AEC4",
+        "02AED7"
+      ]
+    },
+    {
+      "base": "Weapon record",
+      "offset": "+$38",
+      "size": 1,
+      "meaning": "Prevents repeated sequence-eight initialization while waiting for the primary termination flag.",
+      "refs": [
+        "02ADD6",
+        "02AF1A",
+        "02AF1E"
+      ]
+    },
+    {
+      "base": "Effect record",
+      "offset": "+$0B",
+      "size": 1,
+      "meaning": "ID $06 uses zero for a trail or $81 and $80 for the linked pair.",
+      "refs": [
+        "02AFD3",
+        "02AFF4",
+        "02AAA4"
+      ]
+    },
+    {
+      "base": "Effect record",
+      "offset": "+$0C",
+      "size": 2,
+      "meaning": "Low-RAM address of the rewritten weapon record, copied from D.",
+      "refs": [
+        "02B001",
+        "02B002",
+        "02AB75",
+        "02AB77"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$09CC",
+      "size": 1,
+      "meaning": "The low two bits must both be zero to attempt a ground child or trail.",
+      "refs": [
+        "02AF7B",
+        "02AF7E",
+        "02AFB9",
+        "02AFBC"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$0A0D",
+      "size": 1,
+      "meaning": "Active count incremented during child setup and decremented on release. A conversion reuses the existing record.",
+      "refs": [
+        "02ADEE",
+        "02AF3A"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$0A48",
+      "size": 1,
+      "meaning": "Nonzero forces the initial water conversion. Later primary calls start after this test.",
+      "refs": [
+        "02B018",
+        "02B01B",
+        "02AE65"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$1F40",
+      "size": 2,
+      "meaning": "Unsigned waterline. Zero disables this comparison. A strictly larger integer Y converts the current record.",
+      "refs": [
+        "02B02F",
+        "02B034",
+        "02B03A"
+      ]
+    },
+    {
+      "base": "Player",
+      "offset": "+$33",
+      "size": 1,
+      "meaning": "Even selection $10 resolves to ordinal eight. Request $04 uses another actor.",
+      "refs": [
+        "08B749",
+        "08B904",
+        "08B906"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$0004",
+      "size": 2,
+      "meaning": "Actor row displacement zero or eleven. Only the low byte participates in the final addition.",
+      "refs": [
+        "08B8C9",
+        "08B8FF",
+        "08B908"
+      ]
+    },
+    {
+      "base": "ROM with DBR $06",
+      "offset": "$AF61",
+      "size": 22,
+      "meaning": "Two rows of eleven actor IDs. Selection $10 maps to $0E on the ordinary row and $17 on the charged row.",
+      "refs": [
+        "08B90C"
+      ]
+    },
+    {
+      "base": "Effect record",
+      "offset": "+$1E",
+      "size": 2,
+      "meaning": "Motion byte cursor and row countdown. Rows contain duration, +$12 value and two signed velocity words.",
+      "refs": [
+        "02AB4C",
+        "02AB50",
+        "02AB9A",
+        "02ABA3",
+        "02ABC2"
+      ]
+    }
+  ],
+  "pointers": [
+    {
+      "at": "80F929",
+      "target": "80F99F",
+      "use": "80D104",
+      "width": 2,
+      "meaning": "Word at $F90D + 2 * $0E.",
+      "bank": "80"
+    },
+    {
+      "at": "80F953",
+      "target": "80F99F",
+      "use": "80D104",
+      "width": 2,
+      "meaning": "Word at $F90D + 2 * $23, selected after the in-place rewrite.",
+      "bank": "80"
+    },
+    {
+      "at": "80F9A0",
+      "target": "02ADB5",
+      "use": "80F99F",
+      "width": 3,
+      "meaning": "Shared three-byte operand for the two weapon IDs.",
+      "bank": "02"
+    },
+    {
+      "at": "02ADBA",
+      "target": "02ADCA",
+      "use": "02ADB7",
+      "width": 2,
+      "meaning": "Initialize and test the parameter.",
+      "bank": "02"
+    },
+    {
+      "at": "02ADBC",
+      "target": "02AE55",
+      "use": "02ADB7",
+      "width": 2,
+      "meaning": "Primary shot update.",
+      "bank": "02"
+    },
+    {
+      "at": "02ADBE",
+      "target": "02AF16",
+      "use": "02ADB7",
+      "width": 2,
+      "meaning": "First shared termination entry.",
+      "bank": "02"
+    },
+    {
+      "at": "02ADC0",
+      "target": "02AF16",
+      "use": "02ADB7",
+      "width": 2,
+      "meaning": "Second shared termination entry.",
+      "bank": "02"
+    },
+    {
+      "at": "02ADC2",
+      "target": "02AF16",
+      "use": "02ADB7",
+      "width": 2,
+      "meaning": "Third shared termination entry.",
+      "bank": "02"
+    },
+    {
+      "at": "02ADC4",
+      "target": "02AF3A",
+      "use": "02ADB7",
+      "width": 2,
+      "meaning": "Release at offset $0A.",
+      "bank": "02"
+    },
+    {
+      "at": "02ADC6",
+      "target": "02AE9A",
+      "use": "02ADB7",
+      "width": 2,
+      "meaning": "Timed child action at $0C.",
+      "bank": "02"
+    },
+    {
+      "at": "02ADC8",
+      "target": "02AF41",
+      "use": "02ADB7",
+      "width": 2,
+      "meaning": "Rewritten ID $23 starts at $0E.",
+      "bank": "02"
+    },
+    {
+      "at": "02ADF7",
+      "target": "02AFAE",
+      "use": "02ADF6",
+      "width": 2,
+      "meaning": "Child initial horizontal speed.",
+      "bank": "02"
+    },
+    {
+      "at": "02AE26",
+      "target": "02AFAE",
+      "use": "02AE25",
+      "width": 2,
+      "meaning": "Primary horizontal speed.",
+      "bank": "02"
+    },
+    {
+      "at": "02AE74",
+      "target": "02AE78",
+      "use": "02AE60",
+      "width": 2,
+      "meaning": "First primary action.",
+      "bank": "02"
+    },
+    {
+      "at": "02AE76",
+      "target": "02AE90",
+      "use": "02AE60",
+      "width": 2,
+      "meaning": "Second primary action.",
+      "bank": "02"
+    },
+    {
+      "at": "02AE39",
+      "target": "02B018",
+      "use": "02AE38",
+      "width": 2,
+      "meaning": "First environment check.",
+      "bank": "02"
+    },
+    {
+      "at": "02AE66",
+      "target": "02B01D",
+      "use": "02AE65",
+      "width": 2,
+      "meaning": "Repeated check skips the first two instructions.",
+      "bank": "02"
+    },
+    {
+      "at": "02AEA3",
+      "target": "02AEA9",
+      "use": "02AE9C",
+      "width": 2,
+      "meaning": "First $3C countdown.",
+      "bank": "02"
+    },
+    {
+      "at": "02AEA5",
+      "target": "02AED7",
+      "use": "02AE9C",
+      "width": 2,
+      "meaning": "Renewed $3C countdown.",
+      "bank": "02"
+    },
+    {
+      "at": "02AEA7",
+      "target": "02AF01",
+      "use": "02AE9C",
+      "width": 2,
+      "meaning": "Final sequence wait.",
+      "bank": "02"
+    },
+    {
+      "at": "02AECC",
+      "target": "02AFAE",
+      "use": "02AECB",
+      "width": 2,
+      "meaning": "Change horizontal speed on contact.",
+      "bank": "02"
+    },
+    {
+      "at": "02AF3E",
+      "target": "00DB67",
+      "use": "02AF3D",
+      "width": 3,
+      "meaning": "Release without clearing every byte in the record.",
+      "bank": "00"
+    },
+    {
+      "at": "02AF51",
+      "target": "02AF55",
+      "use": "02AF4E",
+      "width": 2,
+      "meaning": "Create linked effects once.",
+      "bank": "02"
+    },
+    {
+      "at": "02AF53",
+      "target": "02AF66",
+      "use": "02AF4E",
+      "width": 2,
+      "meaning": "Then move horizontally.",
+      "bank": "02"
+    },
+    {
+      "at": "02AF8F",
+      "target": "00DB02",
+      "use": "02AF8E",
+      "width": 3,
+      "meaning": "Find another weapon slot.",
+      "bank": "00"
+    },
+    {
+      "at": "02AFC1",
+      "target": "00DAB1",
+      "use": "02AFC0",
+      "width": 3,
+      "meaning": "Single trail effect search.",
+      "bank": "00"
+    },
+    {
+      "at": "02AFE4",
+      "target": "00DAB1",
+      "use": "02AFE3",
+      "width": 3,
+      "meaning": "Linked pair effect search.",
+      "bank": "00"
+    },
+    {
+      "at": "80FA1F",
+      "target": "02AAA4",
+      "use": "80FA1E",
+      "width": 3,
+      "meaning": "Shared effect handler.",
+      "bank": "02"
+    },
+    {
+      "at": "02AE1B",
+      "target": "01892B",
+      "use": "02AE1A",
+      "width": 3,
+      "meaning": "Compute the primary muzzle position.",
+      "bank": "01"
+    },
+    {
+      "at": "02AEA0",
+      "target": "08CD5E",
+      "use": "02AE9F",
+      "width": 3,
+      "meaning": "Refresh contact results after the child action.",
+      "bank": "08"
+    },
+    {
+      "at": "02AF42",
+      "target": "00D813",
+      "use": "02AF41",
+      "width": 3,
+      "meaning": "Range test before the underwater action.",
+      "bank": "00"
+    },
+    {
+      "at": "02AFA9",
+      "target": "02B00D",
+      "use": "02AFA8",
+      "width": 2,
+      "meaning": "Ground child coordinates.",
+      "bank": "02"
+    },
+    {
+      "at": "02AFD9",
+      "target": "02B00D",
+      "use": "02AFD8",
+      "width": 2,
+      "meaning": "Trail effect coordinates.",
+      "bank": "02"
+    },
+    {
+      "at": "02AFFF",
+      "target": "02B00D",
+      "use": "02AFFE",
+      "width": 2,
+      "meaning": "Underwater effect coordinates.",
+      "bank": "02"
+    },
+    {
+      "at": "02AF5A",
+      "target": "02AFDE",
+      "use": "02AF59",
+      "width": 2,
+      "meaning": "Linked pair creation.",
+      "bank": "02"
+    },
+    {
+      "at": "02AAA9",
+      "target": "02AB37",
+      "use": "02AAA8",
+      "width": 2,
+      "meaning": "Branch for negative effect parameters.",
+      "bank": "02"
+    },
+    {
+      "at": "80F9F6",
+      "target": "80FA1E",
+      "use": "80D157",
+      "width": 2,
+      "meaning": "Separate $F9EA effect table word for ID $06.",
+      "bank": "80"
+    },
+    {
+      "at": "08B712",
+      "target": "00DB02",
+      "use": "08B711",
+      "width": 3,
+      "meaning": "The primary and its ground child use the same physical pool.",
+      "bank": "00"
+    },
+    {
+      "at": "08B718",
+      "target": "08B837",
+      "use": "08B717",
+      "width": 2,
+      "meaning": "Descriptor entry containing the selected-actor lookup.",
+      "bank": "08"
+    },
+    {
+      "at": "02AB8A",
+      "target": "02AB9A",
+      "use": "02AB89",
+      "width": 2,
+      "meaning": "Linked effect motion row update.",
+      "bank": "02"
+    }
+  ],
+  "gaps": [
+    "Static control flow establishes the local tests and writes. No new runtime trace verifies terrain outcomes, slot availability or the timing of sequence flags.",
+    "The linked effects test only the header at the saved parent address. Slot reuse before the effect pass could keep a stale link alive. A concrete occurrence has not been observed here.",
+    "The XSharp Speed Burner review identifies a material-only adapter. A native comparison must also account for setup-only $0A48 and the strict nonzero waterline check on later updates."
+  ]
+}

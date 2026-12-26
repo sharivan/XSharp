@@ -1,0 +1,1157 @@
+{
+  "id": "x3-shared-0086f5",
+  "game": "X3",
+  "title": "Transition reset of object positions and one-count task yield",
+  "summary": "X3 USA SHA-1 B226F7EC59283B05C1E276E2F433893F45027CAC. All seven assigned sites resolve in program bank $00. Five are near calls and two are near tail jumps. With D zero, ordinary DBR $06 and byte registers, $00:86F5 stages a narrow object reset, sets the three low request bits at $A3 and suspends the current scheduler task with countdown one. It writes $E0 to the 128 Y positions and clears 32 companion bytes. The other 384 bytes of the $0220-byte object area are untouched by this routine. It clears +$E4 and +$E6 separately. No stage, checkpoint or reserve-life value is returned. The work-area clear, progression stores, optional snapshot and interrupt transfers are distinct operations. At $00:9B0F and $00:9F79 a second explicit yield must resume before the checkpoint scratch writes occur.",
+  "sources": [
+    "docs/parity/native-code/x3/x3-additional-checkpoints-00.md",
+    "docs/parity/native-code/x3/x3-additional-checkpoints-12.md",
+    "docs/parity/native-code/x3/x3-additional-checkpoints-14.md",
+    "docs/parity/native-code/x3/x3-life-cycle.md",
+    "docs/parity/native-code/x3/x3-stage-route.md",
+    "docs/parity/native-code/x3/x3-boot-scheduler.md",
+    "docs/parity/native-code/x3/x3-event-03.md",
+    "docs/parity/native-code/x3/x3-interrupts.md",
+    "docs/parity/native-code/x3/x3-service-7e2043.md",
+    "docs/parity/native-code/x3/x3-service-7e219d.md",
+    "EnemyExtractor/RomImage.cs"
+  ],
+  "blocks": [
+    {
+      "at": "0086F5",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "Common transition entry uses byte A and byte indexes.",
+      "notes": {
+        "0086F5": "Call the local reset without changing the direct page or data bank.",
+        "0086F8": "Select all three low bits.",
+        "0086FA": "Set bits zero through two in direct-page +$A3, preserving the upper five bits. Z reflects the previous overlap.",
+        "0086FC": "Tail-jump to $8162 in the same program bank. This instruction does not add another return address."
+      }
+    },
+    {
+      "at": "0086FF",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "The adjacent long-return sequence would run the reset alone. Its entry is not used by the seven assigned sites.",
+      "notes": {
+        "008702": "Return across banks without setting the three mask bits or tail-jumping.",
+        "0086FF": "Run the same byte reset."
+      }
+    },
+    {
+      "at": "008703",
+      "count": 16,
+      "m": 8,
+      "x": 8,
+      "role": "Set the second byte of each of 128 four-byte records to $E0, then zero the 32-byte companion area.",
+      "notes": {
+        "008703": "Begin with byte X equal to zero. Word indexes would change both the immediate and loop bounds.",
+        "008705": "Load the offscreen value $E0 once.",
+        "008707": "Write offset one in the first 64 records.",
+        "008711": "After offsets $00, $FC, $F8 through $04, X returns to zero and the loop ends.",
+        "008713": "Start the second loop at index 31.",
+        "008715": "Clear exactly one byte at the current index.",
+        "008718": "Decrement past zero on the final iteration.",
+        "008719": "BPL repeats on a nonnegative byte. X exits at $FF.",
+        "00870A": "Use the same X in the second group of 64 records.",
+        "00870D": "Subtract four with consecutive byte decrements. The first iteration wraps from zero to $FC.",
+        "00871B": "Clear only the byte at direct-page +$E4.",
+        "00871D": "Clear only the byte at direct-page +$E6.",
+        "00871F": "Return with A = $E0, X = $FF, N set, Z clear and incoming carry preserved."
+      }
+    },
+    {
+      "at": "008162",
+      "count": 7,
+      "m": 8,
+      "x": 8,
+      "role": "Suspend the current task. This entry has no immediate subroutine return.",
+      "notes": {
+        "008162": "Push X at the caller's width. The reset used byte indexes and left X at $FF.",
+        "008163": "Save Y at its incoming width.",
+        "008164": "Save the processor flags before forcing internal widths. The reset tail has preserved carry so far.",
+        "008165": "Widen A.",
+        "008167": "Use byte indexes for the task offset.",
+        "008169": "Set A to $0102. Its low byte is waiting status two and its high byte is countdown one.",
+        "00816C": "Skip the alternate variable-count entry."
+      }
+    },
+    {
+      "at": "008178",
+      "count": 6,
+      "m": 16,
+      "x": 8,
+      "role": "Record the wait and saved stack pointer, then visit a different task.",
+      "notes": {
+        "008178": "Read the current relative descriptor offset in byte X.",
+        "008181": "Continue at the scan advance. The resumed task uses its own stack later.",
+        "00817A": "Write status and countdown together to direct page +$30,X.",
+        "00817C": "Read S after the X, Y and P pushes.",
+        "00817D": "Save the stack pointer in the descriptor at +$34,X.",
+        "00817F": "Narrow both registers before rejoining the scheduler."
+      }
+    },
+    {
+      "at": "008103",
+      "count": 21,
+      "m": 8,
+      "x": 8,
+      "role": "Ordinary scheduling waits for an admitted pass, then tests states at a sixteen-byte stride.",
+      "notes": {
+        "008103": "Read the pending pass gate after scheduler setup has selected byte widths.",
+        "008106": "No countdown is consumed in the zero-gate wait.",
+        "008108": "Count one admitted pass.",
+        "008111": "State one starts a task through its installed entry.",
+        "008113": "State two denotes a countdown.",
+        "008115": "Other states advance without decrementing.",
+        "008117": "Consume one count for a waiting ordinary task.",
+        "008119": "One becomes zero and selects resume.",
+        "008122": "Offset $60 uses the special last-slot test.",
+        "008126": "Repeat below the end sentinel.",
+        "008128": "Clear the pass gate at the end of the scan.",
+        "00810B": "Start with descriptor zero.",
+        "00810D": "Read status.",
+        "00811B": "The yield tail also rejoins here, advancing past the yielding descriptor.",
+        "00811D": "Advance by $10 bytes.",
+        "00812B": "Restore the scheduler stack before waiting again."
+      }
+    },
+    {
+      "at": "00812E",
+      "count": 6,
+      "m": 8,
+      "x": 8,
+      "role": "The last descriptor is a separate case, so a one-count request is not a universal frame-duration guarantee.",
+      "notes": {
+        "008131": "Read status at offset $60.",
+        "008135": "One starts this task.",
+        "008137": "After excluding equality, carry set admits a status above one without decrementing +$31.",
+        "008139": "An absent worker rejoins the wait.",
+        "00812E": "Acknowledge the pass gate."
+      }
+    },
+    {
+      "at": "00814B",
+      "count": 7,
+      "m": 8,
+      "x": 8,
+      "role": "Resume an existing task from its own stack.",
+      "notes": {
+        "008151": "Widen A and indexes.",
+        "008153": "Read the saved stack pointer. The suspended accumulator itself was not pushed.",
+        "008155": "Restore S.",
+        "008156": "Restore the saved flags, including widths and carry.",
+        "00814B": "Publish the selected descriptor offset.",
+        "00814F": "Mark status three before restoring the suspended task."
+      }
+    },
+    {
+      "at": "008157",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Continuation for the byte-width reset callers.",
+      "notes": {
+        "008157": "Recover the saved byte Y.",
+        "008158": "Recover X = $FF. This sets N and clears Z, replacing the saved TSB zero result.",
+        "008159": "Return through the nearest outstanding near-call address. A tail jump to $86F5 does not supply a new one."
+      }
+    },
+    {
+      "at": "0088F8",
+      "count": 8,
+      "m": 8,
+      "x": 8,
+      "role": "Intro preparation tail-jumps to the reset.",
+      "notes": {
+        "008902": "Reset display control state.",
+        "008905": "Clear the ordinary work range.",
+        "008908": "Disable the prepared channels before the common reset.",
+        "0088FA": "Run the first indexed setup.",
+        "0088FF": "Run the second indexed setup.",
+        "00890B": "Tail transfer. On resumption RTS uses the original caller's return address, without continuing at $890E."
+      }
+    },
+    {
+      "at": "009A0A",
+      "count": 17,
+      "m": 8,
+      "x": 8,
+      "role": "The stage-selection gate is examined only after a fresh setup resumes.",
+      "notes": {
+        "009A0A": "Read the stage substate.",
+        "009A0C": "An existing substate bypasses this reset entirely.",
+        "009A0E": "Mark setup entered before yielding.",
+        "009A13": "Clear the work range.",
+        "009A19": "Ordinary near call. The saved continuation is $00:9A1C.",
+        "009A1C": "Reload the progress gate rather than consuming a reset result in A.",
+        "009A1F": "Nonzero enters stage selection.",
+        "009A21": "Zero starts stage zero.",
+        "009A24": "Clear its associated progress byte.",
+        "009A29": "Set the next mode.",
+        "009A2B": "Reset the subordinate state bytes."
+      }
+    },
+    {
+      "at": "009A90",
+      "count": 18,
+      "m": 8,
+      "x": 8,
+      "role": "Stage setup makes another request after the reset returns.",
+      "notes": {
+        "009A92": "Run indexed setup with zero.",
+        "009A97": "Repeat with one.",
+        "009A9D": "Clear ordinary work records.",
+        "009AA3": "Invoke reset as a subroutine. Resume at $00:9AA6.",
+        "009AA6": "Select argument $12 in Y independently of the reset's A value.",
+        "009AA8": "Submit the next request.",
+        "009AAC": "Yield again after the request.",
+        "009AB6": "Process selector $20.",
+        "009AB9": "Yield before reading the active stage.",
+        "009ABC": "Reload the stage byte.",
+        "009ABF": "Test stage $0E."
+      }
+    },
+    {
+      "at": "009B00",
+      "count": 18,
+      "m": 8,
+      "x": 8,
+      "role": "The fortress-entry path has two consecutive suspension points before touching the checkpoint scratch record.",
+      "notes": {
+        "009B0A": "Select $20.",
+        "009B0C": "The selector worker can yield independently.",
+        "009B0F": "Reset and yield once.",
+        "009B12": "When that resumes, immediately yield again without repeating the reset.",
+        "009B17": "Clear $7F:8400 only upon the second return.",
+        "009B1B": "Use word A.",
+        "009B20": "Copy the word at $09D6 into $7F:8406.",
+        "009B24": "Restore byte A.",
+        "009B28": "Process selector $2A.",
+        "009B2B": "Yield once more before consulting the checkpoint.",
+        "009B2E": "Read $1FB6 after the waits."
+      }
+    },
+    {
+      "at": "009D40",
+      "count": 8,
+      "m": 8,
+      "x": 8,
+      "role": "The life-cycle transition uses the second assigned tail jump.",
+      "notes": {
+        "009D42": "Run setup with X zero.",
+        "009D47": "Repeat with X one.",
+        "009D4D": "Clear the work range below the saved checkpoint state.",
+        "009D53": "Tail transfer to reset and yield. The next linear address $9D56 is a separate path, not a continuation."
+      }
+    },
+    {
+      "at": "009F6B",
+      "count": 17,
+      "m": 8,
+      "x": 8,
+      "role": "The checkpoint restoration path also waits twice before reloading saved data.",
+      "notes": {
+        "009F6E": "Prepare the work area.",
+        "009F74": "Supply selector $20.",
+        "009F79": "Reset and yield with return address leading to $9F7C.",
+        "009F7C": "Yield a second time with no intermediate reset.",
+        "009F81": "Clear $7F:8400 when the second suspension ends.",
+        "009F85": "Switch to word A for the scratch copy.",
+        "009F8A": "Copy $09D6 to $7F:8406.",
+        "009F8E": "Narrow A again.",
+        "009F96": "Read the saved player byte from $7F:BE00.",
+        "009F9A": "Restore it to $09FF."
+      }
+    },
+    {
+      "at": "00A1A4",
+      "count": 15,
+      "m": 8,
+      "x": 8,
+      "role": "Life restoration takes place on the caller side after the reset has yielded.",
+      "notes": {
+        "00A1A6": "Initialize index zero.",
+        "00A1AB": "Initialize index one.",
+        "00A1B1": "Clear the work range.",
+        "00A1B7": "Use a near call so this path has its own continuation.",
+        "00A1BA": "Run the nested $EEEE service after resumption.",
+        "00A1BD": "Load two explicitly.",
+        "00A1BF": "Restore reserve lives here, independently of $86F5.",
+        "00A1C2": "Reset the three subordinate control bytes.",
+        "00A1C8": "Return to the surrounding state routine."
+      }
+    },
+    {
+      "at": "008824",
+      "count": 9,
+      "m": 8,
+      "x": 8,
+      "role": "The channel preparation preceding most assigned calls is a separate byte-clear sequence.",
+      "notes": {
+        "008824": "Clear the first of seven bytes spaced seven apart.",
+        "008836": "The last byte is $08FB.",
+        "008839": "Clear the channel enable register.",
+        "00883C": "Return in byte widths. No store to $A3 occurs in this sequence."
+      }
+    },
+    {
+      "at": "008841",
+      "count": 15,
+      "m": 8,
+      "x": 8,
+      "role": "Preceding work-area reset keeps the progress bytes outside its range.",
+      "notes": {
+        "008841": "Save the current data bank.",
+        "008842": "Preserve the incoming widths.",
+        "008848": "Temporarily set DBR zero.",
+        "008849": "Use word A and word indexes for the clear.",
+        "008851": "Clear two bytes at a time, ending with $1F74 and $1F75 inclusive.",
+        "008857": "Repeat until Y is zero. Reserve lives at $1FB4 and checkpoint $1FB6 are beyond the range.",
+        "008859": "Restore the input widths.",
+        "00884B": "Begin at $09D8.",
+        "00884E": "Count $0ACF words."
+      }
+    },
+    {
+      "at": "00885A",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Restore the ordinary caller bank before subsequent setup and the transition reset.",
+      "notes": {
+        "00885A": "Pull the saved DBR. Bank zero was only local to the clear.",
+        "00885B": "Return to the setup sequence."
+      }
+    },
+    {
+      "at": "00B4FA",
+      "count": 3,
+      "m": 16,
+      "x": 8,
+      "role": "The selector-list terminal branch restores byte A before the checkpoint callers invoke the reset.",
+      "notes": {
+        "00B4FA": "Narrow A on the end marker.",
+        "00B4FC": "Save the resulting byte index.",
+        "00B4FE": "Return to the caller."
+      }
+    },
+    {
+      "at": "008720",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Independent setter for mask bit zero.",
+      "notes": {
+        "008720": "Select bit zero.",
+        "008722": "Set only that bit in the shared byte."
+      }
+    },
+    {
+      "at": "008725",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Independent setter for mask bit one.",
+      "notes": {
+        "008725": "Select bit one.",
+        "008727": "Preserve the other seven bits."
+      }
+    },
+    {
+      "at": "00872A",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Independent setter for mask bit two.",
+      "notes": {
+        "00872A": "Select bit two.",
+        "00872C": "This entry performs no record reset."
+      }
+    },
+    {
+      "at": "00801A",
+      "count": 18,
+      "m": 8,
+      "x": 8,
+      "role": "Startup establishes which code executes in WRAM and the ordinary data bank for task code.",
+      "notes": {
+        "008024": "Compute $8623 minus $8000.",
+        "008027": "Round down to the last even word start, $0622.",
+        "008034": "Continue backwards in two-byte increments through offset zero.",
+        "008036": "Restore byte widths.",
+        "008038": "Select ordinary data bank six.",
+        "00801A": "Choose the source bank $08.",
+        "00801D": "Install DBR $08.",
+        "00801E": "Use word A and indexes for the copy.",
+        "00802B": "Read the word from the ROM source at $08:8000 plus X.",
+        "00802E": "Copy it to $7E:2000 plus X. Source $08:819D therefore executes at $7E:219D.",
+        "00803B": "Install DBR $06. The code bank for the reset itself remains $00."
+      }
+    },
+    {
+      "at": "0882E0",
+      "count": 7,
+      "m": 8,
+      "x": 8,
+      "role": "NMI mode dispatcher, copied to $7E:22E0. Its program-bank operands resolve in $7E.",
+      "notes": {
+        "0882E0": "Default to offset four.",
+        "0882E2": "Read the alternate-path override.",
+        "0882E5": "Nonzero keeps four, bypassing the normal selector.",
+        "0882EC": "Otherwise load the existing byte offset.",
+        "0882EF": "Jump through the WRAM copy of the table at $7E:22F2."
+      }
+    },
+    {
+      "at": "0882F8",
+      "count": 10,
+      "m": 8,
+      "x": 8,
+      "role": "Normal display path runs object transfer before the reset request consumer.",
+      "notes": {
+        "088303": "Selector two rejoins here. Test pending task work.",
+        "088306": "Include the second transfer guard.",
+        "088309": "Either nonzero value bypasses both services on this path.",
+        "088311": "The additional guarded service follows these calls.",
+        "0882F8": "Entry for selector zero.",
+        "08830B": "First call $7E:2043, the object-buffer upload path.",
+        "08830E": "Then call $7E:219D to consume the independent mask at +$A3."
+      }
+    },
+    {
+      "at": "088332",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Selector two enters the same guard.",
+      "notes": {
+        "088332": "Branch from runtime $7E:2332 to $7E:2303."
+      }
+    },
+    {
+      "at": "08833F",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "The alternate NMI route bypasses the preceding transfer guard.",
+      "notes": {
+        "088342": "Call the same request consumer next.",
+        "08833F": "Call the same object-buffer service."
+      }
+    },
+    {
+      "at": "088043",
+      "count": 19,
+      "m": 8,
+      "x": 8,
+      "role": "The object-buffer consumer chooses between the live region and a separate snapshot.",
+      "notes": {
+        "088043": "Use word X and Y with byte A.",
+        "088053": "Choose the OAM data port.",
+        "088056": "Use length $0220, covering $0200 low-table bytes and $20 companion bytes.",
+        "088061": "Read the selector as a word, including $1F6B.",
+        "088064": "Exactly zero retains the default source.",
+        "088066": "Otherwise switch to offset $C040.",
+        "088069": "Select bank $7F for the snapshot.",
+        "088073": "Request channel zero transfer. The reset itself never writes the snapshot.",
+        "08804B": "Reset the two OAM address bytes.",
+        "08805C": "Default the source offset to $6000.",
+        "08805F": "The default transfer source uses bank $00.",
+        "08806B": "Install the chosen address.",
+        "08806E": "Install its bank."
+      }
+    },
+    {
+      "at": "08819D",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "The separate fill consumer runs from $7E:219D in the copied interrupt code.",
+      "notes": {
+        "08819D": "Read the entire request byte at D zero.",
+        "08819F": "The reset guarantees nonzero immediately after TSB, unless another writer intervenes.",
+        "0881A1": "A zero mask skips the fill sequence."
+      }
+    },
+    {
+      "at": "0881A4",
+      "count": 56,
+      "m": 8,
+      "x": 8,
+      "role": "Consume exactly six low request bits. Only the first three are forced by the shared reset.",
+      "notes": {
+        "088234": "Restore byte widths. No complete byte clear occurs within these six shifts.",
+        "0881A4": "Use word indexes for transfer parameters.",
+        "0881AB": "Use $1000 bytes for each of the first three operations.",
+        "0881BF": "Shift the first request into carry.",
+        "0881C1": "Skip if clear.",
+        "0881C3": "Bit zero selects destination word $5000.",
+        "0881CE": "Submit the first operation.",
+        "0881D1": "Extract the original bit one.",
+        "0881D5": "Bit one selects destination word $5800.",
+        "0881E0": "Submit the second operation.",
+        "0881E3": "Extract the original bit two.",
+        "0881E7": "Bit two selects destination word $0800.",
+        "0881F2": "Submit the third operation.",
+        "0881F5": "The next three operations depend on the preexisting bits three through five.",
+        "08820A": "Extract original bit four.",
+        "08821F": "Extract original bit five. Bits six and seven, if set, now occupy the low two positions."
+      }
+    },
+    {
+      "at": "00E9AA",
+      "count": 10,
+      "m": 8,
+      "x": 8,
+      "role": "Another bank-zero call explicitly establishes the shared direct page and widths.",
+      "notes": {
+        "00E9AA": "Save original flags.",
+        "00E9AD": "Preserve the incoming direct page.",
+        "00E9AE": "Load a zero word.",
+        "00E9B1": "Install D = $0000 before the call.",
+        "00E9B2": "Set M and X for byte operands.",
+        "00E9B4": "Run the reset with an explicit global direct page.",
+        "00E9B7": "Channel preparation follows the reset on this path.",
+        "00E9BC": "A separate long-address clear follows."
+      }
+    },
+    {
+      "at": "008C41",
+      "count": 9,
+      "m": 8,
+      "x": 8,
+      "role": "Additional double suspension around the same checkpoint scratch storage.",
+      "notes": {
+        "008C44": "Supply selector $20.",
+        "008C49": "Reset the record bytes and suspend.",
+        "008C4C": "Immediately suspend again.",
+        "008C51": "The caller clears $7F:8400.",
+        "008C57": "This continuation reads the word at $7F:8406 instead of storing to it."
+      }
+    },
+    {
+      "at": "008E3F",
+      "count": 7,
+      "m": 8,
+      "x": 8,
+      "role": "Another caller demonstrates why progress changes must be attributed to the continuation.",
+      "notes": {
+        "008E45": "The work clear ends before $1F76.",
+        "008E4B": "Yield through the reset routine.",
+        "008E4E": "The caller subsequently clears $1FD1.",
+        "008E51": "It also clears $1FD7 here. Neither store belongs to $86F5."
+      }
+    },
+    {
+      "at": "0099ED",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "An additional direct tail transfer.",
+      "notes": {
+        "0099ED": "Start the three preceding setup calls.",
+        "0099F6": "Jump into the reset without stacking a local continuation."
+      }
+    },
+    {
+      "at": "038DBA",
+      "count": 13,
+      "m": 8,
+      "x": 16,
+      "role": "A separate producer shows why +$E4 and +$E6 must be treated as distinct byte stores.",
+      "notes": {
+        "038DBA": "Read the low byte at +$E4.",
+        "038DBC": "Forward that byte to $6626.",
+        "038DC4": "Switch to word A.",
+        "038DC6": "Read +$E4 and +$E5 together as a word.",
+        "038DC8": "Double twice to form a four-byte offset.",
+        "038DCA": "Store the result at $6627. Zeroing only +$E4 is insufficient to prove a zero word here.",
+        "038DCD": "Restore byte A.",
+        "038DCF": "Read +$E6 independently.",
+        "038DD1": "Forward that byte to $6629."
+      }
+    },
+    {
+      "at": "038DF5",
+      "count": 10,
+      "m": 8,
+      "x": 16,
+      "role": "The separate snapshot producer tests a byte even though the interrupt consumer tests a word.",
+      "notes": {
+        "038DF5": "Read only the low selector byte.",
+        "038DF8": "Skip the snapshot copy if this byte is zero.",
+        "038DFA": "Save DBR before the block move.",
+        "038DFD": "Use source offset $6000.",
+        "038E00": "Use destination offset $C040.",
+        "038E03": "A block-move count of $021F transfers $0220 bytes.",
+        "038E06": "Move from bank $00 to bank $7F. The shared reset does not itself enter this copy.",
+        "038E09": "Return to byte widths.",
+        "038E0B": "Restore DBR after the move."
+      }
+    },
+    {
+      "at": "038E3C",
+      "count": 10,
+      "m": 8,
+      "x": 16,
+      "role": "On the no-copy, no-secondary-request route, enter with byte A and word indexes. REP normalizes both widths on every path.",
+      "notes": {
+        "038E3C": "Use word A.",
+        "038E3E": "Read the complete +$E4 word.",
+        "038E40": "Copy it to +$E2.",
+        "038E42": "Clear +$E4 and +$E5 together.",
+        "038E44": "The next clear begins at +$E7, skipping +$E6.",
+        "038E4C": "Narrow both widths before the saved status is restored."
+      }
+    },
+    {
+      "at": "00803C",
+      "count": 5,
+      "m": 8,
+      "x": 8,
+      "role": "Boot copies the interrupt entry templates to low WRAM.",
+      "notes": {
+        "008041": "Install at $1FF3 plus X.",
+        "008045": "Count down through offset zero.",
+        "00803C": "Start with the last of twelve bytes.",
+        "00803E": "Read in DBR $06 at $8075 plus X."
+      }
+    },
+    {
+      "at": "068075",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "The first copied stub executes at $00:1FF3.",
+      "notes": {
+        "068075": "Jump across banks to the relocated NMI entry at $7E:2000."
+      }
+    },
+    {
+      "at": "088000",
+      "count": 27,
+      "m": 8,
+      "x": 8,
+      "role": "NMI source copied to $7E:2000. The pending gate is updated after display path selection.",
+      "notes": {
+        "088000": "Force word widths and clear decimal mode independently of the interrupted task's widths.",
+        "088010": "Install DBR $06.",
+        "088014": "Increment the interrupt counter, independently of the scheduler pass counter.",
+        "088024": "Dispatch the display work before updating the task gate.",
+        "088027": "Recheck the pending task byte.",
+        "088032": "Both paths select $FF.",
+        "088034": "Signal a pending scheduler pass even if the ordinary transfer path was skipped.",
+        "088037": "Clear the additional guard.",
+        "08800A": "Set D to zero for global direct-page flags.",
+        "08800B": "Use byte widths for the display logic.",
+        "08802A": "Include the additional guard.",
+        "08802D": "Nonzero skips the optional service."
+      }
+    }
+  ],
+  "fields": [
+    {
+      "base": "Shared direct page",
+      "offset": "+$A3",
+      "size": 1,
+      "meaning": "Three independent low request bits are set together by $86F5. The previous bits are preserved by TSB. NMI shifts this byte six times, low bit first. This is the global request mask with D zero. An actor-local +$A3 at another D is a different address.",
+      "refs": [
+        "0086FA",
+        "008722",
+        "008727",
+        "00872C",
+        "08819D",
+        "0881BF",
+        "0881D1",
+        "0881E3",
+        "0881F5",
+        "08820A",
+        "08821F"
+      ]
+    },
+    {
+      "base": "Shared direct page",
+      "offset": "+$E4",
+      "size": 1,
+      "meaning": "Single byte reset after the two indexed loops. No word clear extends into +$E5.",
+      "refs": [
+        "00871B",
+        "038DBA",
+        "038DC6",
+        "038E42"
+      ]
+    },
+    {
+      "base": "Shared direct page",
+      "offset": "+$E6",
+      "size": 1,
+      "meaning": "Second independent zeroed byte. The intervening byte is untouched.",
+      "refs": [
+        "00871D",
+        "038DCF",
+        "038DD1"
+      ]
+    },
+    {
+      "base": "Shared direct page",
+      "offset": "+$A0",
+      "size": 1,
+      "meaning": "Current task descriptor offset, in multiples of $10. The yield uses it to save the stack pointer.",
+      "refs": [
+        "008178",
+        "00814B"
+      ]
+    },
+    {
+      "base": "Shared direct page",
+      "offset": "+$30 + X",
+      "size": 1,
+      "meaning": "Task status. The suspension writes two. Resuming writes three.",
+      "refs": [
+        "00817A",
+        "00810D",
+        "008113",
+        "008131",
+        "00814F"
+      ]
+    },
+    {
+      "base": "Shared direct page",
+      "offset": "+$31 + X",
+      "size": 1,
+      "meaning": "Countdown initialized to one as the high byte of $0102. Normal slots decrement it. Offset $60 is the special case.",
+      "refs": [
+        "008169",
+        "00817A",
+        "008117",
+        "008137"
+      ]
+    },
+    {
+      "base": "Shared direct page",
+      "offset": "+$34 + X",
+      "size": 2,
+      "meaning": "Saved stack pointer after PHX, PHY and PHP. The suspended accumulator is not part of these pushes.",
+      "refs": [
+        "00817C",
+        "00817D",
+        "008153",
+        "008155"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$09CE",
+      "size": 1,
+      "meaning": "Gate for an admitted scheduler pass. Cleared when reaching the last slot or completing the scan.",
+      "refs": [
+        "008103",
+        "008128",
+        "00812E",
+        "088027",
+        "088034"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$09CB",
+      "size": 1,
+      "meaning": "Pass counter incremented when the pending gate is nonzero.",
+      "refs": [
+        "008108"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$1FB4",
+      "size": 1,
+      "meaning": "Reserve lives. The caller writes two after the nested post-yield service.",
+      "refs": [
+        "00A1BF"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$1FB6",
+      "size": 1,
+      "meaning": "Checkpoint byte read by the fortress-entry continuation. Outside the work-area clear.",
+      "refs": [
+        "009B2E",
+        "008851"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$1FD3",
+      "size": 1,
+      "meaning": "Progress gate reloaded after the stage-selection reset.",
+      "refs": [
+        "009A1C",
+        "009A1F"
+      ]
+    },
+    {
+      "base": "Long WRAM addresses",
+      "offset": "$7F8400",
+      "size": 1,
+      "meaning": "Cleared separately by both checkpoint callers after their second suspension.",
+      "refs": [
+        "009B17",
+        "009F81"
+      ]
+    },
+    {
+      "base": "Long WRAM addresses",
+      "offset": "$7F8406",
+      "size": 2,
+      "meaning": "Receives the word from $09D6 in both checkpoint continuations.",
+      "refs": [
+        "009B20",
+        "009F8A"
+      ]
+    },
+    {
+      "base": "Ordinary task DBR $06",
+      "offset": "$6001 + 4*i",
+      "size": 1,
+      "meaning": "The Y byte of each four-byte OAM record for i from zero through 127. Stores use two 64-record groups at $6001 and $6101 with the same byte X.",
+      "refs": [
+        "008707",
+        "00870A",
+        "008711"
+      ]
+    },
+    {
+      "base": "Ordinary task DBR $06",
+      "offset": "$6200",
+      "size": 32,
+      "meaning": "Companion OAM bits, one byte per four records. All 32 bytes are cleared in descending order.",
+      "refs": [
+        "008713",
+        "008715",
+        "008719"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$1F6A",
+      "size": 2,
+      "meaning": "NMI reads a word for source selection. Zero uses $00:6000 and nonzero uses the distinct $7F:C040 snapshot.",
+      "refs": [
+        "088061",
+        "088064",
+        "088066",
+        "088069"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$09D0",
+      "size": 1,
+      "meaning": "Additional ordinary transfer guard combined with the scheduler pending byte.",
+      "refs": [
+        "088303",
+        "088306",
+        "088309",
+        "08802A",
+        "088037"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$09D5",
+      "size": 1,
+      "meaning": "Nonzero forces the alternate NMI path regardless of the ordinary selector at $09D1.",
+      "refs": [
+        "0882E2",
+        "0882E5",
+        "0882EC"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$1F6A",
+      "size": 1,
+      "meaning": "Independent producer condition, using only the low byte of the selector word.",
+      "refs": [
+        "038DF5",
+        "038DF8",
+        "038E06"
+      ]
+    }
+  ],
+  "pointers": [
+    {
+      "at": "0882F2",
+      "width": 2,
+      "target": "7E22F8",
+      "use": "0882EF",
+      "meaning": "Offset zero, copied entry at $7E:22F2.",
+      "bank": "7E"
+    },
+    {
+      "at": "0882F4",
+      "width": 2,
+      "target": "7E2332",
+      "use": "0882EF",
+      "meaning": "Offset two branches to the same pending-work check.",
+      "bank": "7E"
+    },
+    {
+      "at": "0882F6",
+      "width": 2,
+      "target": "7E233F",
+      "use": "0882EF",
+      "meaning": "Offset four selects the alternate route.",
+      "bank": "7E"
+    },
+    {
+      "at": "08830C",
+      "width": 2,
+      "target": "7E2043",
+      "use": "08830B",
+      "meaning": "Guarded object transfer. The near call executes from $7E:230B.",
+      "bank": "7E"
+    },
+    {
+      "at": "08830F",
+      "width": 2,
+      "target": "7E219D",
+      "use": "08830E",
+      "meaning": "Guarded request-mask consumer.",
+      "bank": "7E"
+    },
+    {
+      "at": "088340",
+      "width": 2,
+      "target": "7E2043",
+      "use": "08833F",
+      "meaning": "Alternate object transfer.",
+      "bank": "7E"
+    },
+    {
+      "at": "088343",
+      "width": 2,
+      "target": "7E219D",
+      "use": "088342",
+      "meaning": "Alternate request-mask consumer.",
+      "bank": "7E"
+    },
+    {
+      "at": "0881A2",
+      "width": 2,
+      "target": "7E2236",
+      "use": "0881A1",
+      "meaning": "Zero-mask exit in the copied bank.",
+      "bank": "7E"
+    },
+    {
+      "at": "088025",
+      "width": 2,
+      "target": "7E22E0",
+      "use": "088024",
+      "meaning": "Display dispatcher in the relocated program bank.",
+      "bank": "7E"
+    },
+    {
+      "at": "088030",
+      "width": 2,
+      "target": "7E2409",
+      "use": "08802F",
+      "meaning": "Optional follow-up service with both guards clear.",
+      "bank": "7E"
+    },
+    {
+      "at": "0086F6",
+      "width": 2,
+      "target": "008703",
+      "use": "0086F5",
+      "meaning": "Local near call to the register-width-sensitive reset.",
+      "bank": "00"
+    },
+    {
+      "at": "0086FD",
+      "width": 2,
+      "target": "008162",
+      "use": "0086FC",
+      "meaning": "Shared transition tail in the current program bank.",
+      "bank": "00"
+    },
+    {
+      "at": "008700",
+      "width": 2,
+      "target": "008703",
+      "use": "0086FF",
+      "meaning": "Reset-only long-call wrapper uses the same local helper.",
+      "bank": "00"
+    },
+    {
+      "at": "00890C",
+      "width": 2,
+      "target": "0086F5",
+      "use": "00890B",
+      "meaning": "Intro tail transfer to the common reset.",
+      "bank": "00"
+    },
+    {
+      "at": "009A1A",
+      "width": 2,
+      "target": "0086F5",
+      "use": "009A19",
+      "meaning": "Stage-selection setup near call.",
+      "bank": "00"
+    },
+    {
+      "at": "009AA4",
+      "width": 2,
+      "target": "0086F5",
+      "use": "009AA3",
+      "meaning": "Stage admission near call.",
+      "bank": "00"
+    },
+    {
+      "at": "009B10",
+      "width": 2,
+      "target": "0086F5",
+      "use": "009B0F",
+      "meaning": "Fortress checkpoint initialization near call.",
+      "bank": "00"
+    },
+    {
+      "at": "009D54",
+      "width": 2,
+      "target": "0086F5",
+      "use": "009D53",
+      "meaning": "Life-cycle tail transfer.",
+      "bank": "00"
+    },
+    {
+      "at": "009F7A",
+      "width": 2,
+      "target": "0086F5",
+      "use": "009F79",
+      "meaning": "Restoration near call.",
+      "bank": "00"
+    },
+    {
+      "at": "00A1B8",
+      "width": 2,
+      "target": "0086F5",
+      "use": "00A1B7",
+      "meaning": "Life restoration preparation near call.",
+      "bank": "00"
+    },
+    {
+      "at": "009B13",
+      "width": 2,
+      "target": "008162",
+      "use": "009B12",
+      "meaning": "Second consecutive yield before checkpoint scratch writes.",
+      "bank": "00"
+    },
+    {
+      "at": "009F7D",
+      "width": 2,
+      "target": "008162",
+      "use": "009F7C",
+      "meaning": "Second consecutive yield before restoration scratch writes.",
+      "bank": "00"
+    },
+    {
+      "at": "009AA9",
+      "width": 3,
+      "target": "01805B",
+      "use": "009AA8",
+      "meaning": "Cross-bank follow-up request with Y = $12."
+    },
+    {
+      "at": "009AAD",
+      "width": 2,
+      "target": "008162",
+      "use": "009AAC",
+      "meaning": "Separate post-request scheduler yield.",
+      "bank": "00"
+    },
+    {
+      "at": "00A1BB",
+      "width": 2,
+      "target": "00EEEE",
+      "use": "00A1BA",
+      "meaning": "Nested life-cycle service after the reset returns.",
+      "bank": "00"
+    },
+    {
+      "at": "008906",
+      "width": 2,
+      "target": "008841",
+      "use": "008905",
+      "meaning": "Work-area clear, distinct from the much narrower transition reset.",
+      "bank": "00"
+    },
+    {
+      "at": "008909",
+      "width": 2,
+      "target": "008824",
+      "use": "008908",
+      "meaning": "Channel preparation before the tail call.",
+      "bank": "00"
+    },
+    {
+      "at": "00E9B5",
+      "width": 2,
+      "target": "0086F5",
+      "use": "00E9B4",
+      "meaning": "Near call with explicit D zero and both byte widths.",
+      "bank": "00"
+    },
+    {
+      "at": "008C4A",
+      "width": 2,
+      "target": "0086F5",
+      "use": "008C49",
+      "meaning": "Additional checkpoint-side double yield.",
+      "bank": "00"
+    },
+    {
+      "at": "008C4D",
+      "width": 2,
+      "target": "008162",
+      "use": "008C4C",
+      "meaning": "Explicit second suspension.",
+      "bank": "00"
+    },
+    {
+      "at": "008E4C",
+      "width": 2,
+      "target": "0086F5",
+      "use": "008E4B",
+      "meaning": "Call before clearing two progress bytes.",
+      "bank": "00"
+    },
+    {
+      "at": "0099F7",
+      "width": 2,
+      "target": "0086F5",
+      "use": "0099F6",
+      "meaning": "Additional tail transfer.",
+      "bank": "00"
+    },
+    {
+      "at": "068076",
+      "width": 3,
+      "target": "7E2000",
+      "use": "068075",
+      "meaning": "Long operand retained when the first vector stub is copied to low WRAM."
+    }
+  ],
+  "gaps": [
+    "Byte A and byte X are entry requirements. There is no local normalization before the reset loop. The near-call path yields with X = $FF and restores it on return, preserving the caller's Y and carry. A is scratch. Restoring X also replaces the saved zero result from TSB, so that result cannot be used as the reset's return condition.",
+    "The $00:8703 stores use the incoming DBR, normally $06 on the reviewed task path. The ordinary NMI transfer explicitly uses source bank $00 at the same low addresses. Both are reported as encoded. Physical cartridge mirroring is not tested here. The snapshot at $7F:C040 is not cleared by this routine, and the producer's byte test and consumer's word test differ when only $1F6B is nonzero.",
+    "The three requests combine with existing bits in one byte. Without intervening writes the first admitted six-shift pass leaves the old high two bits in positions zero and one. No ordinary use of those high bits is asserted. The transfer guard can defer the consumer independently of the scheduler. One count cannot be equated with one completed display refresh.",
+    "ROM $08:8000 through $08:8623 is copied to $7E:2000 through $7E:2623. The interrupt blocks are indexed by their ROM source, with short operands interpreted in bank $7E. The reset and caller sites are bank-zero code. Additional local call sites illustrate the calling convention without claiming an exhaustive call graph. Static analysis only, with no live transfer or frame-timing measurements."
+  ]
+}

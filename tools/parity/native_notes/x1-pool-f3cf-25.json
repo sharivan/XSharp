@@ -1,0 +1,975 @@
+{
+  "id": "x1-pool-f3cf-25",
+  "game": "X1",
+  "title": "Bee Blader wreck fragments and alternating display",
+  "summary": "X1 USA 1.0, SHA-1 449A00631208FBCC8D58209E66D0D488674B7FB1. No type 1 ID $25 placements occur in the stage list. The impact code calls $82:BD0A at $82:BB43 and $82:BBA1. Both bursts stop on the first failed allocation. The second requires an initial successful $22/04 allocation. Group $36 is selected once, then gravity precedes motion and two distinct camera tests. The table values for all 13 variants match the six Wreck columns in HighwayImpactDebrisMotion.cs. Unlike the host guard, the native entry uses its byte index without a range check. The Rev 1 entry $82:F6F6 cited in the highway notes is seven bytes later than the verified $82:F6EF on this image.",
+  "sources": [
+    "XSharp.Bosses.X1/Module.cs",
+    "XSharp.Bosses.X1/BeeBlader.cs",
+    "XSharp.Bosses.X1/HighwayImpactDebris.cs",
+    "XSharp.Bosses.X1/HighwayImpactDebrisMotion.cs",
+    "docs/parity/x1-intro/highway-graphics.md"
+  ],
+  "blocks": [
+    {
+      "at": "80D293",
+      "count": 4,
+      "role": "Select the small-object pass.",
+      "m": 8,
+      "x": 8,
+      "notes": {
+        "80D293": "Check the restricted-pass flag in byte X.",
+        "80D296": "Zero selects the ordinary loop.",
+        "80D298": "Otherwise step only records with the active sign bit set.",
+        "80D29B": "Skip the ordinary loop after the alternate pass."
+      }
+    },
+    {
+      "at": "80D29D",
+      "count": 1,
+      "role": "Normal small-object pass.",
+      "m": 8,
+      "x": 8,
+      "notes": {
+        "80D29D": "Call the ordinary pool loop."
+      }
+    },
+    {
+      "at": "80D35B",
+      "count": 19,
+      "role": "Dispatch from the 31-record small-object pool.",
+      "m": 8,
+      "x": 8,
+      "notes": {
+        "80D35D": "The first record begins at $1928.",
+        "80D360": "Set the current record as direct page.",
+        "80D361": "Force byte accumulator and index widths on each dispatch.",
+        "80D365": "Skip zero activity.",
+        "80D369": "Clear bit 7 of +$0E before calling the controller.",
+        "80D36B": "Load the type-1 ID from this record.",
+        "80D36F": "The doubled byte indexes little-endian words in program bank $80.",
+        "80D372": "Clear carry and widen A for the next address.",
+        "80D375": "Add a 32-byte stride.",
+        "80D37B": "Loop below $1D08. Last base $1CE8."
+      }
+    },
+    {
+      "at": "80D380",
+      "count": 14,
+      "role": "The alternate pass shares the same directory.",
+      "m": 8,
+      "x": 8,
+      "notes": {
+        "80D385": "Use the same slot base as the ordinary loop.",
+        "80D386": "Restore byte widths on each record.",
+        "80D38A": "Zero skips the slot.",
+        "80D38C": "Nonzero values with bit 7 clear take the display-only path.",
+        "80D390": "Clear the display flag before dispatch.",
+        "80D396": "Only a negative active byte reaches this indexed JSR.",
+        "80D399": "Continue with the stride calculation."
+      }
+    },
+    {
+      "at": "80D39B",
+      "count": 10,
+      "role": "Handle the display-only path and advance.",
+      "m": 8,
+      "x": 8,
+      "notes": {
+        "80D39D": "Skip a positive slot whose display bit is clear.",
+        "80D39F": "Request the common display update without calling the assigned handler.",
+        "80D3A3": "Normalize A and clear carry.",
+        "80D3AC": "Use the same $20 stride and $1D08 limit."
+      }
+    },
+    {
+      "at": "80F504",
+      "count": 2,
+      "role": "Bridge the bank $80 table to the controller.",
+      "m": 8,
+      "x": 8,
+      "notes": {
+        "80F504": "Enter with byte A and indices and D pointing at the current small object."
+      }
+    },
+    {
+      "at": "82F6EF",
+      "count": 18,
+      "role": "Initialize only a new wreck fragment.",
+      "m": 8,
+      "x": 8,
+      "notes": {
+        "82F6EF": "Any nonzero phase goes straight to motion. No timer or secondary dispatch.",
+        "82F6F3": "Mark the first update complete before selecting the pose.",
+        "82F6F5": "Clear the byte at +$18.",
+        "82F6F9": "Use group $36.",
+        "82F6FB": "The variant indexes six consecutive 13-byte columns at DBR $86. The handler never checks the index.",
+        "82F6FD": "Read the selection byte from the first column.",
+        "82F700": "Initialize the selection once. This controller has no animation-step call.",
+        "82F704": "Reload the variant after the helper.",
+        "82F709": "Unsigned gravity in subpixels per update squared.",
+        "82F70E": "Set signed whole-pixel horizontal speed.",
+        "82F710": "Clear its fractional byte.",
+        "82F715": "Set upward-positive whole-pixel speed.",
+        "82F717": "Clear its fractional byte."
+      }
+    },
+    {
+      "at": "82F719",
+      "count": 18,
+      "role": "Sign-extend the selected offsets and move the integer words.",
+      "m": 8,
+      "x": 8,
+      "notes": {
+        "82F719": "Widen A alone. The index remains a byte.",
+        "82F71B": "This word spans adjacent values. Keep only the low byte.",
+        "82F726": "Negative horizontal offsets receive a high byte of $FF.",
+        "82F72C": "Preserve the fractional byte at +$04.",
+        "82F72E": "Read and sign-extend the vertical offset the same way.",
+        "82F73F": "Preserve the fractional byte at +$07.",
+        "82F741": "Restore byte A and fall through immediately."
+      }
+    },
+    {
+      "at": "82F743",
+      "count": 8,
+      "role": "Move, test the lifetime window, then alternate display eligibility.",
+      "m": 8,
+      "x": 8,
+      "notes": {
+        "82F743": "Apply gravity and move even on the first dispatch.",
+        "82F747": "Test the post-movement integer point against the outer camera rectangle.",
+        "82F74B": "Carry set removes the fragment before testing parity.",
+        "82F74D": "Read the logic counter.",
+        "82F750": "Mix its low bit with the fragment variant.",
+        "82F753": "Equal low bits skip the display helper without suspending motion.",
+        "82F755": "Different parity tail-calls the inner rectangle test."
+      }
+    },
+    {
+      "at": "82F759",
+      "count": 1,
+      "role": "Release the outlying record.",
+      "m": 8,
+      "x": 8,
+      "notes": {
+        "82F759": "Clear the control words without following +$0C."
+      }
+    },
+    {
+      "at": "82F75D",
+      "count": 1,
+      "role": "Skip display on this dispatch.",
+      "m": 8,
+      "x": 8,
+      "notes": {
+        "82F75D": "Return with bit 7 of +$0E already cleared by the pool loop."
+      }
+    },
+    {
+      "at": "8281E8",
+      "count": 10,
+      "role": "Subtract unsigned gravity from signed upward speed first.",
+      "m": 8,
+      "x": 8,
+      "notes": {
+        "8281EC": "Only the low byte of this word supplies gravity.",
+        "8281F1": "Compute gravity minus old upward speed.",
+        "8281F3": "Negate the difference modulo 65536.",
+        "8281F7": "Store the new upward speed before moving.",
+        "8281F9": "Enter the shared update after its PHP. The caller status is already saved."
+      }
+    },
+    {
+      "at": "82820B",
+      "count": 25,
+      "role": "Integrate signed 8.8 speeds into 24-bit positions.",
+      "m": 16,
+      "x": 8,
+      "notes": {
+        "82820B": "Widen A and clear carry for X.",
+        "828211": "Store the low 16 bits of X plus horizontal speed.",
+        "828217": "Test the sign of the speed without disturbing the low-word carry.",
+        "82821C": "Add sign extension and carry to the top byte.",
+        "828225": "Subtract the new upward speed from Y.",
+        "82822B": "Build the sign-extension byte in scratch RAM without losing the borrow.",
+        "828237": "Propagate the borrow into the high byte of Y.",
+        "82823C": "Restore the saved byte widths."
+      }
+    },
+    {
+      "at": "82823D",
+      "count": 1,
+      "role": "Finish the movement call.",
+      "m": 8,
+      "x": 8,
+      "notes": {
+        "82823D": "Both axes are now updated."
+      }
+    },
+    {
+      "at": "82806E",
+      "count": 16,
+      "role": "Return carry set outside the lifetime rectangle.",
+      "m": 8,
+      "x": 8,
+      "notes": {
+        "828077": "Bias X relative to the camera by 64 pixels.",
+        "82807D": "Accept -64 through 319. Otherwise leave carry set.",
+        "828089": "Accept Y from -64 through 287, also using unsigned word arithmetic.",
+        "82808C": "Restore byte A and preserve the comparison carry."
+      }
+    },
+    {
+      "at": "8280B4",
+      "count": 15,
+      "role": "Display requires a tighter rectangle.",
+      "m": 8,
+      "x": 8,
+      "notes": {
+        "8280BD": "The X bias is now 32 pixels.",
+        "8280C3": "Accept X from -32 through 287.",
+        "8280CC": "The Y bias is 16 pixels.",
+        "8280D2": "Accept Y from -16 through 239."
+      }
+    },
+    {
+      "at": "828398",
+      "count": 6,
+      "role": "Free the slot without erasing the position and motion data.",
+      "m": 8,
+      "x": 8,
+      "notes": {
+        "82839A": "Clear activity and phase together.",
+        "82839C": "Reset +$02 and +$03.",
+        "82839E": "Reset display and animation flags together.",
+        "8283A0": "Return with byte A."
+      }
+    },
+    {
+      "at": "8280D4",
+      "count": 3,
+      "role": "Outside only the display window.",
+      "m": 16,
+      "x": 8,
+      "notes": {
+        "8280D6": "Clear all display flags and keep the record alive."
+      }
+    },
+    {
+      "at": "8280D9",
+      "count": 8,
+      "role": "Publish visibility and route the record to the display list.",
+      "m": 16,
+      "x": 8,
+      "notes": {
+        "8280DD": "Assign $81 only on success.",
+        "8280E1": "Use the byte at +$12 as a word-table offset, with negative values redirected to $0A.",
+        "8280E7": "Index into the six program-bank words at $82:80EA. There is no general range check."
+      }
+    },
+    {
+      "at": "80801B",
+      "count": 3,
+      "role": "Establish the default X1 data bank.",
+      "m": 8,
+      "x": 8,
+      "notes": {
+        "80801B": "Load the byte $86 for DBR. The six absolute indexed column reads rely on this bank being restored by helpers."
+      }
+    },
+    {
+      "at": "848F07",
+      "count": 38,
+      "role": "Resolve the static selection and restore both bank and widths.",
+      "m": 8,
+      "x": 8,
+      "notes": {
+        "848F0B": "Save the input selection. Only the low byte is subsequently used.",
+        "848F1B": "The group byte gives a three-byte directory index after multiplying by three.",
+        "848F20": "Cache the word portion of the selected entry.",
+        "848F29": "Use the bank from the third byte of the directory entry.",
+        "848F34": "Read a relative word indexed by twice the selection.",
+        "848F38": "Cache the computed cursor.",
+        "848F3E": "Store the first byte as the timer.",
+        "848F44": "Store the flag byte.",
+        "848F49": "Set the image selector.",
+        "848F4F": "Restore DBR before the remaining column reads.",
+        "848F50": "Restore caller widths."
+      }
+    },
+    {
+      "at": "848F51",
+      "count": 1,
+      "role": "Return to the caller.",
+      "m": 8,
+      "x": 8,
+      "notes": {
+        "848F51": "The wreck controller reloads X after this call."
+      }
+    },
+    {
+      "at": "8282D3",
+      "count": 13,
+      "role": "Scan for a free small-object record.",
+      "m": 8,
+      "x": 8,
+      "notes": {
+        "8282D3": "Widen both A and indices. Y retains the remaining fragment count.",
+        "8282D8": "The allocator checks both +$00 and +$01 together.",
+        "8282DB": "Z set means the slot at X is free.",
+        "8282DF": "Advance by 32 bytes.",
+        "8282E3": "Stop at the exclusive limit $1D08.",
+        "8282EA": "On exhaustion return byte A = 1 and Z clear. Indices remain wide."
+      }
+    },
+    {
+      "at": "82833B",
+      "count": 2,
+      "role": "Success path out of the allocator.",
+      "m": 16,
+      "x": 16,
+      "notes": {
+        "82833B": "Set Z and restore byte A. The returned X remains a word."
+      }
+    },
+    {
+      "at": "82BB24",
+      "count": 15,
+      "role": "First parent impact and first fragment burst.",
+      "m": 8,
+      "x": 8,
+      "notes": {
+        "82BB26": "Call the parent update and contact test.",
+        "82BB29": "A zero result goes to the shared return path without emission.",
+        "82BB30": "Install the parent bounce speed of $0220.",
+        "82BB36": "Switch parent substate to six.",
+        "82BB3A": "Reset the parent selection.",
+        "82BB3E": "Set the fragment variant base to zero.",
+        "82BB41": "Start at Y = 5 with byte indices.",
+        "82BB43": "Request six fragments, 5 down to 0.",
+        "82BB46": "Continue through the parent exit."
+      }
+    },
+    {
+      "at": "82BD0A",
+      "count": 2,
+      "role": "Request a fragment slot.",
+      "m": 8,
+      "x": 8,
+      "notes": {
+        "82BD0A": "First burst enters with byte Y. Second burst and back edges use word Y. Byte A is forced before each allocation.",
+        "82BD0C": "The allocator widens both indices, preserving Y."
+      }
+    },
+    {
+      "at": "82BD10",
+      "count": 20,
+      "role": "Initialize one fragment and iterate while Y is nonnegative.",
+      "m": 8,
+      "x": 16,
+      "notes": {
+        "82BD10": "Any allocation failure truncates the burst immediately.",
+        "82BD12": "Set child activity from zero to one.",
+        "82BD17": "Write ID $25 into the small-object record.",
+        "82BD1A": "Copy the low byte of Y into A.",
+        "82BD1F": "Variant is Y plus the low byte of the caller-supplied base.",
+        "82BD26": "Copy parent attributes except bit zero.",
+        "82BD2D": "Copy integer X only.",
+        "82BD32": "Copy integer Y only. Neither fractional byte is initialized.",
+        "82BD35": "Decrement word Y after a successful spawn.",
+        "82BD36": "Loop including zero, then stop at $FFFF.",
+        "82BD38": "Restore both byte widths on failure or success."
+      }
+    },
+    {
+      "at": "82BD3B",
+      "count": 8,
+      "role": "Return the parent contact bit after the common updates.",
+      "m": 8,
+      "x": 8,
+      "notes": {
+        "82BD4C": "Load the updated parent collision flags.",
+        "82BD4E": "Both burst sites test bit 2 using the returned Z flag."
+      }
+    },
+    {
+      "at": "82BB4A",
+      "count": 18,
+      "role": "Final parent contact first requests a separate stationary effect.",
+      "m": 8,
+      "x": 8,
+      "notes": {
+        "82BB4C": "The same parent contact check gates the second burst.",
+        "82BB4F": "No contact skips both allocations.",
+        "82BB59": "Prepare parent X minus $44 in scratch.",
+        "82BB62": "Prepare parent Y minus $20.",
+        "82BB6F": "Call the separate impact helper before allocating the stationary effect.",
+        "82BB73": "A free small-object slot is required before the second scattering call."
+      }
+    },
+    {
+      "at": "82BB77",
+      "count": 18,
+      "role": "Seed the stationary effect and then emit the remaining seven fragments.",
+      "m": 8,
+      "x": 16,
+      "notes": {
+        "82BB77": "Allocation failure skips straight to $82:BBA4, bypassing the fragment call.",
+        "82BB7E": "This first record is kind $22.",
+        "82BB83": "Set its variant to four.",
+        "82BB96": "Set its integer Y 16 pixels below the parent. The later fragments use the original parent position.",
+        "82BB9B": "Word Y starts at six.",
+        "82BB9E": "Write a word base of six to scratch.",
+        "82BBA1": "Request variants 12 down through 6. Return with byte widths."
+      }
+    }
+  ],
+  "fields": [
+    {
+      "base": "X1 type 1 record at D",
+      "offset": "+$00",
+      "size": 1,
+      "meaning": "Occupancy byte. The alternate dispatch additionally requires the sign bit.",
+      "refs": [
+        "80D363",
+        "80D388"
+      ]
+    },
+    {
+      "base": "X1 type 1 record at D",
+      "offset": "+$0A",
+      "size": 1,
+      "meaning": "Local ID $25 indexes the small-object directory. IDs in other pools are independent.",
+      "refs": [
+        "80D36B",
+        "80D392"
+      ]
+    },
+    {
+      "base": "X1 type 1 record at D",
+      "offset": "+$01",
+      "size": 1,
+      "meaning": "Zero enters initialization. All nonzero values take the common moving path.",
+      "refs": [
+        "82F6EF",
+        "82F6F3",
+        "82839A"
+      ]
+    },
+    {
+      "base": "X1 type 1 record at D",
+      "offset": "+$02",
+      "size": 2,
+      "meaning": "Control pair cleared on release.",
+      "refs": [
+        "82839C"
+      ]
+    },
+    {
+      "base": "X1 type 1 record at D",
+      "offset": "+$04",
+      "size": 3,
+      "meaning": "X coordinate with eight fractional bits. Placement writes the upper two bytes only.",
+      "refs": [
+        "82F72A",
+        "82F72C",
+        "82820D",
+        "828211",
+        "82821E"
+      ]
+    },
+    {
+      "base": "X1 type 1 record at D",
+      "offset": "+$07",
+      "size": 3,
+      "meaning": "Y coordinate with eight fractional bits. Positive upward speed is subtracted.",
+      "refs": [
+        "82F73D",
+        "82F73F",
+        "828223",
+        "828227",
+        "82823A"
+      ]
+    },
+    {
+      "base": "X1 type 1 record at D",
+      "offset": "+$0B",
+      "size": 1,
+      "meaning": "Variant selects a row of six parameters and controls the display parity.",
+      "refs": [
+        "82F6FB",
+        "82F704",
+        "82F750"
+      ]
+    },
+    {
+      "base": "X1 type 1 record at D",
+      "offset": "+$16",
+      "size": 1,
+      "meaning": "Group $36 for the one-time pose selection.",
+      "refs": [
+        "82F6F9"
+      ]
+    },
+    {
+      "base": "X1 type 1 record at D",
+      "offset": "+$18",
+      "size": 1,
+      "meaning": "Reset when entering the handler for the first time.",
+      "refs": [
+        "82F6F5"
+      ]
+    },
+    {
+      "base": "X1 type 1 record at D",
+      "offset": "+$1A",
+      "size": 2,
+      "meaning": "Signed horizontal speed in 1/256 pixel units.",
+      "refs": [
+        "82F70E",
+        "82F710",
+        "82820F",
+        "828217"
+      ]
+    },
+    {
+      "base": "X1 type 1 record at D",
+      "offset": "+$1C",
+      "size": 2,
+      "meaning": "Signed upward speed in 1/256 pixel units.",
+      "refs": [
+        "82F715",
+        "82F717",
+        "8281F1",
+        "8281F7",
+        "828225"
+      ]
+    },
+    {
+      "base": "X1 type 1 record at D",
+      "offset": "+$1E",
+      "size": 1,
+      "meaning": "Unsigned vertical deceleration, masked before use.",
+      "refs": [
+        "82F709",
+        "8281EC",
+        "8281EE"
+      ]
+    },
+    {
+      "base": "X1 mirrored WRAM",
+      "offset": "$0B9C",
+      "size": 1,
+      "meaning": "Logic counter whose low bit controls display eligibility.",
+      "refs": [
+        "82F74D"
+      ]
+    },
+    {
+      "base": "X1 mirrored WRAM",
+      "offset": "$1E4D",
+      "size": 2,
+      "meaning": "Camera X in whole pixels.",
+      "refs": [
+        "828073",
+        "8280B9"
+      ]
+    },
+    {
+      "base": "X1 mirrored WRAM",
+      "offset": "$1E50",
+      "size": 2,
+      "meaning": "Camera Y in whole pixels.",
+      "refs": [
+        "828082",
+        "8280C8"
+      ]
+    },
+    {
+      "base": "X1 type 1 record at D",
+      "offset": "+$0E",
+      "size": 1,
+      "meaning": "Pool clears bit 7. The inner display test writes $81 on success and zero on failure. Skipping this test preserves the low bits.",
+      "refs": [
+        "80D369",
+        "82F753",
+        "8280D6",
+        "8280DD",
+        "82839E"
+      ]
+    },
+    {
+      "base": "X1 type 1 record at D",
+      "offset": "+$12",
+      "size": 1,
+      "meaning": "Byte offset in the shared display directory. Negative values select the final word.",
+      "refs": [
+        "8280E1",
+        "8280E3",
+        "8280E7"
+      ]
+    },
+    {
+      "base": "X1 type 1 record at D",
+      "offset": "+$0F",
+      "size": 1,
+      "meaning": "Initial flags from the selection. Release clears this byte with +$0E.",
+      "refs": [
+        "848F44",
+        "82839E"
+      ]
+    },
+    {
+      "base": "X1 type 1 record at D",
+      "offset": "+$13",
+      "size": 1,
+      "meaning": "Timer loaded once and untouched by the repeating path.",
+      "refs": [
+        "848F3E",
+        "82F6F1"
+      ]
+    },
+    {
+      "base": "X1 type 1 record at D",
+      "offset": "+$14",
+      "size": 2,
+      "meaning": "Selection cursor after adding the relative offset.",
+      "refs": [
+        "848F20",
+        "848F34",
+        "848F38"
+      ]
+    },
+    {
+      "base": "X1 type 1 record at D",
+      "offset": "+$17",
+      "size": 1,
+      "meaning": "Selection byte with bit 7 forced on.",
+      "refs": [
+        "848F49",
+        "848F4D"
+      ]
+    },
+    {
+      "base": "X1 parent at D and fragment at X",
+      "offset": "+$11",
+      "size": 1,
+      "meaning": "Parent attributes copied with bit zero cleared.",
+      "refs": [
+        "82BD22",
+        "82BD24",
+        "82BD26"
+      ]
+    },
+    {
+      "base": "X1 new small object at X",
+      "offset": "+$0A",
+      "size": 1,
+      "meaning": "Fragment kind $25 assigned to the newly allocated slot.",
+      "refs": [
+        "82BD17"
+      ]
+    },
+    {
+      "base": "X1 new small object at X",
+      "offset": "+$0B",
+      "size": 1,
+      "meaning": "Variant from the descending burst counter plus base.",
+      "refs": [
+        "82BD1A",
+        "82BD1C",
+        "82BD1F"
+      ]
+    },
+    {
+      "base": "X1 parent at D and fragment at X",
+      "offset": "+$05",
+      "size": 2,
+      "meaning": "Parent X integer word copied to the fragment.",
+      "refs": [
+        "82BD2B",
+        "82BD2D"
+      ]
+    },
+    {
+      "base": "X1 parent at D and fragment at X",
+      "offset": "+$08",
+      "size": 2,
+      "meaning": "Parent Y integer word copied to the fragment.",
+      "refs": [
+        "82BD30",
+        "82BD32"
+      ]
+    },
+    {
+      "base": "X1 scratch WRAM",
+      "offset": "$0000",
+      "size": 1,
+      "meaning": "Low byte of the burst base, zero on first impact and six on the second. The latter store is a word.",
+      "refs": [
+        "82BB3E",
+        "82BB9E",
+        "82BD1C"
+      ]
+    },
+    {
+      "base": "X1 parent at D",
+      "offset": "+$2B",
+      "size": 1,
+      "meaning": "Bit 2 after the parent update controls both bursts.",
+      "refs": [
+        "82BD4C",
+        "82BD4E",
+        "82BB29",
+        "82BB4F"
+      ]
+    }
+  ],
+  "pointers": [
+    {
+      "at": "80D299",
+      "target": "80D380",
+      "use": "80D298",
+      "meaning": "Restricted loop.",
+      "width": 2,
+      "bank": "80"
+    },
+    {
+      "at": "80D29E",
+      "target": "80D35B",
+      "use": "80D29D",
+      "meaning": "Normal loop.",
+      "width": 2,
+      "bank": "80"
+    },
+    {
+      "at": "80F419",
+      "target": "80F504",
+      "use": "80D36F",
+      "meaning": "ID $25 selects $F3CF plus twice its byte index. $80:D396 also reads this word.",
+      "width": 2,
+      "bank": "80"
+    },
+    {
+      "at": "80F505",
+      "target": "82F6EF",
+      "use": "80F504",
+      "meaning": "Long-call operand for type 1 ID $25.",
+      "width": 3,
+      "bank": "82"
+    },
+    {
+      "at": "82F701",
+      "target": "848F07",
+      "use": "82F700",
+      "meaning": "Initialize a static selection.",
+      "width": 3,
+      "bank": "84"
+    },
+    {
+      "at": "82F744",
+      "target": "8281E8",
+      "use": "82F743",
+      "meaning": "Gravity and position.",
+      "width": 3,
+      "bank": "82"
+    },
+    {
+      "at": "82F748",
+      "target": "82806E",
+      "use": "82F747",
+      "meaning": "Lifetime test.",
+      "width": 3,
+      "bank": "82"
+    },
+    {
+      "at": "82F756",
+      "target": "8280B4",
+      "use": "82F755",
+      "meaning": "Stricter display test.",
+      "width": 3,
+      "bank": "82"
+    },
+    {
+      "at": "82F75A",
+      "target": "828398",
+      "use": "82F759",
+      "meaning": "Release the effect record.",
+      "width": 3,
+      "bank": "82"
+    },
+    {
+      "at": "82F6FE",
+      "target": "86DF4C",
+      "use": "82F6FD",
+      "meaning": "Absolute indexed operand with DBR $86. Thirteen byte entries for selection.",
+      "width": 2,
+      "bank": "86"
+    },
+    {
+      "at": "82F71C",
+      "target": "86DF59",
+      "use": "82F71B",
+      "meaning": "Absolute indexed operand with DBR $86. Thirteen byte entries for signed horizontal displacement.",
+      "width": 2,
+      "bank": "86"
+    },
+    {
+      "at": "82F72F",
+      "target": "86DF66",
+      "use": "82F72E",
+      "meaning": "Absolute indexed operand with DBR $86. Thirteen byte entries for signed vertical displacement.",
+      "width": 2,
+      "bank": "86"
+    },
+    {
+      "at": "82F70C",
+      "target": "86DF73",
+      "use": "82F70B",
+      "meaning": "Absolute indexed operand with DBR $86. Thirteen byte entries for signed whole horizontal speed.",
+      "width": 2,
+      "bank": "86"
+    },
+    {
+      "at": "82F713",
+      "target": "86DF80",
+      "use": "82F712",
+      "meaning": "Absolute indexed operand with DBR $86. Thirteen byte entries for upward speed.",
+      "width": 2,
+      "bank": "86"
+    },
+    {
+      "at": "82F707",
+      "target": "86DF8D",
+      "use": "82F706",
+      "meaning": "Absolute indexed operand with DBR $86. Thirteen byte entries for gravity.",
+      "width": 2,
+      "bank": "86"
+    },
+    {
+      "at": "8280EA",
+      "target": "82810B",
+      "use": "8280E7",
+      "meaning": "Shared visibility dispatch for byte offset $00.",
+      "width": 2,
+      "bank": "82"
+    },
+    {
+      "at": "8280EC",
+      "target": "828120",
+      "use": "8280E7",
+      "meaning": "Shared visibility dispatch for byte offset $02.",
+      "width": 2,
+      "bank": "82"
+    },
+    {
+      "at": "8280EE",
+      "target": "828135",
+      "use": "8280E7",
+      "meaning": "Shared visibility dispatch for byte offset $04.",
+      "width": 2,
+      "bank": "82"
+    },
+    {
+      "at": "8280F0",
+      "target": "82814A",
+      "use": "8280E7",
+      "meaning": "Shared visibility dispatch for byte offset $06.",
+      "width": 2,
+      "bank": "82"
+    },
+    {
+      "at": "8280F2",
+      "target": "82815F",
+      "use": "8280E7",
+      "meaning": "Shared visibility dispatch for byte offset $08.",
+      "width": 2,
+      "bank": "82"
+    },
+    {
+      "at": "8280F4",
+      "target": "8280F6",
+      "use": "8280E7",
+      "meaning": "Shared visibility dispatch for byte offset $0A.",
+      "width": 2,
+      "bank": "82"
+    },
+    {
+      "at": "82BB27",
+      "target": "82BD3B",
+      "use": "82BB26",
+      "meaning": "Parent update and contact check.",
+      "width": 2,
+      "bank": "82"
+    },
+    {
+      "at": "82BB3B",
+      "target": "848F07",
+      "use": "82BB3A",
+      "meaning": "Parent selection.",
+      "width": 3,
+      "bank": "84"
+    },
+    {
+      "at": "82BB44",
+      "target": "82BD0A",
+      "use": "82BB43",
+      "meaning": "First fragment emission.",
+      "width": 2,
+      "bank": "82"
+    },
+    {
+      "at": "82BB47",
+      "target": "82808F",
+      "use": "82BB46",
+      "meaning": "Parent exit.",
+      "width": 3,
+      "bank": "82"
+    },
+    {
+      "at": "82BD0D",
+      "target": "8282D3",
+      "use": "82BD0C",
+      "meaning": "Shared small-object allocation.",
+      "width": 3,
+      "bank": "82"
+    },
+    {
+      "at": "82BB4D",
+      "target": "82BD3B",
+      "use": "82BB4C",
+      "meaning": "Second contact check.",
+      "width": 2,
+      "bank": "82"
+    },
+    {
+      "at": "82BB70",
+      "target": "83FE75",
+      "use": "82BB6F",
+      "meaning": "Parent impact helper.",
+      "width": 3,
+      "bank": "83"
+    },
+    {
+      "at": "82BB74",
+      "target": "8282D3",
+      "use": "82BB73",
+      "meaning": "Allocate a separate effect from the same pool.",
+      "width": 3,
+      "bank": "82"
+    },
+    {
+      "at": "82BBA2",
+      "target": "82BD0A",
+      "use": "82BBA1",
+      "meaning": "Second fragment emission.",
+      "width": 2,
+      "bank": "82"
+    }
+  ],
+  "gaps": [
+    "The C# caller supplies attributes $28. The native loop derives them from the parent by clearing bit zero. The actual parent byte, display-list offset +$12, pool availability and surviving slot fractions were not measured live.",
+    "No runtime check of camera timing, parent collision generation, full display queue processing or logic-counter alignment was performed. Only the identified parent calls and the $1928 pool are attributed to this effect. The immediate $25 stores following $82:8321 and $82:8358 use different pools."
+  ]
+}

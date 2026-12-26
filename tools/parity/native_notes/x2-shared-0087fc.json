@@ -1,0 +1,1836 @@
+{
+  "id": "x2-shared-0087fc",
+  "game": "X2",
+  "title": "Scene transition HDMA reset and mask publication order",
+  "summary": "X2 USA SHA-1 637079014421563283CDED6AEAA0604597B2E33C. Sixteen bank-zero near calls reach $00:87FC. In the reviewed paths M and X are both eight bits. Eight absolute byte stores clear the seven HDMA activity bytes and the hardware enable register. They leave all 42 parameter bytes, the software mask $00C4 and the separate staging interval intact. There is no register or carry result. The ordinary NMI path rebuilds the mask before it can publish it. A skipped transfer group leaves the old software mask untouched. Offset four runs the rebuild without taking the common publication path. The two adjacent state entries selected by $00:9201 also differ in timing. State one resets before scheduling a delay, while state two schedules the delay first and resets only after resumption.",
+  "sources": [
+    "docs/parity/native-code/x2/x2-additional-checkpoints-00.md",
+    "docs/parity/native-code/x2/x2-additional-checkpoints-12.md",
+    "docs/parity/native-code/x2/x2-life-cycle.md",
+    "docs/parity/native-code/x2/x2-stage-route.md",
+    "docs/parity/native-code/x2/x2-stage-select.md",
+    "docs/parity/native-code/x2/x2-boss-victory.md",
+    "docs/parity/native-code/x2/x2-interrupts.md",
+    "docs/parity/native-code/x2/x2-service-7e2043.md",
+    "docs/parity/native-code/x2/x2-boot-scheduler.md",
+    "docs/parity/native-code/x2/x2-pause-open.md",
+    "docs/parity/native-code/x2/x2-pause-return.md"
+  ],
+  "blocks": [
+    {
+      "at": "0087FC",
+      "count": 9,
+      "m": 8,
+      "x": 8,
+      "role": "Disable the seven software HDMA descriptors and the hardware enable register.",
+      "notes": {
+        "0087FC": "M8 clears channel seven activity only. STZ does not depend on A or update condition flags.",
+        "0087FF": "Clear channel six at stride seven.",
+        "008802": "Clear channel five.",
+        "008805": "Clear channel four.",
+        "008808": "Clear channel three.",
+        "00880B": "Clear channel two.",
+        "00880E": "Clear channel one. No eighth descriptor is addressed.",
+        "008811": "Zero every bit of HDMAEN, including channel zero. The software mask at $00C4 is untouched.",
+        "008814": "Return to the same program bank without changing A, X, Y, DBR, D, carry or widths."
+      }
+    },
+    {
+      "at": "00859D",
+      "count": 35,
+      "m": 8,
+      "x": 8,
+      "role": "Confirm byte width before the common caller sequence.",
+      "notes": {
+        "00859D": "Start the display defaults with byte A.",
+        "0085A5": "Temporarily use word A to clear paired shadow fields.",
+        "0085B3": "Return to byte A before the remaining stores.",
+        "0085F6": "Return without changing index width."
+      }
+    },
+    {
+      "at": "00DA55",
+      "count": 15,
+      "m": 8,
+      "x": 8,
+      "role": "Clear a separate WRAM interval while preserving caller flags and bank.",
+      "notes": {
+        "00DA56": "Save widths and condition flags.",
+        "00DA5C": "Select bank zero for the loop.",
+        "00DA5F": "Start word clears at $09D8, beyond every HDMA descriptor.",
+        "00DA62": "The $0ACF words end at $1F75 inclusive.",
+        "00DA6D": "Restore caller status before restoring DBR."
+      }
+    },
+    {
+      "at": "008036",
+      "count": 4,
+      "m": 16,
+      "x": 16,
+      "role": "Establish ordinary byte widths and data bank at boot.",
+      "notes": {
+        "008036": "Leave the reset loop with word registers, then select byte widths.",
+        "00803B": "Set DBR to $06. Its low addresses reach the WRAM mirror and hardware registers."
+      }
+    },
+    {
+      "at": "0088AA",
+      "count": 10,
+      "m": 8,
+      "x": 8,
+      "role": "Opening setup explicitly resets the software mask and later clears the descriptors.",
+      "notes": {
+        "0088AA": "This earlier direct-page store, repeated at $88AC, is separate from the descriptor routine.",
+        "0088AE": "The next two selectors require byte X.",
+        "0088B8": "Initialize display defaults.",
+        "0088BB": "Clear the separate object region.",
+        "0088BE": "Reset HDMA descriptors and hardware.",
+        "0088C1": "Tail-call the scheduler setup."
+      }
+    },
+    {
+      "at": "0089FC",
+      "count": 9,
+      "m": 8,
+      "x": 8,
+      "role": "Another opening transition returns through the setup helper.",
+      "notes": {
+        "0089FC": "Process the two byte selectors.",
+        "008A0C": "Clear descriptor flags and HDMAEN.",
+        "008A0F": "Call the scheduler path and resume here.",
+        "008A12": "Select the next service with Y=$12."
+      }
+    },
+    {
+      "at": "008E3E",
+      "count": 9,
+      "m": 8,
+      "x": 8,
+      "role": "Additional transition with explicit byte-width initialization.",
+      "notes": {
+        "008E48": "The extra defaults routine ends in byte mode.",
+        "008E51": "Perform the descriptor reset.",
+        "008E54": "Tail-call the scheduler setup."
+      }
+    },
+    {
+      "at": "009064",
+      "count": 10,
+      "m": 8,
+      "x": 8,
+      "role": "Transition that clears $1FD0 after returning from scheduler setup.",
+      "notes": {
+        "00906E": "Normalize widths through the extra defaults routine.",
+        "009077": "Reset descriptors.",
+        "00907D": "Clear $1FD0 after resumption."
+      }
+    },
+    {
+      "at": "009216",
+      "count": 11,
+      "m": 8,
+      "x": 8,
+      "role": "Transition preceding the write of mode two.",
+      "notes": {
+        "009226": "Reset before the scheduler call.",
+        "00922C": "Continue with another setup service.",
+        "009231": "Write mode two after the calls."
+      }
+    },
+    {
+      "at": "009698",
+      "count": 8,
+      "m": 8,
+      "x": 8,
+      "role": "Common stage route reset.",
+      "notes": {
+        "009698": "Byte index selects the first initialization pass.",
+        "0096A8": "Clear the seven active bytes and the register.",
+        "0096AB": "Tail-call the remaining setup."
+      }
+    },
+    {
+      "at": "0096BF",
+      "count": 13,
+      "m": 8,
+      "x": 8,
+      "role": "Run the stage selection reset once per zero entry latch.",
+      "notes": {
+        "0096C1": "Bypass the whole reset if +$D2 is nonzero.",
+        "0096C3": "Mark the initial visit.",
+        "0096CB": "Reset the descriptors.",
+        "0096D1": "Reload the stage gate after resumption.",
+        "0096D4": "Branch on the reloaded byte, independent of the reset flags.",
+        "0096DE": "Zero gate selects mode two."
+      }
+    },
+    {
+      "at": "009735",
+      "count": 9,
+      "m": 8,
+      "x": 8,
+      "role": "Stage selection resource setup.",
+      "notes": {
+        "009745": "Clear after the ordinary pair of services.",
+        "009748": "Call the scheduler path.",
+        "00974B": "Resume with selector $12."
+      }
+    },
+    {
+      "at": "0099C9",
+      "count": 8,
+      "m": 8,
+      "x": 8,
+      "role": "Retry path.",
+      "notes": {
+        "0099D9": "Clear HDMA state after the retry setup.",
+        "0099DC": "Tail-call the remaining setup."
+      }
+    },
+    {
+      "at": "009C2C",
+      "count": 11,
+      "m": 8,
+      "x": 8,
+      "role": "Preserve player state across a transition.",
+      "notes": {
+        "009C34": "Preserve the player byte before the object region is cleared.",
+        "009C3E": "Reset HDMA descriptors.",
+        "009C41": "Select $20 for the next service before the scheduler path.",
+        "009C49": "Yield once more after that call."
+      }
+    },
+    {
+      "at": "009D26",
+      "count": 10,
+      "m": 8,
+      "x": 8,
+      "role": "First reset in the restart sequence.",
+      "notes": {
+        "009D2B": "Apply byte-width defaults without the $DA55 call here.",
+        "009D2E": "First descriptor reset.",
+        "009D31": "Set a fresh selector in X.",
+        "009D35": "Invoke the first bank-one service.",
+        "009D3B": "Invoke its companion.",
+        "009D3F": "Yield before the second reset."
+      }
+    },
+    {
+      "at": "009D42",
+      "count": 15,
+      "m": 8,
+      "x": 8,
+      "role": "Second reset in the same restart sequence.",
+      "notes": {
+        "009D4F": "This time reset the separate object region too.",
+        "009D52": "Repeat the seven descriptor clears and HDMAEN write.",
+        "009D55": "Enter the scheduler path.",
+        "009D5D": "Restore two to the spare-life byte."
+      }
+    },
+    {
+      "at": "00A1CC",
+      "count": 9,
+      "m": 8,
+      "x": 8,
+      "role": "Opening checkpoint handoff.",
+      "notes": {
+        "00A1DC": "Reset HDMA before the scheduler setup.",
+        "00A1E2": "Resume with byte selector $12."
+      }
+    },
+    {
+      "at": "00A803",
+      "count": 13,
+      "m": 8,
+      "x": 8,
+      "role": "Reset after setting two control bytes.",
+      "notes": {
+        "00A80B": "Set direct page zero.",
+        "00A80F": "Load four in byte A.",
+        "00A814": "Both control bytes receive four.",
+        "00A817": "Reset HDMA.",
+        "00A81A": "Call the scheduler path before the next selector."
+      }
+    },
+    {
+      "at": "00BA1C",
+      "count": 10,
+      "m": 8,
+      "x": 8,
+      "role": "Stage route with the opposite ordering.",
+      "notes": {
+        "00BA1C": "Copy three bytes using a descending index.",
+        "00BA28": "Yield through the setup helper first.",
+        "00BA2B": "Only after resumption clear the descriptors and HDMAEN.",
+        "00BA2E": "Load the next selector $34."
+      }
+    },
+    {
+      "at": "00EA36",
+      "count": 11,
+      "m": 8,
+      "x": 8,
+      "role": "Another reversed ordering with explicit byte widths.",
+      "notes": {
+        "00EA3E": "SEP selects byte A and indexes before both calls.",
+        "00EA40": "Yield through the setup helper.",
+        "00EA43": "Reset after resumption.",
+        "00EA46": "Load a new zero for the following long stores."
+      }
+    },
+    {
+      "at": "00DA6E",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Restore the caller data bank.",
+      "notes": {
+        "00DA6E": "PLB reloads DBR and can change N and Z before RTS."
+      }
+    },
+    {
+      "at": "008568",
+      "count": 23,
+      "m": 8,
+      "x": 8,
+      "role": "Establish both byte widths on the extra defaults path.",
+      "notes": {
+        "008568": "Temporarily clear pairs of shadow bytes.",
+        "008576": "Set A, X and Y back to byte width before returning."
+      }
+    },
+    {
+      "at": "0087AF",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Identify the separate hardware-only clear preceding many calls.",
+      "notes": {
+        "0087AF": "Mask the interrupt enable with a separate long call.",
+        "0087B3": "This earlier store clears HDMAEN without clearing any descriptor headers here."
+      }
+    },
+    {
+      "at": "08E484",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "Update the interrupt control register.",
+      "notes": {
+        "08E487": "Retain only the low bit.",
+        "08E489": "Write $4200. The following store to $420C is in the caller."
+      }
+    },
+    {
+      "at": "018000",
+      "count": 8,
+      "m": 8,
+      "x": 8,
+      "role": "First bank-one entry after the restart reset.",
+      "notes": {
+        "018000": "Save incoming status.",
+        "018004": "Switch to word indexes for this service.",
+        "018006": "Use the supplied X byte as an input after the width conversion."
+      }
+    },
+    {
+      "at": "018011",
+      "count": 8,
+      "m": 8,
+      "x": 8,
+      "role": "Second bank-one entry after the restart reset.",
+      "notes": {
+        "018011": "Save status before changing register widths.",
+        "018017": "Clear the two scratch bytes for this entry."
+      }
+    },
+    {
+      "at": "0086CD",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "Request setup work and transfer to the yielding entry.",
+      "notes": {
+        "0086CD": "Run the setup loop.",
+        "0086D2": "Set bits zero through two in direct-page $A3.",
+        "0086D4": "Tail-jump to the scheduler entry, leaving the original return address on the stack."
+      }
+    },
+    {
+      "at": "0086DB",
+      "count": 16,
+      "m": 8,
+      "x": 8,
+      "role": "Use byte indexes for the setup loop.",
+      "notes": {
+        "0086DB": "Byte X starts at zero and decrements by four across each pass.",
+        "0086E9": "Repeat until the index wraps to zero.",
+        "0086F3": "Clear the two local counters before returning."
+      }
+    },
+    {
+      "at": "00815F",
+      "count": 7,
+      "m": 8,
+      "x": 8,
+      "role": "Yield with the caller widths saved.",
+      "notes": {
+        "00815F": "Save X and Y using their incoming byte width on the $86CD path.",
+        "008161": "Save the caller status.",
+        "008166": "Load state two and delay one in a word.",
+        "008169": "Enter the common scheduler save path."
+      }
+    },
+    {
+      "at": "008175",
+      "count": 6,
+      "m": 16,
+      "x": 8,
+      "role": "Save the task state and stack before switching.",
+      "notes": {
+        "008177": "Store the packed state and delay at the current task offset.",
+        "00817A": "Preserve the stack pointer.",
+        "00817E": "Continue the scheduler instead of returning immediately."
+      }
+    },
+    {
+      "at": "00814E",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "Resume a selected task.",
+      "notes": {
+        "008152": "Restore the selected stack pointer.",
+        "008153": "PLP restores the widths saved by that task."
+      }
+    },
+    {
+      "at": "008154",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Resume byte-index callers of the common setup.",
+      "notes": {
+        "008154": "Restore the saved byte indexes before returning. This entry can have different widths for other tasks."
+      }
+    },
+    {
+      "at": "00923A",
+      "count": 6,
+      "m": 8,
+      "x": 8,
+      "role": "Enter the reset wrapper in bank zero.",
+      "notes": {
+        "00923A": "The wrapper sets D to zero before the two calls.",
+        "00923D": "Clear the scene fields after it returns."
+      }
+    },
+    {
+      "at": "00801A",
+      "count": 14,
+      "m": 8,
+      "x": 8,
+      "role": "Locate the interrupt source and destination before reading near targets.",
+      "notes": {
+        "00801D": "Set DBR to $08 for this copy.",
+        "008027": "Start at even offset $05DC and copy words down to zero.",
+        "00802B": "Read from $08:8000 plus X.",
+        "00802E": "Write the corresponding word into $7E:2000 plus X.",
+        "008034": "Copy through the first word inclusive."
+      }
+    },
+    {
+      "at": "008874",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "Select opening tasks by the byte offset at +$39.",
+      "notes": {
+        "008876": "The two reviewed entries select distinct reset sequences.",
+        "00887B": "Continue according to the reloaded state."
+      }
+    },
+    {
+      "at": "00889D",
+      "count": 6,
+      "m": 8,
+      "x": 8,
+      "role": "Opening reset preamble.",
+      "notes": {
+        "00889F": "Select the next opening state.",
+        "0088A7": "Set the NMI display selector to zero before the explicit mask stores."
+      }
+    },
+    {
+      "at": "008E21",
+      "count": 11,
+      "m": 8,
+      "x": 8,
+      "role": "Initialize another opening task only on its first visit.",
+      "notes": {
+        "008E23": "A nonzero +$3A bypasses the entire reset.",
+        "008E27": "Set the latch before continuing to the reset sequence."
+      }
+    },
+    {
+      "at": "0091FD",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "Choose between reset orders.",
+      "notes": {
+        "0091FD": "Double the byte state to form a word offset.",
+        "009201": "State one reaches $9216 and state two reaches $923A."
+      }
+    },
+    {
+      "at": "00920A",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "State zero bypasses the two reset sequences.",
+      "notes": {
+        "00920A": "Clear the first of three adjacent bytes.",
+        "009213": "Transfer to a different continuation."
+      }
+    },
+    {
+      "at": "0096AE",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Select a stage-route phase.",
+      "notes": {
+        "0096B0": "Byte offset zero leads to the guarded stage selection reset."
+      }
+    },
+    {
+      "at": "00A7BB",
+      "count": 7,
+      "m": 8,
+      "x": 8,
+      "role": "Dispatch the scene entry containing the $A817 call.",
+      "notes": {
+        "00A7C2": "A matching input overrides the phase with $0E.",
+        "00A7C8": "Otherwise offset zero can enter the reset sequence."
+      }
+    },
+    {
+      "at": "008B2A",
+      "count": 5,
+      "m": 8,
+      "x": 8,
+      "role": "Example of explicitly activating three descriptors.",
+      "notes": {
+        "008B2C": "Set the flags for channels four, three and two.",
+        "008B32": "If these are the only enabled descriptors, the next complete rebuild yields $1C."
+      }
+    },
+    {
+      "at": "008B36",
+      "count": 9,
+      "m": 8,
+      "x": 8,
+      "role": "Reach the opening checkpoint handoff.",
+      "notes": {
+        "008B41": "Clear the interrupt display selector.",
+        "008B4A": "Transfer to the sequence calling $87FC at $A1DC."
+      }
+    },
+    {
+      "at": "088332",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Offset two enters the gate without the timing writes.",
+      "notes": {
+        "088332": "The relative branch at $7E:2332 reaches $7E:2303."
+      }
+    },
+    {
+      "at": "088334",
+      "count": 5,
+      "m": 8,
+      "x": 8,
+      "role": "Return from offsets zero and two.",
+      "notes": {
+        "08833E": "Return to the NMI caller after the common register writes."
+      }
+    },
+    {
+      "at": "08833F",
+      "count": 27,
+      "m": 8,
+      "x": 8,
+      "role": "Offset four rebuilds but bypasses the common mask publication.",
+      "notes": {
+        "08833F": "Call the same transfer group without the $09CE and $09D0 test.",
+        "088342": "Invoke the second group.",
+        "088356": "Set $09D2 bit seven.",
+        "088387": "Return directly. This arm never reaches the common $420C store at $7E:2316."
+      }
+    },
+    {
+      "at": "00C104",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Pause entry uses a separate save and clear routine.",
+      "notes": {
+        "00C104": "Use the word-clear path rather than the common byte clears."
+      }
+    },
+    {
+      "at": "00C39F",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Pause exit restores saved descriptors.",
+      "notes": {
+        "00C39F": "Restore the saved records and the staging interval before further setup."
+      }
+    },
+    {
+      "at": "00C6C0",
+      "count": 22,
+      "m": 8,
+      "x": 8,
+      "role": "Pause-specific copy and two-byte clears.",
+      "notes": {
+        "00C6C1": "Switch to word A and indexes.",
+        "00C6CD": "Copy all 49 descriptor bytes to $7F:B600.",
+        "00C6D9": "Copy 80 staging bytes to $7F:B680.",
+        "00C6DC": "Restore DBR but keep word A.",
+        "00C6DD": "This STZ clears both activity and transfer mode.",
+        "00C6EF": "Repeat through channel one.",
+        "00C6F2": "Return to byte A for HDMAEN.",
+        "00C6F4": "Only this hardware store uses the same width as $87FC."
+      }
+    },
+    {
+      "at": "00C6F9",
+      "count": 13,
+      "m": 8,
+      "x": 8,
+      "role": "Restore descriptors and staging from pause storage.",
+      "notes": {
+        "00C706": "Restore 49 bytes at $08D1.",
+        "00C712": "Restore 80 bytes at $0952.",
+        "00C716": "Restore status without a direct $420C write in this helper."
+      }
+    },
+    {
+      "at": "088007",
+      "count": 6,
+      "m": 16,
+      "x": 16,
+      "role": "Establish the low-memory context for the copied NMI code.",
+      "notes": {
+        "08800A": "At runtime $7E:200A selects direct page zero.",
+        "08800B": "Set byte widths.",
+        "088010": "Select DBR $06 for the WRAM mirror and hardware registers."
+      }
+    },
+    {
+      "at": "0882E0",
+      "count": 7,
+      "m": 8,
+      "x": 8,
+      "role": "Select the NMI display path by an even offset.",
+      "notes": {
+        "0882E0": "Default to offset four.",
+        "0882E5": "A nonzero gate keeps that default.",
+        "0882EC": "Otherwise load the selector from $09D1.",
+        "0882EF": "The copied JMP indexes words at $7E:22F2, whose source bytes are at $08:82F2."
+      }
+    },
+    {
+      "at": "0882F8",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "Offset zero reaches the descriptor gate after timing writes.",
+      "notes": {
+        "0882F8": "Clear $09D2 in this path.",
+        "088300": "Continue into the common test."
+      }
+    },
+    {
+      "at": "088303",
+      "count": 15,
+      "m": 8,
+      "x": 8,
+      "role": "Gate the mask rebuild and publish it in the admitted path.",
+      "notes": {
+        "088309": "A nonzero OR bypasses all three calls, the $C4 load and the $420C write.",
+        "08830B": "The near call runs in bank $7E. Its target is the copy of source $08:8043.",
+        "08830E": "This call reaches $7E:219D.",
+        "088311": "This call reaches $7E:2388.",
+        "088314": "Read the rebuilt software mask.",
+        "088316": "Publish it to HDMAEN without changing Z.",
+        "088319": "A zero mask suppresses the 80-byte copy.",
+        "088323": "MVN count is one less than the number of transferred bytes.",
+        "088326": "A nonzero mask permits copying $0952..$09A1 into $0902..$0951."
+      }
+    },
+    {
+      "at": "08832B",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Rejoin after the mask and copy decisions.",
+      "notes": {
+        "08832B": "Both a gated-out pass and a newly published zero mask arrive here, with different earlier side effects."
+      }
+    },
+    {
+      "at": "088043",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Enter the transfer group in the WRAM copy.",
+      "notes": {
+        "088043": "The copied $7E:2043 routine first selects word indexes. The descriptor rebuild is later in the same routine."
+      }
+    },
+    {
+      "at": "0880BB",
+      "count": 1,
+      "m": 8,
+      "x": 16,
+      "role": "Disable hardware before an admitted transfer pass.",
+      "notes": {
+        "0880BB": "Clear HDMAEN inside the NMI transfer service. This store alone does not change the seven activity bytes."
+      }
+    },
+    {
+      "at": "088156",
+      "count": 8,
+      "m": 16,
+      "x": 16,
+      "role": "Initialize the mask and skip disabled descriptors.",
+      "notes": {
+        "088156": "Both the M16 copy arm and an M8 skip arm normalize to byte widths here.",
+        "088158": "Clear the software mask separately from $00:87FC.",
+        "08815C": "Register displacement starts at $70 for channel seven.",
+        "08815E": "Read one enable byte at the current descriptor cursor.",
+        "088161": "Any nonzero value takes the register path.",
+        "088163": "An inactive entry supplies a zero bit and leaves its hardware parameters unchanged."
+      }
+    },
+    {
+      "at": "088166",
+      "count": 26,
+      "m": 8,
+      "x": 8,
+      "role": "Program active channels and construct mask bits seven through one.",
+      "notes": {
+        "088169": "Supply transfer control.",
+        "08816F": "Supply the destination register selector.",
+        "088175": "Copy the low address byte.",
+        "08817B": "Copy the high address byte.",
+        "088181": "Copy the table bank.",
+        "088187": "Byte six supplies the indirect bank, not the next activity byte.",
+        "08818A": "An enabled entry contributes a set bit.",
+        "08818B": "Rotate the current contribution into the mask.",
+        "08818F": "Advance the source cursor by seven.",
+        "088194": "Step down one hardware channel.",
+        "088197": "Continue until the channel displacement reaches zero.",
+        "08819A": "Shift once more with carry clear, forcing bit zero off."
+      }
+    }
+  ],
+  "fields": [
+    {
+      "base": "WRAM mirror",
+      "offset": "$08D1 + 7*i",
+      "size": 49,
+      "meaning": "Seven consecutive records through $0901. Logical index i ranges from zero to six. The corresponding hardware channel is 7 minus i. All seven headers are reset without advancing a cursor or consulting their contents.",
+      "refs": [
+        "0087FC",
+        "00880E",
+        "08815E",
+        "08818F",
+        "088194"
+      ]
+    },
+    {
+      "base": "Descriptor at $08D1 + 7*i",
+      "offset": "+$00",
+      "size": 1,
+      "meaning": "Any nonzero activity byte enables programming. Header addresses in order are $08D1, $08D8, $08DF, $08E6, $08ED, $08F4 and $08FB. An inactive record supplies a zero bit regardless of its retained mode or addresses.",
+      "refs": [
+        "0087FC",
+        "0087FF",
+        "008802",
+        "008805",
+        "008808",
+        "00880B",
+        "00880E",
+        "088161"
+      ]
+    },
+    {
+      "base": "Descriptor at $08D1 + 7*i",
+      "offset": "+$01",
+      "size": 1,
+      "meaning": "Transfer control copied to $4300 plus sixteen times the channel. Retained on a normal scene reset. The pause save path clears this byte as part of a word.",
+      "refs": [
+        "088166",
+        "088169",
+        "00C6DD"
+      ]
+    },
+    {
+      "base": "Descriptor at $08D1 + 7*i",
+      "offset": "+$02",
+      "size": 1,
+      "meaning": "Destination register selector copied to hardware offset one only for an active record.",
+      "refs": [
+        "08816C",
+        "08816F"
+      ]
+    },
+    {
+      "base": "Descriptor at $08D1 + 7*i",
+      "offset": "+$03",
+      "size": 3,
+      "meaning": "Variable little-endian table address. Bytes three and four give the offset, byte five supplies the bank. These are copied into channel registers two, three and four. The reset keeps the pointer bytes intact.",
+      "refs": [
+        "088172",
+        "088175",
+        "088178",
+        "08817B",
+        "08817E",
+        "088181"
+      ]
+    },
+    {
+      "base": "Descriptor at $08D1 + 7*i",
+      "offset": "+$06",
+      "size": 1,
+      "meaning": "Indirect source bank copied to hardware offset seven. It is separate from the preceding table bank.",
+      "refs": [
+        "088184",
+        "088187"
+      ]
+    },
+    {
+      "base": "Hardware registers",
+      "offset": "$420C",
+      "size": 1,
+      "meaning": "HDMAEN, zeroed immediately on this call. The admitted primary NMI path separately writes the rebuilt mask. When the mask is zero, the following copy is skipped by testing Z from the load.",
+      "refs": [
+        "008811",
+        "0880BB",
+        "088316",
+        "088319"
+      ]
+    },
+    {
+      "base": "Direct page zero",
+      "offset": "$C4",
+      "size": 1,
+      "meaning": "Cached mask. The opening caller clears it twice, independently of $87FC. An admitted rebuild clears it and inserts one carry bit per record, then shifts in a zero for channel zero. The active bits are $80 through $02.",
+      "refs": [
+        "0088AA",
+        "0088AC",
+        "088158",
+        "08818B",
+        "08819A",
+        "088314"
+      ]
+    },
+    {
+      "base": "Direct page zero",
+      "offset": "$A3",
+      "size": 1,
+      "meaning": "The companion $86CD sets bits zero through two before transferring to the scheduler. The reset itself does not update this byte.",
+      "refs": [
+        "0086D2",
+        "0086D4"
+      ]
+    },
+    {
+      "base": "Task slot at index $A0",
+      "offset": "+$30",
+      "size": 2,
+      "meaning": "Low byte state two, high byte delay one, written on the path from $86CD through $815F. This yield separates adjacent reset sites in the restart and scene paths.",
+      "refs": [
+        "008166",
+        "008175",
+        "008177",
+        "009D3F"
+      ]
+    },
+    {
+      "base": "Task slot at index $A0",
+      "offset": "+$34",
+      "size": 2,
+      "meaning": "Stack pointer saved after pushing the byte indexes and status on this path. Restoration reloads the prior width flags before returning to the task.",
+      "refs": [
+        "008161",
+        "00817A",
+        "008150",
+        "008153"
+      ]
+    },
+    {
+      "base": "Low memory",
+      "offset": "$09CE and $09D0",
+      "size": 1,
+      "meaning": "Either nonzero byte blocks both mask rebuild and publication on the shared path reached by display offsets zero and two. Offset four bypasses this pair of gates.",
+      "refs": [
+        "088303",
+        "088306",
+        "088309",
+        "08833F"
+      ]
+    },
+    {
+      "base": "Low memory",
+      "offset": "$09D1",
+      "size": 1,
+      "meaning": "Byte offset into the three near words at runtime $7E:22F2 when $09D5 is zero. Otherwise the dispatcher retains offset four.",
+      "refs": [
+        "0088A7",
+        "0882E0",
+        "0882E2",
+        "0882EC",
+        "0882EF"
+      ]
+    },
+    {
+      "base": "Low memory",
+      "offset": "$0952",
+      "size": 80,
+      "meaning": "Staging interval ending at $09A1. The ordinary publication path copies to $0902 through $0951 only with nonzero mask. The scene reset clears neither interval.",
+      "refs": [
+        "088319",
+        "08831D",
+        "088320",
+        "088326"
+      ]
+    },
+    {
+      "base": "Pause save area in bank $7F",
+      "offset": "$B600",
+      "size": 49,
+      "meaning": "Copy of the complete descriptor array. Restoration can reintroduce saved activity bytes without writing HDMAEN in that helper.",
+      "refs": [
+        "00C6C7",
+        "00C6CD",
+        "00C6FD",
+        "00C706"
+      ]
+    },
+    {
+      "base": "Pause save area in bank $7F",
+      "offset": "$B680",
+      "size": 80,
+      "meaning": "Separate copy of the staging interval. The pause path saves and restores this area together with the descriptors.",
+      "refs": [
+        "00C6D3",
+        "00C6D9",
+        "00C709",
+        "00C712"
+      ]
+    },
+    {
+      "base": "Scene direct page",
+      "offset": "+$3C",
+      "size": 1,
+      "meaning": "State byte doubled for $9204. States one and two reach the same descriptor reset on different sides of a scheduler yield.",
+      "refs": [
+        "0091FD",
+        "009201",
+        "009226",
+        "00EA43"
+      ]
+    },
+    {
+      "base": "Stage direct page",
+      "offset": "+$D2",
+      "size": 1,
+      "meaning": "Entry latch at the stage selector. Only zero reaches $96CB. The later $1FD2 decision is a separate absolute byte.",
+      "refs": [
+        "0096BF",
+        "0096C1",
+        "0096C3",
+        "0096D1"
+      ]
+    }
+  ],
+  "pointers": [
+    {
+      "at": "008895",
+      "target": "00889D",
+      "use": "008876",
+      "bank": "00",
+      "width": 2,
+      "meaning": "Opening offset zero directly clears $C4 before the descriptor calls."
+    },
+    {
+      "at": "00889B",
+      "target": "008E21",
+      "use": "008876",
+      "bank": "00",
+      "width": 2,
+      "meaning": "Opening offset six uses the +$3A guard."
+    },
+    {
+      "at": "009204",
+      "target": "00920A",
+      "use": "009201",
+      "bank": "00",
+      "width": 2,
+      "meaning": "State zero selects the clear and transfer path."
+    },
+    {
+      "at": "009206",
+      "target": "009216",
+      "use": "009201",
+      "bank": "00",
+      "width": 2,
+      "meaning": "State one resets at $9226 before yielding through $86CD."
+    },
+    {
+      "at": "009208",
+      "target": "00923A",
+      "use": "009201",
+      "bank": "00",
+      "width": 2,
+      "meaning": "State two calls $EA36, yielding through $86CD before resetting at $EA43."
+    },
+    {
+      "at": "0096B3",
+      "target": "0096BF",
+      "use": "0096B0",
+      "bank": "00",
+      "width": 2,
+      "meaning": "Stage phase zero checks +$D2 before the reset."
+    },
+    {
+      "at": "00A7F3",
+      "target": "00A803",
+      "use": "00A7C8",
+      "bank": "00",
+      "width": 2,
+      "meaning": "Scene offset zero leads to $A817 after initialization."
+    },
+    {
+      "at": "088340",
+      "target": "7E2043",
+      "use": "08833F",
+      "bank": "7E",
+      "width": 2,
+      "meaning": "Offset four directly calls the relocated descriptor service."
+    },
+    {
+      "at": "088343",
+      "target": "7E219D",
+      "use": "088342",
+      "bank": "7E",
+      "width": 2,
+      "meaning": "Offset four also calls the second relocated service."
+    },
+    {
+      "at": "0882F2",
+      "target": "7E22F8",
+      "use": "0882EF",
+      "bank": "7E",
+      "width": 2,
+      "meaning": "Runtime $7E:22F2 offset zero enters the timing path, source $08:82F8."
+    },
+    {
+      "at": "0882F4",
+      "target": "7E2332",
+      "use": "0882EF",
+      "bank": "7E",
+      "width": 2,
+      "meaning": "Runtime $7E:22F2 offset two selects the code at source $08:8332."
+    },
+    {
+      "at": "0882F6",
+      "target": "7E233F",
+      "use": "0882EF",
+      "bank": "7E",
+      "width": 2,
+      "meaning": "Runtime $7E:22F2 offset four selects the code at source $08:833F."
+    },
+    {
+      "at": "08830C",
+      "target": "7E2043",
+      "use": "08830B",
+      "bank": "7E",
+      "width": 2,
+      "meaning": "Near call from the WRAM copy to the transfer group with the descriptor loop."
+    },
+    {
+      "at": "08830F",
+      "target": "7E219D",
+      "use": "08830E",
+      "bank": "7E",
+      "width": 2,
+      "meaning": "Near call from the WRAM copy, source target $08:819D."
+    },
+    {
+      "at": "088312",
+      "target": "7E2388",
+      "use": "088311",
+      "bank": "7E",
+      "width": 2,
+      "meaning": "Near call from the WRAM copy, source target $08:8388."
+    },
+    {
+      "at": "0088B1",
+      "target": "0087AF",
+      "use": "0088B0",
+      "bank": "00",
+      "width": 2,
+      "meaning": "Identify the separate hardware-only clear preceding many calls."
+    },
+    {
+      "at": "0088B6",
+      "target": "0087AF",
+      "use": "0088B5",
+      "bank": "00",
+      "width": 2,
+      "meaning": "Identify the separate hardware-only clear preceding many calls."
+    },
+    {
+      "at": "0088B9",
+      "target": "00859D",
+      "use": "0088B8",
+      "bank": "00",
+      "width": 2,
+      "meaning": "Confirm byte width before the common caller sequence."
+    },
+    {
+      "at": "0088BC",
+      "target": "00DA55",
+      "use": "0088BB",
+      "bank": "00",
+      "width": 2,
+      "meaning": "Clear a separate WRAM interval while preserving caller flags and bank."
+    },
+    {
+      "at": "0088BF",
+      "target": "0087FC",
+      "use": "0088BE",
+      "bank": "00",
+      "width": 2,
+      "meaning": "Disable the seven software HDMA descriptors and the hardware enable register."
+    },
+    {
+      "at": "0088C2",
+      "target": "0086CD",
+      "use": "0088C1",
+      "bank": "00",
+      "width": 2,
+      "meaning": "Request setup work and transfer to the yielding entry."
+    },
+    {
+      "at": "0089FF",
+      "target": "0087AF",
+      "use": "0089FE",
+      "bank": "00",
+      "width": 2,
+      "meaning": "Identify the separate hardware-only clear preceding many calls."
+    },
+    {
+      "at": "008A04",
+      "target": "0087AF",
+      "use": "008A03",
+      "bank": "00",
+      "width": 2,
+      "meaning": "Identify the separate hardware-only clear preceding many calls."
+    },
+    {
+      "at": "008A07",
+      "target": "00859D",
+      "use": "008A06",
+      "bank": "00",
+      "width": 2,
+      "meaning": "Confirm byte width before the common caller sequence."
+    },
+    {
+      "at": "008A0A",
+      "target": "00DA55",
+      "use": "008A09",
+      "bank": "00",
+      "width": 2,
+      "meaning": "Clear a separate WRAM interval while preserving caller flags and bank."
+    },
+    {
+      "at": "008A0D",
+      "target": "0087FC",
+      "use": "008A0C",
+      "bank": "00",
+      "width": 2,
+      "meaning": "Disable the seven software HDMA descriptors and the hardware enable register."
+    },
+    {
+      "at": "008A10",
+      "target": "0086CD",
+      "use": "008A0F",
+      "bank": "00",
+      "width": 2,
+      "meaning": "Request setup work and transfer to the yielding entry."
+    },
+    {
+      "at": "008E41",
+      "target": "0087AF",
+      "use": "008E40",
+      "bank": "00",
+      "width": 2,
+      "meaning": "Identify the separate hardware-only clear preceding many calls."
+    },
+    {
+      "at": "008E46",
+      "target": "0087AF",
+      "use": "008E45",
+      "bank": "00",
+      "width": 2,
+      "meaning": "Identify the separate hardware-only clear preceding many calls."
+    },
+    {
+      "at": "008E49",
+      "target": "008568",
+      "use": "008E48",
+      "bank": "00",
+      "width": 2,
+      "meaning": "Establish both byte widths on the extra defaults path."
+    },
+    {
+      "at": "008E4C",
+      "target": "00859D",
+      "use": "008E4B",
+      "bank": "00",
+      "width": 2,
+      "meaning": "Confirm byte width before the common caller sequence."
+    },
+    {
+      "at": "008E4F",
+      "target": "00DA55",
+      "use": "008E4E",
+      "bank": "00",
+      "width": 2,
+      "meaning": "Clear a separate WRAM interval while preserving caller flags and bank."
+    },
+    {
+      "at": "008E52",
+      "target": "0087FC",
+      "use": "008E51",
+      "bank": "00",
+      "width": 2,
+      "meaning": "Disable the seven software HDMA descriptors and the hardware enable register."
+    },
+    {
+      "at": "008E55",
+      "target": "0086CD",
+      "use": "008E54",
+      "bank": "00",
+      "width": 2,
+      "meaning": "Request setup work and transfer to the yielding entry."
+    },
+    {
+      "at": "009067",
+      "target": "0087AF",
+      "use": "009066",
+      "bank": "00",
+      "width": 2,
+      "meaning": "Identify the separate hardware-only clear preceding many calls."
+    },
+    {
+      "at": "00906C",
+      "target": "0087AF",
+      "use": "00906B",
+      "bank": "00",
+      "width": 2,
+      "meaning": "Identify the separate hardware-only clear preceding many calls."
+    },
+    {
+      "at": "00906F",
+      "target": "008568",
+      "use": "00906E",
+      "bank": "00",
+      "width": 2,
+      "meaning": "Establish both byte widths on the extra defaults path."
+    },
+    {
+      "at": "009072",
+      "target": "00859D",
+      "use": "009071",
+      "bank": "00",
+      "width": 2,
+      "meaning": "Confirm byte width before the common caller sequence."
+    },
+    {
+      "at": "009075",
+      "target": "00DA55",
+      "use": "009074",
+      "bank": "00",
+      "width": 2,
+      "meaning": "Clear a separate WRAM interval while preserving caller flags and bank."
+    },
+    {
+      "at": "009078",
+      "target": "0087FC",
+      "use": "009077",
+      "bank": "00",
+      "width": 2,
+      "meaning": "Disable the seven software HDMA descriptors and the hardware enable register."
+    },
+    {
+      "at": "00907B",
+      "target": "0086CD",
+      "use": "00907A",
+      "bank": "00",
+      "width": 2,
+      "meaning": "Request setup work and transfer to the yielding entry."
+    },
+    {
+      "at": "009219",
+      "target": "0087AF",
+      "use": "009218",
+      "bank": "00",
+      "width": 2,
+      "meaning": "Identify the separate hardware-only clear preceding many calls."
+    },
+    {
+      "at": "00921E",
+      "target": "0087AF",
+      "use": "00921D",
+      "bank": "00",
+      "width": 2,
+      "meaning": "Identify the separate hardware-only clear preceding many calls."
+    },
+    {
+      "at": "009221",
+      "target": "00859D",
+      "use": "009220",
+      "bank": "00",
+      "width": 2,
+      "meaning": "Confirm byte width before the common caller sequence."
+    },
+    {
+      "at": "009224",
+      "target": "00DA55",
+      "use": "009223",
+      "bank": "00",
+      "width": 2,
+      "meaning": "Clear a separate WRAM interval while preserving caller flags and bank."
+    },
+    {
+      "at": "009227",
+      "target": "0087FC",
+      "use": "009226",
+      "bank": "00",
+      "width": 2,
+      "meaning": "Disable the seven software HDMA descriptors and the hardware enable register."
+    },
+    {
+      "at": "00922A",
+      "target": "0086CD",
+      "use": "009229",
+      "bank": "00",
+      "width": 2,
+      "meaning": "Request setup work and transfer to the yielding entry."
+    },
+    {
+      "at": "00969B",
+      "target": "0087AF",
+      "use": "00969A",
+      "bank": "00",
+      "width": 2,
+      "meaning": "Identify the separate hardware-only clear preceding many calls."
+    },
+    {
+      "at": "0096A0",
+      "target": "0087AF",
+      "use": "00969F",
+      "bank": "00",
+      "width": 2,
+      "meaning": "Identify the separate hardware-only clear preceding many calls."
+    },
+    {
+      "at": "0096A3",
+      "target": "00859D",
+      "use": "0096A2",
+      "bank": "00",
+      "width": 2,
+      "meaning": "Confirm byte width before the common caller sequence."
+    },
+    {
+      "at": "0096A6",
+      "target": "00DA55",
+      "use": "0096A5",
+      "bank": "00",
+      "width": 2,
+      "meaning": "Clear a separate WRAM interval while preserving caller flags and bank."
+    },
+    {
+      "at": "0096A9",
+      "target": "0087FC",
+      "use": "0096A8",
+      "bank": "00",
+      "width": 2,
+      "meaning": "Disable the seven software HDMA descriptors and the hardware enable register."
+    },
+    {
+      "at": "0096AC",
+      "target": "0086CD",
+      "use": "0096AB",
+      "bank": "00",
+      "width": 2,
+      "meaning": "Request setup work and transfer to the yielding entry."
+    },
+    {
+      "at": "0096C6",
+      "target": "00859D",
+      "use": "0096C5",
+      "bank": "00",
+      "width": 2,
+      "meaning": "Confirm byte width before the common caller sequence."
+    },
+    {
+      "at": "0096C9",
+      "target": "00DA55",
+      "use": "0096C8",
+      "bank": "00",
+      "width": 2,
+      "meaning": "Clear a separate WRAM interval while preserving caller flags and bank."
+    },
+    {
+      "at": "0096CC",
+      "target": "0087FC",
+      "use": "0096CB",
+      "bank": "00",
+      "width": 2,
+      "meaning": "Disable the seven software HDMA descriptors and the hardware enable register."
+    },
+    {
+      "at": "0096CF",
+      "target": "0086CD",
+      "use": "0096CE",
+      "bank": "00",
+      "width": 2,
+      "meaning": "Request setup work and transfer to the yielding entry."
+    },
+    {
+      "at": "009738",
+      "target": "0087AF",
+      "use": "009737",
+      "bank": "00",
+      "width": 2,
+      "meaning": "Identify the separate hardware-only clear preceding many calls."
+    },
+    {
+      "at": "00973D",
+      "target": "0087AF",
+      "use": "00973C",
+      "bank": "00",
+      "width": 2,
+      "meaning": "Identify the separate hardware-only clear preceding many calls."
+    },
+    {
+      "at": "009740",
+      "target": "00859D",
+      "use": "00973F",
+      "bank": "00",
+      "width": 2,
+      "meaning": "Confirm byte width before the common caller sequence."
+    },
+    {
+      "at": "009743",
+      "target": "00DA55",
+      "use": "009742",
+      "bank": "00",
+      "width": 2,
+      "meaning": "Clear a separate WRAM interval while preserving caller flags and bank."
+    },
+    {
+      "at": "009746",
+      "target": "0087FC",
+      "use": "009745",
+      "bank": "00",
+      "width": 2,
+      "meaning": "Disable the seven software HDMA descriptors and the hardware enable register."
+    },
+    {
+      "at": "009749",
+      "target": "0086CD",
+      "use": "009748",
+      "bank": "00",
+      "width": 2,
+      "meaning": "Request setup work and transfer to the yielding entry."
+    },
+    {
+      "at": "0099CC",
+      "target": "0087AF",
+      "use": "0099CB",
+      "bank": "00",
+      "width": 2,
+      "meaning": "Identify the separate hardware-only clear preceding many calls."
+    },
+    {
+      "at": "0099D1",
+      "target": "0087AF",
+      "use": "0099D0",
+      "bank": "00",
+      "width": 2,
+      "meaning": "Identify the separate hardware-only clear preceding many calls."
+    },
+    {
+      "at": "0099D4",
+      "target": "00859D",
+      "use": "0099D3",
+      "bank": "00",
+      "width": 2,
+      "meaning": "Confirm byte width before the common caller sequence."
+    },
+    {
+      "at": "0099D7",
+      "target": "00DA55",
+      "use": "0099D6",
+      "bank": "00",
+      "width": 2,
+      "meaning": "Clear a separate WRAM interval while preserving caller flags and bank."
+    },
+    {
+      "at": "0099DA",
+      "target": "0087FC",
+      "use": "0099D9",
+      "bank": "00",
+      "width": 2,
+      "meaning": "Disable the seven software HDMA descriptors and the hardware enable register."
+    },
+    {
+      "at": "0099DD",
+      "target": "0086CD",
+      "use": "0099DC",
+      "bank": "00",
+      "width": 2,
+      "meaning": "Request setup work and transfer to the yielding entry."
+    },
+    {
+      "at": "009C2F",
+      "target": "0087AF",
+      "use": "009C2E",
+      "bank": "00",
+      "width": 2,
+      "meaning": "Identify the separate hardware-only clear preceding many calls."
+    },
+    {
+      "at": "009C39",
+      "target": "00859D",
+      "use": "009C38",
+      "bank": "00",
+      "width": 2,
+      "meaning": "Confirm byte width before the common caller sequence."
+    },
+    {
+      "at": "009C3C",
+      "target": "00DA55",
+      "use": "009C3B",
+      "bank": "00",
+      "width": 2,
+      "meaning": "Clear a separate WRAM interval while preserving caller flags and bank."
+    },
+    {
+      "at": "009C3F",
+      "target": "0087FC",
+      "use": "009C3E",
+      "bank": "00",
+      "width": 2,
+      "meaning": "Disable the seven software HDMA descriptors and the hardware enable register."
+    },
+    {
+      "at": "009C47",
+      "target": "0086CD",
+      "use": "009C46",
+      "bank": "00",
+      "width": 2,
+      "meaning": "Request setup work and transfer to the yielding entry."
+    },
+    {
+      "at": "009C4A",
+      "target": "00815F",
+      "use": "009C49",
+      "bank": "00",
+      "width": 2,
+      "meaning": "Yield with the caller widths saved."
+    },
+    {
+      "at": "009D2C",
+      "target": "00859D",
+      "use": "009D2B",
+      "bank": "00",
+      "width": 2,
+      "meaning": "Confirm byte width before the common caller sequence."
+    },
+    {
+      "at": "009D2F",
+      "target": "0087FC",
+      "use": "009D2E",
+      "bank": "00",
+      "width": 2,
+      "meaning": "Disable the seven software HDMA descriptors and the hardware enable register."
+    },
+    {
+      "at": "009D36",
+      "target": "018000",
+      "use": "009D35",
+      "bank": "01",
+      "width": 3,
+      "meaning": "First bank-one entry after the restart reset."
+    },
+    {
+      "at": "009D3C",
+      "target": "018011",
+      "use": "009D3B",
+      "bank": "01",
+      "width": 3,
+      "meaning": "Second bank-one entry after the restart reset."
+    },
+    {
+      "at": "009D40",
+      "target": "00815F",
+      "use": "009D3F",
+      "bank": "00",
+      "width": 2,
+      "meaning": "Yield with the caller widths saved."
+    },
+    {
+      "at": "009D45",
+      "target": "0087AF",
+      "use": "009D44",
+      "bank": "00",
+      "width": 2,
+      "meaning": "Identify the separate hardware-only clear preceding many calls."
+    },
+    {
+      "at": "009D4A",
+      "target": "0087AF",
+      "use": "009D49",
+      "bank": "00",
+      "width": 2,
+      "meaning": "Identify the separate hardware-only clear preceding many calls."
+    },
+    {
+      "at": "009D4D",
+      "target": "00859D",
+      "use": "009D4C",
+      "bank": "00",
+      "width": 2,
+      "meaning": "Confirm byte width before the common caller sequence."
+    },
+    {
+      "at": "009D50",
+      "target": "00DA55",
+      "use": "009D4F",
+      "bank": "00",
+      "width": 2,
+      "meaning": "Clear a separate WRAM interval while preserving caller flags and bank."
+    },
+    {
+      "at": "009D53",
+      "target": "0087FC",
+      "use": "009D52",
+      "bank": "00",
+      "width": 2,
+      "meaning": "Disable the seven software HDMA descriptors and the hardware enable register."
+    },
+    {
+      "at": "009D56",
+      "target": "0086CD",
+      "use": "009D55",
+      "bank": "00",
+      "width": 2,
+      "meaning": "Request setup work and transfer to the yielding entry."
+    },
+    {
+      "at": "00A1CF",
+      "target": "0087AF",
+      "use": "00A1CE",
+      "bank": "00",
+      "width": 2,
+      "meaning": "Identify the separate hardware-only clear preceding many calls."
+    },
+    {
+      "at": "00A1D4",
+      "target": "0087AF",
+      "use": "00A1D3",
+      "bank": "00",
+      "width": 2,
+      "meaning": "Identify the separate hardware-only clear preceding many calls."
+    },
+    {
+      "at": "00A1D7",
+      "target": "00859D",
+      "use": "00A1D6",
+      "bank": "00",
+      "width": 2,
+      "meaning": "Confirm byte width before the common caller sequence."
+    },
+    {
+      "at": "00A1DA",
+      "target": "00DA55",
+      "use": "00A1D9",
+      "bank": "00",
+      "width": 2,
+      "meaning": "Clear a separate WRAM interval while preserving caller flags and bank."
+    },
+    {
+      "at": "00A1DD",
+      "target": "0087FC",
+      "use": "00A1DC",
+      "bank": "00",
+      "width": 2,
+      "meaning": "Disable the seven software HDMA descriptors and the hardware enable register."
+    },
+    {
+      "at": "00A1E0",
+      "target": "0086CD",
+      "use": "00A1DF",
+      "bank": "00",
+      "width": 2,
+      "meaning": "Request setup work and transfer to the yielding entry."
+    },
+    {
+      "at": "00A80D",
+      "target": "00DA55",
+      "use": "00A80C",
+      "bank": "00",
+      "width": 2,
+      "meaning": "Clear a separate WRAM interval while preserving caller flags and bank."
+    },
+    {
+      "at": "00A818",
+      "target": "0087FC",
+      "use": "00A817",
+      "bank": "00",
+      "width": 2,
+      "meaning": "Disable the seven software HDMA descriptors and the hardware enable register."
+    },
+    {
+      "at": "00A81B",
+      "target": "0086CD",
+      "use": "00A81A",
+      "bank": "00",
+      "width": 2,
+      "meaning": "Request setup work and transfer to the yielding entry."
+    },
+    {
+      "at": "00A823",
+      "target": "00815F",
+      "use": "00A822",
+      "bank": "00",
+      "width": 2,
+      "meaning": "Yield with the caller widths saved."
+    },
+    {
+      "at": "00BA29",
+      "target": "0086CD",
+      "use": "00BA28",
+      "bank": "00",
+      "width": 2,
+      "meaning": "Request setup work and transfer to the yielding entry."
+    },
+    {
+      "at": "00BA2C",
+      "target": "0087FC",
+      "use": "00BA2B",
+      "bank": "00",
+      "width": 2,
+      "meaning": "Disable the seven software HDMA descriptors and the hardware enable register."
+    },
+    {
+      "at": "00BA34",
+      "target": "00815F",
+      "use": "00BA33",
+      "bank": "00",
+      "width": 2,
+      "meaning": "Yield with the caller widths saved."
+    },
+    {
+      "at": "00EA41",
+      "target": "0086CD",
+      "use": "00EA40",
+      "bank": "00",
+      "width": 2,
+      "meaning": "Request setup work and transfer to the yielding entry."
+    },
+    {
+      "at": "00EA44",
+      "target": "0087FC",
+      "use": "00EA43",
+      "bank": "00",
+      "width": 2,
+      "meaning": "Disable the seven software HDMA descriptors and the hardware enable register."
+    },
+    {
+      "at": "0087B0",
+      "target": "08E484",
+      "use": "0087AF",
+      "bank": "08",
+      "width": 3,
+      "meaning": "Update the interrupt control register."
+    },
+    {
+      "at": "0086CE",
+      "target": "0086DB",
+      "use": "0086CD",
+      "bank": "00",
+      "width": 2,
+      "meaning": "Use byte indexes for the setup loop."
+    },
+    {
+      "at": "0086D5",
+      "target": "00815F",
+      "use": "0086D4",
+      "bank": "00",
+      "width": 2,
+      "meaning": "Yield with the caller widths saved."
+    },
+    {
+      "at": "00923B",
+      "target": "00EA36",
+      "use": "00923A",
+      "bank": "00",
+      "width": 2,
+      "meaning": "Another reversed ordering with explicit byte widths."
+    },
+    {
+      "at": "008B4B",
+      "target": "00A1CC",
+      "use": "008B4A",
+      "bank": "00",
+      "width": 2,
+      "meaning": "Opening checkpoint handoff."
+    },
+    {
+      "at": "00C105",
+      "target": "00C6C0",
+      "use": "00C104",
+      "bank": "00",
+      "width": 2,
+      "meaning": "Pause-specific copy and two-byte clears."
+    },
+    {
+      "at": "00C3A0",
+      "target": "00C6F9",
+      "use": "00C39F",
+      "bank": "00",
+      "width": 2,
+      "meaning": "Restore descriptors and staging from pause storage."
+    }
+  ],
+  "gaps": [
+    "All sixteen sites match the three-byte JSR encoding in the supplied bank $00 and have a decoded surrounding sequence. The $80 mirror is the same backing data. The listing uses the bank $00 execution convention. Indirect calls, other revisions and dynamic call counts were not measured.",
+    "The reset uses absolute addressing through the inherited low-memory and I/O mapping, normally DBR $06. It has no local width normalization. A hypothetical M16 entry would also clear each transfer mode and write the adjacent hardware byte. No such entry was found among the reviewed sites. Only the separate pause helper intentionally clears descriptor words.",
+    "The mask calculation was checked arithmetically for all 128 binary activity patterns. This does not measure scheduler or NMI interleaving. With an old mask of $FE, test the immediate post-reset byte $C4, an inhibited offset-zero NMI, an admitted one, and the offset-four path separately. With no other writers the immediate hardware register is cleared while the old software byte survives until a rebuild. No emulator, assets or live display output were used."
+  ]
+}

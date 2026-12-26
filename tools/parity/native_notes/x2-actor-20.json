@@ -1,0 +1,1716 @@
+{
+  "id": "x2-actor-20",
+  "game": "X2",
+  "title": "Weapon hits that request weather changes",
+  "summary": "The X2 USA type 3 actor $20 is stationary, accepts weapon hits and requests weather changes. Four stage $02 rows all use subtype zero. Its 64 HP and ordinary hit response are separate from the eight weapon IDs that feed the weather queue. Mapped hits include lethal hits and select a local indication for 60 updates, even when the queue rejects the request. The global 600-count clock is also refreshed on rejection. The live and depleted states have different placement release rules. XSharp imports the four rows and computes automatic weather candidates. The reviewed factories and selector do not implement this actor or the native queue. The title describes the behavior without assigning a character name.",
+  "sources": [
+    "XSharp.LevelSandbox/Assets/Levels/X2/02.xlevel",
+    "docs/levels/native-spatial-triggers.md",
+    "docs/parity/gap-weather-selection-source.json",
+    "XSharp/Engine/IO/LevelEntityLoader.cs",
+    "XSharp/Engine/BaseEngine.cs",
+    "XSharp.Enemies.X2/Module.cs",
+    "XSharp.Enemies.X2/Roster.cs",
+    "XSharp.Gameplay.X2/Module.cs",
+    "XSharp.Gameplay.X2/WeatherSelectionController.cs",
+    "XSharp.Gameplay.X2/X2WeatherSelection.cs",
+    "XSharp.Tests/X2WeatherSelectionTests.cs"
+  ],
+  "fields": [
+    {
+      "base": "Type 3 actor D",
+      "offset": "+$00",
+      "size": 1,
+      "meaning": "Activation byte in a $40-byte slot. The normal scan accepts nonzero. The restricted scan at $00:D1E3 updates only negative values. Both retirement entries clear it.",
+      "refs": [
+        "80D211",
+        "049969",
+        "0499D1"
+      ]
+    },
+    {
+      "base": "Type 3 actor D",
+      "offset": "+$01",
+      "size": 1,
+      "meaning": "Even primary offset. Zero initializes, two handles live hits, four handles depletion and six only draws.",
+      "refs": [
+        "0498C5",
+        "0498D9",
+        "049975"
+      ]
+    },
+    {
+      "base": "Type 3 actor D",
+      "offset": "+$02",
+      "size": 1,
+      "meaning": "Even depleted substate. Zero schedules effects once, two bypasses them.",
+      "refs": [
+        "0498DB",
+        "049977",
+        "04997B",
+        "049986"
+      ]
+    },
+    {
+      "base": "Type 3 actor D",
+      "offset": "+$05",
+      "size": 2,
+      "meaning": "Integer X saved at +$22 before normal dispatch and passed to effects.",
+      "refs": [
+        "80D213",
+        "80D215",
+        "01B14C"
+      ]
+    },
+    {
+      "base": "Type 3 actor D",
+      "offset": "+$08",
+      "size": 2,
+      "meaning": "Integer Y saved at +$24 before normal dispatch and passed to effects.",
+      "refs": [
+        "80D217",
+        "80D219",
+        "01B151"
+      ]
+    },
+    {
+      "base": "Type 3 actor D",
+      "offset": "+$0A",
+      "size": 1,
+      "meaning": "Type 3 ID $20 yields word offset $40. Stage $02 is the only matching stream. The four records all set +$0B to zero and the handler does not branch on it.",
+      "refs": [
+        "80D221",
+        "80D223",
+        "80D225"
+      ]
+    },
+    {
+      "base": "Type 3 actor D",
+      "offset": "+$0C",
+      "size": 2,
+      "meaning": "Optional placement link. $00:DB4B clears the referenced byte in bank $7E when nonzero. $00:DB5C skips that operation.",
+      "refs": [
+        "049969",
+        "0499D1"
+      ]
+    },
+    {
+      "base": "Type 3 actor D",
+      "offset": "+$0E",
+      "size": 1,
+      "meaning": "Visibility state. Clear bit 7 before dispatch. The weapon scanner requires a nonzero value. The inner window sets $81 inside and zero outside.",
+      "refs": [
+        "80D21F",
+        "049928",
+        "04996E",
+        "0499CC"
+      ]
+    },
+    {
+      "base": "Type 3 actor D",
+      "offset": "+$11",
+      "size": 1,
+      "meaning": "Attribute byte. Save mask $0E in +$33, OR the saved bits back during live and draw-only updates, then remove the mask on surviving hits.",
+      "refs": [
+        "0498DF",
+        "04990F",
+        "04995D",
+        "0499D8",
+        "01B13C"
+      ]
+    },
+    {
+      "base": "Type 3 actor D",
+      "offset": "+$12",
+      "size": 1,
+      "meaning": "Even draw queue offset four for the inner draw service.",
+      "refs": [
+        "0498ED",
+        "04996E"
+      ]
+    },
+    {
+      "base": "Type 3 actor D",
+      "offset": "+$1A",
+      "size": 4,
+      "meaning": "Two consecutive word velocities reset during initialization.",
+      "refs": [
+        "0498F1",
+        "0498F3"
+      ]
+    },
+    {
+      "base": "Type 3 actor D",
+      "offset": "+$20",
+      "size": 2,
+      "meaning": "Collision descriptor address $C8B9 with DB=$06. The first four bytes describe centered bounds.",
+      "refs": [
+        "0498F5",
+        "0498F8",
+        "049920"
+      ]
+    },
+    {
+      "base": "Type 3 actor D",
+      "offset": "+$26",
+      "size": 1,
+      "meaning": "Contact damage initialized to zero. Player separation and contact flags are still serviced.",
+      "refs": [
+        "0498E5",
+        "049920",
+        "049924"
+      ]
+    },
+    {
+      "base": "Type 3 actor D",
+      "offset": "+$27",
+      "size": 1,
+      "meaning": "Bit 7 marks a hit. Low seven bits hold HP starting at 64. Test zero after the queue path, otherwise use bits 5 and 6 for the pose lookup.",
+      "refs": [
+        "0498E9",
+        "049928",
+        "049948",
+        "04994A",
+        "049954"
+      ]
+    },
+    {
+      "base": "Type 3 actor D",
+      "offset": "+$28",
+      "size": 1,
+      "meaning": "Damage row one. For mapped pairs $07/$10, $08/$11, $0C/$15 and $0E/$17 the row values in decimal are (1,3), (2,5), (20,5) and (5,1).",
+      "refs": [
+        "0498FE",
+        "049928",
+        "049935"
+      ]
+    },
+    {
+      "base": "Type 3 actor D",
+      "offset": "+$2C",
+      "size": 1,
+      "meaning": "Set bit 7 before invoking the two player overlap routines. No local clear here.",
+      "refs": [
+        "04991E"
+      ]
+    },
+    {
+      "base": "Type 3 actor D",
+      "offset": "+$33",
+      "size": 1,
+      "meaning": "Saved subset of the initial attribute byte.",
+      "refs": [
+        "0498E3",
+        "04990D",
+        "0499D6"
+      ]
+    },
+    {
+      "base": "Type 3 actor D",
+      "offset": "+$36",
+      "size": 3,
+      "meaning": "Feedback source pointer constructed from low word $B820 and bank $05. The indexed load uses byte offsets.",
+      "refs": [
+        "049A03",
+        "049A09",
+        "049A15"
+      ]
+    },
+    {
+      "base": "Type 3 actor D",
+      "offset": "+$39",
+      "size": 1,
+      "meaning": "Actor-local feedback countdown, reset to 60 by a mapped hit. A positive value skips the default write on the same tick it decrements.",
+      "refs": [
+        "049902",
+        "049911",
+        "049915",
+        "049946"
+      ]
+    },
+    {
+      "base": "Small effect X",
+      "offset": "+$0A",
+      "size": 1,
+      "meaning": "ID $2B in a $20-byte slot from $1818 through $1CF8. The five plus five requests are independent and may fail.",
+      "refs": [
+        "01B12E",
+        "01B139",
+        "00D018",
+        "00D01C"
+      ]
+    },
+    {
+      "base": "Small effect X",
+      "offset": "+$0B",
+      "size": 1,
+      "meaning": "Low seven bits come from Y ($36 then $37). Bit 7 is set. No persistent owner link is established.",
+      "refs": [
+        "049988",
+        "04999E",
+        "01B144",
+        "01B149"
+      ]
+    },
+    {
+      "base": "Shared WRAM",
+      "offset": "$0000",
+      "size": 2,
+      "meaning": "The low byte holds a weather candidate until enqueued. The feedback transfer later reuses the word as a countdown.",
+      "refs": [
+        "04993A",
+        "07FD3E",
+        "07FD8A",
+        "049A10",
+        "049A1E"
+      ]
+    },
+    {
+      "base": "Shared WRAM",
+      "offset": "$1F2F",
+      "size": 1,
+      "meaning": "Weapon ID written by $08:DAC9. Read twice for the weather request and its local indication.",
+      "refs": [
+        "04992E",
+        "0499E5"
+      ]
+    },
+    {
+      "base": "Shared WRAM",
+      "offset": "$7F:CD90",
+      "size": 16,
+      "meaning": "Circular list of even weather codes, indexed by the low nibble for writes. Codes $04 and $06 can be inserted between low and high modes.",
+      "refs": [
+        "07FD39",
+        "07FD5E",
+        "07FD79",
+        "07FD8D",
+        "07F7E1",
+        "07F7FE"
+      ]
+    },
+    {
+      "base": "Shared WRAM",
+      "offset": "$7F:CDA0",
+      "size": 1,
+      "meaning": "Head index. The comparison path reads the following index before masking and publishing the new head.",
+      "refs": [
+        "07F727",
+        "07FD2E",
+        "07F7E9"
+      ]
+    },
+    {
+      "base": "Shared WRAM",
+      "offset": "$7F:CDA1",
+      "size": 1,
+      "meaning": "Index of last committed code. Region changes may shorten the queue.",
+      "refs": [
+        "07F72B",
+        "07FD27",
+        "07FD92",
+        "07F7B9"
+      ]
+    },
+    {
+      "base": "Shared WRAM",
+      "offset": "$7F:CDA2",
+      "size": 1,
+      "meaning": "Nonzero blocks normal head advance while the current substate is active.",
+      "refs": [
+        "07F723",
+        "07F7C7"
+      ]
+    },
+    {
+      "base": "Shared WRAM",
+      "offset": "$7F:CDA3",
+      "size": 1,
+      "meaning": "Published active code, distinct from the tail candidate.",
+      "refs": [
+        "07F72F",
+        "07F808"
+      ]
+    },
+    {
+      "base": "Shared WRAM",
+      "offset": "$7F:CDB0",
+      "size": 2,
+      "meaning": "Global delay before another same-region automatic submission. Starts at one and is reset to 600 by every writer invocation.",
+      "refs": [
+        "07F73F",
+        "07F77C",
+        "07F79A",
+        "07FD9B"
+      ]
+    },
+    {
+      "base": "Shared WRAM",
+      "offset": "$1F53",
+      "size": 1,
+      "meaning": "Applied value at the start of each mode. Codes $00/$02/$04/$06/$08/$0A initially write 1/0/1/1/3/2.",
+      "refs": [
+        "07F71E",
+        "07F82D",
+        "07F87E",
+        "07F991",
+        "07FA09",
+        "07FA83",
+        "07FC1E"
+      ]
+    },
+    {
+      "base": "Weather owner D",
+      "offset": "+$02",
+      "size": 1,
+      "meaning": "Active mode, indexed as an even byte offset in $07:F810.",
+      "refs": [
+        "07F718",
+        "07F7ED",
+        "07F802",
+        "07F806"
+      ]
+    },
+    {
+      "base": "Weather owner D",
+      "offset": "+$03",
+      "size": 1,
+      "meaning": "Substate copied from +$0B on the regular path. Six requests departure and eight bypasses queue processing for player state $58.",
+      "refs": [
+        "07F766",
+        "07F76D",
+        "07F7F3",
+        "07F804",
+        "07F81C"
+      ]
+    },
+    {
+      "base": "Weather owner D",
+      "offset": "+$0B",
+      "size": 1,
+      "meaning": "Saved owner substate. This byte belongs to the weather controller and is separate from the actor subtype.",
+      "refs": [
+        "07F76B",
+        "07F7F5"
+      ]
+    },
+    {
+      "base": "Weather owner D",
+      "offset": "+$10",
+      "size": 1,
+      "meaning": "Previous automatic region index used to decide when to reset the tail.",
+      "refs": [
+        "07F785",
+        "07F789",
+        "07F7A2"
+      ]
+    },
+    {
+      "base": "Weather owner D",
+      "offset": "+$1F",
+      "size": 1,
+      "meaning": "Local gate on consuming a following code while the substate is nonzero.",
+      "refs": [
+        "07F7CD"
+      ]
+    },
+    {
+      "base": "Weather helper D",
+      "offset": "+$37",
+      "size": 2,
+      "meaning": "Link to the $1818-pool owner. Require an active slot with ID $19 and use its +$02 mode for the motion gate.",
+      "refs": [
+        "07F756",
+        "08FD50",
+        "08FD52",
+        "08FD57",
+        "08FD5E"
+      ]
+    },
+    {
+      "base": "Player WRAM",
+      "offset": "$09DC",
+      "size": 3,
+      "meaning": "Horizontal position with one fractional byte. The mode $08 helper conditionally subtracts $80 in 24-bit arithmetic.",
+      "refs": [
+        "08FD8A",
+        "08FD90",
+        "08FD95",
+        "08FD9A"
+      ]
+    }
+  ],
+  "pointers": [
+    {
+      "at": "80FCFF",
+      "width": 3,
+      "bank": "04",
+      "target": "0498C5",
+      "use": "80FCFE",
+      "meaning": "The long operand explicitly selects bank $04 in either program mirror."
+    },
+    {
+      "at": "0498D4",
+      "width": 3,
+      "bank": "00",
+      "target": "00DA22",
+      "use": "0498D3",
+      "meaning": "$00:DA22 uses DB=$06 (established at $00:8038) and 2*(ID-1). $06:A38B supplies $31 and index $3C for the lookups into $7F:8200 and $7F:8300. The service clears +$30 and motion words."
+    },
+    {
+      "at": "049907",
+      "width": 3,
+      "bank": "08",
+      "target": "08C690",
+      "use": "049906",
+      "meaning": "Select pose zero."
+    },
+    {
+      "at": "04990B",
+      "width": 2,
+      "bank": "04",
+      "target": "0499DF",
+      "use": "04990A",
+      "meaning": "Attempt the default indication now. Fall through and repeat the default path on this first live update."
+    },
+    {
+      "at": "04991A",
+      "width": 2,
+      "bank": "04",
+      "target": "0499DF",
+      "use": "049919",
+      "meaning": "This call falls through to the same collision path as a running timer."
+    },
+    {
+      "at": "049921",
+      "width": 3,
+      "bank": "08",
+      "target": "08CC7F",
+      "use": "049920",
+      "meaning": "$08:CC7F tests $0CD8 bit 6, $0A3C and masked player HP before resolving player overlap. PHP and PLP preserve caller widths."
+    },
+    {
+      "at": "049925",
+      "width": 3,
+      "bank": "08",
+      "target": "08D651",
+      "use": "049924",
+      "meaning": "$08:D651 sets bits $80 and $40 in player $0A04 on overlap, then clears $40 for a negative scratch word at $0000."
+    },
+    {
+      "at": "049929",
+      "width": 3,
+      "bank": "08",
+      "target": "08D79A",
+      "use": "049928",
+      "meaning": "$08:D79A clears HP bit 7 and gates on nonzero HP, zero +$30 and nonzero +$0E. A hit records weapon ID at $1F2F via $08:DAC9. The normal return restores byte widths and pulls the result into A at $08:DB77."
+    },
+    {
+      "at": "04993E",
+      "width": 3,
+      "bank": "07",
+      "target": "07FD27",
+      "use": "04993D",
+      "meaning": "The writer at $07:FD27 refreshes the global clock even on a rejected request."
+    },
+    {
+      "at": "049942",
+      "width": 2,
+      "bank": "04",
+      "target": "0499E3",
+      "use": "049941",
+      "meaning": "Recompute the local indication from weapon ID independently of queue acceptance."
+    },
+    {
+      "at": "049958",
+      "width": 3,
+      "bank": "08",
+      "target": "08C690",
+      "use": "049957",
+      "meaning": "Choose a damage pose or arm the depletion state."
+    },
+    {
+      "at": "049960",
+      "width": 3,
+      "bank": "08",
+      "target": "08C673",
+      "use": "04995F",
+      "meaning": "Runs on a hit, a miss and the update that first detects depletion."
+    },
+    {
+      "at": "049964",
+      "width": 3,
+      "bank": "00",
+      "target": "00D813",
+      "use": "049963",
+      "meaning": "$00:D813 returns byte A and sets carry when unsigned 16-bit (X-left+64) >= 384 or (Y-top+64) >= 352."
+    },
+    {
+      "at": "04996A",
+      "width": 3,
+      "bank": "00",
+      "target": "00DB4B",
+      "use": "049969",
+      "meaning": "$00:DB4B zeros the byte at $7E:[+$0C] when linked, then clears three local words. Even a lethal hit can take this exit before the effects phase."
+    },
+    {
+      "at": "04996F",
+      "width": 3,
+      "bank": "00",
+      "target": "00D859",
+      "use": "04996E",
+      "meaning": "The inner unsigned tests use X-left+32 < 320 and Y-top+16 < 256. Outside that window +$0E becomes zero."
+    },
+    {
+      "at": "04998B",
+      "width": 3,
+      "bank": "01",
+      "target": "01B12B",
+      "use": "04998A",
+      "meaning": "Attempt two groups of effects once, then request a drop."
+    },
+    {
+      "at": "04998F",
+      "width": 3,
+      "bank": "01",
+      "target": "01B12B",
+      "use": "04998E",
+      "meaning": "Attempt two groups of effects once, then request a drop."
+    },
+    {
+      "at": "049993",
+      "width": 3,
+      "bank": "01",
+      "target": "01B12B",
+      "use": "049992",
+      "meaning": "Attempt two groups of effects once, then request a drop."
+    },
+    {
+      "at": "049997",
+      "width": 3,
+      "bank": "01",
+      "target": "01B12B",
+      "use": "049996",
+      "meaning": "Attempt two groups of effects once, then request a drop."
+    },
+    {
+      "at": "04999B",
+      "width": 3,
+      "bank": "01",
+      "target": "01B12B",
+      "use": "04999A",
+      "meaning": "Attempt two groups of effects once, then request a drop."
+    },
+    {
+      "at": "0499A1",
+      "width": 3,
+      "bank": "01",
+      "target": "01B12B",
+      "use": "0499A0",
+      "meaning": "Attempt two groups of effects once, then request a drop."
+    },
+    {
+      "at": "0499A5",
+      "width": 3,
+      "bank": "01",
+      "target": "01B12B",
+      "use": "0499A4",
+      "meaning": "Attempt two groups of effects once, then request a drop."
+    },
+    {
+      "at": "0499A9",
+      "width": 3,
+      "bank": "01",
+      "target": "01B12B",
+      "use": "0499A8",
+      "meaning": "Attempt two groups of effects once, then request a drop."
+    },
+    {
+      "at": "0499AD",
+      "width": 3,
+      "bank": "01",
+      "target": "01B12B",
+      "use": "0499AC",
+      "meaning": "Attempt two groups of effects once, then request a drop."
+    },
+    {
+      "at": "0499B1",
+      "width": 3,
+      "bank": "01",
+      "target": "01B12B",
+      "use": "0499B0",
+      "meaning": "Attempt two groups of effects once, then request a drop."
+    },
+    {
+      "at": "0499B7",
+      "width": 3,
+      "bank": "08",
+      "target": "08C690",
+      "use": "0499B6",
+      "meaning": "Set pose four. The residual loop has no local step call."
+    },
+    {
+      "at": "0499BD",
+      "width": 3,
+      "bank": "00",
+      "target": "00851E",
+      "use": "0499BC",
+      "meaning": "Send one command with argument $2C."
+    },
+    {
+      "at": "0499C3",
+      "width": 3,
+      "bank": "08",
+      "target": "08DFF5",
+      "use": "0499C2",
+      "meaning": "A=9 selects the eight-byte row at DB:$B0DE. The first weight $FF returns immediately through $08:E035 for RNG bytes below $FF. Byte $FF selects $08:E02A, which attempts ID 2 subtype 2 in the $1518 pool. Both outcomes return M8/X8."
+    },
+    {
+      "at": "0499C7",
+      "width": 3,
+      "bank": "00",
+      "target": "00D813",
+      "use": "0499C6",
+      "meaning": "Use the same outer test as the live state without rechecking weapon hits or the local timer."
+    },
+    {
+      "at": "0499CD",
+      "width": 3,
+      "bank": "00",
+      "target": "00D859",
+      "use": "0499CC",
+      "meaning": "Inside, attempt the same inner draw."
+    },
+    {
+      "at": "0499D2",
+      "width": 3,
+      "bank": "00",
+      "target": "00DB5C",
+      "use": "0499D1",
+      "meaning": "Enter $00:DB5C directly. This zeros words at +$00, +$02 and +$0E with no write through +$0C."
+    },
+    {
+      "at": "0499DB",
+      "width": 3,
+      "bank": "00",
+      "target": "00D859",
+      "use": "0499DA",
+      "meaning": "Only the inner draw check is present. No local HP, queue, outer retirement or phase update."
+    },
+    {
+      "at": "01B12F",
+      "width": 3,
+      "bank": "00",
+      "target": "00DA97",
+      "use": "01B12E",
+      "meaning": "$00:DA97 scans 40 slots from $1818 to $1D18 exclusive at stride $20. A zero first word returns Z set and X16 pointing to the slot. Both outcomes keep Y and return M8/X16."
+    },
+    {
+      "at": "07F6DB",
+      "width": 2,
+      "bank": "07",
+      "target": "07F6E2",
+      "use": "07F6DA",
+      "meaning": "Clear this owner at or past the limit in the ordinary coordinate range."
+    },
+    {
+      "at": "07F6E5",
+      "width": 3,
+      "bank": "00",
+      "target": "00DB5C",
+      "use": "07F6E4",
+      "meaning": "Retire a duplicate or out-of-range weather owner."
+    },
+    {
+      "at": "07F746",
+      "width": 3,
+      "bank": "00",
+      "target": "00DB1C",
+      "use": "07F745",
+      "meaning": "The distinct allocator $00:DB1C searches eight $40-byte slots from $1318. It returns Z set and X16 on success, Z clear and X16 otherwise."
+    },
+    {
+      "at": "07F783",
+      "width": 2,
+      "bank": "07",
+      "target": "07FF03",
+      "use": "07F782",
+      "meaning": "$07:FF03 uses player coordinates and optionally RNG. It supplies $0000 and normally X as region. The high-Y path writes candidate zero without setting X. The end sentinel can leave candidate scratch unchanged."
+    },
+    {
+      "at": "07F7BE",
+      "width": 3,
+      "bank": "07",
+      "target": "07FD27",
+      "use": "07F7BD",
+      "meaning": "The automatic path uses the same $0000 scratch byte and refreshes the clock."
+    },
+    {
+      "at": "00FB16",
+      "width": 3,
+      "bank": "08",
+      "target": "08FD4C",
+      "use": "00FB15",
+      "meaning": "ID $19 in this pool calls the owner validator, not the owner itself."
+    },
+    {
+      "at": "08FDA3",
+      "width": 3,
+      "bank": "00",
+      "target": "00DB67",
+      "use": "08FDA2",
+      "meaning": "Release a weather helper with a stale owner."
+    },
+    {
+      "at": "00F755",
+      "width": 3,
+      "bank": "07",
+      "target": "07F6C9",
+      "use": "00F754",
+      "meaning": "Use the bank $07 long target, then return through the near dispatch."
+    },
+    {
+      "at": "00F7AF",
+      "width": 3,
+      "bank": "01",
+      "target": "01F068",
+      "use": "00F7AE",
+      "meaning": "The slots created with $B6 and $B7 in +$0B enter $01:F068 through this bridge. Their subsequent effects are outside this review."
+    },
+    {
+      "at": "80FBCE",
+      "width": 2,
+      "bank": "80",
+      "target": "80FCFE",
+      "use": "80D225",
+      "meaning": "Type 3 ID $20 selects the same-bank near bridge at byte offset $40."
+    },
+    {
+      "at": "0498CB",
+      "width": 2,
+      "bank": "04",
+      "target": "0498D3",
+      "use": "0498C7",
+      "meaning": "Phase $00 initializes the object and enters the live update."
+    },
+    {
+      "at": "0498CD",
+      "width": 2,
+      "bank": "04",
+      "target": "04990D",
+      "use": "0498C7",
+      "meaning": "Phase $02 handles weapon hits and weather requests."
+    },
+    {
+      "at": "0498CF",
+      "width": 2,
+      "bank": "04",
+      "target": "04997B",
+      "use": "0498C7",
+      "meaning": "Phase $04 routes depletion and residual drawing."
+    },
+    {
+      "at": "0498D1",
+      "width": 2,
+      "bank": "04",
+      "target": "0499D6",
+      "use": "0498C7",
+      "meaning": "Phase $06 restores attributes and draws. No transition to it in this routine."
+    },
+    {
+      "at": "049980",
+      "width": 2,
+      "bank": "04",
+      "target": "049984",
+      "use": "04997D",
+      "meaning": "Substate $00 attempts effects once, changes pose and requests a drop."
+    },
+    {
+      "at": "049982",
+      "width": 2,
+      "bank": "04",
+      "target": "0499C6",
+      "use": "04997D",
+      "meaning": "Substate $02 keeps the depleted target until it leaves the outer window."
+    },
+    {
+      "at": "07F6DE",
+      "width": 2,
+      "bank": "07",
+      "target": "07F6E9",
+      "use": "07F6CB",
+      "meaning": "Weather owner phase $00 checks for another owner."
+    },
+    {
+      "at": "07F6E0",
+      "width": 2,
+      "bank": "07",
+      "target": "07F75D",
+      "use": "07F6CB",
+      "meaning": "Weather owner phase $02 checks for a forced substate before servicing the queue."
+    },
+    {
+      "at": "07F810",
+      "width": 2,
+      "bank": "07",
+      "target": "07F81C",
+      "use": "07F80D",
+      "meaning": "Mode $00 uses the substate table at $07:F821. Its initial write to $1F53 is 1."
+    },
+    {
+      "at": "07F812",
+      "width": 2,
+      "bank": "07",
+      "target": "07F86F",
+      "use": "07F80D",
+      "meaning": "Mode $02 uses the substate table at $07:F874. Its initial write to $1F53 is 0."
+    },
+    {
+      "at": "07F814",
+      "width": 2,
+      "bank": "07",
+      "target": "07F980",
+      "use": "07F80D",
+      "meaning": "Mode $04 uses the substate table at $07:F985. Its initial write to $1F53 is 1."
+    },
+    {
+      "at": "07F816",
+      "width": 2,
+      "bank": "07",
+      "target": "07F9F8",
+      "use": "07F80D",
+      "meaning": "Mode $06 uses the substate table at $07:F9FD. Its initial write to $1F53 is 1."
+    },
+    {
+      "at": "07F818",
+      "width": 2,
+      "bank": "07",
+      "target": "07FA72",
+      "use": "07F80D",
+      "meaning": "Mode $08 uses the substate table at $07:FA77. Its initial write to $1F53 is 3."
+    },
+    {
+      "at": "07F81A",
+      "width": 2,
+      "bank": "07",
+      "target": "07FC0D",
+      "use": "07F80D",
+      "meaning": "Mode $0A uses the substate table at $07:FC12. Its initial write to $1F53 is 2."
+    },
+    {
+      "at": "07F821",
+      "width": 2,
+      "bank": "07",
+      "target": "07F82B",
+      "use": "07F81E",
+      "meaning": "Mode $00 entry from substate zero."
+    },
+    {
+      "at": "07F874",
+      "width": 2,
+      "bank": "07",
+      "target": "07F87E",
+      "use": "07F871",
+      "meaning": "Mode $02 entry from substate zero."
+    },
+    {
+      "at": "07F985",
+      "width": 2,
+      "bank": "07",
+      "target": "07F98F",
+      "use": "07F982",
+      "meaning": "Mode $04 entry from substate zero."
+    },
+    {
+      "at": "07F9FD",
+      "width": 2,
+      "bank": "07",
+      "target": "07FA07",
+      "use": "07F9FA",
+      "meaning": "Mode $06 entry from substate zero."
+    },
+    {
+      "at": "07FA77",
+      "width": 2,
+      "bank": "07",
+      "target": "07FA81",
+      "use": "07FA74",
+      "meaning": "Mode $08 entry from substate zero."
+    },
+    {
+      "at": "07FC12",
+      "width": 2,
+      "bank": "07",
+      "target": "07FC1C",
+      "use": "07FC0F",
+      "meaning": "Mode $0A entry from substate zero."
+    },
+    {
+      "at": "00FA69",
+      "width": 2,
+      "bank": "00",
+      "target": "00FB15",
+      "use": "00D1BE",
+      "meaning": "ID $19 in the $1318 pool selects the weather motion helper."
+    },
+    {
+      "at": "00F685",
+      "width": 2,
+      "bank": "00",
+      "target": "00F754",
+      "use": "00D01C",
+      "meaning": "Small-slot ID $19 selects the weather controller."
+    },
+    {
+      "at": "00F6A9",
+      "width": 2,
+      "bank": "00",
+      "target": "00F7AE",
+      "use": "00D01C",
+      "meaning": "Small-slot ID $2B selects the independent effect controller."
+    },
+    {
+      "at": "0498F6",
+      "width": 2,
+      "bank": "06",
+      "target": "06C8B9",
+      "use": "0498F5",
+      "meaning": "Immediate word used for the collision descriptor at +$20, with DB=$06."
+    },
+    {
+      "at": "049936",
+      "width": 2,
+      "bank": "06",
+      "target": "06C8CB",
+      "use": "049935",
+      "meaning": "Weapon-to-weather map, one byte per column from zero through $22."
+    },
+    {
+      "at": "049955",
+      "width": 2,
+      "bank": "06",
+      "target": "06C8C3",
+      "use": "049954",
+      "meaning": "Two pose bytes indexed by masked HP divided by 32."
+    },
+    {
+      "at": "0499ED",
+      "width": 2,
+      "bank": "06",
+      "target": "06C8CB",
+      "use": "0499EC",
+      "meaning": "Second lookup of the weapon map for the local indication."
+    },
+    {
+      "at": "0499F4",
+      "width": 2,
+      "bank": "06",
+      "target": "06C8C5",
+      "use": "0499F3",
+      "meaning": "Six feedback source offsets indexed by the halved weather code."
+    }
+  ],
+  "blocks": [
+    {
+      "at": "80D211",
+      "count": 12,
+      "m": 8,
+      "x": 8,
+      "role": "Save the previous position and dispatch an active actor in the bank $80 mirror.",
+      "notes": {
+        "80D211": "The ordinary $00:D1C1 pass starts at D=$0D18 and advances $40 up to $10D8 exclusive. $00:D1C7 selects M8/X8 before testing active +$00. The alternate pass can enter $D21B directly.",
+        "80D215": "The normal call saves the integer coordinates before updating.",
+        "80D21B": "Restore byte A. The ordinary path arrives here with M16/X8.",
+        "80D21F": "Clear only the high bit of the prior visibility byte.",
+        "80D225": "The word at $80:FB8E + 2*$20 selects $FCFE. This listing uses the bank $80 alias of the $00:D225 code and table. The actual indirect jump stays in the executing program bank."
+      }
+    },
+    {
+      "at": "80FCFE",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Call across banks, then return to the near actor scan.",
+      "notes": {
+        "80FCFE": "The long operand explicitly selects bank $04 in either program mirror.",
+        "80FD02": "RTS is width independent. The linked release path can leave X16 until the scanner resets the register widths."
+      }
+    },
+    {
+      "at": "0498C5",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Select one of four primary phases by byte offset.",
+      "notes": {
+        "0498C5": "M8/X8 from the actor pass. +$01 is already an even table offset. No local bounds check.",
+        "0498C7": "Call through the word in program bank $04, then return long to the bridge."
+      }
+    },
+    {
+      "at": "0498D3",
+      "count": 26,
+      "m": 8,
+      "x": 8,
+      "role": "Initialize a stationary target and immediately run the live state.",
+      "notes": {
+        "049902": "No timed indication at start.",
+        "049906": "Select pose zero.",
+        "0498D3": "$00:DA22 uses DB=$06 (established at $00:8038) and 2*(ID-1). $06:A38B supplies $31 and index $3C for the lookups into $7F:8200 and $7F:8300. The service clears +$30 and motion words.",
+        "0498D9": "Restate phase $02 and clear both substate bytes.",
+        "0498E3": "Keep attribute bits 1 through 3 for later restoration.",
+        "0498E5": "Zero contact damage. HP starts at $40.",
+        "0498ED": "Set draw queue offset four.",
+        "0498F1": "Clear both velocity words. No local movement integration follows.",
+        "0498F8": "Store the 16-bit data address of the collision descriptor. Its first four bytes give signed offsets (0,0) and extents (14,16).",
+        "0498FE": "Override the default damage row with row one.",
+        "04990A": "Attempt the default indication now. Fall through and repeat the default path on this first live update."
+      }
+    },
+    {
+      "at": "04990D",
+      "count": 6,
+      "m": 8,
+      "x": 8,
+      "role": "Restore saved bits and service the feedback timer.",
+      "notes": {
+        "049913": "Zero selects the default indication.",
+        "049915": "Positive values decrement instead, including the update that takes one to zero.",
+        "04990F": "OR saved bits into +$11 without replacing other bits."
+      }
+    },
+    {
+      "at": "049919",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Refresh default feedback when the counter was already zero.",
+      "notes": {
+        "049919": "This call falls through to the same collision path as a running timer."
+      }
+    },
+    {
+      "at": "04991C",
+      "count": 16,
+      "m": 8,
+      "x": 8,
+      "role": "Resolve overlap and gate weather requests on weapon contact.",
+      "notes": {
+        "049920": "$08:CC7F tests $0CD8 bit 6, $0A3C and masked player HP before resolving player overlap. PHP and PLP preserve caller widths.",
+        "049924": "$08:D651 sets bits $80 and $40 in player $0A04 on overlap, then clears $40 for a negative scratch word at $0000.",
+        "049928": "$08:D79A clears HP bit 7 and gates on nonzero HP, zero +$30 and nonzero +$0E. A hit records weapon ID at $1F2F via $08:DAC9. The normal return restores byte widths and pulls the result into A at $08:DB77.",
+        "049933": "BPL tests N after byte subtraction of $23. Within normal weapon columns only $00..$22 pass. This is not a general unsigned bound.",
+        "049935": "DB=$06. Columns $07/$10 request $0A, $08/$11 request $08, $0C/$15 request $00, $0E/$17 request $02. All other columns below $23 contain $FF.",
+        "049938": "Negative entries still use the ordinary damage and destruction paths.",
+        "049941": "Recompute the local indication from weapon ID independently of queue acceptance.",
+        "049946": "Reload 60 updates even if the player HP gate skipped the local copy.",
+        "04991E": "Set bit 7 of +$2C before the player services.",
+        "04992C": "Z set bypasses both the mapping and HP tests. A nonzero result can be lethal.",
+        "04993A": "Absolute scratch byte carries the requested even weather code. Zero is a valid request.",
+        "04993D": "The writer at $07:FD27 refreshes the global clock even on a rejected request."
+      }
+    },
+    {
+      "at": "049948",
+      "count": 13,
+      "m": 8,
+      "x": 8,
+      "role": "Choose a damage pose or arm the depletion state.",
+      "notes": {
+        "049954": "Five shifts divide remaining HP by 32. For 1..31 select pose one, for 32..63 pose zero. Initial 64 is outside the two-byte table but a no-hit update skips this lookup.",
+        "04994A": "Discard the transient hit bit. Row one uses the word at $06:F3A6 relative to $06:F3A4, giving $06:F40A plus weapon ID. All 35 ordinary columns subtract positive damage.",
+        "04994C": "Zero HP arms phase four. A mapped request has already run by this point.",
+        "04995D": "Clear attribute bits 1 through 3 for this surviving hit. The next live update ORs the saved bits back in."
+      }
+    },
+    {
+      "at": "04995F",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "Advance the pose and choose between drawing and linked retirement.",
+      "notes": {
+        "049963": "$00:D813 returns byte A and sets carry when unsigned 16-bit (X-left+64) >= 384 or (Y-top+64) >= 352.",
+        "049969": "$00:DB4B zeros the byte at $7E:[+$0C] when linked, then clears three local words. Even a lethal hit can take this exit before the effects phase.",
+        "04995F": "Runs on a hit, a miss and the update that first detects depletion."
+      }
+    },
+    {
+      "at": "04996D",
+      "count": 1,
+      "m": 8,
+      "x": 16,
+      "role": "Return after linked retirement.",
+      "notes": {
+        "04996D": "The service returns M8/X16. Both this RTS and the outer RTL are width independent."
+      }
+    },
+    {
+      "at": "04996E",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Submit a live or newly depleted target if it is in the inner window.",
+      "notes": {
+        "04996E": "The inner unsigned tests use X-left+32 < 320 and Y-top+16 < 256. Outside that window +$0E becomes zero."
+      }
+    },
+    {
+      "at": "049973",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "Schedule depletion for the following update.",
+      "notes": {
+        "049975": "Phase four with substate zero.",
+        "049979": "Use the ordinary pose and outer-window check once more."
+      }
+    },
+    {
+      "at": "04997B",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Dispatch depleted substates by even offset.",
+      "notes": {
+        "04997B": "M8/X8 on the next actor pass. The substate table follows the indexed jump."
+      }
+    },
+    {
+      "at": "049984",
+      "count": 20,
+      "m": 8,
+      "x": 8,
+      "role": "Attempt two groups of effects once, then request a drop.",
+      "notes": {
+        "049986": "Advance the substate before allocating anything. No retry loop on pool exhaustion.",
+        "049988": "Supply $36 in Y for five successive calls. Each successful allocation receives subtype $B6.",
+        "04999E": "The second group of five uses $37 and therefore subtype $B7.",
+        "0499B6": "Set pose four. The residual loop has no local step call.",
+        "0499BC": "Send one command with argument $2C.",
+        "0499C2": "A=9 selects the eight-byte row at DB:$B0DE. The first weight $FF returns immediately through $08:E035 for RNG bytes below $FF. Byte $FF selects $08:E02A, which attempts ID 2 subtype 2 in the $1518 pool. Both outcomes return M8/X8."
+      }
+    },
+    {
+      "at": "0499C6",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "Keep the depleted target while inside the outer window.",
+      "notes": {
+        "0499C6": "Use the same outer test as the live state without rechecking weapon hits or the local timer.",
+        "0499CA": "Outside, clear the slot without rearming the placement.",
+        "0499CC": "Inside, attempt the same inner draw."
+      }
+    },
+    {
+      "at": "0499D1",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Clear the depleted slot locally.",
+      "notes": {
+        "0499D1": "Enter $00:DB5C directly. This zeros words at +$00, +$02 and +$0E with no write through +$0C."
+      }
+    },
+    {
+      "at": "0499D6",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "Restore attributes and draw in phase six.",
+      "notes": {
+        "0499D8": "Restore the saved bits as in the live state.",
+        "0499DA": "Only the inner draw check is present. No local HP, queue, outer retirement or phase update."
+      }
+    },
+    {
+      "at": "0499DF",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Choose the default feedback source.",
+      "notes": {
+        "0499DF": "Use source offset zero. The shared guard applies to both default and mapped requests."
+      }
+    },
+    {
+      "at": "0499E3",
+      "count": 10,
+      "m": 8,
+      "x": 8,
+      "role": "Translate a mapped weapon ID into a feedback source offset.",
+      "notes": {
+        "0499E5": "Reload the last weapon ID because the queue writer clobbers X.",
+        "0499EA": "Repeat the byte subtraction sign test.",
+        "0499EF": "A negative map result falls back to offset zero.",
+        "0499F1": "The request is an even byte offset in a word table. Halve it for this byte lookup.",
+        "0499F3": "Codes $00, $02, $08 and $0A select byte offsets $40, $20, $80 and $60 respectively."
+      }
+    },
+    {
+      "at": "0499F7",
+      "count": 24,
+      "m": 8,
+      "x": 8,
+      "role": "Gate the local indication and publish its update.",
+      "notes": {
+        "0499FA": "Only the low seven bits of player HP matter.",
+        "0499FC": "Skip the whole transfer if zero. This does not skip the caller timer reload.",
+        "049A03": "Build a split long pointer at +$36..+$38. The low word and bank are separate instructions.",
+        "049A09": "The bank byte completes $05:B820. Y is a byte offset.",
+        "049A10": "The previous queue argument in scratch can now be overwritten by a word counter of 16.",
+        "049A15": "M16 and X8 here. Advance both byte indices by two for each word.",
+        "049A17": "Every instance uses the same $04A0 staging area. Local timers do not provide independent output buffers.",
+        "049A25": "Increment the byte update indicator only after a completed loop."
+      }
+    },
+    {
+      "at": "01B12B",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Save caller flags and look for a free small effect slot.",
+      "notes": {
+        "01B12E": "$00:DA97 scans 40 slots from $1818 to $1D18 exclusive at stride $20. A zero first word returns Z set and X16 pointing to the slot. Both outcomes keep Y and return M8/X16."
+      }
+    },
+    {
+      "at": "01B132",
+      "count": 16,
+      "m": 8,
+      "x": 16,
+      "role": "Populate one effect slot or leave the pool untouched.",
+      "notes": {
+        "01B132": "Z clear skips this attempt. PLP sees M8 on failure and M16 on success.",
+        "01B139": "Small effect ID $2B belongs to this pool. A type 3 placement with the same ID uses another dispatch table.",
+        "01B144": "Write caller Y with bit 7 set. The source attribute byte was copied unchanged.",
+        "01B149": "Clear the placement word. The following stores copy integer coordinates only. No parent pointer is written.",
+        "01B156": "Restore caller status. Neither path changes the low byte of Y, allowing the repeated calls."
+      }
+    },
+    {
+      "at": "01B157",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Return after the saved status has been restored.",
+      "notes": {
+        "01B157": "For these calls the restored widths are M8/X8."
+      }
+    },
+    {
+      "at": "07FD27",
+      "count": 28,
+      "m": 8,
+      "x": 8,
+      "role": "Check queue capacity and compare against the last requested code.",
+      "notes": {
+        "07FD27": "M8/X8. The low nibble indexes a 16-byte queue. Head and tail initially identify the active zero entry.",
+        "07FD32": "A next index equal to the head rejects the request.",
+        "07FD39": "Compare against the tail value, which may differ from the currently active mode.",
+        "07FD41": "Equal requests leave the tail untouched but still refresh the global timer.",
+        "07FD45": "For the six normal codes, values $04 and higher take the other path.",
+        "07FD4C": "Between $00 and $02 append only the new code.",
+        "07FD56": "Moving from $00 or $02 to $08 or $0A needs room for a second entry.",
+        "07FD5E": "Queue $04 first and move to the following index."
+      }
+    },
+    {
+      "at": "07FD65",
+      "count": 17,
+      "m": 8,
+      "x": 8,
+      "role": "Handle transition tails and outgoing high weather modes.",
+      "notes": {
+        "07FD67": "Tail $04 or $06 suppresses further requests here.",
+        "07FD71": "A high tail always tests for two free entries, including a change between high modes.",
+        "07FD79": "Write $06 before the requested code when leaving the high group.",
+        "07FD85": "For a different high mode back up one index, so the next store replaces the provisional $06."
+      }
+    },
+    {
+      "at": "07FD86",
+      "count": 7,
+      "m": 8,
+      "x": 8,
+      "role": "Commit the requested code and its masked tail.",
+      "notes": {
+        "07FD8D": "Write scratch $0000 after any transition entry.",
+        "07FD92": "Record the index of the entry just written."
+      }
+    },
+    {
+      "at": "07FD96",
+      "count": 5,
+      "m": 8,
+      "x": 8,
+      "role": "Reload the automatic selection clock even after rejection.",
+      "notes": {
+        "07FD9B": "A word write sets 600 updates. The actor feedback timer is separate.",
+        "07FD9F": "Return with M8 and the caller index width unchanged."
+      }
+    },
+    {
+      "at": "07F6C9",
+      "count": 9,
+      "m": 8,
+      "x": 8,
+      "role": "Dispatch the separate weather owner and test its X limit after the update.",
+      "notes": {
+        "07F6C9": "Different D from type 3 ID $20. The weather owner observes the shared queue even when no switch is present.",
+        "07F6CB": "Two phase entries, initialization and regular processing.",
+        "07F6D6": "SEP restores byte A without altering the sign from the player X comparison.",
+        "07F6D8": "Skip release when bit 15 of player X minus $1780 is set.",
+        "07F6DA": "Clear this owner at or past the limit in the ordinary coordinate range."
+      }
+    },
+    {
+      "at": "07F6E2",
+      "count": 3,
+      "m": 16,
+      "x": 16,
+      "role": "Retire a duplicate or out-of-range weather owner.",
+      "notes": {
+        "07F6E2": "Both widths are forced to eight bits. Duplicate detection reaches this with M16/X16. The X-limit check can call with M8/X8."
+      }
+    },
+    {
+      "at": "07F6E9",
+      "count": 37,
+      "m": 8,
+      "x": 8,
+      "role": "Find an existing small-slot owner before resetting shared weather state.",
+      "notes": {
+        "07F6EB": "Scan $1818 through $1CF8 at stride $20.",
+        "07F6FA": "Skip the current D.",
+        "07F705": "Another occupied slot with low ID $19 retires this instance before queue initialization.",
+        "07F716": "Set regular processing as the next phase.",
+        "07F71E": "Initial applied value one.",
+        "07F723": "Clear the busy flag, head, tail, public mode and first queue entry.",
+        "07F73F": "Seed the global word clock at one. The first ordinary tick can count it down immediately.",
+        "07F745": "The distinct allocator $00:DB1C searches eight $40-byte slots from $1318. It returns Z set and X16 on success, Z clear and X16 otherwise."
+      }
+    },
+    {
+      "at": "07F749",
+      "count": 9,
+      "m": 8,
+      "x": 16,
+      "role": "Optionally attach a larger helper to the weather owner.",
+      "notes": {
+        "07F749": "Failure does not stop weather processing.",
+        "07F750": "Use ID $19 in the separate $1318 pool.",
+        "07F756": "Store the small-slot owner D at helper +$37. This link does not point to the damageable actor.",
+        "07F75B": "Both allocator outcomes rejoin in byte index mode."
+      }
+    },
+    {
+      "at": "07F75D",
+      "count": 6,
+      "m": 8,
+      "x": 8,
+      "role": "Bypass ordinary weather selection for player state $58.",
+      "notes": {
+        "07F762": "All other values service the shared timer and selector.",
+        "07F766": "Use substate offset eight for the current weather. The queue has not advanced."
+      }
+    },
+    {
+      "at": "07F76B",
+      "count": 21,
+      "m": 8,
+      "x": 8,
+      "role": "Run the automatic selector even while a mapped hit has delayed normal enqueues.",
+      "notes": {
+        "07F76D": "Reload transient substate from the saved substate.",
+        "07F775": "Decrement the 16-bit timer only if positive.",
+        "07F782": "$07:FF03 uses player coordinates and optionally RNG. It supplies $0000 and normally X as region. The high-Y path writes candidate zero without setting X. The end sentinel can leave candidate scratch unchanged.",
+        "07F787": "A changed region bypasses the nonzero clock gate.",
+        "07F793": "When the region matches and the clock remains positive, skip the automatic enqueue but still run the consumer.",
+        "07F79A": "A zero clock in the same region primes 600 before calling the same writer as the damaged actor."
+      }
+    },
+    {
+      "at": "07F7A2",
+      "count": 12,
+      "m": 8,
+      "x": 8,
+      "role": "Rebase the queue tail on a changed automatic region.",
+      "notes": {
+        "07F7A2": "Store the selector index in the owner.",
+        "07F7A9": "Read the current head entry. Preserve one following entry when that byte is $04 or $06.",
+        "07F7B9": "Replace the old tail with the masked head or its successor. This can discard pending requests even during the 600-count interval."
+      }
+    },
+    {
+      "at": "07F7BD",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Submit the automatic candidate to the same writer.",
+      "notes": {
+        "07F7BD": "The automatic path uses the same $0000 scratch byte and refreshes the clock."
+      }
+    },
+    {
+      "at": "07F7C1",
+      "count": 24,
+      "m": 8,
+      "x": 8,
+      "role": "Decide whether to begin leaving the current weather.",
+      "notes": {
+        "07F7C5": "Zero substate loads the head directly.",
+        "07F7CB": "A shared busy value blocks head advance.",
+        "07F7CF": "The local +$1F gate must also be clear.",
+        "07F7D9": "Head equals tail when no later code is pending.",
+        "07F7E1": "The comparison read increments X before masking. At head $0F this would read $7F:CDA0. The actual stored head is masked afterwards.",
+        "07F7ED": "Equal codes consume the index without requesting a departure.",
+        "07F7F5": "A different code sets both substate bytes to six and still dispatches the old mode on this update."
+      }
+    },
+    {
+      "at": "07F7F9",
+      "count": 5,
+      "m": 8,
+      "x": 8,
+      "role": "Load the code at the current head when the owner substate reaches zero.",
+      "notes": {
+        "07F802": "Replace the active mode with the queue entry.",
+        "07F804": "Dispatch its initial substate."
+      }
+    },
+    {
+      "at": "07F806",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "Publish the code and dispatch an even weather mode.",
+      "notes": {
+        "07F808": "Publish the controller code separately from the applied value at $1F53.",
+        "07F80D": "Each mode then uses its own substate table. Only the entry writes to $1F53 are followed here."
+      }
+    },
+    {
+      "at": "07F81C",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Weather mode $00 substate dispatch.",
+      "notes": {
+        "07F81E": "Use +$03 as an even byte offset in the table at $07:F821."
+      }
+    },
+    {
+      "at": "07F82B",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Mode $00 initial applied value.",
+      "notes": {
+        "07F82D": "Write 1 to $1F53 on initial entry. Later phases continue beyond this write."
+      }
+    },
+    {
+      "at": "07F86F",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Weather mode $02 substate dispatch.",
+      "notes": {
+        "07F871": "Use +$03 as an even byte offset in the table at $07:F874."
+      }
+    },
+    {
+      "at": "07F87E",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Mode $02 initial applied value.",
+      "notes": {
+        "07F87E": "Write 0 to $1F53 on initial entry. Later phases continue beyond this write."
+      }
+    },
+    {
+      "at": "07F980",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Weather mode $04 substate dispatch.",
+      "notes": {
+        "07F982": "Use +$03 as an even byte offset in the table at $07:F985."
+      }
+    },
+    {
+      "at": "07F98F",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Mode $04 initial applied value.",
+      "notes": {
+        "07F991": "Write 1 to $1F53 on initial entry. Later phases continue beyond this write."
+      }
+    },
+    {
+      "at": "07F9F8",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Weather mode $06 substate dispatch.",
+      "notes": {
+        "07F9FA": "Use +$03 as an even byte offset in the table at $07:F9FD."
+      }
+    },
+    {
+      "at": "07FA07",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Mode $06 initial applied value.",
+      "notes": {
+        "07FA09": "Write 1 to $1F53 on initial entry. Later phases continue beyond this write."
+      }
+    },
+    {
+      "at": "07FA72",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Weather mode $08 substate dispatch.",
+      "notes": {
+        "07FA74": "Use +$03 as an even byte offset in the table at $07:FA77."
+      }
+    },
+    {
+      "at": "07FA81",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Mode $08 initial applied value.",
+      "notes": {
+        "07FA83": "Write 3 to $1F53 on initial entry. Later phases continue beyond this write."
+      }
+    },
+    {
+      "at": "07FC0D",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Weather mode $0A substate dispatch.",
+      "notes": {
+        "07FC0F": "Use +$03 as an even byte offset in the table at $07:FC12."
+      }
+    },
+    {
+      "at": "07FC1C",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Mode $0A initial applied value.",
+      "notes": {
+        "07FC1E": "Write 2 to $1F53 on initial entry. Later phases continue beyond this write."
+      }
+    },
+    {
+      "at": "00D1B4",
+      "count": 7,
+      "m": 16,
+      "x": 8,
+      "role": "Dispatch the $1318-pool helper in its own table.",
+      "notes": {
+        "00D1B4": "The ordinary $00:D15A scan sets M8/X8 for active slots. $00:D1AA saves coordinates as words before arriving here. The alternate pass can enter with M8 already set.",
+        "00D1BE": "Read a near word at $FA37 + 2*ID. This is a different table from the weather owner and the type 3 actor."
+      }
+    },
+    {
+      "at": "00FB15",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Call the linked weather helper.",
+      "notes": {
+        "00FB15": "ID $19 in this pool calls the owner validator, not the owner itself.",
+        "00FB19": "Returns with either index width. A non-$08 owner mode branches directly to the long return with X16."
+      }
+    },
+    {
+      "at": "08FD4C",
+      "count": 37,
+      "m": 8,
+      "x": 8,
+      "role": "Validate the weather owner before applying a player X correction.",
+      "notes": {
+        "08FD4C": "Clear the helper field at +$28 on entry.",
+        "08FD50": "Read the word copied from the owner direct page at $07:F756.",
+        "08FD55": "Inactive owner or wrong ID retires the helper.",
+        "08FD63": "Only owner mode $08 reaches the player gates. Other modes return M8/X16.",
+        "08FD6A": "Require nonzero masked HP. Exclude player states $10, $12, $4A and $4C.",
+        "08FD87": "At least one of the two player motion words must be nonzero.",
+        "08FD8D": "Subtract $0080 from the low word of the 24-bit player X coordinate at $09DC.",
+        "08FD98": "Propagate borrow into the high byte. The full delta is minus half a pixel.",
+        "08FD9D": "Normalize to byte widths after the player tests. The zero-motion branch arrives with M16.",
+        "08FD9F": "The early mode mismatch bypasses the SEP at $FD9D."
+      }
+    },
+    {
+      "at": "08FDA0",
+      "count": 2,
+      "m": 8,
+      "x": 16,
+      "role": "Release a weather helper with a stale owner.",
+      "notes": {
+        "08FDA0": "On either failed owner check normalize X to eight bits and transfer to $00:DB67. This clears words +$00, +$02, +$0E and +$2C."
+      }
+    },
+    {
+      "at": "00D010",
+      "count": 8,
+      "m": 8,
+      "x": 8,
+      "role": "Route small-slot actors including both the weather owner and the depletion effects.",
+      "notes": {
+        "00D012": "Skip inactive slots.",
+        "00D018": "The two relevant IDs are $19 for the queue consumer and $2B for the effects.",
+        "00D01C": "Double the ID for a near call through the bank $00 word table. Each bridge returns to $D01F.",
+        "00D010": "The $00:D008 scan starts D at $1818. SEP at $00:D00E restores M8/X8 before any slot fields are read."
+      }
+    },
+    {
+      "at": "00D01F",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "Advance the small-slot scan after the near call.",
+      "notes": {
+        "00D01F": "For the weather owner and skipped slots both registers are byte width. REP sets word A and clears carry. The scan steps by $20 and stops at $1D18."
+      }
+    },
+    {
+      "at": "00F754",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Call the small-slot weather owner.",
+      "notes": {
+        "00F754": "Use the bank $07 long target, then return through the near dispatch."
+      }
+    },
+    {
+      "at": "00F7AE",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Call the small effect controller.",
+      "notes": {
+        "00F7AE": "The slots created with $B6 and $B7 in +$0B enter $01:F068 through this bridge. Their subsequent effects are outside this review."
+      }
+    }
+  ],
+  "gaps": [
+    "Static evidence on X2 USA SHA-1 637079014421563283CDED6AEAA0604597B2E33C. The thirteen packed event streams and level packages agree on stage $02 only. Decimal ordinals 8, 22, 72 and 82 start at $29:DB0C, $29:DB76, $29:DCEE and $29:DD3D and place the actor at (720,848), (1456,864), (3136,336) and (4304,336). Native flags are 4,4,0,4. The ID $2B placement sharing the third origin is a separate actor. Camera order, actual hits and slot availability have not been traced.",
+    "The stage package has four original_object records with decimal ID 32 and subtype 0. LevelEntityLoader routes eligible objects to BaseEngine.AddObjectEvent. The reviewed X2 roster registered through definition.Art.EventId has no matching ID. The explicit $20 fallback in BaseEngine is restricted to X1. This bounds the factory comparison to the checked sources.",
+    "WeatherSelectionController in the stage $02 gameplay module records the automatic candidate and region. X2WeatherSelection.TrySelect and its tests address the $07:FF03 path with choices $00, $02 and $08. The reviewed code does not model a hit-driven $0A request, queue trimming, delayed transitions, linked motion helper or the switch retirement distinction. The existing weather capture documents selector callbacks and does not establish an observed weapon hit.",
+    "No local writer selects actor phase six. The queue comparison at head $0F and simultaneous writes to $04A0 from multiple instances are static edge cases. Their reachability and visible effects remain unverified. Only the initial $1F53 writes of the mode handlers are covered. Later weather phases and the exact duration of their busy gates remain separate work.",
+    "The effect dispatch reaches $01:F068 in a separate small-slot pool. The controller-specific allocation parameters and its two subtype values are established here. Later effect behavior and the actual RNG byte at the drop site are unobserved."
+  ]
+}

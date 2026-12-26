@@ -1,0 +1,1767 @@
+{
+  "id": "x2-pool-f9ea-00",
+  "game": "X2",
+  "title": "Giga Crush pool $F9EA ID zero, corner followers and rising slots",
+  "summary": "Player action $58 drives Giga Crush through a 14-word phase table. The same twelve-slot pool serves two constructors reached through bank $08. One attempts four positive-status slots in order 3 through 0, following integer player coordinates at signed corner offsets. The other tries twice per call and writes status $81, drawing one subtype for each successful allocation. Its three observed high-bit values choose upward velocities through a truncated eight-bit index. Fresh followers need an ordinary scan to promote their status. Both classes can then advance under the restricted scan. Both constructors stop on the first failure without rolling back previous slots. The two branches also differ in how sequence clocks, range checks and deferred cleanup interact.",
+  "gaps": [
+    "The four followers have no placement rows in this pool. Mark initialization as visit 0. Delay expiry is visit 52. The first terminal marker is consumed at 58, when the second sequence immediately loses a count. The second terminal marker schedules retirement at 64 and visit 65 clears the header. All four corresponding traces in the existing fixture have those entry states. The trace records entry, not the moment the final clear returns.",
+    "The 604 checked-in entry rows form four follower and fourteen rising lifetimes. I recomputed 586 adjacent transitions within those lifetimes. All 260 follower transitions matched integer X and Y, timer and both state bytes. The fourteen rising initializations and 312 later transitions matched 16.8 coordinates, upward speed, outer state, low marker presence and duration. This is an arithmetic comparison with a stored capture, not a fresh run, a C# test execution or proof of queue acceptance by the host.",
+    "Under a fixed camera, vertical displacement after n moves is n times initial speed plus n times (n+1) divided by 16 in pixels. Starting at relative Y 239, the first upper-bound rejection occurs on move 50, 40 or 32 for initial speeds 2, 4 or 6. The next visit still moves while scheduling retirement. A slot initially rejected at Y 240 through 255 also gets one movement visit before clearing. No collision rule is required for these examples.",
+    "Phase $0C issues five pair requests, including the transition visit. In $10 the radius must exceed the saved center and their sum must exceed 255. For centers 1 through 254 this takes 13 through 20 additional pair requests. At 0 or 255 no byte radius satisfies both conditions. This arithmetic observation does not establish reachable camera extremes. Successful creations are limited by the free slots on each call.",
+    "XSharp's NativeGigaCrush reserves before subtype RNG, and its ambient control implements the two position draws and delayed cleanup. One conditional difference merits a camera-motion test. The ROM saves the relative center at $08:A0E8, while X2GigaCrushControl.Step case 16 recalculates the low byte using the current camera X. A changed camera could alter the last pair request and freeze release. The captured small-slot rows alone do not prove this happens. No end-to-end parity is asserted."
+  ],
+  "sources": [
+    "docs/parity/native-code/x2/x2-service-019abf.md",
+    "docs/parity/native-code/x2/x2-service-00d834.md",
+    "docs/parity/native-code/x2/x2-service-08c690.md",
+    "XSharp/Engine/Entities/Player.cs",
+    "XSharp/Engine/BaseEngine.cs",
+    "EnemyExtractor/RomImage.cs",
+    "docs/parity/native-code/x2/x2-player-states.md",
+    "XSharp/Engine/NativeGigaCrush.cs",
+    "XSharp/Engine/Entities/PlayerGigaCrush.cs",
+    "XSharp/Engine/Entities/Effects/X2GigaAmbientEffect.cs",
+    "XSharpShared/Engine/Players/X2/X2GigaAmbientControl.cs",
+    "XSharpShared/Engine/Players/X2/X2GigaCrushControl.cs",
+    "XSharp.Tests/PlayerGigaCrushTests.cs",
+    "XSharp.Tests/X2GigaAmbientTests.cs",
+    "XSharp.Tests/Fixtures/Armor/x2-giga-small-updates.csv"
+  ],
+  "blocks": [
+    {
+      "at": "80CEAB",
+      "m": 8,
+      "x": 8,
+      "role": "Early or late pool pass.",
+      "notes": {
+        "80CEAB": "Read the scheduler order byte.",
+        "80CEAE": "Skip both early passes when it is nonzero."
+      },
+      "count": 2
+    },
+    {
+      "at": "80CEBD",
+      "m": 8,
+      "x": 8,
+      "role": "Early restricted scan call.",
+      "notes": {
+        "80CEBD": "Read the shared restriction flag.",
+        "80CEC2": "Visit only negative statuses and retain output for marked positive slots."
+      },
+      "count": 4
+    },
+    {
+      "at": "80CEC7",
+      "m": 8,
+      "x": 8,
+      "role": "Early ordinary scan call.",
+      "notes": {
+        "80CEC7": "Visit every occupied slot."
+      },
+      "count": 1
+    },
+    {
+      "at": "80CEF1",
+      "m": 8,
+      "x": 8,
+      "role": "Late order gate.",
+      "notes": {
+        "80CEF1": "Recheck the order byte.",
+        "80CEF4": "Skip the late pass when zero."
+      },
+      "count": 2
+    },
+    {
+      "at": "80CF03",
+      "m": 8,
+      "x": 8,
+      "role": "Late restricted scan call.",
+      "notes": {
+        "80CF03": "Recheck the restriction flag.",
+        "80CF08": "Use the same restricted routine as the earlier call."
+      },
+      "count": 4
+    },
+    {
+      "at": "80CF0D",
+      "m": 8,
+      "x": 8,
+      "role": "Late ordinary scan call.",
+      "notes": {
+        "80CF0D": "Use the same ordinary routine."
+      },
+      "count": 1
+    },
+    {
+      "at": "80D107",
+      "m": 8,
+      "x": 8,
+      "role": "Twelve records in increasing address order.",
+      "notes": {
+        "80D109": "Start with direct page $0B48.",
+        "80D10F": "A zero status skips the slot.",
+        "80D113": "Use the common dispatch helper for either sign.",
+        "80D119": "Add $20 to direct page.",
+        "80D11C": "End before $0CC8."
+      },
+      "count": 14
+    },
+    {
+      "at": "80D124",
+      "m": 8,
+      "x": 8,
+      "role": "Restricted pass.",
+      "notes": {
+        "80D12E": "Skip a free slot.",
+        "80D130": "A positive status cannot advance its handler on this pass.",
+        "80D132": "Negative status still permits the ordinary handler."
+      },
+      "count": 9
+    },
+    {
+      "at": "80D137",
+      "m": 8,
+      "x": 8,
+      "role": "Gated output and stride.",
+      "notes": {
+        "80D137": "Test the retained marker.",
+        "80D13B": "A negative marker gets a narrow range check with no actor advance.",
+        "80D142": "Advance by one record.",
+        "80D145": "Use the same exclusive end."
+      },
+      "count": 10
+    },
+    {
+      "at": "80D14D",
+      "m": 8,
+      "x": 8,
+      "role": "Clear only the marker high bit and select a table word.",
+      "notes": {
+        "80D151": "Preserve low bits for the retirement test.",
+        "80D153": "Read the pool-local ID.",
+        "80D155": "Double the ID to index words.",
+        "80D157": "Jump through the program bank table. The bridge returns to the preceding JSR."
+      },
+      "count": 7
+    },
+    {
+      "at": "80FA00",
+      "m": 8,
+      "x": 8,
+      "role": "ID zero bridge.",
+      "notes": {
+        "80FA00": "Long call to bank $01 with M8 and X8.",
+        "80FA04": "Return to the active scan."
+      },
+      "count": 2
+    },
+    {
+      "at": "01832A",
+      "m": 8,
+      "x": 8,
+      "role": "Choose behavior by subtype sign.",
+      "notes": {
+        "01832A": "Read the full subtype from +$0B.",
+        "01832C": "Values below $80 use the player-relative branch.",
+        "01832E": "Negative values use the second lifecycle table."
+      },
+      "count": 3
+    },
+    {
+      "at": "018331",
+      "m": 8,
+      "x": 8,
+      "role": "Player-relative lifecycle.",
+      "notes": {
+        "018331": "Use the phase byte without scaling.",
+        "018333": "Resolve one of three words in bank $01."
+      },
+      "count": 2
+    },
+    {
+      "at": "01833C",
+      "m": 8,
+      "x": 8,
+      "role": "Activate one corner record.",
+      "notes": {
+        "01833E": "Set the high status bit. A new positive record needs an ordinary visit to do this.",
+        "018342": "Set the outer state to 2.",
+        "018344": "Initialize the queue selector and extra byte.",
+        "01834A": "Look up one mask per subtype.",
+        "01834D": "Set the common low bits.",
+        "018351": "Add the signed pair to the player position immediately.",
+        "018356": "Load the 52-visit delay.",
+        "01835A": "Use family $83.",
+        "01835E": "Select sequence zero. No range check occurs here."
+      },
+      "count": 17
+    },
+    {
+      "at": "018362",
+      "m": 8,
+      "x": 8,
+      "role": "Run one timing substate and reposition on every active visit.",
+      "notes": {
+        "018362": "The constructor does not explicitly initialize +$02.",
+        "018364": "Run the subordinate handler first.",
+        "018367": "Refresh the position even when cleanup was just scheduled.",
+        "01836E": "Suppress the range call on even ticks.",
+        "018370": "Use the wider admission range."
+      },
+      "count": 7
+    },
+    {
+      "at": "018374",
+      "m": 8,
+      "x": 8,
+      "role": "Return on even ticks.",
+      "notes": {
+        "018374": "No range marker is set by this branch."
+      },
+      "count": 1
+    },
+    {
+      "at": "01837B",
+      "m": 8,
+      "x": 8,
+      "role": "First 52 active visits.",
+      "notes": {
+        "01837B": "Decrement first.",
+        "01837D": "Nonzero still advances the sequence.",
+        "018381": "The next visit uses the first marker test.",
+        "018383": "Advance once on every delay visit, including the one reaching zero."
+      },
+      "count": 6
+    },
+    {
+      "at": "018388",
+      "m": 8,
+      "x": 8,
+      "role": "First terminal marker.",
+      "notes": {
+        "018388": "Check the old marker before advancing.",
+        "01838A": "A nonnegative marker skips selection.",
+        "01838E": "Enter the last timing phase.",
+        "018392": "Install sequence one with its own duration.",
+        "018396": "Advance once even after a fresh selection."
+      },
+      "count": 8
+    },
+    {
+      "at": "01839B",
+      "m": 8,
+      "x": 8,
+      "role": "Second terminal marker.",
+      "notes": {
+        "01839B": "Inspect the current marker before decrement.",
+        "0183A1": "Schedule outer offset 4 without deleting the record yet.",
+        "0183A3": "Advance on the scheduling visit as well."
+      },
+      "count": 6
+    },
+    {
+      "at": "0183A8",
+      "m": 8,
+      "x": 8,
+      "role": "Shared retirement.",
+      "notes": {
+        "0183A8": "Clear the header and marker pair on the next eligible visit."
+      },
+      "count": 1
+    },
+    {
+      "at": "0183AC",
+      "m": 8,
+      "x": 8,
+      "role": "Rising lifecycle.",
+      "notes": {
+        "0183AC": "Use the outer phase only.",
+        "0183AE": "Read the same kind of unscaled word table."
+      },
+      "count": 2
+    },
+    {
+      "at": "0183B7",
+      "m": 8,
+      "x": 8,
+      "role": "Set up a rising record with two independent random draws.",
+      "notes": {
+        "0183B9": "Advance the lifecycle without setting the status sign here.",
+        "0183C1": "Set common attributes directly.",
+        "0183C3": "Widen A only, keeping X and Y at eight bits.",
+        "0183C7": "Isolate the unsigned subtype.",
+        "0183CB": "TAX drops the high byte of the doubled subtype. $80 through $82 become offsets 0, 2 and 4.",
+        "0183CC": "Read a little-endian initial speed.",
+        "0183D1": "No initial horizontal drift.",
+        "0183D6": "Set upward acceleration to one eighth, horizontal change to zero.",
+        "0183D8": "Draw X before Y.",
+        "0183E0": "Add the low byte to camera X.",
+        "0183E5": "Draw the vertical offset independently.",
+        "0183ED": "Add the low byte to camera Y.",
+        "0183FA": "Strip the sign explicitly for the sequence number.",
+        "0183FD": "Select sequence 2, 3 or 4.",
+        "0183FF": "Install once, with no per-visit countdown in this branch.",
+        "018403": "Test the narrow range immediately."
+      },
+      "count": 35
+    },
+    {
+      "at": "018407",
+      "m": 8,
+      "x": 8,
+      "role": "Schedule retirement from the previous marker, then move regardless.",
+      "notes": {
+        "018407": "Test the marker after the scanner removed bit 7.",
+        "01840D": "Set offset 4 if the prior test failed.",
+        "01840F": "Accelerate before moving even on a scheduled retirement.",
+        "018413": "Test the new position. Acceptance cannot undo the phase change."
+      },
+      "count": 6
+    },
+    {
+      "at": "018417",
+      "m": 8,
+      "x": 8,
+      "role": "Refresh both integer coordinates from signed byte offsets.",
+      "notes": {
+        "01841B": "Use only the subtype byte.",
+        "018420": "Read the horizontal byte of the pair.",
+        "018426": "Test bit 7 after masking.",
+        "01842B": "Sign-extend explicitly.",
+        "01842F": "Add player integer X.",
+        "018432": "Leave the fractional byte unchanged.",
+        "018434": "Read the adjacent vertical byte.",
+        "01843F": "Sign-extend negative Y offsets.",
+        "018443": "Add player integer Y.",
+        "018446": "Only replace integer Y."
+      },
+      "count": 23
+    },
+    {
+      "at": "08A1C7",
+      "m": 8,
+      "x": 8,
+      "role": "Request four followers in descending order.",
+      "notes": {
+        "08A1C7": "Use 16-bit indices while requesting records.",
+        "08A1C9": "Start the loop at subtype 3.",
+        "08A1CC": "Search for the first free record."
+      },
+      "count": 3
+    },
+    {
+      "at": "08A1D0",
+      "m": 8,
+      "x": 16,
+      "role": "Claim one slot at a time.",
+      "notes": {
+        "08A1D0": "Stop at the first failure with earlier slots intact.",
+        "08A1D2": "Turn a zero status into one.",
+        "08A1D5": "Select ID zero.",
+        "08A1D9": "Write the unmodified countdown as subtype.",
+        "08A1DD": "Continue through subtype zero."
+      },
+      "count": 9
+    },
+    {
+      "at": "08A1E2",
+      "m": 8,
+      "x": 8,
+      "role": "Request a pair of rising records.",
+      "notes": {
+        "08A1E4": "Start at one and include zero.",
+        "08A1E7": "Search the same twelve-slot pool."
+      },
+      "count": 3
+    },
+    {
+      "at": "08A1EB",
+      "m": 8,
+      "x": 16,
+      "role": "Draw a subtype only after a successful allocation.",
+      "notes": {
+        "08A1EB": "No random draw for a failed slot.",
+        "08A1EF": "Write $81 directly so the restricted scan can initialize the slot.",
+        "08A1F2": "Set the pool ID to zero.",
+        "08A1F5": "Preserve the loop count.",
+        "08A1F6": "Advance the shared random state once.",
+        "08A1FA": "Use just two bits.",
+        "08A1FF": "Clear the upper accumulator byte before transferring to Y16.",
+        "08A201": "Read the four-entry subtype map.",
+        "08A204": "Store one of three negative subtype values.",
+        "08A207": "Recover the pair count.",
+        "08A209": "Try the other request while Y is nonnegative."
+      },
+      "count": 18
+    },
+    {
+      "at": "00DAB1",
+      "m": 8,
+      "x": 16,
+      "role": "First-free search for the $F9EA pool.",
+      "notes": {
+        "00DAB3": "Scan from $0B48.",
+        "00DAB6": "Test status and outer phase together as a word.",
+        "00DAB9": "Zero returns the slot in X with Z set.",
+        "00DABD": "Advance $20 bytes.",
+        "00DAC1": "Stop before $0CC8.",
+        "00DAC8": "Failure returns one and leaves Z clear."
+      },
+      "count": 13
+    },
+    {
+      "at": "00DAFF",
+      "m": 16,
+      "x": 16,
+      "role": "Successful allocation return.",
+      "notes": {
+        "00DAFF": "Keep the 16-bit index while setting Z and A8."
+      },
+      "count": 2
+    },
+    {
+      "at": "08962F",
+      "m": 8,
+      "x": 8,
+      "role": "Player action table.",
+      "notes": {
+        "08962F": "Use the unscaled player action byte.",
+        "089631": "Offset $58 dispatches the controller for both producers."
+      },
+      "count": 2
+    },
+    {
+      "at": "089E21",
+      "m": 8,
+      "x": 8,
+      "role": "Player action $58 phase dispatch.",
+      "notes": {
+        "089E21": "Offsets $00 through $1A are byte offsets.",
+        "089E23": "Both constructors are reached by tail jumps from this table."
+      },
+      "count": 2
+    },
+    {
+      "at": "089E42",
+      "m": 8,
+      "x": 8,
+      "role": "First visit sets up the four-record request.",
+      "notes": {
+        "089E44": "Select phase $18 before requesting any slots.",
+        "089E5B": "Pick signed horizontal motion using overflow from BIT.",
+        "089E60": "Set initial upward velocity.",
+        "089E68": "Arm a 30-visit countdown.",
+        "089E6C": "Select the player's sequence.",
+        "089E6F": "Tail-call the four-slot constructor. Failure does not reset the action."
+      },
+      "count": 21
+    },
+    {
+      "at": "089E72",
+      "m": 8,
+      "x": 8,
+      "role": "Wait in phase $18.",
+      "notes": {
+        "089E72": "Decrement before testing.",
+        "089E78": "Select $1A after the thirtieth visit."
+      },
+      "count": 5
+    },
+    {
+      "at": "089E7D",
+      "m": 8,
+      "x": 8,
+      "role": "Phase $1A enables restricted processing.",
+      "notes": {
+        "089E7F": "Advance the player phase.",
+        "089EE1": "Store the low byte of $0101 into $1F25 along with its neighbor.",
+        "089EEA": "The prior followers can now continue through their promoted status."
+      },
+      "count": 43
+    },
+    {
+      "at": "08A05C",
+      "m": 8,
+      "x": 8,
+      "role": "Seed the first pair-producing phase.",
+      "notes": {
+        "08A05C": "Decrement to zero before arming phase $0C.",
+        "08A066": "Set +$4E to $20.",
+        "08A06A": "Set +$99 to $10.",
+        "08A06E": "Select the new player sequence.",
+        "08A071": "Advance the player sequence."
+      },
+      "count": 11
+    },
+    {
+      "at": "08A074",
+      "m": 8,
+      "x": 8,
+      "role": "Phase $0C requests two slots even on the phase change.",
+      "notes": {
+        "08A086": "Toggle a player bit.",
+        "08A08F": "Add $16 to +$4E with a $7F cap.",
+        "08A09C": "Add $18 to +$99.",
+        "08A0A2": "Saturate values at or above $7F to $7E.",
+        "08A0A6": "Test for $7E after saturation.",
+        "08A0AC": "Schedule phase $0E.",
+        "08A0AE": "Advance the player sequence first.",
+        "08A0B1": "Tail-call the pair constructor regardless of the comparison."
+      },
+      "count": 29
+    },
+    {
+      "at": "08A0B4",
+      "m": 8,
+      "x": 8,
+      "role": "Phase $0E initializes the second pair-producing phase.",
+      "notes": {
+        "08A0B6": "Select $10 for the next visit.",
+        "08A0DA": "Start at radius zero.",
+        "08A0DE": "Start with a one-unit step.",
+        "08A0E5": "Subtract camera X in 16 bits.",
+        "08A0E8": "Remember the camera-relative origin. The boundary tests use only its low byte."
+      },
+      "count": 24
+    },
+    {
+      "at": "08A10D",
+      "m": 8,
+      "x": 8,
+      "role": "Phase $10 exits only when both horizontal boundary tests succeed.",
+      "notes": {
+        "08A112": "Reset the boundary count.",
+        "08A118": "Add the byte radius to the saved origin.",
+        "08A11A": "Carry sets the first boundary flag.",
+        "08A12A": "Subtract the same radius.",
+        "08A12C": "Borrow sets the second boundary flag.",
+        "08A13C": "Require a count of two.",
+        "08A13E": "If missing either boundary, expand and issue a pair request.",
+        "08A142": "Select $12 when both conditions hold.",
+        "08A146": "Seed the following delay to sixty.",
+        "08A14F": "Clear the pool restrictions as a word.",
+        "08A167": "Success returns without requesting a pair."
+      },
+      "count": 38
+    },
+    {
+      "at": "08A168",
+      "m": 8,
+      "x": 8,
+      "role": "Expand before a second-phase pair request.",
+      "notes": {
+        "08A16B": "Increase radius by the step.",
+        "08A16F": "Clamp overflow to $FF.",
+        "08A176": "Raise the step by two.",
+        "08A17C": "Limit future steps to sixteen.",
+        "08A180": "Advance the player sequence.",
+        "08A183": "Request two slots even after radius saturation if the last boundary test failed."
+      },
+      "count": 15
+    },
+    {
+      "at": "08A186",
+      "m": 8,
+      "x": 8,
+      "role": "Delay after pair creation ends.",
+      "notes": {
+        "08A186": "Decrement the $3C timer.",
+        "08A18C": "Select $14 on zero."
+      },
+      "count": 5
+    },
+    {
+      "at": "08C65A",
+      "m": 8,
+      "x": 8,
+      "role": "Local selection wrapper.",
+      "notes": {
+        "08C65A": "Enter the same long service used by the follower."
+      },
+      "count": 2
+    },
+    {
+      "at": "08C65F",
+      "m": 8,
+      "x": 8,
+      "role": "Local advance wrapper.",
+      "notes": {
+        "08C65F": "Advance the current sequence once."
+      },
+      "count": 2
+    },
+    {
+      "at": "08C673",
+      "m": 8,
+      "x": 8,
+      "role": "Advance the duration and follow signed relative continuations.",
+      "notes": {
+        "08C677": "Decrement the current duration.",
+        "08C679": "Return through the common epilogue if still nonzero.",
+        "08C67E": "Read the next control record in bank $2F.",
+        "08C683": "Add three to skip the current control record.",
+        "08C686": "Check the previous marker's sign.",
+        "08C688": "Without a sign bit, take the next record directly.",
+        "08C68C": "Add the relative word at the continuation address.",
+        "08C68E": "Use the same control reader as selection."
+      },
+      "count": 16
+    },
+    {
+      "at": "08C690",
+      "m": 8,
+      "x": 8,
+      "role": "Select family and initialize the sequence clock.",
+      "notes": {
+        "08C694": "Save the supplied selector separately from the object marker.",
+        "08C69F": "Multiply the family by three to index long pointers.",
+        "08C6A5": "Fetch the low word of the family address.",
+        "08C6AD": "Fetch the bank of that same pointer.",
+        "08C6BD": "Index the family by twice the selector.",
+        "08C6BF": "Add the relative word to the base.",
+        "08C6C1": "Store the control record address.",
+        "08C6C7": "Set its duration.",
+        "08C6CD": "Store the marker used by the timing tests.",
+        "08C6D8": "Restore the previous data bank."
+      },
+      "count": 38
+    },
+    {
+      "at": "08C6DA",
+      "m": 8,
+      "x": 8,
+      "role": "Shared sequence service return.",
+      "notes": {
+        "08C6DA": "Return after restoring flags."
+      },
+      "count": 1
+    },
+    {
+      "at": "00D957",
+      "m": 8,
+      "x": 8,
+      "role": "Add the Y acceleration byte, then subtract the X acceleration byte.",
+      "notes": {
+        "00D95D": "Zero-extend +$1E.",
+        "00D960": "Add the amount to upward velocity.",
+        "00D965": "Read +$1F for horizontal motion.",
+        "00D96C": "Negate the difference by complement and increment.",
+        "00D972": "Join the common displacement code with flags already saved."
+      },
+      "count": 15
+    },
+    {
+      "at": "00D9B0",
+      "m": 16,
+      "x": 8,
+      "role": "Integrate signed velocities into 16.8 coordinates.",
+      "notes": {
+        "00D9B4": "Add horizontal velocity to the low word of X.",
+        "00D9C1": "Include the sign and carry.",
+        "00D9CA": "Subtract the updated vertical velocity from the low word of Y.",
+        "00D9DC": "Propagate borrow to high Y.",
+        "00D9E1": "Restore widths from the acceleration service."
+      },
+      "count": 25
+    },
+    {
+      "at": "00D9E2",
+      "m": 8,
+      "x": 8,
+      "role": "Return after movement.",
+      "notes": {
+        "00D9E2": "Resume the output call."
+      },
+      "count": 1
+    },
+    {
+      "at": "00D834",
+      "m": 8,
+      "x": 8,
+      "role": "Wide admission used by active followers.",
+      "notes": {
+        "00D840": "Require relative integer X from -96 through 351.",
+        "00D84F": "Require relative integer Y from -80 through 303.",
+        "00D856": "Clear the marker if out of range."
+      },
+      "count": 18
+    },
+    {
+      "at": "00D859",
+      "m": 8,
+      "x": 8,
+      "role": "Narrow admission used by rising slots and held output.",
+      "notes": {
+        "00D865": "Require relative X from -32 through 287.",
+        "00D874": "Require relative Y from -16 through 239.",
+        "00D87B": "Clear the marker on failure."
+      },
+      "count": 18
+    },
+    {
+      "at": "00D87E",
+      "m": 16,
+      "x": 8,
+      "role": "Accept before trying the queue.",
+      "notes": {
+        "00D882": "Set the marker to $81.",
+        "00D886": "Read the queue offset, initialized to zero in both branches.",
+        "00D88C": "Enter the chosen queue."
+      },
+      "count": 8
+    },
+    {
+      "at": "00DB5C",
+      "m": 8,
+      "x": 8,
+      "role": "Clear shared header and marker words.",
+      "notes": {
+        "00DB5E": "Clear status and outer state.",
+        "00DB60": "Clear the subordinate state as well.",
+        "00DB62": "Clear output and sequence markers. This routine leaves the fractional coordinates unchanged."
+      },
+      "count": 6
+    },
+    {
+      "at": "08CB42",
+      "m": 8,
+      "x": 8,
+      "role": "Update shared random state.",
+      "notes": {
+        "08CB45": "Begin with the two-byte seed.",
+        "08CB4A": "Compute three times the old seed.",
+        "08CB50": "Feed back the high product byte.",
+        "08CB57": "Store the low result byte used by the constructors.",
+        "08CB5A": "Restore the flags."
+      },
+      "count": 13
+    },
+    {
+      "at": "08942C",
+      "m": 8,
+      "x": 8,
+      "role": "Establish the reference player page.",
+      "notes": {
+        "08942C": "Supply $09D8 for the player direct page.",
+        "08942F": "Install the player base used by the absolute reads in $01:8417."
+      },
+      "count": 2
+    },
+    {
+      "at": "089605",
+      "m": 8,
+      "x": 8,
+      "role": "Consume an action request before dispatch and allow a later override.",
+      "notes": {
+        "089605": "Check for a pending bit-5 request.",
+        "089613": "Without a signed queued request, keep the currently selected action.",
+        "08961E": "An admitted queued request replaces the action.",
+        "08962B": "A saved phase can be restored after the new action.",
+        "08962D": "Clear the accepted request."
+      },
+      "count": 18
+    },
+    {
+      "at": "08C520",
+      "m": 8,
+      "x": 8,
+      "role": "Consume the Giga Crush request bit.",
+      "notes": {
+        "08C522": "Test bit 5 in player +$87.",
+        "08C524": "Skip without a request.",
+        "08C526": "Clear the consumed bit.",
+        "08C52A": "Set action $58 and phase zero."
+      },
+      "count": 7
+    },
+    {
+      "at": "08C664",
+      "m": 8,
+      "x": 8,
+      "role": "Shared action setter.",
+      "notes": {
+        "08C664": "Write the unscaled player action.",
+        "08C666": "Reset the phase."
+      },
+      "count": 3
+    }
+  ],
+  "fields": [
+    {
+      "base": "Pool $0B48, stride $20",
+      "offset": "+$00",
+      "size": 1,
+      "meaning": "Status one on a new follower, promoted to $81 on initialization. Rising slots start with $81. A restricted scan only dispatches a negative status.",
+      "refs": [
+        "08A1D2",
+        "01833E",
+        "08A1EF",
+        "80D130"
+      ]
+    },
+    {
+      "base": "Pool $0B48, stride $20",
+      "offset": "+$01",
+      "size": 1,
+      "meaning": "Lifecycle offset 0 initializes, 2 processes, 4 clears at the next eligible visit. The allocator requires this byte and status to be zero together.",
+      "refs": [
+        "00DAB6",
+        "018331",
+        "018342",
+        "0183A1",
+        "0183AC",
+        "0183B9",
+        "01840D"
+      ]
+    },
+    {
+      "base": "Pool $0B48, stride $20",
+      "offset": "+$02",
+      "size": 1,
+      "meaning": "Follower subphase 0 delays, 2 waits for a marker, 4 waits for the next one. Clearing the slot normally initializes this byte for reuse.",
+      "refs": [
+        "018362",
+        "018381",
+        "01838E",
+        "00DB60"
+      ]
+    },
+    {
+      "base": "Pool $0B48, stride $20",
+      "offset": "+$04",
+      "size": 3,
+      "meaning": "Horizontal 16.8 coordinate. Fraction precedes the integer. Both initializers overwrite only the integer and the follow pass keeps the saved fraction.",
+      "refs": [
+        "0183E3",
+        "018432",
+        "00D9B4"
+      ]
+    },
+    {
+      "base": "Pool $0B48, stride $20",
+      "offset": "+$07",
+      "size": 3,
+      "meaning": "Vertical 16.8 coordinate with identical layout. The rising branch subtracts positive vertical speed.",
+      "refs": [
+        "0183F0",
+        "018446",
+        "00D9CA"
+      ]
+    },
+    {
+      "base": "Pool $0B48, stride $20",
+      "offset": "+$0A",
+      "size": 1,
+      "meaning": "Pool-local ID zero in both producers. The dispatch table is independent of stage placement IDs.",
+      "refs": [
+        "08A1D5",
+        "08A1F2",
+        "80D153"
+      ]
+    },
+    {
+      "base": "Pool $0B48, stride $20",
+      "offset": "+$0B",
+      "size": 1,
+      "meaning": "Sign selects behavior. Low values 0 to 3 are corners. The observed high values are $80, $81 and $82. No bounds check protects other values.",
+      "refs": [
+        "08A1D9",
+        "08A204",
+        "01832A",
+        "0183C5",
+        "0183F8"
+      ]
+    },
+    {
+      "base": "Pool $0B48, stride $20",
+      "offset": "+$0E",
+      "size": 1,
+      "meaning": "Range marker. Admission writes $81, rejection writes zero, and a full dispatch first clears just bit 7. The rising handler uses the previous result before attempting another output.",
+      "refs": [
+        "80D151",
+        "00D856",
+        "00D87B",
+        "00D882",
+        "018407"
+      ]
+    },
+    {
+      "base": "Pool $0B48, stride $20",
+      "offset": "+$0F",
+      "size": 1,
+      "meaning": "Negative marker denotes a relative continuation. The follower reacts before the advance, including when a fresh sequence is about to be installed.",
+      "refs": [
+        "08C6CD",
+        "08C686",
+        "018388",
+        "01839B"
+      ]
+    },
+    {
+      "base": "Pool $0B48, stride $20",
+      "offset": "+$10",
+      "size": 1,
+      "meaning": "Follower-only delay of $34 eligible updates. The rising initializer does not write this byte.",
+      "refs": [
+        "018356",
+        "01837B"
+      ]
+    },
+    {
+      "base": "Pool $0B48, stride $20",
+      "offset": "+$11",
+      "size": 1,
+      "meaning": "Follower attributes are $36, $76, $B6 or $F6 for subtypes 0 to 3. Rising attributes stay at $36.",
+      "refs": [
+        "01834F",
+        "0183C1"
+      ]
+    },
+    {
+      "base": "Pool $0B48, stride $20",
+      "offset": "+$12",
+      "size": 1,
+      "meaning": "Both branches select output queue offset zero.",
+      "refs": [
+        "018344",
+        "0183BB",
+        "00D886"
+      ]
+    },
+    {
+      "base": "Pool $0B48, stride $20",
+      "offset": "+$13",
+      "size": 1,
+      "meaning": "Sequence duration. Follower advances every active visit. Rising records retain the initial $10 because this branch never calls the advance service.",
+      "refs": [
+        "08C677",
+        "08C6C7",
+        "018383",
+        "018396",
+        "0183A3",
+        "0183FF"
+      ]
+    },
+    {
+      "base": "Pool $0B48, stride $20",
+      "offset": "+$14",
+      "size": 2,
+      "meaning": "Bank-local sequence control cursor. Selected by adding a relative word to the family base.",
+      "refs": [
+        "08C6BD",
+        "08C6BF",
+        "08C6C1",
+        "08C68A"
+      ]
+    },
+    {
+      "base": "Pool $0B48, stride $20",
+      "offset": "+$16",
+      "size": 1,
+      "meaning": "Both branches select family $83.",
+      "refs": [
+        "01835A",
+        "0183F6"
+      ]
+    },
+    {
+      "base": "Pool $0B48, stride $20",
+      "offset": "+$18",
+      "size": 1,
+      "meaning": "Cleared explicitly for both behaviors.",
+      "refs": [
+        "018346",
+        "0183BD"
+      ]
+    },
+    {
+      "base": "Pool $0B48, stride $20",
+      "offset": "+$1A",
+      "size": 2,
+      "meaning": "Rising horizontal speed starts at zero and remains unchanged with a zero horizontal acceleration byte.",
+      "refs": [
+        "0183D1",
+        "00D970"
+      ]
+    },
+    {
+      "base": "Pool $0B48, stride $20",
+      "offset": "+$1C",
+      "size": 2,
+      "meaning": "Upward 8.8 speed. Observed initial values are two, four and six. Add one eighth before every displacement.",
+      "refs": [
+        "0183CF",
+        "00D960",
+        "00D962",
+        "00D9CA"
+      ]
+    },
+    {
+      "base": "Pool $0B48, stride $20",
+      "offset": "+$1E",
+      "size": 2,
+      "meaning": "$0020 as two unsigned bytes. Low is upward acceleration, high adjusts horizontal speed separately.",
+      "refs": [
+        "0183D6",
+        "00D95B",
+        "00D965"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$1F35",
+      "size": 1,
+      "meaning": "Controls the early and late call sites. Two separate reads mean a mid-scan change deserves its own test.",
+      "refs": [
+        "80CEAB",
+        "80CEF1"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$1F25",
+      "size": 1,
+      "meaning": "Nonzero restricts processing. Phase $1A writes one as part of a word and phase $10 clears it on successful expansion.",
+      "refs": [
+        "80CEBD",
+        "80CF03",
+        "089EE1",
+        "08A14F"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$09D6",
+      "size": 2,
+      "meaning": "Common random state. Each rising success costs one subtype draw during allocation and two position draws when the slot is actually initialized. Followers need none.",
+      "refs": [
+        "08CB45",
+        "08CB50",
+        "08CB57",
+        "08A1F6",
+        "0183D8",
+        "0183E5"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$09CC",
+      "size": 1,
+      "meaning": "Low bit admits a wide follower check only on odd ticks. Rising slots never read it here.",
+      "refs": [
+        "01836A"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$09DD",
+      "size": 2,
+      "meaning": "Player integer X at direct page +$05. Signed corner X is added without importing player fractions.",
+      "refs": [
+        "08942F",
+        "01842F"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$09E0",
+      "size": 2,
+      "meaning": "Player integer Y at direct page +$08. Signed corner Y is independent of player fractions.",
+      "refs": [
+        "08942F",
+        "018443"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$1E5D",
+      "size": 2,
+      "meaning": "Camera X for initial random placement, range tests and the player expansion origin.",
+      "refs": [
+        "0183E0",
+        "00D839",
+        "00D85E",
+        "08A0E5"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$1E60",
+      "size": 2,
+      "meaning": "Camera Y. Initial relative Y 240 to 255 fails the narrow test, even though the next movement could put it in range.",
+      "refs": [
+        "0183ED",
+        "00D848",
+        "00D86D"
+      ]
+    },
+    {
+      "base": "Player at $09D8",
+      "offset": "+$02",
+      "size": 1,
+      "meaning": "Main action offset. $58 is the word at $08:968C relative to $08:9634.",
+      "refs": [
+        "08C664",
+        "08962F"
+      ]
+    },
+    {
+      "base": "Player at $09D8",
+      "offset": "+$03",
+      "size": 1,
+      "meaning": "Phase byte offset within action $58. The four-request call is in zero. Pair calls are in $0C and $10.",
+      "refs": [
+        "08C666",
+        "089E21",
+        "089E44",
+        "08A062",
+        "08A0B6"
+      ]
+    },
+    {
+      "base": "Player at $09D8",
+      "offset": "+$87",
+      "size": 1,
+      "meaning": "Bit 5 selects the pending action. Bit 4 is set at its first phase.",
+      "refs": [
+        "08C522",
+        "08C526",
+        "089E4D"
+      ]
+    },
+    {
+      "base": "Player at $09D8",
+      "offset": "+$8B",
+      "size": 1,
+      "meaning": "Initial delay of 30 visits between the four-slot request and selection of phase $1A.",
+      "refs": [
+        "089E68",
+        "089E72"
+      ]
+    },
+    {
+      "base": "Player at $09D8",
+      "offset": "+$4E",
+      "size": 1,
+      "meaning": "Outer radius in phase $0C and byte half-width in $10. Phase $0E resets it to zero. It later doubles as a hold timer.",
+      "refs": [
+        "08A066",
+        "08A097",
+        "08A0DA",
+        "08A118",
+        "08A12A",
+        "08A171",
+        "08A146"
+      ]
+    },
+    {
+      "base": "Player at $09D8",
+      "offset": "+$91",
+      "size": 2,
+      "meaning": "Integer X minus camera X saved in phase $0E. The next phase uses the low byte of this saved center for both boundary tests.",
+      "refs": [
+        "08A0E8",
+        "08A115",
+        "08A127"
+      ]
+    },
+    {
+      "base": "Player at $09D8",
+      "offset": "+$99",
+      "size": 1,
+      "meaning": "Phase $0C starts at 16 and adds 24, saturating at 126. Phase $10 starts at 1 and adds 2, capped at 16.",
+      "refs": [
+        "08A06A",
+        "08A09C",
+        "08A0A4",
+        "08A0DE",
+        "08A16B",
+        "08A17E"
+      ]
+    },
+    {
+      "base": "Bank $06",
+      "offset": "$B041",
+      "size": 4,
+      "meaning": "Low two random bits select $80, $81, $82 or $82 in that order. Two indices share the highest observed speed.",
+      "refs": [
+        "08A1FA",
+        "08A201"
+      ]
+    },
+    {
+      "base": "Bank $06",
+      "offset": "$B586",
+      "size": 4,
+      "meaning": "Masks $00, $40, $80 and $C0 indexed by follower subtype before OR with $36.",
+      "refs": [
+        "01834A"
+      ]
+    },
+    {
+      "base": "Bank $06",
+      "offset": "$B58A",
+      "size": 8,
+      "meaning": "Four signed X,Y pairs in subtype order are (-64,-64), (+64,-64), (-64,+64), (+64,+64).",
+      "refs": [
+        "018420",
+        "018434"
+      ]
+    },
+    {
+      "base": "Bank $06",
+      "offset": "$B592",
+      "size": 6,
+      "meaning": "Words $0200, $0400 and $0600 addressed by the low eight bits of 2 times the negative subtype. The adjacent word is outside the demonstrated selector set.",
+      "refs": [
+        "0183CB",
+        "0183CC"
+      ]
+    },
+    {
+      "base": "Bank $2F",
+      "offset": "$D6F4",
+      "size": 10,
+      "meaning": "Five relative sequence words. Selectors 0 and 1 point to $D6FE and $D70C. Selectors 2, 3 and 4 point to $D717, $D71C and $D721.",
+      "refs": [
+        "08C6A5",
+        "08C6AD",
+        "08C6BD"
+      ]
+    },
+    {
+      "base": "Bank $2F",
+      "offset": "$D6FE",
+      "size": 14,
+      "meaning": "Four duration-3 records, with a negative marker in the fourth and relative -12 continuation. One full cycle takes twelve advances.",
+      "refs": [
+        "08C677",
+        "08C686",
+        "08C68C",
+        "08C6C7",
+        "08C6CD"
+      ]
+    },
+    {
+      "base": "Bank $2F",
+      "offset": "$D70C",
+      "size": 11,
+      "meaning": "Three duration-3 records. The last has a negative marker and relative -3 continuation. A follower schedules retirement on observing the last marker.",
+      "refs": [
+        "08C677",
+        "08C686",
+        "08C68C",
+        "01839B"
+      ]
+    }
+  ],
+  "pointers": [
+    {
+      "use": "80D157",
+      "at": "80F9EA",
+      "width": 2,
+      "meaning": "The first word selects the ID zero bridge in bank $80.",
+      "bank": "80",
+      "target": "80FA00"
+    },
+    {
+      "use": "018333",
+      "at": "018336",
+      "width": 2,
+      "meaning": "Offset $00. Initial player-relative setup.",
+      "bank": "01",
+      "target": "01833C"
+    },
+    {
+      "use": "018333",
+      "at": "018338",
+      "width": 2,
+      "meaning": "Offset $02. Timed follow and output.",
+      "bank": "01",
+      "target": "018362"
+    },
+    {
+      "use": "018333",
+      "at": "01833A",
+      "width": 2,
+      "meaning": "Offset $04. Clear the slot.",
+      "bank": "01",
+      "target": "0183A8"
+    },
+    {
+      "use": "018364",
+      "at": "018375",
+      "width": 2,
+      "meaning": "Offset $00. Count down and advance the current sequence.",
+      "bank": "01",
+      "target": "01837B"
+    },
+    {
+      "use": "018364",
+      "at": "018377",
+      "width": 2,
+      "meaning": "Offset $02. Wait for the first terminal marker.",
+      "bank": "01",
+      "target": "018388"
+    },
+    {
+      "use": "018364",
+      "at": "018379",
+      "width": 2,
+      "meaning": "Offset $04. Wait for the second terminal marker.",
+      "bank": "01",
+      "target": "01839B"
+    },
+    {
+      "use": "0183AE",
+      "at": "0183B1",
+      "width": 2,
+      "meaning": "Offset $00. Choose upward speed and start position.",
+      "bank": "01",
+      "target": "0183B7"
+    },
+    {
+      "use": "0183AE",
+      "at": "0183B3",
+      "width": 2,
+      "meaning": "Offset $02. Move and test previous acceptance.",
+      "bank": "01",
+      "target": "018407"
+    },
+    {
+      "use": "0183AE",
+      "at": "0183B5",
+      "width": 2,
+      "meaning": "Offset $04. Share the retirement path.",
+      "bank": "01",
+      "target": "0183A8"
+    },
+    {
+      "use": "089631",
+      "at": "08968C",
+      "width": 2,
+      "meaning": "Action $58 enters its own phase switch.",
+      "bank": "08",
+      "target": "089E21"
+    },
+    {
+      "use": "089E23",
+      "at": "089E26",
+      "width": 2,
+      "meaning": "Offset $00. Request up to four followers.",
+      "bank": "08",
+      "target": "089E42"
+    },
+    {
+      "use": "089E23",
+      "at": "089E28",
+      "width": 2,
+      "meaning": "Offset $02. First decrease of +$4E.",
+      "bank": "08",
+      "target": "089F23"
+    },
+    {
+      "use": "089E23",
+      "at": "089E2A",
+      "width": 2,
+      "meaning": "Offset $04. Further decrease and transition on borrow.",
+      "bank": "08",
+      "target": "089F5A"
+    },
+    {
+      "use": "089E23",
+      "at": "089E2C",
+      "width": 2,
+      "meaning": "Offset $06. Countdown before phase 8.",
+      "bank": "08",
+      "target": "089FC3"
+    },
+    {
+      "use": "089E23",
+      "at": "089E2E",
+      "width": 2,
+      "meaning": "Offset $08. Intermediate phase.",
+      "bank": "08",
+      "target": "089FD2"
+    },
+    {
+      "use": "089E23",
+      "at": "089E30",
+      "width": 2,
+      "meaning": "Offset $0A. Initialize two expansion counters.",
+      "bank": "08",
+      "target": "08A05C"
+    },
+    {
+      "use": "089E23",
+      "at": "089E32",
+      "width": 2,
+      "meaning": "Offset $0C. First repeated pair requests.",
+      "bank": "08",
+      "target": "08A074"
+    },
+    {
+      "use": "089E23",
+      "at": "089E34",
+      "width": 2,
+      "meaning": "Offset $0E. Initialize horizontal expansion.",
+      "bank": "08",
+      "target": "08A0B4"
+    },
+    {
+      "use": "089E23",
+      "at": "089E36",
+      "width": 2,
+      "meaning": "Offset $10. Second repeated pair requests.",
+      "bank": "08",
+      "target": "08A10D"
+    },
+    {
+      "use": "089E23",
+      "at": "089E38",
+      "width": 2,
+      "meaning": "Offset $12. Hold after expansion.",
+      "bank": "08",
+      "target": "08A186"
+    },
+    {
+      "use": "089E23",
+      "at": "089E3A",
+      "width": 2,
+      "meaning": "Offset $14. Final countdown.",
+      "bank": "08",
+      "target": "08A191"
+    },
+    {
+      "use": "089E23",
+      "at": "089E3C",
+      "width": 2,
+      "meaning": "Offset $16. Finish the action.",
+      "bank": "08",
+      "target": "08A1AA"
+    },
+    {
+      "use": "089E23",
+      "at": "089E3E",
+      "width": 2,
+      "meaning": "Offset $18. Initial follower interval.",
+      "bank": "08",
+      "target": "089E72"
+    },
+    {
+      "use": "089E23",
+      "at": "089E40",
+      "width": 2,
+      "meaning": "Offset $1A. Enter restricted processing.",
+      "bank": "08",
+      "target": "089E7D"
+    },
+    {
+      "use": "08C6A5",
+      "at": "2FA189",
+      "width": 3,
+      "meaning": "Family $83 uses the word read here and bank read at $08:C6AD to reach its control table.",
+      "target": "2FD6F4"
+    },
+    {
+      "use": "80CEC2",
+      "at": "80CEC3",
+      "width": 2,
+      "meaning": "Visit only negative statuses and retain output for marked positive slots.",
+      "bank": "80",
+      "target": "80D124"
+    },
+    {
+      "use": "80CEC7",
+      "at": "80CEC8",
+      "width": 2,
+      "meaning": "Visit every occupied slot.",
+      "bank": "80",
+      "target": "80D107"
+    },
+    {
+      "use": "80CF08",
+      "at": "80CF09",
+      "width": 2,
+      "meaning": "Use the same restricted routine as the earlier call.",
+      "bank": "80",
+      "target": "80D124"
+    },
+    {
+      "use": "80CF0D",
+      "at": "80CF0E",
+      "width": 2,
+      "meaning": "Use the same ordinary routine.",
+      "bank": "80",
+      "target": "80D107"
+    },
+    {
+      "use": "80D113",
+      "at": "80D114",
+      "width": 2,
+      "meaning": "Use the common dispatch helper for either sign.",
+      "bank": "80",
+      "target": "80D14D"
+    },
+    {
+      "use": "80D132",
+      "at": "80D133",
+      "width": 2,
+      "meaning": "Negative status still permits the ordinary handler.",
+      "bank": "80",
+      "target": "80D14D"
+    },
+    {
+      "use": "80D13B",
+      "at": "80D13C",
+      "width": 3,
+      "meaning": "A negative marker gets a narrow range check with no actor advance.",
+      "target": "00D859"
+    },
+    {
+      "use": "80FA00",
+      "at": "80FA01",
+      "width": 3,
+      "meaning": "Long call to bank $01 with M8 and X8.",
+      "target": "01832A"
+    },
+    {
+      "use": "01832E",
+      "at": "01832F",
+      "width": 2,
+      "meaning": "Negative values use the second lifecycle table.",
+      "bank": "01",
+      "target": "0183AC"
+    },
+    {
+      "use": "018351",
+      "at": "018352",
+      "width": 2,
+      "meaning": "Add the signed pair to the player position immediately.",
+      "bank": "01",
+      "target": "018417"
+    },
+    {
+      "use": "01835E",
+      "at": "01835F",
+      "width": 3,
+      "meaning": "Select sequence zero. No range check occurs here.",
+      "target": "08C690"
+    },
+    {
+      "use": "018367",
+      "at": "018368",
+      "width": 2,
+      "meaning": "Refresh the position even when cleanup was just scheduled.",
+      "bank": "01",
+      "target": "018417"
+    },
+    {
+      "use": "018370",
+      "at": "018371",
+      "width": 3,
+      "meaning": "Use the wider admission range.",
+      "target": "00D834"
+    },
+    {
+      "use": "018383",
+      "at": "018384",
+      "width": 3,
+      "meaning": "Advance once on every delay visit, including the one reaching zero.",
+      "target": "08C673"
+    },
+    {
+      "use": "018392",
+      "at": "018393",
+      "width": 3,
+      "meaning": "Install sequence one with its own duration.",
+      "target": "08C690"
+    },
+    {
+      "use": "018396",
+      "at": "018397",
+      "width": 3,
+      "meaning": "Advance once even after a fresh selection.",
+      "target": "08C673"
+    },
+    {
+      "use": "0183A3",
+      "at": "0183A4",
+      "width": 3,
+      "meaning": "Advance on the scheduling visit as well.",
+      "target": "08C673"
+    },
+    {
+      "use": "0183A8",
+      "at": "0183A9",
+      "width": 3,
+      "meaning": "Clear the header and marker pair on the next eligible visit.",
+      "target": "00DB5C"
+    },
+    {
+      "use": "0183D8",
+      "at": "0183D9",
+      "width": 3,
+      "meaning": "Draw X before Y.",
+      "target": "08CB42"
+    },
+    {
+      "use": "0183E5",
+      "at": "0183E6",
+      "width": 3,
+      "meaning": "Draw the vertical offset independently.",
+      "target": "08CB42"
+    },
+    {
+      "use": "0183FF",
+      "at": "018400",
+      "width": 3,
+      "meaning": "Install once, with no per-visit countdown in this branch.",
+      "target": "08C690"
+    },
+    {
+      "use": "018403",
+      "at": "018404",
+      "width": 3,
+      "meaning": "Test the narrow range immediately.",
+      "target": "00D859"
+    },
+    {
+      "use": "01840F",
+      "at": "018410",
+      "width": 3,
+      "meaning": "Accelerate before moving even on a scheduled retirement.",
+      "target": "00D957"
+    },
+    {
+      "use": "018413",
+      "at": "018414",
+      "width": 3,
+      "meaning": "Test the new position. Acceptance cannot undo the phase change.",
+      "target": "00D859"
+    },
+    {
+      "use": "08A1CC",
+      "at": "08A1CD",
+      "width": 3,
+      "meaning": "Search for the first free record.",
+      "target": "00DAB1"
+    },
+    {
+      "use": "08A1E7",
+      "at": "08A1E8",
+      "width": 3,
+      "meaning": "Search the same twelve-slot pool.",
+      "target": "00DAB1"
+    },
+    {
+      "use": "08A1F6",
+      "at": "08A1F7",
+      "width": 3,
+      "meaning": "Advance the shared random state once.",
+      "target": "08CB42"
+    },
+    {
+      "use": "089E6C",
+      "at": "089E6D",
+      "width": 2,
+      "meaning": "Select the player's sequence.",
+      "bank": "08",
+      "target": "08C65A"
+    },
+    {
+      "use": "089E6F",
+      "at": "089E70",
+      "width": 2,
+      "meaning": "Tail-call the four-slot constructor. Failure does not reset the action.",
+      "bank": "08",
+      "target": "08A1C7"
+    },
+    {
+      "use": "08A06E",
+      "at": "08A06F",
+      "width": 2,
+      "meaning": "Select the new player sequence.",
+      "bank": "08",
+      "target": "08C65A"
+    },
+    {
+      "use": "08A071",
+      "at": "08A072",
+      "width": 2,
+      "meaning": "Advance the player sequence.",
+      "bank": "08",
+      "target": "08C65F"
+    },
+    {
+      "use": "08A0AE",
+      "at": "08A0AF",
+      "width": 2,
+      "meaning": "Advance the player sequence first.",
+      "bank": "08",
+      "target": "08C65F"
+    },
+    {
+      "use": "08A0B1",
+      "at": "08A0B2",
+      "width": 2,
+      "meaning": "Tail-call the pair constructor regardless of the comparison.",
+      "bank": "08",
+      "target": "08A1E2"
+    },
+    {
+      "use": "08A180",
+      "at": "08A181",
+      "width": 2,
+      "meaning": "Advance the player sequence.",
+      "bank": "08",
+      "target": "08C65F"
+    },
+    {
+      "use": "08A183",
+      "at": "08A184",
+      "width": 2,
+      "meaning": "Request two slots even after radius saturation if the last boundary test failed.",
+      "bank": "08",
+      "target": "08A1E2"
+    },
+    {
+      "use": "08C65A",
+      "at": "08C65B",
+      "width": 3,
+      "meaning": "Enter the same long service used by the follower.",
+      "target": "08C690"
+    },
+    {
+      "use": "08C65F",
+      "at": "08C660",
+      "width": 3,
+      "meaning": "Advance the current sequence once.",
+      "target": "08C673"
+    },
+    {
+      "use": "089605",
+      "at": "089606",
+      "width": 2,
+      "meaning": "Check for a pending bit-5 request.",
+      "bank": "08",
+      "target": "08C520"
+    },
+    {
+      "use": "08961E",
+      "at": "08961F",
+      "width": 2,
+      "meaning": "An admitted queued request replaces the action.",
+      "bank": "08",
+      "target": "08C664"
+    },
+    {
+      "use": "08C52A",
+      "at": "08C52B",
+      "width": 2,
+      "meaning": "Set action $58 and phase zero.",
+      "bank": "08",
+      "target": "08C664"
+    }
+  ]
+}

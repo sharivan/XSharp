@@ -1,0 +1,968 @@
+{
+  "id": "x3-actor-67",
+  "game": "X3",
+  "title": "Press Disposer tether links and reversal timing",
+  "summary": "USA X3 SHA-1 B226F7EC59283B05C1E276E2F433893F45027CAC. None of 559 supplied type 3 placements has ID $67. Stage $0A event index 128 places type 3 ID $5A, parameter zero at (5856,1600). The Press Disposer controller constructs a tether actor, which attempts four independent allocations of ID $67. The links receive a pointer to the tether and private velocity and position fields. On extension they move before polling their parent. When the parent leaves phase four they reverse both saved words. In the return phase they poll first, then still move once on the dispatch that schedules removal. This ordering distinguishes native link motion from direct position interpolation.",
+  "sources": [
+    "docs/bosses/encounters/X3-PressDisposer.md",
+    "docs/levels/native-stage-variants.md",
+    "XSharp.Bosses.X3/Controllers/PressDisposerControl.cs",
+    "XSharp.Bosses.X3/PressDisposerPart.cs",
+    "XSharp.Bosses.X3/PressDisposer.cs",
+    "XSharp.Tests/PressDisposerTests.cs",
+    "tools/parity/managed_research_ranges.py"
+  ],
+  "blocks": [
+    {
+      "at": "80DD20",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "Route type 3 objects by the byte at +$0A.",
+      "notes": {
+        "80DD20": "The normal $80:DCC0 loop gives each $40-byte slot a direct page and selects byte registers by the time this instruction runs.",
+        "80DD22": "Double the local ID for a word lookup.",
+        "80DD24": "The table in program bank $80 routes $5A to $FCC9 and $67 to $FD0A."
+      }
+    },
+    {
+      "at": "80FD0A",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Enter the link controller through the type 3 bridge.",
+      "notes": {
+        "80FD0A": "Call $05:B159 using the full 24-bit operand.",
+        "80FD0E": "Resume the slot loop after the long return."
+      }
+    },
+    {
+      "at": "05B159",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Select initialization, update or retirement.",
+      "notes": {
+        "05B159": "Read the unscaled outer mode.",
+        "05B15B": "Call one of three bank-$05 word pointers with offsets zero, two and four.",
+        "05B15E": "Return to the bank-$80 bridge."
+      }
+    },
+    {
+      "at": "05B165",
+      "count": 13,
+      "m": 8,
+      "x": 8,
+      "role": "Initialize an independently allocated link.",
+      "notes": {
+        "05B167": "Set active mode two. The caller already cleared +$02.",
+        "05B16B": "Select object queue offset six.",
+        "05B16F": "Set +$30 to one.",
+        "05B173": "Merge bit six into the activity flags.",
+        "05B177": "Write two to +$28.",
+        "05B17B": "Select pose $0C without integrating position on this dispatch."
+      }
+    },
+    {
+      "at": "05B180",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "Run the common visibility service before link motion.",
+      "notes": {
+        "05B180": "The visibility call tests the current integer coordinates before any local movement and restores byte widths for queue offset six.",
+        "05B184": "Read the current link phase.",
+        "05B186": "Offsets zero and two select actual motion, four and six are separate empty returns."
+      }
+    },
+    {
+      "at": "05B192",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Retire on a separate outer pass.",
+      "notes": {
+        "05B192": "Ensure 8-bit indexes.",
+        "05B194": "The shared cleanup clears the words at +$00, +$02 and +$0E. It does not clear every data byte."
+      }
+    },
+    {
+      "at": "05B199",
+      "count": 20,
+      "m": 8,
+      "x": 8,
+      "role": "Integrate before deciding whether to reverse.",
+      "notes": {
+        "05B199": "Add signed +$1A to 24-bit X and subtract +$1C from 24-bit Y. The helper preserves status.",
+        "05B19D": "Use 16-bit X for the owner pointer.",
+        "05B19F": "Load the tether slot base.",
+        "05B1A1": "Read its byte +$03 without testing its ID or active flag here.",
+        "05B1A8": "While the tether is in phase four, retain outgoing motion.",
+        "05B1AC": "Any other value selects return phase two.",
+        "05B1AE": "Widen A for exact word negation.",
+        "05B1B6": "Store the two's complement horizontal speed after this movement.",
+        "05B1BE": "Do the same to vertical speed.",
+        "05B1C0": "Normalize A on both exits."
+      }
+    },
+    {
+      "at": "05B1C3",
+      "count": 10,
+      "m": 8,
+      "x": 8,
+      "role": "Poll before moving on the return path.",
+      "notes": {
+        "05B1C5": "Resolve the same owner pointer.",
+        "05B1C7": "Read tether phase again.",
+        "05B1CE": "Phase six keeps the link active.",
+        "05B1D2": "Any other phase schedules mode four without returning early.",
+        "05B1D4": "The last return motion still occurs on the retirement decision."
+      }
+    },
+    {
+      "at": "05B1D9",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Reserved active phase four.",
+      "notes": {
+        "05B1D9": "No additional local motion after the common service."
+      }
+    },
+    {
+      "at": "05B1DA",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Reserved active phase six.",
+      "notes": {
+        "05B1DA": "A second empty exit. No local transition to this phase was found."
+      }
+    },
+    {
+      "at": "80FCC9",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Resolve the placed parent through the same enemy directory.",
+      "notes": {
+        "80FCC9": "Type 3 ID $5A reaches Press Disposer in bank $13.",
+        "80FCCD": "Return to the same slot loop."
+      }
+    },
+    {
+      "at": "13C5FD",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Choose the parent or part lifetime mode.",
+      "notes": {
+        "13C5FD": "Both the core and its tether carry ID $5A.",
+        "13C5FF": "Mode zero initializes parts. Mode two dispatches their active role."
+      }
+    },
+    {
+      "at": "13C60F",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Select the initial role.",
+      "notes": {
+        "13C60F": "The role byte is an even offset.",
+        "13C611": "Offset zero creates the core and offset eight initializes the tether."
+      }
+    },
+    {
+      "at": "13C646",
+      "count": 9,
+      "m": 8,
+      "x": 8,
+      "role": "Request the four first-level parts.",
+      "notes": {
+        "13C648": "Request ordinal one.",
+        "13C64D": "Ordinal two becomes the tether.",
+        "13C652": "Request ordinal three.",
+        "13C657": "Request ordinal four. No retry loop surrounds these calls."
+      }
+    },
+    {
+      "at": "13CD2D",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Look for a first-level part slot.",
+      "notes": {
+        "13CD2D": "$02:D8A7 scans 15 records from $0D18 to $10D8 exclusive by $40. Return with byte A and wide X and Y. Z set denotes a zero header word."
+      }
+    },
+    {
+      "at": "13CD31",
+      "count": 16,
+      "m": 8,
+      "x": 16,
+      "role": "Create a part of the same ID with a different role.",
+      "notes": {
+        "13CD31": "Failure branches directly to the short return, bypassing the local SEP.",
+        "13CD35": "Set the free header byte.",
+        "13CD3A": "Use the boss ID $5A.",
+        "13CD3E": "Store the supplied ordinal.",
+        "13CD45": "Twice (ordinal plus two) gives initial role eight for the tether.",
+        "13CD4B": "Store the core direct page as the tether owner.",
+        "13CD4E": "The success path narrows registers before return."
+      }
+    },
+    {
+      "at": "13C715",
+      "count": 17,
+      "m": 8,
+      "x": 8,
+      "role": "Convert the initial tether role to the active role.",
+      "notes": {
+        "13C715": "$02:E15C installs outer mode two and returns with byte widths.",
+        "13C721": "Write one to +$30 before the first request.",
+        "13C723": "Run the part setup service.",
+        "13C728": "Seed the tether damage field.",
+        "13C72C": "Select queue offset six.",
+        "13C733": "Install the tether descriptor offset.",
+        "13C739": "Set role four for the active dispatcher."
+      }
+    },
+    {
+      "at": "13C7C5",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Select the active boss part.",
+      "notes": {
+        "13C7C5": "The tether now uses role offset four.",
+        "13C7C7": "The word at $C7CF routes this role to $CABF."
+      }
+    },
+    {
+      "at": "13CABF",
+      "count": 10,
+      "m": 8,
+      "x": 8,
+      "role": "Validate the core before tether phase dispatch.",
+      "notes": {
+        "13CAC1": "Tether +$3E refers to the core. This differs from a link +$3E, which refers to the tether.",
+        "13CAC6": "An inactive core takes the cleanup route.",
+        "13CACD": "Core mode four also skips phase dispatch.",
+        "13CACF": "Narrow indexes before reading the phase.",
+        "13CAD3": "Use a bank-$13 table of five phase words."
+      }
+    },
+    {
+      "at": "13CAD6",
+      "count": 6,
+      "m": 8,
+      "x": 8,
+      "role": "Apply the core vertical delta after the phase handler.",
+      "notes": {
+        "13CAD6": "The active tether adds its core displacement after any link allocations in this phase.",
+        "13CAD9": "Run the shared contact service.",
+        "13CADF": "Skip the visibility queue in hidden phase zero.",
+        "13CAE1": "Queue an active tether."
+      }
+    },
+    {
+      "at": "13CAE6",
+      "count": 3,
+      "m": 8,
+      "x": 16,
+      "role": "Leave when the core cannot continue.",
+      "notes": {
+        "13CAE6": "Restore 8-bit indexes after the early owner test.",
+        "13CAE8": "Call the shared part cleanup."
+      }
+    },
+    {
+      "at": "13CAF6",
+      "count": 15,
+      "m": 8,
+      "x": 8,
+      "role": "Open the tether on command one.",
+      "notes": {
+        "13CAFC": "Command six instead clears the pending command.",
+        "13CB00": "Ignore other values while hidden.",
+        "13CB04": "Prepare the opening state.",
+        "13CB09": "Set opening phase two.",
+        "13CB0B": "Clear the prior +$30 marker.",
+        "13CB0F": "Seed the closing cycle count.",
+        "13CB13": "Select the opening pose."
+      }
+    },
+    {
+      "at": "13CB18",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Consume cancellation while hidden.",
+      "notes": {
+        "13CB1A": "Clear the shared request byte."
+      }
+    },
+    {
+      "at": "13CB1F",
+      "count": 27,
+      "m": 8,
+      "x": 8,
+      "role": "Issue four independent link requests in order.",
+      "notes": {
+        "13CB25": "Command six cancels opening.",
+        "13CB29": "A clear bit seven in +$0F skips creation and continues the pose update.",
+        "13CB31": "Obtain the aim sector relative to the player.",
+        "13CB37": "Branch by the sign of the byte comparison with $11. Ordinary sectors below $11 are raised to $11.",
+        "13CB3B": "Read and double the chosen component pair.",
+        "13CB40": "Selector three requests the stationary link first.",
+        "13CB45": "Selector zero requests the quarter-speed link.",
+        "13CB4A": "Selector one requests the half-speed link.",
+        "13CB4F": "Selector two requests the last moving link.",
+        "13CB54": "Issue the shared command after all four attempts.",
+        "13CB5A": "Enter extension phase four irrespective of allocation outcomes.",
+        "13CB5C": "Reset the held-player flag.",
+        "13CB5E": "Advance the current pose."
+      }
+    },
+    {
+      "at": "13CB63",
+      "count": 6,
+      "m": 8,
+      "x": 8,
+      "role": "Cancel the opening phase.",
+      "notes": {
+        "13CB63": "Return to phase zero without requesting links.",
+        "13CB67": "Reverse the opening setup.",
+        "13CB6C": "Consume the cancellation."
+      }
+    },
+    {
+      "at": "13CB71",
+      "count": 13,
+      "m": 8,
+      "x": 8,
+      "role": "Extend and turn the tether around after contact.",
+      "notes": {
+        "13CB71": "Move the tether using its own velocity.",
+        "13CB75": "Run the map resolution service.",
+        "13CB7B": "Any nonzero +$2B takes the reversal path.",
+        "13CB7D": "Otherwise check player contact.",
+        "13CB81": "A miss returns without changing phase.",
+        "13CB85": "Mark a held player on this path.",
+        "13CB87": "Request player capture.",
+        "13CB8B": "Complement both tether speed words.",
+        "13CB90": "Enter phase six. The child tests this byte on its own scheduled update."
+      }
+    },
+    {
+      "at": "13CB93",
+      "count": 15,
+      "m": 8,
+      "x": 8,
+      "role": "Return the tether and leave the state recognized by the links.",
+      "notes": {
+        "13CB93": "Move before testing the held player.",
+        "13CB99": "Without a held player continue to the endpoint test.",
+        "13CB9B": "Check release at player X low byte $C8.",
+        "13CB9E": "A release skips the held-position copy.",
+        "13CBA0": "Copy integer tether coordinates to the held player.",
+        "13CBA3": "Test the low byte of tether X against $D8.",
+        "13CBA6": "An unfinished return keeps phase six.",
+        "13CBB0": "Start the 60-count closing timer.",
+        "13CBB4": "Phase eight causes returning links to schedule removal."
+      }
+    },
+    {
+      "at": "13D01B",
+      "count": 9,
+      "m": 8,
+      "x": 8,
+      "role": "Distinguish tether reversal from link reversal.",
+      "notes": {
+        "13D01F": "Complement the vertical word with no increment.",
+        "13D022": "This yields -v-1 in wrapping word arithmetic.",
+        "13D026": "The horizontal component uses the same one's complement.",
+        "13D029": "A link instead adds one after each complement."
+      }
+    },
+    {
+      "at": "13D02E",
+      "count": 12,
+      "m": 8,
+      "x": 8,
+      "role": "Read four-byte aim records.",
+      "notes": {
+        "13D02F": "Two byte shifts give the row offset for the sector.",
+        "13D033": "Read the horizontal word from DBR:$E18E+X, ordinarily bank $06.",
+        "13D037": "Store twice the horizontal component in signed native Q8.",
+        "13D039": "Read the paired vertical word two bytes later.",
+        "13D03D": "Store twice its value for the tether."
+      }
+    },
+    {
+      "at": "13D094",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Request one link slot.",
+      "notes": {
+        "13D094": "Widen X and Y while retaining byte A. The ordinal was loaded into byte Y before the call.",
+        "13D096": "Search the same $40-byte type 3 pool. The allocator preserves Y and returns wide indexes."
+      }
+    },
+    {
+      "at": "13D09A",
+      "count": 22,
+      "m": 8,
+      "x": 16,
+      "role": "Populate a link without copying the parent fractions.",
+      "notes": {
+        "13D09A": "A nonzero allocation result jumps to SEP #$10. No link is written and the next attempt can run.",
+        "13D09C": "Mark the free header active.",
+        "13D0A1": "Assign type 3 ID $67.",
+        "13D0A6": "Copy +$18, +$16 and +$11 from the tether.",
+        "13D0B3": "Start local phase zero.",
+        "13D0B6": "Seed the new slot velocity directly using the ordinal in Y. It is not stored as a subtype here.",
+        "13D0B9": "Widen A for the coordinates and parent pointer.",
+        "13D0BD": "Copy just integer X.",
+        "13D0C2": "Copy just integer Y.",
+        "13D0C5": "Read the tether direct page itself.",
+        "13D0C6": "Store that low-memory base at child +$3E.",
+        "13D0CB": "Return with byte indexes on success and failure."
+      }
+    },
+    {
+      "at": "13D0CE",
+      "count": 12,
+      "m": 8,
+      "x": 16,
+      "role": "Separate the stationary and moving links.",
+      "notes": {
+        "13D0D1": "Mask the caller ordinal to eight bits.",
+        "13D0D4": "Zero selects two right shifts.",
+        "13D0D9": "One selects a single right shift.",
+        "13D0DE": "Two selects a sum of shifted terms.",
+        "13D0E0": "Three, the first request, clears both speed words.",
+        "13D0E6": "Return with A narrow and indexes wide."
+      }
+    },
+    {
+      "at": "13D0E9",
+      "count": 17,
+      "m": 16,
+      "x": 16,
+      "role": "Compute the quarter-speed link.",
+      "notes": {
+        "13D0EB": "Horizontal ROR always injects one. This is an arithmetic shift for a negative horizontal speed.",
+        "13D0EE": "Repeat the forced sign bit for the second shift.",
+        "13D0EF": "Store the twice-rotated horizontal word.",
+        "13D0F5": "For vertical speed, inject the actual sign.",
+        "13D0FA": "Choose carry again from the sign after the first rotation.",
+        "13D0FE": "Store the signed vertical quarter rounded down.",
+        "13D101": "Join the narrow-A return."
+      }
+    },
+    {
+      "at": "13D103",
+      "count": 11,
+      "m": 16,
+      "x": 16,
+      "role": "Compute the half-speed link.",
+      "notes": {
+        "13D105": "Set the incoming high bit for the horizontal rotation.",
+        "13D107": "Store the horizontal half for negative speeds.",
+        "13D10D": "Only a negative vertical word sets carry before ROR.",
+        "13D111": "Store the arithmetic vertical half.",
+        "13D114": "Join the common return."
+      }
+    },
+    {
+      "at": "13D116",
+      "count": 24,
+      "m": 16,
+      "x": 16,
+      "role": "Compute the last moving link from two separately rounded terms.",
+      "notes": {
+        "13D119": "Inject one above the horizontal word.",
+        "13D11A": "Save the half in tether scratch +$34.",
+        "13D11D": "Derive a quarter from that half.",
+        "13D11F": "Add half plus quarter with carry clear.",
+        "13D121": "Store the horizontal sum.",
+        "13D127": "Use the true vertical sign before rotating.",
+        "13D12B": "Reuse scratch for the vertical half.",
+        "13D12E": "Recheck the sign before the second vertical rotation.",
+        "13D133": "Add the separately rounded vertical terms.",
+        "13D135": "Store the vertical sum.",
+        "13D138": "All moving choices restore byte A with X and Y wide."
+      }
+    },
+    {
+      "at": "13D165",
+      "count": 12,
+      "m": 8,
+      "x": 8,
+      "role": "Move the tether with the core after local phase work.",
+      "notes": {
+        "13D167": "Fetch the core base from the tether, rather than from a link.",
+        "13D16D": "Subtract the core previous integer Y from its current Y.",
+        "13D170": "Keep the signed difference in absolute scratch.",
+        "13D179": "Apply the difference only to the tether here.",
+        "13D17B": "Return both widths to eight bits."
+      }
+    }
+  ],
+  "fields": [
+    {
+      "base": "Link $67 direct page, type 3 slot stride $40",
+      "offset": "+$00",
+      "size": 1,
+      "meaning": "Active byte. The allocator selects a clear header word. Construction increments the low byte and initialization merges $40.",
+      "refs": [
+        "13D09C",
+        "05B173"
+      ]
+    },
+    {
+      "base": "Link $67 direct page, type 3 slot stride $40",
+      "offset": "+$01",
+      "size": 1,
+      "meaning": "Outer mode offset zero initializes, two dispatches movement and four clears the record on its next turn.",
+      "refs": [
+        "05B159",
+        "05B167",
+        "05B1D2",
+        "05B194"
+      ]
+    },
+    {
+      "base": "Link $67 direct page, type 3 slot stride $40",
+      "offset": "+$02",
+      "size": 1,
+      "meaning": "Unscaled movement phase zero for extension or two for return. The other two table entries just return.",
+      "refs": [
+        "13D0B3",
+        "05B184",
+        "05B1AC"
+      ]
+    },
+    {
+      "base": "Link $67 direct page, type 3 slot stride $40",
+      "offset": "+$04",
+      "size": 3,
+      "meaning": "Horizontal Q8 position. Constructor writes only integer bytes +$05 and +$06. $02:D78E adds signed horizontal speed.",
+      "refs": [
+        "13D0BD",
+        "05B199",
+        "05B1D4"
+      ]
+    },
+    {
+      "base": "Link $67 direct page, type 3 slot stride $40",
+      "offset": "+$07",
+      "size": 3,
+      "meaning": "Vertical Q8 position. Constructor writes integer bytes +$08 and +$09. The mover subtracts the positive-up vertical speed.",
+      "refs": [
+        "13D0C2",
+        "05B199",
+        "05B1D4"
+      ]
+    },
+    {
+      "base": "Link $67 direct page, type 3 slot stride $40",
+      "offset": "+$0A",
+      "size": 1,
+      "meaning": "Type 3 identifier supplied by the tether, used by the type 3 table.",
+      "refs": [
+        "13D0A1",
+        "80DD20"
+      ]
+    },
+    {
+      "base": "Link $67 direct page, type 3 slot stride $40",
+      "offset": "+$12",
+      "size": 1,
+      "meaning": "Queue byte six. The pre-movement visibility path selects $02:D6CE when inside its bounds.",
+      "refs": [
+        "05B16B",
+        "05B180"
+      ]
+    },
+    {
+      "base": "Link $67 direct page, type 3 slot stride $40",
+      "offset": "+$1A",
+      "size": 2,
+      "meaning": "Signed Q8 horizontal velocity. Selector three clears it. Other selectors use forced carry rotations. Parent-phase change negates this word after the outgoing movement.",
+      "refs": [
+        "13D0E0",
+        "13D0EF",
+        "13D107",
+        "13D121",
+        "05B1B0",
+        "05B1B6"
+      ]
+    },
+    {
+      "base": "Link $67 direct page, type 3 slot stride $40",
+      "offset": "+$1C",
+      "size": 2,
+      "meaning": "Signed Q8 vertical velocity, right-shifted with the original sign. The return negation is exact modulo 65536.",
+      "refs": [
+        "13D0E3",
+        "13D0FE",
+        "13D111",
+        "13D135",
+        "05B1B8",
+        "05B1BE"
+      ]
+    },
+    {
+      "base": "Link $67 direct page, type 3 slot stride $40",
+      "offset": "+$3E",
+      "size": 2,
+      "meaning": "Little-endian tether slot base in low RAM. Loaded with wide X for the two parent-phase reads.",
+      "refs": [
+        "13D0C6",
+        "05B19F",
+        "05B1C5"
+      ]
+    },
+    {
+      "base": "Press Disposer tether, type 3 $5A role $04",
+      "offset": "+$02",
+      "size": 1,
+      "meaning": "Tether initial role eight becomes active offset four after initialization.",
+      "refs": [
+        "13CD45",
+        "13C739",
+        "13C7C5"
+      ]
+    },
+    {
+      "base": "Press Disposer tether, type 3 $5A role $04",
+      "offset": "+$03",
+      "size": 1,
+      "meaning": "Tether phases zero hidden, two opening, four extending, six returning, eight closing. Each link polls the pointed-to byte at different moments in its own two phases.",
+      "refs": [
+        "13CAD1",
+        "13CB09",
+        "13CB5A",
+        "13CB90",
+        "13CBB4",
+        "05B1A1",
+        "05B1C7"
+      ]
+    },
+    {
+      "base": "Press Disposer tether, type 3 $5A role $04",
+      "offset": "+$1A",
+      "size": 4,
+      "meaning": "Two consecutive signed Q8 words copied from doubled sector components. On contact each is bitwise complemented without adding one.",
+      "refs": [
+        "13D037",
+        "13D03D",
+        "13D022",
+        "13D029"
+      ]
+    },
+    {
+      "base": "Press Disposer tether, type 3 $5A role $04",
+      "offset": "+$34",
+      "size": 2,
+      "meaning": "Temporary half-component during creation of selector two. This word spans +$35, which the tether clears after the requests.",
+      "refs": [
+        "13D11A",
+        "13D11F",
+        "13D12B",
+        "13D133",
+        "13CB5C"
+      ]
+    },
+    {
+      "base": "Press Disposer tether, type 3 $5A role $04",
+      "offset": "+$3E",
+      "size": 2,
+      "meaning": "Pointer from the tether to the placed boss core. This is one ownership level above the pointer stored in the links.",
+      "refs": [
+        "13CD4B",
+        "13CAC1",
+        "13D167"
+      ]
+    },
+    {
+      "base": "Shared WRAM",
+      "offset": "$7FCD90",
+      "size": 1,
+      "meaning": "Command one opens a hidden tether. Six cancels before the launch branch.",
+      "refs": [
+        "13CAF6",
+        "13CB1A",
+        "13CB1F",
+        "13CB6C"
+      ]
+    }
+  ],
+  "pointers": [
+    {
+      "at": "80FAFD",
+      "target": "80FD0A",
+      "use": "80DD24",
+      "width": 2,
+      "bank": "80",
+      "meaning": "Type 3 ID $67 at $FA2F plus $CE."
+    },
+    {
+      "at": "80FD0B",
+      "target": "05B159",
+      "use": "80FD0A",
+      "width": 3,
+      "bank": "05",
+      "meaning": "Long bridge operand for the link."
+    },
+    {
+      "at": "05B15F",
+      "target": "05B165",
+      "use": "05B15B",
+      "width": 2,
+      "bank": "05",
+      "meaning": "Initialize."
+    },
+    {
+      "at": "05B161",
+      "target": "05B180",
+      "use": "05B15B",
+      "width": 2,
+      "bank": "05",
+      "meaning": "Update."
+    },
+    {
+      "at": "05B163",
+      "target": "05B192",
+      "use": "05B15B",
+      "width": 2,
+      "bank": "05",
+      "meaning": "Retire."
+    },
+    {
+      "at": "05B18A",
+      "target": "05B199",
+      "use": "05B186",
+      "width": 2,
+      "bank": "05",
+      "meaning": "Extend and poll."
+    },
+    {
+      "at": "05B18C",
+      "target": "05B1C3",
+      "use": "05B186",
+      "width": 2,
+      "bank": "05",
+      "meaning": "Poll then return."
+    },
+    {
+      "at": "05B18E",
+      "target": "05B1D9",
+      "use": "05B186",
+      "width": 2,
+      "bank": "05",
+      "meaning": "Empty phase four."
+    },
+    {
+      "at": "05B190",
+      "target": "05B1DA",
+      "use": "05B186",
+      "width": 2,
+      "bank": "05",
+      "meaning": "Empty phase six."
+    },
+    {
+      "at": "05B19A",
+      "target": "02D78E",
+      "use": "05B199",
+      "width": 3,
+      "bank": "02",
+      "meaning": "First movement service."
+    },
+    {
+      "at": "05B1D5",
+      "target": "02D78E",
+      "use": "05B1D4",
+      "width": 3,
+      "bank": "02",
+      "meaning": "Return movement service."
+    },
+    {
+      "at": "05B195",
+      "target": "02D928",
+      "use": "05B194",
+      "width": 3,
+      "bank": "02",
+      "meaning": "Clear selected slot words."
+    },
+    {
+      "at": "80FAE3",
+      "target": "80FCC9",
+      "use": "80DD24",
+      "width": 2,
+      "bank": "80",
+      "meaning": "Type 3 parent ID $5A."
+    },
+    {
+      "at": "80FCCA",
+      "target": "13C5FD",
+      "use": "80FCC9",
+      "width": 3,
+      "bank": "13",
+      "meaning": "Long bridge to the Press Disposer family."
+    },
+    {
+      "at": "13C603",
+      "target": "13C60F",
+      "use": "13C5FF",
+      "width": 2,
+      "bank": "13",
+      "meaning": "Initial roles."
+    },
+    {
+      "at": "13C605",
+      "target": "13C7C5",
+      "use": "13C5FF",
+      "width": 2,
+      "bank": "13",
+      "meaning": "Active roles."
+    },
+    {
+      "at": "13C61D",
+      "target": "13C715",
+      "use": "13C611",
+      "width": 2,
+      "bank": "13",
+      "meaning": "Initialize the ordinal-two tether."
+    },
+    {
+      "at": "13C64E",
+      "target": "13CD2D",
+      "use": "13C64D",
+      "width": 2,
+      "bank": "13",
+      "meaning": "Create the tether from the placed core."
+    },
+    {
+      "at": "13C7CF",
+      "target": "13CABF",
+      "use": "13C7C7",
+      "width": 2,
+      "bank": "13",
+      "meaning": "Active tether."
+    },
+    {
+      "at": "13CAEC",
+      "target": "13CAF6",
+      "use": "13CAD3",
+      "width": 2,
+      "bank": "13",
+      "meaning": "Hidden state."
+    },
+    {
+      "at": "13CAEE",
+      "target": "13CB1F",
+      "use": "13CAD3",
+      "width": 2,
+      "bank": "13",
+      "meaning": "Opening and launch."
+    },
+    {
+      "at": "13CAF0",
+      "target": "13CB71",
+      "use": "13CAD3",
+      "width": 2,
+      "bank": "13",
+      "meaning": "Extension."
+    },
+    {
+      "at": "13CAF2",
+      "target": "13CB93",
+      "use": "13CAD3",
+      "width": 2,
+      "bank": "13",
+      "meaning": "Retraction."
+    },
+    {
+      "at": "13CAF4",
+      "target": "13CBB7",
+      "use": "13CAD3",
+      "width": 2,
+      "bank": "13",
+      "meaning": "Closing, beyond the link lifetime."
+    },
+    {
+      "at": "13CB3C",
+      "target": "13D02E",
+      "use": "13CB3B",
+      "width": 2,
+      "bank": "13",
+      "meaning": "Read the aim components."
+    },
+    {
+      "at": "13CB41",
+      "target": "13D094",
+      "use": "13CB40",
+      "width": 2,
+      "bank": "13",
+      "meaning": "Request stationary anchor."
+    },
+    {
+      "at": "13CB46",
+      "target": "13D094",
+      "use": "13CB45",
+      "width": 2,
+      "bank": "13",
+      "meaning": "Request quarter link."
+    },
+    {
+      "at": "13CB4B",
+      "target": "13D094",
+      "use": "13CB4A",
+      "width": 2,
+      "bank": "13",
+      "meaning": "Request half link."
+    },
+    {
+      "at": "13CB50",
+      "target": "13D094",
+      "use": "13CB4F",
+      "width": 2,
+      "bank": "13",
+      "meaning": "Request half-plus-quarter link."
+    },
+    {
+      "at": "13D097",
+      "target": "02D8A7",
+      "use": "13D096",
+      "width": 3,
+      "bank": "02",
+      "meaning": "Find a free type 3 record."
+    },
+    {
+      "at": "13D0B7",
+      "target": "13D0CE",
+      "use": "13D0B6",
+      "width": 2,
+      "bank": "13",
+      "meaning": "Assign private velocity words while the ordinal is still in Y."
+    },
+    {
+      "at": "13CB8C",
+      "target": "13D01B",
+      "use": "13CB8B",
+      "width": 2,
+      "bank": "13",
+      "meaning": "Reverse the tether by complement."
+    }
+  ],
+  "gaps": [
+    "The stage $0A boss route is conditional in XSharp. One placed boss and a verified allocation path do not guarantee that any specific attempt executes in a played room. The parent-side creation chain here follows successful part allocation. The earlier helper at $13:CD31 can branch around its own width normalization on failure. Recovery in that case is outside the trace.",
+    "PressDisposerPart computes the four positions by interpolation from a fixed anchor to the tip. The native link records integrate independently, receive only the initial integer coordinates and use separately rounded speed terms. Slot order, retained fractions, missing allocations and exact per-frame deltas were not replayed.",
+    "PressDisposerControl negates the tip velocity. The native tether complements each word, giving minus the original component minus one subpixel. The child links themselves use two's complement. No claim of visible drift follows without a trace.",
+    "The $67 path reads only its owner phase. It does not validate slot reuse. The lifetime of a missing or repurposed tether and the actual sequence of contact flags require runtime evidence. No game, test or media generation was run."
+  ]
+}

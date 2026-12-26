@@ -1,0 +1,1034 @@
+{
+  "id": "x1-pool-f336-13",
+  "game": "X1",
+  "title": "Stage 09 moving platforms, partial groups and player contact",
+  "summary": "X1 USA $80:F336 selector $13 has no direct type-zero placement. The seven platforms come from the crossing logic for stage nine type-two ID $04, parameters seven and eight at X 1024 and 1920. Each scan first checks for any existing $13 in sixteen 48-byte records. Creation consumes $86:E467 in descending order and stops at the first allocation failure. Any survivor suppresses replenishment. Cleanup matches the whole pool by ID. Motion is center-relative, adds signed 8.8 velocity before testing integer X and holds the actual endpoint for 64 updates. Both moving and stopped states run a narrow correction pass and a wider contact-flag pass. The managed PathPlatform has a 24-pixel half-width and tests for endpoint fractions. Its ordinary box alone does not describe the native split between correction, rider transfer and contact reporting.",
+  "sources": [
+    "docs/levels/native-spatial-triggers.md",
+    "docs/levels/x1-chameleon-arena.md",
+    "XSharp/Engine/Entities/Objects/PathPlatform.cs",
+    "XSharp.Tests/PathPlatformTests.cs",
+    "EnemyExtractor/RomImage.cs"
+  ],
+  "blocks": [
+    {
+      "at": "80801B",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Early data-bank selection.",
+      "notes": {
+        "80801B": "Load $86 as a byte.",
+        "80801E": "The ordinary data bank is distinct from the code banks $80, $81 and $83."
+      }
+    },
+    {
+      "at": "80D2F4",
+      "count": 16,
+      "m": 8,
+      "x": 8,
+      "role": "Forward scan of the family-zero pool.",
+      "notes": {
+        "80D2F9": "Install the selected record as direct page.",
+        "80D2FA": "Enter byte mode for the live test.",
+        "80D2FE": "Skip an empty slot.",
+        "80D300": "Run the snapshot and dispatch code.",
+        "80D306": "A mode change joins the alternate loop tail.",
+        "80D30B": "Add $30 bytes.",
+        "80D311": "Stop before $1928, after sixteen possible slots."
+      }
+    },
+    {
+      "at": "80D316",
+      "count": 9,
+      "m": 8,
+      "x": 8,
+      "role": "Alternate scan of the same pool.",
+      "notes": {
+        "80D320": "Skip an empty slot.",
+        "80D322": "A positive activity byte, including the ordinary value one, bypasses the controller.",
+        "80D324": "The negative case dispatches after the coordinate snapshot."
+      }
+    },
+    {
+      "at": "80D329",
+      "count": 12,
+      "m": 8,
+      "x": 8,
+      "role": "Alternate positive records can still be submitted.",
+      "notes": {
+        "80D32B": "Skip submission when bit seven is clear.",
+        "80D32D": "Submit without controller movement.",
+        "80D334": "Rejoin the ordinary tail when the mode clears.",
+        "80D339": "Advance one record."
+      }
+    },
+    {
+      "at": "80D344",
+      "count": 12,
+      "m": 8,
+      "x": 8,
+      "role": "Ordinary coordinate snapshot and common ID dispatch.",
+      "notes": {
+        "80D348": "Save the previous integer X.",
+        "80D34C": "Save previous Y.",
+        "80D34E": "The alternate dispatch starts here.",
+        "80D352": "Clear the upper activity marker.",
+        "80D354": "Read ID $13.",
+        "80D358": "The doubled ID yields byte offset $26 into $80:F336."
+      }
+    },
+    {
+      "at": "80F3BB",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Family-zero bridge for ID $13.",
+      "notes": {
+        "80F3BB": "Long-call the platform routine with direct page still on the selected record.",
+        "80F3BF": "Return to the pool scanner."
+      }
+    },
+    {
+      "at": "83F27D",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Platform lifecycle.",
+      "notes": {
+        "83F27F": "Three program-bank words at offsets zero, two and four.",
+        "83F282": "Each state returns to the same camera submission service. It may receive X16 from initialization."
+      }
+    },
+    {
+      "at": "83F28C",
+      "count": 27,
+      "m": 8,
+      "x": 8,
+      "role": "Read independent movement and placement parameters.",
+      "notes": {
+        "83F28E": "Initialize the local selector to $9C.",
+        "83F294": "Read the runtime key corresponding to $93.",
+        "83F29E": "Set submission index six.",
+        "83F2A0": "Both registers are wide for table lookups.",
+        "83F2A2": "Select the velocity using only the low two parameter bits.",
+        "83F2A7": "Keep the row encoded in bits two through four.",
+        "83F2AA": "Shift once to produce a two-byte index.",
+        "83F2AC": "Read an unsigned X center from $86:DB66.",
+        "83F2AF": "Preserve the center at +$1E.",
+        "83F2B2": "Add the signed displacement at $86:DB82 without incoming carry.",
+        "83F2B5": "Store only integer X. The fractional byte is not cleared here.",
+        "83F2B7": "Read the corresponding elevation from $86:DB74.",
+        "83F2BA": "Store the Y word.",
+        "83F2BC": "Return A to byte mode. X remains wide.",
+        "83F2C0": "Initialize sequence zero. The helper saves and restores processor status.",
+        "83F2C6": "Select movement for the next dispatch."
+      }
+    },
+    {
+      "at": "83F2C9",
+      "count": 28,
+      "m": 8,
+      "x": 8,
+      "role": "Movement precedes contact and endpoint checks.",
+      "notes": {
+        "83F2C9": "Integrate horizontal velocity into the three-byte X coordinate.",
+        "83F2CD": "Advance the sequence.",
+        "83F2D6": "Install descriptor $DB58.",
+        "83F2D8": "Carry a prior rider and correct overlap with half-width 16.",
+        "83F2DF": "Replace it with descriptor $DB62.",
+        "83F2E1": "Report wider overlap using half-width 24. Both helpers restore M16.",
+        "83F2E5": "Widen X before selecting the next speed.",
+        "83F2E9": "A negative velocity takes the left boundary test.",
+        "83F2EE": "Compute integer X minus center.",
+        "83F2F0": "Negative separation means the positive endpoint has not been reached.",
+        "83F2F7": "Below 64 continue without reversing.",
+        "83F2FB": "Select dwell.",
+        "83F2FF": "Store the 64-tick counter.",
+        "83F303": "Clear direction bit one, preserving speed class and placement bits.",
+        "83F307": "Reload the negative velocity now. Position stays unchanged during dwell."
+      }
+    },
+    {
+      "at": "83F30C",
+      "count": 18,
+      "m": 16,
+      "x": 16,
+      "role": "Left boundary and common return.",
+      "notes": {
+        "83F311": "Compute center minus integer X.",
+        "83F313": "Negative results continue.",
+        "83F31A": "Below 64 continue. Equality reverses too.",
+        "83F31E": "Select dwell without clamping X.",
+        "83F322": "Hold for 64 visits.",
+        "83F326": "Set direction bit one for rightward movement.",
+        "83F32A": "Reload the positive velocity.",
+        "83F32D": "Normalize both register widths, including the M8 exits from either unsigned comparison."
+      }
+    },
+    {
+      "at": "83F330",
+      "count": 14,
+      "m": 8,
+      "x": 8,
+      "role": "Dwell keeps both contact passes active.",
+      "notes": {
+        "83F330": "Decrement once per dwell dispatch.",
+        "83F332": "Remain in dwell until zero.",
+        "83F336": "Arm movement for next dispatch. This update does not move.",
+        "83F338": "Tick even on the last hold.",
+        "83F343": "Correct contacts with the narrow descriptor.",
+        "83F34C": "Apply the outer contact flags."
+      }
+    },
+    {
+      "at": "83F353",
+      "count": 7,
+      "m": 16,
+      "x": 16,
+      "role": "Velocity lookup, used during setup and both reversals.",
+      "notes": {
+        "83F355": "Mask a word read across +$0B and +$0C down to the two speed bits.",
+        "83F358": "Double to obtain the word offset.",
+        "83F35A": "Four signed 8.8 words in order are -384, -288, 384 and 288 subpixels per update.",
+        "83F35D": "Store the full speed."
+      }
+    },
+    {
+      "at": "81F91A",
+      "count": 9,
+      "m": 8,
+      "x": 8,
+      "role": "Crossing controller saves caller status and uses a wide accumulator with byte indexes.",
+      "notes": {
+        "81F91B": "Use M16 for coordinate comparisons.",
+        "81F921": "Select initialization or continued crossing logic.",
+        "81F924": "Apply the event range check after the handler.",
+        "81F92A": "Release the event when indicated.",
+        "81F92E": "Restore caller status."
+      }
+    },
+    {
+      "at": "81F92F",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Return to event dispatch.",
+      "notes": {
+        "81F92F": "Widths are restored by PLP."
+      }
+    },
+    {
+      "at": "81F934",
+      "count": 8,
+      "m": 16,
+      "x": 8,
+      "role": "Initialize side memory and dispatch without treating initial placement as a crossing.",
+      "notes": {
+        "81F936": "Select the active handler.",
+        "81F938": "Compare the player coordinate with the event coordinate.",
+        "81F93B": "A nonnegative result retains the zero side.",
+        "81F93F": "A negative result selects side two.",
+        "81F943": "Use the two side words."
+      }
+    },
+    {
+      "at": "81F94A",
+      "count": 9,
+      "m": 16,
+      "x": 8,
+      "role": "Crossing from at-or-right to left of the line.",
+      "notes": {
+        "81F94D": "Nonnegative means no transition.",
+        "81F951": "Change side before invoking the action.",
+        "81F953": "Raw parameter seven or eight.",
+        "81F957": "Seven clears the group, eight creates it."
+      }
+    },
+    {
+      "at": "81F95B",
+      "count": 8,
+      "m": 16,
+      "x": 8,
+      "role": "Crossing from left to at-or-right of the line.",
+      "notes": {
+        "81F95E": "Negative means no transition.",
+        "81F960": "Reset the side.",
+        "81F966": "Seven creates the group, eight clears it."
+      }
+    },
+    {
+      "at": "81F96A",
+      "count": 6,
+      "m": 16,
+      "x": 8,
+      "role": "Resolve the coordinate to compare.",
+      "notes": {
+        "81F96C": "Both relevant low bytes at $86:E45B plus seven or eight are five. TAX uses the low byte.",
+        "81F970": "Read player X at $0BA8 plus five.",
+        "81F973": "Compare with this event's integer X word."
+      }
+    },
+    {
+      "at": "81FB5A",
+      "count": 9,
+      "m": 16,
+      "x": 8,
+      "role": "Suppress creation if even one matching record exists.",
+      "notes": {
+        "81FB5A": "Use 16-bit registers for the pool scan.",
+        "81FB62": "Skip a zero first word.",
+        "81FB67": "Mask the ID byte away from its parameter.",
+        "81FB6A": "This test only concerns $13 in the $1628 pool.",
+        "81FB6F": "Return immediately on a match, even for a partially allocated group."
+      }
+    },
+    {
+      "at": "81FB70",
+      "count": 9,
+      "m": 16,
+      "x": 16,
+      "role": "Complete the scan, then request up to seven records.",
+      "notes": {
+        "81FB72": "Advance one stride.",
+        "81FB79": "Continue below the exclusive bound.",
+        "81FB7B": "Start Y at six.",
+        "81FB7E": "Narrow both widths before the first allocation.",
+        "81FB80": "The allocator leaves a word-sized X and a byte-sized A. Later iterations already have wide indexes."
+      }
+    },
+    {
+      "at": "81FB84",
+      "count": 9,
+      "m": 8,
+      "x": 16,
+      "role": "Populate slots in reverse selector order and stop on failure.",
+      "notes": {
+        "81FB84": "A nonzero result exits immediately without undoing earlier successes.",
+        "81FB86": "Activate the slot.",
+        "81FB8B": "Write local ID $13.",
+        "81FB8E": "Read $86:E467 plus Y. The request order is $1B, $16, $12, $0F, $09, $06, $00.",
+        "81FB91": "Store parameter only. No owner pointer or fractional coordinate is installed.",
+        "81FB94": "Decrement Y as a word.",
+        "81FB95": "Repeat through zero, stopping when Y becomes $FFFF."
+      }
+    },
+    {
+      "at": "81FB98",
+      "count": 17,
+      "m": 16,
+      "x": 8,
+      "role": "Clear every matching slot on the exit crossing.",
+      "notes": {
+        "81FB9D": "Check the first word.",
+        "81FBA5": "Isolate ID from its parameter.",
+        "81FBAB": "Skip unrelated records.",
+        "81FBAD": "Clear activity and top-level state.",
+        "81FBB0": "Clear two more bytes, leaving +$04 and +$2C outside this cleanup.",
+        "81FBB5": "Advance $30.",
+        "81FBBC": "Scan the entire pool."
+      }
+    },
+    {
+      "at": "8282B9",
+      "count": 13,
+      "m": 8,
+      "x": 8,
+      "role": "First-free record service.",
+      "notes": {
+        "8282BE": "Require the first word to be zero.",
+        "8282C1": "Return the first available address in X.",
+        "8282C5": "Advance $30.",
+        "8282C9": "Limit is $1928 exclusive.",
+        "8282D0": "Exhaustion returns one, so the producer's BNE exits."
+      }
+    },
+    {
+      "at": "82833B",
+      "count": 2,
+      "m": 16,
+      "x": 16,
+      "role": "Successful allocation.",
+      "notes": {
+        "82833B": "Set Z and eight-bit A while leaving X16."
+      }
+    },
+    {
+      "at": "84AB77",
+      "count": 54,
+      "m": 16,
+      "x": 8,
+      "role": "Use the narrow descriptor to handle rider displacement before checking new contact.",
+      "notes": {
+        "84AB77": "Save status so the next immediate in the caller still uses M16.",
+        "84AB7C": "No saved rider skips transfer.",
+        "84AB86": "Skip transfer if bit two of either player contact byte is already set.",
+        "84AB8D": "Subtract previous X from current X.",
+        "84AB93": "Apply only the integer difference to player X.",
+        "84AB99": "Subtract previous Y.",
+        "84AB9F": "Apply the difference to player Y.",
+        "84ABA4": "Clear the previous rider latch regardless of transfer.",
+        "84ABAB": "Bit six of $0E22 suppresses the overlap test after two shifts.",
+        "84ABB2": "Test the player against the narrow descriptor.",
+        "84ABB6": "No hit exits.",
+        "84ABBD": "Compare X and Y penetration magnitudes.",
+        "84ABC0": "Ties follow the vertical route.",
+        "84ABC2": "Smaller X penetration takes the horizontal route.",
+        "84ABC7": "Skip upward correction for nonnegative Y separation.",
+        "84ABCF": "Limit the negative correction to minus eight after the one-unit adjustment.",
+        "84ABD6": "Apply the vertical correction.",
+        "84ABDE": "Negative penetration sets the rider flag.",
+        "84ABE8": "The opposite face skips its bit if ground has already been reported.",
+        "84ABEA": "Otherwise request contact mask eight."
+      }
+    },
+    {
+      "at": "84ABEE",
+      "count": 5,
+      "m": 8,
+      "x": 16,
+      "role": "Negative vertical penetration records a rider.",
+      "notes": {
+        "84ABF0": "Set +$2C to one for the next update.",
+        "84ABF2": "Select ground mask four.",
+        "84ABF4": "Merge the selected mask into $0BD4."
+      }
+    },
+    {
+      "at": "84ABF9",
+      "count": 7,
+      "m": 16,
+      "x": 16,
+      "role": "Positive lateral correction.",
+      "notes": {
+        "84ABFC": "Negative separation uses the other path.",
+        "84ABFE": "Remove the one-unit bias.",
+        "84AC02": "Use at most eight pixels.",
+        "84AC04": "Clamp to eight."
+      }
+    },
+    {
+      "at": "84AC09",
+      "count": 12,
+      "m": 16,
+      "x": 16,
+      "role": "Negative correction and common horizontal result.",
+      "notes": {
+        "84AC09": "Remove one unit of bias toward zero.",
+        "84AC0F": "Clamp at minus eight.",
+        "84AC16": "Apply to player X.",
+        "84AC1E": "Test the original separation sign.",
+        "84AC20": "Nonnegative requests mask two."
+      }
+    },
+    {
+      "at": "84AC24",
+      "count": 3,
+      "m": 8,
+      "x": 16,
+      "role": "Finish the lateral correction and restore caller status.",
+      "notes": {
+        "84AC24": "Negative requests mask one.",
+        "84AC26": "Merge into the current player flags.",
+        "84AC29": "Return status restores M16 and X8 on this controller."
+      }
+    },
+    {
+      "at": "84AC2A",
+      "count": 1,
+      "m": 16,
+      "x": 8,
+      "role": "Return from the correction pass.",
+      "notes": {
+        "84AC2A": "The caller writes a new descriptor word next."
+      }
+    },
+    {
+      "at": "84AB4C",
+      "count": 13,
+      "m": 16,
+      "x": 8,
+      "role": "The outer descriptor records contact independently of the narrow pass.",
+      "notes": {
+        "84AB54": "Bit seven already set suppresses another result.",
+        "84AB56": "Use the player record.",
+        "84AB59": "Overlap test with the 24-pixel extent.",
+        "84AB5D": "Exit on separation.",
+        "84AB62": "Use the high byte of signed X penetration.",
+        "84AB66": "Nonnegative sets bit six."
+      }
+    },
+    {
+      "at": "84AB6B",
+      "count": 5,
+      "m": 8,
+      "x": 16,
+      "role": "Negative X and common outer contact flag.",
+      "notes": {
+        "84AB6D": "Clear bit six for the negative case.",
+        "84AB72": "Set bit seven for either sign.",
+        "84AB75": "Restore caller widths."
+      }
+    },
+    {
+      "at": "84AB76",
+      "count": 1,
+      "m": 16,
+      "x": 8,
+      "role": "Outer contact return.",
+      "notes": {
+        "84AB76": "No coordinate correction in this pass."
+      }
+    },
+    {
+      "at": "849C4E",
+      "count": 10,
+      "m": 8,
+      "x": 16,
+      "role": "Both tests sum descriptor extents at offsets two and three.",
+      "notes": {
+        "849C4E": "Read the current horizontal extent, sixteen or twenty-four.",
+        "849C52": "Add the player's extent.",
+        "849C59": "Vertical extent is eleven for either platform descriptor.",
+        "849C5D": "Add player vertical extent."
+      }
+    }
+  ],
+  "fields": [
+    {
+      "base": "Platform record, $30-byte stride",
+      "offset": "+$00",
+      "size": 1,
+      "meaning": "Activity byte. Creation increments, group exit clears the first word.",
+      "refs": [
+        "80D2FC",
+        "80D31E",
+        "81FB86",
+        "81FBAD"
+      ]
+    },
+    {
+      "base": "Platform record, $30-byte stride",
+      "offset": "+$01",
+      "size": 1,
+      "meaning": "Even lifecycle offset. Initialize at zero, update at two, hold at four.",
+      "refs": [
+        "83F27D",
+        "83F2C6",
+        "83F2FB",
+        "83F31E",
+        "83F336"
+      ]
+    },
+    {
+      "base": "Platform record, $30-byte stride",
+      "offset": "+$04",
+      "size": 1,
+      "meaning": "Fractional X participates in the motion service. Group cleanup clears bytes zero through three, leaving this byte in place.",
+      "refs": [
+        "83F2C9",
+        "81FBB0"
+      ]
+    },
+    {
+      "base": "Platform record, $30-byte stride",
+      "offset": "+$05",
+      "size": 2,
+      "meaning": "Integer X. The endpoint checks use this word after movement.",
+      "refs": [
+        "80D346",
+        "83F2B5",
+        "83F2EB",
+        "83F311",
+        "84AB8A"
+      ]
+    },
+    {
+      "base": "Platform record, $30-byte stride",
+      "offset": "+$08",
+      "size": 2,
+      "meaning": "Integer Y copied from the elevation table.",
+      "refs": [
+        "80D34A",
+        "83F2BA",
+        "84AB96"
+      ]
+    },
+    {
+      "base": "Platform record, $30-byte stride",
+      "offset": "+$0A",
+      "size": 1,
+      "meaning": "Local selector $13 used in dispatch and group membership.",
+      "refs": [
+        "80D354",
+        "81FB8B",
+        "81FBA2"
+      ]
+    },
+    {
+      "base": "Platform record, $30-byte stride",
+      "offset": "+$0B",
+      "size": 1,
+      "meaning": "Bits two to four choose the row. Bit zero chooses 1.5 or 1.125 pixels per update. Bit one sets positive motion when set.",
+      "refs": [
+        "81FB91",
+        "83F2A5",
+        "83F353",
+        "83F303",
+        "83F326"
+      ]
+    },
+    {
+      "base": "Platform record, $30-byte stride",
+      "offset": "+$0E",
+      "size": 1,
+      "meaning": "Upper submission marker used by the alternate scan.",
+      "refs": [
+        "80D329",
+        "80D352"
+      ]
+    },
+    {
+      "base": "Platform record, $30-byte stride",
+      "offset": "+$12",
+      "size": 1,
+      "meaning": "Submission selector six.",
+      "refs": [
+        "83F29E"
+      ]
+    },
+    {
+      "base": "Platform record, $30-byte stride",
+      "offset": "+$1A",
+      "size": 2,
+      "meaning": "Signed 8.8 horizontal speed. The dwell state preserves the next leg's speed but skips the motion service.",
+      "refs": [
+        "83F35D",
+        "83F2E7",
+        "83F2C9"
+      ]
+    },
+    {
+      "base": "Platform record, $30-byte stride",
+      "offset": "+$1E",
+      "size": 2,
+      "meaning": "Integer X center. The two endpoints are tested at distances of at least 64.",
+      "refs": [
+        "83F2AF",
+        "83F2EE",
+        "83F30E"
+      ]
+    },
+    {
+      "base": "Platform record, $30-byte stride",
+      "offset": "+$20",
+      "size": 2,
+      "meaning": "Two DBR-relative contact descriptors are installed sequentially, $86:DB58 then $86:DB62. Their center offsets are zero.",
+      "refs": [
+        "83F2D6",
+        "83F2DF",
+        "83F341",
+        "83F34A"
+      ]
+    },
+    {
+      "base": "Platform record, $30-byte stride",
+      "offset": "+$22",
+      "size": 2,
+      "meaning": "Previous integer X for the rider delta.",
+      "refs": [
+        "80D348",
+        "84AB8D"
+      ]
+    },
+    {
+      "base": "Platform record, $30-byte stride",
+      "offset": "+$24",
+      "size": 2,
+      "meaning": "Previous integer Y for the rider delta.",
+      "refs": [
+        "80D34C",
+        "84AB99"
+      ]
+    },
+    {
+      "base": "Platform record, $30-byte stride",
+      "offset": "+$26",
+      "size": 1,
+      "meaning": "Byte timer loaded to 64. Reaching zero arms the next moving update.",
+      "refs": [
+        "83F2FF",
+        "83F322",
+        "83F330"
+      ]
+    },
+    {
+      "base": "Platform record, $30-byte stride",
+      "offset": "+$2C",
+      "size": 1,
+      "meaning": "Rider latch consumed before collision and reestablished on negative vertical penetration.",
+      "refs": [
+        "84AB7A",
+        "84ABA4",
+        "84ABF0"
+      ]
+    },
+    {
+      "base": "Crossing event direct page",
+      "offset": "+$02",
+      "size": 1,
+      "meaning": "Zero means at or right of the line. Two means left of it.",
+      "refs": [
+        "81F93F",
+        "81F941",
+        "81F951",
+        "81F960"
+      ]
+    },
+    {
+      "base": "Crossing event direct page",
+      "offset": "+$0B",
+      "size": 1,
+      "meaning": "Seven at stage-nine index 11, X 1024. Eight at index 24, X 1920.",
+      "refs": [
+        "81F953",
+        "81F962",
+        "81F96A"
+      ]
+    },
+    {
+      "base": "Ordinary data bank $86",
+      "offset": "$E467",
+      "size": 7,
+      "meaning": "Selector sequence indexed from six down to zero.",
+      "refs": [
+        "81FB7B",
+        "81FB8E"
+      ]
+    },
+    {
+      "base": "Ordinary data bank $86",
+      "offset": "$DB66",
+      "size": 14,
+      "meaning": "Seven center words in row order, 1392, 1488, 1584, 1464, 1360, 1456 and 1552.",
+      "refs": [
+        "83F2AC"
+      ]
+    },
+    {
+      "base": "Ordinary data bank $86",
+      "offset": "$DB74",
+      "size": 14,
+      "meaning": "Corresponding Y values 2432, 2372, 2312, 2240, 2172, 2104 and 2048.",
+      "refs": [
+        "83F2B7"
+      ]
+    },
+    {
+      "base": "Ordinary data bank $86",
+      "offset": "$DB82",
+      "size": 14,
+      "meaning": "Signed X displacements 0, 16, 0, -16, -32, 0 and 8.",
+      "refs": [
+        "83F2B2"
+      ]
+    },
+    {
+      "base": "Ordinary data bank $86",
+      "offset": "$DB90",
+      "size": 8,
+      "meaning": "Four signed speed words selected by twice the two low bits.",
+      "refs": [
+        "83F35A"
+      ]
+    },
+    {
+      "base": "Player and shared low RAM",
+      "offset": "$0BAD",
+      "size": 2,
+      "meaning": "Integer player X, adjusted first by the prior rider transfer and then by any current lateral correction.",
+      "refs": [
+        "84AB90",
+        "84AB93",
+        "84AC16"
+      ]
+    },
+    {
+      "base": "Player and shared low RAM",
+      "offset": "$0BB0",
+      "size": 2,
+      "meaning": "Integer player Y.",
+      "refs": [
+        "84AB9C",
+        "84AB9F",
+        "84ABD6"
+      ]
+    },
+    {
+      "base": "Player and shared low RAM",
+      "offset": "$0BD3",
+      "size": 1,
+      "meaning": "Existing contact bits tested alongside $0BD4.",
+      "refs": [
+        "84AB81",
+        "84ABE0"
+      ]
+    },
+    {
+      "base": "Player and shared low RAM",
+      "offset": "$0BD4",
+      "size": 1,
+      "meaning": "Narrow pass sets side masks one or two and vertical masks four or eight. Outer pass sets bit seven and stores the side in bit six.",
+      "refs": [
+        "84AB7E",
+        "84ABF4",
+        "84AC26",
+        "84AB54",
+        "84AB66",
+        "84AB6D",
+        "84AB72"
+      ]
+    },
+    {
+      "base": "Player and shared low RAM",
+      "offset": "$1F16",
+      "size": 1,
+      "meaning": "Switches between ordinary and alternate pool paths.",
+      "refs": [
+        "80D303",
+        "80D331"
+      ]
+    }
+  ],
+  "pointers": [
+    {
+      "at": "80F35C",
+      "width": 2,
+      "bank": "80",
+      "target": "80F3BB",
+      "use": "80D358",
+      "meaning": "Platform dispatch at byte offset 26 hex, one word in the program bank."
+    },
+    {
+      "at": "83F286",
+      "width": 2,
+      "bank": "83",
+      "target": "83F28C",
+      "use": "83F27F",
+      "meaning": "Platform lifecycle at byte offset 00 hex, one word in the program bank."
+    },
+    {
+      "at": "83F288",
+      "width": 2,
+      "bank": "83",
+      "target": "83F2C9",
+      "use": "83F27F",
+      "meaning": "Platform lifecycle at byte offset 02 hex, one word in the program bank."
+    },
+    {
+      "at": "83F28A",
+      "width": 2,
+      "bank": "83",
+      "target": "83F330",
+      "use": "83F27F",
+      "meaning": "Platform lifecycle at byte offset 04 hex, one word in the program bank."
+    },
+    {
+      "at": "81F930",
+      "width": 2,
+      "bank": "81",
+      "target": "81F934",
+      "use": "81F921",
+      "meaning": "Crossing state at byte offset 00 hex, one word in the program bank."
+    },
+    {
+      "at": "81F932",
+      "width": 2,
+      "bank": "81",
+      "target": "81F941",
+      "use": "81F921",
+      "meaning": "Crossing state at byte offset 02 hex, one word in the program bank."
+    },
+    {
+      "at": "81F946",
+      "width": 2,
+      "bank": "81",
+      "target": "81F94A",
+      "use": "81F943",
+      "meaning": "Crossing side at byte offset 00 hex, one word in the program bank."
+    },
+    {
+      "at": "81F948",
+      "width": 2,
+      "bank": "81",
+      "target": "81F95B",
+      "use": "81F943",
+      "meaning": "Crossing side at byte offset 02 hex, one word in the program bank."
+    },
+    {
+      "at": "81F984",
+      "width": 2,
+      "bank": "81",
+      "target": "81FB98",
+      "use": "81F957",
+      "meaning": "Leftward crossing at byte offset 0E hex, one word in the program bank."
+    },
+    {
+      "at": "81F986",
+      "width": 2,
+      "bank": "81",
+      "target": "81FB5A",
+      "use": "81F957",
+      "meaning": "Leftward crossing at byte offset 10 hex, one word in the program bank."
+    },
+    {
+      "at": "81F99C",
+      "width": 2,
+      "bank": "81",
+      "target": "81FB5A",
+      "use": "81F966",
+      "meaning": "Rightward crossing at byte offset 0E hex, one word in the program bank."
+    },
+    {
+      "at": "81F99E",
+      "width": 2,
+      "bank": "81",
+      "target": "81FB98",
+      "use": "81F966",
+      "meaning": "Rightward crossing at byte offset 10 hex, one word in the program bank."
+    },
+    {
+      "at": "80D301",
+      "width": 2,
+      "bank": "80",
+      "target": "80D344",
+      "use": "80D300",
+      "meaning": "Ordinary snapshot before dispatch."
+    },
+    {
+      "at": "80D325",
+      "width": 2,
+      "bank": "80",
+      "target": "80D34E",
+      "use": "80D324",
+      "meaning": "Alternate dispatch bypassing the snapshot."
+    },
+    {
+      "at": "80F3BC",
+      "width": 3,
+      "bank": "83",
+      "target": "83F27D",
+      "use": "80F3BB",
+      "meaning": "Platform handler."
+    },
+    {
+      "at": "83F283",
+      "width": 3,
+      "bank": "82",
+      "target": "8280B4",
+      "use": "83F282",
+      "meaning": "Common submission."
+    },
+    {
+      "at": "83F2A3",
+      "width": 2,
+      "bank": "83",
+      "target": "83F353",
+      "use": "83F2A2",
+      "meaning": "Initial velocity."
+    },
+    {
+      "at": "83F2CA",
+      "width": 3,
+      "bank": "82",
+      "target": "82823E",
+      "use": "83F2C9",
+      "meaning": "Fractional horizontal integrator."
+    },
+    {
+      "at": "83F2D9",
+      "width": 3,
+      "bank": "84",
+      "target": "84AB77",
+      "use": "83F2D8",
+      "meaning": "Narrow contact and correction."
+    },
+    {
+      "at": "83F2E2",
+      "width": 3,
+      "bank": "84",
+      "target": "84AB4C",
+      "use": "83F2E1",
+      "meaning": "Wider contact flags."
+    },
+    {
+      "at": "83F308",
+      "width": 2,
+      "bank": "83",
+      "target": "83F353",
+      "use": "83F307",
+      "meaning": "Negative velocity lookup."
+    },
+    {
+      "at": "83F32B",
+      "width": 2,
+      "bank": "83",
+      "target": "83F353",
+      "use": "83F32A",
+      "meaning": "Positive velocity lookup."
+    },
+    {
+      "at": "83F344",
+      "width": 3,
+      "bank": "84",
+      "target": "84AB77",
+      "use": "83F343",
+      "meaning": "Dwell correction."
+    },
+    {
+      "at": "83F34D",
+      "width": 3,
+      "bank": "84",
+      "target": "84AB4C",
+      "use": "83F34C",
+      "meaning": "Dwell outer flags."
+    },
+    {
+      "at": "81F939",
+      "width": 2,
+      "bank": "81",
+      "target": "81F96A",
+      "use": "81F938",
+      "meaning": "Check the starting side."
+    },
+    {
+      "at": "81F94B",
+      "width": 2,
+      "bank": "81",
+      "target": "81F96A",
+      "use": "81F94A",
+      "meaning": "Check for a leftward crossing."
+    },
+    {
+      "at": "81F95C",
+      "width": 2,
+      "bank": "81",
+      "target": "81F96A",
+      "use": "81F95B",
+      "meaning": "Check for a rightward crossing."
+    },
+    {
+      "at": "81FB81",
+      "width": 3,
+      "bank": "82",
+      "target": "8282B9",
+      "use": "81FB80",
+      "meaning": "First free platform slot."
+    }
+  ],
+  "gaps": [
+    "No live run was performed. Partial allocation and inherited slot fractions are observable code paths, with no measured frequency. A useful trace would leave one or two free records and inspect both crossing directions.",
+    "The seven selectors are bounded by the producer. The consumer alone would accept row seven via the bit mask. No eighth position row is established.",
+    "The contact flags and order are verified statically. Slopes, other actors competing for contact bits, special scheduler modes and player response after these writes require a frame trace."
+  ]
+}

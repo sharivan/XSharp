@@ -1,0 +1,1753 @@
+{
+  "id": "x3-pool-f7a8-12",
+  "game": "X3",
+  "title": "Charged Triad Thunder field and ground arcs",
+  "summary": "Static X3 USA SHA-1 B226F7EC59283B05C1E276E2F433893F45027CAC. Weapon pool $F7A8 is independent of stage placements. The $06:B38B player directory selects ID $12 at byte index $0E for selection $06 and ordinary charge value 4. The bank-$80 word at $F7CC leads through $F84E to $01:B167. Each successful side allocation uses ID $0F in the same pool and runs $01:B230. Both attempts are independent and only successful children affect the allocation count. The field accepts player action $72 and latches marker bit $20. On the next update it centers at camera plus (128,112), sets +0E before checking cancellation, and requests shake every eighth enabled tick starting at zero. Arcs wait for bit $40 and subsequently move without consulting the parent. The grounded vertical branch at $01:B396 jumps directly to $B400, preserving both velocities. XSharp's X3TriadGround.Vertical restores initial X speed and negates Y on that path. A side turn followed by vertical support can therefore leave different signed speeds.",
+  "sources": [
+    "EnemyExtractor/PlayerWeaponExtractor.TriadThunder.cs",
+    "docs/parity/x3-triad-thunder/README.md",
+    "XSharp/Engine/Entities/Weapons/X3TriadThunderWeapon.cs",
+    "XSharp/Engine/Players/X3TriadCharged.cs",
+    "XSharp.Tests/TriadThunderChargedTests.cs"
+  ],
+  "blocks": [
+    {
+      "at": "80DBFF",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "ID lookup in the inventory's bank-$80 ROM mirror.",
+      "notes": {
+        "80DBFF": "Read the current slot's local selector.",
+        "80DC01": "Double the byte to index little-endian words.",
+        "80DC03": "Use the program-bank directory at $F7A8 with byte displacement $24."
+      }
+    },
+    {
+      "at": "80F84E",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Short bridge into the selected controller.",
+      "notes": {
+        "80F84E": "The full long-call operand selects the execution bank.",
+        "80F852": "Return to the slot pass after RTL."
+      }
+    },
+    {
+      "at": "80DBEF",
+      "count": 8,
+      "m": 8,
+      "x": 8,
+      "role": "Save integer coordinates and clear the high submission bit before dispatch.",
+      "notes": {
+        "80DBF3": "Snapshot X.",
+        "80DBF7": "Snapshot Y.",
+        "80DBFD": "Only bit 7 is cleared here."
+      }
+    },
+    {
+      "at": "01B167",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Charged Triad Thunder field. Use the routine as a byte displacement.",
+      "notes": {
+        "01B167": "Load slot +01 directly.",
+        "01B169": "Six program-bank words follow. No additional ASL."
+      }
+    },
+    {
+      "at": "01B178",
+      "count": 20,
+      "m": 8,
+      "x": 8,
+      "role": "Initialize a non-damaging field and try two independent child allocations.",
+      "notes": {
+        "01B17A": "Select routine 02.",
+        "01B17C": "Count this actor separately from each arc.",
+        "01B17F": "Inhibit contact until the active phase.",
+        "01B185": "Start the shake clock at zero.",
+        "01B189": "Submit opening request $48.",
+        "01B18F": "Issue the separate Y=$3A request.",
+        "01B195": "Side zero. Carry is ignored.",
+        "01B19A": "Side one is attempted even if the first allocation failed.",
+        "01B19F": "Store the low byte of the field box offset.",
+        "01B1A3": "High byte completes $BA72. Bank $06 data starts 00 00 7F 5F."
+      }
+    },
+    {
+      "at": "01B1A6",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Field substate dispatcher.",
+      "notes": {
+        "01B1A8": "Two offsets select waiting or active behavior."
+      }
+    },
+    {
+      "at": "01B1AF",
+      "count": 8,
+      "m": 8,
+      "x": 8,
+      "role": "Check the player action. Both phases share this deferred stop.",
+      "notes": {
+        "01B1B4": "Require player action $72.",
+        "01B1B6": "Also entered on active phase cancellation.",
+        "01B1BA": "Routine $0A runs on the next dispatch.",
+        "01B1BC": "Reset substate before returning."
+      }
+    },
+    {
+      "at": "01B1BF",
+      "count": 6,
+      "m": 8,
+      "x": 8,
+      "role": "Latch the first marker.",
+      "notes": {
+        "01B1C2": "Test bit $20, allowing other bits.",
+        "01B1C6": "Two increments advance to offset 02.",
+        "01B1CA": "Do not center or shake on the transition tick."
+      }
+    },
+    {
+      "at": "01B1CB",
+      "count": 25,
+      "m": 8,
+      "x": 8,
+      "role": "Center the active field before rechecking player state.",
+      "notes": {
+        "01B1D1": "Camera X plus 128.",
+        "01B1DA": "Camera Y plus 112.",
+        "01B1E3": "Set +0E to one even on the final active pass.",
+        "01B1EA": "Mismatch branches to the same inhibit and deferred cleanup path.",
+        "01B1EC": "Allow contact only after this check.",
+        "01B1F0": "Request on counter values 0, 8, ... 248.",
+        "01B1FA": "A=6, X=3, Y=1.",
+        "01B1FE": "Increment once per accepted update, including shake ticks."
+      }
+    },
+    {
+      "at": "04D5A2",
+      "count": 10,
+      "m": 8,
+      "x": 8,
+      "role": "Record the shake parameters.",
+      "notes": {
+        "04D5A5": "A to $1E8A.",
+        "04D5A8": "X to $1E93.",
+        "04D5AB": "Y to $1E8F and $1E91.",
+        "04D5B6": "Set bit 1 of $1E88.",
+        "04D5B9": "Restore incoming status."
+      }
+    },
+    {
+      "at": "04D5BA",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Return to the counter increment.",
+      "notes": {
+        "04D5BA": "Field caller uses M8, X8."
+      }
+    },
+    {
+      "at": "01B201",
+      "count": 17,
+      "m": 8,
+      "x": 8,
+      "role": "Build one arc record, preserving the caller status.",
+      "notes": {
+        "01B206": "Save the side byte at absolute $0001.",
+        "01B209": "Scan $40-byte weapon slots with 16-bit X.",
+        "01B20D": "Z clear means the pool is full. Skip all counter and child stores.",
+        "01B20F": "Increment the shared count for this successful allocation.",
+        "01B214": "Activate the record at X.",
+        "01B219": "Child selector $0F is local to the same pool.",
+        "01B21E": "Seed +11 with $11.",
+        "01B224": "Pass side in +0B. No owner address is written here.",
+        "01B227": "Start at primary offset zero.",
+        "01B22A": "Restore byte indexes."
+      }
+    },
+    {
+      "at": "01B22B",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Report success.",
+      "notes": {
+        "01B22B": "Clear carry before RTS."
+      }
+    },
+    {
+      "at": "01B22D",
+      "count": 1,
+      "m": 8,
+      "x": 16,
+      "role": "Restore status on allocation failure.",
+      "notes": {
+        "01B22D": "The allocator returns with a word index."
+      }
+    },
+    {
+      "at": "01B22E",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Report failure.",
+      "notes": {
+        "01B22E": "Set carry. The parent does not retry this side."
+      }
+    },
+    {
+      "at": "02D8C4",
+      "count": 13,
+      "m": 8,
+      "x": 16,
+      "role": "Find a free weapon record.",
+      "notes": {
+        "02D8C6": "First candidate at $10D8.",
+        "02D8C9": "Both +00 and +01 must read zero as a word.",
+        "02D8CC": "Branch to the shared success epilogue.",
+        "02D8D0": "Stride $40.",
+        "02D8D4": "Exclusive limit $1318 gives nine candidates.",
+        "02D8DB": "Return one with Z clear."
+      }
+    },
+    {
+      "at": "02D8C1",
+      "count": 2,
+      "m": 16,
+      "x": 16,
+      "role": "Return with a free slot in X.",
+      "notes": {
+        "02D8C1": "SEP #$22 forces M8 and Z set, preserving X16."
+      }
+    },
+    {
+      "at": "80F83F",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Invoke the ground controller.",
+      "notes": {
+        "80F83F": "The field created this selector via $01:B219."
+      }
+    },
+    {
+      "at": "80F843",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Return to the pool pass.",
+      "notes": {
+        "80F843": "Ordinary M8 path shown. Initialization returns M16, which does not affect RTS."
+      }
+    },
+    {
+      "at": "01B230",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Dispatch the ground arc by primary offset.",
+      "notes": {
+        "01B232": "Use +01 directly as the word displacement."
+      }
+    },
+    {
+      "at": "01B241",
+      "count": 32,
+      "m": 8,
+      "x": 8,
+      "role": "Initialize arc records and derive the leftward speed.",
+      "notes": {
+        "01B243": "Advance to routine 02.",
+        "01B251": "Clear the presentation selector.",
+        "01B253": "Inhibit until the release marker.",
+        "01B255": "Count each initialized arc separately.",
+        "01B25F": "Keep player bits $30 and set bits $06.",
+        "01B267": "Initialize animation $0A in group $0B.",
+        "01B272": "Ground box offset $BA76, four bytes beyond the parent box.",
+        "01B277": "Store a separate word at +31. Its consumer is outside this trace.",
+        "01B27B": "Only the side byte participates.",
+        "01B27E": "Nonzero takes the positive branch.",
+        "01B280": "Negate $0400 for side zero.",
+        "01B287": "Join the shared velocity stores."
+      }
+    },
+    {
+      "at": "01B289",
+      "count": 8,
+      "m": 16,
+      "x": 8,
+      "role": "Initialize current and saved horizontal velocity and a downward vertical step.",
+      "notes": {
+        "01B289": "Nonzero side loads positive $0400.",
+        "01B28C": "Both paths store the signed word.",
+        "01B28E": "Preserve original direction for one of the return paths.",
+        "01B297": "Initial $FC00 is subtracted from Y by $02:D812.",
+        "01B299": "RTL with M16. The next dispatch starts M8."
+      }
+    },
+    {
+      "at": "01B29A",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Dispatch ground phases.",
+      "notes": {
+        "01B29C": "Read one of three words. $B2A5 is outside these six table bytes."
+      }
+    },
+    {
+      "at": "01B2B1",
+      "count": 16,
+      "m": 8,
+      "x": 8,
+      "role": "Track player coordinates before checking the action.",
+      "notes": {
+        "01B2B8": "Synchronize previous X to the new integer X.",
+        "01B2BE": "Player Y plus sixteen.",
+        "01B2CA": "Continue only while $09DA equals $72.",
+        "01B2CE": "The shared exit delays release by selecting routine $0A.",
+        "01B2D0": "Reset phase."
+      }
+    },
+    {
+      "at": "01B2D3",
+      "count": 9,
+      "m": 8,
+      "x": 8,
+      "role": "Release on player flag $40.",
+      "notes": {
+        "01B2D8": "Stay hidden while bit 6 is clear.",
+        "01B2DA": "Allow contact.",
+        "01B2DE": "Next update enters phase 02.",
+        "01B2E0": "Resolve at the release coordinates before motion.",
+        "01B2E4": "Refresh +0E on the release pass."
+      }
+    },
+    {
+      "at": "01B2E9",
+      "count": 13,
+      "m": 8,
+      "x": 8,
+      "role": "Move horizontally with contact bits in priority order.",
+      "notes": {
+        "01B2EB": "Stop if the previous submission cleared +0E.",
+        "01B2ED": "Add signed X velocity.",
+        "01B2F1": "Recompute contact.",
+        "01B2F9": "Bit 3 ends the arc before any turn.",
+        "01B2FD": "Either side bit takes precedence over support.",
+        "01B301": "With no side and no support, snap to the edge.",
+        "01B303": "Otherwise keep moving horizontally.",
+        "01B307": "Tail-submit the current frame."
+      }
+    },
+    {
+      "at": "01B30B",
+      "count": 7,
+      "m": 8,
+      "x": 8,
+      "role": "Turn at a side contact with support.",
+      "notes": {
+        "01B312": "Bit 2 clear selects the opposite vertical sign.",
+        "01B317": "Positive vertical speed moves up.",
+        "01B319": "Join the horizontal reversal."
+      }
+    },
+    {
+      "at": "01B31B",
+      "count": 15,
+      "m": 16,
+      "x": 8,
+      "role": "Choose downward motion without support and reverse X for either wall case.",
+      "notes": {
+        "01B322": "Store -$0400.",
+        "01B32A": "Negate current X speed without changing +37.",
+        "01B331": "Bit 1 selects the positive X correction.",
+        "01B336": "Move one pixel right.",
+        "01B338": "Enter vertical phase."
+      }
+    },
+    {
+      "at": "01B33A",
+      "count": 4,
+      "m": 16,
+      "x": 8,
+      "role": "Other side correction.",
+      "notes": {
+        "01B33D": "Move one pixel left."
+      }
+    },
+    {
+      "at": "01B341",
+      "count": 14,
+      "m": 8,
+      "x": 8,
+      "role": "Turn at an unsupported horizontal edge.",
+      "notes": {
+        "01B346": "Isolate the two-pixel X probe radius.",
+        "01B34E": "BIT memory copies the sign of +1A into N. Nonnegative goes to $B360.",
+        "01B35E": "Leftward X becomes ((X+16) & $FFF0) - radius - 1."
+      }
+    },
+    {
+      "at": "01B360",
+      "count": 11,
+      "m": 16,
+      "x": 8,
+      "role": "Finish the X snap and select vertical phase.",
+      "notes": {
+        "01B369": "Rightward X becomes (X & $FFF0) + radius + 1.",
+        "01B36A": "Both edge paths store X here.",
+        "01B36C": "Side cases rejoin after the store.",
+        "01B370": "Use phase offset 04.",
+        "01B372": "Advance animation before the tail submission."
+      }
+    },
+    {
+      "at": "01B37A",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Vertical visibility gate.",
+      "notes": {
+        "01B37E": "Unsubmitted arcs queue teardown."
+      }
+    },
+    {
+      "at": "01B381",
+      "count": 6,
+      "m": 8,
+      "x": 8,
+      "role": "Move vertically and resolve contact.",
+      "notes": {
+        "01B381": "Subtract signed +1C from the vertical coordinate.",
+        "01B38D": "Bit 3 clear allows further checks.",
+        "01B38F": "Otherwise stop."
+      }
+    },
+    {
+      "at": "01B392",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Test support.",
+      "notes": {
+        "01B396": "Directly select horizontal phase. Skip both velocity stores at $B3F4 and $B3FC."
+      }
+    },
+    {
+      "at": "01B398",
+      "count": 21,
+      "m": 8,
+      "x": 8,
+      "role": "Sample the wall at two heights before deciding whether to exit.",
+      "notes": {
+        "01B3A0": "Signed probe X is -2 times the high byte of X speed.",
+        "01B3A5": "Start at Y + 2.",
+        "01B3AD": "Unsigned material >= $33 keeps vertical motion and skips sample two.",
+        "01B3B4": "Negate probe Y for the second sample.",
+        "01B3BC": "Same inclusive threshold.",
+        "01B3C0": "If both miss, only nonnegative vertical speed can reach the snap.",
+        "01B3C2": "Negative speed ends the arc."
+      }
+    },
+    {
+      "at": "01B3C5",
+      "count": 13,
+      "m": 8,
+      "x": 8,
+      "role": "Align Y after a clear ascending probe.",
+      "notes": {
+        "01B3CD": "Save the two-pixel height.",
+        "01B3D2": "Repeated sign test. The preceding BPL excludes the negative case on this path.",
+        "01B3E1": "Use ((Y+16) & $FFF0) - height."
+      }
+    },
+    {
+      "at": "01B3E3",
+      "count": 6,
+      "m": 16,
+      "x": 8,
+      "role": "Alternate sign arm, with no demonstrated predecessor satisfying the test.",
+      "notes": {
+        "01B3ED": "Compute ((Y-16) & $FFF0) + height."
+      }
+    },
+    {
+      "at": "01B3F0",
+      "count": 12,
+      "m": 16,
+      "x": 8,
+      "role": "Recover horizontal motion after an ascending snap, or rejoin at the direct support branch.",
+      "notes": {
+        "01B3F4": "Restore original X velocity.",
+        "01B3FC": "Negate Y velocity.",
+        "01B400": "Direct bit-2 branch enters here with both velocities unchanged.",
+        "01B402": "Next phase is horizontal.",
+        "01B404": "Also reached directly from either material hit, leaving the phase vertical.",
+        "01B408": "Tail submission."
+      }
+    },
+    {
+      "at": "01B40C",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "Ground primary offsets 04, 06 and 08 defer release.",
+      "notes": {
+        "01B40E": "Select primary $0A.",
+        "01B410": "Clear the phase byte."
+      }
+    },
+    {
+      "at": "01B413",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Field-only shutdown.",
+      "notes": {
+        "01B415": "Send $4A then fall through."
+      }
+    },
+    {
+      "at": "01B419",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Shared teardown for parent and arcs.",
+      "notes": {
+        "01B419": "Decrement one count per slot.",
+        "01B41C": "Balance that slot's initialization.",
+        "01B41F": "Tail-clear the current record."
+      }
+    },
+    {
+      "at": "02D933",
+      "count": 7,
+      "m": 8,
+      "x": 8,
+      "role": "Shared record release.",
+      "notes": {
+        "02D935": "Clear +00 and +01 as a word.",
+        "02D937": "This also zeros +02 for reuse.",
+        "02D939": "Reset +0E and +0F.",
+        "02D93B": "Clear +2C and +2D. This is a partial record reset."
+      }
+    },
+    {
+      "at": "80DB9F",
+      "count": 7,
+      "m": 8,
+      "x": 8,
+      "role": "Weapon pass in the bank-$80 mirror.",
+      "notes": {
+        "80DBA4": "Set D to the current slot.",
+        "80DBA5": "Reset M and X before each call.",
+        "80DBA9": "Skip inactive records.",
+        "80DBAB": "The ordinary pass saves both previous coordinates."
+      }
+    },
+    {
+      "at": "80DBAE",
+      "count": 9,
+      "m": 8,
+      "x": 8,
+      "role": "Ordinary loop tail. Entry shown for the common byte return.",
+      "notes": {
+        "80DBAE": "Ground initialization instead returns M16 and reads $1F25-$1F26 here. REP later normalizes both paths.",
+        "80DBB1": "A nonzero result uses the other loop tail.",
+        "80DBB6": "Visit ascending slots, so later slots created here can still initialize on this pass.",
+        "80DBBC": "Stop before $1318."
+      }
+    },
+    {
+      "at": "80DBC1",
+      "count": 9,
+      "m": 8,
+      "x": 8,
+      "role": "Alternate weapon pass.",
+      "notes": {
+        "80DBC7": "Force byte accumulator and indexes.",
+        "80DBCB": "Skip empty slots.",
+        "80DBCD": "Positive active records bypass the controller.",
+        "80DBCF": "A negative slot runs the ID dispatch without snapshotting positions.",
+        "80DBD2": "Skip the submission-only path."
+      }
+    },
+    {
+      "at": "80DBD4",
+      "count": 12,
+      "m": 8,
+      "x": 8,
+      "role": "Conditional resubmission and alternate tail.",
+      "notes": {
+        "80DBD6": "Only a negative +0E is resubmitted.",
+        "80DBDF": "Return to the ordinary tail if the mode clears.",
+        "80DBE7": "Same exclusive slot bound."
+      }
+    },
+    {
+      "at": "02D636",
+      "count": 18,
+      "m": 8,
+      "x": 8,
+      "role": "Test a submitted arc against camera bounds.",
+      "notes": {
+        "02D642": "Unsigned (X - cameraX + 32) must be below 320.",
+        "02D654": "Unsigned (Y - cameraY + 32) must be below 288.",
+        "02D658": "A miss clears +0E. The next motion pass can then stop the arc."
+      }
+    },
+    {
+      "at": "02D65B",
+      "count": 8,
+      "m": 16,
+      "x": 8,
+      "role": "Mark an in-range arc for the presentation pass.",
+      "notes": {
+        "02D65F": "Store $81. The next ordinary pass clears bit 7 only.",
+        "02D665": "Use nonnegative +12 directly.",
+        "02D667": "Negative selector falls back to $0A.",
+        "02D669": "Dispatch by byte offset. The arc seeded +12 with zero."
+      }
+    },
+    {
+      "at": "02D7F3",
+      "count": 12,
+      "m": 8,
+      "x": 8,
+      "role": "Shared X integration, nonnegative velocity branch.",
+      "notes": {
+        "02D7F8": "Add 8.8 speed at the fractional byte.",
+        "02D800": "Sign-extend velocity using +1B.",
+        "02D804": "Propagate carry into the top coordinate byte.",
+        "02D808": "Restore incoming flags."
+      }
+    },
+    {
+      "at": "02D809",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Return from positive X motion.",
+      "notes": {
+        "02D809": "Byte caller."
+      }
+    },
+    {
+      "at": "02D80A",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "Shared X integration, negative branch.",
+      "notes": {
+        "02D80C": "Add $FF plus the incoming carry.",
+        "02D810": "Restore caller status."
+      }
+    },
+    {
+      "at": "02D811",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Return from negative X motion.",
+      "notes": {
+        "02D811": "Byte caller."
+      }
+    },
+    {
+      "at": "02D812",
+      "count": 13,
+      "m": 8,
+      "x": 8,
+      "role": "Shared Y integration, nonnegative velocity branch.",
+      "notes": {
+        "02D818": "Y uses subtraction, opposite to X.",
+        "02D820": "Negative +1D selects signed extension.",
+        "02D824": "Subtract the remaining borrow.",
+        "02D828": "Restore caller status."
+      }
+    },
+    {
+      "at": "02D829",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Return from nonnegative vertical motion.",
+      "notes": {
+        "02D829": "Byte caller."
+      }
+    },
+    {
+      "at": "02D82A",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "Shared Y integration, negative velocity branch.",
+      "notes": {
+        "02D82C": "Subtract $FF with borrow.",
+        "02D830": "Restore caller status."
+      }
+    },
+    {
+      "at": "02D831",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Return from negative vertical motion.",
+      "notes": {
+        "02D831": "Byte caller."
+      }
+    },
+    {
+      "at": "008036",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "Establish the bank used for absolute data references.",
+      "notes": {
+        "008036": "Startup forces byte registers.",
+        "00803B": "Load DB with $06, used here as the data-bank assumption."
+      }
+    },
+    {
+      "at": "04A44A",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Reserve the player weapon record.",
+      "notes": {
+        "04A44A": "Entry with byte registers. Allocator normalizes to M8, X16 on return."
+      }
+    },
+    {
+      "at": "04A44E",
+      "count": 30,
+      "m": 8,
+      "x": 16,
+      "role": "Player launch path after allocation.",
+      "notes": {
+        "04A44E": "Failure exits before the selector routine.",
+        "04A450": "Derive the weapon ID in the candidate slot.",
+        "04A453": "Zero result aborts activation.",
+        "04A456": "Store the one-based ID.",
+        "04A459": "Run weapon setup.",
+        "04A472": "Another guard before activation.",
+        "04A474": "Player +35 coincides with $0A0D for D=$09D8.",
+        "04A476": "Activate the chosen slot.",
+        "04A48A": "Special weapons keep the zero parameter.",
+        "04A48F": "Store the parent parameter in +0B."
+      }
+    },
+    {
+      "at": "04A4C5",
+      "count": 3,
+      "m": 8,
+      "x": 16,
+      "role": "Finish or abort the launch.",
+      "notes": {
+        "04A4C5": "Restore byte indexes after the allocator.",
+        "04A4C7": "Clear the charge input."
+      }
+    },
+    {
+      "at": "04A4CA",
+      "count": 21,
+      "m": 8,
+      "x": 16,
+      "role": "Select a player shot with a dedicated Triad gate.",
+      "notes": {
+        "04A4D4": "Zero weapon selection uses the default path.",
+        "04A4E0": "Selection $06 goes to the +3C guard.",
+        "04A4EE": "Alternate route to selection.",
+        "04A4F0": "Return zero on rejection."
+      }
+    },
+    {
+      "at": "04A4F3",
+      "count": 49,
+      "m": 8,
+      "x": 16,
+      "role": "Choose a candidate, then override from the special-weapon directory.",
+      "notes": {
+        "04A4F5": "Reject a nonzero +3C for the guarded path.",
+        "04A4F7": "Preserve the reserved slot in Y.",
+        "04A507": "First compute a default selector.",
+        "04A523": "No special weapon skips the override.",
+        "04A52B": "Bit 3 bypasses the debit helper.",
+        "04A52F": "Normal debit path supplies the row offset.",
+        "04A532": "Carry set aborts.",
+        "04A538": "Selection $12 itself bypasses the table. That player value differs from the actor ID.",
+        "04A53C": "Use half the player selection as a byte index.",
+        "04A53E": "Add the row displacement.",
+        "04A542": "For player +33=$06 and row $0B, $06:B399 contains $12. Row zero gives $09.",
+        "04A545": "Negative entries reject.",
+        "04A547": "Write the local actor ID.",
+        "04A552": "Restore the slot to X."
+      }
+    },
+    {
+      "at": "04A55A",
+      "count": 46,
+      "m": 8,
+      "x": 16,
+      "role": "Compute the row on the ordinary spending path.",
+      "notes": {
+        "04A563": "Save the charge input.",
+        "04A569": "A zero weapon index skips both charges.",
+        "04A57A": "Only the exact masked result 5 halves this first cost.",
+        "04A585": "Zero masked energy rejects.",
+        "04A58B": "BPL tests bit 15 of the subtraction. Clamp a negative result to zero.",
+        "04A596": "Default row starts at offset zero.",
+        "04A5A2": "Only charge value 4 selects the additional cost.",
+        "04A5B0": "Bit 0 halves this component.",
+        "04A5BF": "Clamp on N set again.",
+        "04A5CD": "Select the second eleven-byte row.",
+        "04A5D0": "Restore the selector caller's M8, X16."
+      }
+    },
+    {
+      "at": "04A5D1",
+      "count": 3,
+      "m": 8,
+      "x": 16,
+      "role": "Resume the selector.",
+      "notes": {
+        "04A5D2": "Clear carry to continue."
+      }
+    },
+    {
+      "at": "04A5D4",
+      "count": 1,
+      "m": 16,
+      "x": 8,
+      "role": "Restore the status on the zero-energy path.",
+      "notes": {
+        "04A5D4": "Pop the flags saved before widening A."
+      }
+    },
+    {
+      "at": "04A5D5",
+      "count": 3,
+      "m": 8,
+      "x": 16,
+      "role": "Signal zero energy.",
+      "notes": {
+        "04A5D6": "Set Z and carry to reject the request."
+      }
+    }
+  ],
+  "fields": [
+    {
+      "base": "Weapon slot D, $40 bytes",
+      "offset": "+$00",
+      "size": 1,
+      "meaning": "Active byte. Zero skips normal dispatch. Alternate mode updates negative records only.",
+      "refs": [
+        "80DBA7",
+        "80DBC9",
+        "01B214",
+        "02D935"
+      ]
+    },
+    {
+      "base": "Weapon slot D, $40 bytes",
+      "offset": "+$01",
+      "size": 1,
+      "meaning": "Primary byte displacement. Parent 02/04/06/08 share one handler. Arc 04/06/08 instead queue release. Both clean up at 0A.",
+      "refs": [
+        "01B167",
+        "01B17A",
+        "01B1BA",
+        "01B227",
+        "01B230",
+        "01B40E"
+      ]
+    },
+    {
+      "base": "Weapon slot D, $40 bytes",
+      "offset": "+$02",
+      "size": 1,
+      "meaning": "Secondary displacement. Field 00 wait and 02 active. Arc 00 attachment, 02 horizontal and 04 vertical. Release clears this as part of a word.",
+      "refs": [
+        "01B1A6",
+        "01B1C8",
+        "01B29A",
+        "01B2DE",
+        "01B370",
+        "01B402",
+        "02D937"
+      ]
+    },
+    {
+      "base": "Weapon slot D, $40 bytes",
+      "offset": "+$04",
+      "size": 3,
+      "meaning": "8 fractional bits followed by integer X at +05. The integrator propagates carry into +06.",
+      "refs": [
+        "01B181",
+        "01B1D4",
+        "01B2B6",
+        "02D7FA",
+        "02D806"
+      ]
+    },
+    {
+      "base": "Weapon slot D, $40 bytes",
+      "offset": "+$07",
+      "size": 3,
+      "meaning": "8 fractional bits followed by integer Y at +08. Subtract signed speed including borrow into +09.",
+      "refs": [
+        "01B183",
+        "01B1DD",
+        "01B2C1",
+        "02D81A",
+        "02D826"
+      ]
+    },
+    {
+      "base": "Weapon slot D, $40 bytes",
+      "offset": "+$0A",
+      "size": 1,
+      "meaning": "Selector in the $80:F7A8 directory. Parent $12, arc $0F. Neither is a placement family ID.",
+      "refs": [
+        "04A547",
+        "80DBFF",
+        "01B219"
+      ]
+    },
+    {
+      "base": "Weapon slot D, $40 bytes",
+      "offset": "+$0B",
+      "size": 1,
+      "meaning": "Arc side copied from scratch $0001. Zero negates the speed, nonzero retains it.",
+      "refs": [
+        "01B206",
+        "01B224",
+        "01B279"
+      ]
+    },
+    {
+      "base": "Weapon slot D, $40 bytes",
+      "offset": "+$0E",
+      "size": 1,
+      "meaning": "Field writes 1. Arc submission returns $81 in range or zero out of range. The ordinary dispatcher first clears bit 7.",
+      "refs": [
+        "80DBFD",
+        "01B1E3",
+        "01B2E9",
+        "01B37A",
+        "02D658",
+        "02D65F"
+      ]
+    },
+    {
+      "base": "Weapon slot D, $40 bytes",
+      "offset": "+$11",
+      "size": 1,
+      "meaning": "Arc seed $11 is replaced during initialization by (player +11 & $30) | 6.",
+      "refs": [
+        "01B21E",
+        "01B258",
+        "01B25F"
+      ]
+    },
+    {
+      "base": "Weapon slot D, $40 bytes",
+      "offset": "+$12",
+      "size": 1,
+      "meaning": "Submission table displacement. Arc initialization sets zero.",
+      "refs": [
+        "01B251",
+        "02D663"
+      ]
+    },
+    {
+      "base": "Weapon slot D, $40 bytes",
+      "offset": "+$16",
+      "size": 1,
+      "meaning": "Arc animation group $0B supplied to the setup helper with index $0A.",
+      "refs": [
+        "01B263",
+        "01B267"
+      ]
+    },
+    {
+      "base": "Weapon slot D, $40 bytes",
+      "offset": "+$1A",
+      "size": 2,
+      "meaning": "Signed 8.8 X speed, magnitude $0400. Side contact negates current velocity.",
+      "refs": [
+        "01B28C",
+        "01B32A",
+        "01B3F4",
+        "02D7F8"
+      ]
+    },
+    {
+      "base": "Weapon slot D, $40 bytes",
+      "offset": "+$1C",
+      "size": 2,
+      "meaning": "Signed 8.8 vertical speed with positive up. Initially $FC00. The direct support branch leaves this unchanged.",
+      "refs": [
+        "01B297",
+        "01B317",
+        "01B322",
+        "01B3FC",
+        "02D818"
+      ]
+    },
+    {
+      "base": "Weapon slot D, $40 bytes",
+      "offset": "+$20",
+      "size": 2,
+      "meaning": "Box offset. Parent assembles $BA72 from separate byte stores. Arc stores $BA76 as a word. DB $06 gives radii 127/95 and 13/15 respectively.",
+      "refs": [
+        "01B19F",
+        "01B1A3",
+        "01B272"
+      ]
+    },
+    {
+      "base": "Weapon slot D, $40 bytes",
+      "offset": "+$22",
+      "size": 2,
+      "meaning": "Previous integer X. Arc attachment explicitly overwrites the snapshot with the player's X.",
+      "refs": [
+        "80DBF3",
+        "01B2B8"
+      ]
+    },
+    {
+      "base": "Weapon slot D, $40 bytes",
+      "offset": "+$24",
+      "size": 2,
+      "meaning": "Previous integer Y in the ordinary update.",
+      "refs": [
+        "80DBF7"
+      ]
+    },
+    {
+      "base": "Weapon slot D, $40 bytes",
+      "offset": "+$29",
+      "size": 1,
+      "meaning": "Signed material probe X offset. With speed magnitude four pixels, the sample is eight pixels behind current X motion.",
+      "refs": [
+        "01B39A",
+        "01B3A0"
+      ]
+    },
+    {
+      "base": "Weapon slot D, $40 bytes",
+      "offset": "+$2A",
+      "size": 1,
+      "meaning": "Signed material probe Y offset, +2 then -2 if the first read was below $33.",
+      "refs": [
+        "01B3A5",
+        "01B3B4"
+      ]
+    },
+    {
+      "base": "Weapon slot D, $40 bytes",
+      "offset": "+$2B",
+      "size": 1,
+      "meaning": "Contact low byte. Bit 3 stops, bits 0-1 control side turns, bit 2 tests support. Word reads mask only these low bits.",
+      "refs": [
+        "01B2F5",
+        "01B30D",
+        "01B32C",
+        "01B389"
+      ]
+    },
+    {
+      "base": "Weapon slot D, $40 bytes",
+      "offset": "+$30",
+      "size": 1,
+      "meaning": "Contact inhibit byte. Incremented on initialization, cleared after the respective marker path and incremented on field cancellation.",
+      "refs": [
+        "01B17F",
+        "01B1B6",
+        "01B1EC",
+        "01B253",
+        "01B2DA"
+      ]
+    },
+    {
+      "base": "Weapon slot D, $40 bytes",
+      "offset": "+$31",
+      "size": 2,
+      "meaning": "Arc-specific word initialized to $E076. Consumer and interpretation are outside this controller.",
+      "refs": [
+        "01B277"
+      ]
+    },
+    {
+      "base": "Weapon slot D, $40 bytes",
+      "offset": "+$37",
+      "size": 2,
+      "meaning": "Saved initial X speed, restored by the unsupported ascending snap only.",
+      "refs": [
+        "01B28E",
+        "01B3F2"
+      ]
+    },
+    {
+      "base": "Weapon slot D, $40 bytes",
+      "offset": "+$39",
+      "size": 1,
+      "meaning": "Field clock tested before increment. Low three bits zero request shake on the first enabled pass and every eighth thereafter.",
+      "refs": [
+        "01B185",
+        "01B1EE",
+        "01B1FE"
+      ]
+    },
+    {
+      "base": "Player D=$09D8",
+      "offset": "+$02",
+      "size": 1,
+      "meaning": "Action at $09DA must equal $72 for the field and attached arcs. Moving arcs drop that dependency.",
+      "refs": [
+        "01B1AF",
+        "01B1E5",
+        "01B2C5"
+      ]
+    },
+    {
+      "base": "Player D=$09D8",
+      "offset": "+$0F",
+      "size": 1,
+      "meaning": "Marker bits at $09E7. The field tests $20 and the arc tests $40.",
+      "refs": [
+        "01B1BF",
+        "01B1C2",
+        "01B2D3",
+        "01B2D6"
+      ]
+    },
+    {
+      "base": "Player D=$09D8",
+      "offset": "+$33",
+      "size": 1,
+      "meaning": "Even weapon selection. Value 6 indexes byte 3 after LSR. Normal and charged rows select $09 and $12.",
+      "refs": [
+        "04A4D2",
+        "04A53A",
+        "04A53C",
+        "04A542"
+      ]
+    },
+    {
+      "base": "Player D=$09D8",
+      "offset": "+$35",
+      "size": 1,
+      "meaning": "Weapon record count at $0A0D. Player activation and successful arc allocations increment separately. Teardown decrements per record.",
+      "refs": [
+        "04A474",
+        "01B20F",
+        "01B419"
+      ]
+    },
+    {
+      "base": "Player D=$09D8",
+      "offset": "+$59",
+      "size": 1,
+      "meaning": "Charge input on the ordinary debit path. Four selects the second cost and additional eleven-byte row offset.",
+      "refs": [
+        "04A52D",
+        "04A52F",
+        "04A59F",
+        "04A5CD"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$0A55",
+      "size": 1,
+      "meaning": "Count incremented on each field or arc initialization and decremented on each release.",
+      "refs": [
+        "01B17C",
+        "01B255",
+        "01B41C"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$1E5D",
+      "size": 2,
+      "meaning": "Camera X used for field centering and arc range checks.",
+      "refs": [
+        "01B1CD",
+        "02D63B"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$1E60",
+      "size": 2,
+      "meaning": "Camera Y used for field centering and arc range checks.",
+      "refs": [
+        "01B1D6",
+        "02D64A"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$0004",
+      "size": 2,
+      "meaning": "Row displacement on the ordinary cost path. Zero for the default row, eleven for charge 4. Selector uses its low byte.",
+      "refs": [
+        "04A596",
+        "04A5CD",
+        "04A53E"
+      ]
+    }
+  ],
+  "pointers": [
+    {
+      "at": "80F7CC",
+      "target": "80F84E",
+      "width": 2,
+      "use": "80DC03",
+      "meaning": "ID $12 in the $F7A8 directory. The bridge is bank-local.",
+      "bank": "80"
+    },
+    {
+      "at": "80F84F",
+      "target": "01B167",
+      "width": 3,
+      "use": "80F84E",
+      "meaning": "Three-byte controller address embedded in the long call."
+    },
+    {
+      "at": "01B16C",
+      "target": "01B178",
+      "width": 2,
+      "use": "01B169",
+      "meaning": "Displacement $00. Initialize the field and attempt both arcs.",
+      "bank": "01"
+    },
+    {
+      "at": "01B16E",
+      "target": "01B1A6",
+      "width": 2,
+      "use": "01B169",
+      "meaning": "Displacement $02. Use field substate +02.",
+      "bank": "01"
+    },
+    {
+      "at": "01B170",
+      "target": "01B1A6",
+      "width": 2,
+      "use": "01B169",
+      "meaning": "Displacement $04. Use field substate +02.",
+      "bank": "01"
+    },
+    {
+      "at": "01B172",
+      "target": "01B1A6",
+      "width": 2,
+      "use": "01B169",
+      "meaning": "Displacement $06. Use field substate +02.",
+      "bank": "01"
+    },
+    {
+      "at": "01B174",
+      "target": "01B1A6",
+      "width": 2,
+      "use": "01B169",
+      "meaning": "Displacement $08. Use field substate +02.",
+      "bank": "01"
+    },
+    {
+      "at": "01B176",
+      "target": "01B413",
+      "width": 2,
+      "use": "01B169",
+      "meaning": "Displacement $0A. Send the closing request and release the slot.",
+      "bank": "01"
+    },
+    {
+      "at": "01B1AB",
+      "target": "01B1AF",
+      "width": 2,
+      "use": "01B1A8",
+      "meaning": "Displacement $00. Wait for player marker bit 5.",
+      "bank": "01"
+    },
+    {
+      "at": "01B1AD",
+      "target": "01B1CB",
+      "width": 2,
+      "use": "01B1A8",
+      "meaning": "Displacement $02. Center and test the active field.",
+      "bank": "01"
+    },
+    {
+      "at": "01B196",
+      "target": "01B201",
+      "width": 2,
+      "use": "01B195",
+      "meaning": "Create the first arc.",
+      "bank": "01"
+    },
+    {
+      "at": "01B19B",
+      "target": "01B201",
+      "width": 2,
+      "use": "01B19A",
+      "meaning": "Create the second arc.",
+      "bank": "01"
+    },
+    {
+      "at": "01B20A",
+      "target": "02D8C4",
+      "width": 3,
+      "use": "01B209",
+      "meaning": "Claim a weapon slot if available."
+    },
+    {
+      "at": "01B1FB",
+      "target": "04D5A2",
+      "width": 3,
+      "use": "01B1FA",
+      "meaning": "Record shake parameters."
+    },
+    {
+      "at": "80F7C6",
+      "target": "80F83F",
+      "width": 2,
+      "use": "80DC03",
+      "meaning": "Same $F7A8 table, byte displacement $1E from child ID $0F.",
+      "bank": "80"
+    },
+    {
+      "at": "80F840",
+      "target": "01B230",
+      "width": 3,
+      "use": "80F83F",
+      "meaning": "Arc controller selected by the second bank-$80 bridge."
+    },
+    {
+      "at": "01B235",
+      "target": "01B241",
+      "width": 2,
+      "use": "01B232",
+      "meaning": "Displacement $00. Initialize an arc.",
+      "bank": "01"
+    },
+    {
+      "at": "01B237",
+      "target": "01B29A",
+      "width": 2,
+      "use": "01B232",
+      "meaning": "Displacement $02. Dispatch its phase.",
+      "bank": "01"
+    },
+    {
+      "at": "01B239",
+      "target": "01B40C",
+      "width": 2,
+      "use": "01B232",
+      "meaning": "Displacement $04. Queue a stop.",
+      "bank": "01"
+    },
+    {
+      "at": "01B23B",
+      "target": "01B40C",
+      "width": 2,
+      "use": "01B232",
+      "meaning": "Displacement $06. Queue a stop.",
+      "bank": "01"
+    },
+    {
+      "at": "01B23D",
+      "target": "01B40C",
+      "width": 2,
+      "use": "01B232",
+      "meaning": "Displacement $08. Queue a stop.",
+      "bank": "01"
+    },
+    {
+      "at": "01B23F",
+      "target": "01B419",
+      "width": 2,
+      "use": "01B232",
+      "meaning": "Displacement $0A. Release without the field closing request.",
+      "bank": "01"
+    },
+    {
+      "at": "01B270",
+      "target": "06BA76",
+      "width": 2,
+      "use": "01B26F",
+      "meaning": "Bank $06 box offset passed through +20, radii 13 and 15.",
+      "bank": "06"
+    },
+    {
+      "at": "01B29F",
+      "target": "01B2B1",
+      "width": 2,
+      "use": "01B29C",
+      "meaning": "Displacement $00. Follow the player until release.",
+      "bank": "01"
+    },
+    {
+      "at": "01B2A1",
+      "target": "01B2E9",
+      "width": 2,
+      "use": "01B29C",
+      "meaning": "Displacement $02. Advance on X.",
+      "bank": "01"
+    },
+    {
+      "at": "01B2A3",
+      "target": "01B37A",
+      "width": 2,
+      "use": "01B29C",
+      "meaning": "Displacement $04. Advance on Y.",
+      "bank": "01"
+    },
+    {
+      "at": "01B37F",
+      "target": "01B2CC",
+      "width": 2,
+      "use": "01B37E",
+      "meaning": "Queue shutdown on zero visibility.",
+      "bank": "01"
+    },
+    {
+      "at": "01B390",
+      "target": "01B2CC",
+      "width": 2,
+      "use": "01B38F",
+      "meaning": "Queue shutdown on bit 3.",
+      "bank": "01"
+    },
+    {
+      "at": "01B3C3",
+      "target": "01B2CC",
+      "width": 2,
+      "use": "01B3C2",
+      "meaning": "Queue shutdown after descending misses.",
+      "bank": "01"
+    },
+    {
+      "at": "80DBAC",
+      "target": "80DBEF",
+      "width": 2,
+      "use": "80DBAB",
+      "meaning": "Ordinary update of a nonzero slot.",
+      "bank": "80"
+    },
+    {
+      "at": "80DBD0",
+      "target": "80DBF9",
+      "width": 2,
+      "use": "80DBCF",
+      "meaning": "Alternate controller path enters after the coordinate snapshot.",
+      "bank": "80"
+    },
+    {
+      "at": "02D66C",
+      "target": "02D68F",
+      "width": 2,
+      "use": "02D669",
+      "meaning": "Displacement $00. Presentation path for this selector.",
+      "bank": "02"
+    },
+    {
+      "at": "02D66E",
+      "target": "02D6A4",
+      "width": 2,
+      "use": "02D669",
+      "meaning": "Displacement $02. Presentation path for this selector.",
+      "bank": "02"
+    },
+    {
+      "at": "02D670",
+      "target": "02D6B9",
+      "width": 2,
+      "use": "02D669",
+      "meaning": "Displacement $04. Presentation path for this selector.",
+      "bank": "02"
+    },
+    {
+      "at": "02D672",
+      "target": "02D6CE",
+      "width": 2,
+      "use": "02D669",
+      "meaning": "Displacement $06. Presentation path for this selector.",
+      "bank": "02"
+    },
+    {
+      "at": "02D674",
+      "target": "02D6E3",
+      "width": 2,
+      "use": "02D669",
+      "meaning": "Displacement $08. Presentation path for this selector.",
+      "bank": "02"
+    },
+    {
+      "at": "02D676",
+      "target": "02D67A",
+      "width": 2,
+      "use": "02D669",
+      "meaning": "Displacement $0A. Presentation path for this selector.",
+      "bank": "02"
+    },
+    {
+      "at": "04A44B",
+      "target": "02D8C4",
+      "width": 3,
+      "use": "04A44A",
+      "meaning": "Reserve a parent before committing the launch."
+    },
+    {
+      "at": "04A451",
+      "target": "04A4CA",
+      "width": 2,
+      "use": "04A450",
+      "meaning": "Compute the actor selector.",
+      "bank": "04"
+    },
+    {
+      "at": "04A45A",
+      "target": "04B829",
+      "width": 2,
+      "use": "04A459",
+      "meaning": "Set up the selected weapon.",
+      "bank": "04"
+    },
+    {
+      "at": "04A530",
+      "target": "04A55A",
+      "width": 2,
+      "use": "04A52F",
+      "meaning": "Compute cost and row on the normal path.",
+      "bank": "04"
+    },
+    {
+      "at": "04A508",
+      "target": "06B336",
+      "width": 2,
+      "use": "04A507",
+      "meaning": "Default selector bytes.",
+      "bank": "06"
+    },
+    {
+      "at": "04A543",
+      "target": "06B38B",
+      "width": 2,
+      "use": "04A542",
+      "meaning": "Two rows of eleven local actor selectors.",
+      "bank": "06"
+    },
+    {
+      "at": "04A56C",
+      "target": "06B352",
+      "width": 2,
+      "use": "04A56B",
+      "meaning": "Base cost indexed by the even weapon value.",
+      "bank": "06"
+    },
+    {
+      "at": "04A5A5",
+      "target": "06B368",
+      "width": 2,
+      "use": "04A5A4",
+      "meaning": "Additional charge cost.",
+      "bank": "06"
+    },
+    {
+      "at": "01B281",
+      "target": "06BA80",
+      "width": 2,
+      "use": "01B280",
+      "meaning": "Unsigned magnitude to negate for side zero.",
+      "bank": "06"
+    },
+    {
+      "at": "01B28A",
+      "target": "06BA80",
+      "width": 2,
+      "use": "01B289",
+      "meaning": "Initial positive speed.",
+      "bank": "06"
+    },
+    {
+      "at": "01B344",
+      "target": "06BA7D",
+      "width": 2,
+      "use": "01B343",
+      "meaning": "Low byte holds the X probe radius.",
+      "bank": "06"
+    },
+    {
+      "at": "01B3A3",
+      "target": "06BA7E",
+      "width": 2,
+      "use": "01B3A2",
+      "meaning": "Y probe radius.",
+      "bank": "06"
+    },
+    {
+      "at": "01B18A",
+      "target": "01802B",
+      "width": 3,
+      "use": "01B189",
+      "meaning": "Long call using the bank encoded in the instruction."
+    },
+    {
+      "at": "01B190",
+      "target": "00872F",
+      "width": 3,
+      "use": "01B18F",
+      "meaning": "Long call using the bank encoded in the instruction."
+    },
+    {
+      "at": "01B268",
+      "target": "04B967",
+      "width": 3,
+      "use": "01B267",
+      "meaning": "Long call using the bank encoded in the instruction."
+    },
+    {
+      "at": "01B2E1",
+      "target": "04C0F7",
+      "width": 3,
+      "use": "01B2E0",
+      "meaning": "Long call using the bank encoded in the instruction."
+    },
+    {
+      "at": "01B2E5",
+      "target": "02D636",
+      "width": 3,
+      "use": "01B2E4",
+      "meaning": "Long call using the bank encoded in the instruction."
+    },
+    {
+      "at": "01B2EE",
+      "target": "02D7F3",
+      "width": 3,
+      "use": "01B2ED",
+      "meaning": "Long call using the bank encoded in the instruction."
+    },
+    {
+      "at": "01B2F2",
+      "target": "04C0F7",
+      "width": 3,
+      "use": "01B2F1",
+      "meaning": "Long call using the bank encoded in the instruction."
+    },
+    {
+      "at": "01B304",
+      "target": "04B94A",
+      "width": 3,
+      "use": "01B303",
+      "meaning": "Long call using the bank encoded in the instruction."
+    },
+    {
+      "at": "01B308",
+      "target": "02D636",
+      "width": 3,
+      "use": "01B307",
+      "meaning": "Long tail transfer using the encoded bank."
+    },
+    {
+      "at": "01B373",
+      "target": "04B94A",
+      "width": 3,
+      "use": "01B372",
+      "meaning": "Long call using the bank encoded in the instruction."
+    },
+    {
+      "at": "01B377",
+      "target": "02D636",
+      "width": 3,
+      "use": "01B376",
+      "meaning": "Long tail transfer using the encoded bank."
+    },
+    {
+      "at": "01B382",
+      "target": "02D812",
+      "width": 3,
+      "use": "01B381",
+      "meaning": "Long call using the bank encoded in the instruction."
+    },
+    {
+      "at": "01B386",
+      "target": "04C0F7",
+      "width": 3,
+      "use": "01B385",
+      "meaning": "Long call using the bank encoded in the instruction."
+    },
+    {
+      "at": "01B3A8",
+      "target": "04BE4F",
+      "width": 3,
+      "use": "01B3A7",
+      "meaning": "Long call using the bank encoded in the instruction."
+    },
+    {
+      "at": "01B3B7",
+      "target": "04BE4F",
+      "width": 3,
+      "use": "01B3B6",
+      "meaning": "Long call using the bank encoded in the instruction."
+    },
+    {
+      "at": "01B405",
+      "target": "04B94A",
+      "width": 3,
+      "use": "01B404",
+      "meaning": "Long call using the bank encoded in the instruction."
+    },
+    {
+      "at": "01B409",
+      "target": "02D636",
+      "width": 3,
+      "use": "01B408",
+      "meaning": "Long tail transfer using the encoded bank."
+    },
+    {
+      "at": "01B416",
+      "target": "01802B",
+      "width": 3,
+      "use": "01B415",
+      "meaning": "Long call using the bank encoded in the instruction."
+    },
+    {
+      "at": "01B420",
+      "target": "02D933",
+      "width": 3,
+      "use": "01B41F",
+      "meaning": "Long tail transfer using the encoded bank."
+    },
+    {
+      "at": "80DBD9",
+      "target": "02D636",
+      "width": 3,
+      "use": "80DBD8",
+      "meaning": "Long call using the bank encoded in the instruction."
+    },
+    {
+      "at": "04A46D",
+      "target": "01802B",
+      "width": 3,
+      "use": "04A46C",
+      "meaning": "Long call using the bank encoded in the instruction."
+    }
+  ],
+  "gaps": [
+    "Static review only. No live trace of partially occupied slots, interruption, corner collisions, or subsequent motion after support. The relevant check is a reversed X speed entering vertical contact with bit 2 set and bit 3 clear.",
+    "The arc dispatch at $01:B29F starts at $B2B1. The adjacent code at $B2A5 is absent from those three words. XSharp's extra Phase 0 update before attachment may affect ordering. Establish actual slot timing before changing it.",
+    "XSharp compares complete cast flags to $20 and $40. The ROM uses bit tests, but the reviewed pose sequence supplies those markers separately. No combined-marker case is established.",
+    "Bank $06 is the startup data bank. The effect of a word read at $80:DBAE following the M16 arc initialization return, the $AC bit-3 debit bypass, other users of the $E076 word, external collision response and final damage consumers are outside this trace. The parent box offset consists of two separate byte writes."
+  ]
+}

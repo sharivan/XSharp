@@ -1,0 +1,1236 @@
+{
+  "id": "x1-pool-f3cf-34",
+  "game": "X1",
+  "title": "Boomer Kuwanger dash effect $34, owner linkage and alternating offsets",
+  "summary": "Effect $34 has no direct type 1 placements. Its producer is Boomer Kuwanger, type 3 $05. Two package and ROM parent records have parameter zero and flags four. Stage $07 index 81 at $859A0E has (1920,40). Stage $09 index 93 at $859FAC has (4224,296). The dash attempts one small slot on the wind-up end marker, advancing to travel even on failure. A successful request supplies the boss pointer. One trail slot alternates between two distances. The first three callbacks skip the lifetime check. From count four the effect samples current X, applies 16 pixels behind the original facing on even counts or 32 on odd counts and copies the current owner +$17. Only then does it test the owner gate. Y and the sign are sampled at initialization. A grab, an accepted hit or travel termination can clear the gate, including a grab or hit in the allocation update. Ordinary scheduler order permits the first effect callback after the boss on that same update.",
+  "blocks": [
+    {
+      "at": "80F54F",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Cross the bank boundary using the full three-byte address.",
+      "notes": {
+        "80F54F": "Enter $87F3C0 with D on the effect record and short A and indexes."
+      }
+    },
+    {
+      "at": "80D35B",
+      "count": 19,
+      "m": 8,
+      "x": 8,
+      "role": "Scan 31 effect slots in ascending address order.",
+      "notes": {
+        "80D35D": "Begin at $1928.",
+        "80D360": "Make this direct page the active record.",
+        "80D361": "Normalize the callback to M8 X8.",
+        "80D365": "Skip activity zero.",
+        "80D369": "Clear the high bit of +$0E.",
+        "80D36B": "Read the local selector.",
+        "80D36D": "Double it for the word table.",
+        "80D36F": "Read the callback in program bank $80.",
+        "80D375": "Step by $20 bytes.",
+        "80D37B": "Stop at $1D08 exclusive.",
+        "80D372": "The first three callbacks return with X16. This stride code reads no index and the next iteration forces M8 X8."
+      }
+    },
+    {
+      "at": "80D380",
+      "count": 14,
+      "m": 8,
+      "x": 8,
+      "role": "Apply the alternate activity filter to the same slots.",
+      "notes": {
+        "80D382": "Begin at $1928.",
+        "80D385": "Set D.",
+        "80D386": "Use short registers.",
+        "80D38A": "Zero skips this record.",
+        "80D38C": "Positive activity bypasses the callback.",
+        "80D390": "Clear the high visibility bit for negative activity.",
+        "80D392": "Read the local selector.",
+        "80D394": "Double the ID.",
+        "80D396": "Use the same $80F3CF table.",
+        "80D399": "Jump to the stride calculation."
+      }
+    },
+    {
+      "at": "80D39B",
+      "count": 10,
+      "m": 8,
+      "x": 8,
+      "role": "Only refresh eligible positive slots in this alternate pass.",
+      "notes": {
+        "80D39D": "Skip a clear high bit at +$0E.",
+        "80D39F": "Refresh visibility without calling the effect controller.",
+        "80D3A6": "Add $20 to the current base.",
+        "80D3AC": "Loop while still below $1D08."
+      }
+    },
+    {
+      "at": "80D293",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "Select which scan runs in this scheduler path.",
+      "notes": {
+        "80D293": "Read the alternate-pass flag.",
+        "80D296": "Zero uses the ordinary scan.",
+        "80D298": "The alternate pass runs only negative slots.",
+        "80D29B": "Join after the scan."
+      }
+    },
+    {
+      "at": "80D29D",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Scan all active effects.",
+      "notes": {
+        "80D29D": "The observed allocation publishes positive activity one."
+      }
+    },
+    {
+      "at": "80D2A0",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Continue the scheduler.",
+      "notes": {
+        "80D2A0": "The following family has its own pass selector."
+      }
+    },
+    {
+      "at": "87F3C0",
+      "count": 29,
+      "m": 8,
+      "x": 8,
+      "role": "Initialize an effect relative to an owner slot.",
+      "notes": {
+        "87F3C0": "Set long indexes for the owner address while retaining byte A.",
+        "87F3C2": "Read the owner through +$0C before testing the latch.",
+        "87F3C6": "An initialized effect jumps straight to the counter.",
+        "87F3C8": "Mark initialization complete.",
+        "87F3CE": "Copy the attribute at $7F8269.",
+        "87F3D7": "Store the low byte of $7F8369 plus two.",
+        "87F3DB": "Set +$12 to two.",
+        "87F3DD": "Clear the counter before its first increment.",
+        "87F3E1": "Set group $75.",
+        "87F3E3": "Read owner flags once.",
+        "87F3E8": "OR the masked facing bit into the initial flags.",
+        "87F3EA": "Two byte shifts place owner bit six into carry. REP #$20 preserves carry.",
+        "87F3F1": "Clear carry keeps positive sixteen. Set carry selects negative sixteen.",
+        "87F3F6": "Store a signed displacement measured in integer pixels. The update adds it directly to the current owner X.",
+        "87F3FB": "Copy integer owner Y once. A later update does not refresh Y."
+      }
+    },
+    {
+      "at": "87F3FF",
+      "count": 5,
+      "m": 8,
+      "x": 16,
+      "role": "Increment the counter even on the first dispatch.",
+      "notes": {
+        "87F3FF": "Increment the byte modulo 256.",
+        "87F405": "Unsigned values at least four reach the linked update.",
+        "87F407": "Counts one, two and three after initialization return M8 X16 without checking the owner flag. A wrap to zero also takes this exit."
+      }
+    },
+    {
+      "at": "87F408",
+      "count": 14,
+      "m": 8,
+      "x": 16,
+      "role": "Refresh the horizontal offset and owner byte before the lifetime test.",
+      "notes": {
+        "87F408": "Shift count parity into carry. The following width change preserves it.",
+        "87F40D": "An even count uses the stored displacement once.",
+        "87F40F": "An odd count doubles the signed offset.",
+        "87F411": "Add the current owner X word through the pointer in X.",
+        "87F414": "Store the absolute result. The first two eligible calls use offsets of magnitude 16 and 32.",
+        "87F41B": "Copy owner +$17.",
+        "87F420": "Zero owner +$36 selects release after the coordinate and attribute writes.",
+        "87F422": "Tail-call visibility with M8 X16. The in-range path sets short indexes. Out of range retains X16."
+      }
+    },
+    {
+      "at": "87F426",
+      "count": 1,
+      "m": 8,
+      "x": 16,
+      "role": "Release after the owner flag clears.",
+      "notes": {
+        "87F426": "Tail-call the common release routine. It clears the words at +$00, +$02 and +$0E. X16 is preserved."
+      }
+    },
+    {
+      "at": "80D556",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "Resolve the owner in the separate type 3 directory.",
+      "notes": {
+        "80D556": "Load the local boss ID.",
+        "80D55A": "Twice $05 indexes word $80F8FD in program bank $80."
+      }
+    },
+    {
+      "at": "80F9E0",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Bridge the producer to bank $87.",
+      "notes": {
+        "80F9E0": "Enter with D on the boss record, M8 X8."
+      }
+    },
+    {
+      "at": "878A7E",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Locate the boss combat phase.",
+      "notes": {
+        "878A80": "The third program-bank word at offset four selects combat."
+      }
+    },
+    {
+      "at": "878CFC",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Dispatch the dash substate.",
+      "notes": {
+        "878CFE": "Index the dash table by the even substate at +$03."
+      }
+    },
+    {
+      "at": "878D6D",
+      "count": 6,
+      "m": 8,
+      "x": 8,
+      "role": "Advance the parent sequence before the one-shot effect request.",
+      "notes": {
+        "878D6D": "Advance the current sequence.",
+        "878D73": "With bit seven of +$0F clear, skip allocation and still reach the shared check.",
+        "878D77": "Select travel before checking for a free slot.",
+        "878D79": "Search the $1928 pool for a zero leading word. Both exits return M8 X16."
+      }
+    },
+    {
+      "at": "878D7D",
+      "count": 9,
+      "m": 8,
+      "x": 16,
+      "role": "Publish a small effect on success.",
+      "notes": {
+        "878D7D": "Failure skips all effect and link writes. The parent remains scheduled to move.",
+        "878D7F": "Increment the free activity byte to one for the regular scan.",
+        "878D84": "Set local effect selector $34.",
+        "878D87": "Increment parent +$36 only after finding a free slot.",
+        "878D8C": "Store TDC as a 16-bit pointer at effect +$0C. No coordinates are written here.",
+        "878D8F": "Restore short registers. A successful request arrives with M16 X16, failure with M8 X16."
+      }
+    },
+    {
+      "at": "878D91",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Test the shared parent transition even after a failed request.",
+      "notes": {
+        "878D91": "Tail-call the same check used during movement and recovery."
+      }
+    },
+    {
+      "at": "878D94",
+      "count": 16,
+      "m": 8,
+      "x": 8,
+      "role": "Advance the moving owner and clear the gate at the end of travel.",
+      "notes": {
+        "878D94": "Count each movement update.",
+        "878D96": "Add VX to the parent horizontal position before contact resolution.",
+        "878D9A": "Resolve terrain.",
+        "878DA2": "Either low horizontal contact bit ends movement before decrement.",
+        "878DA4": "Otherwise decrement remaining travel.",
+        "878DA6": "Nonzero keeps moving unless the shared check interrupts.",
+        "878DAA": "Select recovery substate six.",
+        "878DAE": "Set recovery to 20.",
+        "878DB2": "Request base selector zero through the parent selector helper.",
+        "878DB5": "Clear owner +$36 without directly touching the effect slot.",
+        "878DB7": "Check for the alternate action on either path."
+      }
+    },
+    {
+      "at": "8790B1",
+      "count": 8,
+      "m": 8,
+      "x": 8,
+      "role": "Select the parent sequence with the horn state.",
+      "notes": {
+        "8790B3": "A zero +$35 keeps the base selector.",
+        "8790B6": "Add seven for the alternate group.",
+        "8790B9": "Read the selected byte via DBR $86.",
+        "8790BC": "Start the sequence."
+      }
+    },
+    {
+      "at": "879113",
+      "count": 10,
+      "m": 8,
+      "x": 8,
+      "role": "Allow the shared grab check to interrupt the dash.",
+      "notes": {
+        "879115": "Set low threshold byte $20 in absolute scratch.",
+        "879118": "Clear the high byte.",
+        "879122": "Select action six.",
+        "879124": "Reset the action substate.",
+        "879126": "Disable the linked effect even on the allocation update.",
+        "87911B": "Test whether the parent can switch to the grab action.",
+        "87911E": "A zero result keeps current action and linked effect gate."
+      }
+    },
+    {
+      "at": "878C1A",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "Route combat action zero into the dash controller.",
+      "notes": {
+        "878C1C": "Merge saved flags into the boss attribute before dispatch.",
+        "878C1E": "Read the current combat action.",
+        "878C20": "Use an even byte offset into the bank $87 action table."
+      }
+    },
+    {
+      "at": "878C23",
+      "count": 25,
+      "m": 8,
+      "x": 8,
+      "role": "Process a pending return and then test a hit after the dash callback.",
+      "notes": {
+        "878C25": "No pending return skips the sequence restart.",
+        "878C27": "Consume the return signal.",
+        "878C29": "Clear horn-away state.",
+        "878C32": "Restart with the lower seven flag bits.",
+        "878C37": "Restore the previous duration byte.",
+        "878C3D": "Keep row $0D without immunity. Otherwise choose $05.",
+        "878C41": "Set the response row.",
+        "878C48": "Equipped weapon two bypasses the visibility gate.",
+        "878C4C": "Hidden blocks the ordinary check.",
+        "878C4E": "Run the shared hit test.",
+        "878C52": "No hit skips the recoil path.",
+        "878C56": "Nonzero immunity also bypasses recoil."
+      }
+    },
+    {
+      "at": "878C58",
+      "count": 30,
+      "m": 8,
+      "x": 8,
+      "role": "An accepted hit can cancel the effect in the same actor update.",
+      "notes": {
+        "878C5A": "Load 60 for immunity.",
+        "878C5E": "Save the interrupted action.",
+        "878C62": "Enter recoil.",
+        "878C66": "Clear the previous facing bit.",
+        "878C6B": "Merge the incoming direction.",
+        "878C6F": "Start with 16 reaction updates.",
+        "878C71": "Clear the hidden byte.",
+        "878C73": "Clear the trail gate after the dash action has returned. A just-published slot still exists.",
+        "878C77": "A zero lift flag skips the release helper.",
+        "878C79": "A negative value skips it too.",
+        "878C7B": "Release a held player when applicable.",
+        "878C86": "Attack ID seven selects the extended reaction.",
+        "878C8A": "ID $10 follows the same path. Other IDs keep 16.",
+        "878C8E": "Set 24 for the extended reaction.",
+        "878C92": "Select reaction three or four.",
+        "878C97": "Send control $13 to the sound driver."
+      }
+    },
+    {
+      "at": "878C9B",
+      "count": 21,
+      "m": 8,
+      "x": 8,
+      "role": "Consume immunity and branch on remaining health.",
+      "notes": {
+        "878C9D": "Zero skips the timer update.",
+        "878CA0": "Store the decremented immunity count even on the hit update.",
+        "878CA4": "Only multiples of four clear the attribute mask.",
+        "878CA8": "Clear mask $0E.",
+        "878CAE": "Nonzero masked health continues to ordinary contact handling.",
+        "878CB2": "Select terminal phase six.",
+        "878CB4": "Clear action.",
+        "878CB6": "Clear substate.",
+        "878CBA": "Raise the shared lock flag.",
+        "878CBD": "Set the player flag.",
+        "878CC2": "Select terminal sequence.",
+        "878CC5": "Tail-call the visibility service."
+      }
+    },
+    {
+      "at": "878D09",
+      "count": 43,
+      "m": 8,
+      "x": 8,
+      "role": "Choose the direction and requested travel count before the dash.",
+      "notes": {
+        "878D09": "Face the player. Equality selects the rightward bit.",
+        "878D0F": "Select the sequence wait.",
+        "878D13": "Send control $53 to the sound driver.",
+        "878D17": "Reset the actual movement count.",
+        "878D1B": "Use base sequence one.",
+        "878D27": "Facing bit six set keeps positive VX.",
+        "878D2C": "Use plus or minus $0400 in 8.8 units. The trailing effect chooses the opposite sign.",
+        "878D34": "Nonnegative player X minus body X already gives the distance.",
+        "878D3E": "Save the low byte of floor(distance / 4) plus one with X8.",
+        "878D46": "Otherwise negate the second distance calculation.",
+        "878D51": "A distance at least 128 takes the far branch.",
+        "878D53": "Use a variable low nibble.",
+        "878D5B": "For a near target, values below six preserve the computed count.",
+        "878D5F": "Otherwise set eight."
+      }
+    },
+    {
+      "at": "878D62",
+      "count": 5,
+      "m": 8,
+      "x": 8,
+      "role": "Invert the override condition for a distant target.",
+      "notes": {
+        "878D62": "Get the low nibble again on this branch.",
+        "878D6A": "Below six selects eight. The other values retain the computed count."
+      }
+    },
+    {
+      "at": "878DBA",
+      "count": 14,
+      "m": 8,
+      "x": 8,
+      "role": "Age recovery before selecting a new combat action.",
+      "notes": {
+        "878DBA": "Face the player.",
+        "878DBE": "Advance the current sequence.",
+        "878DC2": "Decrement the recovery counter.",
+        "878DC4": "Nonzero remaining time skips the action choice.",
+        "878DC8": "A horn still away skips the new action write.",
+        "878DCA": "Use the low four random bits as a table index.",
+        "878DD5": "Nine or more completed movement updates use the second row.",
+        "878DD7": "Shorter travel uses $86C5A3.",
+        "878DDA": "Join the action write."
+      }
+    },
+    {
+      "at": "878DDC",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "End recovery and keep the grab override available.",
+      "notes": {
+        "878DDC": "Longer travel uses $86C5B3.",
+        "878DDF": "Store the selected action.",
+        "878DE1": "Reset the substate. With the horn away this restarts the current action.",
+        "878DE3": "Tail-call the same grab check."
+      }
+    },
+    {
+      "at": "879131",
+      "count": 20,
+      "m": 8,
+      "x": 8,
+      "role": "Block a grab when state or the left-side geometry disallows it.",
+      "notes": {
+        "879145": "Nonnegative player X minus boss X takes the right-side branch with word A.",
+        "879150": "Reject distance at or above the supplied threshold.",
+        "879156": "A right-facing boss cannot grab to the left.",
+        "879158": "Continue to the floor condition.",
+        "87913B": "Any nonzero bit from +$35, +$3C, $0C32 or $1F0C rejects."
+      }
+    },
+    {
+      "at": "87915A",
+      "count": 7,
+      "m": 16,
+      "x": 8,
+      "role": "Apply the complementary right-side test.",
+      "notes": {
+        "879165": "A left-facing boss cannot grab to the right.",
+        "87915A": "Compare distance against the 16-bit threshold.",
+        "87915F": "Reject equality or a larger value."
+      }
+    },
+    {
+      "at": "879167",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Require a grounded player.",
+      "notes": {
+        "879167": "Read player contact flags.",
+        "87916A": "Return mask $04 as the result."
+      }
+    },
+    {
+      "at": "87916D",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Reject the override.",
+      "notes": {
+        "87916D": "Return zero with byte registers."
+      }
+    },
+    {
+      "at": "80D267",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "Choose the earlier type 3 scan.",
+      "notes": {
+        "80D267": "Read the actor-pass selector.",
+        "80D26A": "Zero uses the ordinary type 3 scan.",
+        "80D26C": "Run the alternate actor scan.",
+        "80D26F": "Skip the ordinary call."
+      }
+    },
+    {
+      "at": "80D271",
+      "count": 12,
+      "m": 8,
+      "x": 8,
+      "role": "Complete the ordinary type 3 scan before choosing the effect pass.",
+      "notes": {
+        "80D271": "Process type 3 records, including the boss, before the later $1F17 check.",
+        "80D276": "Set the intervening pass marker.",
+        "80D27C": "Skip the first service when $1F19 is nonzero.",
+        "80D27E": "Run the conditional service.",
+        "80D282": "Clear the pass marker.",
+        "80D288": "Skip the grouped calls when disabled.",
+        "80D28A": "Begin the intervening group.",
+        "80D28D": "Continue the group.",
+        "80D290": "Finish before selecting the small-effect scan."
+      }
+    },
+    {
+      "at": "80D500",
+      "count": 14,
+      "m": 8,
+      "x": 8,
+      "role": "Scan active $40-byte type 3 records.",
+      "notes": {
+        "80D502": "Start at $0E68.",
+        "80D505": "Set direct page.",
+        "80D506": "Normalize to M8 X8.",
+        "80D50A": "Skip inactive slots.",
+        "80D50C": "Call the type 3 wrapper.",
+        "80D512": "Advance by $40 bytes.",
+        "80D518": "Stop before $1228."
+      }
+    },
+    {
+      "at": "80D546",
+      "count": 8,
+      "m": 8,
+      "x": 8,
+      "role": "Save owner coordinates and prepare the ID lookup.",
+      "notes": {
+        "80D54A": "Save integer X.",
+        "80D54E": "Save integer Y.",
+        "80D554": "Clear bit seven of the visibility byte."
+      }
+    },
+    {
+      "at": "878C00",
+      "count": 12,
+      "m": 8,
+      "x": 8,
+      "role": "Clear the child gate on entry into combat.",
+      "notes": {
+        "878C02": "Enter combat phase four.",
+        "878C04": "Select dash action zero.",
+        "878C06": "Select its first substate.",
+        "878C08": "Clear horn-away state.",
+        "878C0A": "Clear return marker.",
+        "878C0C": "Reset +$36 before any dash request.",
+        "878C11": "Zero skips the optional control call.",
+        "878C15": "Send control $1E."
+      }
+    },
+    {
+      "at": "878CC9",
+      "count": 18,
+      "m": 8,
+      "x": 8,
+      "role": "Continue the boss update after the gate and health decisions.",
+      "notes": {
+        "878CCB": "Hidden suppresses ordinary contact.",
+        "878CCF": "So does a nonzero flicker count.",
+        "878CD1": "Run body contact.",
+        "878CDA": "Nonzero player health bypasses the flag write.",
+        "878CDE": "Set +$30 on zero masked player health.",
+        "878CE0": "Run the separate lift check.",
+        "878CE5": "No flicker count takes the visibility path.",
+        "878CE8": "Store the decremented count.",
+        "878CEB": "Even counts take the visibility path."
+      }
+    },
+    {
+      "at": "878CEE",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Finish the boss visibility path.",
+      "notes": {
+        "878CEE": "Return through the common visibility service."
+      }
+    }
+  ],
+  "fields": [
+    {
+      "base": "Effect slot at $1928 plus $20 times index",
+      "offset": "+$00",
+      "size": 1,
+      "meaning": "Active when nonzero for the first scan. The alternate scan dispatches only negative activity bytes.",
+      "refs": [
+        "80D363",
+        "80D365",
+        "80D388",
+        "80D38A",
+        "80D38C"
+      ]
+    },
+    {
+      "base": "Effect slot at $1928 plus $20 times index",
+      "offset": "+$0A",
+      "size": 1,
+      "meaning": "Local selector doubled for both $80F3CF dispatch sites.",
+      "refs": [
+        "80D36B",
+        "80D36D",
+        "80D392",
+        "80D394"
+      ]
+    },
+    {
+      "base": "Effect $34 slot at $1928 plus $20 times index",
+      "offset": "+$01",
+      "size": 1,
+      "meaning": "Initialization latch. A zero byte reaches the setup that increments it to one.",
+      "refs": [
+        "87F3C4",
+        "87F3C6",
+        "87F3C8"
+      ]
+    },
+    {
+      "base": "Effect $34 slot at $1928 plus $20 times index",
+      "offset": "+$05",
+      "size": 2,
+      "meaning": "Integer X from the current owner plus a parity-dependent displacement. No X assignment in the first three updates.",
+      "refs": [
+        "87F411",
+        "87F414"
+      ]
+    },
+    {
+      "base": "Effect $34 slot at $1928 plus $20 times index",
+      "offset": "+$08",
+      "size": 2,
+      "meaning": "Integer Y copied from owner +$08 on initialization only.",
+      "refs": [
+        "87F3F8",
+        "87F3FB"
+      ]
+    },
+    {
+      "base": "Effect $34 slot at $1928 plus $20 times index",
+      "offset": "+$0B",
+      "size": 1,
+      "meaning": "Modulo-256 update counter. Values below four skip both the coordinate update and the owner lifetime test.",
+      "refs": [
+        "87F3DD",
+        "87F3FF",
+        "87F401",
+        "87F403",
+        "87F405",
+        "87F408"
+      ]
+    },
+    {
+      "base": "Effect $34 slot at $1928 plus $20 times index",
+      "offset": "+$0C",
+      "size": 2,
+      "meaning": "Pointer to the owner direct page, loaded before each latch test.",
+      "refs": [
+        "878D8C",
+        "87F3C2",
+        "87F3E3",
+        "87F3F8",
+        "87F411",
+        "87F418",
+        "87F41D"
+      ]
+    },
+    {
+      "base": "Effect $34 slot at $1928 plus $20 times index",
+      "offset": "+$11",
+      "size": 1,
+      "meaning": "Attribute byte initialized with $7F8369 plus two OR owner bit $40.",
+      "refs": [
+        "87F3D0",
+        "87F3D7",
+        "87F3E8"
+      ]
+    },
+    {
+      "base": "Effect $34 slot at $1928 plus $20 times index",
+      "offset": "+$12",
+      "size": 1,
+      "meaning": "Value two used by the in-range visibility dispatch.",
+      "refs": [
+        "87F3DB",
+        "87F422"
+      ]
+    },
+    {
+      "base": "Effect $34 slot at $1928 plus $20 times index",
+      "offset": "+$16",
+      "size": 1,
+      "meaning": "Group selector $75.",
+      "refs": [
+        "87F3E1"
+      ]
+    },
+    {
+      "base": "Effect $34 slot at $1928 plus $20 times index",
+      "offset": "+$17",
+      "size": 1,
+      "meaning": "Current owner attribute sampled on each eligible update.",
+      "refs": [
+        "87F418",
+        "87F41B"
+      ]
+    },
+    {
+      "base": "Effect $34 slot at $1928 plus $20 times index",
+      "offset": "+$18",
+      "size": 1,
+      "meaning": "Initial shared attribute from $7F8269.",
+      "refs": [
+        "87F3CA",
+        "87F3CE"
+      ]
+    },
+    {
+      "base": "Effect $34 slot at $1928 plus $20 times index",
+      "offset": "+$1A",
+      "size": 2,
+      "meaning": "Signed offset in integer pixels. Clear owner bit six yields +16, set yields -16. Odd counts double the offset for that update only.",
+      "refs": [
+        "87F3E6",
+        "87F3F1",
+        "87F3F6",
+        "87F40B",
+        "87F40F"
+      ]
+    },
+    {
+      "base": "Boomer Kuwanger type 3 $05 slot",
+      "offset": "+$03",
+      "size": 1,
+      "meaning": "Even dash substate. Four is selected before allocation and six when movement ends.",
+      "refs": [
+        "878CFC",
+        "878D77",
+        "878DAA",
+        "879124"
+      ]
+    },
+    {
+      "base": "Boomer Kuwanger type 3 $05 slot",
+      "offset": "+$05",
+      "size": 2,
+      "meaning": "Current integer X added afresh each eligible effect update.",
+      "refs": [
+        "878D96",
+        "87F411"
+      ]
+    },
+    {
+      "base": "Boomer Kuwanger type 3 $05 slot",
+      "offset": "+$08",
+      "size": 2,
+      "meaning": "Owner Y sampled at initial effect dispatch only.",
+      "refs": [
+        "87F3F8",
+        "87F3FB"
+      ]
+    },
+    {
+      "base": "Boomer Kuwanger type 3 $05 slot",
+      "offset": "+$11",
+      "size": 1,
+      "meaning": "Facing bit six used for the sign of the stored offset at initialization.",
+      "refs": [
+        "87F3E3",
+        "87F3E6",
+        "87F3E8",
+        "87F3F1"
+      ]
+    },
+    {
+      "base": "Boomer Kuwanger type 3 $05 slot",
+      "offset": "+$17",
+      "size": 1,
+      "meaning": "Owner byte copied after each eligible X write.",
+      "refs": [
+        "87F418",
+        "87F41B"
+      ]
+    },
+    {
+      "base": "Boomer Kuwanger type 3 $05 slot",
+      "offset": "+$2B",
+      "size": 1,
+      "meaning": "Mask three ends travel on horizontal contact before the distance-derived counter can decrement.",
+      "refs": [
+        "878D9A",
+        "878D9E",
+        "878DA0",
+        "878DA2"
+      ]
+    },
+    {
+      "base": "Boomer Kuwanger type 3 $05 slot",
+      "offset": "+$31",
+      "size": 1,
+      "meaning": "Movement count incremented once per travel update.",
+      "refs": [
+        "878D94",
+        "878D17",
+        "878DD1"
+      ]
+    },
+    {
+      "base": "Boomer Kuwanger type 3 $05 slot",
+      "offset": "+$34",
+      "size": 1,
+      "meaning": "Remaining dash travel, reused for recovery countdown 20.",
+      "refs": [
+        "878DA4",
+        "878DAE",
+        "878D3E",
+        "878D5F",
+        "878DC2"
+      ]
+    },
+    {
+      "base": "Boomer Kuwanger type 3 $05 slot",
+      "offset": "+$36",
+      "size": 1,
+      "meaning": "Nonzero gate for the linked effect. Success increments it. Travel termination and the grab override clear it.",
+      "refs": [
+        "878D87",
+        "878DB5",
+        "879126",
+        "87F41D",
+        "87F420",
+        "878C73",
+        "878C0C"
+      ]
+    },
+    {
+      "base": "Boomer Kuwanger type 3 $05 slot",
+      "offset": "+$02",
+      "size": 1,
+      "meaning": "Action offset. Zero selects dash, six grab and eight recoil. A grab or recoil can cancel the active trail.",
+      "refs": [
+        "878C1E",
+        "878C20",
+        "878C62",
+        "879122"
+      ]
+    },
+    {
+      "base": "Boomer Kuwanger type 3 $05 slot",
+      "offset": "+$1A",
+      "size": 2,
+      "meaning": "Signed 8.8 dash speed, +$0400 right or -$0400 left. Unlike this owner field the effect +$1A is a signed integer displacement.",
+      "refs": [
+        "878D27",
+        "878D2C",
+        "878D96"
+      ]
+    },
+    {
+      "base": "Boomer Kuwanger type 3 $05 slot",
+      "offset": "+$35",
+      "size": 1,
+      "meaning": "Horn-away state changes sequence selection and blocks the grab override.",
+      "refs": [
+        "878C29",
+        "878DC8",
+        "8790B1",
+        "879131"
+      ]
+    },
+    {
+      "base": "Boomer Kuwanger type 3 $05 slot",
+      "offset": "+$3D",
+      "size": 1,
+      "meaning": "Hit immunity checked after the current action. A new reaction clears the trail gate before decrementing immunity.",
+      "refs": [
+        "878C3B",
+        "878C54",
+        "878C5A",
+        "878C73",
+        "878CA0"
+      ]
+    },
+    {
+      "base": "Data bank $86",
+      "offset": "$C5A3",
+      "size": 16,
+      "meaning": "Action offsets for fewer than nine actual movement updates. The first eight entries select throw, next six warp and last two dash.",
+      "refs": [
+        "878DCE",
+        "878DD1",
+        "878DD5",
+        "878DD7"
+      ]
+    },
+    {
+      "base": "Data bank $86",
+      "offset": "$C5B3",
+      "size": 16,
+      "meaning": "Longer travel uses four throw entries, six warp and six dash.",
+      "refs": [
+        "878DCE",
+        "878DD1",
+        "878DD5",
+        "878DDC"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$1F17",
+      "size": 1,
+      "meaning": "Effect pass selector. A nonzero value bypasses positive activity one, so counting is by child dispatches rather than elapsed display frames.",
+      "refs": [
+        "80D293",
+        "80D296",
+        "80D298",
+        "80D29D",
+        "80D38C"
+      ]
+    },
+    {
+      "base": "Data bank $86",
+      "offset": "$C597",
+      "size": 12,
+      "meaning": "Selector table used by the sequence helper. Starting dash selector one reads $0D in the normal group. Recovery selector zero reads zero. A nonzero +$35 adds seven before lookup.",
+      "refs": [
+        "878D1B",
+        "878DB2",
+        "8790B1",
+        "8790B6",
+        "8790B9"
+      ]
+    }
+  ],
+  "pointers": [
+    {
+      "at": "80F550",
+      "width": 3,
+      "bank": "87",
+      "target": "87F3C0",
+      "use": "80F54F",
+      "meaning": "Long address for effect $34."
+    },
+    {
+      "at": "80F437",
+      "width": 2,
+      "bank": "80",
+      "target": "80F54F",
+      "use": "80D36F",
+      "meaning": "The first effect scan doubles ID $34 to reach this $80F3CF word."
+    },
+    {
+      "at": "80D299",
+      "width": 2,
+      "bank": "80",
+      "target": "80D380",
+      "use": "80D298",
+      "meaning": "Alternate pass."
+    },
+    {
+      "at": "80D29E",
+      "width": 2,
+      "bank": "80",
+      "target": "80D35B",
+      "use": "80D29D",
+      "meaning": "Normal pass."
+    },
+    {
+      "at": "87F423",
+      "width": 3,
+      "bank": "82",
+      "target": "8280B4",
+      "use": "87F422",
+      "meaning": "Visibility handoff for an enabled child."
+    },
+    {
+      "at": "87F427",
+      "width": 3,
+      "bank": "82",
+      "target": "828398",
+      "use": "87F426",
+      "meaning": "Slot release when the owner clears +$36."
+    },
+    {
+      "at": "80F8FD",
+      "width": 2,
+      "bank": "80",
+      "target": "80F9E0",
+      "use": "80D55A",
+      "meaning": "Type 3 $05 selects the Boomer Kuwanger veneer."
+    },
+    {
+      "at": "80F9E1",
+      "width": 3,
+      "bank": "87",
+      "target": "878A7E",
+      "use": "80F9E0",
+      "meaning": "Boss controller."
+    },
+    {
+      "at": "878A83",
+      "width": 2,
+      "bank": "87",
+      "target": "878A8B",
+      "use": "878A80",
+      "meaning": "Offset 0 selects initial admission."
+    },
+    {
+      "at": "878A85",
+      "width": 2,
+      "bank": "87",
+      "target": "878AD2",
+      "use": "878A80",
+      "meaning": "Offset 2 selects introduction."
+    },
+    {
+      "at": "878A87",
+      "width": 2,
+      "bank": "87",
+      "target": "878C1A",
+      "use": "878A80",
+      "meaning": "Offset 4 selects combat."
+    },
+    {
+      "at": "878A89",
+      "width": 2,
+      "bank": "87",
+      "target": "87907E",
+      "use": "878A80",
+      "meaning": "Offset 6 selects terminal handling."
+    },
+    {
+      "at": "878D01",
+      "width": 2,
+      "bank": "87",
+      "target": "878D09",
+      "use": "878CFE",
+      "meaning": "Offset 0 selects dash setup."
+    },
+    {
+      "at": "878D03",
+      "width": 2,
+      "bank": "87",
+      "target": "878D6D",
+      "use": "878CFE",
+      "meaning": "Offset 2 selects sequence wait and effect allocation."
+    },
+    {
+      "at": "878D05",
+      "width": 2,
+      "bank": "87",
+      "target": "878D94",
+      "use": "878CFE",
+      "meaning": "Offset 4 selects horizontal travel."
+    },
+    {
+      "at": "878D07",
+      "width": 2,
+      "bank": "87",
+      "target": "878DBA",
+      "use": "878CFE",
+      "meaning": "Offset 6 selects recovery."
+    },
+    {
+      "at": "878D6E",
+      "width": 3,
+      "bank": "84",
+      "target": "848EEA",
+      "use": "878D6D",
+      "meaning": "Parent sequence advance."
+    },
+    {
+      "at": "878D7A",
+      "width": 3,
+      "bank": "82",
+      "target": "8282D3",
+      "use": "878D79",
+      "meaning": "Small effect allocator."
+    },
+    {
+      "at": "878D92",
+      "width": 2,
+      "bank": "87",
+      "target": "879113",
+      "use": "878D91",
+      "meaning": "Check for grab after the marker decision."
+    },
+    {
+      "at": "878D97",
+      "width": 3,
+      "bank": "82",
+      "target": "82823E",
+      "use": "878D96",
+      "meaning": "Owner X-only integration."
+    },
+    {
+      "at": "878D9B",
+      "width": 3,
+      "bank": "84",
+      "target": "8491BE",
+      "use": "878D9A",
+      "meaning": "Terrain contact resolution."
+    },
+    {
+      "at": "878DB3",
+      "width": 2,
+      "bank": "87",
+      "target": "8790B1",
+      "use": "878DB2",
+      "meaning": "Select recovery sequence."
+    },
+    {
+      "at": "878DB8",
+      "width": 2,
+      "bank": "87",
+      "target": "879113",
+      "use": "878DB7",
+      "meaning": "Check for grab after movement."
+    },
+    {
+      "at": "87911C",
+      "width": 2,
+      "bank": "87",
+      "target": "879131",
+      "use": "87911B",
+      "meaning": "Shared eligibility test."
+    },
+    {
+      "at": "878CF2",
+      "width": 2,
+      "bank": "87",
+      "target": "878CFC",
+      "use": "878C20",
+      "meaning": "Offset 0 selects dash."
+    },
+    {
+      "at": "878CF4",
+      "width": 2,
+      "bank": "87",
+      "target": "878DE6",
+      "use": "878C20",
+      "meaning": "Offset 2 selects throw."
+    },
+    {
+      "at": "878CF6",
+      "width": 2,
+      "bank": "87",
+      "target": "878E5A",
+      "use": "878C20",
+      "meaning": "Offset 4 selects warp."
+    },
+    {
+      "at": "878CF8",
+      "width": 2,
+      "bank": "87",
+      "target": "878F46",
+      "use": "878C20",
+      "meaning": "Offset 6 selects grab."
+    },
+    {
+      "at": "878CFA",
+      "width": 2,
+      "bank": "87",
+      "target": "878FF4",
+      "use": "878C20",
+      "meaning": "Offset 8 selects recoil."
+    },
+    {
+      "at": "878D0A",
+      "width": 3,
+      "bank": "84",
+      "target": "84AC9B",
+      "use": "878D09",
+      "meaning": "Resolve facing from the player X comparison."
+    },
+    {
+      "at": "878D1C",
+      "width": 2,
+      "bank": "87",
+      "target": "8790B1",
+      "use": "878D1B",
+      "meaning": "Select the starting sequence."
+    },
+    {
+      "at": "878DE4",
+      "width": 2,
+      "bank": "87",
+      "target": "879113",
+      "use": "878DE3",
+      "meaning": "Grab test during recovery."
+    },
+    {
+      "at": "80D272",
+      "width": 2,
+      "bank": "80",
+      "target": "80D500",
+      "use": "80D271",
+      "meaning": "Ordinary type 3 pass precedes the effect pass."
+    },
+    {
+      "at": "80D50D",
+      "width": 2,
+      "bank": "80",
+      "target": "80D546",
+      "use": "80D50C",
+      "meaning": "Type 3 record wrapper."
+    }
+  ],
+  "sources": [
+    "EnemyExtractor/RomImage.cs",
+    "docs/levels/x1-event-review.md",
+    "EnemyExtractor/Data/catalog.json",
+    "docs/parity/native-code/x1/x1-boomer-kuwanger.md",
+    "docs/bosses/review/X1-BoomerKuwanger.md",
+    "docs/bosses/encounters/X1-BoomerKuwanger.md",
+    "XSharp.LevelSandbox/Assets/Levels/X1/07.xlevel",
+    "XSharp.LevelSandbox/Assets/Levels/X1/09.xlevel",
+    "XSharp.Bosses.X1/KuwangerShot.cs",
+    "XSharp.Bosses.X1/Controllers/BoomerKuwangerControl.cs",
+    "XSharp.Bosses.X1/Controllers/KuwangerChildren.cs",
+    "XSharp.Tests/X1KuwangerChildrenTests.cs",
+    "XSharp.Tests/X1BoomerKuwangerControlTests.cs"
+  ],
+  "gaps": [
+    "Static review of X1 USA 1.0, header $00, SHA-1 449A00631208FBCC8D58209E66D0D488674B7FB1. No emulator or timing trace. Reset $80801B through $80801E selects DBR $86, mirrored at $06 for ROM data. The indexed jump words use the program bank independently.",
+    "KuwangerShot uses the $1928 pool with 31 slots and a separate entity-capacity check. It initializes the trail in the current update and uses a stored direction, initial Y and live X. KuwangerChildren uses the dash phase as its active input and a host integer age. The native gate is a byte and the age wraps at 256. No observed encounter established whether wrap can occur. The host can kill a child independently if its owner or the player is absent. The native callback tests the owner gate only after its initial delay.",
+    "The two XSharp tests are source references only. No runtime test established visibility, pool pressure, surviving stale links or full replay parity. The separate direct-page assignment of $34 at $83BF21 temporarily changes a type 3 selector for a count query at $84A1D0, then restores $18. The immediate-store scan found no second confirmed producer of this effect. Computed selectors remain possible."
+  ]
+}

@@ -1,0 +1,1566 @@
+{
+  "id": "x3-actor-65",
+  "game": "X3",
+  "title": "Stage 0C weapon-triggered pickup dispenser",
+  "summary": "X3 USA SHA-1 B226F7EC59283B05C1E276E2F433893F45027CAC. The sole type 3 placement of $65 is stage $0C event 19, subtype 0, match and flags zero at (800,1240), confirmed in 12.xlevel events/native.json. Initialization replaces integer X and Y with (880,1151). On a nonzero weapon result the controller spends one of two counters before requesting an energy, health or life item. An exhausted item pool does not refund the decrement. Either counter reaching zero requests patch one and starts a 40-update teardown. The ordinary dispatcher uses byte A and indexes, consistent with the local byte immediates. Absolute tables assume data bank $06, except the map service which installs $05. Indexed code words use the program bank. The $39:A2A8..A558 span including tables has SHA-256 033424a973d8624747c3cdc52993d0e6c351e56fe8baa985a2e397e26f28e68f.",
+  "sources": [
+    "EnemyExtractor/RomImage.cs",
+    "XSharp.LevelSandbox/Assets/Levels/X3/12.xlevel",
+    "docs/enemies/native/x3-weapon-scan.md",
+    "docs/parity/native-code/x3/x3-life-cycle.md",
+    "XSharp/Engine/Entities/SnesObjectPoolController.cs",
+    "XSharp.Tests/X3PlacedHealthTests.cs"
+  ],
+  "blocks": [
+    {
+      "at": "80DD10",
+      "count": 12,
+      "role": "Dispatch an enemy slot using the bank $80 LoROM mirror.",
+      "m": 8,
+      "x": 8,
+      "notes": {
+        "80DD14": "Save integer X.",
+        "80DD18": "Save integer Y.",
+        "80DD1A": "Narrow A.",
+        "80DD1E": "Clear bit seven of +$0E.",
+        "80DD22": "Double ID $65.",
+        "80DD24": "Offset $CA from $FA2F selects $80:FAF9."
+      }
+    },
+    {
+      "at": "80FD00",
+      "count": 2,
+      "role": "Call the local controller.",
+      "m": 8,
+      "x": 8,
+      "notes": {
+        "80FD00": "Invoke bank $39 on the current direct page.",
+        "80FD04": "Return to the scanner."
+      }
+    },
+    {
+      "at": "39A2A8",
+      "count": 3,
+      "role": "Dispatch by mode offset.",
+      "m": 8,
+      "x": 8,
+      "notes": {
+        "39A2A8": "Read the even mode byte.",
+        "39A2AA": "Select one of six consecutive words from $A2AE.",
+        "39A2AD": "Return long to the bridge."
+      }
+    },
+    {
+      "at": "39A2BA",
+      "count": 16,
+      "role": "Initialize and test a shared completion byte.",
+      "m": 8,
+      "x": 8,
+      "notes": {
+        "39A2BA": "$02:E15C indexes $06:E28E with 5 * ($65 - 1). The row at $06:E482 supplies contact 1, HP 64 and receiver two.",
+        "39A2C0": "Set +$12 to six.",
+        "39A2C6": "Add attribute bits $30.",
+        "39A2C8": "Save the mask.",
+        "39A2CC": "Enter active mode.",
+        "39A2CE": "Start substate zero.",
+        "39A2D5": "Only $FF reaches the clear-bit path.",
+        "39A2D9": "Clear bit zero of $1F5F.",
+        "39A2DC": "Continue setup on either result."
+      }
+    },
+    {
+      "at": "39A2DE",
+      "count": 2,
+      "role": "Set the bit for all other values.",
+      "m": 8,
+      "x": 8,
+      "notes": {
+        "39A2E0": "Set bit zero of $1F5F without changing other bits."
+      }
+    },
+    {
+      "at": "39A2E3",
+      "count": 21,
+      "role": "Seed response timing, resources and coordinates.",
+      "m": 8,
+      "x": 8,
+      "notes": {
+        "39A2E5": "Reinstate receiver two.",
+        "39A2E9": "One allows an immediate normal scan after decrement.",
+        "39A2ED": "Start +$37 at two.",
+        "39A2F1": "Start +$36 at eight.",
+        "39A2F3": "Clear recurring effect flag.",
+        "39A2FA": "Set integer X to $0370.",
+        "39A2FF": "Set integer Y to $047F.",
+        "39A304": "Use descriptor $06:EDFE centered with radii 16 and 32.",
+        "39A30A": "Initialize script zero.",
+        "39A30E": "Refresh visibility."
+      }
+    },
+    {
+      "at": "39A313",
+      "count": 6,
+      "role": "Conditional shared response.",
+      "m": 8,
+      "x": 8,
+      "notes": {
+        "39A315": "Negative +$33 enters the service immediately.",
+        "39A317": "Otherwise decrement +$30.",
+        "39A319": "A nonzero count continues into active mode in the same call.",
+        "39A31B": "Call the shared handler."
+      }
+    },
+    {
+      "at": "39A320",
+      "count": 3,
+      "role": "Resume active mode.",
+      "m": 8,
+      "x": 8,
+      "notes": {
+        "39A322": "Restore mode two.",
+        "39A324": "Branch straight to the active handler."
+      }
+    },
+    {
+      "at": "39A327",
+      "count": 2,
+      "role": "Mode ten.",
+      "m": 8,
+      "x": 8,
+      "notes": {
+        "39A327": "Delegate to the shared hit routine."
+      }
+    },
+    {
+      "at": "39A32C",
+      "count": 22,
+      "role": "Order recurring effects, gating, state work and exhaustion.",
+      "m": 8,
+      "x": 8,
+      "notes": {
+        "39A32E": "Reapply the stored flags.",
+        "39A330": "Refresh visibility.",
+        "39A336": "Skip the recurring effect until armed.",
+        "39A338": "Run before substate dispatch, even during teardown.",
+        "39A33D": "Nonzero substate bypasses response timing.",
+        "39A33F": "Test the delay.",
+        "39A342": "Pending returns without spending counters.",
+        "39A346": "Index the two bank $39 words.",
+        "39A34B": "Skip exhaustion during teardown.",
+        "39A34D": "Check after the hit handler.",
+        "39A350": "Both counters nonzero ends this update.",
+        "39A352": "Change the stage map.",
+        "39A357": "Enter substate two.",
+        "39A35B": "Arm 40 calls before retirement."
+      }
+    },
+    {
+      "at": "39A362",
+      "count": 2,
+      "role": "Release on a later mode-four call.",
+      "m": 8,
+      "x": 8,
+      "notes": {
+        "39A362": "Clear the slot through the ordinary record service."
+      }
+    },
+    {
+      "at": "39A367",
+      "count": 16,
+      "role": "Classify a nonzero weapon result.",
+      "m": 8,
+      "x": 8,
+      "notes": {
+        "39A369": "Reset the eligible timer to one.",
+        "39A36B": "Poll weapons with receiver two. The scan records the matched column at $1F2F.",
+        "39A36F": "Zero leaves both counters untouched.",
+        "39A373": "Arm periodic effects.",
+        "39A377": "Load 120 for the response interval.",
+        "39A37B": "Clear mask $0E.",
+        "39A37D": "Try the first group.",
+        "39A380": "Skip the rest if recognized.",
+        "39A382": "Check the life group.",
+        "39A385": "A match stops classification.",
+        "39A387": "Handle all other accepted results."
+      }
+    },
+    {
+      "at": "39A38B",
+      "count": 13,
+      "role": "Run independent four- and eight-tick effect tests.",
+      "m": 8,
+      "x": 8,
+      "notes": {
+        "39A390": "Skip the first request unless $09CB is divisible by four.",
+        "39A392": "Submit one offset request.",
+        "39A39A": "The second test is independent.",
+        "39A39C": "Multiples of eight request two effects on the same call.",
+        "39A39F": "Decrement once after both tests.",
+        "39A3A1": "Wait until zero.",
+        "39A3A5": "Switch to mode four."
+      }
+    },
+    {
+      "at": "39A3A8",
+      "count": 10,
+      "role": "Recognize columns $00, $01, $06 and $0A.",
+      "m": 8,
+      "x": 8,
+      "notes": {
+        "39A3AB": "Column zero matches.",
+        "39A3AF": "Accept one.",
+        "39A3B3": "Also six.",
+        "39A3B7": "Also ten.",
+        "39A3B9": "Return zero otherwise."
+      }
+    },
+    {
+      "at": "39A3BC",
+      "count": 3,
+      "role": "Handle the first group.",
+      "m": 8,
+      "x": 8,
+      "notes": {
+        "39A3BC": "Choose using the RNG low nibble.",
+        "39A3BF": "Return one even if allocation failed."
+      }
+    },
+    {
+      "at": "39A3C2",
+      "count": 9,
+      "role": "Recognize columns $02, $04 and $05.",
+      "m": 8,
+      "x": 8,
+      "notes": {
+        "39A3C7": "Accept two.",
+        "39A3CB": "Accept four.",
+        "39A3CF": "Accept five.",
+        "39A3D1": "Return zero otherwise."
+      }
+    },
+    {
+      "at": "39A3D4",
+      "count": 4,
+      "role": "Force exhaustion before requesting a life.",
+      "m": 8,
+      "x": 8,
+      "notes": {
+        "39A3D4": "Zero +$37 immediately.",
+        "39A3D6": "Attempt ID four.",
+        "39A3D9": "Ignore allocation status and return one."
+      }
+    },
+    {
+      "at": "39A3DC",
+      "count": 8,
+      "role": "Spend +$37 for remaining columns.",
+      "m": 8,
+      "x": 8,
+      "notes": {
+        "39A3DC": "Decrement before the draw.",
+        "39A3DE": "Call the shared RNG.",
+        "39A3E6": "Nibble 12 through 15 selects energy.",
+        "39A3EA": "Nibble zero through eleven requests health subtype zero.",
+        "39A3ED": "Join the handled return."
+      }
+    },
+    {
+      "at": "39A3EF",
+      "count": 4,
+      "role": "Upper fallback range.",
+      "m": 8,
+      "x": 8,
+      "notes": {
+        "39A3EF": "Subtype zero.",
+        "39A3F1": "Request weapon energy.",
+        "39A3F4": "Return handled."
+      }
+    },
+    {
+      "at": "39A3F7",
+      "count": 4,
+      "role": "Decrement before testing eligibility.",
+      "m": 8,
+      "x": 8,
+      "notes": {
+        "39A3F7": "Decrement the delay.",
+        "39A3F9": "Scan with a restricted receiver while nonzero.",
+        "39A3FB": "Permit the normal scan on the 120th eligible call after a hit."
+      }
+    },
+    {
+      "at": "39A3FE",
+      "count": 14,
+      "role": "Preserve weapon interaction during suppression.",
+      "m": 8,
+      "x": 8,
+      "notes": {
+        "39A400": "Stack the current receiver.",
+        "39A403": "Select receiver one.",
+        "39A405": "Run a scan and discard its result.",
+        "39A40A": "Restore the receiver.",
+        "39A410": "Odd counts keep the restored attributes.",
+        "39A414": "Even counts clear mask $0E.",
+        "39A416": "Return one to suppress normal processing."
+      }
+    },
+    {
+      "at": "39A419",
+      "count": 12,
+      "role": "Classify the RNG nibble.",
+      "m": 8,
+      "x": 8,
+      "notes": {
+        "39A419": "Draw once.",
+        "39A421": "Values zero through two go to $A43B.",
+        "39A425": "Three through seven go to $A443.",
+        "39A429": "Eight through eleven go to $A433.",
+        "39A42B": "Twelve through fifteen decrement +$37.",
+        "39A42F": "Request health subtype zero."
+      }
+    },
+    {
+      "at": "39A433",
+      "count": 4,
+      "role": "Eight through eleven.",
+      "m": 8,
+      "x": 8,
+      "notes": {
+        "39A433": "Decrement +$37.",
+        "39A437": "Request energy subtype zero."
+      }
+    },
+    {
+      "at": "39A43B",
+      "count": 4,
+      "role": "Zero through two.",
+      "m": 8,
+      "x": 8,
+      "notes": {
+        "39A43B": "Decrement +$36.",
+        "39A43F": "Request energy subtype one."
+      }
+    },
+    {
+      "at": "39A443",
+      "count": 4,
+      "role": "Three through seven.",
+      "m": 8,
+      "x": 8,
+      "notes": {
+        "39A443": "Decrement +$36.",
+        "39A447": "Request health subtype two."
+      }
+    },
+    {
+      "at": "39A44B",
+      "count": 11,
+      "role": "Allocate a weapon-energy stage object.",
+      "m": 8,
+      "x": 8,
+      "notes": {
+        "39A44D": "Request a word slot address in X.",
+        "39A451": "On failure skip all writes.",
+        "39A453": "Activate the slot.",
+        "39A458": "Set ID one.",
+        "39A45C": "Store the subtype.",
+        "39A45F": "Set up common launch.",
+        "39A462": "Restore byte indexes."
+      }
+    },
+    {
+      "at": "39A465",
+      "count": 11,
+      "role": "Allocate a health object.",
+      "m": 8,
+      "x": 8,
+      "notes": {
+        "39A467": "Search the same pool.",
+        "39A46B": "No refund if unavailable.",
+        "39A46D": "Activate.",
+        "39A472": "Set ID two.",
+        "39A476": "Set subtype.",
+        "39A479": "Set up launch.",
+        "39A47C": "Restore byte indexes."
+      }
+    },
+    {
+      "at": "39A47F",
+      "count": 9,
+      "role": "Allocate a reserve life.",
+      "m": 8,
+      "x": 8,
+      "notes": {
+        "39A481": "Search the stage object pool.",
+        "39A485": "Failure skips all writes.",
+        "39A487": "Activate.",
+        "39A48C": "Set ID four. No explicit +$0B initialization here.",
+        "39A48F": "Set up launch.",
+        "39A492": "Restore byte indexes."
+      }
+    },
+    {
+      "at": "39A495",
+      "count": 14,
+      "role": "Position the new object.",
+      "m": 8,
+      "x": 16,
+      "notes": {
+        "39A495": "Widen both register groups.",
+        "39A499": "Copy integer X only.",
+        "39A49F": "Subtract 32 from integer Y.",
+        "39A4A2": "Set Y. At the initial position the item starts at (880,1119).",
+        "39A4A5": "Save its slot index.",
+        "39A4A6": "Call the direction helper with parent DP.",
+        "39A4AA": "Restore the index.",
+        "39A4AB": "Compare the full returned word against 16.",
+        "39A4AE": "Nonnegative subtraction selects $FF80.",
+        "39A4B0": "Otherwise select $0080.",
+        "39A4B3": "Join the store."
+      }
+    },
+    {
+      "at": "39A4B5",
+      "count": 8,
+      "role": "Seed velocity and acceleration.",
+      "m": 16,
+      "x": 16,
+      "notes": {
+        "39A4B5": "Select -128 on this branch.",
+        "39A4B8": "Store the signed horizontal word.",
+        "39A4BE": "Write $FF00 to vertical speed.",
+        "39A4C1": "Narrow A.",
+        "39A4C5": "Seed only the low acceleration byte with $40."
+      }
+    },
+    {
+      "at": "39A4C9",
+      "count": 6,
+      "role": "Check for depletion.",
+      "m": 8,
+      "x": 8,
+      "notes": {
+        "39A4CB": "Zero +$36 triggers teardown.",
+        "39A4CF": "Zero +$37 does too.",
+        "39A4D1": "Otherwise return zero."
+      }
+    },
+    {
+      "at": "39A4D4",
+      "count": 2,
+      "role": "Report exhaustion.",
+      "m": 8,
+      "x": 8,
+      "notes": {
+        "39A4D4": "Return one to trigger the patch."
+      }
+    },
+    {
+      "at": "39A4D7",
+      "count": 9,
+      "role": "Request one random offset.",
+      "m": 8,
+      "x": 8,
+      "notes": {
+        "39A4D7": "Consume a draw.",
+        "39A4DB": "Mask to eight choices.",
+        "39A4DD": "Double for a word stride.",
+        "39A4E1": "Read signed X then signed Y from $06:EE08 + 2*i.",
+        "39A4E4": "The callee extends each byte separately and adds actor coordinates.",
+        "39A4E8": "Restore byte A."
+      }
+    },
+    {
+      "at": "39A4EB",
+      "count": 4,
+      "role": "Gate the separate recurring effect.",
+      "m": 8,
+      "x": 8,
+      "notes": {
+        "39A4EB": "Use $09CC instead of $09CB.",
+        "39A4F0": "Only low three bits zero continue.",
+        "39A4F2": "The effect allocator returns M8/X16."
+      }
+    },
+    {
+      "at": "39A4F6",
+      "count": 29,
+      "role": "Choose two signed offsets only after allocation.",
+      "m": 8,
+      "x": 16,
+      "notes": {
+        "39A4F6": "No slot skips both draws.",
+        "39A4F8": "Activate the effect.",
+        "39A4FD": "Set ID nine.",
+        "39A502": "Set subtype $80.",
+        "39A509": "Copy facing bit six.",
+        "39A50E": "Draw with wide A.",
+        "39A515": "Shift bit zero into carry and keep magnitude zero through fifteen.",
+        "39A516": "Even keeps the positive magnitude.",
+        "39A51B": "Finish negation.",
+        "39A51F": "Store offset X.",
+        "39A522": "Draw independently for Y.",
+        "39A529": "Magnitude ranges from zero through seven.",
+        "39A52A": "Even keeps the positive sign.",
+        "39A533": "Store offset Y.",
+        "39A536": "Restore byte widths."
+      }
+    },
+    {
+      "at": "39A538",
+      "count": 1,
+      "role": "Return from recurring-effect processing.",
+      "m": 8,
+      "x": 8,
+      "notes": {
+        "39A538": "Also reached on a failed clock test."
+      }
+    },
+    {
+      "at": "39A539",
+      "count": 14,
+      "role": "Choose the stage map patch.",
+      "m": 8,
+      "x": 8,
+      "notes": {
+        "39A53E": "Subtract eight from X.",
+        "39A541": "Store anchor X 872.",
+        "39A547": "Subtract sixteen from Y.",
+        "39A54A": "Store anchor Y 1135.",
+        "39A550": "Narrow A.",
+        "39A554": "Submit patch one."
+      }
+    },
+    {
+      "at": "02C411",
+      "count": 24,
+      "role": "Resolve patch one through the bank $05 directory.",
+      "m": 8,
+      "x": 8,
+      "notes": {
+        "02C411": "Preserve M8/X8.",
+        "02C418": "Double the patch selector.",
+        "02C41F": "Install bank $05.",
+        "02C423": "Install DP zero.",
+        "02C424": "Widen both register groups and clear carry.",
+        "02C429": "Mask the stage to a byte.",
+        "02C42C": "Double for a word offset.",
+        "02C42F": "Add $00AA from $05:E751 to doubled selector two.",
+        "02C433": "At $05:E739 + $AC the word is $F079.",
+        "02C436": "Save the bank-local pointer."
+      }
+    },
+    {
+      "at": "02C473",
+      "count": 13,
+      "role": "Read four-cell vertical runs.",
+      "m": 16,
+      "x": 16,
+      "notes": {
+        "02C473": "At Y one and eight the control is $89.",
+        "02C475": "Mask to seven bits.",
+        "02C478": "Zero terminates at relative byte fifteen.",
+        "02C47A": "Halve the low seven bits and place orientation in carry.",
+        "02C47B": "Both runs take the vertical path.",
+        "02C483": "Set the scratch coordinate offset to two for Y.",
+        "02C488": "Save a count of four.",
+        "02C48F": "Retain control flags."
+      }
+    },
+    {
+      "at": "02C492",
+      "count": 17,
+      "role": "Calculate run positions and word sources.",
+      "m": 16,
+      "x": 16,
+      "notes": {
+        "02C493": "Load X displacement.",
+        "02C496": "Add anchor X.",
+        "02C498": "Start columns at 872 and 888 respectively.",
+        "02C49C": "Read vertical displacement.",
+        "02C4A1": "Both start at Y 1135.",
+        "02C4A5": "Read relative source $002E or $0036.",
+        "02C4A8": "Add $F079.",
+        "02C4AA": "Save source $F0A7 or $F0AF."
+      }
+    },
+    {
+      "at": "02C4C2",
+      "count": 14,
+      "role": "Update the stage map.",
+      "m": 16,
+      "x": 16,
+      "notes": {
+        "02C4C2": "Read the current map word.",
+        "02C4C4": "Write to the calculated WRAM position.",
+        "02C4C8": "Request the shared update.",
+        "02C4CD": "Advance source by two.",
+        "02C4D0": "Read orientation offset.",
+        "02C4D6": "Add sixteen to the selected coordinate.",
+        "02C4D9": "Here Y runs through 1135,1151,1167,1183.",
+        "02C4DE": "Loop until all four writes finish."
+      }
+    },
+    {
+      "at": "04D38C",
+      "count": 4,
+      "role": "Check the direction return width.",
+      "m": 16,
+      "x": 8,
+      "notes": {
+        "04D38C": "Restore caller DP.",
+        "04D38D": "Narrow only A.",
+        "04D38F": "Load a byte without clearing the hidden high byte.",
+        "04D392": "Restore M16/X16 for the reviewed caller."
+      }
+    },
+    {
+      "at": "04D393",
+      "count": 1,
+      "role": "Return to the item factory.",
+      "m": 16,
+      "x": 16,
+      "notes": {
+        "04D393": "The caller restores X then compares a word."
+      }
+    },
+    {
+      "at": "80DAF0",
+      "count": 12,
+      "role": "Dispatch stage object IDs from a separate pool.",
+      "m": 8,
+      "x": 8,
+      "notes": {
+        "80DAF4": "Save integer X.",
+        "80DAF8": "Save integer Y.",
+        "80DAFE": "Clear submission bit.",
+        "80DB02": "Double the ID.",
+        "80DB04": "Index the words at $F49B."
+      }
+    },
+    {
+      "at": "80F4D2",
+      "count": 2,
+      "role": "Weapon energy bridge.",
+      "m": 8,
+      "x": 8,
+      "notes": {
+        "80F4D2": "Invoke the item controller."
+      }
+    },
+    {
+      "at": "80F4D7",
+      "count": 2,
+      "role": "Health bridge.",
+      "m": 8,
+      "x": 8,
+      "notes": {
+        "80F4D7": "Invoke the item controller."
+      }
+    },
+    {
+      "at": "80F4DC",
+      "count": 2,
+      "role": "Reserve life bridge.",
+      "m": 8,
+      "x": 8,
+      "notes": {
+        "80F4DC": "Invoke the item controller."
+      }
+    },
+    {
+      "at": "01D53E",
+      "count": 9,
+      "role": "Size the weapon-energy award.",
+      "m": 8,
+      "x": 8,
+      "notes": {
+        "01D543": "Zero HP skips the reward.",
+        "01D545": "Default to eight units.",
+        "01D549": "Ignore subtype bit seven.",
+        "01D54B": "Subtype zero retains eight.",
+        "01D54D": "Other values select two.",
+        "01D54F": "Store requested amount."
+      }
+    },
+    {
+      "at": "01D5AC",
+      "count": 7,
+      "role": "Check the weapon energy destination.",
+      "m": 8,
+      "x": 8,
+      "notes": {
+        "01D5AC": "Read equipped offset.",
+        "01D5AF": "Widen A and clear carry.",
+        "01D5B1": "Read inventory word.",
+        "01D5B4": "Strip upper flags.",
+        "01D5B7": "Add one energy unit.",
+        "01D5BA": "Compare against $1C00.",
+        "01D5BD": "Branch below the maximum."
+      }
+    },
+    {
+      "at": "01D8B6",
+      "count": 8,
+      "role": "Size the health award below maximum HP.",
+      "m": 8,
+      "x": 8,
+      "notes": {
+        "01D8B6": "Default to eight.",
+        "01D8BC": "Subtype zero retains eight.",
+        "01D8BE": "Other values select two.",
+        "01D8C0": "Store the amount.",
+        "01D8C2": "Enter the wait service."
+      }
+    },
+    {
+      "at": "01D8D6",
+      "count": 10,
+      "role": "Follow a health increment.",
+      "m": 8,
+      "x": 8,
+      "notes": {
+        "01D8D9": "Keep seven HP bits.",
+        "01D8DB": "Add one.",
+        "01D8DC": "Compare with maximum.",
+        "01D8DF": "Below maximum skips clamping.",
+        "01D8E3": "Set the last substep at full HP.",
+        "01D8E5": "Use maximum.",
+        "01D8EA": "Store HP with bit seven set."
+      }
+    },
+    {
+      "at": "01DAA1",
+      "count": 6,
+      "role": "Check reserve lives.",
+      "m": 8,
+      "x": 8,
+      "notes": {
+        "01DAA3": "Compare nine against current lives.",
+        "01DAA6": "Nine suppresses increment.",
+        "01DAA8": "Fewer than nine takes the increment path.",
+        "01DAAA": "Clamp an excessive count to nine.",
+        "01DAAD": "Join retirement."
+      }
+    },
+    {
+      "at": "01DAAF",
+      "count": 6,
+      "role": "Credit one reserve life.",
+      "m": 8,
+      "x": 8,
+      "notes": {
+        "01DAB1": "Submit the pickup command.",
+        "01DAB5": "Increment reserve lives.",
+        "01DABA": "Retire the object."
+      }
+    },
+    {
+      "at": "01D43A",
+      "count": 2,
+      "role": "Dispatch active energy item state.",
+      "m": 8,
+      "x": 8,
+      "notes": {
+        "01D43A": "Read the even substate offset.",
+        "01D43C": "First word selects motion setup."
+      }
+    },
+    {
+      "at": "01D71D",
+      "count": 2,
+      "role": "Dispatch active health item state.",
+      "m": 8,
+      "x": 8,
+      "notes": {
+        "01D71D": "Read the even substate offset.",
+        "01D71F": "First word selects motion setup."
+      }
+    },
+    {
+      "at": "01D97E",
+      "count": 2,
+      "role": "Dispatch active life item state.",
+      "m": 8,
+      "x": 8,
+      "notes": {
+        "01D97E": "Read the even substate offset.",
+        "01D980": "First word selects motion setup."
+      }
+    },
+    {
+      "at": "01D447",
+      "count": 15,
+      "role": "Check motion when the energy object enters phase zero.",
+      "m": 8,
+      "x": 8,
+      "notes": {
+        "01D449": "A nonzero +$03 bypasses setup.",
+        "01D44B": "Mark initialized.",
+        "01D44F": "Clear X velocity.",
+        "01D454": "Set Y speed to $02F5.",
+        "01D458": "Nonnegative subtype keeps that speed.",
+        "01D45A": "Negative subtype clears it.",
+        "01D460": "Set low acceleration to $37.",
+        "01D462": "Clear high byte."
+      }
+    },
+    {
+      "at": "01D72A",
+      "count": 15,
+      "role": "Check health object motion.",
+      "m": 8,
+      "x": 8,
+      "notes": {
+        "01D72C": "A nonzero +$03 skips setup.",
+        "01D72E": "Mark initialized.",
+        "01D732": "Clear X speed.",
+        "01D737": "Set Y speed to $02F5.",
+        "01D73B": "The requested variants retain that value.",
+        "01D73D": "Clear for negative subtype.",
+        "01D743": "Store $37 acceleration.",
+        "01D745": "Clear high byte."
+      }
+    },
+    {
+      "at": "01D989",
+      "count": 15,
+      "role": "Check life object motion.",
+      "m": 8,
+      "x": 8,
+      "notes": {
+        "01D98B": "A nonzero +$03 skips setup.",
+        "01D98D": "Mark initialized.",
+        "01D991": "Zero horizontal speed.",
+        "01D996": "Set Y speed to $02F5.",
+        "01D99A": "Test retained subtype sign.",
+        "01D99C": "Clear speed for negative subtype.",
+        "01D9A2": "Store $37 acceleration.",
+        "01D9A4": "Clear high byte."
+      }
+    },
+    {
+      "at": "04CEEC",
+      "count": 9,
+      "role": "Derive the receiver row.",
+      "m": 16,
+      "x": 16,
+      "notes": {
+        "04CEEE": "Use low receiver byte.",
+        "04CEF1": "Double for a word offset.",
+        "04CEF3": "Receiver two reads $00B8 from $06:E4A9.",
+        "04CEF7": "Add the weapon column.",
+        "04CEFA": "Index relative to $06:E4A5 giving row $06:E55D.",
+        "04CEFB": "Narrow A."
+      }
+    },
+    {
+      "at": "04CF00",
+      "count": 2,
+      "role": "Record the weapon column.",
+      "m": 8,
+      "x": 16,
+      "notes": {
+        "04CF00": "Reload the matched column.",
+        "04CF03": "Save at $1F2F for the dispenser."
+      }
+    }
+  ],
+  "fields": [
+    {
+      "base": "Dispenser direct page",
+      "offset": "+$01",
+      "size": 1,
+      "meaning": "Even mode offset through six words.",
+      "refs": [
+        "39A2A8",
+        "39A2CC",
+        "39A322",
+        "39A3A5"
+      ]
+    },
+    {
+      "base": "Dispenser direct page",
+      "offset": "+$02",
+      "size": 1,
+      "meaning": "Substate zero for interaction, two for delayed removal.",
+      "refs": [
+        "39A2CE",
+        "39A33B",
+        "39A344",
+        "39A357"
+      ]
+    },
+    {
+      "base": "Dispenser direct page",
+      "offset": "+$05",
+      "size": 2,
+      "meaning": "Integer X overwritten with 880.",
+      "refs": [
+        "39A2FA",
+        "39A497",
+        "39A53B"
+      ]
+    },
+    {
+      "base": "Dispenser direct page",
+      "offset": "+$08",
+      "size": 2,
+      "meaning": "Integer Y overwritten with 1151. Items start 32 pixels higher.",
+      "refs": [
+        "39A2FF",
+        "39A49C",
+        "39A544"
+      ]
+    },
+    {
+      "base": "Dispenser direct page",
+      "offset": "+$10",
+      "size": 1,
+      "meaning": "Saved mask restored at each active update.",
+      "refs": [
+        "39A2C8",
+        "39A32C",
+        "39A32E"
+      ]
+    },
+    {
+      "base": "Dispenser direct page",
+      "offset": "+$11",
+      "size": 1,
+      "meaning": "Attributes with bits $30 added. Hits and even response counts clear $0E.",
+      "refs": [
+        "39A2C6",
+        "39A37B",
+        "39A414"
+      ]
+    },
+    {
+      "base": "Dispenser direct page",
+      "offset": "+$20",
+      "size": 2,
+      "meaning": "Descriptor offset $EDFE with radii 16 and 32.",
+      "refs": [
+        "39A304"
+      ]
+    },
+    {
+      "base": "Dispenser direct page",
+      "offset": "+$28",
+      "size": 1,
+      "meaning": "Receiver two, temporarily replaced with one during the delay.",
+      "refs": [
+        "39A2E5",
+        "39A3FE",
+        "39A403",
+        "39A40A"
+      ]
+    },
+    {
+      "base": "Dispenser direct page",
+      "offset": "+$34",
+      "size": 1,
+      "meaning": "Teardown countdown, initially 40.",
+      "refs": [
+        "39A35B",
+        "39A39F",
+        "39A3A5"
+      ]
+    },
+    {
+      "base": "Dispenser direct page",
+      "offset": "+$35",
+      "size": 1,
+      "meaning": "Predecremented delay. One when ready, 120 after an accepted result.",
+      "refs": [
+        "39A2E9",
+        "39A369",
+        "39A377",
+        "39A3F7",
+        "39A40C"
+      ]
+    },
+    {
+      "base": "Dispenser direct page",
+      "offset": "+$36",
+      "size": 1,
+      "meaning": "Eight-count reserve consumed by smaller energy and health requests.",
+      "refs": [
+        "39A2F1",
+        "39A43B",
+        "39A443",
+        "39A4C9"
+      ]
+    },
+    {
+      "base": "Dispenser direct page",
+      "offset": "+$37",
+      "size": 1,
+      "meaning": "Two-count reserve for larger items. Life attempts force it to zero.",
+      "refs": [
+        "39A2ED",
+        "39A3D4",
+        "39A3DC",
+        "39A42B",
+        "39A433",
+        "39A4CD"
+      ]
+    },
+    {
+      "base": "Dispenser direct page",
+      "offset": "+$38",
+      "size": 1,
+      "meaning": "Periodic effect flag latched by a nonzero result.",
+      "refs": [
+        "39A2F3",
+        "39A334",
+        "39A373"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$1FDA",
+      "size": 1,
+      "meaning": "Tested against $FF at initialization.",
+      "refs": [
+        "39A2D0",
+        "39A2D3"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$1F5F",
+      "size": 1,
+      "meaning": "Bit zero clears on $FF and sets otherwise.",
+      "refs": [
+        "39A2D9",
+        "39A2E0"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$1F2F",
+      "size": 1,
+      "meaning": "Matched weapon column used to classify the reward.",
+      "refs": [
+        "04CF03",
+        "39A3A8",
+        "39A3C2"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$09CB",
+      "size": 1,
+      "meaning": "Teardown tests masks three and seven separately.",
+      "refs": [
+        "39A38B",
+        "39A395"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$09CC",
+      "size": 1,
+      "meaning": "Recurring effect clock masked by seven.",
+      "refs": [
+        "39A4EB",
+        "39A4EE"
+      ]
+    },
+    {
+      "base": "ROM bank $06",
+      "offset": "$EE08 + 2*i",
+      "size": 2,
+      "meaning": "Eight signed X,Y byte pairs. Magnitudes 14 or 8 horizontally, 24 or 8 vertically.",
+      "refs": [
+        "39A4DB",
+        "39A4DD",
+        "39A4E1"
+      ]
+    },
+    {
+      "base": "Stage object indexed by X",
+      "offset": "+$0A",
+      "size": 1,
+      "meaning": "ID one weapon energy, two health, four reserve life. The factories write no owner pointer.",
+      "refs": [
+        "39A458",
+        "39A472",
+        "39A48C"
+      ]
+    },
+    {
+      "base": "Stage object indexed by X",
+      "offset": "+$0B",
+      "size": 1,
+      "meaning": "Energy requests zero or one, health zero or two. Life has no explicit store here.",
+      "refs": [
+        "39A45C",
+        "39A476",
+        "01D547",
+        "01D8B8",
+        "01D998"
+      ]
+    },
+    {
+      "base": "Stage object indexed by X",
+      "offset": "+$1A",
+      "size": 2,
+      "meaning": "Horizontal speed initially plus or minus 128 subpixels. Child setup can replace it.",
+      "refs": [
+        "39A4B8",
+        "01D44F",
+        "01D732",
+        "01D991"
+      ]
+    },
+    {
+      "base": "Stage object indexed by X",
+      "offset": "+$1C",
+      "size": 2,
+      "meaning": "Factory velocity $FF00, potentially replaced by $02F5 or zero.",
+      "refs": [
+        "39A4BE",
+        "01D454",
+        "01D737",
+        "01D996"
+      ]
+    },
+    {
+      "base": "Stage object indexed by X",
+      "offset": "+$1E",
+      "size": 1,
+      "meaning": "Low acceleration byte $40. Child setup can replace it with $37 and clear the high byte.",
+      "refs": [
+        "39A4C5",
+        "01D460",
+        "01D743",
+        "01D9A2"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$002C",
+      "size": 4,
+      "meaning": "Two consecutive integer anchors X minus eight and Y minus sixteen.",
+      "refs": [
+        "39A541",
+        "39A54A",
+        "02C496",
+        "02C49F"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$1FB4",
+      "size": 1,
+      "meaning": "Reserve-life count capped at nine.",
+      "refs": [
+        "01DAA3",
+        "01DAAA",
+        "01DAB5"
+      ]
+    }
+  ],
+  "pointers": [
+    {
+      "at": "80FAF9",
+      "width": 2,
+      "bank": "80",
+      "target": "80FD00",
+      "use": "80DD24",
+      "meaning": "Enemy $65 word in the bank $80 program table."
+    },
+    {
+      "at": "80FD01",
+      "width": 3,
+      "bank": "39",
+      "target": "39A2A8",
+      "use": "80FD00",
+      "meaning": "Long call to the type 3 ID $65 routine."
+    },
+    {
+      "at": "39A2AE",
+      "width": 2,
+      "bank": "39",
+      "target": "39A2BA",
+      "use": "39A2AA",
+      "meaning": "Mode 0. Initialize."
+    },
+    {
+      "at": "39A2B0",
+      "width": 2,
+      "bank": "39",
+      "target": "39A32C",
+      "use": "39A2AA",
+      "meaning": "Mode 2. Active controller."
+    },
+    {
+      "at": "39A2B2",
+      "width": 2,
+      "bank": "39",
+      "target": "39A362",
+      "use": "39A2AA",
+      "meaning": "Mode 4. Retire."
+    },
+    {
+      "at": "39A2B4",
+      "width": 2,
+      "bank": "39",
+      "target": "39A313",
+      "use": "39A2AA",
+      "meaning": "Mode 6. Conditional shared response."
+    },
+    {
+      "at": "39A2B6",
+      "width": 2,
+      "bank": "39",
+      "target": "39A320",
+      "use": "39A2AA",
+      "meaning": "Mode 8. Resume active processing."
+    },
+    {
+      "at": "39A2B8",
+      "width": 2,
+      "bank": "39",
+      "target": "39A327",
+      "use": "39A2AA",
+      "meaning": "Mode 10. Shared hit handling."
+    },
+    {
+      "at": "39A2BB",
+      "width": 3,
+      "bank": "02",
+      "target": "02E15C",
+      "use": "39A2BA",
+      "meaning": "Common initialization service returns M8/X8."
+    },
+    {
+      "at": "39A35E",
+      "width": 2,
+      "bank": "39",
+      "target": "39A367",
+      "use": "39A346",
+      "meaning": "Substate zero checks for a hit."
+    },
+    {
+      "at": "39A360",
+      "width": 2,
+      "bank": "39",
+      "target": "39A38B",
+      "use": "39A346",
+      "meaning": "Substate two runs delayed removal."
+    },
+    {
+      "at": "39A339",
+      "width": 2,
+      "bank": "39",
+      "target": "39A4EB",
+      "use": "39A338",
+      "meaning": "Recurring effect gate."
+    },
+    {
+      "at": "39A340",
+      "width": 2,
+      "bank": "39",
+      "target": "39A3F7",
+      "use": "39A33F",
+      "meaning": "Return nonzero to suppress a fresh drop."
+    },
+    {
+      "at": "39A34E",
+      "width": 2,
+      "bank": "39",
+      "target": "39A4C9",
+      "use": "39A34D",
+      "meaning": "Exhaustion predicate."
+    },
+    {
+      "at": "39A353",
+      "width": 2,
+      "bank": "39",
+      "target": "39A539",
+      "use": "39A352",
+      "meaning": "Commit the stage patch."
+    },
+    {
+      "at": "39A363",
+      "width": 3,
+      "bank": "02",
+      "target": "02D928",
+      "use": "39A362",
+      "meaning": "Clear the slot."
+    },
+    {
+      "at": "39A36C",
+      "width": 3,
+      "bank": "04",
+      "target": "04CB74",
+      "use": "39A36B",
+      "meaning": "Common receiver scan."
+    },
+    {
+      "at": "39A37E",
+      "width": 2,
+      "bank": "39",
+      "target": "39A3A8",
+      "use": "39A37D",
+      "meaning": "First column group."
+    },
+    {
+      "at": "39A383",
+      "width": 2,
+      "bank": "39",
+      "target": "39A3C2",
+      "use": "39A382",
+      "meaning": "Life group."
+    },
+    {
+      "at": "39A388",
+      "width": 2,
+      "bank": "39",
+      "target": "39A3DC",
+      "use": "39A387",
+      "meaning": "Remaining columns."
+    },
+    {
+      "at": "39A393",
+      "width": 2,
+      "bank": "39",
+      "target": "39A4D7",
+      "use": "39A392",
+      "meaning": "First random offset."
+    },
+    {
+      "at": "39A39D",
+      "width": 2,
+      "bank": "39",
+      "target": "39A4D7",
+      "use": "39A39C",
+      "meaning": "Second random offset."
+    },
+    {
+      "at": "39A3BD",
+      "width": 2,
+      "bank": "39",
+      "target": "39A419",
+      "use": "39A3BC",
+      "meaning": "Four-way branch."
+    },
+    {
+      "at": "39A3D7",
+      "width": 2,
+      "bank": "39",
+      "target": "39A47F",
+      "use": "39A3D6",
+      "meaning": "Life request."
+    },
+    {
+      "at": "39A406",
+      "width": 3,
+      "bank": "04",
+      "target": "04CB74",
+      "use": "39A405",
+      "meaning": "Temporary receiver-one scan on the 119 intervening eligible calls."
+    },
+    {
+      "at": "39A430",
+      "width": 2,
+      "bank": "39",
+      "target": "39A465",
+      "use": "39A42F",
+      "meaning": "Health, subtype zero."
+    },
+    {
+      "at": "39A438",
+      "width": 2,
+      "bank": "39",
+      "target": "39A44B",
+      "use": "39A437",
+      "meaning": "Energy, subtype zero."
+    },
+    {
+      "at": "39A440",
+      "width": 2,
+      "bank": "39",
+      "target": "39A44B",
+      "use": "39A43F",
+      "meaning": "Energy, subtype one."
+    },
+    {
+      "at": "39A448",
+      "width": 2,
+      "bank": "39",
+      "target": "39A465",
+      "use": "39A447",
+      "meaning": "Health, subtype two."
+    },
+    {
+      "at": "39A44E",
+      "width": 3,
+      "bank": "02",
+      "target": "02D83F",
+      "use": "39A44D",
+      "meaning": "Search sixteen $30-byte records at $1518 through $1817. Free status and mode return Z set with a word index."
+    },
+    {
+      "at": "39A468",
+      "width": 3,
+      "bank": "02",
+      "target": "02D83F",
+      "use": "39A467",
+      "meaning": "Search sixteen $30-byte records at $1518 through $1817. Free status and mode return Z set with a word index."
+    },
+    {
+      "at": "39A482",
+      "width": 3,
+      "bank": "02",
+      "target": "02D83F",
+      "use": "39A481",
+      "meaning": "Search sixteen $30-byte records at $1518 through $1817. Free status and mode return Z set with a word index."
+    },
+    {
+      "at": "39A460",
+      "width": 2,
+      "bank": "39",
+      "target": "39A495",
+      "use": "39A45F",
+      "meaning": "Common item placement and initial motion."
+    },
+    {
+      "at": "39A47A",
+      "width": 2,
+      "bank": "39",
+      "target": "39A495",
+      "use": "39A479",
+      "meaning": "Common item placement and initial motion."
+    },
+    {
+      "at": "39A490",
+      "width": 2,
+      "bank": "39",
+      "target": "39A495",
+      "use": "39A48F",
+      "meaning": "Common item placement and initial motion."
+    },
+    {
+      "at": "39A4A7",
+      "width": 3,
+      "bank": "04",
+      "target": "04D308",
+      "use": "39A4A6",
+      "meaning": "Direction helper entered with M16/X16."
+    },
+    {
+      "at": "39A4E5",
+      "width": 3,
+      "bank": "02",
+      "target": "02DED5",
+      "use": "39A4E4",
+      "meaning": "Signed packed displacement in wide A."
+    },
+    {
+      "at": "39A4F3",
+      "width": 3,
+      "bank": "02",
+      "target": "02D859",
+      "use": "39A4F2",
+      "meaning": "Search $1818 through $1D17 with stride $20, independent of item slots."
+    },
+    {
+      "at": "39A555",
+      "width": 3,
+      "bank": "02",
+      "target": "02C411",
+      "use": "39A554",
+      "meaning": "Map service reads the two scratch coordinates."
+    },
+    {
+      "at": "05E7E5",
+      "width": 2,
+      "bank": "05",
+      "target": "05F079",
+      "use": "02C433",
+      "meaning": "Data-bank pointer to stage $0C patch one at X = $AC."
+    },
+    {
+      "at": "80F49D",
+      "width": 2,
+      "bank": "80",
+      "target": "80F4D2",
+      "use": "80DB04",
+      "meaning": "Weapon energy stage object."
+    },
+    {
+      "at": "80F4D3",
+      "width": 3,
+      "bank": "01",
+      "target": "01D3EC",
+      "use": "80F4D2",
+      "meaning": "Weapon energy handler."
+    },
+    {
+      "at": "80F49F",
+      "width": 2,
+      "bank": "80",
+      "target": "80F4D7",
+      "use": "80DB04",
+      "meaning": "Health stage object."
+    },
+    {
+      "at": "80F4D8",
+      "width": 3,
+      "bank": "01",
+      "target": "01D6BD",
+      "use": "80F4D7",
+      "meaning": "Health handler."
+    },
+    {
+      "at": "80F4A3",
+      "width": 2,
+      "bank": "80",
+      "target": "80F4DC",
+      "use": "80DB04",
+      "meaning": "Reserve life stage object."
+    },
+    {
+      "at": "80F4DD",
+      "width": 3,
+      "bank": "01",
+      "target": "01D933",
+      "use": "80F4DC",
+      "meaning": "Reserve life handler."
+    },
+    {
+      "at": "01D43F",
+      "width": 2,
+      "bank": "01",
+      "target": "01D447",
+      "use": "01D43C",
+      "meaning": "Initial energy motion."
+    },
+    {
+      "at": "01D722",
+      "width": 2,
+      "bank": "01",
+      "target": "01D72A",
+      "use": "01D71F",
+      "meaning": "Initial health motion."
+    },
+    {
+      "at": "01D983",
+      "width": 2,
+      "bank": "01",
+      "target": "01D989",
+      "use": "01D980",
+      "meaning": "Initial life motion."
+    }
+  ],
+  "gaps": [
+    "The title describes behavior. Exact identity, runtime admission and respawn are unverified. X3PlacedHealthTests addresses placed items rather than these dynamically created variants. No live or managed gameplay test was run.",
+    "The gate at $1FDA changes one shared bit. Both outcomes continue setup. Effects of that bit elsewhere remain open. The response timer counts eligible active calls. HP, inhibition and shared hit modes can change effective timing.",
+    "Initial item motion can overwrite the factory velocities. Direction lookup ends with a byte load before restoring a wide A, while the caller compares the full word. Horizontal sign cannot be inferred from player side alone. No empirical RNG distribution is claimed.",
+    "The isolated return at $39:A326 follows an unconditional branch and is not targeted by the reviewed dispatch. No live use is inferred."
+  ]
+}

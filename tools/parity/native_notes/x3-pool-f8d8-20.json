@@ -1,0 +1,1789 @@
+{
+  "id": "x3-pool-f8d8-20",
+  "game": "X3",
+  "title": "Blizzard Buffalo projectile $20, ordinary ice and beam",
+  "summary": "X3 USA B226F7EC59283B05C1E276E2F433893F45027CAC matches the reviewed ice and beam test spans, including the entire $08:9E73..A0D6 beam tail. DBR $06 follows the setup at $00:8038. Projectile table $F8D8 has no direct stage family. Its owner is family 3 ID $52, placed at stage $02 event 124 (6048,880) and stage $0C event 75 (3456,1152), both parameter 0. The body allocates ID $20 with variant 0 or 2. Only ordinary shots consume a live count and retire it on normal cleanup. Shattering is deferred by one dispatch, while owner defeat forces immediate shard removal. Beam phase changes precede the common window and player checks. A body hold timeout is independent of allocation success.",
+  "sources": [
+    "XSharp.Tests/X3BlizzardIceControlTests.cs",
+    "docs/bosses/review/X3-BlizzardBuffalo.md",
+    "tools/parity/native_dispatch.py",
+    "XSharp.Bosses.X3/Controllers/BlizzardBeamControl.cs",
+    "XSharp.Bosses.X3/Controllers/BlizzardIceControl.cs",
+    "XSharp.Tests/X3BlizzardBeamControlTests.cs",
+    "docs/bosses/review/X3-BlizzardBuffalo-details.md"
+  ],
+  "blocks": [
+    {
+      "at": "01CFB7",
+      "m": 8,
+      "x": 8,
+      "role": "Select the small $1C role.",
+      "notes": {
+        "01CFB9": "Parameter 2 selects the beam endpoint. Parameter 4 selects the freeze controller."
+      },
+      "count": 2
+    },
+    {
+      "at": "01D025",
+      "m": 8,
+      "x": 8,
+      "role": "Load the beam link.",
+      "notes": {
+        "01D027": "X16 receives the projectile address from +$1A.",
+        "01D02F": "Facing right adds six pixels."
+      },
+      "count": 7
+    },
+    {
+      "at": "01D036",
+      "m": 16,
+      "x": 16,
+      "role": "Follow the beam endpoint.",
+      "notes": {
+        "01D03A": "Add signed offset to the linked leading X.",
+        "01D04D": "Copy the beam phase.",
+        "01D058": "Only phase 2 allows admission. Start the linked selector once."
+      },
+      "count": 23
+    },
+    {
+      "at": "01D06C",
+      "m": 8,
+      "x": 8,
+      "role": "Wait or release the endpoint.",
+      "notes": {
+        "01D070": "For normal beam phases, 0 waits while 4 and 6 release."
+      },
+      "count": 4
+    },
+    {
+      "at": "01D073",
+      "m": 8,
+      "x": 8,
+      "role": "Release the endpoint slot.",
+      "notes": {
+        "01D073": "Use the small-slot release tail."
+      },
+      "count": 1
+    },
+    {
+      "at": "01D077",
+      "m": 8,
+      "x": 8,
+      "role": "Freeze controller phases.",
+      "notes": {
+        "01D079": "This effect uses its own phase, independently of the beam."
+      },
+      "count": 2
+    },
+    {
+      "at": "01D082",
+      "m": 8,
+      "x": 8,
+      "role": "Begin player hold.",
+      "notes": {
+        "01D082": "Invoke the shared player service.",
+        "01D088": "Clear both adjacent bytes and select phase 2."
+      },
+      "count": 9
+    },
+    {
+      "at": "01D09C",
+      "m": 8,
+      "x": 8,
+      "role": "Wait for the marker.",
+      "notes": {
+        "01D09E": "A negative status selects phase 4 and loads 30 into $7F:CD91."
+      },
+      "count": 11
+    },
+    {
+      "at": "01D0B6",
+      "m": 8,
+      "x": 8,
+      "role": "Monitor the player and follow the new position.",
+      "notes": {
+        "01D0BB": "Release unless player state is $1E.",
+        "01D0C4": "The helper may have cleared the shared latch.",
+        "01D0CB": "Copy current player X and Y before admission and ticking."
+      },
+      "count": 14
+    },
+    {
+      "at": "01D0DC",
+      "m": 8,
+      "x": 8,
+      "role": "End the freeze.",
+      "notes": {
+        "01D0DE": "Clear the latch before requesting the same five fragment roles as the shard.",
+        "01D110": "Release the effect slot."
+      },
+      "count": 19
+    },
+    {
+      "at": "02D859",
+      "m": 8,
+      "x": 16,
+      "role": "Find a small effect slot.",
+      "notes": {
+        "02D85E": "Forty word headers at $1818 through $1CF8 with $20 stride.",
+        "02D870": "Exhausted returns A=1."
+      },
+      "count": 13
+    },
+    {
+      "at": "02D8C1",
+      "m": 16,
+      "x": 16,
+      "role": "Small slot available.",
+      "notes": {
+        "02D8C1": "Set Z, retain the full slot address in X."
+      },
+      "count": 2
+    },
+    {
+      "at": "02D8DE",
+      "m": 8,
+      "x": 16,
+      "role": "Find the first free projectile.",
+      "notes": {
+        "02D8E6": "A zero header word selects the free-slot path.",
+        "02D8F5": "Exhaustion returns M8/X16 with Z clear."
+      },
+      "count": 13
+    },
+    {
+      "at": "02D8F8",
+      "m": 16,
+      "x": 16,
+      "role": "Return a free projectile slot.",
+      "notes": {
+        "02D8FC": "Initialize row 3. Both variants override it with row 2.",
+        "02D8FF": "Force Z=1 and M8. X remains the word slot address."
+      },
+      "count": 5
+    },
+    {
+      "at": "02D933",
+      "m": 8,
+      "x": 8,
+      "role": "Release projectile.",
+      "notes": {
+        "02D937": "Clears phase as well as the next byte. Other fields, including coordinate fractions, are outside the four cleared words."
+      },
+      "count": 7
+    },
+    {
+      "at": "02D9C0",
+      "m": 8,
+      "x": 8,
+      "role": "Request a fragment in the small pool.",
+      "notes": {
+        "02D9C5": "Save the role byte and hard-code ID $2B.",
+        "02D9D1": "Branch directly to failure on exhaustion.",
+        "02D9EB": "Install the ID, parameter and combined orientation.",
+        "02DA12": "Return the allocated address in scratch $0002."
+      },
+      "count": 34
+    },
+    {
+      "at": "02DA16",
+      "m": 8,
+      "x": 8,
+      "role": "Fragment success.",
+      "notes": {
+        "02DA16": "Clear carry after restoring flags."
+      },
+      "count": 2
+    },
+    {
+      "at": "02DA18",
+      "m": 8,
+      "x": 16,
+      "role": "Fragment failure.",
+      "notes": {
+        "02DA18": "Restore flags saved at the request."
+      },
+      "count": 1
+    },
+    {
+      "at": "02DA19",
+      "m": 8,
+      "x": 8,
+      "role": "Report failure.",
+      "notes": {
+        "02DA19": "Set carry. The shard caller still attempts subsequent roles."
+      },
+      "count": 2
+    },
+    {
+      "at": "02DAB8",
+      "m": 8,
+      "x": 8,
+      "role": "Test vertical proximity to player.",
+      "notes": {
+        "02DABF": "Store Y=26 and twice that value in scratch words 0 and 2.",
+        "02DAD0": "Compare unsigned player Y minus projectile Y plus 26 against 52."
+      },
+      "count": 15
+    },
+    {
+      "at": "02DAD6",
+      "m": 8,
+      "x": 8,
+      "role": "Player inside vertical interval.",
+      "notes": {
+        "02DAD6": "Clear carry."
+      },
+      "count": 2
+    },
+    {
+      "at": "02DAD8",
+      "m": 16,
+      "x": 8,
+      "role": "Outside vertical interval.",
+      "notes": {
+        "02DAD8": "Restore saved byte widths."
+      },
+      "count": 1
+    },
+    {
+      "at": "02DAD9",
+      "m": 8,
+      "x": 8,
+      "role": "Report vertical rejection.",
+      "notes": {
+        "02DAD9": "Set carry."
+      },
+      "count": 2
+    },
+    {
+      "at": "03CBDF",
+      "m": 8,
+      "x": 8,
+      "role": "Body throw marker.",
+      "notes": {
+        "03CBE3": "Only status bit 6 permits a throw attempt.",
+        "03CBE8": "Consume the attempt and advance the body phase even on allocation failure."
+      },
+      "count": 10
+    },
+    {
+      "at": "03CCF9",
+      "m": 8,
+      "x": 8,
+      "role": "Body beam marker.",
+      "notes": {
+        "03CCFB": "Wait for negative status.",
+        "03CCFF": "Start a 180-update hold before trying to allocate.",
+        "03CD05": "Failure still proceeds to the next body sequence."
+      },
+      "count": 13
+    },
+    {
+      "at": "03CD16",
+      "m": 8,
+      "x": 8,
+      "role": "Body hold.",
+      "notes": {
+        "03CD18": "Return until the timer reaches zero, then select phase 4."
+      },
+      "count": 7
+    },
+    {
+      "at": "03CE08",
+      "m": 8,
+      "x": 8,
+      "role": "Try a beam projectile.",
+      "notes": {
+        "03CE0E": "Failure skips construction.",
+        "03CE15": "Set variant 2 without incrementing the live shard count.",
+        "03CE29": "Offset X by -26 or +26 according to body bit 6. Keep body Y."
+      },
+      "count": 15
+    },
+    {
+      "at": "03CE2C",
+      "m": 8,
+      "x": 16,
+      "role": "Return from beam allocation.",
+      "notes": {
+        "03CE2C": "Normalize the A8 failure and A16 success paths."
+      },
+      "count": 2
+    },
+    {
+      "at": "03CE2F",
+      "m": 8,
+      "x": 8,
+      "role": "Try an ordinary projectile.",
+      "notes": {
+        "03CE35": "Failure leaves the live count and slot untouched.",
+        "03CE3A": "Choose variant 0 and increment the owner count once.",
+        "03CE50": "Offset X by -32 or +32.",
+        "03CE59": "Use body Y minus 20.",
+        "03CE64": "Read bias word at $06:EA97 + 2*((remaining - 1) & 3). Values are +32, 0, -32, -24."
+      },
+      "count": 26
+    },
+    {
+      "at": "03CE6A",
+      "m": 8,
+      "x": 16,
+      "role": "Return from ordinary allocation.",
+      "notes": {
+        "03CE6A": "Restore both widths for either outcome."
+      },
+      "count": 2
+    },
+    {
+      "at": "03CE6D",
+      "m": 8,
+      "x": 16,
+      "role": "Initialize a shared projectile slot.",
+      "notes": {
+        "03CE74": "Both attacks install the pool-local ID $20.",
+        "03CE77": "Reset main state. No explicit phase clear here.",
+        "03CE82": "Use the next group after the owner.",
+        "03CE8C": "Combine owner attributes and +$38 then add 2.",
+        "03CE9C": "Save the 16-bit body DP as owner address."
+      },
+      "count": 24
+    },
+    {
+      "at": "089CE6",
+      "m": 8,
+      "x": 8,
+      "role": "Dispatch the projectile state.",
+      "notes": {
+        "089CE8": "Even offsets 2, 6, 8 and $0A share the update target. State 4 has its own exit."
+      },
+      "count": 2
+    },
+    {
+      "at": "089CF7",
+      "m": 8,
+      "x": 8,
+      "role": "Choose initialization by +$36.",
+      "notes": {
+        "089CF9": "Two word entries use byte offsets 0 and 2."
+      },
+      "count": 2
+    },
+    {
+      "at": "089D00",
+      "m": 8,
+      "x": 8,
+      "role": "Initialize an ordinary shard.",
+      "notes": {
+        "089D05": "Select the first collision pair at $06:EE55.",
+        "089D0A": "Positive $0600 moves upward at six pixels per update before gravity.",
+        "089D10": "Take player integer X minus shard X.",
+        "089D13": "Add the supplied pixel bias before multiplying.",
+        "089D1E": "Store six times that delta modulo $10000 as 8.8 X velocity.",
+        "089D24": "Vertical acceleration $40. Zero horizontal acceleration.",
+        "089D38": "Six HP, contact 3, response row 2.",
+        "089D3C": "Start sequence 1, then set state 2 and phase zero. No movement on this call."
+      },
+      "count": 35
+    },
+    {
+      "at": "089D47",
+      "m": 8,
+      "x": 8,
+      "role": "Initialize a beam.",
+      "notes": {
+        "089D47": "Reset the horizontal window before setting the beam parameters.",
+        "089D53": "Use +$1A as a world X endpoint, initially the anchor.",
+        "089D59": "Set bit 6 of the header.",
+        "089D61": "Preserve the original attribute byte.",
+        "089D6D": "Nine initial HP and contact 2.",
+        "089D73": "Try the linked effect before starting sequence $0C.",
+        "089D78": "Tail to setup. The first tick comes later."
+      },
+      "count": 24
+    },
+    {
+      "at": "089D7C",
+      "m": 8,
+      "x": 8,
+      "role": "Choose update by +$36.",
+      "notes": {
+        "089D7C": "Clear the collision gate before dispatch.",
+        "089D80": "The same two offsets choose a different pair of functions here."
+      },
+      "count": 3
+    },
+    {
+      "at": "089D87",
+      "m": 8,
+      "x": 8,
+      "role": "Ordinary projectile defeat override.",
+      "notes": {
+        "089D8C": "Only $1F54=4 forces removal.",
+        "089D92": "Phase 1 requests the cleanup effect and bypasses the owner decrement.",
+        "089D94": "Release on this same dispatch."
+      },
+      "count": 7
+    },
+    {
+      "at": "089D97",
+      "m": 8,
+      "x": 8,
+      "role": "Shard substate table.",
+      "notes": {
+        "089D99": "Choose flight or embedded behavior."
+      },
+      "count": 2
+    },
+    {
+      "at": "089D9C",
+      "m": 8,
+      "x": 8,
+      "role": "Resolve weapons before player contact.",
+      "notes": {
+        "089DA0": "Negative hit result shatters the shard. Other results still call player contact."
+      },
+      "count": 4
+    },
+    {
+      "at": "089DA8",
+      "m": 8,
+      "x": 8,
+      "role": "Lethal weapon result.",
+      "notes": {
+        "089DA8": "Converge with owner overlap or shake."
+      },
+      "count": 1
+    },
+    {
+      "at": "089DAB",
+      "m": 8,
+      "x": 8,
+      "role": "End an ordinary update.",
+      "notes": {
+        "089DAB": "Refresh visibility only after collision.",
+        "089DAF": "Tick even on entry to the break state."
+      },
+      "count": 2
+    },
+    {
+      "at": "089DB7",
+      "m": 8,
+      "x": 8,
+      "role": "Integrate and choose embedding surface.",
+      "notes": {
+        "089DB7": "Subtract accelerations before integrating. First vertical displacement is -5.75 pixels.",
+        "089DBB": "Probe terrain before reading the corrected position and contact bits.",
+        "089DC3": "No floor or side goes directly to hit processing.",
+        "089DC7": "Floor outranks either wall.",
+        "089DCB": "Bit 1 outranks bit 0. Bit 0 alone sets direction bit 6."
+      },
+      "count": 13
+    },
+    {
+      "at": "089DD5",
+      "m": 8,
+      "x": 8,
+      "role": "Wall embedding.",
+      "notes": {
+        "089DD9": "Bit 1 side clears direction. The opposite side skips to $9DDB.",
+        "089DDD": "Select signed +8 or -8 by Y offset 0 or 2 at $06:EE7D.",
+        "089DE7": "Select wall descriptor pair and sequence 7."
+      },
+      "count": 14
+    },
+    {
+      "at": "089DF5",
+      "m": 8,
+      "x": 8,
+      "role": "Floor embedding.",
+      "notes": {
+        "089DFD": "Move the corrected integer Y down eight more pixels.",
+        "089E02": "Select floor descriptor pair and sequence 5."
+      },
+      "count": 11
+    },
+    {
+      "at": "089E0E",
+      "m": 8,
+      "x": 8,
+      "role": "Finish first impact.",
+      "notes": {
+        "089E0E": "Clear the one-shot completion latch. Phase 2 begins next dispatch.",
+        "089E14": "Both newly embedded and airborne paths test hits now."
+      },
+      "count": 4
+    },
+    {
+      "at": "089E17",
+      "m": 8,
+      "x": 8,
+      "role": "Embedded hazard.",
+      "notes": {
+        "089E1D": "When the opening sequence first ends, latch and start selector +1.",
+        "089E2A": "Use X16 to test overlap with the owner at +$38.",
+        "089E32": "Overlap breaks immediately. Otherwise nonzero $1E89 also breaks before the weapon scan."
+      },
+      "count": 16
+    },
+    {
+      "at": "089E3C",
+      "m": 8,
+      "x": 8,
+      "role": "Shatter without releasing the slot yet.",
+      "notes": {
+        "089E3E": "Schedule main 4 and clear +$02 for counted cleanup.",
+        "089E49": "Scratch $0000 supplies queue 2. The $2B at $0001 has no upper orientation bits. $02:D9C0 independently fixes child ID $2B.",
+        "089E4E": "Attempt parameters $0F,$10,$11,$12,$0E in order. No caller-side retry or branch on failure.",
+        "089E6C": "Request one feedback event after all attempts.",
+        "089E70": "Visibility and tick still run this update."
+      },
+      "count": 20
+    },
+    {
+      "at": "089E73",
+      "m": 8,
+      "x": 8,
+      "role": "Beam update shared tail.",
+      "notes": {
+        "089E75": "Call the phase handler, then read its updated phase.",
+        "089E7A": "Any nonzero phase rebuilds the window and tests player contact even if the phase handler just selected main 4.",
+        "089E84": "Replace HP with $20 before weapon processing. No result branch follows this scan.",
+        "089E8E": "Tick after visibility."
+      },
+      "count": 11
+    },
+    {
+      "at": "089E9A",
+      "m": 8,
+      "x": 8,
+      "role": "Beam startup cancellation.",
+      "notes": {
+        "089E9F": "During startup, owner defeat writes main 4 and phase zero. The common tail still executes."
+      },
+      "count": 6
+    },
+    {
+      "at": "089EA6",
+      "m": 8,
+      "x": 8,
+      "role": "Wait for the prior sequence marker.",
+      "notes": {
+        "089EA8": "Only a negative marker begins extension.",
+        "089EB2": "Reset leading X to the emitter. Extension starts moving on the following call.",
+        "089EBE": "Start selector $0D after the feedback request."
+      },
+      "count": 13
+    },
+    {
+      "at": "089EC3",
+      "m": 8,
+      "x": 8,
+      "role": "Extend while owner command is 2.",
+      "notes": {
+        "089EC8": "Command release selects phase 6 without moving.",
+        "089ED1": "Stage $0C uses the second pair of limits.",
+        "089EDB": "Direction bit 6 set adds four. Otherwise subtract four."
+      },
+      "count": 14
+    },
+    {
+      "at": "089EE2",
+      "m": 16,
+      "x": 8,
+      "role": "Advance leading endpoint.",
+      "notes": {
+        "089EE5": "Add the signed step to the stored leading X.",
+        "089EED": "Unsigned lower and upper comparisons test the half-open room interval. The first out-of-bounds endpoint remains stored."
+      },
+      "count": 10
+    },
+    {
+      "at": "089EF7",
+      "m": 16,
+      "x": 8,
+      "role": "Hold the endpoint.",
+      "notes": {
+        "089EFB": "Phase 4 freezes the lead coordinate."
+      },
+      "count": 4
+    },
+    {
+      "at": "089EFE",
+      "m": 8,
+      "x": 8,
+      "role": "Schedule retraction.",
+      "notes": {
+        "089F00": "No trailing movement on this transition."
+      },
+      "count": 3
+    },
+    {
+      "at": "089F03",
+      "m": 8,
+      "x": 8,
+      "role": "Sustain.",
+      "notes": {
+        "089F08": "Continue phase 4 until $1F56 differs from 2."
+      },
+      "count": 4
+    },
+    {
+      "at": "089F0B",
+      "m": 8,
+      "x": 8,
+      "role": "Retract from the emitter.",
+      "notes": {
+        "089F12": "Choose room limits again.",
+        "089F1C": "Use the original firing direction for the trailing endpoint."
+      },
+      "count": 11
+    },
+    {
+      "at": "089F23",
+      "m": 16,
+      "x": 8,
+      "role": "Move trailing endpoint.",
+      "notes": {
+        "089F29": "Update integer X by four while retaining the fraction.",
+        "089F2E": "Unlike extension, these limits use the subtraction sign flag."
+      },
+      "count": 10
+    },
+    {
+      "at": "089F38",
+      "m": 16,
+      "x": 8,
+      "role": "Reach the room boundary.",
+      "notes": {
+        "089F3C": "Write $FF and zero to the window registers.",
+        "089F43": "Clear both enables locally.",
+        "089F4B": "Main 4 is deferred. Phase 6 remains and the caller at $9E78 invokes the window writer again."
+      },
+      "count": 10
+    },
+    {
+      "at": "089F4E",
+      "m": 8,
+      "x": 8,
+      "role": "Dispatch cleanup.",
+      "notes": {
+        "089F50": "A beam skips both ordinary exit paths.",
+        "089F54": "Zero shard phase goes to counted cleanup. A forced removal requests the extra effect instead."
+      },
+      "count": 6
+    },
+    {
+      "at": "089F5E",
+      "m": 8,
+      "x": 8,
+      "role": "Counted shard and common release.",
+      "notes": {
+        "089F62": "Decrement the owner byte once, without testing for zero.",
+        "089F67": "Clear slot words at +$00,+$02,+$0E and +$2C."
+      },
+      "count": 5
+    },
+    {
+      "at": "089F6B",
+      "m": 8,
+      "x": 8,
+      "role": "Initialize the beam scanline bounds.",
+      "notes": {
+        "089F6E": "First index is low Y minus 24, modulo 256.",
+        "089F71": "48 word writes per side with X stepping by two, unlike the later byte loop.",
+        "089F78": "Store $FFFF on the left and zero on the right.",
+        "089F8A": "Clear both enables."
+      },
+      "count": 19
+    },
+    {
+      "at": "089F91",
+      "m": 8,
+      "x": 8,
+      "role": "Facing right, compute world and clipped bounds.",
+      "notes": {
+        "089F99": "Facing left uses the opposite endpoint order.",
+        "089FA0": "Preserve world tail and lead at scratch $0004 and $0006 for player testing.",
+        "089FAC": "Lead left of camera selects empty bounds.",
+        "089FB6": "Clamp the right screen coordinate to 255.",
+        "089FC5": "A left edge at screen X >= 255 disables the span."
+      },
+      "count": 25
+    },
+    {
+      "at": "089FCC",
+      "m": 16,
+      "x": 8,
+      "role": "Clamp left edge to screen zero.",
+      "notes": {
+        "089FCF": "Enter the byte writer with A16."
+      },
+      "count": 2
+    },
+    {
+      "at": "089FD2",
+      "m": 16,
+      "x": 8,
+      "role": "Select the empty span.",
+      "notes": {
+        "089FD5": "The writer takes the low bytes $FF and zero."
+      },
+      "count": 4
+    },
+    {
+      "at": "089FDE",
+      "m": 16,
+      "x": 8,
+      "role": "Facing left, reverse the two world endpoints.",
+      "notes": {
+        "089FE3": "Save the upper world bound first.",
+        "089FEA": "If the tail is left of camera, branch before writing $0004. That scratch word can then be inherited.",
+        "089FF9": "Otherwise the lower bound is the leading endpoint.",
+        "08A005": "Use the same empty-span test as for the other direction."
+      },
+      "count": 18
+    },
+    {
+      "at": "08A00A",
+      "m": 16,
+      "x": 8,
+      "role": "Update 48 rows.",
+      "notes": {
+        "08A00F": "Start at the low byte of Y minus 24.",
+        "08A017": "Store left then right bytes and step by one row.",
+        "08A028": "Set both enables even for empty bounds. This also runs after $9F43 when +$02 is still 6."
+      },
+      "count": 17
+    },
+    {
+      "at": "08A02F",
+      "m": 8,
+      "x": 8,
+      "role": "Check beam contact eligibility.",
+      "notes": {
+        "08A032": "Skip when $0A43 or the freeze latch is nonzero.",
+        "08A040": "Carry set rejects Y outside [beamY-26,beamY+26).",
+        "08A052": "Facing right, trim four pixels from the lower world bound."
+      },
+      "count": 16
+    },
+    {
+      "at": "08A057",
+      "m": 16,
+      "x": 8,
+      "role": "Test the half-open world interval.",
+      "notes": {
+        "08A05E": "Facing left, reduce the upper bound by four.",
+        "08A067": "Require player X >= the adjusted lower bound.",
+        "08A06C": "Reject equality at the upper bound.",
+        "08A072": "Set the shared latch before trying the small-slot allocation.",
+        "08A079": "A8 and A16 rejection paths normalize at this SEP."
+      },
+      "count": 15
+    },
+    {
+      "at": "08A07C",
+      "m": 8,
+      "x": 8,
+      "role": "Try to create the freeze effect.",
+      "notes": {
+        "08A082": "Allocation failure leaves $7F:CD90 set in this routine.",
+        "08A089": "Small object $1C receives role 4 and the beam attributes.",
+        "08A0A6": "Pass the parent DP in the child velocity slot."
+      },
+      "count": 18
+    },
+    {
+      "at": "08A0A9",
+      "m": 8,
+      "x": 16,
+      "role": "Converge freeze allocation results.",
+      "notes": {
+        "08A0A9": "X16 with A8 on failure and A16 on success. Restore byte widths."
+      },
+      "count": 2
+    },
+    {
+      "at": "08A0AC",
+      "m": 8,
+      "x": 8,
+      "role": "Try to create the initial beam effect.",
+      "notes": {
+        "08A0B2": "No retry or failure rollback in the initializer.",
+        "08A0CB": "Select role 2 of the same small controller.",
+        "08A0D1": "Store the beam DP as parent."
+      },
+      "count": 16
+    },
+    {
+      "at": "08A0D4",
+      "m": 8,
+      "x": 16,
+      "role": "Finish the initial effect request.",
+      "notes": {
+        "08A0D4": "Both allocation paths restore M8/X8."
+      },
+      "count": 2
+    },
+    {
+      "at": "80DB17",
+      "m": 8,
+      "x": 8,
+      "role": "Small effect sweep.",
+      "notes": {
+        "80DB1B": "Use a separate ID table for $1C and $2B."
+      },
+      "count": 4
+    },
+    {
+      "at": "80DC59",
+      "m": 8,
+      "x": 8,
+      "role": "Normal projectile sweep.",
+      "notes": {
+        "80DC65": "Occupied slots use the coordinate snapshot path.",
+        "80DC6B": "If $1F26 changed, switch to selective processing for following slots.",
+        "80DC70": "Eight $40-byte slots from $1318 to $1518 exclusive."
+      },
+      "count": 16
+    },
+    {
+      "at": "80DC7B",
+      "m": 8,
+      "x": 8,
+      "role": "Selective projectile sweep.",
+      "notes": {
+        "80DC87": "Positive occupied headers skip controller execution. Negative headers bypass the snapshot."
+      },
+      "count": 9
+    },
+    {
+      "at": "80DC8E",
+      "m": 8,
+      "x": 8,
+      "role": "Selective admission and next slot.",
+      "notes": {
+        "80DC90": "A skipped slot with negative status still refreshes visibility.",
+        "80DC99": "A cleared $1F26 returns the sweep to ordinary processing."
+      },
+      "count": 12
+    },
+    {
+      "at": "80DCA9",
+      "m": 8,
+      "x": 8,
+      "role": "Snapshot and clear the high status bit.",
+      "notes": {
+        "80DCAD": "Keep previous integer X and Y at +$22 and +$24.",
+        "80DCB3": "A8 selective and A16 ordinary paths converge at SEP.",
+        "80DCB7": "Clear only bit 7 of +$0E before dispatch."
+      },
+      "count": 8
+    },
+    {
+      "at": "80DCB9",
+      "m": 8,
+      "x": 8,
+      "role": "Dispatch from the current direct page with M8/X8.",
+      "notes": {
+        "80DCB9": "Double the local ID in a byte and transfer to X.",
+        "80DCBD": "The indexed word address resolves in program bank $80."
+      },
+      "count": 4
+    },
+    {
+      "at": "80DD20",
+      "m": 8,
+      "x": 8,
+      "role": "Body pool dispatch.",
+      "notes": {
+        "80DD24": "Family 3 body ID $52 uses $FA2F plus $A4."
+      },
+      "count": 4
+    },
+    {
+      "at": "80F636",
+      "m": 8,
+      "x": 8,
+      "role": "Small effect $1C bridge.",
+      "notes": {
+        "80F636": "Call the effect controller and return to the sweep."
+      },
+      "count": 2
+    },
+    {
+      "at": "80F67C",
+      "m": 8,
+      "x": 8,
+      "role": "Small effect $2B bridge.",
+      "notes": {
+        "80F67C": "Call the effect controller and return to the sweep."
+      },
+      "count": 2
+    },
+    {
+      "at": "80F9D9",
+      "m": 8,
+      "x": 8,
+      "role": "Enter the selected controller.",
+      "notes": {
+        "80F9D9": "JSL uses a 24-bit address. RTL returns to the bridge RTS."
+      },
+      "count": 2
+    },
+    {
+      "at": "80FCA1",
+      "m": 8,
+      "x": 8,
+      "role": "Blizzard Buffalo body bridge.",
+      "notes": {
+        "80FCA1": "Enter the owner controller. The two launch markers below are reached in different attacks."
+      },
+      "count": 2
+    }
+  ],
+  "fields": [
+    {
+      "base": "Projectile DP",
+      "offset": "+$00",
+      "size": 1,
+      "meaning": "Active header. Beam sets bit 6, while selective dispatch tests bit 7.",
+      "refs": [
+        "03CE6F",
+        "80DC83",
+        "089D59"
+      ]
+    },
+    {
+      "base": "Projectile DP",
+      "offset": "+$01",
+      "size": 1,
+      "meaning": "Main state 0 initializes, 2 updates, 4 disposes. Three other words alias 2.",
+      "refs": [
+        "03CE77",
+        "089CE6",
+        "089D42",
+        "089D71",
+        "089E3E",
+        "089F4B"
+      ]
+    },
+    {
+      "base": "Projectile DP",
+      "offset": "+$02",
+      "size": 1,
+      "meaning": "Shard flight 0, embedded 2, forced cleanup 1. Beam startup 0, expansion 2, hold 4, retraction 6.",
+      "refs": [
+        "089D44",
+        "089D92",
+        "089D97",
+        "089E12",
+        "089E40",
+        "089E73",
+        "089EAC",
+        "089EFB",
+        "089F00",
+        "089F52"
+      ]
+    },
+    {
+      "base": "Projectile DP",
+      "offset": "+$05",
+      "size": 2,
+      "meaning": "Integer X. Beam tail and ordinary launch position. Adjacent +$04 fraction survives integer writes.",
+      "refs": [
+        "03CE29",
+        "03CE50",
+        "089D10",
+        "089DE2",
+        "089F29"
+      ]
+    },
+    {
+      "base": "Projectile DP",
+      "offset": "+$08",
+      "size": 2,
+      "meaning": "Integer Y. Ordinary aim starts 20 above the body. Beam copies owner height.",
+      "refs": [
+        "03CE59",
+        "03CE98",
+        "089DFD",
+        "089F6B"
+      ]
+    },
+    {
+      "base": "Projectile DP",
+      "offset": "+$0A",
+      "size": 1,
+      "meaning": "ID $20 in the projectile pool.",
+      "refs": [
+        "03CE74",
+        "80DCB9"
+      ]
+    },
+    {
+      "base": "Projectile DP",
+      "offset": "+$0F",
+      "size": 1,
+      "meaning": "Sequence marker. Bit 7 gates beam extension and the second embedded sequence.",
+      "refs": [
+        "089E1B",
+        "089EA6"
+      ]
+    },
+    {
+      "base": "Projectile DP",
+      "offset": "+$11",
+      "size": 1,
+      "meaning": "Bit 6 selects right-facing motion and beam interval orientation. Wall impacts may change it.",
+      "refs": [
+        "03CE8C",
+        "089DD1",
+        "089DD9",
+        "089ED5",
+        "089F93",
+        "08A044"
+      ]
+    },
+    {
+      "base": "Projectile DP",
+      "offset": "+$1A",
+      "size": 2,
+      "meaning": "Ordinary bias becomes signed 8.8 X speed. Beam stores integer leading X.",
+      "refs": [
+        "03CE67",
+        "089D13",
+        "089D1E",
+        "089D53",
+        "089EB2",
+        "089EE8"
+      ]
+    },
+    {
+      "base": "Projectile DP",
+      "offset": "+$1C",
+      "size": 2,
+      "meaning": "Ordinary upward speed in 8.8 units.",
+      "refs": [
+        "089D0A"
+      ]
+    },
+    {
+      "base": "Projectile DP",
+      "offset": "+$1E",
+      "size": 2,
+      "meaning": "Ordinary acceleration bytes Y=$40 and X=0.",
+      "refs": [
+        "089D24",
+        "089D26"
+      ]
+    },
+    {
+      "base": "Projectile DP",
+      "offset": "+$20",
+      "size": 2,
+      "meaning": "Near descriptor pair address in bank $06. Flight $EE55, floor $EE5F, side $EE69 and beam $EE73.",
+      "refs": [
+        "089D05",
+        "089E02",
+        "089DE7",
+        "089D4F"
+      ]
+    },
+    {
+      "base": "Projectile DP",
+      "offset": "+$22",
+      "size": 4,
+      "meaning": "Prior integer X and Y recorded by normal sweep only.",
+      "refs": [
+        "80DCAD",
+        "80DCB1"
+      ]
+    },
+    {
+      "base": "Projectile DP",
+      "offset": "+$26",
+      "size": 1,
+      "meaning": "Contact value 3 ordinary, 2 beam. Beam checks the player separately.",
+      "refs": [
+        "089D34",
+        "089D69"
+      ]
+    },
+    {
+      "base": "Projectile DP",
+      "offset": "+$27",
+      "size": 1,
+      "meaning": "Ordinary HP 6. Beam starts at 9 but writes 32 before every active weapon check.",
+      "refs": [
+        "089D38",
+        "089D6D",
+        "089E84"
+      ]
+    },
+    {
+      "base": "Projectile DP",
+      "offset": "+$28",
+      "size": 1,
+      "meaning": "Response row 2 overrides the allocator default 3.",
+      "refs": [
+        "02D8FC",
+        "089D2C",
+        "089D5D"
+      ]
+    },
+    {
+      "base": "Projectile DP",
+      "offset": "+$2B",
+      "size": 1,
+      "meaning": "Bits 0 and 1 indicate sides. Floor bit 2 takes precedence.",
+      "refs": [
+        "089DBF"
+      ]
+    },
+    {
+      "base": "Projectile DP",
+      "offset": "+$30",
+      "size": 1,
+      "meaning": "Cleared before active collision processing.",
+      "refs": [
+        "089D28",
+        "089D7C"
+      ]
+    },
+    {
+      "base": "Projectile DP",
+      "offset": "+$36",
+      "size": 1,
+      "meaning": "Variant byte offset 0 shard, 2 beam.",
+      "refs": [
+        "03CE3A",
+        "03CE15",
+        "089CF7",
+        "089D7E",
+        "089F4E"
+      ]
+    },
+    {
+      "base": "Projectile DP",
+      "offset": "+$37",
+      "size": 1,
+      "meaning": "Embedded selector transition latch.",
+      "refs": [
+        "089E0E",
+        "089E17",
+        "089E1F"
+      ]
+    },
+    {
+      "base": "Projectile DP",
+      "offset": "+$38",
+      "size": 2,
+      "meaning": "Body direct-page address for overlap and live-count updates.",
+      "refs": [
+        "03CE9C",
+        "089E2A",
+        "089F60"
+      ]
+    },
+    {
+      "base": "Projectile DP",
+      "offset": "+$3A",
+      "size": 1,
+      "meaning": "First embedded sequence, incremented once for its successor.",
+      "refs": [
+        "089DED",
+        "089E08",
+        "089E21"
+      ]
+    },
+    {
+      "base": "Body DP",
+      "offset": "+$39",
+      "size": 1,
+      "meaning": "Beam hold timer initialized before allocation.",
+      "refs": [
+        "03CCFF",
+        "03CD16"
+      ]
+    },
+    {
+      "base": "Body DP",
+      "offset": "+$3A",
+      "size": 1,
+      "meaning": "Throw counter decremented after an attempt. Index the bias with the previous count minus one.",
+      "refs": [
+        "03CBE8",
+        "03CE5C"
+      ]
+    },
+    {
+      "base": "Body DP",
+      "offset": "+$3B",
+      "size": 1,
+      "meaning": "Count ordinary successes. Normal shatter decrements through the owner link on the next dispatch.",
+      "refs": [
+        "03CE3D",
+        "089F62"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$1F54",
+      "size": 1,
+      "meaning": "Body defeat value 4 forces a shard exit or cancels beam startup.",
+      "refs": [
+        "089D87",
+        "089E9A"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$1F56",
+      "size": 1,
+      "meaning": "Owner command 2 sustains extension or hold.",
+      "refs": [
+        "089EC3",
+        "089F03"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$1FAE",
+      "size": 1,
+      "meaning": "Stage $0C switches both beam room limits.",
+      "refs": [
+        "089ECC",
+        "089F0D"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$1E89",
+      "size": 1,
+      "meaning": "Nonzero shake breaks an embedded shard.",
+      "refs": [
+        "089E34"
+      ]
+    },
+    {
+      "base": "WRAM",
+      "offset": "$7FCD90",
+      "size": 1,
+      "meaning": "Freeze latch set before requesting role 4.",
+      "refs": [
+        "08A034",
+        "08A072",
+        "01D0C0",
+        "01D0DE"
+      ]
+    },
+    {
+      "base": "Bank $06",
+      "offset": "$EE81",
+      "size": 8,
+      "meaning": "Word pairs for lower ($1700,$0D00) and upper ($1900,$0F00) limits.",
+      "refs": [
+        "089EEA",
+        "089EEF",
+        "089F2B",
+        "089F30"
+      ]
+    },
+    {
+      "base": "Effect $1C DP",
+      "offset": "+$0B",
+      "size": 1,
+      "meaning": "Role byte 2 for the endpoint or 4 for player freeze.",
+      "refs": [
+        "08A0CB",
+        "08A0A0",
+        "01CFB7"
+      ]
+    },
+    {
+      "base": "Effect $1C DP",
+      "offset": "+$1A",
+      "size": 2,
+      "meaning": "Beam address supplied to both roles. The endpoint reads it, while freeze follows the player.",
+      "refs": [
+        "08A0A6",
+        "08A0D1",
+        "01D027"
+      ]
+    }
+  ],
+  "pointers": [
+    {
+      "at": "80F918",
+      "width": 2,
+      "bank": "80",
+      "target": "80F9D9",
+      "use": "80DCBD",
+      "meaning": "Word for ID $20 at table offset $40."
+    },
+    {
+      "at": "80F9DA",
+      "width": 3,
+      "bank": "08",
+      "target": "089CE6",
+      "use": "80F9D9",
+      "meaning": "Long target for ID $20."
+    },
+    {
+      "at": "089CEB",
+      "width": 2,
+      "bank": "08",
+      "target": "089CF7",
+      "use": "089CE8",
+      "meaning": "Main state offset $00."
+    },
+    {
+      "at": "089CED",
+      "width": 2,
+      "bank": "08",
+      "target": "089D7C",
+      "use": "089CE8",
+      "meaning": "Main state offset $02."
+    },
+    {
+      "at": "089CEF",
+      "width": 2,
+      "bank": "08",
+      "target": "089F4E",
+      "use": "089CE8",
+      "meaning": "Main state offset $04."
+    },
+    {
+      "at": "089CF1",
+      "width": 2,
+      "bank": "08",
+      "target": "089D7C",
+      "use": "089CE8",
+      "meaning": "Main state offset $06."
+    },
+    {
+      "at": "089CF3",
+      "width": 2,
+      "bank": "08",
+      "target": "089D7C",
+      "use": "089CE8",
+      "meaning": "Main state offset $08."
+    },
+    {
+      "at": "089CF5",
+      "width": 2,
+      "bank": "08",
+      "target": "089D7C",
+      "use": "089CE8",
+      "meaning": "Main state offset $0A."
+    },
+    {
+      "at": "089CFC",
+      "width": 2,
+      "bank": "08",
+      "target": "089D00",
+      "use": "089CF9",
+      "meaning": "Initialization variant offset $00."
+    },
+    {
+      "at": "089CFE",
+      "width": 2,
+      "bank": "08",
+      "target": "089D47",
+      "use": "089CF9",
+      "meaning": "Initialization variant offset $02."
+    },
+    {
+      "at": "089D83",
+      "width": 2,
+      "bank": "08",
+      "target": "089D87",
+      "use": "089D80",
+      "meaning": "Update variant offset $00."
+    },
+    {
+      "at": "089D85",
+      "width": 2,
+      "bank": "08",
+      "target": "089E73",
+      "use": "089D80",
+      "meaning": "Update variant offset $02."
+    },
+    {
+      "at": "089D48",
+      "width": 2,
+      "bank": "08",
+      "target": "089F6B",
+      "use": "089D47",
+      "meaning": "Initialize beam window."
+    },
+    {
+      "at": "089D74",
+      "width": 2,
+      "bank": "08",
+      "target": "08A0AC",
+      "use": "089D73",
+      "meaning": "Request the initial beam effect."
+    },
+    {
+      "at": "089D3D",
+      "width": 3,
+      "bank": "04",
+      "target": "04B967",
+      "use": "089D3C",
+      "meaning": "Ordinary sequence setup."
+    },
+    {
+      "at": "089D79",
+      "width": 3,
+      "bank": "04",
+      "target": "04B967",
+      "use": "089D78",
+      "meaning": "Beam sequence setup."
+    },
+    {
+      "at": "089DB3",
+      "width": 2,
+      "bank": "08",
+      "target": "089DB7",
+      "use": "089D99",
+      "meaning": "Ordinary phase offset 0."
+    },
+    {
+      "at": "089DB5",
+      "width": 2,
+      "bank": "08",
+      "target": "089E17",
+      "use": "089D99",
+      "meaning": "Ordinary phase offset 2."
+    },
+    {
+      "at": "089E92",
+      "width": 2,
+      "bank": "08",
+      "target": "089E9A",
+      "use": "089E75",
+      "meaning": "Beam phase offset 0."
+    },
+    {
+      "at": "089E94",
+      "width": 2,
+      "bank": "08",
+      "target": "089EC3",
+      "use": "089E75",
+      "meaning": "Beam phase offset 2."
+    },
+    {
+      "at": "089E96",
+      "width": 2,
+      "bank": "08",
+      "target": "089F03",
+      "use": "089E75",
+      "meaning": "Beam phase offset 4."
+    },
+    {
+      "at": "089E98",
+      "width": 2,
+      "bank": "08",
+      "target": "089F0B",
+      "use": "089E75",
+      "meaning": "Beam phase offset 6."
+    },
+    {
+      "at": "089D9D",
+      "width": 3,
+      "bank": "04",
+      "target": "04CB74",
+      "use": "089D9C",
+      "meaning": "Weapon scan."
+    },
+    {
+      "at": "089DA3",
+      "width": 3,
+      "bank": "04",
+      "target": "04CB31",
+      "use": "089DA2",
+      "meaning": "Player contact."
+    },
+    {
+      "at": "089DAC",
+      "width": 3,
+      "bank": "02",
+      "target": "02D636",
+      "use": "089DAB",
+      "meaning": "Camera gate."
+    },
+    {
+      "at": "089DB0",
+      "width": 3,
+      "bank": "04",
+      "target": "04B94A",
+      "use": "089DAF",
+      "meaning": "Sequence tick."
+    },
+    {
+      "at": "089DB8",
+      "width": 3,
+      "bank": "02",
+      "target": "02D6F8",
+      "use": "089DB7",
+      "meaning": "Integrate with acceleration."
+    },
+    {
+      "at": "089DBC",
+      "width": 3,
+      "bank": "04",
+      "target": "04C0F7",
+      "use": "089DBB",
+      "meaning": "Resolve terrain."
+    },
+    {
+      "at": "089E2D",
+      "width": 3,
+      "bank": "04",
+      "target": "04CC5C",
+      "use": "089E2C",
+      "meaning": "Overlap with linked owner."
+    },
+    {
+      "at": "089E4F",
+      "width": 3,
+      "bank": "02",
+      "target": "02D9C0",
+      "use": "089E4E",
+      "meaning": "First of five fragment attempts."
+    },
+    {
+      "at": "089E7D",
+      "width": 2,
+      "bank": "08",
+      "target": "089F91",
+      "use": "089E7C",
+      "meaning": "Compute beam bounds."
+    },
+    {
+      "at": "089E80",
+      "width": 2,
+      "bank": "08",
+      "target": "08A02F",
+      "use": "089E7F",
+      "meaning": "Test player interval."
+    },
+    {
+      "at": "089F57",
+      "width": 3,
+      "bank": "04",
+      "target": "04D6E0",
+      "use": "089F56",
+      "meaning": "Forced cleanup effect."
+    },
+    {
+      "at": "089F68",
+      "width": 3,
+      "bank": "02",
+      "target": "02D933",
+      "use": "089F67",
+      "meaning": "Release projectile slot."
+    },
+    {
+      "at": "08A03D",
+      "width": 3,
+      "bank": "02",
+      "target": "02DAB8",
+      "use": "08A03C",
+      "meaning": "Player vertical interval."
+    },
+    {
+      "at": "08A077",
+      "width": 2,
+      "bank": "08",
+      "target": "08A07C",
+      "use": "08A076",
+      "meaning": "Spawn linked freeze effect."
+    },
+    {
+      "at": "08A07F",
+      "width": 3,
+      "bank": "02",
+      "target": "02D859",
+      "use": "08A07E",
+      "meaning": "Small-slot allocation for role 4."
+    },
+    {
+      "at": "08A0AF",
+      "width": 3,
+      "bank": "02",
+      "target": "02D859",
+      "use": "08A0AE",
+      "meaning": "Small-slot allocation for role 2."
+    },
+    {
+      "at": "80DC66",
+      "width": 2,
+      "bank": "80",
+      "target": "80DCA9",
+      "use": "80DC65",
+      "meaning": "Ordinary dispatch with snapshot."
+    },
+    {
+      "at": "80DC8A",
+      "width": 2,
+      "bank": "80",
+      "target": "80DCB3",
+      "use": "80DC89",
+      "meaning": "Selective dispatch without snapshot."
+    },
+    {
+      "at": "03CE0B",
+      "width": 3,
+      "bank": "02",
+      "target": "02D8DE",
+      "use": "03CE0A",
+      "meaning": "Beam allocation."
+    },
+    {
+      "at": "03CE32",
+      "width": 3,
+      "bank": "02",
+      "target": "02D8DE",
+      "use": "03CE31",
+      "meaning": "Shard allocation."
+    },
+    {
+      "at": "03CE11",
+      "width": 2,
+      "bank": "03",
+      "target": "03CE6D",
+      "use": "03CE10",
+      "meaning": "Shared beam constructor."
+    },
+    {
+      "at": "03CE38",
+      "width": 2,
+      "bank": "03",
+      "target": "03CE6D",
+      "use": "03CE37",
+      "meaning": "Shared shard constructor."
+    },
+    {
+      "at": "03CBE6",
+      "width": 2,
+      "bank": "03",
+      "target": "03CE2F",
+      "use": "03CBE5",
+      "meaning": "Attempt one shard."
+    },
+    {
+      "at": "03CD06",
+      "width": 2,
+      "bank": "03",
+      "target": "03CE08",
+      "use": "03CD05",
+      "meaning": "Attempt a beam."
+    },
+    {
+      "at": "02D9CE",
+      "width": 3,
+      "bank": "02",
+      "target": "02D859",
+      "use": "02D9CD",
+      "meaning": "Small-slot allocation for each fragment."
+    },
+    {
+      "at": "80FAD3",
+      "width": 2,
+      "bank": "80",
+      "target": "80FCA1",
+      "use": "80DD24",
+      "meaning": "Owner word, actor ID $52."
+    },
+    {
+      "at": "80FCA2",
+      "width": 3,
+      "bank": "03",
+      "target": "03C861",
+      "use": "80FCA1",
+      "meaning": "Blizzard Buffalo body."
+    },
+    {
+      "at": "80F55F",
+      "width": 2,
+      "bank": "80",
+      "target": "80F636",
+      "use": "80DB1B",
+      "meaning": "Small object $1C."
+    },
+    {
+      "at": "80F637",
+      "width": 3,
+      "bank": "01",
+      "target": "01CFB7",
+      "use": "80F636",
+      "meaning": "Effect $1C entry."
+    },
+    {
+      "at": "80F57D",
+      "width": 2,
+      "bank": "80",
+      "target": "80F67C",
+      "use": "80DB1B",
+      "meaning": "Small object $2B."
+    },
+    {
+      "at": "80F67D",
+      "width": 3,
+      "bank": "02",
+      "target": "02FD2B",
+      "use": "80F67C",
+      "meaning": "Effect $2B entry."
+    },
+    {
+      "at": "01CFBE",
+      "width": 2,
+      "bank": "01",
+      "target": "01D025",
+      "use": "01CFB9",
+      "meaning": "Role 2."
+    },
+    {
+      "at": "01CFC0",
+      "width": 2,
+      "bank": "01",
+      "target": "01D077",
+      "use": "01CFB9",
+      "meaning": "Role 4."
+    },
+    {
+      "at": "01D07C",
+      "width": 2,
+      "bank": "01",
+      "target": "01D082",
+      "use": "01D079",
+      "meaning": "Begin hold."
+    },
+    {
+      "at": "01D07E",
+      "width": 2,
+      "bank": "01",
+      "target": "01D09C",
+      "use": "01D079",
+      "meaning": "Wait for marker."
+    },
+    {
+      "at": "01D080",
+      "width": 2,
+      "bank": "01",
+      "target": "01D0B6",
+      "use": "01D079",
+      "meaning": "Monitor hold."
+    }
+  ],
+  "gaps": [
+    "Static comparison only. BlizzardBeamControl.Advance retires on the trailing boundary. Native $08:9F38 selects main 4 but retains phase 6. The caller still writes the window enables and tests contact before cleanup next dispatch. Trace actual enable consumption and external teardown before inferring any visible difference.",
+    "Left-facing tail underflow at $08:9FEA bypasses the low world-bound store. The later player test may read prior scratch contents. A failed freeze allocation also leaves the latch set locally. External latch writers, out-of-room player reachability and slot exhaustion were not tested.",
+    "The listing tracks effect requests and role lifetimes. Detailed fragment motion, player hold service internals, common hit arbitration and exact dispatch timing in gameplay are outside this review."
+  ]
+}

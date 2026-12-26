@@ -1,0 +1,1425 @@
+{
+  "id": "x3-pool-f527-38",
+  "game": "X3",
+  "title": "Type 1 $38 follows a global mode and expires after 60 eligible ticks",
+  "summary": "X3 USA, SHA-1 B226F7EC59283B05C1E276E2F433893F45027CAC. Stage 13 record 30 places type 3 $5E at (1984, 2576) with parameter zero. Its terminal phase $0E can convert it to type 3 $5F. Neither $5F nor type 1 $38 has a direct placement. At startup offset four of $5F, $05:9A34 calls a producer that assigns $38 to a free $1818-pool slot. After initialization, $0D0E = $06 counts down regardless of $1F55. Other modes require $1F55 = $0A and use $0D0E as a byte offset. Mode $02 submits a conditional update, and mode $04 changes the local sequence only once.",
+  "sources": [
+    "EnemyExtractor/RomImage.cs",
+    "docs/levels/native-spatial-triggers.md",
+    "docs/parity/native-dispatch/x3.md",
+    "docs/parity/native-code/x3/x3-event-20.md"
+  ],
+  "blocks": [
+    {
+      "at": "02D859",
+      "m": 8,
+      "x": 16,
+      "role": "Begin free slot scan.",
+      "notes": {
+        "02D859": "Choose word slot checks and word indices."
+      },
+      "count": 1
+    },
+    {
+      "at": "02D85B",
+      "m": 16,
+      "x": 16,
+      "role": "Search the same 40 slots as the command sweep.",
+      "notes": {
+        "02D85B": "Start at $1818.",
+        "02D85E": "Read status and state as one word.",
+        "02D861": "Both bytes must be zero to reuse a slot.",
+        "02D865": "Each record spans $20 bytes.",
+        "02D86C": "Continue below exclusive limit $1D18.",
+        "02D86E": "On exhaustion retain word X and restore byte A."
+      },
+      "count": 10
+    },
+    {
+      "at": "02D870",
+      "m": 8,
+      "x": 16,
+      "role": "Report allocation failure.",
+      "notes": {
+        "02D870": "Return one, clearing Z."
+      },
+      "count": 2
+    },
+    {
+      "at": "02D8C1",
+      "m": 16,
+      "x": 16,
+      "role": "Report allocation success.",
+      "notes": {
+        "02D8C1": "Set Z and byte A without shrinking the selected index."
+      },
+      "count": 1
+    },
+    {
+      "at": "02D8C3",
+      "m": 8,
+      "x": 16,
+      "role": "Free slot return.",
+      "notes": {
+        "02D8C3": "X identifies the available record."
+      },
+      "count": 1
+    },
+    {
+      "at": "02D928",
+      "m": 8,
+      "x": 8,
+      "role": "Clear three slot words and restore byte A.",
+      "notes": {
+        "02D928": "Widen only the accumulator.",
+        "02D92A": "Clear status and state together.",
+        "02D92C": "Clear the state extension and one-time latch.",
+        "02D92E": "Clear the flags word. Other slot bytes remain untouched here.",
+        "02D930": "Restore byte accumulator before returning."
+      },
+      "count": 6
+    },
+    {
+      "at": "02E24B",
+      "m": 8,
+      "x": 8,
+      "role": "Accept a change only for the matching global condition.",
+      "notes": {
+        "02E250": "Require $0060 equal to two.",
+        "02E258": "Require $1F50 equal to the absolute scratch criterion, here zero.",
+        "02E260": "An unchanged $1F51 requires no new sequence.",
+        "02E262": "Keep the incoming value in byte X.",
+        "02E266": "A nonzero old value chooses the second argument.",
+        "02E268": "Replace the zero baseline with the incoming byte.",
+        "02E26B": "Use the first argument when the old value was zero.",
+        "02E26E": "Join the tail transfer with A set."
+      },
+      "count": 15
+    },
+    {
+      "at": "02E270",
+      "m": 8,
+      "x": 8,
+      "role": "Select the alternate value if the old comparison byte was nonzero.",
+      "notes": {
+        "02E270": "Also update the comparison byte along this path.",
+        "02E273": "Use $1C for this caller.",
+        "02E276": "Tail into sequence setup."
+      },
+      "count": 3
+    },
+    {
+      "at": "02E27A",
+      "m": 8,
+      "x": 8,
+      "role": "No change requested.",
+      "notes": {
+        "02E27A": "Return without modifying the comparison byte."
+      },
+      "count": 1
+    },
+    {
+      "at": "05939E",
+      "m": 8,
+      "x": 8,
+      "role": "Placed actor primary dispatch.",
+      "notes": {
+        "0593A0": "Offset four selects the terminal command table."
+      },
+      "count": 2
+    },
+    {
+      "at": "059726",
+      "m": 8,
+      "x": 8,
+      "role": "Conversion dispatch on the incoming type 3 actor.",
+      "notes": {
+        "059726": "Use the phase at +$3B as a byte offset.",
+        "059728": "The $0E command converts to selector $5F."
+      },
+      "count": 2
+    },
+    {
+      "at": "0597EF",
+      "m": 8,
+      "x": 8,
+      "role": "The parent can arise by conversion of an existing actor.",
+      "notes": {
+        "0597F1": "Replace the actor selector with $5F in this slot.",
+        "0597F3": "Reset the primary state.",
+        "0597F5": "Reset the secondary state.",
+        "0597F7": "Reset the nested state.",
+        "0597F9": "Clear the flags byte and leave the status in place."
+      },
+      "count": 7
+    },
+    {
+      "at": "059904",
+      "m": 8,
+      "x": 8,
+      "role": "Parent command dispatch.",
+      "notes": {
+        "059904": "Use the raw primary state as a byte offset.",
+        "059906": "Follow offset zero into the startup subtable."
+      },
+      "count": 2
+    },
+    {
+      "at": "059937",
+      "m": 8,
+      "x": 8,
+      "role": "Parent startup sequence.",
+      "notes": {
+        "059939": "The secondary state picks a bank-five handler using the raw byte offset."
+      },
+      "count": 2
+    },
+    {
+      "at": "0599C6",
+      "m": 8,
+      "x": 8,
+      "role": "Prepare the parent and reset shared counters.",
+      "notes": {
+        "0599CE": "Initialize $1F57 to $20.",
+        "0599DA": "Reset the shared progress byte.",
+        "0599DD": "Clear the comparison byte before child initialization.",
+        "0599E0": "Publish mode zero.",
+        "0599E9": "Store the low two bits of the helper result.",
+        "0599F1": "Store $B3 at parent +$16 before the subsequent spawn calls.",
+        "0599F9": "Use word coordinates and clear carry."
+      },
+      "count": 23
+    },
+    {
+      "at": "0599FB",
+      "m": 16,
+      "x": 8,
+      "role": "Compute the parent coordinates and record its address.",
+      "notes": {
+        "059A01": "Use the reference X plus $00B4.",
+        "059A0A": "Use the reference Y plus $0080.",
+        "059A0F": "Store word $EDA8 at +$20.",
+        "059A18": "Record the current D value at $1F1F.",
+        "059A1E": "Pass word $0740 to the shared helper.",
+        "059A22": "Restore byte A for the startup calls."
+      },
+      "count": 17
+    },
+    {
+      "at": "059A24",
+      "m": 8,
+      "x": 8,
+      "role": "Other setup calls precede the type 1 $38 request.",
+      "notes": {
+        "059A26": "Set bit zero of parent +$36.",
+        "059A28": "Start a series of local setup calls.",
+        "059A31": "The next call requests the child studied here."
+      },
+      "count": 6
+    },
+    {
+      "at": "059A34",
+      "m": 8,
+      "x": 8,
+      "role": "Issue the spawn request and advance on both outcomes.",
+      "notes": {
+        "059A34": "Try to create the type 1 child after earlier setup calls.",
+        "059A39": "Advance the parent to offset six.",
+        "059A3B": "Publish six regardless of spawn failure. The child progress gate requires $0A."
+      },
+      "count": 5
+    },
+    {
+      "at": "059A3F",
+      "m": 8,
+      "x": 8,
+      "role": "Prepare a word comparison at parent offset six.",
+      "notes": {
+        "059A3F": "Widen A."
+      },
+      "count": 1
+    },
+    {
+      "at": "059A41",
+      "m": 16,
+      "x": 8,
+      "role": "Wait on a word threshold.",
+      "notes": {
+        "059A47": "If bit fifteen of $09DD minus $0742 is clear, return with no transition.",
+        "059A49": "Restore byte width before the writes."
+      },
+      "count": 4
+    },
+    {
+      "at": "059A4B",
+      "m": 8,
+      "x": 8,
+      "role": "Start the parent delay.",
+      "notes": {
+        "059A4D": "Move to offset eight.",
+        "059A4F": "Publish eight, which still leaves ordinary child processing gated.",
+        "059A54": "Seed +$39 with $3C.",
+        "059A58": "Set bit six in $09E9."
+      },
+      "count": 7
+    },
+    {
+      "at": "059A5B",
+      "m": 16,
+      "x": 8,
+      "role": "Normalize A on the common exit.",
+      "notes": {
+        "059A5B": "This SEP also accepts byte A on the countdown return path."
+      },
+      "count": 1
+    },
+    {
+      "at": "059A5D",
+      "m": 8,
+      "x": 8,
+      "role": "Wait exit.",
+      "notes": {
+        "059A5D": "Return to the parent bridge."
+      },
+      "count": 1
+    },
+    {
+      "at": "059A5E",
+      "m": 8,
+      "x": 8,
+      "role": "Open the child progress gate after the first parent delay.",
+      "notes": {
+        "059A60": "A nonzero decremented byte returns. A seed of $3C reaches zero after 60 eligible calls.",
+        "059A64": "Advance the parent subtable to offset $0A.",
+        "059A66": "Publish $0A to admit the child dispatch table.",
+        "059A69": "Reset the comparison baseline. This can supersede the child initialization value."
+      },
+      "count": 6
+    },
+    {
+      "at": "059A88",
+      "m": 8,
+      "x": 8,
+      "role": "Run the phase handler before publishing the mode.",
+      "notes": {
+        "059A88": "Use the raw byte in +$03 without doubling.",
+        "059A8A": "The selected handler can change +$03.",
+        "059A8F": "Publish the resulting phase to the child mode address.",
+        "059A92": "Process the parent slot.",
+        "059A96": "Tail into its sequence timer."
+      },
+      "count": 6
+    },
+    {
+      "at": "059AA4",
+      "m": 8,
+      "x": 8,
+      "role": "Gate the first phase change on parent flags.",
+      "notes": {
+        "059AA6": "Wait while bit seven in +$0F is clear.",
+        "059AA8": "Begin at byte offset $1E.",
+        "059AAA": "Use word stores for the clear loop."
+      },
+      "count": 4
+    },
+    {
+      "at": "059AAC",
+      "m": 16,
+      "x": 8,
+      "role": "Clear a bounded range before publishing phase two.",
+      "notes": {
+        "059AAC": "Clear the indexed word at $0480 plus X.",
+        "059AB1": "Step down by two until the index is negative.",
+        "059AB3": "Resume byte stores."
+      },
+      "count": 5
+    },
+    {
+      "at": "059AB5",
+      "m": 8,
+      "x": 8,
+      "role": "Change to mode two.",
+      "notes": {
+        "059AC0": "The outer routine will publish this new phase after the remaining setup."
+      },
+      "count": 6
+    },
+    {
+      "at": "059ACB",
+      "m": 8,
+      "x": 8,
+      "role": "First phase return.",
+      "notes": {
+        "059ACB": "Return to the publisher."
+      },
+      "count": 1
+    },
+    {
+      "at": "059ACC",
+      "m": 8,
+      "x": 8,
+      "role": "Progress from mode two to four.",
+      "notes": {
+        "059ACF": "Wait if the tested byte is negative.",
+        "059AD3": "Write phase four.",
+        "059AD7": "Reload +$39 with $3C for the second delay."
+      },
+      "count": 7
+    },
+    {
+      "at": "059ADA",
+      "m": 8,
+      "x": 8,
+      "role": "Phase four waits for underflow before setting mode six.",
+      "notes": {
+        "059ADC": "BPL includes zero. Starting at $3C, it takes 61 decrements to reach $FF.",
+        "059AE0": "Mode six selects the separate child countdown path.",
+        "059AE4": "Clear bit zero in the parent control byte.",
+        "059AEC": "Start $1F57 at zero.",
+        "059AF1": "Start parent sequence $17."
+      },
+      "count": 13
+    },
+    {
+      "at": "059AF6",
+      "m": 8,
+      "x": 8,
+      "role": "Check the parent condition while the child counts down.",
+      "notes": {
+        "059AF9": "Test only the low pair of bits.",
+        "059AFD": "Three advances the parent phase.",
+        "059AFF": "Otherwise invoke the shared routine before publication."
+      },
+      "count": 6
+    },
+    {
+      "at": "059B04",
+      "m": 8,
+      "x": 8,
+      "role": "Parent transition out of phase six.",
+      "notes": {
+        "059B06": "Set phase eight. The child has no corresponding local table word.",
+        "059B0A": "Clear bit seven of the global byte.",
+        "059B0F": "Load the next parent delay with two.",
+        "059B11": "Return to publish phase eight."
+      },
+      "count": 7
+    },
+    {
+      "at": "059ED2",
+      "m": 8,
+      "x": 8,
+      "role": "Request a child slot with word indices.",
+      "notes": {
+        "059ED2": "Widen X for the allocator."
+      },
+      "count": 1
+    },
+    {
+      "at": "059ED4",
+      "m": 8,
+      "x": 16,
+      "role": "Initialize the child only if allocation succeeded.",
+      "notes": {
+        "059ED4": "The allocator returns a slot address in word X on Z set.",
+        "059ED8": "A nonzero return skips all child writes.",
+        "059EDA": "Increment the zero status to one.",
+        "059EDF": "Set selector $38 in the type 1 pool.",
+        "059EE4": "Copy the parent parameter byte +$16.",
+        "059EE7": "Zero the child byte +$18.",
+        "059EEA": "Switch to word coordinate copies."
+      },
+      "count": 9
+    },
+    {
+      "at": "059EEC",
+      "m": 16,
+      "x": 16,
+      "role": "Place the child at its parent coordinates.",
+      "notes": {
+        "059EEE": "Copy both X bytes.",
+        "059EF3": "Copy both Y bytes."
+      },
+      "count": 4
+    },
+    {
+      "at": "059EF6",
+      "m": 16,
+      "x": 16,
+      "role": "Normalize widths on both outcomes.",
+      "notes": {
+        "059EF6": "Word A on success or byte A on failure. SEP forces both registers to byte width."
+      },
+      "count": 1
+    },
+    {
+      "at": "059EF8",
+      "m": 8,
+      "x": 8,
+      "role": "Producer return.",
+      "notes": {
+        "059EF8": "The caller does not branch on the allocation result."
+      },
+      "count": 1
+    },
+    {
+      "at": "07FF6A",
+      "m": 8,
+      "x": 8,
+      "role": "Initialize exactly once and tail into sequence setup.",
+      "notes": {
+        "07FF6C": "A nonzero state enters the global mode tests.",
+        "07FF6E": "Move from state zero to one before the first tail call.",
+        "07FF72": "Set local byte +$11 to $3B.",
+        "07FF74": "Decrement only the low Y byte. A borrow does not change +$09.",
+        "07FF76": "Increment only the low X byte. A carry does not change +$06.",
+        "07FF7A": "Set local control byte +$12 to four.",
+        "07FF7E": "Seed the global comparison byte to six.",
+        "07FF83": "Store the countdown of $3C dispatches.",
+        "07FF87": "Start sequence $10 and return directly to the far caller."
+      },
+      "count": 15
+    },
+    {
+      "at": "07FF8B",
+      "m": 8,
+      "x": 8,
+      "role": "Evaluate the global mode before the progress gate.",
+      "notes": {
+        "07FF90": "Mode six skips the $1F55 test and dispatch table.",
+        "07FF97": "Only progress $0A admits other modes.",
+        "07FF99": "With the progress gate closed there is no update here."
+      },
+      "count": 7
+    },
+    {
+      "at": "07FF9A",
+      "m": 8,
+      "x": 8,
+      "role": "Dispatch once and then update the active slot.",
+      "notes": {
+        "07FF9A": "Load a raw byte offset. There is no multiply by two or mask.",
+        "07FF9D": "Local handlers return with RTS.",
+        "07FFA0": "Common slot processing also occurs on nonterminal countdown ticks.",
+        "07FFA4": "Tail into the sequence timer step."
+      },
+      "count": 4
+    },
+    {
+      "at": "07FFA8",
+      "m": 8,
+      "x": 8,
+      "role": "Countdown path when the external mode is six.",
+      "notes": {
+        "07FFA8": "Subtract a single tick without reloading on mode changes.",
+        "07FFAA": "A nonzero result rejoins common processing, bypassing the indexed call.",
+        "07FFAC": "The tick yielding zero clears the slot immediately."
+      },
+      "count": 3
+    },
+    {
+      "at": "07FFB8",
+      "m": 8,
+      "x": 8,
+      "role": "Offset zero does no local work.",
+      "notes": {
+        "07FFB8": "Return to the common processing path."
+      },
+      "count": 1
+    },
+    {
+      "at": "07FFB9",
+      "m": 8,
+      "x": 8,
+      "role": "Offset two prepares absolute scratch arguments.",
+      "notes": {
+        "07FFBB": "Write $1B to absolute $0000. D still points to the active slot.",
+        "07FFC0": "Write $1C as the alternative at absolute $0001.",
+        "07FFC3": "Require a zero value in the comparison against $1F50.",
+        "07FFC6": "Evaluate the shared condition against $0060, $1F50 and the comparison bytes.",
+        "07FFCA": "Continue in the common processing path."
+      },
+      "count": 7
+    },
+    {
+      "at": "07FFCB",
+      "m": 8,
+      "x": 8,
+      "role": "Offset four changes sequence on the first pass only.",
+      "notes": {
+        "07FFCD": "Skip setup if +$03 has already been set.",
+        "07FFCF": "Latch the first call.",
+        "07FFD3": "Set sequence $1B before common processing.",
+        "07FFD7": "Both paths return to $07:FFA0."
+      },
+      "count": 6
+    },
+    {
+      "at": "80DB07",
+      "m": 8,
+      "x": 8,
+      "role": "Begin ordinary slot sweep.",
+      "notes": {
+        "80DB07": "Use a word for the direct page base."
+      },
+      "count": 1
+    },
+    {
+      "at": "80DB09",
+      "m": 16,
+      "x": 8,
+      "role": "Install the ordinary slot base.",
+      "notes": {
+        "80DB09": "The first of 40 slots is at $1818.",
+        "80DB0C": "The loop reenters with the next address in A.",
+        "80DB0D": "Test the slot using byte registers."
+      },
+      "count": 3
+    },
+    {
+      "at": "80DB0F",
+      "m": 8,
+      "x": 8,
+      "role": "Sweep all nonzero status bytes.",
+      "notes": {
+        "80DB11": "An empty slot skips processing.",
+        "80DB15": "Clear bit seven before dispatch.",
+        "80DB19": "Double the ID for a two-byte pointer.",
+        "80DB1B": "Selector $38 uses the word at $80:F597.",
+        "80DB1E": "Use a word and clear carry before stepping."
+      },
+      "count": 9
+    },
+    {
+      "at": "80DB20",
+      "m": 16,
+      "x": 8,
+      "role": "Advance the current slot.",
+      "notes": {
+        "80DB21": "Add $20 to D.",
+        "80DB27": "Loop while the next base is below $1D18.",
+        "80DB29": "Reset both registers to bytes."
+      },
+      "count": 5
+    },
+    {
+      "at": "80DB2B",
+      "m": 8,
+      "x": 8,
+      "role": "Ordinary sweep return.",
+      "notes": {
+        "80DB2B": "Return from the ordinary sweep."
+      },
+      "count": 1
+    },
+    {
+      "at": "80DB2C",
+      "m": 8,
+      "x": 8,
+      "role": "Begin the restricted slot sweep.",
+      "notes": {
+        "80DB2C": "Use a word to install the starting base."
+      },
+      "count": 1
+    },
+    {
+      "at": "80DB2E",
+      "m": 16,
+      "x": 8,
+      "role": "Install the restricted slot base.",
+      "notes": {
+        "80DB2E": "Use the same pool as the ordinary sweep.",
+        "80DB32": "Test the status in byte mode."
+      },
+      "count": 3
+    },
+    {
+      "at": "80DB34",
+      "m": 8,
+      "x": 8,
+      "role": "Restrict full dispatch to negative status bytes.",
+      "notes": {
+        "80DB36": "Skip empty slots.",
+        "80DB38": "Positive status skips the command and tests flags instead.",
+        "80DB3C": "Clear bit seven in the slot flags before full dispatch.",
+        "80DB40": "Double +$0A to select a bank $80 word.",
+        "80DB42": "Call the same bridge as in the ordinary sweep.",
+        "80DB45": "Do not call the alternate helper after full dispatch."
+      },
+      "count": 10
+    },
+    {
+      "at": "80DB47",
+      "m": 8,
+      "x": 8,
+      "role": "Handle a positive status without executing the selector.",
+      "notes": {
+        "80DB49": "A clear +$0E bit seven suppresses even the helper.",
+        "80DB4B": "Call common slot processing only.",
+        "80DB4F": "Set word A and clear carry for the stride."
+      },
+      "count": 4
+    },
+    {
+      "at": "80DB51",
+      "m": 16,
+      "x": 8,
+      "role": "Advance to the next restricted slot.",
+      "notes": {
+        "80DB52": "Use the same $20-byte stride.",
+        "80DB58": "Stop before $1D18.",
+        "80DB5A": "Leave byte widths on exit."
+      },
+      "count": 5
+    },
+    {
+      "at": "80DB5C",
+      "m": 8,
+      "x": 8,
+      "role": "Restricted sweep return.",
+      "notes": {
+        "80DB5C": "Return to the controller."
+      },
+      "count": 1
+    },
+    {
+      "at": "80DD1C",
+      "m": 8,
+      "x": 8,
+      "role": "Select the type 3 actor command.",
+      "notes": {
+        "80DD1E": "Clear bit seven of the current flags.",
+        "80DD22": "Double the parent selector to $BE for ID $5F.",
+        "80DD24": "Take the word from the type 3 table."
+      },
+      "count": 6
+    },
+    {
+      "at": "80F6B8",
+      "m": 8,
+      "x": 8,
+      "role": "Bridge for pool $F527 selector $38.",
+      "notes": {
+        "80F6B8": "Long call retains the current slot in D.",
+        "80F6BC": "Return to the pool sweep after the far return."
+      },
+      "count": 2
+    },
+    {
+      "at": "80FCDD",
+      "m": 8,
+      "x": 8,
+      "role": "Placed $5E actor bridge.",
+      "notes": {
+        "80FCDD": "Enter the actor that can convert to $5F."
+      },
+      "count": 2
+    },
+    {
+      "at": "80FCE2",
+      "m": 8,
+      "x": 8,
+      "role": "Enter the converted actor.",
+      "notes": {
+        "80FCE2": "Call the parent in bank five.",
+        "80FCE6": "Return to the type 3 walk."
+      },
+      "count": 2
+    }
+  ],
+  "fields": [
+    {
+      "base": "Direct page",
+      "offset": "+$01",
+      "size": 1,
+      "meaning": "Initialization state. Zero initializes, nonzero uses the external mode.",
+      "refs": [
+        "07FF6A",
+        "07FF6E",
+        "02D92A"
+      ]
+    },
+    {
+      "base": "Direct page",
+      "offset": "+$03",
+      "size": 1,
+      "meaning": "Offset-four latch, checked once per visit and cleared on release.",
+      "refs": [
+        "07FFCB",
+        "07FFCF",
+        "02D92C"
+      ]
+    },
+    {
+      "base": "Direct page",
+      "offset": "+$11",
+      "size": 1,
+      "meaning": "Initialization parameter set to $3B.",
+      "refs": [
+        "07FF72"
+      ]
+    },
+    {
+      "base": "Direct page",
+      "offset": "+$12",
+      "size": 1,
+      "meaning": "Initialization parameter set to four.",
+      "refs": [
+        "07FF7A"
+      ]
+    },
+    {
+      "base": "Direct page",
+      "offset": "+$1E",
+      "size": 1,
+      "meaning": "Countdown seeded to $3C and decremented solely on direct mode-six calls.",
+      "refs": [
+        "07FF83",
+        "07FFA8"
+      ]
+    },
+    {
+      "base": "Absolute",
+      "offset": "0D0E",
+      "size": 1,
+      "meaning": "External mode. Six takes precedence over the progress test. Other values index the local handler words when admitted.",
+      "refs": [
+        "07FF8B",
+        "07FF9A",
+        "0599E0",
+        "059A8F"
+      ]
+    },
+    {
+      "base": "Absolute",
+      "offset": "0000",
+      "size": 1,
+      "meaning": "First conditional argument, $1B.",
+      "refs": [
+        "07FFBB"
+      ]
+    },
+    {
+      "base": "Absolute",
+      "offset": "0001",
+      "size": 1,
+      "meaning": "Second conditional argument, $1C.",
+      "refs": [
+        "07FFC0"
+      ]
+    },
+    {
+      "base": "Absolute",
+      "offset": "0002",
+      "size": 1,
+      "meaning": "Zero criterion for the conditional helper.",
+      "refs": [
+        "07FFC3",
+        "02E255"
+      ]
+    },
+    {
+      "base": "Absolute",
+      "offset": "0060",
+      "size": 1,
+      "meaning": "The conditional update requires value two.",
+      "refs": [
+        "02E24B"
+      ]
+    },
+    {
+      "base": "Absolute",
+      "offset": "1F50",
+      "size": 1,
+      "meaning": "Compared with the zero criterion at $0002.",
+      "refs": [
+        "02E252",
+        "02E255"
+      ]
+    },
+    {
+      "base": "Absolute",
+      "offset": "1F51",
+      "size": 1,
+      "meaning": "Incoming comparison byte, copied to $1F56 if the helper accepts a change.",
+      "refs": [
+        "02E25A",
+        "02E262",
+        "02E268",
+        "02E270"
+      ]
+    },
+    {
+      "base": "Absolute",
+      "offset": "1F56",
+      "size": 1,
+      "meaning": "Global comparison baseline set to six during initialization. Its previous value chooses which argument to apply upon a change.",
+      "refs": [
+        "07FF7E",
+        "02E25D",
+        "02E263",
+        "02E268",
+        "02E270",
+        "0599DD",
+        "059A69"
+      ]
+    },
+    {
+      "base": "Direct page",
+      "offset": "+$00",
+      "size": 1,
+      "meaning": "Status becomes one after successful allocation. The restricted sweep bypasses the selector for positive status.",
+      "refs": [
+        "059EDA",
+        "80DB0F",
+        "80DB34",
+        "02D92A"
+      ]
+    },
+    {
+      "base": "Direct page",
+      "offset": "+$05",
+      "size": 2,
+      "meaning": "X copied as a word at spawn. Initialization increments only the low byte.",
+      "refs": [
+        "059EEE",
+        "07FF76"
+      ]
+    },
+    {
+      "base": "Direct page",
+      "offset": "+$08",
+      "size": 2,
+      "meaning": "Y copied as a word at spawn. Initialization decrements only the low byte.",
+      "refs": [
+        "059EF3",
+        "07FF74"
+      ]
+    },
+    {
+      "base": "Direct page",
+      "offset": "+$0A",
+      "size": 1,
+      "meaning": "ID $38 indexes the $F527 command table.",
+      "refs": [
+        "059EDF",
+        "80DB17",
+        "80DB3E"
+      ]
+    },
+    {
+      "base": "Direct page",
+      "offset": "+$0E",
+      "size": 1,
+      "meaning": "Bit seven is cleared before full dispatch and gates alternate processing for restricted positive statuses.",
+      "refs": [
+        "80DB15",
+        "80DB3C",
+        "80DB47",
+        "02D92E"
+      ]
+    },
+    {
+      "base": "Direct page",
+      "offset": "+$16",
+      "size": 1,
+      "meaning": "Parameter byte inherited from the parent on successful creation.",
+      "refs": [
+        "059EE2",
+        "059EE4"
+      ]
+    },
+    {
+      "base": "Direct page",
+      "offset": "+$18",
+      "size": 1,
+      "meaning": "Byte explicitly cleared at creation.",
+      "refs": [
+        "059EE7"
+      ]
+    },
+    {
+      "base": "Type 3 parent",
+      "offset": "+$0A",
+      "size": 1,
+      "meaning": "The conversion writes ID $5F to the parent selector byte.",
+      "refs": [
+        "0597F1",
+        "80DD20"
+      ]
+    },
+    {
+      "base": "Type 3 parent",
+      "offset": "+$01",
+      "size": 1,
+      "meaning": "Primary byte reset during conversion. Offset zero enters the startup table.",
+      "refs": [
+        "0597F3",
+        "059904"
+      ]
+    },
+    {
+      "base": "Type 3 parent",
+      "offset": "+$16",
+      "size": 1,
+      "meaning": "Parent parameter copied directly to the child.",
+      "refs": [
+        "059EE2",
+        "059EE4",
+        "0599F1"
+      ]
+    },
+    {
+      "base": "Type 3 parent",
+      "offset": "+$02",
+      "size": 1,
+      "meaning": "Startup state moves through $06, $08 and $0A and is mirrored into $1F55 on these transitions.",
+      "refs": [
+        "059937",
+        "059A39",
+        "059A4D",
+        "059A64"
+      ]
+    },
+    {
+      "base": "Type 3 parent",
+      "offset": "+$03",
+      "size": 1,
+      "meaning": "Current phase dispatched before its value is mirrored to $0D0E.",
+      "refs": [
+        "059A88",
+        "059A8D",
+        "059AC0",
+        "059AD3",
+        "059AE0",
+        "059B06"
+      ]
+    },
+    {
+      "base": "Type 3 parent",
+      "offset": "+$39",
+      "size": 1,
+      "meaning": "Two delays seeded to $3C. The first ends on zero, the second on a negative result.",
+      "refs": [
+        "059A54",
+        "059A5E",
+        "059AD7",
+        "059ADA"
+      ]
+    },
+    {
+      "base": "Absolute",
+      "offset": "1F55",
+      "size": 1,
+      "meaning": "Published startup progress. The child needs $0A except in mode six.",
+      "refs": [
+        "0599DA",
+        "059A3B",
+        "059A4F",
+        "059A66",
+        "07FF92"
+      ]
+    },
+    {
+      "base": "Absolute",
+      "offset": "1F57",
+      "size": 1,
+      "meaning": "Parent clears this value on entry to mode six. Low bits equal to three advance it to mode eight.",
+      "refs": [
+        "0599CE",
+        "059AEC",
+        "059AF6",
+        "059AF9"
+      ]
+    },
+    {
+      "base": "Type 3 parent",
+      "offset": "+$3B",
+      "size": 1,
+      "meaning": "Terminal subcommand byte. Offset $0E selects conversion to $5F.",
+      "refs": [
+        "059726",
+        "059728"
+      ]
+    },
+    {
+      "base": "Type 3 parent",
+      "offset": "+$05",
+      "size": 2,
+      "meaning": "Parent X initialized from the current reference plus $B4, later copied to the child.",
+      "refs": [
+        "059A01",
+        "059EEC"
+      ]
+    },
+    {
+      "base": "Type 3 parent",
+      "offset": "+$08",
+      "size": 2,
+      "meaning": "Parent Y initialized from the current reference plus $80, later copied to the child.",
+      "refs": [
+        "059A0A",
+        "059EF1"
+      ]
+    }
+  ],
+  "pointers": [
+    {
+      "at": "02E277",
+      "width": 3,
+      "bank": "04",
+      "target": "04B967",
+      "use": "02E276",
+      "meaning": "Update sequence if the comparison succeeds."
+    },
+    {
+      "at": "0593A7",
+      "width": 2,
+      "bank": "05",
+      "target": "059726",
+      "use": "0593A0",
+      "meaning": "The terminal command table contains the conversion."
+    },
+    {
+      "at": "059739",
+      "width": 2,
+      "bank": "05",
+      "target": "0597EF",
+      "use": "059728",
+      "meaning": "Offset $0E invokes the in-place conversion."
+    },
+    {
+      "at": "059909",
+      "width": 2,
+      "bank": "05",
+      "target": "059937",
+      "use": "059906",
+      "meaning": "Parent primary state zero leads to the startup sequence."
+    },
+    {
+      "at": "05993C",
+      "width": 2,
+      "bank": "05",
+      "target": "059948",
+      "use": "059939",
+      "meaning": "Offset zero."
+    },
+    {
+      "at": "05993E",
+      "width": 2,
+      "bank": "05",
+      "target": "059986",
+      "use": "059939",
+      "meaning": "Offset two."
+    },
+    {
+      "at": "059940",
+      "width": 2,
+      "bank": "05",
+      "target": "0599C6",
+      "use": "059939",
+      "meaning": "Offset four contains the child production path."
+    },
+    {
+      "at": "059942",
+      "width": 2,
+      "bank": "05",
+      "target": "059A3F",
+      "use": "059939",
+      "meaning": "Offset six."
+    },
+    {
+      "at": "059944",
+      "width": 2,
+      "bank": "05",
+      "target": "059A5E",
+      "use": "059939",
+      "meaning": "Offset eight runs a delay."
+    },
+    {
+      "at": "059946",
+      "width": 2,
+      "bank": "05",
+      "target": "059A88",
+      "use": "059939",
+      "meaning": "Offset $0A publishes the mode byte."
+    },
+    {
+      "at": "0599E4",
+      "width": 3,
+      "bank": "04",
+      "target": "04BE35",
+      "use": "0599E3",
+      "meaning": "Obtain a value for the low two bits of +$35."
+    },
+    {
+      "at": "059A1F",
+      "width": 3,
+      "bank": "04",
+      "target": "04D24B",
+      "use": "059A1E",
+      "meaning": "Shared setup with word $0740."
+    },
+    {
+      "at": "059A29",
+      "width": 2,
+      "bank": "05",
+      "target": "059E78",
+      "use": "059A28",
+      "meaning": "Earlier setup call before the $38 producer."
+    },
+    {
+      "at": "059A2C",
+      "width": 2,
+      "bank": "05",
+      "target": "059E8A",
+      "use": "059A2B",
+      "meaning": "Earlier setup call before the $38 producer."
+    },
+    {
+      "at": "059A2F",
+      "width": 2,
+      "bank": "05",
+      "target": "059E9A",
+      "use": "059A2E",
+      "meaning": "Earlier setup call before the $38 producer."
+    },
+    {
+      "at": "059A32",
+      "width": 2,
+      "bank": "05",
+      "target": "059F62",
+      "use": "059A31",
+      "meaning": "Earlier setup call before the $38 producer."
+    },
+    {
+      "at": "059A35",
+      "width": 2,
+      "bank": "05",
+      "target": "059ED2",
+      "use": "059A34",
+      "meaning": "Prepare the type 1 $38 slot if possible."
+    },
+    {
+      "at": "059A93",
+      "width": 3,
+      "bank": "02",
+      "target": "02D636",
+      "use": "059A92",
+      "meaning": "Parent slot processing after publishing the mode."
+    },
+    {
+      "at": "059A97",
+      "width": 3,
+      "bank": "04",
+      "target": "04B94A",
+      "use": "059A96",
+      "meaning": "Parent sequence step."
+    },
+    {
+      "at": "059A9A",
+      "width": 2,
+      "bank": "05",
+      "target": "059AA4",
+      "use": "059A8A",
+      "meaning": "Phase zero uses the sign of +$0F."
+    },
+    {
+      "at": "059A9C",
+      "width": 2,
+      "bank": "05",
+      "target": "059ACC",
+      "use": "059A8A",
+      "meaning": "Phase two tests the sign of $1F3F."
+    },
+    {
+      "at": "059A9E",
+      "width": 2,
+      "bank": "05",
+      "target": "059ADA",
+      "use": "059A8A",
+      "meaning": "Phase four waits for byte underflow."
+    },
+    {
+      "at": "059AA0",
+      "width": 2,
+      "bank": "05",
+      "target": "059AF6",
+      "use": "059A8A",
+      "meaning": "Phase six starts the child countdown path."
+    },
+    {
+      "at": "059AA2",
+      "width": 2,
+      "bank": "05",
+      "target": "059B12",
+      "use": "059A8A",
+      "meaning": "Phase eight is also present in the parent table."
+    },
+    {
+      "at": "059AF2",
+      "width": 3,
+      "bank": "04",
+      "target": "04B967",
+      "use": "059AF1",
+      "meaning": "Set the parent sequence when entering mode six."
+    },
+    {
+      "at": "059B00",
+      "width": 3,
+      "bank": "02",
+      "target": "02E1FD",
+      "use": "059AFF",
+      "meaning": "Shared update while phase six is active."
+    },
+    {
+      "at": "059ED5",
+      "width": 3,
+      "bank": "02",
+      "target": "02D859",
+      "use": "059ED4",
+      "meaning": "Scan the pool at $1818."
+    },
+    {
+      "at": "07FF88",
+      "width": 3,
+      "bank": "04",
+      "target": "04B967",
+      "use": "07FF87",
+      "meaning": "Initial sequence setup via tail transfer."
+    },
+    {
+      "at": "07FFA1",
+      "width": 3,
+      "bank": "02",
+      "target": "02D636",
+      "use": "07FFA0",
+      "meaning": "Shared slot processing before the timer step."
+    },
+    {
+      "at": "07FFA5",
+      "width": 3,
+      "bank": "04",
+      "target": "04B94A",
+      "use": "07FFA4",
+      "meaning": "Clock the current sequence."
+    },
+    {
+      "at": "07FFAD",
+      "width": 3,
+      "bank": "02",
+      "target": "02D928",
+      "use": "07FFAC",
+      "meaning": "Release the active slot on countdown expiry."
+    },
+    {
+      "at": "07FFB0",
+      "width": 2,
+      "bank": "07",
+      "target": "07FFB8",
+      "use": "07FF9D",
+      "meaning": "Offset zero returns immediately."
+    },
+    {
+      "at": "07FFB2",
+      "width": 2,
+      "bank": "07",
+      "target": "07FFB9",
+      "use": "07FF9D",
+      "meaning": "Offset two prepares conditional arguments."
+    },
+    {
+      "at": "07FFB4",
+      "width": 2,
+      "bank": "07",
+      "target": "07FFCB",
+      "use": "07FF9D",
+      "meaning": "Offset four selects a one-time transition."
+    },
+    {
+      "at": "07FFB6",
+      "width": 2,
+      "bank": "07",
+      "target": "07FFCB",
+      "use": "07FF9D",
+      "meaning": "The fourth word aliases offset four. A stable mode six takes the direct countdown branch instead."
+    },
+    {
+      "at": "07FFC7",
+      "width": 3,
+      "bank": "02",
+      "target": "02E24B",
+      "use": "07FFC6",
+      "meaning": "Submit scratch values to the conditional update helper."
+    },
+    {
+      "at": "07FFD4",
+      "width": 3,
+      "bank": "04",
+      "target": "04B967",
+      "use": "07FFD3",
+      "meaning": "One-time change to sequence $1B."
+    },
+    {
+      "at": "80DB4C",
+      "width": 3,
+      "bank": "02",
+      "target": "02D636",
+      "use": "80DB4B",
+      "meaning": "Conditional processing of positive-status slots in the restricted sweep."
+    },
+    {
+      "at": "80F597",
+      "width": 2,
+      "bank": "80",
+      "target": "80F6B8",
+      "use": "80DB1B",
+      "meaning": "Selector $38 doubled to $70 selects this local bridge in the ordinary sweep."
+    },
+    {
+      "at": "80F6B9",
+      "width": 3,
+      "bank": "07",
+      "target": "07FF6A",
+      "use": "80F6B8",
+      "meaning": "Three-byte entry operand for selector $38."
+    },
+    {
+      "at": "80FAEB",
+      "width": 2,
+      "bank": "80",
+      "target": "80FCDD",
+      "use": "80DD24",
+      "meaning": "Stage 13 record 30 at $3C:FBCA selects type 3 $5E."
+    },
+    {
+      "at": "80FAED",
+      "width": 2,
+      "bank": "80",
+      "target": "80FCE2",
+      "use": "80DD24",
+      "meaning": "Type 3 $5F is the parent dispatch slot, distinct from type 1 $38."
+    },
+    {
+      "at": "80FCDE",
+      "width": 3,
+      "bank": "05",
+      "target": "05939E",
+      "use": "80FCDD",
+      "meaning": "Placed actor dispatch entry."
+    },
+    {
+      "at": "80FCE3",
+      "width": 3,
+      "bank": "05",
+      "target": "059904",
+      "use": "80FCE2",
+      "meaning": "Converted type 3 actor entry."
+    }
+  ],
+  "gaps": [
+    "The parent can publish mode eight when the low two bits of $1F57 are three. The child table only covers offsets zero through six and does not guard its index. The reviewed path does not prove that the child always receives 60 eligible calls before the parent advances, or that a live child ever sees eight.",
+    "The count of 60 applies to eligible calls in mode $06. Freeze behavior, skipped dispatches and any outside writes can affect elapsed game time. The local code establishes no managed class identity or parity.",
+    "Parent phases outside the startup path and intervening setup helpers are not fully decoded here. The conversion and the allocation describe a possible route. They do not establish an actual stage encounter."
+  ]
+}

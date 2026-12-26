@@ -1,0 +1,1635 @@
+{
+  "id": "x3-pool-f8d8-1e",
+  "game": "X3",
+  "title": "Dr. Doppler projectile $1E uses separate aimed and linked updates",
+  "summary": "X3 USA. Dr. Doppler actor $48 with parameter zero reaches both emitters from $13:D58A. The stage extract has stage $0C records 53 and 56 for this actor, with parameters one and zero respectively. The first takes a different branch. Projectile $1E has no direct placement family. Directory $80:F8D8 resolves its slot $80:F914 to $80:F9CF and then $05:B1DB. Moving shots aim from an offset center. The linked form tracks the owner, skips presentation on even ticks during ordinary tracking, then changes only the low X byte during extension. Both forms schedule removal on lifecycle four. XSharp and HunterBaseStudio share the verified $02:D8DE allocator receipt in their Neon Tiger research. The same eight-slot pool applies here.",
+  "sources": [
+    "docs/parity/native-code/x3/x3-gravity-beetle.md",
+    "docs/parity/native-code/x3/x3-service-02df64.md",
+    "XSharp.Bosses.X3/X3BossProjectiles.cs",
+    "docs/bosses/X3.md",
+    "docs/parity/native-code/x3/x3-stage-route.md",
+    "XSharp.Enemies.X3/Enemies/Functional/MetaCapsuleShot.cs",
+    "MegaEDXCore/Research/mmx3-neon-tiger.json",
+    "XSharp.Bosses.X3/Module.cs"
+  ],
+  "blocks": [
+    {
+      "at": "80F9CF",
+      "m": 8,
+      "x": 8,
+      "role": "Hostile projectile $1E long-call bridge.",
+      "notes": {
+        "80F9CF": "Invoke $05:B1DB using the long operand.",
+        "80F9D3": "Return to the scheduler that called the short dispatch routine."
+      },
+      "count": 2
+    },
+    {
+      "at": "05B1DB",
+      "m": 8,
+      "x": 8,
+      "role": "Lifecycle dispatch. No doubling or local bounds check.",
+      "notes": {
+        "05B1DB": "Use +$01 as a byte offset in program bank $05.",
+        "05B1DD": "Six words occupy $B1E0 through $B1EB."
+      },
+      "count": 2
+    },
+    {
+      "at": "05B1EC",
+      "m": 8,
+      "x": 8,
+      "role": "Lifecycle six delegates to the reaction service on a negative status or an expired counter.",
+      "notes": {
+        "05B1EE": "Negative +$33 bypasses the countdown.",
+        "05B1F0": "Decrement a byte, wrapping an initial zero to $FF.",
+        "05B1F2": "Nonzero remaining uses the active handler without changing +$01.",
+        "05B1F4": "The zero or negative-status case tail-calls the common reaction routine."
+      },
+      "count": 5
+    },
+    {
+      "at": "05B1F8",
+      "m": 8,
+      "x": 8,
+      "role": "Lifecycle eight resumes at phase two.",
+      "notes": {
+        "05B1FA": "Write the linked substate, leaving lifecycle untouched here.",
+        "05B1FC": "Reach active dispatch directly."
+      },
+      "count": 3
+    },
+    {
+      "at": "05B1FE",
+      "m": 8,
+      "x": 8,
+      "role": "Lifecycle ten runs the common linked service. The other alternate paths join at $B202.",
+      "notes": {
+        "05B1FE": "Call the linked service before executing the variant update.",
+        "05B202": "Re-enter the active branch without returning to the lifecycle table."
+      },
+      "count": 2
+    },
+    {
+      "at": "05B205",
+      "m": 8,
+      "x": 8,
+      "role": "Setup variant dispatch.",
+      "notes": {
+        "05B205": "Use the incoming +$0B byte as an unscaled offset.",
+        "05B207": "Only offsets zero and two precede executable setup."
+      },
+      "count": 2
+    },
+    {
+      "at": "05B20E",
+      "m": 8,
+      "x": 8,
+      "role": "Moving setup offsets the origin, computes velocity and installs script two. No motion tick yet.",
+      "notes": {
+        "05B212": "Bit 6 controls a two-word horizontal offset lookup.",
+        "05B21D": "Store local descriptor word $EE31.",
+        "05B222": "DBR $06 gives -19 for bit 6 clear and +19 for bit 6 set.",
+        "05B225": "Add to the entire integer X word.",
+        "05B22C": "The subtraction is byte-wide. Borrow does not propagate to +$09.",
+        "05B232": "Set current counter six.",
+        "05B234": "Initialize the adjacent byte to the same value.",
+        "05B238": "Move lifecycle to two.",
+        "05B23A": "Calculate the direction from the adjusted position toward the player.",
+        "05B240": "Two byte shifts yield a four-byte stride.",
+        "05B243": "Read the first component word.",
+        "05B246": "Double this component before storage.",
+        "05B249": "The second word is two bytes later.",
+        "05B24D": "Store its doubled value.",
+        "05B253": "Use script selector two and return directly to the bridge."
+      },
+      "count": 36
+    },
+    {
+      "at": "05B257",
+      "m": 8,
+      "x": 8,
+      "role": "Linked setup sets an extra activation flag, initializes the receiver and selects script three.",
+      "notes": {
+        "05B259": "OR $40 into the active byte.",
+        "05B25D": "Descriptor low byte.",
+        "05B261": "Descriptor high byte yields $EE35.",
+        "05B265": "Write $0D to the extra receiver field.",
+        "05B269": "Initialize both adjacent counters to eight.",
+        "05B26F": "Set lifecycle to two. The initial linked phase is inherited.",
+        "05B273": "Install script three and return without a presentation update."
+      },
+      "count": 15
+    },
+    {
+      "at": "05B277",
+      "m": 8,
+      "x": 8,
+      "role": "Active update dispatch by variant.",
+      "notes": {
+        "05B277": "The variant remains a raw word-table offset.",
+        "05B279": "Each variant checks shared lifecycle before any other action."
+      },
+      "count": 2
+    },
+    {
+      "at": "05B280",
+      "m": 8,
+      "x": 8,
+      "role": "Moving owner-lifecycle check and common delayed release.",
+      "notes": {
+        "05B285": "Continue only if the shared lifecycle differs from four.",
+        "05B287": "Zero visibility also jumps here after motion.",
+        "05B289": "Schedule removal on a later dispatch.",
+        "05B28B": "No further movement or script advance on this exit."
+      },
+      "count": 6
+    },
+    {
+      "at": "05B28C",
+      "m": 8,
+      "x": 8,
+      "role": "Moving callback order is motion, presentation, contact, then clock if still visible.",
+      "notes": {
+        "05B28C": "Advance position with the velocity words.",
+        "05B290": "Refresh the camera test and presentation byte.",
+        "05B294": "Run the shared contact path before reading visibility.",
+        "05B29A": "Zero visibility selects lifecycle four.",
+        "05B29C": "Advance the current script only on the nonzero path."
+      },
+      "count": 6
+    },
+    {
+      "at": "05B2A0",
+      "m": 8,
+      "x": 8,
+      "role": "Linked owner-lifecycle check and delayed release.",
+      "notes": {
+        "05B2A5": "Only exact equality with four skips the phase table.",
+        "05B2A7": "Phase four can also request release here.",
+        "05B2A9": "Write lifecycle four and return."
+      },
+      "count": 6
+    },
+    {
+      "at": "05B2AC",
+      "m": 8,
+      "x": 8,
+      "role": "Linked phase dispatch.",
+      "notes": {
+        "05B2AC": "Load the raw offset from +$02.",
+        "05B2AE": "The three valid entries are at offsets zero, two and four."
+      },
+      "count": 2
+    },
+    {
+      "at": "05B2B1",
+      "m": 8,
+      "x": 8,
+      "role": "Linked common tail. A phase-two parity branch can skip its first call.",
+      "notes": {
+        "05B2B1": "Refresh presentation unless the branch joins at $B2B5.",
+        "05B2B5": "Run the receiver scan even when the presentation call is skipped.",
+        "05B2B9": "Run the other contact check next.",
+        "05B2BD": "No explicit visibility-based retirement here."
+      },
+      "count": 4
+    },
+    {
+      "at": "05B2C7",
+      "m": 8,
+      "x": 8,
+      "role": "Linked phase zero tests the existing control sign before the common tail ticks.",
+      "notes": {
+        "05B2C9": "Nonnegative control leaves the phase unchanged.",
+        "05B2CD": "Negative control selects tracking on the next dispatch.",
+        "05B2D1": "Install script four before this same update reaches the common tick.",
+        "05B2D5": "Neither branch copies owner position here."
+      },
+      "count": 7
+    },
+    {
+      "at": "05B2D8",
+      "m": 8,
+      "x": 8,
+      "role": "Linked phase two copies both owner integer words before testing the shared substate.",
+      "notes": {
+        "05B2DA": "Read the 16-bit reference in +$3C.",
+        "05B2DF": "Copy only integer X, leaving +$04 alone.",
+        "05B2E4": "Copy only integer Y.",
+        "05B2ED": "Substate $0C requests the final phase regardless of parity.",
+        "05B2F2": "Otherwise inspect only bit zero of $09CB.",
+        "05B2F4": "Even values skip the presentation refresh but keep both contact calls and the tick.",
+        "05B2F6": "Odd values refresh presentation first."
+      },
+      "count": 14
+    },
+    {
+      "at": "05B306",
+      "m": 8,
+      "x": 8,
+      "role": "Linked phase four checks the shared substate before modifying the horizontal position.",
+      "notes": {
+        "05B30B": "Substate $10 exits through the delayed-release store.",
+        "05B30D": "Only the index registers widen.",
+        "05B30F": "Load the owner pointer again.",
+        "05B315": "Bit 6 clear selects subtraction.",
+        "05B317": "Read only the low byte of owner integer X.",
+        "05B31B": "Add 18 modulo 256.",
+        "05B31D": "Join the low-byte write."
+      },
+      "count": 12
+    },
+    {
+      "at": "05B32F",
+      "m": 8,
+      "x": 8,
+      "role": "Lifecycle four exits via the common release routine.",
+      "notes": {
+        "05B32F": "The active handlers schedule this tail for a later pass."
+      },
+      "count": 1
+    },
+    {
+      "at": "80DC59",
+      "m": 8,
+      "x": 8,
+      "role": "Normal pass over eight $40-byte entries. Rechecks the mode byte after each slot.",
+      "notes": {
+        "80DC5B": "First direct page $1318.",
+        "80DC5F": "Dispatch with M and X narrow.",
+        "80DC63": "Inactive slots skip the handler.",
+        "80DC65": "Call the coordinate-snapshot entry.",
+        "80DC6B": "A changed mode can switch into the restricted loop mid-pass.",
+        "80DC70": "Advance by $40.",
+        "80DC73": "Exclusive end $1518."
+      },
+      "count": 16
+    },
+    {
+      "at": "80DC8E",
+      "m": 8,
+      "x": 8,
+      "role": "A positive active byte under restriction can repeat presentation alone.",
+      "notes": {
+        "80DC90": "Skip if the previous presentation sign was clear.",
+        "80DC92": "No actor invocation on this path.",
+        "80DC99": "A cleared restriction transfers to the ordinary stride.",
+        "80DCA1": "Same eight-slot bound."
+      },
+      "count": 12
+    },
+    {
+      "at": "80DCA9",
+      "m": 8,
+      "x": 8,
+      "role": "Normal dispatch snapshots both integer coordinates. Restricted negative records enter at $DCB3.",
+      "notes": {
+        "80DCAD": "Save X before the update.",
+        "80DCB1": "Save Y before the update.",
+        "80DCB7": "Clear the prior visibility sign.",
+        "80DCB9": "Read the projectile directory selector.",
+        "80DCBB": "Convert ID $1E to byte offset $3C.",
+        "80DCBD": "Jump through a program-bank word, retaining the scheduler return address."
+      },
+      "count": 12
+    },
+    {
+      "at": "05B2F9",
+      "m": 8,
+      "x": 8,
+      "role": "Owner substate $0C switches the linked phase from two to four.",
+      "notes": {
+        "05B2FB": "Write phase four without executing its offset logic yet.",
+        "05B2FF": "Set script six before the shared tick.",
+        "05B303": "Refresh presentation even on even parity at the transition."
+      },
+      "count": 5
+    },
+    {
+      "at": "05B31F",
+      "m": 8,
+      "x": 16,
+      "role": "Negative horizontal offset for the bit-clear side.",
+      "notes": {
+        "05B31F": "Read only owner X low.",
+        "05B323": "Subtract 18 modulo 256."
+      },
+      "count": 3
+    },
+    {
+      "at": "05B325",
+      "m": 8,
+      "x": 16,
+      "role": "Common write from either alignment branch.",
+      "notes": {
+        "05B325": "Only +$05 is replaced. The high X byte and both integer Y bytes retain their last values.",
+        "05B327": "Restore narrow indexes.",
+        "05B329": "Run the full linked tail."
+      },
+      "count": 3
+    },
+    {
+      "at": "05B32C",
+      "m": 8,
+      "x": 8,
+      "role": "Linked phase four terminates at shared substate $10.",
+      "notes": {
+        "05B32C": "Skip position, presentation, contacts and tick this pass."
+      },
+      "count": 1
+    },
+    {
+      "at": "02D933",
+      "m": 8,
+      "x": 8,
+      "role": "Shared release wipes four specific words.",
+      "notes": {
+        "02D935": "Clear active and lifecycle.",
+        "02D937": "Clear both phase bytes.",
+        "02D939": "Clear visibility and control.",
+        "02D93B": "Clear +$2C and +$2D. This helper does not wipe the remaining $40-byte record."
+      },
+      "count": 7
+    },
+    {
+      "at": "02D636",
+      "m": 8,
+      "x": 8,
+      "role": "Camera checks for both forms use biased 16-bit coordinates.",
+      "notes": {
+        "02D63B": "Subtract camera X.",
+        "02D642": "Accept relative X in [-32,288).",
+        "02D64A": "Subtract camera Y.",
+        "02D651": "Accept relative Y in [-32,256).",
+        "02D658": "Reject by clearing only visibility here."
+      },
+      "count": 18
+    },
+    {
+      "at": "02D65B",
+      "m": 16,
+      "x": 8,
+      "role": "On acceptance set the visibility sign and dispatch presentation.",
+      "notes": {
+        "02D65F": "Publish $81.",
+        "02D663": "Use the record-specific offset.",
+        "02D667": "A negative offset maps to $0A.",
+        "02D669": "The downstream presentation targets are outside this note."
+      },
+      "count": 8
+    },
+    {
+      "at": "02D78E",
+      "m": 8,
+      "x": 8,
+      "role": "Add horizontal speed and subtract vertical speed in 16.8 coordinates.",
+      "notes": {
+        "02D793": "Add the signed 8.8 word to the low two X bytes.",
+        "02D79B": "Sign-extend the horizontal word while retaining carry.",
+        "02D7A2": "Propagate to the upper X byte.",
+        "02D7A9": "Subtract the vertical word from the low two Y bytes.",
+        "02D7B2": "Use vertical sign to select the extension byte.",
+        "02D7BE": "Propagate borrow through the upper Y byte.",
+        "02D7C0": "Restore status."
+      },
+      "count": 26
+    },
+    {
+      "at": "02D7C1",
+      "m": 8,
+      "x": 8,
+      "role": "Motion return.",
+      "notes": {
+        "02D7C1": "The moving callback uses M8/X8."
+      },
+      "count": 1
+    },
+    {
+      "at": "04D308",
+      "m": 8,
+      "x": 8,
+      "role": "Direction helper copies emitter and player coordinates before switching direct page.",
+      "notes": {
+        "04D30D": "Copy adjusted X.",
+        "04D312": "Copy adjusted Y.",
+        "04D315": "Read player X.",
+        "04D31B": "Read player Y.",
+        "04D321": "Skip the alternate entry."
+      },
+      "count": 11
+    },
+    {
+      "at": "04D326",
+      "m": 16,
+      "x": 8,
+      "role": "Build an octant index plus a slope bucket, then look up an angle byte.",
+      "notes": {
+        "04D32C": "Use base zero for scratch.",
+        "04D332": "Player X minus projectile X.",
+        "04D340": "A negative X difference adds $20 to the lookup offset.",
+        "04D347": "Projectile Y minus player Y.",
+        "04D355": "A negative Y difference contributes $10.",
+        "04D35D": "Sort absolute differences by magnitude.",
+        "04D369": "Swapping contributes eight.",
+        "04D372": "Scale the minor component by eight.",
+        "04D377": "Double the major component to obtain the threshold increment.",
+        "04D379": "At most four increments through odd multiples of the major component.",
+        "04D37F": "Stop when the threshold reaches the scaled minor component.",
+        "04D38C": "Restore the projectile direct page.",
+        "04D38F": "Return the angle from a data-bank byte table.",
+        "04D392": "Restore the caller widths."
+      },
+      "count": 64
+    },
+    {
+      "at": "04D393",
+      "m": 8,
+      "x": 8,
+      "role": "Direction helper return.",
+      "notes": {
+        "04D393": "The caller converts the angle byte into a four-byte offset."
+      },
+      "count": 1
+    },
+    {
+      "at": "04B94A",
+      "m": 8,
+      "x": 8,
+      "role": "Script timer advance, separate from initial setup.",
+      "notes": {
+        "04B94E": "Predecrement the delay.",
+        "04B950": "Nonzero retains the cursor and control.",
+        "04B952": "Use bank $3F on advancing ticks.",
+        "04B95A": "Each script entry occupies three bytes.",
+        "04B95F": "Skip the indirect displacement for a nonnegative prior control.",
+        "04B965": "Reload from the resulting cursor."
+      },
+      "count": 16
+    },
+    {
+      "at": "04B967",
+      "m": 8,
+      "x": 8,
+      "role": "Script initialization and common reload from a group-relative index.",
+      "notes": {
+        "04B970": "Read the group as a single byte.",
+        "04B978": "Triple the group to locate a banked pointer.",
+        "04B97C": "Read its low word.",
+        "04B984": "Read the bank.",
+        "04B992": "Scale the masked script selector by two.",
+        "04B994": "Read the relative word.",
+        "04B998": "Save the resulting cursor.",
+        "04B99E": "Install the new timer.",
+        "04B9A4": "Install control, tested by the linked phase on its next update.",
+        "04B9AD": "Set the pose flag.",
+        "04B9B0": "Restore caller status."
+      },
+      "count": 38
+    },
+    {
+      "at": "04B9B1",
+      "m": 8,
+      "x": 8,
+      "role": "Script helper return.",
+      "notes": {
+        "04B9B1": "The projectile setup returns to its bridge. Linked transitions return to the local common tail."
+      },
+      "count": 1
+    },
+    {
+      "at": "80DC7B",
+      "m": 8,
+      "x": 8,
+      "role": "Restricted pass uses the sign of the active byte.",
+      "notes": {
+        "80DC85": "Skip vacant slots.",
+        "80DC87": "Positive active bytes take only the visibility test. Setting $40 in linked setup still leaves a positive ordinary allocation.",
+        "80DC89": "Negative active records get a full callback but skip the coordinate snapshot."
+      },
+      "count": 9
+    },
+    {
+      "at": "13DC07",
+      "m": 8,
+      "x": 16,
+      "role": "Shared parent-side writer after a successful reservation. The caller supplies +$0B afterward.",
+      "notes": {
+        "13DC09": "Claim the slot by incrementing the zero active byte.",
+        "13DC0E": "Store the local projectile directory ID $1E.",
+        "13DC13": "Replace the allocator default with $02.",
+        "13DC19": "Set the script group to parent group plus one.",
+        "13DC1E": "Preserve the parent auxiliary byte.",
+        "13DC27": "Use the low byte of (parent attributes OR parent +$38) plus two.",
+        "13DC2E": "Copy the parent integer X.",
+        "13DC33": "Copy the parent integer Y.",
+        "13DC37": "Publish the parent direct-page address at child +$3C.",
+        "13DC3A": "Return M8/X16 to the variant writer."
+      },
+      "count": 25
+    },
+    {
+      "at": "02D8DE",
+      "m": 8,
+      "x": 16,
+      "role": "First-fit projectile pool reservation.",
+      "notes": {
+        "02D8E0": "Start at slot zero.",
+        "02D8E3": "Test the full active and lifecycle word.",
+        "02D8E6": "A zero word selects this slot.",
+        "02D8EA": "Advance by $40.",
+        "02D8EE": "Stop at $1518, after eight attempts.",
+        "02D8F5": "Failure returns Z clear with accumulator one."
+      },
+      "count": 13
+    },
+    {
+      "at": "04CB31",
+      "m": 8,
+      "x": 8,
+      "role": "Contact eligibility starts with the current counter.",
+      "notes": {
+        "04CB35": "Zero exits before any geometry test."
+      },
+      "count": 4
+    },
+    {
+      "at": "04CB3A",
+      "m": 8,
+      "x": 16,
+      "role": "Visibility and global flags gate player contact.",
+      "notes": {
+        "04CB3C": "Skip invisible records.",
+        "04CB41": "Skip on the global inhibit flag.",
+        "04CB4D": "Use the player base $09D8 when both selectors are clear.",
+        "04CB50": "Call the shared overlap service.",
+        "04CB56": "Pass accepted contact to its handler."
+      },
+      "count": 12
+    },
+    {
+      "at": "04CB59",
+      "m": 8,
+      "x": 16,
+      "role": "Alternate player-contact target.",
+      "notes": {
+        "04CB5C": "Require an active record.",
+        "04CB63": "Use $0CC8.",
+        "04CB6C": "Transfer on overlap."
+      },
+      "count": 8
+    },
+    {
+      "at": "04CB6F",
+      "m": 8,
+      "x": 16,
+      "role": "No-contact return.",
+      "notes": {
+        "04CB6F": "Restore narrow indexes."
+      },
+      "count": 3
+    },
+    {
+      "at": "04CB74",
+      "m": 8,
+      "x": 8,
+      "role": "Linked variant scans the upstream projectile pool when eligible.",
+      "notes": {
+        "04CB7A": "Clear the high bit of the current counter.",
+        "04CB7C": "Skip a zero count.",
+        "04CB80": "Skip during the reaction countdown.",
+        "04CB84": "Skip if the visibility byte is zero.",
+        "04CB86": "Begin at $10D8.",
+        "04CB93": "Skip candidates with a nonzero timer.",
+        "04CB9E": "ID $12 additionally tests receiver +$2F."
+      },
+      "count": 21
+    },
+    {
+      "at": "04CBA2",
+      "m": 8,
+      "x": 16,
+      "role": "Candidate exclusions and contact call.",
+      "notes": {
+        "04CBA4": "ID $0C exits the entire scan.",
+        "04CBA8": "ID $15 also terminates the scan.",
+        "04CBAA": "Check overlap.",
+        "04CBB0": "An accepted collision transfers to its response handler."
+      },
+      "count": 7
+    },
+    {
+      "at": "04CBB3",
+      "m": 8,
+      "x": 16,
+      "role": "Step through the candidate pool before returning zero.",
+      "notes": {
+        "04CBB6": "Each candidate is $40 bytes.",
+        "04CBBA": "The end is the first hostile projectile slot at $1318.",
+        "04CBBF": "Normalize the widths."
+      },
+      "count": 9
+    },
+    {
+      "at": "13DBE4",
+      "m": 8,
+      "x": 8,
+      "role": "Moving shot request.",
+      "notes": {
+        "13DBE6": "Reserve one hostile projectile.",
+        "13DBEA": "Skip the writer on failure.",
+        "13DBEC": "Initialize common fields.",
+        "13DBEF": "Publish variant zero."
+      },
+      "count": 6
+    },
+    {
+      "at": "13DBF4",
+      "m": 8,
+      "x": 8,
+      "role": "Linked shot request.",
+      "notes": {
+        "13DBF6": "Use the same pool and failure exit.",
+        "13DBFA": "A full pool skips every new child write.",
+        "13DBFC": "Initialize common fields.",
+        "13DC01": "Publish variant two."
+      },
+      "count": 6
+    },
+    {
+      "at": "13DC04",
+      "m": 8,
+      "x": 16,
+      "role": "Return to the parent after either allocation outcome.",
+      "notes": {
+        "13DC04": "Restore byte widths."
+      },
+      "count": 2
+    },
+    {
+      "at": "02D8F8",
+      "m": 16,
+      "x": 16,
+      "role": "Allocator success returns M8/X16 and Z set.",
+      "notes": {
+        "02D8FC": "Seed receiver field three before the owner overrides it.",
+        "02D8FF": "Report success with the selected slot address in X."
+      },
+      "count": 5
+    },
+    {
+      "at": "13D7B9",
+      "m": 8,
+      "x": 8,
+      "role": "Dr. Doppler publishes the post-action state before his script ticks.",
+      "notes": {
+        "13D7BB": "Mirror lifecycle for both variants.",
+        "13D7C0": "Mirror action.",
+        "13D7C5": "Mirror the substate observed by the linked variant.",
+        "13D7C8": "Advance the parent script after publication."
+      },
+      "count": 8
+    },
+    {
+      "at": "808038",
+      "m": 8,
+      "x": 8,
+      "role": "Data-bank setup supporting the absolute data reads.",
+      "notes": {
+        "80803B": "Install DBR $06. Indexed program-bank jumps still use their own code bank."
+      },
+      "count": 3
+    },
+    {
+      "at": "80D9B1",
+      "m": 8,
+      "x": 8,
+      "role": "Scheduler mode selection.",
+      "notes": {
+        "80D9B4": "Zero selects ordinary processing.",
+        "80D9B6": "Nonzero selects the restricted scan."
+      },
+      "count": 4
+    },
+    {
+      "at": "80D9BB",
+      "m": 8,
+      "x": 8,
+      "role": "Ordinary pass.",
+      "notes": {
+        "80D9BB": "Snapshot coordinates before full processing."
+      },
+      "count": 1
+    },
+    {
+      "at": "80DD20",
+      "m": 8,
+      "x": 8,
+      "role": "Separate actor directory used to identify the emitter.",
+      "notes": {
+        "80DD22": "Actor $48 uses byte offset $90.",
+        "80DD24": "The actor word lies in program bank $80."
+      },
+      "count": 4
+    },
+    {
+      "at": "80FC6F",
+      "m": 8,
+      "x": 8,
+      "role": "Actor bridge for Dr. Doppler.",
+      "notes": {
+        "80FC6F": "The zero-parameter body reaches both projectile emitters."
+      },
+      "count": 2
+    },
+    {
+      "at": "13D58A",
+      "m": 8,
+      "x": 8,
+      "role": "Doppler actor lifecycle selection.",
+      "notes": {
+        "13D58C": "A nonzero parameter takes a separate route.",
+        "13D590": "The active body uses offset two."
+      },
+      "count": 4
+    },
+    {
+      "at": "13D762",
+      "m": 8,
+      "x": 8,
+      "role": "Parent action selection precedes contact and publication.",
+      "notes": {
+        "13D76C": "Actions two and four lead to the two verified emitters.",
+        "13D777": "A negative response goes to the retirement path.",
+        "13D77D": "Zero health also leads to retirement.",
+        "13D783": "Rejoin state publication."
+      },
+      "count": 12
+    },
+    {
+      "at": "13D799",
+      "m": 8,
+      "x": 8,
+      "role": "Owner retirement selects the lifecycle watched by both projectiles.",
+      "notes": {
+        "13D79B": "Set four.",
+        "13D79F": "Clear the mirrored substate before publication."
+      },
+      "count": 14
+    },
+    {
+      "at": "13D889",
+      "m": 8,
+      "x": 8,
+      "role": "Aimed attack substate table.",
+      "notes": {
+        "13D88B": "Substate two can publish variant zero."
+      },
+      "count": 2
+    },
+    {
+      "at": "13D8A9",
+      "m": 8,
+      "x": 8,
+      "role": "The aimed allocation opportunity is spent before the pool check.",
+      "notes": {
+        "13D8AB": "A nonzero latch blocks a duplicate shot.",
+        "13D8B1": "Require control bit 6.",
+        "13D8B3": "Increment the latch before requesting the slot.",
+        "13D8B5": "A full pool therefore also consumes this opportunity."
+      },
+      "count": 7
+    },
+    {
+      "at": "13D8DB",
+      "m": 8,
+      "x": 8,
+      "role": "Linked attack substate table.",
+      "notes": {
+        "13D8DD": "Substate two attempts the linked allocation."
+      },
+      "count": 2
+    },
+    {
+      "at": "13D8FF",
+      "m": 8,
+      "x": 8,
+      "role": "Parent linked attack advances regardless of reservation success.",
+      "notes": {
+        "13D901": "Wait for negative control.",
+        "13D903": "Attempt variant two.",
+        "13D908": "Write 60 even on a miss.",
+        "13D90C": "Advance the parent to four without testing allocation success."
+      },
+      "count": 10
+    },
+    {
+      "at": "13D98C",
+      "m": 8,
+      "x": 8,
+      "role": "Owner transition watched by child tracking.",
+      "notes": {
+        "13D98E": "Select substate $0C. Publication occurs after parent contact handling."
+      },
+      "count": 5
+    },
+    {
+      "at": "13D9DF",
+      "m": 8,
+      "x": 8,
+      "role": "Owner sign-based expiry in substate $0E.",
+      "notes": {
+        "13D9E1": "Zero still waits. Decrementing zero to $FF reaches the transition.",
+        "13D9E5": "Select $10, the linked release marker."
+      },
+      "count": 13
+    }
+  ],
+  "fields": [
+    {
+      "base": "X3 hostile projectile direct page",
+      "offset": "+$00",
+      "size": 1,
+      "meaning": "Activation starts at one. The linked form sets bit 6. Only bit 7 allows a restricted-pass callback.",
+      "refs": [
+        "13DC09",
+        "05B259",
+        "80DC83",
+        "80DC87",
+        "02D935"
+      ]
+    },
+    {
+      "base": "X3 hostile projectile direct page",
+      "offset": "+$01",
+      "size": 1,
+      "meaning": "Lifecycle offsets $00..$0A in steps of two select six words. State four releases the slot on a later dispatch.",
+      "refs": [
+        "05B1DB",
+        "05B238",
+        "05B26F",
+        "05B289",
+        "05B2A9",
+        "02D935"
+      ]
+    },
+    {
+      "base": "X3 hostile projectile direct page",
+      "offset": "+$02",
+      "size": 1,
+      "meaning": "Linked phase offsets zero, two and four select control wait, owner tracking and X-only extension.",
+      "refs": [
+        "05B1FA",
+        "05B2AC",
+        "05B2CD",
+        "05B2FB",
+        "02D937"
+      ]
+    },
+    {
+      "base": "X3 hostile projectile direct page",
+      "offset": "+$04",
+      "size": 3,
+      "meaning": "X coordinate in 16.8 units. Integer word begins at +$05. Final linked alignment replaces only its low integer byte.",
+      "refs": [
+        "13DC2E",
+        "05B225",
+        "02D795",
+        "02D7A2",
+        "05B2DF",
+        "05B325"
+      ]
+    },
+    {
+      "base": "X3 hostile projectile direct page",
+      "offset": "+$07",
+      "size": 3,
+      "meaning": "Y coordinate in 16.8 units. The moving setup subtracts five only at +$08. Tracking copies the integer word and the last phase leaves Y intact.",
+      "refs": [
+        "13DC33",
+        "05B22E",
+        "02D7AB",
+        "02D7BE",
+        "05B2E4"
+      ]
+    },
+    {
+      "base": "X3 hostile projectile direct page",
+      "offset": "+$0A",
+      "size": 1,
+      "meaning": "Hostile projectile ID $1E. The scheduler doubles it for the $F8D8 table.",
+      "refs": [
+        "13DC0E",
+        "80DCB9",
+        "80DCBB"
+      ]
+    },
+    {
+      "base": "X3 hostile projectile direct page",
+      "offset": "+$0B",
+      "size": 1,
+      "meaning": "Raw variant offset, zero for the aimed projectile or two for the linked one.",
+      "refs": [
+        "13DBEF",
+        "13DC01",
+        "05B205",
+        "05B277"
+      ]
+    },
+    {
+      "base": "X3 hostile projectile direct page",
+      "offset": "+$0E",
+      "size": 1,
+      "meaning": "Visibility flags. The scan clears bit 7, the camera helper writes $81 or zero. Linked even ticks can retain only the low bit after a previous success.",
+      "refs": [
+        "80DCB7",
+        "02D658",
+        "02D65F",
+        "05B298",
+        "04CB82"
+      ]
+    },
+    {
+      "base": "X3 hostile projectile direct page",
+      "offset": "+$0F",
+      "size": 1,
+      "meaning": "Script control. The linked prerequisite tests bit 7 before the tick.",
+      "refs": [
+        "05B2C7",
+        "04B95D",
+        "04B9A4"
+      ]
+    },
+    {
+      "base": "X3 hostile projectile direct page",
+      "offset": "+$11",
+      "size": 1,
+      "meaning": "Parent attributes OR parent +$38, incremented twice. Bit 6 chooses the sign of both horizontal offsets.",
+      "refs": [
+        "13DC27",
+        "05B210",
+        "05B311"
+      ]
+    },
+    {
+      "base": "X3 hostile projectile direct page",
+      "offset": "+$12",
+      "size": 1,
+      "meaning": "Presentation jump offset. A negative value substitutes $0A.",
+      "refs": [
+        "02D663",
+        "02D667"
+      ]
+    },
+    {
+      "base": "X3 hostile projectile direct page",
+      "offset": "+$13",
+      "size": 1,
+      "meaning": "Byte delay. A tick decrements before checking zero. Initial setup does not tick, while linked transitions do.",
+      "refs": [
+        "04B94E",
+        "04B99E"
+      ]
+    },
+    {
+      "base": "X3 hostile projectile direct page",
+      "offset": "+$14",
+      "size": 2,
+      "meaning": "Cursor initialized from the group-relative index. Ordinary advancement uses bank $3F.",
+      "refs": [
+        "04B958",
+        "04B980",
+        "04B998"
+      ]
+    },
+    {
+      "base": "X3 hostile projectile direct page",
+      "offset": "+$16",
+      "size": 1,
+      "meaning": "Parent group plus one, indexing the three-byte group directory.",
+      "refs": [
+        "13DC19",
+        "04B96E"
+      ]
+    },
+    {
+      "base": "X3 hostile projectile direct page",
+      "offset": "+$17",
+      "size": 1,
+      "meaning": "Pose byte loaded with bit 7 set.",
+      "refs": [
+        "04B9A9",
+        "04B9AD"
+      ]
+    },
+    {
+      "base": "X3 hostile projectile direct page",
+      "offset": "+$18",
+      "size": 1,
+      "meaning": "Copied from the parent. The specific effect of this byte is unresolved.",
+      "refs": [
+        "13DC1E"
+      ]
+    },
+    {
+      "base": "X3 hostile projectile direct page",
+      "offset": "+$1A",
+      "size": 2,
+      "meaning": "Signed 8.8 horizontal speed. Double the first angle-table word, then add during movement.",
+      "refs": [
+        "05B247",
+        "02D793"
+      ]
+    },
+    {
+      "base": "X3 hostile projectile direct page",
+      "offset": "+$1C",
+      "size": 2,
+      "meaning": "Signed 8.8 vertical speed. Double the second word, then subtract in screen coordinates.",
+      "refs": [
+        "05B24D",
+        "02D7A9"
+      ]
+    },
+    {
+      "base": "X3 hostile projectile direct page",
+      "offset": "+$20",
+      "size": 2,
+      "meaning": "Descriptor word $EE31 for variant zero or $EE35 for variant two. The linked form assembles it from two byte immediates.",
+      "refs": [
+        "05B21D",
+        "05B25D",
+        "05B261"
+      ]
+    },
+    {
+      "base": "X3 hostile projectile direct page",
+      "offset": "+$22",
+      "size": 4,
+      "meaning": "Previous integer X and Y snapshots taken before normal dispatch. Restricted callbacks bypass these stores.",
+      "refs": [
+        "80DCAD",
+        "80DCB1"
+      ]
+    },
+    {
+      "base": "X3 hostile projectile direct page",
+      "offset": "+$26",
+      "size": 1,
+      "meaning": "Contact damage byte initialized to six or eight.",
+      "refs": [
+        "05B234",
+        "05B26B"
+      ]
+    },
+    {
+      "base": "X3 hostile projectile direct page",
+      "offset": "+$27",
+      "size": 1,
+      "meaning": "Current health and status byte initialized to six or eight. Incoming scan masks off bit 7 before the eligibility check.",
+      "refs": [
+        "05B232",
+        "05B269",
+        "04CB33",
+        "04CB7A"
+      ]
+    },
+    {
+      "base": "X3 hostile projectile direct page",
+      "offset": "+$28",
+      "size": 1,
+      "meaning": "Receiver selector. Three on reservation, then two from the emitter. Linked setup overrides it with $0D.",
+      "refs": [
+        "02D8FC",
+        "13DC13",
+        "05B265"
+      ]
+    },
+    {
+      "base": "X3 hostile projectile direct page",
+      "offset": "+$2C",
+      "size": 2,
+      "meaning": "Word cleared on release alongside the three state words. Its use here remains unconfirmed.",
+      "refs": [
+        "02D93B"
+      ]
+    },
+    {
+      "base": "X3 hostile projectile direct page",
+      "offset": "+$2F",
+      "size": 1,
+      "meaning": "Additional ID $12 candidate filter in the incoming scan.",
+      "refs": [
+        "04CB9C"
+      ]
+    },
+    {
+      "base": "X3 hostile projectile direct page",
+      "offset": "+$30",
+      "size": 1,
+      "meaning": "Countdown decremented in lifecycle six when +$33 is nonnegative. A nonzero value also inhibits incoming contacts.",
+      "refs": [
+        "05B1F0",
+        "04CB7E"
+      ]
+    },
+    {
+      "base": "X3 hostile projectile direct page",
+      "offset": "+$33",
+      "size": 1,
+      "meaning": "A negative status selects the shared reaction handler immediately in lifecycle six.",
+      "refs": [
+        "05B1EC",
+        "05B1EE"
+      ]
+    },
+    {
+      "base": "X3 hostile projectile direct page",
+      "offset": "+$3C",
+      "size": 2,
+      "meaning": "Owner direct-page address. The linked variant follows this address without checking the owner ID.",
+      "refs": [
+        "13DC37",
+        "05B2DA",
+        "05B30F"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$1F54",
+      "size": 3,
+      "meaning": "Mirrors of parent lifecycle, action and substate. Both variants check the first byte. Only linked phases two and four check the third.",
+      "refs": [
+        "13D7BB",
+        "13D7C0",
+        "13D7C5",
+        "05B280",
+        "05B2A0",
+        "05B2E8",
+        "05B306"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$09CB",
+      "size": 1,
+      "meaning": "Parity source. Even skips presentation only during ordinary tracking.",
+      "refs": [
+        "05B2EF",
+        "05B2F2",
+        "05B2F4"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$1F26",
+      "size": 1,
+      "meaning": "Selects the full or restricted projectile scan. The scheduler checks for changes after each slot.",
+      "refs": [
+        "80DC68",
+        "80DC96"
+      ]
+    },
+    {
+      "base": "Dr. Doppler direct page",
+      "offset": "+$36",
+      "size": 1,
+      "meaning": "Latched before attempting a moving allocation, preventing another attempt through the same gate on failure.",
+      "refs": [
+        "13D8A9",
+        "13D8B3"
+      ]
+    },
+    {
+      "base": "Dr. Doppler direct page",
+      "offset": "+$39",
+      "size": 1,
+      "meaning": "Parent timer loaded to 60 after the linked request. A later substate uses a sign test on this field.",
+      "refs": [
+        "13D908",
+        "13D9DF"
+      ]
+    },
+    {
+      "base": "Dr. Doppler direct page",
+      "offset": "+$03",
+      "size": 1,
+      "meaning": "Action-specific substate mirrored into $1F56. Tracking watches $0C and the extension watches $10.",
+      "refs": [
+        "13D88B",
+        "13D8DB",
+        "13D98E",
+        "13D9E5",
+        "13D7C3"
+      ]
+    }
+  ],
+  "pointers": [
+    {
+      "at": "80F914",
+      "width": 2,
+      "bank": "80",
+      "target": "80F9CF",
+      "use": "80DCBD",
+      "meaning": "Program-bank word at $F8D8 + $3C. Only this directory identifies projectile $1E."
+    },
+    {
+      "at": "80F9D0",
+      "width": 3,
+      "bank": "05",
+      "target": "05B1DB",
+      "use": "80F9CF",
+      "meaning": "Three-byte target of the projectile $1E bridge."
+    },
+    {
+      "at": "05B1E0",
+      "width": 2,
+      "bank": "05",
+      "target": "05B205",
+      "use": "05B1DD",
+      "meaning": "Offset $00 selects variant setup in the 6-word program-bank table."
+    },
+    {
+      "at": "05B1E2",
+      "width": 2,
+      "bank": "05",
+      "target": "05B277",
+      "use": "05B1DD",
+      "meaning": "Offset $02 selects active variant update in the 6-word program-bank table."
+    },
+    {
+      "at": "05B1E4",
+      "width": 2,
+      "bank": "05",
+      "target": "05B32F",
+      "use": "05B1DD",
+      "meaning": "Offset $04 selects release in the 6-word program-bank table."
+    },
+    {
+      "at": "05B1E6",
+      "width": 2,
+      "bank": "05",
+      "target": "05B1EC",
+      "use": "05B1DD",
+      "meaning": "Offset $06 selects timed reaction in the 6-word program-bank table."
+    },
+    {
+      "at": "05B1E8",
+      "width": 2,
+      "bank": "05",
+      "target": "05B1F8",
+      "use": "05B1DD",
+      "meaning": "Offset $08 selects phase-two restart in the 6-word program-bank table."
+    },
+    {
+      "at": "05B1EA",
+      "width": 2,
+      "bank": "05",
+      "target": "05B1FE",
+      "use": "05B1DD",
+      "meaning": "Offset $0A selects linked service and active update in the 6-word program-bank table."
+    },
+    {
+      "at": "05B1F5",
+      "width": 3,
+      "bank": "02",
+      "target": "02DB3F",
+      "use": "05B1F4",
+      "meaning": "Shared reaction dispatch."
+    },
+    {
+      "at": "05B1FF",
+      "width": 3,
+      "bank": "02",
+      "target": "02DDF6",
+      "use": "05B1FE",
+      "meaning": "Long linked-service operand."
+    },
+    {
+      "at": "05B20A",
+      "width": 2,
+      "bank": "05",
+      "target": "05B20E",
+      "use": "05B207",
+      "meaning": "Offset $00 selects moving setup in the 2-word program-bank table."
+    },
+    {
+      "at": "05B20C",
+      "width": 2,
+      "bank": "05",
+      "target": "05B257",
+      "use": "05B207",
+      "meaning": "Offset $02 selects linked setup in the 2-word program-bank table."
+    },
+    {
+      "at": "05B23B",
+      "width": 3,
+      "bank": "04",
+      "target": "04D308",
+      "use": "05B23A",
+      "meaning": "Direction calculation from shot and player coordinates."
+    },
+    {
+      "at": "05B254",
+      "width": 3,
+      "bank": "04",
+      "target": "04B967",
+      "use": "05B253",
+      "meaning": "Moving script setup."
+    },
+    {
+      "at": "05B274",
+      "width": 3,
+      "bank": "04",
+      "target": "04B967",
+      "use": "05B273",
+      "meaning": "Linked script setup."
+    },
+    {
+      "at": "05B27C",
+      "width": 2,
+      "bank": "05",
+      "target": "05B280",
+      "use": "05B279",
+      "meaning": "Offset $00 selects moving update in the 2-word program-bank table."
+    },
+    {
+      "at": "05B27E",
+      "width": 2,
+      "bank": "05",
+      "target": "05B2A0",
+      "use": "05B279",
+      "meaning": "Offset $02 selects linked update in the 2-word program-bank table."
+    },
+    {
+      "at": "05B28D",
+      "width": 3,
+      "bank": "02",
+      "target": "02D78E",
+      "use": "05B28C",
+      "meaning": "Fixed-point motion for the moving variant."
+    },
+    {
+      "at": "05B291",
+      "width": 3,
+      "bank": "02",
+      "target": "02D636",
+      "use": "05B290",
+      "meaning": "Camera-relative submission of the moving variant."
+    },
+    {
+      "at": "05B295",
+      "width": 3,
+      "bank": "04",
+      "target": "04CB31",
+      "use": "05B294",
+      "meaning": "Shared contact check."
+    },
+    {
+      "at": "05B29D",
+      "width": 3,
+      "bank": "04",
+      "target": "04B94A",
+      "use": "05B29C",
+      "meaning": "Moving variant script tick."
+    },
+    {
+      "at": "05B2C1",
+      "width": 2,
+      "bank": "05",
+      "target": "05B2C7",
+      "use": "05B2AE",
+      "meaning": "Offset $00 selects script gate in the 3-word program-bank table."
+    },
+    {
+      "at": "05B2C3",
+      "width": 2,
+      "bank": "05",
+      "target": "05B2D8",
+      "use": "05B2AE",
+      "meaning": "Offset $02 selects owner tracking in the 3-word program-bank table."
+    },
+    {
+      "at": "05B2C5",
+      "width": 2,
+      "bank": "05",
+      "target": "05B306",
+      "use": "05B2AE",
+      "meaning": "Offset $04 selects horizontal extension in the 3-word program-bank table."
+    },
+    {
+      "at": "05B2B2",
+      "width": 3,
+      "bank": "02",
+      "target": "02D636",
+      "use": "05B2B1",
+      "meaning": "Linked presentation."
+    },
+    {
+      "at": "05B2B6",
+      "width": 3,
+      "bank": "04",
+      "target": "04CB74",
+      "use": "05B2B5",
+      "meaning": "Linked incoming-contact scan."
+    },
+    {
+      "at": "05B2BA",
+      "width": 3,
+      "bank": "04",
+      "target": "04CB31",
+      "use": "05B2B9",
+      "meaning": "Linked additional contact check."
+    },
+    {
+      "at": "05B2BE",
+      "width": 3,
+      "bank": "04",
+      "target": "04B94A",
+      "use": "05B2BD",
+      "meaning": "Linked script tick after both contact calls."
+    },
+    {
+      "at": "05B2D2",
+      "width": 3,
+      "bank": "04",
+      "target": "04B967",
+      "use": "05B2D1",
+      "meaning": "Script four upon reaching linked tracking."
+    },
+    {
+      "at": "05B330",
+      "width": 3,
+      "bank": "02",
+      "target": "02D933",
+      "use": "05B32F",
+      "meaning": "Common slot release."
+    },
+    {
+      "at": "05B300",
+      "width": 3,
+      "bank": "04",
+      "target": "04B967",
+      "use": "05B2FF",
+      "meaning": "Set script six on entering the last linked phase."
+    },
+    {
+      "at": "13DBE7",
+      "width": 3,
+      "bank": "02",
+      "target": "02D8DE",
+      "use": "13DBE6",
+      "meaning": "Moving projectile allocation."
+    },
+    {
+      "at": "13DBF7",
+      "width": 3,
+      "bank": "02",
+      "target": "02D8DE",
+      "use": "13DBF6",
+      "meaning": "Linked projectile allocation."
+    },
+    {
+      "at": "13DBED",
+      "width": 2,
+      "bank": "13",
+      "target": "13DC07",
+      "use": "13DBEC",
+      "meaning": "Shared emitter with a moving variant write following."
+    },
+    {
+      "at": "13DBFD",
+      "width": 2,
+      "bank": "13",
+      "target": "13DC07",
+      "use": "13DBFC",
+      "meaning": "Shared emitter with a linked variant write following."
+    },
+    {
+      "at": "05B223",
+      "width": 2,
+      "bank": "06",
+      "target": "06EE3D",
+      "use": "05B222",
+      "meaning": "DBR $06 holds two signed words, -19 at offset zero and +19 at offset two."
+    },
+    {
+      "at": "05B244",
+      "width": 2,
+      "bank": "06",
+      "target": "06E18E",
+      "use": "05B243",
+      "meaning": "First velocity word of a four-byte pair, indexed by four times the selected angle in DBR $06."
+    },
+    {
+      "at": "05B24A",
+      "width": 2,
+      "bank": "06",
+      "target": "06E190",
+      "use": "05B249",
+      "meaning": "Second velocity word of the same pair in DBR $06."
+    },
+    {
+      "at": "04D390",
+      "width": 2,
+      "bank": "06",
+      "target": "06B42C",
+      "use": "04D38F",
+      "meaning": "DBR $06 octant table. Each eight-byte row is indexed by a bucket from zero through four."
+    },
+    {
+      "at": "05B21B",
+      "width": 2,
+      "bank": "06",
+      "target": "06EE31",
+      "use": "05B21A",
+      "meaning": "Moving descriptor immediate stored as a 16-bit word, resolved under DBR $06."
+    },
+    {
+      "at": "80FABF",
+      "width": 2,
+      "bank": "80",
+      "target": "80FC6F",
+      "use": "80DD24",
+      "meaning": "Actor $48 through $FA2F + $90, distinct from the projectile directory."
+    },
+    {
+      "at": "80FC70",
+      "width": 3,
+      "bank": "13",
+      "target": "13D58A",
+      "use": "80FC6F",
+      "meaning": "Entry identified as Dr. Doppler in the XSharp X3 boss inventory."
+    },
+    {
+      "at": "13D595",
+      "width": 2,
+      "bank": "13",
+      "target": "13D762",
+      "use": "13D590",
+      "meaning": "Parent lifecycle two reaches its combat update."
+    },
+    {
+      "at": "13D7D2",
+      "width": 2,
+      "bank": "13",
+      "target": "13D889",
+      "use": "13D76C",
+      "meaning": "Parent action two dispatches the aimed attack."
+    },
+    {
+      "at": "13D7D4",
+      "width": 2,
+      "bank": "13",
+      "target": "13D8DB",
+      "use": "13D76C",
+      "meaning": "Parent action four dispatches the linked attack."
+    },
+    {
+      "at": "13D890",
+      "width": 2,
+      "bank": "13",
+      "target": "13D8A9",
+      "use": "13D88B",
+      "meaning": "Aimed body substate two."
+    },
+    {
+      "at": "13D8B6",
+      "width": 2,
+      "bank": "13",
+      "target": "13DBE4",
+      "use": "13D8B5",
+      "meaning": "Aimed attack allocation."
+    },
+    {
+      "at": "13D8E2",
+      "width": 2,
+      "bank": "13",
+      "target": "13D8FF",
+      "use": "13D8DD",
+      "meaning": "Linked body substate two."
+    },
+    {
+      "at": "13D8EE",
+      "width": 2,
+      "bank": "13",
+      "target": "13D9DF",
+      "use": "13D8DD",
+      "meaning": "Linked body substate $0E leads to the release marker."
+    },
+    {
+      "at": "13D904",
+      "width": 2,
+      "bank": "13",
+      "target": "13DBF4",
+      "use": "13D903",
+      "meaning": "Linked attack allocation."
+    }
+  ],
+  "gaps": [
+    "DBR $06 follows the boot setup and agrees with the tables. The full preservation path and dispatch order were not observed live. No direct owner-generation check appears at the $3C dereferences.",
+    "The nonzero Doppler actor parameter, full encounter routing, details of shared reaction and linked services and downstream contact outcomes remain outside the traced path. The 6/8 damage and health labels follow the shared layout.",
+    "The XSharp boss module check found no specific Doppler projectile registration. The related MetaCapsuleShot code supports the direction interpretation only. Check full-pool losses, page-boundary wrap in linked X and initial Y, and even tracking versus $0C transition timing before claiming behavioral parity."
+  ]
+}

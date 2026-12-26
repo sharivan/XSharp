@@ -1,0 +1,918 @@
+{
+  "id": "x3-pool-f527-11",
+  "game": "X3",
+  "title": "Ride Armor station model icons and selection cursor",
+  "summary": "X3 USA SHA-1 B226F7EC59283B05C1E276E2F433893F45027CAC. There are no direct type 1 ID $11 placements. The Ride Armor station, type 3 ID $2F, has ten source placements across stages $01,$02,$03,$04,$05,$06,$08,$0A,$0B,$0E. Its initializer requests a cursor followed by four model icons in reverse row order before the station is opened. All five are independent $20-byte records with a direct link to the station. A positive slot requires the full scheduling pass. During station routine two a hidden cursor can still update its cache, position and animation because the station open flag is read only after local processing. The icons test ownership on every admitted update. With DB=$06 the data at $D9E8 doubles as the fifth initialization selector and the first row mask. Indexed call tables use their program bank, with byte indexes chosen by the pool loop. REP widens X for slot links and A for pixel coordinates.",
+  "sources": [
+    "docs/parity/native-code/x3/x3-ride-dock.md",
+    "docs/parity/native-code/x3/x3-service-04b497.md",
+    "docs/parity/native-code/x3/x3-proximity.md",
+    "docs/levels/native-spatial-triggers.md"
+  ],
+  "blocks": [
+    {
+      "at": "80DA16",
+      "m": 8,
+      "x": 8,
+      "count": 4,
+      "role": "Select the restricted small-object loop when the gate is set.",
+      "notes": {
+        "80DA16": "Inspect the byte gate independently of the next pool.",
+        "80DA19": "Zero selects the full loop.",
+        "80DA1B": "Call the restricted loop.",
+        "80DA1E": "Skip the full loop on return."
+      }
+    },
+    {
+      "at": "80DA20",
+      "m": 8,
+      "x": 8,
+      "count": 1,
+      "role": "Select the full small-object loop.",
+      "notes": {
+        "80DA20": "Run through all occupied slots."
+      }
+    },
+    {
+      "at": "80DB07",
+      "m": 8,
+      "x": 8,
+      "count": 12,
+      "role": "Dispatch in the full loop.",
+      "notes": {
+        "80DB09": "First direct page $1818.",
+        "80DB0D": "Set both register classes to byte mode.",
+        "80DB11": "Skip an empty slot.",
+        "80DB15": "Clear bit seven of the local visibility byte.",
+        "80DB19": "Double the ID in byte mode.",
+        "80DB1B": "Use the program-bank word at $F527 plus twice the effect ID."
+      }
+    },
+    {
+      "at": "80DB1E",
+      "m": 8,
+      "x": 8,
+      "count": 7,
+      "role": "Advance a full-loop slot.",
+      "notes": {
+        "80DB1E": "Widen A and clear carry. The same addition works after an index-wide cleanup return.",
+        "80DB21": "Use a 32-byte stride.",
+        "80DB27": "Repeat below $1D18 for 40 slots.",
+        "80DB29": "Restore byte widths."
+      }
+    },
+    {
+      "at": "80DB2C",
+      "m": 8,
+      "x": 8,
+      "count": 13,
+      "role": "Restrict calls to negative status bytes.",
+      "notes": {
+        "80DB32": "Set byte widths for this record.",
+        "80DB36": "Skip empty records.",
+        "80DB38": "A positive status cannot run its handler on this pass.",
+        "80DB3C": "Clear the visibility bit before dispatch.",
+        "80DB42": "Use the same effect word as the full loop."
+      }
+    },
+    {
+      "at": "80DB45",
+      "m": 8,
+      "x": 8,
+      "count": 1,
+      "role": "Bypass the visibility-only update after a call.",
+      "notes": {
+        "80DB45": "Go directly to the restricted-loop increment."
+      }
+    },
+    {
+      "at": "80DB47",
+      "m": 8,
+      "x": 8,
+      "count": 10,
+      "role": "Handle positive status and advance the restricted loop.",
+      "notes": {
+        "80DB49": "Skip refresh when bit seven of visibility is clear.",
+        "80DB4B": "Call the visibility service without advancing the local routine.",
+        "80DB52": "Add one slot.",
+        "80DB58": "End at the same exclusive bound."
+      }
+    },
+    {
+      "at": "80F604",
+      "m": 8,
+      "x": 8,
+      "count": 2,
+      "role": "Cross from the small-object loop to effect $11.",
+      "notes": {
+        "80F604": "Long call with the effect slot as direct page.",
+        "80F608": "The near return is independent of the index width left by the handler."
+      }
+    },
+    {
+      "at": "02F481",
+      "m": 8,
+      "x": 8,
+      "count": 6,
+      "role": "Require the owner to be in routine two.",
+      "notes": {
+        "02F481": "Widen indexes before following the link.",
+        "02F483": "Use the creator address stored instead of an event reservation.",
+        "02F485": "Read owner routine without checking its active byte or ID.",
+        "02F48A": "Only routine two reaches local dispatch.",
+        "02F48C": "Clear the effect without resetting any event marker through the owner pointer."
+      }
+    },
+    {
+      "at": "02F490",
+      "m": 8,
+      "x": 8,
+      "count": 9,
+      "role": "Dispatch the effect and gate visibility.",
+      "notes": {
+        "02F490": "Return to byte indexing for the local table.",
+        "02F492": "Fetch the raw even offset.",
+        "02F494": "Resolve a bank $02 word.",
+        "02F497": "Widen indexes without disturbing the carry result.",
+        "02F499": "Carry clear bypasses the owner visibility test.",
+        "02F49B": "Reload the link after the call.",
+        "02F49D": "Read the parent byte at offset $3A.",
+        "02F4A0": "A nonzero owner flag and set carry allow submission.",
+        "02F4A2": "Return without submission with X still wide."
+      }
+    },
+    {
+      "at": "02F4A3",
+      "m": 8,
+      "x": 16,
+      "count": 1,
+      "role": "Tail-call the visibility service.",
+      "notes": {
+        "02F4A3": "Its long return resumes at the bridge."
+      }
+    },
+    {
+      "at": "02D928",
+      "m": 8,
+      "x": 16,
+      "count": 6,
+      "role": "Clear only the local record.",
+      "notes": {
+        "02D928": "Enter after the event-link reset used by other objects.",
+        "02D92A": "Zero both status and phase.",
+        "02D92C": "Clear the state word.",
+        "02D92E": "Reset the visibility word.",
+        "02D932": "Return to the bridge with 16-bit indexes."
+      }
+    },
+    {
+      "at": "03DAC4",
+      "m": 8,
+      "x": 16,
+      "count": 16,
+      "role": "Attempt five linked allocations in descending order.",
+      "notes": {
+        "03DAC4": "Use byte A and word indexes on each attempt.",
+        "03DAC6": "The allocator returns X pointing to the free record with Z set.",
+        "03DACA": "Stop on exhaustion. Previously allocated records survive.",
+        "03DACC": "Claim the record.",
+        "03DAD1": "Assign the small-object ID $11.",
+        "03DAD5": "Combine the low byte of the descending index with shared scratch.",
+        "03DAD8": "Store the packed parameter.",
+        "03DADD": "Copy the caller direct page as a 16-bit address.",
+        "03DADE": "Store the owner in the field otherwise used for a stage marker.",
+        "03DAE1": "Count down through zero.",
+        "03DAE2": "Negative ends the loop.",
+        "03DAE4": "Restore byte A and indexes on both exits."
+      }
+    },
+    {
+      "at": "02D859",
+      "m": 8,
+      "x": 16,
+      "count": 13,
+      "role": "Scan the effect slots.",
+      "notes": {
+        "02D85B": "Start at $1818.",
+        "02D85E": "Check a full word for zero.",
+        "02D861": "Zero returns the current X.",
+        "02D865": "Advance by $20.",
+        "02D869": "Stop before $1D18.",
+        "02D870": "Return nonzero after the last occupied record."
+      }
+    },
+    {
+      "at": "02D8C1",
+      "m": 16,
+      "x": 16,
+      "count": 2,
+      "role": "Return a free effect slot.",
+      "notes": {
+        "02D8C1": "Set Z and select byte A. Preserve the full slot address in X."
+      }
+    },
+    {
+      "at": "02F4AB",
+      "m": 8,
+      "x": 8,
+      "count": 33,
+      "role": "Set the part index and the initial position.",
+      "notes": {
+        "02F4AD": "Select the update offset two.",
+        "02F4B1": "Seed the presentation byte with four.",
+        "02F4B5": "Write $3E.",
+        "02F4B9": "Initialize the local latch to $FF.",
+        "02F4BD": "Strip the sign bit from the packed parameter.",
+        "02F4C1": "Double the remaining index for the second dispatch table.",
+        "02F4C3": "Read the selector using the undoubled index.",
+        "02F4C6": "Apply the selector.",
+        "02F4CA": "Widen both register classes to read word coordinates.",
+        "02F4D0": "Mask out the side bit and the adjacent owner byte after the word load.",
+        "02F4D5": "Look up the signed vertical adjustment.",
+        "02F4D9": "Add owner Y.",
+        "02F4DC": "Set the effect Y.",
+        "02F4DE": "Begin with plus 72.",
+        "02F4E1": "Word BIT obtains N from bit seven of the parameter at offset eleven.",
+        "02F4E5": "Select minus 72 if that bit is set.",
+        "02F4E9": "Add owner X.",
+        "02F4EC": "Store the initial X before tailing into the first update."
+      }
+    },
+    {
+      "at": "02F4F0",
+      "m": 8,
+      "x": 8,
+      "count": 4,
+      "role": "Refresh the effect and run an indexed action.",
+      "notes": {
+        "02F4F0": "Execute on the initialization call as well.",
+        "02F4F3": "Use the doubled part number.",
+        "02F4F5": "The selected handler controls carry through the two near returns."
+      }
+    },
+    {
+      "at": "02F54F",
+      "m": 8,
+      "x": 8,
+      "count": 5,
+      "role": "Refresh two local presentation bytes.",
+      "notes": {
+        "02F54F": "Read a fixed location in extended WRAM.",
+        "02F553": "Copy it to the effect.",
+        "02F555": "Read the corresponding byte one page later.",
+        "02F559": "Publish at offset $11."
+      }
+    },
+    {
+      "at": "03DAB2",
+      "m": 8,
+      "x": 8,
+      "count": 8,
+      "role": "Build the side bit for this station.",
+      "notes": {
+        "03DAB2": "Read the one-based stage.",
+        "03DAB5": "Subtract one in byte mode.",
+        "03DAB7": "Fetch a byte from the stage table.",
+        "03DABA": "Keep only bit seven.",
+        "03DABC": "Save that bit in absolute scratch for the allocation loop.",
+        "03DAC1": "Begin with the cursor at index four."
+      }
+    },
+    {
+      "at": "02F503",
+      "m": 8,
+      "x": 8,
+      "count": 8,
+      "role": "Test an individual icon against the acquisition mask.",
+      "notes": {
+        "02F505": "Discard the side bit as in initialization.",
+        "02F508": "Read one per-icon mask.",
+        "02F50B": "Test intersection with the acquired set without modifying it.",
+        "02F50E": "No matching bit skips visibility.",
+        "02F510": "Signal a visible candidate."
+      }
+    },
+    {
+      "at": "02F512",
+      "m": 8,
+      "x": 8,
+      "count": 2,
+      "role": "Suppress an unavailable icon without freeing its slot.",
+      "notes": {
+        "02F512": "Clear carry before returning."
+      }
+    },
+    {
+      "at": "02F514",
+      "m": 8,
+      "x": 8,
+      "count": 28,
+      "role": "Follow selection with the cursor.",
+      "notes": {
+        "02F516": "Retrieve the station link.",
+        "02F518": "Read the current selection.",
+        "02F51B": "Compare with the local cache initialized to $FF.",
+        "02F51D": "Do not restart the selector while unchanged.",
+        "02F51F": "Clear the high accumulator byte through the paired exchanges.",
+        "02F524": "Index with the zero-extended selection.",
+        "02F527": "Change the cursor sequence.",
+        "02F52F": "Read the station selection again for vertical placement.",
+        "02F532": "Ignore the adjacent station field.",
+        "02F537": "Use the same four adjustment words as the icon rows.",
+        "02F53B": "Add current station Y even when selection did not change.",
+        "02F53E": "Update cursor Y only.",
+        "02F545": "Remember the selection for next time.",
+        "02F549": "Advance the cursor sequence.",
+        "02F54D": "Permit a visibility request independently of the acquisition mask."
+      }
+    },
+    {
+      "at": "02D636",
+      "m": 8,
+      "x": 16,
+      "count": 18,
+      "role": "Cull an approved icon or cursor.",
+      "notes": {
+        "02D63B": "Use integer X minus camera X.",
+        "02D642": "After biasing by 32 the unsigned difference must be less than 320.",
+        "02D64A": "Repeat for integer Y.",
+        "02D651": "Compare the biased difference against 288.",
+        "02D658": "A failed range check clears the local visibility byte."
+      }
+    },
+    {
+      "at": "80DD20",
+      "m": 8,
+      "x": 8,
+      "count": 4,
+      "role": "Identify the station in the separate actor family.",
+      "notes": {
+        "80DD22": "Double $2F to $5E.",
+        "80DD24": "Resolve the word at $FA8D in bank $80."
+      }
+    },
+    {
+      "at": "80FBF2",
+      "m": 8,
+      "x": 8,
+      "count": 2,
+      "role": "Enter the Ride Armor station.",
+      "notes": {
+        "80FBF2": "Call the parent dispatcher."
+      }
+    },
+    {
+      "at": "03D6B3",
+      "m": 8,
+      "x": 8,
+      "count": 2,
+      "role": "Route the station by routine.",
+      "notes": {
+        "03D6B5": "Zero selects initialization and two selects the active station."
+      }
+    },
+    {
+      "at": "03D6C4",
+      "m": 8,
+      "x": 8,
+      "count": 34,
+      "role": "Initialize the parent before creating its small effects.",
+      "notes": {
+        "03D6C4": "Common actor setup selects routine two.",
+        "03D6DA": "Initialize the selection.",
+        "03D6DC": "Start with the menu hidden.",
+        "03D6E1": "No vehicle skips the model seed.",
+        "03D6E6": "Seed from the active model.",
+        "03D6F6": "Stage minus one times four addresses the X and Y pair.",
+        "03D6FD": "Replace trigger X with the station center.",
+        "03D702": "Store the center Y used by the effects.",
+        "03D70D": "Attempt the children before returning."
+      }
+    },
+    {
+      "at": "03D87B",
+      "m": 8,
+      "x": 8,
+      "count": 2,
+      "role": "Reset the row during opening.",
+      "notes": {
+        "03D87B": "Discard any previous model choice.",
+        "03D87D": "Continue opening the window."
+      }
+    },
+    {
+      "at": "03D887",
+      "m": 8,
+      "x": 8,
+      "count": 2,
+      "role": "Expose the menu at the end of opening.",
+      "notes": {
+        "03D887": "Increment the gate used by all five effects."
+      }
+    },
+    {
+      "at": "03D90A",
+      "m": 8,
+      "x": 8,
+      "count": 3,
+      "role": "Begin hiding the menu.",
+      "notes": {
+        "03D90A": "Clear the visibility gate.",
+        "03D90E": "Load 52 updates for closing."
+      }
+    },
+    {
+      "at": "02D65B",
+      "m": 16,
+      "x": 16,
+      "count": 8,
+      "role": "Record an in-range effect.",
+      "notes": {
+        "02D65F": "Mark it with $81.",
+        "02D661": "Set both register classes to byte mode.",
+        "02D663": "Use the presentation byte set to four.",
+        "02D669": "Dispatch to the presentation handler."
+      }
+    }
+  ],
+  "fields": [
+    {
+      "base": "Current object direct page",
+      "offset": "+$00",
+      "size": 1,
+      "meaning": "Active flag. The full loop accepts any nonzero value. The restricted loop requires bit seven.",
+      "refs": [
+        "80DB0F",
+        "80DB34"
+      ]
+    },
+    {
+      "base": "Current object direct page",
+      "offset": "+$0A",
+      "size": 1,
+      "meaning": "Table-local selector doubled in byte mode into X for a two-byte word.",
+      "refs": [
+        "80DB17",
+        "80DB3E"
+      ]
+    },
+    {
+      "base": "Current object direct page",
+      "offset": "+$0E",
+      "size": 1,
+      "meaning": "Visibility bit seven is cleared before a handler call and checked separately for a positive slot during the restricted pass.",
+      "refs": [
+        "80DB15",
+        "80DB3C",
+        "80DB47"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "+$1F29",
+      "size": 1,
+      "meaning": "Pool scheduling gate. Zero selects full updates.",
+      "refs": [
+        "80DA16"
+      ]
+    },
+    {
+      "base": "Current object direct page",
+      "offset": "+$01",
+      "size": 1,
+      "meaning": "Even local routine offset. Cleared with the status byte on owner loss.",
+      "refs": [
+        "02F492",
+        "02D92A"
+      ]
+    },
+    {
+      "base": "Current object direct page",
+      "offset": "+$0C",
+      "size": 2,
+      "meaning": "Owner direct-page address stored by the dynamic creator. Re-read after a successful state result.",
+      "refs": [
+        "03DADE",
+        "02F483",
+        "02F49B"
+      ]
+    },
+    {
+      "base": "Owner direct page",
+      "offset": "+$01",
+      "size": 1,
+      "meaning": "Only value two keeps the effect alive. No class or active-byte validation precedes this read.",
+      "refs": [
+        "02F485"
+      ]
+    },
+    {
+      "base": "Owner direct page",
+      "offset": "+$3A",
+      "size": 1,
+      "meaning": "A nonzero value permits visibility submission when the local action returns carry set.",
+      "refs": [
+        "02F49D",
+        "03D6DC",
+        "03D887",
+        "03D90A"
+      ]
+    },
+    {
+      "base": "Current object direct page",
+      "offset": "+$02",
+      "size": 1,
+      "meaning": "Parameter low seven bits multiplied by two for an indexed word call. The creator only supplies offsets zero through eight.",
+      "refs": [
+        "02F4C1",
+        "02F4F3"
+      ]
+    },
+    {
+      "base": "Current object direct page",
+      "offset": "+$05",
+      "size": 2,
+      "meaning": "Integer X seeded from owner X plus 72 for a clear side bit or minus 72 for a set bit.",
+      "refs": [
+        "02F4EC"
+      ]
+    },
+    {
+      "base": "Current object direct page",
+      "offset": "+$08",
+      "size": 2,
+      "meaning": "Integer Y seeded by adding the indexed signed word to owner Y.",
+      "refs": [
+        "02F4DC"
+      ]
+    },
+    {
+      "base": "Current object direct page",
+      "offset": "+$12",
+      "size": 1,
+      "meaning": "Presentation byte seeded with four.",
+      "refs": [
+        "02F4B1"
+      ]
+    },
+    {
+      "base": "Current object direct page",
+      "offset": "+$16",
+      "size": 1,
+      "meaning": "Fixed value $3E assigned during setup.",
+      "refs": [
+        "02F4B5"
+      ]
+    },
+    {
+      "base": "Current object direct page",
+      "offset": "+$18",
+      "size": 1,
+      "meaning": "Refreshed on every admitted dispatch from $7F:823B.",
+      "refs": [
+        "02F553"
+      ]
+    },
+    {
+      "base": "Current object direct page",
+      "offset": "+$11",
+      "size": 1,
+      "meaning": "Refreshed on every admitted dispatch from $7F:833B.",
+      "refs": [
+        "02F559"
+      ]
+    },
+    {
+      "base": "Owner direct page",
+      "offset": "+$05",
+      "size": 2,
+      "meaning": "Reference X in pixels for initial part placement.",
+      "refs": [
+        "02F4E9",
+        "03D6FD"
+      ]
+    },
+    {
+      "base": "Owner direct page",
+      "offset": "+$08",
+      "size": 2,
+      "meaning": "Reference Y in pixels for the vertical adjustment.",
+      "refs": [
+        "02F4D9",
+        "03D702"
+      ]
+    },
+    {
+      "base": "Current object direct page",
+      "offset": "+$03",
+      "size": 1,
+      "meaning": "Selection cache for the cursor. The initial value $FF forces a first setup for any valid station row.",
+      "refs": [
+        "02F4B9",
+        "02F51B",
+        "02F545"
+      ]
+    },
+    {
+      "base": "Owner direct page",
+      "offset": "+$34",
+      "size": 1,
+      "meaning": "Current row. The cursor uses it to select a sequence and vertical adjustment.",
+      "refs": [
+        "02F518",
+        "02F52F",
+        "02F542",
+        "03D6DA",
+        "03D6E6",
+        "03D87B"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "+$1FAE",
+      "size": 1,
+      "meaning": "Stage ID used as a one-based index when looking up the station side.",
+      "refs": [
+        "03DAB2"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "+$0000",
+      "size": 1,
+      "meaning": "Temporary side bit reused for all children in one station initialization.",
+      "refs": [
+        "03DABC",
+        "03DAD5"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "+$1FD7",
+      "size": 1,
+      "meaning": "Acquired ride armor mask. The icon checks one bit and the cursor does not read the mask here.",
+      "refs": [
+        "02F50B"
+      ]
+    },
+    {
+      "base": "Current object direct page",
+      "offset": "+$0B",
+      "size": 1,
+      "meaning": "Packed child parameter initialized from Y and the caller scratch byte.",
+      "refs": [
+        "03DAD8",
+        "02F4BB",
+        "02F4CE",
+        "02F503"
+      ]
+    }
+  ],
+  "pointers": [
+    {
+      "at": "80DA1C",
+      "use": "80DA1B",
+      "target": "80DB2C",
+      "bank": "80",
+      "width": 2,
+      "meaning": "Restricted scheduler pass."
+    },
+    {
+      "at": "80DA21",
+      "use": "80DA20",
+      "target": "80DB07",
+      "bank": "80",
+      "width": 2,
+      "meaning": "Full scheduler pass."
+    },
+    {
+      "at": "80F549",
+      "use": "80DB1B",
+      "target": "80F604",
+      "bank": "80",
+      "width": 2,
+      "meaning": "Both $80:DB1B and $80:DB42 use this $F527+$22 program-bank word when the ID is $11."
+    },
+    {
+      "at": "80F605",
+      "use": "80F604",
+      "target": "02F481",
+      "bank": "02",
+      "width": 3,
+      "meaning": "Effect $11 owner check and local state dispatch."
+    },
+    {
+      "at": "02F48D",
+      "use": "02F48C",
+      "target": "02D928",
+      "bank": "02",
+      "width": 3,
+      "meaning": "Retire the local record without treating +$0C as an event link."
+    },
+    {
+      "at": "02F4A4",
+      "use": "02F4A3",
+      "target": "02D636",
+      "bank": "02",
+      "width": 3,
+      "meaning": "Submit after checking carry and owner state."
+    },
+    {
+      "at": "03DAC7",
+      "use": "03DAC6",
+      "target": "02D859",
+      "bank": "02",
+      "width": 3,
+      "meaning": "Small slot allocator used by the dynamic creator."
+    },
+    {
+      "at": "02F4A7",
+      "use": "02F494",
+      "target": "02F4AB",
+      "bank": "02",
+      "width": 2,
+      "meaning": "Offset $00 selects initialize the effect."
+    },
+    {
+      "at": "02F4A9",
+      "use": "02F494",
+      "target": "02F4F0",
+      "bank": "02",
+      "width": 2,
+      "meaning": "Offset $02 selects update the effect."
+    },
+    {
+      "at": "02F4C7",
+      "use": "02F4C6",
+      "target": "04B967",
+      "bank": "04",
+      "width": 3,
+      "meaning": "Apply the byte from the part table."
+    },
+    {
+      "at": "02F4F1",
+      "use": "02F4F0",
+      "target": "02F54F",
+      "bank": "02",
+      "width": 2,
+      "meaning": "Refresh both shared values before choosing a part operation."
+    },
+    {
+      "at": "02F4F9",
+      "use": "02F4F5",
+      "target": "02F503",
+      "bank": "02",
+      "width": 2,
+      "meaning": "Offset $00 selects icon zero."
+    },
+    {
+      "at": "02F4FB",
+      "use": "02F4F5",
+      "target": "02F503",
+      "bank": "02",
+      "width": 2,
+      "meaning": "Offset $02 selects icon one."
+    },
+    {
+      "at": "02F4FD",
+      "use": "02F4F5",
+      "target": "02F503",
+      "bank": "02",
+      "width": 2,
+      "meaning": "Offset $04 selects icon two."
+    },
+    {
+      "at": "02F4FF",
+      "use": "02F4F5",
+      "target": "02F503",
+      "bank": "02",
+      "width": 2,
+      "meaning": "Offset $06 selects icon three."
+    },
+    {
+      "at": "02F501",
+      "use": "02F4F5",
+      "target": "02F514",
+      "bank": "02",
+      "width": 2,
+      "meaning": "Offset $08 selects selection cursor."
+    },
+    {
+      "at": "02F528",
+      "use": "02F527",
+      "target": "04B967",
+      "bank": "04",
+      "width": 3,
+      "meaning": "Apply a new cursor sequence if the station selection changed."
+    },
+    {
+      "at": "02F54A",
+      "use": "02F549",
+      "target": "04B94A",
+      "bank": "04",
+      "width": 3,
+      "meaning": "Advance the cursor animation before the visibility decision."
+    },
+    {
+      "at": "80FA8D",
+      "use": "80DD24",
+      "target": "80FBF2",
+      "bank": "80",
+      "width": 2,
+      "meaning": "Station selector $2F in the actor table. This is the parent family."
+    },
+    {
+      "at": "80FBF3",
+      "use": "80FBF2",
+      "target": "03D6B3",
+      "bank": "03",
+      "width": 3,
+      "meaning": "Ride Armor station lifecycle."
+    },
+    {
+      "at": "03D6B8",
+      "use": "03D6B5",
+      "target": "03D6C4",
+      "bank": "03",
+      "width": 2,
+      "meaning": "Offset $00 selects station initialization."
+    },
+    {
+      "at": "03D6BA",
+      "use": "03D6B5",
+      "target": "03D711",
+      "bank": "03",
+      "width": 2,
+      "meaning": "Offset $02 selects station active handling."
+    },
+    {
+      "at": "03D70E",
+      "use": "03D70D",
+      "target": "03DAB2",
+      "bank": "03",
+      "width": 2,
+      "meaning": "Create a cursor and up to four model icons."
+    },
+    {
+      "at": "03D6FB",
+      "use": "03D6FA",
+      "target": "06B0BC",
+      "bank": "06",
+      "width": 2,
+      "meaning": "Station coordinate pairs indexed by four times the stage minus one."
+    },
+    {
+      "at": "03DAB8",
+      "use": "03DAB7",
+      "target": "06B0F4",
+      "bank": "06",
+      "width": 2,
+      "meaning": "Signed station offset byte per stage. Only the sign contributes to the effect parameter."
+    },
+    {
+      "at": "02F4D6",
+      "use": "02F4D5",
+      "target": "06D9DA",
+      "bank": "06",
+      "width": 2,
+      "meaning": "Five signed words for part Y. In order they are -72, -48, -24, 0 and -72 pixels."
+    },
+    {
+      "at": "02F538",
+      "use": "02F537",
+      "target": "06D9DA",
+      "bank": "06",
+      "width": 2,
+      "meaning": "For a cursor, choose a Y adjustment from the first four words by station row."
+    },
+    {
+      "at": "02F4C4",
+      "use": "02F4C3",
+      "target": "06D9E4",
+      "bank": "06",
+      "width": 2,
+      "meaning": "Per-part initial selectors 0, 1, 2, 3 and 1. Final byte overlaps the first mask."
+    },
+    {
+      "at": "02F509",
+      "use": "02F508",
+      "target": "06D9E8",
+      "bank": "06",
+      "width": 2,
+      "meaning": "Masks $01,$02,$04,$08 represent Chimera, Kangaroo, Hawk and Frog. Upper inventory bits cannot enable an icon."
+    },
+    {
+      "at": "02F525",
+      "use": "02F524",
+      "target": "06D9EC",
+      "bank": "06",
+      "width": 2,
+      "meaning": "Cursor sequence selectors by row are $0A,$08,$08,$09. Rows one and two share a selector but changing between them restarts it."
+    }
+  ],
+  "gaps": [
+    "The placement count applies to station source rows. It gives neither an encounter count nor a guarantee that the pool has room for five effects. On first failure creation exits without rolling back earlier children. No retry appears in this station setup.",
+    "The station overview in native-spatial-triggers describes a retained selection. Opening actually clears the parent row at $03:D87B. On the next admitted cursor call even an unchanged parent row recomputes Y. Whether an application reproduces the precise child timing requires a trace.",
+    "The child makes no independent ownership check beyond parent routine two and trusts the creator to supply bounded row indexes. X is initialized only once. Time between parent and effect calls, later slot reuse and visibility on a given displayed frame remain unmeasured."
+  ]
+}

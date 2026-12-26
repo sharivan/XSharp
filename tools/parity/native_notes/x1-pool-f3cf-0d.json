@@ -1,0 +1,1181 @@
+{
+  "id": "x1-pool-f3cf-0d",
+  "game": "X1",
+  "title": "RT-55J claw chain spacing, links and release",
+  "summary": "X1 USA 1.0. No type 1 placement selects small effect $0D. The stage 02 event $1D at index 23 creates regular actor $09. Two arm branches request projectile $07 with different subtypes. Both can request ten effect segments at initialization. Each segment points to the claw through +$0C and the body through +$1A. A nonzero body +$37 starts free flight before testing whether the claw is still active. A nonzero claw +$37 only stops sequence advancement while the position keeps updating. Let a be claw +$31, x be its current integer X and k the ordinal 1 through 10. The hardware quotient q is the low word of k times abs(a minus x), divided by ten with truncation. With inherited bit 6 clear the new X is a + 10 - q. With that bit set the new X is a - 10 + q. Repeated addition and the low-word formula agree for all 655360 distance and ordinal combinations.",
+  "sources": [
+    "docs/parity/native-code/x1/x1-event-1d.md",
+    "docs/parity/native-code/x1/x1-service-849b03.md",
+    "docs/bosses/encounters/X1-StingChameleon.md",
+    "XSharp/Engine/RNG.cs"
+  ],
+  "blocks": [
+    {
+      "at": "80D35B",
+      "count": 12,
+      "m": 8,
+      "x": 8,
+      "role": "Normal small-effect dispatcher",
+      "notes": {
+        "80D35D": "Start at direct page $1928.",
+        "80D361": "Normalize both widths for each status and selector.",
+        "80D365": "Skip an empty status byte.",
+        "80D369": "Clear bit 7 of the former visibility value.",
+        "80D36B": "The ID is local to the small-effect pool.",
+        "80D36F": "Double the byte ID and call the selected program-bank word."
+      }
+    },
+    {
+      "at": "80D372",
+      "count": 7,
+      "m": 8,
+      "x": 8,
+      "role": "Ascending scan with a 32-byte stride",
+      "notes": {
+        "80D372": "Normalize A and clear carry after each controller.",
+        "80D375": "Advance one $20-byte record.",
+        "80D378": "The $1D08 limit excludes the address following 31 slots."
+      }
+    },
+    {
+      "at": "80D380",
+      "count": 14,
+      "m": 8,
+      "x": 8,
+      "role": "Restricted scan of the same directory",
+      "notes": {
+        "80D385": "Use the same direct-page layout.",
+        "80D38A": "Skip an empty status byte.",
+        "80D38C": "Positive status does not advance the controller here.",
+        "80D392": "Only a negative status reaches this selector.",
+        "80D396": "Use the same ID displacement and bridge as the ordinary scan."
+      }
+    },
+    {
+      "at": "80D39B",
+      "count": 10,
+      "m": 8,
+      "x": 8,
+      "role": "Restricted scan can submit without advancing",
+      "notes": {
+        "80D39D": "For positive status, skip submission if the visibility sign bit is clear.",
+        "80D39F": "Recheck the viewport without running the assigned effect.",
+        "80D3A6": "The record stride and end address are unchanged."
+      }
+    },
+    {
+      "at": "8282D3",
+      "count": 13,
+      "m": 8,
+      "x": 8,
+      "role": "Small-effect allocation shares the same bounds",
+      "notes": {
+        "8282D3": "Force word A and indices before the search.",
+        "8282D5": "Start at the first $1928 record.",
+        "8282DB": "Select the first zero status and phase word.",
+        "8282DF": "Search ascending in $20-byte steps.",
+        "8282E3": "Stop before $1D08.",
+        "8282EA": "Return byte A = 1 and clear Z on failure. X stays wide."
+      }
+    },
+    {
+      "at": "82833B",
+      "count": 2,
+      "m": 16,
+      "x": 16,
+      "role": "Return a free candidate to the producer",
+      "notes": {
+        "82833B": "Set M and Z, leaving X wide. The producer writes the status."
+      }
+    },
+    {
+      "at": "80F498",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Small-effect ID $0D bridge",
+      "notes": {
+        "80F498": "Long call to the bank $81 controller with byte registers.",
+        "80F49C": "Return to the appropriate small-effect pass."
+      }
+    },
+    {
+      "at": "81F1DB",
+      "count": 5,
+      "m": 8,
+      "x": 8,
+      "role": "Refresh inherited flags before every state",
+      "notes": {
+        "81F1DD": "Read the byte at offset $11 through the word at +$0C. This precedes any owner status check, including during free flight.",
+        "81F1DF": "Store the inherited flags in this slot.",
+        "81F1E3": "The primary phase is an even byte offset into three words in program bank $81."
+      }
+    },
+    {
+      "at": "81F1EC",
+      "count": 13,
+      "m": 8,
+      "x": 8,
+      "role": "Set up one of ten ordinal positions",
+      "notes": {
+        "81F1EE": "Select phase two before falling through into the linked state.",
+        "81F1F4": "Copy the shared $7F:8216 byte.",
+        "81F1F8": "Select resource $16.",
+        "81F1FC": "Request queue displacement two.",
+        "81F200": "Only ordinal bits 1 and 2 affect the sequence.",
+        "81F203": "The prior mask guaranteed bit 0 was clear, so LSR left carry clear. The selector is seven plus the two-bit value.",
+        "81F205": "Initialize before checking either linked state."
+      }
+    },
+    {
+      "at": "81F209",
+      "count": 7,
+      "m": 8,
+      "x": 8,
+      "role": "Test the secondary link before owner validity",
+      "notes": {
+        "81F20B": "While attached, +$1A is a second slot address. Read offset $37 through that address.",
+        "81F20D": "Any nonzero value enters the free-flight setup even if the primary owner is inactive.",
+        "81F211": "With that byte zero, read the primary owner status.",
+        "81F215": "If the owner is now inactive, release directly."
+      }
+    },
+    {
+      "at": "81F219",
+      "count": 20,
+      "m": 8,
+      "x": 8,
+      "role": "Conditional sequence advance, absolute spacing and repeated addition",
+      "notes": {
+        "81F21B": "Test +$37 on the primary owner, independently of the secondary link.",
+        "81F21D": "A nonzero value suppresses sequence advancement, while spacing is still updated.",
+        "81F223": "Switch both A and the indices to words for owner access.",
+        "81F227": "Read the owner anchor at +$31.",
+        "81F22B": "Subtract the current owner integer X.",
+        "81F230": "On borrow, invert and increment to recover the absolute unsigned distance.",
+        "81F234": "Save the word for repeated addition.",
+        "81F238": "The ordinal is a byte, supplied in the range one through ten.",
+        "81F23B": "One needs no extra addition. Larger ordinals repeat until X reaches zero.",
+        "81F23E": "A contains distance times ordinal modulo 65536 on exit.",
+        "81F240": "Branch back to the decrement, preserving the accumulated word."
+      }
+    },
+    {
+      "at": "81F242",
+      "count": 11,
+      "m": 16,
+      "x": 8,
+      "role": "Divide by ten and choose the anchor correction",
+      "notes": {
+        "81F242": "Write the low word of the product to the hardware dividend register.",
+        "81F247": "Write a byte divisor of ten. Quotient is read later at $4214.",
+        "81F24C": "Reload the primary owner address as a word.",
+        "81F24E": "The high byte of this word is +$11, copied from the owner.",
+        "81F252": "Two shifts transfer its bit 6 into carry. With that bit clear use anchor plus ten.",
+        "81F257": "Continue to the common anchor addition."
+      }
+    },
+    {
+      "at": "81F259",
+      "count": 15,
+      "m": 16,
+      "x": 16,
+      "role": "Compute a mirrored position around the shifted anchor",
+      "notes": {
+        "81F259": "For bit 6 set, begin at minus ten.",
+        "81F25D": "Add the owner anchor at +$31.",
+        "81F260": "The distance scratch is now the adjusted anchor.",
+        "81F266": "Read the unsigned integer quotient. LDA preserves the reconstructed facing carry.",
+        "81F269": "For bit 6 set, branch to add the quotient.",
+        "81F26E": "Otherwise put the quotient into scratch after loading the anchor.",
+        "81F271": "The clear-bit result is anchor plus ten minus the quotient.",
+        "81F273": "Both paths write only the integer X word."
+      }
+    },
+    {
+      "at": "81F275",
+      "count": 5,
+      "m": 16,
+      "x": 16,
+      "role": "Commit linked X and submit without local culling",
+      "notes": {
+        "81F276": "The set-bit result is anchor minus ten plus the quotient.",
+        "81F278": "The linked state leaves Y at the value copied by the producer.",
+        "81F27C": "The service can clear visibility, but the linked state has no local branch to remove an offscreen slot."
+      }
+    },
+    {
+      "at": "81F280",
+      "count": 17,
+      "m": 8,
+      "x": 8,
+      "role": "Replace the link and scratch with free-flight velocity",
+      "notes": {
+        "81F282": "The random service restores word A. This is a separate draw for each released slot.",
+        "81F286": "Mask the returned accumulator to eleven bits.",
+        "81F28A": "Use the discarded low bit as the sign. Magnitude is zero through 1023 subpixels.",
+        "81F290": "Overwrite the secondary pointer with horizontal velocity.",
+        "81F292": "Take a second draw for the upward component.",
+        "81F299": "Store zero through 2047 subpixels of upward speed.",
+        "81F29F": "Gravity is 64 subpixels per active flight visit.",
+        "81F2A3": "Phase four no longer accesses the old secondary pointer.",
+        "81F2A5": "Submit immediately. No gravity or movement runs on this transition."
+      }
+    },
+    {
+      "at": "81F2A9",
+      "count": 7,
+      "m": 8,
+      "x": 8,
+      "role": "Free-flight motion runs on both parities",
+      "notes": {
+        "81F2A9": "Advance the sequence before movement.",
+        "81F2AD": "Apply gravity and integrate both velocity words.",
+        "81F2B3": "Compare the ordinal parity with bit 0 of the counter at $0B9C.",
+        "81F2B7": "Equal parity selects the viewport test.",
+        "81F2B9": "Unequal parity returns without a local offscreen test. This is also the visible return."
+      }
+    },
+    {
+      "at": "81F2BA",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "Only the selected parity can retire an offscreen flying slot",
+      "notes": {
+        "81F2BA": "Run the viewport and queue service on matching parity.",
+        "81F2C0": "Retain a nonzero visibility result.",
+        "81F2C2": "Clear the slot if this tested visit is offscreen."
+      }
+    },
+    {
+      "at": "81B112",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Request segment ordinals beginning at one",
+      "notes": {
+        "81B112": "The first argument is one, not a zero-based index.",
+        "81B114": "Save the byte ordinal before the allocator changes A.",
+        "81B115": "Request a small-effect slot. Initial and repeated attempts can have different X widths. The allocator forces both widths to words."
+      }
+    },
+    {
+      "at": "81B119",
+      "count": 21,
+      "m": 8,
+      "x": 16,
+      "role": "Set up the two links and increment the segment ordinal",
+      "notes": {
+        "81B119": "Failure bypasses creation and discards the stacked argument at $B146.",
+        "81B11B": "Claim the zero status byte in the returned record.",
+        "81B120": "This ID is $0D in the small-effect pool.",
+        "81B127": "Copy integer X.",
+        "81B12C": "Copy integer Y. Linked updates subsequently change only X.",
+        "81B12F": "The current direct page is the primary owner.",
+        "81B130": "Store the owner address at child +$0C.",
+        "81B133": "Read the owner link at +$0C as a word.",
+        "81B135": "Copy that second address to child +$1A. Release will reuse this word for horizontal velocity.",
+        "81B13A": "Pop the saved byte even after the word-sized copy sequence.",
+        "81B13B": "The argument selects the point along the span.",
+        "81B13F": "Stop after ordinal ten.",
+        "81B141": "Each successful iteration resumes at the push, not the one initializer.",
+        "81B143": "Restore byte indices on completion."
+      }
+    },
+    {
+      "at": "81B146",
+      "count": 3,
+      "m": 8,
+      "x": 16,
+      "role": "Stop a partial set immediately on exhaustion",
+      "notes": {
+        "81B146": "Restore byte widths before removing the pending argument.",
+        "81B148": "Balance the stack. There is no rollback of earlier successes here."
+      }
+    },
+    {
+      "at": "849086",
+      "count": 13,
+      "m": 16,
+      "x": 8,
+      "role": "The random return word differs from the stored seed",
+      "notes": {
+        "849086": "This caller entered with word A, so PLP will expose the accumulator high byte again.",
+        "84908E": "Compute three times the old word modulo 65536.",
+        "849091": "After exchange, the low byte of the product is the hidden high accumulator byte.",
+        "849094": "The high byte of the product becomes the new seed high byte.",
+        "849098": "Add that byte to the old low byte modulo 256.",
+        "84909B": "Replace only the seed low byte. The returned high byte still comes from the low product byte.",
+        "84909E": "The control code masks the accumulator immediately after return."
+      }
+    },
+    {
+      "at": "84909F",
+      "count": 1,
+      "m": 16,
+      "x": 8,
+      "role": "Restore the word result to the caller",
+      "notes": {
+        "84909F": "Return to the first or second masked draw in the release branch."
+      }
+    },
+    {
+      "at": "80D4F9",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "The primary owner uses the projectile directory",
+      "notes": {
+        "80D4F9": "This selector belongs to the projectile pool.",
+        "80D4FD": "ID seven selects a different table from the child effect ID."
+      }
+    },
+    {
+      "at": "80F817",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Bridge for the owner",
+      "notes": {
+        "80F817": "Call the owner routine in bank $81."
+      }
+    },
+    {
+      "at": "81AE1E",
+      "count": 5,
+      "m": 8,
+      "x": 8,
+      "role": "Owner flags also come from a linked slot",
+      "notes": {
+        "81AE20": "Read the upstream actor flags at offset $11.",
+        "81AE22": "Segments subsequently copy these flags from this owner.",
+        "81AE26": "Run the projectile phase before contact handling."
+      }
+    },
+    {
+      "at": "81AE8A",
+      "count": 22,
+      "m": 8,
+      "x": 8,
+      "role": "Prime the owner and choose its starting side",
+      "notes": {
+        "81AE8C": "Select the next projectile phase.",
+        "81AE96": "Clear the owner marker sampled by each segment.",
+        "81AE9E": "Initialize its sequence before calculating an anchor.",
+        "81AEA5": "Put inherited facing in carry.",
+        "81AEA8": "Set carry chooses the positive branch.",
+        "81AEAA": "With clear carry, use a negative horizontal velocity.",
+        "81AEB2": "Shift the integer X coordinate left by 36 pixels before storing the anchor."
+      }
+    },
+    {
+      "at": "81AEB7",
+      "count": 22,
+      "m": 16,
+      "x": 8,
+      "role": "Preserve the initial anchor and construct the span",
+      "notes": {
+        "81AEB7": "Set positive horizontal velocity.",
+        "81AEBF": "Adjust X by 36 pixels to the right for set carry.",
+        "81AEC2": "The left and right paths meet at the integer X write.",
+        "81AEC8": "Preserve this X as the common anchor at +$31.",
+        "81AEDD": "Allocate the small effects once. No successful-count check follows.",
+        "81AEE2": "The later subtype branch runs after the allocation loop."
+      }
+    },
+    {
+      "at": "80D556",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "Regular actor directory for the upstream body",
+      "notes": {
+        "80D556": "Actor $09 doubles to byte displacement $12.",
+        "80D55A": "This directory is separate from projectile $07 and small effect $0D."
+      }
+    },
+    {
+      "at": "80F9F4",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "RT-55J body bridge",
+      "notes": {
+        "80F9F4": "Enter the body controller with the regular slot as direct page."
+      }
+    },
+    {
+      "at": "81CC03",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "Body phase dispatch",
+      "notes": {
+        "81CC07": "Read the primary displacement.",
+        "81CC09": "Offset eight reaches the arm controls."
+      }
+    },
+    {
+      "at": "81CDD4",
+      "count": 8,
+      "m": 8,
+      "x": 8,
+      "role": "Ordinary arm request",
+      "notes": {
+        "81CDD4": "Advance the governing sequence.",
+        "81CDDA": "Nonzero flags bypass this allocation attempt.",
+        "81CDDE": "Select the next subphase before requesting the projectile.",
+        "81CDE0": "Reset the result latch.",
+        "81CDE4": "Request a projectile record, independently of the small-effect capacity."
+      }
+    },
+    {
+      "at": "81CDE8",
+      "count": 19,
+      "m": 8,
+      "x": 16,
+      "role": "Install ordinary projectile $07 and its upstream pointer",
+      "notes": {
+        "81CDE8": "Allocation failure bypasses every projectile write.",
+        "81CDEF": "The projectile ID is seven, separate from the small effects it will request.",
+        "81CDF2": "The ordinary branch writes subtype zero.",
+        "81CDF8": "Choose the contact response before copying position.",
+        "81CE03": "Store body integer Y plus 11.",
+        "81CE08": "Copy body integer X.",
+        "81CE0C": "Store the body address at projectile +$0C. It becomes the secondary link of each segment.",
+        "81CE11": "Increment the body attachment count on success."
+      }
+    },
+    {
+      "at": "81CE14",
+      "count": 3,
+      "m": 8,
+      "x": 16,
+      "role": "Failed ordinary request",
+      "notes": {
+        "81CE14": "Restore byte widths before returning.",
+        "81CE16": "Increment the result latch instead of creating an owner."
+      }
+    },
+    {
+      "at": "81CE4A",
+      "count": 8,
+      "m": 8,
+      "x": 8,
+      "role": "Alternate arm request",
+      "notes": {
+        "81CE50": "Only the zero flag case proceeds.",
+        "81CE54": "Choose the next body subphase.",
+        "81CE5A": "Search the same projectile pool."
+      }
+    },
+    {
+      "at": "81CE5E",
+      "count": 20,
+      "m": 8,
+      "x": 16,
+      "role": "Alternate projectile shares the segment constructor",
+      "notes": {
+        "81CE5E": "On failure no owner exists to build the segments.",
+        "81CE65": "Use the same projectile ID seven.",
+        "81CE6A": "Set subtype $80, tested after the segment call at $AEDD.",
+        "81CE6D": "Clear this projectile contact byte.",
+        "81CE78": "Use the same Y plus 11.",
+        "81CE81": "Again store the body address as the projectile link.",
+        "81CE86": "Increment the body attachment count."
+      }
+    },
+    {
+      "at": "81CE8B",
+      "count": 2,
+      "m": 8,
+      "x": 16,
+      "role": "Alternate allocation failure",
+      "notes": {
+        "81CE8D": "The failure path increments the result latch with no segment requests."
+      }
+    },
+    {
+      "at": "81AE4D",
+      "count": 11,
+      "m": 8,
+      "x": 8,
+      "role": "The secondary marker also changes projectile state",
+      "notes": {
+        "81AE51": "A projectile already in terminal state skips the test.",
+        "81AE55": "Read offset $37 of the upstream body through the projectile link.",
+        "81AE57": "Zero leaves the current projectile state intact.",
+        "81AE5B": "A nonzero marker selects terminal phase $10 and clears both substate bytes.",
+        "81AE61": "Clear projectile HP."
+      }
+    },
+    {
+      "at": "81AF1F",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "An example of a different marker on the projectile",
+      "notes": {
+        "81AF1F": "Refresh terrain for the outgoing projectile.",
+        "81AF25": "Either lateral contact bit is sufficient.",
+        "81AF27": "No side contact bypasses the marker write below."
+      }
+    },
+    {
+      "at": "81AF35",
+      "count": 9,
+      "m": 8,
+      "x": 8,
+      "role": "The owner marker can hold the attached sequence",
+      "notes": {
+        "81AF37": "Load 60 into the projectile countdown.",
+        "81AF3B": "Select projectile phase six.",
+        "81AF3F": "Set the projectile marker. The attached segment checks this byte only for sequence advancement."
+      }
+    },
+    {
+      "at": "87FBE1",
+      "count": 3,
+      "m": 8,
+      "x": 16,
+      "role": "Regular body link from the stage 02 event",
+      "notes": {
+        "87FBE1": "The room event has already obtained a regular slot.",
+        "87FBE6": "Install the RT-55J body selector. The claw and chain allocations occur later."
+      }
+    },
+    {
+      "at": "81CDB4",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Arm subphase directory",
+      "notes": {
+        "81CDB6": "The second and fourth words select two producers of the same projectile ID."
+      }
+    },
+    {
+      "at": "80D4A3",
+      "count": 12,
+      "m": 8,
+      "x": 8,
+      "role": "Projectile slots have a separate iteration range",
+      "notes": {
+        "80D4A5": "The projectile owner lives in one of eight slots beginning at $1428.",
+        "80D4AF": "Dispatch each occupied projectile.",
+        "80D4B5": "Records have a 64-byte stride.",
+        "80D4B8": "Stop before $1628."
+      }
+    },
+    {
+      "at": "80D257",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Normal projectile pass precedes effect processing",
+      "notes": {
+        "80D257": "On the ordinary path a new segment can enter the later effect pass."
+      }
+    },
+    {
+      "at": "80D293",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "Select the effect pass",
+      "notes": {
+        "80D293": "The pass choice depends on $1F17.",
+        "80D298": "Restricted updates do not run new positive-status records."
+      }
+    },
+    {
+      "at": "80D29D",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Run the ordinary effect pass",
+      "notes": {
+        "80D29D": "Visit every occupied small-effect slot after the ordinary projectile pass."
+      }
+    }
+  ],
+  "fields": [
+    {
+      "base": "Small effect, direct page",
+      "offset": "+$00",
+      "size": 1,
+      "meaning": "Status. Positive entries run on the normal path but take only the display branch on the restricted scan.",
+      "refs": [
+        "80D363",
+        "80D388",
+        "80D38C"
+      ]
+    },
+    {
+      "base": "Small effect, direct page",
+      "offset": "+$0A",
+      "size": 1,
+      "meaning": "ID in the small-effect table. Doubling this value produces a byte index into bank $80.",
+      "refs": [
+        "80D36B",
+        "80D392"
+      ]
+    },
+    {
+      "base": "Small effect, direct page",
+      "offset": "+$01",
+      "size": 1,
+      "meaning": "Three even phases. Zero initializes, two tracks the two links and four flies independently of the spacing calculation.",
+      "refs": [
+        "81F1E1",
+        "81F1EE",
+        "81F2A3"
+      ]
+    },
+    {
+      "base": "Small effect, direct page",
+      "offset": "+$05",
+      "size": 2,
+      "meaning": "Integer X overwritten with the interpolated point while attached.",
+      "refs": [
+        "81B127",
+        "81F278"
+      ]
+    },
+    {
+      "base": "Small effect, direct page",
+      "offset": "+$08",
+      "size": 2,
+      "meaning": "Initial integer Y copied from the owner.",
+      "refs": [
+        "81B12C"
+      ]
+    },
+    {
+      "base": "Small effect, direct page",
+      "offset": "+$0B",
+      "size": 1,
+      "meaning": "Ordinal 1 through 10. It determines spacing, initial sequence and flight submission parity.",
+      "refs": [
+        "81B13B",
+        "81F1FE",
+        "81F238",
+        "81F2B1"
+      ]
+    },
+    {
+      "base": "Small effect, direct page",
+      "offset": "+$0C",
+      "size": 2,
+      "meaning": "Primary owner link in the low WRAM mirror. Even detached segments still use it for inherited flags.",
+      "refs": [
+        "81B130",
+        "81F1DD",
+        "81F211",
+        "81F21B",
+        "81F225"
+      ]
+    },
+    {
+      "base": "Small effect, direct page",
+      "offset": "+$0E",
+      "size": 1,
+      "meaning": "Visibility byte checked for release only after a matching-parity flight submission.",
+      "refs": [
+        "81F2BE"
+      ]
+    },
+    {
+      "base": "Small effect, direct page",
+      "offset": "+$11",
+      "size": 1,
+      "meaning": "Inherited flags. The word read at +$10 places bit 6 of this byte at word bit 14.",
+      "refs": [
+        "81F1DF",
+        "81F24E",
+        "81F262"
+      ]
+    },
+    {
+      "base": "Small effect, direct page",
+      "offset": "+$12",
+      "size": 1,
+      "meaning": "Queue selector two.",
+      "refs": [
+        "81F1FC"
+      ]
+    },
+    {
+      "base": "Small effect, direct page",
+      "offset": "+$16",
+      "size": 1,
+      "meaning": "Resource selector $16.",
+      "refs": [
+        "81F1F8"
+      ]
+    },
+    {
+      "base": "Small effect, direct page",
+      "offset": "+$18",
+      "size": 1,
+      "meaning": "Resource base byte from $7F:8216.",
+      "refs": [
+        "81F1F4"
+      ]
+    },
+    {
+      "base": "Small effect, direct page",
+      "offset": "+$1A",
+      "size": 2,
+      "meaning": "Secondary link copied from the primary owner. Released segments overwrite it with signed horizontal speed.",
+      "refs": [
+        "81B135",
+        "81F20B",
+        "81F290"
+      ]
+    },
+    {
+      "base": "Small effect, direct page",
+      "offset": "+$1C",
+      "size": 2,
+      "meaning": "Absolute distance, then shifted anchor or quotient while attached. On release the same word becomes upward velocity.",
+      "refs": [
+        "81F234",
+        "81F260",
+        "81F26E",
+        "81F299"
+      ]
+    },
+    {
+      "base": "Small effect, direct page",
+      "offset": "+$1E",
+      "size": 1,
+      "meaning": "Gravity of 64 subpixels per update squared after release.",
+      "refs": [
+        "81F29F"
+      ]
+    },
+    {
+      "base": "Primary owner through +$0C",
+      "offset": "+$00",
+      "size": 1,
+      "meaning": "Active status. Zero frees the segment if the secondary link has not already triggered release.",
+      "refs": [
+        "81F211"
+      ]
+    },
+    {
+      "base": "Primary owner through +$0C",
+      "offset": "+$05",
+      "size": 2,
+      "meaning": "Owner integer X used to compute absolute separation.",
+      "refs": [
+        "81F22B"
+      ]
+    },
+    {
+      "base": "Primary owner through +$0C",
+      "offset": "+$31",
+      "size": 2,
+      "meaning": "Anchor for the signed ten-pixel correction and fractional span.",
+      "refs": [
+        "81F227",
+        "81F25D"
+      ]
+    },
+    {
+      "base": "Primary owner through +$0C",
+      "offset": "+$37",
+      "size": 1,
+      "meaning": "Nonzero suppresses sequence advancement while linked.",
+      "refs": [
+        "81F21B"
+      ]
+    },
+    {
+      "base": "Secondary link through +$1A",
+      "offset": "+$37",
+      "size": 1,
+      "meaning": "Nonzero triggers the free-flight transition before the owner status check.",
+      "refs": [
+        "81F20B"
+      ]
+    },
+    {
+      "base": "CPU arithmetic registers",
+      "offset": "$4204",
+      "size": 2,
+      "meaning": "Low 16 bits of distance times ordinal, used as the dividend.",
+      "refs": [
+        "81F242"
+      ]
+    },
+    {
+      "base": "CPU arithmetic registers",
+      "offset": "$4206",
+      "size": 1,
+      "meaning": "Divisor ten starts division.",
+      "refs": [
+        "81F247"
+      ]
+    },
+    {
+      "base": "CPU arithmetic registers",
+      "offset": "$4214",
+      "size": 2,
+      "meaning": "Unsigned quotient rounded down.",
+      "refs": [
+        "81F266"
+      ]
+    },
+    {
+      "base": "WRAM mirror",
+      "offset": "$0B9C",
+      "size": 1,
+      "meaning": "Parity source used only after movement in flight.",
+      "refs": [
+        "81F2B3"
+      ]
+    },
+    {
+      "base": "Projectile owner, direct page",
+      "offset": "+$0C",
+      "size": 2,
+      "meaning": "Upstream actor address copied into each segment as the secondary link.",
+      "refs": [
+        "81AE20",
+        "81B133"
+      ]
+    },
+    {
+      "base": "Projectile owner, direct page",
+      "offset": "+$31",
+      "size": 2,
+      "meaning": "Adjusted initial X saved before the ten requests.",
+      "refs": [
+        "81AEC8"
+      ]
+    },
+    {
+      "base": "Projectile slot at X",
+      "offset": "+$0C",
+      "size": 2,
+      "meaning": "Body address passed to the projectile before any effects are built.",
+      "refs": [
+        "81CE0C",
+        "81CE81"
+      ]
+    },
+    {
+      "base": "Projectile owner, direct page",
+      "offset": "+$37",
+      "size": 1,
+      "meaning": "Cleared on projectile initialization and set on lateral contact. Its linked effect pauses only sequence advancement.",
+      "refs": [
+        "81AE96",
+        "81AF3F"
+      ]
+    },
+    {
+      "base": "RT-55J body",
+      "offset": "+$36",
+      "size": 1,
+      "meaning": "Result latch for allocation and return.",
+      "refs": [
+        "81CDE0",
+        "81CE16",
+        "81CE8D"
+      ]
+    },
+    {
+      "base": "RT-55J body",
+      "offset": "+$39",
+      "size": 1,
+      "meaning": "Incremented after successful projectile allocation.",
+      "refs": [
+        "81CE11",
+        "81CE86"
+      ]
+    }
+  ],
+  "pointers": [
+    {
+      "at": "80F3E9",
+      "width": 2,
+      "bank": "80",
+      "target": "80F498",
+      "use": "80D36F",
+      "meaning": "ID $0D selects this word at twice the ID relative to $F3CF, in program bank $80."
+    },
+    {
+      "at": "80F499",
+      "width": 3,
+      "bank": "81",
+      "target": "81F1DB",
+      "use": "80F498",
+      "meaning": "The three-byte operand reaches the assigned controller and retains the normal data bank."
+    },
+    {
+      "at": "81F1E6",
+      "width": 2,
+      "bank": "81",
+      "target": "81F1EC",
+      "use": "81F1E3",
+      "meaning": "Initial setup, displacement $00."
+    },
+    {
+      "at": "81F1E8",
+      "width": 2,
+      "bank": "81",
+      "target": "81F209",
+      "use": "81F1E3",
+      "meaning": "Linked state, displacement $02."
+    },
+    {
+      "at": "81F1EA",
+      "width": 2,
+      "bank": "81",
+      "target": "81F2A9",
+      "use": "81F1E3",
+      "meaning": "Free flight, displacement $04."
+    },
+    {
+      "at": "81F206",
+      "width": 3,
+      "bank": "84",
+      "target": "848F07",
+      "use": "81F205",
+      "meaning": "Initialize the selected sequence."
+    },
+    {
+      "at": "81F216",
+      "width": 3,
+      "bank": "82",
+      "target": "828398",
+      "use": "81F215",
+      "meaning": "Release on inactive owner while attached."
+    },
+    {
+      "at": "81F220",
+      "width": 3,
+      "bank": "84",
+      "target": "848EEA",
+      "use": "81F21F",
+      "meaning": "Advance only if the owner marker is zero."
+    },
+    {
+      "at": "81F27D",
+      "width": 3,
+      "bank": "82",
+      "target": "8280B4",
+      "use": "81F27C",
+      "meaning": "Submit a linked segment."
+    },
+    {
+      "at": "81F283",
+      "width": 3,
+      "bank": "84",
+      "target": "849086",
+      "use": "81F282",
+      "meaning": "Random horizontal sign and magnitude."
+    },
+    {
+      "at": "81F293",
+      "width": 3,
+      "bank": "84",
+      "target": "849086",
+      "use": "81F292",
+      "meaning": "Random upward velocity."
+    },
+    {
+      "at": "81F2A6",
+      "width": 3,
+      "bank": "82",
+      "target": "8280B4",
+      "use": "81F2A5",
+      "meaning": "Submit on release without advancing physics."
+    },
+    {
+      "at": "81F2AA",
+      "width": 3,
+      "bank": "84",
+      "target": "848EEA",
+      "use": "81F2A9",
+      "meaning": "Advance in free flight."
+    },
+    {
+      "at": "81F2AE",
+      "width": 3,
+      "bank": "82",
+      "target": "8281E8",
+      "use": "81F2AD",
+      "meaning": "Integrate gravity and both motion axes."
+    },
+    {
+      "at": "81F2BB",
+      "width": 3,
+      "bank": "82",
+      "target": "8280B4",
+      "use": "81F2BA",
+      "meaning": "Submit on equal parity."
+    },
+    {
+      "at": "81F2C3",
+      "width": 3,
+      "bank": "82",
+      "target": "828398",
+      "use": "81F2C2",
+      "meaning": "Direct release on tested offscreen result."
+    },
+    {
+      "at": "81B116",
+      "width": 3,
+      "bank": "82",
+      "target": "8282D3",
+      "use": "81B115",
+      "meaning": "Request a small-effect slot."
+    },
+    {
+      "at": "80F7A1",
+      "width": 2,
+      "bank": "80",
+      "target": "80F817",
+      "use": "80D4FD",
+      "meaning": "Projectile ID $07 in the $F793 directory."
+    },
+    {
+      "at": "80F818",
+      "width": 3,
+      "bank": "81",
+      "target": "81AE1E",
+      "use": "80F817",
+      "meaning": "The projectile is the primary link stored by each $0D effect."
+    },
+    {
+      "at": "81AE78",
+      "width": 2,
+      "bank": "81",
+      "target": "81AE8A",
+      "use": "81AE26",
+      "meaning": "Owner phase zero initializes the anchor and requests attached effects."
+    },
+    {
+      "at": "81AEDE",
+      "width": 2,
+      "bank": "81",
+      "target": "81B112",
+      "use": "81AEDD",
+      "meaning": "Request ordinals 1 through 10 with a direct link to this projectile."
+    },
+    {
+      "at": "80F905",
+      "width": 2,
+      "bank": "80",
+      "target": "80F9F4",
+      "use": "80D55A",
+      "meaning": "Actor $09 in the regular enemy table."
+    },
+    {
+      "at": "80F9F5",
+      "width": 3,
+      "bank": "81",
+      "target": "81CC03",
+      "use": "80F9F4",
+      "meaning": "Entry tied to the type 2 event $1D by the room review."
+    },
+    {
+      "at": "81CC6F",
+      "width": 2,
+      "bank": "81",
+      "target": "81CDB4",
+      "use": "81CC09",
+      "meaning": "Regular body phase eight selects the arm subphases."
+    },
+    {
+      "at": "81CDD5",
+      "width": 3,
+      "bank": "84",
+      "target": "848EEA",
+      "use": "81CDD4",
+      "meaning": "Advance the ordinary arm sequence."
+    },
+    {
+      "at": "81CDE5",
+      "width": 3,
+      "bank": "82",
+      "target": "828358",
+      "use": "81CDE4",
+      "meaning": "Request an ordinary projectile."
+    },
+    {
+      "at": "81CE5B",
+      "width": 3,
+      "bank": "82",
+      "target": "828358",
+      "use": "81CE5A",
+      "meaning": "Request the alternate projectile."
+    },
+    {
+      "at": "81CDF9",
+      "width": 2,
+      "bank": "81",
+      "target": "81CF38",
+      "use": "81CDF8",
+      "meaning": "Select the contact response."
+    },
+    {
+      "at": "81AF20",
+      "width": 3,
+      "bank": "84",
+      "target": "8491BE",
+      "use": "81AF1F",
+      "meaning": "Check projectile terrain."
+    },
+    {
+      "at": "81CDBB",
+      "width": 2,
+      "bank": "81",
+      "target": "81CDD4",
+      "use": "81CDB6",
+      "meaning": "Subphase two requests the ordinary claw."
+    },
+    {
+      "at": "81CDBF",
+      "width": 2,
+      "bank": "81",
+      "target": "81CE4A",
+      "use": "81CDB6",
+      "meaning": "Subphase six requests the alternate claw."
+    },
+    {
+      "at": "80D258",
+      "width": 2,
+      "bank": "80",
+      "target": "80D4A3",
+      "use": "80D257",
+      "meaning": "Run ordinary projectile processing."
+    },
+    {
+      "at": "80D299",
+      "width": 2,
+      "bank": "80",
+      "target": "80D380",
+      "use": "80D298",
+      "meaning": "Run restricted effect processing."
+    },
+    {
+      "at": "80D29E",
+      "width": 2,
+      "bank": "80",
+      "target": "80D35B",
+      "use": "80D29D",
+      "meaning": "Run ordinary effect processing."
+    }
+  ],
+  "gaps": [
+    "The linked-segment interpretation follows the two pointers, ordered placement, marker tests and shared constructor. The regular enemy, projectile and effect selectors belong to different tables. Recognition of the room and parent alone does not prove that all ten requests succeed.",
+    "The width change at $81:F280 reuses the secondary pointer as a velocity word. The top-level flag read through the primary pointer still runs in free flight. Whether that pointer is ever stale or reused in play remains unknown.",
+    "The attached state submits without testing the visibility return. In flight only matching parity can retire an offscreen segment here. No emulator trace, timing test or claim of managed parity is included."
+  ]
+}

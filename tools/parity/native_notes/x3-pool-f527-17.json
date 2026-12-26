@@ -1,0 +1,788 @@
+{
+  "title": "Linked and water-tested paths for small effect $17",
+  "summary": "X3 USA SHA-1 B226F7EC59283B05C1E276E2F433893F45027CAC. Both small-effect passes resolve local ID $17 through $80:F555. Parameter zero follows a link and checks one external byte. Nonzero parameters rise one pixel per eligible update and survive only on exact material $0D or $0E at the moved position minus 18 pixels. Initialization submits once before either check. The later rising path tests the submission flag, which the common routine sets before inspecting list capacity. A full list alone therefore does not imply immediate retirement.",
+  "sources": [
+    "XSharpShared/Engine/Collision/CollisionData.cs",
+    "XSharp/Engine/Entities/Effects/X3WaterSplash.cs",
+    "XSharp/Engine/Entities/PlayerWaterEffects.cs",
+    "docs/parity/native-code/x3/x3-map-animation.md"
+  ],
+  "gaps": [
+    "No direct family 1 placement was found. Three immediate writes of $17 to slot +$0A follow other pool allocators at $04:9633, $04:B80C and $3C:AABB. They do not identify a creator here. A table-driven, indirect or other spawn path remains possible.",
+    "The identity of the +$0C link, valid nonzero parameter values, initial priority and live reachability remain unresolved. The pointer is used without a local null check or verification of the referenced record's ID.",
+    "The XSharp water constants corroborate the material test. X3WaterSplash documents a separate effect $0C with different speed values. A visual identity or equivalence to that implementation has not been established. No gameplay or rendering was tested."
+  ],
+  "id": "x3-pool-f527-17",
+  "game": "X3",
+  "blocks": [
+    {
+      "at": "80DB07",
+      "count": 19,
+      "m": 8,
+      "x": 8,
+      "role": "Visit ordinary small effects in 32-byte steps.",
+      "notes": {
+        "80DB09": "First record is $1818.",
+        "80DB0C": "Assign D to the record.",
+        "80DB0D": "Set eight-bit widths before dispatch.",
+        "80DB11": "Skip inactive records.",
+        "80DB15": "Clear only bit 7 of the submission flag.",
+        "80DB17": "Read and double the ID.",
+        "80DB1B": "Fetch a near entry in bank $80.",
+        "80DB21": "Add $20.",
+        "80DB27": "Loop below $1D18 for 40 slots."
+      }
+    },
+    {
+      "at": "80DB2C",
+      "count": 14,
+      "m": 8,
+      "x": 8,
+      "role": "Restricted updates allow an active controller only with bit 7 set.",
+      "notes": {
+        "80DB2E": "Use the same pool.",
+        "80DB32": "Force byte widths.",
+        "80DB36": "Zero activity skips this slot.",
+        "80DB38": "A positive activity byte takes the submission-only path.",
+        "80DB3C": "Clear the previous submission bit.",
+        "80DB3E": "Load the ID.",
+        "80DB42": "Use the same directory with the doubled ID.",
+        "80DB45": "Advance the slot."
+      }
+    },
+    {
+      "at": "80DB47",
+      "count": 10,
+      "m": 8,
+      "x": 8,
+      "role": "Keep the previous eligible submission while the controller is suspended.",
+      "notes": {
+        "80DB49": "A clear bit 7 in +$0E skips submission.",
+        "80DB4B": "Submit without running movement or testing water.",
+        "80DB52": "Add the 32-byte stride.",
+        "80DB58": "Repeat below $1D18."
+      }
+    },
+    {
+      "at": "80F622",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Call the controller in program bank $01.",
+      "notes": {
+        "80F622": "ID $17 enters with the current slot as direct page.",
+        "80F626": "Return to whichever pass selected the record."
+      }
+    },
+    {
+      "at": "01F80A",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Dispatch by mode, already a byte displacement.",
+      "notes": {
+        "01F80A": "Read one byte.",
+        "01F80C": "Jump via one of three words."
+      }
+    },
+    {
+      "at": "01F815",
+      "count": 15,
+      "m": 8,
+      "x": 8,
+      "role": "Set common attributes and select a branch by the original parameter.",
+      "notes": {
+        "01F817": "Set mode 2 provisionally.",
+        "01F81B": "Install group $2B.",
+        "01F81D": "Use an explicit bank-$7F lookup independent of DB.",
+        "01F821": "Cache its byte.",
+        "01F825": "OR mask $25 into the previous attributes.",
+        "01F827": "Send the raw parameter to the script initializer.",
+        "01F829": "Initialize the selected script with status preserved.",
+        "01F82F": "A nonzero parameter chooses the rising path.",
+        "01F833": "Confirm mode 2 for parameter zero.",
+        "01F835": "Submit immediately without inspecting the link or checking the result."
+      }
+    },
+    {
+      "at": "01F839",
+      "count": 7,
+      "m": 8,
+      "x": 8,
+      "role": "Initialize the moving variant without a displacement yet.",
+      "notes": {
+        "01F83B": "Set mode 4.",
+        "01F842": "Write signed upward speed $0100, one pixel per update.",
+        "01F846": "Submit immediately without a material test."
+      }
+    },
+    {
+      "at": "01F84A",
+      "count": 6,
+      "m": 8,
+      "x": 8,
+      "role": "Mode 2 tests a linked byte without moving.",
+      "notes": {
+        "01F84C": "Read a 16-bit slot-relative value as the external address.",
+        "01F84E": "Load one byte at link plus 3 through the incoming DB.",
+        "01F851": "Narrow the index without changing Z.",
+        "01F853": "A nonzero linked byte permits an update.",
+        "01F855": "Zero releases this record immediately."
+      }
+    },
+    {
+      "at": "01F859",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Continue the linked variant.",
+      "notes": {
+        "01F859": "Advance its animation clock.",
+        "01F85D": "Tail-submit without testing +$0E afterward."
+      }
+    },
+    {
+      "at": "01F861",
+      "count": 11,
+      "m": 8,
+      "x": 8,
+      "role": "Mode 4 moves first, then checks the material and submission flag.",
+      "notes": {
+        "01F861": "Apply the stored upward speed.",
+        "01F865": "Probe at moved integer X and moved integer Y minus 18.",
+        "01F86A": "Exact byte $0E accepts the surface.",
+        "01F86E": "A value other than $0D also misses the second test and retires. No high bit is stripped.",
+        "01F870": "Advance only after a successful probe.",
+        "01F874": "Submit and return here rather than tail-jumping.",
+        "01F87A": "A zero submission flag retires this record."
+      }
+    },
+    {
+      "at": "01F87D",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Join cleanup after failed material or visibility tests.",
+      "notes": {
+        "01F87D": "Clear the local record without modifying the external link."
+      }
+    },
+    {
+      "at": "01F881",
+      "count": 23,
+      "m": 8,
+      "x": 8,
+      "role": "Compute the collision byte for the elevated probe.",
+      "notes": {
+        "01F881": "Widen A and both indexes.",
+        "01F885": "Pass integer X to global scratch.",
+        "01F88B": "Subtract 18 pixels from the updated integer Y.",
+        "01F88E": "Store the probe Y.",
+        "01F895": "Switch D to zero after preserving the slot.",
+        "01F896": "Obtain the foreground byte displacement in X.",
+        "01F89A": "Read the 16-bit map ID from bank $7E.",
+        "01F89E": "Use the unscaled map ID as a byte-table index.",
+        "01F8A2": "Set the low word of a long collision pointer.",
+        "01F8A7": "The same word at $09C4 is read twice in succession.",
+        "01F8AA": "Set bank at $12 and overwrite adjacent scratch $13 as part of the word store.",
+        "01F8AC": "Fetch a word at the long pointer plus map ID.",
+        "01F8AE": "Retain exactly its low byte.",
+        "01F8B1": "Restore both widths to eight bits.",
+        "01F8B3": "Restore the direct page without changing A."
+      }
+    },
+    {
+      "at": "02D812",
+      "count": 13,
+      "m": 8,
+      "x": 8,
+      "role": "Subtract the upward-positive 8.8 word from a 24-bit position.",
+      "notes": {
+        "02D812": "Preserve caller status.",
+        "02D818": "Subtract speed from the low two position bytes.",
+        "02D81A": "Store fraction and integer low. Speed $0100 leaves the fraction unchanged.",
+        "02D820": "A negative speed would require sign extension.",
+        "02D824": "Propagate the borrow for the normal positive speed.",
+        "02D826": "Save integer high.",
+        "02D828": "Restore the caller's status."
+      }
+    },
+    {
+      "at": "02D829",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Return from positive motion.",
+      "notes": {
+        "02D829": "The first rising test therefore samples 19 pixels above the original integer Y."
+      }
+    },
+    {
+      "at": "02D82A",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "Handle negative speed in the shared routine.",
+      "notes": {
+        "02D82C": "Use $FF for the high sign byte while propagating borrow.",
+        "02D82E": "Store the corrected high position byte.",
+        "02D830": "Restore status."
+      }
+    },
+    {
+      "at": "02D831",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Return from the alternate arithmetic path.",
+      "notes": {
+        "02D831": "No such negative speed is selected by this initializer."
+      }
+    },
+    {
+      "at": "04BF1B",
+      "count": 2,
+      "m": 16,
+      "x": 16,
+      "role": "Resolve the foreground cell with D zero.",
+      "notes": {
+        "04BF1B": "Enter the same-bank coordinate helper.",
+        "04BF1E": "Return the displacement in X."
+      }
+    },
+    {
+      "at": "04BF2F",
+      "count": 38,
+      "m": 16,
+      "x": 16,
+      "role": "Resolve a 32-column layout and 16 by 16 map grid within each scene.",
+      "notes": {
+        "04BF32": "Store directory offset $E800.",
+        "04BF37": "Supply bank $7E.",
+        "04BF3F": "Reserve 32 bytes per local row.",
+        "04BF49": "Use twice the local map column.",
+        "04BF4F": "Save the local displacement from 0 through $01FE.",
+        "04BF57": "Save the five-bit scene column.",
+        "04BF62": "Add 32 times the scene row.",
+        "04BF65": "Fetch the layout entry at $7E:E800 plus that index.",
+        "04BF67": "Mask to one scene byte.",
+        "04BF6C": "Scale by $200 bytes in word arithmetic after swapping bytes.",
+        "04BF6E": "Add the local even displacement.",
+        "04BF70": "Return the result in X."
+      }
+    },
+    {
+      "at": "02D636",
+      "count": 18,
+      "m": 8,
+      "x": 8,
+      "role": "Compare both integer coordinates with camera bounds.",
+      "notes": {
+        "02D63B": "Compute X minus scroll.",
+        "02D645": "Reject biased X at least 320. The ordinary range is [-32,288).",
+        "02D64A": "Compute Y minus scroll.",
+        "02D654": "Accept biased Y below 288, or [-32,256) before the bias.",
+        "02D658": "A miss stores zero in +$0E."
+      }
+    },
+    {
+      "at": "02D65B",
+      "count": 8,
+      "m": 16,
+      "x": 8,
+      "role": "Set the in-range flag before queue selection.",
+      "notes": {
+        "02D65F": "Mark +$0E as $81 regardless of later list capacity.",
+        "02D661": "Normalize the index width.",
+        "02D665": "A nonnegative priority directly indexes the word table.",
+        "02D667": "Any negative value becomes offset $0A.",
+        "02D669": "Select the queue writer by byte displacement."
+      }
+    },
+    {
+      "at": "02D928",
+      "count": 6,
+      "m": 8,
+      "x": 8,
+      "role": "Clear three slot words only.",
+      "notes": {
+        "02D92A": "Clear activity and mode.",
+        "02D92C": "Clear the next two local bytes.",
+        "02D92E": "Clear submission and the adjacent flag. No store through +$0C occurs."
+      }
+    },
+    {
+      "at": "02D67A",
+      "count": 10,
+      "m": 8,
+      "x": 8,
+      "role": "Priority offset $0A appends to the first 32-word list.",
+      "notes": {
+        "02D67F": "Capacity 32 skips insertion while retaining the in-range flag.",
+        "02D686": "Store the slot address at twice the count.",
+        "02D68B": "Increment this list's count."
+      }
+    },
+    {
+      "at": "02D68E",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Offset $0C and the first list's exit return immediately.",
+      "notes": {
+        "02D68E": "No insertion is required to retain +$0E."
+      }
+    },
+    {
+      "at": "02D68F",
+      "count": 11,
+      "m": 8,
+      "x": 8,
+      "role": "Priority offset $00 appends to the list at $0740.",
+      "notes": {
+        "02D694": "A full list returns without clearing +$0E.",
+        "02D69B": "Store the current D at list base plus twice its previous count.",
+        "02D6A0": "Increment this list's byte count."
+      }
+    },
+    {
+      "at": "02D6A4",
+      "count": 11,
+      "m": 8,
+      "x": 8,
+      "role": "Priority offset $02 appends to the list at $0780.",
+      "notes": {
+        "02D6A9": "A full list returns without clearing +$0E.",
+        "02D6B0": "Store the current D at list base plus twice its previous count.",
+        "02D6B5": "Increment this list's byte count."
+      }
+    },
+    {
+      "at": "02D6B9",
+      "count": 11,
+      "m": 8,
+      "x": 8,
+      "role": "Priority offset $04 appends to the list at $07C0.",
+      "notes": {
+        "02D6BE": "A full list returns without clearing +$0E.",
+        "02D6C5": "Store the current D at list base plus twice its previous count.",
+        "02D6CA": "Increment this list's byte count."
+      }
+    },
+    {
+      "at": "02D6CE",
+      "count": 11,
+      "m": 8,
+      "x": 8,
+      "role": "Priority offset $06 appends to the list at $0800.",
+      "notes": {
+        "02D6D3": "A full list returns without clearing +$0E.",
+        "02D6DA": "Store the current D at list base plus twice its previous count.",
+        "02D6DF": "Increment this list's byte count."
+      }
+    },
+    {
+      "at": "02D6E3",
+      "count": 11,
+      "m": 8,
+      "x": 8,
+      "role": "Priority offset $08 appends to the list at $0840.",
+      "notes": {
+        "02D6E8": "A full list returns without clearing +$0E.",
+        "02D6EF": "Store the current D at list base plus twice its previous count.",
+        "02D6F4": "Increment this list's byte count."
+      }
+    }
+  ],
+  "fields": [
+    {
+      "base": "Small effect",
+      "offset": "+$00",
+      "size": 1,
+      "meaning": "Activity. Ordinary dispatch accepts any nonzero byte. The restricted pass runs logic only with bit 7 set.",
+      "refs": [
+        "80DB0F",
+        "80DB34",
+        "80DB38"
+      ]
+    },
+    {
+      "base": "Small effect",
+      "offset": "+$01",
+      "size": 1,
+      "meaning": "Mode table displacement. Zero initializes, 2 checks a link and 4 rises through water.",
+      "refs": [
+        "01F80A",
+        "01F817",
+        "01F833",
+        "01F83B"
+      ]
+    },
+    {
+      "base": "Small effect",
+      "offset": "+$05",
+      "size": 2,
+      "meaning": "Integer X for the foreground sample and camera comparison.",
+      "refs": [
+        "01F883",
+        "02D639"
+      ]
+    },
+    {
+      "base": "Small effect",
+      "offset": "+$07",
+      "size": 3,
+      "meaning": "Fraction, integer Y low and integer Y high. The probe discards the fraction after movement.",
+      "refs": [
+        "02D815",
+        "02D81A",
+        "02D826",
+        "01F888"
+      ]
+    },
+    {
+      "base": "Small effect",
+      "offset": "+$0A",
+      "size": 1,
+      "meaning": "Local ID $17 selects word offset $2E in the small-effect table.",
+      "refs": [
+        "80DB17",
+        "80DB3E"
+      ]
+    },
+    {
+      "base": "Small effect",
+      "offset": "+$0B",
+      "size": 1,
+      "meaning": "Raw script selector. Its zero test chooses linked or rising behavior.",
+      "refs": [
+        "01F827",
+        "01F82D"
+      ]
+    },
+    {
+      "base": "Small effect",
+      "offset": "+$0C",
+      "size": 2,
+      "meaning": "Near link consulted in mode 2. Its target byte at +3 controls lifetime.",
+      "refs": [
+        "01F84C",
+        "01F84E"
+      ]
+    },
+    {
+      "base": "Small effect",
+      "offset": "+$0E",
+      "size": 1,
+      "meaning": "Submission status set to $81 in range or zero outside. Bit 7 also gates restricted submission.",
+      "refs": [
+        "80DB49",
+        "01F878",
+        "02D658",
+        "02D65F"
+      ]
+    },
+    {
+      "base": "Small effect",
+      "offset": "+$11",
+      "size": 1,
+      "meaning": "Attribute byte combined with $25 via TSB, preserving other bits.",
+      "refs": [
+        "01F823",
+        "01F825"
+      ]
+    },
+    {
+      "base": "Small effect",
+      "offset": "+$12",
+      "size": 1,
+      "meaning": "Even priority displacement for submission. Negative values use $0A.",
+      "refs": [
+        "02D663",
+        "02D665",
+        "02D667"
+      ]
+    },
+    {
+      "base": "Small effect",
+      "offset": "+$16",
+      "size": 1,
+      "meaning": "Group byte set to $2B before script selection.",
+      "refs": [
+        "01F81B"
+      ]
+    },
+    {
+      "base": "Small effect",
+      "offset": "+$18",
+      "size": 1,
+      "meaning": "Mapped byte copied from $7F:8229.",
+      "refs": [
+        "01F81D",
+        "01F821"
+      ]
+    },
+    {
+      "base": "Small effect",
+      "offset": "+$1C",
+      "size": 2,
+      "meaning": "Signed positive-up 8.8 displacement, fixed to +256 subpixels in the rising initializer.",
+      "refs": [
+        "01F842",
+        "02D818"
+      ]
+    },
+    {
+      "base": "Low RAM",
+      "offset": "$0000",
+      "size": 4,
+      "meaning": "Two consecutive integer words for the foreground point, X then Y minus 18.",
+      "refs": [
+        "01F885",
+        "01F88E",
+        "04BF39",
+        "04BF41"
+      ]
+    },
+    {
+      "base": "Low RAM",
+      "offset": "$0010",
+      "size": 3,
+      "meaning": "Temporary long layout pointer reused for collision bytes after lookup.",
+      "refs": [
+        "04BF32",
+        "04BF37",
+        "01F8A2",
+        "01F8AA",
+        "01F8AC"
+      ]
+    },
+    {
+      "base": "Low RAM",
+      "offset": "$09C2",
+      "size": 3,
+      "meaning": "Collision table base, with its bank at $09C4 and one byte indexed per map ID.",
+      "refs": [
+        "01F89F",
+        "01F8A4",
+        "01F8A7"
+      ]
+    },
+    {
+      "base": "WRAM $7E:2800",
+      "offset": "+X",
+      "size": 2,
+      "meaning": "Foreground map word at the computed even byte offset.",
+      "refs": [
+        "04BF70",
+        "01F89A"
+      ]
+    },
+    {
+      "base": "Queue counters",
+      "offset": "$00E8",
+      "size": 6,
+      "meaning": "Six independent byte counts, each limited to 32. The list bases are $0700 through $0840 in $40-byte steps.",
+      "refs": [
+        "02D67A",
+        "02D68B",
+        "02D68F",
+        "02D6E3"
+      ]
+    }
+  ],
+  "pointers": [
+    {
+      "at": "01F80F",
+      "width": 2,
+      "bank": "01",
+      "target": "01F815",
+      "use": "01F80C",
+      "meaning": "Offset $00. Set common attributes and select a branch by the original parameter."
+    },
+    {
+      "at": "01F811",
+      "width": 2,
+      "bank": "01",
+      "target": "01F84A",
+      "use": "01F80C",
+      "meaning": "Offset $02. Mode 2 tests a linked byte without moving."
+    },
+    {
+      "at": "01F813",
+      "width": 2,
+      "bank": "01",
+      "target": "01F861",
+      "use": "01F80C",
+      "meaning": "Offset $04. Mode 4 moves first, then checks the material and submission flag."
+    },
+    {
+      "at": "02D66C",
+      "width": 2,
+      "bank": "02",
+      "target": "02D68F",
+      "use": "02D669",
+      "meaning": "Offset $00. Priority offset $00 appends to the list at $0740."
+    },
+    {
+      "at": "02D66E",
+      "width": 2,
+      "bank": "02",
+      "target": "02D6A4",
+      "use": "02D669",
+      "meaning": "Offset $02. Priority offset $02 appends to the list at $0780."
+    },
+    {
+      "at": "02D670",
+      "width": 2,
+      "bank": "02",
+      "target": "02D6B9",
+      "use": "02D669",
+      "meaning": "Offset $04. Priority offset $04 appends to the list at $07C0."
+    },
+    {
+      "at": "02D672",
+      "width": 2,
+      "bank": "02",
+      "target": "02D6CE",
+      "use": "02D669",
+      "meaning": "Offset $06. Priority offset $06 appends to the list at $0800."
+    },
+    {
+      "at": "02D674",
+      "width": 2,
+      "bank": "02",
+      "target": "02D6E3",
+      "use": "02D669",
+      "meaning": "Offset $08. Priority offset $08 appends to the list at $0840."
+    },
+    {
+      "at": "02D676",
+      "width": 2,
+      "bank": "02",
+      "target": "02D67A",
+      "use": "02D669",
+      "meaning": "Offset $0A. Priority offset $0A appends to the first 32-word list."
+    },
+    {
+      "at": "02D678",
+      "width": 2,
+      "bank": "02",
+      "target": "02D68E",
+      "use": "02D669",
+      "meaning": "Offset $0C. Offset $0C and the first list's exit return immediately."
+    },
+    {
+      "at": "80F555",
+      "width": 2,
+      "bank": "80",
+      "target": "80F622",
+      "use": "80DB1B",
+      "meaning": "Local ID $17 selects this bridge through the $F527 word directory."
+    },
+    {
+      "at": "80F555",
+      "width": 2,
+      "bank": "80",
+      "target": "80F622",
+      "use": "80DB42",
+      "meaning": "Local ID $17 selects this bridge through the $F527 word directory."
+    },
+    {
+      "at": "01F836",
+      "width": 3,
+      "bank": "02",
+      "target": "02D636",
+      "use": "01F835",
+      "meaning": "Submit immediately without inspecting the link or checking the result."
+    },
+    {
+      "at": "01F847",
+      "width": 3,
+      "bank": "02",
+      "target": "02D636",
+      "use": "01F846",
+      "meaning": "Submit immediately without a material test."
+    },
+    {
+      "at": "01F856",
+      "width": 3,
+      "bank": "02",
+      "target": "02D928",
+      "use": "01F855",
+      "meaning": "Zero releases this record immediately."
+    },
+    {
+      "at": "01F85E",
+      "width": 3,
+      "bank": "02",
+      "target": "02D636",
+      "use": "01F85D",
+      "meaning": "Tail-submit without testing +$0E afterward."
+    },
+    {
+      "at": "01F862",
+      "width": 3,
+      "bank": "02",
+      "target": "02D812",
+      "use": "01F861",
+      "meaning": "Apply the stored upward speed."
+    },
+    {
+      "at": "01F866",
+      "width": 2,
+      "bank": "01",
+      "target": "01F881",
+      "use": "01F865",
+      "meaning": "Probe at moved integer X and moved integer Y minus 18."
+    },
+    {
+      "at": "01F875",
+      "width": 3,
+      "bank": "02",
+      "target": "02D636",
+      "use": "01F874",
+      "meaning": "Submit and return here rather than tail-jumping."
+    },
+    {
+      "at": "01F87E",
+      "width": 3,
+      "bank": "02",
+      "target": "02D928",
+      "use": "01F87D",
+      "meaning": "Clear the local record without modifying the external link."
+    },
+    {
+      "at": "01F897",
+      "width": 3,
+      "bank": "04",
+      "target": "04BF1B",
+      "use": "01F896",
+      "meaning": "Obtain the foreground byte displacement in X."
+    },
+    {
+      "at": "04BF1C",
+      "width": 2,
+      "bank": "04",
+      "target": "04BF2F",
+      "use": "04BF1B",
+      "meaning": "Enter the same-bank coordinate helper."
+    },
+    {
+      "at": "80DB4C",
+      "width": 3,
+      "bank": "02",
+      "target": "02D636",
+      "use": "80DB4B",
+      "meaning": "Submit without running movement or testing water."
+    },
+    {
+      "at": "80F623",
+      "width": 3,
+      "bank": "01",
+      "target": "01F80A",
+      "use": "80F622",
+      "meaning": "ID $17 enters with the current slot as direct page."
+    }
+  ]
+}

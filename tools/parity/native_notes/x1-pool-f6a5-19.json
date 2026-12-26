@@ -1,0 +1,1168 @@
+{
+  "id": "x1-pool-f6a5-19",
+  "game": "X1",
+  "title": "Ride Armor player fist allocation, contact windows and damage columns",
+  "summary": "X1 USA 1.0, SHA-1 449A00631208FBCC8D58209E66D0D488674B7FB1. Player weapon selectors $19 and $1A have separate bridges to $81:A700. The Ride Armor requests $19 once on entering ground or air punch and $1A once on entering dash punch. Neither is a stage placement. An occupied pool can suppress a swing even as the armor continues its action. Both weapons attach to the fixed $0E18 vehicle, update the collision box on animation bit 6, and retire at zero low-seven-bit HP or animation bit 7. The shared controller retains the original ID for receiver-specific damage. On a class $03 receiver the columns give 5 and 10, while class $0B gives 1 for both. XSharp computes a box directly from the mounted body and keeps the same ordinary and dash identities.",
+  "sources": [
+    "docs/parity/native-dispatch/x1.md",
+    "docs/parity/native-code/x1/x1-ride-armor.md",
+    "docs/parity/native-code/x1/x1-sting-chameleon.md",
+    "docs/parity/native-code/x1/x1-armored-armadillo.md",
+    "docs/parity/native-code/x1/x1-actor-gulpfer.md",
+    "docs/objects/x1-ride-armor.md",
+    "MegaEDXCore/Research/mmx1-ride-armor.json",
+    "XSharp.Objects.X1/RideArmorControl.cs",
+    "XSharp.Objects.X1/RideArmor.cs",
+    "XSharp.Objects.X1/NativeRideArmorData.cs",
+    "XSharp.Tests/RideArmorTests.cs"
+  ],
+  "blocks": [
+    {
+      "at": "80D449",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "Dispatch with byte A and X using the local record ID.",
+      "notes": {
+        "80D449": "Read the selector from actor direct page.",
+        "80D44B": "Double the byte for the word directory.",
+        "80D44D": "IDs $19 and $1A choose different same-bank bridge words at $80:F6D7 and $80:F6D9."
+      }
+    },
+    {
+      "at": "80F75E",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Bridge from the bank $80 scan.",
+      "notes": {
+        "80F75E": "Call the assigned long controller address with D at the actor.",
+        "80F762": "Return to the scanner. RTS does not depend on widths left by the controller."
+      }
+    },
+    {
+      "at": "80F763",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Dash weapon bridge.",
+      "notes": {
+        "80F763": "Call the same controller as $19. The slot ID stays $1A.",
+        "80F767": "Return to the weapon pass."
+      }
+    },
+    {
+      "at": "81A700",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Common weapon controller with byte indexes.",
+      "notes": {
+        "81A700": "X is the raw weapon state offset. The weapon ID is no longer the index.",
+        "81A702": "Jump through a program-bank table. The four nonzero entries share the same target."
+      }
+    },
+    {
+      "at": "81A70F",
+      "count": 11,
+      "m": 8,
+      "x": 8,
+      "role": "Initialize and fall through with the original index still in X.",
+      "notes": {
+        "81A711": "Store state two without updating X.",
+        "81A714": "Set +$0E to one.",
+        "81A716": "Zero both bytes of horizontal speed.",
+        "81A71A": "Save the entering offset as weapon suppression. It is zero on the initial fall-through even though +$01 is now two.",
+        "81A71F": "Only the low seven bits of fixed armor HP count.",
+        "81A721": "Live armor continues to the animation test.",
+        "81A723": "Zero HP or the animation end flag tail-jumps to cleanup."
+      }
+    },
+    {
+      "at": "81A727",
+      "count": 19,
+      "m": 8,
+      "x": 8,
+      "role": "Check the fixed body, then attach the current collision descriptor.",
+      "notes": {
+        "81A727": "BIT reads sign and overflow directly from body +$0F.",
+        "81A72A": "Animation bit 7 wins even if bit 6 is also set.",
+        "81A72C": "Bit 6 clear returns with the saved suppression byte. No new coordinates or descriptor are copied.",
+        "81A72E": "Enable candidate testing even from a nonzero response state.",
+        "81A733": "Copy body orientation and attributes.",
+        "81A73A": "Keep bits 4 and 5 only.",
+        "81A73E": "Divide by four to obtain byte offsets 0, 4, 8 or 12. Carry is clear after shifting the masked value.",
+        "81A73F": "Add the base of four-byte collision records in data bank $86.",
+        "81A742": "Store the computed low word for the overlap service.",
+        "81A747": "Copy integer X only.",
+        "81A74C": "Copy integer Y only.",
+        "81A750": "Return to either bridge with byte A and X."
+      }
+    },
+    {
+      "at": "8283A3",
+      "count": 7,
+      "m": 8,
+      "x": 8,
+      "role": "Weapon cleanup.",
+      "notes": {
+        "8283A5": "Release the complete status and state word.",
+        "8283A7": "Clear the next state word.",
+        "8283A9": "Clear +$0E and +$0F.",
+        "8283AB": "Clear the contact word. This code leaves the old descriptor and coordinates in the free record.",
+        "8283AF": "Return to the JSL bridge."
+      }
+    },
+    {
+      "at": "80801B",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "The startup sequence selects the conventional X1 data bank.",
+      "notes": {
+        "80801B": "Use bank $86 for absolute ROM data.",
+        "80801E": "Load DB. Program-bank indirect jumps remain independent of this choice."
+      }
+    },
+    {
+      "at": "80D203",
+      "count": 16,
+      "m": 8,
+      "x": 8,
+      "role": "Start of the object update and fixed vehicle choice.",
+      "notes": {
+        "80D207": "Use byte X for mode flags.",
+        "80D20C": "Skip the player coordinate snapshot when requested.",
+        "80D21A": "Use byte A for flags.",
+        "80D21C": "Clear the firing signal before the vehicle or player can write it.",
+        "80D222": "Zero selects the normal armor update.",
+        "80D224": "Restricted update skips armor action dispatch.",
+        "80D227": "Continue with the player."
+      }
+    },
+    {
+      "at": "80D229",
+      "count": 7,
+      "m": 8,
+      "x": 8,
+      "role": "Normal armor, player and weapon order.",
+      "notes": {
+        "80D229": "Check the fixed armor before player input handling.",
+        "80D22C": "Call the player controller.",
+        "80D236": "Zero selects the ordinary weapon scan.",
+        "80D238": "Nonzero selects the restricted scan.",
+        "80D23B": "Skip the normal pass."
+      }
+    },
+    {
+      "at": "80D23D",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Normal player weapon call.",
+      "notes": {
+        "80D23D": "Freshly claimed fists can run in this pass."
+      }
+    },
+    {
+      "at": "80D2B3",
+      "count": 6,
+      "m": 8,
+      "x": 8,
+      "role": "Fixed Ride Armor slot.",
+      "notes": {
+        "80D2B6": "Skip when the slot is inactive.",
+        "80D2BB": "Install D = $0E18.",
+        "80D2BC": "Enter the vehicle with byte registers."
+      }
+    },
+    {
+      "at": "80D2C1",
+      "count": 8,
+      "m": 8,
+      "x": 8,
+      "role": "Restricted armor pass.",
+      "notes": {
+        "80D2C4": "An inactive slot returns through the ordinary exit.",
+        "80D2CC": "Nonnegative queue status needs no refresh.",
+        "80D2CE": "Refresh only. No action is created here."
+      }
+    },
+    {
+      "at": "80D3F3",
+      "count": 14,
+      "m": 8,
+      "x": 8,
+      "role": "Normal weapon pass.",
+      "notes": {
+        "80D3F5": "Start at $1228.",
+        "80D3F8": "D follows the visited weapon.",
+        "80D3F9": "Reset widths before each test.",
+        "80D3FD": "Skip empty records.",
+        "80D3FF": "Capture coordinates before dispatch.",
+        "80D405": "Advance by $40.",
+        "80D40B": "Loop below $1428."
+      }
+    },
+    {
+      "at": "80D410",
+      "count": 9,
+      "m": 8,
+      "x": 8,
+      "role": "Restricted weapon pass.",
+      "notes": {
+        "80D41A": "Skip empty slots.",
+        "80D41C": "Positive status such as a newly claimed fist bypasses the controller.",
+        "80D41E": "Negative status dispatches without the previous coordinate copy.",
+        "80D421": "Advance to the next slot."
+      }
+    },
+    {
+      "at": "80D423",
+      "count": 10,
+      "m": 8,
+      "x": 8,
+      "role": "Restricted refresh and common advance.",
+      "notes": {
+        "80D425": "Only a negative queue byte asks for refresh.",
+        "80D427": "Queue service only.",
+        "80D434": "Same eight records as the normal pass."
+      }
+    },
+    {
+      "at": "80D439",
+      "count": 8,
+      "m": 8,
+      "x": 8,
+      "role": "Weapon snapshot and dispatch preamble.",
+      "notes": {
+        "80D43D": "Preserve previous integer X.",
+        "80D441": "Preserve previous integer Y.",
+        "80D447": "Clear queue bit 7 and fall through to the local directory."
+      }
+    },
+    {
+      "at": "838000",
+      "count": 19,
+      "m": 8,
+      "x": 8,
+      "role": "Body dispatch and post-action update.",
+      "notes": {
+        "838005": "Collect current player controls.",
+        "83800A": "Collect edge controls.",
+        "838014": "Switch back to byte A.",
+        "838018": "Call through the primary table.",
+        "83801D": "Clear the hit flag from HP.",
+        "838025": "Compose the orientation subsequently copied by the fist."
+      }
+    },
+    {
+      "at": "83806C",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "Active vehicle admission.",
+      "notes": {
+        "83806F": "Carry clear allows action processing.",
+        "838071": "Otherwise retire the vehicle."
+      }
+    },
+    {
+      "at": "838076",
+      "count": 51,
+      "m": 8,
+      "x": 8,
+      "role": "Body damage and timer checks precede the action call.",
+      "notes": {
+        "83807C": "Set body attributes.",
+        "838080": "No pending hit skips the response.",
+        "838084": "Only $80 means pending hit with zero remaining HP.",
+        "83808E": "Seed both countdown bytes.",
+        "838098": "Choose idle with support or fall without it.",
+        "83809D": "Set action and clear entry latch.",
+        "8380A7": "Submit control request $09.",
+        "8380AD": "Set response bit one.",
+        "8380B9": "Zero timer bypasses countdown.",
+        "8380BD": "Only expiry continues.",
+        "8380C1": "Require body flag bit 6.",
+        "8380D0": "Combined flags $41 request the next transition.",
+        "8380D8": "Switch to action $16.",
+        "8380E1": "Read the raw action offset.",
+        "8380E3": "The three punch entries are offsets $06, $0C and $12."
+      }
+    },
+    {
+      "at": "838247",
+      "count": 15,
+      "m": 8,
+      "x": 8,
+      "role": "Ground punch body action.",
+      "notes": {
+        "838249": "Skip creation after the first update.",
+        "83824B": "Latch before requesting a slot.",
+        "83824D": "Ordinary selector $19.",
+        "83824F": "Try one allocation.",
+        "838253": "Store returned A plus one, normally $1A or $02 on exhaustion.",
+        "838258": "Set rider pose two.",
+        "83825D": "Start body sequence two regardless of allocation.",
+        "838263": "Continue while the sequence has not ended.",
+        "838267": "Return to idle and clear the entry latch."
+      }
+    },
+    {
+      "at": "83826A",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Ground follow-up.",
+      "notes": {
+        "83826A": "Advance the animation flags later sampled by the weapon."
+      }
+    },
+    {
+      "at": "838350",
+      "count": 16,
+      "m": 8,
+      "x": 8,
+      "role": "Air punch body action.",
+      "notes": {
+        "838352": "Entry only.",
+        "838354": "Latch before the request.",
+        "838356": "Air and ground both use $19.",
+        "838358": "Try once.",
+        "83835C": "Publish the same result as ground punch.",
+        "838361": "Set rider pose five.",
+        "838366": "Start body sequence five.",
+        "83836E": "Continue without support.",
+        "838372": "Select landing when supported."
+      }
+    },
+    {
+      "at": "838375",
+      "count": 24,
+      "m": 8,
+      "x": 8,
+      "role": "Air punch movement and end test.",
+      "notes": {
+        "838379": "Body flag bit one can skip to animation advance.",
+        "83837F": "Update horizontal speed.",
+        "838386": "Ceiling contact cancels vertical velocity.",
+        "83838A": "Keep negative velocity.",
+        "838390": "A held jump also retains velocity.",
+        "838392": "Otherwise zero both velocity bytes.",
+        "838398": "An unfinished animation continues to motion.",
+        "83839E": "Use jump for a nonnegative upward speed.",
+        "8383A2": "Otherwise select fall. This store leaves +$03 unchanged."
+      }
+    },
+    {
+      "at": "8383A5",
+      "count": 9,
+      "m": 8,
+      "x": 8,
+      "role": "Air motion and animation.",
+      "notes": {
+        "8383AC": "Limit downward speed at $FA80.",
+        "8383B2": "Integrate air motion.",
+        "8383B6": "Advance animation."
+      }
+    },
+    {
+      "at": "83848D",
+      "count": 17,
+      "m": 8,
+      "x": 8,
+      "role": "Dash punch body action.",
+      "notes": {
+        "83848F": "Skip the allocation after entry.",
+        "838491": "Latch first.",
+        "838493": "Dash uses $1A.",
+        "838495": "Call the same allocator.",
+        "838499": "Normally signal $1B, or $02 if full.",
+        "83849E": "Set rider pose eight.",
+        "8384A3": "Start body sequence eight.",
+        "8384A7": "Decrement the dash timer even on entry.",
+        "8384AD": "Stay on the supported branch if bit two is set.",
+        "8384B1": "Falling off an edge selects action $18."
+      }
+    },
+    {
+      "at": "8384B4",
+      "count": 14,
+      "m": 8,
+      "x": 8,
+      "role": "Dash punch continuation.",
+      "notes": {
+        "8384B8": "Response bit one bypasses movement.",
+        "8384BE": "Side contact selects the resume decision.",
+        "8384C2": "No wall and unfinished sequence continues motion.",
+        "8384C8": "Use dash while the decremented byte is nonnegative.",
+        "8384CC": "Negative selects dash end. Keep the existing entry latch."
+      }
+    },
+    {
+      "at": "8384CF",
+      "count": 5,
+      "m": 8,
+      "x": 8,
+      "role": "Dash punch movement and animation.",
+      "notes": {
+        "8384D2": "A zero result skips motion.",
+        "8384D4": "Apply horizontal movement.",
+        "8384D8": "Advance the sequence."
+      }
+    },
+    {
+      "at": "8386EA",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Synchronize the rider pose.",
+      "notes": {
+        "8386EA": "Write the chosen rider pose.",
+        "8386ED": "Clear rider entry marker."
+      }
+    },
+    {
+      "at": "8386F1",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Action transition helper.",
+      "notes": {
+        "8386F1": "Set the next action.",
+        "8386F3": "Clear the entry marker so a later punch can allocate."
+      }
+    },
+    {
+      "at": "838933",
+      "count": 8,
+      "m": 8,
+      "x": 8,
+      "role": "Create one weapon using the caller selector.",
+      "notes": {
+        "838933": "Preserve the requested ID in absolute scratch.",
+        "838936": "Returns byte A, word X and a Z success indication.",
+        "83893A": "Full pool returns A = one. No slot write or retry.",
+        "83893C": "Increment the free status byte to one.",
+        "83893F": "Reload the original selector into A.",
+        "838942": "Only status and local ID are explicitly installed here.",
+        "838945": "Restore byte indexes on either exit. The caller increments the resulting A."
+      }
+    },
+    {
+      "at": "82833E",
+      "count": 13,
+      "m": 8,
+      "x": 8,
+      "role": "Search the eight weapon records.",
+      "notes": {
+        "828343": "A word read tests both status and primary state.",
+        "828346": "A zero word reaches the shared success return.",
+        "82834A": "Advance by 64 bytes.",
+        "828351": "Continue while X is below $1428.",
+        "828355": "Return one and Z clear on failure."
+      }
+    },
+    {
+      "at": "82833B",
+      "count": 2,
+      "m": 16,
+      "x": 16,
+      "role": "Successful allocation.",
+      "notes": {
+        "82833B": "Force byte A and Z set, leaving X wide and pointing at the free slot."
+      }
+    },
+    {
+      "at": "82A34D",
+      "count": 6,
+      "m": 8,
+      "x": 8,
+      "role": "Example consumer of the transient $1F0D signal in the Gulpfer controller.",
+      "notes": {
+        "82A34F": "A clear body latch uses the ordinary scan.",
+        "82A354": "A zero signal also uses the ordinary scan.",
+        "82A356": "Otherwise try a temporary response directly.",
+        "82A35A": "Continue with the receiver HP check."
+      }
+    },
+    {
+      "at": "82A35C",
+      "count": 5,
+      "m": 8,
+      "x": 8,
+      "role": "Ordinary Gulpfer scan and common HP test.",
+      "notes": {
+        "82A35C": "Scan actual weapons.",
+        "82A360": "A miss skips the following HP test.",
+        "82A366": "Nonzero remaining HP takes the surviving branch."
+      }
+    },
+    {
+      "at": "849DC8",
+      "count": 24,
+      "m": 8,
+      "x": 8,
+      "role": "The temporary response route is distinct from normal weapon allocation.",
+      "notes": {
+        "849DCD": "Find a free weapon record.",
+        "849DD1": "Skip if still full.",
+        "849DD6": "Subtract one from the nonzero signal. The failure signal $02 would decode to $01.",
+        "849DD7": "Caller checks for zero before entry.",
+        "849DD9": "Store the column without incrementing slot status.",
+        "849DDE": "Column eight has a separate counter adjustment.",
+        "849DF1": "Borrow the receiver descriptor.",
+        "849DFC": "Call the response directly. This does not execute $81:A700."
+      }
+    },
+    {
+      "at": "849E00",
+      "count": 9,
+      "m": 8,
+      "x": 8,
+      "role": "Temporary response completion.",
+      "notes": {
+        "849E02": "Recover the borrowed address.",
+        "849E03": "Clear its primary state.",
+        "849E08": "Use it temporarily as D.",
+        "849E09": "Request contact feedback.",
+        "849E0D": "Restore receiver D."
+      }
+    },
+    {
+      "at": "849E0F",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Return after PLP.",
+      "notes": {
+        "849E0F": "The Gulpfer caller resumes with the original widths."
+      }
+    },
+    {
+      "at": "849B43",
+      "count": 18,
+      "m": 8,
+      "x": 8,
+      "role": "Ordinary receiver-side weapon scan. D is the receiver and X indexes weapons.",
+      "notes": {
+        "849B49": "Clear the receiver hit flag.",
+        "849B4B": "Zero remaining HP rejects the scan.",
+        "849B4F": "Receiver suppression must be clear.",
+        "849B53": "Require nonzero receiver status at +$0E.",
+        "849B55": "Start at weapon $1228.",
+        "849B5D": "Skip empty slots.",
+        "849B62": "A nonzero weapon +$30 excludes it before overlap.",
+        "849B64": "Use both descriptors and integer origins.",
+        "849B68": "Carry clear continues to the next candidate.",
+        "849B6A": "First overlap enters the response with X intact."
+      }
+    },
+    {
+      "at": "849B6D",
+      "count": 9,
+      "m": 8,
+      "x": 16,
+      "role": "Next candidate and no-hit return.",
+      "notes": {
+        "849B70": "Step by $40.",
+        "849B77": "Return to the byte accumulator test until X reaches $1428.",
+        "849B7B": "No eligible overlap returns zero."
+      }
+    },
+    {
+      "at": "849C0E",
+      "count": 6,
+      "m": 8,
+      "x": 16,
+      "role": "Require the receiver descriptor.",
+      "notes": {
+        "849C11": "Continue if nonzero.",
+        "849C14": "Return carry clear without it."
+      }
+    },
+    {
+      "at": "849C16",
+      "count": 5,
+      "m": 8,
+      "x": 16,
+      "role": "Require the weapon descriptor.",
+      "notes": {
+        "849C16": "Read the word computed by the fist.",
+        "849C19": "Continue if present.",
+        "849C1C": "Zero pointer rejects this weapon."
+      }
+    },
+    {
+      "at": "849C1E",
+      "count": 110,
+      "m": 8,
+      "x": 16,
+      "role": "Interpret four-byte descriptors with DB = $86. Scratch is absolute until D becomes zero.",
+      "notes": {
+        "849C24": "Copy the weapon integer X and Y into scratch.",
+        "849C2F": "Copy the receiver coordinates.",
+        "849C3C": "Save weapon orientation at $0008.",
+        "849C44": "Y indexes the weapon descriptor.",
+        "849C47": "X indexes the receiver descriptor.",
+        "849C4D": "Use a zero direct page for the calculation.",
+        "849C52": "Sum half widths.",
+        "849C5D": "Sum half heights.",
+        "849C6F": "Sign-extend weapon center X.",
+        "849C76": "The word at $07 includes weapon flags at $08. Bit six of that byte mirrors the X center.",
+        "849C89": "Sign-extend receiver center X.",
+        "849C90": "Mirror according to receiver orientation.",
+        "849C9E": "Take the absolute separation of the two centers.",
+        "849CAB": "Subtract separation from the half-width sum. Equality is inside.",
+        "849CB2": "Choose signed penetration without changing carry.",
+        "849CBA": "Horizontal separation exits with carry clear.",
+        "849CC5": "Extend weapon center Y as a signed byte.",
+        "849CD7": "Do the same for receiver center Y.",
+        "849CE5": "Take absolute vertical separation.",
+        "849CF2": "Carry set means the two vertical intervals touch or overlap.",
+        "849CF9": "Sign the vertical correction.",
+        "849D03": "Restore the original D and indexes. Carry survives the return."
+      }
+    },
+    {
+      "at": "849E10",
+      "count": 29,
+      "m": 8,
+      "x": 16,
+      "role": "Select response by receiver row and original weapon column.",
+      "notes": {
+        "849E12": "Preserve the weapon address.",
+        "849E18": "Mask to one byte. The two aliases still have different IDs.",
+        "849E23": "Double the masked receiver class for a relative word.",
+        "849E25": "With DB $86, row $03 reads $00A0 at $EF3D.",
+        "849E29": "Add column $19 or $1A.",
+        "849E35": "Record the actual weapon ID.",
+        "849E40": "For class $03 read $86:EFF0 or $86:EFF1. The values are five and ten.",
+        "849E43": "Nonnegative selects the ordinary arithmetic path.",
+        "849E48": "Clear bit seven for the special handler byte offset.",
+        "849E4B": "Dispatch through bank $84 words.",
+        "849E51": "Join contact feedback."
+      }
+    },
+    {
+      "at": "849E53",
+      "count": 27,
+      "m": 8,
+      "x": 16,
+      "role": "Ordinary response and surviving receiver.",
+      "notes": {
+        "849E53": "A zero damage entry clears the result marker.",
+        "849E5D": "Both fist IDs share the control request.",
+        "849E61": "Other IDs skip it.",
+        "849E65": "Submit request $3C.",
+        "849E6E": "Subtract the table value from masked receiver HP.",
+        "849E71": "A negative or zero result selects defeat.",
+        "849E75": "Keep positive HP.",
+        "849E79": "Submit the ordinary hit request.",
+        "849E7F": "Set weapon state eight.",
+        "849E82": "Clear the following weapon state bytes.",
+        "849E8D": "Neither fist is exempt as $1D.",
+        "849E8F": "Suppress further candidates using this weapon until its controller enables it again.",
+        "849E92": "Mark the receiver hit."
+      }
+    },
+    {
+      "at": "849E94",
+      "count": 15,
+      "m": 8,
+      "x": 16,
+      "role": "Defeat path and common direction handling.",
+      "notes": {
+        "849E94": "Clear receiver HP.",
+        "849E98": "Record a negative result.",
+        "849E9D": "Set weapon state six. This branch bypasses the suppression increment.",
+        "849EA2": "Mark receiver HP bit seven.",
+        "849EAC": "Zero horizontal speed uses relative positions. A new fist sets this word to zero.",
+        "849EAE": "Positive speed keeps the default direction.",
+        "849EB2": "Otherwise record $40."
+      }
+    },
+    {
+      "at": "849EB7",
+      "count": 4,
+      "m": 8,
+      "x": 16,
+      "role": "Stationary weapon direction.",
+      "notes": {
+        "849EBA": "Compare weapon integer X against receiver X.",
+        "849EBC": "A smaller weapon X keeps zero.",
+        "849EBE": "Equality and greater weapon X select $40."
+      }
+    },
+    {
+      "at": "849EC0",
+      "count": 18,
+      "m": 8,
+      "x": 16,
+      "role": "Save contact feedback and return the response.",
+      "notes": {
+        "849EC9": "Compute contact coordinates.",
+        "849ED3": "Store both contact words in the weapon.",
+        "849EDC": "Restore byte widths.",
+        "849EDF": "If the special marker is zero skip the explicit overflow set.",
+        "849EE3": "Return the response marker in A."
+      }
+    },
+    {
+      "at": "849EE9",
+      "count": 13,
+      "m": 8,
+      "x": 16,
+      "role": "Response $80 used by row zero for either fist.",
+      "notes": {
+        "849EEE": "Select state four.",
+        "849EF9": "Only $1D bypasses the increment.",
+        "849EFB": "Suppress this weapon until the next applicable update.",
+        "849F01": "Record the special response.",
+        "849F06": "Submit request $10."
+      }
+    },
+    {
+      "at": "849F0B",
+      "count": 4,
+      "m": 8,
+      "x": 16,
+      "role": "Other special response entry.",
+      "notes": {
+        "849F10": "Set state eight only. This entry is not required for the observed row $03."
+      }
+    }
+  ],
+  "fields": [
+    {
+      "base": "Player weapon at $1228 + n * $40",
+      "offset": "+$00",
+      "size": 1,
+      "meaning": "Status byte. The allocator tests a word including state. The ordinary pass accepts any nonzero status while the restricted pass dispatches only negative status.",
+      "refs": [
+        "828343",
+        "83893C",
+        "80D3FB",
+        "80D418",
+        "8283A5"
+      ]
+    },
+    {
+      "base": "Player weapon at $1228 + n * $40",
+      "offset": "+$01",
+      "size": 1,
+      "meaning": "Offset into five bank $81 words. Zero initializes. States two, four, six and eight all enter the same follow-up with different initial suppression values.",
+      "refs": [
+        "81A700",
+        "81A711",
+        "849EEE",
+        "849E9D",
+        "849E7F"
+      ]
+    },
+    {
+      "base": "Player weapon at $1228 + n * $40",
+      "offset": "+$05",
+      "size": 2,
+      "meaning": "Integer weapon X copied while bit six is set. The weapon fractional byte at +$04 is not part of the overlap read.",
+      "refs": [
+        "81A747",
+        "849C21",
+        "849EB7"
+      ]
+    },
+    {
+      "base": "Player weapon at $1228 + n * $40",
+      "offset": "+$08",
+      "size": 2,
+      "meaning": "Integer weapon Y. No relative launch displacement is added.",
+      "refs": [
+        "81A74C",
+        "849C27"
+      ]
+    },
+    {
+      "base": "Player weapon at $1228 + n * $40",
+      "offset": "+$0A",
+      "size": 1,
+      "meaning": "Weapon ID $19 for ground and air or $1A for dash. It selects the bridge and remains the damage column.",
+      "refs": [
+        "838942",
+        "80D449",
+        "849E15"
+      ]
+    },
+    {
+      "base": "Player weapon at $1228 + n * $40",
+      "offset": "+$0E",
+      "size": 1,
+      "meaning": "Set to one at initialization. Scanner entry clears bit seven. The shared release clears the word here.",
+      "refs": [
+        "81A714",
+        "80D447",
+        "8283A9"
+      ]
+    },
+    {
+      "base": "Player weapon at $1228 + n * $40",
+      "offset": "+$11",
+      "size": 1,
+      "meaning": "Body attributes copied on active updates. Bit six mirrors the horizontal descriptor offset.",
+      "refs": [
+        "81A733",
+        "849C39",
+        "849C76"
+      ]
+    },
+    {
+      "base": "Player weapon at $1228 + n * $40",
+      "offset": "+$1A",
+      "size": 2,
+      "meaning": "Horizontal speed word initialized to zero. A zero value makes the hit-direction service compare positions.",
+      "refs": [
+        "81A716",
+        "81A718",
+        "849EA9"
+      ]
+    },
+    {
+      "base": "Player weapon at $1228 + n * $40",
+      "offset": "+$20",
+      "size": 2,
+      "meaning": "Collision pointer low word with DB $86. Signed center offsets followed by unsigned half sizes. $C02A gives (-7,7,21,15), $C02E gives (-32,2,21,15), $C032 gives (-40,4,21,19).",
+      "refs": [
+        "81A742",
+        "849C16",
+        "849C44",
+        "849C52",
+        "849C5D"
+      ]
+    },
+    {
+      "base": "Player weapon at $1228 + n * $40",
+      "offset": "+$30",
+      "size": 1,
+      "meaning": "Suppression. Nonzero hides the weapon from the ordinary scan. A first update without bit six leaves this byte zero because X still contains offset zero. A nonzero descriptor would therefore matter even on that initial update.",
+      "refs": [
+        "81A71A",
+        "81A72E",
+        "849B5F",
+        "849E8F",
+        "849EFB"
+      ]
+    },
+    {
+      "base": "Fixed Ride Armor at $0E18",
+      "offset": "+$02",
+      "size": 1,
+      "meaning": "Body action offset into $83:810F. Ground, air and dash punches use $06, $0C and $12.",
+      "refs": [
+        "8380E1",
+        "8386F1"
+      ]
+    },
+    {
+      "base": "Fixed Ride Armor at $0E18",
+      "offset": "+$03",
+      "size": 1,
+      "meaning": "Entry latch. Set before requesting a weapon and left set even after exhaustion. The shared action setter clears it.",
+      "refs": [
+        "83824B",
+        "838354",
+        "838491",
+        "8386F3"
+      ]
+    },
+    {
+      "base": "Fixed Ride Armor at $0E18",
+      "offset": "+$0F",
+      "size": 1,
+      "meaning": "Animation flags at $0E27. Bit seven ends the weapon first, bit six enables tracking, and bits four and five select the four-byte descriptor offset.",
+      "refs": [
+        "838261",
+        "838396",
+        "8384C0",
+        "81A727",
+        "81A737"
+      ]
+    },
+    {
+      "base": "Fixed Ride Armor at $0E18",
+      "offset": "+$27",
+      "size": 1,
+      "meaning": "Vehicle HP at $0E3F. The fist only examines the low seven bits.",
+      "refs": [
+        "83807E",
+        "83801D",
+        "81A71C"
+      ]
+    },
+    {
+      "base": "Lower WRAM",
+      "offset": "$1F0D",
+      "size": 1,
+      "meaning": "Firing signal cleared before the body pass. The three entry paths increment returned A unconditionally. Values are $1A or $1B on success, $02 on allocation failure.",
+      "refs": [
+        "80D21C",
+        "838253",
+        "83835C",
+        "838499",
+        "82A351",
+        "849DD3"
+      ]
+    },
+    {
+      "base": "Lower WRAM",
+      "offset": "$1F1D",
+      "size": 1,
+      "meaning": "The actual response column equals the local ID. This is independent of the incremented firing signal.",
+      "refs": [
+        "849E35",
+        "849E58"
+      ]
+    },
+    {
+      "base": "Receiver direct page",
+      "offset": "+$28",
+      "size": 1,
+      "meaning": "Response class. Relative word at $86:EF37 plus twice the class selects the row. Class $00 returns $80 for both fists, class $03 gives 5 and 10, class $0B gives 1 and 1 and class $11 gives 5 and 10.",
+      "refs": [
+        "849E1E",
+        "849E25",
+        "849E40"
+      ]
+    }
+  ],
+  "pointers": [
+    {
+      "at": "80F6D7",
+      "width": 2,
+      "bank": "80",
+      "target": "80F75E",
+      "use": "80D44D",
+      "meaning": "Bridge selected by the two-byte entry in bank $80."
+    },
+    {
+      "at": "80F75F",
+      "width": 3,
+      "bank": "81",
+      "target": "81A700",
+      "use": "80F75E",
+      "meaning": "Long operand of the bridge JSL."
+    },
+    {
+      "at": "80F6D9",
+      "width": 2,
+      "bank": "80",
+      "target": "80F763",
+      "use": "80D44D",
+      "meaning": "Dash selector $1A chooses the next two-byte word after the ordinary fist."
+    },
+    {
+      "at": "80F764",
+      "width": 3,
+      "bank": "81",
+      "target": "81A700",
+      "use": "80F763",
+      "meaning": "Three-byte operand of the second bridge."
+    },
+    {
+      "at": "81A705",
+      "width": 2,
+      "bank": "81",
+      "target": "81A70F",
+      "use": "81A702",
+      "meaning": "Byte offset $00. Initialize, then check the body immediately."
+    },
+    {
+      "at": "81A707",
+      "width": 2,
+      "bank": "81",
+      "target": "81A71A",
+      "use": "81A702",
+      "meaning": "Byte offset $02. Ordinary follow-up."
+    },
+    {
+      "at": "81A709",
+      "width": 2,
+      "bank": "81",
+      "target": "81A71A",
+      "use": "81A702",
+      "meaning": "Byte offset $04. Shared response $04."
+    },
+    {
+      "at": "81A70B",
+      "width": 2,
+      "bank": "81",
+      "target": "81A71A",
+      "use": "81A702",
+      "meaning": "Byte offset $06. Shared response $06."
+    },
+    {
+      "at": "81A70D",
+      "width": 2,
+      "bank": "81",
+      "target": "81A71A",
+      "use": "81A702",
+      "meaning": "Byte offset $08. Shared response $08."
+    },
+    {
+      "at": "81A724",
+      "width": 3,
+      "bank": "82",
+      "target": "8283A3",
+      "use": "81A723",
+      "meaning": "Tail call to player weapon cleanup."
+    },
+    {
+      "at": "81A740",
+      "width": 2,
+      "bank": "86",
+      "target": "86C02A",
+      "use": "81A73F",
+      "meaning": "Immediate base of the computed descriptor. The overlap reader supplies data bank $86. No per-phase pointer words are stored here."
+    },
+    {
+      "at": "80D2BD",
+      "width": 3,
+      "bank": "83",
+      "target": "838000",
+      "use": "80D2BC",
+      "meaning": "Ride Armor controller."
+    },
+    {
+      "at": "838028",
+      "width": 2,
+      "bank": "83",
+      "target": "83802E",
+      "use": "838018",
+      "meaning": "Byte offset $00. Body initialization."
+    },
+    {
+      "at": "83802A",
+      "width": 2,
+      "bank": "83",
+      "target": "83806C",
+      "use": "838018",
+      "meaning": "Byte offset $02. Active body."
+    },
+    {
+      "at": "83802C",
+      "width": 2,
+      "bank": "83",
+      "target": "838600",
+      "use": "838018",
+      "meaning": "Byte offset $04. Other body transition."
+    },
+    {
+      "at": "838115",
+      "width": 2,
+      "bank": "83",
+      "target": "838247",
+      "use": "8380E3",
+      "meaning": "Ground punch action at byte offset $06 in the vehicle action directory."
+    },
+    {
+      "at": "83811B",
+      "width": 2,
+      "bank": "83",
+      "target": "838350",
+      "use": "8380E3",
+      "meaning": "Air punch action at byte offset $0C in the vehicle action directory."
+    },
+    {
+      "at": "838121",
+      "width": 2,
+      "bank": "83",
+      "target": "83848D",
+      "use": "8380E3",
+      "meaning": "Dash punch action at byte offset $12 in the vehicle action directory."
+    },
+    {
+      "at": "838250",
+      "width": 2,
+      "bank": "83",
+      "target": "838933",
+      "use": "83824F",
+      "meaning": "Entry-only fist allocation."
+    },
+    {
+      "at": "838359",
+      "width": 2,
+      "bank": "83",
+      "target": "838933",
+      "use": "838358",
+      "meaning": "Entry-only fist allocation."
+    },
+    {
+      "at": "838496",
+      "width": 2,
+      "bank": "83",
+      "target": "838933",
+      "use": "838495",
+      "meaning": "Entry-only fist allocation."
+    },
+    {
+      "at": "838937",
+      "width": 3,
+      "bank": "82",
+      "target": "82833E",
+      "use": "838936",
+      "meaning": "Player weapon pool allocator."
+    },
+    {
+      "at": "82A357",
+      "width": 3,
+      "bank": "84",
+      "target": "849DC8",
+      "use": "82A356",
+      "meaning": "Conditional consumer of the firing signal."
+    },
+    {
+      "at": "849DFD",
+      "width": 3,
+      "bank": "84",
+      "target": "849E10",
+      "use": "849DFC",
+      "meaning": "Temporary response without normal scanner admission."
+    },
+    {
+      "at": "849B65",
+      "width": 3,
+      "bank": "84",
+      "target": "849C0E",
+      "use": "849B64",
+      "meaning": "Two-axis overlap test."
+    },
+    {
+      "at": "849B6B",
+      "width": 2,
+      "bank": "84",
+      "target": "849E10",
+      "use": "849B6A",
+      "meaning": "Same-bank tail jump for the successful candidate."
+    },
+    {
+      "at": "849EE5",
+      "width": 2,
+      "bank": "84",
+      "target": "849EE9",
+      "use": "849E4B",
+      "meaning": "Byte offset $00. Response $80 selects state four and suppression."
+    },
+    {
+      "at": "849EE7",
+      "width": 2,
+      "bank": "84",
+      "target": "849F0B",
+      "use": "849E4B",
+      "meaning": "Byte offset $02. Response $82 selects state eight."
+    }
+  ],
+  "gaps": [
+    "RideArmorControl.PunchActive requires a punch state and bit 6. RideArmor.Punch uses the current mounted body and iterates overlapping enemies directly. That path has no visible eight-slot allocation check or separate weapon state byte. The native path can fail on entry, suppress a candidate between passes, and return a different firing signal on failure. A live test should saturate the pool on entry, then free one slot before the first active box.",
+    "The three documented phases and signed centers agree with NativeRideArmorData.PlayerPunchBox and RideArmorTests. The managed method floors both coordinates and clamps its phase to 0 through 2. Native arithmetic would select $C036 for bits $30. No active frame carrying that combination was established. The managed clamp alone does not demonstrate an observable mismatch.",
+    "Static analysis only. The native player and weapon ordering is explicit, but this does not demonstrate the exact active frames, simultaneous enemy or map contacts, interleaving with other writers of $1F0D, or parity for all response classes. No actor is inferred from equal IDs in stage families."
+  ]
+}

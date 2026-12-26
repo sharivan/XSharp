@@ -1,0 +1,1385 @@
+{
+  "id": "x3-pool-f7a8-24",
+  "game": "X3",
+  "title": "Frog Ride Armor volley, steering and target acquisition",
+  "summary": "X3 USA SHA-1 B226F7EC59283B05C1E276E2F433893F45027CAC. Player weapon $24 uses a runtime pool, so there is no corresponding static event family. The swimming launcher admits the volley once, then attempts the near and far slots separately. Five active shots can become seven. The shared delay ends at tick 16. A fully wet flight first turns on tick 20, requests a target only on tick 32 and continues steering after the low seek byte expires at tick 44. A failed request skips that turn and preserves the previous aim. A dry flight first turns on tick 24. The scan filters active, submitted, mode-2 enemies with nonzero damage for column $24. For ordinary stage distances the comparison leaves the first candidate selected.",
+  "sources": [
+    "docs/levels/native-spatial-triggers.md",
+    "docs/parity/native-dispatch/x3.md",
+    "docs/parity/native-code/x3/x3-triad-thunder.md",
+    "XSharp/Engine/Entities/Weapons/X3RideArmorShotControl.cs",
+    "XSharp/Engine/Entities/Weapons/X3RideArmorShot.cs",
+    "XSharp.Tests/X3RideArmorShotTests.cs",
+    "XSharp/Engine/X3Water.cs"
+  ],
+  "blocks": [
+    {
+      "at": "80DBEF",
+      "count": 12,
+      "m": 8,
+      "x": 8,
+      "role": "Dispatch the current X3 player weapon.",
+      "notes": {
+        "80DBEF": "Use a word accumulator for the position snapshot.",
+        "80DBF3": "Save integer X as the previous X.",
+        "80DBF7": "Save integer Y as the previous Y.",
+        "80DBF9": "Narrow A. The scanning caller has already selected byte indices.",
+        "80DBFD": "Clear the transient high bit at +$0E.",
+        "80DBFF": "Read the local weapon ID.",
+        "80DC01": "Double $24 to the word-table offset $48.",
+        "80DC03": "Jump through $80:F7F0 in the program bank."
+      }
+    },
+    {
+      "at": "80F89E",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Call the Frog shot handler.",
+      "notes": {
+        "80F89E": "The three-byte operand selects bank $01 at $C97A.",
+        "80F8A2": "Return to the weapon scan."
+      }
+    },
+    {
+      "at": "01C97A",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Dispatch one of five primary modes.",
+      "notes": {
+        "01C97A": "Read the even phase byte as a table offset.",
+        "01C97C": "Jump through $01:C97F. Offsets 6 and 8 share the same retirement entry."
+      }
+    },
+    {
+      "at": "01C989",
+      "count": 46,
+      "m": 8,
+      "x": 8,
+      "role": "Initialize a Frog projectile from the launcher.",
+      "notes": {
+        "01C98B": "Select mode 2 for the next dispatch.",
+        "01C98F": "Set the presentation context.",
+        "01C994": "Copy the byte at launcher +$18.",
+        "01C996": "Clear the presentation substate.",
+        "01C998": "Clear the hit-delay byte.",
+        "01C99C": "Set a steering delay of 16 updates.",
+        "01C9A0": "Test facing bit 6 before clearing it later.",
+        "01C9A2": "Right-facing retains $22, corresponding to sector 4. Otherwise add 8 for sector 12.",
+        "01C9A7": "Store the encoded heading.",
+        "01C9A9": "Clear the update counter.",
+        "01C9B0": "Store $012C as a word. The later countdown reads and writes only the low byte.",
+        "01C9B5": "Store the contact reference $BBF2.",
+        "01C9BE": "Use launcher integer Y minus 2, leaving the slot fraction unchanged.",
+        "01C9C2": "Mask off the adjacent target pointer byte.",
+        "01C9C5": "Double the subtype for a signed word offset.",
+        "01C9C7": "Assuming DBR $06, subtype 0 reads -28 and subtype 1 reads -2.",
+        "01C9CA": "Negate the offset when the launcher facing bit is set.",
+        "01C9D2": "Write launcher integer X plus the signed offset.",
+        "01C9D7": "Mirror the initial -4 pixel horizontal speed through the same helper.",
+        "01C9DB": "Save horizontal speed in units of 1/256 pixel per update.",
+        "01C9DD": "Clear vertical speed.",
+        "01C9DF": "Clear both acceleration bytes.",
+        "01C9E4": "Call the shared command queue. It preserves caller widths.",
+        "01C9EC": "Clear bit 6 after the launch position and direction have been set.",
+        "01C9EE": "Check initial visibility without integrating motion."
+      }
+    },
+    {
+      "at": "018CA4",
+      "count": 7,
+      "m": 16,
+      "x": 8,
+      "role": "Mirror a signed launch value using the facing flag.",
+      "notes": {
+        "018CA4": "Save the original status.",
+        "018CA7": "Word BIT at +$10 maps bit 6 of +$11 into V.",
+        "018CA9": "Skip negation when this flag is clear.",
+        "018CAE": "Complete the word negation by incrementing the complement.",
+        "018CAF": "Restore the caller status."
+      }
+    },
+    {
+      "at": "018CB0",
+      "count": 1,
+      "m": 16,
+      "x": 8,
+      "role": "Mirrored return.",
+      "notes": {
+        "018CB0": "Return the negated value in A."
+      }
+    },
+    {
+      "at": "018CB1",
+      "count": 1,
+      "m": 16,
+      "x": 8,
+      "role": "Unmirrored path.",
+      "notes": {
+        "018CB1": "Restore the caller status without modifying the launch value."
+      }
+    },
+    {
+      "at": "018CB2",
+      "count": 1,
+      "m": 16,
+      "x": 8,
+      "role": "Original value return.",
+      "notes": {
+        "018CB2": "Return the original word."
+      }
+    },
+    {
+      "at": "01C9F2",
+      "count": 5,
+      "m": 8,
+      "x": 8,
+      "role": "Advance the clock before checking visibility.",
+      "notes": {
+        "01C9F2": "Increment the byte clock, including on the last offscreen dispatch.",
+        "01C9F6": "Continue only when the visibility byte is nonzero.",
+        "01C9F8": "Decrement the shared launcher count once.",
+        "01C9FB": "Retire directly without either impact routine."
+      }
+    },
+    {
+      "at": "01C9FF",
+      "count": 10,
+      "m": 8,
+      "x": 8,
+      "role": "Age the low seek byte and test water before motion.",
+      "notes": {
+        "01C9FF": "Read only the low byte of $012C, initially $2C or 44.",
+        "01CA01": "Do not underflow after expiry.",
+        "01CA03": "Decrement even on dry ticks and before handling the initial delay.",
+        "01CA09": "Pass current integer Y to the water helper in M16.",
+        "01CA0F": "Carry clear selects dry steering.",
+        "01CA11": "Carry set selects wet steering.",
+        "01CA14": "Both steering paths join the movement step."
+      }
+    },
+    {
+      "at": "01CA16",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "Integrate and refresh visibility.",
+      "notes": {
+        "01CA16": "Run the dry handler.",
+        "01CA19": "Restore byte A.",
+        "01CA1B": "Apply both signed velocity words to the 24-bit coordinates.",
+        "01CA1F": "Update visibility for the next dispatch."
+      }
+    },
+    {
+      "at": "01CA23",
+      "count": 6,
+      "m": 8,
+      "x": 8,
+      "role": "Delay wet steering during the active seek window.",
+      "notes": {
+        "01CA25": "When the low seek byte is zero, skip acquisition and continue the four-tick steering test.",
+        "01CA29": "With no delay left test for a lock request.",
+        "01CA2B": "Spend one remaining delay tick.",
+        "01CA2D": "Skip turning on the update that decrements the delay to zero."
+      }
+    },
+    {
+      "at": "01CA2F",
+      "count": 18,
+      "m": 8,
+      "x": 8,
+      "role": "Wet acquisition and signed sector comparison.",
+      "notes": {
+        "01CA33": "A lock can be requested only on a multiple of 16 while the seek byte is live.",
+        "01CA35": "Gather eligible enemy records and choose one.",
+        "01CA38": "Failure skips the turn on this tick. The retained sector is unchanged.",
+        "01CA3A": "Quantize the selected target direction into +$3A.",
+        "01CA41": "A wet turn requires a multiple of four.",
+        "01CA45": "Strip upper heading flags.",
+        "01CA48": "Subtract $1E to obtain a zero-based heading.",
+        "01CA4A": "Compare as a byte with the retained aim.",
+        "01CA4C": "An equal heading still refreshes the velocity from the table.",
+        "01CA4E": "Use the sign bit of the byte difference. This is not a shortest-distance wrap calculation.",
+        "01CA50": "Increment when the difference has bit 7 set.",
+        "01CA51": "Continue to the masked velocity lookup."
+      }
+    },
+    {
+      "at": "01CA53",
+      "count": 18,
+      "m": 8,
+      "x": 8,
+      "role": "Decode the next velocity from the selected heading.",
+      "notes": {
+        "01CA53": "Decrement the sector for a positive difference.",
+        "01CA54": "Wrap to the low four bits.",
+        "01CA56": "Save the normalized sector.",
+        "01CA5C": "Add the $1E bias back into the stored heading.",
+        "01CA63": "Triple left shift gives eight bytes per sector.",
+        "01CA67": "Read the signed X word using a long bank-$06 operand.",
+        "01CA6B": "Store horizontal velocity.",
+        "01CA6D": "Read the adjacent upward velocity word.",
+        "01CA71": "Store vertical speed.",
+        "01CA73": "Restore byte A on the update and early return paths."
+      }
+    },
+    {
+      "at": "01CA76",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "Share the same startup delay in dry conditions.",
+      "notes": {
+        "01CA78": "Once clear, test the eight-tick cadence.",
+        "01CA7A": "Spend one remaining delay tick.",
+        "01CA7C": "Exit early even when the delay just reached zero."
+      }
+    },
+    {
+      "at": "01CA7E",
+      "count": 15,
+      "m": 8,
+      "x": 8,
+      "role": "Turn a dry projectile with nonnegative horizontal speed.",
+      "notes": {
+        "01CA82": "Only multiples of eight reach the heading test.",
+        "01CA8B": "Save the low-six-bit heading minus $1E.",
+        "01CA90": "At sector 8 retain the current speed without a table read.",
+        "01CA94": "Negative horizontal speed selects the opposite turn.",
+        "01CA96": "Increment the sector on nonnegative horizontal speed.",
+        "01CA9C": "Use the same masking and velocity table as wet steering."
+      }
+    },
+    {
+      "at": "01CA9E",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Turn a dry projectile with negative horizontal speed.",
+      "notes": {
+        "01CA9E": "Decrease the sector by one.",
+        "01CAA4": "Rejoin the common masked direction lookup."
+      }
+    },
+    {
+      "at": "01CAA6",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Dry early return.",
+      "notes": {
+        "01CAA6": "The caller still integrates position on this update."
+      }
+    },
+    {
+      "at": "01CAA7",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Mode 4 uses the blocked-shot effect.",
+      "notes": {
+        "01CAA7": "Invoke the shared service at the current shot position.",
+        "01CAAB": "Skip the other impact service and share the count decrement."
+      }
+    },
+    {
+      "at": "01CAAD",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Modes 6 and 8 share contact retirement.",
+      "notes": {
+        "01CAAD": "Both damage outcomes invoke the saved-contact effect service.",
+        "01CAB1": "Decrement the launcher count exactly once for any of these impact outcomes.",
+        "01CAB4": "Clear the slot through the common weapon reset."
+      }
+    },
+    {
+      "at": "01CAB8",
+      "count": 17,
+      "m": 8,
+      "x": 8,
+      "role": "Convert the chosen target into a stored sector.",
+      "notes": {
+        "01CAB8": "Save the caller status before widening A and both indices.",
+        "01CABB": "Load the selected enemy slot address.",
+        "01CABF": "Stage shot X.",
+        "01CAC4": "Stage shot Y.",
+        "01CACA": "Read the target X through the chosen slot base.",
+        "01CAD0": "Stage target Y.",
+        "01CAD3": "Call the shared direction routine with both coordinate pairs.",
+        "01CAD9": "Keep the low five direction bits.",
+        "01CADB": "Halve the 32-way direction.",
+        "01CADC": "Save an aim sector from 0 to 15.",
+        "01CADE": "Restore the saved widths."
+      }
+    },
+    {
+      "at": "01CADF",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Return after successful acquisition.",
+      "notes": {
+        "01CADF": "Resume the turn test with byte registers."
+      }
+    },
+    {
+      "at": "01CAE0",
+      "count": 33,
+      "m": 8,
+      "x": 8,
+      "role": "Filter the enemy pool by activation, visibility, mode and damage.",
+      "notes": {
+        "01CAE0": "Preserve input status, including both register widths.",
+        "01CAE6": "Clear the candidate list byte count.",
+        "01CAEA": "Zero-extend the local weapon ID.",
+        "01CAED": "Save the ID as the damage column index.",
+        "01CAF0": "Begin at enemy slot $0D18.",
+        "01CAF8": "Skip zero activation bytes.",
+        "01CAFD": "Skip unpresented slots with +$0E equal to zero.",
+        "01CB04": "Accept only primary mode 2.",
+        "01CB0B": "Isolate the enemy damage-row byte.",
+        "01CB0E": "Double the row index for a table of relative words.",
+        "01CB10": "Read the row offset from bank $06.",
+        "01CB15": "Add the weapon ID as a byte column, here $24.",
+        "01CB19": "Read the damage cell relative to the same table base.",
+        "01CB20": "Reject zero damage values.",
+        "01CB25": "Append the enemy address to the WRAM candidate array.",
+        "01CB29": "Count bytes, not actors.",
+        "01CB2B": "A second increment accounts for the high byte of this slot address."
+      }
+    },
+    {
+      "at": "03A2F7",
+      "count": 5,
+      "m": 8,
+      "x": 8,
+      "role": "Check the live launcher count once per volley.",
+      "notes": {
+        "03A2F9": "Compare the current byte to six.",
+        "03A2FB": "BMI selects admission for ordinary counts 0 through 5. This is a sign test on subtraction.",
+        "03A2FD": "Set carry to deny admission."
+      }
+    },
+    {
+      "at": "03A2FF",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Allow a volley.",
+      "notes": {
+        "03A2FF": "Return carry clear without reserving either weapon slot yet."
+      }
+    },
+    {
+      "at": "03A301",
+      "count": 26,
+      "m": 8,
+      "x": 8,
+      "role": "Create a pair in subtype order 1 then 0.",
+      "notes": {
+        "03A301": "Widen indices while retaining byte A.",
+        "03A305": "Clear the hidden accumulator byte before forming a wide Y index.",
+        "03A309": "Subtract two from the launcher model.",
+        "03A30C": "Model 3 indexes $06:B546 for ID $24 with DBR $06. Model 2 selects $23 instead.",
+        "03A30F": "Keep the chosen weapon ID in scratch.",
+        "03A312": "Start with subtype 1, the near shot.",
+        "03A315": "Request one slot at a time. The search preserves Y and returns M8/X16.",
+        "03A319": "The first failure ends the pair without undoing an earlier success.",
+        "03A31B": "Increment the live count only for an allocated slot. No second six-count guard occurs.",
+        "03A31D": "Activate the chosen slot.",
+        "03A323": "Store the model-specific ID.",
+        "03A327": "Copy the loop index as subtype.",
+        "03A32E": "Copy launcher flags merged with $29, retaining bit 6.",
+        "03A332": "Repeat for subtype zero if the first request succeeded.",
+        "03A334": "Reset widths even on allocation failure.",
+        "03A336": "Carry clears regardless of the number admitted."
+      }
+    },
+    {
+      "at": "02D8C4",
+      "count": 13,
+      "m": 8,
+      "x": 16,
+      "role": "Search the nine player weapon slots.",
+      "notes": {
+        "02D8C4": "Widen A and both indices for a word availability test.",
+        "02D8C6": "Begin at $10D8.",
+        "02D8CC": "A zero activation and mode word qualifies.",
+        "02D8D0": "Advance by $40 bytes.",
+        "02D8D4": "Compare to exclusive bound $1318.",
+        "02D8D7": "Continue for all nine candidates.",
+        "02D8DB": "Return one and Z clear on exhaustion."
+      }
+    },
+    {
+      "at": "01CB2D",
+      "count": 8,
+      "m": 16,
+      "x": 16,
+      "role": "Step through fifteen 64-byte enemy records.",
+      "notes": {
+        "01CB2D": "Normalize word A for both skip and match paths.",
+        "01CB31": "Add the record stride.",
+        "01CB37": "Stop before $10D8. The last candidate slot base is $1098.",
+        "01CB3A": "Reenter the byte filtering pass."
+      }
+    },
+    {
+      "at": "01CB3C",
+      "count": 3,
+      "m": 16,
+      "x": 16,
+      "role": "Test the byte length of the target list.",
+      "notes": {
+        "01CB3E": "A nonempty prefix enters the distance loop.",
+        "01CB40": "On an empty list restore the caller status."
+      }
+    },
+    {
+      "at": "01CB41",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Report no lock.",
+      "notes": {
+        "01CB41": "Return carry clear without changing the retained sector."
+      }
+    },
+    {
+      "at": "01CB43",
+      "count": 41,
+      "m": 16,
+      "x": 16,
+      "role": "Resolve the first ordinary candidate in slot order.",
+      "notes": {
+        "01CB43": "Seed Y with zero, the default candidate-list byte offset.",
+        "01CB49": "Reset the independent list cursor.",
+        "01CB4F": "Seed comparison X distance with $7FFF.",
+        "01CB52": "Seed comparison Y distance with $7FFF as well.",
+        "01CB55": "Load the next slot address from the packed list.",
+        "01CB60": "Keep a nonnegative X delta. Otherwise negate it as a word.",
+        "01CB66": "Save the horizontal magnitude.",
+        "01CB6F": "Keep a nonnegative Y delta. Otherwise negate it as a word.",
+        "01CB75": "Save the vertical magnitude.",
+        "01CB7E": "BMI skips replacement for a horizontal magnitude below the seed in ordinary map coordinates.",
+        "01CB86": "A smaller vertical magnitude also skips replacement.",
+        "01CB88": "Update the vertical threshold only if both checks pass.",
+        "01CB8E": "Replace the horizontal threshold too.",
+        "01CB91": "TXY copies the candidate slot base. This branch is not taken for ordinary stage distances.",
+        "01CB92": "The list cursor is independent of X, which currently contains a slot base.",
+        "01CB95": "Advance two bytes per entry.",
+        "01CB9D": "Continue while the byte cursor is below the valid prefix length.",
+        "01CB9F": "Y remains zero under ordinary conditions, selecting the first list word.",
+        "01CBA0": "Read the target slot base from that word.",
+        "01CBA4": "Keep the address at +$0C.",
+        "01CBA6": "Restore input status before returning success."
+      }
+    },
+    {
+      "at": "01CBA7",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Report acquisition.",
+      "notes": {
+        "01CBA7": "Return carry set so the caller computes a new direction."
+      }
+    },
+    {
+      "at": "02D8C1",
+      "count": 2,
+      "m": 16,
+      "x": 16,
+      "role": "Return a free weapon record.",
+      "notes": {
+        "02D8C1": "Set M and Z with X still wide and pointing at the first free slot."
+      }
+    },
+    {
+      "at": "02D933",
+      "count": 7,
+      "m": 8,
+      "x": 8,
+      "role": "Retire without clearing prior aim.",
+      "notes": {
+        "02D935": "Clear activation and mode.",
+        "02D937": "Clear the next pair.",
+        "02D939": "Clear the presentation and flag bytes.",
+        "02D93B": "Clear the word at +$2C. The fractional positions and +$3A are outside all four writes.",
+        "02D93D": "Return to byte A."
+      }
+    },
+    {
+      "at": "02D636",
+      "count": 18,
+      "m": 8,
+      "x": 8,
+      "role": "Check the integer projectile against the camera margin.",
+      "notes": {
+        "02D63B": "Compute integer X minus camera left.",
+        "02D645": "After adding 32 reject an unsigned result of 320 or more.",
+        "02D64A": "Compute integer Y minus camera top.",
+        "02D654": "After adding 32 accept values below 288. Nearby accepted offsets are X -32..287 and Y -32..255.",
+        "02D658": "Clear the visibility byte outside the window."
+      }
+    },
+    {
+      "at": "02D65B",
+      "count": 8,
+      "m": 16,
+      "x": 8,
+      "role": "Mark a visible projectile.",
+      "notes": {
+        "02D65F": "Set +$0E to $81.",
+        "02D661": "Restore byte A and X.",
+        "02D665": "Nonnegative presentation offsets go directly to the service table.",
+        "02D667": "The alternate slot value becomes $0A.",
+        "02D669": "Delegate to the selected presentation worker. No media data is part of this review."
+      }
+    },
+    {
+      "at": "02D78E",
+      "count": 26,
+      "m": 8,
+      "x": 8,
+      "role": "Integrate both fractional coordinates.",
+      "notes": {
+        "02D78E": "Save widths and status.",
+        "02D78F": "Widen A and clear carry for X addition.",
+        "02D795": "Store the fraction and low integer byte together.",
+        "02D79D": "Nonnegative speed needs zero sign extension.",
+        "02D7A2": "Complete the upper X byte after propagating carry.",
+        "02D7A9": "Subtract the signed upward speed from Y.",
+        "02D7AB": "Store the low position word.",
+        "02D7AF": "Prepare a zero sign extension.",
+        "02D7B4": "Negative speed uses $FF instead.",
+        "02D7BE": "Complete the high Y byte with borrow.",
+        "02D7C0": "Restore the incoming status."
+      }
+    },
+    {
+      "at": "02D7C1",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Return after motion.",
+      "notes": {
+        "02D7C1": "Return to the visibility tail with M8/X8."
+      }
+    },
+    {
+      "at": "02DF16",
+      "count": 10,
+      "m": 16,
+      "x": 8,
+      "role": "Select the stage 4 water threshold.",
+      "notes": {
+        "02DF16": "Preserve the caller status.",
+        "02DF19": "Stage integer Y in scratch.",
+        "02DF1F": "Isolate the current stage byte.",
+        "02DF25": "Other stage numbers continue to the next selection.",
+        "02DF2A": "On stage 4 use 960 pixels.",
+        "02DF2D": "Test the shared water-enable bit."
+      }
+    },
+    {
+      "at": "02DF2F",
+      "count": 8,
+      "m": 16,
+      "x": 8,
+      "role": "Select the stage 11 water threshold.",
+      "notes": {
+        "02DF32": "Other stage numbers take the dry path.",
+        "02DF3A": "Compare camera left with 4096 as an unsigned word.",
+        "02DF3F": "Below 4096 use 2096 pixels.",
+        "02DF42": "Join the enable test."
+      }
+    },
+    {
+      "at": "02DF44",
+      "count": 3,
+      "m": 16,
+      "x": 8,
+      "role": "Use the second stage 11 threshold.",
+      "notes": {
+        "02DF47": "At camera left 4096 and above use 512 pixels.",
+        "02DF4A": "Continue to the enable test."
+      }
+    },
+    {
+      "at": "02DF4C",
+      "count": 1,
+      "m": 16,
+      "x": 8,
+      "role": "Other stages.",
+      "notes": {
+        "02DF4C": "Skip the threshold comparison and return dry."
+      }
+    },
+    {
+      "at": "02DF4E",
+      "count": 7,
+      "m": 16,
+      "x": 8,
+      "role": "Require the water-enable bit and sufficient depth.",
+      "notes": {
+        "02DF51": "Test bit 0 of the word at $1F53.",
+        "02DF54": "A clear flag forces dry even on a recognized stage.",
+        "02DF59": "Compare the original integer Y with the selected surface.",
+        "02DF5C": "A negative subtraction result takes the dry path. Equality is wet.",
+        "02DF5E": "Restore status before setting carry."
+      }
+    },
+    {
+      "at": "02DF5F",
+      "count": 2,
+      "m": 16,
+      "x": 8,
+      "role": "Return wet.",
+      "notes": {
+        "02DF5F": "Carry set chooses the wet handler."
+      }
+    },
+    {
+      "at": "02DF61",
+      "count": 1,
+      "m": 16,
+      "x": 8,
+      "role": "Restore status on the dry path.",
+      "notes": {
+        "02DF61": "Restore the caller status."
+      }
+    },
+    {
+      "at": "02DF62",
+      "count": 2,
+      "m": 16,
+      "x": 8,
+      "role": "Return dry.",
+      "notes": {
+        "02DF62": "Carry clear chooses the dry handler."
+      }
+    },
+    {
+      "at": "80DB9F",
+      "count": 16,
+      "m": 8,
+      "x": 8,
+      "role": "Ordinary weapon scan.",
+      "notes": {
+        "80DBA1": "Begin at $10D8.",
+        "80DBA4": "Install the candidate address as D.",
+        "80DBA5": "Normalize to M8/X8 each iteration.",
+        "80DBA9": "Skip a zero active byte.",
+        "80DBAB": "Enter the dispatch including the position snapshot.",
+        "80DBB1": "A scheduling flag can transfer to the companion loop.",
+        "80DBB6": "Add the 64-byte stride.",
+        "80DBBC": "Continue below $1318.",
+        "80DBBE": "Restore both byte widths."
+      }
+    },
+    {
+      "at": "80DBC1",
+      "count": 9,
+      "m": 8,
+      "x": 8,
+      "role": "Alternate scheduling path.",
+      "notes": {
+        "80DBC3": "Select the same player weapon pool.",
+        "80DBC6": "Install the slot base in D.",
+        "80DBC7": "Set byte widths.",
+        "80DBCB": "Skip empty records.",
+        "80DBCD": "Nonnegative activation takes the presentation-only route.",
+        "80DBCF": "Enter the same dispatch after the coordinate snapshot on a negative activation byte.",
+        "80DBD2": "Continue to the scheduling test."
+      }
+    },
+    {
+      "at": "80DBD4",
+      "count": 12,
+      "m": 8,
+      "x": 8,
+      "role": "Alternate visibility pass and common scheduling test.",
+      "notes": {
+        "80DBD6": "Skip the presentation service unless bit 7 is set.",
+        "80DBD8": "Invoke the presentation service without advancing the weapon.",
+        "80DBDF": "A clear scheduling byte goes to the ordinary increment path.",
+        "80DBE4": "Step 64 bytes.",
+        "80DBEA": "Repeat to the exclusive end $1318.",
+        "80DBEC": "Restore byte registers."
+      }
+    },
+    {
+      "at": "03986D",
+      "count": 7,
+      "m": 8,
+      "x": 8,
+      "role": "Example swimming admission route.",
+      "notes": {
+        "039871": "If bit 6 of the input byte is clear skip firing.",
+        "039873": "Check the live count once for the entire volley.",
+        "039876": "A denied volley skips allocation.",
+        "039878": "Enter the model-dependent pair launcher directly.",
+        "03987B": "Continue the swimming state."
+      }
+    },
+    {
+      "at": "04D323",
+      "count": 66,
+      "m": 16,
+      "x": 16,
+      "role": "Resolve the 32-way target direction from two staged integer points.",
+      "notes": {
+        "04D324": "Widen A and narrow the octant indices.",
+        "04D32C": "Borrow direct page zero.",
+        "04D332": "Compute target X minus weapon X.",
+        "04D336": "Nonnegative X skips the left-side adjustment.",
+        "04D33C": "Save the absolute X magnitude.",
+        "04D340": "Add $20 to the lookup index for negative X.",
+        "04D347": "Use weapon Y minus target Y to make upward positive.",
+        "04D34B": "Nonnegative upward displacement needs no lower-half adjustment.",
+        "04D351": "Save the absolute vertical magnitude.",
+        "04D355": "Add $10 for a lower target.",
+        "04D35D": "If vertical magnitude is at least horizontal magnitude, retain this ordering.",
+        "04D365": "Otherwise swap so scratch +$08 always holds the smaller magnitude.",
+        "04D369": "Add 8 to record the axis swap.",
+        "04D372": "Multiply the smaller magnitude by eight in word arithmetic.",
+        "04D377": "Save twice the larger magnitude as the step.",
+        "04D379": "Limit refinement to four increments.",
+        "04D37F": "Stop when the current odd multiple of the larger magnitude is at least eight times the smaller.",
+        "04D386": "Increase the threshold by two times the larger magnitude.",
+        "04D388": "Advance the lookup index by one.",
+        "04D38A": "Compare up to four thresholds.",
+        "04D38C": "Restore the weapon direct page.",
+        "04D38F": "Look up the byte at DBR:$B42C plus X. The three sign and swap bits contribute a multiple of eight, refinement adds 0 through 4.",
+        "04D392": "Restore caller status, here M16/X16."
+      }
+    },
+    {
+      "at": "04D393",
+      "count": 1,
+      "m": 16,
+      "x": 16,
+      "role": "Return the quantized byte in the low accumulator.",
+      "notes": {
+        "04D393": "The caller narrows A and masks off the high direction bits."
+      }
+    }
+  ],
+  "fields": [
+    {
+      "base": "Data bank $06",
+      "offset": "$B42C",
+      "size": 1,
+      "meaning": "Octant table byte accessed at one of eight bases spaced by eight, plus a refinement from 0 through 4. No assumption is made about the intervening bytes.",
+      "refs": [
+        "04D38F"
+      ]
+    },
+    {
+      "base": "Data bank $06",
+      "offset": "$B545",
+      "size": 2,
+      "meaning": "Two weapon IDs, Hawk $23 and Frog $24. The launcher subtracts two from the model ID to select the byte.",
+      "refs": [
+        "03A309",
+        "03A30C"
+      ]
+    },
+    {
+      "base": "Ride Armor direct page",
+      "offset": "+$3B",
+      "size": 1,
+      "meaning": "Bit 6 requests a volley in the reviewed swimming branch.",
+      "refs": [
+        "03986D",
+        "03986F"
+      ]
+    },
+    {
+      "base": "Current object direct page",
+      "offset": "+$00",
+      "size": 1,
+      "meaning": "Activation byte. Allocated by incrementing zero after testing the initial word.",
+      "refs": [
+        "03A31D",
+        "80DBA7",
+        "02D935"
+      ]
+    },
+    {
+      "base": "Current object direct page",
+      "offset": "+$01",
+      "size": 1,
+      "meaning": "Even offset into the five-word primary table, initialized to zero by slot availability and changed to 2 on launch.",
+      "refs": [
+        "01C97A",
+        "01C98B",
+        "02D935"
+      ]
+    },
+    {
+      "base": "Current object direct page",
+      "offset": "+$04",
+      "size": 3,
+      "meaning": "Fraction followed by integer X. Initialization writes the integer word only. Motion adds signed horizontal velocity.",
+      "refs": [
+        "01C9D2",
+        "02D791",
+        "02D795",
+        "02D7A2"
+      ]
+    },
+    {
+      "base": "Current object direct page",
+      "offset": "+$07",
+      "size": 3,
+      "meaning": "Fraction followed by integer Y. The initial Y is launcher Y minus 2. Motion subtracts the stored upward speed.",
+      "refs": [
+        "01C9BE",
+        "01CA07",
+        "02D7A7",
+        "02D7AB",
+        "02D7BE"
+      ]
+    },
+    {
+      "base": "Current object direct page",
+      "offset": "+$0A",
+      "size": 1,
+      "meaning": "Local weapon ID $24 also serves as the damage column for target eligibility.",
+      "refs": [
+        "03A323",
+        "80DBFF",
+        "01CAE8",
+        "01CAEA"
+      ]
+    },
+    {
+      "base": "Current object direct page",
+      "offset": "+$0B",
+      "size": 1,
+      "meaning": "Volley subtype, 1 for the first shot and 0 for the second. Doubled for a word lookup.",
+      "refs": [
+        "03A327",
+        "01C9C0",
+        "01C9C5"
+      ]
+    },
+    {
+      "base": "Current object direct page",
+      "offset": "+$0C",
+      "size": 2,
+      "meaning": "Chosen enemy slot address. Set on successful acquisition and immediately consumed for direction quantization.",
+      "refs": [
+        "01CBA4",
+        "01CABB"
+      ]
+    },
+    {
+      "base": "Current object direct page",
+      "offset": "+$0E",
+      "size": 1,
+      "meaning": "Previous visibility byte. A zero at the start of motion causes a silent retirement.",
+      "refs": [
+        "80DBFD",
+        "01C9F4",
+        "02D658",
+        "02D65F"
+      ]
+    },
+    {
+      "base": "Current object direct page",
+      "offset": "+$11",
+      "size": 1,
+      "meaning": "Bit 6 selects the initial heading and mirrors both launch words. Word BIT at +$10 sees this as bit 14. The shot then clears the facing bit.",
+      "refs": [
+        "03A32E",
+        "01C9A0",
+        "018CA7",
+        "01C9EC"
+      ]
+    },
+    {
+      "base": "Current object direct page",
+      "offset": "+$17",
+      "size": 1,
+      "meaning": "Encoded direction. Subtract $1E from the low six bits to recover sector 0 through 15.",
+      "refs": [
+        "01C9A7",
+        "01CA43",
+        "01CA48",
+        "01CA5C",
+        "01CA84"
+      ]
+    },
+    {
+      "base": "Current object direct page",
+      "offset": "+$1A",
+      "size": 2,
+      "meaning": "Signed horizontal speed in 1/256 pixel per update. The dry path tests the high sign bit.",
+      "refs": [
+        "01C9DB",
+        "01CA6B",
+        "01CA92",
+        "02D793"
+      ]
+    },
+    {
+      "base": "Current object direct page",
+      "offset": "+$1C",
+      "size": 2,
+      "meaning": "Signed upward velocity in 1/256 pixel per update. Subtract from Y when comparing with a positive-down host.",
+      "refs": [
+        "01C9DD",
+        "01CA71",
+        "02D7A9"
+      ]
+    },
+    {
+      "base": "Current object direct page",
+      "offset": "+$37",
+      "size": 1,
+      "meaning": "Motion clock, incremented modulo 256. Bits 0..3 gate lock requests, bits 0..1 gate wet turns and bits 0..2 gate dry turns.",
+      "refs": [
+        "01C9A9",
+        "01C9F2",
+        "01CA2F",
+        "01CA3D",
+        "01CA7E"
+      ]
+    },
+    {
+      "base": "Current object direct page",
+      "offset": "+$38",
+      "size": 2,
+      "meaning": "Launch stores $012C. Only the low byte is tested and decremented. The high byte cannot extend the acquisition window.",
+      "refs": [
+        "01C9B0",
+        "01C9FF",
+        "01CA03",
+        "01CA23"
+      ]
+    },
+    {
+      "base": "Current object direct page",
+      "offset": "+$3A",
+      "size": 1,
+      "meaning": "Target sector. Successful acquisition writes 0 through 15. The old byte may be any value after reuse. The compare uses byte subtraction and its sign bit.",
+      "refs": [
+        "01CA4A",
+        "01CADC"
+      ]
+    },
+    {
+      "base": "Current object direct page",
+      "offset": "+$3B",
+      "size": 2,
+      "meaning": "Candidate list length in bytes. Two per accepted enemy, at most 30.",
+      "refs": [
+        "01CAE6",
+        "01CB23",
+        "01CB29",
+        "01CB2B",
+        "01CB9B"
+      ]
+    },
+    {
+      "base": "Current object direct page",
+      "offset": "+$3D",
+      "size": 1,
+      "meaning": "Shared delay of 16 motion dispatches. Both water paths decrement it and return, even when it reaches zero.",
+      "refs": [
+        "01C99C",
+        "01CA27",
+        "01CA2B",
+        "01CA76",
+        "01CA7A"
+      ]
+    },
+    {
+      "base": "Ride Armor direct page",
+      "offset": "+$4B",
+      "size": 1,
+      "meaning": "Model byte. Subtract two to index the $23 and $24 launcher choices.",
+      "refs": [
+        "03A306",
+        "03A309",
+        "03A30C"
+      ]
+    },
+    {
+      "base": "Ride Armor direct page",
+      "offset": "+$4D",
+      "size": 1,
+      "meaning": "Live projectile count, tested before the volley and incremented per successful allocation. With launcher D equal to $0CC8 it aliases $0D15.",
+      "refs": [
+        "03A2F7",
+        "03A31B"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$0D15",
+      "size": 1,
+      "meaning": "Launcher count decremented for visibility retirement and both impact paths.",
+      "refs": [
+        "01C9F8",
+        "01CAB1"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$0CCD",
+      "size": 2,
+      "meaning": "Launcher integer X used for the mirrored muzzle offset.",
+      "refs": [
+        "01C9CF"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$0CD0",
+      "size": 2,
+      "meaning": "Launcher integer Y before subtracting two pixels.",
+      "refs": [
+        "01C9B7"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$1FAE",
+      "size": 1,
+      "meaning": "Stage byte used by the water predicate, masked from a word.",
+      "refs": [
+        "02DF1C",
+        "02DF1F"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$1F53",
+      "size": 2,
+      "meaning": "Bit 0 enables the stage-specific comparison of shot Y to the selected surface.",
+      "refs": [
+        "02DF4E",
+        "02DF51"
+      ]
+    },
+    {
+      "base": "Enemy slot at Y",
+      "offset": "+$28",
+      "size": 1,
+      "meaning": "Damage row, used only after checking activation, submission and primary mode 2.",
+      "refs": [
+        "01CB08",
+        "01CB0B",
+        "01CB0E"
+      ]
+    },
+    {
+      "base": "WRAM bank $7F",
+      "offset": "$B808",
+      "size": 30,
+      "meaning": "Up to fifteen 16-bit enemy slot addresses in ascending scan order. Only the prefix specified by +$3B is valid.",
+      "refs": [
+        "01CB25",
+        "01CB55",
+        "01CBA0"
+      ]
+    },
+    {
+      "base": "Data bank $06",
+      "offset": "$E4A5",
+      "size": 2,
+      "meaning": "Base of relative damage-row words. The code adds weapon column $24 to the chosen word and reads the low byte at that relative offset from the same base. Row zero offset $0092 gives $06:E55B, value 7. Row one offset $019C gives zero damage at $06:E665.",
+      "refs": [
+        "01CB10",
+        "01CB15",
+        "01CB19",
+        "01CB20"
+      ]
+    },
+    {
+      "base": "Data bank $06",
+      "offset": "$E18E",
+      "size": 4,
+      "meaning": "Per-heading X and upward velocity word pair, repeated every eight bytes. The four-bit masked selector reaches sixteen pairs.",
+      "refs": [
+        "01CA63",
+        "01CA67",
+        "01CA6D"
+      ]
+    },
+    {
+      "base": "Data bank $06",
+      "offset": "$BBF6",
+      "size": 4,
+      "meaning": "Two signed word offsets in subtype order, -28 then -2. The volley requests index 1 before index 0.",
+      "refs": [
+        "01C9C5",
+        "01C9C7"
+      ]
+    }
+  ],
+  "pointers": [
+    {
+      "at": "02D66C",
+      "width": 2,
+      "bank": "02",
+      "target": "02D68F",
+      "use": "02D669",
+      "meaning": "Presentation table offset zero, the value established during projectile initialization."
+    },
+    {
+      "at": "80F7F0",
+      "width": 2,
+      "bank": "80",
+      "target": "80F89E",
+      "use": "80DC03",
+      "meaning": "Word at $80:F7A8 plus twice $24. Program bank $80 supplies the bank byte."
+    },
+    {
+      "at": "01C97F",
+      "width": 2,
+      "bank": "01",
+      "target": "01C989",
+      "use": "01C97C",
+      "meaning": "Launch, byte offset 0 in the five-word program-bank table."
+    },
+    {
+      "at": "01C981",
+      "width": 2,
+      "bank": "01",
+      "target": "01C9F2",
+      "use": "01C97C",
+      "meaning": "Flight, byte offset 2 in the five-word program-bank table."
+    },
+    {
+      "at": "01C983",
+      "width": 2,
+      "bank": "01",
+      "target": "01CAA7",
+      "use": "01C97C",
+      "meaning": "Blocked shot, byte offset 4 in the five-word program-bank table."
+    },
+    {
+      "at": "01C985",
+      "width": 2,
+      "bank": "01",
+      "target": "01CAAD",
+      "use": "01C97C",
+      "meaning": "Contact mode 6, byte offset 6 in the five-word program-bank table."
+    },
+    {
+      "at": "01C987",
+      "width": 2,
+      "bank": "01",
+      "target": "01CAAD",
+      "use": "01C97C",
+      "meaning": "Contact mode 8, byte offset 8 in the five-word program-bank table."
+    },
+    {
+      "at": "80F89F",
+      "width": 3,
+      "bank": "01",
+      "target": "01C97A",
+      "use": "80F89E",
+      "meaning": "The three-byte operand selects bank $01 at $C97A."
+    },
+    {
+      "at": "01C9CB",
+      "width": 3,
+      "bank": "01",
+      "target": "018CA4",
+      "use": "01C9CA",
+      "meaning": "Negate the offset when the launcher facing bit is set."
+    },
+    {
+      "at": "01C9D8",
+      "width": 3,
+      "bank": "01",
+      "target": "018CA4",
+      "use": "01C9D7",
+      "meaning": "Mirror the initial -4 pixel horizontal speed through the same helper."
+    },
+    {
+      "at": "01C9E5",
+      "width": 3,
+      "bank": "01",
+      "target": "01802B",
+      "use": "01C9E4",
+      "meaning": "Call the shared command queue. It preserves caller widths."
+    },
+    {
+      "at": "01C9EF",
+      "width": 3,
+      "bank": "02",
+      "target": "02D636",
+      "use": "01C9EE",
+      "meaning": "Check initial visibility without integrating motion."
+    },
+    {
+      "at": "01C9FC",
+      "width": 3,
+      "bank": "02",
+      "target": "02D933",
+      "use": "01C9FB",
+      "meaning": "Retire directly without either impact routine."
+    },
+    {
+      "at": "01CA0A",
+      "width": 3,
+      "bank": "02",
+      "target": "02DF16",
+      "use": "01CA09",
+      "meaning": "Pass current integer Y to the water helper in M16."
+    },
+    {
+      "at": "01CA12",
+      "width": 2,
+      "bank": "01",
+      "target": "01CA23",
+      "use": "01CA11",
+      "meaning": "Carry set selects wet steering."
+    },
+    {
+      "at": "01CA17",
+      "width": 2,
+      "bank": "01",
+      "target": "01CA76",
+      "use": "01CA16",
+      "meaning": "Run the dry handler."
+    },
+    {
+      "at": "01CA1C",
+      "width": 3,
+      "bank": "02",
+      "target": "02D78E",
+      "use": "01CA1B",
+      "meaning": "Apply both signed velocity words to the 24-bit coordinates."
+    },
+    {
+      "at": "01CA20",
+      "width": 3,
+      "bank": "02",
+      "target": "02D636",
+      "use": "01CA1F",
+      "meaning": "Update visibility for the next dispatch."
+    },
+    {
+      "at": "01CA36",
+      "width": 2,
+      "bank": "01",
+      "target": "01CAE0",
+      "use": "01CA35",
+      "meaning": "Gather eligible enemy records and choose one."
+    },
+    {
+      "at": "01CA3B",
+      "width": 2,
+      "bank": "01",
+      "target": "01CAB8",
+      "use": "01CA3A",
+      "meaning": "Quantize the selected target direction into +$3A."
+    },
+    {
+      "at": "01CAA8",
+      "width": 3,
+      "bank": "04",
+      "target": "04D6E0",
+      "use": "01CAA7",
+      "meaning": "Invoke the shared service at the current shot position."
+    },
+    {
+      "at": "01CAAE",
+      "width": 3,
+      "bank": "04",
+      "target": "04D757",
+      "use": "01CAAD",
+      "meaning": "Both damage outcomes invoke the saved-contact effect service."
+    },
+    {
+      "at": "01CAB5",
+      "width": 3,
+      "bank": "02",
+      "target": "02D933",
+      "use": "01CAB4",
+      "meaning": "Clear the slot through the common weapon reset."
+    },
+    {
+      "at": "01CAD4",
+      "width": 3,
+      "bank": "04",
+      "target": "04D323",
+      "use": "01CAD3",
+      "meaning": "Call the shared direction routine with both coordinate pairs."
+    },
+    {
+      "at": "03A316",
+      "width": 3,
+      "bank": "02",
+      "target": "02D8C4",
+      "use": "03A315",
+      "meaning": "Request one slot at a time. The search preserves Y and returns M8/X16."
+    },
+    {
+      "at": "80DBAC",
+      "width": 2,
+      "bank": "80",
+      "target": "80DBEF",
+      "use": "80DBAB",
+      "meaning": "Enter the dispatch including the position snapshot."
+    },
+    {
+      "at": "80DBD0",
+      "width": 2,
+      "bank": "80",
+      "target": "80DBF9",
+      "use": "80DBCF",
+      "meaning": "Enter the same dispatch after the coordinate snapshot on a negative activation byte."
+    },
+    {
+      "at": "80DBD9",
+      "width": 3,
+      "bank": "02",
+      "target": "02D636",
+      "use": "80DBD8",
+      "meaning": "Invoke the presentation service without advancing the weapon."
+    },
+    {
+      "at": "039874",
+      "width": 2,
+      "bank": "03",
+      "target": "03A2F7",
+      "use": "039873",
+      "meaning": "Check the live count once for the entire volley."
+    },
+    {
+      "at": "039879",
+      "width": 2,
+      "bank": "03",
+      "target": "03A301",
+      "use": "039878",
+      "meaning": "Enter the model-dependent pair launcher directly."
+    },
+    {
+      "at": "03987C",
+      "width": 2,
+      "bank": "03",
+      "target": "03A25C",
+      "use": "03987B",
+      "meaning": "Continue the swimming state."
+    }
+  ],
+  "gaps": [
+    "The managed target finder uses native targeting state where available and additional entity filters and ordering fallbacks otherwise. The ROM enumerates fifteen fixed enemy slots, using activation, submission, mode and damage-row bytes. Equivalence under different scheduling or unbound slots needs runtime evidence.",
+    "The managed path also tests dynamic water. This specific native call tests stage, camera, bit 0 of $1F53 and integer Y. Whether the host supplies equivalent water state in all scenes remains unverified.",
+    "Slot cleanup and launch both leave +$3A untouched. Without the original pool the managed launcher begins at zero. The unusual replacement branch at $01:CB91 copies a slot base into Y but ordinary map distances skip it. No claim is made about extreme coordinate differences.",
+    "The absolute launch and direction tables use DBR $06 as supported by the local X3 documentation and sampled values. The impact services and external receiver transitions are only identified here. Arithmetic comparisons used 16 velocity pairs, all 4096 current-sector and retained-byte combinations and 512 clock steps. No build, emulator or project tests were run."
+  ]
+}

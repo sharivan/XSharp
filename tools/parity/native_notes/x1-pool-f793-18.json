@@ -1,0 +1,1353 @@
+{
+  "id": "x1-pool-f793-18",
+  "game": "X1",
+  "title": "Thunder Slimer bolt, hostile projectile $18",
+  "summary": "USA X1 revision 1.0, SHA-1 449A00631208FBCC8D58209E66D0D488674B7FB1. The $F793 pool has no direct placement family. The single stage 06 type 3 ID 3 parent is native index 41, subtype 0 at (3126,929), also found at $85:9613. The actor dispatch, two timed calls and slot allocator connect Thunder Slimer to hostile projectile $18. During pursuit a grid match can overwrite the proximity state on the same visit. Both resulting windows last 30 parent visits and try one bolt at count 15 after decrement. Only the proximity window consumes a repeat. A full pool loses that opportunity. The bolt copies integer X and Y + 35, with no owner link. The ordinary projectile sweep precedes the parent sweep. Counts below start at bolt dispatch 1, including setup. I followed the duration byte and flags at three-byte intervals in bank $AF, stopping at the first negative flags. With the Storm Tornado bit clear throughout, selector 2 uses descriptor offsets 0, 4, ... , $20 on visits 1 through 9. Visits 10 through 33 latch $40 and return to offset zero. Visit 34 retires on $C0. With that bit set throughout, selector 5 uses offset zero throughout. Visit 2 alone latches $40 and moves the origin up 68 pixels, leaving it 33 pixels above the original parent Y. Visit 25 retires on $80. No terminal visit performs contact. The restricted positive-slot path pauses these counts.",
+  "sources": [
+    "docs/bosses/encounters/X1-ThunderSlimer.md",
+    "docs/parity/native-code/x1/x1-service-80d2c1.md",
+    "docs/parity/native-code/x1/x1-service-8280b4.md",
+    "docs/parity/native-code/x1/x1-service-849b03.md",
+    "docs/parity/native-code/x1/x1-service-80b4f3.md",
+    "docs/parity/native-code/x1/x1-actor-crag-man.md",
+    "XSharp.Tests/ThunderSlimerTests.cs",
+    "docs/parity/native-code/x1/x1-stage-variant.md",
+    "docs/parity/native-code/x1/x1-boot-scheduler.md",
+    "XSharp.LevelSandbox/Assets/Levels/X1/06.xlevel",
+    "docs/parity/native-code/x1/x1-event-13.md"
+  ],
+  "blocks": [
+    {
+      "at": "80DB90",
+      "count": 10,
+      "role": "Locate the single placed Thunder Slimer parent.",
+      "m": 16,
+      "x": 8,
+      "notes": {
+        "80DB95": "Use data bank $85 for the stage table.",
+        "80DB99": "Stage 06 doubles to $0C.",
+        "80DB9D": "Word $94D4 at $85:82CE starts the stage stream. Group $61 contains native event 41 at $85:9613."
+      }
+    },
+    {
+      "at": "80D24D",
+      "count": 4,
+      "role": "Select the projectile traversal.",
+      "m": 8,
+      "x": 8,
+      "notes": {
+        "80D24D": "Read the live $1F14 selector.",
+        "80D250": "Zero takes the ordinary scan. Otherwise use the combined restricted scan."
+      }
+    },
+    {
+      "at": "80D257",
+      "count": 1,
+      "role": "Ordinary projectile call.",
+      "m": 8,
+      "x": 8,
+      "notes": {
+        "80D257": "Visit the $1428 pool before the later enemy sweep."
+      }
+    },
+    {
+      "at": "80D25A",
+      "count": 4,
+      "role": "Continue after the projectile pass.",
+      "m": 8,
+      "x": 8,
+      "notes": {
+        "80D25A": "Both paths rejoin before checking the actor mode."
+      }
+    },
+    {
+      "at": "80D264",
+      "count": 5,
+      "role": "Choose the actor pass after the bolt pass.",
+      "m": 8,
+      "x": 8,
+      "notes": {
+        "80D267": "A new mode byte controls the actor pass.",
+        "80D26A": "Zero runs the ordinary enemies."
+      }
+    },
+    {
+      "at": "80D271",
+      "count": 1,
+      "role": "Dispatch the parent pool.",
+      "m": 8,
+      "x": 8,
+      "notes": {
+        "80D271": "A bolt allocated here has missed this sweep's ordinary projectile pass."
+      }
+    },
+    {
+      "at": "80D500",
+      "count": 7,
+      "role": "Start the ordinary parent traversal.",
+      "m": 8,
+      "x": 8,
+      "notes": {
+        "80D502": "Actor slots begin at $0E68.",
+        "80D50C": "Invoke the enemy slot dispatcher."
+      }
+    },
+    {
+      "at": "80D546",
+      "count": 12,
+      "role": "Dispatch the actor separately from its projectile.",
+      "m": 8,
+      "x": 8,
+      "notes": {
+        "80D556": "The stage 06 parent uses type 3 ID 3.",
+        "80D55A": "Use $80:F8F9 for this actor."
+      }
+    },
+    {
+      "at": "80F9D6",
+      "count": 2,
+      "role": "Enter the Thunder Slimer controller.",
+      "m": 8,
+      "x": 8,
+      "notes": {
+        "80F9D6": "Call the actor in bank $84."
+      }
+    },
+    {
+      "at": "84AE3D",
+      "count": 2,
+      "role": "Select the active parent.",
+      "m": 8,
+      "x": 8,
+      "notes": {
+        "84AE3F": "Primary offset 2 selects $AF12."
+      }
+    },
+    {
+      "at": "84AF12",
+      "count": 2,
+      "role": "Identify the bolt-producing action.",
+      "m": 8,
+      "x": 8,
+      "notes": {
+        "84AF14": "Action offset 6 selects the centered attack and pursuit."
+      }
+    },
+    {
+      "at": "84B07F",
+      "count": 2,
+      "role": "Index the nested attack by even byte offset.",
+      "m": 8,
+      "x": 8,
+      "notes": {
+        "84B081": "Eight program-bank words. Offsets $0C and $0E each contain a spawn call."
+      }
+    },
+    {
+      "at": "84B094",
+      "count": 19,
+      "role": "Center the parent and start charging.",
+      "m": 8,
+      "x": 8,
+      "notes": {
+        "84B096": "State zero falls through to the centering test.",
+        "84B0A0": "Compare the full X against $0C80 to set a horizontal speed of plus or minus one pixel.",
+        "84B0AD": "The stopping test uses only the low X byte.",
+        "84B0B7": "Seed the 32-visit timer.",
+        "84B0BB": "Write command 1 through the parent's existing support link."
+      }
+    },
+    {
+      "at": "84B0BE",
+      "count": 2,
+      "role": "Move toward the center.",
+      "m": 8,
+      "x": 8,
+      "notes": {
+        "84B0BE": "Apply horizontal velocity until the low byte test passes."
+      }
+    },
+    {
+      "at": "84B0C3",
+      "count": 11,
+      "role": "Count down charge and seed recovery.",
+      "m": 8,
+      "x": 8,
+      "notes": {
+        "84B0C5": "On expiry make the shared request before advancing to offset 6.",
+        "84B0D7": "Start a 60-visit recovery."
+      }
+    },
+    {
+      "at": "84B0DA",
+      "count": 25,
+      "role": "Choose heading and a repeat budget after recovery.",
+      "m": 8,
+      "x": 8,
+      "notes": {
+        "84B0DC": "Nonzero remaining count runs the outage and spark gate.",
+        "84B0E4": "Seed a further 30 visits at offset 8.",
+        "84B0F8": "Select +1 if player X is at or to the right, otherwise -1.",
+        "84B105": "The helper masks a generator result to four bits.",
+        "84B10A": "Samples 0 through 8 keep 3. Samples 9 through 15 reduce it to 2.",
+        "84B10D": "Only the proximity branch decrements this budget."
+      }
+    },
+    {
+      "at": "84B110",
+      "count": 9,
+      "role": "Handle the nonterminal recovery visits.",
+      "m": 8,
+      "x": 8,
+      "notes": {
+        "84B113": "Storm Tornado ownership skips the flash toggle and recovery effect.",
+        "84B120": "Otherwise request the separate effect on clock values divisible by eight.",
+        "84B124": "This is a separate pool request from the bolt."
+      }
+    },
+    {
+      "at": "84B127",
+      "count": 1,
+      "role": "Recovery return.",
+      "m": 8,
+      "x": 8,
+      "notes": {
+        "84B127": "Leave the state unchanged."
+      }
+    },
+    {
+      "at": "84B128",
+      "count": 6,
+      "role": "Enter pursuit when the additional delay expires.",
+      "m": 8,
+      "x": 8,
+      "notes": {
+        "84B12E": "Next step is $0A.",
+        "84B132": "Send command zero through the support link."
+      }
+    },
+    {
+      "at": "84B135",
+      "count": 1,
+      "role": "Wait for pursuit.",
+      "m": 8,
+      "x": 8,
+      "notes": {
+        "84B135": "Do not move during the delay."
+      }
+    },
+    {
+      "at": "84B136",
+      "count": 11,
+      "role": "Move one step and test heading.",
+      "m": 8,
+      "x": 8,
+      "notes": {
+        "84B136": "Position advances before the player-relative comparison.",
+        "84B149": "Compare required heading against stored velocity.",
+        "84B14F": "On a mismatch leave pursuit without testing the bolt windows."
+      }
+    },
+    {
+      "at": "84B152",
+      "count": 30,
+      "role": "Check player proximity before checking grid alignment.",
+      "m": 8,
+      "x": 8,
+      "notes": {
+        "84B15E": "Unsigned (parent X - player X + 12) below 24 selects differences -12 through +11.",
+        "84B167": "Tentatively choose step $0C and seed 30.",
+        "84B172": "Masked HP at least 24 uses mask $1F. Smaller values use 7.",
+        "84B17C": "Negative $0C2B forces mask 3.",
+        "84B188": "Keep the previous decision on a nonzero masked X.",
+        "84B18C": "Alignment overwrites even a proximity match with step $0E and count 30."
+      }
+    },
+    {
+      "at": "84B193",
+      "count": 7,
+      "role": "Step $0C expires against the repeat budget.",
+      "m": 8,
+      "x": 8,
+      "notes": {
+        "84B195": "Only nonzero timer values reach the spawn comparison.",
+        "84B197": "On visit 30 consume one repeat.",
+        "84B199": "Remaining repeats go back to pursuit. Zero ends the attack."
+      }
+    },
+    {
+      "at": "84B1A2",
+      "count": 8,
+      "role": "Request the proximity bolt once.",
+      "m": 8,
+      "x": 8,
+      "notes": {
+        "84B1A4": "Match count 15 after decrement, on visit 15 from seed 30.",
+        "84B1A8": "Allocation failure still falls through to the toggle.",
+        "84B1B0": "Toggle $00CA bit 6 on every nonterminal visit."
+      }
+    },
+    {
+      "at": "84B1B4",
+      "count": 10,
+      "role": "Step $0E requests the aligned bolt.",
+      "m": 8,
+      "x": 8,
+      "notes": {
+        "84B1B6": "At zero return to pursuit without spending a repeat.",
+        "84B1BA": "Same post-decrement threshold as the proximity path.",
+        "84B1BE": "A full pool consumes this opportunity. No timer reload or retry occurs.",
+        "84B1C6": "Toggle on all 29 nonterminal visits."
+      }
+    },
+    {
+      "at": "84B1CA",
+      "count": 7,
+      "role": "Resume pursuit.",
+      "m": 8,
+      "x": 8,
+      "notes": {
+        "84B1CC": "Select step $0A.",
+        "84B1D0": "Store 8 in parent +$17. This handler does not test it as a further delay.",
+        "84B1D4": "Restore $00CA to $42."
+      }
+    },
+    {
+      "at": "84B1D8",
+      "count": 8,
+      "role": "Leave the bolt action.",
+      "m": 8,
+      "x": 8,
+      "notes": {
+        "84B1DF": "Nibble 10 through 15 keeps action 8. Other values call $B59F then select action 2.",
+        "84B1E7": "Write the next action and clear the step."
+      }
+    },
+    {
+      "at": "84B5D0",
+      "count": 3,
+      "role": "Limit a random sample to a nibble.",
+      "m": 8,
+      "x": 8,
+      "notes": {
+        "84B5D4": "Reduce A to 0 through 15. X still holds the candidate count."
+      }
+    },
+    {
+      "at": "84B5D7",
+      "count": 6,
+      "role": "Send a command through the separate support link.",
+      "m": 8,
+      "x": 8,
+      "notes": {
+        "84B5D9": "Load the linked WRAM address.",
+        "84B5DB": "Write the command at linked +$10 and reset linked +$02."
+      }
+    },
+    {
+      "at": "84B5E4",
+      "count": 13,
+      "role": "Allocate one independent projectile.",
+      "m": 8,
+      "x": 8,
+      "notes": {
+        "84B5E4": "The allocator returns A8, X16 and Z set on success.",
+        "84B5E8": "On failure skip all slot writes and narrow both registers.",
+        "84B5EA": "Publish status 1 in the clear header.",
+        "84B5EF": "Install hostile ID $18.",
+        "84B5F9": "Copy parent integer Y plus 35.",
+        "84B5FE": "Copy integer X. No parent address or position fractions are written."
+      }
+    },
+    {
+      "at": "84B604",
+      "count": 15,
+      "role": "Distinguish the recovery effect from the bolt.",
+      "m": 8,
+      "x": 8,
+      "notes": {
+        "84B604": "Use the separate short-slot allocator.",
+        "84B608": "A full pool aborts this request.",
+        "84B60F": "Its ID is $10. This branch does not allocate projectile $18."
+      }
+    },
+    {
+      "at": "84B772",
+      "count": 3,
+      "role": "Reset the nested selector.",
+      "m": 8,
+      "x": 8,
+      "notes": {
+        "84B772": "Commit action A, then clear +$03."
+      }
+    },
+    {
+      "at": "84B89B",
+      "count": 4,
+      "role": "Compare the parent's seven-bit HP.",
+      "m": 8,
+      "x": 8,
+      "notes": {
+        "84B89F": "Return carry set at 24 HP or more."
+      }
+    },
+    {
+      "at": "828358",
+      "count": 13,
+      "role": "Find a free projectile header.",
+      "m": 8,
+      "x": 8,
+      "notes": {
+        "828368": "Eight candidate headers, $1428 to $15E8.",
+        "82835D": "Require both status and initialization marker to be zero.",
+        "82836F": "Return one with Z clear when the pool is full."
+      }
+    },
+    {
+      "at": "82833B",
+      "count": 2,
+      "role": "Signal a free slot.",
+      "m": 16,
+      "x": 16,
+      "notes": {
+        "82833B": "Set Z and narrow A, leaving X as the selected 16-bit address."
+      }
+    },
+    {
+      "at": "80D4A3",
+      "count": 14,
+      "role": "Scan eight ordinary projectile slots.",
+      "m": 8,
+      "x": 8,
+      "notes": {
+        "80D4A8": "Set D to the current slot.",
+        "80D4A9": "Force byte widths before reading status.",
+        "80D4AD": "Any nonzero status is eligible.",
+        "80D4AF": "Save integer coordinates before jumping through the directory.",
+        "80D4B8": "Stride $40 up to the exclusive limit $1628."
+      }
+    },
+    {
+      "at": "80D4C0",
+      "count": 9,
+      "role": "Restricted sweep over the combined slot range.",
+      "m": 8,
+      "x": 8,
+      "notes": {
+        "80D4C2": "Start lower, at $1228, with the same $40 stride.",
+        "80D4CC": "Positive status 1 from the bolt constructor skips logic.",
+        "80D4CE": "Negative records enter after the position snapshot."
+      }
+    },
+    {
+      "at": "80D4D3",
+      "count": 10,
+      "role": "Restricted positive-status path.",
+      "m": 8,
+      "x": 8,
+      "notes": {
+        "80D4D5": "Only records with the admission bit set get a presentation attempt.",
+        "80D4D7": "No bolt timer or contact call on this path."
+      }
+    },
+    {
+      "at": "80D4E9",
+      "count": 5,
+      "role": "Capture the normal previous position.",
+      "m": 8,
+      "x": 8,
+      "notes": {
+        "80D4ED": "Save X then Y as words at +$22 and +$24."
+      }
+    },
+    {
+      "at": "80D4F3",
+      "count": 7,
+      "role": "Index the hostile projectile table.",
+      "m": 16,
+      "x": 8,
+      "notes": {
+        "80D4F3": "Normalize A after the normal word loads. The restricted entry can arrive with A8.",
+        "80D4F7": "Clear bit 7 of +$0E before processing.",
+        "80D4FB": "ID $18 becomes byte offset $30.",
+        "80D4FD": "Read a word from $80:F7C3 in the current program bank."
+      }
+    },
+    {
+      "at": "80F86C",
+      "count": 2,
+      "role": "Bridge from the near dispatch to the bolt.",
+      "m": 8,
+      "x": 8,
+      "notes": {
+        "80F86C": "JSL uses all three operand bytes including bank $81.",
+        "80F870": "RTL from the controller or a tail service returns here."
+      }
+    },
+    {
+      "at": "81B49C",
+      "count": 23,
+      "role": "Initialize a new bolt and fall through to its first tick.",
+      "m": 8,
+      "x": 8,
+      "notes": {
+        "81B49E": "Every nonzero phase goes directly to the tick at $B4D3.",
+        "81B4A0": "Zero becomes 1. There is no doubled phase table here.",
+        "81B4A4": "Copy both resource bytes for key $5C.",
+        "81B4B4": "Initialize contact and HP bytes to 4.",
+        "81B4BA": "Set just the descriptor low byte. The live path builds a full word before collision.",
+        "81B4BE": "Sheet selector $61.",
+        "81B4C2": "Memory BIT copies $1F90 bit 6 to V, even though A contains 2.",
+        "81B4C7": "Set bit 6 chooses selector 5 instead of 2.",
+        "81B4C9": "Load the initial script record.",
+        "81B4CF": "Issue one command with argument $44 and continue immediately."
+      }
+    },
+    {
+      "at": "81B4D3",
+      "count": 4,
+      "role": "Tick before examining flags, including on the setup visit.",
+      "m": 8,
+      "x": 8,
+      "notes": {
+        "81B4D3": "Advance the current countdown and load the next record if due.",
+        "81B4D9": "A negative flag byte takes priority over bit 6 and the descriptor index.",
+        "81B4DB": "Release immediately. The retirement path bypasses both presentation and contact."
+      }
+    },
+    {
+      "at": "81B4DF",
+      "count": 19,
+      "role": "Apply flagged displacement, resolve the descriptor and test contact.",
+      "m": 8,
+      "x": 8,
+      "notes": {
+        "81B4DF": "Immediate BIT tests bit 6 of the current flag byte.",
+        "81B4E3": "Latch the entire flag byte.",
+        "81B4E5": "Read the live global bit again independently of the initial selector.",
+        "81B4EE": "Adding $FFBC subtracts 68 integer pixels from Y.",
+        "81B4F9": "A word read also fetched +$10. Keep only bits 0 through 5 of +$0F. The actual offsets step by four, matching the contact-record stride.",
+        "81B4FD": "Add a byte displacement to $C2D9 with no further multiplication.",
+        "81B500": "Set the full descriptor pointer before either service.",
+        "81B504": "Update admission for the new Y.",
+        "81B508": "Tail-call body contact using this visit's admission byte."
+      }
+    },
+    {
+      "at": "848F07",
+      "count": 24,
+      "role": "Resolve the script without guessing a bank for the selector.",
+      "m": 8,
+      "x": 8,
+      "notes": {
+        "848F0B": "Preserve selector A. The later mask keeps its low byte.",
+        "848F18": "Multiply the sheet byte by three.",
+        "848F1C": "For $61 read the low word at $AF:A123.",
+        "848F24": "The corresponding third byte is $AF. Install it as DBR.",
+        "848F32": "Double the selector for the relative word table. The masked byte leaves carry clear.",
+        "848F34": "Offsets at $AF:CB90 and $AF:CB96 are $0079 and $0112.",
+        "848F36": "Add the offset to $CB8C to reach $CC05 or $CC9E."
+      }
+    },
+    {
+      "at": "848EEA",
+      "count": 16,
+      "role": "Advance the live record on each eligible visit.",
+      "m": 8,
+      "x": 8,
+      "notes": {
+        "848EEE": "Decrement the byte first. The initial duration 2 reaches 1 on setup.",
+        "848EF0": "A nonzero count leaves the current record and flags in place.",
+        "848EF5": "Use bank $AF for expiry reads.",
+        "848EFA": "A normal step adds three to the pointer.",
+        "848EFF": "The bolt exits on its first negative flag, so a later negative-flag continuation is unnecessary."
+      }
+    },
+    {
+      "at": "848F38",
+      "count": 14,
+      "role": "Publish a selected or advanced record.",
+      "m": 16,
+      "x": 8,
+      "notes": {
+        "848F38": "Store the current record address. The tick path has X8. Selection can arrive with X16, then SEP forces byte widths.",
+        "848F3E": "Byte zero is the duration.",
+        "848F44": "Byte one supplies the controller flags tested at $81:B4D7.",
+        "848F4F": "Restore DBR and the saved status."
+      }
+    },
+    {
+      "at": "848F51",
+      "count": 1,
+      "role": "Return to the bolt after selection or ticking.",
+      "m": 8,
+      "x": 8,
+      "notes": {
+        "848F51": "Both bolt call sites resume with byte A and indices."
+      }
+    },
+    {
+      "at": "8280B4",
+      "count": 18,
+      "role": "Gate the updated origin against the camera.",
+      "m": 8,
+      "x": 8,
+      "notes": {
+        "8280C3": "Biased X comparison accepts relative X from -32 through 287.",
+        "8280D2": "Relative Y must be from -16 through 239.",
+        "8280D6": "A failed gate clears admission. The local controller still invokes contact."
+      }
+    },
+    {
+      "at": "8280D9",
+      "count": 8,
+      "role": "Mark an origin admitted before queue selection.",
+      "m": 16,
+      "x": 8,
+      "notes": {
+        "8280DD": "Write $81 before the queue operation.",
+        "8280E7": "The bolt set +$12 to zero. Admission is independent of queue capacity."
+      }
+    },
+    {
+      "at": "849B03",
+      "count": 15,
+      "role": "Select ordinary player contact or the vehicle route.",
+      "m": 8,
+      "x": 8,
+      "notes": {
+        "849B05": "Require nonzero HP. This service does not test the bolt's +$30 latch.",
+        "849B0B": "Skip when +$0E was cleared by the current visibility test.",
+        "849B10": "A nonzero interaction gate also suppresses contact.",
+        "849B15": "Either alternate-player byte redirects to the vehicle branch.",
+        "849B1F": "Test against $0BA8 with the current descriptor."
+      }
+    },
+    {
+      "at": "849B28",
+      "count": 8,
+      "role": "Check the vehicle instead.",
+      "m": 8,
+      "x": 16,
+      "notes": {
+        "849B2B": "Require an active vehicle.",
+        "849B30": "A nonzero $0E48 skips the test.",
+        "849B35": "Use the vehicle at $0E18. There is no fallback to the player."
+      }
+    },
+    {
+      "at": "849B3E",
+      "count": 3,
+      "role": "No contact.",
+      "m": 8,
+      "x": 16,
+      "notes": {
+        "849B40": "The bolt tail returns the service result directly."
+      }
+    },
+    {
+      "at": "849C44",
+      "count": 15,
+      "role": "Verify the descriptor layout in the overlap helper.",
+      "m": 8,
+      "x": 16,
+      "notes": {
+        "849C47": "With DBR $86, the caller's +$20 selects an offset in bank $86.",
+        "849C4E": "The horizontal half extent comes from byte 2.",
+        "849C59": "Byte 3 supplies the vertical half extent."
+      }
+    },
+    {
+      "at": "8283A3",
+      "count": 7,
+      "role": "Free the slot through the shared tail.",
+      "m": 8,
+      "x": 8,
+      "notes": {
+        "8283A5": "Clear status and initialization marker as a word.",
+        "8283AB": "Four words are cleared. Other slot bytes can persist until rewritten."
+      }
+    }
+  ],
+  "fields": [
+    {
+      "base": "Bolt D",
+      "offset": "+$00",
+      "size": 1,
+      "meaning": "Status 1 after publication. Eligible on ordinary passes, presentation only during restricted traversal.",
+      "refs": [
+        "84B5EA",
+        "80D4AB",
+        "80D4CC",
+        "8283A5"
+      ]
+    },
+    {
+      "base": "Bolt D",
+      "offset": "+$01",
+      "size": 1,
+      "meaning": "Initialization marker. The allocator requires a zero header word. The first dispatch increments the high byte once.",
+      "refs": [
+        "82835D",
+        "81B49C",
+        "81B4A0",
+        "8283A5"
+      ]
+    },
+    {
+      "base": "Bolt D",
+      "offset": "+$05",
+      "size": 2,
+      "meaning": "Integer X copied from the parent at spawn with no further tracking in the controller.",
+      "refs": [
+        "84B5FC",
+        "84B5FE",
+        "80D4EB"
+      ]
+    },
+    {
+      "base": "Bolt D",
+      "offset": "+$08",
+      "size": 2,
+      "meaning": "Integer Y starts at parent Y plus 35. A flagged tick can subtract 68.",
+      "refs": [
+        "84B5F6",
+        "84B5F9",
+        "81B4EC",
+        "81B4F1"
+      ]
+    },
+    {
+      "base": "Bolt D",
+      "offset": "+$0A",
+      "size": 1,
+      "meaning": "Local hostile-projectile ID $18. This directory is independent of the actor ID space.",
+      "refs": [
+        "84B5EF",
+        "80D4F9"
+      ]
+    },
+    {
+      "base": "Bolt D",
+      "offset": "+$0E",
+      "size": 1,
+      "meaning": "Admission byte. The ordinary dispatcher clears bit 7 and the visibility helper replaces the byte before contact.",
+      "refs": [
+        "80D4F7",
+        "80D4D3",
+        "81B504",
+        "8280D6",
+        "8280DD",
+        "849B09"
+      ]
+    },
+    {
+      "base": "Bolt D",
+      "offset": "+$0F",
+      "size": 1,
+      "meaning": "Script flags after ticking. Bit 7 retires, bit 6 latches the byte and can move Y. Low six bits index descriptor bytes.",
+      "refs": [
+        "81B4D7",
+        "81B4DF",
+        "81B4E3",
+        "81B4F9",
+        "848F44"
+      ]
+    },
+    {
+      "base": "Bolt D",
+      "offset": "+$11",
+      "size": 1,
+      "meaning": "Attribute byte seeded from $7F:835C.",
+      "refs": [
+        "81B4AA",
+        "81B4AE"
+      ]
+    },
+    {
+      "base": "Bolt D",
+      "offset": "+$12",
+      "size": 1,
+      "meaning": "Queue selector zero.",
+      "refs": [
+        "81B4B0",
+        "8280E1"
+      ]
+    },
+    {
+      "base": "Bolt D",
+      "offset": "+$16",
+      "size": 1,
+      "meaning": "Sheet ID $61 for the selector lookup.",
+      "refs": [
+        "81B4BE",
+        "81B4C9",
+        "848F0E"
+      ]
+    },
+    {
+      "base": "Bolt D",
+      "offset": "+$18",
+      "size": 1,
+      "meaning": "Resource byte from $7F:825C.",
+      "refs": [
+        "81B4A4",
+        "81B4A8"
+      ]
+    },
+    {
+      "base": "Bolt D",
+      "offset": "+$20",
+      "size": 2,
+      "meaning": "Descriptor offset $C2D9 + (flags & $3F). Initial setup only seeds the low byte.",
+      "refs": [
+        "81B4BA",
+        "81B4FD",
+        "81B500",
+        "849C47"
+      ]
+    },
+    {
+      "base": "Bolt D",
+      "offset": "+$26",
+      "size": 1,
+      "meaning": "Contact value initialized to 4.",
+      "refs": [
+        "81B4B4"
+      ]
+    },
+    {
+      "base": "Bolt D",
+      "offset": "+$27",
+      "size": 1,
+      "meaning": "HP field initialized to 4. A nonzero value allows the body contact pass to continue.",
+      "refs": [
+        "81B4B6",
+        "849B05"
+      ]
+    },
+    {
+      "base": "Bolt D",
+      "offset": "+$30",
+      "size": 1,
+      "meaning": "Zero initially. Latches a nonterminal flag byte with bit 6 set. This routine does not use it to prevent repeated shifts.",
+      "refs": [
+        "81B4A2",
+        "81B4E3"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$1F14",
+      "size": 1,
+      "meaning": "Zero selects the eight projectile slots, nonzero the combined restricted sweep.",
+      "refs": [
+        "80D24D",
+        "80D250"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$1F90",
+      "size": 1,
+      "meaning": "Bit 6 of the Storm Tornado inventory high byte, sampled by parent recovery, bolt selection and flagged displacement.",
+      "refs": [
+        "81B4C2",
+        "81B4E5",
+        "84B110"
+      ]
+    },
+    {
+      "base": "Bolt D",
+      "offset": "+$13",
+      "size": 1,
+      "meaning": "Countdown of the active three-byte record, decremented during the initialization visit too.",
+      "refs": [
+        "848EEE",
+        "848EF0",
+        "848F3E"
+      ]
+    },
+    {
+      "base": "Bolt D",
+      "offset": "+$14",
+      "size": 2,
+      "meaning": "Low word of the script pointer, resolved in bank $AF. The initial table base is replaced with the current record.",
+      "refs": [
+        "848F20",
+        "848F34",
+        "848F38",
+        "848EF8"
+      ]
+    },
+    {
+      "base": "Control data bank $AF",
+      "offset": "$CB90",
+      "size": 2,
+      "meaning": "Selector 2 relative displacement $0079. The first record is $AF:CC05. Its initial duration is 2.",
+      "refs": [
+        "848F34",
+        "848F36",
+        "848F3E"
+      ]
+    },
+    {
+      "base": "Control data bank $AF",
+      "offset": "$CB96",
+      "size": 2,
+      "meaning": "Selector 5 relative displacement $0112. The first record is $AF:CC9E. Its initial duration is also 2.",
+      "refs": [
+        "848F34",
+        "848F36",
+        "848F3E"
+      ]
+    },
+    {
+      "base": "Data bank $86",
+      "offset": "$C2D9",
+      "size": 36,
+      "meaning": "Nine four-byte contact records indexed by displacements 0 through $20 in steps of four. All have center X zero and half width 4. The center Y and half height pairs are (11,13), (22,23), (31,31), (39,39), (54,43), (60,38), (70,28), (82,16), (86,11).",
+      "refs": [
+        "81B4FD",
+        "81B500",
+        "849C47",
+        "849C4E",
+        "849C59"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$1F0C",
+      "size": 1,
+      "meaning": "Shared interaction gate, nonzero blocks the contact test even on an admitted bolt.",
+      "refs": [
+        "849B0D",
+        "849B10"
+      ]
+    },
+    {
+      "base": "Thunder Slimer D",
+      "offset": "+$02",
+      "size": 1,
+      "meaning": "Parent action offset 6 selects the centered bolt attack.",
+      "refs": [
+        "84AF12",
+        "84B772"
+      ]
+    },
+    {
+      "base": "Thunder Slimer D",
+      "offset": "+$03",
+      "size": 1,
+      "meaning": "Nested offset. Step $0C spends a repeat on expiry, while step $0E preserves it.",
+      "refs": [
+        "84B07F",
+        "84B167",
+        "84B18C",
+        "84B1CC"
+      ]
+    },
+    {
+      "base": "Thunder Slimer D",
+      "offset": "+$16",
+      "size": 1,
+      "meaning": "Shared byte countdown for charge (32), recovery (60), approach delay (30) and either bolt window (30). Both windows request on the decrement to 15.",
+      "refs": [
+        "84B0B7",
+        "84B0D7",
+        "84B0E4",
+        "84B16B",
+        "84B190",
+        "84B193",
+        "84B1B4"
+      ]
+    },
+    {
+      "base": "Thunder Slimer D",
+      "offset": "+$18",
+      "size": 1,
+      "meaning": "Repeat budget 3 or 2, consumed only by an expiring step $0C.",
+      "refs": [
+        "84B10D",
+        "84B197"
+      ]
+    },
+    {
+      "base": "Thunder Slimer D",
+      "offset": "+$1A",
+      "size": 2,
+      "meaning": "Horizontal velocity in 1/256 pixel units. The post-move heading test can end pursuit.",
+      "refs": [
+        "84B0A7",
+        "84B0FF",
+        "84B149"
+      ]
+    },
+    {
+      "base": "Thunder Slimer D",
+      "offset": "+$27",
+      "size": 1,
+      "meaning": "HP. Low seven bits choose mask $1F or 7 at threshold $18.",
+      "refs": [
+        "84B89B",
+        "84B89D",
+        "84B89F"
+      ]
+    },
+    {
+      "base": "Thunder Slimer D",
+      "offset": "+$31",
+      "size": 2,
+      "meaning": "Existing support slot address. This link serves parent commands and is separate from the independently allocated bolt.",
+      "refs": [
+        "84B5D9",
+        "84B5DB",
+        "84B5DE"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$0C2B",
+      "size": 1,
+      "meaning": "A negative byte overrides the HP-dependent alignment mask with 3.",
+      "refs": [
+        "84B179",
+        "84B17C",
+        "84B180"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$00CA",
+      "size": 1,
+      "meaning": "Control byte toggled during eligible recovery and bolt-window visits. Reset to $42 on exit from either window.",
+      "refs": [
+        "84B11A",
+        "84B1B0",
+        "84B1C6",
+        "84B19D",
+        "84B1D4"
+      ]
+    }
+  ],
+  "pointers": [
+    {
+      "at": "80D253",
+      "width": 2,
+      "bank": "80",
+      "target": "80D4C0",
+      "use": "80D252",
+      "meaning": "Restricted traversal."
+    },
+    {
+      "at": "80D258",
+      "width": 2,
+      "bank": "80",
+      "target": "80D4A3",
+      "use": "80D257",
+      "meaning": "Ordinary traversal."
+    },
+    {
+      "at": "80D4B0",
+      "width": 2,
+      "bank": "80",
+      "target": "80D4E9",
+      "use": "80D4AF",
+      "meaning": "Ordinary dispatch with position copies."
+    },
+    {
+      "at": "80D4CF",
+      "width": 2,
+      "bank": "80",
+      "target": "80D4F3",
+      "use": "80D4CE",
+      "meaning": "Negative-slot dispatch without position copies."
+    },
+    {
+      "at": "80D4D8",
+      "width": 3,
+      "target": "8280B4",
+      "use": "80D4D7",
+      "meaning": "Restricted presentation only."
+    },
+    {
+      "at": "80F7C3",
+      "width": 2,
+      "bank": "80",
+      "target": "80F86C",
+      "use": "80D4FD",
+      "meaning": "Projectile slot $18 at $F793 + 2 * $18."
+    },
+    {
+      "at": "80F86D",
+      "width": 3,
+      "target": "81B49C",
+      "use": "80F86C",
+      "meaning": "Hostile projectile $18 long controller entry."
+    },
+    {
+      "at": "81B4CA",
+      "width": 3,
+      "target": "848F07",
+      "use": "81B4C9",
+      "meaning": "Start selector 2 or 5."
+    },
+    {
+      "at": "81B4D4",
+      "width": 3,
+      "target": "848EEA",
+      "use": "81B4D3",
+      "meaning": "Tick the selected script."
+    },
+    {
+      "at": "81B4DC",
+      "width": 3,
+      "target": "8283A3",
+      "use": "81B4DB",
+      "meaning": "Release on terminal flags."
+    },
+    {
+      "at": "81B505",
+      "width": 3,
+      "target": "8280B4",
+      "use": "81B504",
+      "meaning": "Refresh camera admission."
+    },
+    {
+      "at": "81B509",
+      "width": 3,
+      "target": "849B03",
+      "use": "81B508",
+      "meaning": "Tail-call player or vehicle contact."
+    },
+    {
+      "at": "AFA123",
+      "width": 3,
+      "target": "AFCB8C",
+      "use": "848F1C",
+      "meaning": "Three-byte sheet $61 entry at $AF:A000 + 3 * $61. The low word read here is paired with the bank read at $84:8F24."
+    },
+    {
+      "at": "81B4FE",
+      "width": 2,
+      "bank": "86",
+      "target": "86C2D9",
+      "use": "81B4FD",
+      "meaning": "Immediate base of contact records. The data bank at the descriptor reader is $86."
+    },
+    {
+      "at": "849B20",
+      "width": 3,
+      "target": "849C0E",
+      "use": "849B1F",
+      "meaning": "Player rectangle check."
+    },
+    {
+      "at": "849B36",
+      "width": 3,
+      "target": "849C0E",
+      "use": "849B35",
+      "meaning": "Vehicle rectangle check."
+    },
+    {
+      "at": "80D272",
+      "width": 2,
+      "bank": "80",
+      "target": "80D500",
+      "use": "80D271",
+      "meaning": "Ordinary actor traversal."
+    },
+    {
+      "at": "80D50D",
+      "width": 2,
+      "bank": "80",
+      "target": "80D546",
+      "use": "80D50C",
+      "meaning": "Type 3 dispatcher."
+    },
+    {
+      "at": "80F8F9",
+      "width": 2,
+      "bank": "80",
+      "target": "80F9D6",
+      "use": "80D55A",
+      "meaning": "Type 3 ID 3, bank $80 word at $F8F3 + 6."
+    },
+    {
+      "at": "80F9D7",
+      "width": 3,
+      "target": "84AE3D",
+      "use": "80F9D6",
+      "meaning": "Parent entry."
+    },
+    {
+      "at": "84AE44",
+      "width": 2,
+      "bank": "84",
+      "target": "84AF12",
+      "use": "84AE3F",
+      "meaning": "Primary state 2."
+    },
+    {
+      "at": "84AF5B",
+      "width": 2,
+      "bank": "84",
+      "target": "84B07F",
+      "use": "84AF14",
+      "meaning": "Action offset 6."
+    },
+    {
+      "at": "84B084",
+      "width": 2,
+      "bank": "84",
+      "target": "84B094",
+      "use": "84B081",
+      "meaning": "$00 Set centering speed."
+    },
+    {
+      "at": "84B086",
+      "width": 2,
+      "bank": "84",
+      "target": "84B0AB",
+      "use": "84B081",
+      "meaning": "$02 Seek center."
+    },
+    {
+      "at": "84B088",
+      "width": 2,
+      "bank": "84",
+      "target": "84B0C3",
+      "use": "84B081",
+      "meaning": "$04 Charge."
+    },
+    {
+      "at": "84B08A",
+      "width": 2,
+      "bank": "84",
+      "target": "84B0DA",
+      "use": "84B081",
+      "meaning": "$06 Recovery."
+    },
+    {
+      "at": "84B08C",
+      "width": 2,
+      "bank": "84",
+      "target": "84B128",
+      "use": "84B081",
+      "meaning": "$08 Delay."
+    },
+    {
+      "at": "84B08E",
+      "width": 2,
+      "bank": "84",
+      "target": "84B136",
+      "use": "84B081",
+      "meaning": "$0A Pursuit."
+    },
+    {
+      "at": "84B090",
+      "width": 2,
+      "bank": "84",
+      "target": "84B193",
+      "use": "84B081",
+      "meaning": "$0C Proximity bolt."
+    },
+    {
+      "at": "84B092",
+      "width": 2,
+      "bank": "84",
+      "target": "84B1B4",
+      "use": "84B081",
+      "meaning": "$0E Aligned bolt."
+    },
+    {
+      "at": "84B137",
+      "width": 3,
+      "target": "82823E",
+      "use": "84B136",
+      "meaning": "Update integer and fractional X."
+    },
+    {
+      "at": "84B170",
+      "width": 2,
+      "bank": "84",
+      "target": "84B89B",
+      "use": "84B16F",
+      "meaning": "Compare HP with $18."
+    },
+    {
+      "at": "84B1A9",
+      "width": 2,
+      "bank": "84",
+      "target": "84B5E4",
+      "use": "84B1A8",
+      "meaning": "Proximity window."
+    },
+    {
+      "at": "84B1BF",
+      "width": 2,
+      "bank": "84",
+      "target": "84B5E4",
+      "use": "84B1BE",
+      "meaning": "Alignment window."
+    },
+    {
+      "at": "84B5E5",
+      "width": 3,
+      "target": "828358",
+      "use": "84B5E4",
+      "meaning": "Allocate from eight hostile projectile slots."
+    },
+    {
+      "at": "84B5D1",
+      "width": 3,
+      "target": "849086",
+      "use": "84B5D0",
+      "meaning": "Shared generator."
+    },
+    {
+      "at": "84B1E8",
+      "width": 2,
+      "bank": "84",
+      "target": "84B772",
+      "use": "84B1E7",
+      "meaning": "Switch parent action."
+    },
+    {
+      "at": "8582CE",
+      "width": 2,
+      "bank": "85",
+      "target": "8594D4",
+      "use": "80DB9D",
+      "meaning": "Stage 06 event stream word at $82C2 + $0C in data bank $85."
+    },
+    {
+      "at": "84B125",
+      "width": 2,
+      "bank": "84",
+      "target": "84B604",
+      "use": "84B124",
+      "meaning": "Recovery effect."
+    },
+    {
+      "at": "84B605",
+      "width": 3,
+      "target": "8282D3",
+      "use": "84B604",
+      "meaning": "Short-slot allocation."
+    },
+    {
+      "at": "8280EA",
+      "width": 2,
+      "bank": "82",
+      "target": "82810B",
+      "use": "8280E7",
+      "meaning": "Bolt queue offset zero, program bank $82."
+    }
+  ],
+  "gaps": [
+    "These are static counts of eligible dispatches. Neither the encounter nor ThunderSlimerTests ran in this review. Confirm slot pressure, held updates and actual contact timing against a live trace.",
+    "The selector is sampled once. The Y adjustment tests the live bit separately on each nonterminal bit-6 record. A mid-sequence flag change could produce a different displacement. Its reachability is unverified.",
+    "The descriptor and admission gates do not establish a rendered frame or an HP debit. Queue pressure, player immunity and vehicle behavior need separate observations."
+  ]
+}

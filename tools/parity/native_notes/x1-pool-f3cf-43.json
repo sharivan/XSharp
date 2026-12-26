@@ -1,0 +1,1616 @@
+{
+  "id": "x1-pool-f3cf-43",
+  "game": "X1",
+  "title": "Small $43 and the three acknowledgements in Sigma's phase change",
+  "summary": "Main $65 in stage $0C keeps the same dispatch entry as it progresses from owner state $0A through the later active state $10. Its state $0C allocates a small $43 with argument 0. State $0E coordinates that record and two more $43 records with arguments $80 and 1 through $1F3F. The zero-argument child rises 156 times. The negative-argument child waits for a script marker then counts four intervals of 32. The positive child ticks to its own marker. Each acknowledges once and then follows the owner's coordinates. In state $10, the owner also gates one child's activity for 30 or 60 visits through $1F42. This establishes a static phase handoff for the placed Sigma actor.",
+  "sources": [
+    "docs/enemies/native/x1-small-explosion-slots.md",
+    "XSharp/Engine/X1SmallEffectSlots.cs",
+    "docs/levels/x1-event-review.md",
+    "docs/bosses/X1.md",
+    "XSharp/Engine/Entities/Enemies/Bosses/Sigma/JediSigma.cs",
+    "XSharp/Engine/Entities/Enemies/Bosses/Sigma/WolfSigma.cs"
+  ],
+  "blocks": [
+    {
+      "at": "80D293",
+      "m": 8,
+      "x": 8,
+      "count": 4,
+      "role": "Select the restricted small-record pass.",
+      "notes": {
+        "80D296": "A zero $1F17 selects the regular pass instead.",
+        "80D298": "Use the sign-filtered pass for nonzero."
+      }
+    },
+    {
+      "at": "80D29D",
+      "m": 8,
+      "x": 8,
+      "count": 1,
+      "role": "Regular small-record pass.",
+      "notes": {
+        "80D29D": "The main scheduler chooses the full pool walk."
+      }
+    },
+    {
+      "at": "80D35B",
+      "m": 8,
+      "x": 8,
+      "count": 19,
+      "role": "Normal pass through 31 direct pages of $20 bytes.",
+      "notes": {
+        "80D360": "Start D at $1928. SEP #$30 forces byte A and indices for every slot.",
+        "80D365": "Skip empty slots. Either sign of nonzero +$00 qualifies here.",
+        "80D369": "Clear bit 7 of +$0E before dispatch.",
+        "80D36B": "Multiply local +$0A by two in byte mode.",
+        "80D36F": "Program bank $80 supplies the word at $F3CF+$86.",
+        "80D378": "Advance in ascending order to the exclusive bound $1D08."
+      }
+    },
+    {
+      "at": "80D380",
+      "m": 8,
+      "x": 8,
+      "count": 14,
+      "role": "Alternate pass through the same pool.",
+      "notes": {
+        "80D38C": "After the zero test only negative activity reaches the controller.",
+        "80D390": "Clear +$0E bit 7 for a dispatched slot.",
+        "80D396": "Same program-bank lookup and byte widths as $80:D36F."
+      }
+    },
+    {
+      "at": "80D39B",
+      "m": 8,
+      "x": 8,
+      "count": 10,
+      "role": "Restricted pass for positive activity and common stepping.",
+      "notes": {
+        "80D39D": "A positive active header bypasses the state routine. Only negative +$0E invokes the bounds service.",
+        "80D3A9": "Stop before $1D08 after stepping by $20."
+      }
+    },
+    {
+      "at": "80F59A",
+      "m": 8,
+      "x": 8,
+      "count": 2,
+      "role": "Small $43 bridge.",
+      "notes": {
+        "80F59A": "Long call uses the full three-byte target in bank $88. RTL returns here for the local RTS."
+      }
+    },
+    {
+      "at": "88CF4A",
+      "m": 8,
+      "x": 8,
+      "count": 2,
+      "role": "Small $43 dispatch with byte accumulator and indices.",
+      "notes": {
+        "88CF4A": "Load an even displacement directly, without scaling or validating the state.",
+        "88CF4C": "Jump within program bank $88 via one of eight words. Long returns unwind the bridge call."
+      }
+    },
+    {
+      "at": "88CF5F",
+      "m": 8,
+      "x": 8,
+      "count": 22,
+      "role": "State 0, parameter zero.",
+      "notes": {
+        "88CF5F": "Clear +$18 and set the common family to $3E.",
+        "88CF67": "Nonzero goes to a sign test that still sees the argument flags.",
+        "88CF6B": "Set attributes to $2B and start selector 0.",
+        "88CF78": "Set X=128 and Y=196 as integer words. No fraction write here.",
+        "88CF82": "Initialize positive-up vertical speed to $0100.",
+        "88CF88": "State 2 waits for a signal. Display offset is 6.",
+        "88CF8E": "Tail-call the camera check. Its long return goes back to the bridge."
+      }
+    },
+    {
+      "at": "88CF92",
+      "m": 8,
+      "x": 8,
+      "count": 16,
+      "role": "State 0, positive parameter.",
+      "notes": {
+        "88CF92": "Bit 7 selects the third path. The positive case observed from the producer is $01.",
+        "88CF9A": "Use attributes $2D and selector 3.",
+        "88CFA3": "Y=62 then X=128.",
+        "88CFAE": "Set state 6, display offset 4."
+      }
+    },
+    {
+      "at": "88CFB8",
+      "m": 8,
+      "x": 8,
+      "count": 18,
+      "role": "State 0, negative parameter.",
+      "notes": {
+        "88CFBE": "Use attributes $29 and selector 1 for the producer's $80 argument.",
+        "88CFC7": "Use 16-bit index stores to set X=128 and Y=62.",
+        "88CFD1": "Request control-table entry at Y=$01EA. PHP/PLP restores M8/X16.",
+        "88CFD7": "Enter state 8 with display offset 4.",
+        "88CFDF": "Send a one-time cue request."
+      }
+    },
+    {
+      "at": "88CFE7",
+      "m": 8,
+      "x": 8,
+      "count": 7,
+      "role": "State 2, first child's wait.",
+      "notes": {
+        "88CFEA": "With $1F3F zero only update visibility.",
+        "88CFEE": "A nonzero signal starts state 4.",
+        "88CFF2": "Count 156 movement visits, beginning on the next dispatch."
+      }
+    },
+    {
+      "at": "88CFF8",
+      "m": 8,
+      "x": 8,
+      "count": 7,
+      "role": "State 4, rise then acknowledge.",
+      "notes": {
+        "88CFF8": "Subtract $0100 from the fixed-point Y coordinate first.",
+        "88CFFC": "Consume one byte count after each move.",
+        "88D002": "After 156 moves from Y=196, Y=40. Switch to state $0A.",
+        "88D004": "Clear the producer's latch on this transition."
+      }
+    },
+    {
+      "at": "88D00B",
+      "m": 8,
+      "x": 8,
+      "count": 7,
+      "role": "State 6, positive argument.",
+      "notes": {
+        "88D00B": "Tick before checking bit 7.",
+        "88D011": "While clear, only recompute visibility after the tick.",
+        "88D015": "On the first observed high bit switch to state $0C and acknowledge."
+      }
+    },
+    {
+      "at": "88D01E",
+      "m": 8,
+      "x": 8,
+      "count": 25,
+      "role": "State 8, negative argument after the marker.",
+      "notes": {
+        "88D020": "If the marker is clear take the tick path instead of decrementing.",
+        "88D022": "Consume one of 32 visits per step. The marked script stays on its current entry.",
+        "88D028": "Reload the delay before the indexed request.",
+        "88D02D": "Add the step to $F0 as a byte, then zero-extend and double it.",
+        "88D036": "Y runs $01E0, $01E2, $01E4, $01E6. Both register widths are 16 here.",
+        "88D03C": "Increment the step after each request.",
+        "88D042": "The first three requests take the visibility tail.",
+        "88D046": "Fourth request selects state $0E and clears the latch.",
+        "88D04D": "Load selector $0D and return directly, bypassing visibility this visit."
+      }
+    },
+    {
+      "at": "88D052",
+      "m": 8,
+      "x": 8,
+      "count": 1,
+      "role": "Common state 8 countdown exit.",
+      "notes": {
+        "88D052": "Jump to the bounds service when a countdown or step remains."
+      }
+    },
+    {
+      "at": "88D056",
+      "m": 8,
+      "x": 8,
+      "count": 7,
+      "role": "State 8 before the marker.",
+      "notes": {
+        "88D056": "Advance the script once.",
+        "88D05C": "A newly reached terminal flag initializes both counters.",
+        "88D060": "Prime 32 visits and step zero. No decrement on this visit."
+      }
+    },
+    {
+      "at": "88D068",
+      "m": 8,
+      "x": 8,
+      "count": 9,
+      "role": "State $0A, follow with a vertical offset.",
+      "notes": {
+        "88D06A": "Read the owner pointer with X16.",
+        "88D06F": "Copy owner integer X.",
+        "88D075": "Owner integer Y less 23 replaces the rising coordinate.",
+        "88D07A": "Tail call starts with M16/X16."
+      }
+    },
+    {
+      "at": "88D07E",
+      "m": 8,
+      "x": 8,
+      "count": 8,
+      "role": "State $0C, follow exactly.",
+      "notes": {
+        "88D080": "Fetch the same owner pointer.",
+        "88D08A": "Copy both integer coordinates without offsets. Only A is narrowed before the tail call."
+      }
+    },
+    {
+      "at": "88D092",
+      "m": 8,
+      "x": 8,
+      "count": 12,
+      "role": "State $0E, follow with conditional updates.",
+      "notes": {
+        "88D094": "Read the owner's 16-bit address. Copy X and Y before testing the global byte.",
+        "88D0A5": "When $1F42 is zero return without advancing the script or updating visibility.",
+        "88D0A7": "Otherwise consume one count, including the 1 to 0 visit.",
+        "88D0AA": "Tick selector $0D before the visibility tail."
+      }
+    },
+    {
+      "at": "88D0B2",
+      "m": 8,
+      "x": 16,
+      "count": 1,
+      "role": "Inactive follow return.",
+      "notes": {
+        "88D0B2": "Even with a zero count the coordinate copy has already occurred."
+      }
+    },
+    {
+      "at": "80D267",
+      "m": 8,
+      "x": 8,
+      "count": 4,
+      "role": "Select the main pass before the small-record pass.",
+      "notes": {
+        "80D26A": "$1F15 zero selects ordinary main updates."
+      }
+    },
+    {
+      "at": "80D271",
+      "m": 8,
+      "x": 8,
+      "count": 1,
+      "role": "Normal main update.",
+      "notes": {
+        "80D271": "Run main actors before the later small-pool selection at $80:D293."
+      }
+    },
+    {
+      "at": "80D500",
+      "m": 8,
+      "x": 8,
+      "count": 14,
+      "role": "Main slots are distinct from small records.",
+      "notes": {
+        "80D505": "Begin at $0E68. Each occupied slot becomes the direct page with byte registers.",
+        "80D50C": "Call the main dispatcher.",
+        "80D515": "Use stride $40, end $1228 exclusive."
+      }
+    },
+    {
+      "at": "80D546",
+      "m": 8,
+      "x": 8,
+      "count": 12,
+      "role": "Main dispatch uses a different table.",
+      "notes": {
+        "80D556": "For ID $65 doubling yields $CA.",
+        "80D55A": "In program bank $80 this selects word $F9BD."
+      }
+    },
+    {
+      "at": "80FBC0",
+      "m": 8,
+      "x": 8,
+      "count": 2,
+      "role": "Main $65 call bridge.",
+      "notes": {
+        "80FBC0": "This is the owner. Its own +$01 selects both earlier and later phases."
+      }
+    },
+    {
+      "at": "88C3B2",
+      "m": 8,
+      "x": 8,
+      "count": 2,
+      "role": "Stage $0C main $65 controller entry.",
+      "notes": {
+        "88C3B4": "Use bank $88 words. Offsets $0C and $0E lead to distinct small $43 allocation paths."
+      }
+    },
+    {
+      "at": "88CA36",
+      "m": 8,
+      "x": 8,
+      "count": 7,
+      "role": "Main state $0C tests an external gate.",
+      "notes": {
+        "88CA3A": "A nonnegative return takes the local preparation path.",
+        "88CA3E": "A negative result selects state $0E and clears +$02 and +$03.",
+        "88CA44": "Return through the visibility service."
+      }
+    },
+    {
+      "at": "88CA48",
+      "m": 8,
+      "x": 8,
+      "count": 4,
+      "role": "Preparation threshold.",
+      "notes": {
+        "88CA4C": "Require +$03 at least $14 for the next preparation step."
+      }
+    },
+    {
+      "at": "88CA52",
+      "m": 8,
+      "x": 8,
+      "count": 6,
+      "role": "Main preparation latch.",
+      "notes": {
+        "88CA54": "A negative +$3D already completed the first child request and goes directly to visibility.",
+        "88CA56": "A positive byte resumes at the $0040 gate.",
+        "88CA5A": "The zero case increments +$3D and $1F08 before a long jump."
+      }
+    },
+    {
+      "at": "88CA61",
+      "m": 8,
+      "x": 8,
+      "count": 16,
+      "role": "Set owner coordinates and request the first small record.",
+      "notes": {
+        "88CA64": "If absolute $0040 remains nonzero, return.",
+        "88CA6C": "The owner starts family $3E selector 2.",
+        "88CA7D": "Set X=128 and Y=62.",
+        "88CA84": "Enter the small allocator with M16/X8. It returns M8/X16."
+      }
+    },
+    {
+      "at": "88CA88",
+      "m": 8,
+      "x": 16,
+      "count": 14,
+      "role": "First small $43 has argument zero.",
+      "notes": {
+        "88CA88": "Failure returns without marking +$3D negative. An eligible later pass can retry.",
+        "88CA8F": "Set the small ID and explicitly clear the argument.",
+        "88CA97": "Mark first creation with $80.",
+        "88CA9C": "Store the owner's D as the child link.",
+        "88CA9F": "Three consecutive word clears initialize $1F3F through $1F44, including $1F42.",
+        "88CAA8": "Independent main allocator request returns M8/X16."
+      }
+    },
+    {
+      "at": "88CAAC",
+      "m": 8,
+      "x": 16,
+      "count": 13,
+      "role": "Two accompanying main $6B requests.",
+      "notes": {
+        "88CAAC": "If the first main allocation fails, skip both. The small $43 remains allocated.",
+        "88CAB3": "First $6B gets argument zero.",
+        "88CAB9": "Try a second main slot after the first succeeds.",
+        "88CAC4": "Second $6B gets $80. No rollback of the first on failure.",
+        "88CACC": "Early returns also arrive with X8 from $CA64."
+      }
+    },
+    {
+      "at": "88CACD",
+      "m": 8,
+      "x": 8,
+      "count": 1,
+      "role": "First child already created.",
+      "notes": {
+        "88CACD": "Only update visibility on this path."
+      }
+    },
+    {
+      "at": "88CAD1",
+      "m": 8,
+      "x": 8,
+      "count": 3,
+      "role": "Owner state $0E uses a six-word substate table.",
+      "notes": {
+        "88CAD3": "The owner selects an even +$02 offset. Each subroutine uses RTS.",
+        "88CAD6": "Return to the main bridge via the visibility service."
+      }
+    },
+    {
+      "at": "88CAE6",
+      "m": 8,
+      "x": 8,
+      "count": 10,
+      "role": "Substate 0 starts the first synchronization.",
+      "notes": {
+        "88CAEB": "Select substate 2 and display offset 8.",
+        "88CAF3": "One control request is made before setting the latch.",
+        "88CAF9": "Set $1F3F=1. The parameter-zero child consumes this signal and acknowledges after the rise."
+      }
+    },
+    {
+      "at": "88CAFD",
+      "m": 8,
+      "x": 8,
+      "count": 3,
+      "role": "Substate 2 waits before requesting the second child.",
+      "notes": {
+        "88CB00": "While the latch is nonzero, skip the request.",
+        "88CB02": "A cleared latch allows another small-pool allocation."
+      }
+    },
+    {
+      "at": "88CB06",
+      "m": 8,
+      "x": 16,
+      "count": 18,
+      "role": "Second small $43 has argument $80.",
+      "notes": {
+        "88CB06": "Failure preserves substate 2 and the cleared latch for retry.",
+        "88CB12": "Set the sign-bit parameter.",
+        "88CB18": "Store owner D to child +$0C and to absolute $1F0E.",
+        "88CB22": "Select owner substate 4.",
+        "88CB26": "Raise the latch again, then clear owner +$27."
+      }
+    },
+    {
+      "at": "88CB2E",
+      "m": 8,
+      "x": 8,
+      "count": 3,
+      "role": "Substate 4 waits before the third child.",
+      "notes": {
+        "88CB31": "Require the second child's acknowledgement.",
+        "88CB33": "Attempt another small allocation."
+      }
+    },
+    {
+      "at": "88CB37",
+      "m": 8,
+      "x": 16,
+      "count": 16,
+      "role": "Third small $43 has argument 1.",
+      "notes": {
+        "88CB37": "Failure leaves the owner in substate 4.",
+        "88CB43": "Positive nonzero argument selects the state 6 path.",
+        "88CB49": "Store the same D pointer.",
+        "88CB50": "Raise the latch and select substate 6."
+      }
+    },
+    {
+      "at": "88CB5A",
+      "m": 8,
+      "x": 8,
+      "count": 5,
+      "role": "Substate 6 awaits the last acknowledgement.",
+      "notes": {
+        "88CB5D": "The state 6 child clears $1F3F at its script marker.",
+        "88CB61": "On a later owner visit enter substate 8."
+      }
+    },
+    {
+      "at": "88CB64",
+      "m": 8,
+      "x": 8,
+      "count": 18,
+      "role": "Substate 8 counts to 32 on alternating visits.",
+      "notes": {
+        "88CB68": "Only odd $0B9C values take the update path.",
+        "88CB75": "Increment low seven health bits.",
+        "88CB79": "At 32 enter substate $0A with a 30-visit delay.",
+        "88CB85": "Restore the high bit even on a skipped count."
+      }
+    },
+    {
+      "at": "88CB88",
+      "m": 8,
+      "x": 8,
+      "count": 27,
+      "role": "Substate $0A enters the owner's active state.",
+      "notes": {
+        "88CB8A": "On zero switch main state to $10 and clear substates.",
+        "88CBA7": "Clear the latch for the active phase.",
+        "88CBAE": "Increment $1F43 after initializing owner timers and flags."
+      }
+    },
+    {
+      "at": "88CBC6",
+      "m": 8,
+      "x": 8,
+      "count": 30,
+      "role": "Owner state $10 action dispatch and one interaction exit.",
+      "notes": {
+        "88CBCE": "Action offset 0 can arm the second child's $1F42 display interval.",
+        "88CBE4": "Call the shared interaction service.",
+        "88CBEA": "A negative result takes the state $12 transition.",
+        "88CBF6": "This path repurposes $1F3F as $80 and clears the next four bytes.",
+        "88CBFF": "Cancel the state $0E child's update allowance."
+      }
+    },
+    {
+      "at": "88CC41",
+      "m": 8,
+      "x": 8,
+      "count": 13,
+      "role": "Active owner action 0, choose a branch on timer expiry.",
+      "notes": {
+        "88CC43": "While the timer is nonzero, do not set any new allowance.",
+        "88CC4A": "The low random bit decides whether to take the $1F42 setup branch.",
+        "88CC55": "The other path targets $1F40 or $1F41, distinct from the child's allowance."
+      }
+    },
+    {
+      "at": "88CC5D",
+      "m": 8,
+      "x": 8,
+      "count": 14,
+      "role": "Long allowance.",
+      "notes": {
+        "88CC63": "Store a random direction bit in the reused +$3D byte.",
+        "88CC6A": "A separate random high bit selects the interval.",
+        "88CC78": "Action 6 sets both owner +$33 and absolute $1F42 to 60."
+      }
+    },
+    {
+      "at": "88CC7C",
+      "m": 8,
+      "x": 8,
+      "count": 8,
+      "role": "Short allowance.",
+      "notes": {
+        "88CC88": "Action 4 sets +$33 and $1F42 to 30."
+      }
+    },
+    {
+      "at": "8282D3",
+      "m": 16,
+      "x": 8,
+      "count": 13,
+      "role": "Small allocator for all three requests.",
+      "notes": {
+        "8282D3": "Force both registers wide, including when the other two callers enter M8.",
+        "8282D8": "Test the two-byte header for zero.",
+        "8282DB": "First free record exits through the shared success path.",
+        "8282E3": "Stride $20, end $1D08 excluded. Exhaustion returns A=1 with Z clear."
+      }
+    },
+    {
+      "at": "82833B",
+      "m": 16,
+      "x": 16,
+      "count": 2,
+      "role": "Allocation success.",
+      "notes": {
+        "82833B": "Set Z and return M8/X16 with a slot base in X."
+      }
+    },
+    {
+      "at": "82825D",
+      "m": 8,
+      "x": 8,
+      "count": 13,
+      "role": "Signed fixed-point vertical movement, positive-speed path.",
+      "notes": {
+        "828263": "Subtract the speed word from the low two bytes beginning at Y fraction.",
+        "828273": "Restore the caller's flags.",
+        "82826B": "For the observed +$0100 speed take the nonnegative fallthrough.",
+        "82826F": "Propagate the borrow into the high byte."
+      }
+    },
+    {
+      "at": "828274",
+      "m": 8,
+      "x": 8,
+      "count": 1,
+      "role": "Return after moving.",
+      "notes": {
+        "828274": "The caller decrements its timer after this return."
+      }
+    },
+    {
+      "at": "828275",
+      "m": 8,
+      "x": 8,
+      "count": 4,
+      "role": "Negative-speed path.",
+      "notes": {
+        "828277": "The high-byte subtraction sign-extends a negative velocity. This child initializes a positive value."
+      }
+    },
+    {
+      "at": "82827C",
+      "m": 8,
+      "x": 8,
+      "count": 1,
+      "role": "Alternate movement return.",
+      "notes": {
+        "82827C": "Restore the same caller convention."
+      }
+    },
+    {
+      "at": "848F07",
+      "m": 8,
+      "x": 8,
+      "count": 38,
+      "role": "Resolve script timing and flags independently of dispatch.",
+      "notes": {
+        "848F0E": "Read the family at +$16.",
+        "848F18": "Multiply by three to find the directory record at $AF:A0BA for family $3E.",
+        "848F1C": "Read its low word and then its bank at $84:8F24.",
+        "848F34": "Use the selector doubled as an index of relative words from $AF:BEFE.",
+        "848F38": "Common entry also reached on a timing advance.",
+        "848F3E": "Store dwell count.",
+        "848F44": "Store the flags tested in states 6 and 8.",
+        "848F50": "Restore processor flags after DB. One caller enters with X16."
+      }
+    },
+    {
+      "at": "848F51",
+      "m": 8,
+      "x": 8,
+      "count": 1,
+      "role": "Script service return.",
+      "notes": {
+        "848F51": "The ordinary calls restore M8/X8, while the state $0E tick restores M8/X16."
+      }
+    },
+    {
+      "at": "848EEA",
+      "m": 8,
+      "x": 8,
+      "count": 16,
+      "role": "Tick a script exactly once.",
+      "notes": {
+        "848EF0": "No change to the flag byte until the dwell count reaches zero.",
+        "848EFA": "A timing entry uses three bytes.",
+        "848EFF": "Without bit 7 use the next entry directly.",
+        "848F03": "At bit 7 use the relative loop word after the timing entry."
+      }
+    },
+    {
+      "at": "828011",
+      "m": 8,
+      "x": 16,
+      "count": 15,
+      "role": "Index the request table without inspecting the payload.",
+      "notes": {
+        "828011": "Save P and D, set byte A and 16-bit indices.",
+        "828020": "Temporarily set D to zero, so +$10 below is scratch.",
+        "828021": "Y is already a byte displacement into two-byte words at DB:$8133.",
+        "828026": "Read the high byte into scratch +$11."
+      }
+    },
+    {
+      "at": "828067",
+      "m": 8,
+      "x": 8,
+      "count": 4,
+      "role": "Indexed service restores the caller context.",
+      "notes": {
+        "82806B": "Restore the actor's direct page.",
+        "82806C": "Restore P. At $88:CFD1 this gives M8/X16 and at $88:D036 it gives M16/X16."
+      }
+    },
+    {
+      "at": "82806D",
+      "m": 8,
+      "x": 16,
+      "count": 1,
+      "role": "Return to the request site.",
+      "notes": {
+        "82806D": "Long return. Widths shown for the first small $43 request."
+      }
+    },
+    {
+      "at": "80801B",
+      "m": 8,
+      "x": 8,
+      "count": 3,
+      "role": "Startup data bank.",
+      "notes": {
+        "80801E": "DB=$86 supports the absolute word lookup at $82:8021, distinct from the bank $88 state table."
+      }
+    },
+    {
+      "at": "88C6E4",
+      "m": 8,
+      "x": 8,
+      "count": 20,
+      "role": "Owner state $0A can enter the next phase in the same slot.",
+      "notes": {
+        "88C6E9": "The transition test is skipped when the masked player byte is zero.",
+        "88C6EB": "Shared interaction service. A zero or positive result branches away.",
+        "88C6F5": "A negative result writes owner state $0C and clears both nested selectors.",
+        "88C70C": "Issue the indexed control request with Y=$01E8.",
+        "88C712": "Clear the owner's +$3D latch for the pending first-child preparation."
+      }
+    },
+    {
+      "at": "84A66D",
+      "m": 8,
+      "x": 8,
+      "count": 2,
+      "role": "Shared transition dispatch.",
+      "notes": {
+        "84A66F": "Owner +$03 indexes program-bank words here. Offset $14 can still return zero while the owner prepares its children."
+      }
+    },
+    {
+      "at": "84A68C",
+      "m": 8,
+      "x": 8,
+      "count": 24,
+      "role": "Initial transition step restricts several update passes.",
+      "notes": {
+        "84A692": "Activity $FF keeps the owner eligible in sign-filtered main updates.",
+        "84A6A0": "Increment the main filter.",
+        "84A6A6": "Increment the small filter. Positive small records cannot dispatch through the restricted pass.",
+        "84A6C8": "Return zero."
+      }
+    },
+    {
+      "at": "84A9CD",
+      "m": 8,
+      "x": 8,
+      "count": 10,
+      "role": "Completion of transition step $14.",
+      "notes": {
+        "84A9D6": "When the remaining count becomes zero advance by two and seed a 30-visit timer.",
+        "84A9E2": "Return nonnegative, allowing +$03 >= $14 preparation."
+      }
+    },
+    {
+      "at": "84A9E5",
+      "m": 8,
+      "x": 8,
+      "count": 16,
+      "role": "Transition step $16.",
+      "notes": {
+        "84A9EE": "While the global countdown remains nonzero take the zero result.",
+        "84AA02": "Advance the nested selector on expiry.",
+        "84AA0B": "The stage $0C value passes the comparison against 9."
+      }
+    },
+    {
+      "at": "84AA3B",
+      "m": 8,
+      "x": 8,
+      "count": 2,
+      "role": "Nonterminal return.",
+      "notes": {
+        "84AA3B": "The caller takes BPL."
+      }
+    },
+    {
+      "at": "84AA3E",
+      "m": 8,
+      "x": 8,
+      "count": 14,
+      "role": "High-stage completion.",
+      "notes": {
+        "84AA43": "At $1F7A=$0C skip the shared call.",
+        "84AA60": "Return $80. This selects state $0E back in the owner."
+      }
+    },
+    {
+      "at": "80FBDE",
+      "m": 8,
+      "x": 8,
+      "count": 2,
+      "role": "Companion $6B bridge.",
+      "notes": {
+        "80FBDE": "Both parameter variants enter the same routine."
+      }
+    },
+    {
+      "at": "88E53F",
+      "m": 8,
+      "x": 8,
+      "count": 2,
+      "role": "Companion main dispatch.",
+      "notes": {
+        "88E541": "The two independently allocated $6B slots use another table in bank $88."
+      }
+    },
+    {
+      "at": "88C6C0",
+      "m": 8,
+      "x": 8,
+      "count": 17,
+      "role": "Owner phase $0A.",
+      "notes": {
+        "88C6C8": "Call the current action before setting receiver and collider for the interaction test."
+      }
+    },
+    {
+      "at": "84A73F",
+      "m": 8,
+      "x": 8,
+      "count": 6,
+      "role": "Shared gate offset 2 resumes normal passes before setup.",
+      "notes": {
+        "84A745": "Clear the main filter.",
+        "84A74B": "Clear the small filter."
+      }
+    },
+    {
+      "at": "88E550",
+      "m": 8,
+      "x": 8,
+      "count": 33,
+      "role": "Companion $6B starts on the left or right.",
+      "notes": {
+        "88E55A": "Shift the ID/argument word to test argument bit 7 in carry.",
+        "88E560": "Set gives X=42 and +$33=12. Clear gives X=214 and +$33=0.",
+        "88E570": "Both use Y=112."
+      }
+    }
+  ],
+  "fields": [
+    {
+      "base": "Small direct page",
+      "offset": "+$00",
+      "size": 1,
+      "meaning": "Nonzero activity for the normal pass. The restricted pass executes this controller only if bit 7 is set.",
+      "refs": [
+        "80D363",
+        "80D388",
+        "80D38C"
+      ]
+    },
+    {
+      "base": "Small direct page",
+      "offset": "+$0A",
+      "size": 1,
+      "meaning": "Local selector $43 doubled in byte mode to $86 for both program-bank word lookups.",
+      "refs": [
+        "80D36B",
+        "80D392"
+      ]
+    },
+    {
+      "base": "Small direct page",
+      "offset": "+$0E",
+      "size": 1,
+      "meaning": "Dispatch clears bit 7. A skipped positive active record may receive only the visibility service depending on this bit.",
+      "refs": [
+        "80D369",
+        "80D390",
+        "80D39B"
+      ]
+    },
+    {
+      "base": "Small $43",
+      "offset": "+$01",
+      "size": 1,
+      "meaning": "Even byte displacement $00 through $0E. The three paths converge on owner tracking with different offsets or gating.",
+      "refs": [
+        "88CF4A",
+        "88CF88",
+        "88CFAE",
+        "88CFD7",
+        "88CFEE",
+        "88D002",
+        "88D015",
+        "88D046"
+      ]
+    },
+    {
+      "base": "Small $43",
+      "offset": "+$05",
+      "size": 2,
+      "meaning": "Integer X initialized to 128 in every path. All three final states copy the owner's integer X.",
+      "refs": [
+        "88CF78",
+        "88CFA8",
+        "88CFC7",
+        "88D06F",
+        "88D085",
+        "88D099"
+      ]
+    },
+    {
+      "base": "Small $43",
+      "offset": "+$07",
+      "size": 3,
+      "meaning": "Fractional Y and integer Y word. Zero path starts at 196, the other paths at 62. Only the first path subtracts one pixel per movement call. Final states overwrite the integer alone.",
+      "refs": [
+        "88CF7D",
+        "88CFA3",
+        "88CFCC",
+        "828265",
+        "828271",
+        "88D078",
+        "88D08A",
+        "88D09E"
+      ]
+    },
+    {
+      "base": "Small $43",
+      "offset": "+$0B",
+      "size": 1,
+      "meaning": "Classify by zero, negative or positive. Owner supplies zero first, $80 second, $01 last.",
+      "refs": [
+        "88CF65",
+        "88CF92",
+        "88CA92",
+        "88CB12",
+        "88CB43"
+      ]
+    },
+    {
+      "base": "Small $43",
+      "offset": "+$0C",
+      "size": 2,
+      "meaning": "16-bit pointer to the main slot from the producer's D. No independent ownership check in these tracking states.",
+      "refs": [
+        "88CA9C",
+        "88CB18",
+        "88CB49",
+        "88D06A",
+        "88D080",
+        "88D094"
+      ]
+    },
+    {
+      "base": "Small $43",
+      "offset": "+$0F",
+      "size": 1,
+      "meaning": "Script flags. State 6 tests bit 7 after advancing. State 8 tests both before and after advancing, then holds the marker for the four steps.",
+      "refs": [
+        "848F44",
+        "88D00F",
+        "88D01E",
+        "88D05A"
+      ]
+    },
+    {
+      "base": "Small $43",
+      "offset": "+$11",
+      "size": 1,
+      "meaning": "Attributes are $2B for zero, $29 for negative and $2D for positive.",
+      "refs": [
+        "88CF6B",
+        "88CF96",
+        "88CFBA"
+      ]
+    },
+    {
+      "base": "Small $43",
+      "offset": "+$12",
+      "size": 1,
+      "meaning": "Display order displacement 6 for the rising record, 4 for both others.",
+      "refs": [
+        "88CF8C",
+        "88CFB2",
+        "88CFDB"
+      ]
+    },
+    {
+      "base": "Small $43",
+      "offset": "+$13",
+      "size": 1,
+      "meaning": "Dwell count decremented on an explicit advance. An unarmed state $0E does not consume it.",
+      "refs": [
+        "848F3E",
+        "848EEE",
+        "88D0A5",
+        "88D0AA"
+      ]
+    },
+    {
+      "base": "Small $43",
+      "offset": "+$14",
+      "size": 2,
+      "meaning": "Script cursor. Family $3E selector 1 resolves to $AF:BF29, selector 3 to $AF:BF3F and selector $0D to $AF:BFC5.",
+      "refs": [
+        "848F20",
+        "848F34",
+        "848F38"
+      ]
+    },
+    {
+      "base": "Small $43",
+      "offset": "+$16",
+      "size": 1,
+      "meaning": "Common script family $3E for all variants.",
+      "refs": [
+        "88CF63",
+        "848F0E"
+      ]
+    },
+    {
+      "base": "Small $43",
+      "offset": "+$18",
+      "size": 1,
+      "meaning": "Cleared before classifying the argument.",
+      "refs": [
+        "88CF5F"
+      ]
+    },
+    {
+      "base": "Small $43",
+      "offset": "+$1A",
+      "size": 1,
+      "meaning": "Byte timer reused between variants. Zero path sets 156. Negative path sets 32 only upon reaching a marker, then reloads 32 each time.",
+      "refs": [
+        "88CFF2",
+        "88CFFC",
+        "88D022",
+        "88D028",
+        "88D060"
+      ]
+    },
+    {
+      "base": "Small $43",
+      "offset": "+$1B",
+      "size": 1,
+      "meaning": "Step number 0 through 3. Increment to 4 acknowledges the second request.",
+      "refs": [
+        "88D062",
+        "88D02D",
+        "88D03C",
+        "88D040"
+      ]
+    },
+    {
+      "base": "Small $43",
+      "offset": "+$1C",
+      "size": 2,
+      "meaning": "Signed vertical 8.8 speed. Set to $0100 and subtracted from Y in state 4.",
+      "refs": [
+        "88CF82",
+        "828263"
+      ]
+    },
+    {
+      "base": "Main $65",
+      "offset": "+$01",
+      "size": 1,
+      "meaning": "Owner state routes to the preparation gate, the acknowledgement sequence and active behavior.",
+      "refs": [
+        "88C3B2",
+        "88CA3E",
+        "88CB8E",
+        "88CBEE"
+      ]
+    },
+    {
+      "base": "Main $65",
+      "offset": "+$02",
+      "size": 1,
+      "meaning": "Even owner substate. In state $0E, offsets 0 to $0A separate start, two allocation waits, final wait, health count and delay.",
+      "refs": [
+        "88CAD1",
+        "88CAEB",
+        "88CB22",
+        "88CB55",
+        "88CB61",
+        "88CB7D"
+      ]
+    },
+    {
+      "base": "Main $65",
+      "offset": "+$3D",
+      "size": 1,
+      "meaning": "First allocation gate. Negative marks successful creation. The active phase reuses the byte for a random bit.",
+      "refs": [
+        "88CA52",
+        "88CA58",
+        "88CA97",
+        "88CC63"
+      ]
+    },
+    {
+      "base": "Absolute WRAM",
+      "offset": "$1F3F",
+      "size": 1,
+      "meaning": "Shared synchronization byte. The owner raises it three times and each successive child clears it once. The owner later repurposes it as $80.",
+      "refs": [
+        "88CAF9",
+        "88D004",
+        "88CAFD",
+        "88CB26",
+        "88D048",
+        "88CB2E",
+        "88CB50",
+        "88D017",
+        "88CB5A",
+        "88CBF6"
+      ]
+    },
+    {
+      "base": "Absolute WRAM",
+      "offset": "$1F42",
+      "size": 1,
+      "meaning": "Number of update visits allowed for state $0E. Initialized by a word clear at $1F41. During the encounter the owner can load 60, load 30 or cancel.",
+      "refs": [
+        "88CAA2",
+        "88CC78",
+        "88CC88",
+        "88CBFF",
+        "88D0A2",
+        "88D0A7"
+      ]
+    },
+    {
+      "base": "Main $65",
+      "offset": "+$03",
+      "size": 1,
+      "meaning": "Nested transition selector. At $14 and above the owner may prepare the first child before leaving state $0C.",
+      "refs": [
+        "88C6F9",
+        "84A66D",
+        "88CA48",
+        "84A9D8",
+        "84AA02"
+      ]
+    }
+  ],
+  "pointers": [
+    {
+      "at": "80D299",
+      "width": 2,
+      "bank": "80",
+      "target": "80D380",
+      "use": "80D298",
+      "meaning": "Filtered update pass."
+    },
+    {
+      "at": "80D29E",
+      "width": 2,
+      "bank": "80",
+      "target": "80D35B",
+      "use": "80D29D",
+      "meaning": "Normal update pass."
+    },
+    {
+      "at": "80F455",
+      "width": 2,
+      "bank": "80",
+      "target": "80F59A",
+      "use": "80D36F",
+      "meaning": "Normal pass reads the $43 word from bank $80."
+    },
+    {
+      "at": "80F455",
+      "width": 2,
+      "bank": "80",
+      "target": "80F59A",
+      "use": "80D396",
+      "meaning": "Alternate pass uses the same $43 word."
+    },
+    {
+      "at": "80F59B",
+      "width": 3,
+      "bank": "88",
+      "target": "88CF4A",
+      "use": "80F59A",
+      "meaning": "Full long operand for the selected controller."
+    },
+    {
+      "at": "88CF4F",
+      "width": 2,
+      "bank": "88",
+      "target": "88CF5F",
+      "use": "88CF4C",
+      "meaning": "State displacement $00 in the program-bank table."
+    },
+    {
+      "at": "88CF51",
+      "width": 2,
+      "bank": "88",
+      "target": "88CFE7",
+      "use": "88CF4C",
+      "meaning": "State displacement $02 in the program-bank table."
+    },
+    {
+      "at": "88CF53",
+      "width": 2,
+      "bank": "88",
+      "target": "88CFF8",
+      "use": "88CF4C",
+      "meaning": "State displacement $04 in the program-bank table."
+    },
+    {
+      "at": "88CF55",
+      "width": 2,
+      "bank": "88",
+      "target": "88D00B",
+      "use": "88CF4C",
+      "meaning": "State displacement $06 in the program-bank table."
+    },
+    {
+      "at": "88CF57",
+      "width": 2,
+      "bank": "88",
+      "target": "88D01E",
+      "use": "88CF4C",
+      "meaning": "State displacement $08 in the program-bank table."
+    },
+    {
+      "at": "88CF59",
+      "width": 2,
+      "bank": "88",
+      "target": "88D068",
+      "use": "88CF4C",
+      "meaning": "State displacement $0A in the program-bank table."
+    },
+    {
+      "at": "88CF5B",
+      "width": 2,
+      "bank": "88",
+      "target": "88D07E",
+      "use": "88CF4C",
+      "meaning": "State displacement $0C in the program-bank table."
+    },
+    {
+      "at": "88CF5D",
+      "width": 2,
+      "bank": "88",
+      "target": "88D092",
+      "use": "88CF4C",
+      "meaning": "State displacement $0E in the program-bank table."
+    },
+    {
+      "at": "88CF70",
+      "width": 3,
+      "bank": "84",
+      "target": "848F07",
+      "use": "88CF6F",
+      "meaning": "Parameter zero selector."
+    },
+    {
+      "at": "88CF9B",
+      "width": 3,
+      "bank": "84",
+      "target": "848F07",
+      "use": "88CF9A",
+      "meaning": "Positive-argument selector."
+    },
+    {
+      "at": "88CFBF",
+      "width": 3,
+      "bank": "84",
+      "target": "848F07",
+      "use": "88CFBE",
+      "meaning": "Negative-argument selector."
+    },
+    {
+      "at": "88CFD2",
+      "width": 3,
+      "bank": "82",
+      "target": "828011",
+      "use": "88CFD1",
+      "meaning": "Initial indexed control request."
+    },
+    {
+      "at": "88CF8F",
+      "width": 3,
+      "bank": "82",
+      "target": "8280B4",
+      "use": "88CF8E",
+      "meaning": "Three-byte visibility tail."
+    },
+    {
+      "at": "88CFF9",
+      "width": 3,
+      "bank": "82",
+      "target": "82825D",
+      "use": "88CFF8",
+      "meaning": "Positive-up vertical movement."
+    },
+    {
+      "at": "88D00C",
+      "width": 3,
+      "bank": "84",
+      "target": "848EEA",
+      "use": "88D00B",
+      "meaning": "Positive-argument script tick."
+    },
+    {
+      "at": "88D037",
+      "width": 3,
+      "bank": "82",
+      "target": "828011",
+      "use": "88D036",
+      "meaning": "Four delayed indexed requests."
+    },
+    {
+      "at": "88D04E",
+      "width": 3,
+      "bank": "84",
+      "target": "848F07",
+      "use": "88D04D",
+      "meaning": "Load the final negative-path selector."
+    },
+    {
+      "at": "88D057",
+      "width": 3,
+      "bank": "84",
+      "target": "848EEA",
+      "use": "88D056",
+      "meaning": "Tick until the negative-path marker."
+    },
+    {
+      "at": "80D272",
+      "width": 2,
+      "bank": "80",
+      "target": "80D500",
+      "use": "80D271",
+      "meaning": "Main pass."
+    },
+    {
+      "at": "80D50D",
+      "width": 2,
+      "bank": "80",
+      "target": "80D546",
+      "use": "80D50C",
+      "meaning": "Normal main selector."
+    },
+    {
+      "at": "80F9BD",
+      "width": 2,
+      "bank": "80",
+      "target": "80FBC0",
+      "use": "80D55A",
+      "meaning": "Main $65 word at $F8F3+$CA."
+    },
+    {
+      "at": "80FBC1",
+      "width": 3,
+      "bank": "88",
+      "target": "88C3B2",
+      "use": "80FBC0",
+      "meaning": "Main $65 long entry."
+    },
+    {
+      "at": "88C3C3",
+      "width": 2,
+      "bank": "88",
+      "target": "88CA36",
+      "use": "88C3B4",
+      "meaning": "Owner preparation."
+    },
+    {
+      "at": "88C3C5",
+      "width": 2,
+      "bank": "88",
+      "target": "88CAD1",
+      "use": "88C3B4",
+      "meaning": "Three acknowledgements."
+    },
+    {
+      "at": "88C3C7",
+      "width": 2,
+      "bank": "88",
+      "target": "88CBC6",
+      "use": "88C3B4",
+      "meaning": "Active owner."
+    },
+    {
+      "at": "88CADA",
+      "width": 2,
+      "bank": "88",
+      "target": "88CAE6",
+      "use": "88CAD3",
+      "meaning": "Start rise."
+    },
+    {
+      "at": "88CADC",
+      "width": 2,
+      "bank": "88",
+      "target": "88CAFD",
+      "use": "88CAD3",
+      "meaning": "Request second child."
+    },
+    {
+      "at": "88CADE",
+      "width": 2,
+      "bank": "88",
+      "target": "88CB2E",
+      "use": "88CAD3",
+      "meaning": "Request third child."
+    },
+    {
+      "at": "88CAE0",
+      "width": 2,
+      "bank": "88",
+      "target": "88CB5A",
+      "use": "88CAD3",
+      "meaning": "Wait for third child."
+    },
+    {
+      "at": "88CAE2",
+      "width": 2,
+      "bank": "88",
+      "target": "88CB64",
+      "use": "88CAD3",
+      "meaning": "Count health."
+    },
+    {
+      "at": "88CAE4",
+      "width": 2,
+      "bank": "88",
+      "target": "88CB88",
+      "use": "88CAD3",
+      "meaning": "Wait for active phase."
+    },
+    {
+      "at": "88CA85",
+      "width": 3,
+      "bank": "82",
+      "target": "8282D3",
+      "use": "88CA84",
+      "meaning": "Argument zero allocation."
+    },
+    {
+      "at": "88CB03",
+      "width": 3,
+      "bank": "82",
+      "target": "8282D3",
+      "use": "88CB02",
+      "meaning": "Argument $80 allocation."
+    },
+    {
+      "at": "88CB34",
+      "width": 3,
+      "bank": "82",
+      "target": "8282D3",
+      "use": "88CB33",
+      "meaning": "Argument 1 allocation."
+    },
+    {
+      "at": "88CAA9",
+      "width": 3,
+      "bank": "82",
+      "target": "828321",
+      "use": "88CAA8",
+      "meaning": "First companion main allocation."
+    },
+    {
+      "at": "88CABA",
+      "width": 3,
+      "bank": "82",
+      "target": "828321",
+      "use": "88CAB9",
+      "meaning": "Second companion main allocation."
+    },
+    {
+      "at": "88D0AB",
+      "width": 3,
+      "bank": "84",
+      "target": "848EEA",
+      "use": "88D0AA",
+      "meaning": "Tick only while allowance remains."
+    },
+    {
+      "at": "88CC39",
+      "width": 2,
+      "bank": "88",
+      "target": "88CC41",
+      "use": "88CBCE",
+      "meaning": "Active action word zero."
+    },
+    {
+      "at": "AFA0BA",
+      "width": 3,
+      "bank": "AF",
+      "target": "AFBEFE",
+      "use": "848F1C",
+      "meaning": "Script family $3E directory record. Bank read at $84:8F24."
+    },
+    {
+      "at": "868313",
+      "width": 2,
+      "bank": "86",
+      "target": "86881A",
+      "use": "828021",
+      "meaning": "Request word at DB=$86 for Y=$01E0. High byte at the following offset read by $82:8026."
+    },
+    {
+      "at": "868315",
+      "width": 2,
+      "bank": "86",
+      "target": "868823",
+      "use": "828021",
+      "meaning": "Request word at DB=$86 for Y=$01E2. High byte at the following offset read by $82:8026."
+    },
+    {
+      "at": "868317",
+      "width": 2,
+      "bank": "86",
+      "target": "86882C",
+      "use": "828021",
+      "meaning": "Request word at DB=$86 for Y=$01E4. High byte at the following offset read by $82:8026."
+    },
+    {
+      "at": "868319",
+      "width": 2,
+      "bank": "86",
+      "target": "868835",
+      "use": "828021",
+      "meaning": "Request word at DB=$86 for Y=$01E6. High byte at the following offset read by $82:8026."
+    },
+    {
+      "at": "86831D",
+      "width": 2,
+      "bank": "86",
+      "target": "868843",
+      "use": "828021",
+      "meaning": "Request word at DB=$86 for Y=$01EA. High byte at the following offset read by $82:8026."
+    },
+    {
+      "at": "88C3C1",
+      "width": 2,
+      "bank": "88",
+      "target": "88C6C0",
+      "use": "88C3B4",
+      "meaning": "Owner state $0A. Interaction branch shown from $88:C6E4."
+    },
+    {
+      "at": "88CA37",
+      "width": 3,
+      "bank": "84",
+      "target": "84A66D",
+      "use": "88CA36",
+      "meaning": "Shared transition dispatch."
+    },
+    {
+      "at": "84A672",
+      "width": 2,
+      "bank": "84",
+      "target": "84A68C",
+      "use": "84A66F",
+      "meaning": "Initial transition step."
+    },
+    {
+      "at": "84A686",
+      "width": 2,
+      "bank": "84",
+      "target": "84A95D",
+      "use": "84A66F",
+      "meaning": "Offset $14, ending shown from $84:A9CD."
+    },
+    {
+      "at": "84A688",
+      "width": 2,
+      "bank": "84",
+      "target": "84A9E5",
+      "use": "84A66F",
+      "meaning": "Offset $16."
+    },
+    {
+      "at": "80F9C9",
+      "width": 2,
+      "bank": "80",
+      "target": "80FBDE",
+      "use": "80D55A",
+      "meaning": "Main $6B word."
+    },
+    {
+      "at": "80FBDF",
+      "width": 3,
+      "bank": "88",
+      "target": "88E53F",
+      "use": "80FBDE",
+      "meaning": "Companion entry."
+    },
+    {
+      "at": "88E544",
+      "width": 2,
+      "bank": "88",
+      "target": "88E550",
+      "use": "88E541",
+      "meaning": "Initial $6B state."
+    }
+  ],
+  "gaps": [
+    "X1 USA SHA-1 449A00631208FBCC8D58209E66D0D488674B7FB1. No type 1 $43 among 1,147 tuples. Stage $0C index 1 is type 3 $65, parameter 0 at (128,176). HunterBaseStudio's event category and ObjectId are distinct. Keep these children dynamic. The $87:B8F5 writer uses the main allocator instead.",
+    "With uninterrupted dispatch, family $3E selector 1 reaches bit 7 after 48+16+16+32 ticks. The four steps then take 128 visits, for 240 visits after initialization. Selector 3 reaches bit 7 after 48+4 ticks. These counts exclude owner waits, admission delays and initialization. A missed first allocation could leave the owner waiting for an acknowledgement. No live stall has been demonstrated.",
+    "Static controller evidence supports the later Sigma phase under the existing $65 slot. It does not establish visual identities of the three children, all gate timings, lifetime after owner retirement or parity with the empty WolfSigma class. No local owner validation or release appears in the three follow states."
+  ]
+}

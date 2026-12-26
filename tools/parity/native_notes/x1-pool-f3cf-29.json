@@ -1,0 +1,1522 @@
+{
+  "id": "x1-pool-f3cf-29",
+  "game": "X1",
+  "title": "Storm Eagle wind puff, allocation clock and retirement",
+  "summary": "X1 USA v1.0 has no family 1 $29 or regular actor $52 placement in the thirteen stage lists. Type 2 event $20 instead appears at $85:94CC (stage 5, index 105, parameter 0, X 7040, Y 160) and $85:A21B (stage 10, index 56, parameter 0, X 4224, Y 624). Both match the packages. The room retries body $52 after a strict crossing and camera alignment. During active wind, Storm Eagle attempts one $1928-pool puff every third visit before evaluating player displacement. An uninterrupted 120, 240 or 360 visits therefore permit 40, 80 or 120 attempts regardless of capacity. A successfully initialized puff takes one shared random byte for its signed pixel offset. It moves on 23 subsequent eligible visits and retires before movement on script tick 24. With unchanged facing that gives 14720 subpixels outward and 4416 upward from the randomized start.",
+  "sources": [
+    "MegaEDXCore/Research/mmx1-storm-eagle.json",
+    "docs/bosses/review/X1-StormEagle.md",
+    "docs/bosses/encounters/X1-StormEagle.md",
+    "XSharp.Bosses.X1/Controllers/StormEagleControl.cs",
+    "XSharp.Bosses.X1/Eagle.cs",
+    "XSharp.Bosses.X1/EagleWind.cs",
+    "XSharp/Engine/Entities/Effects/X1ExpandingSmoke.cs",
+    "XSharp.Tests/X1StormEagleControlTests.cs",
+    "XSharp/Engine/BaseEngine.cs",
+    "EnemyExtractor/RomImage.cs"
+  ],
+  "blocks": [
+    {
+      "at": "80D3B1",
+      "count": 17,
+      "m": 8,
+      "x": 8,
+      "role": "Resolve room event ID $20 in the type 2 scanner.",
+      "notes": {
+        "80D3B3": "Visit sixteen $10-byte room records starting at $1D08.",
+        "80D3BB": "Skip an inactive room record.",
+        "80D3BD": "Read the room record ID at +$0A.",
+        "80D3C1": "Use $80:F5B0 + $40 for this ID."
+      }
+    },
+    {
+      "at": "80D3D2",
+      "count": 17,
+      "m": 8,
+      "x": 8,
+      "role": "Resolve the same event in the alternate scan.",
+      "notes": {
+        "80D3DC": "This alternate scan updates only negative status.",
+        "80D3E2": "The second scan uses the same program-bank room table."
+      }
+    },
+    {
+      "at": "80F696",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Call the encounter trigger.",
+      "notes": {
+        "80F696": "Enter bank $87 with D still on the room record."
+      }
+    },
+    {
+      "at": "87FD4F",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Select the room phase.",
+      "notes": {
+        "87FD51": "Use even offsets in a three-word program-bank table."
+      }
+    },
+    {
+      "at": "87FD5A",
+      "count": 7,
+      "m": 8,
+      "x": 8,
+      "role": "Reject an initial sample already past the boundary.",
+      "notes": {
+        "87FD5C": "Advance the room record to phase two.",
+        "87FD65": "If event X is already less than player X, retire the event. Equality keeps it armed."
+      }
+    },
+    {
+      "at": "87FD68",
+      "count": 1,
+      "m": 16,
+      "x": 8,
+      "role": "Retire a late trigger.",
+      "notes": {
+        "87FD68": "No actor is allocated on this path."
+      }
+    },
+    {
+      "at": "87FD6C",
+      "count": 5,
+      "m": 8,
+      "x": 8,
+      "role": "Require a strict crossing after arming.",
+      "notes": {
+        "87FD73": "Now event X below player X starts the hold. Equality continues waiting."
+      }
+    },
+    {
+      "at": "87FD76",
+      "count": 10,
+      "m": 16,
+      "x": 8,
+      "role": "Set the normal encounter bounds.",
+      "notes": {
+        "87FD7B": "Stage nine and above choose the refight branch.",
+        "87FD80": "Write $1B60 to both horizontal limits.",
+        "87FD89": "Fix the vertical limits at 47."
+      }
+    },
+    {
+      "at": "87FD91",
+      "count": 8,
+      "m": 16,
+      "x": 8,
+      "role": "Join both paths to request the room hold.",
+      "notes": {
+        "87FD94": "Refight horizontal limits are $1060.",
+        "87FD9A": "Both paths select byte A before the hold call.",
+        "87FDA0": "Increment the pending latch once.",
+        "87FDA5": "Phase four continues immediately into the alignment check."
+      }
+    },
+    {
+      "at": "87FDA7",
+      "count": 5,
+      "m": 8,
+      "x": 8,
+      "role": "Request a regular boss record only after camera alignment.",
+      "notes": {
+        "87FDAF": "An unaligned camera returns with the pending latch intact.",
+        "87FDB1": "This different allocator scans $0E68 through $1228 exclusive, stride $40. Both exits return M8 X16."
+      }
+    },
+    {
+      "at": "87FDB5",
+      "count": 6,
+      "m": 8,
+      "x": 16,
+      "role": "Spawn regular actor $52 on success.",
+      "notes": {
+        "87FDB5": "Pool exhaustion leaves phase four pending. The next room visit retries.",
+        "87FDB7": "Set the activation byte on a free regular record.",
+        "87FDBC": "Store ID $52 before releasing the room record.",
+        "87FDBF": "Only success clears the pending latch here."
+      }
+    },
+    {
+      "at": "87FDC6",
+      "count": 1,
+      "m": 16,
+      "x": 8,
+      "role": "Keep the pending room record.",
+      "notes": {
+        "87FDC6": "Camera mismatch enters in M16 X8. Slot failure enters in M8 X16. RTL has no width-dependent operand."
+      }
+    },
+    {
+      "at": "80D267",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "Choose a regular actor pass.",
+      "notes": {
+        "80D26A": "A zero pass selector runs the regular actor scanner.",
+        "80D26F": "The alternate scan skips that call."
+      }
+    },
+    {
+      "at": "80D271",
+      "count": 12,
+      "m": 8,
+      "x": 8,
+      "role": "Order actor emission before camera processing and the small pool.",
+      "notes": {
+        "80D271": "The boss can reserve a small slot during this call.",
+        "80D27C": "A nonzero selector skips the player service.",
+        "80D288": "The same selector can bypass the camera calls before the small-object pass at $80:D293.",
+        "80D28A": "On the normal path the camera update follows the actor scan."
+      }
+    },
+    {
+      "at": "80D293",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "Choose the regular or restricted scanner in the main update.",
+      "notes": {
+        "80D293": "Read the global pass selector.",
+        "80D296": "Zero chooses the full pass.",
+        "80D298": "A nonzero selector restricts updates to negative status slots.",
+        "80D29B": "Skip the full pass after the restricted call."
+      }
+    },
+    {
+      "at": "80D29D",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Invoke the full pass.",
+      "notes": {
+        "80D29D": "All nonzero activation bytes qualify."
+      }
+    },
+    {
+      "at": "80D35B",
+      "count": 19,
+      "m": 8,
+      "x": 8,
+      "role": "Scan the $1928 pool in ascending slot order.",
+      "notes": {
+        "80D35D": "Start with D at $1928. Each record occupies $20 bytes.",
+        "80D361": "Select byte A and indexes for each slot.",
+        "80D365": "Skip a zero status. This pass accepts either sign for every active slot.",
+        "80D369": "Clear bit 7 of the submission marker before running the controller.",
+        "80D36D": "Double local ID $29 to byte offset $52.",
+        "80D36F": "JSR reads a word in program bank $80. The bridge returns to the stride calculation.",
+        "80D378": "Stop at $1D08 exclusive after 31 records."
+      }
+    },
+    {
+      "at": "80D380",
+      "count": 14,
+      "m": 8,
+      "x": 8,
+      "role": "Use the alternate scan when status bit 7 matters.",
+      "notes": {
+        "80D38A": "A zero status skips all work.",
+        "80D38C": "A positive status bypasses control logic. A negative status permits the update.",
+        "80D390": "Clear the old high marker bit only along the update path.",
+        "80D396": "Use the same program-bank word as the full scan.",
+        "80D399": "Skip the presentation-only path after the bridge returns."
+      }
+    },
+    {
+      "at": "80D39B",
+      "count": 10,
+      "m": 8,
+      "x": 8,
+      "role": "Handle positive status without advancing controller state.",
+      "notes": {
+        "80D39D": "Skip this record unless +$0E still has bit 7 set.",
+        "80D39F": "Recheck the camera window for an already marked record.",
+        "80D3A3": "Both active paths and empty records join the stride.",
+        "80D3AC": "Loop back to the next TCD while below the exclusive limit."
+      }
+    },
+    {
+      "at": "80F518",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Call the controller through the selected bridge.",
+      "notes": {
+        "80F518": "The JSL carries all three target bytes and leaves the current slot in D.",
+        "80F51C": "Return from the local indexed call in either scanner."
+      }
+    },
+    {
+      "at": "80D500",
+      "count": 14,
+      "m": 8,
+      "x": 8,
+      "role": "Visit regular actors in the separate $0E68 pool.",
+      "notes": {
+        "80D502": "The parent is dispatched in one of fifteen $40-byte records.",
+        "80D506": "Each iteration selects byte A and indexes.",
+        "80D50A": "Only active slots call the dispatcher.",
+        "80D515": "End at $1228 exclusive."
+      }
+    },
+    {
+      "at": "80D546",
+      "count": 12,
+      "m": 8,
+      "x": 8,
+      "role": "Resolve regular actor $52.",
+      "notes": {
+        "80D556": "Load the actor ID from the current regular record.",
+        "80D558": "ID $52 doubles to $A4.",
+        "80D55A": "The indexed jump uses $80:F8F3 + $A4. This table is distinct from the child pool."
+      }
+    },
+    {
+      "at": "80FB61",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Enter Storm Eagle through the regular actor bridge.",
+      "notes": {
+        "80FB61": "Call the boss with D on a regular actor.",
+        "80FB65": "Return directly to the regular scanner."
+      }
+    },
+    {
+      "at": "87DE63",
+      "count": 5,
+      "m": 8,
+      "x": 8,
+      "role": "Count eligible parent calls before reserving a small record.",
+      "notes": {
+        "87DE63": "Decrement parent +$39 first.",
+        "87DE65": "A nonzero result returns immediately with byte registers.",
+        "87DE69": "Reload three before the slot search. Failure still consumes this opportunity.",
+        "87DE6B": "The allocator returns X16 on both outcomes. D still identifies the boss."
+      }
+    },
+    {
+      "at": "87DE6F",
+      "count": 14,
+      "m": 8,
+      "x": 16,
+      "role": "Seed the child from the current boss position and facing.",
+      "notes": {
+        "87DE6F": "Failure reaches $87:DE90 in M8 X16 with no writes to a child.",
+        "87DE71": "Success raises activation to one, a positive status.",
+        "87DE76": "Use ID $29 in the $1928 pool.",
+        "87DE7D": "Only direction bit $40 passes from the boss to the child.",
+        "87DE84": "Copy the whole-pixel X word.",
+        "87DE8A": "Add 26 to the boss integer Y.",
+        "87DE8D": "No owner pointer, parameter or fractional position byte is written on this path."
+      }
+    },
+    {
+      "at": "87DE90",
+      "count": 2,
+      "m": 16,
+      "x": 16,
+      "role": "Restore byte registers after the allocation attempt.",
+      "notes": {
+        "87DE90": "The shown widths follow successful fallthrough. Failed allocation enters this same SEP with M8 X16. Both exits become M8 X8.",
+        "87DE92": "The nonzero timer branch also arrives here in M8 X8."
+      }
+    },
+    {
+      "at": "87D85C",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Select the regular actor phase.",
+      "notes": {
+        "87D85E": "Even offsets select four bank-$87 words. The combat route is offset $04."
+      }
+    },
+    {
+      "at": "87D9A1",
+      "count": 11,
+      "m": 8,
+      "x": 8,
+      "role": "Run the chosen attack before testing the body for damage.",
+      "notes": {
+        "87D9A7": "Action zero enters the wind subtable.",
+        "87D9AA": "Perform the body marker check after the action.",
+        "87D9B7": "The later hit check cannot undo the allocation attempt already made by this action."
+      }
+    },
+    {
+      "at": "87DA2A",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Select the wind substep.",
+      "notes": {
+        "87DA2C": "Body +$03 selects setup, descent, active wind or rest by even byte offset."
+      }
+    },
+    {
+      "at": "87DA37",
+      "count": 11,
+      "m": 8,
+      "x": 8,
+      "role": "Seed the independent three-visit effect timer.",
+      "notes": {
+        "87DA39": "Preselect active wind. An airborne start can change this step.",
+        "87DA3D": "Initialize the effect timer to three before any active visit.",
+        "87DA45": "Draw once for the attack duration. Allocated puffs draw separately at initialization.",
+        "87DA4A": "An even result tests the next bit. An odd result chooses 240."
+      }
+    },
+    {
+      "at": "87DA51",
+      "count": 4,
+      "m": 16,
+      "x": 8,
+      "role": "Distinguish the remaining durations.",
+      "notes": {
+        "87DA52": "Low bits 00 choose 120. Low bits 10 choose 360."
+      }
+    },
+    {
+      "at": "87DA59",
+      "count": 25,
+      "m": 16,
+      "x": 8,
+      "role": "Choose whether to start on the ground.",
+      "notes": {
+        "87DA5C": "Store 120, 240 or 360 in the word at +$34.",
+        "87DA62": "On the ground keep substep $04.",
+        "87DA66": "An airborne body chooses substep $02 and starts down.",
+        "87DA84": "Compare distance from the computed center to 240 pixels.",
+        "87DA89": "Below the threshold retain descent. Otherwise tail-jump to attack selection."
+      }
+    },
+    {
+      "at": "87DA8E",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Retain descent.",
+      "notes": {
+        "87DA8E": "No effect count has been consumed yet."
+      }
+    },
+    {
+      "at": "87DA8F",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "Prepare grounded wind.",
+      "notes": {
+        "87DA93": "Select the active script, then wait for the next action dispatch."
+      }
+    },
+    {
+      "at": "87DA98",
+      "count": 14,
+      "m": 8,
+      "x": 8,
+      "role": "Delay active emission until landing.",
+      "notes": {
+        "87DAAC": "No contact bit $04 leaves the body descending.",
+        "87DAB6": "Clear the airborne flag.",
+        "87DABA": "Enter substep $04 without decrementing the effect timer here."
+      }
+    },
+    {
+      "at": "87DABD",
+      "count": 25,
+      "m": 8,
+      "x": 8,
+      "role": "Attempt the puff before testing the player position.",
+      "notes": {
+        "87DABD": "Advance the body script first.",
+        "87DAC1": "Call the effect clock. Both allocation outcomes proceed to the push test.",
+        "87DACC": "An unsigned borrow admits a player above the boss.",
+        "87DAD1": "For a player below the boss, a separation of 16 or more skips the push.",
+        "87DAD3": "Two shifts in word mode move bit 6 of +$11 to carry.",
+        "87DADA": "Carry set selects the rightward branch.",
+        "87DADE": "Clear facing bit requires player X strictly less than boss X.",
+        "87DAE4": "Subtract 512 subpixels from the player position and propagate borrow. No velocity field is changed."
+      }
+    },
+    {
+      "at": "87DAF6",
+      "count": 10,
+      "m": 16,
+      "x": 8,
+      "role": "Test the rightward push.",
+      "notes": {
+        "87DAF8": "A player left of the boss fails the test. Equality qualifies in this direction.",
+        "87DAFE": "Add two pixels to player X and propagate carry."
+      }
+    },
+    {
+      "at": "87DB0E",
+      "count": 12,
+      "m": 16,
+      "x": 8,
+      "role": "Decrement the independent wind duration.",
+      "notes": {
+        "87DB0E": "Skipped pushes arrive with M16. Completed pushes can arrive with M8. REP normalizes both before the word decrement.",
+        "87DB10": "Only active calls consume the wind duration, including one with a failed slot request.",
+        "87DB14": "On a nonzero duration retain active wind.",
+        "87DB18": "Seed a 40-visit rest in the low byte after the duration word reaches zero.",
+        "87DB24": "Select substep six. No further effect requests are made in the rest step."
+      }
+    },
+    {
+      "at": "87DB27",
+      "count": 5,
+      "m": 8,
+      "x": 8,
+      "role": "Use the low byte as the rest timer.",
+      "notes": {
+        "87DB2D": "Keep resting until the byte reaches zero.",
+        "87DB2F": "Request the next attack."
+      }
+    },
+    {
+      "at": "8282D3",
+      "count": 13,
+      "m": 8,
+      "x": 8,
+      "role": "Test all 31 slots for a free first word.",
+      "notes": {
+        "8282D5": "Start at the same $1928 base as the two scanners.",
+        "8282D8": "Test +$00 and +$01 together with a word load.",
+        "8282DB": "Zero branches to success with M16 X16.",
+        "8282E3": "Advance by $20 until the exclusive $1D08 bound.",
+        "8282EA": "On exhaustion A=1, Z clear. X is still wide."
+      }
+    },
+    {
+      "at": "82833B",
+      "count": 2,
+      "m": 16,
+      "x": 16,
+      "role": "Return the free index in X.",
+      "notes": {
+        "82833B": "Set M and Z, keeping X sixteen bits wide."
+      }
+    },
+    {
+      "at": "83F49D",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Dispatch by the small record phase.",
+      "notes": {
+        "83F49D": "Load a byte offset from +$01.",
+        "83F49F": "Read two-byte entries in program bank $83. The first handler begins after two words and there is no range check."
+      }
+    },
+    {
+      "at": "83F4A6",
+      "count": 24,
+      "m": 8,
+      "x": 8,
+      "role": "Initialize the record and handle the clear direction bit.",
+      "notes": {
+        "83F4A8": "Set phase $02 for the next dispatch.",
+        "83F4AA": "Clear +$18 and choose submission table offset zero.",
+        "83F4B0": "Set script family $17.",
+        "83F4B4": "Install selector zero before adjusting attributes.",
+        "83F4BC": "OR $34 into +$11 without changing the incoming direction bit $40.",
+        "83F4BF": "The second left shift moves bit 6 into carry. REP changes accumulator width without clearing carry.",
+        "83F4C2": "Set carry selects the positive branch with M16 X8.",
+        "83F4C7": "A clear bit seeds horizontal speed $FC00, or -1024 subpixels per update.",
+        "83F4CD": "Keep only the low eight bits of the helper result.",
+        "83F4D5": "Add the negated displacement to the whole-pixel X coordinate.",
+        "83F4D7": "Join the shared position store with M16 X8."
+      }
+    },
+    {
+      "at": "83F4D9",
+      "count": 6,
+      "m": 16,
+      "x": 8,
+      "role": "Initialize the positive direction.",
+      "notes": {
+        "83F4DC": "Seed horizontal speed $0400 or +1024 subpixels per update.",
+        "83F4E2": "Use the same low-byte mask.",
+        "83F4E6": "Add the unsigned displacement to whole-pixel X."
+      }
+    },
+    {
+      "at": "83F4E8",
+      "count": 8,
+      "m": 16,
+      "x": 8,
+      "role": "Finish initialization and submit before the first motion update.",
+      "notes": {
+        "83F4E8": "Store only the integer X word. The fractional byte is outside this store.",
+        "83F4EA": "Clear the vertical speed word.",
+        "83F4F0": "Write $20 to +$1F.",
+        "83F4F4": "Write $10 to +$1E.",
+        "83F4F6": "The first visit attempts submission directly, without an explicit script tick or integration."
+      }
+    },
+    {
+      "at": "83F4FA",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "Advance the script before testing the lifetime marker.",
+      "notes": {
+        "83F4FA": "Decrement or refresh the script duration and marker first.",
+        "83F500": "A clear marker bit 7 permits movement.",
+        "83F502": "A negative marker releases the slot immediately, skipping motion and submission."
+      }
+    },
+    {
+      "at": "83F506",
+      "count": 6,
+      "m": 8,
+      "x": 8,
+      "role": "Use the clear-bit movement helper.",
+      "notes": {
+        "83F506": "Reread the current attribute. The branch uses its bit 6.",
+        "83F50A": "Carry set after two shifts selects the opposite helper.",
+        "83F50C": "Call the clear-bit movement routine.",
+        "83F510": "Both directions converge on the submission check."
+      }
+    },
+    {
+      "at": "83F512",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Use the set-bit movement helper.",
+      "notes": {
+        "83F512": "Call the routine chosen by +$11 bit 6 set."
+      }
+    },
+    {
+      "at": "83F516",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Check the moved position.",
+      "notes": {
+        "83F516": "No branch here frees the record merely for leaving the camera window."
+      }
+    },
+    {
+      "at": "849086",
+      "count": 13,
+      "m": 16,
+      "x": 8,
+      "role": "Draw a displacement byte from the shared seed.",
+      "notes": {
+        "849086": "Save the caller status. Both initialization paths enter with M16 X8.",
+        "84908E": "Form three times the old seed modulo 65536.",
+        "849091": "Move the high byte of the product into low A.",
+        "849094": "Replace the seed high byte with that product byte.",
+        "84909B": "Replace the low seed byte with its old value plus the new high byte modulo 256. The caller masks this result to eight bits.",
+        "84909E": "Restore M16 X8 for this use."
+      }
+    },
+    {
+      "at": "84909F",
+      "count": 1,
+      "m": 16,
+      "x": 8,
+      "role": "Return with the displacement in low A.",
+      "notes": {
+        "84909F": "The caller consumes the byte as an integer pixel offset."
+      }
+    },
+    {
+      "at": "8281B2",
+      "count": 15,
+      "m": 8,
+      "x": 8,
+      "role": "Accelerate upward and subtract horizontal speed units.",
+      "notes": {
+        "8281B2": "Save M8 X8 for the final PLP.",
+        "8281BD": "Add the unsigned byte at +$1E to the signed upward speed.",
+        "8281C2": "Read only +$1F despite the word load.",
+        "8281CB": "Negate acceleration minus speed to obtain previous horizontal speed minus $20.",
+        "8281CD": "Join the integrator with M16 X8."
+      }
+    },
+    {
+      "at": "8281CF",
+      "count": 13,
+      "m": 8,
+      "x": 8,
+      "role": "Accelerate upward and add horizontal speed units.",
+      "notes": {
+        "8281DA": "Add $10 to upward speed, as on the other path.",
+        "8281DF": "Mask the word at +$1F to one byte. The next record contributes no acceleration bits.",
+        "8281E4": "Add $20 to the initially negative horizontal speed.",
+        "8281E6": "The same integrator handles both directions."
+      }
+    },
+    {
+      "at": "82820B",
+      "count": 25,
+      "m": 16,
+      "x": 8,
+      "role": "Apply the updated speeds to the fractional and integer bytes.",
+      "notes": {
+        "828211": "Add horizontal speed across the fractional byte and the low integer X byte.",
+        "82821C": "Carry and sign extension reach high X.",
+        "828225": "Subtract positive upward speed from Y.",
+        "82822B": "Use absolute scratch byte $0000 to extend the signed Y speed.",
+        "828237": "Propagate sign and borrow into the high Y byte.",
+        "82823C": "Restore the saved byte register widths."
+      }
+    },
+    {
+      "at": "82823D",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Return from either movement path.",
+      "notes": {
+        "82823D": "The child now attempts submission with byte registers."
+      }
+    },
+    {
+      "at": "8280B4",
+      "count": 18,
+      "m": 8,
+      "x": 8,
+      "role": "Test the position against the integer camera window.",
+      "notes": {
+        "8280C3": "The biased unsigned test accepts camera-relative X from -32 through 287.",
+        "8280D2": "Y from -16 through 239 reaches the pass handler.",
+        "8280D6": "An off-window position clears the marker. The child does not use this result as a lifetime test."
+      }
+    },
+    {
+      "at": "8280D9",
+      "count": 8,
+      "m": 16,
+      "x": 8,
+      "role": "Dispatch a record that passed the integer camera window.",
+      "notes": {
+        "8280DD": "Mark the record $81 before the queue-specific capacity test.",
+        "8280E7": "The initialized offset zero selects the first word of the program-bank table."
+      }
+    },
+    {
+      "at": "82810B",
+      "count": 11,
+      "m": 8,
+      "x": 8,
+      "role": "Append the slot only if queue capacity remains.",
+      "notes": {
+        "828110": "Return without appending when the count is already 32.",
+        "828117": "Write D into the queue at $0960 + 2*count.",
+        "82811C": "Increment the count after storing."
+      }
+    },
+    {
+      "at": "828398",
+      "count": 6,
+      "m": 8,
+      "x": 8,
+      "role": "Free the current slot.",
+      "notes": {
+        "82839A": "Zero the entire word tested by the allocator.",
+        "82839C": "Clear both nested steps. The release does not reset fractional position.",
+        "82839E": "Also clear the marker and script flag bytes."
+      }
+    },
+    {
+      "at": "848EEA",
+      "count": 16,
+      "m": 8,
+      "x": 8,
+      "role": "Advance an existing control record.",
+      "notes": {
+        "848EEE": "Decrement duration on each eligible tick.",
+        "848EF0": "A nonzero duration skips the reload.",
+        "848EFA": "Step by three bytes in the common control stream.",
+        "848EFF": "A clear old marker bit 7 selects the next record directly with M16 X8. The effect retires on its first negative marker.",
+        "848F05": "The alternate relative jump therefore does not contribute to a surviving puff."
+      }
+    },
+    {
+      "at": "848F07",
+      "count": 24,
+      "m": 8,
+      "x": 8,
+      "role": "Initialize a script without consuming a duration tick.",
+      "notes": {
+        "848F0E": "Read +$16 as an unsigned byte and multiply by three.",
+        "848F1C": "For family $17 read the low word at $AF:A045.",
+        "848F24": "The third byte supplies DBR $AF.",
+        "848F34": "Selector zero reads relative offset $0010 at $AF:AE30.",
+        "848F36": "Add the base to reach $AF:AE40."
+      }
+    },
+    {
+      "at": "848F38",
+      "count": 14,
+      "m": 16,
+      "x": 16,
+      "role": "Load the control timer and marker.",
+      "notes": {
+        "848F38": "The shown M16 X16 entry is the selector path. Reload from a tick reaches this store in M16 X8. The next SEP establishes byte indexes for both.",
+        "848F3E": "The first duration is six. Remaining preterminal durations are five, five, three, three and two.",
+        "848F44": "Bit 7 first becomes set after 24 ticks, on the seventh record.",
+        "848F4F": "A nonzero duration branches directly to this restore.",
+        "848F50": "Restore the status saved by the corresponding entry point."
+      }
+    },
+    {
+      "at": "848F51",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Return to the puff.",
+      "notes": {
+        "848F51": "Both local callers resume with byte registers."
+      }
+    }
+  ],
+  "fields": [
+    {
+      "base": "Low WRAM",
+      "offset": "$1F17",
+      "size": 1,
+      "meaning": "On the main update path zero selects the regular scan and nonzero selects the status-sensitive scan.",
+      "refs": [
+        "80D293",
+        "80D296"
+      ]
+    },
+    {
+      "base": "Pool record at $1928 + $20*n, n from 0 through 30",
+      "offset": "+$00",
+      "size": 1,
+      "meaning": "Positive activation enters the full scan. The alternate scan can resubmit a marked slot without running it.",
+      "refs": [
+        "87DE71",
+        "80D363",
+        "80D388",
+        "80D38C",
+        "82839A"
+      ]
+    },
+    {
+      "base": "Pool record at $1928 + $20*n, n from 0 through 30",
+      "offset": "+$01",
+      "size": 1,
+      "meaning": "Phase byte tested with status during allocation. Zero initializes. Two advances the active effect.",
+      "refs": [
+        "8282D8",
+        "83F49D",
+        "83F4A8",
+        "82839A"
+      ]
+    },
+    {
+      "base": "Pool record at $1928 + $20*n, n from 0 through 30",
+      "offset": "+$04",
+      "size": 3,
+      "meaning": "X in 1/256 pixel units. Parent copy and initial random offset affect only integer +$05..+$06. Integration includes the retained low fraction.",
+      "refs": [
+        "87DE84",
+        "83F4D5",
+        "83F4E6",
+        "83F4E8",
+        "82820D",
+        "828211",
+        "82821E"
+      ]
+    },
+    {
+      "base": "Pool record at $1928 + $20*n, n from 0 through 30",
+      "offset": "+$07",
+      "size": 3,
+      "meaning": "Y in 1/256 pixel units. Integer part starts 26 pixels below the boss. Positive upward speed is subtracted.",
+      "refs": [
+        "87DE8D",
+        "828223",
+        "828227",
+        "82823A"
+      ]
+    },
+    {
+      "base": "Pool record at $1928 + $20*n, n from 0 through 30",
+      "offset": "+$0A",
+      "size": 1,
+      "meaning": "Local ID $29. The full and restricted scans both use the program-bank $F3CF table.",
+      "refs": [
+        "87DE76",
+        "80D36B",
+        "80D392"
+      ]
+    },
+    {
+      "base": "Pool record at $1928 + $20*n, n from 0 through 30",
+      "offset": "+$0E",
+      "size": 1,
+      "meaning": "Submission marker. Clearing this byte on camera failure does not release the record.",
+      "refs": [
+        "80D369",
+        "80D390",
+        "80D39B",
+        "8280D6",
+        "8280DD"
+      ]
+    },
+    {
+      "base": "Pool record at $1928 + $20*n, n from 0 through 30",
+      "offset": "+$0F",
+      "size": 1,
+      "meaning": "Script marker. Bit 7 after a tick triggers release before any motion.",
+      "refs": [
+        "848F44",
+        "83F4FE",
+        "83F500",
+        "83F502"
+      ]
+    },
+    {
+      "base": "Pool record at $1928 + $20*n, n from 0 through 30",
+      "offset": "+$11",
+      "size": 1,
+      "meaning": "Attribute byte. The spawner copies bit $40, the initializer adds $34 and movement selects acceleration from the current bit 6.",
+      "refs": [
+        "87DE7D",
+        "83F4BA",
+        "83F4BC",
+        "83F4BF",
+        "83F506",
+        "83F509"
+      ]
+    },
+    {
+      "base": "Pool record at $1928 + $20*n, n from 0 through 30",
+      "offset": "+$12",
+      "size": 1,
+      "meaning": "Submission table offset zero selects the queue at $0960.",
+      "refs": [
+        "83F4AC",
+        "8280E1",
+        "828117"
+      ]
+    },
+    {
+      "base": "Pool record at $1928 + $20*n, n from 0 through 30",
+      "offset": "+$13",
+      "size": 1,
+      "meaning": "Script duration decremented on a running visit. Expiry can load a new marker.",
+      "refs": [
+        "848EEE",
+        "848F3E"
+      ]
+    },
+    {
+      "base": "Pool record at $1928 + $20*n, n from 0 through 30",
+      "offset": "+$14",
+      "size": 2,
+      "meaning": "Current script record offset used to fetch the duration and marker.",
+      "refs": [
+        "848F38",
+        "848F3C",
+        "848F42"
+      ]
+    },
+    {
+      "base": "Pool record at $1928 + $20*n, n from 0 through 30",
+      "offset": "+$16",
+      "size": 1,
+      "meaning": "Script family $17, initialized before selecting entry zero.",
+      "refs": [
+        "83F4B0",
+        "83F4B4"
+      ]
+    },
+    {
+      "base": "Pool record at $1928 + $20*n, n from 0 through 30",
+      "offset": "+$18",
+      "size": 1,
+      "meaning": "Cleared in initialization. No later use in the local effect code.",
+      "refs": [
+        "83F4AA"
+      ]
+    },
+    {
+      "base": "Pool record at $1928 + $20*n, n from 0 through 30",
+      "offset": "+$1A",
+      "size": 2,
+      "meaning": "Signed horizontal speed in 1/256 pixel per visit. Starts at -1024 or +1024, then adds or subtracts 32 before motion.",
+      "refs": [
+        "83F4C7",
+        "83F4DC",
+        "8281C5",
+        "8281CB",
+        "8281E2",
+        "8281E4",
+        "82820F"
+      ]
+    },
+    {
+      "base": "Pool record at $1928 + $20*n, n from 0 through 30",
+      "offset": "+$1C",
+      "size": 2,
+      "meaning": "Signed upward speed initially zero. Each surviving movement visit adds 16 before integration.",
+      "refs": [
+        "83F4EA",
+        "8281BB",
+        "8281BD",
+        "8281D8",
+        "8281DA",
+        "828225"
+      ]
+    },
+    {
+      "base": "Pool record at $1928 + $20*n, n from 0 through 30",
+      "offset": "+$1E",
+      "size": 1,
+      "meaning": "Unsigned upward acceleration of 16 subpixels per squared update.",
+      "refs": [
+        "83F4F4",
+        "8281B6",
+        "8281B8",
+        "8281D3",
+        "8281D5"
+      ]
+    },
+    {
+      "base": "Pool record at $1928 + $20*n, n from 0 through 30",
+      "offset": "+$1F",
+      "size": 1,
+      "meaning": "Horizontal acceleration magnitude 32. The word load at the record boundary is masked to the low byte.",
+      "refs": [
+        "83F4F0",
+        "8281C0",
+        "8281C2",
+        "8281DD",
+        "8281DF"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$0BA6",
+      "size": 2,
+      "meaning": "Shared random state. The new high byte is the high byte of three times the old word modulo 65536. The new low byte adds that high value to the old low byte modulo 256. The effect consumes the new low byte.",
+      "refs": [
+        "849089",
+        "84908E",
+        "849094",
+        "849098",
+        "84909B",
+        "83F4CD",
+        "83F4E2"
+      ]
+    },
+    {
+      "base": "Storm Eagle in the $0E68 pool",
+      "offset": "+$01",
+      "size": 1,
+      "meaning": "Phase four dispatches combat.",
+      "refs": [
+        "87D85C",
+        "87D85E"
+      ]
+    },
+    {
+      "base": "Storm Eagle in the $0E68 pool",
+      "offset": "+$02",
+      "size": 1,
+      "meaning": "Combat action zero is wind.",
+      "refs": [
+        "87D9A5",
+        "87D9A7"
+      ]
+    },
+    {
+      "base": "Storm Eagle in the $0E68 pool",
+      "offset": "+$03",
+      "size": 1,
+      "meaning": "Wind substep. Only active offset four consumes the puff clock.",
+      "refs": [
+        "87DA2A",
+        "87DA39",
+        "87DA66",
+        "87DABA",
+        "87DB24"
+      ]
+    },
+    {
+      "base": "Storm Eagle in the $0E68 pool",
+      "offset": "+$05",
+      "size": 2,
+      "meaning": "Boss integer X copied before applying the separate puff offset.",
+      "refs": [
+        "87DE82",
+        "87DADC",
+        "87DAF6"
+      ]
+    },
+    {
+      "base": "Storm Eagle in the $0E68 pool",
+      "offset": "+$08",
+      "size": 2,
+      "meaning": "Boss integer Y, also used by the independent push height gate.",
+      "refs": [
+        "87DE87",
+        "87DACA"
+      ]
+    },
+    {
+      "base": "Storm Eagle in the $0E68 pool",
+      "offset": "+$11",
+      "size": 1,
+      "meaning": "Facing bit $40 is passed to each allocated puff. The push test samples the same bit through a word at +$10.",
+      "refs": [
+        "87DE79",
+        "87DE7B",
+        "87DAD3",
+        "87DAD6"
+      ]
+    },
+    {
+      "base": "Storm Eagle in the $0E68 pool",
+      "offset": "+$34",
+      "size": 2,
+      "meaning": "Word duration for active wind. The rest uses the low byte alone.",
+      "refs": [
+        "87DA5C",
+        "87DB10",
+        "87DB18",
+        "87DB2B"
+      ]
+    },
+    {
+      "base": "Storm Eagle in the $0E68 pool",
+      "offset": "+$39",
+      "size": 1,
+      "meaning": "Attempt timer initialized and reloaded to three. Failed allocation does not refund the countdown.",
+      "refs": [
+        "87DA3D",
+        "87DE63",
+        "87DE69"
+      ]
+    },
+    {
+      "base": "Room trigger in the $1D08 pool",
+      "offset": "+$01",
+      "size": 1,
+      "meaning": "Initial check, strict crossing and pending body reservation use phases zero, two and four.",
+      "refs": [
+        "87FD4F",
+        "87FD5C",
+        "87FDA5"
+      ]
+    },
+    {
+      "base": "Room trigger in the $1D08 pool",
+      "offset": "+$05",
+      "size": 2,
+      "meaning": "Boundary compared to the player integer X before and after arming.",
+      "refs": [
+        "87FD60",
+        "87FD6E"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$1F49",
+      "size": 1,
+      "meaning": "Pending encounter latch held through camera mismatch and regular-pool exhaustion.",
+      "refs": [
+        "87FDA0",
+        "87FDBF"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$0BAC",
+      "size": 3,
+      "meaning": "Player fixed-point X. A qualifying wind push shifts the position by two pixels independently of the puff.",
+      "refs": [
+        "87DAE0",
+        "87DAE7",
+        "87DAF1",
+        "87DAFA",
+        "87DB01",
+        "87DB0B"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$0BB0",
+      "size": 2,
+      "meaning": "Player integer Y must be below boss Y plus 16 numerically to allow a horizontal push.",
+      "refs": [
+        "87DAC6",
+        "87DACA",
+        "87DACE"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$1E60",
+      "size": 2,
+      "meaning": "Camera X target for the pending room. Stage 5 uses 7008 and stage 10 uses 4192.",
+      "refs": [
+        "87FD80",
+        "87FD94",
+        "87FDAC"
+      ]
+    }
+  ],
+  "pointers": [
+    {
+      "at": "80F5F0",
+      "width": 2,
+      "bank": "80",
+      "target": "80F696",
+      "use": "80D3C1",
+      "meaning": "The type 2 ID $20 bridge is distinct from the later actor and puff bridges."
+    },
+    {
+      "at": "80F5F0",
+      "width": 2,
+      "bank": "80",
+      "target": "80F696",
+      "use": "80D3E2",
+      "meaning": "The type 2 ID $20 bridge is distinct from the later actor and puff bridges."
+    },
+    {
+      "at": "80F697",
+      "width": 3,
+      "bank": "87",
+      "target": "87FD4F",
+      "use": "80F696",
+      "meaning": "Start the Storm Eagle room handler."
+    },
+    {
+      "at": "87FD54",
+      "width": 2,
+      "bank": "87",
+      "target": "87FD5A",
+      "use": "87FD51",
+      "meaning": "Take the initial sample."
+    },
+    {
+      "at": "87FD56",
+      "width": 2,
+      "bank": "87",
+      "target": "87FD6C",
+      "use": "87FD51",
+      "meaning": "Wait for a strict crossing."
+    },
+    {
+      "at": "87FD58",
+      "width": 2,
+      "bank": "87",
+      "target": "87FDA7",
+      "use": "87FD51",
+      "meaning": "Wait for alignment and boss capacity."
+    },
+    {
+      "at": "87FDB2",
+      "width": 3,
+      "bank": "82",
+      "target": "828321",
+      "use": "87FDB1",
+      "meaning": "Request the Storm Eagle body."
+    },
+    {
+      "at": "87FDC3",
+      "width": 3,
+      "bank": "82",
+      "target": "828398",
+      "use": "87FDC2",
+      "meaning": "Release the room after admitting the body."
+    },
+    {
+      "at": "80D272",
+      "width": 2,
+      "bank": "80",
+      "target": "80D500",
+      "use": "80D271",
+      "meaning": "Run the normal regular actor scan before the small effects."
+    },
+    {
+      "at": "80D299",
+      "width": 2,
+      "bank": "80",
+      "target": "80D380",
+      "use": "80D298",
+      "meaning": "Run the restricted $1928 scan."
+    },
+    {
+      "at": "80D29E",
+      "width": 2,
+      "bank": "80",
+      "target": "80D35B",
+      "use": "80D29D",
+      "meaning": "Run the full $1928 scan."
+    },
+    {
+      "at": "80F421",
+      "width": 2,
+      "bank": "80",
+      "target": "80F518",
+      "use": "80D36F",
+      "meaning": "ID $29 uses $80:F3CF + $52. This is a two-byte program-bank address."
+    },
+    {
+      "at": "80F421",
+      "width": 2,
+      "bank": "80",
+      "target": "80F518",
+      "use": "80D396",
+      "meaning": "ID $29 uses $80:F3CF + $52. This is a two-byte program-bank address."
+    },
+    {
+      "at": "80F519",
+      "width": 3,
+      "bank": "83",
+      "target": "83F49D",
+      "use": "80F518",
+      "meaning": "Three-byte JSL operand enters the assigned routine."
+    },
+    {
+      "at": "80D3A0",
+      "width": 3,
+      "bank": "82",
+      "target": "8280B4",
+      "use": "80D39F",
+      "meaning": "Refresh a marked positive-status slot without entering its controller."
+    },
+    {
+      "at": "80D50D",
+      "width": 2,
+      "bank": "80",
+      "target": "80D546",
+      "use": "80D50C",
+      "meaning": "Process an active regular actor."
+    },
+    {
+      "at": "80F997",
+      "width": 2,
+      "bank": "80",
+      "target": "80FB61",
+      "use": "80D55A",
+      "meaning": "Type 3 ID $52 reads the program-bank word at $80:F997."
+    },
+    {
+      "at": "80FB62",
+      "width": 3,
+      "bank": "87",
+      "target": "87D85C",
+      "use": "80FB61",
+      "meaning": "The long call selects the Storm Eagle controller."
+    },
+    {
+      "at": "87DE6C",
+      "width": 3,
+      "bank": "82",
+      "target": "8282D3",
+      "use": "87DE6B",
+      "meaning": "Search for one free small-object record."
+    },
+    {
+      "at": "87D865",
+      "width": 2,
+      "bank": "87",
+      "target": "87D9A1",
+      "use": "87D85E",
+      "meaning": "Body phase $04 dispatches combat."
+    },
+    {
+      "at": "87DA22",
+      "width": 2,
+      "bank": "87",
+      "target": "87DA2A",
+      "use": "87D9A7",
+      "meaning": "Combat action zero is wind."
+    },
+    {
+      "at": "87DA2F",
+      "width": 2,
+      "bank": "87",
+      "target": "87DA37",
+      "use": "87DA2C",
+      "meaning": "Wind substep 0. Seed both clocks."
+    },
+    {
+      "at": "87DA31",
+      "width": 2,
+      "bank": "87",
+      "target": "87DA98",
+      "use": "87DA2C",
+      "meaning": "Wind substep 2. Wait for landing."
+    },
+    {
+      "at": "87DA33",
+      "width": 2,
+      "bank": "87",
+      "target": "87DABD",
+      "use": "87DA2C",
+      "meaning": "Wind substep 4. Attempt the effect and evaluate the player push."
+    },
+    {
+      "at": "87DA35",
+      "width": 2,
+      "bank": "87",
+      "target": "87DB27",
+      "use": "87DA2C",
+      "meaning": "Wind substep 6. Count down the rest."
+    },
+    {
+      "at": "87DA46",
+      "width": 3,
+      "bank": "84",
+      "target": "849086",
+      "use": "87DA45",
+      "meaning": "Draw for the wind duration before active emission."
+    },
+    {
+      "at": "87DAC2",
+      "width": 2,
+      "bank": "87",
+      "target": "87DE63",
+      "use": "87DAC1",
+      "meaning": "Run the three-visit puff clock independently of the push."
+    },
+    {
+      "at": "87DA8C",
+      "width": 2,
+      "bank": "87",
+      "target": "87DE1F",
+      "use": "87DA8B",
+      "meaning": "Abandon the descent when too far from the center."
+    },
+    {
+      "at": "87DB30",
+      "width": 2,
+      "bank": "87",
+      "target": "87DE1F",
+      "use": "87DB2F",
+      "meaning": "Choose the next attack on rest expiry."
+    },
+    {
+      "at": "83F4A2",
+      "width": 2,
+      "bank": "83",
+      "target": "83F4A6",
+      "use": "83F49F",
+      "meaning": "Phase zero initializes the signed horizontal speed."
+    },
+    {
+      "at": "83F4A4",
+      "width": 2,
+      "bank": "83",
+      "target": "83F4FA",
+      "use": "83F49F",
+      "meaning": "Phase two advances the script before deciding whether to move."
+    },
+    {
+      "at": "83F4B5",
+      "width": 3,
+      "bank": "84",
+      "target": "848F07",
+      "use": "83F4B4",
+      "meaning": "Install selector zero."
+    },
+    {
+      "at": "83F4CA",
+      "width": 3,
+      "bank": "84",
+      "target": "849086",
+      "use": "83F4C9",
+      "meaning": "Sample the displacement for clear bit 6."
+    },
+    {
+      "at": "83F4DF",
+      "width": 3,
+      "bank": "84",
+      "target": "849086",
+      "use": "83F4DE",
+      "meaning": "Sample the displacement for set bit 6."
+    },
+    {
+      "at": "83F4F7",
+      "width": 3,
+      "bank": "82",
+      "target": "8280B4",
+      "use": "83F4F6",
+      "meaning": "Check the initial position."
+    },
+    {
+      "at": "83F4FB",
+      "width": 3,
+      "bank": "84",
+      "target": "848EEA",
+      "use": "83F4FA",
+      "meaning": "Advance the script before testing its marker."
+    },
+    {
+      "at": "83F503",
+      "width": 3,
+      "bank": "82",
+      "target": "828398",
+      "use": "83F502",
+      "meaning": "Release on a negative marker."
+    },
+    {
+      "at": "83F50D",
+      "width": 3,
+      "bank": "82",
+      "target": "8281CF",
+      "use": "83F50C",
+      "meaning": "Apply clear-bit movement."
+    },
+    {
+      "at": "83F513",
+      "width": 3,
+      "bank": "82",
+      "target": "8281B2",
+      "use": "83F512",
+      "meaning": "Apply set-bit movement."
+    },
+    {
+      "at": "83F517",
+      "width": 3,
+      "bank": "82",
+      "target": "8280B4",
+      "use": "83F516",
+      "meaning": "Check the new position."
+    },
+    {
+      "at": "8280EA",
+      "width": 2,
+      "bank": "82",
+      "target": "82810B",
+      "use": "8280E7",
+      "meaning": "Offset zero uses the queue at $0960."
+    },
+    {
+      "at": "AFA045",
+      "width": 3,
+      "bank": "AF",
+      "target": "AFAE30",
+      "use": "848F1C",
+      "meaning": "Three-byte control-table base assembled by the word load and the separate bank read at $84:8F24. The selector offset is relative."
+    }
+  ],
+  "gaps": [
+    "The matching catalog hash for StormEagle.Puff covers 124 bytes, omitting the final bank operand at $83:F519. The complete 125-byte range through that byte ends in JML $82:80B4. Its SHA-256 is CEE9C6CBD53213618E757EA1B5A56DEA020A86B998B106E0BEB10A90BBDA603D. The adjacent routine begins at $83:F51A.",
+    "EagleWind inherits PrimeWithoutAdvancing=false. X1ExpandingSmoke starts at age zero with five remaining and reaches a negative marker on the 23rd OnThink. The ROM starts with six and first decrements after initialization. Under one OnThink per subsequent eligible visit, the host releases one visit early and misses the last 288 outward and 368 upward subpixels. Verify scheduling and slot reuse at the last two visits before asserting a runtime discrepancy.",
+    "Of four exact LDA #$29 then STA $000A,X sites, only $87:DE74 uses the $1928 allocator. $82:CBEF and $82:CD2F use $1428 and $87:B67E uses $0E68. The temporary own-ID write at $82:9033 belongs to the $80:F793 route. The regular GunVolt mapping in BaseEngine is unrelated to this puff. Computed spawns and live shared random state remain unverified.",
+    "The room, wind and spawning spans were checked against their catalog hashes. The body introduction, other attacks and gate into combat are outside this listing. Width joins at $87:FDC6, $87:DE90, $87:DB0E and $84:8F38 have distinct incoming status paths as annotated."
+  ]
+}

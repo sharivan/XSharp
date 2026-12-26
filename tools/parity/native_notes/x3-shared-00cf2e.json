@@ -1,0 +1,1170 @@
+{
+  "title": "Pause window HDMA staging and the two widths of the page selector",
+  "summary": "Static X3 USA, SHA1 B226F7EC59283B05C1E276E2F433893F45027CAC. The pause continuation at $00:CF2E publishes 13 bytes from one WRAM buffer and rebuilds the other from a DB-relative word table. One opening JSR and eight page-tail JMPs reach it. Seven sites arrive with A8. The slides at $00:C9C3 and $00:C9EC arrive with A16, so the initial zero test includes the adjacent saved $1FAD byte. If it is nonzero those updates keep publishing $7F:C740 regardless of the low toggle. Every return flips only the low bit of the low byte. XSharp's optional page slide uses the same 115-pixel distance and three-pixel step. Its built-in X3 controller disables page keys, so this trace does not establish default page availability or a timing regression.",
+  "sources": [
+    "docs/parity/native-code/x3/x3-pause-open.md",
+    "docs/parity/native-code/x3/x3-sub-tanks.md",
+    "docs/parity/native-code/x3/x3-boot-scheduler.md",
+    "docs/parity/native-code/x3/x3-event-07.md",
+    "docs/parity/native-code/x3/x3-interrupts.md",
+    "XSharpShared/Engine/Menus/X3PauseMenuController.cs",
+    "XSharp/Engine/Players/PauseMenuProfile.cs",
+    "XSharp/Engine/Players/PauseMenuPageFlow.cs",
+    "XSharp.Tests/X3PauseMenuTests.cs"
+  ],
+  "gaps": [
+    "This records static control and memory traffic. The reachable values of the saved $1FAD byte at specific stage pauses and actual timing relative to NMI remain unmeasured.",
+    "The first source has five direct line controls and a terminator. The 13-byte publish includes its fifth control but leaves the following two payload bytes and terminator outside the write. Their live values depend on the prior staging contents.",
+    "The ordinary data bank is $06 per boot setup, the explicit opening descriptor copy and adjacent page pointer words. Interrupt addresses are listed at their ROM source and identified separately where execution is relocated."
+  ],
+  "id": "x3-shared-00cf2e",
+  "game": "X3",
+  "blocks": [
+    {
+      "at": "00CF2E",
+      "count": 12,
+      "m": 8,
+      "x": 8,
+      "role": "Read the current phase and publish buffer A.",
+      "notes": {
+        "00CF2E": "Shown for the seven A8 callers. With A16 at the two slide tails the same instruction reads +$2E and +$2F together.",
+        "00CF30": "REP changes widths while retaining the load's Z and incoming C.",
+        "00CF32": "Any nonzero tested value selects buffer B.",
+        "00CF34": "Save DB before MVN changes it.",
+        "00CF3B": "The count is one less than 13 bytes.",
+        "00CF3E": "Raw operand 00 7F gives destination bank $00, source bank $7F. Copy $7F:C640..C64C to $00:0952..095E.",
+        "00CF41": "Restore DB for the source pointer table.",
+        "00CF45": "Fill the opposite buffer at $7F:C740."
+      }
+    },
+    {
+      "at": "00CF4A",
+      "count": 8,
+      "m": 16,
+      "x": 16,
+      "role": "Publish buffer B and rebuild A.",
+      "notes": {
+        "00CF54": "Same 13-byte transfer, this time from $7F:C740.",
+        "00CF5B": "The new source is chosen using the current menu +$38."
+      }
+    },
+    {
+      "at": "00CF5E",
+      "count": 5,
+      "m": 16,
+      "x": 16,
+      "role": "Advance and return.",
+      "notes": {
+        "00CF5E": "Narrow both widths. X retains the selected byte offset and Y truncates to $FF.",
+        "00CF60": "Re-read only the low phase byte even on a wide entry.",
+        "00CF62": "A, N and Z describe the toggled byte. Carry is unchanged throughout the helper and both move paths.",
+        "00CF66": "RTS resumes $C661 on opening. Page tails return through the lifecycle call to $C5DB."
+      }
+    },
+    {
+      "at": "00CF1D",
+      "count": 7,
+      "m": 8,
+      "x": 8,
+      "role": "Initialize both buffers before the first publication.",
+      "notes": {
+        "00CF22": "First destination $7F:C640.",
+        "00CF28": "Second destination $7F:C740 uses the same selected source.",
+        "00CF2B": "Narrow both widths before returning."
+      }
+    },
+    {
+      "at": "00CF67",
+      "count": 20,
+      "m": 16,
+      "x": 16,
+      "role": "Build the next table using overlapping word stores.",
+      "notes": {
+        "00CF67": "Input A is the destination's low word in bank $7F. Save it through absolute low RAM before changing D.",
+        "00CF6A": "Read the page-selector pair with menu D. AND removes the neighboring byte.",
+        "00CF76": "Save then temporarily zero D for scratch addressing.",
+        "00CF79": "X is an unscaled byte offset. With DB $06, offsets 0 and 2 read $9F7B and $9F8B.",
+        "00CF84": "Complete the long destination at $0014..$0016 and clear $0017.",
+        "00CF89": "Read a 16-bit word in DB, starting at source plus 15.",
+        "00CF8B": "Store through the long pointer. Sixteen overlapping word writes cover 17 bytes. Source zero's final extra byte is also the next source's first byte.",
+        "00CF8E": "DEY from zero gives $FFFF. BPL stops on that sign change.",
+        "00CF90": "Restore menu D. This helper leaves widths wide and does not modify carry."
+      }
+    },
+    {
+      "at": "008038",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Normal data bank setup.",
+      "notes": {
+        "00803B": "Install DB $06, independent of the bank-zero program tables."
+      }
+    },
+    {
+      "at": "00C5CE",
+      "count": 9,
+      "m": 8,
+      "x": 8,
+      "role": "Pause lifecycle call site.",
+      "notes": {
+        "00C5D5": "D = $1ED8.",
+        "00C5D8": "JSR pushes the return used by the eight page tails.",
+        "00C5DB": "Restore original D and status after the lifecycle routine returns."
+      }
+    },
+    {
+      "at": "00C5E6",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Opening dispatcher.",
+      "notes": {
+        "00C5E8": "Opening step is a byte offset into the program-bank word table."
+      }
+    },
+    {
+      "at": "00C61B",
+      "count": 11,
+      "m": 16,
+      "x": 16,
+      "role": "Set up scroll and preserve the running display configuration.",
+      "notes": {
+        "00C61B": "Clear horizontal scroll before a possible outbound transition.",
+        "00C633": "Save the descriptors and staged list, then disable the active channels.",
+        "00C636": "Save the display shadows including $1FAD."
+      }
+    },
+    {
+      "at": "00C64E",
+      "count": 20,
+      "m": 8,
+      "x": 8,
+      "role": "First publication and channel installation.",
+      "notes": {
+        "00C657": "Select source zero.",
+        "00C659": "Phase zero ensures that the opening call publishes A.",
+        "00C65B": "Initialize both buffers first.",
+        "00C65E": "The only direct JSR into the shared continuation. It returns here with M8/X8.",
+        "00C661": "The caller widens again without consuming A or C.",
+        "00C66D": "Copy seven descriptor bytes from $06:9F74 to $00:08D1. MVN uses a count of six.",
+        "00C679": "The next move saves $E0 bytes from $00:1818 to $7F:C840 before restoring DB."
+      }
+    },
+    {
+      "at": "00C6B5",
+      "count": 7,
+      "m": 8,
+      "x": 8,
+      "role": "Activate the normal page.",
+      "notes": {
+        "00C6BE": "Test bit 6 of $1F5D for the alternate initial route."
+      }
+    },
+    {
+      "at": "00C6C5",
+      "count": 8,
+      "m": 8,
+      "x": 8,
+      "role": "Alternate activation.",
+      "notes": {
+        "00C6C7": "Start page offset $10.",
+        "00C6CD": "Select the second source.",
+        "00C6D1": "Initialize 60 updates."
+      }
+    },
+    {
+      "at": "00C6D6",
+      "count": 27,
+      "m": 8,
+      "x": 8,
+      "role": "Active lifecycle, including the bypass.",
+      "notes": {
+        "00C6D9": "Update page requests before dispatch.",
+        "00C6DE": "A transition inhibits the direct Start action.",
+        "00C6EB": "From offset 6 upward on this state range, continue page handling.",
+        "00C70D": "Direct close sets lifecycle 4 and returns without calling the common publisher."
+      }
+    },
+    {
+      "at": "00C710",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Active page table.",
+      "notes": {
+        "00C712": "Eleven word slots indexed by byte offsets 0 through $14. Two pairs share handlers."
+      }
+    },
+    {
+      "at": "00C72B",
+      "count": 15,
+      "m": 8,
+      "x": 8,
+      "role": "Request the outbound slide.",
+      "notes": {
+        "00C736": "Require the input bit after the page-range check.",
+        "00C73A": "Preserve the page and copy its nested state into the adjacent selector byte.",
+        "00C742": "Select offset 6 for the outbound slide."
+      }
+    },
+    {
+      "at": "00C74A",
+      "count": 10,
+      "m": 8,
+      "x": 8,
+      "role": "Request the return slide.",
+      "notes": {
+        "00C74C": "Only page 8 qualifies.",
+        "00C753": "Test input bit 5.",
+        "00C759": "Offset $0E selects the inbound handler."
+      }
+    },
+    {
+      "at": "00C75E",
+      "count": 13,
+      "m": 8,
+      "x": 8,
+      "role": "Weapon page, incrementing search.",
+      "notes": {
+        "00C765": "Mapped press bit 2 selects this direction.",
+        "00C775": "A full loop without change still reaches the publisher."
+      }
+    },
+    {
+      "at": "00C778",
+      "count": 5,
+      "m": 8,
+      "x": 8,
+      "role": "Continue forward search.",
+      "notes": {
+        "00C77F": "Accept an owned weapon by V from BIT. Zero slot is unconditional."
+      }
+    },
+    {
+      "at": "00C783",
+      "count": 9,
+      "m": 8,
+      "x": 8,
+      "role": "Weapon page, decrementing search.",
+      "notes": {
+        "00C785": "Test bit 3 before crossing to horizontal navigation.",
+        "00C791": "Exhaustion rejoins the same unchanged path."
+      }
+    },
+    {
+      "at": "00C794",
+      "count": 11,
+      "m": 8,
+      "x": 8,
+      "role": "Apply a weapon change.",
+      "notes": {
+        "00C79B": "Repeat while the ownership bit is clear.",
+        "00C7AC": "The change path rejoins feedback before publication."
+      }
+    },
+    {
+      "at": "00C7AE",
+      "count": 12,
+      "m": 8,
+      "x": 8,
+      "role": "Enter reserves or skip to exit.",
+      "notes": {
+        "00C7B5": "A nonnegative first reserve byte bypasses the reserve page."
+      }
+    },
+    {
+      "at": "00C7C9",
+      "count": 13,
+      "m": 8,
+      "x": 8,
+      "role": "Weapon caller.",
+      "notes": {
+        "00C7CB": "With no change skip directly to publication.",
+        "00C7D8": "Update the page offset and clear the nested state on a change.",
+        "00C7E5": "Tail jump with A8. Neither direction has to change the cursor for this call."
+      }
+    },
+    {
+      "at": "00C830",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Reserve caller.",
+      "notes": {
+        "00C832": "Nested selector 0 or 2 chooses input or transfer.",
+        "00C835": "Either local return leads to one publication with A8."
+      }
+    },
+    {
+      "at": "00C93F",
+      "count": 8,
+      "m": 8,
+      "x": 8,
+      "role": "Exit page, first direction.",
+      "notes": {
+        "00C946": "Restore the saved weapon selection."
+      }
+    },
+    {
+      "at": "00C951",
+      "count": 16,
+      "m": 8,
+      "x": 8,
+      "role": "Exit caller.",
+      "notes": {
+        "00C953": "Unchanged selection still publishes.",
+        "00C958": "No owned first reserve returns to weapon handling.",
+        "00C975": "Tail jump with A8."
+      }
+    },
+    {
+      "at": "00C996",
+      "count": 21,
+      "m": 8,
+      "x": 8,
+      "role": "Outbound slide caller.",
+      "notes": {
+        "00C998": "Skip the one-time setup on later updates.",
+        "00C9A5": "Subtract three from the word initialized at zero.",
+        "00C9AB": "BPL tests bit 15 of the difference from -115. Equality still takes the store-only path.",
+        "00C9B1": "Crossing below -115 selects the second source on update 39 from zero.",
+        "00C9C0": "Store the clamped or intermediate word.",
+        "00C9C3": "A16/X8 makes the initial phase load include +$2F on every slide update."
+      }
+    },
+    {
+      "at": "00C9C6",
+      "count": 18,
+      "m": 8,
+      "x": 8,
+      "role": "Inbound slide caller.",
+      "notes": {
+        "00C9CC": "Clear source selector once, also clearing the saved high byte of the pair.",
+        "00C9D7": "Keep a negative word. The first nonnegative result clamps to zero, update 39 from -115.",
+        "00C9D9": "Restore page and nested state together from +$37..+$38, now with zero high byte.",
+        "00C9EC": "A16/X8 tests the same two phase bytes as the outbound path."
+      }
+    },
+    {
+      "at": "00C9EF",
+      "count": 28,
+      "m": 8,
+      "x": 8,
+      "role": "Page eight caller and common tail for page $10.",
+      "notes": {
+        "00C9F4": "No qualifying press rejoins publication immediately.",
+        "00C9FA": "Selector 4 also suppresses the transition.",
+        "00CA12": "Advance the page by two.",
+        "00CA20": "Temporarily switch to slot D = $1898.",
+        "00CA2A": "Restore menu D before the common continuation.",
+        "00CA2B": "Tail with A8 for either condition and for page $10."
+      }
+    },
+    {
+      "at": "00CA2E",
+      "count": 7,
+      "m": 8,
+      "x": 8,
+      "role": "Page $10 timer.",
+      "notes": {
+        "00CA30": "Predecrement and tail directly to the shared JMP while nonzero.",
+        "00CA3D": "At zero join the advancing page-eight path."
+      }
+    },
+    {
+      "at": "00CA3F",
+      "count": 15,
+      "m": 8,
+      "x": 8,
+      "role": "Pages $0A and $12.",
+      "notes": {
+        "00CA48": "A nonzero global gate skips the timer setup but still publishes.",
+        "00CA4C": "Set a fresh 60-step timer.",
+        "00CA59": "Restore menu D before incrementing the state.",
+        "00CA5E": "Tail with A8."
+      }
+    },
+    {
+      "at": "00CA61",
+      "count": 13,
+      "m": 8,
+      "x": 8,
+      "role": "Pages $0C and $14.",
+      "notes": {
+        "00CA63": "All 60 updates reach the same tail, including expiration.",
+        "00CA68": "Toggle bit 1 and request player action $76.",
+        "00CA7C": "The next lifecycle call closes the display.",
+        "00CA7E": "Publish once more on the expiration call, entering with A8."
+      }
+    },
+    {
+      "at": "00CB35",
+      "count": 8,
+      "m": 8,
+      "x": 8,
+      "role": "Close and restore.",
+      "notes": {
+        "00CB3C": "Clear all three state bytes.",
+        "00CB42": "Restore the original descriptors and staged list.",
+        "00CB45": "Restore the saved display shadows."
+      }
+    },
+    {
+      "at": "00CFEA",
+      "count": 8,
+      "m": 8,
+      "x": 8,
+      "role": "Preserve the neighbor of the phase byte.",
+      "notes": {
+        "00CFF9": "Read the display shadow before clearing it.",
+        "00CFFC": "Write the saved value into menu +$2F, high byte of the wide phase test."
+      }
+    },
+    {
+      "at": "00D04F",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "Opening reset.",
+      "notes": {
+        "00D058": "Clearing the live shadow leaves the saved byte at +$2F unchanged."
+      }
+    },
+    {
+      "at": "00D0CA",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Closing restore.",
+      "notes": {
+        "00D0CC": "Reinstate the saved byte."
+      }
+    },
+    {
+      "at": "00CF92",
+      "count": 22,
+      "m": 8,
+      "x": 8,
+      "role": "Backup before first publication.",
+      "notes": {
+        "00CF9F": "Save 49 descriptor bytes at $7F:B600.",
+        "00CFAB": "Save 80 staging bytes at $7F:B680.",
+        "00CFAF": "Clear a word at the start of each seven-byte descriptor.",
+        "00CFC6": "Disable HDMA before restoring status."
+      }
+    },
+    {
+      "at": "00CFCA",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Return after backup.",
+      "notes": {
+        "00CFCA": "Restore the opening flow."
+      }
+    },
+    {
+      "at": "00CFCB",
+      "count": 13,
+      "m": 8,
+      "x": 8,
+      "role": "Restore both areas on close.",
+      "notes": {
+        "00CFD8": "Move 49 bytes back to the descriptor block.",
+        "00CFE4": "Restore all 80 staging bytes, including the portion the publisher never overwrites."
+      }
+    },
+    {
+      "at": "00CFE9",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Return after restoration.",
+      "notes": {
+        "00CFE9": "Resume at $CB45."
+      }
+    },
+    {
+      "at": "088137",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "NMI shadow consumer, executed at $7E:2137.",
+      "notes": {
+        "08813A": "The shadow stored next to phase is the value sent to $2106."
+      }
+    },
+    {
+      "at": "088156",
+      "count": 8,
+      "m": 8,
+      "x": 8,
+      "role": "Descriptor loop, executed at $7E:2156.",
+      "notes": {
+        "088156": "Normalize both widths before channel assignment.",
+        "088161": "A live descriptor supplies all six register bytes.",
+        "088163": "An inactive record shifts in a zero.",
+        "08815C": "Start at channel 7."
+      }
+    },
+    {
+      "at": "088166",
+      "count": 26,
+      "m": 8,
+      "x": 8,
+      "role": "Assemble channel mask, executed at $7E:2166.",
+      "notes": {
+        "088169": "The opening descriptor sets direct mode 1.",
+        "088175": "The next three writes install $00:0902.",
+        "088187": "The final bank byte is for indirect mode, unused here.",
+        "088194": "Step down one channel and stop before channel 0.",
+        "08816F": "The first target is $2126, with the adjacent register selected by mode 1.",
+        "08818B": "Rotate the live bit into the mask.",
+        "08818F": "Descriptor stride is seven.",
+        "08819A": "Final shift leaves bit 0 clear."
+      }
+    },
+    {
+      "at": "088303",
+      "count": 15,
+      "m": 8,
+      "x": 8,
+      "role": "NMI staging transfer, executed at $7E:2303.",
+      "notes": {
+        "088309": "Nonzero inhibit bytes bypass the work.",
+        "088316": "Enable the assembled channel mask.",
+        "088319": "Zero mask bypasses this copy.",
+        "088326": "Copy 80 bytes from $00:0952 to $00:0902, including the 13-byte prefix published by the pause code.",
+        "08830B": "Short targets are in bank $7E where this code executes."
+      }
+    }
+  ],
+  "fields": [
+    {
+      "base": "Pause direct page $1ED8",
+      "offset": "+$01",
+      "size": 1,
+      "meaning": "Lifecycle offset 0, 2 or 4, selecting prepare, active or restore logic.",
+      "refs": [
+        "00C5D6",
+        "00C6B7",
+        "00CA7C",
+        "00CB3C"
+      ]
+    },
+    {
+      "base": "Pause direct page $1ED8",
+      "offset": "+$02",
+      "size": 1,
+      "meaning": "Page dispatch offset. The inbound slide restores a word beginning here.",
+      "refs": [
+        "00C710",
+        "00C742",
+        "00C9B5",
+        "00C9DB",
+        "00CA12"
+      ]
+    },
+    {
+      "base": "Pause direct page $1ED8",
+      "offset": "+$03",
+      "size": 1,
+      "meaning": "Nested reserve selector or slide initialization flag. This is the high byte of the inbound state restore.",
+      "refs": [
+        "00C73C",
+        "00C830",
+        "00C99A",
+        "00C9CA",
+        "00C9DB"
+      ]
+    },
+    {
+      "base": "Pause direct page $1ED8",
+      "offset": "+$2E",
+      "size": 1,
+      "meaning": "Phase byte at $1F06. Reset once before priming. Zero publishes $7F:C640, nonzero publishes $7F:C740, subject to the entry-width distinction.",
+      "refs": [
+        "00C659",
+        "00CF2E",
+        "00CF60",
+        "00CF64"
+      ]
+    },
+    {
+      "base": "Pause direct page $1ED8",
+      "offset": "+$2F",
+      "size": 1,
+      "meaning": "Saved $2106 shadow at $1F07. The high byte joins the initial read at $C9C3 and $C9EC only. The final EOR and store are always byte-sized.",
+      "refs": [
+        "00CFFC",
+        "00C9C3",
+        "00C9EC",
+        "00CF2E",
+        "00D0CA"
+      ]
+    },
+    {
+      "base": "Pause direct page $1ED8",
+      "offset": "+$34",
+      "size": 1,
+      "meaning": "Nonzero inhibits direct close during transitions. Both slide completions clear it.",
+      "refs": [
+        "00C6DC",
+        "00C740",
+        "00C9B9",
+        "00C9E2"
+      ]
+    },
+    {
+      "base": "Pause direct page $1ED8",
+      "offset": "+$37",
+      "size": 1,
+      "meaning": "Remembered page, low byte of the inbound state pair.",
+      "refs": [
+        "00C73A",
+        "00C9D9"
+      ]
+    },
+    {
+      "base": "Pause direct page $1ED8",
+      "offset": "+$38",
+      "size": 1,
+      "meaning": "Saved nested byte also used as source word-table offset 0 or 2 at $1F10. The filler masks the adjacent +$39 out of its 16-bit load.",
+      "refs": [
+        "00C657",
+        "00C73E",
+        "00C6CD",
+        "00C9B1",
+        "00C9CC",
+        "00CF6A",
+        "00CF6C"
+      ]
+    },
+    {
+      "base": "Pause direct page $1ED8",
+      "offset": "+$39",
+      "size": 1,
+      "meaning": "Byte at $1F11. Value 4 blocks the page-eight request. It is independent of the source selection.",
+      "refs": [
+        "00C9F6",
+        "00C9FA",
+        "00CF6A"
+      ]
+    },
+    {
+      "base": "Pause direct page $1ED8",
+      "offset": "+$3D",
+      "size": 1,
+      "meaning": "Alternate route and close countdown. Predecrement 60 through 1 before triggering the zero branch.",
+      "refs": [
+        "00C6D1",
+        "00CA2E",
+        "00CA4C",
+        "00CA61"
+      ]
+    },
+    {
+      "base": "Low RAM",
+      "offset": "$00B5",
+      "size": 2,
+      "meaning": "Horizontal slide word. Initialized to zero, steps by three toward -115 or back to zero.",
+      "refs": [
+        "00C61B",
+        "00C9A1",
+        "00C9C0",
+        "00C9D0",
+        "00C9E9"
+      ]
+    },
+    {
+      "base": "Low RAM",
+      "offset": "$1FAD",
+      "size": 1,
+      "meaning": "Display shadow sent to $2106. Preserve, zero, then restore on close.",
+      "refs": [
+        "00CFF9",
+        "00D058",
+        "00D0CC",
+        "088137"
+      ]
+    },
+    {
+      "base": "Low RAM scratch",
+      "offset": "$0000",
+      "size": 2,
+      "meaning": "Zero-extended source-table byte offset, transferred to X after temporarily setting D to zero.",
+      "refs": [
+        "00CF6F",
+        "00CF77"
+      ]
+    },
+    {
+      "base": "Low RAM scratch",
+      "offset": "$0010",
+      "size": 2,
+      "meaning": "Source word read from DB:$9F70 + X, dereferenced in the same bank by ordinary indirect indexed addressing.",
+      "refs": [
+        "00CF79",
+        "00CF7C",
+        "00CF89"
+      ]
+    },
+    {
+      "base": "Low RAM scratch",
+      "offset": "$0014",
+      "size": 4,
+      "meaning": "Low word from input A, bank $7F and a zero pad. The long indirect indexed store uses the first three bytes.",
+      "refs": [
+        "00CF67",
+        "00CF84",
+        "00CF8B"
+      ]
+    },
+    {
+      "base": "Bank $7F buffers",
+      "offset": "$C640",
+      "size": 17,
+      "meaning": "First fill footprint. The 16 word copies overlap at stride one. Publication reads only bytes zero through twelve.",
+      "refs": [
+        "00CF1F",
+        "00CF35",
+        "00CF3E",
+        "00CF58",
+        "00CF8B"
+      ]
+    },
+    {
+      "base": "Bank $7F buffers",
+      "offset": "$C740",
+      "size": 17,
+      "meaning": "Second footprint at displacement $100. A newly filled buffer normally waits for the next selector choice.",
+      "refs": [
+        "00CF25",
+        "00CF42",
+        "00CF4B",
+        "00CF54",
+        "00CF8B"
+      ]
+    },
+    {
+      "base": "Low RAM",
+      "offset": "$08D1",
+      "size": 49,
+      "meaning": "Seven descriptors at stride seven. First is live with direct mode 1, target $26 and table $00:0902. Live bits build the channel mask.",
+      "refs": [
+        "00C66D",
+        "00CFAF",
+        "00CFD8",
+        "08815E",
+        "088169",
+        "08818B"
+      ]
+    },
+    {
+      "base": "Low RAM",
+      "offset": "$0952",
+      "size": 80,
+      "meaning": "Staged list backed up and restored as a whole. The pause producer overwrites only the first thirteen bytes.",
+      "refs": [
+        "00CF3E",
+        "00CF54",
+        "00CFAB",
+        "00CFE4",
+        "08831D"
+      ]
+    },
+    {
+      "base": "Low RAM",
+      "offset": "$0902",
+      "size": 80,
+      "meaning": "Active channel table copied from staging only when display transfers and the channel mask allow it.",
+      "refs": [
+        "088320",
+        "088326"
+      ]
+    },
+    {
+      "base": "NMI direct page $0000",
+      "offset": "+$C4",
+      "size": 1,
+      "meaning": "Channel mask. A lone live first descriptor results in $80 after seven descriptor shifts and the final clear-bit shift.",
+      "refs": [
+        "088158",
+        "08818B",
+        "08819A",
+        "088314",
+        "088316"
+      ]
+    },
+    {
+      "base": "Bank $7F backup",
+      "offset": "$B600",
+      "size": 49,
+      "meaning": "Preserved channel descriptor block.",
+      "refs": [
+        "00CF99",
+        "00CF9F",
+        "00CFCF",
+        "00CFD8"
+      ]
+    },
+    {
+      "base": "Bank $7F backup",
+      "offset": "$B680",
+      "size": 80,
+      "meaning": "Preserved staging area. Separate from the changing pause buffers.",
+      "refs": [
+        "00CFA5",
+        "00CFAB",
+        "00CFDB",
+        "00CFE4"
+      ]
+    }
+  ],
+  "pointers": [
+    {
+      "at": "00CF23",
+      "width": 2,
+      "target": "00CF67",
+      "use": "00CF22",
+      "meaning": "Fill A during the opening pass.",
+      "bank": "00"
+    },
+    {
+      "at": "00CF29",
+      "width": 2,
+      "target": "00CF67",
+      "use": "00CF28",
+      "meaning": "Fill B during the opening pass.",
+      "bank": "00"
+    },
+    {
+      "at": "00CF46",
+      "width": 2,
+      "target": "00CF67",
+      "use": "00CF45",
+      "meaning": "Rebuild B after publishing A.",
+      "bank": "00"
+    },
+    {
+      "at": "00CF5C",
+      "width": 2,
+      "target": "00CF67",
+      "use": "00CF5B",
+      "meaning": "Rebuild A after publishing B.",
+      "bank": "00"
+    },
+    {
+      "at": "069F70",
+      "width": 2,
+      "target": "069F7B",
+      "use": "00CF79",
+      "meaning": "DB-relative source for offset 0. The next source starts 16 bytes later.",
+      "bank": "06"
+    },
+    {
+      "at": "069F72",
+      "width": 2,
+      "target": "069F8B",
+      "use": "00CF79",
+      "meaning": "DB-relative source for offset 2. No scaling or bounds check occurs here.",
+      "bank": "06"
+    },
+    {
+      "at": "069F77",
+      "width": 3,
+      "target": "000902",
+      "use": "00C66D",
+      "meaning": "Three little-endian address bytes in the descriptor copied by MVN. The HDMA reader consumes $00:0902."
+    },
+    {
+      "at": "00C5E0",
+      "width": 2,
+      "target": "00C5E6",
+      "use": "00C5D8",
+      "meaning": "Lifecycle zero opens the pause display.",
+      "bank": "00"
+    },
+    {
+      "at": "00C5E2",
+      "width": 2,
+      "target": "00C6D6",
+      "use": "00C5D8",
+      "meaning": "Lifecycle two runs active page handling.",
+      "bank": "00"
+    },
+    {
+      "at": "00C5E4",
+      "width": 2,
+      "target": "00CAD1",
+      "use": "00C5D8",
+      "meaning": "Lifecycle four closes the display.",
+      "bank": "00"
+    },
+    {
+      "at": "00C5EB",
+      "width": 2,
+      "target": "00C5EF",
+      "use": "00C5E8",
+      "meaning": "Prepare the pause display.",
+      "bank": "00"
+    },
+    {
+      "at": "00C5ED",
+      "width": 2,
+      "target": "00C6A8",
+      "use": "00C5E8",
+      "meaning": "Activate and choose the page.",
+      "bank": "00"
+    },
+    {
+      "at": "00C634",
+      "width": 2,
+      "target": "00CF92",
+      "use": "00C633",
+      "meaning": "Save channel state and staging bytes.",
+      "bank": "00"
+    },
+    {
+      "at": "00C637",
+      "width": 2,
+      "target": "00CFEA",
+      "use": "00C636",
+      "meaning": "Save the display shadows.",
+      "bank": "00"
+    },
+    {
+      "at": "00C65C",
+      "width": 2,
+      "target": "00CF1D",
+      "use": "00C65B",
+      "meaning": "Prime both pages.",
+      "bank": "00"
+    },
+    {
+      "at": "00C6DA",
+      "width": 2,
+      "target": "00C72B",
+      "use": "00C6D9",
+      "meaning": "Apply page inputs before the active jump.",
+      "bank": "00"
+    },
+    {
+      "at": "00C838",
+      "width": 2,
+      "target": "00C83C",
+      "use": "00C832",
+      "meaning": "Reserve offset zero is the input path.",
+      "bank": "00"
+    },
+    {
+      "at": "00C83A",
+      "width": 2,
+      "target": "00C901",
+      "use": "00C832",
+      "meaning": "Reserve offset two is the timed transfer.",
+      "bank": "00"
+    },
+    {
+      "at": "00CB43",
+      "width": 2,
+      "target": "00CFCB",
+      "use": "00CB42",
+      "meaning": "Restore both HDMA arrays.",
+      "bank": "00"
+    },
+    {
+      "at": "00CB46",
+      "width": 2,
+      "target": "00D0A5",
+      "use": "00CB45",
+      "meaning": "Restore saved display shadows.",
+      "bank": "00"
+    },
+    {
+      "at": "08830C",
+      "width": 2,
+      "target": "7E2043",
+      "use": "08830B",
+      "meaning": "Relocated setup call, ROM source $08:8043.",
+      "bank": "7E"
+    },
+    {
+      "at": "08830F",
+      "width": 2,
+      "target": "7E219D",
+      "use": "08830E",
+      "meaning": "Relocated transfer call, ROM source $08:819D.",
+      "bank": "7E"
+    },
+    {
+      "at": "088312",
+      "width": 2,
+      "target": "7E2388",
+      "use": "088311",
+      "meaning": "Relocated conditional call, ROM source $08:8388.",
+      "bank": "7E"
+    },
+    {
+      "at": "00C715",
+      "width": 2,
+      "target": "00C75E",
+      "use": "00C712",
+      "meaning": "Active offset $00 in the program-bank page table.",
+      "bank": "00"
+    },
+    {
+      "at": "00C717",
+      "width": 2,
+      "target": "00C830",
+      "use": "00C712",
+      "meaning": "Active offset $02 in the program-bank page table.",
+      "bank": "00"
+    },
+    {
+      "at": "00C719",
+      "width": 2,
+      "target": "00C93F",
+      "use": "00C712",
+      "meaning": "Active offset $04 in the program-bank page table.",
+      "bank": "00"
+    },
+    {
+      "at": "00C71B",
+      "width": 2,
+      "target": "00C996",
+      "use": "00C712",
+      "meaning": "Active offset $06 in the program-bank page table.",
+      "bank": "00"
+    },
+    {
+      "at": "00C71D",
+      "width": 2,
+      "target": "00C9EF",
+      "use": "00C712",
+      "meaning": "Active offset $08 in the program-bank page table.",
+      "bank": "00"
+    },
+    {
+      "at": "00C71F",
+      "width": 2,
+      "target": "00CA3F",
+      "use": "00C712",
+      "meaning": "Active offset $0A in the program-bank page table.",
+      "bank": "00"
+    },
+    {
+      "at": "00C721",
+      "width": 2,
+      "target": "00CA61",
+      "use": "00C712",
+      "meaning": "Active offset $0C in the program-bank page table.",
+      "bank": "00"
+    },
+    {
+      "at": "00C723",
+      "width": 2,
+      "target": "00C9C6",
+      "use": "00C712",
+      "meaning": "Active offset $0E in the program-bank page table.",
+      "bank": "00"
+    },
+    {
+      "at": "00C725",
+      "width": 2,
+      "target": "00CA2E",
+      "use": "00C712",
+      "meaning": "Active offset $10 in the program-bank page table.",
+      "bank": "00"
+    },
+    {
+      "at": "00C727",
+      "width": 2,
+      "target": "00CA3F",
+      "use": "00C712",
+      "meaning": "Active offset $12 in the program-bank page table.",
+      "bank": "00"
+    },
+    {
+      "at": "00C729",
+      "width": 2,
+      "target": "00CA61",
+      "use": "00C712",
+      "meaning": "Active offset $14 in the program-bank page table.",
+      "bank": "00"
+    },
+    {
+      "at": "00C65F",
+      "width": 2,
+      "target": "00CF2E",
+      "use": "00C65E",
+      "meaning": "Opening JSR returns to $C661.",
+      "bank": "00"
+    },
+    {
+      "at": "00C7E6",
+      "width": 2,
+      "target": "00CF2E",
+      "use": "00C7E5",
+      "meaning": "Weapon selection tail.",
+      "bank": "00"
+    },
+    {
+      "at": "00C836",
+      "width": 2,
+      "target": "00CF2E",
+      "use": "00C835",
+      "meaning": "Reserve input or transfer tail.",
+      "bank": "00"
+    },
+    {
+      "at": "00C976",
+      "width": 2,
+      "target": "00CF2E",
+      "use": "00C975",
+      "meaning": "Exit selection tail.",
+      "bank": "00"
+    },
+    {
+      "at": "00C9C4",
+      "width": 2,
+      "target": "00CF2E",
+      "use": "00C9C3",
+      "meaning": "Wide phase read during outbound slide.",
+      "bank": "00"
+    },
+    {
+      "at": "00C9ED",
+      "width": 2,
+      "target": "00CF2E",
+      "use": "00C9EC",
+      "meaning": "Wide phase read during inbound slide.",
+      "bank": "00"
+    },
+    {
+      "at": "00CA2C",
+      "width": 2,
+      "target": "00CF2E",
+      "use": "00CA2B",
+      "meaning": "Shared page eight and $10 tail.",
+      "bank": "00"
+    },
+    {
+      "at": "00CA5F",
+      "width": 2,
+      "target": "00CF2E",
+      "use": "00CA5E",
+      "meaning": "Wait or advance tail.",
+      "bank": "00"
+    },
+    {
+      "at": "00CA7F",
+      "width": 2,
+      "target": "00CF2E",
+      "use": "00CA7E",
+      "meaning": "Final countdown tail.",
+      "bank": "00"
+    }
+  ]
+}

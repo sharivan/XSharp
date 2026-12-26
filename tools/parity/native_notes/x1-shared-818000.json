@@ -1,0 +1,1508 @@
+{
+  "id": "x1-shared-818000",
+  "game": "X1",
+  "title": "Stage-select cursor positioning and confirmation hold",
+  "summary": "X1 USA SHA-1 449A00631208FBCC8D58209E66D0D488674B7FB1. Both $80:BE63 and $80:BE68 contain JSL $81:8000. Neither passes a selector in A. Both use M8/X8 and menu DP $1E48, with normal DBR $86 set at $80:801B. The service saves that DP, switches to $0E68, updates the cursor and restores DP before RTL. Menu movement is already resolved on the input pass. The four central logical cells are each 24 pixels from the center on both axes, so all four snap to (128,112). The logical grid and cached stage remain separate. Unchanged coordinates skip setup, yet the tick predicate and admission still run. Successful confirmation sets $1E5D before the input call and the exit pass continues calling before each timer operation. Thereafter a negative status holds the cursor. The separate $1428 indicator has the opposite status branch and only queues on page 2. With default queue zero, carry returns set on rejection or saturation and clear on append. PLD overwrites N and Z, A/X/Y are scratch, and neither site consumes the flags. The confirmation caller reloads the menu phase after restoration.",
+  "sources": [
+    "docs/parity/native-code/x1/x1-stage-route.md",
+    "docs/parity/native-code/x1/x1-boot-scheduler.md",
+    "XSharp/Engine/Games/GameManager.cs",
+    "XSharp.Tests/NativeStageExitTests.cs"
+  ],
+  "blocks": [
+    {
+      "at": "80953F",
+      "m": 8,
+      "x": 8,
+      "role": "Route major state zero.",
+      "notes": {
+        "809541": "Even offsets select bank $80 routines."
+      },
+      "count": 2
+    },
+    {
+      "at": "809550",
+      "m": 8,
+      "x": 8,
+      "role": "First menu opportunity.",
+      "notes": {
+        "809552": "Repeat visits skip the memory clear and return to the selector.",
+        "809559": "Clear the two fixed slots and the menu state on first entry.",
+        "809565": "A nonzero $1F9B admits Stage Select. The zero route bypasses it."
+      },
+      "count": 16
+    },
+    {
+      "at": "809576",
+      "m": 8,
+      "x": 8,
+      "role": "Enter the menu wrapper.",
+      "notes": {
+        "809576": "The wrapper saves the direct page before selecting $1E48."
+      },
+      "count": 1
+    },
+    {
+      "at": "80BCD1",
+      "m": 8,
+      "x": 8,
+      "role": "Establish and snapshot the Stage Select direct page.",
+      "notes": {
+        "80BCD5": "Install $1E48 while preserving the outer DP.",
+        "80BCD8": "Save current column in +$22 and current row in +$24 before any grid changes.",
+        "80BCE0": "Dispatch menu phase once, so a phase change during input cannot invoke the exit handler until the next visit.",
+        "80BCE6": "Restore the outer DP before the independent indicator call.",
+        "80BCE7": "The $1428 indicator runs after the menu handler, including phases that never invoke the $0E68 cursor."
+      },
+      "count": 14
+    },
+    {
+      "at": "80BCF7",
+      "m": 8,
+      "x": 8,
+      "role": "Seed the menu coordinates and clear the hold gate.",
+      "notes": {
+        "80BCFB": "Clear +$15 and the fortress flag on entry.",
+        "80BD1F": "A set fortress flag overrides the initial selection with 9.",
+        "80BD25": "Cache the one-based destination.",
+        "80BD2C": "Initial logical column and row come from separate one-byte tables."
+      },
+      "count": 28
+    },
+    {
+      "at": "80BD41",
+      "m": 8,
+      "x": 8,
+      "role": "Menu camera origin setup.",
+      "notes": {
+        "80BD4B": "The 16-bit clears zero the camera reference words following the column and row. They leave the logical coordinates intact."
+      },
+      "count": 6
+    },
+    {
+      "at": "80BE16",
+      "m": 8,
+      "x": 8,
+      "role": "Opening countdown.",
+      "notes": {
+        "80BE1B": "The cursor itself is not called during this phase.",
+        "80BE23": "When the opening counter reaches zero, select interactive mode at the next expiry."
+      },
+      "count": 11
+    },
+    {
+      "at": "80BE2C",
+      "m": 8,
+      "x": 8,
+      "role": "Finish opening.",
+      "notes": {
+        "80BE2E": "Store interactive phase 4. The first $81:8000 call waits for the next menu dispatch."
+      },
+      "count": 13
+    },
+    {
+      "at": "80BE4A",
+      "m": 8,
+      "x": 8,
+      "role": "Interactive menu pass.",
+      "notes": {
+        "80BE4A": "Reset the change indicator before applying directions.",
+        "80BE4C": "Resolve horizontal input before vertical.",
+        "80BE5D": "Either high input bit can activate the selected cell.",
+        "80BE60": "Process the resulting view change before the cursor update.",
+        "80BE63": "Call $81:8000 even if confirmation has changed the outer state this pass.",
+        "80BE67": "No result branch. Return after the common cursor update."
+      },
+      "count": 12
+    },
+    {
+      "at": "80BE68",
+      "m": 8,
+      "x": 8,
+      "role": "Confirmation pass.",
+      "notes": {
+        "80BE68": "Refresh or hold the cursor before the confirmation state executes.",
+        "80BE6C": "With the menu DP restored, reload its phase. Do not use X left by the cursor.",
+        "80BE6E": "Tail-dispatch a bank $80 word by the unscaled even phase."
+      },
+      "count": 3
+    },
+    {
+      "at": "80BE87",
+      "m": 8,
+      "x": 8,
+      "role": "Begin the exit clock.",
+      "notes": {
+        "80BE89": "Select exit offset 2.",
+        "80BE98": "Start with four visits. The cursor has already run at $BE68."
+      },
+      "count": 9
+    },
+    {
+      "at": "80BE9B",
+      "m": 8,
+      "x": 8,
+      "role": "First half of each exit pair.",
+      "notes": {
+        "80BE9D": "Count down before advancing. Expiry selects the next even offset and sets a one-visit wait."
+      },
+      "count": 6
+    },
+    {
+      "at": "80BECC",
+      "m": 8,
+      "x": 8,
+      "role": "First half return.",
+      "notes": {
+        "80BED1": "Non-expired visits arrive directly here. Buffer preparation on expiry is omitted."
+      },
+      "count": 3
+    },
+    {
+      "at": "80BED2",
+      "m": 8,
+      "x": 8,
+      "role": "Second half of each exit pair.",
+      "notes": {
+        "80BED4": "Expiry advances the state by two and resets the wait to four."
+      },
+      "count": 6
+    },
+    {
+      "at": "80BEF0",
+      "m": 8,
+      "x": 8,
+      "role": "Next pair or longer pause.",
+      "notes": {
+        "80BEF9": "Below $12 retain four. On entry to $12 use 24 visits instead.",
+        "80BEFF": "Non-expired visits return without updating the phase."
+      },
+      "count": 8
+    },
+    {
+      "at": "80BF00",
+      "m": 8,
+      "x": 8,
+      "role": "Exit delay.",
+      "notes": {
+        "80BF05": "An expired delay resets progress and starts the final phase.",
+        "80BF18": "Begin the final interval at three visits."
+      },
+      "count": 14
+    },
+    {
+      "at": "80BF1F",
+      "m": 8,
+      "x": 8,
+      "role": "Final fade counter.",
+      "notes": {
+        "80BF24": "Advance only on timer expiry.",
+        "80BF2E": "Compare the prior progress to seven before incrementing, so progress seven still requires an expiry."
+      },
+      "count": 12
+    },
+    {
+      "at": "80BF37",
+      "m": 8,
+      "x": 8,
+      "role": "Return control to the major stage route.",
+      "notes": {
+        "80BF37": "Advance the major selector by two after this visit has already called the cursor.",
+        "80BF4B": "Timer waits return here."
+      },
+      "count": 8
+    },
+    {
+      "at": "80BF4C",
+      "m": 8,
+      "x": 8,
+      "role": "Right or left selection.",
+      "notes": {
+        "80BF51": "No horizontal edge moves directly to the vertical check.",
+        "80BF55": "Bit zero wins over simultaneous left.",
+        "80BF62": "In the two middle rows moving right from column 1 skips directly to column 3.",
+        "80BF69": "Always store a logical column, never a screen coordinate."
+      },
+      "count": 17
+    },
+    {
+      "at": "80BF6D",
+      "m": 8,
+      "x": 8,
+      "role": "Left and up branches.",
+      "notes": {
+        "80BF70": "Wrap modulo four. In a middle row moving left from column 2 skips to zero.",
+        "80BF84": "Evaluate vertical input after horizontal movement.",
+        "80BF8A": "Up takes priority over down.",
+        "80BF95": "Test the updated column for the center skip."
+      },
+      "count": 28
+    },
+    {
+      "at": "80BFA2",
+      "m": 8,
+      "x": 8,
+      "role": "Move down and update the cached destination.",
+      "notes": {
+        "80BFA5": "Down wraps modulo four and skips row 2 when leaving the center.",
+        "80BFB8": "Compare current logical coordinates with the same old pair later used by the cursor.",
+        "80BFC8": "Mark movement even if the destination table does not change the cached stage.",
+        "80BFD5": "Negative entries include all four center cells. Keep the cached destination.",
+        "80BFDD": "A locked fortress also keeps the cache.",
+        "80BFE1": "Continue the menu refresh before any confirmation action."
+      },
+      "count": 36
+    },
+    {
+      "at": "80BFE8",
+      "m": 8,
+      "x": 8,
+      "role": "Resolve the action of the new logical cell.",
+      "notes": {
+        "80BFED": "Multiply the row by four and add the column.",
+        "80BFF1": "Index program-bank words by twice the cell number."
+      },
+      "count": 8
+    },
+    {
+      "at": "80C014",
+      "m": 8,
+      "x": 8,
+      "role": "Page zero action.",
+      "notes": {
+        "80C018": "No change when already on page zero.",
+        "80C034": "Returning to this page resets the cached destination to 1 without confirming it."
+      },
+      "count": 15
+    },
+    {
+      "at": "80C039",
+      "m": 8,
+      "x": 8,
+      "role": "Commit stage 1.",
+      "notes": {
+        "80C039": "Direct stage cell at column 1, row 0."
+      },
+      "count": 2
+    },
+    {
+      "at": "80C03D",
+      "m": 8,
+      "x": 8,
+      "role": "Commit stage 8.",
+      "notes": {
+        "80C03D": "Direct stage cell at column 2, row 0."
+      },
+      "count": 2
+    },
+    {
+      "at": "80C041",
+      "m": 8,
+      "x": 8,
+      "role": "Commit stage 3.",
+      "notes": {
+        "80C041": "Direct stage cell at column 0, row 1."
+      },
+      "count": 2
+    },
+    {
+      "at": "80C045",
+      "m": 8,
+      "x": 8,
+      "role": "Commit stage 4.",
+      "notes": {
+        "80C045": "Direct stage cell at column 3, row 1."
+      },
+      "count": 2
+    },
+    {
+      "at": "80C049",
+      "m": 8,
+      "x": 8,
+      "role": "Commit stage 5.",
+      "notes": {
+        "80C049": "Direct stage cell at column 0, row 2."
+      },
+      "count": 2
+    },
+    {
+      "at": "80C04D",
+      "m": 8,
+      "x": 8,
+      "role": "Commit stage 7.",
+      "notes": {
+        "80C04D": "Direct stage cell at column 3, row 2."
+      },
+      "count": 2
+    },
+    {
+      "at": "80C051",
+      "m": 8,
+      "x": 8,
+      "role": "Commit stage 6.",
+      "notes": {
+        "80C051": "Direct stage cell at column 1, row 3."
+      },
+      "count": 2
+    },
+    {
+      "at": "80C055",
+      "m": 8,
+      "x": 8,
+      "role": "Commit stage 2.",
+      "notes": {
+        "80C055": "Direct stage cell at column 2, row 3."
+      },
+      "count": 2
+    },
+    {
+      "at": "80C059",
+      "m": 8,
+      "x": 8,
+      "role": "Successful stage confirmation.",
+      "notes": {
+        "80C059": "Commit the destination first.",
+        "80C05C": "Move menu phase from 4 to 6 and reset the independent exit substate.",
+        "80C062": "Increment +$15 ($1E5D) before the caller at $BE63 runs the cursor this pass."
+      },
+      "count": 6
+    },
+    {
+      "at": "80C065",
+      "m": 8,
+      "x": 8,
+      "role": "Page two action.",
+      "notes": {
+        "80C069": "Changing to page 2 enables the other indicator, which is gated independently of the cursor.",
+        "80C080": "Restore byte indices before returning to the menu."
+      },
+      "count": 15
+    },
+    {
+      "at": "80C08B",
+      "m": 8,
+      "x": 8,
+      "role": "Central logical cells share an action.",
+      "notes": {
+        "80C08D": "A nonzero page cannot use the cached-stage path.",
+        "80C093": "Destination 9 still requires the fortress check.",
+        "80C095": "Commit the cached ordinary stage even though the visible cursor is at the center."
+      },
+      "count": 6
+    },
+    {
+      "at": "80C097",
+      "m": 8,
+      "x": 8,
+      "role": "Central action outside page zero.",
+      "notes": {
+        "80C099": "No stage commit on this path."
+      },
+      "count": 5
+    },
+    {
+      "at": "80C0A0",
+      "m": 8,
+      "x": 8,
+      "role": "Page four action.",
+      "notes": {
+        "80C0A4": "Switch page only when different. Neither branch commits a stage."
+      },
+      "count": 11
+    },
+    {
+      "at": "80C0BB",
+      "m": 8,
+      "x": 8,
+      "role": "Fortress action.",
+      "notes": {
+        "80C0BD": "Keep the transition latch clear while locked.",
+        "80C0C5": "Commit nine plus the fortress progress byte."
+      },
+      "count": 6
+    },
+    {
+      "at": "80C0C8",
+      "m": 8,
+      "x": 8,
+      "role": "Locked fortress.",
+      "notes": {
+        "80C0C8": "Return without changing the cursor hold gate."
+      },
+      "count": 1
+    },
+    {
+      "at": "80C0C9",
+      "m": 8,
+      "x": 8,
+      "role": "Process a logical movement before returning to the cursor caller.",
+      "notes": {
+        "80C0CB": "No movement bypasses these page updates, but execution at $BE63 is unconditional.",
+        "80C0D1": "Page 4 has an extra destination-dependent path.",
+        "80C0E2": "Skip its update for negative entries and destination 9.",
+        "80C103": "The request index combines 8*page, 4*row and column.",
+        "80C10E": "Suppress request $12 while the fortress is locked.",
+        "80C127": "Only page zero evaluates the additional per-cell request."
+      },
+      "count": 64
+    },
+    {
+      "at": "80C24A",
+      "m": 8,
+      "x": 8,
+      "role": "Change menu page.",
+      "notes": {
+        "80C24D": "Preserve the previous page.",
+        "80C257": "Install the chosen page, used by the indicator later in this visit."
+      },
+      "count": 14
+    },
+    {
+      "at": "80DB55",
+      "m": 8,
+      "x": 8,
+      "role": "Clear the state backing the cursor and menu.",
+      "notes": {
+        "80DB5C": "Use bank zero for the clear, preserving DBR and status.",
+        "80DB65": "Clear $09D1 words from $0BA8 through $1F49 inclusive, covering all three direct pages.",
+        "80DB6D": "Restore the original status after the word loop."
+      },
+      "count": 15
+    },
+    {
+      "at": "80DB6E",
+      "m": 8,
+      "x": 8,
+      "role": "Finish the first-visit clear.",
+      "notes": {
+        "80DB6E": "Restore the saved data bank."
+      },
+      "count": 2
+    },
+    {
+      "at": "818000",
+      "m": 8,
+      "x": 8,
+      "role": "Save caller direct page, update fixed cursor slot and restore caller context.",
+      "notes": {
+        "818000": "Save the menu direct page. Both callers supply byte widths.",
+        "818004": "Install $0E68 as direct page. No free-slot search or active-header test.",
+        "818007": "Call a bank $81 word using +$01 as an even byte offset.",
+        "818011": "With transition active and a negative marker, hold the current record.",
+        "818017": "Always run admission, including while held.",
+        "81800D": "Zero transition byte always ticks, including an initialization call.",
+        "81801B": "Restore menu DP. PLD sets N and Z from that value, independent of the cursor marker."
+      },
+      "count": 13
+    },
+    {
+      "at": "818021",
+      "m": 8,
+      "x": 8,
+      "role": "Cursor initialization.",
+      "notes": {
+        "818023": "Set state 2 before calculating the first position.",
+        "818027": "Initialize attributes to $38.",
+        "818033": "Use sequence group $40.",
+        "818037": "Load sequence zero. The unconditional coordinate refresh can immediately load another sequence.",
+        "81802B": "Select queue zero and clear the high integer bytes of X and Y. Fraction bytes are untouched.",
+        "81803B": "Do not compare against previous coordinates on entry."
+      },
+      "count": 13
+    },
+    {
+      "at": "81803D",
+      "m": 8,
+      "x": 8,
+      "role": "Skip repositioning on unchanged selection.",
+      "notes": {
+        "818043": "Column changes jump directly to the refresh.",
+        "81804B": "Unchanged row as well returns to the common marker and admission logic."
+      },
+      "count": 6
+    },
+    {
+      "at": "81804D",
+      "m": 8,
+      "x": 8,
+      "role": "Map grid coordinates and collapse the central four cells.",
+      "notes": {
+        "818050": "Use the unscaled column byte to read the low integer X position.",
+        "818058": "Index the adjacent Y table with the row byte.",
+        "818062": "On borrow negate the low byte to obtain absolute distance from 128.",
+        "818069": "Horizontal distance 32 or more selects the ordinary path.",
+        "818070": "Repeat the absolute difference around Y=112.",
+        "818077": "A vertical distance of exactly 32 also stays ordinary.",
+        "818083": "Restart sequence 1 for any central refresh.",
+        "81807B": "Snap the displayed low X,Y to 128,112 without writing the logical selection."
+      },
+      "count": 29
+    },
+    {
+      "at": "818088",
+      "m": 8,
+      "x": 8,
+      "role": "Ordinary position and common return.",
+      "notes": {
+        "81808A": "Restart sequence zero when either axis misses the center.",
+        "81808E": "Also reached directly on no grid change, bypassing sequence setup."
+      },
+      "count": 3
+    },
+    {
+      "at": "81808F",
+      "m": 8,
+      "x": 8,
+      "role": "Compare the second menu indicator, which owns a different fixed direct page.",
+      "notes": {
+        "818093": "Select $1428 independently of the $0E68 cursor.",
+        "818096": "Nonzero means initialized. This helper has no even state table.",
+        "8180AC": "Same group $40 but selector 2.",
+        "8180B5": "Only page 2 admits the indicator.",
+        "8180BC": "With valid rows 0 through 3 the second ASL clears carry. Index = 4*row + column.",
+        "8180C3": "Negative grid entries suppress position and admission. They still reach the timing check.",
+        "8180C6": "Use a valid grid value 0 through 7 to index a separate X,Y pair of tables.",
+        "8180D0": "Admission precedes the tick for this slot.",
+        "8180DB": "After confirmation the indicator skips on nonnegative status, opposite to the cursor branch at $8011.",
+        "8180E1": "Restore whichever DP was current after the menu wrapper restored its caller."
+      },
+      "count": 39
+    },
+    {
+      "at": "8280B4",
+      "m": 8,
+      "x": 8,
+      "role": "Visibility check reached by both fixed slots.",
+      "notes": {
+        "8280B9": "Subtract $1E4D, the word just after the menu column.",
+        "8280C3": "Require relative integer X in [-32,288).",
+        "8280C8": "Subtract the analogous word after the row.",
+        "8280D2": "Require Y in [-16,240). BCC passes with A16.",
+        "8280D6": "Rejection clears only status, preserving initialized state and the grid position. Carry remains set."
+      },
+      "count": 18
+    },
+    {
+      "at": "8280D9",
+      "m": 16,
+      "x": 8,
+      "role": "Admit an in-range slot.",
+      "notes": {
+        "8280DD": "Status becomes $81 even if the queue is full.",
+        "8280E1": "Both reviewed initializers clear +$12.",
+        "8280E7": "An unchanged zero selector takes the first queue routine."
+      },
+      "count": 8
+    },
+    {
+      "at": "82810B",
+      "m": 8,
+      "x": 8,
+      "role": "Append the direct page to queue zero.",
+      "notes": {
+        "828110": "Count >= 32 returns with carry set and queue unchanged.",
+        "828112": "At most 31 before the shift, so carry clears.",
+        "828117": "Append the current slot address as a little-endian word, then increment the byte count."
+      },
+      "count": 11
+    },
+    {
+      "at": "848EEA",
+      "m": 8,
+      "x": 8,
+      "role": "Shared control-record tick.",
+      "notes": {
+        "848EEE": "Predecrement the duration only on an admitted tick. Zero wraps to $FF.",
+        "848EF0": "If time remains, no record fields are reloaded.",
+        "848EFA": "Step by three bytes on expiry in data bank $AF.",
+        "848EFF": "Prior negative status requests an extra relative word step. The caller can suppress this by withholding the tick."
+      },
+      "count": 16
+    },
+    {
+      "at": "848F07",
+      "m": 8,
+      "x": 8,
+      "role": "Resolve the control pointer on selector changes.",
+      "notes": {
+        "848F0E": "Group $40 selects offset $C0 into a directory with three-byte stride.",
+        "848F1C": "Read a little-endian base and then its bank byte.",
+        "848F29": "Use that bank temporarily for the relative lookup.",
+        "848F32": "Twice the byte selector gives the offset of the relative word.",
+        "848F36": "Add the base before storing the current near pointer."
+      },
+      "count": 24
+    },
+    {
+      "at": "848F38",
+      "m": 16,
+      "x": 8,
+      "role": "Commit a selected record and restore DBR.",
+      "notes": {
+        "848F38": "The tick enters with X8 and the setup path can enter with X16. Unindexed STA and SEP normalize both.",
+        "848F3E": "Record byte zero reloads the timer.",
+        "848F44": "Byte one supplies the sign tested by the two menu helpers.",
+        "848F4F": "Unexpired countdowns also join here in byte mode."
+      },
+      "count": 13
+    },
+    {
+      "at": "848F50",
+      "m": 8,
+      "x": 8,
+      "role": "Restore the saved status.",
+      "notes": {
+        "848F50": "Restore M and X from the status saved by the shared helper."
+      },
+      "count": 1
+    },
+    {
+      "at": "848F51",
+      "m": 8,
+      "x": 8,
+      "role": "Return to the menu helper.",
+      "notes": {
+        "848F51": "Both callers use byte widths."
+      },
+      "count": 1
+    }
+  ],
+  "fields": [
+    {
+      "base": "Menu DP $1E48",
+      "offset": "+$01",
+      "size": 1,
+      "meaning": "Even outer state 0 setup, 2 opening, 4 interactive, 6 confirmation.",
+      "refs": [
+        "80BCDE",
+        "80BCF9",
+        "80BE2E",
+        "80C05C"
+      ]
+    },
+    {
+      "base": "Menu DP $1E48",
+      "offset": "+$02",
+      "size": 1,
+      "meaning": "Exit timer selector, even offsets $00 through $14. Used after the cursor restores this DP.",
+      "refs": [
+        "80BE6C",
+        "80BE89",
+        "80C060"
+      ]
+    },
+    {
+      "base": "Menu DP $1E48",
+      "offset": "+$03",
+      "size": 1,
+      "meaning": "Page byte at $1E4B. Only 2 permits the secondary indicator.",
+      "refs": [
+        "80BD0B",
+        "80C08B",
+        "8180B0",
+        "80C257"
+      ]
+    },
+    {
+      "base": "Menu DP $1E48",
+      "offset": "+$04",
+      "size": 1,
+      "meaning": "Logical column at $1E4C. Independent of the snapped display location.",
+      "refs": [
+        "80BCD6",
+        "80BD2C",
+        "80BF69",
+        "80BF7F",
+        "81803D",
+        "81804D"
+      ]
+    },
+    {
+      "base": "Menu DP $1E48",
+      "offset": "+$05",
+      "size": 2,
+      "meaning": "Camera X reference at $1E4D, zeroed for this menu.",
+      "refs": [
+        "80BD4B",
+        "8280B9"
+      ]
+    },
+    {
+      "base": "Menu DP $1E48",
+      "offset": "+$07",
+      "size": 1,
+      "meaning": "Logical row at $1E4F. A vertical move uses the freshly updated column.",
+      "refs": [
+        "80BCDA",
+        "80BD31",
+        "80BF9E",
+        "80BFB4",
+        "818045",
+        "818055"
+      ]
+    },
+    {
+      "base": "Menu DP $1E48",
+      "offset": "+$08",
+      "size": 2,
+      "meaning": "Camera Y reference at $1E50, zeroed with camera X.",
+      "refs": [
+        "80BD4D",
+        "8280C8"
+      ]
+    },
+    {
+      "base": "Menu DP $1E48",
+      "offset": "+$0A",
+      "size": 1,
+      "meaning": "Grid change marker. Movement handling and cursor refresh make separate comparisons.",
+      "refs": [
+        "80BE4A",
+        "80BFC8",
+        "80C0C9"
+      ]
+    },
+    {
+      "base": "Menu DP $1E48",
+      "offset": "+$0C",
+      "size": 1,
+      "meaning": "Countdown in exit phase visits. The cursor tick has its own timer.",
+      "refs": [
+        "80BE98",
+        "80BE9B",
+        "80BED2",
+        "80BEFD",
+        "80BF22"
+      ]
+    },
+    {
+      "base": "Menu DP $1E48",
+      "offset": "+$15",
+      "size": 1,
+      "meaning": "Confirmation latch at $1E5D. Successful activation sets it before the same menu visit reaches the cursor.",
+      "refs": [
+        "80BCFB",
+        "80C062",
+        "81800A",
+        "8180D4"
+      ]
+    },
+    {
+      "base": "Menu DP $1E48",
+      "offset": "+$1D",
+      "size": 1,
+      "meaning": "Cached one-based destination used for the common center action.",
+      "refs": [
+        "80BD25",
+        "80BFDF",
+        "80C08F"
+      ]
+    },
+    {
+      "base": "Menu DP $1E48",
+      "offset": "+$1E",
+      "size": 1,
+      "meaning": "Fortress permission gate.",
+      "refs": [
+        "80BCFD",
+        "80BFDB",
+        "80C0BB"
+      ]
+    },
+    {
+      "base": "Menu DP $1E48",
+      "offset": "+$22",
+      "size": 1,
+      "meaning": "Snapshot of column at $1E6A.",
+      "refs": [
+        "80BCD8",
+        "80BFB8",
+        "818040"
+      ]
+    },
+    {
+      "base": "Menu DP $1E48",
+      "offset": "+$24",
+      "size": 1,
+      "meaning": "Snapshot of row at $1E6C.",
+      "refs": [
+        "80BCDC",
+        "80BFBE",
+        "818048"
+      ]
+    },
+    {
+      "base": "Cursor DP $0E68",
+      "offset": "+$01",
+      "size": 1,
+      "meaning": "Local even state offset 0 then 2. Unrelated to the menu phase at the same offset.",
+      "refs": [
+        "818005",
+        "818023"
+      ]
+    },
+    {
+      "base": "Cursor DP $0E68",
+      "offset": "+$05",
+      "size": 2,
+      "meaning": "Integer X, high byte zeroed once. Low byte comes from the column table or 128.",
+      "refs": [
+        "81802D",
+        "818053",
+        "81807B"
+      ]
+    },
+    {
+      "base": "Cursor DP $0E68",
+      "offset": "+$08",
+      "size": 2,
+      "meaning": "Integer Y, high byte zeroed once. Low byte comes from the row table or 112.",
+      "refs": [
+        "81802F",
+        "81805B",
+        "81807F"
+      ]
+    },
+    {
+      "base": "Cursor DP $0E68",
+      "offset": "+$0E",
+      "size": 1,
+      "meaning": "Admission byte, zero on range rejection or $81 on range success.",
+      "refs": [
+        "8280D6",
+        "8280DD"
+      ]
+    },
+    {
+      "base": "Cursor DP $0E68",
+      "offset": "+$0F",
+      "size": 1,
+      "meaning": "Bit 7 inhibits further cursor ticks after confirmation when set.",
+      "refs": [
+        "81800F",
+        "848F44"
+      ]
+    },
+    {
+      "base": "Cursor DP $0E68",
+      "offset": "+$11",
+      "size": 1,
+      "meaning": "Attribute byte $38 at initialization.",
+      "refs": [
+        "818027"
+      ]
+    },
+    {
+      "base": "Cursor DP $0E68",
+      "offset": "+$12",
+      "size": 1,
+      "meaning": "Queue selector 0.",
+      "refs": [
+        "81802B",
+        "8280E1"
+      ]
+    },
+    {
+      "base": "Cursor DP $0E68",
+      "offset": "+$13",
+      "size": 1,
+      "meaning": "Record duration in actual sequence ticks. A held visit does not decrement it.",
+      "refs": [
+        "848EEE",
+        "848F3E"
+      ]
+    },
+    {
+      "base": "Cursor DP $0E68",
+      "offset": "+$14",
+      "size": 2,
+      "meaning": "Current control record pointer. Setup uses the directory bank and the tick takes bank $AF.",
+      "refs": [
+        "848F20",
+        "848EF8",
+        "848F38"
+      ]
+    },
+    {
+      "base": "Cursor DP $0E68",
+      "offset": "+$16",
+      "size": 1,
+      "meaning": "Group $40, with selector zero for ordinary cells and one for center.",
+      "refs": [
+        "818033",
+        "848F0E"
+      ]
+    },
+    {
+      "base": "Indicator DP $1428",
+      "offset": "+$01",
+      "size": 1,
+      "meaning": "Initialized latch, incremented once from zero.",
+      "refs": [
+        "818094",
+        "818098"
+      ]
+    },
+    {
+      "base": "Indicator DP $1428",
+      "offset": "+$0F",
+      "size": 1,
+      "meaning": "Bit 7 allows ticks after confirmation when set, opposite to the cursor.",
+      "refs": [
+        "8180D9",
+        "8180DB"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$00AC",
+      "size": 1,
+      "meaning": "Directional press edges in bits 0 to 3. Bits 6 and 7 confirm after direction changes.",
+      "refs": [
+        "80BE4F",
+        "80BE56",
+        "80BF4C"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$00E8",
+      "size": 1,
+      "meaning": "Queue zero occupancy, capacity 32.",
+      "refs": [
+        "82810B",
+        "82811C"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$0960",
+      "size": 64,
+      "meaning": "Queue zero contains 16-bit direct-page addresses, including $0E68 on successful cursor admission.",
+      "refs": [
+        "828117"
+      ]
+    },
+    {
+      "base": "Bank $86",
+      "offset": "$A6B6",
+      "size": 4,
+      "meaning": "Column to integer X, stride one. Values 56,104,152,200.",
+      "refs": [
+        "818050"
+      ]
+    },
+    {
+      "base": "Bank $86",
+      "offset": "$A6BA",
+      "size": 4,
+      "meaning": "Row to integer Y, stride one. Values 40,88,136,184.",
+      "refs": [
+        "818058"
+      ]
+    },
+    {
+      "base": "Bank $86",
+      "offset": "$A6BE",
+      "size": 16,
+      "meaning": "Secondary grid indexed by 4*row+column. Negative entries suppress admission, others map to 0 through 7.",
+      "refs": [
+        "8180C0"
+      ]
+    },
+    {
+      "base": "Bank $86",
+      "offset": "$A6CE",
+      "size": 16,
+      "meaning": "Two adjacent eight-byte arrays of secondary X then Y positions.",
+      "refs": [
+        "8180C6",
+        "8180CB"
+      ]
+    },
+    {
+      "base": "Bank $86",
+      "offset": "$9B93",
+      "size": 16,
+      "meaning": "Row-major logical destinations. Center cells preserve the prior cached stage.",
+      "refs": [
+        "80BFD2",
+        "80C0DF"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$1F7A",
+      "size": 1,
+      "meaning": "Stage committed before the first possible cursor hold.",
+      "refs": [
+        "80BD15",
+        "80C059"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$1F9B",
+      "size": 1,
+      "meaning": "First visit admission to the selector.",
+      "refs": [
+        "809562"
+      ]
+    }
+  ],
+  "pointers": [
+    {
+      "at": "81801D",
+      "width": 2,
+      "bank": "81",
+      "target": "818021",
+      "use": "818007",
+      "meaning": "State 0. The table is in program bank $81."
+    },
+    {
+      "at": "81801F",
+      "width": 2,
+      "bank": "81",
+      "target": "81803D",
+      "use": "818007",
+      "meaning": "State 2. No local range check on the selector."
+    },
+    {
+      "at": "818014",
+      "width": 3,
+      "bank": "84",
+      "target": "848EEA",
+      "use": "818013",
+      "meaning": "Advance the selected control sequence."
+    },
+    {
+      "at": "818018",
+      "width": 3,
+      "bank": "82",
+      "target": "8280B4",
+      "use": "818017",
+      "meaning": "Refresh visibility and queue the fixed slot."
+    },
+    {
+      "at": "818038",
+      "width": 3,
+      "bank": "84",
+      "target": "848F07",
+      "use": "818037",
+      "meaning": "Initial selector 0."
+    },
+    {
+      "at": "818084",
+      "width": 3,
+      "bank": "84",
+      "target": "848F07",
+      "use": "818083",
+      "meaning": "Center selector 1."
+    },
+    {
+      "at": "81808B",
+      "width": 3,
+      "bank": "84",
+      "target": "848F07",
+      "use": "81808A",
+      "meaning": "Ordinary selector 0."
+    },
+    {
+      "at": "80BE64",
+      "width": 3,
+      "bank": "81",
+      "target": "818000",
+      "use": "80BE63",
+      "meaning": "Interactive pass long call with literal bank $81."
+    },
+    {
+      "at": "80BE69",
+      "width": 3,
+      "bank": "81",
+      "target": "818000",
+      "use": "80BE68",
+      "meaning": "Confirmation pass long call with literal bank $81."
+    },
+    {
+      "at": "80BE4D",
+      "width": 2,
+      "bank": "80",
+      "target": "80BF4C",
+      "use": "80BE4C",
+      "meaning": "Directional input and selection change."
+    },
+    {
+      "at": "80BE5E",
+      "width": 2,
+      "bank": "80",
+      "target": "80BFE8",
+      "use": "80BE5D",
+      "meaning": "Selected-cell action."
+    },
+    {
+      "at": "80BE61",
+      "width": 2,
+      "bank": "80",
+      "target": "80C0C9",
+      "use": "80BE60",
+      "meaning": "React to the change indicator."
+    },
+    {
+      "at": "8180AD",
+      "width": 3,
+      "bank": "84",
+      "target": "848F07",
+      "use": "8180AC",
+      "meaning": "Initialize the secondary indicator."
+    },
+    {
+      "at": "8180D1",
+      "width": 3,
+      "bank": "82",
+      "target": "8280B4",
+      "use": "8180D0",
+      "meaning": "Admit a valid page-2 indicator."
+    },
+    {
+      "at": "8180DE",
+      "width": 3,
+      "bank": "84",
+      "target": "848EEA",
+      "use": "8180DD",
+      "meaning": "Tick under the secondary status predicate."
+    },
+    {
+      "at": "8280EA",
+      "width": 2,
+      "bank": "82",
+      "target": "82810B",
+      "use": "8280E7",
+      "meaning": "Queue zero word with program bank $82."
+    },
+    {
+      "at": "80BFFE",
+      "width": 2,
+      "bank": "80",
+      "target": "80C08B",
+      "use": "80BFF1",
+      "meaning": "Center column 1, row 1."
+    },
+    {
+      "at": "80C000",
+      "width": 2,
+      "bank": "80",
+      "target": "80C08B",
+      "use": "80BFF1",
+      "meaning": "Center column 2, row 1."
+    },
+    {
+      "at": "80C006",
+      "width": 2,
+      "bank": "80",
+      "target": "80C08B",
+      "use": "80BFF1",
+      "meaning": "Center column 1, row 2."
+    },
+    {
+      "at": "80C008",
+      "width": 2,
+      "bank": "80",
+      "target": "80C08B",
+      "use": "80BFF1",
+      "meaning": "Center column 2, row 2."
+    },
+    {
+      "at": "80C012",
+      "width": 2,
+      "bank": "80",
+      "target": "80C0BB",
+      "use": "80BFF1",
+      "meaning": "Bottom right cell."
+    },
+    {
+      "at": "80C0C6",
+      "width": 2,
+      "bank": "80",
+      "target": "80C059",
+      "use": "80C0C5",
+      "meaning": "Fortress destination commit."
+    },
+    {
+      "at": "80BCEF",
+      "width": 2,
+      "bank": "80",
+      "target": "80BCF7",
+      "use": "80BCE0",
+      "meaning": "Menu phase 0."
+    },
+    {
+      "at": "80BCF1",
+      "width": 2,
+      "bank": "80",
+      "target": "80BE16",
+      "use": "80BCE0",
+      "meaning": "Menu phase 2."
+    },
+    {
+      "at": "80BCF3",
+      "width": 2,
+      "bank": "80",
+      "target": "80BE4A",
+      "use": "80BCE0",
+      "meaning": "Menu phase 4."
+    },
+    {
+      "at": "80BCF5",
+      "width": 2,
+      "bank": "80",
+      "target": "80BE68",
+      "use": "80BCE0",
+      "meaning": "Menu phase 6."
+    },
+    {
+      "at": "80BCE8",
+      "width": 3,
+      "bank": "81",
+      "target": "81808F",
+      "use": "80BCE7",
+      "meaning": "Separate page indicator after restoring outer DP."
+    },
+    {
+      "at": "80BE71",
+      "width": 2,
+      "bank": "80",
+      "target": "80BE87",
+      "use": "80BE6E",
+      "meaning": "Exit offset $00."
+    },
+    {
+      "at": "80BE73",
+      "width": 2,
+      "bank": "80",
+      "target": "80BE9B",
+      "use": "80BE6E",
+      "meaning": "Exit offset $02."
+    },
+    {
+      "at": "80BE75",
+      "width": 2,
+      "bank": "80",
+      "target": "80BED2",
+      "use": "80BE6E",
+      "meaning": "Exit offset $04."
+    },
+    {
+      "at": "80BE77",
+      "width": 2,
+      "bank": "80",
+      "target": "80BE9B",
+      "use": "80BE6E",
+      "meaning": "Exit offset $06."
+    },
+    {
+      "at": "80BE79",
+      "width": 2,
+      "bank": "80",
+      "target": "80BED2",
+      "use": "80BE6E",
+      "meaning": "Exit offset $08."
+    },
+    {
+      "at": "80BE7B",
+      "width": 2,
+      "bank": "80",
+      "target": "80BE9B",
+      "use": "80BE6E",
+      "meaning": "Exit offset $0A."
+    },
+    {
+      "at": "80BE7D",
+      "width": 2,
+      "bank": "80",
+      "target": "80BED2",
+      "use": "80BE6E",
+      "meaning": "Exit offset $0C."
+    },
+    {
+      "at": "80BE7F",
+      "width": 2,
+      "bank": "80",
+      "target": "80BE9B",
+      "use": "80BE6E",
+      "meaning": "Exit offset $0E."
+    },
+    {
+      "at": "80BE81",
+      "width": 2,
+      "bank": "80",
+      "target": "80BED2",
+      "use": "80BE6E",
+      "meaning": "Exit offset $10."
+    },
+    {
+      "at": "80BE83",
+      "width": 2,
+      "bank": "80",
+      "target": "80BF00",
+      "use": "80BE6E",
+      "meaning": "Exit offset $12."
+    },
+    {
+      "at": "80BE85",
+      "width": 2,
+      "bank": "80",
+      "target": "80BF1F",
+      "use": "80BE6E",
+      "meaning": "Exit offset $14."
+    },
+    {
+      "at": "80BFF6",
+      "width": 2,
+      "bank": "80",
+      "target": "80C039",
+      "use": "80BFF1",
+      "meaning": "Direct stage 1."
+    },
+    {
+      "at": "80BFF8",
+      "width": 2,
+      "bank": "80",
+      "target": "80C03D",
+      "use": "80BFF1",
+      "meaning": "Direct stage 8."
+    },
+    {
+      "at": "80BFFC",
+      "width": 2,
+      "bank": "80",
+      "target": "80C041",
+      "use": "80BFF1",
+      "meaning": "Direct stage 3."
+    },
+    {
+      "at": "80C002",
+      "width": 2,
+      "bank": "80",
+      "target": "80C045",
+      "use": "80BFF1",
+      "meaning": "Direct stage 4."
+    },
+    {
+      "at": "80C004",
+      "width": 2,
+      "bank": "80",
+      "target": "80C049",
+      "use": "80BFF1",
+      "meaning": "Direct stage 5."
+    },
+    {
+      "at": "80C00A",
+      "width": 2,
+      "bank": "80",
+      "target": "80C04D",
+      "use": "80BFF1",
+      "meaning": "Direct stage 7."
+    },
+    {
+      "at": "80C00E",
+      "width": 2,
+      "bank": "80",
+      "target": "80C051",
+      "use": "80BFF1",
+      "meaning": "Direct stage 6."
+    },
+    {
+      "at": "80C010",
+      "width": 2,
+      "bank": "80",
+      "target": "80C055",
+      "use": "80BFF1",
+      "meaning": "Direct stage 2."
+    },
+    {
+      "at": "80BFF4",
+      "width": 2,
+      "bank": "80",
+      "target": "80C014",
+      "use": "80BFF1",
+      "meaning": "Select menu page 0."
+    },
+    {
+      "at": "80BFFA",
+      "width": 2,
+      "bank": "80",
+      "target": "80C065",
+      "use": "80BFF1",
+      "meaning": "Select menu page 2."
+    },
+    {
+      "at": "80C00C",
+      "width": 2,
+      "bank": "80",
+      "target": "80C0A0",
+      "use": "80BFF1",
+      "meaning": "Select menu page 4."
+    },
+    {
+      "at": "809544",
+      "width": 2,
+      "bank": "80",
+      "target": "809550",
+      "use": "809541",
+      "meaning": "Major offset 0."
+    },
+    {
+      "at": "80955A",
+      "width": 2,
+      "bank": "80",
+      "target": "80DB55",
+      "use": "809559",
+      "meaning": "First-visit clear."
+    },
+    {
+      "at": "809577",
+      "width": 2,
+      "bank": "80",
+      "target": "80BCD1",
+      "use": "809576",
+      "meaning": "Menu context wrapper."
+    },
+    {
+      "at": "80C01B",
+      "width": 2,
+      "bank": "80",
+      "target": "80C24A",
+      "use": "80C01A",
+      "meaning": "Switch pages without setting the confirmation latch."
+    },
+    {
+      "at": "80C06C",
+      "width": 2,
+      "bank": "80",
+      "target": "80C24A",
+      "use": "80C06B",
+      "meaning": "Switch pages without setting the confirmation latch."
+    },
+    {
+      "at": "80C0A7",
+      "width": 2,
+      "bank": "80",
+      "target": "80C24A",
+      "use": "80C0A6",
+      "meaning": "Switch pages without setting the confirmation latch."
+    },
+    {
+      "at": "AFA0C0",
+      "width": 3,
+      "bank": "AF",
+      "target": "AFC03D",
+      "use": "848F1C",
+      "meaning": "Group $40 base. The word at $AF:A0C0 and adjacent bank read at $84:8F24 form a single three-byte entry."
+    }
+  ],
+  "gaps": [
+    "The documented Stage Select route in both projects identifies the menu states. The inspected CampaignGameManager and NativeStageExitTests cover campaign destination and exit eligibility. They do not establish equivalence of cursor snap, tick polarity or ordering. No managed cursor mismatch is asserted.",
+    "The exit path implies 69 subsequent cursor calls if the ordinary countdowns run uninterrupted. One setup visit, four pairs of four and one, 24 delay visits and eight intervals of three. No runtime frame measurement, live input or display comparison was performed.",
+    "Sequence contents and transfer payloads are outside scope. The helper tests status before ticking. A confirmed visit with an already negative marker can hold immediately, while other initial marker values can still advance."
+  ]
+}

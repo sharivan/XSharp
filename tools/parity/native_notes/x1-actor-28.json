@@ -1,0 +1,1692 @@
+{
+  "id": "x1-actor-28",
+  "game": "X1",
+  "title": "Launch Octopus stage, dynamically created sinking platform $28",
+  "summary": "X1 USA 1.0, header $00, SHA-1 449A00631208FBCC8D58209E66D0D488674B7FB1. The placement inventory has no direct type 3 $28 event. At $8586D5 stage $01 event index 38 is type zero, ID $0C, parameter zero, flags four, X=4912 and Y=464. The level package agrees. This controller reaches $82EBC1, requests type 3 $28 once and retains its address. The child begins at (5472,392), carries the player above, checks for squeeze damage underneath and requests linked effects, a periodic Sky Claw and six independently tracked $4B actors. A negative hit result starts descent with four indexed terrain changes, two rebounds and two final map writes. The last phase can still publish the actor address. Sinking platform describes behavior. The catalog supplied no proper name for the controller.",
+  "blocks": [
+    {
+      "at": "80D500",
+      "count": 14,
+      "m": 8,
+      "x": 8,
+      "role": "Scan fifteen type 3 records.",
+      "notes": {
+        "80D502": "Start at $0E68.",
+        "80D505": "Set D to the slot.",
+        "80D506": "Use M8 X8 for the callback.",
+        "80D50A": "Skip inactive slots.",
+        "80D50C": "Call the slot wrapper.",
+        "80D512": "Advance by $40 bytes.",
+        "80D518": "Stop at $1228 exclusive."
+      }
+    },
+    {
+      "at": "80D546",
+      "count": 12,
+      "m": 8,
+      "x": 8,
+      "role": "Save coordinates and dispatch the local ID.",
+      "notes": {
+        "80D54A": "Save integer X.",
+        "80D54E": "Save integer Y.",
+        "80D554": "Clear bit seven of +$0E.",
+        "80D556": "Load the actor ID.",
+        "80D558": "Double $28 to $50.",
+        "80D55A": "Index the bank $80 word table at $F8F3."
+      }
+    },
+    {
+      "at": "80FA8F",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Call the bank $82 controller.",
+      "notes": {
+        "80FA8F": "Pass D and byte registers to the child.",
+        "80FA93": "Return to the slot scan."
+      }
+    },
+    {
+      "at": "82D519",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Dispatch four phases by even byte offset.",
+      "notes": {
+        "82D519": "Load +$01 with X8.",
+        "82D51B": "Use program bank $82 for all four words."
+      }
+    },
+    {
+      "at": "82D526",
+      "count": 38,
+      "m": 8,
+      "x": 8,
+      "role": "Set the initial position and vertical cycle.",
+      "notes": {
+        "82D528": "Enter phase two.",
+        "82D52A": "Clear the publication latch.",
+        "82D52E": "Set 64 health.",
+        "82D532": "Mark +$0E nonzero.",
+        "82D536": "Select damage response eight.",
+        "82D538": "Clear flags.",
+        "82D53A": "Clear pending hit restore.",
+        "82D545": "Use low byte of four times the parameter as the index.",
+        "82D546": "Read four words starting at $86CDAE plus X.",
+        "82D549": "Set X to $1560 for parameter zero.",
+        "82D54E": "Set Y to $0188.",
+        "82D553": "Copy $0B6D.",
+        "82D558": "Copy $0020.",
+        "82D55A": "Clear VX.",
+        "82D55F": "Set VY to 64.",
+        "82D563": "Attempt two linked effects.",
+        "82D566": "Save a 32-byte range via $82B7DB.",
+        "82D569": "No X acceleration.",
+        "82D56D": "Y step one.",
+        "82D571": "Start the countdown at 65.",
+        "82D573": "Select the first half."
+      }
+    },
+    {
+      "at": "82D576",
+      "count": 38,
+      "m": 8,
+      "x": 8,
+      "role": "Check camera range, spawns, four contact regions, motion and incoming hits in that order.",
+      "notes": {
+        "82D576": "Clear the damage gate.",
+        "82D578": "Compare coordinates to camera with a margin of 64.",
+        "82D57C": "Carry clear stays in range.",
+        "82D57E": "Block incoming damage when outside.",
+        "82D580": "Reset the player carry flag.",
+        "82D582": "Age the $49 spawn counter.",
+        "82D585": "Try empty $4B positions.",
+        "82D58D": "Select $CD7A.",
+        "82D58F": "Resolve player contact with M8 X16 and saved status.",
+        "82D593": "Test $CD96 separately and restore the pointer.",
+        "82D599": "Select $CD8E.",
+        "82D59B": "Resolve contact.",
+        "82D59F": "Repeat the separate test.",
+        "82D5A5": "Select $CD9A.",
+        "82D5A7": "Resolve contact.",
+        "82D5AB": "Repeat the separate test.",
+        "82D5B1": "Select $CD92.",
+        "82D5B3": "Resolve contact.",
+        "82D5B7": "Repeat the separate test.",
+        "82D5BC": "Advance the vertical cycle.",
+        "82D5BF": "Publish if enabled.",
+        "82D5C4": "No carry skips displacement transfer.",
+        "82D5C6": "Add current minus saved integer coordinates to player X and Y.",
+        "82D5CC": "Skip restore if no prior hit.",
+        "82D5CE": "Consume the hit latch.",
+        "82D5D0": "Restore the saved range.",
+        "82D5D8": "Select $CD8E for incoming hits.",
+        "82D5DA": "The hit service accepts M8 X16 and restores M8 X8."
+      }
+    },
+    {
+      "at": "82D5DE",
+      "count": 7,
+      "m": 8,
+      "x": 8,
+      "role": "Interpret the signed hit result.",
+      "notes": {
+        "82D5DE": "Zero skips the hit reactions.",
+        "82D5E0": "Positive selects the temporary response.",
+        "82D5E4": "Negative starts phase four. The ordinary lethal path at $849E94 clears health and returns $FF through $849EE3.",
+        "82D5E6": "Reset the substate.",
+        "82D5E8": "Clear health before returning."
+      }
+    },
+    {
+      "at": "82D5EB",
+      "count": 6,
+      "m": 8,
+      "x": 8,
+      "role": "Apply a temporary hit response and restore the default record.",
+      "notes": {
+        "82D5EB": "Latch a restore for next update.",
+        "82D5ED": "Temporarily replace words at $0320 from $0400 except offset two when player health is nonzero.",
+        "82D5F0": "Zero hit result joins here.",
+        "82D5F5": "Restore $CD7A.",
+        "82D5F7": "This RTL returns with M8 X16. The scan resets widths for the next slot."
+      }
+    },
+    {
+      "at": "82D5F8",
+      "count": 26,
+      "m": 8,
+      "x": 8,
+      "role": "Keep checking solid contact during descent.",
+      "notes": {
+        "82D5FA": "Clear carry.",
+        "82D5FF": "Select $CD7A.",
+        "82D601": "Resolve contact.",
+        "82D605": "Check $CD96.",
+        "82D60B": "Select $CD92.",
+        "82D60D": "Resolve contact.",
+        "82D611": "Check $CD96.",
+        "82D617": "Select $CD8E.",
+        "82D619": "Resolve contact.",
+        "82D61D": "Check $CD96.",
+        "82D623": "Select $CD9A.",
+        "82D625": "Resolve contact.",
+        "82D629": "Check $CD96.",
+        "82D630": "Dispatch +$02 as an even offset with X8.",
+        "82D633": "Publish if enabled.",
+        "82D638": "Skip transfer without carry.",
+        "82D63A": "Move the player by the integer delta."
+      }
+    },
+    {
+      "at": "82D649",
+      "count": 17,
+      "m": 8,
+      "x": 8,
+      "role": "Begin descent from rest.",
+      "notes": {
+        "82D64B": "Select substate two.",
+        "82D64D": "No X acceleration.",
+        "82D651": "Increase downward speed by eight subpixels per update.",
+        "82D655": "Send control $21 to the sound driver.",
+        "82D65B": "Start the terrain counter at $14.",
+        "82D65F": "Clear VX.",
+        "82D661": "Clear VY.",
+        "82D667": "Start a separate 60-update countdown.",
+        "82D669": "Clear +$2F."
+      }
+    },
+    {
+      "at": "82D66C",
+      "count": 50,
+      "m": 8,
+      "x": 8,
+      "role": "Descend and distinguish the first four floor contacts from the next one.",
+      "notes": {
+        "82D673": "Speeds above -$0400 skip the clamp.",
+        "82D675": "Set the pre-step lower bound to -$0400.",
+        "82D67A": "Supply -96 in absolute scratch $0000.",
+        "82D67D": "Supply zero in $0002.",
+        "82D683": "Supply 127 in $0004.",
+        "82D689": "Supply 63 in $0006.",
+        "82D690": "Supply mask seven.",
+        "82D693": "When $0B9C AND seven is zero the helper adds masked variable offsets to (X-96,Y) and requests an effect.",
+        "82D699": "Leave an expired +$35 alone.",
+        "82D69B": "Count down only in this substate.",
+        "82D69D": "Call the timed service only on the one-to-zero transition.",
+        "82D6A1": "Call the map writer with index six and cleared coordinate offsets.",
+        "82D6A5": "Attempt a periodic effect.",
+        "82D6A8": "Apply the step before integrating. VY can reach -$0408.",
+        "82D6B0": "Use the previous region until +$33 reaches $18.",
+        "82D6B2": "Select $CDA4.",
+        "82D6B5": "Resolve terrain.",
+        "82D6BD": "No floor bit returns immediately.",
+        "82D6C3": "Before $18 use the indexed impact path.",
+        "82D6C7": "At $18 select substate four.",
+        "82D6CB": "Clear VY low.",
+        "82D6CF": "Set VY high to three for a $0300 rebound.",
+        "82D6D3": "Increase the step to $20.",
+        "82D6DB": "Pass A=$78, X=5 and Y=2 to the impact service.",
+        "82D6E1": "Send control $25."
+      }
+    },
+    {
+      "at": "82D6E6",
+      "count": 8,
+      "m": 8,
+      "x": 8,
+      "role": "Consume a terrain index and emit a burst.",
+      "notes": {
+        "82D6E6": "Pass +$33 to the map writer before incrementing it.",
+        "82D6EA": "Advance $14 through $17 toward $18.",
+        "82D6EE": "Send control $25.",
+        "82D6F2": "Clear VY low.",
+        "82D6F4": "Clear VY high.",
+        "82D6F6": "The short impact entry supplies X=3 and Y=1.",
+        "82D6FA": "Tail-call the burst helper."
+      }
+    },
+    {
+      "at": "82D6FD",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Return until floor contact.",
+      "notes": {
+        "82D6FD": "No further work this update."
+      }
+    },
+    {
+      "at": "82D6FE",
+      "count": 15,
+      "m": 8,
+      "x": 8,
+      "role": "Test the first rebound against terrain before moving.",
+      "notes": {
+        "82D6FE": "Reinstall $CDA4.",
+        "82D701": "Resolve terrain.",
+        "82D709": "No floor contact keeps this substate.",
+        "82D70D": "On contact enter substate six.",
+        "82D711": "Send control $25.",
+        "82D717": "Clear VY low.",
+        "82D71B": "Set VY high to two.",
+        "82D71D": "Integrate even on transition with step $20."
+      }
+    },
+    {
+      "at": "82D722",
+      "count": 9,
+      "m": 8,
+      "x": 8,
+      "role": "Test the second rebound.",
+      "notes": {
+        "82D722": "Select $CDA4.",
+        "82D725": "Resolve terrain.",
+        "82D72D": "No floor bit keeps this substate.",
+        "82D731": "Schedule finalization on contact.",
+        "82D733": "Integrate once on both paths."
+      }
+    },
+    {
+      "at": "82D738",
+      "count": 34,
+      "m": 8,
+      "x": 8,
+      "role": "Pass successive selectors and coordinate pairs to the map service.",
+      "notes": {
+        "82D73A": "Send control $25.",
+        "82D745": "Absolute $002C gets X minus 104, separate from the direct-page carry flag.",
+        "82D74E": "Absolute $002E gets Y plus eight.",
+        "82D757": "Use twice the parameter plus one with this origin.",
+        "82D764": "Index by four times the parameter, truncated in X8.",
+        "82D768": "Supply $0B00 from $86CDB6 for parameter zero.",
+        "82D76E": "Supply $0010 from $86CDB8.",
+        "82D778": "Use twice the parameter plus two.",
+        "82D77E": "Enter phase six without releasing the slot."
+      }
+    },
+    {
+      "at": "82D781",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Run only conditional publication.",
+      "notes": {
+        "82D781": "The helper returns without writes if +$10 is clear."
+      }
+    },
+    {
+      "at": "82D785",
+      "count": 13,
+      "m": 8,
+      "x": 8,
+      "role": "First half of the active vertical cycle.",
+      "notes": {
+        "82D787": "Nonzero switches to the opposite step.",
+        "82D789": "Decrement before adjusting velocity.",
+        "82D78B": "Keep current VY while nonzero.",
+        "82D78F": "Reload 65.",
+        "82D791": "Switch halves next update.",
+        "82D795": "Write low byte $C0.",
+        "82D799": "High $FF makes VY -64.",
+        "82D79B": "Subtract one even on the reset call and subtract VY from Y."
+      }
+    },
+    {
+      "at": "82D7A0",
+      "count": 11,
+      "m": 8,
+      "x": 8,
+      "role": "Second half of the vertical cycle.",
+      "notes": {
+        "82D7A0": "Decrement first.",
+        "82D7A2": "Keep current VY until expiry.",
+        "82D7A6": "Reload 65.",
+        "82D7A8": "Select the first half.",
+        "82D7AC": "Write $40 low.",
+        "82D7B0": "Zero high gives +64.",
+        "82D7B2": "Add one even on the reset call and subtract VY from Y."
+      }
+    },
+    {
+      "at": "82D7B7",
+      "count": 11,
+      "m": 8,
+      "x": 8,
+      "role": "Publish two words and the actor reference.",
+      "notes": {
+        "82D7B9": "Zero +$10 bypasses all writes.",
+        "82D7C0": "Copy $1E8D to $1EAA.",
+        "82D7C6": "Copy $1E90 to $1EAC.",
+        "82D7CA": "Publish the direct page at $1F2E."
+      }
+    },
+    {
+      "at": "82D7D0",
+      "count": 10,
+      "m": 8,
+      "x": 16,
+      "role": "Test the player against the selected region.",
+      "notes": {
+        "82D7D0": "These eight sites enter with M8 X16. Save P.",
+        "82D7DA": "Skip zero low-seven player health.",
+        "82D7DF": "Test the player slot at $0BA8 using +$20.",
+        "82D7E3": "Carry set resolves signed offsets and overlap in scratch.",
+        "82D7E5": "Restore status."
+      }
+    },
+    {
+      "at": "82D7E6",
+      "count": 1,
+      "m": 8,
+      "x": 16,
+      "role": "Return after no contact.",
+      "notes": {
+        "82D7E6": "These sites resume with M8 X16."
+      }
+    },
+    {
+      "at": "82D7E7",
+      "count": 25,
+      "m": 8,
+      "x": 16,
+      "role": "Apply horizontal correction for vertical overlap of at least eight.",
+      "notes": {
+        "82D7F0": "Save player X minus previous X in absolute $0008.",
+        "82D7F9": "Smaller vertical overlap uses the Y paths.",
+        "82D804": "Cap horizontal overlap at seven.",
+        "82D809": "Reduce magnitude by one.",
+        "82D80D": "Nonnegative delta keeps mask two and positive correction.",
+        "82D80F": "Negative delta selects mask one and negates the correction.",
+        "82D81A": "Update integer player X.",
+        "82D81E": "OR the mask into $0BD4.",
+        "82D821": "Restore status and return."
+      }
+    },
+    {
+      "at": "82D823",
+      "count": 14,
+      "m": 16,
+      "x": 16,
+      "role": "Latch player carry for top contact.",
+      "notes": {
+        "82D829": "Nonnegative vertical delta uses the underside path.",
+        "82D82E": "Set bit zero at +$2C with word A.",
+        "82D830": "Select player mask four.",
+        "82D839": "Cap vertical overlap at three.",
+        "82D83E": "Reduce by one and negate.",
+        "82D843": "Apply signed correction."
+      }
+    },
+    {
+      "at": "82D845",
+      "count": 20,
+      "m": 16,
+      "x": 16,
+      "role": "Check for squeeze damage underneath and correct player Y.",
+      "notes": {
+        "82D849": "Negative +$2C skips damage.",
+        "82D850": "No floor bit in player +$2B skips damage.",
+        "82D854": "Supply $7F at player +$26.",
+        "82D857": "Call the player damage helper with saved status. It checks $1F99 bit two for reduction.",
+        "82D863": "Cap the nonnegative correction at three.",
+        "82D86C": "Update player Y.",
+        "82D870": "Set mask eight underneath or four above.",
+        "82D873": "Restore saved status."
+      }
+    },
+    {
+      "at": "82D874",
+      "count": 1,
+      "m": 8,
+      "x": 16,
+      "role": "Return after correction.",
+      "notes": {
+        "82D874": "Resume at these sites with M8 X16."
+      }
+    },
+    {
+      "at": "82D875",
+      "count": 20,
+      "m": 8,
+      "x": 16,
+      "role": "Test a second region while preserving the original pointer.",
+      "notes": {
+        "82D875": "Save M8 X16 at these sites.",
+        "82D878": "Read the pointer for stack backup.",
+        "82D87E": "Temporarily select $CD96.",
+        "82D883": "Test the player regardless of the previous region result.",
+        "82D887": "No overlap skips flag updates.",
+        "82D88B": "Set player bit seven.",
+        "82D890": "Set bit six provisionally.",
+        "82D896": "Retain bit six for a nonnegative X delta.",
+        "82D89A": "Negative delta clears bit six.",
+        "82D89E": "Restore the old region pointer.",
+        "82D8A0": "Restore status."
+      }
+    },
+    {
+      "at": "82D8A1",
+      "count": 1,
+      "m": 8,
+      "x": 16,
+      "role": "Return from the separate region test.",
+      "notes": {
+        "82D8A1": "Resume with M8 X16."
+      }
+    },
+    {
+      "at": "82D8A2",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "Gate a descent effect by the global counter.",
+      "notes": {
+        "82D8A7": "Skip unless both low bits of $0B9C are clear.",
+        "82D8A9": "Request an effect slot. Returns M8 X16."
+      }
+    },
+    {
+      "at": "82D8AD",
+      "count": 22,
+      "m": 8,
+      "x": 16,
+      "role": "Emit an effect below the falling actor.",
+      "notes": {
+        "82D8AD": "Failure skips this attempt.",
+        "82D8AF": "Activate the effect.",
+        "82D8B4": "Set effect ID $0C.",
+        "82D8B9": "Set parameter three.",
+        "82D8BE": "Get a variable value from the shared generator with P preserved.",
+        "82D8C5": "Keep its low seven bits.",
+        "82D8D1": "Set X to current X minus 64 plus the masked value.",
+        "82D8DA": "Set Y to current Y plus 64.",
+        "82D8DF": "Force short indexes. A skipped attempt enters X8, an allocation attempt X16."
+      }
+    },
+    {
+      "at": "82D8E2",
+      "count": 17,
+      "m": 8,
+      "x": 8,
+      "role": "Request two effects pointing back to the body.",
+      "notes": {
+        "82D8E7": "Search the effect pool at $1928 with stride $20. Y starts at one.",
+        "82D8EB": "Failure stops immediately and preserves any earlier effect.",
+        "82D8ED": "Activate the slot.",
+        "82D8F2": "Use effect $26.",
+        "82D8F6": "Supply variant one then zero.",
+        "82D8FC": "Put the body address at effect +$0C.",
+        "82D902": "Repeat while Y remains nonnegative."
+      }
+    },
+    {
+      "at": "82D907",
+      "count": 46,
+      "m": 8,
+      "x": 8,
+      "role": "Emit at most sixteen effects in reverse word order.",
+      "notes": {
+        "82D90C": "Attempt one effect per even Y from $1E through zero.",
+        "82D910": "Failure preserves earlier effects and ends the burst.",
+        "82D912": "Activate the slot.",
+        "82D917": "Use effect $2B.",
+        "82D91A": "Get a variable byte.",
+        "82D920": "Store X jitter from zero through fifteen.",
+        "82D923": "Clear its high byte.",
+        "82D92B": "Select variant $2A through $2D from the low two bits.",
+        "82D930": "Use attribute $30.",
+        "82D935": "Read a signed X offset from $86CDBA plus Y.",
+        "82D93E": "Add offset and jitter to X.",
+        "82D947": "Use current Y plus 64.",
+        "82D950": "Initial VX is the offset times eight.",
+        "82D953": "Get another variable value.",
+        "82D95F": "Choose VY from $0100, $0180, $0200 and $0280.",
+        "82D965": "Set Y step $30 and X step zero with one word write.",
+        "82D96C": "Continue with the preceding word."
+      }
+    },
+    {
+      "at": "82D971",
+      "count": 5,
+      "m": 8,
+      "x": 8,
+      "role": "Switch the late terrain record.",
+      "notes": {
+        "82D973": "Set the low pointer byte to $A4.",
+        "82D977": "Set the high byte to $CD."
+      }
+    },
+    {
+      "at": "82D97A",
+      "count": 5,
+      "m": 8,
+      "x": 8,
+      "role": "Age an independent counter before allocating another type 3 slot.",
+      "notes": {
+        "82D97A": "A zero start takes 256 decrements through wraparound. The initializer here does not seed +$34.",
+        "82D97C": "Skip unless the decrement produced zero.",
+        "82D980": "Reload 120 before the allocation attempt, including on failure.",
+        "82D982": "Request a slot. Returns M8 X16."
+      }
+    },
+    {
+      "at": "82D986",
+      "count": 16,
+      "m": 8,
+      "x": 16,
+      "role": "Spawn type 3 $49 with parameter $81.",
+      "notes": {
+        "82D986": "Failure leaves the reload intact.",
+        "82D988": "Activate the slot.",
+        "82D98D": "Set ID $49, Sky Claw in the X1 catalog.",
+        "82D992": "Supply $81.",
+        "82D99C": "Set integer X to body X plus 20.",
+        "82D9A5": "Copy integer Y.",
+        "82D9A8": "Force short registers. Success enters M16 X16 and failure M8 X16.",
+        "82D9AA": "Timer skip reaches this return with M8 X8."
+      }
+    },
+    {
+      "at": "82D9AB",
+      "count": 28,
+      "m": 8,
+      "x": 8,
+      "role": "Fill six roster positions in descending order on active updates.",
+      "notes": {
+        "82D9B0": "Start with Y five and index $1F3F through $1F44.",
+        "82D9B3": "Nonzero skips this position.",
+        "82D9B5": "Request another type 3 slot.",
+        "82D9B9": "Failure leaves empty positions for later updates.",
+        "82D9BB": "Activate the record.",
+        "82D9C0": "Set ID $4B.",
+        "82D9C3": "Mark occupancy with $4B. The child clears its marker at $87C8DF.",
+        "82D9C7": "Supply Y as parameter zero through five.",
+        "82D9D3": "Use four times the parameter as the table offset.",
+        "82D9D6": "Set absolute X independent of body X.",
+        "82D9DC": "Use the following absolute Y word.",
+        "82D9E3": "Continue through position zero."
+      }
+    },
+    {
+      "at": "80D354",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "Identify the separate type zero producer.",
+      "notes": {
+        "80D358": "Doubled selector $0C chooses $80F34E."
+      }
+    },
+    {
+      "at": "80F398",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Bridge the stage producer.",
+      "notes": {
+        "80F398": "Call the auxiliary controller in bank $82."
+      }
+    },
+    {
+      "at": "82EBC1",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Trace parent initialization to the type 3 pool.",
+      "notes": {
+        "82EBC3": "Parent +$01 zero selects the first word at $82EBC6."
+      }
+    },
+    {
+      "at": "82EBCC",
+      "count": 10,
+      "m": 8,
+      "x": 8,
+      "role": "Clear two links before the one-shot allocation.",
+      "notes": {
+        "82EBCE": "Select active phase before asking for a slot.",
+        "82EBD2": "Clear the future +$1A pointer.",
+        "82EBD4": "Clear the adjacent pointer.",
+        "82EBDA": "Set parent +$0F to two.",
+        "82EBDC": "Set parent +$10 to two.",
+        "82EBDE": "Search $0E68 through $11E8 with stride $40. A free leading word returns Z set and M8 X16."
+      }
+    },
+    {
+      "at": "82EBE2",
+      "count": 8,
+      "m": 8,
+      "x": 16,
+      "role": "Publish type 3 $28 and retain its address.",
+      "notes": {
+        "82EBE2": "On failure +$1A stays zero with the parent phase already advanced.",
+        "82EBE4": "Activate the new slot.",
+        "82EBE9": "Write selector $28 to child +$0A.",
+        "82EBEC": "Pass parameter zero at +$0B.",
+        "82EBEF": "Retain the 16-bit slot address at parent +$1A.",
+        "82EBF1": "Restore short indexes on both paths."
+      }
+    },
+    {
+      "at": "82ED64",
+      "count": 7,
+      "m": 8,
+      "x": 8,
+      "role": "Enable publication from the parent.",
+      "notes": {
+        "82ED66": "Follow the pointer stored at $82EBEF.",
+        "82ED68": "A null link skips this write.",
+        "82ED6C": "Set child +$10 to one. The parent tails at $82EC31 and $82EC84 reach this helper."
+      }
+    },
+    {
+      "at": "82ED72",
+      "count": 5,
+      "m": 8,
+      "x": 8,
+      "role": "Disable publication from the parent.",
+      "notes": {
+        "82ED74": "Read the same child pointer.",
+        "82ED76": "Clear child +$10 without a null check. A zero X would address absolute $0010."
+      }
+    },
+    {
+      "at": "80D36B",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "Identify the linked effects by their own table.",
+      "notes": {
+        "80D36F": "Twice $26 is $4C. Read the word at $80F41B."
+      }
+    },
+    {
+      "at": "80F509",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Bridge the linked effect.",
+      "notes": {
+        "80F509": "Enter bank $82 with short registers."
+      }
+    },
+    {
+      "at": "82F75E",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Dispatch the linked effect.",
+      "notes": {
+        "82F760": "Index three words by +$01."
+      }
+    },
+    {
+      "at": "82F769",
+      "count": 10,
+      "m": 8,
+      "x": 8,
+      "role": "Initialize one of two variants.",
+      "notes": {
+        "82F76B": "Select tracking.",
+        "82F771": "Copy a shared attribute.",
+        "82F775": "Set +$12 to four.",
+        "82F779": "Set +$16 to $3F.",
+        "82F77D": "Tail-call the sequence helper using +$0B."
+      }
+    },
+    {
+      "at": "82F781",
+      "count": 20,
+      "m": 8,
+      "x": 8,
+      "role": "Track the platform through +$0C.",
+      "notes": {
+        "82F787": "Combine global flags with $30.",
+        "82F78B": "Follow the pointer from $82D8FC.",
+        "82F793": "Use parent X minus eleven.",
+        "82F79C": "Use parent Y plus 47.",
+        "82F7A3": "The parent health high bit selects a separate flag change.",
+        "82F7A7": "Nonzero remaining health keeps the effect active.",
+        "82F7AB": "Zero selects retirement next update.",
+        "82F7AD": "Finish this update before retiring."
+      }
+    },
+    {
+      "at": "82F7AF",
+      "count": 5,
+      "m": 8,
+      "x": 16,
+      "role": "Complete tracking.",
+      "notes": {
+        "82F7B1": "Clear mask $0E on the high-bit path.",
+        "82F7B5": "Update visibility after restoring short indexes.",
+        "82F7B9": "Advance the current sequence."
+      }
+    },
+    {
+      "at": "82F7BD",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Retire the effect.",
+      "notes": {
+        "82F7BD": "Release through the common slot service."
+      }
+    },
+    {
+      "at": "80FB3E",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Check the type 3 $4B removal link.",
+      "notes": {
+        "80FB3E": "The roster child releases its own marker in bank $87."
+      }
+    },
+    {
+      "at": "87C75E",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Locate the roster retirement phase.",
+      "notes": {
+        "87C760": "Phase four selects the marker release."
+      }
+    },
+    {
+      "at": "87C8DD",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Release the roster position.",
+      "notes": {
+        "87C8DD": "Recover the position number from the parameter.",
+        "87C8DF": "Clear the indexed byte, allowing a later replacement.",
+        "87C8E2": "Release the child slot."
+      }
+    },
+    {
+      "at": "80FB34",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Identify the periodic type 3 $49 child.",
+      "notes": {
+        "80FB34": "Enter the Sky Claw controller."
+      }
+    },
+    {
+      "at": "87C387",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Locate the admission check.",
+      "notes": {
+        "87C389": "The first word selects a same-ID count test."
+      }
+    },
+    {
+      "at": "87C392",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "Limit concurrent Sky Claws independently of free slots.",
+      "notes": {
+        "87C392": "Count other occupied slots of the same ID, adding two to Y per match.",
+        "87C398": "Admit fewer than two other matches.",
+        "87C39A": "Otherwise release the high-bit variant via $87C702."
+      }
+    },
+    {
+      "at": "87C39E",
+      "count": 19,
+      "m": 8,
+      "x": 8,
+      "role": "Apply the launch variant passed by the platform.",
+      "notes": {
+        "87C39E": "Standard initializer.",
+        "87C3A4": "Set +$12 to two.",
+        "87C3A8": "Set contact damage two.",
+        "87C3AC": "Set health two.",
+        "87C3B0": "Use response three.",
+        "87C3B2": "Clear +$2F.",
+        "87C3B6": "Save original X low.",
+        "87C3BA": "Save original X high.",
+        "87C3BE": "Clear high bit keeps the default action.",
+        "87C3C2": "The platform supplies $81, selecting action six."
+      }
+    }
+  ],
+  "fields": [
+    {
+      "base": "Type 3 $28 slot, $0E68 plus $40 times index",
+      "offset": "+$01",
+      "size": 1,
+      "meaning": "Phase offset. Zero sets up, two carries and tests damage, four descends, six only publishes.",
+      "refs": [
+        "82D519",
+        "82D528",
+        "82D5E4",
+        "82D77E"
+      ]
+    },
+    {
+      "base": "Type 3 $28 slot, $0E68 plus $40 times index",
+      "offset": "+$02",
+      "size": 1,
+      "meaning": "Even descent substate, reset on negative hit.",
+      "refs": [
+        "82D5E6",
+        "82D62E",
+        "82D64B",
+        "82D6C7",
+        "82D70D",
+        "82D731"
+      ]
+    },
+    {
+      "base": "Type 3 $28 slot, $0E68 plus $40 times index",
+      "offset": "+$05",
+      "size": 2,
+      "meaning": "Integer X. The type 3 wrapper retains previous X at +$22.",
+      "refs": [
+        "80D54A",
+        "82D549",
+        "82D740",
+        "82D997"
+      ]
+    },
+    {
+      "base": "Type 3 $28 slot, $0E68 plus $40 times index",
+      "offset": "+$08",
+      "size": 2,
+      "meaning": "Integer Y. Previous Y is at +$24.",
+      "refs": [
+        "80D54E",
+        "82D54E",
+        "82D748",
+        "82D99F"
+      ]
+    },
+    {
+      "base": "Type 3 $28 slot, $0E68 plus $40 times index",
+      "offset": "+$0A",
+      "size": 1,
+      "meaning": "Local ID written by the type zero producer.",
+      "refs": [
+        "82EBE9",
+        "80D556"
+      ]
+    },
+    {
+      "base": "Type 3 $28 slot, $0E68 plus $40 times index",
+      "offset": "+$0B",
+      "size": 1,
+      "meaning": "Parameter zero from the observed producer. Both four-byte table strides and the pair of map selectors use this byte.",
+      "refs": [
+        "82EBEC",
+        "82D53E",
+        "82D753",
+        "82D75D",
+        "82D773"
+      ]
+    },
+    {
+      "base": "Type 3 $28 slot, $0E68 plus $40 times index",
+      "offset": "+$0F",
+      "size": 1,
+      "meaning": "65-update motion timer. Expiry writes the other starting speed before the current step.",
+      "refs": [
+        "82D571",
+        "82D789",
+        "82D78F",
+        "82D7A0",
+        "82D7A6"
+      ]
+    },
+    {
+      "base": "Type 3 $28 slot, $0E68 plus $40 times index",
+      "offset": "+$10",
+      "size": 1,
+      "meaning": "Publication latch controlled by the parent.",
+      "refs": [
+        "82D52A",
+        "82ED6C",
+        "82ED76",
+        "82D7B7"
+      ]
+    },
+    {
+      "base": "Type 3 $28 slot, $0E68 plus $40 times index",
+      "offset": "+$12",
+      "size": 4,
+      "meaning": "Two initial words $0B6D and $0020. No meaning assigned to individual bits.",
+      "refs": [
+        "82D553",
+        "82D558"
+      ]
+    },
+    {
+      "base": "Type 3 $28 slot, $0E68 plus $40 times index",
+      "offset": "+$16",
+      "size": 1,
+      "meaning": "Motion half. Zero subtracts a Y step, nonzero adds it.",
+      "refs": [
+        "82D573",
+        "82D785",
+        "82D791",
+        "82D7A8"
+      ]
+    },
+    {
+      "base": "Type 3 $28 slot, $0E68 plus $40 times index",
+      "offset": "+$17",
+      "size": 1,
+      "meaning": "Pending restoration after a positive hit.",
+      "refs": [
+        "82D53A",
+        "82D5CA",
+        "82D5CE",
+        "82D5EB"
+      ]
+    },
+    {
+      "base": "Type 3 $28 slot, $0E68 plus $40 times index",
+      "offset": "+$1A",
+      "size": 4,
+      "meaning": "Signed 8.8 velocity words. Positive VY moves the actor upward.",
+      "refs": [
+        "82D55A",
+        "82D55F",
+        "82D661",
+        "82D675",
+        "82D6CF",
+        "82D71B"
+      ]
+    },
+    {
+      "base": "Type 3 $28 slot, $0E68 plus $40 times index",
+      "offset": "+$1E",
+      "size": 2,
+      "meaning": "Unsigned Y then X step bytes. Y changes from one to eight to $20.",
+      "refs": [
+        "82D569",
+        "82D56D",
+        "82D651",
+        "82D6D3"
+      ]
+    },
+    {
+      "base": "Type 3 $28 slot, $0E68 plus $40 times index",
+      "offset": "+$20",
+      "size": 2,
+      "meaning": "Collision record in DBR $86. The separate side check saves and restores this pointer.",
+      "refs": [
+        "82D58D",
+        "82D5D8",
+        "82D87E",
+        "82D89E",
+        "82D973",
+        "82D977"
+      ]
+    },
+    {
+      "base": "Type 3 $28 slot, $0E68 plus $40 times index",
+      "offset": "+$27",
+      "size": 1,
+      "meaning": "Health 64. Linked effects examine the high bit and remaining bits separately.",
+      "refs": [
+        "82D52E",
+        "82D5E8",
+        "82F7A0"
+      ]
+    },
+    {
+      "base": "Type 3 $28 slot, $0E68 plus $40 times index",
+      "offset": "+$28",
+      "size": 1,
+      "meaning": "Incoming damage response selector eight.",
+      "refs": [
+        "82D536",
+        "82D5DA"
+      ]
+    },
+    {
+      "base": "Type 3 $28 slot, $0E68 plus $40 times index",
+      "offset": "+$2B",
+      "size": 1,
+      "meaning": "Terrain flags. Mask $04 tests the floor.",
+      "refs": [
+        "82D6B9",
+        "82D6BB",
+        "82D705",
+        "82D729"
+      ]
+    },
+    {
+      "base": "Type 3 $28 slot, $0E68 plus $40 times index",
+      "offset": "+$2C",
+      "size": 1,
+      "meaning": "Bit zero transfers the integer body delta to the player. A negative byte skips squeeze damage.",
+      "refs": [
+        "82D580",
+        "82D5C2",
+        "82D5FA",
+        "82D636",
+        "82D82E",
+        "82D847"
+      ]
+    },
+    {
+      "base": "Type 3 $28 slot, $0E68 plus $40 times index",
+      "offset": "+$30",
+      "size": 1,
+      "meaning": "Out-of-camera damage gate tested in the shared hit service.",
+      "refs": [
+        "82D576",
+        "82D57E",
+        "82D5DA"
+      ]
+    },
+    {
+      "base": "Type 3 $28 slot, $0E68 plus $40 times index",
+      "offset": "+$33",
+      "size": 1,
+      "meaning": "Terrain index starts at $14. Four floor contacts increment toward $18, then a contact triggers the rebound.",
+      "refs": [
+        "82D65B",
+        "82D6AC",
+        "82D6BF",
+        "82D6EA"
+      ]
+    },
+    {
+      "base": "Type 3 $28 slot, $0E68 plus $40 times index",
+      "offset": "+$34",
+      "size": 1,
+      "meaning": "Unseeded here. After the first expiry, attempt $49 every 120 active updates even on allocation failure.",
+      "refs": [
+        "82D97A",
+        "82D980",
+        "82D982"
+      ]
+    },
+    {
+      "base": "Type 3 $28 slot, $0E68 plus $40 times index",
+      "offset": "+$35",
+      "size": 1,
+      "meaning": "One-shot counter, 60 decrements in substate two trigger map selector six.",
+      "refs": [
+        "82D667",
+        "82D697",
+        "82D69B",
+        "82D6A1"
+      ]
+    },
+    {
+      "base": "Type zero $0C parent",
+      "offset": "+$1A",
+      "size": 2,
+      "meaning": "Pointer to the allocated platform. Null on failure.",
+      "refs": [
+        "82EBD2",
+        "82EBEF",
+        "82ED66",
+        "82ED74"
+      ]
+    },
+    {
+      "base": "Effect $26 slot",
+      "offset": "+$0C",
+      "size": 2,
+      "meaning": "Back-pointer to the type 3 body for position and health tracking.",
+      "refs": [
+        "82D8FC",
+        "82F78B",
+        "82F7A0"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$1F3F",
+      "size": 6,
+      "meaning": "Roster bytes $1F3F through $1F44. Zero is available and $4B is occupied.",
+      "refs": [
+        "82D9B0",
+        "82D9C3",
+        "87C8DF"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$1F2E",
+      "size": 2,
+      "meaning": "Body direct page published alongside $1EAA and $1EAC while +$10 is set.",
+      "refs": [
+        "82D7C0",
+        "82D7C6",
+        "82D7CA"
+      ]
+    },
+    {
+      "base": "Data bank $86",
+      "offset": "$CD7A",
+      "size": 4,
+      "meaning": "Offset (0,32), extents (108,20). The scratch-only $CD96 uses (0,32) with extents (116,20).",
+      "refs": [
+        "82D58A",
+        "82D58D",
+        "82D87B"
+      ]
+    },
+    {
+      "base": "Data bank $86",
+      "offset": "$CD8E",
+      "size": 4,
+      "meaning": "Hit region at offset (8,3) with extents (24,8). Other solid regions $CD92 and $CD9A have (56,3,48,8) and (-32,56,48,16).",
+      "refs": [
+        "82D596",
+        "82D5A2",
+        "82D5AE",
+        "82D5D5"
+      ]
+    },
+    {
+      "base": "Data bank $86",
+      "offset": "$CDAE",
+      "size": 8,
+      "meaning": "Parameter zero reads four words from $CDAE through $CDB5. The same stride at $CDB6 supplies the second final origin.",
+      "refs": [
+        "82D546",
+        "82D54B",
+        "82D550",
+        "82D555",
+        "82D765",
+        "82D76B"
+      ]
+    },
+    {
+      "base": "Data bank $86",
+      "offset": "$CDBA",
+      "size": 32,
+      "meaning": "Sixteen signed horizontal offsets read backward in two-byte steps.",
+      "refs": [
+        "82D909",
+        "82D935",
+        "82D94A"
+      ]
+    },
+    {
+      "base": "Data bank $86",
+      "offset": "$CDDA",
+      "size": 24,
+      "meaning": "Six fixed X,Y word pairs, four bytes per $4B roster position.",
+      "refs": [
+        "82D9D2",
+        "82D9D3",
+        "82D9D9"
+      ]
+    },
+    {
+      "base": "Map writer selectors in bank $84",
+      "offset": "$B8A3",
+      "size": 1,
+      "meaning": "With stage index one the base byte from $84B8A3 is $25. Doubled selectors one, two, six and $14 through $17 index little-endian words at $84B8C9, $84B8CB, $84B8D3 and $84B8EF through $84B8F5. The writer adds absolute scratch origins and stores map words via $8480C2.",
+      "refs": [
+        "82D6A1",
+        "82D6E6",
+        "82D757",
+        "82D778"
+      ]
+    }
+  ],
+  "pointers": [
+    {
+      "at": "80F943",
+      "width": 2,
+      "bank": "80",
+      "target": "80FA8F",
+      "use": "80D55A",
+      "meaning": "Type 3 table plus $50."
+    },
+    {
+      "at": "80FA90",
+      "width": 3,
+      "bank": "82",
+      "target": "82D519",
+      "use": "80FA8F",
+      "meaning": "Long entry of type 3 $28."
+    },
+    {
+      "at": "82D51E",
+      "width": 2,
+      "bank": "82",
+      "target": "82D526",
+      "use": "82D51B",
+      "meaning": "Offset 0 selects setup."
+    },
+    {
+      "at": "82D520",
+      "width": 2,
+      "bank": "82",
+      "target": "82D576",
+      "use": "82D51B",
+      "meaning": "Offset 2 selects active update."
+    },
+    {
+      "at": "82D522",
+      "width": 2,
+      "bank": "82",
+      "target": "82D5F8",
+      "use": "82D51B",
+      "meaning": "Offset 4 selects descent sequence."
+    },
+    {
+      "at": "82D524",
+      "width": 2,
+      "bank": "82",
+      "target": "82D781",
+      "use": "82D51B",
+      "meaning": "Offset 6 selects publication only."
+    },
+    {
+      "at": "82D63F",
+      "width": 2,
+      "bank": "82",
+      "target": "82D649",
+      "use": "82D630",
+      "meaning": "Offset 0 selects descent setup."
+    },
+    {
+      "at": "82D641",
+      "width": 2,
+      "bank": "82",
+      "target": "82D66C",
+      "use": "82D630",
+      "meaning": "Offset 2 selects terrain crossings."
+    },
+    {
+      "at": "82D643",
+      "width": 2,
+      "bank": "82",
+      "target": "82D6FE",
+      "use": "82D630",
+      "meaning": "Offset 4 selects first rebound."
+    },
+    {
+      "at": "82D645",
+      "width": 2,
+      "bank": "82",
+      "target": "82D722",
+      "use": "82D630",
+      "meaning": "Offset 6 selects second rebound."
+    },
+    {
+      "at": "82D647",
+      "width": 2,
+      "bank": "82",
+      "target": "82D738",
+      "use": "82D630",
+      "meaning": "Offset 8 selects finalization."
+    },
+    {
+      "at": "82D564",
+      "width": 2,
+      "bank": "82",
+      "target": "82D8E2",
+      "use": "82D563",
+      "meaning": "Link two effects."
+    },
+    {
+      "at": "82D583",
+      "width": 2,
+      "bank": "82",
+      "target": "82D97A",
+      "use": "82D582",
+      "meaning": "Periodic child request."
+    },
+    {
+      "at": "82D586",
+      "width": 2,
+      "bank": "82",
+      "target": "82D9AB",
+      "use": "82D585",
+      "meaning": "Six-position roster."
+    },
+    {
+      "at": "82D590",
+      "width": 3,
+      "bank": "82",
+      "target": "82D7D0",
+      "use": "82D58F",
+      "meaning": "Contact resolver."
+    },
+    {
+      "at": "82D594",
+      "width": 2,
+      "bank": "82",
+      "target": "82D875",
+      "use": "82D593",
+      "meaning": "Separate region test."
+    },
+    {
+      "at": "82D5BD",
+      "width": 2,
+      "bank": "82",
+      "target": "82D785",
+      "use": "82D5BC",
+      "meaning": "Vertical motion cycle."
+    },
+    {
+      "at": "82D5C0",
+      "width": 2,
+      "bank": "82",
+      "target": "82D7B7",
+      "use": "82D5BF",
+      "meaning": "Conditional publication."
+    },
+    {
+      "at": "82D5C7",
+      "width": 3,
+      "bank": "82",
+      "target": "82C70E",
+      "use": "82D5C6",
+      "meaning": "Transfer body motion."
+    },
+    {
+      "at": "82D5DB",
+      "width": 3,
+      "bank": "84",
+      "target": "849B43",
+      "use": "82D5DA",
+      "meaning": "Signed damage result."
+    },
+    {
+      "at": "82D6A2",
+      "width": 3,
+      "bank": "84",
+      "target": "848000",
+      "use": "82D6A1",
+      "meaning": "Map writer with zero origin."
+    },
+    {
+      "at": "82D6A6",
+      "width": 2,
+      "bank": "82",
+      "target": "82D8A2",
+      "use": "82D6A5",
+      "meaning": "Periodic effect."
+    },
+    {
+      "at": "82D6B3",
+      "width": 2,
+      "bank": "82",
+      "target": "82D971",
+      "use": "82D6B2",
+      "meaning": "Terrain record switch."
+    },
+    {
+      "at": "82D6E7",
+      "width": 3,
+      "bank": "84",
+      "target": "848000",
+      "use": "82D6E6",
+      "meaning": "Map writer for indexed terrain changes."
+    },
+    {
+      "at": "82D6FB",
+      "width": 2,
+      "bank": "82",
+      "target": "82D907",
+      "use": "82D6FA",
+      "meaning": "Impact burst."
+    },
+    {
+      "at": "82D758",
+      "width": 3,
+      "bank": "84",
+      "target": "848011",
+      "use": "82D757",
+      "meaning": "Map writer with supplied origin."
+    },
+    {
+      "at": "82D779",
+      "width": 3,
+      "bank": "84",
+      "target": "848011",
+      "use": "82D778",
+      "meaning": "Second map operation."
+    },
+    {
+      "at": "82D7E0",
+      "width": 3,
+      "bank": "84",
+      "target": "849C0E",
+      "use": "82D7DF",
+      "meaning": "Player overlap."
+    },
+    {
+      "at": "82D858",
+      "width": 3,
+      "bank": "84",
+      "target": "849F2A",
+      "use": "82D857",
+      "meaning": "Player damage."
+    },
+    {
+      "at": "82D8E8",
+      "width": 3,
+      "bank": "82",
+      "target": "8282D3",
+      "use": "82D8E7",
+      "meaning": "Effect allocator."
+    },
+    {
+      "at": "82D983",
+      "width": 3,
+      "bank": "82",
+      "target": "828321",
+      "use": "82D982",
+      "meaning": "Type 3 allocator for $49."
+    },
+    {
+      "at": "82D9B6",
+      "width": 3,
+      "bank": "82",
+      "target": "828321",
+      "use": "82D9B5",
+      "meaning": "Type 3 allocator for $4B."
+    },
+    {
+      "at": "80F34E",
+      "width": 2,
+      "bank": "80",
+      "target": "80F398",
+      "use": "80D358",
+      "meaning": "Type zero producer veneer."
+    },
+    {
+      "at": "80F399",
+      "width": 3,
+      "bank": "82",
+      "target": "82EBC1",
+      "use": "80F398",
+      "meaning": "Stage $01 event 38."
+    },
+    {
+      "at": "82EBC6",
+      "width": 2,
+      "bank": "82",
+      "target": "82EBCC",
+      "use": "82EBC3",
+      "meaning": "Offset 0 selects parent setup."
+    },
+    {
+      "at": "82EBC8",
+      "width": 2,
+      "bank": "82",
+      "target": "82EBF4",
+      "use": "82EBC3",
+      "meaning": "Offset 2 selects parent update."
+    },
+    {
+      "at": "82EBCA",
+      "width": 2,
+      "bank": "82",
+      "target": "82ED1B",
+      "use": "82EBC3",
+      "meaning": "Offset 4 selects parent retirement."
+    },
+    {
+      "at": "82EBDF",
+      "width": 3,
+      "bank": "82",
+      "target": "828321",
+      "use": "82EBDE",
+      "meaning": "Stage producer request for a type 3 slot."
+    },
+    {
+      "at": "80F41B",
+      "width": 2,
+      "bank": "80",
+      "target": "80F509",
+      "use": "80D36F",
+      "meaning": "Effect selector $26."
+    },
+    {
+      "at": "80F50A",
+      "width": 3,
+      "bank": "82",
+      "target": "82F75E",
+      "use": "80F509",
+      "meaning": "Linked effect callback."
+    },
+    {
+      "at": "82F763",
+      "width": 2,
+      "bank": "82",
+      "target": "82F769",
+      "use": "82F760",
+      "meaning": "Offset 0 selects effect setup."
+    },
+    {
+      "at": "82F765",
+      "width": 2,
+      "bank": "82",
+      "target": "82F781",
+      "use": "82F760",
+      "meaning": "Offset 2 selects parent tracking."
+    },
+    {
+      "at": "82F767",
+      "width": 2,
+      "bank": "82",
+      "target": "82F7BD",
+      "use": "82F760",
+      "meaning": "Offset 4 selects retirement."
+    },
+    {
+      "at": "80F989",
+      "width": 2,
+      "bank": "80",
+      "target": "80FB3E",
+      "use": "80D55A",
+      "meaning": "Type 3 $4B, indexed by $96."
+    },
+    {
+      "at": "80FB3F",
+      "width": 3,
+      "bank": "87",
+      "target": "87C75E",
+      "use": "80FB3E",
+      "meaning": "Roster child long callback."
+    },
+    {
+      "at": "87C763",
+      "width": 2,
+      "bank": "87",
+      "target": "87C769",
+      "use": "87C760",
+      "meaning": "Offset 0 selects roster child setup."
+    },
+    {
+      "at": "87C765",
+      "width": 2,
+      "bank": "87",
+      "target": "87C78B",
+      "use": "87C760",
+      "meaning": "Offset 2 selects child update."
+    },
+    {
+      "at": "87C767",
+      "width": 2,
+      "bank": "87",
+      "target": "87C8DD",
+      "use": "87C760",
+      "meaning": "Offset 4 selects marker release."
+    },
+    {
+      "at": "80F985",
+      "width": 2,
+      "bank": "80",
+      "target": "80FB34",
+      "use": "80D55A",
+      "meaning": "Type 3 $49, indexed by $92."
+    },
+    {
+      "at": "80FB35",
+      "width": 3,
+      "bank": "87",
+      "target": "87C387",
+      "use": "80FB34",
+      "meaning": "Sky Claw callback."
+    },
+    {
+      "at": "87C38C",
+      "width": 2,
+      "bank": "87",
+      "target": "87C392",
+      "use": "87C389",
+      "meaning": "Offset 0 selects Sky Claw setup."
+    },
+    {
+      "at": "87C38E",
+      "width": 2,
+      "bank": "87",
+      "target": "87C3C5",
+      "use": "87C389",
+      "meaning": "Offset 2 selects Sky Claw update."
+    },
+    {
+      "at": "87C390",
+      "width": 2,
+      "bank": "87",
+      "target": "87C5D9",
+      "use": "87C389",
+      "meaning": "Offset 4 selects Sky Claw terminal phase."
+    },
+    {
+      "at": "87C393",
+      "width": 3,
+      "bank": "84",
+      "target": "84A1D0",
+      "use": "87C392",
+      "meaning": "Count matching records excluding self."
+    }
+  ],
+  "sources": [
+    "EnemyExtractor/RomImage.cs",
+    "EnemyExtractor/Data/catalog.json",
+    "docs/enemies/common-enemy-inventory.json",
+    "XSharp.LevelSandbox/Assets/Levels/X1/01.xlevel",
+    "docs/bosses/X1.md",
+    "XSharp/Engine/BaseEngine.cs",
+    "XSharp.Enemies.X1/Enemies/Functional/SkyClaw.cs"
+  ],
+  "gaps": [
+    "Static review only. No trace confirmed slot availability, first value of +$34 on a reused record, exact contact or elapsed video frames. The immediate ID-store search found $879EFF in the effect pool and $889EAE and $889ED9 in the projectile pool. Their $28 values use different dispatch tables. Computed producers remain possible.",
+    "The legacy AddSkyClaw passes only Origin. The optional X1 module maps bit seven to EmergesFromBelow. The ROM supplies $81 and selects action six on admission. Full host parity and remaining $49 and $4B behavior are outside this review.",
+    "Reset $80801B through $80801E selects DBR $86, mirrored at $06 for the ROM data offsets. Program-bank jump words use $80, $82 or $87 independently. The map writer selects DBR $84. No runtime bank trace was used."
+  ]
+}

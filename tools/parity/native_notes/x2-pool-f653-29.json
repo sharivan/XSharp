@@ -1,0 +1,726 @@
+{
+  "sources": [
+    "docs/parity/native-code/x2/x2-proximity.md",
+    "docs/parity/native-code/x2/x2-boot-scheduler.md",
+    "docs/parity/native-code/x2/x2-service-00d98d.md",
+    "docs/parity/native-code/x2/x2-service-08c690.md",
+    "EnemyExtractor/Cpu65816.cs"
+  ],
+  "blocks": [
+    {
+      "at": "80CF2F",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "Select the type 1 pass.",
+      "notes": {
+        "80CF2F": "Read the pass gate in byte X.",
+        "80CF32": "Zero selects ordinary processing.",
+        "80CF34": "Nonzero selects the restricted pass.",
+        "80CF37": "Skip the ordinary call."
+      }
+    },
+    {
+      "at": "80CF39",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Normal processing.",
+      "notes": {
+        "80CF39": "Scan nonempty type 1 slots."
+      }
+    },
+    {
+      "at": "80D008",
+      "count": 19,
+      "m": 8,
+      "x": 8,
+      "role": "Ordinary scan over forty $20-byte type 1 slots.",
+      "notes": {
+        "80D00A": "First base $1818.",
+        "80D00D": "Install the slot as D.",
+        "80D00E": "Force byte widths at each iteration.",
+        "80D012": "Skip an empty first byte.",
+        "80D016": "Clear presentation bit 7 before dispatch.",
+        "80D018": "Load the ID from +$0A.",
+        "80D01A": "Double it for a two-byte entry.",
+        "80D01C": "Use the local program-bank table at $F653.",
+        "80D022": "Advance by $20.",
+        "80D028": "Continue below $1D18.",
+        "80D02A": "Restore byte widths."
+      }
+    },
+    {
+      "at": "80D02D",
+      "count": 14,
+      "m": 8,
+      "x": 8,
+      "role": "Restricted pass using the same table.",
+      "notes": {
+        "80D02F": "Start at $1818.",
+        "80D032": "D selects the current slot.",
+        "80D033": "Force byte registers.",
+        "80D037": "Skip an empty slot.",
+        "80D039": "A positive first byte bypasses the controller.",
+        "80D03D": "Clear status bit 7.",
+        "80D03F": "Read the same local ID.",
+        "80D041": "Double the ID.",
+        "80D043": "Dispatch through the same $F653 word when activity bit 7 is set.",
+        "80D046": "Skip the presentation fallback."
+      }
+    },
+    {
+      "at": "80D048",
+      "count": 10,
+      "m": 8,
+      "x": 8,
+      "role": "Presentation fallback and restricted loop advance.",
+      "notes": {
+        "80D04A": "Skip the fallback unless +$0E has bit 7 set.",
+        "80D04C": "Call the proximity and presentation helper without a controller tick.",
+        "80D053": "Advance by the type 1 stride.",
+        "80D059": "Continue below $1D18.",
+        "80D05B": "Restore byte widths."
+      }
+    },
+    {
+      "at": "80F7A4",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Type 1 word $F7A4 bridges a bank-local call to the far handler.",
+      "notes": {
+        "80F7A4": "Enter with M8 X8 and D on the current slot.",
+        "80F7A8": "A far return leaves the local scheduler return on the stack."
+      }
+    },
+    {
+      "at": "01EFEB",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Dispatch using an already doubled byte state.",
+      "notes": {
+        "01EFEB": "Read the offset directly.",
+        "01EFED": "Select a word in bank $01. No local range check."
+      }
+    },
+    {
+      "at": "01EFF4",
+      "count": 14,
+      "m": 8,
+      "x": 8,
+      "role": "Initialize once, then preserve the selected direction across the width change.",
+      "notes": {
+        "01EFF4": "Select the next state first.",
+        "01EFF8": "Clear +$18.",
+        "01EFFA": "Clear +$12.",
+        "01EFFE": "Select control family $17.",
+        "01F002": "Start selector zero. The routine saves and restores P and DB.",
+        "01F008": "Merge $34 without changing bit 6.",
+        "01F00D": "Carry now holds the original bit 6.",
+        "01F00E": "Widen A while retaining carry."
+      }
+    },
+    {
+      "at": "01F010",
+      "count": 10,
+      "m": 16,
+      "x": 8,
+      "role": "Bit 6 clear sets leftward velocity and subtracts an unsigned random magnitude.",
+      "notes": {
+        "01F010": "A set carry chooses the other sign.",
+        "01F015": "Start at -$0400 in 8.8 units.",
+        "01F017": "The random helper preserves M16 X8.",
+        "01F01B": "Retain only the low byte.",
+        "01F021": "Complete two's complement.",
+        "01F023": "Offset integer X modulo 65536.",
+        "01F025": "Join the common store."
+      }
+    },
+    {
+      "at": "01F027",
+      "count": 8,
+      "m": 16,
+      "x": 8,
+      "role": "Bit 6 set selects the positive velocity and offset.",
+      "notes": {
+        "01F02A": "Start at +$0400.",
+        "01F02C": "Obtain one random value on this path too.",
+        "01F030": "Magnitude ranges from 0 to 255.",
+        "01F036": "Write only the integer coordinate, leaving +$04 intact.",
+        "01F038": "Start with zero upward velocity."
+      }
+    },
+    {
+      "at": "01F03A",
+      "count": 6,
+      "m": 16,
+      "x": 8,
+      "role": "Set unsigned acceleration magnitudes and tail-call presentation.",
+      "notes": {
+        "01F03A": "Return to byte A.",
+        "01F03E": "Horizontal step is $20 subpixels per visit squared.",
+        "01F042": "Upward step is $10.",
+        "01F044": "No integration on initialization. The long return reaches $80:F7A8."
+      }
+    },
+    {
+      "at": "01F048",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "Active visit tests the marker after the countdown update.",
+      "notes": {
+        "01F048": "Advance the control cursor first with caller widths restored on return.",
+        "01F04C": "Inspect the current marker byte.",
+        "01F04E": "Bit 7 clear permits motion.",
+        "01F050": "Retire immediately on a negative marker, bypassing acceleration and presentation here."
+      }
+    },
+    {
+      "at": "01F054",
+      "count": 6,
+      "m": 8,
+      "x": 8,
+      "role": "Choose how to modify horizontal velocity.",
+      "notes": {
+        "01F054": "Use the current facing each visit.",
+        "01F057": "Carry receives bit 6.",
+        "01F058": "Set takes the subtraction path.",
+        "01F05A": "Add $20 to signed X velocity and $10 to upward velocity, then integrate.",
+        "01F05E": "Join common presentation after the helper restores P."
+      }
+    },
+    {
+      "at": "01F060",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Facing set subtracts the X step before presentation.",
+      "notes": {
+        "01F060": "Subtract $20 from signed X velocity and add $10 to upward velocity, then integrate.",
+        "01F064": "Both paths tail-call the presentation helper in byte mode."
+      }
+    },
+    {
+      "at": "08C673",
+      "count": 16,
+      "m": 8,
+      "x": 8,
+      "role": "Count down and advance to the next three-byte control record.",
+      "notes": {
+        "08C675": "Enforce byte registers.",
+        "08C677": "Count active visits.",
+        "08C679": "A nonzero result keeps the current marker.",
+        "08C67E": "Use bank $2F.",
+        "08C683": "Advance by one record.",
+        "08C688": "The current marker is nonnegative on all live visits here.",
+        "08C68C": "The relative redirect path is dormant because this actor retires immediately on a negative marker."
+      }
+    },
+    {
+      "at": "08C690",
+      "count": 24,
+      "m": 8,
+      "x": 8,
+      "role": "Start selector A inside the control family.",
+      "notes": {
+        "08C692": "Use word indices for the directory lookup.",
+        "08C694": "Save the incoming selector in absolute scratch.",
+        "08C699": "Keep just the family byte.",
+        "08C6A1": "Multiply by three for the directory stride.",
+        "08C6A5": "Family $17 selects the low word at $2F:A045.",
+        "08C6AD": "Read the third byte separately for DB.",
+        "08C6B8": "Discard the hidden high byte of the selector.",
+        "08C6BD": "Selector zero reads relative offset $0010 at $2F:C68B.",
+        "08C6BF": "Resolve the first control record to $2F:C69B."
+      }
+    },
+    {
+      "at": "08C6C1",
+      "count": 14,
+      "m": 16,
+      "x": 16,
+      "role": "Install current control bytes or restore the caller on a timer hit.",
+      "notes": {
+        "08C6C1": "Setup arrives M16 X16 and the timer update arrives M16 X8. STA only uses A.",
+        "08C6C3": "Both paths use byte registers below.",
+        "08C6C7": "Durations 6, 5, 5, 3, 3, 2 span the six nonterminal records.",
+        "08C6CD": "Marker bit 7 first appears at $2F:C6AD on active visit 24.",
+        "08C6D6": "Set bit 7 of the third-byte latch.",
+        "08C6D8": "Restore caller DB on both timer paths.",
+        "08C6D9": "Restore saved widths."
+      }
+    },
+    {
+      "at": "08C6DA",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Return to the controller.",
+      "notes": {
+        "08C6DA": "Both calls here started in byte mode."
+      }
+    },
+    {
+      "at": "00D957",
+      "count": 15,
+      "m": 8,
+      "x": 8,
+      "role": "Subtract horizontal acceleration after increasing upward speed.",
+      "notes": {
+        "00D960": "Add the low byte from +$1E.",
+        "00D96A": "Compute magnitude minus velocity.",
+        "00D96F": "Negate to obtain old velocity minus magnitude.",
+        "00D972": "Integrate with saved P on the stack."
+      }
+    },
+    {
+      "at": "00D974",
+      "count": 13,
+      "m": 8,
+      "x": 8,
+      "role": "Add both accelerations before integration.",
+      "notes": {
+        "00D97D": "Add upward acceleration.",
+        "00D987": "Add the unsigned horizontal magnitude to signed velocity.",
+        "00D98B": "Join the same signed integration path."
+      }
+    },
+    {
+      "at": "00D9B0",
+      "count": 25,
+      "m": 16,
+      "x": 8,
+      "role": "Update 24-bit positions using the new signed velocities.",
+      "notes": {
+        "00D9B0": "Clear carry and ensure word A.",
+        "00D9B6": "Store low 16 bits of X including fraction.",
+        "00D9BE": "Negative speed contributes a high byte of $FF.",
+        "00D9C1": "Propagate low-word carry.",
+        "00D9CA": "Subtract upward speed from screen Y.",
+        "00D9D5": "Form the sign extension in scratch.",
+        "00D9DC": "Apply sign extension and borrow.",
+        "00D9E1": "Restore the caller flags and widths."
+      }
+    },
+    {
+      "at": "00D9E2",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Return from either velocity helper.",
+      "notes": {
+        "00D9E2": "Both callers here resume with M8 X8."
+      }
+    },
+    {
+      "at": "00DB5C",
+      "count": 6,
+      "m": 8,
+      "x": 8,
+      "role": "Retire the active slot.",
+      "notes": {
+        "00DB5E": "Clear activity and state together.",
+        "00DB60": "Clear both substate bytes.",
+        "00DB62": "Clear status and marker together.",
+        "00DB66": "Return in byte mode through the far bridge."
+      }
+    },
+    {
+      "at": "08CB42",
+      "count": 13,
+      "m": 16,
+      "x": 8,
+      "role": "Derive a new offset magnitude from shared state.",
+      "notes": {
+        "08CB45": "Read shared seed word.",
+        "08CB4A": "Form three times the old word modulo 65536.",
+        "08CB50": "Write the high product byte.",
+        "08CB57": "Add that byte to the old low seed byte and leave the result in A low.",
+        "08CB5A": "Restore M16 X8 at these call sites."
+      }
+    },
+    {
+      "at": "08CB5B",
+      "count": 1,
+      "m": 16,
+      "x": 8,
+      "role": "Return from the random helper.",
+      "notes": {
+        "08CB5B": "Each caller masks off the high byte."
+      }
+    }
+  ],
+  "fields": [
+    {
+      "base": "WRAM",
+      "offset": "$1F29",
+      "size": 1,
+      "meaning": "Byte selector for the two type 1 processing passes.",
+      "refs": [
+        "80CF2F",
+        "80CF32",
+        "80CF34"
+      ]
+    },
+    {
+      "base": "Type 1 slot at D",
+      "offset": "+$00",
+      "size": 1,
+      "meaning": "Activity byte. Ordinary dispatch requires nonzero. Restricted dispatch requires bit 7 as well.",
+      "refs": [
+        "80D010",
+        "80D012",
+        "80D035",
+        "80D039"
+      ]
+    },
+    {
+      "base": "Type 1 slot at D",
+      "offset": "+$0A",
+      "size": 1,
+      "meaning": "Family-local ID, doubled in byte arithmetic to index $F653.",
+      "refs": [
+        "80D018",
+        "80D01A",
+        "80D03F",
+        "80D041"
+      ]
+    },
+    {
+      "base": "Type 1 slot at D",
+      "offset": "+$0E",
+      "size": 1,
+      "meaning": "Bit 7 controls the fallback for restricted slots. Cleared before controller dispatch.",
+      "refs": [
+        "80D016",
+        "80D03D",
+        "80D048"
+      ]
+    },
+    {
+      "base": "Type 1 slot at D",
+      "offset": "+$01",
+      "size": 1,
+      "meaning": "State byte used directly as a word-table displacement. Initialization stores 2.",
+      "refs": [
+        "01EFEB",
+        "01EFF6"
+      ]
+    },
+    {
+      "base": "Type 1 slot at D",
+      "offset": "+$04",
+      "size": 3,
+      "meaning": "16.8 horizontal position. Initialization changes just the upper word at +$05. Motion includes the low fraction.",
+      "refs": [
+        "01F023",
+        "01F034",
+        "01F036",
+        "01F05A",
+        "01F060",
+        "00D9B2",
+        "00D9B6",
+        "00D9C3"
+      ]
+    },
+    {
+      "base": "Type 1 slot at D",
+      "offset": "+$07",
+      "size": 3,
+      "meaning": "16.8 screen Y. Both motion helpers subtract upward velocity from this position.",
+      "refs": [
+        "01F05A",
+        "01F060",
+        "00D9C8",
+        "00D9CC",
+        "00D9DF"
+      ]
+    },
+    {
+      "base": "Type 1 slot at D",
+      "offset": "+$11",
+      "size": 1,
+      "meaning": "Status with facing bit 6. Set means positive initial offset and velocity. Initialization also sets bits 5, 4 and 2.",
+      "refs": [
+        "01F008",
+        "01F00A",
+        "01F00D",
+        "01F054",
+        "01F057"
+      ]
+    },
+    {
+      "base": "Type 1 slot at D",
+      "offset": "+$12",
+      "size": 1,
+      "meaning": "Cleared only at setup in this handler. Subsequent consumer unresolved.",
+      "refs": [
+        "01EFFA"
+      ]
+    },
+    {
+      "base": "Type 1 slot at D",
+      "offset": "+$18",
+      "size": 1,
+      "meaning": "Cleared on entry to state zero. Its wider purpose is unresolved here.",
+      "refs": [
+        "01EFF8"
+      ]
+    },
+    {
+      "base": "Type 1 slot at D",
+      "offset": "+$1A",
+      "size": 2,
+      "meaning": "Signed 8.8 X speed. Absolute value begins at 1024 subpixels and falls by 32 per motion visit when facing remains stable.",
+      "refs": [
+        "01F015",
+        "01F02A",
+        "00D987",
+        "00D989",
+        "00D96A",
+        "00D970"
+      ]
+    },
+    {
+      "base": "Type 1 slot at D",
+      "offset": "+$1C",
+      "size": 2,
+      "meaning": "Signed upward 8.8 speed, initially zero. Updated before position integration.",
+      "refs": [
+        "01F038",
+        "00D960",
+        "00D962",
+        "00D97D",
+        "00D97F"
+      ]
+    },
+    {
+      "base": "Type 1 slot at D",
+      "offset": "+$1E",
+      "size": 1,
+      "meaning": "Unsigned increment for the upward speed. Both helpers mask the adjacent byte off a word load.",
+      "refs": [
+        "01F042",
+        "00D95B",
+        "00D95D",
+        "00D978",
+        "00D97A"
+      ]
+    },
+    {
+      "base": "Type 1 slot at D",
+      "offset": "+$1F",
+      "size": 1,
+      "meaning": "Unsigned horizontal acceleration magnitude. Each word load crosses the slot boundary but the high byte is masked out.",
+      "refs": [
+        "01F03E",
+        "00D965",
+        "00D967",
+        "00D982",
+        "00D984"
+      ]
+    },
+    {
+      "base": "Type 1 slot at D",
+      "offset": "+$0F",
+      "size": 1,
+      "meaning": "Control marker. A negative value loaded during the timer update prevents motion on that visit.",
+      "refs": [
+        "08C6CD",
+        "01F04C",
+        "01F04E",
+        "00DB62"
+      ]
+    },
+    {
+      "base": "Type 1 slot at D",
+      "offset": "+$13",
+      "size": 1,
+      "meaning": "Control countdown. Active visits 6, 11, 16, 19, 22 and 24 switch records before testing the marker.",
+      "refs": [
+        "08C677",
+        "08C679",
+        "08C6C7"
+      ]
+    },
+    {
+      "base": "Type 1 slot at D",
+      "offset": "+$14",
+      "size": 2,
+      "meaning": "Control cursor in bank $2F, initially the family base. The setup adds a selector-relative word, then each live expiration advances by three.",
+      "refs": [
+        "08C6A9",
+        "08C6BD",
+        "08C6BF",
+        "08C6C1",
+        "08C681",
+        "08C683"
+      ]
+    },
+    {
+      "base": "Type 1 slot at D",
+      "offset": "+$16",
+      "size": 1,
+      "meaning": "Family $17 indexes three-byte directory entries.",
+      "refs": [
+        "01EFFE",
+        "08C697",
+        "08C699",
+        "08C6A5"
+      ]
+    },
+    {
+      "base": "Type 1 slot at D",
+      "offset": "+$17",
+      "size": 1,
+      "meaning": "Third control byte latched with bit 7 set.",
+      "refs": [
+        "08C6D2",
+        "08C6D6"
+      ]
+    },
+    {
+      "base": "WRAM",
+      "offset": "$09D6",
+      "size": 2,
+      "meaning": "Random state consumed once on initialization. The returned low byte is an unsigned magnitude, independent of the facing sign choice.",
+      "refs": [
+        "08CB45",
+        "08CB4A",
+        "08CB50",
+        "08CB54",
+        "08CB57"
+      ]
+    }
+  ],
+  "pointers": [
+    {
+      "at": "80CF35",
+      "width": 2,
+      "target": "80D02D",
+      "use": "80CF34",
+      "meaning": "Restricted type 1 pass.",
+      "bank": "80"
+    },
+    {
+      "at": "80CF3A",
+      "width": 2,
+      "target": "80D008",
+      "use": "80CF39",
+      "meaning": "Ordinary type 1 pass.",
+      "bank": "80"
+    },
+    {
+      "at": "80F6A5",
+      "width": 2,
+      "target": "80F7A4",
+      "use": "80D01C",
+      "meaning": "$F653 + 2 * $29 in the program bank. The restricted call at $80:D043 uses the same word.",
+      "bank": "80"
+    },
+    {
+      "at": "80F7A5",
+      "width": 3,
+      "target": "01EFEB",
+      "use": "80F7A4",
+      "meaning": "Full 24-bit handler operand."
+    },
+    {
+      "at": "01EFF0",
+      "width": 2,
+      "target": "01EFF4",
+      "use": "01EFED",
+      "meaning": "State zero sets up the slot.",
+      "bank": "01"
+    },
+    {
+      "at": "01EFF2",
+      "width": 2,
+      "target": "01F048",
+      "use": "01EFED",
+      "meaning": "State two advances the control timer and tests retirement.",
+      "bank": "01"
+    },
+    {
+      "at": "2FA045",
+      "width": 3,
+      "target": "2FC68B",
+      "use": "08C6A5",
+      "meaning": "Three-byte directory entry for family $17. The bank byte is loaded separately by $08:C6AD."
+    },
+    {
+      "at": "01F003",
+      "width": 3,
+      "target": "08C690",
+      "use": "01F002",
+      "meaning": "Start family $17 selector zero."
+    },
+    {
+      "at": "01F018",
+      "width": 3,
+      "target": "08CB42",
+      "use": "01F017",
+      "meaning": "Get leftward magnitude."
+    },
+    {
+      "at": "01F02D",
+      "width": 3,
+      "target": "08CB42",
+      "use": "01F02C",
+      "meaning": "Get rightward magnitude."
+    },
+    {
+      "at": "01F045",
+      "width": 3,
+      "target": "00D859",
+      "use": "01F044",
+      "meaning": "Tail-call initial proximity and presentation."
+    },
+    {
+      "at": "01F049",
+      "width": 3,
+      "target": "08C673",
+      "use": "01F048",
+      "meaning": "Advance the marker timer."
+    },
+    {
+      "at": "01F051",
+      "width": 3,
+      "target": "00DB5C",
+      "use": "01F050",
+      "meaning": "Tail-call retirement."
+    },
+    {
+      "at": "01F05B",
+      "width": 3,
+      "target": "00D974",
+      "use": "01F05A",
+      "meaning": "Accelerate toward positive X."
+    },
+    {
+      "at": "01F061",
+      "width": 3,
+      "target": "00D957",
+      "use": "01F060",
+      "meaning": "Accelerate toward negative X."
+    },
+    {
+      "at": "01F065",
+      "width": 3,
+      "target": "00D859",
+      "use": "01F064",
+      "meaning": "Tail-call post-move proximity and presentation."
+    }
+  ],
+  "gaps": [
+    "The caller that populates this slot, any originating actor and its visible identity remain unresolved. Zero direct placements allows dynamic creation.",
+    "Timing counts visits through the active handler. Pauses, restricted-pass presentation, proximity handling, outside field changes and early removal can alter elapsed time or displacement. No runtime trace was taken."
+  ],
+  "id": "x2-pool-f653-29",
+  "game": "X2",
+  "title": "Type 1 ID $29 randomized horizontal offset and marker-limited drift",
+  "summary": "Both $80:F653 passes dispatch ID $29 to $01:EFEB. Initialization preserves facing, shifts the integer origin by an unsigned random byte in that direction, then presents the slot without integrating velocity. The first negative control marker on active visit 24 selects retirement before movement. With stable facing, 23 integrations move 57.5 pixels horizontally and 17.25 pixels up from that shifted origin. The supplied placement tuples and the thirteen native stage streams contain no type 1 ID $29 record."
+}

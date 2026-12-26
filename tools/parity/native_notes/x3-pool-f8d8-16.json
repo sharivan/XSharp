@@ -1,0 +1,3364 @@
+{
+  "id": "x3-pool-f8d8-16",
+  "game": "X3",
+  "title": "Vile lift falling projectiles and the linked generator at $3FEFBB",
+  "summary": "X3 USA, SHA-1 B226F7EC59283B05C1E276E2F433893F45027CAC. Stage $09 type-three $31 at event indices 15 and 60 initializes two Vile lifts. Each requests projectile $16 subtype zero once, before testing power. The stationary generator retries its window every visit until player X minus corrected shaft X falls in [-80,80) and generator Y minus player Y lies in [96,672). It then attempts a falling subtype one and reloads the delay even on allocation failure. The child uses one of eight camera-relative columns and starts 128 pixels above the player. It checks visibility before falling four pixels, then tests player response, weapons, proximity to the linked lift and terrain in that order. The native $04E161 miss can add one final 1.5-pixel step at the upper stop. VileLift.Advance stops there without such a step, and its reviewed code contains no corresponding generator request.",
+  "sources": [
+    "EnemyExtractor/RomImage.cs",
+    "XSharp/Engine/Entities/Objects/VileLift.cs",
+    "XSharp.Tests/X3LiftImportTests.cs",
+    "XSharp.Tests/X3VerticalLiftTests.cs",
+    "docs/parity/native-code/x3/x3-gravity-beetle.md",
+    "docs/levels/native-stage-variants.md",
+    "docs/parity/native-code/x3/x3-neon-tiger.md",
+    "MegaEDXCore/Research/mmx3-weapon-scan.json"
+  ],
+  "blocks": [
+    {
+      "at": "80D9B1",
+      "m": 8,
+      "x": 8,
+      "count": 4,
+      "role": "Select which projectile scan begins the pass.",
+      "notes": {
+        "80D9B1": "Read projectile mode.",
+        "80D9B4": "Zero selects ordinary scan.",
+        "80D9B6": "Enter alternate scan.",
+        "80D9B9": "Skip ordinary call."
+      }
+    },
+    {
+      "at": "80D9BB",
+      "m": 8,
+      "x": 8,
+      "count": 1,
+      "role": "Select which projectile scan begins the pass.",
+      "notes": {
+        "80D9BB": "Ordinary scan starts at the same pool base."
+      }
+    },
+    {
+      "at": "80DC59",
+      "m": 8,
+      "x": 8,
+      "count": 16,
+      "role": "Ordinary projectile walk.",
+      "notes": {
+        "80DC59": "Word A for the starting address.",
+        "80DC5B": "First record at $1318.",
+        "80DC5E": "Transfer record base to D.",
+        "80DC5F": "Byte registers on every entry.",
+        "80DC61": "Test activity.",
+        "80DC63": "Empty records skip dispatch.",
+        "80DC65": "Active slots also save their coordinates.",
+        "80DC68": "Recheck scheduler mode even after an empty slot.",
+        "80DC6B": "If it changed, switch to the alternate post-processing path.",
+        "80DC6D": "Word A and clear carry.",
+        "80DC70": "$40 bytes per record.",
+        "80DC73": "End before $1518, giving eight records.",
+        "80DC76": "Loop back to TCD.",
+        "80DC78": "Restore byte widths."
+      }
+    },
+    {
+      "at": "80DC7B",
+      "m": 8,
+      "x": 8,
+      "count": 9,
+      "role": "Alternate projectile walk.",
+      "notes": {
+        "80DC7D": "First record at $1318.",
+        "80DC80": "Transfer record base to D.",
+        "80DC81": "Byte registers.",
+        "80DC85": "Skip empty records.",
+        "80DC87": "Positive records bypass the local update.",
+        "80DC89": "Negative headers dispatch without saving the pre-update coordinates.",
+        "80DC8C": "Join post-processing."
+      }
+    },
+    {
+      "at": "80DC8E",
+      "m": 8,
+      "x": 8,
+      "count": 3,
+      "role": "Alternate projectile walk.",
+      "notes": {
+        "80DC8E": "Read submission status.",
+        "80DC90": "Clear high bit skips resubmission.",
+        "80DC92": "Resubmit a positive record without advancing the controller."
+      }
+    },
+    {
+      "at": "80DC96",
+      "m": 8,
+      "x": 8,
+      "count": 9,
+      "role": "Alternate post-processing can return directly to the ordinary stride.",
+      "notes": {
+        "80DC96": "Re-read scheduler mode.",
+        "80DC99": "If clear, switch back via the ordinary test.",
+        "80DC9B": "Widen A and clear carry.",
+        "80DC9E": "Advance by the same stride.",
+        "80DCA1": "Same exclusive end.",
+        "80DCA4": "Process another record.",
+        "80DCA6": "Restore byte registers."
+      }
+    },
+    {
+      "at": "80DCA9",
+      "m": 8,
+      "x": 8,
+      "count": 5,
+      "role": "Ordinary active slot preserves both integer coordinates.",
+      "notes": {
+        "80DCA9": "Word A.",
+        "80DCAB": "Current X.",
+        "80DCAD": "Save previous X.",
+        "80DCAF": "Current Y.",
+        "80DCB1": "Save previous Y before the update."
+      }
+    },
+    {
+      "at": "80DCB3",
+      "m": 16,
+      "x": 8,
+      "count": 7,
+      "role": "Shared projectile dispatcher under bank 80.",
+      "notes": {
+        "80DCB3": "Byte A. The ordinary scan arrives with word A and the alternate scan with byte A.",
+        "80DCB5": "Select bit 7.",
+        "80DCB7": "Clear that bit only.",
+        "80DCB9": "Load ID from +0A.",
+        "80DCBB": "Double in byte A.",
+        "80DCBC": "Transfer to byte X.",
+        "80DCBD": "Read a program-bank word at $F8D8 + 2*ID."
+      }
+    },
+    {
+      "at": "80F9A7",
+      "m": 8,
+      "x": 8,
+      "count": 2,
+      "role": "Five-byte dispatcher bridge.",
+      "notes": {
+        "80F9A7": "Long call to $3FEFBB with byte A and X.",
+        "80F9AB": "Return to the scan."
+      }
+    },
+    {
+      "at": "02D8DE",
+      "m": 8,
+      "x": 16,
+      "count": 13,
+      "role": "Projectile allocation distinguishes a zero header word from a zero active byte.",
+      "notes": {
+        "02D8DE": "Word A and X.",
+        "02D8E0": "Scan at the beginning of the pool.",
+        "02D8E3": "Read activity plus outer state.",
+        "02D8E6": "Both bytes must be clear.",
+        "02D8E8": "Compute next address.",
+        "02D8EA": "Add $40 stride.",
+        "02D8EE": "Compare X against $1518.",
+        "02D8F1": "Continue for another record.",
+        "02D8F3": "Failure returns byte A, word X.",
+        "02D8F5": "A=1 clears Z.",
+        "02D8F7": "No slot assigned."
+      }
+    },
+    {
+      "at": "02D8F8",
+      "m": 8,
+      "x": 16,
+      "count": 5,
+      "role": "Projectile allocation distinguishes a zero header word from a zero active byte.",
+      "notes": {
+        "02D8F8": "Byte A, keep X wide.",
+        "02D8FA": "Select default value three.",
+        "02D8FC": "Write +28 in the free slot.",
+        "02D8FF": "Set Z for success despite nonzero A.",
+        "02D901": "Return slot pointer in X."
+      }
+    },
+    {
+      "at": "3FEFBB",
+      "m": 8,
+      "x": 8,
+      "count": 3,
+      "role": "Top-level short-call table, then long return to the bridge.",
+      "notes": {
+        "3FEFBB": "Read outer mode byte.",
+        "3FEFBD": "Index six words with the even byte value in X.",
+        "3FEFC0": "Return across the bank boundary."
+      }
+    },
+    {
+      "at": "3FEFCD",
+      "m": 8,
+      "x": 8,
+      "count": 8,
+      "role": "First visit selects one of two subtype initializers.",
+      "notes": {
+        "3FEFCD": "Prepare outer state two.",
+        "3FEFCF": "Save next state before initialization.",
+        "3FEFD1": "Clear +03.",
+        "3FEFD3": "Read subtype.",
+        "3FEFD5": "Double byte subtype.",
+        "3FEFD6": "Transfer to byte X.",
+        "3FEFD7": "Call through the subtype table.",
+        "3FEFDA": "Return to the outer dispatcher."
+      }
+    },
+    {
+      "at": "3FEFDF",
+      "m": 8,
+      "x": 8,
+      "count": 8,
+      "role": "Subtype zero creates the stationary generator.",
+      "notes": {
+        "3FEFDF": "Set first delay to one.",
+        "3FEFE1": "The next ordinary update attempts a region check.",
+        "3FEFE3": "Prepare bit 6.",
+        "3FEFE5": "Merge it without setting bit 7.",
+        "3FEFE7": "Select one.",
+        "3FEFE9": "Override the allocator default for +28.",
+        "3FEFEB": "Select generator phase.",
+        "3FEFED": "Return without advancing."
+      }
+    },
+    {
+      "at": "3FEFEE",
+      "m": 8,
+      "x": 8,
+      "count": 22,
+      "role": "Subtype one initializes a moving child.",
+      "notes": {
+        "3FEFEE": "Select queue offset four.",
+        "3FEFF0": "Store queue selector.",
+        "3FEFF2": "Set +27 to three.",
+        "3FEFF6": "Select one.",
+        "3FEFF8": "Write +26.",
+        "3FEFFA": "Clear +30.",
+        "3FEFFE": "Restore +28 to three.",
+        "3FF000": "Word A.",
+        "3FF002": "Load signed velocity -$400.",
+        "3FF005": "Subtracting it moves Y down by four pixels per step.",
+        "3FF007": "Zero X velocity.",
+        "3FF009": "Load descriptor offset under DBR $06.",
+        "3FF00C": "Install the word in +20.",
+        "3FF00E": "Byte A.",
+        "3FF010": "Clear acceleration high byte.",
+        "3FF012": "Clear low byte.",
+        "3FF014": "Select moving phase.",
+        "3FF016": "Store phase two.",
+        "3FF018": "Initialize the secondary selector.",
+        "3FF01B": "Return before any position update."
+      }
+    },
+    {
+      "at": "3FF01C",
+      "m": 8,
+      "x": 8,
+      "count": 8,
+      "role": "Additional outer modes and transitions.",
+      "notes": {
+        "3FF01C": "Read subtype.",
+        "3FF01E": "Zero resumes normal outer state immediately.",
+        "3FF020": "Test high bit of +33.",
+        "3FF022": "Negative bypasses countdown.",
+        "3FF024": "Decrement +30 as a byte. Zero wraps to $FF.",
+        "3FF026": "While nonzero advance current inner phase without resetting outer mode.",
+        "3FF028": "Call shared helper on a negative sign or expiry.",
+        "3FF02C": "Return."
+      }
+    },
+    {
+      "at": "3FF02D",
+      "m": 8,
+      "x": 8,
+      "count": 3,
+      "role": "Additional outer modes and transitions.",
+      "notes": {
+        "3FF02D": "Select outer mode two.",
+        "3FF02F": "Store normal mode.",
+        "3FF031": "Continue into the current inner phase in this visit."
+      }
+    },
+    {
+      "at": "3FF033",
+      "m": 8,
+      "x": 8,
+      "count": 3,
+      "role": "Additional outer modes and transitions.",
+      "notes": {
+        "3FF033": "Prepare mode four.",
+        "3FF035": "Schedule removal.",
+        "3FF037": "Still dispatch the current inner phase, which may update the state again."
+      }
+    },
+    {
+      "at": "3FF039",
+      "m": 8,
+      "x": 8,
+      "count": 2,
+      "role": "Additional outer modes and transitions.",
+      "notes": {
+        "3FF039": "Outer mode ten invokes $02DDF6.",
+        "3FF03D": "Return to outer caller."
+      }
+    },
+    {
+      "at": "3FF03E",
+      "m": 8,
+      "x": 8,
+      "count": 3,
+      "role": "Active short-call table.",
+      "notes": {
+        "3FF03E": "Read +02 as an even byte offset.",
+        "3FF040": "Inner offset zero selects generator and two child motion.",
+        "3FF043": "Return to outer caller."
+      }
+    },
+    {
+      "at": "3FF048",
+      "m": 8,
+      "x": 8,
+      "count": 19,
+      "role": "Outer mode four distinguishes a quiet exit from four independent secondary requests.",
+      "notes": {
+        "3FF048": "Inspect inner phase after removal was armed.",
+        "3FF04A": "Nonzero bypasses all four requests and the conditional helper.",
+        "3FF04C": "Select two.",
+        "3FF04E": "Shared request scratch byte.",
+        "3FF051": "Select $2D.",
+        "3FF053": "Shared secondary parameter.",
+        "3FF056": "First request index two.",
+        "3FF058": "First request.",
+        "3FF05C": "Next index three.",
+        "3FF05E": "Second request.",
+        "3FF062": "Next index six.",
+        "3FF064": "Third request.",
+        "3FF068": "Final index seven.",
+        "3FF06A": "Fourth request.",
+        "3FF06E": "Test response flag.",
+        "3FF070": "Clear bypasses the extra helper.",
+        "3FF072": "Extra action only on a marked exit.",
+        "3FF076": "Release this slot whether requests succeed or fail.",
+        "3FF07A": "Return to outer caller."
+      }
+    },
+    {
+      "at": "3FF07B",
+      "m": 8,
+      "x": 8,
+      "count": 7,
+      "role": "Generator countdown distinguishes failed eligibility from failed allocation.",
+      "notes": {
+        "3FF07B": "Predecrement byte timer.",
+        "3FF07D": "Nonzero returns.",
+        "3FF07F": "On expiry, test the player-relative window.",
+        "3FF082": "Failure skips allocation and random delay.",
+        "3FF084": "Eligible. Try allocating one child.",
+        "3FF087": "Reroll the delay even on pool exhaustion.",
+        "3FF08A": "Return."
+      }
+    },
+    {
+      "at": "3FF08B",
+      "m": 8,
+      "x": 8,
+      "count": 2,
+      "role": "Generator countdown distinguishes failed eligibility from failed allocation.",
+      "notes": {
+        "3FF08B": "Restore one after a failed window test, so the next eligible visit can retry immediately.",
+        "3FF08D": "Return without a random draw."
+      }
+    },
+    {
+      "at": "3FF08E",
+      "m": 8,
+      "x": 8,
+      "count": 15,
+      "role": "Child order is visibility, motion, player, weapon, linked position, then terrain.",
+      "notes": {
+        "3FF08E": "Test and submit the pre-move position.",
+        "3FF092": "Read visibility result.",
+        "3FF094": "A miss arms quiet removal and skips motion.",
+        "3FF096": "Integrate stored signed velocities once.",
+        "3FF09A": "Player-contact service.",
+        "3FF09E": "A nonzero return arms the ordinary exit and skips later tests.",
+        "3FF0A0": "Scan player weapon slots.",
+        "3FF0A4": "Only this nonzero path selects the extra exit helper.",
+        "3FF0A6": "Compare child to the original linked record.",
+        "3FF0A9": "In the narrow top band arm the ordinary exit.",
+        "3FF0AB": "Resolve terrain only after the prior three tests miss.",
+        "3FF0AF": "Ignore bit 7.",
+        "3FF0B1": "No low result leaves child active.",
+        "3FF0B3": "Clear extra-response flag.",
+        "3FF0B5": "Join visible removal."
+      }
+    },
+    {
+      "at": "3FF0B7",
+      "m": 8,
+      "x": 8,
+      "count": 6,
+      "role": "Child order is visibility, motion, player, weapon, linked position, then terrain.",
+      "notes": {
+        "3FF0B7": "Prepare one.",
+        "3FF0B9": "Set extra-response flag for the weapon branch.",
+        "3FF0BB": "Select outer mode four.",
+        "3FF0BD": "Store removal mode.",
+        "3FF0BF": "Zero inner state permits secondary requests next visit.",
+        "3FF0C1": "Return without immediate release."
+      }
+    },
+    {
+      "at": "3FF0C2",
+      "m": 8,
+      "x": 8,
+      "count": 4,
+      "role": "Child order is visibility, motion, player, weapon, linked position, then terrain.",
+      "notes": {
+        "3FF0C2": "Offscreen. Prepare four.",
+        "3FF0C4": "Set outer removal mode.",
+        "3FF0C6": "Also set inner state four to suppress secondary requests.",
+        "3FF0C8": "Return without touching +03."
+      }
+    },
+    {
+      "at": "3FF0C9",
+      "m": 8,
+      "x": 8,
+      "count": 28,
+      "role": "Spawn a moving child with the same projectile ID and the original owner link.",
+      "notes": {
+        "3FF0C9": "Use word indexes.",
+        "3FF0CB": "Request a free projectile from the same pool.",
+        "3FF0CF": "On failure skip the entire child setup and X random draw.",
+        "3FF0D1": "Promote zero activity to one.",
+        "3FF0D4": "Reuse ID $16.",
+        "3FF0D6": "Set the child ID.",
+        "3FF0DB": "Clear +18.",
+        "3FF0DE": "Select $7F.",
+        "3FF0E0": "Set sequence directory index.",
+        "3FF0E3": "Prepare $29.",
+        "3FF0E5": "Write flags.",
+        "3FF0E8": "Set the paired byte to the same value.",
+        "3FF0EB": "Subtype one selects the moving initializer.",
+        "3FF0ED": "Write subtype.",
+        "3FF0F0": "Word A.",
+        "3FF0F2": "Preserve the slot pointer across the random column chooser.",
+        "3FF0F3": "Returns word X coordinate in A.",
+        "3FF0F6": "Restore child slot X.",
+        "3FF0F7": "Set X integer.",
+        "3FF0FA": "Read player Y.",
+        "3FF0FE": "Start 128 pixels above the player.",
+        "3FF101": "Write child Y integer.",
+        "3FF104": "Load original lift link.",
+        "3FF106": "Pass the original link through unchanged.",
+        "3FF109": "Restore byte registers on success or failure.",
+        "3FF10B": "Return to delay selection."
+      }
+    },
+    {
+      "at": "3FF10C",
+      "m": 8,
+      "x": 8,
+      "count": 7,
+      "role": "Distinct random choices for the next generator delay and the child selector.",
+      "notes": {
+        "3FF10C": "Advance shared random state.",
+        "3FF110": "Read its high byte.",
+        "3FF113": "Use low two bits.",
+        "3FF115": "Byte index.",
+        "3FF116": "At DBR $06 the four delays are 30, 45, 60 and 90 visits.",
+        "3FF119": "Store the next delay.",
+        "3FF11B": "Return."
+      }
+    },
+    {
+      "at": "3FF11C",
+      "m": 8,
+      "x": 8,
+      "count": 7,
+      "role": "Distinct random choices for the next generator delay and the child selector.",
+      "notes": {
+        "3FF11C": "Child initialization makes its own draw.",
+        "3FF120": "Read high byte.",
+        "3FF123": "Use low three bits.",
+        "3FF125": "Byte index.",
+        "3FF126": "Eight control selectors, including repetitions.",
+        "3FF129": "Initialize the chosen sequence once.",
+        "3FF12D": "Return to child setup."
+      }
+    },
+    {
+      "at": "3FF12E",
+      "m": 8,
+      "x": 8,
+      "count": 14,
+      "role": "Generator eligibility requires both horizontal and vertical conditions.",
+      "notes": {
+        "3FF12E": "Set horizontal threshold to $50.",
+        "3FF130": "Check horizontal separation.",
+        "3FF134": "Carry set rejects without a Y test.",
+        "3FF136": "Widen A.",
+        "3FF138": "Generator Y.",
+        "3FF13B": "Subtract player Y.",
+        "3FF13E": "Compare against 96.",
+        "3FF141": "A negative comparison result rejects.",
+        "3FF143": "Compare against 672.",
+        "3FF146": "A nonnegative comparison result rejects.",
+        "3FF148": "Byte A.",
+        "3FF14A": "Return zero for eligibility.",
+        "3FF14C": "Return."
+      }
+    },
+    {
+      "at": "3FF14D",
+      "m": 8,
+      "x": 8,
+      "count": 3,
+      "role": "Generator eligibility requires both horizontal and vertical conditions.",
+      "notes": {
+        "3FF14D": "Reject from either width. Normalize to byte A.",
+        "3FF14F": "Return one.",
+        "3FF151": "Return."
+      }
+    },
+    {
+      "at": "3FF152",
+      "m": 16,
+      "x": 16,
+      "count": 13,
+      "role": "Random X position is camera-relative. Caller saved the child slot X.",
+      "notes": {
+        "3FF152": "Byte A, word X.",
+        "3FF154": "Advance random state.",
+        "3FF158": "Use low three bits of the returned byte.",
+        "3FF15A": "Two-byte offsets.",
+        "3FF15B": "Move offset to hidden B.",
+        "3FF15C": "Clear high byte for transfer to word X.",
+        "3FF15E": "Restore offset with upper byte zero.",
+        "3FF15F": "Word X receives 0, 2, ..., 14.",
+        "3FF160": "Word A.",
+        "3FF162": "Read horizontal camera origin.",
+        "3FF165": "Clear carry.",
+        "3FF166": "Add one of eight offsets from $06D3D1.",
+        "3FF169": "Return A wide."
+      }
+    },
+    {
+      "at": "3FF16A",
+      "m": 8,
+      "x": 8,
+      "count": 23,
+      "role": "Narrow contact band above the original owner. No activity or ID validation precedes the dereference.",
+      "notes": {
+        "3FF16A": "Word A and indexes.",
+        "3FF16C": "Read original owner address.",
+        "3FF16E": "Read linked X.",
+        "3FF172": "Subtract child X.",
+        "3FF174": "Skip negation for a nonnegative result.",
+        "3FF176": "Invert.",
+        "3FF179": "Complete two-complement absolute value.",
+        "3FF17A": "Compare to 48.",
+        "3FF17D": "A displacement of exactly 48 fails.",
+        "3FF17F": "Read linked Y.",
+        "3FF183": "Move reference 48 pixels up.",
+        "3FF187": "Subtract child Y.",
+        "3FF189": "Skip negation for a nonnegative result.",
+        "3FF18B": "Invert.",
+        "3FF18E": "Complete absolute value.",
+        "3FF18F": "Compare to three.",
+        "3FF192": "Magnitudes zero, one and two qualify.",
+        "3FF194": "Restore byte widths.",
+        "3FF196": "Return zero for no contact.",
+        "3FF198": "Return."
+      }
+    },
+    {
+      "at": "3FF199",
+      "m": 8,
+      "x": 8,
+      "count": 3,
+      "role": "Narrow contact band above the original owner. No activity or ID validation precedes the dereference.",
+      "notes": {
+        "3FF199": "Restore byte widths.",
+        "3FF19B": "Return one for contact.",
+        "3FF19D": "Return."
+      }
+    },
+    {
+      "at": "04E172",
+      "m": 8,
+      "x": 8,
+      "count": 22,
+      "role": "Direct projectile producer in the linked parent.",
+      "notes": {
+        "04E172": "Widen indexes for a returned slot address.",
+        "04E174": "Request a $40-byte projectile slot.",
+        "04E178": "Allocation failure skips setup and the caller proceeds without a generator.",
+        "04E17A": "Activate the new record.",
+        "04E17D": "Prepare projectile ID $16.",
+        "04E17F": "Store in +0A.",
+        "04E182": "Read parent +18.",
+        "04E184": "Copy into projectile.",
+        "04E187": "Read parent selector.",
+        "04E189": "Copy +16.",
+        "04E18C": "Read parent flags.",
+        "04E18E": "Copy flags.",
+        "04E191": "Select subtype zero, the generator.",
+        "04E194": "Word A.",
+        "04E196": "Parent X after horizontal placement adjustment.",
+        "04E198": "Save generator X.",
+        "04E19B": "Parent Y.",
+        "04E19D": "Save generator Y.",
+        "04E1A0": "Read parent record address.",
+        "04E1A1": "Store link at generator +3E.",
+        "04E1A4": "Restore byte registers in either case.",
+        "04E1A6": "Return without an internal retry."
+      }
+    },
+    {
+      "at": "02DA99",
+      "m": 8,
+      "x": 8,
+      "count": 15,
+      "role": "Horizontal player displacement compared with twice the radius.",
+      "notes": {
+        "02DA99": "Save caller status.",
+        "02DA9A": "Word A.",
+        "02DA9C": "Receive Y = $50.",
+        "02DA9D": "Mask radius to a byte.",
+        "02DAA0": "Store radius.",
+        "02DAA3": "Double.",
+        "02DAA4": "Store span of 160.",
+        "02DAA7": "Player X.",
+        "02DAAB": "Subtract generator X.",
+        "02DAAE": "Bias by 80.",
+        "02DAB1": "Unsigned comparison against 160.",
+        "02DAB4": "Carry set for outside, including exactly +80.",
+        "02DAB6": "Inside includes exactly -80."
+      }
+    },
+    {
+      "at": "02D933",
+      "m": 8,
+      "x": 8,
+      "count": 7,
+      "role": "Release clears four words, leaving +3E untouched.",
+      "notes": {
+        "02D933": "Word A.",
+        "02D935": "Clear activity and outer mode.",
+        "02D937": "Clear phase and response flag.",
+        "02D939": "Clear visibility and sequence status.",
+        "02D93B": "Clear +2C and +2D.",
+        "02D93D": "Byte A.",
+        "02D93F": "Return. The supplied link must be installed by each constructor."
+      }
+    },
+    {
+      "at": "02D9C0",
+      "m": 8,
+      "x": 8,
+      "count": 34,
+      "role": "Secondary requests consume slots from the separate $1818 pool.",
+      "notes": {
+        "02D9C0": "Preserve register widths and flags.",
+        "02D9C1": "Byte A.",
+        "02D9C3": "Word indexes.",
+        "02D9C5": "Save incoming request index.",
+        "02D9C8": "Choose ID $2B independently of the input $2D scratch byte.",
+        "02D9CA": "Store the actual small-effect ID.",
+        "02D9CD": "Request a $20-byte record.",
+        "02D9D1": "Failure skips writes for this request only.",
+        "02D9D5": "Activate the small slot.",
+        "02D9DA": "Copy selector.",
+        "02D9DF": "Copy +18.",
+        "02D9E2": "Read scratch byte two supplied in $0000.",
+        "02D9E5": "Store as queue offset.",
+        "02D9EB": "Write ID $2B.",
+        "02D9F1": "Store request index as subtype.",
+        "02D9F7": "Only bits 6 and 7 of scratch $0001 matter, both clear in $2D.",
+        "02D9F9": "XOR with parent flags.",
+        "02D9FB": "Result keeps projectile flags.",
+        "02D9FE": "Word A.",
+        "02DA05": "Copy projectile X.",
+        "02DA0A": "Copy projectile Y.",
+        "02DA0D": "Byte A.",
+        "02DA0F": "Recover request index.",
+        "02DA12": "Replace scratch word with the allocated slot address.",
+        "02DA15": "Restore incoming widths."
+      }
+    },
+    {
+      "at": "02DA16",
+      "m": 8,
+      "x": 8,
+      "count": 2,
+      "role": "Secondary allocation success.",
+      "notes": {
+        "02DA16": "Clear carry.",
+        "02DA17": "Return without changing the next request."
+      }
+    },
+    {
+      "at": "02DA18",
+      "m": 8,
+      "x": 16,
+      "count": 1,
+      "role": "Secondary allocation failure.",
+      "notes": {
+        "02DA18": "Restore saved status."
+      }
+    },
+    {
+      "at": "02DA19",
+      "m": 8,
+      "x": 8,
+      "count": 2,
+      "role": "Failure return.",
+      "notes": {
+        "02DA19": "Set carry. Caller does not branch on it.",
+        "02DA1A": "Return."
+      }
+    },
+    {
+      "at": "02DAD5",
+      "m": 16,
+      "x": 8,
+      "count": 1,
+      "role": "Horizontal test success restores caller status.",
+      "notes": {
+        "02DAD5": "Restore caller register widths."
+      }
+    },
+    {
+      "at": "02DAD6",
+      "m": 8,
+      "x": 8,
+      "count": 2,
+      "role": "Horizontal success result.",
+      "notes": {
+        "02DAD6": "Carry clear for the half-open interval.",
+        "02DAD7": "Return."
+      }
+    },
+    {
+      "at": "02DAD8",
+      "m": 16,
+      "x": 8,
+      "count": 1,
+      "role": "Horizontal rejection restores caller status.",
+      "notes": {
+        "02DAD8": "Restore caller register widths."
+      }
+    },
+    {
+      "at": "02DAD9",
+      "m": 8,
+      "x": 8,
+      "count": 2,
+      "role": "Horizontal failure result.",
+      "notes": {
+        "02DAD9": "Carry set for rejection.",
+        "02DADA": "Return."
+      }
+    },
+    {
+      "at": "80FBFC",
+      "m": 8,
+      "x": 8,
+      "count": 2,
+      "role": "Parent bridge.",
+      "notes": {
+        "80FBFC": "Long call into bank 04.",
+        "80FC00": "Return to parent scan."
+      }
+    },
+    {
+      "at": "04E054",
+      "m": 8,
+      "x": 8,
+      "count": 3,
+      "role": "Parent selects its own outer mode independently of the projectile.",
+      "notes": {
+        "04E054": "Read parent +01.",
+        "04E056": "Short call indexed by even offsets.",
+        "04E059": "Return to parent bridge."
+      }
+    },
+    {
+      "at": "04E066",
+      "m": 8,
+      "x": 8,
+      "count": 31,
+      "role": "Parent initializes the link once before the global flag chooses its route.",
+      "notes": {
+        "04E066": "Run common setup.",
+        "04E06A": "Select six.",
+        "04E06C": "Set parent queue offset.",
+        "04E06E": "Prepare mode two.",
+        "04E070": "Activate.",
+        "04E072": "Start parent inner phase zero.",
+        "04E074": "Read placement subtype.",
+        "04E076": "Double byte.",
+        "04E077": "Transfer to byte Y.",
+        "04E078": "Word A.",
+        "04E07A": "Read replacement parent X at $06C532,Y.",
+        "04E07D": "Replace placement X.",
+        "04E07F": "Zero Y velocity.",
+        "04E081": "Zero X velocity.",
+        "04E083": "Parent descriptor at $06C51E.",
+        "04E086": "Save pointer.",
+        "04E088": "Read Y.",
+        "04E08A": "Preserve initial Y for later displacement test.",
+        "04E08C": "Byte A.",
+        "04E08E": "Clear acceleration byte.",
+        "04E090": "Clear adjacent acceleration.",
+        "04E092": "Clear alternate descriptor selector.",
+        "04E094": "Only generator request in the reviewed initialization.",
+        "04E097": "Read global flags irrespective of allocation outcome.",
+        "04E09A": "Test bit 6.",
+        "04E09C": "Set selects the phase-zero route.",
+        "04E09E": "Clear bit selects script zero.",
+        "04E0A0": "Initialize parent script.",
+        "04E0A4": "Select phase six.",
+        "04E0A6": "Skip the delayed rise.",
+        "04E0A8": "Return."
+      }
+    },
+    {
+      "at": "04E0A9",
+      "m": 8,
+      "x": 8,
+      "count": 3,
+      "role": "Parent initializes the link once before the global flag chooses its route.",
+      "notes": {
+        "04E0A9": "Set bit selects script one.",
+        "04E0AB": "Initialize while leaving phase zero.",
+        "04E0AF": "Return."
+      }
+    },
+    {
+      "at": "04E0B0",
+      "m": 8,
+      "x": 8,
+      "count": 3,
+      "role": "Additional parent outer states.",
+      "notes": {
+        "04E0B0": "Prepare mode two.",
+        "04E0B2": "Set mode.",
+        "04E0B4": "Enter active handler immediately."
+      }
+    },
+    {
+      "at": "04E0B6",
+      "m": 8,
+      "x": 8,
+      "count": 3,
+      "role": "Additional parent outer states.",
+      "notes": {
+        "04E0B6": "Same requested mode.",
+        "04E0B8": "Restore mode.",
+        "04E0BA": "Enter active handler immediately."
+      }
+    },
+    {
+      "at": "04E0BC",
+      "m": 8,
+      "x": 8,
+      "count": 2,
+      "role": "Additional parent outer states.",
+      "notes": {
+        "04E0BC": "Invoke common response service.",
+        "04E0C0": "Return."
+      }
+    },
+    {
+      "at": "04E0C1",
+      "m": 8,
+      "x": 8,
+      "count": 5,
+      "role": "The linked parent dispatches its own active phase.",
+      "notes": {
+        "04E0C1": "Update parent visibility and queue.",
+        "04E0C5": "Read parent inner phase.",
+        "04E0C7": "Call via four words.",
+        "04E0CA": "Step parent sequence after the phase handler.",
+        "04E0CE": "Return."
+      }
+    },
+    {
+      "at": "04E0DE",
+      "m": 8,
+      "x": 8,
+      "count": 5,
+      "role": "Parent release.",
+      "notes": {
+        "04E0DE": "Test parent phase.",
+        "04E0E0": "Both outcomes reach the following instruction.",
+        "04E0E2": "Clear low byte of parent +3E. No generator or child is followed here.",
+        "04E0E4": "Release the parent and optionally clear its own +0C link.",
+        "04E0E8": "Return."
+      }
+    },
+    {
+      "at": "04E0E9",
+      "m": 8,
+      "x": 8,
+      "count": 10,
+      "role": "Parent trigger and interruptible countdown.",
+      "notes": {
+        "04E0E9": "Test first and alternate support descriptors.",
+        "04E0EC": "A miss keeps phase zero.",
+        "04E0EE": "Prepare phase two.",
+        "04E0F0": "Arm the hold.",
+        "04E0F2": "Choose script two.",
+        "04E0F4": "Initialize sequence.",
+        "04E0F8": "Load 96.",
+        "04E0FA": "Countdown begins next active visit.",
+        "04E0FC": "Apply common support service.",
+        "04E100": "Return."
+      }
+    },
+    {
+      "at": "04E101",
+      "m": 8,
+      "x": 8,
+      "count": 10,
+      "role": "Parent trigger and interruptible countdown.",
+      "notes": {
+        "04E101": "Predecrement hold timer.",
+        "04E103": "Zero starts motion without the ordinary continuation gate.",
+        "04E105": "Common support service.",
+        "04E109": "Prepare bit 7.",
+        "04E10B": "Replace contact flags.",
+        "04E10D": "Run contact test.",
+        "04E111": "Read flags.",
+        "04E113": "Carry receives bit zero.",
+        "04E114": "Clear bit cancels hold.",
+        "04E116": "Return to active dispatcher."
+      }
+    },
+    {
+      "at": "04E117",
+      "m": 8,
+      "x": 8,
+      "count": 4,
+      "role": "Parent trigger and interruptible countdown.",
+      "notes": {
+        "04E117": "Reset inner phase.",
+        "04E119": "Select script one.",
+        "04E11B": "Restart script after cancellation.",
+        "04E11F": "Return."
+      }
+    },
+    {
+      "at": "04E120",
+      "m": 8,
+      "x": 8,
+      "count": 10,
+      "role": "Parent rises by 1.5 pixels per integration while in phase four.",
+      "notes": {
+        "04E120": "Word A.",
+        "04E122": "Load positive 1.5 in fixed point.",
+        "04E125": "Set upward velocity.",
+        "04E127": "Byte A.",
+        "04E129": "Select rising phase.",
+        "04E12B": "Store phase four.",
+        "04E12D": "Test support.",
+        "04E130": "Miss skips the support service but still moves.",
+        "04E132": "Apply support service.",
+        "04E136": "End countdown transition without an unconditional move."
+      }
+    },
+    {
+      "at": "04E137",
+      "m": 8,
+      "x": 8,
+      "count": 13,
+      "role": "Parent rises by 1.5 pixels per integration while in phase four.",
+      "notes": {
+        "04E137": "Word A.",
+        "04E139": "Load initial Y.",
+        "04E13C": "Subtract current Y.",
+        "04E13F": "Compare displacement with $033A, 826 pixels.",
+        "04E142": "SEP leaves sign unchanged.",
+        "04E144": "Nonnegative switches to the final phase.",
+        "04E146": "Check support.",
+        "04E149": "Miss still integrates.",
+        "04E14B": "Apply support service.",
+        "04E14F": "Integrate one movement step.",
+        "04E153": "Return."
+      }
+    },
+    {
+      "at": "04E154",
+      "m": 8,
+      "x": 8,
+      "count": 8,
+      "role": "Parent rises by 1.5 pixels per integration while in phase four.",
+      "notes": {
+        "04E154": "Select script zero.",
+        "04E156": "Initialize new sequence.",
+        "04E15A": "Select final phase six.",
+        "04E15C": "Save phase.",
+        "04E15E": "Check support.",
+        "04E161": "A miss takes one additional integration step.",
+        "04E163": "Apply support service.",
+        "04E167": "Return."
+      }
+    },
+    {
+      "at": "04E168",
+      "m": 8,
+      "x": 8,
+      "count": 4,
+      "role": "Parent rises by 1.5 pixels per integration while in phase four.",
+      "notes": {
+        "04E168": "Final support check.",
+        "04E16B": "Miss exits without motion.",
+        "04E16D": "Apply support service.",
+        "04E171": "Return."
+      }
+    },
+    {
+      "at": "04E1C0",
+      "m": 8,
+      "x": 8,
+      "count": 7,
+      "role": "Dual support probe uses bit zero of +2C.",
+      "notes": {
+        "04E1C0": "Prepare $80.",
+        "04E1C2": "Replace parent contact byte.",
+        "04E1C4": "Test selected descriptor.",
+        "04E1C8": "Read return bits.",
+        "04E1CA": "Move low bit into carry.",
+        "04E1CB": "Clear tries the other descriptor.",
+        "04E1CD": "Set goes to success."
+      }
+    },
+    {
+      "at": "04E1CF",
+      "m": 8,
+      "x": 8,
+      "count": 9,
+      "role": "Dual support probe uses bit zero of +2C.",
+      "notes": {
+        "04E1CF": "Toggle descriptor.",
+        "04E1D2": "Restore $80.",
+        "04E1D4": "Reset contact byte.",
+        "04E1D6": "Test again.",
+        "04E1DA": "Read contact byte.",
+        "04E1DC": "Move low bit into carry.",
+        "04E1DD": "Both misses return one.",
+        "04E1DF": "Return zero for contact.",
+        "04E1E1": "Return."
+      }
+    },
+    {
+      "at": "04E1E2",
+      "m": 8,
+      "x": 8,
+      "count": 2,
+      "role": "Dual support probe uses bit zero of +2C.",
+      "notes": {
+        "04E1E2": "Return one for neither contact.",
+        "04E1E4": "Return."
+      }
+    },
+    {
+      "at": "80D9BE",
+      "m": 8,
+      "x": 8,
+      "count": 4,
+      "role": "The type-three parent scan follows the projectile scan after another scheduled pool.",
+      "notes": {
+        "80D9BE": "Read intervening pool mode.",
+        "80D9C1": "Zero selects ordinary variant.",
+        "80D9C3": "Alternate intervening pass.",
+        "80D9C6": "Skip ordinary pass."
+      }
+    },
+    {
+      "at": "80D9C8",
+      "m": 8,
+      "x": 8,
+      "count": 5,
+      "role": "The type-three parent scan follows the projectile scan after another scheduled pool.",
+      "notes": {
+        "80D9C8": "Ordinary intervening pass.",
+        "80D9CB": "Read type-three scan mode.",
+        "80D9CE": "Zero selects ordinary type-three walk.",
+        "80D9D0": "Alternate parent walk.",
+        "80D9D3": "Skip ordinary call."
+      }
+    },
+    {
+      "at": "80D9D5",
+      "m": 8,
+      "x": 8,
+      "count": 1,
+      "role": "The type-three parent scan follows the projectile scan after another scheduled pool.",
+      "notes": {
+        "80D9D5": "Ordinary parent walk."
+      }
+    },
+    {
+      "at": "80DCC0",
+      "m": 8,
+      "x": 8,
+      "count": 16,
+      "role": "Type-three parent slots have their own range.",
+      "notes": {
+        "80DCC2": "Start at $0D18.",
+        "80DCC5": "Select parent D.",
+        "80DCC6": "Byte widths.",
+        "80DCCA": "Skip empty records.",
+        "80DCCC": "Call via coordinate backup.",
+        "80DCCF": "Check for a changed mode after each slot.",
+        "80DCD2": "Switch to alternate post-processing if set.",
+        "80DCD4": "Widen A and clear carry.",
+        "80DCD7": "Add $40.",
+        "80DCDA": "End before $10D8.",
+        "80DCDD": "Continue scanning.",
+        "80DCDF": "Restore byte registers."
+      }
+    },
+    {
+      "at": "80DCE2",
+      "m": 8,
+      "x": 8,
+      "count": 9,
+      "role": "Alternate parent scan updates only negative headers.",
+      "notes": {
+        "80DCE4": "Same first slot.",
+        "80DCE7": "Select record D.",
+        "80DCE8": "Byte widths.",
+        "80DCEC": "Empty skips processing.",
+        "80DCEE": "Positive tests previous visibility.",
+        "80DCF0": "Active negative goes directly to dispatch.",
+        "80DCF3": "Join alternate stride."
+      }
+    },
+    {
+      "at": "80DCF5",
+      "m": 8,
+      "x": 8,
+      "count": 3,
+      "role": "Alternate parent scan updates only negative headers.",
+      "notes": {
+        "80DCF5": "Test visibility.",
+        "80DCF7": "Do nothing if high bit clear.",
+        "80DCF9": "Submit with the wider gate."
+      }
+    },
+    {
+      "at": "80DCFD",
+      "m": 8,
+      "x": 8,
+      "count": 9,
+      "role": "Alternate parent post-processing.",
+      "notes": {
+        "80DCFD": "Recheck mode.",
+        "80DD00": "Return to ordinary post-processing when clear.",
+        "80DD02": "Word A and clear carry.",
+        "80DD05": "Add $40.",
+        "80DD08": "Stop at $10D8.",
+        "80DD0B": "Process another slot.",
+        "80DD0D": "Restore byte widths."
+      }
+    },
+    {
+      "at": "80DD10",
+      "m": 8,
+      "x": 8,
+      "count": 5,
+      "role": "Ordinary parent coordinate backup.",
+      "notes": {
+        "80DD10": "Word A.",
+        "80DD14": "Save previous X.",
+        "80DD18": "Save previous Y."
+      }
+    },
+    {
+      "at": "80DD1A",
+      "m": 16,
+      "x": 8,
+      "count": 7,
+      "role": "Type-three directory.",
+      "notes": {
+        "80DD1A": "Byte A from either scan.",
+        "80DD1E": "Clear the high visibility bit.",
+        "80DD20": "Load type-three ID.",
+        "80DD22": "Double byte ID.",
+        "80DD23": "Index word table.",
+        "80DD24": "ID $31 selects the word at $80FA91."
+      }
+    },
+    {
+      "at": "02E15C",
+      "m": 8,
+      "x": 8,
+      "count": 38,
+      "role": "Parent common setup returns byte registers.",
+      "notes": {
+        "02E15C": "Word A and X.",
+        "02E15E": "Clear +30 and +31.",
+        "02E160": "Read ID and subtype.",
+        "02E162": "Keep ID.",
+        "02E165": "Convert to a zero-based index.",
+        "02E166": "Preserve index.",
+        "02E169": "Multiply by four with two shifts.",
+        "02E16C": "Add index for five-byte records.",
+        "02E172": "For ID $31, X receives $00F0.",
+        "02E173": "Clear X speed.",
+        "02E175": "Clear Y speed.",
+        "02E177": "Clear both accelerations.",
+        "02E179": "Byte A, keep word indexes.",
+        "02E17D": "Select active outer mode.",
+        "02E17F": "Read descriptor byte 2.",
+        "02E182": "Store +26.",
+        "02E184": "Read byte 3.",
+        "02E187": "Store +27.",
+        "02E189": "Read byte 4.",
+        "02E18C": "Store +28.",
+        "02E18E": "Read selector at descriptor byte zero.",
+        "02E191": "Store +16.",
+        "02E193": "Read mapping index at byte one.",
+        "02E19A": "Transfer zero-extended index.",
+        "02E19B": "Read mapped +18 byte.",
+        "02E19F": "Store it.",
+        "02E1A1": "Read mapped flags.",
+        "02E1A5": "Store +11.",
+        "02E1A7": "Clear +10.",
+        "02E1A9": "Normalize both widths.",
+        "02E1AB": "Return to parent initialization."
+      }
+    },
+    {
+      "at": "04E1A7",
+      "m": 8,
+      "x": 8,
+      "count": 5,
+      "role": "Parent alternates the two fixed descriptors on a first probe miss.",
+      "notes": {
+        "04E1A7": "Read prior alternate selector.",
+        "04E1A9": "Word A without changing Z.",
+        "04E1AB": "Zero selects the second descriptor.",
+        "04E1AD": "Nonzero restores original descriptor.",
+        "04E1B0": "Skip second immediate."
+      }
+    },
+    {
+      "at": "04E1B2",
+      "m": 16,
+      "x": 8,
+      "count": 7,
+      "role": "Parent alternates the two fixed descriptors on a first probe miss.",
+      "notes": {
+        "04E1B2": "Select other descriptor.",
+        "04E1B5": "Install in parent +20.",
+        "04E1B7": "Byte A.",
+        "04E1B9": "Read selection bit.",
+        "04E1BB": "Toggle bit zero.",
+        "04E1BD": "Save for next miss.",
+        "04E1BF": "Return to second probe."
+      }
+    },
+    {
+      "at": "02D636",
+      "m": 8,
+      "x": 8,
+      "count": 18,
+      "role": "Child submission is decided before motion, using integer coordinates.",
+      "notes": {
+        "02D636": "Word A.",
+        "02D639": "Current X.",
+        "02D63B": "Subtract camera X.",
+        "02D63F": "Add 32.",
+        "02D642": "Compare against 320 unsigned.",
+        "02D645": "Reject outside [-32,288).",
+        "02D648": "Current Y.",
+        "02D64A": "Subtract camera Y.",
+        "02D64E": "Add 32.",
+        "02D651": "Compare against 288 unsigned.",
+        "02D654": "Accept Y inside [-32,256).",
+        "02D658": "Clear +0E on either miss.",
+        "02D65A": "Return without a queue attempt."
+      }
+    },
+    {
+      "at": "02D65B",
+      "m": 8,
+      "x": 8,
+      "count": 8,
+      "role": "Child submission is decided before motion, using integer coordinates.",
+      "notes": {
+        "02D65B": "Normalize A.",
+        "02D65D": "Select both bits.",
+        "02D65F": "Store $81 before checking capacity.",
+        "02D661": "Byte widths.",
+        "02D663": "Read queue index.",
+        "02D665": "Use nonnegative directly.",
+        "02D667": "Negative defaults to $0A.",
+        "02D669": "Child +12 is four."
+      }
+    },
+    {
+      "at": "02D6B9",
+      "m": 8,
+      "x": 8,
+      "count": 11,
+      "role": "A full queue alone cannot force quiet removal.",
+      "notes": {
+        "02D6B9": "Load queue count.",
+        "02D6BC": "Limit of 32 records.",
+        "02D6BE": "Overflow skips insertion but leaves +0E set.",
+        "02D6C0": "Double count.",
+        "02D6C1": "Use as byte displacement.",
+        "02D6C2": "Word A.",
+        "02D6C4": "Read direct page.",
+        "02D6C5": "Write the record address to the queue.",
+        "02D6C8": "Byte A.",
+        "02D6CA": "Increment count.",
+        "02D6CD": "Return."
+      }
+    },
+    {
+      "at": "02D78E",
+      "m": 8,
+      "x": 8,
+      "count": 26,
+      "role": "The same position integrator moves the child down and the linked lift up.",
+      "notes": {
+        "02D78E": "Save status.",
+        "02D78F": "Word A, clear carry.",
+        "02D791": "Read X fraction and low integer.",
+        "02D793": "Add X velocity.",
+        "02D795": "Store low word.",
+        "02D79B": "Determine X velocity sign.",
+        "02D79F": "Negative selects $FF extension.",
+        "02D7A0": "Carry into high X byte.",
+        "02D7A2": "Store high X.",
+        "02D7A6": "No initial borrow.",
+        "02D7A7": "Read Y fraction and low integer.",
+        "02D7A9": "Subtract Y velocity. $FC00 increases Y by four and $0180 decreases it by 1.5.",
+        "02D7AB": "Store low word.",
+        "02D7AF": "Default sign extension zero.",
+        "02D7B2": "Test Y velocity sign.",
+        "02D7B6": "Negative selects $FF.",
+        "02D7B9": "Load Y high byte.",
+        "02D7BB": "Subtract extension plus borrow.",
+        "02D7BE": "Save Y high byte.",
+        "02D7C0": "Restore caller status."
+      }
+    },
+    {
+      "at": "02D7C1",
+      "m": 8,
+      "x": 8,
+      "count": 1,
+      "role": "The same position integrator moves the child down and the linked lift up.",
+      "notes": {
+        "02D7C1": "Return."
+      }
+    },
+    {
+      "at": "04C07F",
+      "m": 8,
+      "x": 8,
+      "count": 16,
+      "role": "The lift transfers its integer displacement to the player.",
+      "notes": {
+        "04C07F": "Save status.",
+        "04C080": "Word A.",
+        "04C082": "Current lift X.",
+        "04C085": "Subtract backed-up X.",
+        "04C088": "Add difference to player X.",
+        "04C08B": "Store player X.",
+        "04C08E": "Current lift Y.",
+        "04C091": "Subtract backed-up Y.",
+        "04C094": "Add difference to player Y.",
+        "04C097": "Store player Y.",
+        "04C09A": "Byte A.",
+        "04C09C": "Restore status."
+      }
+    },
+    {
+      "at": "04C09D",
+      "m": 8,
+      "x": 8,
+      "count": 1,
+      "role": "The lift transfers its integer displacement to the player.",
+      "notes": {
+        "04C09D": "Return."
+      }
+    },
+    {
+      "at": "04CB31",
+      "m": 8,
+      "x": 8,
+      "count": 4,
+      "role": "The first child contact service checks the active player or alternate body.",
+      "notes": {
+        "04CB31": "Word indexes.",
+        "04CB33": "Test interaction byte.",
+        "04CB35": "Nonzero continues.",
+        "04CB37": "Zero shares the common no-contact return."
+      }
+    },
+    {
+      "at": "04CB3A",
+      "m": 8,
+      "x": 16,
+      "count": 12,
+      "role": "The first child contact service checks the active player or alternate body.",
+      "notes": {
+        "04CB3A": "Check presentation byte.",
+        "04CB3C": "Reject invisible.",
+        "04CB3E": "Read global gate.",
+        "04CB41": "Nonzero bypasses contact.",
+        "04CB43": "Read player gate.",
+        "04CB46": "Nonzero checks alternate body.",
+        "04CB48": "Check second player gate.",
+        "04CB4B": "Nonzero checks alternate body.",
+        "04CB4D": "Select player.",
+        "04CB50": "Overlap test.",
+        "04CB54": "Carry clear misses.",
+        "04CB56": "Tail to player resolution."
+      }
+    },
+    {
+      "at": "04CB59",
+      "m": 8,
+      "x": 16,
+      "count": 8,
+      "role": "The first child contact service checks the active player or alternate body.",
+      "notes": {
+        "04CB59": "Check alternate activity.",
+        "04CB5C": "Empty misses.",
+        "04CB5E": "Alternate gate.",
+        "04CB61": "Nonzero misses.",
+        "04CB63": "Select alternate body.",
+        "04CB66": "Test overlap.",
+        "04CB6A": "Carry clear misses.",
+        "04CB6C": "Tail to alternate resolution."
+      }
+    },
+    {
+      "at": "04CB6F",
+      "m": 8,
+      "x": 16,
+      "count": 3,
+      "role": "The first child contact service checks the active player or alternate body.",
+      "notes": {
+        "04CB6F": "Restore byte indexes.",
+        "04CB71": "No contact returns zero.",
+        "04CB73": "Return."
+      }
+    },
+    {
+      "at": "04CB74",
+      "m": 8,
+      "x": 8,
+      "count": 21,
+      "role": "Weapon gate runs before the linked position and terrain tests.",
+      "notes": {
+        "04CB74": "Widen indexes and clear overflow.",
+        "04CB76": "Read interaction byte.",
+        "04CB78": "Remove high bit.",
+        "04CB7A": "Store masked byte.",
+        "04CB7C": "Zero aborts the scan.",
+        "04CB7E": "Read reaction timer.",
+        "04CB80": "Nonzero bypasses.",
+        "04CB82": "Require visibility.",
+        "04CB84": "Zero bypasses.",
+        "04CB86": "First weapon at $10D8.",
+        "04CB89": "Byte A for each weapon.",
+        "04CB8E": "Skip empty.",
+        "04CB93": "Skip a weapon with +30 set.",
+        "04CB95": "Read weapon ID.",
+        "04CB98": "Special test for $12.",
+        "04CB9A": "Other IDs continue.",
+        "04CB9C": "Read receiver +2F.",
+        "04CB9E": "Nonzero skips this $12.",
+        "04CBA0": "Otherwise test overlap."
+      }
+    },
+    {
+      "at": "04CBA2",
+      "m": 8,
+      "x": 16,
+      "count": 7,
+      "role": "Weapon gate runs before the linked position and terrain tests.",
+      "notes": {
+        "04CBA2": "ID $0C test.",
+        "04CBA4": "Matching ID ends the whole scan.",
+        "04CBA6": "ID $15 test.",
+        "04CBA8": "Matching ID also ends the scan.",
+        "04CBAA": "Overlap test.",
+        "04CBAE": "Miss advances to next weapon.",
+        "04CBB0": "Hit enters weapon response logic. Caller tests its return, so a geometric hit alone cannot establish removal."
+      }
+    },
+    {
+      "at": "04CBB3",
+      "m": 8,
+      "x": 16,
+      "count": 9,
+      "role": "Weapon gate runs before the linked position and terrain tests.",
+      "notes": {
+        "04CBB3": "Widen A and clear carry.",
+        "04CBB6": "Add $40.",
+        "04CBBA": "End before $1318.",
+        "04CBBD": "Continue for another weapon.",
+        "04CBBF": "All early exits restore byte widths.",
+        "04CBC1": "Zero result.",
+        "04CBC3": "Return."
+      }
+    },
+    {
+      "at": "04D6E0",
+      "m": 8,
+      "x": 8,
+      "count": 11,
+      "role": "Additional response for the nonzero weapon branch.",
+      "notes": {
+        "04D6E0": "Save processor status.",
+        "04D6E1": "Choose request number.",
+        "04D6E3": "Submit a driver request only.",
+        "04D6E7": "Word A.",
+        "04D6EB": "Save child X in scratch.",
+        "04D6F0": "Save child Y.",
+        "04D6F3": "Low and high bytes become selector and subtype.",
+        "04D6F6": "Save $0508.",
+        "04D6F9": "Branch into separate small-effect constructor."
+      }
+    },
+    {
+      "at": "04D6AF",
+      "m": 16,
+      "x": 8,
+      "count": 18,
+      "role": "Optional fifth small-slot request.",
+      "notes": {
+        "04D6AF": "Word indexes.",
+        "04D6B1": "Byte A.",
+        "04D6B3": "Try a small-effect slot.",
+        "04D6B7": "Failure skips all writes.",
+        "04D6B9": "Activate the slot.",
+        "04D6BC": "Choose ID two.",
+        "04D6BE": "Set small-effect ID.",
+        "04D6C4": "Set +16 from scratch low byte.",
+        "04D6CA": "Set subtype from scratch high byte.",
+        "04D6CD": "Clear +18.",
+        "04D6D0": "Word A.",
+        "04D6D5": "Copy X.",
+        "04D6DB": "Copy Y.",
+        "04D6DE": "Restore saved caller status."
+      }
+    },
+    {
+      "at": "04D6DF",
+      "m": 8,
+      "x": 8,
+      "count": 1,
+      "role": "Optional response returns to the release handler.",
+      "notes": {
+        "04D6DF": "Return with caller widths restored."
+      }
+    },
+    {
+      "at": "80D9D8",
+      "m": 8,
+      "x": 8,
+      "count": 6,
+      "role": "The type-three walk rejoins the next scheduling gate.",
+      "notes": {
+        "80D9D8": "Next scheduling gate, shared by both type-three branches.",
+        "80D9DB": "Zero skips delayed passes.",
+        "80D9DD": "Choose the first delayed scan.",
+        "80D9E0": "Zero selects ordinary walk.",
+        "80D9E2": "Alternate walk.",
+        "80D9E5": "Rejoin the scheduler."
+      }
+    },
+    {
+      "at": "80D9E7",
+      "m": 8,
+      "x": 8,
+      "count": 5,
+      "role": "The type-three walk rejoins the next scheduling gate.",
+      "notes": {
+        "80D9E7": "Ordinary walk.",
+        "80D9EA": "Select later auxiliary scan.",
+        "80D9ED": "Zero selects ordinary scan.",
+        "80D9EF": "Alternate auxiliary walk.",
+        "80D9F2": "Rejoin at pass marker."
+      }
+    },
+    {
+      "at": "80D9F4",
+      "m": 8,
+      "x": 8,
+      "count": 3,
+      "role": "The type-three walk rejoins the next scheduling gate.",
+      "notes": {
+        "80D9F4": "Ordinary auxiliary walk.",
+        "80D9F7": "Prepare pass marker.",
+        "80D9F9": "Store pass marker after the projectile and parent processing."
+      }
+    },
+    {
+      "at": "04BE35",
+      "m": 8,
+      "x": 8,
+      "count": 13,
+      "role": "Consecutive random updates share a two-byte state.",
+      "notes": {
+        "04BE35": "Save caller status.",
+        "04BE36": "Word A.",
+        "04BE38": "Read current state.",
+        "04BE3B": "Double.",
+        "04BE3C": "Clear carry.",
+        "04BE3D": "Add original, taking the low word of the triple.",
+        "04BE40": "Move the high byte into low A.",
+        "04BE41": "Byte A.",
+        "04BE43": "Save new high byte.",
+        "04BE46": "Clear carry.",
+        "04BE47": "Add old low byte.",
+        "04BE4A": "Store and return new low byte.",
+        "04BE4D": "Restore caller widths, including word X in the column chooser."
+      }
+    },
+    {
+      "at": "04BE4E",
+      "m": 8,
+      "x": 8,
+      "count": 1,
+      "role": "Consecutive random updates share a two-byte state.",
+      "notes": {
+        "04BE4E": "Return."
+      }
+    },
+    {
+      "at": "04BFAE",
+      "m": 8,
+      "x": 8,
+      "count": 14,
+      "role": "Support check gates and player overlap.",
+      "notes": {
+        "04BFAE": "Save status.",
+        "04BFAF": "Byte A.",
+        "04BFB1": "Word indexes.",
+        "04BFB3": "Check alternate-body flags.",
+        "04BFB6": "Bit 6 bypasses support.",
+        "04BFB8": "Check player exclusion.",
+        "04BFBB": "Nonzero bypasses support.",
+        "04BFBD": "Read player gate.",
+        "04BFC0": "Ignore high bit.",
+        "04BFC2": "Zero bypasses support.",
+        "04BFC4": "Use main player slot.",
+        "04BFC7": "Test overlap.",
+        "04BFCB": "Carry set enters directional resolution.",
+        "04BFCD": "Restore caller status on rejection."
+      }
+    },
+    {
+      "at": "04BFCE",
+      "m": 8,
+      "x": 8,
+      "count": 1,
+      "role": "Support rejection.",
+      "notes": {
+        "04BFCE": "Return without setting the lift support bit."
+      }
+    },
+    {
+      "at": "04BFD0",
+      "m": 8,
+      "x": 16,
+      "count": 29,
+      "role": "Overlap axes and side resolution.",
+      "notes": {
+        "04BFD0": "Word A.",
+        "04BFD2": "Save the player address.",
+        "04BFD5": "Use Y for the player.",
+        "04BFDA": "Subtract previous X.",
+        "04BFDD": "Preserve player displacement.",
+        "04BFE0": "Read vertical penetration.",
+        "04BFE3": "Compare with eight.",
+        "04BFE6": "Smaller values take the vertical resolution path.",
+        "04BFE8": "Default side flag.",
+        "04BFEB": "Read horizontal penetration.",
+        "04BFF1": "Skip clamping below eight.",
+        "04BFF3": "Cap at seven.",
+        "04BFF6": "Decrement before applying sign.",
+        "04BFFA": "Select sign from horizontal separation.",
+        "04BFFC": "Use opposite side flag.",
+        "04C002": "Finish sign change.",
+        "04C007": "Add side correction to player X.",
+        "04C00A": "Store corrected player X.",
+        "04C011": "Merge side into player contact bits.",
+        "04C014": "Return without setting lift support."
+      }
+    },
+    {
+      "at": "04C016",
+      "m": 16,
+      "x": 16,
+      "count": 19,
+      "role": "Only the upper contact sets bit zero in the lift record.",
+      "notes": {
+        "04C016": "Start with the other vertical direction.",
+        "04C019": "Read vertical separation.",
+        "04C01C": "Nonnegative selects underside handling.",
+        "04C01E": "Select bit zero.",
+        "04C021": "Set bit zero at lift +2C.",
+        "04C026": "Check player identity.",
+        "04C029": "Other targets skip the two global clears.",
+        "04C02B": "Clear first player byte.",
+        "04C02E": "Clear second player byte.",
+        "04C031": "Player contact flag four.",
+        "04C034": "Read penetration.",
+        "04C03A": "Under four skips clamp.",
+        "04C03C": "Cap at three.",
+        "04C03F": "Decrement.",
+        "04C040": "Invert.",
+        "04C043": "Negate with increment.",
+        "04C044": "Join Y correction."
+      }
+    },
+    {
+      "at": "04C046",
+      "m": 16,
+      "x": 16,
+      "count": 23,
+      "role": "Underside response and final Y correction.",
+      "notes": {
+        "04C046": "Byte A.",
+        "04C048": "Read lift contact bits.",
+        "04C04A": "The explicit $80 reset in both lift probes bypasses the extra action here.",
+        "04C04C": "Recover target address.",
+        "04C052": "Test target state bit two.",
+        "04C054": "Clear bypasses extra action.",
+        "04C058": "Save timer.",
+        "04C05B": "Invoke secondary response.",
+        "04C05F": "Word A.",
+        "04C061": "Read vertical penetration.",
+        "04C067": "Skip clamp below four.",
+        "04C069": "Cap at three.",
+        "04C06C": "Recover target address.",
+        "04C070": "Add signed correction to player Y.",
+        "04C073": "Store player Y.",
+        "04C077": "Merge vertical flag.",
+        "04C07A": "Store player flags.",
+        "04C07D": "Restore caller status."
+      }
+    },
+    {
+      "at": "04C07E",
+      "m": 8,
+      "x": 8,
+      "count": 1,
+      "role": "Return to the lift support checks.",
+      "notes": {
+        "04C07E": "Return with byte registers from either parent call."
+      }
+    },
+    {
+      "at": "04C0F7",
+      "m": 8,
+      "x": 8,
+      "count": 17,
+      "role": "Moving child terrain entry. The caller masks returned A.",
+      "notes": {
+        "04C0F7": "Save processor status.",
+        "04C0F8": "Preserve child D.",
+        "04C0F9": "Word widths.",
+        "04C0FB": "Load descriptor.",
+        "04C0FD": "Zero descriptor skips resolution.",
+        "04C0FF": "Copy D.",
+        "04C100": "X receives child base.",
+        "04C101": "Prepare zero.",
+        "04C104": "Use scratch direct page.",
+        "04C105": "Clear scratch mode.",
+        "04C107": "Load +2B and +2C.",
+        "04C109": "Keep high byte.",
+        "04C10C": "Clear only +2B.",
+        "04C10E": "Horizontal resolver.",
+        "04C111": "Vertical resolver.",
+        "04C114": "Restore child D.",
+        "04C115": "Restore caller widths."
+      }
+    },
+    {
+      "at": "04C116",
+      "m": 8,
+      "x": 8,
+      "count": 1,
+      "role": "Terrain return.",
+      "notes": {
+        "04C116": "Long return."
+      }
+    }
+  ],
+  "fields": [
+    {
+      "base": "Projectile record in D, $40-byte stride",
+      "offset": "+$00",
+      "size": 1,
+      "meaning": "Active header. Both constructors promote zero to one. The generator additionally sets bit 6, still positive. Neither initializer sets bit 7, so alternate scan positives cannot advance either local timer.",
+      "refs": [
+        "80DC61",
+        "80DC83",
+        "04E17A",
+        "3FEFE5",
+        "3FF0D1"
+      ]
+    },
+    {
+      "base": "Projectile record in D, $40-byte stride",
+      "offset": "+$01",
+      "size": 1,
+      "meaning": "Even byte offset in the outer six-word directory. The expected path is zero to two and later four. The generator has no regular local expiry. The allocator requires the entire +00 word clear.",
+      "refs": [
+        "3FEFBB",
+        "3FEFCF",
+        "3FF0BD",
+        "3FF0C4",
+        "02D8E3"
+      ]
+    },
+    {
+      "base": "Projectile record in D, $40-byte stride",
+      "offset": "+$02",
+      "size": 1,
+      "meaning": "Inner byte displacement. Generator zero and moving two select two words. On removal, zero enables secondary requests while four suppresses them. Four is meaningful only in the removal path.",
+      "refs": [
+        "3FEFEB",
+        "3FF016",
+        "3FF03E",
+        "3FF048",
+        "3FF0BF",
+        "3FF0C6"
+      ]
+    },
+    {
+      "base": "Projectile record in D, $40-byte stride",
+      "offset": "+$03",
+      "size": 1,
+      "meaning": "Cleared during initialization. The nonzero weapon branch sets one to request an additional small effect. Other ordinary exits clear this byte and quiet removal bypasses it.",
+      "refs": [
+        "3FEFD1",
+        "3FF06E",
+        "3FF0B3",
+        "3FF0B9"
+      ]
+    },
+    {
+      "base": "Projectile record in D, $40-byte stride",
+      "offset": "+$04",
+      "size": 3,
+      "meaning": "X fraction then little-endian integer. Generator copies the corrected parent coordinate once. Child chooses one camera-relative column. Initializers write no explicit fractional byte.",
+      "refs": [
+        "04E198",
+        "3FF0F7",
+        "02D791",
+        "02D795",
+        "02D7A2"
+      ]
+    },
+    {
+      "base": "Projectile record in D, $40-byte stride",
+      "offset": "+$07",
+      "size": 3,
+      "meaning": "Y fraction then integer. Generator starts at lift home Y. Moving children start 128 pixels above player Y, with negative velocity subtracted on active visits.",
+      "refs": [
+        "04E19D",
+        "3FF101",
+        "02D7A7",
+        "02D7AB",
+        "02D7BE"
+      ]
+    },
+    {
+      "base": "Projectile record in D, $40-byte stride",
+      "offset": "+$0A",
+      "size": 1,
+      "meaning": "Local projectile ID $16 in both constructors. Type-three $31 identifies the parent placements.",
+      "refs": [
+        "80DCB9",
+        "04E17F",
+        "3FF0D6"
+      ]
+    },
+    {
+      "base": "Projectile record in D, $40-byte stride",
+      "offset": "+$0B",
+      "size": 1,
+      "meaning": "Subtype zero is the stationary generator. One is the moving child. Local dispatch doubles the byte without a bounds check.",
+      "refs": [
+        "04E191",
+        "3FEFD3",
+        "3FEFD5",
+        "3FF0ED"
+      ]
+    },
+    {
+      "base": "Projectile record in D, $40-byte stride",
+      "offset": "+$0E",
+      "size": 1,
+      "meaning": "Visibility. Child tests the new pre-motion result, not the previous queued pointer. Queue full leaves $81 and permits movement. Generator logic has no corresponding camera test.",
+      "refs": [
+        "80DCB7",
+        "3FF092",
+        "02D658",
+        "02D65F",
+        "02D6BE"
+      ]
+    },
+    {
+      "base": "Projectile record in D, $40-byte stride",
+      "offset": "+$10",
+      "size": 2,
+      "meaning": "Child constructor sets both bytes to $29. Generator copies only +11 from the lift here.",
+      "refs": [
+        "04E18E",
+        "3FF0E5",
+        "3FF0E8"
+      ]
+    },
+    {
+      "base": "Projectile record in D, $40-byte stride",
+      "offset": "+$12",
+      "size": 1,
+      "meaning": "Moving queue selector, byte offset four in the shared queue directory.",
+      "refs": [
+        "3FEFF0",
+        "02D663",
+        "02D669"
+      ]
+    },
+    {
+      "base": "Projectile record in D, $40-byte stride",
+      "offset": "+$16",
+      "size": 1,
+      "meaning": "Sequence directory index copied from the lift for the generator and set to $7F on the moving child.",
+      "refs": [
+        "04E189",
+        "3FF0E0",
+        "3FF129"
+      ]
+    },
+    {
+      "base": "Projectile record in D, $40-byte stride",
+      "offset": "+$18",
+      "size": 1,
+      "meaning": "Copied from parent to generator and cleared on child construction. The secondary helper copies it from the departing projectile.",
+      "refs": [
+        "04E184",
+        "3FF0DB",
+        "02D9DF"
+      ]
+    },
+    {
+      "base": "Projectile record in D, $40-byte stride",
+      "offset": "+$1A",
+      "size": 2,
+      "meaning": "Child X velocity zero. The position integrator adds the signed word before handling high-byte carry.",
+      "refs": [
+        "3FF007",
+        "02D793"
+      ]
+    },
+    {
+      "base": "Projectile record in D, $40-byte stride",
+      "offset": "+$1C",
+      "size": 2,
+      "meaning": "Y speed with eight fractional bits. $FC00 represents -4. The integrator subtracts it so the child falls four pixels per motion visit.",
+      "refs": [
+        "3FF005",
+        "02D7A9",
+        "02D7B2"
+      ]
+    },
+    {
+      "base": "Projectile record in D, $40-byte stride",
+      "offset": "+$1E",
+      "size": 2,
+      "meaning": "Acceleration pair cleared on moving initialization. The normal motion path calls the position-only integrator.",
+      "refs": [
+        "3FF010",
+        "3FF012",
+        "3FF096"
+      ]
+    },
+    {
+      "base": "Projectile record in D, $40-byte stride",
+      "offset": "+$20",
+      "size": 2,
+      "meaning": "Moving overlap and terrain descriptor offset $D3BB. Absolute indexed readers use DBR $06.",
+      "refs": [
+        "3FF00C",
+        "3FF0AB"
+      ]
+    },
+    {
+      "base": "Projectile record in D, $40-byte stride",
+      "offset": "+$22",
+      "size": 4,
+      "meaning": "Backups of integer X and Y taken only by the ordinary walk. The alternate negative route enters below these stores.",
+      "refs": [
+        "80DCAD",
+        "80DCB1",
+        "80DC89"
+      ]
+    },
+    {
+      "base": "Projectile record in D, $40-byte stride",
+      "offset": "+$26",
+      "size": 1,
+      "meaning": "Child interaction parameter set to one.",
+      "refs": [
+        "3FEFF8"
+      ]
+    },
+    {
+      "base": "Projectile record in D, $40-byte stride",
+      "offset": "+$27",
+      "size": 1,
+      "meaning": "Child interaction byte starts at three. Player check requires nonzero. Weapon scan masks bit 7 and rejects zero.",
+      "refs": [
+        "3FEFF4",
+        "04CB33",
+        "04CB76",
+        "04CB7A"
+      ]
+    },
+    {
+      "base": "Projectile record in D, $40-byte stride",
+      "offset": "+$28",
+      "size": 1,
+      "meaning": "Shared allocator starts +28 at three. Generator overrides to one. Child selects three.",
+      "refs": [
+        "02D8FC",
+        "3FEFE9",
+        "3FEFFE"
+      ]
+    },
+    {
+      "base": "Projectile record in D, $40-byte stride",
+      "offset": "+$30",
+      "size": 1,
+      "meaning": "Child response timer starts at zero. Nonzero suppresses the weapon scan. Outer mode six decrements before testing when +33 is nonnegative.",
+      "refs": [
+        "3FEFFA",
+        "04CB7E",
+        "3FF024"
+      ]
+    },
+    {
+      "base": "Projectile record in D, $40-byte stride",
+      "offset": "+$33",
+      "size": 1,
+      "meaning": "Outer mode six tests the sign to bypass the decrement and request shared processing.",
+      "refs": [
+        "3FF020",
+        "3FF022"
+      ]
+    },
+    {
+      "base": "Projectile record in D, $40-byte stride",
+      "offset": "+$34",
+      "size": 1,
+      "meaning": "Generator delay. Starts at one and decrements before the eligibility test. Rejection restores one. Every eligible attempt replaces it with a positive table value, including allocation failure.",
+      "refs": [
+        "3FEFE1",
+        "3FF07B",
+        "3FF08B",
+        "3FF119"
+      ]
+    },
+    {
+      "base": "Projectile record in D, $40-byte stride",
+      "offset": "+$3E",
+      "size": 2,
+      "meaning": "Original lift address in low WRAM. The generator passes this address to each child. Position comparison reads live lift coordinates without validating ID or activity.",
+      "refs": [
+        "04E1A1",
+        "3FF104",
+        "3FF106",
+        "3FF16C"
+      ]
+    },
+    {
+      "base": "Vile lift at D or linked through projectile +3E",
+      "offset": "+$01",
+      "size": 1,
+      "meaning": "Lift mode. Its active mode two is independent of the projectile states.",
+      "refs": [
+        "04E054",
+        "04E070"
+      ]
+    },
+    {
+      "base": "Vile lift at D or linked through projectile +3E",
+      "offset": "+$02",
+      "size": 1,
+      "meaning": "Even lift phase. Zero waits for boarding, two runs the hold timer, four rises, six handles a stationary or stopped deck.",
+      "refs": [
+        "04E072",
+        "04E0A6",
+        "04E0C5",
+        "04E0F0",
+        "04E12B",
+        "04E15C"
+      ]
+    },
+    {
+      "base": "Vile lift at D or linked through projectile +3E",
+      "offset": "+$05",
+      "size": 2,
+      "meaning": "Lift X integer. Replaced by shaft X before generating the projectile. The child later compares against this value with strict magnitude below 48.",
+      "refs": [
+        "04E07D",
+        "04E196",
+        "3FF16E",
+        "3FF17A"
+      ]
+    },
+    {
+      "base": "Vile lift at D or linked through projectile +3E",
+      "offset": "+$08",
+      "size": 2,
+      "meaning": "Live lift Y. Child compares its new Y to lift Y minus 48 with magnitude below three, before the scheduled parent update.",
+      "refs": [
+        "04E088",
+        "04E19B",
+        "3FF17F",
+        "3FF183",
+        "3FF18F"
+      ]
+    },
+    {
+      "base": "Vile lift at D or linked through projectile +3E",
+      "offset": "+$0B",
+      "size": 1,
+      "meaning": "Placement parameter zero or one. Selects a shaft position. This parameter is discarded when the generator subtype is written.",
+      "refs": [
+        "04E074",
+        "04E077",
+        "04E191"
+      ]
+    },
+    {
+      "base": "Vile lift at D or linked through projectile +3E",
+      "offset": "+$1C",
+      "size": 2,
+      "meaning": "Lift Y velocity, initially zero then $0180 for 1.5 pixels upward per integration.",
+      "refs": [
+        "04E07F",
+        "04E125",
+        "04E14F"
+      ]
+    },
+    {
+      "base": "Vile lift at D or linked through projectile +3E",
+      "offset": "+$20",
+      "size": 2,
+      "meaning": "Selected lift support descriptor at $06C51E or $06C528. The second probe switches it following a first miss.",
+      "refs": [
+        "04E086",
+        "04E1B5"
+      ]
+    },
+    {
+      "base": "Vile lift at D or linked through projectile +3E",
+      "offset": "+$22",
+      "size": 4,
+      "meaning": "Backups of lift X and Y. The transport helper adds current minus backed-up coordinates to the player.",
+      "refs": [
+        "80DD14",
+        "80DD18",
+        "04C085",
+        "04C091"
+      ]
+    },
+    {
+      "base": "Vile lift at D or linked through projectile +3E",
+      "offset": "+$2C",
+      "size": 1,
+      "meaning": "Support probe flags. Each try resets to $80 then checks bit zero. A first miss toggles the descriptor in the dual probe.",
+      "refs": [
+        "04E1C2",
+        "04E1C8",
+        "04E1D4",
+        "04E1DA"
+      ]
+    },
+    {
+      "base": "Vile lift at D or linked through projectile +3E",
+      "offset": "+$34",
+      "size": 1,
+      "meaning": "Boarding timer starts at $60. A miss before expiry resets the phase. The 96th countdown visit enters the motion setup before the ordinary cancellation test.",
+      "refs": [
+        "04E0FA",
+        "04E101",
+        "04E103",
+        "04E117"
+      ]
+    },
+    {
+      "base": "Vile lift at D or linked through projectile +3E",
+      "offset": "+$35",
+      "size": 2,
+      "meaning": "Stored lift home Y. Once integer displacement reaches at least $033A, phase six replaces phase four before the support outcome can select one additional movement step.",
+      "refs": [
+        "04E08A",
+        "04E139",
+        "04E13F",
+        "04E15C",
+        "04E161"
+      ]
+    },
+    {
+      "base": "Vile lift at D or linked through projectile +3E",
+      "offset": "+$37",
+      "size": 1,
+      "meaning": "Alternate support descriptor selector. Zero selects the other descriptor on the first toggle.",
+      "refs": [
+        "04E092",
+        "04E1A7",
+        "04E1BD"
+      ]
+    },
+    {
+      "base": "Low WRAM mirror",
+      "offset": "$09D6",
+      "size": 2,
+      "meaning": "Shared random state. Column uses returned low byte. Generator delay and child sequence use the upper byte after distinct updates.",
+      "refs": [
+        "3FF10C",
+        "3FF110",
+        "3FF11C",
+        "3FF120",
+        "3FF154",
+        "3FF158"
+      ]
+    },
+    {
+      "base": "Low WRAM mirror",
+      "offset": "$09DD",
+      "size": 2,
+      "meaning": "Player X integer. The biased unsigned radius test includes exactly 80 pixels left and excludes exactly 80 right of the generator.",
+      "refs": [
+        "02DAA7",
+        "02DAAB",
+        "02DAB1",
+        "04C08B"
+      ]
+    },
+    {
+      "base": "Low WRAM mirror",
+      "offset": "$09E0",
+      "size": 2,
+      "meaning": "Player Y integer. Gate uses generator Y minus player Y. Child starts at player Y minus 128.",
+      "refs": [
+        "3FF0FA",
+        "3FF0FE",
+        "3FF13B",
+        "04C097"
+      ]
+    },
+    {
+      "base": "Low WRAM mirror",
+      "offset": "$1E5D",
+      "size": 2,
+      "meaning": "Camera X. Moving column is one of eight offsets from this coordinate at generation time.",
+      "refs": [
+        "3FF162",
+        "3FF166",
+        "02D63B"
+      ]
+    },
+    {
+      "base": "Low WRAM mirror",
+      "offset": "$1E60",
+      "size": 2,
+      "meaning": "Camera Y for the pre-motion visibility test.",
+      "refs": [
+        "02D64A"
+      ]
+    },
+    {
+      "base": "Low WRAM mirror",
+      "offset": "$1F26",
+      "size": 1,
+      "meaning": "Live projectile scan mode. Zero walks all active slots, nonzero advances only negative ones. Rechecked at each stride.",
+      "refs": [
+        "80D9B1",
+        "80DC68",
+        "80DC96"
+      ]
+    },
+    {
+      "base": "Low WRAM mirror",
+      "offset": "$1F27",
+      "size": 1,
+      "meaning": "Later type-three scan mode. The parent can move after the child has already read its linked position.",
+      "refs": [
+        "80D9CB",
+        "80DCCF",
+        "80DCFD"
+      ]
+    },
+    {
+      "base": "Low WRAM mirror",
+      "offset": "$1FC0",
+      "size": 1,
+      "meaning": "Bit 6 controls the powered lift path after the generator attempt. The constructor never tests the bit before allocation.",
+      "refs": [
+        "04E094",
+        "04E097",
+        "04E09A"
+      ]
+    },
+    {
+      "base": "Low WRAM mirror",
+      "offset": "$00EB",
+      "size": 1,
+      "meaning": "Count of queued pointers for offset four. A value of 32 bypasses insertion.",
+      "refs": [
+        "02D6B9",
+        "02D6BE",
+        "02D6CA"
+      ]
+    },
+    {
+      "base": "Low WRAM mirror",
+      "offset": "$07C0",
+      "size": 64,
+      "meaning": "Word pointer queue for selector four. Takes the direct page of the child, not a copy of its current position.",
+      "refs": [
+        "02D6C4",
+        "02D6C5"
+      ]
+    },
+    {
+      "base": "Low WRAM mirror",
+      "offset": "$0000",
+      "size": 4,
+      "meaning": "Removal scratch. $0000 is two and $0001 is $2D. The small-effect helper sets $0003 to $2B and uses only high bits from $0001, so $2D is not the assigned ID.",
+      "refs": [
+        "3FF04E",
+        "3FF053",
+        "02D9CA",
+        "02D9EB",
+        "02D9F7"
+      ]
+    },
+    {
+      "base": "ROM under DBR $06",
+      "offset": "$C51E",
+      "size": 20,
+      "meaning": "Two parent descriptors with ten-byte stride. Deck offsets are +28 and -30 with radii 32 and six.",
+      "refs": [
+        "04E083",
+        "04E1AD",
+        "04E1B2"
+      ]
+    },
+    {
+      "base": "ROM under DBR $06",
+      "offset": "$C532",
+      "size": 4,
+      "meaning": "Shaft centers 1152 and 3712. Each lies 48 pixels right of its event X.",
+      "refs": [
+        "04E074",
+        "04E07A",
+        "04E07D"
+      ]
+    },
+    {
+      "base": "ROM under DBR $06",
+      "offset": "$D3BB",
+      "size": 10,
+      "meaning": "Moving child descriptor with zero center and horizontal and vertical half-extents eight. Followed immediately by the independent delay table.",
+      "refs": [
+        "3FF009",
+        "3FF00C"
+      ]
+    },
+    {
+      "base": "ROM under DBR $06",
+      "offset": "$D3C5",
+      "size": 4,
+      "meaning": "Positive byte delays 30, 45, 60 and 90. A new delay follows every eligible attempt.",
+      "refs": [
+        "3FF113",
+        "3FF116"
+      ]
+    },
+    {
+      "base": "ROM under DBR $06",
+      "offset": "$D3C9",
+      "size": 8,
+      "meaning": "Eight control selectors ordered 4, 5, 7, 5, 4, 6, 4, 5. The repeated entries preclude assuming equal selector frequencies even for uniform indices.",
+      "refs": [
+        "3FF123",
+        "3FF126"
+      ]
+    },
+    {
+      "base": "ROM under DBR $06",
+      "offset": "$D3D1",
+      "size": 16,
+      "meaning": "Eight positive word offsets equal to 80 plus 13 times the low three random bits. Last offset 171.",
+      "refs": [
+        "3FF158",
+        "3FF15A",
+        "3FF166"
+      ]
+    }
+  ],
+  "pointers": [
+    {
+      "at": "80D9B7",
+      "width": 2,
+      "bank": "80",
+      "target": "80DC7B",
+      "use": "80D9B6",
+      "meaning": "Enter alternate scan."
+    },
+    {
+      "at": "80D9BC",
+      "width": 2,
+      "bank": "80",
+      "target": "80DC59",
+      "use": "80D9BB",
+      "meaning": "Ordinary scan starts at the same pool base."
+    },
+    {
+      "at": "80DC66",
+      "width": 2,
+      "bank": "80",
+      "target": "80DCA9",
+      "use": "80DC65",
+      "meaning": "Active slots also save their coordinates."
+    },
+    {
+      "at": "80DC8A",
+      "width": 2,
+      "bank": "80",
+      "target": "80DCB3",
+      "use": "80DC89",
+      "meaning": "Negative headers dispatch without saving the pre-update coordinates."
+    },
+    {
+      "at": "80DC93",
+      "width": 3,
+      "bank": "02",
+      "target": "02D636",
+      "use": "80DC92",
+      "meaning": "Resubmit a positive record without advancing the controller."
+    },
+    {
+      "at": "80F904",
+      "width": 2,
+      "bank": "80",
+      "target": "80F9A7",
+      "use": "80DCBD",
+      "meaning": "Projectile ID $16 selects byte offset $2C. The shared directory resides in the bank $80 mirror."
+    },
+    {
+      "at": "80F9A8",
+      "width": 3,
+      "bank": "3F",
+      "target": "3FEFBB",
+      "use": "80F9A7",
+      "meaning": "Long call to $3FEFBB with byte A and X."
+    },
+    {
+      "at": "3FEFDB",
+      "width": 2,
+      "bank": "3F",
+      "target": "3FEFDF",
+      "use": "3FEFD7",
+      "meaning": "Byte offset $00, subtype zero."
+    },
+    {
+      "at": "3FEFDD",
+      "width": 2,
+      "bank": "3F",
+      "target": "3FEFEE",
+      "use": "3FEFD7",
+      "meaning": "Byte offset $02, subtype one."
+    },
+    {
+      "at": "3FEFC1",
+      "width": 2,
+      "bank": "3F",
+      "target": "3FEFCD",
+      "use": "3FEFBD",
+      "meaning": "Byte offset $00, initialize."
+    },
+    {
+      "at": "3FEFC3",
+      "width": 2,
+      "bank": "3F",
+      "target": "3FF03E",
+      "use": "3FEFBD",
+      "meaning": "Byte offset $02, advance generator or child."
+    },
+    {
+      "at": "3FEFC5",
+      "width": 2,
+      "bank": "3F",
+      "target": "3FF048",
+      "use": "3FEFBD",
+      "meaning": "Byte offset $04, remove, optionally emit effects."
+    },
+    {
+      "at": "3FEFC7",
+      "width": 2,
+      "bank": "3F",
+      "target": "3FF01C",
+      "use": "3FEFBD",
+      "meaning": "Byte offset $06, special branch via +33 and +30."
+    },
+    {
+      "at": "3FEFC9",
+      "width": 2,
+      "bank": "3F",
+      "target": "3FF033",
+      "use": "3FEFBD",
+      "meaning": "Byte offset $08, arm removal while still dispatching current inner phase."
+    },
+    {
+      "at": "3FEFCB",
+      "width": 2,
+      "bank": "3F",
+      "target": "3FF039",
+      "use": "3FEFBD",
+      "meaning": "Byte offset $0A, external helper $02DDF6."
+    },
+    {
+      "at": "3FF044",
+      "width": 2,
+      "bank": "3F",
+      "target": "3FF07B",
+      "use": "3FF040",
+      "meaning": "Byte offset $00, generator countdown."
+    },
+    {
+      "at": "3FF046",
+      "width": 2,
+      "bank": "3F",
+      "target": "3FF08E",
+      "use": "3FF040",
+      "meaning": "Byte offset $02, moving child."
+    },
+    {
+      "at": "3FF019",
+      "width": 2,
+      "bank": "3F",
+      "target": "3FF11C",
+      "use": "3FF018",
+      "meaning": "Initialize the secondary selector."
+    },
+    {
+      "at": "3FF00A",
+      "width": 2,
+      "bank": "06",
+      "target": "06D3BB",
+      "use": "3FF009",
+      "meaning": "Immediate offset copied to +20 in the moving initializer. Gameplay DBR $06 supplies the bank."
+    },
+    {
+      "at": "3FF029",
+      "width": 3,
+      "bank": "02",
+      "target": "02DB3F",
+      "use": "3FF028",
+      "meaning": "Call shared helper on a negative sign or expiry."
+    },
+    {
+      "at": "3FF03A",
+      "width": 3,
+      "bank": "02",
+      "target": "02DDF6",
+      "use": "3FF039",
+      "meaning": "Outer mode ten invokes $02DDF6."
+    },
+    {
+      "at": "3FF059",
+      "width": 3,
+      "bank": "02",
+      "target": "02D9C0",
+      "use": "3FF058",
+      "meaning": "First request."
+    },
+    {
+      "at": "3FF05F",
+      "width": 3,
+      "bank": "02",
+      "target": "02D9C0",
+      "use": "3FF05E",
+      "meaning": "Second request."
+    },
+    {
+      "at": "3FF065",
+      "width": 3,
+      "bank": "02",
+      "target": "02D9C0",
+      "use": "3FF064",
+      "meaning": "Third request."
+    },
+    {
+      "at": "3FF06B",
+      "width": 3,
+      "bank": "02",
+      "target": "02D9C0",
+      "use": "3FF06A",
+      "meaning": "Fourth request."
+    },
+    {
+      "at": "3FF073",
+      "width": 3,
+      "bank": "04",
+      "target": "04D6E0",
+      "use": "3FF072",
+      "meaning": "Extra action only on a marked exit."
+    },
+    {
+      "at": "3FF077",
+      "width": 3,
+      "bank": "02",
+      "target": "02D933",
+      "use": "3FF076",
+      "meaning": "Release this slot whether requests succeed or fail."
+    },
+    {
+      "at": "3FF080",
+      "width": 2,
+      "bank": "3F",
+      "target": "3FF12E",
+      "use": "3FF07F",
+      "meaning": "On expiry, test the player-relative window."
+    },
+    {
+      "at": "3FF085",
+      "width": 2,
+      "bank": "3F",
+      "target": "3FF0C9",
+      "use": "3FF084",
+      "meaning": "Eligible. Try allocating one child."
+    },
+    {
+      "at": "3FF088",
+      "width": 2,
+      "bank": "3F",
+      "target": "3FF10C",
+      "use": "3FF087",
+      "meaning": "Reroll the delay even on pool exhaustion."
+    },
+    {
+      "at": "3FF08F",
+      "width": 3,
+      "bank": "02",
+      "target": "02D636",
+      "use": "3FF08E",
+      "meaning": "Test and submit the pre-move position."
+    },
+    {
+      "at": "3FF097",
+      "width": 3,
+      "bank": "02",
+      "target": "02D78E",
+      "use": "3FF096",
+      "meaning": "Integrate stored signed velocities once."
+    },
+    {
+      "at": "3FF09B",
+      "width": 3,
+      "bank": "04",
+      "target": "04CB31",
+      "use": "3FF09A",
+      "meaning": "Player-contact service."
+    },
+    {
+      "at": "3FF0A1",
+      "width": 3,
+      "bank": "04",
+      "target": "04CB74",
+      "use": "3FF0A0",
+      "meaning": "Scan player weapon slots."
+    },
+    {
+      "at": "3FF0A7",
+      "width": 2,
+      "bank": "3F",
+      "target": "3FF16A",
+      "use": "3FF0A6",
+      "meaning": "Compare child to the original linked record."
+    },
+    {
+      "at": "3FF0AC",
+      "width": 3,
+      "bank": "04",
+      "target": "04C0F7",
+      "use": "3FF0AB",
+      "meaning": "Resolve terrain only after the prior three tests miss."
+    },
+    {
+      "at": "3FF0CC",
+      "width": 3,
+      "bank": "02",
+      "target": "02D8DE",
+      "use": "3FF0CB",
+      "meaning": "Request a free projectile from the same pool."
+    },
+    {
+      "at": "3FF0F4",
+      "width": 2,
+      "bank": "3F",
+      "target": "3FF152",
+      "use": "3FF0F3",
+      "meaning": "Returns word X coordinate in A."
+    },
+    {
+      "at": "3FF10D",
+      "width": 3,
+      "bank": "04",
+      "target": "04BE35",
+      "use": "3FF10C",
+      "meaning": "Advance shared random state."
+    },
+    {
+      "at": "3FF11D",
+      "width": 3,
+      "bank": "04",
+      "target": "04BE35",
+      "use": "3FF11C",
+      "meaning": "Child initialization makes its own draw."
+    },
+    {
+      "at": "3FF12A",
+      "width": 3,
+      "bank": "04",
+      "target": "04B967",
+      "use": "3FF129",
+      "meaning": "Initialize the chosen sequence once."
+    },
+    {
+      "at": "3FF131",
+      "width": 3,
+      "bank": "02",
+      "target": "02DA99",
+      "use": "3FF130",
+      "meaning": "Check horizontal separation."
+    },
+    {
+      "at": "3FF155",
+      "width": 3,
+      "bank": "04",
+      "target": "04BE35",
+      "use": "3FF154",
+      "meaning": "Advance random state."
+    },
+    {
+      "at": "04E175",
+      "width": 3,
+      "bank": "02",
+      "target": "02D8DE",
+      "use": "04E174",
+      "meaning": "Request a $40-byte projectile slot."
+    },
+    {
+      "at": "02D9CE",
+      "width": 3,
+      "bank": "02",
+      "target": "02D859",
+      "use": "02D9CD",
+      "meaning": "Request a $20-byte record."
+    },
+    {
+      "at": "80FBFD",
+      "width": 3,
+      "bank": "04",
+      "target": "04E054",
+      "use": "80FBFC",
+      "meaning": "Long call into bank 04."
+    },
+    {
+      "at": "04E05A",
+      "width": 2,
+      "bank": "04",
+      "target": "04E066",
+      "use": "04E056",
+      "meaning": "Byte offset $00, parent initialization."
+    },
+    {
+      "at": "04E05C",
+      "width": 2,
+      "bank": "04",
+      "target": "04E0C1",
+      "use": "04E056",
+      "meaning": "Byte offset $02, active parent."
+    },
+    {
+      "at": "04E05E",
+      "width": 2,
+      "bank": "04",
+      "target": "04E0DE",
+      "use": "04E056",
+      "meaning": "Byte offset $04, clear parent."
+    },
+    {
+      "at": "04E060",
+      "width": 2,
+      "bank": "04",
+      "target": "04E0B0",
+      "use": "04E056",
+      "meaning": "Byte offset $06, restore active."
+    },
+    {
+      "at": "04E062",
+      "width": 2,
+      "bank": "04",
+      "target": "04E0B6",
+      "use": "04E056",
+      "meaning": "Byte offset $08, restore active."
+    },
+    {
+      "at": "04E064",
+      "width": 2,
+      "bank": "04",
+      "target": "04E0BC",
+      "use": "04E056",
+      "meaning": "Byte offset $0A, external response."
+    },
+    {
+      "at": "04E067",
+      "width": 3,
+      "bank": "02",
+      "target": "02E15C",
+      "use": "04E066",
+      "meaning": "Run common setup."
+    },
+    {
+      "at": "04E095",
+      "width": 2,
+      "bank": "04",
+      "target": "04E172",
+      "use": "04E094",
+      "meaning": "Only generator request in the reviewed initialization."
+    },
+    {
+      "at": "04E0A1",
+      "width": 3,
+      "bank": "04",
+      "target": "04B967",
+      "use": "04E0A0",
+      "meaning": "Initialize parent script."
+    },
+    {
+      "at": "04E0AC",
+      "width": 3,
+      "bank": "04",
+      "target": "04B967",
+      "use": "04E0AB",
+      "meaning": "Initialize while leaving phase zero."
+    },
+    {
+      "at": "04E07B",
+      "width": 2,
+      "bank": "06",
+      "target": "06C532",
+      "use": "04E07A",
+      "meaning": "Placement subtype indexes two-byte parent X coordinates in DBR $06."
+    },
+    {
+      "at": "04E084",
+      "width": 2,
+      "bank": "06",
+      "target": "06C51E",
+      "use": "04E083",
+      "meaning": "Parent descriptor offset installed at +20. Bank inferred from gameplay DBR $06."
+    },
+    {
+      "at": "04E0BD",
+      "width": 3,
+      "bank": "02",
+      "target": "02DDF6",
+      "use": "04E0BC",
+      "meaning": "Invoke common response service."
+    },
+    {
+      "at": "04E0C2",
+      "width": 3,
+      "bank": "02",
+      "target": "02D636",
+      "use": "04E0C1",
+      "meaning": "Update parent visibility and queue."
+    },
+    {
+      "at": "04E0CB",
+      "width": 3,
+      "bank": "04",
+      "target": "04B94A",
+      "use": "04E0CA",
+      "meaning": "Step parent sequence after the phase handler."
+    },
+    {
+      "at": "04E0D6",
+      "width": 2,
+      "bank": "04",
+      "target": "04E0E9",
+      "use": "04E0C7",
+      "meaning": "Byte offset $00, check for trigger."
+    },
+    {
+      "at": "04E0D8",
+      "width": 2,
+      "bank": "04",
+      "target": "04E101",
+      "use": "04E0C7",
+      "meaning": "Byte offset $02, hold countdown."
+    },
+    {
+      "at": "04E0DA",
+      "width": 2,
+      "bank": "04",
+      "target": "04E137",
+      "use": "04E0C7",
+      "meaning": "Byte offset $04, rise."
+    },
+    {
+      "at": "04E0DC",
+      "width": 2,
+      "bank": "04",
+      "target": "04E168",
+      "use": "04E0C7",
+      "meaning": "Byte offset $06, final support check."
+    },
+    {
+      "at": "04E0E5",
+      "width": 3,
+      "bank": "02",
+      "target": "02D917",
+      "use": "04E0E4",
+      "meaning": "Release the parent and optionally clear its own +0C link."
+    },
+    {
+      "at": "04E0EA",
+      "width": 2,
+      "bank": "04",
+      "target": "04E1C0",
+      "use": "04E0E9",
+      "meaning": "Test first and alternate support descriptors."
+    },
+    {
+      "at": "04E0F5",
+      "width": 3,
+      "bank": "04",
+      "target": "04B967",
+      "use": "04E0F4",
+      "meaning": "Initialize sequence."
+    },
+    {
+      "at": "04E0FD",
+      "width": 3,
+      "bank": "04",
+      "target": "04C07F",
+      "use": "04E0FC",
+      "meaning": "Apply common support service."
+    },
+    {
+      "at": "04E106",
+      "width": 3,
+      "bank": "04",
+      "target": "04C07F",
+      "use": "04E105",
+      "meaning": "Common support service."
+    },
+    {
+      "at": "04E10E",
+      "width": 3,
+      "bank": "04",
+      "target": "04BFAE",
+      "use": "04E10D",
+      "meaning": "Run contact test."
+    },
+    {
+      "at": "04E11C",
+      "width": 3,
+      "bank": "04",
+      "target": "04B967",
+      "use": "04E11B",
+      "meaning": "Restart script after cancellation."
+    },
+    {
+      "at": "04E12E",
+      "width": 2,
+      "bank": "04",
+      "target": "04E1C0",
+      "use": "04E12D",
+      "meaning": "Test support."
+    },
+    {
+      "at": "04E133",
+      "width": 3,
+      "bank": "04",
+      "target": "04C07F",
+      "use": "04E132",
+      "meaning": "Apply support service."
+    },
+    {
+      "at": "04E147",
+      "width": 2,
+      "bank": "04",
+      "target": "04E1C0",
+      "use": "04E146",
+      "meaning": "Check support."
+    },
+    {
+      "at": "04E14C",
+      "width": 3,
+      "bank": "04",
+      "target": "04C07F",
+      "use": "04E14B",
+      "meaning": "Apply support service."
+    },
+    {
+      "at": "04E150",
+      "width": 3,
+      "bank": "02",
+      "target": "02D78E",
+      "use": "04E14F",
+      "meaning": "Integrate one movement step."
+    },
+    {
+      "at": "04E157",
+      "width": 3,
+      "bank": "04",
+      "target": "04B967",
+      "use": "04E156",
+      "meaning": "Initialize new sequence."
+    },
+    {
+      "at": "04E15F",
+      "width": 2,
+      "bank": "04",
+      "target": "04E1C0",
+      "use": "04E15E",
+      "meaning": "Check support."
+    },
+    {
+      "at": "04E164",
+      "width": 3,
+      "bank": "04",
+      "target": "04C07F",
+      "use": "04E163",
+      "meaning": "Apply support service."
+    },
+    {
+      "at": "04E169",
+      "width": 2,
+      "bank": "04",
+      "target": "04E1C0",
+      "use": "04E168",
+      "meaning": "Final support check."
+    },
+    {
+      "at": "04E16E",
+      "width": 3,
+      "bank": "04",
+      "target": "04C07F",
+      "use": "04E16D",
+      "meaning": "Apply support service."
+    },
+    {
+      "at": "04E1C5",
+      "width": 3,
+      "bank": "04",
+      "target": "04BFAE",
+      "use": "04E1C4",
+      "meaning": "Test selected descriptor."
+    },
+    {
+      "at": "04E1D0",
+      "width": 2,
+      "bank": "04",
+      "target": "04E1A7",
+      "use": "04E1CF",
+      "meaning": "Toggle descriptor."
+    },
+    {
+      "at": "04E1D7",
+      "width": 3,
+      "bank": "04",
+      "target": "04BFAE",
+      "use": "04E1D6",
+      "meaning": "Test again."
+    },
+    {
+      "at": "80D9C4",
+      "width": 2,
+      "bank": "80",
+      "target": "80DAC2",
+      "use": "80D9C3",
+      "meaning": "Alternate intervening pass."
+    },
+    {
+      "at": "80D9C9",
+      "width": 2,
+      "bank": "80",
+      "target": "80DAA0",
+      "use": "80D9C8",
+      "meaning": "Ordinary intervening pass."
+    },
+    {
+      "at": "80D9D1",
+      "width": 2,
+      "bank": "80",
+      "target": "80DCE2",
+      "use": "80D9D0",
+      "meaning": "Alternate parent walk."
+    },
+    {
+      "at": "80D9D6",
+      "width": 2,
+      "bank": "80",
+      "target": "80DCC0",
+      "use": "80D9D5",
+      "meaning": "Ordinary parent walk."
+    },
+    {
+      "at": "80DCCD",
+      "width": 2,
+      "bank": "80",
+      "target": "80DD10",
+      "use": "80DCCC",
+      "meaning": "Call via coordinate backup."
+    },
+    {
+      "at": "80DCF1",
+      "width": 2,
+      "bank": "80",
+      "target": "80DD1A",
+      "use": "80DCF0",
+      "meaning": "Active negative goes directly to dispatch."
+    },
+    {
+      "at": "80DCFA",
+      "width": 3,
+      "bank": "02",
+      "target": "02D611",
+      "use": "80DCF9",
+      "meaning": "Submit with the wider gate."
+    },
+    {
+      "at": "80FA91",
+      "width": 2,
+      "bank": "80",
+      "target": "80FBFC",
+      "use": "80DD24",
+      "meaning": "Parent ID $31 uses the type-three table $FA2F at byte displacement $62."
+    },
+    {
+      "at": "04E1AE",
+      "width": 2,
+      "bank": "06",
+      "target": "06C51E",
+      "use": "04E1AD",
+      "meaning": "Restore original parent descriptor under DBR $06."
+    },
+    {
+      "at": "04E1B3",
+      "width": 2,
+      "bank": "06",
+      "target": "06C528",
+      "use": "04E1B2",
+      "meaning": "Install second parent descriptor ten bytes later."
+    },
+    {
+      "at": "02D670",
+      "width": 2,
+      "bank": "02",
+      "target": "02D6B9",
+      "use": "02D669",
+      "meaning": "Queue offset four is a byte displacement into the word table at $D66C."
+    },
+    {
+      "at": "04CB38",
+      "width": 2,
+      "bank": "04",
+      "target": "04CBBF",
+      "use": "04CB37",
+      "meaning": "Zero shares the common no-contact return."
+    },
+    {
+      "at": "04CB51",
+      "width": 3,
+      "bank": "04",
+      "target": "04CC5C",
+      "use": "04CB50",
+      "meaning": "Overlap test."
+    },
+    {
+      "at": "04CB57",
+      "width": 2,
+      "bank": "04",
+      "target": "04CD6A",
+      "use": "04CB56",
+      "meaning": "Tail to player resolution."
+    },
+    {
+      "at": "04CB67",
+      "width": 3,
+      "bank": "04",
+      "target": "04CC5C",
+      "use": "04CB66",
+      "meaning": "Test overlap."
+    },
+    {
+      "at": "04CB6D",
+      "width": 2,
+      "bank": "04",
+      "target": "04CE8F",
+      "use": "04CB6C",
+      "meaning": "Tail to alternate resolution."
+    },
+    {
+      "at": "04CBAB",
+      "width": 3,
+      "bank": "04",
+      "target": "04CC5C",
+      "use": "04CBAA",
+      "meaning": "Overlap test."
+    },
+    {
+      "at": "04CBB1",
+      "width": 2,
+      "bank": "04",
+      "target": "04CEDC",
+      "use": "04CBB0",
+      "meaning": "Hit enters weapon response logic. Caller tests its return, so a geometric hit alone cannot establish removal."
+    },
+    {
+      "at": "04D6E4",
+      "width": 3,
+      "bank": "01",
+      "target": "018000",
+      "use": "04D6E3",
+      "meaning": "Submit a driver request only."
+    },
+    {
+      "at": "04D6B4",
+      "width": 3,
+      "bank": "02",
+      "target": "02D859",
+      "use": "04D6B3",
+      "meaning": "Try a small-effect slot."
+    },
+    {
+      "at": "80D9E3",
+      "width": 2,
+      "bank": "80",
+      "target": "80DBC1",
+      "use": "80D9E2",
+      "meaning": "Alternate walk."
+    },
+    {
+      "at": "80D9E8",
+      "width": 2,
+      "bank": "80",
+      "target": "80DB9F",
+      "use": "80D9E7",
+      "meaning": "Ordinary walk."
+    },
+    {
+      "at": "80D9F0",
+      "width": 2,
+      "bank": "80",
+      "target": "80DC23",
+      "use": "80D9EF",
+      "meaning": "Alternate auxiliary walk."
+    },
+    {
+      "at": "80D9F5",
+      "width": 2,
+      "bank": "80",
+      "target": "80DC06",
+      "use": "80D9F4",
+      "meaning": "Ordinary auxiliary walk."
+    },
+    {
+      "at": "04BFC8",
+      "width": 3,
+      "bank": "04",
+      "target": "04CC5C",
+      "use": "04BFC7",
+      "meaning": "Test overlap."
+    },
+    {
+      "at": "04C05C",
+      "width": 3,
+      "bank": "04",
+      "target": "04D06F",
+      "use": "04C05B",
+      "meaning": "Invoke secondary response."
+    },
+    {
+      "at": "04C10F",
+      "width": 2,
+      "bank": "04",
+      "target": "04C1E5",
+      "use": "04C10E",
+      "meaning": "Horizontal resolver."
+    },
+    {
+      "at": "04C112",
+      "width": 2,
+      "bank": "04",
+      "target": "04C126",
+      "use": "04C111",
+      "meaning": "Vertical resolver."
+    },
+    {
+      "at": "3FF117",
+      "width": 2,
+      "bank": "06",
+      "target": "06D3C5",
+      "use": "3FF116",
+      "meaning": "Four generator delays indexed under DBR $06."
+    },
+    {
+      "at": "3FF127",
+      "width": 2,
+      "bank": "06",
+      "target": "06D3C9",
+      "use": "3FF126",
+      "meaning": "Eight initialization choices indexed under DBR $06."
+    },
+    {
+      "at": "3FF167",
+      "width": 2,
+      "bank": "06",
+      "target": "06D3D1",
+      "use": "3FF166",
+      "meaning": "Eight horizontal column offsets indexed under DBR $06."
+    }
+  ],
+  "gaps": [
+    "This is a static review of the normal lift and projectile paths. Slot contention and ordering, power state, camera motion and live controller timing have not been observed. An unpowered lift still requests its generator, but that alone does not prove an encounter under every route.",
+    "No complete lifetime proof is available for the stationary generator. The ordinary controller contains no owner validity check or explicit expiry for it. External cleanup, responses in outer modes 6, 8, 10 and changes to the linked slot require independent tracing.",
+    "Linked contact tests use sign branches on wrapped 16-bit differences. The stated geometric limits describe ordinary stage coordinates. Random choices use a shared evolving state, so table counts do not prove equal probabilities or independence.",
+    "The reviewed C# lift has no local generator request. The managed code may include separate services elsewhere. VileLiftChecksPowerBoardingAndUpperStop covers the parent transition, without proving this projectile path. The extra-step finding is conditional on the native dual support test missing."
+  ]
+}

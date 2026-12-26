@@ -1,0 +1,1329 @@
+{
+  "id": "x3-pool-f527-32",
+  "game": "X3",
+  "title": "Arm orb effect $32 reads shot $1D position history",
+  "summary": "USA X3 SHA-1 B226F7EC59283B05C1E276E2F433893F45027CAC. None of the 194 family 1 placements specifies $32. X3ArmOrbControl identifies the $1D producers as upgraded arm orbiters. Shot $1D subtype zero can allocate three linked $1D shots in order 3, 2, 1. Each producer reserves a history page by subtype ($7F:BA00, $7F:B900, $7F:B800 respectively) and attempts two family $F527 readers, subtype one then zero. Thus one root can generate six $32 records when slots permit. The readers subtract three or two eight-byte records from a wrapping cursor. A $FFFF X sample retires the reader. Startup fills the positions with $7F00 instead. The global bit-6 stop bypasses local count maintenance.",
+  "sources": [
+    "docs/parity/native-code/x3/x3-service-04b497.md",
+    "docs/parity/native-code/x3/x3-actor-mud-pourer.md",
+    "XSharp/Engine/Players/X3BusterTrailControl.cs",
+    "XSharp/Engine/Players/X3ArmOrbControl.cs"
+  ],
+  "gaps": [
+    "X3ArmOrbControl.InitializeOrbiter matches the signed corrections and pattern selection. Its exposed X3ArmOrbState has no history cursor or effect slots. Separate integration of the two delayed readers per orbiter remains unverified.",
+    "The byte count at $0A82 is shared. For example, local effect $0F also increments at $01:8582 and decrements at $01:85E0. Whether other paths compensate after the bit-6 stop requires following the surrounding reset. X3BusterTrailControl explicitly describes the neighboring $34 at $01:87B8. Its motion does not establish parity for $32.",
+    "The cursor offsets describe records, not a guaranteed frame latency. Update order, slot exhaustion and repeated subtype allocation could affect the result. The reader checks neither parent generation nor type. This trace does not establish whether overlapping producers of the same subtype are admitted.",
+    "The root weapon trigger, exact collision responses, external queue handling and visible results remain outside this static controller review."
+  ],
+  "blocks": [
+    {
+      "at": "80DB07",
+      "count": 19,
+      "m": 8,
+      "x": 8,
+      "role": "Ordinary effect pass",
+      "notes": {
+        "80DB09": "Start at $1818.",
+        "80DB11": "Skip only a zero status byte.",
+        "80DB15": "Clear the prior submission bit.",
+        "80DB17": "Read the effect ID.",
+        "80DB1B": "Double ID $32 selects $80:F58B in the bank-zero mirror.",
+        "80DB1E": "REP leaves index width unchanged. The sentinel exit may return X16, with no index use before the next SEP.",
+        "80DB27": "Repeat at $20-byte intervals below $1D18."
+      }
+    },
+    {
+      "at": "80DB2C",
+      "count": 14,
+      "m": 8,
+      "x": 8,
+      "role": "Restricted effect pass",
+      "notes": {
+        "80DB36": "Skip empty records.",
+        "80DB38": "Only a negative status reaches the controller.",
+        "80DB3C": "Clear the prior submission bit.",
+        "80DB42": "Use the same program-bank word. Status $88 is eligible.",
+        "80DB45": "Skip the resubmission fallback."
+      }
+    },
+    {
+      "at": "80DB47",
+      "count": 10,
+      "m": 8,
+      "x": 8,
+      "role": "Fallback and stride",
+      "notes": {
+        "80DB49": "Positive records also require a negative +$0E to resubmit.",
+        "80DB4B": "Submit without invoking the controller.",
+        "80DB4F": "As in the ordinary loop, X16 can reach this common increment. SEP restores X8 before the next dispatch.",
+        "80DB58": "Visit all forty positions."
+      }
+    },
+    {
+      "at": "80F69F",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Effect $32 bridge",
+      "notes": {
+        "80F69F": "Enter the history reader with D still pointing to this record.",
+        "80F6A3": "Return through the short-call table."
+      }
+    },
+    {
+      "at": "018756",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Check the global stop flag first",
+      "notes": {
+        "018756": "BIT copies $1F5F bit 6 to overflow.",
+        "018759": "Continue only with bit 6 clear.",
+        "01875B": "Immediately release the effect. There is no local counter adjustment, even for initialized slots."
+      }
+    },
+    {
+      "at": "01875F",
+      "count": 30,
+      "m": 8,
+      "x": 8,
+      "role": "Initialize and fetch one historical X sample",
+      "notes": {
+        "018761": "Nonzero latch skips setup.",
+        "018765": "Confirm negative status $88.",
+        "018767": "Increment the shared count once.",
+        "01876A": "Set the latch.",
+        "01876E": "Select family $3A.",
+        "018772": "Initialize selector four.",
+        "018778": "Mask subtype to a byte before doubling.",
+        "01877F": "Recover the producing shot address.",
+        "018781": "Read cursor and neighbor together without checking parent identity.",
+        "018785": "Add $06:B7DE,Y. The producer uses $FFF0 for subtype zero and $FFE8 for one.",
+        "018788": "Keep only the low byte of the sum.",
+        "01878C": "Stack $06 for restoration and $7F for the history access.",
+        "018790": "Read X from the shared base plus that byte offset.",
+        "018795": "A non-sentinel X bypasses retirement with both registers still wide.",
+        "018797": "Restore DB to $06.",
+        "01879A": "Decrement only on this retirement route.",
+        "01879D": "Enter the shared reset M8 X16."
+      }
+    },
+    {
+      "at": "0187A1",
+      "count": 13,
+      "m": 16,
+      "x": 16,
+      "role": "Copy an ordinary sample",
+      "notes": {
+        "0187A1": "Store the X word already in A.",
+        "0187A5": "Fetch Y at offset two.",
+        "0187A7": "Copy the integer Y word.",
+        "0187AD": "Fetch queue selector at offset four as a single byte.",
+        "0187B1": "Restore DB to $06.",
+        "0187B2": "Restore X8 before queuing.",
+        "0187B4": "Submit the copied sample directly. There is no local integration or per-visit script advance."
+      }
+    },
+    {
+      "at": "02D928",
+      "count": 6,
+      "m": 8,
+      "x": 16,
+      "role": "Release the effect record",
+      "notes": {
+        "02D928": "The sentinel path enters M8 X16. The global stop path enters M8 X8. This routine only changes M.",
+        "02D92A": "Clear the status and latch together.",
+        "02D92C": "Reset the second state word.",
+        "02D92E": "Clear the visibility and animation pair. Parent and history pointers remain in memory."
+      }
+    },
+    {
+      "at": "02D636",
+      "count": 18,
+      "m": 8,
+      "x": 8,
+      "role": "Check sample visibility",
+      "notes": {
+        "02D63B": "Subtract camera left.",
+        "02D645": "X outside [-32,288) skips queuing.",
+        "02D64A": "Subtract camera top.",
+        "02D654": "Y in [-32,256) passes.",
+        "02D658": "Clear the visibility byte on either failure. The effect remains allocated."
+      }
+    },
+    {
+      "at": "02D65B",
+      "count": 8,
+      "m": 16,
+      "x": 8,
+      "role": "Queue visible samples",
+      "notes": {
+        "02D65B": "Enter with 16-bit A on the taken branch.",
+        "02D65F": "Set visibility $81.",
+        "02D663": "Read the sampled queue selector.",
+        "02D667": "Negative values fall back to $0A.",
+        "02D669": "Continue through the shared queue table."
+      }
+    },
+    {
+      "at": "01C252",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Parent shot mode dispatch",
+      "notes": {
+        "01C254": "Offset zero initializes the producer. Offset ten marks the ring for retirement."
+      }
+    },
+    {
+      "at": "01C263",
+      "count": 64,
+      "m": 8,
+      "x": 8,
+      "role": "Select one history page and spawn readers",
+      "notes": {
+        "01C265": "Enter mode two.",
+        "01C26B": "Increment two parent counters.",
+        "01C275": "Producer subtypes one through three begin at sequence offsets $00, $18 and $30.",
+        "01C27C": "Set countdown one to consume it immediately.",
+        "01C284": "Merge the subtype flags.",
+        "01C293": "Sign extend the subtype X correction. The three XY pairs are (+4,-6), (+8,0) and (0,+7).",
+        "01C2A6": "Apply the matching signed Y correction.",
+        "01C2C8": "Subtract one from the masked shot subtype.",
+        "01C2C9": "Exchange bytes to multiply by $100.",
+        "01C2CE": "Save $B800 plus that page offset.",
+        "01C2D2": "Initialize the shared page.",
+        "01C2D5": "Attempt the effect pair before resetting the cursor.",
+        "01C2D8": "The first writer uses offset zero.",
+        "01C2DA": "Load the first motion step.",
+        "01C2E3": "Parent selector three differs from the readers' selector four.",
+        "01C2EB": "Only subtype one runs the transfer call.",
+        "01C2ED": "Request the shared transfer.",
+        "01C2F1": "Submit the producer."
+      }
+    },
+    {
+      "at": "01C528",
+      "count": 22,
+      "m": 8,
+      "x": 8,
+      "role": "Seed all 32 history records",
+      "notes": {
+        "01C52A": "Switch DB to $7F and retain $06 for restoration.",
+        "01C52E": "Walk backward by words from $FE.",
+        "01C534": "Clear record offsets six and four.",
+        "01C53F": "Write $7F00 at offset two.",
+        "01C543": "Write $7F00 at offset zero. This initialization differs from the $FFFF retirement marker.",
+        "01C547": "Repeat until Y wraps negative.",
+        "01C549": "Restore DB and byte widths."
+      }
+    },
+    {
+      "at": "01C4F2",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Request subtype one before zero",
+      "notes": {
+        "01C4F4": "The loop starts with Y one."
+      }
+    },
+    {
+      "at": "01C4F7",
+      "count": 1,
+      "m": 8,
+      "x": 16,
+      "role": "Request the first free effect slot",
+      "notes": {
+        "01C4F7": "Search the $1818 pool. The allocator returns M8 X16 with Z indicating success."
+      }
+    },
+    {
+      "at": "01C4FB",
+      "count": 21,
+      "m": 8,
+      "x": 16,
+      "role": "Set the history links",
+      "notes": {
+        "01C4FB": "A failed allocation stops the loop, retaining any child already created.",
+        "01C4FF": "Activate as $88.",
+        "01C504": "Set the effect ID to $32.",
+        "01C509": "Inherit parent flags.",
+        "01C50D": "Set the reader subtype from Y.",
+        "01C512": "Inherit the parent byte at +$18.",
+        "01C518": "Save the direct page of the producing shot.",
+        "01C51D": "Save the same history page for both readers.",
+        "01C523": "Try subtype zero only after subtype one succeeds.",
+        "01C525": "Restore byte indices even on failure."
+      }
+    },
+    {
+      "at": "02D859",
+      "count": 13,
+      "m": 8,
+      "x": 16,
+      "role": "Effect slot search",
+      "notes": {
+        "02D85B": "Scan from $1818.",
+        "02D85E": "A free slot requires both status and initialization bytes zero.",
+        "02D861": "Branch to the success exit with both widths 16.",
+        "02D869": "Stop before $1D18.",
+        "02D870": "A one result clears Z."
+      }
+    },
+    {
+      "at": "02D8C1",
+      "count": 2,
+      "m": 16,
+      "x": 16,
+      "role": "Allocation success",
+      "notes": {
+        "02D8C1": "Set Z and narrow A, preserving the slot in 16-bit X."
+      }
+    },
+    {
+      "at": "01C2F5",
+      "count": 9,
+      "m": 8,
+      "x": 8,
+      "role": "Parent live check",
+      "notes": {
+        "01C2F7": "Normalize to mode two.",
+        "01C2FD": "A visible parent reaches the update.",
+        "01C301": "Otherwise enter retirement with a clear phase."
+      }
+    },
+    {
+      "at": "01C306",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "Parent update and sample order",
+      "notes": {
+        "01C308": "Run one of two movement phases.",
+        "01C30B": "Write the result before submitting.",
+        "01C30E": "Submit the producer."
+      }
+    },
+    {
+      "at": "01C316",
+      "count": 10,
+      "m": 8,
+      "x": 8,
+      "role": "Determine the parent response",
+      "notes": {
+        "01C316": "Check the upstream slot identity and state.",
+        "01C319": "Zero keeps the original motion.",
+        "01C31B": "A missing upstream record selects retirement.",
+        "01C321": "Other subtypes can switch to the second motion path.",
+        "01C325": "Select retirement."
+      }
+    },
+    {
+      "at": "01C32A",
+      "count": 24,
+      "m": 8,
+      "x": 8,
+      "role": "Switch to the second motion phase",
+      "notes": {
+        "01C32C": "Select offset two.",
+        "01C337": "Apply the helper to byte $20.",
+        "01C33D": "Pick a subtype-dependent byte.",
+        "01C346": "Copy the upstream X and Y.",
+        "01C353": "Apply the helper to the 16-bit speed."
+      }
+    },
+    {
+      "at": "01C35E",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Continue the original motion",
+      "notes": {
+        "01C35E": "Advance the six-byte sequence.",
+        "01C361": "Move the parent.",
+        "01C365": "Add upstream X displacement."
+      }
+    },
+    {
+      "at": "01C368",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Alternate motion",
+      "notes": {
+        "01C368": "Execute the second movement routine."
+      }
+    },
+    {
+      "at": "01C36D",
+      "count": 13,
+      "m": 8,
+      "x": 8,
+      "role": "Terminal parent animation",
+      "notes": {
+        "01C373": "Begin selector five once.",
+        "01C37B": "Wait until the sign bit is set.",
+        "01C37F": "Select mode ten.",
+        "01C383": "Advance the parent script.",
+        "01C387": "This path also writes a history sample.",
+        "01C38A": "Submit."
+      }
+    },
+    {
+      "at": "01C38E",
+      "count": 14,
+      "m": 8,
+      "x": 8,
+      "role": "Insert one end marker",
+      "notes": {
+        "01C390": "A set phase bypasses the initial write.",
+        "01C396": "Start a 30-visit hold.",
+        "01C39E": "Use the current producer cursor.",
+        "01C3A3": "Store $FFFF in only the X word at the current history position.",
+        "01C3A5": "Restore DB before returning."
+      }
+    },
+    {
+      "at": "01C3A9",
+      "count": 9,
+      "m": 8,
+      "x": 8,
+      "role": "Move the cursor past the marker",
+      "notes": {
+        "01C3AC": "Advance by one record without overwriting it.",
+        "01C3B2": "Hold until the thirtieth decrement. The two readers can see the marker at two and three cursor advances.",
+        "01C3B4": "Decrement the two parent counters.",
+        "01C3BA": "Release the producer."
+      }
+    },
+    {
+      "at": "01C3BE",
+      "count": 7,
+      "m": 8,
+      "x": 8,
+      "role": "Test the motion sequence",
+      "notes": {
+        "01C3C0": "Keep current motion until expiry.",
+        "01C3C4": "Read delay at relative byte index +$37.",
+        "01C3C7": "Zero loops to the first record.",
+        "01C3CB": "Read again immediately."
+      }
+    },
+    {
+      "at": "01C3CD",
+      "count": 14,
+      "m": 8,
+      "x": 8,
+      "role": "Read a six-byte motion record",
+      "notes": {
+        "01C3CD": "Reload the duration.",
+        "01C3D2": "Set the queue selector copied into history.",
+        "01C3D9": "Store horizontal velocity.",
+        "01C3DE": "Store vertical velocity.",
+        "01C3E5": "Advance by six bytes."
+      }
+    },
+    {
+      "at": "01C3EA",
+      "count": 10,
+      "m": 8,
+      "x": 8,
+      "role": "Follow upstream X",
+      "notes": {
+        "01C3F2": "Subtract prior upstream X from current X.",
+        "01C3F8": "Add that displacement to the shot."
+      }
+    },
+    {
+      "at": "01C3FD",
+      "count": 18,
+      "m": 8,
+      "x": 8,
+      "role": "Test the upstream shot",
+      "notes": {
+        "01C404": "A cleared status rejects the link.",
+        "01C40B": "Require matching IDs.",
+        "01C412": "Modes four and eight have a separate result.",
+        "01C41B": "Nonzero phase rejects.",
+        "01C41F": "Return Z set and carry clear."
+      }
+    },
+    {
+      "at": "01C423",
+      "count": 4,
+      "m": 8,
+      "x": 16,
+      "role": "Upstream transition",
+      "notes": {
+        "01C427": "Set carry with Z clear."
+      }
+    },
+    {
+      "at": "01C429",
+      "count": 4,
+      "m": 8,
+      "x": 16,
+      "role": "Upstream invalid",
+      "notes": {
+        "01C42D": "Clear carry with Z clear."
+      }
+    },
+    {
+      "at": "01C4D0",
+      "count": 21,
+      "m": 8,
+      "x": 8,
+      "role": "Append one history record",
+      "notes": {
+        "01C4D2": "Temporarily select bank $7F.",
+        "01C4D6": "Read an eight-bit cursor.",
+        "01C4DA": "Write X at record offset zero.",
+        "01C4E0": "Write Y at offset two.",
+        "01C4E8": "Write the queue selector at offset four.",
+        "01C4EA": "Restore bank $06.",
+        "01C4ED": "Y has advanced four times. Add four more and wrap at $100.",
+        "01C4EF": "Store the next write cursor."
+      }
+    },
+    {
+      "at": "80DBEF",
+      "count": 12,
+      "m": 8,
+      "x": 8,
+      "role": "Normal shot dispatch",
+      "notes": {
+        "80DBF3": "Save the prior position before movement.",
+        "80DBF9": "Restore byte A. The restricted pass enters here with byte A already set.",
+        "80DBFF": "Double the local shot type.",
+        "80DC03": "Shot $1D indexes $80:F7E2."
+      }
+    },
+    {
+      "at": "80F885",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Shot $1D bridge",
+      "notes": {
+        "80F885": "The same entry handles the initial shot and its linked producers."
+      }
+    },
+    {
+      "at": "01C0E8",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Separate the initial shot from linked producers",
+      "notes": {
+        "01C0EA": "Zero selects the root controller.",
+        "01C0EC": "Any nonzero subtype selects the producer controller."
+      }
+    },
+    {
+      "at": "01C0EF",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Root mode dispatch",
+      "notes": {
+        "01C0F1": "Offset zero creates linked shots."
+      }
+    },
+    {
+      "at": "01C100",
+      "count": 33,
+      "m": 8,
+      "x": 8,
+      "role": "Initialize the root shot",
+      "notes": {
+        "01C102": "Call the weapon debit wrapper with A zero.",
+        "01C108": "Set mode two.",
+        "01C10E": "Increment the active count.",
+        "01C122": "Derive flags from the player.",
+        "01C124": "Set up the initial shot.",
+        "01C134": "Set signed horizontal speed to half a pixel.",
+        "01C14B": "Start the producer loop at three."
+      }
+    },
+    {
+      "at": "01C14E",
+      "count": 25,
+      "m": 8,
+      "x": 16,
+      "role": "Spawn three linked producers at most",
+      "notes": {
+        "01C14E": "Search the shot pool, preserving 16-bit indices.",
+        "01C152": "Stop at the first failed request.",
+        "01C154": "Activate the producer.",
+        "01C159": "Reuse shot ID $1D.",
+        "01C15D": "Copy Y as subtype three, two or one.",
+        "01C16D": "Link to the root.",
+        "01C172": "Copy both root coordinates.",
+        "01C17D": "Stop before zero.",
+        "01C17F": "Restore byte indices.",
+        "01C185": "Submit the root."
+      }
+    },
+    {
+      "at": "02D8C4",
+      "count": 13,
+      "m": 8,
+      "x": 16,
+      "role": "Shot allocation",
+      "notes": {
+        "02D8C6": "Start at $10D8.",
+        "02D8CC": "Accept a zero first word.",
+        "02D8D0": "Try the next $40-byte slot.",
+        "02D8D4": "Stop before $1318.",
+        "02D8DB": "Return A one with Z clear on exhaustion."
+      }
+    },
+    {
+      "at": "01C240",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Alternate retirement transition",
+      "notes": {
+        "01C242": "Enter mode ten.",
+        "01C244": "Continue through the shared transition service."
+      }
+    }
+  ],
+  "fields": [
+    {
+      "base": "Effect D = $1818 + $20*n, n = 0..39",
+      "offset": "+$00",
+      "size": 1,
+      "refs": [
+        "01C4FF",
+        "018765",
+        "80DB34",
+        "02D92A"
+      ],
+      "meaning": "Negative status $88 enables restricted updates. A zero word at offset zero is required for allocation."
+    },
+    {
+      "base": "Effect D = $1818 + $20*n, n = 0..39",
+      "offset": "+$01",
+      "size": 1,
+      "refs": [
+        "01875F",
+        "01876A",
+        "02D92A"
+      ],
+      "meaning": "Nonzero suppresses further initialization and count increments."
+    },
+    {
+      "base": "Effect D = $1818 + $20*n, n = 0..39",
+      "offset": "+$05",
+      "size": 2,
+      "refs": [
+        "0187A1",
+        "02D639"
+      ],
+      "meaning": "Sampled integer X."
+    },
+    {
+      "base": "Effect D = $1818 + $20*n, n = 0..39",
+      "offset": "+$08",
+      "size": 2,
+      "refs": [
+        "0187A7",
+        "02D648"
+      ],
+      "meaning": "Sampled integer Y."
+    },
+    {
+      "base": "Effect D = $1818 + $20*n, n = 0..39",
+      "offset": "+$0A",
+      "size": 1,
+      "refs": [
+        "01C504",
+        "80DB17",
+        "80DB3E"
+      ],
+      "meaning": "ID $32 in the $F527 directory."
+    },
+    {
+      "base": "Effect D = $1818 + $20*n, n = 0..39",
+      "offset": "+$0B",
+      "size": 1,
+      "refs": [
+        "01C50D",
+        "018778"
+      ],
+      "meaning": "Subtype from the descending loop, one then zero."
+    },
+    {
+      "base": "Effect D = $1818 + $20*n, n = 0..39",
+      "offset": "+$0C",
+      "size": 2,
+      "refs": [
+        "01C518",
+        "01877F"
+      ],
+      "meaning": "Parent shot address in low WRAM."
+    },
+    {
+      "base": "Effect D = $1818 + $20*n, n = 0..39",
+      "offset": "+$0E",
+      "size": 1,
+      "refs": [
+        "80DB15",
+        "80DB3C",
+        "02D658",
+        "02D65F"
+      ],
+      "meaning": "Submission status. Zero when outside the camera margin."
+    },
+    {
+      "base": "Effect D = $1818 + $20*n, n = 0..39",
+      "offset": "+$11",
+      "size": 1,
+      "refs": [
+        "01C509"
+      ],
+      "meaning": "Flags copied from the producing shot."
+    },
+    {
+      "base": "Effect D = $1818 + $20*n, n = 0..39",
+      "offset": "+$12",
+      "size": 1,
+      "refs": [
+        "0187AF",
+        "02D663"
+      ],
+      "meaning": "Sampled selector used for the queue."
+    },
+    {
+      "base": "Effect D = $1818 + $20*n, n = 0..39",
+      "offset": "+$16",
+      "size": 1,
+      "refs": [
+        "01876E"
+      ],
+      "meaning": "Family $3A."
+    },
+    {
+      "base": "Effect D = $1818 + $20*n, n = 0..39",
+      "offset": "+$18",
+      "size": 1,
+      "refs": [
+        "01C512"
+      ],
+      "meaning": "Inherited from the parent without local change."
+    },
+    {
+      "base": "Effect D = $1818 + $20*n, n = 0..39",
+      "offset": "+$1A",
+      "size": 2,
+      "refs": [
+        "01C51D",
+        "018790",
+        "0187A5",
+        "0187AD"
+      ],
+      "meaning": "Indirect history pointer interpreted in bank $7F."
+    },
+    {
+      "base": "Producing shot D, $40-byte records",
+      "offset": "+$01",
+      "size": 1,
+      "refs": [
+        "01C252",
+        "01C265",
+        "01C301",
+        "01C37F"
+      ],
+      "meaning": "Even mode offset, ten for retirement."
+    },
+    {
+      "base": "Producing shot D, $40-byte records",
+      "offset": "+$02",
+      "size": 1,
+      "refs": [
+        "01C306",
+        "01C32C",
+        "01C38E"
+      ],
+      "meaning": "Live motion offset or retirement latch."
+    },
+    {
+      "base": "Producing shot D, $40-byte records",
+      "offset": "+$0B",
+      "size": 1,
+      "refs": [
+        "01C273",
+        "01C2C3",
+        "01C2E7"
+      ],
+      "meaning": "Shot subtype chooses history page and initial data."
+    },
+    {
+      "base": "Producing shot D, $40-byte records",
+      "offset": "+$0C",
+      "size": 2,
+      "refs": [
+        "01C344",
+        "01C3EC",
+        "01C3FF"
+      ],
+      "meaning": "Upstream shot link, distinct from the child link."
+    },
+    {
+      "base": "Producing shot D, $40-byte records",
+      "offset": "+$12",
+      "size": 1,
+      "refs": [
+        "01C3D2",
+        "01C4E6"
+      ],
+      "meaning": "Producer queue selector."
+    },
+    {
+      "base": "Producing shot D, $40-byte records",
+      "offset": "+$37",
+      "size": 1,
+      "refs": [
+        "01C278",
+        "01C3C2",
+        "01C3E7"
+      ],
+      "meaning": "Offset into a six-byte sequence."
+    },
+    {
+      "base": "Producing shot D, $40-byte records",
+      "offset": "+$38",
+      "size": 1,
+      "refs": [
+        "01C27C",
+        "01C3BE",
+        "01C396",
+        "01C3B0"
+      ],
+      "meaning": "Motion delay or retirement countdown."
+    },
+    {
+      "base": "Producing shot D, $40-byte records",
+      "offset": "+$39",
+      "size": 2,
+      "refs": [
+        "01C2CE",
+        "01C51B",
+        "01C3A3",
+        "01C4DA"
+      ],
+      "meaning": "Page address in bank $7F."
+    },
+    {
+      "base": "Producing shot D, $40-byte records",
+      "offset": "+$3D",
+      "size": 1,
+      "refs": [
+        "01C2D8",
+        "01C4EF",
+        "018781",
+        "01C3AE"
+      ],
+      "meaning": "Byte cursor for the next write. Consumer masks the word sum to eight bits."
+    },
+    {
+      "base": "History at $7F:[shot +$39] + 8*n, n = 0..31",
+      "offset": "+$00",
+      "size": 2,
+      "refs": [
+        "01C543",
+        "01C4DA",
+        "01C3A3",
+        "018790"
+      ],
+      "meaning": "X or $FFFF termination marker."
+    },
+    {
+      "base": "History at $7F:[shot +$39] + 8*n, n = 0..31",
+      "offset": "+$02",
+      "size": 2,
+      "refs": [
+        "01C53F",
+        "01C4E0",
+        "0187A5"
+      ],
+      "meaning": "Y."
+    },
+    {
+      "base": "History at $7F:[shot +$39] + 8*n, n = 0..31",
+      "offset": "+$04",
+      "size": 1,
+      "refs": [
+        "01C4E8",
+        "0187AD"
+      ],
+      "meaning": "Queue selector. Bytes five through seven are cleared at setup."
+    },
+    {
+      "base": "ROM offset table $06:B7DE",
+      "offset": "+$00",
+      "size": 4,
+      "refs": [
+        "018785"
+      ],
+      "meaning": "Two signed word offsets of -16 and -24 bytes for the established producer."
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "+$0A82",
+      "size": 1,
+      "refs": [
+        "018767",
+        "01879A"
+      ],
+      "meaning": "Shared count. The direct stop path bypasses the decrement."
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "+$1F5F",
+      "size": 1,
+      "refs": [
+        "018756"
+      ],
+      "meaning": "Bit 6 forces immediate release."
+    },
+    {
+      "base": "Producing shot D, $40-byte records",
+      "offset": "+$0A",
+      "size": 1,
+      "refs": [
+        "01C159",
+        "01C406",
+        "01C409",
+        "80DBFF"
+      ],
+      "meaning": "Shot ID $1D for the root and linked producers."
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "+$0A0D",
+      "size": 1,
+      "refs": [
+        "01C26B",
+        "01C3B4"
+      ],
+      "meaning": "Producer count incremented at setup and decremented before ordinary release."
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "+$0A55",
+      "size": 1,
+      "refs": [
+        "01C10E",
+        "01C26E",
+        "01C3B7"
+      ],
+      "meaning": "Shared shot count."
+    }
+  ],
+  "pointers": [
+    {
+      "at": "80F58B",
+      "target": "80F69F",
+      "use": "80DB1B",
+      "bank": "80",
+      "width": 2,
+      "meaning": "Byte offset $64. Effect $32 bridge."
+    },
+    {
+      "at": "80F58B",
+      "target": "80F69F",
+      "use": "80DB42",
+      "bank": "80",
+      "width": 2,
+      "meaning": "Byte offset $64. Effect $32 bridge."
+    },
+    {
+      "at": "01C257",
+      "target": "01C263",
+      "use": "01C254",
+      "bank": "01",
+      "width": 2,
+      "meaning": "Byte offset $00. Select one history page and spawn readers."
+    },
+    {
+      "at": "01C259",
+      "target": "01C2FB",
+      "use": "01C254",
+      "bank": "01",
+      "width": 2,
+      "meaning": "Byte offset $02. External continuation in program bank $01."
+    },
+    {
+      "at": "01C25B",
+      "target": "01C36D",
+      "use": "01C254",
+      "bank": "01",
+      "width": 2,
+      "meaning": "Byte offset $04. Terminal parent animation."
+    },
+    {
+      "at": "01C25D",
+      "target": "01C2F5",
+      "use": "01C254",
+      "bank": "01",
+      "width": 2,
+      "meaning": "Byte offset $06. Parent live check."
+    },
+    {
+      "at": "01C25F",
+      "target": "01C240",
+      "use": "01C254",
+      "bank": "01",
+      "width": 2,
+      "meaning": "Byte offset $08. Alternate retirement transition."
+    },
+    {
+      "at": "01C261",
+      "target": "01C38E",
+      "use": "01C254",
+      "bank": "01",
+      "width": 2,
+      "meaning": "Byte offset $0A. Insert one end marker."
+    },
+    {
+      "at": "01C312",
+      "target": "01C316",
+      "use": "01C308",
+      "bank": "01",
+      "width": 2,
+      "meaning": "Byte offset $00. Determine the parent response."
+    },
+    {
+      "at": "01C314",
+      "target": "01C368",
+      "use": "01C308",
+      "bank": "01",
+      "width": 2,
+      "meaning": "Byte offset $02. Alternate motion."
+    },
+    {
+      "at": "80F7E2",
+      "target": "80F885",
+      "use": "80DC03",
+      "bank": "80",
+      "width": 2,
+      "meaning": "Byte offset $3A. Shot $1D bridge."
+    },
+    {
+      "at": "01C0F4",
+      "target": "01C100",
+      "use": "01C0F1",
+      "bank": "01",
+      "width": 2,
+      "meaning": "Byte offset $00. Initialize the root shot."
+    },
+    {
+      "at": "01C0F6",
+      "target": "01C18F",
+      "use": "01C0F1",
+      "bank": "01",
+      "width": 2,
+      "meaning": "Byte offset $02. External continuation in program bank $01."
+    },
+    {
+      "at": "01C0F8",
+      "target": "01C21C",
+      "use": "01C0F1",
+      "bank": "01",
+      "width": 2,
+      "meaning": "Byte offset $04. External continuation in program bank $01."
+    },
+    {
+      "at": "01C0FA",
+      "target": "01C189",
+      "use": "01C0F1",
+      "bank": "01",
+      "width": 2,
+      "meaning": "Byte offset $06. External continuation in program bank $01."
+    },
+    {
+      "at": "01C0FC",
+      "target": "01C21C",
+      "use": "01C0F1",
+      "bank": "01",
+      "width": 2,
+      "meaning": "Byte offset $08. External continuation in program bank $01."
+    },
+    {
+      "at": "01C0FE",
+      "target": "01C248",
+      "use": "01C0F1",
+      "bank": "01",
+      "width": 2,
+      "meaning": "Byte offset $0A. External continuation in program bank $01."
+    },
+    {
+      "at": "80DB4C",
+      "use": "80DB4B",
+      "width": 3,
+      "meaning": "Submit without invoking the controller.",
+      "target": "02D636",
+      "bank": "02"
+    },
+    {
+      "at": "80F6A0",
+      "use": "80F69F",
+      "width": 3,
+      "meaning": "Enter the history reader with D still pointing to this record.",
+      "target": "018756",
+      "bank": "01"
+    },
+    {
+      "at": "01875C",
+      "use": "01875B",
+      "width": 3,
+      "meaning": "Immediately release the effect. There is no local counter adjustment, even for initialized slots.",
+      "target": "02D928",
+      "bank": "02"
+    },
+    {
+      "at": "018773",
+      "use": "018772",
+      "width": 3,
+      "meaning": "Initialize selector four.",
+      "target": "04B967",
+      "bank": "04"
+    },
+    {
+      "at": "01879E",
+      "use": "01879D",
+      "width": 3,
+      "meaning": "Enter the shared reset M8 X16.",
+      "target": "02D928",
+      "bank": "02"
+    },
+    {
+      "at": "0187B5",
+      "use": "0187B4",
+      "width": 3,
+      "meaning": "Submit the copied sample directly. There is no local integration or per-visit script advance.",
+      "target": "02D636",
+      "bank": "02"
+    },
+    {
+      "at": "01C2D3",
+      "use": "01C2D2",
+      "width": 2,
+      "meaning": "Initialize the shared page.",
+      "target": "01C528",
+      "bank": "01"
+    },
+    {
+      "at": "01C2D6",
+      "use": "01C2D5",
+      "width": 2,
+      "meaning": "Attempt the effect pair before resetting the cursor.",
+      "target": "01C4F2",
+      "bank": "01"
+    },
+    {
+      "at": "01C2DB",
+      "use": "01C2DA",
+      "width": 2,
+      "meaning": "Load the first motion step.",
+      "target": "01C3BE",
+      "bank": "01"
+    },
+    {
+      "at": "01C2E4",
+      "use": "01C2E3",
+      "width": 3,
+      "meaning": "Parent selector three differs from the readers' selector four.",
+      "target": "04B967",
+      "bank": "04"
+    },
+    {
+      "at": "01C2EE",
+      "use": "01C2ED",
+      "width": 3,
+      "meaning": "Request the shared transfer.",
+      "target": "04BCA2",
+      "bank": "04"
+    },
+    {
+      "at": "01C2F2",
+      "use": "01C2F1",
+      "width": 3,
+      "meaning": "Submit the producer.",
+      "target": "02D636",
+      "bank": "02"
+    },
+    {
+      "at": "01C4F8",
+      "use": "01C4F7",
+      "width": 3,
+      "meaning": "Search the $1818 pool. The allocator returns M8 X16 with Z indicating success.",
+      "target": "02D859",
+      "bank": "02"
+    },
+    {
+      "at": "01C30C",
+      "use": "01C30B",
+      "width": 2,
+      "meaning": "Write the result before submitting.",
+      "target": "01C4D0",
+      "bank": "01"
+    },
+    {
+      "at": "01C30F",
+      "use": "01C30E",
+      "width": 3,
+      "meaning": "Submit the producer.",
+      "target": "02D636",
+      "bank": "02"
+    },
+    {
+      "at": "01C317",
+      "use": "01C316",
+      "width": 2,
+      "meaning": "Check the upstream slot identity and state.",
+      "target": "01C3FD",
+      "bank": "01"
+    },
+    {
+      "at": "01C338",
+      "use": "01C337",
+      "width": 3,
+      "meaning": "Apply the helper to byte $20.",
+      "target": "018CA4",
+      "bank": "01"
+    },
+    {
+      "at": "01C354",
+      "use": "01C353",
+      "width": 3,
+      "meaning": "Apply the helper to the 16-bit speed.",
+      "target": "018CA4",
+      "bank": "01"
+    },
+    {
+      "at": "01C35F",
+      "use": "01C35E",
+      "width": 2,
+      "meaning": "Advance the six-byte sequence.",
+      "target": "01C3BE",
+      "bank": "01"
+    },
+    {
+      "at": "01C362",
+      "use": "01C361",
+      "width": 3,
+      "meaning": "Move the parent.",
+      "target": "02D78E",
+      "bank": "02"
+    },
+    {
+      "at": "01C366",
+      "use": "01C365",
+      "width": 2,
+      "meaning": "Add upstream X displacement.",
+      "target": "01C3EA",
+      "bank": "01"
+    },
+    {
+      "at": "01C369",
+      "use": "01C368",
+      "width": 3,
+      "meaning": "Execute the second movement routine.",
+      "target": "02D7C2",
+      "bank": "02"
+    },
+    {
+      "at": "01C384",
+      "use": "01C383",
+      "width": 3,
+      "meaning": "Advance the parent script.",
+      "target": "04B94A",
+      "bank": "04"
+    },
+    {
+      "at": "01C388",
+      "use": "01C387",
+      "width": 2,
+      "meaning": "This path also writes a history sample.",
+      "target": "01C4D0",
+      "bank": "01"
+    },
+    {
+      "at": "01C38B",
+      "use": "01C38A",
+      "width": 3,
+      "meaning": "Submit.",
+      "target": "02D636",
+      "bank": "02"
+    },
+    {
+      "at": "01C3BB",
+      "use": "01C3BA",
+      "width": 3,
+      "meaning": "Release the producer.",
+      "target": "02D933",
+      "bank": "02"
+    },
+    {
+      "at": "80F886",
+      "use": "80F885",
+      "width": 3,
+      "meaning": "The same entry handles the initial shot and its linked producers.",
+      "target": "01C0E8",
+      "bank": "01"
+    },
+    {
+      "at": "01C0ED",
+      "use": "01C0EC",
+      "width": 2,
+      "meaning": "Any nonzero subtype selects the producer controller.",
+      "target": "01C252",
+      "bank": "01"
+    },
+    {
+      "at": "01C103",
+      "use": "01C102",
+      "width": 3,
+      "meaning": "Call the weapon debit wrapper with A zero.",
+      "target": "04A556",
+      "bank": "04"
+    },
+    {
+      "at": "01C125",
+      "use": "01C124",
+      "width": 3,
+      "meaning": "Set up the initial shot.",
+      "target": "018B99",
+      "bank": "01"
+    },
+    {
+      "at": "01C14F",
+      "use": "01C14E",
+      "width": 3,
+      "meaning": "Search the shot pool, preserving 16-bit indices.",
+      "target": "02D8C4",
+      "bank": "02"
+    },
+    {
+      "at": "01C186",
+      "use": "01C185",
+      "width": 3,
+      "meaning": "Submit the root.",
+      "target": "02D636",
+      "bank": "02"
+    },
+    {
+      "at": "01C245",
+      "use": "01C244",
+      "width": 3,
+      "meaning": "Continue through the shared transition service.",
+      "target": "04D757",
+      "bank": "04"
+    }
+  ]
+}

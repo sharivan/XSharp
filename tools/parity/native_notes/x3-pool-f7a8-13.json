@@ -1,0 +1,2003 @@
+{
+  "id": "x3-pool-f7a8-13",
+  "game": "X3",
+  "title": "Charged Spinning Blade, link states and release acceleration",
+  "summary": "USA X3 player weapon $13 comes from the charged row for selection eight. The player launches the disc in a nine-record pool, independently requesting a hub then a cable from that same pool. Each record has a separate clock and retirement debit. Ordinary positive records pause during the restricted pass. Only the disc initializes $06:BA82 here. After initialization the extent reaches ten on update 19 and the next odd update starts a 120-call wait. Timeout is tested before steering. Orbit steps the angle before sampling the player socket. The last turn still uses orbit logic even after setting the next action to retract. During rotation the cable writes a pending selector on every call. At $01:B70C a comparison outside the slot cannot suppress the update because ORA #$80 replaces Z before the branch. The free action applies acceleration before integration, then tests the older visibility byte.",
+  "sources": [
+    "docs/parity/x3-spinning-blade/README.md",
+    "docs/parity/native-code/x3/x3-service-04a407.md",
+    "docs/parity/native-code/x3/x3-service-018ca4.md",
+    "docs/parity/native-code/x3/x3-service-04bca2.md",
+    "docs/enemies/native/x3-weapon-scan.md",
+    "MegaEDXCore/Research/mmx3-weapon-scan.json",
+    "XSharp/Engine/Players/X3ChargedBladeControl.cs",
+    "XSharp/Engine/Entities/Weapons/X3SpinningBladeWeapon.Charged.cs",
+    "XSharp/Engine/Entities/Weapons/X3SpinningBladeWeapon.cs",
+    "XSharp.Tests/SpinningBladeTests.cs"
+  ],
+  "gaps": [
+    "Static arithmetic exposes a candidate divergence. X3ChargedBladeControl.Step adds constant velocity in Free. The straight miss at $01:B590 writes word $0040. On the next free step native Y speed falls from zero to -64 and world Y increases by 64 subpixels. Rotation loss leaves $E000 on the reviewed path. A launch at angle two gives X speed 248. The next native step subtracts 224 and moves by 24 subpixels in X. ChargedBladeTurnsBothWaysThenRetractsOrReleasesFromTheCurrentAngle expects a full 248 there. Both managed motion tables matched the 64 displacement bytes and 128 launch bytes. Confirm acceleration retention, external calls and pool scheduling with a trace.",
+    "Managed links retire on a missing or detached leader. Native links inspect the current player socket and parent main state and marker, with separate cable phase tests. Check stale links, hub lifetime, visibility loss, action transitions and slot reuse. Main states four and eight can re-enter free action without setting main two here. Their trigger and duration are external.",
+    "Indexed ROM words assume normal DBR $06. The launcher row calculation assumes zero hidden high accumulator byte on transfer to X. The contact catalog also registered in HunterBaseStudio covers receiver scans. It does not prove whole-weapon parity. No run, asset extraction or emulator result is claimed."
+  ],
+  "blocks": [
+    {
+      "at": "80DB9F",
+      "count": 16,
+      "m": 8,
+      "x": 8,
+      "role": "Normal player-weapon pass.",
+      "notes": {
+        "80DBA1": "Start at $10D8.",
+        "80DBA5": "Restore byte widths before testing the next activity byte.",
+        "80DBAB": "Enter through the snapshot path.",
+        "80DBB1": "If $1F25 changed during the call, switch immediately to restricted progression.",
+        "80DBB6": "Use stride $40 through nine slots.",
+        "80DBB9": "End at exclusive $1318."
+      }
+    },
+    {
+      "at": "80DBC1",
+      "count": 9,
+      "m": 8,
+      "x": 8,
+      "role": "Restricted player-weapon pass.",
+      "notes": {
+        "80DBCD": "A positive low byte receives no controller call on this pass.",
+        "80DBCF": "The restricted dispatch bypasses the position snapshots."
+      }
+    },
+    {
+      "at": "80DBD4",
+      "count": 12,
+      "m": 8,
+      "x": 8,
+      "role": "Restricted refresh and scan tail.",
+      "notes": {
+        "80DBD6": "Refresh positive records only when their visibility bit was set.",
+        "80DBD8": "Refresh without executing a weapon state.",
+        "80DBDF": "Rejoin ordinary progression if the gate clears."
+      }
+    },
+    {
+      "at": "80DBEF",
+      "count": 12,
+      "m": 8,
+      "x": 8,
+      "role": "Snapshot and dispatch by weapon ID.",
+      "notes": {
+        "80DBF3": "Save the integer X word.",
+        "80DBF7": "Save the integer Y word.",
+        "80DBF9": "Restricted calls join here.",
+        "80DBFD": "Clear only bit 7. Visibility $81 thus becomes $01 until refreshed.",
+        "80DC01": "Double the local ID as a byte.",
+        "80DC03": "Bank $80 supplies both the indexed word and its target."
+      }
+    },
+    {
+      "at": "80F853",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Bridge for player weapon $13.",
+      "notes": {
+        "80F853": "Enter the charged Spinning Blade controller with D on the weapon.",
+        "80F857": "Return to either scanner after the long return."
+      }
+    },
+    {
+      "at": "01B423",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Dispatch the primary state directly.",
+      "notes": {
+        "01B423": "Load an even byte offset without an extra shift.",
+        "01B425": "States four and eight share the same reaction handler."
+      }
+    },
+    {
+      "at": "01B434",
+      "count": 25,
+      "m": 8,
+      "x": 8,
+      "role": "Initialize all three record types.",
+      "notes": {
+        "01B436": "Set main state two.",
+        "01B43C": "Copy $FF to the marker byte as well as +$10.",
+        "01B444": "Increment the global count even for the hub and cable.",
+        "01B449": "Select group $0C.",
+        "01B44D": "Store the low byte of $E0E4.",
+        "01B451": "Complete the short pointer with a separate high byte. The downstream service supplies bank $05.",
+        "01B455": "Reset parity, angle and step as well as the extent counter.",
+        "01B45B": "Try to place at the current firing attachment. Carry is ignored during this first dispatch.",
+        "01B460": "Zero indicates the disc.",
+        "01B464": "One indicates the hub. All other nonzero values select cable setup."
+      }
+    },
+    {
+      "at": "01B468",
+      "count": 9,
+      "m": 8,
+      "x": 8,
+      "role": "Set the disc facing and first angular offset.",
+      "notes": {
+        "01B46B": "Retain bits 4 to 6 from the player.",
+        "01B46F": "Force six into the low flags.",
+        "01B473": "Bit 6 clear selects $30 instead of $10.",
+        "01B477": "Rightward initial offset is sixteen bytes."
+      }
+    },
+    {
+      "at": "01B47B",
+      "count": 24,
+      "m": 8,
+      "x": 8,
+      "role": "Establish the active disc and try two independent allocations.",
+      "notes": {
+        "01B47D": "Leftward initial offset is 48 bytes.",
+        "01B47F": "Credit the player's secondary count for this record.",
+        "01B484": "Initialize sequence four.",
+        "01B488": "Service the initial change.",
+        "01B48E": "Set the high acceleration byte to $E0.",
+        "01B490": "Clear only the low byte at this width.",
+        "01B494": "Issue the disc request once.",
+        "01B49D": "Turn signed $F800 according to facing.",
+        "01B4A1": "Store the initial horizontal Q8 speed.",
+        "01B4A3": "Vertical velocity starts at zero.",
+        "01B4A8": "Use the centered disc descriptor.",
+        "01B4AE": "Request hub subtype one and ignore the returned carry.",
+        "01B4B3": "Independently request cable subtype two.",
+        "01B4B6": "Reach the queue even if either allocation failed."
+      }
+    },
+    {
+      "at": "01B4BA",
+      "count": 9,
+      "m": 8,
+      "x": 8,
+      "role": "Initialize the hub.",
+      "notes": {
+        "01B4BC": "Start action $0A.",
+        "01B4BE": "Mark this record as a link.",
+        "01B4C0": "Increase the player's primary shot count for this extra record.",
+        "01B4C3": "Increase the secondary count too.",
+        "01B4C8": "Initialize sequence seven.",
+        "01B4CC": "Consume the initial update.",
+        "01B4D0": "Request visibility."
+      }
+    },
+    {
+      "at": "01B4D4",
+      "count": 11,
+      "m": 8,
+      "x": 8,
+      "role": "Initialize the cable.",
+      "notes": {
+        "01B4D6": "Start action $0C.",
+        "01B4DA": "Increase both player counts for the cable.",
+        "01B4E2": "Initialize sequence five.",
+        "01B4E6": "Consume the initial update.",
+        "01B4EC": "Seed the cable's own extent with two.",
+        "01B4EE": "Request visibility."
+      }
+    },
+    {
+      "at": "01B4F2",
+      "count": 18,
+      "m": 8,
+      "x": 8,
+      "role": "Allocate another record from the same nine-slot pool.",
+      "notes": {
+        "01B4F7": "Save the desired link subtype outside the slot.",
+        "01B4FA": "Seek a zero occupancy word.",
+        "01B4FE": "A miss skips publication.",
+        "01B502": "Write positive activity one.",
+        "01B507": "Copy the disc weapon ID.",
+        "01B50C": "Copy its direction and attributes.",
+        "01B512": "Recover and store the requested subtype.",
+        "01B518": "Link to the parent's 16-bit direct page without a generation counter.",
+        "01B51B": "Recover byte widths on the success path."
+      }
+    },
+    {
+      "at": "01B51C",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Return link success.",
+      "notes": {
+        "01B51C": "The caller ignores this carry."
+      }
+    },
+    {
+      "at": "01B51E",
+      "count": 1,
+      "m": 8,
+      "x": 16,
+      "role": "Restore status on allocation failure.",
+      "notes": {
+        "01B51E": "The allocator left 16-bit indices on failure too."
+      }
+    },
+    {
+      "at": "01B51F",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Return link failure.",
+      "notes": {
+        "01B51F": "No owner rollback occurs."
+      }
+    },
+    {
+      "at": "01B521",
+      "count": 5,
+      "m": 8,
+      "x": 8,
+      "role": "Route the disc directly, but revalidate each link against the player.",
+      "notes": {
+        "01B523": "The owner takes the substate path without this first socket test.",
+        "01B525": "A link recomputes its own coordinates from the current player pose.",
+        "01B528": "An unavailable socket marks the link for retirement before reading its parent pointer."
+      }
+    },
+    {
+      "at": "01B52C",
+      "count": 9,
+      "m": 8,
+      "x": 16,
+      "role": "Test parent state and link status before using it.",
+      "notes": {
+        "01B52C": "Dereference the parent address without checking ID or a generation.",
+        "01B531": "Require main state two.",
+        "01B535": "The parent marker must be zero.",
+        "01B53A": "Missing attachment can also arrive with X8. This path uses no indices.",
+        "01B53C": "Set main $0A and return without performing cleanup yet."
+      }
+    },
+    {
+      "at": "01B53F",
+      "count": 4,
+      "m": 8,
+      "x": 16,
+      "role": "Normalize link indices and dispatch by action.",
+      "notes": {
+        "01B53F": "Successful link checks restore byte indices.",
+        "01B541": "Increment the local age before the indexed jump. The disc joins here with X8.",
+        "01B545": "Use +$02 as the byte offset in the ten-word action table."
+      }
+    },
+    {
+      "at": "01B55C",
+      "count": 11,
+      "m": 8,
+      "x": 8,
+      "role": "Extend on odd ages.",
+      "notes": {
+        "01B560": "Even ages bypass the extent change.",
+        "01B566": "Values below ten in the normal range increment at $01:B572.",
+        "01B56A": "On the next odd check after ten, seed a 120-call wait.",
+        "01B56E": "Move to action two.",
+        "01B570": "Still recompute the straight position in the transition call."
+      }
+    },
+    {
+      "at": "01B572",
+      "count": 14,
+      "m": 8,
+      "x": 8,
+      "role": "Increase the extent and use the shared straight attachment test.",
+      "notes": {
+        "01B572": "Each unit adds eight pixels.",
+        "01B574": "Count a held pose update in the player record.",
+        "01B577": "Recompute the current firing socket without changing the coordinates on a miss.",
+        "01B57A": "Carry clear uses the attached path.",
+        "01B57E": "A miss requests free flight.",
+        "01B585": "Direct the straight release along the stored facing.",
+        "01B590": "Set acceleration pair $0040, replacing both initial bytes.",
+        "01B592": "Test the old visibility without taking a motion step on the release call."
+      }
+    },
+    {
+      "at": "01B595",
+      "count": 16,
+      "m": 8,
+      "x": 8,
+      "role": "Compute the straight attached position.",
+      "notes": {
+        "01B599": "Mask out the neighboring angle.",
+        "01B59E": "Three shifts multiply the extent by eight.",
+        "01B59F": "Word BIT at +$10 samples bit 6 of +$11 for V.",
+        "01B5A3": "Negate the offset for a leftward shot.",
+        "01B5A8": "Add to the freshly sampled socket.",
+        "01B5AC": "Advance the control sequence.",
+        "01B5B0": "Service the updated selector.",
+        "01B5B4": "Refresh visibility after placement."
+      }
+    },
+    {
+      "at": "01B5B8",
+      "count": 11,
+      "m": 8,
+      "x": 8,
+      "role": "Wait for steering or a timeout.",
+      "notes": {
+        "01B5BB": "Decrement before reading input.",
+        "01B5BD": "Zero wins over every steering request on this call.",
+        "01B5BF": "Sample the held directional byte.",
+        "01B5C4": "Neither vertical bit resumes the ordinary socket test.",
+        "01B5C8": "Set the turn count to 32.",
+        "01B5CC": "Bit 3 wins if both vertical bits are set."
+      }
+    },
+    {
+      "at": "01B5D0",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Continue the undirected wait.",
+      "notes": {
+        "01B5D0": "Resume the straight path after the pose count increment."
+      }
+    },
+    {
+      "at": "01B5D2",
+      "count": 7,
+      "m": 8,
+      "x": 8,
+      "role": "Select the up-input direction.",
+      "notes": {
+        "01B5D4": "Right facing selects the negative step.",
+        "01B5DC": "Otherwise store +2.",
+        "01B5DE": "Only refresh on this transition, with no socket sample."
+      }
+    },
+    {
+      "at": "01B5E2",
+      "count": 7,
+      "m": 8,
+      "x": 8,
+      "role": "Select the down-input direction or opposite up turn.",
+      "notes": {
+        "01B5E4": "Right facing selects +2 for down.",
+        "01B5EC": "Store -2 in the wrapped angle step.",
+        "01B5EE": "Leave the last coordinates in place this call."
+      }
+    },
+    {
+      "at": "01B5F2",
+      "count": 5,
+      "m": 8,
+      "x": 8,
+      "role": "Time out the hold.",
+      "notes": {
+        "01B5F4": "Reset extent to ten.",
+        "01B5F8": "Start retraction without moving on the expiry call."
+      }
+    },
+    {
+      "at": "01B5FE",
+      "count": 31,
+      "m": 8,
+      "x": 8,
+      "role": "Step the orbit before resolving the player socket.",
+      "notes": {
+        "01B605": "Even ages skip the angle and turn count changes.",
+        "01B607": "Consume one of 32 turns on odd ages.",
+        "01B60D": "Enter retraction when the count expires.",
+        "01B611": "Restore the ten-step extent but still finish this orbit update.",
+        "01B616": "Add the signed byte step.",
+        "01B618": "Wrap into even offsets zero through $3E.",
+        "01B61C": "Try to refresh the player's firing point.",
+        "01B61F": "Success takes the attached branch.",
+        "01B623": "Double the byte offset to address velocity pairs with a four-byte stride.",
+        "01B627": "Read signed X from bank $06.",
+        "01B62A": "Double the Q8 launch component.",
+        "01B62D": "Load the matching Y word.",
+        "01B631": "The integrator subtracts this signed velocity from world Y.",
+        "01B637": "Enter free flight without replacing the acceleration bytes here.",
+        "01B639": "Join the sequence update with byte A."
+      }
+    },
+    {
+      "at": "01B63B",
+      "count": 21,
+      "m": 8,
+      "x": 8,
+      "role": "Apply the signed offset pair for the attached orbit.",
+      "notes": {
+        "01B63B": "Use the even angle without doubling.",
+        "01B63F": "Read signed X from $06:BA86 plus angle.",
+        "01B64A": "Extend the negative byte through the word.",
+        "01B650": "Store the new world X.",
+        "01B652": "Read the signed Y neighbor.",
+        "01B663": "Store the new Y.",
+        "01B665": "The attached path has M16. The detached branch has M8. Both services preserve caller widths.",
+        "01B669": "Service a pending selector change.",
+        "01B66D": "Refresh the current position."
+      }
+    },
+    {
+      "at": "01B671",
+      "count": 9,
+      "m": 8,
+      "x": 8,
+      "role": "Test the remaining straight length on odd updates.",
+      "notes": {
+        "01B678": "Even updates still resample the attachment.",
+        "01B67C": "A nonzero extent decrements at $01:B684.",
+        "01B680": "Zero schedules retirement on the following main dispatch.",
+        "01B682": "Even this branch still revisits the attachment code."
+      }
+    },
+    {
+      "at": "01B684",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Finish the retraction update.",
+      "notes": {
+        "01B684": "Remove one eight-pixel step.",
+        "01B686": "Resume the shared socket check."
+      }
+    },
+    {
+      "at": "01B689",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "Integrate free flight before reading visibility.",
+      "notes": {
+        "01B689": "Subtract both stored accelerations from the velocities before integrating.",
+        "01B68D": "Advance the sequence.",
+        "01B691": "Service the selected change.",
+        "01B695": "Join the straight-release visibility test."
+      }
+    },
+    {
+      "at": "01B697",
+      "count": 6,
+      "m": 8,
+      "x": 8,
+      "role": "Check the previous visibility state.",
+      "notes": {
+        "01B697": "The straight miss path enters with M16. Both paths normalize to M8 here.",
+        "01B699": "This byte was masked by the scanner, but no new bounds check has run on the free step.",
+        "01B69F": "A zero result schedules main $0A without refreshing visibility."
+      }
+    },
+    {
+      "at": "01B6A2",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Refresh after an accepted old state.",
+      "notes": {
+        "01B6A2": "The current coordinates can clear +$0E for a later call."
+      }
+    },
+    {
+      "at": "01B6A6",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Hub action.",
+      "notes": {
+        "01B6A6": "Advance while the link checks hold.",
+        "01B6AA": "Refresh at this link's own socket."
+      }
+    },
+    {
+      "at": "01B6AE",
+      "count": 10,
+      "m": 8,
+      "x": 8,
+      "role": "Cable extension.",
+      "notes": {
+        "01B6B2": "Read the parent's action.",
+        "01B6B7": "A changed action enters the next link phase immediately.",
+        "01B6BD": "Subtract two from the parent extent.",
+        "01B6C1": "Skip submission for an extent below two."
+      }
+    },
+    {
+      "at": "01B6C2",
+      "count": 8,
+      "m": 8,
+      "x": 16,
+      "role": "Translate an extended length to a cable selector.",
+      "notes": {
+        "01B6C3": "Add $1E to extent minus two.",
+        "01B6C7": "Skip the change if the selector matches.",
+        "01B6CB": "Set bit 7 when requesting a change.",
+        "01B6CD": "Service the selector with wide indices.",
+        "01B6D1": "Submit the cable."
+      }
+    },
+    {
+      "at": "01B6D5",
+      "count": 5,
+      "m": 8,
+      "x": 16,
+      "role": "Switch to the waiting cable.",
+      "notes": {
+        "01B6D7": "Advance the action to $0E.",
+        "01B6DB": "Set sequence six.",
+        "01B6DF": "Continue straight into the wait test."
+      }
+    },
+    {
+      "at": "01B6E3",
+      "count": 6,
+      "m": 8,
+      "x": 16,
+      "role": "Test whether the owner still waits.",
+      "notes": {
+        "01B6EA": "Action two keeps this selector.",
+        "01B6EC": "A mismatch immediately advances to the rotation test.",
+        "01B6EE": "Return through the queue service."
+      }
+    },
+    {
+      "at": "01B6F2",
+      "count": 2,
+      "m": 8,
+      "x": 16,
+      "role": "Enter the cable rotation test.",
+      "notes": {
+        "01B6F4": "Increment twice to action $10 and fall through."
+      }
+    },
+    {
+      "at": "01B6F6",
+      "count": 17,
+      "m": 8,
+      "x": 16,
+      "role": "Follow the owner's angle while it rotates.",
+      "notes": {
+        "01B6FD": "Require parent action four.",
+        "01B6FF": "A mismatch continues to the retraction check this call.",
+        "01B703": "Force horizontal flip clear.",
+        "01B708": "Halve the even angle.",
+        "01B70A": "Add $2A to obtain the absolute cable selector.",
+        "01B70C": "Compare against direct page +$A2, outside this slot. ORA immediately supersedes the Z result.",
+        "01B70E": "Setting bit 7 guarantees a nonzero byte.",
+        "01B710": "This branch cannot be taken with eight-bit A.",
+        "01B712": "Publish a pending selector even if the angle was unchanged.",
+        "01B714": "Service it on every such cable update."
+      }
+    },
+    {
+      "at": "01B71C",
+      "count": 2,
+      "m": 8,
+      "x": 16,
+      "role": "Advance to cable retraction.",
+      "notes": {
+        "01B71E": "Fall through to action $12."
+      }
+    },
+    {
+      "at": "01B720",
+      "count": 12,
+      "m": 8,
+      "x": 16,
+      "role": "Test owner retraction.",
+      "notes": {
+        "01B729": "Unexpected owner actions retire the cable.",
+        "01B72E": "Copy orientation back from the owner.",
+        "01B734": "Subtract two from the current extent.",
+        "01B738": "Skip submission when the cable is too short."
+      }
+    },
+    {
+      "at": "01B739",
+      "count": 8,
+      "m": 8,
+      "x": 16,
+      "role": "Reuse the straight cable expression.",
+      "notes": {
+        "01B73A": "Selector is $1C plus extent.",
+        "01B73E": "Unchanged selectors bypass the update.",
+        "01B744": "Consume a new selector only on change."
+      }
+    },
+    {
+      "at": "01B74C",
+      "count": 4,
+      "m": 8,
+      "x": 16,
+      "role": "Stop following the parent.",
+      "notes": {
+        "01B74E": "Request retirement.",
+        "01B750": "Clear the link action."
+      }
+    },
+    {
+      "at": "01B753",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "Main state six resumes the ordinary check.",
+      "notes": {
+        "01B753": "Clear the link marker.",
+        "01B757": "Set main two.",
+        "01B759": "Re-enter the action dispatcher in this call."
+      }
+    },
+    {
+      "at": "01B75C",
+      "count": 10,
+      "m": 8,
+      "x": 8,
+      "role": "Main states four and eight share a reaction.",
+      "notes": {
+        "01B75E": "Select free flight.",
+        "01B765": "Set positive vertical Q8 speed $0800.",
+        "01B767": "Choose the opposite horizontal direction from straight release.",
+        "01B76B": "Keep the prior acceleration pair.",
+        "01B76F": "Attempt a secondary effect before motion.",
+        "01B772": "Re-enter action dispatch without changing main state here."
+      }
+    },
+    {
+      "at": "01B775",
+      "count": 22,
+      "m": 8,
+      "x": 8,
+      "role": "Try a small-pool effect on reaction.",
+      "notes": {
+        "01B77A": "Allocate from the independent forty-slot pool.",
+        "01B77E": "A miss goes straight to status restoration with byte A.",
+        "01B782": "Set activity $88.",
+        "01B787": "Use family one ID $10.",
+        "01B78C": "Use subtype $2D.",
+        "01B791": "Toggle horizontal orientation.",
+        "01B79D": "Use saved X rather than the current integer origin.",
+        "01B7A2": "Use saved Y.",
+        "01B7A7": "Restore caller status even on a failed allocation."
+      }
+    },
+    {
+      "at": "01B7A8",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Return to the reaction.",
+      "notes": {
+        "01B7A8": "Caller uses byte registers."
+      }
+    },
+    {
+      "at": "01B7A9",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "Retire one record.",
+      "notes": {
+        "01B7A9": "Debit the player's primary count.",
+        "01B7AC": "Debit the player's secondary count.",
+        "01B7AF": "Debit the global count.",
+        "01B7B2": "Clear the slot with the larger record cleanup service."
+      }
+    },
+    {
+      "at": "02D933",
+      "count": 7,
+      "m": 8,
+      "x": 8,
+      "role": "Clear a weapon slot.",
+      "notes": {
+        "02D935": "Clear activity and main state.",
+        "02D937": "Clear both action bytes.",
+        "02D939": "Clear visibility and marker.",
+        "02D93B": "Also clear the +$2C word. Neither the pointer at +$20 nor velocity is cleared here."
+      }
+    },
+    {
+      "at": "02D8C4",
+      "count": 13,
+      "m": 8,
+      "x": 16,
+      "role": "Find a free weapon record.",
+      "notes": {
+        "02D8C6": "Start each search from $10D8.",
+        "02D8C9": "Both header bytes must be zero.",
+        "02D8CC": "Return Z set on the first match.",
+        "02D8D0": "Advance by $40.",
+        "02D8D4": "Stop before $1318.",
+        "02D8DB": "Return one with Z clear and 16-bit indices."
+      }
+    },
+    {
+      "at": "02D8C1",
+      "count": 2,
+      "m": 16,
+      "x": 16,
+      "role": "Return a free weapon slot.",
+      "notes": {
+        "02D8C1": "Set Z and byte A while retaining 16-bit X."
+      }
+    },
+    {
+      "at": "018C2F",
+      "count": 10,
+      "m": 8,
+      "x": 8,
+      "role": "Resolve the current player attachment.",
+      "notes": {
+        "018C34": "Mask the player's selector to seven bits.",
+        "018C38": "Read a byte offset from the long-indexed table.",
+        "018C40": "A nonzero entry identifies the coordinate pair.",
+        "018C42": "Return carry set with the previous coordinates untouched."
+      }
+    },
+    {
+      "at": "018C45",
+      "count": 23,
+      "m": 16,
+      "x": 16,
+      "role": "Place an attached record using signed offsets.",
+      "notes": {
+        "018C45": "Read the signed vertical offset.",
+        "018C55": "Add to player Y.",
+        "018C58": "Preserve the fraction.",
+        "018C5A": "Read the signed horizontal offset.",
+        "018C69": "Player +$11 bit 6 negates it independently of the disc's original facing.",
+        "018C73": "Add to player X.",
+        "018C78": "Signal success.",
+        "018C79": "Always return byte widths."
+      }
+    },
+    {
+      "at": "018CA4",
+      "count": 7,
+      "m": 16,
+      "x": 8,
+      "role": "Apply the record's horizontal orientation.",
+      "notes": {
+        "018CA7": "Read bit 6 of +$11 through word BIT.",
+        "018CA9": "Clear leaves the signed input intact.",
+        "018CAB": "Negate the word for set bit 6."
+      }
+    },
+    {
+      "at": "018CB0",
+      "count": 1,
+      "m": 16,
+      "x": 8,
+      "role": "Return the negated speed.",
+      "notes": {
+        "018CB0": "Restore M16 from the disc caller."
+      }
+    },
+    {
+      "at": "018CB1",
+      "count": 1,
+      "m": 16,
+      "x": 8,
+      "role": "Preserve the unmodified speed.",
+      "notes": {
+        "018CB1": "Restore the caller's status."
+      }
+    },
+    {
+      "at": "018CB2",
+      "count": 1,
+      "m": 16,
+      "x": 8,
+      "role": "Return the unmodified speed.",
+      "notes": {
+        "018CB2": "These disc callers use 16-bit A."
+      }
+    },
+    {
+      "at": "02D6F8",
+      "count": 17,
+      "m": 8,
+      "x": 8,
+      "role": "Apply both acceleration bytes before free movement.",
+      "notes": {
+        "02D6FE": "Isolate the unsigned low byte at +$1E.",
+        "02D701": "Form acceleration minus vertical velocity.",
+        "02D707": "Negation produces old vertical velocity minus acceleration.",
+        "02D70C": "Isolate the high acceleration byte at +$1F.",
+        "02D715": "Save old horizontal velocity minus that byte.",
+        "02D717": "Continue with signed Q8 integration."
+      }
+    },
+    {
+      "at": "02D78F",
+      "count": 25,
+      "m": 16,
+      "x": 8,
+      "role": "Integrate the updated velocities.",
+      "notes": {
+        "02D793": "Add X speed into the fraction and low pixel byte.",
+        "02D7A0": "Propagate signed carry.",
+        "02D7A9": "Subtract Y speed from the fraction and low pixel byte.",
+        "02D7BB": "Propagate signed borrow.",
+        "02D7C0": "Restore the status saved by the acceleration helper."
+      }
+    },
+    {
+      "at": "02D7C1",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Finish free integration.",
+      "notes": {
+        "02D7C1": "Return with the action's byte widths."
+      }
+    },
+    {
+      "at": "04A44A",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Locate a candidate for the original disc.",
+      "notes": {
+        "04A44A": "The same allocator later serves both link requests. It returns 16-bit indices."
+      }
+    },
+    {
+      "at": "04A44E",
+      "count": 34,
+      "m": 8,
+      "x": 16,
+      "role": "Test the builder before activating the original record.",
+      "notes": {
+        "04A44E": "Failure bypasses the debit.",
+        "04A450": "Invoke the shared shot builder.",
+        "04A453": "Reject a zero result flag.",
+        "04A456": "Save the type plus one before the late player gate.",
+        "04A470": "The activation check is later than the builder.",
+        "04A474": "Count the disc once in the player header.",
+        "04A476": "Increment the slot activity.",
+        "04A485": "Start with a zero subtype.",
+        "04A48A": "The nonzero blade selection preserves zero.",
+        "04A48F": "Store disc subtype zero.",
+        "04A498": "Consult the post-launch policy by type plus one."
+      }
+    },
+    {
+      "at": "04A4CA",
+      "count": 21,
+      "m": 8,
+      "x": 16,
+      "role": "Check request and existing occupancy before remapping.",
+      "notes": {
+        "04A4CC": "A zero request bypasses the extra restrictions.",
+        "04A4D2": "Read the selection.",
+        "04A4E8": "The charged blade path requires no outstanding primary count.",
+        "04A4EE": "Both auxiliary restrictions must be clear.",
+        "04A4F0": "A denied request returns with Z set."
+      }
+    },
+    {
+      "at": "04A4F3",
+      "count": 49,
+      "m": 8,
+      "x": 16,
+      "role": "Select the charged weapon ID in the builder.",
+      "notes": {
+        "04A4F7": "Preserve the candidate slot in Y.",
+        "04A507": "Read the provisional type.",
+        "04A50A": "Write it before testing the special-weapon selection.",
+        "04A521": "Selection zero bypasses the special remap.",
+        "04A52B": "A set bit 3 bypasses the usual debit routine.",
+        "04A52F": "The ordinary route calls the energy helper.",
+        "04A532": "Carry set rejects the launch.",
+        "04A53C": "Selection eight gives column four.",
+        "04A53E": "Add the row displacement from the debit routine.",
+        "04A541": "TAX is wide and requires a zero hidden high byte for this row.",
+        "04A542": "Column four plus $0B selects $06:B39A, value $13.",
+        "04A547": "Replace the provisional type.",
+        "04A552": "Restore the candidate X and return its nonzero flag."
+      }
+    },
+    {
+      "at": "04A55A",
+      "count": 46,
+      "m": 8,
+      "x": 16,
+      "role": "Debit the selected weapon and choose the charged row.",
+      "notes": {
+        "04A563": "Keep the low request byte.",
+        "04A566": "Load the player's even selection.",
+        "04A56B": "Selection eight reads a base cost of $0100.",
+        "04A57C": "Halve the initial cost only on the tested two-bit match.",
+        "04A585": "A zero low fourteen-bit reserve goes to failure.",
+        "04A58B": "An insufficient nonzero reserve saturates at zero.",
+        "04A596": "Default to the ordinary row.",
+        "04A59F": "Request four takes the extra debit.",
+        "04A5A4": "Selection eight reads $0200 here.",
+        "04A5B2": "Bit zero alone halves the extra cost.",
+        "04A5C7": "Store the saturated balance with both high flags set.",
+        "04A5CD": "Select row $0B even if the balance reached zero.",
+        "04A5D0": "Restore wide indices before pulling Y."
+      }
+    },
+    {
+      "at": "04A5D1",
+      "count": 3,
+      "m": 8,
+      "x": 16,
+      "role": "Return builder debit success.",
+      "notes": {
+        "04A5D2": "Clear carry after restoring flags."
+      }
+    },
+    {
+      "at": "04A5D4",
+      "count": 1,
+      "m": 16,
+      "x": 8,
+      "role": "Restore the saved widths after a rejected debit.",
+      "notes": {
+        "04A5D4": "No reserve was available."
+      }
+    },
+    {
+      "at": "04A5D5",
+      "count": 3,
+      "m": 8,
+      "x": 16,
+      "role": "Return failure.",
+      "notes": {
+        "04A5D6": "Return both C and Z set."
+      }
+    },
+    {
+      "at": "02D636",
+      "count": 18,
+      "m": 8,
+      "x": 8,
+      "role": "Refresh the slot using the new integer coordinates.",
+      "notes": {
+        "02D642": "Horizontal acceptance is -32 through 287 relative to camera X.",
+        "02D651": "Vertical acceptance is -32 through 255.",
+        "02D658": "Rejection clears visibility without touching the main state."
+      }
+    },
+    {
+      "at": "02D65B",
+      "count": 8,
+      "m": 16,
+      "x": 8,
+      "role": "Publish the new visibility flags.",
+      "notes": {
+        "02D65F": "The next scan masks $81 down to one.",
+        "02D669": "Submit by the record's queue index."
+      }
+    }
+  ],
+  "fields": [
+    {
+      "base": "Player weapon direct page",
+      "offset": "+$00",
+      "size": 1,
+      "meaning": "Positive activity one on the disc and successfully allocated links. A restricted scan only runs negative records.",
+      "refs": [
+        "04A476",
+        "01B502",
+        "80DBA7",
+        "80DBCD"
+      ]
+    },
+    {
+      "base": "Player weapon direct page",
+      "offset": "+$01",
+      "size": 1,
+      "meaning": "Even main-state offset. Two runs the action table. $0A performs the actual counter decrements and header clears.",
+      "refs": [
+        "01B423",
+        "01B436",
+        "01B531",
+        "01B53C",
+        "01B680",
+        "01B69F",
+        "01B74E"
+      ]
+    },
+    {
+      "base": "Player weapon direct page",
+      "offset": "+$02",
+      "size": 1,
+      "meaning": "Even action offset zero through $12. Only the disc uses actions zero through eight, the hub uses $0A and the cable advances from $0C to $12.",
+      "refs": [
+        "01B543",
+        "01B4BC",
+        "01B4D6",
+        "01B56E",
+        "01B637",
+        "01B6D7",
+        "01B71E"
+      ]
+    },
+    {
+      "base": "Player weapon direct page",
+      "offset": "+$04",
+      "size": 3,
+      "meaning": "Fraction and X word. Attachment replaces integer pixels only. Free integration updates all three bytes.",
+      "refs": [
+        "018C76",
+        "01B5AA",
+        "01B650",
+        "02D795",
+        "02D7A2"
+      ]
+    },
+    {
+      "base": "Player weapon direct page",
+      "offset": "+$07",
+      "size": 3,
+      "meaning": "Fraction and Y word. Attached motion adds signed orbit displacement. Free integration subtracts the velocity.",
+      "refs": [
+        "018C58",
+        "01B663",
+        "02D7AB",
+        "02D7BE"
+      ]
+    },
+    {
+      "base": "Player weapon direct page",
+      "offset": "+$0A",
+      "size": 1,
+      "meaning": "Weapon type $13 copied to each component.",
+      "refs": [
+        "04A547",
+        "01B505",
+        "01B507",
+        "80DBFF"
+      ]
+    },
+    {
+      "base": "Player weapon direct page",
+      "offset": "+$0B",
+      "size": 1,
+      "meaning": "Zero disc, one hub, two cable. Every nonzero subtype other than one follows the cable branch.",
+      "refs": [
+        "04A48F",
+        "01B45E",
+        "01B512",
+        "01B521"
+      ]
+    },
+    {
+      "base": "Player weapon direct page",
+      "offset": "+$0C",
+      "size": 2,
+      "meaning": "Parent direct-page address copied to each link. The child checks parent state and +$30, with no owner-type or generation test here.",
+      "refs": [
+        "01B518",
+        "01B52C",
+        "01B6B0",
+        "01B722"
+      ]
+    },
+    {
+      "base": "Player weapon direct page",
+      "offset": "+$0E",
+      "size": 1,
+      "meaning": "Visibility. Free flight tests the previous low bits after motion and before a fresh bounds check.",
+      "refs": [
+        "80DBFD",
+        "01B699",
+        "02D658",
+        "02D65F"
+      ]
+    },
+    {
+      "base": "Player weapon direct page",
+      "offset": "+$10",
+      "size": 1,
+      "meaning": "Resource index $FF. A word BIT here takes V from the next byte.",
+      "refs": [
+        "01B43A",
+        "01B59F",
+        "018CA7"
+      ]
+    },
+    {
+      "base": "Player weapon direct page",
+      "offset": "+$11",
+      "size": 1,
+      "meaning": "Facing in bit 6. Copied from the player on disc initialization, masked on the rotating cable, restored for retraction.",
+      "refs": [
+        "01B46F",
+        "01B50C",
+        "01B5D2",
+        "01B703",
+        "01B72E"
+      ]
+    },
+    {
+      "base": "Player weapon direct page",
+      "offset": "+$16",
+      "size": 1,
+      "meaning": "Sequence group $0C for all three records.",
+      "refs": [
+        "01B449",
+        "01B484",
+        "01B4C8",
+        "01B4E2"
+      ]
+    },
+    {
+      "base": "Player weapon direct page",
+      "offset": "+$17",
+      "size": 1,
+      "meaning": "Selector with pending bit 7. The rotating cable reissues it even on an unchanged angle.",
+      "refs": [
+        "01B6C5",
+        "01B6CB",
+        "01B712",
+        "01B73C"
+      ]
+    },
+    {
+      "base": "Player weapon direct page",
+      "offset": "+$1A",
+      "size": 2,
+      "meaning": "Signed Q8 horizontal velocity. A straight miss stores signed eight pixels per call. Orbit loss doubles a table word.",
+      "refs": [
+        "01B4A1",
+        "01B589",
+        "01B62B",
+        "01B76B",
+        "02D715"
+      ]
+    },
+    {
+      "base": "Player weapon direct page",
+      "offset": "+$1C",
+      "size": 2,
+      "meaning": "Signed Q8 vertical speed, positive upward. Cleared on straight release and initially $0800 on the reaction path.",
+      "refs": [
+        "01B4A3",
+        "01B58B",
+        "01B631",
+        "01B765",
+        "02D707"
+      ]
+    },
+    {
+      "base": "Player weapon direct page",
+      "offset": "+$1E",
+      "size": 2,
+      "meaning": "Unsigned acceleration bytes Y then X, subtracted separately before motion. The disc starts with word $E000. Only the straight miss replaces that pair with $0040 in the reviewed controller.",
+      "refs": [
+        "01B48E",
+        "01B490",
+        "01B590",
+        "02D6FC",
+        "02D70A"
+      ]
+    },
+    {
+      "base": "Player weapon direct page",
+      "offset": "+$20",
+      "size": 2,
+      "meaning": "Centered contact descriptor $06:BA82 with half extents 13 by 10. Only the disc initializes this pointer in the shown branches.",
+      "refs": [
+        "01B4A5",
+        "01B4A8"
+      ]
+    },
+    {
+      "base": "Player weapon direct page",
+      "offset": "+$30",
+      "size": 1,
+      "meaning": "Zero on the disc, one on the links after setup. A nonzero parent byte retires the link.",
+      "refs": [
+        "01B442",
+        "01B4BE",
+        "01B4D8",
+        "01B535",
+        "01B753"
+      ]
+    },
+    {
+      "base": "Player weapon direct page",
+      "offset": "+$31",
+      "size": 2,
+      "meaning": "Constructed as two one-byte stores for $05:E0E4. The shared $04:BCA2 service resolves a relative word. No contiguous pointer operand exists at these stores.",
+      "refs": [
+        "01B44D",
+        "01B451",
+        "01B488"
+      ]
+    },
+    {
+      "base": "Player weapon direct page",
+      "offset": "+$33",
+      "size": 4,
+      "meaning": "Saved integer X and Y words copied to an optional reaction effect. Their producer is outside this branch.",
+      "refs": [
+        "01B79D",
+        "01B7A2"
+      ]
+    },
+    {
+      "base": "Player weapon direct page",
+      "offset": "+$38",
+      "size": 1,
+      "meaning": "Extent in eight-pixel steps or remaining turns. Rotation begins at 32 and restores extent ten on the final odd turn.",
+      "refs": [
+        "01B453",
+        "01B572",
+        "01B597",
+        "01B5C8",
+        "01B607",
+        "01B611",
+        "01B684"
+      ]
+    },
+    {
+      "base": "Player weapon direct page",
+      "offset": "+$39",
+      "size": 1,
+      "meaning": "Even orbit byte index modulo 64. Initial $10 for right and $30 for left. Doubled for launch velocity words.",
+      "refs": [
+        "01B477",
+        "01B47D",
+        "01B61A",
+        "01B621",
+        "01B63B"
+      ]
+    },
+    {
+      "base": "Player weapon direct page",
+      "offset": "+$3A",
+      "size": 1,
+      "meaning": "Signed angular step +2 or -2 selected by facing and directional input.",
+      "refs": [
+        "01B457",
+        "01B5DC",
+        "01B5EC",
+        "01B616"
+      ]
+    },
+    {
+      "base": "Player weapon direct page",
+      "offset": "+$3B",
+      "size": 1,
+      "meaning": "Age incremented before dispatch. Extension, rotation and retraction change their counters only on odd calls.",
+      "refs": [
+        "01B455",
+        "01B541",
+        "01B55C",
+        "01B601",
+        "01B674"
+      ]
+    },
+    {
+      "base": "Player weapon direct page",
+      "offset": "+$3C",
+      "size": 1,
+      "meaning": "Hold countdown overwritten with 120 on entry. Zero on decrement prevents steering that call.",
+      "refs": [
+        "01B56A",
+        "01B5BB",
+        "01B5BD"
+      ]
+    },
+    {
+      "base": "Low RAM mirror",
+      "offset": "$09EF",
+      "size": 1,
+      "meaning": "Player attachment selector masked to seven bits. A zero directory result means no socket.",
+      "refs": [
+        "018C31",
+        "018C34",
+        "018C38"
+      ]
+    },
+    {
+      "base": "Low RAM mirror",
+      "offset": "$0A0D",
+      "size": 1,
+      "meaning": "Primary player count. The launcher credits the disc, each extra record credits itself and all debit on main $0A.",
+      "refs": [
+        "04A474",
+        "01B4C0",
+        "01B4DA",
+        "01B7A9"
+      ]
+    },
+    {
+      "base": "Low RAM mirror",
+      "offset": "$0A0F",
+      "size": 1,
+      "meaning": "Held directions with vertical bits $08 and $04. Up wins on a simultaneous pair.",
+      "refs": [
+        "01B5BF",
+        "01B5C2",
+        "01B5CA"
+      ]
+    },
+    {
+      "base": "Low RAM mirror",
+      "offset": "$0A28",
+      "size": 1,
+      "meaning": "Player pose timer incremented on attached action calls including timeout and transition updates.",
+      "refs": [
+        "01B574",
+        "01B5B8",
+        "01B5FE",
+        "01B671"
+      ]
+    },
+    {
+      "base": "Low RAM mirror",
+      "offset": "$0A55",
+      "size": 1,
+      "meaning": "Second player count, credited separately by every successful record initialization.",
+      "refs": [
+        "01B47F",
+        "01B4C3",
+        "01B4DD",
+        "01B7AC"
+      ]
+    },
+    {
+      "base": "Low RAM mirror",
+      "offset": "$1F35",
+      "size": 1,
+      "meaning": "Global record count. Every component increments at setup and decrements on its own retirement.",
+      "refs": [
+        "01B444",
+        "01B7AF"
+      ]
+    },
+    {
+      "base": "Low RAM mirror",
+      "offset": "$1F25",
+      "size": 1,
+      "meaning": "Pass gate sampled after each slot. A change switches scan policy starting at the next slot.",
+      "refs": [
+        "80DBAE",
+        "80DBDC"
+      ]
+    },
+    {
+      "base": "ROM bank $06",
+      "offset": "$BA86",
+      "size": 64,
+      "meaning": "32 signed displacement pairs indexed directly by the even angle. Independent of the launch rounding.",
+      "refs": [
+        "01B63F",
+        "01B652"
+      ]
+    },
+    {
+      "base": "ROM bank $06",
+      "offset": "$E18E",
+      "size": 128,
+      "meaning": "32 signed Q8 velocity pairs. Double the angle to obtain the word-pair byte offset, then double both values.",
+      "refs": [
+        "01B623",
+        "01B627",
+        "01B62D"
+      ]
+    }
+  ],
+  "pointers": [
+    {
+      "at": "80F7CE",
+      "use": "80DC03",
+      "target": "80F853",
+      "width": 2,
+      "meaning": "Weapon ID $13 selects the word at $F7A8 + $26.",
+      "bank": "80"
+    },
+    {
+      "at": "01B428",
+      "use": "01B425",
+      "target": "01B434",
+      "width": 2,
+      "meaning": "Initialize.",
+      "bank": "01"
+    },
+    {
+      "at": "01B42A",
+      "use": "01B425",
+      "target": "01B521",
+      "width": 2,
+      "meaning": "Check attachments and dispatch actions.",
+      "bank": "01"
+    },
+    {
+      "at": "01B42C",
+      "use": "01B425",
+      "target": "01B75C",
+      "width": 2,
+      "meaning": "Reaction entry four.",
+      "bank": "01"
+    },
+    {
+      "at": "01B42E",
+      "use": "01B425",
+      "target": "01B753",
+      "width": 2,
+      "meaning": "Clear the marker and resume action dispatch.",
+      "bank": "01"
+    },
+    {
+      "at": "01B430",
+      "use": "01B425",
+      "target": "01B75C",
+      "width": 2,
+      "meaning": "Reaction entry eight aliases entry four.",
+      "bank": "01"
+    },
+    {
+      "at": "01B432",
+      "use": "01B425",
+      "target": "01B7A9",
+      "width": 2,
+      "meaning": "Retire one slot.",
+      "bank": "01"
+    },
+    {
+      "at": "01B548",
+      "use": "01B545",
+      "target": "01B55C",
+      "width": 2,
+      "meaning": "Disc extension.",
+      "bank": "01"
+    },
+    {
+      "at": "01B54A",
+      "use": "01B545",
+      "target": "01B5B8",
+      "width": 2,
+      "meaning": "Disc wait.",
+      "bank": "01"
+    },
+    {
+      "at": "01B54C",
+      "use": "01B545",
+      "target": "01B5FE",
+      "width": 2,
+      "meaning": "Disc rotation.",
+      "bank": "01"
+    },
+    {
+      "at": "01B54E",
+      "use": "01B545",
+      "target": "01B671",
+      "width": 2,
+      "meaning": "Disc retraction.",
+      "bank": "01"
+    },
+    {
+      "at": "01B550",
+      "use": "01B545",
+      "target": "01B689",
+      "width": 2,
+      "meaning": "Free flight.",
+      "bank": "01"
+    },
+    {
+      "at": "01B552",
+      "use": "01B545",
+      "target": "01B6A6",
+      "width": 2,
+      "meaning": "Hub.",
+      "bank": "01"
+    },
+    {
+      "at": "01B554",
+      "use": "01B545",
+      "target": "01B6AE",
+      "width": 2,
+      "meaning": "Cable extension.",
+      "bank": "01"
+    },
+    {
+      "at": "01B556",
+      "use": "01B545",
+      "target": "01B6E3",
+      "width": 2,
+      "meaning": "Waiting cable.",
+      "bank": "01"
+    },
+    {
+      "at": "01B558",
+      "use": "01B545",
+      "target": "01B6F6",
+      "width": 2,
+      "meaning": "Rotating cable.",
+      "bank": "01"
+    },
+    {
+      "at": "01B55A",
+      "use": "01B545",
+      "target": "01B720",
+      "width": 2,
+      "meaning": "Retracting cable.",
+      "bank": "01"
+    },
+    {
+      "at": "01B4A6",
+      "use": "01B4A5",
+      "target": "06BA82",
+      "width": 2,
+      "meaning": "Disc contact descriptor, DBR $06.",
+      "bank": "06"
+    },
+    {
+      "at": "018C39",
+      "use": "018C38",
+      "target": "399000",
+      "width": 3,
+      "meaning": "Attachment index directory."
+    },
+    {
+      "at": "018C46",
+      "use": "018C45",
+      "target": "399064",
+      "width": 3,
+      "meaning": "Signed attachment pair table."
+    },
+    {
+      "at": "01B628",
+      "use": "01B627",
+      "target": "06E18E",
+      "width": 2,
+      "meaning": "X speed base with four-byte pair stride in DBR $06.",
+      "bank": "06"
+    },
+    {
+      "at": "01B62E",
+      "use": "01B62D",
+      "target": "06E190",
+      "width": 2,
+      "meaning": "Y speed base with the same stride.",
+      "bank": "06"
+    },
+    {
+      "at": "01B640",
+      "use": "01B63F",
+      "target": "06BA86",
+      "width": 2,
+      "meaning": "X displacement base with two-byte pair stride.",
+      "bank": "06"
+    },
+    {
+      "at": "01B653",
+      "use": "01B652",
+      "target": "06BA87",
+      "width": 2,
+      "meaning": "Y displacement base with the same stride.",
+      "bank": "06"
+    },
+    {
+      "at": "04A543",
+      "use": "04A542",
+      "target": "06B38B",
+      "width": 2,
+      "meaning": "Remap directory in DBR $06, two rows of eleven bytes.",
+      "bank": "06"
+    },
+    {
+      "at": "04A56C",
+      "use": "04A56B",
+      "target": "06B352",
+      "width": 2,
+      "meaning": "Base energy costs indexed by even selection.",
+      "bank": "06"
+    },
+    {
+      "at": "04A5A5",
+      "use": "04A5A4",
+      "target": "06B368",
+      "width": 2,
+      "meaning": "Additional costs indexed by even selection.",
+      "bank": "06"
+    },
+    {
+      "at": "80DBAC",
+      "use": "80DBAB",
+      "target": "80DBEF",
+      "width": 2,
+      "meaning": "Enter through the snapshot path.",
+      "bank": "80"
+    },
+    {
+      "at": "80DBD0",
+      "use": "80DBCF",
+      "target": "80DBF9",
+      "width": 2,
+      "meaning": "The restricted dispatch bypasses the position snapshots.",
+      "bank": "80"
+    },
+    {
+      "at": "80DBD9",
+      "use": "80DBD8",
+      "target": "02D636",
+      "width": 3,
+      "meaning": "Refresh without executing a weapon state."
+    },
+    {
+      "at": "80F854",
+      "use": "80F853",
+      "target": "01B423",
+      "width": 3,
+      "meaning": "Enter the charged Spinning Blade controller with D on the weapon."
+    },
+    {
+      "at": "01B45C",
+      "use": "01B45B",
+      "target": "018C2F",
+      "width": 2,
+      "meaning": "Try to place at the current firing attachment. Carry is ignored during this first dispatch.",
+      "bank": "01"
+    },
+    {
+      "at": "01B485",
+      "use": "01B484",
+      "target": "04B967",
+      "width": 3,
+      "meaning": "Initialize sequence four."
+    },
+    {
+      "at": "01B489",
+      "use": "01B488",
+      "target": "04BCA2",
+      "width": 3,
+      "meaning": "Service the initial change."
+    },
+    {
+      "at": "01B495",
+      "use": "01B494",
+      "target": "01802B",
+      "width": 3,
+      "meaning": "Issue the disc request once."
+    },
+    {
+      "at": "01B49E",
+      "use": "01B49D",
+      "target": "018CA4",
+      "width": 3,
+      "meaning": "Turn signed $F800 according to facing."
+    },
+    {
+      "at": "01B4AF",
+      "use": "01B4AE",
+      "target": "01B4F2",
+      "width": 2,
+      "meaning": "Request hub subtype one and ignore the returned carry.",
+      "bank": "01"
+    },
+    {
+      "at": "01B4B4",
+      "use": "01B4B3",
+      "target": "01B4F2",
+      "width": 2,
+      "meaning": "Independently request cable subtype two.",
+      "bank": "01"
+    },
+    {
+      "at": "01B4B7",
+      "use": "01B4B6",
+      "target": "02D636",
+      "width": 3,
+      "meaning": "Reach the queue even if either allocation failed."
+    },
+    {
+      "at": "01B4C9",
+      "use": "01B4C8",
+      "target": "04B967",
+      "width": 3,
+      "meaning": "Initialize sequence seven."
+    },
+    {
+      "at": "01B4CD",
+      "use": "01B4CC",
+      "target": "04BCA2",
+      "width": 3,
+      "meaning": "Consume the initial update."
+    },
+    {
+      "at": "01B4D1",
+      "use": "01B4D0",
+      "target": "02D636",
+      "width": 3,
+      "meaning": "Request visibility."
+    },
+    {
+      "at": "01B4E3",
+      "use": "01B4E2",
+      "target": "04B967",
+      "width": 3,
+      "meaning": "Initialize sequence five."
+    },
+    {
+      "at": "01B4E7",
+      "use": "01B4E6",
+      "target": "04BCA2",
+      "width": 3,
+      "meaning": "Consume the initial update."
+    },
+    {
+      "at": "01B4EF",
+      "use": "01B4EE",
+      "target": "02D636",
+      "width": 3,
+      "meaning": "Request visibility."
+    },
+    {
+      "at": "01B4FB",
+      "use": "01B4FA",
+      "target": "02D8C4",
+      "width": 3,
+      "meaning": "Seek a zero occupancy word."
+    },
+    {
+      "at": "01B526",
+      "use": "01B525",
+      "target": "018C2F",
+      "width": 2,
+      "meaning": "A link recomputes its own coordinates from the current player pose.",
+      "bank": "01"
+    },
+    {
+      "at": "01B578",
+      "use": "01B577",
+      "target": "018C2F",
+      "width": 2,
+      "meaning": "Recompute the current firing socket without changing the coordinates on a miss.",
+      "bank": "01"
+    },
+    {
+      "at": "01B586",
+      "use": "01B585",
+      "target": "018CA4",
+      "width": 3,
+      "meaning": "Direct the straight release along the stored facing."
+    },
+    {
+      "at": "01B593",
+      "use": "01B592",
+      "target": "01B697",
+      "width": 2,
+      "meaning": "Test the old visibility without taking a motion step on the release call.",
+      "bank": "01"
+    },
+    {
+      "at": "01B5AD",
+      "use": "01B5AC",
+      "target": "04B94A",
+      "width": 3,
+      "meaning": "Advance the control sequence."
+    },
+    {
+      "at": "01B5B1",
+      "use": "01B5B0",
+      "target": "04BCA2",
+      "width": 3,
+      "meaning": "Service the updated selector."
+    },
+    {
+      "at": "01B5B5",
+      "use": "01B5B4",
+      "target": "02D636",
+      "width": 3,
+      "meaning": "Refresh visibility after placement."
+    },
+    {
+      "at": "01B5DF",
+      "use": "01B5DE",
+      "target": "02D636",
+      "width": 3,
+      "meaning": "Only refresh on this transition, with no socket sample."
+    },
+    {
+      "at": "01B5EF",
+      "use": "01B5EE",
+      "target": "02D636",
+      "width": 3,
+      "meaning": "Leave the last coordinates in place this call."
+    },
+    {
+      "at": "01B61D",
+      "use": "01B61C",
+      "target": "018C2F",
+      "width": 2,
+      "meaning": "Try to refresh the player's firing point.",
+      "bank": "01"
+    },
+    {
+      "at": "01B666",
+      "use": "01B665",
+      "target": "04B94A",
+      "width": 3,
+      "meaning": "The attached path has M16. The detached branch has M8. Both services preserve caller widths."
+    },
+    {
+      "at": "01B66A",
+      "use": "01B669",
+      "target": "04BCA2",
+      "width": 3,
+      "meaning": "Service a pending selector change."
+    },
+    {
+      "at": "01B66E",
+      "use": "01B66D",
+      "target": "02D636",
+      "width": 3,
+      "meaning": "Refresh the current position."
+    },
+    {
+      "at": "01B687",
+      "use": "01B686",
+      "target": "01B577",
+      "width": 2,
+      "meaning": "Resume the shared socket check.",
+      "bank": "01"
+    },
+    {
+      "at": "01B68A",
+      "use": "01B689",
+      "target": "02D6F8",
+      "width": 3,
+      "meaning": "Subtract both stored accelerations from the velocities before integrating."
+    },
+    {
+      "at": "01B68E",
+      "use": "01B68D",
+      "target": "04B94A",
+      "width": 3,
+      "meaning": "Advance the sequence."
+    },
+    {
+      "at": "01B692",
+      "use": "01B691",
+      "target": "04BCA2",
+      "width": 3,
+      "meaning": "Service the selected change."
+    },
+    {
+      "at": "01B6A3",
+      "use": "01B6A2",
+      "target": "02D636",
+      "width": 3,
+      "meaning": "The current coordinates can clear +$0E for a later call."
+    },
+    {
+      "at": "01B6A7",
+      "use": "01B6A6",
+      "target": "04B94A",
+      "width": 3,
+      "meaning": "Advance while the link checks hold."
+    },
+    {
+      "at": "01B6AB",
+      "use": "01B6AA",
+      "target": "02D636",
+      "width": 3,
+      "meaning": "Refresh at this link's own socket."
+    },
+    {
+      "at": "01B6CE",
+      "use": "01B6CD",
+      "target": "04BCA2",
+      "width": 3,
+      "meaning": "Service the selector with wide indices."
+    },
+    {
+      "at": "01B6D2",
+      "use": "01B6D1",
+      "target": "02D636",
+      "width": 3,
+      "meaning": "Submit the cable."
+    },
+    {
+      "at": "01B6DC",
+      "use": "01B6DB",
+      "target": "04B967",
+      "width": 3,
+      "meaning": "Set sequence six."
+    },
+    {
+      "at": "01B6E0",
+      "use": "01B6DF",
+      "target": "04BCA2",
+      "width": 3,
+      "meaning": "Continue straight into the wait test."
+    },
+    {
+      "at": "01B6EF",
+      "use": "01B6EE",
+      "target": "02D636",
+      "width": 3,
+      "meaning": "Return through the queue service."
+    },
+    {
+      "at": "01B715",
+      "use": "01B714",
+      "target": "04BCA2",
+      "width": 3,
+      "meaning": "Service it on every such cable update."
+    },
+    {
+      "at": "01B745",
+      "use": "01B744",
+      "target": "04BCA2",
+      "width": 3,
+      "meaning": "Consume a new selector only on change."
+    },
+    {
+      "at": "01B75A",
+      "use": "01B759",
+      "target": "01B521",
+      "width": 2,
+      "meaning": "Re-enter the action dispatcher in this call.",
+      "bank": "01"
+    },
+    {
+      "at": "01B768",
+      "use": "01B767",
+      "target": "018CA4",
+      "width": 3,
+      "meaning": "Choose the opposite horizontal direction from straight release."
+    },
+    {
+      "at": "01B770",
+      "use": "01B76F",
+      "target": "01B775",
+      "width": 2,
+      "meaning": "Attempt a secondary effect before motion.",
+      "bank": "01"
+    },
+    {
+      "at": "01B773",
+      "use": "01B772",
+      "target": "01B521",
+      "width": 2,
+      "meaning": "Re-enter action dispatch without changing main state here.",
+      "bank": "01"
+    },
+    {
+      "at": "01B77B",
+      "use": "01B77A",
+      "target": "02D859",
+      "width": 3,
+      "meaning": "Allocate from the independent forty-slot pool."
+    },
+    {
+      "at": "01B7B3",
+      "use": "01B7B2",
+      "target": "02D933",
+      "width": 3,
+      "meaning": "Clear the slot with the larger record cleanup service."
+    },
+    {
+      "at": "04A44B",
+      "use": "04A44A",
+      "target": "02D8C4",
+      "width": 3,
+      "meaning": "The same allocator later serves both link requests. It returns 16-bit indices."
+    },
+    {
+      "at": "04A451",
+      "use": "04A450",
+      "target": "04A4CA",
+      "width": 2,
+      "meaning": "Invoke the shared shot builder.",
+      "bank": "04"
+    },
+    {
+      "at": "04A530",
+      "use": "04A52F",
+      "target": "04A55A",
+      "width": 2,
+      "meaning": "The ordinary route calls the energy helper.",
+      "bank": "04"
+    }
+  ]
+}

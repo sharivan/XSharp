@@ -1,0 +1,493 @@
+{
+  "id": "x2-pool-f59a-19",
+  "game": "X2",
+  "title": "Type 0 ID $19, one-pixel vertical camera step",
+  "summary": "USA X2. The sole type 0 ID $19 placement in the extracted events is stage 05, native index 7. Its record at $29:E5D1 has parameter 0, X $0180 (384), Y $0300 (768) and group-end flag 4. The immediately preceding type 1 ID $33 parameter $47 shares those coordinates and has a different dispatcher. Once invoked, $2A:F277 reads neither placement, subtype nor player position. It sets a one-time slot marker, can replace $1F36 with $80 and always advances integer camera Y by one. The sign of $1F3F controls only the replacement. The old Y is saved on every visit, including the first. Per-visit movement depends on the pool scan and on any other writers during the update.",
+  "sources": [
+    "XSharp.LevelSandbox/Assets/Levels/X2/05.xlevel",
+    "docs/parity/native-code/x2/x2-proximity.md",
+    "docs/parity/native-code/x2/x2-camera-scroll.md",
+    "docs/parity/native-code/x2/x2-gator-scroll.md"
+  ],
+  "blocks": [
+    {
+      "at": "80DB94",
+      "count": 10,
+      "role": "Resolve the stage stream in data bank $29.",
+      "m": 16,
+      "x": 8,
+      "notes": {
+        "80DB99": "Use DBR $29 for stage source data.",
+        "80DB9D": "Stage 5 supplies byte displacement $0A.",
+        "80DBA1": "The indexed word is $E59E. Walking the seven-byte records from group $04 to group $0C places event 7 at $29:E5D1."
+      }
+    },
+    {
+      "at": "80DD41",
+      "count": 11,
+      "role": "Allocate from the event family after the proximity test.",
+      "m": 16,
+      "x": 16,
+      "notes": {
+        "80DD47": "Restore source bank $29 for this record.",
+        "80DD4C": "Take the low nibble of the record type. This event selects zero.",
+        "80DD51": "Allocator returns byte A and word X. Failure bypasses all record writes."
+      }
+    },
+    {
+      "at": "00DA70",
+      "count": 2,
+      "role": "Resolve the family-specific allocator.",
+      "m": 16,
+      "x": 16,
+      "notes": {
+        "00DA72": "The four family entries are words in program bank $00. Type 0 uses the first."
+      }
+    },
+    {
+      "at": "00DA7D",
+      "count": 13,
+      "role": "Find a clear type 0 header.",
+      "m": 16,
+      "x": 16,
+      "notes": {
+        "00DA82": "Test +$00 and +$01 together. Both must be zero for allocation.",
+        "00DA85": "Success leaves X pointing at the free slot.",
+        "00DA8D": "Sixteen attempts at most.",
+        "00DA94": "A full pool returns 1 with Z clear."
+      }
+    },
+    {
+      "at": "00DAFF",
+      "count": 2,
+      "role": "Return successful allocation.",
+      "m": 16,
+      "x": 16,
+      "notes": {
+        "00DAFF": "Set Z and narrow A while preserving X16."
+      }
+    },
+    {
+      "at": "80DD55",
+      "count": 32,
+      "role": "Populate the item from the record only on successful allocation.",
+      "m": 8,
+      "x": 16,
+      "notes": {
+        "80DD55": "Failure jumps past the source marker and all slot writes.",
+        "80DD60": "Mark the compact row occupied in WRAM bank $7E.",
+        "80DD62": "Back to $29 for the seven-byte event.",
+        "80DD69": "The Y word is $0300.",
+        "80DD75": "Source byte 3 supplies $19.",
+        "80DD7B": "Source byte 4 supplies parameter 0.",
+        "80DD86": "Mask the high byte $81 to 1 for X $0180.",
+        "80DD8B": "Zero becomes positive 1. +$01 remains zero until the controller runs.",
+        "80DD92": "Keep the row offset in +$0C."
+      }
+    },
+    {
+      "at": "80CEDA",
+      "count": 3,
+      "role": "Select the alternate type 0 traversal.",
+      "m": 8,
+      "x": 8,
+      "notes": {
+        "80CEDA": "The zero path uses the ordinary pass.",
+        "80CEDC": "Otherwise start in the restricted pass."
+      }
+    },
+    {
+      "at": "80CEE1",
+      "count": 1,
+      "role": "Enter the ordinary traversal.",
+      "m": 8,
+      "x": 8,
+      "notes": {
+        "80CEE1": "Normal path starts with the first type 0 slot."
+      }
+    },
+    {
+      "at": "80CFA1",
+      "count": 16,
+      "role": "Normal pass over sixteen type 0 slots.",
+      "m": 8,
+      "x": 8,
+      "notes": {
+        "80CFA6": "Install the slot base as D.",
+        "80CFAB": "Skip zero status. Both signs of nonzero status dispatch here.",
+        "80CFAD": "Enter with the position snapshot enabled.",
+        "80CFB3": "A nonzero mode byte changes the pass for later slots.",
+        "80CFBE": "Stride $30 from $1518 through $17E8 inclusive."
+      }
+    },
+    {
+      "at": "80CFC3",
+      "count": 9,
+      "role": "Alternate type 0 scan for negative status.",
+      "m": 8,
+      "x": 8,
+      "notes": {
+        "80CFC5": "Start with D at $1518 and force both register widths to bytes.",
+        "80CFCD": "An inactive slot bypasses dispatch.",
+        "80CFCF": "A positive slot takes the visibility test.",
+        "80CFD1": "Negative status goes directly to the flag clear, skipping the position snapshot."
+      }
+    },
+    {
+      "at": "80CFD6",
+      "count": 12,
+      "role": "Test alternate visibility and advance the scan.",
+      "m": 8,
+      "x": 8,
+      "notes": {
+        "80CFD8": "Positive status needs bit 7 of +$0E to request a visibility check.",
+        "80CFDA": "Inside the camera margins this service publishes $81 to +$0E. Outside it clears +$0E.",
+        "80CFE1": "A cleared $1F28 rejoins the normal scan tail.",
+        "80CFE9": "Add $30 per slot, stopping before $1818."
+      }
+    },
+    {
+      "at": "80CFF1",
+      "count": 5,
+      "role": "Save integer position on ordinary dispatch.",
+      "m": 8,
+      "x": 8,
+      "notes": {
+        "80CFF5": "Store X in the slot snapshot.",
+        "80CFF9": "Store Y before entering the shared dispatch tail."
+      }
+    },
+    {
+      "at": "80CFFB",
+      "count": 7,
+      "role": "Read the type 0 slot selector.",
+      "m": 16,
+      "x": 8,
+      "notes": {
+        "80CFFB": "Either entry has byte indices. Normal entry has word A until this SEP.",
+        "80CFFF": "Clear bit 7 of +$0E before calling the handler.",
+        "80D003": "ID $19 times two is $32.",
+        "80D005": "Use program-bank word $80:F5CC. Bank $80 mirrors bank $00 here."
+      }
+    },
+    {
+      "at": "80F649",
+      "count": 2,
+      "role": "Bridge from the near dispatch to the far controller.",
+      "m": 8,
+      "x": 8,
+      "notes": {
+        "80F649": "The full long operand selects bank $2A.",
+        "80F64D": "RTL from $2A:F297 lands here. RTS resumes the slot scan."
+      }
+    },
+    {
+      "at": "2AF277",
+      "count": 14,
+      "role": "Mark the first visit and advance camera Y on every dispatch.",
+      "m": 8,
+      "x": 8,
+      "notes": {
+        "2AF279": "Any nonzero state skips just one increment.",
+        "2AF27B": "Zero becomes one with no extra setup delay.",
+        "2AF280": "Bit 7 set preserves the existing $1F36. Both branches advance Y.",
+        "2AF284": "Replace the entire byte with $80 when bit 7 of $1F3F is clear.",
+        "2AF287": "Clear carry and widen only A.",
+        "2AF28C": "Copy the old integer Y to $1E7C before the addition.",
+        "2AF292": "Write Y + 1 modulo $10000. The fractional byte is untouched.",
+        "2AF295": "Return in byte mode. No call, retirement or timer is present."
+      }
+    },
+    {
+      "at": "80DCA0",
+      "count": 11,
+      "role": "Compare current Y with the previous camera word in the proximity scanner.",
+      "m": 16,
+      "x": 16,
+      "notes": {
+        "80DCA6": "Skip the Y scan if unchanged.",
+        "80DCA8": "For an uninterrupted +1 write, the difference is positive.",
+        "80DCAE": "Negative differences sample the upper strip instead."
+      }
+    },
+    {
+      "at": "80DCBA",
+      "count": 13,
+      "role": "Build the lower scan strip.",
+      "m": 16,
+      "x": 16,
+      "notes": {
+        "80DCBE": "Start the strip 240 pixels below current camera Y.",
+        "80DCC6": "Use height 32 even for a one-pixel step.",
+        "80DCD6": "Begin at camera X minus 32 and call the strip scan."
+      }
+    },
+    {
+      "at": "80897E",
+      "count": 9,
+      "role": "One concrete main-loop consumer of the sign of $1F36.",
+      "m": 8,
+      "x": 8,
+      "notes": {
+        "80897E": "Call the object update before the proximity and camera-related passes.",
+        "80898A": "Only a negative completion byte enters the advance path.",
+        "80898F": "Two increments advance the script state by two. This consumer is conditional on the outer script reaching it."
+      }
+    }
+  ],
+  "fields": [
+    {
+      "base": "Type 0 slot D",
+      "offset": "+$00",
+      "size": 1,
+      "meaning": "Status tested by the alternate scan. Only a negative byte dispatches there.",
+      "refs": [
+        "80CFCB",
+        "80CFCF",
+        "80CFA9",
+        "00DA82",
+        "80DD8B"
+      ]
+    },
+    {
+      "base": "Type 0 slot D",
+      "offset": "+$01",
+      "size": 1,
+      "meaning": "First-visit marker. Only zero changes, and both cases execute the same camera step.",
+      "refs": [
+        "2AF277",
+        "2AF27B"
+      ]
+    },
+    {
+      "base": "Type 0 slot D",
+      "offset": "+$0A",
+      "size": 1,
+      "meaning": "Byte ID local to $F59A, doubled once for indexing.",
+      "refs": [
+        "80D001",
+        "80D003",
+        "80DD75"
+      ]
+    },
+    {
+      "base": "Type 0 slot D",
+      "offset": "+$0E",
+      "size": 1,
+      "meaning": "Bit 7 gates a visibility check on positive status and is cleared before either handler entry.",
+      "refs": [
+        "80CFD6",
+        "80CFFF"
+      ]
+    },
+    {
+      "base": "Type 0 slot D",
+      "offset": "+$22",
+      "size": 4,
+      "meaning": "Previous integer X and Y words, written on the ordinary path only.",
+      "refs": [
+        "80CFF5",
+        "80CFF9"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$1F3F",
+      "size": 1,
+      "meaning": "Bit 7 suppresses the write to $1F36 without suppressing the vertical step.",
+      "refs": [
+        "2AF27D",
+        "2AF280"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$1F36",
+      "size": 1,
+      "meaning": "Conditional $80 replacement. The handler never clears it.",
+      "refs": [
+        "2AF284",
+        "808987"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$1E60",
+      "size": 2,
+      "meaning": "Integer camera Y, advanced one pixel per handler invocation.",
+      "refs": [
+        "2AF289",
+        "2AF292"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$1E7C",
+      "size": 2,
+      "meaning": "Receives the pre-increment camera Y word on both branches.",
+      "refs": [
+        "2AF28C",
+        "80DCA3"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$1F28",
+      "size": 1,
+      "meaning": "Controls normal versus restricted traversal for the next slot. Both tails recheck the byte.",
+      "refs": [
+        "80CFB0",
+        "80CFB3",
+        "80CFDE",
+        "80CFE1"
+      ]
+    },
+    {
+      "base": "Type 0 slot D",
+      "offset": "+$0B",
+      "size": 1,
+      "meaning": "Event parameter zero. This handler does not read it.",
+      "refs": [
+        "80DD78",
+        "80DD7B"
+      ]
+    },
+    {
+      "base": "Type 0 slot D",
+      "offset": "+$0C",
+      "size": 2,
+      "meaning": "Compact source-row offset stored on successful placement.",
+      "refs": [
+        "80DD90",
+        "80DD92"
+      ]
+    },
+    {
+      "base": "Camera scan D = 0",
+      "offset": "+$02",
+      "size": 2,
+      "meaning": "Top edge of the strip for changed camera Y. Positive movement selects current camera Y plus $F0.",
+      "refs": [
+        "80DCB1",
+        "80DCC1"
+      ]
+    },
+    {
+      "base": "Camera scan D = 0",
+      "offset": "+$04",
+      "size": 2,
+      "meaning": "Strip height in pixels. The two directions both select $20.",
+      "refs": [
+        "80DCB6",
+        "80DCC6"
+      ]
+    }
+  ],
+  "pointers": [
+    {
+      "at": "80CFD2",
+      "width": 2,
+      "bank": "80",
+      "target": "80CFFB",
+      "use": "80CFD1",
+      "meaning": "Skip the ordinary position copy."
+    },
+    {
+      "at": "80CFDB",
+      "width": 3,
+      "target": "00D834",
+      "use": "80CFDA",
+      "meaning": "Conditional visibility test outside the controller."
+    },
+    {
+      "at": "80F5CC",
+      "width": 2,
+      "bank": "80",
+      "target": "80F649",
+      "use": "80D005",
+      "meaning": "Type 0 ID $19, pool word at $F59A + $32."
+    },
+    {
+      "at": "80F64A",
+      "width": 3,
+      "target": "2AF277",
+      "use": "80F649",
+      "meaning": "Type 0 ID $19 long controller entry."
+    },
+    {
+      "at": "80CFAE",
+      "width": 2,
+      "bank": "80",
+      "target": "80CFF1",
+      "use": "80CFAD",
+      "meaning": "Ordinary shared slot entry."
+    },
+    {
+      "at": "29D3DB",
+      "width": 2,
+      "bank": "29",
+      "target": "29E59E",
+      "use": "80DBA1",
+      "meaning": "Stage $05 stream, little-endian word in DBR $29 at $D3D1 + $0A."
+    },
+    {
+      "at": "80DD52",
+      "width": 3,
+      "target": "00DA70",
+      "use": "80DD51",
+      "meaning": "Select an allocation pool using X = two times the record family."
+    },
+    {
+      "at": "00DA75",
+      "width": 2,
+      "bank": "00",
+      "target": "00DA7D",
+      "use": "00DA72",
+      "meaning": "Type 0 allocator, program-bank table entry zero."
+    },
+    {
+      "at": "80CEDD",
+      "width": 2,
+      "bank": "80",
+      "target": "80CFC3",
+      "use": "80CEDC",
+      "meaning": "Restricted type 0 pass."
+    },
+    {
+      "at": "80CEE2",
+      "width": 2,
+      "bank": "80",
+      "target": "80CFA1",
+      "use": "80CEE1",
+      "meaning": "Ordinary type 0 pass."
+    },
+    {
+      "at": "80DCD7",
+      "width": 2,
+      "bank": "80",
+      "target": "80DCE9",
+      "use": "80DCD6",
+      "meaning": "Test a vertical strip after a detected change."
+    },
+    {
+      "at": "80897F",
+      "width": 2,
+      "bank": "80",
+      "target": "80CE73",
+      "use": "80897E",
+      "meaning": "Shared object update."
+    },
+    {
+      "at": "808982",
+      "width": 2,
+      "bank": "80",
+      "target": "80DC50",
+      "use": "808981",
+      "meaning": "Shared proximity pass."
+    }
+  ],
+  "gaps": [
+    "The static event and code do not establish the live camera trajectory or duration. Capture the slot status and $1F28 together with $1F3F, $1F36, $1E60 and $1E7C across the object and camera passes.",
+    "The adjacent type 1 event has no demonstrated ownership link to this controller. Runtime activation order and the ultimate consumer of the completion signal on this route remain unverified."
+  ]
+}

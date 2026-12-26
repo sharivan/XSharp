@@ -1,0 +1,1238 @@
+{
+  "id": "x1-shared-80c18d",
+  "game": "X1",
+  "title": "X1 stage-select window HDMA by progress mask",
+  "summary": "In the X1 USA stage selector, $80:C18D writes a six-record indirect HDMA list at $0B22. The count bytes span 224 lines. Two fixed edge runs surround four rows selected from an eight-bit progress mask. Only the two middle rows take an alternate address group for a completed regular selection in mode zero. All five near callers execute in bank $80 with D=$1E48 and M8/X8. The setup, per-visit refresh and publication to the live list are separate operations.",
+  "sources": [
+    "docs/parity/native-code/x1/x1-stage-route.md",
+    "tools/bizhawk/tests/test_mmx1_stage_route.py",
+    "XSharpShared/Graphics/Snes/SnesHdmaTable.cs",
+    "XSharpShared/Engine/Menus/X1PauseMenuRaster.cs",
+    "XSharpShared/Engine/Menus/NativeStageExitRules.cs",
+    "XSharp/Engine/StageProgress.cs",
+    "XSharp.Tests/NativeStageExitTests.cs",
+    "docs/native-pause-menus.md"
+  ],
+  "blocks": [
+    {
+      "at": "80C18D",
+      "m": 8,
+      "x": 8,
+      "count": 50,
+      "role": "Build six three-byte records, one terminating zero byte and one padding zero.",
+      "notes": {
+        "80C18D": "Widen A without touching the 8-bit indices. The short X immediates and one-byte STX stores require X8.",
+        "80C191": "First count $10 at $0B22.",
+        "80C197": "Write the low address $9BA3 immediately after the count.",
+        "80C19C": "Four interior records each have a $30 count.",
+        "80C1A1": "Isolate the first two-bit field of direct-page +$0D.",
+        "80C1A5": "The second word shift leaves carry clear for ADC because the masked input is 0..3.",
+        "80C1A9": "Store $9BA7 plus four times field 0.",
+        "80C1B3": "Bits 2..3 are already scaled by four.",
+        "80C1B6": "Word OR includes +$0F in the high byte. The next mask discards it.",
+        "80C1BC": "Carry was explicitly cleared. Add the low-byte union to $9BB7.",
+        "80C1C9": "Isolate bits 4..5, then shift down twice to retain the same four-byte spacing.",
+        "80C1CE": "Combine with the same +$0E offset, using OR rather than arithmetic addition.",
+        "80C1D7": "Write the second interior address using the $9BB7 base.",
+        "80C1E1": "Mask bits 6..7 and shift down four times. The fourth outgoing bit is guaranteed zero.",
+        "80C1EB": "Store $9BA7 plus four times field 3.",
+        "80C1F0": "End with $10 and the initial address again.",
+        "80C1F9": "A is still wide. Clear both $0B34 and $0B35.",
+        "80C1FC": "Return with A8, X8 and X=$10. The routine does not restore an arbitrary incoming M.",
+        "80C1F6": "Repeat $9BA3. On return the accumulator low byte is $A3 and the hidden high byte $9B. With binary arithmetic N=1 and Z,C,V=0. Y, D and DB are unchanged."
+      }
+    },
+    {
+      "at": "80BCD1",
+      "m": 8,
+      "x": 8,
+      "count": 14,
+      "role": "Stage-select dispatch installs direct page $1E48.",
+      "notes": {
+        "80BCD1": "Push the earlier direct page.",
+        "80BCD5": "PEA and PLD select $1E48 for all the stage-select fields below.",
+        "80BCD8": "Snapshot cursor column to +$22 and row to +$24.",
+        "80BCE0": "The even phase byte indexes program-bank $80 words at $BCEF. Each handler returns with RTS.",
+        "80BCE6": "Restore D before the next long call."
+      }
+    },
+    {
+      "at": "80BCF7",
+      "m": 8,
+      "x": 8,
+      "count": 46,
+      "role": "Phase zero initializes progress, cursor and the window mode.",
+      "notes": {
+        "80BCF9": "Set the next phase to 2.",
+        "80BCFD": "Clear the all-complete flag and the center-row offset.",
+        "80BD09": "Start transition step at 7. Mode +$03 starts at zero.",
+        "80BD0F": "Read eight high-byte flags, set up the base HDMA channel and detect completion.",
+        "80BD12": "Separate display control initializer. It follows the builder in ROM, without sharing an entry.",
+        "80BD18": "A zero stage is replaced by 1.",
+        "80BD23": "All eight bits set overrides the initial selection with 9.",
+        "80BD25": "Record the last valid stage. Decrement to index DB:$9B79 and DB:$9B82 for column and row.",
+        "80BD55": "Temporarily save $1E48. The following push and PLD select D=0 for intervening setup."
+      }
+    },
+    {
+      "at": "80BD98",
+      "m": 8,
+      "x": 8,
+      "count": 16,
+      "role": "An additional fifth call occurs during initialization.",
+      "notes": {
+        "80BD98": "Restore the stage-select direct page after temporary D=0.",
+        "80BDB4": "Build with +$0E still zero before calculating the selected-stage variant.",
+        "80BDB7": "Reserve four separate auxiliary descriptors.",
+        "80BDBC": "Use transition step 7 for the auxiliary lists.",
+        "80BDC2": "Only now update +$0E. A later builder visit consumes the change."
+      }
+    },
+    {
+      "at": "80BE07",
+      "m": 8,
+      "x": 8,
+      "count": 7,
+      "role": "End of initialization.",
+      "notes": {
+        "80BE0E": "Set the display-control shadow to 7.",
+        "80BE13": "Prime the three-visit interval."
+      }
+    },
+    {
+      "at": "80BE16",
+      "m": 8,
+      "x": 8,
+      "count": 11,
+      "role": "Phase 2 rebuilds the list before testing its transition timer.",
+      "notes": {
+        "80BE16": "Do this even when +$0C will remain nonzero.",
+        "80BE19": "DEC supplies the branch flags, so the helper's Z is irrelevant.",
+        "80BE1F": "Every third visit reload 3.",
+        "80BE23": "When the pre-decrement step is zero, leave this phase.",
+        "80BE26": "Otherwise reduce the step and update the other lists."
+      }
+    },
+    {
+      "at": "80BE2C",
+      "m": 8,
+      "x": 8,
+      "count": 13,
+      "role": "Finish opening on the eighth timer expiry.",
+      "notes": {
+        "80BE2E": "From step 7 the first seven expiries reduce to zero. The eighth selects phase 4, after 24 admitted phase-2 visits.",
+        "80BE37": "Clear the four auxiliary enables at the saved byte displacements. Do not clear the base record."
+      }
+    },
+    {
+      "at": "80BE4A",
+      "m": 8,
+      "x": 8,
+      "count": 12,
+      "role": "Phase 4 updates the cursor and then handles confirmation.",
+      "notes": {
+        "80BE4C": "The cursor routine always reaches the builder, even without movement.",
+        "80BE5D": "Only after the rebuild, test the command associated with the current cell.",
+        "80BE60": "Apply any remaining selection-dependent update."
+      }
+    },
+    {
+      "at": "80BE68",
+      "m": 8,
+      "x": 8,
+      "count": 3,
+      "role": "Phase 6 branches through an eleven-word confirmation table.",
+      "notes": {
+        "80BE6C": "Read +$02 as an even offset.",
+        "80BE6E": "Tail jump in program bank $80 keeps the dispatch return intact."
+      }
+    },
+    {
+      "at": "80BE87",
+      "m": 8,
+      "x": 8,
+      "count": 9,
+      "role": "Confirmation substate 0.",
+      "notes": {
+        "80BE89": "Move to substate 2.",
+        "80BE98": "Seed the first hold with four visits."
+      }
+    },
+    {
+      "at": "80BE9B",
+      "m": 8,
+      "x": 8,
+      "count": 23,
+      "role": "Odd-numbered entries in the first four pairs.",
+      "notes": {
+        "80BE9D": "Wait until +$0C expires.",
+        "80BE9F": "Advance the substate by two and set the next interval to one.",
+        "80BEA7": "Preserve DB across the wide block transfers.",
+        "80BECB": "Restore DB and return in byte mode."
+      }
+    },
+    {
+      "at": "80BED2",
+      "m": 8,
+      "x": 8,
+      "count": 22,
+      "role": "Alternating confirmation substate, repeated four times.",
+      "notes": {
+        "80BED4": "Return while the one-visit delay is nonzero.",
+        "80BED6": "Advance +$02 by two and normally reload four.",
+        "80BEEF": "Restore DB after the transfer.",
+        "80BEF7": "At the final transition to $12 replace the reload with 24."
+      }
+    },
+    {
+      "at": "80BF00",
+      "m": 8,
+      "x": 8,
+      "count": 14,
+      "role": "Confirmation substate $12 waits 24 visits.",
+      "notes": {
+        "80BF00": "Rebuild before every decrement.",
+        "80BF05": "On the expiry visit reset the auxiliary step and reserve auxiliary descriptors.",
+        "80BF18": "Load 3 for the next substate, $14."
+      }
+    },
+    {
+      "at": "80BF1F",
+      "m": 8,
+      "x": 8,
+      "count": 12,
+      "role": "Confirmation substate $14 closes the transition.",
+      "notes": {
+        "80BF1F": "Rebuild again before every timer check.",
+        "80BF28": "Reload 3 and step up until 7.",
+        "80BF2E": "The expiry after attaining 7 is the transition visit.",
+        "80BF33": "Other lists receive step values 1 through 7. +$0F cannot affect the masked center address."
+      }
+    },
+    {
+      "at": "80BF37",
+      "m": 8,
+      "x": 8,
+      "count": 8,
+      "role": "Finish on the eighth substate-$14 expiry.",
+      "notes": {
+        "80BF37": "Increment global $00D2 twice, independent of the local state byte.",
+        "80BF3D": "Reset the next two global bytes.",
+        "80BF48": "Clear $00B3 on exit."
+      }
+    },
+    {
+      "at": "80C13C",
+      "m": 8,
+      "x": 8,
+      "count": 20,
+      "role": "Pack stage progress and test the initial HDMA descriptor.",
+      "notes": {
+        "80C13C": "Clear the complete packed mask, independent of the selected stage.",
+        "80C140": "Offsets $0E,$0C,...,0 give $1F96 down to $1F88 in steps of two.",
+        "80C145": "Only bit 6 of each byte contributes.",
+        "80C14A": "Lookup DB:$9B8B by X/2, ordered by stage number minus one.",
+        "80C14D": "TSB accumulates the bit assigned to that stage.",
+        "80C153": "Start X at zero.",
+        "80C15C": "A becomes X+7. No TAX follows here.",
+        "80C15E": "The branch reloads at unchanged X. $80:955C normally clears the first enable before initialization."
+      }
+    },
+    {
+      "at": "80C160",
+      "m": 8,
+      "x": 8,
+      "count": 19,
+      "role": "Enable the base descriptor and detect completion.",
+      "notes": {
+        "80C160": "Increment absolute $0AA1, consistent with X=0 on this path.",
+        "80C165": "$44 selects indirect HDMA mode 4.",
+        "80C16A": "Target $26 selects four consecutive window-position registers $2126..$2129.",
+        "80C16F": "Compose the live list pointer $00:0AD2 with three byte stores.",
+        "80C17E": "$86 supplies the separate data bank for every indirect word in the list.",
+        "80C181": "Clear the first count byte before the builder fills it.",
+        "80C18A": "Only mask $FF increments the all-complete flag."
+      }
+    },
+    {
+      "at": "80C1FF",
+      "m": 8,
+      "x": 8,
+      "count": 19,
+      "role": "Neighboring display-control initializer.",
+      "notes": {
+        "80C201": "Initialize the layer-control shadow and then clear its companion.",
+        "80C215": "Write $A0 to $2125 and mirror it to $00C8.",
+        "80C222": "Prepare the second color-math shadow. This entry does not regenerate the six-record list."
+      }
+    },
+    {
+      "at": "80C231",
+      "m": 8,
+      "x": 8,
+      "count": 13,
+      "role": "Select the alternate group for the two center bands.",
+      "notes": {
+        "80C231": "Always default the modifier to zero.",
+        "80C235": "Only mode zero can set the modifier.",
+        "80C23B": "Stage code 9 bypasses the bit lookup.",
+        "80C23E": "For a regular remembered stage, lookup the same one-hot bit by stage minus one.",
+        "80C243": "If the bit is absent leave the modifier zero.",
+        "80C247": "Set $10 when it is present. The builder ORs this into two offsets only."
+      }
+    },
+    {
+      "at": "80BF4C",
+      "m": 8,
+      "x": 8,
+      "count": 17,
+      "role": "Cursor horizontal input.",
+      "notes": {
+        "80BF51": "No horizontal input skips to the vertical test.",
+        "80BF5A": "Increment and wrap the column modulo four.",
+        "80BF68": "Skip column 2 on a rightward crossing of an interior row."
+      }
+    },
+    {
+      "at": "80BF6D",
+      "m": 8,
+      "x": 8,
+      "count": 28,
+      "role": "Left and upward movement.",
+      "notes": {
+        "80BF7E": "Skip column 1 on an interior row moving left.",
+        "80BF84": "The no-horizontal branch still has the input byte in A.",
+        "80BF9D": "Wrap upward and skip row 1 in the interior columns."
+      }
+    },
+    {
+      "at": "80BFA2",
+      "m": 8,
+      "x": 8,
+      "count": 36,
+      "role": "Downward movement and common cursor refresh.",
+      "notes": {
+        "80BFB3": "Skip row 2 when moving down an interior column.",
+        "80BFC0": "Unchanged coordinates still reach both $C231 and $C18D.",
+        "80BFD2": "Use 4*row+column to read DB:$9B93. Regular stage pairs are 1/8, 3/4, 5/7 and 6/2 from top to bottom.",
+        "80BFD5": "A negative entry retains the prior stage. Code 9 also requires +$1E.",
+        "80BFDF": "Remember the eligible stage code.",
+        "80BFE1": "Calculate the modifier before building, unlike the first setup call.",
+        "80BFE4": "Rebuild on every phase-4 cursor update."
+      }
+    },
+    {
+      "at": "80C24A",
+      "m": 8,
+      "x": 8,
+      "count": 14,
+      "role": "Neighboring mode switch.",
+      "notes": {
+        "80C24D": "Keep the prior mode in +$14.",
+        "80C257": "Set the new mode from the caller's saved argument. The modifier is recalculated on a later cursor pass."
+      }
+    },
+    {
+      "at": "808281",
+      "m": 8,
+      "x": 16,
+      "count": 8,
+      "role": "End of $80:81E3. Prepare seven descriptor slots.",
+      "notes": {
+        "808281": "Restore byte A and indices for the slot loop.",
+        "808283": "Start the HDMA enable mask at zero.",
+        "808287": "Y starts at $70, selecting channel 7 for descriptor zero.",
+        "80828E": "Inactive contributes a clear carry."
+      }
+    },
+    {
+      "at": "808291",
+      "m": 8,
+      "x": 8,
+      "count": 26,
+      "role": "Copy active descriptor bytes to channel registers.",
+      "notes": {
+        "808294": "First active descriptor writes DMAP7 at $4370.",
+        "80829A": "BBAD7 receives $26 for the stage-select descriptor.",
+        "8082A0": "Write the live table address low, high and bank to channel offsets 2, 3, 4.",
+        "8082B2": "Write the indirect bank to channel offset 7.",
+        "8082B6": "Rotate activity into the mask.",
+        "8082BC": "Advance descriptor X by 7 while channel Y descends by $10.",
+        "8082C5": "A final clear carry leaves channel 0 disabled. Descriptor zero now occupies bit 7."
+      }
+    },
+    {
+      "at": "8083D9",
+      "m": 8,
+      "x": 8,
+      "count": 7,
+      "role": "Interrupt-side service selection.",
+      "notes": {
+        "8083DE": "A nonzero override forces index 4. Otherwise use $0BA1.",
+        "8083E8": "Index zero reads program-bank word $83EB."
+      }
+    },
+    {
+      "at": "8083F1",
+      "m": 8,
+      "x": 8,
+      "count": 21,
+      "role": "Publish the staged descriptors to the live window list.",
+      "notes": {
+        "808402": "If either $0B9D or $0BA0 is nonzero skip the channel refresh and copy.",
+        "808404": "Install channel settings and form the enable mask.",
+        "808413": "Block move source $00:0B22, destination $00:0AD2.",
+        "808419": "$004F means 80 bytes, larger than the builder's 20-byte write range.",
+        "80840C": "Write the mask to $420C.",
+        "80840F": "When the mask is zero, skip the live copy.",
+        "80841C": "MVN uses bank zero at both ends. The builder's terminator reaches $00:0AE4 and $00:0AE5."
+      }
+    },
+    {
+      "at": "80801B",
+      "m": 8,
+      "x": 8,
+      "count": 3,
+      "role": "Baseline data bank.",
+      "notes": {
+        "80801E": "Startup sets DB=$86 for absolute ROM lookups. The $80 JSR targets and indexed jumps use PBR."
+      }
+    },
+    {
+      "at": "80953F",
+      "m": 8,
+      "x": 8,
+      "count": 2,
+      "role": "Select stage-selection versus later scene states.",
+      "notes": {
+        "809541": "Read the program-bank word using the global displacement $D2."
+      }
+    },
+    {
+      "at": "809550",
+      "m": 8,
+      "x": 8,
+      "count": 16,
+      "role": "Stage-select route first-entry gate.",
+      "notes": {
+        "809552": "A nonzero $D3 goes directly to the selector.",
+        "809565": "If $1F9B is nonzero, enter the selector. Otherwise the route below moves to global offset 2.",
+        "80955C": "On first entry clear all HDMA descriptor enables."
+      }
+    },
+    {
+      "at": "809576",
+      "m": 8,
+      "x": 8,
+      "count": 1,
+      "role": "Stage-select route tail.",
+      "notes": {
+        "809576": "Jump within bank $80 to the direct-page setup."
+      }
+    },
+    {
+      "at": "808BCB",
+      "m": 8,
+      "x": 8,
+      "count": 9,
+      "role": "Descriptor reset preceding normal stage-select setup.",
+      "notes": {
+        "808BCB": "Clear the first enable before $C155 can test it. The remaining six enables are seven bytes apart.",
+        "808BE0": "Disable all hardware HDMA channels."
+      }
+    },
+    {
+      "at": "84AA06",
+      "m": 8,
+      "x": 8,
+      "count": 9,
+      "role": "Independent completion writer for ordinary stages.",
+      "notes": {
+        "84AA0B": "Stage values at least 9 branch elsewhere.",
+        "84AA0D": "For stage s from 1 through 8, X=2*(s-1).",
+        "84AA15": "Set bit 6 of the high byte that $80:C140 later tests. Preserve the other bits."
+      }
+    },
+    {
+      "at": "80C952",
+      "m": 8,
+      "x": 8,
+      "count": 10,
+      "role": "Compare the X1 pause-exit test with stage-select progress.",
+      "notes": {
+        "80C955": "Zero and values at least 9 take the failure path.",
+        "80C95D": "$1F86+2*stage equals $1F88+2*(stage-1).",
+        "80C962": "Bit 6 identifies ownership. Exit does not require a nonempty energy count."
+      }
+    },
+    {
+      "at": "80C965",
+      "m": 8,
+      "x": 8,
+      "count": 4,
+      "role": "Pause-exit rejection.",
+      "notes": {
+        "80C96B": "Return zero after the feedback request."
+      }
+    },
+    {
+      "at": "80C059",
+      "m": 8,
+      "x": 8,
+      "count": 6,
+      "role": "Commit the chosen stage.",
+      "notes": {
+        "80C059": "Write the chosen stage to $1F7A. The list builder itself never changes the stage.",
+        "80C05C": "Advance phase 4 to 6, clear its substate and increment +$15."
+      }
+    },
+    {
+      "at": "80C2FF",
+      "m": 8,
+      "x": 8,
+      "count": 51,
+      "role": "Neighboring auxiliary pointer update uses a separate step index.",
+      "notes": {
+        "80C305": "Temporarily set DB=$7F and preserve the input step.",
+        "80C30F": "$9EA2 plus 32 times the step, stored in fourteen strided word positions starting at $7F:D001.",
+        "80C344": "$9FA2 plus 16 times the step for the second list at $7F:D101.",
+        "80C371": "Restore DB and return with byte registers."
+      }
+    },
+    {
+      "at": "80C375",
+      "m": 8,
+      "x": 8,
+      "count": 11,
+      "role": "Auxiliary descriptor search, first iteration.",
+      "notes": {
+        "80C37E": "A free slot reaches allocation.",
+        "80C384": "Unlike $C15E, this path copies X+7 back to X before retrying."
+      }
+    },
+    {
+      "at": "80C387",
+      "m": 8,
+      "x": 8,
+      "count": 20,
+      "role": "Keep the first auxiliary offset and scan for the second.",
+      "notes": {
+        "80C387": "Remember the byte offset in +$10. The other iterations write +$11 through +$13.",
+        "80C39B": "Copy six control bytes from bank $86 after the enable field."
+      }
+    },
+    {
+      "at": "80C3AE",
+      "m": 8,
+      "x": 8,
+      "count": 20,
+      "role": "Second auxiliary allocation and third search.",
+      "notes": {
+        "80C3AE": "Save +$11 for later release."
+      }
+    },
+    {
+      "at": "80C3D5",
+      "m": 8,
+      "x": 8,
+      "count": 20,
+      "role": "Third auxiliary allocation and fourth search.",
+      "notes": {
+        "80C3D5": "Save +$12 for later release."
+      }
+    },
+    {
+      "at": "80C3FC",
+      "m": 8,
+      "x": 8,
+      "count": 27,
+      "role": "Final auxiliary allocation and count initialization.",
+      "notes": {
+        "80C3FC": "Save +$13. All four searches assume an available descriptor.",
+        "80C418": "Use WRAM bank $7F for two lists with fourteen $90 counts each.",
+        "80C428": "Terminate both lists at offset $2A.",
+        "80C42F": "Restore flags after DB."
+      }
+    },
+    {
+      "at": "80C430",
+      "m": 8,
+      "x": 8,
+      "count": 1,
+      "role": "Return to the transition caller.",
+      "notes": {
+        "80C430": "Byte widths restored for both call sites."
+      }
+    },
+    {
+      "at": "8094D1",
+      "m": 8,
+      "x": 8,
+      "count": 8,
+      "role": "Outer control loop.",
+      "notes": {
+        "8094DB": "Index 2 reads $80:94E5 and reaches the $D2 dispatch.",
+        "8094E1": "Each pass returns to the outer index read."
+      }
+    },
+    {
+      "at": "808168",
+      "m": 8,
+      "x": 8,
+      "count": 17,
+      "role": "Interrupt entry and register context.",
+      "notes": {
+        "808168": "Force wide registers and binary arithmetic before saving the interrupted context.",
+        "808172": "D=0 during the HDMA channel pass.",
+        "808174": "Set DB from PBR, then force byte widths.",
+        "808185": "Call the interrupt-side selector."
+      }
+    },
+    {
+      "at": "8081E3",
+      "m": 8,
+      "x": 8,
+      "count": 62,
+      "role": "Preceding part of the same channel update.",
+      "notes": {
+        "808209": "Both paths reach the register-shadow copies at $8226.",
+        "808264": "Apply shadow $C9 before the descriptor pass.",
+        "8081E3": "The first phase uses 16-bit indices and byte A.",
+        "80827E": "Fall through into SEP #$30 at $8281."
+      }
+    },
+    {
+      "at": "00FFA4",
+      "m": 8,
+      "x": 8,
+      "count": 1,
+      "role": "NMI vector trampoline at native vector $00:FFEA.",
+      "notes": {
+        "00FFA4": "The vector word is $FFA4. This bank-zero mirror jumps long to bank $80. Widths shown are illustrative because JML is fixed length."
+      }
+    }
+  ],
+  "fields": [
+    {
+      "base": "Stage select D=$1E48",
+      "offset": "+$01",
+      "size": 1,
+      "meaning": "Even index into $80:BCEF. Phases 0, 2, 4 and 6 initialize, open, navigate and confirm.",
+      "refs": [
+        "80BCDE",
+        "80BCF9",
+        "80BE2E",
+        "80C05C"
+      ]
+    },
+    {
+      "base": "Stage select D=$1E48",
+      "offset": "+$02",
+      "size": 1,
+      "meaning": "Confirmation displacement. The final two handlers have offsets $12 and $14.",
+      "refs": [
+        "80C060",
+        "80BE6C",
+        "80BED6",
+        "80BF1A"
+      ]
+    },
+    {
+      "base": "Stage select D=$1E48",
+      "offset": "+$03",
+      "size": 1,
+      "meaning": "Mode. Only zero allows the center-row modification.",
+      "refs": [
+        "80BD0B",
+        "80C233",
+        "80C257"
+      ]
+    },
+    {
+      "base": "Stage select D=$1E48",
+      "offset": "+$04",
+      "size": 1,
+      "meaning": "Cursor column 0..3, snapshotted to +$22.",
+      "refs": [
+        "80BCD6",
+        "80BF69",
+        "80BF7F",
+        "80BFB8"
+      ]
+    },
+    {
+      "base": "Stage select D=$1E48",
+      "offset": "+$07",
+      "size": 1,
+      "meaning": "Cursor row 0..3, snapshotted to +$24.",
+      "refs": [
+        "80BCDA",
+        "80BF9E",
+        "80BFB4",
+        "80BFBE"
+      ]
+    },
+    {
+      "base": "Stage select D=$1E48",
+      "offset": "+$0C",
+      "size": 1,
+      "meaning": "Delay byte. Rebuilding precedes decrement on phase 2 and the last two confirmation substates.",
+      "refs": [
+        "80BE13",
+        "80BE19",
+        "80BEFD",
+        "80BF03",
+        "80BF22"
+      ]
+    },
+    {
+      "base": "Stage select D=$1E48",
+      "offset": "+$0D",
+      "size": 1,
+      "meaning": "Progress mask at $1E55. Bits 0 through 7 represent stage IDs 1,8,3,4,5,7,6,2. Four successive pairs choose top to bottom rows.",
+      "refs": [
+        "80C13C",
+        "80C14D",
+        "80C19F",
+        "80C1B1",
+        "80C1C7",
+        "80C1DF"
+      ]
+    },
+    {
+      "base": "Stage select D=$1E48",
+      "offset": "+$0E",
+      "size": 1,
+      "meaning": "Alternate offset at $1E56. Values 0 and $10 select groups of four indirect addresses starting at $9BB7 or $9BC7.",
+      "refs": [
+        "80C231",
+        "80C247",
+        "80C1B6",
+        "80C1CE"
+      ]
+    },
+    {
+      "base": "Stage select D=$1E48",
+      "offset": "+$0F",
+      "size": 1,
+      "meaning": "Auxiliary transition step 0..7. Wide reads overlap this byte, but $C1B8 and $C1D0 remove it.",
+      "refs": [
+        "80BD09",
+        "80BE26",
+        "80BF31",
+        "80C1B8",
+        "80C1D0"
+      ]
+    },
+    {
+      "base": "Stage select D=$1E48",
+      "offset": "+$10",
+      "size": 4,
+      "meaning": "Four byte displacements into the seven-byte descriptor array. Each auxiliary slot is cleared separately.",
+      "refs": [
+        "80C387",
+        "80C3AE",
+        "80C3D5",
+        "80C3FC",
+        "80BE35",
+        "80BE3A",
+        "80BE3F",
+        "80BE44"
+      ]
+    },
+    {
+      "base": "Stage select D=$1E48",
+      "offset": "+$1D",
+      "size": 1,
+      "meaning": "Remembered stage code. Negative grid entries leave it alone. Code 9 skips the completed-stage lookup.",
+      "refs": [
+        "80BD25",
+        "80BFD5",
+        "80BFDF",
+        "80C237"
+      ]
+    },
+    {
+      "base": "Global WRAM",
+      "offset": "$1F88",
+      "size": 15,
+      "meaning": "Eight byte flags, stride two through $1F96. Test bit 6 of each. The intervening bytes do not contribute.",
+      "refs": [
+        "84AA15",
+        "80C140",
+        "80C143",
+        "80C95D"
+      ]
+    },
+    {
+      "base": "Global WRAM",
+      "offset": "$0AA1",
+      "size": 7,
+      "meaning": "First descriptor contains enable, DMAP=$44, BBAD=$26, table pointer $00:0AD2 and indirect data bank $86.",
+      "refs": [
+        "80C160",
+        "80C165",
+        "80C16A",
+        "80C16F",
+        "80C174",
+        "80C179",
+        "80C17E"
+      ]
+    },
+    {
+      "base": "Global WRAM",
+      "offset": "$0B22",
+      "size": 20,
+      "meaning": "Staging list. Each count precedes a little-endian indirect offset. Counts 16,48,48,48,48,16 cover 224 lines. All clear bit 7, so each band holds one register setting.",
+      "refs": [
+        "80C191",
+        "80C19C",
+        "80C1AE",
+        "80C1C4",
+        "80C1DC",
+        "80C1F0",
+        "80C1F9"
+      ]
+    },
+    {
+      "base": "Global WRAM",
+      "offset": "$0B26",
+      "size": 2,
+      "meaning": "Address for lines 16..63 in bank $86, $9BA7+4*(mask AND 3).",
+      "refs": [
+        "80C1A1",
+        "80C1A9"
+      ]
+    },
+    {
+      "base": "Global WRAM",
+      "offset": "$0B29",
+      "size": 2,
+      "meaning": "Lines 64..111 use $9BB7+((mask AND $0C) OR modifier).",
+      "refs": [
+        "80C1B3",
+        "80C1B6",
+        "80C1BF"
+      ]
+    },
+    {
+      "base": "Global WRAM",
+      "offset": "$0B2C",
+      "size": 2,
+      "meaning": "Lines 112..159 use $9BB7+(((mask AND $30)>>2) OR modifier).",
+      "refs": [
+        "80C1C9",
+        "80C1CE",
+        "80C1D7"
+      ]
+    },
+    {
+      "base": "Global WRAM",
+      "offset": "$0B2F",
+      "size": 2,
+      "meaning": "Lines 160..207 use $9BA7+((mask AND $C0)>>4). Lines 0..15 and 208..223 both use $9BA3.",
+      "refs": [
+        "80C197",
+        "80C1E1",
+        "80C1EB",
+        "80C1F6"
+      ]
+    },
+    {
+      "base": "Global WRAM",
+      "offset": "$0AD2",
+      "size": 80,
+      "meaning": "Live table buffer. The interrupt-side move copies all 80 bytes when the shared mask is nonzero. This builder owns only its first 20.",
+      "refs": [
+        "80C16F",
+        "808416",
+        "808419",
+        "80841C"
+      ]
+    },
+    {
+      "base": "Interrupt D=0",
+      "offset": "+$C3",
+      "size": 1,
+      "meaning": "Enable mask assembled by rotating carries and copied to $420C. The first descriptor sets channel 7.",
+      "refs": [
+        "808283",
+        "8082B6",
+        "8082C5",
+        "80840C"
+      ]
+    },
+    {
+      "base": "Stage select D=$1E48",
+      "offset": "+$1E",
+      "size": 1,
+      "meaning": "All-eight flag. Starts zero, increments on full completion, and permits code 9 to replace the remembered selection.",
+      "refs": [
+        "80BCFD",
+        "80C18A",
+        "80BFDB"
+      ]
+    },
+    {
+      "base": "ROM bank $86",
+      "offset": "$9B8B",
+      "size": 8,
+      "meaning": "One-hot remap indexed by ordinary stage minus one. Stage order 1 through 8 yields $01,$80,$04,$08,$10,$40,$20,$02. The paired row order matches the regular cells of $9B93.",
+      "refs": [
+        "80C14A",
+        "80C23E",
+        "80BFD2"
+      ]
+    },
+    {
+      "base": "DMA register bank",
+      "offset": "$4370",
+      "size": 8,
+      "meaning": "Control byte at $4370, destination at $4371, table address at $4372..74 and data bank at $4377. The descriptor loop leaves $4375 and $4376 alone.",
+      "refs": [
+        "808294",
+        "80829A",
+        "8082A0",
+        "8082A6",
+        "8082AC",
+        "8082B2"
+      ]
+    }
+  ],
+  "pointers": [
+    {
+      "at": "80BCEF",
+      "width": 2,
+      "bank": "80",
+      "target": "80BCF7",
+      "use": "80BCE0",
+      "meaning": "Stage-select phase 0 from program bank $80."
+    },
+    {
+      "at": "80BCF1",
+      "width": 2,
+      "bank": "80",
+      "target": "80BE16",
+      "use": "80BCE0",
+      "meaning": "Stage-select phase 2 from program bank $80."
+    },
+    {
+      "at": "80BCF3",
+      "width": 2,
+      "bank": "80",
+      "target": "80BE4A",
+      "use": "80BCE0",
+      "meaning": "Stage-select phase 4 from program bank $80."
+    },
+    {
+      "at": "80BCF5",
+      "width": 2,
+      "bank": "80",
+      "target": "80BE68",
+      "use": "80BCE0",
+      "meaning": "Stage-select phase 6 from program bank $80."
+    },
+    {
+      "at": "80BE71",
+      "width": 2,
+      "bank": "80",
+      "target": "80BE87",
+      "use": "80BE6E",
+      "meaning": "Confirmation offset $00 in bank $80."
+    },
+    {
+      "at": "80BE73",
+      "width": 2,
+      "bank": "80",
+      "target": "80BE9B",
+      "use": "80BE6E",
+      "meaning": "Confirmation offset $02 in bank $80."
+    },
+    {
+      "at": "80BE75",
+      "width": 2,
+      "bank": "80",
+      "target": "80BED2",
+      "use": "80BE6E",
+      "meaning": "Confirmation offset $04 in bank $80."
+    },
+    {
+      "at": "80BE77",
+      "width": 2,
+      "bank": "80",
+      "target": "80BE9B",
+      "use": "80BE6E",
+      "meaning": "Confirmation offset $06 in bank $80."
+    },
+    {
+      "at": "80BE79",
+      "width": 2,
+      "bank": "80",
+      "target": "80BED2",
+      "use": "80BE6E",
+      "meaning": "Confirmation offset $08 in bank $80."
+    },
+    {
+      "at": "80BE7B",
+      "width": 2,
+      "bank": "80",
+      "target": "80BE9B",
+      "use": "80BE6E",
+      "meaning": "Confirmation offset $0A in bank $80."
+    },
+    {
+      "at": "80BE7D",
+      "width": 2,
+      "bank": "80",
+      "target": "80BED2",
+      "use": "80BE6E",
+      "meaning": "Confirmation offset $0C in bank $80."
+    },
+    {
+      "at": "80BE7F",
+      "width": 2,
+      "bank": "80",
+      "target": "80BE9B",
+      "use": "80BE6E",
+      "meaning": "Confirmation offset $0E in bank $80."
+    },
+    {
+      "at": "80BE81",
+      "width": 2,
+      "bank": "80",
+      "target": "80BED2",
+      "use": "80BE6E",
+      "meaning": "Confirmation offset $10 in bank $80."
+    },
+    {
+      "at": "80BE83",
+      "width": 2,
+      "bank": "80",
+      "target": "80BF00",
+      "use": "80BE6E",
+      "meaning": "Confirmation offset $12 in bank $80."
+    },
+    {
+      "at": "80BE85",
+      "width": 2,
+      "bank": "80",
+      "target": "80BF1F",
+      "use": "80BE6E",
+      "meaning": "Confirmation offset $14 in bank $80."
+    },
+    {
+      "at": "80BDB5",
+      "width": 2,
+      "bank": "80",
+      "target": "80C18D",
+      "use": "80BDB4",
+      "meaning": "First list before offset selection. JSR uses program bank $80."
+    },
+    {
+      "at": "80BE17",
+      "width": 2,
+      "bank": "80",
+      "target": "80C18D",
+      "use": "80BE16",
+      "meaning": "Phase 2 list. JSR uses program bank $80."
+    },
+    {
+      "at": "80BFE5",
+      "width": 2,
+      "bank": "80",
+      "target": "80C18D",
+      "use": "80BFE4",
+      "meaning": "Cursor refresh. JSR uses program bank $80."
+    },
+    {
+      "at": "80BF01",
+      "width": 2,
+      "bank": "80",
+      "target": "80C18D",
+      "use": "80BF00",
+      "meaning": "Confirmation hold. JSR uses program bank $80."
+    },
+    {
+      "at": "80BF20",
+      "width": 2,
+      "bank": "80",
+      "target": "80C18D",
+      "use": "80BF1F",
+      "meaning": "Confirmation close. JSR uses program bank $80."
+    },
+    {
+      "at": "80BD10",
+      "width": 2,
+      "bank": "80",
+      "target": "80C13C",
+      "use": "80BD0F",
+      "meaning": "Progress and base descriptor setup."
+    },
+    {
+      "at": "80BD13",
+      "width": 2,
+      "bank": "80",
+      "target": "80C1FF",
+      "use": "80BD12",
+      "meaning": "Display control setup."
+    },
+    {
+      "at": "80BDB8",
+      "width": 2,
+      "bank": "80",
+      "target": "80C375",
+      "use": "80BDB7",
+      "meaning": "Allocate auxiliary descriptors."
+    },
+    {
+      "at": "80BDBD",
+      "width": 2,
+      "bank": "80",
+      "target": "80C2FF",
+      "use": "80BDBC",
+      "meaning": "Auxiliary step 7."
+    },
+    {
+      "at": "80BDC3",
+      "width": 2,
+      "bank": "80",
+      "target": "80C231",
+      "use": "80BDC2",
+      "meaning": "Compute initial offset."
+    },
+    {
+      "at": "80BE4D",
+      "width": 2,
+      "bank": "80",
+      "target": "80BF4C",
+      "use": "80BE4C",
+      "meaning": "Cursor state."
+    },
+    {
+      "at": "80BFE2",
+      "width": 2,
+      "bank": "80",
+      "target": "80C231",
+      "use": "80BFE1",
+      "meaning": "Update the selected-stage offset."
+    },
+    {
+      "at": "8083EB",
+      "width": 2,
+      "bank": "80",
+      "target": "8083F1",
+      "use": "8083E8",
+      "meaning": "Service zero handles the live copy."
+    },
+    {
+      "at": "808405",
+      "width": 2,
+      "bank": "80",
+      "target": "8081E3",
+      "use": "808404",
+      "meaning": "Channel refresh routine ending at $80:82C7."
+    },
+    {
+      "at": "80C195",
+      "width": 2,
+      "bank": "86",
+      "target": "869BA3",
+      "use": "80C194",
+      "meaning": "First constant source word. The indirect bank comes from $0AA7."
+    },
+    {
+      "at": "80C1F4",
+      "width": 2,
+      "bank": "86",
+      "target": "869BA3",
+      "use": "80C1F3",
+      "meaning": "Last constant source word, again under indirect bank $86."
+    },
+    {
+      "at": "809544",
+      "width": 2,
+      "bank": "80",
+      "target": "809550",
+      "use": "809541",
+      "meaning": "Global state zero routes through the admission gate."
+    },
+    {
+      "at": "80955D",
+      "width": 2,
+      "bank": "80",
+      "target": "808BCB",
+      "use": "80955C",
+      "meaning": "Clear prior descriptors."
+    },
+    {
+      "at": "809577",
+      "width": 2,
+      "bank": "80",
+      "target": "80BCD1",
+      "use": "809576",
+      "meaning": "Enter stage-select logic."
+    },
+    {
+      "at": "80BF0A",
+      "width": 2,
+      "bank": "80",
+      "target": "80C375",
+      "use": "80BF09",
+      "meaning": "Prepare auxiliary descriptors at confirmation expiry."
+    },
+    {
+      "at": "80BF0F",
+      "width": 2,
+      "bank": "80",
+      "target": "80C2FF",
+      "use": "80BF0E",
+      "meaning": "Reset auxiliary pointers to step zero."
+    },
+    {
+      "at": "80BF34",
+      "width": 2,
+      "bank": "80",
+      "target": "80C2FF",
+      "use": "80BF33",
+      "meaning": "Incremental close step."
+    },
+    {
+      "at": "80BE29",
+      "width": 2,
+      "bank": "80",
+      "target": "80C2FF",
+      "use": "80BE28",
+      "meaning": "Decremental opening step."
+    },
+    {
+      "at": "8094E5",
+      "width": 2,
+      "bank": "80",
+      "target": "80953F",
+      "use": "8094DB",
+      "meaning": "Outer offset 2."
+    },
+    {
+      "at": "808186",
+      "width": 2,
+      "bank": "80",
+      "target": "8083D9",
+      "use": "808185",
+      "meaning": "Interrupt-side service selector."
+    },
+    {
+      "at": "00FFA5",
+      "width": 3,
+      "bank": "80",
+      "target": "808168",
+      "use": "00FFA4",
+      "meaning": "Full three-byte interrupt target, establishing program bank $80."
+    }
+  ],
+  "gaps": [
+    "Static X1 USA 1.0 SHA-1 449A00631208FBCC8D58209E66D0D488674B7FB1. The existing route review in XSharp and HunterBaseStudio lists four $C18D callers. The fifth at $80:BDB4 builds with a cleared modifier before $80:BDC2 computes it. Visibility of that first version depends on the interrupt schedule. Visit counts here are not measured frames.",
+    "XSharp's SnesHdmaTable.Decode consumes direct data bytes and X1PauseMenuRaster passes two bytes per transfer. This stage-select list has indirect pointers with four-byte targets. Treating its two-byte words as inline window values would lose the bank and the transfer mode. No underlying window payloads were extracted.",
+    "NativeStageExitRules.RequiredWeaponSlot matches the stage-to-weapon identity for stages 1 through 8. The selector applies an additional row permutation after testing ownership. The route fixture's cursor grid supports this ordering, without verifying hardware window publication. No live display, host parity or exceptional occupied-base behavior is asserted.",
+    "Static arithmetic over 256 masks and both modifier values gives 512 distinct interior-address tuples. These are input combinations for the helper. Some require a modifier the ordinary stage-selection gate would never generate."
+  ]
+}

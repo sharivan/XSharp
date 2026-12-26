@@ -1,0 +1,499 @@
+{
+  "id": "x2-pool-f653-20",
+  "game": "X2",
+  "title": "BG3 waterline bands and duplicate suppression",
+  "summary": "X2 USA SHA-1 637079014421563283CDED6AEAA0604597B2E33C, matching the local mmx2-us-1.0 profile. Of the 13 streams indexed by $29:D3D1, six type 1 ID $20 markers have parameter zero. Stage $03 rows 1, 9, 121 and 148 at $29:DE0D, $29:DE48, $29:E18A and $29:E253 are at (128,384), (360,1104), (3104,1392) and (3712,624). Stage $0A row 4 at $29:F82C is at (128,640). Stage $0C row 6 at $29:FD5D is at (384,1152). These admit a shared screen controller, with no subtype or marker-coordinate read in the handler. The controller writes screen masks and color math once, then uses an independent camera-relative BG3 position. Stage $0A selects a fixed reference and delays its first scroll write. Other stages can use a live waterline or four horizontal bands. Data tables use the normal bank $06 selected at $00:8038..803B.",
+  "sources": [
+    "MegaEDXCore/MegaEDX/MMXCore.cs",
+    "ROMExporter/MegaEDX/MMXCoreLoader.cs",
+    "MegaEDXCore/Research/mmx2-usa-runtime.json",
+    "MegaEDXCore/Research/mmx2-bubble-crab.json",
+    "docs/parity/native-code/x2/x2-interrupts.md"
+  ],
+  "blocks": [
+    {
+      "at": "80D008",
+      "m": 8,
+      "x": 8,
+      "role": "Regular type 1 pass, ascending through forty records.",
+      "notes": {
+        "80D00A": "Set the first slot base to $1818.",
+        "80D00E": "Force both widths to eight on every iteration.",
+        "80D012": "Skip unused records.",
+        "80D016": "Clear bit 7 of +$0E before calling the handler.",
+        "80D01C": "Double the byte ID in X and call the program-bank word selected from $F653.",
+        "80D01F": "Force M16 and clear carry after the call.",
+        "80D022": "Advance D by $20 bytes.",
+        "80D028": "Stop before $1D18, so the last record is at $1CF8."
+      },
+      "count": 19
+    },
+    {
+      "at": "80D02D",
+      "m": 8,
+      "x": 8,
+      "role": "Restricted pass through the same type 1 records.",
+      "notes": {
+        "80D033": "Restore M8 and X8 at each record.",
+        "80D037": "An empty record skips this iteration.",
+        "80D039": "A nonzero record without bit 7 takes a separate presentation path.",
+        "80D03D": "Clear the presentation high bit on the full-update path.",
+        "80D043": "The same doubled ID selects the same program-bank word.",
+        "80D046": "Jump directly to the word-size stride logic."
+      },
+      "count": 14
+    },
+    {
+      "at": "80D048",
+      "m": 8,
+      "x": 8,
+      "role": "Restricted presentation and stride.",
+      "notes": {
+        "80D04A": "Skip the presentation call if +$0E bit 7 is clear.",
+        "80D04C": "Call the shared presentation test without advancing the controller.",
+        "80D050": "Use M16 with carry clear after any preceding call.",
+        "80D059": "Continue over the same $20-byte slots."
+      },
+      "count": 10
+    },
+    {
+      "at": "80F777",
+      "m": 8,
+      "x": 8,
+      "role": "Type 1 ID $20 bridge. The bank $80 listing mirrors the low program bank.",
+      "notes": {
+        "80F777": "Enter the shared body with M8 and X8, D at this slot and the original data bank.",
+        "80F77B": "RTS is width independent. The listing shows the byte-return case. The loop normalizes M after the bridge and both widths before the next dispatch."
+      },
+      "count": 2
+    },
+    {
+      "at": "02E389",
+      "m": 8,
+      "x": 8,
+      "role": "Dispatch on a direct byte offset in the type 1 record.",
+      "notes": {
+        "02E389": "Use +$01 as an X8 byte offset, not an ordinal.",
+        "02E38B": "Jump through three words in program bank $02. No range test precedes the lookup."
+      },
+      "count": 2
+    },
+    {
+      "at": "02E394",
+      "m": 8,
+      "x": 8,
+      "role": "Suppress a second controller with the same type 1 ID.",
+      "notes": {
+        "02E394": "Count matching other slots without filtering on parameter, position or initialization.",
+        "02E398": "The helper returns M8 and X8. Y is twice the count.",
+        "02E399": "No other match permits setup.",
+        "02E39B": "Release the duplicate through the linked-marker path. It can return X16."
+      },
+      "count": 4
+    },
+    {
+      "at": "02E39F",
+      "m": 8,
+      "x": 8,
+      "role": "Initialize the screen shadows and choose the exceptional stage.",
+      "notes": {
+        "02E3A1": "Default to state 2.",
+        "02E3A5": "Replace the main screen mask with $17.",
+        "02E3AA": "Replace the sub screen mask with $13.",
+        "02E3AF": "Set the color-math selection shadow to $02.",
+        "02E3B4": "Write $5F to the color-math operation shadow.",
+        "02E3BC": "Any stage except $0A continues to the checkpoint-dependent initialization.",
+        "02E3C0": "Stage $0A selects state 4, bypassing the waterline chooser.",
+        "02E3C7": "Store the fixed reference Y = 738.",
+        "02E3C9": "Return immediately in M16 and X8. The first scroll update occurs on a later dispatch."
+      },
+      "count": 19
+    },
+    {
+      "at": "02E3CA",
+      "m": 8,
+      "x": 8,
+      "role": "Choose a seed for the dynamic path.",
+      "notes": {
+        "02E3CC": "Default to 626 pixels.",
+        "02E3CF": "Read only one checkpoint byte because the index width is still eight.",
+        "02E3D4": "Only checkpoint 3 overrides the seed.",
+        "02E3D9": "Store 1504 or 626 at +$14, then fall through into the dynamic chooser immediately."
+      },
+      "count": 7
+    },
+    {
+      "at": "02E3DB",
+      "m": 8,
+      "x": 8,
+      "role": "Refresh the dynamic reference for state 2.",
+      "notes": {
+        "02E3DB": "Ensure M16 whether entered after initialization or from the dispatcher.",
+        "02E3DD": "The helper uses word coordinates with byte indices and returns in that mode."
+      },
+      "count": 2
+    },
+    {
+      "at": "02E3E0",
+      "m": 8,
+      "x": 8,
+      "role": "Update BG3 scroll if the gate is clear.",
+      "notes": {
+        "02E3E0": "State 4 enters in M8, while state 2 falls through with M16. Normalize A to sixteen bits.",
+        "02E3E2": "Read the gate through X8.",
+        "02E3E5": "A nonzero byte skips both scroll writes.",
+        "02E3EB": "Take the low 16 bits of foreground camera Y minus the reference.",
+        "02E3ED": "Test bit 15. A zero difference takes the same branch as positive values.",
+        "02E3EF": "Replace a nonnegative difference with +8, including exact equality.",
+        "02E3F5": "Keep the value when the comparison against -256 leaves N clear.",
+        "02E3F7": "Clamp a more negative difference to -256.",
+        "02E3FA": "Store the vertical word. For differences -257, -256, -1 and 0 the results are -256, -256, -1 and +8.",
+        "02E400": "Copy foreground X without a displacement.",
+        "02E403": "Normal return restores M8."
+      },
+      "count": 16
+    },
+    {
+      "at": "02E406",
+      "m": 16,
+      "x": 8,
+      "role": "Resolve a blocked scroll update.",
+      "notes": {
+        "02E40D": "Outside stage $0A return without releasing or resetting the saved height.",
+        "02E40F": "Only $0A releases through the slot-only tail. Unlike duplicate suppression it bypasses the marker link."
+      },
+      "count": 5
+    },
+    {
+      "at": "02E413",
+      "m": 16,
+      "x": 8,
+      "role": "Check the shared waterline before applying any player-position rules.",
+      "notes": {
+        "02E413": "Read the shared word updated by the independent controller at $04:DA2D.",
+        "02E416": "A zero value enables the coordinate fallback.",
+        "02E418": "A nonzero value always replaces the reference, even above the player Y threshold."
+      },
+      "count": 4
+    },
+    {
+      "at": "02E41B",
+      "m": 16,
+      "x": 8,
+      "role": "Select one of four heights or preserve the previous one.",
+      "notes": {
+        "02E421": "Unsigned player Y below 1024 leaves +$14 unchanged.",
+        "02E425": "Check exactly three boundary words.",
+        "02E427": "Read player integer X once.",
+        "02E42A": "Compare with $06:EAD9 plus the byte offset.",
+        "02E42D": "Stop when X is strictly below the boundary. Equality advances.",
+        "02E42F": "Two increments give a two-byte stride.",
+        "02E432": "After three passes X is six and the last height is used.",
+        "02E434": "Select the height from $06:EADF at offsets 0, 2, 4 or 6.",
+        "02E437": "Replace the saved word. It stays latched if the next fallback sees player Y below 1024."
+      },
+      "count": 15
+    },
+    {
+      "at": "08DEB4",
+      "m": 8,
+      "x": 8,
+      "role": "Count equal IDs among the other records in this pool.",
+      "notes": {
+        "08DEB6": "Clear the word-sized list cursor.",
+        "08DEB9": "Start at $1818.",
+        "08DEBF": "Only a zero first word excludes a record before checking the ID.",
+        "08DEC6": "Compare the candidate ID with the current direct-page +$0A.",
+        "08DECA": "Skip unrelated IDs.",
+        "08DECD": "Save each matching slot address to global scratch at Y.",
+        "08DED1": "Save D as a word for the self comparison.",
+        "08DED7": "Self does not advance the cursor.",
+        "08DED9": "Count each other record by adding two.",
+        "08DEDD": "Increment the candidate by $20.",
+        "08DEE4": "Stop before $1D18. At most 39 other records contribute Y = 78.",
+        "08DEE6": "Return in M8 and X8."
+      },
+      "count": 26
+    },
+    {
+      "at": "04DA0D",
+      "m": 8,
+      "x": 8,
+      "role": "Confirm the moving waterline writer used by this reader.",
+      "notes": {
+        "04DA0D": "The type 1 ID $1C movement branch at $04:DA02 reaches this path on a target mismatch.",
+        "04DA12": "Subtract the signed velocity word from the fractional and low integer Y bytes.",
+        "04DA14": "Write back the low word.",
+        "04DA18": "Start the velocity sign extension at zero.",
+        "04DA1D": "Keep it zero for a nonnegative velocity.",
+        "04DA1F": "Negative velocity uses $FF.",
+        "04DA27": "Write the high position byte after propagating borrow.",
+        "04DA2D": "Publish integer Y to $1F40. ID $20 reads this shared word with no actor link."
+      },
+      "count": 18
+    },
+    {
+      "at": "0880E6",
+      "m": 8,
+      "x": 16,
+      "role": "Verify the BG3 shadow consumer in the relocated NMI code.",
+      "notes": {
+        "0880E6": "ROM $08:80E6 runs at $7E:20E6 after the reset copy. NMI established D = 0 and the transfer routine widened its indices.",
+        "0880E8": "Write the low horizontal shadow byte to BG3HOFS.",
+        "0880ED": "Write the high byte to the same port.",
+        "0880F2": "Send the vertical low byte to BG3VOFS.",
+        "0880F7": "Complete the vertical pair."
+      },
+      "count": 8
+    },
+    {
+      "at": "0880FF",
+      "m": 8,
+      "x": 16,
+      "role": "Publish the two color-math bytes.",
+      "notes": {
+        "088101": "Write $C9 to CGWSEL.",
+        "088106": "Write $CA to CGADSUB."
+      },
+      "count": 4
+    },
+    {
+      "at": "088334",
+      "m": 8,
+      "x": 8,
+      "role": "Publish screen masks on the shared NMI path.",
+      "notes": {
+        "088336": "The relocated routine writes $C1 to TM.",
+        "08833B": "Write $C2 to TS."
+      },
+      "count": 5
+    }
+  ],
+  "fields": [
+    {
+      "base": "Type 1 record, base D",
+      "offset": "+$00",
+      "size": 1,
+      "meaning": "Zero skips the slot. Bit 7 determines eligibility for a full handler call on the restricted pass.",
+      "refs": [
+        "80D010",
+        "80D035",
+        "80D039"
+      ]
+    },
+    {
+      "base": "Type 1 record, base D",
+      "offset": "+$0A",
+      "size": 1,
+      "meaning": "Local type 1 ID doubled to obtain a byte offset into a program-bank word table.",
+      "refs": [
+        "80D018",
+        "80D01A",
+        "80D03F",
+        "80D041"
+      ]
+    },
+    {
+      "base": "Type 1 record, base D",
+      "offset": "+$01",
+      "size": 1,
+      "meaning": "State offset 0 initializes, 2 updates a dynamic reference and 4 uses the fixed reference.",
+      "refs": [
+        "02E389",
+        "02E3A1",
+        "02E3C0"
+      ]
+    },
+    {
+      "base": "Type 1 record, base D",
+      "offset": "+$14",
+      "size": 2,
+      "meaning": "Reference Y in integer pixels. A band result or a nonzero shared waterline can replace the initial dynamic seed immediately.",
+      "refs": [
+        "02E3C7",
+        "02E3D9",
+        "02E3EB",
+        "02E418",
+        "02E437"
+      ]
+    },
+    {
+      "base": "Bank $06",
+      "offset": "$EAD9..EADE",
+      "size": 6,
+      "meaning": "Three little-endian X boundaries beginning at $EAD9, $EADB and $EADD. The values are 384, 1568 and 2528 pixels.",
+      "refs": [
+        "02E425",
+        "02E42A",
+        "02E42D",
+        "02E432"
+      ]
+    },
+    {
+      "base": "Bank $06",
+      "offset": "$EADF..EAE6",
+      "size": 8,
+      "meaning": "Four word heights by player X. Below 384 gives 626, [384,1568) gives 882, [1568,2528) gives 1426 and 2528 or more gives 706.",
+      "refs": [
+        "02E434",
+        "02E437"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$1FAD",
+      "size": 1,
+      "meaning": "Stage number, tested at initialization and on the blocked path.",
+      "refs": [
+        "02E3B7",
+        "02E408"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$1FB4",
+      "size": 1,
+      "meaning": "Checkpoint index used only when seeding the dynamic reference.",
+      "refs": [
+        "02E3CF",
+        "02E3D2"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$1F40",
+      "size": 2,
+      "meaning": "Shared integer waterline. Zero delegates to the latched player-coordinate path.",
+      "refs": [
+        "02E413",
+        "02E416",
+        "04DA2D"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$0060",
+      "size": 1,
+      "meaning": "Nonzero suppresses BG3 scroll writes and additionally retires the stage $0A instance.",
+      "refs": [
+        "02E3E2",
+        "02E3E5",
+        "02E40F"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$00BD..00C0",
+      "size": 4,
+      "meaning": "BG3 horizontal and vertical shadow words in that order. The NMI consumer sends two byte writes to each register.",
+      "refs": [
+        "02E3FA",
+        "02E400",
+        "0880E8",
+        "0880F2"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$00C1..00C2",
+      "size": 2,
+      "meaning": "Main and sub screen masks. Initialization writes both bytes unconditionally once duplicate checking succeeds.",
+      "refs": [
+        "02E3A5",
+        "02E3AA",
+        "088336",
+        "08833B"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$00C9..00CA",
+      "size": 2,
+      "meaning": "Color math configuration and operation shadows. The controller does not restore previous values on either release path.",
+      "refs": [
+        "02E3AF",
+        "02E3B4",
+        "088101",
+        "088106"
+      ]
+    }
+  ],
+  "pointers": [
+    {
+      "at": "80F693",
+      "width": 2,
+      "bank": "80",
+      "target": "80F777",
+      "use": "80D01C",
+      "meaning": "Both calls at $80:D01C and $80:D043 index $80:F653 by twice the byte ID. ID $20 selects this one bridge word."
+    },
+    {
+      "at": "80F778",
+      "width": 3,
+      "bank": "02",
+      "target": "02E389",
+      "use": "80F777",
+      "meaning": "Long-call operand directly after the bridge opcode."
+    },
+    {
+      "at": "02E38E",
+      "width": 2,
+      "bank": "02",
+      "target": "02E394",
+      "use": "02E38B",
+      "meaning": "Entry zero checks other active markers."
+    },
+    {
+      "at": "02E390",
+      "width": 2,
+      "bank": "02",
+      "target": "02E3DB",
+      "use": "02E38B",
+      "meaning": "State 2 recomputes the reference before testing the output gate."
+    },
+    {
+      "at": "02E392",
+      "width": 2,
+      "bank": "02",
+      "target": "02E3E0",
+      "use": "02E38B",
+      "meaning": "State 4 bypasses recomputation."
+    },
+    {
+      "at": "02E395",
+      "width": 3,
+      "bank": "08",
+      "target": "08DEB4",
+      "use": "02E394",
+      "meaning": "Count matching other type 1 records."
+    },
+    {
+      "at": "02E39C",
+      "width": 3,
+      "bank": "00",
+      "target": "00DB4B",
+      "use": "02E39B",
+      "meaning": "Release a redundant marker and clear the linked admission flag when present."
+    },
+    {
+      "at": "02E3DE",
+      "width": 2,
+      "bank": "02",
+      "target": "02E413",
+      "use": "02E3DD",
+      "meaning": "Read the waterline or choose a player-dependent band."
+    },
+    {
+      "at": "02E410",
+      "width": 3,
+      "bank": "00",
+      "target": "00DB5C",
+      "use": "02E40F",
+      "meaning": "Release the fixed-reference controller without following its link."
+    }
+  ],
+  "gaps": [
+    "The type 1 exporter switch in ROMExporter/MegaEDX/MMXCoreLoader.cs has a dedicated X2 path for $3B, with no corresponding $20 branch there. Other host systems could affect BG3. No rendered behavior or full stage route was measured.",
+    "The meaning of $0060 and complete writer lifetimes of the shared waterline remain open. Stage $0A clears its own slot on a nonzero gate. Other paths can overwrite the display shadows before NMI."
+  ]
+}

@@ -1,0 +1,1903 @@
+{
+  "id": "x2-actor-4d",
+  "game": "X2",
+  "title": "Capsule admission, stage 7 state and Shoryuken routing",
+  "summary": "X2 USA SHA-1 637079014421563283CDED6AEAA0604597B2E33C. Type 3 ID $4D resolves through $80:FC28 and $80:FDDB. The five records have subtype zero. Stage, inventory and health drive the controller. Markers for stages 1, 6 and 7 differ from the installed body coordinates. Stage 11 uses the Arms index but has distinct admission and a separate ownership write. The initialization at $29:9358 sets active offset $02 before the stage 7 camera branch. No write in that branch selects the rising state at offset zero. This differs from the managed stage 7 initialization. The body saves four camera words and a separate $5C actor restores them. The earlier capsule study covers the overlay award and acquisition in depth.",
+  "sources": [
+    "docs/parity/x2-capsule-world.md",
+    "docs/parity/x2-capsule-world-source.json",
+    "docs/parity/native-code/x2/x2-capsule.md",
+    "docs/parity/native-code/x2/x2-boot-scheduler.md",
+    "docs/parity/native-code/x2/x2-wheel-gator.md",
+    "docs/parity/secret-techniques.md",
+    "tools/parity/extract_x2_capsule_world.py",
+    "ROMExporter/MegaEDX/MMXCoreLoader.cs",
+    "ROMExporter/MegaEDX/X2CapsulePlacement.cs",
+    "XSharp/Engine/IO/LevelEntityLoader.cs",
+    "XSharp/Engine/BaseEngine.cs",
+    "XSharp/Engine/Entities/Objects/ArmorCapsule.X2.cs",
+    "XSharp/Engine/Entities/Objects/ArmorCapsule.Configuration.cs",
+    "XSharp/Engine/Players/X2ArmorCapsuleWorldControl.cs",
+    "XSharp/Engine/Players/X2CapsuleWorldData.g.cs",
+    "XSharp/Engine/Players/X2ArmorCapsuleAcquisitionControl.cs",
+    "XSharp/Engine/Players/SecretCapsulePolicy.cs",
+    "XSharp.Tests/X2CapsuleWorldTests.cs",
+    "XSharp.Tests/SecretCapsulePolicyTests.cs",
+    "XSharp.LevelSandbox/Assets/Levels/X2/01.xlevel",
+    "XSharp.LevelSandbox/Assets/Levels/X2/06.xlevel",
+    "XSharp.LevelSandbox/Assets/Levels/X2/07.xlevel",
+    "XSharp.LevelSandbox/Assets/Levels/X2/08.xlevel",
+    "XSharp.LevelSandbox/Assets/Levels/X2/11.xlevel"
+  ],
+  "blocks": [
+    {
+      "at": "80D1C1",
+      "m": 8,
+      "x": 8,
+      "role": "Enter the regular enemy slot pass.",
+      "count": 7,
+      "notes": {
+        "80D1C3": "First slot $0D18. Records have stride $40.",
+        "80D1C6": "Direct page is the current enemy record.",
+        "80D1C7": "A and indexes are bytes before dispatch.",
+        "80D1CB": "Skip an inactive slot.",
+        "80D1CD": "The normal dispatcher eventually returns here through the bridge's RTS."
+      }
+    },
+    {
+      "at": "80D1D0",
+      "m": 16,
+      "x": 8,
+      "role": "Trace the stage 7 word-width return specifically.",
+      "count": 9,
+      "notes": {
+        "80D1D0": "After $29:938A the accumulator remains 16 bits, so this load reads both $1F27 and $1F28. Byte returns from other stages read only $1F27.",
+        "80D1D3": "A nonzero test redirects to alternate scheduling.",
+        "80D1D8": "Advance 64 bytes.",
+        "80D1DE": "Repeat below $10D8. Fifteen slots are possible.",
+        "80D1E0": "Restore both widths to bytes."
+      }
+    },
+    {
+      "at": "80D211",
+      "m": 8,
+      "x": 8,
+      "role": "Index the program-bank enemy directory.",
+      "count": 12,
+      "notes": {
+        "80D215": "Save the previous integer X before the actor runs.",
+        "80D219": "Save previous integer Y.",
+        "80D21B": "Narrow the accumulator.",
+        "80D223": "Double ID $4D to get offset $9A.",
+        "80D225": "$FB8E + $9A selects $FC28 in the program bank. The low-bank mirror gives the same physical ROM bytes."
+      }
+    },
+    {
+      "at": "80FDDB",
+      "m": 8,
+      "x": 8,
+      "role": "Bridge to bank $29.",
+      "count": 2,
+      "notes": {
+        "80FDDB": "The directory word selects this long call to $29:9300.",
+        "80FDDF": "RTS keeps the width left by the controller. Byte mode here describes the ordinary return. Stage 7 initialization can instead return with word A."
+      }
+    },
+    {
+      "at": "299300",
+      "m": 8,
+      "x": 8,
+      "role": "Dispatch the main routine.",
+      "count": 2,
+      "notes": {
+        "299300": "The type 3 iterator supplied byte indexes.",
+        "299302": "Offsets 0, 2 and 4 select initialization, active processing and local retirement."
+      }
+    },
+    {
+      "at": "29930B",
+      "m": 8,
+      "x": 8,
+      "role": "Separate stage 11 admission from ordinary ownership.",
+      "count": 19,
+      "notes": {
+        "299310": "Only stage $0B checks the special flag and full inventory.",
+        "299315": "An existing bit 7 at $1FB1 rejects the special capsule.",
+        "299324": "Keep the low seven health bits.",
+        "299328": "Exactly 32 admits immediately. Other health values fall into the ordinary test.",
+        "299330": "The selected mask is $02 for both. Since $1FD0 is already $FF on the special fallback, that fallback always rejects.",
+        "299336": "Ordinary stages enter only when the selected ownership bit is clear.",
+        "299338": "Reject by local slot cleanup without rearming the linked camera row.",
+        "29931A": "AND the armor and tank mask with the heart mask.",
+        "29931F": "The result can equal $FF only when both bytes are $FF.",
+        "29932D": "Load the part index by stage. Stage 11 shares index one with stage 8."
+      }
+    },
+    {
+      "at": "29933C",
+      "m": 8,
+      "x": 8,
+      "role": "Install a body profile and replace marker coordinates.",
+      "count": 32,
+      "notes": {
+        "299344": "Clear contact damage.",
+        "299350": "Clear the byte used as a collider offset source.",
+        "299358": "Every admitted stage receives active phase $02. No stage-dependent test precedes this write on the accepted path.",
+        "299363": "Two shifts index four-byte coordinate records with byte X.",
+        "299368": "Overwrite integer X from the table.",
+        "299372": "Set the initial box pointer to DB:$D6C9.",
+        "299377": "Install the secondary word $A35E.",
+        "299380": "Other stages skip the camera writes and return with byte A.",
+        "29933C": "The shared initializer sets main routine two and returns byte widths.",
+        "29934A": "Set the interaction control byte to two.",
+        "29934E": "Initialize the contact flag to one.",
+        "29935F": "Zero-extend the stage byte.",
+        "29936D": "Overwrite integer Y, including stage 7's 4818 to 4802 change."
+      }
+    },
+    {
+      "at": "299382",
+      "m": 8,
+      "x": 8,
+      "role": "Isolate the admitted stage 7 branch.",
+      "count": 5,
+      "notes": {
+        "299382": "A still holds seven. Write that value to absolute $1F53, not direct-page +$02.",
+        "299385": "Select 16-bit A.",
+        "29938A": "Install minimum X $1640, decimal 5696.",
+        "29938D": "RTL has no matching SEP on this path. The other predecessor arrives with 8-bit A."
+      }
+    },
+    {
+      "at": "29938E",
+      "m": 8,
+      "x": 8,
+      "role": "Check the camera before every active state.",
+      "count": 3,
+      "notes": {
+        "299392": "In-range records run the compound solid checks.",
+        "299394": "A miss uses linked release. This differs from the admission rejection's local cleanup.",
+        "29938E": "Carry clear requires camera-relative integer X in [-64,319] and Y in [-64,287]."
+      }
+    },
+    {
+      "at": "299398",
+      "m": 8,
+      "x": 8,
+      "role": "Process two compound solids before state dispatch.",
+      "count": 23,
+      "notes": {
+        "29939A": "Set bit 7 in +$2C to bypass the crush branch at $08:CD02.",
+        "29939C": "Select word A and clear carry.",
+        "2993A0": "Use the low nibble directly as a byte offset.",
+        "2993A6": "First pointer is DB:$D6C9 plus the nibble.",
+        "2993A8": "The solid helper saves and restores status.",
+        "2993AC": "Move this pointer forward 16 bytes for the secondary test.",
+        "2993AF": "Apply the companion contact flags. PHP and PLP preserve the caller's word A.",
+        "2993BC": "Start the second pair at DB:$D6CD plus the same nibble.",
+        "2993C2": "Apply the same 16-byte displacement.",
+        "2993C5": "Run both pairs before reading the phase.",
+        "2993C9": "Narrow A before byte dispatch.",
+        "2993CD": "Phase $02 selects idle. Offset zero is the distinct rising program.",
+        "2993D0": "Request presentation work. Animation advancement belongs to individual states.",
+        "2993D4": "Tail-call the wider submission-window check."
+      }
+    },
+    {
+      "at": "2997B6",
+      "m": 16,
+      "x": 8,
+      "role": "Select the second box in a pair.",
+      "count": 5,
+      "notes": {
+        "2997B9": "Add $10 bytes to the current DB-relative address.",
+        "2997BC": "Store the updated word in the same field."
+      }
+    },
+    {
+      "at": "2993E2",
+      "m": 8,
+      "x": 8,
+      "role": "Describe the conditional rise program independently of reachability.",
+      "count": 22,
+      "notes": {
+        "299402": "Probe before moving.",
+        "299408": "Unsigned material at least $33 leaves the rising phase selected.",
+        "299410": "Subtract velocity even on the transition update.",
+        "299414": "Tick the local animation.",
+        "2993E4": "Only the first visit seeds the rise.",
+        "2993ED": "Set positive-up speed to $0200, two pixels per update.",
+        "2993F2": "Store X offset zero and Y offset 44 as the low and high bytes.",
+        "2993F8": "Request shake with amplitude $40.",
+        "29940C": "A smaller result sets idle.",
+        "29940E": "Reset the entry latch."
+      }
+    },
+    {
+      "at": "299419",
+      "m": 8,
+      "x": 8,
+      "role": "Detect outer contact and save the camera state.",
+      "count": 41,
+      "notes": {
+        "299421": "Select the initial idle sequence once.",
+        "299431": "A zero result only advances animation.",
+        "299448": "Save the first horizontal bound.",
+        "299456": "Save the first vertical bound.",
+        "299472": "Set both horizontal bounds to the same target.",
+        "299480": "Advance idle animation even on the trigger update.",
+        "29941B": "An existing entry latch skips initialization.",
+        "29942B": "Install the outer contact box at DB:$D6E9.",
+        "29942D": "Request the shared contact test.",
+        "29943B": "Enter camera wait on nonzero contact.",
+        "29943D": "Clear the inner state.",
+        "29943F": "Start player control changes.",
+        "29944F": "Save the second horizontal bound.",
+        "29945D": "Save the second vertical bound.",
+        "29946A": "Index the second stage table at four bytes per stage.",
+        "29946D": "Zero target X bypasses all four writes.",
+        "29947B": "Set both vertical bounds to target Y."
+      }
+    },
+    {
+      "at": "299485",
+      "m": 8,
+      "x": 8,
+      "role": "Dispatch the opening substate.",
+      "count": 2,
+      "notes": {
+        "299487": "Offsets 0, 2 and 4 select camera wait, start and marker check."
+      }
+    },
+    {
+      "at": "299490",
+      "m": 8,
+      "x": 8,
+      "role": "Wait for exact camera convergence.",
+      "count": 16,
+      "notes": {
+        "29949E": "Zero target X skips the position comparison.",
+        "2994A3": "Compare camera X with $1E7A.",
+        "2994A6": "A mismatch returns without an animation tick.",
+        "2994AB": "Compare camera Y with $1E7C.",
+        "2994AE": "Both axes must match to proceed."
+      }
+    },
+    {
+      "at": "2994B3",
+      "m": 16,
+      "x": 8,
+      "role": "Advance the camera-wait substate.",
+      "count": 4,
+      "notes": {
+        "2994B7": "Schedule opening start, then return without a local tick."
+      }
+    },
+    {
+      "at": "2994BA",
+      "m": 8,
+      "x": 8,
+      "role": "Open and launch a child on the end marker.",
+      "count": 13,
+      "notes": {
+        "2994BC": "Subsequent updates enter the marker check directly.",
+        "2994C6": "Start sequence one and fall through.",
+        "2994CC": "A clear end bit selects an animation tick.",
+        "2994D0": "Enter phase six before requesting the child.",
+        "2994D2": "Reset its entry latch.",
+        "2994D8": "Tail-jump to the single allocation attempt for actor $5C."
+      }
+    },
+    {
+      "at": "2994DB",
+      "m": 8,
+      "x": 8,
+      "role": "Continue opening.",
+      "count": 2,
+      "notes": {
+        "2994DB": "Advance only while the marker is absent."
+      }
+    },
+    {
+      "at": "2997BF",
+      "m": 8,
+      "x": 8,
+      "role": "Request a hologram slot.",
+      "count": 1,
+      "notes": {
+        "2997BF": "The enemy allocator scans 15 records. It returns byte A and word X, with Z set on success."
+      }
+    },
+    {
+      "at": "2997C3",
+      "m": 8,
+      "x": 16,
+      "role": "Seed child $5C without an owner address.",
+      "count": 13,
+      "notes": {
+        "2997C3": "Failure skips every write. Phase six was already selected and no retry is scheduled.",
+        "2997C5": "Activate the first zero-header record.",
+        "2997CA": "Set actor ID $5C.",
+        "2997CF": "Copy the live flags.",
+        "2997D2": "Select subtype zero.",
+        "2997DC": "Child integer Y is body Y plus ten.",
+        "2997E1": "Copy integer X. The saved camera block is global rather than an object pointer."
+      }
+    },
+    {
+      "at": "2997E4",
+      "m": 16,
+      "x": 16,
+      "role": "Restore byte widths on both allocation outcomes.",
+      "count": 2,
+      "notes": {
+        "2997E4": "Success has word A, failure has byte A. SEP normalizes both."
+      }
+    },
+    {
+      "at": "2994E0",
+      "m": 8,
+      "x": 8,
+      "role": "Require the inner contact before acquisition.",
+      "count": 18,
+      "notes": {
+        "299500": "Store eight in the player-side mode byte.",
+        "299503": "Increment the scene counter once.",
+        "299506": "Tick this state even on capture.",
+        "2994E2": "Initialize the open state once.",
+        "2994E8": "Select sequence two.",
+        "2994F2": "Switch to the narrower box at DB:$D6ED.",
+        "2994F8": "No contact remains open.",
+        "2994FC": "Enter phase eight.",
+        "2994FE": "Reset acquisition offset."
+      }
+    },
+    {
+      "at": "29950B",
+      "m": 8,
+      "x": 8,
+      "role": "Dispatch nine acquisition steps.",
+      "count": 2,
+      "notes": {
+        "29950D": "Even offsets $00..$10 use the program-bank table. Scheduling below counts calls to this phase."
+      }
+    },
+    {
+      "at": "299522",
+      "m": 8,
+      "x": 8,
+      "role": "Center the player and arm the first 20 updates.",
+      "count": 44,
+      "notes": {
+        "299524": "Set substate two.",
+        "299536": "Also clear player-local input words.",
+        "299540": "Load timer 20. The same byte is copied into two external controls.",
+        "299548": "Reset weapon selection.",
+        "299563": "Clear the scheduler flag.",
+        "299568": "Clear bit two of the player flag byte.",
+        "299592": "Run the player control helper before returning.",
+        "29952A": "Copy integer capsule X to the player.",
+        "29952D": "Clear held input, previous held input and edge words.",
+        "29956D": "Set the forced player control mode.",
+        "29957D": "Temporarily widen indexes for the resource request."
+      }
+    },
+    {
+      "at": "29959A",
+      "m": 8,
+      "x": 8,
+      "role": "Complete warmup and seed separate pulse counters.",
+      "count": 19,
+      "notes": {
+        "29959C": "Nonzero time returns immediately.",
+        "2995A0": "Advance to charge.",
+        "2995A4": "Start 255 updates.",
+        "2995AA": "Both secondary pulse interval and countdown start at eight.",
+        "2995AE": "Initialize the period-change divider to three.",
+        "2995B0": "Reset the cycle index.",
+        "2995B4": "Initial burst divider eight.",
+        "2995B8": "Initial particle countdown eight.",
+        "2995BC": "Initial intensity one."
+      }
+    },
+    {
+      "at": "2995BF",
+      "m": 8,
+      "x": 8,
+      "role": "Run the expanding pulse.",
+      "count": 9,
+      "notes": {
+        "2995C1": "Mode zero updates the particle clock before decrementing the phase timer.",
+        "2995C6": "Only nonterminal ticks reach the overlay condition.",
+        "2995CA": "Enter recede without waiting on an overlay.",
+        "2995CE": "Start 128 updates."
+      }
+    },
+    {
+      "at": "2995D1",
+      "m": 8,
+      "x": 8,
+      "role": "Attempt the inbound overlay exactly once.",
+      "count": 7,
+      "notes": {
+        "2995D5": "Only the tick leaving 20 charge updates takes this branch.",
+        "2995D9": "Request direction zero. A failed allocation does not pause or rewind the countdown.",
+        "2995DE": "Tail-call the second clock in mode zero."
+      }
+    },
+    {
+      "at": "2995E1",
+      "m": 8,
+      "x": 8,
+      "role": "Finish the receding pulse on its own countdown.",
+      "count": 18,
+      "notes": {
+        "299609": "Restore byte mode.",
+        "2995E3": "Mode one still updates particles on the last recede call.",
+        "2995E8": "Only nonterminal updates service the secondary clock.",
+        "2995EC": "Advance to the first delay.",
+        "2995F0": "Start 30 ticks.",
+        "2995F2": "Both register widths become 16 bits for the restore requests."
+      }
+    },
+    {
+      "at": "29960C",
+      "m": 8,
+      "x": 8,
+      "role": "Advance the secondary pulse in reverse.",
+      "count": 2,
+      "notes": {
+        "29960E": "Mode one changes the period toward eight."
+      }
+    },
+    {
+      "at": "299611",
+      "m": 8,
+      "x": 8,
+      "role": "End the first delay.",
+      "count": 9,
+      "notes": {
+        "299613": "Wait for zero.",
+        "29961B": "Start another 30 calls.",
+        "29961F": "Request direction one for the outgoing overlay."
+      }
+    },
+    {
+      "at": "299623",
+      "m": 8,
+      "x": 8,
+      "role": "End the second delay.",
+      "count": 8,
+      "notes": {
+        "299625": "Wait for zero.",
+        "29962D": "Set 60 ticks until release.",
+        "29962F": "Request the player exit action."
+      }
+    },
+    {
+      "at": "299634",
+      "m": 8,
+      "x": 8,
+      "role": "Prepare the scripted exit.",
+      "count": 19,
+      "notes": {
+        "299636": "Wait for the final 60 ticks.",
+        "299638": "Clear the player mode.",
+        "299643": "Seed a one-tick countdown to force first fetch.",
+        "299658": "Install the temporary control block from bank $06.",
+        "29963D": "Enter substate $0E.",
+        "29963F": "Start at record offset zero.",
+        "29964B": "Back up six control bytes, index five down to zero.",
+        "29965D": "Stop after copying byte zero."
+      }
+    },
+    {
+      "at": "299660",
+      "m": 8,
+      "x": 8,
+      "role": "Fetch a duration or finish the exit program.",
+      "count": 22,
+      "notes": {
+        "299662": "Reuse the prior word until the current duration expires.",
+        "299667": "The stage selects an unsigned byte offset relative to DB:$D72D.",
+        "299673": "A value other than $FF starts a record.",
+        "299677": "The sentinel selects substate $10.",
+        "299682": "Balance the increment at $29:9503.",
+        "29966B": "Add the current byte cursor, advancing in threes.",
+        "29966E": "Read the indexed duration from the same base.",
+        "29968B": "Restore the six saved bytes. No held-input synthesis occurs on the sentinel call."
+      }
+    },
+    {
+      "at": "299693",
+      "m": 8,
+      "x": 8,
+      "role": "Apply a held word and synthesize new button edges.",
+      "count": 18,
+      "notes": {
+        "299693": "Load the duration byte.",
+        "299698": "Store held-word low byte.",
+        "29969D": "Store held-word high byte.",
+        "2996A3": "The third increment completes the three-byte stride.",
+        "2996AA": "Save the previous held word.",
+        "2996AF": "Apply the new word.",
+        "2996B8": "Pressed bits are (new XOR previous) AND new."
+      }
+    },
+    {
+      "at": "2996BE",
+      "m": 8,
+      "x": 8,
+      "role": "Handle the completed scene.",
+      "count": 6,
+      "notes": {
+        "2996C2": "An in-bounds body remains active.",
+        "2996C6": "An outside result here would request main routine four. The earlier outer gate normally catches an unchanged outside position first.",
+        "2996C8": "Advance this state once."
+      }
+    },
+    {
+      "at": "2996CD",
+      "m": 8,
+      "x": 8,
+      "role": "Local termination.",
+      "count": 1,
+      "notes": {
+        "2996CD": "Main routine four clears the body without the linked-row reset."
+      }
+    },
+    {
+      "at": "2996D1",
+      "m": 8,
+      "x": 8,
+      "role": "Clock the particle burst before the phase countdown.",
+      "count": 13,
+      "notes": {
+        "2996D1": "Save the mode in low scratch.",
+        "2996D6": "An unexpired countdown skips the entire burst.",
+        "2996DD": "Reload 9 minus the current intensity before changing it.",
+        "2996E1": "Only an expired divider changes intensity.",
+        "2996E6": "Nonzero mode uses the decreasing branch.",
+        "2996E8": "Increase toward seven.",
+        "2996EB": "Proceed to the shared allocation loop."
+      }
+    },
+    {
+      "at": "2996ED",
+      "m": 8,
+      "x": 8,
+      "role": "Decrease intensity for recede.",
+      "count": 1,
+      "notes": {
+        "2996ED": "Use a minimum of one."
+      }
+    },
+    {
+      "at": "2996F0",
+      "m": 8,
+      "x": 8,
+      "role": "Allocate at most four independent small effects.",
+      "count": 27,
+      "notes": {
+        "299700": "Install small ID $39.",
+        "299705": "Pass the current intensity as the subtype.",
+        "299712": "Consume one draw for each claimed record.",
+        "299716": "Select the low five bits.",
+        "299726": "Write integer body X plus an offset from -16 through 15.",
+        "2996F2": "Y counts 3, 2, 1, 0.",
+        "2996F5": "Search the 40 small records at $1818 with stride $20. X remains 16 bits.",
+        "2996F9": "A failure aborts the remaining attempts before the random draw.",
+        "29970F": "Write integer body Y minus 24.",
+        "29972C": "Repeat while Y is nonnegative."
+      }
+    },
+    {
+      "at": "299731",
+      "m": 8,
+      "x": 8,
+      "role": "Increase the burst intensity.",
+      "count": 7,
+      "notes": {
+        "299735": "Hold at seven.",
+        "29973B": "Reload the divider with three."
+      }
+    },
+    {
+      "at": "29973E",
+      "m": 8,
+      "x": 8,
+      "role": "Decrease the burst intensity.",
+      "count": 7,
+      "notes": {
+        "299742": "Hold at one.",
+        "299748": "Reload the divider with one."
+      }
+    },
+    {
+      "at": "29974B",
+      "m": 8,
+      "x": 8,
+      "role": "Prepare an overlay request.",
+      "count": 2,
+      "notes": {
+        "29974B": "Store inbound or outbound selector separately from the part index.",
+        "29974E": "The enemy search returns byte A and a word slot address."
+      }
+    },
+    {
+      "at": "299752",
+      "m": 8,
+      "x": 16,
+      "role": "Initialize the $4E overlay if allocation succeeded.",
+      "count": 13,
+      "notes": {
+        "299752": "Failure goes directly to index-width restoration.",
+        "299759": "Write ID $4E.",
+        "299767": "The successful zero header load left a zero accumulator high byte for the word Y transfer.",
+        "299768": "Stages 8 and 11 both select part one.",
+        "29975F": "Copy direction zero or one into the child at +$03.",
+        "29976B": "Pass the part through +$0B. The eventual reward tests the global stage separately."
+      }
+    },
+    {
+      "at": "299771",
+      "m": 8,
+      "x": 8,
+      "role": "Advance the second pulse clock.",
+      "count": 12,
+      "notes": {
+        "299773": "No step before the interval expires.",
+        "299777": "Reload the current period before its possible change.",
+        "299782": "Mode zero shortens the period.",
+        "299784": "Mode one lengthens it.",
+        "299787": "Join the four-position cycle.",
+        "29977B": "A period change occurs every third advance."
+      }
+    },
+    {
+      "at": "299789",
+      "m": 8,
+      "x": 8,
+      "role": "Update the four-position cycle.",
+      "count": 13,
+      "notes": {
+        "299789": "Shorten the period on the expanding branch.",
+        "299793": "Widen both widths and clear carry for the indexed request.",
+        "29978F": "Wrap the next index modulo four.",
+        "2997A1": "Restore byte widths."
+      }
+    },
+    {
+      "at": "2997A4",
+      "m": 8,
+      "x": 8,
+      "role": "Bound the shortest interval.",
+      "count": 5,
+      "notes": {
+        "2997A8": "Do not decrement below one."
+      }
+    },
+    {
+      "at": "2997AD",
+      "m": 8,
+      "x": 8,
+      "role": "Bound the longest interval.",
+      "count": 5,
+      "notes": {
+        "2997B1": "Do not increment above eight."
+      }
+    },
+    {
+      "at": "29B501",
+      "m": 8,
+      "x": 8,
+      "role": "Identify the $5C child's camera restoration writes.",
+      "count": 16,
+      "notes": {
+        "29B503": "Return while the child's end marker is clear.",
+        "29B507": "Schedule retirement on its end marker.",
+        "29B509": "Release player control.",
+        "29B513": "Restore the first bound saved at $29:9448.",
+        "29B51A": "Restore the second bound.",
+        "29B521": "Restore the third bound.",
+        "29B528": "Restore the fourth bound from the global snapshot."
+      }
+    },
+    {
+      "at": "01CDF0",
+      "m": 8,
+      "x": 8,
+      "role": "Resolve the $4E reward branch on an award marker.",
+      "count": 4,
+      "notes": {
+        "01CDF2": "Double the overlay part index to select a program-bank word.",
+        "01CDF4": "Index one selects $01:CE0A for both Arms and Shoryuken."
+      }
+    },
+    {
+      "at": "01CE0A",
+      "m": 8,
+      "x": 8,
+      "role": "Distinguish the stage 11 reward from ordinary Arms.",
+      "count": 6,
+      "notes": {
+        "01CE0F": "Other stages take the ordinary arm path at $01:CE17.",
+        "01CE13": "Set bit 7 of the same byte checked at $29:9312."
+      }
+    },
+    {
+      "at": "80FE26",
+      "m": 8,
+      "x": 8,
+      "role": "Verify the $5C child bridge.",
+      "count": 2,
+      "notes": {
+        "80FE26": "The enemy word at $80:FC46 selects this long call."
+      }
+    },
+    {
+      "at": "29B3C4",
+      "m": 8,
+      "x": 8,
+      "role": "Locate the hologram's main states.",
+      "count": 2,
+      "notes": {
+        "29B3C6": "Routine zero selects initialization. Routine two dispatches the child's own state."
+      }
+    },
+    {
+      "at": "29B3CF",
+      "m": 8,
+      "x": 8,
+      "role": "Verify subtype zero enters the normal child path.",
+      "count": 11,
+      "notes": {
+        "29B3CF": "Common setup selects routine two.",
+        "29B3DF": "The parent wrote zero. A nonzero subtype instead forces child phase six.",
+        "29B3E3": "Alternate child phase for nonzero subtype only."
+      }
+    },
+    {
+      "at": "29B416",
+      "m": 8,
+      "x": 8,
+      "role": "Connect the hologram state table to its release branch.",
+      "count": 2,
+      "notes": {
+        "29B418": "Child offset four selects $29:B4DE. The later end marker restores the saved bounds."
+      }
+    },
+    {
+      "at": "29B4DE",
+      "m": 8,
+      "x": 8,
+      "role": "Enter the child's closing phase.",
+      "count": 9,
+      "notes": {
+        "29B4E0": "After the first visit jump to marker processing.",
+        "29B4E2": "Latch the one-time setup.",
+        "29B4EE": "Begin the closing sequence."
+      }
+    },
+    {
+      "at": "29B4F3",
+      "m": 8,
+      "x": 8,
+      "role": "Advance the child's closing sequence.",
+      "count": 5,
+      "notes": {
+        "29B4F3": "Update before checking flags.",
+        "29B4F9": "Both paths reach the end flag at $29:B501."
+      }
+    },
+    {
+      "at": "80FDE0",
+      "m": 8,
+      "x": 8,
+      "role": "Check the separate $4E overlay bridge.",
+      "count": 2,
+      "notes": {
+        "80FDE0": "The enemy word at $80:FC2A selects the overlay reviewed separately. Its part-one handler is included here."
+      }
+    },
+    {
+      "at": "80D1E3",
+      "m": 8,
+      "x": 8,
+      "role": "Alternate enemy pass.",
+      "count": 9,
+      "notes": {
+        "80D1EF": "Only a negative active byte reaches the alternate controller dispatch.",
+        "80D1F1": "Skip position backup.",
+        "80D1F4": "Join the gate with the width returned by the controller."
+      }
+    },
+    {
+      "at": "80D1F6",
+      "m": 8,
+      "x": 8,
+      "role": "Handle submission without running the body.",
+      "count": 3,
+      "notes": {
+        "80D1F8": "Skip when the previous submission bit is clear.",
+        "80D1FA": "Use the submission path alone."
+      }
+    },
+    {
+      "at": "80D1FE",
+      "m": 16,
+      "x": 8,
+      "role": "Continue on the word-width branch from $80:D1D3.",
+      "count": 9,
+      "notes": {
+        "80D1FE": "The illustrated stage 7 path repeats the word test. Other arrivals can use byte A.",
+        "80D201": "Zero returns to ordinary iteration.",
+        "80D20C": "Otherwise carry on in the alternate pass."
+      }
+    },
+    {
+      "at": "01CE17",
+      "m": 8,
+      "x": 8,
+      "role": "Resolve the ordinary part-one alternative.",
+      "count": 7,
+      "notes": {
+        "01CE17": "Increment the separate arm record outside stage 11.",
+        "01CE20": "Reset its routine byte."
+      }
+    },
+    {
+      "at": "29B3E6",
+      "m": 8,
+      "x": 8,
+      "role": "Initialize the subtype-zero hologram.",
+      "count": 22,
+      "notes": {
+        "29B3F1": "Stages 11 and 6 share the facing adjustment.",
+        "29B3F5": "Other stages skip the toggle.",
+        "29B3FB": "Store the adjusted flags.",
+        "29B403": "Set the opposite direction in the player state.",
+        "29B415": "This path also returns with word A."
+      }
+    },
+    {
+      "at": "08CBC4",
+      "m": 16,
+      "x": 16,
+      "role": "Check the material width at the end of the rise probe.",
+      "count": 3,
+      "notes": {
+        "08CBC4": "Read the indirect material word.",
+        "08CBC6": "Keep all eight low bits, including bits 6 and 7.",
+        "08CBC9": "Restore the byte accumulator mode saved for this call."
+      }
+    }
+  ],
+  "fields": [
+    {
+      "base": "Enemy slot",
+      "offset": "+$01",
+      "size": 1,
+      "meaning": "Even routine offset 0 initialize, 2 active, 4 local removal. The pool uses a $40-byte stride.",
+      "refs": [
+        "299300",
+        "2996C6",
+        "80D1D8"
+      ]
+    },
+    {
+      "base": "Enemy slot",
+      "offset": "+$02",
+      "size": 1,
+      "meaning": "Even offset 0 rise, 2 idle, 4 camera and opening, 6 open, 8 acquisition. Initialization explicitly chooses 2.",
+      "refs": [
+        "299358",
+        "2993CB",
+        "29943B",
+        "2994D0",
+        "2994FC"
+      ]
+    },
+    {
+      "base": "Enemy slot",
+      "offset": "+$03",
+      "size": 1,
+      "meaning": "Phase-local latch or word-table byte offset, including acquisition offsets 0 through $10 in steps of two.",
+      "refs": [
+        "2993E2",
+        "299485",
+        "29950B",
+        "299677"
+      ]
+    },
+    {
+      "base": "Enemy slot",
+      "offset": "+$05",
+      "size": 2,
+      "meaning": "Integer X overwritten from stage data and later copied to the player and hologram.",
+      "refs": [
+        "299368",
+        "299528",
+        "2997DF"
+      ]
+    },
+    {
+      "base": "Enemy slot",
+      "offset": "+$08",
+      "size": 2,
+      "meaning": "Integer Y overwritten from stage data. The hologram receives Y plus 10.",
+      "refs": [
+        "29936D",
+        "2997D7",
+        "2997DC"
+      ]
+    },
+    {
+      "base": "Enemy slot",
+      "offset": "+$0F",
+      "size": 1,
+      "meaning": "Low nibble selects a byte offset for the two collider pairs. Bit 7 ends opening.",
+      "refs": [
+        "299350",
+        "29939E",
+        "2993B3",
+        "2994CA"
+      ]
+    },
+    {
+      "base": "Enemy slot",
+      "offset": "+$20",
+      "size": 2,
+      "meaning": "DB-relative collision pointer. Outer and inner contacts use $D6E9 and $D6ED.",
+      "refs": [
+        "299372",
+        "2993A6",
+        "2993BC",
+        "299425",
+        "2994EE"
+      ]
+    },
+    {
+      "base": "Enemy slot",
+      "offset": "+$2C",
+      "size": 1,
+      "meaning": "Bit 7 suppresses the crush branch in the shared solid helper.",
+      "refs": [
+        "29939A"
+      ]
+    },
+    {
+      "base": "Enemy slot",
+      "offset": "+$33",
+      "size": 1,
+      "meaning": "Update countdown loaded with 20, 255, 128, 30, 30 and 60 in sequence.",
+      "refs": [
+        "299540",
+        "2995A4",
+        "2995CE",
+        "2995F0",
+        "29961B",
+        "29962D"
+      ]
+    },
+    {
+      "base": "Enemy slot",
+      "offset": "+$34",
+      "size": 3,
+      "meaning": "Three bytes for intensity 1..7, burst countdown and intensity-change divider.",
+      "refs": [
+        "2995BC",
+        "2996D4",
+        "2996DF",
+        "299737",
+        "299744"
+      ]
+    },
+    {
+      "base": "Enemy slot",
+      "offset": "+$37",
+      "size": 4,
+      "meaning": "Secondary countdown, reload interval 1..8, cycle index and period-change divider.",
+      "refs": [
+        "299771",
+        "299775",
+        "299779",
+        "299791"
+      ]
+    },
+    {
+      "base": "Enemy slot",
+      "offset": "+$3B",
+      "size": 4,
+      "meaning": "Exit-script cursor, remaining duration and a two-byte held-input word.",
+      "refs": [
+        "29963F",
+        "299660",
+        "29966B",
+        "299698",
+        "29969D"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$1FAD",
+      "size": 1,
+      "meaning": "Stage index 1 Body, 6 Helmet, 7 Legs, 8 Arms, 11 special. All five source parameters are zero.",
+      "refs": [
+        "29930B",
+        "29935C",
+        "299762",
+        "01CE0A"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$1FB1",
+      "size": 1,
+      "meaning": "Bit 7 is Shoryuken ownership. Reject at initialization and set from the special overlay branch.",
+      "refs": [
+        "299312",
+        "299315",
+        "01CE13"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$1FD0",
+      "size": 1,
+      "meaning": "Armor bits in the low nibble and tank flags in the high nibble. Stage 11 requires every bit.",
+      "refs": [
+        "299317",
+        "299333"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$1FD3",
+      "size": 1,
+      "meaning": "All eight heart flags must be set on stage 11.",
+      "refs": [
+        "29931A",
+        "29931D"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$09FF",
+      "size": 1,
+      "meaning": "Health masked with $7F must equal decimal 32 on stage 11.",
+      "refs": [
+        "299321",
+        "299324",
+        "299326"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$1F53",
+      "size": 1,
+      "meaning": "Accepted stage 7 writes the stage number here without changing the local phase.",
+      "refs": [
+        "299382"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$1F27",
+      "size": 2,
+      "meaning": "Adjacent scheduler bytes read as one word on the stage 7 return from initialization. The ordinary byte-width path reads just the first.",
+      "refs": [
+        "80D1D0",
+        "299385",
+        "29938D"
+      ]
+    },
+    {
+      "base": "WRAM",
+      "offset": "$7F:F000",
+      "size": 8,
+      "meaning": "Four saved camera words from $1E6E, $1E70, $1E78 and $1E7E. Restored by the closing child.",
+      "refs": [
+        "299448",
+        "29944F",
+        "299456",
+        "29945D",
+        "29B513",
+        "29B51A",
+        "29B521",
+        "29B528"
+      ]
+    },
+    {
+      "base": "WRAM",
+      "offset": "$7F:F008",
+      "size": 6,
+      "meaning": "Backup of the six control bytes at $7E:FFC0 during the scripted exit.",
+      "refs": [
+        "29964B",
+        "299687",
+        "29968B"
+      ]
+    },
+    {
+      "base": "ROM DB $06",
+      "offset": "$D6F1",
+      "size": 48,
+      "meaning": "Stage-indexed XY word pairs, four bytes each through stage 11. Markers to bodies in pixels are 1 (1568,1154) to (1600,1154), 6 (3744,1408) to (3744,1426), 7 (7112,4818) to (7112,4802). Stages 8 and 11 retain (1480,658) and (1664,2898).",
+      "refs": [
+        "299365",
+        "29936A"
+      ]
+    },
+    {
+      "base": "ROM DB $06",
+      "offset": "$D721",
+      "size": 12,
+      "meaning": "One byte per stage through 11. Stages 1, 6, 7, 8, 11 select indexes 2, 0, 3, 1, 1. Other entries are not validated routes.",
+      "refs": [
+        "29932D",
+        "299768"
+      ]
+    },
+    {
+      "base": "ROM DB $06",
+      "offset": "$D7DF",
+      "size": 4,
+      "meaning": "Four ownership masks $01, $02, $04, $08 in Helmet, Arms, Body and Legs order.",
+      "refs": [
+        "299330"
+      ]
+    },
+    {
+      "base": "ROM DB $06",
+      "offset": "$D79F",
+      "size": 48,
+      "meaning": "Four-byte camera XY targets. Stages 1, 6, 7, 8 and 11 use (1408,1024), (3680,1280), (6912,4640), (1280,512) and (1536,2816).",
+      "refs": [
+        "29946A",
+        "299475",
+        "29949B"
+      ]
+    },
+    {
+      "base": "ROM DB $06",
+      "offset": "$D72D",
+      "size": 12,
+      "meaning": "Stage-indexed relative byte offsets to duration and held-word triples. Stage 11 starts at +$45 with seven records totaling 84 updates and a terminator at +$5A. Counting initialization and sentinel yields 609 scheduled acquisition calls.",
+      "refs": [
+        "299667",
+        "29966E",
+        "299671",
+        "299695",
+        "29969A"
+      ]
+    },
+    {
+      "base": "ROM DB $06",
+      "offset": "$D6C9",
+      "size": 40,
+      "meaning": "Ten four-byte boxes with signed offsets and unsigned half-extents. Last two are outer (0,8,34,27) and inner (0,10,2,20).",
+      "refs": [
+        "29936F",
+        "2993A3",
+        "2993B9",
+        "299425",
+        "2994EE"
+      ]
+    }
+  ],
+  "pointers": [
+    {
+      "at": "80D1CE",
+      "width": 2,
+      "bank": "80",
+      "target": "80D211",
+      "use": "80D1CD",
+      "meaning": "The normal dispatcher eventually returns here through the bridge's RTS."
+    },
+    {
+      "at": "80FDDC",
+      "width": 3,
+      "bank": "29",
+      "target": "299300",
+      "use": "80FDDB",
+      "meaning": "The directory word selects this long call to $29:9300."
+    },
+    {
+      "at": "299339",
+      "width": 3,
+      "bank": "00",
+      "target": "00DB5C",
+      "use": "299338",
+      "meaning": "Reject by local slot cleanup without rearming the linked camera row."
+    },
+    {
+      "at": "29933D",
+      "width": 3,
+      "bank": "00",
+      "target": "00DA22",
+      "use": "29933C",
+      "meaning": "The shared initializer sets main routine two and returns byte widths."
+    },
+    {
+      "at": "29938F",
+      "width": 3,
+      "bank": "00",
+      "target": "00D813",
+      "use": "29938E",
+      "meaning": "Carry clear requires camera-relative integer X in [-64,319] and Y in [-64,287]."
+    },
+    {
+      "at": "299395",
+      "width": 3,
+      "bank": "00",
+      "target": "00DB4B",
+      "use": "299394",
+      "meaning": "A miss uses linked release. This differs from the admission rejection's local cleanup."
+    },
+    {
+      "at": "2993A9",
+      "width": 3,
+      "bank": "08",
+      "target": "08CC7F",
+      "use": "2993A8",
+      "meaning": "The solid helper saves and restores status."
+    },
+    {
+      "at": "2993AD",
+      "width": 2,
+      "bank": "29",
+      "target": "2997B6",
+      "use": "2993AC",
+      "meaning": "Move this pointer forward 16 bytes for the secondary test."
+    },
+    {
+      "at": "2993B0",
+      "width": 3,
+      "bank": "08",
+      "target": "08D651",
+      "use": "2993AF",
+      "meaning": "Apply the companion contact flags. PHP and PLP preserve the caller's word A."
+    },
+    {
+      "at": "2993C3",
+      "width": 2,
+      "bank": "29",
+      "target": "2997B6",
+      "use": "2993C2",
+      "meaning": "Apply the same 16-byte displacement."
+    },
+    {
+      "at": "2993C6",
+      "width": 3,
+      "bank": "08",
+      "target": "08D651",
+      "use": "2993C5",
+      "meaning": "Run both pairs before reading the phase."
+    },
+    {
+      "at": "2993D1",
+      "width": 3,
+      "bank": "08",
+      "target": "08C9B8",
+      "use": "2993D0",
+      "meaning": "Request presentation work. Animation advancement belongs to individual states."
+    },
+    {
+      "at": "2993D5",
+      "width": 3,
+      "bank": "00",
+      "target": "00D834",
+      "use": "2993D4",
+      "meaning": "Tail-call the wider submission-window check."
+    },
+    {
+      "at": "2993F9",
+      "width": 3,
+      "bank": "08",
+      "target": "08DF87",
+      "use": "2993F8",
+      "meaning": "Request shake with amplitude $40."
+    },
+    {
+      "at": "299403",
+      "width": 3,
+      "bank": "08",
+      "target": "08CB5C",
+      "use": "299402",
+      "meaning": "Probe before moving."
+    },
+    {
+      "at": "299411",
+      "width": 3,
+      "bank": "00",
+      "target": "00DA02",
+      "use": "299410",
+      "meaning": "Subtract velocity even on the transition update."
+    },
+    {
+      "at": "299415",
+      "width": 3,
+      "bank": "08",
+      "target": "08C673",
+      "use": "299414",
+      "meaning": "Tick the local animation."
+    },
+    {
+      "at": "299422",
+      "width": 3,
+      "bank": "08",
+      "target": "08C690",
+      "use": "299421",
+      "meaning": "Select the initial idle sequence once."
+    },
+    {
+      "at": "29942E",
+      "width": 3,
+      "bank": "08",
+      "target": "08D752",
+      "use": "29942D",
+      "meaning": "Request the shared contact test."
+    },
+    {
+      "at": "299440",
+      "width": 3,
+      "bank": "08",
+      "target": "08DCDD",
+      "use": "29943F",
+      "meaning": "Start player control changes."
+    },
+    {
+      "at": "299481",
+      "width": 3,
+      "bank": "08",
+      "target": "08C673",
+      "use": "299480",
+      "meaning": "Advance idle animation even on the trigger update."
+    },
+    {
+      "at": "2994C7",
+      "width": 3,
+      "bank": "08",
+      "target": "08C690",
+      "use": "2994C6",
+      "meaning": "Start sequence one and fall through."
+    },
+    {
+      "at": "2994D9",
+      "width": 2,
+      "bank": "29",
+      "target": "2997BF",
+      "use": "2994D8",
+      "meaning": "Tail-jump to the single allocation attempt for actor $5C."
+    },
+    {
+      "at": "2994DC",
+      "width": 3,
+      "bank": "08",
+      "target": "08C673",
+      "use": "2994DB",
+      "meaning": "Advance only while the marker is absent."
+    },
+    {
+      "at": "2997C0",
+      "width": 3,
+      "bank": "00",
+      "target": "00DAE5",
+      "use": "2997BF",
+      "meaning": "The enemy allocator scans 15 records. It returns byte A and word X, with Z set on success."
+    },
+    {
+      "at": "2994E9",
+      "width": 3,
+      "bank": "08",
+      "target": "08C690",
+      "use": "2994E8",
+      "meaning": "Select sequence two."
+    },
+    {
+      "at": "299507",
+      "width": 3,
+      "bank": "08",
+      "target": "08C673",
+      "use": "299506",
+      "meaning": "Tick this state even on capture."
+    },
+    {
+      "at": "299593",
+      "width": 3,
+      "bank": "08",
+      "target": "08DCDD",
+      "use": "299592",
+      "meaning": "Run the player control helper before returning."
+    },
+    {
+      "at": "2995C2",
+      "width": 2,
+      "bank": "29",
+      "target": "2996D1",
+      "use": "2995C1",
+      "meaning": "Mode zero updates the particle clock before decrementing the phase timer."
+    },
+    {
+      "at": "2995DA",
+      "width": 2,
+      "bank": "29",
+      "target": "29974B",
+      "use": "2995D9",
+      "meaning": "Request direction zero. A failed allocation does not pause or rewind the countdown."
+    },
+    {
+      "at": "2995DF",
+      "width": 2,
+      "bank": "29",
+      "target": "299771",
+      "use": "2995DE",
+      "meaning": "Tail-call the second clock in mode zero."
+    },
+    {
+      "at": "2995E4",
+      "width": 2,
+      "bank": "29",
+      "target": "2996D1",
+      "use": "2995E3",
+      "meaning": "Mode one still updates particles on the last recede call."
+    },
+    {
+      "at": "29960F",
+      "width": 2,
+      "bank": "29",
+      "target": "299771",
+      "use": "29960E",
+      "meaning": "Mode one changes the period toward eight."
+    },
+    {
+      "at": "299620",
+      "width": 2,
+      "bank": "29",
+      "target": "29974B",
+      "use": "29961F",
+      "meaning": "Request direction one for the outgoing overlay."
+    },
+    {
+      "at": "299630",
+      "width": 3,
+      "bank": "08",
+      "target": "08DD15",
+      "use": "29962F",
+      "meaning": "Request the player exit action."
+    },
+    {
+      "at": "2996C9",
+      "width": 3,
+      "bank": "08",
+      "target": "08C673",
+      "use": "2996C8",
+      "meaning": "Advance this state once."
+    },
+    {
+      "at": "2996CE",
+      "width": 3,
+      "bank": "00",
+      "target": "00DB5C",
+      "use": "2996CD",
+      "meaning": "Main routine four clears the body without the linked-row reset."
+    },
+    {
+      "at": "2996E9",
+      "width": 2,
+      "bank": "29",
+      "target": "299731",
+      "use": "2996E8",
+      "meaning": "Increase toward seven."
+    },
+    {
+      "at": "2996EE",
+      "width": 2,
+      "bank": "29",
+      "target": "29973E",
+      "use": "2996ED",
+      "meaning": "Use a minimum of one."
+    },
+    {
+      "at": "2996F6",
+      "width": 3,
+      "bank": "00",
+      "target": "00DA97",
+      "use": "2996F5",
+      "meaning": "Search the 40 small records at $1818 with stride $20. X remains 16 bits."
+    },
+    {
+      "at": "299713",
+      "width": 3,
+      "bank": "08",
+      "target": "08CB42",
+      "use": "299712",
+      "meaning": "Consume one draw for each claimed record."
+    },
+    {
+      "at": "29974F",
+      "width": 3,
+      "bank": "00",
+      "target": "00DAE5",
+      "use": "29974E",
+      "meaning": "The enemy search returns byte A and a word slot address."
+    },
+    {
+      "at": "299785",
+      "width": 2,
+      "bank": "29",
+      "target": "2997AD",
+      "use": "299784",
+      "meaning": "Mode one lengthens it."
+    },
+    {
+      "at": "29978A",
+      "width": 2,
+      "bank": "29",
+      "target": "2997A4",
+      "use": "299789",
+      "meaning": "Shorten the period on the expanding branch."
+    },
+    {
+      "at": "29B50A",
+      "width": 3,
+      "bank": "08",
+      "target": "08DD02",
+      "use": "29B509",
+      "meaning": "Release player control."
+    },
+    {
+      "at": "80FE27",
+      "width": 3,
+      "bank": "29",
+      "target": "29B3C4",
+      "use": "80FE26",
+      "meaning": "The enemy word at $80:FC46 selects this long call."
+    },
+    {
+      "at": "29B3D0",
+      "width": 3,
+      "bank": "00",
+      "target": "00DA22",
+      "use": "29B3CF",
+      "meaning": "Common setup selects routine two."
+    },
+    {
+      "at": "29B4EF",
+      "width": 3,
+      "bank": "08",
+      "target": "08C690",
+      "use": "29B4EE",
+      "meaning": "Begin the closing sequence."
+    },
+    {
+      "at": "29B4F4",
+      "width": 3,
+      "bank": "08",
+      "target": "08C673",
+      "use": "29B4F3",
+      "meaning": "Update before checking flags."
+    },
+    {
+      "at": "80FDE1",
+      "width": 3,
+      "bank": "01",
+      "target": "01CD45",
+      "use": "80FDE0",
+      "meaning": "The enemy word at $80:FC2A selects the overlay reviewed separately. Its part-one handler is included here."
+    },
+    {
+      "at": "80D1F2",
+      "width": 2,
+      "bank": "80",
+      "target": "80D21B",
+      "use": "80D1F1",
+      "meaning": "Skip position backup."
+    },
+    {
+      "at": "80D1FB",
+      "width": 3,
+      "bank": "00",
+      "target": "00D834",
+      "use": "80D1FA",
+      "meaning": "Use the submission path alone."
+    },
+    {
+      "at": "80FC28",
+      "width": 2,
+      "bank": "80",
+      "target": "80FDDB",
+      "use": "80D225",
+      "meaning": "ID $4D capsule body."
+    },
+    {
+      "at": "80FC2A",
+      "width": 2,
+      "bank": "80",
+      "target": "80FDE0",
+      "use": "80D225",
+      "meaning": "ID $4E overlay."
+    },
+    {
+      "at": "80FC46",
+      "width": 2,
+      "bank": "80",
+      "target": "80FE26",
+      "use": "80D225",
+      "meaning": "ID $5C hologram."
+    },
+    {
+      "at": "299305",
+      "width": 2,
+      "bank": "29",
+      "target": "29930B",
+      "use": "299302",
+      "meaning": "Initialization."
+    },
+    {
+      "at": "299307",
+      "width": 2,
+      "bank": "29",
+      "target": "29938E",
+      "use": "299302",
+      "meaning": "Active body."
+    },
+    {
+      "at": "299309",
+      "width": 2,
+      "bank": "29",
+      "target": "2996CD",
+      "use": "299302",
+      "meaning": "Local removal."
+    },
+    {
+      "at": "2993D8",
+      "width": 2,
+      "bank": "29",
+      "target": "2993E2",
+      "use": "2993CD",
+      "meaning": "Conditional rise."
+    },
+    {
+      "at": "2993DA",
+      "width": 2,
+      "bank": "29",
+      "target": "299419",
+      "use": "2993CD",
+      "meaning": "Idle and outer contact."
+    },
+    {
+      "at": "2993DC",
+      "width": 2,
+      "bank": "29",
+      "target": "299485",
+      "use": "2993CD",
+      "meaning": "Opening dispatcher."
+    },
+    {
+      "at": "2993DE",
+      "width": 2,
+      "bank": "29",
+      "target": "2994E0",
+      "use": "2993CD",
+      "meaning": "Open and inner contact."
+    },
+    {
+      "at": "2993E0",
+      "width": 2,
+      "bank": "29",
+      "target": "29950B",
+      "use": "2993CD",
+      "meaning": "Acquisition dispatcher."
+    },
+    {
+      "at": "29948A",
+      "width": 2,
+      "bank": "29",
+      "target": "299490",
+      "use": "299487",
+      "meaning": "Wait for camera."
+    },
+    {
+      "at": "29948C",
+      "width": 2,
+      "bank": "29",
+      "target": "2994BA",
+      "use": "299487",
+      "meaning": "Start opening."
+    },
+    {
+      "at": "29948E",
+      "width": 2,
+      "bank": "29",
+      "target": "2994CA",
+      "use": "299487",
+      "meaning": "Check opening marker."
+    },
+    {
+      "at": "299510",
+      "width": 2,
+      "bank": "29",
+      "target": "299522",
+      "use": "29950D",
+      "meaning": "Align and initialize."
+    },
+    {
+      "at": "299512",
+      "width": 2,
+      "bank": "29",
+      "target": "29959A",
+      "use": "29950D",
+      "meaning": "Warmup."
+    },
+    {
+      "at": "299514",
+      "width": 2,
+      "bank": "29",
+      "target": "2995BF",
+      "use": "29950D",
+      "meaning": "Charge."
+    },
+    {
+      "at": "299516",
+      "width": 2,
+      "bank": "29",
+      "target": "2995E1",
+      "use": "29950D",
+      "meaning": "Recede."
+    },
+    {
+      "at": "299518",
+      "width": 2,
+      "bank": "29",
+      "target": "299611",
+      "use": "29950D",
+      "meaning": "First 30-tick wait."
+    },
+    {
+      "at": "29951A",
+      "width": 2,
+      "bank": "29",
+      "target": "299623",
+      "use": "29950D",
+      "meaning": "Second 30-tick wait."
+    },
+    {
+      "at": "29951C",
+      "width": 2,
+      "bank": "29",
+      "target": "299634",
+      "use": "29950D",
+      "meaning": "Release wait."
+    },
+    {
+      "at": "29951E",
+      "width": 2,
+      "bank": "29",
+      "target": "299660",
+      "use": "29950D",
+      "meaning": "Exit script."
+    },
+    {
+      "at": "299520",
+      "width": 2,
+      "bank": "29",
+      "target": "2996BE",
+      "use": "29950D",
+      "meaning": "Wait for despawn."
+    },
+    {
+      "at": "29932E",
+      "width": 2,
+      "bank": "06",
+      "target": "06D721",
+      "use": "29932D",
+      "meaning": "Stage to part lookup."
+    },
+    {
+      "at": "299331",
+      "width": 2,
+      "bank": "06",
+      "target": "06D7DF",
+      "use": "299330",
+      "meaning": "Part to mask lookup."
+    },
+    {
+      "at": "299366",
+      "width": 2,
+      "bank": "06",
+      "target": "06D6F1",
+      "use": "299365",
+      "meaning": "Body X base."
+    },
+    {
+      "at": "29936B",
+      "width": 2,
+      "bank": "06",
+      "target": "06D6F3",
+      "use": "29936A",
+      "meaning": "Body Y base."
+    },
+    {
+      "at": "299370",
+      "width": 2,
+      "bank": "06",
+      "target": "06D6C9",
+      "use": "29936F",
+      "meaning": "Collision table base."
+    },
+    {
+      "at": "29946B",
+      "width": 2,
+      "bank": "06",
+      "target": "06D79F",
+      "use": "29946A",
+      "meaning": "Camera X base."
+    },
+    {
+      "at": "299476",
+      "width": 2,
+      "bank": "06",
+      "target": "06D7A1",
+      "use": "299475",
+      "meaning": "Camera Y base."
+    },
+    {
+      "at": "299668",
+      "width": 2,
+      "bank": "06",
+      "target": "06D72D",
+      "use": "299667",
+      "meaning": "Relative exit offsets."
+    },
+    {
+      "at": "299769",
+      "width": 2,
+      "bank": "06",
+      "target": "06D721",
+      "use": "299768",
+      "meaning": "Overlay part lookup."
+    },
+    {
+      "at": "29B3C9",
+      "width": 2,
+      "bank": "29",
+      "target": "29B3CF",
+      "use": "29B3C6",
+      "meaning": "Hologram initialization."
+    },
+    {
+      "at": "29B3CB",
+      "width": 2,
+      "bank": "29",
+      "target": "29B416",
+      "use": "29B3C6",
+      "meaning": "Active hologram."
+    },
+    {
+      "at": "29B443",
+      "width": 2,
+      "bank": "29",
+      "target": "29B4DE",
+      "use": "29B418",
+      "meaning": "Hologram release."
+    },
+    {
+      "at": "01CDF9",
+      "width": 2,
+      "bank": "01",
+      "target": "01CE0A",
+      "use": "01CDF4",
+      "meaning": "Index one distinguishes stage 11."
+    }
+  ],
+  "gaps": [
+    "Stage 7 is marked Rises by extract_x2_capsule_world.py and the generated binding. X2ArmorCapsuleWorldControl.Advance enters Rising from Phase.Initialize, and X2CapsuleWorldTests expects the three supplied probes to move Y by -6. The ROM initialization writes +$02=$02 on every admitted stage. The next ordinary dispatch therefore selects $29:9419 unless another writer intervenes. No writer resetting that phase between those calls was established. The rise handler exists, but this review cannot confirm it executes in normal play.",
+    "On the admitted stage 7 path, $29:9385 widens A and the return at $29:938D retains that width. The long-call bridge does not restore status. Consequently the regular post-dispatch read of $1F27 also includes $1F28 on this path. Actual flag values and visible consequences were not measured.",
+    "The stage 11 package retains original_object 77 at (1664,2898). Stages 1, 6 and 7 export shifted func_capsule origins from the body table. Stage 8 alone exports func_capsule at the unmodified marker. The loader routes that row to AddObjectEvent. SecretCapsulePolicy covers the special gate, but the reviewed ordinary scene maps only the four armor parts to stages 1, 6, 7 and 8. A connected stage 11 acquisition scene was not established.",
+    "On $5C allocation failure the body is already in phase six. This path skips creating the actor that normally restores camera bounds. No failure capture or independent recovery path was established. The managed scene also has an explicit release path at acquisition completion.",
+    "All five placements, stage tables and script durations were checked offline. No live trigger, child scheduling, camera convergence, graphics or whole-scene comparison was performed.",
+    "The rise branch compares the material byte against $33. The X2 scene adapter masks collision data with $3F before calling the managed controller. If both received raw $40, the ROM comparison would continue rising and the adapter would pass zero. Neither the use of the rise branch nor such a material at the capsule was established."
+  ]
+}

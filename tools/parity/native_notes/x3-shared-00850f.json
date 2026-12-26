@@ -1,0 +1,1055 @@
+{
+  "id": "x3-shared-00850f",
+  "game": "X3",
+  "title": "Boss entrance requests through the synchronous $F9 service",
+  "summary": "USA X3 SHA-1 B226F7EC59283B05C1E276E2F433893F45027CAC. Nine verified direct long calls select $00:850F, with selectors $58 through $5F and two distinct $58 callers. The routine temporarily selects direct page zero and requests mode $F9. For these nonzero selectors the shared CPU service clears the command queue and waits for acknowledgements before returning. All nine callers immediately replace A and test $00:1F39, which independently gates a second request via $00:84BC. The later stage comparison supplies the flags for room setup.",
+  "sources": [
+    "docs/parity/native-code/x3/x3-toxic-seahorse.md",
+    "docs/parity/native-code/x3/x3-service-04d8cf.md",
+    "docs/parity/native-code/x3/x3-service-01802b.md",
+    "XSharp.Bosses.X3/ToxicSeahorse.cs",
+    "XSharp.Bosses.X3/Controllers/ToxicSeahorseControl.cs",
+    "XSharp.Tests/X3ToxicSeahorseControlTests.cs"
+  ],
+  "blocks": [
+    {
+      "at": "00850F",
+      "count": 7,
+      "m": 8,
+      "x": 8,
+      "role": "Save the actor direct page, run the fixed-mode request and restore the actor.",
+      "notes": {
+        "008510": "Push a literal word zero so the first PLD selects global scratch instead of the actor.",
+        "008514": "The immediate is one byte. X16 would consume the following JSR opcode as part of Y.",
+        "008516": "Enter the common handler with the original selector in A and mode $F9 in Y.",
+        "008519": "The final PLD restores the caller direct page and sets N and Z from that word, preserving C and V.",
+        "00850F": "The callers use M8 X8. PHD saves the full direct-page register. There is no PHP here.",
+        "00851A": "The completed transfer path leaves M8 X8, low A=1, X=0, C set and V clear. Y is a truncated work index."
+      }
+    },
+    {
+      "at": "0083D5",
+      "count": 12,
+      "m": 8,
+      "x": 8,
+      "role": "Form a three-byte directory index from the low accumulator byte.",
+      "notes": {
+        "0083D5": "Store the mode byte at DP zero +$02 before widening the index.",
+        "0083D9": "Discard the old accumulator high byte.",
+        "0083DC": "Save the unsigned selector as a word.",
+        "0083DE": "The masked value cannot shift a one out of bit 15. This clears carry before ADC.",
+        "0083DF": "In binary mode add the original selector for an exact three-byte stride.",
+        "0083E2": "Read the directory word with an explicit long operand.",
+        "0083E6": "Y receives only the low 15 bits.",
+        "0083ED": "The indirect base word stays $8000 while the bank byte and Y advance."
+      }
+    },
+    {
+      "at": "0083EF",
+      "count": 7,
+      "m": 16,
+      "x": 16,
+      "role": "Read the third directory byte and distinguish the zero selector.",
+      "notes": {
+        "0083EF": "Narrow A only. X and Y retain the word index and offset.",
+        "0083F1": "Use the byte at directory base plus two with the same X.",
+        "0083F6": "Add nine after CLC and store the resulting bank byte.",
+        "0083FA": "Only the low byte of 3 times the selector reaches A.",
+        "0083FB": "Three is odd, so among byte selectors only zero skips the queue reset."
+      }
+    },
+    {
+      "at": "0083FD",
+      "count": 9,
+      "m": 8,
+      "x": 16,
+      "role": "Clear the entire two-byte command ring, reset its cursors and wait for synchronization.",
+      "notes": {
+        "008400": "Zero one byte per iteration, from $09C1 down to $09A2.",
+        "008404": "After index zero the decrement wraps to $FFFF and terminates the loop.",
+        "008406": "Reset the producer cursor.",
+        "008409": "Reset the consumer cursor.",
+        "008413": "Retry the port comparison without reloading the latch. No timeout is visible.",
+        "0083FD": "Set X to 31 in word mode.",
+        "00840C": "Latch the expected value once."
+      }
+    },
+    {
+      "at": "008415",
+      "count": 6,
+      "m": 8,
+      "x": 16,
+      "role": "Allow the two handshake modes only.",
+      "notes": {
+        "008415": "Read the saved mode, independent of the selector.",
+        "008419": "The direct entry always supplies $F9.",
+        "00841D": "The adjacent service can supply $FA.",
+        "00841F": "Any other value reaching this test transfers to the fixed polling loop."
+      }
+    },
+    {
+      "at": "0080F5",
+      "count": 2,
+      "m": 8,
+      "x": 16,
+      "role": "Unrecognized mode on the handshake path.",
+      "notes": {
+        "0080F9": "The backward branch is unconditional. The reviewed $F9 calls cannot take this path."
+      }
+    },
+    {
+      "at": "008422",
+      "count": 1,
+      "m": 8,
+      "x": 16,
+      "role": "Send the mode byte to the control port.",
+      "notes": {
+        "008422": "A valid mode is written before checking the 16-bit acknowledgement."
+      }
+    },
+    {
+      "at": "008425",
+      "count": 7,
+      "m": 8,
+      "x": 16,
+      "role": "Check readiness and start a transfer only on the expected response.",
+      "notes": {
+        "008425": "Selector zero reaches this test directly. Nonzero requests fall through from the mode write.",
+        "008431": "The first control token is $CC.",
+        "008433": "Skip the byte loop until the header supplies a count.",
+        "00842A": "Compare both low ports together against $BBAA.",
+        "00842F": "A mismatch loops to mode selection. Narrowing A did not erase Z."
+      }
+    },
+    {
+      "at": "008469",
+      "count": 28,
+      "m": 8,
+      "x": 16,
+      "role": "Read a control header with a banked pointer and a 15-bit offset.",
+      "notes": {
+        "008469": "Save the one-byte control token across the indexed reads.",
+        "008478": "The two XBA operations have assembled the count in the full accumulator. TAX transfers the word because X is wide.",
+        "008485": "The same bank rollover check applies within a header.",
+        "00846E": "After each increment of Y, a negative word means the offset reached $8000. Reset Y and increment the bank byte.",
+        "00848E": "Write the high control byte before its low counterpart.",
+        "00849A": "The fourth increment has already positioned Y after the header."
+      }
+    },
+    {
+      "at": "00849D",
+      "count": 14,
+      "m": 8,
+      "x": 16,
+      "role": "Turn the count into a branch decision retained across the acknowledgement loop.",
+      "notes": {
+        "00849D": "CPX sets carry exactly when the word count is nonzero.",
+        "0084A2": "Rotate that carry into a zero byte to produce 0 or 1 with new carry clear.",
+        "0084A6": "In binary mode, 0 + $7F clears V and 1 + $7F sets V.",
+        "0084A8": "Restore the token. PLA and the comparison below preserve the overflow decision.",
+        "0084AF": "Wait for an exact echo, which sets C.",
+        "0084B1": "A nonzero count enters the byte loop. A zero count ends the request with X=0.",
+        "0084B3": "Force both widths back to eight bits, truncating Y.",
+        "0084B7": "Publish one to the expected-value latch before RTS."
+      }
+    },
+    {
+      "at": "008435",
+      "count": 8,
+      "m": 8,
+      "x": 16,
+      "role": "Begin a nonempty transfer with counter zero.",
+      "notes": {
+        "008435": "Entered only when the status overflow test reported a nonzero count.",
+        "008438": "Check for the same 32 KiB offset rollover as in the header.",
+        "008440": "Initialize the byte counter.",
+        "008442": "The first iteration bypasses the preceding-byte echo check."
+      }
+    },
+    {
+      "at": "008444",
+      "count": 10,
+      "m": 8,
+      "x": 16,
+      "role": "Subsequent iterations wait for the preceding counter echo.",
+      "notes": {
+        "008448": "Advance the indirect offset across bank boundaries.",
+        "008453": "Repeatedly sample the port until the existing low counter matches.",
+        "008455": "Advance the byte counter with wraparound."
+      }
+    },
+    {
+      "at": "008456",
+      "count": 9,
+      "m": 8,
+      "x": 16,
+      "role": "Use a word write, a word count and a byte acknowledgement.",
+      "notes": {
+        "008458": "Write the two low ports in one word operation.",
+        "008463": "Wait for the final echo. Equality supplies C=1.",
+        "008465": "In binary mode add four including that carry.",
+        "008467": "If the byte wraps exactly to zero, repeat with carry still set and use four. Otherwise continue into the next header.",
+        "00845D": "DEX still uses 16 bits.",
+        "00845E": "Only a nonzero remaining count returns to the per-byte path."
+      }
+    },
+    {
+      "at": "0084BC",
+      "count": 8,
+      "m": 8,
+      "x": 8,
+      "role": "Optional follow-up request uses a separate, status-preserving wrapper.",
+      "notes": {
+        "0084BC": "The caller has just loaded $27. Save P before changing widths.",
+        "0084C3": "Use the same zero direct page for the adjacent routine.",
+        "0084C4": "A is wide on this JSR and the callee immediately narrows it.",
+        "0084C8": "Restore caller flags and widths after restoring its direct page."
+      }
+    },
+    {
+      "at": "0084C9",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Return to the entrance code after the optional request.",
+      "notes": {
+        "0084C9": "Each reviewed caller used M8 X8 before PHP."
+      }
+    },
+    {
+      "at": "0084CA",
+      "count": 7,
+      "m": 16,
+      "x": 8,
+      "role": "Apply a separate admission gate to the optional request.",
+      "notes": {
+        "0084CC": "Save only the low selector byte.",
+        "0084D0": "Test both low bits of $1FB2.",
+        "0084D2": "Only a zero mask proceeds. Otherwise pop the saved byte and return without processing the request."
+      }
+    },
+    {
+      "at": "0084D6",
+      "count": 13,
+      "m": 8,
+      "x": 8,
+      "role": "Dispatch the optional selector through indexed bytes in the current data bank.",
+      "notes": {
+        "0084D7": "Force byte registers.",
+        "0084DA": "Look up an offset from DB:$8077 using the selector.",
+        "0084DE": "Read its primary request at DB:$8087 plus that offset.",
+        "0084E1": "A zero value selects a fallback using X.",
+        "0084E4": "Process the following list before restoring the saved primary value.",
+        "0084E8": "Publish the selected primary byte to the cache.",
+        "0084EC": "This final request uses mode $FA.",
+        "0084EE": "Tail-transfer to the same local helper. Its RTS returns to $84C7."
+      }
+    },
+    {
+      "at": "0084F1",
+      "count": 5,
+      "m": 8,
+      "x": 8,
+      "role": "Zero primary value selects a cache check instead.",
+      "notes": {
+        "0084F1": "Take the low byte of X. On the normal preceding $850F return X was zero.",
+        "0084F6": "A mismatch takes the cache write and $FA path.",
+        "0084FA": "A match tail-jumps to the queue writer with command $FB."
+      }
+    },
+    {
+      "at": "0084FD",
+      "count": 9,
+      "m": 8,
+      "x": 8,
+      "role": "Issue zero or more additional mode-$F9 requests.",
+      "notes": {
+        "008502": "A $FF sentinel returns to the saved primary byte.",
+        "008504": "Preserve the one-byte list index because the common request clobbers Y.",
+        "008507": "Use the short entry directly with DP already zero.",
+        "0084FD": "Read the byte following the current primary or list item.",
+        "00850B": "Advance the restored index by one."
+      }
+    },
+    {
+      "at": "00850E",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "End of the optional request list.",
+      "notes": {
+        "00850E": "This RTS belongs to the list helper. The direct long entry starts at the next instruction."
+      }
+    },
+    {
+      "at": "008579",
+      "count": 12,
+      "m": 8,
+      "x": 8,
+      "role": "Queue the cache-hit command as a two-byte pair.",
+      "notes": {
+        "008580": "Store the command first.",
+        "008584": "Store the parameter before publishing the updated cursor.",
+        "00857B": "Set the parameter to zero.",
+        "00857D": "Fetch the producer byte index.",
+        "00858A": "Add two and mask with $1E to cycle through sixteen pairs.",
+        "00858C": "No ring-full test precedes the write in this routine."
+      }
+    },
+    {
+      "at": "04D8CF",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Recompute the stage condition after request handling.",
+      "notes": {
+        "04D8CF": "Read the low stage byte through DB.",
+        "04D8D2": "CMP sets Z exactly at $0C. RTL returns that flag unchanged."
+      }
+    },
+    {
+      "at": "13E4EF",
+      "count": 18,
+      "m": 8,
+      "x": 8,
+      "role": "Toxic Seahorse commits entrance action two before the direct request.",
+      "notes": {
+        "13E4EF": "The room setup helper returns with byte widths.",
+        "13E4F3": "Clear the three adjacent global bytes.",
+        "13E4FE": "Store the actor action before the wrapper borrows DP.",
+        "13E502": "Selector $5E goes to the mode-$F9 service.",
+        "13E506": "Replace the return value with a long read of the separate follow-up gate.",
+        "13E50A": "A zero gate skips selector $27 only.",
+        "13E516": "Use the stage compare returned from $04:D8CF.",
+        "13E51A": "Publish setup number seven only on stage $0C."
+      }
+    },
+    {
+      "at": "3FE641",
+      "count": 19,
+      "m": 8,
+      "x": 8,
+      "role": "Actor $55 compares the stage inline after the requests.",
+      "notes": {
+        "3FE650": "Set action two.",
+        "3FE654": "Pass selector $5D.",
+        "3FE65C": "Skip the separate $27 request when the long gate reads zero.",
+        "3FE669": "Skip setup outside stage $0C.",
+        "3FE66D": "Write setup number $0A."
+      }
+    },
+    {
+      "at": "13EAB8",
+      "count": 18,
+      "m": 8,
+      "x": 8,
+      "role": "Actor $58 uses selector $5C and setup number eight.",
+      "notes": {
+        "13EAC7": "Advance to action two.",
+        "13EACB": "The service selector differs from the actor ID.",
+        "13EAD3": "Only the follow-up depends on the gate.",
+        "13EADF": "Use a fresh stage result before publishing the room setup."
+      }
+    },
+    {
+      "at": "13F297",
+      "count": 22,
+      "m": 8,
+      "x": 8,
+      "role": "Actor $59 also clears local and shared state before selector $5A.",
+      "notes": {
+        "13F2A4": "Clear the actor byte at +$37.",
+        "13F2A8": "Advance the action.",
+        "13F2AC": "Clear one byte through a full long store before the request.",
+        "13F2B2": "Pass selector $5A.",
+        "13F2BA": "Both paths meet at the local setup call.",
+        "13F2C2": "The local routine restores byte mode at $13:FA65 before RTS.",
+        "13F2C9": "Only stage $0C publishes number six."
+      }
+    },
+    {
+      "at": "07BC75",
+      "count": 15,
+      "m": 8,
+      "x": 8,
+      "role": "Actor $15 uses the opposite stage branch after the same request sequence.",
+      "notes": {
+        "07BC77": "Commit action two before the room helper.",
+        "07BC7F": "Pass $58, also used by another caller.",
+        "07BC87": "Skip selector $27 when the gate is zero.",
+        "07BC93": "BEQ returns on stage $0C. This is the opposite sense to the BNE used by several bosses.",
+        "07BC97": "Write number five only when the stage differs from $0C.",
+        "07BC9E": "The local caller returns with RTS."
+      }
+    },
+    {
+      "at": "03C8CB",
+      "count": 13,
+      "m": 8,
+      "x": 8,
+      "role": "Additional selector $5F site with an intervening local setup.",
+      "notes": {
+        "03C8CD": "Call the same mode-$F9 service.",
+        "03C8D5": "The gate controls only the optional request.",
+        "03C8DD": "This local routine narrows both registers at $03:D034.",
+        "03C8E4": "BNE skips setup number five outside stage $0C."
+      }
+    },
+    {
+      "at": "03D0B1",
+      "count": 12,
+      "m": 8,
+      "x": 8,
+      "role": "Additional selector $5B site uses a long tail transfer.",
+      "notes": {
+        "03D0B3": "The following long read replaces the service result.",
+        "03D0BB": "The zero branch bypasses $27.",
+        "03D0C8": "Compare the stage inline.",
+        "03D0CC": "Publish setup number nine.",
+        "03D0CF": "JML transfers the original long return directly to the room helper."
+      }
+    },
+    {
+      "at": "03D0D3",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Return when the stage comparison fails.",
+      "notes": {
+        "03D0D3": "The nonmatching stage does not call the setup helper."
+      }
+    },
+    {
+      "at": "13DD0F",
+      "count": 12,
+      "m": 8,
+      "x": 8,
+      "role": "Additional selector $59 site publishes number $0B on stage $0C.",
+      "notes": {
+        "13DD11": "The long operand encodes bank zero.",
+        "13DD19": "Skip the secondary call on a zero gate.",
+        "13DD25": "An ordinary room skips the later setup."
+      }
+    },
+    {
+      "at": "399CA5",
+      "count": 12,
+      "m": 8,
+      "x": 8,
+      "role": "Additional selector $58 site uses setup number four.",
+      "notes": {
+        "399CA7": "This selector matches $07:BC7F despite the different stage branch.",
+        "399CAF": "A zero gate skips the secondary request.",
+        "399CBB": "BNE skips setup outside stage $0C.",
+        "399CBF": "Publish number four for this room."
+      }
+    }
+  ],
+  "fields": [
+    {
+      "base": "Temporary DP=$0000",
+      "offset": "+$00",
+      "size": 2,
+      "meaning": "Zero-extended selector. The widened add reads it back to complete the three-byte directory stride.",
+      "refs": [
+        "0083D9",
+        "0083DC",
+        "0083DF"
+      ]
+    },
+    {
+      "base": "Temporary DP=$0000",
+      "offset": "+$02",
+      "size": 1,
+      "meaning": "Handshake mode saved from Y while the temporary DP is selected. The same offset in the actor contains its action and remains separate.",
+      "refs": [
+        "008514",
+        "0083D5",
+        "008415",
+        "0084EC",
+        "008505"
+      ]
+    },
+    {
+      "base": "Temporary DP=$0000",
+      "offset": "+$10",
+      "size": 3,
+      "meaning": "Indirect long base with low word $8000 and a variable bank. The 16-bit Y offset stays within the lower 15 bits. A rollover increments the bank.",
+      "refs": [
+        "0083ED",
+        "0083F8",
+        "00846A",
+        "008470",
+        "008473",
+        "00848A",
+        "008497"
+      ]
+    },
+    {
+      "base": "Global WRAM",
+      "offset": "$09A2",
+      "size": 32,
+      "meaning": "Sixteen pairs of command and parameter. Nonzero requests erase every byte before waiting, including any existing pending pairs.",
+      "refs": [
+        "008400",
+        "008404",
+        "008580",
+        "008584"
+      ]
+    },
+    {
+      "base": "Global WRAM",
+      "offset": "$09D3",
+      "size": 1,
+      "meaning": "Producer index in bytes. Reset to zero during the request. The cache-hit writer adds two and masks with $1E.",
+      "refs": [
+        "008406",
+        "00857D",
+        "00858A",
+        "00858C"
+      ]
+    },
+    {
+      "base": "Global WRAM",
+      "offset": "$09D4",
+      "size": 1,
+      "meaning": "Consumer index in bytes, reset together with the producer index.",
+      "refs": [
+        "008409"
+      ]
+    },
+    {
+      "base": "Global WRAM",
+      "offset": "$7E:FFFE",
+      "size": 1,
+      "meaning": "Expected handshake byte, sampled once before polling the matching port and set to one on normal completion.",
+      "refs": [
+        "00840C",
+        "008410",
+        "0084B7"
+      ]
+    },
+    {
+      "base": "Global WRAM",
+      "offset": "$7E:FFFD",
+      "size": 1,
+      "meaning": "Cached primary selector used by the optional wrapper. The direct $850F path does not itself update this byte.",
+      "refs": [
+        "0084E8",
+        "0084F2"
+      ]
+    },
+    {
+      "base": "Global WRAM",
+      "offset": "$1FB2",
+      "size": 1,
+      "meaning": "Either of the two low bits suppresses the optional service at its inner entry. This gate does not guard the preceding direct request.",
+      "refs": [
+        "0084CD",
+        "0084D0",
+        "0084D2"
+      ]
+    },
+    {
+      "base": "Global WRAM",
+      "offset": "$1F39",
+      "size": 1,
+      "meaning": "Long-addressed gate in bank zero. Each reviewed caller tests this byte after the direct request and before selecting $27.",
+      "refs": [
+        "13E506",
+        "3FE658",
+        "13EACF",
+        "13F2B6",
+        "07BC83",
+        "03C8D1",
+        "03D0B7",
+        "13DD15",
+        "399CAB"
+      ]
+    },
+    {
+      "base": "Global WRAM",
+      "offset": "$1FAE",
+      "size": 1,
+      "meaning": "Stage byte compared with $0C. A shared compare returns flags for some callers and others compare inline.",
+      "refs": [
+        "04D8CF",
+        "04D8D2",
+        "3FE664",
+        "03D0C3"
+      ]
+    },
+    {
+      "base": "Global WRAM",
+      "offset": "$1F18",
+      "size": 1,
+      "meaning": "Room setup number written only after the later stage condition. Repeated request selectors can lead to different numbers.",
+      "refs": [
+        "13E51A",
+        "3FE66D",
+        "13EAE3",
+        "13F2CD",
+        "07BC97",
+        "03C8E8",
+        "03D0CC",
+        "13DD29",
+        "399CBF"
+      ]
+    },
+    {
+      "base": "Global WRAM",
+      "offset": "$1F54",
+      "size": 3,
+      "meaning": "Three adjacent bytes cleared ahead of action two by four sampled callers. The $07:BC75 path does not clear them in the shown block.",
+      "refs": [
+        "13E4F3",
+        "13E4F6",
+        "13E4F9",
+        "3FE645",
+        "13EABC",
+        "13F29B"
+      ]
+    },
+    {
+      "base": "Caller actor direct page",
+      "offset": "+$02",
+      "size": 1,
+      "meaning": "Actor action set to two before the synchronous call. Saving and restoring DP protects this field from the temporary mode store at absolute $0002.",
+      "refs": [
+        "13E4FE",
+        "3FE650",
+        "13EAC7",
+        "13F2A8",
+        "07BC77",
+        "00850F",
+        "008519"
+      ]
+    },
+    {
+      "base": "Caller actor direct page",
+      "offset": "+$37",
+      "size": 1,
+      "meaning": "Per-actor byte cleared on the $13:F297 path before action two. Its wider role is unresolved here.",
+      "refs": [
+        "13F2A4"
+      ]
+    },
+    {
+      "base": "CPU hardware ports",
+      "offset": "$2140",
+      "size": 2,
+      "meaning": "Control port and adjacent byte. Read together for readiness, written together inside the transfer and sampled by low-byte equality checks.",
+      "refs": [
+        "008422",
+        "00842A",
+        "008458",
+        "008460",
+        "0084A3",
+        "0084A9",
+        "0084AC"
+      ]
+    },
+    {
+      "base": "CPU hardware ports",
+      "offset": "$2142",
+      "size": 2,
+      "meaning": "Low port polled against the expected latch. The later control header writes the high port first and the low port second.",
+      "refs": [
+        "008410",
+        "00848E",
+        "00849A"
+      ]
+    }
+  ],
+  "pointers": [
+    {
+      "at": "008517",
+      "target": "0083D5",
+      "use": "008516",
+      "width": 2,
+      "bank": "00",
+      "meaning": "Same-bank JSR in program bank $00. All direct entrance calls explicitly encode bank $00."
+    },
+    {
+      "at": "008420",
+      "target": "0080F5",
+      "use": "00841F",
+      "width": 2,
+      "bank": "00",
+      "meaning": "Local jump used only by an unsupported mode."
+    },
+    {
+      "at": "0084C5",
+      "target": "0084CA",
+      "use": "0084C4",
+      "width": 2,
+      "bank": "00",
+      "meaning": "Call the optional selector gate."
+    },
+    {
+      "at": "0084E5",
+      "target": "0084FD",
+      "use": "0084E4",
+      "width": 2,
+      "bank": "00",
+      "meaning": "Visit the additional request list."
+    },
+    {
+      "at": "0084EF",
+      "target": "0083D5",
+      "use": "0084EE",
+      "width": 2,
+      "bank": "00",
+      "meaning": "Tail-call the primary mode-$FA request."
+    },
+    {
+      "at": "0084FB",
+      "target": "008579",
+      "use": "0084FA",
+      "width": 2,
+      "bank": "00",
+      "meaning": "Queue a cache-hit command."
+    },
+    {
+      "at": "008508",
+      "target": "0083D5",
+      "use": "008507",
+      "width": 2,
+      "bank": "00",
+      "meaning": "Issue an additional mode-$F9 request from the list."
+    },
+    {
+      "at": "13E4F0",
+      "target": "04D1CA",
+      "use": "13E4EF",
+      "width": 3,
+      "bank": "04",
+      "meaning": "Room entry before selector $5E."
+    },
+    {
+      "at": "13E503",
+      "target": "00850F",
+      "use": "13E502",
+      "width": 3,
+      "bank": "00",
+      "meaning": "Direct mode-$F9 request with selector $5E."
+    },
+    {
+      "at": "13E50F",
+      "target": "0084BC",
+      "use": "13E50E",
+      "width": 3,
+      "bank": "00",
+      "meaning": "Optional selector $27 for this entry."
+    },
+    {
+      "at": "13E513",
+      "target": "04D8CF",
+      "use": "13E512",
+      "width": 3,
+      "bank": "04",
+      "meaning": "Recompute stage flags for setup $07."
+    },
+    {
+      "at": "13E51E",
+      "target": "00B1DC",
+      "use": "13E51D",
+      "width": 3,
+      "bank": "00",
+      "meaning": "Long call after writing setup number $07."
+    },
+    {
+      "at": "3FE642",
+      "target": "04D1CA",
+      "use": "3FE641",
+      "width": 3,
+      "bank": "04",
+      "meaning": "Room entry before selector $5D."
+    },
+    {
+      "at": "3FE655",
+      "target": "00850F",
+      "use": "3FE654",
+      "width": 3,
+      "bank": "00",
+      "meaning": "Direct mode-$F9 request with selector $5D."
+    },
+    {
+      "at": "3FE661",
+      "target": "0084BC",
+      "use": "3FE660",
+      "width": 3,
+      "bank": "00",
+      "meaning": "Optional selector $27 for this entry."
+    },
+    {
+      "at": "3FE671",
+      "target": "00B1DC",
+      "use": "3FE670",
+      "width": 3,
+      "bank": "00",
+      "meaning": "Long call after writing setup number $0A."
+    },
+    {
+      "at": "13EAB9",
+      "target": "04D1CA",
+      "use": "13EAB8",
+      "width": 3,
+      "bank": "04",
+      "meaning": "Room entry before selector $5C."
+    },
+    {
+      "at": "13EACC",
+      "target": "00850F",
+      "use": "13EACB",
+      "width": 3,
+      "bank": "00",
+      "meaning": "Direct mode-$F9 request with selector $5C."
+    },
+    {
+      "at": "13EAD8",
+      "target": "0084BC",
+      "use": "13EAD7",
+      "width": 3,
+      "bank": "00",
+      "meaning": "Optional selector $27 for this entry."
+    },
+    {
+      "at": "13EADC",
+      "target": "04D8CF",
+      "use": "13EADB",
+      "width": 3,
+      "bank": "04",
+      "meaning": "Recompute stage flags for setup $08."
+    },
+    {
+      "at": "13EAE7",
+      "target": "00B1DC",
+      "use": "13EAE6",
+      "width": 3,
+      "bank": "00",
+      "meaning": "Long call after writing setup number $08."
+    },
+    {
+      "at": "13F298",
+      "target": "04D1CA",
+      "use": "13F297",
+      "width": 3,
+      "bank": "04",
+      "meaning": "Room entry before selector $5A."
+    },
+    {
+      "at": "13F2B3",
+      "target": "00850F",
+      "use": "13F2B2",
+      "width": 3,
+      "bank": "00",
+      "meaning": "Direct mode-$F9 request with selector $5A."
+    },
+    {
+      "at": "13F2BF",
+      "target": "0084BC",
+      "use": "13F2BE",
+      "width": 3,
+      "bank": "00",
+      "meaning": "Optional selector $27 for this entry."
+    },
+    {
+      "at": "13F2C6",
+      "target": "04D8CF",
+      "use": "13F2C5",
+      "width": 3,
+      "bank": "04",
+      "meaning": "Recompute stage flags for setup $06."
+    },
+    {
+      "at": "13F2D1",
+      "target": "00B1DC",
+      "use": "13F2D0",
+      "width": 3,
+      "bank": "00",
+      "meaning": "Long call after writing setup number $06."
+    },
+    {
+      "at": "07BC7A",
+      "target": "04D1CA",
+      "use": "07BC79",
+      "width": 3,
+      "bank": "04",
+      "meaning": "Room entry before selector $58."
+    },
+    {
+      "at": "07BC80",
+      "target": "00850F",
+      "use": "07BC7F",
+      "width": 3,
+      "bank": "00",
+      "meaning": "Direct mode-$F9 request with selector $58."
+    },
+    {
+      "at": "07BC8C",
+      "target": "0084BC",
+      "use": "07BC8B",
+      "width": 3,
+      "bank": "00",
+      "meaning": "Optional selector $27 for this entry."
+    },
+    {
+      "at": "07BC90",
+      "target": "04D8CF",
+      "use": "07BC8F",
+      "width": 3,
+      "bank": "04",
+      "meaning": "Recompute stage flags for setup $05."
+    },
+    {
+      "at": "07BC9B",
+      "target": "00B1DC",
+      "use": "07BC9A",
+      "width": 3,
+      "bank": "00",
+      "meaning": "Long call after writing setup number $05."
+    },
+    {
+      "at": "03C8CE",
+      "target": "00850F",
+      "use": "03C8CD",
+      "width": 3,
+      "bank": "00",
+      "meaning": "Direct mode-$F9 request with selector $5F."
+    },
+    {
+      "at": "03C8DA",
+      "target": "0084BC",
+      "use": "03C8D9",
+      "width": 3,
+      "bank": "00",
+      "meaning": "Optional selector $27 for this entry."
+    },
+    {
+      "at": "03C8E1",
+      "target": "04D8CF",
+      "use": "03C8E0",
+      "width": 3,
+      "bank": "04",
+      "meaning": "Recompute stage flags for setup $05."
+    },
+    {
+      "at": "03C8EC",
+      "target": "00B1DC",
+      "use": "03C8EB",
+      "width": 3,
+      "bank": "00",
+      "meaning": "Long call after writing setup number $05."
+    },
+    {
+      "at": "03D0B4",
+      "target": "00850F",
+      "use": "03D0B3",
+      "width": 3,
+      "bank": "00",
+      "meaning": "Direct mode-$F9 request with selector $5B."
+    },
+    {
+      "at": "03D0C0",
+      "target": "0084BC",
+      "use": "03D0BF",
+      "width": 3,
+      "bank": "00",
+      "meaning": "Optional selector $27 for this entry."
+    },
+    {
+      "at": "03D0D0",
+      "target": "00B1DC",
+      "use": "03D0CF",
+      "width": 3,
+      "bank": "00",
+      "meaning": "Long tail transfer after writing setup number $09."
+    },
+    {
+      "at": "13DD12",
+      "target": "00850F",
+      "use": "13DD11",
+      "width": 3,
+      "bank": "00",
+      "meaning": "Direct mode-$F9 request with selector $59."
+    },
+    {
+      "at": "13DD1E",
+      "target": "0084BC",
+      "use": "13DD1D",
+      "width": 3,
+      "bank": "00",
+      "meaning": "Optional selector $27 for this entry."
+    },
+    {
+      "at": "13DD22",
+      "target": "04D8CF",
+      "use": "13DD21",
+      "width": 3,
+      "bank": "04",
+      "meaning": "Recompute stage flags for setup $0B."
+    },
+    {
+      "at": "13DD2D",
+      "target": "00B1DC",
+      "use": "13DD2C",
+      "width": 3,
+      "bank": "00",
+      "meaning": "Long call after writing setup number $0B."
+    },
+    {
+      "at": "399CA8",
+      "target": "00850F",
+      "use": "399CA7",
+      "width": 3,
+      "bank": "00",
+      "meaning": "Direct mode-$F9 request with selector $58."
+    },
+    {
+      "at": "399CB4",
+      "target": "0084BC",
+      "use": "399CB3",
+      "width": 3,
+      "bank": "00",
+      "meaning": "Optional selector $27 for this entry."
+    },
+    {
+      "at": "399CB8",
+      "target": "04D8CF",
+      "use": "399CB7",
+      "width": 3,
+      "bank": "04",
+      "meaning": "Recompute stage flags for setup $04."
+    },
+    {
+      "at": "399CC3",
+      "target": "00B1DC",
+      "use": "399CC2",
+      "width": 3,
+      "bank": "00",
+      "meaning": "Long call after writing setup number $04."
+    },
+    {
+      "at": "13F2C3",
+      "target": "13FA13",
+      "use": "13F2C2",
+      "width": 2,
+      "bank": "13",
+      "meaning": "Local setup after the optional request in bank $13."
+    },
+    {
+      "at": "03C8DE",
+      "target": "03CFD9",
+      "use": "03C8DD",
+      "width": 2,
+      "bank": "03",
+      "meaning": "Local setup after the optional request in bank $03."
+    }
+  ],
+  "gaps": [
+    "Analysis stops at CPU-side request handling. Directory contents, transferred material and the hardware-side implementation were excluded. Port response latency, concurrent interrupts and time spent waiting are unmeasured. No timeout or failure status is visible in this path.",
+    "Binary arithmetic assumes decimal mode clear. The callers use byte widths and a DB mapping low WRAM and I/O. The fixed bank-zero long operands and local bank-zero JSRs were checked against the image. The $80 mirror has identical bytes but is not the bank encoded by these nine calls.",
+    "ToxicSeahorseControl.Enter advances to action two and emits BeginRoom for an admitted room. Its managed host makes the $27 request conditional on ENABLE_OST. These inspected methods do not model the distinct $5E transfer, queue clearing or the two native gates. The managed admission tests do not establish hardware timing or wider host behavior."
+  ]
+}

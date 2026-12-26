@@ -1,0 +1,1205 @@
+{
+  "id": "x1-pool-f336-12",
+  "game": "X1",
+  "title": "Chill Penguin blizzard controller, delayed request and player push",
+  "summary": "In the X1 US revision with header revision byte zero, the $80:F336 type 0 pool contains selector $12 with no stage records. Its producer at $81:B5D7 belongs to Chill Penguin, type 3 ID $02, placed with parameter zero in stage $08 at decimal index 91 (7888,264) and stage $0A at index 25 (1744,1288). The boss allocates one child during the introduction and later writes to it through a reciprocal +$0C pointer. The normal type 0 scan runs before the boss scan. A request written by the boss is therefore visible to the child on a later scan. Activation snapshots the boss direction but leaves player X unchanged. A full uninterrupted cycle from 120 through zero writes plus or minus two to integer player X exactly 119 times, for a signed contribution of 238 pixels before other controllers or collision. A low-seven-bit health check after each push can instead start a 32-step withdrawal.",
+  "sources": [
+    "docs/parity/native-code/x1/x1-chill-penguin.md",
+    "docs/bosses/encounters/X1-PenguinRematch.md",
+    "XSharp.Tests/ChillPenguinAttackTests.cs",
+    "XSharp.Bosses.X1/PenguinRematch.cs",
+    "docs/parity/native-code/x1/x1-drop-motion.md",
+    "docs/parity/native-code/x1/x1-actor-flamer.md",
+    "MegaEDXCore/MegaEDX/MMXCore.cs"
+  ],
+  "blocks": [
+    {
+      "at": "80D2F4",
+      "count": 16,
+      "m": 8,
+      "x": 8,
+      "role": "Normal type 0 scheduler",
+      "notes": {
+        "80D2F9": "Install D starting at $1628.",
+        "80D2FE": "Skip inactive entries.",
+        "80D300": "Snapshot and dispatch active entries.",
+        "80D306": "Mode switch can divert to the alternate loop after this slot.",
+        "80D30B": "Step by $30 bytes through sixteen records.",
+        "80D311": "Stop before $1928."
+      }
+    },
+    {
+      "at": "80D316",
+      "count": 9,
+      "m": 8,
+      "x": 8,
+      "role": "Alternate mode",
+      "notes": {
+        "80D322": "Positive occupied records skip logic.",
+        "80D324": "Only a negative active byte takes this dispatch without the coordinate snapshot."
+      }
+    },
+    {
+      "at": "80D329",
+      "count": 12,
+      "m": 8,
+      "x": 8,
+      "role": "Alternate presentation and mode gate",
+      "notes": {
+        "80D32D": "Finalize only when +$0E bit 7 was set.",
+        "80D334": "Return to the normal advance path if the mode clears.",
+        "80D33F": "Otherwise continue on the same stride."
+      }
+    },
+    {
+      "at": "80D344",
+      "count": 12,
+      "m": 8,
+      "x": 8,
+      "role": "Dispatch type 0",
+      "notes": {
+        "80D348": "Preserve previous integer X.",
+        "80D34C": "Preserve previous integer Y.",
+        "80D352": "Clear display flag seven.",
+        "80D354": "Read selector.",
+        "80D356": "Double in A8.",
+        "80D358": "Jump via word at $F336 plus X in program bank $80."
+      }
+    },
+    {
+      "at": "80F3B6",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Type 0 bridge",
+      "notes": {
+        "80F3B6": "Call the child long.",
+        "80F3BA": "Consume the scheduler return."
+      }
+    },
+    {
+      "at": "80D556",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "Separate actor selector",
+      "notes": {
+        "80D556": "Load chassis or boss selector in a type 3 slot.",
+        "80D55A": "Here selector two uses $80:F8F7."
+      }
+    },
+    {
+      "at": "80F9D1",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Chill Penguin bridge",
+      "notes": {
+        "80F9D1": "Enter the producer of this controller."
+      }
+    },
+    {
+      "at": "81B50C",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Boss phase dispatch",
+      "notes": {
+        "81B50E": "Index the word table directly with the even phase."
+      }
+    },
+    {
+      "at": "81B577",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Boss entrance subphase",
+      "notes": {
+        "81B579": "+$02 indexes five words directly.",
+        "81B57C": "Finish this boss update."
+      }
+    },
+    {
+      "at": "81B5A3",
+      "count": 13,
+      "m": 8,
+      "x": 8,
+      "role": "Register parent and zero health",
+      "notes": {
+        "81B5A9": "Wait for the sequence flag.",
+        "81B5AD": "Advance to allocation subphase.",
+        "81B5B8": "Store boss D in the shared boss address.",
+        "81B5BD": "Clear health before fill."
+      }
+    },
+    {
+      "at": "81B5C0",
+      "count": 6,
+      "m": 8,
+      "x": 8,
+      "role": "One allocation attempt",
+      "notes": {
+        "81B5C6": "Wait while status bit 7 is clear.",
+        "81B5CA": "Commit subphase six before allocation.",
+        "81B5CC": "Request a free type 0 record."
+      }
+    },
+    {
+      "at": "8282B9",
+      "count": 13,
+      "m": 8,
+      "x": 8,
+      "role": "Search for a zero header word",
+      "notes": {
+        "8282BE": "Require +$00 and +$01 both zero.",
+        "8282C5": "Advance by $30.",
+        "8282C9": "Stop at $1928.",
+        "8282D0": "Failure leaves Z clear with A8 and X16."
+      }
+    },
+    {
+      "at": "82833B",
+      "count": 2,
+      "m": 16,
+      "x": 16,
+      "role": "Successful search",
+      "notes": {
+        "82833B": "Return Z set with X16 pointing at the free slot."
+      }
+    },
+    {
+      "at": "81B5D0",
+      "count": 10,
+      "m": 8,
+      "x": 16,
+      "role": "Create and link child",
+      "notes": {
+        "81B5D0": "No free slot skips both writes and leaves the parent in the next subphase.",
+        "81B5D2": "Increment the zero active byte to one.",
+        "81B5D7": "Install selector $12.",
+        "81B5DD": "Write boss D at child +$0C.",
+        "81B5E0": "Write child X at boss +$0C.",
+        "81B5E2": "Both paths restore byte widths."
+      }
+    },
+    {
+      "at": "81B5E5",
+      "count": 21,
+      "m": 8,
+      "x": 8,
+      "role": "Fill parent health",
+      "notes": {
+        "81B5E9": "Only update on odd values of $0B9C.",
+        "81B5F4": "Keep the high flag while raising health.",
+        "81B5FC": "Stay in fill while the low seven bits are below 32.",
+        "81B606": "Switch to final entrance subphase."
+      }
+    },
+    {
+      "at": "81B614",
+      "count": 5,
+      "m": 8,
+      "x": 8,
+      "role": "Enter battle",
+      "notes": {
+        "81B616": "Commit phase four.",
+        "81B618": "Clear the secondary selector."
+      }
+    },
+    {
+      "at": "80D25A",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "First scheduler choice",
+      "notes": {
+        "80D25A": "Read the type 0 mode.",
+        "80D25F": "Select alternate scan if nonzero.",
+        "80D262": "Skip the normal scan after returning."
+      }
+    },
+    {
+      "at": "80D264",
+      "count": 5,
+      "m": 8,
+      "x": 8,
+      "role": "Before the actor pool",
+      "notes": {
+        "80D264": "Type 0 runs here with a zero mode byte.",
+        "80D267": "Check the actor mode only after type 0 finishes.",
+        "80D26C": "Nonzero selects the alternate actor scan."
+      }
+    },
+    {
+      "at": "80D271",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Normal actor scan",
+      "notes": {
+        "80D271": "Boss and other active actors update after the controller pool."
+      }
+    },
+    {
+      "at": "81B61F",
+      "count": 8,
+      "m": 8,
+      "x": 8,
+      "role": "Fight dispatcher",
+      "notes": {
+        "81B62C": "Read actor attack subphase.",
+        "81B62E": "Offset two selects the branch that can signal the controller."
+      }
+    },
+    {
+      "at": "81B82F",
+      "count": 9,
+      "m": 8,
+      "x": 8,
+      "role": "Latch blizzard request",
+      "notes": {
+        "81B835": "Wait if bit seven is clear.",
+        "81B839": "Set thirty in the boss timer.",
+        "81B83B": "Select child offset $1B.",
+        "81B83F": "Write one through parent +$0C without a local link guard."
+      }
+    },
+    {
+      "at": "81B78C",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Lever action substate",
+      "notes": {
+        "81B78E": "Six word entries are selected by even +$03 in bank $81."
+      }
+    },
+    {
+      "at": "81B7E1",
+      "count": 27,
+      "m": 8,
+      "x": 8,
+      "role": "Lever attachment",
+      "notes": {
+        "81B7E7": "Wait on zero animation status.",
+        "81B7EF": "Wait for negative vertical velocity high byte.",
+        "81B7F3": "Select request state four.",
+        "81B811": "Anchor X at $1E60 plus 128 and a facing-dependent offset of ten.",
+        "81B819": "Clear the hang timer to enable signaling."
+      }
+    },
+    {
+      "at": "81B81C",
+      "count": 9,
+      "m": 8,
+      "x": 8,
+      "role": "Hang clock",
+      "notes": {
+        "81B81E": "Zero timer branches to the signaling path.",
+        "81B820": "Once armed, count thirty visits without writing the request again.",
+        "81B826": "Expiry advances the boss to substate six."
+      }
+    },
+    {
+      "at": "808A7B",
+      "count": 7,
+      "m": 8,
+      "x": 8,
+      "role": "Queue service wrapper",
+      "notes": {
+        "808A7D": "Save the controller direct page.",
+        "808A81": "Set D to zero.",
+        "808A82": "Call the word table reader with Y as byte offset.",
+        "808A85": "Restore the child direct page."
+      }
+    },
+    {
+      "at": "808A87",
+      "count": 9,
+      "m": 16,
+      "x": 8,
+      "role": "Service descriptor selection",
+      "notes": {
+        "808A89": "Fetch a word via DB, normally $86.",
+        "808A8C": "Stage the selected pointer.",
+        "808A90": "Read the same queue cursor used by the controller.",
+        "808A99": "Low flag bit branches to the service exit."
+      }
+    },
+    {
+      "at": "808AE5",
+      "count": 3,
+      "m": 16,
+      "x": 8,
+      "role": "Service completion",
+      "notes": {
+        "808AE5": "Restore byte widths.",
+        "808AE7": "Publish updated cursor."
+      }
+    },
+    {
+      "at": "80801B",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Data-bank evidence",
+      "notes": {
+        "80801E": "Install $86 as default DB for absolute descriptor lookup."
+      }
+    },
+    {
+      "at": "828398",
+      "count": 6,
+      "m": 8,
+      "x": 8,
+      "role": "Release the controller record",
+      "notes": {
+        "82839A": "Clear activity and phase.",
+        "82839C": "Clear secondary words through +$03.",
+        "82839E": "Clear display and status.",
+        "8283A2": "Return long to the bridge after the local unwind."
+      }
+    },
+    {
+      "at": "81BC7B",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "Related actor health check",
+      "notes": {
+        "81BC7D": "This linked actor also reads owner health.",
+        "81BC81": "Skip the release branch when nonzero."
+      }
+    },
+    {
+      "at": "81BC83",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Related actor release",
+      "notes": {
+        "81BC83": "Empty owner health exits this related controller."
+      }
+    },
+    {
+      "at": "81BC87",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Related phase dispatch",
+      "notes": {
+        "81BC89": "Its phase $0A reads the shared blizzard timer."
+      }
+    },
+    {
+      "at": "81BDBB",
+      "count": 13,
+      "m": 8,
+      "x": 8,
+      "role": "Separate motion consumer",
+      "notes": {
+        "81BDBE": "Zero skips wind integration.",
+        "81BDC0": "Read the shared direction byte.",
+        "81BDCF": "Set signed 8.8 horizontal speed to +$0200 for bit six set or -$0200 for clear.",
+        "81BDD3": "Apply motion independently of player X.",
+        "81BDD7": "Run the collision service even while idle."
+      }
+    },
+    {
+      "at": "87EF92",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Type 0 child controller",
+      "notes": {
+        "87EF92": "Read even phase offset.",
+        "87EF94": "Program-bank indexed call, with no bounds check.",
+        "87EF97": "Common finalizer on all paths except the terminal unwind."
+      }
+    },
+    {
+      "at": "87EFA5",
+      "count": 27,
+      "m": 8,
+      "x": 8,
+      "role": "Start at a camera-relative position",
+      "notes": {
+        "87EFA7": "Select phase two.",
+        "87EFAB": "Write $13 to the display control mirror.",
+        "87EFAE": "Clear the activation latch.",
+        "87EFB0": "Clear the shared countdown.",
+        "87EFB5": "Set resource selector $67.",
+        "87EFBB": "Copy a runtime mapping byte.",
+        "87EFC1": "Initialize flags before request-specific facing.",
+        "87EFC5": "Select sequence $0C.",
+        "87EFCB": "Arm 16 entry updates.",
+        "87EFD6": "X is the camera origin plus 128.",
+        "87EFDF": "Y is the camera origin plus twelve."
+      }
+    },
+    {
+      "at": "87EFE4",
+      "count": 10,
+      "m": 8,
+      "x": 8,
+      "role": "Sixteen downward steps",
+      "notes": {
+        "87EFE9": "Advance integer Y by one each visit.",
+        "87EFED": "Decrement after moving.",
+        "87EFF3": "The final step only sets the wait phase."
+      }
+    },
+    {
+      "at": "87EFF6",
+      "count": 26,
+      "m": 8,
+      "x": 8,
+      "role": "Wait or activate",
+      "notes": {
+        "87EFF8": "No request jumps straight to the parent health check.",
+        "87EFFA": "Consume the request.",
+        "87EFFE": "Start the shared counter at 120.",
+        "87F008": "The low two bits of 120 give the first service offset $60.",
+        "87F00E": "Select control value $17.",
+        "87F013": "Switch to phase six.",
+        "87F017": "Clear only facing bit 6.",
+        "87F01B": "Indirect read of parent +$11.",
+        "87F01F": "Merge parent bit 6 into child flags.",
+        "87F021": "Publish only that bit.",
+        "87F024": "Build the work buffer and queue one transfer.",
+        "87F029": "Send one control request to the audio service.",
+        "87F02D": "Always check parent health, including activation."
+      }
+    },
+    {
+      "at": "87F030",
+      "count": 7,
+      "m": 8,
+      "x": 8,
+      "role": "Push expiration",
+      "notes": {
+        "87F030": "Predecrement $1F3F.",
+        "87F033": "Values 119 through one take the movement branch.",
+        "87F037": "On zero restore $13.",
+        "87F03C": "Resume waiting with no player displacement this visit.",
+        "87F03E": "Still check health before returning."
+      }
+    },
+    {
+      "at": "87F041",
+      "count": 19,
+      "m": 8,
+      "x": 8,
+      "role": "Active push",
+      "notes": {
+        "87F044": "Isolate two countdown bits.",
+        "87F04B": "Pass Y equal to $60, $62, $64 or $66.",
+        "87F052": "Second shift moves original bit 6 into carry.",
+        "87F058": "Set means +2, clear selects -2.",
+        "87F05D": "Clear carry before the position addition.",
+        "87F061": "Change the player integer X word directly.",
+        "87F066": "Health is tested after displacement."
+      }
+    },
+    {
+      "at": "87F069",
+      "count": 12,
+      "m": 8,
+      "x": 8,
+      "role": "Withdrawal and nonlocal release",
+      "notes": {
+        "87F06E": "Move up one pixel.",
+        "87F072": "Decrement the 32-visit exit timer.",
+        "87F076": "Clear both shared control bytes on expiry.",
+        "87F07C": "Discard low byte of the indexed JSR return.",
+        "87F07D": "Discard high byte as well with A8.",
+        "87F07E": "Jump to the slot clearer. Its RTL returns to the outer bridge without finalizing this child."
+      }
+    },
+    {
+      "at": "87F082",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Withdrawal in progress",
+      "notes": {
+        "87F082": "Return through the usual finalizer while the clock is nonzero."
+      }
+    },
+    {
+      "at": "87F083",
+      "count": 53,
+      "m": 8,
+      "x": 8,
+      "role": "Activation buffer and queue producer",
+      "notes": {
+        "87F087": "Put bit 6 in the high byte of a word mask.",
+        "87F089": "Clear the low byte.",
+        "87F08D": "Clear two scroll words.",
+        "87F096": "Begin each pair of 32-word runs.",
+        "87F09F": "Write the first alternating pair into bank $7F.",
+        "87F0AD": "Repeat for sixteen pairs.",
+        "87F0B8": "Start the second run using the same direction mask.",
+        "87F0C8": "Stop after $0800 bytes, with X advancing twice per word.",
+        "87F0CF": "Use a byte queue offset with a word accumulator.",
+        "87F0D5": "Write two $0800 parameter words.",
+        "87F0DE": "Source address low word is $E000.",
+        "87F0E5": "Source bank is $7F.",
+        "87F0EA": "Write the command byte last.",
+        "87F0F1": "Advance the cursor by eight without a local capacity test."
+      }
+    },
+    {
+      "at": "87F0F5",
+      "count": 13,
+      "m": 8,
+      "x": 8,
+      "role": "Parent health drives removal",
+      "notes": {
+        "87F0F7": "Read the parent health byte through the reciprocal link.",
+        "87F0F9": "Ignore the high flag bit.",
+        "87F0FB": "Any nonzero low seven bits keep the chosen phase.",
+        "87F0FF": "Seed 32 withdrawal visits.",
+        "87F103": "Override phase with eight.",
+        "87F107": "Set bit two of the shared request byte.",
+        "87F10C": "Restore control value $17 during removal."
+      }
+    }
+  ],
+  "pointers": [
+    {
+      "at": "80F35A",
+      "width": 2,
+      "target": "80F3B6",
+      "use": "80D358",
+      "meaning": "Bank $80 table at $F336 plus $24 for item $12.",
+      "bank": "80"
+    },
+    {
+      "at": "80F3B7",
+      "width": 3,
+      "target": "87EF92",
+      "use": "80F3B6",
+      "meaning": "Three-byte entry address of the blizzard controller."
+    },
+    {
+      "at": "80F8F7",
+      "width": 2,
+      "target": "80F9D1",
+      "use": "80D55A",
+      "meaning": "Type 3 boss ID $02 selects its own bank $80 bridge.",
+      "bank": "80"
+    },
+    {
+      "at": "80F9D2",
+      "width": 3,
+      "target": "81B50C",
+      "use": "80F9D1",
+      "meaning": "Boss entry in bank $81."
+    },
+    {
+      "at": "81B511",
+      "width": 2,
+      "target": "81B519",
+      "use": "81B50E",
+      "meaning": "Boss initialization. Offset $00 in a program-bank word table.",
+      "bank": "81"
+    },
+    {
+      "at": "81B513",
+      "width": 2,
+      "target": "81B577",
+      "use": "81B50E",
+      "meaning": "Entrance and health fill. Offset $02 in a program-bank word table.",
+      "bank": "81"
+    },
+    {
+      "at": "81B515",
+      "width": 2,
+      "target": "81B61F",
+      "use": "81B50E",
+      "meaning": "Battle logic. Offset $04 in a program-bank word table.",
+      "bank": "81"
+    },
+    {
+      "at": "81B517",
+      "width": 2,
+      "target": "81BB4D",
+      "use": "81B50E",
+      "meaning": "Later boss phase. Offset $06 in a program-bank word table.",
+      "bank": "81"
+    },
+    {
+      "at": "81B580",
+      "width": 2,
+      "target": "81B58A",
+      "use": "81B579",
+      "meaning": "Entry motion. Offset $00 in a program-bank word table.",
+      "bank": "81"
+    },
+    {
+      "at": "81B582",
+      "width": 2,
+      "target": "81B5A3",
+      "use": "81B579",
+      "meaning": "Register the boss. Offset $02 in a program-bank word table.",
+      "bank": "81"
+    },
+    {
+      "at": "81B584",
+      "width": 2,
+      "target": "81B5C0",
+      "use": "81B579",
+      "meaning": "Request a type 0 record. Offset $04 in a program-bank word table.",
+      "bank": "81"
+    },
+    {
+      "at": "81B586",
+      "width": 2,
+      "target": "81B5E5",
+      "use": "81B579",
+      "meaning": "Fill boss health. Offset $06 in a program-bank word table.",
+      "bank": "81"
+    },
+    {
+      "at": "81B588",
+      "width": 2,
+      "target": "81B614",
+      "use": "81B579",
+      "meaning": "Enter battle. Offset $08 in a program-bank word table.",
+      "bank": "81"
+    },
+    {
+      "at": "81B5CD",
+      "width": 3,
+      "target": "8282B9",
+      "use": "81B5CC",
+      "meaning": "Search specifically the $1628 pool."
+    },
+    {
+      "at": "81B6EB",
+      "width": 2,
+      "target": "81B78C",
+      "use": "81B62E",
+      "meaning": "Boss battle subphase two, indexed by an even byte offset.",
+      "bank": "81"
+    },
+    {
+      "at": "81B791",
+      "width": 2,
+      "target": "81B79D",
+      "use": "81B78E",
+      "meaning": "Prepare ascent. Offset $00 in a program-bank word table.",
+      "bank": "81"
+    },
+    {
+      "at": "81B793",
+      "width": 2,
+      "target": "81B7E1",
+      "use": "81B78E",
+      "meaning": "Reach the lever. Offset $02 in a program-bank word table.",
+      "bank": "81"
+    },
+    {
+      "at": "81B795",
+      "width": 2,
+      "target": "81B81C",
+      "use": "81B78E",
+      "meaning": "Signal and hang. Offset $04 in a program-bank word table.",
+      "bank": "81"
+    },
+    {
+      "at": "81B797",
+      "width": 2,
+      "target": "81B842",
+      "use": "81B78E",
+      "meaning": "Leave the lever. Offset $06 in a program-bank word table.",
+      "bank": "81"
+    },
+    {
+      "at": "81B799",
+      "width": 2,
+      "target": "81B861",
+      "use": "81B78E",
+      "meaning": "Later lever substate. Offset $08 in a program-bank word table.",
+      "bank": "81"
+    },
+    {
+      "at": "81B79B",
+      "width": 2,
+      "target": "81B878",
+      "use": "81B78E",
+      "meaning": "Lever recovery. Offset $0A in a program-bank word table.",
+      "bank": "81"
+    },
+    {
+      "at": "869925",
+      "width": 2,
+      "target": "869A83",
+      "use": "808A89",
+      "meaning": "Offset $60 from $86:98C5, indexed by twice the sum of $30 and the two low countdown bits.",
+      "bank": "86"
+    },
+    {
+      "at": "869927",
+      "width": 2,
+      "target": "869A8B",
+      "use": "808A89",
+      "meaning": "Offset $62 from $86:98C5, indexed by twice the sum of $30 and the two low countdown bits.",
+      "bank": "86"
+    },
+    {
+      "at": "869929",
+      "width": 2,
+      "target": "869A93",
+      "use": "808A89",
+      "meaning": "Offset $64 from $86:98C5, indexed by twice the sum of $30 and the two low countdown bits.",
+      "bank": "86"
+    },
+    {
+      "at": "86992B",
+      "width": 2,
+      "target": "869A9B",
+      "use": "808A89",
+      "meaning": "Offset $66 from $86:98C5, indexed by twice the sum of $30 and the two low countdown bits.",
+      "bank": "86"
+    },
+    {
+      "at": "81BC96",
+      "width": 2,
+      "target": "81BDBB",
+      "use": "81BC89",
+      "meaning": "Related controller phase $0A in program bank $81.",
+      "bank": "81"
+    },
+    {
+      "at": "87EF9B",
+      "width": 2,
+      "target": "87EFA5",
+      "use": "87EF94",
+      "meaning": "Initialize once. Offset $00 in a program-bank word table.",
+      "bank": "87"
+    },
+    {
+      "at": "87EF9D",
+      "width": 2,
+      "target": "87EFE4",
+      "use": "87EF94",
+      "meaning": "Enter by increasing Y. Offset $02 in a program-bank word table.",
+      "bank": "87"
+    },
+    {
+      "at": "87EF9F",
+      "width": 2,
+      "target": "87EFF6",
+      "use": "87EF94",
+      "meaning": "Wait for a parent request. Offset $04 in a program-bank word table.",
+      "bank": "87"
+    },
+    {
+      "at": "87EFA1",
+      "width": 2,
+      "target": "87F030",
+      "use": "87EF94",
+      "meaning": "Translate the player during the countdown. Offset $06 in a program-bank word table.",
+      "bank": "87"
+    },
+    {
+      "at": "87EFA3",
+      "width": 2,
+      "target": "87F069",
+      "use": "87EF94",
+      "meaning": "Withdraw and free. Offset $08 in a program-bank word table.",
+      "bank": "87"
+    },
+    {
+      "at": "87EF98",
+      "width": 3,
+      "target": "8280B4",
+      "use": "87EF97",
+      "meaning": "Usual finalizer tail."
+    },
+    {
+      "at": "87EFC6",
+      "width": 3,
+      "target": "848F07",
+      "use": "87EFC5",
+      "meaning": "Select startup sequence."
+    },
+    {
+      "at": "87F009",
+      "width": 3,
+      "target": "808A7B",
+      "use": "87F008",
+      "meaning": "First service call on activation."
+    },
+    {
+      "at": "87F025",
+      "width": 2,
+      "target": "87F083",
+      "use": "87F024",
+      "meaning": "Prepare one transfer.",
+      "bank": "87"
+    },
+    {
+      "at": "87F02A",
+      "width": 3,
+      "target": "8088CD",
+      "use": "87F029",
+      "meaning": "Control request only."
+    },
+    {
+      "at": "87F02E",
+      "width": 2,
+      "target": "87F0F5",
+      "use": "87F02D",
+      "meaning": "Check health from phase four.",
+      "bank": "87"
+    },
+    {
+      "at": "87F03F",
+      "width": 2,
+      "target": "87F0F5",
+      "use": "87F03E",
+      "meaning": "Check health on expiry.",
+      "bank": "87"
+    },
+    {
+      "at": "87F04C",
+      "width": 3,
+      "target": "808A7B",
+      "use": "87F04B",
+      "meaning": "Periodic service call during the push."
+    },
+    {
+      "at": "87F067",
+      "width": 2,
+      "target": "87F0F5",
+      "use": "87F066",
+      "meaning": "Check health after player movement.",
+      "bank": "87"
+    },
+    {
+      "at": "87F07F",
+      "width": 3,
+      "target": "828398",
+      "use": "87F07E",
+      "meaning": "Release this record without touching parent reservations."
+    }
+  ],
+  "fields": [
+    {
+      "base": "Type 0 $12 controller direct page",
+      "offset": "+$00",
+      "size": 1,
+      "meaning": "Active one on allocation. The alternate loop omits its logic because the sign bit is clear.",
+      "refs": [
+        "81B5D2",
+        "80D2FC",
+        "80D31E",
+        "80D322"
+      ]
+    },
+    {
+      "base": "Type 0 $12 controller direct page",
+      "offset": "+$01",
+      "size": 1,
+      "meaning": "Even offset 0, 2, 4, 6 or 8 in the phase word table, with four revisited after expiry.",
+      "refs": [
+        "87EF92",
+        "87EFA7",
+        "87EFF3",
+        "87F013",
+        "87F03C",
+        "87F103"
+      ]
+    },
+    {
+      "base": "Type 0 $12 controller direct page",
+      "offset": "+$05",
+      "size": 2,
+      "meaning": "Integer X initialized once at camera X plus 128.",
+      "refs": [
+        "87EFCF",
+        "87EFD6",
+        "80D346"
+      ]
+    },
+    {
+      "base": "Type 0 $12 controller direct page",
+      "offset": "+$08",
+      "size": 2,
+      "meaning": "Integer Y initialized at camera Y plus twelve, then moved down sixteen and up thirty-two.",
+      "refs": [
+        "87EFD8",
+        "87EFDF",
+        "87EFE9",
+        "87F06E"
+      ]
+    },
+    {
+      "base": "Type 0 $12 controller direct page",
+      "offset": "+$0A",
+      "size": 1,
+      "meaning": "Type 0 selector $12. The dispatcher multiplies it by two.",
+      "refs": [
+        "81B5D7",
+        "80D354",
+        "80D356"
+      ]
+    },
+    {
+      "base": "Type 0 $12 controller direct page",
+      "offset": "+$0C",
+      "size": 2,
+      "meaning": "Parent WRAM address. Indirect indexed reads obtain parent flags and health.",
+      "refs": [
+        "81B5DD",
+        "87F01B",
+        "87F0F7"
+      ]
+    },
+    {
+      "base": "Type 0 $12 controller direct page",
+      "offset": "+$11",
+      "size": 1,
+      "meaning": "Initial flags from a runtime mapping. Bit six is replaced from the boss on activation, then latched through the push.",
+      "refs": [
+        "87EFC1",
+        "87F017",
+        "87F01F",
+        "87F04F",
+        "87F083"
+      ]
+    },
+    {
+      "base": "Type 0 $12 controller direct page",
+      "offset": "+$16",
+      "size": 1,
+      "meaning": "Initialization selector $67.",
+      "refs": [
+        "87EFB5"
+      ]
+    },
+    {
+      "base": "Type 0 $12 controller direct page",
+      "offset": "+$18",
+      "size": 1,
+      "meaning": "Runtime mapping byte read from $7F8261 at setup.",
+      "refs": [
+        "87EFB7",
+        "87EFBB"
+      ]
+    },
+    {
+      "base": "Type 0 $12 controller direct page",
+      "offset": "+$1A",
+      "size": 1,
+      "meaning": "Predecremented local timer for entry and exit movement, independent of the active push timer.",
+      "refs": [
+        "87EFCB",
+        "87EFED",
+        "87F0FF",
+        "87F072"
+      ]
+    },
+    {
+      "base": "Type 0 $12 controller direct page",
+      "offset": "+$1B",
+      "size": 1,
+      "meaning": "Nonzero activation request consumed only in waiting phase four.",
+      "refs": [
+        "87EFAE",
+        "87EFF6",
+        "87EFFA",
+        "81B83F"
+      ]
+    },
+    {
+      "base": "Type 0 $12 controller direct page",
+      "offset": "+$1C",
+      "size": 2,
+      "meaning": "Scratch word with low byte zero and high byte carrying facing mask $40 for the buffer fill.",
+      "refs": [
+        "87F087",
+        "87F089",
+        "87F09C",
+        "87F0B5"
+      ]
+    },
+    {
+      "base": "Type 3 $02 parent direct page",
+      "offset": "+$0C",
+      "size": 2,
+      "meaning": "Child address used for the indirect +$1B request.",
+      "refs": [
+        "81B5E0",
+        "81B83F"
+      ]
+    },
+    {
+      "base": "Type 3 $02 parent direct page",
+      "offset": "+$11",
+      "size": 1,
+      "meaning": "Facing bit six sampled once when a request starts.",
+      "refs": [
+        "87F019",
+        "87F01B",
+        "87F01D"
+      ]
+    },
+    {
+      "base": "Type 3 $02 parent direct page",
+      "offset": "+$27",
+      "size": 1,
+      "meaning": "Low seven bits supply health. Zero causes withdrawal, including a value of $80.",
+      "refs": [
+        "81B5BD",
+        "81B5F6",
+        "87F0F5",
+        "87F0F7",
+        "87F0F9"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$1F3F",
+      "size": 1,
+      "meaning": "Shared countdown. Activation writes 120. A normal expiration has 119 visits with displacement. A health-triggered exit can leave a nonzero value until the final withdrawal step.",
+      "refs": [
+        "87EFB0",
+        "87EFFE",
+        "87F030",
+        "87F041",
+        "87F076",
+        "81BDBB"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$1F40",
+      "size": 1,
+      "meaning": "Shared facing snapshot is either zero or $40. Normal expiry leaves it unchanged. Withdrawal clears it.",
+      "refs": [
+        "87F021",
+        "87F079",
+        "81BDC0"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$0BAD",
+      "size": 2,
+      "meaning": "Player integer X word. Signed two-pixel increments with no local test of controller input, collision or invulnerability.",
+      "refs": [
+        "87F05E",
+        "87F061"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$00A2",
+      "size": 1,
+      "meaning": "Bit two set when parent health is exhausted.",
+      "refs": [
+        "87F107"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$00C0",
+      "size": 1,
+      "meaning": "Mode values $13 in setup and after normal expiry, $17 while active and on withdrawal.",
+      "refs": [
+        "87EFAB",
+        "87F00E",
+        "87F037",
+        "87F10C"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$00A3",
+      "size": 1,
+      "meaning": "Byte cursor of the queue at $0500, advanced by eight.",
+      "refs": [
+        "87F0CF",
+        "87F0F1"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$0500+X",
+      "size": 8,
+      "meaning": "Command byte at zero, two word parameters at one and three, then a three-byte source at five.",
+      "refs": [
+        "87F0D5",
+        "87F0D8",
+        "87F0DE",
+        "87F0E5",
+        "87F0EA"
+      ]
+    },
+    {
+      "base": "Bank $7F WRAM",
+      "offset": "$7FE000",
+      "size": 2048,
+      "meaning": "Source work buffer filled once per activation. Stop test uses byte count.",
+      "refs": [
+        "87F09F",
+        "87F0A6",
+        "87F0B8",
+        "87F0BF",
+        "87F0C8"
+      ]
+    },
+    {
+      "base": "Type 3 $02 parent direct page",
+      "offset": "+$34",
+      "size": 1,
+      "meaning": "Boss lever hang countdown set on the request visit.",
+      "refs": [
+        "81B819",
+        "81B81C",
+        "81B820",
+        "81B839"
+      ]
+    },
+    {
+      "base": "Related controller $81:BC7B",
+      "offset": "+$1A",
+      "size": 2,
+      "meaning": "Separate signed 8.8 speed, rewritten only with nonzero $1F3F.",
+      "refs": [
+        "81BDCF",
+        "81BDD3"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$1F16",
+      "size": 1,
+      "meaning": "Normal or alternate type 0 scheduling mode.",
+      "refs": [
+        "80D25A",
+        "80D303",
+        "80D331"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$1F15",
+      "size": 1,
+      "meaning": "Actor scheduler mode checked after the type 0 loop.",
+      "refs": [
+        "80D267"
+      ]
+    }
+  ],
+  "gaps": [
+    "Static code order establishes per-visit timing. Timing in displayed frames, position after other updates and interactions during freezes need a trace. The alternate scheduler skips positive active records and can defer this child.",
+    "No explicit allocation retry was found after the parent selects subphase six. The eventual indirect write through +$0C has no adjacent null or identity check. Full-pool reachability and the previous contents of the parent link were not established.",
+    "The literal selector also occurs at $81:D69A, $82:8AB9, $82:B869 and $82:C365 with other allocator calls. Only $81:B5D5 follows the $1628 pool allocator in this immediate-store search. Computed spawns were not ruled out. HunterBaseStudio Mmx1StageCodec preserves stage types and IDs. Runtime children require separate evidence.",
+    "The count assumes no external rewrite to shared WRAM. The service calls and transfer parameters establish control flow only. No display payload, audio content or runtime parity was evaluated."
+  ]
+}

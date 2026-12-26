@@ -1,0 +1,1595 @@
+{
+  "id": "x3-pool-f7a8-1f",
+  "game": "X3",
+  "title": "Arm-buster cross shot, five-slot emission and trail lifetime",
+  "summary": "X3 USA SHA-1 B226F7EC59283B05C1E276E2F433893F45027CAC. The two player weapon selectors $1F and $20 share a single bank $01 controller. They belong to the nine-slot weapon pool and have no stage event family. The emitting arm shot tries subtypes 4, 3, 2, 1 and 0 in that order. The first four are $20 rays with distinct WRAM history buffers. The last is a $1F center shot with a periodic trail. Allocation stops on the first failure, so the center exists only if all five requests succeed. Weapon setup and effect allocation are separate. A failed full-shot candidate stops the fusion search. The movement limit precedes signed acceleration. Submission precedes the trail callback and its visibility test. An impact or camera exit eventually enters a delayed release shared by both variants.",
+  "sources": [
+    "tools/parity/extract_x3_buster.py",
+    "docs/parity/x3-basic-buster-source.json",
+    "docs/parity/x3-tornado-fang/README.md",
+    "XSharp/Engine/Players/X3CrossShotControl.cs",
+    "XSharp/Engine/Entities/Weapons/X3CrossShotWeapon.cs",
+    "XSharp.Tests/X3BusterSlotTests.cs",
+    "XSharp.Tests/X3BusterTrailTests.cs",
+    "XSharp/Engine/Players/X3BusterTrailControl.cs",
+    "docs/enemies/native/x3-weapon-scan.md"
+  ],
+  "gaps": [
+    "Static review only. No emulator trace, live input replay, rendering comparison or pool exhaustion experiment. Full player charge admission, damage routing, receiver-specific reactions and simultaneous weapon pass order remain outside this scope.",
+    "The emission loop writes ID, parameter, attributes and integer position. It relies on reusable record state for the remaining fields. Step counts refer to controller dispatches. Slot order, alternate passes and camera gates can change the corresponding frame count.",
+    "XSharp comparison. X3CrossShotControl.Step sets TrailRequested before checking bounds, while X3CrossShotWeapon.OnThink emits only if the resulting mode is still 2. The ROM tries a center particle even on a fourth-tick exit. When the pool accepts it, inspect that final attempt, the generator advance and late cleanup. A visible difference is unverified. The managed control and weapon files also do not model the two per-ray WRAM readers shown here.",
+    "Trail memory is keyed by subtype. Whether two bursts can own the same region simultaneously and how every helper retires require a wider lifetime audit. The local code has no bounds guard for subtypes outside the five emitted values."
+  ],
+  "blocks": [
+    {
+      "at": "80DBEF",
+      "count": 12,
+      "m": 8,
+      "x": 8,
+      "role": "Dispatch an occupied player weapon.",
+      "notes": {
+        "80DBF3": "Save integer X and Y before the handler. The alternate $DBF9 entry skips this snapshot.",
+        "80DBFD": "Clear only bit 7 of the submission flag.",
+        "80DC03": "Double the selector in byte width. The adjacent slots at $F7E6 and $F7E8 contain the same program-bank word."
+      }
+    },
+    {
+      "at": "80F88F",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Use the common cross-shot veneer.",
+      "notes": {
+        "80F88F": "Long-call bank $01 and then return to the local pool walker."
+      }
+    },
+    {
+      "at": "01C54D",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Choose the outer mode.",
+      "notes": {
+        "01C54F": "The byte mode directly indexes six program-bank words."
+      }
+    },
+    {
+      "at": "01C55F",
+      "count": 77,
+      "m": 8,
+      "x": 8,
+      "role": "Separate the ID-derived class from the subtype motion row.",
+      "notes": {
+        "01C561": "Enter mode 2 without moving yet.",
+        "01C565": "Increment the active counter once per initialized record.",
+        "01C56A": "Set +$10 to $FF, clear +$12 and +$37, then seed +$3C with 20.",
+        "01C577": "Subtract $1F from the local weapon ID. The result 0 or 1 selects metadata.",
+        "01C57D": "Store twice that value in +$02 for the flight callback table. Y then receives four times the class.",
+        "01C581": "Read class-specific resource 0 or 8.",
+        "01C586": "Each four-byte row at $06:BBCA holds assembly, sequence and a little-endian transfer base.",
+        "01C598": "Use the selected sequence.",
+        "01C5A0": "On the emitted range only subtypes 0 and 1 call the extra refresh helper.",
+        "01C5AB": "Multiply the original subtype by eight in the byte index.",
+        "01C5AF": "Apply the facing-dependent sign to both acceleration bytes. The first byte is zero in every emitted row.",
+        "01C5C1": "Cache the attribute value from row byte 6.",
+        "01C5C9": "Preserve bits 4 through 6 and merge the row attribute.",
+        "01C5D0": "Apply the same sign helper to word VX. VY is copied directly.",
+        "01C5E6": "Compute $BB98 or $BB9C from the class, independently of subtype.",
+        "01C5ED": "Subtype zero skips history and satellite creation.",
+        "01C5F0": "Overlapping word clears zero +$3D through +$3F.",
+        "01C5FC": "Base = $B800 + (subtype - 1) * $80.",
+        "01C601": "The shared initializer fills the history in bank $7F and returns M8/X8."
+      }
+    },
+    {
+      "at": "01C604",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Finish setup.",
+      "notes": {
+        "01C604": "Try to allocate two history readers for each nonzero subtype.",
+        "01C607": "Subtype zero enters here with M16. Narrow A on all paths."
+      }
+    },
+    {
+      "at": "01C60A",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Resume flight from mode 6.",
+      "notes": {
+        "01C60C": "Set mode 2 and clear scan inhibition.",
+        "01C60E": "Fall through without recomputing velocity or the callback selector."
+      }
+    },
+    {
+      "at": "01C610",
+      "count": 7,
+      "m": 8,
+      "x": 8,
+      "role": "Apply the leftward bound before acceleration.",
+      "notes": {
+        "01C612": "Wide BIT at +$10 takes V from attribute bit 6 at +$11.",
+        "01C614": "A set bit chooses the positive bound.",
+        "01C619": "Compare -2048 with stored VX. Leave values above the lower bound alone.",
+        "01C61D": "Otherwise write the lower bound through $C626."
+      }
+    },
+    {
+      "at": "01C61F",
+      "count": 14,
+      "m": 16,
+      "x": 8,
+      "role": "Limit positive speed, move, submit and run the chosen trail callback.",
+      "notes": {
+        "01C622": "Compare +2048 with VX.",
+        "01C626": "Store the bound only on the clamping paths.",
+        "01C62A": "$02:D7C2 subtracts signed acceleration before movement. Stored speed can therefore exceed the bound by one acceleration step.",
+        "01C62E": "Tick the sequence after integrating.",
+        "01C636": "Subtypes 0 and 1 refresh before submission.",
+        "01C63C": "$02:D636 updates +$0E using camera bounds before the callback.",
+        "01C642": "Offset 0 tries the periodic trail. Offset 2 records position."
+      }
+    },
+    {
+      "at": "01C645",
+      "count": 7,
+      "m": 8,
+      "x": 8,
+      "role": "Decide retirement after the callback.",
+      "notes": {
+        "01C645": "M8 throughout. X may still be wide after a center attempt. No further index operation occurs here.",
+        "01C647": "The new +$0E decides whether to keep flying, even after a trail operation.",
+        "01C64B": "Zero selects mode $0A.",
+        "01C64D": "Reset +$02 for the release table and inhibit scans with $0A."
+      }
+    },
+    {
+      "at": "01C656",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "Limit center emissions by the global clock.",
+      "notes": {
+        "01C65B": "Try only when the low two clock bits vanish.",
+        "01C65D": "The attempt can return with X16 even on failure."
+      }
+    },
+    {
+      "at": "01C660",
+      "count": 2,
+      "m": 8,
+      "x": 16,
+      "role": "Consume the trail ordinal.",
+      "notes": {
+        "01C660": "Increment after every eligible attempt, even when no helper was created.",
+        "01C662": "Skipped clock phases arrive with X8."
+      }
+    },
+    {
+      "at": "01C663",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Record a ray position.",
+      "notes": {
+        "01C663": "Tail jump to the shared two-word circular writer."
+      }
+    },
+    {
+      "at": "01C666",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Select the common impact step for modes 4 and 8.",
+      "notes": {
+        "01C668": "Here +$02 is an impact substep. The mode writer must prepare it for first entry."
+      }
+    },
+    {
+      "at": "01C66F",
+      "count": 12,
+      "m": 8,
+      "x": 8,
+      "role": "Anchor an impact.",
+      "notes": {
+        "01C673": "Replace integer X and Y with the collision coordinates at +$33 and +$35.",
+        "01C67B": "Increment inhibition and select substep 2.",
+        "01C681": "Submit before applying the impact sequence.",
+        "01C685": "Switch to the separate class-indexed impact row.",
+        "01C688": "Join the invalid-history path without a flight update."
+      }
+    },
+    {
+      "at": "01C68A",
+      "count": 12,
+      "m": 8,
+      "x": 8,
+      "role": "Advance an impact and mark invalid history.",
+      "notes": {
+        "01C68C": "Test sequence bit 7 before ticking.",
+        "01C690": "On end, choose mode $0A and clear the substep.",
+        "01C694": "Still submit, tick and refresh on this transition.",
+        "01C6A2": "Center subtype zero bypasses history.",
+        "01C6A4": "Append the invalid coordinate pair for each ray."
+      }
+    },
+    {
+      "at": "01C6A8",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Dispatch the release delay.",
+      "notes": {
+        "01C6AA": "The first dispatch loads a count. Only later calls decrement."
+      }
+    },
+    {
+      "at": "01C6B1",
+      "count": 5,
+      "m": 8,
+      "x": 8,
+      "role": "Arm the delay.",
+      "notes": {
+        "01C6B3": "Replace the center effect ordinal or unused ray byte with 10.",
+        "01C6B7": "Advance to step 2 and return without decrementing."
+      }
+    },
+    {
+      "at": "01C6BA",
+      "count": 8,
+      "m": 8,
+      "x": 8,
+      "role": "Drain the ray trail and retire.",
+      "notes": {
+        "01C6BE": "Append a sentinel on every nonzero subtype countdown call, including the final one.",
+        "01C6C1": "Decrement after invalidation.",
+        "01C6C5": "At zero balance the initialization count.",
+        "01C6C8": "$02:D933 clears words +$00, +$02, +$0E and +$2C."
+      }
+    },
+    {
+      "at": "01C6CD",
+      "count": 27,
+      "m": 8,
+      "x": 8,
+      "role": "Try one center trail particle.",
+      "notes": {
+        "01C6D6": "Check the sign of $0A82 minus 16. In the expected count range skip creation at 16 or more.",
+        "01C6D8": "Use the separate 40-record type 1 pool. M8/X16 on both outcomes.",
+        "01C6DC": "A full pool leaves the slot untouched.",
+        "01C6E3": "The trail particle ID is $34.",
+        "01C6ED": "Pass the current ordinal before the caller increments it.",
+        "01C6F7": "Set helper +$10 to 2.",
+        "01C6FD": "Supply the firing record address and copies of the integer coordinates.",
+        "01C70A": "Restore M8 only. X remains wide on all exits."
+      }
+    },
+    {
+      "at": "01C70D",
+      "count": 24,
+      "m": 8,
+      "x": 8,
+      "role": "Try two history readers for a ray.",
+      "notes": {
+        "01C70F": "Start at 1 and count down to 0.",
+        "01C716": "On allocation failure stop immediately and retain prior successes.",
+        "01C71A": "Type 1 ID $0F has a distinct dispatch from weapon ID $0F.",
+        "01C72B": "OR $10 into the index, producing reader parameters $11 then $10.",
+        "01C733": "Supply the ray direct page and the separate ring base.",
+        "01C73E": "The loop runs at most twice.",
+        "01C740": "Restore byte indexes."
+      }
+    },
+    {
+      "at": "01C743",
+      "count": 14,
+      "m": 8,
+      "x": 8,
+      "role": "Select impact metadata by ID class.",
+      "notes": {
+        "01C746": "Use four bytes per class starting at $06:BBD2.",
+        "01C74B": "Class 0 selects $9E and class 1 selects $3A.",
+        "01C755": "The transfer base occupies bytes 2 and 3.",
+        "01C75A": "Select sequence 3 or 5 and refresh."
+      }
+    },
+    {
+      "at": "01A3B7",
+      "count": 12,
+      "m": 16,
+      "x": 8,
+      "role": "Initialize the whole ray buffer.",
+      "notes": {
+        "01A3B9": "Put $7F in DB and save $06 for restoration.",
+        "01A3BD": "Write backward from byte offset $7E in two-byte steps.",
+        "01A3C3": "The fill value $7F00 differs from the invalidation value $FFFF.",
+        "01A3C9": "Return DB to $06 and both widths to byte."
+      }
+    },
+    {
+      "at": "01A34B",
+      "count": 18,
+      "m": 8,
+      "x": 8,
+      "role": "Record one pair of integer coordinates.",
+      "notes": {
+        "01A350": "Use the history bank only during the indirect writes.",
+        "01A351": "Y is a byte offset into the buffer.",
+        "01A355": "Store X then Y two bytes later.",
+        "01A35D": "Return DB to $06.",
+        "01A364": "Advance the original offset by four modulo 128. The buffer holds 32 points."
+      }
+    },
+    {
+      "at": "01A369",
+      "count": 17,
+      "m": 8,
+      "x": 8,
+      "role": "Mark one ray history entry invalid.",
+      "notes": {
+        "01A371": "Both coordinate words become $FFFF.",
+        "01A37A": "Restore data bank $06.",
+        "01A381": "Advance with the same $7F byte mask used by the ordinary writer."
+      }
+    },
+    {
+      "at": "018CA4",
+      "count": 7,
+      "m": 8,
+      "x": 8,
+      "role": "Choose the sign from the facing bit.",
+      "notes": {
+        "018CA4": "Accept M8 for an acceleration byte or M16 for VX. Preserve processor flags.",
+        "018CA7": "Wide BIT sees bit 6 of +$11 as V.",
+        "018CA9": "A clear bit keeps the input unchanged.",
+        "018CAB": "A set bit takes the 16-bit negative. Byte callers retain only its low byte.",
+        "018CAF": "Restore original width before returning."
+      }
+    },
+    {
+      "at": "018CB0",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Return the negated input.",
+      "notes": {
+        "018CB0": "Both caller widths are possible following PLP."
+      }
+    },
+    {
+      "at": "018CB1",
+      "count": 1,
+      "m": 16,
+      "x": 8,
+      "role": "Restore flags on the unchanged-input path.",
+      "notes": {
+        "018CB1": "Restore the saved processor status."
+      }
+    },
+    {
+      "at": "018CB2",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Return the unchanged input.",
+      "notes": {
+        "018CB2": "Both caller widths are possible."
+      }
+    },
+    {
+      "at": "80DB9F",
+      "count": 16,
+      "m": 8,
+      "x": 8,
+      "role": "Walk the normal weapon pool.",
+      "notes": {
+        "80DBA4": "Select a slot by changing D.",
+        "80DBAB": "Call the snapshot and dispatch routine on any occupied record.",
+        "80DBB1": "A nonzero $1F25 switches to the alternate loop for subsequent records.",
+        "80DBB6": "Step by $40 from $10D8 through $12D8."
+      }
+    },
+    {
+      "at": "80DBC1",
+      "count": 9,
+      "m": 8,
+      "x": 8,
+      "role": "Walk the alternate weapon pass.",
+      "notes": {
+        "80DBCD": "A positive occupied record takes the existing-submission branch.",
+        "80DBCF": "Negative records execute the controller without the snapshot."
+      }
+    },
+    {
+      "at": "80DBD4",
+      "count": 12,
+      "m": 8,
+      "x": 8,
+      "role": "Resubmit without advancing active modes.",
+      "notes": {
+        "80DBD6": "Skip unmarked positive records.",
+        "80DBD8": "Recheck camera bounds without motion or timers.",
+        "80DBDF": "Clearing $1F25 rejoins the normal loop."
+      }
+    },
+    {
+      "at": "01C42F",
+      "count": 16,
+      "m": 8,
+      "x": 8,
+      "role": "Scan the nine weapon records for the first active full shot.",
+      "notes": {
+        "01C43A": "Skip inactive records.",
+        "01C442": "Select ID $03, masking its neighboring parameter.",
+        "01C445": "Once a matching ID is found, later records are ignored even if eligibility fails.",
+        "01C449": "Use the same $40 stride and $1318 exclusive limit as the dispatcher."
+      }
+    },
+    {
+      "at": "01C454",
+      "count": 23,
+      "m": 16,
+      "x": 16,
+      "role": "Check mode, substep and overlap before fusion.",
+      "notes": {
+        "01C45B": "Admit full shot mode 2 or 6.",
+        "01C466": "Require substep 2.",
+        "01C46C": "Clear carry rejects the overlap and ends this scan.",
+        "01C473": "Copy the candidate integer position to the firing core.",
+        "01C47A": "Test the candidate facing in the high byte of the word.",
+        "01C486": "With bit 6 set, move that candidate to camera left minus 128. It is still occupied here."
+      }
+    },
+    {
+      "at": "01C48B",
+      "count": 7,
+      "m": 16,
+      "x": 16,
+      "role": "Move the opposite-facing full shot out of view.",
+      "notes": {
+        "01C492": "With bit 6 clear set X to camera left plus 384.",
+        "01C497": "Both paths set carry to signal fusion."
+      }
+    },
+    {
+      "at": "01C499",
+      "count": 3,
+      "m": 16,
+      "x": 16,
+      "role": "Reject the fusion attempt.",
+      "notes": {
+        "01C49B": "Clear carry for a failed test or exhausted scan. Both widths return to byte."
+      }
+    },
+    {
+      "at": "01C49D",
+      "count": 22,
+      "m": 8,
+      "x": 8,
+      "role": "Attempt as many as five new weapon records.",
+      "notes": {
+        "01C4A1": "Walk Y from 4 to 0.",
+        "01C4A4": "Reserve a slot through $02:D8C4. The allocator searches for a zero first word and sets Z on success.",
+        "01C4A8": "The first failure terminates the loop without rolling back completed writes.",
+        "01C4AD": "At $06:BB32 the ascending row is $1F followed by four $20 entries. Descending order leaves the center last.",
+        "01C4B4": "Store Y as the subtype.",
+        "01C4B9": "Copy attributes and then integer coordinates. No fractional or mode writes here.",
+        "01C4CB": "Repeat if the decremented index is nonnegative, then return X8."
+      }
+    },
+    {
+      "at": "01C18F",
+      "count": 19,
+      "m": 8,
+      "x": 8,
+      "role": "Start fusion only from the parent core.",
+      "notes": {
+        "01C191": "A nonzero core action skips to the emission gate.",
+        "01C193": "Test for an overlapping flying full shot.",
+        "01C196": "On failure resume ordinary core behavior.",
+        "01C198": "Success changes core action and submission class, then increments its inhibition byte.",
+        "01C1A4": "Select core assembly $54 and transfer base $DD2D.",
+        "01C1B0": "Start sequence zero, refresh and submit. No child has been allocated yet."
+      }
+    },
+    {
+      "at": "01C1FB",
+      "count": 7,
+      "m": 8,
+      "x": 8,
+      "role": "Check the animation before emission.",
+      "notes": {
+        "01C1FD": "A zero submission byte aborts the sequence.",
+        "01C201": "A negative animation flag also aborts.",
+        "01C205": "Select parent removal mode and skip the emission test."
+      }
+    },
+    {
+      "at": "01C209",
+      "count": 7,
+      "m": 8,
+      "x": 8,
+      "role": "Consume the single burst opportunity.",
+      "notes": {
+        "01C209": "The previous load was +$0F. Zero ticks the sequence without firing.",
+        "01C20D": "The core latch prevents repeats.",
+        "01C20F": "Consume the latch before testing for free slots. Even complete exhaustion gives no retry.",
+        "01C211": "Start the descending loop.",
+        "01C214": "Tick only after the gate. The first positive flag is observed on a later dispatch."
+      }
+    },
+    {
+      "at": "80DB17",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "Resolve type 1 readers and center effects.",
+      "notes": {
+        "80DB1B": "These helpers have their own 32-byte records and table, separate from the nine player weapons."
+      }
+    },
+    {
+      "at": "80F5FA",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Resolve ray history readers.",
+      "notes": {
+        "80F5FA": "Type 1 ID $0F reaches the history reader."
+      }
+    },
+    {
+      "at": "80F6A9",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Resolve the center effect.",
+      "notes": {
+        "80F6A9": "Type 1 ID $34 reaches the marker controller."
+      }
+    },
+    {
+      "at": "018578",
+      "count": 21,
+      "m": 8,
+      "x": 8,
+      "role": "Initialize the type 1 history reader.",
+      "notes": {
+        "01857A": "A nonzero mode goes directly to the read path.",
+        "01857E": "Set occupancy $88 and advance mode.",
+        "018582": "Increment the shared helper count.",
+        "018591": "The cross-shot parameters $10 and $11 take the high-nibble branch.",
+        "0185A2": "Other callers use an alternate setup and rejoin at the width change."
+      }
+    },
+    {
+      "at": "0185A4",
+      "count": 10,
+      "m": 8,
+      "x": 8,
+      "role": "Configure the two ray reader variants.",
+      "notes": {
+        "0185A6": "Select assembly $3A.",
+        "0185AD": "Choose sequence 3 or 4 from the low nibble.",
+        "0185B5": "Clear the high nibble for subsequent reads.",
+        "0185B7": "Both initialization paths widen A."
+      }
+    },
+    {
+      "at": "0185B9",
+      "count": 22,
+      "m": 8,
+      "x": 8,
+      "role": "Sample the linked history and test for retirement.",
+      "notes": {
+        "0185B9": "Fresh and established readers both normalize widths.",
+        "0185C2": "Load the owner pointer. There is no occupancy or ID comparison here.",
+        "0185C4": "Take only the low byte of the owner cursor.",
+        "0185CB": "Add a two-byte table displacement indexed by the reader variant.",
+        "0185CE": "Mask to the current 128-byte buffer.",
+        "0185D6": "Use DB $7F to read X from the stored buffer base.",
+        "0185DB": "Only $FFFF retires this reader. The initial $7F00 is a different value.",
+        "0185E0": "Balance the shared count and free the helper."
+      }
+    },
+    {
+      "at": "0185E9",
+      "count": 9,
+      "m": 16,
+      "x": 16,
+      "role": "Accept an ordinary history entry.",
+      "notes": {
+        "0185E9": "Copy the X word just tested.",
+        "0185ED": "Read the adjacent Y word.",
+        "0185F1": "Restore DB $06, tick and submit without changing the owner cursor."
+      }
+    },
+    {
+      "at": "0187B8",
+      "count": 44,
+      "m": 8,
+      "x": 8,
+      "role": "Initialize a center trail marker.",
+      "notes": {
+        "0187BA": "Subsequent dispatches bypass setup.",
+        "0187C2": "Account for this helper in the same counter as ray readers.",
+        "0187D5": "Apply the inherited facing to the $D8 horizontal acceleration byte.",
+        "0187DD": "Advance the generator once. Its temporary is not used to choose the offset in this path.",
+        "0187EF": "The center passes index 2 and reads zero initial horizontal speed at $06:B7F9.",
+        "018804": "The signed starting X offset is 16 pixels in magnitude.",
+        "018808": "Use only the low four ordinal bits for Y offset lookup.",
+        "018817": "Extend a negative byte before adding it to integer Y.",
+        "01881F": "Start the lifetime check on the initialization call."
+      }
+    },
+    {
+      "at": "018821",
+      "count": 5,
+      "m": 8,
+      "x": 8,
+      "role": "Retire on a negative sequence flag.",
+      "notes": {
+        "018823": "Otherwise check the parent position.",
+        "018825": "Parent comparisons also branch here with wider registers.",
+        "018827": "Decrement the helper count before slot release."
+      }
+    },
+    {
+      "at": "01882E",
+      "count": 8,
+      "m": 8,
+      "x": 8,
+      "role": "Check the first facing direction.",
+      "notes": {
+        "018832": "Read parent integer X through the saved direct page.",
+        "018837": "BIT sees the high byte attribute bit 6.",
+        "01883B": "When clear, a nonnegative parent minus marker X retires the marker."
+      }
+    },
+    {
+      "at": "01883F",
+      "count": 6,
+      "m": 16,
+      "x": 16,
+      "role": "Check the opposite direction and then move.",
+      "notes": {
+        "018841": "When set, a negative difference retires the marker. Equality is asymmetric across directions.",
+        "018845": "Surviving markers use signed acceleration, tick and submit."
+      }
+    },
+    {
+      "at": "80F885",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Identify the emitting player weapon.",
+      "notes": {
+        "80F885": "ID $1D is the arm-orb controller."
+      }
+    },
+    {
+      "at": "01C0E8",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Choose the arm core or another orb.",
+      "notes": {
+        "01C0EA": "Parameter zero takes the core path.",
+        "01C0EC": "Other parameters jump to the separate orb controller."
+      }
+    },
+    {
+      "at": "01C0EF",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Dispatch the core mode.",
+      "notes": {
+        "01C0F1": "Active mode 2 can start fusion."
+      }
+    },
+    {
+      "at": "01C1BC",
+      "count": 5,
+      "m": 8,
+      "x": 8,
+      "role": "Handle a failed overlap scan.",
+      "notes": {
+        "01C1BE": "If still submitted continue ordinary motion.",
+        "01C1C2": "Otherwise mark the core for removal."
+      }
+    },
+    {
+      "at": "01C1C5",
+      "count": 15,
+      "m": 8,
+      "x": 8,
+      "role": "Advance the unfused core on one facing branch.",
+      "notes": {
+        "01C1C9": "A nonzero counter delays acceleration.",
+        "01C1CF": "On expiry set +$1F to $40.",
+        "01C1D3": "Choose the directional mover by attribute bit 6.",
+        "01C1E2": "Store a lower speed bound of -5 pixels per update after movement."
+      }
+    },
+    {
+      "at": "01C1E6",
+      "count": 8,
+      "m": 8,
+      "x": 8,
+      "role": "Advance on the opposite facing branch.",
+      "notes": {
+        "01C1E6": "Use the alternate mover.",
+        "01C1F3": "Apply the upper bound of 5 after movement.",
+        "01C1F5": "Both paths restore byte width before submission."
+      }
+    },
+    {
+      "at": "04CF44",
+      "count": 8,
+      "m": 8,
+      "x": 16,
+      "role": "Identify a shared surviving-hit writer.",
+      "notes": {
+        "04CF44": "Retain positive HP on the receiver.",
+        "04CF4E": "The weapon at X gets mode 8.",
+        "04CF51": "Reset both substep bytes.",
+        "04CF57": "Inhibit additional scans."
+      }
+    },
+    {
+      "at": "04CF5C",
+      "count": 6,
+      "m": 8,
+      "x": 16,
+      "role": "Identify a lethal-hit return.",
+      "notes": {
+        "04CF5C": "Clear receiver HP.",
+        "04CF60": "Set weapon mode 6, preserving its flight callback byte.",
+        "04CF68": "Continue through shared receiver feedback."
+      }
+    },
+    {
+      "at": "04CFEC",
+      "count": 13,
+      "m": 8,
+      "x": 16,
+      "role": "Identify a reflected weapon.",
+      "notes": {
+        "04CFEC": "Reload the weapon slot pointer.",
+        "04CFF1": "Select mode 4 and reset the impact step.",
+        "04CFFC": "The ID $12 exception does not apply to either cross-shot ID.",
+        "04CFFE": "Increase the inhibition byte.",
+        "04D007": "Return zero damage with a separate flag."
+      }
+    },
+    {
+      "at": "04CFCF",
+      "count": 4,
+      "m": 16,
+      "x": 16,
+      "role": "Locate the weapon impact coordinates.",
+      "notes": {
+        "04CFD2": "Copy two word results from the preceding $04:D781 position service into the weapon at X.",
+        "04CFD8": "The second word is Y."
+      }
+    },
+    {
+      "at": "02D7C2",
+      "count": 23,
+      "m": 8,
+      "x": 8,
+      "role": "Apply signed acceleration before movement.",
+      "notes": {
+        "02D7C6": "Extract the vertical increment.",
+        "02D7D0": "Sign-extend negative acceleration bytes.",
+        "02D7D9": "The subtract and negate sequence stores old VY minus this increment.",
+        "02D7E6": "Repeat with signed horizontal acceleration.",
+        "02D7EF": "Store old VX minus the horizontal increment.",
+        "02D7F1": "$02:D78F adds VX to X, subtracts VY from Y and restores the saved flags."
+      }
+    }
+  ],
+  "pointers": [
+    {
+      "at": "80F7E6",
+      "target": "80F88F",
+      "use": "80DC03",
+      "meaning": "Center ID $1F indexes $80:F7A8 plus $3E.",
+      "width": 2,
+      "bank": "80"
+    },
+    {
+      "at": "80F7E8",
+      "target": "80F88F",
+      "use": "80DC03",
+      "meaning": "Ray ID $20 indexes $80:F7A8 plus $40.",
+      "width": 2,
+      "bank": "80"
+    },
+    {
+      "at": "80F890",
+      "target": "01C54D",
+      "use": "80F88F",
+      "meaning": "Both player weapon IDs share this entry.",
+      "width": 3
+    },
+    {
+      "at": "01C553",
+      "target": "01C55F",
+      "use": "01C54F",
+      "meaning": "Even offset $00 selects initialization.",
+      "width": 2,
+      "bank": "01"
+    },
+    {
+      "at": "01C555",
+      "target": "01C610",
+      "use": "01C54F",
+      "meaning": "Even offset $02 selects flight.",
+      "width": 2,
+      "bank": "01"
+    },
+    {
+      "at": "01C557",
+      "target": "01C666",
+      "use": "01C54F",
+      "meaning": "Even offset $04 selects impact.",
+      "width": 2,
+      "bank": "01"
+    },
+    {
+      "at": "01C559",
+      "target": "01C60A",
+      "use": "01C54F",
+      "meaning": "Even offset $06 selects resume flight.",
+      "width": 2,
+      "bank": "01"
+    },
+    {
+      "at": "01C55B",
+      "target": "01C666",
+      "use": "01C54F",
+      "meaning": "Even offset $08 selects the same impact path.",
+      "width": 2,
+      "bank": "01"
+    },
+    {
+      "at": "01C55D",
+      "target": "01C6A8",
+      "use": "01C54F",
+      "meaning": "Even offset $0A selects delayed release.",
+      "width": 2,
+      "bank": "01"
+    },
+    {
+      "at": "01C652",
+      "target": "01C656",
+      "use": "01C642",
+      "meaning": "Even offset $00 selects the periodic center effect.",
+      "width": 2,
+      "bank": "01"
+    },
+    {
+      "at": "01C654",
+      "target": "01C663",
+      "use": "01C642",
+      "meaning": "Even offset $02 selects the ray history writer.",
+      "width": 2,
+      "bank": "01"
+    },
+    {
+      "at": "01C66B",
+      "target": "01C66F",
+      "use": "01C668",
+      "meaning": "Even offset $00 selects impact setup.",
+      "width": 2,
+      "bank": "01"
+    },
+    {
+      "at": "01C66D",
+      "target": "01C68A",
+      "use": "01C668",
+      "meaning": "Even offset $02 selects impact continuation.",
+      "width": 2,
+      "bank": "01"
+    },
+    {
+      "at": "01C6AD",
+      "target": "01C6B1",
+      "use": "01C6AA",
+      "meaning": "Even offset $00 selects delay setup.",
+      "width": 2,
+      "bank": "01"
+    },
+    {
+      "at": "01C6AF",
+      "target": "01C6BA",
+      "use": "01C6AA",
+      "meaning": "Even offset $02 selects delay countdown.",
+      "width": 2,
+      "bank": "01"
+    },
+    {
+      "at": "80F545",
+      "target": "80F5FA",
+      "use": "80DB1B",
+      "meaning": "Type 1 ID $0F at $80:F527 plus $1E.",
+      "width": 2,
+      "bank": "80"
+    },
+    {
+      "at": "80F58F",
+      "target": "80F6A9",
+      "use": "80DB1B",
+      "meaning": "Type 1 ID $34 at $80:F527 plus $68.",
+      "width": 2,
+      "bank": "80"
+    },
+    {
+      "at": "80F5FB",
+      "target": "018578",
+      "use": "80F5FA",
+      "meaning": "History reader with parent and buffer links.",
+      "width": 3
+    },
+    {
+      "at": "80F6AA",
+      "target": "0187B8",
+      "use": "80F6A9",
+      "meaning": "Center marker with ordinal and parent position checks.",
+      "width": 3
+    },
+    {
+      "at": "80F7E2",
+      "target": "80F885",
+      "use": "80DC03",
+      "meaning": "The arm orb uses offset $3A in the player weapon table.",
+      "width": 2,
+      "bank": "80"
+    },
+    {
+      "at": "80F886",
+      "target": "01C0E8",
+      "use": "80F885",
+      "meaning": "Arm-orb entry including core and satellite paths.",
+      "width": 3
+    },
+    {
+      "at": "01C0F6",
+      "target": "01C18F",
+      "use": "01C0F1",
+      "meaning": "Core mode 2 at program-bank table $C0F4 plus 2.",
+      "width": 2,
+      "bank": "01"
+    },
+    {
+      "at": "01C194",
+      "target": "01C42F",
+      "use": "01C193",
+      "meaning": "Scan for a full shot.",
+      "width": 2,
+      "bank": "01"
+    },
+    {
+      "at": "01C212",
+      "target": "01C49D",
+      "use": "01C211",
+      "meaning": "Try the five-piece burst.",
+      "width": 2,
+      "bank": "01"
+    },
+    {
+      "at": "01C602",
+      "target": "01A3B7",
+      "use": "01C601",
+      "meaning": "Initialize the ray buffer.",
+      "width": 2,
+      "bank": "01"
+    },
+    {
+      "at": "01C605",
+      "target": "01C70D",
+      "use": "01C604",
+      "meaning": "Create the ray history readers.",
+      "width": 2,
+      "bank": "01"
+    },
+    {
+      "at": "01C65E",
+      "target": "01C6CD",
+      "use": "01C65D",
+      "meaning": "Try the center particle.",
+      "width": 2,
+      "bank": "01"
+    },
+    {
+      "at": "01C664",
+      "target": "01A34B",
+      "use": "01C663",
+      "meaning": "Record a ray position.",
+      "width": 2,
+      "bank": "01"
+    },
+    {
+      "at": "01C686",
+      "target": "01C743",
+      "use": "01C685",
+      "meaning": "Switch to the impact row.",
+      "width": 2,
+      "bank": "01"
+    },
+    {
+      "at": "01C6A5",
+      "target": "01A369",
+      "use": "01C6A4",
+      "meaning": "Invalidate the next position during impact.",
+      "width": 2,
+      "bank": "01"
+    },
+    {
+      "at": "01C6BF",
+      "target": "01A369",
+      "use": "01C6BE",
+      "meaning": "Invalidate a position during the delay.",
+      "width": 2,
+      "bank": "01"
+    },
+    {
+      "at": "01C469",
+      "target": "04CC5C",
+      "use": "01C468",
+      "meaning": "Confirm the core and full shot overlap.",
+      "width": 3
+    },
+    {
+      "at": "01C4A5",
+      "target": "02D8C4",
+      "use": "01C4A4",
+      "meaning": "Find a free player weapon record.",
+      "width": 3
+    },
+    {
+      "at": "01C5B0",
+      "target": "018CA4",
+      "use": "01C5AF",
+      "meaning": "Apply facing to vertical acceleration.",
+      "width": 3
+    },
+    {
+      "at": "01C5B9",
+      "target": "018CA4",
+      "use": "01C5B8",
+      "meaning": "Apply facing to horizontal acceleration.",
+      "width": 3
+    },
+    {
+      "at": "01C5D1",
+      "target": "018CA4",
+      "use": "01C5D0",
+      "meaning": "Apply facing to signed horizontal velocity.",
+      "width": 3
+    },
+    {
+      "at": "01C62B",
+      "target": "02D7C2",
+      "use": "01C62A",
+      "meaning": "Accelerate before movement.",
+      "width": 3
+    },
+    {
+      "at": "01C63D",
+      "target": "02D636",
+      "use": "01C63C",
+      "meaning": "Refresh submission status.",
+      "width": 3
+    },
+    {
+      "at": "01C6C9",
+      "target": "02D933",
+      "use": "01C6C8",
+      "meaning": "Clear this weapon record.",
+      "width": 3
+    },
+    {
+      "at": "01C6D9",
+      "target": "02D859",
+      "use": "01C6D8",
+      "meaning": "Reserve a trail marker slot.",
+      "width": 3
+    },
+    {
+      "at": "01C713",
+      "target": "02D859",
+      "use": "01C712",
+      "meaning": "Reserve a history reader slot.",
+      "width": 3
+    },
+    {
+      "at": "0185E6",
+      "target": "02D928",
+      "use": "0185E5",
+      "meaning": "Remove the history reader.",
+      "width": 3
+    },
+    {
+      "at": "01882B",
+      "target": "02D928",
+      "use": "01882A",
+      "meaning": "Remove the center marker.",
+      "width": 3
+    }
+  ],
+  "fields": [
+    {
+      "base": "Cross-shot player weapon record",
+      "offset": "+$00",
+      "size": 1,
+      "meaning": "Occupancy. A fresh allocation increments the record to 1. The alternate pass only advances negative records.",
+      "refs": [
+        "01C4AA",
+        "80DBA7",
+        "80DBC9",
+        "80DBCD"
+      ]
+    },
+    {
+      "base": "Cross-shot player weapon record",
+      "offset": "+$01",
+      "size": 1,
+      "meaning": "Even outer mode. Flight 2, impact 4 or 8, resume 6 and release $0A. The shared damage path supplies these weapon modes.",
+      "refs": [
+        "01C54D",
+        "01C561",
+        "01C60C",
+        "01C64B",
+        "01C690",
+        "04CF4E",
+        "04CF60",
+        "04CFF1"
+      ]
+    },
+    {
+      "base": "Cross-shot player weapon record",
+      "offset": "+$02",
+      "size": 1,
+      "meaning": "First selected as twice the ID class. In impact and release modes it becomes an even zero or two substep.",
+      "refs": [
+        "01C57D",
+        "01C640",
+        "01C64D",
+        "01C666",
+        "01C67F",
+        "01C692",
+        "01C6A8",
+        "01C6B5"
+      ]
+    },
+    {
+      "base": "Cross-shot player weapon record",
+      "offset": "+$04",
+      "size": 3,
+      "meaning": "Fractional X followed by the integer word. Spawn and impact overwrite only the integer part. Motion adds signed 8.8 VX.",
+      "refs": [
+        "01C4C0",
+        "01C673",
+        "01C62A",
+        "01A353"
+      ]
+    },
+    {
+      "base": "Cross-shot player weapon record",
+      "offset": "+$07",
+      "size": 3,
+      "meaning": "Fractional Y followed by integer Y. Motion subtracts signed upward speed. Impact retains the fraction.",
+      "refs": [
+        "01C4C5",
+        "01C677",
+        "01C62A",
+        "01A359"
+      ]
+    },
+    {
+      "base": "Cross-shot player weapon record",
+      "offset": "+$0A",
+      "size": 1,
+      "meaning": "ID from the five-byte table at $06:BB32. $1F selects center metadata and $20 selects ray metadata.",
+      "refs": [
+        "01C4AD",
+        "01C4B0",
+        "01C574",
+        "01C577"
+      ]
+    },
+    {
+      "base": "Cross-shot player weapon record",
+      "offset": "+$0B",
+      "size": 1,
+      "meaning": "Subtype Y in descending order 4 to 0. Motion row starts at $06:BBA0 plus 8 times subtype. Only 0 and 1 call $04:BCA2 in setup and flight.",
+      "refs": [
+        "01C4B4",
+        "01C59C",
+        "01C5A6",
+        "01C5AB",
+        "01C632",
+        "01C6A0"
+      ]
+    },
+    {
+      "base": "Cross-shot player weapon record",
+      "offset": "+$0E",
+      "size": 1,
+      "meaning": "Submission status after the camera helper. $81 on a position within the ordinary camera margins, zero outside. $C647 tests the refreshed byte after the callback.",
+      "refs": [
+        "80DBFD",
+        "01C63C",
+        "01C645",
+        "01C647"
+      ]
+    },
+    {
+      "base": "Cross-shot player weapon record",
+      "offset": "+$0F",
+      "size": 1,
+      "meaning": "Sequence flags. Impact checks bit 7 before the tick and still ticks and refreshes when changing to the release delay.",
+      "refs": [
+        "01C68A",
+        "01C68C",
+        "01C698"
+      ]
+    },
+    {
+      "base": "Cross-shot player weapon record",
+      "offset": "+$10",
+      "size": 1,
+      "meaning": "Initialized to $FF. A word BIT at this offset gets its V flag from bit 6 of the next byte.",
+      "refs": [
+        "01C56A",
+        "01C612",
+        "018CA7"
+      ]
+    },
+    {
+      "base": "Cross-shot player weapon record",
+      "offset": "+$11",
+      "size": 1,
+      "meaning": "Attributes inherited during emission. Setup preserves $70 and merges the motion row value. Bit 6 reverses VX and both signed acceleration inputs.",
+      "refs": [
+        "01C4B9",
+        "01C5C3",
+        "01C5C5",
+        "01C5C9",
+        "018CA7"
+      ]
+    },
+    {
+      "base": "Cross-shot player weapon record",
+      "offset": "+$12",
+      "size": 1,
+      "meaning": "Submission selector. Zero after setup for either weapon class.",
+      "refs": [
+        "01C56C",
+        "01C63C"
+      ]
+    },
+    {
+      "base": "Cross-shot player weapon record",
+      "offset": "+$16",
+      "size": 1,
+      "meaning": "Assembly selected separately for flight and impact. Center uses $54 then $9E. Rays use $3A for both phases.",
+      "refs": [
+        "01C589",
+        "01C74B"
+      ]
+    },
+    {
+      "base": "Cross-shot player weapon record",
+      "offset": "+$18",
+      "size": 1,
+      "meaning": "Class-specific resource byte 0 or 8 copied into the linked helpers.",
+      "refs": [
+        "01C584",
+        "01C6F0",
+        "01C725"
+      ]
+    },
+    {
+      "base": "Cross-shot player weapon record",
+      "offset": "+$1A",
+      "size": 2,
+      "meaning": "Horizontal speed in subpixels. Base values 0, 2048, 2048, 1536 and 1536 for subtypes 0 to 4 before facing correction. Clamp only the facing side at magnitude 2048 before acceleration. At the bound the next displacement can reach magnitude 2072, 2175 or 2144.",
+      "refs": [
+        "01C5CD",
+        "01C5D4",
+        "01C619",
+        "01C622",
+        "01C626",
+        "02D7EF"
+      ]
+    },
+    {
+      "base": "Cross-shot player weapon record",
+      "offset": "+$1C",
+      "size": 2,
+      "meaning": "Upward speed is copied without a facing change. The five rows give 0, +384, -384, +192 and -192 subpixels per call.",
+      "refs": [
+        "01C5D6",
+        "01C5D9",
+        "02D7D9"
+      ]
+    },
+    {
+      "base": "Cross-shot player weapon record",
+      "offset": "+$1E",
+      "size": 1,
+      "meaning": "Signed upward acceleration. Every emitted subtype reads zero.",
+      "refs": [
+        "01C5AC",
+        "01C5B3",
+        "02D7C6"
+      ]
+    },
+    {
+      "base": "Cross-shot player weapon record",
+      "offset": "+$1F",
+      "size": 1,
+      "meaning": "Horizontal acceleration byte. Base magnitudes 24, 127, 127, 96 and 96. Sign changes with facing. Subtract its signed value every flight step. The rays initially move against the acceleration direction.",
+      "refs": [
+        "01C5B5",
+        "01C5BC",
+        "02D7DC",
+        "02D7EF"
+      ]
+    },
+    {
+      "base": "Cross-shot player weapon record",
+      "offset": "+$20",
+      "size": 2,
+      "meaning": "Constructed four-byte hitbox reference in bank $06. Center $BB98 has radii 16 by 16, rays $BB9C have 8 by 9. Both offsets are zero.",
+      "refs": [
+        "01C5DB",
+        "01C5E3",
+        "01C5E6"
+      ]
+    },
+    {
+      "base": "Cross-shot player weapon record",
+      "offset": "+$30",
+      "size": 1,
+      "meaning": "Weapon scan inhibition. Cleared on setup or resume, incremented by impact and written as $0A on an off-camera exit.",
+      "refs": [
+        "01C563",
+        "01C60E",
+        "01C64F",
+        "01C67B",
+        "04CF57",
+        "04CFFE"
+      ]
+    },
+    {
+      "base": "Cross-shot player weapon record",
+      "offset": "+$31",
+      "size": 2,
+      "meaning": "Transfer base. The word in bytes 2 and 3 of each four-byte row is $DD2D then $DC75 for the center, $DCF0 in both ray phases.",
+      "refs": [
+        "01C58E",
+        "01C593",
+        "01C750",
+        "01C755"
+      ]
+    },
+    {
+      "base": "Cross-shot player weapon record",
+      "offset": "+$33",
+      "size": 2,
+      "meaning": "Integer impact X from the shared overlap result copied into the weapon slot.",
+      "refs": [
+        "04CFD2",
+        "01C671",
+        "01C673"
+      ]
+    },
+    {
+      "base": "Cross-shot player weapon record",
+      "offset": "+$35",
+      "size": 2,
+      "meaning": "Integer impact Y from the same result.",
+      "refs": [
+        "04CFD8",
+        "01C675",
+        "01C677"
+      ]
+    },
+    {
+      "base": "Cross-shot player weapon record",
+      "offset": "+$37",
+      "size": 1,
+      "meaning": "Center trail ordinal passed before increment. Even failed eligible attempts increment. On entering delayed release both classes reload it with 10, then wait ten further dispatches.",
+      "refs": [
+        "01C56E",
+        "01C660",
+        "01C6EB",
+        "01C6B3",
+        "01C6C1"
+      ]
+    },
+    {
+      "base": "Cross-shot player weapon record",
+      "offset": "+$38",
+      "size": 1,
+      "meaning": "ID class, 0 or 1. Multiplied by four for descriptor and hitbox offsets.",
+      "refs": [
+        "01C579",
+        "01C5DB",
+        "01C743"
+      ]
+    },
+    {
+      "base": "Cross-shot player weapon record",
+      "offset": "+$39",
+      "size": 2,
+      "meaning": "Bank $7F circular buffer base computed for nonzero variants. Subtypes 1 to 4 give $B800, $B880, $B900 and $B980. Both linked readers inherit this pointer.",
+      "refs": [
+        "01C5FC",
+        "01C5FF",
+        "01A3C3",
+        "01C736",
+        "01C738"
+      ]
+    },
+    {
+      "base": "Cross-shot player weapon record",
+      "offset": "+$3B",
+      "size": 1,
+      "meaning": "Attribute byte from motion row offset 6. Value 6 for variants 0 to 2, value 4 for variants 3 and 4.",
+      "refs": [
+        "01C5BE",
+        "01C5C1",
+        "01C5C7"
+      ]
+    },
+    {
+      "base": "Cross-shot player weapon record",
+      "offset": "+$3C",
+      "size": 1,
+      "meaning": "Initialized to 20. No countdown of this field is visible in the local flight or release paths.",
+      "refs": [
+        "01C572"
+      ]
+    },
+    {
+      "base": "Cross-shot player weapon record",
+      "offset": "+$3D",
+      "size": 1,
+      "meaning": "Byte offset of the next four-byte write. Moves by four modulo 128 during flight, impact and delayed invalidation.",
+      "refs": [
+        "01C5F0",
+        "01A351",
+        "01A366",
+        "01A36F",
+        "01A383",
+        "0185C4"
+      ]
+    },
+    {
+      "base": "WRAM bank $7F",
+      "offset": "$B800",
+      "size": 512,
+      "meaning": "Four ray buffers of 32 X/Y word pairs. Each initially contains $7F00 words. Flight records coordinates, while impact and release write $FFFF pairs. A reader tests the X word only.",
+      "refs": [
+        "01A3C3",
+        "01A355",
+        "01A35B",
+        "01A374",
+        "01A378",
+        "0185D6",
+        "0185D8"
+      ]
+    },
+    {
+      "base": "Type 1 effect at X",
+      "offset": "+$0B",
+      "size": 1,
+      "meaning": "For ID $0F the parameters $11 then $10 select reader variants 1 and 0. After removing the high nibble these index signed displacements -12 and -8 bytes from the next-write cursor using $06:B7DA.",
+      "refs": [
+        "01C72D",
+        "01858D",
+        "0185B5",
+        "0185BB",
+        "0185CB"
+      ]
+    },
+    {
+      "base": "Type 1 effect at X",
+      "offset": "+$0C",
+      "size": 2,
+      "meaning": "Raw parent direct page used for the history cursor in ID $0F and the X comparison in ID $34.",
+      "refs": [
+        "01C733",
+        "0185C2",
+        "01C6FD",
+        "018830"
+      ]
+    },
+    {
+      "base": "Type 1 effect at X",
+      "offset": "+$1A",
+      "size": 2,
+      "meaning": "In the ID $0F helper this is a history pointer. Read two adjacent words in bank $7F at the cursor plus the masked displacement.",
+      "refs": [
+        "01C738",
+        "0185D6",
+        "0185ED"
+      ]
+    },
+    {
+      "base": "Type 1 ID $34 marker",
+      "offset": "+$0B",
+      "size": 1,
+      "meaning": "Center marker ordinal. The marker uses only its low four bits for a signed vertical offset.",
+      "refs": [
+        "01C6ED",
+        "018806",
+        "018808"
+      ]
+    },
+    {
+      "base": "Type $1D arm core direct page",
+      "offset": "+$03",
+      "size": 1,
+      "meaning": "Arm core emission latch. Consumed once on a positive sequence flag before checking for free slots.",
+      "refs": [
+        "01C20B",
+        "01C20D",
+        "01C20F",
+        "01C211"
+      ]
+    },
+    {
+      "base": "WRAM bank $7E",
+      "offset": "$0A55",
+      "size": 1,
+      "meaning": "Active weapon counter incremented once at initialization and balanced only after the final countdown.",
+      "refs": [
+        "01C565",
+        "01C6C5"
+      ]
+    },
+    {
+      "base": "WRAM bank $7E",
+      "offset": "$0A82",
+      "size": 1,
+      "meaning": "Shared auxiliary count. History readers and center markers account for themselves on initialization and removal. The center tests against 16 before allocating. The reader creation loop only checks for a free slot.",
+      "refs": [
+        "01C6D1",
+        "018582",
+        "0185E0",
+        "0187C2",
+        "018827",
+        "01C712"
+      ]
+    },
+    {
+      "base": "WRAM bank $7E",
+      "offset": "$09CB",
+      "size": 1,
+      "meaning": "Low two bits gate periodic center attempts. The burst does not initialize a separate four-tick phase.",
+      "refs": [
+        "01C656",
+        "01C659"
+      ]
+    },
+    {
+      "base": "WRAM bank $7E",
+      "offset": "$1F25",
+      "size": 1,
+      "meaning": "Switches between normal and alternate passes after individual records.",
+      "refs": [
+        "80DBAE",
+        "80DBDC"
+      ]
+    }
+  ]
+}

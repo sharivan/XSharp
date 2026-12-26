@@ -1,5 +1,31 @@
 # Reverse engineering coverage
 
+## Object handlers and shared routines, December 26
+
+Start with the [next review list](parity/cloud-reviews/README.md) for a handoff to another checkout.
+Of the 41 assignments without their own report, 32 remain open in the direct
+call indexes. Nine already have an overlapping listing to check before doing more work.
+The indexes include other unresolved destinations outside that assignment list.
+
+The [routine catalog](parity/native-code/README.md) now has 961 reviews.
+The 560 additions cover five batches of 100 object and service reviews,
+59 follow-ups on shared services and a [review of X-Hunter rotation](parity/native-code/x2/x2-hunter-rotation.md).
+The counts below fold aliases and shared ranges within each image.
+
+| Game | Distinct instructions | Instruction bytes | Pointer locations | Field descriptions |
+| --- | ---: | ---: | ---: | ---: |
+| X1 | 69,381 | 156,638 | 8,314 | 8,753 |
+| X2 | 79,734 | 181,356 | 9,946 | 8,885 |
+| X3 | 82,567 | 185,678 | 10,781 | 8,762 |
+| Total | 231,682 | 523,672 | 29,041 | 26,400 |
+
+These are static results for the three pinned images. An instruction can have
+several callers and several notes can describe the same field. The call lists
+record known code paths. They do not establish runtime reachability or replay
+parity. For instance, the [Wild Tank regression](enemies/native/review/X3-WildTank.md)
+checks motion and the saved velocity independently, including the first 69
+updates before the probe and movement on update 70.
+
 ## Enemy controllers and linked objects, December 25
 
 The [routine index](parity/native-code/README.md) now links 401 reviews with

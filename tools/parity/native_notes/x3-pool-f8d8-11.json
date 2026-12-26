@@ -1,0 +1,1585 @@
+{
+  "id": "x3-pool-f8d8-11",
+  "game": "X3",
+  "title": "Worm Seeker-R projectile $11, paired allocation and eight collision responses",
+  "summary": "X3 USA, SHA-1 B226F7EC59283B05C1E276E2F433893F45027CAC, also matching HunterBaseStudio Mmx3Profile.cs by SHA-256. Projectile $11 has no stage-event family. The creator is Worm Seeker-R, actor $27 at $39:9225 in docs/bosses/X3.md. Its decimal placement (stage,index,type,id,parameter,x,y) is (8,49,3,39,0,2768,880), record $3C:EE02 in the stream at $3C:EC8D and index 49 of 08.xlevel. Active parent subphases 0, 2 and 4 each reach a pair of independent allocation attempts, variant zero first. One free slot therefore favors variant zero. On the ordinary scheduler path projectiles run before actors, so publication waits for a later pass to initialize. Each live child submits before movement, checks the owner after moving, then processes contact, weapons and terrain. Eight handled contacts request retirement. A side hit spends the same budget as ground and can prevent the special first ground adjustment. A faithful trace must retain the adjacent byte of the variant word and the reused slot fractions.",
+  "sources": [
+    "EnemyExtractor/RomImage.cs",
+    "docs/parity/native-code/x3/x3-service-04bca2.md",
+    "docs/parity/native-code/x3/x3-actor-head-gunner-customer.md",
+    "docs/parity/native-code/x3/x3-service-04c0f7.md",
+    "docs/parity/native-code/x3/x3-actor-wall-cancer.md",
+    "docs/bosses/X3.md",
+    "docs/parity/native-code/x3/x3-proximity.md",
+    "XSharp.LevelSandbox/Assets/Levels/X3/08.xlevel"
+  ],
+  "blocks": [
+    {
+      "at": "80DCA9",
+      "count": 12,
+      "m": 8,
+      "x": 8,
+      "role": "Ordinary dispatcher snapshots positions. The restricted call enters at $80:DCB3 after those stores.",
+      "notes": {
+        "80DCAD": "Save previous integer X.",
+        "80DCB1": "Save previous integer Y.",
+        "80DCB3": "Select A8. The caller already set X8.",
+        "80DCB7": "Clear only visibility bit 7.",
+        "80DCB9": "Read the ID within the projectile pool.",
+        "80DCBB": "Double it in byte mode.",
+        "80DCBC": "Transfer the byte offset $22 for ID $11.",
+        "80DCBD": "Jump via the word at $80:F8D8 + X in the current program bank."
+      }
+    },
+    {
+      "at": "80F98E",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Projectile $11 bridge.",
+      "notes": {
+        "80F98E": "Call bank $07.",
+        "80F992": "Return to the slot loop."
+      }
+    },
+    {
+      "at": "07FE55",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Phase dispatch under M8/X8. The six words occupy $07:FE5B through $07:FE66.",
+      "notes": {
+        "07FE55": "Read an even offset directly.",
+        "07FE57": "Call a bank $07 word without a local bounds check.",
+        "07FE5A": "Return to the bridge."
+      }
+    },
+    {
+      "at": "80DC59",
+      "count": 16,
+      "m": 8,
+      "x": 8,
+      "role": "Ordinary eight-slot projectile pass. The selector is tested after each record.",
+      "notes": {
+        "80DC5B": "Start at $1318.",
+        "80DC5E": "Set D for this record.",
+        "80DC5F": "Narrow A and indexes.",
+        "80DC63": "Skip empty slots.",
+        "80DC65": "Run the dispatcher including the position snapshot.",
+        "80DC68": "Read the pass selector.",
+        "80DC6B": "Nonzero switches to the restricted loop increment.",
+        "80DC6D": "Widen A and clear carry.",
+        "80DC70": "Advance one $40-byte record.",
+        "80DC76": "Continue below the exclusive limit $1518.",
+        "80DC78": "Restore M8/X8."
+      }
+    },
+    {
+      "at": "80DC7B",
+      "count": 9,
+      "m": 8,
+      "x": 8,
+      "role": "Restricted pass can call a negative activity record after the position snapshot instructions.",
+      "notes": {
+        "80DC7D": "Start at the same pool head.",
+        "80DC80": "Set D.",
+        "80DC81": "Select M8/X8.",
+        "80DC85": "Skip zero activity.",
+        "80DC87": "Positive records can only refresh visibility.",
+        "80DC89": "Negative activity enters directly at $80:DCB3, leaving +$22 and +$24 untouched.",
+        "80DC8C": "Recheck the pass selector."
+      }
+    },
+    {
+      "at": "80DC8E",
+      "count": 12,
+      "m": 8,
+      "x": 8,
+      "role": "Restricted refresh and loop advance.",
+      "notes": {
+        "80DC90": "Bit 7 clear bypasses submission.",
+        "80DC92": "Refresh a previously visible positive record.",
+        "80DC96": "Read the selector again.",
+        "80DC99": "Zero transfers to the ordinary increment path.",
+        "80DC9B": "Set M16 and clear carry.",
+        "80DC9E": "Advance $40.",
+        "80DCA4": "Continue the restricted loop below $1518.",
+        "80DCA6": "Restore byte widths."
+      }
+    },
+    {
+      "at": "07FE67",
+      "count": 20,
+      "m": 8,
+      "x": 8,
+      "role": "Phase zero initializes a vulnerable record, saves its attributes and selects a direction.",
+      "notes": {
+        "07FE6B": "Select phase two for the next dispatch.",
+        "07FE6F": "Response row two.",
+        "07FE73": "Initial HP ten.",
+        "07FE77": "Contact damage two.",
+        "07FE79": "Clear hit inhibit.",
+        "07FE7D": "Save the entire attribute byte.",
+        "07FE81": "Set +$2F to one.",
+        "07FE85": "Test bit zero of the producer field +$03.",
+        "07FE89": "A set bit chooses positive velocity.",
+        "07FE8E": "Otherwise use -$00E0."
+      }
+    },
+    {
+      "at": "07FE90",
+      "count": 1,
+      "m": 16,
+      "x": 8,
+      "role": "Positive X seed.",
+      "notes": {
+        "07FE90": "Load +$00E0."
+      }
+    },
+    {
+      "at": "07FE93",
+      "count": 16,
+      "m": 16,
+      "x": 8,
+      "role": "Complete setup, start the program and process the pending pose.",
+      "notes": {
+        "07FE93": "Horizontal rate is +/-224 subpixels per update.",
+        "07FE98": "Start with an upward rate of 128 subpixels.",
+        "07FE9D": "Set the pose table base at +$31.",
+        "07FEA2": "Install descriptor $D2C7.",
+        "07FEA8": "Set vertical step $40.",
+        "07FEAC": "Seed eight collision responses.",
+        "07FEB0": "Start program one.",
+        "07FEB4": "Process pending pose state. No integration on this initialization pass."
+      }
+    },
+    {
+      "at": "07FEB9",
+      "count": 6,
+      "m": 8,
+      "x": 8,
+      "role": "Phase six checks the special response byte before decrementing its timer.",
+      "notes": {
+        "07FEBB": "Negative +$33 delegates immediately.",
+        "07FEBD": "Otherwise decrement +$30 as a byte. Zero on entry wraps to $FF.",
+        "07FEBF": "A nonzero result enters the active body without rewriting phase.",
+        "07FEC1": "Dispatch the shared response on timeout or sign bit."
+      }
+    },
+    {
+      "at": "07FEC6",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Phase eight resumes active motion in the same dispatch.",
+      "notes": {
+        "07FEC8": "Set phase two.",
+        "07FECA": "Branch directly to the active body."
+      }
+    },
+    {
+      "at": "07FECC",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Phase ten passes control to a shared service.",
+      "notes": {
+        "07FECC": "Use the shared $02:DDF6 entry. Its $02:DEA7 helper recognizes projectile bases at or above $1318 and copies +$10 back to +$11."
+      }
+    },
+    {
+      "at": "07FED1",
+      "count": 5,
+      "m": 8,
+      "x": 8,
+      "role": "Phase four conditionally requests a centered effect and always clears the slot.",
+      "notes": {
+        "07FED3": "A nonzero +$02 skips the effect.",
+        "07FED5": "Stage the current origin and request the shared effect.",
+        "07FED9": "Clear words at +$00, +$02, +$0E and +$2C."
+      }
+    },
+    {
+      "at": "07FEDE",
+      "count": 13,
+      "m": 8,
+      "x": 8,
+      "role": "Run submission and motion before reading the parent slot.",
+      "notes": {
+        "07FEE0": "OR the saved attributes into the current byte.",
+        "07FEE4": "Force +$2F to one again.",
+        "07FEE6": "Refresh visibility at the pre-motion origin.",
+        "07FEEA": "Subtract signed +$1E from the vertical rate and signed +$1F from the horizontal rate. Apply X plus horizontal rate and Y minus vertical rate.",
+        "07FEF0": "Read the parent address into X16.",
+        "07FEF5": "An empty parent requests retirement.",
+        "07FEFC": "Parent phase four also retires the child."
+      }
+    },
+    {
+      "at": "07FEFE",
+      "count": 15,
+      "m": 8,
+      "x": 8,
+      "role": "Live parent path returns to M8/X8. Body contact precedes the weapon scan and terrain test.",
+      "notes": {
+        "07FEFE": "Restore byte indexes.",
+        "07FF00": "Check contact with the player or Ride Armor.",
+        "07FF04": "A nonzero result requests retirement.",
+        "07FF06": "Mask HP and scan active weapons when +$30 is clear and visibility is nonzero. The weapon $12 branch at $04:CB9C skips this receiver because +$2F is one.",
+        "07FF0A": "Negative status requests retirement.",
+        "07FF0C": "Zero status skips attribute clearing.",
+        "07FF10": "Positive status clears mask $0E.",
+        "07FF12": "Resolve terrain through the position-restoring entry.",
+        "07FF1A": "Either side bit selects the side branch.",
+        "07FF1E": "Otherwise ground bit $04 selects vertical reflection.",
+        "07FF20": "No side or ground bit returns without spending the budget."
+      }
+    },
+    {
+      "at": "07FF22",
+      "count": 20,
+      "m": 8,
+      "x": 8,
+      "role": "Ground response, also used when a side and ground bit are set together.",
+      "notes": {
+        "07FF2A": "Negate the full Y rate using complement plus one.",
+        "07FF2E": "Ignore adjacent +$37 when checking the remaining budget.",
+        "07FF34": "Only a budget still equal to eight qualifies for the first-contact adjustment.",
+        "07FF36": "A remains 16-bit. Both +$0B and +$0C participate.",
+        "07FF38": "A zero word goes to horizontal negation too.",
+        "07FF3E": "Take the unsigned half of the reflected rate.",
+        "07FF3F": "Save the half.",
+        "07FF42": "Shift again for the unsigned quarter.",
+        "07FF47": "Store floor(v/2) + floor(v/4), preserving the two independent truncations.",
+        "07FF49": "Join the common decrement."
+      }
+    },
+    {
+      "at": "07FF4B",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Side contact checks the ground bit in A8.",
+      "notes": {
+        "07FF4D": "With ground present, use the vertical response first. A pure side hit continues to X negation."
+      }
+    },
+    {
+      "at": "07FF51",
+      "count": 4,
+      "m": 16,
+      "x": 8,
+      "role": "Horizontal reflection. Entry from the side branch widens A at $07:FF4F. The first-contact zero-word branch already has M16.",
+      "notes": {
+        "07FF57": "Negate the X rate."
+      }
+    },
+    {
+      "at": "07FF59",
+      "count": 4,
+      "m": 16,
+      "x": 8,
+      "role": "Charge one budget unit per handled contact.",
+      "notes": {
+        "07FF5B": "Decrement the low byte once even for combined contacts.",
+        "07FF5D": "Zero requests retirement.",
+        "07FF5F": "Otherwise return to the wrapper."
+      }
+    },
+    {
+      "at": "07FF61",
+      "count": 5,
+      "m": 8,
+      "x": 16,
+      "role": "Retirement request. The owner checks enter with X16 and the other paths with X8.",
+      "notes": {
+        "07FF61": "Normalize index width.",
+        "07FF65": "Set phase four for a later dispatch.",
+        "07FF67": "Clear +$02 so normal retirement requests an effect.",
+        "07FF69": "Return without a second submission."
+      }
+    },
+    {
+      "at": "02D8DE",
+      "count": 13,
+      "m": 8,
+      "x": 16,
+      "role": "Projectile allocator widens both registers before the search.",
+      "notes": {
+        "02D8E0": "Start at $1318.",
+        "02D8E3": "Check the first word, including phase.",
+        "02D8E6": "Both bytes zero selects this slot.",
+        "02D8EA": "Advance $40 bytes.",
+        "02D8F1": "Continue below $1518.",
+        "02D8F5": "Exhaustion returns one with Z clear and X16."
+      }
+    },
+    {
+      "at": "02D8F8",
+      "count": 5,
+      "m": 16,
+      "x": 16,
+      "role": "On allocation success, the caller still has to publish the active byte.",
+      "notes": {
+        "02D8FC": "Default response selector three. Projectile initialization overwrites this with two.",
+        "02D8FF": "Return M8/X16 with Z set."
+      }
+    },
+    {
+      "at": "39973E",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "Producer attempts to reserve one projectile at a time.",
+      "notes": {
+        "399740": "Search for a free projectile.",
+        "399744": "Failure returns without publishing the record.",
+        "399746": "Claim it by incrementing activity to one.",
+        "39973E": "Widen the row and destination indexes."
+      }
+    },
+    {
+      "at": "399749",
+      "count": 25,
+      "m": 8,
+      "x": 16,
+      "role": "Fill in a projectile using parent D and destination X16.",
+      "notes": {
+        "399750": "Copy +$18.",
+        "399755": "Copy +$16.",
+        "399759": "Copy Y low to +$0B. The adjacent +$0C is untouched.",
+        "399762": "Use the sign of byte (X low - $77), not the carry.",
+        "399766": "A negative result sets direction bit zero.",
+        "399770": "Negative adds bit one.",
+        "399774": "Copy the packed direction to projectile +$03.",
+        "399777": "Clear producer scratch again.",
+        "399779": "Clear projectile +$02.",
+        "39974B": "Set local ID $11.",
+        "39975C": "Clear producer scratch.",
+        "39976C": "Also test the sign of byte (Y low - $67).",
+        "39977E": "Use saved parent +$38 as starting attributes."
+      }
+    },
+    {
+      "at": "399781",
+      "count": 7,
+      "m": 8,
+      "x": 16,
+      "role": "Publish only the integer coordinates and a live owner address.",
+      "notes": {
+        "399785": "Copy parent X without replacing the fraction.",
+        "39978A": "Copy parent Y without replacing the fraction.",
+        "39978D": "Read the current direct page.",
+        "39978E": "Set the child owner pointer. No generation tag accompanies it."
+      }
+    },
+    {
+      "at": "399791",
+      "count": 2,
+      "m": 16,
+      "x": 16,
+      "role": "Both outcomes normalize M and X. Failure reaches SEP with M8, success with M16.",
+      "notes": {
+        "399791": "Return with both registers narrow."
+      }
+    },
+    {
+      "at": "80DD10",
+      "count": 12,
+      "m": 8,
+      "x": 8,
+      "role": "Independent actor table for the producer. The ordinary pass snapshots position words first.",
+      "notes": {
+        "80DD14": "Save previous X.",
+        "80DD18": "Save previous Y.",
+        "80DD1A": "Restore narrow A.",
+        "80DD1E": "Clear visibility bit 7.",
+        "80DD20": "Read the actor ID.",
+        "80DD22": "Double locally.",
+        "80DD23": "Transfer offset $4E for actor $27.",
+        "80DD24": "Use bank $80 actor table $FA2F."
+      }
+    },
+    {
+      "at": "80FBCA",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Worm Seeker-R actor bridge.",
+      "notes": {
+        "80FBCA": "Call the producer controller.",
+        "80FBCE": "Return to the actor loop."
+      }
+    },
+    {
+      "at": "399225",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "Producer phase dispatch. Its active and retirement words matter to the child.",
+      "notes": {
+        "399225": "Force byte widths.",
+        "399227": "Load the primary phase.",
+        "399229": "Call through a bank $39 word.",
+        "39922C": "Return to the actor bridge."
+      }
+    },
+    {
+      "at": "399714",
+      "count": 16,
+      "m": 8,
+      "x": 8,
+      "role": "Additional paired firing gate. Check a byte, then a full word, then a global byte.",
+      "notes": {
+        "399718": "Mask +$36 to the low byte only.",
+        "399722": "Equal advances to the global test.",
+        "399727": "The other accepted value is $00EF.",
+        "399729": "Restore byte registers.",
+        "399733": "Try the first projectile with Y zero.",
+        "399738": "Try the second with Y one regardless of the preceding result.",
+        "39971B": "Nonzero suppresses the pair.",
+        "39971F": "Compare the producer word with $0033.",
+        "39972F": "A nonzero global latch suppresses both attempts."
+      }
+    },
+    {
+      "at": "39973B",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Normalize the alternate gate exit. This SEP also accepts wide input on a failed word test.",
+      "notes": {
+        "39973B": "Force M8/X8 before return."
+      }
+    },
+    {
+      "at": "80D9B1",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "Select the projectile pass before processing the owner pool.",
+      "notes": {
+        "80D9B4": "Zero uses ordinary projectiles.",
+        "80D9B6": "Otherwise select restricted projectiles.",
+        "80D9B9": "Join the next pass."
+      }
+    },
+    {
+      "at": "80D9BB",
+      "count": 5,
+      "m": 8,
+      "x": 8,
+      "role": "Ordinary projectiles run before the intervening pool.",
+      "notes": {
+        "80D9BB": "Scan all projectile slots.",
+        "80D9C1": "Zero selects the ordinary intervening pass.",
+        "80D9C3": "Call its restricted variant.",
+        "80D9C6": "Join at the actor selection."
+      }
+    },
+    {
+      "at": "80D9C8",
+      "count": 5,
+      "m": 8,
+      "x": 8,
+      "role": "Select the owner pass after the projectile pass has ended.",
+      "notes": {
+        "80D9C8": "Run the intervening ordinary pass.",
+        "80D9CE": "Zero selects regular actors.",
+        "80D9D0": "Call the restricted actor loop.",
+        "80D9D3": "Rejoin the scheduler."
+      }
+    },
+    {
+      "at": "80D9D5",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Normal actor pass.",
+      "notes": {
+        "80D9D5": "Scan actors, including a live owner $27. Projectiles published here have missed the preceding pass."
+      }
+    },
+    {
+      "at": "399352",
+      "count": 8,
+      "m": 8,
+      "x": 8,
+      "role": "Owner phase two. The active secondary state picks the possible producer route.",
+      "notes": {
+        "399354": "Restore saved attributes.",
+        "399358": "Secondary records bypass the two main-body services.",
+        "399362": "Read the secondary offset.",
+        "399364": "Select the bank $39 word. The reviewed firing routes use offsets zero, two and four.",
+        "39935A": "Service hit response.",
+        "39935E": "Run the second owner service."
+      }
+    },
+    {
+      "at": "3993AF",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Owner secondary offset zero calls its position helper before subsequent path decisions.",
+      "notes": {
+        "3993AF": "Update the path and evaluate the gated pair.",
+        "3993B2": "Continue the owner update."
+      }
+    },
+    {
+      "at": "39957E",
+      "count": 9,
+      "m": 8,
+      "x": 8,
+      "role": "On the ordinary travel route only every other latch value permits the path increment.",
+      "notes": {
+        "399587": "When latch bit zero is set, retain the current path index.",
+        "399589": "Increment the word.",
+        "399590": "A clear sign after subtracting $180 selects reset for normal range values.",
+        "399592": "Otherwise retain the increment."
+      }
+    },
+    {
+      "at": "399594",
+      "count": 2,
+      "m": 16,
+      "x": 16,
+      "role": "Wrap the ordinary path.",
+      "notes": {
+        "399597": "Write zero to the path index."
+      }
+    },
+    {
+      "at": "399599",
+      "count": 20,
+      "m": 16,
+      "x": 16,
+      "role": "Toggle the latch before checking the alternate firing gate. Sample owner coordinates at the selected path index.",
+      "notes": {
+        "3995A1": "Flip the low bit in $7F:CFFD.",
+        "3995AB": "Install the saved high Y.",
+        "3995AD": "Load the path index.",
+        "3995AF": "Read low X from its indexed path.",
+        "3995B3": "Set low X.",
+        "3995B5": "Read low Y.",
+        "3995BC": "Set low Y after adding +$36.",
+        "3995C0": "Nonzero bias skips high-byte correction.",
+        "3995C4": "Nonnegative low Y also skips correction.",
+        "3995C6": "Adjust high Y.",
+        "3995C8": "Publish the owner coordinates to its history. This helper returns with narrow registers."
+      }
+    },
+    {
+      "at": "3995CB",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "The alternating path can request a pair after publishing position.",
+      "notes": {
+        "3995CB": "Keep X8.",
+        "3995CD": "Evaluate the $33 and $EF gates using the toggled latch.",
+        "3995D0": "Continue the parent update."
+      }
+    },
+    {
+      "at": "39942B",
+      "count": 13,
+      "m": 8,
+      "x": 8,
+      "role": "Owner secondary offset two tests the updated path word.",
+      "notes": {
+        "399435": "Index six exits this mode.",
+        "399440": "Attempt variant zero.",
+        "399445": "Attempt variant one.",
+        "39942B": "Advance a path sample.",
+        "39943C": "An index other than $30 returns without firing."
+      }
+    },
+    {
+      "at": "399449",
+      "count": 8,
+      "m": 16,
+      "x": 8,
+      "role": "First path exit reloads the travel index.",
+      "notes": {
+        "399453": "Other modes use the smaller index.",
+        "399458": "Store $0121.",
+        "39944F": "Check the mode byte against $0C.",
+        "39945A": "Join the reset."
+      }
+    },
+    {
+      "at": "39945C",
+      "count": 6,
+      "m": 16,
+      "x": 8,
+      "role": "Alternate travel reload and shared reset.",
+      "notes": {
+        "399463": "Clear the path bias.",
+        "399465": "Return to owner secondary zero.",
+        "39945F": "Store $0061."
+      }
+    },
+    {
+      "at": "399468",
+      "count": 13,
+      "m": 8,
+      "x": 8,
+      "role": "Owner secondary offset four uses the same pair at $30 and a different exit index.",
+      "notes": {
+        "399468": "Advance the indexed sample.",
+        "399472": "Index $78 selects the exit.",
+        "399479": "Return if the updated index differs from $30.",
+        "399482": "Attempt variant one.",
+        "39947D": "Attempt variant zero."
+      }
+    },
+    {
+      "at": "399486",
+      "count": 26,
+      "m": 16,
+      "x": 8,
+      "role": "Second path exit resets position and selects a subsequent travel index.",
+      "notes": {
+        "399493": "Write integer Y at camera Y plus $C0.",
+        "399495": "Default path index to zero.",
+        "39949B": "Set path bias $B0.",
+        "39949F": "Clear mode.",
+        "3994BE": "Select secondary offset zero.",
+        "3994AD": "Low X equal to $E0 keeps the defaults.",
+        "3994B2": "Otherwise resume at index $C0.",
+        "3994B8": "Remember mode eight."
+      }
+    },
+    {
+      "at": "3995F4",
+      "count": 6,
+      "m": 8,
+      "x": 8,
+      "role": "Path increment for both indexed routes.",
+      "notes": {
+        "3995FB": "Nonzero bias selects decrement.",
+        "3995FD": "Otherwise increment the word.",
+        "3995FF": "Join the position sample."
+      }
+    },
+    {
+      "at": "399601",
+      "count": 9,
+      "m": 16,
+      "x": 8,
+      "role": "Apply the path sample before the owner tests its index.",
+      "notes": {
+        "399601": "Decrement the index for a nonzero bias.",
+        "399607": "Select the path index as X16.",
+        "399609": "Read the indexed Y byte.",
+        "399611": "Publish the new position.",
+        "39960D": "Store low Y."
+      }
+    },
+    {
+      "at": "02DB3F",
+      "count": 14,
+      "m": 8,
+      "x": 8,
+      "role": "Phase-six timeout delegates to a shared response directory.",
+      "notes": {
+        "02DB41": "Isolate the low three bits.",
+        "02DB43": "Convert a one-based selector into a zero-based byte.",
+        "02DB44": "Scale to word stride.",
+        "02DB4C": "Stage (+$33 & $18) >> 2 as a second even offset.",
+        "02DB50": "Use the resulting X in a bank $02 table. No bounds guard is visible at this call.",
+        "02DB53": "Carry set from the response requests visibility refresh.",
+        "02DB55": "Restore the saved input widths."
+      }
+    },
+    {
+      "at": "02DB56",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Carry-clear response.",
+      "notes": {
+        "02DB56": "Skip visibility refresh."
+      }
+    },
+    {
+      "at": "02DB58",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Carry-set response.",
+      "notes": {
+        "02DB58": "Restore the saved M8/X8 flags before the long call."
+      }
+    },
+    {
+      "at": "02DB59",
+      "count": 8,
+      "m": 8,
+      "x": 8,
+      "role": "Shared response tail. The ordinary phase-two controller does not use this camera retirement check.",
+      "notes": {
+        "02DB59": "Refresh visible status only on the carry-set path.",
+        "02DB5D": "Check relative X [-64,320) and Y [-64,288).",
+        "02DB61": "Inside the envelope, return without this retirement request.",
+        "02DB65": "Outside, request phase four.",
+        "02DB69": "Clear response bit six."
+      }
+    }
+  ],
+  "fields": [
+    {
+      "base": "Projectile at $1318 + $40 * slot",
+      "offset": "+$00",
+      "size": 1,
+      "meaning": "Published as one by the owner. The ordinary pass dispatches positive activity, the restricted pass can only refresh it.",
+      "refs": [
+        "399746",
+        "80DC61",
+        "80DC87"
+      ]
+    },
+    {
+      "base": "Projectile at $1318 + $40 * slot",
+      "offset": "+$01",
+      "size": 1,
+      "meaning": "Even byte offset 0 to $0A into six bank $07 words. Retirement requests set four and return before removal.",
+      "refs": [
+        "07FE55",
+        "07FE6B",
+        "07FEC8",
+        "07FF65"
+      ]
+    },
+    {
+      "base": "Projectile at $1318 + $40 * slot",
+      "offset": "+$02",
+      "size": 1,
+      "meaning": "Effect suppression on retirement. Publication and the local retirement path both clear this byte.",
+      "refs": [
+        "399779",
+        "07FED1",
+        "07FF67"
+      ]
+    },
+    {
+      "base": "Projectile at $1318 + $40 * slot",
+      "offset": "+$03",
+      "size": 1,
+      "meaning": "Two sign tests of owner coordinate low bytes set bits zero and one. Only bit zero selects X direction here.",
+      "refs": [
+        "399774",
+        "07FE83",
+        "07FE85"
+      ]
+    },
+    {
+      "base": "Projectile at $1318 + $40 * slot",
+      "offset": "+$04",
+      "size": 3,
+      "meaning": "16.8 X. Integer word at +$05 copied at publication.",
+      "refs": [
+        "399785",
+        "80DCAB",
+        "07FEEA"
+      ]
+    },
+    {
+      "base": "Projectile at $1318 + $40 * slot",
+      "offset": "+$07",
+      "size": 3,
+      "meaning": "16.8 Y. Integer word at +$08 copied at publication.",
+      "refs": [
+        "39978A",
+        "80DCAF",
+        "07FEEA"
+      ]
+    },
+    {
+      "base": "Projectile at $1318 + $40 * slot",
+      "offset": "+$0A",
+      "size": 1,
+      "meaning": "Pool-local ID $11, distinct from stage IDs.",
+      "refs": [
+        "39974B",
+        "80DCB9"
+      ]
+    },
+    {
+      "base": "Projectile at $1318 + $40 * slot",
+      "offset": "+$0B",
+      "size": 2,
+      "meaning": "Y low from the producer supplies variant 0 or 1 at +$0B. First ground contact tests the whole word. A retained nonzero +$0C can change variant zero behavior.",
+      "refs": [
+        "399759",
+        "07FF36",
+        "07FF38"
+      ]
+    },
+    {
+      "base": "Projectile at $1318 + $40 * slot",
+      "offset": "+$0E",
+      "size": 1,
+      "meaning": "Pre-motion visibility. The ordinary range uses X relative to $1E5D in [-32,288) and Y relative to $1E60 in [-32,256), subject to 16-bit wrap.",
+      "refs": [
+        "80DCB7",
+        "07FEE6",
+        "07FF00",
+        "07FF06"
+      ]
+    },
+    {
+      "base": "Projectile at $1318 + $40 * slot",
+      "offset": "+$10",
+      "size": 1,
+      "meaning": "Saved attributes from the initial +$11 byte.",
+      "refs": [
+        "07FE7D",
+        "07FEDE"
+      ]
+    },
+    {
+      "base": "Projectile at $1318 + $40 * slot",
+      "offset": "+$11",
+      "size": 1,
+      "meaning": "Copied from owner +$38. Active updates OR in the saved value, then positive weapon status clears bits 1 through 3.",
+      "refs": [
+        "39977E",
+        "07FEE0",
+        "07FF10"
+      ]
+    },
+    {
+      "base": "Projectile at $1318 + $40 * slot",
+      "offset": "+$16",
+      "size": 1,
+      "meaning": "Program group inherited by the child.",
+      "refs": [
+        "399755",
+        "07FEB0"
+      ]
+    },
+    {
+      "base": "Projectile at $1318 + $40 * slot",
+      "offset": "+$18",
+      "size": 1,
+      "meaning": "Inherited byte from the owner.",
+      "refs": [
+        "399750"
+      ]
+    },
+    {
+      "base": "Projectile at $1318 + $40 * slot",
+      "offset": "+$1A",
+      "size": 2,
+      "meaning": "Signed 8.8 horizontal velocity. Pure side hits negate it regardless of the remaining count.",
+      "refs": [
+        "07FE93",
+        "07FEEA",
+        "07FF57"
+      ]
+    },
+    {
+      "base": "Projectile at $1318 + $40 * slot",
+      "offset": "+$1C",
+      "size": 2,
+      "meaning": "Signed 8.8 vertical velocity subtracted from Y. The first ground response can apply two logical shifts.",
+      "refs": [
+        "07FE98",
+        "07FEEA",
+        "07FF2A",
+        "07FF47"
+      ]
+    },
+    {
+      "base": "Projectile at $1318 + $40 * slot",
+      "offset": "+$1E",
+      "size": 2,
+      "meaning": "Signed vertical step $40 and adjacent signed horizontal step. The latter is untouched in this publication and setup path.",
+      "refs": [
+        "07FEA8",
+        "07FEEA"
+      ]
+    },
+    {
+      "base": "Projectile at $1318 + $40 * slot",
+      "offset": "+$20",
+      "size": 2,
+      "meaning": "Descriptor address $D2C7 in the usual data bank $06. Terrain extents at offsets seven and eight are each five.",
+      "refs": [
+        "07FEA2",
+        "07FF12"
+      ]
+    },
+    {
+      "base": "Projectile at $1318 + $40 * slot",
+      "offset": "+$22",
+      "size": 4,
+      "meaning": "Saved integer X then Y for terrain reconciliation. The normal dispatcher updates these before movement.",
+      "refs": [
+        "80DCAD",
+        "80DCB1",
+        "07FF12"
+      ]
+    },
+    {
+      "base": "Projectile at $1318 + $40 * slot",
+      "offset": "+$26",
+      "size": 1,
+      "meaning": "Contact damage parameter two.",
+      "refs": [
+        "07FE77",
+        "07FF00"
+      ]
+    },
+    {
+      "base": "Projectile at $1318 + $40 * slot",
+      "offset": "+$27",
+      "size": 1,
+      "meaning": "Initial HP ten. Weapon service masks bit 7.",
+      "refs": [
+        "07FE73",
+        "07FF06"
+      ]
+    },
+    {
+      "base": "Projectile at $1318 + $40 * slot",
+      "offset": "+$28",
+      "size": 1,
+      "meaning": "Response selector three on allocation, changed to two at initialization.",
+      "refs": [
+        "02D8FC",
+        "07FE6F"
+      ]
+    },
+    {
+      "base": "Projectile at $1318 + $40 * slot",
+      "offset": "+$2B",
+      "size": 1,
+      "meaning": "Terrain contact flags. Bits zero or one indicate a side, bit two indicates ground. The local branch ignores a ceiling-only result.",
+      "refs": [
+        "07FF16",
+        "07FF18",
+        "07FF1C",
+        "07FF4B"
+      ]
+    },
+    {
+      "base": "Projectile at $1318 + $40 * slot",
+      "offset": "+$2F",
+      "size": 1,
+      "meaning": "Forced to one in initialization and active motion. The shared weapon selector checks this field for weapon $12.",
+      "refs": [
+        "07FE81",
+        "07FEE4",
+        "07FF06"
+      ]
+    },
+    {
+      "base": "Projectile at $1318 + $40 * slot",
+      "offset": "+$30",
+      "size": 1,
+      "meaning": "Weapon inhibit byte and special phase-six countdown.",
+      "refs": [
+        "07FE79",
+        "07FEBD",
+        "07FF06"
+      ]
+    },
+    {
+      "base": "Projectile at $1318 + $40 * slot",
+      "offset": "+$31",
+      "size": 2,
+      "meaning": "Pending pose lookup base used by $04:BCA2 with data bank $05.",
+      "refs": [
+        "07FE9D",
+        "07FEB4"
+      ]
+    },
+    {
+      "base": "Projectile at $1318 + $40 * slot",
+      "offset": "+$33",
+      "size": 1,
+      "meaning": "Sign bit bypasses the phase-six countdown. Shared response dispatch uses bits zero through two and a second selector from bits three and four.",
+      "refs": [
+        "07FEB9",
+        "07FEBB",
+        "07FEC1"
+      ]
+    },
+    {
+      "base": "Projectile at $1318 + $40 * slot",
+      "offset": "+$36",
+      "size": 1,
+      "meaning": "Contact budget initialized to eight. The first side-only reflection also consumes first-contact eligibility.",
+      "refs": [
+        "07FEAC",
+        "07FF2C",
+        "07FF31",
+        "07FF5B"
+      ]
+    },
+    {
+      "base": "Projectile at $1318 + $40 * slot",
+      "offset": "+$3E",
+      "size": 2,
+      "meaning": "Owner direct page copied at creation. An empty owner or owner phase four requests removal. No ID or generation check.",
+      "refs": [
+        "39978E",
+        "07FEF0",
+        "07FEF2",
+        "07FEF7"
+      ]
+    },
+    {
+      "base": "Worm Seeker-R owner",
+      "offset": "+$02",
+      "size": 1,
+      "meaning": "Even secondary offset. Zero has an alternating gate, two and four each fire on path index $30.",
+      "refs": [
+        "399362",
+        "399364",
+        "399465",
+        "3994BE"
+      ]
+    },
+    {
+      "base": "Worm Seeker-R owner",
+      "offset": "+$34",
+      "size": 2,
+      "meaning": "Word path index. The two indexed routes test the updated value. The alternate gate accepts only $0033 and $00EF.",
+      "refs": [
+        "399430",
+        "39946D",
+        "3995FD",
+        "399601",
+        "39971D"
+      ]
+    },
+    {
+      "base": "Worm Seeker-R owner",
+      "offset": "+$36",
+      "size": 1,
+      "meaning": "Owner path bias. A nonzero value suppresses one firing gate and selects decrement in the indexed routes. The projectile has a distinct field at the same offset.",
+      "refs": [
+        "399463",
+        "39949B",
+        "3995F4",
+        "399714"
+      ]
+    },
+    {
+      "base": "Worm Seeker-R owner",
+      "offset": "+$38",
+      "size": 1,
+      "meaning": "Archived attribute byte copied into each projectile.",
+      "refs": [
+        "399352",
+        "39977C"
+      ]
+    },
+    {
+      "base": "Shared memory",
+      "offset": "$7F:CFFD",
+      "size": 1,
+      "meaning": "Toggle read by the travel helper and then by the alternate firing gate, which requires a zero byte.",
+      "refs": [
+        "399580",
+        "3995A1",
+        "39972B",
+        "39972F"
+      ]
+    },
+    {
+      "base": "Low RAM",
+      "offset": "$1F26",
+      "size": 1,
+      "meaning": "Selects the ordinary or restricted projectile pass. Rechecked after individual slots.",
+      "refs": [
+        "80D9B1",
+        "80DC68",
+        "80DC96"
+      ]
+    }
+  ],
+  "pointers": [
+    {
+      "at": "80F8FA",
+      "width": 2,
+      "bank": "80",
+      "target": "80F98E",
+      "use": "80DCBD",
+      "meaning": "Pool-local ID $11 uses the word at $80:F8FA."
+    },
+    {
+      "at": "80F98F",
+      "width": 3,
+      "bank": "07",
+      "target": "07FE55",
+      "use": "80F98E",
+      "meaning": "The actual long operand uses bank $07."
+    },
+    {
+      "at": "07FE5B",
+      "width": 2,
+      "bank": "07",
+      "target": "07FE67",
+      "use": "07FE57",
+      "meaning": "Offset 0. Initialize."
+    },
+    {
+      "at": "07FE5D",
+      "width": 2,
+      "bank": "07",
+      "target": "07FEDE",
+      "use": "07FE57",
+      "meaning": "Offset 2. Advance and test owner, hits and terrain."
+    },
+    {
+      "at": "07FE5F",
+      "width": 2,
+      "bank": "07",
+      "target": "07FED1",
+      "use": "07FE57",
+      "meaning": "Offset 4. Conditional effect and release."
+    },
+    {
+      "at": "07FE61",
+      "width": 2,
+      "bank": "07",
+      "target": "07FEB9",
+      "use": "07FE57",
+      "meaning": "Offset 6. Check status and countdown."
+    },
+    {
+      "at": "07FE63",
+      "width": 2,
+      "bank": "07",
+      "target": "07FEC6",
+      "use": "07FE57",
+      "meaning": "Offset 8. Restore phase two and rejoin."
+    },
+    {
+      "at": "07FE65",
+      "width": 2,
+      "bank": "07",
+      "target": "07FECC",
+      "use": "07FE57",
+      "meaning": "Offset 10. Delegate to the shared handler."
+    },
+    {
+      "at": "80DC66",
+      "width": 2,
+      "bank": "80",
+      "target": "80DCA9",
+      "use": "80DC65",
+      "meaning": "Normal entry with snapshots."
+    },
+    {
+      "at": "80DC8A",
+      "width": 2,
+      "bank": "80",
+      "target": "80DCB3",
+      "use": "80DC89",
+      "meaning": "Restricted entry without snapshots."
+    },
+    {
+      "at": "80DC93",
+      "width": 3,
+      "bank": "02",
+      "target": "02D636",
+      "use": "80DC92",
+      "meaning": "Restricted visibility refresh."
+    },
+    {
+      "at": "07FEB1",
+      "width": 3,
+      "bank": "04",
+      "target": "04B967",
+      "use": "07FEB0",
+      "meaning": "Start program one."
+    },
+    {
+      "at": "07FEB5",
+      "width": 3,
+      "bank": "04",
+      "target": "04BCA2",
+      "use": "07FEB4",
+      "meaning": "Handle pending pose metadata."
+    },
+    {
+      "at": "07FEC2",
+      "width": 3,
+      "bank": "02",
+      "target": "02DB3F",
+      "use": "07FEC1",
+      "meaning": "Shared response selector."
+    },
+    {
+      "at": "07FECD",
+      "width": 3,
+      "bank": "02",
+      "target": "02DDF6",
+      "use": "07FECC",
+      "meaning": "Shared phase-ten entry."
+    },
+    {
+      "at": "07FED6",
+      "width": 3,
+      "bank": "04",
+      "target": "04D6E0",
+      "use": "07FED5",
+      "meaning": "Centered effect attempt."
+    },
+    {
+      "at": "07FEDA",
+      "width": 3,
+      "bank": "02",
+      "target": "02D933",
+      "use": "07FED9",
+      "meaning": "Release projectile record."
+    },
+    {
+      "at": "07FEE7",
+      "width": 3,
+      "bank": "02",
+      "target": "02D636",
+      "use": "07FEE6",
+      "meaning": "Visibility gate and queue."
+    },
+    {
+      "at": "07FEEB",
+      "width": 3,
+      "bank": "02",
+      "target": "02D7C2",
+      "use": "07FEEA",
+      "meaning": "Apply signed steps, then integrate."
+    },
+    {
+      "at": "07FF01",
+      "width": 3,
+      "bank": "04",
+      "target": "04CB31",
+      "use": "07FF00",
+      "meaning": "Body contact."
+    },
+    {
+      "at": "07FF07",
+      "width": 3,
+      "bank": "04",
+      "target": "04CB74",
+      "use": "07FF06",
+      "meaning": "Weapon status."
+    },
+    {
+      "at": "07FF13",
+      "width": 3,
+      "bank": "04",
+      "target": "04C0E6",
+      "use": "07FF12",
+      "meaning": "Terrain resolver with coordinate restoration enabled."
+    },
+    {
+      "at": "07FE9B",
+      "width": 2,
+      "bank": "05",
+      "target": "05F2E1",
+      "use": "07FE9A",
+      "meaning": "Immediate word stored at +$31. The pose service selects DBR $05 when reading through +$31."
+    },
+    {
+      "at": "07FEA0",
+      "width": 2,
+      "bank": "06",
+      "target": "06D2C7",
+      "use": "07FE9F",
+      "meaning": "Immediate word stored at +$20. Descriptor reads assume the normal data bank $06."
+    },
+    {
+      "at": "399741",
+      "width": 3,
+      "bank": "02",
+      "target": "02D8DE",
+      "use": "399740",
+      "meaning": "Search the eight-record projectile pool."
+    },
+    {
+      "at": "80FA7D",
+      "width": 2,
+      "bank": "80",
+      "target": "80FBCA",
+      "use": "80DD24",
+      "meaning": "Actor ID $27 selects $80:FA2F + $4E."
+    },
+    {
+      "at": "80FBCB",
+      "width": 3,
+      "bank": "39",
+      "target": "399225",
+      "use": "80FBCA",
+      "meaning": "Actor controller, identified in docs/bosses/X3.md."
+    },
+    {
+      "at": "39922D",
+      "width": 2,
+      "bank": "39",
+      "target": "399239",
+      "use": "399229",
+      "meaning": "Startup."
+    },
+    {
+      "at": "39922F",
+      "width": 2,
+      "bank": "39",
+      "target": "399352",
+      "use": "399229",
+      "meaning": "Active owner."
+    },
+    {
+      "at": "399231",
+      "width": 2,
+      "bank": "39",
+      "target": "3994C1",
+      "use": "399229",
+      "meaning": "Phase that retires the linked projectile."
+    },
+    {
+      "at": "399233",
+      "width": 2,
+      "bank": "39",
+      "target": "39933D",
+      "use": "399229",
+      "meaning": "Alternate entry six."
+    },
+    {
+      "at": "399235",
+      "width": 2,
+      "bank": "39",
+      "target": "399343",
+      "use": "399229",
+      "meaning": "Alternate entry eight."
+    },
+    {
+      "at": "399237",
+      "width": 2,
+      "bank": "39",
+      "target": "399349",
+      "use": "399229",
+      "meaning": "Alternate entry ten."
+    },
+    {
+      "at": "399441",
+      "width": 2,
+      "bank": "39",
+      "target": "39973E",
+      "use": "399440",
+      "meaning": "Independent allocation attempt, variant 0."
+    },
+    {
+      "at": "399446",
+      "width": 2,
+      "bank": "39",
+      "target": "39973E",
+      "use": "399445",
+      "meaning": "Independent allocation attempt, variant 1."
+    },
+    {
+      "at": "39947E",
+      "width": 2,
+      "bank": "39",
+      "target": "39973E",
+      "use": "39947D",
+      "meaning": "Independent allocation attempt, variant 0."
+    },
+    {
+      "at": "399483",
+      "width": 2,
+      "bank": "39",
+      "target": "39973E",
+      "use": "399482",
+      "meaning": "Independent allocation attempt, variant 1."
+    },
+    {
+      "at": "399734",
+      "width": 2,
+      "bank": "39",
+      "target": "39973E",
+      "use": "399733",
+      "meaning": "Independent allocation attempt, variant 0."
+    },
+    {
+      "at": "399739",
+      "width": 2,
+      "bank": "39",
+      "target": "39973E",
+      "use": "399738",
+      "meaning": "Independent allocation attempt, variant 1."
+    },
+    {
+      "at": "80D9B7",
+      "width": 2,
+      "bank": "80",
+      "target": "80DC7B",
+      "use": "80D9B6",
+      "meaning": "Restricted projectile scan."
+    },
+    {
+      "at": "80D9BC",
+      "width": 2,
+      "bank": "80",
+      "target": "80DC59",
+      "use": "80D9BB",
+      "meaning": "Normal projectile scan."
+    },
+    {
+      "at": "80D9D1",
+      "width": 2,
+      "bank": "80",
+      "target": "80DCE2",
+      "use": "80D9D0",
+      "meaning": "Restricted actor scan."
+    },
+    {
+      "at": "80D9D6",
+      "width": 2,
+      "bank": "80",
+      "target": "80DCC0",
+      "use": "80D9D5",
+      "meaning": "Normal actor scan."
+    },
+    {
+      "at": "3993A5",
+      "width": 2,
+      "bank": "39",
+      "target": "3993AF",
+      "use": "399364",
+      "meaning": "Travel with alternating index updates."
+    },
+    {
+      "at": "3993A7",
+      "width": 2,
+      "bank": "39",
+      "target": "39942B",
+      "use": "399364",
+      "meaning": "Indexed motion with exit at six."
+    },
+    {
+      "at": "3993A9",
+      "width": 2,
+      "bank": "39",
+      "target": "399468",
+      "use": "399364",
+      "meaning": "Indexed motion with exit at 120."
+    },
+    {
+      "at": "3993AB",
+      "width": 2,
+      "bank": "39",
+      "target": "39952D",
+      "use": "399364",
+      "meaning": "Other secondary route, not expanded here."
+    },
+    {
+      "at": "3993AD",
+      "width": 2,
+      "bank": "39",
+      "target": "39954C",
+      "use": "399364",
+      "meaning": "Other secondary route, not expanded here."
+    },
+    {
+      "at": "3993B0",
+      "width": 2,
+      "bank": "39",
+      "target": "39957E",
+      "use": "3993AF",
+      "meaning": "Alternating path helper."
+    },
+    {
+      "at": "3995CE",
+      "width": 2,
+      "bank": "39",
+      "target": "399714",
+      "use": "3995CD",
+      "meaning": "Conditional pair test."
+    },
+    {
+      "at": "39942C",
+      "width": 2,
+      "bank": "39",
+      "target": "3995F4",
+      "use": "39942B",
+      "meaning": "Common indexed motion before the $30 test."
+    },
+    {
+      "at": "399469",
+      "width": 2,
+      "bank": "39",
+      "target": "3995F4",
+      "use": "399468",
+      "meaning": "Common indexed motion before the $30 test."
+    },
+    {
+      "at": "02DB6C",
+      "width": 2,
+      "bank": "02",
+      "target": "02DB76",
+      "use": "02DB50",
+      "meaning": "Shared response low bits 1. Availability for this projectile remains unverified."
+    },
+    {
+      "at": "02DB6E",
+      "width": 2,
+      "bank": "02",
+      "target": "02DC83",
+      "use": "02DB50",
+      "meaning": "Shared response low bits 2. Availability for this projectile remains unverified."
+    },
+    {
+      "at": "02DB70",
+      "width": 2,
+      "bank": "02",
+      "target": "02DD0A",
+      "use": "02DB50",
+      "meaning": "Shared response low bits 3. Availability for this projectile remains unverified."
+    },
+    {
+      "at": "02DB72",
+      "width": 2,
+      "bank": "02",
+      "target": "02DD20",
+      "use": "02DB50",
+      "meaning": "Shared response low bits 4. Availability for this projectile remains unverified."
+    },
+    {
+      "at": "02DB74",
+      "width": 2,
+      "bank": "02",
+      "target": "02DD4F",
+      "use": "02DB50",
+      "meaning": "Shared response low bits 5. Availability for this projectile remains unverified."
+    },
+    {
+      "at": "02DB5A",
+      "width": 3,
+      "bank": "02",
+      "target": "02D636",
+      "use": "02DB59",
+      "meaning": "Conditional visibility refresh."
+    },
+    {
+      "at": "02DB5E",
+      "width": 3,
+      "bank": "02",
+      "target": "02D58A",
+      "use": "02DB5D",
+      "meaning": "Camera retirement envelope."
+    }
+  ],
+  "gaps": [
+    "This is a static producer and controller trace. It does not establish which boss routes occur during play, whether both variants survive the first update or the timing of any particular fight. The surrounding owner state machine and shared special response paths are only partially followed.",
+    "The local code does not set phases six, eight or ten. Their handlers are present, but their external writers and reachability for this projectile are unresolved. No claim is made about every weapon response, terrain material or queue outcome.",
+    "No parent generation check is visible. A recycled parent slot, nonzero +$0C or retained signed +$1F can alter behavior. The ordinary actor descriptor assumes DBR $06. Runtime memory and bank state were not sampled."
+  ]
+}

@@ -1,0 +1,1034 @@
+{
+  "id": "x1-pool-f3cf-04",
+  "game": "X1",
+  "title": "Three ballistic fragments from a linked component",
+  "summary": "X1 USA 1.0 has no type 1 / ID $04 stage placement. The verified dynamic path starts at $83:AE81. Its linked $F336/$03 component can request up to three $F3CF/$04 slots in descending subtype order upon retirement. These are distinct from $F336/$04 pickups. Preserve partial batches, facing, the initial stationary update, acceleration before integration and the odd-counter visibility gate. A failed active visibility check still allows a final move, then mode 4 frees the slot on the next controller update.",
+  "sources": [
+    "EnemyExtractor/RomImage.cs",
+    "docs/parity/native-code/x1/x1-drop-motion.md",
+    "docs/parity/native-code/x1/x1-actor-planty.md"
+  ],
+  "blocks": [
+    {
+      "at": "80D293",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "Select the restricted pass when $1F17 is set.",
+      "notes": {
+        "80D296": "Zero takes the ordinary loop at $D29D.",
+        "80D298": "Nonzero selects $D380."
+      }
+    },
+    {
+      "at": "80D29D",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Enter the ordinary pass.",
+      "notes": {
+        "80D29D": "Visit every occupied slot."
+      }
+    },
+    {
+      "at": "80D35B",
+      "count": 19,
+      "m": 8,
+      "x": 8,
+      "role": "Scan 31 direct pages at $1928 through $1CE8, stride $20.",
+      "notes": {
+        "80D360": "Set D to the current slot.",
+        "80D365": "Skip only zero activity.",
+        "80D369": "Clear the previous display request bit before updating.",
+        "80D36D": "Double the local selector as a byte index.",
+        "80D36F": "Fetch a bank-$80 word from $F3CF + 2*ID and call the local bridge.",
+        "80D378": "The limit $1D08 is exclusive."
+      }
+    },
+    {
+      "at": "80D380",
+      "count": 14,
+      "m": 8,
+      "x": 8,
+      "role": "The restricted pass calls controllers only when activity has bit 7 set.",
+      "notes": {
+        "80D38C": "Positive slots skip the controller.",
+        "80D390": "Clear bit 7 on the dispatch path.",
+        "80D396": "Use the same program-bank word table as the ordinary pass."
+      }
+    },
+    {
+      "at": "80D39B",
+      "count": 10,
+      "m": 8,
+      "x": 8,
+      "role": "Refresh a positive slot only if its saved display byte is negative.",
+      "notes": {
+        "80D39D": "A nonnegative display byte suppresses refresh.",
+        "80D39F": "Recheck the camera without advancing the controller.",
+        "80D3A9": "Same exclusive upper bound."
+      }
+    },
+    {
+      "at": "80F46B",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Enter the long controller and unwind the caller's short return.",
+      "notes": {
+        "80F46B": "The full three-byte operand selects $81:EF0A."
+      }
+    },
+    {
+      "at": "8282D3",
+      "count": 13,
+      "m": 8,
+      "x": 16,
+      "role": "Search the $1928 pool for a slot with both activity and mode zero.",
+      "notes": {
+        "8282D8": "Read a word at offset zero.",
+        "8282DB": "Return the first free address in X.",
+        "8282DF": "Advance one $20-byte slot.",
+        "8282EA": "Report exhaustion with A = 1, Z clear."
+      }
+    },
+    {
+      "at": "82833B",
+      "count": 2,
+      "m": 16,
+      "x": 16,
+      "role": "Return a candidate, leaving allocation to the caller.",
+      "notes": {
+        "82833B": "Force Z set, M8, X16. Y is intact."
+      }
+    },
+    {
+      "at": "828398",
+      "count": 6,
+      "m": 8,
+      "x": 8,
+      "role": "Retire the current direct-page object.",
+      "notes": {
+        "82839A": "Clear the activity and mode pair.",
+        "82839C": "Clear offsets 2 and 3.",
+        "82839E": "Clear both display bytes. Position fractions survive this helper."
+      }
+    },
+    {
+      "at": "81EF0A",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Select one of three bank-$81 words by an even byte offset.",
+      "notes": {
+        "81EF0A": "Read the local mode with X8.",
+        "81EF0C": "Call the word directly, without scaling or checking the offset."
+      }
+    },
+    {
+      "at": "81EF16",
+      "count": 28,
+      "m": 8,
+      "x": 8,
+      "role": "Initialize one velocity pair, then request display and a subtype-specific sequence.",
+      "notes": {
+        "81EF18": "The next update executes mode 2.",
+        "81EF1A": "Use display selector zero.",
+        "81EF1E": "This word also reads +$0C. X8 discards the high byte after scaling.",
+        "81EF22": "Index = (4 * subtype) & $FF, selecting one pair in DBR $86.",
+        "81EF23": "Little-endian horizontal words at $86:DBBC + 4*i are $0380, $0350 and $0300.",
+        "81EF26": "BIT in M16 sets V from +$11 bit 6.",
+        "81EF28": "V clear keeps positive horizontal motion.",
+        "81EF2A": "Complement and increment to negate the initial X velocity.",
+        "81EF2E": "Store signed 8.8 X velocity.",
+        "81EF30": "Positive-up Y words at $86:DBBE + 4*i are $0397, $02F5 and $0221.",
+        "81EF33": "Store the initial Y velocity before gravity.",
+        "81EF37": "Clear the separate X decrement byte.",
+        "81EF3B": "Set the Y decrement to 40 subpixels per update.",
+        "81EF3D": "Request display at the spawn point. Ignore the returned display flag.",
+        "81EF43": "Set the sequence control byte to 2.",
+        "81EF48": "Compute $0B, $0C or $0D for subtypes 0, 1 or 2.",
+        "81EF4A": "Select the sequence and return without integration."
+      }
+    },
+    {
+      "at": "81EF4F",
+      "count": 10,
+      "m": 8,
+      "x": 8,
+      "role": "Probe before motion on odd counter values. Both outcomes integrate once.",
+      "notes": {
+        "81EF52": "Move counter parity into carry.",
+        "81EF53": "Even values skip the camera test entirely.",
+        "81EF55": "Check the old position.",
+        "81EF5B": "Any nonzero display result keeps mode 2.",
+        "81EF5F": "A failed test requests mode 4.",
+        "81EF61": "Apply gravity and move even after requesting retirement."
+      }
+    },
+    {
+      "at": "81EF66",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Retire on the next actual dispatch.",
+      "notes": {
+        "81EF66": "Clear the direct page header and display pair."
+      }
+    },
+    {
+      "at": "8280B4",
+      "count": 18,
+      "m": 8,
+      "x": 8,
+      "role": "Unsigned translated camera tests cover relative integer X from -32 to 287 and Y from -16 to 239.",
+      "notes": {
+        "8280B9": "Subtract camera X.",
+        "8280C3": "Reject a translated X at least $0140.",
+        "8280C8": "Subtract camera Y.",
+        "8280D2": "Accept a translated Y below $0100.",
+        "8280D6": "Out of range clears the display byte."
+      }
+    },
+    {
+      "at": "8280D9",
+      "count": 8,
+      "m": 16,
+      "x": 8,
+      "role": "Record the in-range result before display routing.",
+      "notes": {
+        "8280DD": "Write $81.",
+        "8280E7": "Dispatch on the display selector, with a negative selector replaced by $0A."
+      }
+    },
+    {
+      "at": "828174",
+      "count": 17,
+      "m": 8,
+      "x": 8,
+      "role": "Subtract two unsigned acceleration bytes separately from signed velocity words.",
+      "notes": {
+        "828183": "Store VY minus gravity modulo $10000.",
+        "828188": "Use only +$1F.",
+        "828191": "Store VX minus the horizontal decrement, zero here.",
+        "828193": "Continue to the signed position update.",
+        "82817A": "Use only +$1E."
+      }
+    },
+    {
+      "at": "82820B",
+      "count": 25,
+      "m": 16,
+      "x": 8,
+      "role": "Integrate 24-bit positions with the low byte representing 1/256 pixel.",
+      "notes": {
+        "828219": "Negative VX needs sign extension.",
+        "828225": "Subtract the positive-up Y velocity from screen Y.",
+        "828230": "Use $00 or $FF as the sign-extension byte.",
+        "828237": "Propagate borrow to the high byte.",
+        "82820F": "Add the X velocity to the low word.",
+        "82821C": "Include the low-word carry in the high byte.",
+        "82823C": "Restore the entry status."
+      }
+    },
+    {
+      "at": "82823D",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Return to mode 2 after restoring M8 and X8.",
+      "notes": {
+        "82823D": "The movement helper has completed this update."
+      }
+    },
+    {
+      "at": "80801B",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Establish the normal absolute data bank during startup.",
+      "notes": {
+        "80801B": "Push $86 as an eight-bit bank number.",
+        "80801E": "Absolute velocity loads use DBR, unlike program-bank indirect calls."
+      }
+    },
+    {
+      "at": "848F07",
+      "count": 21,
+      "m": 8,
+      "x": 8,
+      "role": "Resolve a three-byte sequence family pointer using the byte at +$16.",
+      "notes": {
+        "848F0B": "Preserve the sequence argument.",
+        "848F1B": "X = three times the low byte of the family selector.",
+        "848F20": "Install the family base word from $AF:A000 + 3*family.",
+        "848F29": "Switch DBR to the selected family bank.",
+        "848F32": "Double the original sequence byte as an index."
+      }
+    },
+    {
+      "at": "80F9CC",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Bridge for the upstream owner at word $80:F8F5.",
+      "notes": {
+        "80F9CC": "The first owner initializes a linked component."
+      }
+    },
+    {
+      "at": "83AE81",
+      "count": 7,
+      "m": 8,
+      "x": 8,
+      "role": "Use the upstream owner mode to reach its initialization.",
+      "notes": {
+        "83AE83": "Even byte offset in bank $83.",
+        "83AE8C": "Fold orientation bits back into the attributes."
+      }
+    },
+    {
+      "at": "83AE95",
+      "count": 26,
+      "m": 8,
+      "x": 8,
+      "role": "Only the owner initializer leading to the linked component is shown.",
+      "notes": {
+        "83AE95": "Set up the owner.",
+        "83AEA9": "Start the component status at zero.",
+        "83AEB9": "Compare player X and owner X.",
+        "83AEBF": "Record orientation.",
+        "83AECD": "Tail-jump to the allocator path."
+      }
+    },
+    {
+      "at": "83B0D9",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Clear the forward link and try the $1628 pool.",
+      "notes": {
+        "83B0D9": "Clear the link low byte.",
+        "83B0DB": "Clear its high byte.",
+        "83B0DD": "Returns in M8/X16."
+      }
+    },
+    {
+      "at": "8282B9",
+      "count": 13,
+      "m": 8,
+      "x": 8,
+      "role": "The component allocator searches $1628 through $18F8.",
+      "notes": {
+        "8282C1": "Found an empty header. Share the same Z-set return as the fragment allocator.",
+        "8282C5": "This pool has $30-byte slots.",
+        "8282C9": "Stop at $1928, where the fragment pool begins.",
+        "8282D0": "Fail with A = 1."
+      }
+    },
+    {
+      "at": "83B0E1",
+      "count": 15,
+      "m": 8,
+      "x": 16,
+      "role": "Install selector $03 and link the two direct pages.",
+      "notes": {
+        "83B0E1": "Handle allocation failure separately.",
+        "83B0E3": "Activate the new slot.",
+        "83B0E8": "Use $F336/$03 in the $1628 pool.",
+        "83B0ED": "Transfer the owner byte at +$18.",
+        "83B0F4": "Copy integer X.",
+        "83B0F9": "Copy integer Y.",
+        "83B0FD": "Store the current D as the component back-link.",
+        "83B100": "Keep its address in the owner.",
+        "83B102": "Arrive at $B106 with M16/X16."
+      }
+    },
+    {
+      "at": "83B104",
+      "count": 1,
+      "m": 8,
+      "x": 16,
+      "role": "Flag allocation failure in the owner.",
+      "notes": {
+        "83B104": "A = 1 from the allocator. The forward link stays zero."
+      }
+    },
+    {
+      "at": "83B106",
+      "count": 2,
+      "m": 16,
+      "x": 16,
+      "role": "Restore byte widths on both routes.",
+      "notes": {
+        "83B106": "M16/X16 on success, M8/X16 on failure. SEP has the same length on both."
+      }
+    },
+    {
+      "at": "80D354",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "Dispatch $1628-pool selectors independently of the $1928 pool.",
+      "notes": {
+        "80D358": "Read a local program word at $F336 + 2*ID."
+      }
+    },
+    {
+      "at": "80F36F",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Enter the component controller.",
+      "notes": {
+        "80F36F": "Its mode 4 creates the smaller fragments."
+      }
+    },
+    {
+      "at": "81E15B",
+      "count": 9,
+      "m": 8,
+      "x": 8,
+      "role": "Dispatch the linked component, then inherit owner attributes.",
+      "notes": {
+        "81E15D": "Mode 4 indexes the third word.",
+        "81E162": "Recover the owner even after the mode handler returns.",
+        "81E169": "Merge the parent attributes and local mask."
+      }
+    },
+    {
+      "at": "81E174",
+      "count": 20,
+      "m": 8,
+      "x": 8,
+      "role": "Initialize the component in mode 2 with eight health units.",
+      "notes": {
+        "81E176": "Advance to the parent-synchronized state.",
+        "81E186": "Set the health byte to eight.",
+        "81E199": "Set the initial component sequence."
+      }
+    },
+    {
+      "at": "81E19E",
+      "count": 20,
+      "m": 8,
+      "x": 8,
+      "role": "After the phase routine, synchronize with the linked owner unless health is depleted.",
+      "notes": {
+        "81E1A4": "Select one of the phase words at $E1CA.",
+        "81E1B0": "Skip phase reset if unchanged.",
+        "81E1B4": "Reset phase substate.",
+        "81E1BA": "Mask off bit 7 before the depletion check.",
+        "81E1BC": "Zero leaves the requested retirement mode intact.",
+        "81E1C1": "Otherwise copy the owner mode.",
+        "81E1C5": "Refresh the current component."
+      }
+    },
+    {
+      "at": "81E1D4",
+      "count": 19,
+      "m": 8,
+      "x": 8,
+      "role": "One route to the fragment producer also calls the drop handler.",
+      "notes": {
+        "81E1D6": "Run the local substate.",
+        "81E1DF": "Evaluate contact.",
+        "81E1E3": "Zero skips this response.",
+        "81E1F1": "Surviving health takes a different branch.",
+        "81E1F5": "Set mode 4.",
+        "81E1F9": "Request a drop with A = 3."
+      }
+    },
+    {
+      "at": "81E23A",
+      "count": 17,
+      "m": 8,
+      "x": 8,
+      "role": "The second depletion route goes directly to retirement.",
+      "notes": {
+        "81E23C": "Run the other substate group.",
+        "81E245": "Evaluate contact.",
+        "81E249": "Zero skips this response.",
+        "81E257": "Branch away unless masked health is zero.",
+        "81E25B": "Set mode 4 without the drop call here."
+      }
+    },
+    {
+      "at": "81E2E0",
+      "count": 30,
+      "m": 8,
+      "x": 8,
+      "role": "Notify the owner, attempt three children, then release the component even on failure.",
+      "notes": {
+        "81E2E2": "Dereference the back-link without a null check.",
+        "81E2E4": "Increment the linked owner status first.",
+        "81E2E7": "Clear both bytes of its forward link.",
+        "81E2ED": "Y16 starts at two.",
+        "81E2F0": "Request the first free $20-byte slot, preserving Y.",
+        "81E2F4": "Stop immediately if the pool is full. Earlier successes survive.",
+        "81E2F6": "Increment zero to one. The restricted pass will only refresh this positive slot.",
+        "81E2FB": "Set $F3CF/$04.",
+        "81E2FF": "Write Y low as subtype, producing 2, 1, 0.",
+        "81E30A": "Copy the upper attributes OR $7F8300.",
+        "81E30F": "Copy the component byte at +$18.",
+        "81E316": "Copy only integer X.",
+        "81E31B": "Copy only integer Y.",
+        "81E321": "Loop through zero until Y underflows.",
+        "81E325": "No reservation, rollback or retry."
+      }
+    }
+  ],
+  "fields": [
+    {
+      "base": "Fragment direct page",
+      "offset": "+$00",
+      "size": 1,
+      "meaning": "Activity. The allocator tests a zero word spanning activity and mode. A new slot gets activity 1 and remains ineligible for restricted controller dispatch.",
+      "refs": [
+        "8282D8",
+        "81E2F6",
+        "80D363",
+        "80D388",
+        "82839A"
+      ]
+    },
+    {
+      "base": "Fragment direct page",
+      "offset": "+$01",
+      "size": 1,
+      "meaning": "Mode byte and unscaled program-table offset. 0 initializes, 2 moves and 4 releases.",
+      "refs": [
+        "81EF0A",
+        "81EF18",
+        "81EF5F",
+        "82839A"
+      ]
+    },
+    {
+      "base": "Fragment direct page",
+      "offset": "+$04",
+      "size": 3,
+      "meaning": "X as an eight-bit fraction followed by a little-endian integer. Only the integer is set by this producer. Movement adds sign-extended VX.",
+      "refs": [
+        "81E316",
+        "8280B7",
+        "82820D",
+        "828211",
+        "82821E"
+      ]
+    },
+    {
+      "base": "Fragment direct page",
+      "offset": "+$07",
+      "size": 3,
+      "meaning": "Y in the same layout. The positive-up velocity is subtracted each moving update.",
+      "refs": [
+        "81E31B",
+        "8280C6",
+        "828223",
+        "828227",
+        "82823A"
+      ]
+    },
+    {
+      "base": "Fragment direct page",
+      "offset": "+$0A",
+      "size": 1,
+      "meaning": "Local selector 4 in pool $F3CF. ASL selects word $80:F3D7.",
+      "refs": [
+        "81E2FB",
+        "80D36B",
+        "80D392"
+      ]
+    },
+    {
+      "base": "Fragment direct page",
+      "offset": "+$0B",
+      "size": 1,
+      "meaning": "Subtype 2, 1 or 0. Sets the velocity row via a four-byte stride and the sequence via an additive offset.",
+      "refs": [
+        "81E2FF",
+        "81EF1E",
+        "81EF22",
+        "81EF48"
+      ]
+    },
+    {
+      "base": "Fragment direct page",
+      "offset": "+$0E",
+      "size": 1,
+      "meaning": "Display status. Camera success sets $81, rejection clears it. The controller reads the entire byte only on odd counter values.",
+      "refs": [
+        "8280DD",
+        "8280D6",
+        "81EF59",
+        "80D369",
+        "80D39B"
+      ]
+    },
+    {
+      "base": "Fragment direct page",
+      "offset": "+$11",
+      "size": 1,
+      "meaning": "Attributes from the component upper nibble OR the byte at $7F8300. Bit 6 reverses VX through M16 BIT at +$10.",
+      "refs": [
+        "81E30A",
+        "81EF26",
+        "81EF28"
+      ]
+    },
+    {
+      "base": "Fragment direct page",
+      "offset": "+$12",
+      "size": 1,
+      "meaning": "Display dispatch selector initialized to zero.",
+      "refs": [
+        "81EF1A",
+        "8280E1"
+      ]
+    },
+    {
+      "base": "Fragment direct page",
+      "offset": "+$14",
+      "size": 2,
+      "meaning": "Family base word selected through the three-byte table at $AF:A000.",
+      "refs": [
+        "848F1C",
+        "848F20"
+      ]
+    },
+    {
+      "base": "Fragment direct page",
+      "offset": "+$16",
+      "size": 1,
+      "meaning": "Sequence family byte 2, multiplied by three for the family record.",
+      "refs": [
+        "81EF43",
+        "848F0E",
+        "848F1B"
+      ]
+    },
+    {
+      "base": "Fragment direct page",
+      "offset": "+$18",
+      "size": 1,
+      "meaning": "Byte copied from the linked component. Its downstream rendering role is unresolved.",
+      "refs": [
+        "81E30D",
+        "81E30F"
+      ]
+    },
+    {
+      "base": "Fragment direct page",
+      "offset": "+$1A",
+      "size": 2,
+      "meaning": "Signed 8.8 horizontal speed. Magnitudes in subtype order 0 through 2 are 896, 848 and 768 subpixels.",
+      "refs": [
+        "81EF23",
+        "81EF2E",
+        "82818B",
+        "828191",
+        "82820F"
+      ]
+    },
+    {
+      "base": "Fragment direct page",
+      "offset": "+$1C",
+      "size": 2,
+      "meaning": "Signed upward 8.8 speed. Initial 919, 757 or 545 subpixels becomes 879, 717 or 505 on the first movement.",
+      "refs": [
+        "81EF30",
+        "81EF33",
+        "82817D",
+        "828183",
+        "828225"
+      ]
+    },
+    {
+      "base": "Fragment direct page",
+      "offset": "+$1E",
+      "size": 1,
+      "meaning": "Gravity byte $28 subtracted from VY each moving update. The helper masks off the adjacent byte.",
+      "refs": [
+        "81EF3B",
+        "828178",
+        "82817A"
+      ]
+    },
+    {
+      "base": "Fragment direct page",
+      "offset": "+$1F",
+      "size": 1,
+      "meaning": "Independent unsigned decrement to VX, explicitly zeroed.",
+      "refs": [
+        "81EF37",
+        "828186",
+        "828188"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$0B9C",
+      "size": 1,
+      "meaning": "Counter low bit used for the pre-motion display check.",
+      "refs": [
+        "81EF4F",
+        "81EF52"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$1F17",
+      "size": 1,
+      "meaning": "Nonzero selects the restricted loop.",
+      "refs": [
+        "80D293",
+        "80D296"
+      ]
+    },
+    {
+      "base": "Linked component",
+      "offset": "+$01",
+      "size": 1,
+      "meaning": "Component mode. A phase may request mode 4 on depletion. Masked zero health prevents an owner-mode overwrite.",
+      "refs": [
+        "81E15B",
+        "81E1F5",
+        "81E25B",
+        "81E1BC",
+        "81E1C1"
+      ]
+    },
+    {
+      "base": "Linked component",
+      "offset": "+$02",
+      "size": 1,
+      "meaning": "Even phase offset. Changed owner phases reset the next byte.",
+      "refs": [
+        "81E1A2",
+        "81E1B2",
+        "81E1B4"
+      ]
+    },
+    {
+      "base": "Linked component",
+      "offset": "+$27",
+      "size": 1,
+      "meaning": "Health byte initialized to eight. The low seven bits gate retirement.",
+      "refs": [
+        "81E186",
+        "81E1B8",
+        "81E1ED",
+        "81E253"
+      ]
+    },
+    {
+      "base": "Linked component",
+      "offset": "+$29",
+      "size": 2,
+      "meaning": "Low WRAM owner address copied from D. It survives the component header clear and is read in the controller epilogue.",
+      "refs": [
+        "83B0FC",
+        "83B0FD",
+        "81E162",
+        "81E1A9",
+        "81E2E2"
+      ]
+    },
+    {
+      "base": "Owner direct page",
+      "offset": "+$34",
+      "size": 2,
+      "meaning": "Forward pointer to the component. Initialized to zero, installed on success and cleared before emitting fragments.",
+      "refs": [
+        "83B0D9",
+        "83B0DB",
+        "83B100",
+        "81E2E7",
+        "81E2EA"
+      ]
+    },
+    {
+      "base": "Owner direct page",
+      "offset": "+$37",
+      "size": 1,
+      "meaning": "Zero at setup. Receives one on component allocation failure or is incremented by a retiring component.",
+      "refs": [
+        "83AEA9",
+        "83B104",
+        "81E2E4"
+      ]
+    }
+  ],
+  "pointers": [
+    {
+      "at": "80D299",
+      "width": 2,
+      "bank": "80",
+      "target": "80D380",
+      "use": "80D298",
+      "meaning": "Restricted slot loop."
+    },
+    {
+      "at": "80D29E",
+      "width": 2,
+      "bank": "80",
+      "target": "80D35B",
+      "use": "80D29D",
+      "meaning": "Ordinary slot loop."
+    },
+    {
+      "at": "80D3A0",
+      "width": 3,
+      "bank": "82",
+      "target": "8280B4",
+      "use": "80D39F",
+      "meaning": "Camera and display helper."
+    },
+    {
+      "at": "80F3D7",
+      "width": 2,
+      "bank": "80",
+      "target": "80F46B",
+      "use": "80D36F",
+      "meaning": "Ordinary pass, pool $F3CF, selector $04."
+    },
+    {
+      "at": "80F3D7",
+      "width": 2,
+      "bank": "80",
+      "target": "80F46B",
+      "use": "80D396",
+      "meaning": "Restricted pass, same word for negative activity."
+    },
+    {
+      "at": "80F46C",
+      "width": 3,
+      "bank": "81",
+      "target": "81EF0A",
+      "use": "80F46B",
+      "meaning": "Long controller call from the bank-$80 bridge."
+    },
+    {
+      "at": "81EF10",
+      "width": 2,
+      "bank": "81",
+      "target": "81EF16",
+      "use": "81EF0C",
+      "meaning": "Mode 0 initializes once."
+    },
+    {
+      "at": "81EF12",
+      "width": 2,
+      "bank": "81",
+      "target": "81EF4F",
+      "use": "81EF0C",
+      "meaning": "Mode 2 handles visibility and motion."
+    },
+    {
+      "at": "81EF14",
+      "width": 2,
+      "bank": "81",
+      "target": "81EF66",
+      "use": "81EF0C",
+      "meaning": "Mode 4 releases the slot."
+    },
+    {
+      "at": "81EF3E",
+      "width": 3,
+      "bank": "82",
+      "target": "8280B4",
+      "use": "81EF3D",
+      "meaning": "Initial display request."
+    },
+    {
+      "at": "81EF4B",
+      "width": 3,
+      "bank": "84",
+      "target": "848F07",
+      "use": "81EF4A",
+      "meaning": "Sequence selection."
+    },
+    {
+      "at": "81EF56",
+      "width": 3,
+      "bank": "82",
+      "target": "8280B4",
+      "use": "81EF55",
+      "meaning": "Parity-gated display."
+    },
+    {
+      "at": "81EF62",
+      "width": 3,
+      "bank": "82",
+      "target": "828174",
+      "use": "81EF61",
+      "meaning": "Accelerate and integrate."
+    },
+    {
+      "at": "81EF67",
+      "width": 3,
+      "bank": "82",
+      "target": "828398",
+      "use": "81EF66",
+      "meaning": "Retire the effect."
+    },
+    {
+      "at": "80F9CD",
+      "width": 3,
+      "bank": "83",
+      "target": "83AE81",
+      "use": "80F9CC",
+      "meaning": "Long owner call."
+    },
+    {
+      "at": "83AE8F",
+      "width": 2,
+      "bank": "83",
+      "target": "83AE95",
+      "use": "83AE83",
+      "meaning": "Owner mode zero."
+    },
+    {
+      "at": "83AECE",
+      "width": 2,
+      "bank": "83",
+      "target": "83B0D9",
+      "use": "83AECD",
+      "meaning": "Initialize a linked component."
+    },
+    {
+      "at": "83B0DE",
+      "width": 3,
+      "bank": "82",
+      "target": "8282B9",
+      "use": "83B0DD",
+      "meaning": "Allocate a $30-byte component in the other pool."
+    },
+    {
+      "at": "80F33C",
+      "width": 2,
+      "bank": "80",
+      "target": "80F36F",
+      "use": "80D358",
+      "meaning": "Component selector 3."
+    },
+    {
+      "at": "80F370",
+      "width": 3,
+      "bank": "81",
+      "target": "81E15B",
+      "use": "80F36F",
+      "meaning": "Controller for the linked component."
+    },
+    {
+      "at": "81E16E",
+      "width": 2,
+      "bank": "81",
+      "target": "81E174",
+      "use": "81E15D",
+      "meaning": "Initialize the linked slot."
+    },
+    {
+      "at": "81E170",
+      "width": 2,
+      "bank": "81",
+      "target": "81E19E",
+      "use": "81E15D",
+      "meaning": "Run the phase handler."
+    },
+    {
+      "at": "81E172",
+      "width": 2,
+      "bank": "81",
+      "target": "81E2E0",
+      "use": "81E15D",
+      "meaning": "Notify the owner and emit fragments."
+    },
+    {
+      "at": "81E1CA",
+      "width": 2,
+      "bank": "81",
+      "target": "81E1D4",
+      "use": "81E1A4",
+      "meaning": "Component phase byte 0."
+    },
+    {
+      "at": "81E1CC",
+      "width": 2,
+      "bank": "81",
+      "target": "81E23A",
+      "use": "81E1A4",
+      "meaning": "Component phase byte 2."
+    },
+    {
+      "at": "81E1CE",
+      "width": 2,
+      "bank": "81",
+      "target": "81E29A",
+      "use": "81E1A4",
+      "meaning": "Component phase byte 4."
+    },
+    {
+      "at": "81E1D0",
+      "width": 2,
+      "bank": "81",
+      "target": "81E23A",
+      "use": "81E1A4",
+      "meaning": "Component phase byte 6."
+    },
+    {
+      "at": "81E1D2",
+      "width": 2,
+      "bank": "81",
+      "target": "81E1D4",
+      "use": "81E1A4",
+      "meaning": "Component phase byte 8."
+    },
+    {
+      "at": "81E1E0",
+      "width": 3,
+      "bank": "84",
+      "target": "849B43",
+      "use": "81E1DF",
+      "meaning": "First contact test."
+    },
+    {
+      "at": "81E246",
+      "width": 3,
+      "bank": "84",
+      "target": "849B43",
+      "use": "81E245",
+      "meaning": "Second contact test."
+    },
+    {
+      "at": "81E1FA",
+      "width": 3,
+      "bank": "84",
+      "target": "84A37F",
+      "use": "81E1F9",
+      "meaning": "Separate drop request."
+    },
+    {
+      "at": "81E2F1",
+      "width": 3,
+      "bank": "82",
+      "target": "8282D3",
+      "use": "81E2F0",
+      "meaning": "Allocate a fragment."
+    },
+    {
+      "at": "81E326",
+      "width": 3,
+      "bank": "82",
+      "target": "828398",
+      "use": "81E325",
+      "meaning": "Release the component."
+    }
+  ],
+  "gaps": [
+    "The zero placement count and immediate selector-store search do not exclude indirect or scripted producers. Fragment is a behavioral description. No visual identification or runtime timing measurement was attempted.",
+    "The camera result at initialization does not itself cancel the slot. Invalid modes and out-of-range subtypes have no local bounds check. Only the verified producer gives the three velocity rows below.",
+    "Analysis assumes the normal $86 data bank and binary arithmetic. The external hit test, display queue, animation scripts and the full phase logic of the two owners are outside this review."
+  ]
+}

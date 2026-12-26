@@ -1,0 +1,742 @@
+{
+  "id": "x1-pool-f336-10",
+  "game": "X1",
+  "title": "Stage 05 delayed falling supports",
+  "summary": "X1 USA 1.0 SHA-1 449A00631208FBCC8D58209E66D0D488674B7FB1. Type 0 selector $10 in the $80:F336 table is a rideable support. Stage 05 rows 94 through 96 are its only static placements in the reviewed inventory. Admission requires unsigned player X strictly below support X. The waiting state samples the previous rider latch or the shared $1F45 before recomputing contact. Either trigger arms a sixteen-update delay. Gravity is first applied on the seventeenth following update. Normal dispatch enters with byte A and indexes. Absolute data descriptors use the normal $86 bank. The same numeric ID in another pool does not establish identity.",
+  "sources": [
+    "XSharp.LevelSandbox/Assets/Levels/X1/05.xlevel",
+    "docs/parity/native-code/x1/x1-proximity.md",
+    "docs/parity/native-code/x1/x1-shotgun-ice.md",
+    "docs/parity/x1-shotgun-ice/README.md",
+    "docs/parity/iceless/landing-fix/README.md",
+    "XSharp/Engine/IO/LevelEntityLoader.cs"
+  ],
+  "blocks": [
+    {
+      "at": "80D2F4",
+      "count": 16,
+      "m": 8,
+      "x": 8,
+      "role": "Ordinary family-zero scan.",
+      "notes": {
+        "80D2F6": "Start at $1628.",
+        "80D2F9": "Set D to the current record.",
+        "80D2FA": "Force byte A and indexes.",
+        "80D2FE": "Skip a zero active byte.",
+        "80D300": "Call the normal snapshot and dispatch helper.",
+        "80D306": "A changed pass selector can redirect the scan.",
+        "80D308": "Widen A and clear carry.",
+        "80D30B": "Advance by 48 bytes.",
+        "80D311": "Repeat below exclusive $1928, sixteen records total.",
+        "80D313": "Restore byte widths."
+      }
+    },
+    {
+      "at": "80D316",
+      "count": 9,
+      "m": 8,
+      "x": 8,
+      "role": "Restricted pass uses a different eligibility test.",
+      "notes": {
+        "80D318": "Use the same object range.",
+        "80D31B": "Select the direct page.",
+        "80D31C": "Force byte widths.",
+        "80D320": "Skip inactive slots.",
+        "80D322": "Active records with bit seven clear bypass the controller.",
+        "80D324": "A set bit seven enters dispatch after the previous-position snapshot.",
+        "80D327": "Rejoin iteration."
+      }
+    },
+    {
+      "at": "80D329",
+      "count": 12,
+      "m": 8,
+      "x": 8,
+      "role": "Restricted presentation and iteration.",
+      "notes": {
+        "80D32B": "Skip display when the old submission bit is clear.",
+        "80D32D": "Otherwise submit without ordinary controller logic.",
+        "80D334": "Rejoin the normal loop if the pass selector cleared.",
+        "80D336": "Normalize A and carry.",
+        "80D339": "Advance one $30-byte slot.",
+        "80D33F": "Loop within the same upper bound.",
+        "80D341": "Restore byte widths."
+      }
+    },
+    {
+      "at": "80D344",
+      "count": 12,
+      "m": 8,
+      "x": 8,
+      "role": "Save integer position before the ordinary movement update.",
+      "notes": {
+        "80D344": "Widen A while retaining byte indexes.",
+        "80D348": "Save prior integer X.",
+        "80D34C": "Save prior integer Y.",
+        "80D34E": "Restricted dispatch can enter here with byte A already selected.",
+        "80D352": "Clear the old presentation bit.",
+        "80D354": "Load family-local ID $10.",
+        "80D356": "Double the ID to index a word.",
+        "80D358": "Resolve the word at $80:F356 in the program bank."
+      }
+    },
+    {
+      "at": "80F3AC",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Type 0 selector $10 bridge.",
+      "notes": {
+        "80F3AC": "Call the controller in bank $87 with D on the support record.",
+        "80F3B0": "Return to the scan after the long call."
+      }
+    },
+    {
+      "at": "87EE82",
+      "count": 14,
+      "m": 8,
+      "x": 8,
+      "role": "Run one state before testing support contact and distance.",
+      "notes": {
+        "87EE82": "Main state is already an even byte offset.",
+        "87EE84": "Call the chosen state through three program-bank words.",
+        "87EE87": "Widen A for the rectangle pointer.",
+        "87EE8C": "Install the rider rectangle at $86:DB46.",
+        "87EE8E": "Return to byte A.",
+        "87EE90": "Carry an existing rider and resolve the next contact latch.",
+        "87EE94": "Widen A again.",
+        "87EE99": "Replace the temporary rectangle with $86:DB4A.",
+        "87EE9B": "Return to byte A.",
+        "87EE9D": "Compare the current position with the retention window.",
+        "87EEA1": "Carry clear keeps the support.",
+        "87EEA3": "Rearm its linked placement and release the slot if outside."
+      }
+    },
+    {
+      "at": "87EEA7",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "In-range display path.",
+      "notes": {
+        "87EEA7": "Tail-submit after contact and the outer distance gate."
+      }
+    },
+    {
+      "at": "87EEB1",
+      "count": 7,
+      "m": 8,
+      "x": 8,
+      "role": "Reject an initial approach from the right or at equal X.",
+      "notes": {
+        "87EEB1": "Use a word subtraction of the integer positions.",
+        "87EEB3": "Read player X.",
+        "87EEB7": "Subtract this support X with carry set.",
+        "87EEB9": "Borrow means the player is strictly to the left and initialization can continue.",
+        "87EEBB": "Word PLA discards the two-byte return of the state JSR. The enclosing JSL return remains on the stack.",
+        "87EEBC": "Jump directly to rearm and release, skipping the common rider and presentation tail."
+      }
+    },
+    {
+      "at": "87EEC0",
+      "count": 15,
+      "m": 16,
+      "x": 8,
+      "role": "Admit from the left and select the waiting state.",
+      "notes": {
+        "87EEC0": "Back to byte A after the comparison.",
+        "87EEC4": "Select state two.",
+        "87EEC8": "Save assembly selector $5C.",
+        "87EECE": "Copy the mapping byte.",
+        "87EED4": "Copy the attributes byte.",
+        "87EED8": "Choose draw offset four.",
+        "87EEDC": "Select script zero.",
+        "87EEE0": "Clear the old rider latch. The wrapper can establish fresh contact immediately."
+      }
+    },
+    {
+      "at": "87EEE3",
+      "count": 17,
+      "m": 8,
+      "x": 8,
+      "role": "A previous rider or the global trigger arms a delay.",
+      "notes": {
+        "87EEE3": "Advance the waiting script first.",
+        "87EEE7": "Read the latch from the previous contact check.",
+        "87EEE9": "Combine with $1F45 without masking bits.",
+        "87EEEC": "Both zero leaves state two active.",
+        "87EEF0": "Enter state four before the next contact pass.",
+        "87EEF4": "Select script two.",
+        "87EEF8": "Use word stores for velocities.",
+        "87EEFA": "Clear signed horizontal velocity.",
+        "87EEFC": "Clear signed upward velocity.",
+        "87EEFE": "Restore byte A.",
+        "87EF02": "Set the per-update vertical decrement to $40.",
+        "87EF06": "Repurpose the placement parameter as a 16-update timer. No decrement on this trigger update."
+      }
+    },
+    {
+      "at": "87EF09",
+      "count": 5,
+      "m": 8,
+      "x": 8,
+      "role": "Delay updates continue animation.",
+      "notes": {
+        "87EF09": "Advance the active script.",
+        "87EF0D": "Test the timer before decrementing.",
+        "87EF0F": "Zero on entry starts motion.",
+        "87EF11": "A nonzero value decrements and returns even on the last count."
+      }
+    },
+    {
+      "at": "87EF14",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Begin and continue falling.",
+      "notes": {
+        "87EF14": "Subtract acceleration from upward speed before the common integrator. The initial step is downward by 64 subpixels."
+      }
+    },
+    {
+      "at": "8281E8",
+      "count": 10,
+      "m": 8,
+      "x": 8,
+      "role": "Vertical acceleration helper.",
+      "notes": {
+        "8281E8": "Preserve caller status.",
+        "8281E9": "Use word A.",
+        "8281EE": "Zero-extend the low acceleration byte.",
+        "8281F1": "Subtract current upward speed and negate that result.",
+        "8281F7": "Store upward speed minus $0040 modulo 65536.",
+        "8281F9": "Join the shared integrator that adds horizontal speed and subtracts upward speed from Y."
+      }
+    },
+    {
+      "at": "84AB77",
+      "count": 54,
+      "m": 8,
+      "x": 8,
+      "role": "Shared contact service applies old displacement before rebuilding the latch.",
+      "notes": {
+        "84AB77": "Save P.",
+        "84AB78": "Use byte widths.",
+        "84AB7C": "A zero previous contact skips the carry step.",
+        "84AB84": "Isolate bit two from the combined player contact bytes.",
+        "84AB86": "A contact already handled suppresses duplicate carry.",
+        "84AB88": "Use the two saved integer coordinates.",
+        "84AB8D": "Subtract old X from current X.",
+        "84AB93": "Add the actual delta to player X.",
+        "84AB99": "Subtract old Y from current Y.",
+        "84AB9F": "Apply that integer delta to player Y.",
+        "84ABA4": "Always clear the old support latch before overlap.",
+        "84ABAB": "The second shift exposes original bit six of $0E22. A set bit exits with a cleared latch.",
+        "84ABAD": "Select word indexes for the player record.",
+        "84ABB2": "Check rectangles with X pointing at $0BA8.",
+        "84ABB6": "Clear carry means no overlap.",
+        "84ABBA": "Compare horizontal and vertical penetration measures.",
+        "84ABC0": "A tie chooses the vertical branch.",
+        "84ABC2": "A smaller horizontal measure selects side resolution.",
+        "84ABC7": "A nonnegative signed vertical correction bypasses the upward adjustment.",
+        "84ABCD": "Limit the upward correction to eight pixels.",
+        "84ABD6": "Commit player Y.",
+        "84ABD9": "Restore byte A.",
+        "84ABDE": "Negative vertical side selects rider registration.",
+        "84ABE8": "A prior bit-two contact skips the other vertical flag.",
+        "84ABEC": "Merge bit three without arming the support latch."
+      }
+    },
+    {
+      "at": "84ABEE",
+      "count": 5,
+      "m": 8,
+      "x": 16,
+      "role": "Top contact sets the next-update trigger.",
+      "notes": {
+        "84ABF0": "Set the current record rider byte to one.",
+        "84ABF4": "Merge bit two for a rider, or bit three from the other vertical path.",
+        "84ABF7": "Join saved-status return."
+      }
+    },
+    {
+      "at": "84ABF9",
+      "count": 7,
+      "m": 16,
+      "x": 16,
+      "role": "Positive side correction.",
+      "notes": {
+        "84ABFC": "Negative horizontal corrections take the other branch.",
+        "84AC02": "Keep the adjusted unsigned magnitude when below nine.",
+        "84AC04": "Otherwise cap it at eight pixels.",
+        "84AC07": "Join the position write."
+      }
+    },
+    {
+      "at": "84AC09",
+      "count": 12,
+      "m": 16,
+      "x": 16,
+      "role": "Signed horizontal displacement and side contact.",
+      "notes": {
+        "84AC09": "Adjust the negative overlap toward zero.",
+        "84AC0D": "Keep values at least minus eight in the overlap range.",
+        "84AC0F": "Otherwise clamp to minus eight.",
+        "84AC16": "Apply the correction to integer player X.",
+        "84AC19": "Use byte A to select the side flag.",
+        "84AC1E": "Negative displacement selects bit zero.",
+        "84AC22": "Positive side joins the bit merge with mask two."
+      }
+    },
+    {
+      "at": "84AC24",
+      "count": 3,
+      "m": 8,
+      "x": 16,
+      "role": "Contact flag merge and return to the wrapper.",
+      "notes": {
+        "84AC24": "Select the negative-side mask.",
+        "84AC26": "Merge the side bit without setting +$2C.",
+        "84AC29": "Restore the saved widths. Some early exits arrive with byte indexes."
+      }
+    },
+    {
+      "at": "84AC2A",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Return to the support state wrapper.",
+      "notes": {
+        "84AC2A": "The caller entered with both widths at eight."
+      }
+    },
+    {
+      "at": "828387",
+      "count": 16,
+      "m": 8,
+      "x": 8,
+      "role": "Both release paths rearm a linked stage placement.",
+      "notes": {
+        "828387": "Force byte A even on the rejected word-comparison path.",
+        "828389": "Read a word pointer.",
+        "82838D": "Zero link skips the placement write.",
+        "828393": "Access bank $7E.",
+        "828394": "Clear the placement state byte.",
+        "828397": "Restore the data bank.",
+        "82839A": "Clear activation and main state together.",
+        "82839C": "Clear secondary state words.",
+        "82839E": "Clear presentation and animation flags.",
+        "8283A0": "Return to byte A."
+      }
+    },
+    {
+      "at": "80D36B",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "Independent small-object directory for a possible shared trigger writer.",
+      "notes": {
+        "80D36B": "Small-object selector $2F has its own ID space.",
+        "80D36D": "Double it to byte offset $5E.",
+        "80D36F": "Resolve the word at $80:F42D."
+      }
+    },
+    {
+      "at": "80F536",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Small $2F bridge.",
+      "notes": {
+        "80F536": "Call the separate small controller.",
+        "80F53A": "Return to the small-object scan."
+      }
+    },
+    {
+      "at": "83FACF",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Small controller active entry.",
+      "notes": {
+        "83FACF": "Load phase.",
+        "83FAD1": "A nonzero phase reaches the active path."
+      }
+    },
+    {
+      "at": "83FB0D",
+      "count": 9,
+      "m": 8,
+      "x": 8,
+      "role": "Select the active small-controller services.",
+      "notes": {
+        "83FB0D": "Widen A and indexes.",
+        "83FB15": "Integer player X at least $0320 enters the service group.",
+        "83FB1D": "When farther left, player Y below $049F also enters.",
+        "83FB1F": "Otherwise clear the shared record.",
+        "83FB22": "Rearm and release instead of testing the crossing."
+      }
+    },
+    {
+      "at": "83FB26",
+      "count": 6,
+      "m": 16,
+      "x": 16,
+      "role": "The writer executes inside the active service group.",
+      "notes": {
+        "83FB26": "Run the first update service.",
+        "83FB29": "Continue the controller update.",
+        "83FB2C": "Third local update service.",
+        "83FB2F": "Final call before the crossing check.",
+        "83FB32": "Invoke the player X crossing test.",
+        "83FB35": "Dispatch the resulting local state."
+      }
+    },
+    {
+      "at": "83FCD3",
+      "count": 19,
+      "m": 16,
+      "x": 16,
+      "role": "Publish the shared trigger on a one-way crossing.",
+      "notes": {
+        "83FCD3": "Threshold is $1650, decimal 5712.",
+        "83FCD9": "Return while current player X is at or below 5712.",
+        "83FCDE": "Return if the previous X word is already above 5712.",
+        "83FCE0": "Select byte A to inspect the latch.",
+        "83FCE5": "A prior nonzero global suppresses the repeated publication.",
+        "83FCE9": "Store local substate two.",
+        "83FCEB": "Write the same two to $1F45. Every waiting support treats it as a trigger.",
+        "83FCF0": "Request a shared shake operation.",
+        "83FCF6": "Write the low camera bound byte.",
+        "83FCFB": "Complete the bound $15D0.",
+        "83FCFE": "Restore word A."
+      }
+    }
+  ],
+  "fields": [
+    {
+      "base": "Family 0 direct page",
+      "offset": "+$01",
+      "size": 1,
+      "meaning": "Even state displacement. Zero checks player side, two waits for contact or the shared trigger, four delays and falls.",
+      "refs": [
+        "87EE82",
+        "87EE84",
+        "87EEC4",
+        "87EEF0"
+      ]
+    },
+    {
+      "base": "Family 0 direct page",
+      "offset": "+$04",
+      "size": 3,
+      "meaning": "Horizontal position as a fractional byte followed by an integer X word. Admission compares the integer word. Rider transport also uses the integer component.",
+      "refs": [
+        "87EEB7",
+        "80D346",
+        "84AB8A"
+      ]
+    },
+    {
+      "base": "Family 0 direct page",
+      "offset": "+$07",
+      "size": 3,
+      "meaning": "Y position with eight fractional bits. Rider carry uses the integer displacement, which can differ from the velocity on fractional updates.",
+      "refs": [
+        "80D34A",
+        "84AB96",
+        "84AB99",
+        "87EF14"
+      ]
+    },
+    {
+      "base": "Family 0 direct page",
+      "offset": "+$0B",
+      "size": 1,
+      "meaning": "Placed parameter zero is overwritten by 16 at activation. Sixteen visits decrement and return. The next visit moves.",
+      "refs": [
+        "87EF06",
+        "87EF0D",
+        "87EF11"
+      ]
+    },
+    {
+      "base": "Family 0 direct page",
+      "offset": "+$0C",
+      "size": 2,
+      "meaning": "Low address of the bank $7E placement state for rearming. A zero pointer skips the write.",
+      "refs": [
+        "82838B",
+        "82838D",
+        "828394"
+      ]
+    },
+    {
+      "base": "Family 0 direct page",
+      "offset": "+$1A",
+      "size": 2,
+      "meaning": "Signed horizontal 8.8 speed. Set to zero when the delay begins.",
+      "refs": [
+        "87EEFA"
+      ]
+    },
+    {
+      "base": "Family 0 direct page",
+      "offset": "+$1C",
+      "size": 2,
+      "meaning": "Signed upward 8.8 velocity. Reset to zero, then decreased by 64 subpixels per active fall update.",
+      "refs": [
+        "87EEFC",
+        "8281F1",
+        "8281F7"
+      ]
+    },
+    {
+      "base": "Family 0 direct page",
+      "offset": "+$1E",
+      "size": 1,
+      "meaning": "Unsigned acceleration byte, $40. The integrator masks the adjacent byte out.",
+      "refs": [
+        "87EF02",
+        "8281EC",
+        "8281EE"
+      ]
+    },
+    {
+      "base": "Family 0 direct page",
+      "offset": "+$20",
+      "size": 2,
+      "meaning": "Temporary low pointer to the rider box at $86:DB46. Replaced with $86:DB4A after contact.",
+      "refs": [
+        "87EE8C",
+        "87EE90",
+        "87EE99"
+      ]
+    },
+    {
+      "base": "Family 0 direct page",
+      "offset": "+$22",
+      "size": 4,
+      "meaning": "Two integer words holding previous X then Y, captured by the normal sweep before dispatch and used for rider translation.",
+      "refs": [
+        "80D348",
+        "80D34C",
+        "84AB8D",
+        "84AB99"
+      ]
+    },
+    {
+      "base": "Family 0 direct page",
+      "offset": "+$2C",
+      "size": 1,
+      "meaning": "Prior rider latch. Top contact sets one in the shared tail. The next waiting dispatch reads it before the tail clears and recomputes it.",
+      "refs": [
+        "87EEE0",
+        "87EEE7",
+        "84AB7A",
+        "84ABA4",
+        "84ABF0"
+      ]
+    },
+    {
+      "base": "Low WRAM mirror",
+      "offset": "$1F45",
+      "size": 1,
+      "meaning": "Any nonzero value activates the waiting support. A small-object crossing check publishes two. This controller never clears the global.",
+      "refs": [
+        "87EEE9",
+        "83FCE2",
+        "83FCEB"
+      ]
+    },
+    {
+      "base": "Low WRAM mirror",
+      "offset": "$0BAD",
+      "size": 2,
+      "meaning": "Player integer X used for strict initial admission and shared crossing. Can also receive integer rider displacement.",
+      "refs": [
+        "87EEB3",
+        "84AB93",
+        "83FCD6"
+      ]
+    },
+    {
+      "base": "Low WRAM mirror",
+      "offset": "$0BCA",
+      "size": 2,
+      "meaning": "Comparison X word in the crossing service, interpreted as previous player X. Trigger requires this word at or below $1650 while current X exceeds it.",
+      "refs": [
+        "83FCDB",
+        "83FCDE"
+      ]
+    },
+    {
+      "base": "Low WRAM mirror",
+      "offset": "$1628",
+      "size": 768,
+      "meaning": "Sixteen family-zero records at $30-byte stride, last base $18F8 and end $1928 exclusive.",
+      "refs": [
+        "80D2F6",
+        "80D30B",
+        "80D30E",
+        "80D311"
+      ]
+    },
+    {
+      "base": "Normal data bank $86",
+      "offset": "$DB46",
+      "size": 8,
+      "meaning": "Two four-byte descriptors. The rider rectangle has center (0,-5) and radii (24,5). The following descriptor has center (0,0) and radii (32,4).",
+      "refs": [
+        "87EE89",
+        "87EE8C",
+        "87EE96",
+        "87EE99"
+      ]
+    },
+    {
+      "base": "Stage 05 event stream in bank $85",
+      "offset": "$9476, $947E and $9486",
+      "size": 7,
+      "meaning": "Each seven-byte row selects type zero and ID $10 with parameter zero and flags four. Positions are (5440,288), (5504,272) and (5584,272). The directory lookup reads the active record ID.",
+      "refs": [
+        "80D354",
+        "80D358"
+      ]
+    }
+  ],
+  "pointers": [
+    {
+      "at": "80F356",
+      "width": 2,
+      "target": "80F3AC",
+      "use": "80D358",
+      "meaning": "Family zero ID $10 word at $F336 plus $20 in bank $80.",
+      "bank": "80"
+    },
+    {
+      "at": "87EEAB",
+      "width": 2,
+      "target": "87EEB1",
+      "use": "87EE84",
+      "meaning": "Offset $00. Initial admission.",
+      "bank": "87"
+    },
+    {
+      "at": "87EEAD",
+      "width": 2,
+      "target": "87EEE3",
+      "use": "87EE84",
+      "meaning": "Offset $02. Waiting support.",
+      "bank": "87"
+    },
+    {
+      "at": "87EEAF",
+      "width": 2,
+      "target": "87EF09",
+      "use": "87EE84",
+      "meaning": "Offset $04. Delay and vertical motion.",
+      "bank": "87"
+    },
+    {
+      "at": "87EE8A",
+      "width": 2,
+      "target": "86DB46",
+      "use": "87EE89",
+      "meaning": "Immediate rectangle word with data bank $86.",
+      "bank": "86"
+    },
+    {
+      "at": "87EE97",
+      "width": 2,
+      "target": "86DB4A",
+      "use": "87EE96",
+      "meaning": "Second immediate rectangle word with data bank $86.",
+      "bank": "86"
+    },
+    {
+      "at": "80F42D",
+      "width": 2,
+      "target": "80F536",
+      "use": "80D36F",
+      "meaning": "Small effect $2F table entry at $F3CF plus $5E.",
+      "bank": "80"
+    },
+    {
+      "at": "80F3AD",
+      "width": 3,
+      "target": "87EE82",
+      "use": "80F3AC",
+      "meaning": "Assigned family zero bridge."
+    },
+    {
+      "at": "87EE91",
+      "width": 3,
+      "target": "84AB77",
+      "use": "87EE90",
+      "meaning": "Shared rider contact service."
+    },
+    {
+      "at": "87EE9E",
+      "width": 3,
+      "target": "82806E",
+      "use": "87EE9D",
+      "meaning": "Extended camera test."
+    },
+    {
+      "at": "87EEA4",
+      "width": 3,
+      "target": "828387",
+      "use": "87EEA3",
+      "meaning": "Out-of-range rearm."
+    },
+    {
+      "at": "87EEA8",
+      "width": 3,
+      "target": "8280B4",
+      "use": "87EEA7",
+      "meaning": "In-range presentation."
+    },
+    {
+      "at": "87EEBD",
+      "width": 3,
+      "target": "828387",
+      "use": "87EEBC",
+      "meaning": "Rejected admission rearm."
+    },
+    {
+      "at": "87EF15",
+      "width": 3,
+      "target": "8281E8",
+      "use": "87EF14",
+      "meaning": "Gravity before integration."
+    },
+    {
+      "at": "84ABB3",
+      "width": 3,
+      "target": "849C0E",
+      "use": "84ABB2",
+      "meaning": "Player overlap test."
+    },
+    {
+      "at": "80F537",
+      "width": 3,
+      "target": "83FACF",
+      "use": "80F536",
+      "meaning": "Separate small-object bridge."
+    },
+    {
+      "at": "83FB33",
+      "width": 2,
+      "target": "83FCD3",
+      "use": "83FB32",
+      "meaning": "Threshold writer.",
+      "bank": "83"
+    }
+  ],
+  "gaps": [
+    "The three native stage records have no matching coordinate pair in the packaged entities array checked here. The inspected LevelEntityLoader type-zero special case is for another game. Native records alone do not establish an enabled XSharp route or a complete comparison with a moving support.",
+    "The small $2F path directly writes two to $1F45 on the position crossing shown below. Stage 05 also contains small $2F records. Whether any one of these writers is active at that crossing, and when the shared byte is reset, need a trace. Contact alone suffices to arm the support.",
+    "The actor assigns a second rectangle at +$20 after the rider call. No downstream use of that rectangle is inferred merely from the store. No emulator, live carry or display test was run."
+  ]
+}

@@ -1,0 +1,1612 @@
+{
+  "id": "x2-actor-2e",
+  "game": "X2",
+  "title": "Stage 04 rising hazard, camera control and linked children",
+  "summary": "X2 USA SHA-1 637079014421563283CDED6AEAA0604597B2E33C. The sole type 3 ID $2E event in the reviewed placement set belongs to Flame Stag. Its spawn row at (800,2416) becomes a moving origin at (896,2704). The parent gates on player X, publishes a scroll transform, requests contact damage and coordinates two $31 children through a shared slot reference. A third path creates type 1 ID $10 effects that follow the integer displacement of the parent. The speed check at $07:E1F8 has a surprising constraint. The preceding clamp limits +$1C to $0140, below the $0180 threshold, so the close-range slowdown does not execute on this ordinary path. A distance of at least $00C0 measured by unsigned subtraction can instead set $0180 for the next integration before the next clamp. These are predictions from static control flow.",
+  "sources": [
+    "docs/parity/native-code/x2/x2-proximity.md",
+    "docs/parity/native-code/x2/x2-actor-gas-pipe.md",
+    "docs/parity/native-code/x2/x2-checkpoint-loader.md",
+    "docs/parity/native-code/x2/x2-wheel-gator.md",
+    "docs/bosses/X2.md",
+    "XSharp.LevelSandbox/Assets/Levels/X2/04.xlevel"
+  ],
+  "blocks": [
+    {
+      "at": "80D211",
+      "count": 12,
+      "m": 8,
+      "x": 8,
+      "role": "Type 3 body dispatch in bank $80.",
+      "notes": {
+        "80D215": "Preserve prior integer X in +$22.",
+        "80D219": "Preserve prior integer Y in +$24.",
+        "80D221": "Double the byte ID to select a word.",
+        "80D225": "ID $2E indexes $FBEA. Dynamic ID $31 indexes $FBF0."
+      }
+    },
+    {
+      "at": "80FD40",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Type 3 ID $2E bridge.",
+      "notes": {
+        "80FD40": "Call the controller in bank $07.",
+        "80FD44": "Return to the body scanner."
+      }
+    },
+    {
+      "at": "07E0A1",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Select parent lifecycle by +$01.",
+      "notes": {
+        "07E0A3": "Byte offsets 0, 2 and 4 select setup, active and teardown."
+      }
+    },
+    {
+      "at": "07E0AC",
+      "count": 11,
+      "m": 8,
+      "x": 8,
+      "role": "Setup checks player X before every subphase.",
+      "notes": {
+        "07E0B6": "X at least $0290 permits setup.",
+        "07E0BA": "Otherwise select teardown immediately.",
+        "07E0C0": "Set bit six so teardown skips the camera boundary write.",
+        "07E0C2": "Enter teardown on this visit."
+      }
+    },
+    {
+      "at": "07E0C5",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Setup subphase dispatch.",
+      "notes": {
+        "07E0C7": "+$02 selects initialization, countdown or player wait."
+      }
+    },
+    {
+      "at": "07E0D0",
+      "count": 6,
+      "m": 8,
+      "x": 8,
+      "role": "Repeat the lower X threshold on initialization.",
+      "notes": {
+        "07E0DA": "Proceed when player X reaches 656.",
+        "07E0DC": "Return without changing the phase if this second check fails."
+      }
+    },
+    {
+      "at": "07E0DD",
+      "count": 27,
+      "m": 8,
+      "x": 8,
+      "role": "Initialize the moving origin and attempt the first $31 child.",
+      "notes": {
+        "07E0DF": "Setup phase becomes 2.",
+        "07E0E3": "Write $0A to $1E99.",
+        "07E0E6": "Mirror the value in $1EAA.",
+        "07E0EE": "Replace integer X with $0380.",
+        "07E0F3": "Replace integer Y with $0A90.",
+        "07E0F8": "Horizontal scroll anchor $0780.",
+        "07E0FD": "Vertical scroll anchor $0500.",
+        "07E0FF": "Clear both velocity words.",
+        "07E106": "Seed the acceleration pair with $0001.",
+        "07E10C": "Countdown starts at 33.",
+        "07E110": "Clear bit one of $00C1.",
+        "07E113": "Clear the local counter and flags.",
+        "07E117": "Attempt a subtype-one child once."
+      }
+    },
+    {
+      "at": "07E11B",
+      "count": 8,
+      "m": 8,
+      "x": 8,
+      "role": "Publish the scroll owner during the setup countdown.",
+      "notes": {
+        "07E11F": "Spend one visit.",
+        "07E121": "Return early while nonzero.",
+        "07E125": "Select the player wait.",
+        "07E129": "Set bit one of $00C1."
+      }
+    },
+    {
+      "at": "07E12D",
+      "count": 9,
+      "m": 8,
+      "x": 8,
+      "role": "Wait for player X at least 800.",
+      "notes": {
+        "07E137": "Lower X leaves the phase unchanged.",
+        "07E13B": "Enter active lifecycle for the next visit.",
+        "07E13F": "Publish the owner on both paths."
+      }
+    },
+    {
+      "at": "07E143",
+      "count": 11,
+      "m": 8,
+      "x": 8,
+      "role": "Check the active upper X boundary.",
+      "notes": {
+        "07E14D": "X below $0490 continues the update.",
+        "07E151": "Otherwise select lifecycle 4.",
+        "07E157": "Clear bit six for the camera boundary write.",
+        "07E159": "Defer teardown to the next visit and skip movement and contact."
+      }
+    },
+    {
+      "at": "07E15A",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "Run the active step, then contact and scroll publication.",
+      "notes": {
+        "07E15C": "+$02 selects motion or hold.",
+        "07E15F": "Both steps test contact.",
+        "07E162": "Publish after the contact pass."
+      }
+    },
+    {
+      "at": "07E16A",
+      "count": 23,
+      "m": 8,
+      "x": 8,
+      "role": "Move first, then cap speed and test the upper surface.",
+      "notes": {
+        "07E16F": "Skip the periodic calls unless the low six clock bits are zero.",
+        "07E173": "Invoke the notification service.",
+        "07E17D": "Submit A=$20, X=1 and Y=2.",
+        "07E181": "Integrate before the velocity cap.",
+        "07E18C": "Keep unsigned +$1C at most $0140.",
+        "07E18E": "Clamp larger velocities.",
+        "07E195": "Y above $0660 numerically continues motion.",
+        "07E197": "Otherwise set integer Y to 1632, retaining its fraction.",
+        "07E19D": "Select hold.",
+        "07E19F": "Attempt the subtype-zero child once."
+      }
+    },
+    {
+      "at": "07E1A2",
+      "count": 3,
+      "m": 16,
+      "x": 8,
+      "role": "Continue movement below the destination.",
+      "notes": {
+        "07E1A4": "Consider a type 1 effect before testing distance.",
+        "07E1A7": "Transfer to the speed adjustment with the capped velocity."
+      }
+    },
+    {
+      "at": "07E1AA",
+      "count": 8,
+      "m": 8,
+      "x": 8,
+      "role": "Hold at the top.",
+      "notes": {
+        "07E1AF": "Skip the periodic calls unless the low five clock bits are zero.",
+        "07E1B9": "Request the alternate preset with A=$20."
+      }
+    },
+    {
+      "at": "07E1BE",
+      "count": 17,
+      "m": 8,
+      "x": 8,
+      "role": "Begin teardown and select the camera boundary policy.",
+      "notes": {
+        "07E1C0": "Nonzero +$02 goes directly to the countdown.",
+        "07E1C4": "Bit six skips the camera write on the low-X exit.",
+        "07E1CB": "Otherwise copy current camera X into $1E6E.",
+        "07E1D2": "Set $1E99 to two.",
+        "07E1D5": "Clear $1EAA.",
+        "07E1D8": "+$02 becomes a nonzero latch, no longer a table index.",
+        "07E1DC": "Seed 21 visits.",
+        "07E1E0": "Clear bit one of $00C1."
+      }
+    },
+    {
+      "at": "07E1E4",
+      "count": 5,
+      "m": 8,
+      "x": 8,
+      "role": "Count down, restore the bit and release the source-linked parent.",
+      "notes": {
+        "07E1E6": "Return until the counter reaches zero.",
+        "07E1EA": "Restore bit one.",
+        "07E1ED": "Release the linked event row and parent slot."
+      }
+    },
+    {
+      "at": "07E1F1",
+      "count": 18,
+      "m": 8,
+      "x": 8,
+      "role": "Check whether the close-range slowdown can apply.",
+      "notes": {
+        "07E1F8": "+$1C below $0180 bypasses this entire arm. The usual preceding cap is $0140.",
+        "07E200": "Reject negative parent minus player Y.",
+        "07E205": "Reject differences of at least 64.",
+        "07E20A": "Count qualifying entries.",
+        "07E20E": "Only the first two counts after zero allow the write.",
+        "07E213": "Set +$1C to $0080."
+      }
+    },
+    {
+      "at": "07E217",
+      "count": 9,
+      "m": 16,
+      "x": 8,
+      "role": "Apply the unsigned separation override.",
+      "notes": {
+        "07E21A": "Subtract player Y from integer control Y.",
+        "07E220": "Only unsigned results below 192 skip the write. Wrapped negatives qualify.",
+        "07E225": "Set $0180 after the cap, affecting the next integration."
+      }
+    },
+    {
+      "at": "07E22A",
+      "count": 16,
+      "m": 8,
+      "x": 8,
+      "role": "Test contact against player Y and adjust the player before classifying depth.",
+      "notes": {
+        "07E22D": "Zero $09FF exits immediately.",
+        "07E238": "Player above the surface skips the request with X zero.",
+        "07E23A": "Carry is set, so subtract exactly one.",
+        "07E23D": "Commit integer player Y minus one.",
+        "07E241": "Subtract the surface from this adjusted position.",
+        "07E248": "Test the sign of adjusted depth minus $0100.",
+        "07E24A": "The nonnegative arm requests $7F regardless of $0A62."
+      }
+    },
+    {
+      "at": "07E24E",
+      "count": 6,
+      "m": 8,
+      "x": 8,
+      "role": "Select or suppress the ordinary damage request.",
+      "notes": {
+        "07E251": "A nonzero gate skips the ordinary request.",
+        "07E253": "Request eight.",
+        "07E255": "Both request classes use $09FE.",
+        "07E258": "Resolve the request through the common player service.",
+        "07E25C": "Even the suppressed contact selects mask four."
+      }
+    },
+    {
+      "at": "07E25E",
+      "count": 4,
+      "m": 16,
+      "x": 8,
+      "role": "Merge contact bit two into the player flags.",
+      "notes": {
+        "07E25E": "SEP normalizes the two input widths. The branch from $E238 enters with M16.",
+        "07E261": "X zero leaves flags unchanged. X four sets bit two."
+      }
+    },
+    {
+      "at": "07E265",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Request a body slot at the top.",
+      "notes": {
+        "07E265": "The allocator returns a 16-bit slot index."
+      }
+    },
+    {
+      "at": "07E269",
+      "count": 10,
+      "m": 8,
+      "x": 16,
+      "role": "Initialize $31 subtype zero when allocation succeeds.",
+      "notes": {
+        "07E269": "Failure does not retry because hold is already selected.",
+        "07E270": "Set ID $31.",
+        "07E273": "Select subtype zero.",
+        "07E279": "Save the parent direct page as the child link."
+      }
+    },
+    {
+      "at": "07E27F",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Request a body slot at initialization.",
+      "notes": {
+        "07E27F": "The allocator returns a 16-bit slot index."
+      }
+    },
+    {
+      "at": "07E283",
+      "count": 12,
+      "m": 8,
+      "x": 16,
+      "role": "Initialize $31 subtype one and publish its address.",
+      "notes": {
+        "07E283": "Failure skips publication.",
+        "07E28A": "Set ID $31.",
+        "07E28F": "Set subtype one.",
+        "07E292": "Store this slot in $1F53.",
+        "07E298": "Save the parent direct page in the child."
+      }
+    },
+    {
+      "at": "07E29E",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "Consider the moving visual effect.",
+      "notes": {
+        "07E2A3": "Only clock values divisible by eight attempt allocation.",
+        "07E2A5": "Request a type 1 slot."
+      }
+    },
+    {
+      "at": "07E2A9",
+      "count": 32,
+      "m": 8,
+      "x": 16,
+      "role": "Seed the attached type 1 ID $10 effect.",
+      "notes": {
+        "07E2A9": "Allocation failure consumes no random rolls.",
+        "07E2B0": "Write ID $10.",
+        "07E2B5": "Select action offset $14.",
+        "07E2C1": "First roll chooses $19 or $1A.",
+        "07E2CC": "Second roll selects flags $20 or $60.",
+        "07E2D6": "Seed Y at parent Y plus eight.",
+        "07E2DA": "Write the parent slot link.",
+        "07E2E1": "Third roll gives an offset from zero to 127.",
+        "07E2F1": "Seed X between parent X minus 64 and parent X plus 63."
+      }
+    },
+    {
+      "at": "80FD4F",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Type 3 ID $31 bridge.",
+      "notes": {
+        "80FD4F": "Enter the controller shared by both $31 subtypes."
+      }
+    },
+    {
+      "at": "07E2F7",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Select the child controller by subtype.",
+      "notes": {
+        "07E2F9": "Zero runs the moving child.",
+        "07E2FB": "Nonzero selects the child that consumes commands."
+      }
+    },
+    {
+      "at": "07E2FE",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Dispatch the moving child.",
+      "notes": {
+        "07E300": "+$01 selects setup, update or release."
+      }
+    },
+    {
+      "at": "07E309",
+      "count": 21,
+      "m": 8,
+      "x": 8,
+      "role": "Initialize the moving child.",
+      "notes": {
+        "07E309": "Call common body setup.",
+        "07E311": "Seed +$27 with two.",
+        "07E315": "Start at action offset six.",
+        "07E319": "First wait is 20 visits.",
+        "07E322": "Set integer X to $0398.",
+        "07E327": "Set initial Y to $0670.",
+        "07E332": "Contact byte is eight.",
+        "07E336": "Start sequence eight."
+      }
+    },
+    {
+      "at": "07E33A",
+      "count": 5,
+      "m": 8,
+      "x": 8,
+      "role": "Require a live parent for movement.",
+      "notes": {
+        "07E33D": "Continue when the parent passes the checks.",
+        "07E343": "Otherwise defer release to the next visit."
+      }
+    },
+    {
+      "at": "07E344",
+      "count": 6,
+      "m": 8,
+      "x": 8,
+      "role": "Dispatch one of five movement steps.",
+      "notes": {
+        "07E346": "+$02 is a byte offset into the action words.",
+        "07E353": "Finish through the common position service."
+      }
+    },
+    {
+      "at": "07E361",
+      "count": 13,
+      "m": 8,
+      "x": 8,
+      "role": "Rise to $0560.",
+      "notes": {
+        "07E361": "Subtract vertical velocity from Y.",
+        "07E36C": "Continue rising while Y exceeds $0560.",
+        "07E36E": "Clamp integer Y.",
+        "07E372": "Select the upper wait.",
+        "07E376": "Seed 180 visits."
+      }
+    },
+    {
+      "at": "07E380",
+      "count": 17,
+      "m": 8,
+      "x": 8,
+      "role": "Wait at the upper endpoint and command the sibling.",
+      "notes": {
+        "07E382": "Retain the wait while nonzero.",
+        "07E393": "Set velocity to minus four pixels per update.",
+        "07E39B": "Load the slot published at parent setup.",
+        "07E3A0": "Send command $80 directly through that address."
+      }
+    },
+    {
+      "at": "07E3A8",
+      "count": 16,
+      "m": 8,
+      "x": 8,
+      "role": "Descend through $0668 before clamping.",
+      "notes": {
+        "07E3B3": "Equality still takes the transit path.",
+        "07E3B5": "Clamp integer Y on overshoot.",
+        "07E3BF": "Return to action six.",
+        "07E3C3": "Subsequent lower waits last 180 visits."
+      }
+    },
+    {
+      "at": "07E3CC",
+      "count": 2,
+      "m": 16,
+      "x": 8,
+      "role": "Continue descent.",
+      "notes": {
+        "07E3CE": "Transfer to the in-transit helper."
+      }
+    },
+    {
+      "at": "07E3D1",
+      "count": 12,
+      "m": 8,
+      "x": 8,
+      "role": "Wait low and start the short lead-in.",
+      "notes": {
+        "07E3D7": "Select action eight.",
+        "07E3DB": "Seed nine visits.",
+        "07E3E2": "Set velocity $0100."
+      }
+    },
+    {
+      "at": "07E3E9",
+      "count": 19,
+      "m": 8,
+      "x": 8,
+      "role": "Count the lead-in and start a new ascent.",
+      "notes": {
+        "07E3EB": "Eight nonzero countdowns take the one-pixel movement branch.",
+        "07E3ED": "On expiry return to action zero.",
+        "07E3F7": "Set velocity high byte to eight.",
+        "07E3FB": "Set bit four in +$11.",
+        "07E40B": "Load the published sibling slot directly.",
+        "07E410": "Send command $81."
+      }
+    },
+    {
+      "at": "07E416",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Lead-in movement.",
+      "notes": {
+        "07E416": "Apply the initial low speed."
+      }
+    },
+    {
+      "at": "07E41B",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Release the moving child.",
+      "notes": {
+        "07E41B": "Use the slot-only release because +$0C holds a parent link."
+      }
+    },
+    {
+      "at": "07E41F",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Dispatch the sibling command consumer.",
+      "notes": {
+        "07E421": "+$01 selects setup, update or release."
+      }
+    },
+    {
+      "at": "07E42A",
+      "count": 13,
+      "m": 8,
+      "x": 8,
+      "role": "Initialize the command consumer.",
+      "notes": {
+        "07E42C": "Select lifecycle two.",
+        "07E430": "First pending command is $80.",
+        "07E441": "Set +$31 to $85B9 and fall into the update."
+      }
+    },
+    {
+      "at": "07E445",
+      "count": 5,
+      "m": 8,
+      "x": 8,
+      "role": "Check parent before consuming the command.",
+      "notes": {
+        "07E448": "If the parent is valid, process the command.",
+        "07E44C": "Invalid parent selects release."
+      }
+    },
+    {
+      "at": "07E44F",
+      "count": 7,
+      "m": 8,
+      "x": 8,
+      "role": "Consume a pending animation change.",
+      "notes": {
+        "07E451": "Only commands with bit seven set request a restart.",
+        "07E455": "Clear that bit in the mailbox.",
+        "07E457": "Start sequence zero or one from the low bits.",
+        "07E45B": "Continue the sequence."
+      }
+    },
+    {
+      "at": "07E463",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Release the sibling.",
+      "notes": {
+        "07E463": "Clear only its own slot."
+      }
+    },
+    {
+      "at": "07E4C2",
+      "count": 13,
+      "m": 8,
+      "x": 8,
+      "role": "Check the $31 parent link.",
+      "notes": {
+        "07E4C9": "Reject an inactive slot.",
+        "07E4D0": "Reject an ID other than $2E.",
+        "07E4D7": "Reject lifecycle four even while the parent is allocated.",
+        "07E4D9": "Restore byte indexes and return nonzero."
+      }
+    },
+    {
+      "at": "07E4DE",
+      "count": 2,
+      "m": 8,
+      "x": 16,
+      "role": "Signal an invalid parent.",
+      "notes": {
+        "07E4DE": "SEP sets the zero flag and restores byte indexes."
+      }
+    },
+    {
+      "at": "80D018",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "Type 1 object dispatch.",
+      "notes": {
+        "80D01C": "ID $10 selects the word at $F673."
+      }
+    },
+    {
+      "at": "80F72B",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Type 1 ID $10 bridge.",
+      "notes": {
+        "80F72B": "Call the effect handler in bank $03."
+      }
+    },
+    {
+      "at": "03EAC3",
+      "count": 28,
+      "m": 8,
+      "x": 8,
+      "role": "Initialize the effect using a four-byte definition.",
+      "notes": {
+        "03EAC5": "Initialized effects dispatch the retained action.",
+        "03EACB": "Consume and clear the subtype.",
+        "03EAD0": "Read the first definition byte at four times the saved subtype.",
+        "03EAF5": "Set +$12 from byte three.",
+        "03EAFA": "Set +$16 from byte one.",
+        "03EAFF": "Start the sequence from byte two."
+      }
+    },
+    {
+      "at": "03EB03",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Select the effect action.",
+      "notes": {
+        "03EB05": "+$02 equal to $14 selects the parent-following handler."
+      }
+    },
+    {
+      "at": "03EBF7",
+      "count": 18,
+      "m": 8,
+      "x": 8,
+      "role": "Follow the linked body using its saved integer position.",
+      "notes": {
+        "03EBF9": "Use +$0C as a slot index.",
+        "03EBFF": "Parent X minus prior X.",
+        "03EC05": "Add that difference to effect X.",
+        "03EC0B": "Parent Y minus prior Y.",
+        "03EC11": "Add that difference to effect Y.",
+        "03EC17": "A negative +$0F selects release.",
+        "03EC19": "Slot-only release leaves the linked parent intact."
+      }
+    },
+    {
+      "at": "03EC1D",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Continue the linked effect.",
+      "notes": {
+        "03EC1D": "Call the position service then advance the sequence."
+      }
+    },
+    {
+      "at": "00DB8B",
+      "count": 16,
+      "m": 8,
+      "x": 8,
+      "role": "Locate the native event stream.",
+      "notes": {
+        "00DB96": "Select bank $29.",
+        "00DB9A": "Double the stage ID.",
+        "00DBA1": "Stage $04 reads the word $E28E at $29:D3D9."
+      }
+    },
+    {
+      "at": "00DD66",
+      "count": 22,
+      "m": 8,
+      "x": 16,
+      "role": "Copy selected event properties into the slot.",
+      "notes": {
+        "00DD69": "Copy little-endian Y to +$08.",
+        "00DD75": "Copy ID to +$0A.",
+        "00DD7B": "Copy subtype to +$0B.",
+        "00DD86": "Use thirteen bits of X.",
+        "00DD92": "Save a word pointing to the working event row."
+      }
+    },
+    {
+      "at": "00D957",
+      "count": 15,
+      "m": 8,
+      "x": 8,
+      "role": "Apply acceleration before the position step.",
+      "notes": {
+        "00D962": "Add the unsigned +$1E byte to vertical velocity.",
+        "00D970": "Subtract the +$1F byte from horizontal velocity.",
+        "00D972": "Continue with M16."
+      }
+    },
+    {
+      "at": "00D9B0",
+      "count": 25,
+      "m": 16,
+      "x": 8,
+      "role": "Integrate the two fixed-point coordinates.",
+      "notes": {
+        "00D9B6": "Add horizontal velocity to the low two position bytes.",
+        "00D9C3": "Propagate the signed carry into the high X byte.",
+        "00D9CC": "Subtract vertical velocity, including the Y fraction.",
+        "00D9DF": "Propagate the signed borrow into the high Y byte.",
+        "00D9E1": "Restore caller flags before RTL."
+      }
+    },
+    {
+      "at": "00E26D",
+      "count": 13,
+      "m": 8,
+      "x": 8,
+      "role": "Publish the transform owner unless $1F3A is set.",
+      "notes": {
+        "00E273": "A nonzero gate skips all writes.",
+        "00E27A": "Save the previous horizontal scroll.",
+        "00E280": "Save the previous vertical scroll.",
+        "00E284": "Store the current direct page in $1F42."
+      }
+    },
+    {
+      "at": "00CF21",
+      "count": 5,
+      "m": 8,
+      "x": 8,
+      "role": "Guard the transform consumer.",
+      "notes": {
+        "00CF24": "A nonzero $1F2B bypasses this call group.",
+        "00CF29": "Consume the published owner."
+      }
+    },
+    {
+      "at": "00D228",
+      "count": 17,
+      "m": 8,
+      "x": 8,
+      "role": "Apply the published origin and anchors.",
+      "notes": {
+        "00D22D": "Skip an empty link.",
+        "00D239": "Horizontal scroll equals camera X plus anchor X minus parent X.",
+        "00D247": "Vertical scroll equals camera Y plus anchor Y minus parent Y.",
+        "00D24A": "Consume the owner link."
+      }
+    },
+    {
+      "at": "08DFA9",
+      "count": 5,
+      "m": 8,
+      "x": 8,
+      "role": "Alternate periodic preset.",
+      "notes": {
+        "08DFAC": "Select X three and Y one before entering the common writer."
+      }
+    },
+    {
+      "at": "08DFB2",
+      "count": 10,
+      "m": 8,
+      "x": 8,
+      "role": "Store the periodic request.",
+      "notes": {
+        "08DFB5": "Save A in $1E8A.",
+        "08DFB8": "Save X in $1E93.",
+        "08DFBB": "Copy Y to $1E8F and $1E91.",
+        "08DFC6": "Set bit one of $1E88."
+      }
+    },
+    {
+      "at": "08DBE4",
+      "count": 31,
+      "m": 8,
+      "x": 8,
+      "role": "Resolve the player request with the equipment gate.",
+      "notes": {
+        "08DBE7": "Increment the response count.",
+        "08DBF9": "Read the requested amount.",
+        "08DC04": "Test bit two of $1FD0.",
+        "08DC08": "Reduce the request when set.",
+        "08DC11": "Subtract from the low seven HP bits.",
+        "08DC1B": "Clear HP on a zero or negative result.",
+        "08DC2A": "Set bit seven again."
+      }
+    },
+    {
+      "at": "08DC2F",
+      "count": 5,
+      "m": 8,
+      "x": 8,
+      "role": "Return from nonlethal damage.",
+      "notes": {
+        "08DC31": "Set bit seven of the HP byte on this branch too."
+      }
+    },
+    {
+      "at": "08DA15",
+      "count": 10,
+      "m": 8,
+      "x": 8,
+      "role": "Reduce damage with a minimum of one.",
+      "notes": {
+        "08DA18": "Subtract one.",
+        "08DA1D": "Enforce a minimum amount of one.",
+        "08DA23": "Subtract a second point if the first result was at least five. Requests 8 and $7F become 6 and $7D."
+      }
+    },
+    {
+      "at": "00DB4B",
+      "count": 10,
+      "m": 8,
+      "x": 8,
+      "role": "Release the working row when the parent has a link.",
+      "notes": {
+        "00DB51": "Skip the row write for a zero pointer.",
+        "00DB58": "Clear a byte in bank $7E."
+      }
+    },
+    {
+      "at": "00DB5C",
+      "count": 6,
+      "m": 8,
+      "x": 16,
+      "role": "Clear the slot header.",
+      "notes": {
+        "00DB5C": "The parent falls through with X16. Children can enter directly with X8. Only the accumulator width matters here.",
+        "00DB62": "Clear the word at +$0E."
+      }
+    }
+  ],
+  "fields": [
+    {
+      "base": "Event stream bank $29",
+      "offset": "$E32F",
+      "size": 7,
+      "meaning": "Stage $04 word at $D3D9 gives $E28E. The 22nd record, zero-based index 21, is type 3, ID $2E, subtype zero, X 800, Y 2416. All five properties match the archived level event. This is the only matching row in the supplied placement index.",
+      "refs": [
+        "00DBA1",
+        "00DD75",
+        "80D221"
+      ]
+    },
+    {
+      "base": "Body $2E",
+      "offset": "+$01",
+      "size": 1,
+      "meaning": "Lifecycle byte offsets 0, 2 and 4. Both $31 children reject lifecycle four immediately on their next parent check.",
+      "refs": [
+        "07E0A1",
+        "07E13B",
+        "07E151",
+        "07E4D7"
+      ]
+    },
+    {
+      "base": "Body $2E",
+      "offset": "+$02",
+      "size": 1,
+      "meaning": "Offsets 0, 2 and 4 for setup. Offsets 0 and 2 for active motion and hold. Teardown uses zero and one as an initialization latch.",
+      "refs": [
+        "07E0C5",
+        "07E13D",
+        "07E15A",
+        "07E19D",
+        "07E1D8"
+      ]
+    },
+    {
+      "base": "Body $2E",
+      "offset": "+$04",
+      "size": 3,
+      "meaning": "Fraction then integer X. Initialization writes only the integer to 896. Owner of the horizontal scroll transform.",
+      "refs": [
+        "07E0EE",
+        "00D9B6",
+        "00D236"
+      ]
+    },
+    {
+      "base": "Body $2E",
+      "offset": "+$07",
+      "size": 3,
+      "meaning": "Fraction then integer Y. Initialization writes 2704, final clamp writes 1632. Positive vertical speed moves upward. Contact uses integer Y only.",
+      "refs": [
+        "07E0F3",
+        "00D9CC",
+        "07E197",
+        "07E236"
+      ]
+    },
+    {
+      "base": "Body $2E",
+      "offset": "+$0C",
+      "size": 2,
+      "meaning": "Working event reference for release in bank $7E. The children use the same offset differently.",
+      "refs": [
+        "00DD92",
+        "07E1ED",
+        "00DB4F"
+      ]
+    },
+    {
+      "base": "Body $2E",
+      "offset": "+$12",
+      "size": 4,
+      "meaning": "Two words $0780 and $0500 serve as scroll anchors. With an unchanged camera, the rising origin adds 1072 to the computed vertical scroll over the travel.",
+      "refs": [
+        "07E0F8",
+        "07E0FD",
+        "00D22F",
+        "00D23C"
+      ]
+    },
+    {
+      "base": "Body $2E",
+      "offset": "+$1A",
+      "size": 2,
+      "meaning": "Horizontal velocity is zeroed, with zero horizontal acceleration in this setup.",
+      "refs": [
+        "07E0FF",
+        "00D970"
+      ]
+    },
+    {
+      "base": "Body $2E",
+      "offset": "+$1C",
+      "size": 2,
+      "meaning": "Vertical velocity in units of 1/256 pixel. Integrated before the unsigned $0140 clamp. The separation test can override it with $0180 on the continuing path.",
+      "refs": [
+        "07E101",
+        "00D962",
+        "07E18E",
+        "07E225"
+      ]
+    },
+    {
+      "base": "Body $2E",
+      "offset": "+$1E",
+      "size": 2,
+      "meaning": "Two unsigned acceleration bytes, vertical one and horizontal zero.",
+      "refs": [
+        "07E106",
+        "00D95B",
+        "00D965"
+      ]
+    },
+    {
+      "base": "Body $2E",
+      "offset": "+$22",
+      "size": 4,
+      "meaning": "Two saved integer position words. The type 1 effect uses the change from these to follow the parent.",
+      "refs": [
+        "80D215",
+        "80D219",
+        "03EBFF",
+        "03EC0B"
+      ]
+    },
+    {
+      "base": "Body $2E",
+      "offset": "+$33",
+      "size": 1,
+      "meaning": "Setup uses 33 decrements and shutdown uses 21. Loading the count and spending the first decrement occur on separate visits.",
+      "refs": [
+        "07E10C",
+        "07E11F",
+        "07E1DC",
+        "07E1E4"
+      ]
+    },
+    {
+      "base": "Body $2E",
+      "offset": "+$34",
+      "size": 1,
+      "meaning": "Counter in the conditional slowdown path. Its increment is bypassed after the normal speed clamp.",
+      "refs": [
+        "07E113",
+        "07E1F8",
+        "07E20A"
+      ]
+    },
+    {
+      "base": "Body $2E",
+      "offset": "+$35",
+      "size": 1,
+      "meaning": "Bit six selects whether to preserve the previous camera boundary during teardown.",
+      "refs": [
+        "07E0C0",
+        "07E115",
+        "07E157",
+        "07E1C4"
+      ]
+    },
+    {
+      "base": "Low memory",
+      "offset": "$00C1",
+      "size": 1,
+      "meaning": "Bit one is cleared during initialization and shutdown, then set after each countdown.",
+      "refs": [
+        "07E110",
+        "07E129",
+        "07E1E0",
+        "07E1EA"
+      ]
+    },
+    {
+      "base": "Low memory",
+      "offset": "$09CC",
+      "size": 1,
+      "meaning": "Global clock low bits select moving requests every 64 ticks, held requests every 32 and optional effects every eight. Actual intervals depend on visitation.",
+      "refs": [
+        "07E16A",
+        "07E1AA",
+        "07E29E"
+      ]
+    },
+    {
+      "base": "Low memory",
+      "offset": "$09DD",
+      "size": 2,
+      "meaning": "Player X. Setup requires at least 656. Motion starts after reaching 800. Active X of 1168 or more selects shutdown.",
+      "refs": [
+        "07E0AE",
+        "07E12F",
+        "07E145"
+      ]
+    },
+    {
+      "base": "Low memory",
+      "offset": "$09E0",
+      "size": 2,
+      "meaning": "Player Y. Used both in unsigned separation and in the contact correction. Equality is contact, with the request classified after a one-pixel decrement.",
+      "refs": [
+        "07E21A",
+        "07E233",
+        "07E23D"
+      ]
+    },
+    {
+      "base": "Low memory",
+      "offset": "$09FE",
+      "size": 1,
+      "meaning": "Requested damage, eight or $7F. With equipment bit two set in $1FD0 these become six or $7D before subtraction.",
+      "refs": [
+        "07E255",
+        "08DBF9",
+        "08DC04",
+        "08DA24"
+      ]
+    },
+    {
+      "base": "Low memory",
+      "offset": "$09FF",
+      "size": 1,
+      "meaning": "The contact precheck tests the entire byte. The common service subtracts from its lower seven bits and sets bit seven again.",
+      "refs": [
+        "07E22A",
+        "08DC0E",
+        "08DC2A",
+        "08DC31"
+      ]
+    },
+    {
+      "base": "Low memory",
+      "offset": "$0A04",
+      "size": 1,
+      "meaning": "Bit two is set on contact even if the ordinary request is suppressed by $0A62. No clearing occurs on the above-surface path.",
+      "refs": [
+        "07E24E",
+        "07E25C",
+        "07E261"
+      ]
+    },
+    {
+      "base": "Low memory",
+      "offset": "$1E6E",
+      "size": 2,
+      "meaning": "Camera boundary receives the current horizontal camera coordinate only on the high-X exit among the two reviewed routes.",
+      "refs": [
+        "07E1C4",
+        "07E1CB"
+      ]
+    },
+    {
+      "base": "Low memory",
+      "offset": "$1E99 and $1EAA",
+      "size": 1,
+      "meaning": "Two separate bytes receive $0A each at initialization. At shutdown the first receives two and the second zero.",
+      "refs": [
+        "07E0E3",
+        "07E0E6",
+        "07E1D2",
+        "07E1D5"
+      ]
+    },
+    {
+      "base": "Low memory",
+      "offset": "$1F42",
+      "size": 2,
+      "meaning": "Transient owner pointer. Publication gated by $1F3A, consumption by $1F2B. The computed scroll words are $1E9D and $1EA0.",
+      "refs": [
+        "00E284",
+        "00CF24",
+        "00D22A",
+        "00D24A"
+      ]
+    },
+    {
+      "base": "Low memory",
+      "offset": "$1F53",
+      "size": 2,
+      "meaning": "Address of the subtype-one body. Publication requires successful allocation. Neither of the subtype-zero command writes checks that address locally.",
+      "refs": [
+        "07E292",
+        "07E39B",
+        "07E3A0",
+        "07E40B",
+        "07E410"
+      ]
+    },
+    {
+      "base": "Body $31",
+      "offset": "+$0B",
+      "size": 1,
+      "meaning": "Subtype zero moves and sends commands. Subtype one consumes sequence commands.",
+      "refs": [
+        "07E273",
+        "07E28F",
+        "07E2F7"
+      ]
+    },
+    {
+      "base": "Body $31",
+      "offset": "+$0C",
+      "size": 2,
+      "meaning": "Parent direct page for both subtypes. Check active byte, expected ID and lifecycle before updating.",
+      "refs": [
+        "07E279",
+        "07E298",
+        "07E4C4",
+        "07E4D7"
+      ]
+    },
+    {
+      "base": "Body $31 subtype zero",
+      "offset": "+$33",
+      "size": 1,
+      "meaning": "Movement countdown. First low wait 20, lead-in nine, subsequent upper and lower waits 180.",
+      "refs": [
+        "07E319",
+        "07E376",
+        "07E3C3",
+        "07E3DB"
+      ]
+    },
+    {
+      "base": "Body $31 subtype one",
+      "offset": "+$33",
+      "size": 1,
+      "meaning": "Sequence command. Bit seven marks a pending restart and the low bits select the sequence.",
+      "refs": [
+        "07E430",
+        "07E3A0",
+        "07E410",
+        "07E455"
+      ]
+    },
+    {
+      "base": "Type 1 ID $10",
+      "offset": "+$02",
+      "size": 1,
+      "meaning": "Action offset $14 selects the parent movement handler after initialization consumes subtype $19 or $1A.",
+      "refs": [
+        "07E2B5",
+        "07E2C1",
+        "03EACB",
+        "03EB05"
+      ]
+    },
+    {
+      "base": "Type 1 ID $10",
+      "offset": "+$0C",
+      "size": 2,
+      "meaning": "Direct parent slot pointer. The movement handler reads current and previous position without the explicit $31 validation.",
+      "refs": [
+        "07E2DA",
+        "03EBF9",
+        "03EBFF",
+        "03EC0B"
+      ]
+    }
+  ],
+  "pointers": [
+    {
+      "at": "07E0A6",
+      "target": "07E0AC",
+      "use": "07E0A3",
+      "bank": "07",
+      "width": 2,
+      "meaning": "Byte offset $00. Setup checks player X before every subphase."
+    },
+    {
+      "at": "07E0A8",
+      "target": "07E143",
+      "use": "07E0A3",
+      "bank": "07",
+      "width": 2,
+      "meaning": "Byte offset $02. Check the active upper X boundary."
+    },
+    {
+      "at": "07E0AA",
+      "target": "07E1BE",
+      "use": "07E0A3",
+      "bank": "07",
+      "width": 2,
+      "meaning": "Byte offset $04. Begin teardown and select the camera boundary policy."
+    },
+    {
+      "at": "07E0CA",
+      "target": "07E0D0",
+      "use": "07E0C7",
+      "bank": "07",
+      "width": 2,
+      "meaning": "Byte offset $00. Repeat the lower X threshold on initialization."
+    },
+    {
+      "at": "07E0CC",
+      "target": "07E11B",
+      "use": "07E0C7",
+      "bank": "07",
+      "width": 2,
+      "meaning": "Byte offset $02. Publish the scroll owner during the setup countdown."
+    },
+    {
+      "at": "07E0CE",
+      "target": "07E12D",
+      "use": "07E0C7",
+      "bank": "07",
+      "width": 2,
+      "meaning": "Byte offset $04. Wait for player X at least 800."
+    },
+    {
+      "at": "07E166",
+      "target": "07E16A",
+      "use": "07E15C",
+      "bank": "07",
+      "width": 2,
+      "meaning": "Byte offset $00. Move first, then cap speed and test the upper surface."
+    },
+    {
+      "at": "07E168",
+      "target": "07E1AA",
+      "use": "07E15C",
+      "bank": "07",
+      "width": 2,
+      "meaning": "Byte offset $02. Hold at the top."
+    },
+    {
+      "at": "07E303",
+      "target": "07E309",
+      "use": "07E300",
+      "bank": "07",
+      "width": 2,
+      "meaning": "Byte offset $00. Initialize the moving child."
+    },
+    {
+      "at": "07E305",
+      "target": "07E33A",
+      "use": "07E300",
+      "bank": "07",
+      "width": 2,
+      "meaning": "Byte offset $02. Require a live parent for movement."
+    },
+    {
+      "at": "07E307",
+      "target": "07E41B",
+      "use": "07E300",
+      "bank": "07",
+      "width": 2,
+      "meaning": "Byte offset $04. Release the moving child."
+    },
+    {
+      "at": "07E357",
+      "target": "07E361",
+      "use": "07E346",
+      "bank": "07",
+      "width": 2,
+      "meaning": "Byte offset $00. Rise to $0560."
+    },
+    {
+      "at": "07E359",
+      "target": "07E380",
+      "use": "07E346",
+      "bank": "07",
+      "width": 2,
+      "meaning": "Byte offset $02. Wait at the upper endpoint and command the sibling."
+    },
+    {
+      "at": "07E35B",
+      "target": "07E3A8",
+      "use": "07E346",
+      "bank": "07",
+      "width": 2,
+      "meaning": "Byte offset $04. Descend through $0668 before clamping."
+    },
+    {
+      "at": "07E35D",
+      "target": "07E3D1",
+      "use": "07E346",
+      "bank": "07",
+      "width": 2,
+      "meaning": "Byte offset $06. Wait low and start the short lead-in."
+    },
+    {
+      "at": "07E35F",
+      "target": "07E3E9",
+      "use": "07E346",
+      "bank": "07",
+      "width": 2,
+      "meaning": "Byte offset $08. Count the lead-in and start a new ascent."
+    },
+    {
+      "at": "07E424",
+      "target": "07E42A",
+      "use": "07E421",
+      "bank": "07",
+      "width": 2,
+      "meaning": "Byte offset $00. Initialize the command consumer."
+    },
+    {
+      "at": "07E426",
+      "target": "07E445",
+      "use": "07E421",
+      "bank": "07",
+      "width": 2,
+      "meaning": "Byte offset $02. Check parent before consuming the command."
+    },
+    {
+      "at": "07E428",
+      "target": "07E463",
+      "use": "07E421",
+      "bank": "07",
+      "width": 2,
+      "meaning": "Byte offset $04. Release the sibling."
+    },
+    {
+      "at": "80FBEA",
+      "target": "80FD40",
+      "use": "80D225",
+      "bank": "80",
+      "width": 2,
+      "meaning": "Type 3 ID $2E body slot."
+    },
+    {
+      "at": "80FBF0",
+      "target": "80FD4F",
+      "use": "80D225",
+      "bank": "80",
+      "width": 2,
+      "meaning": "Type 3 ID $31 linked child."
+    },
+    {
+      "at": "80F673",
+      "target": "80F72B",
+      "use": "80D01C",
+      "bank": "80",
+      "width": 2,
+      "meaning": "Type 1 ID $10 effect."
+    },
+    {
+      "at": "03EB1C",
+      "target": "03EBF7",
+      "use": "03EB05",
+      "bank": "03",
+      "width": 2,
+      "meaning": "Action offset $14 follows the parent displacement."
+    },
+    {
+      "at": "80FD41",
+      "target": "07E0A1",
+      "use": "80FD40",
+      "bank": "07",
+      "width": 3,
+      "meaning": "Select parent lifecycle by +$01."
+    },
+    {
+      "at": "07E0C3",
+      "target": "07E1BE",
+      "use": "07E0C2",
+      "bank": "07",
+      "width": 2,
+      "meaning": "Begin teardown and select the camera boundary policy."
+    },
+    {
+      "at": "07E118",
+      "target": "07E27F",
+      "use": "07E117",
+      "bank": "07",
+      "width": 2,
+      "meaning": "Request a body slot at initialization."
+    },
+    {
+      "at": "07E11C",
+      "target": "00E26D",
+      "use": "07E11B",
+      "bank": "00",
+      "width": 3,
+      "meaning": "Publish the transform owner unless $1F3A is set."
+    },
+    {
+      "at": "07E140",
+      "target": "00E26D",
+      "use": "07E13F",
+      "bank": "00",
+      "width": 3,
+      "meaning": "Publish the transform owner unless $1F3A is set."
+    },
+    {
+      "at": "07E160",
+      "target": "07E22A",
+      "use": "07E15F",
+      "bank": "07",
+      "width": 2,
+      "meaning": "Test contact against player Y and adjust the player before classifying depth."
+    },
+    {
+      "at": "07E163",
+      "target": "00E26D",
+      "use": "07E162",
+      "bank": "00",
+      "width": 3,
+      "meaning": "Publish the transform owner unless $1F3A is set."
+    },
+    {
+      "at": "07E17E",
+      "target": "08DFB2",
+      "use": "07E17D",
+      "bank": "08",
+      "width": 3,
+      "meaning": "Store the periodic request."
+    },
+    {
+      "at": "07E182",
+      "target": "00D957",
+      "use": "07E181",
+      "bank": "00",
+      "width": 3,
+      "meaning": "Apply acceleration before the position step."
+    },
+    {
+      "at": "07E1A0",
+      "target": "07E265",
+      "use": "07E19F",
+      "bank": "07",
+      "width": 2,
+      "meaning": "Request a body slot at the top."
+    },
+    {
+      "at": "07E1A5",
+      "target": "07E29E",
+      "use": "07E1A4",
+      "bank": "07",
+      "width": 2,
+      "meaning": "Consider the moving visual effect."
+    },
+    {
+      "at": "07E1A8",
+      "target": "07E1F1",
+      "use": "07E1A7",
+      "bank": "07",
+      "width": 2,
+      "meaning": "Check whether the close-range slowdown can apply."
+    },
+    {
+      "at": "07E1BA",
+      "target": "08DFA9",
+      "use": "07E1B9",
+      "bank": "08",
+      "width": 3,
+      "meaning": "Alternate periodic preset."
+    },
+    {
+      "at": "07E1EE",
+      "target": "00DB4B",
+      "use": "07E1ED",
+      "bank": "00",
+      "width": 3,
+      "meaning": "Release the working row when the parent has a link."
+    },
+    {
+      "at": "07E259",
+      "target": "08DBE4",
+      "use": "07E258",
+      "bank": "08",
+      "width": 3,
+      "meaning": "Resolve the player request with the equipment gate."
+    },
+    {
+      "at": "80FD50",
+      "target": "07E2F7",
+      "use": "80FD4F",
+      "bank": "07",
+      "width": 3,
+      "meaning": "Select the child controller by subtype."
+    },
+    {
+      "at": "07E2FC",
+      "target": "07E41F",
+      "use": "07E2FB",
+      "bank": "07",
+      "width": 2,
+      "meaning": "Dispatch the sibling command consumer."
+    },
+    {
+      "at": "07E33B",
+      "target": "07E4C2",
+      "use": "07E33A",
+      "bank": "07",
+      "width": 2,
+      "meaning": "Check the $31 parent link."
+    },
+    {
+      "at": "07E41C",
+      "target": "00DB5C",
+      "use": "07E41B",
+      "bank": "00",
+      "width": 3,
+      "meaning": "Clear the slot header."
+    },
+    {
+      "at": "07E446",
+      "target": "07E4C2",
+      "use": "07E445",
+      "bank": "07",
+      "width": 2,
+      "meaning": "Check the $31 parent link."
+    },
+    {
+      "at": "07E464",
+      "target": "00DB5C",
+      "use": "07E463",
+      "bank": "00",
+      "width": 3,
+      "meaning": "Clear the slot header."
+    },
+    {
+      "at": "80F72C",
+      "target": "03EAC3",
+      "use": "80F72B",
+      "bank": "03",
+      "width": 3,
+      "meaning": "Initialize the effect using a four-byte definition."
+    },
+    {
+      "at": "03EC1A",
+      "target": "00DB5C",
+      "use": "03EC19",
+      "bank": "00",
+      "width": 3,
+      "meaning": "Clear the slot header."
+    },
+    {
+      "at": "00CF2A",
+      "target": "00D228",
+      "use": "00CF29",
+      "bank": "00",
+      "width": 2,
+      "meaning": "Apply the published origin and anchors."
+    },
+    {
+      "at": "08DC09",
+      "target": "08DA15",
+      "use": "08DC08",
+      "bank": "08",
+      "width": 2,
+      "meaning": "Reduce damage with a minimum of one."
+    }
+  ],
+  "gaps": [
+    "Rising hazard is a functional label. No canonical object name or equivalent managed controller was established. The packed row and level archive confirm placement only. Slot admission, entry timing, sound, visual appearance and final player outcomes require runtime evidence.",
+    "Compare +$1C and the 24-bit Y coordinate around the clamp with post-move parent minus player Y equal to 191, 192 and -1. Expect the override for 192 and wrapped -1. On the next moving visit a stored $0180 gives $0181 before the cap. Trace alternate callers or external writes before treating the slowdown as unreachable in every context.",
+    "Compare x=$028F and $0290 on setup, $031F and $0320 on the final wait, $048F and $0490 while active. At contact trace initial player minus parent Y of 0, 256 and 257 with $0A62 clear and set. On allocation pressure check the unchecked child writes through $1F53. No emulation or live parity test was run."
+  ]
+}

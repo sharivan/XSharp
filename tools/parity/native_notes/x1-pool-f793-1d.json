@@ -1,0 +1,1101 @@
+{
+  "id": "x1-pool-f793-1d",
+  "game": "X1",
+  "title": "Launch Octopus vortex, hostile selector $1D",
+  "summary": "X1 USA uses an eight-slot hostile pool for the Launch Octopus vortex. The boss prepares its attack before searching for a free projectile slot. A successful allocation copies integer X and a direct-page link. The child anchors Y to camera top + 80 once, waits for an opening marker, moves the player horizontally by 1.5 pixels per active update, then checks the owner. Losing the owner condition allows one final pull before the closing phase. The intact-arm decision rows each contain the whirlpool attack. The disarmed rows contain no such choice.",
+  "sources": [
+    "MegaEDXCore/Research/mmx1-launch-octopus.json",
+    "docs/bosses/encounters/X1-LaunchOctopus.md",
+    "docs/parity/native-code/x1/x1-launch-octopus.md",
+    "docs/bosses/review/X1-LaunchOctopus.md",
+    "XSharp.Bosses.X1/Controllers/LaunchOctopusControl.cs",
+    "XSharp.Bosses.X1/OctopusShot.cs",
+    "XSharp.Tests/X1LaunchOctopusControlTests.cs",
+    "EnemyExtractor/RomImage.cs"
+  ],
+  "blocks": [
+    {
+      "at": "80D4A3",
+      "count": 14,
+      "m": 8,
+      "x": 8,
+      "role": "Visit eight hostile records with direct page set to each slot in turn.",
+      "notes": {
+        "80D4A5": "The normal scan starts at $1428.",
+        "80D4AD": "Skip a zero status.",
+        "80D4AF": "Enter the full dispatch including integer coordinate snapshots.",
+        "80D4B5": "Advance by $40 bytes.",
+        "80D4B8": "Stop before $1628."
+      }
+    },
+    {
+      "at": "80D4C0",
+      "count": 9,
+      "m": 8,
+      "x": 8,
+      "role": "A restricted scan can enter the same dispatcher below the snapshot code.",
+      "notes": {
+        "80D4C2": "This pass starts earlier at $1228. It includes the eight hostile slots.",
+        "80D4CC": "Only negative status reaches $D4F3. A positive status takes a visibility-only path.",
+        "80D4CE": "Skip the position copies and clear the eligibility bit before dispatch."
+      }
+    },
+    {
+      "at": "80D4D3",
+      "count": 10,
+      "m": 8,
+      "x": 8,
+      "role": "Handle the restricted visibility branch and slot advance.",
+      "notes": {
+        "80D4D5": "Only bit 7 of +$0E selects this helper.",
+        "80D4E1": "Both passes use the same exclusive upper bound."
+      }
+    },
+    {
+      "at": "80D4E9",
+      "count": 12,
+      "m": 8,
+      "x": 8,
+      "role": "Dispatch by doubled local selector using bank $80 words.",
+      "notes": {
+        "80D4ED": "Save integer X and Y at +$22 and +$24.",
+        "80D4F3": "Ensure byte A for the selector even when entering after word copies.",
+        "80D4F7": "Clear only bit 7 of +$0E.",
+        "80D4FD": "ID $1D doubles to $3A and selects $80:F7CD."
+      }
+    },
+    {
+      "at": "80D546",
+      "count": 12,
+      "m": 8,
+      "x": 8,
+      "role": "Resolve the placed type 3 body separately from the hostile slot.",
+      "notes": {
+        "80D550": "Return to byte A for both the full and restricted callers.",
+        "80D556": "The body selector is $07.",
+        "80D55A": "Twice seven selects the word at $F901."
+      }
+    },
+    {
+      "at": "80F885",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Call the bank $87 controller and unwind the original local JSR.",
+      "notes": {
+        "80F885": "The JSL uses bank $87 explicitly and its RTL target is the following RTS."
+      }
+    },
+    {
+      "at": "80F9EA",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Enter the owner controller.",
+      "notes": {
+        "80F9EA": "Launch Octopus uses a long entry in bank $81."
+      }
+    },
+    {
+      "at": "81C429",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Select the owner mode before attack dispatch.",
+      "notes": {
+        "81C42B": "Primary offset four selects the combat branch."
+      }
+    },
+    {
+      "at": "81C530",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "Launch Octopus dispatches the currently selected attack.",
+      "notes": {
+        "81C534": "The chooser stores the already doubled offset in +$02.",
+        "81C536": "Offset two selects the vortex attack. Its local RTS resumes at $C539."
+      }
+    },
+    {
+      "at": "81C539",
+      "count": 9,
+      "m": 8,
+      "x": 8,
+      "role": "Resolve the owner resistance row after the attack returns.",
+      "notes": {
+        "81C53B": "The default is row twelve, with row five on the +$3C path.",
+        "81C541": "The +$3A setting made before allocation overrides both when nonzero.",
+        "81C547": "Store row zero in the extended case, even if the projectile pool was full.",
+        "81C549": "Submit that row to the weapon check."
+      }
+    },
+    {
+      "at": "81C694",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Dispatch the Launch Octopus whirlpool attack steps.",
+      "notes": {
+        "81C694": "Use +$03 directly as the byte offset.",
+        "81C696": "The six local targets cover the jump, descent, capture, rise and return."
+      }
+    },
+    {
+      "at": "81C6A5",
+      "count": 32,
+      "m": 8,
+      "x": 8,
+      "role": "Aim the jump toward the player before the descent trigger.",
+      "notes": {
+        "81C6A7": "Advance to step two.",
+        "81C6A9": "Face the player.",
+        "81C6B8": "Compute the magnitude of player X minus boss X.",
+        "81C6C1": "XBA and the mask retain the low distance byte in the high byte of the numerator.",
+        "81C6C4": "Load the SNES dividend register.",
+        "81C6CA": "Divide by 42 to obtain horizontal speed in subpixels.",
+        "81C6D0": "Start at 1824 subpixels upward.",
+        "81C6D4": "Subtract 44 per movement update. Ignoring external corrections, speed is +20 after 41 and -24 after 42.",
+        "81C6DB": "Read the quotient. The two shifts of +$10 left the direction in carry.",
+        "81C6E4": "Store the signed horizontal speed."
+      }
+    },
+    {
+      "at": "81C6E9",
+      "count": 22,
+      "m": 8,
+      "x": 8,
+      "role": "Arm the vortex attack only after the boss vertical speed becomes negative.",
+      "notes": {
+        "81C6E9": "Advance the owner before the movement and collision helpers.",
+        "81C6ED": "Subtract the byte at +$1E from VY and move before checking the sign.",
+        "81C6F7": "While the sign byte of upward velocity is nonnegative, return without spawning.",
+        "81C6FB": "Set owner substate four before trying to obtain a projectile slot.",
+        "81C705": "Write $48 at +$34. The descent branch does not test this byte as a vortex lifetime.",
+        "81C70C": "Select vertical speed -256 and zero horizontal speed.",
+        "81C713": "Replace the body collider pointer with $C611. A failed allocation leaves this change in place.",
+        "81C719": "Set the child sustain byte +$39 and the neighboring +$3A to one.",
+        "81C71D": "The allocator returns byte A and a word index, with Z indicating success."
+      }
+    },
+    {
+      "at": "81C721",
+      "count": 12,
+      "m": 8,
+      "x": 16,
+      "role": "Initialize a single vortex if a hostile record is free.",
+      "notes": {
+        "81C721": "On failure skip all child writes and normalize register widths. There is no retry here.",
+        "81C723": "Only increment the low status byte, leaving the primary state zero.",
+        "81C728": "Set the hostile selector to $1D.",
+        "81C72F": "Copy only the facing bit from the boss.",
+        "81C736": "Copy the integer X word. The owner supplies neither a Y word nor fractional bytes.",
+        "81C739": "Read the current direct-page register in word A.",
+        "81C73A": "Store it as a two-byte owner address at child +$0C."
+      }
+    },
+    {
+      "at": "81C73D",
+      "count": 2,
+      "m": 16,
+      "x": 16,
+      "role": "Return to the boss attack caller.",
+      "notes": {
+        "81C73D": "Both outcomes leave M and X at eight bits after this SEP. The failed search arrives with byte A."
+      }
+    },
+    {
+      "at": "81C740",
+      "count": 15,
+      "m": 8,
+      "x": 8,
+      "role": "Sustained attack checks the owner collision result before attempting a capture.",
+      "notes": {
+        "81C744": "Integrate boss movement with the separate shared helper.",
+        "81C750": "If +$2B bit 2 is clear, test for player capture.",
+        "81C757": "The alternate path gives the boss upward velocity $0200.",
+        "81C75D": "Select offset eight. This branch does not itself clear +$39."
+      }
+    },
+    {
+      "at": "81C766",
+      "count": 29,
+      "m": 8,
+      "x": 8,
+      "role": "A successful player capture clears the owner sustain byte.",
+      "notes": {
+        "81C76B": "Require positive HP after masking the high bit.",
+        "81C773": "Either nonzero restriction byte prevents the capture.",
+        "81C777": "Use a wide player address in X for the overlap call.",
+        "81C780": "Carry clear leaves the attack unchanged.",
+        "81C78B": "Require player integer Y at least owner Y.",
+        "81C78F": "Select offset six and call the capture helper.",
+        "81C7A0": "Set a word counter to $01E1.",
+        "81C7A8": "Clear +$39. The child tests this byte only after applying horizontal pull."
+      }
+    },
+    {
+      "at": "81C7AB",
+      "count": 14,
+      "m": 8,
+      "x": 8,
+      "role": "Capture holds the player before checking escape inputs.",
+      "notes": {
+        "81C7AF": "Overwrite integer player X with boss X. The vortex edits the low two bytes at $0BAC separately.",
+        "81C7B8": "Place the player 32 pixels below the boss.",
+        "81C7C4": "Exclude bit 4 before combining the two input bytes.",
+        "81C7CB": "No input bypasses the extra timer subtraction."
+      }
+    },
+    {
+      "at": "81C86B",
+      "count": 21,
+      "m": 8,
+      "x": 8,
+      "role": "Clear vortex sustain on the owner rise path.",
+      "notes": {
+        "81C87B": "Remain in this step until +$2B bit 3 is set.",
+        "81C87F": "Advance to offset ten.",
+        "81C881": "Clear the owner flag checked by the child, even on the branch without capture.",
+        "81C88A": "Clear both velocity bytes before restoring acceleration.",
+        "81C897": "Restore the collider pointer to $C607."
+      }
+    },
+    {
+      "at": "81C89C",
+      "count": 8,
+      "m": 8,
+      "x": 8,
+      "role": "Fall back to the attack selection path.",
+      "notes": {
+        "81C8B0": "Without bit 2 of +$2B the owner simply returns.",
+        "81C8B2": "Landing transfers to the chooser."
+      }
+    },
+    {
+      "at": "81C8B5",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Continue the return step until landing.",
+      "notes": {
+        "81C8B5": "Return without selecting another attack."
+      }
+    },
+    {
+      "at": "81C9F7",
+      "count": 14,
+      "m": 8,
+      "x": 8,
+      "role": "Select a physical row by horizontal range.",
+      "notes": {
+        "81C9FC": "Use absolute integer distance between boss and player.",
+        "81CA0A": "Distances of at least 128 select row $20.",
+        "81CA0E": "Distances 80 through 127 select row $40.",
+        "81CA10": "Distances below 80 use offset zero."
+      }
+    },
+    {
+      "at": "81CA14",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Select the far-distance row.",
+      "notes": {
+        "81CA14": "Choose the second physical 32-byte row."
+      }
+    },
+    {
+      "at": "81CA18",
+      "count": 15,
+      "m": 8,
+      "x": 8,
+      "role": "Look up the attack offset using the low five random bits.",
+      "notes": {
+        "81CA18": "The third physical row covers the middle distance.",
+        "81CA1F": "Nonzero +$36 selects the corresponding disarmed row by adding $60.",
+        "81CA27": "Mask the random result to 0 through 31.",
+        "81CA2D": "In $86:C625 the 32-entry near, far and middle rows contain 4, 14 and 6 choices of offset two respectively. All three disarmed rows contain none.",
+        "81CA30": "Write the selected attack.",
+        "81CA32": "Reset the step byte before returning."
+      }
+    },
+    {
+      "at": "82833B",
+      "count": 2,
+      "m": 16,
+      "x": 16,
+      "role": "Report a free slot in X.",
+      "notes": {
+        "82833B": "SEP #$22 sets Z and returns A to byte width without narrowing X."
+      }
+    },
+    {
+      "at": "828358",
+      "count": 13,
+      "m": 8,
+      "x": 8,
+      "role": "Find the first free hostile slot.",
+      "notes": {
+        "828358": "Widen both registers to test the entire status word.",
+        "828360": "Jump to the shared success exit only for a zero word.",
+        "828364": "Advance $40 bytes.",
+        "828368": "Stop before $1628.",
+        "82836F": "Failure returns one with Z clear and X still wide."
+      }
+    },
+    {
+      "at": "8283A3",
+      "count": 7,
+      "m": 8,
+      "x": 8,
+      "role": "Clear the retired slot without freeing or rewriting the owner.",
+      "notes": {
+        "8283A5": "Zero words at +$00, +$02, +$0E and +$2C.",
+        "8283AD": "Return with a byte accumulator. The link at +$0C is not zeroed by this service."
+      }
+    },
+    {
+      "at": "8783FF",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Select one of four controller states.",
+      "notes": {
+        "878401": "Jump through four words in the program bank.",
+        "8783FF": "Use the even primary state byte directly, without doubling."
+      }
+    },
+    {
+      "at": "87840C",
+      "count": 21,
+      "m": 8,
+      "x": 8,
+      "role": "Initialize the stationary vortex and its repeating counter.",
+      "notes": {
+        "878410": "Clear +$28.",
+        "878414": "Set the first interval to two. This update does not decrement it.",
+        "878422": "Merge the shared attribute byte and bit 5 with the inherited bits.",
+        "878424": "Use priority offset zero.",
+        "878436": "Add 80 to the camera top in word A.",
+        "878439": "Set integer Y once. Updates do not recenter the slot when the camera moves.",
+        "87840E": "Advance +$01 to offset two.",
+        "87842C": "Pass selector zero to the common setup service.",
+        "87843B": "Tail-call the camera check, which normalizes A before returning."
+      }
+    },
+    {
+      "at": "87843F",
+      "count": 14,
+      "m": 8,
+      "x": 8,
+      "role": "Advance the opening phase and decrement the shared counter.",
+      "notes": {
+        "878445": "If +$0F bit 7 is clear, stay in opening.",
+        "878449": "Select offset four for the next dispatch. This update still only handles the counter.",
+        "878451": "The same pulse count continues into the pull phase.",
+        "878457": "At zero reload 30 and send control value $31.",
+        "87843F": "The marker tested next is the result of the current update.",
+        "87844D": "Select sequence one.",
+        "87845F": "Both the zero and nonzero branches continue through camera eligibility."
+      }
+    },
+    {
+      "at": "878463",
+      "count": 19,
+      "m": 8,
+      "x": 8,
+      "role": "Pulse first, then test horizontal alignment and pull toward the left if needed.",
+      "notes": {
+        "878467": "Continue the same predecrement from opening.",
+        "87846D": "Reload 30 on expiry.",
+        "878471": "Request $31 before movement and owner tests.",
+        "878479": "Compare integer vortex X with player integer X. There is no Y or overlap check here.",
+        "87847C": "Exact integer equality bypasses motion, even if fractional bytes differ.",
+        "87847E": "BPL uses N from the word difference. At ordinary stage distances a positive result selects rightward motion.",
+        "878484": "Subtract $0180 from the low word beginning at the player X fraction.",
+        "878487": "The low word contains the X fraction and low integer byte together. There is no saturation or distance clamp.",
+        "87848A": "No borrow skips the upper adjustment.",
+        "87848C": "A borrow decrements the word beginning at the high X byte."
+      }
+    },
+    {
+      "at": "878491",
+      "count": 6,
+      "m": 16,
+      "x": 8,
+      "role": "Pull the player right by 384 subpixels.",
+      "notes": {
+        "878495": "Add $0180 to the fractional byte and low integer byte together.",
+        "87849B": "Carry clear needs no upper adjustment.",
+        "87849D": "Propagate carry by incrementing the word beginning at $0BAE."
+      }
+    },
+    {
+      "at": "8784A0",
+      "count": 10,
+      "m": 16,
+      "x": 8,
+      "role": "Test the linked owner after movement.",
+      "notes": {
+        "8784A2": "Use a word-sized index but a byte accumulator for the two tests.",
+        "8784A4": "Load the saved direct-page address of the boss. There is no null, identity or status check here.",
+        "8784A9": "Ignore the high bit of owner HP. Zero low seven bits select closure.",
+        "8784B0": "Also close when the owner +$39 byte is zero.",
+        "8784B4": "Otherwise remain in the pulling phase."
+      }
+    },
+    {
+      "at": "8784B8",
+      "count": 6,
+      "m": 8,
+      "x": 16,
+      "role": "Select the closing phase after either owner test fails.",
+      "notes": {
+        "8784B8": "Narrow indexes before calling the sequence helper.",
+        "8784BC": "Install offset six. The last pull has already been applied.",
+        "8784C0": "Start sequence two. Subsequent closing updates do not decrement +$37."
+      }
+    },
+    {
+      "at": "8784C8",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "Wait for bit 7 of the final marker.",
+      "notes": {
+        "8784CE": "Keep the record eligible for the camera test while the marker is nonnegative.",
+        "8784D0": "A negative marker releases the record via the shared service."
+      }
+    },
+    {
+      "at": "8784D4",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Handle an incomplete closing sequence.",
+      "notes": {
+        "8784D4": "Return through the same camera service as earlier states."
+      }
+    }
+  ],
+  "fields": [
+    {
+      "base": "Hostile slot",
+      "offset": "+$00",
+      "size": 1,
+      "meaning": "Allocated status one. The normal scan tests nonzero and the restricted scan requires bit 7 for an update.",
+      "refs": [
+        "81C723",
+        "80D4AB",
+        "80D4CC",
+        "8283A5"
+      ]
+    },
+    {
+      "base": "Hostile slot",
+      "offset": "+$01",
+      "size": 1,
+      "meaning": "Even routine-table offset, normally 0, 2, 4 and 6 in order.",
+      "refs": [
+        "8783FF",
+        "87840E",
+        "878449",
+        "8784BC"
+      ]
+    },
+    {
+      "base": "Hostile slot",
+      "offset": "+$05",
+      "size": 2,
+      "meaning": "Integer vortex X inherited once from the boss. Used for comparison, not reloaded from the link.",
+      "refs": [
+        "81C736",
+        "878477",
+        "80D4EB"
+      ]
+    },
+    {
+      "base": "Hostile slot",
+      "offset": "+$08",
+      "size": 2,
+      "meaning": "Integer vortex Y initialized once to camera top plus 80.",
+      "refs": [
+        "878439",
+        "80D4EF"
+      ]
+    },
+    {
+      "base": "Hostile slot",
+      "offset": "+$0A",
+      "size": 1,
+      "meaning": "Selector $1D within the hostile table.",
+      "refs": [
+        "81C728",
+        "80D4F9"
+      ]
+    },
+    {
+      "base": "Hostile slot",
+      "offset": "+$0C",
+      "size": 2,
+      "meaning": "Owner direct-page pointer in low WRAM, stored on allocation and read as word-sized X.",
+      "refs": [
+        "81C739",
+        "81C73A",
+        "8784A4"
+      ]
+    },
+    {
+      "base": "Hostile slot",
+      "offset": "+$0E",
+      "size": 1,
+      "meaning": "Bit 7 cleared before dispatch. The restricted pass checks it when skipping a positive-status record.",
+      "refs": [
+        "80D4F7",
+        "80D4D3"
+      ]
+    },
+    {
+      "base": "Hostile slot",
+      "offset": "+$0F",
+      "size": 1,
+      "meaning": "Sequence marker. Bit 7 triggers the opening transition or closing retirement.",
+      "refs": [
+        "878443",
+        "878445",
+        "8784CC",
+        "8784CE"
+      ]
+    },
+    {
+      "base": "Hostile slot",
+      "offset": "+$11",
+      "size": 1,
+      "meaning": "Facing bit $40 inherited on allocation. Initialization ORs additional attribute bits.",
+      "refs": [
+        "81C72F",
+        "878422"
+      ]
+    },
+    {
+      "base": "Hostile slot",
+      "offset": "+$12",
+      "size": 1,
+      "meaning": "Zero priority offset passed to the camera service.",
+      "refs": [
+        "878424"
+      ]
+    },
+    {
+      "base": "Hostile slot",
+      "offset": "+$16",
+      "size": 1,
+      "meaning": "Common setup selector $77 stored before the first setup call.",
+      "refs": [
+        "878428"
+      ]
+    },
+    {
+      "base": "Hostile slot",
+      "offset": "+$22",
+      "size": 2,
+      "meaning": "Previous integer X from the full scan.",
+      "refs": [
+        "80D4ED"
+      ]
+    },
+    {
+      "base": "Hostile slot",
+      "offset": "+$24",
+      "size": 2,
+      "meaning": "Previous integer Y from the full scan.",
+      "refs": [
+        "80D4F1"
+      ]
+    },
+    {
+      "base": "Hostile slot",
+      "offset": "+$28",
+      "size": 1,
+      "meaning": "Cleared at setup. No later read in the private vortex path.",
+      "refs": [
+        "878410"
+      ]
+    },
+    {
+      "base": "Hostile slot",
+      "offset": "+$37",
+      "size": 1,
+      "meaning": "Pulse interval shared between offsets two and four. First expiry after two decrements, then every 30.",
+      "refs": [
+        "878414",
+        "878451",
+        "878457",
+        "878467",
+        "87846D"
+      ]
+    },
+    {
+      "base": "Launch Octopus owner",
+      "offset": "+$02",
+      "size": 1,
+      "meaning": "Attack table offset. The whirlpool uses two.",
+      "refs": [
+        "81C534",
+        "81CA30"
+      ]
+    },
+    {
+      "base": "Launch Octopus owner",
+      "offset": "+$03",
+      "size": 1,
+      "meaning": "Attack substate. Offset four has been assigned even if allocation fails.",
+      "refs": [
+        "81C6FB",
+        "81C75D",
+        "81C78F",
+        "81C694",
+        "81C6A7",
+        "81C87F"
+      ]
+    },
+    {
+      "base": "Launch Octopus owner",
+      "offset": "+$05",
+      "size": 2,
+      "meaning": "Integer X copied into the new projectile.",
+      "refs": [
+        "81C734"
+      ]
+    },
+    {
+      "base": "Launch Octopus owner",
+      "offset": "+$11",
+      "size": 1,
+      "meaning": "Source of direction bit 6.",
+      "refs": [
+        "81C72B",
+        "81C72D"
+      ]
+    },
+    {
+      "base": "Launch Octopus owner",
+      "offset": "+$1A",
+      "size": 2,
+      "meaning": "Signed horizontal jump speed. Cleared before the allocation attempt.",
+      "refs": [
+        "81C6E4",
+        "81C70E"
+      ]
+    },
+    {
+      "base": "Launch Octopus owner",
+      "offset": "+$1C",
+      "size": 2,
+      "meaning": "Upward-positive velocity, tested by the sign byte before spawning.",
+      "refs": [
+        "81C6F5",
+        "81C70C",
+        "81C757"
+      ]
+    },
+    {
+      "base": "Launch Octopus owner",
+      "offset": "+$1E",
+      "size": 1,
+      "meaning": "Vertical speed decrement 44 subpixels per update on the jump.",
+      "refs": [
+        "81C6D4",
+        "81C890"
+      ]
+    },
+    {
+      "base": "Launch Octopus owner",
+      "offset": "+$20",
+      "size": 2,
+      "meaning": "Collider pointer in bank $86 replaced before the spawn attempt.",
+      "refs": [
+        "81C713",
+        "81C897"
+      ]
+    },
+    {
+      "base": "Launch Octopus owner",
+      "offset": "+$27",
+      "size": 1,
+      "meaning": "Health with bit 7 excluded by the linked child.",
+      "refs": [
+        "8784A6",
+        "8784A9"
+      ]
+    },
+    {
+      "base": "Launch Octopus owner",
+      "offset": "+$28",
+      "size": 1,
+      "meaning": "Owner weapon resistance row. The extended flag gives this row priority over recovery.",
+      "refs": [
+        "81C547",
+        "81C549"
+      ]
+    },
+    {
+      "base": "Launch Octopus owner",
+      "offset": "+$2B",
+      "size": 1,
+      "meaning": "Collision bits 2 and 3 select floor and upper contact paths respectively.",
+      "refs": [
+        "81C74C",
+        "81C74E",
+        "81C877",
+        "81C879"
+      ]
+    },
+    {
+      "base": "Launch Octopus owner",
+      "offset": "+$34",
+      "size": 2,
+      "meaning": "Byte $48 written at the start of descent. A successful capture replaces both bytes with $01E1.",
+      "refs": [
+        "81C705",
+        "81C7A0"
+      ]
+    },
+    {
+      "base": "Launch Octopus owner",
+      "offset": "+$36",
+      "size": 1,
+      "meaning": "Nonzero selects the three decision rows that contain no whirlpool choice.",
+      "refs": [
+        "81CA1A",
+        "81CA1C"
+      ]
+    },
+    {
+      "base": "Launch Octopus owner",
+      "offset": "+$37",
+      "size": 1,
+      "meaning": "Decision row offset used only by the owner. The child counter at the same offset is independent.",
+      "refs": [
+        "81CA21",
+        "81CA2A"
+      ]
+    },
+    {
+      "base": "Launch Octopus owner",
+      "offset": "+$39",
+      "size": 1,
+      "meaning": "Vortex sustain flag. Set before allocation, cleared on capture and checked by the child alongside HP.",
+      "refs": [
+        "81C719",
+        "81C7A8",
+        "8784AD",
+        "81C881"
+      ]
+    },
+    {
+      "base": "Launch Octopus owner",
+      "offset": "+$3A",
+      "size": 1,
+      "meaning": "Extended-mode flag controls the owner resistance override independently of the +$39 sustain flag.",
+      "refs": [
+        "81C71B",
+        "81C541",
+        "81C883"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$0BAC",
+      "size": 3,
+      "meaning": "Player 16.8 X. Add or subtract $0180 in the low pair and propagate any carry or borrow at $0BAE.",
+      "refs": [
+        "878480",
+        "878484",
+        "878487",
+        "87848C",
+        "878491",
+        "878495",
+        "878498",
+        "87849D"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$0BAD",
+      "size": 2,
+      "meaning": "Player integer X. Exact equality skips the displacement.",
+      "refs": [
+        "878479",
+        "87847C"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$1E50",
+      "size": 2,
+      "meaning": "Camera top sampled on child initialization.",
+      "refs": [
+        "878432"
+      ]
+    }
+  ],
+  "pointers": [
+    {
+      "at": "80D4B0",
+      "width": 2,
+      "bank": "80",
+      "target": "80D4E9",
+      "use": "80D4AF",
+      "meaning": "Full scan local dispatch."
+    },
+    {
+      "at": "80D4CF",
+      "width": 2,
+      "bank": "80",
+      "target": "80D4F3",
+      "use": "80D4CE",
+      "meaning": "Restricted entry below position snapshots."
+    },
+    {
+      "at": "80F7CD",
+      "width": 2,
+      "bank": "80",
+      "target": "80F885",
+      "use": "80D4FD",
+      "meaning": "Bank $80 word table at $F793 indexed by twice the hostile selector."
+    },
+    {
+      "at": "80F886",
+      "width": 3,
+      "bank": "87",
+      "target": "8783FF",
+      "use": "80F885",
+      "meaning": "Complete three-byte JSL operand for the vortex bridge."
+    },
+    {
+      "at": "878404",
+      "width": 2,
+      "bank": "87",
+      "target": "87840C",
+      "use": "878401",
+      "meaning": "Offset zero initializes the slot."
+    },
+    {
+      "at": "878406",
+      "width": 2,
+      "bank": "87",
+      "target": "87843F",
+      "use": "878401",
+      "meaning": "Offset two waits for the opening marker."
+    },
+    {
+      "at": "878408",
+      "width": 2,
+      "bank": "87",
+      "target": "878463",
+      "use": "878401",
+      "meaning": "Offset four pulls the player before checking the owner."
+    },
+    {
+      "at": "87840A",
+      "width": 2,
+      "bank": "87",
+      "target": "8784C8",
+      "use": "878401",
+      "meaning": "Offset six waits for the closing marker and releases."
+    },
+    {
+      "at": "87842D",
+      "width": 3,
+      "bank": "84",
+      "target": "848F07",
+      "use": "87842C",
+      "meaning": "Initialize selector zero. The helper restores caller status."
+    },
+    {
+      "at": "878440",
+      "width": 3,
+      "bank": "84",
+      "target": "848EEA",
+      "use": "87843F",
+      "meaning": "Predecrement +$13 and update +$0F on a sequence advance."
+    },
+    {
+      "at": "87844E",
+      "width": 3,
+      "bank": "84",
+      "target": "848F07",
+      "use": "87844D",
+      "meaning": "Start selector one on the opening marker."
+    },
+    {
+      "at": "878464",
+      "width": 3,
+      "bank": "84",
+      "target": "848EEA",
+      "use": "878463",
+      "meaning": "Advance the sequence during active pull."
+    },
+    {
+      "at": "8784C1",
+      "width": 3,
+      "bank": "84",
+      "target": "848F07",
+      "use": "8784C0",
+      "meaning": "Start selector two when the owner no longer qualifies."
+    },
+    {
+      "at": "8784C9",
+      "width": 3,
+      "bank": "84",
+      "target": "848EEA",
+      "use": "8784C8",
+      "meaning": "Advance the closing sequence before testing the sign bit."
+    },
+    {
+      "at": "8784D1",
+      "width": 3,
+      "bank": "82",
+      "target": "8283A3",
+      "use": "8784D0",
+      "meaning": "Retire the direct-page record."
+    },
+    {
+      "at": "87843C",
+      "width": 3,
+      "bank": "82",
+      "target": "8280B4",
+      "use": "87843B",
+      "meaning": "Camera check uses X relative to $1E4D in [-32,287] and Y relative to $1E50 in [-16,239]. Outside clears +$0E and leaves the controller alive."
+    },
+    {
+      "at": "81C71E",
+      "width": 3,
+      "bank": "82",
+      "target": "828358",
+      "use": "81C71D",
+      "meaning": "Hostile allocation for the Launch Octopus attack."
+    },
+    {
+      "at": "81C711",
+      "width": 2,
+      "bank": "86",
+      "target": "86C611",
+      "use": "81C710",
+      "meaning": "Bank $86 body collider word installed before the allocation request."
+    },
+    {
+      "at": "81C699",
+      "width": 2,
+      "bank": "81",
+      "target": "81C6A5",
+      "use": "81C696",
+      "meaning": "Offset zero sets up a targeted jump."
+    },
+    {
+      "at": "81C69B",
+      "width": 2,
+      "bank": "81",
+      "target": "81C6E9",
+      "use": "81C696",
+      "meaning": "Offset two detects descent and attempts vortex allocation."
+    },
+    {
+      "at": "81C69D",
+      "width": 2,
+      "bank": "81",
+      "target": "81C740",
+      "use": "81C696",
+      "meaning": "Offset four checks the floor and capture conditions."
+    },
+    {
+      "at": "81C69F",
+      "width": 2,
+      "bank": "81",
+      "target": "81C7AB",
+      "use": "81C696",
+      "meaning": "Offset six keeps the captured player positioned under the boss."
+    },
+    {
+      "at": "81C6A1",
+      "width": 2,
+      "bank": "81",
+      "target": "81C86B",
+      "use": "81C696",
+      "meaning": "Offset eight clears sustain on upper contact."
+    },
+    {
+      "at": "81C6A3",
+      "width": 2,
+      "bank": "81",
+      "target": "81C89C",
+      "use": "81C696",
+      "meaning": "Offset ten returns to attack selection after landing."
+    },
+    {
+      "at": "81C895",
+      "width": 2,
+      "bank": "86",
+      "target": "86C607",
+      "use": "81C894",
+      "meaning": "Normal bank-$86 collider after the extended attack."
+    },
+    {
+      "at": "81C432",
+      "width": 2,
+      "bank": "81",
+      "target": "81C530",
+      "use": "81C42B",
+      "meaning": "Owner primary offset $04 in the body mode table."
+    },
+    {
+      "at": "81C5D9",
+      "width": 2,
+      "bank": "81",
+      "target": "81C694",
+      "use": "81C536",
+      "meaning": "Owner attack offset two dispatches the six-step whirlpool branch."
+    },
+    {
+      "at": "81C8B3",
+      "width": 2,
+      "bank": "81",
+      "target": "81C9F7",
+      "use": "81C8B2",
+      "meaning": "Choose another attack after the landing condition."
+    },
+    {
+      "at": "81CA24",
+      "width": 3,
+      "bank": "84",
+      "target": "849086",
+      "use": "81CA23",
+      "meaning": "Return the random byte for the attack choice."
+    },
+    {
+      "at": "80F901",
+      "width": 2,
+      "bank": "80",
+      "target": "80F9EA",
+      "use": "80D55A",
+      "meaning": "The enemy directory at $F8F3 maps type 3 ID seven to the body bridge."
+    },
+    {
+      "at": "80F9EB",
+      "width": 3,
+      "bank": "81",
+      "target": "81C429",
+      "use": "80F9EA",
+      "meaning": "Body controller selected independently from the vortex."
+    }
+  ],
+  "gaps": [
+    "No direct stage stream belongs to $F793. The supplied X1 placement tuples identify type 3 body $07/$00 at stage $01 event 66 (7616,512) and stage $0B event 52 (2496,768). Attack selection, allocation success and timing in either room are unobserved.",
+    "A different store of ID $1D at $81:9D54 follows $82:833E, which searches $1228 through $1427. It is outside the hostile allocator range and does not establish a second vortex spawn.",
+    "The displacement is not clamped. With no other motion and vortex X 256, a player at 257.0 can alternate between 255.5 and 257.0, while 255.0 reaches 256.5 and stays. These are arithmetic examples. The upper propagation at $0BAE is a word operation, so an extreme coordinate wrap could affect the adjacent Y fraction. Room-scale movement does not establish that case.",
+    "LaunchOctopusControl.Vortex.Advance and the corresponding controller test preserve the final pull on owner loss. OctopusShot.OnThink additionally suppresses the actual player write while captured, dying or in NoClip. The ROM child writes before the owner check and lacks these local guards. Verify update ordering on the capture tick and when the owner slot is reused.",
+    "The host constructs its vortex Y at allocation. The ROM samples the camera top on the first child update, so a moving camera between those moments deserves a trace. No emulator, build or managed test was run."
+  ]
+}

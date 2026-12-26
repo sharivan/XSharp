@@ -1,0 +1,2055 @@
+{
+  "id": "x1-pool-f793-19",
+  "game": "X1",
+  "title": "Thunder Slimer goo, four-shot launch, attachment and release",
+  "summary": "X1 USA SHA-1 449A00631208FBCC8D58209E66D0D488674B7FB1. Stage 06 placement 41 is the type 3 parent $03 at (3126,929). Its $84:B629 gate runs when the low six clock bits vanish. With no live goo, either a zero low-two-bit random result or a byte HP difference of at least three admits a batch. The loop attempts indices 3 through 0 and stops at the first failed reservation. Each projectile $19 has three primary states and nine action targets. Body contact can latch the player before the same update scans weapons. Final release decrements the linked parent count only on the next primary dispatch. A press can subtract five extra hold ticks, but exact zero from that subtraction is not a release.",
+  "sources": [
+    "docs/bosses/encounters/X1-ThunderSlimer.md",
+    "XSharp/Engine/Entities/Enemies/Minibosses/ThunderSlimer/ThunderSlimer.cs",
+    "XSharp/Engine/Entities/Enemies/Minibosses/ThunderSlimer/SlimerProjectile.cs",
+    "docs/parity/native-code/x1/x1-actor-creeper.md",
+    "docs/parity/native-code/x1/x1-bosspider.md",
+    "docs/parity/native-code/x1/x1-boot-scheduler.md"
+  ],
+  "blocks": [
+    {
+      "at": "80801B",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Normal data bank for the profile and rectangle words.",
+      "notes": {
+        "80801B": "Push $86.",
+        "80801E": "Load DBR."
+      }
+    },
+    {
+      "at": "80D4A3",
+      "count": 14,
+      "m": 8,
+      "x": 8,
+      "role": "Normal projectile slots, eight direct pages spaced $40 apart.",
+      "notes": {
+        "80D4A5": "First slot $1428.",
+        "80D4AD": "Skip inactive headers.",
+        "80D4AF": "Enter the position snapshot path.",
+        "80D4B5": "Step $40.",
+        "80D4B8": "End before $1628."
+      }
+    },
+    {
+      "at": "80D4C0",
+      "count": 9,
+      "m": 8,
+      "x": 8,
+      "role": "Alternate scan starts earlier, including the weapon range.",
+      "notes": {
+        "80D4C2": "Start at $1228.",
+        "80D4CC": "Only negative active headers invoke the handler.",
+        "80D4CE": "This entry skips the snapshot."
+      }
+    },
+    {
+      "at": "80D4D3",
+      "count": 10,
+      "m": 8,
+      "x": 8,
+      "role": "Other active entries may only refresh visibility.",
+      "notes": {
+        "80D4D7": "Refresh if the preceding status was negative.",
+        "80D4E1": "End at the same $1628 limit."
+      }
+    },
+    {
+      "at": "80D4E9",
+      "count": 12,
+      "m": 8,
+      "x": 8,
+      "role": "Snapshot then route through the bank $80 directory.",
+      "notes": {
+        "80D4ED": "Save integer X.",
+        "80D4F1": "Save integer Y.",
+        "80D4F7": "Remove only status bit seven.",
+        "80D4F9": "Double the local ID.",
+        "80D4FD": "Tail jump to the selected near bridge."
+      }
+    },
+    {
+      "at": "80F871",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Selector $19 bridge.",
+      "notes": {
+        "80F871": "Long call to the goo controller in bank $83.",
+        "80F875": "Return to the original near caller."
+      }
+    },
+    {
+      "at": "83A8BD",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Dispatch by the primary byte offset.",
+      "notes": {
+        "83A8BD": "Load +$01 without scaling.",
+        "83A8BF": "Indirect jump through $83:A8C2."
+      }
+    },
+    {
+      "at": "83A8C8",
+      "count": 8,
+      "m": 8,
+      "x": 8,
+      "role": "Probe the spawn origin before admission.",
+      "notes": {
+        "83A8C8": "Clear both signed probe offsets.",
+        "83A8CC": "Read the material byte at the unshifted position.",
+        "83A8D0": "Accept only values below $34.",
+        "83A8D6": "Higher values schedule removal for the next dispatch."
+      }
+    },
+    {
+      "at": "83A8D9",
+      "count": 34,
+      "m": 8,
+      "x": 8,
+      "role": "Admit four HP, zero contact damage and an index-dependent launch.",
+      "notes": {
+        "83A8DB": "Enter primary offset 2 and fall through to the active update.",
+        "83A8DD": "Clear hit inhibit.",
+        "83A8E7": "Clear the airborne counter.",
+        "83A8E9": "Zero contact damage still permits an overlap result.",
+        "83A8EB": "Clear one-shot contact latch.",
+        "83A8EF": "Start with zero landings.",
+        "83A8F3": "Four HP.",
+        "83A8F7": "Weapon response row three.",
+        "83A8FB": "Select the first ten-byte record in DBR $86.",
+        "83A903": "Byte Y takes twice the child index, dropping the adjacent parent byte.",
+        "83A904": "Read horizontal velocity from $86:C311.",
+        "83A90C": "Start upward speed at $02F5.",
+        "83A911": "Low byte gravity $40, high byte horizontal deceleration zero.",
+        "83A91B": "The subsequent active-path store overwrites this bit before dispatch.",
+        "83A91F": "Sequence group $65."
+      }
+    },
+    {
+      "at": "83A921",
+      "count": 8,
+      "m": 8,
+      "x": 8,
+      "role": "Rebuild attributes and check the outer camera window before any action.",
+      "notes": {
+        "83A921": "Load the runtime attribute byte.",
+        "83A927": "Overwrite +$11 every active update with bits $30 set.",
+        "83A929": "Test the current integer position.",
+        "83A92D": "Carry clear keeps the slot active.",
+        "83A931": "Failure selects removal and skips both collision passes."
+      }
+    },
+    {
+      "at": "83A934",
+      "count": 28,
+      "m": 8,
+      "x": 8,
+      "role": "Run one action, then body contact, weapon response, presentation and terrain.",
+      "notes": {
+        "83A936": "Call the selected action by even byte offset.",
+        "83A93B": "Bit six suppresses any second grab attempt.",
+        "83A93D": "Test eligible body or ride overlap.",
+        "83A945": "Set bit six permanently for this child.",
+        "83A949": "Zero +$2F chooses $0C, nonzero chooses $0E.",
+        "83A94F": "Write the next action and reset its entry latch.",
+        "83A952": "Weapon processing still runs after attachment selection.",
+        "83A958": "Positive result only clears the attribute mask.",
+        "83A95C": "A negative result can replace the pending action with burst $10.",
+        "83A961": "Clear attribute bits $0E after nonzero result.",
+        "83A968": "Decrement a nonzero blink count before parity testing.",
+        "83A96B": "Odd remaining counts skip presentation.",
+        "83A96D": "Refresh status and submit presentation.",
+        "83A971": "Rebuild terrain contacts at the end of the update."
+      }
+    },
+    {
+      "at": "8386F1",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Shared action transition.",
+      "notes": {
+        "8386F1": "Save byte offset from A.",
+        "8386F3": "Reset +$03. The new action runs on a later visit."
+      }
+    },
+    {
+      "at": "83A987",
+      "count": 10,
+      "m": 8,
+      "x": 8,
+      "role": "Action $00, rising.",
+      "notes": {
+        "83A98B": "Entry only.",
+        "83A98D": "Increment airborne count.",
+        "83A991": "Select sequence one.",
+        "83A995": "Inspect previous upward speed before applying gravity.",
+        "83A99B": "Negative high byte requests falling without movement this visit."
+      }
+    },
+    {
+      "at": "83A99E",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Rise step.",
+      "notes": {
+        "83A99E": "Integrate both velocities after acceleration.",
+        "83A9A2": "Step the current sequence.",
+        "83A9A6": "Respond to the previous terrain flags."
+      }
+    },
+    {
+      "at": "83A9A9",
+      "count": 12,
+      "m": 8,
+      "x": 8,
+      "role": "Action $02, falling.",
+      "notes": {
+        "83A9AF": "Increment airborne counter again on entry.",
+        "83A9B1": "Zero both bytes of upward speed.",
+        "83A9B7": "Test ground bit $04.",
+        "83A9BB": "Landing clears airborne state.",
+        "83A9BF": "Schedule the landing sequence."
+      }
+    },
+    {
+      "at": "83A9C2",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "Fall step.",
+      "notes": {
+        "83A9C2": "Apply gravity and integrate.",
+        "83A9C6": "Clamp downward speed after movement.",
+        "83A9C9": "Advance sequence.",
+        "83A9CD": "Check lateral contacts."
+      }
+    },
+    {
+      "at": "83A9D0",
+      "count": 12,
+      "m": 8,
+      "x": 8,
+      "role": "Action $04, turn in place until the end marker.",
+      "notes": {
+        "83A9D8": "Select sequence three once.",
+        "83A9DE": "Wait while bit seven is clear.",
+        "83A9E2": "Retained velocity chooses rising or falling.",
+        "83A9E8": "Set offset 0 or 2 and reset the entry byte."
+      }
+    },
+    {
+      "at": "83A9EB",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Wall pause.",
+      "notes": {
+        "83A9EB": "Only step the sequence, with no motion call."
+      }
+    },
+    {
+      "at": "83A9F0",
+      "count": 22,
+      "m": 8,
+      "x": 8,
+      "role": "Action $06, first landing rebounds and the second settles.",
+      "notes": {
+        "83A9F6": "Increment the landing counter once per entry.",
+        "83A9FA": "Start sequence four.",
+        "83AA00": "Await the end marker.",
+        "83AA02": "Default next offset is settle $08.",
+        "83AA08": "A second landing or later keeps that default.",
+        "83AA12": "First landing takes the logical half of the negated previous speed.",
+        "83AA13": "Save the rebound speed.",
+        "83AA1A": "Schedule rise or settle."
+      }
+    },
+    {
+      "at": "83AA1D",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Landing wait.",
+      "notes": {
+        "83AA1D": "Advance the sequence."
+      }
+    },
+    {
+      "at": "83AA22",
+      "count": 9,
+      "m": 8,
+      "x": 8,
+      "role": "Action $08, settle.",
+      "notes": {
+        "83AA2A": "Start sequence five on entry.",
+        "83AA34": "End marker requests pool $0A."
+      }
+    },
+    {
+      "at": "83AA37",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Settle wait.",
+      "notes": {
+        "83AA37": "Advance the sequence."
+      }
+    },
+    {
+      "at": "83AA3C",
+      "count": 16,
+      "m": 8,
+      "x": 8,
+      "role": "Action $0A, timed pool.",
+      "notes": {
+        "83AA44": "Reuse landing count as 90-visit timer.",
+        "83AA48": "Write low pointer byte $07.",
+        "83AA4C": "Write high byte $C3.",
+        "83AA50": "Select sequence six.",
+        "83AA54": "The first visit decrements immediately to 89.",
+        "83AA5A": "Visit 90 schedules removal. The common post-action path still runs."
+      }
+    },
+    {
+      "at": "83AA5D",
+      "count": 6,
+      "m": 8,
+      "x": 8,
+      "role": "Pool countdown stays visible until the final blink window.",
+      "notes": {
+        "83AA61": "Compare remaining count to ten.",
+        "83AA63": "At ten seed +$33, decremented to nine by the common tail this same visit.",
+        "83AA65": "Advance the sequence."
+      }
+    },
+    {
+      "at": "83AA6A",
+      "count": 22,
+      "m": 8,
+      "x": 8,
+      "role": "Action $0C, grounded hold.",
+      "notes": {
+        "83AA72": "Set the same flattened rectangle as the pool.",
+        "83AA77": "Copy current player integer X once.",
+        "83AA80": "Initialize 120 visits.",
+        "83AA84": "Select sequence seven.",
+        "83AA88": "Zero or negative player health byte requests burst.",
+        "83AA91": "Assert player status bit $08.",
+        "83AA94": "Decrement immediately, including the entry visit.",
+        "83AA96": "A zero result takes the burst path before extra input processing.",
+        "83AA9A": "Schedule $10."
+      }
+    },
+    {
+      "at": "83AA9D",
+      "count": 10,
+      "m": 8,
+      "x": 8,
+      "role": "New input accelerates escape, with an exact-zero edge case.",
+      "notes": {
+        "83AA9D": "OR both newly pressed button bytes.",
+        "83AAA3": "No new input skips the extra subtraction.",
+        "83AAA8": "Subtract five more as an eight-bit value.",
+        "83AAAA": "Save even a result of zero.",
+        "83AAAC": "Only bit seven branches here. Example starting at six, DEC gives five then subtraction gives zero and continues.",
+        "83AAAE": "Step the sequence.",
+        "83AAB2": "Write X and Y back to the player."
+      }
+    },
+    {
+      "at": "83AAB5",
+      "count": 16,
+      "m": 8,
+      "x": 8,
+      "role": "Action $0E, attach in the air.",
+      "notes": {
+        "83AABD": "Zero horizontal and vertical velocities.",
+        "83AAC4": "Copy player X.",
+        "83AACA": "Start eight pixels below player Y.",
+        "83AAD3": "Start sequence eight.",
+        "83AAD7": "Immediately synchronize the player and return."
+      }
+    },
+    {
+      "at": "83AADA",
+      "count": 8,
+      "m": 8,
+      "x": 8,
+      "role": "On later attached visits write the status bit before checking ground.",
+      "notes": {
+        "83AADC": "Assert player bit $08.",
+        "83AAE1": "Ground bit $04 switches to stationary hold.",
+        "83AAE5": "Reset airborne count.",
+        "83AAE9": "Schedule action $0C."
+      }
+    },
+    {
+      "at": "83AAEC",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Carry player down while falling.",
+      "notes": {
+        "83AAEC": "Apply gravity and move.",
+        "83AAF0": "Limit downward speed after integration.",
+        "83AAF3": "Synchronize player. No local sequence step on this path."
+      }
+    },
+    {
+      "at": "83AAF6",
+      "count": 11,
+      "m": 8,
+      "x": 8,
+      "role": "Action $10, burst.",
+      "notes": {
+        "83AAFE": "Start sequence nine.",
+        "83AB04": "Wait for the end marker.",
+        "83AB08": "Request primary removal.",
+        "83AB0A": "Advance even on the marker visit."
+      }
+    },
+    {
+      "at": "83AB0F",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "Primary offset $04 performs the deferred owner debit.",
+      "notes": {
+        "83AB11": "Load the parent direct page from the stored word.",
+        "83AB13": "Decrement owner +$37 as a byte, with no local owner check.",
+        "83AB16": "Tail release without a placement lookup."
+      }
+    },
+    {
+      "at": "83AB1A",
+      "count": 14,
+      "m": 8,
+      "x": 8,
+      "role": "Respond to either lateral contact bit.",
+      "notes": {
+        "83AB1C": "Test bits zero and one.",
+        "83AB22": "Toggle attribute bit $40.",
+        "83AB2E": "Store negated horizontal velocity.",
+        "83AB34": "Schedule the turn pause."
+      }
+    },
+    {
+      "at": "83AB37",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "No lateral contact.",
+      "notes": {
+        "83AB37": "Return to the common collision tail."
+      }
+    },
+    {
+      "at": "83AB38",
+      "count": 8,
+      "m": 8,
+      "x": 8,
+      "role": "Copy only the integer position words to the player.",
+      "notes": {
+        "83AB3C": "Add -8 with carry clear.",
+        "83AB3F": "Player Y equals child Y minus eight.",
+        "83AB44": "Player X equals child X."
+      }
+    },
+    {
+      "at": "83AB4A",
+      "count": 7,
+      "m": 8,
+      "x": 8,
+      "role": "Post-integration falling speed cap.",
+      "notes": {
+        "83AB4C": "Compare $FD00, or -768 subpixels, against current velocity.",
+        "83AB51": "Skip a slower fall.",
+        "83AB53": "Limit stored speed for the next movement."
+      }
+    },
+    {
+      "at": "8283A3",
+      "count": 7,
+      "m": 8,
+      "x": 16,
+      "role": "Release the projectile.",
+      "notes": {
+        "8283A5": "Clear header and state words.",
+        "8283A9": "Clear status and the pair at +$2C. The parent pointer and position fractions remain."
+      }
+    },
+    {
+      "at": "82806E",
+      "count": 16,
+      "m": 8,
+      "x": 8,
+      "role": "Carry-set outer visibility test.",
+      "notes": {
+        "82807A": "Require camera-relative X in [-64,320).",
+        "82807D": "Fail horizontally before checking Y.",
+        "828089": "Require Y in [-64,288).",
+        "82808C": "Preserve carry when restoring byte width."
+      }
+    },
+    {
+      "at": "828174",
+      "count": 17,
+      "m": 8,
+      "x": 8,
+      "role": "Acceleration before movement.",
+      "notes": {
+        "82817A": "Low byte of +$1E is gravity.",
+        "828183": "Store previous upward speed minus gravity.",
+        "828188": "Use +$1F as a separate byte.",
+        "828191": "Subtract zero from horizontal speed for this shot.",
+        "828193": "Rejoin two-axis position integration."
+      }
+    },
+    {
+      "at": "82820B",
+      "count": 25,
+      "m": 16,
+      "x": 8,
+      "role": "Signed 8.8 speeds applied to 16.8 coordinates.",
+      "notes": {
+        "82820F": "Add signed horizontal speed.",
+        "82821C": "Add carry and high sign extension.",
+        "828225": "Subtract upward speed.",
+        "828237": "Propagate borrow and sign to high Y.",
+        "82823C": "Restore caller flags."
+      }
+    },
+    {
+      "at": "82823D",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Return to action after integration.",
+      "notes": {
+        "82823D": "Continue with caller widths."
+      }
+    },
+    {
+      "at": "8491BE",
+      "count": 17,
+      "m": 8,
+      "x": 8,
+      "role": "Generate terrain flags used by the next action.",
+      "notes": {
+        "8491C4": "Skip response for null descriptor.",
+        "8491D0": "Clear low contact byte without affecting +$2C.",
+        "8491D5": "Horizontal response uses the saved X.",
+        "8491D8": "Vertical response uses the saved Y."
+      }
+    },
+    {
+      "at": "8491DD",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Return to the long-call bridge.",
+      "notes": {
+        "8491DD": "End active update."
+      }
+    },
+    {
+      "at": "849B03",
+      "count": 15,
+      "m": 8,
+      "x": 8,
+      "role": "Gate player overlap on status and eligibility.",
+      "notes": {
+        "849B07": "Empty health bypasses the scan.",
+        "849B0B": "Zero visibility also bypasses it.",
+        "849B15": "Alternate candidate selection checks the ride record.",
+        "849B1C": "Player direct page $0BA8.",
+        "849B1F": "Test both rectangles.",
+        "849B25": "Resolve an overlap with the player."
+      }
+    },
+    {
+      "at": "849B28",
+      "count": 8,
+      "m": 8,
+      "x": 16,
+      "role": "Alternate overlap candidate.",
+      "notes": {
+        "849B28": "Check $0E18 record.",
+        "849B35": "Rectangle check.",
+        "849B3B": "Alternate response."
+      }
+    },
+    {
+      "at": "849B3E",
+      "count": 3,
+      "m": 8,
+      "x": 16,
+      "role": "Body overlap miss.",
+      "notes": {
+        "849B40": "Return zero."
+      }
+    },
+    {
+      "at": "849D23",
+      "count": 3,
+      "m": 8,
+      "x": 16,
+      "role": "Body response checks damage before debiting health.",
+      "notes": {
+        "849D25": "This projectile initializes +$26 to zero, so return a contact result without ordinary HP subtraction."
+      }
+    },
+    {
+      "at": "849D79",
+      "count": 3,
+      "m": 8,
+      "x": 16,
+      "role": "Player overlap success.",
+      "notes": {
+        "849D7B": "Return one to the contact latch."
+      }
+    },
+    {
+      "at": "849B43",
+      "count": 18,
+      "m": 8,
+      "x": 8,
+      "role": "Scan weapons in ascending slot order.",
+      "notes": {
+        "849B47": "Clear old contact bit.",
+        "849B4B": "Zero low HP excludes this receiver.",
+        "849B4F": "Inhibit also excludes it.",
+        "849B53": "Require prior visibility.",
+        "849B55": "Start at $1228.",
+        "849B64": "Test rectangles.",
+        "849B6A": "Resolve the first eligible overlap."
+      }
+    },
+    {
+      "at": "849B6D",
+      "count": 9,
+      "m": 8,
+      "x": 16,
+      "role": "Advance or return zero.",
+      "notes": {
+        "849B70": "Step $40.",
+        "849B74": "Stop before $1428.",
+        "849B7B": "Miss returns zero."
+      }
+    },
+    {
+      "at": "849E10",
+      "count": 29,
+      "m": 8,
+      "x": 16,
+      "role": "Class three selects the response row via a byte displacement in bank $86.",
+      "notes": {
+        "849E1E": "Load receiver class.",
+        "849E25": "Row three reads $00A0 at $86:EF3D.",
+        "849E29": "Add weapon ID to row displacement.",
+        "849E3A": "Default primary result is one.",
+        "849E40": "Read $86:EFD7 plus weapon ID.",
+        "849E4B": "Negative entries select special handling."
+      }
+    },
+    {
+      "at": "849E53",
+      "count": 27,
+      "m": 8,
+      "x": 16,
+      "role": "Ordinary damage result.",
+      "notes": {
+        "849E55": "Response zero clears the primary result.",
+        "849E6E": "Subtract the row value.",
+        "849E73": "Zero or negative remainder enters depletion.",
+        "849E75": "Positive remainder is written back.",
+        "849E92": "Join hit flag handling."
+      }
+    },
+    {
+      "at": "849E94",
+      "count": 15,
+      "m": 8,
+      "x": 16,
+      "role": "Depletion returns a negative primary result.",
+      "notes": {
+        "849E94": "Clear HP.",
+        "849E98": "Save $FF as the primary result.",
+        "849EA2": "Set bit seven in the receiver health byte."
+      }
+    },
+    {
+      "at": "849EB7",
+      "count": 4,
+      "m": 8,
+      "x": 16,
+      "role": "Choose side when horizontal weapon velocity is zero.",
+      "notes": {
+        "849EBA": "Compare X positions."
+      }
+    },
+    {
+      "at": "849EC0",
+      "count": 18,
+      "m": 8,
+      "x": 16,
+      "role": "Preserve the primary response across position processing.",
+      "notes": {
+        "849EC0": "Save primary before secondary.",
+        "849EC9": "Shared position calculation.",
+        "849EE3": "Restore primary last, setting the sign branch used by the goo."
+      }
+    },
+    {
+      "at": "80E559",
+      "count": 30,
+      "m": 8,
+      "x": 8,
+      "role": "Form the two-byte edge mask used to shorten the hold.",
+      "notes": {
+        "80E55E": "Save previous mapped button word.",
+        "80E582": "Complete current mapping.",
+        "80E58A": "Complement the previous word.",
+        "80E58D": "Keep currently set bits absent from the previous word.",
+        "80E590": "Store the new press mask."
+      }
+    },
+    {
+      "at": "80D546",
+      "count": 12,
+      "m": 8,
+      "x": 8,
+      "role": "Separate enemy directory for the source actor.",
+      "notes": {
+        "80D556": "Use type 3 ID from the actor record.",
+        "80D55A": "Indexed jump through $F8F3 in bank $80."
+      }
+    },
+    {
+      "at": "80F9D6",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Thunder Slimer parent bridge.",
+      "notes": {
+        "80F9D6": "Long call to the stage 06 parent in bank $84."
+      }
+    },
+    {
+      "at": "84AE3D",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Parent primary state.",
+      "notes": {
+        "84AE3F": "Offset two leads to the active path."
+      }
+    },
+    {
+      "at": "84AE48",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Parent admission state.",
+      "notes": {
+        "84AE4A": "Offset four reaches the body defaults."
+      }
+    },
+    {
+      "at": "84AE84",
+      "count": 21,
+      "m": 8,
+      "x": 8,
+      "role": "Parent baseline and live count.",
+      "notes": {
+        "84AE86": "Set active primary offset.",
+        "84AE8C": "Start health at 48.",
+        "84AE8E": "Save 48 for the comparison.",
+        "84AE95": "This conditional doubles HP without doubling the saved baseline.",
+        "84AEAD": "Clear goo count."
+      }
+    },
+    {
+      "at": "84AF12",
+      "count": 15,
+      "m": 8,
+      "x": 8,
+      "role": "Order within the parent update.",
+      "notes": {
+        "84AF14": "Parent action runs first.",
+        "84AF17": "Check for a goo batch before this update resolves weapon damage.",
+        "84AF26": "Shared weapon response for the parent.",
+        "84AF30": "A negative result selects defeat."
+      }
+    },
+    {
+      "at": "84B629",
+      "count": 21,
+      "m": 8,
+      "x": 8,
+      "role": "Sample the clock, random value, HP and owner count.",
+      "notes": {
+        "84B62C": "Only when clock modulo 64 is zero.",
+        "84B630": "Take one random draw before the HP and live-count checks.",
+        "84B634": "Keep two low bits.",
+        "84B636": "Zero bypasses the HP comparison and branches to $B649.",
+        "84B63A": "Mask the current HP to seven bits.",
+        "84B642": "Subtract from the previous baseline modulo 256.",
+        "84B647": "If that unsigned result is below three skip the live-count check.",
+        "84B649": "Both permitted paths require zero children.",
+        "84B64D": "Try one descending batch.",
+        "84B654": "Update baseline even if allocation failed or the count was nonzero."
+      }
+    },
+    {
+      "at": "84B657",
+      "count": 31,
+      "m": 8,
+      "x": 8,
+      "role": "Request up to four projectile records in descending order.",
+      "notes": {
+        "84B659": "First subtype is three.",
+        "84B65C": "Find the first empty projectile slot.",
+        "84B660": "Stop immediately on exhaustion, retaining all prior successes.",
+        "84B662": "Activate low byte.",
+        "84B665": "Increment this parent count on success only.",
+        "84B669": "Child ID $19.",
+        "84B66D": "Child subtype 3,2,1,0.",
+        "84B676": "Four-byte offset tuple per subtype.",
+        "84B679": "Add the signed X offset to parent integer X.",
+        "84B682": "Add the signed Y offset to parent integer Y.",
+        "84B688": "TDC supplies the parent direct page.",
+        "84B689": "Store owner word at child +$0C.",
+        "84B690": "Try again down to and including subtype zero."
+      }
+    },
+    {
+      "at": "828358",
+      "count": 13,
+      "m": 8,
+      "x": 16,
+      "role": "Search for a free projectile by testing a whole header word.",
+      "notes": {
+        "82835A": "Start at $1428.",
+        "828360": "A zero word branches to success.",
+        "828364": "Increment by $40.",
+        "828368": "End at $1628 exclusive.",
+        "82836F": "Exhaustion returns one and clears Z."
+      }
+    },
+    {
+      "at": "82833B",
+      "count": 2,
+      "m": 16,
+      "x": 16,
+      "role": "Successful projectile reservation.",
+      "notes": {
+        "82833B": "Return with Z set, byte A and word X pointing at the slot."
+      }
+    }
+  ],
+  "fields": [
+    {
+      "base": "Slot direct page",
+      "offset": "+$00",
+      "size": 1,
+      "meaning": "Active header byte. Allocation tests a two-byte zero header.",
+      "refs": [
+        "80D4AB",
+        "82835D",
+        "84B662",
+        "8283A5"
+      ]
+    },
+    {
+      "base": "Slot direct page",
+      "offset": "+$01",
+      "size": 1,
+      "meaning": "Primary offset 0 for setup, 2 for update, 4 for deferred cleanup.",
+      "refs": [
+        "83A8BD",
+        "83A8D6",
+        "83A8DB",
+        "83A931",
+        "83AA5A",
+        "83AB08"
+      ]
+    },
+    {
+      "base": "Slot direct page",
+      "offset": "+$02",
+      "size": 1,
+      "meaning": "Even action byte offset into nine bank $83 words.",
+      "refs": [
+        "83A934",
+        "8386F1"
+      ]
+    },
+    {
+      "base": "Slot direct page",
+      "offset": "+$03",
+      "size": 1,
+      "meaning": "Zero on action change, incremented once on first visit.",
+      "refs": [
+        "8386F3",
+        "83A98B",
+        "83AA6E",
+        "83AAB9"
+      ]
+    },
+    {
+      "base": "Slot direct page",
+      "offset": "+$04",
+      "size": 3,
+      "meaning": "16.8 horizontal coordinate, integer word at +$05. Launch and player synchronization touch only that word.",
+      "refs": [
+        "84B67C",
+        "82820D",
+        "82821E",
+        "83AB42"
+      ]
+    },
+    {
+      "base": "Slot direct page",
+      "offset": "+$07",
+      "size": 3,
+      "meaning": "16.8 vertical coordinate, integer word at +$08. Upward speed is subtracted.",
+      "refs": [
+        "84B685",
+        "828225",
+        "82823A",
+        "83AB3A"
+      ]
+    },
+    {
+      "base": "Slot direct page",
+      "offset": "+$0A",
+      "size": 1,
+      "meaning": "Projectile pool selector $19.",
+      "refs": [
+        "84B669",
+        "80D4F9"
+      ]
+    },
+    {
+      "base": "Slot direct page",
+      "offset": "+$0B",
+      "size": 1,
+      "meaning": "Subtype 0 through 3 selects launch offset and horizontal speed.",
+      "refs": [
+        "84B66D",
+        "83A900",
+        "83A903"
+      ]
+    },
+    {
+      "base": "Slot direct page",
+      "offset": "+$0C",
+      "size": 2,
+      "meaning": "Direct page of parent. Used as a low WRAM index at retirement.",
+      "refs": [
+        "84B689",
+        "83AB11",
+        "83AB13"
+      ]
+    },
+    {
+      "base": "Slot direct page",
+      "offset": "+$0E",
+      "size": 1,
+      "meaning": "Visibility status used for both contact checks.",
+      "refs": [
+        "80D4F7",
+        "849B09",
+        "849B51"
+      ]
+    },
+    {
+      "base": "Slot direct page",
+      "offset": "+$0F",
+      "size": 1,
+      "meaning": "Sequence marker with bit seven tested by turn, landing, settle and burst.",
+      "refs": [
+        "83A9DC",
+        "83A9FE",
+        "83AA2E",
+        "83AB02"
+      ]
+    },
+    {
+      "base": "Slot direct page",
+      "offset": "+$10",
+      "size": 1,
+      "meaning": "Landing counter, then pool or hold countdown.",
+      "refs": [
+        "83A8EF",
+        "83A9F6",
+        "83AA44",
+        "83AA54",
+        "83AA80",
+        "83AA94",
+        "83AAAA"
+      ]
+    },
+    {
+      "base": "Slot direct page",
+      "offset": "+$11",
+      "size": 1,
+      "meaning": "Attributes rebuilt before each action. Lateral contact toggles bit six.",
+      "refs": [
+        "83A91B",
+        "83A927",
+        "83AB24"
+      ]
+    },
+    {
+      "base": "Slot direct page",
+      "offset": "+$16",
+      "size": 1,
+      "meaning": "Sequence group $65.",
+      "refs": [
+        "83A91F"
+      ]
+    },
+    {
+      "base": "Slot direct page",
+      "offset": "+$1A",
+      "size": 2,
+      "meaning": "Signed 8.8 horizontal speed, negated on wall contact, zeroed on airborne capture.",
+      "refs": [
+        "83A907",
+        "83AB2E",
+        "83AABD",
+        "82820F"
+      ]
+    },
+    {
+      "base": "Slot direct page",
+      "offset": "+$1C",
+      "size": 2,
+      "meaning": "Signed 8.8 upward speed, initially $02F5.",
+      "refs": [
+        "83A90C",
+        "83A9B1",
+        "83AA13",
+        "83AB53",
+        "828183"
+      ]
+    },
+    {
+      "base": "Slot direct page",
+      "offset": "+$1E",
+      "size": 2,
+      "meaning": "Low byte gravity 64, high byte horizontal subtraction zero.",
+      "refs": [
+        "83A911",
+        "828178",
+        "828186"
+      ]
+    },
+    {
+      "base": "Slot direct page",
+      "offset": "+$20",
+      "size": 2,
+      "meaning": "Data bank pointer to collision and terrain record. Changes from $C2FD to $C307.",
+      "refs": [
+        "83A8FE",
+        "83AA48",
+        "83AA4C",
+        "83AA75",
+        "8491C2"
+      ]
+    },
+    {
+      "base": "Slot direct page",
+      "offset": "+$22",
+      "size": 4,
+      "meaning": "Normal pass snapshots of integer X then Y.",
+      "refs": [
+        "80D4ED",
+        "80D4F1"
+      ]
+    },
+    {
+      "base": "Slot direct page",
+      "offset": "+$26",
+      "size": 1,
+      "meaning": "Zero ordinary body damage allows capture without normal HP subtraction on player contact.",
+      "refs": [
+        "83A8E9",
+        "849D23",
+        "849D25"
+      ]
+    },
+    {
+      "base": "Slot direct page",
+      "offset": "+$27",
+      "size": 1,
+      "meaning": "Low seven health bits initially four. Bit seven is the ordinary weapon response flag.",
+      "refs": [
+        "83A8F3",
+        "849B47",
+        "849E94",
+        "849EA2"
+      ]
+    },
+    {
+      "base": "Slot direct page",
+      "offset": "+$28",
+      "size": 1,
+      "meaning": "Response class three.",
+      "refs": [
+        "83A8F7",
+        "849E1E"
+      ]
+    },
+    {
+      "base": "Slot direct page",
+      "offset": "+$29",
+      "size": 2,
+      "meaning": "Signed origin offsets cleared before first material check.",
+      "refs": [
+        "83A8C8",
+        "83A8CA",
+        "83A8CC"
+      ]
+    },
+    {
+      "base": "Slot direct page",
+      "offset": "+$2B",
+      "size": 1,
+      "meaning": "Previous contact byte used by actions, horizontal mask 3 and ground mask 4.",
+      "refs": [
+        "83AB1A",
+        "83A9B5",
+        "83AADF",
+        "8491CE",
+        "8491D3"
+      ]
+    },
+    {
+      "base": "Slot direct page",
+      "offset": "+$2F",
+      "size": 1,
+      "meaning": "Airborne counter. Nonzero prefers attachment $0E on first overlap. Ground contact clears it.",
+      "refs": [
+        "83A8E7",
+        "83A98D",
+        "83A9AF",
+        "83A9BB",
+        "83A949",
+        "83AAE5"
+      ]
+    },
+    {
+      "base": "Slot direct page",
+      "offset": "+$30",
+      "size": 1,
+      "meaning": "Weapon inhibit byte initialized to zero.",
+      "refs": [
+        "83A8DD",
+        "849B4D"
+      ]
+    },
+    {
+      "base": "Slot direct page",
+      "offset": "+$33",
+      "size": 1,
+      "meaning": "Blink countdown seeded when pool time reaches ten and decremented before parity testing.",
+      "refs": [
+        "83A8ED",
+        "83AA63",
+        "83A968",
+        "83A96A"
+      ]
+    },
+    {
+      "base": "Slot direct page",
+      "offset": "+$34",
+      "size": 1,
+      "meaning": "Bit six latches the first accepted body contact.",
+      "refs": [
+        "83A8EB",
+        "83A939",
+        "83A945"
+      ]
+    },
+    {
+      "base": "Absolute WRAM",
+      "offset": "$0B9C",
+      "size": 1,
+      "meaning": "Global clock low six bits gate launch sampling.",
+      "refs": [
+        "84B629",
+        "84B62C"
+      ]
+    },
+    {
+      "base": "Absolute WRAM",
+      "offset": "$0BAD",
+      "size": 2,
+      "meaning": "Player integer X copied into the child on capture and overwritten while held.",
+      "refs": [
+        "83AA77",
+        "83AAC1",
+        "83AB44"
+      ]
+    },
+    {
+      "base": "Absolute WRAM",
+      "offset": "$0BB0",
+      "size": 2,
+      "meaning": "Player integer Y, eight pixels above the child while held.",
+      "refs": [
+        "83AAC6",
+        "83AB3F"
+      ]
+    },
+    {
+      "base": "Absolute WRAM",
+      "offset": "$0BCF",
+      "size": 1,
+      "meaning": "Player health byte. Zero or sign bit set requests release from hold.",
+      "refs": [
+        "83AA88",
+        "83AA8B",
+        "83AA8D"
+      ]
+    },
+    {
+      "base": "Absolute WRAM",
+      "offset": "$0BD4",
+      "size": 1,
+      "meaning": "Player status receives bit $08 on hold and later airborne attachment visits.",
+      "refs": [
+        "83AA91",
+        "83AADC"
+      ]
+    },
+    {
+      "base": "Absolute WRAM",
+      "offset": "$0BE2",
+      "size": 2,
+      "meaning": "Newly pressed mapped buttons. Any set bit requests the additional five-tick subtraction.",
+      "refs": [
+        "80E590",
+        "83AA9D",
+        "83AAA0"
+      ]
+    },
+    {
+      "base": "Thunder Slimer direct page",
+      "offset": "+$36",
+      "size": 1,
+      "meaning": "Low seven HP bits saved on each sampled opportunity.",
+      "refs": [
+        "84AE8E",
+        "84B63F",
+        "84B654"
+      ]
+    },
+    {
+      "base": "Thunder Slimer direct page",
+      "offset": "+$37",
+      "size": 1,
+      "meaning": "Live goo count. Prevents an overlapping batch while any child remains counted.",
+      "refs": [
+        "84AEAD",
+        "84B649",
+        "84B665",
+        "83AB13"
+      ]
+    },
+    {
+      "base": "ROM data bank $86",
+      "offset": "$C2FD",
+      "size": 10,
+      "meaning": "Contact center (0,0) with half extents (7,7). Terrain bytes at offsets 5..9 are 0,0,7,7,3.",
+      "refs": [
+        "83A8FB",
+        "83A8FE"
+      ]
+    },
+    {
+      "base": "ROM data bank $86",
+      "offset": "$C307",
+      "size": 10,
+      "meaning": "Pool and grounded hold use center (0,+5) and half extents (9,5), keeping the final five terrain bytes 0,0,7,7,3.",
+      "refs": [
+        "83AA4C",
+        "83AA72",
+        "83AA75"
+      ]
+    }
+  ],
+  "pointers": [
+    {
+      "at": "83A8C2",
+      "width": 2,
+      "bank": "83",
+      "target": "83A8C8",
+      "use": "83A8BF",
+      "meaning": "Bank 83 word at byte offset 0 selects material check and setup."
+    },
+    {
+      "at": "83A8C4",
+      "width": 2,
+      "bank": "83",
+      "target": "83A921",
+      "use": "83A8BF",
+      "meaning": "Bank 83 word at byte offset 2 selects active update."
+    },
+    {
+      "at": "83A8C6",
+      "width": 2,
+      "bank": "83",
+      "target": "83AB0F",
+      "use": "83A8BF",
+      "meaning": "Bank 83 word at byte offset 4 selects owner debit and slot release."
+    },
+    {
+      "at": "83A8FC",
+      "width": 2,
+      "bank": "86",
+      "target": "86C2FD",
+      "use": "83A8FB",
+      "meaning": "Immediate word becomes the initial rectangle and terrain descriptor in DBR $86."
+    },
+    {
+      "at": "83A905",
+      "width": 2,
+      "bank": "86",
+      "target": "86C311",
+      "use": "83A904",
+      "meaning": "Four signed 8.8 X speeds, -512, -256, +256, +512 subpixels for indices 0..3."
+    },
+    {
+      "at": "83A975",
+      "width": 2,
+      "bank": "83",
+      "target": "83A987",
+      "use": "83A936",
+      "meaning": "Bank 83 word at byte offset 0 selects rise."
+    },
+    {
+      "at": "83A977",
+      "width": 2,
+      "bank": "83",
+      "target": "83A9A9",
+      "use": "83A936",
+      "meaning": "Bank 83 word at byte offset 2 selects fall."
+    },
+    {
+      "at": "83A979",
+      "width": 2,
+      "bank": "83",
+      "target": "83A9D0",
+      "use": "83A936",
+      "meaning": "Bank 83 word at byte offset 4 selects wall turn."
+    },
+    {
+      "at": "83A97B",
+      "width": 2,
+      "bank": "83",
+      "target": "83A9F0",
+      "use": "83A936",
+      "meaning": "Bank 83 word at byte offset 6 selects landing and rebound."
+    },
+    {
+      "at": "83A97D",
+      "width": 2,
+      "bank": "83",
+      "target": "83AA22",
+      "use": "83A936",
+      "meaning": "Bank 83 word at byte offset 8 selects settle."
+    },
+    {
+      "at": "83A97F",
+      "width": 2,
+      "bank": "83",
+      "target": "83AA3C",
+      "use": "83A936",
+      "meaning": "Bank 83 word at byte offset 10 selects pool."
+    },
+    {
+      "at": "83A981",
+      "width": 2,
+      "bank": "83",
+      "target": "83AA6A",
+      "use": "83A936",
+      "meaning": "Bank 83 word at byte offset 12 selects hold."
+    },
+    {
+      "at": "83A983",
+      "width": 2,
+      "bank": "83",
+      "target": "83AAB5",
+      "use": "83A936",
+      "meaning": "Bank 83 word at byte offset 14 selects airborne attachment."
+    },
+    {
+      "at": "83A985",
+      "width": 2,
+      "bank": "83",
+      "target": "83AAF6",
+      "use": "83A936",
+      "meaning": "Bank 83 word at byte offset 16 selects burst."
+    },
+    {
+      "at": "83AA73",
+      "width": 2,
+      "bank": "86",
+      "target": "86C307",
+      "use": "83AA72",
+      "meaning": "Immediate word selects the flattened hold rectangle in DBR $86."
+    },
+    {
+      "at": "80F8F9",
+      "width": 2,
+      "bank": "80",
+      "target": "80F9D6",
+      "use": "80D55A",
+      "meaning": "Type 3 ID $03, twice ID is offset six. The single matching X1 placement is stage 06 index 41, parameter zero."
+    },
+    {
+      "at": "84AE42",
+      "width": 2,
+      "bank": "84",
+      "target": "84AE48",
+      "use": "84AE3F",
+      "meaning": "Bank 84 word at byte offset 0 selects admission."
+    },
+    {
+      "at": "84AE44",
+      "width": 2,
+      "bank": "84",
+      "target": "84AF12",
+      "use": "84AE3F",
+      "meaning": "Bank 84 word at byte offset 2 selects battle."
+    },
+    {
+      "at": "84AE46",
+      "width": 2,
+      "bank": "84",
+      "target": "84B301",
+      "use": "84AE3F",
+      "meaning": "Bank 84 word at byte offset 4 selects defeat."
+    },
+    {
+      "at": "84AE4D",
+      "width": 2,
+      "bank": "84",
+      "target": "84AE53",
+      "use": "84AE4A",
+      "meaning": "Bank 84 word at byte offset 0 selects initial setup."
+    },
+    {
+      "at": "84AE4F",
+      "width": 2,
+      "bank": "84",
+      "target": "84AE65",
+      "use": "84AE4A",
+      "meaning": "Bank 84 word at byte offset 2 selects intervals."
+    },
+    {
+      "at": "84AE51",
+      "width": 2,
+      "bank": "84",
+      "target": "84AE84",
+      "use": "84AE4A",
+      "meaning": "Bank 84 word at byte offset 4 selects body setup."
+    },
+    {
+      "at": "84AF55",
+      "width": 2,
+      "bank": "84",
+      "target": "84B1EA",
+      "use": "84AF14",
+      "meaning": "Bank 84 word at byte offset 0 selects parent phase $B1EA."
+    },
+    {
+      "at": "84AF57",
+      "width": 2,
+      "bank": "84",
+      "target": "84B261",
+      "use": "84AF14",
+      "meaning": "Bank 84 word at byte offset 2 selects parent phase $B261."
+    },
+    {
+      "at": "84AF59",
+      "width": 2,
+      "bank": "84",
+      "target": "84B289",
+      "use": "84AF14",
+      "meaning": "Bank 84 word at byte offset 4 selects parent phase $B289."
+    },
+    {
+      "at": "84AF5B",
+      "width": 2,
+      "bank": "84",
+      "target": "84B07F",
+      "use": "84AF14",
+      "meaning": "Bank 84 word at byte offset 6 selects parent phase $B07F."
+    },
+    {
+      "at": "84AF5D",
+      "width": 2,
+      "bank": "84",
+      "target": "84AFF3",
+      "use": "84AF14",
+      "meaning": "Bank 84 word at byte offset 8 selects parent phase $AFF3."
+    },
+    {
+      "at": "84AF5F",
+      "width": 2,
+      "bank": "84",
+      "target": "84AF61",
+      "use": "84AF14",
+      "meaning": "Bank 84 word at byte offset 10 selects parent phase $AF61."
+    },
+    {
+      "at": "84B67A",
+      "width": 2,
+      "bank": "86",
+      "target": "86C537",
+      "use": "84B679",
+      "meaning": "Signed X offsets for indices 0 through 3 are -20, -29, +29, +20. Four-byte stride under DBR $86."
+    },
+    {
+      "at": "84B683",
+      "width": 2,
+      "bank": "86",
+      "target": "86C539",
+      "use": "84B682",
+      "meaning": "Signed Y offsets for indices 0 through 3 are -20, -23, -23, -20. Four-byte stride under DBR $86."
+    },
+    {
+      "at": "80D4B0",
+      "width": 2,
+      "bank": "80",
+      "target": "80D4E9",
+      "use": "80D4AF",
+      "meaning": "Enter the position snapshot path."
+    },
+    {
+      "at": "80D4CF",
+      "width": 2,
+      "bank": "80",
+      "target": "80D4F3",
+      "use": "80D4CE",
+      "meaning": "This entry skips the snapshot."
+    },
+    {
+      "at": "80D4D8",
+      "width": 3,
+      "bank": "82",
+      "target": "8280B4",
+      "use": "80D4D7",
+      "meaning": "Refresh if the preceding status was negative."
+    },
+    {
+      "at": "80F872",
+      "width": 3,
+      "bank": "83",
+      "target": "83A8BD",
+      "use": "80F871",
+      "meaning": "Long call to the goo controller in bank $83."
+    },
+    {
+      "at": "83A8CD",
+      "width": 3,
+      "bank": "84",
+      "target": "8490A0",
+      "use": "83A8CC",
+      "meaning": "Read the material byte at the unshifted position."
+    },
+    {
+      "at": "83A92A",
+      "width": 3,
+      "bank": "82",
+      "target": "82806E",
+      "use": "83A929",
+      "meaning": "Test the current integer position."
+    },
+    {
+      "at": "83A93E",
+      "width": 3,
+      "bank": "84",
+      "target": "849B03",
+      "use": "83A93D",
+      "meaning": "Test eligible body or ride overlap."
+    },
+    {
+      "at": "83A950",
+      "width": 2,
+      "bank": "83",
+      "target": "8386F1",
+      "use": "83A94F",
+      "meaning": "Write the next action and reset its entry latch."
+    },
+    {
+      "at": "83A953",
+      "width": 3,
+      "bank": "84",
+      "target": "849B43",
+      "use": "83A952",
+      "meaning": "Weapon processing still runs after attachment selection."
+    },
+    {
+      "at": "83A95D",
+      "width": 2,
+      "bank": "83",
+      "target": "8386F1",
+      "use": "83A95C",
+      "meaning": "A negative result can replace the pending action with burst $10."
+    },
+    {
+      "at": "83A96E",
+      "width": 3,
+      "bank": "82",
+      "target": "8280B4",
+      "use": "83A96D",
+      "meaning": "Refresh status and submit presentation."
+    },
+    {
+      "at": "83A972",
+      "width": 3,
+      "bank": "84",
+      "target": "8491BE",
+      "use": "83A971",
+      "meaning": "Rebuild terrain contacts at the end of the update."
+    },
+    {
+      "at": "83A992",
+      "width": 3,
+      "bank": "84",
+      "target": "848F07",
+      "use": "83A991",
+      "meaning": "Select sequence one."
+    },
+    {
+      "at": "83A99C",
+      "width": 2,
+      "bank": "83",
+      "target": "8386F1",
+      "use": "83A99B",
+      "meaning": "Negative high byte requests falling without movement this visit."
+    },
+    {
+      "at": "83A99F",
+      "width": 3,
+      "bank": "82",
+      "target": "828174",
+      "use": "83A99E",
+      "meaning": "Integrate both velocities after acceleration."
+    },
+    {
+      "at": "83A9A3",
+      "width": 3,
+      "bank": "84",
+      "target": "848EEA",
+      "use": "83A9A2",
+      "meaning": "Step the current sequence."
+    },
+    {
+      "at": "83A9A7",
+      "width": 2,
+      "bank": "83",
+      "target": "83AB1A",
+      "use": "83A9A6",
+      "meaning": "Respond to the previous terrain flags."
+    },
+    {
+      "at": "83A9C0",
+      "width": 2,
+      "bank": "83",
+      "target": "8386F1",
+      "use": "83A9BF",
+      "meaning": "Schedule the landing sequence."
+    },
+    {
+      "at": "83A9C3",
+      "width": 3,
+      "bank": "82",
+      "target": "828174",
+      "use": "83A9C2",
+      "meaning": "Apply gravity and integrate."
+    },
+    {
+      "at": "83A9C7",
+      "width": 2,
+      "bank": "83",
+      "target": "83AB4A",
+      "use": "83A9C6",
+      "meaning": "Clamp downward speed after movement."
+    },
+    {
+      "at": "83A9CA",
+      "width": 3,
+      "bank": "84",
+      "target": "848EEA",
+      "use": "83A9C9",
+      "meaning": "Advance sequence."
+    },
+    {
+      "at": "83A9CE",
+      "width": 2,
+      "bank": "83",
+      "target": "83AB1A",
+      "use": "83A9CD",
+      "meaning": "Check lateral contacts."
+    },
+    {
+      "at": "83A9D9",
+      "width": 3,
+      "bank": "84",
+      "target": "848F07",
+      "use": "83A9D8",
+      "meaning": "Select sequence three once."
+    },
+    {
+      "at": "83A9E9",
+      "width": 2,
+      "bank": "83",
+      "target": "8386F1",
+      "use": "83A9E8",
+      "meaning": "Set offset 0 or 2 and reset the entry byte."
+    },
+    {
+      "at": "83A9EC",
+      "width": 3,
+      "bank": "84",
+      "target": "848EEA",
+      "use": "83A9EB",
+      "meaning": "Only step the sequence, with no motion call."
+    },
+    {
+      "at": "83A9FB",
+      "width": 3,
+      "bank": "84",
+      "target": "848F07",
+      "use": "83A9FA",
+      "meaning": "Start sequence four."
+    },
+    {
+      "at": "83AA1B",
+      "width": 2,
+      "bank": "83",
+      "target": "8386F1",
+      "use": "83AA1A",
+      "meaning": "Schedule rise or settle."
+    },
+    {
+      "at": "83AA1E",
+      "width": 3,
+      "bank": "84",
+      "target": "848EEA",
+      "use": "83AA1D",
+      "meaning": "Advance the sequence."
+    },
+    {
+      "at": "83AA2B",
+      "width": 3,
+      "bank": "84",
+      "target": "848F07",
+      "use": "83AA2A",
+      "meaning": "Start sequence five on entry."
+    },
+    {
+      "at": "83AA35",
+      "width": 2,
+      "bank": "83",
+      "target": "8386F1",
+      "use": "83AA34",
+      "meaning": "End marker requests pool $0A."
+    },
+    {
+      "at": "83AA38",
+      "width": 3,
+      "bank": "84",
+      "target": "848EEA",
+      "use": "83AA37",
+      "meaning": "Advance the sequence."
+    },
+    {
+      "at": "83AA51",
+      "width": 3,
+      "bank": "84",
+      "target": "848F07",
+      "use": "83AA50",
+      "meaning": "Select sequence six."
+    },
+    {
+      "at": "83AA66",
+      "width": 3,
+      "bank": "84",
+      "target": "848EEA",
+      "use": "83AA65",
+      "meaning": "Advance the sequence."
+    },
+    {
+      "at": "83AA85",
+      "width": 3,
+      "bank": "84",
+      "target": "848F07",
+      "use": "83AA84",
+      "meaning": "Select sequence seven."
+    },
+    {
+      "at": "83AA9B",
+      "width": 2,
+      "bank": "83",
+      "target": "8386F1",
+      "use": "83AA9A",
+      "meaning": "Schedule $10."
+    },
+    {
+      "at": "83AAAF",
+      "width": 3,
+      "bank": "84",
+      "target": "848EEA",
+      "use": "83AAAE",
+      "meaning": "Step the sequence."
+    },
+    {
+      "at": "83AAB3",
+      "width": 2,
+      "bank": "83",
+      "target": "83AB38",
+      "use": "83AAB2",
+      "meaning": "Write X and Y back to the player."
+    },
+    {
+      "at": "83AAD4",
+      "width": 3,
+      "bank": "84",
+      "target": "848F07",
+      "use": "83AAD3",
+      "meaning": "Start sequence eight."
+    },
+    {
+      "at": "83AAD8",
+      "width": 2,
+      "bank": "83",
+      "target": "83AB38",
+      "use": "83AAD7",
+      "meaning": "Immediately synchronize the player and return."
+    },
+    {
+      "at": "83AAEA",
+      "width": 2,
+      "bank": "83",
+      "target": "8386F1",
+      "use": "83AAE9",
+      "meaning": "Schedule action $0C."
+    },
+    {
+      "at": "83AAED",
+      "width": 3,
+      "bank": "82",
+      "target": "828174",
+      "use": "83AAEC",
+      "meaning": "Apply gravity and move."
+    },
+    {
+      "at": "83AAF1",
+      "width": 2,
+      "bank": "83",
+      "target": "83AB4A",
+      "use": "83AAF0",
+      "meaning": "Limit downward speed after integration."
+    },
+    {
+      "at": "83AAF4",
+      "width": 2,
+      "bank": "83",
+      "target": "83AB38",
+      "use": "83AAF3",
+      "meaning": "Synchronize player. No local sequence step on this path."
+    },
+    {
+      "at": "83AAFF",
+      "width": 3,
+      "bank": "84",
+      "target": "848F07",
+      "use": "83AAFE",
+      "meaning": "Start sequence nine."
+    },
+    {
+      "at": "83AB0B",
+      "width": 3,
+      "bank": "84",
+      "target": "848EEA",
+      "use": "83AB0A",
+      "meaning": "Advance even on the marker visit."
+    },
+    {
+      "at": "83AB17",
+      "width": 3,
+      "bank": "82",
+      "target": "8283A3",
+      "use": "83AB16",
+      "meaning": "Tail release without a placement lookup."
+    },
+    {
+      "at": "83AB35",
+      "width": 2,
+      "bank": "83",
+      "target": "8386F1",
+      "use": "83AB34",
+      "meaning": "Schedule the turn pause."
+    },
+    {
+      "at": "8491D6",
+      "width": 2,
+      "bank": "84",
+      "target": "8492AC",
+      "use": "8491D5",
+      "meaning": "Horizontal response uses the saved X."
+    },
+    {
+      "at": "8491D9",
+      "width": 2,
+      "bank": "84",
+      "target": "8491ED",
+      "use": "8491D8",
+      "meaning": "Vertical response uses the saved Y."
+    },
+    {
+      "at": "849B20",
+      "width": 3,
+      "bank": "84",
+      "target": "849C0E",
+      "use": "849B1F",
+      "meaning": "Test both rectangles."
+    },
+    {
+      "at": "849B26",
+      "width": 2,
+      "bank": "84",
+      "target": "849D07",
+      "use": "849B25",
+      "meaning": "Resolve an overlap with the player."
+    },
+    {
+      "at": "849B36",
+      "width": 3,
+      "bank": "84",
+      "target": "849C0E",
+      "use": "849B35",
+      "meaning": "Rectangle check."
+    },
+    {
+      "at": "849B3C",
+      "width": 2,
+      "bank": "84",
+      "target": "849D7E",
+      "use": "849B3B",
+      "meaning": "Alternate response."
+    },
+    {
+      "at": "849B65",
+      "width": 3,
+      "bank": "84",
+      "target": "849C0E",
+      "use": "849B64",
+      "meaning": "Test rectangles."
+    },
+    {
+      "at": "849B6B",
+      "width": 2,
+      "bank": "84",
+      "target": "849E10",
+      "use": "849B6A",
+      "meaning": "Resolve the first eligible overlap."
+    },
+    {
+      "at": "849ECA",
+      "width": 3,
+      "bank": "84",
+      "target": "84A544",
+      "use": "849EC9",
+      "meaning": "Shared position calculation."
+    },
+    {
+      "at": "80E583",
+      "width": 2,
+      "bank": "80",
+      "target": "80E596",
+      "use": "80E582",
+      "meaning": "Complete current mapping."
+    },
+    {
+      "at": "80F9D7",
+      "width": 3,
+      "bank": "84",
+      "target": "84AE3D",
+      "use": "80F9D6",
+      "meaning": "Long call to the stage 06 parent in bank $84."
+    },
+    {
+      "at": "84AF18",
+      "width": 2,
+      "bank": "84",
+      "target": "84B629",
+      "use": "84AF17",
+      "meaning": "Check for a goo batch before this update resolves weapon damage."
+    },
+    {
+      "at": "84AF27",
+      "width": 3,
+      "bank": "84",
+      "target": "849B43",
+      "use": "84AF26",
+      "meaning": "Shared weapon response for the parent."
+    },
+    {
+      "at": "84B631",
+      "width": 3,
+      "bank": "84",
+      "target": "849086",
+      "use": "84B630",
+      "meaning": "Take one random draw before the HP and live-count checks."
+    },
+    {
+      "at": "84B64E",
+      "width": 2,
+      "bank": "84",
+      "target": "84B657",
+      "use": "84B64D",
+      "meaning": "Try one descending batch."
+    },
+    {
+      "at": "84B65D",
+      "width": 3,
+      "bank": "82",
+      "target": "828358",
+      "use": "84B65C",
+      "meaning": "Find the first empty projectile slot."
+    },
+    {
+      "at": "80F7C5",
+      "width": 2,
+      "bank": "80",
+      "target": "80F871",
+      "use": "80D4FD",
+      "meaning": "Selector $19 at twice its ID in the bank $80 directory based at $F793."
+    }
+  ],
+  "gaps": [
+    "Static source difference at $84:B636. ThunderSlimer.cs and the encounter notes require a nonzero roll and sufficient HP loss. The original BEQ goes directly to the live-count check on zero. For example, a zero roll and no loss can launch with +$37 clear. The nonzero path uses an unsigned byte difference.",
+    "SlimerProjectile.cs releases on timer <= 0. The original tests equality only after DEC, then the negative bit after an extra subtraction. Starting from 120 with an input edge on each of 20 eligible visits reaches zero without a burst. With no edge on visit 21 the byte wraps to 255. Player health and outside-camera checks can independently terminate this example.",
+    "The C# implementation keeps a fixed goo hitbox and resumes movement directly on a wall. The original changes +$20 to $C307 in pool and hold and pauses motion during action $04. The original attachment choice uses +$2F, including reentries, rather than just the current action. These differences have not been checked in a live encounter.",
+    "DBR $86 is assumed on normal data reads. No exhaustive trace of alternate weapon handlers, shared ride behavior, parent teardown or global slot reclamation was attempted. No emulator, stage replay or build was used."
+  ]
+}

@@ -1,0 +1,2241 @@
+{
+  "id": "x3-pool-f8d8-1f",
+  "game": "X3",
+  "title": "Byte magnet and player carriers in the X3 projectile pool",
+  "summary": "X3 USA, SHA-1 B226F7EC59283B05C1E276E2F433893F45027CAC. The eight type 3 placements of Byte ($47) span stages 01 through 08. His runtime-only projectile $1F uses a separate eight-slot pool. The magnet, lift and slam share one controller. All three consume their parent marker on allocation failure. The magnet sees mirrored parent states, while each carrier checks player admission once. Counts refer to calls entering the relevant phase.",
+  "sources": [
+    "docs/bosses/X3.md",
+    "docs/bosses/encounters/X3-Byte.md",
+    "docs/parity/x3-tornado-fang/README.md",
+    "XSharp.Bosses.X3/ByteAttack.cs",
+    "XSharp.Bosses.X3/ByteOfficer.cs"
+  ],
+  "blocks": [
+    {
+      "at": "02D6F8",
+      "m": 8,
+      "x": 8,
+      "role": "Update both velocity words before moving the lift.",
+      "notes": {
+        "02D6FE": "Mask to one unsigned byte. Negating A minus V computes V minus A modulo 65536.",
+        "02D707": "With +$1E equal to $10 the first vertical speed is $07F0.",
+        "02D70C": "The same calculation consumes +$1F for X. No zero store to that byte occurs in the constructor or variant initializer.",
+        "02D717": "Rejoin the signed, fractional position step."
+      },
+      "count": 17
+    },
+    {
+      "at": "02D78F",
+      "m": 16,
+      "x": 8,
+      "role": "Add X velocity and subtract Y velocity across three-byte positions.",
+      "notes": {
+        "02D793": "The low word combines a fractional byte and the integer low byte.",
+        "02D79F": "Extend a negative speed with $FF into the top coordinate byte.",
+        "02D7A9": "Positive speed moves upward.",
+        "02D7BB": "Subtract the sign extension with the low-word borrow."
+      },
+      "count": 25
+    },
+    {
+      "at": "02D7C1",
+      "m": 8,
+      "x": 8,
+      "role": "Return to the lift contact call.",
+      "notes": {
+        "02D7C1": "The path from $B47D restores narrow widths."
+      },
+      "count": 1
+    },
+    {
+      "at": "02D7F3",
+      "m": 8,
+      "x": 8,
+      "role": "Add signed horizontal velocity to the fractional position.",
+      "notes": {
+        "02D7F8": "Add the speed and retain carry for the top byte.",
+        "02D800": "Negative velocities require a $FF extension.",
+        "02D804": "Nonnegative velocities add only the carry."
+      },
+      "count": 12
+    },
+    {
+      "at": "02D809",
+      "m": 8,
+      "x": 8,
+      "role": "Return after nonnegative movement.",
+      "notes": {
+        "02D809": "The two projectile callers both entered with narrow widths."
+      },
+      "count": 1
+    },
+    {
+      "at": "02D80A",
+      "m": 8,
+      "x": 8,
+      "role": "Propagate the negative extension.",
+      "notes": {
+        "02D80C": "Carry is still the low-word carry."
+      },
+      "count": 4
+    },
+    {
+      "at": "02D811",
+      "m": 8,
+      "x": 8,
+      "role": "Return after negative movement.",
+      "notes": {
+        "02D811": "The caller next queries contact."
+      },
+      "count": 1
+    },
+    {
+      "at": "02D859",
+      "m": 8,
+      "x": 16,
+      "role": "Scan forty small records for the optional effect.",
+      "notes": {
+        "02D85B": "This first slot is outside the $1318 projectile pool.",
+        "02D861": "The success tail forces the zero flag.",
+        "02D865": "The stride here is only $20.",
+        "02D870": "Failure returns one."
+      },
+      "count": 13
+    },
+    {
+      "at": "02D8C1",
+      "m": 16,
+      "x": 16,
+      "role": "Report a free small slot.",
+      "notes": {
+        "02D8C1": "Keep X wide, return with byte A and Z set."
+      },
+      "count": 2
+    },
+    {
+      "at": "02D8DE",
+      "m": 8,
+      "x": 16,
+      "role": "Reserve from the same eight-slot range.",
+      "notes": {
+        "02D8E3": "Read a full word. Status zero with nonzero main state still fails.",
+        "02D8EA": "The stride is $40, not the small effect stride.",
+        "02D8EE": "The final candidate is $14D8."
+      },
+      "count": 11
+    },
+    {
+      "at": "02D8F5",
+      "m": 8,
+      "x": 16,
+      "role": "Report exhaustion.",
+      "notes": {
+        "02D8F5": "A equals one and Z is clear. No slot was claimed."
+      },
+      "count": 2
+    },
+    {
+      "at": "02D8F8",
+      "m": 16,
+      "x": 16,
+      "role": "Provide a default byte on a vacant word.",
+      "notes": {
+        "02D8FC": "Byte later replaces this value of three with $1B.",
+        "02D8FF": "Explicitly set Z while retaining the word index."
+      },
+      "count": 5
+    },
+    {
+      "at": "02D933",
+      "m": 8,
+      "x": 8,
+      "role": "Clear four pairs of bytes on release.",
+      "notes": {
+        "02D935": "Reset status and main state together.",
+        "02D937": "Reset both inner selectors.",
+        "02D93B": "This final clear leaves fractions, accelerations, owner and timers alone."
+      },
+      "count": 7
+    },
+    {
+      "at": "02DA99",
+      "m": 8,
+      "x": 8,
+      "role": "Check X against a half-open interval.",
+      "notes": {
+        "02DAAB": "Player minus parent.",
+        "02DAB4": "With Y = $38 accept signed deltas from -56 through +55."
+      },
+      "count": 15
+    },
+    {
+      "at": "02DAB8",
+      "m": 8,
+      "x": 8,
+      "role": "Apply the same rule to Y.",
+      "notes": {
+        "02DAD3": "Y = $40 accepts -64 through +63."
+      },
+      "count": 15
+    },
+    {
+      "at": "02DAD6",
+      "m": 8,
+      "x": 8,
+      "role": "Report inside.",
+      "notes": {
+        "02DAD6": "Clear carry after restoring status."
+      },
+      "count": 2
+    },
+    {
+      "at": "02DAD8",
+      "m": 16,
+      "x": 8,
+      "role": "Restore status outside.",
+      "notes": {
+        "02DAD8": "Both tests converge here."
+      },
+      "count": 1
+    },
+    {
+      "at": "02DAD9",
+      "m": 8,
+      "x": 8,
+      "role": "Report outside.",
+      "notes": {
+        "02DAD9": "Carry set."
+      },
+      "count": 2
+    },
+    {
+      "at": "04C0F7",
+      "m": 8,
+      "x": 8,
+      "role": "Rebuild contact from the record and saved position.",
+      "notes": {
+        "04C0FD": "Skip if collision reference is zero.",
+        "04C104": "D is now zero and X points at the record.",
+        "04C10C": "Clear the low contact byte while keeping its neighbor.",
+        "04C111": "The second axis follows the horizontal test."
+      },
+      "count": 17
+    },
+    {
+      "at": "04C116",
+      "m": 8,
+      "x": 8,
+      "role": "Resume variant logic.",
+      "notes": {
+        "04C116": "Status has been restored."
+      },
+      "count": 1
+    },
+    {
+      "at": "04C117",
+      "m": 16,
+      "x": 16,
+      "role": "Handle stationary Y and zero vertical velocity.",
+      "notes": {
+        "04C119": "Zero scratch word still allows lower probes.",
+        "04C11B": "Otherwise return with both widths narrow."
+      },
+      "count": 4
+    },
+    {
+      "at": "04C11E",
+      "m": 16,
+      "x": 16,
+      "role": "Break a Y coordinate tie using vertical velocity.",
+      "notes": {
+        "04C122": "A positive velocity selects the upper edge.",
+        "04C124": "Negative selects the lower edge."
+      },
+      "count": 4
+    },
+    {
+      "at": "04C126",
+      "m": 16,
+      "x": 16,
+      "role": "Select the second axis by signed coordinate change.",
+      "notes": {
+        "04C128": "Compare current and saved integer Y.",
+        "04C12A": "Only a tie consults speed.",
+        "04C12C": "An increase chooses the lower edge."
+      },
+      "count": 5
+    },
+    {
+      "at": "04C130",
+      "m": 8,
+      "x": 16,
+      "role": "Compute the upper midpoint probe.",
+      "notes": {
+        "04C136": "Subtract the vertical extent at offset eight from the base offset six.",
+        "04C140": "Direction bit six can negate the horizontal reference.",
+        "04C14A": "An accepted probe skips the two corners."
+      },
+      "count": 13
+    },
+    {
+      "at": "04C14C",
+      "m": 8,
+      "x": 16,
+      "role": "Try upper corners in order.",
+      "notes": {
+        "04C159": "Subtract the horizontal extent.",
+        "04C161": "Skip the final corner on a nonzero return.",
+        "04C170": "Add the same extent for the opposite corner."
+      },
+      "count": 23
+    },
+    {
+      "at": "04C17B",
+      "m": 16,
+      "x": 16,
+      "role": "Stage the lower probe mode.",
+      "notes": {
+        "04C185": "A nonzero global changes four to six.",
+        "04C18C": "A nonzero local byte overrides both with zero.",
+        "04C190": "Set the high bit for the first probe."
+      },
+      "count": 12
+    },
+    {
+      "at": "04C196",
+      "m": 8,
+      "x": 16,
+      "role": "Try the lower midpoint.",
+      "notes": {
+        "04C19A": "Add the vertical extent in place of subtraction.",
+        "04C1AE": "Stop on the first nonzero return."
+      },
+      "count": 12
+    },
+    {
+      "at": "04C1B0",
+      "m": 8,
+      "x": 16,
+      "role": "Try lower corners.",
+      "notes": {
+        "04C1B2": "Clear the midpoint flag.",
+        "04C1CB": "A nonzero first corner skips the second.",
+        "04C1DA": "Use the positive horizontal extent last."
+      },
+      "count": 26
+    },
+    {
+      "at": "04C1E5",
+      "m": 16,
+      "x": 16,
+      "role": "Read displacement and collision parameters.",
+      "notes": {
+        "04C1EA": "Subtract saved X before applying offsets.",
+        "04C1F0": "No horizontal change takes the alternate path.",
+        "04C1F4": "Indexed data uses the current data bank."
+      },
+      "count": 10
+    },
+    {
+      "at": "04C1F9",
+      "m": 8,
+      "x": 16,
+      "role": "Apply facing and displacement to the horizontal probe.",
+      "notes": {
+        "04C1F9": "BIT copied child flag six into V.",
+        "04C200": "Test the low displacement byte for its sign.",
+        "04C203": "Negative movement subtracts the horizontal extent."
+      },
+      "count": 8
+    },
+    {
+      "at": "04C208",
+      "m": 8,
+      "x": 16,
+      "role": "Probe the side midpoint, then the other two heights if needed.",
+      "notes": {
+        "04C209": "Positive movement adds the horizontal extent.",
+        "04C216": "Stop after a nonzero midpoint return.",
+        "04C222": "The upper trial adds the inset after subtracting the extent.",
+        "04C236": "The lower trial subtracts the inset after adding the extent."
+      },
+      "count": 25
+    },
+    {
+      "at": "04C240",
+      "m": 16,
+      "x": 16,
+      "role": "Return from the first axis with words enabled.",
+      "notes": {
+        "04C240": "The vertical classifier follows."
+      },
+      "count": 1
+    },
+    {
+      "at": "04D6AF",
+      "m": 16,
+      "x": 8,
+      "role": "Allocate an independent small effect.",
+      "notes": {
+        "04D6B7": "Exhaustion skips every child write.",
+        "04D6BE": "This separate pool receives ID $02.",
+        "04D6CA": "The high staged byte becomes variant five.",
+        "04D6DE": "Both outcomes restore the saved status."
+      },
+      "count": 18
+    },
+    {
+      "at": "04D6DF",
+      "m": 8,
+      "x": 8,
+      "role": "Exit to the projectile bridge.",
+      "notes": {
+        "04D6DF": "The magnet had already selected state four."
+      },
+      "count": 1
+    },
+    {
+      "at": "04D6E0",
+      "m": 8,
+      "x": 8,
+      "role": "Magnet expiration requests an auxiliary record.",
+      "notes": {
+        "04D6E3": "Forward control value $23. No driver data is needed.",
+        "04D6EB": "Stage integer coordinates in absolute scratch.",
+        "04D6F6": "Provide two bytes $08 and $05 for the auxiliary constructor."
+      },
+      "count": 11
+    },
+    {
+      "at": "04D8D5",
+      "m": 8,
+      "x": 8,
+      "role": "Parent precheck masks the high bit.",
+      "notes": {
+        "04D8D8": "Unlike the carrier initializer, only the low seven bits count here.",
+        "04D8DE": "Write one if they are zero."
+      },
+      "count": 6
+    },
+    {
+      "at": "05B333",
+      "m": 8,
+      "x": 8,
+      "role": "Dispatch six even main states.",
+      "notes": {
+        "05B333": "The byte at +$01 already indexes words. This code does not test the range."
+      },
+      "count": 2
+    },
+    {
+      "at": "05B344",
+      "m": 8,
+      "x": 8,
+      "role": "State six tests sign first and then decrements a byte.",
+      "notes": {
+        "05B346": "Negative skips the counter entirely.",
+        "05B348": "An initial zero wraps to $FF and continues active work.",
+        "05B34A": "A nonzero result resumes the variant without rewriting +$01."
+      },
+      "count": 5
+    },
+    {
+      "at": "05B350",
+      "m": 8,
+      "x": 8,
+      "role": "State eight alters only the inner selector before the active path.",
+      "notes": {
+        "05B352": "For variant zero this selects the countdown without seeding its timer."
+      },
+      "count": 3
+    },
+    {
+      "at": "05B356",
+      "m": 8,
+      "x": 8,
+      "role": "State ten delegates immediately.",
+      "notes": {
+        "05B356": "The far destination inherits the bridge return."
+      },
+      "count": 1
+    },
+    {
+      "at": "05B35A",
+      "m": 8,
+      "x": 8,
+      "role": "Shared resumption of the active dispatch.",
+      "notes": {
+        "05B35A": "Outer states six and eight can reach this jump."
+      },
+      "count": 1
+    },
+    {
+      "at": "05B35D",
+      "m": 8,
+      "x": 8,
+      "role": "Select a variant initializer.",
+      "notes": {
+        "05B35D": "There is no shift. Offsets 00, 02 and 04 select word entries."
+      },
+      "count": 2
+    },
+    {
+      "at": "05B368",
+      "m": 8,
+      "x": 8,
+      "role": "Variant zero chooses horizontal speed from bit six.",
+      "notes": {
+        "05B36A": "Set state two before handing off to the shared service.",
+        "05B370": "Clear selects the negative sign."
+      },
+      "count": 7
+    },
+    {
+      "at": "05B376",
+      "m": 8,
+      "x": 8,
+      "role": "Complete the signed horizontal velocity and install a word reference.",
+      "notes": {
+        "05B378": "The high byte is $04 or $FC.",
+        "05B37A": "Clear the fractional byte for an exact signed speed of four.",
+        "05B384": "Select $0B before the tail call."
+      },
+      "count": 9
+    },
+    {
+      "at": "05B38A",
+      "m": 8,
+      "x": 8,
+      "role": "Variant two rejects a zero player byte.",
+      "notes": {
+        "05B38D": "Only the nonzero branch initializes travel.",
+        "05B391": "State four is scheduled. The release service is not called on this return."
+      },
+      "count": 5
+    },
+    {
+      "at": "05B394",
+      "m": 8,
+      "x": 8,
+      "role": "Set bit six and two paired bytes for accepted vertical travel.",
+      "notes": {
+        "05B396": "TSB preserves the other status bits.",
+        "05B3A0": "Both +$26 and +$27 receive two."
+      },
+      "count": 8
+    },
+    {
+      "at": "05B3A4",
+      "m": 16,
+      "x": 8,
+      "role": "Set vertical motion and copy both player coordinates as words.",
+      "notes": {
+        "05B3A7": "Positive $0800 precedes the shared vertical update.",
+        "05B3A9": "Disable horizontal velocity.",
+        "05B3B0": "No fractional player coordinate is read."
+      },
+      "count": 10
+    },
+    {
+      "at": "05B3BC",
+      "m": 8,
+      "x": 8,
+      "role": "Set the vertical adjustment byte and return.",
+      "notes": {
+        "05B3BE": "The byte write is separate from the preceding word stores."
+      },
+      "count": 3
+    },
+    {
+      "at": "05B3C1",
+      "m": 8,
+      "x": 8,
+      "role": "Variant four uses the same admission test.",
+      "notes": {
+        "05B3C4": "A later active update does not repeat this test.",
+        "05B3C8": "Zero arranges release at the next main dispatch."
+      },
+      "count": 5
+    },
+    {
+      "at": "05B3CB",
+      "m": 8,
+      "x": 8,
+      "role": "Set up the faster horizontal branch.",
+      "notes": {
+        "05B3D7": "Copy two into both paired bytes.",
+        "05B3DD": "A set direction bit selects positive six."
+      },
+      "count": 12
+    },
+    {
+      "at": "05B3E3",
+      "m": 8,
+      "x": 8,
+      "role": "Finish the speed word and change accumulator width.",
+      "notes": {
+        "05B3E5": "The negative alternative uses $FA00 after the following zero store."
+      },
+      "count": 4
+    },
+    {
+      "at": "05B3EB",
+      "m": 16,
+      "x": 8,
+      "role": "Clear vertical speed and take both player coordinates.",
+      "notes": {
+        "05B3EB": "The slam uses a horizontal-only helper.",
+        "05B3F2": "This reads the player location only on initialization."
+      },
+      "count": 8
+    },
+    {
+      "at": "05B3FE",
+      "m": 8,
+      "x": 8,
+      "role": "Return without a first movement step.",
+      "notes": {
+        "05B3FE": "Active work needs another dispatch."
+      },
+      "count": 1
+    },
+    {
+      "at": "05B3FF",
+      "m": 8,
+      "x": 8,
+      "role": "Choose the variant for active work.",
+      "notes": {
+        "05B3FF": "Reuse the same unscaled selector as initialization."
+      },
+      "count": 2
+    },
+    {
+      "at": "05B40A",
+      "m": 8,
+      "x": 8,
+      "role": "Allow an immediate exit in variant zero.",
+      "notes": {
+        "05B40D": "An exact $04 bypasses both phases.",
+        "05B411": "This schedules state four and skips the extra service at $B471."
+      },
+      "count": 5
+    },
+    {
+      "at": "05B414",
+      "m": 8,
+      "x": 8,
+      "role": "Choose travel or countdown.",
+      "notes": {
+        "05B416": "Read the phase as an even displacement."
+      },
+      "count": 2
+    },
+    {
+      "at": "05B41D",
+      "m": 8,
+      "x": 8,
+      "role": "Travel, test horizontal contact and choose the next update.",
+      "notes": {
+        "05B41D": "Motion precedes the contact query.",
+        "05B427": "Only the low two bits enter this branch.",
+        "05B42F": "Two byte stores install $01E0 in little-endian order.",
+        "05B439": "Change sequence only on contact.",
+        "05B43D": "Both paths still reach the shared update. The timer is untouched on this call."
+      },
+      "count": 15
+    },
+    {
+      "at": "05B445",
+      "m": 8,
+      "x": 8,
+      "role": "Predecrement the word timer.",
+      "notes": {
+        "05B447": "The full word counts from $01E0 to zero. An unset zero would wrap to $FFFF."
+      },
+      "count": 3
+    },
+    {
+      "at": "05B44B",
+      "m": 8,
+      "x": 8,
+      "role": "Expire or consult three conditions before displacing the player.",
+      "notes": {
+        "05B44B": "The decrement zero flag survives SEP. Normal expiration is on countdown update 480.",
+        "05B452": "Both consecutive globals must be four to force this early exit.",
+        "05B45E": "Any low bit set bypasses the local displacement only.",
+        "05B465": "Even a skipped displacement runs the common update."
+      },
+      "count": 13
+    },
+    {
+      "at": "05B46D",
+      "m": 8,
+      "x": 8,
+      "role": "End the countdown through a separate service.",
+      "notes": {
+        "05B46F": "Write main state four before the tail call."
+      },
+      "count": 3
+    },
+    {
+      "at": "05B475",
+      "m": 8,
+      "x": 8,
+      "role": "Variant two moves vertically only while its phase is zero.",
+      "notes": {
+        "05B477": "Any nonzero phase selects the hold path.",
+        "05B479": "Adjust each saved coordinate low byte separately.",
+        "05B487": "This variant additionally accepts bit three.",
+        "05B48D": "A contact sets phase four before setting its byte timer.",
+        "05B493": "Contact returns through another service before the Y stores at $B497."
+      },
+      "count": 14
+    },
+    {
+      "at": "05B497",
+      "m": 8,
+      "x": 8,
+      "role": "Continue vertical movement by copying Y only.",
+      "notes": {
+        "05B499": "Copy low then high as independent byte stores. Player X is untouched."
+      },
+      "count": 5
+    },
+    {
+      "at": "05B4A2",
+      "m": 8,
+      "x": 8,
+      "role": "Hold player Y and then decrement the low timer byte.",
+      "notes": {
+        "05B4A4": "Copy even on the last hold call.",
+        "05B4AC": "The high byte at +$3B is irrelevant here.",
+        "05B4B2": "The twentieth ordinary hold update schedules state four."
+      },
+      "count": 9
+    },
+    {
+      "at": "05B4B5",
+      "m": 8,
+      "x": 8,
+      "role": "Variant four moves horizontally then tests two contact bits.",
+      "notes": {
+        "05B4B5": "Only the saved X low byte is adjusted.",
+        "05B4C3": "No contact lets both coordinates propagate.",
+        "05B4C7": "Contact schedules release without a hold interval."
+      },
+      "count": 9
+    },
+    {
+      "at": "05B4CD",
+      "m": 8,
+      "x": 8,
+      "role": "Copy both player coordinates on the no-contact path.",
+      "notes": {
+        "05B4D1": "A word store replaces both bytes of player X.",
+        "05B4D6": "Y is replaced despite horizontal travel. Its fraction stays unchanged."
+      },
+      "count": 6
+    },
+    {
+      "at": "05B4DB",
+      "m": 8,
+      "x": 8,
+      "role": "End the no-contact path.",
+      "notes": {
+        "05B4DB": "Accumulator and indices are narrow here."
+      },
+      "count": 1
+    },
+    {
+      "at": "05B4DC",
+      "m": 8,
+      "x": 8,
+      "role": "Execute main state four.",
+      "notes": {
+        "05B4DC": "No variant-specific cleanup precedes this tail."
+      },
+      "count": 1
+    },
+    {
+      "at": "05B4E0",
+      "m": 8,
+      "x": 8,
+      "role": "Object X low byte at least $80 selects a negative step.",
+      "notes": {
+        "05B4E2": "Test bit seven of the low byte only.",
+        "05B4E6": "The step is minus one in absolute scratch.",
+        "05B4EC": "Form ($F0 minus player X low) modulo 256."
+      },
+      "count": 8
+    },
+    {
+      "at": "05B4F1",
+      "m": 8,
+      "x": 8,
+      "role": "Use a positive step on the other side, then apply unsigned thresholds.",
+      "notes": {
+        "05B4F3": "Choose plus one when the object low byte is below $80.",
+        "05B4FA": "Form (player X low minus $10) modulo 256.",
+        "05B4FE": "A result at least $48 blocks the step, including wrapped values.",
+        "05B506": "Distances zero through 29 skip the clock test.",
+        "05B50F": "Only the low byte changes. There is no carry to the neighboring byte."
+      },
+      "count": 16
+    },
+    {
+      "at": "05B513",
+      "m": 8,
+      "x": 8,
+      "role": "For distances 30 through 49, gate on the low counter bit.",
+      "notes": {
+        "05B518": "Even $09CC rejoins the common addition."
+      },
+      "count": 4
+    },
+    {
+      "at": "05B51B",
+      "m": 8,
+      "x": 8,
+      "role": "For distances 50 through 71, gate on two counter bits.",
+      "notes": {
+        "05B520": "Only $09CC divisible by four takes the step."
+      },
+      "count": 4
+    },
+    {
+      "at": "3CC444",
+      "m": 8,
+      "x": 8,
+      "role": "Dispatch the regular parent.",
+      "notes": {
+        "3CC446": "The second word reaches the active controller."
+      },
+      "count": 3
+    },
+    {
+      "at": "3CC636",
+      "m": 8,
+      "x": 8,
+      "role": "Call the active parent action.",
+      "notes": {
+        "3CC640": "Four pointers cover wait, throw, intermediate action and carrier action."
+      },
+      "count": 4
+    },
+    {
+      "at": "3CC643",
+      "m": 8,
+      "x": 8,
+      "role": "Resolve parent status before publishing the state.",
+      "notes": {
+        "3CC647": "Negative takes the exit path.",
+        "3CC64D": "Zero health also exits.",
+        "3CC657": "Record a contact result for later rush logic."
+      },
+      "count": 10
+    },
+    {
+      "at": "3CC65B",
+      "m": 8,
+      "x": 8,
+      "role": "Alternate result rejoins state publication.",
+      "notes": {
+        "3CC66D": "Publish after updating status."
+      },
+      "count": 9
+    },
+    {
+      "at": "3CC66F",
+      "m": 8,
+      "x": 8,
+      "role": "Parent exit writes main state four.",
+      "notes": {
+        "3CC674": "The next mirror update exposes this to the magnet.",
+        "3CC678": "Clear both lower selectors."
+      },
+      "count": 13
+    },
+    {
+      "at": "3CC690",
+      "m": 8,
+      "x": 8,
+      "role": "Publish all three Byte selectors.",
+      "notes": {
+        "3CC692": "Read by the magnet before its phase table.",
+        "3CC697": "Action four is rush.",
+        "3CC69C": "Rush substate four signals impact."
+      },
+      "count": 9
+    },
+    {
+      "at": "3CC6E2",
+      "m": 8,
+      "x": 8,
+      "role": "Choose the throw phase.",
+      "notes": {
+        "3CC6E2": "Third selector is an even byte offset."
+      },
+      "count": 2
+    },
+    {
+      "at": "3CC6ED",
+      "m": 8,
+      "x": 8,
+      "role": "Prepare the magnet request.",
+      "notes": {
+        "3CC6F1": "Clear the request latch before starting sequence $0E."
+      },
+      "count": 6
+    },
+    {
+      "at": "3CC6FA",
+      "m": 8,
+      "x": 8,
+      "role": "Consume a throw marker at most once.",
+      "notes": {
+        "3CC702": "Wait for bit six.",
+        "3CC704": "Increment before allocation. A failed attempt is still consumed.",
+        "3CC70B": "The same call can observe bit seven and advance."
+      },
+      "count": 14
+    },
+    {
+      "at": "3CC72D",
+      "m": 8,
+      "x": 8,
+      "role": "Dispatch rush.",
+      "notes": {
+        "3CC72F": "The second word checks contact."
+      },
+      "count": 2
+    },
+    {
+      "at": "3CC755",
+      "m": 8,
+      "x": 8,
+      "role": "Separate player contact from wall impact.",
+      "notes": {
+        "3CC75B": "Wait until the sequence reaches its high-bit marker.",
+        "3CC76E": "Without the stored contact, test the terrain.",
+        "3CC776": "Action six enters the carrier sequence.",
+        "3CC77A": "Reset the latch."
+      },
+      "count": 19
+    },
+    {
+      "at": "3CC783",
+      "m": 8,
+      "x": 8,
+      "role": "Publishable impact condition.",
+      "notes": {
+        "3CC789": "Either low bit qualifies.",
+        "3CC79D": "Substate four within action four ends a held magnet."
+      },
+      "count": 13
+    },
+    {
+      "at": "3CC7DC",
+      "m": 8,
+      "x": 8,
+      "role": "Choose the carrier action phase.",
+      "notes": {
+        "3CC7DE": "The first and fourth words lead to the two producers."
+      },
+      "count": 2
+    },
+    {
+      "at": "3CC7E9",
+      "m": 8,
+      "x": 8,
+      "role": "Consume the vertical marker and wait for completion.",
+      "notes": {
+        "3CC7F1": "Without bit six there is no attempt.",
+        "3CC7F6": "Increment after the call regardless of capacity."
+      },
+      "count": 8
+    },
+    {
+      "at": "3CC7F9",
+      "m": 8,
+      "x": 8,
+      "role": "Wait for completion after the lift attempt.",
+      "notes": {
+        "3CC803": "Set a ten-update delay once the completion bit is observed."
+      },
+      "count": 9
+    },
+    {
+      "at": "3CC80C",
+      "m": 8,
+      "x": 8,
+      "role": "Count down to the range phase.",
+      "notes": {
+        "3CC812": "A nonzero count returns at $C80B."
+      },
+      "count": 6
+    },
+    {
+      "at": "3CC819",
+      "m": 8,
+      "x": 8,
+      "role": "Check two ranges before enabling the second marker.",
+      "notes": {
+        "3CC823": "Carry set on the first test abandons the action.",
+        "3CC82B": "Carry set on the second leaves the phase unchanged.",
+        "3CC831": "Clear the latch again only for a successful transition."
+      },
+      "count": 13
+    },
+    {
+      "at": "3CC83A",
+      "m": 8,
+      "x": 8,
+      "role": "Fall back to waiting.",
+      "notes": {
+        "3CC83C": "Set the parent timer to $78 before returning to state zero of the action selector."
+      },
+      "count": 6
+    },
+    {
+      "at": "3CC845",
+      "m": 8,
+      "x": 8,
+      "role": "Apply the parent contact call before the horizontal request.",
+      "notes": {
+        "3CC84D": "Wait for bit six if no attempt yet.",
+        "3CC84F": "This call is independent of availability in the projectile pool.",
+        "3CC856": "Even exhaustion consumes this marker."
+      },
+      "count": 9
+    },
+    {
+      "at": "3CC859",
+      "m": 8,
+      "x": 8,
+      "role": "Wait for completion after the slam attempt.",
+      "notes": {
+        "3CC865": "Completion returns to the wait action."
+      },
+      "count": 10
+    },
+    {
+      "at": "3CC9A4",
+      "m": 8,
+      "x": 8,
+      "role": "Build variant $02 only with a vacant word.",
+      "notes": {
+        "3CC9AA": "On exhaustion return without touching any child fields.",
+        "3CC9B1": "Install the unscaled +$0B selector $02."
+      },
+      "count": 7
+    },
+    {
+      "at": "3CC9B6",
+      "m": 8,
+      "x": 8,
+      "role": "Build variant $04 only with a vacant word.",
+      "notes": {
+        "3CC9BC": "On exhaustion return without touching any child fields.",
+        "3CC9C3": "Install the unscaled +$0B selector $04."
+      },
+      "count": 7
+    },
+    {
+      "at": "3CC9C8",
+      "m": 8,
+      "x": 8,
+      "role": "Build variant $00 only with a vacant word.",
+      "notes": {
+        "3CC9CE": "On exhaustion return without touching any child fields.",
+        "3CC9D3": "Install the unscaled +$0B selector $00."
+      },
+      "count": 5
+    },
+    {
+      "at": "3CC9D6",
+      "m": 8,
+      "x": 16,
+      "role": "Normalize widths on all six outcomes.",
+      "notes": {
+        "3CC9D6": "Both failed and accepted attempts reach this return."
+      },
+      "count": 2
+    },
+    {
+      "at": "3CC9D9",
+      "m": 8,
+      "x": 16,
+      "role": "Construct the common projectile record in X.",
+      "notes": {
+        "3CC9DB": "Claim the vacant record by incrementing its first byte.",
+        "3CC9E0": "The local ID is always $1F.",
+        "3CC9EA": "Child flags combine parent +$11 and +$38.",
+        "3CC9F1": "Replace the allocator default with $1B."
+      },
+      "count": 16
+    },
+    {
+      "at": "3CCA00",
+      "m": 16,
+      "x": 16,
+      "role": "Select the launch offset from the original facing byte.",
+      "notes": {
+        "3CCA02": "Test parent +$11 alone. The merged child byte may differ.",
+        "3CCA07": "Set a positive offset of 28."
+      },
+      "count": 5
+    },
+    {
+      "at": "3CCA0C",
+      "m": 16,
+      "x": 16,
+      "role": "Offset the origin and remember the producing record.",
+      "notes": {
+        "3CCA12": "Store parent integer X plus or minus 28.",
+        "3CCA1B": "Store integer Y minus two. Both carriers will replace these coordinates.",
+        "3CCA1F": "Store D in child +$38, separate from the parent byte read at $C9EA."
+      },
+      "count": 11
+    },
+    {
+      "at": "3CCA24",
+      "m": 8,
+      "x": 16,
+      "role": "Return with X still a word.",
+      "notes": {
+        "3CCA24": "The caller still needs the child offset for +$0B."
+      },
+      "count": 1
+    },
+    {
+      "at": "80DC59",
+      "m": 8,
+      "x": 8,
+      "role": "Visit active records from $1318, preserving previous coordinates.",
+      "notes": {
+        "80DC61": "Test the first byte of the slot.",
+        "80DC65": "The normal helper snapshots both axes.",
+        "80DC6B": "A changed pass selector redirects traversal."
+      },
+      "count": 10
+    },
+    {
+      "at": "80DC6F",
+      "m": 16,
+      "x": 8,
+      "role": "Advance through eight records at $40 stride.",
+      "notes": {
+        "80DC70": "D still identifies the current projectile.",
+        "80DC73": "The exclusive bound is $1518."
+      },
+      "count": 6
+    },
+    {
+      "at": "80DC7B",
+      "m": 8,
+      "x": 8,
+      "role": "Restricted pass only dispatches records with negative status.",
+      "notes": {
+        "80DC87": "Positive active records skip the controller.",
+        "80DC89": "This skips the coordinate snapshot."
+      },
+      "count": 9
+    },
+    {
+      "at": "80DC8E",
+      "m": 8,
+      "x": 8,
+      "role": "Consider display only on skipped positive records.",
+      "notes": {
+        "80DC92": "A visible skipped record can still take the display path.",
+        "80DC99": "A change back to zero resumes the other advance path."
+      },
+      "count": 6
+    },
+    {
+      "at": "80DC9D",
+      "m": 16,
+      "x": 8,
+      "role": "Increment D under the restricted selector.",
+      "notes": {
+        "80DCA4": "Continue at the transfer to D while within the same range."
+      },
+      "count": 6
+    },
+    {
+      "at": "80DCA9",
+      "m": 8,
+      "x": 8,
+      "role": "Snapshot integer coordinates for normal updates.",
+      "notes": {
+        "80DCAD": "Copy integer X to +$22.",
+        "80DCB1": "Copy integer Y to +$24. The next step clears a flag."
+      },
+      "count": 5
+    },
+    {
+      "at": "80DCB3",
+      "m": 8,
+      "x": 8,
+      "role": "Select a bridge with twice the local byte ID.",
+      "notes": {
+        "80DCB7": "Clear bit seven of the per-record flags before dispatch.",
+        "80DCBB": "Only the ID is doubled. Later phase selectors are already byte offsets.",
+        "80DCBD": "A local jump uses the program bank $80 for both the table and its destination."
+      },
+      "count": 7
+    },
+    {
+      "at": "80DD20",
+      "m": 8,
+      "x": 8,
+      "role": "Select a regular actor using its own table.",
+      "notes": {
+        "80DD24": "ID $47 indexes $FA2F with $8E."
+      },
+      "count": 4
+    },
+    {
+      "at": "80F9D4",
+      "m": 8,
+      "x": 8,
+      "role": "Enter the bank $05 controller and return to the calling pass.",
+      "notes": {
+        "80F9D4": "The handler or its final long jump returns here with RTL.",
+        "80F9D8": "RTS consumes the short return supplied by the pass."
+      },
+      "count": 2
+    },
+    {
+      "at": "80FC6A",
+      "m": 8,
+      "x": 8,
+      "role": "Reach Byte in bank $3C.",
+      "notes": {
+        "80FC6A": "The actor bridge uses a separate ID from its projectile."
+      },
+      "count": 2
+    }
+  ],
+  "fields": [
+    {
+      "base": "Byte in D",
+      "offset": "+$3D",
+      "size": 1,
+      "meaning": "One-attempt latch. Magnet increments before the allocator. Both carriers increment after it.",
+      "refs": [
+        "3CC6F1",
+        "3CC704",
+        "3CC7F6",
+        "3CC831",
+        "3CC856"
+      ]
+    },
+    {
+      "base": "Byte in D",
+      "offset": "+$38",
+      "size": 1,
+      "meaning": "OR mask for the child flags. It is absent from the initial X offset test.",
+      "refs": [
+        "3CC9EA",
+        "3CCA02"
+      ]
+    },
+    {
+      "base": "Byte in D",
+      "offset": "+$0F",
+      "size": 1,
+      "meaning": "Sequence markers. Bit six triggers attempts, bit seven permits completion.",
+      "refs": [
+        "3CC6FE",
+        "3CC709",
+        "3CC7ED",
+        "3CC849"
+      ]
+    },
+    {
+      "base": "$F8D8 projectile in D",
+      "offset": "+$00",
+      "size": 1,
+      "meaning": "Active value. The constructor increments zero. Both admitted carriers set bit six. The restricted pass calls only records with bit seven.",
+      "refs": [
+        "3CC9DB",
+        "05B396",
+        "05B3CD",
+        "80DC87",
+        "02D935"
+      ]
+    },
+    {
+      "base": "$F8D8 projectile in D",
+      "offset": "+$01",
+      "size": 1,
+      "meaning": "Even main-state displacement. The vacancy test also requires this byte to be zero.",
+      "refs": [
+        "02D8E3",
+        "05B333",
+        "05B36A",
+        "05B46F",
+        "02D935"
+      ]
+    },
+    {
+      "base": "$F8D8 projectile in D",
+      "offset": "+$02",
+      "size": 1,
+      "meaning": "Magnet travel 00 or hold 02. The lift treats any nonzero byte as hold.",
+      "refs": [
+        "05B352",
+        "05B414",
+        "05B42D",
+        "05B475",
+        "05B48D"
+      ]
+    },
+    {
+      "base": "$F8D8 projectile in D",
+      "offset": "+$04",
+      "size": 3,
+      "meaning": "Fraction then little-endian X integer. Parent and player copies update only the integer.",
+      "refs": [
+        "3CCA12",
+        "05B3B3",
+        "02D795",
+        "02D7FA",
+        "05B4CF"
+      ]
+    },
+    {
+      "base": "$F8D8 projectile in D",
+      "offset": "+$07",
+      "size": 3,
+      "meaning": "Fraction then Y integer. The lift subtracts its speed after adjusting it.",
+      "refs": [
+        "3CCA1B",
+        "05B3B8",
+        "02D7AB",
+        "05B497",
+        "05B4D4"
+      ]
+    },
+    {
+      "base": "$F8D8 projectile in D",
+      "offset": "+$0A",
+      "size": 1,
+      "meaning": "Local ID $1F in the table at $80:F8D8.",
+      "refs": [
+        "3CC9E0",
+        "80DCB9"
+      ]
+    },
+    {
+      "base": "$F8D8 projectile in D",
+      "offset": "+$0B",
+      "size": 1,
+      "meaning": "Unscaled variant 00 magnet, 02 lift or 04 slam. Both tables have two-byte entries.",
+      "refs": [
+        "3CC9D3",
+        "3CC9B1",
+        "3CC9C3",
+        "05B35D",
+        "05B3FF"
+      ]
+    },
+    {
+      "base": "$F8D8 projectile in D",
+      "offset": "+$11",
+      "size": 1,
+      "meaning": "Merged flags. Set bit six selects positive horizontal travel.",
+      "refs": [
+        "3CC9EC",
+        "05B36C",
+        "05B3D9"
+      ]
+    },
+    {
+      "base": "$F8D8 projectile in D",
+      "offset": "+$1A",
+      "size": 2,
+      "meaning": "Signed horizontal speed in 1/256 pixel units per motion call.",
+      "refs": [
+        "05B378",
+        "05B37A",
+        "05B3A9",
+        "05B3E5",
+        "02D7F8"
+      ]
+    },
+    {
+      "base": "$F8D8 projectile in D",
+      "offset": "+$1C",
+      "size": 2,
+      "meaning": "Signed upward speed, initially $0800 on the lift.",
+      "refs": [
+        "05B3A7",
+        "05B3EB",
+        "02D707",
+        "02D7A9"
+      ]
+    },
+    {
+      "base": "$F8D8 projectile in D",
+      "offset": "+$1E",
+      "size": 2,
+      "meaning": "Unsigned adjustments in order Y then X. The lift sets the first to sixteen.",
+      "refs": [
+        "05B3BE",
+        "02D6FC",
+        "02D70A"
+      ]
+    },
+    {
+      "base": "$F8D8 projectile in D",
+      "offset": "+$20",
+      "size": 2,
+      "meaning": "Collision reference $EE4B for the magnet or $EE41 for a carrier. $04:C1F2 loads Y from it for data-bank reads.",
+      "refs": [
+        "05B37E",
+        "05B382",
+        "05B3AE",
+        "05B3F0",
+        "04C0FB",
+        "04C1F2"
+      ]
+    },
+    {
+      "base": "$F8D8 projectile in D",
+      "offset": "+$22",
+      "size": 4,
+      "meaning": "Saved X and Y integers at +$22 and +$24 in normal traversal. The lift decrements both low bytes. The slam decrements only the first.",
+      "refs": [
+        "80DCAD",
+        "80DCB1",
+        "05B479",
+        "05B47B",
+        "05B4B5"
+      ]
+    },
+    {
+      "base": "$F8D8 projectile in D",
+      "offset": "+$26",
+      "size": 2,
+      "meaning": "Paired values set to two on both carriers.",
+      "refs": [
+        "05B39E",
+        "05B3A0",
+        "05B3D5",
+        "05B3D7"
+      ]
+    },
+    {
+      "base": "$F8D8 projectile in D",
+      "offset": "+$28",
+      "size": 1,
+      "meaning": "Allocator default three is replaced with $1B by the common constructor.",
+      "refs": [
+        "02D8FC",
+        "3CC9F1"
+      ]
+    },
+    {
+      "base": "$F8D8 projectile in D",
+      "offset": "+$2B",
+      "size": 1,
+      "meaning": "Post-query flags. Mask $03 for the magnet and slam, $0B for the lift.",
+      "refs": [
+        "05B425",
+        "05B485",
+        "05B4BF"
+      ]
+    },
+    {
+      "base": "$F8D8 projectile in D",
+      "offset": "+$38",
+      "size": 2,
+      "meaning": "Parent direct-page base copied by TDC. The reviewed local child code never dereferences this saved word.",
+      "refs": [
+        "3CCA1E",
+        "3CCA1F"
+      ]
+    },
+    {
+      "base": "$F8D8 projectile in D",
+      "offset": "+$3A",
+      "size": 2,
+      "meaning": "Variant-specific timer storage. Magnet decrements a word from $01E0. Lift uses the low byte from $14.",
+      "refs": [
+        "05B431",
+        "05B435",
+        "05B447",
+        "05B491",
+        "05B4AC"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$09DD",
+      "size": 2,
+      "meaning": "Player X integer. The magnet displaces only the low byte. The slam can replace the word.",
+      "refs": [
+        "05B3B0",
+        "05B4D1",
+        "05B4EC",
+        "05B50F"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$09E0",
+      "size": 2,
+      "meaning": "Player Y integer, also copied on the last lift hold call.",
+      "refs": [
+        "05B3B5",
+        "05B499",
+        "05B4A4",
+        "05B4D6"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$09FF",
+      "size": 1,
+      "meaning": "Player admission byte, tested once by each carrier.",
+      "refs": [
+        "05B38A",
+        "05B3C1"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$09CC",
+      "size": 1,
+      "meaning": "Low bits gate distance bands two and three.",
+      "refs": [
+        "05B513",
+        "05B51B"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$0A03",
+      "size": 1,
+      "meaning": "Either low bit suppresses the magnet step.",
+      "refs": [
+        "05B45B"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$1F54",
+      "size": 3,
+      "meaning": "Mirrors of Byte +$01/02/03. Main four bypasses both magnet phases. Action and substate both four end the countdown with an extra effect.",
+      "refs": [
+        "05B40A",
+        "05B44D",
+        "05B454",
+        "3CC692",
+        "3CC697",
+        "3CC69C"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$1F26",
+      "size": 1,
+      "meaning": "Projectile pass selector resampled while traversing the pool.",
+      "refs": [
+        "80DC68",
+        "80DC96"
+      ]
+    },
+    {
+      "base": "Projectile record via X with D zero",
+      "offset": "+$29",
+      "size": 2,
+      "meaning": "Signed probe offsets X and Y. The collision reference supplies base offsets, extents and inset.",
+      "refs": [
+        "04C139",
+        "04C145",
+        "04C19D",
+        "04C1A9",
+        "04C20C",
+        "04C225",
+        "04C239"
+      ]
+    },
+    {
+      "base": "Projectile record via X with D zero",
+      "offset": "+$2F",
+      "size": 1,
+      "meaning": "Nonzero overrides the initial lower-edge probe mode before its midpoint flag is applied.",
+      "refs": [
+        "04C188"
+      ]
+    }
+  ],
+  "pointers": [
+    {
+      "at": "80F916",
+      "width": 2,
+      "bank": "80",
+      "target": "80F9D4",
+      "use": "80DCBD",
+      "meaning": "The word for local ID $1F occupies $F8D8 + $3E in bank $80."
+    },
+    {
+      "at": "80F9D5",
+      "width": 3,
+      "bank": "05",
+      "target": "05B333",
+      "use": "80F9D4",
+      "meaning": "Long call from the bridge to the outer selector."
+    },
+    {
+      "at": "05B338",
+      "width": 2,
+      "bank": "05",
+      "target": "05B35D",
+      "use": "05B335",
+      "meaning": "00 selects initialization."
+    },
+    {
+      "at": "05B33A",
+      "width": 2,
+      "bank": "05",
+      "target": "05B3FF",
+      "use": "05B335",
+      "meaning": "02 selects active work."
+    },
+    {
+      "at": "05B33C",
+      "width": 2,
+      "bank": "05",
+      "target": "05B4DC",
+      "use": "05B335",
+      "meaning": "04 enters the release service."
+    },
+    {
+      "at": "05B33E",
+      "width": 2,
+      "bank": "05",
+      "target": "05B344",
+      "use": "05B335",
+      "meaning": "06 checks two control bytes."
+    },
+    {
+      "at": "05B340",
+      "width": 2,
+      "bank": "05",
+      "target": "05B350",
+      "use": "05B335",
+      "meaning": "08 forces substate two."
+    },
+    {
+      "at": "05B342",
+      "width": 2,
+      "bank": "05",
+      "target": "05B356",
+      "use": "05B335",
+      "meaning": "0A delegates to a separate service."
+    },
+    {
+      "at": "05B34D",
+      "width": 3,
+      "bank": "02",
+      "target": "02DB3F",
+      "use": "05B34C",
+      "meaning": "Negative +$33 or an expiring +$30 takes this common tail."
+    },
+    {
+      "at": "05B357",
+      "width": 3,
+      "bank": "02",
+      "target": "02DDF6",
+      "use": "05B356",
+      "meaning": "Separate outer-state service."
+    },
+    {
+      "at": "05B35B",
+      "width": 2,
+      "bank": "05",
+      "target": "05B3FF",
+      "use": "05B35A",
+      "meaning": "Rejoin active dispatch without reinitializing."
+    },
+    {
+      "at": "05B362",
+      "width": 2,
+      "bank": "05",
+      "target": "05B368",
+      "use": "05B35F",
+      "meaning": "00 initializes horizontal travel."
+    },
+    {
+      "at": "05B364",
+      "width": 2,
+      "bank": "05",
+      "target": "05B38A",
+      "use": "05B35F",
+      "meaning": "02 initializes vertical travel."
+    },
+    {
+      "at": "05B366",
+      "width": 2,
+      "bank": "05",
+      "target": "05B3C1",
+      "use": "05B35F",
+      "meaning": "04 initializes faster horizontal travel."
+    },
+    {
+      "at": "05B387",
+      "width": 3,
+      "bank": "04",
+      "target": "04B967",
+      "use": "05B386",
+      "meaning": "Start sequence $0B and return through the long bridge."
+    },
+    {
+      "at": "05B404",
+      "width": 2,
+      "bank": "05",
+      "target": "05B40A",
+      "use": "05B401",
+      "meaning": "00 checks a global condition then the inner phase."
+    },
+    {
+      "at": "05B406",
+      "width": 2,
+      "bank": "05",
+      "target": "05B475",
+      "use": "05B401",
+      "meaning": "02 copies Y or counts down."
+    },
+    {
+      "at": "05B408",
+      "width": 2,
+      "bank": "05",
+      "target": "05B4B5",
+      "use": "05B401",
+      "meaning": "04 copies both coordinates until contact."
+    },
+    {
+      "at": "05B419",
+      "width": 2,
+      "bank": "05",
+      "target": "05B41D",
+      "use": "05B416",
+      "meaning": "00 moves until masked contact."
+    },
+    {
+      "at": "05B41B",
+      "width": 2,
+      "bank": "05",
+      "target": "05B445",
+      "use": "05B416",
+      "meaning": "02 runs the expiration and displacement tests."
+    },
+    {
+      "at": "05B41E",
+      "width": 3,
+      "bank": "02",
+      "target": "02D7F3",
+      "use": "05B41D",
+      "meaning": "Horizontal motion used in variant zero."
+    },
+    {
+      "at": "05B422",
+      "width": 3,
+      "bank": "04",
+      "target": "04C0F7",
+      "use": "05B421",
+      "meaning": "Prepare contact flags before testing +$2B."
+    },
+    {
+      "at": "05B43A",
+      "width": 3,
+      "bank": "04",
+      "target": "04B967",
+      "use": "05B439",
+      "meaning": "Select sequence $0C for the new phase."
+    },
+    {
+      "at": "05B43E",
+      "width": 3,
+      "bank": "02",
+      "target": "02D636",
+      "use": "05B43D",
+      "meaning": "Perform the shared position-dependent update."
+    },
+    {
+      "at": "05B442",
+      "width": 3,
+      "bank": "04",
+      "target": "04B94A",
+      "use": "05B441",
+      "meaning": "Finish via the common sequence service."
+    },
+    {
+      "at": "05B463",
+      "width": 2,
+      "bank": "05",
+      "target": "05B4E0",
+      "use": "05B462",
+      "meaning": "Conditionally modify only the low player X byte."
+    },
+    {
+      "at": "05B466",
+      "width": 3,
+      "bank": "02",
+      "target": "02D636",
+      "use": "05B465",
+      "meaning": "Shared position-dependent update during countdown."
+    },
+    {
+      "at": "05B46A",
+      "width": 3,
+      "bank": "04",
+      "target": "04B94A",
+      "use": "05B469",
+      "meaning": "Common sequence tail while the countdown survives."
+    },
+    {
+      "at": "05B472",
+      "width": 3,
+      "bank": "04",
+      "target": "04D6E0",
+      "use": "05B471",
+      "meaning": "Used on timer expiration or the paired global test."
+    },
+    {
+      "at": "05B47E",
+      "width": 3,
+      "bank": "02",
+      "target": "02D6F8",
+      "use": "05B47D",
+      "meaning": "Run the vertical update before the contact test."
+    },
+    {
+      "at": "05B482",
+      "width": 3,
+      "bank": "04",
+      "target": "04C0F7",
+      "use": "05B481",
+      "meaning": "Refresh contact for variant two."
+    },
+    {
+      "at": "05B494",
+      "width": 3,
+      "bank": "04",
+      "target": "04CD6A",
+      "use": "05B493",
+      "meaning": "Tail taken with the newly installed $14 hold count."
+    },
+    {
+      "at": "05B4B8",
+      "width": 3,
+      "bank": "02",
+      "target": "02D7F3",
+      "use": "05B4B7",
+      "meaning": "Horizontal movement of variant four."
+    },
+    {
+      "at": "05B4BC",
+      "width": 3,
+      "bank": "04",
+      "target": "04C0F7",
+      "use": "05B4BB",
+      "meaning": "Refresh contact for variant four."
+    },
+    {
+      "at": "05B4CA",
+      "width": 3,
+      "bank": "04",
+      "target": "04CD6A",
+      "use": "05B4C9",
+      "meaning": "Same helper as variant two, entered with a different state."
+    },
+    {
+      "at": "05B4DD",
+      "width": 3,
+      "bank": "02",
+      "target": "02D933",
+      "use": "05B4DC",
+      "meaning": "Common release path for all three variants."
+    },
+    {
+      "at": "80DC66",
+      "width": 2,
+      "bank": "80",
+      "target": "80DCA9",
+      "use": "80DC65",
+      "meaning": "Normal pass with saved coordinates."
+    },
+    {
+      "at": "80DC8A",
+      "width": 2,
+      "bank": "80",
+      "target": "80DCB3",
+      "use": "80DC89",
+      "meaning": "Restricted pass without new snapshots."
+    },
+    {
+      "at": "80DC93",
+      "width": 3,
+      "bank": "02",
+      "target": "02D636",
+      "use": "80DC92",
+      "meaning": "Shared visibility handling for an otherwise skipped record."
+    },
+    {
+      "at": "80FABD",
+      "width": 2,
+      "bank": "80",
+      "target": "80FC6A",
+      "use": "80DD24",
+      "meaning": "Regular actor $47 word in bank $80."
+    },
+    {
+      "at": "80FC6B",
+      "width": 3,
+      "bank": "3C",
+      "target": "3CC444",
+      "use": "80FC6A",
+      "meaning": "Byte actor entry."
+    },
+    {
+      "at": "3CC44D",
+      "width": 2,
+      "bank": "3C",
+      "target": "3CC636",
+      "use": "3CC448",
+      "meaning": "Active Byte state $02."
+    },
+    {
+      "at": "3CC6CB",
+      "width": 2,
+      "bank": "3C",
+      "target": "3CC6D3",
+      "use": "3CC640",
+      "meaning": "00 waits for the countdown."
+    },
+    {
+      "at": "3CC6CD",
+      "width": 2,
+      "bank": "3C",
+      "target": "3CC6E2",
+      "use": "3CC640",
+      "meaning": "02 throws a magnet."
+    },
+    {
+      "at": "3CC6CF",
+      "width": 2,
+      "bank": "3C",
+      "target": "3CC72D",
+      "use": "3CC640",
+      "meaning": "04 is outside this child review."
+    },
+    {
+      "at": "3CC6D1",
+      "width": 2,
+      "bank": "3C",
+      "target": "3CC7DC",
+      "use": "3CC640",
+      "meaning": "06 can request both carriers."
+    },
+    {
+      "at": "3CC6E7",
+      "width": 2,
+      "bank": "3C",
+      "target": "3CC6ED",
+      "use": "3CC6E4",
+      "meaning": "00 clears the latch."
+    },
+    {
+      "at": "3CC6E9",
+      "width": 2,
+      "bank": "3C",
+      "target": "3CC6FA",
+      "use": "3CC6E4",
+      "meaning": "02 tests the throw marker."
+    },
+    {
+      "at": "3CC6EB",
+      "width": 2,
+      "bank": "3C",
+      "target": "3CC718",
+      "use": "3CC6E4",
+      "meaning": "04 waits for the follow-up sequence."
+    },
+    {
+      "at": "3CC707",
+      "width": 2,
+      "bank": "3C",
+      "target": "3CC9C8",
+      "use": "3CC706",
+      "meaning": "Request variant zero."
+    },
+    {
+      "at": "3CC7E1",
+      "width": 2,
+      "bank": "3C",
+      "target": "3CC7E9",
+      "use": "3CC7DE",
+      "meaning": "00 requests the vertical carrier."
+    },
+    {
+      "at": "3CC7E3",
+      "width": 2,
+      "bank": "3C",
+      "target": "3CC80C",
+      "use": "3CC7DE",
+      "meaning": "02 consumes the delay."
+    },
+    {
+      "at": "3CC7E5",
+      "width": 2,
+      "bank": "3C",
+      "target": "3CC819",
+      "use": "3CC7DE",
+      "meaning": "04 checks the range."
+    },
+    {
+      "at": "3CC7E7",
+      "width": 2,
+      "bank": "3C",
+      "target": "3CC845",
+      "use": "3CC7DE",
+      "meaning": "06 requests the horizontal carrier."
+    },
+    {
+      "at": "3CC7F4",
+      "width": 2,
+      "bank": "3C",
+      "target": "3CC9A4",
+      "use": "3CC7F3",
+      "meaning": "Request variant two."
+    },
+    {
+      "at": "3CC854",
+      "width": 2,
+      "bank": "3C",
+      "target": "3CC9B6",
+      "use": "3CC853",
+      "meaning": "Request variant four."
+    },
+    {
+      "at": "3CC850",
+      "width": 3,
+      "bank": "04",
+      "target": "04CD6A",
+      "use": "3CC84F",
+      "meaning": "Parent invokes the same service as both child contact exits."
+    },
+    {
+      "at": "3CC9A7",
+      "width": 3,
+      "bank": "02",
+      "target": "02D8DE",
+      "use": "3CC9A6",
+      "meaning": "Try the eight-slot pool for variant $02."
+    },
+    {
+      "at": "3CC9AD",
+      "width": 2,
+      "bank": "3C",
+      "target": "3CC9D9",
+      "use": "3CC9AC",
+      "meaning": "Common child constructor."
+    },
+    {
+      "at": "3CC9B9",
+      "width": 3,
+      "bank": "02",
+      "target": "02D8DE",
+      "use": "3CC9B8",
+      "meaning": "Try the eight-slot pool for variant $04."
+    },
+    {
+      "at": "3CC9BF",
+      "width": 2,
+      "bank": "3C",
+      "target": "3CC9D9",
+      "use": "3CC9BE",
+      "meaning": "Common child constructor."
+    },
+    {
+      "at": "3CC9CB",
+      "width": 3,
+      "bank": "02",
+      "target": "02D8DE",
+      "use": "3CC9CA",
+      "meaning": "Try the eight-slot pool for variant $00."
+    },
+    {
+      "at": "3CC9D1",
+      "width": 2,
+      "bank": "3C",
+      "target": "3CC9D9",
+      "use": "3CC9D0",
+      "meaning": "Common child constructor."
+    },
+    {
+      "at": "04D6B4",
+      "width": 3,
+      "bank": "02",
+      "target": "02D859",
+      "use": "04D6B3",
+      "meaning": "Request a small record, distinct from the $1318 allocator."
+    },
+    {
+      "at": "3CC732",
+      "width": 2,
+      "bank": "3C",
+      "target": "3CC738",
+      "use": "3CC72F",
+      "meaning": "Prepare."
+    },
+    {
+      "at": "3CC734",
+      "width": 2,
+      "bank": "3C",
+      "target": "3CC755",
+      "use": "3CC72F",
+      "meaning": "Travel."
+    },
+    {
+      "at": "3CC736",
+      "width": 2,
+      "bank": "3C",
+      "target": "3CC7A0",
+      "use": "3CC72F",
+      "meaning": "Impact."
+    },
+    {
+      "at": "3CC784",
+      "width": 3,
+      "bank": "04",
+      "target": "04C0F7",
+      "use": "3CC783",
+      "meaning": "Same contact entry used by the children."
+    },
+    {
+      "at": "3CC637",
+      "width": 3,
+      "bank": "04",
+      "target": "04D8D5",
+      "use": "3CC636",
+      "meaning": "Parent precheck."
+    },
+    {
+      "at": "04C10F",
+      "width": 2,
+      "bank": "04",
+      "target": "04C1E5",
+      "use": "04C10E",
+      "meaning": "Begin horizontal checks."
+    },
+    {
+      "at": "3CC820",
+      "width": 3,
+      "bank": "02",
+      "target": "02DA99",
+      "use": "3CC81F",
+      "meaning": "X bounds."
+    },
+    {
+      "at": "3CC828",
+      "width": 3,
+      "bank": "02",
+      "target": "02DAB8",
+      "use": "3CC827",
+      "meaning": "Y bounds."
+    },
+    {
+      "at": "04C112",
+      "width": 2,
+      "bank": "04",
+      "target": "04C126",
+      "use": "04C111",
+      "meaning": "Classify vertical motion after horizontal processing."
+    },
+    {
+      "at": "04C148",
+      "width": 2,
+      "bank": "04",
+      "target": "04C3B3",
+      "use": "04C147",
+      "meaning": "Upper edge trial 1."
+    },
+    {
+      "at": "04C15F",
+      "width": 2,
+      "bank": "04",
+      "target": "04C3B3",
+      "use": "04C15E",
+      "meaning": "Upper edge trial 2."
+    },
+    {
+      "at": "04C176",
+      "width": 2,
+      "bank": "04",
+      "target": "04C3B3",
+      "use": "04C175",
+      "meaning": "Upper edge trial 3."
+    },
+    {
+      "at": "04C1AC",
+      "width": 2,
+      "bank": "04",
+      "target": "04C4F7",
+      "use": "04C1AB",
+      "meaning": "Lower edge trial 1."
+    },
+    {
+      "at": "04C1C9",
+      "width": 2,
+      "bank": "04",
+      "target": "04C4F7",
+      "use": "04C1C8",
+      "meaning": "Lower edge trial 2."
+    },
+    {
+      "at": "04C1E0",
+      "width": 2,
+      "bank": "04",
+      "target": "04C4F7",
+      "use": "04C1DF",
+      "meaning": "Lower edge trial 3."
+    },
+    {
+      "at": "04C214",
+      "width": 2,
+      "bank": "04",
+      "target": "04C24E",
+      "use": "04C213",
+      "meaning": "Side edge trial 1."
+    },
+    {
+      "at": "04C228",
+      "width": 2,
+      "bank": "04",
+      "target": "04C24E",
+      "use": "04C227",
+      "meaning": "Side edge trial 2."
+    },
+    {
+      "at": "04C23C",
+      "width": 2,
+      "bank": "04",
+      "target": "04C24E",
+      "use": "04C23B",
+      "meaning": "Side edge trial 3."
+    }
+  ],
+  "gaps": [
+    "ByteAttack.UpdateMagnet clamps to room-relative X 8 or 248. Native attachment uses contact flags. Native repulsion then uses the magnet low X byte for side selection. Off-grid walls and rooms with a nonzero low origin distinguish the tests. No such live encounter was observed.",
+    "ByteAttack.UpdateCarrier adds 16 subpixels per lift update. Native first subtracts $10 from $0800 before subtracting the speed from Y, giving -7.9375 pixels on the first free step. Horizontal adjustment +$1F and position fractions are not cleared by the reviewed constructor or release. A reused slot with nonzero values merits comparison.",
+    "Managed capture and owner lifetime checks can end a carrier early. Local native logic checks the full $09FF once, so $80 passes even though the parent precheck masks it to zero. The occurrence of that value, global passes and exact player damage remain unverified.",
+    "The parent uses half-open X and Y ranges. Failing X aborts, failing Y waits. Stage placements establish potential parents only. No emulation, sequence data or peripheral contents were used.",
+    "The three edge services and map attributes remain outside this review. A lift or slam decrements the saved low X byte before the query. At saved low X zero it wraps to $FF without decrementing the high byte. The classifier tests the sign of the low displacement byte after a word subtraction. A center-point collision check alone does not establish equivalent behavior."
+  ]
+}

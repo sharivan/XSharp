@@ -1,0 +1,958 @@
+{
+  "id": "x2-pool-f653-24",
+  "game": "X2",
+  "blocks": [
+    {
+      "at": "80D008",
+      "count": 19,
+      "m": 8,
+      "x": 8,
+      "role": "Ordinary type 1 pass.",
+      "notes": {
+        "80D00A": "Begin the forty-slot scan at $1818.",
+        "80D010": "Test the low header byte.",
+        "80D016": "Clear local flag bit 7 before dispatch.",
+        "80D01C": "JSR through the selected program-bank word.",
+        "80D022": "Advance D by $20 and stop at $1D18."
+      }
+    },
+    {
+      "at": "80D02D",
+      "count": 14,
+      "m": 8,
+      "x": 8,
+      "role": "Restricted type 1 pass.",
+      "notes": {
+        "80D039": "Only negative active headers reach dispatch in this pass.",
+        "80D043": "The selector and bridge are shared with the ordinary pass."
+      }
+    },
+    {
+      "at": "80D048",
+      "count": 10,
+      "m": 8,
+      "x": 8,
+      "role": "Restricted fallback.",
+      "notes": {
+        "80D04A": "Skip the presentation service unless bit 7 was set.",
+        "80D050": "Advance to the next small slot."
+      }
+    },
+    {
+      "at": "80F78B",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Long-call bridge for local ID $24.",
+      "notes": {
+        "80F78B": "Call the controller with D at the current slot. The following RTS returns through the pool dispatch."
+      }
+    },
+    {
+      "at": "04DA33",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Type 1 ID $24 parameter dispatch.",
+      "notes": {
+        "04DA33": "Use the raw parameter as a byte offset. No scaling or range check is present."
+      }
+    },
+    {
+      "at": "04DA3E",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Parameter zero state dispatch.",
+      "notes": {
+        "04DA40": "The allocator requires a zero header word, so +$01 starts clear."
+      }
+    },
+    {
+      "at": "04DA47",
+      "count": 19,
+      "m": 8,
+      "x": 8,
+      "role": "Initialize the half-pixel rise.",
+      "notes": {
+        "04DA49": "Advance state to byte offset two.",
+        "04DA58": "Replace initial flags with $7F834D plus two.",
+        "04DA60": "No horizontal movement.",
+        "04DA65": "Vertical rate is positive $0080, subtracted from Y by the integrator.",
+        "04DA6F": "Select program $16 and return without moving."
+      }
+    },
+    {
+      "at": "04DA73",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "Move before the marker test.",
+      "notes": {
+        "04DA73": "Add X rate and subtract Y rate.",
+        "04DA79": "Bit 7 clear permits another tick.",
+        "04DA7B": "Negative marker retires the slot immediately after movement."
+      }
+    },
+    {
+      "at": "04DA7F",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Continue parameter zero.",
+      "notes": {
+        "04DA7F": "Advance the script only after the marker test.",
+        "04DA83": "Tail-call the common visibility path."
+      }
+    },
+    {
+      "at": "04DA87",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Parameter two state dispatch.",
+      "notes": {
+        "04DA89": "+$01 again supplies an even byte offset."
+      }
+    },
+    {
+      "at": "04DA90",
+      "count": 22,
+      "m": 8,
+      "x": 8,
+      "role": "Initialize the quarter-pixel rise.",
+      "notes": {
+        "04DA94": "Use a different long WRAM pair than parameters zero and four.",
+        "04DA9E": "Clear bits 4 and 5 before adding two.",
+        "04DAA7": "Set +$12 to six.",
+        "04DAB0": "Subtract $0040 per movement call.",
+        "04DABE": "Start program five and return."
+      }
+    },
+    {
+      "at": "04DAC2",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "Move the slower variant.",
+      "notes": {
+        "04DAC2": "Movement precedes the same marker test.",
+        "04DACA": "A negative marker skips the tick and retires this record."
+      }
+    },
+    {
+      "at": "04DACE",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Continue parameter two.",
+      "notes": {
+        "04DACE": "Advance once, then perform the visibility request."
+      }
+    },
+    {
+      "at": "04DAD6",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Parameter four state dispatch.",
+      "notes": {
+        "04DAD8": "Use the same two-state pattern, with different meanings for both rate fields."
+      }
+    },
+    {
+      "at": "04DADF",
+      "count": 18,
+      "m": 8,
+      "x": 8,
+      "role": "Initialize the timed follower.",
+      "notes": {
+        "04DADF": "Advance state to two.",
+        "04DAFC": "The byte at +$1A is a timer here. Leave the caller-provided word at +$1C intact.",
+        "04DB04": "Start program $17 without a movement call."
+      }
+    },
+    {
+      "at": "04DB08",
+      "count": 14,
+      "m": 8,
+      "x": 8,
+      "role": "Follow the parent before either exit test.",
+      "notes": {
+        "04DB0A": "Load the full body address without checking the selector again.",
+        "04DB0F": "Copy integer X only.",
+        "04DB14": "Copy integer Y only.",
+        "04DB1B": "Mask the high bit of the linked HP byte.",
+        "04DB1F": "Zero skips even the timer decrement.",
+        "04DB21": "A live parent consumes one count. Counts 95 through 1 allow a tick.",
+        "04DB25": "On death or expiry retire without another tick."
+      }
+    },
+    {
+      "at": "04DB29",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Continue the follower.",
+      "notes": {
+        "04DB29": "No direct marker-bit retirement test in this variant."
+      }
+    },
+    {
+      "at": "08E989",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Overdrive Ostrich body action dispatch.",
+      "notes": {
+        "08E98B": "Action $02 leads to the follower creation phase. Action $0A has a late rising-child path."
+      }
+    },
+    {
+      "at": "08EFC1",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Body action $02 substate dispatch.",
+      "notes": {
+        "08EFC3": "+$03 selects a bank-local phase."
+      }
+    },
+    {
+      "at": "08EFCC",
+      "count": 36,
+      "m": 8,
+      "x": 8,
+      "role": "Body phase zero creates the follower.",
+      "notes": {
+        "08EFCE": "Advance the body phase before the request.",
+        "08EFE8": "Signed horizontal velocity depends on the body facing bit.",
+        "08EFFF": "Supply parameter four and zero offsets.",
+        "08F009": "Pass the body flags plus two.",
+        "08F016": "This caller enters with both registers wide. The helper restores both widths.",
+        "08F01A": "Unconditional word store of the body D to X+$1C. If the pool was full, X=$1D18 and the destination is $1D34.",
+        "08F01D": "Return to byte widths."
+      }
+    },
+    {
+      "at": "08EEAA",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Body action $0A substate dispatch.",
+      "notes": {
+        "08EEAC": "Phase $0C reaches the final parameter-zero request gate."
+      }
+    },
+    {
+      "at": "08EFAE",
+      "count": 9,
+      "m": 8,
+      "x": 8,
+      "role": "Parameter-zero request in the volley recovery phase.",
+      "notes": {
+        "08EFB0": "Nonzero body marker skips the request.",
+        "08EFB2": "Call the randomized offset helper before testing the sign bit.",
+        "08EFB9": "Clear phase and action on a negative marker."
+      }
+    },
+    {
+      "at": "08F4A1",
+      "count": 18,
+      "m": 8,
+      "x": 8,
+      "role": "Fixed parameter-zero request.",
+      "notes": {
+        "08F4A3": "Marker bit 6 gates a separate control call.",
+        "08F4AE": "Require global counter low two bits zero.",
+        "08F4B2": "Parameter zero, base displacement (+10,+32) before facing adjustment.",
+        "08F4CA": "Request the child with the original body flags."
+      }
+    },
+    {
+      "at": "08F4CE",
+      "count": 21,
+      "m": 8,
+      "x": 8,
+      "role": "Randomized parameter-zero request with base X minus three.",
+      "notes": {
+        "08F4D1": "Gate on the low three counter bits.",
+        "08F4EA": "Add a five-bit sample minus sixteen to the base offset, giving -19 through +12 before facing.",
+        "08F4FF": "Request at Y plus 32."
+      }
+    },
+    {
+      "at": "08F503",
+      "count": 21,
+      "m": 8,
+      "x": 8,
+      "role": "Randomized parameter-zero request with base X plus ten.",
+      "notes": {
+        "08F506": "Same eighth-counter gate.",
+        "08F51F": "Five-bit sample gives -6 through +25 before facing.",
+        "08F534": "Request at Y plus 32."
+      }
+    },
+    {
+      "at": "08F538",
+      "count": 14,
+      "m": 8,
+      "x": 8,
+      "role": "Parameter-two request.",
+      "notes": {
+        "08F53B": "Require global counter low two bits zero.",
+        "08F541": "Select parameter two.",
+        "08F546": "X offset zero, Y offset eight.",
+        "08F556": "Request the slower child."
+      }
+    },
+    {
+      "at": "08F5E3",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Save status and enter the small-slot allocator.",
+      "notes": {
+        "08F5E3": "The rising-child paths enter M8/X8. The follower path enters M16/X16. PHP and JSL have fixed lengths.",
+        "08F5E4": "Allocation changes widths to M8/X16 on both returns."
+      }
+    },
+    {
+      "at": "00DA97",
+      "count": 13,
+      "m": 8,
+      "x": 8,
+      "role": "Allocator failure returns X at the exclusive end.",
+      "notes": {
+        "00DA99": "First candidate header.",
+        "00DA9F": "A zero word branches to the success return.",
+        "00DAA7": "On the final failed iteration X reaches $1D18.",
+        "00DAAE": "Return nonzero with the index still wide."
+      }
+    },
+    {
+      "at": "00DAFF",
+      "count": 2,
+      "m": 16,
+      "x": 16,
+      "role": "Allocator success return.",
+      "notes": {
+        "00DAFF": "Force M8 and Z set, preserving the selected 16-bit X."
+      }
+    },
+    {
+      "at": "08F5E8",
+      "count": 24,
+      "m": 8,
+      "x": 16,
+      "role": "Construct the child only on success, then restore status.",
+      "notes": {
+        "08F5E8": "Nonzero skips every helper-side write, arriving at PLP with M8/X16.",
+        "08F5EA": "Activate the low byte of the free header. The high byte remains zero.",
+        "08F5EF": "Local ID $24, with raw parameter from absolute scratch $0000.",
+        "08F5FE": "Copy initial flags before the facing test.",
+        "08F603": "Word BIT at X+$10 exposes bit 6 of X+$11 as V.",
+        "08F60F": "Negate the signed horizontal offset when V is set.",
+        "08F617": "Set integer X only.",
+        "08F620": "Set integer Y only.",
+        "08F623": "The success path reaches PLP with M16/X16. Restore the entry widths and flags on both paths."
+      }
+    },
+    {
+      "at": "08F624",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Return from the shared helper.",
+      "notes": {
+        "08F624": "RTS has the same encoding for M16/X16 and M8/X8 callers. PLP has already restored the original flags."
+      }
+    },
+    {
+      "at": "00DB5C",
+      "count": 6,
+      "m": 8,
+      "x": 8,
+      "role": "Retirement common to all three variants.",
+      "notes": {
+        "00DB5E": "Clear the header and two state bytes.",
+        "00DB62": "Clear +$0E and +$0F, leaving the remaining record storage intact."
+      }
+    }
+  ],
+  "fields": [
+    {
+      "base": "Controller direct page",
+      "offset": "+$01",
+      "size": 1,
+      "meaning": "State byte supplied as zero by the free-word check, then set to two.",
+      "refs": [
+        "04DA3E",
+        "04DA49",
+        "04DA87",
+        "04DA92",
+        "04DAD6",
+        "04DAE1"
+      ]
+    },
+    {
+      "base": "Controller direct page",
+      "offset": "+$05",
+      "size": 2,
+      "meaning": "Integer X when following the body.",
+      "refs": [
+        "04DB0F"
+      ]
+    },
+    {
+      "base": "Controller direct page",
+      "offset": "+$08",
+      "size": 2,
+      "meaning": "Integer Y when following the body.",
+      "refs": [
+        "04DB14"
+      ]
+    },
+    {
+      "base": "Controller direct page",
+      "offset": "+$0B",
+      "size": 1,
+      "meaning": "Unscaled mode displacement $00, $02 or $04.",
+      "refs": [
+        "04DA33"
+      ]
+    },
+    {
+      "base": "Controller direct page",
+      "offset": "+$0F",
+      "size": 1,
+      "meaning": "Prior marker. Bit 7 ends a rising variant after movement.",
+      "refs": [
+        "04DA77",
+        "04DAC6"
+      ]
+    },
+    {
+      "base": "Controller direct page",
+      "offset": "+$10",
+      "size": 1,
+      "meaning": "Variant-specific low flags byte.",
+      "refs": [
+        "04DAB6",
+        "04DAF4"
+      ]
+    },
+    {
+      "base": "Controller direct page",
+      "offset": "+$11",
+      "size": 1,
+      "meaning": "Flags replaced on initialization after the request used its own facing.",
+      "refs": [
+        "04DA58",
+        "04DAA3",
+        "04DAF0"
+      ]
+    },
+    {
+      "base": "Controller direct page",
+      "offset": "+$12",
+      "size": 1,
+      "meaning": "Alternate control value six for parameter two, zero otherwise.",
+      "refs": [
+        "04DA5C",
+        "04DAA7",
+        "04DAF8"
+      ]
+    },
+    {
+      "base": "Controller direct page",
+      "offset": "+$16",
+      "size": 1,
+      "meaning": "Program group $49 or $4B.",
+      "refs": [
+        "04DA6B",
+        "04DABA",
+        "04DB00"
+      ]
+    },
+    {
+      "base": "Controller direct page",
+      "offset": "+$18",
+      "size": 1,
+      "meaning": "Initialization byte from the mode-specific long WRAM pair.",
+      "refs": [
+        "04DA4F",
+        "04DA98",
+        "04DAE7"
+      ]
+    },
+    {
+      "base": "Controller direct page",
+      "offset": "+$1A",
+      "size": 2,
+      "meaning": "Zero horizontal rate for rising variants.",
+      "refs": [
+        "04DA60",
+        "04DAAB"
+      ]
+    },
+    {
+      "base": "Controller direct page",
+      "offset": "+$1A",
+      "size": 1,
+      "meaning": "Follower countdown initialized to $60.",
+      "refs": [
+        "04DAFC",
+        "04DB21"
+      ]
+    },
+    {
+      "base": "Controller direct page",
+      "offset": "+$1C",
+      "size": 2,
+      "meaning": "Rising vertical rate in units of 1/256 pixel per movement call.",
+      "refs": [
+        "04DA65",
+        "04DAB0"
+      ]
+    },
+    {
+      "base": "Follower D",
+      "offset": "+$1C",
+      "size": 2,
+      "meaning": "Parent slot address, copied by the request caller and reused in the child update.",
+      "refs": [
+        "08F01A",
+        "04DB0A"
+      ]
+    },
+    {
+      "base": "Parent at linked X",
+      "offset": "+$27",
+      "size": 1,
+      "meaning": "HP is the low seven bits.",
+      "refs": [
+        "04DB18",
+        "04DB1B"
+      ]
+    },
+    {
+      "base": "Parent direct page",
+      "offset": "+$02",
+      "size": 1,
+      "meaning": "Even action offset.",
+      "refs": [
+        "08E989",
+        "08EFB9"
+      ]
+    },
+    {
+      "base": "Parent direct page",
+      "offset": "+$03",
+      "size": 1,
+      "meaning": "Action phase offset.",
+      "refs": [
+        "08EFC1",
+        "08EFCE",
+        "08EEAA",
+        "08EFBB"
+      ]
+    },
+    {
+      "base": "Candidate X",
+      "offset": "+$00",
+      "size": 2,
+      "meaning": "Allocator tests both bytes for zero. Only the low byte is incremented.",
+      "refs": [
+        "00DA9C",
+        "08F5EA"
+      ]
+    },
+    {
+      "base": "Candidate X",
+      "offset": "+$0A",
+      "size": 1,
+      "meaning": "Type 1 selector $24.",
+      "refs": [
+        "08F5EF",
+        "80D018",
+        "80D03F"
+      ]
+    },
+    {
+      "base": "Candidate X",
+      "offset": "+$0B",
+      "size": 1,
+      "meaning": "Parameter transferred from scratch.",
+      "refs": [
+        "08F5F5",
+        "04DA33"
+      ]
+    },
+    {
+      "base": "Absolute scratch",
+      "offset": "$0002",
+      "size": 2,
+      "meaning": "Signed X displacement, negated in place when required.",
+      "refs": [
+        "08F00E",
+        "08F4BA",
+        "08F4F5",
+        "08F60F",
+        "08F614"
+      ]
+    },
+    {
+      "base": "Absolute scratch",
+      "offset": "$0004",
+      "size": 2,
+      "meaning": "Signed Y displacement.",
+      "refs": [
+        "08F011",
+        "08F4C0",
+        "08F54C",
+        "08F61D"
+      ]
+    },
+    {
+      "base": "Absolute WRAM",
+      "offset": "$09CC",
+      "size": 1,
+      "meaning": "Counter used for every-fourth or every-eighth opportunity.",
+      "refs": [
+        "08F4AB",
+        "08F4CE",
+        "08F503",
+        "08F538"
+      ]
+    }
+  ],
+  "pointers": [
+    {
+      "at": "80F69B",
+      "width": 2,
+      "bank": "80",
+      "target": "80F78B",
+      "use": "80D01C",
+      "meaning": "Word table $F653 plus twice local ID $24."
+    },
+    {
+      "at": "80F69B",
+      "width": 2,
+      "bank": "80",
+      "target": "80F78B",
+      "use": "80D043",
+      "meaning": "Word table $F653 plus twice local ID $24."
+    },
+    {
+      "at": "80F78C",
+      "width": 3,
+      "bank": "04",
+      "target": "04DA33",
+      "use": "80F78B",
+      "meaning": "Three-byte little-endian controller address."
+    },
+    {
+      "at": "04DA38",
+      "width": 2,
+      "bank": "04",
+      "target": "04DA3E",
+      "use": "04DA35",
+      "meaning": "Even offset $00. First rising variant."
+    },
+    {
+      "at": "04DA3A",
+      "width": 2,
+      "bank": "04",
+      "target": "04DA87",
+      "use": "04DA35",
+      "meaning": "Even offset $02. Slower rising variant."
+    },
+    {
+      "at": "04DA3C",
+      "width": 2,
+      "bank": "04",
+      "target": "04DAD6",
+      "use": "04DA35",
+      "meaning": "Even offset $04. Timed body follower."
+    },
+    {
+      "at": "04DA43",
+      "width": 2,
+      "bank": "04",
+      "target": "04DA47",
+      "use": "04DA40",
+      "meaning": "Even offset $00. Initialize the faster rise."
+    },
+    {
+      "at": "04DA45",
+      "width": 2,
+      "bank": "04",
+      "target": "04DA73",
+      "use": "04DA40",
+      "meaning": "Even offset $02. Move and test marker."
+    },
+    {
+      "at": "04DA8C",
+      "width": 2,
+      "bank": "04",
+      "target": "04DA90",
+      "use": "04DA89",
+      "meaning": "Even offset $00. Initialize the slower rise."
+    },
+    {
+      "at": "04DA8E",
+      "width": 2,
+      "bank": "04",
+      "target": "04DAC2",
+      "use": "04DA89",
+      "meaning": "Even offset $02. Move and test marker."
+    },
+    {
+      "at": "04DADB",
+      "width": 2,
+      "bank": "04",
+      "target": "04DADF",
+      "use": "04DAD8",
+      "meaning": "Even offset $00. Initialize a 96-update countdown."
+    },
+    {
+      "at": "04DADD",
+      "width": 2,
+      "bank": "04",
+      "target": "04DB08",
+      "use": "04DAD8",
+      "meaning": "Even offset $02. Follow the linked body and test its HP."
+    },
+    {
+      "at": "04DA70",
+      "width": 3,
+      "bank": "08",
+      "target": "08C690",
+      "use": "04DA6F",
+      "meaning": "Select faster program."
+    },
+    {
+      "at": "04DA74",
+      "width": 3,
+      "bank": "00",
+      "target": "00D9AF",
+      "use": "04DA73",
+      "meaning": "Integrate faster variant."
+    },
+    {
+      "at": "04DA7C",
+      "width": 3,
+      "bank": "00",
+      "target": "00DB5C",
+      "use": "04DA7B",
+      "meaning": "Retire faster variant."
+    },
+    {
+      "at": "04DA80",
+      "width": 3,
+      "bank": "08",
+      "target": "08C673",
+      "use": "04DA7F",
+      "meaning": "Advance faster variant."
+    },
+    {
+      "at": "04DA84",
+      "width": 3,
+      "bank": "00",
+      "target": "00D859",
+      "use": "04DA83",
+      "meaning": "Visibility request."
+    },
+    {
+      "at": "04DABF",
+      "width": 3,
+      "bank": "08",
+      "target": "08C690",
+      "use": "04DABE",
+      "meaning": "Select slower program."
+    },
+    {
+      "at": "04DAC3",
+      "width": 3,
+      "bank": "00",
+      "target": "00D9AF",
+      "use": "04DAC2",
+      "meaning": "Integrate slower variant."
+    },
+    {
+      "at": "04DACB",
+      "width": 3,
+      "bank": "00",
+      "target": "00DB5C",
+      "use": "04DACA",
+      "meaning": "Retire slower variant."
+    },
+    {
+      "at": "04DACF",
+      "width": 3,
+      "bank": "08",
+      "target": "08C673",
+      "use": "04DACE",
+      "meaning": "Advance slower variant."
+    },
+    {
+      "at": "04DAD3",
+      "width": 3,
+      "bank": "00",
+      "target": "00D859",
+      "use": "04DAD2",
+      "meaning": "Visibility request."
+    },
+    {
+      "at": "04DB05",
+      "width": 3,
+      "bank": "08",
+      "target": "08C690",
+      "use": "04DB04",
+      "meaning": "Select follower program."
+    },
+    {
+      "at": "04DB26",
+      "width": 3,
+      "bank": "00",
+      "target": "00DB5C",
+      "use": "04DB25",
+      "meaning": "Retire follower."
+    },
+    {
+      "at": "04DB2A",
+      "width": 3,
+      "bank": "08",
+      "target": "08C673",
+      "use": "04DB29",
+      "meaning": "Advance follower."
+    },
+    {
+      "at": "04DB2E",
+      "width": 3,
+      "bank": "00",
+      "target": "00D859",
+      "use": "04DB2D",
+      "meaning": "Visibility request."
+    },
+    {
+      "at": "08EA54",
+      "width": 2,
+      "bank": "08",
+      "target": "08EFC1",
+      "use": "08E98B",
+      "meaning": "Body action $02, first follower request."
+    },
+    {
+      "at": "08EA5C",
+      "width": 2,
+      "bank": "08",
+      "target": "08EEAA",
+      "use": "08E98B",
+      "meaning": "Body action $0A, including a parameter-zero path."
+    },
+    {
+      "at": "08EFC6",
+      "width": 2,
+      "bank": "08",
+      "target": "08EFCC",
+      "use": "08EFC3",
+      "meaning": "Even offset $00. Setup and request follower."
+    },
+    {
+      "at": "08EFC8",
+      "width": 2,
+      "bank": "08",
+      "target": "08F01F",
+      "use": "08EFC3",
+      "meaning": "Even offset $02. Next body update."
+    },
+    {
+      "at": "08EFCA",
+      "width": 2,
+      "bank": "08",
+      "target": "08F051",
+      "use": "08EFC3",
+      "meaning": "Even offset $04. Later phase."
+    },
+    {
+      "at": "08F017",
+      "width": 2,
+      "bank": "08",
+      "target": "08F5E3",
+      "use": "08F016",
+      "meaning": "Follower creation with no caller-side status branch."
+    },
+    {
+      "at": "08EEBB",
+      "width": 2,
+      "bank": "08",
+      "target": "08EFAE",
+      "use": "08EEAC",
+      "meaning": "Phase $0C indexes the seventh word."
+    },
+    {
+      "at": "08EFB3",
+      "width": 2,
+      "bank": "08",
+      "target": "08F4CE",
+      "use": "08EFB2",
+      "meaning": "Potential rising-child request during volley recovery."
+    },
+    {
+      "at": "08F4CB",
+      "width": 2,
+      "bank": "08",
+      "target": "08F5E3",
+      "use": "08F4CA",
+      "meaning": "Use the shared small-slot helper."
+    },
+    {
+      "at": "08F500",
+      "width": 2,
+      "bank": "08",
+      "target": "08F5E3",
+      "use": "08F4FF",
+      "meaning": "Use the shared small-slot helper."
+    },
+    {
+      "at": "08F535",
+      "width": 2,
+      "bank": "08",
+      "target": "08F5E3",
+      "use": "08F534",
+      "meaning": "Use the shared small-slot helper."
+    },
+    {
+      "at": "08F557",
+      "width": 2,
+      "bank": "08",
+      "target": "08F5E3",
+      "use": "08F556",
+      "meaning": "Use the shared small-slot helper."
+    },
+    {
+      "at": "08F5E5",
+      "width": 3,
+      "bank": "00",
+      "target": "00DA97",
+      "use": "08F5E4",
+      "meaning": "Reserve a $20-byte record in the pool beginning at $1818."
+    }
+  ],
+  "title": "Overdrive Ostrich type 1 children, two rise rates and a timed follower",
+  "summary": "No type 1 ID $24 appears among 1427 X2 stage tuples. Overdrive Ostrich, type 3 ID $35 in stages $07 and $0C, has a dynamic request path at $08:F5E3. It allocates a $20-byte slot from the $1818 pool. Parameters $00 and $02 rise by one-half or one-quarter pixel per movement call and test the previous script marker after moving. Parameter $04 follows a body address and retires on zero masked HP or the 96th live update. The linked request has an unconditional caller-side store even when the pool scan fails.",
+  "sources": [
+    "docs/parity/native-code/x2/x2-overdrive-ostrich.md",
+    "docs/bosses/review/X2-OverdriveOstrich.md",
+    "docs/parity/native-code/x2/x2-actor-jelly-seeker.md",
+    "docs/parity/native-code/x2/x2-service-08c690.md",
+    "docs/parity/native-code/x2/x2-actor-weather-seed.md"
+  ],
+  "gaps": [
+    "Static paths only. No frequency of actual creation or pool exhaustion is established. The address of the full-pool store is derived from control and width flow. Any downstream effect is unresolved.",
+    "The type 3 seed at $02:BD10 and the $1318-pool projectile stores at $29:91B7 and $2A:CFE6 use other allocators. The equal numeric ID does not link those objects to this controller.",
+    "The analysis stops at shared script and presentation interfaces. Marker-dependent lifetimes use no inferred asset durations. Other parent paths supplying the same selector may exist."
+  ]
+}

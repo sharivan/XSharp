@@ -1,0 +1,1677 @@
+{
+  "title": "Blocking display fade, task countdown and forced blank at $00:8641",
+  "summary": "X3 USA SHA-1 B226F7EC59283B05C1E276E2F433893F45027CAC. The common transition fades the display shadow to zero, installs forced blank and yields once more before returning. For initial brightness b in 0..15 and an ordinary task, X counts scheduler visits between writes and Y is the decrement. The nominal delay is X times ceil(b/Y) plus one, assuming no external writes or cancellation. From 15 the standard path needs 31 countdown visits. Ordinary pause closing and opening use the inner entry and need nine. The interrupt handler separately commits the shadow on its usual display paths.",
+  "sources": [
+    "docs/parity/native-code/x3/x3-boot-scheduler.md",
+    "docs/parity/native-code/x3/x3-interrupts.md",
+    "docs/parity/native-code/x3/x3-life-cycle.md",
+    "docs/parity/native-code/x3/x3-stage-route.md",
+    "docs/parity/native-code/x3/x3-additional-checkpoints-00.md",
+    "docs/parity/native-code/x3/x3-additional-checkpoints-12.md",
+    "docs/parity/native-code/x3/x3-pause-open.md",
+    "XSharpShared/Engine/Menus/NativePauseMenuClock.cs"
+  ],
+  "gaps": [
+    "Counts are scheduler visits after each yield. The separate slot $60 gate, task replacement, competing writes and interrupt timing can change observed delays. No emulator or live timing comparison was run.",
+    "The formula assumes binary arithmetic, positive step and delay, and ordinary initial brightness. Only the loop test masks to four bits. A nonzero high nibble with nonzero low nibble reaches full-byte subtraction. No global restriction on all writers is claimed.",
+    "The caller list includes the ten supplied sites, $00:C1E3 from the stage-route review and additional local code matches. This establishes static call paths without proving every one executes during play.",
+    "NativePauseMenuClock models the decrement cadence and separate exit schedule. Its frame origins and resource-dependent delays extend beyond this helper. The native zero-brightness step and the later forced-blank write are distinct even where the host brightness property reports zero for both."
+  ],
+  "id": "x3-shared-008641",
+  "game": "X3",
+  "blocks": [
+    {
+      "at": "008641",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Ordinary entry establishes two scheduler counts per brightness unit.",
+      "notes": {
+        "008641": "Set index registers to eight bits even if the caller used words.",
+        "008643": "X is the delay.",
+        "008645": "Y is the decrement."
+      }
+    },
+    {
+      "at": "008647",
+      "count": 14,
+      "m": 8,
+      "x": 8,
+      "role": "Shared loop also accepts caller-selected X and Y.",
+      "notes": {
+        "008647": "Force byte A and index widths. D must address the scheduler globals.",
+        "008649": "Read the current display-control shadow.",
+        "00864B": "Only the brightness nibble decides termination.",
+        "00864D": "Zero skips all subtraction and delay work.",
+        "00864F": "Save the decrement in scratch.",
+        "008651": "Reload the entire byte without a mask.",
+        "008653": "Start subtraction without borrow.",
+        "008654": "Subtract Y in byte arithmetic.",
+        "008656": "Test N clear, independent of overflow and carry.",
+        "008658": "Clamp a negative result to zero, including 1 minus 2.",
+        "00865A": "A zero result is stored and delayed just like any other step.",
+        "00865C": "Pass the delay in A.",
+        "00865D": "Save the task and resume after its countdown, preserving X and Y.",
+        "008660": "Re-read the shadow after resuming."
+      }
+    },
+    {
+      "at": "008662",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Replace the entire shadow with forced blank and yield once.",
+      "notes": {
+        "008662": "A low nibble already at zero, including $80, still takes this path.",
+        "008664": "Write $80, distinct from brightness zero with bit 7 clear.",
+        "008666": "Tail jump preserves the pending return address for the scheduler's RTS."
+      }
+    },
+    {
+      "at": "008162",
+      "count": 7,
+      "m": 8,
+      "x": 8,
+      "role": "Final one-count suspension.",
+      "notes": {
+        "008162": "Save X, then Y and P on the task stack.",
+        "008169": "Set state 2 and countdown 1 together.",
+        "00816C": "Share the normal save path without a second return address."
+      }
+    },
+    {
+      "at": "00816E",
+      "count": 7,
+      "m": 8,
+      "x": 8,
+      "role": "Convert A low into the high byte of a wait record.",
+      "notes": {
+        "00816E": "Save X at its entry width.",
+        "00816F": "Preserve Y across the wait.",
+        "008170": "Preserve P, including carry.",
+        "008173": "Move the requested delay to the high accumulator byte.",
+        "008174": "State 2 occupies the low byte.",
+        "008176": "Expose the combined word."
+      }
+    },
+    {
+      "at": "008178",
+      "count": 6,
+      "m": 16,
+      "x": 8,
+      "role": "Store the suspension in the active task slot.",
+      "notes": {
+        "008178": "Read the slot displacement in byte X.",
+        "00817A": "Write state and delay little-endian.",
+        "00817C": "Get S after saving registers.",
+        "00817D": "Preserve this stack for the later pulls.",
+        "008181": "Continue at the next slot."
+      }
+    },
+    {
+      "at": "0080FB",
+      "count": 25,
+      "m": 8,
+      "x": 8,
+      "role": "Admit scheduler passes and update ordinary tasks.",
+      "notes": {
+        "008100": "Install the scheduler stack.",
+        "008106": "Wait until the gate becomes nonzero.",
+        "008108": "Increment the pass counter.",
+        "00810B": "Start at offset zero.",
+        "008111": "State 1 starts a fresh task.",
+        "008115": "State 2 alone consumes a countdown visit.",
+        "008117": "Decrement before testing, so an initial zero wraps.",
+        "008119": "Resume on zero.",
+        "00811D": "Advance by $10.",
+        "008122": "Offset $60 bypasses ordinary countdown handling.",
+        "008126": "Continue scanning below $70.",
+        "00812B": "Return to the admission gate."
+      }
+    },
+    {
+      "at": "00812E",
+      "count": 6,
+      "m": 8,
+      "x": 8,
+      "role": "Special handling for slot $60.",
+      "notes": {
+        "00812E": "Clear the gate before dispatching this slot.",
+        "008135": "Start state 1 normally.",
+        "008137": "States at least 2 resume directly, without decrementing the delay.",
+        "008139": "State zero starts another wait."
+      }
+    },
+    {
+      "at": "00813C",
+      "count": 8,
+      "m": 8,
+      "x": 8,
+      "role": "Start a fresh task in program bank zero.",
+      "notes": {
+        "00813C": "Record its displacement.",
+        "008140": "Mark it running.",
+        "008142": "Assemble the initial stack high then low.",
+        "008147": "Set S.",
+        "008148": "Fetch the dynamic near entry from the task record, including $8687 for the fade worker."
+      }
+    },
+    {
+      "at": "00814B",
+      "count": 7,
+      "m": 8,
+      "x": 8,
+      "role": "Restore a suspended task.",
+      "notes": {
+        "00814B": "Set the task displacement.",
+        "00814F": "Mark state 3.",
+        "008153": "Read the saved stack pointer as a word. A is not preserved.",
+        "008155": "Reinstate S.",
+        "008156": "Recover status before pulling the two indexes."
+      }
+    },
+    {
+      "at": "008157",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Resume the byte-width caller for this fade.",
+      "notes": {
+        "008157": "Restore step Y.",
+        "008158": "Restore delay X. These pulls set N and Z, leaving carry as saved.",
+        "008159": "A normal wait returns to $8660. The final wait returns to the original caller with byte widths, X and Y still holding the cadence. Carry reflects the last subtraction, or the entry carry if none ran."
+      }
+    },
+    {
+      "at": "00815A",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "End the standalone worker.",
+      "notes": {
+        "00815C": "Select the current task.",
+        "00815E": "Mark it inactive.",
+        "008160": "Continue scanning."
+      }
+    },
+    {
+      "at": "0081A3",
+      "count": 6,
+      "m": 8,
+      "x": 8,
+      "role": "Install a new task from the full accumulator and byte X.",
+      "notes": {
+        "0081A4": "Expose the previously assembled high byte.",
+        "0081A6": "Write a near entry into the indexed record.",
+        "0081AB": "Set state 1 and delay byte 1.",
+        "0081AD": "Restore caller status."
+      }
+    },
+    {
+      "at": "0081AE",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Registration returns to the launcher.",
+      "notes": {
+        "0081AE": "A tail jump into registration leaves the caller's return address intact."
+      }
+    },
+    {
+      "at": "0081B9",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "Cancel the task selected by X.",
+      "notes": {
+        "0081BC": "Clear both state and wait count."
+      }
+    },
+    {
+      "at": "0081BF",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Return from cancellation.",
+      "notes": {
+        "0081BF": "Callers here use byte widths."
+      }
+    },
+    {
+      "at": "00867B",
+      "count": 6,
+      "m": 8,
+      "x": 8,
+      "role": "Build a separate fade task without blocking the initiating task.",
+      "notes": {
+        "00867D": "Choose displacement $40, state byte $70.",
+        "00867F": "Load the high byte.",
+        "008681": "Transfer $86 to the hidden high accumulator byte.",
+        "008682": "Complete $8687 in A.",
+        "008684": "Register the assembled word at $72. The two bytes are separate immediates."
+      }
+    },
+    {
+      "at": "008687",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Worker invoked by the scheduler.",
+      "notes": {
+        "008687": "This task waits inside the standard fade.",
+        "00868A": "Retire the task after the final one-count delay."
+      }
+    },
+    {
+      "at": "0091B5",
+      "count": 6,
+      "m": 8,
+      "x": 8,
+      "role": "Request a worker when $D9 is 32.",
+      "notes": {
+        "0091B9": "Other counts skip installation.",
+        "0091BB": "Register slot $40.",
+        "0091BE": "The initiating task continues counting immediately."
+      }
+    },
+    {
+      "at": "0092E6",
+      "count": 6,
+      "m": 8,
+      "x": 8,
+      "role": "Second worker request at the same timer boundary.",
+      "notes": {
+        "0092EA": "Skip unless the count is 32.",
+        "0092EC": "Register the fade task.",
+        "0092EF": "Decrement the caller's timer independently."
+      }
+    },
+    {
+      "at": "009391",
+      "count": 6,
+      "m": 8,
+      "x": 8,
+      "role": "Third worker request at count 32.",
+      "notes": {
+        "009395": "Other counts bypass installation.",
+        "009397": "Set up the same worker.",
+        "00939A": "Consume the caller's count immediately."
+      }
+    },
+    {
+      "at": "008FCD",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Select asynchronous transition when the local phase is zero.",
+      "notes": {
+        "008FCF": "Nonzero skips the worker request.",
+        "008FD1": "Branch to the next instruction."
+      }
+    },
+    {
+      "at": "008FD3",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Advance and hand off the worker request.",
+      "notes": {
+        "008FD3": "Increment the local phase.",
+        "008FD5": "Install slot $40 and return directly."
+      }
+    },
+    {
+      "at": "009527",
+      "count": 5,
+      "m": 8,
+      "x": 8,
+      "role": "Set a longer independent timer before registration.",
+      "notes": {
+        "009529": "Store $F0.",
+        "00952D": "Advance the subphase a second time.",
+        "00952F": "Tail-call worker registration."
+      }
+    },
+    {
+      "at": "00825A",
+      "count": 7,
+      "m": 8,
+      "x": 8,
+      "role": "An early caller has a separate delay after the fade.",
+      "notes": {
+        "008260": "Finish two long stores.",
+        "008264": "Wait for forced blank.",
+        "008267": "Issue the next control request.",
+        "00826C": "Request 30 further scheduler counts."
+      }
+    },
+    {
+      "at": "0089DD",
+      "count": 9,
+      "m": 8,
+      "x": 8,
+      "role": "Delay before switching to a new lookup.",
+      "notes": {
+        "0089DD": "Yield once.",
+        "0089E6": "Issue a control request.",
+        "0089E9": "Wait for the fade.",
+        "0089ED": "Explicitly widen both register classes after return.",
+        "0089EF": "Read the long selector."
+      }
+    },
+    {
+      "at": "008E01",
+      "count": 8,
+      "m": 8,
+      "x": 8,
+      "role": "Cancel two task records before a synchronous fade.",
+      "notes": {
+        "008E09": "Clear the slot at displacement $30.",
+        "008E0E": "Clear displacement $40, also used by the fade worker.",
+        "008E11": "Return via the blocking transition."
+      }
+    },
+    {
+      "at": "008E1F",
+      "count": 11,
+      "m": 8,
+      "x": 8,
+      "role": "Another transition clears the scene byte only after the wait.",
+      "notes": {
+        "008E27": "Apply a task cancellation mask.",
+        "008E2A": "Block through the final blank.",
+        "008E2F": "Request the next control action.",
+        "008E32": "Clear the scene selector."
+      }
+    },
+    {
+      "at": "008F8D",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Countdown gate for a tail call.",
+      "notes": {
+        "008F8F": "Zero triggers cleanup.",
+        "008F91": "Otherwise return."
+      }
+    },
+    {
+      "at": "008F92",
+      "count": 8,
+      "m": 8,
+      "x": 8,
+      "role": "Clear local state before waiting.",
+      "notes": {
+        "008F9A": "Finish clearing $38 through $3C.",
+        "008FA1": "Tail jump into the common entry."
+      }
+    },
+    {
+      "at": "009D02",
+      "count": 11,
+      "m": 8,
+      "x": 8,
+      "role": "Recovery with the sign bit set in $1F1C.",
+      "notes": {
+        "009D05": "A clear sign goes to the reserve-life check.",
+        "009D07": "Wait before reading the stage ID.",
+        "009D0D": "A zero stage selects game over.",
+        "009D11": "Set bit 6 for other stages.",
+        "009D16": "Phase $10 bypasses the reserve decrement."
+      }
+    },
+    {
+      "at": "009D1C",
+      "count": 15,
+      "m": 8,
+      "x": 8,
+      "role": "Ordinary recovery consumes a reserve before blocking.",
+      "notes": {
+        "009D1F": "An initial zero skips this fade and enters game over.",
+        "009D21": "Decrement once, even when one becomes zero.",
+        "009D26": "Prepare mode 4.",
+        "009D2C": "Wait with phase and subphase already cleared.",
+        "009D34": "Only stage $0C tests the checkpoint.",
+        "009D39": "Zero stays zero.",
+        "009D3D": "Collapse any nonzero checkpoint to 1."
+      }
+    },
+    {
+      "at": "009D40",
+      "count": 8,
+      "m": 8,
+      "x": 8,
+      "role": "Common continuation after successful recovery.",
+      "notes": {
+        "009D42": "First cleanup call.",
+        "009D47": "Repeat for index 1.",
+        "009D53": "Finish through shared setup."
+      }
+    },
+    {
+      "at": "009D56",
+      "count": 5,
+      "m": 8,
+      "x": 8,
+      "role": "Game-over selection.",
+      "notes": {
+        "009D58": "Install mode $0A.",
+        "009D5C": "Clear the subphase."
+      }
+    },
+    {
+      "at": "009DB2",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Return before the stage-completion fade.",
+      "notes": {
+        "009DB2": "Early return when the count remains nonzero."
+      }
+    },
+    {
+      "at": "009DB3",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Countdown check for completion.",
+      "notes": {
+        "009DB5": "Reuse the preceding return."
+      }
+    },
+    {
+      "at": "009DB7",
+      "count": 16,
+      "m": 8,
+      "x": 8,
+      "role": "Stage completion sets phase and timer before the wait.",
+      "notes": {
+        "009DB9": "Set subphase 4.",
+        "009DBD": "Seed the next counter with 60.",
+        "009DBF": "Block until the display shadow is $80.",
+        "009DC2": "Clear the scene selector.",
+        "009DCB": "Nonzero bypasses the optional call.",
+        "009DD0": "Stage zero also skips it.",
+        "009DD5": "Continue setup."
+      }
+    },
+    {
+      "at": "009E61",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "A separate timer expiry uses the blocking fade.",
+      "notes": {
+        "009E63": "Return while nonzero.",
+        "009E65": "Fade on zero.",
+        "009E68": "Continue by tail jump."
+      }
+    },
+    {
+      "at": "009E6B",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Early timer return.",
+      "notes": {
+        "009E6B": "The transition is skipped."
+      }
+    },
+    {
+      "at": "009EDE",
+      "count": 11,
+      "m": 8,
+      "x": 8,
+      "role": "Signed scene completion leads into the intervening screen.",
+      "notes": {
+        "009EE1": "A clear sign skips this path.",
+        "009EE8": "Wait after the control request.",
+        "009EEB": "Reset the scene selector.",
+        "009EF1": "Enter the screen with its own dismissal path.",
+        "009EF6": "Clear the stage phase."
+      }
+    },
+    {
+      "at": "009F1A",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Nonnegative scene status returns.",
+      "notes": {
+        "009F1A": "No wait on this path."
+      }
+    },
+    {
+      "at": "009F1B",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Checkpoint preparation table.",
+      "notes": {
+        "009F1B": "$D3 already holds a byte offset.",
+        "009F1D": "The first word leads to a blocking fade."
+      }
+    },
+    {
+      "at": "009F26",
+      "count": 11,
+      "m": 8,
+      "x": 8,
+      "role": "Checkpoint preparation blocks before cancellation and setup.",
+      "notes": {
+        "009F28": "Advance the selector to 2 first.",
+        "009F2A": "Enter the standard fade.",
+        "009F34": "Apply mask $20 afterward.",
+        "009F3E": "Repeat setup for index 1."
+      }
+    },
+    {
+      "at": "00A013",
+      "count": 9,
+      "m": 8,
+      "x": 8,
+      "role": "The next checkpoint phase starts with camera movement.",
+      "notes": {
+        "00A018": "Add $20 with carry cleared by REP.",
+        "00A020": "Equality goes to the ordinary update.",
+        "00A022": "A nonnegative unequal difference takes the clamp branch."
+      }
+    },
+    {
+      "at": "00A07E",
+      "count": 7,
+      "m": 8,
+      "x": 8,
+      "role": "The final checkpoint phase preserves status around object updates.",
+      "notes": {
+        "00A07F": "Save D.",
+        "00A089": "Restore D before the brightness test.",
+        "00A08A": "Restore caller widths."
+      }
+    },
+    {
+      "at": "00A08B",
+      "count": 11,
+      "m": 8,
+      "x": 8,
+      "role": "The final phase waits for brightness 15.",
+      "notes": {
+        "00A090": "Test the low nibble only.",
+        "00A094": "Any other brightness returns.",
+        "00A09A": "Reset the checkpoint selector.",
+        "00A0A1": "Cancel task displacement $40 after finishing."
+      }
+    },
+    {
+      "at": "00A0A4",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Return without cancelling.",
+      "notes": {
+        "00A0A4": "The brightness target has not yet been reached."
+      }
+    },
+    {
+      "at": "00A158",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Gate the stage restoration path.",
+      "notes": {
+        "00A15B": "Negative status admits the transition.",
+        "00A15D": "Other values return."
+      }
+    },
+    {
+      "at": "00A15E",
+      "count": 9,
+      "m": 8,
+      "x": 8,
+      "role": "Restore stage and checkpoint after the fade.",
+      "notes": {
+        "00A163": "Wait before touching the stage state.",
+        "00A166": "Clear scene selector.",
+        "00A16C": "Restore stage ID from $E0.",
+        "00A172": "Restore checkpoint from $E1.",
+        "00A175": "Resume setup."
+      }
+    },
+    {
+      "at": "00A17C",
+      "count": 8,
+      "m": 8,
+      "x": 8,
+      "role": "Game-over initialization blocks first.",
+      "notes": {
+        "00A17C": "Apply forced blank and wait even if an earlier fade already set it.",
+        "00A182": "Clear the persistence marker.",
+        "00A18A": "Store the next parameter.",
+        "00A190": "Continue setup."
+      }
+    },
+    {
+      "at": "00AA42",
+      "count": 13,
+      "m": 8,
+      "x": 8,
+      "role": "Temporary direct-page change around the fade.",
+      "notes": {
+        "00AA4A": "Set D to zero.",
+        "00AA4B": "Fade against global storage.",
+        "00AA51": "Install zero again for cancellation.",
+        "00AA5A": "Restore D to $0D18.",
+        "00AA5D": "Read the stage from record offset $37 and store it globally."
+      }
+    },
+    {
+      "at": "00AD83",
+      "count": 5,
+      "m": 8,
+      "x": 8,
+      "role": "Prepare a countdown of 180.",
+      "notes": {
+        "00AD85": "Store the count in $DE.",
+        "00AD89": "Issue a control request."
+      }
+    },
+    {
+      "at": "00AD8D",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "Continue normal updates until expiry.",
+      "notes": {
+        "00AD8F": "Zero enters the transition.",
+        "00AD94": "Tail-call the update path while waiting."
+      }
+    },
+    {
+      "at": "00AD97",
+      "count": 7,
+      "m": 8,
+      "x": 8,
+      "role": "Phase transition on timer expiry.",
+      "notes": {
+        "00AD99": "Advance $D2 twice.",
+        "00AD9B": "Reset $D3.",
+        "00AD9D": "Block before clearing the two pending fields.",
+        "00ADA0": "Clear $08D1.",
+        "00ADA3": "Clear $08D8."
+      }
+    },
+    {
+      "at": "00C1D6",
+      "count": 16,
+      "m": 8,
+      "x": 8,
+      "role": "Optional stage entry temporarily switches away from its record.",
+      "notes": {
+        "00C1D8": "Nonzero bypasses the entire transition.",
+        "00C1E2": "Set D to zero.",
+        "00C1E3": "Wait with global direct page.",
+        "00C1E9": "Restore D to $0D18.",
+        "00C1ED": "Restore the stage from $0D3E.",
+        "00C1F2": "Prepare phase 4.",
+        "00C1FB": "Finish resetting $D3 through $D5."
+      }
+    },
+    {
+      "at": "00CAD1",
+      "count": 11,
+      "m": 8,
+      "x": 8,
+      "role": "Exit request from the pause record at $1ED8.",
+      "notes": {
+        "00CAD5": "Call the control wrapper in bank zero.",
+        "00CADB": "Zero request selects the shorter close.",
+        "00CAE1": "Use D zero.",
+        "00CAE2": "Standard exit uses X=2 and Y=1.",
+        "00CAE5": "Restore the menu direct page.",
+        "00CAE6": "Both closes share the same continuation."
+      }
+    },
+    {
+      "at": "00CAE8",
+      "count": 7,
+      "m": 8,
+      "x": 8,
+      "role": "Ordinary pause close enters midway through the service.",
+      "notes": {
+        "00CAEC": "Set D to zero.",
+        "00CAED": "One scheduler count per step.",
+        "00CAEF": "Subtract two brightness units.",
+        "00CAF1": "Bypass the standard constants.",
+        "00CAF4": "Restore the menu direct page."
+      }
+    },
+    {
+      "at": "00CAF5",
+      "count": 7,
+      "m": 8,
+      "x": 8,
+      "role": "Rejoin after either pause close.",
+      "notes": {
+        "00CAF5": "Read word coordinates.",
+        "00CAF9": "Restore the horizontal position.",
+        "00CB01": "Restore the vertical position."
+      }
+    },
+    {
+      "at": "00EE9C",
+      "count": 14,
+      "m": 8,
+      "x": 8,
+      "role": "Temporary zero direct page followed by an extra wait.",
+      "notes": {
+        "00EEA5": "Set D to zero.",
+        "00EEA6": "Complete the standard fade.",
+        "00EEAB": "OR the low three mask bits.",
+        "00EEAE": "Wait one more count separately.",
+        "00EEB1": "Restore the outer D."
+      }
+    },
+    {
+      "at": "00EEC5",
+      "count": 13,
+      "m": 8,
+      "x": 8,
+      "role": "Another transition precedes a 16-byte transfer.",
+      "notes": {
+        "00EECE": "Set D zero.",
+        "00EECF": "Fade through forced blank.",
+        "00EED2": "Restore D before widening the registers.",
+        "00EEDC": "Length is one less than the transfer size.",
+        "00EEDF": "Execute the block move."
+      }
+    },
+    {
+      "at": "00EFA7",
+      "count": 16,
+      "m": 8,
+      "x": 8,
+      "role": "Dismiss the intervening screen.",
+      "notes": {
+        "00EFAC": "Save the screen direct page.",
+        "00EFB0": "Set D zero.",
+        "00EFB1": "Wait for the standard fade.",
+        "00EFB6": "Set the low three mask bits.",
+        "00EFB9": "Request one additional count.",
+        "00EFBC": "Restore screen D.",
+        "00EFC3": "Finish clearing the activity and three mode bytes."
+      }
+    },
+    {
+      "at": "00EBBF",
+      "count": 12,
+      "m": 8,
+      "x": 8,
+      "role": "Input-controlled tail path restores the outer context.",
+      "notes": {
+        "00EBC3": "Either selected high input bit admits the transition.",
+        "00EBC9": "Otherwise test bit 7 of the low input byte.",
+        "00EBD5": "Restore D.",
+        "00EBD6": "Restore the outer status."
+      }
+    },
+    {
+      "at": "00EBD7",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Tail entry has a fixed-width operand after PLP.",
+      "notes": {
+        "00EBD7": "Transfer to the standard entry. Widths shown are representative after PLP because $8641 and $8647 force byte widths before use."
+      }
+    },
+    {
+      "at": "00A32A",
+      "count": 21,
+      "m": 8,
+      "x": 8,
+      "role": "Pause opening captures scene brightness selectively before the faster fade.",
+      "notes": {
+        "00A32F": "Stage 2 alone executes this local capture.",
+        "00A333": "Save just the low nibble.",
+        "00A335": "Store the restore limit.",
+        "00A350": "Delay one count.",
+        "00A352": "Step down two units.",
+        "00A354": "Select the same shorter transition as ordinary close.",
+        "00A357": "Wait one additional count before checking $0040.",
+        "00A35D": "A nonzero byte repeats that extra wait."
+      }
+    },
+    {
+      "at": "00A5A6",
+      "count": 13,
+      "m": 8,
+      "x": 8,
+      "role": "Complementary scene restoration uses the saved limit.",
+      "notes": {
+        "00A5AD": "Exact equality ends restoration.",
+        "00A5B1": "ADC inherits carry from the comparison. From $80 and target 15 the first result after masking is 3.",
+        "00A5B3": "Clear forced blank.",
+        "00A5B8": "Keep a smaller value.",
+        "00A5BA": "Otherwise clamp to the saved limit.",
+        "00A5BD": "Store the new shadow.",
+        "00A5BF": "One wait per restore step.",
+        "00A5C2": "Check equality again after resumption."
+      }
+    },
+    {
+      "at": "00A5C4",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Return on exact match.",
+      "notes": {
+        "00A5C4": "The restore loop does not force blank again."
+      }
+    },
+    {
+      "at": "00D947",
+      "count": 5,
+      "m": 8,
+      "x": 8,
+      "role": "An independent inner-entry caller uses a third cadence.",
+      "notes": {
+        "00D947": "Set X to one.",
+        "00D949": "Copy one to Y.",
+        "00D94A": "One unit per scheduler count gives 16 visits from 15 through the final wait.",
+        "00D950": "Tail-call another wait after the intervening service."
+      }
+    },
+    {
+      "at": "00856D",
+      "count": 6,
+      "m": 8,
+      "x": 8,
+      "role": "Pause call wrapper preserves both indexes and status.",
+      "notes": {
+        "008570": "Use byte registers for the control request.",
+        "008572": "Queue the request before the fade decision.",
+        "008575": "Restore widths."
+      }
+    },
+    {
+      "at": "008576",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Return from the long wrapper.",
+      "notes": {
+        "008578": "Match the full bank-zero JSL at $CAD5."
+      }
+    },
+    {
+      "at": "00857D",
+      "count": 10,
+      "m": 8,
+      "x": 8,
+      "role": "Record the control request without performing a brightness step.",
+      "notes": {
+        "00857D": "Load the queue cursor.",
+        "008580": "Write the command byte.",
+        "008584": "Write the argument byte.",
+        "00858A": "Wrap the even byte displacement.",
+        "00858C": "Publish the new cursor."
+      }
+    },
+    {
+      "at": "00801A",
+      "count": 18,
+      "m": 8,
+      "x": 8,
+      "role": "Boot establishes the copied interrupt bank separately from the bank-zero scheduler.",
+      "notes": {
+        "00801D": "Source DB is $08.",
+        "008027": "Round $0623 down to $0622 for the final word offset.",
+        "00802B": "Read from $08:8000 plus X.",
+        "00802E": "Copy into $7E:2000 plus X.",
+        "008034": "Step backward by two through offset zero.",
+        "00803B": "Select DB $06 for ordinary operation."
+      }
+    },
+    {
+      "at": "088000",
+      "count": 27,
+      "m": 8,
+      "x": 8,
+      "role": "Interrupt source $08:8000 executes at $7E:2000.",
+      "notes": {
+        "088000": "Use word registers and clear decimal mode.",
+        "088005": "Save the interrupted direct page.",
+        "08800A": "Install zero so $B4 refers to the global shadow.",
+        "088010": "Use DB $06 for the I/O mirror.",
+        "088014": "Count the interrupt independently of scheduler passes.",
+        "088021": "Force blank before display processing.",
+        "088024": "The short call uses runtime bank $7E at $22E0.",
+        "088034": "Set the gate after the display branch."
+      }
+    },
+    {
+      "at": "0882E0",
+      "count": 7,
+      "m": 8,
+      "x": 8,
+      "role": "Display dispatch at runtime $7E:22E0.",
+      "notes": {
+        "0882E0": "Default to offset 4.",
+        "0882E5": "Nonzero forces that alternative.",
+        "0882EC": "Otherwise load the selector.",
+        "0882EF": "Indexed jump through $7E:22F2, whose words are stored at $08:82F2."
+      }
+    },
+    {
+      "at": "0882F8",
+      "count": 7,
+      "m": 8,
+      "x": 8,
+      "role": "Display selector 0 reaches the shared shadow write.",
+      "notes": {
+        "088303": "Inspect the task gate.",
+        "088309": "A nonzero combined gate skips work but still branches to the $B4 load."
+      }
+    },
+    {
+      "at": "088314",
+      "count": 12,
+      "m": 8,
+      "x": 8,
+      "role": "Commit the display shadow at $7E:232B.",
+      "notes": {
+        "088319": "A zero channel mask skips the block move.",
+        "088329": "Restore byte widths.",
+        "08832B": "Read the byte written by the fade task.",
+        "08832D": "Write the complete byte to INIDISP at $2100.",
+        "088330": "Skip the alternate entry branch."
+      }
+    },
+    {
+      "at": "088332",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Display selector 2 reuses the gate.",
+      "notes": {
+        "088332": "Branch back to the shared gate at runtime $7E:2303."
+      }
+    },
+    {
+      "at": "08833F",
+      "count": 6,
+      "m": 8,
+      "x": 8,
+      "role": "Display selector 4 bypasses the shadow here.",
+      "notes": {
+        "08834A": "Use literal brightness 15.",
+        "08834C": "Write $0F to INIDISP directly."
+      }
+    }
+  ],
+  "fields": [
+    {
+      "base": "Global DP",
+      "offset": "+$B4",
+      "size": 1,
+      "meaning": "Display control shadow. Low nibble is brightness, bit 7 forces blank. Writes affect the usual interrupt display paths through $2100.",
+      "refs": [
+        "008649",
+        "00865A",
+        "008664",
+        "08832B",
+        "08832D"
+      ]
+    },
+    {
+      "base": "Global DP",
+      "offset": "+$00",
+      "size": 1,
+      "meaning": "Scratch copy of the decrement. Written only on a nonzero low nibble before each subtraction.",
+      "refs": [
+        "00864F",
+        "008654"
+      ]
+    },
+    {
+      "base": "Global DP",
+      "offset": "+$A0",
+      "size": 1,
+      "meaning": "Active task displacement. Ordinary offsets run from $00 through $50 in steps of $10, with separate handling for $60.",
+      "refs": [
+        "00813C",
+        "00814B",
+        "008178",
+        "00815C"
+      ]
+    },
+    {
+      "base": "Task at $0030+X",
+      "offset": "+$00",
+      "size": 1,
+      "meaning": "Scheduler state. Zero inactive, 1 fresh, 2 waiting, 3 running. Packed with the count in word stores.",
+      "refs": [
+        "00810D",
+        "008140",
+        "00814F",
+        "00815E",
+        "00817A",
+        "0081AB"
+      ]
+    },
+    {
+      "base": "Task at $0030+X",
+      "offset": "+$01",
+      "size": 1,
+      "meaning": "Countdown. Ordinary slots resume when decrement yields zero. Standard fade steps store 2. Final suspension stores 1.",
+      "refs": [
+        "008117",
+        "008169",
+        "008173",
+        "00817A"
+      ]
+    },
+    {
+      "base": "Task at $0030+X",
+      "offset": "+$02",
+      "size": 2,
+      "meaning": "New-task near code pointer in bank zero. Displacement $40 uses $0072 to start $8687.",
+      "refs": [
+        "008148",
+        "0081A6",
+        "008682",
+        "008684"
+      ]
+    },
+    {
+      "base": "Task at $0030+X",
+      "offset": "+$04",
+      "size": 2,
+      "meaning": "Saved task S after X, Y and P pushes. Restored before PLP, PLY, PLX and RTS.",
+      "refs": [
+        "008153",
+        "008155",
+        "00817C",
+        "00817D"
+      ]
+    },
+    {
+      "base": "Task at $0030+X",
+      "offset": "+$06",
+      "size": 2,
+      "meaning": "Initial stack top. Fresh entry builds the word from two byte loads.",
+      "refs": [
+        "008142",
+        "008145",
+        "008147"
+      ]
+    },
+    {
+      "base": "WRAM",
+      "offset": "$09CB",
+      "size": 1,
+      "meaning": "Count of admitted scheduler passes. Distinct from the interrupt counter at $09CF.",
+      "refs": [
+        "008108",
+        "088014"
+      ]
+    },
+    {
+      "base": "WRAM",
+      "offset": "$09CE",
+      "size": 1,
+      "meaning": "Gate admitting another scheduler pass, cleared at scheduler wrap or before the special slot.",
+      "refs": [
+        "008103",
+        "008128",
+        "00812E",
+        "088303",
+        "088034"
+      ]
+    },
+    {
+      "base": "WRAM",
+      "offset": "$09D1",
+      "size": 1,
+      "meaning": "Ordinary display selector. Offsets 0 and 2 use the shadow, 4 uses the separate path. Several callers clear it after the wait.",
+      "refs": [
+        "0882EC",
+        "009DC2",
+        "009EEB",
+        "00A166",
+        "00A17F"
+      ]
+    },
+    {
+      "base": "WRAM",
+      "offset": "$09D5",
+      "size": 1,
+      "meaning": "A nonzero value chooses offset 4 regardless of $09D1.",
+      "refs": [
+        "0882E2",
+        "0882E5"
+      ]
+    },
+    {
+      "base": "WRAM",
+      "offset": "$1F5B",
+      "size": 1,
+      "meaning": "Scene brightness saved here for stage 2. Restoration compares and clamps to this value.",
+      "refs": [
+        "00A335",
+        "00A5AA",
+        "00A5B5",
+        "00A5BA"
+      ]
+    },
+    {
+      "base": "Pause DP $1ED8",
+      "offset": "+$27",
+      "size": 1,
+      "meaning": "Exit request at $1EFF. Zero selects one count per two units. Nonzero selects two counts per unit.",
+      "refs": [
+        "00CAD9",
+        "00CADB",
+        "00CAE2",
+        "00CAF1"
+      ]
+    },
+    {
+      "base": "Global DP",
+      "offset": "+$D3",
+      "size": 1,
+      "meaning": "Phase byte. During checkpoint preparation this is a byte displacement into three near words, independent of the task state.",
+      "refs": [
+        "009F1B",
+        "009F28",
+        "00A09A"
+      ]
+    },
+    {
+      "base": "Global DP",
+      "offset": "+$D6",
+      "size": 1,
+      "meaning": "Stage completion countdown on this path. A zero decrement reloads 60 before entering the blocking fade.",
+      "refs": [
+        "009DB3",
+        "009DBD",
+        "009DBF"
+      ]
+    },
+    {
+      "base": "WRAM",
+      "offset": "$1F36",
+      "size": 1,
+      "meaning": "Bit 7 admits two paths that fade before setting up a new scene or restoring stage data.",
+      "refs": [
+        "009EDE",
+        "009EE1",
+        "00A158",
+        "00A15B"
+      ]
+    },
+    {
+      "base": "WRAM",
+      "offset": "$1FB4",
+      "size": 1,
+      "meaning": "Reserve lives. This absolute address is distinct from the direct-page display byte $B4.",
+      "refs": [
+        "009D1C",
+        "009D21"
+      ]
+    },
+    {
+      "base": "WRAM",
+      "offset": "$1FB5",
+      "size": 1,
+      "meaning": "Checkpoint. After a normal retry on stage $0C, nonzero values become one.",
+      "refs": [
+        "009D36",
+        "009D3D",
+        "00A172"
+      ]
+    }
+  ],
+  "pointers": [
+    {
+      "at": "009F20",
+      "width": 2,
+      "bank": "00",
+      "target": "009F26",
+      "use": "009F1D",
+      "meaning": "Offset $00. Checkpoint preparation blocks before cancellation and setup."
+    },
+    {
+      "at": "009F22",
+      "width": 2,
+      "bank": "00",
+      "target": "00A013",
+      "use": "009F1D",
+      "meaning": "Offset $02. The next checkpoint phase starts with camera movement."
+    },
+    {
+      "at": "009F24",
+      "width": 2,
+      "bank": "00",
+      "target": "00A07E",
+      "use": "009F1D",
+      "meaning": "Offset $04. The final checkpoint phase preserves status around object updates."
+    },
+    {
+      "at": "00812C",
+      "width": 2,
+      "bank": "00",
+      "target": "0080FB",
+      "use": "00812B",
+      "meaning": "Return to the admission gate."
+    },
+    {
+      "at": "00813A",
+      "width": 2,
+      "bank": "00",
+      "target": "0080FB",
+      "use": "008139",
+      "meaning": "State zero starts another wait."
+    },
+    {
+      "at": "008265",
+      "width": 2,
+      "bank": "00",
+      "target": "008641",
+      "use": "008264",
+      "meaning": "Wait for forced blank."
+    },
+    {
+      "at": "00826D",
+      "width": 2,
+      "bank": "00",
+      "target": "00816E",
+      "use": "00826C",
+      "meaning": "Request 30 further scheduler counts."
+    },
+    {
+      "at": "008573",
+      "width": 2,
+      "bank": "00",
+      "target": "00857D",
+      "use": "008572",
+      "meaning": "Queue the request before the fade decision."
+    },
+    {
+      "at": "00865E",
+      "width": 2,
+      "bank": "00",
+      "target": "00816E",
+      "use": "00865D",
+      "meaning": "Save the task and resume after its countdown, preserving X and Y."
+    },
+    {
+      "at": "008667",
+      "width": 2,
+      "bank": "00",
+      "target": "008162",
+      "use": "008666",
+      "meaning": "Tail jump preserves the pending return address for the scheduler's RTS."
+    },
+    {
+      "at": "008685",
+      "width": 2,
+      "bank": "00",
+      "target": "0081A3",
+      "use": "008684",
+      "meaning": "Register the assembled word at $72. The two bytes are separate immediates."
+    },
+    {
+      "at": "008688",
+      "width": 2,
+      "bank": "00",
+      "target": "008641",
+      "use": "008687",
+      "meaning": "This task waits inside the standard fade."
+    },
+    {
+      "at": "00868B",
+      "width": 2,
+      "bank": "00",
+      "target": "00815A",
+      "use": "00868A",
+      "meaning": "Retire the task after the final one-count delay."
+    },
+    {
+      "at": "0089DE",
+      "width": 2,
+      "bank": "00",
+      "target": "008162",
+      "use": "0089DD",
+      "meaning": "Yield once."
+    },
+    {
+      "at": "0089EA",
+      "width": 2,
+      "bank": "00",
+      "target": "008641",
+      "use": "0089E9",
+      "meaning": "Wait for the fade."
+    },
+    {
+      "at": "008E0A",
+      "width": 2,
+      "bank": "00",
+      "target": "0081B9",
+      "use": "008E09",
+      "meaning": "Clear the slot at displacement $30."
+    },
+    {
+      "at": "008E0F",
+      "width": 2,
+      "bank": "00",
+      "target": "0081B9",
+      "use": "008E0E",
+      "meaning": "Clear displacement $40, also used by the fade worker."
+    },
+    {
+      "at": "008E12",
+      "width": 2,
+      "bank": "00",
+      "target": "008641",
+      "use": "008E11",
+      "meaning": "Return via the blocking transition."
+    },
+    {
+      "at": "008E2B",
+      "width": 2,
+      "bank": "00",
+      "target": "008641",
+      "use": "008E2A",
+      "meaning": "Block through the final blank."
+    },
+    {
+      "at": "008FA2",
+      "width": 2,
+      "bank": "00",
+      "target": "008641",
+      "use": "008FA1",
+      "meaning": "Tail jump into the common entry."
+    },
+    {
+      "at": "008FD6",
+      "width": 2,
+      "bank": "00",
+      "target": "00867B",
+      "use": "008FD5",
+      "meaning": "Install slot $40 and return directly."
+    },
+    {
+      "at": "0091BC",
+      "width": 2,
+      "bank": "00",
+      "target": "00867B",
+      "use": "0091BB",
+      "meaning": "Register slot $40."
+    },
+    {
+      "at": "0092ED",
+      "width": 2,
+      "bank": "00",
+      "target": "00867B",
+      "use": "0092EC",
+      "meaning": "Register the fade task."
+    },
+    {
+      "at": "009398",
+      "width": 2,
+      "bank": "00",
+      "target": "00867B",
+      "use": "009397",
+      "meaning": "Set up the same worker."
+    },
+    {
+      "at": "009530",
+      "width": 2,
+      "bank": "00",
+      "target": "00867B",
+      "use": "00952F",
+      "meaning": "Tail-call worker registration."
+    },
+    {
+      "at": "009D08",
+      "width": 2,
+      "bank": "00",
+      "target": "008641",
+      "use": "009D07",
+      "meaning": "Wait before reading the stage ID."
+    },
+    {
+      "at": "009D2D",
+      "width": 2,
+      "bank": "00",
+      "target": "008641",
+      "use": "009D2C",
+      "meaning": "Wait with phase and subphase already cleared."
+    },
+    {
+      "at": "009DC0",
+      "width": 2,
+      "bank": "00",
+      "target": "008641",
+      "use": "009DBF",
+      "meaning": "Block until the display shadow is $80."
+    },
+    {
+      "at": "009E66",
+      "width": 2,
+      "bank": "00",
+      "target": "008641",
+      "use": "009E65",
+      "meaning": "Fade on zero."
+    },
+    {
+      "at": "009EE9",
+      "width": 2,
+      "bank": "00",
+      "target": "008641",
+      "use": "009EE8",
+      "meaning": "Wait after the control request."
+    },
+    {
+      "at": "009F2B",
+      "width": 2,
+      "bank": "00",
+      "target": "008641",
+      "use": "009F2A",
+      "meaning": "Enter the standard fade."
+    },
+    {
+      "at": "00A0A2",
+      "width": 2,
+      "bank": "00",
+      "target": "0081B9",
+      "use": "00A0A1",
+      "meaning": "Cancel task displacement $40 after finishing."
+    },
+    {
+      "at": "00A164",
+      "width": 2,
+      "bank": "00",
+      "target": "008641",
+      "use": "00A163",
+      "meaning": "Wait before touching the stage state."
+    },
+    {
+      "at": "00A17D",
+      "width": 2,
+      "bank": "00",
+      "target": "008641",
+      "use": "00A17C",
+      "meaning": "Apply forced blank and wait even if an earlier fade already set it."
+    },
+    {
+      "at": "00A355",
+      "width": 2,
+      "bank": "00",
+      "target": "008647",
+      "use": "00A354",
+      "meaning": "Select the same shorter transition as ordinary close."
+    },
+    {
+      "at": "00A358",
+      "width": 2,
+      "bank": "00",
+      "target": "008162",
+      "use": "00A357",
+      "meaning": "Wait one additional count before checking $0040."
+    },
+    {
+      "at": "00A5C0",
+      "width": 2,
+      "bank": "00",
+      "target": "008162",
+      "use": "00A5BF",
+      "meaning": "One wait per restore step."
+    },
+    {
+      "at": "00AA4C",
+      "width": 2,
+      "bank": "00",
+      "target": "008641",
+      "use": "00AA4B",
+      "meaning": "Fade against global storage."
+    },
+    {
+      "at": "00AD9E",
+      "width": 2,
+      "bank": "00",
+      "target": "008641",
+      "use": "00AD9D",
+      "meaning": "Block before clearing the two pending fields."
+    },
+    {
+      "at": "00C1E4",
+      "width": 2,
+      "bank": "00",
+      "target": "008641",
+      "use": "00C1E3",
+      "meaning": "Wait with global direct page."
+    },
+    {
+      "at": "00CAD6",
+      "width": 3,
+      "bank": "00",
+      "target": "00856D",
+      "use": "00CAD5",
+      "meaning": "Call the control wrapper in bank zero."
+    },
+    {
+      "at": "00CAE3",
+      "width": 2,
+      "bank": "00",
+      "target": "008641",
+      "use": "00CAE2",
+      "meaning": "Standard exit uses X=2 and Y=1."
+    },
+    {
+      "at": "00CAF2",
+      "width": 2,
+      "bank": "00",
+      "target": "008647",
+      "use": "00CAF1",
+      "meaning": "Bypass the standard constants."
+    },
+    {
+      "at": "00D94B",
+      "width": 2,
+      "bank": "00",
+      "target": "008647",
+      "use": "00D94A",
+      "meaning": "One unit per scheduler count gives 16 visits from 15 through the final wait."
+    },
+    {
+      "at": "00D951",
+      "width": 2,
+      "bank": "00",
+      "target": "008162",
+      "use": "00D950",
+      "meaning": "Tail-call another wait after the intervening service."
+    },
+    {
+      "at": "00EBD8",
+      "width": 2,
+      "bank": "00",
+      "target": "008641",
+      "use": "00EBD7",
+      "meaning": "Transfer to the standard entry. Widths shown are representative after PLP because $8641 and $8647 force byte widths before use."
+    },
+    {
+      "at": "00EEA7",
+      "width": 2,
+      "bank": "00",
+      "target": "008641",
+      "use": "00EEA6",
+      "meaning": "Complete the standard fade."
+    },
+    {
+      "at": "00EEAF",
+      "width": 2,
+      "bank": "00",
+      "target": "008162",
+      "use": "00EEAE",
+      "meaning": "Wait one more count separately."
+    },
+    {
+      "at": "00EED0",
+      "width": 2,
+      "bank": "00",
+      "target": "008641",
+      "use": "00EECF",
+      "meaning": "Fade through forced blank."
+    },
+    {
+      "at": "00EFB2",
+      "width": 2,
+      "bank": "00",
+      "target": "008641",
+      "use": "00EFB1",
+      "meaning": "Wait for the standard fade."
+    },
+    {
+      "at": "00EFBA",
+      "width": 2,
+      "bank": "00",
+      "target": "008162",
+      "use": "00EFB9",
+      "meaning": "Request one additional count."
+    },
+    {
+      "at": "088025",
+      "width": 2,
+      "bank": "7E",
+      "target": "7E22E0",
+      "use": "088024",
+      "meaning": "Display dispatch at the relocated runtime address."
+    },
+    {
+      "at": "0882F2",
+      "width": 2,
+      "bank": "7E",
+      "target": "7E22F8",
+      "use": "0882EF",
+      "meaning": "Selector zero enters the ordinary display path."
+    },
+    {
+      "at": "0882F4",
+      "width": 2,
+      "bank": "7E",
+      "target": "7E2332",
+      "use": "0882EF",
+      "meaning": "Selector two rejoins the common gate."
+    },
+    {
+      "at": "0882F6",
+      "width": 2,
+      "bank": "7E",
+      "target": "7E233F",
+      "use": "0882EF",
+      "meaning": "Selector four reaches the alternate literal write."
+    }
+  ]
+}

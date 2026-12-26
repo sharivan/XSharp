@@ -1,0 +1,1235 @@
+{
+  "id": "x2-pool-f9ea-02",
+  "game": "X2",
+  "title": "Ordinary Sonic Slicer history followers, pool $0B48 ID $02",
+  "summary": "This $F9EA entry belongs to the twelve-slot $0B48 player-effect pool. It has no stage-placement family. The default XSharp menu labels slot five Sonic Slicer. Native selection $0A maps through $06:AF66 to ordinary weapon $0B, while charged selects $14. Weapon $0B reserves one of four $80-byte WRAM histories, attempts to create followers in variant order one then zero, then fills all 32 coordinate pairs with $7F00. Each successful child gets the parent's record address and bank $7F history base. The moving parent publishes X and Y after collision and increments the next-write cursor by four. The subsequent effect pass samples cursor minus 32 bytes for variant one or minus 16 for zero, wrapped to seven bits. These are the eighth and fourth most recent entries, not an eight- or four-frame delay from the latest write. Initialization also samples and advances the cursor immediately. The parent can allocate another weapon with its own pair. Pool exhaustion can leave only variant one or no followers.",
+  "sources": [
+    "docs/parity/x2-speed-burner/README.md",
+    "docs/parity/x2-spin-wheel/README.md",
+    "docs/parity/x2-bubble-splash/README.md",
+    "tools/parity/extract_x2_strike_chain_source.py",
+    "MegaEDXCore/Research/mmx2-crystal-snail.json",
+    "XSharp.Tests/X2SpecialWeaponSlotTests.cs",
+    "XSharp/Engine/NativeBubbleSplash.cs",
+    "XSharp/Engine/NativeSpeedBurner.cs",
+    "XSharp/Engine/NativePauseMenu.cs",
+    "docs/parity/x2-strike-chain/README.md"
+  ],
+  "blocks": [
+    {
+      "at": "80D14D",
+      "count": 7,
+      "m": 8,
+      "x": 8,
+      "role": "Shared dispatch for the $0B48 pool.",
+      "notes": {
+        "80D14D": "Normalize A8. The scan supplies X8.",
+        "80D151": "Clear visibility bit seven.",
+        "80D153": "Read the local ID.",
+        "80D157": "Doubled selector $02 gives byte offset four into the bank $80 word table."
+      }
+    },
+    {
+      "at": "80FA0A",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "ID $02 bridge.",
+      "notes": {
+        "80FA0A": "Enter bank $01 in M8/X8, retaining D.",
+        "80FA0E": "Return to the calling pass."
+      }
+    },
+    {
+      "at": "01844B",
+      "count": 30,
+      "m": 8,
+      "x": 8,
+      "role": "Initialize and look up a coordinate in the parent's history.",
+      "notes": {
+        "018453": "Set attribute two.",
+        "018455": "Select draw queue zero.",
+        "018459": "Use family $41.",
+        "018460": "Set the cursor and restore M8/X8. Continue immediately.",
+        "018464": "All subsequent address arithmetic is word sized.",
+        "018468": "Mask off the neighboring byte of the owner pointer.",
+        "018473": "Data bank $06 supplies -16 or -32 at $B59A indexed by twice the variant.",
+        "018476": "Wrap at 128 bytes.",
+        "018480": "$FFFF is the end sentinel.",
+        "018485": "Restore data bank $06.",
+        "018486": "Tail release without advancing the cursor or drawing.",
+        "01844D": "A nonzero phase skips setup.",
+        "01844F": "Mark initialized.",
+        "01845E": "Selector is child variant plus two.",
+        "01846D": "Load the full parent slot address.",
+        "01846F": "The high byte at +$3E has no effect after the seven-bit mask. There is no active-state check.",
+        "01847A": "Push $067F. The first PLB selects $7F and leaves $06 on the stack.",
+        "01847E": "Read X through the child's +$1A pointer in bank $7F."
+      }
+    },
+    {
+      "at": "01848A",
+      "count": 9,
+      "m": 16,
+      "x": 16,
+      "role": "Transfer the selected coordinate pair.",
+      "notes": {
+        "018490": "Copy Y without writing the fractional bytes.",
+        "018492": "Restore DB=$06.",
+        "018493": "Normalize to M8/X8.",
+        "018495": "Advance even on the initial valid sample.",
+        "018499": "Visibility test only. The end marker does not control this lifetime.",
+        "01848A": "Copy X as an integer word.",
+        "01848E": "Fetch Y from the next word in the same record."
+      }
+    },
+    {
+      "at": "0197D1",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Begin paired child creation.",
+      "notes": {
+        "0197D1": "Set X and Y to 16 bits.",
+        "0197D3": "Attempt variant one before variant zero."
+      }
+    },
+    {
+      "at": "0197D6",
+      "count": 1,
+      "m": 8,
+      "x": 16,
+      "role": "Request a small effect record.",
+      "notes": {
+        "0197D6": "The allocator returns M8/X16 and uses Z for success."
+      }
+    },
+    {
+      "at": "0197DA",
+      "count": 18,
+      "m": 8,
+      "x": 16,
+      "role": "Initialize the two effect slots.",
+      "notes": {
+        "0197DA": "Failure stops immediately. No rollback of an already created child.",
+        "0197DC": "Activate the free record using byte one.",
+        "0197E1": "Select local ID $02.",
+        "0197E6": "Inherit the parent's attribute byte.",
+        "0197EA": "Variant equals the low byte of descending Y.",
+        "0197F0": "Store the parent direct-page address.",
+        "0197F5": "Copy the parent's +$39 history pointer.",
+        "0197FB": "Repeat only for the remaining nonnegative Y value.",
+        "0197FD": "Restore byte indexes before returning."
+      }
+    },
+    {
+      "at": "00DAB1",
+      "count": 13,
+      "m": 8,
+      "x": 16,
+      "role": "First-free effect allocation.",
+      "notes": {
+        "00DAB1": "Use 16-bit accumulator and index registers.",
+        "00DAB3": "First record at $0B48.",
+        "00DAB9": "A zero first word denotes a free slot.",
+        "00DABD": "Advance by $20.",
+        "00DAC4": "Stop before $0CC8.",
+        "00DAC8": "Failure returns one with Z clear."
+      }
+    },
+    {
+      "at": "00DAFF",
+      "count": 2,
+      "m": 16,
+      "x": 16,
+      "role": "Successful allocation.",
+      "notes": {
+        "00DAFF": "Return M8/X16, Z set, with the slot in X."
+      }
+    },
+    {
+      "at": "00DB5C",
+      "count": 6,
+      "m": 16,
+      "x": 16,
+      "role": "Sentinel release.",
+      "notes": {
+        "00DB5E": "Clear active byte and phase.",
+        "00DB60": "Clear +$02 and +$03.",
+        "00DB62": "Clear both visibility and control flags.",
+        "00DB64": "The sentinel enters X16. Only A is narrowed before returning."
+      }
+    },
+    {
+      "at": "80D107",
+      "count": 14,
+      "m": 8,
+      "x": 8,
+      "role": "Ordinary player-effect pass.",
+      "notes": {
+        "80D109": "Start of twelve $20-byte effect slots.",
+        "80D10C": "D becomes the current slot.",
+        "80D10D": "Normalize M8/X8 before reading the record.",
+        "80D111": "Skip inactive slots.",
+        "80D113": "Dispatch all nonzero active bytes.",
+        "80D116": "A sentinel exit may leave X16. The loop uses the accumulator until SEP #$30.",
+        "80D119": "Advance by $20.",
+        "80D11F": "Stop before $0CC8."
+      }
+    },
+    {
+      "at": "80D124",
+      "count": 9,
+      "m": 8,
+      "x": 8,
+      "role": "Restricted player-effect pass.",
+      "notes": {
+        "80D126": "Same effect pool.",
+        "80D12A": "M8/X8 for dispatch.",
+        "80D12E": "Empty slots skip directly to the loop advance.",
+        "80D130": "Positive active bytes skip logic. The pair producer writes one.",
+        "80D132": "Only a negative active byte reaches the controller here."
+      }
+    },
+    {
+      "at": "80D137",
+      "count": 10,
+      "m": 8,
+      "x": 8,
+      "role": "Restricted redraw and iteration.",
+      "notes": {
+        "80D139": "Only a negative visibility byte requests redraw.",
+        "80D13B": "Draw from stored position without sampling the parent.",
+        "80D142": "Advance by one record.",
+        "80D148": "Stop before $0CC8."
+      }
+    },
+    {
+      "at": "019800",
+      "count": 12,
+      "m": 8,
+      "x": 8,
+      "role": "Fill the parent's history buffer.",
+      "notes": {
+        "019800": "Use 16-bit data and index registers.",
+        "019802": "Arrange to select bank $7F and then restore $06.",
+        "019806": "Start at the final word, byte offset 126.",
+        "019809": "Initialize every coordinate to $7F00, distinct from the $FFFF release sentinel.",
+        "019810": "Run backwards through offset zero.",
+        "019812": "Restore data bank $06.",
+        "01980C": "Write one word via the parent's +$39."
+      }
+    },
+    {
+      "at": "80D0A0",
+      "count": 16,
+      "m": 8,
+      "x": 8,
+      "role": "Weapon pass before the player-effect pass.",
+      "notes": {
+        "80D0A2": "Start of nine $40-byte slots.",
+        "80D0A5": "D becomes the current parent record.",
+        "80D0A6": "Normalize M8/X8 for handler entry.",
+        "80D0AA": "Skip empty slots.",
+        "80D0AC": "Snapshot the position before dispatch.",
+        "80D0B2": "A pass change can redirect the rest of the scan.",
+        "80D0B7": "Step by $40.",
+        "80D0BD": "Stop before $1318."
+      }
+    },
+    {
+      "at": "80D0F0",
+      "count": 12,
+      "m": 8,
+      "x": 8,
+      "role": "Player weapon dispatcher.",
+      "notes": {
+        "80D0F4": "Previous X word.",
+        "80D0F8": "Previous Y word.",
+        "80D0FA": "Restricted dispatch can also enter here.",
+        "80D0FE": "Reset bit seven of the visibility byte.",
+        "80D100": "Read local weapon ID.",
+        "80D104": "Weapon ID $0B uses byte offset $16."
+      }
+    },
+    {
+      "at": "80F990",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Parent weapon bridge.",
+      "notes": {
+        "80F990": "Select the parent at $01:9565.",
+        "80F994": "Return to the weapon pass."
+      }
+    },
+    {
+      "at": "019565",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Parent lifecycle table.",
+      "notes": {
+        "019565": "Even lifecycle byte offset.",
+        "019567": "Dispatch using a bank $01 word."
+      }
+    },
+    {
+      "at": "019576",
+      "count": 9,
+      "m": 8,
+      "x": 8,
+      "role": "Initialize the parent or reject a full history mask.",
+      "notes": {
+        "019578": "Choose active phase two.",
+        "019583": "The full check compares the entire byte with $0F.",
+        "019585": "Otherwise look for a free low bit.",
+        "019587": "With exactly $0F occupied, release before creating followers."
+      }
+    },
+    {
+      "at": "01958B",
+      "count": 49,
+      "m": 8,
+      "x": 8,
+      "role": "Reserve the history before publishing the child links.",
+      "notes": {
+        "019590": "Increment counters $0A0D and $0A3F.",
+        "01958B": "Reserve one of four 128-byte buffers.",
+        "01959C": "Clear the low cursor byte.",
+        "0195A0": "Initialize the bounce counter.",
+        "0195A4": "The nonzero variant retains its producer-supplied attributes.",
+        "0195AD": "Variant zero derives attributes from player +$11.",
+        "0195B8": "Four-byte movement row selected by parent variant.",
+        "0195BC": "Store the row's second word.",
+        "0195C1": "Bit six of +$11 controls the signed X velocity.",
+        "0195CE": "Initial Y velocity $FF80.",
+        "0195D3": "Collision definition at $06:B77A.",
+        "0195DC": "The pair receives the reserved buffer pointer before the fill loop.",
+        "0195E1": "Parent and followers both use family $41.",
+        "0195E3": "Fill the entire buffer with $7F00 before the later effect pass.",
+        "0195E8": "Variant zero has a separate launch phase.",
+        "0195EE": "Nonzero variant starts in motion substate two.",
+        "0195F2": "Select animation one."
+      }
+    },
+    {
+      "at": "0195F8",
+      "count": 5,
+      "m": 8,
+      "x": 8,
+      "role": "Parent variant zero setup.",
+      "notes": {
+        "019606": "Both variants request visibility.",
+        "0195F8": "Use shared launch setup.",
+        "0195FE": "Select animation zero."
+      }
+    },
+    {
+      "at": "01960A",
+      "count": 6,
+      "m": 8,
+      "x": 8,
+      "role": "Parent visibility test.",
+      "notes": {
+        "019610": "Otherwise enter lifecycle $0A.",
+        "019612": "Zero substate arms the termination write.",
+        "01960C": "Retained visibility permits active processing."
+      }
+    },
+    {
+      "at": "019615",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Parent launch or motion.",
+      "notes": {
+        "019617": "Program-bank word indexed by +$02.",
+        "01961A": "Refresh the parent's visibility after either routine."
+      }
+    },
+    {
+      "at": "019667",
+      "count": 6,
+      "m": 8,
+      "x": 8,
+      "role": "Motion handles prior lateral contact first.",
+      "notes": {
+        "019673": "Try to allocate an auxiliary effect, with M8/X16 on return.",
+        "01966B": "No side contact skips the impact effect and reflection.",
+        "01966F": "Issue the collision cue request."
+      }
+    },
+    {
+      "at": "019677",
+      "count": 36,
+      "m": 8,
+      "x": 16,
+      "role": "Side response and vertical contact limit.",
+      "notes": {
+        "019677": "A failed allocation still permits reflection.",
+        "019683": "Effect parameter $0B.",
+        "019697": "Allocation failure reaches SEP in M8/X16, success in M16/X16. Normalize to M8/X8.",
+        "01967E": "Successful side response uses local effect $0A, separate from the two followers.",
+        "01969D": "Toggle facing even when the impact effect could not be allocated.",
+        "0196A7": "Negate X velocity.",
+        "0196AF": "Skip the vertical counter when neither floor nor ceiling is indicated.",
+        "0196B7": "Increment the vertical-contact count.",
+        "0196BD": "The first two contacts reflect. The third selects shutdown.",
+        "0196C1": "Set lifecycle $0A and reset the substate."
+      }
+    },
+    {
+      "at": "0196C6",
+      "count": 21,
+      "m": 8,
+      "x": 8,
+      "role": "Reflect vertical speed and publish a new position.",
+      "notes": {
+        "0196C8": "Negate the velocity word.",
+        "0196D2": "Use its sign as incoming carry to halve arithmetically.",
+        "0196D7": "Advance the parent's cursor.",
+        "0196DB": "Move the parent.",
+        "0196E1": "Negative vertical speeds bypass the high-byte limit.",
+        "0196E9": "Restrict positive high bytes to three, retaining the low byte.",
+        "0196EB": "Resolve terrain before writing history.",
+        "0196EF": "Write a complete X,Y pair and advance the producer cursor."
+      }
+    },
+    {
+      "at": "0196F3",
+      "count": 7,
+      "m": 8,
+      "x": 8,
+      "role": "Shared impact entry and continuation.",
+      "notes": {
+        "019700": "Request parent visibility.",
+        "0196F5": "Offsets four and six switch to eight.",
+        "0196F7": "Start impact processing at offset zero.",
+        "0196FB": "Offset eight can enter here directly.",
+        "0196FD": "Dispatch on the impact substate."
+      }
+    },
+    {
+      "at": "01972B",
+      "count": 12,
+      "m": 8,
+      "x": 8,
+      "role": "Impact continuation.",
+      "notes": {
+        "019732": "Wrap in the same 128-byte history.",
+        "019736": "Test the end marker before advancing the animation.",
+        "01972E": "Advance four bytes without recording a fresh position.",
+        "01973A": "Select phase ten and reset substate on completion."
+      }
+    },
+    {
+      "at": "019743",
+      "count": 14,
+      "m": 8,
+      "x": 8,
+      "role": "First shutdown update.",
+      "notes": {
+        "019745": "Subsequent calls go directly to the countdown.",
+        "019752": "Select DB=$7F.",
+        "019758": "Write $FFFF only to the current X word.",
+        "01974B": "Arm a 30-update drain.",
+        "01975A": "Restore data bank $06.",
+        "01975D": "Return without decrementing on the arming call."
+      }
+    },
+    {
+      "at": "01975E",
+      "count": 15,
+      "m": 8,
+      "x": 8,
+      "role": "Drain and release.",
+      "notes": {
+        "019761": "Advance one four-byte record per active call.",
+        "019765": "Wrap the cursor.",
+        "019769": "Return until 30 decrements have elapsed.",
+        "019775": "Variant zero also decrements $0A0D a second time.",
+        "01976B": "Balance parent counters.",
+        "01977A": "Clear only the reserved buffer bit.",
+        "01977D": "Release the weapon record."
+      }
+    },
+    {
+      "at": "019781",
+      "count": 11,
+      "m": 8,
+      "x": 8,
+      "role": "Search for a free history bit.",
+      "notes": {
+        "019781": "Begin at mask one.",
+        "019788": "Load the global reservation byte.",
+        "019792": "Scan only four low bits.",
+        "019796": "The normal full value $0F exits at $9587. This self-branch lies outside the expected four-bit domain.",
+        "01978C": "The first clear bit selects the buffer.",
+        "01978E": "An occupied bit advances the mask."
+      }
+    },
+    {
+      "at": "019798",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Continue the low-bit scan.",
+      "notes": {
+        "019798": "Shift the next bit into carry."
+      }
+    },
+    {
+      "at": "01979A",
+      "count": 13,
+      "m": 8,
+      "x": 8,
+      "role": "Reserve the chosen buffer.",
+      "notes": {
+        "01979D": "Store the one-hot mask for later release.",
+        "01979F": "Set the same global bit.",
+        "0197A8": "Compute slot times $80 via byte exchange and shift.",
+        "0197AB": "Add base $B800.",
+        "0197AE": "Save the 16-bit bank $7F offset."
+      }
+    },
+    {
+      "at": "0197B3",
+      "count": 18,
+      "m": 8,
+      "x": 8,
+      "role": "Publish the post-collision sample.",
+      "notes": {
+        "0197B8": "Set DB to $7F via the low byte of $067F.",
+        "0197B9": "Y holds the current byte offset.",
+        "0197BD": "Store integer X.",
+        "0197C3": "Store integer Y two bytes later.",
+        "0197C5": "Restore bank $06 from the other stacked byte.",
+        "0197CA": "Add two more after the previous two increments.",
+        "0197CE": "The parent cursor points to the next write."
+      }
+    },
+    {
+      "at": "80CEF1",
+      "count": 6,
+      "m": 8,
+      "x": 8,
+      "role": "Choose the weapon pass.",
+      "notes": {
+        "80CEF6": "Use $1F25 as the ordinary or restricted switch.",
+        "80CEF9": "Zero selects the ordinary pass.",
+        "80CEFB": "Nonzero selects the restricted weapon pass.",
+        "80CEFE": "Recheck the switch after the scan.",
+        "80CEF4": "A zero $1F35 skips both weapon and player-effect scans."
+      }
+    },
+    {
+      "at": "80CF00",
+      "count": 5,
+      "m": 8,
+      "x": 8,
+      "role": "Weapon processing precedes effect sampling.",
+      "notes": {
+        "80CF00": "Ordinary player weapon pass.",
+        "80CF03": "Sample the same switch again.",
+        "80CF06": "Zero selects ordinary effects.",
+        "80CF08": "Otherwise use restricted effects."
+      }
+    },
+    {
+      "at": "80CF0D",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Ordinary player effects.",
+      "notes": {
+        "80CF0D": "Sample positions after weapon processing."
+      }
+    },
+    {
+      "at": "019622",
+      "count": 9,
+      "m": 8,
+      "x": 8,
+      "role": "Variant zero launch requests a second weapon.",
+      "notes": {
+        "019624": "Until the current marker is set just advance the cursor.",
+        "019628": "Enter motion substate two.",
+        "019632": "Seed Y16 with one.",
+        "019635": "Try the weapon pool. This request is separate from the effect pool.",
+        "01962C": "Use animation one."
+      }
+    },
+    {
+      "at": "019639",
+      "count": 18,
+      "m": 8,
+      "x": 16,
+      "role": "Populate the sibling weapon record.",
+      "notes": {
+        "019639": "On exhaustion still continue with the original parent.",
+        "019640": "Sibling weapon ID $0B has its own history and possible followers.",
+        "019647": "Variant is one, which skips this launch path.",
+        "019653": "Copy integer X and Y only.",
+        "019660": "Restore byte index width.",
+        "01963B": "Activate a single sibling.",
+        "01964C": "Copy the heading and attributes.",
+        "01965E": "Y starts at one so a successful request ends the loop."
+      }
+    },
+    {
+      "at": "019662",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Launch update tail.",
+      "notes": {
+        "019662": "Advance on pending launch or after the spawn attempt."
+      }
+    },
+    {
+      "at": "019708",
+      "count": 16,
+      "m": 8,
+      "x": 8,
+      "role": "Impact starts a termination wave in the history.",
+      "notes": {
+        "019714": "Use animation four.",
+        "019725": "Replace the X word at the current write position with $FFFF.",
+        "019727": "Restore bank $06.",
+        "01970A": "Next call enters the advance path.",
+        "01970E": "Issue the impact cue request.",
+        "01971F": "Set DB to $7F."
+      }
+    },
+    {
+      "at": "00DB67",
+      "count": 7,
+      "m": 8,
+      "x": 8,
+      "role": "Weapon-specific release.",
+      "notes": {
+        "00DB69": "Clear activation and lifecycle words.",
+        "00DB6D": "Clear visibility and animation flags.",
+        "00DB6F": "Also clear the word at +$2C. The history is not erased."
+      }
+    },
+    {
+      "at": "08B8C9",
+      "count": 5,
+      "m": 16,
+      "x": 16,
+      "role": "Ordinary weapon route.",
+      "notes": {
+        "08B8C9": "Default to table offset zero.",
+        "08B8D4": "Charge byte other than four skips the additional cost and charged offset."
+      }
+    },
+    {
+      "at": "08B8FC",
+      "count": 12,
+      "m": 16,
+      "x": 16,
+      "role": "Map player selection to weapon ID.",
+      "notes": {
+        "08B8FC": "The charged path adds eleven to the table index.",
+        "08B902": "Ordinary requests join with zero extra offset.",
+        "08B906": "Halve the even player selection. $0A yields menu index five.",
+        "08B90C": "$06:AF66 contains $0B. The charged row at $06:AF71 gives $14.",
+        "08B913": "ID $0B proceeds to record assignment."
+      }
+    },
+    {
+      "at": "08B923",
+      "count": 1,
+      "m": 8,
+      "x": 16,
+      "role": "Write the weapon ID.",
+      "notes": {
+        "08B923": "Y16 addresses the allocated weapon slot. Store the selected byte at +$0A."
+      }
+    }
+  ],
+  "fields": [
+    {
+      "base": "Player effect D=$0B48+$20*slot",
+      "offset": "+$00",
+      "size": 1,
+      "meaning": "Occupancy byte. A successful allocation increments zero to one, so these followers run logic only in the ordinary scan.",
+      "refs": [
+        "0197DC",
+        "80D10F",
+        "80D12C",
+        "80D130",
+        "00DB5E"
+      ]
+    },
+    {
+      "base": "Player effect D=$0B48+$20*slot",
+      "offset": "+$01",
+      "size": 1,
+      "meaning": "Initialization latch. Nonzero skips attribute and cursor setup.",
+      "refs": [
+        "01844B",
+        "01844F"
+      ]
+    },
+    {
+      "base": "Player effect D=$0B48+$20*slot",
+      "offset": "+$05",
+      "size": 2,
+      "meaning": "Integer X from the sampled history record. The fraction at +$04 is untouched.",
+      "refs": [
+        "01847E",
+        "018480",
+        "01848A"
+      ]
+    },
+    {
+      "base": "Player effect D=$0B48+$20*slot",
+      "offset": "+$08",
+      "size": 2,
+      "meaning": "Integer Y from the word after X. No sentinel test is applied to Y.",
+      "refs": [
+        "01848E",
+        "018490"
+      ]
+    },
+    {
+      "base": "Player effect D=$0B48+$20*slot",
+      "offset": "+$0A",
+      "size": 1,
+      "meaning": "Local $F9EA selector $02. This directory has no stage-event family.",
+      "refs": [
+        "0197E1",
+        "80D153"
+      ]
+    },
+    {
+      "base": "Player effect D=$0B48+$20*slot",
+      "offset": "+$0B",
+      "size": 1,
+      "meaning": "Pair index one or zero. Adds two to choose animation three or two and doubles for the history displacement table.",
+      "refs": [
+        "0197EA",
+        "01845B",
+        "01845E",
+        "018466",
+        "01846B",
+        "018473"
+      ]
+    },
+    {
+      "base": "Player effect D=$0B48+$20*slot",
+      "offset": "+$0C",
+      "size": 2,
+      "meaning": "Parent actor base copied from D, used as an absolute pointer for the producer's +$3D word.",
+      "refs": [
+        "0197F0",
+        "01846D",
+        "01846F"
+      ]
+    },
+    {
+      "base": "Player effect D=$0B48+$20*slot",
+      "offset": "+$0E",
+      "size": 1,
+      "meaning": "Prior visibility controls redraw in the restricted pass. The ordinary controller samples history regardless of visibility.",
+      "refs": [
+        "80D151",
+        "80D137",
+        "018499"
+      ]
+    },
+    {
+      "base": "Player effect D=$0B48+$20*slot",
+      "offset": "+$11",
+      "size": 1,
+      "meaning": "Inherited attribute byte from the parent.",
+      "refs": [
+        "0197E4",
+        "0197E6"
+      ]
+    },
+    {
+      "base": "Player effect D=$0B48+$20*slot",
+      "offset": "+$12",
+      "size": 1,
+      "meaning": "Draw selector zero.",
+      "refs": [
+        "018455",
+        "018499"
+      ]
+    },
+    {
+      "base": "Player effect D=$0B48+$20*slot",
+      "offset": "+$16",
+      "size": 1,
+      "meaning": "Animation family $41, written before selecting the variant cursor.",
+      "refs": [
+        "018459",
+        "018460"
+      ]
+    },
+    {
+      "base": "Player effect D=$0B48+$20*slot",
+      "offset": "+$18",
+      "size": 1,
+      "meaning": "Attribute byte initialized to two. Its downstream meaning is not established in this routine.",
+      "refs": [
+        "018453"
+      ]
+    },
+    {
+      "base": "Player effect D=$0B48+$20*slot",
+      "offset": "+$1A",
+      "size": 2,
+      "meaning": "Copy of the parent history base. The callee uses bank $7F with this word and a wrapped Y index.",
+      "refs": [
+        "0197F5",
+        "01847A",
+        "01847E",
+        "01848E"
+      ]
+    },
+    {
+      "base": "Data bank $06",
+      "offset": "+$B59A",
+      "size": 4,
+      "meaning": "Two signed little-endian offsets, -16 and -32 bytes. Given four bytes per history entry these lag the cursor by four and eight entries.",
+      "refs": [
+        "018473",
+        "018476"
+      ]
+    },
+    {
+      "base": "Player weapon D=$10D8+$40*slot",
+      "offset": "+$01",
+      "size": 1,
+      "meaning": "Even lifecycle offset. Zero initializes, two handles launch and movement, four and six route to impact, eight continues it, ten drains the trail.",
+      "refs": [
+        "019565",
+        "019578",
+        "019610",
+        "0196C1",
+        "0196F5",
+        "01973A"
+      ]
+    },
+    {
+      "base": "Player weapon D=$10D8+$40*slot",
+      "offset": "+$02",
+      "size": 1,
+      "meaning": "Launch and motion offsets zero and two. Impact also uses offsets zero and two. Shutdown increments the byte from zero to distinguish the armed state.",
+      "refs": [
+        "0195EE",
+        "019615",
+        "019628",
+        "0196F7",
+        "0196FB",
+        "01970A",
+        "019743",
+        "019747"
+      ]
+    },
+    {
+      "base": "Player weapon D=$10D8+$40*slot",
+      "offset": "+$0B",
+      "size": 1,
+      "meaning": "Weapon variant, separate from the two effect variants. Zero requests one sibling at launch. Variant one bypasses launch.",
+      "refs": [
+        "0195A2",
+        "0195E6",
+        "019647",
+        "019771"
+      ]
+    },
+    {
+      "base": "Player weapon D=$10D8+$40*slot",
+      "offset": "+$11",
+      "size": 1,
+      "meaning": "Horizontal facing is bit six. Copied into the child when created. No later follower-side copy was found.",
+      "refs": [
+        "0195AD",
+        "01964C",
+        "01969D",
+        "0197E4"
+      ]
+    },
+    {
+      "base": "Player weapon D=$10D8+$40*slot",
+      "offset": "+$1A",
+      "size": 2,
+      "meaning": "Signed 8.8 X velocity. The two movement rows at $06:B784 give $0300 and $0380 before the facing sign.",
+      "refs": [
+        "0195BE",
+        "0195C9",
+        "0196A1",
+        "0196A7"
+      ]
+    },
+    {
+      "base": "Player weapon D=$10D8+$40*slot",
+      "offset": "+$1C",
+      "size": 2,
+      "meaning": "Initial -$0080 upward-axis velocity. Vertical contacts reflect and halve it before integration unless the third contact requests shutdown.",
+      "refs": [
+        "0195CE",
+        "0196C8",
+        "0196D3",
+        "0196DB"
+      ]
+    },
+    {
+      "base": "Player weapon D=$10D8+$40*slot",
+      "offset": "+$1E",
+      "size": 2,
+      "meaning": "Movement coefficients at $06:B786 and $06:B78A. The low bytes four and eight add to Y speed through $00:D957. Both high bytes are zero.",
+      "refs": [
+        "0195B9",
+        "0195BC",
+        "0196DB"
+      ]
+    },
+    {
+      "base": "Player weapon D=$10D8+$40*slot",
+      "offset": "+$2B",
+      "size": 1,
+      "meaning": "Prior collision bits $03 request horizontal reflection. Bits $0C count vertical contacts. The sweep updates contacts before publishing a sample.",
+      "refs": [
+        "01959E",
+        "019667",
+        "0196AB",
+        "0196EB"
+      ]
+    },
+    {
+      "base": "Player weapon D=$10D8+$40*slot",
+      "offset": "+$37",
+      "size": 1,
+      "meaning": "Vertical-contact counter reused as the 30-update drain countdown.",
+      "refs": [
+        "0195A0",
+        "0196B7",
+        "0196BB",
+        "01974B",
+        "019767"
+      ]
+    },
+    {
+      "base": "Player weapon D=$10D8+$40*slot",
+      "offset": "+$38",
+      "size": 1,
+      "meaning": "One-hot reservation mask released at shutdown.",
+      "refs": [
+        "01979D",
+        "019778",
+        "01977A"
+      ]
+    },
+    {
+      "base": "Player weapon D=$10D8+$40*slot",
+      "offset": "+$39",
+      "size": 2,
+      "meaning": "Bank $7F history base, $B800 plus $80 times the chosen index. Copied to each child before filling all 64 words.",
+      "refs": [
+        "0197AE",
+        "0197F3",
+        "01980C",
+        "0197BD",
+        "0197C3"
+      ]
+    },
+    {
+      "base": "Player weapon D=$10D8+$40*slot",
+      "offset": "+$3D",
+      "size": 1,
+      "meaning": "Next write offset. Cleared and advanced as a byte, wrapped modulo $80. The follower reads a word and masks the sum to seven bits so +$3E does not contribute.",
+      "refs": [
+        "01959C",
+        "0197B9",
+        "0197CE",
+        "019732",
+        "019765",
+        "01846F",
+        "018476"
+      ]
+    },
+    {
+      "base": "Global WRAM",
+      "offset": "+$1F64",
+      "size": 1,
+      "meaning": "Reservation mask. This controller tests the entire byte against $0F, then takes the lowest free bit among the first four.",
+      "refs": [
+        "019580",
+        "019788",
+        "01979F",
+        "01977A"
+      ]
+    },
+    {
+      "base": "WRAM bank $7F",
+      "offset": "+$B800",
+      "size": 512,
+      "meaning": "Four histories of 128 bytes, each 32 records of X and Y words. Fill word $7F00 is distinct from the terminal X word $FFFF.",
+      "refs": [
+        "0197AB",
+        "01980C",
+        "0197BD",
+        "0197C3",
+        "019725",
+        "019758",
+        "01847E"
+      ]
+    },
+    {
+      "base": "Data bank $06",
+      "offset": "+$AF66",
+      "size": 1,
+      "meaning": "Ordinary menu slot five selects weapon $0B. The default X2MenuWeaponIds array identifies this slot as Sonic Slicer.",
+      "refs": [
+        "08B90C",
+        "08B923"
+      ]
+    }
+  ],
+  "pointers": [
+    {
+      "at": "80F9EE",
+      "width": 2,
+      "bank": "80",
+      "target": "80FA0A",
+      "use": "80D157",
+      "meaning": "Selector two in the $F9EA table. This is a separate pool from type 1 ID $02."
+    },
+    {
+      "at": "80FA0B",
+      "width": 3,
+      "bank": "01",
+      "target": "01844B",
+      "use": "80FA0A",
+      "meaning": "Long call includes bank $01."
+    },
+    {
+      "at": "018461",
+      "width": 3,
+      "bank": "08",
+      "target": "08C690",
+      "use": "018460",
+      "meaning": "Initialize a family $41 cursor."
+    },
+    {
+      "at": "018487",
+      "width": 3,
+      "bank": "00",
+      "target": "00DB5C",
+      "use": "018486",
+      "meaning": "Release on a sentinel in the X word."
+    },
+    {
+      "at": "018496",
+      "width": 3,
+      "bank": "08",
+      "target": "08C673",
+      "use": "018495",
+      "meaning": "Advance a valid record's cursor."
+    },
+    {
+      "at": "01849A",
+      "width": 3,
+      "bank": "00",
+      "target": "00D859",
+      "use": "018499",
+      "meaning": "Request a draw if the position is in the visibility window."
+    },
+    {
+      "at": "0197D7",
+      "width": 3,
+      "bank": "00",
+      "target": "00DAB1",
+      "use": "0197D6",
+      "meaning": "Try the first free slot in the $0B48 pool."
+    },
+    {
+      "at": "80F923",
+      "width": 2,
+      "bank": "80",
+      "target": "80F990",
+      "use": "80D104",
+      "meaning": "Weapon pool $F90D, selector $0B."
+    },
+    {
+      "at": "80F991",
+      "width": 3,
+      "bank": "01",
+      "target": "019565",
+      "use": "80F990",
+      "meaning": "Call the weapon controller."
+    },
+    {
+      "at": "01956A",
+      "width": 2,
+      "bank": "01",
+      "target": "019576",
+      "use": "019567",
+      "meaning": "Offset zero initializes a history and two followers."
+    },
+    {
+      "at": "01956C",
+      "width": 2,
+      "bank": "01",
+      "target": "01960A",
+      "use": "019567",
+      "meaning": "Offset two activates the motion substate."
+    },
+    {
+      "at": "01956E",
+      "width": 2,
+      "bank": "01",
+      "target": "0196F3",
+      "use": "019567",
+      "meaning": "Offset four selects the impact path."
+    },
+    {
+      "at": "019570",
+      "width": 2,
+      "bank": "01",
+      "target": "0196F3",
+      "use": "019567",
+      "meaning": "Offset six aliases the same impact path."
+    },
+    {
+      "at": "019572",
+      "width": 2,
+      "bank": "01",
+      "target": "0196FB",
+      "use": "019567",
+      "meaning": "Offset eight continues impact processing."
+    },
+    {
+      "at": "019574",
+      "width": 2,
+      "bank": "01",
+      "target": "019743",
+      "use": "019567",
+      "meaning": "Offset ten arms or drains the history before release."
+    },
+    {
+      "at": "01961E",
+      "width": 2,
+      "bank": "01",
+      "target": "019622",
+      "use": "019617",
+      "meaning": "Launch and request a second weapon record."
+    },
+    {
+      "at": "019620",
+      "width": 2,
+      "bank": "01",
+      "target": "019667",
+      "use": "019617",
+      "meaning": "Process movement and publish a coordinate."
+    },
+    {
+      "at": "019704",
+      "width": 2,
+      "bank": "01",
+      "target": "019708",
+      "use": "0196FD",
+      "meaning": "Place the termination marker."
+    },
+    {
+      "at": "019706",
+      "width": 2,
+      "bank": "01",
+      "target": "01972B",
+      "use": "0196FD",
+      "meaning": "Move the cursor and test completion."
+    },
+    {
+      "at": "01958C",
+      "width": 2,
+      "bank": "01",
+      "target": "019781",
+      "use": "01958B",
+      "meaning": "Reserve a history bit."
+    },
+    {
+      "at": "0195DD",
+      "width": 2,
+      "bank": "01",
+      "target": "0197D1",
+      "use": "0195DC",
+      "meaning": "Create paired followers."
+    },
+    {
+      "at": "0195E4",
+      "width": 2,
+      "bank": "01",
+      "target": "019800",
+      "use": "0195E3",
+      "meaning": "Fill the reserved history."
+    },
+    {
+      "at": "0196F0",
+      "width": 2,
+      "bank": "01",
+      "target": "0197B3",
+      "use": "0196EF",
+      "meaning": "Publish a new sample."
+    },
+    {
+      "at": "80CF01",
+      "width": 2,
+      "bank": "80",
+      "target": "80D0A0",
+      "use": "80CF00",
+      "meaning": "Ordinary weapon pass."
+    },
+    {
+      "at": "80CF09",
+      "width": 2,
+      "bank": "80",
+      "target": "80D124",
+      "use": "80CF08",
+      "meaning": "Restricted effect pass."
+    },
+    {
+      "at": "80CF0E",
+      "width": 2,
+      "bank": "80",
+      "target": "80D107",
+      "use": "80CF0D",
+      "meaning": "Ordinary effect pass."
+    },
+    {
+      "at": "019636",
+      "width": 3,
+      "bank": "00",
+      "target": "00DB02",
+      "use": "019635",
+      "meaning": "Try to allocate a second weapon in $10D8..$1317."
+    },
+    {
+      "at": "019674",
+      "width": 3,
+      "bank": "00",
+      "target": "00DAB1",
+      "use": "019673",
+      "meaning": "Wall effect contends for the same twelve slots."
+    },
+    {
+      "at": "01977E",
+      "width": 3,
+      "bank": "00",
+      "target": "00DB67",
+      "use": "01977D",
+      "meaning": "Release the weapon after the drain."
+    }
+  ],
+  "gaps": [
+    "The end condition is an X word of $FFFF. Offscreen history fill $7F00 and a negative cursor animation flag do not retire the child. With a stationary marker and ordinary passes, four or eight parent cursor advances expose it to the corresponding follower. The parent's first shutdown update writes a marker, then 30 subsequent updates advance the cursor before releasing its bit. Restricted passes and impact processing affect the elapsed frame count.",
+    "The child trusts the parent slot and history base. This static trace did not establish behavior for stale parent links, cleanup outside the reviewed lifecycle or concurrent users of the same history. The $1F64 mask is also used by Bubble Splash. The inspected low-nibble scanner assumes its normal four-bit domain. Runtime high-bit coexistence was not tested.",
+    "The XSharp and HunterBaseStudio mmx2-crystal-snail.json profiles both locate the restricted $0B48 scan at $00:D124. XSharp's slot tests exercise this pool for other weapons. Their coverage does not establish parity for this follower. No matching $01:844B implementation was identified in the reviewed native weapon paths. This review used static ROM and source evidence only."
+  ]
+}

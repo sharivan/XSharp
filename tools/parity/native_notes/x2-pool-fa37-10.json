@@ -1,0 +1,2199 @@
+{
+  "id": "x2-pool-fa37-10",
+  "game": "X2",
+  "title": "Projectile pool ID $10 and its eight subtype offsets",
+  "sources": [
+    "EnemyExtractor/RomImage.cs",
+    "EnemyExtractor/Cpu65816.cs",
+    "docs/parity/native-code/x2/x2-service-00d834.md",
+    "docs/parity/native-code/x2/x2-service-08c690.md",
+    "docs/parity/native-code/x2/x2-weapon-slots.md",
+    "docs/bosses/X2.md",
+    "docs/bosses/review/wire-sponge/Hooks.md",
+    "docs/bosses/review/wire-sponge/Projectiles.md",
+    "docs/parity/native-code/x2/x2-wire-sponge.md",
+    "XSharp.Bosses.X2/Controllers/WireSpongeHook.cs",
+    "XSharp.Bosses.X2/Controllers/WireSpongeProjectile.cs"
+  ],
+  "blocks": [
+    {
+      "at": "80D15A",
+      "m": 8,
+      "x": 8,
+      "role": "Iterate the ordinary projectile pool.",
+      "notes": {
+        "80D15C": "Begin at $1318.",
+        "80D160": "Select narrow registers for each slot.",
+        "80D164": "Skip empty records.",
+        "80D166": "Call the snapshot dispatcher.",
+        "80D16C": "Nonzero $1F26 selects the restricted advance.",
+        "80D171": "Advance by $40.",
+        "80D174": "Stop before $1518 after eight possible records."
+      },
+      "count": 16
+    },
+    {
+      "at": "80D17C",
+      "m": 8,
+      "x": 8,
+      "role": "Check restricted activation.",
+      "notes": {
+        "80D17E": "Start at $1318.",
+        "80D186": "Empty slots skip processing.",
+        "80D188": "Positive activation takes the presentation test.",
+        "80D18A": "Negative activation dispatches without snapshots."
+      },
+      "count": 8
+    },
+    {
+      "at": "80D18D",
+      "m": 8,
+      "x": 8,
+      "role": "Skip presentation after dispatch.",
+      "notes": {
+        "80D18D": "Rejoin the advance code."
+      },
+      "count": 1
+    },
+    {
+      "at": "80D18F",
+      "m": 8,
+      "x": 8,
+      "role": "Test presentation and advance.",
+      "notes": {
+        "80D191": "Skip presentation when +$0E bit 7 is clear.",
+        "80D193": "Call the shared submission helper.",
+        "80D19A": "Return to the ordinary advance if $1F26 clears.",
+        "80D19F": "Advance by $40.",
+        "80D1A5": "Loop below $1518."
+      },
+      "count": 12
+    },
+    {
+      "at": "80D1AA",
+      "m": 8,
+      "x": 8,
+      "role": "Dispatch the active record.",
+      "notes": {
+        "80D1AE": "Snapshot X.",
+        "80D1B2": "Snapshot Y.",
+        "80D1B4": "Restricted activation enters after the snapshots.",
+        "80D1B8": "Clear +$0E bit 7.",
+        "80D1BA": "Read ID byte.",
+        "80D1BC": "Double $10 to $20.",
+        "80D1BE": "Select the word at $80:FA37 plus $20."
+      },
+      "count": 12
+    },
+    {
+      "at": "80FAE8",
+      "m": 8,
+      "x": 8,
+      "role": "Bridge to ID $10.",
+      "notes": {
+        "80FAE8": "Call $03:D5C9 with the selected record as direct page.",
+        "80FAEC": "Return to the projectile sweep."
+      },
+      "count": 2
+    },
+    {
+      "at": "03D5C9",
+      "m": 8,
+      "x": 8,
+      "role": "Choose subtype.",
+      "notes": {
+        "03D5C9": "Load +$0B as a byte.",
+        "03D5CB": "Use the raw even offset for one of eight bank $03 words.",
+        "03D5CE": "Return to the bank $80 bridge."
+      },
+      "count": 3
+    },
+    {
+      "at": "00DB1C",
+      "m": 8,
+      "x": 8,
+      "role": "Request a projectile slot.",
+      "notes": {
+        "00DB1E": "Begin at $1318 with wide registers.",
+        "00DB24": "A zero leading word takes the shared success exit.",
+        "00DB28": "Advance $40 bytes.",
+        "00DB2C": "Compare against $1518.",
+        "00DB33": "Exhaustion returns a nonzero byte and wide X."
+      },
+      "count": 13
+    },
+    {
+      "at": "00DAFF",
+      "m": 16,
+      "x": 16,
+      "role": "Return an available projectile slot.",
+      "notes": {
+        "00DAFF": "Narrow A and set Z while preserving wide X.",
+        "00DB01": "Return the slot base in X."
+      },
+      "count": 2
+    },
+    {
+      "at": "03F252",
+      "m": 8,
+      "x": 8,
+      "role": "Request subtype $0C.",
+      "notes": {
+        "03F252": "Request one projectile slot from the $1318 pool."
+      },
+      "count": 1
+    },
+    {
+      "at": "03F256",
+      "m": 8,
+      "x": 16,
+      "role": "Create a restricted-active projectile.",
+      "notes": {
+        "03F256": "A nonzero result skips initialization.",
+        "03F258": "Decrement the free activation byte to $FF. This record can run under restriction.",
+        "03F25D": "Store ID $10.",
+        "03F262": "Store subtype $0C.",
+        "03F267": "Copy creator flags.",
+        "03F26E": "Copy X.",
+        "03F271": "Obtain a value from $08:CB42.",
+        "03F278": "Bit zero selects the alternate vertical offset when clear.",
+        "03F280": "Clear the high bit of the child word at +$10.",
+        "03F289": "Write creator Y plus four.",
+        "03F28C": "Join the width restoration."
+      },
+      "count": 22
+    },
+    {
+      "at": "03F28E",
+      "m": 16,
+      "x": 16,
+      "role": "Place the alternate instance.",
+      "notes": {
+        "03F294": "Set bit 15 of the word at +$10, which is bit 7 of +$11.",
+        "03F29D": "Write creator Y minus four.",
+        "03F2A0": "Narrow A.",
+        "03F2A2": "Narrow X also on failure."
+      },
+      "count": 10
+    },
+    {
+      "at": "049B25",
+      "m": 8,
+      "x": 16,
+      "role": "Request subtype 6.",
+      "notes": {
+        "049B25": "Use the same projectile allocator from a separate creator."
+      },
+      "count": 1
+    },
+    {
+      "at": "049B29",
+      "m": 8,
+      "x": 16,
+      "role": "Link subtype 6 to its creator.",
+      "notes": {
+        "049B29": "On failure bypass projectile writes and proceed to another pool request.",
+        "049B2B": "Increment the free byte to 1. The restricted pass only tests this record for presentation.",
+        "049B30": "Store ID $10.",
+        "049B35": "Set subtype 6.",
+        "049B3A": "Copy +$18.",
+        "049B3F": "Copy flags.",
+        "049B4A": "Set X to creator X plus six.",
+        "049B53": "Set Y to creator Y minus 32.",
+        "049B56": "Take the full direct-page address.",
+        "049B57": "Save the parent pointer at +$38.",
+        "049B5E": "Clear shared $7F:CD90.",
+        "049B62": "Continue with an unrelated small-slot allocation."
+      },
+      "count": 25
+    },
+    {
+      "at": "03D5DF",
+      "m": 8,
+      "x": 8,
+      "role": "Dispatch subtype zero and inspect its parent.",
+      "notes": {
+        "03D5E1": "Dispatch by +$01.",
+        "03D5E6": "Load parent pointer.",
+        "03D5ED": "Retire if parent +$02 differs from 4.",
+        "03D5F4": "A negative byte comparison result against $0C takes the shared gate.",
+        "03D5F8": "Otherwise retire."
+      },
+      "count": 12
+    },
+    {
+      "at": "03D5FB",
+      "m": 8,
+      "x": 16,
+      "role": "Apply the shared gate to subtype zero.",
+      "notes": {
+        "03D5FB": "Restore narrow X.",
+        "03D5FD": "Check the shared retirement condition."
+      },
+      "count": 2
+    },
+    {
+      "at": "03D6AF",
+      "m": 8,
+      "x": 8,
+      "role": "Dispatch subtype 2.",
+      "notes": {
+        "03D6B1": "Copy +$3B into +$28 during this phase call.",
+        "03D6B5": "Dispatch by +$01.",
+        "03D6B8": "Clear the temporary value.",
+        "03D6BA": "Apply the shared gate."
+      },
+      "count": 6
+    },
+    {
+      "at": "03D869",
+      "m": 8,
+      "x": 8,
+      "role": "Request common retirement.",
+      "notes": {
+        "03D869": "Call $00:DB67. Some callers enter with wide indexes. The long call and return do not consume index immediates."
+      },
+      "count": 2
+    },
+    {
+      "at": "03D86E",
+      "m": 8,
+      "x": 8,
+      "role": "Dispatch subtype 4 and inspect parent.",
+      "notes": {
+        "03D870": "Dispatch by +$01.",
+        "03D875": "Load the word parent address.",
+        "03D87C": "Keep the projectile for the shared check only when parent +$02 is 8.",
+        "03D87E": "Otherwise request retirement with X still wide."
+      },
+      "count": 8
+    },
+    {
+      "at": "03D881",
+      "m": 8,
+      "x": 16,
+      "role": "Check the subtype 4 retirement gate.",
+      "notes": {
+        "03D881": "Narrow X.",
+        "03D883": "Join the shared condition."
+      },
+      "count": 2
+    },
+    {
+      "at": "03D968",
+      "m": 8,
+      "x": 8,
+      "role": "Dispatch subtype 6.",
+      "notes": {
+        "03D96A": "Index five words by phase.",
+        "03D96D": "Check the shared retirement condition."
+      },
+      "count": 3
+    },
+    {
+      "at": "03DA27",
+      "m": 8,
+      "x": 8,
+      "role": "Dispatch subtype 8.",
+      "notes": {
+        "03DA29": "Set temporary +$28 to 3.",
+        "03DA2D": "Index four words by phase.",
+        "03DA30": "Clear the temporary value and return locally."
+      },
+      "count": 6
+    },
+    {
+      "at": "03DC43",
+      "m": 8,
+      "x": 8,
+      "role": "Subtype $0A one-time setup and terminal test.",
+      "notes": {
+        "03DC45": "Skip setup for every nonzero phase.",
+        "03DC47": "Increment once as a latch.",
+        "03DC4D": "Clear +$18.",
+        "03DC53": "Merge the shared bits after masking +$11.",
+        "03DC59": "Add ten. No explicit carry clear appears in this prefix.",
+        "03DC5F": "Set +$26 to 2.",
+        "03DC63": "Set +$27 to 1.",
+        "03DC65": "Clear +$28.",
+        "03DC69": "Set +$16 to $3E.",
+        "03DC6D": "Select sequence $24.",
+        "03DC73": "Set +$12 to 2.",
+        "03DC77": "Toggle bits $06 of +$11.",
+        "03DC7D": "A nonnegative +$0F continues.",
+        "03DC7F": "Negative status requests retirement."
+      },
+      "count": 29
+    },
+    {
+      "at": "03DC84",
+      "m": 8,
+      "x": 8,
+      "role": "Subtype $0A update while active.",
+      "notes": {
+        "03DC84": "Widen A and clear carry.",
+        "03DC89": "Add $DF4C to the zero-extended status.",
+        "03DC8C": "Store the computed word at +$20.",
+        "03DC90": "Run player contact.",
+        "03DC94": "Tick the sequence.",
+        "03DC98": "Submit."
+      },
+      "count": 9
+    },
+    {
+      "at": "03DCEE",
+      "m": 8,
+      "x": 8,
+      "role": "Subtype $0E one-time setup and terminal test.",
+      "notes": {
+        "03DCF0": "Skip setup for every nonzero phase.",
+        "03DCF2": "Increment once as a latch.",
+        "03DCF8": "Clear +$18.",
+        "03DCFE": "Merge the shared bits after masking +$11.",
+        "03DD04": "Add ten. No explicit carry clear appears in this prefix.",
+        "03DD0A": "Set +$26 to 2.",
+        "03DD0E": "Set +$27 to 1.",
+        "03DD10": "Clear +$28.",
+        "03DD14": "Set +$16 to $3E.",
+        "03DD18": "Select sequence $24.",
+        "03DD1E": "Set +$12 to 2.",
+        "03DD22": "Toggle bits $06 of +$11.",
+        "03DD28": "A nonnegative +$0F continues.",
+        "03DD2A": "Negative status requests retirement."
+      },
+      "count": 29
+    },
+    {
+      "at": "03DD2F",
+      "m": 8,
+      "x": 8,
+      "role": "Subtype $0E update while active.",
+      "notes": {
+        "03DD2F": "Widen A and clear carry.",
+        "03DD34": "Add $DF4C to the zero-extended status.",
+        "03DD37": "Store the computed word at +$20.",
+        "03DD3B": "Run player contact.",
+        "03DD3F": "Tick the sequence.",
+        "03DD43": "Submit."
+      },
+      "count": 9
+    },
+    {
+      "at": "03DC9D",
+      "m": 8,
+      "x": 8,
+      "role": "Dispatch subtype $0C.",
+      "notes": {
+        "03DC9F": "Index two words by +$01."
+      },
+      "count": 2
+    },
+    {
+      "at": "03DD48",
+      "m": 8,
+      "x": 8,
+      "role": "Test the shared retirement condition.",
+      "notes": {
+        "03DD48": "Read $7F:CD93.",
+        "03DD4C": "Zero returns directly.",
+        "03DD4E": "Nonzero requests retirement."
+      },
+      "count": 4
+    },
+    {
+      "at": "00DB67",
+      "m": 8,
+      "x": 8,
+      "role": "Reset projectile state.",
+      "notes": {
+        "00DB69": "Clear activation and phase.",
+        "00DB6B": "Clear the next two state bytes.",
+        "00DB6D": "Clear the status word.",
+        "00DB6F": "Clear the word at +$2C.",
+        "00DB71": "Narrow A, leaving index width unchanged."
+      },
+      "count": 7
+    },
+    {
+      "at": "03D606",
+      "m": 8,
+      "x": 8,
+      "role": "Launch subtype zero horizontally.",
+      "notes": {
+        "03D608": "Set phase 2.",
+        "03D610": "Set submission offset 6.",
+        "03D61A": "Combine the top two flag bits with $7F:8345.",
+        "03D627": "A word BIT at +$10 tests +$11 bit 6 through V.",
+        "03D629": "Use $F900 when clear or $0700 when set.",
+        "03D630": "Set horizontal speed.",
+        "03D632": "Clear probe byte +$37.",
+        "03D634": "Zero vertical speed.",
+        "03D639": "Set +$20 to $DF2E.",
+        "03D643": "Start sequence $17.",
+        "03D647": "Clear the parity counter.",
+        "03D64B": "Issue a command and enter phase 2 immediately."
+      },
+      "count": 32
+    },
+    {
+      "at": "03D64F",
+      "m": 8,
+      "x": 8,
+      "role": "Advance or stop the horizontal projectile.",
+      "notes": {
+        "03D64F": "Call the common helper.",
+        "03D652": "Test player contact.",
+        "03D65A": "Skip the shared decrement on odd counts.",
+        "03D661": "Write the decremented byte.",
+        "03D665": "Increment local parity.",
+        "03D669": "Load the parent pointer.",
+        "03D672": "Set Y to parent Y minus seven.",
+        "03D678": "Copy +$37 into +$29.",
+        "03D67C": "Call the probe helper.",
+        "03D682": "Zero result permits movement.",
+        "03D684": "Nonzero makes three calls to $03:DD53.",
+        "03D692": "Set $7F:CD91 to 1.",
+        "03D698": "Select phase 4.",
+        "03D69A": "Skip integration."
+      },
+      "count": 30
+    },
+    {
+      "at": "03D69C",
+      "m": 8,
+      "x": 8,
+      "role": "Move and submit subtype zero.",
+      "notes": {
+        "03D69C": "Apply movement.",
+        "03D6A0": "Submit after moving or stopping."
+      },
+      "count": 3
+    },
+    {
+      "at": "03D6A5",
+      "m": 8,
+      "x": 8,
+      "role": "Hold the stopped projectile.",
+      "notes": {
+        "03D6A5": "Submit without another integration."
+      },
+      "count": 2
+    },
+    {
+      "at": "03D6C3",
+      "m": 8,
+      "x": 8,
+      "role": "Initialize subtype 2.",
+      "notes": {
+        "03D6C5": "Set phase 2.",
+        "03D6C7": "Reset action.",
+        "03D6CF": "Begin with health 1.",
+        "03D6D7": "Save ten in +$3B.",
+        "03D6D9": "Also set +$28 to ten.",
+        "03D6EC": "Store $DF33 at +$20.",
+        "03D6F6": "Select sequence $23.",
+        "03D6FA": "Reset local count and enter action dispatch."
+      },
+      "count": 26
+    },
+    {
+      "at": "03D6FC",
+      "m": 8,
+      "x": 8,
+      "role": "Run the action and check its parent.",
+      "notes": {
+        "03D6FE": "Use +$02 to select a nested action.",
+        "03D703": "Read the parent pointer.",
+        "03D70A": "Parent action 6 keeps the record.",
+        "03D70E": "Otherwise call retirement."
+      },
+      "count": 9
+    },
+    {
+      "at": "03D711",
+      "m": 8,
+      "x": 16,
+      "role": "Keep subtype 2 active.",
+      "notes": {
+        "03D711": "Narrow X and return to the outer temporary-byte cleanup."
+      },
+      "count": 2
+    },
+    {
+      "at": "03D890",
+      "m": 8,
+      "x": 8,
+      "role": "Launch subtype 4 vertically.",
+      "notes": {
+        "03D892": "Set phase 2.",
+        "03D89A": "Set submission offset 6.",
+        "03D8AC": "Zero horizontal speed.",
+        "03D8B1": "Set vertical speed $0700.",
+        "03D8B6": "Set +$20 to $DF38.",
+        "03D8C0": "Select sequence $16.",
+        "03D8C4": "Reset parity.",
+        "03D8C8": "Issue a command and continue immediately."
+      },
+      "count": 26
+    },
+    {
+      "at": "03D8CC",
+      "m": 8,
+      "x": 8,
+      "role": "Probe the vertical path.",
+      "notes": {
+        "03D8CC": "Run the common helper.",
+        "03D8CF": "Test player contact.",
+        "03D8D7": "Skip decrement on odd counts.",
+        "03D8DE": "Update $7F:CD90.",
+        "03D8E2": "Increment parity.",
+        "03D8E8": "Carry set from $00:D813 leads to the stop path.",
+        "03D8EE": "Otherwise set probe byte +$2A to $10.",
+        "03D8F6": "Zero probe result permits movement.",
+        "03D8F8": "The stop path requests the same helper three times.",
+        "03D906": "Set $7F:CD91 to 1.",
+        "03D90C": "Set phase 4.",
+        "03D90E": "Skip movement."
+      },
+      "count": 25
+    },
+    {
+      "at": "03D910",
+      "m": 8,
+      "x": 8,
+      "role": "Move and submit subtype 4.",
+      "notes": {
+        "03D910": "Integrate vertical speed.",
+        "03D914": "Submit."
+      },
+      "count": 3
+    },
+    {
+      "at": "03D919",
+      "m": 8,
+      "x": 8,
+      "role": "Wait on parent progress.",
+      "notes": {
+        "03D91D": "Read parent +$03.",
+        "03D924": "A negative comparison result against $10 holds the projectile.",
+        "03D928": "Otherwise clear both speed words.",
+        "03D932": "Set the acceleration word to $0040.",
+        "03D936": "Select phase 6.",
+        "03D938": "Enter movement immediately."
+      },
+      "count": 16
+    },
+    {
+      "at": "03D93A",
+      "m": 8,
+      "x": 8,
+      "role": "Hold subtype 4.",
+      "notes": {
+        "03D93A": "Submit while waiting."
+      },
+      "count": 2
+    },
+    {
+      "at": "03D93F",
+      "m": 8,
+      "x": 8,
+      "role": "Compare the moving projectile to its parent.",
+      "notes": {
+        "03D93F": "Run accelerated motion.",
+        "03D94B": "Subtract 40 from parent Y.",
+        "03D952": "Keep the phase while the comparison to own Y is nonnegative.",
+        "03D956": "Otherwise send shared value 2.",
+        "03D95C": "Select phase 8.",
+        "03D95E": "Submit."
+      },
+      "count": 15
+    },
+    {
+      "at": "03D963",
+      "m": 8,
+      "x": 8,
+      "role": "Retire subtype 4.",
+      "notes": {
+        "03D963": "Reset the projectile."
+      },
+      "count": 2
+    },
+    {
+      "at": "03D97A",
+      "m": 8,
+      "x": 8,
+      "role": "Prepare subtype 6.",
+      "notes": {
+        "03D97C": "Select phase 2.",
+        "03D984": "Use submission offset 6.",
+        "03D996": "Zero horizontal speed.",
+        "03D99B": "Set vertical speed $FE00.",
+        "03D99F": "Clear low acceleration byte.",
+        "03D9A7": "Start sequence $16.",
+        "03D9AB": "Zero the local counter."
+      },
+      "count": 23
+    },
+    {
+      "at": "03D9AD",
+      "m": 8,
+      "x": 8,
+      "role": "Check the shared start condition.",
+      "notes": {
+        "03D9B1": "Wait while $7F:CD90 is nonzero.",
+        "03D9B5": "Advance to phase 4 when clear."
+      },
+      "count": 5
+    },
+    {
+      "at": "03D9B8",
+      "m": 8,
+      "x": 8,
+      "role": "Compare subtype 6 with parent height.",
+      "notes": {
+        "03D9C0": "Subtract 41 from parent Y.",
+        "03D9C5": "A nonnegative difference against own Y selects motion.",
+        "03D9CA": "Otherwise copy parent X.",
+        "03D9CF": "Copy parent Y.",
+        "03D9D5": "Set parent +$0F to $80.",
+        "03D9DC": "Select phase 6.",
+        "03D9E0": "Load a 20-call timer.",
+        "03D9E4": "Change submission offset to 2.",
+        "03D9E6": "Return without moving."
+      },
+      "count": 22
+    },
+    {
+      "at": "03D9E8",
+      "m": 16,
+      "x": 16,
+      "role": "Move subtype 6.",
+      "notes": {
+        "03D9E8": "Restore narrow A and X for the motion branch.",
+        "03D9EE": "Zero shared $7F:CD91 keeps the previous speed.",
+        "03D9F5": "Nonzero forces $FA00.",
+        "03D9F9": "Run accelerated movement.",
+        "03D9FD": "Submit."
+      },
+      "count": 10
+    },
+    {
+      "at": "03DA02",
+      "m": 8,
+      "x": 8,
+      "role": "Time the first subtype 6 wait.",
+      "notes": {
+        "03DA04": "Return until zero.",
+        "03DA08": "Load the next interval with 60.",
+        "03DA0C": "Enter phase 8.",
+        "03DA10": "Start sequence $23."
+      },
+      "count": 9
+    },
+    {
+      "at": "03DA15",
+      "m": 8,
+      "x": 8,
+      "role": "Time the final subtype 6 interval.",
+      "notes": {
+        "03DA17": "A zero decrement result skips the tick and retires.",
+        "03DA19": "Advance sequence.",
+        "03DA1D": "Submit."
+      },
+      "count": 5
+    },
+    {
+      "at": "03DA22",
+      "m": 8,
+      "x": 8,
+      "role": "Retire subtype 6.",
+      "notes": {
+        "03DA22": "Reset the record."
+      },
+      "count": 2
+    },
+    {
+      "at": "03DCA6",
+      "m": 8,
+      "x": 8,
+      "role": "Initialize subtype $0C.",
+      "notes": {
+        "03DCA8": "Set phase 2.",
+        "03DCB0": "Set submission offset 2.",
+        "03DCB6": "Clear +$18.",
+        "03DCC0": "Explicitly clear carry before adding 4 to merged flags.",
+        "03DCCA": "Set +$20 to $DF47.",
+        "03DCD4": "Start sequence $29 and enter the update immediately."
+      },
+      "count": 23
+    },
+    {
+      "at": "03DCD8",
+      "m": 8,
+      "x": 8,
+      "role": "Run subtype $0C while active.",
+      "notes": {
+        "03DCDA": "Negative status requests release.",
+        "03DCDC": "Test contact.",
+        "03DCE0": "Advance sequence.",
+        "03DCE4": "Submit."
+      },
+      "count": 6
+    },
+    {
+      "at": "03DCE9",
+      "m": 8,
+      "x": 8,
+      "role": "Retire subtype $0C.",
+      "notes": {
+        "03DCE9": "Reset the record."
+      },
+      "count": 2
+    },
+    {
+      "at": "03D71C",
+      "m": 8,
+      "x": 8,
+      "role": "Wait for parent step 4 and test weapon contact.",
+      "notes": {
+        "03D720": "Read parent +$03.",
+        "03D725": "Step 4 schedules action 2 without skipping the contact checks.",
+        "03D72D": "Update +$26.",
+        "03D730": "Test player contact.",
+        "03D734": "Scan weapons.",
+        "03D738": "Zero bypasses retirement.",
+        "03D740": "A low-seven-bit health value of $7F also bypasses retirement.",
+        "03D744": "Otherwise send $FF to $7F:CD91.",
+        "03D748": "Reset the record."
+      },
+      "count": 20
+    },
+    {
+      "at": "03D74D",
+      "m": 8,
+      "x": 8,
+      "role": "Tick the waiting subtype 2.",
+      "notes": {
+        "03D74D": "Advance sequence.",
+        "03D751": "Submit."
+      },
+      "count": 3
+    },
+    {
+      "at": "03D756",
+      "m": 8,
+      "x": 8,
+      "role": "Launch when parent step reaches 6.",
+      "notes": {
+        "03D75F": "Return immediately unless parent +$03 equals 6.",
+        "03D763": "Set action 4.",
+        "03D765": "Zero the saved temporary parameter.",
+        "03D770": "Select -34 or +34 from +$11 bit 6.",
+        "03D779": "Add displacement to parent X.",
+        "03D782": "Set Y to parent Y minus seven.",
+        "03D78D": "Use the same bit to choose horizontal speed and probe offset.",
+        "03D794": "Store $F900 or $0700.",
+        "03D796": "Store $F0 or $10.",
+        "03D79D": "Select $DF2E.",
+        "03D7AB": "Clear parity.",
+        "03D7AF": "Seed 20 update calls.",
+        "03D7B3": "Select sequence $17.",
+        "03D7B7": "Submit.",
+        "03D7C1": "Restore narrow X on both paths."
+      },
+      "count": 49
+    },
+    {
+      "at": "03D7C4",
+      "m": 8,
+      "x": 8,
+      "role": "Advance the outbound hook.",
+      "notes": {
+        "03D7C4": "Derive +$26.",
+        "03D7C7": "Test contact.",
+        "03D7CF": "Odd parity skips the shared decrement.",
+        "03D7D6": "Write the decremented byte.",
+        "03D7DA": "Increment parity.",
+        "03D7E7": "Follow parent Y less seven.",
+        "03D7ED": "Timer expiry forces return.",
+        "03D7F5": "Probe with horizontal offset from +$37.",
+        "03D7FB": "Zero result permits further travel.",
+        "03D7FF": "Select action 6.",
+        "03D803": "Send shared value 1.",
+        "03D80F": "Negate horizontal speed as a word.",
+        "03D813": "Skip integration on this reversal call."
+      },
+      "count": 35
+    },
+    {
+      "at": "03D815",
+      "m": 8,
+      "x": 8,
+      "role": "Move and submit the outbound hook.",
+      "notes": {
+        "03D815": "Move only while outbound travel continues.",
+        "03D819": "Submit on both paths."
+      },
+      "count": 3
+    },
+    {
+      "at": "03D81E",
+      "m": 8,
+      "x": 8,
+      "role": "Retract toward the parent.",
+      "notes": {
+        "03D829": "Odd parity skips the increment.",
+        "03D830": "Increase the shared byte.",
+        "03D834": "Increment parity.",
+        "03D841": "Keep Y seven above parent.",
+        "03D847": "Measure parent X minus hook X.",
+        "03D849": "Negative results are negated.",
+        "03D84F": "Compare horizontal distance against 34.",
+        "03D854": "Equality selects completion.",
+        "03D856": "Larger positive differences continue movement.",
+        "03D85A": "Publish shared value 2.",
+        "03D85E": "Skip motion when complete."
+      },
+      "count": 28
+    },
+    {
+      "at": "03D860",
+      "m": 8,
+      "x": 8,
+      "role": "Move and submit the retracting hook.",
+      "notes": {
+        "03D860": "Integrate on continued travel.",
+        "03D864": "Submit."
+      },
+      "count": 3
+    },
+    {
+      "at": "03DDA9",
+      "m": 8,
+      "x": 8,
+      "role": "Select the contact parameter.",
+      "notes": {
+        "03DDAB": "Read $7F:CD94.",
+        "03DDB1": "Keep 2 except when the shared value equals 2.",
+        "03DDB3": "In that case use 4.",
+        "03DDB5": "Store it in +$26."
+      },
+      "count": 7
+    },
+    {
+      "at": "03DA3B",
+      "m": 8,
+      "x": 8,
+      "role": "Initialize the seed.",
+      "notes": {
+        "03DA3D": "Select phase 2.",
+        "03DA45": "Choose sequence $26.",
+        "03DA5D": "Save mask $0E of +$11.",
+        "03DA64": "Copy player X and Y to scratch words $0000 and $0002.",
+        "03DA6F": "Copy seed X and Y to $0004 and $0006.",
+        "03DA7A": "Supply magnitude $0600.",
+        "03DA7D": "Call the vector helper with word A.",
+        "03DA84": "Store both output words as speeds.",
+        "03DA8E": "Use $DF3D.",
+        "03DA98": "Begin with health 5.",
+        "03DA9E": "Set acceleration $0040.",
+        "03DAA2": "Issue a command and continue into motion."
+      },
+      "count": 44
+    },
+    {
+      "at": "03DAA6",
+      "m": 8,
+      "x": 8,
+      "role": "Apply seed motion and resolve the first terrain bit.",
+      "notes": {
+        "03DAA8": "Reapply saved flags.",
+        "03DAAA": "Call accelerated motion.",
+        "03DAB5": "Keep the current vertical speed when the comparison with $F800 is nonnegative.",
+        "03DABA": "Otherwise clamp it to $F800.",
+        "03DABE": "Update collision flags.",
+        "03DAC6": "Test bit 3 first.",
+        "03DAC8": "Clear both bytes of vertical speed on that bit.",
+        "03DACC": "Skip lower-priority bits."
+      },
+      "count": 17
+    },
+    {
+      "at": "03DACE",
+      "m": 8,
+      "x": 8,
+      "role": "Test seed contact bit 2.",
+      "notes": {
+        "03DAD2": "On zero try the next bit.",
+        "03DAD4": "Choose orientation zero.",
+        "03DAD8": "Enter phase 4.",
+        "03DADA": "Join the shared check."
+      },
+      "count": 7
+    },
+    {
+      "at": "03DADC",
+      "m": 8,
+      "x": 8,
+      "role": "Test seed contact bit 1.",
+      "notes": {
+        "03DAE0": "On zero try bit 0.",
+        "03DAE4": "Choose orientation $20.",
+        "03DAE8": "Enter phase 4.",
+        "03DAEA": "Join the shared check."
+      },
+      "count": 8
+    },
+    {
+      "at": "03DAEC",
+      "m": 8,
+      "x": 8,
+      "role": "Test seed contact bit 0 and the global stop condition.",
+      "notes": {
+        "03DAF0": "No contact skips selection.",
+        "03DAF4": "Choose orientation $60.",
+        "03DAF8": "Enter phase 4.",
+        "03DAFE": "Decrement only the accumulator copy of $7F:CD94.",
+        "03DAFF": "Continue unless it originally equaled 1.",
+        "03DB01": "Run the termination helper.",
+        "03DB05": "Reset projectile."
+      },
+      "count": 13
+    },
+    {
+      "at": "03DB0A",
+      "m": 8,
+      "x": 8,
+      "role": "Submit the moving seed.",
+      "notes": {
+        "03DB0A": "Test contact.",
+        "03DB0E": "Submit."
+      },
+      "count": 3
+    },
+    {
+      "at": "03DB13",
+      "m": 8,
+      "x": 8,
+      "role": "Request a small linked record.",
+      "notes": {
+        "03DB15": "Enter phase 6 before requesting the slot.",
+        "03DB19": "Call $00:DA97 with X already wide.",
+        "03DB1D": "Failure skips link installation without reverting phase.",
+        "03DB1F": "Activate record.",
+        "03DB24": "Set small-pool ID $1F.",
+        "03DB29": "Set subtype 8.",
+        "03DB2E": "Copy +$18.",
+        "03DB33": "Copy +$11.",
+        "03DB3A": "Copy X.",
+        "03DB3F": "Copy Y.",
+        "03DB46": "Store orientation in the linked +$1E.",
+        "03DB49": "Clear linked +$0C.",
+        "03DB4C": "Store slot address at projectile +$38.",
+        "03DB4E": "Return to narrow indexes."
+      },
+      "count": 26
+    },
+    {
+      "at": "03DB51",
+      "m": 8,
+      "x": 8,
+      "role": "Compute the next seed orientation.",
+      "notes": {
+        "03DB53": "Restore masked flags.",
+        "03DB55": "Obtain a direction value.",
+        "03DB59": "Clear low bit and shift twice to form the target offset.",
+        "03DB62": "Load linked record pointer.",
+        "03DB68": "Subtract target from its +$1E byte.",
+        "03DB6B": "Equality skips adjustment.",
+        "03DB71": "A masked difference at least $40 selects addition.",
+        "03DB77": "Otherwise subtract eight.",
+        "03DB79": "Wrap to seven bits.",
+        "03DB7B": "Save the orientation.",
+        "03DB7D": "Join selection."
+      },
+      "count": 22
+    },
+    {
+      "at": "03DB7F",
+      "m": 8,
+      "x": 16,
+      "role": "Position and test the attached seed.",
+      "notes": {
+        "03DB83": "Add eight on the opposite rotation branch.",
+        "03DB85": "Wrap to seven bits.",
+        "03DB8D": "Read selector by current orientation.",
+        "03DB9A": "Merge the orientation flags.",
+        "03DBA1": "Re-read the linked address.",
+        "03DBAE": "Test bit 6 of the $DF7A byte through a word BIT.",
+        "03DBBE": "Subtract the extended offset from linked X.",
+        "03DBD6": "Apply the second component to linked Y.",
+        "03DBD8": "Take the linked orientation for a second adjustment.",
+        "03DBF4": "Save adjusted X.",
+        "03DC0B": "Save adjusted Y.",
+        "03DC14": "Shared value 1 forces teardown.",
+        "03DC16": "Test player contact.",
+        "03DC1A": "Scan weapons.",
+        "03DC1E": "Zero result keeps the record.",
+        "03DC22": "Clear bits $0E on a hit.",
+        "03DC28": "Nonzero remaining health keeps the record.",
+        "03DC30": "Set linked phase 6.",
+        "03DC35": "Run the termination helper.",
+        "03DC39": "Reset projectile."
+      },
+      "count": 82
+    },
+    {
+      "at": "03DC3E",
+      "m": 8,
+      "x": 8,
+      "role": "Submit the surviving seed.",
+      "notes": {
+        "03DC3E": "Call the camera gate."
+      },
+      "count": 2
+    },
+    {
+      "at": "80D221",
+      "m": 8,
+      "x": 8,
+      "role": "Select the creator by type 3 ID.",
+      "notes": {
+        "80D221": "Read type 3 ID.",
+        "80D223": "Double $23 to $46.",
+        "80D225": "Select the bank $80 word at $FB8E plus $46."
+      },
+      "count": 4
+    },
+    {
+      "at": "80FD0D",
+      "m": 8,
+      "x": 8,
+      "role": "Bridge Wire Sponge.",
+      "notes": {
+        "80FD0D": "Call $04:9A29.",
+        "80FD11": "Resume the actor scheduler."
+      },
+      "count": 2
+    },
+    {
+      "at": "049A29",
+      "m": 8,
+      "x": 8,
+      "role": "Select body phase.",
+      "notes": {
+        "049A2B": "Use +$01 as a bank $04 table offset."
+      },
+      "count": 3
+    },
+    {
+      "at": "049A35",
+      "m": 8,
+      "x": 8,
+      "role": "Select introduction action.",
+      "notes": {
+        "049A37": "Action 4 uses the table word at $9A3E."
+      },
+      "count": 2
+    },
+    {
+      "at": "049B00",
+      "m": 8,
+      "x": 8,
+      "role": "Select introduction step.",
+      "notes": {
+        "049B02": "Offset zero reaches entry hook setup.",
+        "049B05": "Submit body."
+      },
+      "count": 4
+    },
+    {
+      "at": "049B1A",
+      "m": 8,
+      "x": 8,
+      "role": "Prepare entry hook.",
+      "notes": {
+        "049B1C": "Advance step to 2.",
+        "049B1E": "Widen X.",
+        "049B23": "Initialize the body vertical speed and proceed to allocation."
+      },
+      "count": 5
+    },
+    {
+      "at": "049F7E",
+      "m": 8,
+      "x": 8,
+      "role": "Request the pull hook.",
+      "notes": {
+        "049F84": "Fail directly to $04:A000.",
+        "049F8B": "Write ID $10.",
+        "049F8E": "Clear subtype.",
+        "049FA2": "Choose negative or positive 30 by facing.",
+        "049FAA": "Save displaced X.",
+        "049FAE": "Link parent.",
+        "049FB5": "Reset extension."
+      },
+      "count": 24
+    },
+    {
+      "at": "04A16D",
+      "m": 8,
+      "x": 8,
+      "role": "Request the guard hook.",
+      "notes": {
+        "04A173": "Branch on allocation success.",
+        "04A177": "Failure clears body action.",
+        "04A179": "Also reset body step."
+      },
+      "count": 7
+    },
+    {
+      "at": "04A17C",
+      "m": 8,
+      "x": 16,
+      "role": "Install guard subtype 2.",
+      "notes": {
+        "04A181": "Write ID $10.",
+        "04A186": "Write subtype 2.",
+        "04A197": "Copy body X.",
+        "04A19C": "Copy Y.",
+        "04A1A0": "Link the parent.",
+        "04A1B5": "Test for the shared $FF signal.",
+        "04A1B9": "Select body action 2 on that result."
+      },
+      "count": 27
+    },
+    {
+      "at": "04A2BC",
+      "m": 8,
+      "x": 8,
+      "role": "Request the ceiling hook.",
+      "notes": {
+        "04A2C2": "Success enters subtype setup.",
+        "04A2C4": "Failure jumps away."
+      },
+      "count": 4
+    },
+    {
+      "at": "04A2C7",
+      "m": 8,
+      "x": 16,
+      "role": "Install ceiling subtype 4.",
+      "notes": {
+        "04A2CC": "Write ID $10.",
+        "04A2D1": "Write subtype 4.",
+        "04A2E5": "Facing selects +6 or -6.",
+        "04A2ED": "Set X.",
+        "04A2F6": "Set Y 42 above body.",
+        "04A2FA": "Link parent.",
+        "04A301": "Reset extension."
+      },
+      "count": 26
+    },
+    {
+      "at": "04A453",
+      "m": 8,
+      "x": 8,
+      "role": "Request seed subtype 8.",
+      "notes": {
+        "04A459": "Failure bypasses child setup and count increment.",
+        "04A460": "Store ID $10.",
+        "04A465": "Store subtype 8.",
+        "04A476": "Copy body X.",
+        "04A47F": "Place seed 32 above body.",
+        "04A482": "TDC obtains the body direct page.",
+        "04A483": "Save this nonzero address in child +$38.",
+        "04A48D": "Increment the shared seed count on success.",
+        "04A491": "Restore narrow X."
+      },
+      "count": 28
+    },
+    {
+      "at": "04A5C5",
+      "m": 8,
+      "x": 8,
+      "role": "Request the storm bolt.",
+      "notes": {
+        "04A5C5": "Allocate a projectile."
+      },
+      "count": 1
+    },
+    {
+      "at": "04A5C9",
+      "m": 8,
+      "x": 16,
+      "role": "Install subtype $0A.",
+      "notes": {
+        "04A5C9": "Failure skips the writes.",
+        "04A5D0": "Store ID $10.",
+        "04A5D5": "Store subtype $0A.",
+        "04A5EA": "Place Y 82 above creator.",
+        "04A5EF": "Clear bolt cursor.",
+        "04A5F3": "Seed body timer 20."
+      },
+      "count": 20
+    },
+    {
+      "at": "04A969",
+      "m": 8,
+      "x": 8,
+      "role": "Request a side bolt.",
+      "notes": {
+        "04A969": "Request a slot before advancing the offset cursor."
+      },
+      "count": 1
+    },
+    {
+      "at": "04A96D",
+      "m": 8,
+      "x": 16,
+      "role": "Install subtype $0E.",
+      "notes": {
+        "04A96D": "On failure skip the search.",
+        "04A974": "Set ID $10.",
+        "04A979": "Set subtype $0E.",
+        "04A98A": "Increment the cursor after doubling its low byte for indexing.",
+        "04A992": "Write trial X.",
+        "04A9A0": "Retry until unsigned X minus camera X minus eight is below 240.",
+        "04A9A8": "Set Y 34 above creator."
+      },
+      "count": 30
+    },
+    {
+      "at": "03F242",
+      "m": 8,
+      "x": 8,
+      "role": "Gate subtype $0C production.",
+      "notes": {
+        "03F248": "Require shared state 2.",
+        "03F24A": "Call the random helper.",
+        "03F250": "Only a zero low-three-bit result requests the projectile."
+      },
+      "count": 6
+    },
+    {
+      "at": "03DD53",
+      "m": 8,
+      "x": 8,
+      "role": "Request an impact record.",
+      "notes": {
+        "03DD53": "Preserve status.",
+        "03DD56": "Request a small record from another pool."
+      },
+      "count": 3
+    },
+    {
+      "at": "03DD5A",
+      "m": 8,
+      "x": 16,
+      "role": "Initialize the impact record on success.",
+      "notes": {
+        "03DD5A": "Failure returns without drawing a random value.",
+        "03DD61": "Set ID $2B.",
+        "03DD6E": "Set subtype $51.",
+        "03DD75": "Copy X.",
+        "03DD7A": "Copy Y.",
+        "03DD81": "Retain nine bits.",
+        "03DD89": "Subtype 4 subtracts $0100.",
+        "03DD91": "Facing controls negation.",
+        "03DD97": "Store horizontal speed.",
+        "03DD9A": "Clear vertical speed.",
+        "03DDA4": "Set acceleration $40.",
+        "03DDA7": "Restore status."
+      },
+      "count": 32
+    },
+    {
+      "at": "03DDA8",
+      "m": 8,
+      "x": 8,
+      "role": "Return to the impact caller.",
+      "notes": {
+        "03DDA8": "Both ordinary triple-call sites enter with narrow A and X."
+      },
+      "count": 1
+    },
+    {
+      "at": "03ED4D",
+      "m": 8,
+      "x": 8,
+      "role": "Check the boosted link effect.",
+      "notes": {
+        "03ED4D": "Call the subtype $0C gate from the small-record hook link code."
+      },
+      "count": 1
+    },
+    {
+      "at": "03ED93",
+      "m": 8,
+      "x": 8,
+      "role": "Check the boosted link effect.",
+      "notes": {
+        "03ED93": "Call the subtype $0C gate from the small-record hook link code."
+      },
+      "count": 1
+    },
+    {
+      "at": "03EE19",
+      "m": 8,
+      "x": 8,
+      "role": "Check the boosted link effect.",
+      "notes": {
+        "03EE19": "Call the subtype $0C gate from the small-record hook link code."
+      },
+      "count": 1
+    },
+    {
+      "at": "03EE4C",
+      "m": 8,
+      "x": 8,
+      "role": "Check the boosted link effect.",
+      "notes": {
+        "03EE4C": "Call the subtype $0C gate from the small-record hook link code."
+      },
+      "count": 1
+    },
+    {
+      "at": "03EE77",
+      "m": 8,
+      "x": 8,
+      "role": "Check the boosted link effect.",
+      "notes": {
+        "03EE77": "Call the subtype $0C gate from the small-record hook link code."
+      },
+      "count": 1
+    }
+  ],
+  "fields": [
+    {
+      "offset": "+$00",
+      "size": 1,
+      "meaning": "Activation byte. Ordinary dispatch tests nonzero. Restricted dispatch tests negative and leaves positive records to a presentation check.",
+      "refs": [
+        "80D162",
+        "80D184",
+        "80D188"
+      ],
+      "base": "Projectile record at $1318 plus $40 times slot index"
+    },
+    {
+      "offset": "+$0A",
+      "size": 1,
+      "meaning": "ID $10 doubles to offset $20 in the family-independent projectile table.",
+      "refs": [
+        "80D1BA",
+        "80D1BC"
+      ],
+      "base": "Projectile record at $1318 plus $40 times slot index"
+    },
+    {
+      "offset": "+$0B",
+      "size": 1,
+      "meaning": "Subtype offset 0 through $0E in steps of two. This dispatch does not scale or validate it.",
+      "refs": [
+        "03D5C9",
+        "03D5CB",
+        "049F8E",
+        "04A186",
+        "04A2D1",
+        "049B35",
+        "04A465",
+        "04A5D5",
+        "03F262",
+        "04A979"
+      ],
+      "base": "Projectile record at $1318 plus $40 times slot index"
+    },
+    {
+      "offset": "+$0E",
+      "size": 1,
+      "meaning": "Bit 7 controls restricted presentation and is cleared before dispatch.",
+      "refs": [
+        "80D18F",
+        "80D1B8"
+      ],
+      "base": "Projectile record at $1318 plus $40 times slot index"
+    },
+    {
+      "offset": "$1F26",
+      "size": 1,
+      "meaning": "Parent address on hooks and freshly created seeds. The seed overwrites it with a support slot on successful allocation. Later reads use it without an explicit local liveness guard.",
+      "refs": [
+        "80D169",
+        "80D197",
+        "04A483",
+        "03DB4C",
+        "03DB62",
+        "03DC2C"
+      ],
+      "base": "Low RAM"
+    },
+    {
+      "offset": "+$38",
+      "size": 2,
+      "meaning": "Parent record address. Subtypes zero and 4 read the parent action through this word. The subtype 6 creator also explicitly installs its own address.",
+      "refs": [
+        "049B57",
+        "03D5E6",
+        "03D5E8",
+        "03D875",
+        "03D877"
+      ],
+      "base": "Projectile record at $1318 plus $40 times slot index"
+    },
+    {
+      "offset": "+$28",
+      "size": 1,
+      "meaning": "Temporary byte. Subtype 2 borrows +$3B while subtype 8 uses 3. Both clear it on return.",
+      "refs": [
+        "03D6B1",
+        "03D6B8",
+        "03DA29",
+        "03DA30"
+      ],
+      "base": "Projectile record at $1318 plus $40 times slot index"
+    },
+    {
+      "offset": "$7FCD93",
+      "size": 1,
+      "meaning": "Nonzero selects retirement at the common gate for subtypes 0, 2, 4 and 6.",
+      "refs": [
+        "03DD48",
+        "03DD4C",
+        "03DD4E"
+      ],
+      "base": "Shared WRAM"
+    },
+    {
+      "offset": "+$01",
+      "size": 1,
+      "meaning": "Phase usually indexes a word table by even offsets. Storm and side bolts increment once and use any nonzero phase as a setup latch.",
+      "refs": [
+        "03D5DF",
+        "03D6B3",
+        "03D86E",
+        "03D968",
+        "03DA2B",
+        "03DC47",
+        "03DC9D",
+        "03DCF2"
+      ],
+      "base": "Projectile record at $1318 plus $40 times slot index"
+    },
+    {
+      "offset": "+$02",
+      "size": 1,
+      "meaning": "Guard hook uses offsets 0, 2, 4 and 6 for spin, wait, outward travel and retraction.",
+      "refs": [
+        "03D6FC",
+        "03D729",
+        "03D763",
+        "03D7FF"
+      ],
+      "base": "Projectile record at $1318 plus $40 times slot index"
+    },
+    {
+      "offset": "+$05",
+      "size": 2,
+      "meaning": "Integer X, sampled from the parent, updated by movement or derived from a support.",
+      "refs": [
+        "03D779",
+        "03D9CA",
+        "03DBBE",
+        "03DBF4"
+      ],
+      "base": "Projectile record at $1318 plus $40 times slot index"
+    },
+    {
+      "offset": "+$08",
+      "size": 2,
+      "meaning": "Integer Y. Pull and guard keep it seven pixels above the owner.",
+      "refs": [
+        "03D672",
+        "03D782",
+        "03D7E7",
+        "03D841"
+      ],
+      "base": "Projectile record at $1318 plus $40 times slot index"
+    },
+    {
+      "offset": "+$0F",
+      "size": 1,
+      "meaning": "Bit 7 retires bolts before contact. Lower values provide byte offsets for the bolt descriptor.",
+      "refs": [
+        "03DC7B",
+        "03DC7D",
+        "03DC89",
+        "03DD26",
+        "03DD34"
+      ],
+      "base": "Projectile record at $1318 plus $40 times slot index"
+    },
+    {
+      "offset": "+$11",
+      "size": 1,
+      "meaning": "Bit 6 directs horizontal casts. The bolt paths toggle bits 1 and 2 before testing status.",
+      "refs": [
+        "03D627",
+        "03D770",
+        "03DC77",
+        "03DD22"
+      ],
+      "base": "Projectile record at $1318 plus $40 times slot index"
+    },
+    {
+      "offset": "+$1A",
+      "size": 2,
+      "meaning": "Signed horizontal speed. Guard reversal negates the word.",
+      "refs": [
+        "03D630",
+        "03D794",
+        "03D80F",
+        "03DA84"
+      ],
+      "base": "Projectile record at $1318 plus $40 times slot index"
+    },
+    {
+      "offset": "+$1C",
+      "size": 2,
+      "meaning": "Signed vertical speed, with the seed cap following integration.",
+      "refs": [
+        "03D8B1",
+        "03D99B",
+        "03D9F5",
+        "03DA89",
+        "03DABA"
+      ],
+      "base": "Projectile record at $1318 plus $40 times slot index"
+    },
+    {
+      "offset": "+$20",
+      "size": 2,
+      "meaning": "Descriptor word either fixed by role or derived from bolt sequence state.",
+      "refs": [
+        "03D639",
+        "03D6EC",
+        "03D8B6",
+        "03DA8E",
+        "03DC8C",
+        "03DCCA",
+        "03DD37"
+      ],
+      "base": "Projectile record at $1318 plus $40 times slot index"
+    },
+    {
+      "offset": "+$26",
+      "size": 1,
+      "meaning": "Hook damage chosen by the shared boost check. Seed starts at 2.",
+      "refs": [
+        "03DDB5",
+        "03DA94"
+      ],
+      "base": "Projectile record at $1318 plus $40 times slot index"
+    },
+    {
+      "offset": "+$27",
+      "size": 1,
+      "meaning": "Health, with the low seven bits used by guard and attached seed hit tests.",
+      "refs": [
+        "03D73A",
+        "03DA98",
+        "03DC24"
+      ],
+      "base": "Projectile record at $1318 plus $40 times slot index"
+    },
+    {
+      "offset": "+$2B",
+      "size": 1,
+      "meaning": "Seed terrain flags tested in descending order for ceiling, floor and side contacts.",
+      "refs": [
+        "03DAC2",
+        "03DACE",
+        "03DADC",
+        "03DAEC"
+      ],
+      "base": "Projectile record at $1318 plus $40 times slot index"
+    },
+    {
+      "offset": "+$37",
+      "size": 1,
+      "meaning": "Horizontal probe offset or seed orientation in steps of eight modulo 128.",
+      "refs": [
+        "03D796",
+        "03D7EF",
+        "03DAE4",
+        "03DAF4",
+        "03DB7B",
+        "03DB87"
+      ],
+      "base": "Projectile record at $1318 plus $40 times slot index"
+    },
+    {
+      "offset": "+$3A",
+      "size": 1,
+      "meaning": "Hook parity counter or entry hook countdown, 20 then 60 calls.",
+      "refs": [
+        "03D665",
+        "03D7DA",
+        "03D834",
+        "03D8E2",
+        "03D9E0",
+        "03DA08",
+        "03DA15"
+      ],
+      "base": "Projectile record at $1318 plus $40 times slot index"
+    },
+    {
+      "offset": "+$3B",
+      "size": 1,
+      "meaning": "Saved guard parameter or seed flag mask.",
+      "refs": [
+        "03D6AF",
+        "03D6D7",
+        "03D765",
+        "03DA5D",
+        "03DB51"
+      ],
+      "base": "Projectile record at $1318 plus $40 times slot index"
+    },
+    {
+      "offset": "+$3C",
+      "size": 1,
+      "meaning": "Guard outward limit of 20 calls. Reversal can occur sooner on a probe hit.",
+      "refs": [
+        "03D7AF",
+        "03D7EB"
+      ],
+      "base": "Projectile record at $1318 plus $40 times slot index"
+    },
+    {
+      "offset": "$7FCD90",
+      "size": 1,
+      "meaning": "Unsigned extension byte. Outbound movement decrements it on even parity. Guard retraction increments it.",
+      "refs": [
+        "03D661",
+        "03D7D6",
+        "03D830",
+        "03D8DE",
+        "03D9AD"
+      ],
+      "base": "Shared WRAM"
+    },
+    {
+      "offset": "$7FCD91",
+      "size": 1,
+      "meaning": "Hook signal. Values 1 and 2 accompany transitions. Guard interruption publishes $FF.",
+      "refs": [
+        "03D692",
+        "03D744",
+        "03D803",
+        "03D85A",
+        "03D906",
+        "03D956",
+        "04A1AF"
+      ],
+      "base": "Shared WRAM"
+    },
+    {
+      "offset": "$7FCD92",
+      "size": 1,
+      "meaning": "Active seed count, incremented on successful allocation.",
+      "refs": [
+        "04A488",
+        "04A48D"
+      ],
+      "base": "Shared WRAM"
+    },
+    {
+      "offset": "$7FCD94",
+      "size": 1,
+      "meaning": "Value 1 cancels the seed, while 2 raises hook damage and enables the link request gate.",
+      "refs": [
+        "03DAFA",
+        "03DC0F",
+        "03DDAB",
+        "03F242"
+      ],
+      "base": "Shared WRAM"
+    }
+  ],
+  "pointers": [
+    {
+      "at": "80FA57",
+      "target": "80FAE8",
+      "use": "80D1BE",
+      "meaning": "Projectile $10 dispatch word at $FA37 plus $20.",
+      "width": 2,
+      "bank": "80"
+    },
+    {
+      "at": "80FAE9",
+      "target": "03D5C9",
+      "use": "80FAE8",
+      "meaning": "Long call to the assigned entry.",
+      "width": 3
+    },
+    {
+      "at": "03F253",
+      "target": "00DB1C",
+      "use": "03F252",
+      "meaning": "Request $10 subtype $0C.",
+      "width": 3
+    },
+    {
+      "at": "049B26",
+      "target": "00DB1C",
+      "use": "049B25",
+      "meaning": "Request $10 subtype 6.",
+      "width": 3
+    },
+    {
+      "at": "03D5CF",
+      "target": "03D5DF",
+      "use": "03D5CB",
+      "meaning": "Offset $00 selects Dispatch subtype zero and inspect its parent.",
+      "width": 2,
+      "bank": "03"
+    },
+    {
+      "at": "03D5D1",
+      "target": "03D6AF",
+      "use": "03D5CB",
+      "meaning": "Offset $02 selects Dispatch subtype 2.",
+      "width": 2,
+      "bank": "03"
+    },
+    {
+      "at": "03D5D3",
+      "target": "03D86E",
+      "use": "03D5CB",
+      "meaning": "Offset $04 selects Dispatch subtype 4 and inspect parent.",
+      "width": 2,
+      "bank": "03"
+    },
+    {
+      "at": "03D5D5",
+      "target": "03D968",
+      "use": "03D5CB",
+      "meaning": "Offset $06 selects Dispatch subtype 6.",
+      "width": 2,
+      "bank": "03"
+    },
+    {
+      "at": "03D5D7",
+      "target": "03DA27",
+      "use": "03D5CB",
+      "meaning": "Offset $08 selects Dispatch subtype 8.",
+      "width": 2,
+      "bank": "03"
+    },
+    {
+      "at": "03D5D9",
+      "target": "03DC43",
+      "use": "03D5CB",
+      "meaning": "Offset $0A selects Subtype $0A one-time setup and terminal test.",
+      "width": 2,
+      "bank": "03"
+    },
+    {
+      "at": "03D5DB",
+      "target": "03DC9D",
+      "use": "03D5CB",
+      "meaning": "Offset $0C selects Dispatch subtype $0C.",
+      "width": 2,
+      "bank": "03"
+    },
+    {
+      "at": "03D5DD",
+      "target": "03DCEE",
+      "use": "03D5CB",
+      "meaning": "Offset $0E selects Subtype $0E one-time setup and terminal test.",
+      "width": 2,
+      "bank": "03"
+    },
+    {
+      "at": "03D86A",
+      "target": "00DB67",
+      "use": "03D869",
+      "meaning": "Reset activation and state words.",
+      "width": 3
+    },
+    {
+      "at": "03DD4F",
+      "target": "00DB67",
+      "use": "03DD4E",
+      "meaning": "Retire on the shared flag.",
+      "width": 3
+    },
+    {
+      "at": "03D600",
+      "target": "03D606",
+      "use": "03D5E1",
+      "meaning": "Offset $00 selects Launch subtype zero horizontally.",
+      "width": 2,
+      "bank": "03"
+    },
+    {
+      "at": "03D602",
+      "target": "03D64F",
+      "use": "03D5E1",
+      "meaning": "Offset $02 selects Advance or stop the horizontal projectile.",
+      "width": 2,
+      "bank": "03"
+    },
+    {
+      "at": "03D604",
+      "target": "03D6A5",
+      "use": "03D5E1",
+      "meaning": "Offset $04 selects Hold the stopped projectile.",
+      "width": 2,
+      "bank": "03"
+    },
+    {
+      "at": "03D6BD",
+      "target": "03D6C3",
+      "use": "03D6B5",
+      "meaning": "Offset $00 selects Initialize subtype 2.",
+      "width": 2,
+      "bank": "03"
+    },
+    {
+      "at": "03D6BF",
+      "target": "03D6FC",
+      "use": "03D6B5",
+      "meaning": "Offset $02 selects Run the action and check its parent.",
+      "width": 2,
+      "bank": "03"
+    },
+    {
+      "at": "03D6C1",
+      "target": "03D869",
+      "use": "03D6B5",
+      "meaning": "Offset $04 selects Request common retirement.",
+      "width": 2,
+      "bank": "03"
+    },
+    {
+      "at": "03D886",
+      "target": "03D890",
+      "use": "03D870",
+      "meaning": "Offset $00 selects Launch subtype 4 vertically.",
+      "width": 2,
+      "bank": "03"
+    },
+    {
+      "at": "03D888",
+      "target": "03D8CC",
+      "use": "03D870",
+      "meaning": "Offset $02 selects Probe the vertical path.",
+      "width": 2,
+      "bank": "03"
+    },
+    {
+      "at": "03D88A",
+      "target": "03D919",
+      "use": "03D870",
+      "meaning": "Offset $04 selects Wait on parent progress.",
+      "width": 2,
+      "bank": "03"
+    },
+    {
+      "at": "03D88C",
+      "target": "03D93F",
+      "use": "03D870",
+      "meaning": "Offset $06 selects Compare the moving projectile to its parent.",
+      "width": 2,
+      "bank": "03"
+    },
+    {
+      "at": "03D88E",
+      "target": "03D963",
+      "use": "03D870",
+      "meaning": "Offset $08 selects Retire subtype 4.",
+      "width": 2,
+      "bank": "03"
+    },
+    {
+      "at": "03D970",
+      "target": "03D97A",
+      "use": "03D96A",
+      "meaning": "Offset $00 selects Prepare subtype 6.",
+      "width": 2,
+      "bank": "03"
+    },
+    {
+      "at": "03D972",
+      "target": "03D9AD",
+      "use": "03D96A",
+      "meaning": "Offset $02 selects Check the shared start condition.",
+      "width": 2,
+      "bank": "03"
+    },
+    {
+      "at": "03D974",
+      "target": "03D9B8",
+      "use": "03D96A",
+      "meaning": "Offset $04 selects Compare subtype 6 with parent height.",
+      "width": 2,
+      "bank": "03"
+    },
+    {
+      "at": "03D976",
+      "target": "03DA02",
+      "use": "03D96A",
+      "meaning": "Offset $06 selects Time the first subtype 6 wait.",
+      "width": 2,
+      "bank": "03"
+    },
+    {
+      "at": "03D978",
+      "target": "03DA15",
+      "use": "03D96A",
+      "meaning": "Offset $08 selects Time the final subtype 6 interval.",
+      "width": 2,
+      "bank": "03"
+    },
+    {
+      "at": "03DCA2",
+      "target": "03DCA6",
+      "use": "03DC9F",
+      "meaning": "Offset $00 selects Initialize subtype $0C.",
+      "width": 2,
+      "bank": "03"
+    },
+    {
+      "at": "03DCA4",
+      "target": "03DCD8",
+      "use": "03DC9F",
+      "meaning": "Offset $02 selects Run subtype $0C while active.",
+      "width": 2,
+      "bank": "03"
+    },
+    {
+      "at": "03D714",
+      "target": "03D71C",
+      "use": "03D6FE",
+      "meaning": "Offset $00 selects Wait for parent step 4 and test weapon contact.",
+      "width": 2,
+      "bank": "03"
+    },
+    {
+      "at": "03D716",
+      "target": "03D756",
+      "use": "03D6FE",
+      "meaning": "Offset $02 selects Launch when parent step reaches 6.",
+      "width": 2,
+      "bank": "03"
+    },
+    {
+      "at": "03D718",
+      "target": "03D7C4",
+      "use": "03D6FE",
+      "meaning": "Offset $04 selects Advance the outbound hook.",
+      "width": 2,
+      "bank": "03"
+    },
+    {
+      "at": "03D71A",
+      "target": "03D81E",
+      "use": "03D6FE",
+      "meaning": "Offset $06 selects Retract toward the parent.",
+      "width": 2,
+      "bank": "03"
+    },
+    {
+      "at": "03DA33",
+      "target": "03DA3B",
+      "use": "03DA2D",
+      "meaning": "Offset $00 selects Initialize the seed.",
+      "width": 2,
+      "bank": "03"
+    },
+    {
+      "at": "03DA35",
+      "target": "03DAA6",
+      "use": "03DA2D",
+      "meaning": "Offset $02 selects Apply seed motion and resolve the first terrain bit.",
+      "width": 2,
+      "bank": "03"
+    },
+    {
+      "at": "03DA37",
+      "target": "03DB13",
+      "use": "03DA2D",
+      "meaning": "Offset $04 selects Request a small linked record.",
+      "width": 2,
+      "bank": "03"
+    },
+    {
+      "at": "03DA39",
+      "target": "03DB51",
+      "use": "03DA2D",
+      "meaning": "Offset $06 selects Compute the next seed orientation.",
+      "width": 2,
+      "bank": "03"
+    },
+    {
+      "at": "03DA7E",
+      "target": "0481C1",
+      "use": "03DA7D",
+      "meaning": "Derive two speed words from positions and magnitude.",
+      "width": 3
+    },
+    {
+      "at": "03DB1A",
+      "target": "00DA97",
+      "use": "03DB19",
+      "meaning": "Request a separate small record.",
+      "width": 3
+    },
+    {
+      "at": "80FBD4",
+      "target": "80FD0D",
+      "use": "80D225",
+      "meaning": "Type 3 ID $23.",
+      "width": 2,
+      "bank": "80"
+    },
+    {
+      "at": "80FD0E",
+      "target": "049A29",
+      "use": "80FD0D",
+      "meaning": "Body long entry.",
+      "width": 3
+    },
+    {
+      "at": "049A2F",
+      "target": "049A35",
+      "use": "049A2B",
+      "meaning": "Introduction phase.",
+      "width": 2,
+      "bank": "04"
+    },
+    {
+      "at": "049A3E",
+      "target": "049B00",
+      "use": "049A37",
+      "meaning": "Action 4.",
+      "width": 2,
+      "bank": "04"
+    },
+    {
+      "at": "049B0A",
+      "target": "049B1A",
+      "use": "049B02",
+      "meaning": "Step zero.",
+      "width": 2,
+      "bank": "04"
+    },
+    {
+      "at": "049F81",
+      "target": "00DB1C",
+      "use": "049F80",
+      "meaning": "Request projectile $10 subtype $00.",
+      "width": 3
+    },
+    {
+      "at": "04A170",
+      "target": "00DB1C",
+      "use": "04A16F",
+      "meaning": "Request projectile $10 subtype $02.",
+      "width": 3
+    },
+    {
+      "at": "04A2BF",
+      "target": "00DB1C",
+      "use": "04A2BE",
+      "meaning": "Request projectile $10 subtype $04.",
+      "width": 3
+    },
+    {
+      "at": "04A456",
+      "target": "00DB1C",
+      "use": "04A455",
+      "meaning": "Request projectile $10 subtype $08.",
+      "width": 3
+    },
+    {
+      "at": "04A5C6",
+      "target": "00DB1C",
+      "use": "04A5C5",
+      "meaning": "Request projectile $10 subtype $0A.",
+      "width": 3
+    },
+    {
+      "at": "04A96A",
+      "target": "00DB1C",
+      "use": "04A969",
+      "meaning": "Request projectile $10 subtype $0E.",
+      "width": 3
+    },
+    {
+      "at": "03D685",
+      "target": "03DD53",
+      "use": "03D684",
+      "meaning": "First of three pull impact attempts.",
+      "width": 3
+    },
+    {
+      "at": "03D8F9",
+      "target": "03DD53",
+      "use": "03D8F8",
+      "meaning": "First of three ceiling impact attempts.",
+      "width": 3
+    },
+    {
+      "at": "03DD57",
+      "target": "00DA97",
+      "use": "03DD56",
+      "meaning": "Request small $2B subtype $51.",
+      "width": 3
+    },
+    {
+      "at": "03ED4E",
+      "target": "03F242",
+      "use": "03ED4D",
+      "meaning": "Conditional projectile request from a small record.",
+      "width": 2,
+      "bank": "03"
+    },
+    {
+      "at": "03ED94",
+      "target": "03F242",
+      "use": "03ED93",
+      "meaning": "Conditional projectile request from a small record.",
+      "width": 2,
+      "bank": "03"
+    },
+    {
+      "at": "03EE1A",
+      "target": "03F242",
+      "use": "03EE19",
+      "meaning": "Conditional projectile request from a small record.",
+      "width": 2,
+      "bank": "03"
+    },
+    {
+      "at": "03EE4D",
+      "target": "03F242",
+      "use": "03EE4C",
+      "meaning": "Conditional projectile request from a small record.",
+      "width": 2,
+      "bank": "03"
+    },
+    {
+      "at": "03EE78",
+      "target": "03F242",
+      "use": "03EE77",
+      "meaning": "Conditional projectile request from a small record.",
+      "width": 2,
+      "bank": "03"
+    }
+  ],
+  "gaps": [
+    "The seed pointer differs from the description in Projectiles.md. $04:A482 transfers the body direct page, then $04:A483 writes it to child +$38. Only successful support allocation at $03:DB4C replaces it. Failure still leaves phase 6 selected. No exhaustion was observed, so the actual later effect and host fallback equivalence remain open.",
+    "The observed offset and state tables identify possible dispatch and creation. They do not establish that every role runs during either encounter. The review does not establish live collision order, link scheduling or exact parity with the C# controllers.",
+    "The bolt initializers add ten without a local carry clear. The normal ID doubling for $10 leaves carry clear. Other entry contexts were not tested. Position and descriptor reads with absolute operands require the caller data bank."
+  ],
+  "summary": "X2 pool $FA37 ID $10 is a dynamically allocated Wire Sponge projectile family. Its eight subtype offsets cover pull, guard, ceiling and entry hooks, seed, storm, a boosted link effect and side lightning. Type 3 body $23 occurs at stage $02 index 107 and stage $0C index 19 (decimal indexes). Body code requests seven subtypes directly. Small link calls to $03:F242 can request subtype $0C when $7F:CD94 equals 2 and the low three random bits are zero. That creator decrements activation to $FF, unlike the positive activation of the body requests. This affects the restricted scheduler."
+}

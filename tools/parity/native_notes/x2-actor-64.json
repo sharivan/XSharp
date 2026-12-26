@@ -1,0 +1,1293 @@
+{
+  "id": "x2-actor-64",
+  "game": "X2",
+  "title": "Single-cell breakable and its four debris requests",
+  "summary": "X2 USA SHA-1 637079014421563283CDED6AEAA0604597B2E33C. Type 3 ID $64 uses an invisible two-HP receiver with weapon row $19. The 17 placements split into ten $1E parameters in stage $01, three $24 in $03 and four $21 in $0A. A lethal return tries up to four independent type 1 ID $37 allocations. Each success consumes two random draws for the parameter before the map update. Each child later consumes two more on initialization for horizontal and vertical speeds, then replaces its parameter with physical slot parity. Four successful, initialized children therefore account for sixteen draws across two dispatch phases. The foreground word increments even when allocation fails or the subsequent display refresh is offscreen. Only departure from the larger camera interval rearms the source marker.",
+  "sources": [
+    "docs/parity/x2-spin-wheel/drillable-blocks.md",
+    "docs/parity/x2-spin-wheel/drillable-block-source.json",
+    "docs/parity/native-code/x2/x2-boss-damage.md",
+    "docs/parity/native-code/x2/x2-proximity.md",
+    "tools/parity/extract_breakable_source.py",
+    "tools/levels/x2-breakables.json",
+    "tools/levels/hooks/x2_breakables.py",
+    "XSharpShared/Engine/Levels/NativeBreakableCatalog.cs",
+    "XSharp/Engine/Entities/Objects/Breakable.cs",
+    "XSharp.Enemies.X2/X2DebrisMotion.cs",
+    "XSharp.Enemies.X2/X2EnemyDebris.cs",
+    "XSharp.Tests/BreakableTests.cs",
+    "XSharp.LevelSandbox/Assets/Levels/X2/01.xlevel",
+    "XSharp.LevelSandbox/Assets/Levels/X2/03.xlevel",
+    "XSharp.LevelSandbox/Assets/Levels/X2/10.xlevel"
+  ],
+  "blocks": [
+    {
+      "at": "80D21B",
+      "m": 8,
+      "x": 8,
+      "role": "Index the type 3 directory through its bank-$80 LoROM mirror.",
+      "notes": {
+        "80D21B": "Restore byte A before the controller call. The ordinary slot loop established byte indexes at $D1C7.",
+        "80D21F": "Clear bit 7 of the actor activity byte.",
+        "80D221": "Load event ID $64.",
+        "80D223": "Convert the ID to word-table byte offset $C8.",
+        "80D225": "The word at $FB8E plus $C8 points to $FE45. Bank $00 mirrors the same ROM."
+      },
+      "count": 7
+    },
+    {
+      "at": "80FE45",
+      "m": 8,
+      "x": 8,
+      "role": "Bridge into the small breakable controller.",
+      "notes": {
+        "80FE45": "Preserve the slot direct page across the long call into bank $02.",
+        "80FE49": "Return to the actor loop after the handler's long return."
+      },
+      "count": 2
+    },
+    {
+      "at": "02D218",
+      "m": 8,
+      "x": 8,
+      "role": "Initialize only once and check for offscreen retirement before damage.",
+      "notes": {
+        "02D218": "Byte X reads the state latch only.",
+        "02D21A": "Subsequent updates start at the camera check.",
+        "02D21C": "A fresh slot increments the latch from zero.",
+        "02D220": "Initialize two health points.",
+        "02D222": "Reuse the same value for the nonzero receiver activity gate.",
+        "02D226": "Select damage row $19.",
+        "02D228": "Allow weapon scanning by clearing the inhibit byte.",
+        "02D22A": "Widen only A for the descriptor address.",
+        "02D22F": "Store $DC0B. Under DBR=$06 this is a centered rectangle of half-extents nine.",
+        "02D231": "Restore byte A.",
+        "02D233": "Check the same loose camera interval used by the fragments.",
+        "02D237": "Carry clear means the receiver is still resident.",
+        "02D239": "Out of range, clear linked placement status where possible and free the slot."
+      },
+      "count": 16
+    },
+    {
+      "at": "02D23D",
+      "m": 8,
+      "x": 8,
+      "role": "Separate zero, positive and negative weapon results.",
+      "notes": {
+        "02D23D": "The weapon scan restores byte registers and returns the result in A with N and Z valid.",
+        "02D241": "Zero, including a reflected attack, returns without breaking.",
+        "02D243": "A positive nonzero result takes the surviving-hit path.",
+        "02D245": "A negative result enters the fragment loop before any map mutation.",
+        "02D248": "Widen A after the loop restores byte indexes.",
+        "02D24C": "Save integer receiver X in absolute scratch.",
+        "02D251": "Save integer Y alongside it.",
+        "02D254": "Restore byte A for the long wrappers.",
+        "02D256": "Increment the addressed foreground cell by one.",
+        "02D25A": "Request an update of the changed cell through the narrower display interval.",
+        "02D25E": "Retire through the unlinked clear, leaving the placement status set."
+      },
+      "count": 13
+    },
+    {
+      "at": "02D262",
+      "m": 8,
+      "x": 8,
+      "role": "Finish a surviving hit or an inactive scan.",
+      "notes": {
+        "02D262": "Positive response prepares the shared command argument.",
+        "02D264": "Forward the request. No foreground write occurs on this branch.",
+        "02D268": "A zero scan result lands directly on this RTL."
+      },
+      "count": 3
+    },
+    {
+      "at": "02D269",
+      "m": 8,
+      "x": 8,
+      "role": "Request at most four children, stopping at the first allocation failure.",
+      "notes": {
+        "02D269": "Set word indexes and retain byte A.",
+        "02D26B": "Y counts down from three through zero. The allocator and random helper leave it intact.",
+        "02D26E": "Search the type 1 pool, returning X as a word and Z as success.",
+        "02D272": "A failed search skips both random draws and ends the entire loop.",
+        "02D274": "Activate the newly found slot.",
+        "02D279": "Assign child ID $37.",
+        "02D27E": "Seed the child's flags with $30.",
+        "02D281": "Draw the first selector bit.",
+        "02D285": "Retain bit zero.",
+        "02D287": "Save the first bit in absolute scratch.",
+        "02D28A": "Draw the second selector bit before adding the saved bit.",
+        "02D28E": "Retain the second low bit.",
+        "02D291": "Add the first bit, producing zero, one or two.",
+        "02D295": "Add the source parameter with fresh carry.",
+        "02D297": "Set bit 7 to request randomized fragment movement.",
+        "02D299": "Store the composite subtype in the child.",
+        "02D29C": "Widen A for the coordinate helper.",
+        "02D29E": "Copy both integer coordinates. No parent link is installed.",
+        "02D2A2": "Return to byte A.",
+        "02D2A4": "Decrement word Y.",
+        "02D2A5": "Loop while nonnegative. Successful iterations consume two selector draws apiece.",
+        "02D2A7": "Restore byte indexes on exhaustion and early allocation failure.",
+        "02D2A9": "The caller proceeds with the map increment regardless of the number allocated."
+      },
+      "count": 27
+    },
+    {
+      "at": "00DA97",
+      "m": 8,
+      "x": 16,
+      "role": "Find a free 32-byte type 1 slot.",
+      "notes": {
+        "00DA97": "Force word registers for the search.",
+        "00DA99": "Start at $1818.",
+        "00DA9C": "Test the first word, including the initialization latch.",
+        "00DA9F": "Zero reaches the shared success return.",
+        "00DAA3": "Advance by $20 bytes.",
+        "00DAA7": "End at $1D18 exclusive, covering forty slots.",
+        "00DAAA": "Keep searching in ascending address order.",
+        "00DAAC": "Return byte A and word indexes.",
+        "00DAAE": "Return nonzero on failure."
+      },
+      "count": 13
+    },
+    {
+      "at": "00DAFF",
+      "m": 16,
+      "x": 16,
+      "role": "Shared success return from the type 1 allocator.",
+      "notes": {
+        "00DAFF": "SEP sets Z and byte A while preserving X and Y as words."
+      },
+      "count": 2
+    },
+    {
+      "at": "08E2D4",
+      "m": 16,
+      "x": 16,
+      "role": "Copy the breakable's position into one fragment.",
+      "notes": {
+        "08E2D6": "Store integer X at child offset five.",
+        "08E2DB": "Store integer Y at offset eight. Neither fractional byte is written here."
+      },
+      "count": 5
+    },
+    {
+      "at": "00D813",
+      "m": 8,
+      "x": 8,
+      "role": "Test residence with unsigned word comparisons.",
+      "notes": {
+        "00D813": "Widen A for both relative coordinates.",
+        "00D818": "Subtract camera X from integer actor X.",
+        "00D81C": "Bias by 64 pixels.",
+        "00D81F": "Test unsigned X against 384. For ordinary coordinates the relative interval is [-64,320).",
+        "00D822": "An X failure returns set carry immediately.",
+        "00D827": "Subtract camera Y.",
+        "00D82B": "Apply the same bias to Y.",
+        "00D82E": "The unsigned limit 352 gives relative interval [-64,288).",
+        "00D831": "Narrow A without changing the comparison carry."
+      },
+      "count": 16
+    },
+    {
+      "at": "00DB4B",
+      "m": 8,
+      "x": 8,
+      "role": "Rearm a departing receiver before freeing it.",
+      "notes": {
+        "00DB4D": "Use a word index for the source status link.",
+        "00DB4F": "Read the linked offset, if any.",
+        "00DB51": "A zero link skips the external write.",
+        "00DB57": "Select WRAM bank $7E.",
+        "00DB58": "Clear one source status byte so later admission is possible.",
+        "00DB5B": "Restore the data bank."
+      },
+      "count": 10
+    },
+    {
+      "at": "00DB5C",
+      "m": 8,
+      "x": 8,
+      "role": "Free a receiver or fragment without touching the linked row.",
+      "notes": {
+        "00DB5C": "Widen A. The departure path can also arrive with word indexes, unused here.",
+        "00DB5E": "Clear activity and the initialization latch.",
+        "00DB60": "Clear the word at offset two.",
+        "00DB62": "Clear offsets $0E and $0F, retaining the link and coordinate fractions.",
+        "00DB64": "Return byte A."
+      },
+      "count": 6
+    },
+    {
+      "at": "80D018",
+      "m": 8,
+      "x": 8,
+      "role": "Type 1 dispatch for the requested child.",
+      "notes": {
+        "80D018": "Load the child ID. The small-object loop forces byte registers at $D00E.",
+        "80D01A": "Double $37 to byte offset $6E.",
+        "80D01C": "The word at $F653 plus $6E selects the child veneer."
+      },
+      "count": 4
+    },
+    {
+      "at": "80F7EA",
+      "m": 8,
+      "x": 8,
+      "role": "Enter the shared fragment handler.",
+      "notes": {
+        "80F7EA": "Call $01:F068 with D now pointing at the type 1 slot.",
+        "80F7EE": "Return to the type 1 loop."
+      },
+      "count": 2
+    },
+    {
+      "at": "01F068",
+      "m": 8,
+      "x": 8,
+      "role": "Distinguish first initialization from subsequent fragment updates.",
+      "notes": {
+        "01F068": "Read the fragment's own latch.",
+        "01F06A": "Zero enters initialization.",
+        "01F06C": "All subsequent calls jump to the flight update."
+      },
+      "count": 3
+    },
+    {
+      "at": "01F06F",
+      "m": 8,
+      "x": 8,
+      "role": "Use the ID-$37 directory and draw horizontal and vertical speeds separately.",
+      "notes": {
+        "01F06F": "Mark the fragment initialized.",
+        "01F071": "Widen only A while X retains its byte width.",
+        "01F073": "Default to the other fragment family.",
+        "01F078": "Compare byte ID against $37.",
+        "01F07A": "Other IDs keep the default pointer.",
+        "01F07C": "Every child produced by this receiver uses the $ED34 base.",
+        "01F07F": "Save the short descriptor directory address temporarily.",
+        "01F081": "Widen both indexes before using the subtype.",
+        "01F085": "Isolate the low seven bits of the child parameter.",
+        "01F088": "Two shifts select a four-byte descriptor.",
+        "01F08A": "Retain the record offset in Y across both random draws.",
+        "01F08F": "Clear the hidden high accumulator byte before TAX.",
+        "01F090": "Read byte zero of the selected record.",
+        "01F097": "Cache the resolved attribute.",
+        "01F09D": "Preserve existing attribute bits if present. The parent's $30 has none in mask $0E.",
+        "01F0A9": "Merge the cached low nibble.",
+        "01F0B0": "Store descriptor byte three.",
+        "01F0B6": "Store descriptor byte one.",
+        "01F0B8": "Initialize the update counter.",
+        "01F0BA": "Widen A for the flag and speed operations.",
+        "01F0BC": "Word BIT at +$0A reads the sign of subtype byte +$0B.",
+        "01F0BE": "A clear bit skips velocity generation. The parent always sets that bit.",
+        "01F0C3": "Write $0030 across +$1E and +$1F, setting vertical acceleration and zero horizontal acceleration.",
+        "01F0C5": "Draw the horizontal velocity selector on this child initialization.",
+        "01F0C9": "Retain bits 1 through 3 as an even byte offset from zero through fourteen.",
+        "01F0CD": "Read one of eight signed horizontal words from DBR:$EE38.",
+        "01F0D0": "Save the horizontal velocity.",
+        "01F0D2": "Draw the vertical selector separately.",
+        "01F0D6": "Use the same even-offset mask.",
+        "01F0DA": "Read one of eight positive native vertical words from DBR:$EE48.",
+        "01F0DD": "Save the upward velocity.",
+        "01F0DF": "Obtain the physical slot address from D.",
+        "01F0E1": "Subtract the first type 1 slot address.",
+        "01F0E6": "Isolate bit 5, the parity of a $20-byte slot index.",
+        "01F0E8": "Overwrite the original subtype with either zero or $20.",
+        "01F0EA": "Step from descriptor byte one to byte two.",
+        "01F0ED": "Tail-call sequence selection. There is no position integration on this entry."
+      },
+      "count": 63
+    },
+    {
+      "at": "01F0F1",
+      "m": 8,
+      "x": 8,
+      "role": "Apply the optional limit and remove far fragments before motion.",
+      "notes": {
+        "01F0F3": "Read an optional integer Y limit.",
+        "01F0F5": "Zero bypasses the limit handling.",
+        "01F0F9": "Skip correction while unsigned limit is at least current Y.",
+        "01F0FB": "Clamp the current integer Y.",
+        "01F0FD": "Consume the limit.",
+        "01F101": "Negate the prior velocity using EOR and INC.",
+        "01F105": "Logical shift halves the resulting word.",
+        "01F106": "Save the adjusted vertical velocity.",
+        "01F10A": "Increment the byte update counter.",
+        "01F10C": "Check the loose residence window before applying velocity.",
+        "01F110": "A resident fragment reaches normal flight.",
+        "01F116": "ID $37 bypasses the unrelated ID-$08 cleanup.",
+        "01F11B": "Release the child without rearming the parent's source row."
+      },
+      "count": 21
+    },
+    {
+      "at": "01F11F",
+      "m": 8,
+      "x": 8,
+      "role": "Advance flight and alternate display requests by physical slot.",
+      "notes": {
+        "01F11F": "Apply acceleration and integrate the new velocity.",
+        "01F123": "Advance the script before determining display eligibility.",
+        "01F129": "Transfer the counter's low bit to carry.",
+        "01F12A": "Load cached slot parity without changing carry.",
+        "01F12C": "An even slot uses the opposite branch.",
+        "01F12E": "An odd slot omits the display call on odd counts.",
+        "01F130": "Even counts for an odd slot reach the common display test."
+      },
+      "count": 8
+    },
+    {
+      "at": "01F132",
+      "m": 8,
+      "x": 8,
+      "role": "An even slot requests display on odd counts.",
+      "notes": {
+        "01F132": "Skip an even count in an even slot.",
+        "01F134": "Apply the tighter display interval after motion."
+      },
+      "count": 2
+    },
+    {
+      "at": "01F138",
+      "m": 8,
+      "x": 8,
+      "role": "No display request on equal parity.",
+      "notes": {
+        "01F138": "Movement and script advancement have already taken place."
+      },
+      "count": 1
+    },
+    {
+      "at": "00D919",
+      "m": 8,
+      "x": 8,
+      "role": "The fragment uses the velocity-after-acceleration update.",
+      "notes": {
+        "00D91A": "Widen A for signed velocity calculations.",
+        "00D91F": "Keep the vertical acceleration byte, $30 for these fragments.",
+        "00D922": "Subtract old velocity from acceleration and negate the result.",
+        "00D928": "Save old native vertical velocity minus $30.",
+        "00D92D": "Keep only the horizontal acceleration byte, zero on this path.",
+        "00D936": "Save unchanged horizontal speed.",
+        "00D938": "Enter the integrator. Native velocity adds to X and subtracts from Y."
+      },
+      "count": 17
+    },
+    {
+      "at": "00D859",
+      "m": 8,
+      "x": 8,
+      "role": "Separate display clipping from fragment retirement.",
+      "notes": {
+        "00D85E": "Compute relative X after motion.",
+        "00D862": "Bias by 32.",
+        "00D865": "Relative X must lie in [-32,288) for ordinary coordinates.",
+        "00D868": "Failing X suppresses the display path.",
+        "00D86D": "Compute relative Y.",
+        "00D871": "Bias by sixteen.",
+        "00D874": "Relative Y must lie in [-16,240).",
+        "00D877": "Carry clear continues display processing.",
+        "00D87B": "Clear activity for display only. This path does not clear the slot's leading byte."
+      },
+      "count": 18
+    },
+    {
+      "at": "08DAB2",
+      "m": 16,
+      "x": 16,
+      "role": "Resolve this receiver's damage row after a weapon overlap.",
+      "notes": {
+        "08DAB2": "Mask the slot's row selector to one byte.",
+        "08DAB7": "Double $19 for directory offset $32.",
+        "08DAB9": "Under DBR=$06 the relative word at $F3D6 is $0383.",
+        "08DABD": "Add the weapon column, producing a relative byte index.",
+        "08DAC3": "Reset the secondary result byte.",
+        "08DACE": "Default the primary result to one.",
+        "08DAD4": "Read the cell from $06:F727 plus the column.",
+        "08DAD7": "The four nonnegative cells take the numeric response.",
+        "08DADC": "Each remaining reviewed cell is $80 and strips to offset zero.",
+        "08DADF": "Dispatch the reflection response through a bank-$08 word.",
+        "08DAE5": "Skip numeric damage and continue to common result handling."
+      },
+      "count": 24
+    },
+    {
+      "at": "08DB7D",
+      "m": 8,
+      "x": 16,
+      "role": "A reflected projectile yields zero to this breakable.",
+      "notes": {
+        "08DB7D": "Recover the weapon slot.",
+        "08DB82": "Select weapon state four.",
+        "08DB85": "Clear the weapon substate.",
+        "08DB8D": "Column four bypasses the inhibit increment in this common handler.",
+        "08DB91": "Column $0F also bypasses it. Both are numeric in row $19.",
+        "08DB93": "Increment the inhibit for an actual reflected column of this row.",
+        "08DB96": "Clear the primary response, causing $02:D241 to return.",
+        "08DB99": "Mark the secondary flag before the common response.",
+        "08DB9E": "Issue a command without changing the receiver's health."
+      },
+      "count": 15
+    },
+    {
+      "at": "08DAFD",
+      "m": 8,
+      "x": 16,
+      "role": "Numeric result paths for the four accepted columns.",
+      "notes": {
+        "08DAFF": "Use seven-bit health.",
+        "08DB02": "Subtract the damage cell from the selected row.",
+        "08DB05": "Negative result selects lethal response.",
+        "08DB07": "Exact zero is also lethal.",
+        "08DB09": "Store positive health. Starting at two, only damage one can reach this store."
+      },
+      "count": 7
+    },
+    {
+      "at": "08DB28",
+      "m": 8,
+      "x": 16,
+      "role": "Mark a lethal response for the caller.",
+      "notes": {
+        "08DB28": "Clear the receiver health.",
+        "08DB2C": "Save $FF as the negative primary result.",
+        "08DB31": "Set weapon state six.",
+        "08DB36": "Set the high health flag on the common numeric path."
+      },
+      "count": 7
+    },
+    {
+      "at": "08DB70",
+      "m": 16,
+      "x": 16,
+      "role": "Restore the response flags consumed by the receiver.",
+      "notes": {
+        "08DB70": "Normalize byte A and indexes.",
+        "08DB72": "Restore the secondary response.",
+        "08DB73": "Skip setting overflow if the secondary result is zero.",
+        "08DB77": "Restore the primary byte last. Its sign and zero flags survive RTL."
+      },
+      "count": 6
+    },
+    {
+      "at": "08CBE5",
+      "m": 8,
+      "x": 8,
+      "role": "Enter the foreground update with absolute scratch X and Y.",
+      "notes": {
+        "08CBE5": "Call the local increment service.",
+        "08CBE8": "Return before the narrower display test."
+      },
+      "count": 2
+    },
+    {
+      "at": "08CBE9",
+      "m": 8,
+      "x": 8,
+      "role": "Increment exactly one addressed foreground word.",
+      "notes": {
+        "08CBE9": "Save status and the receiver direct page.",
+        "08CBEB": "Widen A and indexes.",
+        "08CBF0": "Set D to zero for coordinate scratch.",
+        "08CBF1": "Resolve the foreground byte offset in X.",
+        "08CBF4": "Read one word at the computed WRAM address.",
+        "08CBF8": "Increment all sixteen bits, wrapping on overflow.",
+        "08CBF9": "Store it before any decision about display refresh.",
+        "08CBFD": "Restore the receiver direct page.",
+        "08CBFE": "Restore byte registers."
+      },
+      "count": 11
+    },
+    {
+      "at": "08CBFF",
+      "m": 8,
+      "x": 8,
+      "role": "Exit the short increment routine.",
+      "notes": {
+        "08CBFF": "Return to the long wrapper."
+      },
+      "count": 1
+    },
+    {
+      "at": "08CC3C",
+      "m": 16,
+      "x": 16,
+      "role": "Translate world pixels to a foreground screen and a local 16-pixel cell.",
+      "notes": {
+        "08CC3F": "Install the low word $E800 of the layout pointer.",
+        "08CC44": "Supply bank $7E through long-pointer scratch.",
+        "08CC48": "Isolate the local Y cell nibble.",
+        "08CC4C": "Save the local row contribution, 32 bytes per row.",
+        "08CC56": "After three shifts clear bit zero to get twice the local X cell number.",
+        "08CC5C": "Store the local byte offset within a 16 by 16 grid of words.",
+        "08CC61": "Use five high X bits for the screen column.",
+        "08CC68": "Mask the corresponding screen Y bits.",
+        "08CC6F": "Add the column to 32 times the screen row.",
+        "08CC72": "Read the layout entry at $7E:E800 plus this index.",
+        "08CC74": "Only the low byte is the screen selector.",
+        "08CC78": "Exchange bytes and shift once to multiply the selector by $0200.",
+        "08CC7B": "Add the local cell offset with word arithmetic.",
+        "08CC7D": "Return the offset in X for $7E:2800,X."
+      },
+      "count": 38
+    },
+    {
+      "at": "00B69A",
+      "m": 8,
+      "x": 8,
+      "role": "Request a refresh after the map write.",
+      "notes": {
+        "00B69A": "Call the display update helper with the same scratch coordinates.",
+        "00B69D": "Return to destruction regardless of refresh eligibility."
+      },
+      "count": 2
+    },
+    {
+      "at": "00B69E",
+      "m": 8,
+      "x": 8,
+      "role": "Enter the narrower foreground refresh test.",
+      "notes": {
+        "00B69E": "Preserve data bank, direct page and status.",
+        "00B6A1": "Widen A and both indexes.",
+        "00B6A6": "Set D to zero.",
+        "00B6A7": "Snapshot the foreground camera and layout bases.",
+        "00B6AD": "Subtract sampled camera X.",
+        "00B6B1": "Bias by sixteen pixels.",
+        "00B6B4": "A nonnegative difference proceeds to the upper bound.",
+        "00B6B6": "Relative X below minus sixteen skips only the refresh."
+      },
+      "count": 14
+    },
+    {
+      "at": "00B6B9",
+      "m": 16,
+      "x": 16,
+      "role": "Apply the exclusive right edge.",
+      "notes": {
+        "00B6B9": "The biased X limit is 288 pixels.",
+        "00B6BC": "For ordinary distances this admits relative X below 272.",
+        "00B6BE": "Otherwise restore the caller without a queued update."
+      },
+      "count": 3
+    },
+    {
+      "at": "00B6C1",
+      "m": 16,
+      "x": 16,
+      "role": "Apply the upper Y edge.",
+      "notes": {
+        "00B6C4": "Subtract sampled camera Y.",
+        "00B6C8": "Bias by sixteen pixels.",
+        "00B6CB": "Continue on a nonnegative biased difference.",
+        "00B6CD": "Skip refresh above the interval."
+      },
+      "count": 7
+    },
+    {
+      "at": "00B6D0",
+      "m": 16,
+      "x": 16,
+      "role": "Finish the Y check.",
+      "notes": {
+        "00B6D0": "Compare biased Y to 256.",
+        "00B6D3": "Relative Y below 240 reaches the queue builder.",
+        "00B6D5": "Out-of-range cells are already changed in WRAM."
+      },
+      "count": 3
+    },
+    {
+      "at": "00B6D8",
+      "m": 16,
+      "x": 16,
+      "role": "Start two queue entries for the changed cell.",
+      "notes": {
+        "00B6D8": "Compute the destination and screen reference.",
+        "00B6DF": "Read the current queue byte offset.",
+        "00B6E4": "Write the first record header.",
+        "00B6E8": "Start the second entry eight bytes later."
+      },
+      "count": 7
+    },
+    {
+      "at": "00B780",
+      "m": 16,
+      "x": 16,
+      "role": "Commit the pair of eight-byte entries.",
+      "notes": {
+        "00B780": "Read the queue offset after writing both records.",
+        "00B784": "Advance by sixteen bytes.",
+        "00B787": "Publish the new cursor.",
+        "00B78A": "Restore status at the common exit, also reached by the offscreen branches."
+      },
+      "count": 5
+    },
+    {
+      "at": "00B78B",
+      "m": 8,
+      "x": 8,
+      "role": "Restore the breakable's context.",
+      "notes": {
+        "00B78B": "Restore D.",
+        "00B78C": "Restore DBR."
+      },
+      "count": 3
+    },
+    {
+      "at": "80CEE4",
+      "m": 8,
+      "x": 8,
+      "role": "Choose the type 3 pass before small-object dispatch.",
+      "notes": {
+        "80CEE4": "Test the actor-pass restriction.",
+        "80CEE7": "A zero gate runs the ordinary actor loop.",
+        "80CEE9": "Otherwise select the restricted loop.",
+        "80CEEC": "Skip the ordinary call."
+      },
+      "count": 4
+    },
+    {
+      "at": "80CEEE",
+      "m": 8,
+      "x": 8,
+      "role": "Ordinary actor call in the reviewed gameplay loop.",
+      "notes": {
+        "80CEEE": "Run the receiver before the later camera and type 1 passes."
+      },
+      "count": 1
+    },
+    {
+      "at": "80CF2F",
+      "m": 8,
+      "x": 8,
+      "role": "Choose the later small-object pass.",
+      "notes": {
+        "80CF2F": "The fragment pass has a distinct restriction byte.",
+        "80CF32": "A clear gate selects the ordinary pass.",
+        "80CF34": "A restricted pass may defer a newly activated fragment.",
+        "80CF37": "Skip the ordinary call."
+      },
+      "count": 4
+    },
+    {
+      "at": "80CF39",
+      "m": 8,
+      "x": 8,
+      "role": "Ordinary child dispatch follows the actor pass.",
+      "notes": {
+        "80CF39": "An active type 1 child can initialize in the same gameplay update as its parent breaks."
+      },
+      "count": 1
+    },
+    {
+      "at": "08D79A",
+      "m": 8,
+      "x": 8,
+      "role": "Scan the receiver's eligible weapon contacts.",
+      "notes": {
+        "08D79A": "Widen the indexes and clear V while retaining byte A.",
+        "08D79E": "Strip the old health flag.",
+        "08D7A0": "Store the seven-bit value.",
+        "08D7A2": "Reject zero health.",
+        "08D7A6": "A nonzero receiver inhibit prevents contact.",
+        "08D7AA": "Require a nonzero activity byte.",
+        "08D7AC": "Start with the first weapon slot.",
+        "08D7B4": "Skip an inactive weapon.",
+        "08D7B9": "Skip a weapon with a nonzero inhibit.",
+        "08D7BB": "Test the two descriptors for overlap.",
+        "08D7BF": "No overlap continues the search.",
+        "08D7C1": "The first overlap transfers to weapon response handling."
+      },
+      "count": 18
+    },
+    {
+      "at": "08D7C4",
+      "m": 8,
+      "x": 16,
+      "role": "Advance the weapon scan or return zero.",
+      "notes": {
+        "08D7C4": "Use word A with carry cleared for address arithmetic.",
+        "08D7C7": "Move by one $40-byte weapon slot.",
+        "08D7CB": "The exclusive limit is $1318, so there are nine slots.",
+        "08D7CE": "Continue scanning in ascending order.",
+        "08D7D0": "Restore both widths to eight bits on exhaustion or early rejection.",
+        "08D7D2": "Return zero to the receiver."
+      },
+      "count": 9
+    }
+  ],
+  "fields": [
+    {
+      "base": "Type 3 receiver, D=$0D18+$40*i for 15 slots",
+      "offset": "+$01",
+      "size": 1,
+      "meaning": "Initialization latch. A zero value installs the two-HP policy, then both first and repeated visits use the same camera check.",
+      "refs": [
+        "02D218",
+        "02D21C",
+        "00DB5E"
+      ]
+    },
+    {
+      "base": "Type 3 receiver, D=$0D18+$40*i for 15 slots",
+      "offset": "+$05",
+      "size": 2,
+      "meaning": "Integer X in stage pixels. Used for residence, child placement and foreground mutation.",
+      "refs": [
+        "02D24A",
+        "08E2D4",
+        "00D816"
+      ]
+    },
+    {
+      "base": "Type 3 receiver, D=$0D18+$40*i for 15 slots",
+      "offset": "+$08",
+      "size": 2,
+      "meaning": "Integer Y in stage pixels, increasing downward.",
+      "refs": [
+        "02D24F",
+        "08E2D9",
+        "00D825"
+      ]
+    },
+    {
+      "base": "Type 3 receiver, D=$0D18+$40*i for 15 slots",
+      "offset": "+$0A",
+      "size": 1,
+      "meaning": "Selector $64 indexes the type 3 directory at byte offset $C8.",
+      "refs": [
+        "80D221"
+      ]
+    },
+    {
+      "base": "Type 3 receiver, D=$0D18+$40*i for 15 slots",
+      "offset": "+$0B",
+      "size": 1,
+      "meaning": "Fragment base parameter. The ten stage $01 rows form two columns at X 1384 and 1400 and five Y values 920 through 984 in steps of sixteen. They use $1E. Stage $03 has X 696, 712 and 728 at Y 376 with $24. Stage $0A has X 2232 at Y 56, 72, 88 and 104 with $21.",
+      "refs": [
+        "02D295"
+      ]
+    },
+    {
+      "base": "Type 3 receiver, D=$0D18+$40*i for 15 slots",
+      "offset": "+$0C",
+      "size": 2,
+      "meaning": "Nonzero bank-$7E status link. Camera departure clears the linked status. Destruction enters below that store.",
+      "refs": [
+        "00DB4F",
+        "00DB58"
+      ]
+    },
+    {
+      "base": "Type 3 receiver, D=$0D18+$40*i for 15 slots",
+      "offset": "+$0E",
+      "size": 1,
+      "meaning": "Receiver activity gate starts at two and therefore survives the scheduler's bit-7 clear.",
+      "refs": [
+        "80D21F",
+        "02D222"
+      ]
+    },
+    {
+      "base": "Type 3 receiver, D=$0D18+$40*i for 15 slots",
+      "offset": "+$20",
+      "size": 2,
+      "meaning": "Short descriptor address $DC0B under DBR=$06. The first four bytes encode zero offsets and horizontal and vertical half-extents of nine pixels.",
+      "refs": [
+        "02D22F"
+      ]
+    },
+    {
+      "base": "Type 3 receiver, D=$0D18+$40*i for 15 slots",
+      "offset": "+$27",
+      "size": 1,
+      "meaning": "Initial HP two. Lower seven bits hold health and bit 7 marks a numeric hit.",
+      "refs": [
+        "02D220",
+        "08DAFD",
+        "08DB09",
+        "08DB28",
+        "08DB36"
+      ]
+    },
+    {
+      "base": "Type 3 receiver, D=$0D18+$40*i for 15 slots",
+      "offset": "+$28",
+      "size": 1,
+      "meaning": "Selector $19 addresses the resistance displacement at $06:F3D6.",
+      "refs": [
+        "02D226",
+        "08DAB2"
+      ]
+    },
+    {
+      "base": "Type 3 receiver, D=$0D18+$40*i for 15 slots",
+      "offset": "+$30",
+      "size": 1,
+      "meaning": "Receiver scan inhibit, cleared on entry.",
+      "refs": [
+        "02D228"
+      ]
+    },
+    {
+      "base": "Type 1 fragment, D=$1818+$20*i for 40 slots",
+      "offset": "+$00",
+      "size": 1,
+      "meaning": "The allocator tests the leading word for zero. A successful caller increments its low byte to activate the child.",
+      "refs": [
+        "00DA9C",
+        "02D274",
+        "00DB5E"
+      ]
+    },
+    {
+      "base": "Type 1 fragment, D=$1818+$20*i for 40 slots",
+      "offset": "+$01",
+      "size": 1,
+      "meaning": "Initialization latch. First entry prepares velocity and slot parity. Later entries perform movement.",
+      "refs": [
+        "01F068",
+        "01F06F"
+      ]
+    },
+    {
+      "base": "Type 1 fragment, D=$1818+$20*i for 40 slots",
+      "offset": "+$05",
+      "size": 2,
+      "meaning": "Integer child X copied from the receiver. The adjacent fractional byte is not initialized here.",
+      "refs": [
+        "08E2D6"
+      ]
+    },
+    {
+      "base": "Type 1 fragment, D=$1818+$20*i for 40 slots",
+      "offset": "+$08",
+      "size": 2,
+      "meaning": "Integer child Y, subject to an optional limit before flight updates.",
+      "refs": [
+        "08E2DB",
+        "01F0F7",
+        "01F0FB"
+      ]
+    },
+    {
+      "base": "Type 1 fragment, D=$1818+$20*i for 40 slots",
+      "offset": "+$0A",
+      "size": 1,
+      "meaning": "Small-object ID $37 selects the $ED34 directory and bypasses the ID-$08 counter cleanup.",
+      "refs": [
+        "02D279",
+        "80D018",
+        "01F076",
+        "01F114"
+      ]
+    },
+    {
+      "base": "Type 1 fragment, D=$1818+$20*i for 40 slots",
+      "offset": "+$0B",
+      "size": 1,
+      "meaning": "Initially the source parameter plus two random bits, OR $80. The three placement groups yield $9E through $A0, $A4 through $A6 and $A1 through $A3 respectively. After selection this byte holds slot parity as zero or $20.",
+      "refs": [
+        "02D299",
+        "01F083",
+        "01F0BC",
+        "01F0E8",
+        "01F12A"
+      ]
+    },
+    {
+      "base": "Type 1 fragment, D=$1818+$20*i for 40 slots",
+      "offset": "+$0C",
+      "size": 2,
+      "meaning": "Optional Y limit. A nonzero limit below the current unsigned Y clamps the fragment and is then cleared.",
+      "refs": [
+        "01F0F3",
+        "01F0FD"
+      ]
+    },
+    {
+      "base": "Type 1 fragment, D=$1818+$20*i for 40 slots",
+      "offset": "+$0E",
+      "size": 2,
+      "meaning": "Temporary short pointer to the fragment descriptor directory. Indexed indirect reads use the normal data bank.",
+      "refs": [
+        "01F07F",
+        "01F090",
+        "01F0EB"
+      ]
+    },
+    {
+      "base": "Type 1 fragment, D=$1818+$20*i for 40 slots",
+      "offset": "+$10",
+      "size": 1,
+      "meaning": "Flight update count. Compare its low bit with slot parity to alternate display requests.",
+      "refs": [
+        "01F0B8",
+        "01F10A",
+        "01F127"
+      ]
+    },
+    {
+      "base": "Type 1 fragment, D=$1818+$20*i for 40 slots",
+      "offset": "+$11",
+      "size": 1,
+      "meaning": "Initial flags $30 retain the middle bits and permit the cached low-nibble attributes to be merged.",
+      "refs": [
+        "02D27E",
+        "01F099",
+        "01F0A1",
+        "01F0A9"
+      ]
+    },
+    {
+      "base": "Type 1 fragment, D=$1818+$20*i for 40 slots",
+      "offset": "+$1A",
+      "size": 2,
+      "meaning": "Signed horizontal velocity in 1/256 pixel units. The initialized horizontal acceleration byte is zero.",
+      "refs": [
+        "01F0D0",
+        "00D930",
+        "00D936"
+      ]
+    },
+    {
+      "base": "Type 1 fragment, D=$1818+$20*i for 40 slots",
+      "offset": "+$1C",
+      "size": 2,
+      "meaning": "Signed upward native velocity in 1/256 pixel units. Each flight step subtracts $30 before displacement.",
+      "refs": [
+        "01F0DD",
+        "01F106",
+        "00D922",
+        "00D928"
+      ]
+    },
+    {
+      "base": "Type 1 fragment, D=$1818+$20*i for 40 slots",
+      "offset": "+$1E",
+      "size": 2,
+      "meaning": "The initializer's word $0030 sets vertical acceleration $30 at +$1E and horizontal acceleration zero at +$1F.",
+      "refs": [
+        "01F0C3",
+        "00D91D",
+        "00D92B"
+      ]
+    },
+    {
+      "base": "ROM $06:F3A4",
+      "offset": "+$32",
+      "size": 2,
+      "meaning": "Word $0383 is a relative displacement, resolving to $06:F727 before adding the weapon column.",
+      "refs": [
+        "08DAB9",
+        "08DAD4"
+      ]
+    },
+    {
+      "base": "ROM $06:F727",
+      "offset": "+$00",
+      "size": 38,
+      "meaning": "Of 38 reviewed response bytes, columns $04, $0A, $0F and $13 store 16, 1, 1 and 5. They correspond to Shoryuken, ordinary Spin Wheel, Giga Crush and charged Spin Wheel. All others are control $80.",
+      "refs": [
+        "08DAD4",
+        "08DB02"
+      ]
+    },
+    {
+      "base": "ROM $06:ED34",
+      "offset": "+$78",
+      "size": 36,
+      "meaning": "Indexed four-byte records for fragment selectors $1E through $26 span $06:EDAC through $06:EDCF. This is the reachable subset for the observed parameters, not a bound on the complete directory.",
+      "refs": [
+        "01F07C",
+        "01F085",
+        "01F08A",
+        "01F0EB"
+      ]
+    },
+    {
+      "base": "ROM $06:EE38",
+      "offset": "+$00",
+      "size": 16,
+      "meaning": "Eight signed horizontal velocity words selected using mask $000E. Values in subpixels are -512, -256, 128, 384, -640, -384, 256 and 512.",
+      "refs": [
+        "01F0C9",
+        "01F0CD"
+      ]
+    },
+    {
+      "base": "ROM $06:EE48",
+      "offset": "+$00",
+      "size": 16,
+      "meaning": "Eight upward velocity words. Values in subpixels are 768, 1024, 1408, 640, 896, 1152, 1280 and 512.",
+      "refs": [
+        "01F0D6",
+        "01F0DA"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$0000",
+      "size": 4,
+      "meaning": "The loop reuses byte zero for its first random bit. The caller then overwrites words zero and two with X and Y for the foreground services.",
+      "refs": [
+        "02D287",
+        "02D24C",
+        "02D251",
+        "08CC46",
+        "08CC4E"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$00A6",
+      "size": 2,
+      "meaning": "Byte offset in the update queue at $7E:F000. An accepted refresh appends two eight-byte records.",
+      "refs": [
+        "00B6DF",
+        "00B780",
+        "00B787"
+      ]
+    },
+    {
+      "base": "WRAM $7E:E800",
+      "offset": "+$00",
+      "size": 1024,
+      "meaning": "The coordinate masks permit 32 by 32 byte-sized layout indices. A selected screen supplies the high part of the foreground offset.",
+      "refs": [
+        "08CC3F",
+        "08CC44",
+        "08CC72",
+        "08CC74"
+      ]
+    },
+    {
+      "base": "WRAM $7E:2800+X",
+      "offset": "+$00",
+      "size": 2,
+      "meaning": "One foreground map word addressed by screen selector times $0200 plus twice the local 16-by-16 cell index, with 16-bit indexing.",
+      "refs": [
+        "08CBF4",
+        "08CBF9",
+        "08CC7D"
+      ]
+    }
+  ],
+  "pointers": [
+    {
+      "at": "80FC56",
+      "width": 2,
+      "bank": "80",
+      "target": "80FE45",
+      "use": "80D225",
+      "meaning": "Type 3 ID $64 indexes $80:FB8E plus twice the ID."
+    },
+    {
+      "at": "80FE46",
+      "width": 3,
+      "bank": "02",
+      "target": "02D218",
+      "use": "80FE45",
+      "meaning": "The bank-$80 veneer calls the single-cell receiver."
+    },
+    {
+      "at": "02D234",
+      "width": 3,
+      "bank": "00",
+      "target": "00D813",
+      "use": "02D233",
+      "meaning": "Test the loose retirement window."
+    },
+    {
+      "at": "02D23A",
+      "width": 3,
+      "bank": "00",
+      "target": "00DB4B",
+      "use": "02D239",
+      "meaning": "Out-of-window branch clears the linked source byte."
+    },
+    {
+      "at": "02D23E",
+      "width": 3,
+      "bank": "08",
+      "target": "08D79A",
+      "use": "02D23D",
+      "meaning": "Receiver scan returns zero, a positive surviving result or a negative lethal result."
+    },
+    {
+      "at": "02D246",
+      "width": 2,
+      "bank": "02",
+      "target": "02D269",
+      "use": "02D245",
+      "meaning": "Issue fragment requests before replacing the map word."
+    },
+    {
+      "at": "02D257",
+      "width": 3,
+      "bank": "08",
+      "target": "08CBE5",
+      "use": "02D256",
+      "meaning": "Increment one foreground map word."
+    },
+    {
+      "at": "02D25B",
+      "width": 3,
+      "bank": "00",
+      "target": "00B69A",
+      "use": "02D25A",
+      "meaning": "Request a narrower display refresh after the mutation."
+    },
+    {
+      "at": "02D25F",
+      "width": 3,
+      "bank": "00",
+      "target": "00DB5C",
+      "use": "02D25E",
+      "meaning": "Destroy without resetting the source marker."
+    },
+    {
+      "at": "02D26F",
+      "width": 3,
+      "bank": "00",
+      "target": "00DA97",
+      "use": "02D26E",
+      "meaning": "Search forty small-object slots."
+    },
+    {
+      "at": "02D282",
+      "width": 3,
+      "bank": "08",
+      "target": "08CB42",
+      "use": "02D281",
+      "meaning": "Generate the first random selector bit."
+    },
+    {
+      "at": "02D28B",
+      "width": 3,
+      "bank": "08",
+      "target": "08CB42",
+      "use": "02D28A",
+      "meaning": "Generate the second random selector bit."
+    },
+    {
+      "at": "02D29F",
+      "width": 3,
+      "bank": "08",
+      "target": "08E2D4",
+      "use": "02D29E",
+      "meaning": "Copy the receiver's integer coordinates to a new slot."
+    },
+    {
+      "at": "80F6C1",
+      "width": 2,
+      "bank": "80",
+      "target": "80F7EA",
+      "use": "80D01C",
+      "meaning": "Type 1 ID $37 indexes $80:F653 plus $6E."
+    },
+    {
+      "at": "80F7EB",
+      "width": 3,
+      "bank": "01",
+      "target": "01F068",
+      "use": "80F7EA",
+      "meaning": "The child veneer enters the shared fragment lifecycle."
+    },
+    {
+      "at": "01F0C6",
+      "width": 3,
+      "bank": "08",
+      "target": "08CB42",
+      "use": "01F0C5",
+      "meaning": "Generate the horizontal speed index when the child initializes."
+    },
+    {
+      "at": "01F0D3",
+      "width": 3,
+      "bank": "08",
+      "target": "08CB42",
+      "use": "01F0D2",
+      "meaning": "Generate the upward speed index on the same initialization."
+    },
+    {
+      "at": "01F10D",
+      "width": 3,
+      "bank": "00",
+      "target": "00D813",
+      "use": "01F10C",
+      "meaning": "Retirement uses the parent's larger residence window."
+    },
+    {
+      "at": "01F120",
+      "width": 3,
+      "bank": "00",
+      "target": "00D919",
+      "use": "01F11F",
+      "meaning": "Apply acceleration before integrating the new velocity."
+    },
+    {
+      "at": "01F135",
+      "width": 3,
+      "bank": "00",
+      "target": "00D859",
+      "use": "01F134",
+      "meaning": "After parity admission apply tighter display bounds."
+    },
+    {
+      "at": "08DB79",
+      "width": 2,
+      "bank": "08",
+      "target": "08DB7D",
+      "use": "08DADF",
+      "meaning": "Response $80 masks to byte offset zero in the control-handler directory."
+    },
+    {
+      "at": "08CBE6",
+      "width": 2,
+      "bank": "08",
+      "target": "08CBE9",
+      "use": "08CBE5",
+      "meaning": "Foreground increment wrapper."
+    },
+    {
+      "at": "08CBF2",
+      "width": 2,
+      "bank": "08",
+      "target": "08CC3C",
+      "use": "08CBF1",
+      "meaning": "Resolve the layout and screen-local word index."
+    },
+    {
+      "at": "00B69B",
+      "width": 2,
+      "bank": "00",
+      "target": "00B69E",
+      "use": "00B69A",
+      "meaning": "Begin the foreground refresh eligibility check."
+    },
+    {
+      "at": "80CEEF",
+      "width": 2,
+      "bank": "80",
+      "target": "80D1C1",
+      "use": "80CEEE",
+      "meaning": "Ordinary actor loop uses the shared type 3 pool."
+    },
+    {
+      "at": "80CF3A",
+      "width": 2,
+      "bank": "80",
+      "target": "80D008",
+      "use": "80CF39",
+      "meaning": "Later type 1 dispatch can initialize the new children."
+    }
+  ],
+  "gaps": [
+    "The 17 packaged func_breakable entities match the source positions and the shared two-HP policy. The host preset accepts Spin Wheel, Shoryuken and Giga Crush, reflects rejected weapon projectiles and increments the local map ID. The C# OnExplode path applies the map change before PlayBreakEffects. These presets provide no explosion offsets or native type 1 debris requests, while the original prepares the children before changing the map.",
+    "X2DebrisMotion has matching velocity tables and alternating draw logic, but Initialize excludes every raw subtype $9E through $A6 and every low-seven-bit index $1E through $26 produced here. These children use ID $37's $ED34 directory. Existing support for other debris families cannot establish these variant bindings.",
+    "A full pool prevents further requests, and intervening updates can consume random values before any allocated child runs. No exact random sequence, child initialization cadence, allocator pressure or whole-scene timing was measured. The child checks an optional +$0C limit that the parent does not set. Slot history and map-reference sharing in other stages were not established.",
+    "The short data reads assume normal DBR=$06. The source has explicit camera intervals for actor retirement and refreshing the changed cell. The packaged proximity flags alone do not establish identical bounds or update ordering in XSharp. This review used code and retained packages only."
+  ]
+}

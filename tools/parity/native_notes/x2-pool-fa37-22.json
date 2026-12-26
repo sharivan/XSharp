@@ -1,0 +1,1618 @@
+{
+  "id": "x2-pool-fa37-22",
+  "game": "X2",
+  "title": "Morph Moth cocoon scrap projectiles, loose launch and returning spin",
+  "summary": "FA37 ID $22 reaches $29:C7BA through $80:FB42. Type 3 ID $3B allocates both variants. Loose scrap draws two 16-bit speeds on the first active tick. Returning scrap tests the cocoon before movement, can reduce scale and still runs the shared hit tail on a retirement tick. The managed RNG adapter returns a different high byte for speed selection.",
+  "sources": [
+    "MegaEDXCore/Research/mmx2-morph-moth.json",
+    "docs/bosses/X2.md",
+    "docs/bosses/review/X2-MorphMoth.md",
+    "docs/bosses/review/morph-moth/Projectiles.md",
+    "docs/bosses/review/morph-moth/Thread.md",
+    "docs/parity/native-code/x2/x2-morph-moth.md",
+    "docs/parity/native-code/x2/x2-boss-damage.md",
+    "docs/parity/native-code/x2/x2-boot-scheduler.md",
+    "docs/parity/native-code/x2/x2-service-07bdc6.md",
+    "XSharp.Bosses.X2/Controllers/MorphMothProjectile.cs",
+    "XSharp.Bosses.X2/Controllers/MorphMothControl.cs",
+    "XSharp.Bosses.X2/Controllers/MorphMothThread.cs",
+    "XSharp.Bosses.X2/Controllers/WireSpongeProjectile.cs",
+    "XSharp.Bosses.X2/Module.cs",
+    "XSharp.Bosses.X2/MorphMothShot.cs",
+    "XSharp.Bosses.X2/MorphMoth.cs",
+    "XSharp/Engine/RNG.cs",
+    "XSharp.Tests/X2MorphMothProjectileTests.cs"
+  ],
+  "blocks": [
+    {
+      "at": "00CECA",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "Select projectile pass before type 3 traversal.",
+      "notes": {
+        "00CECD": "$1F26 zero takes normal $D15A, otherwise call $D17C."
+      }
+    },
+    {
+      "at": "00CEE4",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "Later actor pass.",
+      "notes": {
+        "00CEE7": "$1F27 selects restricted or normal type 3 pass."
+      }
+    },
+    {
+      "at": "80D15A",
+      "count": 16,
+      "m": 8,
+      "x": 8,
+      "role": "Normal projectile traversal in the bank $80 mirror.",
+      "notes": {
+        "80D15A": "Start D at $1318.",
+        "80D166": "JSR pushes the return consumed by the bridge RTS.",
+        "80D169": "Recheck restriction between slots.",
+        "80D174": "$40 stride stops at $1518 exclusive.",
+        "80D160": "SEP #$30 before reading slot activity."
+      }
+    },
+    {
+      "at": "80D17C",
+      "count": 9,
+      "m": 8,
+      "x": 8,
+      "role": "Restricted traversal initial check.",
+      "notes": {
+        "80D188": "A positive active byte skips controller logic.",
+        "80D18A": "A negative slot enters $D1B4 directly."
+      }
+    },
+    {
+      "at": "80D18F",
+      "count": 12,
+      "m": 8,
+      "x": 8,
+      "role": "Restricted positive path and loop.",
+      "notes": {
+        "80D191": "Only a negative +$0E permits resubmission.",
+        "80D197": "Mode can switch back during traversal."
+      }
+    },
+    {
+      "at": "80D1AA",
+      "count": 12,
+      "m": 8,
+      "x": 8,
+      "role": "Normal position snapshot, then common FA37 dispatch.",
+      "notes": {
+        "80D1AE": "Save integer X and Y to +$22,+$24.",
+        "80D1B4": "Normal M16 or restricted M8 enters SEP #$20 with X8.",
+        "80D1B8": "Clear just the sign bit of +$0E.",
+        "80D1BE": "Double +$0A in A8. ID $22 gives X=$44."
+      }
+    },
+    {
+      "at": "80FB42",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Long call and short return in bank $80.",
+      "notes": {
+        "80FB42": "Full JSL $29:C7BA. Entry M8 X8.",
+        "80FB46": "RTS resumes the slot loop."
+      }
+    },
+    {
+      "at": "00DB1C",
+      "count": 13,
+      "m": 8,
+      "x": 16,
+      "role": "Projectile allocator probes eight status words.",
+      "notes": {
+        "00DB21": "A free slot requires the whole +$00 word zero.",
+        "00DB24": "Zero returns with X16 pointing to the slot.",
+        "00DB33": "Exhaustion returns nonzero M8 X16."
+      }
+    },
+    {
+      "at": "00DAFF",
+      "count": 2,
+      "m": 16,
+      "x": 16,
+      "role": "Free-slot return.",
+      "notes": {
+        "00DAFF": "SEP #$22 sets Z and M. X stays wide."
+      }
+    },
+    {
+      "at": "00DB67",
+      "count": 7,
+      "m": 8,
+      "x": 8,
+      "role": "Retire the slot with four word stores.",
+      "notes": {
+        "00DB69": "Clear +$00,+$02,+$0E,+$2C. Fraction bytes +$04 and +$07 survive."
+      }
+    },
+    {
+      "at": "29C7BA",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Projectile lifecycle dispatch.",
+      "notes": {
+        "29C7BC": "M8 X8. Index +$01 already holds an even byte offset."
+      }
+    },
+    {
+      "at": "29C7C5",
+      "count": 32,
+      "m": 8,
+      "x": 8,
+      "role": "Bind common attributes, damage and script, then return.",
+      "notes": {
+        "29C7D1": "Keep a copy of +$11 for later TSB.",
+        "29C7DD": "Contact damage 2, health 3, response row 3 in +$28.",
+        "29C7E9": "Split stores set +$20 to $E163, interpreted in bank $06.",
+        "29C7EF": "One M8 draw sets selector $0C..$0F in group $4F.",
+        "29C7FE": "Timer starts at 120, consumed by spin misses only.",
+        "29C806": "Copy spawn parameter into action offset. No movement, collision or submission yet."
+      }
+    },
+    {
+      "at": "29C80B",
+      "count": 16,
+      "m": 8,
+      "x": 8,
+      "role": "Loose cull, action call, weapon and player checks in order.",
+      "notes": {
+        "29C80D": "Nonzero parameter skips loose precheck.",
+        "29C813": "Carry set schedules state 4 without a hit effect.",
+        "29C817": "OR saved bits into current +$11.",
+        "29C81B": "Both actions return here even if they set state 4.",
+        "29C822": "Zero continues. Negative bypasses player contact, script and submission.",
+        "29C828": "Positive hit result clears bits $0E.",
+        "29C82E": "Advance script after player service.",
+        "29C832": "Tail into camera submission."
+      }
+    },
+    {
+      "at": "29C836",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "Lethal result or cull schedules next-pass release.",
+      "notes": {
+        "29C836": "Only the negative weapon result requests a hit effect.",
+        "29C83C": "No immediate reuse."
+      }
+    },
+    {
+      "at": "29C843",
+      "count": 22,
+      "m": 8,
+      "x": 8,
+      "role": "Launch loose debris once, without integrating.",
+      "notes": {
+        "29C845": "After +$03 increments, take the gravity path instead.",
+        "29C849": "M16 X16. Random bits 8..9 come from the returned accumulator.",
+        "29C857": "Signed horizontal word adds owner velocity to [-512,511].",
+        "29C85C": "Second independent call gives upward speed [512,1535].",
+        "29C86F": "Set vertical decrement to $0040.",
+        "29C871": "Mark launched and return M8 X8."
+      }
+    },
+    {
+      "at": "29C874",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Subsequent loose action.",
+      "notes": {
+        "29C874": "Gravity then movement. No lifetime decrement."
+      }
+    },
+    {
+      "at": "29C879",
+      "count": 16,
+      "m": 8,
+      "x": 8,
+      "role": "Returning scrap tests the owner at its current position.",
+      "notes": {
+        "29C87D": "Unvalidated 16-bit owner address, no identity or active test.",
+        "29C883": "Carry clear skips scale handling.",
+        "29C88D": "Below $0A00 skip subtraction but still retire.",
+        "29C893": "Inclusive threshold permits $0A00 to become $09FC.",
+        "29C89A": "Overlap leaves position and timer unchanged. Return to $C81E."
+      }
+    },
+    {
+      "at": "29C89D",
+      "count": 7,
+      "m": 8,
+      "x": 16,
+      "role": "Spin misses move before testing lifetime.",
+      "notes": {
+        "29C89D": "X16 on arrival. Restore X8.",
+        "29C8A3": "The 120th uninterrupted miss still moves and reaches the hit checks.",
+        "29C8A9": "Only the following lifecycle dispatch clears the slot."
+      }
+    },
+    {
+      "at": "29C8AC",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Last lifecycle state.",
+      "notes": {
+        "29C8AC": "Long tail to common release, whose RTL returns to $80:FB46."
+      }
+    },
+    {
+      "at": "08CB42",
+      "count": 13,
+      "m": 16,
+      "x": 16,
+      "role": "RNG common body as entered by both loose speed draws.",
+      "notes": {
+        "08CB4A": "After shift and CLC this is T = 3 * old seed modulo $10000.",
+        "08CB4D": "XBA retains low(T) in B. Subsequent M8 writes leave B intact.",
+        "08CB50": "Commit high(T) to high seed.",
+        "08CB57": "Low seed and low accumulator both receive low(old)+high(T) modulo 256.",
+        "08CB5A": "PLP restores M16 on the speed path and M8 on the script path."
+      }
+    },
+    {
+      "at": "08CB5B",
+      "count": 1,
+      "m": 16,
+      "x": 16,
+      "role": "RNG return on the speed path.",
+      "notes": {
+        "08CB5B": "A16 combines low(T) in B with new seed low byte."
+      }
+    },
+    {
+      "at": "08D79A",
+      "count": 18,
+      "m": 8,
+      "x": 8,
+      "role": "Weapon prerequisites and candidate overlap.",
+      "notes": {
+        "08D7A0": "Clear health marker. Skip zero health, +$30 inhibit or no prior submission.",
+        "08D7AC": "Scan $10D8..$1317, X16.",
+        "08D7C1": "Overlapping eligible candidate enters response service."
+      }
+    },
+    {
+      "at": "08D7C4",
+      "count": 9,
+      "m": 8,
+      "x": 16,
+      "role": "Weapon scan advance and miss.",
+      "notes": {
+        "08D7CB": "Stride $40. Exhaustion or failed gate returns zero in M8 X8."
+      }
+    },
+    {
+      "at": "08D752",
+      "count": 15,
+      "m": 8,
+      "x": 8,
+      "role": "Player service independently requires prior submission.",
+      "notes": {
+        "08D75A": "Zero +$0E or nonzero $1F1D skips player overlap.",
+        "08D76B": "Default player is $09D8. Alternate flags redirect to $D777."
+      }
+    },
+    {
+      "at": "08D777",
+      "count": 10,
+      "m": 8,
+      "x": 16,
+      "role": "Alternate target conditions.",
+      "notes": {
+        "08D781": "Use $0CC8 only if active and uninhibited.",
+        "08D78D": "One of two hit handlers based on alternate ID."
+      }
+    },
+    {
+      "at": "00D859",
+      "count": 18,
+      "m": 8,
+      "x": 8,
+      "role": "Submission uses a tighter rectangle than loose retirement.",
+      "notes": {
+        "00D865": "Relative integer X in [-32,288), Y in [-16,240).",
+        "00D87B": "An outside slot loses +$0E."
+      }
+    },
+    {
+      "at": "00D87E",
+      "count": 8,
+      "m": 16,
+      "x": 8,
+      "role": "Inside camera window.",
+      "notes": {
+        "00D882": "Write $81. On the next normal pass $D1B8 retains bit 0.",
+        "00D88C": "Dispatch by +$12. Scrap uses offset 4."
+      }
+    },
+    {
+      "at": "00CED4",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Normal projectile call.",
+      "notes": {
+        "00CED4": "The $00 and $80 low-bank ROM windows alias here."
+      }
+    },
+    {
+      "at": "00CEEE",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Normal type 3 call.",
+      "notes": {
+        "00CEEE": "$D1C1 follows the projectile pass."
+      }
+    },
+    {
+      "at": "80D1C1",
+      "count": 16,
+      "m": 8,
+      "x": 8,
+      "role": "Owner traversal.",
+      "notes": {
+        "80D1CD": "Normal actor snapshot and dispatch.",
+        "80D1DB": "Fifteen $40-byte slots from $0D18."
+      }
+    },
+    {
+      "at": "80D211",
+      "count": 12,
+      "m": 8,
+      "x": 8,
+      "role": "Type 3 owner lookup.",
+      "notes": {
+        "80D21B": "Actor dispatch has M8 X8 after SEP.",
+        "80D225": "Separate FB8E table indexed at twice ID $3B."
+      }
+    },
+    {
+      "at": "80FD81",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Owner bridge.",
+      "notes": {
+        "80FD81": "Call cocoon with D on its own actor slot."
+      }
+    },
+    {
+      "at": "03AA8D",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Cocoon lifecycle selector.",
+      "notes": {
+        "03AA8F": "Only state 2 runs the combat dispatch here."
+      }
+    },
+    {
+      "at": "03ABB4",
+      "count": 22,
+      "m": 8,
+      "x": 8,
+      "role": "Cocoon combat prerequisites and action dispatch.",
+      "notes": {
+        "03ABB8": "Health below 12 leaves combat.",
+        "03ABC3": "Scale below $0A10 also leaves combat. Returning scrap can cross this earlier in the same normal update.",
+        "03ABCA": "Action 0 or 2 can shed. Action 6 produces returning shots.",
+        "03ABD3": "Negative weapon result takes the same transition."
+      }
+    },
+    {
+      "at": "03ABEE",
+      "count": 15,
+      "m": 8,
+      "x": 8,
+      "role": "Switch cocoon lifecycle to 4.",
+      "notes": {
+        "03ABF7": "Only action 4 clears the linked slot here. Spin action 6 also uses $1F5C as temporary storage.",
+        "03AC08": "Set lifecycle 4 and clear both selectors."
+      }
+    },
+    {
+      "at": "03AC17",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Swing substate dispatch.",
+      "notes": {
+        "03AC19": "Offset 4 reaches the first loose producer."
+      }
+    },
+    {
+      "at": "03AC6A",
+      "count": 18,
+      "m": 8,
+      "x": 8,
+      "role": "Swing producer.",
+      "notes": {
+        "03AC6F": "Only a sign change decrements +$36.",
+        "03AC80": "Transition still falls through to the shed request.",
+        "03AC8A": "Set signed Y offset -12 in scratch.",
+        "03AC8F": "Call gated allocator. Resume owner processing on either result."
+      }
+    },
+    {
+      "at": "03ACF6",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Second action substate dispatch.",
+      "notes": {
+        "03ACF8": "Offsets 4 and 6 contain loose producers."
+      }
+    },
+    {
+      "at": "03ADA9",
+      "count": 14,
+      "m": 8,
+      "x": 8,
+      "role": "Second action, substate 4 contact filter.",
+      "notes": {
+        "03ADB1": "Either low bit of +$2B skips this producer.",
+        "03ADB8": "Separate eight-count event gate still reaches the allocator.",
+        "03ADCC": "Tail call with Y offset zero."
+      }
+    },
+    {
+      "at": "03AE08",
+      "count": 5,
+      "m": 8,
+      "x": 8,
+      "role": "Second action, substate 6 speed filter.",
+      "notes": {
+        "03AE0A": "Require nonzero high byte of horizontal velocity.",
+        "03AE12": "Same zero offset tail call."
+      }
+    },
+    {
+      "at": "03B2D1",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "Common loose cadence.",
+      "notes": {
+        "03B2D6": "Only global counter $09CC divisible by four permits an allocation attempt."
+      }
+    },
+    {
+      "at": "03B2D9",
+      "count": 20,
+      "m": 8,
+      "x": 8,
+      "role": "Allocate and fill one loose projectile.",
+      "notes": {
+        "03B2DF": "No slot skips writes and still restores M8 X8.",
+        "03B2E6": "Projectile ID $22, parameter 0.",
+        "03B2F1": "Clear +$02,+$03 only. Both existing fractional bytes survive.",
+        "03B2FC": "Add scratch to owner integer Y.",
+        "03B303": "Save actor direct page as raw owner word."
+      }
+    },
+    {
+      "at": "03AEFD",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Spin action selector.",
+      "notes": {
+        "03AEFF": "Two even substate offsets."
+      }
+    },
+    {
+      "at": "03AF06",
+      "count": 24,
+      "m": 8,
+      "x": 8,
+      "role": "Spin direction and stop condition.",
+      "notes": {
+        "03AF23": "Low integer X below 128 leaves direction +1. Otherwise set -1.",
+        "03AF31": "Count 2..5 changes in bit 7 of +$34.",
+        "03AF33": "Start at phase zero. On the next visit attempt the first shot."
+      }
+    },
+    {
+      "at": "03AF3A",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "Spin cadence uses preincrement phase.",
+      "notes": {
+        "03AF40": "Other phases skip directly to counter update."
+      }
+    },
+    {
+      "at": "03AF43",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "Spin allocation.",
+      "notes": {
+        "03AF49": "Success arrives M8 X16. Failure still advances the phase."
+      }
+    },
+    {
+      "at": "03AF4E",
+      "count": 63,
+      "m": 8,
+      "x": 16,
+      "role": "Build spin shot and use two Cx4 projection requests.",
+      "notes": {
+        "03AF4E": "Temporary projectile address across both calls.",
+        "03AF5B": "ID $22, parameter 2.",
+        "03AF66": "Second overlapping M16 clear zeroes +$04. +$07 survives.",
+        "03AF6A": "Owner direct page.",
+        "03AF77": "Angle (4*phase+$80) modulo 512. Radius $C0.",
+        "03AF8F": "A=$02 Y=$13. M8 X8 call to relocated stub.",
+        "03AF9E": "Add output words to owner integer coordinates.",
+        "03AFB4": "Opposite angle, radius $0800.",
+        "03AFCC": "Repeat with same command.",
+        "03AFD8": "Use second result as signed fixed point X.",
+        "03AFE2": "Negate Y into upward speed.",
+        "03AFE5": "Normalize widths from success M16 X16, cadence skip M8 X8 or failure M8 X16."
+      }
+    },
+    {
+      "at": "03AFE7",
+      "count": 25,
+      "m": 8,
+      "x": 8,
+      "role": "Update spin even on failed attempts.",
+      "notes": {
+        "03AFEF": "Add direction modulo 256.",
+        "03AFF4": "Only a flip of bit 7 advances the descriptor and decrements the counter.",
+        "03B003": "Ten-byte descriptor stride capped at $D346.",
+        "03B00C": "Wait until the last flip.",
+        "03B017": "Restore action zero with response row $16."
+      }
+    },
+    {
+      "at": "03B01D",
+      "count": 6,
+      "m": 8,
+      "x": 8,
+      "role": "Postincrement cadence.",
+      "notes": {
+        "03B021": "Cue control checks the new phase, unlike the allocation check."
+      }
+    },
+    {
+      "at": "00CE41",
+      "count": 8,
+      "m": 8,
+      "x": 8,
+      "role": "Relocation supporting both Cx4 calls.",
+      "notes": {
+        "00CE46": "Copy $014F bytes from $00:CCF2 to $7E:2680 backwards."
+      }
+    },
+    {
+      "at": "00CCF5",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Source of the relocated branch.",
+      "notes": {
+        "00CCF5": "Executing at $7E:2683, BRL reaches $7E:26D5, corresponding to $00:CD47."
+      }
+    },
+    {
+      "at": "00CD47",
+      "count": 19,
+      "m": 8,
+      "x": 8,
+      "role": "Relocated command handshake, decoded at ROM source.",
+      "notes": {
+        "00CD4E": "Wait for bit 6 to clear before writing input count.",
+        "00CD66": "Submit Y at $00:7F4F.",
+        "00CD70": "Wait again and restore the control register before RTL."
+      }
+    },
+    {
+      "at": "03AD7B",
+      "count": 12,
+      "m": 8,
+      "x": 8,
+      "role": "Reach contact filter on first direction.",
+      "notes": {
+        "03AD7D": "Select by +$11 bit 6.",
+        "03AD8D": "Timer expiration bypasses the request.",
+        "03AD93": "Otherwise join at the contact test."
+      }
+    },
+    {
+      "at": "03AD95",
+      "count": 9,
+      "m": 8,
+      "x": 8,
+      "role": "Reach contact filter on other direction.",
+      "notes": {
+        "03ADA3": "Opposite side also skips the request on expiration."
+      }
+    },
+    {
+      "at": "03ADED",
+      "count": 9,
+      "m": 8,
+      "x": 8,
+      "role": "Second zero-offset path.",
+      "notes": {
+        "03ADFC": "Select motion before observing the updated speed high byte."
+      }
+    },
+    {
+      "at": "03AE04",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Opposite motion path.",
+      "notes": {
+        "03AE04": "Fall into the speed filter."
+      }
+    },
+    {
+      "at": "00D813",
+      "count": 16,
+      "m": 8,
+      "x": 8,
+      "role": "Loose pre-motion cull.",
+      "notes": {
+        "00D822": "Unsigned rejection outside relative X [-64,320).",
+        "00D82E": "Y [-64,288). SEP preserves the resulting carry."
+      }
+    },
+    {
+      "at": "00D919",
+      "count": 17,
+      "m": 8,
+      "x": 8,
+      "role": "Loose acceleration before the shared step.",
+      "notes": {
+        "00D928": "Store upward speed minus unsigned +$1E.",
+        "00D936": "Horizontal decrement +$1F is zero for loose scrap.",
+        "00D938": "Enter after the PHP already saved here."
+      }
+    },
+    {
+      "at": "00D9AF",
+      "count": 26,
+      "m": 8,
+      "x": 8,
+      "role": "Integrate two signed 8.8 speeds into 24-bit positions.",
+      "notes": {
+        "00D9AF": "Spin entry saves status here.",
+        "00D9B6": "Fraction and integer low byte update together.",
+        "00D9C1": "Propagate sign and carry into integer high byte.",
+        "00D9CA": "Subtract upward speed from Y.",
+        "00D9E1": "Restore saved caller widths."
+      }
+    },
+    {
+      "at": "00D9E2",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Motion return.",
+      "notes": {
+        "00D9E2": "Both scrap callers resume M8 X8."
+      }
+    },
+    {
+      "at": "08D792",
+      "count": 1,
+      "m": 8,
+      "x": 16,
+      "role": "Alternate contact dispatch.",
+      "notes": {
+        "08D792": "Zero alternate ID branch."
+      }
+    },
+    {
+      "at": "08D795",
+      "count": 3,
+      "m": 8,
+      "x": 16,
+      "role": "Player miss.",
+      "notes": {
+        "08D795": "Restore X8 and return zero."
+      }
+    },
+    {
+      "at": "08D865",
+      "count": 6,
+      "m": 8,
+      "x": 16,
+      "role": "Overlap first descriptor.",
+      "notes": {
+        "08D868": "Missing direct-page bounds clears carry."
+      }
+    },
+    {
+      "at": "08D86D",
+      "count": 5,
+      "m": 8,
+      "x": 16,
+      "role": "Overlap second descriptor.",
+      "notes": {
+        "08D870": "Missing owner or candidate bounds also clears carry."
+      }
+    },
+    {
+      "at": "08D875",
+      "count": 110,
+      "m": 8,
+      "x": 16,
+      "role": "Common inclusive bounds check.",
+      "notes": {
+        "08D877": "Save target X before substituting descriptor addresses.",
+        "08D89B": "Y uses target bounds. X uses scrap bounds.",
+        "08D8A4": "D now zero for scratch accesses.",
+        "08D8A9": "Add horizontal half widths.",
+        "08D8B4": "Add vertical half heights.",
+        "08D8CD": "Mirror signed horizontal center by target orientation.",
+        "08D8E7": "Apply source orientation separately.",
+        "08D902": "Subtract absolute X distance from summed extent.",
+        "08D911": "Carry clear rejects. Equality is accepted.",
+        "08D949": "Same inclusive carry test on Y.",
+        "08D95B": "Restore X to the raw owner address without changing carry."
+      }
+    },
+    {
+      "at": "08DA9B",
+      "count": 33,
+      "m": 8,
+      "x": 16,
+      "role": "Resolve weapon response.",
+      "notes": {
+        "08DAB9": "Response index +$28 times two reads a relative offset. Row 3 at $06:F3AA gives $0124.",
+        "08DAD4": "Read $06:F4C8 plus weapon ID for scrap.",
+        "08DADF": "Negative entry selects the low seven bits as a byte offset. Column 7 selects zero."
+      }
+    },
+    {
+      "at": "08DAE7",
+      "count": 27,
+      "m": 8,
+      "x": 16,
+      "role": "Ordinary response.",
+      "notes": {
+        "08DB02": "Subtract selected damage from low seven health bits.",
+        "08DB07": "Zero or negative enters the lethal path.",
+        "08DB13": "Survival updates the incoming weapon state."
+      }
+    },
+    {
+      "at": "08DB28",
+      "count": 15,
+      "m": 8,
+      "x": 16,
+      "role": "Lethal path and common result marker.",
+      "notes": {
+        "08DB2C": "Set result scratch $0004 to $FF.",
+        "08DB36": "Mark +$27 bit 7 on ordinary damage paths.",
+        "08DB40": "Choose impact direction using candidate velocity or relative position."
+      }
+    },
+    {
+      "at": "08DB4B",
+      "count": 4,
+      "m": 8,
+      "x": 16,
+      "role": "Zero horizontal speed.",
+      "notes": {
+        "08DB4E": "Compare integer X instead."
+      }
+    },
+    {
+      "at": "08DB54",
+      "count": 18,
+      "m": 8,
+      "x": 16,
+      "role": "Weapon return flags.",
+      "notes": {
+        "08DB57": "Preserve result during impact service.",
+        "08DB70": "Both register classes return to byte width.",
+        "08DB77": "Final PLA supplies Z and N to $29:C822."
+      }
+    },
+    {
+      "at": "08DB7D",
+      "count": 15,
+      "m": 8,
+      "x": 16,
+      "role": "Scrap special response $80.",
+      "notes": {
+        "08DB82": "Set incoming weapon state 4 and reset its substate.",
+        "08DB96": "Zero result. The separate flag in $0005 causes V to be set on return."
+      }
+    },
+    {
+      "at": "00CE73",
+      "count": 13,
+      "m": 8,
+      "x": 8,
+      "role": "Entity tick counter setup.",
+      "notes": {
+        "00CE77": "X8 on both paths.",
+        "00CE8A": "M8 before incrementing the byte read by the loose producer."
+      }
+    }
+  ],
+  "fields": [
+    {
+      "base": "Projectile slot",
+      "offset": "+$00",
+      "size": 1,
+      "meaning": "Activity byte 1 for both producers. Restricted traversal skips positive slots.",
+      "refs": [
+        "03B2E1",
+        "03AF51",
+        "80D188",
+        "00DB69"
+      ]
+    },
+    {
+      "base": "Projectile slot",
+      "offset": "+$01",
+      "size": 1,
+      "meaning": "Even lifecycle offset 0, 2, 4. Together with activity forms the allocator free word.",
+      "refs": [
+        "29C7BA",
+        "29C802",
+        "29C83C",
+        "29C89A",
+        "29C8A9",
+        "00DB21"
+      ]
+    },
+    {
+      "base": "Projectile slot",
+      "offset": "+$02",
+      "size": 1,
+      "meaning": "Even action offset copied from +$0B on initialization.",
+      "refs": [
+        "29C806",
+        "29C819"
+      ]
+    },
+    {
+      "base": "Projectile slot",
+      "offset": "+$03",
+      "size": 1,
+      "meaning": "Loose launch latch starts at zero and increments once.",
+      "refs": [
+        "29C808",
+        "29C843",
+        "29C871"
+      ]
+    },
+    {
+      "base": "Projectile slot",
+      "offset": "+$04",
+      "size": 3,
+      "meaning": "Fraction followed by integer X. Loose inherits +$04. Spin clears it with an overlapping word store.",
+      "refs": [
+        "03B2F6",
+        "03AF66",
+        "03AF9E",
+        "00D9B6",
+        "00D9C3"
+      ]
+    },
+    {
+      "base": "Projectile slot",
+      "offset": "+$07",
+      "size": 3,
+      "meaning": "Fraction followed by integer Y. Both producers replace only the integer.",
+      "refs": [
+        "03B2FF",
+        "03AFA7",
+        "00D9CC",
+        "00D9DF"
+      ]
+    },
+    {
+      "base": "Projectile slot",
+      "offset": "+$0A",
+      "size": 1,
+      "meaning": "FA37-local ID $22.",
+      "refs": [
+        "80D1BA",
+        "03B2E6",
+        "03AF56"
+      ]
+    },
+    {
+      "base": "Projectile slot",
+      "offset": "+$0B",
+      "size": 1,
+      "meaning": "Spawn parameter 0 for shed, 2 for spin. A nonzero value bypasses the broad camera cull.",
+      "refs": [
+        "03B2E9",
+        "03AF5B",
+        "29C804",
+        "29C80B"
+      ]
+    },
+    {
+      "base": "Projectile slot",
+      "offset": "+$0E",
+      "size": 1,
+      "meaning": "Submission flag $81 in window, zero outside. Bit 0 survives the next dispatch sign clear and enables both hit services.",
+      "refs": [
+        "80D1B8",
+        "00D87B",
+        "00D882",
+        "08D758",
+        "08D7A8"
+      ]
+    },
+    {
+      "base": "Projectile slot",
+      "offset": "+$11",
+      "size": 1,
+      "meaning": "Attributes ORed with +$37 before the action and masked after positive damage.",
+      "refs": [
+        "29C7CF",
+        "29C817",
+        "29C828"
+      ]
+    },
+    {
+      "base": "Projectile slot",
+      "offset": "+$12",
+      "size": 1,
+      "meaning": "Submission offset 4.",
+      "refs": [
+        "29C7D5",
+        "00D886"
+      ]
+    },
+    {
+      "base": "Projectile slot",
+      "offset": "+$16",
+      "size": 1,
+      "meaning": "Script group $4F with selectors $0C..0F.",
+      "refs": [
+        "29C7ED",
+        "29C7F8"
+      ]
+    },
+    {
+      "base": "Projectile slot",
+      "offset": "+$1A",
+      "size": 2,
+      "meaning": "Signed X speed in 1/256 pixels per update.",
+      "refs": [
+        "29C85A",
+        "03AFD8",
+        "00D9B4"
+      ]
+    },
+    {
+      "base": "Projectile slot",
+      "offset": "+$1C",
+      "size": 2,
+      "meaning": "Signed upward speed subtracted from Y.",
+      "refs": [
+        "29C867",
+        "03AFE2",
+        "00D9CA"
+      ]
+    },
+    {
+      "base": "Projectile slot",
+      "offset": "+$1E",
+      "size": 2,
+      "meaning": "Unsigned vertical and horizontal decrements $40 and 0. Loose only.",
+      "refs": [
+        "29C86B",
+        "29C86F",
+        "00D91D",
+        "00D92B"
+      ]
+    },
+    {
+      "base": "Projectile slot",
+      "offset": "+$20",
+      "size": 2,
+      "meaning": "Bounds address $E163 under DBR $06. Centered primary radii 4 and 4.",
+      "refs": [
+        "29C7E5",
+        "29C7E9",
+        "08D89E"
+      ]
+    },
+    {
+      "base": "Projectile slot",
+      "offset": "+$26",
+      "size": 1,
+      "meaning": "Contact damage 2.",
+      "refs": [
+        "29C7DD"
+      ]
+    },
+    {
+      "base": "Projectile slot",
+      "offset": "+$27",
+      "size": 1,
+      "meaning": "Three health points. Weapon service clears the transient high bit before testing.",
+      "refs": [
+        "29C7E1",
+        "08D7A0",
+        "08DB09",
+        "08DB28",
+        "08DB36"
+      ]
+    },
+    {
+      "base": "Projectile slot",
+      "offset": "+$28",
+      "size": 1,
+      "meaning": "Damage row 3. Its 38 cells match WireSpongeProjectile.Response.",
+      "refs": [
+        "29C7D9",
+        "08DAB2",
+        "08DAB9",
+        "08DAD4"
+      ]
+    },
+    {
+      "base": "Projectile slot",
+      "offset": "+$30",
+      "size": 1,
+      "meaning": "Nonzero blocks weapon scan. Neither producer explicitly clears it.",
+      "refs": [
+        "08D7A4"
+      ]
+    },
+    {
+      "base": "Projectile slot",
+      "offset": "+$37",
+      "size": 1,
+      "meaning": "Saved attribute bits from $7F:834A.",
+      "refs": [
+        "29C7D1",
+        "29C815"
+      ]
+    },
+    {
+      "base": "Projectile slot",
+      "offset": "+$38",
+      "size": 2,
+      "meaning": "Owner direct page consumed as absolute X-indexed RAM base.",
+      "refs": [
+        "03B303",
+        "03AF6A",
+        "29C854",
+        "29C87D"
+      ]
+    },
+    {
+      "base": "Projectile slot",
+      "offset": "+$3A",
+      "size": 1,
+      "meaning": "120 at setup for both, counts only spin misses.",
+      "refs": [
+        "29C7FE",
+        "29C8A3"
+      ]
+    },
+    {
+      "base": "Cocoon slot",
+      "offset": "+$02",
+      "size": 2,
+      "meaning": "Action offset followed by substate. Action 6 selects spin.",
+      "refs": [
+        "03ABC8",
+        "03AEFD",
+        "03AF37",
+        "03B017",
+        "03B019"
+      ]
+    },
+    {
+      "base": "Cocoon slot",
+      "offset": "+$1A",
+      "size": 2,
+      "meaning": "Horizontal speed sampled when loose shot launches, after allocation and setup.",
+      "refs": [
+        "29C857",
+        "03AE08"
+      ]
+    },
+    {
+      "base": "Cocoon slot",
+      "offset": "+$20",
+      "size": 2,
+      "meaning": "Current collision descriptor. $D300..$D346 in ten-byte steps, centered radii 10..17 imply total ranges 14..21 with scrap.",
+      "refs": [
+        "03B006",
+        "08D89B"
+      ]
+    },
+    {
+      "base": "Cocoon slot",
+      "offset": "+$2C",
+      "size": 1,
+      "meaning": "Spin direction byte 1 or $FF.",
+      "refs": [
+        "03AF15",
+        "03AF27",
+        "03AFED"
+      ]
+    },
+    {
+      "base": "Cocoon slot",
+      "offset": "+$34",
+      "size": 1,
+      "meaning": "Spin phase. Old phase controls the attempt. New phase controls the cue.",
+      "refs": [
+        "03AF33",
+        "03AF3A",
+        "03AFEF",
+        "03B01D"
+      ]
+    },
+    {
+      "base": "Cocoon slot",
+      "offset": "+$36",
+      "size": 1,
+      "meaning": "Spin budget in phase bit 7 changes. With no interruptions, n changes permit 32*n attempts forward, 1+32*(n-1) backward since 0 to $FF changes bit 7 immediately.",
+      "refs": [
+        "03AF31",
+        "03B00A"
+      ]
+    },
+    {
+      "base": "Cocoon slot",
+      "offset": "+$3E",
+      "size": 2,
+      "meaning": "Scale word. The acceptance boundary $0A00 differs from the combat exit threshold $0A10.",
+      "refs": [
+        "29C887",
+        "29C893",
+        "03ABBC"
+      ]
+    },
+    {
+      "base": "Low RAM",
+      "offset": "$09CC",
+      "size": 1,
+      "meaning": "Incrementing counter used by the shed gate.",
+      "refs": [
+        "00CE8C",
+        "03B2D1"
+      ]
+    },
+    {
+      "base": "Low RAM",
+      "offset": "$09D6",
+      "size": 2,
+      "meaning": "RNG state. The high byte of the returned 16-bit accumulator can differ from the updated high seed.",
+      "refs": [
+        "08CB45",
+        "08CB50",
+        "08CB57"
+      ]
+    },
+    {
+      "base": "Low RAM",
+      "offset": "$1F5C",
+      "size": 2,
+      "meaning": "Temporary spin slot for two Cx4 submissions. Also a thread link in action 4.",
+      "refs": [
+        "03AF4E",
+        "03AF95",
+        "03AFD2",
+        "03ABFB"
+      ]
+    }
+  ],
+  "pointers": [
+    {
+      "use": "80D1BE",
+      "at": "80FA7B",
+      "width": 2,
+      "target": "80FB42",
+      "meaning": "Projectile ID $22 selects the bridge.",
+      "bank": "80"
+    },
+    {
+      "use": "80FB42",
+      "at": "80FB43",
+      "width": 3,
+      "target": "29C7BA",
+      "meaning": "Three-byte long call to the scrap controller."
+    },
+    {
+      "use": "29C7BC",
+      "at": "29C7BF",
+      "width": 2,
+      "target": "29C7C5",
+      "meaning": "Offset 0 initializes.",
+      "bank": "29"
+    },
+    {
+      "use": "29C7BC",
+      "at": "29C7C1",
+      "width": 2,
+      "target": "29C80B",
+      "meaning": "Offset 2 advances.",
+      "bank": "29"
+    },
+    {
+      "use": "29C7BC",
+      "at": "29C7C3",
+      "width": 2,
+      "target": "29C8AC",
+      "meaning": "Offset 4 releases.",
+      "bank": "29"
+    },
+    {
+      "use": "29C81B",
+      "at": "29C83F",
+      "width": 2,
+      "target": "29C843",
+      "meaning": "Offset 0 loose debris.",
+      "bank": "29"
+    },
+    {
+      "use": "29C81B",
+      "at": "29C841",
+      "width": 2,
+      "target": "29C879",
+      "meaning": "Offset 2 returning spin.",
+      "bank": "29"
+    },
+    {
+      "use": "29C7EF",
+      "at": "29C7F0",
+      "width": 3,
+      "target": "08CB42",
+      "meaning": "Script RNG."
+    },
+    {
+      "use": "29C7F8",
+      "at": "29C7F9",
+      "width": 3,
+      "target": "08C690",
+      "meaning": "Bind script."
+    },
+    {
+      "use": "29C80F",
+      "at": "29C810",
+      "width": 3,
+      "target": "00D813",
+      "meaning": "Loose cull."
+    },
+    {
+      "use": "29C81E",
+      "at": "29C81F",
+      "width": 3,
+      "target": "08D79A",
+      "meaning": "Weapon probe."
+    },
+    {
+      "use": "29C82A",
+      "at": "29C82B",
+      "width": 3,
+      "target": "08D752",
+      "meaning": "Player probe."
+    },
+    {
+      "use": "29C82E",
+      "at": "29C82F",
+      "width": 3,
+      "target": "08C673",
+      "meaning": "Script advance."
+    },
+    {
+      "use": "29C832",
+      "at": "29C833",
+      "width": 3,
+      "target": "00D859",
+      "meaning": "Submission."
+    },
+    {
+      "use": "29C836",
+      "at": "29C837",
+      "width": 3,
+      "target": "08E0F0",
+      "meaning": "Hit effect."
+    },
+    {
+      "use": "29C849",
+      "at": "29C84A",
+      "width": 3,
+      "target": "08CB42",
+      "meaning": "Launch X draw."
+    },
+    {
+      "use": "29C85C",
+      "at": "29C85D",
+      "width": 3,
+      "target": "08CB42",
+      "meaning": "Launch Y draw."
+    },
+    {
+      "use": "29C874",
+      "at": "29C875",
+      "width": 3,
+      "target": "00D919",
+      "meaning": "Accelerated integration."
+    },
+    {
+      "use": "29C87F",
+      "at": "29C880",
+      "width": 3,
+      "target": "08D865",
+      "meaning": "Owner overlap."
+    },
+    {
+      "use": "29C89F",
+      "at": "29C8A0",
+      "width": 3,
+      "target": "00D9AF",
+      "meaning": "Constant-speed step."
+    },
+    {
+      "use": "29C8AC",
+      "at": "29C8AD",
+      "width": 3,
+      "target": "00DB67",
+      "meaning": "Slot cleanup."
+    },
+    {
+      "use": "80D225",
+      "at": "80FC04",
+      "width": 2,
+      "target": "80FD81",
+      "meaning": "Type 3 ID $3B owner.",
+      "bank": "80"
+    },
+    {
+      "use": "80FD81",
+      "at": "80FD82",
+      "width": 3,
+      "target": "03AA8D",
+      "meaning": "Cocoon lifecycle."
+    },
+    {
+      "use": "03AA8F",
+      "at": "03AA92",
+      "width": 2,
+      "target": "03AA98",
+      "meaning": "Cocoon setup.",
+      "bank": "03"
+    },
+    {
+      "use": "03AA8F",
+      "at": "03AA94",
+      "width": 2,
+      "target": "03ABB4",
+      "meaning": "Combat.",
+      "bank": "03"
+    },
+    {
+      "use": "03AA8F",
+      "at": "03AA96",
+      "width": 2,
+      "target": "03B02A",
+      "meaning": "Transformation.",
+      "bank": "03"
+    },
+    {
+      "use": "03ABCA",
+      "at": "03AC0F",
+      "width": 2,
+      "target": "03AC17",
+      "meaning": "Offset 0 swing.",
+      "bank": "03"
+    },
+    {
+      "use": "03ABCA",
+      "at": "03AC11",
+      "width": 2,
+      "target": "03ACF6",
+      "meaning": "Offset 2 floor action.",
+      "bank": "03"
+    },
+    {
+      "use": "03ABCA",
+      "at": "03AC13",
+      "width": 2,
+      "target": "03AE1C",
+      "meaning": "Offset 4 linked thread.",
+      "bank": "03"
+    },
+    {
+      "use": "03ABCA",
+      "at": "03AC15",
+      "width": 2,
+      "target": "03AEFD",
+      "meaning": "Offset 6 spin.",
+      "bank": "03"
+    },
+    {
+      "use": "03AC19",
+      "at": "03AC1C",
+      "width": 2,
+      "target": "03AC26",
+      "meaning": "Swing 0.",
+      "bank": "03"
+    },
+    {
+      "use": "03AC19",
+      "at": "03AC1E",
+      "width": 2,
+      "target": "03AC4E",
+      "meaning": "Swing 2.",
+      "bank": "03"
+    },
+    {
+      "use": "03AC19",
+      "at": "03AC20",
+      "width": 2,
+      "target": "03AC6A",
+      "meaning": "Shed at Y minus 12.",
+      "bank": "03"
+    },
+    {
+      "use": "03AC19",
+      "at": "03AC22",
+      "width": 2,
+      "target": "03AC95",
+      "meaning": "Swing 6.",
+      "bank": "03"
+    },
+    {
+      "use": "03AC19",
+      "at": "03AC24",
+      "width": 2,
+      "target": "03ACBE",
+      "meaning": "Swing 8.",
+      "bank": "03"
+    },
+    {
+      "use": "03ACF8",
+      "at": "03ACFB",
+      "width": 2,
+      "target": "03AD03",
+      "meaning": "Substate 0.",
+      "bank": "03"
+    },
+    {
+      "use": "03ACF8",
+      "at": "03ACFD",
+      "width": 2,
+      "target": "03AD32",
+      "meaning": "Substate 2.",
+      "bank": "03"
+    },
+    {
+      "use": "03ACF8",
+      "at": "03ACFF",
+      "width": 2,
+      "target": "03AD7B",
+      "meaning": "Shed with contact filter.",
+      "bank": "03"
+    },
+    {
+      "use": "03ACF8",
+      "at": "03AD01",
+      "width": 2,
+      "target": "03ADED",
+      "meaning": "Shed with speed filter.",
+      "bank": "03"
+    },
+    {
+      "use": "03AC8F",
+      "at": "03AC90",
+      "width": 2,
+      "target": "03B2D1",
+      "meaning": "Common loose producer.",
+      "bank": "03"
+    },
+    {
+      "use": "03ADCC",
+      "at": "03ADCD",
+      "width": 2,
+      "target": "03B2D1",
+      "meaning": "Common loose producer.",
+      "bank": "03"
+    },
+    {
+      "use": "03AE12",
+      "at": "03AE13",
+      "width": 2,
+      "target": "03B2D1",
+      "meaning": "Common loose producer.",
+      "bank": "03"
+    },
+    {
+      "use": "03B2DB",
+      "at": "03B2DC",
+      "width": 3,
+      "target": "00DB1C",
+      "meaning": "Loose allocation."
+    },
+    {
+      "use": "03AEFF",
+      "at": "03AF02",
+      "width": 2,
+      "target": "03AF06",
+      "meaning": "Spin setup.",
+      "bank": "03"
+    },
+    {
+      "use": "03AEFF",
+      "at": "03AF04",
+      "width": 2,
+      "target": "03AF3A",
+      "meaning": "Spin counter and allocation.",
+      "bank": "03"
+    },
+    {
+      "use": "03AF45",
+      "at": "03AF46",
+      "width": 3,
+      "target": "00DB1C",
+      "meaning": "Spin allocation."
+    },
+    {
+      "use": "03AF8F",
+      "at": "03AF90",
+      "width": 3,
+      "target": "7E2683",
+      "meaning": "Relocated Cx4 entry for position."
+    },
+    {
+      "use": "03AFCC",
+      "at": "03AFCD",
+      "width": 3,
+      "target": "7E2683",
+      "meaning": "Same entry for velocity."
+    },
+    {
+      "use": "08DADF",
+      "at": "08DB79",
+      "width": 2,
+      "target": "08DB7D",
+      "meaning": "Column 7 special response.",
+      "bank": "08"
+    },
+    {
+      "use": "00D88C",
+      "at": "00D893",
+      "width": 2,
+      "target": "00D8DA",
+      "meaning": "Submission offset 4.",
+      "bank": "00"
+    }
+  ],
+  "gaps": [
+    "FA37 is a projectile pool with no placement family. The type 3 owner $3B occurs in [stage,index,type,id,parameter,x,y] rows [1,158,3,59,0,5248,1808] and [12,22,3,59,0,1152,1296]. These rows alone do not establish which encounter actions execute. The $00 mirror contains the same dispatch and bridge bytes as $80. Bounds and damage reads assume the normal DBR $06.",
+    "MorphMothShot.OnThink passes MorphMoth.Draw to MorphMothProjectile.Scrap. Draw uses RNG.NextValue, the committed seed. Native speed draws need the full accumulator modeled by RNG.NextAccumulatorValue. Masking to ten bits disagrees for 49,152 of 65,536 possible input words per draw. In an isolated arithmetic example with seed $1234 before the script draw, no intervening draws and owner speed zero, native horizontal and upward speeds are 13 and 1526. The managed seed values yield 269 and 1014. The low two selector bits match. The queued projectile test bypasses this adapter.",
+    "After normal release +$0E is zero. Neither producer nor setup submits. The first active visit calls both hit services but cannot pass their previous-submission gate. The managed Scrap method sets CheckWeapons and damage 2 immediately, and the test expects CheckWeapons. The managed clock also advances before a lethal hit where native $C824 bypasses advancement.",
+    "The managed constructor masks both positions to integer pixels. Neither native producer clears the Y fraction, and only spin clears the X fraction. Trace slot reuse before inferring a trajectory difference in a particular encounter. The managed adapter also kills on owner loss, whereas native +$38 reads have no generation check.",
+    "Static comparison only. No execution, Cx4 rounding test, reachability claim for all seed words or observation of live collision timing. The projection request and returned word use are covered, with internal cartridge math and the downstream player damage responses left outside this entry."
+  ]
+}

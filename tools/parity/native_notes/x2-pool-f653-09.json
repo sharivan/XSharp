@@ -1,0 +1,974 @@
+{
+  "id": "x2-pool-f653-09",
+  "game": "X2",
+  "title": "Type 1 ID $09 stationary and decelerating effects",
+  "summary": "The X2 USA stage index has no family 1 ID $09 placement. Separate type 1 allocations create $09 with subtypes $00, $01 and $80. The ordinary scan at $00:CF39 updates the $1818 pool in increasing address order. When $1F29 is nonzero, $00:CF34 calls the restricted scan. Positive occupancy there bypasses the controller and does not advance its counters. The bank $80 addresses use the mirror of the low-bank slot code. $00:DA97 finds a zero leading word in forty $20-byte slots, returning byte A and word indexes with Z set on success. None of these callers uses a stage event link to retire the effect.",
+  "sources": [
+    "EnemyExtractor/RomImage.cs",
+    "docs/parity/native-code/x2/x2-boot-scheduler.md",
+    "docs/parity/native-code/x2/x2-proximity.md",
+    "docs/parity/native-code/x2/x2-service-08c690.md",
+    "docs/parity/native-code/x2/x2-actor-rideroid-g.md",
+    "docs/parity/native-code/x2/x2-boss-damage.md",
+    "XSharp.Enemies.X2/Enemies/Functional/RideroidG.cs",
+    "XSharp.Enemies.X2/Enemies/Functional/RideroidGMotion.cs"
+  ],
+  "blocks": [
+    {
+      "at": "80D008",
+      "count": 12,
+      "m": 8,
+      "x": 8,
+      "role": "Normal type 1 pool dispatch through the bank $80 mirror.",
+      "notes": {
+        "80D00A": "Start with the $1818 direct page.",
+        "80D00E": "Select M8/X8 on each iteration.",
+        "80D012": "Skip unoccupied slots.",
+        "80D016": "Clear contact bit 7.",
+        "80D018": "Load the local type 1 ID and double it in byte A.",
+        "80D01C": "Call the word at $F653 plus twice the ID, $F665 for $09."
+      }
+    },
+    {
+      "at": "80D01F",
+      "count": 7,
+      "m": 8,
+      "x": 8,
+      "role": "Stride to the next type 1 slot.",
+      "notes": {
+        "80D01F": "REP sets M16 and clears carry before reading D.",
+        "80D025": "Stop at $1D18 after forty $20-byte slots."
+      }
+    },
+    {
+      "at": "80D02D",
+      "count": 14,
+      "m": 8,
+      "x": 8,
+      "role": "Restricted type 1 pool pass.",
+      "notes": {
+        "80D033": "Establish M8/X8.",
+        "80D037": "Skip zero occupancy.",
+        "80D039": "Positive occupancy bypasses controller logic.",
+        "80D043": "Negative occupancy reaches the same directory.",
+        "80D046": "Advance directly after the call."
+      }
+    },
+    {
+      "at": "80D048",
+      "count": 10,
+      "m": 8,
+      "x": 8,
+      "role": "Restricted presentation and common slot advance.",
+      "notes": {
+        "80D04A": "Skip presentation unless the contact flag high bit is set.",
+        "80D04C": "Apply the display-window test.",
+        "80D056": "Stop at the same exclusive upper bound."
+      }
+    },
+    {
+      "at": "80F708",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Type 1 ID $09 bridge.",
+      "notes": {
+        "80F708": "Call with the slot as D and M8/X8.",
+        "80F70C": "Return to the pool scan. RTS does not depend on width flags."
+      }
+    },
+    {
+      "at": "01EA2F",
+      "count": 26,
+      "m": 8,
+      "x": 8,
+      "role": "Initialize the shared effect and select its horizontal sign.",
+      "notes": {
+        "01EA2F": "A nonzero +$01 skips all setup.",
+        "01EA33": "Phase zero becomes one.",
+        "01EA35": "Clear +$18.",
+        "01EA37": "Copy only bits $30 of player +$11, then force $04.",
+        "01EA42": "Sequence group $17.",
+        "01EA46": "Assign $FF to the display-order byte.",
+        "01EA4A": "Initialize the byte at +$1E to 120. Its decrement is bypassed by this entry.",
+        "01EA4E": "Strip motion bit 7 from the sequence selector.",
+        "01EA50": "Initialize using $08:C690, which restores M8/X8.",
+        "01EA56": "Nonnegative subtype skips velocity initialization.",
+        "01EA58": "Test only the low byte at +$0C.",
+        "01EA5E": "A nonzero direction sets bit $40.",
+        "01EA62": "Use -192 subpixels per step.",
+        "01EA65": "Join the common word stores."
+      }
+    },
+    {
+      "at": "01EA67",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "Zero direction selects the positive horizontal path.",
+      "notes": {
+        "01EA69": "Clear bit $40.",
+        "01EA6D": "Use +192 subpixels per step."
+      }
+    },
+    {
+      "at": "01EA70",
+      "count": 4,
+      "m": 16,
+      "x": 8,
+      "role": "Initial motion components.",
+      "notes": {
+        "01EA70": "Store the selected X velocity.",
+        "01EA75": "Set upward velocity to 512 subpixels per step.",
+        "01EA77": "Restore byte A for the shared update."
+      }
+    },
+    {
+      "at": "01EA79",
+      "count": 9,
+      "m": 8,
+      "x": 8,
+      "role": "Advance the sequence before either lifetime test.",
+      "notes": {
+        "01EA79": "$08:C673 preserves caller widths. This also runs on initialization.",
+        "01EA7F": "Subtype bit 7 skips the sequence-based retirement check.",
+        "01EA83": "A clear sign bit at +$0F displays the static effect.",
+        "01EA89": "When +$0F is negative, only +$13 equal to one retires.",
+        "01EA8B": "This unconditional branch skips the neighboring decrement pair."
+      }
+    },
+    {
+      "at": "01EA91",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Static effect retirement.",
+      "notes": {
+        "01EA91": "Clear slot words +$00, +$02 and +$0E. The return is directly to the long-call bridge."
+      }
+    },
+    {
+      "at": "01EA95",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Display path for a static effect.",
+      "notes": {
+        "01EA95": "Tail-call the camera-relative display service. Outside its window the helper clears the contact byte without freeing this slot."
+      }
+    },
+    {
+      "at": "01EA99",
+      "count": 8,
+      "m": 8,
+      "x": 8,
+      "role": "Moving branch and nonnegative velocity adjustment.",
+      "notes": {
+        "01EA99": "Integrate before changing velocity. The service adds signed X and subtracts signed Y with preserved status.",
+        "01EAA1": "Negative X uses the separate addition path.",
+        "01EAA4": "Subtract six subpixels on each nonnegative visit.",
+        "01EAA7": "Only a negative result removes the slot. Zero is retained for one more visit.",
+        "01EAA9": "Store and display."
+      }
+    },
+    {
+      "at": "01EAAB",
+      "count": 3,
+      "m": 16,
+      "x": 8,
+      "role": "Negative velocity adjustment.",
+      "notes": {
+        "01EAAC": "Add six subpixels to the signed velocity.",
+        "01EAAF": "Zero already exits on this side, one visit earlier than on the positive path."
+      }
+    },
+    {
+      "at": "01EAB1",
+      "count": 3,
+      "m": 16,
+      "x": 8,
+      "role": "Store the new velocity and test the display window.",
+      "notes": {
+        "01EAB1": "Write the adjusted word only for a surviving effect.",
+        "01EAB5": "M8/X8 tail call to the display service."
+      }
+    },
+    {
+      "at": "01EAB9",
+      "count": 2,
+      "m": 16,
+      "x": 8,
+      "role": "Moving retirement.",
+      "notes": {
+        "01EABB": "Clear occupancy and dispatch state after the final movement. The sign-crossing result was not stored."
+      }
+    },
+    {
+      "at": "038C24",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Attempt a pair of stationary type 1 effects.",
+      "notes": {
+        "038C26": "Word Y starts at one, and a second pass uses zero.",
+        "038C29": "Allocate from $1818. The service returns M8/X16 and leaves Y intact."
+      }
+    },
+    {
+      "at": "038C2D",
+      "count": 25,
+      "m": 8,
+      "x": 16,
+      "role": "Write one subtype zero per successful allocation.",
+      "notes": {
+        "038C2D": "A failed search stops the pair without undoing an earlier member.",
+        "038C34": "Set local type 1 ID $09.",
+        "038C37": "Subtype zero uses the sequence-based exit.",
+        "038C3E": "Spawn 28 pixels below the source.",
+        "038C44": "One RNG advance per successful member. Its PHP and PLP preserve word A and indexes.",
+        "038C4C": "Choose magnitude eight through fifteen.",
+        "038C52": "First member adds X, second member negates before adding.",
+        "038C61": "Decremented Y controls the second attempt.",
+        "038C63": "Both exits force byte indexes."
+      }
+    },
+    {
+      "at": "038C66",
+      "count": 7,
+      "m": 8,
+      "x": 8,
+      "role": "Periodic stationary subtype zero producer.",
+      "notes": {
+        "038C6A": "Skip if the source count is already at least four.",
+        "038C71": "Require the low two frame bits to be clear.",
+        "038C73": "Attempt one type 1 reservation. Both returns are M8/X16."
+      }
+    },
+    {
+      "at": "038C77",
+      "count": 12,
+      "m": 8,
+      "x": 16,
+      "role": "Update the source count only on success.",
+      "notes": {
+        "038C77": "No room leaves the count unchanged.",
+        "038C79": "Count a successful placement.",
+        "038C80": "Effect ID $09 with subtype zero.",
+        "038C8A": "Use X unchanged and Y plus 28."
+      }
+    },
+    {
+      "at": "038C95",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Shared periodic return.",
+      "notes": {
+        "038C95": "SEP forces M8/X8. The direct skip arrives M8/X8, failed allocation M8/X16 and successful stores M16/X16."
+      }
+    },
+    {
+      "at": "08E167",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "Positioned subtype one helper.",
+      "notes": {
+        "08E167": "Save caller flags. The explicit SEP and REP prepare byte A and word indexes.",
+        "08E16C": "An unsuccessful allocation goes to status restoration."
+      }
+    },
+    {
+      "at": "08E170",
+      "count": 13,
+      "m": 8,
+      "x": 16,
+      "role": "Copy contact coordinates into a new slot.",
+      "notes": {
+        "08E170": "On failure skip every store.",
+        "08E177": "Type 1 ID $09.",
+        "08E17C": "Subtype one also takes the stationary branch.",
+        "08E181": "Copy caller +$33 and +$35 as integer X and Y.",
+        "08E18C": "Store the caller direct page at +$1A. The stationary path does not dereference that word."
+      }
+    },
+    {
+      "at": "08E18F",
+      "count": 1,
+      "m": 16,
+      "x": 16,
+      "role": "Restore the incoming flags.",
+      "notes": {
+        "08E18F": "PLP handles M16/X16 on success and M8/X16 on failure."
+      }
+    },
+    {
+      "at": "08E190",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Long return from subtype one helper.",
+      "notes": {
+        "08E190": "RTL is independent of caller width flags."
+      }
+    },
+    {
+      "at": "2AC0DC",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "Periodic producer of subtype $80.",
+      "notes": {
+        "2AC0DF": "Test $09CC modulo four.",
+        "2AC0E1": "An ineligible visit bypasses allocation and both random calls.",
+        "2AC0E3": "Reserve one type 1 slot, returning M8/X16."
+      }
+    },
+    {
+      "at": "2AC0E7",
+      "count": 30,
+      "m": 8,
+      "x": 16,
+      "role": "Set motion sign and randomize both starting coordinates.",
+      "notes": {
+        "2AC0E7": "With no slot, force byte widths and return without random draws.",
+        "2AC0EE": "Store effect ID $09.",
+        "2AC0F3": "Select sequence zero with bit 7 set for motion.",
+        "2AC0FA": "Copy source +$11 bit $40 to the direction byte.",
+        "2AC0FF": "Advance the RNG for X.",
+        "2AC106": "Bit zero becomes the sign choice. The next four bits give magnitude zero through fifteen.",
+        "2AC110": "Add the signed offset to integer X.",
+        "2AC113": "Advance again for Y.",
+        "2AC11A": "Use the same sign rule with magnitude zero through seven.",
+        "2AC124": "Add the signed offset to integer Y.",
+        "2AC127": "Force M8/X8 after either allocator outcome."
+      }
+    },
+    {
+      "at": "03830A",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "First paired producer call.",
+      "notes": {
+        "03830A": "Call the paired $09 emitter after the preceding request."
+      }
+    },
+    {
+      "at": "039C84",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Second paired producer call.",
+      "notes": {
+        "039C84": "The subsequent sequence request uses byte A."
+      }
+    },
+    {
+      "at": "039DEA",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "Rideroid G grounded effect request.",
+      "notes": {
+        "039DEC": "Require bit $04 in source +$2B.",
+        "039DF0": "Enter the periodic count-limited helper."
+      }
+    },
+    {
+      "at": "2AC04B",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "Shared boss reaction effect request.",
+      "notes": {
+        "2AC04B": "Compare the external task status against three.",
+        "2AC04D": "Skip this effect when the unsigned status is at least three.",
+        "2AC04F": "Enter the moving subtype $80 producer."
+      }
+    },
+    {
+      "at": "01864C",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "Positioned effect on a caller cleanup path.",
+      "notes": {
+        "01864C": "Use +$33 and +$35 before retiring the caller.",
+        "018650": "Decrement the caller count even when the effect pool is full.",
+        "018653": "Free the caller slot."
+      }
+    },
+    {
+      "at": "0188BE",
+      "count": 5,
+      "m": 8,
+      "x": 8,
+      "role": "Second subtype one cleanup path.",
+      "notes": {
+        "0188BE": "A failed effect request still rejoins cleanup.",
+        "0188C8": "Free the caller slot."
+      }
+    },
+    {
+      "at": "018DAE",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "Another effect before caller retirement.",
+      "notes": {
+        "018DAE": "Pass the position words through the shared initializer.",
+        "018DB8": "Tail-clear the caller."
+      }
+    },
+    {
+      "at": "018E33",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Positioned effect without immediate caller retirement.",
+      "notes": {
+        "018E33": "The local return follows the effect attempt directly."
+      }
+    },
+    {
+      "at": "01A9C2",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Positioned effect before a tail retirement.",
+      "notes": {
+        "01A9C2": "Request subtype one.",
+        "01A9C6": "Retire the caller."
+      }
+    },
+    {
+      "at": "01EA8D",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Bypassed countdown pair.",
+      "notes": {
+        "01EA8D": "This local decrement is decoded separately. The preceding BRA goes to $EA95. No ordinary entry edge reaches this pair.",
+        "01EA8F": "A hypothetical separate entry would display until zero, then fall into retirement."
+      }
+    }
+  ],
+  "fields": [
+    {
+      "base": "Type 1 ID $09 slot",
+      "offset": "+$00",
+      "size": 1,
+      "meaning": "Occupancy. The observed producers increment the free low byte from zero to one.",
+      "refs": [
+        "80D010",
+        "80D035",
+        "038C2F",
+        "08E172",
+        "2AC0E9"
+      ]
+    },
+    {
+      "base": "Type 1 ID $09 slot",
+      "offset": "+$01",
+      "size": 1,
+      "meaning": "Initialization latch. A nonzero value bypasses all initial stores.",
+      "refs": [
+        "01EA2F",
+        "01EA33"
+      ]
+    },
+    {
+      "base": "Type 1 ID $09 slot",
+      "offset": "+$05",
+      "size": 2,
+      "meaning": "Integer X. Motion includes the fractional byte at +$04.",
+      "refs": [
+        "038C5B",
+        "038C92",
+        "08E183",
+        "2AC110",
+        "01EA99"
+      ]
+    },
+    {
+      "base": "Type 1 ID $09 slot",
+      "offset": "+$08",
+      "size": 2,
+      "meaning": "Integer Y above the fraction at +$07.",
+      "refs": [
+        "038C41",
+        "038C8D",
+        "08E188",
+        "2AC124",
+        "01EA99"
+      ]
+    },
+    {
+      "base": "Type 1 ID $09 slot",
+      "offset": "+$0A",
+      "size": 1,
+      "meaning": "Pool-local selector $09.",
+      "refs": [
+        "80D018",
+        "80D03F",
+        "038C34",
+        "038C80",
+        "08E177",
+        "2AC0EE"
+      ]
+    },
+    {
+      "base": "Type 1 ID $09 slot",
+      "offset": "+$0B",
+      "size": 1,
+      "meaning": "Low seven bits select the sequence. Bit seven opts into decelerating X motion.",
+      "refs": [
+        "01EA4C",
+        "01EA4E",
+        "01EA54",
+        "01EA7D",
+        "038C37",
+        "08E17C",
+        "2AC0F3"
+      ]
+    },
+    {
+      "base": "Type 1 ID $09 slot",
+      "offset": "+$0C",
+      "size": 1,
+      "meaning": "Zero chooses right, any nonzero byte chooses left. There is no word dereference here.",
+      "refs": [
+        "01EA58",
+        "2AC0FA"
+      ]
+    },
+    {
+      "base": "Type 1 ID $09 slot",
+      "offset": "+$0E",
+      "size": 1,
+      "meaning": "Bit 7 is cleared on controller entry and managed by the display window. The restricted pass can reuse it.",
+      "refs": [
+        "80D016",
+        "80D04A",
+        "01EA95",
+        "01EAB5"
+      ]
+    },
+    {
+      "base": "Type 1 ID $09 slot",
+      "offset": "+$0F",
+      "size": 1,
+      "meaning": "Sequence flag bit seven arms the static removal check.",
+      "refs": [
+        "01EA81",
+        "01EA83"
+      ]
+    },
+    {
+      "base": "Type 1 ID $09 slot",
+      "offset": "+$11",
+      "size": 1,
+      "meaning": "Bits $30 from the player, bit $04 forced and bit $40 selected by motion direction.",
+      "refs": [
+        "01EA3E",
+        "01EA5E",
+        "01EA69"
+      ]
+    },
+    {
+      "base": "Type 1 ID $09 slot",
+      "offset": "+$12",
+      "size": 1,
+      "meaning": "Display byte $FF consumed by the common display path.",
+      "refs": [
+        "01EA46"
+      ]
+    },
+    {
+      "base": "Type 1 ID $09 slot",
+      "offset": "+$13",
+      "size": 1,
+      "meaning": "Remaining sequence count after the update. A marked static effect retires at one.",
+      "refs": [
+        "01EA85",
+        "01EA87"
+      ]
+    },
+    {
+      "base": "Type 1 ID $09 slot",
+      "offset": "+$16",
+      "size": 1,
+      "meaning": "Sequence group $17.",
+      "refs": [
+        "01EA42"
+      ]
+    },
+    {
+      "base": "Type 1 ID $09 slot",
+      "offset": "+$18",
+      "size": 1,
+      "meaning": "Initialized to zero.",
+      "refs": [
+        "01EA35"
+      ]
+    },
+    {
+      "base": "Type 1 ID $09 slot",
+      "offset": "+$1A",
+      "size": 2,
+      "meaning": "Signed horizontal velocity in 1/256 pixels per step on the moving branch. Caller address in the observed subtype one initializer.",
+      "refs": [
+        "08E18C",
+        "01EA70",
+        "01EA9F",
+        "01EAB1"
+      ]
+    },
+    {
+      "base": "Type 1 ID $09 slot",
+      "offset": "+$1C",
+      "size": 2,
+      "meaning": "Positive-up velocity $0200 on the moving path.",
+      "refs": [
+        "01EA75",
+        "01EA99"
+      ]
+    },
+    {
+      "base": "Type 1 ID $09 slot",
+      "offset": "+$1E",
+      "size": 1,
+      "meaning": "Seeded to $78. No path from the normal entry to the decrement was found.",
+      "refs": [
+        "01EA4A",
+        "01EA8D"
+      ]
+    },
+    {
+      "base": "Source actor",
+      "offset": "+$31",
+      "size": 1,
+      "meaning": "Count limiting successful periodic center placements to four.",
+      "refs": [
+        "038C66",
+        "038C79"
+      ]
+    },
+    {
+      "base": "Source actor",
+      "offset": "+$33",
+      "size": 2,
+      "meaning": "Caller-supplied X for subtype one.",
+      "refs": [
+        "08E181",
+        "08E183"
+      ]
+    },
+    {
+      "base": "Source actor",
+      "offset": "+$35",
+      "size": 2,
+      "meaning": "Caller-supplied Y for subtype one.",
+      "refs": [
+        "08E186",
+        "08E188"
+      ]
+    },
+    {
+      "base": "Source actor",
+      "offset": "+$11",
+      "size": 1,
+      "meaning": "Source direction mask for subtype $80.",
+      "refs": [
+        "2AC0F6",
+        "2AC0F8"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$09E9",
+      "size": 1,
+      "meaning": "Player flags providing bits $30 on initialization.",
+      "refs": [
+        "01EA37",
+        "01EA3A"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$09CC",
+      "size": 1,
+      "meaning": "Frame byte, tested modulo four in two producers.",
+      "refs": [
+        "038C6C",
+        "2AC0DC"
+      ]
+    }
+  ],
+  "pointers": [
+    {
+      "at": "80D04D",
+      "width": 3,
+      "bank": "00",
+      "target": "00D859",
+      "use": "80D04C",
+      "meaning": "Apply the display-window test."
+    },
+    {
+      "at": "80F665",
+      "width": 2,
+      "bank": "80",
+      "target": "80F708",
+      "use": "80D01C",
+      "meaning": "Ordinary type 1 entry $09."
+    },
+    {
+      "at": "80F665",
+      "width": 2,
+      "bank": "80",
+      "target": "80F708",
+      "use": "80D043",
+      "meaning": "The restricted pass uses the same word for an eligible slot."
+    },
+    {
+      "at": "80F709",
+      "width": 3,
+      "bank": "01",
+      "target": "01EA2F",
+      "use": "80F708",
+      "meaning": "Call with the slot as D and M8/X8."
+    },
+    {
+      "at": "01EA51",
+      "width": 3,
+      "bank": "08",
+      "target": "08C690",
+      "use": "01EA50",
+      "meaning": "Initialize using $08:C690, which restores M8/X8."
+    },
+    {
+      "at": "01EA7A",
+      "width": 3,
+      "bank": "08",
+      "target": "08C673",
+      "use": "01EA79",
+      "meaning": "$08:C673 preserves caller widths. This also runs on initialization."
+    },
+    {
+      "at": "01EA92",
+      "width": 3,
+      "bank": "00",
+      "target": "00DB5C",
+      "use": "01EA91",
+      "meaning": "Clear slot words +$00, +$02 and +$0E. The return is directly to the long-call bridge."
+    },
+    {
+      "at": "01EA96",
+      "width": 3,
+      "bank": "00",
+      "target": "00D859",
+      "use": "01EA95",
+      "meaning": "Tail-call the camera-relative display service. Outside its window the helper clears the contact byte without freeing this slot."
+    },
+    {
+      "at": "01EA9A",
+      "width": 3,
+      "bank": "00",
+      "target": "00D9AF",
+      "use": "01EA99",
+      "meaning": "Integrate before changing velocity. The service adds signed X and subtracts signed Y with preserved status."
+    },
+    {
+      "at": "01EAB6",
+      "width": 3,
+      "bank": "00",
+      "target": "00D859",
+      "use": "01EAB5",
+      "meaning": "M8/X8 tail call to the display service."
+    },
+    {
+      "at": "01EABC",
+      "width": 3,
+      "bank": "00",
+      "target": "00DB5C",
+      "use": "01EABB",
+      "meaning": "Clear occupancy and dispatch state after the final movement. The sign-crossing result was not stored."
+    },
+    {
+      "at": "038C2A",
+      "width": 3,
+      "bank": "00",
+      "target": "00DA97",
+      "use": "038C29",
+      "meaning": "Allocate from $1818. The service returns M8/X16 and leaves Y intact."
+    },
+    {
+      "at": "038C45",
+      "width": 3,
+      "bank": "08",
+      "target": "08CB42",
+      "use": "038C44",
+      "meaning": "One RNG advance per successful member. Its PHP and PLP preserve word A and indexes."
+    },
+    {
+      "at": "038C74",
+      "width": 3,
+      "bank": "00",
+      "target": "00DA97",
+      "use": "038C73",
+      "meaning": "Attempt one type 1 reservation. Both returns are M8/X16."
+    },
+    {
+      "at": "08E16D",
+      "width": 3,
+      "bank": "00",
+      "target": "00DA97",
+      "use": "08E16C",
+      "meaning": "An unsuccessful allocation goes to status restoration."
+    },
+    {
+      "at": "2AC0E4",
+      "width": 3,
+      "bank": "00",
+      "target": "00DA97",
+      "use": "2AC0E3",
+      "meaning": "Reserve one type 1 slot, returning M8/X16."
+    },
+    {
+      "at": "2AC100",
+      "width": 3,
+      "bank": "08",
+      "target": "08CB42",
+      "use": "2AC0FF",
+      "meaning": "Advance the RNG for X."
+    },
+    {
+      "at": "2AC114",
+      "width": 3,
+      "bank": "08",
+      "target": "08CB42",
+      "use": "2AC113",
+      "meaning": "Advance again for Y."
+    },
+    {
+      "at": "03830B",
+      "width": 2,
+      "bank": "03",
+      "target": "038C24",
+      "use": "03830A",
+      "meaning": "Call the paired $09 emitter after the preceding request."
+    },
+    {
+      "at": "039C85",
+      "width": 2,
+      "bank": "03",
+      "target": "038C24",
+      "use": "039C84",
+      "meaning": "The subsequent sequence request uses byte A."
+    },
+    {
+      "at": "039DF1",
+      "width": 2,
+      "bank": "03",
+      "target": "038C66",
+      "use": "039DF0",
+      "meaning": "Enter the periodic count-limited helper."
+    },
+    {
+      "at": "2AC050",
+      "width": 2,
+      "bank": "2A",
+      "target": "2AC0DC",
+      "use": "2AC04F",
+      "meaning": "Enter the moving subtype $80 producer."
+    },
+    {
+      "at": "2AC053",
+      "width": 2,
+      "bank": "2A",
+      "target": "2AC12A",
+      "use": "2AC052",
+      "meaning": "JMP in shared boss reaction effect request."
+    },
+    {
+      "at": "01864D",
+      "width": 3,
+      "bank": "08",
+      "target": "08E167",
+      "use": "01864C",
+      "meaning": "Use +$33 and +$35 before retiring the caller."
+    },
+    {
+      "at": "018654",
+      "width": 3,
+      "bank": "00",
+      "target": "00DB67",
+      "use": "018653",
+      "meaning": "Free the caller slot."
+    },
+    {
+      "at": "0188BF",
+      "width": 3,
+      "bank": "08",
+      "target": "08E167",
+      "use": "0188BE",
+      "meaning": "A failed effect request still rejoins cleanup."
+    },
+    {
+      "at": "0188C9",
+      "width": 3,
+      "bank": "00",
+      "target": "00DB67",
+      "use": "0188C8",
+      "meaning": "Free the caller slot."
+    },
+    {
+      "at": "018DAF",
+      "width": 3,
+      "bank": "08",
+      "target": "08E167",
+      "use": "018DAE",
+      "meaning": "Pass the position words through the shared initializer."
+    },
+    {
+      "at": "018DB9",
+      "width": 3,
+      "bank": "00",
+      "target": "00DB67",
+      "use": "018DB8",
+      "meaning": "Tail-clear the caller."
+    },
+    {
+      "at": "018E34",
+      "width": 3,
+      "bank": "08",
+      "target": "08E167",
+      "use": "018E33",
+      "meaning": "The local return follows the effect attempt directly."
+    },
+    {
+      "at": "01A9C3",
+      "width": 3,
+      "bank": "08",
+      "target": "08E167",
+      "use": "01A9C2",
+      "meaning": "Request subtype one."
+    },
+    {
+      "at": "01A9C7",
+      "width": 3,
+      "bank": "00",
+      "target": "00DB67",
+      "use": "01A9C6",
+      "meaning": "Retire the caller."
+    }
+  ],
+  "gaps": [
+    "Subtype $80 horizontal movement has an asymmetric end test. Starting at +192, 32 integrations reach zero after subtracting six, then a 33rd integration leaves X unchanged and exits. Starting at -192, the 32nd integration reaches zero and exits immediately. Before any external interruption both paths accumulate 3168/256 pixels of horizontal travel in opposite directions. Y moves up 66 or 64 pixels respectively. Display is attempted 32 or 31 times. These counts are active controller visits including initialization, independent of whether the display window admits a frame.",
+    "The otherwise plausible 120-tick timeout is bypassed. $01:EA8B branches over $01:EA8D and $01:EA8F. No local entry edge was observed, and a bounded search of the reviewed logic banks found no direct short call in bank $01 or long call targeting $01:EA8D. Indirect external entry remains unproven. Static lifetimes depend on post-update flags and counts at +$0F and +$13. Sequence content was excluded.",
+    "For admission to display, $00:D859 tests unsigned word values X - camera X + 32 below 320 and Y - camera Y + 16 below 256. Rejection writes zero to +$0E and returns without retiring. The integer positions initialized by the producers leave fractional bytes unspecified. No identity, player ownership or parent-following behavior is inferred from the subtype one store to +$1A.",
+    "The caller list follows explicit ID stores and selected references, without claiming exhaustive reachability. A numeric ID in the weapon, projectile or type 3 tables denotes a different slot controller. No gameplay, assets, timing traces or host tests were run.",
+    "The Rideroid G review identifies the periodic $03:9DF0 route. The inspected managed files expose landing and weapon handling, but do not establish a matching four-success counter, small-slot pressure or $09 motion implementation. The shared boss task invokes $2A:C0DC below status three. The separate auxiliary countdown at $2A:C12A must not be used as this effect lifetime."
+  ]
+}

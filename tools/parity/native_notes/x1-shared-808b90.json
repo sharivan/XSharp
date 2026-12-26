@@ -1,0 +1,1366 @@
+{
+  "id": "x1-shared-808b90",
+  "game": "X1",
+  "title": "VRAM initialization at $80:8B90 and the two destination selectors",
+  "summary": "X1 USA 1.0 uses a short in-bank service with byte registers. X indexes the high address byte in DBR $86. X=0 initializes VRAM words $1000-$10FF and X=1 selects $0000-$00FF. With normal port access, each call writes 256 words through $2118/$2119 in sixteen groups of two eight-word runs. Fifteen adjacent pairs reload X between calls. Setup at $991B additionally repeats selector one after yielding. The retry and transition handlers test their own RAM flags and consume the VRAM side effect. The XSharp loader has a corresponding 512-byte initialization at its normalized offset zero.",
+  "sources": [
+    "MegaEDXCore/MegaEDX/MMXCore.cs",
+    "XSharp/Engine/BaseEngine.cs",
+    "XSharp/Engine/Entities/PlayerX1Victory.cs",
+    "docs/parity/native-code/x1/x1-boot-scheduler.md",
+    "docs/parity/native-code/x1/x1-checkpoint-loader.md",
+    "docs/parity/native-code/x1/x1-life-cycle.md",
+    "docs/parity/native-code/x1/x1-boss-victory.md"
+  ],
+  "blocks": [
+    {
+      "at": "008003",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Native reset uses a long jump from the low LoROM mirror. M and X stay byte-wide after the reset XCE.",
+      "notes": {
+        "008003": "The target bank is explicit. Later in-bank calls inherit PBR $80."
+      }
+    },
+    {
+      "at": "808007",
+      "count": 10,
+      "m": 8,
+      "x": 8,
+      "role": "Establish the startup data bank independently of the code bank.",
+      "notes": {
+        "808016": "The alternate long branch from $80:9B98 rejoins here.",
+        "80801B": "Load the data bank for absolute indexed reads.",
+        "80801E": "DBR becomes $86. The low WRAM and I/O windows are also accessible in this bank."
+      }
+    },
+    {
+      "at": "808B83",
+      "count": 2,
+      "m": 16,
+      "x": 8,
+      "role": "Exit of the preceding transfer routine, separate from both entry points below.",
+      "notes": {
+        "808B83": "On the $8B40 branch, the preceding REP at $8B39 widened A and kept the byte index width. Force both widths to eight.",
+        "808B85": "No fallthrough into the direct-page wrapper."
+      }
+    },
+    {
+      "at": "808B86",
+      "count": 6,
+      "m": 8,
+      "x": 8,
+      "role": "Long-return variant preserves the caller direct page and temporarily sets D to zero.",
+      "notes": {
+        "808B86": "Push the full D register. X is still the unsigned table index.",
+        "808B8A": "Pull the literal zero as D, making the working byte $00:0002.",
+        "808B8B": "Enter the same short-return body. The wrapper sets neither widths nor DBR.",
+        "808B8E": "Restoring D also sets N and Z from D. Carry from the final comparison survives.",
+        "808B8F": "This path needs a long return frame. External use of this variant is unresolved."
+      }
+    },
+    {
+      "at": "808B90",
+      "count": 32,
+      "m": 8,
+      "x": 8,
+      "role": "Direct CPU writes to the VRAM data ports. The observed calls enter with M8 and X8, native mode, DBR $86 and a writable D+$02.",
+      "notes": {
+        "808B90": "X selects the destination. Incoming accumulator, Y and carry are disposable.",
+        "808B92": "VMAIN $80 selects a one-word step on the high-port access with no address translation.",
+        "808B95": "Only VMADDL is cleared in this width.",
+        "808B98": "Read one high address byte from $86:812F+X. X=0 gives $10 and X=1 gives $00. No bounds check.",
+        "808B9B": "VMADD now points to word $1000 or $0000, equivalent to byte $2000 or $0000.",
+        "808B9E": "Count sixteen ordinals from zero.",
+        "808BA0": "Save exactly one byte for the outer loop.",
+        "808BA1": "Make a shiftable copy. Four right shifts consume its low nibble.",
+        "808BA3": "Process two successive bit pairs per ordinal.",
+        "808BA7": "Shift the first bit of this pair into carry.",
+        "808BA9": "A clear bit leaves A at zero. A set bit takes the decrement to $FF.",
+        "808BAC": "Hold that first mask in the hidden accumulator byte.",
+        "808BAF": "Extract the second bit. The second LDA has already discarded the previous hidden byte.",
+        "808BB1": "Again skip the decrement on zero carry.",
+        "808BB4": "Restore the first mask to the low byte and place the second in the high byte.",
+        "808BB5": "The destination index is dead. Reuse X for eight iterations.",
+        "808BB7": "Widen only A for each run of writes.",
+        "808BB9": "Write both $2118 and $2119 in order. The latter advances the word address.",
+        "808BBD": "Repeat for X=7 through 0. The final decrement leaves X=$FF.",
+        "808BBF": "Restore M8 before constructing the next pair or pulling the saved byte.",
+        "808BC2": "Y=1 repeats with the remaining bits 2 and 3. Y=0 finishes this ordinal.",
+        "808BC4": "Recover the ordinal in low A. B retains the last high mask.",
+        "808BC8": "Unsigned comparison repeats until A reaches $10. Each ordinal issues sixteen word stores.",
+        "808BCA": "Direct return leaves A=$10, B=$FF, X=$FF, Y=0, C=Z=1, N=0 and D+$02=0. V, D, DBR and stack depth are preserved. Both widths are eight."
+      }
+    },
+    {
+      "at": "808BCB",
+      "count": 9,
+      "m": 8,
+      "x": 8,
+      "role": "Separate HDMA shutdown reached by explicit caller instructions after the VRAM pass.",
+      "notes": {
+        "808BCB": "Clear seven one-byte slots at stride seven, starting here.",
+        "808BDD": "The seventh slot is $0ACB.",
+        "808BE0": "Disable all channels in HDMAEN. The preceding RTS keeps this out of the $8B90 contract."
+      }
+    },
+    {
+      "at": "808995",
+      "count": 17,
+      "m": 8,
+      "x": 8,
+      "role": "Transition prelude used before several pairs. Inspect the brightness shadow in byte mode.",
+      "notes": {
+        "808995": "Force byte indices before loading X=2 and Y=1.",
+        "80899B": "Force both widths to eight at the loop head.",
+        "8089A1": "Exit when the low nibble is zero.",
+        "8089A3": "Use a separate scratch byte for the decrement amount.",
+        "8089AA": "Keep a nonnegative result or clamp a negative result to zero.",
+        "8089AE": "Update the shadow before handing the delay count in X to the scheduler via A.",
+        "8089B4": "Recheck the low nibble on resumption."
+      }
+    },
+    {
+      "at": "8089B6",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Blanking request before selected reset sequences.",
+      "notes": {
+        "8089B8": "Set bit 7 in the display shadow. Hardware acceptance is unobserved.",
+        "8089BA": "Tail into the scheduler. The following selector loads use byte indices."
+      }
+    },
+    {
+      "at": "808A45",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "Cleanup variant used by both short calls and tail jumps after setup.",
+      "notes": {
+        "808A45": "Starts a separate buffer cleanup.",
+        "808A4A": "Set the low three bits of D+$A2.",
+        "808A4C": "The scheduler receives the existing return frame."
+      }
+    },
+    {
+      "at": "80DB55",
+      "count": 15,
+      "m": 8,
+      "x": 8,
+      "role": "Separate low-WRAM reset, often between $891B and $8BCB.",
+      "notes": {
+        "80DB55": "Save DBR and then status.",
+        "80DB5C": "DBR is temporarily zero.",
+        "80DB5D": "Use 16-bit accumulator and indices for the word loop.",
+        "80DB65": "Zero $09D1 words, starting at $00:0BA8.",
+        "80DB6B": "Advance two bytes per word through $00:1F49 inclusive.",
+        "80DB6D": "Restore saved widths. The shown setup paths entered with M8 and X8."
+      }
+    },
+    {
+      "at": "80DB6E",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Return to the setup path with its original data bank.",
+      "notes": {
+        "80DB6E": "Restore DBR and set N/Z from that bank. X and Y are disposable."
+      }
+    },
+    {
+      "at": "80953F",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Mode dispatch with byte indices and program-bank word pointers.",
+      "notes": {
+        "80953F": "Use D+$D2 as a byte offset, already scaled by two.",
+        "809541": "The setup, stage and exhausted-life routes selected below have offsets $02, $04 and $0A."
+      }
+    },
+    {
+      "at": "809579",
+      "count": 8,
+      "m": 8,
+      "x": 8,
+      "role": "Setup route reestablishes M8 before its inner dispatch.",
+      "notes": {
+        "809579": "Widen A only for two pairs of coordinate words.",
+        "809587": "Return to M8 with X still byte-wide.",
+        "80958B": "D+$D3=$16 reads the last of twelve consecutive words at $80:958E."
+      }
+    },
+    {
+      "at": "80991B",
+      "count": 37,
+      "m": 8,
+      "x": 8,
+      "role": "Setup state $16 requests both destinations, then explicitly repeats selector one after a scheduler call.",
+      "notes": {
+        "80991D": "Write $09 to BGMODE.",
+        "809922": "Store the setup flag at its explicit long address.",
+        "809926": "First selector, X=0.",
+        "80992B": "Reload X=1 because the first call depleted the index counter.",
+        "809930": "Proceed directly to display setup without a return-code test.",
+        "809933": "The later WRAM clear has its own bank switch.",
+        "809936": "HDMA shutdown is another independent call.",
+        "80993E": "The operand explicitly includes bank $82.",
+        "809942": "Yield before repeating only the lower VRAM window.",
+        "809945": "Select one again even though setup already ran both passes.",
+        "80994A": "Set Y independently for the following loader.",
+        "809952": "Form the next Y value as 2 * stage + 4.",
+        "809963": "Keep $1F81 clear when $1F7F is zero. Otherwise set it to three.",
+        "80996F": "Select the stage route and clear its nested states."
+      }
+    },
+    {
+      "at": "809976",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Stage route uses a second D+$D3 word table.",
+      "notes": {
+        "809978": "Even offsets $00 through $0C select seven consecutive handlers. The individual $8B90 selectors are immediate operands within those handlers."
+      }
+    },
+    {
+      "at": "809989",
+      "count": 32,
+      "m": 8,
+      "x": 8,
+      "role": "First pass through stage setup. A nonzero D+$D4 skips both VRAM writes.",
+      "notes": {
+        "80998B": "Go directly to the coordinate update on subsequent visits.",
+        "80998D": "Advance the latch before either call.",
+        "80998F": "Issue X=0 first.",
+        "809994": "Reissue X=1 before selecting a separate load with Y=$20.",
+        "80999B": "No branch uses the carry or zero returned by $8B90.",
+        "8099B2": "When $1F82 is set, bypass $DB70. Both VRAM passes already ran.",
+        "8099BC": "Latch the setup visit.",
+        "8099BF": "Widen A for the coordinate updates.",
+        "8099C4": "D+$D7 stores a word on this path.",
+        "8099D4": "Leave both widths at eight."
+      }
+    },
+    {
+      "at": "8099D7",
+      "count": 9,
+      "m": 8,
+      "x": 8,
+      "role": "Repeat path from $998B bypasses initialization.",
+      "notes": {
+        "8099D7": "Clear carry and widen A.",
+        "8099E2": "Compare the updated word with the stored goal.",
+        "8099E4": "Equality shares the same tail as the negative comparison.",
+        "8099E6": "A nonnegative, unequal subtraction diverts to $99ED with M16.",
+        "8099E8": "Restore the byte accumulator on this tail."
+      }
+    },
+    {
+      "at": "8099ED",
+      "count": 12,
+      "m": 16,
+      "x": 8,
+      "role": "Overshoot path restores the target and advances the stage state.",
+      "notes": {
+        "8099EF": "Use the stored target for both coordinates.",
+        "8099F5": "Restore M8 before the direct-page swap.",
+        "8099FC": "Call with D=$0BA8. This direct-page change occurs after the earlier $8B90 passes.",
+        "809A00": "Recover the original D before updating D+$D3.",
+        "809A03": "Advance to offset two and reset the latch."
+      }
+    },
+    {
+      "at": "809B39",
+      "count": 26,
+      "m": 8,
+      "x": 8,
+      "role": "Stage offset $06 tests completion and available lives before the two calls.",
+      "notes": {
+        "809B48": "Return at $9B85 until $1F0B becomes nonzero.",
+        "809B57": "A zero stock skips this pair and selects mode $0A instead.",
+        "809B59": "Consume one remaining life.",
+        "809B5E": "Set mode $04 with both nested offsets zero.",
+        "809B64": "Finish the brightness transition first.",
+        "809B67": "Initialize the higher word range first.",
+        "809B6C": "Immediately select the lower word range.",
+        "809B71": "No test of returned registers precedes display reset.",
+        "809B7A": "Tail into the same cleanup that other paths call with JSR."
+      }
+    },
+    {
+      "at": "809B7D",
+      "count": 5,
+      "m": 8,
+      "x": 8,
+      "role": "Exhausted stock and early-return join.",
+      "notes": {
+        "809B7F": "Schedule mode $0A, which later reaches the pair at $9D91 and $9D96.",
+        "809B85": "Both branches return with M8 and X8."
+      }
+    },
+    {
+      "at": "809B86",
+      "count": 8,
+      "m": 8,
+      "x": 8,
+      "role": "Stage offset $08 gates the next transition.",
+      "notes": {
+        "809B8F": "Bit 7 clear skips both follow-up routes.",
+        "809B96": "Bit 4 of $213F clear selects the transition. A set bit takes the long startup jump.",
+        "809B98": "Bank $80 is part of this jump operand."
+      }
+    },
+    {
+      "at": "809B9C",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "Select transition substate zero.",
+      "notes": {
+        "809B9E": "Choose stage offset $0A while preserving D+$D2=$04."
+      }
+    },
+    {
+      "at": "809BA3",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Transition dispatch within stage offset $0A.",
+      "notes": {
+        "809BA5": "Use D+$D4 as the byte offset in the five-word table at $80:9BA8."
+      }
+    },
+    {
+      "at": "809BB2",
+      "count": 8,
+      "m": 8,
+      "x": 8,
+      "role": "Substate zero arms a byte countdown.",
+      "notes": {
+        "809BB7": "Select offset two for the next visit.",
+        "809BC0": "Load $3C. Count dispatches separately from hardware frames."
+      }
+    },
+    {
+      "at": "809BC3",
+      "count": 32,
+      "m": 8,
+      "x": 8,
+      "role": "Transition substate two performs one pair on expiry and then evaluates progression.",
+      "notes": {
+        "809BC5": "A nonzero decremented count returns immediately via $9BC2.",
+        "809BC9": "Move to offset four before the reset sequence.",
+        "809BCF": "Run the brightness transition.",
+        "809BD5": "Select X=0 for the first pass.",
+        "809BDA": "Select X=1 for the second.",
+        "809BDF": "Begin display, low-WRAM and HDMA cleanup.",
+        "809BEE": "Skip $ABB0 when $1FA0 is nonzero.",
+        "809BF3": "Repeat cleanup from $891B. This repeat omits $8B90.",
+        "809C04": "Skip $EFD4 when $1F7B equals four.",
+        "809C09": "Use flags from the separate eight-record test.",
+        "809C0C": "Only a complete result advances to $9C13. The earlier $8B90 flags are dead.",
+        "809C0E": "Clear both mode offsets and return on incomplete progress or a later bit-6 rejection."
+      }
+    },
+    {
+      "at": "80A001",
+      "count": 13,
+      "m": 8,
+      "x": 8,
+      "role": "Progress predicate used at $9C09.",
+      "notes": {
+        "80A003": "Begin at byte offset $0E of eight records with stride two.",
+        "80A007": "BIT transfers source bit 6 into V.",
+        "80A00A": "A clear source bit leaves the new low bit zero.",
+        "80A00E": "Set bit zero of the accumulator in scratch RAM.",
+        "80A012": "Test offsets $0E, $0C down to $00.",
+        "80A016": "Return Z set only when all eight source bits were set."
+      }
+    },
+    {
+      "at": "809C13",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "Split the complete-progress path.",
+      "notes": {
+        "809C18": "Values other than four take the bit gate for a second pair.",
+        "809C1A": "Exactly four redirects to setup via a mode change."
+      }
+    },
+    {
+      "at": "809C1D",
+      "count": 29,
+      "m": 8,
+      "x": 8,
+      "role": "Second pair gated on $1F7C bit 6 being clear.",
+      "notes": {
+        "809C20": "Reject an already set bit by returning through $9C0E.",
+        "809C24": "Select stage value nine.",
+        "809C29": "Latch bit 6 before requesting either pass.",
+        "809C2C": "Clear the checkpoint byte.",
+        "809C2F": "Reinitialize the high word range.",
+        "809C34": "Reinitialize the low word range.",
+        "809C39": "Replace Y with $12 for the long call. No returned register is tested.",
+        "809C44": "Run display reset after the additional load.",
+        "809C53": "Compute the stage-dependent load index again.",
+        "809C60": "Set $1F81 to three before yielding."
+      }
+    },
+    {
+      "at": "809C8F",
+      "count": 9,
+      "m": 8,
+      "x": 8,
+      "role": "The value-four route schedules the original setup handler.",
+      "notes": {
+        "809C9C": "D+$D2=$02 selects $9579.",
+        "809CA0": "D+$D3=$16 then selects $991B with the extra X=1 pass."
+      }
+    },
+    {
+      "at": "809D4C",
+      "count": 10,
+      "m": 8,
+      "x": 8,
+      "role": "Stage offset $0C uses the same pair, then tails to a distinct target.",
+      "notes": {
+        "809D4F": "Set X=0 after the brightness prelude.",
+        "809D54": "Reload X=1.",
+        "809D59": "Continue through the usual four cleanup calls.",
+        "809D65": "Jump to $A520 with the caller return frame."
+      }
+    },
+    {
+      "at": "809D6A",
+      "count": 28,
+      "m": 8,
+      "x": 8,
+      "role": "Mode $0A places its pair after the initial display calls and scheduler yield.",
+      "notes": {
+        "809D70": "Clear the stage setup latch.",
+        "809D82": "This call explicitly targets $82:8000.",
+        "809D88": "A second four-byte instruction targets $82:8011.",
+        "809D8F": "Initialize the higher window.",
+        "809D94": "Then initialize the lower window.",
+        "809D99": "Continue without testing carry.",
+        "809DAA": "Reset life stock to two before clearing all mode offsets."
+      }
+    },
+    {
+      "at": "80852C",
+      "count": 16,
+      "m": 8,
+      "x": 8,
+      "role": "First task registered by the startup scheduler. The same two selectors occur before stage dispatch.",
+      "notes": {
+        "80853E": "The preceding setup call includes its bank byte.",
+        "808542": "X=0 reaches the higher VRAM address.",
+        "808547": "Reload X=1 for the lower address.",
+        "80854E": "Replace the display shadow independently of the service flags."
+      }
+    },
+    {
+      "at": "8085BF",
+      "count": 9,
+      "m": 8,
+      "x": 8,
+      "role": "After the delay, both passes precede the cleanup at $8A45.",
+      "notes": {
+        "8085CA": "Initialize selector zero.",
+        "8085CF": "Reload selector one."
+      }
+    },
+    {
+      "at": "808C8D",
+      "count": 13,
+      "m": 8,
+      "x": 8,
+      "role": "Setup writes $02 to D+$39 and clears $0BA1 before the pair.",
+      "notes": {
+        "808C98": "Initialize selector zero.",
+        "808C9D": "Reload selector one.",
+        "808CAB": "Tail to cleanup after the HDMA reset."
+      }
+    },
+    {
+      "at": "80907F",
+      "count": 14,
+      "m": 8,
+      "x": 8,
+      "role": "This path copies $7F:840C into $1F81 ahead of the same pair.",
+      "notes": {
+        "809091": "Initialize selector zero.",
+        "809096": "Reload selector one.",
+        "8090A4": "Jump to cleanup after both passes."
+      }
+    },
+    {
+      "at": "8091B5",
+      "count": 15,
+      "m": 8,
+      "x": 8,
+      "role": "After the brightness call and a clear of $0BA1, initialize both windows.",
+      "notes": {
+        "8091C6": "Initialize selector zero.",
+        "8091CB": "Reload selector one."
+      }
+    },
+    {
+      "at": "80932B",
+      "count": 8,
+      "m": 8,
+      "x": 8,
+      "role": "The second $9319 dispatch slot enters directly at the first selector load.",
+      "notes": {
+        "80932B": "Initialize selector zero.",
+        "809330": "Reload selector one."
+      }
+    },
+    {
+      "at": "809519",
+      "count": 15,
+      "m": 8,
+      "x": 8,
+      "role": "After $9517 restores byte A, clear D+$D2 and D+$D3 before the pair.",
+      "notes": {
+        "809529": "Initialize selector zero.",
+        "80952E": "Reload selector one.",
+        "80953C": "Tail into cleanup."
+      }
+    },
+    {
+      "at": "8095CA",
+      "count": 15,
+      "m": 8,
+      "x": 8,
+      "role": "Advance D+$D3 to two before the pair. A long call follows the second pass.",
+      "notes": {
+        "8095CE": "Initialize selector zero.",
+        "8095D3": "Reload selector one.",
+        "8095DA": "Program bank $82 is encoded in this operand."
+      }
+    },
+    {
+      "at": "809314",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "An additional indexed path into the service pair at $932B.",
+      "notes": {
+        "809314": "Double the byte index and transfer it into X.",
+        "809316": "Use the second word for byte offset two."
+      }
+    },
+    {
+      "at": "809E00",
+      "count": 5,
+      "m": 8,
+      "x": 8,
+      "role": "Isolated selector-zero call within the stage loader.",
+      "notes": {
+        "809E03": "Only the higher window is selected here.",
+        "809E08": "A yield immediately follows. There is no adjacent selector-one pass."
+      }
+    },
+    {
+      "at": "809FDC",
+      "count": 16,
+      "m": 8,
+      "x": 8,
+      "role": "Isolated selector-one call before a distinct WRAM initialization.",
+      "notes": {
+        "809FDC": "Only the lower VRAM window is requested here.",
+        "809FE1": "The caller next widens both widths and reads a new value into A.",
+        "809FF1": "Store to bank $7F independently of the VRAM ports.",
+        "809FF7": "Decrement by two and repeat through zero.",
+        "809FF9": "Restore both byte widths before the next call."
+      }
+    }
+  ],
+  "fields": [
+    {
+      "base": "Direct page D",
+      "offset": "+$02",
+      "size": 1,
+      "meaning": "Disposable copy of the current ordinal, shifted right twice per pair. Zero on exit. The wrapper forces D=0. Direct calls use the existing D.",
+      "refs": [
+        "808BA1",
+        "808BA7",
+        "808BAF"
+      ]
+    },
+    {
+      "base": "Direct page D",
+      "offset": "+$00",
+      "size": 1,
+      "meaning": "Separate scratch for brightness decrement or packed progress bits. The VRAM service itself uses only D+$02.",
+      "refs": [
+        "8089A3",
+        "8089A8",
+        "80A001",
+        "80A005",
+        "80A00E",
+        "80A014"
+      ]
+    },
+    {
+      "base": "Direct page D",
+      "offset": "+$B3",
+      "size": 1,
+      "meaning": "Display shadow. The low nibble controls the countdown and the final stored value sets bit 7.",
+      "refs": [
+        "80899D",
+        "8089A5",
+        "8089AE",
+        "8089B8"
+      ]
+    },
+    {
+      "base": "Direct page D",
+      "offset": "+$D2",
+      "size": 1,
+      "meaning": "Outer mode, an even byte offset into the $80:9544 program-bank word table.",
+      "refs": [
+        "80953F",
+        "80996F",
+        "809B5E",
+        "809B7F",
+        "809C0E",
+        "809C9C",
+        "809DAD"
+      ]
+    },
+    {
+      "base": "Direct page D",
+      "offset": "+$D3",
+      "size": 1,
+      "meaning": "Inner byte offset into $80:958E in mode two and $80:997B in mode four.",
+      "refs": [
+        "809589",
+        "809976",
+        "809B60",
+        "809B9E",
+        "809CA0"
+      ]
+    },
+    {
+      "base": "Direct page D",
+      "offset": "+$D4",
+      "size": 1,
+      "meaning": "First-visit latch in stage offset zero. At offset $0A the same byte is an even offset into $80:9BA8.",
+      "refs": [
+        "809989",
+        "80998D",
+        "809BA3",
+        "809BB7",
+        "809BC9"
+      ]
+    },
+    {
+      "base": "Direct page D",
+      "offset": "+$D7",
+      "size": 1,
+      "meaning": "Transition countdown, decremented once per substate-two visit.",
+      "refs": [
+        "809BC0",
+        "809BC3",
+        "809BCD"
+      ]
+    },
+    {
+      "base": "Direct page D",
+      "offset": "+$D7",
+      "size": 2,
+      "meaning": "Coordinate goal when the stage offset is zero. This path uses the adjacent high byte.",
+      "refs": [
+        "8099C4",
+        "8099E2",
+        "8099ED"
+      ]
+    },
+    {
+      "base": "Selector bytes in data bank $86",
+      "offset": "$812F + X",
+      "size": 1,
+      "meaning": "Unsigned high byte of the VRAM word address. The read uses a one-byte stride. The two observed selector values map to $10 and $00. The code bank at $80:812F has different data.",
+      "refs": [
+        "80801E",
+        "808B98"
+      ]
+    },
+    {
+      "base": "I/O window in DBR $86",
+      "offset": "+$2115",
+      "size": 1,
+      "meaning": "VMAIN is overwritten with $80. The hardware increments VMADD by one word on access to $2119.",
+      "refs": [
+        "808B92"
+      ]
+    },
+    {
+      "base": "I/O window in DBR $86",
+      "offset": "+$2116",
+      "size": 2,
+      "meaning": "VMADDL and VMADDH are written separately. Starting words are $1000 or zero. Normal sequential advancement leaves $1100 or $0100 after 256 stores.",
+      "refs": [
+        "808B95",
+        "808B9B",
+        "808BB9"
+      ]
+    },
+    {
+      "base": "I/O window in DBR $86",
+      "offset": "+$2118",
+      "size": 2,
+      "meaning": "Low and high VRAM data ports. M16 issues two bus writes per STA, 512 data bytes per call. The service never requests DMA.",
+      "refs": [
+        "808BB7",
+        "808BB9",
+        "808BBF"
+      ]
+    },
+    {
+      "base": "I/O window in DBR $86",
+      "offset": "+$420C",
+      "size": 1,
+      "meaning": "HDMA enable mask cleared independently by the following helper.",
+      "refs": [
+        "808BE0"
+      ]
+    },
+    {
+      "base": "Low WRAM mirror",
+      "offset": "+$0AA1",
+      "size": 1,
+      "meaning": "First of seven cleared bytes with stride seven, ending at $0ACB before the HDMA mask is reset.",
+      "refs": [
+        "808BCB",
+        "808BCE",
+        "808BD1",
+        "808BD4",
+        "808BD7",
+        "808BDA",
+        "808BDD"
+      ]
+    },
+    {
+      "base": "Low WRAM mirror",
+      "offset": "+$1F0B",
+      "size": 1,
+      "meaning": "Zero postpones the remaining-life decision at stage offset six.",
+      "refs": [
+        "809B45",
+        "809B48"
+      ]
+    },
+    {
+      "base": "Low WRAM mirror",
+      "offset": "+$1F23",
+      "size": 1,
+      "meaning": "Bit 7 gates entry to the transition decision at offset eight.",
+      "refs": [
+        "809B8C",
+        "809B8F"
+      ]
+    },
+    {
+      "base": "Low WRAM mirror",
+      "offset": "+$1F7A",
+      "size": 1,
+      "meaning": "Stage number used to form the later load index. Value nine is stored before the second transition pair.",
+      "refs": [
+        "809952",
+        "809C24",
+        "809C53",
+        "809C97"
+      ]
+    },
+    {
+      "base": "Low WRAM mirror",
+      "offset": "+$1F7B",
+      "size": 1,
+      "meaning": "Value four redirects the complete-progress path to mode two.",
+      "refs": [
+        "809BFF",
+        "809C13"
+      ]
+    },
+    {
+      "base": "Low WRAM mirror",
+      "offset": "+$1F7C",
+      "size": 1,
+      "meaning": "Bit 6 rejects a repeated transition pair and is latched before the calls on first use.",
+      "refs": [
+        "809C1D",
+        "809C29"
+      ]
+    },
+    {
+      "base": "Low WRAM mirror",
+      "offset": "+$1F80",
+      "size": 1,
+      "meaning": "Remaining life stock. A nonzero byte is consumed before a retry. The alternate mode writes two.",
+      "refs": [
+        "809B54",
+        "809B59",
+        "809DAA"
+      ]
+    },
+    {
+      "base": "Low WRAM mirror",
+      "offset": "+$1F82",
+      "size": 1,
+      "meaning": "Stage setup flag checked after the first pair. Zero allows $DB70.",
+      "refs": [
+        "8099AF",
+        "8099BC",
+        "809BB2",
+        "809D70"
+      ]
+    },
+    {
+      "base": "Low WRAM mirror",
+      "offset": "+$1F88",
+      "size": 1,
+      "meaning": "First of eight tested bytes at stride two. Each bit 6 contributes one bit to the $A001 result.",
+      "refs": [
+        "80A003",
+        "80A007",
+        "80A010",
+        "80A011"
+      ]
+    }
+  ],
+  "pointers": [
+    {
+      "at": "008004",
+      "width": 3,
+      "bank": "80",
+      "target": "808007",
+      "use": "008003",
+      "meaning": "Reset continues at the high-bank mirror. Operand includes the program bank."
+    },
+    {
+      "at": "809546",
+      "width": 2,
+      "bank": "80",
+      "target": "809579",
+      "use": "809541",
+      "meaning": "Mode $02 selects setup. Word in program bank $80."
+    },
+    {
+      "at": "809548",
+      "width": 2,
+      "bank": "80",
+      "target": "809976",
+      "use": "809541",
+      "meaning": "Mode $04 selects the stage table. Word in program bank $80."
+    },
+    {
+      "at": "80954E",
+      "width": 2,
+      "bank": "80",
+      "target": "809D6A",
+      "use": "809541",
+      "meaning": "Mode $0A selects the exhausted-stock route. Word in program bank $80."
+    },
+    {
+      "at": "8095A4",
+      "width": 2,
+      "bank": "80",
+      "target": "80991B",
+      "use": "80958B",
+      "meaning": "Setup offset $16 performs a pair and an extra selector-one pass. Word in program bank $80."
+    },
+    {
+      "at": "80997B",
+      "width": 2,
+      "bank": "80",
+      "target": "809989",
+      "use": "809978",
+      "meaning": "Stage offset zero checks the first-visit latch. Word in program bank $80."
+    },
+    {
+      "at": "809981",
+      "width": 2,
+      "bank": "80",
+      "target": "809B39",
+      "use": "809978",
+      "meaning": "Stage offset six checks the exit and stock bytes. Word in program bank $80."
+    },
+    {
+      "at": "809983",
+      "width": 2,
+      "bank": "80",
+      "target": "809B86",
+      "use": "809978",
+      "meaning": "Stage offset eight checks the transition flag. Word in program bank $80."
+    },
+    {
+      "at": "809985",
+      "width": 2,
+      "bank": "80",
+      "target": "809BA3",
+      "use": "809978",
+      "meaning": "Stage offset $0A dispatches by D+$D4. Word in program bank $80."
+    },
+    {
+      "at": "809987",
+      "width": 2,
+      "bank": "80",
+      "target": "809D4C",
+      "use": "809978",
+      "meaning": "Stage offset $0C ends at $A520 after cleanup. Word in program bank $80."
+    },
+    {
+      "at": "809BA8",
+      "width": 2,
+      "bank": "80",
+      "target": "809BB2",
+      "use": "809BA5",
+      "meaning": "Substate zero starts the countdown. Word in program bank $80."
+    },
+    {
+      "at": "809BAA",
+      "width": 2,
+      "bank": "80",
+      "target": "809BC3",
+      "use": "809BA5",
+      "meaning": "Substate two calls the pair at expiry. Word in program bank $80."
+    },
+    {
+      "at": "80931B",
+      "width": 2,
+      "bank": "80",
+      "target": "80932B",
+      "use": "809316",
+      "meaning": "Offset two starts directly at the X=0 load. Word in program bank $80."
+    },
+    {
+      "at": "80853F",
+      "width": 3,
+      "bank": "82",
+      "target": "828011",
+      "use": "80853E",
+      "meaning": "The three-byte operand includes the target bank. Setup request with Y reloaded by this caller."
+    },
+    {
+      "at": "808545",
+      "width": 2,
+      "bank": "80",
+      "target": "808B90",
+      "use": "808544",
+      "meaning": "X=0 selects VRAM words $1000-$10FF. Short call retains PBR $80."
+    },
+    {
+      "at": "80854A",
+      "width": 2,
+      "bank": "80",
+      "target": "808B90",
+      "use": "808549",
+      "meaning": "X=1 selects VRAM words $0000-$00FF. Short call retains PBR $80."
+    },
+    {
+      "at": "8085CD",
+      "width": 2,
+      "bank": "80",
+      "target": "808B90",
+      "use": "8085CC",
+      "meaning": "X=0 selects VRAM words $1000-$10FF. Short call retains PBR $80."
+    },
+    {
+      "at": "8085D2",
+      "width": 2,
+      "bank": "80",
+      "target": "808B90",
+      "use": "8085D1",
+      "meaning": "X=1 selects VRAM words $0000-$00FF. Short call retains PBR $80."
+    },
+    {
+      "at": "8089BB",
+      "width": 2,
+      "bank": "80",
+      "target": "808100",
+      "use": "8089BA",
+      "meaning": "Return through the scheduler."
+    },
+    {
+      "at": "808A4D",
+      "width": 2,
+      "bank": "80",
+      "target": "808100",
+      "use": "808A4C",
+      "meaning": "Return through the scheduler."
+    },
+    {
+      "at": "808B8C",
+      "width": 2,
+      "bank": "80",
+      "target": "808B90",
+      "use": "808B8B",
+      "meaning": "The wrapper passes through incoming X with D=0. Short call retains PBR $80."
+    },
+    {
+      "at": "808C9B",
+      "width": 2,
+      "bank": "80",
+      "target": "808B90",
+      "use": "808C9A",
+      "meaning": "X=0 selects VRAM words $1000-$10FF. Short call retains PBR $80."
+    },
+    {
+      "at": "808CA0",
+      "width": 2,
+      "bank": "80",
+      "target": "808B90",
+      "use": "808C9F",
+      "meaning": "X=1 selects VRAM words $0000-$00FF. Short call retains PBR $80."
+    },
+    {
+      "at": "809094",
+      "width": 2,
+      "bank": "80",
+      "target": "808B90",
+      "use": "809093",
+      "meaning": "X=0 selects VRAM words $1000-$10FF. Short call retains PBR $80."
+    },
+    {
+      "at": "809099",
+      "width": 2,
+      "bank": "80",
+      "target": "808B90",
+      "use": "809098",
+      "meaning": "X=1 selects VRAM words $0000-$00FF. Short call retains PBR $80."
+    },
+    {
+      "at": "8091C9",
+      "width": 2,
+      "bank": "80",
+      "target": "808B90",
+      "use": "8091C8",
+      "meaning": "X=0 selects VRAM words $1000-$10FF. Short call retains PBR $80."
+    },
+    {
+      "at": "8091CE",
+      "width": 2,
+      "bank": "80",
+      "target": "808B90",
+      "use": "8091CD",
+      "meaning": "X=1 selects VRAM words $0000-$00FF. Short call retains PBR $80."
+    },
+    {
+      "at": "80932E",
+      "width": 2,
+      "bank": "80",
+      "target": "808B90",
+      "use": "80932D",
+      "meaning": "X=0 selects VRAM words $1000-$10FF. Short call retains PBR $80."
+    },
+    {
+      "at": "809333",
+      "width": 2,
+      "bank": "80",
+      "target": "808B90",
+      "use": "809332",
+      "meaning": "X=1 selects VRAM words $0000-$00FF. Short call retains PBR $80."
+    },
+    {
+      "at": "80952C",
+      "width": 2,
+      "bank": "80",
+      "target": "808B90",
+      "use": "80952B",
+      "meaning": "X=0 selects VRAM words $1000-$10FF. Short call retains PBR $80."
+    },
+    {
+      "at": "809531",
+      "width": 2,
+      "bank": "80",
+      "target": "808B90",
+      "use": "809530",
+      "meaning": "X=1 selects VRAM words $0000-$00FF. Short call retains PBR $80."
+    },
+    {
+      "at": "8095D1",
+      "width": 2,
+      "bank": "80",
+      "target": "808B90",
+      "use": "8095D0",
+      "meaning": "X=0 selects VRAM words $1000-$10FF. Short call retains PBR $80."
+    },
+    {
+      "at": "8095D6",
+      "width": 2,
+      "bank": "80",
+      "target": "808B90",
+      "use": "8095D5",
+      "meaning": "X=1 selects VRAM words $0000-$00FF. Short call retains PBR $80."
+    },
+    {
+      "at": "8095DB",
+      "width": 3,
+      "bank": "82",
+      "target": "828011",
+      "use": "8095DA",
+      "meaning": "The three-byte operand includes the target bank. Setup request with Y reloaded by this caller."
+    },
+    {
+      "at": "809929",
+      "width": 2,
+      "bank": "80",
+      "target": "808B90",
+      "use": "809928",
+      "meaning": "X=0 selects VRAM words $1000-$10FF. Short call retains PBR $80."
+    },
+    {
+      "at": "80992E",
+      "width": 2,
+      "bank": "80",
+      "target": "808B90",
+      "use": "80992D",
+      "meaning": "X=1 selects VRAM words $0000-$00FF. Short call retains PBR $80."
+    },
+    {
+      "at": "809934",
+      "width": 2,
+      "bank": "80",
+      "target": "80DB55",
+      "use": "809933",
+      "meaning": "Independent low-WRAM reset with DBR restoration."
+    },
+    {
+      "at": "809937",
+      "width": 2,
+      "bank": "80",
+      "target": "808BCB",
+      "use": "809936",
+      "meaning": "Independent HDMA shutdown."
+    },
+    {
+      "at": "80993A",
+      "width": 2,
+      "bank": "80",
+      "target": "808A45",
+      "use": "809939",
+      "meaning": "Subsequent cleanup and scheduler transfer."
+    },
+    {
+      "at": "80993F",
+      "width": 3,
+      "bank": "82",
+      "target": "828011",
+      "use": "80993E",
+      "meaning": "The three-byte operand includes the target bank. Setup request with Y reloaded by this caller."
+    },
+    {
+      "at": "809943",
+      "width": 2,
+      "bank": "80",
+      "target": "808100",
+      "use": "809942",
+      "meaning": "Return through the scheduler."
+    },
+    {
+      "at": "809948",
+      "width": 2,
+      "bank": "80",
+      "target": "808B90",
+      "use": "809947",
+      "meaning": "X=1 selects VRAM words $0000-$00FF. Short call retains PBR $80."
+    },
+    {
+      "at": "809992",
+      "width": 2,
+      "bank": "80",
+      "target": "808B90",
+      "use": "809991",
+      "meaning": "X=0 selects VRAM words $1000-$10FF. Short call retains PBR $80."
+    },
+    {
+      "at": "809997",
+      "width": 2,
+      "bank": "80",
+      "target": "808B90",
+      "use": "809996",
+      "meaning": "X=1 selects VRAM words $0000-$00FF. Short call retains PBR $80."
+    },
+    {
+      "at": "8099FD",
+      "width": 3,
+      "bank": "80",
+      "target": "80E689",
+      "use": "8099FC",
+      "meaning": "The three-byte operand includes the target bank. Temporary D=$0BA8 for this call only."
+    },
+    {
+      "at": "809B65",
+      "width": 2,
+      "bank": "80",
+      "target": "808995",
+      "use": "809B64",
+      "meaning": "Brightness transition ending at the scheduler."
+    },
+    {
+      "at": "809B6A",
+      "width": 2,
+      "bank": "80",
+      "target": "808B90",
+      "use": "809B69",
+      "meaning": "X=0 selects VRAM words $1000-$10FF. Short call retains PBR $80."
+    },
+    {
+      "at": "809B6F",
+      "width": 2,
+      "bank": "80",
+      "target": "808B90",
+      "use": "809B6E",
+      "meaning": "X=1 selects VRAM words $0000-$00FF. Short call retains PBR $80."
+    },
+    {
+      "at": "809B7B",
+      "width": 2,
+      "bank": "80",
+      "target": "808A45",
+      "use": "809B7A",
+      "meaning": "Subsequent cleanup and scheduler transfer."
+    },
+    {
+      "at": "809B99",
+      "width": 3,
+      "bank": "80",
+      "target": "808016",
+      "use": "809B98",
+      "meaning": "The three-byte operand includes the target bank. Alternate startup entry reloads DBR."
+    },
+    {
+      "at": "809BD8",
+      "width": 2,
+      "bank": "80",
+      "target": "808B90",
+      "use": "809BD7",
+      "meaning": "X=0 selects VRAM words $1000-$10FF. Short call retains PBR $80."
+    },
+    {
+      "at": "809BDD",
+      "width": 2,
+      "bank": "80",
+      "target": "808B90",
+      "use": "809BDC",
+      "meaning": "X=1 selects VRAM words $0000-$00FF. Short call retains PBR $80."
+    },
+    {
+      "at": "809C0A",
+      "width": 2,
+      "bank": "80",
+      "target": "80A001",
+      "use": "809C09",
+      "meaning": "Collect eight progress bits."
+    },
+    {
+      "at": "809C1B",
+      "width": 2,
+      "bank": "80",
+      "target": "809C8F",
+      "use": "809C1A",
+      "meaning": "Redirect to mode $02, setup offset $16."
+    },
+    {
+      "at": "809C32",
+      "width": 2,
+      "bank": "80",
+      "target": "808B90",
+      "use": "809C31",
+      "meaning": "X=0 selects VRAM words $1000-$10FF. Short call retains PBR $80."
+    },
+    {
+      "at": "809C37",
+      "width": 2,
+      "bank": "80",
+      "target": "808B90",
+      "use": "809C36",
+      "meaning": "X=1 selects VRAM words $0000-$00FF. Short call retains PBR $80."
+    },
+    {
+      "at": "809C3C",
+      "width": 3,
+      "bank": "82",
+      "target": "828011",
+      "use": "809C3B",
+      "meaning": "The three-byte operand includes the target bank. Setup request with Y reloaded by this caller."
+    },
+    {
+      "at": "809D52",
+      "width": 2,
+      "bank": "80",
+      "target": "808B90",
+      "use": "809D51",
+      "meaning": "X=0 selects VRAM words $1000-$10FF. Short call retains PBR $80."
+    },
+    {
+      "at": "809D57",
+      "width": 2,
+      "bank": "80",
+      "target": "808B90",
+      "use": "809D56",
+      "meaning": "X=1 selects VRAM words $0000-$00FF. Short call retains PBR $80."
+    },
+    {
+      "at": "809D83",
+      "width": 3,
+      "bank": "82",
+      "target": "828000",
+      "use": "809D82",
+      "meaning": "The three-byte operand includes the target bank. Setup request with X and Y initialized independently."
+    },
+    {
+      "at": "809D89",
+      "width": 3,
+      "bank": "82",
+      "target": "828011",
+      "use": "809D88",
+      "meaning": "The three-byte operand includes the target bank. Setup request with Y reloaded by this caller."
+    },
+    {
+      "at": "809D92",
+      "width": 2,
+      "bank": "80",
+      "target": "808B90",
+      "use": "809D91",
+      "meaning": "X=0 selects VRAM words $1000-$10FF. Short call retains PBR $80."
+    },
+    {
+      "at": "809D97",
+      "width": 2,
+      "bank": "80",
+      "target": "808B90",
+      "use": "809D96",
+      "meaning": "X=1 selects VRAM words $0000-$00FF. Short call retains PBR $80."
+    },
+    {
+      "at": "809E06",
+      "width": 2,
+      "bank": "80",
+      "target": "808B90",
+      "use": "809E05",
+      "meaning": "X=0 selects VRAM words $1000-$10FF. Short call retains PBR $80."
+    },
+    {
+      "at": "809FDF",
+      "width": 2,
+      "bank": "80",
+      "target": "808B90",
+      "use": "809FDE",
+      "meaning": "X=1 selects VRAM words $0000-$00FF. Short call retains PBR $80."
+    }
+  ],
+  "gaps": [
+    "The existing MMXCore.vrambase declaration passed all 512 byte-position checks against the loop masks. LoadTilesAndPalettes copies it to host byte zero before the later loads. Using the word * 2 - $2000 address conversion, this covers selector zero. Selector one falls below that origin. BaseEngine level loading and PlayerX1Victory transitions do not establish both native passes or the extra setup repeat.",
+    "The reviewed HunterBaseStudio Mmx1StagePreviewProvider starts with a zeroed buffer and its base compressed load starts at offset $0200. No corresponding initialization of the first $0200 bytes was identified there before subsequent transfers. Their final contents and any display effect remain untested.",
+    "The 34 bank-$80 instructions include fifteen pairs, three isolated immediate selectors and one call inside $8B86. The wrapper has no confirmed external caller. Its expected byte widths and data bank follow from the inner service. Other data banks, out-of-range selectors and indirect entry paths remain unverified.",
+    "The reset path establishes DBR $86 and the observed caller layouts require byte indices. No continuous execution trace was collected. The routine performs no display-state check, so access timing, interrupts, write acceptance and later overwrites remain runtime questions."
+  ]
+}

@@ -1,0 +1,1461 @@
+{
+  "id": "x1-pool-f793-1e",
+  "game": "X1",
+  "title": "Launch Octopus torpedoes, projectile ID $1E",
+  "summary": "X1 USA enemy $07 requests projectile $1E from an eight-record pool, with subtypes 2, 1 then 0 until the first failure. Both attack branches use Y minus 7 and mirror the X offset from the marker. Normal scheduling visits projectiles before enemies, so the volley misses that projectile pass. Initialization only submits the origin. Flight accelerates before moving, then tests body, weapons and camera in that order. The first signed (X, upward) speeds in subtype order 0, 1, 2 are (511,127), (528,66), (511,-127) with the merged facing bit set, and (-511,-127), (-528,66), (-511,127) when clear. There is no parent link, aim update or lifetime timer in flight.",
+  "sources": [
+    "EnemyExtractor/RomImage.cs",
+    "docs/parity/native-code/x1/x1-launch-octopus.md",
+    "docs/parity/native-code/x1/x1-service-849b03.md",
+    "docs/parity/native-code/x1/x1-service-80d2c1.md",
+    "docs/bosses/encounters/X1-LaunchOctopus.md",
+    "XSharp.Bosses.X1/Controllers/LaunchOctopusControl.cs",
+    "XSharp.Bosses.X1/OctopusShot.cs",
+    "XSharp.Tests/X1LaunchOctopusControlTests.cs"
+  ],
+  "blocks": [
+    {
+      "at": "80D4F9",
+      "m": 8,
+      "x": 8,
+      "count": 4,
+      "role": "Slot dispatch",
+      "notes": {
+        "80D4FD": "Double +0A and select the program-bank word."
+      }
+    },
+    {
+      "at": "80F88A",
+      "m": 8,
+      "x": 8,
+      "count": 2,
+      "role": "Bank $80 veneer",
+      "notes": {
+        "80F88A": "Return from a long call before the local RTS."
+      }
+    },
+    {
+      "at": "8784D8",
+      "m": 8,
+      "x": 8,
+      "count": 2,
+      "role": "Torpedo mode dispatch",
+      "notes": {
+        "8784DA": "Use the raw byte offset in +01 to select one of two bank $87 words."
+      }
+    },
+    {
+      "at": "8784E1",
+      "m": 8,
+      "x": 8,
+      "count": 58,
+      "role": "Initialize torpedo",
+      "notes": {
+        "8784E3": "Select mode 2 before the first camera test.",
+        "8784E7": "Set receiver row 3.",
+        "8784F7": "Merge inherited facing with the global attribute byte.",
+        "8784FF": "Two left shifts put bit 6 into carry. It selects base 8 when set or 24 otherwise.",
+        "878506": "Heading equals base plus subtype minus one. The producer attempts 2, 1 and 0 in order.",
+        "87850E": "Read signed horizontal velocity from the four-byte vector table.",
+        "87851E": "Store the low byte of absolute magnitude divided by 32.",
+        "878525": "Replace a zero upward component with +64 before deriving its acceleration.",
+        "878535": "Vertical acceleration occupies +1E, one byte before the horizontal value.",
+        "87853A": "Select the centered box of half-extents 6 by 3.",
+        "878548": "Install script $10.",
+        "87854C": "Submit without moving or processing contacts."
+      }
+    },
+    {
+      "at": "878550",
+      "m": 8,
+      "x": 8,
+      "count": 6,
+      "role": "Negative vertical and negative horizontal velocity",
+      "notes": {
+        "878552": "Branch on the current Y sign rather than a heading comparison.",
+        "878558": "Apply both negative increments then move."
+      }
+    },
+    {
+      "at": "87855E",
+      "m": 8,
+      "x": 8,
+      "count": 2,
+      "role": "Negative vertical and nonnegative horizontal velocity",
+      "notes": {
+        "87855E": "Increase X speed and decrease upward speed."
+      }
+    },
+    {
+      "at": "878564",
+      "m": 8,
+      "x": 8,
+      "count": 4,
+      "role": "Nonnegative vertical velocity",
+      "notes": {
+        "878566": "Nonnegative horizontal speed selects the final movement service.",
+        "878568": "Increase upward speed and decrease horizontal speed."
+      }
+    },
+    {
+      "at": "87856E",
+      "m": 8,
+      "x": 8,
+      "count": 1,
+      "role": "Positive vector",
+      "notes": {
+        "87856E": "Add both magnitudes before motion."
+      }
+    },
+    {
+      "at": "878572",
+      "m": 8,
+      "x": 8,
+      "count": 4,
+      "role": "Body contact first",
+      "notes": {
+        "878572": "Test player or vehicle before checking weapons or refreshing camera acceptance.",
+        "878576": "Zero continues to the weapon scan.",
+        "878578": "Nonzero requests impact first, then releases even on effect allocation failure."
+      }
+    },
+    {
+      "at": "878580",
+      "m": 8,
+      "x": 8,
+      "count": 6,
+      "role": "Weapon contact and bounds",
+      "notes": {
+        "878584": "Nonzero follows the same impact path.",
+        "878586": "Only survivors refresh camera acceptance.",
+        "87858C": "Zero releases without the impact request."
+      }
+    },
+    {
+      "at": "81C61F",
+      "m": 8,
+      "x": 8,
+      "count": 11,
+      "role": "First jumping release",
+      "notes": {
+        "81C629": "Any nonzero marker qualifies.",
+        "81C62B": "Call the batch then enter step 4 and clear the pose latch."
+      }
+    },
+    {
+      "at": "81C639",
+      "m": 8,
+      "x": 8,
+      "count": 12,
+      "role": "Further jumping releases",
+      "notes": {
+        "81C64B": "Require a new pose.",
+        "81C64F": "Consume it before checking the marker.",
+        "81C657": "A positive marker tail-calls the batch."
+      }
+    },
+    {
+      "at": "81C947",
+      "m": 8,
+      "x": 8,
+      "count": 9,
+      "role": "Standing releases",
+      "notes": {
+        "81C94D": "Reject stale poses.",
+        "81C951": "Consume the latch even if the marker is zero or negative.",
+        "81C959": "Positive markers tail-call the same batch."
+      }
+    },
+    {
+      "at": "81CA45",
+      "m": 8,
+      "x": 8,
+      "count": 11,
+      "role": "Batch origin and first allocation",
+      "notes": {
+        "81CA47": "Seed a 16-bit shared counter at 2.",
+        "81CA55": "Marker bit 0 selects -11 when set, +6 otherwise.",
+        "81CA5C": "Request a projectile with wide A. X starts narrow and is wide on subsequent requests. The allocator widens both on entry and returns narrow A."
+      }
+    },
+    {
+      "at": "81CA60",
+      "m": 8,
+      "x": 16,
+      "count": 25,
+      "role": "Populate one projectile",
+      "notes": {
+        "81CA60": "A failed request exits the whole batch immediately.",
+        "81CA62": "Activate the zero header and set ID $1E.",
+        "81CA6D": "Save the descending subtype before decrementing.",
+        "81CA74": "Supply only facing bit 6.",
+        "81CA7D": "Negate the X displacement when facing right.",
+        "81CA86": "Write the integer coordinate only. Preserve both position fractions.",
+        "81CA8C": "All three children use Y minus seven.",
+        "81CA95": "Continue while the decremented word is nonnegative."
+      }
+    },
+    {
+      "at": "81CA97",
+      "m": 16,
+      "x": 16,
+      "count": 7,
+      "role": "Batch completion",
+      "notes": {
+        "81CA97": "Restore byte widths after success or failure.",
+        "81CA9E": "An unchanged counter means no slot was allocated. Otherwise issue a single cue for the partial or complete batch."
+      }
+    },
+    {
+      "at": "828358",
+      "m": 16,
+      "x": 8,
+      "count": 13,
+      "role": "Projectile allocation",
+      "notes": {
+        "828358": "Normalize both widths, including repeated requests within the same batch.",
+        "82835D": "Test the entire leading word for zero.",
+        "828368": "Search eight slots spaced by $40 starting at $1428.",
+        "82836F": "Return A=1 on exhaustion."
+      }
+    },
+    {
+      "at": "82833B",
+      "m": 16,
+      "x": 16,
+      "count": 2,
+      "role": "Allocation succeeded",
+      "notes": {
+        "82833B": "Preserve wide X and set Z while narrowing A."
+      }
+    },
+    {
+      "at": "80D4A3",
+      "m": 8,
+      "x": 8,
+      "count": 14,
+      "role": "Normal projectile pool",
+      "notes": {
+        "80D4AF": "Snapshot and dispatch any occupied slot.",
+        "80D4B8": "Exclusive stop at $1628."
+      }
+    },
+    {
+      "at": "80D4C0",
+      "m": 8,
+      "x": 8,
+      "count": 9,
+      "role": "Restricted scan",
+      "notes": {
+        "80D4C2": "Begin at $1228, including the eight preceding bases.",
+        "80D4CC": "Only a negative active byte receives full dispatch.",
+        "80D4CE": "Bypass the usual coordinate snapshot."
+      }
+    },
+    {
+      "at": "80D4D3",
+      "m": 8,
+      "x": 8,
+      "count": 10,
+      "role": "Restricted fallback",
+      "notes": {
+        "80D4D5": "Positive active slots only resubmit if +0E is negative.",
+        "80D4E1": "Same exclusive end as the normal projectile scan."
+      }
+    },
+    {
+      "at": "80D4E9",
+      "m": 8,
+      "x": 8,
+      "count": 8,
+      "role": "Prior coordinates",
+      "notes": {
+        "80D4ED": "Store previous integer X and Y.",
+        "80D4F7": "Clear bit 7 in +0E before either dispatch path."
+      }
+    },
+    {
+      "at": "828174",
+      "m": 8,
+      "x": 8,
+      "count": 17,
+      "role": "Negative X and Y",
+      "notes": {
+        "828183": "Subtract +1E from signed upward velocity using a reversed subtraction and negation.",
+        "828191": "Do the same with +1F and horizontal speed."
+      }
+    },
+    {
+      "at": "828195",
+      "m": 8,
+      "x": 8,
+      "count": 15,
+      "role": "Positive X, negative Y",
+      "notes": {
+        "8281A4": "Subtract the vertical magnitude.",
+        "8281AE": "Add the horizontal magnitude."
+      }
+    },
+    {
+      "at": "8281B2",
+      "m": 8,
+      "x": 8,
+      "count": 15,
+      "role": "Negative X, positive Y",
+      "notes": {
+        "8281BD": "Add the vertical magnitude.",
+        "8281CB": "Subtract the horizontal magnitude."
+      }
+    },
+    {
+      "at": "8281CF",
+      "m": 8,
+      "x": 8,
+      "count": 13,
+      "role": "Positive X and Y",
+      "notes": {
+        "8281DA": "Add vertical magnitude.",
+        "8281E4": "Add horizontal magnitude."
+      }
+    },
+    {
+      "at": "82820B",
+      "m": 16,
+      "x": 8,
+      "count": 25,
+      "role": "Integrate both axes",
+      "notes": {
+        "82820F": "Add the new horizontal speed to X, carrying and sign extending into +06.",
+        "828225": "Subtract the new upward speed from Y, propagating borrow into +09.",
+        "82823C": "Restore saved status."
+      }
+    },
+    {
+      "at": "82823D",
+      "m": 8,
+      "x": 8,
+      "count": 1,
+      "role": "Movement return",
+      "notes": {
+        "82823D": "The four movement callers entered with byte A and byte indexes."
+      }
+    },
+    {
+      "at": "8280B4",
+      "m": 8,
+      "x": 8,
+      "count": 18,
+      "role": "Camera test",
+      "notes": {
+        "8280C3": "Reject unsigned (X minus camera X plus 32) >= 320.",
+        "8280D2": "Accept Y only when unsigned (Y minus camera Y plus 16) < 256.",
+        "8280D6": "Clear +0E outside the window."
+      }
+    },
+    {
+      "at": "8280D9",
+      "m": 16,
+      "x": 8,
+      "count": 8,
+      "role": "Accepted position",
+      "notes": {
+        "8280DD": "Set $81 before dispatching by priority. Queue success is not tested by the torpedo."
+      }
+    },
+    {
+      "at": "8283A3",
+      "m": 8,
+      "x": 8,
+      "count": 7,
+      "role": "Release projectile",
+      "notes": {
+        "8283A5": "Clear words +00, +02, +0E and +2C. Fractions survive this release."
+      }
+    },
+    {
+      "at": "849B03",
+      "m": 8,
+      "x": 8,
+      "count": 15,
+      "role": "Body collision eligibility",
+      "notes": {
+        "849B0B": "Require nonzero prior +0E and a clear $1F0C.",
+        "849B15": "Either nonzero player gate selects the fixed vehicle instead.",
+        "849B1F": "Check the player slot at $0BA8."
+      }
+    },
+    {
+      "at": "849B28",
+      "m": 8,
+      "x": 16,
+      "count": 8,
+      "role": "Ride Armor check",
+      "notes": {
+        "849B30": "Require active vehicle and a zero +30 in that record.",
+        "849B39": "No fallback to player on a miss."
+      }
+    },
+    {
+      "at": "849B3E",
+      "m": 8,
+      "x": 16,
+      "count": 3,
+      "role": "Body miss",
+      "notes": {
+        "849B40": "Return zero with byte indexes."
+      }
+    },
+    {
+      "at": "849B43",
+      "m": 8,
+      "x": 8,
+      "count": 18,
+      "role": "Weapon scan",
+      "notes": {
+        "849B49": "Strip HP bit 7, then require remaining HP, clear +30 and nonzero prior +0E.",
+        "849B62": "Skip inhibited weapons.",
+        "849B6A": "First overlap transfers to response lookup."
+      }
+    },
+    {
+      "at": "849B6D",
+      "m": 8,
+      "x": 16,
+      "count": 9,
+      "role": "Continue scan",
+      "notes": {
+        "849B74": "Scan eight $40-byte weapon records ending before the projectile pool.",
+        "849B7B": "Return zero if none qualifies."
+      }
+    },
+    {
+      "at": "849E10",
+      "m": 8,
+      "x": 16,
+      "count": 29,
+      "role": "Resolve weapon overlap",
+      "notes": {
+        "849E15": "Use the unsigned weapon ID as a column.",
+        "849E25": "Read the relative row displacement selected by twice receiver +28.",
+        "849E40": "Read response in data bank $86. Negative values use secondary dispatch."
+      }
+    },
+    {
+      "at": "84A4AB",
+      "m": 8,
+      "x": 8,
+      "count": 11,
+      "role": "Request impact",
+      "notes": {
+        "84A4AE": "First issue the cue request.",
+        "84A4B6": "Pass the integer X and Y as scratch words.",
+        "84A4C1": "Set the effect selector pair before transferring to common allocation."
+      }
+    },
+    {
+      "at": "84A463",
+      "m": 16,
+      "x": 8,
+      "count": 4,
+      "role": "Attempt effect allocation",
+      "notes": {
+        "84A467": "Search the separate $20-byte pool.",
+        "84A46B": "Failure goes directly to the saved-status return."
+      }
+    },
+    {
+      "at": "84A484",
+      "m": 8,
+      "x": 16,
+      "count": 14,
+      "role": "Populate impact slot",
+      "notes": {
+        "84A489": "Effect ID 2 belongs to a different pool.",
+        "84A4A0": "Copy impact position.",
+        "84A4A9": "Both outcomes restore the caller status."
+      }
+    },
+    {
+      "at": "8282D3",
+      "m": 8,
+      "x": 16,
+      "count": 13,
+      "role": "Small effect allocator",
+      "notes": {
+        "8282D5": "Search from $1928 with a $20 stride. The 31-slot pool is independent of the eight projectiles."
+      }
+    },
+    {
+      "at": "80D24D",
+      "m": 8,
+      "x": 8,
+      "count": 4,
+      "role": "Scheduler selector",
+      "notes": {
+        "80D250": "A nonzero $1F14 selects the restricted sweep."
+      }
+    },
+    {
+      "at": "80D257",
+      "m": 8,
+      "x": 8,
+      "count": 1,
+      "role": "Ordinary projectile sweep",
+      "notes": {
+        "80D257": "This scheduler visits projectiles before Launch Octopus runs as an enemy."
+      }
+    },
+    {
+      "at": "80D267",
+      "m": 8,
+      "x": 8,
+      "count": 4,
+      "role": "Enemy selector",
+      "notes": {
+        "80D26A": "Select by $1F15 independently of the projectile pass."
+      }
+    },
+    {
+      "at": "80D271",
+      "m": 8,
+      "x": 8,
+      "count": 1,
+      "role": "Ordinary enemy sweep",
+      "notes": {
+        "80D271": "A launch in this pass has already missed the ordinary projectile sweep for this invocation."
+      }
+    },
+    {
+      "at": "80D500",
+      "m": 8,
+      "x": 8,
+      "count": 14,
+      "role": "Enemy sweep",
+      "notes": {
+        "80D50C": "Process each active enemy before stepping to the next $40-byte record."
+      }
+    },
+    {
+      "at": "80D546",
+      "m": 8,
+      "x": 8,
+      "count": 12,
+      "role": "Owner ID dispatch",
+      "notes": {
+        "80D55A": "Double enemy ID 7 for the $F8F3 directory."
+      }
+    },
+    {
+      "at": "80F9EA",
+      "m": 8,
+      "x": 8,
+      "count": 2,
+      "role": "Owner bridge",
+      "notes": {
+        "80F9EA": "Long call to Launch Octopus with D at the enemy."
+      }
+    },
+    {
+      "at": "81C429",
+      "m": 8,
+      "x": 8,
+      "count": 2,
+      "role": "Owner mode",
+      "notes": {
+        "81C42B": "Offset 4 selects combat."
+      }
+    },
+    {
+      "at": "81C530",
+      "m": 8,
+      "x": 8,
+      "count": 4,
+      "role": "Attack selection",
+      "notes": {
+        "81C536": "Call the handler indexed by offset +02. Offsets 0 and 6 can launch $1E."
+      }
+    },
+    {
+      "at": "81C5E3",
+      "m": 8,
+      "x": 8,
+      "count": 2,
+      "role": "Jumping substeps",
+      "notes": {
+        "81C5E5": "Select via +03. Steps 2 and 4 can call the batch."
+      }
+    },
+    {
+      "at": "81C92E",
+      "m": 8,
+      "x": 8,
+      "count": 2,
+      "role": "Standing substeps",
+      "notes": {
+        "81C930": "Step 2 tests the pose latch."
+      }
+    },
+    {
+      "at": "81C65A",
+      "m": 8,
+      "x": 8,
+      "count": 5,
+      "role": "End airborne releases",
+      "notes": {
+        "81C65C": "A negative marker selects step 6 instead of allocating."
+      }
+    },
+    {
+      "at": "81C95C",
+      "m": 8,
+      "x": 8,
+      "count": 7,
+      "role": "End standing releases",
+      "notes": {
+        "81C95E": "A negative marker selects step 4.",
+        "81C967": "Set recovery counter to 30."
+      }
+    },
+    {
+      "at": "849E53",
+      "m": 8,
+      "x": 16,
+      "count": 27,
+      "role": "Normal response",
+      "notes": {
+        "849E55": "A zero response resets the result byte, but still processes weapon contact.",
+        "849E6E": "Subtract the row entry from low-seven-bit HP.",
+        "849E7F": "Nonlethal path selects weapon mode 8.",
+        "849E8F": "Except for weapon $1D, inhibit further weapon contact."
+      }
+    },
+    {
+      "at": "849E94",
+      "m": 8,
+      "x": 16,
+      "count": 15,
+      "role": "Lethal response and direction",
+      "notes": {
+        "849E98": "Return status $FF on defeat.",
+        "849EA2": "Set HP bit 7 on both ordinary outcomes."
+      }
+    },
+    {
+      "at": "849EB7",
+      "m": 8,
+      "x": 16,
+      "count": 4,
+      "role": "Resolve stationary contact",
+      "notes": {
+        "849EBA": "If the weapon is stationary compare its X with the projectile X."
+      }
+    },
+    {
+      "at": "849EC0",
+      "m": 8,
+      "x": 16,
+      "count": 18,
+      "role": "Return contact result",
+      "notes": {
+        "849EC3": "Preserve the response status before computing impact coordinates.",
+        "849ED3": "Store the X and Y results in the attacking weapon.",
+        "849EE3": "Restore A last. The torpedo tests Z from this pull, so overlap alone does not require impact."
+      }
+    },
+    {
+      "at": "84A4AA",
+      "m": 8,
+      "x": 8,
+      "count": 1,
+      "role": "Effect return",
+      "notes": {
+        "84A4AA": "Resume the torpedo at its unconditional release."
+      }
+    },
+    {
+      "at": "81C664",
+      "m": 8,
+      "x": 8,
+      "count": 13,
+      "role": "Owner landing",
+      "notes": {
+        "81C672": "Test the floor bit.",
+        "81C681": "Start a 30-update cooldown after the landing transition."
+      }
+    },
+    {
+      "at": "81C684",
+      "m": 8,
+      "x": 8,
+      "count": 5,
+      "role": "Landing cooldown",
+      "notes": {
+        "81C68E": "Continue until the decremented counter reaches zero."
+      }
+    },
+    {
+      "at": "81C693",
+      "m": 8,
+      "x": 8,
+      "count": 1,
+      "role": "Return during landing cooldown",
+      "notes": {
+        "81C693": "Wait for another update."
+      }
+    },
+    {
+      "at": "81C975",
+      "m": 8,
+      "x": 8,
+      "count": 1,
+      "role": "Return during standing cooldown",
+      "notes": {
+        "81C975": "Wait for another update."
+      }
+    },
+    {
+      "at": "81C96A",
+      "m": 8,
+      "x": 8,
+      "count": 4,
+      "role": "Standing cooldown",
+      "notes": {
+        "81C970": "Reach the next attack decision on the decrement to zero."
+      }
+    }
+  ],
+  "fields": [
+    {
+      "base": "Projectile direct page",
+      "offset": "+$00",
+      "size": 1,
+      "refs": [
+        "81CA62",
+        "80D4AB",
+        "80D4CC",
+        "8283A5"
+      ],
+      "meaning": "Activation sets 1. Nonzero admits a normal update, negative is required for full dispatch on the restricted pass."
+    },
+    {
+      "base": "Projectile direct page",
+      "offset": "+$01",
+      "size": 1,
+      "refs": [
+        "8784D8",
+        "8784E3"
+      ],
+      "meaning": "Mode 0 initializes and mode 2 performs every movement step. No separate lifetime counter."
+    },
+    {
+      "base": "Projectile direct page",
+      "offset": "+$04",
+      "size": 3,
+      "refs": [
+        "81CA86",
+        "82820D",
+        "828211",
+        "82821E"
+      ],
+      "meaning": "Fraction-first 16.8 X. The producer overwrites only the two integer bytes."
+    },
+    {
+      "base": "Projectile direct page",
+      "offset": "+$07",
+      "size": 3,
+      "refs": [
+        "81CA8F",
+        "828223",
+        "828227",
+        "82823A"
+      ],
+      "meaning": "Fraction-first 16.8 Y, decreasing with positive upward velocity."
+    },
+    {
+      "base": "Projectile direct page",
+      "offset": "+$0A",
+      "size": 1,
+      "refs": [
+        "81CA67",
+        "80D4F9"
+      ],
+      "meaning": "ID $1E for the $F793 projectile directory."
+    },
+    {
+      "base": "Projectile direct page",
+      "offset": "+$0B",
+      "size": 1,
+      "refs": [
+        "81CA6D",
+        "878504"
+      ],
+      "meaning": "Spawn subtype 2, 1 or 0. It selects one of three angular offsets from the facing base."
+    },
+    {
+      "base": "Projectile direct page",
+      "offset": "+$0E",
+      "size": 1,
+      "refs": [
+        "80D4F7",
+        "849B09",
+        "849B51",
+        "8280DD",
+        "87858A"
+      ],
+      "meaning": "Camera flags. The normal sweep removes bit 7 before contact, leaving bit 0 after previous acceptance. Current acceptance sets $81."
+    },
+    {
+      "base": "Projectile direct page",
+      "offset": "+$11",
+      "size": 1,
+      "refs": [
+        "81CA74",
+        "8784F9",
+        "8784FC"
+      ],
+      "meaning": "Inherit owner facing bit 6, then OR the global attribute byte. Two shifts move the resulting bit 6 to carry."
+    },
+    {
+      "base": "Projectile direct page",
+      "offset": "+$16",
+      "size": 1,
+      "refs": [
+        "8784EB"
+      ],
+      "meaning": "Family selector $76 for script setup."
+    },
+    {
+      "base": "Projectile direct page",
+      "offset": "+$18",
+      "size": 1,
+      "refs": [
+        "8784F1"
+      ],
+      "meaning": "Inherited bank $7F parameter."
+    },
+    {
+      "base": "Projectile direct page",
+      "offset": "+$1A",
+      "size": 2,
+      "refs": [
+        "878511",
+        "878554",
+        "828191",
+        "8281E4"
+      ],
+      "meaning": "Signed horizontal velocity in 8.8 units."
+    },
+    {
+      "base": "Projectile direct page",
+      "offset": "+$1C",
+      "size": 2,
+      "refs": [
+        "878528",
+        "878550",
+        "828183",
+        "8281DA"
+      ],
+      "meaning": "Signed upward velocity in 8.8 units, substituting +64 when the table gives zero."
+    },
+    {
+      "base": "Projectile direct page",
+      "offset": "+$1E",
+      "size": 1,
+      "refs": [
+        "878535",
+        "828178",
+        "8281D3"
+      ],
+      "meaning": "Unsigned vertical increment. For these spawns the magnitude is 2 or 3."
+    },
+    {
+      "base": "Projectile direct page",
+      "offset": "+$1F",
+      "size": 1,
+      "refs": [
+        "87851E",
+        "828186",
+        "8281DD"
+      ],
+      "meaning": "Unsigned horizontal increment 15 or 16."
+    },
+    {
+      "base": "Projectile direct page",
+      "offset": "+$20",
+      "size": 2,
+      "refs": [
+        "87853A"
+      ],
+      "meaning": "Box offset $C35C in the normal actor data bank."
+    },
+    {
+      "base": "Projectile direct page",
+      "offset": "+$22",
+      "size": 4,
+      "refs": [
+        "80D4ED",
+        "80D4F1"
+      ],
+      "meaning": "Previous integer X and Y, captured in a normal sweep."
+    },
+    {
+      "base": "Projectile direct page",
+      "offset": "+$26",
+      "size": 1,
+      "refs": [
+        "878544"
+      ],
+      "meaning": "Contact strength 2."
+    },
+    {
+      "base": "Projectile direct page",
+      "offset": "+$27",
+      "size": 1,
+      "refs": [
+        "878540",
+        "849B05",
+        "849B49",
+        "849EA2"
+      ],
+      "meaning": "HP starts at 127. Body eligibility tests the whole byte, weapon scan masks away bit 7."
+    },
+    {
+      "base": "Projectile direct page",
+      "offset": "+$28",
+      "size": 1,
+      "refs": [
+        "8784E7",
+        "849E1E"
+      ],
+      "meaning": "Weapon response row index 3."
+    },
+    {
+      "base": "Projectile direct page",
+      "offset": "+$30",
+      "size": 1,
+      "refs": [
+        "849B4D"
+      ],
+      "meaning": "Nonzero inhibits the weapon scan, independently of body contact."
+    },
+    {
+      "base": "Projectile direct page",
+      "offset": "+$37",
+      "size": 1,
+      "refs": [
+        "878507"
+      ],
+      "meaning": "Launch heading. The active code rechecks velocity signs, never the parent or a target position."
+    },
+    {
+      "base": "Launch Octopus direct page",
+      "offset": "+$02",
+      "size": 1,
+      "refs": [
+        "81C534"
+      ],
+      "meaning": "Attack table offset 0 for the jumping volley or 6 for standing."
+    },
+    {
+      "base": "Launch Octopus direct page",
+      "offset": "+$03",
+      "size": 1,
+      "refs": [
+        "81C5E3",
+        "81C630",
+        "81C65C",
+        "81C92E",
+        "81C95E"
+      ],
+      "meaning": "Byte offset into the selected substep table."
+    },
+    {
+      "base": "Launch Octopus direct page",
+      "offset": "+$0F",
+      "size": 1,
+      "refs": [
+        "81C627",
+        "81C651",
+        "81C953",
+        "81CA4D"
+      ],
+      "meaning": "Pose marker. Bit 0 selects muzzle offset and bit 7 ends later firing steps."
+    },
+    {
+      "base": "Launch Octopus direct page",
+      "offset": "+$11",
+      "size": 1,
+      "refs": [
+        "81CA70"
+      ],
+      "meaning": "Facing mask $40 also mirrors the selected X offset."
+    },
+    {
+      "base": "Launch Octopus direct page",
+      "offset": "+$17",
+      "size": 1,
+      "refs": [
+        "81C636",
+        "81C64F",
+        "81C951"
+      ],
+      "meaning": "Bit 7 is the fresh-pose latch consumed even when no slot can be reserved."
+    },
+    {
+      "base": "Launch Octopus direct page",
+      "offset": "+$34",
+      "size": 1,
+      "refs": [
+        "81C681",
+        "81C68C",
+        "81C967",
+        "81C96E"
+      ],
+      "meaning": "Standing and landing recovery counter, initialized to 30."
+    },
+    {
+      "base": "Launch Octopus direct page",
+      "offset": "+$37",
+      "size": 2,
+      "refs": [
+        "81CA5A",
+        "81CA7B"
+      ],
+      "meaning": "Signed unmirrored muzzle offset +6 or -11, distinct from child +37."
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "+$0000",
+      "size": 2,
+      "refs": [
+        "81CA47",
+        "81CA4A",
+        "81CA6A",
+        "81CA92",
+        "81CA99"
+      ],
+      "meaning": "Batch counter descends from 2. Final low byte 2, 1, 0 or $FF indicates zero, one, two or three successful allocations."
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "+$1F14",
+      "size": 1,
+      "refs": [
+        "80D24D"
+      ],
+      "meaning": "Projectile sweep selector. Zero selects the normal eight-record pass."
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "+$1F15",
+      "size": 1,
+      "refs": [
+        "80D267"
+      ],
+      "meaning": "Enemy sweep selector, read independently after the projectile sweep."
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "+$0C30",
+      "size": 1,
+      "refs": [
+        "849B17"
+      ],
+      "meaning": "Nonzero redirects the body test to the vehicle."
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "+$0C32",
+      "size": 1,
+      "refs": [
+        "849B12"
+      ],
+      "meaning": "Another vehicle routing gate."
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "+$1F0C",
+      "size": 1,
+      "refs": [
+        "849B0D"
+      ],
+      "meaning": "Nonzero suppresses the body path before the choice of player or vehicle."
+    },
+    {
+      "base": "ROM bank $86",
+      "offset": "+$EE37",
+      "size": 128,
+      "refs": [
+        "87850E",
+        "878520"
+      ],
+      "meaning": "Four bytes per direction with horizontal and upward signed words. Right-facing subtypes 0..2 select 7,8,9. Left-facing select 23,24,25."
+    },
+    {
+      "base": "ROM bank $86",
+      "offset": "+$C35C",
+      "size": 4,
+      "refs": [
+        "87853A"
+      ],
+      "meaning": "Centered contact box. Signed offsets 0 and 0, half-extents 6 and 3."
+    },
+    {
+      "base": "ROM bank $86",
+      "offset": "+$EF3D",
+      "size": 2,
+      "refs": [
+        "849E25"
+      ],
+      "meaning": "Displacement $00A0 relative to $EF37, selecting row $86:EFD7 for this projectile."
+    },
+    {
+      "base": "ROM bank $86",
+      "offset": "+$EFD7",
+      "size": 30,
+      "refs": [
+        "849E40",
+        "849E6E"
+      ],
+      "meaning": "Row 3 has 30 single-byte responses. Column $11 is zero. The standard response can still mark the attacking weapon and return zero to the torpedo."
+    },
+    {
+      "base": "ROM bank $86",
+      "offset": "+$EE53",
+      "size": 12,
+      "refs": [
+        "87850E",
+        "878520"
+      ],
+      "meaning": "Facing bit set, subtypes 0, 1, 2. Signed (X, upward) vector pairs in subpixels are (496,124), (512,0), (496,-124)."
+    },
+    {
+      "base": "ROM bank $86",
+      "offset": "+$EE93",
+      "size": 12,
+      "refs": [
+        "87850E",
+        "878520"
+      ],
+      "meaning": "Facing bit clear, subtypes 0, 1, 2. Signed pairs are (-496,-124), (-512,0), (-496,124). The middle entry in both groups substitutes +64 upward during setup."
+    },
+    {
+      "base": "WRAM bank $7F",
+      "offset": "+$826A",
+      "size": 1,
+      "refs": [
+        "8784ED",
+        "8784F1"
+      ],
+      "meaning": "Global parameter copied to projectile +18."
+    },
+    {
+      "base": "WRAM bank $7F",
+      "offset": "+$836A",
+      "size": 1,
+      "refs": [
+        "8784F3",
+        "8784F7"
+      ],
+      "meaning": "Global attribute mask ORed into the inherited owner byte before testing facing."
+    }
+  ],
+  "pointers": [
+    {
+      "at": "80F7CF",
+      "width": 2,
+      "bank": "80",
+      "use": "80D4FD",
+      "target": "80F88A",
+      "meaning": "Word at byte displacement $3C. Selector $1E."
+    },
+    {
+      "at": "80F88B",
+      "width": 3,
+      "target": "8784D8",
+      "use": "80F88A",
+      "meaning": "Far transfer to the assigned controller"
+    },
+    {
+      "at": "80F901",
+      "width": 2,
+      "bank": "80",
+      "use": "80D55A",
+      "target": "80F9EA",
+      "meaning": "Word at byte displacement $0E. Type 3 ID $07 Launch Octopus."
+    },
+    {
+      "at": "81C432",
+      "width": 2,
+      "bank": "81",
+      "use": "81C42B",
+      "target": "81C530",
+      "meaning": "Word at byte displacement $04. Combat mode."
+    },
+    {
+      "at": "81C5D7",
+      "width": 2,
+      "bank": "81",
+      "use": "81C536",
+      "target": "81C5E3",
+      "meaning": "Word at byte displacement $00. Jumping volley."
+    },
+    {
+      "at": "81C5DD",
+      "width": 2,
+      "bank": "81",
+      "use": "81C536",
+      "target": "81C92E",
+      "meaning": "Word at byte displacement $06. Standing volley."
+    },
+    {
+      "at": "81C5EA",
+      "width": 2,
+      "bank": "81",
+      "use": "81C5E5",
+      "target": "81C61F",
+      "meaning": "Word at byte displacement $02. Initial release."
+    },
+    {
+      "at": "81C5EC",
+      "width": 2,
+      "bank": "81",
+      "use": "81C5E5",
+      "target": "81C639",
+      "meaning": "Word at byte displacement $04. Airborne repeats."
+    },
+    {
+      "at": "81C935",
+      "width": 2,
+      "bank": "81",
+      "use": "81C930",
+      "target": "81C947",
+      "meaning": "Word at byte displacement $02. Standing release."
+    },
+    {
+      "at": "8784DD",
+      "width": 2,
+      "bank": "87",
+      "use": "8784DA",
+      "target": "8784E1",
+      "meaning": "Word at byte displacement $00. Initialize."
+    },
+    {
+      "at": "8784DF",
+      "width": 2,
+      "bank": "87",
+      "use": "8784DA",
+      "target": "878550",
+      "meaning": "Word at byte displacement $02. Accelerate, move and collide."
+    },
+    {
+      "at": "80D253",
+      "width": 2,
+      "target": "80D4C0",
+      "use": "80D252",
+      "meaning": "Restricted weapon and projectile sweep",
+      "bank": "80"
+    },
+    {
+      "at": "80D258",
+      "width": 2,
+      "target": "80D4A3",
+      "use": "80D257",
+      "meaning": "Normal projectile sweep",
+      "bank": "80"
+    },
+    {
+      "at": "80D272",
+      "width": 2,
+      "target": "80D500",
+      "use": "80D271",
+      "meaning": "Normal enemy sweep",
+      "bank": "80"
+    },
+    {
+      "at": "80D4B0",
+      "width": 2,
+      "target": "80D4E9",
+      "use": "80D4AF",
+      "meaning": "Snapshot then dispatch",
+      "bank": "80"
+    },
+    {
+      "at": "80D4CF",
+      "width": 2,
+      "target": "80D4F3",
+      "use": "80D4CE",
+      "meaning": "Dispatch without snapshots",
+      "bank": "80"
+    },
+    {
+      "at": "80D50D",
+      "width": 2,
+      "target": "80D546",
+      "use": "80D50C",
+      "meaning": "Dispatch owner enemy",
+      "bank": "80"
+    },
+    {
+      "at": "80F9EB",
+      "width": 3,
+      "target": "81C429",
+      "use": "80F9EA",
+      "meaning": "Launch Octopus body"
+    },
+    {
+      "at": "81C62C",
+      "width": 2,
+      "target": "81CA45",
+      "use": "81C62B",
+      "meaning": "First jump volley",
+      "bank": "81"
+    },
+    {
+      "at": "81C658",
+      "width": 2,
+      "target": "81CA45",
+      "use": "81C657",
+      "meaning": "Jumping repeat volley",
+      "bank": "81"
+    },
+    {
+      "at": "81C95A",
+      "width": 2,
+      "target": "81CA45",
+      "use": "81C959",
+      "meaning": "Standing volley",
+      "bank": "81"
+    },
+    {
+      "at": "81CA5D",
+      "width": 3,
+      "target": "828358",
+      "use": "81CA5C",
+      "meaning": "Reserve one projectile"
+    },
+    {
+      "at": "878549",
+      "width": 3,
+      "target": "848F07",
+      "use": "878548",
+      "meaning": "Initialize script $10"
+    },
+    {
+      "at": "87854D",
+      "width": 3,
+      "target": "8280B4",
+      "use": "87854C",
+      "meaning": "Initial camera test"
+    },
+    {
+      "at": "878559",
+      "width": 3,
+      "target": "828174",
+      "use": "878558",
+      "meaning": "Negative X and Y"
+    },
+    {
+      "at": "87855F",
+      "width": 3,
+      "target": "828195",
+      "use": "87855E",
+      "meaning": "Positive X and negative Y"
+    },
+    {
+      "at": "878569",
+      "width": 3,
+      "target": "8281B2",
+      "use": "878568",
+      "meaning": "Negative X and positive Y"
+    },
+    {
+      "at": "87856F",
+      "width": 3,
+      "target": "8281CF",
+      "use": "87856E",
+      "meaning": "Positive X and Y"
+    },
+    {
+      "at": "878573",
+      "width": 3,
+      "target": "849B03",
+      "use": "878572",
+      "meaning": "Body contact before weapons"
+    },
+    {
+      "at": "878579",
+      "width": 3,
+      "target": "84A4AB",
+      "use": "878578",
+      "meaning": "Request impact"
+    },
+    {
+      "at": "87857D",
+      "width": 3,
+      "target": "8283A3",
+      "use": "87857C",
+      "meaning": "Retire the projectile"
+    },
+    {
+      "at": "878581",
+      "width": 3,
+      "target": "849B43",
+      "use": "878580",
+      "meaning": "Resolve a weapon contact"
+    },
+    {
+      "at": "878587",
+      "width": 3,
+      "target": "8280B4",
+      "use": "878586",
+      "meaning": "Refresh camera test after both contact checks"
+    },
+    {
+      "at": "849B6B",
+      "width": 2,
+      "target": "849E10",
+      "use": "849B6A",
+      "meaning": "Resolve first overlapping weapon",
+      "bank": "84"
+    },
+    {
+      "at": "84A468",
+      "width": 3,
+      "target": "8282D3",
+      "use": "84A467",
+      "meaning": "Try to reserve an impact effect"
+    },
+    {
+      "at": "81C5EE",
+      "width": 2,
+      "bank": "81",
+      "use": "81C5E5",
+      "target": "81C664",
+      "meaning": "Word at byte displacement $06. Floor wait."
+    },
+    {
+      "at": "81C5F0",
+      "width": 2,
+      "bank": "81",
+      "use": "81C5E5",
+      "target": "81C684",
+      "meaning": "Word at byte displacement $08. Landing cooldown."
+    },
+    {
+      "at": "81C937",
+      "width": 2,
+      "bank": "81",
+      "use": "81C930",
+      "target": "81C96A",
+      "meaning": "Word at byte displacement $04. Standing cooldown."
+    }
+  ],
+  "gaps": [
+    "This pool has no direct event family. Type 3 owner $07 occurs at stage $01 index 66 (7616,512) and stage $0B index 52 (2496,768), both parameter 0. Placement does not prove any attack, pool availability or live update order.",
+    "Data reads assume the standard X1 DBR $86. Script service $84:8F07 restores caller widths. Absolute vector reads lack a local subtype guard. The observed producer limits the counter to 2..0. The initial content of the global OR mask and reused slot fractions depends on context.",
+    "LaunchOctopusControl.Projectile derives acceleration from fixed heading. The ROM chooses signs from current speeds every update. The six starting vectors agree through the first moving step. Speed wrap could separate the implementations if a projectile survived that long. The managed torpedo constructor takes facing directly and the host advances a script each surviving step. The reviewed native flight path contains no explicit script-advance call.",
+    "OctopusShot.Contact handles player or vehicle before weapons. Its callback and hitWeapon latch do not by themselves establish equivalence to previous camera flags or response row 3. Column $11 can return zero despite overlap. A targeted runtime test should distinguish this case from a nonzero response and a simultaneous body hit.",
+    "Existing tests cover partial reservation, retained fractions and right-facing first movement after parent loss. They were inspected only. All findings here are static, with no emulator, test execution or claim of complete parity."
+  ]
+}

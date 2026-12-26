@@ -1,0 +1,527 @@
+{
+  "title": "Door-side player and pause flags",
+  "summary": "Static X3 USA, SHA1 B226F7EC59283B05C1E276E2F433893F45027CAC. The family 0 event at $01:CEDE updates flags through player overlap. All 54 packaged markers matched the placement inventory. Parameter zero occurs 25 times and sets bit 5 of $1F5D only with a nonzero player selector. The other 29 use parameter one and clear bit 7 outside actions $1C and $1E. Door entry sets that same bit. In 52 cases an ID $07 or $11 door lies in the same stage within 80 vertical pixels, with its X exactly 24 right of the parameter-zero marker or 32 left of the parameter-one marker. Stage $07 index 102 and stage $0A index 44 fail that test. This is a spatial association, not a link field. Counts by hex stage are 01=6, 02=4, 03=5, 04=6, 05=4, 06=5, 07=6, 08=6, 0A=6, 0B=2 and 0E=4. The slot has no movement, timer or child creation here. The regular and restricted item passes both establish byte widths. The descriptor uses the customary bank $06 with a program-bank $80 dispatch table.",
+  "sources": [
+    "docs/parity/native-code/x3/x3-boss-door.md",
+    "docs/parity/native-code/x3/x3-pause-open.md",
+    "docs/bosses/review/x3-room-doors/Rooms.md",
+    "docs/bosses/review/x3-room-doors/Timing.md",
+    "XSharp.LevelSandbox/Assets/Levels/X3/04.xlevel",
+    "XSharp/Engine/IO/LevelEntityLoader.cs"
+  ],
+  "gaps": [
+    "The 15 original event streams were checked statically. This does not establish frame timing, marker activation or which nearby door each row serves. No official actor name or direct door pointer was found.",
+    "A preexisting nonzero +$02 would bypass the overlap test. The observed write increments it immediately before clearing the slot, so a persistent latch cannot be inferred.",
+    "The companion pause research reports character switching disabled in XSharp. Runtime parity of these marker writes, the switch UI and other writers of $1F5D has not been verified."
+  ],
+  "id": "x3-pool-f49b-0a",
+  "game": "X3",
+  "blocks": [
+    {
+      "at": "80DAA0",
+      "count": 14,
+      "m": 8,
+      "x": 8,
+      "role": "Visit the ordinary family-zero pool.",
+      "notes": {
+        "80DAA2": "Start at $1518.",
+        "80DAA5": "Install the current slot as D.",
+        "80DAA6": "Reset both register widths before the event.",
+        "80DAAA": "Zero status skips dispatch.",
+        "80DAAC": "Snapshot the position before dispatching.",
+        "80DAB2": "A change to the update mask switches continuation.",
+        "80DAB4": "Widen A and clear carry. X can still be wide on return.",
+        "80DAB7": "Advance by $30 bytes.",
+        "80DABA": "Exclusive end $1818 yields sixteen records.",
+        "80DABD": "Repeat with the next D."
+      }
+    },
+    {
+      "at": "80DAC8",
+      "count": 6,
+      "m": 16,
+      "x": 8,
+      "role": "Restricted pass selects only negative active bytes.",
+      "notes": {
+        "80DAC8": "Normalize widths after TCD.",
+        "80DACC": "Skip empty records.",
+        "80DACE": "Positive active bytes skip the state call.",
+        "80DAD0": "Use the shared dispatch without saving coordinates.",
+        "80DAD3": "Recheck the mask."
+      }
+    },
+    {
+      "at": "80DAF0",
+      "count": 12,
+      "m": 8,
+      "x": 8,
+      "role": "Index the local item directory.",
+      "notes": {
+        "80DAF4": "Save integer X for the ordinary pass.",
+        "80DAF8": "Save integer Y.",
+        "80DAFA": "Restore byte A. A restricted call enters here with byte A already.",
+        "80DAFE": "Clear the prior submission bit.",
+        "80DB00": "Read the family-local ID.",
+        "80DB02": "Double the byte ID.",
+        "80DB04": "Use the bank-local word at $F49B plus the scaled ID."
+      }
+    },
+    {
+      "at": "80F4FA",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Call the marker handler.",
+      "notes": {
+        "80F4FA": "ID $0A selects this long call.",
+        "80F4FE": "RTS accepts either return index width."
+      }
+    },
+    {
+      "at": "01CEDE",
+      "count": 14,
+      "m": 8,
+      "x": 8,
+      "role": "Initialize the trigger rectangle and require overlap.",
+      "notes": {
+        "01CEDE": "This is a zero versus nonzero initialization flag, not a word offset.",
+        "01CEE0": "Skip pointer setup after the first dispatch.",
+        "01CEE2": "Advance the initialization flag to one.",
+        "01CEE6": "Install low byte $2D of the rectangle address.",
+        "01CEEA": "Install high byte $D8 for DB:$D82D.",
+        "01CEEC": "Test a separate phase byte.",
+        "01CEEE": "Any nonzero phase branches directly to the player-action test.",
+        "01CEF0": "Widen X and Y, keeping A in byte mode.",
+        "01CEF2": "Use the player record at $09D8.",
+        "01CEF5": "The shared contact test returns carry and preserves word indexes.",
+        "01CEF9": "Carry set reaches the parameter gate.",
+        "01CEFB": "On a miss, leave the record active and return with X still wide."
+      }
+    },
+    {
+      "at": "01CEFC",
+      "count": 6,
+      "m": 8,
+      "x": 16,
+      "role": "Choose the marker mode, then inspect the player selector.",
+      "notes": {
+        "01CEFC": "Narrow indexes again before the mode test.",
+        "01CF00": "Every nonzero parameter selects the door-side release check.",
+        "01CF02": "Parameter zero tests the full player selector byte.",
+        "01CF05": "A nonzero byte admits the request.",
+        "01CF07": "Zero leaves the trigger eligible for another update."
+      }
+    },
+    {
+      "at": "01CF08",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "Request the alternate pause path.",
+      "notes": {
+        "01CF08": "Increment the phase just before retirement.",
+        "01CF0C": "OR $20 into $1F5D without clearing the other flags.",
+        "01CF0F": "Jump to source rearm and slot release."
+      }
+    },
+    {
+      "at": "01CF13",
+      "count": 6,
+      "m": 8,
+      "x": 8,
+      "role": "Defer release while the player is crossing or held.",
+      "notes": {
+        "01CF13": "Load the player action byte.",
+        "01CF18": "Keep the marker for action $1C.",
+        "01CF1C": "Every value other than $1C or $1E takes the release path.",
+        "01CF1E": "No phase write occurs. A normal phase-zero placement must still overlap next time."
+      }
+    },
+    {
+      "at": "01CF1F",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Remove the door-side restriction.",
+      "notes": {
+        "01CF21": "Clear bit 7 only. This branch does not undo a bit-5 request.",
+        "01CF24": "Rearm the source before freeing this record."
+      }
+    },
+    {
+      "at": "04CC5C",
+      "count": 6,
+      "m": 8,
+      "x": 16,
+      "role": "Require the actor descriptor.",
+      "notes": {
+        "04CC5D": "Get the local word at +$20.",
+        "04CC5F": "A nonzero pointer allows a check of the player rectangle.",
+        "04CC62": "Null returns a miss."
+      }
+    },
+    {
+      "at": "04CC64",
+      "count": 5,
+      "m": 8,
+      "x": 16,
+      "role": "Require the player descriptor.",
+      "notes": {
+        "04CC64": "Read the target's rectangle pointer from $09F8.",
+        "04CC67": "Only a nonzero address reaches coordinate comparison.",
+        "04CC6A": "Otherwise return carry clear."
+      }
+    },
+    {
+      "at": "04CC92",
+      "count": 15,
+      "m": 8,
+      "x": 16,
+      "role": "Resolve the marker and player half extents.",
+      "notes": {
+        "04CC92": "Y holds the target descriptor.",
+        "04CC95": "X now holds the trigger descriptor.",
+        "04CC9B": "Move direct page to scratch RAM after saving D.",
+        "04CC9C": "Offset 2 is the trigger half-width.",
+        "04CCA0": "Add the player half-width as a byte.",
+        "04CCA3": "Store the horizontal total.",
+        "04CCA5": "Zero-extend it.",
+        "04CCA7": "Offset 3 supplies the trigger half-height.",
+        "04CCAB": "Add the player half-height.",
+        "04CCAE": "Store the vertical total.",
+        "04CCB0": "Zero-extend this total too."
+      }
+    },
+    {
+      "at": "04CCF4",
+      "count": 12,
+      "m": 16,
+      "x": 16,
+      "role": "Horizontal contact includes exact edge equality.",
+      "notes": {
+        "04CCF4": "Store the absolute horizontal separation.",
+        "04CCF9": "Subtract it from the half-width sum.",
+        "04CCFB": "Depth gains one without changing carry.",
+        "04CD06": "Record the directed correction.",
+        "04CD08": "A borrow rejects overlap before the Y test."
+      }
+    },
+    {
+      "at": "04CD4B",
+      "count": 16,
+      "m": 16,
+      "x": 16,
+      "role": "Return the vertical carry result.",
+      "notes": {
+        "04CD4B": "Store the absolute vertical separation.",
+        "04CD50": "Equality leaves carry set.",
+        "04CD52": "The extra one affects depth only.",
+        "04CD5D": "Save the signed correction.",
+        "04CD5F": "Restore byte A.",
+        "04CD61": "Restore D and both word indexes.",
+        "04CD64": "The caller branches on carry."
+      }
+    },
+    {
+      "at": "02D917",
+      "count": 16,
+      "m": 8,
+      "x": 8,
+      "role": "Rearm the source and reset the local record.",
+      "notes": {
+        "02D919": "Use word indexes to read the source offset.",
+        "02D91D": "Null skips the source write.",
+        "02D91F": "Save DB.",
+        "02D923": "Install bank $7E.",
+        "02D924": "Zero one byte at the placement's saved offset.",
+        "02D927": "Restore DB.",
+        "02D92A": "Clear status and initialization flag together.",
+        "02D92C": "Clear phase and its neighbor.",
+        "02D92E": "Clear both presentation flags.",
+        "02D930": "Only A is restored to byte width."
+      }
+    },
+    {
+      "at": "01E0F1",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Trace the bit-7 writer in the door sequence.",
+      "notes": {
+        "01E0F1": "The separate door handler requests the held player action.",
+        "01E0F7": "Set the same bit that this marker clears."
+      }
+    },
+    {
+      "at": "00A2FA",
+      "count": 18,
+      "m": 8,
+      "x": 8,
+      "role": "Follow bit 5 to the alternate pause request.",
+      "notes": {
+        "00A2FD": "Skip this pass when $1F4F is nonzero.",
+        "00A303": "Bit zero of $0A56 inhibits it as well.",
+        "00A30A": "Require nonzero low seven health bits.",
+        "00A30F": "Keep the marker request mask in A.",
+        "00A311": "When absent, use the ordinary input test.",
+        "00A318": "Action $76 also takes that path without consuming this bit.",
+        "00A31A": "Clear bit 5.",
+        "00A31D": "Shift the request to bit 6.",
+        "00A31E": "Set the alternate-opening bit in the same byte.",
+        "00A321": "Bypass the ordinary $0A13 input test."
+      }
+    },
+    {
+      "at": "00CBB2",
+      "count": 26,
+      "m": 8,
+      "x": 8,
+      "role": "Verify that the door bit affects a separate selector.",
+      "notes": {
+        "00CBB7": "Player action $2C chooses the restricted result.",
+        "00CBBB": "So does action $76.",
+        "00CBC0": "Stage zero selects the restricted result.",
+        "00CBC4": "Also exclude stage $09.",
+        "00CBC8": "Exclude stage $0C.",
+        "00CBCC": "Exclude stage $0D.",
+        "00CBCE": "BIT obtains N directly from bit 7.",
+        "00CBD1": "If set choose result 4 before testing $0A8E.",
+        "00CBD8": "Selector bit 1 chooses result 2.",
+        "00CBDF": "Test a separate restriction at $1FE1.",
+        "00CBE4": "Bit 6 of $1FB2 can still force result 4.",
+        "00CBE6": "The remaining path stores zero.",
+        "00CBEB": "Join the common consumer."
+      }
+    },
+    {
+      "at": "00CBED",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "Alternate selector result.",
+      "notes": {
+        "00CBEF": "Store two in $1F11.",
+        "00CBF4": "Join the common consumer."
+      }
+    },
+    {
+      "at": "00CBF6",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Restricted selector result.",
+      "notes": {
+        "00CBF8": "Store four in $1F11."
+      }
+    }
+  ],
+  "fields": [
+    {
+      "base": "Family zero pool",
+      "offset": "$1518",
+      "size": 768,
+      "meaning": "Sixteen $30-byte slots end just before $1818. D is the current slot address.",
+      "refs": [
+        "80DAA2",
+        "80DAA5",
+        "80DAB7",
+        "80DABA"
+      ]
+    },
+    {
+      "base": "Item direct page",
+      "offset": "+$00",
+      "size": 1,
+      "meaning": "Nonzero means active. The restricted pass needs bit 7.",
+      "refs": [
+        "80DAA8",
+        "80DACA",
+        "02D92A"
+      ]
+    },
+    {
+      "base": "Item direct page",
+      "offset": "+$01",
+      "size": 1,
+      "meaning": "Initialization flag incremented on the first update and cleared on retirement.",
+      "refs": [
+        "01CEDE",
+        "01CEE2",
+        "02D92A"
+      ]
+    },
+    {
+      "base": "Item direct page",
+      "offset": "+$02",
+      "size": 1,
+      "meaning": "Zero requires overlap. A nonzero value bypasses both overlap and mode selection.",
+      "refs": [
+        "01CEEC",
+        "01CEEE",
+        "01CF08",
+        "02D92C"
+      ]
+    },
+    {
+      "base": "Item direct page",
+      "offset": "+$0A",
+      "size": 1,
+      "meaning": "Local ID $0A for this directory only.",
+      "refs": [
+        "80DB00"
+      ]
+    },
+    {
+      "base": "Item direct page",
+      "offset": "+$0B",
+      "size": 1,
+      "meaning": "Zero requests bit 5 with an alternate player. Any nonzero value tests the player action before clearing bit 7.",
+      "refs": [
+        "01CEFE",
+        "01CF00"
+      ]
+    },
+    {
+      "base": "Item direct page",
+      "offset": "+$0C",
+      "size": 2,
+      "meaning": "Little-endian WRAM source offset. The optional rearm byte lives at $7E plus this offset.",
+      "refs": [
+        "02D91B",
+        "02D924"
+      ]
+    },
+    {
+      "base": "Item direct page",
+      "offset": "+$20",
+      "size": 2,
+      "meaning": "Pointer assembled by two byte stores. The data bank is implicit.",
+      "refs": [
+        "01CEE6",
+        "01CEEA",
+        "04CC5D"
+      ]
+    },
+    {
+      "base": "Data bank $06",
+      "offset": "$D82D",
+      "size": 4,
+      "meaning": "Four consumed bytes give centered signed offsets (0,0) and half extents (16,48) in pixels. Contact expands these by the player extents.",
+      "refs": [
+        "01CEE6",
+        "01CEEA",
+        "04CC9C",
+        "04CCA7"
+      ]
+    },
+    {
+      "base": "Low RAM",
+      "offset": "$09DA",
+      "size": 1,
+      "meaning": "Player action. $1C and $1E defer the marker release. The request consumer separately excludes $76.",
+      "refs": [
+        "01CF13",
+        "01CF18",
+        "01CF1C",
+        "00A313"
+      ]
+    },
+    {
+      "base": "Low RAM",
+      "offset": "$0A8E",
+      "size": 1,
+      "meaning": "Player selector. The parameter-zero marker tests the entire byte. The later selector gate tests bit 1 only.",
+      "refs": [
+        "01CF02",
+        "00CBD3",
+        "00CBD6"
+      ]
+    },
+    {
+      "base": "Low RAM",
+      "offset": "$1F5D",
+      "size": 1,
+      "meaning": "Shared flags. Bit 5 is requested at overlap and later promoted to bit 6. Door opening sets bit 7, which the nonzero marker mode clears independently.",
+      "refs": [
+        "01CF0C",
+        "01CF21",
+        "01E0F7",
+        "00A31A",
+        "00A31E",
+        "00CBCE"
+      ]
+    },
+    {
+      "base": "Low RAM",
+      "offset": "$1F11",
+      "size": 1,
+      "meaning": "Selector result 0, 2 or 4 on the three observed paths. A set door bit forces 4 when that test executes.",
+      "refs": [
+        "00CBE6",
+        "00CBEF",
+        "00CBF8"
+      ]
+    }
+  ],
+  "pointers": [
+    {
+      "at": "80F4AF",
+      "width": 2,
+      "target": "80F4FA",
+      "use": "80DB04",
+      "meaning": "Word entry for local ID $0A at $F49B plus $14.",
+      "bank": "80"
+    },
+    {
+      "at": "80F4FB",
+      "width": 3,
+      "target": "01CEDE",
+      "use": "80F4FA",
+      "meaning": "JSL operand of the marker bridge."
+    },
+    {
+      "at": "80DAAD",
+      "width": 2,
+      "target": "80DAF0",
+      "use": "80DAAC",
+      "meaning": "Regular item update with a position snapshot.",
+      "bank": "80"
+    },
+    {
+      "at": "80DAD1",
+      "width": 2,
+      "target": "80DAFA",
+      "use": "80DAD0",
+      "meaning": "Restricted item pass joins after the position snapshot.",
+      "bank": "80"
+    },
+    {
+      "at": "01CEF6",
+      "width": 3,
+      "target": "04CC5C",
+      "use": "01CEF5",
+      "meaning": "Check overlap with the player."
+    },
+    {
+      "at": "01CF10",
+      "width": 3,
+      "target": "02D917",
+      "use": "01CF0F",
+      "meaning": "Retire after the bit-5 write."
+    },
+    {
+      "at": "01CF25",
+      "width": 3,
+      "target": "02D917",
+      "use": "01CF24",
+      "meaning": "Retire after the bit-7 clear."
+    },
+    {
+      "at": "01E0F2",
+      "width": 3,
+      "target": "04D0E8",
+      "use": "01E0F1",
+      "meaning": "Player handoff in the associated door path."
+    }
+  ]
+}

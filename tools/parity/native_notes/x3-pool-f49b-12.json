@@ -1,0 +1,1609 @@
+{
+  "id": "x3-pool-f49b-12",
+  "game": "X3",
+  "title": "Stage $0C sequence and mirrored movement",
+  "summary": "X3 USA, SHA-1 B226F7EC59283B05C1E276E2F433893F45027CAC. The only type 0 ID $12 event is #57 in stage $0C at (2688,1392), parameter zero. The entry at $3C:FA2A in stream $3C:F878 matches events/native.json in 12.xlevel. Type 3 ID $48 at the same X and Y 1152 is a separate Dr. Doppler record. This handler first replaces the event coordinates with a camera-relative anchor. Three further actors reuse its ID with parameters 1, 2 and 3. Their six-step controllers pair arrivals and exits with opposite-moving helper slots. Model countdowns separately from the global busy flag and the per-slot submission gate.",
+  "sources": [
+    "docs/levels/x3-event-review.md",
+    "docs/levels/native-event-handlers.md",
+    "docs/bosses/X3.md",
+    "XSharp.LevelSandbox/Assets/Levels/X3/12.xlevel",
+    "EnemyExtractor/RomImage.cs"
+  ],
+  "gaps": [
+    "The placement alone does not establish admission or a specific Dr. Doppler outcome. Screen timing, the text associated with each request, exact visual roles and the consumer of the final signal require outside context.",
+    "Allocation failures can bypass a busy transition or leave a retained helper pointer. No failure injection or live test was run. Validate slot order, free-record initialization, the global clock, visibility and dialogue completion before asserting parity."
+  ],
+  "blocks": [
+    {
+      "at": "80DAF0",
+      "count": 12,
+      "m": 8,
+      "x": 8,
+      "role": "Select a type 0 handler.",
+      "notes": {
+        "80DAF4": "Save the previous integer position. Entry $DAFA bypasses this snapshot.",
+        "80DAFE": "Clear submission bit 7.",
+        "80DB04": "Double the ID with byte indexes and jump via a word in the program bank."
+      }
+    },
+    {
+      "at": "80F513",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Enter bank $03.",
+      "notes": {
+        "80F513": "The long call returns through the local RTS."
+      }
+    },
+    {
+      "at": "03BD80",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Dispatch the outer mode.",
+      "notes": {
+        "03BD82": "The byte offset selects a word in program bank $03."
+      }
+    },
+    {
+      "at": "03BD8D",
+      "count": 24,
+      "m": 8,
+      "x": 8,
+      "role": "Set up one of four variants.",
+      "notes": {
+        "03BD91": "Copy resource slot $D5.",
+        "03BD95": "Read the attribute increment for parameters 0 to 3. Values are 0, 4, 6 and 2.",
+        "03BD9E": "Add modulo 256 to the attribute base at $7F:83D5.",
+        "03BDA2": "Select submission class 4.",
+        "03BDAD": "The scaled parameter in X is overwritten at $BDBF before any indexed load.",
+        "03BDB2": "Select assembly $AC.",
+        "03BDB6": "Enter mode 2.",
+        "03BDBB": "Double the original parameter for the action offset. No range check.",
+        "03BDBD": "Start the inner sequence at zero and fall through."
+      }
+    },
+    {
+      "at": "03BDBF",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Select the main or a secondary sequence.",
+      "notes": {
+        "03BDC1": "All four action tables use even offsets."
+      }
+    },
+    {
+      "at": "03BDCC",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Dispatch the eleven main steps.",
+      "notes": {
+        "03BDCE": "The largest local offset is $14."
+      }
+    },
+    {
+      "at": "03BDE7",
+      "count": 18,
+      "m": 8,
+      "x": 8,
+      "role": "Anchor the main actor.",
+      "notes": {
+        "03BDE9": "Set the initial 180-update byte count.",
+        "03BDF1": "Clear attribute bit 6.",
+        "03BDF5": "Select sequence zero.",
+        "03BE02": "Integer X becomes camera left plus 192.",
+        "03BE0B": "Integer Y becomes camera top plus 160.",
+        "03BE0D": "M16 at this tail transfer. $C0D4 forces M8/X8."
+      }
+    },
+    {
+      "at": "03BE10",
+      "count": 9,
+      "m": 8,
+      "x": 8,
+      "role": "Issue request $3F after 180 decrements.",
+      "notes": {
+        "03BE12": "Stay in step 2 while nonzero.",
+        "03BE1A": "The request can fail after the step advances.",
+        "03BE20": "Choose sequence 1 on the same update.",
+        "03BE24": "Submit through the common tail."
+      }
+    },
+    {
+      "at": "03BE27",
+      "count": 7,
+      "m": 8,
+      "x": 8,
+      "role": "Gate the first secondary actor on the sign bit.",
+      "notes": {
+        "03BE2A": "While busy, bypass the create call.",
+        "03BE32": "Set another 180 decrements.",
+        "03BE34": "Attempt parameter 1 once. The call returns with X16."
+      }
+    },
+    {
+      "at": "03BE37",
+      "count": 1,
+      "m": 8,
+      "x": 16,
+      "role": "Join after the first attempt.",
+      "notes": {
+        "03BE37": "Busy skips arrive X8. The tail normalizes both widths."
+      }
+    },
+    {
+      "at": "03BE3A",
+      "count": 7,
+      "m": 8,
+      "x": 8,
+      "role": "Create the second horizontal actor.",
+      "notes": {
+        "03BE3C": "Count down from 180.",
+        "03BE44": "Reload the same duration before allocation.",
+        "03BE46": "Try parameter 2 once."
+      }
+    },
+    {
+      "at": "03BE49",
+      "count": 1,
+      "m": 8,
+      "x": 16,
+      "role": "Join after parameter 2.",
+      "notes": {
+        "03BE49": "$C0D4 accepts either index width."
+      }
+    },
+    {
+      "at": "03BE4C",
+      "count": 7,
+      "m": 8,
+      "x": 8,
+      "role": "Start the second main request.",
+      "notes": {
+        "03BE4E": "Wait the third 180-count interval.",
+        "03BE56": "Send selector $0F once and proceed to the sign test."
+      }
+    },
+    {
+      "at": "03BE5D",
+      "count": 7,
+      "m": 8,
+      "x": 8,
+      "role": "Set up the vertical arrival.",
+      "notes": {
+        "03BE60": "Wait for bit 7 to clear.",
+        "03BE68": "Arm 120 updates."
+      }
+    },
+    {
+      "at": "03BE6D",
+      "count": 5,
+      "m": 8,
+      "x": 8,
+      "role": "Create the vertical actor.",
+      "notes": {
+        "03BE6F": "Wait for zero.",
+        "03BE75": "Try parameter 3. The child later makes request $10."
+      }
+    },
+    {
+      "at": "03BE78",
+      "count": 1,
+      "m": 8,
+      "x": 16,
+      "role": "Join after parameter 3.",
+      "notes": {
+        "03BE78": "Both index widths feed the common tail."
+      }
+    },
+    {
+      "at": "03BE7B",
+      "count": 7,
+      "m": 8,
+      "x": 8,
+      "role": "Prepare the next short count.",
+      "notes": {
+        "03BE7E": "Only a clear busy bit advances. A preceding set bit is unnecessary on this main path.",
+        "03BE86": "Arm 120 updates."
+      }
+    },
+    {
+      "at": "03BE8B",
+      "count": 7,
+      "m": 8,
+      "x": 8,
+      "role": "Start the final main request.",
+      "notes": {
+        "03BE8D": "Decrement and wait for zero.",
+        "03BE95": "Send selector $11 and advance."
+      }
+    },
+    {
+      "at": "03BE9C",
+      "count": 7,
+      "m": 8,
+      "x": 8,
+      "role": "Arm the last interval.",
+      "notes": {
+        "03BE9F": "Wait for bit 7 clear.",
+        "03BEA7": "Set another 120 decrements.",
+        "03BEA9": "Use a long transfer to the same bank."
+      }
+    },
+    {
+      "at": "03BEAD",
+      "count": 5,
+      "m": 8,
+      "x": 8,
+      "role": "Write the finish signal.",
+      "notes": {
+        "03BEAF": "No action change here. Continued dispatch after zero would wrap the byte and signal every 256 further calls.",
+        "03BEB3": "Write $FF to $1F36 without freeing this slot locally."
+      }
+    },
+    {
+      "at": "03BEB9",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Choose parameter 1.",
+      "notes": {
+        "03BEBB": "Branch to the common allocation."
+      }
+    },
+    {
+      "at": "03BEBD",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Choose parameter 2.",
+      "notes": {
+        "03BEBF": "Share the same allocator."
+      }
+    },
+    {
+      "at": "03BEC1",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Choose parameter 3.",
+      "notes": {
+        "03BEC3": "This actor starts the vertical arrival."
+      }
+    },
+    {
+      "at": "03BEC5",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Reserve a type 0 sibling.",
+      "notes": {
+        "03BEC5": "Keep its parameter in absolute scratch.",
+        "03BEC8": "Scan $1518 through $17E8 in steps of $30 for a zero first word. Success sets Z. Both exits give M8/X16."
+      }
+    },
+    {
+      "at": "03BECC",
+      "count": 8,
+      "m": 8,
+      "x": 16,
+      "role": "Initialize only a successful allocation.",
+      "notes": {
+        "03BECC": "A full pool skips the writes. The caller has already advanced.",
+        "03BED3": "Copy this ID into the new record.",
+        "03BED9": "Write the chosen parameter without a parent pointer.",
+        "03BEDC": "Narrow only the accumulator."
+      }
+    },
+    {
+      "at": "03BEDF",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Dispatch secondary actor horizontal 1.",
+      "notes": {
+        "03BEE1": "Each six-word table has a unique first target followed by five shared handlers."
+      }
+    },
+    {
+      "at": "03BEF0",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Dispatch secondary actor horizontal 2.",
+      "notes": {
+        "03BEF2": "Each six-word table has a unique first target followed by five shared handlers."
+      }
+    },
+    {
+      "at": "03BF01",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Dispatch secondary actor vertical 3.",
+      "notes": {
+        "03BF03": "Each six-word table has a unique first target followed by five shared handlers."
+      }
+    },
+    {
+      "at": "03BF12",
+      "count": 26,
+      "m": 8,
+      "x": 8,
+      "role": "Start the vertical approach.",
+      "notes": {
+        "03BF14": "Submit selector $10 from the vertical actor itself.",
+        "03BF1A": "Choose sequence 2.",
+        "03BF23": "With positive Y velocity subtracted, $F800 moves down 8 pixels per update.",
+        "03BF2E": "Target Y is camera top plus 160.",
+        "03BF34": "Begin 256 pixels above that.",
+        "03BF3F": "Both current and target X are camera left plus 96.",
+        "03BF4A": "Pass helper parameter $1F.",
+        "03BF4D": "Start its counterpart below the target. The call restores M8/X8."
+      }
+    },
+    {
+      "at": "03BF50",
+      "count": 6,
+      "m": 8,
+      "x": 8,
+      "role": "Start immediately.",
+      "notes": {
+        "03BF54": "Set bit 6 after copying attributes to the helper.",
+        "03BF5A": "Perform the first movement immediately."
+      }
+    },
+    {
+      "at": "03BF5C",
+      "count": 11,
+      "m": 8,
+      "x": 8,
+      "role": "Start parameter 2 from the right.",
+      "notes": {
+        "03BF5E": "Select sequence 6.",
+        "03BF67": "Set horizontal speed to -8 and zero vertical speed.",
+        "03BF72": "Target X is camera left plus 48.",
+        "03BF74": "Join with the target still in A."
+      }
+    },
+    {
+      "at": "03BF76",
+      "count": 10,
+      "m": 8,
+      "x": 8,
+      "role": "Start parameter 1 from the right.",
+      "notes": {
+        "03BF78": "Select sequence 4.",
+        "03BF81": "Set the same -8 horizontal speed.",
+        "03BF8C": "This target is camera left plus 112."
+      }
+    },
+    {
+      "at": "03BF8E",
+      "count": 14,
+      "m": 16,
+      "x": 8,
+      "role": "Seed the horizontal pair.",
+      "notes": {
+        "03BF92": "Start 256 pixels to the right of the selected target.",
+        "03BF9D": "Current and target Y are camera top plus 160.",
+        "03BFA8": "Parameter $1D or $1E goes into scratch.",
+        "03BFAB": "Create the opposite mover. Returns M8/X8."
+      }
+    },
+    {
+      "at": "03BFAE",
+      "count": 5,
+      "m": 8,
+      "x": 8,
+      "role": "Advance horizontal setup.",
+      "notes": {
+        "03BFB2": "Set bit 6 on the original after allocation.",
+        "03BFB6": "Fall into the first approach step."
+      }
+    },
+    {
+      "at": "03BFB8",
+      "count": 22,
+      "m": 8,
+      "x": 8,
+      "role": "Move both records before testing the destination.",
+      "notes": {
+        "03BFBA": "$02:D78E integrates signed 8.8 speeds into fractional coordinates and restores flags.",
+        "03BFC1": "Swap D to the helper pointer without testing +$2E, occupancy or ID.",
+        "03BFC6": "Restore the original D.",
+        "03BFCD": "If target minus X has bit 15 set, continue moving. Clamp any overshoot to the target.",
+        "03BFD7": "Vertical movement continues while target minus Y is positive.",
+        "03BFDD": "Clear the link signal at arrival and advance to the busy test. With exact starts, 256 / 8 takes 32 calls including initialization.",
+        "03BFE3": "Both moving and just-arrived paths take the parity gate. A may still be wide."
+      }
+    },
+    {
+      "at": "03BFE5",
+      "count": 5,
+      "m": 8,
+      "x": 8,
+      "role": "Require a busy interval.",
+      "notes": {
+        "03BFE8": "Bit 7 clear leaves the actor waiting. A set bit advances to the complementary test.",
+        "03BFEE": "Both outcomes use the ordinary submission tail."
+      }
+    },
+    {
+      "at": "03BFF1",
+      "count": 7,
+      "m": 8,
+      "x": 8,
+      "role": "Wait for busy to clear.",
+      "notes": {
+        "03BFF4": "Stay in this step while bit 7 remains set.",
+        "03BFFC": "On clearance load 60. No decrement until the next dispatch."
+      }
+    },
+    {
+      "at": "03C001",
+      "count": 18,
+      "m": 8,
+      "x": 8,
+      "role": "Hold and reverse the pair.",
+      "notes": {
+        "03C003": "Skip reversal until 60 decrements.",
+        "03C00A": "Negate the X velocity high byte only.",
+        "03C011": "Apply the same to Y. Both original fractions were zero.",
+        "03C013": "Advance to exit before requesting a replacement helper.",
+        "03C01C": "Use the same $1C plus parameter ID.",
+        "03C01F": "Spawn the opposite mover at the arrival point.",
+        "03C022": "Use ordinary submission. Outbound movement starts on the next dispatch."
+      }
+    },
+    {
+      "at": "03C025",
+      "count": 12,
+      "m": 8,
+      "x": 8,
+      "role": "Move outward until the submission byte clears.",
+      "notes": {
+        "03C027": "Integrate the actor.",
+        "03C02E": "Visit +$1E again with no allocation test.",
+        "03C036": "Examine the existing +$0E after movement, before any new submission.",
+        "03C038": "Nonzero reaches the parity gate.",
+        "03C03A": "Otherwise signal helper release and tail-call slot cleanup."
+      }
+    },
+    {
+      "at": "03C040",
+      "count": 8,
+      "m": 8,
+      "x": 16,
+      "role": "Coordinate submission with the linked slot.",
+      "notes": {
+        "03C040": "Normalize A after variable-width branches.",
+        "03C044": "Use the current link even after a failed allocation.",
+        "03C04B": "Put global $09CB bit 0 into the helper at +$03.",
+        "03C04E": "Zero returns without submitting the original.",
+        "03C050": "On one, tail-call the camera and submission helper."
+      }
+    },
+    {
+      "at": "03C054",
+      "count": 1,
+      "m": 8,
+      "x": 16,
+      "role": "Skip submission on the clear phase.",
+      "notes": {
+        "03C054": "Return directly to the bank $80 veneer."
+      }
+    },
+    {
+      "at": "03C055",
+      "count": 8,
+      "m": 16,
+      "x": 8,
+      "role": "Place an opposite horizontal mover.",
+      "notes": {
+        "03C05A": "Subtract 512 from the current X, giving target X minus 256.",
+        "03C062": "Keep Y."
+      }
+    },
+    {
+      "at": "03C067",
+      "count": 8,
+      "m": 16,
+      "x": 8,
+      "role": "Place an opposite vertical mover.",
+      "notes": {
+        "03C06B": "Keep X.",
+        "03C071": "Add 512 to the current Y, giving target Y plus 256."
+      }
+    },
+    {
+      "at": "03C079",
+      "count": 5,
+      "m": 8,
+      "x": 8,
+      "role": "Place the exit counterpart.",
+      "notes": {
+        "03C07D": "Copy the current X and Y words without an offset."
+      }
+    },
+    {
+      "at": "03C085",
+      "count": 33,
+      "m": 16,
+      "x": 16,
+      "role": "Reserve and link a type 1 counterpart.",
+      "notes": {
+        "03C087": "$02:D859 scans 40 slots at $1818 through $1CF8 with stride $20. Returns M8/X16 and Z on success.",
+        "03C08B": "Failure skips every link write. No fallback pointer is assigned.",
+        "03C08D": "Increment the actor signal and activate the helper.",
+        "03C094": "Use local ID $10 in the $F527 pool.",
+        "03C09A": "Set the parameter to $1D, $1E or $1F.",
+        "03C09F": "Select helper action $1E.",
+        "03C0A4": "Copy current attributes.",
+        "03C0AE": "Pass D + $2E as the address of the signal byte.",
+        "03C0B1": "Keep the new slot base in +$1E.",
+        "03C0B9": "Store the full negated velocity words on the counterpart.",
+        "03C0C8": "Copy the prepared integer coordinates.",
+        "03C0D1": "Restore both byte widths on success or failure."
+      }
+    },
+    {
+      "at": "03C0D4",
+      "count": 11,
+      "m": 8,
+      "x": 8,
+      "role": "Run the common sequence and submission tail.",
+      "notes": {
+        "03C0D4": "Arrivals may use M16 or X16. Normalize both.",
+        "03C0D9": "Nonzero $1F51 forces the +$0F test.",
+        "03C0E0": "Otherwise compare $1F50 with 1, 2, 2 or 3 indexed by parameter.",
+        "03C0E4": "A match forces a tick even at +$0F zero.",
+        "03C0E8": "Other paths skip the tick only on zero.",
+        "03C0EA": "$04:B94A decrements +$13 and advances the sequence on expiry.",
+        "03C0EE": "The common tail always calls $02:D636."
+      }
+    },
+    {
+      "at": "02FCB1",
+      "count": 10,
+      "m": 8,
+      "x": 8,
+      "role": "Stage a request in the type 1 pool.",
+      "notes": {
+        "02FCB1": "Preserve the caller selector and prepare four fixed parameter bytes.",
+        "02FCC8": "Try the same $20-stride pool as the linked movers. Returns M8/X16."
+      }
+    },
+    {
+      "at": "02FCCC",
+      "count": 25,
+      "m": 8,
+      "x": 16,
+      "role": "Distinguish a request from successful activation.",
+      "notes": {
+        "02FCCC": "A full pool skips ID, flag and parameter writes and rejoins at $FD08.",
+        "02FCD3": "Select type 1 ID $2A.",
+        "02FCD6": "Increment $1F4F and save $00C1 before clearing bit 2.",
+        "02FCE7": "Mark $1F3F busy only on success.",
+        "02FD05": "Pass the original selector at +$06.",
+        "02FD08": "Restore byte indexes on either exit.",
+        "02FD0C": "Both exits clear $1F3F bit 0."
+      }
+    },
+    {
+      "at": "80DAA0",
+      "count": 16,
+      "m": 8,
+      "x": 8,
+      "role": "Walk the normal type 0 pool.",
+      "notes": {
+        "80DAA5": "Move D to successive slots.",
+        "80DAAC": "Dispatch any occupied slot, with a position snapshot.",
+        "80DAB2": "Nonzero $1F28 switches the continuation to the alternate loop.",
+        "80DAB7": "Stride $30 through the exclusive limit $1818."
+      }
+    },
+    {
+      "at": "80DAC2",
+      "count": 9,
+      "m": 8,
+      "x": 8,
+      "role": "Walk the alternate type 0 pool.",
+      "notes": {
+        "80DACE": "Positive records skip the handler in this pass.",
+        "80DAD0": "Negative records still dispatch, bypassing the snapshot."
+      }
+    },
+    {
+      "at": "80DAD5",
+      "count": 12,
+      "m": 8,
+      "x": 8,
+      "role": "Retain prior submissions where applicable.",
+      "notes": {
+        "80DAD7": "Positive slots with bit 7 clear skip the service.",
+        "80DAD9": "Service an existing submission without advancing the actor.",
+        "80DAE0": "Return to the normal loop as soon as $1F28 clears."
+      }
+    },
+    {
+      "at": "80DB07",
+      "count": 19,
+      "m": 8,
+      "x": 8,
+      "role": "Dispatch the type 1 helpers.",
+      "notes": {
+        "80DB0C": "Set D to the current $20-byte slot.",
+        "80DB15": "Clear submission bit 7 before dispatch.",
+        "80DB1B": "Use a local indirect call via $F527, with separate IDs from the main actor.",
+        "80DB24": "Stop at $1D18 exclusive."
+      }
+    },
+    {
+      "at": "80F5FF",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Call the opposite mover controller.",
+      "notes": {
+        "80F5FF": "Use the type 1 ID $10 path."
+      }
+    },
+    {
+      "at": "80F677",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Call the request controller.",
+      "notes": {
+        "80F677": "Type 1 ID $2A performs the asynchronous work."
+      }
+    },
+    {
+      "at": "02F263",
+      "count": 30,
+      "m": 8,
+      "x": 8,
+      "role": "Decode the parameter supplied by the three secondary actors.",
+      "notes": {
+        "02F265": "Skip initialization on later dispatches.",
+        "02F26B": "Consume and clear the parameter.",
+        "02F270": "Multiply by four to index $06:D8DE. The relevant rows begin at $06:D952, $D956 and $D95A.",
+        "02F282": "Each row selects resource $D5.",
+        "02F288": "Keep existing attribute bits if the masked field is nonzero.",
+        "02F299": "All three select class zero.",
+        "02F29E": "All use assembly $AC.",
+        "02F2A3": "The three sequence values are 4, 6 and 2, matching the originals."
+      }
+    },
+    {
+      "at": "02F2A7",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Select the linked helper action.",
+      "notes": {
+        "02F2A9": "Use the even action preserved across initialization."
+      }
+    },
+    {
+      "at": "02F42A",
+      "count": 6,
+      "m": 8,
+      "x": 8,
+      "role": "Test the parent signal byte.",
+      "notes": {
+        "02F42E": "Load the pointer to actor +$2E.",
+        "02F433": "Nonzero keeps this helper alive.",
+        "02F435": "A zero signal sends the helper to slot cleanup."
+      }
+    },
+    {
+      "at": "02F439",
+      "count": 7,
+      "m": 8,
+      "x": 16,
+      "role": "Consume any subsequent sequence request.",
+      "notes": {
+        "02F43D": "Zero takes the ordinary update.",
+        "02F441": "A nonzero request selects its low seven bits.",
+        "02F445": "Clear the request after use."
+      }
+    },
+    {
+      "at": "02F449",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "Gate the linked submission.",
+      "notes": {
+        "02F449": "Tick the current sequence.",
+        "02F44F": "A nonzero +$03 allows submission. The helper itself performs no integration on this path.",
+        "02F451": "A zero phase returns immediately."
+      }
+    },
+    {
+      "at": "02F452",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Submit the helper.",
+      "notes": {
+        "02F452": "The actor and linked counterpart use the same positive parity condition."
+      }
+    },
+    {
+      "at": "02FAE3",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Identify the active request dispatch.",
+      "notes": {
+        "02FAE5": "Program bank $02 supplies the words for active ID $2A."
+      }
+    },
+    {
+      "at": "02FB26",
+      "count": 20,
+      "m": 8,
+      "x": 8,
+      "role": "Locate the busy-bit clear.",
+      "notes": {
+        "02FB29": "A zero helper result bypasses both countdowns.",
+        "02FB35": "Decrement each positive timer and count the ones serviced.",
+        "02FB45": "When timer accounting is used, only a count of one reaches the next test.",
+        "02FB4A": "Wait for $1F38 zero.",
+        "02FB4E": "Select action 6.",
+        "02FB52": "Clear $1F3F bit 7 before the remaining service cleanup."
+      }
+    }
+  ],
+  "pointers": [
+    {
+      "at": "80F4BF",
+      "target": "80F513",
+      "use": "80DB04",
+      "meaning": "Type 0 ID $12, offset $24 in $80:F49B.",
+      "width": 2,
+      "bank": "80"
+    },
+    {
+      "at": "80F514",
+      "target": "03BD80",
+      "use": "80F513",
+      "meaning": "Shared entry for placed actor and dynamically created siblings.",
+      "width": 3
+    },
+    {
+      "at": "03BD85",
+      "target": "03BD8D",
+      "use": "03BD82",
+      "meaning": "Even offset $00 selects setup.",
+      "width": 2,
+      "bank": "03"
+    },
+    {
+      "at": "03BD87",
+      "target": "03BDBF",
+      "use": "03BD82",
+      "meaning": "Even offset $02 selects active dispatch.",
+      "width": 2,
+      "bank": "03"
+    },
+    {
+      "at": "03BDC4",
+      "target": "03BDCC",
+      "use": "03BDC1",
+      "meaning": "Even offset $00 selects the main sequence.",
+      "width": 2,
+      "bank": "03"
+    },
+    {
+      "at": "03BDC6",
+      "target": "03BEDF",
+      "use": "03BDC1",
+      "meaning": "Even offset $02 selects horizontal actor 1.",
+      "width": 2,
+      "bank": "03"
+    },
+    {
+      "at": "03BDC8",
+      "target": "03BEF0",
+      "use": "03BDC1",
+      "meaning": "Even offset $04 selects horizontal actor 2.",
+      "width": 2,
+      "bank": "03"
+    },
+    {
+      "at": "03BDCA",
+      "target": "03BF01",
+      "use": "03BDC1",
+      "meaning": "Even offset $06 selects vertical actor 3.",
+      "width": 2,
+      "bank": "03"
+    },
+    {
+      "at": "03BDD1",
+      "target": "03BDE7",
+      "use": "03BDCE",
+      "meaning": "Even offset $00 selects positioning.",
+      "width": 2,
+      "bank": "03"
+    },
+    {
+      "at": "03BDD3",
+      "target": "03BE10",
+      "use": "03BDCE",
+      "meaning": "Even offset $02 selects request $3F.",
+      "width": 2,
+      "bank": "03"
+    },
+    {
+      "at": "03BDD5",
+      "target": "03BE27",
+      "use": "03BDCE",
+      "meaning": "Even offset $04 selects the first spawn gate.",
+      "width": 2,
+      "bank": "03"
+    },
+    {
+      "at": "03BDD7",
+      "target": "03BE3A",
+      "use": "03BDCE",
+      "meaning": "Even offset $06 selects the second spawn delay.",
+      "width": 2,
+      "bank": "03"
+    },
+    {
+      "at": "03BDD9",
+      "target": "03BE4C",
+      "use": "03BDCE",
+      "meaning": "Even offset $08 selects request $0F.",
+      "width": 2,
+      "bank": "03"
+    },
+    {
+      "at": "03BDDB",
+      "target": "03BE5D",
+      "use": "03BDCE",
+      "meaning": "Even offset $0A selects the first short hold setup.",
+      "width": 2,
+      "bank": "03"
+    },
+    {
+      "at": "03BDDD",
+      "target": "03BE6D",
+      "use": "03BDCE",
+      "meaning": "Even offset $0C selects the vertical actor delay.",
+      "width": 2,
+      "bank": "03"
+    },
+    {
+      "at": "03BDDF",
+      "target": "03BE7B",
+      "use": "03BDCE",
+      "meaning": "Even offset $0E selects the second short hold setup.",
+      "width": 2,
+      "bank": "03"
+    },
+    {
+      "at": "03BDE1",
+      "target": "03BE8B",
+      "use": "03BDCE",
+      "meaning": "Even offset $10 selects request $11.",
+      "width": 2,
+      "bank": "03"
+    },
+    {
+      "at": "03BDE3",
+      "target": "03BE9C",
+      "use": "03BDCE",
+      "meaning": "Even offset $12 selects the last hold setup.",
+      "width": 2,
+      "bank": "03"
+    },
+    {
+      "at": "03BDE5",
+      "target": "03BEAD",
+      "use": "03BDCE",
+      "meaning": "Even offset $14 selects the finish signal.",
+      "width": 2,
+      "bank": "03"
+    },
+    {
+      "at": "03BEE4",
+      "target": "03BF76",
+      "use": "03BEE1",
+      "meaning": "Even offset $00 selects the horizontal 1 start.",
+      "width": 2,
+      "bank": "03"
+    },
+    {
+      "at": "03BEE6",
+      "target": "03BFB8",
+      "use": "03BEE1",
+      "meaning": "Even offset $02 selects approach.",
+      "width": 2,
+      "bank": "03"
+    },
+    {
+      "at": "03BEE8",
+      "target": "03BFE5",
+      "use": "03BEE1",
+      "meaning": "Even offset $04 selects wait for busy.",
+      "width": 2,
+      "bank": "03"
+    },
+    {
+      "at": "03BEEA",
+      "target": "03BFF1",
+      "use": "03BEE1",
+      "meaning": "Even offset $06 selects wait for clear.",
+      "width": 2,
+      "bank": "03"
+    },
+    {
+      "at": "03BEEC",
+      "target": "03C001",
+      "use": "03BEE1",
+      "meaning": "Even offset $08 selects hold then reverse.",
+      "width": 2,
+      "bank": "03"
+    },
+    {
+      "at": "03BEEE",
+      "target": "03C025",
+      "use": "03BEE1",
+      "meaning": "Even offset $0A selects exit.",
+      "width": 2,
+      "bank": "03"
+    },
+    {
+      "at": "03BEF5",
+      "target": "03BF5C",
+      "use": "03BEF2",
+      "meaning": "Even offset $00 selects the horizontal 2 start.",
+      "width": 2,
+      "bank": "03"
+    },
+    {
+      "at": "03BEF7",
+      "target": "03BFB8",
+      "use": "03BEF2",
+      "meaning": "Even offset $02 selects approach.",
+      "width": 2,
+      "bank": "03"
+    },
+    {
+      "at": "03BEF9",
+      "target": "03BFE5",
+      "use": "03BEF2",
+      "meaning": "Even offset $04 selects wait for busy.",
+      "width": 2,
+      "bank": "03"
+    },
+    {
+      "at": "03BEFB",
+      "target": "03BFF1",
+      "use": "03BEF2",
+      "meaning": "Even offset $06 selects wait for clear.",
+      "width": 2,
+      "bank": "03"
+    },
+    {
+      "at": "03BEFD",
+      "target": "03C001",
+      "use": "03BEF2",
+      "meaning": "Even offset $08 selects hold then reverse.",
+      "width": 2,
+      "bank": "03"
+    },
+    {
+      "at": "03BEFF",
+      "target": "03C025",
+      "use": "03BEF2",
+      "meaning": "Even offset $0A selects exit.",
+      "width": 2,
+      "bank": "03"
+    },
+    {
+      "at": "03BF06",
+      "target": "03BF12",
+      "use": "03BF03",
+      "meaning": "Even offset $00 selects the vertical 3 start.",
+      "width": 2,
+      "bank": "03"
+    },
+    {
+      "at": "03BF08",
+      "target": "03BFB8",
+      "use": "03BF03",
+      "meaning": "Even offset $02 selects approach.",
+      "width": 2,
+      "bank": "03"
+    },
+    {
+      "at": "03BF0A",
+      "target": "03BFE5",
+      "use": "03BF03",
+      "meaning": "Even offset $04 selects wait for busy.",
+      "width": 2,
+      "bank": "03"
+    },
+    {
+      "at": "03BF0C",
+      "target": "03BFF1",
+      "use": "03BF03",
+      "meaning": "Even offset $06 selects wait for clear.",
+      "width": 2,
+      "bank": "03"
+    },
+    {
+      "at": "03BF0E",
+      "target": "03C001",
+      "use": "03BF03",
+      "meaning": "Even offset $08 selects hold then reverse.",
+      "width": 2,
+      "bank": "03"
+    },
+    {
+      "at": "03BF10",
+      "target": "03C025",
+      "use": "03BF03",
+      "meaning": "Even offset $0A selects exit.",
+      "width": 2,
+      "bank": "03"
+    },
+    {
+      "at": "80F547",
+      "target": "80F5FF",
+      "use": "80DB1B",
+      "meaning": "Type 1 ID $10 occupies offset $20.",
+      "width": 2,
+      "bank": "80"
+    },
+    {
+      "at": "80F600",
+      "target": "02F263",
+      "use": "80F5FF",
+      "meaning": "Shared helper that interprets the parameter and action.",
+      "width": 3
+    },
+    {
+      "at": "80F57B",
+      "target": "80F677",
+      "use": "80DB1B",
+      "meaning": "Type 1 ID $2A occupies offset $54.",
+      "width": 2,
+      "bank": "80"
+    },
+    {
+      "at": "80F678",
+      "target": "02F9E3",
+      "use": "80F677",
+      "meaning": "Request controller with a separate active action table.",
+      "width": 3
+    },
+    {
+      "at": "02F2CA",
+      "target": "02F42A",
+      "use": "02F2A9",
+      "meaning": "Action $1E indexes the word at $02:F2AC + $1E.",
+      "width": 2,
+      "bank": "02"
+    },
+    {
+      "at": "02FAEC",
+      "target": "02FB26",
+      "use": "02FAE5",
+      "meaning": "Active step 4 includes the request completion gate.",
+      "width": 2,
+      "bank": "02"
+    },
+    {
+      "at": "03BE1B",
+      "target": "02FCB1",
+      "use": "03BE1A",
+      "meaning": "Request $3F.",
+      "width": 3
+    },
+    {
+      "at": "03BE57",
+      "target": "02FCB1",
+      "use": "03BE56",
+      "meaning": "Request $0F.",
+      "width": 3
+    },
+    {
+      "at": "03BE96",
+      "target": "02FCB1",
+      "use": "03BE95",
+      "meaning": "Request $11.",
+      "width": 3
+    },
+    {
+      "at": "03BF15",
+      "target": "02FCB1",
+      "use": "03BF14",
+      "meaning": "Vertical actor request $10.",
+      "width": 3
+    },
+    {
+      "at": "03BEC9",
+      "target": "02D83F",
+      "use": "03BEC8",
+      "meaning": "Reserve a $30-byte sibling.",
+      "width": 3
+    },
+    {
+      "at": "03BFBB",
+      "target": "02D78E",
+      "use": "03BFBA",
+      "meaning": "Move the actor.",
+      "width": 3
+    },
+    {
+      "at": "03BFC3",
+      "target": "02D78E",
+      "use": "03BFC2",
+      "meaning": "Move the linked record with swapped D.",
+      "width": 3
+    },
+    {
+      "at": "03C088",
+      "target": "02D859",
+      "use": "03C087",
+      "meaning": "Reserve a $20-byte helper.",
+      "width": 3
+    },
+    {
+      "at": "03C0EB",
+      "target": "04B94A",
+      "use": "03C0EA",
+      "meaning": "Advance the sequence.",
+      "width": 3
+    },
+    {
+      "at": "03C0EF",
+      "target": "02D636",
+      "use": "03C0EE",
+      "meaning": "Submit within camera bounds.",
+      "width": 3
+    },
+    {
+      "at": "03C03D",
+      "target": "02D928",
+      "use": "03C03C",
+      "meaning": "Release the departing actor.",
+      "width": 3
+    },
+    {
+      "at": "03BE35",
+      "target": "03BEB9",
+      "use": "03BE34",
+      "meaning": "Try actor 1.",
+      "width": 2,
+      "bank": "03"
+    },
+    {
+      "at": "03BE47",
+      "target": "03BEBD",
+      "use": "03BE46",
+      "meaning": "Try actor 2.",
+      "width": 2,
+      "bank": "03"
+    },
+    {
+      "at": "03BE76",
+      "target": "03BEC1",
+      "use": "03BE75",
+      "meaning": "Try actor 3.",
+      "width": 2,
+      "bank": "03"
+    },
+    {
+      "at": "03BF4E",
+      "target": "03C067",
+      "use": "03BF4D",
+      "meaning": "Seed vertical counterpart.",
+      "width": 2,
+      "bank": "03"
+    },
+    {
+      "at": "03BFAC",
+      "target": "03C055",
+      "use": "03BFAB",
+      "meaning": "Seed horizontal counterpart.",
+      "width": 2,
+      "bank": "03"
+    },
+    {
+      "at": "03C020",
+      "target": "03C079",
+      "use": "03C01F",
+      "meaning": "Seed departure counterpart.",
+      "width": 2,
+      "bank": "03"
+    }
+  ],
+  "fields": [
+    {
+      "base": "Type 0 ID $12 direct page",
+      "offset": "+$00",
+      "size": 1,
+      "meaning": "Occupancy and sign. The alternate pass dispatches only negative occupied records. New actors increment a free record to 1.",
+      "refs": [
+        "80DAA8",
+        "80DACA",
+        "80DACE",
+        "03BECE"
+      ]
+    },
+    {
+      "base": "Type 0 ID $12 direct page",
+      "offset": "+$01",
+      "size": 1,
+      "meaning": "Outer mode 0 initializes and selects 2. No local reset.",
+      "refs": [
+        "03BD80",
+        "03BDB6"
+      ]
+    },
+    {
+      "base": "Type 0 ID $12 direct page",
+      "offset": "+$02",
+      "size": 1,
+      "meaning": "Twice the parameter. Indexes a four-word action table.",
+      "refs": [
+        "03BDBB",
+        "03BDBF"
+      ]
+    },
+    {
+      "base": "Type 0 ID $12 direct page",
+      "offset": "+$03",
+      "size": 1,
+      "meaning": "Even step from 0 to $14 on the main actor or 0 to $0A on each secondary. Advances by paired byte increments.",
+      "refs": [
+        "03BDBD",
+        "03BDCC",
+        "03BDEB",
+        "03BEDF",
+        "03BEF0",
+        "03BF01",
+        "03BFDF",
+        "03C013"
+      ]
+    },
+    {
+      "base": "Type 0 ID $12 direct page",
+      "offset": "+$05",
+      "size": 2,
+      "meaning": "Integer X. Main uses a camera anchor and horizontal secondary actors clamp to their individual targets.",
+      "refs": [
+        "03BE02",
+        "03BF3D",
+        "03BF92",
+        "03BFC9",
+        "03BFCF"
+      ]
+    },
+    {
+      "base": "Type 0 ID $12 direct page",
+      "offset": "+$08",
+      "size": 2,
+      "meaning": "Integer Y. Vertical secondary starts 256 above the target and clamps after crossing.",
+      "refs": [
+        "03BE0B",
+        "03BF34",
+        "03BF9B",
+        "03BFD3",
+        "03BFD9"
+      ]
+    },
+    {
+      "base": "Type 0 ID $12 direct page",
+      "offset": "+$0A",
+      "size": 1,
+      "meaning": "Type 0 local ID. Copied from the main actor to every sibling.",
+      "refs": [
+        "80DB00",
+        "03BED1",
+        "03BED3"
+      ]
+    },
+    {
+      "base": "Type 0 ID $12 direct page",
+      "offset": "+$0B",
+      "size": 1,
+      "meaning": "Parameter 0 is placed, 1 and 2 enter horizontally and 3 vertically. Also indexes attribute and tick tables.",
+      "refs": [
+        "03BD93",
+        "03BDB8",
+        "03BED9",
+        "03C0DB"
+      ]
+    },
+    {
+      "base": "Type 0 ID $12 direct page",
+      "offset": "+$0E",
+      "size": 1,
+      "meaning": "Submission flag. Dispatcher clears bit 7. Exit action uses the remaining value before any fresh submission.",
+      "refs": [
+        "80DAFE",
+        "03C036",
+        "03C038"
+      ]
+    },
+    {
+      "base": "Type 0 ID $12 direct page",
+      "offset": "+$0F",
+      "size": 1,
+      "meaning": "A nonzero sequence control byte independently allows the tick at the common tail.",
+      "refs": [
+        "03C0E6",
+        "03C0E8",
+        "03C0EA"
+      ]
+    },
+    {
+      "base": "Type 0 ID $12 direct page",
+      "offset": "+$11",
+      "size": 1,
+      "meaning": "Attribute base plus parameter increment. Main clears bit 6. Secondary actors set it after creating their first linked records.",
+      "refs": [
+        "03BD9E",
+        "03BDF1",
+        "03BF54",
+        "03BFB2",
+        "03C0A2"
+      ]
+    },
+    {
+      "base": "Type 0 ID $12 direct page",
+      "offset": "+$12",
+      "size": 1,
+      "meaning": "Submission class 4 on all four type 0 actors.",
+      "refs": [
+        "03BDA2"
+      ]
+    },
+    {
+      "base": "Type 0 ID $12 direct page",
+      "offset": "+$16",
+      "size": 1,
+      "meaning": "Assembly $AC for all variants.",
+      "refs": [
+        "03BDB2"
+      ]
+    },
+    {
+      "base": "Type 0 ID $12 direct page",
+      "offset": "+$18",
+      "size": 1,
+      "meaning": "Resource from long slot $7F:82D5.",
+      "refs": [
+        "03BD8D",
+        "03BD91"
+      ]
+    },
+    {
+      "base": "Type 0 ID $12 direct page",
+      "offset": "+$1A",
+      "size": 2,
+      "meaning": "Signed horizontal speed in 1/256 pixel units. -2048 on horizontal entry, zero on vertical entry. Only the high byte reverses at departure.",
+      "refs": [
+        "03BF25",
+        "03BF67",
+        "03BF81",
+        "03C005",
+        "03C00A",
+        "03C0B3"
+      ]
+    },
+    {
+      "base": "Type 0 ID $12 direct page",
+      "offset": "+$1C",
+      "size": 2,
+      "meaning": "Signed upward speed in 1/256 pixel units. -2048 on vertical entry. Reversal negates the high byte only.",
+      "refs": [
+        "03BF23",
+        "03BF69",
+        "03BF83",
+        "03C00C",
+        "03C011",
+        "03C0BC"
+      ]
+    },
+    {
+      "base": "Type 0 ID $12 direct page",
+      "offset": "+$1E",
+      "size": 2,
+      "meaning": "Direct page of a linked type 1 helper. Used for both integrator swaps and phase writes. Neither a failed allocation nor arrival clears the pointer here.",
+      "refs": [
+        "03BFBF",
+        "03C02C",
+        "03C044",
+        "03C0B1"
+      ]
+    },
+    {
+      "base": "Type 0 ID $12 direct page",
+      "offset": "+$20",
+      "size": 2,
+      "meaning": "Integer X target set from camera left plus 112, 48 or 96 for parameters 1, 2 and 3.",
+      "refs": [
+        "03BF3F",
+        "03BF72",
+        "03BF8C",
+        "03BFC7"
+      ]
+    },
+    {
+      "base": "Type 0 ID $12 direct page",
+      "offset": "+$2B",
+      "size": 2,
+      "meaning": "Integer Y target set from camera top plus 160.",
+      "refs": [
+        "03BF2E",
+        "03BF9D",
+        "03BFD1"
+      ]
+    },
+    {
+      "base": "Type 0 ID $12 direct page",
+      "offset": "+$2D",
+      "size": 1,
+      "meaning": "Predecrement byte count. Main arms three 180-count intervals and three 120-count intervals. The secondary controllers each use one 60-count hold.",
+      "refs": [
+        "03BDE9",
+        "03BE10",
+        "03BE32",
+        "03BE44",
+        "03BE68",
+        "03BE86",
+        "03BEA7",
+        "03BEAD",
+        "03BFFC",
+        "03C001"
+      ]
+    },
+    {
+      "base": "Type 0 ID $12 direct page",
+      "offset": "+$2E",
+      "size": 1,
+      "meaning": "Helper lifetime signal. Increment on allocation, clear on arrival or departure release. The linked record dereferences this byte each active call.",
+      "refs": [
+        "03BFDD",
+        "03C03A",
+        "03C08D",
+        "03C0AB",
+        "02F430"
+      ]
+    },
+    {
+      "base": "Linked slot at X",
+      "offset": "+$02",
+      "size": 1,
+      "meaning": "Type 1 action $1E preserved through its own initialization.",
+      "refs": [
+        "03C09F",
+        "02F2A7"
+      ]
+    },
+    {
+      "base": "Linked slot at X",
+      "offset": "+$03",
+      "size": 1,
+      "meaning": "Current $09CB bit 0. Nonzero permits linked submission.",
+      "refs": [
+        "03C04B",
+        "02F44D"
+      ]
+    },
+    {
+      "base": "Linked slot at X",
+      "offset": "+$0B",
+      "size": 1,
+      "meaning": "Parameter $1D through $1F selects a four-byte row and is cleared. May receive a later sequence override.",
+      "refs": [
+        "03C09A",
+        "02F269",
+        "02F26B",
+        "02F43B"
+      ]
+    },
+    {
+      "base": "Linked slot at X",
+      "offset": "+$0C",
+      "size": 2,
+      "meaning": "Absolute low WRAM address of the owning actor signal byte.",
+      "refs": [
+        "03C0AE",
+        "02F42E"
+      ]
+    },
+    {
+      "base": "Linked slot at X",
+      "offset": "+$1A",
+      "size": 2,
+      "meaning": "Two-byte negation of actor VX, producing a mirror approach and departure.",
+      "refs": [
+        "03C0B3",
+        "03C0B9"
+      ]
+    },
+    {
+      "base": "Linked slot at X",
+      "offset": "+$1C",
+      "size": 2,
+      "meaning": "Two-byte negation of actor VY.",
+      "refs": [
+        "03C0BC",
+        "03C0C2"
+      ]
+    },
+    {
+      "base": "Type 1 request slot at X",
+      "offset": "+$06",
+      "size": 1,
+      "meaning": "Request selector $3F, $0F, $10 or $11 set only on successful allocation.",
+      "refs": [
+        "02FCB1",
+        "02FD02",
+        "02FD05"
+      ]
+    },
+    {
+      "base": "WRAM bank $7E",
+      "offset": "$1F3F",
+      "size": 1,
+      "meaning": "Bit 7 gates the main waits and both stages of each secondary handshake. Request allocation sets it only on success. Bit 0 clears on both exits.",
+      "refs": [
+        "02FCE7",
+        "02FD0C",
+        "02FB52",
+        "03BE27",
+        "03BE5D",
+        "03BE7B",
+        "03BE9C",
+        "03BFE5",
+        "03BFF1"
+      ]
+    },
+    {
+      "base": "WRAM bank $7E",
+      "offset": "$1F36",
+      "size": 1,
+      "meaning": "Final $FF signal. Several bank-zero consumers inspect its sign. This path does not identify which one runs.",
+      "refs": [
+        "03BEB3"
+      ]
+    },
+    {
+      "base": "WRAM bank $7E",
+      "offset": "$1F50",
+      "size": 1,
+      "meaning": "Selector compared to the four-byte table at $03:C0F2 while $1F51 is zero.",
+      "refs": [
+        "03C0D6",
+        "03C0DD",
+        "03C0E0"
+      ]
+    },
+    {
+      "base": "WRAM bank $7E",
+      "offset": "$1F28",
+      "size": 1,
+      "meaning": "Dispatch loop selection. Both $30-stride loops can switch for the next slot during a pass.",
+      "refs": [
+        "80DAAF",
+        "80DADD"
+      ]
+    }
+  ]
+}

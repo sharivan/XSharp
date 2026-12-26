@@ -1,0 +1,708 @@
+{
+  "id": "x1-pool-f3cf-18",
+  "game": "X1",
+  "title": "X1 type 1 ID $18 water-surface follower and periodic child",
+  "summary": "The $80:F3CF slot at $80:F3FF reaches $82:EF0D via $80:F4C7. SEP #$30 at $80:D361 and $80:D386 establishes byte A/X. Type 1, parameter 0 records occur at $85:85AB (stage 01 index 0 at 128,352), $85:87CB and $85:8847 (stage 02 indices 2 and 18 at 128,624 and 1456,672). Raw packed X flags are 0, 4 and 4. The first call rejects any other occupied matching ID. Later calls follow the player and use a rounded Y plus eight for the full $0E water-surface comparison. This differs from the direct player marker probe. Repeated player modes 4, 2 or $14 can create ID $0C parameter $83 once per four clock phases. Mode history also advances on skipped frames. A comparison with XSharp should include the no-draw branches, clock phase, pool pressure and temporary write across record boundaries.",
+  "sources": [
+    "docs/parity/native-code/x1/x1-service-8490a0.md",
+    "docs/parity/native-code/x1/x1-player-states.md",
+    "docs/parity/native-code/x1/x1-water-surface.md",
+    "XSharpShared/Engine/Collision/CollisionData.cs",
+    "XSharp.LevelSandbox/Assets/Levels/X1/01.xlevel",
+    "XSharp.LevelSandbox/Assets/Levels/X1/02.xlevel"
+  ],
+  "blocks": [
+    {
+      "at": "80D36B",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "Dispatch an active slot using a doubled byte ID.",
+      "notes": {
+        "80D36B": "Read the current direct-page ID.",
+        "80D36D": "Double it for a word index.",
+        "80D36F": "Index the $80:F3CF program-bank table."
+      }
+    },
+    {
+      "at": "80D392",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "Dispatch an active slot using a doubled byte ID.",
+      "notes": {
+        "80D392": "Read the current direct-page ID.",
+        "80D394": "Double it for a word index.",
+        "80D396": "Index the $80:F3CF program-bank table."
+      }
+    },
+    {
+      "at": "80F4C7",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Long-call bridge for local ID $18.",
+      "notes": {
+        "80F4C7": "Enter this controller with the slot as direct page.",
+        "80F4CB": "Return to the slot dispatcher."
+      }
+    },
+    {
+      "at": "82EF0D",
+      "count": 6,
+      "m": 8,
+      "x": 8,
+      "role": "Admit only when no other matching small slot exists.",
+      "notes": {
+        "82EF0D": "Nonzero initialization byte goes straight to the tracking pass.",
+        "82EF11": "Count other occupied slots of the same ID in units of two.",
+        "82EF15": "TYA sets Z from the final byte count.",
+        "82EF18": "Retire the duplicate by clearing three local words."
+      }
+    },
+    {
+      "at": "82EF1C",
+      "count": 11,
+      "m": 8,
+      "x": 8,
+      "role": "Initialize the admitted slot and return before tracking.",
+      "notes": {
+        "82EF1C": "Mark this slot initialized.",
+        "82EF1E": "Copy the runtime byte from long RAM.",
+        "82EF24": "Clear presentation byte +$12.",
+        "82EF28": "Seed previous player mode with $FF.",
+        "82EF2C": "Use selector $2B.",
+        "82EF30": "Start sequence 3. No direct submission on this call."
+      }
+    },
+    {
+      "at": "82EF35",
+      "count": 18,
+      "m": 8,
+      "x": 8,
+      "role": "Align to player, probe material and restore borrowed storage.",
+      "notes": {
+        "82EF35": "Clear carry and switch A to a word. Indices stay bytes.",
+        "82EF3A": "Copy the player integer X.",
+        "82EF3F": "Round Y with (Y + 8) AND $FFF0, wrapping at 16 bits.",
+        "82EF47": "Save the word past the end of this $20-byte slot.",
+        "82EF4D": "Set signed probe offsets X = 0 and Y = +8.",
+        "82EF4F": "Sample at the aligned origin plus the temporary offsets.",
+        "82EF53": "Keep only the low result byte in X before restoring +$29.",
+        "82EF59": "Any material except $0E updates history and skips drawing."
+      }
+    },
+    {
+      "at": "82EF5D",
+      "count": 6,
+      "m": 8,
+      "x": 8,
+      "role": "Compare player mode $04.",
+      "notes": {
+        "82EF5F": "Mismatch tries the next case.",
+        "82EF64": "Equality with the saved mode takes the periodic path.",
+        "82EF68": "A newly observed match starts sequence 3."
+      }
+    },
+    {
+      "at": "82EF6A",
+      "count": 6,
+      "m": 8,
+      "x": 8,
+      "role": "Compare player mode $02.",
+      "notes": {
+        "82EF6C": "Mismatch tries the next case.",
+        "82EF71": "Equality with the saved mode takes the periodic path.",
+        "82EF75": "A newly observed match starts sequence 3."
+      }
+    },
+    {
+      "at": "82EF77",
+      "count": 6,
+      "m": 8,
+      "x": 8,
+      "role": "Compare player mode $14.",
+      "notes": {
+        "82EF79": "Mismatch tries the next case.",
+        "82EF7E": "Equality with the saved mode takes the periodic path.",
+        "82EF82": "A newly observed match starts sequence 3."
+      }
+    },
+    {
+      "at": "82EF84",
+      "count": 10,
+      "m": 8,
+      "x": 8,
+      "role": "Handle player mode zero and suppress other modes.",
+      "notes": {
+        "82EF87": "Skip rendering for remaining nonzero modes.",
+        "82EF8B": "Transition into zero starts sequence 5.",
+        "82EF91": "During state 4, test sequence status before stepping.",
+        "82EF93": "A nonzero latch steps the active sequence. Zero restarts sequence 4."
+      }
+    },
+    {
+      "at": "82EF99",
+      "count": 9,
+      "m": 8,
+      "x": 8,
+      "role": "Choose orientation, submit and record player mode.",
+      "notes": {
+        "82EF9B": "BIT copies player flags bit 6 into V.",
+        "82EFA2": "Store $25 if V clear or $65 if set.",
+        "82EFA4": "Draw this record.",
+        "82EFA8": "Even suppressed updates refresh the remembered mode."
+      }
+    },
+    {
+      "at": "82EFAE",
+      "count": 5,
+      "m": 8,
+      "x": 8,
+      "role": "Enter the latched mode-zero loop.",
+      "notes": {
+        "82EFAE": "Clear local mode, increment the latch and select sequence 4.",
+        "82EFB8": "Join submission."
+      }
+    },
+    {
+      "at": "82EFBA",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Continue the latched sequence.",
+      "notes": {
+        "82EFBA": "Advance the existing sequence before submission."
+      }
+    },
+    {
+      "at": "82EFC0",
+      "count": 6,
+      "m": 8,
+      "x": 8,
+      "role": "Enter one of the three tracked nonzero modes.",
+      "notes": {
+        "82EFC2": "Store local mode 2 and increment the latch.",
+        "82EFC8": "Select sequence 3 for the new player mode."
+      }
+    },
+    {
+      "at": "82EFCE",
+      "count": 6,
+      "m": 8,
+      "x": 8,
+      "role": "Use the global clock to gate an optional child.",
+      "notes": {
+        "82EFD1": "Only clock phases divisible by four attempt the child.",
+        "82EFD5": "Ignore pool exhaustion and continue.",
+        "82EFD8": "Step the sequence on every repeated match."
+      }
+    },
+    {
+      "at": "82EFDE",
+      "count": 6,
+      "m": 8,
+      "x": 8,
+      "role": "Observe the transition to player mode zero.",
+      "notes": {
+        "82EFE0": "Set local mode 4 and increment the latch.",
+        "82EFE6": "Start sequence 5."
+      }
+    },
+    {
+      "at": "82EFEC",
+      "count": 6,
+      "m": 8,
+      "x": 8,
+      "role": "Check state 4 completion before stepping.",
+      "notes": {
+        "82EFEE": "When status is nonnegative keep state 4 and its latch.",
+        "82EFF0": "A set sign bit clears both local mode and latch.",
+        "82EFF4": "Even the clearing pass still steps the sequence before drawing."
+      }
+    },
+    {
+      "at": "82EFFA",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Try the same small-slot pool.",
+      "notes": {
+        "82EFFA": "The allocator returns byte A and word X."
+      }
+    },
+    {
+      "at": "82EFFE",
+      "count": 1,
+      "m": 8,
+      "x": 16,
+      "role": "Test the allocator result.",
+      "notes": {
+        "82EFFE": "Nonzero skips every child write and restores byte indices."
+      }
+    },
+    {
+      "at": "82F000",
+      "count": 19,
+      "m": 8,
+      "x": 16,
+      "role": "Publish a child with randomized integer X.",
+      "notes": {
+        "82F000": "Activate the reserved record.",
+        "82F005": "Child ID $0C in this pool.",
+        "82F00A": "Child parameter $83.",
+        "82F014": "Place it sixteen pixels below the aligned Y.",
+        "82F017": "Obtain a variable word for the horizontal displacement.",
+        "82F01B": "Retain a value from zero through fifteen.",
+        "82F02B": "X = tracked X - 8 + low nibble, giving -8 through +7."
+      }
+    },
+    {
+      "at": "82F030",
+      "count": 2,
+      "m": 8,
+      "x": 16,
+      "role": "Restore dispatcher widths on both outcomes.",
+      "notes": {
+        "82F030": "SEP returns indices to bytes."
+      }
+    },
+    {
+      "at": "84A23A",
+      "count": 26,
+      "m": 8,
+      "x": 8,
+      "role": "Count other matching records across the small pool.",
+      "notes": {
+        "84A23A": "Both register classes become words.",
+        "84A242": "Skip records whose initial word is zero.",
+        "84A249": "Compare byte IDs against the current record.",
+        "84A253": "Save the matching base at low RAM indexed by Y before testing self.",
+        "84A25D": "The current record does not advance the count.",
+        "84A25F": "Increment twice per other match.",
+        "84A263": "Stride $20 from $1928 up to but excluding $1D08.",
+        "84A26C": "Return both classes as bytes."
+      }
+    },
+    {
+      "at": "828398",
+      "count": 6,
+      "m": 8,
+      "x": 8,
+      "role": "Clear three words without recycling a placement here.",
+      "notes": {
+        "82839A": "Clear occupancy and first-run state, the local mode/latch and +$0E/$0F.",
+        "8283A0": "Restore byte A."
+      }
+    },
+    {
+      "at": "8282D3",
+      "count": 13,
+      "m": 8,
+      "x": 8,
+      "role": "Look for an empty two-byte header.",
+      "notes": {
+        "8282D3": "Enter word mode.",
+        "8282D8": "First zero word wins.",
+        "8282DF": "Each record spans $20 bytes.",
+        "8282E8": "Full pool returns A=1 with Z clear and X still a word."
+      }
+    },
+    {
+      "at": "82833B",
+      "count": 2,
+      "m": 16,
+      "x": 16,
+      "role": "Report success with a word-sized index.",
+      "notes": {
+        "82833B": "Set Z and restore byte A while leaving X at the free record."
+      }
+    }
+  ],
+  "fields": [
+    {
+      "base": "Small actor direct page",
+      "offset": "+$00",
+      "size": 1,
+      "meaning": "Active byte of the $20-byte slot. Duplicate retirement clears it.",
+      "refs": [
+        "82839A"
+      ]
+    },
+    {
+      "base": "Small actor direct page",
+      "offset": "+$01",
+      "size": 1,
+      "meaning": "Zero requests duplicate check and initialization. Nonzero tracks the player.",
+      "refs": [
+        "82EF0D",
+        "82EF1C"
+      ]
+    },
+    {
+      "base": "Small actor direct page",
+      "offset": "+$02",
+      "size": 1,
+      "meaning": "Local mode. Values 0, 2 and 4 are set. Only 4 has a distinct status check.",
+      "refs": [
+        "82EF8D",
+        "82EFAE",
+        "82EFC2",
+        "82EFE0",
+        "82EFF0"
+      ]
+    },
+    {
+      "base": "Small actor direct page",
+      "offset": "+$03",
+      "size": 1,
+      "meaning": "Byte latch incremented on sequence selection. Branch tests zero versus nonzero, including wrap.",
+      "refs": [
+        "82EF93",
+        "82EFB0",
+        "82EFC4",
+        "82EFE2",
+        "82EFF2"
+      ]
+    },
+    {
+      "base": "Small actor direct page",
+      "offset": "+$05",
+      "size": 2,
+      "meaning": "Tracked X coordinate, used to seed the child.",
+      "refs": [
+        "82EF3A",
+        "82F021"
+      ]
+    },
+    {
+      "base": "Small actor direct page",
+      "offset": "+$08",
+      "size": 2,
+      "meaning": "Rounded Y coordinate, used for the material sample and child placement.",
+      "refs": [
+        "82EF45",
+        "82F00F"
+      ]
+    },
+    {
+      "base": "Small actor direct page",
+      "offset": "+$0A",
+      "size": 1,
+      "meaning": "Pool-local type byte used for dispatch and duplicate comparison.",
+      "refs": [
+        "80D36B",
+        "80D392",
+        "84A24C"
+      ]
+    },
+    {
+      "base": "Small actor direct page",
+      "offset": "+$0F",
+      "size": 1,
+      "meaning": "Sign bit releases mode 4 before the next sequence step.",
+      "refs": [
+        "82EFEC"
+      ]
+    },
+    {
+      "base": "Small actor direct page",
+      "offset": "+$11",
+      "size": 1,
+      "meaning": "Output attribute $25 or $65 according to player bit 6.",
+      "refs": [
+        "82EFA2"
+      ]
+    },
+    {
+      "base": "Small actor direct page",
+      "offset": "+$12",
+      "size": 1,
+      "meaning": "Presentation byte explicitly cleared on entry.",
+      "refs": [
+        "82EF24"
+      ]
+    },
+    {
+      "base": "Small actor direct page",
+      "offset": "+$16",
+      "size": 1,
+      "meaning": "Sequence group $2B.",
+      "refs": [
+        "82EF2C"
+      ]
+    },
+    {
+      "base": "Small actor direct page",
+      "offset": "+$18",
+      "size": 1,
+      "meaning": "Copy of long RAM $7F8229.",
+      "refs": [
+        "82EF22"
+      ]
+    },
+    {
+      "base": "Small actor direct page",
+      "offset": "+$1F",
+      "size": 1,
+      "meaning": "Last player mode even when drawing was skipped. Starts at $FF.",
+      "refs": [
+        "82EF28",
+        "82EF64",
+        "82EF71",
+        "82EF7E",
+        "82EF89",
+        "82EFAB"
+      ]
+    },
+    {
+      "base": "Small actor direct page",
+      "offset": "+$29",
+      "size": 2,
+      "meaning": "Borrowed probe bytes beyond the slot. For adjacent records these alias the next +$09 and +$0A. The original word is restored before any branch.",
+      "refs": [
+        "82EF47",
+        "82EF4D",
+        "82EF55"
+      ]
+    },
+    {
+      "base": "Allocated child indexed by X",
+      "offset": "+$00",
+      "size": 1,
+      "meaning": "Occupancy incremented only when the allocator succeeds.",
+      "refs": [
+        "82F000"
+      ]
+    },
+    {
+      "base": "Allocated child indexed by X",
+      "offset": "+$0A",
+      "size": 1,
+      "meaning": "Child ID $0C.",
+      "refs": [
+        "82F005"
+      ]
+    },
+    {
+      "base": "Allocated child indexed by X",
+      "offset": "+$0B",
+      "size": 1,
+      "meaning": "Child parameter $83.",
+      "refs": [
+        "82F00A"
+      ]
+    },
+    {
+      "base": "Allocated child indexed by X",
+      "offset": "+$05",
+      "size": 2,
+      "meaning": "Integer X displaced by -8 through +7.",
+      "refs": [
+        "82F02B"
+      ]
+    },
+    {
+      "base": "Allocated child indexed by X",
+      "offset": "+$08",
+      "size": 2,
+      "meaning": "Integer Y displaced by +16.",
+      "refs": [
+        "82F014"
+      ]
+    },
+    {
+      "base": "Low RAM",
+      "offset": "$0B9C",
+      "size": 1,
+      "meaning": "Two low clock bits gate the spawn attempt.",
+      "refs": [
+        "82EFCE"
+      ]
+    },
+    {
+      "base": "Low RAM",
+      "offset": "$0BAA",
+      "size": 1,
+      "meaning": "Player state compared against 4, 2, $14 and zero.",
+      "refs": [
+        "82EF5F",
+        "82EF6C",
+        "82EF79",
+        "82EF84",
+        "82EFA8"
+      ]
+    },
+    {
+      "base": "Low RAM",
+      "offset": "$0BAD",
+      "size": 2,
+      "meaning": "Player integer X.",
+      "refs": [
+        "82EF37"
+      ]
+    },
+    {
+      "base": "Low RAM",
+      "offset": "$0BB0",
+      "size": 2,
+      "meaning": "Player integer Y.",
+      "refs": [
+        "82EF3C"
+      ]
+    },
+    {
+      "base": "Low RAM",
+      "offset": "$0BB9",
+      "size": 1,
+      "meaning": "Bit 6 selects the submitted orientation.",
+      "refs": [
+        "82EF9B"
+      ]
+    },
+    {
+      "base": "Low RAM",
+      "offset": "$0000",
+      "size": 2,
+      "meaning": "Scratch word for the masked displacement.",
+      "refs": [
+        "82F01E",
+        "82F028"
+      ]
+    }
+  ],
+  "pointers": [
+    {
+      "at": "80F3FF",
+      "width": 2,
+      "bank": "80",
+      "target": "80F4C7",
+      "use": "80D36F",
+      "meaning": "Local ID $18 selects this word in table $F3CF."
+    },
+    {
+      "at": "80F4C8",
+      "width": 3,
+      "bank": "82",
+      "target": "82EF0D",
+      "use": "80F4C7",
+      "meaning": "Long entry of the selected controller."
+    },
+    {
+      "at": "82EF12",
+      "width": 3,
+      "bank": "84",
+      "target": "84A23A",
+      "use": "82EF11",
+      "meaning": "Same-pool duplicate test."
+    },
+    {
+      "at": "82EF19",
+      "width": 3,
+      "bank": "82",
+      "target": "828398",
+      "use": "82EF18",
+      "meaning": "Duplicate rejection."
+    },
+    {
+      "at": "82EF50",
+      "width": 3,
+      "bank": "84",
+      "target": "8490A0",
+      "use": "82EF4F",
+      "meaning": "Probe with saved offsets."
+    },
+    {
+      "at": "82EFA5",
+      "width": 3,
+      "bank": "82",
+      "target": "8280B4",
+      "use": "82EFA4",
+      "meaning": "Submit a visible record."
+    },
+    {
+      "at": "82EFD6",
+      "width": 2,
+      "bank": "82",
+      "target": "82EFFA",
+      "use": "82EFD5",
+      "meaning": "Optional child allocation."
+    },
+    {
+      "at": "82EFFB",
+      "width": 3,
+      "bank": "82",
+      "target": "8282D3",
+      "use": "82EFFA",
+      "meaning": "Small-slot allocator."
+    },
+    {
+      "at": "82F018",
+      "width": 3,
+      "bank": "84",
+      "target": "849086",
+      "use": "82F017",
+      "meaning": "Source of the four-bit X displacement."
+    },
+    {
+      "at": "82EF31",
+      "width": 3,
+      "bank": "84",
+      "target": "848F07",
+      "use": "82EF30",
+      "meaning": "Start a sequence for selector $2B."
+    },
+    {
+      "at": "82EFB5",
+      "width": 3,
+      "bank": "84",
+      "target": "848F07",
+      "use": "82EFB4",
+      "meaning": "Start a sequence for selector $2B."
+    },
+    {
+      "at": "82EFC9",
+      "width": 3,
+      "bank": "84",
+      "target": "848F07",
+      "use": "82EFC8",
+      "meaning": "Start a sequence for selector $2B."
+    },
+    {
+      "at": "82EFE7",
+      "width": 3,
+      "bank": "84",
+      "target": "848F07",
+      "use": "82EFE6",
+      "meaning": "Start a sequence for selector $2B."
+    },
+    {
+      "at": "82EFBB",
+      "width": 3,
+      "bank": "84",
+      "target": "848EEA",
+      "use": "82EFBA",
+      "meaning": "Step the current sequence."
+    },
+    {
+      "at": "82EFD9",
+      "width": 3,
+      "bank": "84",
+      "target": "848EEA",
+      "use": "82EFD8",
+      "meaning": "Step the current sequence."
+    },
+    {
+      "at": "82EFF5",
+      "width": 3,
+      "bank": "84",
+      "target": "848EEA",
+      "use": "82EFF4",
+      "meaning": "Step the current sequence."
+    }
+  ],
+  "gaps": [
+    "Static X1 review. Stage tuples do not establish which record survives simultaneous admission. The duplicate service writes a scratch list even before testing self.",
+    "No runtime check of the final slot borrowing the next pool, visibility of the child or C# equivalence. The initialization shown here does not explicitly reset +$02 or +$03."
+  ]
+}

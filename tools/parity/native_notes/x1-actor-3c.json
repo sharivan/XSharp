@@ -1,0 +1,1381 @@
+{
+  "id": "x1-actor-3c",
+  "game": "X1",
+  "title": "Dialogue portrait allocation and cue-driven variants",
+  "summary": "X1 USA 1.0 (SHA-1 449A00631208FBCC8D58209E66D0D488674B7FB1) has no placed type 3 ID $3C. Five dynamic producer routines use the enemy allocator and collectively pass every variant 0 through 9. Two loops request pairs in descending Y order, first 2 then 0 or first 7 then 4. The first failed search exits even if the earlier request succeeded. There is no back-reference between the records. Actors follow global dialogue cues, hold state and task lifetime instead of a local countdown. Variant 6 tests the previous hold byte on changes. Variant 7 can stay allocated without submitting between cues 2 and 6. Variants 1 and 9 share code, as do 5 and 8, while their initialization tables retain distinct rows. The Intro study covers variants 0, 1 and 2 on USA Rev 1. All addresses below are verified on the local USA 1.0 image.",
+  "sources": [
+    "EnemyExtractor/RomImage.cs",
+    "docs/parity/x1-intro/dialogue-portraits.md",
+    "XSharp.Tests/X1IntroPortraitTests.cs",
+    "XSharp/Engine/Players/X1CapsuleDialogueTextControl.cs",
+    "XSharp/Engine/Players/X1CapsuleDialogueWindowControl.cs"
+  ],
+  "blocks": [
+    {
+      "at": "80D500",
+      "count": 14,
+      "m": 8,
+      "x": 8,
+      "role": "Ordinary enemy-pool scan.",
+      "notes": {
+        "80D502": "First candidate $0E68.",
+        "80D506": "Install the record as D and narrow A and indexes.",
+        "80D50A": "A zero activity byte skips the record.",
+        "80D50C": "The shared wrapper saves the previous position before dispatch.",
+        "80D512": "Advance by $40 bytes.",
+        "80D518": "Stop before $1228, after fifteen records."
+      }
+    },
+    {
+      "at": "80D550",
+      "count": 7,
+      "m": 8,
+      "x": 8,
+      "role": "Dispatch through the actor directory.",
+      "notes": {
+        "80D554": "Clear bit seven of the display flags before the update.",
+        "80D556": "Read the active record ID.",
+        "80D558": "ID $3C gives byte offset $78.",
+        "80D55A": "Use the word at $80:F96B to select a same-bank bridge."
+      }
+    },
+    {
+      "at": "80FAF3",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Type 3 ID $3C bridge.",
+      "notes": {
+        "80FAF3": "Enter bank $87 with the record in D and M8/X8.",
+        "80FAF7": "Resume the pool wrapper."
+      }
+    },
+    {
+      "at": "828321",
+      "count": 13,
+      "m": 8,
+      "x": 8,
+      "role": "Allocate from the same fifteen-record pool.",
+      "notes": {
+        "828321": "Widen the first-word test and slot addresses.",
+        "828329": "A zero activity and state pair qualifies. Branch with the address in X.",
+        "828334": "Continue through $11E8 inclusive.",
+        "828336": "Only A is narrowed on exhaustion.",
+        "828338": "Failure returns Z clear with X16.",
+        "82832D": "Next record is $40 bytes later."
+      }
+    },
+    {
+      "at": "82833B",
+      "count": 2,
+      "m": 16,
+      "x": 16,
+      "role": "Signal allocator success.",
+      "notes": {
+        "82833B": "Set M and Z and retain the nonzero 16-bit slot address in X."
+      }
+    },
+    {
+      "at": "83D4F0",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "Request the warning window and its portrait separately.",
+      "notes": {
+        "83D4F2": "Window selector $01.",
+        "83D4F5": "Request a window in a different pool.",
+        "83D4F9": "Continue to the portrait allocation without checking that request."
+      }
+    },
+    {
+      "at": "83D846",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Request a single record.",
+      "notes": {
+        "83D846": "The enemy search returns M8/X16."
+      }
+    },
+    {
+      "at": "83D84A",
+      "count": 8,
+      "m": 8,
+      "x": 16,
+      "role": "Initialize variant 1 on success.",
+      "notes": {
+        "83D84A": "Skip creation if all enemy records are occupied.",
+        "83D84C": "Change activity from zero to one.",
+        "83D851": "Set ID $3C.",
+        "83D856": "Pass variant 1 in the new slot.",
+        "83D859": "Restore byte indexes."
+      }
+    },
+    {
+      "at": "8896FF",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Request the paired Intro dialogue actors.",
+      "notes": {
+        "889702": "Allocate the window independently of the two actor requests.",
+        "889706": "Tail-jump to the descending variant loop.",
+        "8896FF": "Use window selector zero."
+      }
+    },
+    {
+      "at": "88979B",
+      "count": 13,
+      "m": 8,
+      "x": 8,
+      "role": "Try variant 2 first and variant 0 second.",
+      "notes": {
+        "88979D": "Initialize a 16-bit descending index at one.",
+        "8897A0": "The allocator preserves Y and returns X16.",
+        "8897A4": "The first failed search ends this sequence without rolling back a prior success.",
+        "8897AB": "Each record uses enemy ID $3C.",
+        "8897AE": "At $86:CB0E the pair is [0,2]. Read element one before element zero.",
+        "8897B5": "Y underflow terminates the two attempts.",
+        "8897B7": "Return to X8."
+      }
+    },
+    {
+      "at": "83E914",
+      "count": 6,
+      "m": 8,
+      "x": 8,
+      "role": "Request a different pair for window selector $11.",
+      "notes": {
+        "83E919": "Issue the window request first.",
+        "83E922": "Run both candidate allocations through the same-bank helper."
+      }
+    },
+    {
+      "at": "83EF00",
+      "count": 13,
+      "m": 8,
+      "x": 8,
+      "role": "Try variant 7 first and variant 4 second.",
+      "notes": {
+        "83EF02": "Y counts from one down to zero.",
+        "83EF09": "An unavailable slot exits the loop immediately.",
+        "83EF10": "Assign type $3C.",
+        "83EF13": "Read [4,7] at $86:D800 in descending order.",
+        "83EF1A": "A successful first request lets the second run.",
+        "83EF1C": "Restore byte indexes."
+      }
+    },
+    {
+      "at": "88A434",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "A different controller enters the single-actor helper.",
+      "notes": {
+        "88A436": "Select program two on the caller.",
+        "88A43A": "Tail-jump to the variant 3 producer."
+      }
+    },
+    {
+      "at": "88A778",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Allocate the variant 3 slot.",
+      "notes": {
+        "88A778": "Use the enemy allocator, returning M8/X16."
+      }
+    },
+    {
+      "at": "88A77C",
+      "count": 8,
+      "m": 8,
+      "x": 16,
+      "role": "Commit variant 3 only on success.",
+      "notes": {
+        "88A77C": "Failure returns without a slot write.",
+        "88A783": "Write the enemy ID.",
+        "88A788": "Set variant three.",
+        "88A78B": "Restore byte indexes."
+      }
+    },
+    {
+      "at": "88D2AE",
+      "count": 6,
+      "m": 8,
+      "x": 8,
+      "role": "Window $15 requests variant 8.",
+      "notes": {
+        "88D2B3": "Allocate the text window.",
+        "88D2B9": "A=$08 goes to the long-call producer."
+      }
+    },
+    {
+      "at": "88D4B3",
+      "count": 5,
+      "m": 8,
+      "x": 8,
+      "role": "Window $14 requests variant 5.",
+      "notes": {
+        "88D4B8": "Issue the separate window call.",
+        "88D4BE": "A=$05 requests another variant sharing the same code as 8."
+      }
+    },
+    {
+      "at": "88D73D",
+      "count": 10,
+      "m": 8,
+      "x": 8,
+      "role": "Two window selectors share variant 6.",
+      "notes": {
+        "88D744": "Bit $02 selects $1C. Otherwise increment the selector to $1D.",
+        "88D747": "Save the selected window argument.",
+        "88D750": "Both cases pass $06 to the enemy producer."
+      }
+    },
+    {
+      "at": "88DB68",
+      "count": 6,
+      "m": 8,
+      "x": 8,
+      "role": "Window $1A requests variant 9.",
+      "notes": {
+        "88DB6D": "Issue the window call.",
+        "88DB73": "Pass $09 as a byte to the long producer.",
+        "88DB77": "Rejoin the caller after allocation."
+      }
+    },
+    {
+      "at": "88DBBF",
+      "count": 5,
+      "m": 8,
+      "x": 8,
+      "role": "Window $1B requests variant 9 as well.",
+      "notes": {
+        "88DBC4": "Use the other window argument.",
+        "88DBCA": "The requested variant is still $09."
+      }
+    },
+    {
+      "at": "88D838",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Preserve a variable variant before allocating.",
+      "notes": {
+        "88D838": "Scratch $0000 retains the incoming byte across the slot search.",
+        "88D83B": "Search with X16 on return."
+      }
+    },
+    {
+      "at": "88D83F",
+      "count": 8,
+      "m": 8,
+      "x": 16,
+      "role": "Allocate the caller-specified variant.",
+      "notes": {
+        "88D83F": "No retries on failure.",
+        "88D846": "Set the type byte to $3C.",
+        "88D84C": "Restore the saved argument into +$0B. No range check occurs here.",
+        "88D84F": "Restore byte indexes."
+      }
+    },
+    {
+      "at": "87ABA3",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Switch on the primary byte offset.",
+      "notes": {
+        "87ABA3": "Load +$01 in X8.",
+        "87ABA5": "The bank $87 primary directory contains three little-endian words."
+      }
+    },
+    {
+      "at": "87ABAE",
+      "count": 34,
+      "m": 8,
+      "x": 8,
+      "role": "Build initial coordinates from unsigned camera-relative pairs.",
+      "notes": {
+        "87ABB0": "Enter active state $02.",
+        "87ABB4": "Set order byte six.",
+        "87ABB8": "Set +$18 to $20.",
+        "87ABBA": "Only the accumulator widens for the coordinate calculation.",
+        "87ABBE": "Ignore the adjacent byte in this word load of the variant.",
+        "87ABC2": "Compute byte offset 2*variant in X8.",
+        "87ABC6": "The low byte of the pair is an unsigned horizontal displacement.",
+        "87ABCD": "Add integer camera X. Leave the fraction at +$04 untouched.",
+        "87ABD2": "The second displacement is also unsigned.",
+        "87ABD9": "Add camera Y and leave +$07 untouched.",
+        "87ABDE": "Store the common low-word reference $A8E8.",
+        "87ABE2": "Y8 indexes parallel one-byte tables, without doubling.",
+        "87ABE7": "Save the lookup index from $86:D194+variant.",
+        "87ABEA": "Use that byte as an index into runtime WRAM.",
+        "87ABEE": "Merge the per-variant mask from $86:D18A.",
+        "87ABF3": "Force bits $30 in the resulting attributes.",
+        "87ABF7": "Set selector $7A and fall through into the active dispatch in this same visit."
+      }
+    },
+    {
+      "at": "87ABF9",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "Dispatch all ten variants.",
+      "notes": {
+        "87ABFB": "Double the raw variant byte.",
+        "87ABFD": "The word table covers offsets $00 through $12, including two shared entries. There is no local bounds test."
+      }
+    },
+    {
+      "at": "87AC14",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Variant 0 uses three local steps.",
+      "notes": {
+        "87AC16": "Use the even step byte to select a bank $87 word at $AC19."
+      }
+    },
+    {
+      "at": "87AC1F",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Variant 0 waits for the first cue.",
+      "notes": {
+        "87AC22": "Enter when $1F3C is nonzero.",
+        "87AC24": "No submission while waiting."
+      }
+    },
+    {
+      "at": "87AC25",
+      "count": 5,
+      "m": 8,
+      "x": 8,
+      "role": "Start the first phase of variant 0.",
+      "notes": {
+        "87AC27": "Select step two.",
+        "87AC2B": "Select program one. A hold can jump back to $AC29 without rewriting the step.",
+        "87AC2F": "Submit without advancing on selection."
+      }
+    },
+    {
+      "at": "87AC32",
+      "count": 8,
+      "m": 8,
+      "x": 8,
+      "role": "Cue three overrides the current hold state.",
+      "notes": {
+        "87AC37": "Other cue values take the conditional restart path.",
+        "87AC3B": "Use step four.",
+        "87AC3F": "Switch to program zero.",
+        "87AC43": "Submit the new selection immediately."
+      }
+    },
+    {
+      "at": "87AC46",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "Variant 0 distinguishes a held page from ordinary progression.",
+      "notes": {
+        "87AC49": "Any nonzero hold reselects program one.",
+        "87AC4B": "A clear hold advances instead. The last step also enters here regardless of hold.",
+        "87AC4F": "Submit the result."
+      }
+    },
+    {
+      "at": "87AC52",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "Variant 0 retires on cue four.",
+      "notes": {
+        "87AC57": "Other cue values advance without testing hold.",
+        "87AC59": "Tail-clear the actor on exact equality."
+      }
+    },
+    {
+      "at": "87AC5D",
+      "count": 5,
+      "m": 8,
+      "x": 8,
+      "role": "Variants 1 and 9 share their first step.",
+      "notes": {
+        "87AC5F": "After activation test task lifetime instead.",
+        "87AC64": "Wait for any nonzero cue."
+      }
+    },
+    {
+      "at": "87AC67",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "Start variants 1 and 9 once.",
+      "notes": {
+        "87AC67": "The initial zero becomes one.",
+        "87AC6B": "Select program three.",
+        "87AC6F": "Submit the initial selection."
+      }
+    },
+    {
+      "at": "87AC72",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Lifetime follows the task byte.",
+      "notes": {
+        "87AC75": "While $0060 is nonzero bypass animation advancement.",
+        "87AC77": "A stopped task clears the record."
+      }
+    },
+    {
+      "at": "87AC7B",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Retain the selected state.",
+      "notes": {
+        "87AC7B": "Call the common display tail directly without an advance or reselection."
+      }
+    },
+    {
+      "at": "87AC7F",
+      "count": 6,
+      "m": 8,
+      "x": 8,
+      "role": "Variant 2 activates at cue four only.",
+      "notes": {
+        "87AC81": "Active visits use the task check.",
+        "87AC88": "A later cue alone cannot start this variant."
+      }
+    },
+    {
+      "at": "87AC8B",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "Start variant 2.",
+      "notes": {
+        "87AC8B": "Mark active.",
+        "87AC8F": "Select program five.",
+        "87AC93": "Submit on the same visit."
+      }
+    },
+    {
+      "at": "87AC96",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Variant 2 also checks the task handle.",
+      "notes": {
+        "87AC99": "A running task permits further updates.",
+        "87AC9B": "A zero handle clears the slot."
+      }
+    },
+    {
+      "at": "87AC9F",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "Variant 2 follows the hold byte.",
+      "notes": {
+        "87ACA2": "A nonzero hold restarts program five on every visit.",
+        "87ACA4": "Otherwise advance.",
+        "87ACA8": "Submit the result."
+      }
+    },
+    {
+      "at": "87ACAB",
+      "count": 5,
+      "m": 8,
+      "x": 8,
+      "role": "Variant 3 requires a nonzero cue.",
+      "notes": {
+        "87ACAD": "Active records skip the entry check.",
+        "87ACB2": "Wait if no cue has arrived."
+      }
+    },
+    {
+      "at": "87ACB5",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "Activate variant 3.",
+      "notes": {
+        "87ACB5": "Mark the entry step complete.",
+        "87ACB9": "Select program five.",
+        "87ACBD": "Submit the selection."
+      }
+    },
+    {
+      "at": "87ACC0",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Variant 3 retires when the cue count clears.",
+      "notes": {
+        "87ACC3": "Any nonzero count keeps this actor running.",
+        "87ACC5": "Zero clears it regardless of the task handle."
+      }
+    },
+    {
+      "at": "87ACC9",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "Variant 3 updates while the cue is nonzero.",
+      "notes": {
+        "87ACCC": "Restart on every nonzero hold.",
+        "87ACCE": "Advance only with a clear hold.",
+        "87ACD2": "Submit this visit."
+      }
+    },
+    {
+      "at": "87ACD5",
+      "count": 6,
+      "m": 8,
+      "x": 8,
+      "role": "Variant 4 requires exact cue three.",
+      "notes": {
+        "87ACD7": "An active instance checks for cue five.",
+        "87ACDE": "Wait on any other cue while inactive."
+      }
+    },
+    {
+      "at": "87ACE1",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "Start variant 4.",
+      "notes": {
+        "87ACE1": "Set the active marker.",
+        "87ACE5": "Select program five.",
+        "87ACE9": "Submit on activation."
+      }
+    },
+    {
+      "at": "87ACEC",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "Retire variant 4 on exact cue five.",
+      "notes": {
+        "87ACF1": "Other counts continue to the hold test.",
+        "87ACF3": "Cue five clears the slot."
+      }
+    },
+    {
+      "at": "87ACF7",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "Advance variant 4 or restart its active selection.",
+      "notes": {
+        "87ACFA": "Return to the program selection on nonzero hold.",
+        "87ACFC": "Advance while the hold is clear.",
+        "87AD00": "Submit the current state."
+      }
+    },
+    {
+      "at": "87AD03",
+      "count": 5,
+      "m": 8,
+      "x": 8,
+      "role": "Variants 5 and 8 wait for any nonzero cue.",
+      "notes": {
+        "87AD05": "Skip setup on active visits.",
+        "87AD0A": "The initial cue need only be nonzero."
+      }
+    },
+    {
+      "at": "87AD0D",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "Start variants 5 and 8.",
+      "notes": {
+        "87AD0D": "Mark the entry step complete.",
+        "87AD11": "Select program five.",
+        "87AD15": "Submit without checking the end cue on this visit."
+      }
+    },
+    {
+      "at": "87AD18",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "Variants 5 and 8 stop at cue two.",
+      "notes": {
+        "87AD1D": "Continue at other counts.",
+        "87AD1F": "Remove the record at exactly two."
+      }
+    },
+    {
+      "at": "87AD23",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "Apply the shared hold rule for variants 5 and 8.",
+      "notes": {
+        "87AD26": "A nonzero hold selects program five again.",
+        "87AD28": "Otherwise advance.",
+        "87AD2C": "Submit the result."
+      }
+    },
+    {
+      "at": "87AD2F",
+      "count": 5,
+      "m": 8,
+      "x": 8,
+      "role": "Variant 6 waits for a nonzero cue.",
+      "notes": {
+        "87AD31": "An active record skips initialization.",
+        "87AD36": "A zero count delays activation."
+      }
+    },
+    {
+      "at": "87AD39",
+      "count": 6,
+      "m": 8,
+      "x": 8,
+      "role": "Save the initial hold state for variant 6.",
+      "notes": {
+        "87AD3E": "Remember the entire hold byte, not only its low bit.",
+        "87AD42": "Select program seven.",
+        "87AD46": "Submit without advancing on this first entry."
+      }
+    },
+    {
+      "at": "87AD49",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "Cue two takes precedence over hold changes.",
+      "notes": {
+        "87AD4E": "Other values continue to the change test.",
+        "87AD50": "Release on cue two."
+      }
+    },
+    {
+      "at": "87AD54",
+      "count": 8,
+      "m": 8,
+      "x": 8,
+      "role": "The previous hold byte chooses the new program.",
+      "notes": {
+        "87AD59": "If unchanged, skip reselection but still advance.",
+        "87AD5D": "A previous nonzero byte selects seven, even on a nonzero-to-nonzero change.",
+        "87AD61": "Select six only on a transition away from zero.",
+        "87AD65": "Both restart paths advance on this same visit."
+      }
+    },
+    {
+      "at": "87AD67",
+      "count": 6,
+      "m": 8,
+      "x": 8,
+      "role": "Advance and remember the latest byte.",
+      "notes": {
+        "87AD69": "Choose seven when the prior hold was nonzero.",
+        "87AD6D": "Advance also after either reselection.",
+        "87AD74": "Cache the latest hold for the next update.",
+        "87AD76": "Submit the result."
+      }
+    },
+    {
+      "at": "87AD79",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Variant 7 has a four-word step table.",
+      "notes": {
+        "87AD7B": "Offsets zero, two, four and six address the four stages."
+      }
+    },
+    {
+      "at": "87AD86",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Wait for the first nonzero cue.",
+      "notes": {
+        "87AD89": "Any nonzero cue starts the first interval."
+      }
+    },
+    {
+      "at": "87AD8C",
+      "count": 5,
+      "m": 8,
+      "x": 8,
+      "role": "Activate the first interval.",
+      "notes": {
+        "87AD8E": "Set step two.",
+        "87AD92": "Select program two.",
+        "87AD96": "Submit the new selection."
+      }
+    },
+    {
+      "at": "87AD99",
+      "count": 6,
+      "m": 8,
+      "x": 8,
+      "role": "Cue two schedules a gap in submissions.",
+      "notes": {
+        "87AD9E": "While the cue differs, continue submitting the current selection.",
+        "87ADA2": "Enter step four, but still submit once on this transition.",
+        "87ADA4": "No animation advance here."
+      }
+    },
+    {
+      "at": "87ADA8",
+      "count": 8,
+      "m": 8,
+      "x": 8,
+      "role": "In the gap, wait specifically for cue six.",
+      "notes": {
+        "87ADAD": "Any other value returns with the slot still occupied.",
+        "87ADB1": "Advance to the last step.",
+        "87ADB5": "Reselect program two.",
+        "87ADB9": "Resume submission."
+      }
+    },
+    {
+      "at": "87ADBC",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Do not free the actor during the gap.",
+      "notes": {
+        "87ADBC": "Return without requesting presentation."
+      }
+    },
+    {
+      "at": "87ADBD",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "Cue seven ends the final interval.",
+      "notes": {
+        "87ADC2": "Otherwise submit without advancing.",
+        "87ADC4": "Clear the actor at cue seven."
+      }
+    },
+    {
+      "at": "87ADC8",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Retain the final selection.",
+      "notes": {
+        "87ADC8": "Enter the common display tail directly."
+      }
+    },
+    {
+      "at": "87ADCC",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Primary mode four provides unconditional cleanup.",
+      "notes": {
+        "87ADCC": "Release the current record. No ordinary variant path here sets primary mode four."
+      }
+    },
+    {
+      "at": "87ADD0",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Common completion after a selection or advance.",
+      "notes": {
+        "87ADD0": "Service the pending change before submission.",
+        "87ADD4": "Tail-call the visibility and display routine."
+      }
+    },
+    {
+      "at": "80E7C3",
+      "count": 6,
+      "m": 8,
+      "x": 8,
+      "role": "The text task dispatches operations using a separate word table.",
+      "notes": {
+        "80E7C5": "This table applies only on the clear bit-six path.",
+        "80E7CA": "Use twice the low nibble as a byte offset.",
+        "80E7CB": "The directory includes a cue increment at offset $14 and the closing path at offset four."
+      }
+    },
+    {
+      "at": "80E98B",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Advance a cue through the text task.",
+      "notes": {
+        "80E98B": "Increment the shared cue byte.",
+        "80E98E": "Yield through the scheduler.",
+        "80E991": "Continue processing after the yield."
+      }
+    },
+    {
+      "at": "80E83C",
+      "count": 5,
+      "m": 8,
+      "x": 8,
+      "role": "Closing the dialogue changes three shared bytes.",
+      "notes": {
+        "80E83C": "Clear the active text task handle.",
+        "80E83F": "Reset the cue count used by variant 3.",
+        "80E844": "Leave hold one on shutdown.",
+        "80E847": "Exit through task cleanup."
+      }
+    }
+  ],
+  "fields": [
+    {
+      "base": "Enemy D=$0E68+$40*i, 0<=i<15",
+      "offset": "+$00",
+      "size": 1,
+      "meaning": "Positive activity on allocation. The allocator requires a clear word covering activity and primary mode.",
+      "refs": [
+        "83D84C",
+        "828326",
+        "80D508"
+      ]
+    },
+    {
+      "base": "Enemy D=$0E68+$40*i, 0<=i<15",
+      "offset": "+$01",
+      "size": 1,
+      "meaning": "Primary byte offset 0, 2 or 4. Initialization sets two before falling through.",
+      "refs": [
+        "87ABA3",
+        "87ABB0"
+      ]
+    },
+    {
+      "base": "Enemy D=$0E68+$40*i, 0<=i<15",
+      "offset": "+$02",
+      "size": 1,
+      "meaning": "Local step. Variants zero and seven use even dispatch offsets. Others increment from zero on activation.",
+      "refs": [
+        "87AC14",
+        "87AC27",
+        "87AC67",
+        "87AD79",
+        "87ADA2"
+      ]
+    },
+    {
+      "base": "Enemy D=$0E68+$40*i, 0<=i<15",
+      "offset": "+$05",
+      "size": 2,
+      "meaning": "Camera X at initialization plus the unsigned pair byte, in pixels. No later tracking write here.",
+      "refs": [
+        "87ABCA",
+        "87ABCD"
+      ]
+    },
+    {
+      "base": "Enemy D=$0E68+$40*i, 0<=i<15",
+      "offset": "+$08",
+      "size": 2,
+      "meaning": "Camera Y plus the second unsigned byte. Neither coordinate copy overwrites the preceding fraction.",
+      "refs": [
+        "87ABD6",
+        "87ABD9"
+      ]
+    },
+    {
+      "base": "Enemy D=$0E68+$40*i, 0<=i<15",
+      "offset": "+$0A",
+      "size": 1,
+      "meaning": "Enemy-pool selector $3C. The same number in another directory is independent.",
+      "refs": [
+        "80D556",
+        "83D851",
+        "83EF10",
+        "8897AB",
+        "88A783",
+        "88D846"
+      ]
+    },
+    {
+      "base": "Enemy D=$0E68+$40*i, 0<=i<15",
+      "offset": "+$0B",
+      "size": 1,
+      "meaning": "Raw variant 0..9 used for both the pair and behavior directories and the single-byte setup arrays.",
+      "refs": [
+        "87ABBC",
+        "87ABE2",
+        "87ABF9",
+        "83D856",
+        "8897B1",
+        "83EF16",
+        "88A788",
+        "88D84C"
+      ]
+    },
+    {
+      "base": "Enemy D=$0E68+$40*i, 0<=i<15",
+      "offset": "+$10",
+      "size": 1,
+      "meaning": "Byte lookup index for $7F:8300.",
+      "refs": [
+        "87ABE7",
+        "87ABEA"
+      ]
+    },
+    {
+      "base": "Enemy D=$0E68+$40*i, 0<=i<15",
+      "offset": "+$11",
+      "size": 1,
+      "meaning": "Combined attributes include the per-variant mask and $30.",
+      "refs": [
+        "87ABEE",
+        "87ABF3"
+      ]
+    },
+    {
+      "base": "Enemy D=$0E68+$40*i, 0<=i<15",
+      "offset": "+$31",
+      "size": 2,
+      "meaning": "Low-word reference initialized to $A8E8 for the shared change handler.",
+      "refs": [
+        "87ABDE",
+        "87ADD0"
+      ]
+    },
+    {
+      "base": "Enemy D=$0E68+$40*i, 0<=i<15",
+      "offset": "+$33",
+      "size": 1,
+      "meaning": "Variant six previous hold byte. Only changed values reselect, with the old byte deciding the branch.",
+      "refs": [
+        "87AD3E",
+        "87AD57",
+        "87AD5B",
+        "87AD74"
+      ]
+    },
+    {
+      "base": "Shared low WRAM",
+      "offset": "$0060",
+      "size": 1,
+      "meaning": "Active text task handle tested after variants 1, 2 and 9 start.",
+      "refs": [
+        "87AC72",
+        "87AC96",
+        "80E83C"
+      ]
+    },
+    {
+      "base": "Shared low WRAM",
+      "offset": "$1F3C",
+      "size": 1,
+      "meaning": "Dialogue cue counter. Several variants require exact equality, not a lower bound.",
+      "refs": [
+        "80E98B",
+        "80E83F",
+        "87AC32",
+        "87AC83",
+        "87AD18",
+        "87ADA8"
+      ]
+    },
+    {
+      "base": "Shared low WRAM",
+      "offset": "$1F3D",
+      "size": 1,
+      "meaning": "Hold byte. Most talking loops restart on every nonzero value. Variant six compares the full byte with saved state.",
+      "refs": [
+        "87AC46",
+        "87AC9F",
+        "87AD54",
+        "80E844"
+      ]
+    },
+    {
+      "base": "DBR $86",
+      "offset": "$D176",
+      "size": 20,
+      "meaning": "Ten pairs (X,Y) in unsigned pixels. X is 192 for variants 1, 2, 3 and 6, otherwise 64. Y is 88 for variant 1, otherwise 104.",
+      "refs": [
+        "87ABC3",
+        "87ABCF"
+      ]
+    },
+    {
+      "base": "DBR $86",
+      "offset": "$D18A",
+      "size": 10,
+      "meaning": "One attribute mask per variant. Only indices 0 and 8 have bit $40 set.",
+      "refs": [
+        "87ABEE"
+      ]
+    },
+    {
+      "base": "DBR $86",
+      "offset": "$D194",
+      "size": 10,
+      "meaning": "Ten single-byte runtime lookup indices, values $6F..$71.",
+      "refs": [
+        "87ABE4"
+      ]
+    },
+    {
+      "base": "DBR $86",
+      "offset": "$CB0E",
+      "size": 2,
+      "meaning": "Subtype bytes [0,2]. The Intro producer reads element one first.",
+      "refs": [
+        "8897AE"
+      ]
+    },
+    {
+      "base": "DBR $86",
+      "offset": "$D800",
+      "size": 2,
+      "meaning": "Subtype bytes [4,7]. The paired producer reads element one first.",
+      "refs": [
+        "83EF13"
+      ]
+    }
+  ],
+  "pointers": [
+    {
+      "at": "80F96B",
+      "width": 2,
+      "bank": "80",
+      "target": "80FAF3",
+      "use": "80D55A",
+      "meaning": "Enemy ID $3C at $F8F3+2*$3C in bank $80."
+    },
+    {
+      "at": "80FAF4",
+      "width": 3,
+      "bank": "87",
+      "target": "87ABA3",
+      "use": "80FAF3",
+      "meaning": "Enemy directory JSL operand."
+    },
+    {
+      "at": "87ABA8",
+      "width": 2,
+      "bank": "87",
+      "target": "87ABAE",
+      "use": "87ABA5",
+      "meaning": "Offset 0 in the 3-word state directory."
+    },
+    {
+      "at": "87ABAA",
+      "width": 2,
+      "bank": "87",
+      "target": "87ABF9",
+      "use": "87ABA5",
+      "meaning": "Offset 2 in the 3-word state directory."
+    },
+    {
+      "at": "87ABAC",
+      "width": 2,
+      "bank": "87",
+      "target": "87ADCC",
+      "use": "87ABA5",
+      "meaning": "Offset 4 in the 3-word state directory."
+    },
+    {
+      "at": "87AC00",
+      "width": 2,
+      "bank": "87",
+      "target": "87AC14",
+      "use": "87ABFD",
+      "meaning": "Variant 0 in the ten-word bank $87 directory."
+    },
+    {
+      "at": "87AC02",
+      "width": 2,
+      "bank": "87",
+      "target": "87AC5D",
+      "use": "87ABFD",
+      "meaning": "Variant 1 in the ten-word bank $87 directory."
+    },
+    {
+      "at": "87AC04",
+      "width": 2,
+      "bank": "87",
+      "target": "87AC7F",
+      "use": "87ABFD",
+      "meaning": "Variant 2 in the ten-word bank $87 directory."
+    },
+    {
+      "at": "87AC06",
+      "width": 2,
+      "bank": "87",
+      "target": "87ACAB",
+      "use": "87ABFD",
+      "meaning": "Variant 3 in the ten-word bank $87 directory."
+    },
+    {
+      "at": "87AC08",
+      "width": 2,
+      "bank": "87",
+      "target": "87ACD5",
+      "use": "87ABFD",
+      "meaning": "Variant 4 in the ten-word bank $87 directory."
+    },
+    {
+      "at": "87AC0A",
+      "width": 2,
+      "bank": "87",
+      "target": "87AD03",
+      "use": "87ABFD",
+      "meaning": "Variant 5 in the ten-word bank $87 directory."
+    },
+    {
+      "at": "87AC0C",
+      "width": 2,
+      "bank": "87",
+      "target": "87AD2F",
+      "use": "87ABFD",
+      "meaning": "Variant 6 in the ten-word bank $87 directory."
+    },
+    {
+      "at": "87AC0E",
+      "width": 2,
+      "bank": "87",
+      "target": "87AD79",
+      "use": "87ABFD",
+      "meaning": "Variant 7 in the ten-word bank $87 directory."
+    },
+    {
+      "at": "87AC10",
+      "width": 2,
+      "bank": "87",
+      "target": "87AD03",
+      "use": "87ABFD",
+      "meaning": "Variant 8 in the ten-word bank $87 directory."
+    },
+    {
+      "at": "87AC12",
+      "width": 2,
+      "bank": "87",
+      "target": "87AC5D",
+      "use": "87ABFD",
+      "meaning": "Variant 9 in the ten-word bank $87 directory."
+    },
+    {
+      "at": "87AC19",
+      "width": 2,
+      "bank": "87",
+      "target": "87AC1F",
+      "use": "87AC16",
+      "meaning": "Offset 0 in the 3-word state directory."
+    },
+    {
+      "at": "87AC1B",
+      "width": 2,
+      "bank": "87",
+      "target": "87AC32",
+      "use": "87AC16",
+      "meaning": "Offset 2 in the 3-word state directory."
+    },
+    {
+      "at": "87AC1D",
+      "width": 2,
+      "bank": "87",
+      "target": "87AC52",
+      "use": "87AC16",
+      "meaning": "Offset 4 in the 3-word state directory."
+    },
+    {
+      "at": "87AD7E",
+      "width": 2,
+      "bank": "87",
+      "target": "87AD86",
+      "use": "87AD7B",
+      "meaning": "Offset 0 in the 4-word state directory."
+    },
+    {
+      "at": "87AD80",
+      "width": 2,
+      "bank": "87",
+      "target": "87AD99",
+      "use": "87AD7B",
+      "meaning": "Offset 2 in the 4-word state directory."
+    },
+    {
+      "at": "87AD82",
+      "width": 2,
+      "bank": "87",
+      "target": "87ADA8",
+      "use": "87AD7B",
+      "meaning": "Offset 4 in the 4-word state directory."
+    },
+    {
+      "at": "87AD84",
+      "width": 2,
+      "bank": "87",
+      "target": "87ADBD",
+      "use": "87AD7B",
+      "meaning": "Offset 6 in the 4-word state directory."
+    },
+    {
+      "at": "83D4FA",
+      "width": 2,
+      "bank": "83",
+      "target": "83D846",
+      "use": "83D4F9",
+      "meaning": "Single variant 1."
+    },
+    {
+      "at": "889707",
+      "width": 2,
+      "bank": "88",
+      "target": "88979B",
+      "use": "889706",
+      "meaning": "Paired variants 2 then 0."
+    },
+    {
+      "at": "83E923",
+      "width": 2,
+      "bank": "83",
+      "target": "83EF00",
+      "use": "83E922",
+      "meaning": "Paired variants 7 then 4."
+    },
+    {
+      "at": "88A43B",
+      "width": 2,
+      "bank": "88",
+      "target": "88A778",
+      "use": "88A43A",
+      "meaning": "Single variant 3."
+    },
+    {
+      "at": "83D847",
+      "width": 3,
+      "bank": "82",
+      "target": "828321",
+      "use": "83D846",
+      "meaning": "Find a free enemy record."
+    },
+    {
+      "at": "8897A1",
+      "width": 3,
+      "bank": "82",
+      "target": "828321",
+      "use": "8897A0",
+      "meaning": "Find a free enemy record."
+    },
+    {
+      "at": "83EF06",
+      "width": 3,
+      "bank": "82",
+      "target": "828321",
+      "use": "83EF05",
+      "meaning": "Find a free enemy record."
+    },
+    {
+      "at": "88A779",
+      "width": 3,
+      "bank": "82",
+      "target": "828321",
+      "use": "88A778",
+      "meaning": "Find a free enemy record."
+    },
+    {
+      "at": "88D83C",
+      "width": 3,
+      "bank": "82",
+      "target": "828321",
+      "use": "88D83B",
+      "meaning": "Find a free enemy record."
+    },
+    {
+      "at": "88D2BA",
+      "width": 3,
+      "bank": "88",
+      "target": "88D838",
+      "use": "88D2B9",
+      "meaning": "Long producer call for variant 8."
+    },
+    {
+      "at": "88D4BF",
+      "width": 3,
+      "bank": "88",
+      "target": "88D838",
+      "use": "88D4BE",
+      "meaning": "Long producer call for variant 5."
+    },
+    {
+      "at": "88D751",
+      "width": 3,
+      "bank": "88",
+      "target": "88D838",
+      "use": "88D750",
+      "meaning": "Long producer call for variant 6."
+    },
+    {
+      "at": "88DB74",
+      "width": 3,
+      "bank": "88",
+      "target": "88D838",
+      "use": "88DB73",
+      "meaning": "Long producer call for variant 9."
+    },
+    {
+      "at": "88DBCB",
+      "width": 3,
+      "bank": "88",
+      "target": "88D838",
+      "use": "88DBCA",
+      "meaning": "Long producer call for variant 9."
+    },
+    {
+      "at": "80E7E2",
+      "width": 2,
+      "bank": "80",
+      "target": "80E98B",
+      "use": "80E7CB",
+      "meaning": "Text command index ten increments the cue."
+    },
+    {
+      "at": "80E7D2",
+      "width": 2,
+      "bank": "80",
+      "target": "80E83C",
+      "use": "80E7CB",
+      "meaning": "Text command index two clears the task and cue."
+    },
+    {
+      "at": "87ADD1",
+      "width": 3,
+      "bank": "84",
+      "target": "848FCA",
+      "use": "87ADD0",
+      "meaning": "Shared service after state selection or advancement."
+    },
+    {
+      "at": "87ADD5",
+      "width": 3,
+      "bank": "82",
+      "target": "8280B4",
+      "use": "87ADD4",
+      "meaning": "Tail submission after the service."
+    },
+    {
+      "at": "87ADCD",
+      "width": 3,
+      "bank": "82",
+      "target": "828398",
+      "use": "87ADCC",
+      "meaning": "Clear activity, state and display words."
+    }
+  ],
+  "gaps": [
+    "The five producers are verified code paths. Their complete calling scenes and actual slot order under contention were not measured. The same ID literal at $82:E1BD follows $82:82D3, which uses the different $1928 pool. It is excluded from this actor's producers.",
+    "The separate scratch/window allocator at $83:F74A can fail independently. The calls below do not test its success before requesting portraits. The behavior of a missing cue, skipped cue or lingering slot is inferred from the branches only.",
+    "No character identity is assumed for variants 3 through 9. No rendering, animation content, task pacing or runtime comparison was performed. The common data-bank assumption is $86. The main and variant jump tables instead use the program bank $87."
+  ]
+}

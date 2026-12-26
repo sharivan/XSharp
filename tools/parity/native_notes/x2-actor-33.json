@@ -1,0 +1,2543 @@
+{
+  "sources": [
+    "docs/bosses/X2.md",
+    "docs/enemies/common-enemy-roster.md",
+    "docs/parity/native-code/x2/x2-boot-scheduler.md",
+    "docs/parity/native-code/x2/x2-proximity.md",
+    "docs/parity/native-code/x2/x2-service-00da22.md",
+    "docs/parity/native-code/x2/x2-service-00d98d.md",
+    "docs/parity/native-code/x2/x2-service-08c690.md",
+    "docs/parity/native-code/x2/x2-pause-open.md",
+    "MegaEDXCore/Research/mmx2-usa-runtime.json",
+    "XSharp.Enemies.X2/Roster.cs"
+  ],
+  "blocks": [
+    {
+      "at": "00D1BA",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "Enemy projectile dispatch for the special child.",
+      "notes": {
+        "00D1BA": "The slot pass from $00:D15A uses $1318 through $14D8 at stride $40.",
+        "00D1BC": "Double the projectile ID.",
+        "00D1BE": "Program-bank word $FA37 + $2A selects the ID $15 bridge."
+      }
+    },
+    {
+      "at": "00D221",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "Identify the type 3 entry after the ordinary slot snapshot.",
+      "notes": {
+        "00D221": "Read slot +$0A with the index width set to eight by the slot pass.",
+        "00D223": "Double ID $33 to $66.",
+        "00D225": "Program-bank table $FB8E + $66 gives $FBF4. Its $FD59 word is also visible in the inventory mirror at $80:FBF4."
+      }
+    },
+    {
+      "at": "00FB01",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Enemy projectile ID $15 bridge.",
+      "notes": {
+        "00FB01": "Enter the child controller with its own direct page."
+      }
+    },
+    {
+      "at": "00FDA9",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Type 3 ID $43 bridge for the requested introduction child.",
+      "notes": {
+        "00FDA9": "Enter the child's bank $03 controller."
+      }
+    },
+    {
+      "at": "039E84",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Select one of three main states.",
+      "notes": {
+        "039E84": "Read the primary byte offset.",
+        "039E86": "Select introduction, active fight or delayed teardown."
+      }
+    },
+    {
+      "at": "039E8F",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "Reassert the pause gate throughout the introduction.",
+      "notes": {
+        "039E91": "Write $7F to the gate checked by $00:9F3E.",
+        "039E96": "Dispatch one of five introduction phases using +$02."
+      }
+    },
+    {
+      "at": "039EA3",
+      "count": 20,
+      "m": 8,
+      "x": 8,
+      "role": "Save the vertical requests and lock the room.",
+      "notes": {
+        "039EA5": "Subsequent calls test camera X.",
+        "039EA7": "Enter the player-control setup.",
+        "039EAB": "Reset player and projectile state. The helper restores D and byte widths.",
+        "039EB4": "Save the previous requested minimum Y in bank $7F.",
+        "039EBB": "Save the previous requested maximum Y separately.",
+        "039EC2": "Request minimum X=$1600.",
+        "039EC5": "Maximum X matches it.",
+        "039ECB": "Request minimum Y=$0510.",
+        "039ECE": "Maximum Y matches it.",
+        "039ED5": "Set the secondary control byte.",
+        "039ED8": "Record that setup ran."
+      }
+    },
+    {
+      "at": "039EDB",
+      "count": 11,
+      "m": 8,
+      "x": 8,
+      "role": "Wait for camera X to reach the lock.",
+      "notes": {
+        "039EE5": "Carry clear means camera X is below $1600.",
+        "039EE9": "Arm a 30-call delay even if the camera has passed the threshold.",
+        "039EED": "Select initialization.",
+        "039EEF": "Reset step."
+      }
+    },
+    {
+      "at": "039EF2",
+      "count": 23,
+      "m": 8,
+      "x": 8,
+      "role": "Initialize combat data after the countdown.",
+      "notes": {
+        "039EF4": "Wait while +$3E remains nonzero.",
+        "039EF6": "Common initialization uses 2*(ID-1) at $06:A34D, giving $06:A3B1 for ID $33.",
+        "039EFA": "Undo the standard main state two to continue the introduction.",
+        "039EFE": "Keep the initial attribute mask.",
+        "039F02": "Set +$12 to four.",
+        "039F04": "Clear +$2F.",
+        "039F08": "Set 32 HP.",
+        "039F0C": "Set contact damage four.",
+        "039F10": "Choose resistance row $16.",
+        "039F12": "Clear the hit countdown.",
+        "039F14": "Clear the outstanding projectile flag.",
+        "039F18": "Initialize script zero.",
+        "039F1E": "Enter the window sequence.",
+        "039F20": "Clear its step."
+      }
+    },
+    {
+      "at": "039F23",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Select an introduction window step.",
+      "notes": {
+        "039F25": "Three local words index setup, expansion and attenuation."
+      }
+    },
+    {
+      "at": "039F2E",
+      "count": 30,
+      "m": 8,
+      "x": 8,
+      "role": "Initialize window bounds and control mirrors.",
+      "notes": {
+        "039F30": "Store $10 in the main-screen window mirror.",
+        "039F33": "Write the same value to $212E.",
+        "039F38": "Set $C8 to $0F.",
+        "039F3D": "Mirror one in $1FAB.",
+        "039F40": "Set $212B.",
+        "039F45": "Begin window two at zero.",
+        "039F4A": "End it at $88.",
+        "039F4F": "Start the first pair together at $B8.",
+        "039F55": "Save its left edge.",
+        "039F59": "Save its right edge.",
+        "039F62": "Set the operation byte to $10.",
+        "039F67": "Store $0A in $CE.",
+        "039F6C": "Seed the three-byte cycle at offset twenty.",
+        "039F6E": "Update control bytes.",
+        "039F73": "Submit a system command.",
+        "039F79": "Select expansion."
+      }
+    },
+    {
+      "at": "039F7C",
+      "count": 18,
+      "m": 8,
+      "x": 8,
+      "role": "Expand only on odd logic ticks.",
+      "notes": {
+        "039F80": "Skip even $09CC values.",
+        "039F82": "Advance the component cycle.",
+        "039F8A": "Decrement the left edge.",
+        "039F8E": "Publish the left edge.",
+        "039F96": "Increment the right edge.",
+        "039F9A": "Publish the right edge.",
+        "039F9F": "Stop at $E0 after forty admitted ticks. The left edge then equals $90.",
+        "039FA1": "Begin attenuation at zero.",
+        "039FA5": "Set step four.",
+        "039FA7": "Tail-call the screen eligibility and presentation service."
+      }
+    },
+    {
+      "at": "039FAB",
+      "count": 18,
+      "m": 8,
+      "x": 8,
+      "role": "Run 32 admitted attenuation steps.",
+      "notes": {
+        "039FAF": "Even logic ticks only run presentation.",
+        "039FB1": "Advance the cycle.",
+        "039FB4": "Apply the current subtraction.",
+        "039FB7": "Increment after applying it.",
+        "039FBD": "Repeat until $20.",
+        "039FBF": "Clear completed scanner passes.",
+        "039FC3": "Reset the cycle.",
+        "039FC7": "Initialize the next subtraction to $1F.",
+        "039FCB": "Select scanner-dependent introduction phase six.",
+        "039FCD": "Reset its step.",
+        "039FCF": "Present the actor."
+      }
+    },
+    {
+      "at": "039FD3",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Dispatch the scanner-dependent sequence.",
+      "notes": {
+        "039FD5": "Five steps use offsets zero through eight.",
+        "039FD8": "Every local return reaches the presentation service."
+      }
+    },
+    {
+      "at": "039FE6",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Bypass the repeat sequence at scanner count zero.",
+      "notes": {
+        "039FE9": "Nonzero requests a child.",
+        "039FEB": "Zero jumps to the common phase-eight transition."
+      }
+    },
+    {
+      "at": "039FEE",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Request one dynamic type 3 ID $43.",
+      "notes": {
+        "039FEE": "Clear the shared acknowledgment before allocation.",
+        "039FF1": "The type 3 allocator returns M8/X16 and sets Z on success."
+      }
+    },
+    {
+      "at": "039FF5",
+      "count": 13,
+      "m": 8,
+      "x": 16,
+      "role": "Copy coordinates on success and advance even on failure.",
+      "notes": {
+        "039FF5": "Failed allocation skips the child writes.",
+        "039FF7": "Activate the slot.",
+        "039FFC": "Install ID $43.",
+        "03A003": "Copy integer X.",
+        "03A008": "Copy integer Y. No parent link is written here.",
+        "03A00B": "Restore byte mode on either path.",
+        "03A00F": "Select the acknowledgment test."
+      }
+    },
+    {
+      "at": "03A012",
+      "count": 14,
+      "m": 8,
+      "x": 8,
+      "role": "Wait only while the child marker is nonzero.",
+      "notes": {
+        "03A015": "A nonzero $1F58 delays advancement.",
+        "03A017": "Reset control flags.",
+        "03A01C": "Restore the operation byte.",
+        "03A021": "Reset component index.",
+        "03A025": "Begin subtraction at 31.",
+        "03A029": "Submit the system command.",
+        "03A02F": "Select countdown step four."
+      }
+    },
+    {
+      "at": "03A032",
+      "count": 10,
+      "m": 8,
+      "x": 8,
+      "role": "Count through 31 to zero on odd ticks.",
+      "notes": {
+        "03A036": "Skip even counter values.",
+        "03A038": "Refresh components.",
+        "03A03B": "Apply subtraction.",
+        "03A03E": "Decrement the mask afterward.",
+        "03A040": "Continue until the byte wraps negative.",
+        "03A044": "Select the next transfer."
+      }
+    },
+    {
+      "at": "03A047",
+      "count": 38,
+      "m": 8,
+      "x": 8,
+      "role": "Construct an indirect source and queue a 32-byte update.",
+      "notes": {
+        "03A049": "Use bits 1 through 3 of +$11.",
+        "03A04F": "The destination offset is that masked byte shifted left four.",
+        "03A052": "Save the zero-based pass before changing D.",
+        "03A059": "Use direct page zero for scratch.",
+        "03A060": "The indirect source low word is $BD00.",
+        "03A064": "Its bank is $05.",
+        "03A068": "Set byte count $20.",
+        "03A06C": "Index the selector table with pass plus one.",
+        "03A06D": "DB=$06 supplies offsets $40, $60 and $80 for the first three passes.",
+        "03A071": "Read via the constructed long pointer and byte Y.",
+        "03A073": "Write to the low-memory staging area at $0400+X.",
+        "03A07A": "Copy exactly 32 bytes.",
+        "03A07C": "Signal the update.",
+        "03A07F": "Restore the actor direct page.",
+        "03A082": "Reset the cycle.",
+        "03A084": "Clear subtraction.",
+        "03A088": "Enter step eight."
+      }
+    },
+    {
+      "at": "03A08B",
+      "count": 17,
+      "m": 8,
+      "x": 8,
+      "role": "Repeat according to the live scanner count.",
+      "notes": {
+        "03A08F": "Skip even logic ticks.",
+        "03A091": "Refresh components.",
+        "03A094": "Apply the subtraction.",
+        "03A097": "Increment afterward.",
+        "03A09D": "Wait for $20.",
+        "03A09F": "Count one completed pass.",
+        "03A0A1": "Default to another child request.",
+        "03A0A5": "Compare against the current shared count, not a saved limit.",
+        "03A0A8": "Repeat unless equal.",
+        "03A0AC": "Enter phase eight, also reached directly when count is zero."
+      }
+    },
+    {
+      "at": "03A0AF",
+      "count": 24,
+      "m": 8,
+      "x": 8,
+      "role": "Restore screen controls and begin the fight.",
+      "notes": {
+        "03A0AF": "Clear $C8.",
+        "03A0B2": "Disable the window mask.",
+        "03A0B5": "Clear its mirror.",
+        "03A0B8": "Clear the window setting.",
+        "03A0BB": "Clear its mirror.",
+        "03A0C0": "Reset both low window edges to zero.",
+        "03A0C7": "Reset both high edges to $FF.",
+        "03A0CD": "Clear the five control bytes through $CD.",
+        "03A0DC": "Release the introduction player controls.",
+        "03A0E0": "Clear the secondary control byte.",
+        "03A0E3": "Reopen the pause gate.",
+        "03A0E8": "Main state two begins combat.",
+        "03A0EA": "Clear action.",
+        "03A0EC": "Clear step.",
+        "03A0EE": "Tail-call presentation."
+      }
+    },
+    {
+      "at": "03A0F2",
+      "count": 27,
+      "m": 8,
+      "x": 8,
+      "role": "Run the selected combat action before the two contact services.",
+      "notes": {
+        "03A0F4": "Merge saved attributes back into +$11.",
+        "03A0F8": "Call one of five actions.",
+        "03A0FB": "Check player contact.",
+        "03A0FF": "Scan eligible attack slots and use the returned flags.",
+        "03A103": "Zero skips the new hit response.",
+        "03A105": "Negative selects delayed destruction.",
+        "03A109": "Submit a system command.",
+        "03A10F": "Reload 30 on a positive result.",
+        "03A113": "Select resistance row five.",
+        "03A117": "A zero timer skips the status mask.",
+        "03A119": "Decrement on the hit call too, leaving 29.",
+        "03A11B": "Nonzero retains row five.",
+        "03A11F": "Restore row $16 at zero.",
+        "03A126": "Test bit one of $09CC, including on expiry.",
+        "03A12A": "Clear bits one through three of the actor attributes when set.",
+        "03A12C": "Finish through the presentation service."
+      }
+    },
+    {
+      "at": "03A130",
+      "count": 7,
+      "m": 8,
+      "x": 8,
+      "role": "Schedule the defeat sequence.",
+      "notes": {
+        "03A132": "Submit the system command.",
+        "03A138": "Set primary state four.",
+        "03A13A": "Clear phase.",
+        "03A13C": "Clear step."
+      }
+    },
+    {
+      "at": "03A149",
+      "count": 11,
+      "m": 8,
+      "x": 8,
+      "role": "Reset the standing box and choose an action from the scanner count.",
+      "notes": {
+        "03A14E": "Install descriptor $CE26.",
+        "03A152": "Read the shared count.",
+        "03A155": "Double it for the four-word table.",
+        "03A157": "Select the corresponding decision helper.",
+        "03A15A": "Store the returned even offset as the new action.",
+        "03A15C": "Clear step."
+      }
+    },
+    {
+      "at": "03A167",
+      "count": 7,
+      "m": 8,
+      "x": 8,
+      "role": "Counts zero and one share the same action thresholds.",
+      "notes": {
+        "03A167": "Draw one random byte.",
+        "03A16B": "Keep its low nibble.",
+        "03A171": "Values 0..9 keep action six. Values 10..15 select two."
+      }
+    },
+    {
+      "at": "03A176",
+      "count": 10,
+      "m": 8,
+      "x": 8,
+      "role": "Count two admits the plain jump.",
+      "notes": {
+        "03A176": "Draw the low nibble.",
+        "03A180": "Values 0..5 select four.",
+        "03A186": "Values 6..12 select six. Values 13..15 select two."
+      }
+    },
+    {
+      "at": "03A18B",
+      "count": 13,
+      "m": 8,
+      "x": 8,
+      "role": "Count three adds the special projectile.",
+      "notes": {
+        "03A18B": "Draw the low nibble.",
+        "03A195": "Values 0..3 branch to the common store with X=8.",
+        "03A19B": "Values 4..7 select four.",
+        "03A1A1": "Values 8..12 select six. These three branches enter the store before the inner RTS returns to it again.",
+        "03A1A3": "Values 13..15 return X=2 normally."
+      }
+    },
+    {
+      "at": "03A1A6",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Ground volley substeps.",
+      "notes": {
+        "03A1A8": "Four word entries. Step two bypasses the initial count draw."
+      }
+    },
+    {
+      "at": "03A1B3",
+      "count": 5,
+      "m": 8,
+      "x": 8,
+      "role": "Choose the number of ground attacks.",
+      "notes": {
+        "03A1B3": "Draw a random byte.",
+        "03A1B7": "Mask to eight possible indices.",
+        "03A1BA": "DB=$06 table values are 2,3,4,4,3,2,2,3.",
+        "03A1BD": "Store the remaining cycle count."
+      }
+    },
+    {
+      "at": "03A1BF",
+      "count": 21,
+      "m": 8,
+      "x": 8,
+      "role": "Face the player and select the firing variant.",
+      "notes": {
+        "03A1BF": "Update +$11 bit 6 by comparing player and actor X.",
+        "03A1C5": "Default +$36 to one.",
+        "03A1CC": "Count zero forces script eight without a second draw.",
+        "03A1CE": "Otherwise draw a nibble.",
+        "03A1D2": "Start with variant zero.",
+        "03A1DA": "Values 9..15 keep script seven.",
+        "03A1DC": "Values 0..8 use variant one and script eight.",
+        "03A1E1": "Start the selected script.",
+        "03A1E7": "Seed a 20-call inter-attack delay.",
+        "03A1EB": "Advance to step four."
+      }
+    },
+    {
+      "at": "03A1EE",
+      "count": 16,
+      "m": 8,
+      "x": 8,
+      "role": "Branch on the current script marker.",
+      "notes": {
+        "03A1EE": "Advance the animation.",
+        "03A1F4": "Negative moves to cooldown.",
+        "03A1F6": "Zero returns without firing.",
+        "03A1FA": "Positive issues a system command.",
+        "03A202": "Select auxiliary offset $18 or $1C by variant.",
+        "03A206": "Request the auxiliary effect.",
+        "03A20D": "Choose projectile record byte offset zero or six.",
+        "03A211": "Tail-call the normal projectile constructor."
+      }
+    },
+    {
+      "at": "03A214",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Enter the volley delay.",
+      "notes": {
+        "03A216": "Set step six for a negative marker. A zero marker enters directly at RTS."
+      }
+    },
+    {
+      "at": "03A219",
+      "count": 8,
+      "m": 8,
+      "x": 8,
+      "role": "Count down while facing the player.",
+      "notes": {
+        "03A219": "Refresh facing.",
+        "03A21D": "Count one delay call.",
+        "03A21F": "Before expiry check the special override.",
+        "03A221": "Expiry decrements the volley counter.",
+        "03A223": "Remaining volleys go back to step two.",
+        "03A225": "Otherwise return to action selection.",
+        "03A227": "Clear step."
+      }
+    },
+    {
+      "at": "03A22A",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Repeat without resampling the volley length.",
+      "notes": {
+        "03A22C": "Set step two."
+      }
+    },
+    {
+      "at": "03A22F",
+      "count": 11,
+      "m": 8,
+      "x": 8,
+      "role": "Allow an early special attack during the delay.",
+      "notes": {
+        "03A234": "Count below three suppresses the override.",
+        "03A238": "An existing special also suppresses it.",
+        "03A23D": "Require nonzero player byte $0A33.",
+        "03A241": "Switch directly to action eight.",
+        "03A243": "Reset its step."
+      }
+    },
+    {
+      "at": "03A246",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Plain jump handler.",
+      "notes": {
+        "03A248": "Five entries include shared windup, launch and recovery."
+      }
+    },
+    {
+      "at": "03A255",
+      "count": 6,
+      "m": 8,
+      "x": 8,
+      "role": "Common jump preparation.",
+      "notes": {
+        "03A255": "Face the player.",
+        "03A25B": "Select the windup script.",
+        "03A261": "Enter step two."
+      }
+    },
+    {
+      "at": "03A264",
+      "count": 34,
+      "m": 8,
+      "x": 8,
+      "role": "Apply the action-specific 8.8 launch values.",
+      "notes": {
+        "03A264": "Advance windup.",
+        "03A26A": "Wait for marker bit 7.",
+        "03A26C": "Use word index registers for the speeds.",
+        "03A276": "Set gravity $40 for action four.",
+        "03A27C": "Action four keeps horizontal magnitude $0300 and upward speed $0580.",
+        "03A286": "Action six uses $01C0, $0600 and gravity $30.",
+        "03A288": "Store upward velocity.",
+        "03A28A": "Save the facing bit in V.",
+        "03A28F": "Keep positive X for set bit 6. Otherwise negate the word.",
+        "03A295": "Store horizontal velocity.",
+        "03A29A": "Select descriptor $CE30.",
+        "03A29E": "Clear the byte above gravity.",
+        "03A2A2": "Select movement script two.",
+        "03A2A8": "Enter step four.",
+        "03A2AC": "Request a linked type 1 ID $10 child with parameter $1D."
+      }
+    },
+    {
+      "at": "03A2B1",
+      "count": 15,
+      "m": 8,
+      "x": 8,
+      "role": "Plain jump ascent.",
+      "notes": {
+        "03A2B1": "Advance the script.",
+        "03A2B5": "Apply gravity before integrating position.",
+        "03A2B9": "Resolve terrain.",
+        "03A2BF": "Keep this step while the velocity high byte is nonnegative.",
+        "03A2C3": "Select script three on descent.",
+        "03A2CC": "Use descriptor $CE3A.",
+        "03A2D2": "Advance to landing step six.",
+        "03A2D4": "Signal the linked child."
+      }
+    },
+    {
+      "at": "03A2D9",
+      "count": 18,
+      "m": 8,
+      "x": 8,
+      "role": "Plain jump landing.",
+      "notes": {
+        "03A2D9": "Advance animation.",
+        "03A2DD": "Advance motion.",
+        "03A2E1": "Resolve terrain.",
+        "03A2E9": "Require contact bit two.",
+        "03A2ED": "Start script four.",
+        "03A2F3": "Submit a system command.",
+        "03A2F7": "Request six landing effects.",
+        "03A2FF": "Restore $CE26.",
+        "03A305": "Select recovery step eight."
+      }
+    },
+    {
+      "at": "03A308",
+      "count": 16,
+      "m": 8,
+      "x": 8,
+      "role": "Both jump variants normally proceed to the ground volley.",
+      "notes": {
+        "03A308": "Advance the recovery script.",
+        "03A30E": "Wait for its sign marker.",
+        "03A310": "Face the player.",
+        "03A31B": "Count below three keeps action two.",
+        "03A31F": "A live special keeps action two.",
+        "03A324": "Zero $0A33 keeps action two.",
+        "03A326": "Otherwise choose eight.",
+        "03A328": "Publish next action.",
+        "03A32A": "Clear step."
+      }
+    },
+    {
+      "at": "03A32D",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Jump with an airborne volley.",
+      "notes": {
+        "03A32F": "Six entries share windup, launch and recovery with action four."
+      }
+    },
+    {
+      "at": "03A33E",
+      "count": 14,
+      "m": 8,
+      "x": 8,
+      "role": "Alternate ascent.",
+      "notes": {
+        "03A33E": "Advance script.",
+        "03A342": "Advance motion.",
+        "03A346": "Resolve terrain.",
+        "03A34C": "Continue until upward velocity becomes negative.",
+        "03A350": "Start script five.",
+        "03A359": "Install $CE44.",
+        "03A35F": "Enter the airborne firing step."
+      }
+    },
+    {
+      "at": "03A362",
+      "count": 12,
+      "m": 8,
+      "x": 8,
+      "role": "Hold position for the airborne volley.",
+      "notes": {
+        "03A362": "Advance the script without calling the motion helper here.",
+        "03A368": "Negative resumes descent.",
+        "03A36A": "Zero waits.",
+        "03A36E": "Positive submits a system command.",
+        "03A374": "Request an effect at table offset $20.",
+        "03A379": "Request another at $24.",
+        "03A37E": "Construct the projectile at record offset twelve."
+      }
+    },
+    {
+      "at": "03A381",
+      "count": 10,
+      "m": 8,
+      "x": 8,
+      "role": "Leave the firing hold.",
+      "notes": {
+        "03A383": "Set script three.",
+        "03A38C": "Restore $CE3A.",
+        "03A392": "Select landing step eight.",
+        "03A394": "Signal the jump child."
+      }
+    },
+    {
+      "at": "03A399",
+      "count": 18,
+      "m": 8,
+      "x": 8,
+      "role": "Alternate landing.",
+      "notes": {
+        "03A399": "Advance script.",
+        "03A39D": "Integrate the retained velocity.",
+        "03A3A1": "Resolve terrain.",
+        "03A3A9": "Require contact bit two.",
+        "03A3AD": "Select script four.",
+        "03A3B1": "Request the landing effects.",
+        "03A3B6": "Submit a system command.",
+        "03A3BF": "Restore $CE26.",
+        "03A3C5": "Select recovery step ten."
+      }
+    },
+    {
+      "at": "03A3C8",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Special action dispatch.",
+      "notes": {
+        "03A3CA": "Select admission or animation processing."
+      }
+    },
+    {
+      "at": "03A3D1",
+      "count": 11,
+      "m": 8,
+      "x": 8,
+      "role": "Check the outstanding flag and left-facing clearance.",
+      "notes": {
+        "03A3D3": "Reject a pending special immediately.",
+        "03A3DA": "Compute actor X minus camera X modulo 65536.",
+        "03A3DD": "Word BIT maps +$11 bit 6 into V.",
+        "03A3DF": "Set V chooses the right-facing test.",
+        "03A3E4": "Clear V requires unsigned relative X at least $30.",
+        "03A3E6": "Enter setup on acceptance."
+      }
+    },
+    {
+      "at": "03A3E8",
+      "count": 8,
+      "m": 16,
+      "x": 8,
+      "role": "Right-facing clearance and setup.",
+      "notes": {
+        "03A3EB": "Reject unsigned relative X at or above $C8.",
+        "03A3F1": "Select script nine.",
+        "03A3F7": "Enter step two."
+      }
+    },
+    {
+      "at": "03A3FA",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "Reject an ineligible special.",
+      "notes": {
+        "03A3FA": "Force byte A even after a word coordinate check.",
+        "03A3FC": "Return to selection.",
+        "03A3FE": "Reset step."
+      }
+    },
+    {
+      "at": "03A401",
+      "count": 7,
+      "m": 8,
+      "x": 8,
+      "role": "Special marker test.",
+      "notes": {
+        "03A401": "Advance the script.",
+        "03A407": "Zero returns immediately.",
+        "03A409": "Positive attempts a projectile allocation.",
+        "03A40B": "Negative resumes action selection.",
+        "03A40D": "Reset step."
+      }
+    },
+    {
+      "at": "03A410",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Request an enemy projectile slot.",
+      "notes": {
+        "03A412": "Submit a system command.",
+        "03A416": "$00:DB1C scans eight $40-byte slots from $1318. Return M8/X16 with Z set on success."
+      }
+    },
+    {
+      "at": "03A41A",
+      "count": 28,
+      "m": 8,
+      "x": 16,
+      "role": "Initialize the linked special projectile.",
+      "notes": {
+        "03A41A": "Failure skips all writes including the outstanding flag.",
+        "03A41E": "Set parent +$38 to one.",
+        "03A420": "Activate the child.",
+        "03A425": "Set child ID $15.",
+        "03A42A": "Parameter six selects the linked variant.",
+        "03A42D": "Clear fractional X.",
+        "03A430": "Clear fractional Y.",
+        "03A437": "Copy facing only.",
+        "03A441": "Clear facing keeps -28, set facing selects +28.",
+        "03A448": "Write child X.",
+        "03A451": "Write parent Y minus eight.",
+        "03A455": "Save parent D as a word in child +$38.",
+        "03A458": "Restore byte mode on both exits."
+      }
+    },
+    {
+      "at": "03A45B",
+      "count": 10,
+      "m": 8,
+      "x": 8,
+      "role": "Start the delayed defeat sequence.",
+      "notes": {
+        "03A45D": "Nonzero phase enters the running timer.",
+        "03A45F": "Stop a linked jump effect if present.",
+        "03A465": "Start sixty calls.",
+        "03A469": "Set inner timer seven.",
+        "03A46B": "Store seven as its reload.",
+        "03A46D": "Use one as an initialized flag."
+      }
+    },
+    {
+      "at": "03A470",
+      "count": 26,
+      "m": 8,
+      "x": 8,
+      "role": "Run four 60-call periods, reducing the inner reload by two.",
+      "notes": {
+        "03A470": "Count down the current period.",
+        "03A472": "Skip reload until expiry.",
+        "03A477": "Subtract two from seven, five, three and one.",
+        "03A478": "The fourth expiry branches to teardown before the ordinary effect call.",
+        "03A47A": "Reset the countdown.",
+        "03A47C": "Save the smaller period.",
+        "03A480": "Reload sixty.",
+        "03A487": "Set signed rectangle origin X to -23.",
+        "03A48D": "Set Y to -25.",
+        "03A493": "Width 44.",
+        "03A499": "Height 48.",
+        "03A4A0": "Set effect argument three.",
+        "03A4A3": "Request the effect.",
+        "03A4A9": "Inner underflow skips this presentation call.",
+        "03A4AB": "Run the normal presentation path otherwise."
+      }
+    },
+    {
+      "at": "03A4AF",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Reload the inner counter.",
+      "notes": {
+        "03A4B1": "Use the current decreasing period."
+      }
+    },
+    {
+      "at": "03A4B4",
+      "count": 19,
+      "m": 8,
+      "x": 8,
+      "role": "Teardown and asymmetric requested camera release.",
+      "notes": {
+        "03A4B4": "Request the terminal effect.",
+        "03A4BA": "Pass one to the secondary helper.",
+        "03A4C0": "Save X across each request.",
+        "03A4C1": "Read thirteen selectors in reverse order at DB:$CE4E.",
+        "03A4C4": "Request a type 1 effect through the shared helper.",
+        "03A4CA": "Repeat down to index zero.",
+        "03A4D1": "Set requested maximum X to $1B00. Minimum X is not restored here.",
+        "03A4D4": "Reload saved minimum Y.",
+        "03A4D8": "Restore minimum Y.",
+        "03A4DB": "Reload saved maximum Y.",
+        "03A4DF": "Restore maximum Y.",
+        "03A4E4": "Clear the actor without a linked stage-row release call."
+      }
+    },
+    {
+      "at": "03A4E8",
+      "count": 14,
+      "m": 8,
+      "x": 8,
+      "role": "Advance the seven-entry control cycle.",
+      "notes": {
+        "03A4EA": "Read backwards from DB:$CE5B plus the actor index.",
+        "03A4ED": "Update the third component.",
+        "03A4F4": "Update the second.",
+        "03A4FB": "Update the first.",
+        "03A4FF": "Retain the index if nonnegative.",
+        "03A501": "Otherwise wrap to twenty.",
+        "03A503": "Save the next index."
+      }
+    },
+    {
+      "at": "03A506",
+      "count": 10,
+      "m": 8,
+      "x": 8,
+      "role": "Apply the current control subtraction.",
+      "notes": {
+        "03A50C": "Subtract +$3D from the current component.",
+        "03A50E": "Keep nonnegative byte results, otherwise substitute zero.",
+        "03A512": "Write the component back.",
+        "03A516": "Repeat through index zero."
+      }
+    },
+    {
+      "at": "03A519",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Construct an ordinary projectile from a byte offset.",
+      "notes": {
+        "03A519": "Save record offset zero, six or twelve.",
+        "03A51C": "Zero the high byte for word Y.",
+        "03A51F": "Request a projectile slot. Return M8/X16."
+      }
+    },
+    {
+      "at": "03A523",
+      "count": 29,
+      "m": 8,
+      "x": 16,
+      "role": "Expand a six-byte projectile record.",
+      "notes": {
+        "03A523": "Failure returns without child writes.",
+        "03A525": "Activate the chosen slot.",
+        "03A52A": "Install ID $15.",
+        "03A52F": "Copy +$18.",
+        "03A534": "Copy the assembly selector.",
+        "03A537": "Load the byte offset as word Y.",
+        "03A53D": "Record byte zero becomes child subtype.",
+        "03A543": "Record byte one becomes child +$37.",
+        "03A548": "Copy attributes.",
+        "03A552": "Keep signed X for set facing and negate otherwise.",
+        "03A55A": "Store parent-relative X.",
+        "03A563": "Add the signed Y word without mirroring.",
+        "03A566": "Return in byte mode."
+      }
+    },
+    {
+      "at": "03A569",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Request a linked type 1 effect.",
+      "notes": {
+        "03A569": "Save argument $1D.",
+        "03A56C": "The type 1 allocator returns M8/X16."
+      }
+    },
+    {
+      "at": "03A570",
+      "count": 18,
+      "m": 8,
+      "x": 16,
+      "role": "Link parent and jump effect in both directions.",
+      "notes": {
+        "03A570": "Failure skips all writes.",
+        "03A572": "Save the new slot address in parent +$3A.",
+        "03A574": "Activate it.",
+        "03A579": "Child ID $10.",
+        "03A57F": "Pass the requested parameter.",
+        "03A584": "Select offset $16.",
+        "03A587": "Clear child step.",
+        "03A58C": "Copy attributes.",
+        "03A592": "Store parent D in child +$0C.",
+        "03A595": "Copy integer X and Y using M16/X16.",
+        "03A599": "Restore byte mode."
+      }
+    },
+    {
+      "at": "03A59C",
+      "count": 14,
+      "m": 8,
+      "x": 8,
+      "role": "Stop a previously linked effect.",
+      "notes": {
+        "03A59E": "Read the two-byte stored slot address.",
+        "03A5A0": "Reject a null link.",
+        "03A5A5": "Skip inactive records.",
+        "03A5AC": "Skip other IDs. No owner comparison is made.",
+        "03A5B0": "Set child +$03 to one.",
+        "03A5B3": "Clear the parent's low link byte.",
+        "03A5B5": "Clear the high byte. The early exits retain the stored value.",
+        "03A5B7": "Return X8."
+      }
+    },
+    {
+      "at": "03A5BA",
+      "count": 15,
+      "m": 8,
+      "x": 8,
+      "role": "Request six landing effects from four-byte displacement rows.",
+      "notes": {
+        "03A5BE": "Parameter $1E and displacement offset $10.",
+        "03A5C5": "Same parameter with offset $14.",
+        "03A5CA": "Use parameter $14 at offset zero.",
+        "03A5CF": "Offset four.",
+        "03A5D4": "Offset eight.",
+        "03A5D7": "Fall through with offset twelve.",
+        "03A5DB": "Allocate and initialize a type 1 child. Only the success path returns both registers wide."
+      }
+    },
+    {
+      "at": "03A5DE",
+      "count": 5,
+      "m": 16,
+      "x": 16,
+      "role": "Landing effect continuation for successful allocations.",
+      "notes": {
+        "03A5DE": "Zero child X speed.",
+        "03A5E4": "Write upward speed $0100, or $0080 from the shot-effect branch.",
+        "03A5E7": "Restore byte widths. The failed helper allocation branches directly here."
+      }
+    },
+    {
+      "at": "03A5EA",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Request a shot effect with caller-supplied displacement offset.",
+      "notes": {
+        "03A5EC": "Call the shared constructor with parameter $1E."
+      }
+    },
+    {
+      "at": "03A5EF",
+      "count": 7,
+      "m": 16,
+      "x": 16,
+      "role": "Shot effect continuation on allocation success.",
+      "notes": {
+        "03A5EF": "Word BIT tests actor +$11 bit 6 through V.",
+        "03A5F4": "Use +$80 when clear and -$80 when set.",
+        "03A5F9": "Write horizontal speed.",
+        "03A5FF": "Rejoin the common Y-speed store with $0080."
+      }
+    },
+    {
+      "at": "03A601",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "Shared auxiliary effect allocator.",
+      "notes": {
+        "03A601": "Save the effect parameter.",
+        "03A604": "Save the displacement byte offset.",
+        "03A607": "Clear its high byte.",
+        "03A60A": "Request a type 1 slot, returning M8/X16."
+      }
+    },
+    {
+      "at": "03A60E",
+      "count": 26,
+      "m": 8,
+      "x": 16,
+      "role": "Set relative positions for type 1 effects.",
+      "notes": {
+        "03A60E": "Nonzero branches to the shared byte-mode RTS. This path differs from the wide success ABI.",
+        "03A610": "Activate the child.",
+        "03A615": "Write ID $10.",
+        "03A61B": "Publish the saved parameter.",
+        "03A620": "Select state $10.",
+        "03A629": "Combine high attribute nibble with bit two.",
+        "03A630": "Use the offset as a word index.",
+        "03A636": "Mirror X only for clear facing.",
+        "03A63E": "Store integer X.",
+        "03A647": "Store integer Y.",
+        "03A64A": "Return M16/X16 to the requesting velocity setter."
+      }
+    },
+    {
+      "at": "03C21D",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "Scanner ID $3D resets the shared count for the placed subtype.",
+      "notes": {
+        "03C21D": "Read the scanner parameter.",
+        "03C21F": "A nonzero variant bypasses the reset.",
+        "03C221": "Initialize local variant zero.",
+        "03C223": "Stage $05 row 78 has parameter zero and can clear the same $1F59 read at $03:A152."
+      }
+    },
+    {
+      "at": "03C51F",
+      "count": 10,
+      "m": 8,
+      "x": 8,
+      "role": "The scanner's own completed hold increments the count.",
+      "notes": {
+        "03C51F": "This is the $3D hold step, distinct from the $43 hold at $03:C75E.",
+        "03C521": "Return until the timer expires.",
+        "03C523": "Read the shared byte.",
+        "03C528": "Skip the increment on equality with three. This is not a general clamp on arbitrary bytes.",
+        "03C52B": "Write the incremented value before advancing the local step.",
+        "03C530": "Continue at step eight."
+      }
+    },
+    {
+      "at": "03C70B",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Dispatch the dynamically requested intro actor.",
+      "notes": {
+        "03C70D": "Three primary states are addressed by an even byte offset."
+      }
+    },
+    {
+      "at": "03C716",
+      "count": 18,
+      "m": 8,
+      "x": 8,
+      "role": "The child publishes the wait signal only when initialized.",
+      "notes": {
+        "03C716": "Load defaults for ID $43.",
+        "03C71A": "Clear +$12.",
+        "03C71E": "Set +$2F.",
+        "03C722": "Select script ten.",
+        "03C728": "Store variant two.",
+        "03C72A": "Set the shared acknowledgment byte to two.",
+        "03C72F": "Seed 24 calls.",
+        "03C733": "Start the shift mask at seven.",
+        "03C737": "Select the active state.",
+        "03C739": "Begin with the shared preparation phase.",
+        "03C73B": "Clear the step."
+      }
+    },
+    {
+      "at": "03C73E",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Select preparation, hold or exit for ID $43.",
+      "notes": {
+        "03C740": "The first entry is shared with the scanner, the middle entry has its own dispatch."
+      }
+    },
+    {
+      "at": "03C749",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "The $43 hold uses a distinct countdown destination.",
+      "notes": {
+        "03C74B": "Step six selects $C75E instead of the scanner's count increment. Step $0A releases the wait.",
+        "03C74E": "Present the child after the step."
+      }
+    },
+    {
+      "at": "03C75E",
+      "count": 7,
+      "m": 8,
+      "x": 8,
+      "role": "ID $43 does not increment the scanner result at its own timer expiry.",
+      "notes": {
+        "03C75E": "Advance the action.",
+        "03C762": "Call the shared scanner step helper.",
+        "03C765": "Count down +$34.",
+        "03C767": "Continue until zero.",
+        "03C76B": "Select step eight directly without an increment of $1F59."
+      }
+    },
+    {
+      "at": "03C76E",
+      "count": 12,
+      "m": 8,
+      "x": 8,
+      "role": "Release the shared child wait before final exit.",
+      "notes": {
+        "03C76E": "Advance the script.",
+        "03C774": "Wait until +$0F has bit seven set.",
+        "03C776": "Clear $1F58 for the parent's next test.",
+        "03C77B": "Set 32 calls.",
+        "03C77F": "Seed a new shift mask of three.",
+        "03C783": "Enter phase four.",
+        "03C785": "Clear the step."
+      }
+    },
+    {
+      "at": "03DF41",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Separate ordinary projectile variants from the owner-linked special.",
+      "notes": {
+        "03DF41": "The child parameter already holds a byte offset.",
+        "03DF43": "Offsets zero and two come from the firing records. The special uses six."
+      }
+    },
+    {
+      "at": "03E0A8",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Subtype six dispatch.",
+      "notes": {
+        "03E0AA": "Select setup, active movement or release according to +$01."
+      }
+    },
+    {
+      "at": "03E0B3",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Subtype six setup dispatch.",
+      "notes": {
+        "03E0B5": "Three stages initialize, fade and delay before moving."
+      }
+    },
+    {
+      "at": "03E0BE",
+      "count": 36,
+      "m": 8,
+      "x": 8,
+      "role": "Configure the linked projectile's own hit points, heading and movement.",
+      "notes": {
+        "03E0C0": "Set mask bit two.",
+        "03E0C5": "Set the secondary display mask.",
+        "03E0C8": "Reset the control byte.",
+        "03E0CD": "Publish the new operation.",
+        "03E0D2": "Seed all three components to 31.",
+        "03E0DB": "Clear the flash timer.",
+        "03E0DF": "Set damage two.",
+        "03E0E3": "Set ten HP.",
+        "03E0E5": "Clear the receiver inhibit byte.",
+        "03E0E7": "Start with row zero.",
+        "03E0E9": "Compute control coordinates.",
+        "03E0F1": "Install DB:$E07D.",
+        "03E0FA": "Nonzero +$11 selects X speed +$0100 and signed increment +$10. The parent copied facing only.",
+        "03E101": "The opposite branch gives -$0100.",
+        "03E103": "Set vertical speed zero.",
+        "03E105": "Store signed horizontal acceleration in +$1F.",
+        "03E109": "Clear +$1E.",
+        "03E10D": "Enter the fade."
+      }
+    },
+    {
+      "at": "03E110",
+      "count": 15,
+      "m": 8,
+      "x": 8,
+      "role": "Advance the component countdown.",
+      "notes": {
+        "03E117": "Write the updated value to the component mirrors.",
+        "03E11D": "Nonzero rejoins the common hit check.",
+        "03E121": "Set the first control byte.",
+        "03E126": "Set the operation byte.",
+        "03E12B": "Start a 30-call delay.",
+        "03E12F": "Set step four.",
+        "03E131": "Rejoin the hit check."
+      }
+    },
+    {
+      "at": "03E133",
+      "count": 8,
+      "m": 8,
+      "x": 8,
+      "role": "Transition to active movement.",
+      "notes": {
+        "03E133": "Count down the delay.",
+        "03E135": "Before expiry continue the common contact pass.",
+        "03E139": "Main state two begins movement on the next dispatch.",
+        "03E13B": "Reset the local step.",
+        "03E13F": "Set +$0E to one.",
+        "03E141": "Tail-call the incoming contact service."
+      }
+    },
+    {
+      "at": "03E145",
+      "count": 6,
+      "m": 8,
+      "x": 8,
+      "role": "Apply the active receiver row and count down a hit flash.",
+      "notes": {
+        "03E147": "Select row three.",
+        "03E14B": "Zero clears the component bytes.",
+        "03E14D": "Otherwise count down.",
+        "03E14F": "Skip the clears while counting."
+      }
+    },
+    {
+      "at": "03E151",
+      "count": 24,
+      "m": 8,
+      "x": 8,
+      "role": "Move the child and test hit response and the first exit boundary.",
+      "notes": {
+        "03E151": "Clear the three components.",
+        "03E15A": "Integrate the signed X increment and velocity.",
+        "03E15D": "Recompute the control coordinates after movement.",
+        "03E162": "Set +$0E.",
+        "03E164": "Check the player.",
+        "03E168": "Check incoming attacks.",
+        "03E16C": "Negative selects the effect and retirement path.",
+        "03E16E": "Zero goes straight to the boundary test.",
+        "03E172": "Positive restores the three component values to 31.",
+        "03E17D": "Start a four-call flash.",
+        "03E17F": "Test the facing bit in byte mode.",
+        "03E183": "Use the derived $00BD word, not the actor's world X directly.",
+        "03E186": "Set facing branches to the low threshold.",
+        "03E18B": "Clear facing stays active below $F8.",
+        "03E18D": "Otherwise request retirement."
+      }
+    },
+    {
+      "at": "03E18F",
+      "count": 8,
+      "m": 16,
+      "x": 8,
+      "role": "Complete the boundary check.",
+      "notes": {
+        "03E192": "Set facing stays active at or above $30.",
+        "03E198": "Otherwise select release state four.",
+        "03E19A": "Both continuing and retiring paths restore byte A.",
+        "03E19C": "Clear the temporary receiver row."
+      }
+    },
+    {
+      "at": "03E19F",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Alternate hit-triggered release.",
+      "notes": {
+        "03E19F": "Request an effect.",
+        "03E1A3": "Join the main-state-four store with byte A."
+      }
+    },
+    {
+      "at": "03E1A5",
+      "count": 8,
+      "m": 8,
+      "x": 8,
+      "role": "Return ownership to Raider Killer.",
+      "notes": {
+        "03E1A7": "Remove bit two from the main mask.",
+        "03E1AA": "Clear the secondary mask.",
+        "03E1AF": "Load the parent's raw address from child +$38.",
+        "03E1B1": "Clear one byte at parent +$38. This routine performs no identity or generation check.",
+        "03E1B6": "Use the projectile cleanup routine."
+      }
+    },
+    {
+      "at": "03E1BA",
+      "count": 24,
+      "m": 8,
+      "x": 8,
+      "role": "Compute camera-relative control coordinates for subtype six.",
+      "notes": {
+        "03E1BF": "Subtract requested minimum X.",
+        "03E1C2": "Complement only the low byte before incrementing the full word.",
+        "03E1C6": "Save the result.",
+        "03E1CC": "Subtract requested minimum Y.",
+        "03E1CF": "Save relative Y.",
+        "03E1D9": "Store the transformed X plus twenty. This word controls retirement.",
+        "03E1E1": "Use $20 for zero facing and $120 otherwise.",
+        "03E1E7": "Subtract the saved relative Y.",
+        "03E1EA": "Publish the second coordinate."
+      }
+    },
+    {
+      "at": "03E1F0",
+      "count": 22,
+      "m": 8,
+      "x": 8,
+      "role": "Add signed acceleration to velocity, then velocity to the fractional X coordinate.",
+      "notes": {
+        "03E1F4": "Skip sign extension for a nonnegative acceleration byte.",
+        "03E1FA": "Write the new low velocity byte.",
+        "03E1FF": "Write its high byte with sign and carry.",
+        "03E203": "Select word arithmetic and clear carry.",
+        "03E207": "Select sign extension from the updated velocity.",
+        "03E20C": "Store the fractional and low integer bytes together.",
+        "03E213": "Propagate the sign and carry to high X."
+      }
+    },
+    {
+      "at": "80FD59",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Stage $05 row 97 bridge.",
+      "notes": {
+        "80FD59": "JSL into bank $03 with the $40-byte slot still in D.",
+        "80FD5D": "RTS returns to the original local dispatcher."
+      }
+    }
+  ],
+  "fields": [
+    {
+      "base": "Type 3 slot at D",
+      "offset": "+$01",
+      "size": 1,
+      "meaning": "Even main offset, zero, two or four.",
+      "refs": [
+        "039E84",
+        "039EFA",
+        "03A0E8",
+        "03A138"
+      ]
+    },
+    {
+      "base": "Type 3 slot at D",
+      "offset": "+$02",
+      "size": 1,
+      "meaning": "Even phase or combat action. Defeat uses this as a nonzero flag.",
+      "refs": [
+        "039E94",
+        "03A0F6",
+        "03A15A",
+        "03A46D"
+      ]
+    },
+    {
+      "base": "Type 3 slot at D",
+      "offset": "+$03",
+      "size": 1,
+      "meaning": "Action-local step. Intro phase zero uses a boolean.",
+      "refs": [
+        "039ED8",
+        "039FD3",
+        "03A1A6",
+        "03A246",
+        "03A32D",
+        "03A3C8"
+      ]
+    },
+    {
+      "base": "Type 3 slot at D",
+      "offset": "+$0F",
+      "size": 1,
+      "meaning": "Animation marker. Negative, zero and positive have separate firing paths.",
+      "refs": [
+        "03A1F2",
+        "03A366",
+        "03A405"
+      ]
+    },
+    {
+      "base": "Type 3 slot at D",
+      "offset": "+$11",
+      "size": 1,
+      "meaning": "Attributes. Bit six is facing. Bits one through three select a staging lane.",
+      "refs": [
+        "03A047",
+        "03A0F4",
+        "03A28A",
+        "03A435"
+      ]
+    },
+    {
+      "base": "Type 3 slot at D",
+      "offset": "+$1A",
+      "size": 4,
+      "meaning": "Two signed 8.8 velocities, X then upward Y.",
+      "refs": [
+        "03A288",
+        "03A295",
+        "03A2BD"
+      ]
+    },
+    {
+      "base": "Type 3 slot at D",
+      "offset": "+$1E",
+      "size": 1,
+      "meaning": "Unsigned gravity per movement update.",
+      "refs": [
+        "03A276",
+        "03A286"
+      ]
+    },
+    {
+      "base": "Type 3 slot at D",
+      "offset": "+$20",
+      "size": 2,
+      "meaning": "Bank-relative contact descriptor changes with jump step.",
+      "refs": [
+        "03A14E",
+        "03A29A",
+        "03A2CC",
+        "03A359"
+      ]
+    },
+    {
+      "base": "Type 3 slot at D",
+      "offset": "+$26",
+      "size": 3,
+      "meaning": "Damage, HP and resistance row, initially 4,32,$16.",
+      "refs": [
+        "039F0C",
+        "039F08",
+        "039F10",
+        "03A113"
+      ]
+    },
+    {
+      "base": "Type 3 slot at D",
+      "offset": "+$33",
+      "size": 1,
+      "meaning": "Initial attribute mask.",
+      "refs": [
+        "039EFE",
+        "03A0F2"
+      ]
+    },
+    {
+      "base": "Type 3 slot at D",
+      "offset": "+$34",
+      "size": 3,
+      "meaning": "Volley count, delay and variant. During defeat these become outer timer, inner timer and reload.",
+      "refs": [
+        "03A1BD",
+        "03A1E7",
+        "03A1C5",
+        "03A465",
+        "03A469",
+        "03A46B"
+      ]
+    },
+    {
+      "base": "Type 3 slot at D",
+      "offset": "+$37",
+      "size": 1,
+      "meaning": "Hit response countdown.",
+      "refs": [
+        "03A10F",
+        "03A119"
+      ]
+    },
+    {
+      "base": "Type 3 slot at D",
+      "offset": "+$38",
+      "size": 1,
+      "meaning": "Outstanding special flag.",
+      "refs": [
+        "039F14",
+        "03A238",
+        "03A41E",
+        "03E1B1"
+      ]
+    },
+    {
+      "base": "Type 3 slot at D",
+      "offset": "+$3A",
+      "size": 2,
+      "meaning": "Jump child slot address.",
+      "refs": [
+        "03A572",
+        "03A59E"
+      ]
+    },
+    {
+      "base": "Type 3 slot at D",
+      "offset": "+$3C",
+      "size": 4,
+      "meaning": "Cycle index, subtraction, initial delay and completed scanner pass count.",
+      "refs": [
+        "039F6C",
+        "039FB7",
+        "039EE9",
+        "03A09F"
+      ]
+    },
+    {
+      "base": "WRAM",
+      "offset": "$1F58",
+      "size": 1,
+      "meaning": "Intro child acknowledgment.",
+      "refs": [
+        "039FEE",
+        "03A012",
+        "03C72A",
+        "03C776"
+      ]
+    },
+    {
+      "base": "WRAM",
+      "offset": "$1F59",
+      "size": 1,
+      "meaning": "Scanner count doubles as pass limit and action selector.",
+      "refs": [
+        "039FE6",
+        "03A0A5",
+        "03A152",
+        "03A1C9",
+        "03C223",
+        "03C523",
+        "03C52B"
+      ]
+    },
+    {
+      "base": "WRAM",
+      "offset": "$1E6E",
+      "size": 4,
+      "meaning": "Requested minimum and maximum X.",
+      "refs": [
+        "039EC2",
+        "039EC5",
+        "03A4D1"
+      ]
+    },
+    {
+      "base": "WRAM",
+      "offset": "$7F:CD94",
+      "size": 4,
+      "meaning": "Saved requested minimum and maximum Y.",
+      "refs": [
+        "039EB4",
+        "039EBB",
+        "03A4D4",
+        "03A4DB"
+      ]
+    },
+    {
+      "base": "DB=$06",
+      "offset": "$CE78",
+      "size": 18,
+      "meaning": "Three six-byte records hold subtype, child +$37, signed X delta, signed Y delta. The pairs are (0,0,47,-10), (0,1,47,14) and (2,0,21,15).",
+      "refs": [
+        "03A53A",
+        "03A540",
+        "03A54F",
+        "03A55D"
+      ]
+    },
+    {
+      "base": "Intro child ID $43",
+      "offset": "+$34",
+      "size": 1,
+      "meaning": "Hold timer. Its expiry path differs from the scanner's hold and leaves $1F59 unchanged.",
+      "refs": [
+        "03C765",
+        "03C767",
+        "03C76B"
+      ]
+    },
+    {
+      "base": "Projectile ID $15 subtype six",
+      "offset": "+$01",
+      "size": 1,
+      "meaning": "Primary byte offset zero, two or four. State four clears the owner flag.",
+      "refs": [
+        "03E0A8",
+        "03E139",
+        "03E198"
+      ]
+    },
+    {
+      "base": "Projectile ID $15 subtype six",
+      "offset": "+$1A",
+      "size": 2,
+      "meaning": "Signed 8.8 horizontal speed updated with signed +$1F and added to fractional X.",
+      "refs": [
+        "03E101",
+        "03E1FA",
+        "03E1FF",
+        "03E205",
+        "03E20A"
+      ]
+    },
+    {
+      "base": "Projectile ID $15 subtype six",
+      "offset": "+$1F",
+      "size": 1,
+      "meaning": "Signed acceleration of +16 or -16 subpixels per active update.",
+      "refs": [
+        "03E105",
+        "03E1F2",
+        "03E1F8"
+      ]
+    },
+    {
+      "base": "Projectile ID $15 subtype six",
+      "offset": "+$38",
+      "size": 2,
+      "meaning": "Raw pointer to the parent slot. The parent field at the same offset is a one-byte gate.",
+      "refs": [
+        "03A455",
+        "03E1AF",
+        "03E1B1"
+      ]
+    },
+    {
+      "base": "WRAM",
+      "offset": "$00BD",
+      "size": 2,
+      "meaning": "Projectile threshold coordinate given by (((X minus requested minimum X) XOR $00FF) + 21) modulo 65536.",
+      "refs": [
+        "03E183",
+        "03E1BF",
+        "03E1C2",
+        "03E1D9"
+      ]
+    },
+    {
+      "base": "WRAM",
+      "offset": "$1F4F",
+      "size": 1,
+      "meaning": "Nonzero throughout the introduction. Pause admission tests this byte.",
+      "refs": [
+        "039E91",
+        "03A0E3"
+      ]
+    },
+    {
+      "base": "WRAM",
+      "offset": "$1F45",
+      "size": 1,
+      "meaning": "Secondary control byte held across the room introduction.",
+      "refs": [
+        "039ED5",
+        "03A0E0"
+      ]
+    },
+    {
+      "base": "WRAM",
+      "offset": "$1E78",
+      "size": 2,
+      "meaning": "Requested minimum Y locked to $0510 before combat and restored on defeat.",
+      "refs": [
+        "039EB1",
+        "039ECB",
+        "03A4D8"
+      ]
+    },
+    {
+      "base": "WRAM",
+      "offset": "$1E7E",
+      "size": 2,
+      "meaning": "Requested maximum Y likewise locked to $0510 and restored from a separate word.",
+      "refs": [
+        "039EB8",
+        "039ECE",
+        "03A4DF"
+      ]
+    },
+    {
+      "base": "WRAM",
+      "offset": "$0A33",
+      "size": 1,
+      "meaning": "Player byte required to override a volley or recovery when the scanner count is at least three and no special is active.",
+      "refs": [
+        "03A23A",
+        "03A321"
+      ]
+    },
+    {
+      "base": "DB=$06",
+      "offset": "$CE70",
+      "size": 8,
+      "meaning": "Byte lookup for a volley count of two to four.",
+      "refs": [
+        "03A1B7",
+        "03A1BA"
+      ]
+    },
+    {
+      "base": "DB=$06",
+      "offset": "$CE9C",
+      "size": 40,
+      "meaning": "Ten four-byte auxiliary displacement pairs. Callers supply offsets from zero through $24 by fours. The first signed word is mirrored with facing, the second is added to Y.",
+      "refs": [
+        "03A604",
+        "03A630",
+        "03A633",
+        "03A641"
+      ]
+    }
+  ],
+  "pointers": [
+    {
+      "at": "00FA61",
+      "width": 2,
+      "target": "00FB01",
+      "use": "00D1BE",
+      "meaning": "ID $15 via $FA37 + $2A.",
+      "bank": "00"
+    },
+    {
+      "at": "00FB02",
+      "width": 3,
+      "target": "03DF41",
+      "use": "00FB01",
+      "meaning": "Projectile entry."
+    },
+    {
+      "at": "00FC14",
+      "width": 2,
+      "target": "00FDA9",
+      "use": "00D225",
+      "meaning": "ID $43 via $FB8E + $86.",
+      "bank": "00"
+    },
+    {
+      "at": "00FDAA",
+      "width": 3,
+      "target": "03C70B",
+      "use": "00FDA9",
+      "meaning": "Dynamic $43 child."
+    },
+    {
+      "at": "039E89",
+      "width": 2,
+      "target": "039E8F",
+      "use": "039E86",
+      "meaning": "Intro.",
+      "bank": "03"
+    },
+    {
+      "at": "039E8B",
+      "width": 2,
+      "target": "03A0F2",
+      "use": "039E86",
+      "meaning": "Combat.",
+      "bank": "03"
+    },
+    {
+      "at": "039E8D",
+      "width": 2,
+      "target": "03A45B",
+      "use": "039E86",
+      "meaning": "Defeat.",
+      "bank": "03"
+    },
+    {
+      "at": "039E99",
+      "width": 2,
+      "target": "039EA3",
+      "use": "039E96",
+      "meaning": "Lock.",
+      "bank": "03"
+    },
+    {
+      "at": "039E9B",
+      "width": 2,
+      "target": "039EF2",
+      "use": "039E96",
+      "meaning": "Delay.",
+      "bank": "03"
+    },
+    {
+      "at": "039E9D",
+      "width": 2,
+      "target": "039F23",
+      "use": "039E96",
+      "meaning": "Window.",
+      "bank": "03"
+    },
+    {
+      "at": "039E9F",
+      "width": 2,
+      "target": "039FD3",
+      "use": "039E96",
+      "meaning": "Scanner passes.",
+      "bank": "03"
+    },
+    {
+      "at": "039EA1",
+      "width": 2,
+      "target": "03A0AF",
+      "use": "039E96",
+      "meaning": "Begin fight.",
+      "bank": "03"
+    },
+    {
+      "at": "039EA8",
+      "width": 3,
+      "target": "08DCDD",
+      "use": "039EA7",
+      "meaning": "Player setup."
+    },
+    {
+      "at": "039EAC",
+      "width": 3,
+      "target": "08DF21",
+      "use": "039EAB",
+      "meaning": "Clear selected slots and player state."
+    },
+    {
+      "at": "039EF7",
+      "width": 3,
+      "target": "00DA22",
+      "use": "039EF6",
+      "meaning": "Common type 3 defaults."
+    },
+    {
+      "at": "039F28",
+      "width": 2,
+      "target": "039F2E",
+      "use": "039F25",
+      "meaning": "Setup.",
+      "bank": "03"
+    },
+    {
+      "at": "039F2A",
+      "width": 2,
+      "target": "039F7C",
+      "use": "039F25",
+      "meaning": "Expansion.",
+      "bank": "03"
+    },
+    {
+      "at": "039F2C",
+      "width": 2,
+      "target": "039FAB",
+      "use": "039F25",
+      "meaning": "Attenuation.",
+      "bank": "03"
+    },
+    {
+      "at": "039FDC",
+      "width": 2,
+      "target": "039FE6",
+      "use": "039FD5",
+      "meaning": "Request ID $43.",
+      "bank": "03"
+    },
+    {
+      "at": "039FDE",
+      "width": 2,
+      "target": "03A012",
+      "use": "039FD5",
+      "meaning": "Check acknowledgment.",
+      "bank": "03"
+    },
+    {
+      "at": "039FE0",
+      "width": 2,
+      "target": "03A032",
+      "use": "039FD5",
+      "meaning": "Countdown.",
+      "bank": "03"
+    },
+    {
+      "at": "039FE2",
+      "width": 2,
+      "target": "03A047",
+      "use": "039FD5",
+      "meaning": "Transfer.",
+      "bank": "03"
+    },
+    {
+      "at": "039FE4",
+      "width": 2,
+      "target": "03A08B",
+      "use": "039FD5",
+      "meaning": "Count up.",
+      "bank": "03"
+    },
+    {
+      "at": "039FF2",
+      "width": 3,
+      "target": "00DAE5",
+      "use": "039FF1",
+      "meaning": "Type 3 allocator."
+    },
+    {
+      "at": "03A0DD",
+      "width": 3,
+      "target": "08DD02",
+      "use": "03A0DC",
+      "meaning": "Release player-control setup."
+    },
+    {
+      "at": "03A0FC",
+      "width": 3,
+      "target": "08D752",
+      "use": "03A0FB",
+      "meaning": "Contact with the player."
+    },
+    {
+      "at": "03A100",
+      "width": 3,
+      "target": "08D79A",
+      "use": "03A0FF",
+      "meaning": "Check incoming attacks."
+    },
+    {
+      "at": "03A13F",
+      "width": 2,
+      "target": "03A149",
+      "use": "03A0F8",
+      "meaning": "Choose.",
+      "bank": "03"
+    },
+    {
+      "at": "03A141",
+      "width": 2,
+      "target": "03A1A6",
+      "use": "03A0F8",
+      "meaning": "Ground volley.",
+      "bank": "03"
+    },
+    {
+      "at": "03A143",
+      "width": 2,
+      "target": "03A246",
+      "use": "03A0F8",
+      "meaning": "Plain jump.",
+      "bank": "03"
+    },
+    {
+      "at": "03A145",
+      "width": 2,
+      "target": "03A32D",
+      "use": "03A0F8",
+      "meaning": "Firing jump.",
+      "bank": "03"
+    },
+    {
+      "at": "03A147",
+      "width": 2,
+      "target": "03A3C8",
+      "use": "03A0F8",
+      "meaning": "Special.",
+      "bank": "03"
+    },
+    {
+      "at": "03A15F",
+      "width": 2,
+      "target": "03A167",
+      "use": "03A157",
+      "meaning": "Count zero.",
+      "bank": "03"
+    },
+    {
+      "at": "03A161",
+      "width": 2,
+      "target": "03A167",
+      "use": "03A157",
+      "meaning": "Count one.",
+      "bank": "03"
+    },
+    {
+      "at": "03A163",
+      "width": 2,
+      "target": "03A176",
+      "use": "03A157",
+      "meaning": "Count two.",
+      "bank": "03"
+    },
+    {
+      "at": "03A165",
+      "width": 2,
+      "target": "03A18B",
+      "use": "03A157",
+      "meaning": "Count three.",
+      "bank": "03"
+    },
+    {
+      "at": "03A1AB",
+      "width": 2,
+      "target": "03A1B3",
+      "use": "03A1A8",
+      "meaning": "Draw length.",
+      "bank": "03"
+    },
+    {
+      "at": "03A1AD",
+      "width": 2,
+      "target": "03A1BF",
+      "use": "03A1A8",
+      "meaning": "Select variant.",
+      "bank": "03"
+    },
+    {
+      "at": "03A1AF",
+      "width": 2,
+      "target": "03A1EE",
+      "use": "03A1A8",
+      "meaning": "Marker.",
+      "bank": "03"
+    },
+    {
+      "at": "03A1B1",
+      "width": 2,
+      "target": "03A219",
+      "use": "03A1A8",
+      "meaning": "Delay.",
+      "bank": "03"
+    },
+    {
+      "at": "03A1C0",
+      "width": 3,
+      "target": "0481A8",
+      "use": "03A1BF",
+      "meaning": "Face player using X comparison."
+    },
+    {
+      "at": "03A212",
+      "width": 2,
+      "target": "03A519",
+      "use": "03A211",
+      "meaning": "Ground projectile.",
+      "bank": "03"
+    },
+    {
+      "at": "03A24B",
+      "width": 2,
+      "target": "03A255",
+      "use": "03A248",
+      "meaning": "Prepare.",
+      "bank": "03"
+    },
+    {
+      "at": "03A24D",
+      "width": 2,
+      "target": "03A264",
+      "use": "03A248",
+      "meaning": "Launch.",
+      "bank": "03"
+    },
+    {
+      "at": "03A24F",
+      "width": 2,
+      "target": "03A2B1",
+      "use": "03A248",
+      "meaning": "Ascent.",
+      "bank": "03"
+    },
+    {
+      "at": "03A251",
+      "width": 2,
+      "target": "03A2D9",
+      "use": "03A248",
+      "meaning": "Landing.",
+      "bank": "03"
+    },
+    {
+      "at": "03A253",
+      "width": 2,
+      "target": "03A308",
+      "use": "03A248",
+      "meaning": "Recover.",
+      "bank": "03"
+    },
+    {
+      "at": "03A2AD",
+      "width": 3,
+      "target": "03A569",
+      "use": "03A2AC",
+      "meaning": "Make jump effect."
+    },
+    {
+      "at": "03A2B6",
+      "width": 3,
+      "target": "00D98D",
+      "use": "03A2B5",
+      "meaning": "Apply gravity and both displacements."
+    },
+    {
+      "at": "03A2BA",
+      "width": 3,
+      "target": "08CD5E",
+      "use": "03A2B9",
+      "meaning": "Terrain pass."
+    },
+    {
+      "at": "03A2D5",
+      "width": 3,
+      "target": "03A59C",
+      "use": "03A2D4",
+      "meaning": "Stop jump effect."
+    },
+    {
+      "at": "03A2F8",
+      "width": 2,
+      "target": "03A5BA",
+      "use": "03A2F7",
+      "meaning": "Landing effects.",
+      "bank": "03"
+    },
+    {
+      "at": "03A332",
+      "width": 2,
+      "target": "03A255",
+      "use": "03A32F",
+      "meaning": "Prepare.",
+      "bank": "03"
+    },
+    {
+      "at": "03A334",
+      "width": 2,
+      "target": "03A264",
+      "use": "03A32F",
+      "meaning": "Launch.",
+      "bank": "03"
+    },
+    {
+      "at": "03A336",
+      "width": 2,
+      "target": "03A33E",
+      "use": "03A32F",
+      "meaning": "Ascent.",
+      "bank": "03"
+    },
+    {
+      "at": "03A338",
+      "width": 2,
+      "target": "03A362",
+      "use": "03A32F",
+      "meaning": "Fire.",
+      "bank": "03"
+    },
+    {
+      "at": "03A33A",
+      "width": 2,
+      "target": "03A399",
+      "use": "03A32F",
+      "meaning": "Landing.",
+      "bank": "03"
+    },
+    {
+      "at": "03A33C",
+      "width": 2,
+      "target": "03A308",
+      "use": "03A32F",
+      "meaning": "Recover.",
+      "bank": "03"
+    },
+    {
+      "at": "03A37F",
+      "width": 2,
+      "target": "03A519",
+      "use": "03A37E",
+      "meaning": "Air projectile.",
+      "bank": "03"
+    },
+    {
+      "at": "03A395",
+      "width": 3,
+      "target": "03A59C",
+      "use": "03A394",
+      "meaning": "Release jump effect after the firing hold."
+    },
+    {
+      "at": "03A3CD",
+      "width": 2,
+      "target": "03A3D1",
+      "use": "03A3CA",
+      "meaning": "Admission.",
+      "bank": "03"
+    },
+    {
+      "at": "03A3CF",
+      "width": 2,
+      "target": "03A401",
+      "use": "03A3CA",
+      "meaning": "Marker.",
+      "bank": "03"
+    },
+    {
+      "at": "03A417",
+      "width": 3,
+      "target": "00DB1C",
+      "use": "03A416",
+      "meaning": "Special projectile pool."
+    },
+    {
+      "at": "03A4E5",
+      "width": 3,
+      "target": "00DB5C",
+      "use": "03A4E4",
+      "meaning": "Type 3 cleanup."
+    },
+    {
+      "at": "03A520",
+      "width": 3,
+      "target": "00DB1C",
+      "use": "03A51F",
+      "meaning": "Ordinary projectile pool."
+    },
+    {
+      "at": "03A56D",
+      "width": 3,
+      "target": "00DA97",
+      "use": "03A56C",
+      "meaning": "Type 1 slot for the linked jump effect."
+    },
+    {
+      "at": "03A596",
+      "width": 3,
+      "target": "08E2D4",
+      "use": "03A595",
+      "meaning": "Copy the parent's integer X and Y as words."
+    },
+    {
+      "at": "03A60B",
+      "width": 3,
+      "target": "00DA97",
+      "use": "03A60A",
+      "meaning": "Allocate an ordinary auxiliary effect."
+    },
+    {
+      "at": "03C710",
+      "width": 2,
+      "target": "03C716",
+      "use": "03C70D",
+      "meaning": "Set the wait byte.",
+      "bank": "03"
+    },
+    {
+      "at": "03C712",
+      "width": 2,
+      "target": "03C73E",
+      "use": "03C70D",
+      "meaning": "Active phase.",
+      "bank": "03"
+    },
+    {
+      "at": "03C714",
+      "width": 2,
+      "target": "03C592",
+      "use": "03C70D",
+      "meaning": "Cleanup.",
+      "bank": "03"
+    },
+    {
+      "at": "03C743",
+      "width": 2,
+      "target": "03C24E",
+      "use": "03C740",
+      "meaning": "Shared preparation.",
+      "bank": "03"
+    },
+    {
+      "at": "03C745",
+      "width": 2,
+      "target": "03C749",
+      "use": "03C740",
+      "meaning": "Child hold.",
+      "bank": "03"
+    },
+    {
+      "at": "03C747",
+      "width": 2,
+      "target": "03C788",
+      "use": "03C740",
+      "meaning": "Exit sequence.",
+      "bank": "03"
+    },
+    {
+      "at": "03C752",
+      "width": 2,
+      "target": "03C481",
+      "use": "03C74B",
+      "meaning": "Shared entry.",
+      "bank": "03"
+    },
+    {
+      "at": "03C754",
+      "width": 2,
+      "target": "03C4DF",
+      "use": "03C74B",
+      "meaning": "Initialize display controls.",
+      "bank": "03"
+    },
+    {
+      "at": "03C756",
+      "width": 2,
+      "target": "03C4F5",
+      "use": "03C74B",
+      "meaning": "Delay setup.",
+      "bank": "03"
+    },
+    {
+      "at": "03C758",
+      "width": 2,
+      "target": "03C75E",
+      "use": "03C74B",
+      "meaning": "Hold without scanner increment.",
+      "bank": "03"
+    },
+    {
+      "at": "03C75A",
+      "width": 2,
+      "target": "03C533",
+      "use": "03C74B",
+      "meaning": "Shared controls reset.",
+      "bank": "03"
+    },
+    {
+      "at": "03C75C",
+      "width": 2,
+      "target": "03C76E",
+      "use": "03C74B",
+      "meaning": "Clear the wait.",
+      "bank": "03"
+    },
+    {
+      "at": "03DF46",
+      "width": 2,
+      "target": "03DF4E",
+      "use": "03DF43",
+      "meaning": "Parameter zero.",
+      "bank": "03"
+    },
+    {
+      "at": "03DF48",
+      "width": 2,
+      "target": "03DFCE",
+      "use": "03DF43",
+      "meaning": "Parameter two.",
+      "bank": "03"
+    },
+    {
+      "at": "03DF4A",
+      "width": 2,
+      "target": "03E019",
+      "use": "03DF43",
+      "meaning": "Parameter four, not generated by this actor's reviewed records.",
+      "bank": "03"
+    },
+    {
+      "at": "03DF4C",
+      "width": 2,
+      "target": "03E0A8",
+      "use": "03DF43",
+      "meaning": "Parameter six with an owner pointer.",
+      "bank": "03"
+    },
+    {
+      "at": "03E0AD",
+      "width": 2,
+      "target": "03E0B3",
+      "use": "03E0AA",
+      "meaning": "Prepare.",
+      "bank": "03"
+    },
+    {
+      "at": "03E0AF",
+      "width": 2,
+      "target": "03E145",
+      "use": "03E0AA",
+      "meaning": "Move.",
+      "bank": "03"
+    },
+    {
+      "at": "03E0B1",
+      "width": 2,
+      "target": "03E1A5",
+      "use": "03E0AA",
+      "meaning": "Release owner.",
+      "bank": "03"
+    },
+    {
+      "at": "03E0B8",
+      "width": 2,
+      "target": "03E0BE",
+      "use": "03E0B5",
+      "meaning": "Initialize.",
+      "bank": "03"
+    },
+    {
+      "at": "03E0BA",
+      "width": 2,
+      "target": "03E110",
+      "use": "03E0B5",
+      "meaning": "Fade.",
+      "bank": "03"
+    },
+    {
+      "at": "03E0BC",
+      "width": 2,
+      "target": "03E133",
+      "use": "03E0B5",
+      "meaning": "Delay.",
+      "bank": "03"
+    },
+    {
+      "at": "03E15B",
+      "width": 2,
+      "target": "03E1F0",
+      "use": "03E15A",
+      "meaning": "Integrate X.",
+      "bank": "03"
+    },
+    {
+      "at": "03E15E",
+      "width": 2,
+      "target": "03E1BA",
+      "use": "03E15D",
+      "meaning": "Refresh transformed coordinates.",
+      "bank": "03"
+    },
+    {
+      "at": "03E1B7",
+      "width": 3,
+      "target": "00DB67",
+      "use": "03E1B6",
+      "meaning": "Projectile retirement."
+    },
+    {
+      "at": "80FBF4",
+      "width": 2,
+      "target": "80FD59",
+      "use": "00D225",
+      "meaning": "ID $33 in the ROM mirror of the bank zero table.",
+      "bank": "80"
+    },
+    {
+      "at": "80FD5A",
+      "width": 3,
+      "target": "039E84",
+      "use": "80FD59",
+      "meaning": "Type 3 ID $33 long call."
+    }
+  ],
+  "gaps": [
+    "Static analysis only. The project encounter inventory lists this controller as missing. No fight, camera timing, visual output or complete XSharp behavior was exercised. The placement and shared-byte chain do not prove which count a given playthrough carries into the room.",
+    "DB=$06 follows the startup convention at $00:8038..803B. The local indexed control tables use the program bank. Data reads at $CE70, $CE78, $CE9C and $CEC4 use DB. The code does not locally bound every index. The action table assumes $1F59 stays within zero through three.",
+    "The $43 handshake depends on scheduling. The parent clears $1F58 before requesting a slot, the child sets it only on its own initialization, and the parent advances as soon as it observes zero. Neither immediate allocation success nor a guaranteed wait follows from this code.",
+    "The role of player byte $0A33 is unresolved here. The special projectile stores a raw slot address and its cleanup does not revalidate ownership. Actual reuse or a missing acknowledgment was not tested.",
+    "The auxiliary effect setup at $03:A601 returns M16/X16 on success. On allocation failure it branches to $03:A5E7, restoring M8/X8 before RTS. The following word-sized caller instructions are annotated for success only. No execution under pool exhaustion or rare alternate paths was attempted."
+  ],
+  "id": "x2-actor-33",
+  "game": "X2",
+  "title": "Raider Killer room lock and scanner-dependent attacks",
+  "summary": "X2 USA SHA-1 637079014421563283CDED6AEAA0604597B2E33C. The roster identifies type 3 ID $33 as Raider Killer. Stage $05 row 97 at $29:E875 is the sole placement, parameter zero, X=5824 and Y=1460. Its $06:A3B1 initialization pair is $3D/$50. Earlier in this stage, row 78 at $29:E7E7 places type 3 ID $3D at (4240,1608) with parameter zero. That scanner resets and can increment $1F59. ID $33 consumes this shared count both to repeat an introductory sequence and to index four attack-selection words. The link is through shared memory. No scanner pointer is required. The miniboss separately owns a jump effect and can create a projectile that clears its parent's outstanding flag on retirement."
+}

@@ -1,0 +1,1236 @@
+{
+  "game": "X2",
+  "id": "x2-pool-f59a-0a",
+  "title": "Type 0 ID $0A and the stage 02 lightning chain",
+  "summary": "Static X2 USA code, SHA-1 637079014421563283CDED6AEAA0604597B2E33C. No type 0 ID $0A occurs in the thirteen supplied default stage streams. The separate type 3 ID $2B at stage 02 record 73, (3136,336), can seed a chain after a Rightod clears its request byte. The first item begins 16 pixels above the producer. Generations one through six each attempt a fresh successor 32 pixels higher at their own initialization. Generation seven does not allocate. Each record moves independently after setup, with a shared retirement gate. The normal scan can initialize multiple generations in one pass if successive allocations occupy later slots. These static results extend the Rightod review to the type 0 descendants.",
+  "sources": [
+    "EnemyExtractor/RomImage.cs",
+    "docs/levels/x2-event-review.md",
+    "docs/parity/native-code/x2/x2-actor-rightod.md",
+    "docs/parity/native-code/x2/x2-service-00d834.md",
+    "docs/parity/native-code/x2/x2-service-00d98d.md",
+    "docs/parity/native-code/x2/x2-service-08c690.md",
+    "docs/parity/native-code/x2/x2-event-06.md",
+    "MegaEDXCore/Research/mmx2-usa-runtime.json"
+  ],
+  "blocks": [
+    {
+      "at": "80CFA1",
+      "count": 16,
+      "m": 8,
+      "x": 8,
+      "role": "Normal type 0 pass and transition to held traversal.",
+      "notes": {
+        "80CFA1": "Widen A to load a direct page.",
+        "80CFA3": "Sixteen records begin at $1518.",
+        "80CFA7": "Each candidate starts with byte A and indices.",
+        "80CFAB": "Skip empty records.",
+        "80CFAD": "Save the integer position and run this ID.",
+        "80CFB3": "A nonzero hold byte transfers to the other traversal at the same D.",
+        "80CFB5": "Prepare a word addition with carry clear.",
+        "80CFB8": "Add the $30 record size.",
+        "80CFBE": "Stop at the exclusive bound $1818."
+      }
+    },
+    {
+      "at": "80CFC3",
+      "count": 9,
+      "m": 8,
+      "x": 8,
+      "role": "Held pass dispatches negative status without taking a position snapshot.",
+      "notes": {
+        "80CFC5": "Start at the same pool base.",
+        "80CFC9": "Force byte registers.",
+        "80CFCD": "Skip empty slots.",
+        "80CFCF": "Positive records do not execute their controller on this path.",
+        "80CFD1": "Enter at the shared flag clear.",
+        "80CFD4": "Advance through the held pass."
+      }
+    },
+    {
+      "at": "80CFD6",
+      "count": 12,
+      "m": 8,
+      "x": 8,
+      "role": "Held positive records can repeat a display request.",
+      "notes": {
+        "80CFD8": "Skip if bit seven was clear.",
+        "80CFDA": "Retest a previously marked slot through the wide queue gate.",
+        "80CFE1": "Rejoin ordinary iteration when the hold ends.",
+        "80CFE6": "Add $30 after clearing carry.",
+        "80CFEC": "Revisit the held path for the next record."
+      }
+    },
+    {
+      "at": "80CFF1",
+      "count": 12,
+      "m": 8,
+      "x": 8,
+      "role": "Snapshot the ordinary slot and dispatch by twice its ID.",
+      "notes": {
+        "80CFF5": "Integer X before the controller.",
+        "80CFF9": "Integer Y before the controller.",
+        "80CFFB": "The held negative-status path joins here.",
+        "80CFFF": "Clear only bit seven of the prior admission marker.",
+        "80D001": "Load the record class.",
+        "80D003": "Scale the byte index by two with no bounds check.",
+        "80D005": "Jump through the program-bank word while retaining the original JSR frame."
+      }
+    },
+    {
+      "at": "80F5FE",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Long call with a local return to the pool traversal.",
+      "notes": {
+        "80F5FE": "The 24-bit target includes bank $02 and receives D at the current record.",
+        "80F602": "After RTL, unwind the bank-local caller with RTS."
+      }
+    },
+    {
+      "at": "02CAEF",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "Common retirement test precedes both states.",
+      "notes": {
+        "02CAEF": "Read the absolute group gate before consulting the current state.",
+        "02CAF2": "Any nonzero value skips animation, spawning, motion and queue submission.",
+        "02CAF4": "Byte offset zero or two in X.",
+        "02CAF6": "Jump over two words in bank $02."
+      }
+    },
+    {
+      "at": "02CAFD",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Release immediately on a nonzero gate.",
+      "notes": {
+        "02CAFD": "Tail-call the small-record clear routine and return directly to the bridge."
+      }
+    },
+    {
+      "at": "02CB01",
+      "count": 15,
+      "m": 8,
+      "x": 8,
+      "role": "Initialize one segment and make at most one successor attempt.",
+      "notes": {
+        "02CB03": "Select queue offset four.",
+        "02CB05": "Duplicate the same byte at the last byte of this record.",
+        "02CB09": "Install animation selector $0B immediately.",
+        "02CB0D": "Read the unmasked generation byte.",
+        "02CB11": "Skip allocation only on equality with seven.",
+        "02CB15": "Supply a 32-pixel distance through absolute scratch.",
+        "02CB18": "Make the high byte zero.",
+        "02CB1B": "Allocate and initialize one more type 0 ID $0A if possible.",
+        "02CB20": "Enter state two even after failure.",
+        "02CB22": "No movement or queue call in this state."
+      }
+    },
+    {
+      "at": "02CB23",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Advance animation and integrate before the display gate.",
+      "notes": {
+        "02CB23": "Advance the script countdown.",
+        "02CB27": "Apply downward acceleration then update both coordinates.",
+        "02CB2B": "Tail-call the narrow queue test. Rejection here is not record deletion."
+      }
+    },
+    {
+      "at": "02CA8C",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Request one free type 0 record.",
+      "notes": {
+        "02CA8C": "Search the type 0 pool, returning byte A with word indices."
+      }
+    },
+    {
+      "at": "02CA90",
+      "count": 29,
+      "m": 8,
+      "x": 16,
+      "role": "Construct one unlinked successor using the caller-supplied distance.",
+      "notes": {
+        "02CA90": "Nonzero means exhaustion and skips all stores.",
+        "02CA92": "The selected slot had a zero leading word. Increment its low byte only.",
+        "02CA97": "Install type 0 ID $0A regardless of the parent ID.",
+        "02CA9C": "Increment the parent parameter modulo 256.",
+        "02CA9D": "Write that generation to the child.",
+        "02CAA2": "Copy the resource byte at +$18.",
+        "02CAA7": "Copy the animation group.",
+        "02CAAC": "Copy the attribute byte.",
+        "02CAB3": "Copy integer X without touching its fraction.",
+        "02CAB9": "Subtract the absolute word at $0000, distinct from direct page status.",
+        "02CABC": "Store integer Y without touching its fraction.",
+        "02CABF": "Clear both horizontal velocity bytes.",
+        "02CAC4": "Inherit signed upward velocity.",
+        "02CAC9": "Clear only the byte above the acceleration.",
+        "02CACE": "Copy the downward acceleration byte.",
+        "02CAD1": "Both paths restore byte A and indices before local return."
+      }
+    },
+    {
+      "at": "00DA7D",
+      "count": 13,
+      "m": 8,
+      "x": 8,
+      "role": "Find a free type 0 record, scanning from the lowest address.",
+      "notes": {
+        "00DA7D": "Force word registers.",
+        "00DA7F": "Begin at $1518.",
+        "00DA82": "Test status and state together.",
+        "00DA85": "Branch on a zero word with X still naming the slot.",
+        "00DA89": "Use a $30 stride.",
+        "00DA90": "Scan strictly below $1818.",
+        "00DA94": "Failure returns one with Z clear and word indices."
+      }
+    },
+    {
+      "at": "00DAFF",
+      "count": 2,
+      "m": 16,
+      "x": 16,
+      "role": "Successful allocation retains the free slot in X.",
+      "notes": {
+        "00DAFF": "Set M and Z explicitly. The index width stays 16 bits."
+      }
+    },
+    {
+      "at": "00DB5C",
+      "count": 6,
+      "m": 8,
+      "x": 8,
+      "role": "Retire without wiping the entire slot.",
+      "notes": {
+        "00DB5C": "A becomes 16 bits for all three clears.",
+        "00DB5E": "Clear status and primary state together.",
+        "00DB60": "Clear two additional state bytes.",
+        "00DB62": "Clear the admission and script flag bytes.",
+        "00DB64": "Return with A restored to byte width."
+      }
+    },
+    {
+      "at": "80D221",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "Identify the separate type 3 producer.",
+      "notes": {
+        "80D221": "Load the main actor ID with byte registers.",
+        "80D223": "Double it as a word offset.",
+        "80D225": "The type 3 directory is independent of the type 0 successor directory."
+      }
+    },
+    {
+      "at": "80FD31",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Separate main-actor bridge.",
+      "notes": {
+        "80FD31": "Pass the main actor direct page to $02:C866.",
+        "80FD35": "Return within the main-actor pass."
+      }
+    },
+    {
+      "at": "02C866",
+      "count": 6,
+      "m": 8,
+      "x": 8,
+      "role": "Check the source region before running the producer.",
+      "notes": {
+        "02C866": "Clear the local skip flag.",
+        "02C868": "Compare player X with the two region limits.",
+        "02C86D": "A set skip flag suppresses the entire update.",
+        "02C871": "Select the source state by raw even byte offset."
+      }
+    },
+    {
+      "at": "02C874",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Skip the source while X is within the exclusion interval.",
+      "notes": {
+        "02C874": "This exit bypasses even the outer state table."
+      }
+    },
+    {
+      "at": "02C87B",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Remove the source.",
+      "notes": {
+        "02C87B": "Clear the leading states and script flags without setting the group gate here."
+      }
+    },
+    {
+      "at": "02C87F",
+      "count": 16,
+      "m": 8,
+      "x": 8,
+      "role": "Configure the source for its first decision.",
+      "notes": {
+        "02C87F": "Load main actor defaults.",
+        "02C885": "Set the two adjacent properties +$26 and +$27 to four.",
+        "02C88B": "Set queue selector four.",
+        "02C894": "Install the source contact-record offset $CD6A.",
+        "02C89A": "Enter state two.",
+        "02C89C": "Reset outer phase.",
+        "02C89E": "Reset substate."
+      }
+    },
+    {
+      "at": "02C8A1",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Call a source phase.",
+      "notes": {
+        "02C8A1": "Read the raw phase offset.",
+        "02C8A3": "Call one of four local routines.",
+        "02C8A6": "Return to the actor bridge."
+      }
+    },
+    {
+      "at": "02C8AF",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Resolve the source waiting phase.",
+      "notes": {
+        "02C8AF": "Read its local substate.",
+        "02C8B1": "Dispatch through three program-bank words."
+      }
+    },
+    {
+      "at": "02CAD4",
+      "count": 8,
+      "m": 8,
+      "x": 8,
+      "role": "Source upper player-X threshold.",
+      "notes": {
+        "02CAD6": "Read the integer player X.",
+        "02CADC": "The unsigned lower range goes to the second test.",
+        "02CAE2": "At $1780 or above change the source state to four."
+      }
+    },
+    {
+      "at": "02CAE5",
+      "count": 5,
+      "m": 16,
+      "x": 8,
+      "role": "Source lower player-X threshold.",
+      "notes": {
+        "02CAE5": "Preserve 16-bit A from the first comparison.",
+        "02CAEA": "Allow source updates below $1500.",
+        "02CAEC": "Mark the interval [$1500,$1780) for an immediate return."
+      }
+    },
+    {
+      "at": "02C8BA",
+      "count": 8,
+      "m": 8,
+      "x": 8,
+      "role": "Rearm the producer and its dependent slots.",
+      "notes": {
+        "02C8BC": "Seed the producer countdown to 120.",
+        "02C8BE": "Release the shared inhibit byte.",
+        "02C8C1": "Clear the prior contact latch.",
+        "02C8C3": "Suppress the optional contact and display tail until production begins.",
+        "02C8C7": "Advance to the waiting substate."
+      }
+    },
+    {
+      "at": "02C8CA",
+      "count": 11,
+      "m": 8,
+      "x": 8,
+      "role": "Count down to an eligibility check.",
+      "notes": {
+        "02C8CA": "Decrement once per waiting visit.",
+        "02C8CC": "Return unless the countdown has expired.",
+        "02C8CE": "Default to another rearm visit.",
+        "02C8D5": "Require shared byte $1F53 equal to three.",
+        "02C8DA": "Also require $1F55 zero.",
+        "02C8DE": "These two tests permit substate four."
+      }
+    },
+    {
+      "at": "02C8E1",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Choose the producer branch.",
+      "notes": {
+        "02C8E1": "Consume a random update.",
+        "02C8E5": "Load the constant offset four.",
+        "02C8E7": "Branch unconditionally around the adjacent comparison."
+      }
+    },
+    {
+      "at": "02C8EF",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Commit producer phase.",
+      "notes": {
+        "02C8EF": "Offset four selects the producer sequence.",
+        "02C8F1": "Restart at the search substate."
+      }
+    },
+    {
+      "at": "02C933",
+      "count": 10,
+      "m": 8,
+      "x": 8,
+      "role": "Call one producer substate and conditionally handle contact and display.",
+      "notes": {
+        "02C935": "Indexed JSR into four program-bank words.",
+        "02C93A": "Skip the entire common tail until +$36 becomes nonzero.",
+        "02C93C": "Invoke the common contact service.",
+        "02C942": "Skip the one-shot target update once acknowledged.",
+        "02C944": "Check for contact with type $27 and request its state six.",
+        "02C947": "Request display through the narrow admission gate."
+      }
+    },
+    {
+      "at": "02C954",
+      "count": 5,
+      "m": 8,
+      "x": 8,
+      "role": "Acquire a candidate and change substate only on success.",
+      "notes": {
+        "02C954": "Find the nearest active ID $27 by horizontal distance.",
+        "02C957": "Carry set means no match and enters fallback.",
+        "02C95B": "Recheck that record on subsequent visits."
+      }
+    },
+    {
+      "at": "02C95E",
+      "count": 5,
+      "m": 8,
+      "x": 8,
+      "role": "Fallback for absent or changed targets.",
+      "notes": {
+        "02C95E": "Normalize register widths from either caller.",
+        "02C962": "Switch to producer phase two.",
+        "02C964": "Reset the substate."
+      }
+    },
+    {
+      "at": "02C967",
+      "count": 36,
+      "m": 8,
+      "x": 8,
+      "role": "Validate a target again and seed the chain.",
+      "notes": {
+        "02C967": "Use a full 16-bit slot pointer.",
+        "02C969": "Recover the selected target from +$3A.",
+        "02C96E": "The slot must still be occupied.",
+        "02C975": "Its ID must remain $27.",
+        "02C97A": "Wait for the target to clear its +$3B latch.",
+        "02C981": "Adopt the target integer X.",
+        "02C987": "Begin 32 pixels above the camera Y.",
+        "02C98C": "Zero horizontal speed.",
+        "02C991": "Set upward velocity $F800, meaning eight pixels down per update before acceleration.",
+        "02C997": "Use $40 units of downward acceleration.",
+        "02C99B": "Enable the producer tail.",
+        "02C99F": "Install selector three.",
+        "02C9A5": "Issue the control request with argument $2B.",
+        "02C9A9": "Start at generation zero.",
+        "02C9AD": "First separation is 16 pixels.",
+        "02C9B0": "Clear the high half of the absolute distance word.",
+        "02C9B3": "Try to create a type 0 segment with parameter one.",
+        "02C9B8": "Continue to phase four even if the item pool is full."
+      }
+    },
+    {
+      "at": "02C9BB",
+      "count": 11,
+      "m": 8,
+      "x": 8,
+      "role": "Motion of the source controls retirement of the chain.",
+      "notes": {
+        "02C9BB": "Integrate movement with downward acceleration.",
+        "02C9BF": "Refresh the producer contact result.",
+        "02C9C5": "Test bit two of +$2B.",
+        "02C9C7": "A clear bit leaves the gate untouched.",
+        "02C9C9": "Increment the common gate. A nonzero result retires every segment on its own next controller visit.",
+        "02C9CE": "Switch producer to selector $0A.",
+        "02C9D4": "Enter the final substate."
+      }
+    },
+    {
+      "at": "02C9D7",
+      "count": 7,
+      "m": 8,
+      "x": 8,
+      "role": "Wait for the end flag in the producer script.",
+      "notes": {
+        "02C9D7": "Tick the script.",
+        "02C9DD": "Stay here until bit seven is set.",
+        "02C9E1": "Then advance the outer sequence to six.",
+        "02C9E3": "Reset the substate."
+      }
+    },
+    {
+      "at": "02CA1D",
+      "count": 38,
+      "m": 8,
+      "x": 8,
+      "role": "Search 15 actor slots for the nearest ID $27.",
+      "notes": {
+        "02CA1D": "Keep word indices throughout the scan.",
+        "02CA22": "Best absolute distance begins at $7FFF.",
+        "02CA24": "First main actor at $0D18.",
+        "02CA2C": "Ignore vacant slots.",
+        "02CA33": "Keep only ID $27.",
+        "02CA3B": "Subtract player X.",
+        "02CA3E": "Preserve nonnegative distances.",
+        "02CA40": "Form a 16-bit absolute value for negative differences.",
+        "02CA46": "A tie keeps the earlier slot.",
+        "02CA48": "Store the new distance.",
+        "02CA4A": "Store the slot itself as a 16-bit low-memory pointer.",
+        "02CA50": "Advance by $40 bytes.",
+        "02CA57": "Stop before $10D8.",
+        "02CA60": "The untouched sentinel reports failure.",
+        "02CA62": "Retrieve the best slot pointer.",
+        "02CA66": "Set its +$3B to one before returning success.",
+        "02CA6B": "Clear carry for success."
+      }
+    },
+    {
+      "at": "02CA6D",
+      "count": 2,
+      "m": 8,
+      "x": 16,
+      "role": "No candidate within the initial limit.",
+      "notes": {
+        "02CA6D": "Return byte registers and set carry explicitly."
+      }
+    },
+    {
+      "at": "02CA70",
+      "count": 12,
+      "m": 8,
+      "x": 8,
+      "role": "Optional producer contact response.",
+      "notes": {
+        "02CA70": "Query the overlapping record and shared pointer scratch.",
+        "02CA74": "Exit when no contact is reported.",
+        "02CA78": "Only ID $27 receives this request.",
+        "02CA7C": "Load the word pointer from absolute scratch.",
+        "02CA81": "Write primary state six.",
+        "02CA84": "Reset secondary state.",
+        "02CA89": "Latch this response."
+      }
+    }
+  ],
+  "fields": [
+    {
+      "base": "Controller direct page",
+      "offset": "+$00",
+      "size": 1,
+      "meaning": "Status zero skips dispatch. A held pass executes negative records but can only redisplay positive ones. New segments start at one.",
+      "refs": [
+        "80CFA9",
+        "80CFCD",
+        "80CFCF",
+        "02CA92",
+        "00DB5E"
+      ]
+    },
+    {
+      "base": "Controller direct page",
+      "offset": "+$01",
+      "size": 1,
+      "meaning": "Byte offset in the $02:CAF9 word table. The allocator requires this byte and status both zero. Initialization advances irreversibly to two.",
+      "refs": [
+        "00DA82",
+        "02CAF4",
+        "02CB20",
+        "00DB5E"
+      ]
+    },
+    {
+      "base": "Controller direct page",
+      "offset": "+$05",
+      "size": 2,
+      "meaning": "Integer X copied as a word and saved by the normal pass. The adjacent fraction at +$04 is not copied by this helper.",
+      "refs": [
+        "80CFF3",
+        "02CAB1",
+        "02CAB3"
+      ]
+    },
+    {
+      "base": "Controller direct page",
+      "offset": "+$08",
+      "size": 2,
+      "meaning": "Integer Y saved by the normal pass. A successor starts above this integer value with no explicit +$07 fraction copy.",
+      "refs": [
+        "80CFF7",
+        "02CAB6",
+        "02CAB9",
+        "02CABC"
+      ]
+    },
+    {
+      "base": "Controller direct page",
+      "offset": "+$0A",
+      "size": 1,
+      "meaning": "Type 0 object ID $0A, independent of event or other pool selectors with that number.",
+      "refs": [
+        "80D001",
+        "80D003",
+        "80D005",
+        "02CA97"
+      ]
+    },
+    {
+      "base": "Controller direct page",
+      "offset": "+$0B",
+      "size": 1,
+      "meaning": "Generation byte. Seven alone suppresses creation. The increment is an eight-bit operation.",
+      "refs": [
+        "02CA9A",
+        "02CA9C",
+        "02CA9D",
+        "02CB0D",
+        "02CB11"
+      ]
+    },
+    {
+      "base": "Controller direct page",
+      "offset": "+$0E",
+      "size": 1,
+      "meaning": "High bit is cleared on entry, tested for held positive records and cleared with +$0F on removal.",
+      "refs": [
+        "80CFD6",
+        "80CFFF",
+        "00DB62"
+      ]
+    },
+    {
+      "base": "Controller direct page",
+      "offset": "+$11",
+      "size": 1,
+      "meaning": "Attribute byte inherited from the spawning record.",
+      "refs": [
+        "02CAAA",
+        "02CAAC"
+      ]
+    },
+    {
+      "base": "Controller direct page",
+      "offset": "+$12",
+      "size": 1,
+      "meaning": "Queue selector offset four, used by the common display service.",
+      "refs": [
+        "02CB03",
+        "02CB2B"
+      ]
+    },
+    {
+      "base": "Controller direct page",
+      "offset": "+$16",
+      "size": 1,
+      "meaning": "Animation group inherited by the next segment before it selects script $0B.",
+      "refs": [
+        "02CAA5",
+        "02CAA7",
+        "02CB09"
+      ]
+    },
+    {
+      "base": "Controller direct page",
+      "offset": "+$18",
+      "size": 1,
+      "meaning": "Resource byte copied unchanged. No independent lookup occurs in the constructor.",
+      "refs": [
+        "02CAA0",
+        "02CAA2"
+      ]
+    },
+    {
+      "base": "Controller direct page",
+      "offset": "+$1A",
+      "size": 2,
+      "meaning": "Horizontal speed is zeroed on each successful successor creation.",
+      "refs": [
+        "02CABF",
+        "02CB27"
+      ]
+    },
+    {
+      "base": "Controller direct page",
+      "offset": "+$1C",
+      "size": 2,
+      "meaning": "Signed upward speed inherited from the current record and updated by the motion routine.",
+      "refs": [
+        "02CAC2",
+        "02CAC4",
+        "02CB27"
+      ]
+    },
+    {
+      "base": "Controller direct page",
+      "offset": "+$1E",
+      "size": 1,
+      "meaning": "Downward acceleration copied as an unsigned byte. The child byte at +$1F is explicitly zeroed.",
+      "refs": [
+        "02CAC9",
+        "02CACC",
+        "02CACE",
+        "02CB27"
+      ]
+    },
+    {
+      "base": "Controller direct page",
+      "offset": "+$22",
+      "size": 4,
+      "meaning": "Integer X and Y snapshots written before normal dispatch. The held path bypasses both stores.",
+      "refs": [
+        "80CFF5",
+        "80CFF9",
+        "80CFD1"
+      ]
+    },
+    {
+      "base": "Controller direct page",
+      "offset": "+$2F",
+      "size": 1,
+      "meaning": "Initialized to four independently of the queue-offset write. The use of this copy is unresolved.",
+      "refs": [
+        "02CB05"
+      ]
+    },
+    {
+      "base": "Absolute low WRAM",
+      "offset": "$1F28",
+      "size": 1,
+      "meaning": "Selects normal versus held traversal after each candidate slot.",
+      "refs": [
+        "80CFB0",
+        "80CFB3",
+        "80CFDE",
+        "80CFE1"
+      ]
+    },
+    {
+      "base": "Spawning controller direct page",
+      "offset": "+$02",
+      "size": 1,
+      "meaning": "Outer phase. Offset four selects the search and generation sequence.",
+      "refs": [
+        "02C8EF",
+        "02C962",
+        "02C9E1"
+      ]
+    },
+    {
+      "base": "Spawning controller direct page",
+      "offset": "+$03",
+      "size": 1,
+      "meaning": "Producer substate uses even offsets zero through six for search, generation, motion and completion.",
+      "refs": [
+        "02C933",
+        "02C935",
+        "02C95B",
+        "02C9B8",
+        "02C9D4"
+      ]
+    },
+    {
+      "base": "Spawning controller direct page",
+      "offset": "+$2B",
+      "size": 1,
+      "meaning": "Bit two from the contact check releases the group by incrementing $1F5E.",
+      "refs": [
+        "02C9BF",
+        "02C9C3",
+        "02C9C5",
+        "02C9C9"
+      ]
+    },
+    {
+      "base": "Spawning controller direct page",
+      "offset": "+$33",
+      "size": 1,
+      "meaning": "Countdown in eligible visits. A failed check restarts the wait at 120.",
+      "refs": [
+        "02C8BC",
+        "02C8CA",
+        "02C8CE"
+      ]
+    },
+    {
+      "base": "Spawning controller direct page",
+      "offset": "+$34",
+      "size": 1,
+      "meaning": "One-shot contact response latch.",
+      "refs": [
+        "02C8C1",
+        "02C940",
+        "02CA89"
+      ]
+    },
+    {
+      "base": "Spawning controller direct page",
+      "offset": "+$36",
+      "size": 1,
+      "meaning": "An increment enables contact checks and display during production.",
+      "refs": [
+        "02C8C3",
+        "02C938",
+        "02C99B"
+      ]
+    },
+    {
+      "base": "Spawning controller direct page",
+      "offset": "+$38",
+      "size": 2,
+      "meaning": "Best absolute horizontal distance to player X, with $7FFF as initial limit.",
+      "refs": [
+        "02CA22",
+        "02CA3B",
+        "02CA44",
+        "02CA48",
+        "02CA5B"
+      ]
+    },
+    {
+      "base": "Spawning controller direct page",
+      "offset": "+$3A",
+      "size": 2,
+      "meaning": "Runtime pointer to a main slot in $0D18..$10D7. The search keeps the first strict minimum and does not require an unused target latch.",
+      "refs": [
+        "02CA4A",
+        "02CA62",
+        "02C969"
+      ]
+    },
+    {
+      "base": "Selected type 3 target",
+      "offset": "+$3B",
+      "size": 1,
+      "meaning": "The target must clear this handshake byte before generation begins. A lost slot or changed ID instead enters fallback.",
+      "refs": [
+        "02CA66",
+        "02C977",
+        "02C97A"
+      ]
+    },
+    {
+      "base": "Absolute low WRAM",
+      "offset": "$0000",
+      "size": 2,
+      "meaning": "Absolute distance scratch, 16 pixels for the initial segment and 32 for successors. A separate contact call can reuse it for a slot pointer.",
+      "refs": [
+        "02C9AD",
+        "02C9B0",
+        "02CB15",
+        "02CB18",
+        "02CAB9",
+        "02CA7C"
+      ]
+    },
+    {
+      "base": "Absolute low WRAM",
+      "offset": "$1F5E",
+      "size": 1,
+      "meaning": "Group gate cleared by the producer and incremented on its contact bit. Any nonzero byte retires this ID on dispatch. Other controllers can reuse this address.",
+      "refs": [
+        "02C8BE",
+        "02C9C9",
+        "02CAEF",
+        "02CAF2"
+      ]
+    }
+  ],
+  "pointers": [
+    {
+      "at": "80F5AE",
+      "width": 2,
+      "bank": "80",
+      "target": "80F5FE",
+      "use": "80D005",
+      "meaning": "Bank $80 word table $F59A plus $14 from twice ID $0A selects the bridge."
+    },
+    {
+      "at": "80F5FF",
+      "width": 3,
+      "bank": "02",
+      "target": "02CAEF",
+      "use": "80F5FE",
+      "meaning": "Three operand bytes supply the complete controller address, low byte through program bank."
+    },
+    {
+      "at": "02CAF9",
+      "width": 2,
+      "bank": "02",
+      "target": "02CB01",
+      "use": "02CAF6",
+      "meaning": "Even offset $00 selects one-time setup."
+    },
+    {
+      "at": "02CAFB",
+      "width": 2,
+      "bank": "02",
+      "target": "02CB23",
+      "use": "02CAF6",
+      "meaning": "Even offset $02 selects active motion."
+    },
+    {
+      "at": "80FBE4",
+      "width": 2,
+      "bank": "80",
+      "target": "80FD31",
+      "use": "80D225",
+      "meaning": "Type 3 ID $2B selects a producer in bank $02."
+    },
+    {
+      "at": "02C875",
+      "width": 2,
+      "bank": "02",
+      "target": "02C87F",
+      "use": "02C871",
+      "meaning": "Even offset $00 selects source initialization."
+    },
+    {
+      "at": "02C877",
+      "width": 2,
+      "bank": "02",
+      "target": "02C8A1",
+      "use": "02C871",
+      "meaning": "Even offset $02 selects active source sequence."
+    },
+    {
+      "at": "02C879",
+      "width": 2,
+      "bank": "02",
+      "target": "02C87B",
+      "use": "02C871",
+      "meaning": "Even offset $04 selects source cleanup."
+    },
+    {
+      "at": "02C8A7",
+      "width": 2,
+      "bank": "02",
+      "target": "02C8AF",
+      "use": "02C8A3",
+      "meaning": "Even offset $00 selects rearm and wait."
+    },
+    {
+      "at": "02C8A9",
+      "width": 2,
+      "bank": "02",
+      "target": "02C8F4",
+      "use": "02C8A3",
+      "meaning": "Even offset $02 selects fallback sequence."
+    },
+    {
+      "at": "02C8AB",
+      "width": 2,
+      "bank": "02",
+      "target": "02C933",
+      "use": "02C8A3",
+      "meaning": "Even offset $04 selects segment production."
+    },
+    {
+      "at": "02C8AD",
+      "width": 2,
+      "bank": "02",
+      "target": "02C9E6",
+      "use": "02C8A3",
+      "meaning": "Even offset $06 selects completion sequence."
+    },
+    {
+      "at": "02C8B4",
+      "width": 2,
+      "bank": "02",
+      "target": "02C8BA",
+      "use": "02C8B1",
+      "meaning": "Even offset $00 selects rearm."
+    },
+    {
+      "at": "02C8B6",
+      "width": 2,
+      "bank": "02",
+      "target": "02C8CA",
+      "use": "02C8B1",
+      "meaning": "Even offset $02 selects countdown and gate test."
+    },
+    {
+      "at": "02C8B8",
+      "width": 2,
+      "bank": "02",
+      "target": "02C8E1",
+      "use": "02C8B1",
+      "meaning": "Even offset $04 selects transition to production."
+    },
+    {
+      "at": "02C94C",
+      "width": 2,
+      "bank": "02",
+      "target": "02C954",
+      "use": "02C935",
+      "meaning": "Even offset $00 selects nearest-target search."
+    },
+    {
+      "at": "02C94E",
+      "width": 2,
+      "bank": "02",
+      "target": "02C967",
+      "use": "02C935",
+      "meaning": "Even offset $02 selects target recheck and initial type 0 allocation."
+    },
+    {
+      "at": "02C950",
+      "width": 2,
+      "bank": "02",
+      "target": "02C9BB",
+      "use": "02C935",
+      "meaning": "Even offset $04 selects motion and retirement gate."
+    },
+    {
+      "at": "02C952",
+      "width": 2,
+      "bank": "02",
+      "target": "02C9D7",
+      "use": "02C935",
+      "meaning": "Even offset $06 selects post-retirement animation."
+    },
+    {
+      "at": "80CFAE",
+      "width": 2,
+      "bank": "80",
+      "target": "80CFF1",
+      "use": "80CFAD",
+      "meaning": "Save the integer position and run this ID."
+    },
+    {
+      "at": "80CFD2",
+      "width": 2,
+      "bank": "80",
+      "target": "80CFFB",
+      "use": "80CFD1",
+      "meaning": "Enter at the shared flag clear."
+    },
+    {
+      "at": "80CFDB",
+      "width": 3,
+      "bank": "00",
+      "target": "00D834",
+      "use": "80CFDA",
+      "meaning": "Retest a previously marked slot through the wide queue gate."
+    },
+    {
+      "at": "02CAFE",
+      "width": 3,
+      "bank": "00",
+      "target": "00DB5C",
+      "use": "02CAFD",
+      "meaning": "Tail-call the small-record clear routine and return directly to the bridge."
+    },
+    {
+      "at": "02CB0A",
+      "width": 3,
+      "bank": "08",
+      "target": "08C690",
+      "use": "02CB09",
+      "meaning": "Install animation selector $0B immediately."
+    },
+    {
+      "at": "02CB1C",
+      "width": 2,
+      "bank": "02",
+      "target": "02CA8C",
+      "use": "02CB1B",
+      "meaning": "Allocate and initialize one more type 0 ID $0A if possible."
+    },
+    {
+      "at": "02CB24",
+      "width": 3,
+      "bank": "08",
+      "target": "08C673",
+      "use": "02CB23",
+      "meaning": "Advance the script countdown."
+    },
+    {
+      "at": "02CB28",
+      "width": 3,
+      "bank": "00",
+      "target": "00D98D",
+      "use": "02CB27",
+      "meaning": "Apply downward acceleration then update both coordinates."
+    },
+    {
+      "at": "02CB2C",
+      "width": 3,
+      "bank": "00",
+      "target": "00D859",
+      "use": "02CB2B",
+      "meaning": "Tail-call the narrow queue test. Rejection here is not record deletion."
+    },
+    {
+      "at": "02CA8D",
+      "width": 3,
+      "bank": "00",
+      "target": "00DA7D",
+      "use": "02CA8C",
+      "meaning": "Search the type 0 pool, returning byte A with word indices."
+    },
+    {
+      "at": "80FD32",
+      "width": 3,
+      "bank": "02",
+      "target": "02C866",
+      "use": "80FD31",
+      "meaning": "Pass the main actor direct page to $02:C866."
+    },
+    {
+      "at": "02C869",
+      "width": 2,
+      "bank": "02",
+      "target": "02CAD4",
+      "use": "02C868",
+      "meaning": "Compare player X with the two region limits."
+    },
+    {
+      "at": "02C87C",
+      "width": 3,
+      "bank": "00",
+      "target": "00DB5C",
+      "use": "02C87B",
+      "meaning": "Clear the leading states and script flags without setting the group gate here."
+    },
+    {
+      "at": "02C880",
+      "width": 3,
+      "bank": "00",
+      "target": "00DA22",
+      "use": "02C87F",
+      "meaning": "Load main actor defaults."
+    },
+    {
+      "at": "02C8E2",
+      "width": 3,
+      "bank": "08",
+      "target": "08CB42",
+      "use": "02C8E1",
+      "meaning": "Consume a random update."
+    },
+    {
+      "at": "02C93D",
+      "width": 3,
+      "bank": "08",
+      "target": "08D752",
+      "use": "02C93C",
+      "meaning": "Invoke the common contact service."
+    },
+    {
+      "at": "02C945",
+      "width": 2,
+      "bank": "02",
+      "target": "02CA70",
+      "use": "02C944",
+      "meaning": "Check for contact with type $27 and request its state six."
+    },
+    {
+      "at": "02C948",
+      "width": 3,
+      "bank": "00",
+      "target": "00D859",
+      "use": "02C947",
+      "meaning": "Request display through the narrow admission gate."
+    },
+    {
+      "at": "02C955",
+      "width": 2,
+      "bank": "02",
+      "target": "02CA1D",
+      "use": "02C954",
+      "meaning": "Find the nearest active ID $27 by horizontal distance."
+    },
+    {
+      "at": "02C9A0",
+      "width": 3,
+      "bank": "08",
+      "target": "08C690",
+      "use": "02C99F",
+      "meaning": "Install selector three."
+    },
+    {
+      "at": "02C9A6",
+      "width": 3,
+      "bank": "00",
+      "target": "00851E",
+      "use": "02C9A5",
+      "meaning": "Issue the control request with argument $2B."
+    },
+    {
+      "at": "02C9B4",
+      "width": 2,
+      "bank": "02",
+      "target": "02CA8C",
+      "use": "02C9B3",
+      "meaning": "Try to create a type 0 segment with parameter one."
+    },
+    {
+      "at": "02C9BC",
+      "width": 3,
+      "bank": "00",
+      "target": "00D98D",
+      "use": "02C9BB",
+      "meaning": "Integrate movement with downward acceleration."
+    },
+    {
+      "at": "02C9C0",
+      "width": 3,
+      "bank": "08",
+      "target": "08CD5E",
+      "use": "02C9BF",
+      "meaning": "Refresh the producer contact result."
+    },
+    {
+      "at": "02C9CF",
+      "width": 3,
+      "bank": "08",
+      "target": "08C690",
+      "use": "02C9CE",
+      "meaning": "Switch producer to selector $0A."
+    },
+    {
+      "at": "02C9D8",
+      "width": 3,
+      "bank": "08",
+      "target": "08C673",
+      "use": "02C9D7",
+      "meaning": "Tick the script."
+    },
+    {
+      "at": "02CA71",
+      "width": 3,
+      "bank": "08",
+      "target": "08D7D5",
+      "use": "02CA70",
+      "meaning": "Query the overlapping record and shared pointer scratch."
+    }
+  ],
+  "gaps": [
+    "The record establishes an opportunity to spawn. Weather, active Rightods, player position, slot occupancy, per-pass timing and the actual number of descendants were not measured. The seven-item limit describes this producer starting at generation zero. The child equality test alone does not enforce an upper bound on arbitrary input bytes.",
+    "The scan sets a request on a nearest candidate. The contact response can select another overlapping slot, since the later call reads a fresh pointer. The exact shape of the contact test, animation contents, other weather branches and time to impact are outside this review.",
+    "The child constructor omits position fractions, a persistent parent pointer and an explicit lifetime countdown. Do not infer exact integer spacing after motion or unconditional group deletion on producer removal. Shared low WRAM addresses are context dependent. No live execution or port parity was tested."
+  ]
+}

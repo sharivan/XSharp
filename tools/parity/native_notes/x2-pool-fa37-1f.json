@@ -1,0 +1,1782 @@
+{
+  "id": "x2-pool-fa37-1f",
+  "game": "X2",
+  "title": "Wheel Gator projectile modes, ricochet and surface tracking",
+  "summary": "The eight-slot projectile pool uses ID $1F at $80FA75. The creator at $03C008 fills +$0B from scratch as an even byte offset, selecting seven paths through $03E2C7. Offsets two and twelve share a late motion sequence. Four and six differ at setup before using the same bounce code. Eight and ten use terrain-triggered release. The gate at $1F38 and accounting byte $1F55 do not apply uniformly to all seven. This table has no direct placement family. Other pools also use ID $1F. The parent path is Wheel Gator, type 3 ID $3C. Its two parameter-zero placement candidates are stage 08 row 143 and stage 12 row 21. Neither row directly places projectile $1F.",
+  "sources": [
+    "docs/parity/native-code/x2/x2-actor-road-rider.md",
+    "docs/parity/native-code/x2/x2-actor-cannon-driver.md",
+    "docs/bosses/X2.md",
+    "docs/parity/native-code/x2/x2-additional-checkpoints-12.md",
+    "docs/bosses/review/wheel-gator/README.md",
+    "docs/parity/native-code/x2/x2-wheel-gator.md"
+  ],
+  "blocks": [
+    {
+      "at": "80D15A",
+      "count": 16,
+      "m": 8,
+      "x": 8,
+      "role": "Sweep the projectile records.",
+      "notes": {
+        "80D15F": "D steps from $1318 through $14D8 in $40-byte increments.",
+        "80D166": "The ordinary path saves previous position before dispatch.",
+        "80D16C": "A mode change can switch the next slot to the other sweep."
+      }
+    },
+    {
+      "at": "80D17C",
+      "count": 9,
+      "m": 8,
+      "x": 8,
+      "role": "Test the activity sign in the alternate sweep.",
+      "notes": {
+        "80D188": "Positive activity skips controller logic.",
+        "80D18A": "Negative activity enters after the position copy."
+      }
+    },
+    {
+      "at": "80D18F",
+      "count": 12,
+      "m": 8,
+      "x": 8,
+      "role": "Check display flags and continue.",
+      "notes": {
+        "80D193": "Only negative display flags invoke the display helper here.",
+        "80D19A": "Resume ordinary scanning when $1F26 clears."
+      }
+    },
+    {
+      "at": "80D1AA",
+      "count": 5,
+      "m": 8,
+      "x": 8,
+      "role": "Record the previous integer position.",
+      "notes": {
+        "80D1AE": "Save X and Y in the projectile record."
+      }
+    },
+    {
+      "at": "80D1B4",
+      "count": 7,
+      "m": 8,
+      "x": 8,
+      "role": "Enter the projectile directory.",
+      "notes": {
+        "80D1B8": "Clear display bit seven.",
+        "80D1BE": "Twice $1F selects the word at $FA37 plus $3E."
+      }
+    },
+    {
+      "at": "80FB33",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Call the seven-way handler.",
+      "notes": {
+        "80FB33": "The three-byte operand gives the bank $03 entry.",
+        "80FB37": "Return to the sweep."
+      }
+    },
+    {
+      "at": "00DB1C",
+      "count": 13,
+      "m": 8,
+      "x": 8,
+      "role": "Search for a free projectile.",
+      "notes": {
+        "00DB21": "Both activity and routine must be zero.",
+        "00DB2C": "Stop after eight slots.",
+        "00DB33": "Exhaustion returns A8 nonzero with X16 equal to $1518."
+      }
+    },
+    {
+      "at": "00DAFF",
+      "count": 2,
+      "m": 16,
+      "x": 16,
+      "role": "Return the free slot address.",
+      "notes": {
+        "00DAFF": "Set M and Z, retaining X16."
+      }
+    },
+    {
+      "at": "00DB67",
+      "count": 7,
+      "m": 8,
+      "x": 8,
+      "role": "Clear four words and return.",
+      "notes": {
+        "00DB69": "Reset the leading activity and routine bytes.",
+        "00DB6F": "Also clear the word at +$2C. Other payload can survive."
+      }
+    },
+    {
+      "at": "00D813",
+      "count": 16,
+      "m": 8,
+      "x": 8,
+      "role": "Check the outer camera bounds.",
+      "notes": {
+        "00D81F": "Outside if X minus camera X plus $40 is at least $180 unsigned.",
+        "00D82E": "Y uses $160 with the same bias.",
+        "00D831": "Keep carry and return A8."
+      }
+    },
+    {
+      "at": "03C008",
+      "count": 25,
+      "m": 8,
+      "x": 8,
+      "role": "Construct a projectile with offsets supplied through scratch.",
+      "notes": {
+        "03C00F": "On allocation failure skip all slot writes and restore status.",
+        "03C016": "Publish ID $1F in the $1318 pool.",
+        "03C01C": "Copy the unscaled parameter.",
+        "03C02A": "BIT with A16 uses bit fourteen of the parent word at +$10.",
+        "03C02E": "Negate the signed X displacement when that bit is set.",
+        "03C03E": "Y is parent Y plus the unmodified second displacement.",
+        "03C041": "Restore incoming widths. The return flags do not expose allocator success."
+      }
+    },
+    {
+      "at": "03C042",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Return to a narrow caller.",
+      "notes": {
+        "03C042": "The preceding PLP restored caller status."
+      }
+    },
+    {
+      "at": "03E2C2",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Use parameter offsets zero through twelve in steps of two.",
+      "notes": {
+        "03E2C2": "Load X directly from the parameter. There is no doubling or range check.",
+        "03E2C4": "Seven bank $03 words dispatch the variants."
+      }
+    },
+    {
+      "at": "03E2D5",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Select the two-state stationary path.",
+      "notes": {
+        "03E2D7": "Offset zero initializes and two checks the status byte."
+      }
+    },
+    {
+      "at": "03E2DE",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Wait without changing the shared count.",
+      "notes": {
+        "03E2E1": "Initialization requires a clear $1F38."
+      }
+    },
+    {
+      "at": "03E2E4",
+      "count": 25,
+      "m": 8,
+      "x": 8,
+      "role": "Start the stationary record and continue immediately.",
+      "notes": {
+        "03E2E8": "Increment $1F55 only after the gate opens.",
+        "03E2FC": "Combine the top two inherited bits with shared flags, then add four.",
+        "03E30D": "Store $A664 in the local auxiliary word.",
+        "03E317": "Set $62 uses selector two."
+      }
+    },
+    {
+      "at": "03E31F",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "Test the status sign before advancing.",
+      "notes": {
+        "03E321": "A negative byte decrements the count and releases the slot."
+      }
+    },
+    {
+      "at": "03E32A",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Continue the stationary path.",
+      "notes": {
+        "03E32A": "Advance the sequence and tail-call display."
+      }
+    },
+    {
+      "at": "03E332",
+      "count": 9,
+      "m": 8,
+      "x": 8,
+      "role": "Run parameter two with a post-state cull.",
+      "notes": {
+        "03E334": "The main offset selects one of seven subroutines.",
+        "03E339": "Only zero skips the cull. A gated offset two can still be tested.",
+        "03E341": "Outside the camera margins, decrement the count and release."
+      }
+    },
+    {
+      "at": "03E357",
+      "count": 6,
+      "m": 8,
+      "x": 8,
+      "role": "Count this record before checking the gate.",
+      "notes": {
+        "03E35C": "Write state two so waiting does not increment again.",
+        "03E361": "A clear gate continues into setup."
+      }
+    },
+    {
+      "at": "03E364",
+      "count": 32,
+      "m": 8,
+      "x": 8,
+      "role": "Aim at the center of a sixteen-pixel player X cell.",
+      "notes": {
+        "03E374": "Clear the low nibble then add eight.",
+        "03E384": "Start at camera Y plus $C0.",
+        "03E38B": "Vertical step $0340 initially moves upwards.",
+        "03E39B": "The two counters begin at $60 and $10.",
+        "03E3AB": "Fall through the brief state four into motion."
+      }
+    },
+    {
+      "at": "03E3AF",
+      "count": 30,
+      "m": 8,
+      "x": 8,
+      "role": "Rise and seek bit three after a delay.",
+      "notes": {
+        "03E3B1": "State six begins movement immediately.",
+        "03E3BB": "From $10, the first negative value occurs on decrement seventeen.",
+        "03E3BD": "Restore zero so a failed mask test retries every subsequent visit.",
+        "03E3C7": "Bit three starts the turn.",
+        "03E3D9": "Use the sign of camera X plus $80 minus X to choose $0340 or $FCC0.",
+        "03E3E4": "Set delay ten, then enter state eight.",
+        "03E3EA": "Run contact, sequence and display before returning."
+      }
+    },
+    {
+      "at": "03E3F7",
+      "count": 9,
+      "m": 8,
+      "x": 8,
+      "role": "Hold position while both counters run.",
+      "notes": {
+        "03E3FB": "The eleventh decrement from ten schedules state ten.",
+        "03E401": "Contact and display continue during the hold."
+      }
+    },
+    {
+      "at": "03E40E",
+      "count": 11,
+      "m": 8,
+      "x": 8,
+      "role": "Move horizontally until the long timer reaches zero.",
+      "notes": {
+        "03E414": "Test after decrement. A starting zero wraps.",
+        "03E418": "Set the vertical decrement to $40 for state twelve."
+      }
+    },
+    {
+      "at": "03E42B",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "Continue with the accelerating step.",
+      "notes": {
+        "03E42B": "This final phase updates motion and contact without the earlier sequence call."
+      }
+    },
+    {
+      "at": "03E438",
+      "count": 11,
+      "m": 8,
+      "x": 8,
+      "role": "Dispatch parameter four.",
+      "notes": {
+        "03E443": "Zero and two skip bounds and display.",
+        "03E44D": "When outside, lower the shared count before resetting."
+      }
+    },
+    {
+      "at": "03E454",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Display parameter four.",
+      "notes": {
+        "03E454": "Inside the margins, transfer to the display helper."
+      }
+    },
+    {
+      "at": "03E458",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Return during deferred setup.",
+      "notes": {
+        "03E458": "No display on this exit."
+      }
+    },
+    {
+      "at": "03E467",
+      "count": 11,
+      "m": 8,
+      "x": 8,
+      "role": "Dispatch parameter six.",
+      "notes": {
+        "03E469": "Its second table word differs from parameter four.",
+        "03E474": "The waiting state skips bounds checks here too.",
+        "03E47C": "Outside the margins, decrement then release."
+      }
+    },
+    {
+      "at": "03E483",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Display parameter six.",
+      "notes": {
+        "03E483": "Inside the margins, use the common display path."
+      }
+    },
+    {
+      "at": "03E487",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Return from a waiting state.",
+      "notes": {
+        "03E487": "No display on this exit."
+      }
+    },
+    {
+      "at": "03E496",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "Register parameter four or six.",
+      "notes": {
+        "03E496": "Increment the count then return, deferring even a clear gate to a later visit."
+      }
+    },
+    {
+      "at": "03E49E",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Select the parameter-six setup byte.",
+      "notes": {
+        "03E49E": "Use six for +$12."
+      }
+    },
+    {
+      "at": "03E4A2",
+      "count": 5,
+      "m": 8,
+      "x": 8,
+      "role": "Select the parameter-four setup byte and check the gate.",
+      "notes": {
+        "03E4A2": "Use zero for +$12.",
+        "03E4A4": "Parameter six joins at the store.",
+        "03E4A9": "Wait while $1F38 is nonzero."
+      }
+    },
+    {
+      "at": "03E4AC",
+      "count": 27,
+      "m": 8,
+      "x": 8,
+      "role": "Set up the shared arc and continue to its first step.",
+      "notes": {
+        "03E4B8": "With A16 the V bit comes from bit six of +$11.",
+        "03E4BF": "Initial horizontal motion is $FD80 or $0280.",
+        "03E4C4": "Begin with $0500 vertical velocity and a $40 decrement.",
+        "03E4D8": "The first counter is $60 and the second is $14."
+      }
+    },
+    {
+      "at": "03E4EC",
+      "count": 17,
+      "m": 8,
+      "x": 8,
+      "role": "Advance the upward arc.",
+      "notes": {
+        "03E4F8": "Negative vertical velocity selects six. From $0500 this first occurs on the twenty-first $40 decrement.",
+        "03E506": "Either of the two low terrain bits overrides that selection with state eight."
+      }
+    },
+    {
+      "at": "03E515",
+      "count": 22,
+      "m": 8,
+      "x": 8,
+      "role": "Continue the arc back toward the lower threshold.",
+      "notes": {
+        "03E525": "If the sign of camera Y plus $B8 minus Y is negative, reset vertical motion and return to state four.",
+        "03E53C": "A nonzero low pair takes priority again."
+      }
+    },
+    {
+      "at": "03E54B",
+      "count": 16,
+      "m": 8,
+      "x": 8,
+      "role": "Hold for twenty state visits.",
+      "notes": {
+        "03E54F": "At zero, set state ten and vertical speed $0340.",
+        "03E562": "Negate the full horizontal word, but there is no motion call during this state."
+      }
+    },
+    {
+      "at": "03E56F",
+      "count": 14,
+      "m": 8,
+      "x": 8,
+      "role": "Run a vertical-only step until timeout or terrain bit three.",
+      "notes": {
+        "03E571": "If the long counter reaches zero, skip movement.",
+        "03E57F": "Either exit condition selects twelve and zeros both vertical speed bytes."
+      }
+    },
+    {
+      "at": "03E592",
+      "count": 11,
+      "m": 8,
+      "x": 8,
+      "role": "Resume the accelerating step with a separate lower bound.",
+      "notes": {
+        "03E5A2": "Negative camera Y plus $F0 minus Y takes the release path.",
+        "03E5AB": "The contact call still runs after the local clear. The wrapper then sees zero main state."
+      }
+    },
+    {
+      "at": "03E5B0",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Dispatch parameter eight.",
+      "notes": {
+        "03E5B5": "This path always transfers to display after its subroutine, even after a local clear."
+      }
+    },
+    {
+      "at": "03E5BD",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Dispatch parameter ten.",
+      "notes": {
+        "03E5BF": "Different startup velocity, same live code as parameter eight."
+      }
+    },
+    {
+      "at": "03E5CA",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Initialize parameter ten.",
+      "notes": {
+        "03E5CC": "Vertical speed $0280."
+      }
+    },
+    {
+      "at": "03E5D1",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Initialize parameter eight.",
+      "notes": {
+        "03E5D3": "Vertical speed zero."
+      }
+    },
+    {
+      "at": "03E5D6",
+      "count": 32,
+      "m": 16,
+      "x": 8,
+      "role": "Configure the two ungated variants.",
+      "notes": {
+        "03E5DC": "Start state two without incrementing $1F55.",
+        "03E604": "Direction selects minus or plus $0400.",
+        "03E60E": "These variants install the distinct $E13B descriptor.",
+        "03E619": "Sequence comes from the data bank at $E145 plus the byte in $1F56."
+      }
+    },
+    {
+      "at": "03E620",
+      "count": 8,
+      "m": 8,
+      "x": 8,
+      "role": "Integrate and test the low terrain nibble.",
+      "notes": {
+        "03E62C": "A nonzero result requests an effect then releases immediately. There is no local count decrement."
+      }
+    },
+    {
+      "at": "03E637",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Continue while the mask is clear.",
+      "notes": {
+        "03E637": "Run contact and sequence before returning to the display wrapper."
+      }
+    },
+    {
+      "at": "03E640",
+      "count": 8,
+      "m": 8,
+      "x": 8,
+      "role": "Dispatch parameter twelve and cull after the subroutine.",
+      "notes": {
+        "03E647": "Only main state zero skips culling.",
+        "03E64F": "On outside carry decrement the count before releasing."
+      }
+    },
+    {
+      "at": "03E656",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Finish the parameter-twelve wrapper.",
+      "notes": {
+        "03E656": "The state routine owns its display call."
+      }
+    },
+    {
+      "at": "03E665",
+      "count": 23,
+      "m": 8,
+      "x": 8,
+      "role": "Clamp the starting X and register before the gate.",
+      "notes": {
+        "03E670": "Start at camera Y plus $C0.",
+        "03E67B": "Apply the lower bound of camera X plus $20 using the subtraction sign.",
+        "03E688": "Then apply camera X plus $E0 as the upper bound.",
+        "03E695": "The gate can hold state two."
+      }
+    },
+    {
+      "at": "03E698",
+      "count": 24,
+      "m": 8,
+      "x": 8,
+      "role": "Initialize the surface-following variant.",
+      "notes": {
+        "03E6A3": "Clear the latch before a possible horizontal start.",
+        "03E6AC": "Vertical word starts at $0340.",
+        "03E6BC": "The later shared states receive $60 and $10 counters."
+      }
+    },
+    {
+      "at": "03E6D0",
+      "count": 13,
+      "m": 8,
+      "x": 8,
+      "role": "Move, sample and transfer on either low terrain bit.",
+      "notes": {
+        "03E6DC": "A clear pair enters the height lookup instead.",
+        "03E6E0": "Select the common rising path for next update, zero X velocity and restore $0340 vertically."
+      }
+    },
+    {
+      "at": "03E6EF",
+      "count": 22,
+      "m": 8,
+      "x": 8,
+      "role": "Acquire and follow a byte-sized height.",
+      "notes": {
+        "03E6EF": "Only the low integer X and Y bytes are passed.",
+        "03E6F8": "A latched record skips the carry test.",
+        "03E6FA": "Before latching, require sampled byte greater than or equal to Y low.",
+        "03E704": "Set horizontal speed to $FCC0 or $0340 from the adjusted direction.",
+        "03E716": "Replace only the low integer Y byte. Neither counter decrements during this phase."
+      }
+    },
+    {
+      "at": "03E725",
+      "count": 16,
+      "m": 8,
+      "x": 8,
+      "role": "Compute a wrapped 128-entry height index.",
+      "notes": {
+        "03E72B": "Add $1F57 to X low shifted right once, then mask with $7F.",
+        "03E732": "Read a byte at absolute $6B00 plus index.",
+        "03E738": "Bias by $C0 modulo 256.",
+        "03E73E": "Carry reports a sample at least as large as the saved Y byte."
+      }
+    },
+    {
+      "at": "03C0D0",
+      "count": 8,
+      "m": 8,
+      "x": 8,
+      "role": "Adjust the direction for first latch.",
+      "notes": {
+        "03C0D7": "Carry clear toggles bit six of +$11."
+      }
+    },
+    {
+      "at": "03E742",
+      "count": 17,
+      "m": 8,
+      "x": 8,
+      "role": "Configure common contact fields for offsets two, four, six and twelve.",
+      "notes": {
+        "03E751": "Retain the two inherited high bits, combine with $7F8363 and add two.",
+        "03E75B": "Set +$26 and +$27 to two while clearing +$28.",
+        "03E763": "Submit the control request once per setup."
+      }
+    },
+    {
+      "at": "00D98D",
+      "count": 10,
+      "m": 8,
+      "x": 8,
+      "role": "Adjust the vertical speed before integration.",
+      "notes": {
+        "00D99C": "Negation after subtraction yields the old vertical speed minus the unsigned byte at +$1E."
+      }
+    },
+    {
+      "at": "08CD5E",
+      "count": 17,
+      "m": 8,
+      "x": 8,
+      "role": "Enter the terrain sampler.",
+      "notes": {
+        "08CD64": "Descriptor zero skips processing.",
+        "08CD70": "Clear the low byte at +$2B before the two tests."
+      }
+    },
+    {
+      "at": "08D752",
+      "count": 15,
+      "m": 8,
+      "x": 8,
+      "role": "Enter the contact check.",
+      "notes": {
+        "08D756": "Zero +$27 bypasses the target check.",
+        "08D76B": "One branch selects the player at $09D8."
+      }
+    },
+    {
+      "at": "03B77C",
+      "count": 8,
+      "m": 8,
+      "x": 8,
+      "role": "Request parameter zero on contact.",
+      "notes": {
+        "03B77C": "Clear the parameter and both displacements.",
+        "03B78E": "Pass the parent's attribute byte to the creator."
+      }
+    },
+    {
+      "at": "03B994",
+      "count": 9,
+      "m": 8,
+      "x": 8,
+      "role": "Offset a parameter-zero request.",
+      "notes": {
+        "03B99C": "Supply $FFF0 as the X displacement before direction correction."
+      }
+    },
+    {
+      "at": "03B9C0",
+      "count": 9,
+      "m": 8,
+      "x": 8,
+      "role": "Request surface tracking.",
+      "notes": {
+        "03B9C2": "Parameter twelve with both offsets zero."
+      }
+    },
+    {
+      "at": "03BAC9",
+      "count": 8,
+      "m": 8,
+      "x": 8,
+      "role": "Issue another parameter-zero request.",
+      "notes": {
+        "03BAD8": "Set scratch attributes immediately before calling."
+      }
+    },
+    {
+      "at": "03BC33",
+      "count": 9,
+      "m": 8,
+      "x": 8,
+      "role": "Request the player-aligned variant.",
+      "notes": {
+        "03BC39": "Parameter two. This fragment clears both displacement words but leaves scratch $0006 alone."
+      }
+    },
+    {
+      "at": "03BC6E",
+      "count": 39,
+      "m": 8,
+      "x": 8,
+      "role": "Alternate parameter four and six by local parity.",
+      "notes": {
+        "03BC82": "Require bit six of the status byte.",
+        "03BC8C": "Twice the low bit plus four.",
+        "03BC9E": "Odd requests start with $FFF0 X displacement.",
+        "03BCA4": "STZ writes zero to the Y displacement despite the previous load of $FFFA.",
+        "03BCAE": "The common creator handles direction.",
+        "03BC79": "Select a quota of two or four.",
+        "03BCB1": "Increment even if no slot was obtained. Reaching the quota loads $3C."
+      }
+    },
+    {
+      "at": "03BF69",
+      "count": 12,
+      "m": 8,
+      "x": 8,
+      "role": "Choose parameter eight or ten from a random bit.",
+      "notes": {
+        "03BF69": "Clear carry before the status-preserving random call.",
+        "03BF72": "Add eight to zero or two.",
+        "03BF7B": "Use a signed displacement of minus thirty-two before mirroring."
+      }
+    },
+    {
+      "at": "03C177",
+      "count": 9,
+      "m": 8,
+      "x": 8,
+      "role": "Request a stationary record at the caller's position.",
+      "notes": {
+        "03C189": "Same helper and pool as the other seven sites."
+      }
+    },
+    {
+      "at": "08CB42",
+      "count": 13,
+      "m": 16,
+      "x": 8,
+      "role": "Preserve entry carry across the selector draw.",
+      "notes": {
+        "08CB42": "Save the flags cleared by the caller.",
+        "08CB5A": "Restore incoming carry before the caller's ADC."
+      }
+    },
+    {
+      "at": "80D221",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "Dispatch the distinct type 3 parent.",
+      "notes": {
+        "80D225": "Wheel Gator ID $3C uses $80FC06."
+      }
+    },
+    {
+      "at": "80FD86",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Enter the parent.",
+      "notes": {
+        "80FD86": "Type 3 ID $3C has its own long entry at $03B65D."
+      }
+    },
+    {
+      "at": "03B65D",
+      "count": 5,
+      "m": 8,
+      "x": 8,
+      "role": "Dispatch the parent parameter.",
+      "notes": {
+        "03B662": "Both stage records use parameter zero."
+      }
+    },
+    {
+      "at": "03B668",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Dispatch the parent lifecycle.",
+      "notes": {
+        "03B66A": "Offset two selects the active table."
+      }
+    },
+    {
+      "at": "03B7DD",
+      "count": 7,
+      "m": 8,
+      "x": 8,
+      "role": "Choose a parent behavior.",
+      "notes": {
+        "03B7EB": "Offset eight reaches the aligned request and ten reaches the alternating arcs."
+      }
+    },
+    {
+      "at": "03BC2A",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Select the aligned shot or wait.",
+      "notes": {
+        "03BC2C": "At zero call the constructor with parameter two."
+      }
+    },
+    {
+      "at": "03BC59",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Select the alternating burst phase.",
+      "notes": {
+        "03BC5B": "Offset two rejoins at the status check, preserving the attempt count."
+      }
+    },
+    {
+      "at": "03BC64",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "Start the alternating phase.",
+      "notes": {
+        "03BC66": "The later calls will skip quota setup."
+      }
+    }
+  ],
+  "fields": [
+    {
+      "base": "Projectile",
+      "offset": "+$00",
+      "size": 1,
+      "meaning": "Activity with alternate-sweep sign bit.",
+      "refs": [
+        "80D162",
+        "80D184",
+        "03C011",
+        "00DB69"
+      ]
+    },
+    {
+      "base": "Projectile",
+      "offset": "+$01",
+      "size": 1,
+      "meaning": "Main offset, generally an even value zero through twelve.",
+      "refs": [
+        "03E2D5",
+        "03E332",
+        "03E438",
+        "03E467",
+        "03E5B0",
+        "03E5BD",
+        "03E640"
+      ]
+    },
+    {
+      "base": "Projectile",
+      "offset": "+$05",
+      "size": 2,
+      "meaning": "Integer X, initially based on parent and signed displacement.",
+      "refs": [
+        "03C035",
+        "03E37B",
+        "03E67D",
+        "03E68A"
+      ]
+    },
+    {
+      "base": "Projectile",
+      "offset": "+$08",
+      "size": 2,
+      "meaning": "Integer Y. Surface tracking replaces only its low byte.",
+      "refs": [
+        "03C03E",
+        "03E384",
+        "03E670",
+        "03E716"
+      ]
+    },
+    {
+      "base": "Projectile",
+      "offset": "+$0A",
+      "size": 1,
+      "meaning": "Projectile-local ID $1F.",
+      "refs": [
+        "03C016",
+        "80D1BA"
+      ]
+    },
+    {
+      "base": "Projectile",
+      "offset": "+$0B",
+      "size": 1,
+      "meaning": "Even parameter used as a byte offset without scaling.",
+      "refs": [
+        "03C01C",
+        "03E2C2"
+      ]
+    },
+    {
+      "base": "Projectile",
+      "offset": "+$0E",
+      "size": 1,
+      "meaning": "Display flags also tested during contact.",
+      "refs": [
+        "80D1B8",
+        "08D758"
+      ]
+    },
+    {
+      "base": "Projectile",
+      "offset": "+$0F",
+      "size": 1,
+      "meaning": "Parameter zero ends when the sign bit is set.",
+      "refs": [
+        "03E31F"
+      ]
+    },
+    {
+      "base": "Projectile",
+      "offset": "+$10",
+      "size": 1,
+      "meaning": "Set to $63 or $62. A16 BIT here also reads the next byte.",
+      "refs": [
+        "03E302",
+        "03E757",
+        "03E5F3",
+        "03E602"
+      ]
+    },
+    {
+      "base": "Projectile",
+      "offset": "+$11",
+      "size": 1,
+      "meaning": "Inherited attributes. Bit six controls several sign choices.",
+      "refs": [
+        "03C022",
+        "03E2FE",
+        "03C0DD",
+        "03E753"
+      ]
+    },
+    {
+      "base": "Projectile",
+      "offset": "+$12",
+      "size": 1,
+      "meaning": "Zero for parameter four and six for parameter six.",
+      "refs": [
+        "03E49E",
+        "03E4A2",
+        "03E4A4"
+      ]
+    },
+    {
+      "base": "Projectile",
+      "offset": "+$16",
+      "size": 1,
+      "meaning": "Sequence set $62 or $61.",
+      "refs": [
+        "03E313",
+        "03E4E0",
+        "03E614"
+      ]
+    },
+    {
+      "base": "Projectile",
+      "offset": "+$18",
+      "size": 1,
+      "meaning": "Byte copied from a shared WRAM array.",
+      "refs": [
+        "03E2F1",
+        "03E5E2",
+        "03E746"
+      ]
+    },
+    {
+      "base": "Projectile",
+      "offset": "+$1A",
+      "size": 2,
+      "meaning": "Signed horizontal motion, negated at the ricochet.",
+      "refs": [
+        "03E3DE",
+        "03E4BF",
+        "03E562",
+        "03E609"
+      ]
+    },
+    {
+      "base": "Projectile",
+      "offset": "+$1C",
+      "size": 2,
+      "meaning": "Signed vertical motion. Positive values move upward.",
+      "refs": [
+        "03E38B",
+        "03E4C4",
+        "03E55A",
+        "03E5D6"
+      ]
+    },
+    {
+      "base": "Projectile",
+      "offset": "+$1E",
+      "size": 1,
+      "meaning": "Unsigned decrement applied to vertical motion.",
+      "refs": [
+        "03E418",
+        "03E4D4",
+        "00D991"
+      ]
+    },
+    {
+      "base": "Projectile",
+      "offset": "+$20",
+      "size": 2,
+      "meaning": "Terrain descriptor word $E131 or $E13B.",
+      "refs": [
+        "03E395",
+        "03E4CE",
+        "03E60E",
+        "08CD62"
+      ]
+    },
+    {
+      "base": "Projectile",
+      "offset": "+$22",
+      "size": 4,
+      "meaning": "Saved integer X and Y in the ordinary sweep.",
+      "refs": [
+        "80D1AE",
+        "80D1B2"
+      ]
+    },
+    {
+      "base": "Projectile",
+      "offset": "+$26",
+      "size": 3,
+      "meaning": "Contact bytes initialized to two, two, zero on the moving paths.",
+      "refs": [
+        "03E75B",
+        "03E75D",
+        "03E75F",
+        "03E5F7",
+        "03E5F9",
+        "03E5FB"
+      ]
+    },
+    {
+      "base": "Projectile",
+      "offset": "+$2B",
+      "size": 1,
+      "meaning": "Terrain results tested with masks $03, $08 or $0F.",
+      "refs": [
+        "03E3C3",
+        "03E502",
+        "03E57B",
+        "03E628",
+        "08CD73"
+      ]
+    },
+    {
+      "base": "Projectile",
+      "offset": "+$31",
+      "size": 2,
+      "meaning": "Auxiliary word $A664 on several variants.",
+      "refs": [
+        "03E30D",
+        "03E390",
+        "03E4C9",
+        "03E6B1"
+      ]
+    },
+    {
+      "base": "Projectile",
+      "offset": "+$37",
+      "size": 1,
+      "meaning": "Long counter starts at $60. Some states decrement without testing for zero.",
+      "refs": [
+        "03E39B",
+        "03E3B7",
+        "03E412",
+        "03E54B",
+        "03E56F"
+      ]
+    },
+    {
+      "base": "Projectile",
+      "offset": "+$38",
+      "size": 1,
+      "meaning": "Delay. Sign drives the rise and hold, zero drives the ricochet.",
+      "refs": [
+        "03E39F",
+        "03E3B9",
+        "03E3F9",
+        "03E4DC",
+        "03E54D"
+      ]
+    },
+    {
+      "base": "Projectile",
+      "offset": "+$39",
+      "size": 1,
+      "meaning": "First height acquisition latch.",
+      "refs": [
+        "03E6A3",
+        "03E6F6",
+        "03E711"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$0000",
+      "size": 7,
+      "meaning": "Creator scratch contains parameter at zero, signed X and Y displacements at two and four, attributes at six.",
+      "refs": [
+        "03C019",
+        "03C027",
+        "03C03B",
+        "03C01F"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$1F38",
+      "size": 1,
+      "meaning": "Nonzero defers setup for five modes.",
+      "refs": [
+        "03E2DE",
+        "03E35E",
+        "03E4A6",
+        "03E692"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$1F55",
+      "size": 1,
+      "meaning": "Shared counter, increment and decrement sites exclude parameters eight and ten.",
+      "refs": [
+        "03E2E8",
+        "03E323",
+        "03E357",
+        "03E496",
+        "03E665",
+        "03E64F"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$1F56",
+      "size": 1,
+      "meaning": "Data bank lookup index for ungated variants.",
+      "refs": [
+        "03E616"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$1F57",
+      "size": 1,
+      "meaning": "Phase byte added to the half-X height index.",
+      "refs": [
+        "03E72B"
+      ]
+    },
+    {
+      "base": "Wheel Gator",
+      "offset": "+$34",
+      "size": 1,
+      "meaning": "Alternating burst quota, then delay.",
+      "refs": [
+        "03BC79",
+        "03BCB5",
+        "03BCBB"
+      ]
+    },
+    {
+      "base": "Wheel Gator",
+      "offset": "+$3A",
+      "size": 1,
+      "meaning": "Attempt counter whose parity selects parameters four and six.",
+      "refs": [
+        "03BC7B",
+        "03BC84",
+        "03BCB1"
+      ]
+    }
+  ],
+  "pointers": [
+    {
+      "at": "80FA75",
+      "width": 2,
+      "bank": "80",
+      "target": "80FB33",
+      "use": "80D1BE",
+      "meaning": "Projectile $1F at $FA37 plus $3E."
+    },
+    {
+      "at": "03E2C7",
+      "width": 2,
+      "bank": "03",
+      "target": "03E2D5",
+      "use": "03E2C4",
+      "meaning": "Zero, stationary."
+    },
+    {
+      "at": "03E2C9",
+      "width": 2,
+      "bank": "03",
+      "target": "03E332",
+      "use": "03E2C4",
+      "meaning": "Two, player-aligned."
+    },
+    {
+      "at": "03E2CB",
+      "width": 2,
+      "bank": "03",
+      "target": "03E438",
+      "use": "03E2C4",
+      "meaning": "Four, first arc."
+    },
+    {
+      "at": "03E2CD",
+      "width": 2,
+      "bank": "03",
+      "target": "03E467",
+      "use": "03E2C4",
+      "meaning": "Six, alternate arc."
+    },
+    {
+      "at": "03E2CF",
+      "width": 2,
+      "bank": "03",
+      "target": "03E5B0",
+      "use": "03E2C4",
+      "meaning": "Eight, horizontal."
+    },
+    {
+      "at": "03E2D1",
+      "width": 2,
+      "bank": "03",
+      "target": "03E5BD",
+      "use": "03E2C4",
+      "meaning": "Ten, diagonal."
+    },
+    {
+      "at": "03E2D3",
+      "width": 2,
+      "bank": "03",
+      "target": "03E640",
+      "use": "03E2C4",
+      "meaning": "Twelve, sample and latch."
+    },
+    {
+      "at": "03E2DA",
+      "width": 2,
+      "bank": "03",
+      "target": "03E2DE",
+      "use": "03E2D7",
+      "meaning": "Gate and setup."
+    },
+    {
+      "at": "03E2DC",
+      "width": 2,
+      "bank": "03",
+      "target": "03E31F",
+      "use": "03E2D7",
+      "meaning": "Status check."
+    },
+    {
+      "at": "03E349",
+      "width": 2,
+      "bank": "03",
+      "target": "03E357",
+      "use": "03E334",
+      "meaning": "Register."
+    },
+    {
+      "at": "03E34B",
+      "width": 2,
+      "bank": "03",
+      "target": "03E35E",
+      "use": "03E334",
+      "meaning": "Wait."
+    },
+    {
+      "at": "03E34D",
+      "width": 2,
+      "bank": "03",
+      "target": "03E3AF",
+      "use": "03E334",
+      "meaning": "Enter rise."
+    },
+    {
+      "at": "03E34F",
+      "width": 2,
+      "bank": "03",
+      "target": "03E3B3",
+      "use": "03E334",
+      "meaning": "Rise."
+    },
+    {
+      "at": "03E351",
+      "width": 2,
+      "bank": "03",
+      "target": "03E3F7",
+      "use": "03E334",
+      "meaning": "Hold."
+    },
+    {
+      "at": "03E353",
+      "width": 2,
+      "bank": "03",
+      "target": "03E40E",
+      "use": "03E334",
+      "meaning": "Traverse."
+    },
+    {
+      "at": "03E355",
+      "width": 2,
+      "bank": "03",
+      "target": "03E42B",
+      "use": "03E334",
+      "meaning": "Accelerate."
+    },
+    {
+      "at": "03E459",
+      "width": 2,
+      "bank": "03",
+      "target": "03E496",
+      "use": "03E43A",
+      "meaning": "Register."
+    },
+    {
+      "at": "03E45B",
+      "width": 2,
+      "bank": "03",
+      "target": "03E4A2",
+      "use": "03E43A",
+      "meaning": "Zero setting."
+    },
+    {
+      "at": "03E45D",
+      "width": 2,
+      "bank": "03",
+      "target": "03E4EC",
+      "use": "03E43A",
+      "meaning": "Upward arc."
+    },
+    {
+      "at": "03E45F",
+      "width": 2,
+      "bank": "03",
+      "target": "03E515",
+      "use": "03E43A",
+      "meaning": "Downward arc."
+    },
+    {
+      "at": "03E461",
+      "width": 2,
+      "bank": "03",
+      "target": "03E54B",
+      "use": "03E43A",
+      "meaning": "Hold."
+    },
+    {
+      "at": "03E463",
+      "width": 2,
+      "bank": "03",
+      "target": "03E56F",
+      "use": "03E43A",
+      "meaning": "Vertical step."
+    },
+    {
+      "at": "03E465",
+      "width": 2,
+      "bank": "03",
+      "target": "03E592",
+      "use": "03E43A",
+      "meaning": "Final motion."
+    },
+    {
+      "at": "03E488",
+      "width": 2,
+      "bank": "03",
+      "target": "03E496",
+      "use": "03E469",
+      "meaning": "Register."
+    },
+    {
+      "at": "03E48A",
+      "width": 2,
+      "bank": "03",
+      "target": "03E49E",
+      "use": "03E469",
+      "meaning": "Setting six."
+    },
+    {
+      "at": "03E48C",
+      "width": 2,
+      "bank": "03",
+      "target": "03E4EC",
+      "use": "03E469",
+      "meaning": "Upward arc."
+    },
+    {
+      "at": "03E48E",
+      "width": 2,
+      "bank": "03",
+      "target": "03E515",
+      "use": "03E469",
+      "meaning": "Downward arc."
+    },
+    {
+      "at": "03E490",
+      "width": 2,
+      "bank": "03",
+      "target": "03E54B",
+      "use": "03E469",
+      "meaning": "Hold."
+    },
+    {
+      "at": "03E492",
+      "width": 2,
+      "bank": "03",
+      "target": "03E56F",
+      "use": "03E469",
+      "meaning": "Vertical step."
+    },
+    {
+      "at": "03E494",
+      "width": 2,
+      "bank": "03",
+      "target": "03E592",
+      "use": "03E469",
+      "meaning": "Final motion."
+    },
+    {
+      "at": "03E5B9",
+      "width": 2,
+      "bank": "03",
+      "target": "03E5D1",
+      "use": "03E5B2",
+      "meaning": "Zero Y speed."
+    },
+    {
+      "at": "03E5BB",
+      "width": 2,
+      "bank": "03",
+      "target": "03E620",
+      "use": "03E5B2",
+      "meaning": "Test terrain."
+    },
+    {
+      "at": "03E5C6",
+      "width": 2,
+      "bank": "03",
+      "target": "03E5CA",
+      "use": "03E5BF",
+      "meaning": "Positive Y speed."
+    },
+    {
+      "at": "03E5C8",
+      "width": 2,
+      "bank": "03",
+      "target": "03E620",
+      "use": "03E5BF",
+      "meaning": "Test terrain."
+    },
+    {
+      "at": "03E657",
+      "width": 2,
+      "bank": "03",
+      "target": "03E665",
+      "use": "03E642",
+      "meaning": "Clamp."
+    },
+    {
+      "at": "03E659",
+      "width": 2,
+      "bank": "03",
+      "target": "03E692",
+      "use": "03E642",
+      "meaning": "Gate."
+    },
+    {
+      "at": "03E65B",
+      "width": 2,
+      "bank": "03",
+      "target": "03E6D0",
+      "use": "03E642",
+      "meaning": "Height latch."
+    },
+    {
+      "at": "03E65D",
+      "width": 2,
+      "bank": "03",
+      "target": "03E3B3",
+      "use": "03E642",
+      "meaning": "Shared rise."
+    },
+    {
+      "at": "03E65F",
+      "width": 2,
+      "bank": "03",
+      "target": "03E3F7",
+      "use": "03E642",
+      "meaning": "Shared hold."
+    },
+    {
+      "at": "03E661",
+      "width": 2,
+      "bank": "03",
+      "target": "03E40E",
+      "use": "03E642",
+      "meaning": "Shared traverse."
+    },
+    {
+      "at": "03E663",
+      "width": 2,
+      "bank": "03",
+      "target": "03E42B",
+      "use": "03E642",
+      "meaning": "Shared acceleration."
+    },
+    {
+      "at": "80FC06",
+      "width": 2,
+      "bank": "80",
+      "target": "80FD86",
+      "use": "80D225",
+      "meaning": "Type 3 ID $3C at $FB8E plus $78."
+    },
+    {
+      "at": "03B666",
+      "width": 2,
+      "bank": "03",
+      "target": "03B668",
+      "use": "03B662",
+      "meaning": "Parent parameter zero."
+    },
+    {
+      "at": "03B66D",
+      "width": 2,
+      "bank": "03",
+      "target": "03B673",
+      "use": "03B66A",
+      "meaning": "Parent setup."
+    },
+    {
+      "at": "03B66F",
+      "width": 2,
+      "bank": "03",
+      "target": "03B7DD",
+      "use": "03B66A",
+      "meaning": "Parent active table."
+    },
+    {
+      "at": "03B671",
+      "width": 2,
+      "bank": "03",
+      "target": "03BFAF",
+      "use": "03B66A",
+      "meaning": "Parent offset four."
+    },
+    {
+      "at": "03BC2F",
+      "width": 2,
+      "bank": "03",
+      "target": "03BC33",
+      "use": "03BC2C",
+      "meaning": "Spawn aligned shot."
+    },
+    {
+      "at": "03BC31",
+      "width": 2,
+      "bank": "03",
+      "target": "03BC4E",
+      "use": "03BC2C",
+      "meaning": "Wait."
+    },
+    {
+      "at": "80FB34",
+      "width": 3,
+      "bank": "03",
+      "target": "03E2C2",
+      "use": "80FB33",
+      "meaning": "Projectile bridge operand."
+    },
+    {
+      "at": "80FD87",
+      "width": 3,
+      "bank": "03",
+      "target": "03B65D",
+      "use": "80FD86",
+      "meaning": "Parent bridge operand."
+    },
+    {
+      "at": "03C00C",
+      "width": 3,
+      "bank": "00",
+      "target": "00DB1C",
+      "use": "03C00B",
+      "meaning": "Projectile search."
+    },
+    {
+      "at": "03B78F",
+      "width": 2,
+      "bank": "03",
+      "target": "03C008",
+      "use": "03B78E",
+      "meaning": "Stationary."
+    },
+    {
+      "at": "03B9AA",
+      "width": 2,
+      "bank": "03",
+      "target": "03C008",
+      "use": "03B9A9",
+      "meaning": "Offset stationary."
+    },
+    {
+      "at": "03B9D5",
+      "width": 2,
+      "bank": "03",
+      "target": "03C008",
+      "use": "03B9D4",
+      "meaning": "Height tracking."
+    },
+    {
+      "at": "03BADC",
+      "width": 2,
+      "bank": "03",
+      "target": "03C008",
+      "use": "03BADB",
+      "meaning": "Stationary."
+    },
+    {
+      "at": "03BC47",
+      "width": 2,
+      "bank": "03",
+      "target": "03C008",
+      "use": "03BC46",
+      "meaning": "Player alignment."
+    },
+    {
+      "at": "03BCAF",
+      "width": 2,
+      "bank": "03",
+      "target": "03C008",
+      "use": "03BCAE",
+      "meaning": "Alternating arcs."
+    },
+    {
+      "at": "03BF89",
+      "width": 2,
+      "bank": "03",
+      "target": "03C008",
+      "use": "03BF88",
+      "meaning": "Random pair."
+    },
+    {
+      "at": "03C18A",
+      "width": 2,
+      "bank": "03",
+      "target": "03C008",
+      "use": "03C189",
+      "meaning": "Stationary."
+    },
+    {
+      "at": "03E369",
+      "width": 2,
+      "bank": "03",
+      "target": "03E742",
+      "use": "03E368",
+      "meaning": "Set contact bytes."
+    },
+    {
+      "at": "03E6F4",
+      "width": 2,
+      "bank": "03",
+      "target": "03E725",
+      "use": "03E6F3",
+      "meaning": "Sample height."
+    },
+    {
+      "at": "03E6FD",
+      "width": 2,
+      "bank": "03",
+      "target": "03C0D0",
+      "use": "03E6FC",
+      "meaning": "Adjust facing."
+    },
+    {
+      "at": "03E64A",
+      "width": 3,
+      "bank": "00",
+      "target": "00D813",
+      "use": "03E649",
+      "meaning": "Bounds check."
+    },
+    {
+      "at": "03E653",
+      "width": 3,
+      "bank": "00",
+      "target": "00DB67",
+      "use": "03E652",
+      "meaning": "Shared release."
+    },
+    {
+      "at": "03B882",
+      "width": 2,
+      "bank": "03",
+      "target": "03BC2A",
+      "use": "03B7EB",
+      "meaning": "Aligned projectile."
+    },
+    {
+      "at": "03B884",
+      "width": 2,
+      "bank": "03",
+      "target": "03BC59",
+      "use": "03B7EB",
+      "meaning": "Alternating arcs."
+    },
+    {
+      "at": "03BC5E",
+      "width": 2,
+      "bank": "03",
+      "target": "03BC64",
+      "use": "03BC5B",
+      "meaning": "Set quota."
+    },
+    {
+      "at": "03BC60",
+      "width": 2,
+      "bank": "03",
+      "target": "03BC7D",
+      "use": "03BC5B",
+      "meaning": "Check status."
+    },
+    {
+      "at": "03BC62",
+      "width": 2,
+      "bank": "03",
+      "target": "03BCC5",
+      "use": "03BC5B",
+      "meaning": "Delay."
+    }
+  ],
+  "gaps": [
+    "The analysis establishes static creation and branch conditions. The scheduler mode, active overlaps, terrain outcomes and counter balance in a live encounter remain unmeasured.",
+    "Terrain flag tests describe the masks consumed by this code. The complete terrain sampler, contact response and external writers of the shared gate are outside this review."
+  ]
+}

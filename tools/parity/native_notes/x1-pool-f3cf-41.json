@@ -1,0 +1,1271 @@
+{
+  "id": "x1-pool-f3cf-41",
+  "game": "X1",
+  "title": "Family 1 selector $41 in stage $09, player trigger and delayed actor creation",
+  "summary": "X1 USA SHA1 449A00631208FBCC8D58209E66D0D488674B7FB1. The supplied 1,147 event tuples contain one family 1 selector $41 at stage $09 index 37 with parameter zero and integer position (2251,1301). The code waits for an exact player height and contact mask, briefly substitutes ID $69 on the same record, starts a falling sequence, requests type 3 ID $66 subtype 0 at (2178,1268) and waits on a shared flag. Each state returns to a guard which checks global progress and then the actor X coordinate. The shared initializer writes two bytes beyond the small record, and the creation call ignores allocation failure. Preserve the state update before removal, zero-on-entry timer tests and the final decrement from zero to $FF in a comparison model. The failure address is the first slot of the separate $1228 pool. The stage also places a subtype 6 instance of ID $66 at index 45, distinct from the subtype 0 request. On its own first dispatch, the requested body rewrites its coordinates to (2176,1280).",
+  "sources": [
+    "docs/parity/native-code/x1/x1-actor-scrap.md",
+    "docs/parity/native-code/x1/x1-actor-compressor.md",
+    "docs/parity/native-code/x1/x1-actor-death-rogumer-cannon.md",
+    "docs/parity/native-code/x1/x1-event-0c.md",
+    "docs/bosses/X1.md",
+    "docs/parity/native-code/x1/x1-actor-amenhopper.md"
+  ],
+  "blocks": [
+    {
+      "at": "80D35B",
+      "m": 8,
+      "x": 8,
+      "role": "Scan active records in the $1928 family.",
+      "notes": {
+        "80D35D": "Start at $1928.",
+        "80D360": "Point the direct page at the selected record.",
+        "80D365": "Skip inactive slots.",
+        "80D369": "Clear bit 7 of +$0E before dispatch.",
+        "80D36B": "Read the local family selector.",
+        "80D36D": "Double the byte for a word table.",
+        "80D36F": "Index $F3CF in program bank $80.",
+        "80D375": "Advance by $20 bytes.",
+        "80D378": "Stop at $1D08 exclusive after 31 slots."
+      },
+      "count": 19
+    },
+    {
+      "at": "80D380",
+      "m": 8,
+      "x": 8,
+      "role": "Alternate scan restricts full dispatch to negative active flags.",
+      "notes": {
+        "80D382": "Use the same slot base.",
+        "80D38A": "An inactive slot gets no processing.",
+        "80D38C": "Positive active flags bypass the controller.",
+        "80D390": "Clear status bit 7 for full dispatch.",
+        "80D396": "Use the same $F3CF word for $41.",
+        "80D399": "Continue at the stride logic."
+      },
+      "count": 14
+    },
+    {
+      "at": "80D39B",
+      "m": 8,
+      "x": 8,
+      "role": "Handle the positive-flag case and advance the alternate loop.",
+      "notes": {
+        "80D39D": "Skip presentation unless +$0E has its sign bit set.",
+        "80D39F": "Present the existing record without calling the state controller.",
+        "80D3A6": "Advance by $20.",
+        "80D3A9": "Compare with the same exclusive limit."
+      },
+      "count": 10
+    },
+    {
+      "at": "80F590",
+      "m": 8,
+      "x": 8,
+      "role": "Family 1 selector $41 long call bridge.",
+      "notes": {
+        "80F590": "Call bank $88 with the selected record in D.",
+        "80F594": "Resume the dispatch loop."
+      },
+      "count": 2
+    },
+    {
+      "at": "88E3DE",
+      "m": 8,
+      "x": 8,
+      "role": "Call the current state first and then decide whether to release the record.",
+      "notes": {
+        "88E3DE": "Use the current state byte directly as a word-table offset.",
+        "88E3E0": "Eight local subroutines return to the common guard.",
+        "88E3E3": "Recheck $1F7D even after a state changed data.",
+        "88E3E6": "Any nonzero value releases immediately.",
+        "88E3EA": "Read integer X from this record.",
+        "88E3EF": "Retain when the 16-bit subtraction X minus $0900 has its sign bit set.",
+        "88E3F3": "Tail-call the short release path."
+      },
+      "count": 10
+    },
+    {
+      "at": "88E3F7",
+      "m": 16,
+      "x": 8,
+      "role": "Retain this record after the coordinate test.",
+      "notes": {
+        "88E3F7": "Restore byte A.",
+        "88E3F9": "Return to the bank $80 bridge."
+      },
+      "count": 2
+    },
+    {
+      "at": "88E40A",
+      "m": 8,
+      "x": 8,
+      "role": "State $00 checks player position and contact before a temporary selector substitution.",
+      "notes": {
+        "88E40D": "Suppress setup if progress is nonzero.",
+        "88E411": "Read integer player Y.",
+        "88E417": "Require exact equality to $059F.",
+        "88E41E": "Isolate player contact mask 4.",
+        "88E420": "Remain in state 0 on a clear bit.",
+        "88E424": "Temporarily change the local ID to $69.",
+        "88E426": "Invoke the common routine while the temporary ID is active.",
+        "88E42C": "Restore ID $41 before returning to the directory.",
+        "88E430": "Select state 2.",
+        "88E432": "Call a shared service after restoring the ID.",
+        "88E438": "Set $1F49 to one.",
+        "88E43D": "Set $0C11 to $40."
+      },
+      "count": 22
+    },
+    {
+      "at": "88E440",
+      "m": 8,
+      "x": 8,
+      "role": "Merge state-zero returns from both accumulator widths.",
+      "notes": {
+        "88E440": "Restore byte A on all paths.",
+        "88E442": "Return to the post-state guard."
+      },
+      "count": 2
+    },
+    {
+      "at": "88E443",
+      "m": 8,
+      "x": 8,
+      "role": "State $02 starts a fall from rest.",
+      "notes": {
+        "88E443": "Clear $1F49 on this next controller invocation.",
+        "88E448": "Advance to state 4.",
+        "88E44C": "Zero both vertical velocity bytes.",
+        "88E44E": "Zero both horizontal velocity bytes.",
+        "88E454": "Write the low acceleration byte only.",
+        "88E458": "Request sequence 3.",
+        "88E45E": "Present the initial pose without integrating."
+      },
+      "count": 14
+    },
+    {
+      "at": "88E463",
+      "m": 8,
+      "x": 8,
+      "role": "State $04 integrates first, then tests the integer height.",
+      "notes": {
+        "88E463": "Apply the accelerated movement routine.",
+        "88E46B": "Compare integer Y to $059F.",
+        "88E46E": "Keep falling if the difference is negative.",
+        "88E473": "On reaching the threshold, write integer Y $059B and preserve the position fraction.",
+        "88E479": "Advance to state 6.",
+        "88E47D": "Seed the counter with four.",
+        "88E481": "Select sequence 1.",
+        "88E485": "Skip the separate advance call on this update."
+      },
+      "count": 15
+    },
+    {
+      "at": "88E488",
+      "m": 16,
+      "x": 8,
+      "role": "Advance the falling sequence and present either branch.",
+      "notes": {
+        "88E488": "Restore byte A for the falling branch.",
+        "88E48A": "Advance the existing sequence.",
+        "88E48E": "Present either the new landing pose or the advanced falling one."
+      },
+      "count": 4
+    },
+    {
+      "at": "88E493",
+      "m": 8,
+      "x": 8,
+      "role": "State $06 tests the counter before any decrement.",
+      "notes": {
+        "88E495": "A nonzero counter takes the countdown path.",
+        "88E499": "Zero selects sequence 0.",
+        "88E49F": "Select state 8.",
+        "88E4A3": "Seed 60. This transition is the fifth state-6 call from a seed of four.",
+        "88E4A5": "Present without advancing the new sequence."
+      },
+      "count": 9
+    },
+    {
+      "at": "88E4A8",
+      "m": 8,
+      "x": 8,
+      "role": "State $06 countdown and common presentation.",
+      "notes": {
+        "88E4A8": "Decrement even when the result will be zero.",
+        "88E4AA": "Advance the existing sequence.",
+        "88E4AE": "Present the current record."
+      },
+      "count": 4
+    },
+    {
+      "at": "88E4B3",
+      "m": 8,
+      "x": 8,
+      "role": "State $08 holds for 60 decrements before creation.",
+      "notes": {
+        "88E4B5": "Only an initially zero value reaches the request.",
+        "88E4B7": "Consume one update.",
+        "88E4B9": "Skip creation and present."
+      },
+      "count": 4
+    },
+    {
+      "at": "88E4EA",
+      "m": 8,
+      "x": 8,
+      "role": "State $0A waits for counter expiry and the sign gate.",
+      "notes": {
+        "88E4EC": "Check the counter before inspecting the global byte.",
+        "88E4F1": "If $1F2C is negative remain at zero without decrementing.",
+        "88E4F5": "Enter state $0C when allowed.",
+        "88E4F9": "Write 1 to $1F3F.",
+        "88E501": "Set horizontal speed to $0400.",
+        "88E507": "Set a fresh 60 count.",
+        "88E509": "Present without moving."
+      },
+      "count": 15
+    },
+    {
+      "at": "88E50C",
+      "m": 8,
+      "x": 8,
+      "role": "State $0A countdown and shared presentation.",
+      "notes": {
+        "88E50C": "Decrement only when the counter was nonzero.",
+        "88E50E": "Present on countdown, blocked or successful updates."
+      },
+      "count": 3
+    },
+    {
+      "at": "88E513",
+      "m": 8,
+      "x": 8,
+      "role": "State $0C changes pose on the sixty-first call and still decrements.",
+      "notes": {
+        "88E515": "Nonzero values skip the transition.",
+        "88E519": "Select state $0E.",
+        "88E51D": "Request sequence 6.",
+        "88E523": "Set mask $40 without disturbing the other attributes.",
+        "88E527": "The transition reaches this decrement with zero, so +$0C becomes $FF.",
+        "88E529": "Advance the current sequence even on the transition update.",
+        "88E52D": "Present before the outer guard."
+      },
+      "count": 13
+    },
+    {
+      "at": "88E532",
+      "m": 8,
+      "x": 8,
+      "role": "State $0E moves until the guard releases the record.",
+      "notes": {
+        "88E532": "Integrate position.",
+        "88E536": "Advance the sequence.",
+        "88E53A": "Present even on a final update that reaches the release threshold."
+      },
+      "count": 4
+    },
+    {
+      "at": "828398",
+      "m": 8,
+      "x": 8,
+      "role": "Short release called by the post-state guard.",
+      "notes": {
+        "82839A": "Clear the activation and primary state word.",
+        "82839C": "Clear the next two state bytes.",
+        "82839E": "Clear the status word. The remaining record is not wiped here."
+      },
+      "count": 6
+    },
+    {
+      "at": "88E4BC",
+      "m": 8,
+      "x": 8,
+      "role": "State $08 creates a type 3 record on the sixty-first call.",
+      "notes": {
+        "88E4BC": "Widen both indexes.",
+        "88E4BE": "Request a type 3 record. No conditional branch checks the return code.",
+        "88E4C2": "Increment the byte at the returned X address even on exhaustion.",
+        "88E4C7": "Set the new ID to $66.",
+        "88E4CA": "Set subtype zero, distinct from the placed $66 subtype 6.",
+        "88E4D2": "Use fixed X $0882, independent of this controller position.",
+        "88E4D8": "Use fixed Y $04F4.",
+        "88E4DB": "Restore byte indexes and accumulator.",
+        "88E4DF": "Load a new 60 count.",
+        "88E4E3": "Advance to $0A even if the allocator reported failure.",
+        "88E4E5": "Both the delay and creation paths present the controller."
+      },
+      "count": 18
+    },
+    {
+      "at": "828321",
+      "m": 8,
+      "x": 16,
+      "role": "Determine the allocation result on a full type 3 pool.",
+      "notes": {
+        "828323": "Scan from $0E68 with wide registers.",
+        "828326": "Test activation and primary state together as a word.",
+        "828329": "A zero word returns a free slot.",
+        "82832D": "Each record occupies $40 bytes.",
+        "828331": "Stop at $1228 exclusive after 15 possible slots.",
+        "828338": "On exhaustion return A equal to 1 and leave X at $1228.",
+        "82833A": "The caller uses X without checking Z."
+      },
+      "count": 13
+    },
+    {
+      "at": "82833B",
+      "m": 16,
+      "x": 16,
+      "role": "Successful type 3 allocator return.",
+      "notes": {
+        "82833B": "Set both the M and Z flags. X still holds the free slot."
+      },
+      "count": 2
+    },
+    {
+      "at": "82827D",
+      "m": 8,
+      "x": 8,
+      "role": "Inspect the shared initialization performed under temporary selector $69.",
+      "notes": {
+        "82827F": "Write primary state 2.",
+        "828283": "Write 3 at D+$28, beyond the $20-byte family 1 record.",
+        "828287": "Convert ID $69 to zero-based index $68.",
+        "828288": "Double to byte offset $D0.",
+        "82828A": "Read the group byte from DB:$A6B4, $A8 with assumed DB $86.",
+        "82828D": "Store the group at +$16.",
+        "82828F": "Read its companion lookup index from DB:$A6B5, $9B with the same bank.",
+        "828293": "Fetch a parameter through the long table $7F:8200.",
+        "828299": "Fetch the attribute byte through $7F:8300.",
+        "82829F": "Clear D+$30, also outside this record.",
+        "8282A3": "Clear horizontal velocity.",
+        "8282A5": "Clear vertical velocity.",
+        "8282A7": "Clear the full acceleration word before the later low-byte write."
+      },
+      "count": 23
+    },
+    {
+      "at": "849FE6",
+      "m": 8,
+      "x": 8,
+      "role": "Verify player-side writes when the trigger first succeeds.",
+      "notes": {
+        "849FE8": "Store $1E at player +$02.",
+        "849FEB": "Clear player +$03.",
+        "849FEE": "Copy $1E to $0C16."
+      },
+      "count": 5
+    },
+    {
+      "at": "82823E",
+      "m": 8,
+      "x": 8,
+      "role": "Verify the positive horizontal branch used by state $0E.",
+      "notes": {
+        "82823F": "Widen A and clear carry.",
+        "828243": "Add velocity to X fraction and integer low byte.",
+        "82824B": "A negative horizontal speed would take the other branch.",
+        "82824F": "Propagate the carry into integer X high byte.",
+        "828253": "Restore the entry status."
+      },
+      "count": 12
+    },
+    {
+      "at": "80D3F3",
+      "m": 8,
+      "x": 8,
+      "role": "Identify the separate slot range starting at the allocation failure address.",
+      "notes": {
+        "80D3F5": "The type 3 failure address $1228 is the first slot here.",
+        "80D3FF": "This loop calls a different directory prelude.",
+        "80D405": "Its own stride is $40.",
+        "80D408": "The next pool starts at $1428."
+      },
+      "count": 14
+    },
+    {
+      "at": "80D500",
+      "m": 8,
+      "x": 8,
+      "role": "Identify the pool for the successful allocation.",
+      "notes": {
+        "80D502": "Start at $0E68.",
+        "80D50C": "Dispatch an active body with D pointing to it.",
+        "80D512": "Step one $40-byte record.",
+        "80D515": "Stop before $1228."
+      },
+      "count": 14
+    },
+    {
+      "at": "80D546",
+      "m": 8,
+      "x": 8,
+      "role": "Follow the requested type 3 selector on a later dispatch.",
+      "notes": {
+        "80D54A": "Snapshot integer X.",
+        "80D54E": "Snapshot integer Y.",
+        "80D554": "Clear the high visibility bit.",
+        "80D556": "Read the body selector.",
+        "80D558": "Double the ID.",
+        "80D55A": "Type 3 ID $66 uses $F8F3 plus $CC in program bank $80."
+      },
+      "count": 12
+    },
+    {
+      "at": "80FBC5",
+      "m": 8,
+      "x": 8,
+      "role": "Type 3 actor $66 bridge.",
+      "notes": {
+        "80FBC5": "The new actor enters bank $88 through its own bridge.",
+        "80FBC9": "Return to the body scan."
+      },
+      "count": 2
+    },
+    {
+      "at": "88D1B1",
+      "m": 8,
+      "x": 8,
+      "role": "Confirm that the new body uses a separate primary state machine.",
+      "notes": {
+        "88D1B1": "This +$01 belongs to the new $40-byte body.",
+        "88D1B3": "Select the body state.",
+        "88D1B6": "Invoke the shared post-state service.",
+        "88D1BC": "Keep the low six attribute bits.",
+        "88D1BE": "Merge the local +$33 byte.",
+        "88D1C0": "Write the attributes back."
+      },
+      "count": 8
+    },
+    {
+      "at": "8281E8",
+      "m": 8,
+      "x": 8,
+      "role": "Vertical acceleration used by the falling state.",
+      "notes": {
+        "8281EC": "Read the acceleration word.",
+        "8281EE": "Use just the low byte.",
+        "8281F1": "Subtract the old vertical speed then negate to obtain old speed minus acceleration.",
+        "8281F7": "Store the new signed speed.",
+        "8281F9": "Continue to the shared integrator."
+      },
+      "count": 10
+    },
+    {
+      "at": "82820B",
+      "m": 16,
+      "x": 8,
+      "role": "Integrate signed X and subtract signed vertical speed from the position.",
+      "notes": {
+        "82820F": "Add horizontal speed to the fractional and low integer bytes.",
+        "828217": "Test the sign byte.",
+        "82821E": "Store the adjusted X high byte.",
+        "828225": "Subtract the vertical speed, so negative speeds move downward.",
+        "828227": "Store the fraction and integer low byte.",
+        "82822E": "Check the speed sign.",
+        "828237": "Subtract the sign extension with borrow.",
+        "82823A": "Save integer Y high byte.",
+        "82823C": "Restore incoming processor state."
+      },
+      "count": 25
+    },
+    {
+      "at": "88D1C9",
+      "m": 8,
+      "x": 8,
+      "role": "The requested body overwrites both integer coordinates and chooses an action.",
+      "notes": {
+        "88D1C9": "Initialize with the real body ID $66. This record has room for +$28 and +$30.",
+        "88D1CF": "Set +$10 to $51.",
+        "88D1D1": "Clear the lookup parameter.",
+        "88D1D5": "Set +$12 to 6.",
+        "88D1D7": "Copy 6 to +$30.",
+        "88D1DB": "Select attribute mask $40.",
+        "88D1E1": "Set +$27 to $7F.",
+        "88D1E3": "Clear the local gate byte.",
+        "88D1EC": "Set +$20 to word $D7BD.",
+        "88D1F1": "Store word $A96E at +$31.",
+        "88D1F6": "Write acceleration word $0040.",
+        "88D1FB": "Replace the requested X with $0880.",
+        "88D200": "Replace the requested Y with $0500.",
+        "88D206": "Use the subtype as the initial action offset.",
+        "88D20D": "Preserve that choice unless progress equals 2.",
+        "88D211": "In that case override the action with $0E."
+      },
+      "count": 34
+    },
+    {
+      "at": "88D214",
+      "m": 8,
+      "x": 8,
+      "role": "Dispatch the active body and check its local service gate.",
+      "notes": {
+        "88D214": "The newly requested subtype starts with offset zero unless overridden.",
+        "88D216": "Call the selected action.",
+        "88D21D": "Skip $84:91BE when bit 5 of +$3B is set.",
+        "88D223": "Present after the local action."
+      },
+      "count": 8
+    },
+    {
+      "at": "88D238",
+      "m": 8,
+      "x": 8,
+      "role": "Follow the requested subtype-zero action.",
+      "notes": {
+        "88D238": "Read the phase in the new body.",
+        "88D23A": "Zero, 2 and 4 select three short phases."
+      },
+      "count": 2
+    },
+    {
+      "at": "88D243",
+      "m": 8,
+      "x": 8,
+      "role": "Initialize the first phase when +$03 is zero.",
+      "notes": {
+        "88D245": "Set phase 2.",
+        "88D249": "Clear the low vertical speed byte.",
+        "88D24D": "Set the high byte to $F8, yielding $F800.",
+        "88D251": "Issue command $0E.",
+        "88D257": "Request sequence $0E."
+      },
+      "count": 11
+    },
+    {
+      "at": "88D25C",
+      "m": 8,
+      "x": 8,
+      "role": "Wait for body contact mask 4.",
+      "notes": {
+        "88D25E": "Test bit 2 of the child contact byte.",
+        "88D260": "A clear bit skips the phase change.",
+        "88D264": "Advance to phase 4.",
+        "88D268": "Set sequence $0D.",
+        "88D26C": "Both paths call the same movement service."
+      },
+      "count": 9
+    },
+    {
+      "at": "88D271",
+      "m": 8,
+      "x": 8,
+      "role": "Transition on the sign of sequence status.",
+      "notes": {
+        "88D273": "Continue advancing while the value is nonnegative.",
+        "88D277": "Set action 2 when negative.",
+        "88D279": "Clear the phase for that next action.",
+        "88D27B": "Advance the sequence on either path."
+      },
+      "count": 7
+    },
+    {
+      "at": "88D803",
+      "m": 8,
+      "x": 8,
+      "role": "Body state 4 releases the main slot.",
+      "notes": {
+        "88D803": "Invoke the shared short clear.",
+        "88D807": "Return to this body wrapper."
+      },
+      "count": 2
+    }
+  ],
+  "fields": [
+    {
+      "base": "Family 1 record in D",
+      "offset": "+$00",
+      "size": 1,
+      "meaning": "Nonzero activates the ordinary scan. Only negative flags receive the full update in the alternate scan.",
+      "refs": [
+        "80D363",
+        "80D388",
+        "80D38C"
+      ]
+    },
+    {
+      "base": "Family 1 record in D",
+      "offset": "+$01",
+      "size": 1,
+      "meaning": "Even byte offset into eight program-bank words, from zero through $0E. Each state advances through an explicit store.",
+      "refs": [
+        "88E3DE",
+        "88E430",
+        "88E448",
+        "88E479",
+        "88E49F",
+        "88E4E3",
+        "88E4F5",
+        "88E519"
+      ]
+    },
+    {
+      "base": "Family 1 record in D",
+      "offset": "+$04",
+      "size": 3,
+      "meaning": "X fraction followed by the two-byte integer. Entry checks only integer X after the current state returns.",
+      "refs": [
+        "88E3EA",
+        "828241",
+        "828245",
+        "828251"
+      ]
+    },
+    {
+      "base": "Family 1 record in D",
+      "offset": "+$07",
+      "size": 3,
+      "meaning": "Y fraction followed by integer Y. The threshold and correction operate on the integer only.",
+      "refs": [
+        "88E469",
+        "88E473"
+      ]
+    },
+    {
+      "base": "Family 1 record in D",
+      "offset": "+$0A",
+      "size": 1,
+      "meaning": "Family-local selector $41. Substitution of $69 during initialization supplies a lookup key, with no dispatch to a second handler in between.",
+      "refs": [
+        "80D36B",
+        "80D392",
+        "88E424",
+        "828285",
+        "88E42C"
+      ]
+    },
+    {
+      "base": "Family 1 record in D",
+      "offset": "+$0C",
+      "size": 1,
+      "meaning": "Countdown values 4, 60, 60 and 60. State $0A can wait at zero. State $0C decrements again on transition to $0E.",
+      "refs": [
+        "88E47D",
+        "88E4A8",
+        "88E4A3",
+        "88E4B7",
+        "88E4DF",
+        "88E50C",
+        "88E507",
+        "88E527"
+      ]
+    },
+    {
+      "base": "Family 1 record in D",
+      "offset": "+$0E",
+      "size": 1,
+      "meaning": "Bit 7 is cleared before a full update. The alternate pass can call presentation alone for a positive active flag and negative status.",
+      "refs": [
+        "80D369",
+        "80D390",
+        "80D39B",
+        "80D39D"
+      ]
+    },
+    {
+      "base": "Family 1 record in D",
+      "offset": "+$11",
+      "size": 1,
+      "meaning": "Attributes come from the second table lookup during initialization. The transition to travel forces mask $40.",
+      "refs": [
+        "82829D",
+        "88E523",
+        "88E525"
+      ]
+    },
+    {
+      "base": "Family 1 record in D",
+      "offset": "+$16",
+      "size": 1,
+      "meaning": "Group byte selected from the temporary ID row. The sequence setter uses it for a three-byte directory entry at $AF:A000 plus three times the group.",
+      "refs": [
+        "82828A",
+        "82828D",
+        "88E458",
+        "88E481",
+        "88E499",
+        "88E51D"
+      ]
+    },
+    {
+      "base": "Family 1 record in D",
+      "offset": "+$18",
+      "size": 1,
+      "meaning": "Parameter loaded at $7F:8200 plus the companion row index.",
+      "refs": [
+        "82828F",
+        "828293",
+        "828297"
+      ]
+    },
+    {
+      "base": "Family 1 record in D",
+      "offset": "+$1A",
+      "size": 2,
+      "meaning": "Horizontal speed in units of 1/256 pixel per integration. $0400 adds four pixels on each state-$0E call.",
+      "refs": [
+        "8282A3",
+        "88E44E",
+        "88E501",
+        "828243"
+      ]
+    },
+    {
+      "base": "Family 1 record in D",
+      "offset": "+$1C",
+      "size": 2,
+      "meaning": "Vertical velocity cleared before falling. The accelerated movement helper subtracts +$1E from this word before the position update.",
+      "refs": [
+        "8282A5",
+        "88E44C",
+        "88E463"
+      ]
+    },
+    {
+      "base": "Family 1 record in D",
+      "offset": "+$1E",
+      "size": 2,
+      "meaning": "Acceleration word cleared in setup. The falling state uses its low byte at $40, one quarter pixel per update squared.",
+      "refs": [
+        "8282A7",
+        "88E454",
+        "88E463"
+      ]
+    },
+    {
+      "base": "Caller direct page D",
+      "offset": "+$28",
+      "size": 1,
+      "meaning": "The shared initializer writes 3 here. With this pool stride that aliases offset +$08 in the following record address, even if it is inactive.",
+      "refs": [
+        "88E426",
+        "828283"
+      ]
+    },
+    {
+      "base": "Caller direct page D",
+      "offset": "+$30",
+      "size": 1,
+      "meaning": "The same call clears the byte at the next record address plus $10. In the final slot both extra writes pass the end of the pool.",
+      "refs": [
+        "88E426",
+        "82829F"
+      ]
+    },
+    {
+      "base": "Player $0BA8",
+      "offset": "+$08",
+      "size": 2,
+      "meaning": "Integer Y at $0BB0 must equal $059F, decimal 1439.",
+      "refs": [
+        "88E411",
+        "88E414",
+        "88E417"
+      ]
+    },
+    {
+      "base": "Player $0BA8",
+      "offset": "+$2B",
+      "size": 1,
+      "meaning": "Contact byte at $0BD3. The height check is followed by a nonzero test of mask $04.",
+      "refs": [
+        "88E41B",
+        "88E41E",
+        "88E420"
+      ]
+    },
+    {
+      "base": "Player $0BA8",
+      "offset": "+$02",
+      "size": 2,
+      "meaning": "The trigger calls the shared state setter which writes $1E then zero to these two bytes.",
+      "refs": [
+        "88E432",
+        "849FE8",
+        "849FEB"
+      ]
+    },
+    {
+      "base": "Low RAM",
+      "offset": "$0C11",
+      "size": 1,
+      "meaning": "Set to $40 after selecting the player state.",
+      "refs": [
+        "88E43D"
+      ]
+    },
+    {
+      "base": "Low RAM",
+      "offset": "$0C16",
+      "size": 1,
+      "meaning": "The shared player state setter stores $1E here as well.",
+      "refs": [
+        "849FEE"
+      ]
+    },
+    {
+      "base": "Low RAM",
+      "offset": "$1F49",
+      "size": 1,
+      "meaning": "Set to one on a successful trigger and cleared in state 2 on the next actual call.",
+      "refs": [
+        "88E438",
+        "88E443"
+      ]
+    },
+    {
+      "base": "Low RAM",
+      "offset": "$1F7D",
+      "size": 1,
+      "meaning": "Encounter progress. Any nonzero value both inhibits initial setup and forces release after state processing.",
+      "refs": [
+        "88E3E3",
+        "88E3E6",
+        "88E40A",
+        "88E40D"
+      ]
+    },
+    {
+      "base": "Low RAM",
+      "offset": "$1F2C",
+      "size": 1,
+      "meaning": "A negative value blocks state $0A from advancing even after the timer expires.",
+      "refs": [
+        "88E4EE",
+        "88E4F1"
+      ]
+    },
+    {
+      "base": "Low RAM",
+      "offset": "$1F3F",
+      "size": 1,
+      "meaning": "The satisfied gate writes one here before assigning horizontal velocity.",
+      "refs": [
+        "88E4F9"
+      ]
+    },
+    {
+      "base": "Record returned in X",
+      "offset": "+$00",
+      "size": 1,
+      "meaning": "Activation is incremented even when X is the exclusive end address $1228.",
+      "refs": [
+        "828331",
+        "828338",
+        "88E4C2"
+      ]
+    },
+    {
+      "base": "Record returned in X",
+      "offset": "+$0A",
+      "size": 2,
+      "meaning": "Type 3 ID $66 and subtype $00. No direct parent pointer is written in this call.",
+      "refs": [
+        "88E4C7",
+        "88E4CA"
+      ]
+    },
+    {
+      "base": "Record returned in X",
+      "offset": "+$05",
+      "size": 2,
+      "meaning": "Fixed integer X $0882, decimal 2178.",
+      "refs": [
+        "88E4D2"
+      ]
+    },
+    {
+      "base": "Record returned in X",
+      "offset": "+$08",
+      "size": 2,
+      "meaning": "Fixed integer Y $04F4, decimal 1268.",
+      "refs": [
+        "88E4D8"
+      ]
+    },
+    {
+      "base": "Type 3 child in D",
+      "offset": "+$01",
+      "size": 1,
+      "meaning": "Primary byte offset into the child state table. The allocator success test includes this byte in the required zero word.",
+      "refs": [
+        "828326",
+        "88D1B1",
+        "88D1B3"
+      ]
+    },
+    {
+      "base": "Type 3 child in D",
+      "offset": "+$33",
+      "size": 1,
+      "meaning": "Attribute bits ORed with the low six bits of child +$11. This offset belongs to the body pool.",
+      "refs": [
+        "88D1BE",
+        "88D1C0"
+      ]
+    },
+    {
+      "base": "Type 3 child in D",
+      "offset": "+$02",
+      "size": 1,
+      "meaning": "Active action selector inherits the subtype unless $1F7D equals 2. Then it starts at $0E.",
+      "refs": [
+        "88D204",
+        "88D206",
+        "88D20D",
+        "88D211",
+        "88D214",
+        "88D277"
+      ]
+    },
+    {
+      "base": "Type 3 child in D",
+      "offset": "+$03",
+      "size": 1,
+      "meaning": "Action-zero phase byte. The request and shown initialization leave it untouched, so fresh phase zero depends on slot state.",
+      "refs": [
+        "88D238",
+        "88D245",
+        "88D264",
+        "88D279"
+      ]
+    },
+    {
+      "base": "Type 3 child in D",
+      "offset": "+$05",
+      "size": 2,
+      "meaning": "The first initialization replaces the request coordinates with integer X 2176.",
+      "refs": [
+        "88D1FB"
+      ]
+    },
+    {
+      "base": "Type 3 child in D",
+      "offset": "+$08",
+      "size": 2,
+      "meaning": "The first initialization writes integer Y 1280.",
+      "refs": [
+        "88D200"
+      ]
+    },
+    {
+      "base": "Type 3 child in D",
+      "offset": "+$1C",
+      "size": 2,
+      "meaning": "The phase-zero handler writes vertical speed $F800 in two byte stores.",
+      "refs": [
+        "88D249",
+        "88D24D"
+      ]
+    },
+    {
+      "base": "Type 3 child in D",
+      "offset": "+$2B",
+      "size": 1,
+      "meaning": "Contact mask 4 advances the first action to phase 4.",
+      "refs": [
+        "88D25C",
+        "88D25E"
+      ]
+    },
+    {
+      "base": "Type 3 child in D",
+      "offset": "+$3B",
+      "size": 1,
+      "meaning": "Cleared in setup. Bit 5 suppresses the post-action service when set.",
+      "refs": [
+        "88D1E3",
+        "88D219",
+        "88D21D"
+      ]
+    }
+  ],
+  "pointers": [
+    {
+      "at": "80F451",
+      "width": 2,
+      "target": "80F590",
+      "use": "80D36F",
+      "meaning": "Selector $41 gives byte offset $82 into bank $80 table $F3CF.",
+      "bank": "80"
+    },
+    {
+      "at": "80F591",
+      "width": 3,
+      "target": "88E3DE",
+      "use": "80F590",
+      "meaning": "Long call to the family 1 controller."
+    },
+    {
+      "at": "88E3F4",
+      "width": 3,
+      "target": "828398",
+      "use": "88E3F3",
+      "meaning": "Short release after state processing."
+    },
+    {
+      "at": "88E3FA",
+      "width": 2,
+      "target": "88E40A",
+      "use": "88E3E0",
+      "meaning": "Check the player trigger.",
+      "bank": "88"
+    },
+    {
+      "at": "88E3FC",
+      "width": 2,
+      "target": "88E443",
+      "use": "88E3E0",
+      "meaning": "Initialize the fall.",
+      "bank": "88"
+    },
+    {
+      "at": "88E3FE",
+      "width": 2,
+      "target": "88E463",
+      "use": "88E3E0",
+      "meaning": "Update and land.",
+      "bank": "88"
+    },
+    {
+      "at": "88E400",
+      "width": 2,
+      "target": "88E493",
+      "use": "88E3E0",
+      "meaning": "Delay four decrements.",
+      "bank": "88"
+    },
+    {
+      "at": "88E402",
+      "width": 2,
+      "target": "88E4B3",
+      "use": "88E3E0",
+      "meaning": "Delay then allocate a record.",
+      "bank": "88"
+    },
+    {
+      "at": "88E404",
+      "width": 2,
+      "target": "88E4EA",
+      "use": "88E3E0",
+      "meaning": "Wait on the counter and shared sign gate.",
+      "bank": "88"
+    },
+    {
+      "at": "88E406",
+      "width": 2,
+      "target": "88E513",
+      "use": "88E3E0",
+      "meaning": "Delay before motion.",
+      "bank": "88"
+    },
+    {
+      "at": "88E408",
+      "width": 2,
+      "target": "88E532",
+      "use": "88E3E0",
+      "meaning": "Travel until released.",
+      "bank": "88"
+    },
+    {
+      "at": "88E427",
+      "width": 3,
+      "target": "82827D",
+      "use": "88E426",
+      "meaning": "Shared initializer called with the local ID temporarily set to $69."
+    },
+    {
+      "at": "88E433",
+      "width": 3,
+      "target": "849FE6",
+      "use": "88E432",
+      "meaning": "Player state setter."
+    },
+    {
+      "at": "88E459",
+      "width": 3,
+      "target": "848F07",
+      "use": "88E458",
+      "meaning": "Sequence setter called with sequence 3."
+    },
+    {
+      "at": "88E45F",
+      "width": 3,
+      "target": "8280B4",
+      "use": "88E45E",
+      "meaning": "Camera-relative presentation checks X in -32 through 287 and Y in -16 through 239."
+    },
+    {
+      "at": "88E464",
+      "width": 3,
+      "target": "8281E8",
+      "use": "88E463",
+      "meaning": "Apply vertical acceleration and integrate."
+    },
+    {
+      "at": "88E48B",
+      "width": 3,
+      "target": "848EEA",
+      "use": "88E48A",
+      "meaning": "Advance the sequence on delay expiry."
+    },
+    {
+      "at": "88E4BF",
+      "width": 3,
+      "target": "828321",
+      "use": "88E4BE",
+      "meaning": "Request a type 3 record in the main pool."
+    },
+    {
+      "at": "88E533",
+      "width": 3,
+      "target": "82823E",
+      "use": "88E532",
+      "meaning": "Integrate the X coordinate only."
+    },
+    {
+      "at": "80F9BF",
+      "width": 2,
+      "target": "80FBC5",
+      "use": "80D55A",
+      "meaning": "Type 3 ID $66 has byte offset $CC.",
+      "bank": "80"
+    },
+    {
+      "at": "80FBC6",
+      "width": 3,
+      "target": "88D1B1",
+      "use": "80FBC5",
+      "meaning": "Separate long call for the requested type 3 body."
+    },
+    {
+      "at": "88D1C3",
+      "width": 2,
+      "target": "88D1C9",
+      "use": "88D1B3",
+      "meaning": "Initial state of the requested body.",
+      "bank": "88"
+    },
+    {
+      "at": "88D1C5",
+      "width": 2,
+      "target": "88D214",
+      "use": "88D1B3",
+      "meaning": "Child state 2.",
+      "bank": "88"
+    },
+    {
+      "at": "88D1C7",
+      "width": 2,
+      "target": "88D803",
+      "use": "88D1B3",
+      "meaning": "Child state 4.",
+      "bank": "88"
+    },
+    {
+      "at": "82828B",
+      "width": 2,
+      "target": "86A5E4",
+      "use": "82828A",
+      "meaning": "DB $86 supplies the two-byte initialization table base. The caller temporarily uses offset $D0.",
+      "bank": "86"
+    },
+    {
+      "at": "88D228",
+      "width": 2,
+      "target": "88D238",
+      "use": "88D216",
+      "meaning": "Subtype zero enters the first action.",
+      "bank": "88"
+    },
+    {
+      "at": "88D22A",
+      "width": 2,
+      "target": "88D280",
+      "use": "88D216",
+      "meaning": "Action 2 follows the first phase chain.",
+      "bank": "88"
+    },
+    {
+      "at": "88D22C",
+      "width": 2,
+      "target": "88D301",
+      "use": "88D216",
+      "meaning": "Action 4.",
+      "bank": "88"
+    },
+    {
+      "at": "88D22E",
+      "width": 2,
+      "target": "88D352",
+      "use": "88D216",
+      "meaning": "Action 6 is selected by the separately placed subtype 6 unless progress overrides it.",
+      "bank": "88"
+    },
+    {
+      "at": "88D230",
+      "width": 2,
+      "target": "88D3C7",
+      "use": "88D216",
+      "meaning": "Action 8.",
+      "bank": "88"
+    },
+    {
+      "at": "88D232",
+      "width": 2,
+      "target": "88D424",
+      "use": "88D216",
+      "meaning": "Action $0A.",
+      "bank": "88"
+    },
+    {
+      "at": "88D234",
+      "width": 2,
+      "target": "88D531",
+      "use": "88D216",
+      "meaning": "Action $0C.",
+      "bank": "88"
+    },
+    {
+      "at": "88D236",
+      "width": 2,
+      "target": "88D672",
+      "use": "88D216",
+      "meaning": "Action $0E is forced when $1F7D equals 2.",
+      "bank": "88"
+    },
+    {
+      "at": "88D23D",
+      "width": 2,
+      "target": "88D243",
+      "use": "88D23A",
+      "meaning": "Initialize the phase.",
+      "bank": "88"
+    },
+    {
+      "at": "88D23F",
+      "width": 2,
+      "target": "88D25C",
+      "use": "88D23A",
+      "meaning": "Test contact.",
+      "bank": "88"
+    },
+    {
+      "at": "88D241",
+      "width": 2,
+      "target": "88D271",
+      "use": "88D23A",
+      "meaning": "Test sequence status.",
+      "bank": "88"
+    }
+  ],
+  "gaps": [
+    "A static placement and controller path do not establish the update at which the player meets the trigger. The timing described counts calls to this record, excluding updates where the alternate scan skips it.",
+    "With the supplied coordinates, initially zero fractional Y, uninterrupted calls, cleared $1F7D and an open $1F2C gate, the fall reaches the threshold on integration 33. The four timer states last 5, 61, 61 and 61 calls. The final 14 X additions take 2251 to 2307. This implies release on call 237 counting the successful trigger as call 1, before considering any external changes.",
+    "The main pool exhaustion path statically targets $1228, $1232, $1233, $122D and $1230. Whether this specific encounter can actually exhaust the pool is unresolved. The two writes beyond D+$1F during setup likewise depend on the allocated record and its neighbors.",
+    "The local boss inventory identifies the placed $66/06 row as Vile on foot. This listing distinguishes the dynamically requested $66/00 subtype and leaves the family 1 $41 display identity unassigned.",
+    "The linked body listing follows its initialization and first action. Later actions and the full shared-flag lifecycle remain outside this review. The layout of the common initializer assumes data bank $86."
+  ]
+}

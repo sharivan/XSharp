@@ -1,0 +1,1013 @@
+{
+  "id": "x3-pool-f527-24",
+  "game": "X3",
+  "title": "Hamma Hamma mace links and their shared owner word",
+  "summary": "X3 USA SHA-1 B226F7EC59283B05C1E276E2F433893F45027CAC. The type 1 selector $24 has no direct placements. Its producer is Hamma Hamma hostile projectile $15, verified through the separate $F8D8 table. The body, type 3 ID $2D, has 30 placements in stages $06, $08, $09, $0A and $0E. The mace attempts four independent links in order, using signed half plus quarter, half, quarter and zero velocity. Failure stops subsequent requests and sends the mace to action six, so newly initialized links that observe that action remove themselves. Each surviving link moves for 14 or 24 updates, waits for action four, then reverses at half speed without moving on the reversal update. HammaHammaLink.cs reflects this order. Its falling path deserves a separate check.",
+  "sources": [
+    "EnemyExtractor/RomImage.cs",
+    "MegaEDXCore/MegaEDX/MMXCore.cs",
+    "docs/enemies/native/review/X3-HammaHamma.md",
+    "docs/parity/x3-basic-buster-source.json",
+    "XSharp.Enemies.X3/Enemies/Functional/HammaHammaLink.cs",
+    "XSharp.Enemies.X3/Enemies/Functional/HammaHammaMace.cs"
+  ],
+  "blocks": [
+    {
+      "at": "80DB07",
+      "m": 8,
+      "x": 8,
+      "role": "Walk all forty small records.",
+      "notes": {
+        "80DB09": "First direct page is $1818.",
+        "80DB0C": "D selects the current record.",
+        "80DB0D": "Both accumulator and indexes are bytes at dispatch.",
+        "80DB11": "Skip inactive records.",
+        "80DB15": "Clear bit 7 of the previous status.",
+        "80DB17": "Use the current slot selector.",
+        "80DB1B": "Call the bank $80 word selected by twice the ID.",
+        "80DB21": "Step by $20 bytes.",
+        "80DB24": "The exclusive limit is $1D18."
+      },
+      "count": 19
+    },
+    {
+      "at": "80DB2C",
+      "m": 8,
+      "x": 8,
+      "role": "Distinguish full processing from the restricted pass.",
+      "notes": {
+        "80DB36": "Zero slots always skip.",
+        "80DB38": "An active byte with bit 7 clear bypasses the controller.",
+        "80DB3C": "Clear the prior status flag before a full update.",
+        "80DB42": "Negative active bytes use the same indexed table.",
+        "80DB45": "Continue at the slot advance."
+      },
+      "count": 14
+    },
+    {
+      "at": "80DB47",
+      "m": 8,
+      "x": 8,
+      "role": "Process the restricted resubmission and common advance.",
+      "notes": {
+        "80DB49": "A prior status with bit 7 clear skips the service.",
+        "80DB4B": "Resubmit without advancing the controller states.",
+        "80DB52": "Keep the same $20 stride.",
+        "80DB55": "Stop at the same exclusive limit."
+      },
+      "count": 10
+    },
+    {
+      "at": "80F65E",
+      "m": 8,
+      "x": 8,
+      "role": "Bridge the indexed short call to the controller.",
+      "notes": {
+        "80F65E": "The long operand resolves to $01:F9DB.",
+        "80F662": "Return to the slot loop after the controller returns long."
+      },
+      "count": 2
+    },
+    {
+      "at": "01F9DB",
+      "m": 8,
+      "x": 8,
+      "role": "Index the stage using a raw even byte.",
+      "notes": {
+        "01F9DB": "Load +$01 into byte X.",
+        "01F9DD": "Near call through three program-bank words. The case returns via RTS.",
+        "01F9E0": "Long return to the bank $80 bridge."
+      },
+      "count": 3
+    },
+    {
+      "at": "01F9E7",
+      "m": 8,
+      "x": 8,
+      "role": "Reject initialization when the linked action is six.",
+      "notes": {
+        "01F9E9": "Read the owner address with word indexes.",
+        "01F9EB": "Read a byte at owner +$02 before checking activation.",
+        "01F9F2": "The SEP affects X width and preserves the comparison result.",
+        "01F9F4": "Clean up immediately if the action is six."
+      },
+      "count": 8
+    },
+    {
+      "at": "01F9F9",
+      "m": 8,
+      "x": 8,
+      "role": "Initialize timing and choose the even-parameter script.",
+      "notes": {
+        "01F9FB": "Set the main stage to two.",
+        "01F9FD": "Clear the subordinate stage.",
+        "01FA01": "Set +$12 to four.",
+        "01FA07": "Bit 7 clear keeps the count of 24.",
+        "01FA09": "Bit 7 set selects 14.",
+        "01FA0B": "Store the selected byte countdown.",
+        "01FA0F": "Bit 0 is independent of the delay selection.",
+        "01FA15": "Select script $0D for an even parameter."
+      },
+      "count": 16
+    },
+    {
+      "at": "01FA1A",
+      "m": 8,
+      "x": 8,
+      "role": "Use the odd-parameter script.",
+      "notes": {
+        "01FA1C": "Raise +$12 from four to six.",
+        "01FA20": "Select script $0E for an odd parameter."
+      },
+      "count": 5
+    },
+    {
+      "at": "01FA25",
+      "m": 8,
+      "x": 8,
+      "role": "Handle owner action eight before testing owner lifetime.",
+      "notes": {
+        "01FA27": "Read both bytes of the current link on every active update.",
+        "01FA2E": "Only action eight bypasses the lifetime tests.",
+        "01FA32": "Overwrite just the low byte of the owner address with $40. The high byte survives.",
+        "01FA36": "Switch directly to accelerated motion.",
+        "01FA38": "Join the visibility call in this update."
+      },
+      "count": 10
+    },
+    {
+      "at": "01FA3A",
+      "m": 8,
+      "x": 16,
+      "role": "Retire invalid children and otherwise submit before stepping.",
+      "notes": {
+        "01FA3D": "An inactive referenced record selects immediate cleanup.",
+        "01FA44": "So does an owner stage of four.",
+        "01FA46": "Return to byte indexes.",
+        "01FA48": "Check visibility at the old position before any movement.",
+        "01FA4E": "Four program-bank words use +$02 as a raw byte offset. No local bounds test."
+      },
+      "count": 10
+    },
+    {
+      "at": "01FA5A",
+      "m": 8,
+      "x": 16,
+      "role": "Clear the child immediately or on scheduled stage four.",
+      "notes": {
+        "01FA5A": "Lifetime failures arrive with X16. Outer dispatch of stage four already has X8. Both paths force X8.",
+        "01FA5C": "Clear just the header words and status pair."
+      },
+      "count": 3
+    },
+    {
+      "at": "01FA61",
+      "m": 8,
+      "x": 8,
+      "role": "Move before testing the countdown.",
+      "notes": {
+        "01FA61": "Integrate the two existing velocities.",
+        "01FA65": "Decrement once per update in this substate.",
+        "01FA6B": "Zero selects the owner wait on the next update."
+      },
+      "count": 6
+    },
+    {
+      "at": "01FA6E",
+      "m": 8,
+      "x": 8,
+      "role": "Wait in place until owner action four, then change both velocities.",
+      "notes": {
+        "01FA72": "Read the linked action a second time.",
+        "01FA77": "Other actions return with no local motion.",
+        "01FA7B": "Select continuous movement.",
+        "01FA81": "Complement and increment to negate the 16-bit X velocity.",
+        "01FA86": "Copy the sign of the wrapped result to carry using CLC and conditional SEC.",
+        "01FA89": "Rotate right through that sign. Odd negative results round downward.",
+        "01FA8A": "Write the transformed X velocity.",
+        "01FA96": "Apply the same operation to Y.",
+        "01FA99": "Return in byte modes without integrating on this update."
+      },
+      "count": 26
+    },
+    {
+      "at": "01FA9C",
+      "m": 8,
+      "x": 8,
+      "role": "Continue moving with the adjusted pair.",
+      "notes": {
+        "01FA9C": "Apply a fixed velocity every qualifying update."
+      },
+      "count": 2
+    },
+    {
+      "at": "01FAA1",
+      "m": 8,
+      "x": 8,
+      "role": "Use the just-computed submission byte.",
+      "notes": {
+        "01FAA3": "A zero result postpones cleanup to the next outer dispatch.",
+        "01FAA5": "Treat both link bytes as signed velocity adjustments, then move."
+      },
+      "count": 4
+    },
+    {
+      "at": "01FAAA",
+      "m": 8,
+      "x": 8,
+      "role": "Schedule removal without moving.",
+      "notes": {
+        "01FAAC": "Write outer stage four. Activation survives this call."
+      },
+      "count": 3
+    },
+    {
+      "at": "02D636",
+      "m": 8,
+      "x": 8,
+      "role": "Test both screen-relative coordinates before movement.",
+      "notes": {
+        "02D63B": "Subtract camera X.",
+        "02D645": "Reject a wrapped word (X - camera X + 32) at least 320 unsigned.",
+        "02D64A": "Subtract camera Y.",
+        "02D654": "Accept only a wrapped word (Y - camera Y + 32) below 288 unsigned.",
+        "02D658": "The reject path writes zero."
+      },
+      "count": 18
+    },
+    {
+      "at": "02D65B",
+      "m": 16,
+      "x": 8,
+      "role": "Initialize the accepted visibility byte.",
+      "notes": {
+        "02D65F": "Write $81 before the remaining submission work."
+      },
+      "count": 3
+    },
+    {
+      "at": "02D78E",
+      "m": 8,
+      "x": 8,
+      "role": "Apply signed 8.8 velocities to two 24-bit positions.",
+      "notes": {
+        "02D78E": "Save processor flags. The acceleration path saves them separately.",
+        "02D78F": "Common entry widens A and clears carry.",
+        "02D793": "Add horizontal velocity to the fractional and low integer bytes.",
+        "02D79B": "Check the sign of its high byte without disturbing carry.",
+        "02D7A0": "Extend the signed addition into X high.",
+        "02D7A9": "Subtract the vertical velocity, so positive means upward.",
+        "02D7B2": "A negative high byte selects $FF rather than zero for sign extension.",
+        "02D7BB": "Include the borrow in the high Y byte.",
+        "02D7C0": "Restore the caller flags."
+      },
+      "count": 26
+    },
+    {
+      "at": "02D7C1",
+      "m": 8,
+      "x": 8,
+      "role": "Return from either integrator path.",
+      "notes": {
+        "02D7C1": "Both callers in this controller entered with byte widths."
+      },
+      "count": 1
+    },
+    {
+      "at": "02D7C2",
+      "m": 8,
+      "x": 8,
+      "role": "Apply signed byte adjustments before integrating.",
+      "notes": {
+        "02D7C8": "Read only +$1E from the word.",
+        "02D7D0": "Sign-extend if bit 7 was set.",
+        "02D7D3": "Subtract VY from the signed adjustment then negate.",
+        "02D7D9": "Store VY minus signed +$1E modulo 65536.",
+        "02D7DC": "The word fetch starts at the last byte of the slot.",
+        "02D7DE": "Mask away the byte beyond this slot.",
+        "02D7EF": "Store VX minus signed +$1F modulo 65536.",
+        "02D7F1": "Enter the integrator after its PHP so there is only one saved status."
+      },
+      "count": 23
+    },
+    {
+      "at": "02D928",
+      "m": 8,
+      "x": 8,
+      "role": "Expose the exact cleanup scope.",
+      "notes": {
+        "02D92A": "Clear active and stage.",
+        "02D92C": "Clear the substate and adjacent byte.",
+        "02D92E": "Clear the two status bytes. Neither the velocity pair nor the link is reset."
+      },
+      "count": 6
+    },
+    {
+      "at": "08C8FD",
+      "m": 8,
+      "x": 8,
+      "role": "Create a child in a small slot and preserve the parent address.",
+      "notes": {
+        "08C8FF": "Search $1818..$1D17 for a slot with a zero first word.",
+        "08C903": "On failure, branch straight to the width restore. The nonzero result survives.",
+        "08C905": "Activate the free slot by incrementing its zero first byte.",
+        "08C90A": "Install selector $24 in this pool.",
+        "08C919": "Copy parent fields +$18, +$16 and +$11.",
+        "08C923": "Use zero as the parameter base for a parent count of 24. Otherwise use $80.",
+        "08C92D": "Add the parent parameter modulo 256.",
+        "08C933": "Seed child velocities according to Y.",
+        "08C93A": "Copy integer X.",
+        "08C93F": "Copy integer Y. The fractional bytes stay untouched.",
+        "08C943": "Write parent D as the word at child +$1E.",
+        "08C948": "Report success using A=0 and Z set.",
+        "08C94A": "Narrow indexes on both returns."
+      },
+      "count": 34
+    },
+    {
+      "at": "08C94D",
+      "m": 8,
+      "x": 16,
+      "role": "Select a velocity pair from the low byte of Y.",
+      "notes": {
+        "08C950": "Discard any high byte.",
+        "08C953": "Zero selects a signed quarter.",
+        "08C958": "One selects a signed half.",
+        "08C95D": "Two selects the sum of those two rounded values.",
+        "08C95F": "Three falls through to clear both velocity words.",
+        "08C965": "Return byte A and retain word X."
+      },
+      "count": 12
+    },
+    {
+      "at": "08C968",
+      "m": 16,
+      "x": 16,
+      "role": "Compute each signed quarter separately.",
+      "notes": {
+        "08C96E": "The first arithmetic right shift takes a signed half.",
+        "08C973": "Repeat to get a signed quarter rounded down.",
+        "08C983": "Store the corresponding Y quarter."
+      },
+      "count": 21
+    },
+    {
+      "at": "08C988",
+      "m": 16,
+      "x": 16,
+      "role": "Use half of each signed velocity.",
+      "notes": {
+        "08C98F": "Write a signed X half.",
+        "08C999": "Write a signed Y half."
+      },
+      "count": 13
+    },
+    {
+      "at": "08C99E",
+      "m": 16,
+      "x": 16,
+      "role": "Add the signed half and quarter of each velocity.",
+      "notes": {
+        "08C9A5": "Save the signed half in parent scratch.",
+        "08C9AB": "Shift that half again for the quarter.",
+        "08C9AD": "The sum can differ from multiplying by three before dividing by four.",
+        "08C9AF": "Set the first child velocity.",
+        "08C9C3": "Set the second child velocity."
+      },
+      "count": 26
+    },
+    {
+      "at": "02D859",
+      "m": 8,
+      "x": 16,
+      "role": "Scan the same pool used by the two update passes.",
+      "notes": {
+        "02D85B": "Start at $1818.",
+        "02D861": "A zero active and stage word selects success.",
+        "02D865": "Advance by $20.",
+        "02D869": "The exclusive limit is $1D18.",
+        "02D870": "Exhaustion returns byte one and Z clear."
+      },
+      "count": 13
+    },
+    {
+      "at": "02D8C1",
+      "m": 16,
+      "x": 16,
+      "role": "Return a free slot in X.",
+      "notes": {
+        "02D8C1": "Set M and Z with X still 16 bits."
+      },
+      "count": 2
+    },
+    {
+      "at": "08C761",
+      "m": 8,
+      "x": 8,
+      "role": "Follow the Hamma Hamma mace stage table.",
+      "notes": {
+        "08C761": "Force byte modes.",
+        "08C765": "Stage two indexes the active parent path."
+      },
+      "count": 4
+    },
+    {
+      "at": "08C7CF",
+      "m": 8,
+      "x": 8,
+      "role": "Reach the launch case from the active mace stage.",
+      "notes": {
+        "08C7D3": "Parent action eight bypasses its own body lifetime checks.",
+        "08C7D7": "Other actions consult the linked body.",
+        "08C7DC": "An inactive body selects cleanup.",
+        "08C7E8": "Body stage four and nonzero body action select cleanup.",
+        "08C7F0": "With body stage four and action zero, switch the mace to action eight.",
+        "08C7F4": "Submit the mace before stepping.",
+        "08C7FA": "Action zero enters the child launch sequence."
+      },
+      "count": 20
+    },
+    {
+      "at": "08C824",
+      "m": 8,
+      "x": 8,
+      "role": "Attempt four child allocations in their original order.",
+      "notes": {
+        "08C824": "Obtain the angle index and choose a duration.",
+        "08C82C": "Load X from the four-byte component table in the data bank.",
+        "08C830": "Double before storing at parent +$1A.",
+        "08C836": "Double Y for +$1C.",
+        "08C83C": "Request the sum of the signed half and quarter.",
+        "08C83F": "Any failed request immediately stops the sequence.",
+        "08C843": "Request the signed half.",
+        "08C84A": "Request the signed quarter.",
+        "08C851": "Request the stationary child.",
+        "08C858": "Only four successes enter action two."
+      },
+      "count": 27
+    },
+    {
+      "at": "08C85B",
+      "m": 8,
+      "x": 8,
+      "role": "Keep previously allocated slots after a failed request.",
+      "notes": {
+        "08C85D": "Select parent action six, which a fresh link explicitly rejects."
+      },
+      "count": 3
+    },
+    {
+      "at": "08C8D7",
+      "m": 8,
+      "x": 8,
+      "role": "Compare the aim quadrant and parent facing.",
+      "notes": {
+        "08C8D7": "Request the angle selector.",
+        "08C8DE": "Compare the shifted result with the flag byte.",
+        "08C8E2": "A clear bit 6 selects the short alternative.",
+        "08C8E6": "Otherwise retain the angle and use 24 moves."
+      },
+      "count": 11
+    },
+    {
+      "at": "08C8EA",
+      "m": 8,
+      "x": 8,
+      "role": "Constrain the shorter throw.",
+      "notes": {
+        "08C8F4": "Use table index $08 or $18 from inverted facing bit 6.",
+        "08C8F9": "Set the count to fourteen."
+      },
+      "count": 13
+    },
+    {
+      "at": "08C9C6",
+      "m": 16,
+      "x": 16,
+      "role": "Finish the nonzero velocity writes.",
+      "notes": {
+        "08C9C6": "Restore byte A with X still wide."
+      },
+      "count": 2
+    },
+    {
+      "at": "80DC59",
+      "m": 8,
+      "x": 8,
+      "role": "Locate the separate hostile projectile pool.",
+      "notes": {
+        "80DC5B": "Start at $1318.",
+        "80DC65": "Update active parents through the hostile dispatcher.",
+        "80DC6B": "A nonzero loop flag redirects the continuation.",
+        "80DC70": "Parent records use a $40-byte stride.",
+        "80DC73": "The final exclusive address is $1518."
+      },
+      "count": 16
+    },
+    {
+      "at": "80DCA9",
+      "m": 8,
+      "x": 8,
+      "role": "Resolve the mace selector in its own table.",
+      "notes": {
+        "80DCB3": "Restore byte A.",
+        "80DCB9": "Load the parent selector.",
+        "80DCBD": "Index $F8D8 with the doubled ID."
+      },
+      "count": 12
+    },
+    {
+      "at": "80F9A2",
+      "m": 8,
+      "x": 8,
+      "role": "Verify the parent bridge.",
+      "notes": {
+        "80F9A2": "Long call to the Hamma Hamma mace controller.",
+        "80F9A6": "Return to the hostile slot loop."
+      },
+      "count": 2
+    }
+  ],
+  "fields": [
+    {
+      "base": "Small record D",
+      "offset": "+$00",
+      "size": 1,
+      "meaning": "Active byte. A creator increments a free byte to one, so the restricted loop can bypass this controller.",
+      "refs": [
+        "08C905",
+        "80DB0F",
+        "80DB34",
+        "02D92A"
+      ]
+    },
+    {
+      "base": "Small record D",
+      "offset": "+$01",
+      "size": 1,
+      "meaning": "Raw main stage byte. Zero initializes, two processes, four releases.",
+      "refs": [
+        "01F9DB",
+        "01F9FB",
+        "01FAAC"
+      ]
+    },
+    {
+      "base": "Small record D",
+      "offset": "+$02",
+      "size": 1,
+      "meaning": "Raw secondary stage byte. Zero counts down, two waits, four integrates, six accelerates while submitted.",
+      "refs": [
+        "01F9FD",
+        "01FA4C",
+        "01FA6B",
+        "01FA7B",
+        "01FA36"
+      ]
+    },
+    {
+      "base": "Small record D",
+      "offset": "+$04",
+      "size": 3,
+      "meaning": "Little-endian X with one low fractional byte. The creator copies only the integer word.",
+      "refs": [
+        "08C93A",
+        "02D795",
+        "02D7A2"
+      ]
+    },
+    {
+      "base": "Small record D",
+      "offset": "+$07",
+      "size": 3,
+      "meaning": "Little-endian Y with one low fractional byte. Positive VY subtracts from Y.",
+      "refs": [
+        "08C93F",
+        "02D7AB",
+        "02D7BE"
+      ]
+    },
+    {
+      "base": "Small record D",
+      "offset": "+$0A",
+      "size": 1,
+      "meaning": "Selector $24 in the $F527 table.",
+      "refs": [
+        "08C90A",
+        "80DB17",
+        "80DB3E"
+      ]
+    },
+    {
+      "base": "Small record D",
+      "offset": "+$0B",
+      "size": 1,
+      "meaning": "Parent byte plus either zero or $80. Bit 7 selects timing, bit 0 selects the script and +$12.",
+      "refs": [
+        "08C91C",
+        "08C927",
+        "08C930",
+        "01FA05",
+        "01FA0D"
+      ]
+    },
+    {
+      "base": "Small record D",
+      "offset": "+$0E",
+      "size": 1,
+      "meaning": "Submission status. Cleared on a rejected position, initialized to $81 on acceptance. Substate six tests the full byte after the call.",
+      "refs": [
+        "02D658",
+        "02D65F",
+        "01FAA1",
+        "80DB47"
+      ]
+    },
+    {
+      "base": "Small record D",
+      "offset": "+$12",
+      "size": 1,
+      "meaning": "Submission parameter four for even variants or six for odd ones.",
+      "refs": [
+        "01FA01",
+        "01FA1A",
+        "01FA1C"
+      ]
+    },
+    {
+      "base": "Small record D",
+      "offset": "+$19",
+      "size": 1,
+      "meaning": "Countdown of 24 or 14 movement calls. A zero after decrement selects the next substate.",
+      "refs": [
+        "01FA0B",
+        "01FA65",
+        "01FA67"
+      ]
+    },
+    {
+      "base": "Small record D",
+      "offset": "+$1A",
+      "size": 2,
+      "meaning": "Signed 8.8 X velocity added by the integrator. Reverse by negating modulo 65536 and shifting arithmetically right.",
+      "refs": [
+        "08C974",
+        "01FA8A",
+        "02D793",
+        "02D7EF"
+      ]
+    },
+    {
+      "base": "Small record D",
+      "offset": "+$1C",
+      "size": 2,
+      "meaning": "Signed 8.8 Y velocity, subtracted in the integrator. The same reversal is used as on X.",
+      "refs": [
+        "08C983",
+        "01FA97",
+        "02D7A9",
+        "02D7D9"
+      ]
+    },
+    {
+      "base": "Small record D",
+      "offset": "+$1E",
+      "size": 2,
+      "meaning": "Owner address. On linked action eight, the low byte becomes $40. Motion then subtracts the low signed byte from VY and high signed byte from VX. The next outer update still loads this modified word as an address.",
+      "refs": [
+        "08C943",
+        "01F9E9",
+        "01FA27",
+        "01FA32",
+        "01FA70",
+        "02D7C6",
+        "02D7DC"
+      ]
+    },
+    {
+      "base": "Referenced record X",
+      "offset": "+$00",
+      "size": 1,
+      "meaning": "Zero causes immediate cleanup unless action eight preempts this test.",
+      "refs": [
+        "01FA3A",
+        "01FA3D"
+      ]
+    },
+    {
+      "base": "Referenced record X",
+      "offset": "+$01",
+      "size": 1,
+      "meaning": "Stage four causes immediate cleanup unless action eight preempts this test.",
+      "refs": [
+        "01FA3F",
+        "01FA44"
+      ]
+    },
+    {
+      "base": "Referenced record X",
+      "offset": "+$02",
+      "size": 1,
+      "meaning": "Action six rejects creation at initialization. Action eight diverts the active child. Action four releases the waiting child into reversed motion.",
+      "refs": [
+        "01F9EB",
+        "01FA29",
+        "01FA72"
+      ]
+    },
+    {
+      "base": "Mace direct page",
+      "offset": "+$34",
+      "size": 1,
+      "meaning": "The selected duration also controls the high bit added to each child parameter.",
+      "refs": [
+        "08C8E6",
+        "08C8F9",
+        "08C91F"
+      ]
+    },
+    {
+      "base": "Mace direct page",
+      "offset": "+$3B",
+      "size": 2,
+      "meaning": "Scratch for the signed half of each component in the first link calculation.",
+      "refs": [
+        "08C9A5",
+        "08C9AD",
+        "08C9B9",
+        "08C9C1"
+      ]
+    }
+  ],
+  "pointers": [
+    {
+      "at": "80F56F",
+      "width": 2,
+      "bank": "80",
+      "target": "80F65E",
+      "use": "80DB1B",
+      "meaning": "Selector $24 doubles to $48, indexing the program-bank word at $F527+$48."
+    },
+    {
+      "at": "80F56F",
+      "width": 2,
+      "bank": "80",
+      "target": "80F65E",
+      "use": "80DB42",
+      "meaning": "Selector $24 doubles to $48, indexing the program-bank word at $F527+$48."
+    },
+    {
+      "at": "01F9E1",
+      "width": 2,
+      "bank": "01",
+      "target": "01F9E7",
+      "use": "01F9DD",
+      "meaning": "Zero initializes the linked child."
+    },
+    {
+      "at": "01F9E3",
+      "width": 2,
+      "bank": "01",
+      "target": "01FA25",
+      "use": "01F9DD",
+      "meaning": "Two runs the active owner checks."
+    },
+    {
+      "at": "01F9E5",
+      "width": 2,
+      "bank": "01",
+      "target": "01FA5A",
+      "use": "01F9DD",
+      "meaning": "Four retires the child."
+    },
+    {
+      "at": "01FA52",
+      "width": 2,
+      "bank": "01",
+      "target": "01FA61",
+      "use": "01FA4E",
+      "meaning": "Zero runs the countdown while moving."
+    },
+    {
+      "at": "01FA54",
+      "width": 2,
+      "bank": "01",
+      "target": "01FA6E",
+      "use": "01FA4E",
+      "meaning": "Two waits for owner action four."
+    },
+    {
+      "at": "01FA56",
+      "width": 2,
+      "bank": "01",
+      "target": "01FA9C",
+      "use": "01FA4E",
+      "meaning": "Four forwards to the first movement routine."
+    },
+    {
+      "at": "01FA58",
+      "width": 2,
+      "bank": "01",
+      "target": "01FAA1",
+      "use": "01FA4E",
+      "meaning": "Six tests submission status before moving or scheduling cleanup."
+    },
+    {
+      "at": "08C76B",
+      "width": 2,
+      "bank": "08",
+      "target": "08C7CF",
+      "use": "08C765",
+      "meaning": "The active mace stage reads its own action and body link."
+    },
+    {
+      "at": "08C815",
+      "width": 2,
+      "bank": "08",
+      "target": "08C824",
+      "use": "08C7FA",
+      "meaning": "Mace action zero chooses the velocity and tries to create four links."
+    },
+    {
+      "at": "80F902",
+      "width": 2,
+      "bank": "80",
+      "target": "80F9A2",
+      "use": "80DCBD",
+      "meaning": "Hostile selector $15 uses the word at $F8D8+$2A."
+    },
+    {
+      "at": "80DB4C",
+      "width": 3,
+      "bank": "02",
+      "target": "02D636",
+      "use": "80DB4B",
+      "meaning": "Resubmit without advancing the controller states."
+    },
+    {
+      "at": "80F65F",
+      "width": 3,
+      "bank": "01",
+      "target": "01F9DB",
+      "use": "80F65E",
+      "meaning": "The long operand resolves to $01:F9DB."
+    },
+    {
+      "at": "01F9F5",
+      "width": 3,
+      "bank": "02",
+      "target": "02D928",
+      "use": "01F9F4",
+      "meaning": "Clean up immediately if the action is six."
+    },
+    {
+      "at": "01FA16",
+      "width": 3,
+      "bank": "04",
+      "target": "04B967",
+      "use": "01FA15",
+      "meaning": "Select script $0D for an even parameter."
+    },
+    {
+      "at": "01FA21",
+      "width": 3,
+      "bank": "04",
+      "target": "04B967",
+      "use": "01FA20",
+      "meaning": "Select script $0E for an odd parameter."
+    },
+    {
+      "at": "01FA49",
+      "width": 3,
+      "bank": "02",
+      "target": "02D636",
+      "use": "01FA48",
+      "meaning": "Check visibility at the old position before any movement."
+    },
+    {
+      "at": "01FA5D",
+      "width": 3,
+      "bank": "02",
+      "target": "02D928",
+      "use": "01FA5C",
+      "meaning": "Clear just the header words and status pair."
+    },
+    {
+      "at": "01FA62",
+      "width": 3,
+      "bank": "02",
+      "target": "02D78E",
+      "use": "01FA61",
+      "meaning": "Integrate the two existing velocities."
+    },
+    {
+      "at": "01FA9D",
+      "width": 3,
+      "bank": "02",
+      "target": "02D78E",
+      "use": "01FA9C",
+      "meaning": "Apply a fixed velocity every qualifying update."
+    },
+    {
+      "at": "01FAA6",
+      "width": 3,
+      "bank": "02",
+      "target": "02D7C2",
+      "use": "01FAA5",
+      "meaning": "Treat both link bytes as signed velocity adjustments, then move."
+    },
+    {
+      "at": "08C900",
+      "width": 3,
+      "bank": "02",
+      "target": "02D859",
+      "use": "08C8FF",
+      "meaning": "Search $1818..$1D17 for a slot with a zero first word."
+    },
+    {
+      "at": "08C934",
+      "width": 2,
+      "bank": "08",
+      "target": "08C94D",
+      "use": "08C933",
+      "meaning": "Seed child velocities according to Y."
+    },
+    {
+      "at": "08C7F5",
+      "width": 3,
+      "bank": "02",
+      "target": "02D636",
+      "use": "08C7F4",
+      "meaning": "Submit the mace before stepping."
+    },
+    {
+      "at": "08C825",
+      "width": 2,
+      "bank": "08",
+      "target": "08C8D7",
+      "use": "08C824",
+      "meaning": "Obtain the angle index and choose a duration."
+    },
+    {
+      "at": "08C83D",
+      "width": 2,
+      "bank": "08",
+      "target": "08C8FD",
+      "use": "08C83C",
+      "meaning": "Request the sum of the signed half and quarter."
+    },
+    {
+      "at": "08C844",
+      "width": 2,
+      "bank": "08",
+      "target": "08C8FD",
+      "use": "08C843",
+      "meaning": "Request the signed half."
+    },
+    {
+      "at": "08C84B",
+      "width": 2,
+      "bank": "08",
+      "target": "08C8FD",
+      "use": "08C84A",
+      "meaning": "Request the signed quarter."
+    },
+    {
+      "at": "08C852",
+      "width": 2,
+      "bank": "08",
+      "target": "08C8FD",
+      "use": "08C851",
+      "meaning": "Request the stationary child."
+    },
+    {
+      "at": "08C8D8",
+      "width": 3,
+      "bank": "04",
+      "target": "04D308",
+      "use": "08C8D7",
+      "meaning": "Request the angle selector."
+    },
+    {
+      "at": "80DC66",
+      "width": 2,
+      "bank": "80",
+      "target": "80DCA9",
+      "use": "80DC65",
+      "meaning": "Update active parents through the hostile dispatcher."
+    },
+    {
+      "at": "80F9A3",
+      "width": 3,
+      "bank": "08",
+      "target": "08C761",
+      "use": "80F9A2",
+      "meaning": "Long call to the Hamma Hamma mace controller."
+    }
+  ],
+  "gaps": [
+    "The fall path has a concrete static difference from HammaHammaLink.OnThink. For original owner addresses $1318..$14D8 at stride $40, changing only the low byte to $40 makes the effective link $1340 or $1440. The first visible fall subtracts 19 or 20 subpixels from VX and 64 from VY. XSharp applies just the vertical change and bypasses owner checks once falling. Further ROM updates read record offsets +$28..+$2A of the projectile at $1318 or $1418 as if they were the header. The values and resulting lifetime under gameplay are unverified.",
+    "The owner lifetime failure at $01:FA3D or $01:FA44 clears the native header immediately. XSharp sets retiring before killing on a later OnThink. Whether the slot is reusable at the same point in both update loops needs a timing trace.",
+    "The signed reversal negates modulo 65536 before shifting. The $8000 edge case would remain negative. This does not establish that such a velocity occurs in a throw."
+  ]
+}

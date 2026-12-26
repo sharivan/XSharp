@@ -1,0 +1,612 @@
+{
+  "sources": [
+    "docs/parity/native-code/x2/x2-proximity.md",
+    "docs/parity/native-code/x2/x2-boot-scheduler.md",
+    "docs/parity/native-code/x2/x2-service-7e2043.md",
+    "docs/parity/native-code/x2/x2-interrupts.md",
+    "EnemyExtractor/Cpu65816.cs"
+  ],
+  "blocks": [
+    {
+      "at": "80CF2F",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "Select the type 1 pass.",
+      "notes": {
+        "80CF2F": "Read the pass gate in byte X.",
+        "80CF32": "Zero selects ordinary processing.",
+        "80CF34": "Nonzero selects the restricted pass.",
+        "80CF37": "Skip the ordinary call."
+      }
+    },
+    {
+      "at": "80CF39",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Normal processing.",
+      "notes": {
+        "80CF39": "Scan nonempty type 1 slots."
+      }
+    },
+    {
+      "at": "80D008",
+      "count": 19,
+      "m": 8,
+      "x": 8,
+      "role": "Ordinary scan over forty $20-byte type 1 slots.",
+      "notes": {
+        "80D00A": "First base $1818.",
+        "80D00D": "Install the slot as D.",
+        "80D00E": "Force byte widths at each iteration.",
+        "80D012": "Skip an empty first byte.",
+        "80D016": "Clear presentation bit 7 before dispatch.",
+        "80D018": "Load the ID from +$0A.",
+        "80D01A": "Double it for a two-byte entry.",
+        "80D01C": "Use the local program-bank table at $F653.",
+        "80D022": "Advance by $20.",
+        "80D028": "Continue below $1D18.",
+        "80D02A": "Restore byte widths."
+      }
+    },
+    {
+      "at": "80D02D",
+      "count": 14,
+      "m": 8,
+      "x": 8,
+      "role": "Restricted pass using the same table.",
+      "notes": {
+        "80D02F": "Start at $1818.",
+        "80D032": "D selects the current slot.",
+        "80D033": "Force byte registers.",
+        "80D037": "Skip an empty slot.",
+        "80D039": "A positive first byte bypasses the controller.",
+        "80D03D": "Clear status bit 7.",
+        "80D03F": "Read the same local ID.",
+        "80D041": "Double the ID.",
+        "80D043": "Dispatch through the same $F653 word when activity bit 7 is set.",
+        "80D046": "Skip the presentation fallback."
+      }
+    },
+    {
+      "at": "80D048",
+      "count": 10,
+      "m": 8,
+      "x": 8,
+      "role": "Presentation fallback and restricted loop advance.",
+      "notes": {
+        "80D04A": "Skip the fallback unless +$0E has bit 7 set.",
+        "80D04C": "Call the proximity and presentation helper without a controller tick.",
+        "80D053": "Advance by the type 1 stride.",
+        "80D059": "Continue below $1D18.",
+        "80D05B": "Restore byte widths."
+      }
+    },
+    {
+      "at": "80F79A",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Type 1 ID $27 bridge.",
+      "notes": {
+        "80F79A": "Long call into bank $02 with M8/X8 and D at the actor record.",
+        "80F79E": "Return to the selected pass."
+      }
+    },
+    {
+      "at": "02E43A",
+      "count": 6,
+      "m": 8,
+      "x": 8,
+      "role": "Admit a single active color controller.",
+      "notes": {
+        "02E43A": "Test +$01 as a byte, not a table index.",
+        "02E43C": "Nonzero bypasses the peer scan.",
+        "02E43E": "Scan the type 1 pool. The helper returns M8/X8 with the retained byte count in Y.",
+        "02E442": "Copy Y to A to set Z.",
+        "02E443": "No other matching actor permits setup.",
+        "02E445": "Tail-call the local slot clear for a duplicate."
+      }
+    },
+    {
+      "at": "08DEB4",
+      "count": 26,
+      "m": 8,
+      "x": 8,
+      "role": "Search forty type 1 slots for same-ID peers.",
+      "notes": {
+        "08DEB4": "Use word registers for pointers and the occupancy read.",
+        "08DEB6": "Y counts retained pointer bytes.",
+        "08DEB9": "X starts at $1818.",
+        "08DEBF": "Skip a zero first word. Both activity and state bytes participate.",
+        "08DEC3": "Fetch candidate ID in byte mode.",
+        "08DEC6": "Compare to the caller's +$0A. No subtype check follows.",
+        "08DECA": "Skip mismatches.",
+        "08DECD": "Stage the candidate address at absolute $0000+Y, including a possible self entry.",
+        "08DED1": "Save D to compare with X.",
+        "08DED7": "Self does not advance the retained count.",
+        "08DED9": "Two increments account for a word pointer.",
+        "08DEDD": "Move forward one $20-byte slot.",
+        "08DEE4": "Continue below $1D18.",
+        "08DEE6": "Return byte registers. Y is twice the number of other matches."
+      }
+    },
+    {
+      "at": "00DB5C",
+      "count": 6,
+      "m": 8,
+      "x": 8,
+      "role": "Duplicate retirement without a remote event-row store.",
+      "notes": {
+        "00DB5E": "Clear the active and primary state bytes.",
+        "00DB60": "Clear action and local step.",
+        "00DB62": "Clear the status pair.",
+        "00DB64": "Return to M8."
+      }
+    },
+    {
+      "at": "02E449",
+      "count": 10,
+      "m": 8,
+      "x": 8,
+      "role": "Initialize control shadows and the three accumulators.",
+      "notes": {
+        "02E449": "Set the previously zero state to one.",
+        "02E44B": "Clear the $2130 shadow.",
+        "02E450": "Set the $2131 shadow to one.",
+        "02E453": "Use word A for three independent initializations.",
+        "02E455": "Zero the red word.",
+        "02E457": "Zero the green word.",
+        "02E459": "Zero the blue word.",
+        "02E45B": "Restore M8. Publication starts on the next dispatch."
+      }
+    },
+    {
+      "at": "02E45E",
+      "count": 9,
+      "m": 8,
+      "x": 8,
+      "role": "Run one phase and copy its result to the three shadows.",
+      "notes": {
+        "02E45E": "Read the even byte offset without further doubling.",
+        "02E460": "Eight bank-$02 pointer words precede $E483. Every handler returns M8/X8.",
+        "02E465": "Publish red from +$15, discarding the fractional byte.",
+        "02E46A": "Publish green from +$17.",
+        "02E46F": "Publish blue from +$19."
+      }
+    },
+    {
+      "at": "02E483",
+      "count": 13,
+      "m": 8,
+      "x": 8,
+      "role": "Red rise, 48 calls from zero.",
+      "notes": {
+        "02E483": "Set M16 and clear carry without widening X.",
+        "02E487": "Increase by $0010, one sixteenth of a unit.",
+        "02E48D": "Remain in this action below $0300.",
+        "02E491": "Select hold offset two with byte X.",
+        "02E495": "Seed the shared countdown with 60.",
+        "02E497": "Clamp to three whole units.",
+        "02E49A": "Commit the accumulator before returning.",
+        "02E49C": "Restore byte A."
+      }
+    },
+    {
+      "at": "02E49F",
+      "count": 5,
+      "m": 8,
+      "x": 8,
+      "role": "Hold red for sixty calls.",
+      "notes": {
+        "02E49F": "Predecrement the byte timer.",
+        "02E4A1": "Nonzero leaves red unchanged.",
+        "02E4A5": "Set action four without subtracting yet."
+      }
+    },
+    {
+      "at": "02E4A8",
+      "count": 12,
+      "m": 8,
+      "x": 8,
+      "role": "Red fall, 49 calls from the clamped maximum.",
+      "notes": {
+        "02E4A8": "Select word A and clear carry.",
+        "02E4AC": "Add $FFF0, equivalent to subtracting sixteen.",
+        "02E4AF": "BPL includes exact zero. A further subtraction is needed to leave this phase.",
+        "02E4B3": "Select the following rest only after underflow.",
+        "02E4B7": "Seed sixty rest updates.",
+        "02E4BC": "Store the nonnegative result or clamp a negative result to zero.",
+        "02E4BE": "Return to M8."
+      }
+    },
+    {
+      "at": "02E4C1",
+      "count": 5,
+      "m": 8,
+      "x": 8,
+      "role": "Wait before switching channels.",
+      "notes": {
+        "02E4C3": "A nonzero timer keeps the first and third words at zero.",
+        "02E4C7": "Select blue rise at offset eight."
+      }
+    },
+    {
+      "at": "02E4CA",
+      "count": 13,
+      "m": 8,
+      "x": 8,
+      "role": "Blue rise, 80 calls from zero.",
+      "notes": {
+        "02E4CA": "Use word arithmetic with initial carry clear.",
+        "02E4CE": "Increase by one sixteenth.",
+        "02E4D4": "Keep rising until the word reaches $0500.",
+        "02E4D8": "Enter the high blue hold.",
+        "02E4DC": "Seed sixty calls.",
+        "02E4DE": "Clamp to five whole units.",
+        "02E4E1": "Store blue.",
+        "02E4E3": "Restore M8."
+      }
+    },
+    {
+      "at": "02E4E6",
+      "count": 5,
+      "m": 8,
+      "x": 8,
+      "role": "Hold blue for sixty calls.",
+      "notes": {
+        "02E4E8": "Continue until the countdown reaches zero.",
+        "02E4EC": "Set the following phase to $0C."
+      }
+    },
+    {
+      "at": "02E4EF",
+      "count": 12,
+      "m": 8,
+      "x": 8,
+      "role": "Blue fall, 81 calls from five units.",
+      "notes": {
+        "02E4EF": "Clear carry and select word A.",
+        "02E4F3": "Add negative sixteen.",
+        "02E4F6": "Keep exact zero, exiting only on the subsequent negative result.",
+        "02E4FA": "Select final rest.",
+        "02E4FE": "Reload the same timer.",
+        "02E503": "Save the nonnegative result or zero.",
+        "02E505": "Restore M8."
+      }
+    },
+    {
+      "at": "02E508",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "End the cycle.",
+      "notes": {
+        "02E50A": "Continue resting until the timer expires.",
+        "02E50C": "Return the action offset to zero on active call 498."
+      }
+    },
+    {
+      "at": "0880FF",
+      "count": 4,
+      "m": 8,
+      "x": 16,
+      "role": "NMI register-shadow consumers at runtime $7E:20FF.",
+      "notes": {
+        "0880FF": "The reset copy moves these ROM addresses down by $6000 into bank $7E. NMI uses D=0, M8/X16 here.",
+        "088101": "Write the $C9 shadow to CGWSEL.",
+        "088106": "Write $CA to CGADSUB."
+      }
+    },
+    {
+      "at": "088118",
+      "count": 9,
+      "m": 8,
+      "x": 16,
+      "role": "NMI routes the component shadows to COLDATA.",
+      "notes": {
+        "08811A": "Add the red-select bit to $CB.",
+        "08811C": "Publish the red channel.",
+        "088121": "Add the green-select bit to $CC.",
+        "088123": "Publish the green channel.",
+        "088128": "Add the blue-select bit to $CD.",
+        "08812A": "Publish the blue channel. These writes do not mask other source bits."
+      }
+    }
+  ],
+  "fields": [
+    {
+      "base": "WRAM",
+      "offset": "$1F29",
+      "size": 1,
+      "meaning": "Byte selector for the two type 1 processing passes.",
+      "refs": [
+        "80CF2F",
+        "80CF32",
+        "80CF34"
+      ]
+    },
+    {
+      "base": "Type 1 slot at D",
+      "offset": "+$00",
+      "size": 1,
+      "meaning": "Activity byte. Ordinary dispatch requires nonzero. Restricted dispatch requires bit 7 as well.",
+      "refs": [
+        "80D010",
+        "80D012",
+        "80D035",
+        "80D039"
+      ]
+    },
+    {
+      "base": "Type 1 slot at D",
+      "offset": "+$0A",
+      "size": 1,
+      "meaning": "Family-local ID, doubled in byte arithmetic to index $F653.",
+      "refs": [
+        "80D018",
+        "80D01A",
+        "80D03F",
+        "80D041"
+      ]
+    },
+    {
+      "base": "Type 1 slot at D",
+      "offset": "+$0E",
+      "size": 1,
+      "meaning": "Bit 7 controls the fallback for restricted slots. Cleared before controller dispatch.",
+      "refs": [
+        "80D016",
+        "80D03D",
+        "80D048"
+      ]
+    },
+    {
+      "base": "Type 1 slot at D",
+      "offset": "+$01",
+      "size": 1,
+      "meaning": "Zero denotes admission, nonzero enables the action dispatch.",
+      "refs": [
+        "02E43A",
+        "02E43C",
+        "02E449"
+      ]
+    },
+    {
+      "base": "Type 1 slot at D",
+      "offset": "+$02",
+      "size": 1,
+      "meaning": "Action as an even offset from zero to fourteen into $02:E473. No action range check is visible.",
+      "refs": [
+        "02E45E",
+        "02E460",
+        "02E491",
+        "02E4A5",
+        "02E4B3",
+        "02E4C7",
+        "02E4D8",
+        "02E4EC",
+        "02E4FA",
+        "02E50C"
+      ]
+    },
+    {
+      "base": "Type 1 slot at D",
+      "offset": "+$10",
+      "size": 1,
+      "meaning": "Predecrementing hold or rest timer shared across the four 60-call waits.",
+      "refs": [
+        "02E495",
+        "02E49F",
+        "02E4B7",
+        "02E4C1",
+        "02E4DC",
+        "02E4E6",
+        "02E4FE",
+        "02E508"
+      ]
+    },
+    {
+      "base": "Type 1 slot at D",
+      "offset": "+$14",
+      "size": 2,
+      "meaning": "Red 8.8 accumulator from zero to $0300, low byte fractional, high byte published.",
+      "refs": [
+        "02E455",
+        "02E463",
+        "02E49A",
+        "02E4BC"
+      ]
+    },
+    {
+      "base": "Type 1 slot at D",
+      "offset": "+$16",
+      "size": 2,
+      "meaning": "Green 8.8 word, initialized to zero and sampled without a ramp.",
+      "refs": [
+        "02E457",
+        "02E468"
+      ]
+    },
+    {
+      "base": "Type 1 slot at D",
+      "offset": "+$18",
+      "size": 2,
+      "meaning": "Blue 8.8 word from zero to $0500. Each increment or decrement changes the value by $10.",
+      "refs": [
+        "02E459",
+        "02E46D",
+        "02E4E1",
+        "02E503"
+      ]
+    },
+    {
+      "base": "WRAM",
+      "offset": "$0000+Y",
+      "size": 2,
+      "meaning": "Scratch pointer to a matching candidate. Self can be staged here but contributes no bytes to the returned Y.",
+      "refs": [
+        "08DECD",
+        "08DED7",
+        "08DED9"
+      ]
+    },
+    {
+      "base": "WRAM",
+      "offset": "$002C",
+      "size": 2,
+      "meaning": "Calling direct page, used to exclude the current slot.",
+      "refs": [
+        "08DED1",
+        "08DED4"
+      ]
+    },
+    {
+      "base": "WRAM",
+      "offset": "$00C9",
+      "size": 2,
+      "meaning": "Color-math control mirrors initialized as bytes zero and one. Read separately by the relocated NMI worker.",
+      "refs": [
+        "02E44B",
+        "02E450",
+        "0880FF",
+        "088104"
+      ]
+    },
+    {
+      "base": "WRAM",
+      "offset": "$00CB",
+      "size": 3,
+      "meaning": "Fixed red, green and blue intensity bytes in address order. All three are copied after every action.",
+      "refs": [
+        "02E465",
+        "02E46A",
+        "02E46F",
+        "088118",
+        "08811F",
+        "088126"
+      ]
+    }
+  ],
+  "pointers": [
+    {
+      "at": "80CF35",
+      "width": 2,
+      "target": "80D02D",
+      "use": "80CF34",
+      "meaning": "Restricted type 1 pass.",
+      "bank": "80"
+    },
+    {
+      "at": "80CF3A",
+      "width": 2,
+      "target": "80D008",
+      "use": "80CF39",
+      "meaning": "Ordinary type 1 pass.",
+      "bank": "80"
+    },
+    {
+      "at": "80F6A1",
+      "width": 2,
+      "target": "80F79A",
+      "use": "80D01C",
+      "meaning": "ID $27 doubles to $4E. Both $80:D01C and $80:D043 read this word at $F653+$4E in their program bank.",
+      "bank": "80"
+    },
+    {
+      "at": "80F79B",
+      "width": 3,
+      "target": "02E43A",
+      "use": "80F79A",
+      "meaning": "Type 1 ID $27 long operand."
+    },
+    {
+      "at": "02E43F",
+      "width": 3,
+      "target": "08DEB4",
+      "use": "02E43E",
+      "meaning": "Peer enumeration helper."
+    },
+    {
+      "at": "02E446",
+      "width": 3,
+      "target": "00DB5C",
+      "use": "02E445",
+      "meaning": "Direct duplicate retirement."
+    },
+    {
+      "at": "02E473",
+      "width": 2,
+      "target": "02E483",
+      "use": "02E460",
+      "meaning": "Offset zero, increase red.",
+      "bank": "02"
+    },
+    {
+      "at": "02E475",
+      "width": 2,
+      "target": "02E49F",
+      "use": "02E460",
+      "meaning": "Offset two, hold red.",
+      "bank": "02"
+    },
+    {
+      "at": "02E477",
+      "width": 2,
+      "target": "02E4A8",
+      "use": "02E460",
+      "meaning": "Offset four, reduce red.",
+      "bank": "02"
+    },
+    {
+      "at": "02E479",
+      "width": 2,
+      "target": "02E4C1",
+      "use": "02E460",
+      "meaning": "Offset six, rest.",
+      "bank": "02"
+    },
+    {
+      "at": "02E47B",
+      "width": 2,
+      "target": "02E4CA",
+      "use": "02E460",
+      "meaning": "Offset eight, increase blue.",
+      "bank": "02"
+    },
+    {
+      "at": "02E47D",
+      "width": 2,
+      "target": "02E4E6",
+      "use": "02E460",
+      "meaning": "Offset $0A, hold blue.",
+      "bank": "02"
+    },
+    {
+      "at": "02E47F",
+      "width": 2,
+      "target": "02E4EF",
+      "use": "02E460",
+      "meaning": "Offset $0C, reduce blue.",
+      "bank": "02"
+    },
+    {
+      "at": "02E481",
+      "width": 2,
+      "target": "02E508",
+      "use": "02E460",
+      "meaning": "Offset $0E, rest and loop.",
+      "bank": "02"
+    }
+  ],
+  "gaps": [
+    "The 498-update period excludes initialization and counts only active handler calls. The restricted pass can skip an update. Other register-shadow writers, pause timing and visible pixels have not been measured.",
+    "The routine does not explicitly initialize +$02 in its accepted branch. The timing calculation assumes a cleared slot, as supplied by ordinary slot cleanup or bulk initialization. Duplicate cleanup at $00:DB5C does not rearm a linked stage row.",
+    "The placement tuples are static evidence. No live test establishes which of the four records wins admission during a particular route. The global color controls can be changed by other routines."
+  ],
+  "id": "x2-pool-f653-27",
+  "game": "X2",
+  "title": "Stage 06 fixed-color cycle and duplicate suppression",
+  "summary": "X2 USA SHA-1 637079014421563283CDED6AEAA0604597B2E33C. Type 1 ID $27 occurs four times in stage $06, all with parameter zero. The bank $29 records are $29:E938 row 3 (128,640), $29:EB5D row 77 (2712,880), $29:EB99 row 85 (3168,880) and $29:ECBE row 123 (5168,672). An initializing actor rejects another occupied type 1 slot with the same ID. A surviving actor initializes three 8.8 words and later publishes their high bytes after every action. From a cleared action byte the first and third components cycle through rising, holding, falling and resting over 498 dispatched updates. The second stays zero within this actor. The NMI consumer routes the bytes to the red, green and blue fixed-color channels."
+}

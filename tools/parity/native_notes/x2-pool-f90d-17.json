@@ -1,0 +1,1710 @@
+{
+  "id": "x2-pool-f90d-17",
+  "game": "X2",
+  "title": "X2 weapon $17 follows the two charged Speed Burner actions",
+  "sources": [
+    "docs/parity/native-code/x2/x2-weapon-slots.md",
+    "docs/parity/native-code/x2/x2-speed-burner.md",
+    "docs/parity/native-code/x2/x2-intro-door.md",
+    "docs/parity/native-code/x2/x2-service-08ba64.md"
+  ],
+  "blocks": [
+    {
+      "at": "80D0A0",
+      "count": 16,
+      "m": 8,
+      "x": 8,
+      "role": "Ordinary nine-slot weapon pass",
+      "notes": {
+        "80D0A2": "Begin at direct page $10D8.",
+        "80D0AA": "Skip inactive slots.",
+        "80D0AC": "Save coordinates before ordinary dispatch.",
+        "80D0B2": "A new nonzero $1F25 switches to the restricted advance.",
+        "80D0B7": "Step $40 bytes.",
+        "80D0BA": "Stop before $1318."
+      }
+    },
+    {
+      "at": "80D0C2",
+      "count": 9,
+      "m": 8,
+      "x": 8,
+      "role": "Restricted weapon pass",
+      "notes": {
+        "80D0CE": "Positive entries bypass controller updates.",
+        "80D0D0": "Negative entries skip the coordinate snapshot and enter at $D0FA."
+      }
+    },
+    {
+      "at": "80D0D5",
+      "count": 12,
+      "m": 8,
+      "x": 8,
+      "role": "Restricted presentation and advance",
+      "notes": {
+        "80D0D7": "Only resubmit skipped entries with +$0E bit 7 set.",
+        "80D0E0": "A cleared mode flag routes back to the ordinary pass.",
+        "80D0E5": "Keep the same $40-byte stride."
+      }
+    },
+    {
+      "at": "80D0F0",
+      "count": 5,
+      "m": 8,
+      "x": 8,
+      "role": "Save previous weapon coordinates",
+      "notes": {
+        "80D0F4": "Save X as a word before the controller.",
+        "80D0F8": "Save Y alongside X."
+      }
+    },
+    {
+      "at": "80D0FA",
+      "count": 7,
+      "m": 16,
+      "x": 8,
+      "role": "Doubled local ID dispatch",
+      "notes": {
+        "80D0FA": "The ordinary path arrives with M16, the restricted path with M8. Both force A8 here.",
+        "80D0FE": "Clear bit 7 before the controller.",
+        "80D102": "ID $17 becomes offset $2E in X8.",
+        "80D104": "Read the word at $F90D plus that byte offset."
+      }
+    },
+    {
+      "at": "80F9CC",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Cross-bank weapon bridge",
+      "notes": {
+        "80F9CC": "Enter bank $02 with the current weapon direct page.",
+        "80F9D0": "The long return lands here before the near return to the scan."
+      }
+    },
+    {
+      "at": "02B04C",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Weapon $17 state table",
+      "notes": {
+        "02B04C": "Use +$01 as the byte offset without another shift.",
+        "02B04E": "Six words in program bank $02 include three aliases."
+      }
+    },
+    {
+      "at": "02B05D",
+      "count": 33,
+      "m": 8,
+      "x": 8,
+      "role": "Set up the player-following slot",
+      "notes": {
+        "02B05F": "Set state $02 for the next dispatch.",
+        "02B063": "Write $FF at +$10.",
+        "02B065": "Clear the local flag.",
+        "02B06D": "First write the player effect code $DC.",
+        "02B076": "With contact bit $04 set, retain $DC.",
+        "02B078": "With the bit clear, replace it with $DE.",
+        "02B083": "Use player attribute bits $70 and force $06.",
+        "02B08A": "Install the $BA39 word at +$20.",
+        "02B08F": "Install the $A1AA word at +$31.",
+        "02B093": "Increment player +$7D once.",
+        "02B096": "Copy integer X and Y.",
+        "02B09F": "Start group $26, sequence zero.",
+        "02B0A3": "Process changed frame data before testing $0A48.",
+        "02B0AA": "Nonzero skips the initial submission.",
+        "02B0AC": "Zero takes the common submission tail."
+      }
+    },
+    {
+      "at": "02B0B0",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "First update with nonzero $0A48",
+      "notes": {
+        "02B0B0": "Increment +$30 to one. This path never calls $B148."
+      }
+    },
+    {
+      "at": "02B0B3",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "States $04, $06 and $08 reset",
+      "notes": {
+        "02B0B5": "Restore state $02.",
+        "02B0B7": "Zero +$30 and continue to the same action check immediately."
+      }
+    },
+    {
+      "at": "02B0B9",
+      "count": 8,
+      "m": 8,
+      "x": 8,
+      "role": "Test for either charged action",
+      "notes": {
+        "02B0BC": "Equality with either action takes the follow path.",
+        "02B0C0": "On any other action schedule state $0A.",
+        "02B0C2": "Also store $0A at +$30.",
+        "02B0C4": "Run the same service used for a zero frame nibble.",
+        "02B0C9": "Tail call with Y equal to $4E. The two counters remain unchanged here."
+      }
+    },
+    {
+      "at": "02B0CD",
+      "count": 17,
+      "m": 8,
+      "x": 8,
+      "role": "Follow and compare before submission",
+      "notes": {
+        "02B0D1": "Invert only bit zero of +$30.",
+        "02B0D3": "Refresh position before the animation update.",
+        "02B0DA": "Test the pending frame before $08C9B8 can clear its high bit.",
+        "02B0E4": "A nonzero $0A48 goes directly to the suppressed path.",
+        "02B0EB": "A zero word at $1F40 bypasses the comparison.",
+        "02B0ED": "Compare the nonzero threshold against the new integer Y as unsigned words.",
+        "02B0F1": "Both zero threshold and equality submit.",
+        "02B0F3": "A strictly smaller nonzero threshold suppresses submission.",
+        "02B0F5": "All remaining cases submit."
+      }
+    },
+    {
+      "at": "02B0F9",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "Suppressed presentation",
+      "notes": {
+        "02B0F9": "Store the incoming byte at +$30. It is $0A48 or the low byte of $1F40 because CMP leaves A unchanged.",
+        "02B0FB": "Clear player +$30.",
+        "02B0FE": "Offer a separate small-slot request. State $02 remains active."
+      }
+    },
+    {
+      "at": "02B102",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "State $0A teardown",
+      "notes": {
+        "02B102": "Decrement the shared player action count.",
+        "02B105": "Balance the increment at $B093.",
+        "02B108": "Clear the weapon slot through the $40-byte family release helper."
+      }
+    },
+    {
+      "at": "02B10C",
+      "count": 7,
+      "m": 8,
+      "x": 8,
+      "role": "Copy player coordinates",
+      "notes": {
+        "02B111": "Copy only integer X, leaving the fractional byte untouched.",
+        "02B116": "Do the same for Y."
+      }
+    },
+    {
+      "at": "02B11B",
+      "count": 5,
+      "m": 8,
+      "x": 8,
+      "role": "Two accepted player actions",
+      "notes": {
+        "02B11E": "Compare player +$02 to ground action $5C.",
+        "02B120": "Return the equality flag immediately on a match.",
+        "02B122": "Otherwise return the flag from the air action $5E comparison."
+      }
+    },
+    {
+      "at": "02B125",
+      "count": 12,
+      "m": 8,
+      "x": 8,
+      "role": "Frame-dependent service selection",
+      "notes": {
+        "02B127": "If +$17 bit 7 is clear, return without a call.",
+        "02B12D": "Nibble zero takes $B13C instead.",
+        "02B133": "Nonzero nibble n supplies Y = 2 * ($13 + n), from $28 through $44.",
+        "02B136": "X is $10 for this call."
+      }
+    },
+    {
+      "at": "02B13B",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "No frame change",
+      "notes": {
+        "02B13B": "Return without altering the service selection."
+      }
+    },
+    {
+      "at": "02B13C",
+      "count": 5,
+      "m": 8,
+      "x": 8,
+      "role": "Zero-nibble or interrupted-action service",
+      "notes": {
+        "02B13E": "Pass the full word $0110.",
+        "02B145": "Restore byte indexes after the service."
+      }
+    },
+    {
+      "at": "02B148",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "Conditional small-slot request",
+      "notes": {
+        "02B14D": "Odd $09CC values return directly.",
+        "02B14F": "Search the $1818 pool, returning X16."
+      }
+    },
+    {
+      "at": "02B153",
+      "count": 26,
+      "m": 8,
+      "x": 16,
+      "role": "Independent small actor $31",
+      "notes": {
+        "02B153": "Nonzero allocation result skips every child write.",
+        "02B155": "Claim the free slot before filling it.",
+        "02B15A": "Write $31 into this separate pool.",
+        "02B15D": "Clear subtype.",
+        "02B166": "Keep the upper attribute nibble and use low nibble four.",
+        "02B16F": "Keep four low bits of the first sample.",
+        "02B175": "Child X is owner X plus 0 to 15.",
+        "02B17C": "Keep five low bits of the second sample.",
+        "02B185": "Start sixteen above the owner.",
+        "02B18C": "Child Y ranges from owner Y minus 16 through owner Y plus 15.",
+        "02B18F": "Restore byte widths on failure or success."
+      }
+    },
+    {
+      "at": "80CEB0",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "Select a weapon pass",
+      "notes": {
+        "80CEB3": "At this scheduler site a zero mode byte chooses the ordinary pass.",
+        "80CEB5": "Nonzero requests the restricted pass."
+      }
+    },
+    {
+      "at": "80CEBA",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Ordinary weapon pass call",
+      "notes": {
+        "80CEBA": "Run the same slot pool without the sign restriction."
+      }
+    },
+    {
+      "at": "00DB02",
+      "count": 13,
+      "m": 8,
+      "x": 8,
+      "role": "Find a free weapon slot",
+      "notes": {
+        "00DB04": "Use the same nine-slot base as the scheduler.",
+        "00DB0A": "Success requires a zero header word, then branches to $DAFF.",
+        "00DB0E": "Each record is $40 bytes.",
+        "00DB19": "Exhaustion returns one in A8."
+      }
+    },
+    {
+      "at": "00DAFF",
+      "count": 2,
+      "m": 16,
+      "x": 16,
+      "role": "Free slot found",
+      "notes": {
+        "00DAFF": "Force the Z flag and byte A, leaving X at 16 bits."
+      }
+    },
+    {
+      "at": "00DA97",
+      "count": 13,
+      "m": 8,
+      "x": 8,
+      "role": "Independent small-slot pool",
+      "notes": {
+        "00DA99": "The child uses $1818, outside the weapon pool.",
+        "00DA9F": "Success returns through $DAFF.",
+        "00DAA3": "Advance by $20 bytes.",
+        "00DAA7": "Stop before $1D18 after forty records.",
+        "00DAAE": "Return one on exhaustion."
+      }
+    },
+    {
+      "at": "00DB67",
+      "count": 7,
+      "m": 8,
+      "x": 8,
+      "role": "Weapon retirement",
+      "notes": {
+        "00DB69": "Clear the first word, freeing the record.",
+        "00DB6F": "Also clear the +$2C word."
+      }
+    },
+    {
+      "at": "08DD4E",
+      "count": 6,
+      "m": 8,
+      "x": 8,
+      "role": "Queue the ground action",
+      "notes": {
+        "08DD50": "Store $DC, the request bit plus action $5C.",
+        "08DD55": "Drop bit 7 from $0A7D.",
+        "08DD58": "Store $80 at $0A08."
+      }
+    },
+    {
+      "at": "08DD5C",
+      "count": 6,
+      "m": 8,
+      "x": 8,
+      "role": "Replace with the air action",
+      "notes": {
+        "08DD5E": "Store $DE, the request bit plus action $5E.",
+        "08DD63": "Drop bit 7 from $0A7D.",
+        "08DD66": "Store $80 at $0A08 again."
+      }
+    },
+    {
+      "at": "08962F",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Player action dispatch",
+      "notes": {
+        "08962F": "Use player +$02 as a byte offset.",
+        "089631": "The bank $08 word table selects the ground and air controllers used by the follower check."
+      }
+    },
+    {
+      "at": "08AC7E",
+      "count": 20,
+      "m": 8,
+      "x": 8,
+      "role": "Ground action initialization",
+      "notes": {
+        "08AC80": "Skip first-update writes once +$03 is nonzero.",
+        "08AC8A": "Reset the separate player-side small-actor count.",
+        "08ACA3": "Seed the ground timer to $30.",
+        "08ACA5": "Apply signed speed setup.",
+        "08ACA8": "Run a separate $31 request in the player controller."
+      }
+    },
+    {
+      "at": "08ACFD",
+      "count": 19,
+      "m": 8,
+      "x": 8,
+      "role": "Air action initialization",
+      "notes": {
+        "08ACFF": "The nonzero substate skips initialization.",
+        "08AD09": "Reset the player-side small-actor count.",
+        "08AD22": "Seed the air timer to $18.",
+        "08AD24": "Use the same signed speed setup."
+      }
+    },
+    {
+      "at": "08C1D0",
+      "count": 15,
+      "m": 8,
+      "x": 8,
+      "role": "Independent player request for small ID $31",
+      "notes": {
+        "08C1D4": "Player +$70 bit zero blocks this request.",
+        "08C1DA": "Reject counts of six or more.",
+        "08C1E1": "Require both low clock bits clear.",
+        "08C1E6": "Zero passes the height test.",
+        "08C1E8": "Otherwise carry clear prevents the claim.",
+        "08C1ED": "Zero from the second helper prevents allocation.",
+        "08C1EF": "Request the same small pool as $02B14F."
+      }
+    },
+    {
+      "at": "08C1F3",
+      "count": 16,
+      "m": 8,
+      "x": 16,
+      "role": "Player-side child placement",
+      "notes": {
+        "08C1F3": "Failure bypasses the count and slot writes.",
+        "08C1F5": "This separate player route increments +$75.",
+        "08C1FC": "Child ID $31, subtype zero.",
+        "08C20E": "Write player Y plus fifteen.",
+        "08C213": "Copy player X without random displacement."
+      }
+    },
+    {
+      "at": "80D018",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "Small-slot dispatch for $31",
+      "notes": {
+        "80D01A": "Twice $31 is byte offset $62.",
+        "80D01C": "The small-actor table is $F653."
+      }
+    },
+    {
+      "at": "80F7CC",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Bridge for both $31 emitters",
+      "notes": {
+        "80F7CC": "Enter the common child controller.",
+        "80F7D0": "Return to its own scan."
+      }
+    },
+    {
+      "at": "01F177",
+      "count": 22,
+      "m": 8,
+      "x": 8,
+      "role": "Child $31 initial state",
+      "notes": {
+        "01F179": "Skip setup if already initialized.",
+        "01F17B": "Latch the first update.",
+        "01F185": "Mask attributes to bits $70 and force $04.",
+        "01F18B": "Clear both rate words.",
+        "01F194": "Zero subtype keeps $0010 instead of $0008.",
+        "01F199": "Store the word at +$1E.",
+        "01F19F": "Group $17 here is independent of the spawning weapon ID.",
+        "01F1A3": "Tail select the sequence from the subtype."
+      }
+    },
+    {
+      "at": "01F1A7",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Child $31 end test",
+      "notes": {
+        "01F1A9": "A clear sign bit preserves the child.",
+        "01F1AB": "Negative status removes the child without retiring the weapon."
+      }
+    },
+    {
+      "at": "01F1AF",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Child $31 live path",
+      "notes": {
+        "01F1AF": "Advance the sequence.",
+        "01F1B3": "Call the motion helper.",
+        "01F1B7": "Submit the child."
+      }
+    },
+    {
+      "at": "008036",
+      "count": 4,
+      "m": 16,
+      "x": 16,
+      "role": "Usual absolute data bank",
+      "notes": {
+        "008036": "Select byte widths after the word-mode startup loop.",
+        "00803B": "PLB sets DBR to $06."
+      }
+    },
+    {
+      "at": "08B711",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Weapon reservation at the first caller",
+      "notes": {
+        "08B711": "This helper opens X to 16 bits and searches the weapon pool."
+      }
+    },
+    {
+      "at": "08B715",
+      "count": 36,
+      "m": 8,
+      "x": 16,
+      "role": "First conditional weapon activation",
+      "notes": {
+        "08B715": "Exhaustion skips descriptor lookup.",
+        "08B717": "Compute the actor and debit through the shared descriptor route.",
+        "08B71A": "A zero result skips activation.",
+        "08B71D": "Store $18 for accepted actor $17.",
+        "08B733": "A nonzero +$3D blocks ordinary activation even after descriptor processing.",
+        "08B735": "Increment player +$35.",
+        "08B737": "Claim the candidate record.",
+        "08B73A": "Clear the parameter before any request-specific copy.",
+        "08B74D": "Selection $10 leaves Y zero.",
+        "08B75B": "Store subtype zero in that case.",
+        "08B764": "With ordinary DBR the $18 pose gate is zero at $06AFF3.",
+        "08B767": "Take the common exit."
+      }
+    },
+    {
+      "at": "08B795",
+      "count": 3,
+      "m": 8,
+      "x": 16,
+      "role": "First request exit",
+      "notes": {
+        "08B795": "Restore byte indexes.",
+        "08B797": "Clear the pending shot code."
+      }
+    },
+    {
+      "at": "08B7C4",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Second weapon reservation",
+      "notes": {
+        "08B7C4": "A second admission route uses the same physical pool."
+      }
+    },
+    {
+      "at": "08B7C8",
+      "count": 36,
+      "m": 8,
+      "x": 16,
+      "role": "Second conditional weapon activation",
+      "notes": {
+        "08B7C8": "Exhaustion returns immediately through the local exit.",
+        "08B7CA": "Run the same descriptor selection.",
+        "08B7D0": "Record actor plus one before the final gate.",
+        "08B7E6": "A nonzero +$3D skips activation.",
+        "08B7E8": "Increment the player count.",
+        "08B7EA": "Mark the slot active.",
+        "08B800": "Selection $10 uses the zero subtype.",
+        "08B80E": "Commit the subtype.",
+        "08B81A": "The $18 pose gate again chooses the exit."
+      }
+    },
+    {
+      "at": "08B832",
+      "count": 3,
+      "m": 8,
+      "x": 16,
+      "role": "Second request exit",
+      "notes": {
+        "08B834": "Clear the pending request and return with byte indexes."
+      }
+    },
+    {
+      "at": "08B837",
+      "count": 16,
+      "m": 8,
+      "x": 16,
+      "role": "Descriptor occupancy filter",
+      "notes": {
+        "08B83D": "Request $04 proceeds to the selection filter.",
+        "08B849": "Selection $10 is outside the exemptions.",
+        "08B84D": "Reject a nonzero player count.",
+        "08B851": "Require player +$7D zero as well.",
+        "08B853": "Return zero on conflict."
+      }
+    },
+    {
+      "at": "08B856",
+      "count": 24,
+      "m": 8,
+      "x": 16,
+      "role": "Preserve candidate before the special selection",
+      "notes": {
+        "08B85A": "Selection $10 skips the extra selection $02 test.",
+        "08B862": "Preserve the allocated slot in Y16.",
+        "08B867": "First read a provisional actor by half the request code.",
+        "08B86A": "This ID can be replaced before the header is claimed.",
+        "08B87E": "Clear +$12 against the saved candidate.",
+        "08B883": "Selection $10 takes the special-weapon route."
+      }
+    },
+    {
+      "at": "08B888",
+      "count": 19,
+      "m": 8,
+      "x": 16,
+      "role": "Base cost and admission gate",
+      "notes": {
+        "08B88A": "Load selection and its high byte together. Index $0010 requires the high byte to be zero.",
+        "08B88C": "With DBR $06 the base word is $0100 at $AF38.",
+        "08B89D": "Equipment mask $0005 halves the base debit when both bits are set.",
+        "08B8A6": "Zero whole points reject the request.",
+        "08B8AE": "Selection $10 bypasses the $12 minimum check."
+      }
+    },
+    {
+      "at": "08C01D",
+      "count": 6,
+      "m": 8,
+      "x": 8,
+      "role": "Player-side threshold comparison",
+      "notes": {
+        "08C022": "Zero leaves Z set.",
+        "08C024": "Otherwise compare the unsigned height word against player Y and preserve flags through the width change."
+      }
+    },
+    {
+      "at": "08C219",
+      "count": 11,
+      "m": 8,
+      "x": 8,
+      "role": "Player-side extra sample gate",
+      "notes": {
+        "08C21D": "First try the $22 Y offset.",
+        "08C225": "A match with $11 returns equality immediately.",
+        "08C229": "Otherwise retry with $10.",
+        "08C22F": "Final comparison supplies Z to $C1ED."
+      }
+    },
+    {
+      "at": "08B6E2",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "First caller early exit",
+      "notes": {
+        "08B6E4": "Discard the pending code without allocating."
+      }
+    },
+    {
+      "at": "08B6E7",
+      "count": 20,
+      "m": 8,
+      "x": 8,
+      "role": "First admission gate",
+      "notes": {
+        "08B6EE": "Reject if the player count has reached the selection limit.",
+        "08B6F3": "Reject a nonzero action latch.",
+        "08B6FD": "Bit $04 at player +$A5 blocks the special path.",
+        "08B70F": "Selection $10 also needs player +$7D zero."
+      }
+    },
+    {
+      "at": "08B79A",
+      "count": 20,
+      "m": 8,
+      "x": 8,
+      "role": "Second admission gate",
+      "notes": {
+        "08B7A1": "Use the same unsigned count cutoff.",
+        "08B7A6": "The action latch must be clear.",
+        "08B7B0": "Check player +$A5 bit $04 before exemptions.",
+        "08B7C2": "The $10 route requires player +$7D zero."
+      }
+    },
+    {
+      "at": "08B8BA",
+      "count": 43,
+      "m": 16,
+      "x": 16,
+      "role": "Resolve the charged actor",
+      "notes": {
+        "08B8BB": "Debit the base cost and clamp a negative result to zero.",
+        "08B8C6": "Write the base result with bits $C000 set.",
+        "08B8C9": "Default to the ordinary row at $06AF61.",
+        "08B8D4": "Only request $04 enters the charged row.",
+        "08B8D6": "Selection $10 reads surcharge $0200 at $06AF4E.",
+        "08B8E4": "Equipment bit zero halves the extra debit.",
+        "08B8EE": "Saturate the second subtraction separately.",
+        "08B8FF": "An eleven-byte displacement selects the charged row.",
+        "08B908": "Half $10 plus eleven gives $13.",
+        "08B90C": "$06AF74 contains $17. Without that displacement $06AF69 contains $0E.",
+        "08B913": "The $17 result takes the ordinary record write."
+      }
+    },
+    {
+      "at": "08B923",
+      "count": 6,
+      "m": 8,
+      "x": 16,
+      "role": "Commit the selected actor",
+      "notes": {
+        "08B923": "Store ID $17 via the saved record pointer in Y.",
+        "08B926": "On this path X still holds $0013, so this store clears absolute $0025. The record +$12 was already cleared at $B87E.",
+        "08B92C": "Return the candidate in X.",
+        "08B92D": "Ensure byte A, also on early exits arriving in word mode."
+      }
+    },
+    {
+      "at": "089611",
+      "count": 14,
+      "m": 8,
+      "x": 8,
+      "role": "Admit the pending action",
+      "notes": {
+        "089613": "If bit 7 is clear, dispatch without a change.",
+        "089618": "Rejected requests survive this pass.",
+        "08961C": "Strip the request bit from $DC or $DE.",
+        "08961E": "Install the new player action.",
+        "089623": "Both weapon writers clear the restore flag. When still clear, skip the saved substate.",
+        "08962D": "Clear the consumed request."
+      }
+    },
+    {
+      "at": "08B99E",
+      "count": 10,
+      "m": 8,
+      "x": 8,
+      "role": "Player action filter",
+      "notes": {
+        "08B9A2": "Current action $0C returns with Z set.",
+        "08B9A6": "Actions other than $0C and $58 return with Z clear.",
+        "08B9AC": "Current $58 admits only request $8C.",
+        "08B9AE": "A pending $DC or $DE against $58 is rejected."
+      }
+    },
+    {
+      "at": "08B9B1",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Exceptional admission",
+      "notes": {
+        "08B9B1": "Return nonzero only on the exceptional $58 to $8C request path."
+      }
+    },
+    {
+      "at": "08C664",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Apply action",
+      "notes": {
+        "08C664": "Store the accepted action in player +$02.",
+        "08C666": "Reset its substate."
+      }
+    },
+    {
+      "at": "08C673",
+      "count": 16,
+      "m": 8,
+      "x": 8,
+      "role": "Advance the sequence before the local frame test",
+      "notes": {
+        "08C677": "Decrement the byte timer first.",
+        "08C679": "A nonzero remainder skips the record read.",
+        "08C683": "Advance the short script pointer by three.",
+        "08C688": "A negative flag selects the relative step.",
+        "08C68C": "Add the stream displacement before the next record."
+      }
+    },
+    {
+      "at": "08C690",
+      "count": 24,
+      "m": 8,
+      "x": 8,
+      "role": "Resolve the selected sequence",
+      "notes": {
+        "08C694": "Save the input sequence, masked later.",
+        "08C697": "Take the group from +$16.",
+        "08C6A1": "Multiply the group by three to locate a short pointer and bank byte.",
+        "08C6A5": "Read the low word of the group directory entry.",
+        "08C6AD": "Read the third byte for the data bank.",
+        "08C6BB": "Double the sequence index.",
+        "08C6BD": "Fetch the relative sequence word.",
+        "08C6BF": "Resolve against the group base."
+      }
+    },
+    {
+      "at": "08C6C1",
+      "count": 12,
+      "m": 16,
+      "x": 16,
+      "role": "Install the current three-byte frame record",
+      "notes": {
+        "08C6C1": "Save the resolved pointer. The advancing path can arrive with byte indexes.",
+        "08C6C7": "Load the timer from the first byte.",
+        "08C6CD": "Copy the second byte to flags.",
+        "08C6D2": "Store the third byte as the frame index.",
+        "08C6D6": "Raise bit 7 to signal a pending change."
+      }
+    },
+    {
+      "at": "08C6D8",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Sequence exit",
+      "notes": {
+        "08C6D9": "Restore the caller widths before the long return."
+      }
+    },
+    {
+      "at": "08C9B8",
+      "count": 29,
+      "m": 8,
+      "x": 8,
+      "role": "Resolve the relative frame list",
+      "notes": {
+        "08C9BD": "A clear sign bit returns without consuming a change.",
+        "08C9C1": "Strip the high bit before indexing.",
+        "08C9C3": "Stage bank $05 for the reads and bank $06 for restoration.",
+        "08C9D0": "Fetch the word indexed by twice the low byte at +$10.",
+        "08C9DC": "Multiply the new frame index by two.",
+        "08C9DF": "Read the offset from $05A1AA plus that index.",
+        "08C9E1": "Add the base back to get the list address.",
+        "08C9F0": "A zero list byte immediately exits."
+      }
+    },
+    {
+      "at": "08CA59",
+      "count": 2,
+      "m": 8,
+      "x": 16,
+      "role": "Frame list return setup",
+      "notes": {
+        "08CA59": "Pop bank $06 before restoring the caller flags."
+      }
+    },
+    {
+      "at": "018000",
+      "count": 8,
+      "m": 8,
+      "x": 8,
+      "role": "Biased service entry",
+      "notes": {
+        "018006": "Save X, then keep its low byte only.",
+        "01800C": "Produce a byte displacement of $20 from X = $10.",
+        "01800F": "The common path uses Y as a byte offset."
+      }
+    },
+    {
+      "at": "018011",
+      "count": 6,
+      "m": 8,
+      "x": 16,
+      "role": "Zero-bias service entry",
+      "notes": {
+        "018017": "Clear both bias bytes. Y remains $0110."
+      }
+    },
+    {
+      "at": "01801D",
+      "count": 6,
+      "m": 8,
+      "x": 16,
+      "role": "Resolve the service pointer",
+      "notes": {
+        "018020": "Use zero direct page temporarily.",
+        "018021": "With Y = $0110 the pointer reads begin at $06:828A.",
+        "018026": "Read the next byte for the high half.",
+        "018029": "The assembled pointer is $85C5 in the normal data bank."
+      }
+    },
+    {
+      "at": "008707",
+      "count": 5,
+      "m": 8,
+      "x": 8,
+      "role": "Interrupted-action transfer request",
+      "notes": {
+        "00870D": "Switch to zero direct page while retaining Y.",
+        "00870E": "Pass the byte offset $4E into the transfer directory."
+      }
+    },
+    {
+      "at": "008713",
+      "count": 9,
+      "m": 16,
+      "x": 8,
+      "role": "Transfer directory consumer",
+      "notes": {
+        "008715": "Under normal DBR $06, $9664 plus $4E reads $980D.",
+        "008718": "Save this short pointer at direct page $10.",
+        "008720": "The stream is read in words.",
+        "008725": "Bit zero terminates the stream."
+      }
+    },
+    {
+      "at": "008771",
+      "count": 3,
+      "m": 16,
+      "x": 8,
+      "role": "Transfer exit",
+      "notes": {
+        "008771": "Restore byte widths.",
+        "008773": "Publish the updated cursor."
+      }
+    },
+    {
+      "at": "008711",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Restore the interrupted slot",
+      "notes": {
+        "008711": "Recover the weapon direct page before the long return."
+      }
+    }
+  ],
+  "fields": [
+    {
+      "base": "Weapon direct page",
+      "offset": "+$00",
+      "size": 1,
+      "meaning": "Activation flag. The player increments the low byte only after the descriptor succeeds.",
+      "refs": [
+        "08B737",
+        "08B7EA",
+        "80D0CE",
+        "00DB69"
+      ]
+    },
+    {
+      "base": "Weapon direct page",
+      "offset": "+$01",
+      "size": 1,
+      "meaning": "Unscaled even state offset into $02B051. States four, six and eight share the same entry.",
+      "refs": [
+        "02B04C",
+        "02B05F",
+        "02B0B5",
+        "02B0C0"
+      ]
+    },
+    {
+      "base": "Weapon direct page",
+      "offset": "+$05",
+      "size": 2,
+      "meaning": "Integer X copied from the player.",
+      "refs": [
+        "02B111",
+        "02B173"
+      ]
+    },
+    {
+      "base": "Weapon direct page",
+      "offset": "+$08",
+      "size": 2,
+      "meaning": "Integer Y copied before the unsigned threshold check.",
+      "refs": [
+        "02B116",
+        "02B0ED",
+        "02B182"
+      ]
+    },
+    {
+      "base": "Weapon direct page",
+      "offset": "+$0A",
+      "size": 1,
+      "meaning": "Weapon ID $17, written via Y before activation and doubled by the weapon scan.",
+      "refs": [
+        "08B923",
+        "80D100",
+        "80D102"
+      ]
+    },
+    {
+      "base": "Weapon direct page",
+      "offset": "+$0F",
+      "size": 1,
+      "meaning": "Second frame byte. The low nibble selects between the two service entries.",
+      "refs": [
+        "08C6CD",
+        "02B129",
+        "02B12B"
+      ]
+    },
+    {
+      "base": "Weapon direct page",
+      "offset": "+$11",
+      "size": 1,
+      "meaning": "Player attribute bits $70 combined with $06. The auxiliary slot copies only the upper nibble.",
+      "refs": [
+        "02B083",
+        "02B160",
+        "02B162"
+      ]
+    },
+    {
+      "base": "Weapon direct page",
+      "offset": "+$16",
+      "size": 1,
+      "meaning": "Group $26 in the weapon. The child independently uses group $17.",
+      "refs": [
+        "02B09B",
+        "08C697",
+        "01F19F"
+      ]
+    },
+    {
+      "base": "Weapon direct page",
+      "offset": "+$17",
+      "size": 1,
+      "meaning": "Frame index with a pending-change flag in bit 7. The local event checks it before the list service clears it.",
+      "refs": [
+        "08C6D2",
+        "08C6D6",
+        "02B125",
+        "08C9C1"
+      ]
+    },
+    {
+      "base": "Weapon direct page",
+      "offset": "+$20",
+      "size": 2,
+      "meaning": "Initializer writes the word $BA39. No later read inside the state machine establishes a specific collision effect.",
+      "refs": [
+        "02B087",
+        "02B08A"
+      ]
+    },
+    {
+      "base": "Weapon direct page",
+      "offset": "+$22",
+      "size": 4,
+      "meaning": "Prior integer X and Y words, refreshed only by the ordinary dispatch path.",
+      "refs": [
+        "80D0F4",
+        "80D0F8"
+      ]
+    },
+    {
+      "base": "Weapon direct page",
+      "offset": "+$30",
+      "size": 1,
+      "meaning": "Weapon-local flag. Bit zero toggles during active updates, but suppression writes an entire byte and interruption writes $0A.",
+      "refs": [
+        "02B065",
+        "02B0B0",
+        "02B0C2",
+        "02B0D1",
+        "02B0F9"
+      ]
+    },
+    {
+      "base": "Weapon direct page",
+      "offset": "+$31",
+      "size": 2,
+      "meaning": "Short base $A1AA. With DBR $05 the unsigned frame index selects a two-byte displacement added back to that base.",
+      "refs": [
+        "02B08C",
+        "02B08F",
+        "08C9DF",
+        "08C9E1"
+      ]
+    },
+    {
+      "base": "Player $09D8",
+      "offset": "+$02",
+      "size": 1,
+      "meaning": "Current action at $09DA. The follower tests the current action independently of the queued request.",
+      "refs": [
+        "08C664",
+        "08962F",
+        "02B11B"
+      ]
+    },
+    {
+      "base": "Player $09D8",
+      "offset": "+$30",
+      "size": 1,
+      "meaning": "Player byte $0A08, set to $80 by either request writer and cleared on the suppressed path. Distinct from weapon +$30.",
+      "refs": [
+        "08DD58",
+        "08DD66",
+        "02B0FB"
+      ]
+    },
+    {
+      "base": "Player $09D8",
+      "offset": "+$33",
+      "size": 1,
+      "meaning": "Even selection. $10 and a zero high byte select the reviewed base and surcharge words.",
+      "refs": [
+        "08B88A",
+        "08B904"
+      ]
+    },
+    {
+      "base": "Player $09D8",
+      "offset": "+$35",
+      "size": 1,
+      "meaning": "Active count at $0A0D. Claim increments it, state $0A decrements it.",
+      "refs": [
+        "08B735",
+        "08B7E8",
+        "02B102"
+      ]
+    },
+    {
+      "base": "Player $09D8",
+      "offset": "+$59",
+      "size": 1,
+      "meaning": "Request $04 selects the second row. The caller clears this code on return.",
+      "refs": [
+        "08B8CC",
+        "08B8D1",
+        "08B797",
+        "08B834"
+      ]
+    },
+    {
+      "base": "Player $09D8",
+      "offset": "+$5E",
+      "size": 1,
+      "meaning": "Contact byte $0A36. Bit $04 controls whether the initial request is replaced.",
+      "refs": [
+        "02B071",
+        "02B074"
+      ]
+    },
+    {
+      "base": "Player $09D8",
+      "offset": "+$70",
+      "size": 1,
+      "meaning": "$0A48. Any nonzero value suppresses this weapon. The player-side emission test examines bit zero only.",
+      "refs": [
+        "02B0A7",
+        "02B0E1",
+        "08C1D0"
+      ]
+    },
+    {
+      "base": "Player $09D8",
+      "offset": "+$75",
+      "size": 1,
+      "meaning": "Player-side child count, capped at six at $08C1DA. The weapon-side emitter does not increment it.",
+      "refs": [
+        "08AC8A",
+        "08AD09",
+        "08C1D6",
+        "08C1F5"
+      ]
+    },
+    {
+      "base": "Player $09D8",
+      "offset": "+$7D",
+      "size": 1,
+      "meaning": "$0A55, checked on admission then incremented on initialization and decremented by state $0A.",
+      "refs": [
+        "08B70D",
+        "08B84F",
+        "02B093",
+        "02B105"
+      ]
+    },
+    {
+      "base": "Player $09D8",
+      "offset": "+$A3",
+      "size": 1,
+      "meaning": "Pending action at $0A7B. Writers set bit 7 and store either $5C or $5E in the remaining bits.",
+      "refs": [
+        "08DD50",
+        "08DD5E",
+        "089611",
+        "08962D"
+      ]
+    },
+    {
+      "base": "Low RAM",
+      "offset": "$1F40",
+      "size": 2,
+      "meaning": "Zero bypasses the unsigned height comparison. Otherwise Y greater than this word blocks submission.",
+      "refs": [
+        "02B0E8",
+        "02B0ED",
+        "02B0F3",
+        "08C01F"
+      ]
+    },
+    {
+      "base": "Low RAM",
+      "offset": "$09CC",
+      "size": 1,
+      "meaning": "Low bit gates the weapon emitter. The independent player emitter tests two bits.",
+      "refs": [
+        "02B148",
+        "02B14B",
+        "08C1DC",
+        "08C1DF"
+      ]
+    },
+    {
+      "base": "ROM bank $06",
+      "offset": "$AF61",
+      "size": 22,
+      "meaning": "Two rows of eleven byte IDs. Selection $10 gives $0E on row zero and $17 on row one.",
+      "refs": [
+        "08B8FF",
+        "08B908",
+        "08B90C"
+      ]
+    },
+    {
+      "base": "Low RAM",
+      "offset": "$1FC8",
+      "size": 2,
+      "meaning": "Energy word at $1FB8 plus selection $10. Both deductions clamp before restoring bits $C000.",
+      "refs": [
+        "08B8A0",
+        "08B8C6",
+        "08B8E7",
+        "08B8F9"
+      ]
+    }
+  ],
+  "pointers": [
+    {
+      "at": "80F93B",
+      "use": "80D104",
+      "target": "80F9CC",
+      "width": 2,
+      "bank": "80",
+      "meaning": "The twenty-fourth local weapon word selects the bridge at $80F9CC."
+    },
+    {
+      "at": "80F9CD",
+      "use": "80F9CC",
+      "target": "02B04C",
+      "width": 3,
+      "bank": "02",
+      "meaning": "Three-byte operand $4C $B0 $02 enters the weapon state dispatcher."
+    },
+    {
+      "at": "02B051",
+      "use": "02B04E",
+      "target": "02B05D",
+      "width": 2,
+      "bank": "02",
+      "meaning": "State $00 selects word 0 to initialize."
+    },
+    {
+      "at": "02B053",
+      "use": "02B04E",
+      "target": "02B0B9",
+      "width": 2,
+      "bank": "02",
+      "meaning": "State $02 selects word 1 to test player action."
+    },
+    {
+      "at": "02B055",
+      "use": "02B04E",
+      "target": "02B0B3",
+      "width": 2,
+      "bank": "02",
+      "meaning": "State $04 selects word 2 to reset then test."
+    },
+    {
+      "at": "02B057",
+      "use": "02B04E",
+      "target": "02B0B3",
+      "width": 2,
+      "bank": "02",
+      "meaning": "State $06 selects word 3 to reset then test."
+    },
+    {
+      "at": "02B059",
+      "use": "02B04E",
+      "target": "02B0B3",
+      "width": 2,
+      "bank": "02",
+      "meaning": "State $08 selects word 4 to reset then test."
+    },
+    {
+      "at": "02B05B",
+      "use": "02B04E",
+      "target": "02B102",
+      "width": 2,
+      "bank": "02",
+      "meaning": "State $0A selects word 5 to retire."
+    },
+    {
+      "at": "089690",
+      "use": "089631",
+      "target": "08AC7E",
+      "width": 2,
+      "bank": "08",
+      "meaning": "Ground action $5C resolves to the first charged movement controller."
+    },
+    {
+      "at": "089692",
+      "use": "089631",
+      "target": "08ACFD",
+      "width": 2,
+      "bank": "08",
+      "meaning": "Air action $5E resolves to the second charged movement controller."
+    },
+    {
+      "at": "80F6B5",
+      "use": "80D01C",
+      "target": "80F7CC",
+      "width": 2,
+      "bank": "80",
+      "meaning": "For the $31 child read the word from $F653 + $62 in bank $80."
+    },
+    {
+      "at": "80F7CD",
+      "use": "80F7CC",
+      "target": "01F177",
+      "width": 3,
+      "bank": "01",
+      "meaning": "The full three-byte small-slot operand targets $01F177."
+    },
+    {
+      "at": "06828A",
+      "use": "018021",
+      "target": "0685C5",
+      "width": 2,
+      "bank": "06",
+      "meaning": "Two consecutive byte loads at $018021 and $018026 use the $0110 offset from the unshifted entry."
+    },
+    {
+      "at": "0696B2",
+      "use": "008715",
+      "target": "06980D",
+      "width": 2,
+      "bank": "06",
+      "meaning": "Y = $4E from $02B0C7 selects a bank $06 stream through the short directory."
+    },
+    {
+      "at": "80CEB6",
+      "use": "80CEB5",
+      "target": "80D0C2",
+      "width": 2,
+      "bank": "80",
+      "meaning": "Restricted weapon pass."
+    },
+    {
+      "at": "80CEBB",
+      "use": "80CEBA",
+      "target": "80D0A0",
+      "width": 2,
+      "bank": "80",
+      "meaning": "Ordinary weapon pass."
+    },
+    {
+      "at": "80D0AD",
+      "use": "80D0AC",
+      "target": "80D0F0",
+      "width": 2,
+      "bank": "80",
+      "meaning": "Dispatch after saving previous coordinates."
+    },
+    {
+      "at": "80D0D1",
+      "use": "80D0D0",
+      "target": "80D0FA",
+      "width": 2,
+      "bank": "80",
+      "meaning": "Dispatch without updating the coordinate snapshot."
+    },
+    {
+      "at": "08B712",
+      "use": "08B711",
+      "target": "00DB02",
+      "width": 3,
+      "bank": "00",
+      "meaning": "Reserve one of nine weapon records."
+    },
+    {
+      "at": "08B7C5",
+      "use": "08B7C4",
+      "target": "00DB02",
+      "width": 3,
+      "bank": "00",
+      "meaning": "Reserve one of nine weapon records."
+    },
+    {
+      "at": "08B718",
+      "use": "08B717",
+      "target": "08B837",
+      "width": 2,
+      "bank": "08",
+      "meaning": "Use the common selection and cost logic."
+    },
+    {
+      "at": "08B7CB",
+      "use": "08B7CA",
+      "target": "08B837",
+      "width": 2,
+      "bank": "08",
+      "meaning": "Use the common selection and cost logic."
+    },
+    {
+      "at": "02B06E",
+      "use": "02B06D",
+      "target": "08DD4E",
+      "width": 3,
+      "bank": "08",
+      "meaning": "Queue the ground request unconditionally."
+    },
+    {
+      "at": "02B079",
+      "use": "02B078",
+      "target": "08DD5C",
+      "width": 3,
+      "bank": "08",
+      "meaning": "Override the request when contact bit $04 is clear."
+    },
+    {
+      "at": "089616",
+      "use": "089615",
+      "target": "08B99E",
+      "width": 2,
+      "bank": "08",
+      "meaning": "Test pending action admission."
+    },
+    {
+      "at": "08961F",
+      "use": "08961E",
+      "target": "08C664",
+      "width": 2,
+      "bank": "08",
+      "meaning": "Apply the admitted action."
+    },
+    {
+      "at": "02B097",
+      "use": "02B096",
+      "target": "02B10C",
+      "width": 2,
+      "bank": "02",
+      "meaning": "Copy integer X and Y from the player."
+    },
+    {
+      "at": "02B0D4",
+      "use": "02B0D3",
+      "target": "02B10C",
+      "width": 2,
+      "bank": "02",
+      "meaning": "Copy integer X and Y from the player."
+    },
+    {
+      "at": "02B0BA",
+      "use": "02B0B9",
+      "target": "02B11B",
+      "width": 2,
+      "bank": "02",
+      "meaning": "Return Z for $5C or $5E."
+    },
+    {
+      "at": "02B0C5",
+      "use": "02B0C4",
+      "target": "02B13C",
+      "width": 2,
+      "bank": "02",
+      "meaning": "Run the zero-bias service."
+    },
+    {
+      "at": "02B0CA",
+      "use": "02B0C9",
+      "target": "008707",
+      "width": 3,
+      "bank": "00",
+      "meaning": "Pass transfer directory offset $4E."
+    },
+    {
+      "at": "00870F",
+      "use": "00870E",
+      "target": "008713",
+      "width": 2,
+      "bank": "00",
+      "meaning": "Resolve a data-bank directory word."
+    },
+    {
+      "at": "02B0A0",
+      "use": "02B09F",
+      "target": "08C690",
+      "width": 3,
+      "bank": "08",
+      "meaning": "Initialize the current sequence."
+    },
+    {
+      "at": "01F1A4",
+      "use": "01F1A3",
+      "target": "08C690",
+      "width": 3,
+      "bank": "08",
+      "meaning": "Initialize the current sequence."
+    },
+    {
+      "at": "02B0D7",
+      "use": "02B0D6",
+      "target": "08C673",
+      "width": 3,
+      "bank": "08",
+      "meaning": "Advance the current sequence."
+    },
+    {
+      "at": "01F1B0",
+      "use": "01F1AF",
+      "target": "08C673",
+      "width": 3,
+      "bank": "08",
+      "meaning": "Advance the current sequence."
+    },
+    {
+      "at": "02B0DB",
+      "use": "02B0DA",
+      "target": "02B125",
+      "width": 2,
+      "bank": "02",
+      "meaning": "Handle a changed frame before its flag clears."
+    },
+    {
+      "at": "02B137",
+      "use": "02B136",
+      "target": "018000",
+      "width": 3,
+      "bank": "01",
+      "meaning": "Use the biased service entry."
+    },
+    {
+      "at": "02B142",
+      "use": "02B141",
+      "target": "018011",
+      "width": 3,
+      "bank": "01",
+      "meaning": "Use the zero-bias service entry."
+    },
+    {
+      "at": "02B0A4",
+      "use": "02B0A3",
+      "target": "08C9B8",
+      "width": 3,
+      "bank": "08",
+      "meaning": "Consume frame changes and resolve +$31."
+    },
+    {
+      "at": "02B0DE",
+      "use": "02B0DD",
+      "target": "08C9B8",
+      "width": 3,
+      "bank": "08",
+      "meaning": "Consume frame changes and resolve +$31."
+    },
+    {
+      "at": "02B0AD",
+      "use": "02B0AC",
+      "target": "00D859",
+      "width": 3,
+      "bank": "00",
+      "meaning": "Submit the active actor."
+    },
+    {
+      "at": "02B0F6",
+      "use": "02B0F5",
+      "target": "00D859",
+      "width": 3,
+      "bank": "00",
+      "meaning": "Submit the active actor."
+    },
+    {
+      "at": "01F1B8",
+      "use": "01F1B7",
+      "target": "00D859",
+      "width": 3,
+      "bank": "00",
+      "meaning": "Submit the active actor."
+    },
+    {
+      "at": "02B0FF",
+      "use": "02B0FE",
+      "target": "02B148",
+      "width": 2,
+      "bank": "02",
+      "meaning": "Try the independent child under suppressed submission."
+    },
+    {
+      "at": "02B150",
+      "use": "02B14F",
+      "target": "00DA97",
+      "width": 3,
+      "bank": "00",
+      "meaning": "Allocate a small actor independently of the weapon."
+    },
+    {
+      "at": "08C1F0",
+      "use": "08C1EF",
+      "target": "00DA97",
+      "width": 3,
+      "bank": "00",
+      "meaning": "Allocate a small actor independently of the weapon."
+    },
+    {
+      "at": "08ACA9",
+      "use": "08ACA8",
+      "target": "08C1D0",
+      "width": 2,
+      "bank": "08",
+      "meaning": "Player-side child request on the ground path."
+    },
+    {
+      "at": "08C1E4",
+      "use": "08C1E3",
+      "target": "08C01D",
+      "width": 2,
+      "bank": "08",
+      "meaning": "Check the player height threshold."
+    },
+    {
+      "at": "08C1EB",
+      "use": "08C1EA",
+      "target": "08C219",
+      "width": 2,
+      "bank": "08",
+      "meaning": "Test the extra player-side condition."
+    },
+    {
+      "at": "02B16C",
+      "use": "02B16B",
+      "target": "08CB42",
+      "width": 3,
+      "bank": "08",
+      "meaning": "Fetch the next offset sample."
+    },
+    {
+      "at": "02B179",
+      "use": "02B178",
+      "target": "08CB42",
+      "width": 3,
+      "bank": "08",
+      "meaning": "Fetch the next offset sample."
+    },
+    {
+      "at": "01F1AC",
+      "use": "01F1AB",
+      "target": "00DB5C",
+      "width": 3,
+      "bank": "00",
+      "meaning": "Release the small actor."
+    },
+    {
+      "at": "02B109",
+      "use": "02B108",
+      "target": "00DB67",
+      "width": 3,
+      "bank": "00",
+      "meaning": "Release the larger weapon record."
+    },
+    {
+      "at": "2FA072",
+      "use": "08C6A5",
+      "target": "2FBBF0",
+      "width": 3,
+      "bank": "2F",
+      "meaning": "Group $26 selects a three-byte directory entry. $08C6A5 reads the short word and $08C6AD reads the bank."
+    },
+    {
+      "at": "2FA045",
+      "use": "08C6A5",
+      "target": "2FC68B",
+      "width": 3,
+      "bank": "2F",
+      "meaning": "Group $17 selects a three-byte directory entry. $08C6A5 reads the short word and $08C6AD reads the bank."
+    }
+  ],
+  "gaps": [
+    "All control flow is static. The ordering of player and weapon passes, damage outcomes, interruptions and visible lifetimes have not been observed in an emulator.",
+    "The action table accepts $04, $06 and $08 as aliases. No incoming write to those values was established for this ID. The $BA39 word is recorded without claiming its downstream interpretation.",
+    "The ordinary data bank is taken as $06 except where the local code switches banks. Service calls and frame pointers describe control only. The data rendered by these services and the distribution of helper samples were not reconstructed."
+  ],
+  "summary": "Static X2 USA review, SHA-1 637079014421563283CDED6AEAA0604597B2E33C. This pool is driven by player requests and has no stage placement family. Selection $10 and request $04 resolve to weapon $17 via $06AF74. The weapon queues a charged Speed Burner action and follows the player while the current action is $5C or $5E. Preserve the distinction between initialization and later suppression, and between the independent $31 requests in the player and weapon. Losing the action selects $0A before releasing the slot and both counters on its next dispatch."
+}

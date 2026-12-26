@@ -1,0 +1,1509 @@
+{
+  "id": "x2-shared-0085f7",
+  "game": "X2",
+  "title": "Master brightness rise and the scheduler wait at $00:85F7",
+  "summary": "X2 USA, SHA-1 637079014421563283CDED6AEAA0604597B2E33C. $00:85F7 sets X = 2 and Y = 1 before entering $00:85FD. Both supplied callers resolve through PB $00, with identical bytes at the $80 LoROM mirror. With D = 0 and decimal mode clear, the loop exits only when the entire shadow b at $00B4 equals 15. Otherwise it stores min(15, (b + Y + (b > 15 ? 1 : 0)) & $7F) and yields for X scheduler counts, including after the last write. The extra one comes from CMP carry. Starting at $80 gives 2 on the first pass, while $FE gives 0. Starting at zero with no competing writes, ordinary slots store 1 immediately, 15 after 28 counts and return after 30. The route clears b itself and changes phase after return. The checkpoint selects its next phase before jumping to the ramp. X2StageOpening.Brightness and its Moth opening test model the same 1..15 progression every two updates from the first illuminated update, frame 24 through 52 in that test. Their normal stage scope does not establish either scripted caller's timing. The interrupt code publishes the shadow to INIDISP separately.",
+  "sources": [
+    "EnemyExtractor/RomImage.cs",
+    "docs/levels/native-level-animation.md",
+    "XSharpShared/Graphics/Snes/SnesMasterBrightness.cs",
+    "docs/parity/native-code/x2/x2-additional-checkpoints-03.md",
+    "docs/parity/native-code/x2/x2-stage-route.md",
+    "docs/parity/native-code/x2/x2-boot-scheduler.md",
+    "docs/parity/native-code/x2/x2-interrupts.md",
+    "XSharp/Engine/Demos/X2StageOpening.cs",
+    "XSharp.Tests/X2StageOpeningTests.cs",
+    "docs/parity/native-code/x2/x2-pause-return.md",
+    "docs/parity/native-code/x2/x2-life-cycle.md"
+  ],
+  "blocks": [
+    {
+      "at": "0085F7",
+      "role": "Default brightness ramp and its configurable inner entry.",
+      "notes": {
+        "0085F7": "The two assigned callers use M8/X8 and D = 0. Force X8 before loading the defaults.",
+        "0085F9": "X = 2 is the scheduler delay per store.",
+        "0085FB": "Y = 1 is the brightness increment.",
+        "0085FD": "Direct callers here supply X and Y themselves. Normalize both widths at the start of every pass.",
+        "0085FF": "Read the full byte at D + $B4.",
+        "008601": "This CMP is also the source of carry for ADC below.",
+        "008603": "Only exact $0F returns immediately. In particular $8F does not satisfy the test.",
+        "008605": "TYA leaves carry unchanged.",
+        "008606": "With binary arithmetic add Y plus the comparison carry to the old byte. For old values above 15 this adds one more.",
+        "008608": "Clear bit 7 of the result before clamping. This ordering matters for $80, $FE and $FF.",
+        "00860C": "Keep a candidate below 15. Replace all others with 15.",
+        "008610": "Publish the new shadow byte before yielding.",
+        "008612": "TXA passes the delay, independent of the brightness.",
+        "008613": "Suspend this task. The restored X and Y retain the chosen cadence.",
+        "008616": "Re-read the shadow after resuming, even after a store of 15."
+      },
+      "m": 8,
+      "x": 8,
+      "count": 17
+    },
+    {
+      "at": "008618",
+      "role": "Return only from the equality test.",
+      "notes": {
+        "008618": "The successful CMP leaves A = 15, C = 1, Z = 1 and N = 0 with M8/X8. X = 2 and Y = 1 for the default entry. V is not a completion flag."
+      },
+      "m": 8,
+      "x": 8,
+      "count": 1
+    },
+    {
+      "at": "00815F",
+      "role": "One-count wait used in surrounding setup.",
+      "notes": {
+        "008161": "Protect indexes and P on the current stack.",
+        "008166": "The word $0102 encodes state 2 and count 1.",
+        "008169": "Join the delay service after its argument conversion."
+      },
+      "m": 8,
+      "x": 8,
+      "count": 7
+    },
+    {
+      "at": "00816B",
+      "role": "Encode the A-byte delay and switch to the next task.",
+      "notes": {
+        "00816B": "Push X, Y and P before changing widths.",
+        "008170": "Move the requested delay into the high accumulator byte.",
+        "008171": "Put state 2 in the low byte.",
+        "008175": "Read the active task offset from direct page $A0.",
+        "008177": "Store a little-endian state and countdown pair. A = 2 on entry yields $0202.",
+        "008179": "Capture S after the saved registers and JSR return address.",
+        "00817A": "Save that stack pointer at task offset 4.",
+        "00817E": "Continue scanning from the next slot. Resumption uses the saved stack."
+      },
+      "m": 8,
+      "x": 8,
+      "count": 13
+    },
+    {
+      "at": "0080F8",
+      "role": "Run normal scheduler slots once the update latch is set.",
+      "notes": {
+        "0080FD": "Restart the scheduler on stack $02FF.",
+        "008100": "Wait for the shared $09CE latch to become nonzero.",
+        "008105": "Advance $09CB once for this accepted scan.",
+        "008108": "Start at record offset 0.",
+        "00810E": "State 1 starts a task from its entry word.",
+        "008112": "Skip normal records whose state is neither 1 nor 2.",
+        "008114": "Pre-decrement only state 2 countdowns. The byte wraps from zero to $FF.",
+        "008116": "At zero resume through the saved stack.",
+        "00811A": "Records are $10 bytes apart.",
+        "00811F": "Offset $60 takes a distinct path without this DEC.",
+        "008123": "Other offsets below $70 continue the normal scan.",
+        "008125": "Clear the update latch before restarting."
+      },
+      "m": 8,
+      "x": 8,
+      "count": 25
+    },
+    {
+      "at": "00812B",
+      "role": "Handle the exceptional final slot.",
+      "notes": {
+        "00812B": "Clear the latch before processing offset $60.",
+        "008132": "State 1 starts a fresh task.",
+        "008134": "A value above 1 resumes directly here. The usual countdown rule is specific to the earlier slots.",
+        "008136": "Zero returns to the scheduler head."
+      },
+      "m": 8,
+      "x": 8,
+      "count": 6
+    },
+    {
+      "at": "008139",
+      "role": "Enter a newly activated task.",
+      "notes": {
+        "008139": "Publish the active byte offset and mark the record running, state 3.",
+        "008142": "Assemble S from the high and low bytes of task offset 6.",
+        "008144": "Install the new stack.",
+        "008145": "Jump through the word at $0032 + X in program bank $00. The low addresses are WRAM mirrors."
+      },
+      "m": 8,
+      "x": 8,
+      "count": 8
+    },
+    {
+      "at": "008148",
+      "role": "Resume a suspended task.",
+      "notes": {
+        "008148": "Publish the resumed slot offset in $A0 and mark state 3.",
+        "008150": "Fetch the saved S word from task offset 4.",
+        "008152": "Switch to the waiting stack.",
+        "008153": "Restore P before pulling indexes. The ramp saved M8/X8."
+      },
+      "m": 8,
+      "x": 8,
+      "count": 7
+    },
+    {
+      "at": "008154",
+      "role": "Resume the brightness caller's byte-width context.",
+      "notes": {
+        "008154": "Pull the brightness increment Y and delay count X. The pulls update N and Z.",
+        "008156": "RTS consumes the return address left by the wait call at $00:8613. The ramp will loop."
+      },
+      "m": 8,
+      "x": 8,
+      "count": 3
+    },
+    {
+      "at": "008157",
+      "role": "Finish a scheduled helper.",
+      "notes": {
+        "008159": "Use the current offset.",
+        "00815B": "Clear its activity byte.",
+        "00815D": "Continue scanning without returning to the task stack."
+      },
+      "m": 8,
+      "x": 8,
+      "count": 4
+    },
+    {
+      "at": "0081A0",
+      "role": "Arm a task using a 16-bit entry address.",
+      "notes": {
+        "0081A3": "Save the word in A at the selected record's offset 2.",
+        "0081A8": "Set state 1 and initial count 1.",
+        "0081AA": "Restore the caller widths."
+      },
+      "m": 8,
+      "x": 8,
+      "count": 6
+    },
+    {
+      "at": "0081AB",
+      "role": "Return from scheduling.",
+      "notes": {
+        "0081AB": "The ramp setup returns here without waiting for the scheduled fade."
+      },
+      "m": 8,
+      "x": 8,
+      "count": 1
+    },
+    {
+      "at": "008641",
+      "role": "Schedule the same default ramp separately.",
+      "notes": {
+        "008643": "Choose record offset $40.",
+        "008647": "Compose the $864D entry in two byte loads separated by XBA.",
+        "00864A": "The common initializer writes the assembled word to $0072."
+      },
+      "m": 8,
+      "x": 8,
+      "count": 6
+    },
+    {
+      "at": "00864D",
+      "role": "Task $40 runs the default ramp.",
+      "notes": {
+        "00864D": "Use the two-count delay and unit step in this task.",
+        "008650": "After the final delay clear this task and continue the scheduler."
+      },
+      "m": 8,
+      "x": 8,
+      "count": 2
+    },
+    {
+      "at": "008619",
+      "role": "Related descending ramp used by the closing route.",
+      "notes": {
+        "00861B": "The defaults again select delay 2 and step 1.",
+        "008623": "Only the low nibble controls the termination test on descent.",
+        "008627": "Save the byte step at D + 0.",
+        "00862C": "Subtract after SEC.",
+        "00862E": "Keep a nonnegative byte or replace a negative result with zero.",
+        "008632": "Store before waiting.",
+        "008635": "Use the same scheduler service.",
+        "008638": "Re-read after the delay."
+      },
+      "m": 8,
+      "x": 8,
+      "count": 17
+    },
+    {
+      "at": "00863A",
+      "role": "Blank the completed descending ramp.",
+      "notes": {
+        "00863C": "Set forced blank $80 when the low nibble reached zero.",
+        "00863E": "Tail-call the one-count wait."
+      },
+      "m": 8,
+      "x": 8,
+      "count": 3
+    },
+    {
+      "at": "00A250",
+      "role": "Select a scripted checkpoint path.",
+      "notes": {
+        "00A252": "Use the even direct-page byte at $D2 as the offset in the PB $00 word table."
+      },
+      "m": 8,
+      "x": 8,
+      "count": 2
+    },
+    {
+      "at": "00A356",
+      "role": "Dispatch the stage 03 path.",
+      "notes": {
+        "00A358": "Use $D3 as the byte offset. Setup changes it from 0 to 2 before entering the ramp."
+      },
+      "m": 8,
+      "x": 8,
+      "count": 2
+    },
+    {
+      "at": "00A361",
+      "role": "Initialize stage 03 checkpoint 5 before the ramp.",
+      "notes": {
+        "00A363": "Nonzero $D4 enters the second pass directly at $00:A3A1.",
+        "00A365": "Initialize shared state. The path through $00:87F4 clears the display shadow.",
+        "00A36A": "Set stage ID $03.",
+        "00A36F": "Set checkpoint 5.",
+        "00A377": "Yield once and prepare the next setup operation.",
+        "00A385": "Clear the secondary stage selector and $1F54.",
+        "00A39C": "Increment $D4 so the next pass takes the second branch.",
+        "00A39E": "Yield to the caller through the one-count wait."
+      },
+      "m": 8,
+      "x": 8,
+      "count": 24
+    },
+    {
+      "at": "00A3A1",
+      "role": "Tail-enter the ramp after setting the next state.",
+      "notes": {
+        "00A3A1": "Resume setup on the nonzero $D4 branch.",
+        "00A3AD": "Use argument 4 for the $6B actor request.",
+        "00A3AF": "Allocation success and failure both return M8/X8.",
+        "00A3B4": "Set $D3 = 2 before entering the ramp.",
+        "00A3B6": "Clear $D4 and $D5 before any ramp wait.",
+        "00A3BA": "JMP $85F7 pushes no new return address. The ramp's RTS returns to the enclosing dispatcher. This site uses the existing $B4."
+      },
+      "m": 8,
+      "x": 8,
+      "count": 10
+    },
+    {
+      "at": "00A6C6",
+      "role": "Attempt the checkpoint actor allocation.",
+      "notes": {
+        "00A6C6": "Save the caller's one-byte argument.",
+        "00A6C9": "$00:DAE5 searches the type 3 pool and returns M8/X16 with Z set on success."
+      },
+      "m": 8,
+      "x": 8,
+      "count": 2
+    },
+    {
+      "at": "00A6CD",
+      "role": "Both outcomes return to the ramp caller.",
+      "notes": {
+        "00A6CD": "Skip all slot writes on failure and rejoin the common SEP.",
+        "00A6CF": "Activate the returned slot.",
+        "00A6D4": "Use actor ID $6B.",
+        "00A6DA": "Copy the argument into its +$0B field.",
+        "00A6E1": "Use the camera X and Y words.",
+        "00A6EA": "Normalize M and X on both paths before RTS."
+      },
+      "m": 8,
+      "x": 16,
+      "count": 13
+    },
+    {
+      "at": "00A3BD",
+      "role": "Next checkpoint phase after the tail call returns.",
+      "notes": {
+        "00A3BD": "The next dispatch sees $D4 = 0 unless another writer intervenes.",
+        "00A3BF": "Select the first of four further handlers.",
+        "00A3C2": "Run the ordinary update service after that handler."
+      },
+      "m": 8,
+      "x": 8,
+      "count": 4
+    },
+    {
+      "at": "00A3D0",
+      "role": "First nested pass following the ramp.",
+      "notes": {
+        "00A3D2": "A zero $D5 enters the one-time path.",
+        "00A3D6": "Set $1E59 to 4.",
+        "00A3D9": "Increment $D5 to prevent repeating this write."
+      },
+      "m": 8,
+      "x": 8,
+      "count": 6
+    },
+    {
+      "at": "00EF41",
+      "role": "Run the route record under a temporary direct page.",
+      "notes": {
+        "00EF41": "Save the original status and D.",
+        "00EF43": "Use M8/X8 on every pass.",
+        "00EF48": "Set D = $1E58, so +$01 selects by $1E59.",
+        "00EF4B": "Call through the bank $00 table at $EF72.",
+        "00EF50": "A cleared active flag terminates this loop.",
+        "00EF55": "Restore global direct page zero before the shared services.",
+        "00EF60": "Wait one count after the active path's work.",
+        "00EF63": "Begin the next dispatch by resetting the widths and D."
+      },
+      "m": 8,
+      "x": 8,
+      "count": 16
+    },
+    {
+      "at": "00EF65",
+      "role": "Finish the inactive route record.",
+      "notes": {
+        "00EF68": "Use D = 0 for the last service calls.",
+        "00EF6F": "Restore the original D before restoring P."
+      },
+      "m": 8,
+      "x": 8,
+      "count": 6
+    },
+    {
+      "at": "00EF7A",
+      "role": "Arm the next route phase.",
+      "notes": {
+        "00EF7D": "Increment the active byte.",
+        "00EF87": "Set phase 2 for the following indirect call.",
+        "00EF91": "Continue setup with the next phase already selected."
+      },
+      "m": 8,
+      "x": 8,
+      "count": 11
+    },
+    {
+      "at": "00EFD0",
+      "role": "Route phase 2 performs the complete default rise.",
+      "notes": {
+        "00EFD0": "Save the route record's D = $1E58.",
+        "00EFD4": "Switch to D = 0 for both the display and scheduler shadows.",
+        "00EFD5": "Explicitly clear the brightness byte before the call.",
+        "00EFD8": "JSR saves a local return address. The route phase remains 2 throughout the delay after the fifteenth write.",
+        "00EFDB": "Restore D after the ramp returns.",
+        "00EFDE": "Set +$01 at $1E59 to 4. This consumes completion through control flow, independently of the returned flags."
+      },
+      "m": 8,
+      "x": 8,
+      "count": 9
+    },
+    {
+      "at": "00EFE1",
+      "role": "Phase 4 waits for the masked input.",
+      "notes": {
+        "00EFE6": "Any bit of $D0 at $00A9 requests phase 6.",
+        "00EFED": "If both masks are zero keep phase 4.",
+        "00EFF1": "Advance on either mask."
+      },
+      "m": 8,
+      "x": 8,
+      "count": 9
+    },
+    {
+      "at": "00EFF9",
+      "role": "Phase 6 restores blanking before clearing the record.",
+      "notes": {
+        "00EFFD": "Use global D = 0 for the descending ramp.",
+        "00EFFE": "Call the complementary entry $8619.",
+        "00F006": "Yield once after setting mask 7 at $00A3.",
+        "00F009": "Restore route D before clearing +$00 through +$03."
+      },
+      "m": 8,
+      "x": 8,
+      "count": 13
+    },
+    {
+      "at": "0096AE",
+      "role": "Select the outer route by even offset.",
+      "notes": {
+        "0096B0": "At $D1 = 6 this word selects the checkpoint trampoline."
+      },
+      "m": 8,
+      "x": 8,
+      "count": 2
+    },
+    {
+      "at": "009D16",
+      "role": "Chain to the checkpoint selector.",
+      "notes": {
+        "009D16": "Retain the original return address through the nested tail jumps."
+      },
+      "m": 8,
+      "x": 8,
+      "count": 1
+    },
+    {
+      "at": "00A1CC",
+      "role": "Start the checkpoint's shared setup.",
+      "notes": {
+        "00A1CE": "Initialize with X = 0.",
+        "00A1D3": "Repeat with X = 1."
+      },
+      "m": 8,
+      "x": 8,
+      "count": 4
+    },
+    {
+      "at": "0087F4",
+      "role": "Clear the shadow in shared setup.",
+      "notes": {
+        "0087F4": "Use the absolute address, independent of D."
+      },
+      "m": 8,
+      "x": 8,
+      "count": 3
+    },
+    {
+      "at": "009AB4",
+      "role": "An enclosing caller of the phase loop.",
+      "notes": {
+        "009AB4": "Wait for route completion.",
+        "009AB7": "Clear $D1 and $D2 after the whole loop returns."
+      },
+      "m": 8,
+      "x": 8,
+      "count": 4
+    },
+    {
+      "at": "00EF71",
+      "role": "Return after the saved status has been restored.",
+      "notes": {
+        "00EF71": "M8/X8 for the enclosing call shown here."
+      },
+      "m": 8,
+      "x": 8,
+      "count": 1
+    },
+    {
+      "at": "00801A",
+      "role": "Relocate the interrupt code at startup.",
+      "notes": {
+        "00801D": "Set DB to $08.",
+        "008027": "Use even offset $05DC as the last word.",
+        "00802B": "Read words from $08:8000..85DD.",
+        "00802E": "Copy into $7E:2000..25DD, stepping down by two.",
+        "00803B": "Set DB to $06. The ramp and scheduler use bank $00 code outside this copy."
+      },
+      "m": 8,
+      "x": 8,
+      "count": 18
+    },
+    {
+      "at": "088468",
+      "role": "Interrupt source for runtime $7E:2468.",
+      "notes": {
+        "088468": "The interrupted ramp uses M8/X8. REP normalizes both before saving registers.",
+        "088473": "Install global direct page zero.",
+        "088479": "Use data bank $06 for WRAM mirrors and I/O.",
+        "088482": "Odd $1FDA selects the forced blank path.",
+        "088487": "Wait for bit 6 of $4212.",
+        "08848C": "Runtime $7E:248C publishes the full $00B4 byte to INIDISP.",
+        "08848F": "Increment the scheduler latch after writing the register."
+      },
+      "m": 8,
+      "x": 8,
+      "count": 23
+    },
+    {
+      "at": "088494",
+      "role": "Alternate interrupt path.",
+      "notes": {
+        "088497": "Poll the same status bit.",
+        "08849B": "Write $80 directly instead of publishing the ramp value."
+      },
+      "m": 8,
+      "x": 8,
+      "count": 4
+    },
+    {
+      "at": "08832B",
+      "role": "Second publication site, executed at $7E:232B.",
+      "notes": {
+        "08832D": "Write the same direct-page shadow to INIDISP at runtime $7E:232D."
+      },
+      "m": 8,
+      "x": 8,
+      "count": 3
+    },
+    {
+      "at": "00820E",
+      "role": "Hold the bright state, then descend.",
+      "notes": {
+        "008213": "Finish rising before loading the hold count.",
+        "008218": "Wait $78 counts independently of the ramp delay.",
+        "00821B": "Start the descending ramp."
+      },
+      "m": 8,
+      "x": 8,
+      "count": 6
+    },
+    {
+      "at": "008239",
+      "role": "Repeat the rise and hold sequence.",
+      "notes": {
+        "00823E": "The next instruction replaces the returned accumulator value.",
+        "008243": "Wait $78 counts."
+      },
+      "m": 8,
+      "x": 8,
+      "count": 5
+    },
+    {
+      "at": "009B32",
+      "role": "Preset the next phase and timer.",
+      "notes": {
+        "009B3D": "Set phase $0A.",
+        "009B41": "Set timer $3C before entering the blocking rise.",
+        "009B48": "Jump to the default ramp."
+      },
+      "m": 8,
+      "x": 8,
+      "count": 10
+    },
+    {
+      "at": "009B4B",
+      "role": "Following timer path.",
+      "notes": {
+        "009B4D": "Skip the descending ramp until the timer reaches zero."
+      },
+      "m": 8,
+      "x": 8,
+      "count": 4
+    },
+    {
+      "at": "00A63C",
+      "role": "Advance a separate timed checkpoint.",
+      "notes": {
+        "00A63E": "Set countdown $0E.",
+        "00A642": "Select substep 2.",
+        "00A644": "Jump to the default ramp after storing both."
+      },
+      "m": 8,
+      "x": 8,
+      "count": 5
+    },
+    {
+      "at": "00A647",
+      "role": "Following countdown path.",
+      "notes": {
+        "00A649": "Delay substep 4 until the countdown reaches zero."
+      },
+      "m": 8,
+      "x": 8,
+      "count": 5
+    },
+    {
+      "at": "00EAB0",
+      "role": "Resume with a long read after the ramp.",
+      "notes": {
+        "00EAB5": "Return only after the shadow equals 15.",
+        "00EAB8": "Replace the accumulator with the byte from $7E:FF80."
+      },
+      "m": 8,
+      "x": 8,
+      "count": 5
+    },
+    {
+      "at": "00EE73",
+      "role": "A sibling phase uses the current shadow.",
+      "notes": {
+        "00EE77": "Set D = 0 without clearing $B4 here.",
+        "00EE7B": "Restore the local record before setting phase 4."
+      },
+      "m": 8,
+      "x": 8,
+      "count": 8
+    },
+    {
+      "at": "009149",
+      "role": "Schedule the ramp without suspending this caller.",
+      "notes": {
+        "009149": "Initialize brightness to zero.",
+        "00914C": "Arm the separate slot. Continue immediately to the $3B write."
+      },
+      "m": 8,
+      "x": 8,
+      "count": 5
+    },
+    {
+      "at": "0098B4",
+      "role": "Alternate tail entry to the scheduled rise.",
+      "notes": {
+        "0098B4": "Schedule the task and return through the initializer."
+      },
+      "m": 8,
+      "x": 8,
+      "count": 1
+    },
+    {
+      "at": "00900B",
+      "role": "Skip the default parameter setup.",
+      "notes": {
+        "00900F": "Use a step of two per single count."
+      },
+      "m": 8,
+      "x": 8,
+      "count": 3
+    },
+    {
+      "at": "009972",
+      "role": "Pause return chooses the target.",
+      "notes": {
+        "009977": "Stage $02 branches to the saved-target loop.",
+        "00997D": "Otherwise use Y = 2 and X = 1. From zero this writes 2, 4, 6, 8, 10, 12, 14 and 15, then returns after eight ordinary counts."
+      },
+      "m": 8,
+      "x": 8,
+      "count": 6
+    },
+    {
+      "at": "009980",
+      "role": "Stage $02 pause return.",
+      "notes": {
+        "009980": "Jump to a loop whose target comes from the stage snapshot."
+      },
+      "m": 8,
+      "x": 8,
+      "count": 1
+    },
+    {
+      "at": "00C16B",
+      "role": "Use the fast rise under D = 0.",
+      "notes": {
+        "00C174": "Supply X = 1 and Y = 2.",
+        "00C177": "Restore record D, then select phase 2 and clear its two following bytes."
+      },
+      "m": 8,
+      "x": 8,
+      "count": 12
+    },
+    {
+      "at": "00CE54",
+      "role": "Another fast rise.",
+      "notes": {
+        "00CE58": "Use X = 1 and Y = 2."
+      },
+      "m": 8,
+      "x": 8,
+      "count": 3
+    },
+    {
+      "at": "00A231",
+      "role": "Stage $02 rises towards a saved value.",
+      "notes": {
+        "00A235": "Comparison to the saved value supplies carry to ADC.",
+        "00A238": "Return when the shadow equals the saved target.",
+        "00A243": "Clamp at the saved level.",
+        "00A24A": "Wait one count after every write."
+      },
+      "m": 8,
+      "x": 8,
+      "count": 13
+    },
+    {
+      "at": "00A24F",
+      "role": "Target reached.",
+      "notes": {
+        "00A24F": "Return directly on equality."
+      },
+      "m": 8,
+      "x": 8,
+      "count": 1
+    }
+  ],
+  "fields": [
+    {
+      "base": "WRAM, global D = 0",
+      "offset": "$00B4",
+      "size": 1,
+      "meaning": "Full INIDISP shadow. Low nibble is the brightness level and bit 7 forces blanking. The rise compares the full byte.",
+      "refs": [
+        "0085FF",
+        "008606",
+        "008610",
+        "008621",
+        "00863C",
+        "0087F4",
+        "009149",
+        "00A233",
+        "00A248",
+        "00EFD5",
+        "08832B",
+        "088489"
+      ]
+    },
+    {
+      "base": "PPU",
+      "offset": "$2100",
+      "size": 1,
+      "meaning": "INIDISP. Interrupt code can publish the shadow or force blanking.",
+      "refs": [
+        "08832D",
+        "08848C",
+        "08849B"
+      ]
+    },
+    {
+      "base": "I/O",
+      "offset": "$4212",
+      "size": 1,
+      "meaning": "Bit 6 gives the horizontal blank indication sampled by BIT and BVC.",
+      "refs": [
+        "088484",
+        "088494"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$1FDA",
+      "size": 1,
+      "meaning": "Bit 0 selects between the publication and forced blank paths here.",
+      "refs": [
+        "08847D"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$09CE",
+      "size": 1,
+      "meaning": "Nonzero enables a new scheduler scan. The interrupt increments it on the branch shown.",
+      "refs": [
+        "008100",
+        "008125",
+        "00812B",
+        "08848F"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$09CB",
+      "size": 1,
+      "meaning": "Accepted scan counter.",
+      "refs": [
+        "008105"
+      ]
+    },
+    {
+      "base": "Global D = 0",
+      "offset": "$00A0",
+      "size": 1,
+      "meaning": "Active scheduler offset, a multiple of $10 in $00..$60.",
+      "refs": [
+        "008139",
+        "008148",
+        "008159",
+        "008175"
+      ]
+    },
+    {
+      "base": "WRAM task at $0030 + X",
+      "offset": "+$00",
+      "size": 1,
+      "meaning": "State 0 inactive, 1 start, 2 waiting, 3 running. A word store can also set the delay at +$01.",
+      "refs": [
+        "00810A",
+        "00812E",
+        "00813D",
+        "00814C",
+        "00815B",
+        "008177",
+        "0081A8"
+      ]
+    },
+    {
+      "base": "WRAM task at $0030 + X",
+      "offset": "+$01",
+      "size": 1,
+      "meaning": "Delay in normal scheduler visits. The high byte of the word written at +$00. Decremented in the first six slots only.",
+      "refs": [
+        "008114",
+        "008177",
+        "0081A8"
+      ]
+    },
+    {
+      "base": "WRAM task at $0030 + X",
+      "offset": "+$02",
+      "size": 2,
+      "meaning": "Initial program counter in PB $00. Task $40 stores $864D at $0072.",
+      "refs": [
+        "008145",
+        "0081A3"
+      ]
+    },
+    {
+      "base": "WRAM task at $0030 + X",
+      "offset": "+$04",
+      "size": 2,
+      "meaning": "Suspended native stack pointer. The wait service saved registers and P above it.",
+      "refs": [
+        "008150",
+        "00817A"
+      ]
+    },
+    {
+      "base": "WRAM task at $0030 + X",
+      "offset": "+$06",
+      "size": 2,
+      "meaning": "Initial native stack pointer, assembled high byte first with XBA.",
+      "refs": [
+        "00813F",
+        "008142"
+      ]
+    },
+    {
+      "base": "Global D = 0",
+      "offset": "$0000",
+      "size": 1,
+      "meaning": "Scratch used independently for the checkpoint argument and the decrement on the descending path.",
+      "refs": [
+        "00A6C6",
+        "00A6D7",
+        "008627",
+        "00862C"
+      ]
+    },
+    {
+      "base": "Global D = 0",
+      "offset": "$00D1",
+      "size": 1,
+      "meaning": "Even outer route selector. Offset 6 chooses the checkpoint trampoline.",
+      "refs": [
+        "0096AE",
+        "009AB7"
+      ]
+    },
+    {
+      "base": "Global D = 0",
+      "offset": "$00D2",
+      "size": 1,
+      "meaning": "Checkpoint selector. Offset 2 chooses the stage 03 path.",
+      "refs": [
+        "00A250",
+        "009AB9"
+      ]
+    },
+    {
+      "base": "Global D = 0",
+      "offset": "$00D3",
+      "size": 1,
+      "meaning": "Phase selector. In the stage 03 path, offset 2 selects the nested dispatcher.",
+      "refs": [
+        "00A356",
+        "00A3B4",
+        "009B3D"
+      ]
+    },
+    {
+      "base": "Global D = 0",
+      "offset": "$00D4",
+      "size": 1,
+      "meaning": "Setup latch before the ramp, then an even substep offset from 0 through 6.",
+      "refs": [
+        "00A361",
+        "00A39C",
+        "00A3B6",
+        "00A3BD"
+      ]
+    },
+    {
+      "base": "Global D = 0",
+      "offset": "$00D5",
+      "size": 1,
+      "meaning": "One-time initialization guard in the first substep.",
+      "refs": [
+        "00A3B8",
+        "00A3D0",
+        "00A3D9"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$1FAD",
+      "size": 1,
+      "meaning": "Stage ID. Stage $02 also selects the saved pause target.",
+      "refs": [
+        "00A36A",
+        "009972"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$1FB4",
+      "size": 1,
+      "meaning": "Checkpoint set to 5 during stage 03 setup.",
+      "refs": [
+        "00A36F"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$1F5B",
+      "size": 1,
+      "meaning": "Stage $02 pause brightness target, compared with the full shadow and the masked candidate.",
+      "refs": [
+        "00A235",
+        "00A240",
+        "00A245"
+      ]
+    },
+    {
+      "base": "Route record at D = $1E58",
+      "offset": "+$00",
+      "size": 1,
+      "meaning": "Active byte. Zero ends the loop.",
+      "refs": [
+        "00EF4E",
+        "00EF7D",
+        "00F00A"
+      ]
+    },
+    {
+      "base": "Route record at D = $1E58",
+      "offset": "+$01",
+      "size": 1,
+      "meaning": "Physical $1E59. Offsets 0, 2, 4, 6 select setup, rise, input and closing. The checkpoint also writes this address separately.",
+      "refs": [
+        "00EF49",
+        "00EF87",
+        "00EFDE",
+        "00EFF1",
+        "00F00C",
+        "00A3D6"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$00A9",
+      "size": 1,
+      "meaning": "Input byte tested with mask $D0 in phase 4.",
+      "refs": [
+        "00EFE1"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$00A8",
+      "size": 1,
+      "meaning": "Second input byte tested with mask $C0 if the first test finds no bits.",
+      "refs": [
+        "00EFE8"
+      ]
+    },
+    {
+      "base": "Type 3 slot returned in X",
+      "offset": "+$00",
+      "size": 1,
+      "meaning": "Incremented on allocation success.",
+      "refs": [
+        "00A6CF"
+      ]
+    },
+    {
+      "base": "Type 3 slot returned in X",
+      "offset": "+$05",
+      "size": 2,
+      "meaning": "X coordinate copied from $1E5D.",
+      "refs": [
+        "00A6DE",
+        "00A6E1"
+      ]
+    },
+    {
+      "base": "Type 3 slot returned in X",
+      "offset": "+$08",
+      "size": 2,
+      "meaning": "Y coordinate copied from $1E60.",
+      "refs": [
+        "00A6E4",
+        "00A6E7"
+      ]
+    },
+    {
+      "base": "Type 3 slot returned in X",
+      "offset": "+$0A",
+      "size": 1,
+      "meaning": "Actor ID $6B for the stage 03 setup.",
+      "refs": [
+        "00A6D4"
+      ]
+    },
+    {
+      "base": "Type 3 slot returned in X",
+      "offset": "+$0B",
+      "size": 1,
+      "meaning": "Setup parameter 4 from the saved argument.",
+      "refs": [
+        "00A6DA"
+      ]
+    }
+  ],
+  "pointers": [
+    {
+      "at": "008614",
+      "width": 2,
+      "bank": "00",
+      "target": "00816B",
+      "use": "008613",
+      "meaning": "Bank-local wait for X scheduler counts."
+    },
+    {
+      "at": "00864B",
+      "width": 2,
+      "bank": "00",
+      "target": "0081A0",
+      "use": "00864A",
+      "meaning": "Task setup. The constructed $864D value is split between immediate operands."
+    },
+    {
+      "at": "00864E",
+      "width": 2,
+      "bank": "00",
+      "target": "0085F7",
+      "use": "00864D",
+      "meaning": "Default ramp as a scheduled child task."
+    },
+    {
+      "at": "008651",
+      "width": 2,
+      "bank": "00",
+      "target": "008157",
+      "use": "008650",
+      "meaning": "Deactivate the calling task."
+    },
+    {
+      "at": "008636",
+      "width": 2,
+      "bank": "00",
+      "target": "00816B",
+      "use": "008635",
+      "meaning": "Delay on descent."
+    },
+    {
+      "at": "00863F",
+      "width": 2,
+      "bank": "00",
+      "target": "00815F",
+      "use": "00863E",
+      "meaning": "Final blanked delay."
+    },
+    {
+      "at": "00A3BB",
+      "width": 2,
+      "bank": "00",
+      "target": "0085F7",
+      "use": "00A3BA",
+      "meaning": "Two-byte operand of the checkpoint tail jump. Bank comes from PB $00."
+    },
+    {
+      "at": "00A3B0",
+      "width": 2,
+      "bank": "00",
+      "target": "00A6C6",
+      "use": "00A3AF",
+      "meaning": "Prepare the optional actor before the ramp."
+    },
+    {
+      "at": "00A6CA",
+      "width": 3,
+      "bank": "00",
+      "target": "00DAE5",
+      "use": "00A6C9",
+      "meaning": "Type 3 allocator."
+    },
+    {
+      "at": "00A366",
+      "width": 2,
+      "bank": "00",
+      "target": "00A1CC",
+      "use": "00A365",
+      "meaning": "Transition setup."
+    },
+    {
+      "at": "00EFD9",
+      "width": 2,
+      "bank": "00",
+      "target": "0085F7",
+      "use": "00EFD8",
+      "meaning": "Two-byte operand of the route phase 2 JSR in PB $00."
+    },
+    {
+      "at": "00EFFF",
+      "width": 2,
+      "bank": "00",
+      "target": "008619",
+      "use": "00EFFE",
+      "meaning": "Blanking path of the same route."
+    },
+    {
+      "at": "00A255",
+      "width": 2,
+      "bank": "00",
+      "target": "00A25B",
+      "use": "00A252",
+      "meaning": "Outer checkpoint selector offset 0."
+    },
+    {
+      "at": "00A257",
+      "width": 2,
+      "bank": "00",
+      "target": "00A356",
+      "use": "00A252",
+      "meaning": "Outer checkpoint selector offset 2."
+    },
+    {
+      "at": "00A259",
+      "width": 2,
+      "bank": "00",
+      "target": "00A556",
+      "use": "00A252",
+      "meaning": "Outer checkpoint selector offset 4."
+    },
+    {
+      "at": "00A35B",
+      "width": 2,
+      "bank": "00",
+      "target": "00A361",
+      "use": "00A358",
+      "meaning": "Stage 03 phase offset 0."
+    },
+    {
+      "at": "00A35D",
+      "width": 2,
+      "bank": "00",
+      "target": "00A3BD",
+      "use": "00A358",
+      "meaning": "Stage 03 phase offset 2."
+    },
+    {
+      "at": "00A35F",
+      "width": 2,
+      "bank": "00",
+      "target": "00A548",
+      "use": "00A358",
+      "meaning": "Stage 03 phase offset 4."
+    },
+    {
+      "at": "00A3C8",
+      "width": 2,
+      "bank": "00",
+      "target": "00A3D0",
+      "use": "00A3BF",
+      "meaning": "Checkpoint substep offset 0."
+    },
+    {
+      "at": "00A3CA",
+      "width": 2,
+      "bank": "00",
+      "target": "00A3EB",
+      "use": "00A3BF",
+      "meaning": "Checkpoint substep offset 2."
+    },
+    {
+      "at": "00A3CC",
+      "width": 2,
+      "bank": "00",
+      "target": "00A4B6",
+      "use": "00A3BF",
+      "meaning": "Checkpoint substep offset 4."
+    },
+    {
+      "at": "00A3CE",
+      "width": 2,
+      "bank": "00",
+      "target": "00A4EE",
+      "use": "00A3BF",
+      "meaning": "Checkpoint substep offset 6."
+    },
+    {
+      "at": "00EF72",
+      "width": 2,
+      "bank": "00",
+      "target": "00EF7A",
+      "use": "00EF4B",
+      "meaning": "Route phase offset 0."
+    },
+    {
+      "at": "00EF74",
+      "width": 2,
+      "bank": "00",
+      "target": "00EFD0",
+      "use": "00EF4B",
+      "meaning": "Route phase offset 2."
+    },
+    {
+      "at": "00EF76",
+      "width": 2,
+      "bank": "00",
+      "target": "00EFE1",
+      "use": "00EF4B",
+      "meaning": "Route phase offset 4."
+    },
+    {
+      "at": "00EF78",
+      "width": 2,
+      "bank": "00",
+      "target": "00EFF4",
+      "use": "00EF4B",
+      "meaning": "Route phase offset 6."
+    },
+    {
+      "at": "0096B3",
+      "width": 2,
+      "bank": "00",
+      "target": "0096BF",
+      "use": "0096B0",
+      "meaning": "Route selector offset 0."
+    },
+    {
+      "at": "0096B5",
+      "width": 2,
+      "bank": "00",
+      "target": "0096F5",
+      "use": "0096B0",
+      "meaning": "Route selector offset 2."
+    },
+    {
+      "at": "0096B7",
+      "width": 2,
+      "bank": "00",
+      "target": "009785",
+      "use": "0096B0",
+      "meaning": "Route selector offset 4."
+    },
+    {
+      "at": "0096B9",
+      "width": 2,
+      "bank": "00",
+      "target": "009D16",
+      "use": "0096B0",
+      "meaning": "Route selector offset 6."
+    },
+    {
+      "at": "0096BB",
+      "width": 2,
+      "bank": "00",
+      "target": "009D19",
+      "use": "0096B0",
+      "meaning": "Route selector offset 8."
+    },
+    {
+      "at": "0096BD",
+      "width": 2,
+      "bank": "00",
+      "target": "009D1A",
+      "use": "0096B0",
+      "meaning": "Route selector offset 10."
+    },
+    {
+      "at": "009D17",
+      "width": 2,
+      "bank": "00",
+      "target": "00A250",
+      "use": "009D16",
+      "meaning": "Checkpoint dispatch."
+    },
+    {
+      "at": "00A1CF",
+      "width": 2,
+      "bank": "00",
+      "target": "0087AF",
+      "use": "00A1CE",
+      "meaning": "First initialization pass."
+    },
+    {
+      "at": "00A1D4",
+      "width": 2,
+      "bank": "00",
+      "target": "0087AF",
+      "use": "00A1D3",
+      "meaning": "Second initialization pass."
+    },
+    {
+      "at": "009AB5",
+      "width": 2,
+      "bank": "00",
+      "target": "00EF41",
+      "use": "009AB4",
+      "meaning": "Enter the route loop."
+    },
+    {
+      "at": "008214",
+      "width": 2,
+      "bank": "00",
+      "target": "0085F7",
+      "use": "008213",
+      "meaning": "Default two-count rise."
+    },
+    {
+      "at": "00823F",
+      "width": 2,
+      "bank": "00",
+      "target": "0085F7",
+      "use": "00823E",
+      "meaning": "Default two-count rise."
+    },
+    {
+      "at": "009B49",
+      "width": 2,
+      "bank": "00",
+      "target": "0085F7",
+      "use": "009B48",
+      "meaning": "Default two-count rise."
+    },
+    {
+      "at": "00A645",
+      "width": 2,
+      "bank": "00",
+      "target": "0085F7",
+      "use": "00A644",
+      "meaning": "Default two-count rise."
+    },
+    {
+      "at": "00EAB6",
+      "width": 2,
+      "bank": "00",
+      "target": "0085F7",
+      "use": "00EAB5",
+      "meaning": "Default two-count rise."
+    },
+    {
+      "at": "00EE79",
+      "width": 2,
+      "bank": "00",
+      "target": "0085F7",
+      "use": "00EE78",
+      "meaning": "Default two-count rise."
+    },
+    {
+      "at": "009010",
+      "width": 2,
+      "bank": "00",
+      "target": "0085FD",
+      "use": "00900F",
+      "meaning": "Skip the default X and Y loads."
+    },
+    {
+      "at": "00997E",
+      "width": 2,
+      "bank": "00",
+      "target": "0085FD",
+      "use": "00997D",
+      "meaning": "Skip the default X and Y loads."
+    },
+    {
+      "at": "00C175",
+      "width": 2,
+      "bank": "00",
+      "target": "0085FD",
+      "use": "00C174",
+      "meaning": "Skip the default X and Y loads."
+    },
+    {
+      "at": "00CE59",
+      "width": 2,
+      "bank": "00",
+      "target": "0085FD",
+      "use": "00CE58",
+      "meaning": "Skip the default X and Y loads."
+    },
+    {
+      "at": "00914D",
+      "width": 2,
+      "bank": "00",
+      "target": "008641",
+      "use": "00914C",
+      "meaning": "Schedule the ramp at task offset $40."
+    },
+    {
+      "at": "0098B5",
+      "width": 2,
+      "bank": "00",
+      "target": "008641",
+      "use": "0098B4",
+      "meaning": "Schedule the ramp at task offset $40."
+    },
+    {
+      "at": "009981",
+      "width": 2,
+      "bank": "00",
+      "target": "00A231",
+      "use": "009980",
+      "meaning": "Alternative pause target."
+    },
+    {
+      "at": "00A24B",
+      "width": 2,
+      "bank": "00",
+      "target": "00815F",
+      "use": "00A24A",
+      "meaning": "Single-count wait."
+    },
+    {
+      "at": "008219",
+      "width": 2,
+      "bank": "00",
+      "target": "00816B",
+      "use": "008218",
+      "meaning": "Hold the bright state."
+    },
+    {
+      "at": "008244",
+      "width": 2,
+      "bank": "00",
+      "target": "00816B",
+      "use": "008243",
+      "meaning": "Hold the bright state."
+    },
+    {
+      "at": "00821C",
+      "width": 2,
+      "bank": "00",
+      "target": "008619",
+      "use": "00821B",
+      "meaning": "Default two-count descent."
+    },
+    {
+      "at": "009B50",
+      "width": 2,
+      "bank": "00",
+      "target": "008619",
+      "use": "009B4F",
+      "meaning": "Default two-count descent."
+    },
+    {
+      "at": "00A3A2",
+      "width": 3,
+      "bank": "15",
+      "target": "15F95A",
+      "use": "00A3A1",
+      "meaning": "First setup call restores M8/X8 via $15:F976."
+    },
+    {
+      "at": "00A3A6",
+      "width": 3,
+      "bank": "15",
+      "target": "15F9C7",
+      "use": "00A3A5",
+      "meaning": "Second setup call preserves M8/X8."
+    },
+    {
+      "at": "00A3AA",
+      "width": 3,
+      "bank": "15",
+      "target": "15F9A0",
+      "use": "00A3A9",
+      "meaning": "Third setup call restores M8/X8 via $15:F9C4."
+    }
+  ],
+  "gaps": [
+    "Static controller and source review only. Counts refer to successful scheduler scans for ordinary slots and assume the shadow remains untouched between iterations. Interrupt timing, other writers and assignments to the special slot can change the observed duration.",
+    "The listed call paths show how the delay is used. No assertion of exhaustive indirect entry points, stage-specific visual output, host runtime parity or input replay."
+  ]
+}

@@ -1,0 +1,1451 @@
+{
+  "id": "x2-pool-fa37-13",
+  "game": "X2",
+  "title": "Sea Canthller projectile $13 initial turn, periodic steering and deferred removal",
+  "summary": "X2 USA SHA1 637079014421563283CDED6AEAA0604597B2E33C. Projectile $13 dispatches through the $1318 pool directory. The assignment has no direct placement family. Stage $03 event 14 places Sea Canthller, type 3 ID $29. Its ID $2A part with parameter 2 requests the shot through $00:DB1C and uses a shared count as the new parameter. The projectile latches its initial turn, later recomputes its aim at intervals, and selects presentation by the high nibble of an eight-bit heading. A terminal state decrements the shared count separately from the update that requested removal. With uninterrupted movement the +1, -1 and -2 steps switch to tracking on active calls 130, 131 and 67 at headings $C0, $BF and $BE respectively. The first corrections follow 15 calls later.",
+  "sources": [
+    "docs/parity/native-code/x2/x2-actor-cannon-driver.md",
+    "docs/parity/native-code/x2/x2-actor-blecker.md",
+    "docs/parity/native-code/x2/x2-actor-sea-canthller.md",
+    "docs/parity/native-code/x2/x2-actor-chop-register.md",
+    "docs/parity/native-code/x2/x2-item-tracer.md"
+  ],
+  "blocks": [
+    {
+      "at": "80D15A",
+      "m": 8,
+      "x": 8,
+      "role": "Identify the full projectile scan.",
+      "notes": {
+        "80D15C": "Start at $1318.",
+        "80D15F": "Select the projectile record in D.",
+        "80D164": "Skip inactive slots.",
+        "80D166": "Snapshot coordinates and call the directory.",
+        "80D16C": "A nonzero $1F26 can change the scan path mid-loop.",
+        "80D171": "Advance by $40.",
+        "80D174": "Stop before $1518 after eight slots."
+      },
+      "count": 16
+    },
+    {
+      "at": "80D1AA",
+      "m": 8,
+      "x": 8,
+      "role": "Save integer position and resolve projectile ID $13.",
+      "notes": {
+        "80D1AC": "Read integer X.",
+        "80D1AE": "Save previous X.",
+        "80D1B0": "Read integer Y.",
+        "80D1B2": "Save previous Y.",
+        "80D1B4": "The restricted scan can enter here without the snapshots.",
+        "80D1B8": "Clear status bit 7.",
+        "80D1BA": "Read the projectile ID.",
+        "80D1BC": "Double the byte for the bank $80 table.",
+        "80D1BE": "ID $13 selects word $FA5D."
+      },
+      "count": 12
+    },
+    {
+      "at": "80FAF7",
+      "m": 8,
+      "x": 8,
+      "role": "Bridge projectile ID $13 into bank $03.",
+      "notes": {
+        "80FAF7": "Long call with the selected projectile in D.",
+        "80FAFB": "Return to the calling scan."
+      },
+      "count": 2
+    },
+    {
+      "at": "03DDB8",
+      "m": 8,
+      "x": 8,
+      "role": "Dispatch the primary state by even byte offset.",
+      "notes": {
+        "03DDB8": "Read +$01 directly.",
+        "03DDBA": "Resolve the initialization, active or terminal handler in bank $03."
+      },
+      "count": 2
+    },
+    {
+      "at": "00DB1C",
+      "m": 8,
+      "x": 8,
+      "role": "Determine projectile allocation and failure semantics.",
+      "notes": {
+        "00DB1E": "Begin at $1318.",
+        "00DB21": "Test the first word, including the primary state.",
+        "00DB24": "A free record branches to $00:DAFF, setting Z and byte A while leaving X wide.",
+        "00DB28": "Step by $40.",
+        "00DB2C": "Stop at $1518 exclusive.",
+        "00DB33": "Failure returns 1 with Z clear."
+      },
+      "count": 13
+    },
+    {
+      "at": "80D17C",
+      "m": 8,
+      "x": 8,
+      "role": "Update only negative active flags on the restricted scan.",
+      "notes": {
+        "80D17E": "Begin at the same $1318 slot.",
+        "80D186": "Bypass an inactive slot.",
+        "80D188": "Positive active flags take the presentation-only branch.",
+        "80D18A": "Negative active flags enter the dispatch prelude after the coordinate copies.",
+        "80D18D": "Proceed to the mode check."
+      },
+      "count": 9
+    },
+    {
+      "at": "80D18F",
+      "m": 8,
+      "x": 8,
+      "role": "Check visibility and the scan flag without ticking skipped controllers.",
+      "notes": {
+        "80D191": "Bypass presentation when bit 7 of +$0E is clear.",
+        "80D193": "Present only.",
+        "80D19A": "Return to the ordinary mode check when $1F26 clears.",
+        "80D19F": "Advance by $40.",
+        "80D1A2": "Compare against $1518."
+      },
+      "count": 12
+    },
+    {
+      "at": "03DDC3",
+      "m": 8,
+      "x": 8,
+      "role": "Set up the projectile and return without movement.",
+      "notes": {
+        "03DDC7": "Copy the parameter at $7F:8247.",
+        "03DDCD": "Assign attributes from $7F:8347.",
+        "03DDCF": "Keep a second copy for active updates.",
+        "03DDD3": "Select group $35.",
+        "03DDD7": "Initialize sequence $17.",
+        "03DDDD": "Set presentation selector 4.",
+        "03DDE1": "Store 3 at +$28.",
+        "03DDE5": "Initialize +$27 to 2.",
+        "03DDE9": "Store 1 at +$26.",
+        "03DDEB": "Clear the contact gate.",
+        "03DDEF": "Set heading $40.",
+        "03DDF1": "Initialize its sector copy to the same value.",
+        "03DDF8": "Set the descriptor word to $E01C.",
+        "03DDFE": "Seed 180 active updates.",
+        "03DE02": "Select primary state 2.",
+        "03DE04": "Select the initial turn action.",
+        "03DE06": "Clear its setup latch.",
+        "03DE08": "Return before any position integration."
+      },
+      "count": 32
+    },
+    {
+      "at": "03DE09",
+      "m": 8,
+      "x": 8,
+      "role": "Apply range, lifetime and environment gates before steering and contact.",
+      "notes": {
+        "03DE09": "Check the camera-relative range X -64 to 319 and Y -64 to 287 before moving.",
+        "03DE0D": "Set carry goes directly to state 4 selection without the common effect call.",
+        "03DE0F": "Decrement the remaining lifetime.",
+        "03DE11": "The update reaching zero takes the effect path without movement.",
+        "03DE13": "Clear +$29.",
+        "03DE15": "Clear +$2A.",
+        "03DE17": "Query the current position before steering.",
+        "03DE1D": "Unsigned results at least $33 terminate through the effect path.",
+        "03DE21": "OR the saved attributes into the live byte.",
+        "03DE25": "Mask the high nibble of the old heading.",
+        "03DE27": "Preserve the previous sector.",
+        "03DE2B": "Select the initial turn or timed tracking action.",
+        "03DE32": "Compare the new high nibble to the saved sector.",
+        "03DE34": "Skip reselection if the sector is unchanged.",
+        "03DE36": "Select a new sequence and orientation on sector changes.",
+        "03DE39": "Recompute speed and move even when the steering action returned immediately.",
+        "03DE3C": "Sample weapon contact after motion.",
+        "03DE40": "A zero result continues to the player test.",
+        "03DE42": "A negative result selects the terminal effect.",
+        "03DE46": "Positive results clear live attribute mask $0E, then still test the player.",
+        "03DE48": "Sample player contact.",
+        "03DE4C": "Any nonzero result requests the terminal effect.",
+        "03DE4E": "Otherwise use the regular presentation window."
+      },
+      "count": 30
+    },
+    {
+      "at": "03DE5F",
+      "m": 8,
+      "x": 8,
+      "role": "Latch one initial heading increment from the spawn parameter.",
+      "notes": {
+        "03DE61": "A set latch bypasses initialization.",
+        "03DE63": "Use the byte parameter without an extra bounds check.",
+        "03DE65": "The three producer values index steps +1, -1 and -2 in DB $06.",
+        "03DE68": "Record the step.",
+        "03DE6A": "Set the latch.",
+        "03DE6C": "The first action call leaves the heading unchanged."
+      },
+      "count": 7
+    },
+    {
+      "at": "03DE6D",
+      "m": 8,
+      "x": 8,
+      "role": "Positive steps advance until the old angle enters $C0 through $FF.",
+      "notes": {
+        "03DE6D": "Read the signed step.",
+        "03DE6F": "Negative increments use a different stopping interval.",
+        "03DE73": "A nonnegative angle still advances.",
+        "03DE77": "Unsigned angle at least $C0 selects timed tracking.",
+        "03DE79": "Angles $80 through $BF continue advancing."
+      },
+      "count": 7
+    },
+    {
+      "at": "03DE7B",
+      "m": 8,
+      "x": 8,
+      "role": "The negative step tests the opposite side of the $C0 boundary.",
+      "notes": {
+        "03DE7D": "Advance for a heading with clear sign bit.",
+        "03DE7F": "Compare negative headings to $C0.",
+        "03DE81": "Stop for $80 through $BF. Equality at $C0 still advances.",
+        "03DE83": "Clear carry for byte addition.",
+        "03DE84": "Apply the signed increment modulo 256.",
+        "03DE86": "Store the new heading."
+      },
+      "count": 8
+    },
+    {
+      "at": "03DE89",
+      "m": 8,
+      "x": 8,
+      "role": "Switch to periodic tracking without applying another step.",
+      "notes": {
+        "03DE8B": "Seed the tracker with 15.",
+        "03DE8F": "Select action 2.",
+        "03DE91": "Return without a correction on this call."
+      },
+      "count": 5
+    },
+    {
+      "at": "03DE92",
+      "m": 8,
+      "x": 8,
+      "role": "Correct only on each fifteenth tracking action call.",
+      "notes": {
+        "03DE92": "Decrement before testing.",
+        "03DE94": "At zero recalculate the target and reload 15.",
+        "03DE96": "A nonzero result leaves the current heading alone."
+      },
+      "count": 3
+    },
+    {
+      "at": "03DE97",
+      "m": 8,
+      "x": 8,
+      "role": "Request a target bearing and cap the positive side of the signed error.",
+      "notes": {
+        "03DE99": "Reload the 15-call interval before computing a correction.",
+        "03DE9D": "Read player integer X.",
+        "03DEA1": "Form player X minus projectile X.",
+        "03DEA3": "Supply the low word to the first command input.",
+        "03DEA9": "Form projectile Y minus player Y, reversing the vertical axis.",
+        "03DEAC": "Supply the second input word.",
+        "03DEB1": "Clear the first upper byte.",
+        "03DEB4": "Clear the second upper byte.",
+        "03DEB9": "Select command $1F with A equal to 2.",
+        "03DEBB": "Call the work RAM command bridge.",
+        "03DEC1": "Read the returned word.",
+        "03DEC4": "Shift right by one.",
+        "03DEC5": "Keep just an eight-bit heading.",
+        "03DECA": "Save the target.",
+        "03DECD": "Subtract current heading modulo 256.",
+        "03DECF": "Treat errors $80 through $FF as negative.",
+        "03DED3": "Keep small positive corrections.",
+        "03DED5": "Clamp the positive side to $20.",
+        "03DED7": "Merge with the signed addition."
+      },
+      "count": 30
+    },
+    {
+      "at": "03DED9",
+      "m": 8,
+      "x": 8,
+      "role": "Cap the negative side and wrap the corrected heading.",
+      "notes": {
+        "03DED9": "Compare to the representation of -32.",
+        "03DEDB": "Keep errors from -32 through -1.",
+        "03DEDD": "Clamp larger negative errors to -32, including the $80 tie.",
+        "03DEDF": "Clear carry.",
+        "03DEE0": "Add the correction to the old heading.",
+        "03DEE2": "Save only the low byte."
+      },
+      "count": 7
+    },
+    {
+      "at": "03DEE5",
+      "m": 8,
+      "x": 8,
+      "role": "Retire on the next actual primary state call.",
+      "notes": {
+        "03DEE5": "Decrement the shared count without a prior zero test.",
+        "03DEE8": "Tail-call the release service which clears four words."
+      },
+      "count": 2
+    },
+    {
+      "at": "03DEEC",
+      "m": 8,
+      "x": 8,
+      "role": "Select a presentation row only after a change of sector.",
+      "notes": {
+        "03DEEC": "Preserve the caller status.",
+        "03DEF1": "Clear orientation mask $C0 while retaining the lower bits.",
+        "03DEF3": "Read the heading.",
+        "03DEF8": "Three right shifts and mask $FE produce twice the high nibble.",
+        "03DEFB": "Read the second byte of the selected pair in data bank $06.",
+        "03DEFE": "Set the requested orientation.",
+        "03DF00": "Read the sequence from the first byte.",
+        "03DF03": "Reset to that sequence.",
+        "03DF07": "Restore the incoming processor status."
+      },
+      "count": 15
+    },
+    {
+      "at": "03DF08",
+      "m": 8,
+      "x": 8,
+      "role": "Return from presentation row selection.",
+      "notes": {
+        "03DF08": "Return with the caller widths."
+      },
+      "count": 1
+    },
+    {
+      "at": "03DF09",
+      "m": 8,
+      "x": 8,
+      "role": "Request velocity components for the current heading every moving update.",
+      "notes": {
+        "03DF09": "Preserve caller flags.",
+        "03DF10": "Isolate the one-byte heading.",
+        "03DF13": "Double to the input angle scale.",
+        "03DF14": "Supply the angle word.",
+        "03DF1A": "Supply magnitude $0200.",
+        "03DF1F": "Clear the first upper byte.",
+        "03DF22": "Clear the second upper byte.",
+        "03DF27": "Select command $10 with A equal to 2.",
+        "03DF29": "Call the work RAM bridge.",
+        "03DF2F": "Read the first returned word.",
+        "03DF32": "Assign horizontal velocity.",
+        "03DF37": "Assign vertical velocity from the second result.",
+        "03DF3B": "Integrate signed X and subtract signed vertical speed from Y without acceleration.",
+        "03DF3F": "Restore the saved flags."
+      },
+      "count": 23
+    },
+    {
+      "at": "03DF40",
+      "m": 8,
+      "x": 8,
+      "role": "Return from the velocity update.",
+      "notes": {
+        "03DF40": "Resume the active path at the weapon-contact test."
+      },
+      "count": 1
+    },
+    {
+      "at": "00DB67",
+      "m": 8,
+      "x": 8,
+      "role": "Check the terminal cleanup mask.",
+      "notes": {
+        "00DB69": "Clear activation and primary state.",
+        "00DB6B": "Clear action and latch.",
+        "00DB6D": "Clear status word.",
+        "00DB6F": "Clear +$2C and +$2D. Heading and lifetime are reset only by the next initialization."
+      },
+      "count": 7
+    },
+    {
+      "at": "03DE52",
+      "m": 8,
+      "x": 8,
+      "role": "Request an optional terminal effect, then mark the shot for retirement.",
+      "notes": {
+        "03DE52": "Expiry, terrain and terminating contacts request an effect at the current position.",
+        "03DE56": "An outer-range failure joins here and skips that request.",
+        "03DE58": "Select primary state 4. No counter decrement occurs until the next full dispatch.",
+        "03DE5A": "Return without ordinary presentation."
+      },
+      "count": 4
+    },
+    {
+      "at": "08E0F0",
+      "m": 8,
+      "x": 8,
+      "role": "Identify what the projectile requests on an effect-producing exit.",
+      "notes": {
+        "08E0F3": "Issue command $23.",
+        "08E0FB": "Save the current integer X in absolute scratch.",
+        "08E100": "Save integer Y.",
+        "08E106": "Write group and parameter bytes 8 and 5 in scratch.",
+        "08E109": "Continue through the common effect allocator."
+      },
+      "count": 11
+    },
+    {
+      "at": "08E0BF",
+      "m": 8,
+      "x": 8,
+      "role": "Confirm that a failed effect request cannot block state 4.",
+      "notes": {
+        "08E0C3": "Request an independent $20-byte slot from the $1818 pool.",
+        "08E0C7": "Failure bypasses the stores and restores the saved flags.",
+        "08E0C9": "Mark the effect active.",
+        "08E0CE": "Set local ID 2.",
+        "08E0D4": "Assign the group from scratch.",
+        "08E0DA": "Set the parameter from the next byte.",
+        "08E0DD": "Clear its +$18 byte.",
+        "08E0E5": "Copy integer X.",
+        "08E0EB": "Copy integer Y.",
+        "08E0EE": "Restore caller flags."
+      },
+      "count": 18
+    },
+    {
+      "at": "08E0EF",
+      "m": 8,
+      "x": 8,
+      "role": "Return from the optional effect service.",
+      "notes": {
+        "08E0EF": "Both allocation results return through the same instruction."
+      },
+      "count": 1
+    },
+    {
+      "at": "039384",
+      "m": 8,
+      "x": 8,
+      "role": "An active child with nonzero +$27 can service a projectile request.",
+      "notes": {
+        "039384": "Select byte A.",
+        "039386": "Test the firing part at +$27.",
+        "039388": "Nonzero proceeds to the parent check.",
+        "03938A": "Zero returns before allocation."
+      },
+      "count": 4
+    },
+    {
+      "at": "03938B",
+      "m": 8,
+      "x": 8,
+      "role": "Require request code 2 in the linked parent.",
+      "notes": {
+        "03938B": "Widen indexes for the parent pointer.",
+        "03938D": "Read the parent address from part +$33.",
+        "03938F": "Read its command at +$3B.",
+        "039394": "Equality to 2 selects the firing path.",
+        "039396": "Otherwise return without clearing the command."
+      },
+      "count": 6
+    },
+    {
+      "at": "039397",
+      "m": 8,
+      "x": 16,
+      "role": "Normalize the signed shared counter before the refill loop.",
+      "notes": {
+        "039397": "Restore byte indexes.",
+        "039399": "Read the shared live count.",
+        "03939C": "Nonnegative values survive unchanged.",
+        "03939E": "A negative byte is normalized to zero.",
+        "0393A0": "Write the normalized count."
+      },
+      "count": 5
+    },
+    {
+      "at": "0393A3",
+      "m": 8,
+      "x": 8,
+      "role": "Fill available projectile slots until the shared count reaches three.",
+      "notes": {
+        "0393A5": "Select wide indexes on both the first byte-index path and the wide-index retry.",
+        "0393A7": "Read the current count.",
+        "0393AC": "Stop when it is already at least 3.",
+        "0393AE": "Request a projectile slot.",
+        "0393B2": "On failure leave all successful earlier requests intact.",
+        "0393B4": "Increment the new activation byte.",
+        "0393B9": "Assign projectile ID $13.",
+        "0393BF": "Store the current count as the parameter before incrementing it.",
+        "0393C4": "Mask to seven bits and double for signed word offsets.",
+        "0393C9": "Read the X offset from DB:$CCEA plus twice the count.",
+        "0393CD": "Add the integer X of the firing part.",
+        "0393CF": "Assign the resulting integer X.",
+        "0393D5": "Subtract 15 from the part integer Y.",
+        "0393D8": "Store the projectile integer Y.",
+        "0393DB": "Clear both action and latch as one word.",
+        "0393E0": "Clear the primary state.",
+        "0393E5": "Issue command $13.",
+        "0393E9": "Increment the count only after successful allocation.",
+        "0393EC": "Repeat in the same call until full or blocked."
+      },
+      "count": 31
+    },
+    {
+      "at": "0393EE",
+      "m": 8,
+      "x": 16,
+      "role": "Acknowledge the request even when only a partial refill succeeded.",
+      "notes": {
+        "0393F0": "Reload the parent pointer.",
+        "0393F2": "Clear the parent command on capacity or allocation failure.",
+        "0393F5": "Restore byte indexes.",
+        "0393F7": "Return to the firing part. "
+      },
+      "count": 5
+    },
+    {
+      "at": "80D211",
+      "m": 8,
+      "x": 8,
+      "role": "Use the separate body directory to identify the firing part.",
+      "notes": {
+        "80D215": "Snapshot body X.",
+        "80D219": "Snapshot body Y.",
+        "80D21F": "Clear the high status bit.",
+        "80D221": "Read the body ID.",
+        "80D223": "Double this selector.",
+        "80D225": "Type 3 ID $2A selects $FB8E plus $54."
+      },
+      "count": 12
+    },
+    {
+      "at": "80FD2C",
+      "m": 8,
+      "x": 8,
+      "role": "Type 3 ID $2A firing part bridge.",
+      "notes": {
+        "80FD2C": "Enter the part controller in bank $03.",
+        "80FD30": "Resume the body scan."
+      },
+      "count": 2
+    },
+    {
+      "at": "0390C5",
+      "m": 8,
+      "x": 8,
+      "role": "Follow the active state of the firing part.",
+      "notes": {
+        "0390C5": "Read its primary state.",
+        "0390C7": "State 2 selects the active request dispatcher."
+      },
+      "count": 2
+    },
+    {
+      "at": "07D7A7",
+      "m": 8,
+      "x": 8,
+      "role": "Reset the encounter count before creating the parts.",
+      "notes": {
+        "07D7A7": "Clear pending command.",
+        "07D7A9": "Clear delay.",
+        "07D7AF": "Clear the shared live count.",
+        "07D7BC": "Select the part-creation action."
+      },
+      "count": 11
+    },
+    {
+      "at": "07D7BF",
+      "m": 8,
+      "x": 8,
+      "role": "Begin the body part allocation loop.",
+      "notes": {
+        "07D7C5": "Start at subtype 7.",
+        "07D7C7": "Request a type 3 slot.",
+        "07D7CB": "Continue on success.",
+        "07D7CF": "Failure returns with earlier allocations retained."
+      },
+      "count": 8
+    },
+    {
+      "at": "07D7D0",
+      "m": 8,
+      "x": 16,
+      "role": "Connect each part to the body.",
+      "notes": {
+        "07D7D5": "Assign body ID $2A.",
+        "07D7DA": "Store the subtype.",
+        "07D7DD": "Clear state.",
+        "07D7E2": "Clear action and phase.",
+        "07D7F0": "Copy the parent address from D to part +$33.",
+        "07D7F7": "Repeat down to subtype zero."
+      },
+      "count": 17
+    },
+    {
+      "at": "07D80E",
+      "m": 8,
+      "x": 8,
+      "role": "Identify the producer of the parent firing command.",
+      "notes": {
+        "07D810": "A zero budget bypasses the command update.",
+        "07D812": "Negative values also bypass it.",
+        "07D814": "Check the pending command before the body movement action."
+      },
+      "count": 5
+    },
+    {
+      "at": "0390E6",
+      "m": 8,
+      "x": 8,
+      "role": "Identify the subtype that reaches the projectile action.",
+      "notes": {
+        "0390E6": "Read the child subtype.",
+        "0390EB": "Three shifts select an eight-byte row in data bank $06.",
+        "0390EE": "Read the row descriptor.",
+        "039100": "Store the row health byte.",
+        "039107": "Only subtype 2 supplies action 2 at $06:CC70.",
+        "03910A": "Assign that action.",
+        "03910F": "Select the row sequence."
+      },
+      "count": 21
+    },
+    {
+      "at": "039132",
+      "m": 8,
+      "x": 8,
+      "role": "Check the shutdown gate before the part can fire.",
+      "notes": {
+        "039132": "Read the shared shutdown flag.",
+        "039135": "Zero permits normal processing.",
+        "03913B": "A nonzero flag with firing action 2 skips to the state-4 setup."
+      },
+      "count": 5
+    },
+    {
+      "at": "039155",
+      "m": 8,
+      "x": 8,
+      "role": "Nonzero shutdown flag suppresses further part actions.",
+      "notes": {
+        "03915D": "Select shutdown state 4.",
+        "03915F": "Return before action selection."
+      },
+      "count": 6
+    },
+    {
+      "at": "039487",
+      "m": 8,
+      "x": 8,
+      "role": "The firing part copies the parent position before computing offsets.",
+      "notes": {
+        "039489": "Load the parent pointer.",
+        "03948E": "Copy integer X.",
+        "039493": "Copy integer Y."
+      },
+      "count": 8
+    },
+    {
+      "at": "039160",
+      "m": 8,
+      "x": 8,
+      "role": "Select the part action before contact processing.",
+      "notes": {
+        "039160": "Copy body coordinates.",
+        "039167": "Load the row action.",
+        "039169": "Offset 2 selects the projectile producer.",
+        "03916C": "Restore byte registers even on a wide-index return."
+      },
+      "count": 6
+    },
+    {
+      "at": "07DB13",
+      "m": 8,
+      "x": 8,
+      "role": "Hold any pending parent command.",
+      "notes": {
+        "07DB15": "Zero checks the cooldown.",
+        "07DB17": "Otherwise wait for acknowledgement."
+      },
+      "count": 3
+    },
+    {
+      "at": "07DB18",
+      "m": 8,
+      "x": 8,
+      "role": "Delay another random choice.",
+      "notes": {
+        "07DB1A": "Only zero on entry rolls again.",
+        "07DB1D": "Store the decremented timer."
+      },
+      "count": 5
+    },
+    {
+      "at": "07DB20",
+      "m": 8,
+      "x": 8,
+      "role": "Choose the table by signed player X minus body X.",
+      "notes": {
+        "07DB25": "Default to $CB46.",
+        "07DB2B": "Subtract body X.",
+        "07DB2D": "Test negative deltas separately.",
+        "07DB32": "Keep default below 64.",
+        "07DB34": "Select $CB56 from +64.",
+        "07DB37": "Save this choice."
+      },
+      "count": 11
+    },
+    {
+      "at": "07DB39",
+      "m": 16,
+      "x": 8,
+      "role": "Resolve a negative delta.",
+      "notes": {
+        "07DB3C": "Keep default for -64 through -1.",
+        "07DB3E": "Select $CB36 below -64.",
+        "07DB41": "Set the pointer."
+      },
+      "count": 4
+    },
+    {
+      "at": "07DB43",
+      "m": 16,
+      "x": 8,
+      "role": "Select a command.",
+      "notes": {
+        "07DB45": "Get a random byte.",
+        "07DB49": "Use its low nibble.",
+        "07DB4C": "Read a byte via DB and the indirect pointer.",
+        "07DB4E": "Publish the command. The firing part responds to 2.",
+        "07DB54": "A zero choice defers another draw for 40 decrements."
+      },
+      "count": 10
+    },
+    {
+      "at": "80FD27",
+      "m": 8,
+      "x": 8,
+      "role": "Stage $03 event 14 parent bridge.",
+      "notes": {
+        "80FD27": "Type 3 ID $29 invokes the parent controller.",
+        "80FD2B": "Return to the scan."
+      },
+      "count": 2
+    },
+    {
+      "at": "07D762",
+      "m": 8,
+      "x": 8,
+      "role": "Locate the active parent state.",
+      "notes": {
+        "07D762": "Use the primary offset.",
+        "07D764": "State 2 selects the budget and command checks."
+      },
+      "count": 2
+    }
+  ],
+  "fields": [
+    {
+      "base": "Projectile record in D",
+      "offset": "+$00",
+      "size": 1,
+      "meaning": "Nonzero enables the normal update. The allocator requires a zero word here, including state +$01.",
+      "refs": [
+        "80D162",
+        "00DB21"
+      ]
+    },
+    {
+      "base": "Projectile record in D",
+      "offset": "+$0A",
+      "size": 1,
+      "meaning": "Local selector $13 in the $FA37 directory. It is unrelated to an ID $13 returned through a different allocator.",
+      "refs": [
+        "80D1BA",
+        "80D1BC",
+        "80D1BE"
+      ]
+    },
+    {
+      "base": "Projectile record in D",
+      "offset": "+$22",
+      "size": 4,
+      "meaning": "Two word snapshots of integer X and Y taken by the ordinary scan before dispatch.",
+      "refs": [
+        "80D1AE",
+        "80D1B2"
+      ]
+    },
+    {
+      "base": "Low RAM",
+      "offset": "$1F26",
+      "size": 1,
+      "meaning": "The scan tests this value after each record before deciding which path to use for the next slot.",
+      "refs": [
+        "80D169",
+        "80D16C"
+      ]
+    },
+    {
+      "base": "Projectile record in D",
+      "offset": "+$01",
+      "size": 1,
+      "meaning": "Primary offsets 0, 2 and 4. On a terminal condition, the current call sets 4. The next full update decrements the count and releases this record.",
+      "refs": [
+        "03DDB8",
+        "03DE02",
+        "03DE58",
+        "03DEE5"
+      ]
+    },
+    {
+      "base": "Projectile record in D",
+      "offset": "+$02",
+      "size": 1,
+      "meaning": "Offset 0 initializes and applies the signed turn. Offset 2 tracks at 15-call intervals.",
+      "refs": [
+        "03DE04",
+        "03DE29",
+        "03DE2B",
+        "03DE8F"
+      ]
+    },
+    {
+      "base": "Projectile record in D",
+      "offset": "+$03",
+      "size": 1,
+      "meaning": "Turn initialization latch. The first action call increments it and still performs regular movement at the original heading.",
+      "refs": [
+        "03DE06",
+        "03DE5F",
+        "03DE61",
+        "03DE6A"
+      ]
+    },
+    {
+      "base": "Projectile record in D",
+      "offset": "+$05",
+      "size": 2,
+      "meaning": "Integer X initialized from the part plus a signed offset. Used to compute the player-relative bearing. Fraction +$04 is not explicitly cleared by the shown producer.",
+      "refs": [
+        "0393CF",
+        "80D1AC",
+        "03DEA1"
+      ]
+    },
+    {
+      "base": "Projectile record in D",
+      "offset": "+$08",
+      "size": 2,
+      "meaning": "Integer Y initialized 15 pixels above the part. Bearing uses projectile Y minus player Y.",
+      "refs": [
+        "0393D8",
+        "80D1B0",
+        "03DEA6"
+      ]
+    },
+    {
+      "base": "Projectile record in D",
+      "offset": "+$0B",
+      "size": 1,
+      "meaning": "The shared count immediately before a successful spawn, normally 0, 1 or 2. This byte is the index for the initial turn step, independent of the slot number.",
+      "refs": [
+        "0393BC",
+        "0393BF",
+        "03DE63"
+      ]
+    },
+    {
+      "base": "Projectile record in D",
+      "offset": "+$11",
+      "size": 1,
+      "meaning": "Live attributes. Restore the saved bits with TSB, replace the high two bits on sector changes and clear mask $0E after a positive weapon result.",
+      "refs": [
+        "03DDCD",
+        "03DE21",
+        "03DEF1",
+        "03DEFE",
+        "03DE46"
+      ]
+    },
+    {
+      "base": "Projectile record in D",
+      "offset": "+$12",
+      "size": 1,
+      "meaning": "Presentation selector 4.",
+      "refs": [
+        "03DDDD"
+      ]
+    },
+    {
+      "base": "Projectile record in D",
+      "offset": "+$16",
+      "size": 1,
+      "meaning": "Group $35, with initial sequence $17. The sector helper selects subsequent sequences.",
+      "refs": [
+        "03DDD3",
+        "03DDD7",
+        "03DF03"
+      ]
+    },
+    {
+      "base": "Projectile record in D",
+      "offset": "+$18",
+      "size": 1,
+      "meaning": "Parameter copied from $7F:8247.",
+      "refs": [
+        "03DDC3",
+        "03DDC7"
+      ]
+    },
+    {
+      "base": "Projectile record in D",
+      "offset": "+$1A",
+      "size": 2,
+      "meaning": "Signed X velocity from the command $10 result word at $7F86. The movement helper adds it to X with eight fractional bits.",
+      "refs": [
+        "03DF2F",
+        "03DF32",
+        "03DF3B"
+      ]
+    },
+    {
+      "base": "Projectile record in D",
+      "offset": "+$1C",
+      "size": 2,
+      "meaning": "Signed Y velocity from the command $10 output at $7F89. The movement helper subtracts this velocity from fixed-point Y.",
+      "refs": [
+        "03DF34",
+        "03DF37",
+        "03DF3B"
+      ]
+    },
+    {
+      "base": "Projectile record in D",
+      "offset": "+$20",
+      "size": 2,
+      "meaning": "Contact descriptor word $E01C. With DB $06 its four bytes describe offsets (0,0) and radii (6,6).",
+      "refs": [
+        "03DDF5",
+        "03DDF8"
+      ]
+    },
+    {
+      "base": "Projectile record in D",
+      "offset": "+$26",
+      "size": 3,
+      "meaning": "Three initialized contact bytes 1, 2 and 3. Both contact services inspect the middle byte.",
+      "refs": [
+        "03DDE1",
+        "03DDE5",
+        "03DDE9",
+        "03DE3C",
+        "03DE48"
+      ]
+    },
+    {
+      "base": "Projectile record in D",
+      "offset": "+$29",
+      "size": 2,
+      "meaning": "Both cleared before $08:CB5C. The service applies these signed X and Y offsets at $08:CB78 and $08:CB8B, so the terrain query uses the current integer center.",
+      "refs": [
+        "03DE13",
+        "03DE15"
+      ]
+    },
+    {
+      "base": "Projectile record in D",
+      "offset": "+$30",
+      "size": 1,
+      "meaning": "Cleared on setup. A nonzero value inhibits the weapon scan in $08:D79A.",
+      "refs": [
+        "03DDEB",
+        "03DE3C"
+      ]
+    },
+    {
+      "base": "Projectile record in D",
+      "offset": "+$37",
+      "size": 1,
+      "meaning": "Steering interval. Set to 15 on the switch and reloaded to 15 on every correction.",
+      "refs": [
+        "03DE8B",
+        "03DE92",
+        "03DE99"
+      ]
+    },
+    {
+      "base": "Projectile record in D",
+      "offset": "+$38",
+      "size": 1,
+      "meaning": "Saved attribute bits from $7F:8347. ORed into the live byte each moving call.",
+      "refs": [
+        "03DDCF",
+        "03DE1F",
+        "03DE21"
+      ]
+    },
+    {
+      "base": "Projectile record in D",
+      "offset": "+$39",
+      "size": 1,
+      "meaning": "Wrapping eight-bit heading initialized to $40. Double it to form the command $10 angle. The high nibble selects a presentation row.",
+      "refs": [
+        "03DDEF",
+        "03DE23",
+        "03DE86",
+        "03DECD",
+        "03DEE2",
+        "03DF0E",
+        "03DF13"
+      ]
+    },
+    {
+      "base": "Projectile record in D",
+      "offset": "+$3A",
+      "size": 1,
+      "meaning": "Previous heading masked with $F0. The caller compares against the new high nibble after the current action.",
+      "refs": [
+        "03DDF1",
+        "03DE27",
+        "03DE32"
+      ]
+    },
+    {
+      "base": "Projectile record in D",
+      "offset": "+$3B",
+      "size": 1,
+      "meaning": "Target heading derived by shifting the command $1F result right once and retaining eight bits.",
+      "refs": [
+        "03DEC1",
+        "03DEC4",
+        "03DECA"
+      ]
+    },
+    {
+      "base": "Projectile record in D",
+      "offset": "+$3C",
+      "size": 1,
+      "meaning": "Signed turn step, applied modulo 256 only while the current heading is outside the respective stopping interval.",
+      "refs": [
+        "03DE68",
+        "03DE6D",
+        "03DE84"
+      ]
+    },
+    {
+      "base": "Projectile record in D",
+      "offset": "+$3D",
+      "size": 1,
+      "meaning": "Seed 180. Range rejection precedes the decrement. A zero result terminates before motion, allowing at most 179 moving updates under uninterrupted normal processing.",
+      "refs": [
+        "03DDFE",
+        "03DE0D",
+        "03DE0F",
+        "03DE11"
+      ]
+    },
+    {
+      "base": "Low RAM",
+      "offset": "$1F59",
+      "size": 1,
+      "meaning": "Live count in this encounter. Increment per successful spawn and decrement on the next terminal dispatch. A negative byte is normalized by the next accepted firing request.",
+      "refs": [
+        "039399",
+        "0393A0",
+        "0393A7",
+        "0393E9",
+        "03DEE5",
+        "07D7AF"
+      ]
+    },
+    {
+      "base": "Type 3 part in D",
+      "offset": "+$33",
+      "size": 2,
+      "meaning": "Parent pointer used to read the request and later acknowledge it. The projectile producer does not copy this address into the shot.",
+      "refs": [
+        "03938D",
+        "0393F0",
+        "07D7F0"
+      ]
+    },
+    {
+      "base": "Parent record in X",
+      "offset": "+$3B",
+      "size": 1,
+      "meaning": "Code 2 requests a refill. Reaching the cap or failing to allocate clears the request.",
+      "refs": [
+        "03938F",
+        "039394",
+        "0393F2",
+        "07DB4E"
+      ]
+    },
+    {
+      "base": "ROM bank $06",
+      "offset": "$CCEA",
+      "size": 6,
+      "meaning": "Three little-endian signed word offsets -10, -4 and +3 indexed by twice the prior count.",
+      "refs": [
+        "0393C4",
+        "0393C7",
+        "0393C9"
+      ]
+    },
+    {
+      "base": "ROM bank $06",
+      "offset": "$E026",
+      "size": 3,
+      "meaning": "Three signed bytes +1, -1, -2 indexed directly by the shot parameter.",
+      "refs": [
+        "03DE63",
+        "03DE65"
+      ]
+    },
+    {
+      "base": "ROM bank $06",
+      "offset": "$E029",
+      "size": 32,
+      "meaning": "Sixteen two-byte sector rows. Byte zero is the sequence and byte one gives attribute bits. Orientation masks by quadrant are $40, $00, $80 and $C0.",
+      "refs": [
+        "03DEF8",
+        "03DEFB",
+        "03DF00"
+      ]
+    },
+    {
+      "base": "Cx4 registers",
+      "offset": "$7F80",
+      "size": 3,
+      "meaning": "First input. Command $1F takes horizontal difference. Command $10 takes double the heading. Both have an explicitly cleared upper byte.",
+      "refs": [
+        "03DEA3",
+        "03DEB1",
+        "03DF14",
+        "03DF1F"
+      ]
+    },
+    {
+      "base": "Cx4 registers",
+      "offset": "$7F83",
+      "size": 3,
+      "meaning": "Second input. Command $1F takes the vertically reversed difference and command $10 the constant $0200. Both clear the third byte.",
+      "refs": [
+        "03DEAC",
+        "03DEB4",
+        "03DF1A",
+        "03DF22"
+      ]
+    },
+    {
+      "base": "Cx4 registers",
+      "offset": "$7F86",
+      "size": 2,
+      "meaning": "Heading result for command $1F or horizontal component for $10.",
+      "refs": [
+        "03DEC1",
+        "03DF2F"
+      ]
+    },
+    {
+      "base": "Cx4 registers",
+      "offset": "$7F89",
+      "size": 2,
+      "meaning": "Vertical component for command $10.",
+      "refs": [
+        "03DF34"
+      ]
+    },
+    {
+      "base": "ROM bank $06",
+      "offset": "$CC5A",
+      "size": 64,
+      "meaning": "Eight rows of eight bytes. Subtype 2 starts at $CC6A with health $1E and action 2.",
+      "refs": [
+        "0390E6",
+        "0390EE",
+        "039100",
+        "039107",
+        "03910A"
+      ]
+    },
+    {
+      "base": "Body in D",
+      "offset": "+$3D",
+      "size": 2,
+      "meaning": "Pointer to a 16-byte command table in bank $06.",
+      "refs": [
+        "07DB25",
+        "07DB41",
+        "07DB4C"
+      ]
+    },
+    {
+      "base": "Parent in D",
+      "offset": "+$3C",
+      "size": 1,
+      "meaning": "Cooldown used after a zero command. This is separate from the projectile turn step at the same offset. Entries selecting command 2 out of 16, ordered $CB36, $CB46, $CB56, are 7, 0, 7.",
+      "refs": [
+        "07DB18",
+        "07DB1D",
+        "07DB54"
+      ]
+    }
+  ],
+  "pointers": [
+    {
+      "at": "80D167",
+      "width": 2,
+      "target": "80D1AA",
+      "use": "80D166",
+      "meaning": "Normal scan enters before the previous-position snapshots.",
+      "bank": "80"
+    },
+    {
+      "at": "80FA5D",
+      "width": 2,
+      "target": "80FAF7",
+      "use": "80D1BE",
+      "meaning": "Bank $80 directory word $FA37 plus twice $13.",
+      "bank": "80"
+    },
+    {
+      "at": "80FAF8",
+      "width": 3,
+      "target": "03DDB8",
+      "use": "80FAF7",
+      "meaning": "Projectile $13 long call operand."
+    },
+    {
+      "at": "03DDBD",
+      "width": 2,
+      "target": "03DDC3",
+      "use": "03DDBA",
+      "meaning": "Primary state 0 initializes the projectile.",
+      "bank": "03"
+    },
+    {
+      "at": "03DDBF",
+      "width": 2,
+      "target": "03DE09",
+      "use": "03DDBA",
+      "meaning": "Primary state 2 updates the projectile.",
+      "bank": "03"
+    },
+    {
+      "at": "03DDC1",
+      "width": 2,
+      "target": "03DEE5",
+      "use": "03DDBA",
+      "meaning": "Primary state 4 decrements the live count and releases the record.",
+      "bank": "03"
+    },
+    {
+      "at": "80D18B",
+      "width": 2,
+      "target": "80D1B4",
+      "use": "80D18A",
+      "meaning": "Restricted dispatch skips the early snapshots.",
+      "bank": "80"
+    },
+    {
+      "at": "03DDD8",
+      "width": 3,
+      "target": "08C690",
+      "use": "03DDD7",
+      "meaning": "Initialize sequence $17."
+    },
+    {
+      "at": "03DE0A",
+      "width": 3,
+      "target": "00D813",
+      "use": "03DE09",
+      "meaning": "Outer range test reports out-of-bounds in carry."
+    },
+    {
+      "at": "03DE18",
+      "width": 3,
+      "target": "08CB5C",
+      "use": "03DE17",
+      "meaning": "Pre-motion environment query."
+    },
+    {
+      "at": "03DE5B",
+      "width": 2,
+      "target": "03DE5F",
+      "use": "03DE2B",
+      "meaning": "Initial signed turn action.",
+      "bank": "03"
+    },
+    {
+      "at": "03DE5D",
+      "width": 2,
+      "target": "03DE92",
+      "use": "03DE2B",
+      "meaning": "Timed corrections.",
+      "bank": "03"
+    },
+    {
+      "at": "03DE37",
+      "width": 2,
+      "target": "03DEEC",
+      "use": "03DE36",
+      "meaning": "Recalculate the presentation sector.",
+      "bank": "03"
+    },
+    {
+      "at": "03DE3A",
+      "width": 2,
+      "target": "03DF09",
+      "use": "03DE39",
+      "meaning": "Compute components and integrate.",
+      "bank": "03"
+    },
+    {
+      "at": "03DE3D",
+      "width": 3,
+      "target": "08D79A",
+      "use": "03DE3C",
+      "meaning": "Weapon contact."
+    },
+    {
+      "at": "03DE49",
+      "width": 3,
+      "target": "08D752",
+      "use": "03DE48",
+      "meaning": "Player contact."
+    },
+    {
+      "at": "03DE4F",
+      "width": 3,
+      "target": "00D859",
+      "use": "03DE4E",
+      "meaning": "Ordinary presentation when both tests allow it."
+    },
+    {
+      "at": "03DEBC",
+      "width": 3,
+      "target": "7E2683",
+      "use": "03DEBB",
+      "meaning": "WRAM bridge with selector $1F."
+    },
+    {
+      "at": "03DEE9",
+      "width": 3,
+      "target": "00DB67",
+      "use": "03DEE8",
+      "meaning": "Release the projectile."
+    },
+    {
+      "at": "03DF2A",
+      "width": 3,
+      "target": "7E2683",
+      "use": "03DF29",
+      "meaning": "WRAM bridge with selector $10."
+    },
+    {
+      "at": "03DF3C",
+      "width": 3,
+      "target": "00D9AF",
+      "use": "03DF3B",
+      "meaning": "Fixed-point position integration."
+    },
+    {
+      "at": "03DE53",
+      "width": 3,
+      "target": "08E0F0",
+      "use": "03DE52",
+      "meaning": "Optional effect request."
+    },
+    {
+      "at": "08E0C4",
+      "width": 3,
+      "target": "00DA97",
+      "use": "08E0C3",
+      "meaning": "Allocate a small effect slot."
+    },
+    {
+      "at": "0393AF",
+      "width": 3,
+      "target": "00DB1C",
+      "use": "0393AE",
+      "meaning": "Request the projectile."
+    },
+    {
+      "at": "80FBE2",
+      "width": 2,
+      "target": "80FD2C",
+      "use": "80D225",
+      "meaning": "Type 3 ID $2A uses a different table from the projectile directory.",
+      "bank": "80"
+    },
+    {
+      "at": "80FD2D",
+      "width": 3,
+      "target": "0390C5",
+      "use": "80FD2C",
+      "meaning": "Body controller for the multi-part source."
+    },
+    {
+      "at": "0390CC",
+      "width": 2,
+      "target": "039132",
+      "use": "0390C7",
+      "meaning": "Active state of the source part.",
+      "bank": "03"
+    },
+    {
+      "at": "0391A9",
+      "width": 2,
+      "target": "039384",
+      "use": "039169",
+      "meaning": "Part action 2 is the projectile request routine.",
+      "bank": "03"
+    },
+    {
+      "at": "039161",
+      "width": 2,
+      "target": "039487",
+      "use": "039160",
+      "meaning": "Copy the main body position.",
+      "bank": "03"
+    },
+    {
+      "at": "07D815",
+      "width": 2,
+      "target": "07DB13",
+      "use": "07D814",
+      "meaning": "Parent command selection.",
+      "bank": "07"
+    },
+    {
+      "at": "80FBE0",
+      "width": 2,
+      "target": "80FD27",
+      "use": "80D225",
+      "meaning": "Body $29 directory word.",
+      "bank": "80"
+    },
+    {
+      "at": "80FD28",
+      "width": 3,
+      "target": "07D762",
+      "use": "80FD27",
+      "meaning": "Sea Canthller parent."
+    },
+    {
+      "at": "07D769",
+      "width": 2,
+      "target": "07D80E",
+      "use": "07D764",
+      "meaning": "Body state 2.",
+      "bank": "07"
+    }
+  ],
+  "gaps": [
+    "The listing describes local controller calls. Wall-clock lifetime, target trajectories and actual hit outcomes have not been observed. The projectile pool is outside the directly placed families.",
+    "The Cx4 interface is verified at the two command sites. Exact component rounding, angle conventions at coincident positions and the runtime contents of the $7E:2683 bridge remain outside this static review. Tables assume data bank $06.",
+    "The normal heading progression assumes all earlier range, terrain and contact gates permit the update. Lifetime and correction timings count active state calls from one and exclude setup and terminal calls.",
+    "The shared count tracks population without keeping a free-parameter bitmap. If one of three shots retires, the next refill uses parameter 2 regardless of which one was lost. Simultaneous shots can therefore reuse an increment and launch offset."
+  ]
+}

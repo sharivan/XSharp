@@ -1,0 +1,1041 @@
+{
+  "id": "x2-actor-66",
+  "game": "X2",
+  "title": "Stage $07 large drillable receiver, ID $66, and its type 1 children",
+  "summary": "X2 USA, SHA-1 637079014421563283CDED6AEAA0604597B2E33C. The fifteen $40-byte type 3 slots start at $0D18. $00:D1C7 sets M8/X8 for each scan and $00:D1CD calls the active slot preamble. Directory and bridge addresses use the $80 LoROM mirror, following EnemyExtractor. Low-bank callers execute equivalent words in bank $00. The regular data bank is $06 from $00:8038..803B. $00:DD60 claims the proximity record with status one, $00:DD75 and $00:DD7B copy the ID and variant, and $00:DD92 installs the record link. ID $66 is the large, stationary drillable map receiver. Camera admission uses unsigned word comparisons (X - $1E5D + 64) < 384 and (Y - $1E60 + 64) < 352. Camera removal frees the event status. Lethal weapon contact leaves the current event status set, requests up to four ID $37 children, writes four map words and frees the slot. The weapon scan at $08:D79A clears HP bit 7, checks HP, +$30 and +$0E and stops at the first overlap accepted by $08:D865 in the nine $40-byte slots from $10D8 through $12D8. Rejection still consumes this overlap. No local cooldown or state progression beyond the initialization byte was found. From $29:D3DF -> $29:ECD6, the fourteen seven-byte events agree with the stage $07 package and the placement index. Decimal event indices 13,16,17,18,19,20,39,40,43,44,45,46 carry $21 and select operation $09, replacing four cells with $0020. Indices 112 and 115 carry $1E and select operation $0B, replacing them with $000E. All offsets are relative to each event origin, in order (0,0), (0,16), (16,0), (16,16).",
+  "sources": [
+    "XSharp/Engine/BaseEngine.cs",
+    "EnemyExtractor/RomImage.cs",
+    "docs/parity/x2-spin-wheel/drillable-blocks.md",
+    "tools/levels/x2-breakables.json",
+    "tools/levels/hooks/x2_breakables.py",
+    "ROMExporter/MegaEDX/MMXCoreLoader.cs",
+    "XSharpShared/Engine/Levels/NativeBreakableCatalog.cs",
+    "XSharp/Engine/NativeBreakable.cs",
+    "XSharp/Engine/Entities/Objects/Breakable.cs",
+    "XSharp.Tests/BreakableTests.cs",
+    "docs/parity/native-code/x2/x2-boot-scheduler.md",
+    "docs/parity/native-code/x2/x2-proximity.md",
+    "docs/parity/native-code/x2/x2-service-08d865.md",
+    "XSharp.Enemies.X2/X2ActorCulling.cs",
+    "XSharp.LevelSandbox/Assets/Levels/X2/07.xlevel"
+  ],
+  "blocks": [
+    {
+      "at": "80D211",
+      "count": 12,
+      "m": 8,
+      "x": 8,
+      "role": "Type 3 slot preamble and actor ID dispatch through the bank $80 mirror.",
+      "notes": {
+        "80D211": "Occupied slots enter with byte A and indexes from $80:D1C7. Save integer coordinates as words for the frame.",
+        "80D21F": "Clear bit 7 in the current contact byte before dispatch.",
+        "80D221": "Read the type 3 selector. Doubling $66 selects byte offset $CC.",
+        "80D225": "Program-bank word at $80:FC5A chooses the bridge. The matching low-bank mirror has the same bytes."
+      }
+    },
+    {
+      "at": "80FE4F",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "ID $66 long-call bridge.",
+      "notes": {
+        "80FE4F": "Enter bank $02 with actor direct page and M8/X8. Normal dispatch uses the short return saved by JSR $D211.",
+        "80FE53": "Return to the slot loop after the controller or a tail retirement service returns long."
+      }
+    },
+    {
+      "at": "02D2AA",
+      "count": 16,
+      "m": 8,
+      "x": 8,
+      "role": "Initialize once, then apply the actor window on every visit.",
+      "notes": {
+        "02D2AA": "Any nonzero phase bypasses setup. This slot uses no even-offset action table.",
+        "02D2AE": "Phase zero becomes one and falls through to the first check.",
+        "02D2B2": "Start with two hit points.",
+        "02D2B4": "Write contact flags $02. No movement or draw service runs in this handler.",
+        "02D2B8": "Select response row $19.",
+        "02D2BA": "Clear the weapon scan gate.",
+        "02D2C1": "Store a 16-bit DB-relative collision descriptor pointer.",
+        "02D2C5": "$00:D813 widens A for unsigned word comparisons and returns M8 with carry set for a point outside the camera margin.",
+        "02D2C9": "Only points inside both intervals reach the weapon scan.",
+        "02D2CB": "Reset the nonzero $7E status link before clearing the actor. No children or map write."
+      }
+    },
+    {
+      "at": "02D2CF",
+      "count": 17,
+      "m": 8,
+      "x": 8,
+      "role": "Weapon result flags and destructive branch.",
+      "notes": {
+        "02D2CF": "Scan eligible weapons at $10D8 through $12D8. $08:D79A returns byte status and restores byte indexes.",
+        "02D2D3": "Zero skips the request and returns, leaving the slot live.",
+        "02D2D5": "A positive result reaches the surviving-hit path. A negative result takes the break path.",
+        "02D2D7": "Try up to four type 1 children first. Lack of room never cancels the map edit.",
+        "02D2DE": "Pass integer world X through shared absolute scratch. Actor direct page remains selected here.",
+        "02D2E3": "Pass integer world Y in the next word.",
+        "02D2E8": "Default to map operation $09.",
+        "02D2EC": "Only the exact byte $1E selects operation $0B. Other values including the placed $21 take $09.",
+        "02D2F2": "Enter the stage map service with both coordinates supplied. PHP and PLP preserve M8/X8.",
+        "02D2F6": "Skip the status reset used by camera removal. Clear words +$00, +$02 and +$0E."
+      }
+    },
+    {
+      "at": "02D2FA",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Positive response and common zero return.",
+      "notes": {
+        "02D2FA": "Select request $20 only on a nonzero nonnegative scan result.",
+        "02D2FC": "Submit the request through the shared service. The slot remains active. $00:8552..8561 queues two-byte records without deduplicating this request.",
+        "02D300": "The zero scan result returns directly here."
+      }
+    },
+    {
+      "at": "02D269",
+      "count": 27,
+      "m": 8,
+      "x": 8,
+      "role": "Best-effort type 1 child allocation, including the last pass when Y is zero.",
+      "notes": {
+        "02D269": "Keep A short but use word indexes during allocation.",
+        "02D26B": "Four passes for Y=3,2,1,0. None of the three helpers in this loop changes Y.",
+        "02D26E": "$00:DA97 scans $1818 to below $1D18 in $20 strides and returns M8/X16 with X at the free slot on Z=1.",
+        "02D272": "A failed search ends the loop immediately, retaining earlier children and consuming no random draws for the failed pass.",
+        "02D274": "Activate the free child and write type 1 selector $37 plus attribute $30.",
+        "02D281": "Take bit zero from the updated random state at $09D6. The service preserves the width flags.",
+        "02D287": "Hold the first low bit in absolute scratch, outside the parent slot.",
+        "02D28A": "Advance the generator again for a second low bit. The calls are consecutive, so no independence assumption is needed.",
+        "02D295": "Add the parent subtype to the sum of both bits modulo 256.",
+        "02D299": "Bit 7 is forced high. Placed subtype $21 gives $A1..$A3 and $1E gives $9E..$A0 before the child runs.",
+        "02D29E": "$08:E2D4 copies parent words +$05 and +$08 to the same offsets in X. No parent pointer is written here.",
+        "02D2A5": "Loop while the decremented word Y is nonnegative.",
+        "02D2A7": "Both exits restore byte indexes before RTS."
+      }
+    },
+    {
+      "at": "08DAB2",
+      "count": 24,
+      "m": 16,
+      "x": 16,
+      "role": "Apply the $19 receiver row to the first overlapping weapon.",
+      "notes": {
+        "08DAB2": "The overlap handler has zero-extended weapon +$0A into $0000. Treat only the low byte here as the row selector.",
+        "08DAB9": "At DB=$06, $F3A4 + 2*$19 gives $F3D6. Its $0383 word is a relative displacement, yielding row base $06:F727.",
+        "08DABD": "Add the weapon ID as a byte offset. The next directory word is $03A9, delimiting 38 columns.",
+        "08DAC3": "Default secondary result is zero.",
+        "08DACE": "Default primary result is one.",
+        "08DAD4": "Verified nonnegative columns are $04=$10, $0A=$01, $0F=$01 and $13=$05. All remaining entries in this row are $80.",
+        "08DAD7": "Nonnegative goes to the HP path.",
+        "08DADF": "A row byte $80 gives index zero, selecting $08:DB7D via the bank-local callback word.",
+        "08DAE5": "After the callback, rejoin result staging without subtracting health."
+      }
+    },
+    {
+      "at": "08DAFD",
+      "count": 18,
+      "m": 8,
+      "x": 16,
+      "role": "Ordinary damage route for all four positive entries in this row.",
+      "notes": {
+        "08DAFD": "The extra $19/$1A weapon checks concern weapon IDs, independent of receiver row $19. Neither is a positive column here.",
+        "08DB02": "Subtract the byte at row base plus weapon ID from the low seven HP bits.",
+        "08DB05": "A negative remainder breaks the receiver.",
+        "08DB07": "Exact depletion takes the same route.",
+        "08DB09": "The two one-point columns leave one HP on a fresh receiver.",
+        "08DB0D": "The shared service already submits $20 on survival. The actor submits $20 again after the return.",
+        "08DB13": "Put the weapon in state $08 and clear the next two state bytes.",
+        "08DB21": "Weapon $0F skips the weapon-side +$30 increment.",
+        "08DB26": "Rejoin the marker write."
+      }
+    },
+    {
+      "at": "08DB28",
+      "count": 7,
+      "m": 8,
+      "x": 16,
+      "role": "Lethal response and common marker.",
+      "notes": {
+        "08DB28": "Clear low HP on a lethal hit and return primary status $FF.",
+        "08DB31": "Set the weapon state to $06 on depletion.",
+        "08DB36": "Set bit 7 on either damage outcome. A subsequent scan masks this bit off again."
+      }
+    },
+    {
+      "at": "08DB54",
+      "count": 18,
+      "m": 8,
+      "x": 16,
+      "role": "Recover result flags after hit-position calculation.",
+      "notes": {
+        "08DB54": "Save both status bytes on the stack before invoking the contact-position helper.",
+        "08DB5D": "$08:E191 preserves caller flags and supplies contact coordinates to the weapon.",
+        "08DB70": "Force both accumulator and indexes back to eight bits.",
+        "08DB75": "Set overflow when secondary status is nonzero. ID $66 only checks zero and sign.",
+        "08DB77": "Pull the primary result last. N and Z survive RTL into $02:D2D3."
+      }
+    },
+    {
+      "at": "08DB7D",
+      "count": 15,
+      "m": 8,
+      "x": 16,
+      "role": "Row byte $80 response for rejected weapons.",
+      "notes": {
+        "08DB82": "Write weapon state $04 and clear +$02.",
+        "08DB91": "The shared callback exempts $04 and $0F from the gate increment. Both are positive columns for this receiver and bypass this callback.",
+        "08DB96": "Primary status zero and secondary status one. The actor sees a zero result with no hit-point loss.",
+        "08DB9E": "Submit $2A, then resume the common collision return."
+      }
+    },
+    {
+      "at": "2AA811",
+      "count": 32,
+      "m": 8,
+      "x": 8,
+      "role": "Stage-relative map operation selection for the two placed variants.",
+      "notes": {
+        "2AA812": "Double the byte argument into Y after preserving caller flags.",
+        "2AA81F": "Select data bank $04. The subsequent PLD selects direct page zero.",
+        "2AA826": "Use the low stage byte as an index into a word displacement table.",
+        "2AA82F": "For stage $07, add the displacement $00AA at $04:DE32 to $12 or $16. The displacement is relative to $DE24.",
+        "2AA833": "Read the bank-$04 recipe address at $DEE0 or $DEE4.",
+        "2AA836": "This is the shared low-memory pointer. The actor descriptor at slot +$20 is separate.",
+        "2AA847": "Both reviewed stage $07 records begin with $01, and select the first map path.",
+        "2AA84B": "Only a zero first word exits immediately."
+      }
+    },
+    {
+      "at": "2AA84E",
+      "count": 17,
+      "m": 16,
+      "x": 16,
+      "role": "Select map base and test each command in the recipe.",
+      "notes": {
+        "2AA84F": "Low bit set takes $A860 with X=0 for both records.",
+        "2AA862": "Skip the header byte. Commands are seven bytes apiece.",
+        "2AA873": "Read $85 at recipe offsets 1 and 8, then $00 at offset 15.",
+        "2AA878": "End when the low seven bits are zero, ignoring the high byte of the fetch."
+      }
+    },
+    {
+      "at": "2AA87A",
+      "count": 34,
+      "m": 16,
+      "x": 16,
+      "role": "Resolve the two columns of the four-cell break patch.",
+      "notes": {
+        "2AA87A": "Command $85 masked to $05 carries out bit zero and leaves a run of two.",
+        "2AA880": "Increment the axis offset twice for a vertical run.",
+        "2AA896": "Add world X to a displacement of zero in column one and $0010 in column two.",
+        "2AA89F": "Add world Y to a zero displacement in both columns.",
+        "2AA8A8": "Both columns use a word stream beginning $0010 bytes after the recipe base.",
+        "2AA8B3": "Resolve a cell address from the staged coordinates under the first map path.",
+        "2AA8B7": "Resume at the common store."
+      }
+    },
+    {
+      "at": "2AA8BD",
+      "count": 21,
+      "m": 16,
+      "x": 16,
+      "role": "Apply recipe words to the foreground map and advance Y by one cell.",
+      "notes": {
+        "2AA8C2": "The two words at $04:E56F are $0020 for operation $09. At $04:E5AE they are $000E for $0B.",
+        "2AA8C4": "Store map words at $7E:2800 plus the resolved offset.",
+        "2AA8C8": "Run the shared update helper after the logical write.",
+        "2AA8CB": "Advance the word source by two bytes.",
+        "2AA8D6": "Move the selected coordinate by $0010 pixels.",
+        "2AA8DE": "Repeat until this column is complete.",
+        "2AA8E5": "A pending update can invoke the follow-up helper."
+      }
+    },
+    {
+      "at": "2AA8E8",
+      "count": 1,
+      "m": 16,
+      "x": 16,
+      "role": "Next command.",
+      "notes": {
+        "2AA8E8": "Retry command decode with the advanced index."
+      }
+    },
+    {
+      "at": "2AA8EB",
+      "count": 3,
+      "m": 16,
+      "x": 16,
+      "role": "Map operation epilogue.",
+      "notes": {
+        "2AA8EB": "Restore data bank, direct page and flags before the long return."
+      }
+    },
+    {
+      "at": "2AA8EE",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Return to the ID $66 break exit.",
+      "notes": {
+        "2AA8EE": "This caller entered the service at M8/X8."
+      }
+    },
+    {
+      "at": "80D018",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "Occupied type 1 child dispatch under the regular $80:D008 scan.",
+      "notes": {
+        "80D018": "Dispatch the occupied child in byte mode after $80:D00E.",
+        "80D01C": "$37 doubled is $6E. Read the target at $80:F6C1."
+      }
+    },
+    {
+      "at": "80F7EA",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Type 1 ID $37 bridge.",
+      "notes": {
+        "80F7EA": "Child updates run under a separate direct page."
+      }
+    },
+    {
+      "at": "01F068",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Type 1 child phase test.",
+      "notes": {
+        "01F06A": "Only the initial pass reads the original subtype.",
+        "01F06C": "All later visits jump to motion."
+      }
+    },
+    {
+      "at": "01F06F",
+      "count": 15,
+      "m": 8,
+      "x": 8,
+      "role": "Select the type 1 descriptor directory and mask the parent-supplied parameter.",
+      "notes": {
+        "01F06F": "Enter the live phase.",
+        "01F078": "The $37 children specifically select $ED34 instead of $EB38.",
+        "01F07F": "Save a pointer in slot +$0E for the following indirect reads.",
+        "01F085": "Low seven subtype bits select a four-byte row. The high bit remains available in the slot.",
+        "01F08B": "The intervening initialization uses byte A and word indexes. Only the subsequent control logic is covered."
+      }
+    },
+    {
+      "at": "01F0B8",
+      "count": 25,
+      "m": 8,
+      "x": 16,
+      "role": "Independent child launch and replacement of the input subtype.",
+      "notes": {
+        "01F0B8": "Reset the update counter.",
+        "01F0BC": "BIT is a word read of +$0A and +$0B. N comes from the subtype high bit, which $02:D297 forces for every child here.",
+        "01F0C3": "Initialize the word at +$1E to $0030, giving vertical acceleration $30 and horizontal acceleration zero.",
+        "01F0C5": "Perform another random step, this time in the child update.",
+        "01F0CD": "Use an even offset $00..$0E for one of eight X velocity words at $06:EE38.",
+        "01F0D2": "A second launch draw supplies the Y index.",
+        "01F0DA": "Load one of eight Y velocity words at $06:EE48.",
+        "01F0E1": "Derive the slot index parity from the distance between D and $1818.",
+        "01F0E8": "Replace the original parameter with $00 or $20 according to slot parity.",
+        "01F0ED": "Transfer to the shared initialization service. No motion occurs on this first child pass."
+      }
+    },
+    {
+      "at": "01F0F1",
+      "count": 21,
+      "m": 8,
+      "x": 8,
+      "role": "Type 1 child motion prelude, optional one-time height constraint and culling.",
+      "notes": {
+        "01F0F3": "The parent helper does not install a height limit at +$0C. A nonzero word enables an unsigned comparison.",
+        "01F0F9": "If integer Y exceeds that nonzero threshold, clamp it, clear the limit and use the logical half of the negated Y velocity.",
+        "01F10A": "Advance a byte counter with wraparound. This code does not expire a child at a fixed age.",
+        "01F10C": "Check the same integer camera margins before movement.",
+        "01F116": "ID $37 skips the separate ID $08 counter update.",
+        "01F11B": "Tail-clear the child slot without touching any status link."
+      }
+    },
+    {
+      "at": "01F11F",
+      "count": 8,
+      "m": 8,
+      "x": 8,
+      "role": "Child integration and alternating display gate.",
+      "notes": {
+        "01F11F": "Subtract acceleration, add the resulting X velocity to +$04..06 and subtract Y velocity from +$07..09.",
+        "01F123": "Advance the shared sequence before testing frame parity.",
+        "01F129": "Keep the low counter bit in carry while LDX supplies the parity test for BEQ.",
+        "01F12E": "Odd slots skip the final service on odd counts."
+      }
+    },
+    {
+      "at": "01F132",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Shared display tail.",
+      "notes": {
+        "01F132": "Even slots skip the service on even counts.",
+        "01F134": "Use the draw-window service for the selected parity."
+      }
+    },
+    {
+      "at": "01F138",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Return after a skipped service.",
+      "notes": {
+        "01F138": "The movement update already ran."
+      }
+    }
+  ],
+  "fields": [
+    {
+      "base": "Type 3 ID $66 slot",
+      "offset": "+$01",
+      "size": 1,
+      "meaning": "Initialization latch, zero on first entry and one afterwards. Any nonzero value bypasses setup.",
+      "refs": [
+        "02D2AA",
+        "02D2AE"
+      ]
+    },
+    {
+      "base": "Type 3 ID $66 slot",
+      "offset": "+$05",
+      "size": 2,
+      "meaning": "Integer X for camera checks, child positions and map-edit origin.",
+      "refs": [
+        "80D213",
+        "02D2DC",
+        "02D29E"
+      ]
+    },
+    {
+      "base": "Type 3 ID $66 slot",
+      "offset": "+$08",
+      "size": 2,
+      "meaning": "Integer Y for camera checks, child positions and map-edit origin.",
+      "refs": [
+        "80D217",
+        "02D2E1",
+        "02D29E"
+      ]
+    },
+    {
+      "base": "Type 3 ID $66 slot",
+      "offset": "+$0A",
+      "size": 1,
+      "meaning": "Actor ID doubled for the bank-local dispatch. The value here is $66.",
+      "refs": [
+        "80D221",
+        "80D225"
+      ]
+    },
+    {
+      "base": "Type 3 ID $66 slot",
+      "offset": "+$0B",
+      "size": 1,
+      "meaning": "Subtype used twice, unmasked in the map comparison and as the base of the randomized child parameter.",
+      "refs": [
+        "02D295",
+        "02D2EA",
+        "02D2EC"
+      ]
+    },
+    {
+      "base": "Type 3 ID $66 slot",
+      "offset": "+$0C",
+      "size": 2,
+      "meaning": "Link into bank $7E event status. The camera exit clears a nonzero link target. The break exit bypasses that write.",
+      "refs": [
+        "02D2CB",
+        "02D2F6"
+      ]
+    },
+    {
+      "base": "Type 3 ID $66 slot",
+      "offset": "+$0E",
+      "size": 1,
+      "meaning": "Contact flags start at $02. The dispatcher clears bit 7 before each visit. A zero byte can skip the weapon scan.",
+      "refs": [
+        "80D21F",
+        "02D2B4",
+        "02D2CF"
+      ]
+    },
+    {
+      "base": "Type 3 ID $66 slot",
+      "offset": "+$20",
+      "size": 2,
+      "meaning": "Descriptor address $DC0F in data bank $06. Its first four bytes are zero X and Y offsets and half extents $11 on each axis.",
+      "refs": [
+        "02D2BE",
+        "02D2C1",
+        "02D2CF"
+      ]
+    },
+    {
+      "base": "Type 3 ID $66 slot",
+      "offset": "+$27",
+      "size": 1,
+      "meaning": "Two initial hit points. The scan removes bit 7 before testing remaining health.",
+      "refs": [
+        "02D2B2",
+        "02D2CF"
+      ]
+    },
+    {
+      "base": "Type 3 ID $66 slot",
+      "offset": "+$28",
+      "size": 1,
+      "meaning": "Response selector $19 for the shared indexed weapon table.",
+      "refs": [
+        "02D2B8",
+        "02D2CF"
+      ]
+    },
+    {
+      "base": "Type 3 ID $66 slot",
+      "offset": "+$30",
+      "size": 1,
+      "meaning": "Byte cleared at initialization. A nonzero value inhibits weapon processing, with no countdown in this routine.",
+      "refs": [
+        "02D2BA",
+        "02D2CF"
+      ]
+    },
+    {
+      "base": "Type 1 child at X",
+      "offset": "+$00",
+      "size": 1,
+      "meaning": "Occupancy incremented only after successful allocation.",
+      "refs": [
+        "02D274"
+      ]
+    },
+    {
+      "base": "Type 1 child at X",
+      "offset": "+$0A",
+      "size": 1,
+      "meaning": "Child selector $37.",
+      "refs": [
+        "02D279"
+      ]
+    },
+    {
+      "base": "Type 1 child at X",
+      "offset": "+$0B",
+      "size": 1,
+      "meaning": "The random subtype has bit 7 set for launch. It is replaced by slot parity after the launch setup.",
+      "refs": [
+        "02D295",
+        "02D297",
+        "02D299",
+        "01F085",
+        "01F0BC",
+        "01F0E8"
+      ]
+    },
+    {
+      "base": "Type 1 child at X",
+      "offset": "+$11",
+      "size": 1,
+      "meaning": "Fixed child attribute $30.",
+      "refs": [
+        "02D27E"
+      ]
+    },
+    {
+      "base": "Type 1 child at X",
+      "offset": "+$05",
+      "size": 2,
+      "meaning": "Copy of the integer parent X position.",
+      "refs": [
+        "02D29E"
+      ]
+    },
+    {
+      "base": "Type 1 child at X",
+      "offset": "+$08",
+      "size": 2,
+      "meaning": "Copy of the integer parent Y position.",
+      "refs": [
+        "02D29E"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$0000",
+      "size": 1,
+      "meaning": "First random low bit used while constructing the child subtype.",
+      "refs": [
+        "02D287",
+        "02D291"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$002C",
+      "size": 2,
+      "meaning": "World X supplied to the shared map decoder.",
+      "refs": [
+        "02D2DE",
+        "02D2F2"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$002E",
+      "size": 2,
+      "meaning": "World Y supplied to the shared map decoder.",
+      "refs": [
+        "02D2E3",
+        "02D2F2"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$0004",
+      "size": 1,
+      "meaning": "Primary status. Zero for the $80 callback, one for survival and $FF for depletion. Saved before the contact helper.",
+      "refs": [
+        "08DACE",
+        "08DB2C",
+        "08DB54",
+        "08DB96"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$0005",
+      "size": 1,
+      "meaning": "Secondary status becomes one for the rejected branch, setting V. The actor only reads Z and N.",
+      "refs": [
+        "08DAC3",
+        "08DB58",
+        "08DB75",
+        "08DB99"
+      ]
+    },
+    {
+      "base": "Weapon slot at X",
+      "offset": "+$01",
+      "size": 1,
+      "meaning": "State after weapon contact. $04 on rejection, $08 on survival or $06 on depletion.",
+      "refs": [
+        "08DB13",
+        "08DB31",
+        "08DB82"
+      ]
+    },
+    {
+      "base": "Weapon slot at X",
+      "offset": "+$30",
+      "size": 1,
+      "meaning": "Weapon-side gate incremented on reflected shots and surviving non-$0F hits.",
+      "refs": [
+        "08DB23",
+        "08DB93"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$1FAD",
+      "size": 1,
+      "meaning": "Low stage byte used for the relative operation directory.",
+      "refs": [
+        "2AA826",
+        "2AA82F"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$0020",
+      "size": 2,
+      "meaning": "Recipe pointer into data bank $04 while DP is zero.",
+      "refs": [
+        "2AA836",
+        "2AA847",
+        "2AA873"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$0024",
+      "size": 2,
+      "meaning": "Recipe-relative word source advanced once after each map write.",
+      "refs": [
+        "2AA8AA",
+        "2AA8C2",
+        "2AA8CB"
+      ]
+    },
+    {
+      "base": "Type 1 child at X",
+      "offset": "+$01",
+      "size": 1,
+      "meaning": "Use zero for launch setup and one for subsequent motion.",
+      "refs": [
+        "01F068",
+        "01F06F"
+      ]
+    },
+    {
+      "base": "Type 1 child at X",
+      "offset": "+$0C",
+      "size": 2,
+      "meaning": "Optional one-time Y constraint. No parent link is established by this allocator.",
+      "refs": [
+        "01F0F3",
+        "01F0FB",
+        "01F0FD"
+      ]
+    },
+    {
+      "base": "Type 1 child at X",
+      "offset": "+$10",
+      "size": 1,
+      "meaning": "Incrementing counter selects alternate update counts via carry.",
+      "refs": [
+        "01F0B8",
+        "01F10A",
+        "01F127"
+      ]
+    },
+    {
+      "base": "Type 1 child at X",
+      "offset": "+$1A",
+      "size": 2,
+      "meaning": "Signed X launch velocity in 1/256 pixels per update.",
+      "refs": [
+        "01F0CD",
+        "01F0D0",
+        "01F11F"
+      ]
+    },
+    {
+      "base": "Type 1 child at X",
+      "offset": "+$1C",
+      "size": 2,
+      "meaning": "Signed Y launch velocity, positive upward, in 1/256 pixels per update.",
+      "refs": [
+        "01F0DA",
+        "01F0DD",
+        "01F106",
+        "01F11F"
+      ]
+    },
+    {
+      "base": "Type 1 child at X",
+      "offset": "+$1E",
+      "size": 2,
+      "meaning": "Two acceleration bytes in Y then X order. A word store initializes them to $30 and $00.",
+      "refs": [
+        "01F0C3",
+        "01F11F"
+      ]
+    }
+  ],
+  "pointers": [
+    {
+      "at": "80FC5A",
+      "width": 2,
+      "bank": "80",
+      "target": "80FE4F",
+      "use": "80D225",
+      "meaning": "Type 3 selector $66 at $80:FB8E + 2*$66, interpreted in the program bank."
+    },
+    {
+      "at": "80FE50",
+      "width": 3,
+      "bank": "02",
+      "target": "02D2AA",
+      "use": "80FE4F",
+      "meaning": "Long call to the stage breakable logic."
+    },
+    {
+      "at": "02D2C6",
+      "width": 3,
+      "bank": "00",
+      "target": "00D813",
+      "use": "02D2C5",
+      "meaning": "Check camera bounds."
+    },
+    {
+      "at": "02D2CC",
+      "width": 3,
+      "bank": "00",
+      "target": "00DB4B",
+      "use": "02D2CB",
+      "meaning": "Reset status link on camera removal, then clear this slot."
+    },
+    {
+      "at": "02D2D0",
+      "width": 3,
+      "bank": "08",
+      "target": "08D79A",
+      "use": "02D2CF",
+      "meaning": "Shared weapon collision and damage response."
+    },
+    {
+      "at": "02D2D8",
+      "width": 2,
+      "bank": "02",
+      "target": "02D269",
+      "use": "02D2D7",
+      "meaning": "Allocate children under the parent direct page."
+    },
+    {
+      "at": "02D2F3",
+      "width": 3,
+      "bank": "2A",
+      "target": "2AA811",
+      "use": "02D2F2",
+      "meaning": "Decode stage map edits with absolute scratch coordinates."
+    },
+    {
+      "at": "02D2F7",
+      "width": 3,
+      "bank": "00",
+      "target": "00DB5C",
+      "use": "02D2F6",
+      "meaning": "Clear slot without clearing its linked status."
+    },
+    {
+      "at": "02D2FD",
+      "width": 3,
+      "bank": "00",
+      "target": "00851E",
+      "use": "02D2FC",
+      "meaning": "Surviving-hit request service."
+    },
+    {
+      "at": "02D26F",
+      "width": 3,
+      "bank": "00",
+      "target": "00DA97",
+      "use": "02D26E",
+      "meaning": "Find a free type 1 slot."
+    },
+    {
+      "at": "02D282",
+      "width": 3,
+      "bank": "08",
+      "target": "08CB42",
+      "use": "02D281",
+      "meaning": "First random low bit per successful allocation."
+    },
+    {
+      "at": "02D28B",
+      "width": 3,
+      "bank": "08",
+      "target": "08CB42",
+      "use": "02D28A",
+      "meaning": "Second random low bit per successful allocation."
+    },
+    {
+      "at": "02D29F",
+      "width": 3,
+      "bank": "08",
+      "target": "08E2D4",
+      "use": "02D29E",
+      "meaning": "Copy the parent integer position into X."
+    },
+    {
+      "at": "08DB79",
+      "width": 2,
+      "bank": "08",
+      "target": "08DB7D",
+      "use": "08DADF",
+      "meaning": "The zero callback offset of every $80 entry in the stage breakable row."
+    },
+    {
+      "at": "08DB0E",
+      "width": 3,
+      "bank": "00",
+      "target": "00851E",
+      "use": "08DB0D",
+      "meaning": "First request on the surviving-damage path."
+    },
+    {
+      "at": "08DB5E",
+      "width": 3,
+      "bank": "08",
+      "target": "08E191",
+      "use": "08DB5D",
+      "meaning": "Compute contact position."
+    },
+    {
+      "at": "08DB9F",
+      "width": 3,
+      "bank": "00",
+      "target": "00851E",
+      "use": "08DB9E",
+      "meaning": "Rejection feedback."
+    },
+    {
+      "at": "04DEE0",
+      "width": 2,
+      "bank": "04",
+      "target": "04E55F",
+      "use": "2AA833",
+      "meaning": "Stage $07 operation $09 word for the twelve $21 placements. DB=$04."
+    },
+    {
+      "at": "04DEE4",
+      "width": 2,
+      "bank": "04",
+      "target": "04E59E",
+      "use": "2AA833",
+      "meaning": "Stage $07 operation $0B word for the two $1E placements. DB=$04."
+    },
+    {
+      "at": "2AA84C",
+      "width": 2,
+      "bank": "2A",
+      "target": "2AA8EB",
+      "use": "2AA84B",
+      "meaning": "Empty recipe return."
+    },
+    {
+      "at": "2AA8B4",
+      "width": 3,
+      "bank": "08",
+      "target": "08CC28",
+      "use": "2AA8B3",
+      "meaning": "Resolve first map cell address."
+    },
+    {
+      "at": "2AA8C9",
+      "width": 2,
+      "bank": "2A",
+      "target": "2AA8EF",
+      "use": "2AA8C8",
+      "meaning": "Post-write helper."
+    },
+    {
+      "at": "2AA8E6",
+      "width": 2,
+      "bank": "2A",
+      "target": "2AA95A",
+      "use": "2AA8E5",
+      "meaning": "Pending update helper."
+    },
+    {
+      "at": "2AA8E9",
+      "width": 2,
+      "bank": "2A",
+      "target": "2AA867",
+      "use": "2AA8E8",
+      "meaning": "Return to next recipe command."
+    },
+    {
+      "at": "80F6C1",
+      "width": 2,
+      "bank": "80",
+      "target": "80F7EA",
+      "use": "80D01C",
+      "meaning": "Regular type 1 directory at $80:F653 plus $6E for ID $37."
+    },
+    {
+      "at": "80F7EB",
+      "width": 3,
+      "bank": "01",
+      "target": "01F068",
+      "use": "80F7EA",
+      "meaning": "Shared child entry."
+    },
+    {
+      "at": "01F06D",
+      "width": 2,
+      "bank": "01",
+      "target": "01F0F1",
+      "use": "01F06C",
+      "meaning": "Live child update."
+    },
+    {
+      "at": "01F0C6",
+      "width": 3,
+      "bank": "08",
+      "target": "08CB42",
+      "use": "01F0C5",
+      "meaning": "Child X launch index."
+    },
+    {
+      "at": "01F0D3",
+      "width": 3,
+      "bank": "08",
+      "target": "08CB42",
+      "use": "01F0D2",
+      "meaning": "Child Y launch index."
+    },
+    {
+      "at": "01F0EE",
+      "width": 3,
+      "bank": "08",
+      "target": "08C690",
+      "use": "01F0ED",
+      "meaning": "Child initialization tail."
+    },
+    {
+      "at": "01F10D",
+      "width": 3,
+      "bank": "00",
+      "target": "00D813",
+      "use": "01F10C",
+      "meaning": "Pre-motion camera check."
+    },
+    {
+      "at": "01F11C",
+      "width": 3,
+      "bank": "00",
+      "target": "00DB5C",
+      "use": "01F11B",
+      "meaning": "Retire the child only."
+    },
+    {
+      "at": "01F120",
+      "width": 3,
+      "bank": "00",
+      "target": "00D919",
+      "use": "01F11F",
+      "meaning": "Integrate the child with both accelerations subtracted."
+    },
+    {
+      "at": "01F124",
+      "width": 3,
+      "bank": "08",
+      "target": "08C673",
+      "use": "01F123",
+      "meaning": "Advance child sequence."
+    },
+    {
+      "at": "01F135",
+      "width": 3,
+      "bank": "00",
+      "target": "00D859",
+      "use": "01F134",
+      "meaning": "Selected display tail."
+    }
+  ],
+  "gaps": [
+    "For all fourteen placements, events/native.json matches the ROM tuples and entities/entities.json matches the resulting origin and four-cell map patch. The $21 source records are $29:ED3B, ED51, ED58, ED60, ED67, ED6F, EE02, EE09, EE1F, EE26, EE2E and EE36. The $1E pair is $29:F037 and F04D. The package contains one func_breakable per matching origin. No runtime traversal or spawn order was measured.",
+    "MMXCoreLoader.cs lines 1016-1021 and the X2 route in BaseEngine.cs line 4840 through AddNativeX2Breakable use NativeBreakableCatalog. The regeneration hook also maps the numeric identity to the same behavior properties. The catalog throws for unlisted variants, as asserted by BreakableTests.cs. The native map comparison at $02:D2EC defaults every non-$1E input to $09. No other variant was found among these placements.",
+    "The host presets agree on two HP, centered extents of 17 and reflection outside the four damaging attacks. Weapon names follow the project audit. Shoryuken $04 deals 16, Spin Wheel $0A deals 1, Giga Crush $0F deals 1 and charged Spin Wheel $13 deals 5. Breakable.TryResolveImpact matches names and variants and OnTakeDamage handles rejection. This does not establish the native first-overlap order, per-weapon state and gate bytes or the two $20 requests on a surviving hit.",
+    "Breakable.OnExplode writes the supplied patch and disables respawning for the ungrouped preset. Native camera retirement clears the $7E status through +$0C, while destruction skips it. Neither proves permanence across a list rebuild. X2ActorCulling.IsOutsideCamera matches the unsigned thresholds, but the package uses proximity and KillOnOffscreen properties. Exact camera-edge equivalence for this receiver is unverified.",
+    "The normal $00:CEEE type 3 pass precedes $00:CF39 type 1 processing. With $1F29 nonzero, $00:CF34 instead uses $00:D02D, whose $00:D039 branch bypasses the child controller for positive occupancy. Thus same-pass launch is conditional. $1F27 independently selects the restricted type 3 pass at $00:CEE9.",
+    "Breakable.PlayBreakEffects invokes an output and loops over named explosion offsets. The stage $07 presets supply no such offsets and show no equivalent of $02:D269 or $01:F0C5..F0DD in the inspected receiver path. The package includes env_debris_material, which by itself does not demonstrate these per-break draws, pool limits or child motions.",
+    "Child allocation consumes exactly two advances of $08:CB42 per success, then a separate two per child reaching launch setup. The allocator does not install a parent link. Launch X words at $06:EE38 in signed 1/256 units are -512, -256, 128, 384, -640, -384, 256, 512. Launch Y words at $06:EE48 are 768, 1024, 1408, 640, 896, 1152, 1280, 512. Pool pressure and update order determine actual consumption. The review excludes presentation data, live timing, save-state comparisons and execution of the host tests."
+  ]
+}

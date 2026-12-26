@@ -1,0 +1,982 @@
+{
+  "id": "x1-pool-f3cf-1f",
+  "game": "X1",
+  "title": "Bee Blader rotor allocation, following and upward launch",
+  "summary": "X1 USA 1.0, SHA-1 449A00631208FBCC8D58209E66D0D488674B7FB1. Small ID $1F has no direct type 1 placement in 1,147 stage records. Stage 00 instead places regular $22 twice. Its initializer reserves a small record before establishing the camera lock. Exhaustion resets the parent state for another admission attempt. The rotor then follows integer owner coordinates until low HP vanishes. Its launch update still uses the attached return path. A later update first integrates the new velocity and can retire the child. The two viewport tests sample different positions and serve different purposes. The separate regular-child population test compares a byte length, so two matching records already block another deployment.",
+  "sources": [
+    "docs/parity/x1-intro/README.md",
+    "XSharp.Bosses.X1/BeeBlader.cs",
+    "XSharp.Bosses.X1/BeeBladerMotion.cs",
+    "XSharp.Bosses.X1/BeeBladerRotor.cs",
+    "XSharp.Tests/IntroBeeBladerTests.cs"
+  ],
+  "blocks": [
+    {
+      "at": "80D267",
+      "m": 8,
+      "x": 8,
+      "role": "Choose the regular enemy pass.",
+      "notes": {
+        "80D26A": "A zero selector chooses the normal pass at $D271.",
+        "80D26C": "The alternate pass may suppress ordinary enemy behavior."
+      },
+      "count": 4
+    },
+    {
+      "at": "80D271",
+      "m": 8,
+      "x": 8,
+      "role": "Process the parent before the later small-object pass.",
+      "notes": {
+        "80D271": "A regular parent can reserve a small slot before this update reaches its sweep.",
+        "80D27E": "The camera update path can intervene.",
+        "80D293": "An independent selector controls the small records.",
+        "80D298": "Nonzero selects the restricted sweep."
+      },
+      "count": 16
+    },
+    {
+      "at": "80D29D",
+      "m": 8,
+      "x": 8,
+      "role": "Run all active small actors.",
+      "notes": {
+        "80D29D": "This is the normal route to a newly allocated rotor."
+      },
+      "count": 1
+    },
+    {
+      "at": "80D35B",
+      "m": 8,
+      "x": 8,
+      "role": "Iterate the normal small pool.",
+      "notes": {
+        "80D35D": "First direct page $1928.",
+        "80D361": "Use A8 X8 for the active byte.",
+        "80D369": "Clear the prior high presentation bit before dispatch.",
+        "80D36F": "Double the local ID to access a bank $80 word. ID $1F indexes $80:F40D.",
+        "80D375": "Records are $20 bytes. There are 31 before $1D08."
+      },
+      "count": 19
+    },
+    {
+      "at": "80D380",
+      "m": 8,
+      "x": 8,
+      "role": "Process negative activity bytes in the restricted sweep.",
+      "notes": {
+        "80D38A": "Inactive records skip all work.",
+        "80D38C": "Nonnegative active bytes bypass the controller. A normal new rotor starts at one.",
+        "80D396": "Negative records use the same small table.",
+        "80D399": "Rejoin the increment path."
+      },
+      "count": 14
+    },
+    {
+      "at": "80D39B",
+      "m": 8,
+      "x": 8,
+      "role": "Handle retained visibility when a controller is skipped.",
+      "notes": {
+        "80D39D": "A nonnegative status needs no further action.",
+        "80D39F": "This route uses the narrower display service without advancing the rotor.",
+        "80D3A9": "Same exclusive end as the ordinary sweep."
+      },
+      "count": 10
+    },
+    {
+      "at": "80D546",
+      "m": 8,
+      "x": 8,
+      "role": "Identify the owner through its separate regular table.",
+      "notes": {
+        "80D54A": "The ordinary slot stores its previous integer coordinates.",
+        "80D55A": "Regular $22 is a separate selector from small $1F."
+      },
+      "count": 12
+    },
+    {
+      "at": "80F4E6",
+      "m": 8,
+      "x": 8,
+      "role": "Call the rotor in bank $82.",
+      "notes": {
+        "80F4E6": "Both small-pool dispatch sites select this veneer for ID $1F."
+      },
+      "count": 2
+    },
+    {
+      "at": "80FA71",
+      "m": 8,
+      "x": 8,
+      "role": "Call the regular Bee Blader parent.",
+      "notes": {
+        "80FA71": "Stage 00 indices 40 and 48 select this entry."
+      },
+      "count": 2
+    },
+    {
+      "at": "82806E",
+      "m": 8,
+      "x": 8,
+      "role": "Apply the periodic-command window.",
+      "notes": {
+        "828089": "Y from -64 through 287 is inside. Arithmetic wraps at 16 bits.",
+        "82807A": "In an ordinary camera-relative range, X from -64 through 319 is inside.",
+        "82807D": "Horizontal failure returns carry set early.",
+        "82808C": "Narrow A without modifying the comparison carry."
+      },
+      "count": 16
+    },
+    {
+      "at": "82808F",
+      "m": 8,
+      "x": 8,
+      "role": "Apply the post-movement draw window.",
+      "notes": {
+        "82809B": "Allow X from -96 through 351 in the ordinary signed range.",
+        "8280AA": "Allow Y from -80 through 303.",
+        "8280AD": "A pass writes nonzero presentation status.",
+        "8280B1": "Failure clears +$0E."
+      },
+      "count": 18
+    },
+    {
+      "at": "8280D9",
+      "m": 8,
+      "x": 8,
+      "role": "Set visibility before queue dispatch.",
+      "notes": {
+        "8280DD": "Store $81 before testing submission capacity. The detached path tests this status, not queue success.",
+        "8280E7": "Leave the queue choice to the current ordering byte."
+      },
+      "count": 8
+    },
+    {
+      "at": "8281FB",
+      "m": 8,
+      "x": 8,
+      "role": "Apply upward acceleration with the stored byte.",
+      "notes": {
+        "828201": "Zero-extend the byte at +$1E.",
+        "828206": "Store the updated velocity before the common motion step."
+      },
+      "count": 8
+    },
+    {
+      "at": "82820B",
+      "m": 16,
+      "x": 8,
+      "role": "Add X speed and subtract upward speed from 24-bit positions.",
+      "notes": {
+        "828225": "Subtract the complete updated upward velocity.",
+        "828237": "Propagate sign and borrow into the high byte of Y.",
+        "82820F": "The low word includes the fraction and low integer byte.",
+        "82821C": "Add the horizontal sign extension and carry to the high byte.",
+        "82823C": "Restore status saved by the caller."
+      },
+      "count": 25
+    },
+    {
+      "at": "82823D",
+      "m": 8,
+      "x": 8,
+      "role": "Return to the small controller.",
+      "notes": {
+        "82823D": "The normal rotor enters with A8 X8."
+      },
+      "count": 1
+    },
+    {
+      "at": "8282D3",
+      "m": 8,
+      "x": 8,
+      "role": "Allocate the first free small record.",
+      "notes": {
+        "8282D8": "Both the activity and phase bytes must be zero.",
+        "8282DB": "Use the shared success return.",
+        "8282DF": "Stride $20 through the same 31 records as the sweep.",
+        "8282EA": "Exhaustion returns one with Z clear."
+      },
+      "count": 13
+    },
+    {
+      "at": "82833B",
+      "m": 16,
+      "x": 16,
+      "role": "Return a small slot address.",
+      "notes": {
+        "82833B": "Set the Z flag and A8. Keep X16 for child initialization."
+      },
+      "count": 2
+    },
+    {
+      "at": "828398",
+      "m": 8,
+      "x": 8,
+      "role": "Free the detached record.",
+      "notes": {
+        "82839A": "Clear both leading words and the display status word.",
+        "82839E": "Other data, including the timer and fractional coordinates, is not cleared by these stores."
+      },
+      "count": 6
+    },
+    {
+      "at": "82B88F",
+      "m": 8,
+      "x": 8,
+      "role": "Gate the regular actor on the camera window.",
+      "notes": {
+        "82B893": "A carry-set result takes the out-of-window branch.",
+        "82B89B": "Follow the initialization, wait, hover and wreck entries relevant to the rotor."
+      },
+      "count": 6
+    },
+    {
+      "at": "82B89E",
+      "m": 8,
+      "x": 8,
+      "role": "Protect wreck updates and clean up a distant parent.",
+      "notes": {
+        "82B8A2": "State $0E can still dispatch outside the window.",
+        "82B8AC": "If the player is left of the body, return without cleanup.",
+        "82B8B1": "Separation below 512 also defers cleanup.",
+        "82B8B5": "Load the saved child address. No local ownership recheck is visible.",
+        "82B8B7": "Clear the first four bytes of that record.",
+        "82B8BF": "Restore the two saved camera limits.",
+        "82B8C7": "Release the ordinary enemy placement."
+      },
+      "count": 19
+    },
+    {
+      "at": "82B8CB",
+      "m": 16,
+      "x": 8,
+      "role": "Return for a retained off-window parent.",
+      "notes": {
+        "82B8CB": "The normal sweep restores byte widths at its next iteration."
+      },
+      "count": 1
+    },
+    {
+      "at": "82B8DC",
+      "m": 8,
+      "x": 16,
+      "role": "Retry admission following a full small pool.",
+      "notes": {
+        "82B8DC": "A8 clears only the parent state byte. The active byte survives for a later dispatch."
+      },
+      "count": 2
+    },
+    {
+      "at": "82B8DF",
+      "m": 8,
+      "x": 8,
+      "role": "Test ordinary parent admission.",
+      "notes": {
+        "82B8DF": "Common setup initially selects phase two.",
+        "82B8EE": "Allow equality with player X. A body already behind the player releases its claim.",
+        "82B8F0": "No rotor has been allocated by the failing path."
+      },
+      "count": 8
+    },
+    {
+      "at": "82B8F4",
+      "m": 8,
+      "x": 8,
+      "role": "Request a small record before installing the lock.",
+      "notes": {
+        "82B8F4": "First free slot search returns A8 X16 and Z set on success."
+      },
+      "count": 1
+    },
+    {
+      "at": "82B8F8",
+      "m": 8,
+      "x": 16,
+      "role": "Install reciprocal addresses and initialize the admitted body.",
+      "notes": {
+        "82B8F8": "A full pool branches back to the state reset.",
+        "82B8FA": "Claim the child by incrementing its zero activity byte.",
+        "82B8FF": "Assign small ID $1F without writing +$0B.",
+        "82B905": "TDC supplies the parent address for the rotor.",
+        "82B908": "Store the reverse pointer using a 16-bit index.",
+        "82B90A": "Clear the child integer coordinates, leaving both fractions and velocity words untouched.",
+        "82B910": "Narrow both widths before completing the parent.",
+        "82B91E": "Initial body health is 32.",
+        "82B932": "Initial upward velocity is -1536, hence motion is downward.",
+        "82B937": "Replace the parent Y with 240.",
+        "82B93C": "Save both camera limits in the parent.",
+        "82B946": "Lock both bounds to body X minus 240.",
+        "82B951": "Clear only the parent vertical fraction.",
+        "82B955": "Descent adds 24 to the upward velocity each step."
+      },
+      "count": 44
+    },
+    {
+      "at": "82B95D",
+      "m": 8,
+      "x": 8,
+      "role": "Wait while the rotor can already update.",
+      "notes": {
+        "82B962": "Subtract 128 from integer body X.",
+        "82B96B": "Equality remains waiting. Player X must strictly exceed the threshold.",
+        "82B96F": "The descent begins on a later body call."
+      },
+      "count": 11
+    },
+    {
+      "at": "82B972",
+      "m": 8,
+      "x": 8,
+      "role": "Begin descent and enter hover after floor contact.",
+      "notes": {
+        "82B972": "Use the same additive vertical integrator as the launched rotor, with the body parameters.",
+        "82B97E": "Without a floor, retain descent.",
+        "82B988": "Save hover center 12 pixels above contact Y.",
+        "82B995": "Enter state six.",
+        "82B9A1": "Use the larger display window for the regular body."
+      },
+      "count": 21
+    },
+    {
+      "at": "82B9A5",
+      "m": 8,
+      "x": 8,
+      "role": "Connect the active parent to the damage pass.",
+      "notes": {
+        "82B9A7": "A live interval bypasses action selection.",
+        "82B9B3": "Store the sampled next state.",
+        "82B9BE": "Follow the common damage branch even on the selection update."
+      },
+      "count": 11
+    },
+    {
+      "at": "82BA48",
+      "m": 8,
+      "x": 8,
+      "role": "Separate ordinary enemy deployment from the small rotor pool.",
+      "notes": {
+        "82BA4A": "First entry initializes the deployment countdown.",
+        "82BA54": "Temporarily present the parent as $27 in the ordinary pool.",
+        "82BA5C": "Restore its real $22 selector.",
+        "82BA60": "The scan returns two bytes per other match. A threshold of three therefore rejects two existing children.",
+        "82BA62": "A successful population check only requests a regular slot."
+      },
+      "count": 13
+    },
+    {
+      "at": "82BA65",
+      "m": 8,
+      "x": 8,
+      "role": "Recheck the ordinary population on expiry.",
+      "notes": {
+        "82BA65": "The initiating call can return X16. No index immediate is consumed before the next scan or the common tail.",
+        "82BA6D": "The scanner forces both registers narrow before CPY.",
+        "82BA77": "Apply the same byte-count limit on the last dispatch."
+      },
+      "count": 10
+    },
+    {
+      "at": "82BA7C",
+      "m": 8,
+      "x": 8,
+      "role": "Return through the same body damage pass.",
+      "notes": {
+        "82BA7E": "Restore hover after the second deployment opportunity.",
+        "82BA8D": "This can bring low HP to zero before the rotor sweep."
+      },
+      "count": 8
+    },
+    {
+      "at": "82BA90",
+      "m": 8,
+      "x": 8,
+      "role": "Enter the separate wreck controller.",
+      "notes": {
+        "82BA95": "The regular actor can remain active while its child is already detached."
+      },
+      "count": 3
+    },
+    {
+      "at": "82BC22",
+      "m": 8,
+      "x": 8,
+      "role": "Request a regular child.",
+      "notes": {
+        "82BC22": "This allocator is independent of the small record needed for the rotor."
+      },
+      "count": 1
+    },
+    {
+      "at": "82BC26",
+      "m": 8,
+      "x": 16,
+      "role": "Set up the separate child or accept a failed allocation.",
+      "notes": {
+        "82BC26": "No slot skips creation.",
+        "82BC2D": "The new selector is $27.",
+        "82BC3B": "Copy X plus 29.",
+        "82BC44": "Copy Y plus 27.",
+        "82BC47": "The index registers remain wide on return."
+      },
+      "count": 16
+    },
+    {
+      "at": "82BC4A",
+      "m": 8,
+      "x": 8,
+      "role": "Observe parent HP before and after weapons.",
+      "notes": {
+        "82BC4F": "Save the pre-scan byte.",
+        "82BC55": "Run weapons after player contact.",
+        "82BC59": "A miss bypasses the hit branch.",
+        "82BC5D": "Clear the high hit bit before interpreting HP.",
+        "82BC73": "Accumulate recoil based on the health lost.",
+        "82BC7B": "Any remaining low HP bypasses wreck setup.",
+        "82BC7F": "Zero HP selects phase $0E before the later small sweep can read it.",
+        "82BC83": "Submit the body separately from the rotor."
+      },
+      "count": 27
+    },
+    {
+      "at": "82F45E",
+      "m": 8,
+      "x": 8,
+      "role": "Count qualifying updates before movement or owner synchronization.",
+      "notes": {
+        "82F45E": "Run the smaller window test on the previous integer position.",
+        "82F462": "Outside the window the timer pauses. State processing continues.",
+        "82F464": "Increment the existing byte before checking the state, even on an initialization dispatch.",
+        "82F46A": "Only exact equality with six issues a command and resets the counter.",
+        "82F470": "Issue the periodic command. No driver data is interpreted here.",
+        "82F476": "Dispatch by the byte offset in +$01. The three words at $F479 are data."
+      },
+      "count": 11
+    },
+    {
+      "at": "82F47F",
+      "m": 8,
+      "x": 8,
+      "role": "Initialize the small actor without reading the parent.",
+      "notes": {
+        "82F481": "Select attached state two for a subsequent update.",
+        "82F483": "Reset the timer after the common preamble.",
+        "82F485": "Clear +$18.",
+        "82F48B": "Keep the other attribute bits from $7F:832D.",
+        "82F491": "Install the independent assembly index.",
+        "82F495": "Set script zero. This path neither copies parent coordinates nor calls the draw-window helper."
+      },
+      "count": 11
+    },
+    {
+      "at": "82F499",
+      "m": 8,
+      "x": 8,
+      "role": "Follow the owner and latch detachment.",
+      "notes": {
+        "82F49B": "Use the original regular record address as a wide index.",
+        "82F4A0": "Replace only integer X. Retain the small slot X fraction.",
+        "82F4A5": "Replace only integer Y. Retain its fraction as well.",
+        "82F4A9": "Read owner HP at +$27 with no ID or activity check.",
+        "82F4AC": "Ignore the transient high hit bit. Both $80 and zero request launch.",
+        "82F4B2": "Select state four. The current invocation remains on the attached path.",
+        "82F4B7": "X16 stores +512 subpixels per update as the initial upward velocity.",
+        "82F4BB": "Use a positive increment of 32.",
+        "82F4BF": "Clear both horizontal velocity bytes.",
+        "82F4C7": "The attached return does not retire the rotor on a failed draw-window test, even when the phase just changed."
+      },
+      "count": 21
+    },
+    {
+      "at": "82F4CB",
+      "m": 8,
+      "x": 8,
+      "role": "Accelerate and cull the detached rotor.",
+      "notes": {
+        "82F4CB": "Advance the independent script before motion.",
+        "82F4CF": "Add 32 to the upward speed before subtracting it from Y. On the first detached update the displacement is -544 subpixels.",
+        "82F4D3": "Apply the larger window to the newly integrated position.",
+        "82F4D9": "Retain the rotor with nonzero status.",
+        "82F4DB": "Zero status releases only the small record."
+      },
+      "count": 6
+    },
+    {
+      "at": "82F4DF",
+      "m": 8,
+      "x": 8,
+      "role": "End a surviving detached update.",
+      "notes": {
+        "82F4DF": "No further parent dereference."
+      },
+      "count": 1
+    },
+    {
+      "at": "84A1D0",
+      "m": 8,
+      "x": 8,
+      "role": "Interpret the parent population threshold.",
+      "notes": {
+        "84A1D5": "Scan the fifteen ordinary records.",
+        "84A1DB": "Skip records whose occupancy word is zero.",
+        "84A1E2": "Compare ID only.",
+        "84A1F3": "Exclude the caller itself.",
+        "84A1F5": "Two increments accumulate a byte length for each counted address.",
+        "84A202": "Return A8 X8 with Y equal to twice the peer count."
+      },
+      "count": 26
+    }
+  ],
+  "fields": [
+    {
+      "base": "Low WRAM",
+      "offset": "$1928",
+      "size": 992,
+      "meaning": "31 small records with stride $20. End $1D08 is exclusive. The same range is used for the sweep and allocation.",
+      "refs": [
+        "80D35D",
+        "80D375",
+        "80D378",
+        "8282D5",
+        "8282E3"
+      ]
+    },
+    {
+      "base": "Small $1F direct page",
+      "offset": "+$00",
+      "size": 1,
+      "meaning": "Claimed with one. The restricted pass skips this controller unless the high activity bit is set.",
+      "refs": [
+        "82B8FA",
+        "80D38C"
+      ]
+    },
+    {
+      "base": "Small $1F direct page",
+      "offset": "+$01",
+      "size": 1,
+      "meaning": "Even byte offset zero, two or four. The attached branch writes four before returning through its original drawing path.",
+      "refs": [
+        "82F474",
+        "82F481",
+        "82F4B2"
+      ]
+    },
+    {
+      "base": "Small $1F direct page",
+      "offset": "+$04",
+      "size": 3,
+      "meaning": "Fraction and two integer X bytes. Parent initialization and attachment replace only the upper two.",
+      "refs": [
+        "82B90A",
+        "82F4A0",
+        "82820D",
+        "82821E"
+      ]
+    },
+    {
+      "base": "Small $1F direct page",
+      "offset": "+$07",
+      "size": 3,
+      "meaning": "Fraction and two integer Y bytes. Parent Y is copied only before launch.",
+      "refs": [
+        "82B90D",
+        "82F4A5",
+        "828223",
+        "82823A"
+      ]
+    },
+    {
+      "base": "Small $1F direct page",
+      "offset": "+$0A",
+      "size": 1,
+      "meaning": "Small pool selector $1F. It is independent of the parent selector $22 in the regular table.",
+      "refs": [
+        "82B8FF",
+        "80D36B",
+        "80D392"
+      ]
+    },
+    {
+      "base": "Small $1F direct page",
+      "offset": "+$0B",
+      "size": 1,
+      "meaning": "Callback counter. Each in-window preamble increments the byte, then compares it with six. Initialization resets this field later in the same call.",
+      "refs": [
+        "82F464",
+        "82F468",
+        "82F46C",
+        "82F483"
+      ]
+    },
+    {
+      "base": "Small $1F direct page",
+      "offset": "+$0C",
+      "size": 2,
+      "meaning": "Parent low WRAM address, populated by TDC. No active-byte or ID validation in the follow branch.",
+      "refs": [
+        "82B905",
+        "82F49B"
+      ]
+    },
+    {
+      "base": "Small $1F direct page",
+      "offset": "+$0E",
+      "size": 1,
+      "meaning": "Window status. Draw admission writes $81. Only the detached branch releases a slot for zero.",
+      "refs": [
+        "80D369",
+        "82F4D7",
+        "8280B1",
+        "8280DD"
+      ]
+    },
+    {
+      "base": "Small $1F direct page",
+      "offset": "+$11",
+      "size": 1,
+      "meaning": "Flags from $7F:832D with bit zero removed on initialization.",
+      "refs": [
+        "82F487",
+        "82F48B",
+        "82F48D"
+      ]
+    },
+    {
+      "base": "Small $1F direct page",
+      "offset": "+$1A",
+      "size": 2,
+      "meaning": "Detached horizontal speed is zero. Neither retained velocity word is integrated while attached.",
+      "refs": [
+        "82F4BD",
+        "82F4BF",
+        "82820F"
+      ]
+    },
+    {
+      "base": "Small $1F direct page",
+      "offset": "+$1C",
+      "size": 2,
+      "meaning": "Signed upward speed. The release writes $0200 using X16. Subsequent motion adds 32 each time.",
+      "refs": [
+        "82F4B7",
+        "828204",
+        "828206",
+        "828225"
+      ]
+    },
+    {
+      "base": "Small $1F direct page",
+      "offset": "+$1E",
+      "size": 1,
+      "meaning": "Unsigned increase in upward speed on the detached path.",
+      "refs": [
+        "82F4BB",
+        "8281FF"
+      ]
+    },
+    {
+      "base": "Bee Blader direct page",
+      "offset": "+$27",
+      "size": 1,
+      "meaning": "The rotor tests the low seven parent HP bits. A living actor with a high hit bit remains attached.",
+      "refs": [
+        "82B91E",
+        "82BC5D",
+        "82BC79",
+        "82F4A9",
+        "82F4AC"
+      ]
+    },
+    {
+      "base": "Bee Blader direct page",
+      "offset": "+$39",
+      "size": 2,
+      "meaning": "Reciprocal small-slot address. The distant cleanup path clears both leading words in that record.",
+      "refs": [
+        "82B908",
+        "82B8B5",
+        "82B8B7",
+        "82B8BA"
+      ]
+    },
+    {
+      "base": "Bee Blader direct page",
+      "offset": "+$3B",
+      "size": 2,
+      "meaning": "Saved first horizontal camera bound. The other bound is saved at +$31.",
+      "refs": [
+        "82B93C",
+        "82B941",
+        "82B8BD",
+        "82B8C2"
+      ]
+    },
+    {
+      "base": "ROM bank $85",
+      "offset": "$841A",
+      "size": 7,
+      "meaning": "Stage 00 record 40 is regular ID $22, parameter zero at (2804,320). Record 48 at $85:8459 uses parameter one at (3444,320). Neither is a direct small $1F tuple.",
+      "refs": [
+        "80D556",
+        "80D55A",
+        "80FA71"
+      ]
+    },
+    {
+      "base": "Bee Blader direct page",
+      "offset": "+$0A",
+      "size": 1,
+      "meaning": "Parent ID $22 is temporarily replaced by $27 for each ordinary deployment scan. The rotor checks health rather than this byte.",
+      "refs": [
+        "82BA54",
+        "82BA5C",
+        "82BA6B",
+        "82BA73"
+      ]
+    }
+  ],
+  "pointers": [
+    {
+      "at": "80F40D",
+      "width": 2,
+      "bank": "80",
+      "target": "80F4E6",
+      "use": "80D36F",
+      "meaning": "Normal sweep, ID $1F."
+    },
+    {
+      "at": "80F40D",
+      "width": 2,
+      "bank": "80",
+      "target": "80F4E6",
+      "use": "80D396",
+      "meaning": "Restricted sweep, same word when the activity byte is negative."
+    },
+    {
+      "at": "80F4E7",
+      "width": 3,
+      "bank": "82",
+      "target": "82F45E",
+      "use": "80F4E6",
+      "meaning": "Enter the small rotor."
+    },
+    {
+      "at": "82F479",
+      "width": 2,
+      "bank": "82",
+      "target": "82F47F",
+      "use": "82F476",
+      "meaning": "Initialize."
+    },
+    {
+      "at": "82F47B",
+      "width": 2,
+      "bank": "82",
+      "target": "82F499",
+      "use": "82F476",
+      "meaning": "Attached update."
+    },
+    {
+      "at": "82F47D",
+      "width": 2,
+      "bank": "82",
+      "target": "82F4CB",
+      "use": "82F476",
+      "meaning": "Detached update."
+    },
+    {
+      "at": "80F937",
+      "width": 2,
+      "bank": "80",
+      "target": "80FA71",
+      "use": "80D55A",
+      "meaning": "Regular parent ID $22."
+    },
+    {
+      "at": "80FA72",
+      "width": 3,
+      "bank": "82",
+      "target": "82B88F",
+      "use": "80FA71",
+      "meaning": "Call the regular parent."
+    },
+    {
+      "at": "82B8CC",
+      "width": 2,
+      "bank": "82",
+      "target": "82B8DF",
+      "use": "82B89B",
+      "meaning": "Body admission."
+    },
+    {
+      "at": "82B8CE",
+      "width": 2,
+      "bank": "82",
+      "target": "82B95D",
+      "use": "82B89B",
+      "meaning": "Wait for player."
+    },
+    {
+      "at": "82B8D0",
+      "width": 2,
+      "bank": "82",
+      "target": "82B972",
+      "use": "82B89B",
+      "meaning": "Descent."
+    },
+    {
+      "at": "82B8D2",
+      "width": 2,
+      "bank": "82",
+      "target": "82B9A5",
+      "use": "82B89B",
+      "meaning": "Hover."
+    },
+    {
+      "at": "82B8DA",
+      "width": 2,
+      "bank": "82",
+      "target": "82BA90",
+      "use": "82B89B",
+      "meaning": "Wreck dispatch, byte offset fourteen."
+    },
+    {
+      "at": "80D29E",
+      "width": 2,
+      "bank": "80",
+      "target": "80D35B",
+      "use": "80D29D",
+      "meaning": "Normal small sweep."
+    },
+    {
+      "at": "80D299",
+      "width": 2,
+      "bank": "80",
+      "target": "80D380",
+      "use": "80D298",
+      "meaning": "Restricted small sweep."
+    },
+    {
+      "at": "82B9BF",
+      "width": 2,
+      "bank": "82",
+      "target": "82BC4A",
+      "use": "82B9BE",
+      "meaning": "Common damage branch."
+    },
+    {
+      "at": "82B8F5",
+      "width": 3,
+      "bank": "82",
+      "target": "8282D3",
+      "use": "82B8F4",
+      "meaning": "Reserve a small record."
+    },
+    {
+      "at": "82B894",
+      "width": 3,
+      "bank": "82",
+      "target": "82806E",
+      "use": "82B893",
+      "meaning": "Parent window gate."
+    },
+    {
+      "at": "82F45F",
+      "width": 3,
+      "bank": "82",
+      "target": "82806E",
+      "use": "82F45E",
+      "meaning": "Previous-position timer gate."
+    },
+    {
+      "at": "82F496",
+      "width": 3,
+      "bank": "84",
+      "target": "848F07",
+      "use": "82F495",
+      "meaning": "Start the independent script."
+    },
+    {
+      "at": "82F4C8",
+      "width": 3,
+      "bank": "82",
+      "target": "82808F",
+      "use": "82F4C7",
+      "meaning": "Attached draw only."
+    },
+    {
+      "at": "82F4D0",
+      "width": 3,
+      "bank": "82",
+      "target": "8281FB",
+      "use": "82F4CF",
+      "meaning": "Detached motion."
+    },
+    {
+      "at": "82F4D4",
+      "width": 3,
+      "bank": "82",
+      "target": "82808F",
+      "use": "82F4D3",
+      "meaning": "Detached draw and cull status."
+    },
+    {
+      "at": "82F4DC",
+      "width": 3,
+      "bank": "82",
+      "target": "828398",
+      "use": "82F4DB",
+      "meaning": "Release the detached slot."
+    },
+    {
+      "at": "82BC56",
+      "width": 3,
+      "bank": "84",
+      "target": "849B43",
+      "use": "82BC55",
+      "meaning": "Parent weapon scan."
+    },
+    {
+      "at": "82B8D8",
+      "width": 2,
+      "bank": "82",
+      "target": "82BA48",
+      "use": "82B89B",
+      "meaning": "Parent deployment substate on the same damage path."
+    },
+    {
+      "at": "82BA57",
+      "width": 3,
+      "bank": "84",
+      "target": "84A1D0",
+      "use": "82BA56",
+      "meaning": "Get byte length of matching regular child addresses."
+    },
+    {
+      "at": "82BA63",
+      "width": 2,
+      "bank": "82",
+      "target": "82BC22",
+      "use": "82BA62",
+      "meaning": "Attempt a regular child before the damage scan."
+    },
+    {
+      "at": "82BC23",
+      "width": 3,
+      "bank": "82",
+      "target": "828321",
+      "use": "82BC22",
+      "meaning": "Regular pool allocation, distinct from small effects."
+    }
+  ],
+  "gaps": [
+    "BeeBlader.OnThink calls the void BeeBladerRotor.Emit only when FrameCounter equals zero, then proceeds to motion. The managed emitter can return without creating a child. Native allocation failure instead clears the parent state before health, camera bounds and the entry height are installed. A full small pool is the useful comparison case. No occupied-pool replay was run.",
+    "The managed rotor requires an alive owner that is not marked for removal until launch. The native attached routine reads the raw saved location and low HP without testing the activity byte or ID. The parent also explicitly clears that saved child record on its distant retirement branch. Reuse of either slot was not observed.",
+    "The existing Intro notes include Rev 1 addresses. This review uses the pinned USA 1.0 bridges and tables. It covers the rotor and the parent branches relevant to ownership. It does not reproduce peripheral contents or validate timing through a live game.",
+    "The rotor can enter its first preamble with a retained +$0B. The parent clears integer coordinates but does not explicitly initialize the counter. A retained five and an in-window zero origin would meet the six test before $F483. The managed motion starts at two with a fresh timer. No default stage trace demonstrates this combination.",
+    "Until a signed speed or coordinate wrap, n detached integrations give a net vertical change of minus (2n + n(n+1)/16) pixels. This agrees with BeeBladerRotorMotion.Advance from initial speed -2 and downward coordinate increments of -32/256. The initial launch call is n=0.",
+    "BeeBladerMotion.Attack allows another deployment when its managed count is below three. The native Y comparison at $82:BA5E uses the byte length produced by $84:A1D0. Two counted peers produce four and already block the request. Slot occupancy and the managed live-content filter can differ. This separate regular child never supplies the rotor pointer."
+  ]
+}

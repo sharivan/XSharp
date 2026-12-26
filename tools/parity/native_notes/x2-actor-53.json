@@ -1,0 +1,1361 @@
+{
+  "id": "x2-actor-53",
+  "game": "X2",
+  "title": "Magna Quartz admission, damage and linked actor",
+  "summary": "X2 USA SHA-1 637079014421563283CDED6AEAA0604597B2E33C. The boss inventory identifies ID $53 as Magna Quartz. The stage $06 stream has a single variant-zero entry at $29:EB73, index 80, (2992,908). The package agrees. With $0040 clear, the parent requests the camera lock only if $0B30 minus player X has its sign bit clear. Equality qualifies. A later call requires actual camera X exactly $0B00. In combat the controller distinguishes two weapon groups, changes the arena below ten HP and attempts actor $4C on the opening action and when a 1280-call countdown reaches one before decrement. Neither request writes a parent pointer. Actor $4C sets its own coordinates to the placement origin and polls $1F53. During defeat the first signal stops its normal sequence and the second allows it to fall. The exit restores only the saved upper camera request in the reviewed handler.",
+  "sources": [
+    "docs/bosses/X2.md",
+    "docs/development/optional-native-glitches.md",
+    "EnemyExtractor/RomImage.cs",
+    "MegaEDXCore/MegaEDX/MMXCore.cs",
+    "XSharp.LevelSandbox/Assets/Levels/X2/06.xlevel",
+    "XSharp.Bosses.X2/Module.cs",
+    "XSharp.Enemies.X2/Module.cs",
+    "docs/parity/native-code/x2/x2-checkpoint-loader.md",
+    "docs/bosses/review/morph-moth/Terrain.md"
+  ],
+  "blocks": [
+    {
+      "at": "00D221",
+      "m": 8,
+      "x": 8,
+      "role": "Resolve the type 3 bridge.",
+      "notes": {
+        "00D221": "Read the byte ID from the current actor.",
+        "00D225": "Double $53 to $A6. The word at $00:FC34 maps to the same ROM bytes as $80:FC34. The profile and bridge below use the high mirror."
+      },
+      "count": 4
+    },
+    {
+      "at": "80FDF9",
+      "m": 8,
+      "x": 8,
+      "role": "Call the assigned controller.",
+      "notes": {
+        "80FDF9": "The bank-$80 bridge calls $2A:CD84 and returns locally after RTL."
+      },
+      "count": 2
+    },
+    {
+      "at": "2ACD84",
+      "m": 8,
+      "x": 8,
+      "role": "Dispatch by major phase.",
+      "notes": {
+        "2ACD86": "Index three bank-$2A words directly with +$01. Values zero, two and four select setup, combat and defeat."
+      },
+      "count": 3
+    },
+    {
+      "at": "2ACD90",
+      "m": 8,
+      "x": 8,
+      "role": "Dispatch setup and conditionally request presentation.",
+      "notes": {
+        "2ACD92": "Read a second three-word table using +$02.",
+        "2ACD99": "Both phase and action zero suppress the presentation call.",
+        "2ACD9B": "Invoke the shared camera-window service after setup has progressed."
+      },
+      "count": 7
+    },
+    {
+      "at": "2ACDA6",
+      "m": 8,
+      "x": 8,
+      "role": "Wait for a clear shared byte.",
+      "notes": {
+        "2ACDA9": "Only zero at $0040 allows initialization. On a busy visit both state bytes stay zero."
+      },
+      "count": 3
+    },
+    {
+      "at": "2ACDAC",
+      "m": 8,
+      "x": 8,
+      "role": "Initialize the actor and evaluate player X immediately.",
+      "notes": {
+        "2ACDAC": "Common setup sets +$01 to two.",
+        "2ACDB0": "Undo that phase change so setup still controls camera admission.",
+        "2ACDB4": "Set action two and clear the nested step.",
+        "2ACDBC": "Save attribute bits 1 through 3.",
+        "2ACDC0": "Set HP to decimal 20.",
+        "2ACDC4": "Set contact damage three.",
+        "2ACDC8": "Clear +$12, +$2F, hit timer and threshold index.",
+        "2ACDD0": "Reset the shared child signal.",
+        "2ACDD5": "Select script zero.",
+        "2ACDDE": "Store $0500 as a 16-bit timer. Continue into action two now.",
+        "2ACDE7": "Compare 2864 minus player integer X, in this direction.",
+        "2ACDEA": "BMI returns without locking when the difference has bit 15 set. At normal stage coordinates 2864 passes and 2865 waits.",
+        "2ACDEF": "Save the requested upper camera X only.",
+        "2ACDF4": "Write $0B00 to both requested horizontal limits.",
+        "2ACDFE": "Select camera convergence for the next visit.",
+        "2ACE00": "Restore byte A on both branches."
+      },
+      "count": 38
+    },
+    {
+      "at": "2ACE03",
+      "m": 8,
+      "x": 8,
+      "role": "Wait for the actual horizontal lock.",
+      "notes": {
+        "2ACE08": "Compare the word at $1E5D with 2816.",
+        "2ACE0D": "Neither an undershoot nor an overshoot advances the phase.",
+        "2ACE11": "Enter combat on equality.",
+        "2ACE13": "Clear action for the initial child request."
+      },
+      "count": 9
+    },
+    {
+      "at": "2ACE16",
+      "m": 8,
+      "x": 8,
+      "role": "Check the delayed child request before decrementing.",
+      "notes": {
+        "2ACE1A": "The word must be exactly one. The initial $0500 reaches this comparison on combat visit 1280.",
+        "2ACE1D": "Other values branch directly to the word decrement.",
+        "2ACE21": "Search 15 type 3 records at $0D18 through $1098, stride $40. The routine returns A8 and X16."
+      },
+      "count": 6
+    },
+    {
+      "at": "2ACE25",
+      "m": 8,
+      "x": 16,
+      "role": "Handle delayed allocation.",
+      "notes": {
+        "2ACE25": "Failure branches to $CE31 with byte A and word X. The timer was exactly $0001, so decrementing its low byte still yields zero.",
+        "2ACE27": "Activate the returned zero-header slot.",
+        "2ACE2C": "Write ID $4C without copying position or owner address.",
+        "2ACE2F": "Success restores word A before joining the timer code."
+      },
+      "count": 5
+    },
+    {
+      "at": "2ACE31",
+      "m": 16,
+      "x": 8,
+      "role": "Run the combat action, then test the larger contact area.",
+      "notes": {
+        "2ACE31": "Usual path is A16 and X8. Successful allocation reaches this with A16 and X16. The failure path uses A8 and X16 as noted above.",
+        "2ACE33": "Undo a decrement whose result has the sign bit set, holding zero after expiry.",
+        "2ACE37": "Normalize both widths on all paths.",
+        "2ACE3B": "Merge saved attribute bits.",
+        "2ACE3F": "Select opening, normal or reaction through the action table.",
+        "2ACE44": "Default to receiver row $18.",
+        "2ACE48": "A nonzero hit timer overrides the row with five.",
+        "2ACE53": "Use bank-$06 descriptor $D85C.",
+        "2ACE57": "Offer contact to the player first.",
+        "2ACE5B": "Preselect the first qualifying overlapping weapon ID.",
+        "2ACE5F": "A zero return skips both damage routes and goes to the HP test."
+      },
+      "count": 21
+    },
+    {
+      "at": "2ACE61",
+      "m": 8,
+      "x": 8,
+      "role": "Match the first weapon against the large-area list.",
+      "notes": {
+        "2ACE63": "Read the byte list in data bank $06.",
+        "2ACE66": "A negative byte ends the list and selects the smaller descriptor.",
+        "2ACE6C": "Continue until the preliminary ID matches or $FF ends the list.",
+        "2ACE6E": "Run the shared receiver again using the larger area. It begins its own slot scan.",
+        "2ACE72": "A rejected hit skips the reaction.",
+        "2ACE76": "Set a 30-call timer before this visit reaches the decrement.",
+        "2ACE7A": "Prepare attribute addition two for the small effects.",
+        "2ACE7F": "Request subtype $8C.",
+        "2ACE85": "Request subtype $8D.",
+        "2ACE8B": "Save the interrupted action.",
+        "2ACE8F": "Enter action four and reset its nested phase.",
+        "2ACE93": "Join the common HP test."
+      },
+      "count": 22
+    },
+    {
+      "at": "2ACE95",
+      "m": 8,
+      "x": 8,
+      "role": "Recheck unmatched weapons against the central area.",
+      "notes": {
+        "2ACE97": "Start with receiver row eight.",
+        "2ACE9B": "Use row five if a prior hit timer is active.",
+        "2ACEA3": "Replace the descriptor with $D866.",
+        "2ACEAA": "The receiver can see a different overlapping slot after the area changes.",
+        "2ACEAE": "No accepted hit skips the timer and state writes.",
+        "2ACEB2": "Start at 60, twice the listed-weapon value.",
+        "2ACEB6": "Save the old action.",
+        "2ACEBA": "Select the same reaction action and reset its phase."
+      },
+      "count": 19
+    },
+    {
+      "at": "2ACEBE",
+      "m": 8,
+      "x": 8,
+      "role": "Check HP before the threshold and timing helpers.",
+      "notes": {
+        "2ACEC0": "Only the low seven bits count as HP.",
+        "2ACEC2": "Nonzero HP keeps the current major phase.",
+        "2ACEC6": "Zero HP arms phase four and clears its action.",
+        "2ACECA": "The threshold routine still runs on this lethal visit.",
+        "2ACECD": "Step the hit timer, including the visit that set it.",
+        "2ACED0": "Request normal presentation before the next major dispatch."
+      },
+      "count": 10
+    },
+    {
+      "at": "2ACEDB",
+      "m": 8,
+      "x": 8,
+      "role": "Request the opening child.",
+      "notes": {
+        "2ACEDB": "The same allocator widens indexes and sets Z on success."
+      },
+      "count": 1
+    },
+    {
+      "at": "2ACEDF",
+      "m": 8,
+      "x": 16,
+      "role": "Advance the opening even without a free slot.",
+      "notes": {
+        "2ACEDF": "Failure skips the child writes and continues with action two.",
+        "2ACEE1": "Set the selected header active.",
+        "2ACEE6": "The only other child store is ID $4C.",
+        "2ACEE9": "Restore byte indexes and accumulator.",
+        "2ACEED": "Select normal action and clear the step. This opening path does not retry on the next call.",
+        "2ACEF1": "Advance the script."
+      },
+      "count": 10
+    },
+    {
+      "at": "2ACEF6",
+      "m": 8,
+      "x": 8,
+      "role": "Advance the normal action.",
+      "notes": {
+        "2ACEF6": "No body movement is integrated in this action."
+      },
+      "count": 2
+    },
+    {
+      "at": "2ACEFB",
+      "m": 8,
+      "x": 8,
+      "role": "Dispatch the hit reaction.",
+      "notes": {
+        "2ACEFD": "Step zero enters the selector change. Step two begins at the bit test."
+      },
+      "count": 2
+    },
+    {
+      "at": "2ACF04",
+      "m": 8,
+      "x": 8,
+      "role": "Resume the saved action on terminal animation flags.",
+      "notes": {
+        "2ACF06": "Advance to the second reaction step.",
+        "2ACF0A": "Select script one and immediately inspect its flags.",
+        "2ACF10": "Bit 7 clear leaves the action unchanged.",
+        "2ACF14": "Restore the action saved before the hit.",
+        "2ACF18": "Select script zero.",
+        "2ACF1C": "Both paths advance the current script."
+      },
+      "count": 12
+    },
+    {
+      "at": "2AD001",
+      "m": 8,
+      "x": 8,
+      "role": "Find the first overlapping eligible weapon.",
+      "notes": {
+        "2AD001": "Widen indexes and clear V. A is a byte at entry.",
+        "2AD003": "Start at $10D8. The unsigned limit $1318 excludes the tenth $40-byte slot.",
+        "2AD00B": "Skip an inactive record.",
+        "2AD010": "Also skip nonzero +$30.",
+        "2AD012": "The overlap service returns carry set on contact and preserves the slot in X.",
+        "2AD016": "Continue on carry clear.",
+        "2AD018": "Read +$0A from the first eligible overlap.",
+        "2AD01D": "Publish its ID at $1F2F and return one."
+      },
+      "count": 14
+    },
+    {
+      "at": "2AD023",
+      "m": 8,
+      "x": 16,
+      "role": "Advance the preliminary weapon scan.",
+      "notes": {
+        "2AD023": "Select word A and clear carry.",
+        "2AD026": "Step X by $40.",
+        "2AD02D": "Continue below $1318. Each iteration narrows A at $D006.",
+        "2AD031": "Return zero on exhaustion without clearing the previous ID."
+      },
+      "count": 9
+    },
+    {
+      "at": "2AD065",
+      "m": 8,
+      "x": 8,
+      "role": "Blink attributes while counting down.",
+      "notes": {
+        "2AD067": "Zero bypasses all work.",
+        "2AD06F": "Restore saved bits 1 through 3.",
+        "2AD076": "After two shifts carry holds bit 1 of the shared tick.",
+        "2AD07A": "Clear the three bits on the set half of the cycle.",
+        "2AD07C": "Preloaded values 30 and 60 become 29 and 59 in the same combat call.",
+        "2AD07E": "A nonzero result retains the current appearance.",
+        "2AD086": "At expiry restore the saved bits unconditionally."
+      },
+      "count": 19
+    },
+    {
+      "at": "2AD089",
+      "m": 8,
+      "x": 8,
+      "role": "Apply the one-time change below ten HP.",
+      "notes": {
+        "2AD08F": "Compare seven-bit HP with threshold $0A followed by $00.",
+        "2AD092": "The first threshold admits values 0 through 9. The second rejects all seven-bit values.",
+        "2AD096": "Set attribute addition two.",
+        "2AD09B": "First of two $8C requests.",
+        "2AD0A1": "Second $8C.",
+        "2AD0A7": "First of three $8D requests.",
+        "2AD0AD": "Second $8D.",
+        "2AD0B3": "Third $8D.",
+        "2AD0BE": "Round X down to a 16-pixel boundary in $002C.",
+        "2AD0C6": "Do the same for Y in $002E.",
+        "2AD0CD": "Apply command $0C for the current stage.",
+        "2AD0D1": "Advance the threshold index even after a failed small allocation."
+      },
+      "count": 29
+    },
+    {
+      "at": "2AD034",
+      "m": 8,
+      "x": 8,
+      "role": "Begin one optional small-effect allocation.",
+      "notes": {
+        "2AD034": "Preserve the incoming status around this service.",
+        "2AD037": "Search forty $20-byte records at $1818 through $1CF8. X is a word on return."
+      },
+      "count": 3
+    },
+    {
+      "at": "2AD03B",
+      "m": 8,
+      "x": 16,
+      "role": "Populate a small record only after a successful search.",
+      "notes": {
+        "2AD03B": "Failure jumps to PLP with byte A. Success reaches PLP with word A.",
+        "2AD03D": "Activate the free record.",
+        "2AD042": "Assign small type $37.",
+        "2AD04B": "Add scratch byte $0000 to parent attributes. This is addition, not a logical OR.",
+        "2AD051": "Store the argument from Y with bit 7 set.",
+        "2AD056": "Clear the word at +$0C.",
+        "2AD05B": "Copy integer X.",
+        "2AD060": "Copy integer Y.",
+        "2AD063": "Restore the caller widths."
+      },
+      "count": 18
+    },
+    {
+      "at": "2AD064",
+      "m": 8,
+      "x": 8,
+      "role": "Return from the effect helper.",
+      "notes": {
+        "2AD064": "The reviewed callers use byte widths."
+      },
+      "count": 1
+    },
+    {
+      "at": "2ACF21",
+      "m": 8,
+      "x": 8,
+      "role": "Run the defeat action before testing tick parity.",
+      "notes": {
+        "2ACF23": "Dispatch by +$02 using three words.",
+        "2ACF2B": "Even ticks skip the presentation request.",
+        "2ACF2D": "Odd ticks call the shared service after the selected action returns."
+      },
+      "count": 7
+    },
+    {
+      "at": "2ACF38",
+      "m": 8,
+      "x": 8,
+      "role": "Signal the child and run the 120-call countdown.",
+      "notes": {
+        "2ACF3A": "Continue at action two on the next visit.",
+        "2ACF3E": "Restart script zero.",
+        "2ACF44": "Merge the saved attributes.",
+        "2ACF46": "Advance $1F53 from zero to one if no other writer intervened.",
+        "2ACF4B": "Set the countdown to 120.",
+        "2ACF4D": "The first decrement occurs on the entry visit.",
+        "2ACF4F": "Zero schedules the final action for the next dispatch.",
+        "2ACF53": "Set action four before testing the remaining count.",
+        "2ACF59": "Counts divisible by four include zero. This gives 30 pairs of attempts over 120 calls.",
+        "2ACF5D": "Use attribute addition two.",
+        "2ACF62": "Request $8C.",
+        "2ACF68": "Request $8D.",
+        "2ACF6E": "Clear both origin offsets.",
+        "2ACF77": "Set X mask $0012.",
+        "2ACF7D": "Set Y mask $0020.",
+        "2ACF84": "Supply tick mask seven.",
+        "2ACF87": "The common service tests $09CC against this mask before its random-position effect."
+      },
+      "count": 34
+    },
+    {
+      "at": "2ACF8C",
+      "m": 8,
+      "x": 8,
+      "role": "Finish the encounter and release the upper camera request.",
+      "notes": {
+        "2ACF8C": "Set attribute addition to zero.",
+        "2ACF91": "Request $89.",
+        "2ACF97": "Request $8A.",
+        "2ACF9D": "First of three $8B requests.",
+        "2ACFA3": "Second $8B.",
+        "2ACFA9": "Third $8B.",
+        "2ACFB1": "Restore saved $1E70. There is no corresponding restore of $1E6E here.",
+        "2ACFB9": "Set the aligned X anchor.",
+        "2ACFC1": "Set the aligned Y anchor.",
+        "2ACFC8": "Stage command $0D writes zero across the same seven rows.",
+        "2ACFCC": "Increment the shared signal again, normally to two.",
+        "2ACFD1": "Request drop row one.",
+        "2ACFD5": "Clear the parent header, state and +$0E word via the shared retirement service."
+      },
+      "count": 28
+    },
+    {
+      "at": "2AA811",
+      "m": 8,
+      "x": 8,
+      "role": "Resolve the two stage-specific command pointers.",
+      "notes": {
+        "2AA818": "Double the caller selector byte and transfer it to Y.",
+        "2AA81F": "Select DBR $04.",
+        "2AA823": "Use direct page zero for the command interpreter.",
+        "2AA82C": "Double stage six to $000C.",
+        "2AA82F": "Add $0040 from $04:DE30 to twice the command.",
+        "2AA833": "Offsets $58 and $5A select $04:DE7C and $04:DE7E.",
+        "2AA836": "Retain the bank-$04 command pointer."
+      },
+      "count": 24
+    },
+    {
+      "at": "2AA873",
+      "m": 16,
+      "x": 16,
+      "role": "Read horizontal run descriptors for these commands.",
+      "notes": {
+        "2AA878": "Zero terminates after seven records.",
+        "2AA87B": "Control $88 gives four cells and a zero axis bit, retaining horizontal advancement.",
+        "2AA888": "Save the count.",
+        "2AA88F": "Preserve the high and low control bits.",
+        "2AA896": "Each record begins 32 pixels left of the anchor.",
+        "2AA89F": "Signed Y offsets step by 16 from -48 through +48.",
+        "2AA8A8": "Add the relative payload word to the command base.",
+        "2AA8AA": "Command $0D reuses its same four zero words for every row."
+      },
+      "count": 30
+    },
+    {
+      "at": "2AA8C2",
+      "m": 16,
+      "x": 16,
+      "role": "Write each map word and advance the selected axis.",
+      "notes": {
+        "2AA8C4": "Write the selected word to the WRAM map.",
+        "2AA8C8": "Run the common map update helper.",
+        "2AA8CB": "Advance the payload by one word.",
+        "2AA8D0": "Zero selects the X coordinate.",
+        "2AA8D9": "Advance that coordinate by sixteen pixels.",
+        "2AA8DE": "Continue the row until all four cells are processed."
+      },
+      "count": 14
+    },
+    {
+      "at": "80FDD6",
+      "m": 8,
+      "x": 8,
+      "role": "Resolve a dynamically created $4C actor.",
+      "notes": {
+        "80FDD6": "The $4C bridge invokes the bank-$29 controller. The ordinary event lists contained no placed $4C."
+      },
+      "count": 2
+    },
+    {
+      "at": "298FC3",
+      "m": 8,
+      "x": 8,
+      "role": "Dispatch the secondary actor.",
+      "notes": {
+        "298FC5": "The three entries select initialization, active movement and defeat."
+      },
+      "count": 2
+    },
+    {
+      "at": "298FCE",
+      "m": 8,
+      "x": 8,
+      "role": "Initialize the child and poll the shared byte after movement.",
+      "notes": {
+        "299000": "Any nonzero value triggers the defeat transition.",
+        "299004": "Set major phase four and clear the action.",
+        "299008": "Contact still runs on this transition.",
+        "299010": "Tail-call presentation.",
+        "298FCE": "Common setup writes major phase two.",
+        "298FD6": "Save attribute bits 1 through 3.",
+        "298FDA": "Set HP $7F.",
+        "298FDE": "Set contact damage two.",
+        "298FE2": "Set +$12 to two and clear +$28.",
+        "298FEB": "Select descriptor $D664.",
+        "298FF0": "Seed direction four and clear the adjacent byte.",
+        "298FF6": "Merge the saved attributes.",
+        "298FFA": "Run the opening or attack action.",
+        "298FFD": "Read the shared signal after that action.",
+        "29900C": "Run the weapon service."
+      },
+      "count": 29
+    },
+    {
+      "at": "299018",
+      "m": 8,
+      "x": 8,
+      "role": "Dispatch the child opening.",
+      "notes": {
+        "29901A": "Offset zero sets position. Offset two enters the countdown."
+      },
+      "count": 2
+    },
+    {
+      "at": "299021",
+      "m": 8,
+      "x": 8,
+      "role": "Start at the fixed placement and consume the first duration.",
+      "notes": {
+        "299023": "Select step two.",
+        "299033": "Select the orientation script.",
+        "299036": "Set the opening velocity.",
+        "299039": "Zero the duration index and initialize the countdown to one.",
+        "299041": "A remaining duration skips the next table read.",
+        "299045": "Read the next byte from $06:D66E.",
+        "299048": "A negative byte ends the opening. The first 26 positive durations sum to 75.",
+        "29902A": "Write integer X = $0BB0 directly, independent of the actor that requested this slot.",
+        "29902F": "Write integer Y = $038C, matching the placed $53 origin.",
+        "29903F": "Decrement on entry.",
+        "29904C": "Enter the attack action, reset its step and return before movement."
+      },
+      "count": 22
+    },
+    {
+      "at": "299051",
+      "m": 8,
+      "x": 8,
+      "role": "Rotate through timed segments.",
+      "notes": {
+        "299051": "Reload the duration.",
+        "299053": "Advance the table index.",
+        "299060": "Update the orientation selector.",
+        "299063": "Rebuild the velocity for the following movement.",
+        "299066": "Advance the script.",
+        "29905A": "Decrement direction modulo 32.",
+        "29905C": "Apply the existing velocity before recomputing it."
+      },
+      "count": 11
+    },
+    {
+      "at": "29906B",
+      "m": 8,
+      "x": 8,
+      "role": "Select attack initialization, movement or pause.",
+      "notes": {
+        "29906D": "Three program-bank words indexed by step 0, 2 and 4."
+      },
+      "count": 2
+    },
+    {
+      "at": "299076",
+      "m": 8,
+      "x": 8,
+      "role": "Move, request a trail on odd ticks and launch at timeout.",
+      "notes": {
+        "299078": "Set step four and seed the word at +$39 to one.",
+        "299080": "Move on entry.",
+        "299089": "Skip the trail request on even global ticks.",
+        "299092": "Clear both coordinate offsets.",
+        "29908D": "Set the trail argument to zero.",
+        "29909C": "Pass current attributes.",
+        "29909F": "Request small type $3A.",
+        "2990AD": "The caller writes a selector using the returned X without testing allocation success.",
+        "2990B4": "Decrement the word timer.",
+        "2990B8": "Nonzero skips the shot.",
+        "2990BA": "Attempt projectile $24 even on the first call of this attack.",
+        "2990BF": "Start a 48-call wait regardless of availability.",
+        "2990C3": "Select the pause.",
+        "2990C5": "Advance the script."
+      },
+      "count": 37
+    },
+    {
+      "at": "2990CA",
+      "m": 8,
+      "x": 8,
+      "role": "Count down the pause as a byte.",
+      "notes": {
+        "2990CC": "Zero selects a fresh target.",
+        "2990CE": "Otherwise proceed directly to script advancement."
+      },
+      "count": 3
+    },
+    {
+      "at": "2990D1",
+      "m": 8,
+      "x": 8,
+      "role": "Choose camera-relative target coordinates and travel time.",
+      "notes": {
+        "299117": "The corresponding Y offsets are 16 through 111.",
+        "299121": "Compute travel velocity from current position and target.",
+        "299133": "Submit target Y minus current Y.",
+        "299142": "Call the WRAM service with Y = $15.",
+        "299154": "Substitute sixteen when the shifted value was zero.",
+        "2990D1": "Use a fresh random byte for X.",
+        "2990DA": "Multiply by 160 through the hardware port.",
+        "2990E6": "Bias by camera X plus 16.",
+        "2990F2": "Store X plus the high product byte, giving offsets 16 through 175 at ordinary coordinates.",
+        "2990F6": "Draw independently for Y.",
+        "2990FF": "Multiply by 96.",
+        "29911B": "Derive direction from player position relative to the target.",
+        "29911E": "Select the corresponding orientation.",
+        "29912B": "Submit target X minus current X.",
+        "29914D": "Use the returned word shifted right twice as duration.",
+        "29914F": "Retain nonzero durations.",
+        "29915A": "Select step two for movement.",
+        "29915C": "Advance the script."
+      },
+      "count": 59
+    },
+    {
+      "at": "2991AB",
+      "m": 8,
+      "x": 8,
+      "role": "Search the eight projectile slots.",
+      "notes": {
+        "2991AE": "Save status first. The service scans $1318 through $14D8 at stride $40 and returns X16."
+      },
+      "count": 3
+    },
+    {
+      "at": "2991B2",
+      "m": 8,
+      "x": 16,
+      "role": "Create a projectile at a direction-dependent offset.",
+      "notes": {
+        "299203": "Set projectile integer Y.",
+        "2991B2": "A full pool skips the writes.",
+        "2991B4": "Activate a free slot.",
+        "2991B9": "Store type $24 and clear the variant.",
+        "2991C1": "Copy attributes.",
+        "2991C9": "Mask direction to an even offset into sixteen signed byte pairs.",
+        "2991CC": "Read X offset at $06:D6A9 plus Y.",
+        "2991D8": "Sign-extend negative values.",
+        "2991DF": "Read the adjacent Y offset.",
+        "2991EB": "Sign-extend it independently.",
+        "2991FA": "Set projectile integer X.",
+        "29920A": "Copy the unmasked direction into projectile +$38.",
+        "29920D": "Restore caller status."
+      },
+      "count": 39
+    },
+    {
+      "at": "29920E",
+      "m": 8,
+      "x": 8,
+      "role": "Return from the shot attempt.",
+      "notes": {
+        "29920E": "The caller has byte A and indexes."
+      },
+      "count": 1
+    },
+    {
+      "at": "299161",
+      "m": 8,
+      "x": 8,
+      "role": "Dispatch child defeat.",
+      "notes": {
+        "299163": "Use the three-entry table for setup, waiting and falling.",
+        "29916B": "Only odd ticks request presentation.",
+        "29916D": "Tail-call the camera service."
+      },
+      "count": 6
+    },
+    {
+      "at": "299178",
+      "m": 8,
+      "x": 8,
+      "role": "Wait for the second shared signal.",
+      "notes": {
+        "299186": "Set downward acceleration to 32 subpixels per update squared.",
+        "299191": "Schedule falling action four for the next visit.",
+        "29917A": "Enter wait action two.",
+        "29917E": "Stop both velocity components.",
+        "29918D": "Require exactly two, including on this initial visit."
+      },
+      "count": 14
+    },
+    {
+      "at": "299194",
+      "m": 8,
+      "x": 8,
+      "role": "Fall until landing, then retire.",
+      "notes": {
+        "299194": "Integrate gravity and position.",
+        "299198": "Resolve terrain.",
+        "2991A0": "Bit two clear leaves the actor falling.",
+        "2991A2": "On landing request an explosion.",
+        "2991A6": "Clear the slot."
+      },
+      "count": 8
+    },
+    {
+      "at": "299171",
+      "m": 8,
+      "x": 8,
+      "role": "Return on even ticks.",
+      "notes": {
+        "299171": "No presentation call on this branch."
+      },
+      "count": 1
+    }
+  ],
+  "fields": [
+    {
+      "base": "$53 actor direct page",
+      "offset": "+$01",
+      "size": 1,
+      "meaning": "Even major byte offset 0 setup, 2 combat, 4 defeat.",
+      "refs": [
+        "2ACD84",
+        "2ACDB0",
+        "2ACE11",
+        "2ACEC6"
+      ]
+    },
+    {
+      "base": "$53 actor direct page",
+      "offset": "+$02",
+      "size": 1,
+      "meaning": "Phase-specific action byte. Setup offsets 0/2/4 wait, request lock and await convergence. Combat uses opening, normal and hit reaction. Defeat uses entry, countdown and exit.",
+      "refs": [
+        "2ACD90",
+        "2ACDB4",
+        "2ACDFE",
+        "2ACE13",
+        "2ACE3D",
+        "2ACE8F",
+        "2ACF21"
+      ]
+    },
+    {
+      "base": "$53 actor direct page",
+      "offset": "+$03",
+      "size": 1,
+      "meaning": "Nested hit-reaction step. Zero starts the new script and two tests bit 7 of +$0F.",
+      "refs": [
+        "2ACE91",
+        "2ACEBC",
+        "2ACEFB",
+        "2ACF06",
+        "2ACF0E"
+      ]
+    },
+    {
+      "base": "$53 actor direct page",
+      "offset": "+$20",
+      "size": 2,
+      "meaning": "Short pointer into data bank $06. $D85C uses offsets (0,0) and radii (24,40). $D866 uses (0,-4) and (10,12).",
+      "refs": [
+        "2ACE50",
+        "2ACE53",
+        "2ACEA3",
+        "2ACEA6"
+      ]
+    },
+    {
+      "base": "$53 actor direct page",
+      "offset": "+$27",
+      "size": 1,
+      "meaning": "HP starts at 20. Death and threshold checks use low seven bits.",
+      "refs": [
+        "2ACDC0",
+        "2ACEBE",
+        "2AD089"
+      ]
+    },
+    {
+      "base": "$53 actor direct page",
+      "offset": "+$28",
+      "size": 1,
+      "meaning": "Receiver row $18 normally, $08 on the fallback test and $05 on both when the timer is active.",
+      "refs": [
+        "2ACE44",
+        "2ACE4C",
+        "2ACE97",
+        "2ACE9F"
+      ]
+    },
+    {
+      "base": "$53 actor direct page",
+      "offset": "+$33",
+      "size": 1,
+      "meaning": "Attribute bits masked by $0E at entry and restored after flashing.",
+      "refs": [
+        "2ACDBC",
+        "2ACE39",
+        "2AD06D",
+        "2AD084"
+      ]
+    },
+    {
+      "base": "$53 actor direct page",
+      "offset": "+$34",
+      "size": 1,
+      "meaning": "Defeat countdown. Starts at $78 and decrements on the entry visit.",
+      "refs": [
+        "2ACF4B",
+        "2ACF4D",
+        "2ACF55"
+      ]
+    },
+    {
+      "base": "$53 actor direct page",
+      "offset": "+$35",
+      "size": 2,
+      "meaning": "Original requested upper X boundary, in pixels.",
+      "refs": [
+        "2ACDEF",
+        "2ACFAF",
+        "2ACFB1"
+      ]
+    },
+    {
+      "base": "$53 actor direct page",
+      "offset": "+$37",
+      "size": 2,
+      "meaning": "Saturating countdown in scheduled combat calls. The second child request is made before decrement at one.",
+      "refs": [
+        "2ACDDE",
+        "2ACE18",
+        "2ACE31",
+        "2ACE35"
+      ]
+    },
+    {
+      "base": "$53 actor direct page",
+      "offset": "+$39",
+      "size": 1,
+      "meaning": "Hit countdown. Its nonzero value changes both response rows. The common tail decrements the byte immediately.",
+      "refs": [
+        "2ACDCC",
+        "2ACE46",
+        "2ACE76",
+        "2ACEB2",
+        "2AD07C"
+      ]
+    },
+    {
+      "base": "$53 actor direct page",
+      "offset": "+$3A",
+      "size": 1,
+      "meaning": "Threshold index. The first successful below-ten test increments it to one. The following zero threshold prevents further increments on this path.",
+      "refs": [
+        "2ACDCE",
+        "2AD08D",
+        "2AD08F",
+        "2AD0D1"
+      ]
+    },
+    {
+      "base": "$53 actor direct page",
+      "offset": "+$3B",
+      "size": 1,
+      "meaning": "Combat action saved when entering reaction and restored on the animation marker.",
+      "refs": [
+        "2ACE8B",
+        "2ACEB6",
+        "2ACF12"
+      ]
+    },
+    {
+      "base": "Shared low RAM",
+      "offset": "$1F53",
+      "size": 1,
+      "meaning": "Encounter signal reset on parent setup. One signals defeat, two releases the waiting child. The first child check accepts any nonzero value.",
+      "refs": [
+        "2ACDD0",
+        "2ACF46",
+        "2ACFCC",
+        "298FFD",
+        "299188"
+      ]
+    },
+    {
+      "base": "Shared low RAM",
+      "offset": "$1E6E",
+      "size": 4,
+      "meaning": "Two requested horizontal limits in integer pixels. Both become $0B00. Only the upper word is backed up and restored here.",
+      "refs": [
+        "2ACDEC",
+        "2ACDF4",
+        "2ACDF7",
+        "2ACFB1"
+      ]
+    },
+    {
+      "base": "Weapon at X",
+      "offset": "+$0A",
+      "size": 1,
+      "meaning": "First overlapping weapon ID becomes $1F2F. Search active entries at stride $40 and require +$30 zero.",
+      "refs": [
+        "2AD008",
+        "2AD00D",
+        "2AD018",
+        "2AD01D"
+      ]
+    },
+    {
+      "base": "DBR $06",
+      "offset": "$D870",
+      "size": 20,
+      "meaning": "Nineteen IDs in hex select the large-area path. They are 07, 09, 0A, 0C, 0D, 0E, 12, 15, 17, 18, 19, 1A, 1B, 1C, 1E, 1F, 20, 21, 22. The next byte is $FF.",
+      "refs": [
+        "2ACE63",
+        "2ACE66",
+        "2ACE69"
+      ]
+    },
+    {
+      "base": "DBR $06",
+      "offset": "$D884",
+      "size": 2,
+      "meaning": "Threshold bytes ten and zero, indexed without scaling.",
+      "refs": [
+        "2AD08D",
+        "2AD08F"
+      ]
+    },
+    {
+      "base": "Bank $04 stage command",
+      "offset": "+$01",
+      "size": 49,
+      "meaning": "Seven seven-byte rows. Control $88 selects four horizontal 16-pixel cells. Signed X and Y offsets precede a relative payload word. At the authored origin the 28 cells span X 2960..3008 and Y 848..944.",
+      "refs": [
+        "2AA873",
+        "2AA888",
+        "2AA893",
+        "2AA89C",
+        "2AA8A5",
+        "2AA8C4",
+        "2AA8D6"
+      ]
+    },
+    {
+      "base": "$4C actor direct page",
+      "offset": "+$33",
+      "size": 1,
+      "meaning": "Orientation wraps modulo 32 in opening motion. Even offsets select projectile position pairs.",
+      "refs": [
+        "298FF0",
+        "29905A",
+        "2991C9",
+        "299208"
+      ]
+    },
+    {
+      "base": "$4C actor direct page",
+      "offset": "+$34",
+      "size": 4,
+      "meaning": "Two word targets at +$34 and +$36, chosen from independent products and biased by the camera origin.",
+      "refs": [
+        "2990F2",
+        "299117",
+        "299126",
+        "29912E"
+      ]
+    },
+    {
+      "base": "$4C actor direct page",
+      "offset": "+$39",
+      "size": 2,
+      "meaning": "Opening uses table index and remaining segment time as separate bytes. Movement uses a word duration. The pause decrements only the low byte.",
+      "refs": [
+        "299039",
+        "29903F",
+        "299053",
+        "2990B4",
+        "2990CA",
+        "29914D"
+      ]
+    },
+    {
+      "base": "DBR $06",
+      "offset": "$D66E",
+      "size": 27,
+      "meaning": "Twenty-six durations totaling 75 movement calls, followed by $FF. The terminator schedules attack without another opening move.",
+      "refs": [
+        "299045",
+        "299048"
+      ]
+    },
+    {
+      "base": "Projectile $24 at X",
+      "offset": "+$38",
+      "size": 1,
+      "meaning": "Initial direction from the emitting actor. No owner address is copied by this request.",
+      "refs": [
+        "2991B9",
+        "29920A"
+      ]
+    }
+  ],
+  "pointers": [
+    {
+      "at": "80FC34",
+      "target": "80FDF9",
+      "use": "00D225",
+      "width": 2,
+      "meaning": "High mirror of the $53 dispatch word.",
+      "bank": "80"
+    },
+    {
+      "at": "80FC26",
+      "target": "80FDD6",
+      "use": "00D225",
+      "width": 2,
+      "meaning": "High mirror of the $4C dispatch word.",
+      "bank": "80"
+    },
+    {
+      "at": "04DE7C",
+      "target": "04E7C3",
+      "use": "2AA833",
+      "width": 2,
+      "meaning": "Threshold command $0C in stage six.",
+      "bank": "04"
+    },
+    {
+      "at": "04DE7E",
+      "target": "04E82E",
+      "use": "2AA833",
+      "width": 2,
+      "meaning": "Exit command $0D in stage six.",
+      "bank": "04"
+    },
+    {
+      "at": "2ACE51",
+      "target": "06D85C",
+      "use": "2ACE50",
+      "width": 2,
+      "meaning": "Large descriptor offset, DBR $06.",
+      "bank": "06"
+    },
+    {
+      "at": "2ACEA4",
+      "target": "06D866",
+      "use": "2ACEA3",
+      "width": 2,
+      "meaning": "Central descriptor offset, DBR $06.",
+      "bank": "06"
+    },
+    {
+      "at": "2ACD8A",
+      "target": "2ACD90",
+      "use": "2ACD86",
+      "width": 2,
+      "meaning": "Setup. Byte offset 0.",
+      "bank": "2A"
+    },
+    {
+      "at": "2ACD8C",
+      "target": "2ACE16",
+      "use": "2ACD86",
+      "width": 2,
+      "meaning": "Combat. Byte offset 2.",
+      "bank": "2A"
+    },
+    {
+      "at": "2ACD8E",
+      "target": "2ACF21",
+      "use": "2ACD86",
+      "width": 2,
+      "meaning": "Defeat. Byte offset 4.",
+      "bank": "2A"
+    },
+    {
+      "at": "2ACDA0",
+      "target": "2ACDA6",
+      "use": "2ACD92",
+      "width": 2,
+      "meaning": "Wait for readiness. Byte offset 0.",
+      "bank": "2A"
+    },
+    {
+      "at": "2ACDA2",
+      "target": "2ACDE2",
+      "use": "2ACD92",
+      "width": 2,
+      "meaning": "Check player X. Byte offset 2.",
+      "bank": "2A"
+    },
+    {
+      "at": "2ACDA4",
+      "target": "2ACE03",
+      "use": "2ACD92",
+      "width": 2,
+      "meaning": "Check camera X. Byte offset 4.",
+      "bank": "2A"
+    },
+    {
+      "at": "2ACED5",
+      "target": "2ACEDB",
+      "use": "2ACE3F",
+      "width": 2,
+      "meaning": "Opening child. Byte offset 0.",
+      "bank": "2A"
+    },
+    {
+      "at": "2ACED7",
+      "target": "2ACEF6",
+      "use": "2ACE3F",
+      "width": 2,
+      "meaning": "Normal update. Byte offset 2.",
+      "bank": "2A"
+    },
+    {
+      "at": "2ACED9",
+      "target": "2ACEFB",
+      "use": "2ACE3F",
+      "width": 2,
+      "meaning": "Reaction. Byte offset 4.",
+      "bank": "2A"
+    },
+    {
+      "at": "2ACF00",
+      "target": "2ACF04",
+      "use": "2ACEFD",
+      "width": 2,
+      "meaning": "Start reaction. Byte offset 0.",
+      "bank": "2A"
+    },
+    {
+      "at": "2ACF02",
+      "target": "2ACF0E",
+      "use": "2ACEFD",
+      "width": 2,
+      "meaning": "Check marker. Byte offset 2.",
+      "bank": "2A"
+    },
+    {
+      "at": "2ACF32",
+      "target": "2ACF38",
+      "use": "2ACF23",
+      "width": 2,
+      "meaning": "Start defeat. Byte offset 0.",
+      "bank": "2A"
+    },
+    {
+      "at": "2ACF34",
+      "target": "2ACF4D",
+      "use": "2ACF23",
+      "width": 2,
+      "meaning": "Count down. Byte offset 2.",
+      "bank": "2A"
+    },
+    {
+      "at": "2ACF36",
+      "target": "2ACF8C",
+      "use": "2ACF23",
+      "width": 2,
+      "meaning": "Exit. Byte offset 4.",
+      "bank": "2A"
+    },
+    {
+      "at": "298FC8",
+      "target": "298FCE",
+      "use": "298FC5",
+      "width": 2,
+      "meaning": "Child setup. Byte offset 0.",
+      "bank": "29"
+    },
+    {
+      "at": "298FCA",
+      "target": "298FF4",
+      "use": "298FC5",
+      "width": 2,
+      "meaning": "Child actions. Byte offset 2.",
+      "bank": "29"
+    },
+    {
+      "at": "298FCC",
+      "target": "299161",
+      "use": "298FC5",
+      "width": 2,
+      "meaning": "Child defeat. Byte offset 4.",
+      "bank": "29"
+    },
+    {
+      "at": "299014",
+      "target": "299018",
+      "use": "298FFA",
+      "width": 2,
+      "meaning": "Child opening. Byte offset 0.",
+      "bank": "29"
+    },
+    {
+      "at": "299016",
+      "target": "29906B",
+      "use": "298FFA",
+      "width": 2,
+      "meaning": "Attack loop. Byte offset 2.",
+      "bank": "29"
+    },
+    {
+      "at": "29901D",
+      "target": "299021",
+      "use": "29901A",
+      "width": 2,
+      "meaning": "Fixed origin. Byte offset 0.",
+      "bank": "29"
+    },
+    {
+      "at": "29901F",
+      "target": "29903F",
+      "use": "29901A",
+      "width": 2,
+      "meaning": "Timed rotation. Byte offset 2.",
+      "bank": "29"
+    },
+    {
+      "at": "299070",
+      "target": "299076",
+      "use": "29906D",
+      "width": 2,
+      "meaning": "Start cycle. Byte offset 0.",
+      "bank": "29"
+    },
+    {
+      "at": "299072",
+      "target": "299080",
+      "use": "29906D",
+      "width": 2,
+      "meaning": "Move and fire. Byte offset 2.",
+      "bank": "29"
+    },
+    {
+      "at": "299074",
+      "target": "2990CA",
+      "use": "29906D",
+      "width": 2,
+      "meaning": "Pause. Byte offset 4.",
+      "bank": "29"
+    },
+    {
+      "at": "299172",
+      "target": "299178",
+      "use": "299163",
+      "width": 2,
+      "meaning": "Stop. Byte offset 0.",
+      "bank": "29"
+    },
+    {
+      "at": "299174",
+      "target": "299188",
+      "use": "299163",
+      "width": 2,
+      "meaning": "Wait for two. Byte offset 2.",
+      "bank": "29"
+    },
+    {
+      "at": "299176",
+      "target": "299194",
+      "use": "299163",
+      "width": 2,
+      "meaning": "Fall. Byte offset 4.",
+      "bank": "29"
+    },
+    {
+      "at": "80FDFA",
+      "target": "2ACD84",
+      "use": "80FDF9",
+      "width": 3,
+      "meaning": "Parent entry.",
+      "bank": "2A"
+    },
+    {
+      "at": "80FDD7",
+      "target": "298FC3",
+      "use": "80FDD6",
+      "width": 3,
+      "meaning": "Dynamic child entry.",
+      "bank": "29"
+    },
+    {
+      "at": "2ACE22",
+      "target": "00DAE5",
+      "use": "2ACE21",
+      "width": 3,
+      "meaning": "Countdown spawn.",
+      "bank": "00"
+    },
+    {
+      "at": "2ACEDC",
+      "target": "00DAE5",
+      "use": "2ACEDB",
+      "width": 3,
+      "meaning": "Opening spawn.",
+      "bank": "00"
+    },
+    {
+      "at": "2ACE5C",
+      "target": "2AD001",
+      "use": "2ACE5B",
+      "width": 3,
+      "meaning": "Preliminary weapon scan.",
+      "bank": "2A"
+    },
+    {
+      "at": "2AD0CE",
+      "target": "2AA811",
+      "use": "2AD0CD",
+      "width": 3,
+      "meaning": "Change the map.",
+      "bank": "2A"
+    },
+    {
+      "at": "2ACFC9",
+      "target": "2AA811",
+      "use": "2ACFC8",
+      "width": 3,
+      "meaning": "Clear the map.",
+      "bank": "2A"
+    },
+    {
+      "at": "2991AF",
+      "target": "00DB1C",
+      "use": "2991AE",
+      "width": 3,
+      "meaning": "Request a projectile slot.",
+      "bank": "00"
+    }
+  ],
+  "gaps": [
+    "Static code and placement evidence only. Player X already beyond 2864 on the first ready visit leaves the camera request unchanged in the normal stage range. Later visits can retest. Neither the event admission tick nor the reported lag-related skip follows from that inequality alone. No gameplay, lag, rendering or collision capture was made.",
+    "XSharp.Bosses.X2/Module.cs has no explicit $53 registration. The inventory marks the encounter missing. The authored event is evidence of package data, not of an active fight controller. No proposed skip option is treated as a normal admission rule.",
+    "The live action uses a preliminary overlap and then calls the general weapon receiver again. Actual damage, weapon properties, competing hits and platform-specific scheduling remain external. Counts assume successive calls without another writer replacing state. No test established pool exhaustion in play.",
+    "The map commands were checked as CPU-side tables and writes. Effects on visible tiles, collision, exact Cx4 results, projectile flight and later camera command overrides require separate evidence. The $4C child is linked here by the creation sites, fixed origin and shared signal. Other dynamic producers are not excluded."
+  ]
+}

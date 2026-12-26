@@ -1,0 +1,1082 @@
+{
+  "id": "x3-actor-68",
+  "game": "X3",
+  "title": "Press Disposer pipe links and nozzle recoil",
+  "summary": "X3 USA revision 00, SHA-1 b226f7ec59283b05c1e276e2f433893f45027cac. No type 3 event $68 appears in the supplied placement list. Stage $0A index 128 instead places $5A parameter zero at (5856,1600). Its ordinal-one nozzle spawns up to three separate $68 pipe links when $7F:CD90 equals two. Each stores the nozzle address, starts at an ordinal offset, then independently integrates one half, one quarter or zero of the nozzle velocities. The nozzle phase controls both movement and delayed retirement. PressDisposerPart.cs uses a position computed from current nozzle displacement and the body offset. That reproduces the initial spacing but bypasses slot order, residual fractions, the velocity reversal boundary and delayed release.",
+  "sources": [
+    "EnemyExtractor/RomImage.cs",
+    "docs/bosses/encounters/X3-PressDisposer.md",
+    "XSharp.Bosses.X3/PressDisposerPart.cs",
+    "XSharp.Bosses.X3/Controllers/PressDisposerControl.cs",
+    "XSharp.Bosses.X3/PressDisposer.cs"
+  ],
+  "blocks": [
+    {
+      "at": "80DCC0",
+      "count": 16,
+      "m": 8,
+      "x": 8,
+      "role": "Scan the ordinary type 3 slots.",
+      "notes": {
+        "80DCC2": "Start D at $0D18.",
+        "80DCC6": "Narrow both widths.",
+        "80DCCA": "Skip a zero activity byte.",
+        "80DCCC": "Visit a live slot.",
+        "80DCD2": "A change of restriction flag diverts the loop.",
+        "80DCD7": "Advance by $40.",
+        "80DCDD": "Fifteen slots end before $10D8."
+      }
+    },
+    {
+      "at": "80DD10",
+      "count": 12,
+      "m": 8,
+      "x": 8,
+      "role": "Save integer positions and dispatch the actor.",
+      "notes": {
+        "80DD14": "Save previous X.",
+        "80DD18": "Save previous Y.",
+        "80DD1E": "Clear the previous submission bit.",
+        "80DD20": "Read actor ID.",
+        "80DD22": "Double $68 to $D0 in byte A.",
+        "80DD24": "Read one program-bank word at $FA2F + $D0."
+      }
+    },
+    {
+      "at": "80FD0F",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Bridge ID $68 into bank $32.",
+      "notes": {
+        "80FD0F": "Call the pipe link controller.",
+        "80FD13": "Return to the pool scan."
+      }
+    },
+    {
+      "at": "32F73A",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Dispatch a pipe link by its own mode.",
+      "notes": {
+        "32F73A": "Read +$01 as a byte offset.",
+        "32F73C": "Indirect JSR uses one of six bank $32 words.",
+        "32F73F": "Return via the bank $80 bridge."
+      }
+    },
+    {
+      "at": "32F74C",
+      "count": 18,
+      "m": 8,
+      "x": 8,
+      "role": "Initialize the link without loading ordinary enemy statistics.",
+      "notes": {
+        "32F74E": "Enter mode two.",
+        "32F750": "Discard the creator preset four.",
+        "32F752": "Clear the local phase.",
+        "32F758": "Merge mask $30 into the inherited flags.",
+        "32F75C": "Use submission selector eight.",
+        "32F760": "Set +$30 to one. No local countdown reads it.",
+        "32F764": "Set activity bit six.",
+        "32F768": "Set receiver class two.",
+        "32F76C": "Select script twelve. This pass does not enter the active handler."
+      }
+    },
+    {
+      "at": "32F771",
+      "count": 8,
+      "m": 8,
+      "x": 8,
+      "role": "Choose movement from the nozzle phase and always submit.",
+      "notes": {
+        "32F773": "Read the word nozzle address from +$3E.",
+        "32F775": "Fetch nozzle +$03 as a byte.",
+        "32F778": "Narrow indexes before TAX.",
+        "32F77B": "Use the phase directly as an even byte offset.",
+        "32F77E": "Submit even when the selected action just scheduled retirement."
+      }
+    },
+    {
+      "at": "32F78F",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Release on the next mode-four visit.",
+      "notes": {
+        "32F78F": "Clear the slot through the common service. No stage marker is followed."
+      }
+    },
+    {
+      "at": "32F794",
+      "count": 38,
+      "m": 8,
+      "x": 8,
+      "role": "Derive signed velocities afresh for each admitted motion visit.",
+      "notes": {
+        "32F796": "Clear both speed words.",
+        "32F79C": "Keep only the parameter byte.",
+        "32F7A2": "Exactly two leaves both speeds zero and still calls the integrator.",
+        "32F7A4": "Use the parent address again.",
+        "32F7AA": "CLC preserves N. Negative horizontal velocity executes SEC to copy its sign into carry.",
+        "32F7AD": "Rotate the sign back into bit 15. For example -3 becomes -2.",
+        "32F7B7": "The same arithmetic right shift halves upward velocity.",
+        "32F7BF": "Parameter zero uses these halves directly.",
+        "32F7C7": "All other nonzero values except two shift X a second time.",
+        "32F7D0": "Shift Y again, producing signed quarters rounded toward negative infinity.",
+        "32F7D3": "Restore byte widths on every path.",
+        "32F7D5": "Add horizontal speed to fixed-point X and subtract upward speed from Y."
+      }
+    },
+    {
+      "at": "32F7DA",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Schedule retirement.",
+      "notes": {
+        "32F7DC": "Write mode four and return to the submit call."
+      }
+    },
+    {
+      "at": "13D197",
+      "count": 24,
+      "m": 8,
+      "x": 8,
+      "role": "Allocate one independent type 3 link.",
+      "notes": {
+        "13D197": "Try the common enemy allocator.",
+        "13D19B": "Failure jumps over the width restore and returns with word indexes. Read the caller listing as its success path.",
+        "13D19F": "Activate the free slot using word X and byte A.",
+        "13D1A4": "Install selector $68.",
+        "13D1A9": "Copy parent attribute.",
+        "13D1AE": "Copy assembly.",
+        "13D1B3": "Copy flags.",
+        "13D1B8": "Preset +$02 to four, later reset on initialization.",
+        "13D1BC": "Copy low Y as ordinal.",
+        "13D1C0": "Apply the relative offset.",
+        "13D1C7": "Store the parent D as a word in child +$3E.",
+        "13D1CA": "Success restores byte indexes. The failure branch skips this instruction."
+      }
+    },
+    {
+      "at": "13D1CD",
+      "count": 17,
+      "m": 8,
+      "x": 16,
+      "role": "Read one coordinate pair with 16-bit arithmetic.",
+      "notes": {
+        "13D1D1": "Mask Y to a byte before scaling by four.",
+        "13D1DA": "Add a signed X word from $06:CEB5.",
+        "13D1DD": "Store only the integer coordinate.",
+        "13D1E3": "Y offset is -1 for all three ordinals.",
+        "13D1EB": "Restore the caller widths."
+      }
+    },
+    {
+      "at": "13D1EC",
+      "count": 1,
+      "m": 8,
+      "x": 16,
+      "role": "Return with the saved widths.",
+      "notes": {
+        "13D1EC": "A is byte-sized and X remains a word."
+      }
+    },
+    {
+      "at": "02D8A7",
+      "count": 13,
+      "m": 8,
+      "x": 8,
+      "role": "Find a vacant regular slot.",
+      "notes": {
+        "02D8AC": "Test the first two bytes together.",
+        "02D8AF": "A zero word returns the slot address in X.",
+        "02D8B3": "Use a 64-byte stride.",
+        "02D8BA": "Stop before $10D8.",
+        "02D8BE": "Exhaustion returns A=1 with X still wide."
+      }
+    },
+    {
+      "at": "02D8C1",
+      "count": 2,
+      "m": 16,
+      "x": 16,
+      "role": "Report successful allocation.",
+      "notes": {
+        "02D8C1": "Force Z set and restore byte A. The index registers remain wide."
+      }
+    },
+    {
+      "at": "02D928",
+      "count": 6,
+      "m": 8,
+      "x": 8,
+      "role": "Release the slot header.",
+      "notes": {
+        "02D92A": "Clear activity and mode.",
+        "02D92C": "Clear action and phase.",
+        "02D92E": "Clear submission and marker bytes. The remaining position and link fields are untouched."
+      }
+    },
+    {
+      "at": "02D78E",
+      "count": 26,
+      "m": 8,
+      "x": 8,
+      "role": "Apply both signed velocity components.",
+      "notes": {
+        "02D793": "Add speed to fraction and low X.",
+        "02D7A0": "Propagate sign and carry into high X.",
+        "02D7A9": "Subtract speed from fraction and low Y.",
+        "02D7BB": "Propagate sign and borrow into high Y.",
+        "02D7C0": "Restore caller flags."
+      }
+    },
+    {
+      "at": "02D7C1",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Return to the caller.",
+      "notes": {
+        "02D7C1": "This caller used byte A and indexes."
+      }
+    },
+    {
+      "at": "13C97B",
+      "count": 20,
+      "m": 8,
+      "x": 8,
+      "role": "Resolve the nozzle against its owner, then update and test weapon contact.",
+      "notes": {
+        "13C97F": "Apply the owner vertical displacement.",
+        "13C984": "Here +$3E points at the encounter owner.",
+        "13C989": "Inactive owner skips nozzle logic.",
+        "13C990": "Owner mode four takes the same exit.",
+        "13C992": "Restore byte indexes before reading phase.",
+        "13C996": "Six even phases use the nozzle table.",
+        "13C99D": "Weapon contact is checked after the phase.",
+        "13C9A1": "A negative result selects the break delay.",
+        "13C9A3": "Zero preserves flags.",
+        "13C9A7": "Other results clear the $0E mask."
+      }
+    },
+    {
+      "at": "13C9AA",
+      "count": 3,
+      "m": 8,
+      "x": 16,
+      "role": "Exit nozzle logic with an inactive or defeated owner.",
+      "notes": {
+        "13C9AA": "Restore byte indexes before the shared exit.",
+        "13C9AC": "Call the attachment exit helper."
+      }
+    },
+    {
+      "at": "13C9B0",
+      "count": 5,
+      "m": 8,
+      "x": 8,
+      "role": "Begin the break phase.",
+      "notes": {
+        "13C9B2": "Set the nozzle timer to 32.",
+        "13C9B6": "Phase ten tells the links to retire."
+      }
+    },
+    {
+      "at": "13C9C5",
+      "count": 26,
+      "m": 8,
+      "x": 8,
+      "role": "Issue three link requests and start the first recoil.",
+      "notes": {
+        "13C9CB": "Only command two in $7F:CD90 starts the sequence.",
+        "13C9CF": "Set two groups.",
+        "13C9D3": "Set two shots per group.",
+        "13C9D7": "Request ordinal zero.",
+        "13C9DA": "One-byte immediate assumes the first allocation succeeded.",
+        "13C9DC": "Request ordinal one.",
+        "13C9DF": "A second one-byte immediate assumes byte indexes.",
+        "13C9E1": "Request ordinal two.",
+        "13C9E6": "Load four visits.",
+        "13C9ED": "Set X velocity to 512.",
+        "13C9F2": "Set upward velocity to 512.",
+        "13C9F8": "Enter phase two.",
+        "13C9FA": "The mode after the final successful request gives this LDY a one-byte operand."
+      }
+    },
+    {
+      "at": "13CA00",
+      "count": 18,
+      "m": 8,
+      "x": 8,
+      "role": "Integrate outward before reversing both speeds.",
+      "notes": {
+        "13CA04": "Predecrement the four-visit timer.",
+        "13CA06": "Wait if nonzero.",
+        "13CA0A": "Reload four.",
+        "13CA14": "Negate X in 16 bits.",
+        "13CA1C": "Negate Y as well.",
+        "13CA22": "Set phase four. Links updating later in the pass see the new velocities."
+      }
+    },
+    {
+      "at": "13CA25",
+      "count": 7,
+      "m": 8,
+      "x": 8,
+      "role": "Return and request a shot on the fourth visit.",
+      "notes": {
+        "13CA2B": "Only zero fires.",
+        "13CA2D": "Call the projectile helper.",
+        "13CA32": "Enter phase six without clearing the negative speeds here."
+      }
+    },
+    {
+      "at": "13CA35",
+      "count": 20,
+      "m": 8,
+      "x": 8,
+      "role": "Count two groups of two shots.",
+      "notes": {
+        "13CA3B": "Command five interrupts before decrement.",
+        "13CA3F": "Another shot in this group restarts directly.",
+        "13CA43": "No groups left enters cooldown.",
+        "13CA47": "Reload the two-shot group.",
+        "13CA4B": "Set another four outward visits.",
+        "13CA52": "Restore positive X velocity.",
+        "13CA57": "Restore positive upward velocity.",
+        "13CA5D": "Phase two resumes without creating new links."
+      }
+    },
+    {
+      "at": "13CA60",
+      "count": 6,
+      "m": 8,
+      "x": 8,
+      "role": "Accept a stop command.",
+      "notes": {
+        "13CA67": "Clear the shared request.",
+        "13CA6B": "Phase zero tells existing links to retire."
+      }
+    },
+    {
+      "at": "13CA6E",
+      "count": 7,
+      "m": 8,
+      "x": 8,
+      "role": "Prepare the cooldown.",
+      "notes": {
+        "13CA75": "Load 60.",
+        "13CA79": "Phase eight tells existing links to retire."
+      }
+    },
+    {
+      "at": "13CA7C",
+      "count": 6,
+      "m": 8,
+      "x": 8,
+      "role": "Finish the cooldown.",
+      "notes": {
+        "13CA7E": "Wait for the decrement to reach zero.",
+        "13CA82": "Publish command one.",
+        "13CA86": "Return to the idle phase."
+      }
+    },
+    {
+      "at": "13D165",
+      "count": 12,
+      "m": 8,
+      "x": 8,
+      "role": "Carry the nozzle by the owner vertical displacement.",
+      "notes": {
+        "13D167": "Read the owner slot.",
+        "13D16D": "Subtract the saved previous integer Y from the current one.",
+        "13D179": "Update the nozzle coordinate.",
+        "13D17B": "Restore byte widths."
+      }
+    },
+    {
+      "at": "13CA89",
+      "count": 9,
+      "m": 8,
+      "x": 8,
+      "role": "Complete nozzle destruction.",
+      "notes": {
+        "13CA8B": "A nonzero decrement skips completion.",
+        "13CA8F": "Publish command three.",
+        "13CA9B": "Request the nozzle exit."
+      }
+    },
+    {
+      "at": "80FCC9",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Bridge parent actor $5A.",
+      "notes": {
+        "80FCC9": "The same directory routes the encounter and nozzle to the parent controller."
+      }
+    },
+    {
+      "at": "13C5FD",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Select the parent mode.",
+      "notes": {
+        "13C5FF": "A child retaining ID $5A uses this same dispatch."
+      }
+    },
+    {
+      "at": "13C643",
+      "count": 10,
+      "m": 8,
+      "x": 8,
+      "role": "Request the four encounter attachments.",
+      "notes": {
+        "13C646": "Ordinal one is the nozzle.",
+        "13C648": "Create it as another $5A.",
+        "13C657": "Last of four attachment requests. Listed widths follow successful allocations."
+      }
+    },
+    {
+      "at": "13CD2D",
+      "count": 17,
+      "m": 8,
+      "x": 8,
+      "role": "Construct the parent nozzle for pipe links.",
+      "notes": {
+        "13CD31": "Allocation failure returns without setting fields.",
+        "13CD3A": "Install the same $5A selector as the owner.",
+        "13CD3E": "Copy the ordinal.",
+        "13CD45": "Set the initialization action to twice ordinal plus four. Ordinal one starts at offset six.",
+        "13CD4B": "Save the owner address at nozzle +$3E."
+      }
+    },
+    {
+      "at": "13C7C5",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Dispatch the active encounter part.",
+      "notes": {
+        "13C7C5": "Read the action byte.",
+        "13C7C7": "The second of five word entries handles the nozzle."
+      }
+    },
+    {
+      "at": "13C60F",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Initialize the encounter part selected by action.",
+      "notes": {
+        "13C611": "The body uses offset zero. Newly created nozzle ordinal one uses offset six."
+      }
+    },
+    {
+      "at": "13C623",
+      "count": 12,
+      "m": 8,
+      "x": 8,
+      "role": "Prepare the room before creating attachments.",
+      "notes": {
+        "13C62B": "The common initializer installs the record for ID $5A.",
+        "13C633": "Return the owner to mode zero.",
+        "13C63F": "Clear the shared request before the attachment calls."
+      }
+    },
+    {
+      "at": "13C6E6",
+      "count": 19,
+      "m": 8,
+      "x": 8,
+      "role": "Initialize the nozzle that will own the three links.",
+      "notes": {
+        "13C6E6": "Common initialization sets mode two.",
+        "13C6F2": "Resolve part placement.",
+        "13C6FE": "Set the descriptor offset to $CE61.",
+        "13C704": "Assign action two for the entry at $13:C7CD.",
+        "13C708": "Set submission selector eight."
+      }
+    },
+    {
+      "at": "13CEB7",
+      "count": 7,
+      "m": 8,
+      "x": 8,
+      "role": "Mark the nozzle for removal.",
+      "notes": {
+        "13CEB9": "Write mode four.",
+        "13CEBD": "Clearing phase to zero is also visible to the links."
+      }
+    }
+  ],
+  "fields": [
+    {
+      "base": "Pipe link, actor $68 at D = $0D18 + $40*n",
+      "offset": "+$00",
+      "size": 1,
+      "meaning": "Activated by increment, then bit six set on initialization.",
+      "refs": [
+        "13D19F",
+        "32F764"
+      ]
+    },
+    {
+      "base": "Pipe link, actor $68 at D = $0D18 + $40*n",
+      "offset": "+$01",
+      "size": 1,
+      "meaning": "Even mode. Zero initializes, two follows, four clears. Six, eight and ten share the follow routine.",
+      "refs": [
+        "32F73A",
+        "32F74E",
+        "32F7DC"
+      ]
+    },
+    {
+      "base": "Pipe link, actor $68 at D = $0D18 + $40*n",
+      "offset": "+$02",
+      "size": 1,
+      "meaning": "Preset four at creation. Zeroed at initialization.",
+      "refs": [
+        "13D1B8",
+        "32F750"
+      ]
+    },
+    {
+      "base": "Pipe link, actor $68 at D = $0D18 + $40*n",
+      "offset": "+$03",
+      "size": 1,
+      "meaning": "Local phase cleared at initialization. The operative phase is read through the nozzle address.",
+      "refs": [
+        "32F752",
+        "32F775"
+      ]
+    },
+    {
+      "base": "Pipe link, actor $68 at D = $0D18 + $40*n",
+      "offset": "+$04",
+      "size": 3,
+      "meaning": "X with a fractional low byte and a signed integer displacement from the nozzle on creation.",
+      "refs": [
+        "13D1DD",
+        "02D791",
+        "02D7A2"
+      ]
+    },
+    {
+      "base": "Pipe link, actor $68 at D = $0D18 + $40*n",
+      "offset": "+$07",
+      "size": 3,
+      "meaning": "Y with a fractional low byte. Initial integer Y is nozzle Y minus one.",
+      "refs": [
+        "13D1E6",
+        "02D7A7",
+        "02D7BE"
+      ]
+    },
+    {
+      "base": "Pipe link, actor $68 at D = $0D18 + $40*n",
+      "offset": "+$0A",
+      "size": 1,
+      "meaning": "Type 3 directory selector $68.",
+      "refs": [
+        "80DD20",
+        "13D1A4"
+      ]
+    },
+    {
+      "base": "Pipe link, actor $68 at D = $0D18 + $40*n",
+      "offset": "+$0B",
+      "size": 1,
+      "meaning": "Ordinal zero, one or two from the caller. Selects both the initial offset and velocity divisor.",
+      "refs": [
+        "13D1BC",
+        "32F79A",
+        "32F7BA"
+      ]
+    },
+    {
+      "base": "Pipe link, actor $68 at D = $0D18 + $40*n",
+      "offset": "+$11",
+      "size": 1,
+      "meaning": "Inherit the nozzle flags and set mask $30.",
+      "refs": [
+        "13D1B3",
+        "32F758"
+      ]
+    },
+    {
+      "base": "Pipe link, actor $68 at D = $0D18 + $40*n",
+      "offset": "+$12",
+      "size": 1,
+      "meaning": "Submission selector eight.",
+      "refs": [
+        "32F75C"
+      ]
+    },
+    {
+      "base": "Pipe link, actor $68 at D = $0D18 + $40*n",
+      "offset": "+$16",
+      "size": 1,
+      "meaning": "Assembly copied from nozzle.",
+      "refs": [
+        "13D1AE"
+      ]
+    },
+    {
+      "base": "Pipe link, actor $68 at D = $0D18 + $40*n",
+      "offset": "+$18",
+      "size": 1,
+      "meaning": "Attribute copied from nozzle.",
+      "refs": [
+        "13D1A9"
+      ]
+    },
+    {
+      "base": "Pipe link, actor $68 at D = $0D18 + $40*n",
+      "offset": "+$1A",
+      "size": 2,
+      "meaning": "Signed X speed in 1/256 pixel units, recomputed from nozzle speed.",
+      "refs": [
+        "32F796",
+        "32F7AE",
+        "32F7C8",
+        "02D793"
+      ]
+    },
+    {
+      "base": "Pipe link, actor $68 at D = $0D18 + $40*n",
+      "offset": "+$1C",
+      "size": 2,
+      "meaning": "Signed upward speed, subtracted from Y.",
+      "refs": [
+        "32F798",
+        "32F7B8",
+        "32F7D1",
+        "02D7A9"
+      ]
+    },
+    {
+      "base": "Pipe link, actor $68 at D = $0D18 + $40*n",
+      "offset": "+$28",
+      "size": 1,
+      "meaning": "Receiver class two.",
+      "refs": [
+        "32F768"
+      ]
+    },
+    {
+      "base": "Pipe link, actor $68 at D = $0D18 + $40*n",
+      "offset": "+$30",
+      "size": 1,
+      "meaning": "Set to one at initialization. No timer update in this controller.",
+      "refs": [
+        "32F760"
+      ]
+    },
+    {
+      "base": "Pipe link, actor $68 at D = $0D18 + $40*n",
+      "offset": "+$3E",
+      "size": 2,
+      "meaning": "Nozzle slot address, read with word indexes. No owner ID, activity or generation check before dereference.",
+      "refs": [
+        "13D1C7",
+        "32F773",
+        "32F7A4"
+      ]
+    },
+    {
+      "base": "Nozzle, actor $5A child ordinal one",
+      "offset": "+$03",
+      "size": 1,
+      "meaning": "Current phase. Both controllers use this raw offset with different six-entry tables.",
+      "refs": [
+        "13C994",
+        "13C9F8",
+        "13CA22",
+        "13CA32",
+        "32F775"
+      ]
+    },
+    {
+      "base": "Nozzle, actor $5A child ordinal one",
+      "offset": "+$1A",
+      "size": 2,
+      "meaning": "Parent X velocity. Outward +512, return -512.",
+      "refs": [
+        "13C9ED",
+        "13CA14",
+        "32F7A6"
+      ]
+    },
+    {
+      "base": "Nozzle, actor $5A child ordinal one",
+      "offset": "+$1C",
+      "size": 2,
+      "meaning": "Upward velocity in the same units as X.",
+      "refs": [
+        "13C9F2",
+        "13CA1C",
+        "32F7B0"
+      ]
+    },
+    {
+      "base": "Nozzle, actor $5A child ordinal one",
+      "offset": "+$39",
+      "size": 1,
+      "meaning": "Four-visit outward and return timers, 60-visit cooldown and 32-visit destruction delay.",
+      "refs": [
+        "13C9E6",
+        "13CA04",
+        "13CA29",
+        "13CA75",
+        "13C9B2"
+      ]
+    },
+    {
+      "base": "Nozzle, actor $5A child ordinal one",
+      "offset": "+$3A",
+      "size": 1,
+      "meaning": "Remaining shots in a pair.",
+      "refs": [
+        "13C9D3",
+        "13CA3D",
+        "13CA47"
+      ]
+    },
+    {
+      "base": "Nozzle, actor $5A child ordinal one",
+      "offset": "+$3B",
+      "size": 1,
+      "meaning": "Remaining pairs.",
+      "refs": [
+        "13C9CF",
+        "13CA41"
+      ]
+    },
+    {
+      "base": "Nozzle, actor $5A child ordinal one",
+      "offset": "+$3E",
+      "size": 2,
+      "meaning": "Encounter body pointer. This is one level above the nozzle address carried by the pipe links.",
+      "refs": [
+        "13CD4B",
+        "13C984",
+        "13D167"
+      ]
+    },
+    {
+      "base": "WRAM bank $7F",
+      "offset": "$CD90",
+      "size": 1,
+      "meaning": "Encounter request. Two starts a volley, five interrupts between shots, one ends cooldown, three indicates nozzle destruction.",
+      "refs": [
+        "13C9C5",
+        "13CA35",
+        "13CA82",
+        "13CA8F"
+      ]
+    },
+    {
+      "base": "ROM, ordinary data bank $06",
+      "offset": "$CEB5",
+      "size": 12,
+      "meaning": "Three signed word pairs, stride four. Initial nozzle-relative coordinates (14,-1), (21,-1), (28,-1).",
+      "refs": [
+        "13D1DA",
+        "13D1E3"
+      ]
+    }
+  ],
+  "pointers": [
+    {
+      "at": "80FAFF",
+      "width": 2,
+      "bank": "80",
+      "target": "80FD0F",
+      "use": "80DD24",
+      "meaning": "Enemy directory word for ID $68 in the bank $80 mirror."
+    },
+    {
+      "at": "80FD10",
+      "width": 3,
+      "bank": "32",
+      "target": "32F73A",
+      "use": "80FD0F",
+      "meaning": "Long operand for the pipe controller."
+    },
+    {
+      "at": "32F740",
+      "width": 2,
+      "bank": "32",
+      "target": "32F74C",
+      "use": "32F73C",
+      "meaning": "Initialize."
+    },
+    {
+      "at": "32F742",
+      "width": 2,
+      "bank": "32",
+      "target": "32F771",
+      "use": "32F73C",
+      "meaning": "Follow nozzle."
+    },
+    {
+      "at": "32F744",
+      "width": 2,
+      "bank": "32",
+      "target": "32F78F",
+      "use": "32F73C",
+      "meaning": "Release."
+    },
+    {
+      "at": "32F746",
+      "width": 2,
+      "bank": "32",
+      "target": "32F771",
+      "use": "32F73C",
+      "meaning": "Mode six also follows."
+    },
+    {
+      "at": "32F748",
+      "width": 2,
+      "bank": "32",
+      "target": "32F771",
+      "use": "32F73C",
+      "meaning": "Mode eight also follows."
+    },
+    {
+      "at": "32F74A",
+      "width": 2,
+      "bank": "32",
+      "target": "32F771",
+      "use": "32F73C",
+      "meaning": "Mode ten also follows."
+    },
+    {
+      "at": "32F783",
+      "width": 2,
+      "bank": "32",
+      "target": "32F7DA",
+      "use": "32F77B",
+      "meaning": "Idle schedules removal."
+    },
+    {
+      "at": "32F785",
+      "width": 2,
+      "bank": "32",
+      "target": "32F794",
+      "use": "32F77B",
+      "meaning": "Outward motion."
+    },
+    {
+      "at": "32F787",
+      "width": 2,
+      "bank": "32",
+      "target": "32F794",
+      "use": "32F77B",
+      "meaning": "Return motion."
+    },
+    {
+      "at": "32F789",
+      "width": 2,
+      "bank": "32",
+      "target": "32F794",
+      "use": "32F77B",
+      "meaning": "Between shots still integrates."
+    },
+    {
+      "at": "32F78B",
+      "width": 2,
+      "bank": "32",
+      "target": "32F7DA",
+      "use": "32F77B",
+      "meaning": "Cooldown schedules removal."
+    },
+    {
+      "at": "32F78D",
+      "width": 2,
+      "bank": "32",
+      "target": "32F7DA",
+      "use": "32F77B",
+      "meaning": "Break phase schedules removal."
+    },
+    {
+      "at": "32F790",
+      "width": 3,
+      "bank": "02",
+      "target": "02D928",
+      "use": "32F78F",
+      "meaning": "Clear the slot header and status words."
+    },
+    {
+      "at": "32F7D6",
+      "width": 3,
+      "bank": "02",
+      "target": "02D78E",
+      "use": "32F7D5",
+      "meaning": "Signed position integration in 1/256 pixel units."
+    },
+    {
+      "at": "13D198",
+      "width": 3,
+      "bank": "02",
+      "target": "02D8A7",
+      "use": "13D197",
+      "meaning": "Allocate a free 64-byte actor slot."
+    },
+    {
+      "at": "13D1C1",
+      "width": 2,
+      "bank": "13",
+      "target": "13D1CD",
+      "use": "13D1C0",
+      "meaning": "Set up ordinal-dependent position."
+    },
+    {
+      "at": "13C9B9",
+      "width": 2,
+      "bank": "13",
+      "target": "13C9C5",
+      "use": "13C996",
+      "meaning": "Check request."
+    },
+    {
+      "at": "13C9BB",
+      "width": 2,
+      "bank": "13",
+      "target": "13CA00",
+      "use": "13C996",
+      "meaning": "Move outward."
+    },
+    {
+      "at": "13C9BD",
+      "width": 2,
+      "bank": "13",
+      "target": "13CA25",
+      "use": "13C996",
+      "meaning": "Return and fire."
+    },
+    {
+      "at": "13C9BF",
+      "width": 2,
+      "bank": "13",
+      "target": "13CA35",
+      "use": "13C996",
+      "meaning": "Check repetition."
+    },
+    {
+      "at": "13C9C1",
+      "width": 2,
+      "bank": "13",
+      "target": "13CA7C",
+      "use": "13C996",
+      "meaning": "Cooldown."
+    },
+    {
+      "at": "13C9C3",
+      "width": 2,
+      "bank": "13",
+      "target": "13CA89",
+      "use": "13C996",
+      "meaning": "Break."
+    },
+    {
+      "at": "13C9D8",
+      "width": 2,
+      "bank": "13",
+      "target": "13D197",
+      "use": "13C9D7",
+      "meaning": "Allocate link 0."
+    },
+    {
+      "at": "13C9DD",
+      "width": 2,
+      "bank": "13",
+      "target": "13D197",
+      "use": "13C9DC",
+      "meaning": "Allocate link 1."
+    },
+    {
+      "at": "13C9E2",
+      "width": 2,
+      "bank": "13",
+      "target": "13D197",
+      "use": "13C9E1",
+      "meaning": "Allocate link 2."
+    },
+    {
+      "at": "80FAE3",
+      "width": 2,
+      "bank": "80",
+      "target": "80FCC9",
+      "use": "80DD24",
+      "meaning": "Parent selector $5A, at $FA2F + $B4."
+    },
+    {
+      "at": "80FCCA",
+      "width": 3,
+      "bank": "13",
+      "target": "13C5FD",
+      "use": "80FCC9",
+      "meaning": "Press Disposer controller."
+    },
+    {
+      "at": "13C603",
+      "width": 2,
+      "bank": "13",
+      "target": "13C60F",
+      "use": "13C5FF",
+      "meaning": "Mode zero initializes the parent and its attachments."
+    },
+    {
+      "at": "13C605",
+      "width": 2,
+      "bank": "13",
+      "target": "13C7C5",
+      "use": "13C5FF",
+      "meaning": "Mode two dispatches the body part."
+    },
+    {
+      "at": "13C649",
+      "width": 2,
+      "bank": "13",
+      "target": "13CD2D",
+      "use": "13C648",
+      "meaning": "Create the nozzle."
+    },
+    {
+      "at": "13C7CD",
+      "width": 2,
+      "bank": "13",
+      "target": "13C97B",
+      "use": "13C7C7",
+      "meaning": "The nozzle uses action two in parent mode two."
+    },
+    {
+      "at": "13C615",
+      "width": 2,
+      "bank": "13",
+      "target": "13C623",
+      "use": "13C611",
+      "meaning": "Encounter owner initialization."
+    },
+    {
+      "at": "13C61B",
+      "width": 2,
+      "bank": "13",
+      "target": "13C6E6",
+      "use": "13C611",
+      "meaning": "Nozzle initialization."
+    }
+  ],
+  "gaps": [
+    "Static reachability and controller ordering only. Ordinary scans proceed by slot address. The same link can see a different velocity at reversal depending on whether the nozzle updates before it. Exact positions require a slot trace.",
+    "Allocation failure returns with 16-bit indexes because $13:D19B skips $13:D1CA. The one-byte LDY operands at $13:C9DA, $13:C9DF and $13:C9FA assume successful allocation. A failure can change instruction boundaries, so graceful omission or retry cannot be inferred. No pool exhaustion was observed dynamically.",
+    "Absolute ROM reads use the startup data bank $06. No full room, damage or rendering simulation was performed."
+  ]
+}

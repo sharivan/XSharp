@@ -1,0 +1,1008 @@
+{
+  "id": "x2-actor-41",
+  "game": "X2",
+  "title": "Stage $05 falling map blocks, type 3 ID $41 and type 0 owner $15",
+  "summary": "X2 USA has no direct type 3 ID $41 in the 13 event streams. Stage $05 native index 59 at $29:E75D places type 0 ID $15 with parameter zero at (3960,400), confirmed in events/native.json. It creates $41 children through $03:EA34 while player X is in [$1018,$14D8). It draws six distinct camera-relative columns before checking the outstanding count, even when all six are full. An allocation or bounds failure consumes a retry without changing the candidate. A locked or full column terminates the batch. Alarm changes increase the speed of future children. The falling body either explodes on contact or lands, increments a column counter and copies live map words from 512 pixels below. The first update can integrate twice. The controller uses M8/X8 for normal dispatch, data bank $06 for tables, program bank $03 for local words, and long accesses to the shared counters and map.",
+  "sources": [
+    "XSharp.LevelSandbox/Assets/Levels/X2/05.xlevel",
+    "docs/enemies/native/review/X2-BleckerSpotlight.md",
+    "XSharp.Enemies.X2/Enemies/Functional/BleckerSpotlight.cs",
+    "XSharp.Enemies.X2/Enemies/Functional/Blecker.cs",
+    "XSharp.Enemies.X2/Module.cs",
+    "XSharp.Enemies.X2/Roster.cs",
+    "XSharp.Enemies.X2/X2ActorDispatcher.cs",
+    "XSharp/Engine/BaseEngine.cs"
+  ],
+  "blocks": [
+    {
+      "at": "80D1C1",
+      "count": 16,
+      "m": 8,
+      "x": 8,
+      "role": "Ordinary type 3 pass in the bank $80 mirror.",
+      "notes": {
+        "80D1C3": "First of fifteen $40-byte records.",
+        "80D1C6": "D becomes the actor base.",
+        "80D1C7": "Reset to M8/X8.",
+        "80D1CB": "Skip an inactive body.",
+        "80D1CD": "Call position snapshot and dispatch.",
+        "80D1D8": "Step $40 bytes.",
+        "80D1DE": "Stop before $10D8."
+      }
+    },
+    {
+      "at": "80D211",
+      "count": 12,
+      "m": 8,
+      "x": 8,
+      "role": "Save previous coordinates and dispatch by doubled ID.",
+      "notes": {
+        "80D215": "Previous integer X.",
+        "80D219": "Previous integer Y.",
+        "80D21F": "Reset visibility bit seven.",
+        "80D221": "Read +$0A.",
+        "80D225": "Offset $82 selects $80:FC10 for ID $41."
+      }
+    },
+    {
+      "at": "80FD9F",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Type 3 ID $41 bridge.",
+      "notes": {
+        "80FD9F": "Enter bank $03 in M8/X8.",
+        "80FDA3": "Return to the type 3 pass."
+      }
+    },
+    {
+      "at": "03CD6F",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Child lifecycle.",
+      "notes": {
+        "03CD6F": "Use +$01 as an even byte offset.",
+        "03CD71": "Select the bank $03 word.",
+        "03CD74": "Return to the bridge."
+      }
+    },
+    {
+      "at": "03CD79",
+      "count": 37,
+      "m": 8,
+      "x": 8,
+      "role": "Initialize, integrate once and test for early release.",
+      "notes": {
+        "03CD79": "$00:DA22 writes phase two and clears motion defaults. Returns M8/X8.",
+        "03CD7F": "Damage response index $0E.",
+        "03CD83": "Draw selector six.",
+        "03CD87": "Contact damage one.",
+        "03CD8B": "Initial health two.",
+        "03CD8F": "Clear X velocity.",
+        "03CD94": "X8 takes only the low byte of the doubled speed selector.",
+        "03CD98": "Signed velocity word from $06:D53B.",
+        "03CD9D": "Collision descriptor at $06:D531.",
+        "03CDA3": "Select animation zero.",
+        "03CDA7": "Enter falling phase.",
+        "03CDA9": "First velocity step is part of initialization.",
+        "03CDB6": "Skip the initial terrain probe below Y $0380.",
+        "03CDB8": "Refresh terrain contacts.",
+        "03CDC0": "With no floor hit, execute active processing immediately.",
+        "03CDC4": "Read full owner pointer.",
+        "03CDC6": "Subtract one from the owner count.",
+        "03CDCB": "Release without entering the normal visibility path."
+      }
+    },
+    {
+      "at": "03CDCE",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "Active phase.",
+      "notes": {
+        "03CDCE": "Read substate.",
+        "03CDD0": "Use the byte offset directly.",
+        "03CDD3": "Even a substate that clears the slot returns here for the visibility check."
+      }
+    },
+    {
+      "at": "03CDE0",
+      "count": 7,
+      "m": 8,
+      "x": 8,
+      "role": "Falling phase tests the end of the region.",
+      "notes": {
+        "03CDE5": "Same X threshold as the owner.",
+        "03CDEA": "Below $14D8 process motion.",
+        "03CDEC": "Request a body explosion.",
+        "03CDF0": "Release without decrementing the owner count."
+      }
+    },
+    {
+      "at": "03CDF3",
+      "count": 25,
+      "m": 8,
+      "x": 8,
+      "role": "Falling, landing and damage tests.",
+      "notes": {
+        "03CDF3": "Fixed velocity, no acceleration. On initialization this can be a second step.",
+        "03CE00": "Ordinary floor probe starts at Y $0560.",
+        "03CE02": "Refresh contacts with status restored on return.",
+        "03CE0A": "Bit two indicates floor.",
+        "03CE0E": "Arm the landing phase.",
+        "03CE12": "Choose animation one. Contact tests still run this tick.",
+        "03CE16": "Check weapons. Ordinary paths return M8/X8.",
+        "03CE20": "A hit and zero remaining HP requests destruction.",
+        "03CE22": "Otherwise check body contact.",
+        "03CE26": "A zero return proceeds to the explicit player test.",
+        "03CE28": "Request an explosion.",
+        "03CE2E": "Phase four supersedes a same-tick landing decision."
+      }
+    },
+    {
+      "at": "03CE32",
+      "count": 13,
+      "m": 8,
+      "x": 8,
+      "role": "Explicit overlap and cursor advance.",
+      "notes": {
+        "03CE34": "Pass the player record in X16.",
+        "03CE37": "Carry reports overlap.",
+        "03CE3D": "No overlap only advances the cursor.",
+        "03CE44": "Ignore zero player health.",
+        "03CE46": "Explosion on overlap with a living player.",
+        "03CE4C": "Defer release.",
+        "03CE4E": "Advance the cursor even after a landing or destruction decision."
+      }
+    },
+    {
+      "at": "03CE53",
+      "count": 55,
+      "m": 8,
+      "x": 8,
+      "role": "Landing updates the column and requests a four-word map transfer.",
+      "notes": {
+        "03CE55": "With bit seven clear this returns without ticking the cursor.",
+        "03CE59": "Use the saved owner address.",
+        "03CE5B": "Release one count before the column capacity check.",
+        "03CE65": "Recompute the column as (X-$1030) shifted right five.",
+        "03CE70": "Current column count.",
+        "03CE74": "Compare with the byte limit in bank $06.",
+        "03CE77": "Nonnegative difference redirects to cleanup.",
+        "03CE7A": "Increment once per successful landing.",
+        "03CE92": "Upper left point at X-8,Y-8.",
+        "03CE9E": "X+8 reuses the current Y scratch.",
+        "03CEB3": "Lower left at X-8,Y+8.",
+        "03CEBF": "Lower right reuses Y scratch.",
+        "03CEC6": "Wait in phase six with the column still locked."
+      }
+    },
+    {
+      "at": "03CEC9",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Full column exit.",
+      "notes": {
+        "03CEC9": "Release after owner accounting."
+      }
+    },
+    {
+      "at": "03CECC",
+      "count": 5,
+      "m": 8,
+      "x": 8,
+      "role": "Deferred destruction at offset four.",
+      "notes": {
+        "03CECE": "Load the owner.",
+        "03CED0": "Decrement the owner's child count.",
+        "03CED5": "JSR returns into $CED8 after clearing +$0E and +$0F."
+      }
+    },
+    {
+      "at": "03CED8",
+      "count": 22,
+      "m": 8,
+      "x": 8,
+      "role": "Final phase or continuation after destruction.",
+      "notes": {
+        "03CEDA": "No end marker branches to a cursor tick. Includes the fallthrough from destruction.",
+        "03CEE3": "Below Y $06B0 skip the two final points.",
+        "03CEF1": "Extra row at Y+24.",
+        "03CEF7": "Left point.",
+        "03CF03": "Right point reuses Y scratch.",
+        "03CF08": "Release the column and body."
+      }
+    },
+    {
+      "at": "03CF0B",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Final cursor tick.",
+      "notes": {
+        "03CF0B": "Advance, then return to the outer visibility call."
+      }
+    },
+    {
+      "at": "03CF10",
+      "count": 24,
+      "m": 16,
+      "x": 8,
+      "role": "Read a parallel map row and conditionally copy its word.",
+      "notes": {
+        "03CF10": "Save the M16/X8 entry status.",
+        "03CF18": "Offset scratch Y by 512 pixels.",
+        "03CF21": "Switch D to zero for map helpers.",
+        "03CF22": "Convert coordinates to a map-word offset in X16.",
+        "03CF26": "Read a source word.",
+        "03CF2D": "Zero skips the copy and Y restoration. A right-hand call can inherit the extra 512 pixels.",
+        "03CF36": "Restore Y for nonzero data.",
+        "03CF39": "Compute destination.",
+        "03CF40": "Replace the live map word.",
+        "03CF44": "Notify the update helper.",
+        "03CF4B": "Restore the caller status after D."
+      }
+    },
+    {
+      "at": "03CF4C",
+      "count": 1,
+      "m": 16,
+      "x": 8,
+      "role": "Return from a map request.",
+      "notes": {
+        "03CF4C": "Continue with M16/X8."
+      }
+    },
+    {
+      "at": "03CF4D",
+      "count": 15,
+      "m": 8,
+      "x": 8,
+      "role": "Release column and clear body.",
+      "notes": {
+        "03CF52": "Subtract $1030 from integer X.",
+        "03CF55": "Five shifts divide by 32.",
+        "03CF5A": "Use the low byte as X.",
+        "03CF5F": "Unlock the column.",
+        "03CF63": "Clear +$00, +$02 and +$0E as words via $00:DB5C, bypassing event-link reset."
+      }
+    },
+    {
+      "at": "80CFA1",
+      "count": 16,
+      "m": 8,
+      "x": 8,
+      "role": "Type 0 owner pass.",
+      "notes": {
+        "80CFA3": "Start at $1518.",
+        "80CFA6": "D points to the current controller.",
+        "80CFA7": "M8/X8 before dispatch.",
+        "80CFAB": "Skip inactive slots.",
+        "80CFAD": "Call the dispatcher.",
+        "80CFB8": "Step $30 bytes.",
+        "80CFBE": "Stop before $1818."
+      }
+    },
+    {
+      "at": "80CFF1",
+      "count": 12,
+      "m": 8,
+      "x": 8,
+      "role": "Type 0 dispatch.",
+      "notes": {
+        "80CFF5": "Snapshot coordinates.",
+        "80CFFF": "Clear visibility bit seven.",
+        "80D001": "Owner ID $15.",
+        "80D005": "Use doubled ID as an offset in $80:F59A."
+      }
+    },
+    {
+      "at": "80F635",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Owner bridge.",
+      "notes": {
+        "80F635": "Call the type 0 owner.",
+        "80F639": "Return to the pass."
+      }
+    },
+    {
+      "at": "03E938",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Type 0 ID $15 owner.",
+      "notes": {
+        "03E938": "Lifecycle offset.",
+        "03E93A": "Select initializer or normal processing."
+      }
+    },
+    {
+      "at": "03E942",
+      "count": 11,
+      "m": 8,
+      "x": 8,
+      "role": "Reset column arrays and owner state.",
+      "notes": {
+        "03E944": "Phase two for future calls.",
+        "03E946": "Clear child count.",
+        "03E948": "Start in tier zero.",
+        "03E94A": "Clear previous sample.",
+        "03E950": "Clear height and lock arrays.",
+        "03E955": "$4C bytes at $7F:CD90..CDDB.",
+        "03E957": "Fall through on the first update."
+      }
+    },
+    {
+      "at": "03E959",
+      "count": 19,
+      "m": 8,
+      "x": 8,
+      "role": "Signal changes and player X gates.",
+      "notes": {
+        "03E95C": "Ignore zero alarm samples.",
+        "03E960": "Also ignore an unchanged sample.",
+        "03E962": "Count changes to a nonzero value.",
+        "03E96A": "Saturate tier at four.",
+        "03E974": "Below X $1018 store the sample without drawing candidates.",
+        "03E97E": "Spawn range ends before X $14D8.",
+        "03E980": "Clear owner via $00:DB5C without resetting the event link."
+      }
+    },
+    {
+      "at": "03E985",
+      "count": 10,
+      "m": 8,
+      "x": 8,
+      "role": "Draw distinct candidate columns.",
+      "notes": {
+        "03E985": "Zero accepted count in scratch.",
+        "03E988": "Draw a byte, preserving caller widths.",
+        "03E98C": "Mask to 0..15.",
+        "03E993": "Accept after checking all earlier entries.",
+        "03E997": "Duplicate means another draw.",
+        "03E99A": "Compare the next earlier choice."
+      }
+    },
+    {
+      "at": "03E99C",
+      "count": 10,
+      "m": 8,
+      "x": 8,
+      "role": "Fill six candidates and remember the alarm sample.",
+      "notes": {
+        "03E99C": "Store the distinct choice.",
+        "03E9A6": "Always prepare six before checking how many slots are needed.",
+        "03E9A8": "Try to replenish.",
+        "03E9AB": "Below-range branch arrives M16, spawn path M8. Normalize to M8.",
+        "03E9B0": "Record this sample."
+      }
+    },
+    {
+      "at": "03E9B3",
+      "count": 6,
+      "m": 8,
+      "x": 8,
+      "role": "Attempt budget.",
+      "notes": {
+        "03E9B6": "Six minus the current child count, in eight bits.",
+        "03E9BB": "No allocation when all six are accounted for."
+      }
+    },
+    {
+      "at": "03E9BE",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Find a free type 3 slot.",
+      "notes": {
+        "03E9BE": "First entry M8/X8, retries M8/X16. The callee starts with REP #$30 and returns M8/X16 either way."
+      }
+    },
+    {
+      "at": "03E9C2",
+      "count": 62,
+      "m": 8,
+      "x": 16,
+      "role": "Admit a candidate and create ID $41.",
+      "notes": {
+        "03E9C2": "No free slot consumes an attempt.",
+        "03E9C7": "Store the owner's D before position checks.",
+        "03E9CA": "Save child address in scratch.",
+        "03E9D3": "Index the candidate array by the current child count. A failed attempt reuses that index.",
+        "03E9DC": "Multiply by 32.",
+        "03E9E1": "Add camera X, align down to 32 and subtract 128.",
+        "03E9EE": "Reject below $1040.",
+        "03E9F3": "Reject at or above $14C1.",
+        "03E9F9": "Center X on a column from $1050 through $14D0.",
+        "03EA06": "Y is camera Y minus 64, aligned down to 32.",
+        "03EA15": "Keep the slot in Y.",
+        "03EA16": "Column index (integer X-$1030)>>5 lies in 1..37.",
+        "03EA1D": "An occupied column ends the whole attempt loop.",
+        "03EA26": "A full column also ends it.",
+        "03EA2A": "Lock the column.",
+        "03EA2F": "Activate the free record.",
+        "03EA34": "Write type 3 ID $41.",
+        "03EA39": "Inherit the current speed tier.",
+        "03EA3C": "Only successful admission raises the count.",
+        "03EA3E": "Normalize A8 after allocation failure, rejection or success.",
+        "03EA45": "Retry while the original budget remains."
+      }
+    },
+    {
+      "at": "03EA48",
+      "count": 2,
+      "m": 8,
+      "x": 16,
+      "role": "Finish the attempt loop.",
+      "notes": {
+        "03EA48": "Reset X8 on return."
+      }
+    },
+    {
+      "at": "00DAE5",
+      "count": 13,
+      "m": 8,
+      "x": 8,
+      "role": "Type 3 allocator.",
+      "notes": {
+        "00DAE5": "Normalize M16/X16 on first and later calls.",
+        "00DAEA": "Check occupancy and phase together.",
+        "00DAED": "Zero first word selects this slot.",
+        "00DAF1": "Step $40 bytes.",
+        "00DAF8": "Stop before $10D8.",
+        "00DAFC": "Failure returns A=1 with X16."
+      }
+    },
+    {
+      "at": "00DAFF",
+      "count": 2,
+      "m": 16,
+      "x": 16,
+      "role": "Free slot exit.",
+      "notes": {
+        "00DAFF": "Set M8 and Z, preserving X16."
+      }
+    }
+  ],
+  "fields": [
+    {
+      "base": "Type 3 ID $41, D=$0D18+$40*slot",
+      "offset": "+$00",
+      "size": 1,
+      "meaning": "Activation byte incremented only after successful admission. The allocator tests a whole word.",
+      "refs": [
+        "03EA2F",
+        "80D1C9",
+        "00DAEA",
+        "03CF63"
+      ]
+    },
+    {
+      "base": "Type 3 ID $41, D=$0D18+$40*slot",
+      "offset": "+$01",
+      "size": 1,
+      "meaning": "Lifecycle offset zero on creation, two after generic initialization.",
+      "refs": [
+        "03CD6F",
+        "03CD79"
+      ]
+    },
+    {
+      "base": "Type 3 ID $41, D=$0D18+$40*slot",
+      "offset": "+$02",
+      "size": 1,
+      "meaning": "Even offset into falling, landing, destruction or final handling.",
+      "refs": [
+        "03CDA7",
+        "03CDCE",
+        "03CE0E",
+        "03CE2E",
+        "03CE4C",
+        "03CEC6"
+      ]
+    },
+    {
+      "base": "Type 3 ID $41, D=$0D18+$40*slot",
+      "offset": "+$04",
+      "size": 3,
+      "meaning": "X fraction followed by integer word. Spawn writes only the integer. Column calculation reads the integer.",
+      "refs": [
+        "03E9F9",
+        "80D213",
+        "03CE62",
+        "03CF4F"
+      ]
+    },
+    {
+      "base": "Type 3 ID $41, D=$0D18+$40*slot",
+      "offset": "+$07",
+      "size": 3,
+      "meaning": "Y fraction and integer word. Spawn aligns the integer to a 32-pixel row and leaves the fraction in place.",
+      "refs": [
+        "03EA06",
+        "80D217",
+        "03CDAF",
+        "03CDF9",
+        "03CEDE"
+      ]
+    },
+    {
+      "base": "Type 3 ID $41, D=$0D18+$40*slot",
+      "offset": "+$0A",
+      "size": 1,
+      "meaning": "Local ID $41 supplied by the owner.",
+      "refs": [
+        "03EA32",
+        "03EA34",
+        "80D221"
+      ]
+    },
+    {
+      "base": "Type 3 ID $41, D=$0D18+$40*slot",
+      "offset": "+$0E",
+      "size": 1,
+      "meaning": "Visibility. The dispatcher clears bit seven. $00:D859 can set $81 on the in-window branch after a substate clears the slot.",
+      "refs": [
+        "80D21F",
+        "03CDD3"
+      ]
+    },
+    {
+      "base": "Type 3 ID $41, D=$0D18+$40*slot",
+      "offset": "+$0F",
+      "size": 1,
+      "meaning": "Bit seven gates landing and finalization. $00:DB5C clears this byte with +$0E.",
+      "refs": [
+        "03CE53",
+        "03CED5",
+        "03CED8",
+        "03CF63"
+      ]
+    },
+    {
+      "base": "Type 3 ID $41, D=$0D18+$40*slot",
+      "offset": "+$12",
+      "size": 1,
+      "meaning": "Draw selector six. The in-window path uses the bank $00 word at $D895 and queues a record address when the $0800 list count is below 32.",
+      "refs": [
+        "03CD83",
+        "03CDD3"
+      ]
+    },
+    {
+      "base": "Type 3 ID $41, D=$0D18+$40*slot",
+      "offset": "+$13",
+      "size": 1,
+      "meaning": "Animation countdown. Landing selects duration one and advances once that update.",
+      "refs": [
+        "03CE12",
+        "03CE4E"
+      ]
+    },
+    {
+      "base": "Type 3 ID $41, D=$0D18+$40*slot",
+      "offset": "+$1A",
+      "size": 2,
+      "meaning": "Horizontal velocity zero.",
+      "refs": [
+        "03CD8F",
+        "03CDA9"
+      ]
+    },
+    {
+      "base": "Type 3 ID $41, D=$0D18+$40*slot",
+      "offset": "+$1C",
+      "size": 2,
+      "meaning": "Signed 8.8 velocity subtracted from Y. Five words at $06:D53B provide downward steps of 2 through 6 pixels for speed tiers zero through four.",
+      "refs": [
+        "03CD95",
+        "03CD98",
+        "03CDA9",
+        "03CDF3"
+      ]
+    },
+    {
+      "base": "Type 3 ID $41, D=$0D18+$40*slot",
+      "offset": "+$20",
+      "size": 2,
+      "meaning": "Collision descriptor at $06:D531, centered with half-extents of 16.",
+      "refs": [
+        "03CD9D",
+        "03CE37"
+      ]
+    },
+    {
+      "base": "Type 3 ID $41, D=$0D18+$40*slot",
+      "offset": "+$22",
+      "size": 4,
+      "meaning": "Previous integer X and Y.",
+      "refs": [
+        "80D215",
+        "80D219"
+      ]
+    },
+    {
+      "base": "Type 3 ID $41, D=$0D18+$40*slot",
+      "offset": "+$26",
+      "size": 1,
+      "meaning": "Contact damage one.",
+      "refs": [
+        "03CD87",
+        "03CE22"
+      ]
+    },
+    {
+      "base": "Type 3 ID $41, D=$0D18+$40*slot",
+      "offset": "+$27",
+      "size": 1,
+      "meaning": "HP two. Weapon survival tests low seven bits.",
+      "refs": [
+        "03CD8B",
+        "03CE1C",
+        "03CE1E"
+      ]
+    },
+    {
+      "base": "Type 3 ID $41, D=$0D18+$40*slot",
+      "offset": "+$28",
+      "size": 1,
+      "meaning": "Damage response selector $0E.",
+      "refs": [
+        "03CD7F",
+        "03CE16"
+      ]
+    },
+    {
+      "base": "Type 3 ID $41, D=$0D18+$40*slot",
+      "offset": "+$2B",
+      "size": 1,
+      "meaning": "Floor flag in bit two.",
+      "refs": [
+        "03CDBC",
+        "03CDBE",
+        "03CE06",
+        "03CE08"
+      ]
+    },
+    {
+      "base": "Type 3 ID $41, D=$0D18+$40*slot",
+      "offset": "+$33",
+      "size": 2,
+      "meaning": "16-bit owner slot address from D. The child uses this directly as a low WRAM base without checking owner identity.",
+      "refs": [
+        "03E9C7",
+        "03CDC4",
+        "03CDC6",
+        "03CE59",
+        "03CE5B",
+        "03CECE",
+        "03CED0"
+      ]
+    },
+    {
+      "base": "Type 3 ID $41, D=$0D18+$40*slot",
+      "offset": "+$36",
+      "size": 1,
+      "meaning": "Speed tier inherited at creation. Already falling children do not resample the alarm.",
+      "refs": [
+        "03EA39",
+        "03CD91",
+        "03CD94"
+      ]
+    },
+    {
+      "base": "Type 0 ID $15, D=$1518+$30*slot",
+      "offset": "+$01",
+      "size": 1,
+      "meaning": "Offset zero resets both arrays and two processes the signal.",
+      "refs": [
+        "03E938",
+        "03E944"
+      ]
+    },
+    {
+      "base": "Type 0 ID $15, D=$1518+$30*slot",
+      "offset": "+$1F",
+      "size": 1,
+      "meaning": "Previous alarm sample.",
+      "refs": [
+        "03E94A",
+        "03E95E",
+        "03E9B0"
+      ]
+    },
+    {
+      "base": "Type 0 ID $15, D=$1518+$30*slot",
+      "offset": "+$26",
+      "size": 1,
+      "meaning": "Outstanding count and next candidate index. A landing decrements this before releasing the column.",
+      "refs": [
+        "03E946",
+        "03E9B6",
+        "03E9CD",
+        "03EA3C",
+        "03CDC6",
+        "03CE5B",
+        "03CED0"
+      ]
+    },
+    {
+      "base": "Type 0 ID $15, D=$1518+$30*slot",
+      "offset": "+$27",
+      "size": 6,
+      "meaning": "Six distinct low nibbles from random draws. Units are 32-pixel columns.",
+      "refs": [
+        "03E995",
+        "03E99C",
+        "03E9D3"
+      ]
+    },
+    {
+      "base": "Type 0 ID $15, D=$1518+$30*slot",
+      "offset": "+$2F",
+      "size": 1,
+      "meaning": "Speed tier increments when the alarm changes to a nonzero value. Saturates at four.",
+      "refs": [
+        "03E948",
+        "03E962",
+        "03E96A",
+        "03EA37"
+      ]
+    },
+    {
+      "base": "Low WRAM mirror",
+      "offset": "+$1F57",
+      "size": 1,
+      "meaning": "Alarm byte incremented by the stage spotlight at $29:99FF, cleared on recovery at $29:9A9B.",
+      "refs": [
+        "03E959",
+        "03E9AD"
+      ]
+    },
+    {
+      "base": "WRAM bank $7F",
+      "offset": "+$CD90",
+      "size": 38,
+      "meaning": "Column counts. Capacities are bytes starting at $06:E6EE. The center limits use columns 1..37. Columns 29 and 34 have zero capacity, so either candidate terminates the batch even with no prior landings.",
+      "refs": [
+        "03E950",
+        "03EA1F",
+        "03EA23",
+        "03CE70",
+        "03CE74",
+        "03CE7A"
+      ]
+    },
+    {
+      "base": "WRAM bank $7F",
+      "offset": "+$CDB6",
+      "size": 38,
+      "meaning": "One lock byte per column. Set before activation, cleared during release.",
+      "refs": [
+        "03E950",
+        "03EA19",
+        "03EA2A",
+        "03CF5F"
+      ]
+    },
+    {
+      "base": "Absolute scratch",
+      "offset": "+$0000",
+      "size": 4,
+      "meaning": "Map request X and Y words. The source lookup adds 512 pixels to Y.",
+      "refs": [
+        "03CE86",
+        "03CE8F",
+        "03CF14",
+        "03CF1B",
+        "03CF36"
+      ]
+    },
+    {
+      "base": "WRAM bank $7E, indexed map",
+      "offset": "+$2800",
+      "size": 2,
+      "meaning": "Word indexed by X. $08:CC3C computes scene ID times 512 plus twice the within-scene cell from $7E:E800 and the 16-pixel coordinates.",
+      "refs": [
+        "03CF26",
+        "03CF40"
+      ]
+    }
+  ],
+  "pointers": [
+    {
+      "at": "80FC10",
+      "width": 2,
+      "bank": "80",
+      "target": "80FD9F",
+      "use": "80D225",
+      "meaning": "Unique word for this veneer among the 128 possible doubled byte offsets."
+    },
+    {
+      "at": "80FDA0",
+      "width": 3,
+      "bank": "03",
+      "target": "03CD6F",
+      "use": "80FD9F",
+      "meaning": "Long call from the ID $41 bridge."
+    },
+    {
+      "at": "03CD75",
+      "width": 2,
+      "bank": "03",
+      "target": "03CD79",
+      "use": "03CD71",
+      "meaning": "Initialize."
+    },
+    {
+      "at": "03CD77",
+      "width": 2,
+      "bank": "03",
+      "target": "03CDCE",
+      "use": "03CD71",
+      "meaning": "Active processing."
+    },
+    {
+      "at": "03CDD8",
+      "width": 2,
+      "bank": "03",
+      "target": "03CDE0",
+      "use": "03CDD0",
+      "meaning": "Falling."
+    },
+    {
+      "at": "03CDDA",
+      "width": 2,
+      "bank": "03",
+      "target": "03CE53",
+      "use": "03CDD0",
+      "meaning": "Landing."
+    },
+    {
+      "at": "03CDDC",
+      "width": 2,
+      "bank": "03",
+      "target": "03CECC",
+      "use": "03CDD0",
+      "meaning": "Deferred destruction."
+    },
+    {
+      "at": "03CDDE",
+      "width": 2,
+      "bank": "03",
+      "target": "03CED8",
+      "use": "03CDD0",
+      "meaning": "Final map handling."
+    },
+    {
+      "at": "80F5C4",
+      "width": 2,
+      "bank": "80",
+      "target": "80F635",
+      "use": "80D005",
+      "meaning": "Bank $80 word for type 0 ID $15."
+    },
+    {
+      "at": "80F636",
+      "width": 3,
+      "bank": "03",
+      "target": "03E938",
+      "use": "80F635",
+      "meaning": "Long call to the spawning controller."
+    },
+    {
+      "at": "03E93E",
+      "width": 2,
+      "bank": "03",
+      "target": "03E942",
+      "use": "03E93A",
+      "meaning": "Prepare both arrays."
+    },
+    {
+      "at": "03E940",
+      "width": 2,
+      "bank": "03",
+      "target": "03E959",
+      "use": "03E93A",
+      "meaning": "Process the alarm and region gates."
+    },
+    {
+      "at": "03E9A9",
+      "width": 2,
+      "bank": "03",
+      "target": "03E9B3",
+      "use": "03E9A8",
+      "meaning": "Replenish after candidate selection."
+    },
+    {
+      "at": "03E9BF",
+      "width": 3,
+      "bank": "00",
+      "target": "00DAE5",
+      "use": "03E9BE",
+      "meaning": "Find free type 3 record."
+    },
+    {
+      "at": "03CDD4",
+      "width": 3,
+      "bank": "00",
+      "target": "00D859",
+      "use": "03CDD3",
+      "meaning": "Visibility pass after the active substate."
+    },
+    {
+      "at": "03CDAA",
+      "width": 3,
+      "bank": "00",
+      "target": "00D9AF",
+      "use": "03CDA9",
+      "meaning": "Apply velocity and preserve status."
+    },
+    {
+      "at": "03CE13",
+      "width": 3,
+      "bank": "08",
+      "target": "08C690",
+      "use": "03CE12",
+      "meaning": "Select landing script one."
+    },
+    {
+      "at": "03CE4F",
+      "width": 3,
+      "bank": "08",
+      "target": "08C673",
+      "use": "03CE4E",
+      "meaning": "Advance after contact decisions."
+    },
+    {
+      "at": "03CE93",
+      "width": 2,
+      "bank": "03",
+      "target": "03CF10",
+      "use": "03CE92",
+      "meaning": "First of four map requests."
+    },
+    {
+      "at": "03CED6",
+      "width": 2,
+      "bank": "03",
+      "target": "03CF4D",
+      "use": "03CED5",
+      "meaning": "Local release returns into the final phase."
+    },
+    {
+      "at": "03CF23",
+      "width": 3,
+      "bank": "08",
+      "target": "08CC28",
+      "use": "03CF22",
+      "meaning": "Resolve a scene and map offset."
+    },
+    {
+      "at": "03CF45",
+      "width": 3,
+      "bank": "00",
+      "target": "00B69A",
+      "use": "03CF44",
+      "meaning": "Queue an update at a visible map position."
+    },
+    {
+      "at": "03CF64",
+      "width": 3,
+      "bank": "00",
+      "target": "00DB5C",
+      "use": "03CF63",
+      "meaning": "Clear three words directly."
+    }
+  ],
+  "gaps": [
+    "The falling-block description follows motion and map writes. This investigation established one static spawning route and did not test in-game activation, collision outcomes, draw order or stage completion.",
+    "The hosted BleckerSpotlight.AlarmRaised returns a Boolean used by Blecker. The owner at $03:E959 compares successive alarm bytes and can distinguish one from two. A Boolean alone loses that transition. I found no matching owner and map-copy controller in the reviewed X2 module, roster or dispatcher. The native event tuple establishes placement only. HunterBaseStudio's docs/XSHARP_LEVEL_ASSETS.md distinguishes imported native events from runtime actors. Preserve the type 0 marker and model its type 3 children as runtime allocations.",
+    "Control timing uses family $77 from $06:A3CD. The pointer at $2F:A165 resolves to $2F:DD16. Landing script one begins with duration one and flag zero at $2F:DD28. The same-tick advance loads duration 16 and bit seven at $2F:DD2B. Thus $CE53 can process the landing next call and $CED8 can retire it on the following call. No assumption of a 16-update wait is required.",
+    "The region exit at $03:CDF0 does not decrement owner +$26. Other exits can touch an unchecked owner address, and deferred destruction returns into a cursor update after release. Verify slot reuse and actual execution order before attributing a visible effect. Zero source words leave scratch Y offset for the next paired lookup. Which stage cells exercise this path remains unverified."
+  ]
+}

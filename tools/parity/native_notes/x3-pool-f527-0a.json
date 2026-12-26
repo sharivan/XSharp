@@ -1,0 +1,662 @@
+{
+  "id": "x3-pool-f527-0a",
+  "game": "X3",
+  "title": "Delayed camera-center effect from player action $5A",
+  "summary": "X3 USA SHA-1 b226f7ec59283b05c1e276e2f433893f45027cac. The type 1 placement inventory contains no $0A row. Player action $5A substate $1C provides an explicit producer after a 20-count delay. Its only attempt selects subtype one and advances the parent even if all 40 records are occupied. On the first actual effect dispatch the actor takes a world-space snapshot of the view center. It waits 32 further controller calls, then either retires on a stored negative flag or advances its script and submits. A positive slot does not advance in the restricted pass. The same numeric ID written through $02:D8A7 or $02:D8DE belongs to a different pool. XSharp comparisons should count controller invocations separately from rendered frames and model a failed request without retry.",
+  "sources": [
+    "docs/parity/native-code/x3/x3-service-04a407.md",
+    "docs/parity/native-code/x3/x3-proximity.md",
+    "docs/parity/native-code/x3/x3-actor-helit.md",
+    "docs/parity/native-code/x3/x3-player-states.md",
+    "MegaEDXCore/MegaEDX/MMXCore.cs"
+  ],
+  "blocks": [
+    {
+      "at": "80DA16",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "Choose the restricted small-object pass.",
+      "notes": {
+        "80DA16": "A nonzero gate at $1F29 selects the pass with an activity sign test.",
+        "80DA19": "Zero chooses the ordinary pass.",
+        "80DA1B": "Only negative activity bytes receive a controller call in this pass.",
+        "80DA1E": "Do not also process the ordinary pass."
+      }
+    },
+    {
+      "at": "80DA20",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Select the ordinary small-object pass.",
+      "notes": {
+        "80DA20": "Dispatch every nonzero slot in order."
+      }
+    },
+    {
+      "at": "80DB07",
+      "count": 19,
+      "m": 8,
+      "x": 8,
+      "role": "Ordinary type 1 pass in the $80 LoROM mirror.",
+      "notes": {
+        "80DB09": "First of forty slots.",
+        "80DB0C": "The slot is the direct page.",
+        "80DB0D": "Set both widths to byte before reading the slot.",
+        "80DB11": "Skip zero activity.",
+        "80DB15": "Clear the old submission high bit.",
+        "80DB17": "Read the ID from +$0A.",
+        "80DB1A": "Double it into a byte offset.",
+        "80DB1B": "ID $0A selects word $80:F53B.",
+        "80DB1E": "Restore word A and clear carry for the pool stride.",
+        "80DB21": "Advance $20 bytes.",
+        "80DB24": "Stop at exclusive end $1D18.",
+        "80DB27": "Repeat below the limit."
+      }
+    },
+    {
+      "at": "80DB2C",
+      "count": 14,
+      "m": 8,
+      "x": 8,
+      "role": "Restricted pass through the same type 1 directory.",
+      "notes": {
+        "80DB2E": "Restart at $1818.",
+        "80DB32": "Use byte A and indices.",
+        "80DB36": "Skip inactive records.",
+        "80DB38": "A positive activity byte bypasses logic and can only resubmit.",
+        "80DB3C": "Negative activity permits a fresh controller pass.",
+        "80DB3E": "Read the same family-local selector.",
+        "80DB42": "Use the same bank-relative directory.",
+        "80DB45": "Go to the slot advance."
+      }
+    },
+    {
+      "at": "80DB47",
+      "count": 10,
+      "m": 8,
+      "x": 8,
+      "role": "Restricted resubmission and slot advance.",
+      "notes": {
+        "80DB49": "Without bit 7 set at +$0E the positive slot does nothing.",
+        "80DB4B": "Submit the previous state without touching the controller timer.",
+        "80DB52": "Stride $20.",
+        "80DB58": "Continue through the forty-slot pool."
+      }
+    },
+    {
+      "at": "80F5E1",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Type 1 ID $0A bridge.",
+      "notes": {
+        "80F5E1": "Use the long target under bank $01.",
+        "80F5E5": "Return to the selected small-object loop."
+      }
+    },
+    {
+      "at": "01F56E",
+      "count": 25,
+      "m": 8,
+      "x": 8,
+      "role": "Capture the view center exactly once.",
+      "notes": {
+        "01F570": "Any nonzero local phase skips initialization.",
+        "01F572": "Advance zero to one.",
+        "01F576": "Write flags $32.",
+        "01F57C": "Parameter zero preserves the zero in A.",
+        "01F580": "Set +$18 to zero or $60. The reviewed player producer supplies one and selects $60.",
+        "01F582": "Enable word A and clear carry for X addition.",
+        "01F58A": "Set integer X to primary camera X plus 128.",
+        "01F593": "Set integer Y to primary camera Y plus 112. The two fractional bytes are untouched.",
+        "01F599": "Start the waiting counter at 32.",
+        "01F59D": "Use script group $19.",
+        "01F5A1": "Tail-call selector zero initialization. The initial pass does not submit the slot or consume a hold tick."
+      }
+    },
+    {
+      "at": "01F5A5",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "Hold for 32 additional dispatches.",
+      "notes": {
+        "01F5A7": "The countdown must already be zero before the terminal flag is tested.",
+        "01F5A9": "Decrement and return even when reaching zero.",
+        "01F5AB": "The first possible flag check is controller invocation 34 including initialization."
+      }
+    },
+    {
+      "at": "01F5AC",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Retire on the previously stored script flag.",
+      "notes": {
+        "01F5AE": "A clear sign bit continues.",
+        "01F5B0": "Tail-call the direct release entry. It clears slot header words and does not consult a marker at +$0C."
+      }
+    },
+    {
+      "at": "01F5B4",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Advance the script before submission.",
+      "notes": {
+        "01F5B4": "Only the old flag gated this call. A newly negative flag is observed on the next logic pass.",
+        "01F5B8": "Submit the original world coordinate relative to the current camera. A failed draw test alone does not select retirement."
+      }
+    },
+    {
+      "at": "02D928",
+      "count": 6,
+      "m": 8,
+      "x": 8,
+      "role": "Marker-independent retirement.",
+      "notes": {
+        "02D92A": "Clear activity and phase.",
+        "02D92C": "Clear +$02 and +$03.",
+        "02D92E": "Clear submission and script flags together.",
+        "02D930": "Return with a byte accumulator."
+      }
+    },
+    {
+      "at": "04956B",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Player action $5A substate dispatch.",
+      "notes": {
+        "04956B": "The player direct page is $09D8. Use its raw even substate byte with byte indices.",
+        "04956D": "Jump through the word table at $04:9570. Three of the nearby entries use the same countdown routine."
+      }
+    },
+    {
+      "at": "04971C",
+      "count": 22,
+      "m": 8,
+      "x": 8,
+      "role": "Prior substate $16 establishes the long wait.",
+      "notes": {
+        "04971E": "Invoke the player helper with A=$55.",
+        "049721": "Call the movement helper.",
+        "04972A": "Compare $FA80 against the stored vertical word.",
+        "04972C": "Skip the replacement when the wrapped subtraction is negative.",
+        "04972E": "Otherwise replace the stored vertical word.",
+        "049736": "Require bit 2 at +$5E before advancing.",
+        "04973A": "Move from substate $16 to $18.",
+        "049741": "Use the current byte at +$6F for this selection.",
+        "049746": "Set +$4E to 60 for the next countdown routine.",
+        "049748": "Advance the player script."
+      }
+    },
+    {
+      "at": "04974D",
+      "count": 14,
+      "m": 8,
+      "x": 8,
+      "role": "Substate $1A waits for the $0CC8 record.",
+      "notes": {
+        "049750": "Return unchanged while the tested byte is nonzero.",
+        "049754": "Advance to substate $1C.",
+        "049758": "Set a 20-call delay before the single allocation attempt.",
+        "04975C": "Write $DC to absolute $00F2.",
+        "049763": "Temporarily use direct page zero.",
+        "049764": "Run the common helper with the temporary direct page.",
+        "049768": "Restore the player slot."
+      }
+    },
+    {
+      "at": "04976A",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Request one small object when the countdown expires.",
+      "notes": {
+        "04976C": "A nonzero remainder skips the attempt and all following phase changes.",
+        "04976E": "Search the $1818 pool. The helper returns byte A and word X, with Z set only on a vacancy."
+      }
+    },
+    {
+      "at": "049772",
+      "count": 7,
+      "m": 8,
+      "x": 16,
+      "role": "Failure skips the object stores only.",
+      "notes": {
+        "049772": "A full pool jumps to the same continuation without a child.",
+        "049774": "A vacant word starts with byte zero, so activity becomes positive one.",
+        "049779": "Write ID $0A into the child record.",
+        "04977E": "Use parameter one. No owner address is stored here.",
+        "049781": "Restore byte indices on both paths."
+      }
+    },
+    {
+      "at": "049783",
+      "count": 10,
+      "m": 8,
+      "x": 8,
+      "role": "Advance the player even when the pool is full.",
+      "notes": {
+        "049785": "Set the next delay to 220.",
+        "049787": "Clear the byte at $1F22.",
+        "04978A": "Clear the object resource selector.",
+        "04978D": "Schedule the related task through the shared helper.",
+        "049793": "Advance the player by another two to substate $1E.",
+        "049797": "Issue the next command regardless of allocation success.",
+        "04979B": "No retry state is installed."
+      }
+    },
+    {
+      "at": "04979C",
+      "count": 5,
+      "m": 8,
+      "x": 8,
+      "role": "Shared countdown in the player sequence.",
+      "notes": {
+        "04979E": "A nonzero post-decrement value keeps the same substate.",
+        "0497A2": "On expiry advance the substate by two in total."
+      }
+    },
+    {
+      "at": "0497A5",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Substate $20 waits for another global byte.",
+      "notes": {
+        "0497A8": "A zero value permits cleanup.",
+        "0497AA": "Otherwise remain in this substate."
+      }
+    },
+    {
+      "at": "0497AB",
+      "count": 10,
+      "m": 8,
+      "x": 8,
+      "role": "Finish the reviewed player sequence.",
+      "notes": {
+        "0497AB": "Clear the three player control bytes.",
+        "0497B1": "Clear the two global control bytes.",
+        "0497BA": "Restore the low saved byte at $09D6.",
+        "0497C0": "Restore the high byte at $09D7.",
+        "0497C3": "Hand off to the shared player exit."
+      }
+    },
+    {
+      "at": "02D859",
+      "count": 13,
+      "m": 8,
+      "x": 8,
+      "role": "Search only the forty small-object records.",
+      "notes": {
+        "02D859": "Use word A and indices.",
+        "02D85E": "Require both activity and phase to be zero.",
+        "02D861": "A zero word selects the success exit.",
+        "02D865": "Add the $20-byte record stride.",
+        "02D86C": "The exclusive upper bound is $1D18.",
+        "02D870": "A=1 clears Z on exhaustion. X remains word sized."
+      }
+    },
+    {
+      "at": "02D8C1",
+      "count": 2,
+      "m": 16,
+      "x": 16,
+      "role": "Allocator success.",
+      "notes": {
+        "02D8C1": "Set M and Z, preserving the word address in X."
+      }
+    }
+  ],
+  "fields": [
+    {
+      "base": "Small object D=$1818 + $20 times slot index",
+      "offset": "+$00",
+      "size": 1,
+      "meaning": "Activity one after allocation. It is positive, so the restricted pass skips logic.",
+      "refs": [
+        "049774",
+        "80DB0F",
+        "80DB34"
+      ]
+    },
+    {
+      "base": "Small object D=$1818 + $20 times slot index",
+      "offset": "+$01",
+      "size": 1,
+      "meaning": "Local phase. Any nonzero value enters the delay and script handler.",
+      "refs": [
+        "01F56E",
+        "01F572"
+      ]
+    },
+    {
+      "base": "Small object D=$1818 + $20 times slot index",
+      "offset": "+$05",
+      "size": 2,
+      "meaning": "World X sampled once from camera X plus 128.",
+      "refs": [
+        "01F58A"
+      ]
+    },
+    {
+      "base": "Small object D=$1818 + $20 times slot index",
+      "offset": "+$08",
+      "size": 2,
+      "meaning": "World Y sampled once from camera Y plus 112.",
+      "refs": [
+        "01F593"
+      ]
+    },
+    {
+      "base": "Small object D=$1818 + $20 times slot index",
+      "offset": "+$0A",
+      "size": 1,
+      "meaning": "Family-local ID $0A used by both passes.",
+      "refs": [
+        "049779",
+        "80DB17",
+        "80DB3E"
+      ]
+    },
+    {
+      "base": "Small object D=$1818 + $20 times slot index",
+      "offset": "+$0B",
+      "size": 1,
+      "meaning": "Player producer writes one. Initialization distinguishes zero from all nonzero bytes.",
+      "refs": [
+        "04977E",
+        "01F57A"
+      ]
+    },
+    {
+      "base": "Small object D=$1818 + $20 times slot index",
+      "offset": "+$0C",
+      "size": 1,
+      "meaning": "Hold timer set to 32 and tested before decrement.",
+      "refs": [
+        "01F599",
+        "01F5A5",
+        "01F5A9"
+      ]
+    },
+    {
+      "base": "Small object D=$1818 + $20 times slot index",
+      "offset": "+$0E",
+      "size": 1,
+      "meaning": "Submission flag. Its sign controls restricted resubmission.",
+      "refs": [
+        "80DB15",
+        "80DB47",
+        "02D92E"
+      ]
+    },
+    {
+      "base": "Small object D=$1818 + $20 times slot index",
+      "offset": "+$0F",
+      "size": 1,
+      "meaning": "Previously stored script flag. A negative byte selects release before any advance.",
+      "refs": [
+        "01F5AC",
+        "01F5AE"
+      ]
+    },
+    {
+      "base": "Small object D=$1818 + $20 times slot index",
+      "offset": "+$11",
+      "size": 1,
+      "meaning": "Constant flags $32.",
+      "refs": [
+        "01F576"
+      ]
+    },
+    {
+      "base": "Small object D=$1818 + $20 times slot index",
+      "offset": "+$16",
+      "size": 1,
+      "meaning": "Script group $19.",
+      "refs": [
+        "01F59D"
+      ]
+    },
+    {
+      "base": "Small object D=$1818 + $20 times slot index",
+      "offset": "+$18",
+      "size": 1,
+      "meaning": "Variant field, zero or $60.",
+      "refs": [
+        "01F580"
+      ]
+    },
+    {
+      "base": "Player D=$09D8",
+      "offset": "+$03",
+      "size": 1,
+      "meaning": "Substate byte indexing the action-specific word list. The allocation state is $1C.",
+      "refs": [
+        "04956B",
+        "049754",
+        "049793"
+      ]
+    },
+    {
+      "base": "Player D=$09D8",
+      "offset": "+$4E",
+      "size": 1,
+      "meaning": "Countdown reused for the 60, 20 and 220 intervals.",
+      "refs": [
+        "049746",
+        "049758",
+        "04976A",
+        "049785",
+        "04979C"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$1F29",
+      "size": 1,
+      "meaning": "Nonzero selects restricted dispatch.",
+      "refs": [
+        "80DA16"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$0CC8",
+      "size": 1,
+      "meaning": "A nonzero value holds substate $1A before the allocation timer is initialized.",
+      "refs": [
+        "04974D"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$1E5D",
+      "size": 2,
+      "meaning": "Primary camera integer X.",
+      "refs": [
+        "01F584"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$1E60",
+      "size": 2,
+      "meaning": "Primary camera integer Y.",
+      "refs": [
+        "01F58C"
+      ]
+    }
+  ],
+  "pointers": [
+    {
+      "at": "80F53B",
+      "width": 2,
+      "bank": "80",
+      "target": "80F5E1",
+      "use": "80DB1B",
+      "meaning": "Both type 1 passes use ID $0A times two in bank $80."
+    },
+    {
+      "at": "80F53B",
+      "width": 2,
+      "bank": "80",
+      "target": "80F5E1",
+      "use": "80DB42",
+      "meaning": "Both type 1 passes use ID $0A times two in bank $80."
+    },
+    {
+      "at": "80F5E2",
+      "width": 3,
+      "bank": "01",
+      "target": "01F56E",
+      "use": "80F5E1",
+      "meaning": "Long operand of the ID $0A bridge."
+    },
+    {
+      "at": "80DA1C",
+      "width": 2,
+      "bank": "80",
+      "target": "80DB2C",
+      "use": "80DA1B",
+      "meaning": "Restricted pass from the object scheduler."
+    },
+    {
+      "at": "80DA21",
+      "width": 2,
+      "bank": "80",
+      "target": "80DB07",
+      "use": "80DA20",
+      "meaning": "Ordinary pass from the same scheduler."
+    },
+    {
+      "at": "049572",
+      "width": 2,
+      "bank": "04",
+      "target": "04979C",
+      "use": "04956D",
+      "meaning": "Action $5A substate $02 uses this program-bank vector."
+    },
+    {
+      "at": "049578",
+      "width": 2,
+      "bank": "04",
+      "target": "04979C",
+      "use": "04956D",
+      "meaning": "Action $5A substate $08 uses this program-bank vector."
+    },
+    {
+      "at": "049586",
+      "width": 2,
+      "bank": "04",
+      "target": "04971C",
+      "use": "04956D",
+      "meaning": "Action $5A substate $16 uses this program-bank vector."
+    },
+    {
+      "at": "049588",
+      "width": 2,
+      "bank": "04",
+      "target": "04979C",
+      "use": "04956D",
+      "meaning": "Action $5A substate $18 uses this program-bank vector."
+    },
+    {
+      "at": "04958A",
+      "width": 2,
+      "bank": "04",
+      "target": "04974D",
+      "use": "04956D",
+      "meaning": "Action $5A substate $1A uses this program-bank vector."
+    },
+    {
+      "at": "04958C",
+      "width": 2,
+      "bank": "04",
+      "target": "04976A",
+      "use": "04956D",
+      "meaning": "Action $5A substate $1C uses this program-bank vector."
+    },
+    {
+      "at": "04958E",
+      "width": 2,
+      "bank": "04",
+      "target": "04979C",
+      "use": "04956D",
+      "meaning": "Action $5A substate $1E uses this program-bank vector."
+    },
+    {
+      "at": "049590",
+      "width": 2,
+      "bank": "04",
+      "target": "0497A5",
+      "use": "04956D",
+      "meaning": "Action $5A substate $20 uses this program-bank vector."
+    },
+    {
+      "at": "01F5A2",
+      "width": 3,
+      "bank": "04",
+      "target": "04B967",
+      "use": "01F5A1",
+      "meaning": "Initialize script zero."
+    },
+    {
+      "at": "01F5B1",
+      "width": 3,
+      "bank": "02",
+      "target": "02D928",
+      "use": "01F5B0",
+      "meaning": "Release without event-marker processing."
+    },
+    {
+      "at": "01F5B5",
+      "width": 3,
+      "bank": "04",
+      "target": "04B94A",
+      "use": "01F5B4",
+      "meaning": "Step the script after the delay."
+    },
+    {
+      "at": "01F5B9",
+      "width": 3,
+      "bank": "02",
+      "target": "02D636",
+      "use": "01F5B8",
+      "meaning": "Test submission against the current camera."
+    },
+    {
+      "at": "04976F",
+      "width": 3,
+      "bank": "02",
+      "target": "02D859",
+      "use": "04976E",
+      "meaning": "Player-side allocation of the actual type 1 pool."
+    },
+    {
+      "at": "04978E",
+      "width": 3,
+      "bank": "00",
+      "target": "00B1DC",
+      "use": "04978D",
+      "meaning": "Shared scheduling helper."
+    },
+    {
+      "at": "0497C4",
+      "width": 2,
+      "bank": "04",
+      "target": "04A6EA",
+      "use": "0497C3",
+      "meaning": "Local player exit."
+    }
+  ],
+  "gaps": [
+    "The specific route into action $5A and actual occupancy on the spawn tick remain unverified. No additional producer for the zero variant was established.",
+    "The data for the selected script and its exact termination time were not inspected. This is a static control-flow review without a rendered or in-game identity claim."
+  ]
+}

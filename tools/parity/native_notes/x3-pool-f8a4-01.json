@@ -1,0 +1,1327 @@
+{
+  "id": "x3-pool-f8a4-01",
+  "game": "X3",
+  "title": "Player charge effect in small slot type $01",
+  "summary": "USA X3 SHA-1 B226F7EC59283B05C1E276E2F433893F45027CAC. The $F8A4 pool has no stage placement family. When held charge reaches raw 20, the player enters phase four. With +$87 bit zero clear, it sets $0A7D bit zero and attempts one allocation. Failure leaves that bit and phase set. The controller follows player position and derives a private charge sample every visit. An unchanged weapon subtracts one, so exact effect thresholds 80, 140 and 200 correspond to raw counts 81, 141 and 201. A changed weapon instead caps the sample at 140. Zero HP, weapon $12, a phase below four or phase twelve retire the effect. The initialization write at $01:84D0 crosses the small slot boundary.",
+  "sources": [
+    "docs/parity/native-code/x3/x3-armor-shield.md",
+    "docs/parity/native-code/x3/x3-hyper-charge.md",
+    "XSharp/Engine/Players/SnesBusterChargeControl.cs",
+    "XSharp/Engine/Players/X3BusterChargeControl.cs",
+    "XSharp.Tests/X3BusterChargeTests.cs"
+  ],
+  "gaps": [
+    "SnesBusterChargeControl exposes a coarse EffectLevel. Its phase and counter state and X3BusterChargeTests support comparison of the charge thresholds, but they alone do not verify the native sample adjustments, allocation failure or neighboring slot write.",
+    "The address calculation for D+$33 is exact. No runtime observation establishes the next slot's occupant, whether its +$13 is live when overwritten, or the meaning of the last slot's $0CDB destination. The initialization and release code leave +$1F untouched until the surviving update. Its first comparison can depend on previous contents.",
+    "The reader and producer are connected by WRAM. First visible timing depends on the relative scheduling of the player and effect passes. Additional reset writers, the complete shot services and rendered results are outside this static review."
+  ],
+  "blocks": [
+    {
+      "at": "80DC06",
+      "count": 14,
+      "m": 8,
+      "x": 8,
+      "role": "Ordinary small-effect pass",
+      "notes": {
+        "80DC08": "Begin at $0B48.",
+        "80DC10": "Skip a zero first byte.",
+        "80DC12": "Route any other value to the local dictionary.",
+        "80DC18": "Advance $20 per slot.",
+        "80DC1E": "Repeat below $0CC8, twelve slots."
+      }
+    },
+    {
+      "at": "80DC23",
+      "count": 9,
+      "m": 8,
+      "x": 8,
+      "role": "Restricted small-effect pass",
+      "notes": {
+        "80DC2D": "Skip a zero status byte.",
+        "80DC2F": "Only negative status reaches the controller.",
+        "80DC31": "Status $FF qualifies.",
+        "80DC34": "Join the stride."
+      }
+    },
+    {
+      "at": "80DC36",
+      "count": 10,
+      "m": 8,
+      "x": 8,
+      "role": "Fallback submission",
+      "notes": {
+        "80DC38": "Positive records need a negative prior submission byte.",
+        "80DC3A": "Submit without running the controller.",
+        "80DC47": "Iterate the same twelve records."
+      }
+    },
+    {
+      "at": "80DC4C",
+      "count": 7,
+      "m": 8,
+      "x": 8,
+      "role": "Small-effect dispatch",
+      "notes": {
+        "80DC50": "Clear the previous submission flag.",
+        "80DC52": "Double this slot's local ID in A.",
+        "80DC56": "The program-bank table at $80:F8A4 uses $80:F8A6 for ID one. Bank $80 mirrors $00 here."
+      }
+    },
+    {
+      "at": "80F8BF",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Small-effect one bridge",
+      "notes": {
+        "80F8BF": "Call bank $01 with D still set to this $20-byte record.",
+        "80F8C3": "Return to the slot pass."
+      }
+    },
+    {
+      "at": "0184C1",
+      "count": 32,
+      "m": 8,
+      "x": 8,
+      "role": "Initialize once and derive the charge sample",
+      "notes": {
+        "0184C3": "Skip initialization when +$01 is nonzero.",
+        "0184C5": "Latch initialization.",
+        "0184CB": "Choose queue two.",
+        "0184CD": "Read player weapon selection.",
+        "0184D0": "Write D+$33. With a $20 stride this reaches the next slot's +$13, outside this allocation.",
+        "0184D4": "Start with family $6F.",
+        "0184D8": "Clear the local flag contribution.",
+        "0184DC": "Initialize selector zero.",
+        "0184E0": "Fetch raw charge every visit.",
+        "0184E3": "Local sample is recomputed before any adjustment.",
+        "0184EA": "Reject zero HP after masking bit 7.",
+        "0184F1": "Reject weapon $12.",
+        "0184F3": "Compare against local +$1F. The earlier +$33 store does not initialize this byte.",
+        "0184F5": "Matching selection goes to decrement.",
+        "0184F7": "An OR with active status cannot yield zero for a dispatched slot.",
+        "0184FF": "A changed selection below $8C keeps the raw sample.",
+        "018503": "Otherwise clamp to $8C.",
+        "018505": "Skip the decrement."
+      }
+    },
+    {
+      "at": "018507",
+      "count": 9,
+      "m": 8,
+      "x": 8,
+      "role": "Check the phase and retire invalid effects",
+      "notes": {
+        "018507": "Subtract one from the local copy only. This wraps from zero to $FF.",
+        "018509": "Read the player charge phase.",
+        "01850E": "Phase $0C, decimal twelve, retires the effect.",
+        "018512": "Unsigned phase four or higher is accepted after the explicit exclusion.",
+        "018516": "Clear only bit zero at $0A7D.",
+        "018519": "Release three words of the record."
+      }
+    },
+    {
+      "at": "01851D",
+      "count": 17,
+      "m": 8,
+      "x": 8,
+      "role": "Select exact charge thresholds",
+      "notes": {
+        "018523": "A local sample of $50 selects family $70 before any upgrade check.",
+        "018528": "A nonzero character selector bypasses the next bit test.",
+        "01852F": "Character zero also needs $1FD1 bit one for the higher thresholds.",
+        "018537": "Test equality with $8C.",
+        "018539": "Select family $71.",
+        "01853D": "Add flag four.",
+        "01853F": "Proceed directly to player tracking."
+      }
+    },
+    {
+      "at": "018541",
+      "count": 6,
+      "m": 8,
+      "x": 8,
+      "role": "Check the final threshold",
+      "notes": {
+        "018543": "Only local $C8 can reach the conditional clear.",
+        "018548": "Require nonzero $0A8F.",
+        "01854A": "Clear the flag contribution without changing family.",
+        "01854C": "Join player tracking."
+      }
+    },
+    {
+      "at": "01854E",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "First threshold",
+      "notes": {
+        "01854E": "Select family $70.",
+        "018552": "Store flag four. The script initializer is not called again."
+      }
+    },
+    {
+      "at": "018554",
+      "count": 14,
+      "m": 8,
+      "x": 8,
+      "role": "Follow the player and submit",
+      "notes": {
+        "018559": "Copy integer X.",
+        "01855E": "Copy integer Y.",
+        "018565": "Remember the current weapon only on the surviving path.",
+        "01856A": "Keep player flag bits four through six.",
+        "01856C": "Merge the local contribution.",
+        "01856E": "Store effect flags.",
+        "018570": "Advance the script.",
+        "018574": "Submit the resulting state."
+      }
+    },
+    {
+      "at": "02D928",
+      "count": 6,
+      "m": 8,
+      "x": 8,
+      "role": "Release small effects",
+      "notes": {
+        "02D92A": "Clear status and initialization together.",
+        "02D92C": "Clear the next word.",
+        "02D92E": "Reset visibility and the adjacent byte. The local selection cache at +$1F survives."
+      }
+    },
+    {
+      "at": "04AB60",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Preserve charge phase",
+      "notes": {
+        "04AB60": "Return without running the phase dispatch."
+      }
+    },
+    {
+      "at": "04AB61",
+      "count": 28,
+      "m": 8,
+      "x": 8,
+      "role": "Player charge admission",
+      "notes": {
+        "04AB61": "Run the first charge helper.",
+        "04AB64": "Run the second helper.",
+        "04AB67": "Run the third helper.",
+        "04AB6C": "A nonzero player +$7D stops this update.",
+        "04AB70": "Character selection affects weapon admission.",
+        "04AB75": "A negative $1FB2 bypasses the selection restriction.",
+        "04AB7C": "Bit one of $1FD1 also bypasses it.",
+        "04AB80": "Otherwise a nonzero selected weapon cancels.",
+        "04AB84": "Player +$7C also cancels.",
+        "04AB89": "Continue only with $1F36 zero.",
+        "04AB8D": "Bit six guards the command.",
+        "04AB95": "Send a control command.",
+        "04AB99": "Clear charge phase and palette bytes."
+      }
+    },
+    {
+      "at": "04ABA0",
+      "count": 10,
+      "m": 8,
+      "x": 8,
+      "role": "Player charge dispatch",
+      "notes": {
+        "04ABA4": "Skip weapon $12.",
+        "04ABAA": "Skip +$A3 equal to $8E.",
+        "04ABAE": "Skip nonzero +$6E.",
+        "04ABB0": "Load the even phase byte at player +$58.",
+        "04ABB2": "Seven word pointers cover offsets zero through twelve."
+      }
+    },
+    {
+      "at": "04ABC3",
+      "count": 10,
+      "m": 8,
+      "x": 8,
+      "role": "Start the charge",
+      "notes": {
+        "04ABC7": "Require held bit six.",
+        "04ABCD": "Refuse when either retained value is set.",
+        "04ABD1": "Select phase two.",
+        "04ABD3": "Reset the raw counter even on the rejected path."
+      }
+    },
+    {
+      "at": "04ABD6",
+      "count": 5,
+      "m": 8,
+      "x": 8,
+      "role": "Phase two hold test",
+      "notes": {
+        "04ABDA": "Continue while held.",
+        "04ABDC": "Early release returns to phase zero."
+      }
+    },
+    {
+      "at": "04ABDF",
+      "count": 23,
+      "m": 8,
+      "x": 8,
+      "role": "Request the effect at raw count 20",
+      "notes": {
+        "04ABE3": "Increment the player counter.",
+        "04ABE9": "Return for values below 20.",
+        "04ABEF": "The retained values can bypass the initial palette setup.",
+        "04ABFB": "Commit phase four before requesting the slot.",
+        "04AC00": "Skip both command and allocation when player +$87 bit zero is set.",
+        "04AC04": "Send the start command.",
+        "04AC0A": "Set player +$A5 bit zero, absolute $0A7D, before allocation.",
+        "04AC0C": "Tail jump to the allocator wrapper. No retry occurs in phase four."
+      }
+    },
+    {
+      "at": "04AC0F",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Finish the threshold check",
+      "notes": {
+        "04AC0F": "Return to the caller of the charge controller."
+      }
+    },
+    {
+      "at": "04B691",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Allocate a small effect",
+      "notes": {
+        "04B691": "Search for a zero first word. Return with M8 X16 and Z indicating success."
+      }
+    },
+    {
+      "at": "04B695",
+      "count": 6,
+      "m": 8,
+      "x": 16,
+      "role": "Activate ID one",
+      "notes": {
+        "04B695": "On exhaustion skip both writes, leaving the flag and phase already set.",
+        "04B697": "Decrement zero to $FF, enabling the restricted pass.",
+        "04B69C": "Set the local ID. The wrapper leaves +$1F alone.",
+        "04B69F": "Restore byte indices."
+      }
+    },
+    {
+      "at": "02D873",
+      "count": 13,
+      "m": 8,
+      "x": 8,
+      "role": "Small-effect search",
+      "notes": {
+        "02D875": "First possible slot is $0B48.",
+        "02D878": "Test status and latch as one word.",
+        "02D87B": "Return the first free address in X.",
+        "02D87F": "Step by $20.",
+        "02D883": "Stop before $0CC8.",
+        "02D88A": "A one result clears Z on failure."
+      }
+    },
+    {
+      "at": "02D8C1",
+      "count": 2,
+      "m": 16,
+      "x": 16,
+      "role": "Report an available slot",
+      "notes": {
+        "02D8C1": "Set Z and narrow A while leaving X wide."
+      }
+    },
+    {
+      "at": "04AC10",
+      "count": 15,
+      "m": 8,
+      "x": 8,
+      "role": "Phase four release",
+      "notes": {
+        "04AC14": "Holding continues to the raw 80 comparison.",
+        "04AC16": "Run charge cleanup.",
+        "04AC1B": "A retained value preserves palette state.",
+        "04AC21": "Check the player's action.",
+        "04AC28": "Request shot state two if allowed.",
+        "04AC2C": "Return to phase zero."
+      }
+    },
+    {
+      "at": "04AC2F",
+      "count": 12,
+      "m": 8,
+      "x": 8,
+      "role": "Phase four held",
+      "notes": {
+        "04AC33": "Increment the raw count.",
+        "04AC39": "Stop below $50.",
+        "04AC3D": "Write the two palette bytes.",
+        "04AC43": "Move to phase six."
+      }
+    },
+    {
+      "at": "04AC46",
+      "count": 31,
+      "m": 8,
+      "x": 8,
+      "role": "Phase six release",
+      "notes": {
+        "04AC4A": "Holding continues to the raw 140 comparison.",
+        "04AC4C": "Run charge cleanup.",
+        "04AC57": "Check the player's action.",
+        "04AC5E": "Request shot state eight.",
+        "04AC64": "Only character zero continues.",
+        "04AC68": "Require weapon zero.",
+        "04AC6D": "Require a negative $1FB2.",
+        "04AC74": "Require $1FD1 bit one clear.",
+        "04AC78": "Set the retained state.",
+        "04AC84": "Phase twelve is terminal for the effect."
+      }
+    },
+    {
+      "at": "04AC87",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Ordinary phase six release",
+      "notes": {
+        "04AC87": "Clear the phase, another terminal value for the effect."
+      }
+    },
+    {
+      "at": "04AC8A",
+      "count": 23,
+      "m": 8,
+      "x": 8,
+      "role": "Phase six held",
+      "notes": {
+        "04AC8E": "Increment the raw count.",
+        "04AC94": "Stop below $8C.",
+        "04AC98": "A nonzero character passes the upgrade test.",
+        "04AC9F": "Otherwise require $1FD1 bit one. Failure stays in phase six.",
+        "04ACA3": "Set phase eight.",
+        "04ACA7": "Update palette bytes.",
+        "04ACB1": "Seed the two retained shot values.",
+        "04ACB5": "Clear the last retained value."
+      }
+    },
+    {
+      "at": "04ACB8",
+      "count": 14,
+      "m": 8,
+      "x": 8,
+      "role": "Phase eight release",
+      "notes": {
+        "04ACBC": "Holding continues to the raw 200 comparison.",
+        "04ACBE": "Run charge cleanup.",
+        "04ACC1": "Handle a selected weapon first.",
+        "04ACC6": "Check the player action with the alternate service.",
+        "04ACCF": "Nonzero character uses a table.",
+        "04ACD3": "Request shot state six.",
+        "04ACD5": "Join the delay setup."
+      }
+    },
+    {
+      "at": "04ACD7",
+      "count": 6,
+      "m": 8,
+      "x": 8,
+      "role": "Character-dependent release",
+      "notes": {
+        "04ACD9": "Read the request byte using the retained level.",
+        "04ACDC": "Install it.",
+        "04ACE0": "Set delay eight.",
+        "04ACE2": "Join cleanup."
+      }
+    },
+    {
+      "at": "04ACE4",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Phase eight first fallback",
+      "notes": {
+        "04ACE4": "Invoke the first request service.",
+        "04ACE7": "Clear phase."
+      }
+    },
+    {
+      "at": "04ACE9",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "Phase eight second fallback",
+      "notes": {
+        "04ACE9": "Check whether a further request is allowed.",
+        "04ACEE": "Invoke the alternate request service.",
+        "04ACF1": "Clear phase."
+      }
+    },
+    {
+      "at": "04ACF3",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Finish phase eight release",
+      "notes": {
+        "04ACF3": "Clear the first retained value.",
+        "04ACF5": "Clear phase."
+      }
+    },
+    {
+      "at": "04ACF8",
+      "count": 21,
+      "m": 8,
+      "x": 8,
+      "role": "Phase eight held",
+      "notes": {
+        "04ACFC": "Increment the raw count.",
+        "04AD02": "Stop below $C8.",
+        "04AD06": "Enter phase ten.",
+        "04AD0A": "Set both retained values to two.",
+        "04AD10": "Nonzero character skips the next selection checks.",
+        "04AD14": "For character zero a nonzero weapon skips the final changes.",
+        "04AD19": "A clear sign selects the alternate palette index.",
+        "04AD1B": "Copy the qualifying value into +$B7.",
+        "04AD1F": "Use index eight.",
+        "04AD21": "Return."
+      }
+    },
+    {
+      "at": "04AD23",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Alternate palette index",
+      "notes": {
+        "04AD25": "Use index four."
+      }
+    },
+    {
+      "at": "04AD28",
+      "count": 8,
+      "m": 8,
+      "x": 8,
+      "role": "Phase ten continuation",
+      "notes": {
+        "04AD2A": "Write raw $C9 every visit. With unchanged selection the effect sees $C8.",
+        "04AD30": "Release branches into the retained-shot checks.",
+        "04AD36": "Keep phase ten while held."
+      }
+    },
+    {
+      "at": "04AD38",
+      "count": 11,
+      "m": 8,
+      "x": 8,
+      "role": "Phase ten release",
+      "notes": {
+        "04AD38": "Run cleanup.",
+        "04AD3B": "Handle a selected weapon.",
+        "04AD40": "Check the player action.",
+        "04AD49": "Request shot state six.",
+        "04AD4D": "Set delay eight.",
+        "04AD4F": "Join retained-state handling."
+      }
+    },
+    {
+      "at": "04AD51",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Phase ten first fallback",
+      "notes": {
+        "04AD51": "Invoke the first request service.",
+        "04AD54": "Test retained state."
+      }
+    },
+    {
+      "at": "04AD56",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "Phase ten second fallback",
+      "notes": {
+        "04AD56": "Check the alternate request.",
+        "04AD5B": "Issue the request on zero.",
+        "04AD5E": "Test retained state."
+      }
+    },
+    {
+      "at": "04AD60",
+      "count": 5,
+      "m": 8,
+      "x": 8,
+      "role": "Retention test",
+      "notes": {
+        "04AD60": "Clear the first retained value.",
+        "04AD64": "Nonzero +$B7 selects phase twelve.",
+        "04AD66": "Otherwise set phase zero.",
+        "04AD68": "Return."
+      }
+    },
+    {
+      "at": "04AD6A",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Defer final release",
+      "notes": {
+        "04AD6C": "Select phase twelve."
+      }
+    },
+    {
+      "at": "04AD6F",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "Phase twelve",
+      "notes": {
+        "04AD71": "Hold while +$B7 is nonzero.",
+        "04AD73": "Return to phase zero after consumption."
+      }
+    },
+    {
+      "at": "04AD76",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Check charge cleanup permission",
+      "notes": {
+        "04AD78": "A negative +$AC bypasses cleanup."
+      }
+    },
+    {
+      "at": "04AD7B",
+      "count": 5,
+      "m": 8,
+      "x": 8,
+      "role": "Charge cleanup",
+      "notes": {
+        "04AD7D": "Clear bit six of player +$87.",
+        "04AD81": "Issue the stop command.",
+        "04AD85": "Continue into the charge service."
+      }
+    },
+    {
+      "at": "04ADAC",
+      "count": 15,
+      "m": 8,
+      "x": 8,
+      "role": "Release a selected weapon",
+      "notes": {
+        "04ADAE": "Zero weapon returns Z set immediately.",
+        "04ADB4": "Clear retained values.",
+        "04ADB8": "Test whether a shot may be issued.",
+        "04ADBF": "Request shot state four.",
+        "04ADC5": "Clear phase.",
+        "04ADC7": "Return nonzero."
+      }
+    },
+    {
+      "at": "04ADCA",
+      "count": 17,
+      "m": 8,
+      "x": 8,
+      "role": "Reject listed actions",
+      "notes": {
+        "04ADCA": "Compare action with $0E, $16, $18, $1C, $22, $2E, $36 and $42.",
+        "04ADEA": "Z set tells callers to skip the shot request."
+      }
+    }
+  ],
+  "fields": [
+    {
+      "base": "Small effect D = $0B48 + $20*n, n = 0..11",
+      "offset": "+$00",
+      "size": 1,
+      "refs": [
+        "04B697",
+        "80DC2B",
+        "0184F7",
+        "02D92A"
+      ],
+      "meaning": "Status. $FF after activation allows both passes and ensures a nonzero OR in the selection-change branch."
+    },
+    {
+      "base": "Small effect D = $0B48 + $20*n, n = 0..11",
+      "offset": "+$01",
+      "size": 1,
+      "refs": [
+        "0184C1",
+        "0184C5",
+        "02D92A"
+      ],
+      "meaning": "Initialization latch. The allocator tests both status and latch together."
+    },
+    {
+      "base": "Small effect D = $0B48 + $20*n, n = 0..11",
+      "offset": "+$05",
+      "size": 2,
+      "refs": [
+        "018559"
+      ],
+      "meaning": "Integer X copied from the player."
+    },
+    {
+      "base": "Small effect D = $0B48 + $20*n, n = 0..11",
+      "offset": "+$08",
+      "size": 2,
+      "refs": [
+        "01855E"
+      ],
+      "meaning": "Integer Y copied from the player."
+    },
+    {
+      "base": "Small effect D = $0B48 + $20*n, n = 0..11",
+      "offset": "+$0A",
+      "size": 1,
+      "refs": [
+        "04B69C",
+        "80DC52"
+      ],
+      "meaning": "ID one for the $F8A4 table only."
+    },
+    {
+      "base": "Small effect D = $0B48 + $20*n, n = 0..11",
+      "offset": "+$0E",
+      "size": 1,
+      "refs": [
+        "80DC36",
+        "80DC50",
+        "02D92E"
+      ],
+      "meaning": "Previous submission flags. The restricted fallback requires bit seven."
+    },
+    {
+      "base": "Small effect D = $0B48 + $20*n, n = 0..11",
+      "offset": "+$10",
+      "size": 1,
+      "refs": [
+        "0184D8",
+        "01853D",
+        "01854A",
+        "018552",
+        "01856C"
+      ],
+      "meaning": "Local flag contribution zero or four."
+    },
+    {
+      "base": "Small effect D = $0B48 + $20*n, n = 0..11",
+      "offset": "+$11",
+      "size": 1,
+      "refs": [
+        "0184D6",
+        "01856E"
+      ],
+      "meaning": "Player orientation and flag bits $70 combined with +$10."
+    },
+    {
+      "base": "Small effect D = $0B48 + $20*n, n = 0..11",
+      "offset": "+$12",
+      "size": 1,
+      "refs": [
+        "0184CB"
+      ],
+      "meaning": "Queue selector two."
+    },
+    {
+      "base": "Small effect D = $0B48 + $20*n, n = 0..11",
+      "offset": "+$16",
+      "size": 1,
+      "refs": [
+        "0184D4",
+        "018539",
+        "01854E"
+      ],
+      "meaning": "Starts at $6F. Exact sample matches select $70 or $71."
+    },
+    {
+      "base": "Small effect D = $0B48 + $20*n, n = 0..11",
+      "offset": "+$18",
+      "size": 1,
+      "refs": [
+        "0184C7"
+      ],
+      "meaning": "Cleared on initial activation."
+    },
+    {
+      "base": "Small effect D = $0B48 + $20*n, n = 0..11",
+      "offset": "+$1E",
+      "size": 1,
+      "refs": [
+        "0184E3",
+        "018503",
+        "018507",
+        "01851F",
+        "018533"
+      ],
+      "meaning": "Per-visit charge sample. Matching selection subtracts one, changed selection caps at $8C."
+    },
+    {
+      "base": "Small effect D = $0B48 + $20*n, n = 0..11",
+      "offset": "+$1F",
+      "size": 1,
+      "refs": [
+        "0184F3",
+        "018565"
+      ],
+      "meaning": "Cached weapon byte written on the surviving path. No explicit setup or release clear."
+    },
+    {
+      "base": "Small effect D = $0B48 + $20*n, n = 0..11",
+      "offset": "+$33",
+      "size": 1,
+      "refs": [
+        "0184D0"
+      ],
+      "meaning": "One-time selection write beyond the $20 stride. Equivalent to next slot +$13 for slots zero through ten. Slot eleven writes $0CDB."
+    },
+    {
+      "base": "Player D = $09D8",
+      "offset": "+$02",
+      "size": 1,
+      "refs": [
+        "04ADCA"
+      ],
+      "meaning": "Player action checked before a shot request."
+    },
+    {
+      "base": "Player D = $09D8",
+      "offset": "+$05",
+      "size": 2,
+      "refs": [
+        "018556"
+      ],
+      "meaning": "Integer X at $09DD."
+    },
+    {
+      "base": "Player D = $09D8",
+      "offset": "+$08",
+      "size": 2,
+      "refs": [
+        "01855B"
+      ],
+      "meaning": "Integer Y at $09E0."
+    },
+    {
+      "base": "Player D = $09D8",
+      "offset": "+$11",
+      "size": 1,
+      "refs": [
+        "018567"
+      ],
+      "meaning": "Display flags at $09E9."
+    },
+    {
+      "base": "Player D = $09D8",
+      "offset": "+$27",
+      "size": 1,
+      "refs": [
+        "0184E5"
+      ],
+      "meaning": "Player HP at $09FF. The effect tests its low seven bits."
+    },
+    {
+      "base": "Player D = $09D8",
+      "offset": "+$33",
+      "size": 1,
+      "refs": [
+        "04ABA0",
+        "0184CD",
+        "0184EC",
+        "018562"
+      ],
+      "meaning": "Weapon selection at $0A0B. $12 excludes this effect."
+    },
+    {
+      "base": "Player D = $09D8",
+      "offset": "+$37",
+      "size": 1,
+      "refs": [
+        "04ABC5",
+        "04ABD6",
+        "04AC10",
+        "04AC46",
+        "04ACB8",
+        "04AD2C"
+      ],
+      "meaning": "Bit six indicates held input."
+    },
+    {
+      "base": "Player D = $09D8",
+      "offset": "+$57",
+      "size": 1,
+      "refs": [
+        "04ABD3",
+        "04ABE3",
+        "04AC33",
+        "04AC8E",
+        "04ACFC",
+        "04AD2A",
+        "0184E0"
+      ],
+      "meaning": "Raw counter at $0A2F. Hold thresholds are 20, 80, 140 and 200, followed by repeated 201."
+    },
+    {
+      "base": "Player D = $09D8",
+      "offset": "+$58",
+      "size": 1,
+      "refs": [
+        "04ABB0",
+        "04ABFB",
+        "04AC43",
+        "04ACA3",
+        "04AD06",
+        "04AD6C",
+        "018509"
+      ],
+      "meaning": "Charge phase at $0A30. Even offsets 0 through 12."
+    },
+    {
+      "base": "Player D = $09D8",
+      "offset": "+$59",
+      "size": 1,
+      "refs": [
+        "04AC28",
+        "04AC5E",
+        "04ACD3",
+        "04ADBF"
+      ],
+      "meaning": "Shot request byte."
+    },
+    {
+      "base": "Player D = $09D8",
+      "offset": "+$5A",
+      "size": 2,
+      "refs": [
+        "04ABF3",
+        "04ABF5",
+        "04AC3D",
+        "04AC3F"
+      ],
+      "meaning": "Palette state bytes, updated separately."
+    },
+    {
+      "base": "Player D = $09D8",
+      "offset": "+$82",
+      "size": 1,
+      "refs": [
+        "04ABF7",
+        "04AC80",
+        "04ACAD",
+        "04AD1F",
+        "04AD25"
+      ],
+      "meaning": "Palette index."
+    },
+    {
+      "base": "Player D = $09D8",
+      "offset": "+$87",
+      "size": 1,
+      "refs": [
+        "04ABFD",
+        "04AD7D"
+      ],
+      "meaning": "Bit zero blocks effect creation. Cleanup clears bit six."
+    },
+    {
+      "base": "Player D = $09D8",
+      "offset": "+$8E",
+      "size": 2,
+      "refs": [
+        "04ACB1",
+        "04ACB3",
+        "04AD0A",
+        "04AD0C"
+      ],
+      "meaning": "Two independently written retained-shot bytes."
+    },
+    {
+      "base": "Player D = $09D8",
+      "offset": "+$A5",
+      "size": 1,
+      "refs": [
+        "04AC0A",
+        "018516"
+      ],
+      "meaning": "Bit zero of $0A7D is set before allocation and cleared on ordinary effect retirement."
+    },
+    {
+      "base": "Player D = $09D8",
+      "offset": "+$B6",
+      "size": 1,
+      "refs": [
+        "04AB6E",
+        "04AC96",
+        "018525"
+      ],
+      "meaning": "Character selector at $0A8E."
+    },
+    {
+      "base": "Player D = $09D8",
+      "offset": "+$B7",
+      "size": 1,
+      "refs": [
+        "04AC78",
+        "04ACB5",
+        "04AD1B",
+        "04AD62",
+        "018545"
+      ],
+      "meaning": "Retained value at $0A8F. A nonzero value permits the local $C8 flag clear and can hold phase twelve."
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "+$1FD1",
+      "size": 1,
+      "refs": [
+        "04AB77",
+        "04AC9A",
+        "01852A"
+      ],
+      "meaning": "Bit one admits higher thresholds for character zero."
+    }
+  ],
+  "pointers": [
+    {
+      "at": "80F8A6",
+      "target": "80F8BF",
+      "use": "80DC56",
+      "bank": "80",
+      "width": 2,
+      "meaning": "Byte offset $02. Small-effect one bridge."
+    },
+    {
+      "at": "04ABB5",
+      "target": "04ABC3",
+      "use": "04ABB2",
+      "bank": "04",
+      "width": 2,
+      "meaning": "Byte offset $00. Start the charge."
+    },
+    {
+      "at": "04ABB7",
+      "target": "04ABD6",
+      "use": "04ABB2",
+      "bank": "04",
+      "width": 2,
+      "meaning": "Byte offset $02. Phase two hold test."
+    },
+    {
+      "at": "04ABB9",
+      "target": "04AC10",
+      "use": "04ABB2",
+      "bank": "04",
+      "width": 2,
+      "meaning": "Byte offset $04. Phase four release."
+    },
+    {
+      "at": "04ABBB",
+      "target": "04AC46",
+      "use": "04ABB2",
+      "bank": "04",
+      "width": 2,
+      "meaning": "Byte offset $06. Phase six release."
+    },
+    {
+      "at": "04ABBD",
+      "target": "04ACB8",
+      "use": "04ABB2",
+      "bank": "04",
+      "width": 2,
+      "meaning": "Byte offset $08. Phase eight release."
+    },
+    {
+      "at": "04ABBF",
+      "target": "04AD28",
+      "use": "04ABB2",
+      "bank": "04",
+      "width": 2,
+      "meaning": "Byte offset $0A. Phase ten continuation."
+    },
+    {
+      "at": "04ABC1",
+      "target": "04AD6F",
+      "use": "04ABB2",
+      "bank": "04",
+      "width": 2,
+      "meaning": "Byte offset $0C. Phase twelve."
+    },
+    {
+      "at": "80DC13",
+      "use": "80DC12",
+      "width": 2,
+      "meaning": "Route any other value to the local dictionary.",
+      "target": "80DC4C",
+      "bank": "80"
+    },
+    {
+      "at": "80DC32",
+      "use": "80DC31",
+      "width": 2,
+      "meaning": "Status $FF qualifies.",
+      "target": "80DC4C",
+      "bank": "80"
+    },
+    {
+      "at": "80DC3B",
+      "use": "80DC3A",
+      "width": 3,
+      "meaning": "Submit without running the controller.",
+      "target": "02D636",
+      "bank": "02"
+    },
+    {
+      "at": "80F8C0",
+      "use": "80F8BF",
+      "width": 3,
+      "meaning": "Call bank $01 with D still set to this $20-byte record.",
+      "target": "0184C1",
+      "bank": "01"
+    },
+    {
+      "at": "0184DD",
+      "use": "0184DC",
+      "width": 3,
+      "meaning": "Initialize selector zero.",
+      "target": "04B967",
+      "bank": "04"
+    },
+    {
+      "at": "01851A",
+      "use": "018519",
+      "width": 3,
+      "meaning": "Release three words of the record.",
+      "target": "02D928",
+      "bank": "02"
+    },
+    {
+      "at": "018571",
+      "use": "018570",
+      "width": 3,
+      "meaning": "Advance the script.",
+      "target": "04B94A",
+      "bank": "04"
+    },
+    {
+      "at": "018575",
+      "use": "018574",
+      "width": 3,
+      "meaning": "Submit the resulting state.",
+      "target": "02D636",
+      "bank": "02"
+    },
+    {
+      "at": "04AB62",
+      "use": "04AB61",
+      "width": 2,
+      "meaning": "Run the first charge helper.",
+      "target": "04AE38",
+      "bank": "04"
+    },
+    {
+      "at": "04AB65",
+      "use": "04AB64",
+      "width": 2,
+      "meaning": "Run the second helper.",
+      "target": "04AEBD",
+      "bank": "04"
+    },
+    {
+      "at": "04AB68",
+      "use": "04AB67",
+      "width": 2,
+      "meaning": "Run the third helper.",
+      "target": "04AF13",
+      "bank": "04"
+    },
+    {
+      "at": "04AB96",
+      "use": "04AB95",
+      "width": 3,
+      "meaning": "Send a control command.",
+      "target": "01802B",
+      "bank": "01"
+    },
+    {
+      "at": "04AC05",
+      "use": "04AC04",
+      "width": 3,
+      "meaning": "Send the start command.",
+      "target": "01802B",
+      "bank": "01"
+    },
+    {
+      "at": "04AC0D",
+      "use": "04AC0C",
+      "width": 2,
+      "meaning": "Tail jump to the allocator wrapper. No retry occurs in phase four.",
+      "target": "04B691",
+      "bank": "04"
+    },
+    {
+      "at": "04B692",
+      "use": "04B691",
+      "width": 3,
+      "meaning": "Search for a zero first word. Return with M8 X16 and Z indicating success.",
+      "target": "02D873",
+      "bank": "02"
+    },
+    {
+      "at": "04AC17",
+      "use": "04AC16",
+      "width": 2,
+      "meaning": "Run charge cleanup.",
+      "target": "04AD76",
+      "bank": "04"
+    },
+    {
+      "at": "04AC22",
+      "use": "04AC21",
+      "width": 2,
+      "meaning": "Check the player's action.",
+      "target": "04ADCA",
+      "bank": "04"
+    },
+    {
+      "at": "04AC4D",
+      "use": "04AC4C",
+      "width": 2,
+      "meaning": "Run charge cleanup.",
+      "target": "04AD76",
+      "bank": "04"
+    },
+    {
+      "at": "04AC58",
+      "use": "04AC57",
+      "width": 2,
+      "meaning": "Check the player's action.",
+      "target": "04ADCA",
+      "bank": "04"
+    },
+    {
+      "at": "04ACBF",
+      "use": "04ACBE",
+      "width": 2,
+      "meaning": "Run charge cleanup.",
+      "target": "04AD76",
+      "bank": "04"
+    },
+    {
+      "at": "04ACC2",
+      "use": "04ACC1",
+      "width": 2,
+      "meaning": "Handle a selected weapon first.",
+      "target": "04ADAC",
+      "bank": "04"
+    },
+    {
+      "at": "04ACC7",
+      "use": "04ACC6",
+      "width": 2,
+      "meaning": "Check the player action with the alternate service.",
+      "target": "04ADEB",
+      "bank": "04"
+    },
+    {
+      "at": "04ACE5",
+      "use": "04ACE4",
+      "width": 2,
+      "meaning": "Invoke the first request service.",
+      "target": "04A873",
+      "bank": "04"
+    },
+    {
+      "at": "04ACEA",
+      "use": "04ACE9",
+      "width": 2,
+      "meaning": "Check whether a further request is allowed.",
+      "target": "04AE1F",
+      "bank": "04"
+    },
+    {
+      "at": "04ACEF",
+      "use": "04ACEE",
+      "width": 2,
+      "meaning": "Invoke the alternate request service.",
+      "target": "04A888",
+      "bank": "04"
+    },
+    {
+      "at": "04AD39",
+      "use": "04AD38",
+      "width": 2,
+      "meaning": "Run cleanup.",
+      "target": "04AD76",
+      "bank": "04"
+    },
+    {
+      "at": "04AD3C",
+      "use": "04AD3B",
+      "width": 2,
+      "meaning": "Handle a selected weapon.",
+      "target": "04ADAC",
+      "bank": "04"
+    },
+    {
+      "at": "04AD41",
+      "use": "04AD40",
+      "width": 2,
+      "meaning": "Check the player action.",
+      "target": "04ADEB",
+      "bank": "04"
+    },
+    {
+      "at": "04AD52",
+      "use": "04AD51",
+      "width": 2,
+      "meaning": "Invoke the first request service.",
+      "target": "04A873",
+      "bank": "04"
+    },
+    {
+      "at": "04AD57",
+      "use": "04AD56",
+      "width": 2,
+      "meaning": "Check the alternate request.",
+      "target": "04AE1F",
+      "bank": "04"
+    },
+    {
+      "at": "04AD5C",
+      "use": "04AD5B",
+      "width": 2,
+      "meaning": "Issue the request on zero.",
+      "target": "04A888",
+      "bank": "04"
+    },
+    {
+      "at": "04AD82",
+      "use": "04AD81",
+      "width": 3,
+      "meaning": "Issue the stop command.",
+      "target": "01802B",
+      "bank": "01"
+    },
+    {
+      "at": "04AD86",
+      "use": "04AD85",
+      "width": 2,
+      "meaning": "Continue into the charge service.",
+      "target": "04B6D6",
+      "bank": "04"
+    },
+    {
+      "at": "04ADB9",
+      "use": "04ADB8",
+      "width": 2,
+      "meaning": "Test whether a shot may be issued.",
+      "target": "04ADCA",
+      "bank": "04"
+    }
+  ]
+}

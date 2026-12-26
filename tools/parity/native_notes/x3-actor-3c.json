@@ -1,0 +1,1150 @@
+{
+  "id": "x3-actor-3c",
+  "game": "X3",
+  "title": "Stage 06 delayed terrain clear after a Triad Thunder field hit",
+  "sources": [
+    "EnemyExtractor/RomImage.cs",
+    "XSharp.LevelSandbox/Assets/Levels/X3/06.xlevel",
+    "docs/levels/native-stage-variants.md",
+    "docs/parity/native-code/x3/x3-actor-wall-cancer.md",
+    "docs/enemies/native/review/X3-HangingRock.md",
+    "XSharp.Enemies.X3/Enemies/Functional/HangingRock.cs",
+    "XSharp.Enemies.X3/Roster.cs",
+    "XSharp/Engine/Entities/Weapons/X3TriadThunderWeapon.cs"
+  ],
+  "blocks": [
+    {
+      "at": "80DD10",
+      "count": 12,
+      "m": 8,
+      "x": 8,
+      "role": "Dispatch a type 3 slot through the X3 event table.",
+      "notes": {
+        "80DD10": "Widen A to snapshot integer coordinates. Both indices are byte-sized on the ordinary slot path.",
+        "80DD14": "Save previous X.",
+        "80DD18": "Save previous Y.",
+        "80DD1A": "Restore byte A.",
+        "80DD1E": "Clear bit 7 of the slot flags.",
+        "80DD20": "Read the event ID.",
+        "80DD22": "Double $3C to get byte offset $78.",
+        "80DD24": "Read the word at $80:FAA7 for this ID."
+      }
+    },
+    {
+      "at": "80FC33",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Call the event in bank $01.",
+      "notes": {
+        "80FC33": "The bridge selects the long target regardless of DBR.",
+        "80FC37": "Return to the slot scan after the long return."
+      }
+    },
+    {
+      "at": "01CDF5",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Dispatch by lifetime byte offset.",
+      "notes": {
+        "01CDF5": "Read the slot lifetime with byte X.",
+        "01CDF7": "Call via one of six two-byte program-bank words. No local bounds check is visible.",
+        "01CDFA": "Return to the bank $80 bridge."
+      }
+    },
+    {
+      "at": "01CE07",
+      "count": 16,
+      "m": 8,
+      "x": 8,
+      "role": "Initialize a stationary receiver with five HP and damage row eight.",
+      "notes": {
+        "01CE07": "Shared setup reads a five-byte class record selected by ID minus one and restores byte registers.",
+        "01CE0D": "Priority $0C selects a return-only display handler on the in-bounds path.",
+        "01CE11": "Set active lifetime $02.",
+        "01CE13": "Start with the contact action.",
+        "01CE15": "Zero the local field lock used by the special $12 weapon check.",
+        "01CE17": "Clear the low acceleration byte.",
+        "01CE19": "Clear the high acceleration byte.",
+        "01CE1B": "Widen A for the velocity and descriptor stores.",
+        "01CE1D": "Clear vertical velocity.",
+        "01CE1F": "Clear horizontal velocity.",
+        "01CE24": "Store the in-bank address $C624 as the slot descriptor.",
+        "01CE26": "Restore byte A before returning."
+      }
+    },
+    {
+      "at": "01CE29",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "Restore active life and reset the weapon gate.",
+      "notes": {
+        "01CE2B": "Write lifetime $02.",
+        "01CE2D": "Clear +$30 without reinitializing HP or the action.",
+        "01CE2F": "Enter the active path on this same call."
+      }
+    },
+    {
+      "at": "01CE31",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Restore active life from offset $08.",
+      "notes": {
+        "01CE33": "Write lifetime $02.",
+        "01CE35": "Continue immediately, retaining the selected action."
+      }
+    },
+    {
+      "at": "01CE37",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Restore active life from offset $0A.",
+      "notes": {
+        "01CE39": "Write lifetime $02.",
+        "01CE3B": "Skip the isolated return at $CE3D and run the active handler."
+      }
+    },
+    {
+      "at": "01CE3E",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "Refresh visibility before either action.",
+      "notes": {
+        "01CE3E": "Refresh +$0E even when the timer is active.",
+        "01CE42": "Read the unscaled action offset.",
+        "01CE44": "Call through the two-word action table. A hidden actor still executes this dispatch."
+      }
+    },
+    {
+      "at": "01CE4C",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Retire on a later lifetime dispatch.",
+      "notes": {
+        "01CE4C": "The shared service uses REP #$20 and clears slot words +$00, +$02 and +$0E before SEP #$20. This actor calls with byte indices and returns with byte indices."
+      }
+    },
+    {
+      "at": "01CE51",
+      "count": 10,
+      "m": 8,
+      "x": 8,
+      "role": "Arm once on a nonzero hit result with the field ID.",
+      "notes": {
+        "01CE51": "Call the weapon scanner before reading the shared hit byte.",
+        "01CE55": "Zero returns without consulting a potentially stale $1F2F.",
+        "01CE57": "Read the ID recorded for the accepted contact.",
+        "01CE5C": "Only $12 proceeds. The charged ground bolts do not meet this comparison.",
+        "01CE60": "Seed the timer with $B4, or 180 active countdown calls.",
+        "01CE64": "Select action $02. There is no decrement on the arming call."
+      }
+    },
+    {
+      "at": "01CE67",
+      "count": 7,
+      "m": 8,
+      "x": 8,
+      "role": "Predecrement and submit six effects on positive multiples of sixteen.",
+      "notes": {
+        "01CE67": "Decrement once per countdown call regardless of +$0E.",
+        "01CE69": "Zero transfers to the map change before any periodic effect.",
+        "01CE6D": "Test the low nibble of the remaining count.",
+        "01CE6F": "Nonmultiples of sixteen skip the burst.",
+        "01CE71": "Remaining values 176 through 16 in steps of 16 give eleven bursts, first on countdown call four and last on call 164."
+      }
+    },
+    {
+      "at": "01CE75",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "Clear terrain and queue actor retirement.",
+      "notes": {
+        "01CE75": "Apply the terrain recipe while the slot is still active.",
+        "01CE7A": "Select lifetime $04. The slot is released on the next lifetime dispatch."
+      }
+    },
+    {
+      "at": "01CE7D",
+      "count": 14,
+      "m": 8,
+      "x": 8,
+      "role": "Derive the anchor from the actor's integer position.",
+      "notes": {
+        "01CE7D": "Widen A for coordinate arithmetic.",
+        "01CE82": "Subtract 16 pixels from X.",
+        "01CE85": "Write absolute scratch X, 840 for the authored placement.",
+        "01CE8B": "Subtract eight pixels from Y.",
+        "01CE8E": "Write absolute scratch Y, 940 for this placement.",
+        "01CE91": "Zero the accumulator high byte before narrowing.",
+        "01CE96": "Select recipe 5 by ordinal.",
+        "01CE98": "The stage-specific decoder switches to data bank $05 for the recipe."
+      }
+    },
+    {
+      "at": "01CE9D",
+      "count": 27,
+      "m": 8,
+      "x": 8,
+      "role": "Request two rows of three effects using signed byte displacements.",
+      "notes": {
+        "01CE9D": "Read the first Y offset from table index zero.",
+        "01CE9F": "DBR $06 gives $08, or eight pixels down.",
+        "01CEA2": "Put the Y byte in the hidden high accumulator before loading the low X byte.",
+        "01CEA5": "First row at X minus sixteen.",
+        "01CEAF": "First row at the original X.",
+        "01CEB9": "First row at X plus sixteen.",
+        "01CEBD": "Switch to the second displacement.",
+        "01CEBF": "Read $F1, or fifteen pixels up.",
+        "01CEC5": "Second row at X minus sixteen.",
+        "01CECF": "Second row at the original X.",
+        "01CED9": "Second row at X plus sixteen. No per-call success test suppresses the next attempt."
+      }
+    },
+    {
+      "at": "02D636",
+      "count": 18,
+      "m": 8,
+      "x": 8,
+      "role": "Compute the padded camera gate without retiring the actor.",
+      "notes": {
+        "02D636": "Widen A for modular coordinate differences.",
+        "02D63B": "Subtract the camera X word.",
+        "02D63F": "Add 32 before the unsigned comparison.",
+        "02D645": "Reject relative X outside -32 through 287.",
+        "02D64A": "Subtract camera Y.",
+        "02D64E": "Apply the same bias.",
+        "02D654": "Accept relative Y from -32 through 255.",
+        "02D658": "Outside the window clear +$0E and return to the action dispatcher."
+      }
+    },
+    {
+      "at": "02D65B",
+      "count": 8,
+      "m": 16,
+      "x": 8,
+      "role": "An in-bounds receiver selects priority $0C.",
+      "notes": {
+        "02D65B": "Narrow A before the flag store.",
+        "02D65F": "Write $81 to the active display byte.",
+        "02D661": "Use byte indices.",
+        "02D665": "The nonnegative priority $0C bypasses the fallback.",
+        "02D669": "The selected word targets a bare long return."
+      }
+    },
+    {
+      "at": "02D68E",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Return without queuing a sprite.",
+      "notes": {
+        "02D68E": "The actor still runs its action on return."
+      }
+    },
+    {
+      "at": "04CB74",
+      "count": 21,
+      "m": 8,
+      "x": 8,
+      "role": "Verify field-specific gates in the common weapon scan.",
+      "notes": {
+        "04CB74": "Keep A byte-sized and widen the indices.",
+        "04CB7A": "Strip HP bit 7 before checking eligibility.",
+        "04CB7C": "Zero HP bypasses the scan.",
+        "04CB80": "A nonzero +$30 suppresses contact.",
+        "04CB84": "The out-of-bounds flag suppresses contact before the timer is armed.",
+        "04CB86": "Start the candidate list at $10D8.",
+        "04CB8E": "Empty candidates advance to the next slot.",
+        "04CB93": "Skip candidates with a nonzero +$30.",
+        "04CB9A": "Weapon $12 takes the special path.",
+        "04CB9E": "Require this actor's +$2F to be zero, as set by $01:CE15.",
+        "04CBA0": "Enter the geometric test directly."
+      }
+    },
+    {
+      "at": "04CBAA",
+      "count": 3,
+      "m": 8,
+      "x": 16,
+      "role": "Test geometry before the shared damage lookup.",
+      "notes": {
+        "04CBAA": "Enter the descriptor intersection routine with word X.",
+        "04CBAE": "A miss advances to the next candidate.",
+        "04CBB0": "An overlap selects the contact response."
+      }
+    },
+    {
+      "at": "04CBB3",
+      "count": 6,
+      "m": 8,
+      "x": 16,
+      "role": "Advance by one weapon slot.",
+      "notes": {
+        "04CBB3": "Use word A and clear carry.",
+        "04CBB6": "Add $40 to the candidate base.",
+        "04CBBA": "Upper bound $1318 is exclusive.",
+        "04CBBD": "Continue through nine possible candidates."
+      }
+    },
+    {
+      "at": "04CBBF",
+      "count": 3,
+      "m": 16,
+      "x": 16,
+      "role": "Supply a zero result when the scan fails.",
+      "notes": {
+        "04CBBF": "Restore byte widths. The exhausted loop arrives with word A and early rejections arrive with byte A.",
+        "04CBC1": "This zero is the condition tested at $01:CE55."
+      }
+    },
+    {
+      "at": "04CEDC",
+      "count": 23,
+      "m": 8,
+      "x": 16,
+      "role": "Resolve the actor's damage row and store the weapon ID.",
+      "notes": {
+        "04CEDC": "Clear the receiver scratch byte.",
+        "04CEE0": "Save the matching weapon slot base.",
+        "04CEE6": "Keep the low byte of the candidate ID.",
+        "04CEE9": "Save its zero-extended column index.",
+        "04CEEE": "Keep the low byte of the receiver row.",
+        "04CEF1": "Double row 8 for a byte displacement of $10.",
+        "04CEF3": "At $06:E4B5, read the relative row offset $025A.",
+        "04CEF7": "Add the weapon column. For $12 the combined offset is $026C.",
+        "04CEFD": "Clear the response scratch byte.",
+        "04CF03": "Publish the matching ID to $1F2F before the receiver checks it.",
+        "04CF08": "Initialize the result byte to one.",
+        "04CF0E": "Column $12 reads one at $06:E711. The positive branch proceeds through $04:CF22 to the HP subtraction."
+      }
+    },
+    {
+      "at": "04CF11",
+      "count": 1,
+      "m": 8,
+      "x": 16,
+      "role": "Choose the ordinary damage branch for column $12.",
+      "notes": {
+        "04CF11": "A nonnegative byte takes the arithmetic path. High-bit responses use a separate dispatch."
+      }
+    },
+    {
+      "at": "04CF38",
+      "count": 7,
+      "m": 8,
+      "x": 16,
+      "role": "One point of damage suffices to arm the timer without requiring defeat.",
+      "notes": {
+        "04CF3D": "Subtract one for the field hit from the masked HP.",
+        "04CF40": "A negative result takes the lethal branch.",
+        "04CF42": "An exact zero does so too.",
+        "04CF44": "An initial five HP becomes four here.",
+        "04CF38": "For the $12 field, keep the normal response byte one and read remaining HP."
+      }
+    },
+    {
+      "at": "04CF9F",
+      "count": 2,
+      "m": 8,
+      "x": 16,
+      "role": "Set HP bit 7 on the processed field hit.",
+      "notes": {
+        "04CFA1": "Set bit 7 of the remaining HP. On the first accepted field hit the raw byte is now $84.",
+        "04CF9F": "A surviving $12 hit skips the $04, $17 and $0E branches at $04:CF6A and reaches this shared path."
+      }
+    },
+    {
+      "at": "04CFDB",
+      "count": 6,
+      "m": 16,
+      "x": 16,
+      "role": "Return the actual hit result to the arming test.",
+      "notes": {
+        "04CFDB": "Restore byte registers. The response byte and auxiliary flags were stacked before the impact-position call.",
+        "04CFDE": "Zero secondary flag skips setting overflow.",
+        "04CFE2": "Pull the primary result last so the caller can test Z immediately."
+      }
+    },
+    {
+      "at": "02E17F",
+      "count": 9,
+      "m": 8,
+      "x": 16,
+      "role": "Resolve initial statistics from the five-byte record for ID $3C.",
+      "notes": {
+        "02E182": "Store the third record byte, one.",
+        "02E187": "Store the initial HP, five.",
+        "02E18C": "Store damage row eight.",
+        "02E191": "Store the first byte of the class record.",
+        "02E193": "Read the second byte.",
+        "02E17F": "X holds 5 times (ID minus 1), namely $0127. The third, fourth and fifth record bytes supply the contact value, HP and damage row.",
+        "02E189": "Read row $08 from $06:E3B9.",
+        "02E18E": "Read the class record's first selector. Common setup returns through SEP #$30 at $02:E1A9."
+      }
+    },
+    {
+      "at": "02DED5",
+      "count": 27,
+      "m": 8,
+      "x": 8,
+      "role": "Turn each packed signed offset into a request at a world position.",
+      "notes": {
+        "02DED5": "Save the caller's byte widths.",
+        "02DED6": "Widen A to read both bytes together.",
+        "02DED8": "Save the packed pair.",
+        "02DEE1": "A clear sign bit keeps X nonnegative.",
+        "02DEE3": "Extend X bit 7 to the high byte.",
+        "02DEE7": "Add integer slot X.",
+        "02DEE9": "Store request X.",
+        "02DEEF": "Swap bytes to select Y.",
+        "02DEF6": "A clear sign bit keeps Y nonnegative.",
+        "02DEF8": "Extend Y to a signed word.",
+        "02DEFD": "Add integer slot Y.",
+        "02DEFF": "Store request Y.",
+        "02DF05": "Store the packed parameter $0508 for the child helper.",
+        "02DF08": "Request an effect slot. Failure rejoins here without a second attempt.",
+        "02DF10": "The follow-up helper preserves the caller's index registers.",
+        "02DF14": "Restore the caller's status."
+      }
+    },
+    {
+      "at": "02DF15",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Return to the six-call sequence.",
+      "notes": {
+        "02DF15": "Byte widths are restored at each of these calls."
+      }
+    },
+    {
+      "at": "04D6AE",
+      "count": 19,
+      "m": 16,
+      "x": 8,
+      "role": "Claim an independent effect slot with no persistent owner link.",
+      "notes": {
+        "04D6AE": "Save the word A and byte index settings used by this caller.",
+        "04D6AF": "Widen X and Y for the slot base.",
+        "04D6B3": "Probe the short-slot pool.",
+        "04D6B7": "Failure skips all writes.",
+        "04D6B9": "Claim the free slot.",
+        "04D6BE": "Set effect ID $02.",
+        "04D6C4": "Store $08 at child +$16.",
+        "04D6CA": "Store $05 at child +$0B.",
+        "04D6CD": "Clear child +$18.",
+        "04D6D5": "Store integer X.",
+        "04D6DB": "Store integer Y.",
+        "04D6DE": "Restore entry widths. A successful request arrived at PLP with word A, a failed one with byte A."
+      }
+    },
+    {
+      "at": "04D6DF",
+      "count": 1,
+      "m": 16,
+      "x": 8,
+      "role": "Return to the offset helper.",
+      "notes": {
+        "04D6DF": "The $02:DF08 caller resumes with word A and byte indices."
+      }
+    },
+    {
+      "at": "02D859",
+      "count": 13,
+      "m": 8,
+      "x": 16,
+      "role": "Bound each request by the available pool.",
+      "notes": {
+        "02D859": "Widen A and indices for the free-word check.",
+        "02D85B": "First base is $1818.",
+        "02D861": "A zero word reaches the successful return.",
+        "02D865": "Advance by $20 bytes.",
+        "02D869": "Exclude $1D18, giving 40 potential effect slots.",
+        "02D86C": "Continue through the last candidate at $1CF8.",
+        "02D870": "Return one when exhausted."
+      }
+    },
+    {
+      "at": "02D8C1",
+      "count": 2,
+      "m": 16,
+      "x": 16,
+      "role": "Report successful allocation.",
+      "notes": {
+        "02D8C1": "Set M and Z. X remains a word for the constructor."
+      }
+    },
+    {
+      "at": "02C411",
+      "count": 32,
+      "m": 8,
+      "x": 8,
+      "role": "Resolve the stage 06 foreground recipe reached by selector five.",
+      "notes": {
+        "02C411": "Preserve caller flags.",
+        "02C418": "Double selector five to index word offset $0A.",
+        "02C41A": "Preserve the slot direct page and data bank.",
+        "02C41F": "Select DBR $05 for the directory and recipe.",
+        "02C423": "Use direct page zero to address absolute anchor scratch.",
+        "02C424": "Widen A and indices and clear carry.",
+        "02C429": "Keep the stage byte.",
+        "02C42C": "Double six to select directory offset $0C.",
+        "02C42F": "Word $004E at $05:E745 plus $0A yields offset $0058.",
+        "02C433": "Load pointer $EC0A from $05:E791.",
+        "02C436": "Set the in-bank recipe pointer.",
+        "02C43B": "Initialize the foreground pass.",
+        "02C441": "Store the foreground metadata word.",
+        "02C449": "Selector five has a nonempty header.",
+        "02C44B": "An empty entry would return immediately."
+      }
+    },
+    {
+      "at": "02C44E",
+      "count": 51,
+      "m": 16,
+      "x": 16,
+      "role": "Read two seven-byte horizontal strips from the same clearing recipe.",
+      "notes": {
+        "02C44F": "Header bit zero is set. Keep the zero foreground bias.",
+        "02C454": "Only the alternate branch selects the second layer.",
+        "02C45A": "Alternate metadata store.",
+        "02C460": "Store layer bias zero for this actor.",
+        "02C462": "Skip the one-byte header.",
+        "02C467": "Reset the pending strip state.",
+        "02C46A": "Reset its accepted-cell count.",
+        "02C470": "Zero selects the X coordinate for horizontal progression.",
+        "02C475": "Retain the low seven bits of the strip command.",
+        "02C478": "A zero command at $05:EC19 ends this recipe.",
+        "02C47A": "Both $86 commands give a count of three.",
+        "02C47B": "Carry is clear, retaining horizontal orientation.",
+        "02C480": "Two increments would select Y for a vertical strip.",
+        "02C486": "Store the selected stride.",
+        "02C488": "Store three cells remaining.",
+        "02C48F": "Store command flags under mask $81.",
+        "02C496": "The signed X displacement is zero for both rows.",
+        "02C498": "Use the same starting X, 840 pixels.",
+        "02C49F": "The Y displacements are zero and sixteen.",
+        "02C4A1": "Store row Y, 940 or 956 pixels.",
+        "02C4A8": "Add relative displacement $008A to $EC0A for either strip.",
+        "02C4AA": "The source is $05:EC94 in both cases.",
+        "02C4AE": "Save the next descriptor offset.",
+        "02C4B1": "Skip the alternate lookup unless the layer bias is nonzero.",
+        "02C4B3": "Resolve a foreground coordinate.",
+        "02C4B7": "Join the per-cell store."
+      }
+    },
+    {
+      "at": "02C4BD",
+      "count": 22,
+      "m": 16,
+      "x": 16,
+      "role": "Clear six foreground map words before requesting visible updates.",
+      "notes": {
+        "02C4BD": "Restore the next descriptor index.",
+        "02C4BF": "Add the zero foreground bias.",
+        "02C4C2": "Read one zero word.",
+        "02C4C4": "Store into the live foreground map before the visibility test.",
+        "02C4C8": "Perform per-cell update bookkeeping.",
+        "02C4CB": "Advance the payload pointer by two consecutive byte increments.",
+        "02C4D0": "Select coordinate zero, X.",
+        "02C4D6": "Step by sixteen pixels.",
+        "02C4D9": "Save the next column.",
+        "02C4DC": "Decrement the cell count.",
+        "02C4DE": "Repeat for the other cells.",
+        "02C4E3": "Skip submission if no eligible cell was counted.",
+        "02C4E5": "Invoke the strip update helper.",
+        "02C4E8": "Return to the descriptor loop."
+      }
+    },
+    {
+      "at": "02C4EB",
+      "count": 3,
+      "m": 16,
+      "x": 16,
+      "role": "Finish the terrain operation.",
+      "notes": {
+        "02C4EB": "Restore the previous data bank.",
+        "02C4EC": "Restore the slot direct page.",
+        "02C4ED": "Restore the caller's widths."
+      }
+    },
+    {
+      "at": "02C4EE",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Return to the arming actor.",
+      "notes": {
+        "02C4EE": "Resume after $01:CE98 in byte mode."
+      }
+    },
+    {
+      "at": "04BF1B",
+      "count": 2,
+      "m": 16,
+      "x": 16,
+      "role": "Use the foreground screen map.",
+      "notes": {
+        "04BF1B": "Call the coordinate resolver in the same bank."
+      }
+    },
+    {
+      "at": "04BF2F",
+      "count": 38,
+      "m": 16,
+      "x": 16,
+      "role": "Resolve the six addresses without assuming a runtime screen value.",
+      "notes": {
+        "04BF32": "Set the layout pointer low word.",
+        "04BF37": "Complete the pointer to $7E:E800.",
+        "04BF3B": "Mask to the row within a 256-pixel screen.",
+        "04BF3F": "Twice this value yields a row displacement in bytes.",
+        "04BF49": "Compute twice the local column.",
+        "04BF4F": "Combine the two displacements.",
+        "04BF54": "Keep the low five screen-column bits.",
+        "04BF57": "Save screen column three for this placement.",
+        "04BF5B": "Select the screen-row bits.",
+        "04BF62": "Add the column after multiplying the screen row by 32.",
+        "04BF65": "Read the active layout word at $7E:E863 for this placement.",
+        "04BF67": "Keep the screen ID byte only.",
+        "04BF6C": "Shift the screen ID left by nine overall for $200 bytes per screen.",
+        "04BF6E": "Add the within-screen displacement.",
+        "04BF70": "Return the map byte offset in X and A."
+      }
+    }
+  ],
+  "fields": [
+    {
+      "base": "Type 3 ID $3C direct page",
+      "offset": "+$01",
+      "size": 1,
+      "meaning": "Lifetime byte, already a word displacement. Offsets zero, two and four select setup, activity and retirement. Six, eight and ten resume activity.",
+      "refs": [
+        "01CDF5",
+        "01CDF7",
+        "01CE11",
+        "01CE2B",
+        "01CE33",
+        "01CE39",
+        "01CE7A"
+      ]
+    },
+    {
+      "base": "Type 3 ID $3C direct page",
+      "offset": "+$02",
+      "size": 1,
+      "meaning": "Action byte. Zero scans weapons and two counts down. The scan does not repeat during the delay.",
+      "refs": [
+        "01CE13",
+        "01CE42",
+        "01CE44",
+        "01CE64"
+      ]
+    },
+    {
+      "base": "Type 3 ID $3C direct page",
+      "offset": "+$05",
+      "size": 2,
+      "meaning": "Integer world X in pixels. Subtract 16 for the terrain anchor and add signed offsets for the effect positions.",
+      "refs": [
+        "01CE7F",
+        "01CE82",
+        "01CE85",
+        "02DEE7"
+      ]
+    },
+    {
+      "base": "Type 3 ID $3C direct page",
+      "offset": "+$08",
+      "size": 2,
+      "meaning": "Integer world Y in pixels. The patch starts eight pixels above this coordinate.",
+      "refs": [
+        "01CE88",
+        "01CE8B",
+        "01CE8E",
+        "02DEFD"
+      ]
+    },
+    {
+      "base": "Type 3 ID $3C direct page",
+      "offset": "+$0E",
+      "size": 1,
+      "meaning": "The padded camera test writes $81 inside or zero outside. A zero blocks the weapon scan. It does not suppress the active countdown.",
+      "refs": [
+        "02D658",
+        "02D65F",
+        "04CB82",
+        "04CB84"
+      ]
+    },
+    {
+      "base": "Type 3 ID $3C direct page",
+      "offset": "+$12",
+      "size": 1,
+      "meaning": "Display priority byte. Offset $0C selects a long return, so this actor does not need to submit a visible sprite through this priority handler.",
+      "refs": [
+        "01CE0D",
+        "02D663",
+        "02D669",
+        "02D68E"
+      ]
+    },
+    {
+      "base": "Type 3 ID $3C direct page",
+      "offset": "+$20",
+      "size": 2,
+      "meaning": "Descriptor address $C624 in the ordinary data bank. Both center offsets are zero. The primary half extents are 24 and 16 pixels.",
+      "refs": [
+        "01CE21",
+        "01CE24",
+        "04CBAA"
+      ]
+    },
+    {
+      "base": "Type 3 ID $3C direct page",
+      "offset": "+$27",
+      "size": 1,
+      "meaning": "The class record supplies five HP. The accepted field column subtracts one, then the response sets bit 7. The actor checks the returned contact and weapon ID instead of waiting for zero HP.",
+      "refs": [
+        "02E187",
+        "04CB7A",
+        "04CF3D",
+        "04CF44",
+        "04CFA1",
+        "01CE55",
+        "01CE5C"
+      ]
+    },
+    {
+      "base": "Type 3 ID $3C direct page",
+      "offset": "+$28",
+      "size": 1,
+      "meaning": "Damage row eight. Its doubled index selects the displacement at $06:E4B5.",
+      "refs": [
+        "02E18C",
+        "04CEEC",
+        "04CEF1",
+        "04CEF3"
+      ]
+    },
+    {
+      "base": "Type 3 ID $3C direct page",
+      "offset": "+$2F",
+      "size": 1,
+      "meaning": "Local field lock. Setup clears it. In the scan a nonzero value rejects weapon $12.",
+      "refs": [
+        "01CE15",
+        "04CB9C",
+        "04CB9E"
+      ]
+    },
+    {
+      "base": "Type 3 ID $3C direct page",
+      "offset": "+$30",
+      "size": 1,
+      "meaning": "Weapon gate. The lifetime-six resume path explicitly clears it before running the active action.",
+      "refs": [
+        "01CE2D",
+        "04CB7E",
+        "04CB80"
+      ]
+    },
+    {
+      "base": "Type 3 ID $3C direct page",
+      "offset": "+$34",
+      "size": 1,
+      "meaning": "Remaining active countdown calls. On uninterrupted updates the six-call bursts occur at ages 4, 20, 36, 52, 68, 84, 100, 116, 132, 148 and 164 after the contact. Age 180 takes the terrain path.",
+      "refs": [
+        "01CE60",
+        "01CE67",
+        "01CE69",
+        "01CE6D",
+        "01CE71",
+        "01CE75"
+      ]
+    },
+    {
+      "base": "LoROM data bank $06",
+      "offset": "$E3B5",
+      "size": 5,
+      "meaning": "Class record at $E28E plus five times ($3C minus one). The two selection bytes are followed by values 1, 5 and 8 at slot offsets $26, $27 and $28.",
+      "refs": [
+        "01CE07",
+        "02E17F",
+        "02E184",
+        "02E189",
+        "02E18E"
+      ]
+    },
+    {
+      "base": "LoROM data bank $06",
+      "offset": "$E6FF",
+      "size": 38,
+      "meaning": "Row eight begins at $E4A5 plus $025A. Column $12 is the sole positive ordinary response. Columns $08, $0C, $11, $15 and $1E are zero. The remaining columns carry the special-response bit. The $0F ground bolt cannot substitute for the field.",
+      "refs": [
+        "04CEF3",
+        "04CEF7",
+        "04CF0E",
+        "04CF11",
+        "04CF3D"
+      ]
+    },
+    {
+      "base": "WRAM low mirror",
+      "offset": "$1F2F",
+      "size": 1,
+      "meaning": "Last weapon ID from the shared overlap path. The assigned actor only inspects it after a nonzero result.",
+      "refs": [
+        "04CF03",
+        "01CE55",
+        "01CE57",
+        "01CE5A"
+      ]
+    },
+    {
+      "base": "LoROM data bank $06",
+      "offset": "$C62E",
+      "size": 2,
+      "meaning": "Signed Y displacements +8 and -15. X displacements are immediate signed bytes -16, 0 and +16. At the authored origin each burst attempts X coordinates 840, 856 and 872 at Y 956 and then 933.",
+      "refs": [
+        "01CE9D",
+        "01CE9F",
+        "01CEBF",
+        "02DEDE",
+        "02DEF3"
+      ]
+    },
+    {
+      "base": "WRAM low mirror",
+      "offset": "$0004",
+      "size": 2,
+      "meaning": "First the packed signed displacement pair, then the child parameter $0508. The constructor reads low byte eight and high byte five separately.",
+      "refs": [
+        "02DED8",
+        "02DEEC",
+        "02DF05",
+        "04D6C1",
+        "04D6C7"
+      ]
+    },
+    {
+      "base": "WRAM low mirror",
+      "offset": "$1818",
+      "size": 1280,
+      "meaning": "Forty effect slots at stride $20. The constructor claims a free word, sets ID $02 and subtype $05, copies integer coordinates and does not write back a persistent link to this actor.",
+      "refs": [
+        "02D85B",
+        "02D865",
+        "02D869",
+        "04D6B9",
+        "04D6BE",
+        "04D6CA",
+        "04D6D5",
+        "04D6DB"
+      ]
+    },
+    {
+      "base": "WRAM low mirror",
+      "offset": "$002C",
+      "size": 4,
+      "meaning": "Two absolute coordinate words consumed with direct page zero. At this placement they hold (840,940).",
+      "refs": [
+        "01CE85",
+        "01CE8E",
+        "02C423",
+        "02C496",
+        "02C49F"
+      ]
+    },
+    {
+      "base": "LoROM data bank $05",
+      "offset": "$E745",
+      "size": 2,
+      "meaning": "Stage 06 word displacement $004E relative to $05:E739. It selects the subtable at $05:E787. Ordinal five adds ten bytes.",
+      "refs": [
+        "02C418",
+        "02C42C",
+        "02C42F",
+        "02C433"
+      ]
+    },
+    {
+      "base": "LoROM data bank $05",
+      "offset": "$EC0A",
+      "size": 16,
+      "meaning": "Header one, two seven-byte strip descriptors and a zero terminator. Command $86 selects three cells along X. The Y displacements are zero and sixteen. Both payload displacements are $008A and resolve to the three zero words at $05:EC94.",
+      "refs": [
+        "02C433",
+        "02C44F",
+        "02C475",
+        "02C47A",
+        "02C47B",
+        "02C49C",
+        "02C4A5",
+        "02C4A8",
+        "02C4C2"
+      ]
+    },
+    {
+      "base": "WRAM bank $7E",
+      "offset": "$E863",
+      "size": 1,
+      "meaning": "Live foreground screen ID at layout row 3 and column 3 with stride 32. The six cell words use $7E:2800 plus the screen displacement and local offsets $148, $14A, $14C, $168, $16A and $16C. These are world map columns 52 through 54 at rows 58 and 59.",
+      "refs": [
+        "04BF4F",
+        "04BF62",
+        "04BF65",
+        "04BF6C",
+        "04BF6E",
+        "02C4C4"
+      ]
+    }
+  ],
+  "pointers": [
+    {
+      "at": "80FAA7",
+      "use": "80DD24",
+      "target": "80FC33",
+      "width": 2,
+      "bank": "80",
+      "meaning": "Type 3 ID $3C indexes $80:FA2F plus $78."
+    },
+    {
+      "at": "80FC34",
+      "use": "80FC33",
+      "target": "01CDF5",
+      "width": 3,
+      "bank": "01",
+      "meaning": "Event entry for the sole matching placement in the reviewed default X3 list."
+    },
+    {
+      "at": "01CDFB",
+      "use": "01CDF7",
+      "target": "01CE07",
+      "width": 2,
+      "bank": "01",
+      "meaning": "Lifetime offset $00 selects the handler to initialize."
+    },
+    {
+      "at": "01CDFD",
+      "use": "01CDF7",
+      "target": "01CE3E",
+      "width": 2,
+      "bank": "01",
+      "meaning": "Lifetime offset $02 selects the handler to refresh bounds and run the action."
+    },
+    {
+      "at": "01CDFF",
+      "use": "01CDF7",
+      "target": "01CE4C",
+      "width": 2,
+      "bank": "01",
+      "meaning": "Lifetime offset $04 selects the handler to release the slot."
+    },
+    {
+      "at": "01CE01",
+      "use": "01CDF7",
+      "target": "01CE29",
+      "width": 2,
+      "bank": "01",
+      "meaning": "Lifetime offset $06 selects the handler to resume and reset the weapon gate."
+    },
+    {
+      "at": "01CE03",
+      "use": "01CDF7",
+      "target": "01CE31",
+      "width": 2,
+      "bank": "01",
+      "meaning": "Lifetime offset $08 selects the handler to resume without clearing the gate."
+    },
+    {
+      "at": "01CE05",
+      "use": "01CDF7",
+      "target": "01CE37",
+      "width": 2,
+      "bank": "01",
+      "meaning": "Lifetime offset $0A selects the handler to resume without clearing the gate."
+    },
+    {
+      "at": "01CE08",
+      "use": "01CE07",
+      "target": "02E15C",
+      "width": 3,
+      "bank": "02",
+      "meaning": "Common type 3 initializer. Event $3C gives record offset $0127."
+    },
+    {
+      "at": "01CE48",
+      "use": "01CE44",
+      "target": "01CE51",
+      "width": 2,
+      "bank": "01",
+      "meaning": "Action $00 scans eligible player weapon slots."
+    },
+    {
+      "at": "01CE4A",
+      "use": "01CE44",
+      "target": "01CE67",
+      "width": 2,
+      "bank": "01",
+      "meaning": "Action $02 counts down and never repeats the weapon scan."
+    },
+    {
+      "at": "01CE3F",
+      "use": "01CE3E",
+      "target": "02D636",
+      "width": 3,
+      "bank": "02",
+      "meaning": "Padded bounds check and optional display submission."
+    },
+    {
+      "at": "01CE4D",
+      "use": "01CE4C",
+      "target": "02D928",
+      "width": 3,
+      "bank": "02",
+      "meaning": "Retirement clears the occupancy and lifetime word."
+    },
+    {
+      "at": "01CE52",
+      "use": "01CE51",
+      "target": "04CB74",
+      "width": 3,
+      "bank": "04",
+      "meaning": "Scan with the row and descriptor configured by the initializer."
+    },
+    {
+      "at": "01CE72",
+      "use": "01CE71",
+      "target": "01CE9D",
+      "width": 2,
+      "bank": "01",
+      "meaning": "Schedule six requests per burst, 66 attempts across an uninterrupted countdown."
+    },
+    {
+      "at": "01CE76",
+      "use": "01CE75",
+      "target": "01CE7D",
+      "width": 2,
+      "bank": "01",
+      "meaning": "Run the terrain-anchor setup on countdown call 180."
+    },
+    {
+      "at": "01CE99",
+      "use": "01CE98",
+      "target": "02C411",
+      "width": 3,
+      "bank": "02",
+      "meaning": "Stage 06 selector 5 clears the foreground at the actor-relative anchor."
+    },
+    {
+      "at": "01CEA6",
+      "use": "01CEA5",
+      "target": "02DED5",
+      "width": 3,
+      "bank": "02",
+      "meaning": "Packed signed X in the low byte and signed Y in the high byte."
+    },
+    {
+      "at": "01CEB0",
+      "use": "01CEAF",
+      "target": "02DED5",
+      "width": 3,
+      "bank": "02",
+      "meaning": "Packed signed X in the low byte and signed Y in the high byte."
+    },
+    {
+      "at": "01CEBA",
+      "use": "01CEB9",
+      "target": "02DED5",
+      "width": 3,
+      "bank": "02",
+      "meaning": "Packed signed X in the low byte and signed Y in the high byte."
+    },
+    {
+      "at": "01CEC6",
+      "use": "01CEC5",
+      "target": "02DED5",
+      "width": 3,
+      "bank": "02",
+      "meaning": "Packed signed X in the low byte and signed Y in the high byte."
+    },
+    {
+      "at": "01CED0",
+      "use": "01CECF",
+      "target": "02DED5",
+      "width": 3,
+      "bank": "02",
+      "meaning": "Packed signed X in the low byte and signed Y in the high byte."
+    },
+    {
+      "at": "01CEDA",
+      "use": "01CED9",
+      "target": "02DED5",
+      "width": 3,
+      "bank": "02",
+      "meaning": "Packed signed X in the low byte and signed Y in the high byte."
+    },
+    {
+      "at": "02D678",
+      "use": "02D669",
+      "target": "02D68E",
+      "width": 2,
+      "bank": "02",
+      "meaning": "Priority $0C uses the seventh word at $02:D66C plus $0C."
+    },
+    {
+      "at": "02DF09",
+      "use": "02DF08",
+      "target": "04D6AE",
+      "width": 3,
+      "bank": "04",
+      "meaning": "Allocate one effect using the computed integer coordinates."
+    },
+    {
+      "at": "04D6B4",
+      "use": "04D6B3",
+      "target": "02D859",
+      "width": 3,
+      "bank": "02",
+      "meaning": "Search the shared pool at $1818 with X as the output slot base."
+    },
+    {
+      "at": "05E791",
+      "use": "02C433",
+      "target": "05EC0A",
+      "width": 2,
+      "bank": "05",
+      "meaning": "Word at $05:E739 plus stage offset $004E plus twice selector five. The helper reads it in DBR $05."
+    },
+    {
+      "at": "02C4B4",
+      "use": "02C4B3",
+      "target": "04BF1B",
+      "width": 3,
+      "bank": "04",
+      "meaning": "The stage 06 recipe uses the foreground layout lookup."
+    },
+    {
+      "at": "04BF1C",
+      "use": "04BF1B",
+      "target": "04BF2F",
+      "width": 2,
+      "bank": "04",
+      "meaning": "Local foreground resolver called in program bank $04."
+    }
+  ],
+  "gaps": [
+    "The packaged entity at the event origin is an original_object with ID 60. Roster.cs registers HangingRock for ID $34. Shared row eight and the same weapon field do not establish an ID $3C binding. No canonical enemy name or alternate runtime binding was assumed.",
+    "These are static dispatches and CPU writes. The camera and hit prerequisites, active layout byte, actual effect allocations, possible external lifetime changes, visible terrain refresh and passage through the cleared area were not measured in play. The lifetime resume variants are verified destinations, without a claim that every one executes.",
+    "The six requests in each burst reuse Y as their signed-offset index. The slot search does not modify Y and the follow-up call preserves it. Pool exhaustion reduces successful allocations without changing the timer. No exact frame parity is claimed."
+  ],
+  "summary": "X3 USA SHA-1 B226F7EC59283B05C1E276E2F433893F45027CAC. Stage $06 placement 14 at (856,948) is the sole type 3 ID $3C entry in the reviewed placement set. Its seven-byte event starts at $3C:E529 with subtype zero. A valid charged Triad Thunder field hit, ID $12, arms a 180-call delay. One point of damage is sufficient. Positive multiples of 16 after decrement produce eleven bursts of six independent effect attempts. On expiry, stage 06 terrain patch 5 clears three columns and two rows before the next dispatch retires the actor. This differs from the X3 stage 07 HangingRock timing and from the separate stage 06 patch 7 access gate. Register widths follow the slot dispatcher and local REP and SEP instructions. The shared class and hit tables use DBR $06, while the map routine explicitly selects $05."
+}

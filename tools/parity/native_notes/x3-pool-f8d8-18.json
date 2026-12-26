@@ -1,0 +1,2816 @@
+{
+  "id": "x3-pool-f8d8-18",
+  "game": "X3",
+  "title": "Ganseki Carrier projectile $18 and linked attachment",
+  "summary": "USA X3 SHA-1 B226F7EC59283B05C1E276E2F433893F45027CAC. The $F8D8 projectile pool has no placement family. Seven type-three $35 carrier placements use parameters four (stage $00), one ($07) or two ($0D). The carrier requests two variants of $18. Variant zero submits before its 60-count predecrement and moves at most 59 times, three pixels per step, before separate retirement. Terrain precedes player contact. Only surviving motion on a tick divisible by eight can emit effect $10. Impact instead uses effect two. Variant one follows the carrier through reciprocal pointers, switches scripts on a release signal and skips ordinary impact when its owner clears or enters mode four.",
+  "sources": [
+    "docs/parity/native-code/x3/x3-actor-ganseki-carrier.md",
+    "docs/enemies/native/review/X3-GansekiCarrier.md",
+    "docs/parity/native-code/x3/x3-actor-helit.md",
+    "docs/parity/native-code/x3/x3-service-04c0f7.md",
+    "XSharp.Enemies.X3/Enemies/Functional/GansekiCarrier.cs",
+    "XSharp.Enemies.X3/Enemies/Functional/GansekiCarrierShot.cs",
+    "XSharp.Tests/X3GansekiCarrierReviewTests.cs"
+  ],
+  "gaps": [
+    "GansekiCarrierShot reproduces the lifetime and speed but tests one leading-edge map point. The ROM calls the shared terrain resolver and tests the full result byte. The periodic and impact requests are absent from this class's update and retirement paths. Other engine services and actual room output were not tested.",
+    "GansekiCarrierAttachment tests a typed owner reference and uses six-tick frame arithmetic. The native controller reads status and mode from a raw address, changes selectors and waits for script bit seven. The effect of slot reuse, failed links and updates before initialization remains unmeasured.",
+    "The two primary producers and the carrier signals are established statically. Shared field response internals, exceptional transitions, complete hit processing and simultaneous allocation outcomes remain outside this trace."
+  ],
+  "blocks": [
+    {
+      "at": "80DC59",
+      "count": 16,
+      "m": 8,
+      "x": 8,
+      "role": "Ordinary projectile pass",
+      "notes": {
+        "80DC5B": "Begin at $1318.",
+        "80DC63": "Skip inactive slots.",
+        "80DC65": "Save prior coordinates and dispatch.",
+        "80DC6B": "A change to $1F26 selects the restricted continuation.",
+        "80DC70": "Advance $40 per slot below $1518."
+      }
+    },
+    {
+      "at": "80DC7B",
+      "count": 9,
+      "m": 8,
+      "x": 8,
+      "role": "Restricted projectile pass",
+      "notes": {
+        "80DC85": "Skip inactive records.",
+        "80DC87": "Positive status bypasses the controller. Fresh $18 children use $01 or $41.",
+        "80DC89": "Negative records dispatch without the coordinate snapshot.",
+        "80DC8C": "Skip the fallback."
+      }
+    },
+    {
+      "at": "80DC8E",
+      "count": 12,
+      "m": 8,
+      "x": 8,
+      "role": "Restricted submission and stride",
+      "notes": {
+        "80DC90": "Positive records require an earlier negative submission byte.",
+        "80DC92": "Submit without aging.",
+        "80DC99": "A clear $1F26 rejoins the ordinary continuation.",
+        "80DCA4": "Otherwise iterate the same eight slots."
+      }
+    },
+    {
+      "at": "80DCA9",
+      "count": 12,
+      "m": 8,
+      "x": 8,
+      "role": "Snapshot and dispatch",
+      "notes": {
+        "80DCAD": "Copy integer X to +$22.",
+        "80DCB1": "Copy Y to +$24.",
+        "80DCB3": "Restricted callers join here with M8 X8. The ordinary pass enters this SEP with M16 X8.",
+        "80DCB7": "Clear the prior submission bit.",
+        "80DCB9": "Double the local ID.",
+        "80DCBD": "$18 selects the word at $80:F908 in the bank-zero mirror."
+      }
+    },
+    {
+      "at": "80F9B1",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Projectile $18 bridge",
+      "notes": {
+        "80F9B1": "Long call to the bank $08 controller, keeping D at the projectile record.",
+        "80F9B5": "Return to the slot pass."
+      }
+    },
+    {
+      "at": "08C9C9",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Dispatch mode",
+      "notes": {
+        "08C9C9": "Load the unscaled byte offset.",
+        "08C9CB": "Six bank-$08 words include setup, operation, release and shared reactions.",
+        "08C9CE": "The selected short subroutine returns here for RTL."
+      }
+    },
+    {
+      "at": "08C9DB",
+      "count": 17,
+      "m": 8,
+      "x": 8,
+      "role": "Initialize common state",
+      "notes": {
+        "08C9DF": "Set +$2F to one.",
+        "08C9E3": "Select live mode two.",
+        "08C9E5": "Default to the moving branch.",
+        "08C9E7": "Clear both acceleration bytes.",
+        "08C9ED": "Clear both velocity words.",
+        "08C9F3": "Read the actual projectile variant, independent of the carrier placement parameter.",
+        "08C9F5": "Double zero or one.",
+        "08C9F7": "Call one of two initializers. No submission occurs on this setup visit."
+      }
+    },
+    {
+      "at": "08C9FF",
+      "count": 17,
+      "m": 8,
+      "x": 8,
+      "role": "Initialize the moving shot",
+      "notes": {
+        "08CA01": "Choose queue four.",
+        "08CA05": "Contact damage two.",
+        "08CA09": "HP one.",
+        "08CA0F": "Select receiver three.",
+        "08CA13": "Seed 60 before the first live dispatch.",
+        "08CA1B": "A clear flag bit six selects a negative speed.",
+        "08CA20": "A set bit keeps positive three."
+      }
+    },
+    {
+      "at": "08CA22",
+      "count": 8,
+      "m": 16,
+      "x": 8,
+      "role": "Install velocity and descriptor",
+      "notes": {
+        "08CA25": "Signed 8.8 speed is $FD00 or $0300.",
+        "08CA2A": "Install the descriptor at $06:D3EB with half extents eight and four.",
+        "08CA30": "Initialize selector $0E."
+      }
+    },
+    {
+      "at": "08CA35",
+      "count": 13,
+      "m": 8,
+      "x": 8,
+      "role": "Initialize the attachment",
+      "notes": {
+        "08CA37": "Choose queue eight.",
+        "08CA3B": "Select live offset two.",
+        "08CA3D": "Also seed +$30 with two.",
+        "08CA3F": "Clear any earlier release signal.",
+        "08CA43": "Use receiver three.",
+        "08CA47": "Set bit six in status without setting bit seven.",
+        "08CA49": "Read the parent-supplied selector.",
+        "08CA4B": "Initialize it once."
+      }
+    },
+    {
+      "at": "08CA50",
+      "count": 10,
+      "m": 8,
+      "x": 8,
+      "role": "Mode six field response",
+      "notes": {
+        "08CA52": "Negative +$33 bypasses the countdown.",
+        "08CA56": "A nonzero decremented timer runs the live path.",
+        "08CA58": "Test the extended camera margin.",
+        "08CA5C": "Carry set skips the visibility write.",
+        "08CA60": "In range, write one to +$0E.",
+        "08CA62": "Invoke the field response."
+      }
+    },
+    {
+      "at": "08CA67",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Mode eight resume",
+      "notes": {
+        "08CA69": "Restore mode two.",
+        "08CA6B": "Execute live behavior immediately."
+      }
+    },
+    {
+      "at": "08CA6D",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Mode ten response",
+      "notes": {
+        "08CA6D": "Enter the ordinary shared reaction service."
+      }
+    },
+    {
+      "at": "08CA72",
+      "count": 5,
+      "m": 8,
+      "x": 8,
+      "role": "Submit before motion and advance afterward",
+      "notes": {
+        "08CA72": "Test and submit the current coordinates before accessing the lifetime.",
+        "08CA78": "Dispatch using +$02 as an unscaled byte offset.",
+        "08CA7B": "Advance the script even when the live branch has just selected retirement."
+      }
+    },
+    {
+      "at": "08CA91",
+      "count": 13,
+      "m": 8,
+      "x": 8,
+      "role": "Moving lifetime and ordered collision checks",
+      "notes": {
+        "08CA91": "Decrement before movement.",
+        "08CA93": "The sixtieth live call skips motion and both contact tests.",
+        "08CA95": "Apply X plus velocity and Y minus velocity.",
+        "08CA99": "Resolve terrain using the previous integer position.",
+        "08CA9F": "Any nonzero +$2B precedes and skips player contact.",
+        "08CAA1": "Test contact only when terrain did not end the shot.",
+        "08CAA5": "Nonzero result selects retirement.",
+        "08CAA7": "Test the global tick after movement and both checks.",
+        "08CAAC": "Require low three bits zero.",
+        "08CAAE": "Attempt a separate $10 effect. Its failure does not end the shot."
+      }
+    },
+    {
+      "at": "08CAB2",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "Request impact retirement",
+      "notes": {
+        "08CAB4": "Set mode four for the next controller dispatch.",
+        "08CAB6": "Zero +$02 requests impact."
+      }
+    },
+    {
+      "at": "08CAB9",
+      "count": 12,
+      "m": 8,
+      "x": 8,
+      "role": "Validate the attachment owner",
+      "notes": {
+        "08CABB": "Load the parent's 16-bit slot address.",
+        "08CAC0": "Zero parent status selects retirement.",
+        "08CAC7": "Any active mode other than exactly four continues. No ID check occurs.",
+        "08CACD": "Set mode four.",
+        "08CACF": "Also set +$02 to four so the retirement handler skips impact."
+      }
+    },
+    {
+      "at": "08CAD2",
+      "count": 4,
+      "m": 8,
+      "x": 16,
+      "role": "Dispatch attachment phases",
+      "notes": {
+        "08CAD2": "Restore byte indices after the owner check.",
+        "08CAD6": "Use the unscaled +$03 byte to select one of three words."
+      }
+    },
+    {
+      "at": "08CAE0",
+      "count": 10,
+      "m": 8,
+      "x": 8,
+      "role": "Wait for carrier release",
+      "notes": {
+        "08CAE2": "Zero leaves the current script running.",
+        "08CAE7": "Add two to the initial selector.",
+        "08CAE9": "Save the incremented selector.",
+        "08CAEB": "Initialize the new script.",
+        "08CAF1": "Advance to phase two."
+      }
+    },
+    {
+      "at": "08CAF4",
+      "count": 7,
+      "m": 8,
+      "x": 8,
+      "role": "Finish retracting",
+      "notes": {
+        "08CAF6": "Wait for marker bit seven before the common script advance.",
+        "08CAFA": "Initialize fixed selector $0C.",
+        "08CB00": "Enter phase four."
+      }
+    },
+    {
+      "at": "08CB03",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Hold the attachment",
+      "notes": {
+        "08CB03": "Return to the common advance. The next visit still checks the owner."
+      }
+    },
+    {
+      "at": "08CB04",
+      "count": 5,
+      "m": 8,
+      "x": 8,
+      "role": "Retire either variant",
+      "notes": {
+        "08CB06": "Any nonzero +$02 suppresses impact.",
+        "08CB08": "Attempt an impact effect for the moving shot.",
+        "08CB0C": "Always release the projectile record."
+      }
+    },
+    {
+      "at": "08CB11",
+      "count": 43,
+      "m": 8,
+      "x": 8,
+      "role": "Emit a periodic effect in the $1818 pool",
+      "notes": {
+        "08CB14": "Search for a free $20-byte slot with byte A and word indices.",
+        "08CB18": "On failure restore flags without activating anything.",
+        "08CB1A": "Activate the record.",
+        "08CB1F": "Use ID $10 in the $F527 directory.",
+        "08CB24": "Set mode one to bypass ordinary effect setup.",
+        "08CB29": "Select action offset $10 at +$02.",
+        "08CB34": "Supply flags $24.",
+        "08CB39": "Use family $17.",
+        "08CB3E": "Choose queue two.",
+        "08CB48": "Keep word offset zero for leftward shots.",
+        "08CB51": "Read $06:D3FF,Y. Add ten when moving left or subtract eleven when moving right.",
+        "08CB54": "Store integer X after the projectile moved.",
+        "08CB59": "Copy integer Y.",
+        "08CB5F": "Set upward speed $0050.",
+        "08CB62": "Clear horizontal velocity.",
+        "08CB67": "Temporarily use the effect direct page.",
+        "08CB6C": "Initialize selector zero immediately.",
+        "08CB70": "Restore projectile D.",
+        "08CB71": "Restore saved status. Success enters M8 X8, exhaustion enters M8 X16."
+      }
+    },
+    {
+      "at": "08CB72",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Return from the effect attempt",
+      "notes": {
+        "08CB72": "PHP and PLP preserve the caller's M8 X8 and condition flags."
+      }
+    },
+    {
+      "at": "02D8DE",
+      "count": 13,
+      "m": 8,
+      "x": 16,
+      "role": "Projectile allocator",
+      "notes": {
+        "02D8E0": "Search the eight slot bases in ascending order.",
+        "02D8E3": "Require the first word to be zero.",
+        "02D8E6": "Take the common success branch.",
+        "02D8EA": "Advance $40.",
+        "02D8EE": "Stop before $1518.",
+        "02D8F5": "Failure returns A one, Z clear, X16."
+      }
+    },
+    {
+      "at": "02D8F8",
+      "count": 5,
+      "m": 16,
+      "x": 16,
+      "role": "Projectile allocation success",
+      "notes": {
+        "02D8FC": "Seed receiver three before activation.",
+        "02D8FF": "Return with M8 X16 and Z set despite A containing three."
+      }
+    },
+    {
+      "at": "02D933",
+      "count": 7,
+      "m": 8,
+      "x": 8,
+      "role": "Release projectile words",
+      "notes": {
+        "02D935": "Clear status and mode.",
+        "02D937": "Clear both live selectors.",
+        "02D939": "Clear visibility and animation marker.",
+        "02D93B": "Clear +$2C..2D. The link words and fractional positions remain."
+      }
+    },
+    {
+      "at": "02D78E",
+      "count": 26,
+      "m": 8,
+      "x": 8,
+      "role": "Integrate signed velocity",
+      "notes": {
+        "02D78F": "Widen A and clear carry.",
+        "02D793": "Add horizontal velocity to fraction and low X.",
+        "02D79D": "Extend the sign into high X while preserving carry.",
+        "02D7A9": "Subtract upward velocity from fraction and low Y.",
+        "02D7BB": "Propagate sign and borrow into high Y.",
+        "02D7C0": "Restore the entry flags and widths."
+      }
+    },
+    {
+      "at": "02D7C1",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Return from integration",
+      "notes": {
+        "02D7C1": "This caller used M8 X8."
+      }
+    },
+    {
+      "at": "02D58A",
+      "count": 16,
+      "m": 8,
+      "x": 8,
+      "role": "Extended margin check",
+      "notes": {
+        "02D599": "Set carry outside the camera-relative X interval [-64,320).",
+        "02D5A5": "The Y interval is [-64,288).",
+        "02D5A8": "Narrow A while retaining carry."
+      }
+    },
+    {
+      "at": "80DD20",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "Carrier dispatch",
+      "notes": {
+        "80DD24": "Type three ID $35 selects the word at $80:FA99. This uses a separate pool from projectile $18."
+      }
+    },
+    {
+      "at": "80FC10",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Carrier bridge",
+      "notes": {
+        "80FC10": "Enter the producer in bank $3C."
+      }
+    },
+    {
+      "at": "3CAB43",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Carrier mode dispatch",
+      "notes": {
+        "3CAB45": "Mode zero selects initialization, two normal action and four removal."
+      }
+    },
+    {
+      "at": "3CAB55",
+      "count": 30,
+      "m": 8,
+      "x": 8,
+      "role": "Decode the placement parameter",
+      "notes": {
+        "3CAB55": "Initialize the type-three actor.",
+        "3CAB5F": "Enter mode two.",
+        "3CAB63": "Choose facing.",
+        "3CAB71": "Start with high bit set for alternating reloads.",
+        "3CAB73": "Read the placement variant.",
+        "3CAB75": "Double only here for the five-entry setup table.",
+        "3CAB77": "Call the setup for this variant.",
+        "3CAB7E": "Variant four skips the patrol anchor. Its branch reaches the REP with M8 X8.",
+        "3CAB88": "Other variants save X here.",
+        "3CAB8F": "Install the carrier descriptor."
+      }
+    },
+    {
+      "at": "3CAB9E",
+      "count": 11,
+      "m": 8,
+      "x": 8,
+      "role": "Variant zero loaded patrol",
+      "notes": {
+        "3CABA0": "Request mine $1B with subtype $82.",
+        "3CABA3": "Failure selects the empty patrol.",
+        "3CABA5": "Attempt exhaust.",
+        "3CABAA": "Request a mount with selector eight.",
+        "3CABAD": "Continue without testing the mount result.",
+        "3CABB2": "Initialize selector zero."
+      }
+    },
+    {
+      "at": "3CABB9",
+      "count": 10,
+      "m": 8,
+      "x": 8,
+      "role": "Variant one loaded patrol",
+      "notes": {
+        "3CABB9": "Request cargo $33.",
+        "3CABBC": "Failure selects the empty patrol.",
+        "3CABBE": "Attempt exhaust.",
+        "3CABC3": "Request a mount with selector nine.",
+        "3CABC6": "Continue regardless of mount success.",
+        "3CABCB": "Initialize selector one."
+      }
+    },
+    {
+      "at": "3CABD2",
+      "count": 10,
+      "m": 8,
+      "x": 8,
+      "role": "Variant two stationary gun",
+      "notes": {
+        "3CABD6": "Request a mount with selector twelve.",
+        "3CABDB": "Set the gun script without testing allocation.",
+        "3CABE1": "Seed the first firing delay with one.",
+        "3CABE5": "Enter action four."
+      }
+    },
+    {
+      "at": "3CABE8",
+      "count": 7,
+      "m": 8,
+      "x": 8,
+      "role": "Empty patrol and variant three",
+      "notes": {
+        "3CABE8": "Set half-pixel speed.",
+        "3CABEB": "Attempt exhaust without a mount request.",
+        "3CABF0": "Initialize selector four.",
+        "3CABF6": "Enter action two."
+      }
+    },
+    {
+      "at": "3CABF9",
+      "count": 11,
+      "m": 8,
+      "x": 8,
+      "role": "Variant four rightward dive setup",
+      "notes": {
+        "3CABFF": "When facing left use the mirrored offset.",
+        "3CAC09": "Start 50 pixels left of the target.",
+        "3CAC0E": "Keep the positive initial value."
+      }
+    },
+    {
+      "at": "3CAC10",
+      "count": 22,
+      "m": 16,
+      "x": 8,
+      "role": "Dive setup and action choice",
+      "notes": {
+        "3CAC18": "Mirrored start is 50 pixels right.",
+        "3CAC22": "Set downward velocity three.",
+        "3CAC26": "Save the Y target.",
+        "3CAC2C": "Start 144 pixels above it.",
+        "3CAC2E": "Clear the exhaust link before requesting dependents.",
+        "3CAC32": "Replace horizontal speed with the half-pixel helper.",
+        "3CAC37": "Initialize selector zero.",
+        "3CAC3D": "Select action $0E."
+      }
+    },
+    {
+      "at": "3CAC70",
+      "count": 21,
+      "m": 8,
+      "x": 8,
+      "role": "Carrier action and mount ordering",
+      "notes": {
+        "3CAC74": "Submit the carrier first.",
+        "3CAC7C": "Dive bypasses the ordinary visibility requirement.",
+        "3CAC80": "Other off-window carriers schedule removal.",
+        "3CAC84": "Run the action before updating the mount.",
+        "3CAC8B": "Skip the follow call if the action selected mode four.",
+        "3CAC8D": "Scan weapons.",
+        "3CAC91": "Lethal response also skips follow.",
+        "3CAC99": "Copy the updated carrier position and flags to its mount before body contact.",
+        "3CAC9C": "Test contact."
+      }
+    },
+    {
+      "at": "3CACA1",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "Silent carrier exit",
+      "notes": {
+        "3CACA3": "Set mode and action to four."
+      }
+    },
+    {
+      "at": "3CACA8",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "Destructive carrier exit",
+      "notes": {
+        "3CACAA": "Set mode four with zero action."
+      }
+    },
+    {
+      "at": "3CAD1A",
+      "count": 15,
+      "m": 8,
+      "x": 8,
+      "role": "Loaded-flight firing gate",
+      "notes": {
+        "3CAD1A": "Integrate.",
+        "3CAD1E": "Align cargo.",
+        "3CAD21": "Check whether to release.",
+        "3CAD24": "Jump to the mount signal path if requested.",
+        "3CAD26": "Check terrain ahead.",
+        "3CAD2B": "Test patrol range.",
+        "3CAD34": "Check horizontal player proximity.",
+        "3CAD37": "Release cargo and signal the mount.",
+        "3CAD39": "Check vertical alignment and direction.",
+        "3CAD3C": "Attempt a shot if the firing gate passes."
+      }
+    },
+    {
+      "at": "3CAD3F",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Turn before firing",
+      "notes": {
+        "3CAD3F": "Reverse direction and skip fire."
+      }
+    },
+    {
+      "at": "3CAD43",
+      "count": 13,
+      "m": 8,
+      "x": 8,
+      "role": "Signal cargo and attachment",
+      "notes": {
+        "3CAD49": "Set cargo release.",
+        "3CAD4C": "Enter REP with X16 on this path and X8 on the direct branch from $AD24.",
+        "3CAD4E": "Read the separate mount link without an ID test.",
+        "3CAD52": "Set its +$35 release signal.",
+        "3CAD57": "Choose the body release script.",
+        "3CAD5C": "Enter action six."
+      }
+    },
+    {
+      "at": "3CAD5F",
+      "count": 7,
+      "m": 8,
+      "x": 8,
+      "role": "Loaded patrol shot",
+      "notes": {
+        "3CAD61": "Retain the interrupted action.",
+        "3CAD65": "Select action twelve.",
+        "3CAD67": "Attempt a moving $18.",
+        "3CAD6A": "Animate recoil without a success test."
+      }
+    },
+    {
+      "at": "3CAD6E",
+      "count": 12,
+      "m": 8,
+      "x": 8,
+      "role": "Empty patrol firing gate",
+      "notes": {
+        "3CAD6E": "Integrate.",
+        "3CAD72": "Check terrain.",
+        "3CAD77": "Check patrol range.",
+        "3CAD7C": "Test vertical alignment and direction.",
+        "3CAD7F": "Attempt fire when the gate passes.",
+        "3CAD81": "Otherwise decrement the action timer."
+      }
+    },
+    {
+      "at": "3CAD8A",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Empty patrol turn",
+      "notes": {
+        "3CAD8A": "Reverse direction."
+      }
+    },
+    {
+      "at": "3CAD8E",
+      "count": 7,
+      "m": 8,
+      "x": 8,
+      "role": "Empty patrol shot",
+      "notes": {
+        "3CAD90": "Save the current action.",
+        "3CAD94": "Select action twelve.",
+        "3CAD96": "Attempt a moving $18.",
+        "3CAD99": "Animate recoil regardless of the outcome."
+      }
+    },
+    {
+      "at": "3CAD9D",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "Stationary gun subphase",
+      "notes": {
+        "3CAD9F": "Offset zero handles fire. Two handles recoil.",
+        "3CADA2": "Advance the body script after the chosen path."
+      }
+    },
+    {
+      "at": "3CADAB",
+      "count": 12,
+      "m": 8,
+      "x": 8,
+      "role": "Stationary gun attempt",
+      "notes": {
+        "3CADAD": "Wait until the firing delay reaches zero.",
+        "3CADB1": "Begin selector seven.",
+        "3CADB5": "Attempt a moving $18.",
+        "3CADBA": "Toggle the high bit even if the projectile pool is full.",
+        "3CADBE": "Clear low bits for the next recoil stage.",
+        "3CADC2": "Select recoil."
+      }
+    },
+    {
+      "at": "3CADC5",
+      "count": 12,
+      "m": 8,
+      "x": 8,
+      "role": "Reload after two marker tests",
+      "notes": {
+        "3CADC7": "Wait for marker bit seven.",
+        "3CADCD": "Low bits zero select the first terminal event.",
+        "3CADCF": "Default to 80.",
+        "3CADD3": "Negative selects 80, otherwise use 30.",
+        "3CADD7": "Save delay and resume the request phase."
+      }
+    },
+    {
+      "at": "3CADDC",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "Recoil intermediate selector",
+      "notes": {
+        "3CADDE": "Start selector four.",
+        "3CADE2": "Set the low bit for the second marker."
+      }
+    },
+    {
+      "at": "3CAE55",
+      "count": 9,
+      "m": 8,
+      "x": 8,
+      "role": "Patrol recoil",
+      "notes": {
+        "3CAE55": "Advance the script.",
+        "3CAE5B": "Wait for a terminal marker.",
+        "3CAE5F": "With +$37 zero first restore the patrol script.",
+        "3CAE63": "Otherwise restore the saved action."
+      }
+    },
+    {
+      "at": "3CAE68",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Restore the patrol script",
+      "notes": {
+        "3CAE68": "Choose the appropriate patrol selector."
+      }
+    },
+    {
+      "at": "3CAE6E",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Dive phase dispatch",
+      "notes": {
+        "3CAE70": "Offsets zero and two request the mount and subsequently signal it."
+      }
+    },
+    {
+      "at": "3CAE7E",
+      "count": 7,
+      "m": 8,
+      "x": 8,
+      "role": "Dive request gate",
+      "notes": {
+        "3CAE80": "A nonzero exhaust low byte skips allocation.",
+        "3CAE86": "Choose the mine subtype from facing.",
+        "3CAE8A": "Preserve $81."
+      }
+    },
+    {
+      "at": "3CAE8C",
+      "count": 9,
+      "m": 8,
+      "x": 8,
+      "role": "Dive requests in order",
+      "notes": {
+        "3CAE8E": "Request the mine first.",
+        "3CAE91": "Exit on failure.",
+        "3CAE95": "Request a mount with selector eight.",
+        "3CAE98": "Failure aborts the dive, unlike patrol setup.",
+        "3CAE9A": "Request exhaust last.",
+        "3CAE9D": "Exhaust failure also aborts.",
+        "3CAE9F": "Return without integrating on this allocation pass."
+      }
+    },
+    {
+      "at": "3CAEA1",
+      "count": 10,
+      "m": 8,
+      "x": 8,
+      "role": "Descending carrier",
+      "notes": {
+        "3CAEA1": "Integrate and update the mine.",
+        "3CAEA5": "Align cargo.",
+        "3CAEB0": "Continue until the carrier reaches target Y.",
+        "3CAEB4": "Advance to the release signal."
+      }
+    },
+    {
+      "at": "3CAEB7",
+      "count": 5,
+      "m": 8,
+      "x": 8,
+      "role": "Abort the dive",
+      "notes": {
+        "3CAEB7": "Clear only the low byte of the exhaust link.",
+        "3CAEBB": "Select mode and action four."
+      }
+    },
+    {
+      "at": "3CAEC0",
+      "count": 17,
+      "m": 8,
+      "x": 8,
+      "role": "Dive release",
+      "notes": {
+        "3CAEC6": "Signal the mine.",
+        "3CAEC9": "Load the mount address.",
+        "3CAECD": "Signal the mount through +$35.",
+        "3CAED2": "Initialize the release script.",
+        "3CAEDC": "Complement the vertical velocity.",
+        "3CAEE2": "Enter phase four."
+      }
+    },
+    {
+      "at": "3CAFA6",
+      "count": 26,
+      "m": 8,
+      "x": 8,
+      "role": "Construct moving projectile $18",
+      "notes": {
+        "3CAFA8": "Search the projectile pool.",
+        "3CAFAC": "Failure skips initialization and command. The branch reaches SEP with X16.",
+        "3CAFAE": "Activate the slot.",
+        "3CAFB3": "Write ID $18.",
+        "3CAFB8": "Inherit the carrier byte at +$18.",
+        "3CAFBD": "Copy facing and display flags.",
+        "3CAFC2": "Copy family.",
+        "3CAFC5": "Choose subtype zero.",
+        "3CAFCC": "Copy integer X only.",
+        "3CAFD5": "Write integer Y minus 17.",
+        "3CAFDF": "Send the firing command only after success.",
+        "3CAFE3": "Restore X8 on both outcomes."
+      }
+    },
+    {
+      "at": "3CAFE6",
+      "count": 28,
+      "m": 8,
+      "x": 8,
+      "role": "Construct attachment $18",
+      "notes": {
+        "3CAFE8": "Search the same eight-slot pool.",
+        "3CAFEC": "Failure returns nonzero without publishing a link.",
+        "3CAFF3": "Write ID $18.",
+        "3CB007": "Choose subtype one.",
+        "3CB00B": "Save Y as the initial selector.",
+        "3CB012": "Copy integer coordinates.",
+        "3CB01B": "Store the carrier's D as owner in mount +$3E.",
+        "3CB01E": "Publish the reverse link in carrier +$3C.",
+        "3CB022": "Success returns zero.",
+        "3CB024": "SEP restores X8 on the failure path while preserving Z."
+      }
+    },
+    {
+      "at": "3CB10D",
+      "count": 19,
+      "m": 8,
+      "x": 8,
+      "role": "Check patrol alignment",
+      "notes": {
+        "3CB112": "Compute integer carrier Y minus player Y.",
+        "3CB11B": "Test the magnitude against 16.",
+        "3CB120": "Ordinary magnitudes of 16 or more fail.",
+        "3CB122": "Read the relative direction helper.",
+        "3CB12A": "Compare its shifted bit four with facing.",
+        "3CB12E": "A matching bit rejects fire.",
+        "3CB130": "Return nonzero to the firing branches."
+      }
+    },
+    {
+      "at": "3CB133",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Reject the patrol shot",
+      "notes": {
+        "3CB133": "Return zero."
+      }
+    },
+    {
+      "at": "3CB160",
+      "count": 11,
+      "m": 8,
+      "x": 8,
+      "role": "Update the attachment after carrier motion",
+      "notes": {
+        "3CB162": "Read the address directly without a local presence or ID check.",
+        "3CB166": "Write integer X.",
+        "3CB16B": "Write integer Y.",
+        "3CB172": "Copy all flags from +$11.",
+        "3CB175": "Return with both widths eight."
+      }
+    },
+    {
+      "at": "04D6E0",
+      "count": 11,
+      "m": 8,
+      "x": 8,
+      "role": "Prepare moving-shot impact",
+      "notes": {
+        "04D6E3": "Issue the control command before testing effect capacity.",
+        "04D6EB": "Save the final projectile X and Y to scratch.",
+        "04D6F6": "Supply family eight and selector five as two adjacent bytes.",
+        "04D6F9": "Continue at the common effect allocator with M16 X8."
+      }
+    },
+    {
+      "at": "04D6AF",
+      "count": 18,
+      "m": 16,
+      "x": 8,
+      "role": "Construct impact effect",
+      "notes": {
+        "04D6B3": "Search the same $1818 pool used for the periodic effect.",
+        "04D6B7": "Skip all effect writes if full.",
+        "04D6BE": "Set local ID two.",
+        "04D6C4": "Copy family eight.",
+        "04D6CA": "Copy selector five.",
+        "04D6D5": "Copy integer X and Y.",
+        "04D6DE": "Restore original flags from PHP. This joins M16 X16 success and M8 X16 failure."
+      }
+    },
+    {
+      "at": "04D6DF",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Return from impact",
+      "notes": {
+        "04D6DF": "Resume projectile release regardless of the outcome."
+      }
+    },
+    {
+      "at": "02D859",
+      "count": 13,
+      "m": 8,
+      "x": 16,
+      "role": "Shared effect allocator",
+      "notes": {
+        "02D85B": "Start at $1818.",
+        "02D861": "Accept the first zero word.",
+        "02D865": "Step by $20.",
+        "02D869": "Stop before $1D18 after forty candidates.",
+        "02D870": "Return one on failure."
+      }
+    },
+    {
+      "at": "02D8C1",
+      "count": 2,
+      "m": 16,
+      "x": 16,
+      "role": "Effect allocation success",
+      "notes": {
+        "02D8C1": "Return Z set with M8 X16."
+      }
+    },
+    {
+      "at": "80DB07",
+      "count": 19,
+      "m": 8,
+      "x": 8,
+      "role": "Ordinary effect dispatch",
+      "notes": {
+        "80DB0C": "Set D to each record before narrowing the registers.",
+        "80DB11": "Check status even for positive records.",
+        "80DB1B": "Index the $F527 word directory. Both new effects start with status one.",
+        "80DB27": "Step by $20."
+      }
+    },
+    {
+      "at": "80F5FF",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Periodic effect bridge",
+      "notes": {
+        "80F5FF": "Enter local ID $10 in bank $02."
+      }
+    },
+    {
+      "at": "02F263",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Skip default constructor",
+      "notes": {
+        "02F265": "The caller supplied +$01 one, so execution goes directly to $F2A7."
+      }
+    },
+    {
+      "at": "02F2A7",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Dispatch preinitialized effect",
+      "notes": {
+        "02F2A9": "Action $10 selects the word at $02:F2BC."
+      }
+    },
+    {
+      "at": "02F35B",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Test periodic effect marker",
+      "notes": {
+        "02F35D": "Continue only if bit seven is clear before animation.",
+        "02F35F": "Otherwise release before motion or submission."
+      }
+    },
+    {
+      "at": "02F363",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Move the periodic effect",
+      "notes": {
+        "02F363": "Advance first.",
+        "02F367": "Integrate the upward speed of 80 subpixels.",
+        "02F36B": "Submit after motion. A newly terminal marker is tested next visit."
+      }
+    },
+    {
+      "at": "80F5B9",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Impact effect bridge",
+      "notes": {
+        "80F5B9": "Enter local ID two in bank $01."
+      }
+    },
+    {
+      "at": "01F31C",
+      "count": 8,
+      "m": 8,
+      "x": 8,
+      "role": "Begin impact effect",
+      "notes": {
+        "01F31E": "A nonzero latch goes to the visibility check.",
+        "01F320": "Latch initialization.",
+        "01F327": "Bit zero of $1F5D chooses fixed or player-derived flags.",
+        "01F32B": "Keep fixed $34."
+      }
+    },
+    {
+      "at": "01F32D",
+      "count": 8,
+      "m": 8,
+      "x": 8,
+      "role": "Initialize impact script",
+      "notes": {
+        "01F334": "Store the selected flags.",
+        "01F336": "Select queue zero.",
+        "01F338": "Load selector five from this effect's subtype.",
+        "01F33A": "Initialize the script.",
+        "01F33E": "Submit without advancing on setup."
+      }
+    },
+    {
+      "at": "01F342",
+      "count": 6,
+      "m": 8,
+      "x": 8,
+      "role": "Continue impact",
+      "notes": {
+        "01F344": "Release immediately on zero visibility.",
+        "01F346": "Otherwise advance.",
+        "01F34C": "A terminal marker frees the effect on this same visit.",
+        "01F34E": "Submit surviving impact records."
+      }
+    },
+    {
+      "at": "01F352",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "End impact",
+      "notes": {
+        "01F352": "Use the shared effect reset."
+      }
+    },
+    {
+      "at": "02D928",
+      "count": 6,
+      "m": 8,
+      "x": 8,
+      "role": "Reset effect",
+      "notes": {
+        "02D92A": "Clear the status and latch.",
+        "02D92C": "Clear the action word.",
+        "02D92E": "Clear visibility and animation marker."
+      }
+    },
+    {
+      "at": "04CB31",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "Contact eligibility",
+      "notes": {
+        "04CB35": "Only nonzero HP reaches the visibility check.",
+        "04CB37": "Return zero on zero HP."
+      }
+    },
+    {
+      "at": "04CBBF",
+      "count": 3,
+      "m": 8,
+      "x": 16,
+      "role": "No contact for zero HP",
+      "notes": {
+        "04CBC1": "Force Z set with both widths eight."
+      }
+    },
+    {
+      "at": "04CB3A",
+      "count": 12,
+      "m": 8,
+      "x": 16,
+      "role": "Contact with the player",
+      "notes": {
+        "04CB3C": "A failed submission skips contact without ending the shot here.",
+        "04CB41": "Global suppression also returns zero.",
+        "04CB46": "Either player state byte can redirect to the alternate target.",
+        "04CB50": "Test the player record at $09D8.",
+        "04CB54": "Carry clear means no overlap.",
+        "04CB56": "Tail into the player response on overlap."
+      }
+    },
+    {
+      "at": "04CB59",
+      "count": 8,
+      "m": 8,
+      "x": 16,
+      "role": "Alternate contact",
+      "notes": {
+        "04CB5C": "Require an active record at $0CC8.",
+        "04CB61": "Reject nonzero cooldown.",
+        "04CB66": "Check the alternate target.",
+        "04CB6A": "Carry clear means no overlap.",
+        "04CB6C": "Use the alternate response on overlap."
+      }
+    },
+    {
+      "at": "04CB6F",
+      "count": 3,
+      "m": 8,
+      "x": 16,
+      "role": "No contact",
+      "notes": {
+        "04CB71": "Set Z and return with both widths eight."
+      }
+    },
+    {
+      "at": "02D636",
+      "count": 18,
+      "m": 8,
+      "x": 8,
+      "role": "Submission margin",
+      "notes": {
+        "02D645": "Skip outside camera-relative X in [-32,288).",
+        "02D654": "Accept Y in [-32,256).",
+        "02D658": "Clear +$0E without releasing the projectile."
+      }
+    },
+    {
+      "at": "02D65B",
+      "count": 8,
+      "m": 16,
+      "x": 8,
+      "role": "Queue a visible record",
+      "notes": {
+        "02D65B": "Enter this SEP with word A.",
+        "02D65F": "Mark the submission $81.",
+        "02D663": "Read queue selector.",
+        "02D667": "Negative selects fallback ten.",
+        "02D669": "Continue through the shared queue directory."
+      }
+    }
+  ],
+  "fields": [
+    {
+      "base": "Projectile D = $1318 + $40*n, n = 0..7",
+      "offset": "+$00",
+      "size": 1,
+      "refs": [
+        "3CAFAE",
+        "3CAFEE",
+        "08CA47",
+        "80DC83"
+      ],
+      "meaning": "Status. The moving variant starts at one and the attachment sets bit six. Neither starts negative."
+    },
+    {
+      "base": "Projectile D = $1318 + $40*n, n = 0..7",
+      "offset": "+$01",
+      "size": 1,
+      "refs": [
+        "08C9C9",
+        "08C9E3",
+        "08CAB4",
+        "08CACD"
+      ],
+      "meaning": "Mode offset. Zero initializes, two runs, four retires and six through ten route field responses."
+    },
+    {
+      "base": "Projectile D = $1318 + $40*n, n = 0..7",
+      "offset": "+$02",
+      "size": 1,
+      "refs": [
+        "08C9E5",
+        "08CA3B",
+        "08CA76",
+        "08CAB6",
+        "08CACF",
+        "08CB04"
+      ],
+      "meaning": "Live offset zero moves, two follows the owner. During retirement zero requests impact."
+    },
+    {
+      "base": "Projectile D = $1318 + $40*n, n = 0..7",
+      "offset": "+$03",
+      "size": 1,
+      "refs": [
+        "08CAD4",
+        "08CAF1",
+        "08CB00"
+      ],
+      "meaning": "Attachment phase zero waits, two retracts, four holds."
+    },
+    {
+      "base": "Projectile D = $1318 + $40*n, n = 0..7",
+      "offset": "+$04",
+      "size": 3,
+      "refs": [
+        "3CAFCC",
+        "3CB012",
+        "3CB166",
+        "02D791",
+        "02D7A2"
+      ],
+      "meaning": "Fractional X then integer word. The carrier copies only the word."
+    },
+    {
+      "base": "Projectile D = $1318 + $40*n, n = 0..7",
+      "offset": "+$07",
+      "size": 3,
+      "refs": [
+        "3CAFD5",
+        "3CB017",
+        "3CB16B",
+        "02D7A7",
+        "02D7BE"
+      ],
+      "meaning": "Fractional Y then integer word. Moving shots start 17 pixels above the owner."
+    },
+    {
+      "base": "Projectile D = $1318 + $40*n, n = 0..7",
+      "offset": "+$0A",
+      "size": 1,
+      "refs": [
+        "3CAFB3",
+        "3CAFF3",
+        "80DCB9"
+      ],
+      "meaning": "Local ID $18 in the $F8D8 directory."
+    },
+    {
+      "base": "Projectile D = $1318 + $40*n, n = 0..7",
+      "offset": "+$0B",
+      "size": 1,
+      "refs": [
+        "3CAFC5",
+        "3CB007",
+        "08C9F3"
+      ],
+      "meaning": "Variant zero moves. One is the linked attachment."
+    },
+    {
+      "base": "Projectile D = $1318 + $40*n, n = 0..7",
+      "offset": "+$0E",
+      "size": 1,
+      "refs": [
+        "80DCB7",
+        "02D658",
+        "02D65F",
+        "04CB3A"
+      ],
+      "meaning": "Submission status gates contact but does not by itself select retirement on the moving path."
+    },
+    {
+      "base": "Projectile D = $1318 + $40*n, n = 0..7",
+      "offset": "+$0F",
+      "size": 1,
+      "refs": [
+        "08CAF4",
+        "02D939"
+      ],
+      "meaning": "Bit seven ends the retracting phase."
+    },
+    {
+      "base": "Projectile D = $1318 + $40*n, n = 0..7",
+      "offset": "+$11",
+      "size": 1,
+      "refs": [
+        "3CAFBD",
+        "3CB172",
+        "08CA15",
+        "08CB44"
+      ],
+      "meaning": "Bit six selects velocity sign and the periodic effect shift."
+    },
+    {
+      "base": "Projectile D = $1318 + $40*n, n = 0..7",
+      "offset": "+$12",
+      "size": 1,
+      "refs": [
+        "08CA01",
+        "08CA37",
+        "02D663"
+      ],
+      "meaning": "Queue selector four for the shot or eight for the mount."
+    },
+    {
+      "base": "Projectile D = $1318 + $40*n, n = 0..7",
+      "offset": "+$16",
+      "size": 1,
+      "refs": [
+        "3CAFC2",
+        "3CB002"
+      ],
+      "meaning": "Family copied from the owner."
+    },
+    {
+      "base": "Projectile D = $1318 + $40*n, n = 0..7",
+      "offset": "+$18",
+      "size": 1,
+      "refs": [
+        "3CAFB8",
+        "3CAFF8"
+      ],
+      "meaning": "Carrier value inherited by both variants."
+    },
+    {
+      "base": "Projectile D = $1318 + $40*n, n = 0..7",
+      "offset": "+$1A",
+      "size": 2,
+      "refs": [
+        "08C9EF",
+        "08CA25",
+        "02D793"
+      ],
+      "meaning": "Signed horizontal speed with eight fractional bits."
+    },
+    {
+      "base": "Projectile D = $1318 + $40*n, n = 0..7",
+      "offset": "+$1C",
+      "size": 2,
+      "refs": [
+        "08C9ED",
+        "02D7A9"
+      ],
+      "meaning": "Upward speed, initially zero."
+    },
+    {
+      "base": "Projectile D = $1318 + $40*n, n = 0..7",
+      "offset": "+$1E",
+      "size": 2,
+      "refs": [
+        "08C9E7",
+        "08C9E9"
+      ],
+      "meaning": "Acceleration bytes cleared during initialization."
+    },
+    {
+      "base": "Projectile D = $1318 + $40*n, n = 0..7",
+      "offset": "+$20",
+      "size": 2,
+      "refs": [
+        "08CA2A"
+      ],
+      "meaning": "Moving-shot descriptor word $D3EB, read in bank $06."
+    },
+    {
+      "base": "Projectile D = $1318 + $40*n, n = 0..7",
+      "offset": "+$22",
+      "size": 4,
+      "refs": [
+        "80DCAD",
+        "80DCB1"
+      ],
+      "meaning": "Prior integer X and Y snapshots on the ordinary projectile pass."
+    },
+    {
+      "base": "Projectile D = $1318 + $40*n, n = 0..7",
+      "offset": "+$26",
+      "size": 1,
+      "refs": [
+        "08CA05"
+      ],
+      "meaning": "Moving-shot contact damage two."
+    },
+    {
+      "base": "Projectile D = $1318 + $40*n, n = 0..7",
+      "offset": "+$27",
+      "size": 1,
+      "refs": [
+        "08CA09",
+        "04CB33"
+      ],
+      "meaning": "Moving-shot HP one. Zero bypasses contact."
+    },
+    {
+      "base": "Projectile D = $1318 + $40*n, n = 0..7",
+      "offset": "+$28",
+      "size": 1,
+      "refs": [
+        "02D8FC",
+        "08CA0F",
+        "08CA43"
+      ],
+      "meaning": "Receiver three, seeded by the allocator and both initializers."
+    },
+    {
+      "base": "Projectile D = $1318 + $40*n, n = 0..7",
+      "offset": "+$2B",
+      "size": 1,
+      "refs": [
+        "08CA9D"
+      ],
+      "meaning": "Nonzero terrain result triggers retirement before the contact service."
+    },
+    {
+      "base": "Projectile D = $1318 + $40*n, n = 0..7",
+      "offset": "+$2F",
+      "size": 1,
+      "refs": [
+        "08C9DF"
+      ],
+      "meaning": "Common setup writes one."
+    },
+    {
+      "base": "Projectile D = $1318 + $40*n, n = 0..7",
+      "offset": "+$30",
+      "size": 1,
+      "refs": [
+        "08CA0B",
+        "08CA3D",
+        "08CA54"
+      ],
+      "meaning": "Starts at zero for the shot or two for the attachment. Decremented by the delayed field response."
+    },
+    {
+      "base": "Projectile D = $1318 + $40*n, n = 0..7",
+      "offset": "+$33",
+      "size": 1,
+      "refs": [
+        "08CA50"
+      ],
+      "meaning": "Negative skips the delay in mode six."
+    },
+    {
+      "base": "Projectile D = $1318 + $40*n, n = 0..7",
+      "offset": "+$34",
+      "size": 1,
+      "refs": [
+        "3CB00B",
+        "08CA49",
+        "08CAE4",
+        "08CAE9"
+      ],
+      "meaning": "Mount selector supplied by the carrier. Release adds two."
+    },
+    {
+      "base": "Projectile D = $1318 + $40*n, n = 0..7",
+      "offset": "+$35",
+      "size": 1,
+      "refs": [
+        "08CA3F",
+        "3CAD52",
+        "3CAECD",
+        "08CAE0"
+      ],
+      "meaning": "Mount release signal from a loaded patrol or dive."
+    },
+    {
+      "base": "Projectile D = $1318 + $40*n, n = 0..7",
+      "offset": "+$36",
+      "size": 1,
+      "refs": [
+        "08CA13",
+        "08CA91"
+      ],
+      "meaning": "Predecremented lifetime. Seed 60 allows at most 59 motion steps."
+    },
+    {
+      "base": "Projectile D = $1318 + $40*n, n = 0..7",
+      "offset": "+$3E",
+      "size": 2,
+      "refs": [
+        "3CB01B",
+        "08CABB"
+      ],
+      "meaning": "Owner address read without a generation check."
+    },
+    {
+      "base": "Carrier D = $0D18 + $40*n, n = 0..14",
+      "offset": "+$0B",
+      "size": 1,
+      "refs": [
+        "3CAB73",
+        "3CAB7A"
+      ],
+      "meaning": "Placement parameter selecting one of five initializers."
+    },
+    {
+      "base": "Carrier D = $0D18 + $40*n, n = 0..14",
+      "offset": "+$02",
+      "size": 1,
+      "refs": [
+        "3CABE5",
+        "3CAC82",
+        "3CAD65",
+        "3CAE63"
+      ],
+      "meaning": "Carrier action offset, independent of projectile subtype."
+    },
+    {
+      "base": "Carrier D = $0D18 + $40*n, n = 0..14",
+      "offset": "+$03",
+      "size": 1,
+      "refs": [
+        "3CAD61",
+        "3CAD9D",
+        "3CADC2"
+      ],
+      "meaning": "Interrupted patrol action or stationary firing phase."
+    },
+    {
+      "base": "Carrier D = $0D18 + $40*n, n = 0..14",
+      "offset": "+$34",
+      "size": 1,
+      "refs": [
+        "3CABE1",
+        "3CADAB",
+        "3CADD7"
+      ],
+      "meaning": "Stationary firing countdown, initially one then alternating 30 and 80."
+    },
+    {
+      "base": "Carrier D = $0D18 + $40*n, n = 0..14",
+      "offset": "+$37",
+      "size": 1,
+      "refs": [
+        "3CAB71",
+        "3CADB8",
+        "3CADBE",
+        "3CADE2"
+      ],
+      "meaning": "High bit chooses reload interval. Low bit separates the two recoil markers."
+    },
+    {
+      "base": "Carrier D = $0D18 + $40*n, n = 0..14",
+      "offset": "+$3C",
+      "size": 2,
+      "refs": [
+        "3CB01E",
+        "3CB162",
+        "3CAD4E",
+        "3CAEC9"
+      ],
+      "meaning": "Link to the attachment. Allocation failure does not write a replacement."
+    },
+    {
+      "base": "Effect D = $1818 + $20*n, n = 0..39",
+      "offset": "+$0A",
+      "size": 1,
+      "refs": [
+        "08CB1F",
+        "04D6BE",
+        "80DB17"
+      ],
+      "meaning": "ID $10 for periodic emissions, two for impact."
+    },
+    {
+      "base": "Effect D = $1818 + $20*n, n = 0..39",
+      "offset": "+$01",
+      "size": 1,
+      "refs": [
+        "08CB24",
+        "02F263",
+        "01F31C"
+      ],
+      "meaning": "The periodic effect starts preinitialized. The impact effect uses normal setup."
+    },
+    {
+      "base": "Effect D = $1818 + $20*n, n = 0..39",
+      "offset": "+$02",
+      "size": 1,
+      "refs": [
+        "08CB29",
+        "02F2A7"
+      ],
+      "meaning": "Periodic action byte $10 indexes the $F2AC table directly."
+    },
+    {
+      "base": "Effect D = $1818 + $20*n, n = 0..39",
+      "offset": "+$0B",
+      "size": 1,
+      "refs": [
+        "04D6CA",
+        "01F338"
+      ],
+      "meaning": "Impact selector five."
+    },
+    {
+      "base": "Effect D = $1818 + $20*n, n = 0..39",
+      "offset": "+$1C",
+      "size": 2,
+      "refs": [
+        "08CB5F",
+        "02F367"
+      ],
+      "meaning": "Periodic effect upward speed of 80 subpixels."
+    },
+    {
+      "base": "ROM $06:D3FF",
+      "offset": "+$00",
+      "size": 4,
+      "refs": [
+        "08CB51"
+      ],
+      "meaning": "Two signed words, +10 and -11, for leftward and rightward projectile movement."
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "+$09CC",
+      "size": 1,
+      "refs": [
+        "08CAA7"
+      ],
+      "meaning": "Low three tick bits gate periodic emissions."
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "+$1F26",
+      "size": 1,
+      "refs": [
+        "80DC68",
+        "80DC96"
+      ],
+      "meaning": "Selects the next iteration's ordinary or restricted path."
+    }
+  ],
+  "pointers": [
+    {
+      "at": "80F908",
+      "target": "80F9B1",
+      "use": "80DCBD",
+      "bank": "80",
+      "width": 2,
+      "meaning": "Byte offset $30. Projectile $18 bridge."
+    },
+    {
+      "at": "08C9CF",
+      "target": "08C9DB",
+      "use": "08C9CB",
+      "bank": "08",
+      "width": 2,
+      "meaning": "Byte offset $00. Initialize common state."
+    },
+    {
+      "at": "08C9D1",
+      "target": "08CA72",
+      "use": "08C9CB",
+      "bank": "08",
+      "width": 2,
+      "meaning": "Byte offset $02. Submit before motion and advance afterward."
+    },
+    {
+      "at": "08C9D3",
+      "target": "08CB04",
+      "use": "08C9CB",
+      "bank": "08",
+      "width": 2,
+      "meaning": "Byte offset $04. Retire either variant."
+    },
+    {
+      "at": "08C9D5",
+      "target": "08CA50",
+      "use": "08C9CB",
+      "bank": "08",
+      "width": 2,
+      "meaning": "Byte offset $06. Mode six field response."
+    },
+    {
+      "at": "08C9D7",
+      "target": "08CA67",
+      "use": "08C9CB",
+      "bank": "08",
+      "width": 2,
+      "meaning": "Byte offset $08. Mode eight resume."
+    },
+    {
+      "at": "08C9D9",
+      "target": "08CA6D",
+      "use": "08C9CB",
+      "bank": "08",
+      "width": 2,
+      "meaning": "Byte offset $0A. Mode ten response."
+    },
+    {
+      "at": "08C9FB",
+      "target": "08C9FF",
+      "use": "08C9F7",
+      "bank": "08",
+      "width": 2,
+      "meaning": "Byte offset $00. Initialize the moving shot."
+    },
+    {
+      "at": "08C9FD",
+      "target": "08CA35",
+      "use": "08C9F7",
+      "bank": "08",
+      "width": 2,
+      "meaning": "Byte offset $02. Initialize the attachment."
+    },
+    {
+      "at": "08CA8D",
+      "target": "08CA91",
+      "use": "08CA78",
+      "bank": "08",
+      "width": 2,
+      "meaning": "Byte offset $00. Moving lifetime and ordered collision checks."
+    },
+    {
+      "at": "08CA8F",
+      "target": "08CAB9",
+      "use": "08CA78",
+      "bank": "08",
+      "width": 2,
+      "meaning": "Byte offset $02. Validate the attachment owner."
+    },
+    {
+      "at": "08CADA",
+      "target": "08CAE0",
+      "use": "08CAD6",
+      "bank": "08",
+      "width": 2,
+      "meaning": "Byte offset $00. Wait for carrier release."
+    },
+    {
+      "at": "08CADC",
+      "target": "08CAF4",
+      "use": "08CAD6",
+      "bank": "08",
+      "width": 2,
+      "meaning": "Byte offset $02. Finish retracting."
+    },
+    {
+      "at": "08CADE",
+      "target": "08CB03",
+      "use": "08CAD6",
+      "bank": "08",
+      "width": 2,
+      "meaning": "Byte offset $04. Hold the attachment."
+    },
+    {
+      "at": "80FA99",
+      "target": "80FC10",
+      "use": "80DD24",
+      "bank": "80",
+      "width": 2,
+      "meaning": "Byte offset $6A. Carrier bridge."
+    },
+    {
+      "at": "3CAB49",
+      "target": "3CAB55",
+      "use": "3CAB45",
+      "bank": "3C",
+      "width": 2,
+      "meaning": "Byte offset $00. Decode the placement parameter."
+    },
+    {
+      "at": "3CAB4B",
+      "target": "3CAC70",
+      "use": "3CAB45",
+      "bank": "3C",
+      "width": 2,
+      "meaning": "Byte offset $02. Carrier action and mount ordering."
+    },
+    {
+      "at": "3CAB4D",
+      "target": "3CACBF",
+      "use": "3CAB45",
+      "bank": "3C",
+      "width": 2,
+      "meaning": "Byte offset $04. External continuation in program bank $3C."
+    },
+    {
+      "at": "3CAB4F",
+      "target": "3CAC40",
+      "use": "3CAB45",
+      "bank": "3C",
+      "width": 2,
+      "meaning": "Byte offset $06. External continuation in program bank $3C."
+    },
+    {
+      "at": "3CAB51",
+      "target": "3CAC5E",
+      "use": "3CAB45",
+      "bank": "3C",
+      "width": 2,
+      "meaning": "Byte offset $08. External continuation in program bank $3C."
+    },
+    {
+      "at": "3CAB53",
+      "target": "3CAC64",
+      "use": "3CAB45",
+      "bank": "3C",
+      "width": 2,
+      "meaning": "Byte offset $0A. External continuation in program bank $3C."
+    },
+    {
+      "at": "3CAB94",
+      "target": "3CAB9E",
+      "use": "3CAB77",
+      "bank": "3C",
+      "width": 2,
+      "meaning": "Byte offset $00. Variant zero loaded patrol."
+    },
+    {
+      "at": "3CAB96",
+      "target": "3CABB9",
+      "use": "3CAB77",
+      "bank": "3C",
+      "width": 2,
+      "meaning": "Byte offset $02. Variant one loaded patrol."
+    },
+    {
+      "at": "3CAB98",
+      "target": "3CABD2",
+      "use": "3CAB77",
+      "bank": "3C",
+      "width": 2,
+      "meaning": "Byte offset $04. Variant two stationary gun."
+    },
+    {
+      "at": "3CAB9A",
+      "target": "3CABE8",
+      "use": "3CAB77",
+      "bank": "3C",
+      "width": 2,
+      "meaning": "Byte offset $06. Empty patrol and variant three."
+    },
+    {
+      "at": "3CAB9C",
+      "target": "3CABF9",
+      "use": "3CAB77",
+      "bank": "3C",
+      "width": 2,
+      "meaning": "Byte offset $08. Variant four rightward dive setup."
+    },
+    {
+      "at": "3CACAF",
+      "target": "3CAD1A",
+      "use": "3CAC84",
+      "bank": "3C",
+      "width": 2,
+      "meaning": "Byte offset $00. Loaded-flight firing gate."
+    },
+    {
+      "at": "3CACB1",
+      "target": "3CAD6E",
+      "use": "3CAC84",
+      "bank": "3C",
+      "width": 2,
+      "meaning": "Byte offset $02. Empty patrol firing gate."
+    },
+    {
+      "at": "3CACB3",
+      "target": "3CAD9D",
+      "use": "3CAC84",
+      "bank": "3C",
+      "width": 2,
+      "meaning": "Byte offset $04. Stationary gun subphase."
+    },
+    {
+      "at": "3CACB5",
+      "target": "3CADE5",
+      "use": "3CAC84",
+      "bank": "3C",
+      "width": 2,
+      "meaning": "Byte offset $06. External continuation in program bank $3C."
+    },
+    {
+      "at": "3CACB7",
+      "target": "3CAE0B",
+      "use": "3CAC84",
+      "bank": "3C",
+      "width": 2,
+      "meaning": "Byte offset $08. External continuation in program bank $3C."
+    },
+    {
+      "at": "3CACB9",
+      "target": "3CAE1D",
+      "use": "3CAC84",
+      "bank": "3C",
+      "width": 2,
+      "meaning": "Byte offset $0A. External continuation in program bank $3C."
+    },
+    {
+      "at": "3CACBB",
+      "target": "3CAE55",
+      "use": "3CAC84",
+      "bank": "3C",
+      "width": 2,
+      "meaning": "Byte offset $0C. Patrol recoil."
+    },
+    {
+      "at": "3CACBD",
+      "target": "3CAE6E",
+      "use": "3CAC84",
+      "bank": "3C",
+      "width": 2,
+      "meaning": "Byte offset $0E. Dive phase dispatch."
+    },
+    {
+      "at": "3CADA7",
+      "target": "3CADAB",
+      "use": "3CAD9F",
+      "bank": "3C",
+      "width": 2,
+      "meaning": "Byte offset $00. Stationary gun attempt."
+    },
+    {
+      "at": "3CADA9",
+      "target": "3CADC5",
+      "use": "3CAD9F",
+      "bank": "3C",
+      "width": 2,
+      "meaning": "Byte offset $02. Reload after two marker tests."
+    },
+    {
+      "at": "3CAE74",
+      "target": "3CAE7E",
+      "use": "3CAE70",
+      "bank": "3C",
+      "width": 2,
+      "meaning": "Byte offset $00. Dive request gate."
+    },
+    {
+      "at": "3CAE76",
+      "target": "3CAEC0",
+      "use": "3CAE70",
+      "bank": "3C",
+      "width": 2,
+      "meaning": "Byte offset $02. Dive release."
+    },
+    {
+      "at": "3CAE78",
+      "target": "3CAEE5",
+      "use": "3CAE70",
+      "bank": "3C",
+      "width": 2,
+      "meaning": "Byte offset $04. External continuation in program bank $3C."
+    },
+    {
+      "at": "3CAE7A",
+      "target": "3CAEF8",
+      "use": "3CAE70",
+      "bank": "3C",
+      "width": 2,
+      "meaning": "Byte offset $06. External continuation in program bank $3C."
+    },
+    {
+      "at": "3CAE7C",
+      "target": "3CAF0F",
+      "use": "3CAE70",
+      "bank": "3C",
+      "width": 2,
+      "meaning": "Byte offset $08. External continuation in program bank $3C."
+    },
+    {
+      "at": "80F547",
+      "target": "80F5FF",
+      "use": "80DB1B",
+      "bank": "80",
+      "width": 2,
+      "meaning": "Byte offset $20. Periodic effect bridge."
+    },
+    {
+      "at": "80F52B",
+      "target": "80F5B9",
+      "use": "80DB1B",
+      "bank": "80",
+      "width": 2,
+      "meaning": "Byte offset $04. Impact effect bridge."
+    },
+    {
+      "at": "02F2BC",
+      "target": "02F35B",
+      "use": "02F2A9",
+      "bank": "02",
+      "width": 2,
+      "meaning": "Byte offset $10. Test periodic effect marker."
+    },
+    {
+      "at": "80DC66",
+      "use": "80DC65",
+      "width": 2,
+      "meaning": "Save prior coordinates and dispatch.",
+      "target": "80DCA9",
+      "bank": "80"
+    },
+    {
+      "at": "80DC8A",
+      "use": "80DC89",
+      "width": 2,
+      "meaning": "Negative records dispatch without the coordinate snapshot.",
+      "target": "80DCB3",
+      "bank": "80"
+    },
+    {
+      "at": "80DC93",
+      "use": "80DC92",
+      "width": 3,
+      "meaning": "Submit without aging.",
+      "target": "02D636",
+      "bank": "02"
+    },
+    {
+      "at": "80F9B2",
+      "use": "80F9B1",
+      "width": 3,
+      "meaning": "Long call to the bank $08 controller, keeping D at the projectile record.",
+      "target": "08C9C9",
+      "bank": "08"
+    },
+    {
+      "at": "08CA31",
+      "use": "08CA30",
+      "width": 3,
+      "meaning": "Initialize selector $0E.",
+      "target": "04B967",
+      "bank": "04"
+    },
+    {
+      "at": "08CA4C",
+      "use": "08CA4B",
+      "width": 3,
+      "meaning": "Initialize it once.",
+      "target": "04B967",
+      "bank": "04"
+    },
+    {
+      "at": "08CA59",
+      "use": "08CA58",
+      "width": 3,
+      "meaning": "Test the extended camera margin.",
+      "target": "02D58A",
+      "bank": "02"
+    },
+    {
+      "at": "08CA63",
+      "use": "08CA62",
+      "width": 3,
+      "meaning": "Invoke the field response.",
+      "target": "02DB3F",
+      "bank": "02"
+    },
+    {
+      "at": "08CA6E",
+      "use": "08CA6D",
+      "width": 3,
+      "meaning": "Enter the ordinary shared reaction service.",
+      "target": "02DDF6",
+      "bank": "02"
+    },
+    {
+      "at": "08CA73",
+      "use": "08CA72",
+      "width": 3,
+      "meaning": "Test and submit the current coordinates before accessing the lifetime.",
+      "target": "02D636",
+      "bank": "02"
+    },
+    {
+      "at": "08CA7C",
+      "use": "08CA7B",
+      "width": 3,
+      "meaning": "Advance the script even when the live branch has just selected retirement.",
+      "target": "04B94A",
+      "bank": "04"
+    },
+    {
+      "at": "08CA96",
+      "use": "08CA95",
+      "width": 3,
+      "meaning": "Apply X plus velocity and Y minus velocity.",
+      "target": "02D78E",
+      "bank": "02"
+    },
+    {
+      "at": "08CA9A",
+      "use": "08CA99",
+      "width": 3,
+      "meaning": "Resolve terrain using the previous integer position.",
+      "target": "04C0F7",
+      "bank": "04"
+    },
+    {
+      "at": "08CAA2",
+      "use": "08CAA1",
+      "width": 3,
+      "meaning": "Test contact only when terrain did not end the shot.",
+      "target": "04CB31",
+      "bank": "04"
+    },
+    {
+      "at": "08CAAF",
+      "use": "08CAAE",
+      "width": 2,
+      "meaning": "Attempt a separate $10 effect. Its failure does not end the shot.",
+      "target": "08CB11",
+      "bank": "08"
+    },
+    {
+      "at": "08CAEC",
+      "use": "08CAEB",
+      "width": 3,
+      "meaning": "Initialize the new script.",
+      "target": "04B967",
+      "bank": "04"
+    },
+    {
+      "at": "08CAFB",
+      "use": "08CAFA",
+      "width": 3,
+      "meaning": "Initialize fixed selector $0C.",
+      "target": "04B967",
+      "bank": "04"
+    },
+    {
+      "at": "08CB09",
+      "use": "08CB08",
+      "width": 3,
+      "meaning": "Attempt an impact effect for the moving shot.",
+      "target": "04D6E0",
+      "bank": "04"
+    },
+    {
+      "at": "08CB0D",
+      "use": "08CB0C",
+      "width": 3,
+      "meaning": "Always release the projectile record.",
+      "target": "02D933",
+      "bank": "02"
+    },
+    {
+      "at": "08CB15",
+      "use": "08CB14",
+      "width": 3,
+      "meaning": "Search for a free $20-byte slot with byte A and word indices.",
+      "target": "02D859",
+      "bank": "02"
+    },
+    {
+      "at": "08CB6D",
+      "use": "08CB6C",
+      "width": 3,
+      "meaning": "Initialize selector zero immediately.",
+      "target": "04B967",
+      "bank": "04"
+    },
+    {
+      "at": "80FC11",
+      "use": "80FC10",
+      "width": 3,
+      "meaning": "Enter the producer in bank $3C.",
+      "target": "3CAB43",
+      "bank": "3C"
+    },
+    {
+      "at": "3CAB56",
+      "use": "3CAB55",
+      "width": 3,
+      "meaning": "Initialize the type-three actor.",
+      "target": "02E15C",
+      "bank": "02"
+    },
+    {
+      "at": "3CAB64",
+      "use": "3CAB63",
+      "width": 3,
+      "meaning": "Choose facing.",
+      "target": "02E13F",
+      "bank": "02"
+    },
+    {
+      "at": "3CABA1",
+      "use": "3CABA0",
+      "width": 2,
+      "meaning": "Request mine $1B with subtype $82.",
+      "target": "3CAF75",
+      "bank": "3C"
+    },
+    {
+      "at": "3CABA6",
+      "use": "3CABA5",
+      "width": 2,
+      "meaning": "Attempt exhaust.",
+      "target": "3CB027",
+      "bank": "3C"
+    },
+    {
+      "at": "3CABAB",
+      "use": "3CABAA",
+      "width": 2,
+      "meaning": "Request a mount with selector eight.",
+      "target": "3CAFE6",
+      "bank": "3C"
+    },
+    {
+      "at": "3CABAE",
+      "use": "3CABAD",
+      "width": 2,
+      "meaning": "Continue without testing the mount result.",
+      "target": "3CB082",
+      "bank": "3C"
+    },
+    {
+      "at": "3CABB3",
+      "use": "3CABB2",
+      "width": 3,
+      "meaning": "Initialize selector zero.",
+      "target": "04B967",
+      "bank": "04"
+    },
+    {
+      "at": "3CABBA",
+      "use": "3CABB9",
+      "width": 2,
+      "meaning": "Request cargo $33.",
+      "target": "3CAF1B",
+      "bank": "3C"
+    },
+    {
+      "at": "3CABBF",
+      "use": "3CABBE",
+      "width": 2,
+      "meaning": "Attempt exhaust.",
+      "target": "3CB027",
+      "bank": "3C"
+    },
+    {
+      "at": "3CABC4",
+      "use": "3CABC3",
+      "width": 2,
+      "meaning": "Request a mount with selector nine.",
+      "target": "3CAFE6",
+      "bank": "3C"
+    },
+    {
+      "at": "3CABC7",
+      "use": "3CABC6",
+      "width": 2,
+      "meaning": "Continue regardless of mount success.",
+      "target": "3CB082",
+      "bank": "3C"
+    },
+    {
+      "at": "3CABCC",
+      "use": "3CABCB",
+      "width": 3,
+      "meaning": "Initialize selector one.",
+      "target": "04B967",
+      "bank": "04"
+    },
+    {
+      "at": "3CABD7",
+      "use": "3CABD6",
+      "width": 2,
+      "meaning": "Request a mount with selector twelve.",
+      "target": "3CAFE6",
+      "bank": "3C"
+    },
+    {
+      "at": "3CABDC",
+      "use": "3CABDB",
+      "width": 3,
+      "meaning": "Set the gun script without testing allocation.",
+      "target": "04B967",
+      "bank": "04"
+    },
+    {
+      "at": "3CABE9",
+      "use": "3CABE8",
+      "width": 2,
+      "meaning": "Set half-pixel speed.",
+      "target": "3CB082",
+      "bank": "3C"
+    },
+    {
+      "at": "3CABEC",
+      "use": "3CABEB",
+      "width": 2,
+      "meaning": "Attempt exhaust without a mount request.",
+      "target": "3CB027",
+      "bank": "3C"
+    },
+    {
+      "at": "3CABF1",
+      "use": "3CABF0",
+      "width": 3,
+      "meaning": "Initialize selector four.",
+      "target": "04B967",
+      "bank": "04"
+    },
+    {
+      "at": "3CAC33",
+      "use": "3CAC32",
+      "width": 2,
+      "meaning": "Replace horizontal speed with the half-pixel helper.",
+      "target": "3CB097",
+      "bank": "3C"
+    },
+    {
+      "at": "3CAC38",
+      "use": "3CAC37",
+      "width": 3,
+      "meaning": "Initialize selector zero.",
+      "target": "04B967",
+      "bank": "04"
+    },
+    {
+      "at": "3CAC75",
+      "use": "3CAC74",
+      "width": 3,
+      "meaning": "Submit the carrier first.",
+      "target": "02D636",
+      "bank": "02"
+    },
+    {
+      "at": "3CAC8E",
+      "use": "3CAC8D",
+      "width": 3,
+      "meaning": "Scan weapons.",
+      "target": "04CB74",
+      "bank": "04"
+    },
+    {
+      "at": "3CAC9A",
+      "use": "3CAC99",
+      "width": 2,
+      "meaning": "Copy the updated carrier position and flags to its mount before body contact.",
+      "target": "3CB160",
+      "bank": "3C"
+    },
+    {
+      "at": "3CAC9D",
+      "use": "3CAC9C",
+      "width": 3,
+      "meaning": "Test contact.",
+      "target": "04CB31",
+      "bank": "04"
+    },
+    {
+      "at": "3CAD1B",
+      "use": "3CAD1A",
+      "width": 3,
+      "meaning": "Integrate.",
+      "target": "02D78E",
+      "bank": "02"
+    },
+    {
+      "at": "3CAD1F",
+      "use": "3CAD1E",
+      "width": 2,
+      "meaning": "Align cargo.",
+      "target": "3CB178",
+      "bank": "3C"
+    },
+    {
+      "at": "3CAD22",
+      "use": "3CAD21",
+      "width": 2,
+      "meaning": "Check whether to release.",
+      "target": "3CB1A3",
+      "bank": "3C"
+    },
+    {
+      "at": "3CAD27",
+      "use": "3CAD26",
+      "width": 2,
+      "meaning": "Check terrain ahead.",
+      "target": "3CB069",
+      "bank": "3C"
+    },
+    {
+      "at": "3CAD2C",
+      "use": "3CAD2B",
+      "width": 2,
+      "meaning": "Test patrol range.",
+      "target": "3CB0C1",
+      "bank": "3C"
+    },
+    {
+      "at": "3CAD35",
+      "use": "3CAD34",
+      "width": 2,
+      "meaning": "Check horizontal player proximity.",
+      "target": "3CB0DB",
+      "bank": "3C"
+    },
+    {
+      "at": "3CAD3A",
+      "use": "3CAD39",
+      "width": 2,
+      "meaning": "Check vertical alignment and direction.",
+      "target": "3CB10D",
+      "bank": "3C"
+    },
+    {
+      "at": "3CAD40",
+      "use": "3CAD3F",
+      "width": 2,
+      "meaning": "Reverse direction and skip fire.",
+      "target": "3CB0AC",
+      "bank": "3C"
+    },
+    {
+      "at": "3CAD58",
+      "use": "3CAD57",
+      "width": 2,
+      "meaning": "Choose the body release script.",
+      "target": "3CB136",
+      "bank": "3C"
+    },
+    {
+      "at": "3CAD68",
+      "use": "3CAD67",
+      "width": 2,
+      "meaning": "Attempt a moving $18.",
+      "target": "3CAFA6",
+      "bank": "3C"
+    },
+    {
+      "at": "3CAD6B",
+      "use": "3CAD6A",
+      "width": 2,
+      "meaning": "Animate recoil without a success test.",
+      "target": "3CB0F6",
+      "bank": "3C"
+    },
+    {
+      "at": "3CAD6F",
+      "use": "3CAD6E",
+      "width": 3,
+      "meaning": "Integrate.",
+      "target": "02D78E",
+      "bank": "02"
+    },
+    {
+      "at": "3CAD73",
+      "use": "3CAD72",
+      "width": 2,
+      "meaning": "Check terrain.",
+      "target": "3CB069",
+      "bank": "3C"
+    },
+    {
+      "at": "3CAD78",
+      "use": "3CAD77",
+      "width": 2,
+      "meaning": "Check patrol range.",
+      "target": "3CB0C1",
+      "bank": "3C"
+    },
+    {
+      "at": "3CAD7D",
+      "use": "3CAD7C",
+      "width": 2,
+      "meaning": "Test vertical alignment and direction.",
+      "target": "3CB10D",
+      "bank": "3C"
+    },
+    {
+      "at": "3CAD8B",
+      "use": "3CAD8A",
+      "width": 2,
+      "meaning": "Reverse direction.",
+      "target": "3CB0AC",
+      "bank": "3C"
+    },
+    {
+      "at": "3CAD97",
+      "use": "3CAD96",
+      "width": 2,
+      "meaning": "Attempt a moving $18.",
+      "target": "3CAFA6",
+      "bank": "3C"
+    },
+    {
+      "at": "3CAD9A",
+      "use": "3CAD99",
+      "width": 2,
+      "meaning": "Animate recoil regardless of the outcome.",
+      "target": "3CB0F6",
+      "bank": "3C"
+    },
+    {
+      "at": "3CADA3",
+      "use": "3CADA2",
+      "width": 3,
+      "meaning": "Advance the body script after the chosen path.",
+      "target": "04B94A",
+      "bank": "04"
+    },
+    {
+      "at": "3CADB2",
+      "use": "3CADB1",
+      "width": 3,
+      "meaning": "Begin selector seven.",
+      "target": "04B967",
+      "bank": "04"
+    },
+    {
+      "at": "3CADB6",
+      "use": "3CADB5",
+      "width": 2,
+      "meaning": "Attempt a moving $18.",
+      "target": "3CAFA6",
+      "bank": "3C"
+    },
+    {
+      "at": "3CADDF",
+      "use": "3CADDE",
+      "width": 3,
+      "meaning": "Start selector four.",
+      "target": "04B967",
+      "bank": "04"
+    },
+    {
+      "at": "3CAE56",
+      "use": "3CAE55",
+      "width": 3,
+      "meaning": "Advance the script.",
+      "target": "04B94A",
+      "bank": "04"
+    },
+    {
+      "at": "3CAE69",
+      "use": "3CAE68",
+      "width": 2,
+      "meaning": "Choose the appropriate patrol selector.",
+      "target": "3CB149",
+      "bank": "3C"
+    },
+    {
+      "at": "3CAE8F",
+      "use": "3CAE8E",
+      "width": 2,
+      "meaning": "Request the mine first.",
+      "target": "3CAF75",
+      "bank": "3C"
+    },
+    {
+      "at": "3CAE96",
+      "use": "3CAE95",
+      "width": 2,
+      "meaning": "Request a mount with selector eight.",
+      "target": "3CAFE6",
+      "bank": "3C"
+    },
+    {
+      "at": "3CAE9B",
+      "use": "3CAE9A",
+      "width": 2,
+      "meaning": "Request exhaust last.",
+      "target": "3CB027",
+      "bank": "3C"
+    },
+    {
+      "at": "3CAEA2",
+      "use": "3CAEA1",
+      "width": 3,
+      "meaning": "Integrate and update the mine.",
+      "target": "02D78E",
+      "bank": "02"
+    },
+    {
+      "at": "3CAEA6",
+      "use": "3CAEA5",
+      "width": 2,
+      "meaning": "Align cargo.",
+      "target": "3CB178",
+      "bank": "3C"
+    },
+    {
+      "at": "3CAED3",
+      "use": "3CAED2",
+      "width": 2,
+      "meaning": "Initialize the release script.",
+      "target": "3CB136",
+      "bank": "3C"
+    },
+    {
+      "at": "3CAFA9",
+      "use": "3CAFA8",
+      "width": 3,
+      "meaning": "Search the projectile pool.",
+      "target": "02D8DE",
+      "bank": "02"
+    },
+    {
+      "at": "3CAFE0",
+      "use": "3CAFDF",
+      "width": 3,
+      "meaning": "Send the firing command only after success.",
+      "target": "01802B",
+      "bank": "01"
+    },
+    {
+      "at": "3CAFE9",
+      "use": "3CAFE8",
+      "width": 3,
+      "meaning": "Search the same eight-slot pool.",
+      "target": "02D8DE",
+      "bank": "02"
+    },
+    {
+      "at": "3CB123",
+      "use": "3CB122",
+      "width": 3,
+      "meaning": "Read the relative direction helper.",
+      "target": "04D308",
+      "bank": "04"
+    },
+    {
+      "at": "04D6E4",
+      "use": "04D6E3",
+      "width": 3,
+      "meaning": "Issue the control command before testing effect capacity.",
+      "target": "018000",
+      "bank": "01"
+    },
+    {
+      "at": "04D6B4",
+      "use": "04D6B3",
+      "width": 3,
+      "meaning": "Search the same $1818 pool used for the periodic effect.",
+      "target": "02D859",
+      "bank": "02"
+    },
+    {
+      "at": "80F600",
+      "use": "80F5FF",
+      "width": 3,
+      "meaning": "Enter local ID $10 in bank $02.",
+      "target": "02F263",
+      "bank": "02"
+    },
+    {
+      "at": "02F360",
+      "use": "02F35F",
+      "width": 3,
+      "meaning": "Otherwise release before motion or submission.",
+      "target": "02D928",
+      "bank": "02"
+    },
+    {
+      "at": "02F364",
+      "use": "02F363",
+      "width": 3,
+      "meaning": "Advance first.",
+      "target": "04B94A",
+      "bank": "04"
+    },
+    {
+      "at": "02F368",
+      "use": "02F367",
+      "width": 3,
+      "meaning": "Integrate the upward speed of 80 subpixels.",
+      "target": "02D78E",
+      "bank": "02"
+    },
+    {
+      "at": "02F36C",
+      "use": "02F36B",
+      "width": 3,
+      "meaning": "Submit after motion. A newly terminal marker is tested next visit.",
+      "target": "02D636",
+      "bank": "02"
+    },
+    {
+      "at": "80F5BA",
+      "use": "80F5B9",
+      "width": 3,
+      "meaning": "Enter local ID two in bank $01.",
+      "target": "01F31C",
+      "bank": "01"
+    },
+    {
+      "at": "01F33B",
+      "use": "01F33A",
+      "width": 3,
+      "meaning": "Initialize the script.",
+      "target": "04B967",
+      "bank": "04"
+    },
+    {
+      "at": "01F33F",
+      "use": "01F33E",
+      "width": 3,
+      "meaning": "Submit without advancing on setup.",
+      "target": "02D636",
+      "bank": "02"
+    },
+    {
+      "at": "01F347",
+      "use": "01F346",
+      "width": 3,
+      "meaning": "Otherwise advance.",
+      "target": "04B94A",
+      "bank": "04"
+    },
+    {
+      "at": "01F34F",
+      "use": "01F34E",
+      "width": 3,
+      "meaning": "Submit surviving impact records.",
+      "target": "02D636",
+      "bank": "02"
+    },
+    {
+      "at": "01F353",
+      "use": "01F352",
+      "width": 3,
+      "meaning": "Use the shared effect reset.",
+      "target": "02D928",
+      "bank": "02"
+    },
+    {
+      "at": "04CB38",
+      "use": "04CB37",
+      "width": 2,
+      "meaning": "Return zero on zero HP.",
+      "target": "04CBBF",
+      "bank": "04"
+    },
+    {
+      "at": "04CB51",
+      "use": "04CB50",
+      "width": 3,
+      "meaning": "Test the player record at $09D8.",
+      "target": "04CC5C",
+      "bank": "04"
+    },
+    {
+      "at": "04CB57",
+      "use": "04CB56",
+      "width": 2,
+      "meaning": "Tail into the player response on overlap.",
+      "target": "04CD6A",
+      "bank": "04"
+    },
+    {
+      "at": "04CB67",
+      "use": "04CB66",
+      "width": 3,
+      "meaning": "Check the alternate target.",
+      "target": "04CC5C",
+      "bank": "04"
+    },
+    {
+      "at": "04CB6D",
+      "use": "04CB6C",
+      "width": 2,
+      "meaning": "Use the alternate response on overlap.",
+      "target": "04CE8F",
+      "bank": "04"
+    }
+  ]
+}

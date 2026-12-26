@@ -1,0 +1,1284 @@
+{
+  "id": "x2-pool-f653-0a",
+  "game": "X2",
+  "title": "Stage 00 player landing and delayed stage-effect release",
+  "summary": "X2 USA SHA-1 637079014421563283cded6aeaa0604597b2e33c. The type 1 $0A placement count is zero. Stage and checkpoint zero can select player action $5A. Phase eight tests floor contact, enters the 120-visit wait and attempts one allocation from the $1818 pool. The resulting effect snapshots the camera center at initialization and holds that position. Across uninterrupted ordinary effect visits, visit 1 initializes, visits 2 through 33 wait, visits 34 through 163 advance and attempt submission, and visit 164 clears the slot. The player sequence ends through its own timer and does not await this release.",
+  "sources": [
+    "EnemyExtractor/RomImage.cs",
+    "MegaEDXCore/Research/mmx2-usa-runtime.json",
+    "XSharp.Enemies.X2/X2ActorDispatcher.cs",
+    "docs/parity/native-code/x2/x2-proximity.md",
+    "docs/parity/native-code/x2/x2-service-08c690.md",
+    "docs/parity/native-code/x2/x2-player-states.md",
+    "XSharp.Enemies.X2/X2IntroBikeSignal.cs",
+    "XSharp.Enemies.X2/Roster.cs",
+    "XSharp.Tests/CannonDriverBikeSignalTests.cs",
+    "XSharp.Tests/X2StageOpeningTests.cs",
+    "docs/parity/native-code/x2/x2-life-cycle.md"
+  ],
+  "blocks": [
+    {
+      "at": "80D008",
+      "count": 19,
+      "m": 8,
+      "x": 8,
+      "role": "Ordinary pass over the forty stage effects.",
+      "notes": {
+        "80D00A": "Start at direct page $1818.",
+        "80D00E": "Each slot receives byte registers.",
+        "80D012": "Skip a zero activation byte.",
+        "80D016": "Clear bit seven of the submission byte.",
+        "80D01C": "Class $0A doubles to $14. Read the program-bank word at $F653 + $14.",
+        "80D022": "Advance D by $20.",
+        "80D025": "Stop before $1D18."
+      }
+    },
+    {
+      "at": "80D02D",
+      "count": 14,
+      "m": 8,
+      "x": 8,
+      "role": "Restricted pass over the same pool.",
+      "notes": {
+        "80D037": "Skip an empty slot.",
+        "80D039": "Positive activation bypasses controller execution.",
+        "80D043": "Only negative activations use the same class directory here."
+      }
+    },
+    {
+      "at": "80D048",
+      "count": 10,
+      "m": 8,
+      "x": 8,
+      "role": "Retain a previously submitted positive slot during restricted updates.",
+      "notes": {
+        "80D04A": "A clear high bit bypasses submission.",
+        "80D04C": "This call does not run the controller or advance its clock.",
+        "80D050": "Resume traversal for all paths."
+      }
+    },
+    {
+      "at": "80F70D",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Class $0A bridge.",
+      "notes": {
+        "80F70D": "Call the effect with M8 X8 and D at the current slot.",
+        "80F711": "Return to either pool pass."
+      }
+    },
+    {
+      "at": "01EABF",
+      "count": 25,
+      "m": 8,
+      "x": 8,
+      "role": "Initialize once without submitting.",
+      "notes": {
+        "01EAC1": "Any nonzero initialization byte enters the active path.",
+        "01EAC3": "Promote zero to one. No ownership pointer is installed.",
+        "01EAC7": "Replace the attribute byte with $32.",
+        "01EACB": "Zero parameter selects zero. Any nonzero parameter selects $60.",
+        "01EAD1": "Store the selected resource offset.",
+        "01EAD3": "Widen A and clear carry. Keep X8.",
+        "01EADB": "Snapshot camera X plus 128 in the integer X word.",
+        "01EAE0": "Discard the horizontal carry before computing Y.",
+        "01EAE4": "Snapshot camera Y plus 112. Later movement of the camera does not recenter this effect.",
+        "01EAEA": "Seed a delay of 32 executed visits.",
+        "01EAEE": "Set group $19.",
+        "01EAF2": "Initialize selector zero by a long tail jump. This visit performs no clock advance or normal submission."
+      }
+    },
+    {
+      "at": "01EAF6",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "Wait without advancing the script.",
+      "notes": {
+        "01EAF8": "Only zero on entry permits the next branch.",
+        "01EAFA": "Decrement and return even when the new value is zero. The final count of one consumes a full visit."
+      }
+    },
+    {
+      "at": "01EAFD",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Check the sign of the current script control before stepping.",
+      "notes": {
+        "01EAFF": "A clear sign permits one advance. The remaining duration is not tested here.",
+        "01EB01": "A negative control requests immediate release without one more submission."
+      }
+    },
+    {
+      "at": "01EB05",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Step once then submit.",
+      "notes": {
+        "01EB05": "If this step loads a negative control the current path still proceeds to submission.",
+        "01EB09": "The negative control takes effect at the next eligible entry."
+      }
+    },
+    {
+      "at": "00DA97",
+      "count": 13,
+      "m": 8,
+      "x": 8,
+      "role": "Search for a free stage-effect slot.",
+      "notes": {
+        "00DA97": "Widen both A and indices.",
+        "00DA9C": "Read the combined activation and initialization word.",
+        "00DA9F": "A zero word takes the shared success exit.",
+        "00DAA3": "Step by the 32-byte record size.",
+        "00DAAA": "Stop before $1D18.",
+        "00DAAC": "Return failure with M8 X16 and Z clear."
+      }
+    },
+    {
+      "at": "00DAFF",
+      "count": 2,
+      "m": 16,
+      "x": 16,
+      "role": "Preserve the address of a free slot.",
+      "notes": {
+        "00DAFF": "Set Z and narrow A, leaving X16 at the free record."
+      }
+    },
+    {
+      "at": "00DB5C",
+      "count": 6,
+      "m": 8,
+      "x": 8,
+      "role": "Release a slot without traversing a backlink.",
+      "notes": {
+        "00DB5E": "Clear activation and initialization.",
+        "00DB60": "Clear the mode word.",
+        "00DB62": "Clear both the submission byte and script control.",
+        "00DB64": "Return with byte A. Index width is unchanged."
+      }
+    },
+    {
+      "at": "00CF2F",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "Select the restricted stage-effect pass.",
+      "notes": {
+        "00CF32": "A zero $1F29 uses the normal loop at $CF39.",
+        "00CF34": "Otherwise enter the restricted loop."
+      }
+    },
+    {
+      "at": "00CF39",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Select the normal stage-effect pass.",
+      "notes": {
+        "00CF39": "Low-bank call to the same physical bytes as $80:D008."
+      }
+    },
+    {
+      "at": "08C690",
+      "count": 24,
+      "m": 8,
+      "x": 8,
+      "role": "Resolve the effect group and selector.",
+      "notes": {
+        "08C690": "Save status and DB before widening both registers.",
+        "08C694": "Absolute scratch $000E saves the selector. This is distinct from effect +$0E.",
+        "08C6A4": "X = 3 times group. Group $19 selects directory entry $2F:A04B.",
+        "08C6A5": "Read the base word.",
+        "08C6AD": "Read its bank separately.",
+        "08C6BB": "Use twice the selector. Here selector zero uses offset zero.",
+        "08C6BD": "Read a relative word from the selected bank.",
+        "08C6BF": "The $19 directory base is $2F:C7CF and the selector-zero relative word is two. Store the sum $C7D1."
+      }
+    },
+    {
+      "at": "08C6C1",
+      "count": 14,
+      "m": 16,
+      "x": 16,
+      "role": "Load one three-byte control record.",
+      "notes": {
+        "08C6C1": "Selector initialization reaches this store with X16. A clock step has X8 here. Both paths have M16 and the next SEP narrows both registers.",
+        "08C6C7": "Load duration into +$13.",
+        "08C6CD": "Load the control byte tested at $01:EAFD.",
+        "08C6D6": "Mark the changed record.",
+        "08C6D9": "Restore caller status after restoring DB."
+      }
+    },
+    {
+      "at": "08C6DA",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Return to either clock caller.",
+      "notes": {
+        "08C6DA": "The callers for this effect entered M8 X8."
+      }
+    },
+    {
+      "at": "08C673",
+      "count": 16,
+      "m": 8,
+      "x": 8,
+      "role": "Advance the current record only on expiry.",
+      "notes": {
+        "08C677": "Decrement the byte duration on each call. Zero initially would wrap.",
+        "08C679": "A nonzero result skips record replacement.",
+        "08C67B": "Use DB=$2F for the next record.",
+        "08C683": "One record occupies three bytes.",
+        "08C688": "For this effect only nonnegative controls reach this helper, so the next sequential record is selected.",
+        "08C68C": "The generic negative-control redirect is bypassed by the earlier effect sign test."
+      }
+    },
+    {
+      "at": "00D859",
+      "count": 18,
+      "m": 8,
+      "x": 8,
+      "role": "Check fixed integer coordinates against the current camera.",
+      "notes": {
+        "00D865": "Biased unsigned X comparison. In ordinary signed offsets the accepted interval is [-32,288).",
+        "00D874": "Y offsets use [-16,240).",
+        "00D87B": "Out of bounds clears +$0E. The effect can remain active until its own termination test."
+      }
+    },
+    {
+      "at": "00D87E",
+      "count": 8,
+      "m": 16,
+      "x": 8,
+      "role": "Record an in-range submission.",
+      "notes": {
+        "00D882": "Set +$0E to $81. Its high bit permits restricted resubmission.",
+        "00D886": "The queue index comes from +$12. A negative value selects $0A. This controller has no local +$12 write.",
+        "00D88C": "Continue through the shared submission directory."
+      }
+    },
+    {
+      "at": "08A99E",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Request a stage-effect record.",
+      "notes": {
+        "08A99E": "The return conventions are M8 X16 and Z set on success."
+      }
+    },
+    {
+      "at": "08A9A2",
+      "count": 9,
+      "m": 8,
+      "x": 16,
+      "role": "Post the effect or proceed after exhaustion.",
+      "notes": {
+        "08A9A2": "A full pool skips the three writes. The caller still advances its own sequence.",
+        "08A9A4": "A zero first word becomes activation one, initialization zero.",
+        "08A9A9": "Write class $0A into the allocated slot.",
+        "08A9AE": "Parameter one selects the $60 branch at $01:EACF.",
+        "08A9B1": "Both paths normalize byte indices.",
+        "08A9B5": "Selector $49 belongs to the caller. The effect initializes its own selector later."
+      }
+    },
+    {
+      "at": "08C65A",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Initialize the calling actor script.",
+      "notes": {
+        "08C65A": "Long call with current D unchanged.",
+        "08C65E": "Return through the existing caller stack."
+      }
+    },
+    {
+      "at": "08962F",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Select the player action.",
+      "notes": {
+        "089631": "A byte offset of $5A selects word $08:968E."
+      }
+    },
+    {
+      "at": "08A89D",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Run the preliminary effect check and select an intro phase.",
+      "notes": {
+        "08A89D": "The class $14 request is a separate predispatch check. It can consume a slot before the phase runs.",
+        "08A8A2": "Seven 16-bit targets indexed by the even player phase."
+      }
+    },
+    {
+      "at": "08A8B3",
+      "count": 21,
+      "m": 8,
+      "x": 8,
+      "role": "Initialize player action $5A.",
+      "notes": {
+        "08A8B5": "Set phase two and related control bytes.",
+        "08A8BF": "Seed the intermittent effect countdown.",
+        "08A8C9": "Try two class $14 requests with scratch parameters zero and one.",
+        "08A8D1": "Install horizontal velocity $0600.",
+        "08A8D6": "Save the original 16-bit generator state.",
+        "08A8DC": "Replace it with $0D37 during this sequence.",
+        "08A8E3": "Initialize player selector $7B."
+      }
+    },
+    {
+      "at": "08A8E6",
+      "count": 14,
+      "m": 8,
+      "x": 8,
+      "role": "Advance until player X exceeds camera X plus 160.",
+      "notes": {
+        "08A8E6": "Apply the vertical toggle and displacement first.",
+        "08A8F5": "Equality stays in phase two.",
+        "08A903": "Choose phase four for the next visit.",
+        "08A905": "Use the periodic class $10 request on both paths."
+      }
+    },
+    {
+      "at": "08A938",
+      "count": 19,
+      "m": 8,
+      "x": 8,
+      "role": "Launch only after passing $0EA0.",
+      "notes": {
+        "08A93F": "Equality stays in phase $0C.",
+        "08A944": "Write $0F60 to $1E6E.",
+        "08A94A": "Set horizontal speed $0600.",
+        "08A94F": "Set upward speed $0553.",
+        "08A95F": "Select phase six.",
+        "08A963": "Initialize player selector $4A."
+      }
+    },
+    {
+      "at": "08A966",
+      "count": 4,
+      "m": 16,
+      "x": 8,
+      "role": "Below or at the launch threshold.",
+      "notes": {
+        "08A966": "The branch enters M16 X8.",
+        "08A968": "Advance the current player script.",
+        "08A96B": "Try the periodic class $10 request before moving."
+      }
+    },
+    {
+      "at": "08A971",
+      "count": 9,
+      "m": 8,
+      "x": 8,
+      "role": "Switch to phase eight when the vertical speed high byte is negative.",
+      "notes": {
+        "08A973": "Nonnegative velocity reaches only the common script call.",
+        "08A977": "Queue phase eight for the next visit.",
+        "08A97B": "Load $4D before calling $C65F. This wrapper advances the clock. It does not initialize a selector.",
+        "08A980": "The switch path thus advances the player script twice.",
+        "08A983": "Apply accelerated movement in either case."
+      }
+    },
+    {
+      "at": "08A986",
+      "count": 11,
+      "m": 8,
+      "x": 8,
+      "role": "Only landing requests effect class $0A.",
+      "notes": {
+        "08A988": "Check floor bit $04 in player +$2B.",
+        "08A98A": "Without contact branch to movement and script advancement.",
+        "08A98E": "Change phase before attempting the allocation.",
+        "08A992": "Load the independent player countdown with 120.",
+        "08A99B": "Both control writes precede the allocation, so a full pool cannot cancel them."
+      }
+    },
+    {
+      "at": "08A9B8",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Continue before landing.",
+      "notes": {
+        "08A9B8": "Accelerate and move.",
+        "08A9BB": "Advance the player script.",
+        "08A9BE": "The release countdown also uses this RTS."
+      }
+    },
+    {
+      "at": "08A9BF",
+      "count": 10,
+      "m": 8,
+      "x": 8,
+      "role": "End the player sequence independently of the effect.",
+      "notes": {
+        "08A9BF": "Count down from 120. This timer belongs to the player.",
+        "08A9C1": "Nonzero returns immediately.",
+        "08A9C7": "Clear $1F4F.",
+        "08A9CA": "Copy the saved generator state back one byte at a time.",
+        "08A9D6": "Reset the player action and phase."
+      }
+    },
+    {
+      "at": "08B9B4",
+      "count": 6,
+      "m": 8,
+      "x": 8,
+      "role": "Clear player action and phase.",
+      "notes": {
+        "08B9BA": "Clear +$02.",
+        "08B9BC": "Clear +$03. No stage-effect address is consulted."
+      }
+    },
+    {
+      "at": "08A9D9",
+      "count": 11,
+      "m": 8,
+      "x": 8,
+      "role": "Apply the shared vertical velocity toggle.",
+      "notes": {
+        "08A9DB": "A nonzero countdown bypasses the sign reversal.",
+        "08A9DF": "Reload two.",
+        "08A9E9": "Store the two-byte negation.",
+        "08A9ED": "Integrate displacement without acceleration."
+      }
+    },
+    {
+      "at": "08A9F0",
+      "count": 12,
+      "m": 8,
+      "x": 8,
+      "role": "Check the separate intermittent stage-effect request.",
+      "notes": {
+        "08A9F9": "Skip at or beyond player X $0F00.",
+        "08A9FD": "Only a zero result triggers a new request.",
+        "08AA06": "Reset to a random value in 1 through 16 before allocating.",
+        "08AA08": "Return with X16 on either allocation result."
+      }
+    },
+    {
+      "at": "08AA0C",
+      "count": 8,
+      "m": 8,
+      "x": 16,
+      "role": "Allocate a different class in the same pool.",
+      "notes": {
+        "08AA0C": "Pool exhaustion skips this request.",
+        "08AA13": "Class $14.",
+        "08AA18": "Parameter three.",
+        "08AA1B": "Restore byte indices."
+      }
+    },
+    {
+      "at": "08AA1E",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "Check the periodic class $10 spawn.",
+      "notes": {
+        "08AA23": "Only logic counts divisible by four qualify.",
+        "08AA25": "Allocate from the shared stage pool."
+      }
+    },
+    {
+      "at": "08AA29",
+      "count": 25,
+      "m": 8,
+      "x": 16,
+      "role": "Initialize the periodic request.",
+      "notes": {
+        "08AA29": "A full pool returns without writes.",
+        "08AA30": "Set class $10 and parameter six.",
+        "08AA41": "The $0A here is a mode in +$02.",
+        "08AA4B": "Velocity is player VX minus $0080.",
+        "08AA54": "Use X minus 32.",
+        "08AA5D": "Use Y plus seven.",
+        "08AA60": "Restore byte widths regardless of path."
+      }
+    },
+    {
+      "at": "08C61A",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Accelerated movement wrapper.",
+      "notes": {
+        "08C61A": "The underlying call saves and restores status."
+      }
+    },
+    {
+      "at": "08C61F",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Direct movement wrapper.",
+      "notes": {
+        "08C61F": "Use stored velocities without acceleration."
+      }
+    },
+    {
+      "at": "08C65F",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Clock wrapper.",
+      "notes": {
+        "08C65F": "The caller value in A is not a selector here."
+      }
+    },
+    {
+      "at": "08954C",
+      "count": 6,
+      "m": 8,
+      "x": 8,
+      "role": "Identify the player-side route into the opening action.",
+      "notes": {
+        "089552": "Skip the assignment if either byte is nonzero.",
+        "089556": "Select action $5A in the player record.",
+        "089558": "Copy the same byte to $1F4F for the duration of the action.",
+        "08954F": "Combine stage and checkpoint."
+      }
+    },
+    {
+      "at": "08A908",
+      "count": 17,
+      "m": 8,
+      "x": 8,
+      "role": "Pass the first fixed X threshold.",
+      "notes": {
+        "08A90F": "At equality with $0D40 the player continues in phase four.",
+        "08A914": "The fallthrough has carry clear. Add 512 to camera X.",
+        "08A91D": "Reduce horizontal velocity to $0500.",
+        "08A92D": "Select phase $0C."
+      }
+    },
+    {
+      "at": "08A930",
+      "count": 3,
+      "m": 16,
+      "x": 8,
+      "role": "Remain in phase four.",
+      "notes": {
+        "08A930": "Restore byte A after the comparison.",
+        "08A932": "Attempt the periodic class $10 request before displacement."
+      }
+    },
+    {
+      "at": "08AA63",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "First stage-effect allocation during setup.",
+      "notes": {
+        "08AA63": "Try a class $14 slot before the initial player position is established."
+      }
+    },
+    {
+      "at": "08AA67",
+      "count": 30,
+      "m": 8,
+      "x": 16,
+      "role": "Initialize auxiliary requests and starting movement.",
+      "notes": {
+        "08AA67": "A full pool skips both requests.",
+        "08AA74": "First parameter is the zero in scratch $0000.",
+        "08AA7B": "If only one slot was free, preserve the first request.",
+        "08AA88": "The second parameter is the one in scratch $0001.",
+        "08AA8B": "Normalize index width before the word arithmetic.",
+        "08AA95": "Integer X = camera X minus 32.",
+        "08AA9E": "Integer Y = camera Y plus 147.",
+        "08AAA3": "Upward speed $0100.",
+        "08AAA8": "Vertical acceleration $40 and horizontal zero.",
+        "08AAAE": "Seed the toggle countdown with two."
+      }
+    }
+  ],
+  "fields": [
+    {
+      "base": "Stage effect D = $1818 + $20*n",
+      "offset": "+$00",
+      "size": 1,
+      "meaning": "A positive activation runs during normal service. Restricted service can resubmit a previous result but skips the controller.",
+      "refs": [
+        "08A9A4",
+        "80D010",
+        "80D035",
+        "80D039",
+        "00DB5E"
+      ]
+    },
+    {
+      "base": "Stage effect D = $1818 + $20*n",
+      "offset": "+$01",
+      "size": 1,
+      "meaning": "Zero on allocation. Increment once on initialization. Any nonzero value selects the delay and termination checks.",
+      "refs": [
+        "01EABF",
+        "01EAC3",
+        "00DB5E"
+      ]
+    },
+    {
+      "base": "Stage effect D = $1818 + $20*n",
+      "offset": "+$05",
+      "size": 2,
+      "meaning": "Integer X = camera X + 128 when initialized. The fractional byte at +$04 is unused here.",
+      "refs": [
+        "01EADB",
+        "00D85C"
+      ]
+    },
+    {
+      "base": "Stage effect D = $1818 + $20*n",
+      "offset": "+$08",
+      "size": 2,
+      "meaning": "Integer Y = camera Y + 112 when initialized. Both sums wrap independently.",
+      "refs": [
+        "01EAE4",
+        "00D86B"
+      ]
+    },
+    {
+      "base": "Stage effect D = $1818 + $20*n",
+      "offset": "+$0A",
+      "size": 1,
+      "meaning": "Effect class $0A, interpreted in the $F653 directory only.",
+      "refs": [
+        "08A9A9",
+        "80D018",
+        "80D03F"
+      ]
+    },
+    {
+      "base": "Stage effect D = $1818 + $20*n",
+      "offset": "+$0B",
+      "size": 1,
+      "meaning": "Parameter tested for zero. The identified producer writes one.",
+      "refs": [
+        "08A9AE",
+        "01EACB"
+      ]
+    },
+    {
+      "base": "Stage effect D = $1818 + $20*n",
+      "offset": "+$0C",
+      "size": 1,
+      "meaning": "Start delay 32, decremented once per eligible active visit with a nonzero entry count.",
+      "refs": [
+        "01EAEA",
+        "01EAF6",
+        "01EAFA"
+      ]
+    },
+    {
+      "base": "Stage effect D = $1818 + $20*n",
+      "offset": "+$0E",
+      "size": 1,
+      "meaning": "Submission status. Restricted service tests bit seven on a positive activation.",
+      "refs": [
+        "80D016",
+        "80D048",
+        "00D87B",
+        "00D882",
+        "00DB62"
+      ]
+    },
+    {
+      "base": "Stage effect D = $1818 + $20*n",
+      "offset": "+$0F",
+      "size": 1,
+      "meaning": "Current control byte. A negative value retires the slot before clock advancement and further ordinary submission.",
+      "refs": [
+        "08C6CD",
+        "01EAFD",
+        "00DB62"
+      ]
+    },
+    {
+      "base": "Stage effect D = $1818 + $20*n",
+      "offset": "+$11",
+      "size": 1,
+      "meaning": "Constant attribute byte $32 independent of parameter.",
+      "refs": [
+        "01EAC7"
+      ]
+    },
+    {
+      "base": "Stage effect D = $1818 + $20*n",
+      "offset": "+$12",
+      "size": 1,
+      "meaning": "Inherited queue selection input. Neither the producer nor initializer explicitly sets this byte.",
+      "refs": [
+        "00D886"
+      ]
+    },
+    {
+      "base": "Stage effect D = $1818 + $20*n",
+      "offset": "+$13",
+      "size": 1,
+      "meaning": "Clock duration. Frozen throughout the initial wait.",
+      "refs": [
+        "08C6C7",
+        "08C677"
+      ]
+    },
+    {
+      "base": "Stage effect D = $1818 + $20*n",
+      "offset": "+$14",
+      "size": 2,
+      "meaning": "Bank-local address of the current three-byte record. Initialization first uses it as the group base.",
+      "refs": [
+        "08C6A9",
+        "08C6BD",
+        "08C6C1",
+        "08C681"
+      ]
+    },
+    {
+      "base": "Stage effect D = $1818 + $20*n",
+      "offset": "+$16",
+      "size": 1,
+      "meaning": "Group $19 for selector zero.",
+      "refs": [
+        "01EAEE",
+        "08C697"
+      ]
+    },
+    {
+      "base": "Stage effect D = $1818 + $20*n",
+      "offset": "+$18",
+      "size": 1,
+      "meaning": "Offset zero or $60 selected by +$0B. No other local branch depends on that parameter.",
+      "refs": [
+        "01EAD1"
+      ]
+    },
+    {
+      "base": "Player D=$09D8",
+      "offset": "+$02",
+      "size": 1,
+      "meaning": "Intro action byte offset $5A, reset at release.",
+      "refs": [
+        "089556",
+        "08962F",
+        "08B9BA"
+      ]
+    },
+    {
+      "base": "Player D=$09D8",
+      "offset": "+$03",
+      "size": 1,
+      "meaning": "Even phase byte. Ordinary progression is $00, $02, $04, $0C, $06, $08 and $0A before reset.",
+      "refs": [
+        "08A8A0",
+        "08A8B5",
+        "08A903",
+        "08A95F",
+        "08A977",
+        "08A98E",
+        "08B9BC"
+      ]
+    },
+    {
+      "base": "Player D=$09D8",
+      "offset": "+$2B",
+      "size": 1,
+      "meaning": "Floor bit $04 admits a single class $0A attempt in phase eight.",
+      "refs": [
+        "08A986",
+        "08A988"
+      ]
+    },
+    {
+      "base": "Player D=$09D8",
+      "offset": "+$4E",
+      "size": 1,
+      "meaning": "Countdown used by the distinct intermittent $14 effect.",
+      "refs": [
+        "08A8BF",
+        "08A9FB",
+        "08AA06"
+      ]
+    },
+    {
+      "base": "Player D=$09D8",
+      "offset": "+$8B",
+      "size": 1,
+      "meaning": "Early vertical toggle countdown, reused for the 120-visit player wait after landing.",
+      "refs": [
+        "08A9D9",
+        "08A9DF",
+        "08A992",
+        "08A9BF"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$1F54",
+      "size": 2,
+      "meaning": "Saved random state copied from $09D6 before forcing $0D37 and restored at the end of the player sequence.",
+      "refs": [
+        "08A8D3",
+        "08A8D6",
+        "08A8DC",
+        "08A9CA",
+        "08A9D0"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$1FAD",
+      "size": 1,
+      "meaning": "Stage byte, combined with checkpoint to select the setup path.",
+      "refs": [
+        "08954C"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$1FB4",
+      "size": 1,
+      "meaning": "Checkpoint byte. Nonzero skips the $5A write here.",
+      "refs": [
+        "08954F"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$1F4F",
+      "size": 1,
+      "meaning": "Opening-action marker set with $5A and cleared after the player wait.",
+      "refs": [
+        "089558",
+        "08A9C7"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$1E62",
+      "size": 2,
+      "meaning": "Camera boundary transition step. The controller writes only the low byte.",
+      "refs": [
+        "08A8FE",
+        "08A928",
+        "08A95A",
+        "08A996"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$1E64",
+      "size": 2,
+      "meaning": "Camera following movement cap. Again only the low byte is changed.",
+      "refs": [
+        "08A8F9",
+        "08A923",
+        "08A955",
+        "08A99B"
+      ]
+    },
+    {
+      "base": "Player D=$09D8",
+      "offset": "+$1A",
+      "size": 2,
+      "meaning": "Horizontal velocity in units of 1/256 pixel, set to $0600, $0500 and $0600 at the successive transitions.",
+      "refs": [
+        "08A8D1",
+        "08A91D",
+        "08A94A"
+      ]
+    },
+    {
+      "base": "Player D=$09D8",
+      "offset": "+$1C",
+      "size": 2,
+      "meaning": "Signed upward speed. Alternates during approach. The sign of its high byte determines the transition to the landing check.",
+      "refs": [
+        "08AAA3",
+        "08A9E3",
+        "08A9E9",
+        "08A94F",
+        "08A971"
+      ]
+    },
+    {
+      "base": "Player D=$09D8",
+      "offset": "+$1E",
+      "size": 2,
+      "meaning": "The initial word $0040 places the vertical and horizontal acceleration bytes in that order.",
+      "refs": [
+        "08AAA8"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$1F29",
+      "size": 1,
+      "meaning": "Zero chooses the unrestricted stage-effect pass. A nonzero byte selects the restricted one.",
+      "refs": [
+        "00CF2F"
+      ]
+    }
+  ],
+  "pointers": [
+    {
+      "use": "80D01C",
+      "at": "80F667",
+      "width": 2,
+      "target": "80F70D",
+      "meaning": "Ordinary pass. The low and high LoROM bank mirrors share this word.",
+      "bank": "80"
+    },
+    {
+      "use": "80D043",
+      "at": "80F667",
+      "width": 2,
+      "target": "80F70D",
+      "meaning": "Restricted pass uses the same physical slot for negative activation.",
+      "bank": "80"
+    },
+    {
+      "use": "80D04C",
+      "at": "80D04D",
+      "width": 3,
+      "target": "00D859",
+      "meaning": "Restricted resubmission only."
+    },
+    {
+      "use": "80F70D",
+      "at": "80F70E",
+      "width": 3,
+      "target": "01EABF",
+      "meaning": "Only index $0A among the 128 byte-doubled indices selects this bridge."
+    },
+    {
+      "use": "01EAF2",
+      "at": "01EAF3",
+      "width": 3,
+      "target": "08C690",
+      "meaning": "Initialize selector zero with saved status."
+    },
+    {
+      "use": "01EB01",
+      "at": "01EB02",
+      "width": 3,
+      "target": "00DB5C",
+      "meaning": "Clear only words +$00, +$02 and +$0E. The delay byte is not a placement latch."
+    },
+    {
+      "use": "01EB05",
+      "at": "01EB06",
+      "width": 3,
+      "target": "08C673",
+      "meaning": "Advance while retaining caller status."
+    },
+    {
+      "use": "01EB09",
+      "at": "01EB0A",
+      "width": 3,
+      "target": "00D859",
+      "meaning": "Ordinary visibility check and submission."
+    },
+    {
+      "use": "00CF34",
+      "at": "00CF35",
+      "width": 2,
+      "target": "00D02D",
+      "meaning": "Restricted service.",
+      "bank": "00"
+    },
+    {
+      "use": "00CF39",
+      "at": "00CF3A",
+      "width": 2,
+      "target": "00D008",
+      "meaning": "Ordinary service.",
+      "bank": "00"
+    },
+    {
+      "use": "08A99E",
+      "at": "08A99F",
+      "width": 3,
+      "target": "00DA97",
+      "meaning": "Request one record from the same pool as the assigned dispatch."
+    },
+    {
+      "use": "08A9B5",
+      "at": "08A9B6",
+      "width": 2,
+      "target": "08C65A",
+      "meaning": "Finish the caller through the selector wrapper.",
+      "bank": "08"
+    },
+    {
+      "use": "08C65A",
+      "at": "08C65B",
+      "width": 3,
+      "target": "08C690",
+      "meaning": "Common selector helper."
+    },
+    {
+      "use": "08C6A5",
+      "at": "2FA04B",
+      "width": 3,
+      "target": "2FC7CF",
+      "meaning": "The split base and bank loads at $08:C6A5 and $08:C6AD read the three-byte group $19 directory entry."
+    },
+    {
+      "use": "089631",
+      "at": "08968E",
+      "width": 2,
+      "target": "08A89D",
+      "meaning": "Intro player action $5A.",
+      "bank": "08"
+    },
+    {
+      "use": "08A8A2",
+      "at": "08A8A5",
+      "width": 2,
+      "target": "08A8B3",
+      "meaning": "Set up the intro.",
+      "bank": "08"
+    },
+    {
+      "use": "08A8A2",
+      "at": "08A8A7",
+      "width": 2,
+      "target": "08A8E6",
+      "meaning": "Move relative to camera.",
+      "bank": "08"
+    },
+    {
+      "use": "08A8A2",
+      "at": "08A8A9",
+      "width": 2,
+      "target": "08A908",
+      "meaning": "Approach the first threshold.",
+      "bank": "08"
+    },
+    {
+      "use": "08A8A2",
+      "at": "08A8AB",
+      "width": 2,
+      "target": "08A971",
+      "meaning": "Observe vertical velocity.",
+      "bank": "08"
+    },
+    {
+      "use": "08A8A2",
+      "at": "08A8AD",
+      "width": 2,
+      "target": "08A986",
+      "meaning": "Check for landing.",
+      "bank": "08"
+    },
+    {
+      "use": "08A8A2",
+      "at": "08A8AF",
+      "width": 2,
+      "target": "08A9BF",
+      "meaning": "Wait for release.",
+      "bank": "08"
+    },
+    {
+      "use": "08A8A2",
+      "at": "08A8B1",
+      "width": 2,
+      "target": "08A938",
+      "meaning": "Approach the launch threshold.",
+      "bank": "08"
+    },
+    {
+      "use": "08A89D",
+      "at": "08A89E",
+      "width": 2,
+      "target": "08A9F0",
+      "meaning": "Additional effect check before each phase.",
+      "bank": "08"
+    },
+    {
+      "use": "08A9D6",
+      "at": "08A9D7",
+      "width": 2,
+      "target": "08B9B4",
+      "meaning": "Finish player action after the independent wait.",
+      "bank": "08"
+    },
+    {
+      "use": "08C65F",
+      "at": "08C660",
+      "width": 3,
+      "target": "08C673",
+      "meaning": "Advance the current clock."
+    },
+    {
+      "use": "08C61A",
+      "at": "08C61B",
+      "width": 3,
+      "target": "00D919",
+      "meaning": "Accelerated integration."
+    },
+    {
+      "use": "08C61F",
+      "at": "08C620",
+      "width": 3,
+      "target": "00D9AF",
+      "meaning": "Displacement only."
+    },
+    {
+      "use": "08A97D",
+      "at": "08A97E",
+      "width": 2,
+      "target": "08C65F",
+      "meaning": "Extra advance on transition.",
+      "bank": "08"
+    },
+    {
+      "use": "08A980",
+      "at": "08A981",
+      "width": 2,
+      "target": "08C65F",
+      "meaning": "Common advance.",
+      "bank": "08"
+    },
+    {
+      "use": "08A983",
+      "at": "08A984",
+      "width": 2,
+      "target": "08C61A",
+      "meaning": "Accelerated movement.",
+      "bank": "08"
+    },
+    {
+      "use": "08A9ED",
+      "at": "08A9EE",
+      "width": 2,
+      "target": "08C61F",
+      "meaning": "Integrate after the vertical-toggle check.",
+      "bank": "08"
+    },
+    {
+      "use": "08AA08",
+      "at": "08AA09",
+      "width": 3,
+      "target": "00DA97",
+      "meaning": "Attempt intermittent request."
+    },
+    {
+      "use": "08AA25",
+      "at": "08AA26",
+      "width": 3,
+      "target": "00DA97",
+      "meaning": "Attempt periodic request."
+    },
+    {
+      "use": "08A8C9",
+      "at": "08A8CA",
+      "width": 2,
+      "target": "08AA63",
+      "meaning": "Initial effect pair and player motion setup.",
+      "bank": "08"
+    },
+    {
+      "use": "08AA63",
+      "at": "08AA64",
+      "width": 3,
+      "target": "00DA97",
+      "meaning": "First class $14 attempt."
+    },
+    {
+      "use": "08AA77",
+      "at": "08AA78",
+      "width": 3,
+      "target": "00DA97",
+      "meaning": "Second class $14 attempt."
+    },
+    {
+      "use": "08A8E6",
+      "at": "08A8E7",
+      "width": 2,
+      "target": "08A9D9",
+      "meaning": "Toggle before camera-relative comparison.",
+      "bank": "08"
+    },
+    {
+      "use": "08A905",
+      "at": "08A906",
+      "width": 2,
+      "target": "08AA1E",
+      "meaning": "Try the periodic request.",
+      "bank": "08"
+    },
+    {
+      "use": "08A932",
+      "at": "08A933",
+      "width": 2,
+      "target": "08AA1E",
+      "meaning": "Try the periodic request below the first threshold.",
+      "bank": "08"
+    },
+    {
+      "use": "08A935",
+      "at": "08A936",
+      "width": 2,
+      "target": "08A9D9",
+      "meaning": "Toggle and move.",
+      "bank": "08"
+    },
+    {
+      "use": "08A968",
+      "at": "08A969",
+      "width": 2,
+      "target": "08C65F",
+      "meaning": "Advance the clock.",
+      "bank": "08"
+    },
+    {
+      "use": "08A96B",
+      "at": "08A96C",
+      "width": 2,
+      "target": "08AA1E",
+      "meaning": "Try the periodic request before launch.",
+      "bank": "08"
+    },
+    {
+      "use": "08A96E",
+      "at": "08A96F",
+      "width": 2,
+      "target": "08A9D9",
+      "meaning": "Toggle and move before launch.",
+      "bank": "08"
+    },
+    {
+      "use": "08A9B8",
+      "at": "08A9B9",
+      "width": 2,
+      "target": "08C61A",
+      "meaning": "Integrate when not grounded.",
+      "bank": "08"
+    },
+    {
+      "use": "08A9BB",
+      "at": "08A9BC",
+      "width": 2,
+      "target": "08C65F",
+      "meaning": "Advance before landing.",
+      "bank": "08"
+    }
+  ],
+  "gaps": [
+    "The timing calculation uses only durations and the sign of the control field from selector zero. Twenty-five nonnegative records starting at $2F:C7D1 total 130 calls. The last advance loads the first negative control at $2F:C81C and still reaches submission. Its duration is not consumed. The next eligible visit clears the record. Visibility gates, restricted updates and bulk resets can affect what appears or how much elapsed time passes.",
+    "Test landing with one available slot and with all forty busy. A failed attempt advances the player to phase $0A and selector $49 without retrying class $0A. Pre-dispatch class $14 and periodic class $10 share the pool. The zero-parameter path of this effect has no confirmed creator in this review.",
+    "The player comparisons pass $0D40 and $0EA0 only on strictly greater X. X2IntroBikeSignal and its tests use inclusive thresholds for a separate bike signal. The distinct bike path at $2A:F643 already accepts equality at $0D40. Its thresholds should not be applied to the player phase comparisons. X2ActorDispatcher uses the 40-slot effect abstraction. The reviewed bike and opening tests do not establish execution of this delayed effect.",
+    "The XSharp and HunterBaseStudio USA runtime catalogs matched byte for byte. The two projects provide context for the camera and stage fields. This review covers static control and timing only. Actual player and effect visit order, a canonical effect name and live presentation remain unverified."
+  ]
+}

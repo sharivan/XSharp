@@ -1,0 +1,1189 @@
+{
+  "id": "x2-actor-09",
+  "game": "X2",
+  "title": "Scriver type 3 ID $09, variant dispatch, drill and hop lifecycle",
+  "summary": "X2 USA type 3 ID $09 reaches $07:8FA8 through the $80:FC8F bridge. Module.cs registers Scriver and Factories.cs maps the same heading and proximity bits. I parsed the 13 event streams through $29:D3D1, checked all 24 selected tuples against events/native.json and matched all enemy_scriver origins and options in entities/entities.json. Stages $00, $02 and $09 contain 7, 7 and 6 placements respectively with 15 subtype $00 and five $40. Only stage $03 uses proximity, at event indices 134 and 140 ($41) and 138 and 144 ($01). All four enter the proximity test during initialization. Other placements start at jump step four and fall from rest. The controller alternates timed jumps with a contact-driven drill, preserves the idle count across drills and tests the camera only in wait and nonlanding airborne branches. Death can request an explosion, five independent fragments and a pickup. Camera release bypasses all three.",
+  "sources": [
+    "docs/scriver-port.md",
+    "XSharp.Enemies.X2/Module.cs",
+    "XSharp.Enemies.X2/Enemies/Scriver.cs",
+    "XSharp.Enemies.X2/Enemies/ScriverControl.cs",
+    "XSharp.LevelSandbox/Assets/Levels/X2/00.xlevel",
+    "XSharp.LevelSandbox/Assets/Levels/X2/02.xlevel",
+    "XSharp.LevelSandbox/Assets/Levels/X2/03.xlevel",
+    "XSharp.LevelSandbox/Assets/Levels/X2/09.xlevel",
+    "XSharp.Enemies.X2/Factories.cs",
+    "XSharp.Enemies.X2/X2ActorDispatcher.cs",
+    "XSharp.Enemies.X2/X2ActorMotion.cs",
+    "XSharp.Enemies.X2/X2ActorCulling.cs",
+    "XSharp.Tests/ScriverControlTests.cs"
+  ],
+  "blocks": [
+    {
+      "at": "80D1C1",
+      "count": 16,
+      "m": 8,
+      "x": 8,
+      "role": "Ordinary type 3 pass in the bank $80 mirror.",
+      "notes": {
+        "80D1C3": "Start of fifteen $40-byte records.",
+        "80D1C6": "D becomes the actor base.",
+        "80D1C7": "A, X and Y are bytes on this path.",
+        "80D1CB": "Skip inactive entries.",
+        "80D1CD": "Call position snapshot and selector dispatch.",
+        "80D1D3": "A pass change selects the restricted scan.",
+        "80D1D8": "Advance one record.",
+        "80D1DE": "Upper bound $10D8 is exclusive."
+      }
+    },
+    {
+      "at": "80D211",
+      "count": 12,
+      "m": 8,
+      "x": 8,
+      "role": "Save previous coordinates and dispatch on the doubled byte ID.",
+      "notes": {
+        "80D215": "Previous X word.",
+        "80D219": "Previous Y word.",
+        "80D21F": "Reset bit 7 before this frame's draw test.",
+        "80D221": "The selector is +$0A.",
+        "80D225": "For $09 the offset $12 selects the little-endian word at $80:FBA0."
+      }
+    },
+    {
+      "at": "80FC8F",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "ID $09 bridge.",
+      "notes": {
+        "80FC8F": "Enter $07 with M8/X8 and D still pointing at the record.",
+        "80FC93": "Return to the actor loop after the long return."
+      }
+    },
+    {
+      "at": "078FA8",
+      "count": 7,
+      "m": 8,
+      "x": 8,
+      "role": "Common prelude and early release.",
+      "notes": {
+        "078FA8": "Read saved bits before dispatch, even on initialization.",
+        "078FAA": "OR them into +$11. Damage can clear those bits later in this update.",
+        "078FAC": "Even lifecycle byte used directly as the word offset.",
+        "078FAE": "The selected phase may chain immediately into a substate.",
+        "078FB3": "Only occupied records continue into the common contact and retirement path.",
+        "078FB5": "Off-camera release at $00:DB4B can leave X16 here. No further index operand executes before the loop resets widths."
+      }
+    },
+    {
+      "at": "078FB6",
+      "count": 27,
+      "m": 8,
+      "x": 8,
+      "role": "Post-state forced removal, phase exit and facing cadence.",
+      "notes": {
+        "078FB9": "When $1F72 is zero, skip the forced removal checks.",
+        "078FBB": "A negative control byte goes directly to the death sequence.",
+        "078FBF": "For positive values, decrement the actor's 16-bit timer.",
+        "078FC3": "Only the post-decrement zero takes this path.",
+        "078FC9": "Lifecycle $04 also requests destruction.",
+        "078FCD": "Lifecycle $06 goes directly to the visibility service.",
+        "078FD3": "Threshold 150 updates. The initial $95 tests readiness on the first common update.",
+        "078FD7": "Hold at 149 while the state disallows a turn.",
+        "078FDB": "Any nonzero gate permits the pending facing change.",
+        "078FDD": "Restart the cadence.",
+        "078FE1": "Default to left.",
+        "078FE9": "Compare with the current integer position after movement.",
+        "078FEB": "Negative signed player X minus actor X keeps left."
+      }
+    },
+    {
+      "at": "078FED",
+      "count": 3,
+      "m": 16,
+      "x": 8,
+      "role": "Choose right on equality or a positive difference.",
+      "notes": {
+        "078FF1": "Set horizontal facing bit 6."
+      }
+    },
+    {
+      "at": "078FF3",
+      "count": 8,
+      "m": 8,
+      "x": 8,
+      "role": "Normalize A to byte width before the weapon pass.",
+      "notes": {
+        "079001": "Only the low seven bits count for survival.",
+        "079003": "A survivor still runs the body contact service.",
+        "078FF3": "Both M16 and M8 paths join here.",
+        "078FF9": "Zero result skips the damage response.",
+        "078FFD": "Clear bits $0E of +$11 for this update.",
+        "078FF5": "Scan eligible weapon slots, $10D8 to $1318 exclusive by $40. Returns M8/X8 via $08:D7D0 or $08:DB70 on ordinary paths."
+      }
+    },
+    {
+      "at": "079005",
+      "count": 14,
+      "m": 8,
+      "x": 8,
+      "role": "Death side effects in allocation order.",
+      "notes": {
+        "079005": "Request the shared body explosion.",
+        "079023": "Fifth request uses Y=$0A.",
+        "079029": "Request loot class four after fragment attempts.",
+        "07900B": "First of three requests with Y=$08.",
+        "07901D": "Fourth request uses Y=$09.",
+        "07902D": "Release the actor and any event link."
+      }
+    },
+    {
+      "at": "079031",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Surviving actor.",
+      "notes": {
+        "079031": "Body contact occurs after the weapon pass.",
+        "079035": "Visibility only. Unsigned tests X-cameraX+32 < 320 and Y-cameraY+16 < 256 control +$0E and the draw path. Phase $06 also enters here."
+      }
+    },
+    {
+      "at": "079051",
+      "count": 45,
+      "m": 8,
+      "x": 8,
+      "role": "Create the record and choose the starting phase.",
+      "notes": {
+        "079051": "$00:DA22 sets defaults and clears all motion words. The $06:A35D pair for ID $09 supplies animation family 5 and attribute lookup 3.",
+        "079057": "Override the default +$28 value 3 with 1.",
+        "079061": "TSB merges the entire parameter including facing bit $40.",
+        "079065": "Four hit points.",
+        "079069": "Two damage on body contact.",
+        "079071": "Set the low byte of the cleared acceleration word.",
+        "079077": "Inhibit autonomous facing changes.",
+        "079088": "Default collision definition.",
+        "079092": "Select animation zero with $08:C690, preserving status. $08:C673 advances the three-byte cursor and updates +$0F on expiry.",
+        "07905D": "Preserve the default mask before merging the event byte.",
+        "07907D": "Arm the first permitted facing change immediately.",
+        "07907F": "Reset both fractional coordinates.",
+        "07908C": "Lock the original integer X for the excursion test.",
+        "07909C": "Provisional mode $02, substate zero.",
+        "0790A4": "A nonzero low nibble runs the proximity test on this very call.",
+        "0790A8": "Otherwise select jump.",
+        "0790AC": "Enter at the sweep step to settle from rest. Motion starts on a later call."
+      }
+    },
+    {
+      "at": "0790AF",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Proximity mode $02.",
+      "notes": {
+        "0790B1": "Two offsets, zero for waiting and two for the transition."
+      }
+    },
+    {
+      "at": "0790B8",
+      "count": 30,
+      "m": 8,
+      "x": 8,
+      "role": "Substate zero tests the trigger and camera.",
+      "notes": {
+        "0790BE": "Absolute wrapped 16-bit player X delta.",
+        "0790C9": "Exclude equality at 96 pixels.",
+        "0790CF": "Use player Y at $09E0.",
+        "0790DA": "Exclude equality at 32 pixels.",
+        "0790E5": "Start animation four.",
+        "0790EB": "The alternate substate is not dispatched until the next update.",
+        "0790EF": "The wait path always advances the cursor.",
+        "0790F3": "Even on a trigger, keep only unsigned X-cameraX+64 < 384 and Y-cameraY+64 < 352 using wrapped words.",
+        "0790F9": "Release outside the window. The caller sees an empty record.",
+        "0790FD": "Shared RTS. The in-window BCC at $07:90F7 arrives in M8/X8. Release via $00:DB4B returns in M8/X16. RTS uses neither index."
+      }
+    },
+    {
+      "at": "0790FE",
+      "count": 10,
+      "m": 8,
+      "x": 8,
+      "role": "Proximity transition.",
+      "notes": {
+        "079104": "Wait until bit seven is set after advancing.",
+        "079108": "Move to the full jump setup.",
+        "079110": "Select animation five.",
+        "07910C": "Permit facing in the common tail."
+      }
+    },
+    {
+      "at": "079115",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Turn mode $14.",
+      "notes": {
+        "079117": "Use substate $00 or $02 directly."
+      }
+    },
+    {
+      "at": "07911E",
+      "count": 14,
+      "m": 8,
+      "x": 8,
+      "role": "Turn entry and completion.",
+      "notes": {
+        "079120": "Choose step two and animation one.",
+        "079128": "Shared continuation advances immediately.",
+        "079132": "Resume idle with the existing idle counter.",
+        "079136": "Enable the next common facing adjustment.",
+        "07912E": "Wait on the end flag."
+      }
+    },
+    {
+      "at": "07913F",
+      "count": 18,
+      "m": 8,
+      "x": 8,
+      "role": "Airborne $16 integrates and checks the floor.",
+      "notes": {
+        "079141": "Mark flight with $FF.",
+        "079143": "Apply acceleration and position change.",
+        "079147": "Resolve the world sweep before testing contact bits.",
+        "079152": "BMI uses the sign of the 16-bit comparison result.",
+        "079154": "For normal fall speeds impose a lower bound of -$0600.",
+        "079160": "Floor takes priority over wall contact.",
+        "079164": "Start landing animation six, preserving the clamped vertical speed.",
+        "079168": "Return without invoking $00:D813 on the landing update.",
+        "07915C": "No floor enters the lateral and camera branch."
+      }
+    },
+    {
+      "at": "079169",
+      "count": 10,
+      "m": 8,
+      "x": 8,
+      "role": "Airborne $16 with no floor.",
+      "notes": {
+        "079177": "Test the post-motion coordinates against the active window.",
+        "07916B": "Test either wall.",
+        "07916F": "Clear the horizontal speed word on side contact.",
+        "07917D": "Silent release on carry set.",
+        "079181": "Shared RTS. The in-window BCC at $07:917B arrives in M8/X8. Release via $00:DB4B returns in M8/X16. RTS uses neither index."
+      }
+    },
+    {
+      "at": "079182",
+      "count": 11,
+      "m": 8,
+      "x": 8,
+      "role": "Drill recovery $0E.",
+      "notes": {
+        "079182": "Clear the tip marker and motion mode.",
+        "079192": "Write eight to the gate as well as the mode.",
+        "079196": "Select idle animation.",
+        "07918C": "Wait for animation four to end."
+      }
+    },
+    {
+      "at": "07919B",
+      "count": 11,
+      "m": 8,
+      "x": 8,
+      "role": "Landing $12.",
+      "notes": {
+        "07919D": "Return to ground behavior.",
+        "0791A5": "Wait for animation six to end.",
+        "0791AB": "Choose idle and open the gate.",
+        "0791AF": "Select animation zero."
+      }
+    },
+    {
+      "at": "0791B4",
+      "count": 10,
+      "m": 8,
+      "x": 8,
+      "role": "Idle $08 gives a scheduled jump priority.",
+      "notes": {
+        "0791B4": "Count idle updates, including any update that starts the drill.",
+        "0791BA": "Unless the counter is exactly 30, test the player.",
+        "0791BC": "Only the scheduled jump resets the idle count.",
+        "0791C8": "Skip the probe and advance the newly selected animation."
+      }
+    },
+    {
+      "at": "0791CA",
+      "count": 21,
+      "m": 8,
+      "x": 8,
+      "role": "Idle $08 attack probe.",
+      "notes": {
+        "0791CF": "Check player +$27 at $09FF.",
+        "0791D4": "Skip the attack test if no health remains.",
+        "0791D9": "Install the larger detection box temporarily.",
+        "0791DE": "Carry reports overlap with the player in X.",
+        "0791E2": "No overlap leaves the current mode.",
+        "0791EE": "Select windup after starting animation two.",
+        "0791F5": "Restore the ordinary box even when starting a drill.",
+        "0791F9": "Advance the cursor on both idle exits."
+      }
+    },
+    {
+      "at": "0791FE",
+      "count": 13,
+      "m": 8,
+      "x": 8,
+      "role": "Windup $0A and byte-only switch to the extended box.",
+      "notes": {
+        "079204": "Wait until the cursor flag has bit seven set.",
+        "079208": "Enter drill.",
+        "079212": "REP #$20 widens A alone.",
+        "079216": "STX writes only $57. The retained $C1 at +$21 makes $C157 on the idle path.",
+        "07920A": "Lock facing.",
+        "07920E": "Set animation three. Its PHP/PLP preserves X8."
+      }
+    },
+    {
+      "at": "07921B",
+      "count": 24,
+      "m": 8,
+      "x": 8,
+      "role": "Drill $0C samples the tip and tests whether to continue.",
+      "notes": {
+        "079222": "Install the narrow tip box.",
+        "079234": "Record a tip overlap.",
+        "079239": "Install the broader detection box independently.",
+        "079242": "Sustained detection keeps drilling regardless of the tip.",
+        "079247": "A live target outside the detector restores the body box.",
+        "079253": "Enter $0E.",
+        "079255": "Rejoin the cursor advance.",
+        "07921D": "Clear the tip result before each sample.",
+        "07922C": "Zero player HP skips both probes and the $C16B restore, retaining $C161.",
+        "07922E": "Sample tip while the player has HP.",
+        "07924D": "Start recovery animation."
+      }
+    },
+    {
+      "at": "079257",
+      "count": 6,
+      "m": 8,
+      "x": 8,
+      "role": "Drill continuation.",
+      "notes": {
+        "079260": "Both drill outcomes advance the current animation.",
+        "07925C": "Select the extended body definition."
+      }
+    },
+    {
+      "at": "079265",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Jump $10.",
+      "notes": {
+        "079267": "Three direct offsets, setup, marker wait and motion."
+      }
+    },
+    {
+      "at": "079270",
+      "count": 18,
+      "m": 8,
+      "x": 8,
+      "role": "Jump step zero checks the home range and heading.",
+      "notes": {
+        "079275": "Form integer X minus home X with 16-bit wrap.",
+        "079279": "Take the magnitude for the range test.",
+        "079284": "Test the sign of the subtraction, ordinarily bypassing turn below 128 pixels.",
+        "079291": "Left-facing here requests a turn instead of a jump.",
+        "07927E": "Add 64 before comparing with 192.",
+        "07928B": "Test the original signed displacement again.",
+        "07928D": "Word BIT on +$10 puts bit six of +$11 into V.",
+        "07928F": "On the left side, right-facing means inward."
+      }
+    },
+    {
+      "at": "079293",
+      "count": 8,
+      "m": 16,
+      "x": 8,
+      "role": "Right side of home and turn request.",
+      "notes": {
+        "079295": "Left-facing here goes directly to launch preparation.",
+        "07929B": "Enter turn $14 with substate zero.",
+        "07929F": "Allow the common facing logic to run."
+      }
+    },
+    {
+      "at": "0792A2",
+      "count": 19,
+      "m": 16,
+      "x": 8,
+      "role": "Set the launch velocity before waiting for the marker.",
+      "notes": {
+        "0792A6": "Set the nonzero motion flag.",
+        "0792A8": "Inhibit common facing changes.",
+        "0792AD": "Shift orientation bit six into carry.",
+        "0792B8": "Store signed horizontal 8.8 velocity, plus or minus 1.5 pixels per update.",
+        "0792BD": "Set upward speed to five pixels per update.",
+        "0792C3": "Subtract $40 from vertical speed during each sweep.",
+        "0792C7": "Fall through into substate two immediately."
+      }
+    },
+    {
+      "at": "0792C9",
+      "count": 22,
+      "m": 8,
+      "x": 8,
+      "role": "Jump step two waits for the launch marker.",
+      "notes": {
+        "0792CB": "Doubling the flag byte sets V exactly when bits seven and six differ, for either incoming carry.",
+        "0792CD": "Otherwise just advance the cursor.",
+        "0792D8": "Carry chooses an offset of +10 or -10.",
+        "0792E0": "Apply integer X adjustment.",
+        "0792E8": "Move up six pixels.",
+        "0792EE": "Step four sweeps on the following update.",
+        "0792F0": "Advance on both outcomes."
+      }
+    },
+    {
+      "at": "0792F5",
+      "count": 15,
+      "m": 8,
+      "x": 8,
+      "role": "Jump step four advances and resolves terrain.",
+      "notes": {
+        "079301": "Ceiling contact bypasses the side check.",
+        "079309": "Only a nonnegative Y velocity without ceiling contact reaches the side branch.",
+        "079311": "Request airborne $16 without a camera test here.",
+        "079315": "Rejoin animation advance.",
+        "0792F5": "Integrate the signed velocities and acceleration.",
+        "0792F9": "Refresh contact flags.",
+        "07930B": "Clear vertical speed on transition."
+      }
+    },
+    {
+      "at": "079317",
+      "count": 6,
+      "m": 8,
+      "x": 8,
+      "role": "Jump step four lateral check.",
+      "notes": {
+        "079321": "Also clear vertical velocity and request airborne.",
+        "07931B": "Neither side set keeps jump mode.",
+        "07931D": "Clear the X velocity word only on this branch."
+      }
+    },
+    {
+      "at": "079323",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Jump motion tail.",
+      "notes": {
+        "079323": "Advance the cursor before returning to common logic."
+      }
+    },
+    {
+      "at": "079328",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Shared return for lifecycle $04 and $06.",
+      "notes": {
+        "079328": "The caller distinguishes destruction from visibility-only processing."
+      }
+    },
+    {
+      "at": "01B12B",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Scriver death calls this allocator with Y=8, 9 or 10.",
+      "notes": {
+        "01B12E": "Type 1 pool, 40 records from $1818 to $1D17. A successful scan leaves X16 at the free record and Z set."
+      }
+    },
+    {
+      "at": "01B132",
+      "count": 16,
+      "m": 8,
+      "x": 16,
+      "role": "Handle the type 1 allocation result in M8/X16 until PLP restores the incoming widths.",
+      "notes": {
+        "01B132": "Allocation failure skips this fragment only.",
+        "01B139": "Set the small actor ID to $2B.",
+        "01B13E": "Copy orientation and attributes.",
+        "01B144": "Subtype is Y OR $80, so the actual bytes are $88, $89 or $8A.",
+        "01B149": "Clear the link word instead of retaining a parent pointer.",
+        "01B14E": "Copy integer X and Y, leaving fractions in the destination.",
+        "01B156": "Shared PLP. Failure branches here in M8/X16. Successful word copies fall through in M16/X16. Restore the caller's M8/X8."
+      }
+    },
+    {
+      "at": "01B157",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Return from fragment allocation.",
+      "notes": {
+        "01B157": "The next attempt reloads Y."
+      }
+    },
+    {
+      "at": "08DFF5",
+      "count": 15,
+      "m": 8,
+      "x": 8,
+      "role": "Class-four selection after death.",
+      "notes": {
+        "08DFF8": "Form base offset 8*4 minus one.",
+        "08DFFA": "Draw one random byte.",
+        "08E000": "Subtract bin sizes at $06:B0B6. For class four they are 128, 88 and 40.",
+        "08E003": "Move to the next bin if subtraction did not borrow.",
+        "08E006": "Get the bin index within this class.",
+        "08E00A": "Dispatch on the doubled bin index. These three bins exhaust the byte range."
+      }
+    },
+    {
+      "at": "08D8FF",
+      "count": 11,
+      "m": 16,
+      "x": 16,
+      "role": "Horizontal detector equality in $08:D865.",
+      "notes": {
+        "08D8FF": "Sum of both horizontal half-extents from $08:D8A5..AC, zero extended.",
+        "08D902": "Subtract absolute horizontal center separation from that sum.",
+        "08D904": "Increment the penetration value without affecting carry.",
+        "08D911": "Only a borrow rejects the horizontal axis, so exact equality survives."
+      }
+    },
+    {
+      "at": "08D946",
+      "count": 15,
+      "m": 16,
+      "x": 16,
+      "role": "Vertical detector equality and carry return.",
+      "notes": {
+        "08D946": "Vertical half-extent sum from $08:D8B0..B9.",
+        "08D949": "Absolute vertical separation equal to the sum leaves carry set.",
+        "08D958": "The horizontal rejection joins here with carry clear.",
+        "08D95D": "Return M8/X16 with the comparison carry intact."
+      }
+    },
+    {
+      "at": "00DA70",
+      "count": 2,
+      "m": 16,
+      "x": 16,
+      "role": "Event allocator dispatch.",
+      "notes": {
+        "00DA72": "The doubled type selects $00:DA7B for type 3. Its handler scans the same fifteen actor records."
+      }
+    },
+    {
+      "at": "00DD72",
+      "count": 16,
+      "m": 8,
+      "x": 16,
+      "role": "Activation after successful allocation, DB=$29.",
+      "notes": {
+        "00DD75": "Event byte three supplies the ID.",
+        "00DD7B": "Byte four is copied without masking into the parameter.",
+        "00DD86": "Only the low five bits of the high X byte are position.",
+        "00DD8B": "Activate the allocated record.",
+        "00DD92": "Save the event status link from the scanner.",
+        "00DD72": "After allocation, $00:DD60 marks the event busy in bank $7E and $00:DD69..6F copies integer Y. Y now indexes event byte three in bank $29."
+      }
+    }
+  ],
+  "fields": [
+    {
+      "base": "Scriver, D=$0D18+$40*slot",
+      "offset": "+$00",
+      "size": 1,
+      "meaning": "Occupied if nonzero. Release during the selected mode short-circuits the common tail.",
+      "refs": [
+        "00DD8B",
+        "80D1C9",
+        "078FB1"
+      ]
+    },
+    {
+      "base": "Scriver, D=$0D18+$40*slot",
+      "offset": "+$01",
+      "size": 1,
+      "meaning": "Even lifecycle offset from $00 to $16. The selector is already scaled for a word table. Phases $04 and $06 share a return but take different exits.",
+      "refs": [
+        "078FAC",
+        "078FC7",
+        "078FCB",
+        "07909C",
+        "0790A8",
+        "079108"
+      ]
+    },
+    {
+      "base": "Scriver, D=$0D18+$40*slot",
+      "offset": "+$02",
+      "size": 1,
+      "meaning": "Even substate within proximity, jump or turn. A zero-parameter placement starts at jump step four.",
+      "refs": [
+        "07909E",
+        "0790AC",
+        "0790AF",
+        "0790EB",
+        "07910A",
+        "079115",
+        "079265"
+      ]
+    },
+    {
+      "base": "Scriver, D=$0D18+$40*slot",
+      "offset": "+$04",
+      "size": 3,
+      "meaning": "Fractional X byte followed by integer word. Motion changes both, the home and facing calculations read the integer.",
+      "refs": [
+        "80D213",
+        "07907F",
+        "07908A",
+        "078FE9"
+      ]
+    },
+    {
+      "base": "Scriver, D=$0D18+$40*slot",
+      "offset": "+$07",
+      "size": 3,
+      "meaning": "Fractional Y byte followed by integer word.",
+      "refs": [
+        "80D217",
+        "079081",
+        "0790CF"
+      ]
+    },
+    {
+      "base": "Scriver, D=$0D18+$40*slot",
+      "offset": "+$0A",
+      "size": 1,
+      "meaning": "Type 3 ID, $09 for this handler.",
+      "refs": [
+        "00DD75",
+        "80D221"
+      ]
+    },
+    {
+      "base": "Scriver, D=$0D18+$40*slot",
+      "offset": "+$0B",
+      "size": 1,
+      "meaning": "Event subtype. Bit six sets right facing. The low nibble selects proximity when nonzero. Only $00, $01, $40 and $41 are present in the scanned stages.",
+      "refs": [
+        "00DD7B",
+        "07905F",
+        "0790A0",
+        "0790A2"
+      ]
+    },
+    {
+      "base": "Scriver, D=$0D18+$40*slot",
+      "offset": "+$0C",
+      "size": 2,
+      "meaning": "Optional low-word link to the event flag in bank $7E. $00:DD92 installs it on successful event admission. $00:DB4B clears the referenced byte before clearing words +$00, +$02 and +$0E.",
+      "refs": [
+        "00DD92",
+        "07902D",
+        "0790F9",
+        "07917D"
+      ]
+    },
+    {
+      "base": "Scriver, D=$0D18+$40*slot",
+      "offset": "+$0E",
+      "size": 1,
+      "meaning": "Visibility flag reset by the dispatcher and recomputed in the draw tail.",
+      "refs": [
+        "80D21F",
+        "079035"
+      ]
+    },
+    {
+      "base": "Scriver, D=$0D18+$40*slot",
+      "offset": "+$0F",
+      "size": 1,
+      "meaning": "Current animation flags. Bit seven gates completion in several modes. Bits six and seven unequal enable launch in jump step two.",
+      "refs": [
+        "079102",
+        "07912C",
+        "07918A",
+        "0791A3",
+        "079202",
+        "0792C9"
+      ]
+    },
+    {
+      "base": "Scriver, D=$0D18+$40*slot",
+      "offset": "+$11",
+      "size": 1,
+      "meaning": "Bit six controls orientation. Bits in mask $0E can be cleared by the weapon response and restored next invocation.",
+      "refs": [
+        "078FAA",
+        "078FE1",
+        "078FF1",
+        "078FFD",
+        "079061"
+      ]
+    },
+    {
+      "base": "Scriver, D=$0D18+$40*slot",
+      "offset": "+$1A",
+      "size": 2,
+      "meaning": "Horizontal velocity, signed 8.8. Set to +$0180 or -$0180 and canceled by selected wall responses.",
+      "refs": [
+        "0792B8",
+        "07916F",
+        "07931D"
+      ]
+    },
+    {
+      "base": "Scriver, D=$0D18+$40*slot",
+      "offset": "+$1C",
+      "size": 2,
+      "meaning": "Vertical velocity, signed 8.8 with upward positive. Jump starts at $0500 and airborne motion imposes the $FA00 fall limit after the world sweep.",
+      "refs": [
+        "0792BD",
+        "079305",
+        "07930B",
+        "079150",
+        "079154"
+      ]
+    },
+    {
+      "base": "Scriver, D=$0D18+$40*slot",
+      "offset": "+$1E",
+      "size": 1,
+      "meaning": "Acceleration byte $40 subtracted from vertical velocity before motion by $00:D98D.",
+      "refs": [
+        "079071",
+        "0792C3",
+        "0792F5"
+      ]
+    },
+    {
+      "base": "Scriver, D=$0D18+$40*slot",
+      "offset": "+$20",
+      "size": 2,
+      "meaning": "Collision descriptor word in data bank $06. First four bytes are signed center offsets and half-extents. In left orientation $C14D is (-24,-6,24,18), $C157 is (-8,0,24,12), $C161 is (-31,0,1,3), $C16B is (2,0,16,12). The X offset flips with facing.",
+      "refs": [
+        "079088",
+        "0791D9",
+        "0791F5",
+        "079216",
+        "079222",
+        "079239",
+        "079247",
+        "07925C"
+      ]
+    },
+    {
+      "base": "Scriver, D=$0D18+$40*slot",
+      "offset": "+$22",
+      "size": 4,
+      "meaning": "Previous integer X and Y words saved before the handler runs.",
+      "refs": [
+        "80D215",
+        "80D219"
+      ]
+    },
+    {
+      "base": "Scriver, D=$0D18+$40*slot",
+      "offset": "+$26",
+      "size": 1,
+      "meaning": "Contact damage initialized to two.",
+      "refs": [
+        "079069"
+      ]
+    },
+    {
+      "base": "Scriver, D=$0D18+$40*slot",
+      "offset": "+$27",
+      "size": 1,
+      "meaning": "Low seven bits are health. Starts at four.",
+      "refs": [
+        "079065",
+        "078FFF",
+        "079001"
+      ]
+    },
+    {
+      "base": "Scriver, D=$0D18+$40*slot",
+      "offset": "+$28",
+      "size": 1,
+      "meaning": "Damage response table selector set to one. The shared hit path at $08:DAB2 doubles it for a word lookup.",
+      "refs": [
+        "079057",
+        "078FF5"
+      ]
+    },
+    {
+      "base": "Scriver, D=$0D18+$40*slot",
+      "offset": "+$2B",
+      "size": 1,
+      "meaning": "Sweep contact mask. Bits zero and one indicate sides, two marks the floor and three the ceiling.",
+      "refs": [
+        "079158",
+        "079169",
+        "0792FD",
+        "079317"
+      ]
+    },
+    {
+      "base": "Scriver, D=$0D18+$40*slot",
+      "offset": "+$2F",
+      "size": 1,
+      "meaning": "Motion flag cleared on initialization, recovery and landing. Full launch writes one and airborne writes $FF.",
+      "refs": [
+        "079073",
+        "079184",
+        "07919D",
+        "0792A6",
+        "079141"
+      ]
+    },
+    {
+      "base": "Scriver, D=$0D18+$40*slot",
+      "offset": "+$31",
+      "size": 2,
+      "meaning": "Post-state removal countdown when global $1F72 is positive. No initializer for this word in the controller.",
+      "refs": [
+        "078FBF",
+        "078FC3"
+      ]
+    },
+    {
+      "base": "Scriver, D=$0D18+$40*slot",
+      "offset": "+$33",
+      "size": 1,
+      "meaning": "Facing clock reset on a permitted turn and held at 149 while inhibited.",
+      "refs": [
+        "07907D",
+        "078FCF",
+        "078FD7",
+        "078FDD"
+      ]
+    },
+    {
+      "base": "Scriver, D=$0D18+$40*slot",
+      "offset": "+$34",
+      "size": 1,
+      "meaning": "Nonzero permits facing. Set by recovery, landing and transitions. Cleared on jump preparation and drill start.",
+      "refs": [
+        "079077",
+        "078FD9",
+        "07910C",
+        "079192",
+        "0791AB",
+        "07920A"
+      ]
+    },
+    {
+      "base": "Scriver, D=$0D18+$40*slot",
+      "offset": "+$35",
+      "size": 1,
+      "meaning": "Saved +$11 mask $0E from the generic initialization defaults.",
+      "refs": [
+        "07905D",
+        "078FA8"
+      ]
+    },
+    {
+      "base": "Scriver, D=$0D18+$40*slot",
+      "offset": "+$36",
+      "size": 1,
+      "meaning": "Idle count. Resets when it reaches 30, survives the drill phases.",
+      "refs": [
+        "079075",
+        "0791B4",
+        "0791B8",
+        "0791BC"
+      ]
+    },
+    {
+      "base": "Scriver, D=$0D18+$40*slot",
+      "offset": "+$37",
+      "size": 1,
+      "meaning": "Tip contact byte recomputed each drilling update. Cleared by recovery and landing.",
+      "refs": [
+        "079079",
+        "079182",
+        "07919B",
+        "07921D",
+        "079234"
+      ]
+    },
+    {
+      "base": "Scriver, D=$0D18+$40*slot",
+      "offset": "+$38",
+      "size": 2,
+      "meaning": "Integer X at initialization, used to bound outward jump attempts.",
+      "refs": [
+        "07908C"
+      ]
+    }
+  ],
+  "pointers": [
+    {
+      "at": "80FBA0",
+      "width": 2,
+      "bank": "80",
+      "target": "80FC8F",
+      "use": "80D225",
+      "meaning": "Word at $FB8E + 2*$09. No second reference to this veneer in the 128 selector positions."
+    },
+    {
+      "at": "80FC90",
+      "width": 3,
+      "bank": "07",
+      "target": "078FA8",
+      "use": "80FC8F",
+      "meaning": "Long call from the ID $09 bridge. The $00 mirror has the same code."
+    },
+    {
+      "at": "079039",
+      "width": 2,
+      "bank": "07",
+      "target": "079051",
+      "use": "078FAE",
+      "meaning": "Offset $00 selects initialization."
+    },
+    {
+      "at": "07903B",
+      "width": 2,
+      "bank": "07",
+      "target": "0790AF",
+      "use": "078FAE",
+      "meaning": "Offset $02 selects proximity."
+    },
+    {
+      "at": "07903D",
+      "width": 2,
+      "bank": "07",
+      "target": "079328",
+      "use": "078FAE",
+      "meaning": "Offset $04 selects a return before forced destruction."
+    },
+    {
+      "at": "07903F",
+      "width": 2,
+      "bank": "07",
+      "target": "079328",
+      "use": "078FAE",
+      "meaning": "Offset $06 selects a return before visibility processing."
+    },
+    {
+      "at": "079041",
+      "width": 2,
+      "bank": "07",
+      "target": "0791B4",
+      "use": "078FAE",
+      "meaning": "Offset $08 selects idle."
+    },
+    {
+      "at": "079043",
+      "width": 2,
+      "bank": "07",
+      "target": "0791FE",
+      "use": "078FAE",
+      "meaning": "Offset $0A selects windup."
+    },
+    {
+      "at": "079045",
+      "width": 2,
+      "bank": "07",
+      "target": "07921B",
+      "use": "078FAE",
+      "meaning": "Offset $0C selects drill."
+    },
+    {
+      "at": "079047",
+      "width": 2,
+      "bank": "07",
+      "target": "079182",
+      "use": "078FAE",
+      "meaning": "Offset $0E selects recovery."
+    },
+    {
+      "at": "079049",
+      "width": 2,
+      "bank": "07",
+      "target": "079265",
+      "use": "078FAE",
+      "meaning": "Offset $10 selects jump."
+    },
+    {
+      "at": "07904B",
+      "width": 2,
+      "bank": "07",
+      "target": "07919B",
+      "use": "078FAE",
+      "meaning": "Offset $12 selects landing."
+    },
+    {
+      "at": "07904D",
+      "width": 2,
+      "bank": "07",
+      "target": "079115",
+      "use": "078FAE",
+      "meaning": "Offset $14 selects turn."
+    },
+    {
+      "at": "07904F",
+      "width": 2,
+      "bank": "07",
+      "target": "07913F",
+      "use": "078FAE",
+      "meaning": "Offset $16 selects airborne movement."
+    },
+    {
+      "at": "0790B4",
+      "width": 2,
+      "bank": "07",
+      "target": "0790B8",
+      "use": "0790B1",
+      "meaning": "Offset $00 selects the proximity test."
+    },
+    {
+      "at": "0790B6",
+      "width": 2,
+      "bank": "07",
+      "target": "0790FE",
+      "use": "0790B1",
+      "meaning": "Offset $02 selects completion of the proximity transition."
+    },
+    {
+      "at": "07911A",
+      "width": 2,
+      "bank": "07",
+      "target": "07911E",
+      "use": "079117",
+      "meaning": "Offset $00 selects turn initialization."
+    },
+    {
+      "at": "07911C",
+      "width": 2,
+      "bank": "07",
+      "target": "079128",
+      "use": "079117",
+      "meaning": "Offset $02 selects turn continuation."
+    },
+    {
+      "at": "07926A",
+      "width": 2,
+      "bank": "07",
+      "target": "079270",
+      "use": "079267",
+      "meaning": "Offset $00 selects the home range test."
+    },
+    {
+      "at": "07926C",
+      "width": 2,
+      "bank": "07",
+      "target": "0792C9",
+      "use": "079267",
+      "meaning": "Offset $02 selects the launch marker check."
+    },
+    {
+      "at": "07926E",
+      "width": 2,
+      "bank": "07",
+      "target": "0792F5",
+      "use": "079267",
+      "meaning": "Offset $04 selects motion and contact resolution."
+    },
+    {
+      "at": "079006",
+      "width": 3,
+      "bank": "08",
+      "target": "08E0F0",
+      "use": "079005",
+      "meaning": "Body explosion request. $08:E0BF tries type 1 ID $02, selector $08 and subtype $05 at the parent's integer position."
+    },
+    {
+      "at": "07900C",
+      "width": 3,
+      "bank": "01",
+      "target": "01B12B",
+      "use": "07900B",
+      "meaning": "First of five independent type 1 ID $2B allocations."
+    },
+    {
+      "at": "07902A",
+      "width": 3,
+      "bank": "08",
+      "target": "08DFF5",
+      "use": "079029",
+      "meaning": "Class-four drop. Its random draw follows the fragment requests."
+    },
+    {
+      "at": "0791DF",
+      "width": 3,
+      "bank": "08",
+      "target": "08D865",
+      "use": "0791DE",
+      "meaning": "Collision test with D pointing to Scriver, X16 pointing to the player and carry set for contact."
+    },
+    {
+      "at": "0792F6",
+      "width": 3,
+      "bank": "00",
+      "target": "00D98D",
+      "use": "0792F5",
+      "meaning": "Integrate Y velocity minus acceleration, X plus horizontal velocity and Y minus vertical velocity."
+    },
+    {
+      "at": "0792FA",
+      "width": 3,
+      "bank": "08",
+      "target": "08CD5E",
+      "use": "0792F9",
+      "meaning": "Resolve terrain and update +$2B, preserving caller widths and direct page."
+    },
+    {
+      "at": "08E00D",
+      "width": 2,
+      "bank": "08",
+      "target": "08E035",
+      "use": "08E00A",
+      "meaning": "0 to 127 return without a pickup."
+    },
+    {
+      "at": "08E00F",
+      "width": 2,
+      "bank": "08",
+      "target": "08E02A",
+      "use": "08E00A",
+      "meaning": "128 to 215 try type 0 ID $02 with subtype $02."
+    },
+    {
+      "at": "08E011",
+      "width": 2,
+      "bank": "08",
+      "target": "08E026",
+      "use": "08E00A",
+      "meaning": "216 to 255 try type 0 ID $02 with subtype $00."
+    },
+    {
+      "at": "00DA7B",
+      "width": 2,
+      "bank": "00",
+      "target": "00DAE5",
+      "use": "00DA72",
+      "meaning": "Type 3 allocator. X=$0006 from the low event nibble doubled at $00:DD4F. A zero first word marks a free slot."
+    }
+  ],
+  "gaps": [
+    "Scriver.OnThink returns for FrameCounter == 0 and Reset only selects animation zero. For the four stage $03 placements $07:90A4 immediately executes the proximity test, animation advance and camera check. ScriverControlTests.AlternateSubtypeUsesOriginalProximityBoundaries calls Step after Reset. Verify the first admitted update separately in the hosted scanner.",
+    "ScriverControl.ChecksCameraBounds is sampled before movement for every airborne entry, and Scriver.OnThink tests it after motion. Native floor contact returns at $07:9168 before the $9177 test. An outside-window landing can therefore retire early in the host. The description in docs/scriver-port.md lines 24-31 omits this landing exception.",
+    "Jump step four prioritizes ceiling or negative Y velocity over side tests. ScriverControl.CompleteMotion also zeros X on a simultaneous side bit. Check combined flags with a nonzero incoming X velocity before inferring a visible trajectory change.",
+    "Scriver.TouchesPlayer uses strict less-than on both axes. $08:D902 and $08:D949 preserve carry at exact equality of separation and combined half-extents. Test equality with matched centers and player definitions. Also check a drill while player HP becomes zero. Native $07:922C skips the $C16B restore and leaves $C161 in recovery. ScriverControl.Step restores $C16B for either exit.",
+    "The host retains the class-four bin in OriginalDropKind. Native bins one and two try allocating actual pickups. The sources of $1F72 and +$31, external requests for phases $04/$06, allocation history and live reachability of these differences remain unresolved. This is static review only. I inspected the existing test source without running it."
+  ]
+}

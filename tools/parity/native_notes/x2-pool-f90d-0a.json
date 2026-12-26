@@ -1,0 +1,1867 @@
+{
+  "title": "Spin Wheel $0A saves its movement state across impacts and links to a dust slot",
+  "summary": "X2 USA 637079014421563283cded6aeaa0604597b2e33c. Weapon $0A in the nine-slot $10D8 pool is the ordinary Spin Wheel. The normal dispatcher snapshots integer coordinates. The active handler restores a second pair of state bytes around each movement step and clears the working substate before returning. Primary states four and six share one handler, preserving the saved pair while subtracting eight per update. A ten-count interval costs $50 if uninterrupted. Entering state eight with a nonnegative high byte re-enters this same handler. A negative value selects teardown.  The secondary countdown debits only twenty-nine times and transfers the remainder to vertical velocity on the thirtieth visit. Starting from $0400, these paths give $03B0 after a full impact or $0318 after the secondary countdown alone. Landing places dust at Y+8. Subsequent copies use Y+10.",
+  "sources": [
+    "docs/parity/native-dispatch/x2.md",
+    "docs/parity/native-code/x2/x2-spin-wheel.md",
+    "docs/parity/native-code/x2/x2-service-01892b.md",
+    "XSharpShared/Engine/Players/X2/X2SpinWheelControl.cs",
+    "XSharpShared/Engine/Players/X2/X2SpinWheelDustControl.cs",
+    "XSharp/Engine/Entities/Weapons/X2SpinWheelWeapon.cs",
+    "XSharp.Tests/X2SpinWheelTests.cs"
+  ],
+  "gaps": [
+    "Code in banks $01, $07 and $08 reads the listed absolute lookup tables under the DB=$06 assumption used in XSharp research. Program-bank pointers are verified in their own banks. The stage tuple directory has no direct weapon entries.",
+    "Allocation failure is possible in the scan. The unchecked copier would index low memory at X=0 when +$3E stays zero. X2SpinWheelWeapon.UpdateDust returns if no linked effect exists. No runtime trace established whether exhaustion occurs or whether the low-memory writes influence later services. The numeric delays count handler visits, independent of pauses or scheduling.",
+    "The accepted player request illustrates the shared pose publication. The weapon dispatch proves $0A directly. This note does not reconstruct every player admission path or every external impact writer."
+  ],
+  "id": "x2-pool-f90d-0a",
+  "game": "X2",
+  "blocks": [
+    {
+      "at": "80D0A0",
+      "m": 8,
+      "x": 8,
+      "count": 16,
+      "notes": {
+        "80D0A5": "Set the direct page to the slot base.",
+        "80D0AC": "Call the position snapshot path on nonzero status.",
+        "80D0BA": "Nine $40-byte slots end before $1318."
+      },
+      "role": "Ordinary weapon scan."
+    },
+    {
+      "at": "80D0C2",
+      "m": 8,
+      "x": 8,
+      "count": 9,
+      "notes": {
+        "80D0CE": "Only negative status reaches the handler.",
+        "80D0D0": "Skip the normal snapshot."
+      },
+      "role": "Alternate weapon scan."
+    },
+    {
+      "at": "80D0D5",
+      "m": 8,
+      "x": 8,
+      "count": 12,
+      "notes": {
+        "80D0D7": "A nonnegative +$0E skips resubmission.",
+        "80D0E0": "Honor a change of scan mode."
+      },
+      "role": "Restricted resubmission and scan continuation."
+    },
+    {
+      "at": "80D0F0",
+      "m": 8,
+      "x": 8,
+      "count": 12,
+      "notes": {
+        "80D0F8": "The rolling controller later uses this Y word.",
+        "80D0FA": "The restricted pass enters here. A is already a byte on that path.",
+        "80D104": "Table byte displacement $14 is twice weapon ID $0A."
+      },
+      "role": "Save the previous integer coordinates and dispatch by local ID."
+    },
+    {
+      "at": "80F98B",
+      "m": 8,
+      "x": 8,
+      "count": 2,
+      "notes": {
+        "80F98B": "The long return lands on the short return here."
+      },
+      "role": "Weapon bridge."
+    },
+    {
+      "at": "07848D",
+      "m": 8,
+      "x": 8,
+      "count": 5,
+      "notes": {
+        "07848F": "Use the phase byte directly, with no further doubling.",
+        "078492": "Even a phase change falls through to the sequence clock.",
+        "07849A": "Finish through the position submission service."
+      },
+      "role": "Run the primary phase and common postprocessing."
+    },
+    {
+      "at": "0784A8",
+      "m": 8,
+      "x": 8,
+      "count": 40,
+      "notes": {
+        "0784AA": "Begin active updates next visit.",
+        "0784BF": "Keep player bits four through six, then set bits one and two.",
+        "0784C1": "Use the launch offset indexed by +$3C before this byte becomes a countdown.",
+        "0784CF": "Facing bit six set means use the positive speed sign.",
+        "0784E4": "Initial magnitude is $0400.",
+        "0784E6": "No child link is installed initially.",
+        "0784F4": "Choose sequence zero for directory index $46."
+      },
+      "role": "Seed the wheel, choose facing and resolve the initial position."
+    },
+    {
+      "at": "0784FF",
+      "m": 8,
+      "x": 8,
+      "count": 19,
+      "notes": {
+        "078503": "Outside the wider lifetime window, force the terminal path.",
+        "078511": "Use +$3A as the movement table offset and +$3B as its step.",
+        "07851C": "The working +$02 is cleared independently of the saved movement state.",
+        "078524": "Only a changed high byte requests reselection."
+      },
+      "role": "Resume the saved movement machine, save its new state and detect speed band changes."
+    },
+    {
+      "at": "078528",
+      "m": 8,
+      "x": 8,
+      "count": 8,
+      "notes": {
+        "07852A": "Set both magnitude bytes to $FF.",
+        "078530": "Select phase eight with a cleared working step."
+      },
+      "role": "Force the terminal state outside the window."
+    },
+    {
+      "at": "07853F",
+      "m": 8,
+      "x": 8,
+      "count": 7,
+      "notes": {
+        "078545": "Send the one-time driver command.",
+        "07854B": "Use a nonzero flag, not a word-table index."
+      },
+      "role": "Start the opening step."
+    },
+    {
+      "at": "07854E",
+      "m": 8,
+      "x": 8,
+      "count": 3,
+      "notes": {
+        "078550": "Advance when +$0F is negative."
+      },
+      "role": "Wait for the sequence marker."
+    },
+    {
+      "at": "078553",
+      "m": 8,
+      "x": 8,
+      "count": 4,
+      "notes": {
+        "078555": "Movement offset two starts at step zero."
+      },
+      "role": "Move to the first downward step."
+    },
+    {
+      "at": "07855A",
+      "m": 8,
+      "x": 8,
+      "count": 2,
+      "notes": {
+        "07855C": "The table covers the initial material test, motion and delay."
+      },
+      "role": "Choose the landing substep."
+    },
+    {
+      "at": "078565",
+      "m": 8,
+      "x": 8,
+      "count": 12,
+      "notes": {
+        "078571": "Only a value below $33 continues.",
+        "078575": "Mark the magnitude negative and select phase eight otherwise."
+      },
+      "role": "Test the material at zero probe displacement."
+    },
+    {
+      "at": "07857E",
+      "m": 8,
+      "x": 8,
+      "count": 13,
+      "notes": {
+        "078582": "Clear both velocity words.",
+        "078588": "Set the downward acceleration magnitude to $40.",
+        "078596": "The next movement update runs step two."
+      },
+      "role": "Begin downward motion."
+    },
+    {
+      "at": "078599",
+      "m": 8,
+      "x": 8,
+      "count": 16,
+      "notes": {
+        "07859E": "Use the short ground probe.",
+        "0785A8": "Contact bit two enters the landing branch.",
+        "0785AF": "The fallback Y threshold applies only on stage $0E.",
+        "0785BA": "A Y word of $00A8 is sufficient."
+      },
+      "role": "Move and test for landing or the $0E stage shortcut."
+    },
+    {
+      "at": "0785BD",
+      "m": 8,
+      "x": 8,
+      "count": 35,
+      "notes": {
+        "0785C5": "On failure bypass child initialization, but still select step four.",
+        "0785C7": "Keep the new child slot address as a word.",
+        "0785CE": "The child has its own ID $07 in another pool.",
+        "0785E8": "Initial placement uses wheel Y plus eight.",
+        "0785F5": "Set both child step bytes to $0C.",
+        "078605": "Start a thirty-call delay even on allocation failure."
+      },
+      "role": "Optionally allocate the linked effect and always start the delay."
+    },
+    {
+      "at": "078610",
+      "m": 8,
+      "x": 8,
+      "count": 9,
+      "notes": {
+        "078615": "The driver call follows the low nibble of a global byte, independently of the countdown.",
+        "07861D": "This update does not guard against a zero link.",
+        "078620": "Transition on the thirtieth decrement."
+      },
+      "role": "Keep the child positioned while the landing delay runs."
+    },
+    {
+      "at": "078625",
+      "m": 8,
+      "x": 8,
+      "count": 4,
+      "notes": {
+        "078627": "Start the rolling table at offset zero."
+      },
+      "role": "Enter rolling movement."
+    },
+    {
+      "at": "07862C",
+      "m": 8,
+      "x": 8,
+      "count": 3,
+      "notes": {
+        "07862E": "Four local slots indexed without doubling.",
+        "078631": "Unconditional tail transfer to the position copier."
+      },
+      "role": "Choose a rolling substep and then update the child."
+    },
+    {
+      "at": "07863C",
+      "m": 8,
+      "x": 8,
+      "count": 13,
+      "notes": {
+        "07864C": "Enable the linked effect if present.",
+        "078654": "Stage $0E selects the fourth table entry."
+      },
+      "role": "Initialize rolling and choose a stage-specific path."
+    },
+    {
+      "at": "07865A",
+      "m": 8,
+      "x": 8,
+      "count": 5,
+      "notes": {
+        "07865E": "Step six omits gravity and surface adjustment."
+      },
+      "role": "Special stage rolling entry."
+    },
+    {
+      "at": "078663",
+      "m": 8,
+      "x": 8,
+      "count": 16,
+      "notes": {
+        "078667": "A negative magnitude advances to movement six.",
+        "078672": "Use the extended support probe.",
+        "07867C": "Either side bit takes priority over support.",
+        "078682": "Supported rolling clears both vertical speed bytes."
+      },
+      "role": "Adjust speed and test support."
+    },
+    {
+      "at": "078687",
+      "m": 8,
+      "x": 8,
+      "count": 13,
+      "notes": {
+        "07868C": "Subtract the current Y from saved integer Y.",
+        "07868F": "Only the wrapped low byte survives as the high speed byte.",
+        "07869E": "Select rolling step four and suppress the child."
+      },
+      "role": "Derive a launch velocity from the previous Y word when support ends."
+    },
+    {
+      "at": "0786A3",
+      "m": 8,
+      "x": 8,
+      "count": 4,
+      "notes": {
+        "0786A5": "Offset six uses a separate movement machine."
+      },
+      "role": "Switch to the secondary motion table."
+    },
+    {
+      "at": "0786AA",
+      "m": 8,
+      "x": 8,
+      "count": 20,
+      "notes": {
+        "0786C2": "Ground contact takes priority here.",
+        "0786C6": "Side contact without ground reverses direction.",
+        "0786CD": "Open air costs four magnitude units per call."
+      },
+      "role": "Resolve rolling step four in the air."
+    },
+    {
+      "at": "0786D7",
+      "m": 8,
+      "x": 8,
+      "count": 16,
+      "notes": {
+        "0786D9": "A simultaneous side hit advances to movement six.",
+        "0786E6": "Negate the vertical speed and apply a logical right shift.",
+        "0786EE": "A result below $0600 returns to rolling. At or above that value the second threshold is tested."
+      },
+      "role": "Resolve landing with or without a side hit."
+    },
+    {
+      "at": "0786F7",
+      "m": 8,
+      "x": 8,
+      "count": 3,
+      "notes": {
+        "0786F9": "Set step two."
+      },
+      "role": "Resume supported rolling."
+    },
+    {
+      "at": "0786FC",
+      "m": 8,
+      "x": 8,
+      "count": 16,
+      "notes": {
+        "078700": "Complement the direction byte.",
+        "07870C": "Set the facing bit only for zero.",
+        "078713": "Subtract sixteen from magnitude."
+      },
+      "role": "Reverse the horizontal sign on an airborne side hit."
+    },
+    {
+      "at": "07871B",
+      "m": 8,
+      "x": 8,
+      "count": 5,
+      "notes": {
+        "078720": "Reset the secondary table offset for movement six."
+      },
+      "role": "Enable the child before switching movement tables."
+    },
+    {
+      "at": "078725",
+      "m": 8,
+      "x": 8,
+      "count": 3,
+      "notes": {
+        "078728": "Use position integration without subtracting acceleration."
+      },
+      "role": "Stage-specific horizontal travel."
+    },
+    {
+      "at": "07872D",
+      "m": 8,
+      "x": 8,
+      "count": 3,
+      "notes": {
+        "078732": "This path also resynchronizes the linked child unconditionally."
+      },
+      "role": "Choose the secondary motion step."
+    },
+    {
+      "at": "07873D",
+      "m": 8,
+      "x": 8,
+      "count": 6,
+      "notes": {
+        "078742": "Set thirty and move to step two."
+      },
+      "role": "Seed the secondary countdown."
+    },
+    {
+      "at": "078749",
+      "m": 8,
+      "x": 8,
+      "count": 12,
+      "notes": {
+        "07874D": "Negative magnitude takes precedence over decrement.",
+        "078751": "For an uninterrupted delay, twenty-nine subtractions cost $E8.",
+        "078758": "Subtract eight from the entire word."
+      },
+      "role": "Count down and subtract eight only on nonterminal visits."
+    },
+    {
+      "at": "078760",
+      "m": 8,
+      "x": 8,
+      "count": 8,
+      "notes": {
+        "078764": "Copy the word before suppressing the effect and entering step four."
+      },
+      "role": "Apply the remaining magnitude to vertical speed."
+    },
+    {
+      "at": "078770",
+      "m": 8,
+      "x": 8,
+      "count": 6,
+      "notes": {
+        "078774": "Leave the secondary countdown early."
+      },
+      "role": "Force primary phase eight."
+    },
+    {
+      "at": "07877B",
+      "m": 8,
+      "x": 8,
+      "count": 15,
+      "notes": {
+        "078788": "Store the post-integration velocity in the magnitude word.",
+        "078798": "Maintain this step while side contacts persist."
+      },
+      "role": "Feed vertical speed back into the magnitude."
+    },
+    {
+      "at": "07879B",
+      "m": 8,
+      "x": 8,
+      "count": 4,
+      "notes": {
+        "07879D": "Reset movement to four and step to zero."
+      },
+      "role": "Return to rolling setup."
+    },
+    {
+      "at": "0787A2",
+      "m": 8,
+      "x": 8,
+      "count": 5,
+      "notes": {
+        "0787A8": "Negative magnitude selects step six."
+      },
+      "role": "Stop horizontal motion and suppress the child."
+    },
+    {
+      "at": "0787B6",
+      "m": 8,
+      "x": 8,
+      "count": 9,
+      "notes": {
+        "0787C7": "Only ground bit two advances."
+      },
+      "role": "Fall until ground contact."
+    },
+    {
+      "at": "0787CA",
+      "m": 8,
+      "x": 8,
+      "count": 5,
+      "notes": {
+        "0787CC": "Clear both working step bytes."
+      },
+      "role": "Enter phase eight after the fall."
+    },
+    {
+      "at": "0787D3",
+      "m": 8,
+      "x": 8,
+      "count": 9,
+      "notes": {
+        "0787D9": "Use working +$02 without restoring +$3A.",
+        "0787E2": "A changed magnitude band requests a sequence update."
+      },
+      "role": "Shared impact handler for phases four and six."
+    },
+    {
+      "at": "0787EA",
+      "m": 8,
+      "x": 8,
+      "count": 9,
+      "notes": {
+        "0787F4": "Set ten. No loss of magnitude on this setup visit.",
+        "0787F8": "Select working offset two."
+      },
+      "role": "Start an impact interval."
+    },
+    {
+      "at": "0787FB",
+      "m": 8,
+      "x": 8,
+      "count": 11,
+      "notes": {
+        "078800": "Subtract eight as a word.",
+        "078807": "SEP changes width without resetting the subtraction sign.",
+        "07880B": "A negative result enters phase eight immediately."
+      },
+      "role": "Debit magnitude before touching the impact counter."
+    },
+    {
+      "at": "078810",
+      "m": 8,
+      "x": 8,
+      "count": 10,
+      "notes": {
+        "078814": "Count only nonnegative results.",
+        "078820": "Resume primary phase two. The saved movement pair survives."
+      },
+      "role": "Finish the interval on its tenth successful decrement."
+    },
+    {
+      "at": "078823",
+      "m": 8,
+      "x": 8,
+      "count": 4,
+      "notes": {
+        "078825": "Positive or zero high byte branches back to the impact machine.",
+        "078829": "Negative high byte selects the terminal table."
+      },
+      "role": "Select termination or re-enter the shared interval."
+    },
+    {
+      "at": "078832",
+      "m": 8,
+      "x": 8,
+      "count": 14,
+      "notes": {
+        "078836": "Unlike the position copier, teardown explicitly checks for a null link.",
+        "07883B": "Clear the first four bytes of the child.",
+        "078848": "Select sequence ten and advance to the wait step."
+      },
+      "role": "Stop the linked effect and begin the last sequence."
+    },
+    {
+      "at": "078851",
+      "m": 8,
+      "x": 8,
+      "count": 12,
+      "notes": {
+        "078853": "Negative sequence control finishes before further movement.",
+        "078862": "A sample of $33 or more bypasses the second probe.",
+        "07886C": "Return with vertical speed unchanged if unsupported."
+      },
+      "role": "Continue terminal motion until sign marker or support."
+    },
+    {
+      "at": "07886E",
+      "m": 8,
+      "x": 8,
+      "count": 3,
+      "notes": {
+        "078870": "Clear the high byte too."
+      },
+      "role": "Stop vertical movement."
+    },
+    {
+      "at": "078873",
+      "m": 8,
+      "x": 8,
+      "count": 9,
+      "notes": {
+        "078876": "Skip the decrement when already zero.",
+        "078882": "Clear the wheel header. The primary dispatcher still has common work."
+      },
+      "role": "Release the wheel and decrement the active count without underflow."
+    },
+    {
+      "at": "078887",
+      "m": 8,
+      "x": 8,
+      "count": 7,
+      "notes": {
+        "07888E": "A nonzero direction selects the negated magnitude."
+      },
+      "role": "Apply positive horizontal velocity."
+    },
+    {
+      "at": "078896",
+      "m": 16,
+      "x": 8,
+      "count": 6,
+      "notes": {
+        "07889B": "Complete the negation."
+      },
+      "role": "Apply the two's complement and restore byte widths."
+    },
+    {
+      "at": "0788A1",
+      "m": 8,
+      "x": 8,
+      "count": 15,
+      "notes": {
+        "0788A7": "Double the index for the word table. With DB=$06 its six words are +16, -20, 0, -16, -4, -4.",
+        "0788B4": "Negative results are committed.",
+        "0788B9": "A nonnegative candidate at or above $0400 leaves the old speed intact. No saturation store occurs."
+      },
+      "role": "Add a signed movement adjustment by slope class."
+    },
+    {
+      "at": "0788C0",
+      "m": 8,
+      "x": 8,
+      "count": 8,
+      "notes": {
+        "0788C4": "Ignore negative bands.",
+        "0788C6": "With DB=$06, bands 0 through 4 select 4, 4, 3, 3, 2.",
+        "0788CD": "Update the linked effect too."
+      },
+      "role": "React to a changed speed band."
+    },
+    {
+      "at": "0788D3",
+      "m": 8,
+      "x": 8,
+      "count": 15,
+      "notes": {
+        "0788D6": "No zero check between loading the link and storing through X.",
+        "0788E0": "Following uses +10 rather than the initial +8.",
+        "0788EF": "Clear bit six on the negative side."
+      },
+      "role": "Synchronize the child coordinates and facing."
+    },
+    {
+      "at": "0788F3",
+      "m": 8,
+      "x": 16,
+      "count": 4,
+      "notes": {
+        "0788F8": "Both sides store through the same unguarded index."
+      },
+      "role": "Set bit six on the positive side and write back."
+    },
+    {
+      "at": "0788FC",
+      "m": 8,
+      "x": 8,
+      "count": 1,
+      "notes": {
+        "0788FC": "PLP restored the caller widths."
+      },
+      "role": "Return to the movement caller."
+    },
+    {
+      "at": "0788FD",
+      "m": 8,
+      "x": 8,
+      "count": 8,
+      "notes": {
+        "078904": "Skip a missing link before writing one."
+      },
+      "role": "Enable the linked submission gate."
+    },
+    {
+      "at": "07890C",
+      "m": 8,
+      "x": 8,
+      "count": 1,
+      "notes": {
+        "07890C": "Restore the caller."
+      },
+      "role": "Return from gate set."
+    },
+    {
+      "at": "07890D",
+      "m": 8,
+      "x": 8,
+      "count": 7,
+      "notes": {
+        "078914": "Skip a missing link before clearing the byte."
+      },
+      "role": "Disable the linked submission gate."
+    },
+    {
+      "at": "07891A",
+      "m": 8,
+      "x": 8,
+      "count": 1,
+      "notes": {
+        "07891A": "Restore the caller."
+      },
+      "role": "Return from gate clear."
+    },
+    {
+      "at": "07891B",
+      "m": 8,
+      "x": 8,
+      "count": 14,
+      "notes": {
+        "078922": "This path does guard the link.",
+        "07892A": "With DB=$06, bands 0 through 4 select 7, 7, 6, 6, 5.",
+        "07892D": "Write the child selector byte."
+      },
+      "role": "Change the child selector and enable its gate."
+    },
+    {
+      "at": "078936",
+      "m": 8,
+      "x": 8,
+      "count": 1,
+      "notes": {
+        "078936": "Restore the caller."
+      },
+      "role": "Return from the selector update."
+    },
+    {
+      "at": "078937",
+      "m": 8,
+      "x": 8,
+      "count": 10,
+      "notes": {
+        "078937": "Integrate with gravity before the clamp.",
+        "078944": "Negative speeds below $FC00 are replaced by $FC00."
+      },
+      "role": "Move first and then limit downward speed."
+    },
+    {
+      "at": "00D813",
+      "m": 8,
+      "x": 8,
+      "count": 16,
+      "notes": {
+        "00D81F": "X plus $40 relative to origin must be below $0180.",
+        "00D82E": "Y uses the same bias with limit $0160. Carry set rejects."
+      },
+      "role": "Lifetime check in biased coordinates."
+    },
+    {
+      "at": "00DAB1",
+      "m": 8,
+      "x": 16,
+      "count": 13,
+      "notes": {
+        "00DAB6": "Check both header bytes for zero.",
+        "00DAC1": "Twelve slots at stride $20 from $0B48.",
+        "00DAC8": "Return one on exhaustion."
+      },
+      "role": "Allocate a small effect independently of the weapon pool."
+    },
+    {
+      "at": "00DAFF",
+      "m": 16,
+      "x": 16,
+      "count": 2,
+      "notes": {
+        "00DAFF": "Set Z for the allocation caller."
+      },
+      "role": "A free slot has been found."
+    },
+    {
+      "at": "00DB67",
+      "m": 8,
+      "x": 8,
+      "count": 7,
+      "notes": {
+        "00DB69": "Zero words at +$00, +$02, +$0E and +$2C."
+      },
+      "role": "Clear the weapon header and flags."
+    },
+    {
+      "at": "00D98D",
+      "m": 8,
+      "x": 8,
+      "count": 10,
+      "notes": {
+        "00D996": "Subtract speed from acceleration and negate the result before integration."
+      },
+      "role": "Subtract acceleration from signed vertical speed."
+    },
+    {
+      "at": "00D9AF",
+      "m": 8,
+      "x": 8,
+      "count": 26,
+      "notes": {
+        "00D9B0": "The gravity path enters here after its own PHP.",
+        "00D9CA": "Positive speed moves up.",
+        "00D9DC": "Propagate the vertical borrow to the high byte."
+      },
+      "role": "Integrate horizontal speed by addition and vertical speed by subtraction."
+    },
+    {
+      "at": "00D9E2",
+      "m": 8,
+      "x": 8,
+      "count": 1,
+      "notes": {
+        "00D9E2": "Restore the slot update caller."
+      },
+      "role": "Return from integration."
+    },
+    {
+      "at": "01892B",
+      "m": 8,
+      "x": 8,
+      "count": 24,
+      "notes": {
+        "01892B": "Read the original +$3C.",
+        "018944": "BIT below spans +$10 and +$11, so V reflects +$11 bit six.",
+        "018952": "Use player integer X.",
+        "01895B": "Add sign-extended Y offset to player integer Y."
+      },
+      "role": "Apply launch offsets from the cached pose."
+    },
+    {
+      "at": "80CEB0",
+      "m": 8,
+      "x": 8,
+      "count": 4,
+      "notes": {
+        "80CEB3": "Zero chooses the ordinary pass."
+      },
+      "role": "Select alternate weapon scan when requested."
+    },
+    {
+      "at": "80CEBA",
+      "m": 8,
+      "x": 8,
+      "count": 5,
+      "notes": {
+        "80CEBA": "Weapons run before the linked small effects at this scheduler site.",
+        "80CEBD": "The scheduler checks $1F25 again."
+      },
+      "role": "Ordinary weapon scan followed by effect scan selection."
+    },
+    {
+      "at": "80CEC7",
+      "m": 8,
+      "x": 8,
+      "count": 1,
+      "notes": {
+        "80CEC7": "Update the child pool."
+      },
+      "role": "Select the ordinary effect loop."
+    },
+    {
+      "at": "80D107",
+      "m": 8,
+      "x": 8,
+      "count": 14,
+      "notes": {
+        "80D113": "Use their own dispatcher.",
+        "80D11C": "The bound matches the allocator."
+      },
+      "role": "Scan twelve effect records."
+    },
+    {
+      "at": "80D14D",
+      "m": 8,
+      "x": 8,
+      "count": 7,
+      "notes": {
+        "80D157": "ID seven uses the word at $F9F8."
+      },
+      "role": "Dispatch the effect-local ID."
+    },
+    {
+      "at": "80FA23",
+      "m": 8,
+      "x": 8,
+      "count": 2,
+      "notes": {
+        "80FA23": "Call the handler for the wheel-linked dust."
+      },
+      "role": "Effect $07 bridge."
+    },
+    {
+      "at": "018589",
+      "m": 8,
+      "x": 8,
+      "count": 8,
+      "notes": {
+        "01858D": "Increment phase once.",
+        "018597": "Begin sequence five and return without a position submission."
+      },
+      "role": "Initialize linked dust."
+    },
+    {
+      "at": "01859B",
+      "m": 8,
+      "x": 8,
+      "count": 6,
+      "notes": {
+        "01859D": "Zero chooses an ordinary sequence tick instead.",
+        "0185A5": "Clear the one-shot request."
+      },
+      "role": "Consume a pending selector."
+    },
+    {
+      "at": "0185A9",
+      "m": 8,
+      "x": 8,
+      "count": 4,
+      "notes": {
+        "0185A9": "Run this tick even when the gate is closed.",
+        "0185AF": "Any nonzero gate allows submission."
+      },
+      "role": "Tick before checking the submission gate."
+    },
+    {
+      "at": "0185B2",
+      "m": 8,
+      "x": 8,
+      "count": 1,
+      "notes": {
+        "0185B2": "The queue selector was cleared at initialization."
+      },
+      "role": "Submit linked dust."
+    },
+    {
+      "at": "08B76F",
+      "m": 8,
+      "x": 16,
+      "count": 18,
+      "notes": {
+        "08B774": "Preserve the allocated slot index.",
+        "08B781": "Read the sequence flag again after the call.",
+        "08B78A": "Cache twice the selector sum in the slot. The placement helper reads this byte."
+      },
+      "role": "Accepted player request supplies a pose offset through the weapon slot."
+    }
+  ],
+  "fields": [
+    {
+      "base": "Weapon",
+      "offset": "+$00",
+      "size": 1,
+      "meaning": "Activity byte checked by both scans.",
+      "refs": [
+        "80D0A8",
+        "80D0CA"
+      ]
+    },
+    {
+      "base": "Weapon",
+      "offset": "+$01",
+      "size": 1,
+      "meaning": "Primary phase. Four and six alias one handler.",
+      "refs": [
+        "07848D",
+        "0784AA",
+        "078530",
+        "07880B",
+        "078820"
+      ]
+    },
+    {
+      "base": "Weapon",
+      "offset": "+$02",
+      "size": 1,
+      "meaning": "Movement offset while active. Working index for impact or teardown on other paths.",
+      "refs": [
+        "07850F",
+        "078514",
+        "07851C",
+        "0787D7",
+        "078827"
+      ]
+    },
+    {
+      "base": "Weapon",
+      "offset": "+$03",
+      "size": 1,
+      "meaning": "Working movement substep.",
+      "refs": [
+        "07850B",
+        "078518",
+        "07853F",
+        "07855A",
+        "07862C",
+        "07872D"
+      ]
+    },
+    {
+      "base": "Weapon",
+      "offset": "+$05",
+      "size": 2,
+      "meaning": "Integer X.",
+      "refs": [
+        "018955",
+        "80D0F2",
+        "0785E0",
+        "0788D8"
+      ]
+    },
+    {
+      "base": "Weapon",
+      "offset": "+$08",
+      "size": 2,
+      "meaning": "Integer Y.",
+      "refs": [
+        "01895E",
+        "80D0F6",
+        "0785E5",
+        "0788DD"
+      ]
+    },
+    {
+      "base": "Weapon",
+      "offset": "+$0A",
+      "size": 1,
+      "meaning": "ID in the weapon pool.",
+      "refs": [
+        "80D100"
+      ]
+    },
+    {
+      "base": "Weapon",
+      "offset": "+$0F",
+      "size": 1,
+      "meaning": "Sequence marker. Sign bit advances the opening and terminal waits.",
+      "refs": [
+        "07854E",
+        "078851"
+      ]
+    },
+    {
+      "base": "Weapon",
+      "offset": "+$11",
+      "size": 1,
+      "meaning": "Facing is bit six. The placement helper reads the bit through a word at +$10.",
+      "refs": [
+        "0784BF",
+        "0784C9",
+        "018949",
+        "078704",
+        "07870C"
+      ]
+    },
+    {
+      "base": "Weapon",
+      "offset": "+$12",
+      "size": 1,
+      "meaning": "Queue selector set to two.",
+      "refs": [
+        "0784B6"
+      ]
+    },
+    {
+      "base": "Weapon",
+      "offset": "+$16",
+      "size": 1,
+      "meaning": "Sequence directory index $46.",
+      "refs": [
+        "0784F0"
+      ]
+    },
+    {
+      "base": "Weapon",
+      "offset": "+$18",
+      "size": 1,
+      "meaning": "Byte initialized to two and passed to the child.",
+      "refs": [
+        "0784B2",
+        "0785D9"
+      ]
+    },
+    {
+      "base": "Weapon",
+      "offset": "+$1A",
+      "size": 2,
+      "meaning": "Signed horizontal speed added to fractional X.",
+      "refs": [
+        "078892",
+        "07889C",
+        "00D9B4"
+      ]
+    },
+    {
+      "base": "Weapon",
+      "offset": "+$1C",
+      "size": 2,
+      "meaning": "Signed vertical speed subtracted from fractional Y.",
+      "refs": [
+        "078692",
+        "078764",
+        "00D99C",
+        "00D9CA",
+        "078949"
+      ]
+    },
+    {
+      "base": "Weapon",
+      "offset": "+$1E",
+      "size": 1,
+      "meaning": "Downward acceleration zero-extended before use.",
+      "refs": [
+        "078588",
+        "00D991",
+        "00D993"
+      ]
+    },
+    {
+      "base": "Weapon",
+      "offset": "+$1F",
+      "size": 1,
+      "meaning": "Direction mask zero or $FF.",
+      "refs": [
+        "0784C7",
+        "0784CF",
+        "078700",
+        "078889",
+        "0788E8"
+      ]
+    },
+    {
+      "base": "Weapon",
+      "offset": "+$20",
+      "size": 2,
+      "meaning": "Probe descriptor word $B754.",
+      "refs": [
+        "0784DF"
+      ]
+    },
+    {
+      "base": "Weapon",
+      "offset": "+$22",
+      "size": 2,
+      "meaning": "Saved integer X on the ordinary path.",
+      "refs": [
+        "80D0F4"
+      ]
+    },
+    {
+      "base": "Weapon",
+      "offset": "+$24",
+      "size": 2,
+      "meaning": "Saved integer Y used when support is lost.",
+      "refs": [
+        "80D0F8",
+        "078689"
+      ]
+    },
+    {
+      "base": "Weapon",
+      "offset": "+$2B",
+      "size": 1,
+      "meaning": "Side flags $03 and support bit $04.",
+      "refs": [
+        "078678",
+        "07867A",
+        "07867E",
+        "0786BE",
+        "0786C0",
+        "0786C4"
+      ]
+    },
+    {
+      "base": "Weapon",
+      "offset": "+$2E",
+      "size": 1,
+      "meaning": "Sample byte compared to $33 during landing.",
+      "refs": [
+        "0786F0",
+        "0786F2"
+      ]
+    },
+    {
+      "base": "Weapon",
+      "offset": "+$2F",
+      "size": 1,
+      "meaning": "Zero for extended rolling probe, one for falling.",
+      "refs": [
+        "07859E",
+        "078672",
+        "0786B8"
+      ]
+    },
+    {
+      "base": "Weapon",
+      "offset": "+$30",
+      "size": 1,
+      "meaning": "Contact inhibition byte.",
+      "refs": [
+        "0784D3",
+        "078549",
+        "0787EC",
+        "078818",
+        "078844"
+      ]
+    },
+    {
+      "base": "Weapon",
+      "offset": "+$31",
+      "size": 2,
+      "meaning": "Postprocessing descriptor word $9F2E.",
+      "refs": [
+        "0784DA"
+      ]
+    },
+    {
+      "base": "Weapon",
+      "offset": "+$37",
+      "size": 2,
+      "meaning": "Magnitude word reused for vertical speed during secondary motion.",
+      "refs": [
+        "0784E4",
+        "0786CD",
+        "078758",
+        "078788",
+        "078800",
+        "0788BB"
+      ]
+    },
+    {
+      "base": "Weapon",
+      "offset": "+$38",
+      "size": 1,
+      "meaning": "Magnitude high byte doubles as the speed band and termination sign.",
+      "refs": [
+        "078505",
+        "07851E",
+        "078823",
+        "0788C2"
+      ]
+    },
+    {
+      "base": "Weapon",
+      "offset": "+$39",
+      "size": 1,
+      "meaning": "Previous high byte for band-change detection.",
+      "refs": [
+        "078507",
+        "078520",
+        "0787D5",
+        "0787DE"
+      ]
+    },
+    {
+      "base": "Weapon",
+      "offset": "+$3A",
+      "size": 1,
+      "meaning": "Persisted movement table offset.",
+      "refs": [
+        "0784EA",
+        "07850D",
+        "078516"
+      ]
+    },
+    {
+      "base": "Weapon",
+      "offset": "+$3B",
+      "size": 1,
+      "meaning": "Persisted movement step.",
+      "refs": [
+        "0784EC",
+        "078509",
+        "07851A"
+      ]
+    },
+    {
+      "base": "Weapon",
+      "offset": "+$3C",
+      "size": 1,
+      "meaning": "Launch pose byte reused as a ten-decrement impact timer.",
+      "refs": [
+        "08B78A",
+        "01892B",
+        "0787F4",
+        "078814",
+        "07881C"
+      ]
+    },
+    {
+      "base": "Weapon",
+      "offset": "+$3D",
+      "size": 1,
+      "meaning": "Landing and secondary countdown.",
+      "refs": [
+        "078605",
+        "078620",
+        "078742",
+        "07874F"
+      ]
+    },
+    {
+      "base": "Weapon",
+      "offset": "+$3E",
+      "size": 2,
+      "meaning": "Optional dust address. Cleared on init and set only on allocation success.",
+      "refs": [
+        "0784E6",
+        "0785C7",
+        "078834",
+        "0788D6",
+        "078902",
+        "078912",
+        "078920"
+      ]
+    },
+    {
+      "base": "Dust",
+      "offset": "+$01",
+      "size": 1,
+      "meaning": "Zero initializes once.",
+      "refs": [
+        "0785F0",
+        "018589",
+        "01858D"
+      ]
+    },
+    {
+      "base": "Dust",
+      "offset": "+$02",
+      "size": 1,
+      "meaning": "Creation value $0C.",
+      "refs": [
+        "0785F5"
+      ]
+    },
+    {
+      "base": "Dust",
+      "offset": "+$03",
+      "size": 1,
+      "meaning": "Nonzero enables submission. The clock still advances while zero.",
+      "refs": [
+        "0785F8",
+        "078908",
+        "078916",
+        "078932",
+        "0185AD"
+      ]
+    },
+    {
+      "base": "Dust",
+      "offset": "+$05",
+      "size": 2,
+      "meaning": "X follows parent.",
+      "refs": [
+        "0785E2",
+        "0788DA"
+      ]
+    },
+    {
+      "base": "Dust",
+      "offset": "+$08",
+      "size": 2,
+      "meaning": "Y starts eight below the parent and follows ten below.",
+      "refs": [
+        "0785EB",
+        "0788E3"
+      ]
+    },
+    {
+      "base": "Dust",
+      "offset": "+$0A",
+      "size": 1,
+      "meaning": "Effect ID seven.",
+      "refs": [
+        "0785CE",
+        "80D153"
+      ]
+    },
+    {
+      "base": "Dust",
+      "offset": "+$0B",
+      "size": 1,
+      "meaning": "Nonzero triggers selector change and clears.",
+      "refs": [
+        "0785D1",
+        "07892D",
+        "01859B",
+        "0185A5"
+      ]
+    },
+    {
+      "base": "Dust",
+      "offset": "+$11",
+      "size": 1,
+      "meaning": "Copied flags with facing bit synchronized.",
+      "refs": [
+        "0785D6",
+        "0788F8"
+      ]
+    },
+    {
+      "base": "WRAM",
+      "offset": "$0A0D",
+      "size": 1,
+      "meaning": "Shared weapon count guarded before decrement.",
+      "refs": [
+        "078873",
+        "078879"
+      ]
+    },
+    {
+      "base": "WRAM",
+      "offset": "$1FAD",
+      "size": 1,
+      "meaning": "Value $0E chooses special landing and rolling paths.",
+      "refs": [
+        "0785AA",
+        "07864F"
+      ]
+    }
+  ],
+  "pointers": [
+    {
+      "at": "80F921",
+      "width": 2,
+      "bank": "80",
+      "target": "80F98B",
+      "use": "80D104",
+      "meaning": "Weapon $0A directory slot."
+    },
+    {
+      "at": "80F98C",
+      "width": 3,
+      "bank": "07",
+      "target": "07848D",
+      "use": "80F98B",
+      "meaning": "Call the ordinary Spin Wheel."
+    },
+    {
+      "at": "07849E",
+      "width": 2,
+      "bank": "07",
+      "target": "0784A8",
+      "use": "07848F",
+      "meaning": "Initialize."
+    },
+    {
+      "at": "0784A0",
+      "width": 2,
+      "bank": "07",
+      "target": "0784FF",
+      "use": "07848F",
+      "meaning": "Move."
+    },
+    {
+      "at": "0784A2",
+      "width": 2,
+      "bank": "07",
+      "target": "0787D3",
+      "use": "07848F",
+      "meaning": "Impact."
+    },
+    {
+      "at": "0784A4",
+      "width": 2,
+      "bank": "07",
+      "target": "0787D3",
+      "use": "07848F",
+      "meaning": "Impact alias."
+    },
+    {
+      "at": "0784A6",
+      "width": 2,
+      "bank": "07",
+      "target": "078823",
+      "use": "07848F",
+      "meaning": "Check terminal eligibility."
+    },
+    {
+      "at": "078537",
+      "width": 2,
+      "bank": "07",
+      "target": "07853F",
+      "use": "078511",
+      "meaning": "Opening."
+    },
+    {
+      "at": "078539",
+      "width": 2,
+      "bank": "07",
+      "target": "07855A",
+      "use": "078511",
+      "meaning": "Landing."
+    },
+    {
+      "at": "07853B",
+      "width": 2,
+      "bank": "07",
+      "target": "07862C",
+      "use": "078511",
+      "meaning": "Rolling."
+    },
+    {
+      "at": "07853D",
+      "width": 2,
+      "bank": "07",
+      "target": "07872D",
+      "use": "078511",
+      "meaning": "Secondary motion."
+    },
+    {
+      "at": "07855F",
+      "width": 2,
+      "bank": "07",
+      "target": "078565",
+      "use": "07855C",
+      "meaning": "Initial probe."
+    },
+    {
+      "at": "078561",
+      "width": 2,
+      "bank": "07",
+      "target": "078599",
+      "use": "07855C",
+      "meaning": "Move until contact."
+    },
+    {
+      "at": "078563",
+      "width": 2,
+      "bank": "07",
+      "target": "078610",
+      "use": "07855C",
+      "meaning": "Delay."
+    },
+    {
+      "at": "078634",
+      "width": 2,
+      "bank": "07",
+      "target": "07863C",
+      "use": "07862E",
+      "meaning": "Start."
+    },
+    {
+      "at": "078636",
+      "width": 2,
+      "bank": "07",
+      "target": "078663",
+      "use": "07862E",
+      "meaning": "Ground."
+    },
+    {
+      "at": "078638",
+      "width": 2,
+      "bank": "07",
+      "target": "0786AA",
+      "use": "07862E",
+      "meaning": "Air."
+    },
+    {
+      "at": "07863A",
+      "width": 2,
+      "bank": "07",
+      "target": "078725",
+      "use": "07862E",
+      "meaning": "Special stage."
+    },
+    {
+      "at": "078735",
+      "width": 2,
+      "bank": "07",
+      "target": "07873D",
+      "use": "07872F",
+      "meaning": "Start interval."
+    },
+    {
+      "at": "078737",
+      "width": 2,
+      "bank": "07",
+      "target": "078749",
+      "use": "07872F",
+      "meaning": "Countdown."
+    },
+    {
+      "at": "078739",
+      "width": 2,
+      "bank": "07",
+      "target": "07877B",
+      "use": "07872F",
+      "meaning": "Hop."
+    },
+    {
+      "at": "07873B",
+      "width": 2,
+      "bank": "07",
+      "target": "0787B6",
+      "use": "07872F",
+      "meaning": "Fall."
+    },
+    {
+      "at": "0787E6",
+      "width": 2,
+      "bank": "07",
+      "target": "0787EA",
+      "use": "0787D9",
+      "meaning": "Prepare."
+    },
+    {
+      "at": "0787E8",
+      "width": 2,
+      "bank": "07",
+      "target": "0787FB",
+      "use": "0787D9",
+      "meaning": "Subtract eight."
+    },
+    {
+      "at": "07882C",
+      "width": 2,
+      "bank": "07",
+      "target": "078832",
+      "use": "078829",
+      "meaning": "Release dust."
+    },
+    {
+      "at": "07882E",
+      "width": 2,
+      "bank": "07",
+      "target": "078851",
+      "use": "078829",
+      "meaning": "Wait."
+    },
+    {
+      "at": "078830",
+      "width": 2,
+      "bank": "07",
+      "target": "078873",
+      "use": "078829",
+      "meaning": "Retire."
+    },
+    {
+      "at": "0784C2",
+      "width": 3,
+      "bank": "01",
+      "target": "01892B",
+      "use": "0784C1",
+      "meaning": "Pose offsets."
+    },
+    {
+      "at": "078500",
+      "width": 3,
+      "bank": "00",
+      "target": "00D813",
+      "use": "0784FF",
+      "meaning": "Lifetime."
+    },
+    {
+      "at": "0785C2",
+      "width": 3,
+      "bank": "00",
+      "target": "00DAB1",
+      "use": "0785C1",
+      "meaning": "Small effect allocation."
+    },
+    {
+      "at": "078883",
+      "width": 3,
+      "bank": "00",
+      "target": "00DB67",
+      "use": "078882",
+      "meaning": "Release."
+    },
+    {
+      "at": "078938",
+      "width": 3,
+      "bank": "00",
+      "target": "00D98D",
+      "use": "078937",
+      "meaning": "Integrate with acceleration."
+    },
+    {
+      "at": "078729",
+      "width": 3,
+      "bank": "00",
+      "target": "00D9AF",
+      "use": "078728",
+      "meaning": "Integrate."
+    },
+    {
+      "at": "0788A4",
+      "width": 3,
+      "bank": "08",
+      "target": "08D71C",
+      "use": "0788A3",
+      "meaning": "Slope class."
+    },
+    {
+      "at": "078493",
+      "width": 3,
+      "bank": "08",
+      "target": "08C673",
+      "use": "078492",
+      "meaning": "Sequence clock."
+    },
+    {
+      "at": "078497",
+      "width": 3,
+      "bank": "08",
+      "target": "08C9B8",
+      "use": "078496",
+      "meaning": "Postprocessing."
+    },
+    {
+      "at": "07849B",
+      "width": 3,
+      "bank": "00",
+      "target": "00D859",
+      "use": "07849A",
+      "meaning": "Position queue."
+    },
+    {
+      "at": "07861E",
+      "width": 2,
+      "bank": "07",
+      "target": "0788D3",
+      "use": "07861D",
+      "meaning": "Delay sync."
+    },
+    {
+      "at": "078632",
+      "width": 2,
+      "bank": "07",
+      "target": "0788D3",
+      "use": "078631",
+      "meaning": "Rolling sync."
+    },
+    {
+      "at": "078733",
+      "width": 2,
+      "bank": "07",
+      "target": "0788D3",
+      "use": "078732",
+      "meaning": "Secondary sync."
+    },
+    {
+      "at": "078525",
+      "width": 2,
+      "bank": "07",
+      "target": "0788C0",
+      "use": "078524",
+      "meaning": "Band changed."
+    },
+    {
+      "at": "0787E3",
+      "width": 2,
+      "bank": "07",
+      "target": "0788C0",
+      "use": "0787E2",
+      "meaning": "Impact band changed."
+    },
+    {
+      "at": "07866A",
+      "width": 2,
+      "bank": "07",
+      "target": "0788A1",
+      "use": "078669",
+      "meaning": "Slope adjustment."
+    },
+    {
+      "at": "07866D",
+      "width": 2,
+      "bank": "07",
+      "target": "078887",
+      "use": "07866C",
+      "meaning": "Sign."
+    },
+    {
+      "at": "07864D",
+      "width": 2,
+      "bank": "07",
+      "target": "0788FD",
+      "use": "07864C",
+      "meaning": "Enable effect."
+    },
+    {
+      "at": "078769",
+      "width": 2,
+      "bank": "07",
+      "target": "07890D",
+      "use": "078768",
+      "meaning": "Disable effect."
+    },
+    {
+      "at": "0788CE",
+      "width": 2,
+      "bank": "07",
+      "target": "07891B",
+      "use": "0788CD",
+      "meaning": "Effect band."
+    },
+    {
+      "at": "80D0AD",
+      "width": 2,
+      "bank": "80",
+      "target": "80D0F0",
+      "use": "80D0AC",
+      "meaning": "Snapshot."
+    },
+    {
+      "at": "80D0D1",
+      "width": 2,
+      "bank": "80",
+      "target": "80D0FA",
+      "use": "80D0D0",
+      "meaning": "Skip snapshot."
+    },
+    {
+      "at": "80CEBB",
+      "width": 2,
+      "bank": "80",
+      "target": "80D0A0",
+      "use": "80CEBA",
+      "meaning": "Weapon pass."
+    },
+    {
+      "at": "80CEC8",
+      "width": 2,
+      "bank": "80",
+      "target": "80D107",
+      "use": "80CEC7",
+      "meaning": "Effect pass."
+    },
+    {
+      "at": "80F9F8",
+      "width": 2,
+      "bank": "80",
+      "target": "80FA23",
+      "use": "80D157",
+      "meaning": "Small effect $07 slot."
+    },
+    {
+      "at": "80FA24",
+      "width": 3,
+      "bank": "01",
+      "target": "018589",
+      "use": "80FA23",
+      "meaning": "Linked dust controller."
+    },
+    {
+      "at": "0185B3",
+      "width": 3,
+      "bank": "00",
+      "target": "00D859",
+      "use": "0185B2",
+      "meaning": "Dust submission."
+    },
+    {
+      "at": "0185AA",
+      "width": 3,
+      "bank": "08",
+      "target": "08C673",
+      "use": "0185A9",
+      "meaning": "Advance dust sequence."
+    },
+    {
+      "at": "0185A2",
+      "width": 3,
+      "bank": "08",
+      "target": "08C690",
+      "use": "0185A1",
+      "meaning": "Change dust sequence."
+    },
+    {
+      "at": "80D114",
+      "width": 2,
+      "bank": "80",
+      "target": "80D14D",
+      "use": "80D113",
+      "meaning": "Effect dispatch."
+    }
+  ]
+}

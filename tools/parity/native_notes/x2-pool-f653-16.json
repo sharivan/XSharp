@@ -1,0 +1,1019 @@
+{
+  "id": "x2-pool-f653-16",
+  "game": "X2",
+  "title": "Pararoid S-38 paired emitters and transient type $16",
+  "summary": "X2 USA 637079014421563283CDED6AEAA0604597B2E33C. The 13 stage lists contain no type 1 $16. Stage 01 type 3 $12 records 62 and 118 lead to the Pararoid S-38 chassis path documented separately. The $14 chassis allocates $15 parts. Two of their modes request a $16 small object on even values of $09CC. The subtype simultaneously chooses a horizontal offset and one of two scripts. The effect has no parent pointer in this constructor. Its first dispatch initializes and advances immediately. A marker with bit seven set clears the slot before queueing. The alternate small-object scan can redisplay a positive-status object without advancing it. Tables in absolute data space assume DBR $06. Program-bank words are shown in the $80 mirror of $00.",
+  "sources": [
+    "docs/parity/native-code/x2/x2-actor-pararoid-s38.md",
+    "docs/enemies/native/review/X2-PararoidS38.md",
+    "XSharp.Enemies.X2/Enemies/Functional/PararoidS38Components.cs",
+    "XSharp.Enemies.X2/Enemies/Functional/PararoidS38Part.cs",
+    "docs/parity/native-code/x2/x2-actor-beetron.md",
+    "EnemyExtractor/RomImage.cs"
+  ],
+  "blocks": [
+    {
+      "at": "80D008",
+      "count": 19,
+      "m": 8,
+      "x": 8,
+      "role": "Normal small-object scan.",
+      "notes": {
+        "80D00A": "Select the first slot.",
+        "80D00D": "Set the direct page for the current object.",
+        "80D00E": "Enter with byte A and indexes.",
+        "80D012": "Skip inactive slots.",
+        "80D016": "Clear bit seven of the previous display request.",
+        "80D01C": "Call a word from $F653 indexed by twice the ID.",
+        "80D022": "Advance one $20-byte slot.",
+        "80D028": "Continue up to $1D18 exclusive."
+      }
+    },
+    {
+      "at": "80D02D",
+      "count": 14,
+      "m": 8,
+      "x": 8,
+      "role": "Alternate small-object scan.",
+      "notes": {
+        "80D032": "Switch direct page to the selected object.",
+        "80D033": "Select both byte widths.",
+        "80D037": "Skip inactive objects.",
+        "80D039": "Positive activity chooses the display-only branch. Negative activity still runs logic.",
+        "80D03D": "Clear the previous display bit before dispatch.",
+        "80D043": "Use the same program-bank word table as the normal scan.",
+        "80D046": "Advance to the next record."
+      }
+    },
+    {
+      "at": "80D048",
+      "count": 10,
+      "m": 8,
+      "x": 8,
+      "role": "Handle objects skipped by the alternate scan.",
+      "notes": {
+        "80D04A": "Nonnegative +$0E skips display.",
+        "80D04C": "Requeue a previously requested object without calling its controller.",
+        "80D053": "Advance by $20.",
+        "80D059": "Stop at the same exclusive bound."
+      }
+    },
+    {
+      "at": "80F745",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Small ID $16 veneer.",
+      "notes": {
+        "80F745": "Transfer to bank $04, then return to the calling scan."
+      }
+    },
+    {
+      "at": "04D829",
+      "count": 14,
+      "m": 8,
+      "x": 8,
+      "role": "Initialize once and then test the updated marker.",
+      "notes": {
+        "04D82B": "Nonzero phase skips setup.",
+        "04D82D": "Increment the initial zero phase to one.",
+        "04D831": "Assign queue class zero.",
+        "04D835": "Select group $14.",
+        "04D837": "Use the byte subtype directly as a table index.",
+        "04D839": "Table $06E913 maps the eight generated subtypes to two script selectors.",
+        "04D83C": "Start that script, preserving caller widths.",
+        "04D840": "Advance the script even on the first update.",
+        "04D846": "A clear sign bit allows display.",
+        "04D848": "Bit seven retires the object without another display request."
+      }
+    },
+    {
+      "at": "04D84C",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Continue while the marker is nonnegative.",
+      "notes": {
+        "04D84C": "Tail-call the range and display service."
+      }
+    },
+    {
+      "at": "80D21B",
+      "count": 7,
+      "m": 16,
+      "x": 8,
+      "role": "Dispatch the parent and its parts as type 3 actors.",
+      "notes": {
+        "80D21B": "Return to byte A after saving integer coordinates. Indexes were narrowed by the scan.",
+        "80D21F": "Clear the old display flag.",
+        "80D225": "Use the body table at $FB8E, separate from the effect table."
+      }
+    },
+    {
+      "at": "80FCC2",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "ID $14 chassis veneer.",
+      "notes": {
+        "80FCC2": "Enter the chassis role dispatcher."
+      }
+    },
+    {
+      "at": "80FCC7",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "ID $15 linked component veneer.",
+      "notes": {
+        "80FCC7": "Enter the component role dispatcher."
+      }
+    },
+    {
+      "at": "048332",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Chassis role selection.",
+      "notes": {
+        "048334": "Roles zero and two both use the chassis state machine."
+      }
+    },
+    {
+      "at": "048340",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Select chassis phase.",
+      "notes": {
+        "048342": "Phase zero enters shared preparation before allocating parts."
+      }
+    },
+    {
+      "at": "04834B",
+      "count": 19,
+      "m": 8,
+      "x": 8,
+      "role": "Prepare the chassis record.",
+      "notes": {
+        "04834B": "Apply common actor initialization.",
+        "048353": "Capture masked flags.",
+        "048357": "Reset the action bytes.",
+        "04835B": "Clear the local response flags.",
+        "04835F": "Initialize both signaling bytes to two.",
+        "048363": "Widen indexes for slot references.",
+        "048368": "Store the contact descriptor.",
+        "04836C": "Read the chassis owner slot.",
+        "048373": "Incorporate its facing bit."
+      }
+    },
+    {
+      "at": "0483CE",
+      "count": 13,
+      "m": 8,
+      "x": 16,
+      "role": "Request $15 role zero during chassis initialization.",
+      "notes": {
+        "0483CE": "Obtain a type 3 slot. The return keeps wide indexes.",
+        "0483D2": "No room skips this part and tries the following request.",
+        "0483D4": "Activate the candidate.",
+        "0483D9": "Assign type 3 ID $15.",
+        "0483DE": "Set role zero.",
+        "0483E4": "Write the chassis direct page into the part backlink.",
+        "0483E8": "Publish the part slot address for other logic.",
+        "0483EC": "Restore byte A."
+      }
+    },
+    {
+      "at": "04848E",
+      "count": 13,
+      "m": 8,
+      "x": 16,
+      "role": "Request $15 role ten in the same initialization sequence.",
+      "notes": {
+        "04848E": "Request a full-size actor slot.",
+        "048492": "Failure branches immediately back to this request.",
+        "048494": "Activate the candidate.",
+        "048499": "Assign ID $15.",
+        "04849E": "Set role $0A.",
+        "0484A4": "Store the chassis address.",
+        "0484A8": "Publish this part separately.",
+        "0484AC": "Narrow A only."
+      }
+    },
+    {
+      "at": "048B4B",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Dispatch components by even role offset.",
+      "notes": {
+        "048B4D": "Roles zero and $0A lead to two emitters with different position sources."
+      }
+    },
+    {
+      "at": "048B5F",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "Role zero phase table.",
+      "notes": {
+        "048B61": "Byte phases zero and two select initialization or active processing.",
+        "048B64": "Run common component postprocessing."
+      }
+    },
+    {
+      "at": "048B6F",
+      "count": 15,
+      "m": 8,
+      "x": 8,
+      "role": "Initialize role zero.",
+      "notes": {
+        "048B6F": "Apply common type 3 defaults.",
+        "048B78": "Write the role-specific descriptor.",
+        "048B7E": "Set the HP byte to $FF.",
+        "048B82": "Write contact value two.",
+        "048B84": "Clear response and event bytes.",
+        "048B8A": "Set processing class four.",
+        "048B8E": "Select script $19, then fall through to the position update."
+      }
+    },
+    {
+      "at": "048B92",
+      "count": 25,
+      "m": 8,
+      "x": 8,
+      "role": "Read the previous coordinate pair in the chassis history.",
+      "notes": {
+        "048B97": "Subtract one four-byte entry.",
+        "048B99": "Wrap within a sixteen-byte buffer.",
+        "048BA2": "Store the recorded integer X used by the effect emitter.",
+        "048BA8": "Copy the corresponding integer Y.",
+        "048BAC": "Access the chassis through +$33.",
+        "048BB5": "Merge bit zero into the owner flags.",
+        "048BBC": "A nonzero owner status bypasses the two contact calls.",
+        "048BBE": "Process contact.",
+        "048BC2": "Process incoming hits.",
+        "048BC8": "Choose the role-zero action.",
+        "048BCB": "Advance the part script after that action."
+      }
+    },
+    {
+      "at": "048BD6",
+      "count": 11,
+      "m": 8,
+      "x": 8,
+      "role": "Arm the first emitter.",
+      "notes": {
+        "048BDD": "Wait while the owner range byte is zero.",
+        "048BE1": "Enter step two.",
+        "048BE3": "Reset the separate fragment index.",
+        "048BE7": "Seed its countdown with one.",
+        "048BE9": "Restore byte indexes."
+      }
+    },
+    {
+      "at": "048BEC",
+      "count": 16,
+      "m": 8,
+      "x": 8,
+      "role": "First even-counter emission gate.",
+      "notes": {
+        "048BEE": "Load the owner slot.",
+        "048BF3": "Test owner phase two and step six as a single word.",
+        "048BF8": "On mismatch retain the current step.",
+        "048BFC": "On match advance to step four.",
+        "048BFE": "Reset the nested step.",
+        "048C02": "Check frame parity even on the transition visit.",
+        "048C07": "An odd value skips both requests.",
+        "048C09": "Attempt small ID $16.",
+        "048C0C": "Run the independent fragment countdown afterward."
+      }
+    },
+    {
+      "at": "048FA0",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "Role $0A phase table.",
+      "notes": {
+        "048FA2": "Select setup, active processing or retirement.",
+        "048FA5": "Run the shared part postprocessing."
+      }
+    },
+    {
+      "at": "048FB0",
+      "count": 15,
+      "m": 8,
+      "x": 8,
+      "role": "Initialize the second role.",
+      "notes": {
+        "048FB0": "Apply common type 3 defaults.",
+        "048FB9": "Set its descriptor.",
+        "048FBF": "Write $FF to the HP byte.",
+        "048FC3": "Store contact value two.",
+        "048FC5": "Clear response and event bytes.",
+        "048FCB": "Select class four.",
+        "048FCF": "Start script $29 and fall through."
+      }
+    },
+    {
+      "at": "048FD3",
+      "count": 24,
+      "m": 8,
+      "x": 8,
+      "role": "Second role tracks the current chassis position.",
+      "notes": {
+        "048FD5": "Load its chassis backlink.",
+        "048FDA": "Compare phase four and step six together.",
+        "048FDD": "Other owner states skip the special step assignment.",
+        "048FE2": "A word write sets phase two and step $0C.",
+        "048FE7": "Copy the current owner X.",
+        "048FEC": "Copy owner Y.",
+        "048FF5": "Merge owner flags with bit zero.",
+        "048FFC": "Nonzero owner status skips the contact pair.",
+        "048FFE": "Process contact.",
+        "049002": "Test incoming hits.",
+        "049008": "Choose the local action, including the final word at $901C.",
+        "04900B": "Advance the script after the action."
+      }
+    },
+    {
+      "at": "049072",
+      "count": 14,
+      "m": 8,
+      "x": 8,
+      "role": "Second even-counter emission gate.",
+      "notes": {
+        "049074": "Load the owner slot.",
+        "049079": "Compare owner phase four and step six.",
+        "04907E": "A match keeps this component active.",
+        "049082": "A mismatch selects retirement but does not bypass the parity check on this visit.",
+        "04908B": "An odd value skips the request.",
+        "04908D": "Attempt the same small ID $16."
+      }
+    },
+    {
+      "at": "049091",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Retire the component.",
+      "notes": {
+        "049091": "Clear its slot."
+      }
+    },
+    {
+      "at": "049096",
+      "count": 27,
+      "m": 8,
+      "x": 8,
+      "role": "Create the independent scene object.",
+      "notes": {
+        "049096": "Widen X and Y before the request.",
+        "049098": "Ask for a small slot.",
+        "04909C": "On failure restore widths without advancing the random state.",
+        "04909E": "Activate the new record with a positive byte.",
+        "0490A3": "Set local type 1 ID $16.",
+        "0490A8": "Copy the emitting part selector.",
+        "0490AD": "Copy its flags.",
+        "0490B0": "Request a random byte. Indexes are preserved.",
+        "0490B4": "Restrict the subtype to zero through seven.",
+        "0490B6": "Store the subtype used by the child script table.",
+        "0490B9": "Widen A and clear carry.",
+        "0490BB": "Mask away the hidden accumulator high byte.",
+        "0490BE": "Double the value for two-byte offsets. This shift cannot set carry for zero through seven.",
+        "0490C2": "Add a signed horizontal offset to the emitting part X.",
+        "0490C5": "Store the resulting integer X.",
+        "0490C8": "Load camera Y independently of the part Y.",
+        "0490CF": "Store camera Y plus 192.",
+        "0490D4": "Restore byte indexes on both exits."
+      }
+    },
+    {
+      "at": "00DA97",
+      "count": 13,
+      "m": 8,
+      "x": 16,
+      "role": "Allocate one of forty small-object records.",
+      "notes": {
+        "00DA97": "Widen both registers.",
+        "00DA99": "Begin at $1818.",
+        "00DA9C": "Check activity and phase as one word.",
+        "00DA9F": "A zero word returns this address.",
+        "00DAA3": "Move to the next record at stride $20.",
+        "00DAAA": "Continue below $1D18 exclusive.",
+        "00DAAE": "Failure returns one with Z clear."
+      }
+    },
+    {
+      "at": "00DAFF",
+      "count": 2,
+      "m": 16,
+      "x": 16,
+      "role": "Return a free slot.",
+      "notes": {
+        "00DAFF": "Set M and Z while retaining 16-bit X and Y."
+      }
+    },
+    {
+      "at": "08CB42",
+      "count": 13,
+      "m": 8,
+      "x": 16,
+      "role": "Produce the random selector while preserving slot indexes.",
+      "notes": {
+        "08CB42": "Save status.",
+        "08CB45": "Load the current word.",
+        "08CB4A": "Add the original to its doubled value.",
+        "08CB4D": "Exchange bytes to select the high byte of the product.",
+        "08CB50": "Write the product high byte.",
+        "08CB54": "Add the previous seed low byte.",
+        "08CB57": "Retain the sum as the returned low byte.",
+        "08CB5A": "Restore status before returning."
+      }
+    },
+    {
+      "at": "08CB5B",
+      "count": 1,
+      "m": 8,
+      "x": 16,
+      "role": "Return with X still holding the slot.",
+      "notes": {
+        "08CB5B": "No index writes occur on this path."
+      }
+    },
+    {
+      "at": "00D859",
+      "count": 18,
+      "m": 8,
+      "x": 8,
+      "role": "Check the stationary effect against the camera.",
+      "notes": {
+        "00D85E": "Subtract integer camera X.",
+        "00D862": "Add 32 in word arithmetic.",
+        "00D868": "Unsigned result of 320 or more skips display.",
+        "00D86D": "Subtract camera Y from the stored world coordinate.",
+        "00D871": "Add sixteen.",
+        "00D877": "Values below 256 enter the queue path.",
+        "00D87B": "Clear the range byte outside the window, without retiring the object."
+      }
+    },
+    {
+      "at": "00D87E",
+      "count": 8,
+      "m": 16,
+      "x": 8,
+      "role": "Queue visible objects by class.",
+      "notes": {
+        "00D882": "Store $81 in the range byte.",
+        "00D886": "Read class zero for the $16 effect.",
+        "00D888": "Nonnegative classes select an entry directly.",
+        "00D88C": "Use an even offset into the word table in program bank zero."
+      }
+    },
+    {
+      "at": "00D8B0",
+      "count": 11,
+      "m": 8,
+      "x": 8,
+      "role": "Enqueue the class-zero slot address.",
+      "notes": {
+        "00D8B5": "Refuse an additional entry at count 32 or higher.",
+        "00D8B7": "Double the count to select a word.",
+        "00D8BB": "Read the direct-page slot base.",
+        "00D8BC": "Store the address in the queue.",
+        "00D8C1": "Increment the byte count."
+      }
+    },
+    {
+      "at": "00DB5C",
+      "count": 6,
+      "m": 8,
+      "x": 8,
+      "role": "Clear the terminal slot.",
+      "notes": {
+        "00DB5E": "Clear the leading activity and phase word.",
+        "00DB60": "Clear the two following state bytes.",
+        "00DB62": "Clear both range and marker bytes."
+      }
+    }
+  ],
+  "fields": [
+    {
+      "base": "Low RAM",
+      "offset": "$1818 through $1D17",
+      "size": 1280,
+      "meaning": "Forty small-object records, stride $20. Allocation checks a zero first word. The ordinary scan checks activity and the alternate scan also examines its sign.",
+      "refs": [
+        "80D00A",
+        "80D022",
+        "80D025",
+        "80D035",
+        "80D039",
+        "00DA99",
+        "00DA9C",
+        "00DAA3",
+        "00DAA7"
+      ]
+    },
+    {
+      "base": "Small type $16 direct page",
+      "offset": "+$00",
+      "size": 1,
+      "meaning": "Activity byte. The emitter increments zero to one. Only negative values run the alternate logic path.",
+      "refs": [
+        "04909E",
+        "80D010",
+        "80D035",
+        "80D039",
+        "00DB5E"
+      ]
+    },
+    {
+      "base": "Small type $16 direct page",
+      "offset": "+$01",
+      "size": 1,
+      "meaning": "Phase zero initializes the object. Any nonzero phase skips initialization.",
+      "refs": [
+        "04D829",
+        "04D82B",
+        "04D82D"
+      ]
+    },
+    {
+      "base": "Small type $16 direct page",
+      "offset": "+$05",
+      "size": 2,
+      "meaning": "World X in integer pixels, set once to the emitter X plus the random row displacement.",
+      "refs": [
+        "0490C5",
+        "00D85C"
+      ]
+    },
+    {
+      "base": "Small type $16 direct page",
+      "offset": "+$08",
+      "size": 2,
+      "meaning": "Integer world Y fixed at the camera Y at creation plus $C0. No follow-up position write is visible in this controller.",
+      "refs": [
+        "0490CF",
+        "00D86B"
+      ]
+    },
+    {
+      "base": "Small type $16 direct page",
+      "offset": "+$0A",
+      "size": 1,
+      "meaning": "Type 1 ID $16 used by both small-object dispatches.",
+      "refs": [
+        "0490A3",
+        "80D018",
+        "80D03F"
+      ]
+    },
+    {
+      "base": "Small type $16 direct page",
+      "offset": "+$0B",
+      "size": 1,
+      "meaning": "Low three bits of the random byte choose both script and horizontal placement.",
+      "refs": [
+        "0490B4",
+        "0490B6",
+        "04D837"
+      ]
+    },
+    {
+      "base": "Small type $16 direct page",
+      "offset": "+$0E",
+      "size": 1,
+      "meaning": "Queue status. Bit seven permits redisplay in the alternate scan. A failed range check clears the byte.",
+      "refs": [
+        "80D016",
+        "80D048",
+        "80D04A",
+        "00D87B",
+        "00D882"
+      ]
+    },
+    {
+      "base": "Small type $16 direct page",
+      "offset": "+$0F",
+      "size": 1,
+      "meaning": "Script marker after the advance. The sign bit retires the object.",
+      "refs": [
+        "04D840",
+        "04D844",
+        "04D846"
+      ]
+    },
+    {
+      "base": "Small type $16 direct page",
+      "offset": "+$11",
+      "size": 1,
+      "meaning": "Copied emitter flags.",
+      "refs": [
+        "0490AB",
+        "0490AD"
+      ]
+    },
+    {
+      "base": "Small type $16 direct page",
+      "offset": "+$12",
+      "size": 1,
+      "meaning": "Processing class zero enters the queue at $0740.",
+      "refs": [
+        "04D831",
+        "00D886"
+      ]
+    },
+    {
+      "base": "Small type $16 direct page",
+      "offset": "+$16",
+      "size": 1,
+      "meaning": "Selector $14 for this effect. It is unrelated to the type 3 chassis ID of the same number.",
+      "refs": [
+        "04D835",
+        "04D83C"
+      ]
+    },
+    {
+      "base": "Small type $16 direct page",
+      "offset": "+$18",
+      "size": 1,
+      "meaning": "Secondary selector copied from the emitting part.",
+      "refs": [
+        "0490A6",
+        "0490A8"
+      ]
+    },
+    {
+      "base": "Component $15 direct page",
+      "offset": "+$0B",
+      "size": 1,
+      "meaning": "Even role offsets zero and ten identify the two reviewed emission paths.",
+      "refs": [
+        "0483DE",
+        "04849E",
+        "048B4B"
+      ]
+    },
+    {
+      "base": "Component $15 direct page",
+      "offset": "+$33",
+      "size": 2,
+      "meaning": "Chassis slot address copied from D at part allocation. The role code also inspects phase and step together at owner +$01.",
+      "refs": [
+        "0483E4",
+        "0484A4",
+        "048BEE",
+        "048BF0",
+        "048FD5",
+        "048FD7",
+        "049074",
+        "049076"
+      ]
+    },
+    {
+      "base": "Component $15 direct page",
+      "offset": "+$02",
+      "size": 1,
+      "meaning": "Role zero requests the effect in step two. Role ten requests it in step twelve.",
+      "refs": [
+        "048BE1",
+        "048BC6",
+        "048FE2",
+        "049006"
+      ]
+    },
+    {
+      "base": "Low RAM",
+      "offset": "$09CC",
+      "size": 1,
+      "meaning": "Both sites test bit zero. Only even updates attempt allocation.",
+      "refs": [
+        "048C02",
+        "048C05",
+        "049086",
+        "049089"
+      ]
+    },
+    {
+      "base": "Low RAM",
+      "offset": "$09D6",
+      "size": 2,
+      "meaning": "Seed updated once per successful small-slot request on this path. The low three bits of the resulting low byte are consumed.",
+      "refs": [
+        "08CB45",
+        "08CB50",
+        "08CB57",
+        "0490B4"
+      ]
+    },
+    {
+      "base": "Low RAM",
+      "offset": "$1E60",
+      "size": 2,
+      "meaning": "Camera integer Y used both for the initial placement and subsequent display check.",
+      "refs": [
+        "0490C8",
+        "00D86D"
+      ]
+    },
+    {
+      "base": "Low RAM",
+      "offset": "$00E9",
+      "size": 1,
+      "meaning": "Class-zero queue count in slots, limited to 32.",
+      "refs": [
+        "00D8B0",
+        "00D8B3",
+        "00D8C1"
+      ]
+    },
+    {
+      "base": "Low RAM",
+      "offset": "$0740",
+      "size": 64,
+      "meaning": "Class-zero queue of up to 32 slot addresses at stride two.",
+      "refs": [
+        "00D8B7",
+        "00D8BC"
+      ]
+    },
+    {
+      "base": "Extended WRAM",
+      "offset": "$7FCD90",
+      "size": 1,
+      "meaning": "History cursor. Role zero reads the previous four-byte record by subtracting four and wrapping the low nibble. Role ten instead reads live chassis coordinates.",
+      "refs": [
+        "048B92",
+        "048B97",
+        "048B99",
+        "048B9E",
+        "048BA4",
+        "048FE4"
+      ]
+    },
+    {
+      "base": "ROM with DBR $06",
+      "offset": "$C477",
+      "size": 16,
+      "meaning": "Eight little-endian signed X displacements in selector order, -28, -21, -12, 0, 0, +12, +21 and +28 pixels.",
+      "refs": [
+        "0490BE",
+        "0490C2"
+      ]
+    },
+    {
+      "base": "ROM with DBR $06",
+      "offset": "$E913",
+      "size": 8,
+      "meaning": "Byte selectors zero, one, six and seven choose script $24. The four inner entries choose script $23. The two zero-displacement rows therefore also use the same script.",
+      "refs": [
+        "04D837",
+        "04D839",
+        "04D83C"
+      ]
+    }
+  ],
+  "pointers": [
+    {
+      "at": "80FBB6",
+      "width": 2,
+      "bank": "80",
+      "target": "80FCC2",
+      "use": "80D225",
+      "meaning": "ID $14 chassis veneer. Program-bank word at byte offset $28."
+    },
+    {
+      "at": "80FBB8",
+      "width": 2,
+      "bank": "80",
+      "target": "80FCC7",
+      "use": "80D225",
+      "meaning": "ID $15 linked component veneer. Program-bank word at byte offset $2A."
+    },
+    {
+      "at": "048338",
+      "width": 2,
+      "bank": "04",
+      "target": "048340",
+      "use": "048334",
+      "meaning": "Select chassis phase. Program-bank word at byte offset $00."
+    },
+    {
+      "at": "04833A",
+      "width": 2,
+      "bank": "04",
+      "target": "048340",
+      "use": "048334",
+      "meaning": "Select chassis phase. Program-bank word at byte offset $02."
+    },
+    {
+      "at": "048345",
+      "width": 2,
+      "bank": "04",
+      "target": "04834B",
+      "use": "048342",
+      "meaning": "Prepare the chassis record. Program-bank word at byte offset $00."
+    },
+    {
+      "at": "048B51",
+      "width": 2,
+      "bank": "04",
+      "target": "048B5F",
+      "use": "048B4D",
+      "meaning": "Role zero phase table. Program-bank word at byte offset $00."
+    },
+    {
+      "at": "048B5B",
+      "width": 2,
+      "bank": "04",
+      "target": "048FA0",
+      "use": "048B4D",
+      "meaning": "Role $0A phase table. Program-bank word at byte offset $0A."
+    },
+    {
+      "at": "048B69",
+      "width": 2,
+      "bank": "04",
+      "target": "048B6F",
+      "use": "048B61",
+      "meaning": "Initialize role zero. Program-bank word at byte offset $00."
+    },
+    {
+      "at": "048B6B",
+      "width": 2,
+      "bank": "04",
+      "target": "048B92",
+      "use": "048B61",
+      "meaning": "Read the previous coordinate pair in the chassis history. Program-bank word at byte offset $02."
+    },
+    {
+      "at": "048BD0",
+      "width": 2,
+      "bank": "04",
+      "target": "048BD6",
+      "use": "048BC8",
+      "meaning": "Arm the first emitter. Program-bank word at byte offset $00."
+    },
+    {
+      "at": "048BD2",
+      "width": 2,
+      "bank": "04",
+      "target": "048BEC",
+      "use": "048BC8",
+      "meaning": "First even-counter emission gate. Program-bank word at byte offset $02."
+    },
+    {
+      "at": "048FAA",
+      "width": 2,
+      "bank": "04",
+      "target": "048FB0",
+      "use": "048FA2",
+      "meaning": "Initialize the second role. Program-bank word at byte offset $00."
+    },
+    {
+      "at": "048FAC",
+      "width": 2,
+      "bank": "04",
+      "target": "048FD3",
+      "use": "048FA2",
+      "meaning": "Second role tracks the current chassis position. Program-bank word at byte offset $02."
+    },
+    {
+      "at": "048FAE",
+      "width": 2,
+      "bank": "04",
+      "target": "049091",
+      "use": "048FA2",
+      "meaning": "Retire the component. Program-bank word at byte offset $04."
+    },
+    {
+      "at": "04901C",
+      "width": 2,
+      "bank": "04",
+      "target": "049072",
+      "use": "049008",
+      "meaning": "Second even-counter emission gate. Program-bank word at byte offset $0C."
+    },
+    {
+      "at": "00D88F",
+      "width": 2,
+      "bank": "00",
+      "target": "00D8B0",
+      "use": "00D88C",
+      "meaning": "Enqueue the class-zero slot address. Program-bank word at byte offset $00."
+    },
+    {
+      "at": "80D04D",
+      "width": 3,
+      "bank": "00",
+      "target": "00D859",
+      "use": "80D04C",
+      "meaning": "Check the stationary effect against the camera."
+    },
+    {
+      "at": "80F746",
+      "width": 3,
+      "bank": "04",
+      "target": "04D829",
+      "use": "80F745",
+      "meaning": "Initialize once and then test the updated marker."
+    },
+    {
+      "at": "04D849",
+      "width": 3,
+      "bank": "00",
+      "target": "00DB5C",
+      "use": "04D848",
+      "meaning": "Clear the terminal slot."
+    },
+    {
+      "at": "04D84D",
+      "width": 3,
+      "bank": "00",
+      "target": "00D859",
+      "use": "04D84C",
+      "meaning": "Check the stationary effect against the camera."
+    },
+    {
+      "at": "80FCC3",
+      "width": 3,
+      "bank": "04",
+      "target": "048332",
+      "use": "80FCC2",
+      "meaning": "Chassis role selection."
+    },
+    {
+      "at": "80FCC8",
+      "width": 3,
+      "bank": "04",
+      "target": "048B4B",
+      "use": "80FCC7",
+      "meaning": "Dispatch components by even role offset."
+    },
+    {
+      "at": "048C0A",
+      "width": 2,
+      "bank": "04",
+      "target": "049096",
+      "use": "048C09",
+      "meaning": "Create the independent scene object."
+    },
+    {
+      "at": "04908E",
+      "width": 2,
+      "bank": "04",
+      "target": "049096",
+      "use": "04908D",
+      "meaning": "Create the independent scene object."
+    },
+    {
+      "at": "049092",
+      "width": 3,
+      "bank": "00",
+      "target": "00DB5C",
+      "use": "049091",
+      "meaning": "Clear the terminal slot."
+    },
+    {
+      "at": "049099",
+      "width": 3,
+      "bank": "00",
+      "target": "00DA97",
+      "use": "049098",
+      "meaning": "Allocate one of forty small-object records."
+    },
+    {
+      "at": "0490B1",
+      "width": 3,
+      "bank": "08",
+      "target": "08CB42",
+      "use": "0490B0",
+      "meaning": "Produce the random selector while preserving slot indexes."
+    },
+    {
+      "at": "80F67F",
+      "width": 2,
+      "bank": "80",
+      "target": "80F745",
+      "use": "80D01C",
+      "meaning": "Small ID $16 veneer. Program-bank word at byte offset $2C."
+    },
+    {
+      "at": "80F67F",
+      "width": 2,
+      "bank": "80",
+      "target": "80F745",
+      "use": "80D043",
+      "meaning": "Small ID $16 veneer. Program-bank word at byte offset $2C."
+    }
+  ],
+  "gaps": [
+    "Static trace only. No assumption about which role is visible on a given frame. No direct implementation match for this exact script-selection table was established in the managed component source.",
+    "The separate fragment call at $048C0C and the rest of the multipart encounter are outside this effect review. The full-pool branch at $048492 points back to the same request. Its reachability was not tested.",
+    "The controller uses the marker after advancing rather than an independent lifetime timer. This does not establish the script duration, presentation timing or in-game visibility."
+  ]
+}

@@ -1,0 +1,2304 @@
+{
+  "id": "x2-shared-00ea07",
+  "game": "X2",
+  "blocks": [
+    {
+      "at": "00EA07",
+      "count": 21,
+      "m": 8,
+      "x": 8,
+      "role": "Submit one selector to the fixed task slot and reset its defaults.",
+      "notes": {
+        "00EA07": "Save X and Y at the incoming index width. The sampled callers use byte indexes.",
+        "00EA09": "Save caller status before changing widths.",
+        "00EA0A": "Caller D can identify a different record. Save it before using the scheduler page.",
+        "00EA0D": "Store only low A. The worker later separates flags and a six-bit table index.",
+        "00EA10": "Clear the secondary emission control.",
+        "00EA13": "Clear a caller-overridable byte.",
+        "00EA18": "Initial per-item limit is one.",
+        "00EA1D": "Initial mode is two.",
+        "00EA25": "Set D to zero for task registration.",
+        "00EA26": "X is a byte displacement, three records of $10 bytes.",
+        "00EA28": "The provisional $30 is transient. The word store in $81A8 overwrites this byte.",
+        "00EA2B": "Load a near task entry in bank $00.",
+        "00EA2E": "Install that address at $0062 and write $0101 at $0060. No availability test.",
+        "00EA31": "Restore the caller's direct page before its next record access.",
+        "00EA32": "Restore carry and the original register widths. The next pulls change N and Z."
+      }
+    },
+    {
+      "at": "00EA33",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Finish the long request and return directly to the issuing controller.",
+      "notes": {
+        "00EA33": "Restore Y at caller width.",
+        "00EA34": "Final N and Z reflect restored X. The saved carry does not report success.",
+        "00EA35": "A retains $0101 from registration, visible as $01 in byte mode."
+      }
+    },
+    {
+      "at": "0081A0",
+      "count": 6,
+      "m": 16,
+      "x": 8,
+      "role": "Common task registration, A16 and X8 on this call.",
+      "notes": {
+        "0081A3": "Write the entry word at record offset two.",
+        "0081A8": "Write state one and delay one as a little-endian word. No other record fields are initialized here.",
+        "0081AA": "Restore the registration caller's M16 and X8."
+      }
+    },
+    {
+      "at": "0081AB",
+      "count": 1,
+      "m": 16,
+      "x": 8,
+      "role": "Registration return.",
+      "notes": {
+        "0081AB": "Resume at $00:EA31."
+      }
+    },
+    {
+      "at": "00E6B3",
+      "count": 36,
+      "m": 8,
+      "x": 8,
+      "role": "Fresh task initialization and first control-byte test.",
+      "notes": {
+        "00E6B5": "Yield until the unsigned setup gate is below $40.",
+        "00E6BB": "Bit 7 set skips the setup request.",
+        "00E6BF": "Submit setup entry at byte offset $0E.",
+        "00E6C2": "Always suspend once before applying the sequence, including when bit 7 was set.",
+        "00E6C7": "Set bit 2 in the global control shadow.",
+        "00E6CD": "Reread the selector after suspension.",
+        "00E6D0": "Low six bits select one of 64 word positions. Neither flag selects another pointer.",
+        "00E6D6": "Long indexed read at $27:D800 + 2 * (selector & $3F).",
+        "00E6DA": "Store the bank-$27 base word at +8 within task slot three.",
+        "00E6DC": "Clear the two-byte item index.",
+        "00E6DE": "Clear both attribute and delay.",
+        "00E6E3": "A nonzero word at $1F75 preserves three existing words.",
+        "00E6F4": "Initial delay one. Y starts at zero.",
+        "00E6FB": "Initialize the batch counter from its reset value.",
+        "00E6FE": "Read one byte and advance the eight-bit cursor.",
+        "00E703": "Codes below $80 enqueue an ordinary item.",
+        "00E705": "Bit 7 set enters command decoding."
+      }
+    },
+    {
+      "at": "00E708",
+      "count": 53,
+      "m": 8,
+      "x": 8,
+      "role": "Queue the ordinary item and optionally a secondary entry.",
+      "notes": {
+        "00E70A": "Store the low payload byte alongside the current attribute.",
+        "00E714": "Header $80.",
+        "00E727": "Word destination = $0800 | ((base + index + $20) & $07FF).",
+        "00E72A": "Only this primary entry advances the index.",
+        "00E730": "Payload length two.",
+        "00E737": "Move the byte cursor past this six-byte record.",
+        "00E73C": "Default zero omits the secondary entry.",
+        "00E740": "Read the preceding payload byte using the advanced cursor.",
+        "00E745": "The $20 code also suppresses secondary output.",
+        "00E766": "Target the next item position without incrementing its index a second time.",
+        "00E779": "A negative batch counter ends the batch immediately.",
+        "00E77E": "Otherwise decrement. Zero after decrement ends the batch."
+      }
+    },
+    {
+      "at": "00E780",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "More items remain.",
+      "notes": {
+        "00E780": "Continue fetching without a scheduler yield."
+      }
+    },
+    {
+      "at": "00E783",
+      "count": 14,
+      "m": 8,
+      "x": 8,
+      "role": "Decide whether to suspend.",
+      "notes": {
+        "00E785": "Delay zero skips the entire wait, including input reduction.",
+        "00E789": "Delay one bypasses the auxiliary request.",
+        "00E78E": "The inhibit byte also bypasses that request.",
+        "00E794": "Zero uses the fixed request.",
+        "00E796": "Choose a control value in 1..4 when secondary output is enabled."
+      }
+    },
+    {
+      "at": "00E7A1",
+      "count": 9,
+      "m": 8,
+      "x": 8,
+      "role": "Auxiliary request and input-shortened suspension.",
+      "notes": {
+        "00E7A3": "Submit the auxiliary request, preserving the stream index around this path.",
+        "00E7A9": "Test the upper nibble of either input byte.",
+        "00E7AC": "Keep the configured delay if both high nibbles were clear.",
+        "00E7AE": "Otherwise shorten the nonzero delay to one.",
+        "00E7B1": "Suspend for the selected delay, saving both indexes."
+      }
+    },
+    {
+      "at": "00E7B4",
+      "count": 7,
+      "m": 8,
+      "x": 8,
+      "role": "Reload the next batch after a wait or a zero-delay bypass.",
+      "notes": {
+        "00E7BC": "Absent bit 4 use $1F47.",
+        "00E7BE": "Bit 4 of $0A0F overrides the next batch to eight.",
+        "00E7C3": "Return to the fetch loop."
+      }
+    },
+    {
+      "at": "00E7C6",
+      "count": 6,
+      "m": 8,
+      "x": 8,
+      "role": "Split command class and subcommand.",
+      "notes": {
+        "00E7C8": "Bits 7 and 6 both set select the attribute update.",
+        "00E7CA": "Otherwise double the low nibble for a near word in bank zero.",
+        "00E7CE": "Only thirteen contiguous words are established before the next code block."
+      }
+    },
+    {
+      "at": "00E7EB",
+      "count": 10,
+      "m": 8,
+      "x": 8,
+      "role": "Attribute update takes two independent bitfields.",
+      "notes": {
+        "00E7F1": "Set attribute bits 2..4 from the low three command bits.",
+        "00E7F9": "Set attribute bit 5 from request bit 6.",
+        "00E7FB": "This consumes no batch count."
+      }
+    },
+    {
+      "at": "00E9AD",
+      "count": 6,
+      "m": 8,
+      "x": 8,
+      "role": "Read one command or operand from a fixed bank.",
+      "notes": {
+        "00E9AD": "Push $06 then $27. The helper does not preserve an arbitrary incoming DBR.",
+        "00E9B1": "Read DBR $27 at the word in $68 plus unsigned Y.",
+        "00E9B3": "Y wraps as a byte unless another command rebases the pointer.",
+        "00E9B4": "Return with DBR $06. The caller explicitly tests A."
+      }
+    },
+    {
+      "at": "00E9F1",
+      "count": 5,
+      "m": 8,
+      "x": 8,
+      "role": "Poll the setup gate with a scheduler yield.",
+      "notes": {
+        "00E9F6": "Values $00..$3F return.",
+        "00E9F8": "Otherwise suspend once before the next check."
+      }
+    },
+    {
+      "at": "00E9FD",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Setup gate passed.",
+      "notes": {
+        "00E9FD": "Return to the bit-7 test."
+      }
+    },
+    {
+      "at": "00E9FE",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "Input reduction test.",
+      "notes": {
+        "00EA04": "Z set if neither upper nibble is active. No carry change."
+      }
+    },
+    {
+      "at": "00E7FE",
+      "count": 13,
+      "m": 8,
+      "x": 8,
+      "role": "0. Advance by one row and rebase the byte cursor.",
+      "notes": {
+        "00E80B": "Normalize the next base into $0800..$0FFF.",
+        "00E80D": "Clear the column word.",
+        "00E810": "Add unsigned Y to the stream base. The earlier addition of $20 supplies carry, clear for normalized bases.",
+        "00E816": "Restart Y at zero to make the next segment independently addressable.",
+        "00E818": "Continue decoding."
+      }
+    },
+    {
+      "at": "00E81B",
+      "count": 9,
+      "m": 8,
+      "x": 8,
+      "role": "1. Suspend once before testing input.",
+      "notes": {
+        "00E81B": "Increment the wait indicator.",
+        "00E81E": "Suspend even if input is already active.",
+        "00E821": "Read the union of upper input nibbles.",
+        "00E824": "Any accepted bit exits the wait.",
+        "00E82B": "Use the global phase bit to alternate a single record.",
+        "00E82D": "Write the set-phase entry."
+      }
+    },
+    {
+      "at": "00E832",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Keep waiting.",
+      "notes": {
+        "00E832": "Write the other phase.",
+        "00E835": "Yield before polling again."
+      }
+    },
+    {
+      "at": "00E83A",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Finish the input wait.",
+      "notes": {
+        "00E83A": "Clear the wait indicator.",
+        "00E83D": "Leave the clear-phase entry in the queue.",
+        "00E840": "Resume the stream in this admission."
+      }
+    },
+    {
+      "at": "00E843",
+      "count": 5,
+      "m": 8,
+      "x": 8,
+      "role": "2. Complete the request.",
+      "notes": {
+        "00E843": "Explicitly clear slot-three state. This is what the waiting callers poll.",
+        "00E846": "Clear the progress signal.",
+        "00E84B": "Leave the wait indicator at one even after termination.",
+        "00E84E": "End the active task and continue the scheduler, without returning through $EA07."
+      }
+    },
+    {
+      "at": "00E851",
+      "count": 8,
+      "m": 8,
+      "x": 8,
+      "role": "3. Advance the item index.",
+      "notes": {
+        "00E853": "Zero hidden B before loading the unsigned operand.",
+        "00E854": "Consume the step.",
+        "00E85B": "Save the 16-bit sum.",
+        "00E85F": "No ordinary output or delay."
+      }
+    },
+    {
+      "at": "00E862",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "4. Choose the first paired-record variant.",
+      "notes": {
+        "00E864": "Save one fixed control byte and join the common pair writer."
+      }
+    },
+    {
+      "at": "00E868",
+      "count": 35,
+      "m": 8,
+      "x": 8,
+      "role": "5. Second variant and common paired-record writer.",
+      "notes": {
+        "00E86C": "Both variants use this queue cursor.",
+        "00E870": "Write two headers six bytes apart.",
+        "00E882": "First destination uses current base plus index.",
+        "00E88F": "Second destination is one row later.",
+        "00E892": "Increment the column once for both.",
+        "00E8A8": "Fetch the second low byte from the stream.",
+        "00E8B7": "Commit twelve bytes as one pair.",
+        "00E8B9": "Skip the ordinary batch counter path."
+      }
+    },
+    {
+      "at": "00E8BC",
+      "count": 21,
+      "m": 8,
+      "x": 8,
+      "role": "6. Scroll until the next aligned row changes.",
+      "notes": {
+        "00E8BF": "Fetch a byte row count.",
+        "00E8C5": "First entry has byte A. The retry from $E8F0 has word A. Both clear carry and use M16.",
+        "00E8C7": "X remains byte-sized, so the gate is one byte.",
+        "00E8CA": "Gate zero allows every visit.",
+        "00E8D2": "A nonzero gate defers updates while the low three bits of $09CC are nonzero.",
+        "00E8D7": "Keep only the one-byte scroll rate.",
+        "00E8DC": "Advance the scroll word, even when the next comparison has not crossed a row.",
+        "00E8EB": "Compare eight-aligned positions, using the stored previous crossing as reference.",
+        "00E8ED": "Suspend for one scan on a closed gate or unchanged row."
+      }
+    },
+    {
+      "at": "00E8F2",
+      "count": 39,
+      "m": 16,
+      "x": 8,
+      "role": "Crossed one row. Queue a clear, then count completed crossings.",
+      "notes": {
+        "00E8F4": "Save the exact unrounded scroll word.",
+        "00E908": "Destination = $0800 | ((((scroll + $E0) & $FFF8) << 2) & $07FF).",
+        "00E914": "Payload length $40.",
+        "00E91D": "Set a word loop counter of 32.",
+        "00E929": "Clear one full row of words.",
+        "00E92D": "Recover the original byte X in A.",
+        "00E931": "Advance by four header bytes plus 64 payload bytes.",
+        "00E933": "Yield once for each submitted row.",
+        "00E939": "Retry until the byte count becomes zero. An initial zero needs 256 crossings.",
+        "00E941": "A nonzero inhibit byte skips the extra suspension.",
+        "00E943": "Optional final suspension.",
+        "00E946": "Return to the stream."
+      }
+    },
+    {
+      "at": "00E949",
+      "count": 6,
+      "m": 8,
+      "x": 8,
+      "role": "7. Read a wait operand on either branch.",
+      "notes": {
+        "00E94C": "First suspend once.",
+        "00E94F": "Determine whether to skip the requested duration.",
+        "00E952": "No upper input bits means wait for the operand's duration.",
+        "00E954": "Active input still consumes the operand."
+      }
+    },
+    {
+      "at": "00E959",
+      "count": 6,
+      "m": 8,
+      "x": 8,
+      "role": "Timed wait and common reload.",
+      "notes": {
+        "00E959": "Read delay, including a possible zero.",
+        "00E95C": "Zero becomes 256 ordinary scheduler admissions through predecrement.",
+        "00E95F": "Clear the wait indicator on either path.",
+        "00E965": "Reload the default batch size directly.",
+        "00E968": "Resume the stream."
+      }
+    },
+    {
+      "at": "00E96B",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "8. Replace item delay.",
+      "notes": {
+        "00E96B": "Read one byte.",
+        "00E970": "Zero here bypasses suspension at $E785."
+      }
+    },
+    {
+      "at": "00E973",
+      "count": 15,
+      "m": 8,
+      "x": 8,
+      "role": "9. Construct a new base from the stream and current scroll.",
+      "notes": {
+        "00E973": "Fetch the low byte.",
+        "00E978": "Fetch the high byte.",
+        "00E987": "Add four times (scroll & $01F8).",
+        "00E98B": "Restart the item index.",
+        "00E98F": "Continue decoding."
+      }
+    },
+    {
+      "at": "00E992",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "$A. Increment the progress byte.",
+      "notes": {
+        "00E995": "Yield once after incrementing.",
+        "00E998": "Continue decoding."
+      }
+    },
+    {
+      "at": "00E99B",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "$B. Set the progress byte.",
+      "notes": {
+        "00E99B": "Read its new value.",
+        "00E9A1": "Yield once after storing.",
+        "00E9A4": "Continue decoding."
+      }
+    },
+    {
+      "at": "00E9A7",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "$C. Treat a byte literally.",
+      "notes": {
+        "00E9A7": "Read one byte.",
+        "00E9AA": "Enter the ordinary writer even when bit 7 is set."
+      }
+    },
+    {
+      "at": "00E9B6",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Wait helper with zero low byte.",
+      "notes": {
+        "00E9BA": "Join the single-record writer."
+      }
+    },
+    {
+      "at": "00E9BC",
+      "count": 25,
+      "m": 8,
+      "x": 8,
+      "role": "Alternate wait phase and shared writer.",
+      "notes": {
+        "00E9C2": "Both variants set the same high byte.",
+        "00E9E0": "Use the ordinary destination calculation, leaving the index untouched.",
+        "00E9EE": "Advance the six-byte queue cursor."
+      }
+    },
+    {
+      "at": "008108",
+      "count": 18,
+      "m": 8,
+      "x": 8,
+      "role": "Ordinary scanner, including task slot three.",
+      "notes": {
+        "00810E": "State one uses the fresh entry without consuming the delay.",
+        "008112": "Only state two tests a delay.",
+        "008114": "Byte predecrement. Zero at entry becomes $FF.",
+        "008116": "Resume on the decrement to zero.",
+        "00811A": "Advance one $10-byte record.",
+        "00811F": "Offset $60, distinct from state address $0060, selects the special last slot.",
+        "008128": "Return to the scheduler poll."
+      }
+    },
+    {
+      "at": "008139",
+      "count": 8,
+      "m": 8,
+      "x": 8,
+      "role": "Fresh entry uses the initial stack.",
+      "notes": {
+        "008139": "Save the current slot offset, $30 here.",
+        "00813D": "Running state three.",
+        "008144": "Set S from $0066 for slot three.",
+        "008145": "Jump within bank $00 via the program-bank word at $0062 for this slot."
+      }
+    },
+    {
+      "at": "008148",
+      "count": 7,
+      "m": 8,
+      "x": 8,
+      "role": "Resume a saved task.",
+      "notes": {
+        "00814C": "State three again.",
+        "008152": "Install the suspended stack pointer.",
+        "008153": "Restore the saved status, including index width."
+      }
+    },
+    {
+      "at": "008154",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Resume with the task's index width.",
+      "notes": {
+        "008154": "Restore the byte stream cursor. Shown for an M8/X8 suspension. M16/X8 at $E8ED uses the same pulls.",
+        "008156": "Resume immediately after the suspension JSR."
+      }
+    },
+    {
+      "at": "008157",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "Common task completion.",
+      "notes": {
+        "00815B": "Clear the running slot and skip to the next scan position."
+      }
+    },
+    {
+      "at": "00815F",
+      "count": 7,
+      "m": 8,
+      "x": 8,
+      "role": "One-scan suspension.",
+      "notes": {
+        "00815F": "Preserve both indexes. M may be 16 on the scroll retry, with X still 8.",
+        "008166": "State two, delay one."
+      }
+    },
+    {
+      "at": "00816B",
+      "count": 13,
+      "m": 8,
+      "x": 8,
+      "role": "Variable suspension and shared save.",
+      "notes": {
+        "008170": "Move the requested delay from low A into hidden B.",
+        "008171": "State two occupies the low byte.",
+        "008177": "Store both bytes. One-scan suspension also reaches this path.",
+        "00817A": "Save S pointing below the saved flags.",
+        "00817E": "Continue scanning later slots without returning to the task yet."
+      }
+    },
+    {
+      "at": "02E5FF",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Window state lookup.",
+      "notes": {
+        "02E601": "Use the current +$02 as an even byte offset."
+      }
+    },
+    {
+      "at": "02E60C",
+      "count": 19,
+      "m": 8,
+      "x": 8,
+      "role": "Open each unequal extent by one before considering submission.",
+      "notes": {
+        "02E60C": "Clear the changed-extent counter.",
+        "02E613": "Skip width change if already at target.",
+        "02E61E": "Skip height change if already at target.",
+        "02E628": "Even a last increment delays submission until a call with no changes.",
+        "02E62C": "Use the message selector byte at window +$06, with D preserved by the request.",
+        "02E632": "Enter the wait state on the submitting call.",
+        "02E634": "Update the window using the same direct page."
+      }
+    },
+    {
+      "at": "02E638",
+      "count": 5,
+      "m": 8,
+      "x": 8,
+      "role": "Poll task state, independent of the progress indicators.",
+      "notes": {
+        "02E63B": "Wait for actual state zero.",
+        "02E63F": "Schedule closing without running its first decrement here."
+      }
+    },
+    {
+      "at": "00A4EE",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Stage $07 checkpoint route.",
+      "notes": {
+        "00A4F0": "Dispatch by the phase byte itself."
+      }
+    },
+    {
+      "at": "00A508",
+      "count": 9,
+      "m": 8,
+      "x": 8,
+      "role": "Arm a sixty-visit delay.",
+      "notes": {
+        "00A50D": "Bit 2 clear leaves this phase pending.",
+        "00A511": "Load 60.",
+        "00A513": "Run the route helper before selecting phase four."
+      }
+    },
+    {
+      "at": "00A51C",
+      "count": 10,
+      "m": 8,
+      "x": 8,
+      "role": "Submit selector $61 on countdown zero.",
+      "notes": {
+        "00A51E": "Wait on any nonzero result.",
+        "00A522": "Request directory index $21 with flag 6 set.",
+        "00A528": "Override the default scroll increment with one.",
+        "00A52B": "Enable the one-in-eight gate as well, before the task starts.",
+        "00A530": "Phase six polls completion."
+      }
+    },
+    {
+      "at": "00A533",
+      "count": 9,
+      "m": 8,
+      "x": 8,
+      "role": "Finish only after slot three becomes idle.",
+      "notes": {
+        "00A536": "Nonzero branches to the previous RTS.",
+        "00A53A": "Advance the outer state.",
+        "00A542": "Issue the next transition request.",
+        "00A545": "Enter the brightness descent service."
+      }
+    },
+    {
+      "at": "00BFF8",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Stage Select exit phases.",
+      "notes": {
+        "00BFFA": "Use the state byte as a direct offset."
+      }
+    },
+    {
+      "at": "00C005",
+      "count": 18,
+      "m": 8,
+      "x": 8,
+      "role": "Stage Select exit starts its own sequence.",
+      "notes": {
+        "00C011": "Request $A3. Index $23 skips the optional setup through bit 7.",
+        "00C017": "Initialize eight cycles independently of task completion.",
+        "00C028": "Advance to phase two."
+      }
+    },
+    {
+      "at": "00C02D",
+      "count": 7,
+      "m": 8,
+      "x": 8,
+      "role": "First half-cycle.",
+      "notes": {
+        "00C03A": "Schedule phase four."
+      }
+    },
+    {
+      "at": "00C03D",
+      "count": 8,
+      "m": 8,
+      "x": 8,
+      "role": "Second half-cycle.",
+      "notes": {
+        "00C048": "After eight cycles take the exit without a local $0060 poll."
+      }
+    },
+    {
+      "at": "00C04F",
+      "count": 7,
+      "m": 8,
+      "x": 8,
+      "role": "Exit after the final cycle.",
+      "notes": {
+        "00C057": "Request the next transition.",
+        "00C05C": "Schedule the countdown."
+      }
+    },
+    {
+      "at": "00AAD8",
+      "count": 5,
+      "m": 8,
+      "x": 8,
+      "role": "Fixed high-priority request.",
+      "notes": {
+        "00AADA": "$C2 selects word 2 with both flags and then enters phase four."
+      }
+    },
+    {
+      "at": "00AB72",
+      "count": 13,
+      "m": 8,
+      "x": 8,
+      "role": "Computed request temporarily using D zero.",
+      "notes": {
+        "00AB75": "Add $C2 to the record's +$36 as a byte.",
+        "00AB7B": "Submit the computed value. Restore D to $0D18 afterward.",
+        "00AB88": "State four selects the longer timer."
+      }
+    },
+    {
+      "at": "00AB8E",
+      "count": 5,
+      "m": 8,
+      "x": 8,
+      "role": "Common request continuation.",
+      "notes": {
+        "00AB90": "Store 60 or 120, then select phase six.",
+        "00AB96": "Continue the scene."
+      }
+    },
+    {
+      "at": "02D59D",
+      "count": 7,
+      "m": 8,
+      "x": 8,
+      "role": "Request on local timer expiry.",
+      "notes": {
+        "02D59F": "Skip while the decremented byte is nonzero.",
+        "02D5A7": "Selector $95 after advancing the state twice."
+      }
+    },
+    {
+      "at": "08AB58",
+      "count": 6,
+      "m": 8,
+      "x": 8,
+      "role": "Override only the rate.",
+      "notes": {
+        "08AB5A": "Request selector $E0.",
+        "08AB60": "Set the rate to one while leaving the one-in-eight gate disabled.",
+        "08AB65": "Continue through the local selector service."
+      }
+    },
+    {
+      "at": "2AB1EA",
+      "count": 7,
+      "m": 8,
+      "x": 8,
+      "role": "Dispatch a fixed record at $0DD8.",
+      "notes": {
+        "2AB1F1": "Offset in +$01. The service restores D before the next record write."
+      }
+    },
+    {
+      "at": "2AB1FE",
+      "count": 6,
+      "m": 8,
+      "x": 8,
+      "role": "Start with unequal selections.",
+      "notes": {
+        "2AB202": "Previous selection $FF differs from the initial zero."
+      }
+    },
+    {
+      "at": "2AB209",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "Compare selection bytes.",
+      "notes": {
+        "2AB20D": "A change reaches the request."
+      }
+    },
+    {
+      "at": "2AB210",
+      "count": 8,
+      "m": 8,
+      "x": 8,
+      "role": "Initial change request.",
+      "notes": {
+        "2AB214": "$E3 shares the $A3 stream. Its bit 6 additionally selects attribute bit 5.",
+        "2AB21E": "Continue in phase four."
+      }
+    },
+    {
+      "at": "2AB221",
+      "count": 13,
+      "m": 8,
+      "x": 8,
+      "role": "Process four counter values before phase six.",
+      "notes": {
+        "2AB22B": "Submit with D zero.",
+        "2AB232": "Count three down to zero, then advance."
+      }
+    },
+    {
+      "at": "2AB239",
+      "count": 13,
+      "m": 8,
+      "x": 8,
+      "role": "Phase-six gates and change detection.",
+      "notes": {
+        "2AB23C": "Either nonzero gate selects $E3.",
+        "2AB247": "A stable selection permits the indexed lookup.",
+        "2AB253": "A changed selection also submits $E3 after scheduling phase four."
+      }
+    },
+    {
+      "at": "2AB255",
+      "count": 12,
+      "m": 8,
+      "x": 8,
+      "role": "Stable selection maps to a computed request.",
+      "notes": {
+        "2AB258": "A nonnegative mapping is used directly.",
+        "2AB25C": "Other negative entries use $E3. $FF maps to nine.",
+        "2AB265": "Add $23 and set both flags. The $FF case becomes $EC.",
+        "2AB26B": "Return to phase two."
+      }
+    },
+    {
+      "at": "2AB26E",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Alternative selection request.",
+      "notes": {
+        "2AB270": "The entry has no local task-state guard."
+      }
+    },
+    {
+      "at": "02E7B4",
+      "count": 10,
+      "m": 8,
+      "x": 8,
+      "role": "Construct a window record before dispatching the selector.",
+      "notes": {
+        "02E7B4": "Preserve the selector in absolute scratch.",
+        "02E7C3": "Horizontal target $58 and vertical target $30.",
+        "02E7CB": "Allocate a $20-byte type 1 record. Return M8/X16."
+      }
+    },
+    {
+      "at": "02E7CF",
+      "count": 25,
+      "m": 8,
+      "x": 16,
+      "role": "A slot is required for this route, distinct from direct requests.",
+      "notes": {
+        "02E7CF": "On exhaustion skip the record and lock writes.",
+        "02E7D6": "Type 1 ID $2A.",
+        "02E7EA": "Raise bit 7 while the window is active.",
+        "02E7FC": "Store the horizontal extent target.",
+        "02E802": "Store the vertical extent target.",
+        "02E808": "Write the original selector to window +$06.",
+        "02E80F": "Clear bit zero even after failure."
+      }
+    },
+    {
+      "at": "00DA97",
+      "count": 13,
+      "m": 8,
+      "x": 8,
+      "role": "Forty slots from $1818 to $1CF8.",
+      "notes": {
+        "00DA9F": "A zero header word returns through the shared success exit.",
+        "00DAA7": "$1D18 is exclusive.",
+        "00DAAE": "Return A=1 and Z clear."
+      }
+    },
+    {
+      "at": "00DAFF",
+      "count": 2,
+      "m": 16,
+      "x": 16,
+      "role": "Successful allocation.",
+      "notes": {
+        "00DAFF": "Set M and Z. Keep X16."
+      }
+    },
+    {
+      "at": "80D008",
+      "count": 19,
+      "m": 8,
+      "x": 8,
+      "role": "Ordinary type 1 scan in the $80 mirror.",
+      "notes": {
+        "80D00D": "Install this record as D.",
+        "80D01C": "Twice ID $2A selects offset $54."
+      }
+    },
+    {
+      "at": "80F7A9",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Window bridge.",
+      "notes": {
+        "80F7A9": "Call with D at the window record."
+      }
+    },
+    {
+      "at": "02E50F",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Separate setup and active phases.",
+      "notes": {
+        "02E513": "Nonzero main phase enters the active table."
+      }
+    },
+    {
+      "at": "02E516",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Select an initialization step.",
+      "notes": {
+        "02E518": "Initial table uses the same +$02 byte."
+      }
+    },
+    {
+      "at": "02E5CD",
+      "count": 7,
+      "m": 8,
+      "x": 8,
+      "role": "Select initial extents.",
+      "notes": {
+        "02E5CD": "Test the two continuation cases.",
+        "02E5D0": "On an ordinary route clear both extents.",
+        "02E5D8": "A continuation begins at target size."
+      }
+    },
+    {
+      "at": "02E5DC",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Ordinary window.",
+      "notes": {
+        "02E5DC": "Start from zero."
+      }
+    },
+    {
+      "at": "02E642",
+      "count": 20,
+      "m": 8,
+      "x": 8,
+      "role": "Window closing and lock release.",
+      "notes": {
+        "02E642": "Retest the stage and checkpoint.",
+        "02E645": "Continuation bypasses both decrements.",
+        "02E651": "Shrink width only when nonzero.",
+        "02E65A": "Shrink height independently.",
+        "02E661": "Exactly one changed extent permits progression. From (88,48) this first occurs on closing visit 49.",
+        "02E666": "Wait for zero here, stricter than the worker's below-$40 gate.",
+        "02E66E": "Clear the window lock after the text slot is already idle."
+      }
+    },
+    {
+      "at": "02E6B2",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Keep shrinking or return from a resource wait.",
+      "notes": {
+        "02E6B2": "Refresh the current extents."
+      }
+    },
+    {
+      "at": "02E813",
+      "count": 7,
+      "m": 8,
+      "x": 8,
+      "role": "Continuation test.",
+      "notes": {
+        "02E816": "Stage zero returns Z set.",
+        "02E81A": "Other stages except five return Z clear.",
+        "02E81F": "Stage five also requires checkpoint six."
+      }
+    }
+  ],
+  "fields": [
+    {
+      "base": "Low WRAM mirror",
+      "offset": "$0060",
+      "size": 1,
+      "meaning": "Task slot three. 0 idle, 1 fresh, 2 suspended, 3 running.",
+      "refs": [
+        "00EA28",
+        "0081A8",
+        "00813D",
+        "008177",
+        "00E843",
+        "00A533",
+        "02E638"
+      ]
+    },
+    {
+      "base": "Low WRAM mirror",
+      "offset": "$0061",
+      "size": 1,
+      "meaning": "Suspension delay in ordinary admissions.",
+      "refs": [
+        "008114",
+        "008177"
+      ]
+    },
+    {
+      "base": "Low WRAM mirror",
+      "offset": "$0062",
+      "size": 2,
+      "meaning": "Fresh entry in program bank zero.",
+      "refs": [
+        "0081A3",
+        "008145"
+      ]
+    },
+    {
+      "base": "Low WRAM mirror",
+      "offset": "$0064",
+      "size": 2,
+      "meaning": "Saved stack top.",
+      "refs": [
+        "00817A",
+        "008150"
+      ]
+    },
+    {
+      "base": "Low WRAM mirror",
+      "offset": "$0066",
+      "size": 2,
+      "meaning": "Initial stack top.",
+      "refs": [
+        "00813F",
+        "008142"
+      ]
+    },
+    {
+      "base": "Low WRAM mirror",
+      "offset": "$0068",
+      "size": 2,
+      "meaning": "Worker stream pointer, DBR $27 during fetch. Y is a byte offset.",
+      "refs": [
+        "00E6DA",
+        "00E812",
+        "00E9B1"
+      ]
+    },
+    {
+      "base": "Low WRAM mirror",
+      "offset": "$006A",
+      "size": 2,
+      "meaning": "Destination base. No unconditional reset on fresh task entry.",
+      "refs": [
+        "00E80B",
+        "00E989"
+      ]
+    },
+    {
+      "base": "Low WRAM mirror",
+      "offset": "$006C",
+      "size": 2,
+      "meaning": "Column index.",
+      "refs": [
+        "00E6DC",
+        "00E72A",
+        "00E85B"
+      ]
+    },
+    {
+      "base": "Low WRAM mirror",
+      "offset": "$006E",
+      "size": 1,
+      "meaning": "Current attribute byte.",
+      "refs": [
+        "00E6DE",
+        "00E7F9"
+      ]
+    },
+    {
+      "base": "Low WRAM mirror",
+      "offset": "$006F",
+      "size": 1,
+      "meaning": "Item delay. Zero suppresses suspension.",
+      "refs": [
+        "00E6F4",
+        "00E783",
+        "00E96E"
+      ]
+    },
+    {
+      "base": "Low WRAM mirror",
+      "offset": "$00A5",
+      "size": 1,
+      "meaning": "Queue byte cursor, advanced by 6, 12 or 68.",
+      "refs": [
+        "00E737",
+        "00E8B7",
+        "00E931"
+      ]
+    },
+    {
+      "base": "Low WRAM mirror",
+      "offset": "$0600",
+      "size": 6,
+      "meaning": "Ordinary queue entry. Type byte, little-endian destination, length byte, payload word.",
+      "refs": [
+        "00E714",
+        "00E727",
+        "00E730",
+        "00E70A"
+      ]
+    },
+    {
+      "base": "Low WRAM mirror",
+      "offset": "$00BF",
+      "size": 2,
+      "meaning": "Vertical scroll offset.",
+      "refs": [
+        "00E6E7",
+        "00E8DC",
+        "00E97F"
+      ]
+    },
+    {
+      "base": "Low WRAM mirror",
+      "offset": "$1F38",
+      "size": 1,
+      "meaning": "Setup gate. Window lock release requires zero, worker permits $00..$3F.",
+      "refs": [
+        "02E663",
+        "00E9F1"
+      ]
+    },
+    {
+      "base": "Low WRAM mirror",
+      "offset": "$1F3F",
+      "size": 1,
+      "meaning": "Window lock in bit 7. Independent of the task state.",
+      "refs": [
+        "02E7EA",
+        "02E66E"
+      ]
+    },
+    {
+      "base": "Low WRAM mirror",
+      "offset": "$1F46",
+      "size": 1,
+      "meaning": "Bits 0..5 directory index, 6 attribute priority, 7 skip optional setup.",
+      "refs": [
+        "00EA0D",
+        "00E6BB",
+        "00E6D0",
+        "00E7F6"
+      ]
+    },
+    {
+      "base": "Low WRAM mirror",
+      "offset": "$1F47",
+      "size": 1,
+      "meaning": "Default batch size, initialized to one.",
+      "refs": [
+        "00EA18",
+        "00E6F8",
+        "00E962"
+      ]
+    },
+    {
+      "base": "Low WRAM mirror",
+      "offset": "$1F48",
+      "size": 1,
+      "meaning": "Scroll increment. Default two, overridden to one on two paths.",
+      "refs": [
+        "00EA1D",
+        "00A528",
+        "08AB60",
+        "00E8D4"
+      ]
+    },
+    {
+      "base": "Low WRAM mirror",
+      "offset": "$1F49",
+      "size": 1,
+      "meaning": "Secondary output gate reset to zero.",
+      "refs": [
+        "00EA10",
+        "00E739"
+      ]
+    },
+    {
+      "base": "Low WRAM mirror",
+      "offset": "$1F4A",
+      "size": 1,
+      "meaning": "Remaining ordinary items in this batch.",
+      "refs": [
+        "00E6FB",
+        "00E77B",
+        "00E7C0"
+      ]
+    },
+    {
+      "base": "Low WRAM mirror",
+      "offset": "$1F4B",
+      "size": 1,
+      "meaning": "If nonzero, scroll only when $09CC & 7 is zero.",
+      "refs": [
+        "00EA13",
+        "00A52B",
+        "00E8C7"
+      ]
+    },
+    {
+      "base": "Low WRAM mirror",
+      "offset": "$1F4C",
+      "size": 2,
+      "meaning": "Scroll at previous crossing.",
+      "refs": [
+        "00E6E9",
+        "00E8E3",
+        "00E8F4"
+      ]
+    },
+    {
+      "base": "Low WRAM mirror",
+      "offset": "$1F4E",
+      "size": 1,
+      "meaning": "Remaining rows.",
+      "refs": [
+        "00E8C2",
+        "00E936"
+      ]
+    },
+    {
+      "base": "Low WRAM mirror",
+      "offset": "$1F50",
+      "size": 1,
+      "meaning": "Progress signal corresponding to host Visible.",
+      "refs": [
+        "00E992",
+        "00E99E",
+        "00E846"
+      ]
+    },
+    {
+      "base": "Low WRAM mirror",
+      "offset": "$1F51",
+      "size": 1,
+      "meaning": "Wait indicator corresponding to host Mouth. Ends at one.",
+      "refs": [
+        "00E81B",
+        "00E83A",
+        "00E84B"
+      ]
+    },
+    {
+      "base": "Low WRAM mirror",
+      "offset": "$1F75",
+      "size": 2,
+      "meaning": "Nonzero preserves scroll words across startup.",
+      "refs": [
+        "00E6E0"
+      ]
+    },
+    {
+      "base": "Current slot direct page",
+      "offset": "+$06",
+      "size": 1,
+      "meaning": "Window selector copied from absolute scratch at allocation.",
+      "refs": [
+        "02E808",
+        "02E62A"
+      ]
+    },
+    {
+      "base": "Current slot direct page",
+      "offset": "+$07",
+      "size": 2,
+      "meaning": "Window target extents, width then height in bytes.",
+      "refs": [
+        "02E7FC",
+        "02E802"
+      ]
+    },
+    {
+      "base": "Current slot direct page",
+      "offset": "+$1A",
+      "size": 2,
+      "meaning": "Current extent bytes. A fresh (0,0) opening submits on call 89.",
+      "refs": [
+        "02E618",
+        "02E623"
+      ]
+    },
+    {
+      "base": "ROM bank $06",
+      "offset": "$9915",
+      "size": 1,
+      "meaning": "Last byte of a nine-byte record at $06:990D. Entries 2 and 7 hold $80 and $FF respectively.",
+      "refs": [
+        "2AB255"
+      ]
+    }
+  ],
+  "pointers": [
+    {
+      "at": "00EA2F",
+      "width": 2,
+      "target": "0081A0",
+      "use": "00EA2E",
+      "meaning": "Install that address at $0062 and write $0101 at $0060. No availability test.",
+      "bank": "00"
+    },
+    {
+      "at": "00EA2C",
+      "width": 2,
+      "target": "00E6B3",
+      "use": "00EA2B",
+      "meaning": "Near entry copied through $81A0 to $0062. The scheduler dispatches it in bank $00.",
+      "bank": "00"
+    },
+    {
+      "at": "00E6B6",
+      "width": 2,
+      "target": "00E9F1",
+      "use": "00E6B5",
+      "meaning": "Yield until the unsigned setup gate is below $40.",
+      "bank": "00"
+    },
+    {
+      "at": "00E6C0",
+      "width": 2,
+      "target": "008713",
+      "use": "00E6BF",
+      "meaning": "Submit setup entry at byte offset $0E.",
+      "bank": "00"
+    },
+    {
+      "at": "00E6C3",
+      "width": 2,
+      "target": "00815F",
+      "use": "00E6C2",
+      "meaning": "Always suspend once before applying the sequence, including when bit 7 was set.",
+      "bank": "00"
+    },
+    {
+      "at": "00E6FF",
+      "width": 2,
+      "target": "00E9AD",
+      "use": "00E6FE",
+      "meaning": "Read one byte and advance the eight-bit cursor.",
+      "bank": "00"
+    },
+    {
+      "at": "00E706",
+      "width": 2,
+      "target": "00E7C6",
+      "use": "00E705",
+      "meaning": "Bit 7 set enters command decoding.",
+      "bank": "00"
+    },
+    {
+      "at": "00E6D7",
+      "width": 3,
+      "target": "27D800",
+      "use": "00E6D6",
+      "meaning": "Long directory operand. Entries are near addresses in bank $27."
+    },
+    {
+      "at": "00E781",
+      "width": 2,
+      "target": "00E6FE",
+      "use": "00E780",
+      "meaning": "Continue fetching without a scheduler yield.",
+      "bank": "00"
+    },
+    {
+      "at": "00E797",
+      "width": 3,
+      "target": "08CB42",
+      "use": "00E796",
+      "meaning": "Choose a control value in 1..4 when secondary output is enabled."
+    },
+    {
+      "at": "00E7A4",
+      "width": 2,
+      "target": "008507",
+      "use": "00E7A3",
+      "meaning": "Submit the auxiliary request, preserving the stream index around this path.",
+      "bank": "00"
+    },
+    {
+      "at": "00E7AA",
+      "width": 2,
+      "target": "00E9FE",
+      "use": "00E7A9",
+      "meaning": "Test the upper nibble of either input byte.",
+      "bank": "00"
+    },
+    {
+      "at": "00E7B2",
+      "width": 2,
+      "target": "00816B",
+      "use": "00E7B1",
+      "meaning": "Suspend for the selected delay, saving both indexes.",
+      "bank": "00"
+    },
+    {
+      "at": "00E7C4",
+      "width": 2,
+      "target": "00E6FE",
+      "use": "00E7C3",
+      "meaning": "Return to the fetch loop.",
+      "bank": "00"
+    },
+    {
+      "at": "00E7FC",
+      "width": 2,
+      "target": "00E6FE",
+      "use": "00E7FB",
+      "meaning": "This consumes no batch count.",
+      "bank": "00"
+    },
+    {
+      "at": "00E9F9",
+      "width": 2,
+      "target": "00815F",
+      "use": "00E9F8",
+      "meaning": "Otherwise suspend once before the next check.",
+      "bank": "00"
+    },
+    {
+      "at": "00E7D1",
+      "width": 2,
+      "target": "00E7FE",
+      "use": "00E7CE",
+      "meaning": "Bank $00 word at byte offset $00. Rebase for next row.",
+      "bank": "00"
+    },
+    {
+      "at": "00E7D3",
+      "width": 2,
+      "target": "00E81B",
+      "use": "00E7CE",
+      "meaning": "Bank $00 word at byte offset $02. Wait for input.",
+      "bank": "00"
+    },
+    {
+      "at": "00E7D5",
+      "width": 2,
+      "target": "00E843",
+      "use": "00E7CE",
+      "meaning": "Bank $00 word at byte offset $04. Terminate task.",
+      "bank": "00"
+    },
+    {
+      "at": "00E7D7",
+      "width": 2,
+      "target": "00E851",
+      "use": "00E7CE",
+      "meaning": "Bank $00 word at byte offset $06. Add unsigned operand to item index.",
+      "bank": "00"
+    },
+    {
+      "at": "00E7D9",
+      "width": 2,
+      "target": "00E862",
+      "use": "00E7CE",
+      "meaning": "Bank $00 word at byte offset $08. Paired record variant A.",
+      "bank": "00"
+    },
+    {
+      "at": "00E7DB",
+      "width": 2,
+      "target": "00E868",
+      "use": "00E7CE",
+      "meaning": "Bank $00 word at byte offset $0A. Paired record variant B.",
+      "bank": "00"
+    },
+    {
+      "at": "00E7DD",
+      "width": 2,
+      "target": "00E8BC",
+      "use": "00E7CE",
+      "meaning": "Bank $00 word at byte offset $0C. Scroll and clear rows.",
+      "bank": "00"
+    },
+    {
+      "at": "00E7DF",
+      "width": 2,
+      "target": "00E949",
+      "use": "00E7CE",
+      "meaning": "Bank $00 word at byte offset $0E. Timed or skipped wait.",
+      "bank": "00"
+    },
+    {
+      "at": "00E7E1",
+      "width": 2,
+      "target": "00E96B",
+      "use": "00E7CE",
+      "meaning": "Bank $00 word at byte offset $10. Set nonzero or zero item delay.",
+      "bank": "00"
+    },
+    {
+      "at": "00E7E3",
+      "width": 2,
+      "target": "00E973",
+      "use": "00E7CE",
+      "meaning": "Bank $00 word at byte offset $12. Set base position.",
+      "bank": "00"
+    },
+    {
+      "at": "00E7E5",
+      "width": 2,
+      "target": "00E992",
+      "use": "00E7CE",
+      "meaning": "Bank $00 word at byte offset $14. Increment signal.",
+      "bank": "00"
+    },
+    {
+      "at": "00E7E7",
+      "width": 2,
+      "target": "00E99B",
+      "use": "00E7CE",
+      "meaning": "Bank $00 word at byte offset $16. Replace signal.",
+      "bank": "00"
+    },
+    {
+      "at": "00E7E9",
+      "width": 2,
+      "target": "00E9A7",
+      "use": "00E7CE",
+      "meaning": "Bank $00 word at byte offset $18. Quote the next byte.",
+      "bank": "00"
+    },
+    {
+      "at": "00E819",
+      "width": 2,
+      "target": "00E6FE",
+      "use": "00E818",
+      "meaning": "Continue decoding.",
+      "bank": "00"
+    },
+    {
+      "at": "00E81F",
+      "width": 2,
+      "target": "00815F",
+      "use": "00E81E",
+      "meaning": "Suspend even if input is already active.",
+      "bank": "00"
+    },
+    {
+      "at": "00E822",
+      "width": 2,
+      "target": "00E9FE",
+      "use": "00E821",
+      "meaning": "Read the union of upper input nibbles.",
+      "bank": "00"
+    },
+    {
+      "at": "00E82E",
+      "width": 2,
+      "target": "00E9BC",
+      "use": "00E82D",
+      "meaning": "Write the set-phase entry.",
+      "bank": "00"
+    },
+    {
+      "at": "00E833",
+      "width": 2,
+      "target": "00E9B6",
+      "use": "00E832",
+      "meaning": "Write the other phase.",
+      "bank": "00"
+    },
+    {
+      "at": "00E836",
+      "width": 2,
+      "target": "00815F",
+      "use": "00E835",
+      "meaning": "Yield before polling again.",
+      "bank": "00"
+    },
+    {
+      "at": "00E83E",
+      "width": 2,
+      "target": "00E9B6",
+      "use": "00E83D",
+      "meaning": "Leave the clear-phase entry in the queue.",
+      "bank": "00"
+    },
+    {
+      "at": "00E841",
+      "width": 2,
+      "target": "00E6FE",
+      "use": "00E840",
+      "meaning": "Resume the stream in this admission.",
+      "bank": "00"
+    },
+    {
+      "at": "00E84F",
+      "width": 2,
+      "target": "008157",
+      "use": "00E84E",
+      "meaning": "End the active task and continue the scheduler, without returning through $EA07.",
+      "bank": "00"
+    },
+    {
+      "at": "00E855",
+      "width": 2,
+      "target": "00E9AD",
+      "use": "00E854",
+      "meaning": "Consume the step.",
+      "bank": "00"
+    },
+    {
+      "at": "00E860",
+      "width": 2,
+      "target": "00E6FE",
+      "use": "00E85F",
+      "meaning": "No ordinary output or delay.",
+      "bank": "00"
+    },
+    {
+      "at": "00E8A9",
+      "width": 2,
+      "target": "00E9AD",
+      "use": "00E8A8",
+      "meaning": "Fetch the second low byte from the stream.",
+      "bank": "00"
+    },
+    {
+      "at": "00E8BA",
+      "width": 2,
+      "target": "00E6FE",
+      "use": "00E8B9",
+      "meaning": "Skip the ordinary batch counter path.",
+      "bank": "00"
+    },
+    {
+      "at": "00E8C0",
+      "width": 2,
+      "target": "00E9AD",
+      "use": "00E8BF",
+      "meaning": "Fetch a byte row count.",
+      "bank": "00"
+    },
+    {
+      "at": "00E8EE",
+      "width": 2,
+      "target": "00815F",
+      "use": "00E8ED",
+      "meaning": "Suspend for one scan on a closed gate or unchanged row.",
+      "bank": "00"
+    },
+    {
+      "at": "00E934",
+      "width": 2,
+      "target": "00815F",
+      "use": "00E933",
+      "meaning": "Yield once for each submitted row.",
+      "bank": "00"
+    },
+    {
+      "at": "00E944",
+      "width": 2,
+      "target": "00815F",
+      "use": "00E943",
+      "meaning": "Optional final suspension.",
+      "bank": "00"
+    },
+    {
+      "at": "00E947",
+      "width": 2,
+      "target": "00E6FE",
+      "use": "00E946",
+      "meaning": "Return to the stream.",
+      "bank": "00"
+    },
+    {
+      "at": "00E94D",
+      "width": 2,
+      "target": "00815F",
+      "use": "00E94C",
+      "meaning": "First suspend once.",
+      "bank": "00"
+    },
+    {
+      "at": "00E950",
+      "width": 2,
+      "target": "00E9FE",
+      "use": "00E94F",
+      "meaning": "Determine whether to skip the requested duration.",
+      "bank": "00"
+    },
+    {
+      "at": "00E955",
+      "width": 2,
+      "target": "00E9AD",
+      "use": "00E954",
+      "meaning": "Active input still consumes the operand.",
+      "bank": "00"
+    },
+    {
+      "at": "00E95A",
+      "width": 2,
+      "target": "00E9AD",
+      "use": "00E959",
+      "meaning": "Read delay, including a possible zero.",
+      "bank": "00"
+    },
+    {
+      "at": "00E95D",
+      "width": 2,
+      "target": "00816B",
+      "use": "00E95C",
+      "meaning": "Zero becomes 256 ordinary scheduler admissions through predecrement.",
+      "bank": "00"
+    },
+    {
+      "at": "00E969",
+      "width": 2,
+      "target": "00E6FE",
+      "use": "00E968",
+      "meaning": "Resume the stream.",
+      "bank": "00"
+    },
+    {
+      "at": "00E96C",
+      "width": 2,
+      "target": "00E9AD",
+      "use": "00E96B",
+      "meaning": "Read one byte.",
+      "bank": "00"
+    },
+    {
+      "at": "00E971",
+      "width": 2,
+      "target": "00E6FE",
+      "use": "00E970",
+      "meaning": "Zero here bypasses suspension at $E785.",
+      "bank": "00"
+    },
+    {
+      "at": "00E974",
+      "width": 2,
+      "target": "00E9AD",
+      "use": "00E973",
+      "meaning": "Fetch the low byte.",
+      "bank": "00"
+    },
+    {
+      "at": "00E979",
+      "width": 2,
+      "target": "00E9AD",
+      "use": "00E978",
+      "meaning": "Fetch the high byte.",
+      "bank": "00"
+    },
+    {
+      "at": "00E990",
+      "width": 2,
+      "target": "00E6FE",
+      "use": "00E98F",
+      "meaning": "Continue decoding.",
+      "bank": "00"
+    },
+    {
+      "at": "00E996",
+      "width": 2,
+      "target": "00815F",
+      "use": "00E995",
+      "meaning": "Yield once after incrementing.",
+      "bank": "00"
+    },
+    {
+      "at": "00E999",
+      "width": 2,
+      "target": "00E6FE",
+      "use": "00E998",
+      "meaning": "Continue decoding.",
+      "bank": "00"
+    },
+    {
+      "at": "00E99C",
+      "width": 2,
+      "target": "00E9AD",
+      "use": "00E99B",
+      "meaning": "Read its new value.",
+      "bank": "00"
+    },
+    {
+      "at": "00E9A2",
+      "width": 2,
+      "target": "00815F",
+      "use": "00E9A1",
+      "meaning": "Yield once after storing.",
+      "bank": "00"
+    },
+    {
+      "at": "00E9A5",
+      "width": 2,
+      "target": "00E6FE",
+      "use": "00E9A4",
+      "meaning": "Continue decoding.",
+      "bank": "00"
+    },
+    {
+      "at": "00E9A8",
+      "width": 2,
+      "target": "00E9AD",
+      "use": "00E9A7",
+      "meaning": "Read one byte.",
+      "bank": "00"
+    },
+    {
+      "at": "00E9AB",
+      "width": 2,
+      "target": "00E708",
+      "use": "00E9AA",
+      "meaning": "Enter the ordinary writer even when bit 7 is set.",
+      "bank": "00"
+    },
+    {
+      "at": "008129",
+      "width": 2,
+      "target": "0080F8",
+      "use": "008128",
+      "meaning": "Return to the scheduler poll.",
+      "bank": "00"
+    },
+    {
+      "at": "02E604",
+      "width": 2,
+      "target": "02E60C",
+      "use": "02E601",
+      "meaning": "Bank $02 word at byte offset $00. Open.",
+      "bank": "02"
+    },
+    {
+      "at": "02E606",
+      "width": 2,
+      "target": "02E638",
+      "use": "02E601",
+      "meaning": "Bank $02 word at byte offset $02. Wait for task completion.",
+      "bank": "02"
+    },
+    {
+      "at": "02E608",
+      "width": 2,
+      "target": "02E642",
+      "use": "02E601",
+      "meaning": "Bank $02 word at byte offset $04. Close or continue.",
+      "bank": "02"
+    },
+    {
+      "at": "02E60A",
+      "width": 2,
+      "target": "02E6B6",
+      "use": "02E601",
+      "meaning": "Bank $02 word at byte offset $06. Final cleanup.",
+      "bank": "02"
+    },
+    {
+      "at": "02E62D",
+      "width": 3,
+      "target": "00EA07",
+      "use": "02E62C",
+      "meaning": "Use the message selector byte at window +$06, with D preserved by the request."
+    },
+    {
+      "at": "02E635",
+      "width": 2,
+      "target": "02E6E0",
+      "use": "02E634",
+      "meaning": "Update the window using the same direct page.",
+      "bank": "02"
+    },
+    {
+      "at": "00A4F3",
+      "width": 2,
+      "target": "00A4FB",
+      "use": "00A4F0",
+      "meaning": "Bank $00 word at byte offset $00. Initial wait.",
+      "bank": "00"
+    },
+    {
+      "at": "00A4F5",
+      "width": 2,
+      "target": "00A508",
+      "use": "00A4F0",
+      "meaning": "Bank $00 word at byte offset $02. Wait for bit 2.",
+      "bank": "00"
+    },
+    {
+      "at": "00A4F7",
+      "width": 2,
+      "target": "00A51C",
+      "use": "00A4F0",
+      "meaning": "Bank $00 word at byte offset $04. Timed request.",
+      "bank": "00"
+    },
+    {
+      "at": "00A4F9",
+      "width": 2,
+      "target": "00A533",
+      "use": "00A4F0",
+      "meaning": "Bank $00 word at byte offset $06. Poll the task.",
+      "bank": "00"
+    },
+    {
+      "at": "00A514",
+      "width": 3,
+      "target": "15F979",
+      "use": "00A513",
+      "meaning": "Run the route helper before selecting phase four."
+    },
+    {
+      "at": "00A523",
+      "width": 3,
+      "target": "00EA07",
+      "use": "00A522",
+      "meaning": "Request directory index $21 with flag 6 set."
+    },
+    {
+      "at": "00A543",
+      "width": 2,
+      "target": "0084EF",
+      "use": "00A542",
+      "meaning": "Issue the next transition request.",
+      "bank": "00"
+    },
+    {
+      "at": "00A546",
+      "width": 2,
+      "target": "008619",
+      "use": "00A545",
+      "meaning": "Enter the brightness descent service.",
+      "bank": "00"
+    },
+    {
+      "at": "00BFFD",
+      "width": 2,
+      "target": "00C005",
+      "use": "00BFFA",
+      "meaning": "Bank $00 word at byte offset $00. Submit once.",
+      "bank": "00"
+    },
+    {
+      "at": "00BFFF",
+      "width": 2,
+      "target": "00C02D",
+      "use": "00BFFA",
+      "meaning": "Bank $00 word at byte offset $02. First half-cycle.",
+      "bank": "00"
+    },
+    {
+      "at": "00C001",
+      "width": 2,
+      "target": "00C03D",
+      "use": "00BFFA",
+      "meaning": "Bank $00 word at byte offset $04. Second half-cycle.",
+      "bank": "00"
+    },
+    {
+      "at": "00C003",
+      "width": 2,
+      "target": "00C05F",
+      "use": "00BFFA",
+      "meaning": "Bank $00 word at byte offset $06. Subsequent countdown.",
+      "bank": "00"
+    },
+    {
+      "at": "00C012",
+      "width": 3,
+      "target": "00EA07",
+      "use": "00C011",
+      "meaning": "Request $A3. Index $23 skips the optional setup through bit 7."
+    },
+    {
+      "at": "00C058",
+      "width": 2,
+      "target": "0084EF",
+      "use": "00C057",
+      "meaning": "Request the next transition.",
+      "bank": "00"
+    },
+    {
+      "at": "00AADB",
+      "width": 3,
+      "target": "00EA07",
+      "use": "00AADA",
+      "meaning": "$C2 selects word 2 with both flags and then enters phase four."
+    },
+    {
+      "at": "00AB7C",
+      "width": 3,
+      "target": "00EA07",
+      "use": "00AB7B",
+      "meaning": "Submit the computed value. Restore D to $0D18 afterward."
+    },
+    {
+      "at": "00AB97",
+      "width": 2,
+      "target": "00ACFF",
+      "use": "00AB96",
+      "meaning": "Continue the scene.",
+      "bank": "00"
+    },
+    {
+      "at": "02D5A8",
+      "width": 3,
+      "target": "00EA07",
+      "use": "02D5A7",
+      "meaning": "Selector $95 after advancing the state twice."
+    },
+    {
+      "at": "08AB5B",
+      "width": 3,
+      "target": "00EA07",
+      "use": "08AB5A",
+      "meaning": "Request selector $E0."
+    },
+    {
+      "at": "08AB66",
+      "width": 2,
+      "target": "08C65A",
+      "use": "08AB65",
+      "meaning": "Continue through the local selector service.",
+      "bank": "08"
+    },
+    {
+      "at": "2AB1F6",
+      "width": 2,
+      "target": "2AB1FE",
+      "use": "2AB1F1",
+      "meaning": "Bank $2A word at byte offset $00. Initialize selection.",
+      "bank": "2A"
+    },
+    {
+      "at": "2AB1F8",
+      "width": 2,
+      "target": "2AB209",
+      "use": "2AB1F1",
+      "meaning": "Bank $2A word at byte offset $02. Detect change.",
+      "bank": "2A"
+    },
+    {
+      "at": "2AB1FA",
+      "width": 2,
+      "target": "2AB221",
+      "use": "2AB1F1",
+      "meaning": "Bank $2A word at byte offset $04. Update counter.",
+      "bank": "2A"
+    },
+    {
+      "at": "2AB1FC",
+      "width": 2,
+      "target": "2AB239",
+      "use": "2AB1F1",
+      "meaning": "Bank $2A word at byte offset $06. Inspect selection.",
+      "bank": "2A"
+    },
+    {
+      "at": "2AB215",
+      "width": 3,
+      "target": "00EA07",
+      "use": "2AB214",
+      "meaning": "$E3 shares the $A3 stream. Its bit 6 additionally selects attribute bit 5."
+    },
+    {
+      "at": "2AB22C",
+      "width": 3,
+      "target": "008665",
+      "use": "2AB22B",
+      "meaning": "Submit with D zero."
+    },
+    {
+      "at": "2AB266",
+      "width": 3,
+      "target": "00EA07",
+      "use": "2AB265",
+      "meaning": "Add $23 and set both flags. The $FF case becomes $EC."
+    },
+    {
+      "at": "2AB256",
+      "width": 2,
+      "target": "069915",
+      "use": "2AB255",
+      "meaning": "Absolute selection table under the normal data bank $06.",
+      "bank": "06"
+    },
+    {
+      "at": "2AB271",
+      "width": 3,
+      "target": "00EA07",
+      "use": "2AB270",
+      "meaning": "The entry has no local task-state guard."
+    },
+    {
+      "at": "02E7CC",
+      "width": 3,
+      "target": "00DA97",
+      "use": "02E7CB",
+      "meaning": "Allocate a $20-byte type 1 record. Return M8/X16."
+    },
+    {
+      "at": "80F6A7",
+      "width": 2,
+      "target": "80F7A9",
+      "use": "80D01C",
+      "meaning": "Type 1 ID $2A. Bank $80 mirrors $00 here.",
+      "bank": "80"
+    },
+    {
+      "at": "80F7AA",
+      "width": 3,
+      "target": "02E50F",
+      "use": "80F7A9",
+      "meaning": "Call with D at the window record."
+    },
+    {
+      "at": "02E514",
+      "width": 2,
+      "target": "02E5FF",
+      "use": "02E513",
+      "meaning": "Nonzero main phase enters the active table.",
+      "bank": "02"
+    },
+    {
+      "at": "02E51B",
+      "width": 2,
+      "target": "02E521",
+      "use": "02E518",
+      "meaning": "Bank $02 word at byte offset $00. Wait for setup.",
+      "bank": "02"
+    },
+    {
+      "at": "02E51D",
+      "width": 2,
+      "target": "02E531",
+      "use": "02E518",
+      "meaning": "Bank $02 word at byte offset $02. Wait before backup.",
+      "bank": "02"
+    },
+    {
+      "at": "02E51F",
+      "width": 2,
+      "target": "02E552",
+      "use": "02E518",
+      "meaning": "Bank $02 word at byte offset $04. Prepare extents.",
+      "bank": "02"
+    },
+    {
+      "at": "02E5CE",
+      "width": 2,
+      "target": "02E813",
+      "use": "02E5CD",
+      "meaning": "Test the two continuation cases.",
+      "bank": "02"
+    },
+    {
+      "at": "02E643",
+      "width": 2,
+      "target": "02E813",
+      "use": "02E642",
+      "meaning": "Retest the stage and checkpoint.",
+      "bank": "02"
+    },
+    {
+      "at": "02E6B3",
+      "width": 2,
+      "target": "02E6E0",
+      "use": "02E6B2",
+      "meaning": "Refresh the current extents.",
+      "bank": "02"
+    },
+    {
+      "at": "27D804",
+      "width": 2,
+      "target": "27DA61",
+      "use": "00E6D6",
+      "meaning": "Directory index $02. The worker supplies data bank $27 during the indirect read.",
+      "bank": "27"
+    },
+    {
+      "at": "27D816",
+      "width": 2,
+      "target": "27DB14",
+      "use": "00E6D6",
+      "meaning": "Directory index $0B. The worker supplies data bank $27 during the indirect read.",
+      "bank": "27"
+    },
+    {
+      "at": "27D818",
+      "width": 2,
+      "target": "27DBE4",
+      "use": "00E6D6",
+      "meaning": "Directory index $0C. The worker supplies data bank $27 during the indirect read.",
+      "bank": "27"
+    },
+    {
+      "at": "27D81A",
+      "width": 2,
+      "target": "27DCD9",
+      "use": "00E6D6",
+      "meaning": "Directory index $0D. The worker supplies data bank $27 during the indirect read.",
+      "bank": "27"
+    },
+    {
+      "at": "27D81C",
+      "width": 2,
+      "target": "27DD9D",
+      "use": "00E6D6",
+      "meaning": "Directory index $0E. The worker supplies data bank $27 during the indirect read.",
+      "bank": "27"
+    },
+    {
+      "at": "27D82A",
+      "width": 2,
+      "target": "27E4A6",
+      "use": "00E6D6",
+      "meaning": "Directory index $15. The worker supplies data bank $27 during the indirect read.",
+      "bank": "27"
+    },
+    {
+      "at": "27D832",
+      "width": 2,
+      "target": "27E6DD",
+      "use": "00E6D6",
+      "meaning": "Directory index $19. The worker supplies data bank $27 during the indirect read.",
+      "bank": "27"
+    },
+    {
+      "at": "27D840",
+      "width": 2,
+      "target": "27E93F",
+      "use": "00E6D6",
+      "meaning": "Directory index $20. The worker supplies data bank $27 during the indirect read.",
+      "bank": "27"
+    },
+    {
+      "at": "27D842",
+      "width": 2,
+      "target": "27F18F",
+      "use": "00E6D6",
+      "meaning": "Directory index $21. The worker supplies data bank $27 during the indirect read.",
+      "bank": "27"
+    },
+    {
+      "at": "27D846",
+      "width": 2,
+      "target": "27F3BD",
+      "use": "00E6D6",
+      "meaning": "Directory index $23. The worker supplies data bank $27 during the indirect read.",
+      "bank": "27"
+    },
+    {
+      "at": "27D858",
+      "width": 2,
+      "target": "27F556",
+      "use": "00E6D6",
+      "meaning": "Directory index $2C. The worker supplies data bank $27 during the indirect read.",
+      "bank": "27"
+    }
+  ],
+  "gaps": [
+    "The X2 HUD reuses the X3 capsule controls. The opening and closing tests, zero-delay distinctions and terminal signals agree on the ordinary path. The HUD prevents concurrent instances and the text control always adds two, even with SlowScroll. General requests can overwrite the task or change the increment.",
+    "All five capsule indices $0B..$0E and $19 use the supported command subset. The parser rejects command $8B found twice at index $20 and $83 found once at $2C. These are outside the tested capsule scope.",
+    "Static control flow only. Timing assumes admitted updates. Live input, repeated submissions, resource contention and actual scene reachability remain unverified. No message contents were extracted."
+  ],
+  "title": "Dialogue task registration, ten request sites and thirteen command handlers",
+  "summary": "X2 USA. All ten direct calls replace task slot three without checking its state. A supplies a selector and two flags. The caller resumes before the worker starts and can still override its controls. The window route waits for $0060 to clear before closing. Stage Select exit starts an independent eight-cycle sequence. Stage $07 requests $61 with a one-unit increment and an eight-phase gate. Starting aligned, this needs eight eligible additions per row. The $E0 request uses the same increment without the gate. The ordinary capsule rate needs four additions. A structural command scan found 27 scroll commands requesting 84 rows at index $21 and 187 requesting 540 at $20.",
+  "sources": [
+    "docs/parity/native-code/x2/x2-boot-scheduler.md",
+    "docs/parity/native-code/x2/x2-additional-checkpoints-00.md",
+    "docs/parity/native-code/x2/x2-additional-checkpoints-07.md",
+    "docs/parity/native-code/x2/x2-stage-route.md",
+    "docs/parity/native-code/x2/x2-stage-select.md",
+    "XSharp/Engine/Players/X3CapsuleDialogueTextControl.cs",
+    "XSharp/Engine/Players/X3CapsuleDialogueWindowControl.cs",
+    "XSharp/Engine/Players/X2CapsuleHologramData.g.cs",
+    "XSharp/Engine/Entities/HUD/X2CapsuleDialogueHUD.cs",
+    "XSharp.Tests/X2CapsuleDialogueTests.cs"
+  ]
+}

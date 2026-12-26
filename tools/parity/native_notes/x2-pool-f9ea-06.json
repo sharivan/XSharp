@@ -1,0 +1,1097 @@
+{
+  "id": "x2-pool-f9ea-06",
+  "game": "X2",
+  "title": "Pool $F9EA ID $06, free motion and paired followers of weapon $0E",
+  "summary": "X2 USA. The $0B48 pool has its own selector table. Weapon $0E requests ID $06 with subtype zero for independent motion or with $81 then $80 for paired motion. The free branch draws five random values and moves 31 times before a 32nd-call timeout. The linked branch visits eight two-tick rows with the two children half a cycle apart. Their local X and Y displacements sum to zero over 16 uninterrupted integrations. Each follows the owner's integer X delta only and can request a separate type 1 ID $31 after movement. Initialization and retirement balance the shared outgoing count on both paths.",
+  "sources": [
+    "docs/parity/native-code/x2/x2-service-019abf.md",
+    "docs/parity/native-code/x2/x2-crystal-hunter.md",
+    "docs/parity/native-code/x2/x2-event-04.md",
+    "docs/parity/native-code/x2/x2-event-03.md",
+    "docs/parity/native-code/x2/x2-actor-barrier-attacker.md",
+    "docs/parity/native-code/x2/x2-weapon-slots.md",
+    "docs/parity/native-code/x2/x2-bubble-splash-orbit.md",
+    "docs/parity/native-code/x2/x2-item-tracer.md"
+  ],
+  "blocks": [
+    {
+      "at": "80D14D",
+      "count": 7,
+      "m": 8,
+      "x": 8,
+      "role": "Dispatch the local slot ID with byte A and indexes.",
+      "notes": {
+        "80D151": "Clear bit 7 of +$0E.",
+        "80D153": "Load local ID $06.",
+        "80D157": "Index $F9EA using byte offset $0C."
+      }
+    },
+    {
+      "at": "80FA1E",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Selector $06 bridge.",
+      "notes": {
+        "80FA1E": "Call the bank $02 implementation with slot D intact.",
+        "80FA22": "Return to the pool scan."
+      }
+    },
+    {
+      "at": "02AAA4",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Use the subtype sign bit to select the path.",
+      "notes": {
+        "02AAA6": "Values $00..$7F follow the nonnegative path.",
+        "02AAA8": "Bit 7 set selects the alternate update."
+      }
+    },
+    {
+      "at": "80D107",
+      "count": 14,
+      "m": 8,
+      "x": 8,
+      "role": "Ordinary scan for this pool.",
+      "notes": {
+        "80D10C": "Set D to the first slot at $0B48.",
+        "80D10D": "Both registers use byte widths.",
+        "80D111": "Process nonzero headers.",
+        "80D11F": "Stride $20 across twelve slots before $0CC8."
+      }
+    },
+    {
+      "at": "80D124",
+      "count": 9,
+      "m": 8,
+      "x": 8,
+      "role": "Restricted scan.",
+      "notes": {
+        "80D130": "A positive header skips the controller.",
+        "80D132": "Only a negative active byte calls the same dispatcher."
+      }
+    },
+    {
+      "at": "02AAAB",
+      "count": 16,
+      "m": 8,
+      "x": 8,
+      "role": "Bit 7 clear. Set a latch and draw horizontal speed.",
+      "notes": {
+        "02AAAD": "Nonzero latch skips initialization.",
+        "02AAB1": "Increment the shared outgoing counter once.",
+        "02AABE": "First RNG request.",
+        "02AAC2": "Take the unsigned low byte.",
+        "02AAC5": "Word BIT reads bit 6 of +$11 into V.",
+        "02AACC": "If set, negate the magnitude.",
+        "02AACD": "Store a signed speed from -255 to +255 in 1/256 pixel units."
+      }
+    },
+    {
+      "at": "02AACF",
+      "count": 16,
+      "m": 16,
+      "x": 8,
+      "role": "Draw a second parameter and displace Y.",
+      "notes": {
+        "02AACF": "Initial vertical speed zero.",
+        "02AAD1": "Second draw.",
+        "02AADC": "Store 4..11 as a word at +$1E.",
+        "02AADE": "Third draw.",
+        "02AAF2": "Center Y plus the masked draw minus 16, giving offsets -16..15."
+      }
+    },
+    {
+      "at": "02AAF6",
+      "count": 12,
+      "m": 8,
+      "x": 8,
+      "role": "Replace the initial selector and choose a sequence.",
+      "notes": {
+        "02AAF6": "Fourth draw.",
+        "02AAFC": "Store a fresh low bit as the motion branch selector.",
+        "02AB00": "Start at 32 updates.",
+        "02AB06": "Fifth draw.",
+        "02AB0F": "Select 3 or 4. Continue directly into the countdown."
+      }
+    },
+    {
+      "at": "02AB13",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "Expiry precedes movement.",
+      "notes": {
+        "02AB13": "Decrement even on the setup call.",
+        "02AB15": "Values 31 through 1 allow movement.",
+        "02AB17": "The 32nd call releases the count.",
+        "02AB1A": "Clear the slot."
+      }
+    },
+    {
+      "at": "02AB1E",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "Select movement on each surviving update.",
+      "notes": {
+        "02AB20": "Zero takes the other motion helper.",
+        "02AB22": "Add +$1E to signed vertical speed, which is then subtracted from Y. This branch accelerates up.",
+        "02AB26": "Join the tick parity gate."
+      }
+    },
+    {
+      "at": "02AB28",
+      "count": 5,
+      "m": 8,
+      "x": 8,
+      "role": "Subtype 0 motion and the shared visibility gate.",
+      "notes": {
+        "02AB28": "Subtract +$1E from the signed vertical speed before subtracting speed from Y. This branch accelerates down.",
+        "02AB30": "A clear low tick bit skips visibility without skipping motion.",
+        "02AB32": "Only odd ticks submit the object."
+      }
+    },
+    {
+      "at": "02AB36",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Return directly on even ticks.",
+      "notes": {
+        "02AB36": "No visibility call."
+      }
+    },
+    {
+      "at": "02AB37",
+      "count": 14,
+      "m": 8,
+      "x": 8,
+      "role": "Bit 7 set. Initialize the linked path.",
+      "notes": {
+        "02AB39": "On later calls go directly to owner validation.",
+        "02AB3D": "Claim one count before owner validation.",
+        "02AB46": "Mask off the branch bit.",
+        "02AB49": "Index the starting displacement table in bank $06.",
+        "02AB50": "One tick makes the first movement row take effect immediately.",
+        "02AB52": "Initialize the local status to one."
+      }
+    },
+    {
+      "at": "02AB54",
+      "count": 15,
+      "m": 8,
+      "x": 8,
+      "role": "Separate the two linked objects vertically.",
+      "notes": {
+        "02AB5B": "Test bit zero of the subtype.",
+        "02AB5E": "Odd subtracts three pixels. Even adds three.",
+        "02AB65": "Apply the displacement only once.",
+        "02AB6F": "Set sequence 6."
+      }
+    },
+    {
+      "at": "02AB73",
+      "count": 9,
+      "m": 8,
+      "x": 8,
+      "role": "Require both a live owner and a nonzero local status.",
+      "notes": {
+        "02AB75": "Load the full low-WRAM owner address.",
+        "02AB7C": "Inactive owner terminates this object.",
+        "02AB80": "Continue only with nonzero local status.",
+        "02AB82": "Decrement the shared count, including on immediate rejection.",
+        "02AB85": "Release the slot."
+      }
+    },
+    {
+      "at": "02AB89",
+      "count": 5,
+      "m": 8,
+      "x": 8,
+      "role": "Linked update order.",
+      "notes": {
+        "02AB89": "Resolve the row timer first.",
+        "02AB8C": "Integrate X plus velocity and Y minus velocity.",
+        "02AB90": "Then apply owner integer X displacement.",
+        "02AB93": "Attempt a separate type 1 child on eligible ticks.",
+        "02AB96": "Run visibility after the attempt."
+      }
+    },
+    {
+      "at": "02AB9A",
+      "count": 21,
+      "m": 8,
+      "x": 8,
+      "role": "Consume a cyclic list of six-byte motion rows.",
+      "notes": {
+        "02AB9C": "Keep the current parameters if time remains.",
+        "02AB9E": "X is a byte displacement. Starts $00 and $18 place the two children four rows apart.",
+        "02ABA3": "Row byte 0 supplies duration.",
+        "02ABA8": "Byte 1 becomes the +$12 attribute.",
+        "02ABAF": "Bytes 2..3 supply signed X velocity.",
+        "02ABB4": "Bytes 4..5 supply signed Y velocity.",
+        "02ABBA": "Advance six bytes.",
+        "02ABBE": "Roll back to zero at 48.",
+        "02ABC2": "Save the next displacement before applying the current row."
+      }
+    },
+    {
+      "at": "02ABC5",
+      "count": 10,
+      "m": 8,
+      "x": 8,
+      "role": "Add owner X displacement with 16-bit arithmetic.",
+      "notes": {
+        "02ABC7": "Read the saved owner pointer.",
+        "02ABCD": "Subtract owner +$22 from owner integer X.",
+        "02ABD3": "Add to the integrated child X. Y is independent."
+      }
+    },
+    {
+      "at": "02ABD8",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "Test the global clock for a type 1 child request.",
+      "notes": {
+        "02ABDD": "Skip on three of four counter values.",
+        "02ABDF": "Request a free $20-byte type 1 slot. The return uses 16-bit X."
+      }
+    },
+    {
+      "at": "02ABE3",
+      "count": 16,
+      "m": 8,
+      "x": 16,
+      "role": "Create a type 1 child if possible.",
+      "notes": {
+        "02ABE3": "Nonzero result skips all writes.",
+        "02ABEA": "Child selector $31.",
+        "02ABED": "Clear the subtype.",
+        "02ABF6": "Keep the source high nibble and force the low nibble to 4.",
+        "02ABFD": "Copy post-motion integer X.",
+        "02AC02": "Copy integer Y.",
+        "02AC05": "Restore byte widths."
+      }
+    },
+    {
+      "at": "80D137",
+      "count": 10,
+      "m": 8,
+      "x": 8,
+      "role": "Positive header handling in the restricted scan.",
+      "notes": {
+        "80D139": "Only run shared visibility when the status high bit is set.",
+        "80D148": "Advance to the next slot."
+      }
+    },
+    {
+      "at": "00DAB1",
+      "count": 13,
+      "m": 8,
+      "x": 8,
+      "role": "First free slot search for both paths.",
+      "notes": {
+        "00DAB6": "Test a word, including the mode byte.",
+        "00DAB9": "Zero branches to $00:DAFF with X still 16-bit.",
+        "00DAC1": "The exclusive bound is $0CC8.",
+        "00DAC8": "Failure returns nonzero A, Z clear."
+      }
+    },
+    {
+      "at": "02AFB9",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "The owner periodically requests the nonlinked variant.",
+      "notes": {
+        "02AFBE": "Only when both low clock bits are zero.",
+        "02AFC0": "The pool scan returns X16."
+      }
+    },
+    {
+      "at": "02AFC4",
+      "count": 11,
+      "m": 8,
+      "x": 16,
+      "role": "Complete a nonlinked slot on success.",
+      "notes": {
+        "02AFC4": "A failed request changes no slot.",
+        "02AFCB": "Install the local ID $06.",
+        "02AFD0": "Copy the attribute byte used for direction.",
+        "02AFD3": "Start with subtype zero.",
+        "02AFD8": "Copy both integer coordinates.",
+        "02AFDB": "Restore byte widths."
+      }
+    },
+    {
+      "at": "02AFDE",
+      "count": 21,
+      "m": 8,
+      "x": 8,
+      "role": "The paired variant requests at most two linked slots.",
+      "notes": {
+        "02AFE0": "Count down from 1 to 0.",
+        "02AFE7": "Stop at the first miss without rolling back the first success.",
+        "02AFEE": "Use the same ID $06.",
+        "02AFF4": "First slot $81, second $80.",
+        "02AFF9": "Inherit owner attributes.",
+        "02AFFE": "Seed the integer position.",
+        "02B002": "Write owner D to child +$0C.",
+        "02B008": "Repeat only after the first success."
+      }
+    },
+    {
+      "at": "00D919",
+      "count": 9,
+      "m": 8,
+      "x": 8,
+      "role": "Acceleration for a free object with rewritten subtype zero.",
+      "notes": {
+        "00D91F": "Use the low byte of the acceleration word.",
+        "00D928": "Negation yields the old velocity minus acceleration."
+      }
+    },
+    {
+      "at": "00D957",
+      "count": 7,
+      "m": 8,
+      "x": 8,
+      "role": "Acceleration for a free object with rewritten subtype one.",
+      "notes": {
+        "00D960": "Add the low acceleration byte to velocity.",
+        "00D962": "Both paths see a zero horizontal acceleration byte at +$1F."
+      }
+    },
+    {
+      "at": "80D018",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "Independent type 1 dispatch for selector $31.",
+      "notes": {
+        "80D01C": "A new child in a different pool uses table offset $62."
+      }
+    },
+    {
+      "at": "80F7CC",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Type 1 child bridge.",
+      "notes": {
+        "80F7CC": "The child has a separate lifetime."
+      }
+    },
+    {
+      "at": "02B00D",
+      "count": 5,
+      "m": 16,
+      "x": 16,
+      "role": "Copy owner integer position to the newly claimed object.",
+      "notes": {
+        "02B00F": "Only the integer X word is copied.",
+        "02B014": "Only the integer Y word is copied."
+      }
+    },
+    {
+      "at": "80F99F",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Weapon ID $0E bridge.",
+      "notes": {
+        "80F99F": "Enter bank $02 with the weapon slot selected."
+      }
+    },
+    {
+      "at": "02ADB5",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Identify the owner modes that request ID $06.",
+      "notes": {
+        "02ADB7": "Follow mode 2 for the periodic request or $0E for paired construction."
+      }
+    },
+    {
+      "at": "02AE55",
+      "count": 5,
+      "m": 8,
+      "x": 8,
+      "role": "Weapon mode 2 requires status.",
+      "notes": {
+        "02AE57": "Continue to the secondary branch for a nonzero status.",
+        "02AE5B": "Otherwise schedule mode $0A."
+      }
+    },
+    {
+      "at": "02AE78",
+      "count": 9,
+      "m": 8,
+      "x": 8,
+      "role": "First secondary branch of owner mode 2.",
+      "notes": {
+        "02AE7A": "When bit 7 is clear skip the submode change.",
+        "02AE7E": "Select submode 2 for the next update.",
+        "02AE86": "Advance before the common owner processing."
+      }
+    },
+    {
+      "at": "02AE90",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Mode 2, submode 2 issues the periodic request.",
+      "notes": {
+        "02AE94": "Call the free-object producer.",
+        "02AE97": "Tail-call a separate owner routine. The subsequent $00:D9E3 step is in the caller."
+      }
+    },
+    {
+      "at": "02AF41",
+      "count": 5,
+      "m": 8,
+      "x": 8,
+      "role": "Weapon mode $0E first checks the shared range service.",
+      "notes": {
+        "02AF45": "Only carry clear reaches the submode dispatch.",
+        "02AF49": "Otherwise schedule cleanup."
+      }
+    },
+    {
+      "at": "02AF4C",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Index mode $0E by the owner submode.",
+      "notes": {
+        "02AF4E": "The initial entry reaches the paired producer."
+      }
+    },
+    {
+      "at": "02AF55",
+      "count": 6,
+      "m": 8,
+      "x": 8,
+      "role": "Issue the pair request once per entry to submode zero.",
+      "notes": {
+        "02AF57": "Select submode 2 before attempting allocation.",
+        "02AF59": "No retry here if either request fails.",
+        "02AF62": "Tail-call the shared service."
+      }
+    },
+    {
+      "at": "01F177",
+      "count": 22,
+      "m": 8,
+      "x": 8,
+      "role": "Type 1 child $31 setup.",
+      "notes": {
+        "01F179": "Already initialized objects branch to a separate update.",
+        "01F181": "Keep bits 4 through 6.",
+        "01F18D": "Both velocity words start at zero.",
+        "01F194": "The spawned subtype is zero, so keep the word $0010.",
+        "01F199": "Write its local +$1E parameter.",
+        "01F1A3": "Select a sequence from the subtype."
+      }
+    },
+    {
+      "at": "01F1A7",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Type 1 child termination test.",
+      "notes": {
+        "01F1A9": "Bit 7 clear takes the ongoing path.",
+        "01F1AB": "Bit 7 set releases this type 1 slot."
+      }
+    },
+    {
+      "at": "80D0F0",
+      "count": 12,
+      "m": 8,
+      "x": 8,
+      "role": "Weapon dispatch and integer snapshot.",
+      "notes": {
+        "80D0F4": "The ordinary entry saves pre-update X here.",
+        "80D0F8": "Save Y separately. The linked object never adds a Y delta.",
+        "80D0FA": "An entry at this address skips the snapshot.",
+        "80D104": "ID $0E uses offset $1C of the weapon table."
+      }
+    },
+    {
+      "at": "02AE5E",
+      "count": 7,
+      "m": 8,
+      "x": 8,
+      "role": "Owner mode 2 calls the submode before horizontal integration.",
+      "notes": {
+        "02AE60": "Choose the initial branch or the periodic free-object branch.",
+        "02AE6C": "Integrate the owner's horizontal velocity only after the submode call."
+      }
+    },
+    {
+      "at": "02AF66",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Owner mode $0E submode 2.",
+      "notes": {
+        "02AF66": "Only integrate horizontal velocity here."
+      }
+    },
+    {
+      "at": "01F1AF",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Ongoing type 1 child $31 motion.",
+      "notes": {
+        "01F1AF": "Advance first.",
+        "01F1B3": "Apply vertical acceleration from +$1E before integration.",
+        "01F1B7": "Submit visibility last."
+      }
+    }
+  ],
+  "fields": [
+    {
+      "base": "Pool $F9EA slot",
+      "offset": "+$0A",
+      "size": 1,
+      "meaning": "Local ID $06. The pool is separate from the direct stage event families.",
+      "refs": [
+        "80D153",
+        "02AFCB",
+        "02AFEE"
+      ]
+    },
+    {
+      "base": "Pool $F9EA slot",
+      "offset": "+$0B",
+      "size": 1,
+      "meaning": "Bit 7 splits the two paths.",
+      "refs": [
+        "02AAA4",
+        "02AAA6",
+        "02AFD3",
+        "02AFF4",
+        "02AAFC"
+      ]
+    },
+    {
+      "base": "Pool $F9EA slot",
+      "offset": "+$00",
+      "size": 1,
+      "meaning": "Nonzero in an ordinary pass. Both constructors increment from zero so these instances bypass the controller in the restricted pass.",
+      "refs": [
+        "80D10F",
+        "80D12C",
+        "02AFC6",
+        "02AFE9"
+      ]
+    },
+    {
+      "base": "Pool $F9EA slot",
+      "offset": "+$01",
+      "size": 1,
+      "meaning": "First call latch. Incremented before claiming the shared count.",
+      "refs": [
+        "02AAAB",
+        "02AAAF",
+        "02AB37",
+        "02AB3B"
+      ]
+    },
+    {
+      "base": "Pool $F9EA slot",
+      "offset": "+$05",
+      "size": 2,
+      "meaning": "Integer X. The linked path adds the owner's X displacement after the local integration.",
+      "refs": [
+        "02ABD1",
+        "02ABD3",
+        "02ABFB"
+      ]
+    },
+    {
+      "base": "Pool $F9EA slot",
+      "offset": "+$08",
+      "size": 2,
+      "meaning": "Integer Y. The two paths apply different one-time offsets.",
+      "refs": [
+        "02AAF2",
+        "02AB65",
+        "02AC00"
+      ]
+    },
+    {
+      "base": "Pool $F9EA slot",
+      "offset": "+$0C",
+      "size": 2,
+      "meaning": "Owner D, used only by the linked branch.",
+      "refs": [
+        "02B002",
+        "02AB75",
+        "02ABC7"
+      ]
+    },
+    {
+      "base": "Pool $F9EA slot",
+      "offset": "+$0E",
+      "size": 1,
+      "meaning": "Linked status initialized to one. The dispatcher clears bit 7 and a remaining zero causes removal.",
+      "refs": [
+        "80D151",
+        "02AB52",
+        "02AB7E"
+      ]
+    },
+    {
+      "base": "Pool $F9EA slot",
+      "offset": "+$10",
+      "size": 1,
+      "meaning": "Free-path lifetime. Starts at 32, decrements before movement.",
+      "refs": [
+        "02AB00",
+        "02AB13"
+      ]
+    },
+    {
+      "base": "Pool $F9EA slot",
+      "offset": "+$11",
+      "size": 1,
+      "meaning": "Inherited attribute. Bit 6 sets the free X speed sign, and linked emissions reuse the high nibble.",
+      "refs": [
+        "02AFD0",
+        "02AFF9",
+        "02AAC5",
+        "02ABF0"
+      ]
+    },
+    {
+      "base": "Pool $F9EA slot",
+      "offset": "+$12",
+      "size": 1,
+      "meaning": "Free variant starts at 4. Linked rows use 4 for the first half and zero for the second.",
+      "refs": [
+        "02AABA",
+        "02ABA8"
+      ]
+    },
+    {
+      "base": "Pool $F9EA slot",
+      "offset": "+$1A",
+      "size": 2,
+      "meaning": "Signed horizontal velocity in 1/256 pixel units. Free objects use a signed random magnitude. Linked rows use plus or minus 128.",
+      "refs": [
+        "02AACD",
+        "02ABAF"
+      ]
+    },
+    {
+      "base": "Pool $F9EA slot",
+      "offset": "+$1C",
+      "size": 2,
+      "meaning": "Signed vertical velocity subtracted from position. Zero initially on the free path. Linked rows use magnitudes 128 or 512.",
+      "refs": [
+        "02AACF",
+        "02ABB4"
+      ]
+    },
+    {
+      "base": "Pool $F9EA slot",
+      "offset": "+$1E",
+      "size": 1,
+      "meaning": "Free vertical acceleration magnitude 4..11. Linked variant holds the next row displacement 0, 6, ..., 42.",
+      "refs": [
+        "02AADC",
+        "02AB4C",
+        "02AB9E",
+        "02ABC2"
+      ]
+    },
+    {
+      "base": "Pool $F9EA slot",
+      "offset": "+$1F",
+      "size": 1,
+      "meaning": "Free horizontal acceleration is zero from the word write. Linked timer begins at 1 and each row reloads 2.",
+      "refs": [
+        "02AADC",
+        "02AB50",
+        "02AB9A",
+        "02ABA3"
+      ]
+    },
+    {
+      "base": "Bank $06",
+      "offset": "$B5A7",
+      "size": 48,
+      "meaning": "Eight six-byte rows at offsets 0 through 42. Each lasts two linked updates. Signed X and Y rates each sum to zero over the sixteen-update cycle.",
+      "refs": [
+        "02ABA0",
+        "02ABA5",
+        "02ABAC",
+        "02ABB1"
+      ]
+    },
+    {
+      "base": "Bank $06",
+      "offset": "$B5D8",
+      "size": 2,
+      "meaning": "The two observed linked subtypes start at offsets 0 and 24. The code masks with $7F but has no upper-bound test.",
+      "refs": [
+        "02AB46",
+        "02AB49"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$0A0D",
+      "size": 1,
+      "meaning": "Shared outgoing count. Only the first object call increments, so an allocation need not change it immediately.",
+      "refs": [
+        "02AAB1",
+        "02AB17",
+        "02AB3D",
+        "02AB82"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$09CC",
+      "size": 1,
+      "meaning": "Global tick. Bit zero gates free visibility, bits 0 and 1 gate periodic allocation and linked emissions.",
+      "refs": [
+        "02AFB9",
+        "02AB2C",
+        "02ABD8"
+      ]
+    },
+    {
+      "base": "Owner record",
+      "offset": "+$00",
+      "size": 1,
+      "meaning": "Active low byte. There is no ID or generation check before reading displacement.",
+      "refs": [
+        "02AB77",
+        "02AB7C"
+      ]
+    },
+    {
+      "base": "Owner record",
+      "offset": "+$22",
+      "size": 2,
+      "meaning": "Reference X subtracted from current owner X on each linked update.",
+      "refs": [
+        "02ABC9",
+        "02ABCD"
+      ]
+    },
+    {
+      "base": "Type 1 $31 child",
+      "offset": "+$0B",
+      "size": 1,
+      "meaning": "Subtype zero selects the $0010 local parameter before sequence setup.",
+      "refs": [
+        "02ABED",
+        "01F192",
+        "01F194",
+        "01F1A1"
+      ]
+    },
+    {
+      "base": "Type 1 $31 child",
+      "offset": "+$11",
+      "size": 1,
+      "meaning": "Initial high nibble inherited from the linked object. Initialization subsequently drops bit 7.",
+      "refs": [
+        "02ABF6",
+        "01F181",
+        "01F185"
+      ]
+    },
+    {
+      "base": "Owner record",
+      "offset": "+$01",
+      "size": 1,
+      "meaning": "Weapon mode offset 2 for periodic emission, $0E for paired emission.",
+      "refs": [
+        "02ADB5",
+        "02ADB7"
+      ]
+    },
+    {
+      "base": "Owner record",
+      "offset": "+$02",
+      "size": 1,
+      "meaning": "Submode 2 enables the periodic producer in mode 2. In mode $0E the same submode skips further pair requests.",
+      "refs": [
+        "02AE5E",
+        "02AE7E",
+        "02AF4C",
+        "02AF57"
+      ]
+    },
+    {
+      "base": "Type 1 $31 child",
+      "offset": "+$1E",
+      "size": 2,
+      "meaning": "Initial acceleration word $0010 for subtype zero. The high byte supplies zero horizontal acceleration.",
+      "refs": [
+        "01F199",
+        "01F1B3"
+      ]
+    }
+  ],
+  "pointers": [
+    {
+      "at": "80F9F6",
+      "target": "80FA1E",
+      "use": "80D157",
+      "width": 2,
+      "bank": "80",
+      "meaning": "Local selector $06 at $F9EA plus twice the ID."
+    },
+    {
+      "at": "80FA1F",
+      "target": "02AAA4",
+      "use": "80FA1E",
+      "width": 3,
+      "bank": "02",
+      "meaning": "Complete three-byte bridge operand."
+    },
+    {
+      "at": "02AAA9",
+      "target": "02AB37",
+      "use": "02AAA8",
+      "width": 2,
+      "bank": "02",
+      "meaning": "Bank $02 jump for the negative subtype."
+    },
+    {
+      "at": "02AABF",
+      "target": "08CB42",
+      "use": "02AABE",
+      "width": 3,
+      "bank": "08",
+      "meaning": "First random draw."
+    },
+    {
+      "at": "02AB1B",
+      "target": "00DB5C",
+      "use": "02AB1A",
+      "width": 3,
+      "bank": "00",
+      "meaning": "Timeout release."
+    },
+    {
+      "at": "02AB23",
+      "target": "00D957",
+      "use": "02AB22",
+      "width": 3,
+      "bank": "00",
+      "meaning": "Subtype 1 movement."
+    },
+    {
+      "at": "02AB29",
+      "target": "00D919",
+      "use": "02AB28",
+      "width": 3,
+      "bank": "00",
+      "meaning": "Subtype 0 movement."
+    },
+    {
+      "at": "02AB86",
+      "target": "00DB5C",
+      "use": "02AB85",
+      "width": 3,
+      "bank": "00",
+      "meaning": "Linked-object release."
+    },
+    {
+      "at": "02AB8A",
+      "target": "02AB9A",
+      "use": "02AB89",
+      "width": 2,
+      "bank": "02",
+      "meaning": "Select row."
+    },
+    {
+      "at": "02AB8D",
+      "target": "00D9AF",
+      "use": "02AB8C",
+      "width": 3,
+      "bank": "00",
+      "meaning": "Apply velocity."
+    },
+    {
+      "at": "02AB91",
+      "target": "02ABC5",
+      "use": "02AB90",
+      "width": 2,
+      "bank": "02",
+      "meaning": "Apply owner X delta."
+    },
+    {
+      "at": "02AB94",
+      "target": "02ABD8",
+      "use": "02AB93",
+      "width": 2,
+      "bank": "02",
+      "meaning": "Child attempt."
+    },
+    {
+      "at": "02ABE0",
+      "target": "00DA97",
+      "use": "02ABDF",
+      "width": 3,
+      "bank": "00",
+      "meaning": "Type 1 allocator."
+    },
+    {
+      "at": "80F6B5",
+      "target": "80F7CC",
+      "use": "80D01C",
+      "width": 2,
+      "bank": "80",
+      "meaning": "Type 1 ID $31 at $F653 + $62."
+    },
+    {
+      "at": "80F7CD",
+      "target": "01F177",
+      "use": "80F7CC",
+      "width": 3,
+      "bank": "01",
+      "meaning": "Full target of the type 1 child."
+    },
+    {
+      "at": "02AFC1",
+      "target": "00DAB1",
+      "use": "02AFC0",
+      "width": 3,
+      "bank": "00",
+      "meaning": "Periodic allocation from the $0B48 pool."
+    },
+    {
+      "at": "02AFE4",
+      "target": "00DAB1",
+      "use": "02AFE3",
+      "width": 3,
+      "bank": "00",
+      "meaning": "Paired allocation from the same pool."
+    },
+    {
+      "at": "02AFD9",
+      "target": "02B00D",
+      "use": "02AFD8",
+      "width": 2,
+      "bank": "02",
+      "meaning": "Copy integer origin on the free path."
+    },
+    {
+      "at": "02AFFF",
+      "target": "02B00D",
+      "use": "02AFFE",
+      "width": 2,
+      "bank": "02",
+      "meaning": "Copy integer origin on the linked path."
+    },
+    {
+      "at": "80F929",
+      "target": "80F99F",
+      "use": "80D104",
+      "width": 2,
+      "bank": "80",
+      "meaning": "Weapon ID $0E at $F90D + $1C."
+    },
+    {
+      "at": "80F9A0",
+      "target": "02ADB5",
+      "use": "80F99F",
+      "width": 3,
+      "bank": "02",
+      "meaning": "Weapon owner implementation."
+    },
+    {
+      "at": "02ADBC",
+      "target": "02AE55",
+      "use": "02ADB7",
+      "width": 2,
+      "bank": "02",
+      "meaning": "Owner mode 2."
+    },
+    {
+      "at": "02ADC8",
+      "target": "02AF41",
+      "use": "02ADB7",
+      "width": 2,
+      "bank": "02",
+      "meaning": "Owner mode $0E."
+    },
+    {
+      "at": "02AE95",
+      "target": "02AFB9",
+      "use": "02AE94",
+      "width": 2,
+      "bank": "02",
+      "meaning": "Periodic free object producer."
+    },
+    {
+      "at": "02AF51",
+      "target": "02AF55",
+      "use": "02AF4E",
+      "width": 2,
+      "bank": "02",
+      "meaning": "Initial paired request."
+    },
+    {
+      "at": "02AF53",
+      "target": "02AF66",
+      "use": "02AF4E",
+      "width": 2,
+      "bank": "02",
+      "meaning": "After the paired request."
+    },
+    {
+      "at": "02AF5A",
+      "target": "02AFDE",
+      "use": "02AF59",
+      "width": 2,
+      "bank": "02",
+      "meaning": "Paired request from the owner."
+    },
+    {
+      "at": "02AE74",
+      "target": "02AE78",
+      "use": "02AE60",
+      "width": 2,
+      "bank": "02",
+      "meaning": "Initial mode 2 branch."
+    },
+    {
+      "at": "02AE76",
+      "target": "02AE90",
+      "use": "02AE60",
+      "width": 2,
+      "bank": "02",
+      "meaning": "Periodic free-object branch."
+    },
+    {
+      "at": "01F1B4",
+      "target": "00D957",
+      "use": "01F1B3",
+      "width": 3,
+      "bank": "00",
+      "meaning": "The independent child also uses the upward acceleration path."
+    }
+  ],
+  "gaps": [
+    "Pool IDs are local. There is no direct stage placement lookup for this pool. The static paths establish callers, slot writes and timing in updates, without evidence of actual slot pressure, global tick phase or draw order in a live run.",
+    "The owner check tests the low active byte without verifying ID or generation. A same-address replacement could affect lifetime and displacement. The ordinary owner pass writes +$22, while the restricted path can enter the dispatcher after the snapshot code. No live trace establishes the reference value in every pass.",
+    "The paired producer supplies only subtypes $81 and $80. The two checked start offsets do not establish defined behavior for other negative selector values.",
+    "The owner mode $0E dispatch and its pair request are explicit. The condition that writes mode $0E into the weapon record was not established here. No particular input, room or weapon name is inferred from the caller."
+  ]
+}

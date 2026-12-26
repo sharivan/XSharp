@@ -1,0 +1,962 @@
+{
+  "id": "x1-pool-f3cf-11",
+  "game": "X1",
+  "title": "Crusher chain links and staged release",
+  "summary": "Static X1 USA 1.0, SHA-1 449A00631208FBCC8D58209E66D0D488674B7FB1. Family 1 ID $11 has no stage placements. The Crusher head allocates seven small effects dynamically and retains their 16-bit slot addresses. Each link initializes script 5, then submits a stationary pose while its trigger byte remains zero. Only the parent can start the transition in the path reviewed. The link then selects script 6 once and advances while its terminal bit is clear. Once the bit is set the link returns without a draw or a self-release. Its owner is responsible for freeing it.",
+  "sources": [
+    "XSharp.Tests/CrusherSourceTests.cs",
+    "XSharp.Enemies.X1/Enemies/Functional/Crusher.cs",
+    "XSharp.Enemies.X1/Enemies/Functional/CrusherMotion.cs",
+    "XSharp.Enemies.X1/Enemies/Functional/CrusherParts.cs"
+  ],
+  "blocks": [
+    {
+      "at": "80D35B",
+      "m": 8,
+      "x": 8,
+      "role": "Normal family 1 slot pass.",
+      "notes": {
+        "80D35D": "Start at $1928, the same base as the allocator.",
+        "80D360": "D addresses the current effect.",
+        "80D365": "Skip zero occupancy.",
+        "80D369": "Clear the old presentation high bit before the effect runs.",
+        "80D36D": "Double its byte ID.",
+        "80D36F": "Use the program-bank word at $F3CF + 2*ID.",
+        "80D375": "Advance by 32 bytes.",
+        "80D37B": "Stop before $1D08 after 31 records."
+      },
+      "count": 19
+    },
+    {
+      "at": "80D380",
+      "m": 8,
+      "x": 8,
+      "role": "Restricted pass over the same slots.",
+      "notes": {
+        "80D385": "Set D to the candidate effect.",
+        "80D38A": "Skip vacant slots.",
+        "80D38C": "An ordinary positive activity byte skips AI and may only redraw.",
+        "80D390": "A negative activity byte clears the old presentation flag.",
+        "80D396": "Use the same ID table as the normal pass.",
+        "80D399": "Continue with the next record."
+      },
+      "count": 14
+    },
+    {
+      "at": "80D39B",
+      "m": 8,
+      "x": 8,
+      "role": "Redraw path for positive activity during the restricted pass.",
+      "notes": {
+        "80D39D": "Skip submission unless the previous +$0E had bit 7 set.",
+        "80D39F": "Submit the prior state without running the script.",
+        "80D3A6": "Advance one slot.",
+        "80D3AC": "Use the same exclusive end as the normal pass."
+      },
+      "count": 10
+    },
+    {
+      "at": "80F4AC",
+      "m": 8,
+      "x": 8,
+      "role": "Link effect bridge.",
+      "notes": {
+        "80F4AC": "Enter bank $81. The script and presentation tail jumps return here.",
+        "80F4B0": "Return from the table call."
+      },
+      "count": 2
+    },
+    {
+      "at": "81F3F0",
+      "m": 8,
+      "x": 8,
+      "role": "First visit selects the intact link.",
+      "notes": {
+        "81F3F2": "Any nonzero initialization byte goes to the trigger check.",
+        "81F3F4": "Mark the link initialized.",
+        "81F3FA": "Load +$18 from shared byte $7F:821E.",
+        "81F3FE": "Choose script family $20.",
+        "81F402": "Tail-call script selector 5 without presenting the link on this visit."
+      },
+      "count": 9
+    },
+    {
+      "at": "81F406",
+      "m": 8,
+      "x": 8,
+      "role": "Untriggered link remains on its initial pose.",
+      "notes": {
+        "81F408": "Any nonzero trigger selects the breakup path.",
+        "81F40A": "Request presentation without advancing a script."
+      },
+      "count": 3
+    },
+    {
+      "at": "81F40E",
+      "m": 8,
+      "x": 8,
+      "role": "Select the breakup script once.",
+      "notes": {
+        "81F410": "After initialization test the terminal bit instead.",
+        "81F412": "Latch script selection.",
+        "81F416": "Tail-call selector 6. There is no presentation call on the selection visit."
+      },
+      "count": 5
+    },
+    {
+      "at": "81F41A",
+      "m": 8,
+      "x": 8,
+      "role": "Check for a terminal marker before advancing.",
+      "notes": {
+        "81F41C": "A clear bit 7 permits the next update.",
+        "81F41E": "Return silently when terminal. No slot or parent pointer is cleared."
+      },
+      "count": 3
+    },
+    {
+      "at": "81F41F",
+      "m": 8,
+      "x": 8,
+      "role": "Advance and submit a nonterminal link.",
+      "notes": {
+        "81F41F": "Advance the current script once.",
+        "81F423": "Tail-call presentation even if this advance set the terminal bit."
+      },
+      "count": 2
+    },
+    {
+      "at": "80D4F9",
+      "m": 8,
+      "x": 8,
+      "role": "Separate controller pool containing the link owner.",
+      "notes": {
+        "80D4FB": "Double the head's ID $09.",
+        "80D4FD": "Jump through $F793 + $12 in bank $80."
+      },
+      "count": 4
+    },
+    {
+      "at": "80F821",
+      "m": 8,
+      "x": 8,
+      "role": "Crusher head bridge.",
+      "notes": {
+        "80F821": "Enter the head controller. This is separate from the small-effect link table."
+      },
+      "count": 2
+    },
+    {
+      "at": "82859B",
+      "m": 8,
+      "x": 8,
+      "role": "Head dispatch around the current primary handler.",
+      "notes": {
+        "82859D": "Set the transient +$28 flag.",
+        "8285A1": "Use +1 as a word-table offset.",
+        "8285A4": "Clear the transient flag on normal return."
+      },
+      "count": 6
+    },
+    {
+      "at": "82875F",
+      "m": 8,
+      "x": 8,
+      "role": "Request an entire chain and branch on the returned sign.",
+      "notes": {
+        "828761": "Reserve seven links in descending array order.",
+        "828764": "Negative means all seven were obtained. Skip the failure reset.",
+        "828766": "On failure read the linked body slot.",
+        "828768": "Reset body secondary state.",
+        "828770": "Reset head substep.",
+        "828772": "Return to byte indexes after either path.",
+        "828774": "Advance the head script. There is no midpoint call in this tail.",
+        "82875F": "Widen indexes before using the address array.",
+        "82876B": "Reset body substep.",
+        "82876E": "Reset head secondary state."
+      },
+      "count": 11
+    },
+    {
+      "at": "8288D1",
+      "m": 8,
+      "x": 16,
+      "role": "Reserve a link using the $1928 effect pool.",
+      "notes": {
+        "8288D1": "Start with byte offset 12, the seventh pointer.",
+        "8288D4": "The allocator checks a zero word in each of 31 records, low addresses first. Z set returns the free base in word X."
+      },
+      "count": 2
+    },
+    {
+      "at": "8288D8",
+      "m": 8,
+      "x": 16,
+      "role": "Initialize a link at the head position and save its address.",
+      "notes": {
+        "828902": "Set integer X to head X.",
+        "828907": "All seven begin at the head's integer Y.",
+        "828910": "Subtract two per success and loop through offset zero. A full chain exits with Y = $FFFE.",
+        "8288D8": "Failure goes to rollback with Y still indicating the failed offset.",
+        "8288DA": "Activate a link with activity 1. The restricted pass will not run it as a negative slot.",
+        "8288DF": "Assign family 1 effect ID $11.",
+        "8288E2": "Save the pointer-array offset while using Y for the stage.",
+        "8288E9": "Use the zero-extended stage byte as the new index.",
+        "8288EC": "Keep only the head facing bit.",
+        "8288F2": "Combine it with $7F:831E and the byte at DB:$BAC2 + stage.",
+        "8288F5": "Store the composed flags in the link.",
+        "8288F8": "Recover the link pointer offset.",
+        "8288FB": "Copy the head's presentation selector.",
+        "82890C": "Save the 16-bit link address at head +$31 + Y."
+      },
+      "count": 27
+    },
+    {
+      "at": "828912",
+      "m": 8,
+      "x": 16,
+      "role": "Distinguish completion from partial allocation and undo only the acquired slots.",
+      "notes": {
+        "828912": "Copy only Y's low byte into A.",
+        "828913": "Store $FE on success, or the even failed offset on exhaustion, at head +$3F.",
+        "828915": "The sign from TYA survives STA. A successful call goes straight to RTS.",
+        "828917": "Absolute STZ $003F clears low RAM, distinct from the direct-page write to head +$3F above.",
+        "828921": "After incrementing by two, load an address written earlier in the same call.",
+        "828923": "Clear only the activity byte. These freshly reserved slots have not initialized yet.",
+        "828926": "Return through another CPY. The final equal comparison leaves N clear for the caller.",
+        "82891D": "Exit when Y reaches 12. An immediate failure thus clears no link slots."
+      },
+      "count": 11
+    },
+    {
+      "at": "828928",
+      "m": 8,
+      "x": 16,
+      "role": "Return allocation status in N.",
+      "notes": {
+        "828928": "Neither return path needs a separate boolean load."
+      },
+      "count": 1
+    },
+    {
+      "at": "828929",
+      "m": 8,
+      "x": 8,
+      "role": "Recompute link heights through a tree of word midpoints.",
+      "notes": {
+        "828929": "Widen registers and clear carry for the first addition.",
+        "828935": "Link 3 is the midpoint between head and body. Each right shift floors its own wrapped word sum.",
+        "828941": "Link 5 lies between the head and link 3.",
+        "828972": "Use link 1 as the next endpoint. The remaining positions fill links 0 and 2.",
+        "828992": "Narrow the registers for return.",
+        "82892D": "Get the body endpoint from head +$0C.",
+        "82894D": "Link 6 lies between the head and link 5.",
+        "82895E": "Link 4 lies between links 3 and 5.",
+        "82896F": "Link 1 lies between link 3 and the body.",
+        "82897E": "Link 0 lies between link 1 and the body.",
+        "82898F": "Link 2 lies between links 1 and 3."
+      },
+      "count": 52
+    },
+    {
+      "at": "828995",
+      "m": 8,
+      "x": 8,
+      "role": "Head-owned teardown frees the retained effect slots.",
+      "notes": {
+        "828995": "Force word A and indexes. A direct jump can also arrive already widened.",
+        "82899C": "Skip pointer traversal only if the low byte of +$3F is zero.",
+        "82899E": "Start at pointer offset 12.",
+        "8289A1": "Read one 16-bit link base.",
+        "8289A3": "Clear activity and initialization together.",
+        "8289A6": "Clear the trigger and script-selection latch.",
+        "8289AB": "Repeat at successively smaller offsets until underflow.",
+        "8289AF": "Clear the head's own +$3F as a byte."
+      },
+      "count": 14
+    },
+    {
+      "at": "8286B2",
+      "m": 8,
+      "x": 8,
+      "role": "Ascending breakup sequence, from the body end toward the head.",
+      "notes": {
+        "8286B4": "Only a timer decrement reaching zero chooses another link.",
+        "8286B8": "Reload two visits.",
+        "8286BE": "Load one link pointer after widening indexes.",
+        "8286C0": "Increment its trigger byte.",
+        "8286C3": "Clear its one-time script latch.",
+        "8286CA": "Save the next offset after advancing two.",
+        "8286CE": "Continue through offset 12.",
+        "8286D2": "After seven triggers select head substep 4."
+      },
+      "count": 18
+    },
+    {
+      "at": "82886A",
+      "m": 8,
+      "x": 8,
+      "role": "Descending breakup sequence, from the head end toward the body.",
+      "notes": {
+        "828870": "Reload the timer.",
+        "828876": "Fetch the link pointed to by the descending offset.",
+        "828878": "Signal that link.",
+        "828882": "Store the next byte offset after subtracting two.",
+        "828884": "Return until the offset underflows to $FE.",
+        "828892": "Otherwise write state 6 to the linked body.",
+        "828899": "Select cleanup phase 4.",
+        "82886C": "Wait for the two-visit countdown.",
+        "82887B": "Clear its breakup initialization latch.",
+        "82888A": "Marker $7F skips the body notification.",
+        "82889D": "Set a 30-visit post-trigger delay."
+      },
+      "count": 27
+    },
+    {
+      "at": "8296CD",
+      "m": 8,
+      "x": 8,
+      "role": "The Crusher carrier requests a head slot.",
+      "notes": {
+        "8296CF": "Set the body's acceleration byte.",
+        "8296D1": "Reserve from the projectile pool. The following code has no local failure branch."
+      },
+      "count": 3
+    },
+    {
+      "at": "8296D5",
+      "m": 8,
+      "x": 16,
+      "role": "Establish the body-head ownership pair.",
+      "notes": {
+        "8296D5": "Activate the returned record.",
+        "8296DA": "Assign controller $09.",
+        "8296DD": "Store the word pointer to the head in body +$34.",
+        "8296E2": "Copy body D to head +$0C as a back-reference.",
+        "8296E7": "Copy integer X.",
+        "8296EC": "Copy integer Y.",
+        "8296F4": "Write the adjusted presentation word to the head.",
+        "8296F7": "Narrow indexes again."
+      },
+      "count": 15
+    },
+    {
+      "at": "8285DB",
+      "m": 8,
+      "x": 8,
+      "role": "Active head state dispatcher.",
+      "notes": {
+        "8285DD": "Offsets 4 and 8 select the linked action and detached sequence."
+      },
+      "count": 2
+    },
+    {
+      "at": "82871D",
+      "m": 8,
+      "x": 8,
+      "role": "Linked action substeps.",
+      "notes": {
+        "82871F": "Byte offset 2 enters the allocation countdown. Offset $0E handles reverse breakup."
+      },
+      "count": 2
+    },
+    {
+      "at": "828732",
+      "m": 8,
+      "x": 8,
+      "role": "Prepare for release of the head.",
+      "notes": {
+        "828734": "Select substep 2.",
+        "828736": "Begin clearing the two velocity words.",
+        "828740": "Set the 30-visit delay.",
+        "828744": "Choose head script 4."
+      },
+      "count": 11
+    },
+    {
+      "at": "828749",
+      "m": 8,
+      "x": 8,
+      "role": "Count down before reservation.",
+      "notes": {
+        "828753": "Set a 24-count motion timer.",
+        "828755": "Clear the cleanup phase.",
+        "828757": "Clear the local counter.",
+        "82874B": "While nonzero advance the script without allocating.",
+        "82874F": "Select moving substep 4 before trying the pool.",
+        "82875B": "Restart head script 4."
+      },
+      "count": 10
+    },
+    {
+      "at": "828822",
+      "m": 8,
+      "x": 8,
+      "role": "Returning head can release all links together.",
+      "notes": {
+        "828822": "Step the returning head.",
+        "828831": "Once above the body decrement the body's +$37 word.",
+        "828837": "Write $000C to +$03, also clearing the next byte.",
+        "828839": "Jump to the shared release with word registers.",
+        "82882C": "Compare head Y with the body's integer Y as unsigned words.",
+        "82882F": "Keep positioning links while head Y is at least body Y."
+      },
+      "count": 10
+    },
+    {
+      "at": "82883C",
+      "m": 16,
+      "x": 16,
+      "role": "While returning, keep the chain connected.",
+      "notes": {
+        "82883C": "Return to byte registers.",
+        "82883E": "Tail jump to midpoint placement."
+      },
+      "count": 2
+    },
+    {
+      "at": "828686",
+      "m": 8,
+      "x": 8,
+      "role": "Detached action substeps.",
+      "notes": {
+        "828688": "Offset zero initializes and 2 signals the links in ascending order."
+      },
+      "count": 2
+    },
+    {
+      "at": "828691",
+      "m": 8,
+      "x": 8,
+      "role": "Prepare the ascending sequence only when the link marker is nonzero.",
+      "notes": {
+        "828691": "Clear the stored motion bytes.",
+        "82869B": "Select head script 4.",
+        "8286A1": "Default directly to substep 4.",
+        "8286A5": "Zero marker skips all link signals.",
+        "8286A9": "Otherwise enter substep 2.",
+        "8286AD": "Load the two-visit countdown.",
+        "8286AF": "Begin at link array offset zero."
+      },
+      "count": 16
+    },
+    {
+      "at": "82884E",
+      "m": 8,
+      "x": 8,
+      "role": "Reverse breakup uses head byte +$2C as a separate phase.",
+      "notes": {
+        "828850": "Three even offsets dispatch setup, link signals and delayed release."
+      },
+      "count": 2
+    },
+    {
+      "at": "828859",
+      "m": 8,
+      "x": 8,
+      "role": "Initialize the descending breakup.",
+      "notes": {
+        "828863": "Wait two updates between signals.",
+        "828867": "Begin at array byte offset 12.",
+        "82885B": "Select reverse signaling phase 2.",
+        "82885D": "Invoke the head destruction service."
+      },
+      "count": 8
+    },
+    {
+      "at": "8288A0",
+      "m": 8,
+      "x": 8,
+      "role": "Wait before freeing the head.",
+      "notes": {
+        "8288A2": "Delay until the remaining count is zero.",
+        "8288A6": "Select primary phase 4. The cleanup dispatch comes later."
+      },
+      "count": 5
+    },
+    {
+      "at": "8288A9",
+      "m": 8,
+      "x": 8,
+      "role": "Release the head and its chain.",
+      "notes": {
+        "8288A9": "Clear the transient head's header and control words. The link list remains addressable through D.",
+        "8288AD": "Release the links through the common pointer walk."
+      },
+      "count": 2
+    }
+  ],
+  "fields": [
+    {
+      "base": "Link at $1928 + 32*n",
+      "offset": "+$00",
+      "size": 1,
+      "meaning": "Activity. New links are positive, so the restricted pass can redraw them without running AI.",
+      "refs": [
+        "8288DA",
+        "80D38C",
+        "828923",
+        "8289A3"
+      ]
+    },
+    {
+      "base": "Link at $1928 + 32*n",
+      "offset": "+$01",
+      "size": 1,
+      "meaning": "First visit flag for the intact script. Cleared with activity by normal owner teardown.",
+      "refs": [
+        "81F3F2",
+        "81F3F4",
+        "8289A3"
+      ]
+    },
+    {
+      "base": "Link at $1928 + 32*n",
+      "offset": "+$02",
+      "size": 1,
+      "meaning": "A nonzero byte requests breakup. The head increments the selected link in either direction.",
+      "refs": [
+        "81F408",
+        "8286C0",
+        "828878",
+        "8289A6"
+      ]
+    },
+    {
+      "base": "Link at $1928 + 32*n",
+      "offset": "+$03",
+      "size": 1,
+      "meaning": "One-time selector latch. Each parent trigger also clears the corresponding byte.",
+      "refs": [
+        "81F410",
+        "81F412",
+        "8286C3",
+        "82887B"
+      ]
+    },
+    {
+      "base": "Link at $1928 + 32*n",
+      "offset": "+$05",
+      "size": 2,
+      "meaning": "Integer X copied at allocation. The midpoint walk only revises Y.",
+      "refs": [
+        "828902"
+      ]
+    },
+    {
+      "base": "Link at $1928 + 32*n",
+      "offset": "+$08",
+      "size": 2,
+      "meaning": "Integer Y begins at the head endpoint before the midpoint pass.",
+      "refs": [
+        "828907",
+        "828935",
+        "82894D"
+      ]
+    },
+    {
+      "base": "Link at $1928 + 32*n",
+      "offset": "+$0A",
+      "size": 1,
+      "meaning": "ID $11 indexes the $F3CF effect table.",
+      "refs": [
+        "8288DF",
+        "80D36D",
+        "80D36F"
+      ]
+    },
+    {
+      "base": "Link at $1928 + 32*n",
+      "offset": "+$0E",
+      "size": 1,
+      "meaning": "Bit 7 authorizes redraw of positive activity in the restricted pass.",
+      "refs": [
+        "80D369",
+        "80D39D"
+      ]
+    },
+    {
+      "base": "Link at $1928 + 32*n",
+      "offset": "+$0F",
+      "size": 1,
+      "meaning": "A set bit 7 suppresses further advances and presentation in the breakup handler.",
+      "refs": [
+        "81F41C",
+        "81F41E"
+      ]
+    },
+    {
+      "base": "Link at $1928 + 32*n",
+      "offset": "+$11",
+      "size": 1,
+      "meaning": "Composite flags derived from head facing, shared RAM and stage byte table.",
+      "refs": [
+        "8288EC",
+        "8288F2",
+        "8288F5"
+      ]
+    },
+    {
+      "base": "Link at $1928 + 32*n",
+      "offset": "+$16",
+      "size": 1,
+      "meaning": "Script family $20, with intact selector 5 and breakup selector 6.",
+      "refs": [
+        "81F3FE",
+        "81F402",
+        "81F416"
+      ]
+    },
+    {
+      "base": "Link at $1928 + 32*n",
+      "offset": "+$18",
+      "size": 1,
+      "meaning": "Shared byte loaded from $7F:821E during initialization.",
+      "refs": [
+        "81F3FA"
+      ]
+    },
+    {
+      "base": "Crusher head",
+      "offset": "+$02",
+      "size": 1,
+      "meaning": "Secondary state offset selecting the linked or detached action. Cleared on reservation failure.",
+      "refs": [
+        "8285DD",
+        "82876E"
+      ]
+    },
+    {
+      "base": "Crusher head",
+      "offset": "+$03",
+      "size": 1,
+      "meaning": "Substep offset in the current action. Reset on failure.",
+      "refs": [
+        "82871F",
+        "82874F",
+        "828770",
+        "828688"
+      ]
+    },
+    {
+      "base": "Crusher head",
+      "offset": "+$0B",
+      "size": 1,
+      "meaning": "Countdown for reservation, two-visit trigger cadence and post-trigger delay.",
+      "refs": [
+        "828740",
+        "8286B8",
+        "828870",
+        "82889D"
+      ]
+    },
+    {
+      "base": "Crusher head",
+      "offset": "+$0C",
+      "size": 2,
+      "meaning": "Body slot address for the second endpoint and for coordinated reset.",
+      "refs": [
+        "8296E2",
+        "828766",
+        "82892D"
+      ]
+    },
+    {
+      "base": "Crusher head",
+      "offset": "+$10",
+      "size": 1,
+      "meaning": "Even byte offset for the next trigger, moving in steps of two.",
+      "refs": [
+        "8286AF",
+        "8286CA",
+        "828867",
+        "828882"
+      ]
+    },
+    {
+      "base": "Crusher head",
+      "offset": "+$2C",
+      "size": 1,
+      "meaning": "Reverse-breakup phase. Changes 0 to 2 to 4.",
+      "refs": [
+        "828755",
+        "828850",
+        "82885B",
+        "828899"
+      ]
+    },
+    {
+      "base": "Crusher head",
+      "offset": "+$31",
+      "size": 14,
+      "meaning": "Seven word pointers, allocated from offset 12 down to 0. Index 6 is nearest the head, index 0 nearest the body.",
+      "refs": [
+        "82890C",
+        "8286BE",
+        "828876",
+        "8289A1"
+      ]
+    },
+    {
+      "base": "Crusher head",
+      "offset": "+$3F",
+      "size": 1,
+      "meaning": "Low byte of the final reservation offset. Full success writes $FE. A partial attempt stores the failed offset.",
+      "refs": [
+        "828913",
+        "8286A5",
+        "82899C",
+        "8289AF"
+      ]
+    },
+    {
+      "base": "Crusher body",
+      "offset": "+$34",
+      "size": 2,
+      "meaning": "Forward pointer to the allocated head.",
+      "refs": [
+        "8296DD"
+      ]
+    },
+    {
+      "base": "Low RAM",
+      "offset": "$003F",
+      "size": 1,
+      "meaning": "Absolute clear on a failed chain request. This instruction does not address head +$3F.",
+      "refs": [
+        "828917"
+      ]
+    }
+  ],
+  "pointers": [
+    {
+      "at": "80F3F1",
+      "width": 2,
+      "bank": "80",
+      "target": "80F4AC",
+      "use": "80D36F",
+      "meaning": "Word at $F3CF + 2*$11, also used by $80:D396."
+    },
+    {
+      "at": "80F4AD",
+      "width": 3,
+      "bank": "81",
+      "target": "81F3F0",
+      "use": "80F4AC",
+      "meaning": "Long-call operand of the small-effect bridge."
+    },
+    {
+      "at": "81F403",
+      "width": 3,
+      "bank": "84",
+      "target": "848F07",
+      "use": "81F402",
+      "meaning": "Intact script initialization."
+    },
+    {
+      "at": "81F40B",
+      "width": 3,
+      "bank": "82",
+      "target": "8280B4",
+      "use": "81F40A",
+      "meaning": "Intact presentation."
+    },
+    {
+      "at": "81F417",
+      "width": 3,
+      "bank": "84",
+      "target": "848F07",
+      "use": "81F416",
+      "meaning": "Breakup script initialization."
+    },
+    {
+      "at": "81F420",
+      "width": 3,
+      "bank": "84",
+      "target": "848EEA",
+      "use": "81F41F",
+      "meaning": "Advance breakup."
+    },
+    {
+      "at": "81F424",
+      "width": 3,
+      "bank": "82",
+      "target": "8280B4",
+      "use": "81F423",
+      "meaning": "Breakup presentation."
+    },
+    {
+      "at": "80F7A5",
+      "width": 2,
+      "bank": "80",
+      "target": "80F821",
+      "use": "80D4FD",
+      "meaning": "Controller ID $09 indexes the head through a different table from the small link effect."
+    },
+    {
+      "at": "80F822",
+      "width": 3,
+      "bank": "82",
+      "target": "82859B",
+      "use": "80F821",
+      "meaning": "Head controller entry."
+    },
+    {
+      "at": "8285A9",
+      "width": 2,
+      "bank": "82",
+      "target": "8285DB",
+      "use": "8285A1",
+      "meaning": "Primary phase 2 reaches the head's active states."
+    },
+    {
+      "at": "828762",
+      "width": 2,
+      "bank": "82",
+      "target": "8288D1",
+      "use": "828761",
+      "meaning": "Head reservation call with word indexes."
+    },
+    {
+      "at": "8288D5",
+      "width": 3,
+      "bank": "82",
+      "target": "8282D3",
+      "use": "8288D4",
+      "meaning": "Allocate from the small effect pool."
+    },
+    {
+      "at": "8296D2",
+      "width": 3,
+      "bank": "82",
+      "target": "828358",
+      "use": "8296D1",
+      "meaning": "Reserve a head in the separate projectile pool."
+    },
+    {
+      "at": "82865B",
+      "width": 2,
+      "bank": "82",
+      "target": "828686",
+      "use": "8285DD",
+      "meaning": "Detached action at secondary offset 8."
+    },
+    {
+      "at": "828657",
+      "width": 2,
+      "bank": "82",
+      "target": "82871D",
+      "use": "8285DD",
+      "meaning": "Linked action at secondary offset 4."
+    },
+    {
+      "at": "828722",
+      "width": 2,
+      "bank": "82",
+      "target": "828732",
+      "use": "82871F",
+      "meaning": "Preparation substep."
+    },
+    {
+      "at": "828724",
+      "width": 2,
+      "bank": "82",
+      "target": "828749",
+      "use": "82871F",
+      "meaning": "Count down and allocate."
+    },
+    {
+      "at": "82872C",
+      "width": 2,
+      "bank": "82",
+      "target": "828822",
+      "use": "82871F",
+      "meaning": "Return toward the carrier."
+    },
+    {
+      "at": "828730",
+      "width": 2,
+      "bank": "82",
+      "target": "82884E",
+      "use": "82871F",
+      "meaning": "Reverse breakup."
+    },
+    {
+      "at": "82868B",
+      "width": 2,
+      "bank": "82",
+      "target": "828691",
+      "use": "828688",
+      "meaning": "Set up detached sequence."
+    },
+    {
+      "at": "82868D",
+      "width": 2,
+      "bank": "82",
+      "target": "8286B2",
+      "use": "828688",
+      "meaning": "Signal body end first."
+    },
+    {
+      "at": "828853",
+      "width": 2,
+      "bank": "82",
+      "target": "828859",
+      "use": "828850",
+      "meaning": "Prepare reverse breakup."
+    },
+    {
+      "at": "828855",
+      "width": 2,
+      "bank": "82",
+      "target": "82886A",
+      "use": "828850",
+      "meaning": "Signal head end first."
+    },
+    {
+      "at": "828857",
+      "width": 2,
+      "bank": "82",
+      "target": "8288A0",
+      "use": "828850",
+      "meaning": "Countdown after the last signal."
+    },
+    {
+      "at": "8285AB",
+      "width": 2,
+      "bank": "82",
+      "target": "8288A9",
+      "use": "8285A1",
+      "meaning": "Final head dispatch."
+    },
+    {
+      "at": "8288AE",
+      "width": 2,
+      "bank": "82",
+      "target": "828995",
+      "use": "8288AD",
+      "meaning": "Head-release link teardown."
+    },
+    {
+      "at": "82883A",
+      "width": 2,
+      "bank": "82",
+      "target": "828995",
+      "use": "828839",
+      "meaning": "Retracted link teardown."
+    },
+    {
+      "at": "82883F",
+      "width": 2,
+      "bank": "82",
+      "target": "828929",
+      "use": "82883E",
+      "meaning": "Reposition links while returning."
+    }
+  ],
+  "gaps": [
+    "CrusherParts.cs assigns the first free slot to part 6 and counts down. Its native-pool capacity check can reject the request before allocating. The ROM reserves incrementally and clears the occupied bytes on failure. The head can retain a nonzero failed offset at +$3F. Whether subsequent teardown can use that offset before the next reservation remains unproved.",
+    "CrusherMotion.cs positions the seven links immediately after a successful request. The native allocation pass copies head Y to all links and returns after the head script update. The later midpoint path uses separately truncated word sums. No visible difference has been established. CrusherChain in CrusherParts.cs also separates script selection, active presentation and owner removal.",
+    "The carrier proceeds directly after the head allocator at $82:96D1. Exhaustion of that separate pool, script duration, draw order relative to the first midpoint pass and engine timing have not been exercised. This is static inspection only."
+  ]
+}

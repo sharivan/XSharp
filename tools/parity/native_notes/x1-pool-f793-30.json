@@ -1,0 +1,1832 @@
+{
+  "id": "x1-pool-f793-30",
+  "game": "X1",
+  "title": "Stage $0C Sigma encounter and pool $F793 projectile $30",
+  "sources": [
+    "EnemyExtractor/RomImage.cs",
+    "EnemyExtractor/Cpu65816.cs",
+    "docs/parity/native-code/x1/x1-service-80d2c1.md",
+    "docs/parity/native-code/x1/x1-service-8280b4.md",
+    "docs/parity/native-code/x1/x1-service-849b03.md",
+    "docs/bosses/X1.md",
+    "XSharp/Engine/Entities/Enemies/Bosses/Sigma/JediSigma.cs",
+    "XSharp/Engine/Entities/Enemies/Bosses/Sigma/WolfSigma.cs"
+  ],
+  "blocks": [
+    {
+      "at": "80D24D",
+      "m": 8,
+      "x": 8,
+      "role": "Select the restricted sweep.",
+      "notes": {
+        "80D24D": "Read the pool selector.",
+        "80D250": "Zero chooses the ordinary pass.",
+        "80D252": "Otherwise call the combined restricted sweep.",
+        "80D255": "Rejoin the next pool check."
+      },
+      "count": 4
+    },
+    {
+      "at": "80D257",
+      "m": 8,
+      "x": 8,
+      "role": "Run the ordinary sweep.",
+      "notes": {
+        "80D257": "Call the eight-record pass."
+      },
+      "count": 1
+    },
+    {
+      "at": "80D4A3",
+      "m": 8,
+      "x": 8,
+      "role": "Visit ordinary projectile records.",
+      "notes": {
+        "80D4A5": "Begin at $1428.",
+        "80D4A9": "Narrow A and X after selecting each direct page.",
+        "80D4AD": "Skip inactive records.",
+        "80D4AF": "Dispatch a nonzero active byte.",
+        "80D4B5": "Advance $40 bytes.",
+        "80D4B8": "Stop before $1628."
+      },
+      "count": 14
+    },
+    {
+      "at": "80D4C0",
+      "m": 8,
+      "x": 8,
+      "role": "Scan the combined range under restriction.",
+      "notes": {
+        "80D4C2": "Begin earlier at $1228, thereby revisiting the lower eight records.",
+        "80D4CA": "Skip inactive records.",
+        "80D4CC": "Positive records bypass the controller.",
+        "80D4CE": "Negative records dispatch without taking the ordinary snapshots.",
+        "80D4D1": "Rejoin the advance path."
+      },
+      "count": 9
+    },
+    {
+      "at": "80D4D3",
+      "m": 8,
+      "x": 8,
+      "role": "Test a held record for submission.",
+      "notes": {
+        "80D4D5": "Skip submission unless +$0E bit 7 is set.",
+        "80D4D7": "Use the camera gate directly while the controller is held.",
+        "80D4DE": "Advance $40 bytes.",
+        "80D4E1": "Stop before $1628, spanning sixteen records on this pass."
+      },
+      "count": 10
+    },
+    {
+      "at": "80D4E9",
+      "m": 8,
+      "x": 8,
+      "role": "Select a projectile handler.",
+      "notes": {
+        "80D4ED": "Save X in +$22.",
+        "80D4F1": "Save Y in +$24.",
+        "80D4F3": "Negative active records on the restricted pass enter here.",
+        "80D4F7": "Clear +$0E bit 7.",
+        "80D4F9": "Read the pool-local ID.",
+        "80D4FB": "Double byte $30 into offset $60.",
+        "80D4FD": "Jump through the little-endian word at $80:F793 plus $60."
+      },
+      "count": 12
+    },
+    {
+      "at": "80F8E4",
+      "m": 8,
+      "x": 8,
+      "role": "Enter pool $F793 ID $30.",
+      "notes": {
+        "80F8E4": "Keep the record direct page for the long call to $88:E89E.",
+        "80F8E8": "Return to the appropriate sweep."
+      },
+      "count": 2
+    },
+    {
+      "at": "88E89E",
+      "m": 8,
+      "x": 8,
+      "role": "Dispatch one projectile phase then submit.",
+      "notes": {
+        "88E89E": "Read +$01 as an unscaled byte offset.",
+        "88E8A0": "Call one of three program-bank words at $88:E8A7.",
+        "88E8A3": "Tail-call $82:80B4 after the local handler returns, including after the release branch."
+      },
+      "count": 3
+    },
+    {
+      "at": "88E8AD",
+      "m": 8,
+      "x": 8,
+      "role": "Initialize and check a single contact descriptor.",
+      "notes": {
+        "88E8AF": "Select phase 2 for the next update.",
+        "88E8B3": "Set flags to $2D.",
+        "88E8B5": "Clear +$18.",
+        "88E8B9": "Select submission list offset 6.",
+        "88E8BD": "Install group $3E.",
+        "88E8C1": "Load sequence 6 with no separate countdown tick on this visit.",
+        "88E8C7": "Request command $44.",
+        "88E8CD": "Write $0C to +$27.",
+        "88E8CF": "Also write it to +$26.",
+        "88E8D1": "Also write it to +$30.",
+        "88E8D3": "Clear +$28.",
+        "88E8DA": "Set descriptor word $D86B.",
+        "88E8DE": "Invoke contact before the common camera test."
+      },
+      "count": 24
+    },
+    {
+      "at": "88E8E3",
+      "m": 8,
+      "x": 8,
+      "role": "Update phase 2 with one contact check.",
+      "notes": {
+        "88E8E3": "Advance the sequence first.",
+        "88E8E9": "When bit 7 of the resulting flags is clear, retain phase 2.",
+        "88E8ED": "Otherwise schedule phase 4 without skipping this visit.",
+        "88E8F3": "Retain only the low seven bits.",
+        "88E8F7": "Two word shifts multiply the index by four.",
+        "88E8F9": "Add $D86B.",
+        "88E8FC": "Store the effective descriptor offset.",
+        "88E900": "Test a single descriptor even on the transition update."
+      },
+      "count": 16
+    },
+    {
+      "at": "88E905",
+      "m": 8,
+      "x": 8,
+      "role": "Check for release in phase 4.",
+      "notes": {
+        "88E905": "Advance the same sequence before reading +$0F.",
+        "88E90B": "Clear bit 7 selects the two-descriptor path.",
+        "88E90D": "A negative flag calls the release routine.",
+        "88E911": "Return to the common submission tail without another contact call."
+      },
+      "count": 5
+    },
+    {
+      "at": "88E912",
+      "m": 8,
+      "x": 8,
+      "role": "Run two contact checks in phase 4.",
+      "notes": {
+        "88E916": "Mask the flag to seven bits.",
+        "88E91B": "Three word shifts multiply the index by eight.",
+        "88E91D": "Add $D873.",
+        "88E920": "Store the first descriptor address.",
+        "88E924": "Test the first component.",
+        "88E92A": "Reload +$20 instead of branching on the contact return.",
+        "88E92D": "Add four bytes.",
+        "88E930": "Leave the second descriptor in the record.",
+        "88E934": "Call the contact service again."
+      },
+      "count": 19
+    },
+    {
+      "at": "88E880",
+      "m": 8,
+      "x": 8,
+      "role": "Request a projectile slot.",
+      "notes": {
+        "88E880": "The allocator selects the pool by its own entry address and returns 16-bit X."
+      },
+      "count": 1
+    },
+    {
+      "at": "88E884",
+      "m": 8,
+      "x": 16,
+      "role": "Install ID $30 when allocation succeeds.",
+      "notes": {
+        "88E884": "Nonzero skips every child write.",
+        "88E886": "Increment the free byte to 1, a positive active value.",
+        "88E88B": "Store projectile ID $30.",
+        "88E893": "Fix child Y at $0070.",
+        "88E898": "Copy the parent integer X. This path stores no parent link."
+      },
+      "count": 9
+    },
+    {
+      "at": "88E89B",
+      "m": 16,
+      "x": 16,
+      "role": "Finish the allocation attempt.",
+      "notes": {
+        "88E89B": "Narrow A and X. The success route arrives with word A and the failure route with byte A.",
+        "88E89D": "Return to the calling action."
+      },
+      "count": 2
+    },
+    {
+      "at": "828358",
+      "m": 8,
+      "x": 8,
+      "role": "Find the first free projectile record.",
+      "notes": {
+        "82835A": "Start with 16-bit X at $1428.",
+        "82835D": "Check activation and phase together as a word.",
+        "828360": "A zero word branches to the common success exit.",
+        "828364": "Advance $40 bytes.",
+        "828368": "Compare against $1628.",
+        "82836F": "A full pool returns A equal to 1 with X still wide."
+      },
+      "count": 13
+    },
+    {
+      "at": "82833B",
+      "m": 16,
+      "x": 16,
+      "role": "Return a slot base.",
+      "notes": {
+        "82833B": "Set M and Z, retaining X as a word.",
+        "82833D": "Return the free record address."
+      },
+      "count": 2
+    },
+    {
+      "at": "8283A3",
+      "m": 8,
+      "x": 8,
+      "role": "Release the slot but keep its coordinates.",
+      "notes": {
+        "8283A5": "Zero activation and phase.",
+        "8283A7": "Clear the next state word.",
+        "8283A9": "Clear the status and sequence flags together.",
+        "8283AB": "Clear +$2C and +$2D.",
+        "8283AD": "Restore narrow A. This routine leaves +$05, +$08 and +$12 available to the caller."
+      },
+      "count": 7
+    },
+    {
+      "at": "8280B4",
+      "m": 8,
+      "x": 8,
+      "role": "Check the camera margins.",
+      "notes": {
+        "8280B9": "Subtract camera X.",
+        "8280BD": "Add 32 to the X difference.",
+        "8280C3": "Reject at or above unsigned 320.",
+        "8280C8": "Subtract camera Y.",
+        "8280CC": "Add 16 to the Y difference.",
+        "8280D2": "Accept below unsigned 256.",
+        "8280D6": "Clear the status byte on rejection."
+      },
+      "count": 18
+    },
+    {
+      "at": "8280D9",
+      "m": 16,
+      "x": 8,
+      "role": "Set the admission marker and choose a list.",
+      "notes": {
+        "8280DD": "Set +$0E to $81 before the capacity check.",
+        "8280E1": "Use +$12 as a byte offset.",
+        "8280E3": "Keep nonnegative offsets unchanged.",
+        "8280E7": "Offset 6 selects the word at $82:80F0."
+      },
+      "count": 8
+    },
+    {
+      "at": "82814A",
+      "m": 8,
+      "x": 8,
+      "role": "Submit through list 6.",
+      "notes": {
+        "82814F": "Reject when count is already 32.",
+        "828151": "Double count to a byte offset.",
+        "828155": "Take the current direct-page base.",
+        "828156": "Store it at $0A20 plus twice the count.",
+        "82815B": "Count only successful insertions."
+      },
+      "count": 11
+    },
+    {
+      "at": "849B03",
+      "m": 8,
+      "x": 8,
+      "role": "Gate contact on live status and choose the player.",
+      "notes": {
+        "849B03": "Preserve byte A and widen indexes.",
+        "849B07": "Zero +$27 exits immediately.",
+        "849B0B": "Zero +$0E bypasses overlap.",
+        "849B10": "Nonzero $1F0C also bypasses overlap.",
+        "849B15": "Either player gate redirects to the Ride Armor path.",
+        "849B1C": "Set X to $0BA8 for the player.",
+        "849B1F": "Check the pair using the current +$20 word.",
+        "849B23": "Carry clear gives no contact.",
+        "849B25": "Otherwise continue to the player response."
+      },
+      "count": 15
+    },
+    {
+      "at": "849B28",
+      "m": 8,
+      "x": 16,
+      "role": "Check the Ride Armor target instead.",
+      "notes": {
+        "849B2B": "Require active $0E18.",
+        "849B30": "Require zero $0E48.",
+        "849B35": "Test overlap with X equal to $0E18.",
+        "849B39": "Carry clear skips response.",
+        "849B3B": "Otherwise select the Ride Armor response."
+      },
+      "count": 8
+    },
+    {
+      "at": "849B3E",
+      "m": 8,
+      "x": 16,
+      "role": "Return no contact.",
+      "notes": {
+        "849B3E": "Narrow X.",
+        "849B40": "Return zero."
+      },
+      "count": 3
+    },
+    {
+      "at": "849B79",
+      "m": 8,
+      "x": 16,
+      "role": "Return early for zero +$27.",
+      "notes": {
+        "849B79": "Restore byte A and X.",
+        "849B7B": "Return zero."
+      },
+      "count": 3
+    },
+    {
+      "at": "848EEA",
+      "m": 8,
+      "x": 8,
+      "role": "Handle countdown expiry.",
+      "notes": {
+        "848EEC": "Work in byte mode.",
+        "848EEE": "Decrement the current duration.",
+        "848EF0": "A nonzero result preserves the existing flags.",
+        "848EF5": "Select data bank $AF.",
+        "848EFA": "Advance the current record pointer by three.",
+        "848EFD": "Inspect the previous flags.",
+        "848EFF": "If bit 7 was clear, load the next record directly.",
+        "848F03": "Otherwise add the relative word stored after the previous record.",
+        "848F05": "Join the common record load."
+      },
+      "count": 16
+    },
+    {
+      "at": "848F07",
+      "m": 8,
+      "x": 8,
+      "role": "Resolve the initial selector.",
+      "notes": {
+        "848F0B": "Save the selector word, later restricted to the low byte.",
+        "848F10": "The group is the low byte of +$16.",
+        "848F18": "Multiply the group by three.",
+        "848F1C": "Read the directory base word.",
+        "848F24": "Read its bank byte.",
+        "848F29": "Select that data bank.",
+        "848F32": "Double selector 6 into byte displacement 12.",
+        "848F34": "Fetch the relative word there.",
+        "848F36": "Add the directory base to obtain the live sequence pointer."
+      },
+      "count": 24
+    },
+    {
+      "at": "848F38",
+      "m": 16,
+      "x": 16,
+      "role": "Load duration and flags.",
+      "notes": {
+        "848F38": "Keep the resolved record address.",
+        "848F3E": "Load its duration into +$13.",
+        "848F44": "Copy its flags to +$0F.",
+        "848F4D": "Set bit 7 in +$17 independently of the phase test.",
+        "848F4F": "Restore the data bank.",
+        "848F50": "Restore register widths. The selector path enters this block with wide X while the tick path has narrow X."
+      },
+      "count": 14
+    },
+    {
+      "at": "848F51",
+      "m": 8,
+      "x": 8,
+      "role": "Return to the phase handler.",
+      "notes": {
+        "848F51": "Return with the caller status restored."
+      },
+      "count": 1
+    },
+    {
+      "at": "80D546",
+      "m": 8,
+      "x": 8,
+      "role": "Select the type 3 creator.",
+      "notes": {
+        "80D54A": "Snapshot creator X.",
+        "80D54E": "Snapshot creator Y.",
+        "80D550": "Restricted dispatch can skip both copies.",
+        "80D556": "Load the type 3 actor ID.",
+        "80D558": "Double $6B to $D6.",
+        "80D55A": "Select the equivalent bank $80 word in the distinct $F8F3 table."
+      },
+      "count": 12
+    },
+    {
+      "at": "80FBDE",
+      "m": 8,
+      "x": 8,
+      "role": "Enter the creator.",
+      "notes": {
+        "80FBDE": "Call the bank $88 creator entry.",
+        "80FBE2": "Return to the type 3 loop."
+      },
+      "count": 2
+    },
+    {
+      "at": "88E53F",
+      "m": 8,
+      "x": 8,
+      "role": "Dispatch the type 3 $6B phase.",
+      "notes": {
+        "88E53F": "The creator uses its own +$01 byte.",
+        "88E541": "Six program-bank words include two paths to the shared allocator."
+      },
+      "count": 2
+    },
+    {
+      "at": "88E6DA",
+      "m": 8,
+      "x": 8,
+      "role": "Trigger the first production path.",
+      "notes": {
+        "88E6DA": "Tick the creator sequence.",
+        "88E6E0": "A clear high bit skips production.",
+        "88E6E4": "Select sequence $0A.",
+        "88E6EA": "Set the creator action to $0C before attempting allocation.",
+        "88E6EC": "Request one $30 record.",
+        "88E6EF": "Enter the common creator tail regardless of allocation success."
+      },
+      "count": 9
+    },
+    {
+      "at": "88E6F2",
+      "m": 8,
+      "x": 8,
+      "role": "Finish the first production path.",
+      "notes": {
+        "88E6F8": "A clear high bit bypasses the phase reset.",
+        "88E6FC": "Return to creator phase 4.",
+        "88E6FE": "Reset the action.",
+        "88E702": "Select sequence 4.",
+        "88E708": "Nonnegative subtype selects the first shared flag.",
+        "88E70A": "Negative subtype clears $1F41.",
+        "88E70D": "Join the common creator tail."
+      },
+      "count": 12
+    },
+    {
+      "at": "88E710",
+      "m": 8,
+      "x": 8,
+      "role": "Finish the nonnegative subtype.",
+      "notes": {
+        "88E710": "Clear $1F40.",
+        "88E713": "Rejoin the common creator tail."
+      },
+      "count": 2
+    },
+    {
+      "at": "88E716",
+      "m": 8,
+      "x": 8,
+      "role": "Dispatch the second production path.",
+      "notes": {
+        "88E716": "Read creator action.",
+        "88E718": "Use even offsets 0 through 6."
+      },
+      "count": 2
+    },
+    {
+      "at": "88E723",
+      "m": 8,
+      "x": 8,
+      "role": "Begin the second action sequence.",
+      "notes": {
+        "88E725": "Select action 2.",
+        "88E729": "Start sequence 4.",
+        "88E72D": "Go to the common creator tail."
+      },
+      "count": 5
+    },
+    {
+      "at": "88E730",
+      "m": 8,
+      "x": 8,
+      "role": "Time the second action sequence.",
+      "notes": {
+        "88E730": "Tick sequence.",
+        "88E736": "Wait until the high flag is set.",
+        "88E73A": "Select action 4.",
+        "88E73E": "Start sequence 5.",
+        "88E742": "Go to the common creator tail."
+      },
+      "count": 8
+    },
+    {
+      "at": "88E745",
+      "m": 8,
+      "x": 8,
+      "role": "Trigger the second production path.",
+      "notes": {
+        "88E745": "Tick sequence.",
+        "88E74B": "A clear high flag bypasses production.",
+        "88E74F": "Set creator action 6 before allocation.",
+        "88E753": "Start sequence $0A.",
+        "88E757": "Request one $30 record.",
+        "88E75A": "Go to the common creator tail regardless of success."
+      },
+      "count": 9
+    },
+    {
+      "at": "88E75D",
+      "m": 8,
+      "x": 8,
+      "role": "Finish the second production path.",
+      "notes": {
+        "88E763": "Wait for the high flag.",
+        "88E767": "Select sequence 4.",
+        "88E76D": "Return to phase 4.",
+        "88E76F": "Reset the creator action.",
+        "88E771": "Go to the common tail."
+      },
+      "count": 9
+    },
+    {
+      "at": "88E807",
+      "m": 8,
+      "x": 8,
+      "role": "Process creator contacts after the action.",
+      "notes": {
+        "88E80C": "Store $D859 for the first helper.",
+        "88E815": "Use $D867 for the second helper.",
+        "88E81E": "Use $D863 for direct contact.",
+        "88E825": "A negative $1F3F redirects to shutdown.",
+        "88E827": "Attempt contact for the creator separately.",
+        "88E82B": "Submit the creator."
+      },
+      "count": 14
+    },
+    {
+      "at": "88E82F",
+      "m": 8,
+      "x": 8,
+      "role": "Start creator shutdown.",
+      "notes": {
+        "88E831": "Enter phase $0A.",
+        "88E833": "Clear action and nested step.",
+        "88E839": "Select sequence 4.",
+        "88E83D": "Submit the creator."
+      },
+      "count": 7
+    },
+    {
+      "at": "80FBC0",
+      "m": 8,
+      "x": 8,
+      "role": "Enter the stage-placed actor.",
+      "notes": {
+        "80FBC0": "Call $88:C3B2 for type 3 ID $65.",
+        "80FBC4": "Return to the actor pass."
+      },
+      "count": 2
+    },
+    {
+      "at": "88C3B2",
+      "m": 8,
+      "x": 8,
+      "role": "Dispatch the actor placed in stage $0C.",
+      "notes": {
+        "88C3B2": "Read +$01.",
+        "88C3B4": "Offsets $0A and $0C select the combat and transition paths."
+      },
+      "count": 2
+    },
+    {
+      "at": "88C6E4",
+      "m": 8,
+      "x": 8,
+      "role": "Enter the transition after the combat check.",
+      "notes": {
+        "88C6E9": "Skip when the low seven player health bits are zero.",
+        "88C6EB": "Run weapon contact.",
+        "88C6EF": "Zero skips hit handling.",
+        "88C6F1": "Positive bypasses the transition.",
+        "88C6F5": "Negative result selects phase $0C.",
+        "88C6F7": "Reset action.",
+        "88C6F9": "Reset step.",
+        "88C6FE": "Increment the shared contact gate.",
+        "88C712": "Clear the transition latch.",
+        "88C714": "Submit."
+      },
+      "count": 20
+    },
+    {
+      "at": "88CA36",
+      "m": 8,
+      "x": 8,
+      "role": "Poll the transition helper.",
+      "notes": {
+        "88CA36": "Request a transition update.",
+        "88CA3A": "Nonnegative result enters the step gate.",
+        "88CA3E": "Otherwise advance the body to phase $0E.",
+        "88CA44": "Submit."
+      },
+      "count": 7
+    },
+    {
+      "at": "88CA48",
+      "m": 8,
+      "x": 8,
+      "role": "Wait for the transition step.",
+      "notes": {
+        "88CA4C": "Only a step of at least $14 reaches the latch test.",
+        "88CA4E": "Submit while waiting."
+      },
+      "count": 4
+    },
+    {
+      "at": "88CA52",
+      "m": 8,
+      "x": 8,
+      "role": "Select the one-time setup path.",
+      "notes": {
+        "88CA54": "Negative latch bypasses setup.",
+        "88CA56": "Positive latch tests the global wait.",
+        "88CA58": "Zero increments the latch.",
+        "88CA5A": "Increment $1F08.",
+        "88CA5D": "Hand off before the next visit."
+      },
+      "count": 6
+    },
+    {
+      "at": "88CA61",
+      "m": 8,
+      "x": 8,
+      "role": "Prepare the later body and a small record.",
+      "notes": {
+        "88CA64": "Wait for $0040 to clear.",
+        "88CA68": "Change the body group to $3E.",
+        "88CA6C": "Load sequence 2.",
+        "88CA76": "Choose submission offset 6.",
+        "88CA7D": "Set body X to $0080.",
+        "88CA82": "Set body Y to $003E.",
+        "88CA84": "Request a small $1928-pool record, returning narrow A and wide X."
+      },
+      "count": 16
+    },
+    {
+      "at": "88E550",
+      "m": 8,
+      "x": 8,
+      "role": "Initialize the two $6B variants.",
+      "notes": {
+        "88E552": "Set creator flags.",
+        "88E55A": "Shift the ID and subtype word to put subtype bit 7 in carry.",
+        "88E560": "Set bit selects X $002A and index $0C. Clear bit selects X $00D6 and index zero.",
+        "88E569": "Save the X anchor.",
+        "88E570": "Set Y to $0070.",
+        "88E57E": "Start sequence 4.",
+        "88E584": "Enter phase 2.",
+        "88E58E": "Set the health and following contact parameters to 8.",
+        "88E594": "Submit."
+      },
+      "count": 33
+    },
+    {
+      "at": "88E598",
+      "m": 8,
+      "x": 8,
+      "role": "Update the negative subtype index.",
+      "notes": {
+        "88E59D": "Hold on odd $0B9C values.",
+        "88E5A1": "Nonnegative subtype increments instead.",
+        "88E5A3": "Decrement +$37.",
+        "88E5A5": "Join the phase calculation."
+      },
+      "count": 7
+    },
+    {
+      "at": "88E5A7",
+      "m": 8,
+      "x": 8,
+      "role": "Calculate position and check the negative subtype request.",
+      "notes": {
+        "88E5A7": "Increment +$37 for the nonnegative subtype.",
+        "88E5AB": "Clear the upper three bits.",
+        "88E5AD": "Calculate target coordinates.",
+        "88E5B5": "Copy computed X.",
+        "88E5BA": "Copy computed Y.",
+        "88E5C0": "Nonnegative subtype checks a separate request.",
+        "88E5C5": "Zero $1F41 falls through to the alternate test.",
+        "88E5C9": "Enter phase 6 on a request.",
+        "88E5CB": "Reset action."
+      },
+      "count": 18
+    },
+    {
+      "at": "88E5D0",
+      "m": 8,
+      "x": 8,
+      "role": "Check the nonnegative subtype request.",
+      "notes": {
+        "88E5D3": "Zero $1F40 selects the alternate test.",
+        "88E5D7": "Otherwise enter phase 6.",
+        "88E5D9": "Reset action."
+      },
+      "count": 6
+    },
+    {
+      "at": "88E5DE",
+      "m": 8,
+      "x": 8,
+      "role": "Check the phase 8 request.",
+      "notes": {
+        "88E5E1": "Zero $1F43 bypasses this path.",
+        "88E5E3": "Obtain a value from the shared helper.",
+        "88E5E9": "Accept $3A.",
+        "88E5ED": "Reject values other than $7F at the second comparison.",
+        "88E5F1": "Select phase 8.",
+        "88E5F3": "Reset action."
+      },
+      "count": 11
+    },
+    {
+      "at": "88E5F8",
+      "m": 8,
+      "x": 8,
+      "role": "Dispatch phase 6.",
+      "notes": {
+        "88E5FA": "Index seven actions by the raw +$02 byte."
+      },
+      "count": 2
+    },
+    {
+      "at": "88E681",
+      "m": 8,
+      "x": 8,
+      "role": "Return to the target position before the first request.",
+      "notes": {
+        "88E681": "Recompute the target.",
+        "88E688": "Copy current X into scratch.",
+        "88E68D": "Copy current Y.",
+        "88E692": "Obtain a direction.",
+        "88E698": "Use four bytes per direction.",
+        "88E69E": "Set both speed words.",
+        "88E6A5": "Move before comparing coordinates.",
+        "88E6B8": "Wait if absolute Y error is at least two.",
+        "88E6CB": "Wait if absolute X error is at least two.",
+        "88E6CF": "Select action $0A.",
+        "88E6D3": "Start sequence 5.",
+        "88E6D7": "Enter the common creator tail."
+      },
+      "count": 39
+    },
+    {
+      "at": "88CA88",
+      "m": 8,
+      "x": 16,
+      "role": "Install a small record before creator allocation.",
+      "notes": {
+        "88CA88": "Failed request skips both $6B allocations on this visit.",
+        "88CA8A": "Activate small record.",
+        "88CA8F": "Set small-pool ID $43.",
+        "88CA92": "Clear subtype.",
+        "88CA97": "Mark latch negative before either $6B request.",
+        "88CA9C": "Save the body address at small record +$0C.",
+        "88CA9F": "Clear three words beginning at $1F3F.",
+        "88CAA8": "Request a type 3 slot from $0E68."
+      },
+      "count": 14
+    },
+    {
+      "at": "88CAAC",
+      "m": 8,
+      "x": 16,
+      "role": "Request two type 3 creators.",
+      "notes": {
+        "88CAAC": "A failed first actor request also skips the second.",
+        "88CAAE": "Activate the first.",
+        "88CAB3": "Set ID $6B.",
+        "88CAB6": "Set subtype zero.",
+        "88CAB9": "Request another slot.",
+        "88CABD": "On failure keep the first actor.",
+        "88CABF": "Activate the second.",
+        "88CAC4": "Set the same ID.",
+        "88CAC9": "Select subtype $80.",
+        "88CACC": "Return to the body dispatcher."
+      },
+      "count": 13
+    },
+    {
+      "at": "88CACD",
+      "m": 8,
+      "x": 8,
+      "role": "Bypass repeat allocations.",
+      "notes": {
+        "88CACD": "A negative latch leads directly to submission."
+      },
+      "count": 1
+    },
+    {
+      "at": "828321",
+      "m": 8,
+      "x": 8,
+      "role": "Search type 3 records.",
+      "notes": {
+        "828323": "Start at $0E68.",
+        "828329": "Use the shared success tail when the initial word is zero.",
+        "82832D": "Advance $40 bytes.",
+        "828331": "Stop before $1228.",
+        "828338": "Exhaustion returns a nonzero status."
+      },
+      "count": 13
+    },
+    {
+      "at": "80D500",
+      "m": 8,
+      "x": 8,
+      "role": "Run the ordinary type 3 pass.",
+      "notes": {
+        "80D502": "Start at the same $0E68 pool.",
+        "80D50A": "Skip inactive slots.",
+        "80D50C": "Call the type 3 dispatcher.",
+        "80D512": "Advance $40 bytes.",
+        "80D515": "Stop before $1228."
+      },
+      "count": 14
+    },
+    {
+      "at": "88E60B",
+      "m": 8,
+      "x": 8,
+      "role": "Start phase 6.",
+      "notes": {
+        "88E60D": "Select action 2.",
+        "88E611": "Start sequence 4.",
+        "88E615": "Go to the common tail."
+      },
+      "count": 5
+    },
+    {
+      "at": "88E618",
+      "m": 8,
+      "x": 8,
+      "role": "Capture a target and initial movement count.",
+      "notes": {
+        "88E61E": "Wait while the high flag is clear.",
+        "88E622": "Enter action 4.",
+        "88E624": "Compute a direction.",
+        "88E62A": "Index four bytes per direction.",
+        "88E631": "Store the doubled horizontal speed.",
+        "88E637": "Store the doubled vertical speed.",
+        "88E63C": "Save player X and Y.",
+        "88E64B": "Copy creator X and Y into scratch.",
+        "88E653": "Run the distance helper.",
+        "88E65B": "Divide the returned word by four using two logical shifts.",
+        "88E65E": "Keep only its low byte as the update count."
+      },
+      "count": 33
+    },
+    {
+      "at": "88E663",
+      "m": 8,
+      "x": 8,
+      "role": "Move until the first count expires.",
+      "notes": {
+        "88E663": "Integrate once before decrementing.",
+        "88E669": "A nonzero result continues this action. An initial zero would wrap to $FF.",
+        "88E66D": "Select action 6.",
+        "88E671": "Seed a 60-call wait."
+      },
+      "count": 8
+    },
+    {
+      "at": "88E676",
+      "m": 8,
+      "x": 8,
+      "role": "Wait before returning to the target.",
+      "notes": {
+        "88E676": "Decrement the wait count.",
+        "88E678": "Keep waiting if nonzero.",
+        "88E67C": "Select action 8."
+      },
+      "count": 5
+    },
+    {
+      "at": "80D267",
+      "m": 8,
+      "x": 8,
+      "role": "Sample the type 3 restriction independently.",
+      "notes": {
+        "80D267": "The $1F15 check comes later than $1F14.",
+        "80D26A": "Zero selects ordinary actor updates.",
+        "80D26C": "Nonzero selects the restricted actors.",
+        "80D26F": "Bypass the ordinary call."
+      },
+      "count": 4
+    },
+    {
+      "at": "80D271",
+      "m": 8,
+      "x": 8,
+      "role": "Run ordinary type 3 work.",
+      "notes": {
+        "80D271": "On this route, $6B creation of a projectile comes after the ordinary projectile pass."
+      },
+      "count": 1
+    },
+    {
+      "at": "88C6C0",
+      "m": 8,
+      "x": 8,
+      "role": "Run body combat action.",
+      "notes": {
+        "88C6C8": "Select the action before testing weapon contact.",
+        "88C6D3": "Set the temporary parameter.",
+        "88C6E0": "Store the body descriptor word."
+      },
+      "count": 17
+    },
+    {
+      "at": "88CAD1",
+      "m": 8,
+      "x": 8,
+      "role": "Run the later body transition.",
+      "notes": {
+        "88CAD3": "Select by +$02. Offset $0A reaches the attack timer initialization.",
+        "88CAD6": "Continue to submission."
+      },
+      "count": 3
+    },
+    {
+      "at": "88CB88",
+      "m": 8,
+      "x": 8,
+      "role": "Enable creator attack selection.",
+      "notes": {
+        "88CB8A": "Wait for +$33 to reach zero.",
+        "88CB8E": "Enter phase $10.",
+        "88CB90": "Clear the action.",
+        "88CBA5": "Set the initial count to 16.",
+        "88CBA7": "Clear the shared shutdown byte.",
+        "88CBAE": "Enable the alternate attack check.",
+        "88CBB9": "Set the contact amount for the body."
+      },
+      "count": 27
+    },
+    {
+      "at": "88CBC6",
+      "m": 8,
+      "x": 8,
+      "role": "Run the later combat action and handle shutdown.",
+      "notes": {
+        "88CBCE": "Select the body action.",
+        "88CBE4": "Run weapon contact.",
+        "88CBE8": "Zero bypasses shutdown.",
+        "88CBEA": "Positive follows the ordinary response.",
+        "88CBEE": "Negative selects phase $12.",
+        "88CBF6": "Signal shutdown to both creators.",
+        "88CBF9": "Clear four consecutive request and control bytes.",
+        "88CC0B": "Submit."
+      },
+      "count": 30
+    },
+    {
+      "at": "88CC41",
+      "m": 8,
+      "x": 8,
+      "role": "Select one of two creator requests.",
+      "notes": {
+        "88CC43": "Wait until the body timer expires.",
+        "88CC45": "Obtain a random byte.",
+        "88CC4A": "Clear bit zero takes another attack path.",
+        "88CC4C": "Draw again for creator selection.",
+        "88CC50": "Retain only bit zero.",
+        "88CC55": "Set $1F40 or $1F41 to one.",
+        "88CC5A": "Advance body action to 2."
+      },
+      "count": 13
+    },
+    {
+      "at": "88E841",
+      "m": 8,
+      "x": 8,
+      "role": "Compute a signed horizontal offset.",
+      "notes": {
+        "88E845": "Use four bytes per index.",
+        "88E848": "Load horizontal source word.",
+        "88E84E": "Select the high byte after shifting left three times.",
+        "88E852": "Bit 7 clear selects zero extension.",
+        "88E854": "Otherwise extend the sign.",
+        "88E857": "Add to the anchor."
+      },
+      "count": 14
+    },
+    {
+      "at": "88E859",
+      "m": 16,
+      "x": 8,
+      "role": "Calculate the target X and the signed Y offset.",
+      "notes": {
+        "88E859": "Clear the upper byte for the nonnegative X case.",
+        "88E85D": "Add the stored anchor.",
+        "88E85F": "Save the target X.",
+        "88E862": "Fetch the vertical source word.",
+        "88E868": "Select the high byte after three shifts.",
+        "88E86C": "Test the sign.",
+        "88E86E": "Extend a negative byte.",
+        "88E871": "Join the vertical calculation."
+      },
+      "count": 13
+    },
+    {
+      "at": "88E873",
+      "m": 16,
+      "x": 8,
+      "role": "Calculate the target Y.",
+      "notes": {
+        "88E873": "Zero-extend a nonnegative byte.",
+        "88E877": "Add $0070.",
+        "88E87A": "Save target Y.",
+        "88E87D": "Narrow A."
+      },
+      "count": 6
+    }
+  ],
+  "fields": [
+    {
+      "offset": "+$00",
+      "size": 1,
+      "meaning": "Activation. The allocator requires this byte and +$01 to be zero. Creation increments activation to 1. Restricted passes can submit this positive slot but cannot advance its phases.",
+      "refs": [
+        "82835D",
+        "88E886",
+        "80D4AB",
+        "80D4C8",
+        "8283A5"
+      ],
+      "base": "Projectile slot at $1428 plus $40 times slot index"
+    },
+    {
+      "offset": "+$01",
+      "size": 1,
+      "meaning": "Even phase byte offset. Zero initializes, 2 evaluates a single contact descriptor and 4 evaluates a pair or releases the record.",
+      "refs": [
+        "88E89E",
+        "88E8AF",
+        "88E8ED",
+        "8283A5"
+      ],
+      "base": "Projectile slot at $1428 plus $40 times slot index"
+    },
+    {
+      "offset": "+$05",
+      "size": 2,
+      "meaning": "Integer X copied once from the creator. No local integration or follow operation appears in the three phases.",
+      "refs": [
+        "88E896",
+        "88E898",
+        "80D4ED",
+        "8280B7"
+      ],
+      "base": "Projectile slot at $1428 plus $40 times slot index"
+    },
+    {
+      "offset": "+$08",
+      "size": 2,
+      "meaning": "Integer Y fixed at $0070 at creation, independent of the current creator Y.",
+      "refs": [
+        "88E890",
+        "88E893",
+        "80D4F1",
+        "8280C6"
+      ],
+      "base": "Projectile slot at $1428 plus $40 times slot index"
+    },
+    {
+      "offset": "+$0A",
+      "size": 1,
+      "meaning": "Pool-local ID $30, doubled to the byte offset $60.",
+      "refs": [
+        "88E88B",
+        "80D4F9",
+        "80D4FB"
+      ],
+      "base": "Projectile slot at $1428 plus $40 times slot index"
+    },
+    {
+      "offset": "+$0E",
+      "size": 1,
+      "meaning": "Camera and contact status. Dispatch clears bit 7 only. An admitted $81 becomes 1 next ordinary visit, sufficient for the contact gate. A rejected zero suppresses the next visit until resubmission.",
+      "refs": [
+        "80D4F7",
+        "849B09",
+        "8280D6",
+        "8280DD",
+        "8283A9"
+      ],
+      "base": "Projectile slot at $1428 plus $40 times slot index"
+    },
+    {
+      "offset": "+$0F",
+      "size": 1,
+      "meaning": "Current sequence flags. Bit 7 advances phase 2 or retires phase 4. Low seven bits select a contact descriptor or pair.",
+      "refs": [
+        "848F44",
+        "88E8E7",
+        "88E8EF",
+        "88E909",
+        "88E912"
+      ],
+      "base": "Projectile slot at $1428 plus $40 times slot index"
+    },
+    {
+      "offset": "+$11",
+      "size": 1,
+      "meaning": "Object flags initialized to $2D.",
+      "refs": [
+        "88E8B3"
+      ],
+      "base": "Projectile slot at $1428 plus $40 times slot index"
+    },
+    {
+      "offset": "+$12",
+      "size": 1,
+      "meaning": "Unscaled submission selector 6.",
+      "refs": [
+        "88E8B9",
+        "8280E1"
+      ],
+      "base": "Projectile slot at $1428 plus $40 times slot index"
+    },
+    {
+      "offset": "+$13",
+      "size": 1,
+      "meaning": "Duration in sequence ticks. An expiry loads a new duration and flags before the projectile tests bit 7.",
+      "refs": [
+        "848EEE",
+        "848EF0",
+        "848F3E"
+      ],
+      "base": "Projectile slot at $1428 plus $40 times slot index"
+    },
+    {
+      "offset": "+$14",
+      "size": 2,
+      "meaning": "Sequence cursor. Group $3E base $AF:BEFE plus the displacement at $AF:BF0A selects $AF:BF6F. A negative previous flag redirects through a relative word on expiry.",
+      "refs": [
+        "848F20",
+        "848F34",
+        "848F38",
+        "848EF8",
+        "848F03"
+      ],
+      "base": "Projectile slot at $1428 plus $40 times slot index"
+    },
+    {
+      "offset": "+$16",
+      "size": 1,
+      "meaning": "Group $3E. Its low byte times three selects the directory entry.",
+      "refs": [
+        "88E8BD",
+        "848F0E",
+        "848F10",
+        "848F1C"
+      ],
+      "base": "Projectile slot at $1428 plus $40 times slot index"
+    },
+    {
+      "offset": "+$20",
+      "size": 2,
+      "meaning": "Working descriptor address. Phase 2 uses $D86B plus four times the index. Phase 4 uses $D873 plus eight times the index followed by the word value plus four.",
+      "refs": [
+        "88E8DA",
+        "88E8FC",
+        "88E920",
+        "88E92A",
+        "88E930"
+      ],
+      "base": "Projectile slot at $1428 plus $40 times slot index"
+    },
+    {
+      "offset": "+$26",
+      "size": 1,
+      "meaning": "Base contact amount 12 before target-specific logic.",
+      "refs": [
+        "88E8CF"
+      ],
+      "base": "Projectile slot at $1428 plus $40 times slot index"
+    },
+    {
+      "offset": "+$27",
+      "size": 1,
+      "meaning": "Set to 12. Exact zero bypasses contact.",
+      "refs": [
+        "88E8CD",
+        "849B05"
+      ],
+      "base": "Projectile slot at $1428 plus $40 times slot index"
+    },
+    {
+      "offset": "+$30",
+      "size": 1,
+      "meaning": "Also initialized to 12. Its subsequent purpose for this projectile is unresolved.",
+      "refs": [
+        "88E8D1"
+      ],
+      "base": "Projectile slot at $1428 plus $40 times slot index"
+    },
+    {
+      "offset": "+$0B",
+      "size": 1,
+      "meaning": "High bit selects which anchor, index direction and request byte to use. Generated variants are zero and $80.",
+      "refs": [
+        "88CAB6",
+        "88CAC9",
+        "88E55A",
+        "88E59F",
+        "88E5BE"
+      ],
+      "base": "Type 3 creator $6B"
+    },
+    {
+      "offset": "+$01",
+      "size": 1,
+      "meaning": "Phases 2 and 4 share movement. Requests can select either 6 or 8. The shutdown path selects $0A.",
+      "refs": [
+        "88E53F",
+        "88E584",
+        "88E5C9",
+        "88E5D7",
+        "88E5F1",
+        "88E831"
+      ],
+      "base": "Type 3 creator $6B"
+    },
+    {
+      "offset": "+$02",
+      "size": 1,
+      "meaning": "Creator action offset. Phase 6 action $0A and phase 8 action 4 request the projectile only after advancing their own actions.",
+      "refs": [
+        "88E5F8",
+        "88E6EA",
+        "88E716",
+        "88E74F"
+      ],
+      "base": "Type 3 creator $6B"
+    },
+    {
+      "offset": "+$38",
+      "size": 1,
+      "meaning": "Travel count derived from a shifted helper result, then a 60-call wait.",
+      "refs": [
+        "88E65E",
+        "88E667",
+        "88E671",
+        "88E676"
+      ],
+      "base": "Type 3 creator $6B"
+    },
+    {
+      "offset": "$1F14",
+      "size": 1,
+      "meaning": "Zero selects the normal projectile sweep. Nonzero selects the wider restricted sweep.",
+      "refs": [
+        "80D24D",
+        "80D250"
+      ],
+      "base": "Shared low WRAM"
+    },
+    {
+      "offset": "$1F40",
+      "size": 2,
+      "meaning": "Two independent request bytes for the nonnegative and negative variants. Each creator clears its own byte at completion.",
+      "refs": [
+        "88CA9F",
+        "88CAA2",
+        "88E5C2",
+        "88E5D0",
+        "88E70A",
+        "88E710",
+        "88CC55"
+      ],
+      "base": "Shared low WRAM"
+    },
+    {
+      "offset": "$1F43",
+      "size": 1,
+      "meaning": "Enables the alternate request test. Zero suppresses the draw at $88:E5E3.",
+      "refs": [
+        "88CAA5",
+        "88E5DE",
+        "88E5E1",
+        "88CBAE"
+      ],
+      "base": "Shared low WRAM"
+    },
+    {
+      "offset": "$0A20",
+      "size": 64,
+      "meaning": "Selector 6 list of up to 32 direct-page words. The live pointer count is $00EB.",
+      "refs": [
+        "82814A",
+        "82814F",
+        "828156",
+        "82815B"
+      ],
+      "base": "Shared low WRAM"
+    },
+    {
+      "offset": "+$3D",
+      "size": 1,
+      "meaning": "Zero initiates the transition, positive tests $0040, negative bypasses repeated creator requests.",
+      "refs": [
+        "88C712",
+        "88CA52",
+        "88CA58",
+        "88CA97"
+      ],
+      "base": "Stage actor $65"
+    },
+    {
+      "offset": "$1F3F",
+      "size": 1,
+      "meaning": "Negative causes both creators to enter phase $0A on their next common-tail check.",
+      "refs": [
+        "88CBA7",
+        "88CBF6",
+        "88E822",
+        "88E825"
+      ],
+      "base": "Shared low WRAM"
+    }
+  ],
+  "pointers": [
+    {
+      "at": "80D253",
+      "target": "80D4C0",
+      "use": "80D252",
+      "meaning": "Select restricted sweep.",
+      "width": 2,
+      "bank": "80"
+    },
+    {
+      "at": "80D258",
+      "target": "80D4A3",
+      "use": "80D257",
+      "meaning": "Select ordinary sweep.",
+      "width": 2,
+      "bank": "80"
+    },
+    {
+      "at": "80D4B0",
+      "target": "80D4E9",
+      "use": "80D4AF",
+      "meaning": "Ordinary snapshot and dispatch.",
+      "width": 2,
+      "bank": "80"
+    },
+    {
+      "at": "80D4CF",
+      "target": "80D4F3",
+      "use": "80D4CE",
+      "meaning": "Restricted dispatch without snapshots.",
+      "width": 2,
+      "bank": "80"
+    },
+    {
+      "at": "80F7F3",
+      "target": "80F8E4",
+      "use": "80D4FD",
+      "meaning": "Pool $F793 entry $30. Two bytes per ID, in program bank $80.",
+      "width": 2,
+      "bank": "80"
+    },
+    {
+      "at": "80F8E5",
+      "target": "88E89E",
+      "use": "80F8E4",
+      "meaning": "Three-byte operand points directly to the assigned controller.",
+      "width": 3
+    },
+    {
+      "at": "88E8A7",
+      "target": "88E8AD",
+      "use": "88E8A0",
+      "meaning": "Offset $00 selects Initialize and check a single contact descriptor.",
+      "width": 2,
+      "bank": "88"
+    },
+    {
+      "at": "88E8A9",
+      "target": "88E8E3",
+      "use": "88E8A0",
+      "meaning": "Offset $02 selects Update phase 2 with one contact check.",
+      "width": 2,
+      "bank": "88"
+    },
+    {
+      "at": "88E8AB",
+      "target": "88E905",
+      "use": "88E8A0",
+      "meaning": "Offset $04 selects Check for release in phase 4.",
+      "width": 2,
+      "bank": "88"
+    },
+    {
+      "at": "88E8A4",
+      "target": "8280B4",
+      "use": "88E8A3",
+      "meaning": "Common camera gate after every phase.",
+      "width": 3
+    },
+    {
+      "at": "88E8C2",
+      "target": "848F07",
+      "use": "88E8C1",
+      "meaning": "Install sequence 6.",
+      "width": 3
+    },
+    {
+      "at": "88E8E4",
+      "target": "848EEA",
+      "use": "88E8E3",
+      "meaning": "Tick sequence before phase 2 contact.",
+      "width": 3
+    },
+    {
+      "at": "88E906",
+      "target": "848EEA",
+      "use": "88E905",
+      "meaning": "Tick sequence before the phase 4 terminal check.",
+      "width": 3
+    },
+    {
+      "at": "88E90E",
+      "target": "8283A3",
+      "use": "88E90D",
+      "meaning": "Release on the terminal flag.",
+      "width": 3
+    },
+    {
+      "at": "88E8DF",
+      "target": "849B03",
+      "use": "88E8DE",
+      "meaning": "Evaluate the descriptor currently stored at +$20.",
+      "width": 3
+    },
+    {
+      "at": "88E901",
+      "target": "849B03",
+      "use": "88E900",
+      "meaning": "Evaluate the descriptor currently stored at +$20.",
+      "width": 3
+    },
+    {
+      "at": "88E925",
+      "target": "849B03",
+      "use": "88E924",
+      "meaning": "Evaluate the descriptor currently stored at +$20.",
+      "width": 3
+    },
+    {
+      "at": "88E935",
+      "target": "849B03",
+      "use": "88E934",
+      "meaning": "Evaluate the descriptor currently stored at +$20.",
+      "width": 3
+    },
+    {
+      "at": "88E881",
+      "target": "828358",
+      "use": "88E880",
+      "meaning": "Search $1428 through $1627 for an available record.",
+      "width": 3
+    },
+    {
+      "at": "8280F0",
+      "target": "82814A",
+      "use": "8280E7",
+      "meaning": "List selector 6 maps to the $0A20 append helper.",
+      "width": 2,
+      "bank": "82"
+    },
+    {
+      "at": "849B20",
+      "target": "849C0E",
+      "use": "849B1F",
+      "meaning": "Check overlap with the player.",
+      "width": 3
+    },
+    {
+      "at": "849B36",
+      "target": "849C0E",
+      "use": "849B35",
+      "meaning": "Check overlap with Ride Armor.",
+      "width": 3
+    },
+    {
+      "at": "80F9C9",
+      "target": "80FBDE",
+      "use": "80D55A",
+      "meaning": "Type 3 slot $F8F3 plus twice $6B.",
+      "width": 2,
+      "bank": "80"
+    },
+    {
+      "at": "80FBDF",
+      "target": "88E53F",
+      "use": "80FBDE",
+      "meaning": "Enter the creator with its own direct page.",
+      "width": 3
+    },
+    {
+      "at": "88E6ED",
+      "target": "88E880",
+      "use": "88E6EC",
+      "meaning": "First action uses the shared request.",
+      "width": 2,
+      "bank": "88"
+    },
+    {
+      "at": "88E758",
+      "target": "88E880",
+      "use": "88E757",
+      "meaning": "Second action uses the same request.",
+      "width": 2,
+      "bank": "88"
+    },
+    {
+      "at": "88E71B",
+      "target": "88E723",
+      "use": "88E718",
+      "meaning": "Offset $00 selects Begin the second action sequence.",
+      "width": 2,
+      "bank": "88"
+    },
+    {
+      "at": "88E71D",
+      "target": "88E730",
+      "use": "88E718",
+      "meaning": "Offset $02 selects Time the second action sequence.",
+      "width": 2,
+      "bank": "88"
+    },
+    {
+      "at": "88E71F",
+      "target": "88E745",
+      "use": "88E718",
+      "meaning": "Offset $04 selects Trigger the second production path.",
+      "width": 2,
+      "bank": "88"
+    },
+    {
+      "at": "88E721",
+      "target": "88E75D",
+      "use": "88E718",
+      "meaning": "Offset $06 selects Finish the second production path.",
+      "width": 2,
+      "bank": "88"
+    },
+    {
+      "at": "88E54C",
+      "target": "88E716",
+      "use": "88E541",
+      "meaning": "Creator phase 8 selects the second path.",
+      "width": 2,
+      "bank": "88"
+    },
+    {
+      "at": "AFA0BA",
+      "target": "AFBEFE",
+      "use": "848F1C",
+      "meaning": "Group $3E directory entry at $AF:A000 plus three times $3E. The low word and bank are loaded separately at $84:8F1C and $84:8F24.",
+      "width": 3
+    },
+    {
+      "at": "80F9BD",
+      "target": "80FBC0",
+      "use": "80D55A",
+      "meaning": "Type 3 actor table $F8F3 plus twice $65.",
+      "width": 2,
+      "bank": "80"
+    },
+    {
+      "at": "80FBC1",
+      "target": "88C3B2",
+      "use": "80FBC0",
+      "meaning": "The placed stage actor uses the same dispatcher across the phase change.",
+      "width": 3
+    },
+    {
+      "at": "88C3C1",
+      "target": "88C6C0",
+      "use": "88C3B4",
+      "meaning": "Phase $0A contains the weapon-contact transition.",
+      "width": 2,
+      "bank": "88"
+    },
+    {
+      "at": "88C3C3",
+      "target": "88CA36",
+      "use": "88C3B4",
+      "meaning": "Phase $0C contains the later creation path.",
+      "width": 2,
+      "bank": "88"
+    },
+    {
+      "at": "88E544",
+      "target": "88E550",
+      "use": "88E541",
+      "meaning": "Creator phase zero initializer.",
+      "width": 2,
+      "bank": "88"
+    },
+    {
+      "at": "88E546",
+      "target": "88E598",
+      "use": "88E541",
+      "meaning": "Creator phase 2.",
+      "width": 2,
+      "bank": "88"
+    },
+    {
+      "at": "88E548",
+      "target": "88E598",
+      "use": "88E541",
+      "meaning": "Creator phase 4 reuses phase 2.",
+      "width": 2,
+      "bank": "88"
+    },
+    {
+      "at": "88E54A",
+      "target": "88E5F8",
+      "use": "88E541",
+      "meaning": "Creator phase 6 selects the first production path.",
+      "width": 2,
+      "bank": "88"
+    },
+    {
+      "at": "88CA85",
+      "target": "8282D3",
+      "use": "88CA84",
+      "meaning": "Request the preceding small record.",
+      "width": 3
+    },
+    {
+      "at": "88CAA9",
+      "target": "828321",
+      "use": "88CAA8",
+      "meaning": "Request subtype zero of type 3 ID $6B.",
+      "width": 3
+    },
+    {
+      "at": "88CABA",
+      "target": "828321",
+      "use": "88CAB9",
+      "meaning": "Request subtype $80 of the same actor.",
+      "width": 3
+    },
+    {
+      "at": "80D50D",
+      "target": "80D546",
+      "use": "80D50C",
+      "meaning": "Call type 3 snapshot and dispatcher.",
+      "width": 2,
+      "bank": "80"
+    },
+    {
+      "at": "88E5FD",
+      "target": "88E60B",
+      "use": "88E5FA",
+      "meaning": "Offset $00 selects Start phase 6.",
+      "width": 2,
+      "bank": "88"
+    },
+    {
+      "at": "88E5FF",
+      "target": "88E618",
+      "use": "88E5FA",
+      "meaning": "Offset $02 selects Capture a target and initial movement count.",
+      "width": 2,
+      "bank": "88"
+    },
+    {
+      "at": "88E601",
+      "target": "88E663",
+      "use": "88E5FA",
+      "meaning": "Offset $04 selects Move until the first count expires.",
+      "width": 2,
+      "bank": "88"
+    },
+    {
+      "at": "88E603",
+      "target": "88E676",
+      "use": "88E5FA",
+      "meaning": "Offset $06 selects Wait before returning to the target.",
+      "width": 2,
+      "bank": "88"
+    },
+    {
+      "at": "88E605",
+      "target": "88E681",
+      "use": "88E5FA",
+      "meaning": "Offset $08 selects Return to the target position before the first request.",
+      "width": 2,
+      "bank": "88"
+    },
+    {
+      "at": "88E607",
+      "target": "88E6DA",
+      "use": "88E5FA",
+      "meaning": "Offset $0A selects Trigger the first production path.",
+      "width": 2,
+      "bank": "88"
+    },
+    {
+      "at": "88E609",
+      "target": "88E6F2",
+      "use": "88E5FA",
+      "meaning": "Offset $0C selects Finish the first production path.",
+      "width": 2,
+      "bank": "88"
+    },
+    {
+      "at": "80D272",
+      "target": "80D500",
+      "use": "80D271",
+      "meaning": "Later type 3 sweep.",
+      "width": 2,
+      "bank": "80"
+    },
+    {
+      "at": "88C3C5",
+      "target": "88CAD1",
+      "use": "88C3B4",
+      "meaning": "Body phase $0E.",
+      "width": 2,
+      "bank": "88"
+    },
+    {
+      "at": "88CAE4",
+      "target": "88CB88",
+      "use": "88CAD3",
+      "meaning": "Final word in the body phase $0E action table.",
+      "width": 2,
+      "bank": "88"
+    },
+    {
+      "at": "88C3C7",
+      "target": "88CBC6",
+      "use": "88C3B4",
+      "meaning": "Body phase $10.",
+      "width": 2,
+      "bank": "88"
+    },
+    {
+      "at": "88CC39",
+      "target": "88CC41",
+      "use": "88CBCE",
+      "meaning": "Action zero can set either request.",
+      "width": 2,
+      "bank": "88"
+    },
+    {
+      "at": "88E5AE",
+      "target": "88E841",
+      "use": "88E5AD",
+      "meaning": "Recompute creator position.",
+      "width": 2,
+      "bank": "88"
+    },
+    {
+      "at": "88E682",
+      "target": "88E841",
+      "use": "88E681",
+      "meaning": "Set a target for the return move.",
+      "width": 2,
+      "bank": "88"
+    }
+  ],
+  "gaps": [
+    "The original type 3 ID $65 persists through the transition. The reviewed type 3 stream has no $6B placement. This establishes a static late Sigma creation chain, without assigning a separate stage ID to Wolf Sigma or claiming that the C# boss classes run it.",
+    "Each caller advances its own action before requesting $30. Failure does not retry on that action. The body also sets its negative setup latch before requesting the two creators, so exhaustion can leave a partial pair. No slot outcomes or repeat visits were observed in play.",
+    "The duration count excludes restricted holds. The first flagged record still receives phase 2 contact. The final flagged record bypasses both contact checks. A successful camera test can restore $81 and append an address even after release. A full list still retains $81. Downstream treatment of that final pointer was not traced.",
+    "The analysis follows contact address arithmetic but does not assert an absolute data bank for $D86B or $D873. The shared contact response, visible effect and complete actor scheduling remain untested in play."
+  ],
+  "summary": "X1 USA stage $0C index 1 places type 3 actor $65 at (128,176). The same actor enters a later phase that requests two type 3 $6B creators, variants zero and $80. Each can call $88:E880 from either of two actions to request a $1428-pool projectile $30. It copies creator X and fixes Y at 112. With consecutive controller visits and no outside state changes, visits 1 through 6 make one contact-service call each, visits 7 through 18 make two each and visit 19 retires. These counts follow the duration and flag bytes for selector 6, including the relative jump at $AF:BF78. Contact calls can be rejected. The camera gate runs after the phase, even after the slot clear."
+}

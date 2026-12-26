@@ -1,0 +1,1286 @@
+{
+  "id": "x1-pool-f336-0c",
+  "game": "X1",
+  "title": "Stage $01 horizontal region controller and linked actor",
+  "sources": [
+    "EnemyExtractor/RomImage.cs",
+    "EnemyExtractor/Cpu65816.cs",
+    "docs/parity/native-code/x1/x1-service-80d2c1.md",
+    "docs/levels/x1-event-review.md"
+  ],
+  "blocks": [
+    {
+      "at": "80D2F4",
+      "m": 8,
+      "x": 8,
+      "role": "Walk the ordinary $1628 pool.",
+      "notes": {
+        "80D2F6": "First direct page is $1628.",
+        "80D2FA": "Narrow both registers.",
+        "80D2FE": "Skip empty slots.",
+        "80D300": "Call through the coordinate snapshot path.",
+        "80D306": "Switch to the restricted advance when $1F16 changes.",
+        "80D30B": "Advance $30 bytes.",
+        "80D30E": "Stop at $1928 after sixteen possible records."
+      },
+      "count": 16
+    },
+    {
+      "at": "80D316",
+      "m": 8,
+      "x": 8,
+      "role": "Check the restricted path.",
+      "notes": {
+        "80D318": "Use the same first record.",
+        "80D320": "Skip when inactive.",
+        "80D322": "Nonnegative active records bypass the controller.",
+        "80D324": "Negative records call dispatch after the snapshot code.",
+        "80D327": "Join the advance step."
+      },
+      "count": 9
+    },
+    {
+      "at": "80D329",
+      "m": 8,
+      "x": 8,
+      "role": "Submit or advance under restriction.",
+      "notes": {
+        "80D32B": "Skip presentation unless bit 7 of +$0E is set.",
+        "80D32D": "Invoke the presentation helper.",
+        "80D334": "Rejoin the ordinary advance when $1F16 clears.",
+        "80D339": "Advance the same stride.",
+        "80D33F": "Loop only below $1928."
+      },
+      "count": 12
+    },
+    {
+      "at": "80D344",
+      "m": 8,
+      "x": 8,
+      "role": "Select the family zero record handler.",
+      "notes": {
+        "80D348": "Snapshot X.",
+        "80D34C": "Snapshot Y.",
+        "80D34E": "Restricted dispatch enters here.",
+        "80D352": "Clear +$0E bit 7.",
+        "80D354": "Load ID byte.",
+        "80D356": "Double $0C to $18.",
+        "80D358": "Index bank $80 table $F336."
+      },
+      "count": 12
+    },
+    {
+      "at": "80F398",
+      "m": 8,
+      "x": 8,
+      "role": "Enter object $0C.",
+      "notes": {
+        "80F398": "Call $82:EBC1 with the current slot as direct page.",
+        "80F39C": "Return to the ordinary or restricted loop."
+      },
+      "count": 2
+    },
+    {
+      "at": "82EBC1",
+      "m": 8,
+      "x": 8,
+      "role": "Dispatch controller phase.",
+      "notes": {
+        "82EBC1": "Use +$01 as an unscaled byte offset.",
+        "82EBC3": "Jump through three words in bank $82."
+      },
+      "count": 2
+    },
+    {
+      "at": "82EBCC",
+      "m": 8,
+      "x": 8,
+      "role": "Initialize controller state.",
+      "notes": {
+        "82EBCE": "Enter phase 2.",
+        "82EBD2": "Clear the prospective link word.",
+        "82EBD4": "Clear the second word.",
+        "82EBDA": "Seed current region 2.",
+        "82EBDC": "Seed previous region 2.",
+        "82EBDE": "Request a slot in the $0E68 pool. Return status uses Z and wide X."
+      },
+      "count": 10
+    },
+    {
+      "at": "82EBE2",
+      "m": 8,
+      "x": 16,
+      "role": "Configure the allocated record.",
+      "notes": {
+        "82EBE2": "Failure skips all child writes, leaving +$1A zero.",
+        "82EBE4": "Activate the new record.",
+        "82EBE9": "Set ID $28 in that pool.",
+        "82EBEC": "Clear its subtype.",
+        "82EBEF": "Save the full 16-bit slot address.",
+        "82EBF1": "Narrow X again on either path.",
+        "82EBF3": "Return without processing regions until the next call."
+      },
+      "count": 8
+    },
+    {
+      "at": "82EBF4",
+      "m": 8,
+      "x": 8,
+      "role": "Poll the player before running the selected action.",
+      "notes": {
+        "82EBF4": "Refresh region and process changes.",
+        "82EBF7": "Read action after the comparison.",
+        "82EBF9": "Call one of four bank $82 words.",
+        "82EBFC": "Return through the bridge."
+      },
+      "count": 4
+    },
+    {
+      "at": "82ED1B",
+      "m": 8,
+      "x": 8,
+      "role": "Release the controller.",
+      "notes": {
+        "82ED1B": "Tail-call the slot clear helper."
+      },
+      "count": 1
+    },
+    {
+      "at": "82ED1F",
+      "m": 8,
+      "x": 8,
+      "role": "Detect horizontal region changes.",
+      "notes": {
+        "82ED21": "Load previous region with narrow X.",
+        "82ED23": "Save it at +$10.",
+        "82ED25": "Default to 2.",
+        "82ED27": "Load player X as a word.",
+        "82ED2D": "Below $1400 keep 2.",
+        "82ED2F": "Add two for the middle region.",
+        "82ED34": "Below $1710 keep 4.",
+        "82ED36": "Otherwise add two again.",
+        "82ED38": "Store current region.",
+        "82ED40": "If unchanged preserve action and step.",
+        "82ED42": "On change select the new action immediately.",
+        "82ED44": "Restart the step at zero."
+      },
+      "count": 21
+    },
+    {
+      "at": "828321",
+      "m": 8,
+      "x": 8,
+      "role": "Search the dependent actor pool.",
+      "notes": {
+        "828323": "Start at $0E68 with 16-bit X.",
+        "828329": "A zero leading word selects the record.",
+        "82832D": "Advance $40 bytes.",
+        "828331": "Stop at $1228.",
+        "828338": "Return nonzero and leave X wide."
+      },
+      "count": 13
+    },
+    {
+      "at": "82833B",
+      "m": 8,
+      "x": 8,
+      "role": "Return a free record.",
+      "notes": {
+        "82833B": "Set M and Z while retaining 16-bit X.",
+        "82833D": "Return slot address in X."
+      },
+      "count": 2
+    },
+    {
+      "at": "828398",
+      "m": 8,
+      "x": 8,
+      "role": "Reset the current record.",
+      "notes": {
+        "82839A": "Clear active byte and phase as one word.",
+        "82839C": "Clear action and step.",
+        "82839E": "Clear the word at +$0E.",
+        "8283A0": "Restore narrow A."
+      },
+      "count": 6
+    },
+    {
+      "at": "82ECCD",
+      "m": 8,
+      "x": 8,
+      "role": "Start the low region action.",
+      "notes": {
+        "82ECCF": "Nonzero step enters the countdown.",
+        "82ECD1": "Latch initialization once.",
+        "82ECD5": "Set $1E89 to $0E.",
+        "82ECDA": "Seed an 18-call countdown.",
+        "82ECDE": "Set $1E88 to 1.",
+        "82ECE1": "Clear $1E9A.",
+        "82ECE4": "Call the common setup.",
+        "82ECE7": "Tail-call the second helper."
+      },
+      "count": 12
+    },
+    {
+      "at": "82ECEA",
+      "m": 8,
+      "x": 8,
+      "role": "Wait in the low region.",
+      "notes": {
+        "82ECEA": "Decrement on calls after initialization.",
+        "82ECEC": "Return if nonzero.",
+        "82ECEE": "On zero invoke completion.",
+        "82ECF1": "Select action zero."
+      },
+      "count": 4
+    },
+    {
+      "at": "82ECF3",
+      "m": 8,
+      "x": 8,
+      "role": "Stay idle.",
+      "notes": {
+        "82ECF3": "Return without additional work."
+      },
+      "count": 1
+    },
+    {
+      "at": "82ECF4",
+      "m": 8,
+      "x": 8,
+      "role": "Start the high region action.",
+      "notes": {
+        "82ECF6": "Nonzero step enters the countdown.",
+        "82ECF8": "Latch initialization.",
+        "82ECFC": "Set $1E89 to $0E.",
+        "82ED01": "Seed 18.",
+        "82ED05": "Set $1E88 to 1.",
+        "82ED08": "Clear $1E9A.",
+        "82ED0B": "Call common setup.",
+        "82ED0E": "Tail-call the second helper."
+      },
+      "count": 12
+    },
+    {
+      "at": "82ED11",
+      "m": 8,
+      "x": 8,
+      "role": "Wait in the high region.",
+      "notes": {
+        "82ED11": "Decrement on calls after initialization.",
+        "82ED13": "Return if nonzero.",
+        "82ED15": "Invoke completion at zero.",
+        "82ED18": "Return to idle."
+      },
+      "count": 5
+    },
+    {
+      "at": "82EC05",
+      "m": 8,
+      "x": 8,
+      "role": "Dispatch the middle region action.",
+      "notes": {
+        "82EC05": "Use +$03 as a byte offset.",
+        "82EC07": "Select one of six words in bank $82."
+      },
+      "count": 2
+    },
+    {
+      "at": "82EC16",
+      "m": 8,
+      "x": 8,
+      "role": "Enter the middle region.",
+      "notes": {
+        "82EC18": "Set step 2.",
+        "82EC1A": "Clear bit 1 of both shared masks.",
+        "82EC1D": "Call $80:E01E.",
+        "82EC26": "Seed the word at $1E8D with $0A08.",
+        "82EC2C": "Seed $1E90 with $0098.",
+        "82EC31": "Tail-call the linked-record helper."
+      },
+      "count": 11
+    },
+    {
+      "at": "82EC34",
+      "m": 8,
+      "x": 8,
+      "role": "Request the first transition.",
+      "notes": {
+        "82EC36": "Set step 4.",
+        "82EC38": "Increment $1E88.",
+        "82EC3B": "Clear $1E9A.",
+        "82EC3E": "Call $80:E02E.",
+        "82EC42": "Tail-call the helper that clears child +$10."
+      },
+      "count": 6
+    },
+    {
+      "at": "82EC45",
+      "m": 8,
+      "x": 8,
+      "role": "Wait before raising the transition word.",
+      "notes": {
+        "82EC48": "Hold until $1F27 is zero.",
+        "82EC4C": "Set step 6.",
+        "82EC4E": "Widen A and clear carry.",
+        "82EC56": "Add $0100 to $1E8D, preserving its low byte.",
+        "82EC5B": "Repeat the service request."
+      },
+      "count": 11
+    },
+    {
+      "at": "82EC60",
+      "m": 8,
+      "x": 8,
+      "role": "Wait before reversing the adjustment.",
+      "notes": {
+        "82EC63": "Hold while $1F27 is nonzero.",
+        "82EC67": "Set step 8.",
+        "82EC69": "Clear carry for word addition.",
+        "82EC71": "Add $FF00, reversing the preceding high-byte adjustment modulo 65536."
+      },
+      "count": 10
+    },
+    {
+      "at": "82EC77",
+      "m": 8,
+      "x": 8,
+      "role": "Finish the middle transition.",
+      "notes": {
+        "82EC79": "Advance to step $0A.",
+        "82EC7B": "Repeat the first service.",
+        "82EC81": "Set $1E88 to 1.",
+        "82EC84": "Reapply linked-record setup."
+      },
+      "count": 6
+    },
+    {
+      "at": "82EC87",
+      "m": 8,
+      "x": 8,
+      "role": "Return the middle action to idle.",
+      "notes": {
+        "82EC87": "Reset action.",
+        "82EC89": "Tail-call the final mask helper."
+      },
+      "count": 2
+    },
+    {
+      "at": "82ED47",
+      "m": 8,
+      "x": 8,
+      "role": "Finish the outer transition.",
+      "notes": {
+        "82ED49": "Replace $00C0 with $17.",
+        "82ED4E": "Replace $00C1 with $13."
+      },
+      "count": 5
+    },
+    {
+      "at": "82ED5B",
+      "m": 8,
+      "x": 8,
+      "role": "Temporarily mask the transition.",
+      "notes": {
+        "82ED5D": "Clear bit 1 of $00C0.",
+        "82ED60": "Clear bit 1 of $00C1."
+      },
+      "count": 4
+    },
+    {
+      "at": "82ED72",
+      "m": 8,
+      "x": 8,
+      "role": "Clear the linked control byte.",
+      "notes": {
+        "82ED72": "Widen X.",
+        "82ED74": "Load the saved slot address.",
+        "82ED76": "Clear linked +$10 without a null check.",
+        "82ED79": "Restore narrow indexes."
+      },
+      "count": 5
+    },
+    {
+      "at": "82ED52",
+      "m": 8,
+      "x": 8,
+      "role": "Finish the middle transition.",
+      "notes": {
+        "82ED54": "Set bit 1 of $00C0 without replacing other bits.",
+        "82ED57": "Set the same bit of $00C1."
+      },
+      "count": 4
+    },
+    {
+      "at": "82ED64",
+      "m": 8,
+      "x": 8,
+      "role": "Set the linked control byte.",
+      "notes": {
+        "82ED66": "Fetch a 16-bit linked address.",
+        "82ED68": "A zero address skips the write.",
+        "82ED6C": "Otherwise set linked +$10 to 1.",
+        "82ED6F": "Return X to byte mode."
+      },
+      "count": 7
+    },
+    {
+      "at": "80E01E",
+      "m": 8,
+      "x": 8,
+      "role": "Prepare common transition state.",
+      "notes": {
+        "80E01E": "Preserve caller status.",
+        "80E023": "Write $0C to $1E89.",
+        "80E026": "Also write $0C to $1E9A.",
+        "80E029": "Reset $1E88.",
+        "80E02C": "Restore caller status."
+      },
+      "count": 7
+    },
+    {
+      "at": "80E02E",
+      "m": 8,
+      "x": 8,
+      "role": "Invoke the request helper.",
+      "notes": {
+        "80E02E": "Use the same bank as the request handler.",
+        "80E031": "Return to the controller."
+      },
+      "count": 2
+    },
+    {
+      "at": "80E032",
+      "m": 8,
+      "x": 8,
+      "role": "Request shared work.",
+      "notes": {
+        "80E033": "Force narrow registers.",
+        "80E03A": "If $1E89 is already 6 do not replace its backup.",
+        "80E03C": "Save the previous value at $1E8B.",
+        "80E041": "Put 6 in $1E89.",
+        "80E044": "Clear $1E8A.",
+        "80E047": "Set $1F27 to 6, making the next poll wait.",
+        "80E04A": "Restore caller status."
+      },
+      "count": 11
+    },
+    {
+      "at": "80D25A",
+      "m": 8,
+      "x": 8,
+      "role": "Choose the family zero sweep.",
+      "notes": {
+        "80D25A": "Read $1F16.",
+        "80D25D": "Zero selects ordinary processing.",
+        "80D25F": "Otherwise run the restricted sweep.",
+        "80D262": "Continue to the enemy selector."
+      },
+      "count": 4
+    },
+    {
+      "at": "80D264",
+      "m": 8,
+      "x": 8,
+      "role": "Select the later enemy pass.",
+      "notes": {
+        "80D264": "Ordinary family zero sweep runs first.",
+        "80D267": "Test $1F15 separately for the enemy pool.",
+        "80D26C": "Nonzero selects the restricted enemy sweep.",
+        "80D26F": "Skip the ordinary path."
+      },
+      "count": 5
+    },
+    {
+      "at": "80D546",
+      "m": 8,
+      "x": 8,
+      "role": "Dispatch the linked enemy record.",
+      "notes": {
+        "80D54A": "Copy horizontal coordinate.",
+        "80D54E": "Copy vertical coordinate.",
+        "80D550": "Restricted entry skips both copies.",
+        "80D556": "Read the enemy ID.",
+        "80D558": "Double $28 to $50.",
+        "80D55A": "Use bank $80 table $F8F3, distinct from $F336."
+      },
+      "count": 12
+    },
+    {
+      "at": "80FA8F",
+      "m": 8,
+      "x": 8,
+      "role": "Call linked ID $28.",
+      "notes": {
+        "80FA8F": "Enter $82:D519.",
+        "80FA93": "Return to the enemy loop."
+      },
+      "count": 2
+    },
+    {
+      "at": "82D519",
+      "m": 8,
+      "x": 8,
+      "role": "Select the child phase.",
+      "notes": {
+        "82D51B": "The first bank $82 word selects initialization."
+      },
+      "count": 2
+    },
+    {
+      "at": "82D526",
+      "m": 8,
+      "x": 8,
+      "role": "Initialize the linked enemy.",
+      "notes": {
+        "82D528": "Enter child phase 2.",
+        "82D52A": "Start +$10 at zero.",
+        "82D52E": "Set +$27 to $40.",
+        "82D536": "Set +$28 to 8.",
+        "82D540": "Mask subtype to one byte.",
+        "82D544": "Second doubling produces an index of four times the subtype.",
+        "82D546": "Subtype zero uses the first coordinate word at $CDAE.",
+        "82D54B": "Read Y from $CDB0.",
+        "82D553": "Store two more words at +$12 and +$14.",
+        "82D55A": "Clear +$1A.",
+        "82D55F": "Set +$1C to $0040.",
+        "82D571": "Seed +$0F with $41.",
+        "82D573": "Clear the movement selector."
+      },
+      "count": 38
+    },
+    {
+      "at": "80D271",
+      "m": 8,
+      "x": 8,
+      "role": "Run ordinary enemy work.",
+      "notes": {
+        "80D271": "Zero $1F15 permits ordinary processing of the linked record after controller work."
+      },
+      "count": 1
+    },
+    {
+      "at": "80E02D",
+      "m": 8,
+      "x": 8,
+      "role": "Return from preparation.",
+      "notes": {
+        "80E02D": "Exit with restored caller status."
+      },
+      "count": 1
+    },
+    {
+      "at": "80E04B",
+      "m": 8,
+      "x": 8,
+      "role": "Return from the inner request.",
+      "notes": {
+        "80E04B": "Resume at the long return."
+      },
+      "count": 1
+    },
+    {
+      "at": "82D5BC",
+      "m": 8,
+      "x": 8,
+      "role": "Check publication during child phase 2.",
+      "notes": {
+        "82D5BC": "Call the motion helper.",
+        "82D5BF": "Then call the publication check."
+      },
+      "count": 2
+    },
+    {
+      "at": "82D62C",
+      "m": 8,
+      "x": 16,
+      "role": "Check publication during child phase 4.",
+      "notes": {
+        "82D62C": "Restore narrow X.",
+        "82D630": "Call the child action.",
+        "82D633": "Check the publication flag after that action."
+      },
+      "count": 4
+    },
+    {
+      "at": "82D781",
+      "m": 8,
+      "x": 8,
+      "role": "Check publication during child phase 6.",
+      "notes": {
+        "82D781": "This phase only requests publication.",
+        "82D784": "Return to the child bridge."
+      },
+      "count": 2
+    },
+    {
+      "at": "82D7B7",
+      "m": 8,
+      "x": 8,
+      "role": "Publish shared coordinates and the child address.",
+      "notes": {
+        "82D7B9": "Zero child +$10 suppresses all three writes.",
+        "82D7C0": "Copy the word from $1E8D to $1EAA.",
+        "82D7C6": "Copy $1E90 to $1EAC.",
+        "82D7C9": "Read the child direct page.",
+        "82D7CA": "Publish its address to $1F2E."
+      },
+      "count": 11
+    },
+    {
+      "at": "80DFF0",
+      "m": 16,
+      "x": 8,
+      "role": "Select the shared transition step.",
+      "notes": {
+        "80DFF0": "Indexes remain narrow. Word addition in step zero and subtraction in step two require 16-bit A.",
+        "80DFF2": "Use +$02 as a byte offset into two words."
+      },
+      "count": 2
+    },
+    {
+      "at": "80DFF9",
+      "m": 16,
+      "x": 8,
+      "role": "Offset the shared position.",
+      "notes": {
+        "80DFFB": "Save +$08 at +$1C.",
+        "80DFFE": "Add $0100 to the saved position.",
+        "80E005": "Enter step 2."
+      },
+      "count": 8
+    },
+    {
+      "at": "80E008",
+      "m": 16,
+      "x": 8,
+      "role": "Return toward the saved word and release the wait.",
+      "notes": {
+        "80E00B": "Subtract 16 each call.",
+        "80E012": "Continue until +$08 equals +$1C.",
+        "80E016": "Restore the state byte from +$03.",
+        "80E018": "Clear the step word.",
+        "80E01A": "Clear the word starting at $1F27. The controller tests its low byte."
+      },
+      "count": 11
+    }
+  ],
+  "fields": [
+    {
+      "offset": "+$00",
+      "size": 1,
+      "meaning": "Ordinary pass accepts any nonzero active byte. Restricted pass dispatches only negative values.",
+      "refs": [
+        "80D2FC",
+        "80D31E",
+        "80D322"
+      ],
+      "base": "Controller direct page"
+    },
+    {
+      "offset": "+$01",
+      "size": 1,
+      "meaning": "Phase offset 0 for allocation, 2 for active polling and 4 for release.",
+      "refs": [
+        "82EBC1",
+        "82EBCE",
+        "82839A"
+      ],
+      "base": "Controller direct page"
+    },
+    {
+      "offset": "+$02",
+      "size": 1,
+      "meaning": "Action offset 0 for idle, 2 for low X, 4 for middle X, 6 for high X. Written only on region changes or completion in this path.",
+      "refs": [
+        "82EBF7",
+        "82ED42",
+        "82EC87",
+        "82ECF1",
+        "82ED18"
+      ],
+      "base": "Controller direct page"
+    },
+    {
+      "offset": "+$03",
+      "size": 1,
+      "meaning": "Middle transition uses six even offsets. Outer transitions treat any nonzero byte as a countdown latch.",
+      "refs": [
+        "82EC05",
+        "82EC18",
+        "82ECCD",
+        "82ECD1",
+        "82ECF4",
+        "82ECF8",
+        "82ED44"
+      ],
+      "base": "Controller direct page"
+    },
+    {
+      "offset": "+$0A",
+      "size": 1,
+      "meaning": "Family zero ID $0C. The $0E68 pool uses a separate bank $80 table.",
+      "refs": [
+        "80D354"
+      ],
+      "base": "Controller direct page"
+    },
+    {
+      "offset": "+$0F",
+      "size": 1,
+      "meaning": "Current region 2, 4 or 6. Starts at 2.",
+      "refs": [
+        "82EBDA",
+        "82ED21",
+        "82ED38",
+        "82ED3C"
+      ],
+      "base": "Controller direct page"
+    },
+    {
+      "offset": "+$10",
+      "size": 1,
+      "meaning": "Previous region retained for the equality test.",
+      "refs": [
+        "82EBDC",
+        "82ED23",
+        "82ED3E"
+      ],
+      "base": "Controller direct page"
+    },
+    {
+      "offset": "+$12",
+      "size": 1,
+      "meaning": "Outer transition timer loaded with 18. First decrement is on the next unchanged-region call.",
+      "refs": [
+        "82ECDA",
+        "82ECEA",
+        "82ED01",
+        "82ED11"
+      ],
+      "base": "Controller direct page"
+    },
+    {
+      "offset": "+$1A",
+      "size": 2,
+      "meaning": "Linked record address returned in X, zero on allocation failure. Later helpers reload it as a word.",
+      "refs": [
+        "82EBD2",
+        "82EBEF",
+        "82ED74"
+      ],
+      "base": "Controller direct page"
+    },
+    {
+      "offset": "+$1C",
+      "size": 2,
+      "meaning": "Word explicitly cleared at initialization. Later use here is unconfirmed.",
+      "refs": [
+        "82EBD4"
+      ],
+      "base": "Controller direct page"
+    },
+    {
+      "offset": "$0BAD",
+      "size": 2,
+      "meaning": "Player integer X. Unsigned thresholds $1400 and $1710 select the next region.",
+      "refs": [
+        "82ED27",
+        "82ED2A",
+        "82ED31"
+      ],
+      "base": "Shared low WRAM"
+    },
+    {
+      "offset": "$1F16",
+      "size": 1,
+      "meaning": "Ordinary or restricted object scan selector, rechecked after each slot.",
+      "refs": [
+        "80D303",
+        "80D331"
+      ],
+      "base": "Shared low WRAM"
+    },
+    {
+      "offset": "$1E88",
+      "size": 1,
+      "meaning": "Control byte incremented in the middle transition and set to 1 on other steps.",
+      "refs": [
+        "82EC38",
+        "82EC81",
+        "82ECDE",
+        "82ED05"
+      ],
+      "base": "Shared low WRAM"
+    },
+    {
+      "offset": "$1E89",
+      "size": 1,
+      "meaning": "Outer transition sets this byte to $0E.",
+      "refs": [
+        "82ECD5",
+        "82ECFC"
+      ],
+      "base": "Shared low WRAM"
+    },
+    {
+      "offset": "$1E8D",
+      "size": 2,
+      "meaning": "Seed $0A08. The middle transition adds $0100 then $FF00 on consecutive successful polls.",
+      "refs": [
+        "82EC26",
+        "82EC56",
+        "82EC71"
+      ],
+      "base": "Shared low WRAM"
+    },
+    {
+      "offset": "$1E90",
+      "size": 2,
+      "meaning": "Middle setup writes $0098.",
+      "refs": [
+        "82EC2C"
+      ],
+      "base": "Shared low WRAM"
+    },
+    {
+      "offset": "$1E9A",
+      "size": 1,
+      "meaning": "Cleared on the first middle request and both outer transitions.",
+      "refs": [
+        "82EC3B",
+        "82ECE1",
+        "82ED08"
+      ],
+      "base": "Shared low WRAM"
+    },
+    {
+      "offset": "$00C0",
+      "size": 1,
+      "meaning": "Middle transition clears then sets bit 1. The outer actions replace this byte with $17 at expiry.",
+      "refs": [
+        "82ED5D",
+        "82ED54",
+        "82ED49"
+      ],
+      "base": "Shared low WRAM"
+    },
+    {
+      "offset": "$00C1",
+      "size": 1,
+      "meaning": "Middle transition clears then sets bit 1. The outer actions replace this byte with $13 at expiry.",
+      "refs": [
+        "82ED60",
+        "82ED57",
+        "82ED4E"
+      ],
+      "base": "Shared low WRAM"
+    },
+    {
+      "offset": "$1F27",
+      "size": 1,
+      "meaning": "Both requests store 6. Steps 4 and 6 wait for a zero read before progressing.",
+      "refs": [
+        "80E047",
+        "82EC45",
+        "82EC60",
+        "80E01A"
+      ],
+      "base": "Shared low WRAM"
+    },
+    {
+      "offset": "+$0A",
+      "size": 1,
+      "meaning": "ID $28 in the $0E68 pool. The parent clears adjacent subtype +$0B.",
+      "refs": [
+        "82EBE9",
+        "82EBEC",
+        "80D556"
+      ],
+      "base": "Linked enemy direct page"
+    },
+    {
+      "offset": "+$10",
+      "size": 1,
+      "meaning": "Starts at zero. The parent sets this byte with a pointer check but clears it with an unconditional indexed write.",
+      "refs": [
+        "82D52A",
+        "82ED6C",
+        "82ED76",
+        "82D7B7",
+        "82D7B9"
+      ],
+      "base": "Linked enemy direct page"
+    },
+    {
+      "offset": "$1EAA",
+      "size": 4,
+      "meaning": "Two adjacent words copied from $1E8D and $1E90 when child +$10 permits publication.",
+      "refs": [
+        "82D7BD",
+        "82D7C0",
+        "82D7C3",
+        "82D7C6"
+      ],
+      "base": "Shared low WRAM"
+    },
+    {
+      "offset": "$1F2E",
+      "size": 2,
+      "meaning": "Receives the address of the publishing child record.",
+      "refs": [
+        "82D7C9",
+        "82D7CA"
+      ],
+      "base": "Shared low WRAM"
+    }
+  ],
+  "pointers": [
+    {
+      "at": "80F34E",
+      "target": "80F398",
+      "use": "80D358",
+      "meaning": "Family zero slot $F336 plus twice $0C.",
+      "width": 2,
+      "bank": "80"
+    },
+    {
+      "at": "80F399",
+      "target": "82EBC1",
+      "use": "80F398",
+      "meaning": "Long call to the assigned controller.",
+      "width": 3
+    },
+    {
+      "at": "82EBDF",
+      "target": "828321",
+      "use": "82EBDE",
+      "meaning": "Allocate an actor from a separate pool.",
+      "width": 3
+    },
+    {
+      "at": "82EBF5",
+      "target": "82ED1F",
+      "use": "82EBF4",
+      "meaning": "Refresh region.",
+      "width": 2,
+      "bank": "82"
+    },
+    {
+      "at": "82ED1C",
+      "target": "828398",
+      "use": "82ED1B",
+      "meaning": "Tail-call slot release.",
+      "width": 3
+    },
+    {
+      "at": "82EBC6",
+      "target": "82EBCC",
+      "use": "82EBC3",
+      "meaning": "Offset $00 selects Initialize controller state.",
+      "width": 2,
+      "bank": "82"
+    },
+    {
+      "at": "82EBC8",
+      "target": "82EBF4",
+      "use": "82EBC3",
+      "meaning": "Offset $02 selects Poll the player before running the selected action.",
+      "width": 2,
+      "bank": "82"
+    },
+    {
+      "at": "82EBCA",
+      "target": "82ED1B",
+      "use": "82EBC3",
+      "meaning": "Offset $04 selects Release the controller.",
+      "width": 2,
+      "bank": "82"
+    },
+    {
+      "at": "82EBFD",
+      "target": "82ECF3",
+      "use": "82EBF9",
+      "meaning": "Offset $00 selects Stay idle.",
+      "width": 2,
+      "bank": "82"
+    },
+    {
+      "at": "82EBFF",
+      "target": "82ECCD",
+      "use": "82EBF9",
+      "meaning": "Offset $02 selects Start the low region action.",
+      "width": 2,
+      "bank": "82"
+    },
+    {
+      "at": "82EC01",
+      "target": "82EC05",
+      "use": "82EBF9",
+      "meaning": "Offset $04 selects Dispatch the middle region action.",
+      "width": 2,
+      "bank": "82"
+    },
+    {
+      "at": "82EC03",
+      "target": "82ECF4",
+      "use": "82EBF9",
+      "meaning": "Offset $06 selects Start the high region action.",
+      "width": 2,
+      "bank": "82"
+    },
+    {
+      "at": "82EC0A",
+      "target": "82EC16",
+      "use": "82EC07",
+      "meaning": "Offset $00 selects Enter the middle region.",
+      "width": 2,
+      "bank": "82"
+    },
+    {
+      "at": "82EC0C",
+      "target": "82EC34",
+      "use": "82EC07",
+      "meaning": "Offset $02 selects Request the first transition.",
+      "width": 2,
+      "bank": "82"
+    },
+    {
+      "at": "82EC0E",
+      "target": "82EC45",
+      "use": "82EC07",
+      "meaning": "Offset $04 selects Wait before raising the transition word.",
+      "width": 2,
+      "bank": "82"
+    },
+    {
+      "at": "82EC10",
+      "target": "82EC60",
+      "use": "82EC07",
+      "meaning": "Offset $06 selects Wait before reversing the adjustment.",
+      "width": 2,
+      "bank": "82"
+    },
+    {
+      "at": "82EC12",
+      "target": "82EC77",
+      "use": "82EC07",
+      "meaning": "Offset $08 selects Finish the middle transition.",
+      "width": 2,
+      "bank": "82"
+    },
+    {
+      "at": "82EC14",
+      "target": "82EC87",
+      "use": "82EC07",
+      "meaning": "Offset $0A selects Return the middle action to idle.",
+      "width": 2,
+      "bank": "82"
+    },
+    {
+      "at": "82EC1B",
+      "target": "82ED5B",
+      "use": "82EC1A",
+      "meaning": "Disable shared bits during the middle transition.",
+      "width": 2,
+      "bank": "82"
+    },
+    {
+      "at": "82EC1E",
+      "target": "80E01E",
+      "use": "82EC1D",
+      "meaning": "First service.",
+      "width": 3
+    },
+    {
+      "at": "82EC3F",
+      "target": "80E02E",
+      "use": "82EC3E",
+      "meaning": "Transition request.",
+      "width": 3
+    },
+    {
+      "at": "82EC5C",
+      "target": "80E02E",
+      "use": "82EC5B",
+      "meaning": "Repeat with changed $1E8D.",
+      "width": 3
+    },
+    {
+      "at": "82EC85",
+      "target": "82ED64",
+      "use": "82EC84",
+      "meaning": "Reapply linked-record setup.",
+      "width": 2,
+      "bank": "82"
+    },
+    {
+      "at": "82EC8A",
+      "target": "82ED52",
+      "use": "82EC89",
+      "meaning": "Restore mask bits after middle transition.",
+      "width": 2,
+      "bank": "82"
+    },
+    {
+      "at": "82ECEF",
+      "target": "82ED47",
+      "use": "82ECEE",
+      "meaning": "Finish low transition.",
+      "width": 2,
+      "bank": "82"
+    },
+    {
+      "at": "82ED16",
+      "target": "82ED47",
+      "use": "82ED15",
+      "meaning": "Finish high transition.",
+      "width": 2,
+      "bank": "82"
+    },
+    {
+      "at": "82ECE8",
+      "target": "82ED72",
+      "use": "82ECE7",
+      "meaning": "Clear child control during the low transition.",
+      "width": 2,
+      "bank": "82"
+    },
+    {
+      "at": "82ED0F",
+      "target": "82ED72",
+      "use": "82ED0E",
+      "meaning": "Clear child control during the high transition.",
+      "width": 2,
+      "bank": "82"
+    },
+    {
+      "at": "80E02F",
+      "target": "80E032",
+      "use": "80E02E",
+      "meaning": "Same-bank request helper.",
+      "width": 2,
+      "bank": "80"
+    },
+    {
+      "at": "80D260",
+      "target": "80D316",
+      "use": "80D25F",
+      "meaning": "Restricted family zero entry.",
+      "width": 2,
+      "bank": "80"
+    },
+    {
+      "at": "80D265",
+      "target": "80D2F4",
+      "use": "80D264",
+      "meaning": "Ordinary family zero entry.",
+      "width": 2,
+      "bank": "80"
+    },
+    {
+      "at": "80F943",
+      "target": "80FA8F",
+      "use": "80D55A",
+      "meaning": "Enemy $28 word at $80:F8F3 plus $50.",
+      "width": 2,
+      "bank": "80"
+    },
+    {
+      "at": "80FA90",
+      "target": "82D519",
+      "use": "80FA8F",
+      "meaning": "Linked enemy long call.",
+      "width": 3
+    },
+    {
+      "at": "82D51E",
+      "target": "82D526",
+      "use": "82D51B",
+      "meaning": "Enemy phase zero initializer.",
+      "width": 2,
+      "bank": "82"
+    },
+    {
+      "at": "80D272",
+      "target": "80D500",
+      "use": "80D271",
+      "meaning": "Ordinary enemy scan after controller scan.",
+      "width": 2,
+      "bank": "80"
+    },
+    {
+      "at": "82D5C0",
+      "target": "82D7B7",
+      "use": "82D5BF",
+      "meaning": "Child phase 2 publication check.",
+      "width": 2,
+      "bank": "82"
+    },
+    {
+      "at": "82D634",
+      "target": "82D7B7",
+      "use": "82D633",
+      "meaning": "Child phase 4 publication check.",
+      "width": 2,
+      "bank": "82"
+    },
+    {
+      "at": "82D782",
+      "target": "82D7B7",
+      "use": "82D781",
+      "meaning": "Child phase 6 publication check.",
+      "width": 2,
+      "bank": "82"
+    },
+    {
+      "at": "82D520",
+      "target": "82D576",
+      "use": "82D51B",
+      "meaning": "Child phase 2 leads to the call at $82:D5BF.",
+      "width": 2,
+      "bank": "82"
+    },
+    {
+      "at": "82D522",
+      "target": "82D5F8",
+      "use": "82D51B",
+      "meaning": "Child phase 4 leads to the call at $82:D633.",
+      "width": 2,
+      "bank": "82"
+    },
+    {
+      "at": "82D524",
+      "target": "82D781",
+      "use": "82D51B",
+      "meaning": "Child phase 6 publication.",
+      "width": 2,
+      "bank": "82"
+    },
+    {
+      "at": "80DFF5",
+      "target": "80DFF9",
+      "use": "80DFF2",
+      "meaning": "Offset $00 selects Offset the shared position.",
+      "width": 2,
+      "bank": "80"
+    },
+    {
+      "at": "80DFF7",
+      "target": "80E008",
+      "use": "80DFF2",
+      "meaning": "Offset $02 selects Return toward the saved word and release the wait.",
+      "width": 2,
+      "bank": "80"
+    }
+  ],
+  "gaps": [
+    "Initialization seeds both region bytes to 2. An initial low-X update preserves the existing action. No reviewed local write forces controller phase 4, and the slot release path does not explicitly release the linked actor.",
+    "Allocation failure leaves the saved address zero. The set helper checks it, while the clear helper still addresses absolute $0010,X with X zero. No failed allocation or actual effect on low memory was observed.",
+    "Child coordinate reads use absolute indexed operands. Their data bank is not established by the program-bank jump table. The review does not assign a character name from a matching ID in another family or game.",
+    "The static placement and scheduler establish a possible path. They do not establish activation in play, unrestricted scheduling, a displayed duration or runtime agreement with a host implementation.",
+    "The shared return path at $80:E008 needs 16 subtractions from a $0100 displacement without interference. The full outer dispatcher and its cadence were not traced. The two waits test status, so they cannot be treated as fixed 6-update delays.",
+    "The separately documented X1 type 2 event $0C uses another dispatcher. Its placements do not name this family zero record."
+  ],
+  "summary": "Family zero ID $0C has one placement in X1, stage $01 index 38 (decimal), parameter zero at ($1330,$01D0). Its $1628-pool controller requests a separate $0E68-pool ID $28 and stores the returned address. Player X below $1400, from $1400 through $170F, or at least $1710 selects offsets 2, 4 or 6 on a region change. The middle transition controls publication of two shared words and the linked address. Each outer region starts a separate 18-call delay. A region change preempts the current action before dispatch. The controller pass precedes the enemy pass, each gated separately."
+}

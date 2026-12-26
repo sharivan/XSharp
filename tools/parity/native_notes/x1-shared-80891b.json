@@ -1,0 +1,2420 @@
+{
+  "id": "x1-shared-80891b",
+  "game": "X1",
+  "title": "Transition display reset, direct-page aliases and deferred register writes",
+  "summary": "X1 USA 1.0 uses a short bank-$80 call to $891B at all eight sampled transition sites. It requires M8, sets mode $09, clears selected window and color controls, writes fixed black, enables main-screen mask $17 and disables the sub-screen. It clears six direct-page words without setting D. The extra $A09F call therefore clears $1EFC through $1F07 and $1F09 under D $1E48, while the $A082 exit uses D zero. Absolute writes still reach the global shadows. A returns $17 with N and Z clear. Carry, V, the accumulator high byte, index widths and values, D and DB survive. Brightness, work-area clearing and channel shutdown belong to other routines.",
+  "sources": [
+    "docs/parity/native-code/x1/x1-boss-victory.md",
+    "docs/parity/native-code/x1/x1-checkpoint-loader.md",
+    "docs/parity/native-code/x1/x1-life-cycle.md",
+    "docs/parity/native-code/x1/x1-stage-route.md",
+    "XSharp/Engine/Demos/X1StageOpening.cs",
+    "XSharp.Tests/X1StageOpeningTests.cs",
+    "XSharp/Engine/Entities/PlayerX1Victory.cs"
+  ],
+  "blocks": [
+    {
+      "at": "80891B",
+      "count": 5,
+      "m": 8,
+      "x": 8,
+      "role": "Reset display state. The caller must supply byte A. Ordinary campaign calls use D zero and DB $86.",
+      "notes": {
+        "808920": "Mirror the mode in low RAM.",
+        "808923": "Clear MOSAIC directly.",
+        "808926": "Widen only A for the consecutive zero words.",
+        "80891B": "Load mode 1 with the BG3 priority bit set.",
+        "80891D": "Set BGMODE."
+      }
+    },
+    {
+      "at": "808928",
+      "count": 7,
+      "m": 16,
+      "x": 8,
+      "role": "Clear six direct-page words. Only D zero targets the ordinary scroll shadows.",
+      "notes": {
+        "808928": "BG1 horizontal.",
+        "808930": "BG3 horizontal.",
+        "808932": "BG3 vertical.",
+        "808934": "Restore byte A before the register writes.",
+        "80892A": "BG1 vertical.",
+        "80892C": "BG2 horizontal.",
+        "80892E": "BG2 vertical."
+      }
+    },
+    {
+      "at": "808936",
+      "count": 14,
+      "m": 8,
+      "x": 8,
+      "role": "Reset selected window and color controls.",
+      "notes": {
+        "808936": "Clear the BG1 and BG2 window selector.",
+        "808939": "Update the corresponding low-RAM byte.",
+        "808942": "Clear D + $C1. This is $1F09 in the modal call.",
+        "808944": "Clear the main-screen window mask.",
+        "808947": "Mirror the main-screen mask.",
+        "808950": "Clear the first software color control.",
+        "808953": "Clear the second software color control.",
+        "808956": "Select all three fixed-color components with intensity zero.",
+        "808958": "Write COLDATA immediately.",
+        "80893C": "Clear the BG3 and BG4 selector.",
+        "80893F": "Update its shadow. This entry skips $2125 and $00C8.",
+        "80894A": "Clear the sub-screen window mask.",
+        "80894D": "Mirror the sub-screen mask.",
+        "80895B": "Retain the full $E0 byte in the first color shadow."
+      }
+    },
+    {
+      "at": "80895E",
+      "count": 8,
+      "m": 8,
+      "x": 8,
+      "role": "Finish the fixed-color reset and choose the main and sub screens.",
+      "notes": {
+        "808961": "Store the same byte in the third.",
+        "808964": "Final load leaves A equal to $17, N and Z clear.",
+        "808966": "Enable BG1, BG2, BG3 and OBJ on the main screen.",
+        "808969": "Mirror the main-screen enable mask.",
+        "808972": "Return in bank $80 with carry untouched.",
+        "80895E": "Store $E0 in the second color shadow.",
+        "80896C": "Disable all sub-screen layers.",
+        "80896F": "Clear absolute $00C1 regardless of D."
+      }
+    },
+    {
+      "at": "80953F",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Choose the campaign controller by an even mode byte.",
+      "notes": {
+        "809541": "Use program bank $80 for both the table at $9544 and the selected routine.",
+        "80953F": "Offset in direct-page $D2."
+      }
+    },
+    {
+      "at": "809550",
+      "count": 16,
+      "m": 8,
+      "x": 8,
+      "role": "First pass of campaign mode zero.",
+      "notes": {
+        "809552": "A nonzero substep bypasses this reset.",
+        "809554": "Mark initialization before calling.",
+        "809556": "Reset display mode and selected shadows.",
+        "809559": "Clear the player and work area independently.",
+        "809565": "A nonzero $1F9B selects the alternate exit.",
+        "809567": "Reset the stage selector.",
+        "809571": "Reset substeps.",
+        "80955C": "Disable transfer channels.",
+        "80955F": "Request the common follow-up.",
+        "80956A": "Clear $1F99.",
+        "80956F": "Choose mode $02."
+      }
+    },
+    {
+      "at": "809576",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Separate campaign exit.",
+      "notes": {
+        "809576": "Tail-jump when the mode has already started or $1F9B is set."
+      }
+    },
+    {
+      "at": "80991B",
+      "count": 14,
+      "m": 8,
+      "x": 8,
+      "role": "Stage-loading entry repeats the hardware mode write during reset.",
+      "notes": {
+        "809922": "Write the load marker.",
+        "809926": "Use byte indexes for two preparatory calls.",
+        "809930": "Set $2105 again and synchronize $D0.",
+        "809933": "Clear the separate work range.",
+        "809936": "Disable channel enables.",
+        "809939": "Run the common finalizer.",
+        "80991D": "Set the mode directly before the service.",
+        "80992D": "Return with M8.",
+        "80993E": "Call the long service in bank $82 with Y equal to $12."
+      }
+    },
+    {
+      "at": "809B59",
+      "count": 14,
+      "m": 8,
+      "x": 8,
+      "role": "Retry after decrementing the remaining-life counter.",
+      "notes": {
+        "809B59": "Consume a life.",
+        "809B5E": "Select mode $04.",
+        "809B60": "Clear both substeps.",
+        "809B64": "Finish the separate brightness decrease.",
+        "809B6E": "Finish preparatory work with byte A.",
+        "809B71": "Select the common mode and reset the display controls.",
+        "809B74": "Clear the work area.",
+        "809B77": "Disable transfer channels.",
+        "809B7A": "Tail-jump to the shared finalizer."
+      }
+    },
+    {
+      "at": "809BC7",
+      "count": 17,
+      "m": 8,
+      "x": 8,
+      "role": "First of two display resets on a victory transition.",
+      "notes": {
+        "809BC9": "Enter substep $04.",
+        "809BCD": "Seed $D7 with 60.",
+        "809BCF": "Handle brightness separately.",
+        "809BDF": "First reset.",
+        "809BE2": "Run the work-area clear.",
+        "809BE5": "Disable transfers.",
+        "809BE8": "Request common follow-up.",
+        "809BEE": "A nonzero flag skips the intervening call but still takes the second reset.",
+        "809BF0": "Optional intervening work."
+      }
+    },
+    {
+      "at": "809BF3",
+      "count": 13,
+      "m": 8,
+      "x": 8,
+      "role": "Second victory reset precedes progression tests.",
+      "notes": {
+        "809BF3": "Unconditional reinitialization at the merge.",
+        "809BF6": "Clear work RAM again.",
+        "809BF9": "Disable transfers again.",
+        "809BFC": "Repeat the common finalizer.",
+        "809C04": "Progress value four skips $EFD4.",
+        "809C09": "The subsequent helper supplies the tested zero flag.",
+        "809C0C": "A zero result continues to progression checks.",
+        "809C0E": "Otherwise reset the campaign and substep."
+      }
+    },
+    {
+      "at": "809C1D",
+      "count": 20,
+      "m": 8,
+      "x": 8,
+      "role": "Another victory branch can reach the service a third time.",
+      "notes": {
+        "809C20": "A set bit 6 returns via the mode reset.",
+        "809C24": "Select stage $09.",
+        "809C29": "Set the same progression flag.",
+        "809C3B": "Long call uses bank $82.",
+        "809C41": "Finish preparation before reset.",
+        "809C44": "Third call on this branch.",
+        "809C47": "Reset the work area.",
+        "809C4A": "Disable channels.",
+        "809C4D": "Call the common finalizer.",
+        "809C50": "Call $8100 directly once more."
+      }
+    },
+    {
+      "at": "809D6A",
+      "count": 13,
+      "m": 8,
+      "x": 8,
+      "role": "Campaign mode $0A begins with a shorter reset sequence.",
+      "notes": {
+        "809D6A": "Finish the independent brightness change.",
+        "809D70": "Clear $1F82.",
+        "809D75": "Preseed $00C0 with $17.",
+        "809D78": "The service writes the same byte and also changes hardware.",
+        "809D7B": "Disable transfers without the usual immediate $DB55 call.",
+        "809D82": "Enter a bank $82 service with X $10 and Y zero.",
+        "809D88": "Second long service.",
+        "809D8C": "Synchronize."
+      }
+    },
+    {
+      "at": "809D8F",
+      "count": 15,
+      "m": 8,
+      "x": 8,
+      "role": "Reset a second time before leaving mode $0A.",
+      "notes": {
+        "809D96": "Complete the two preparatory calls.",
+        "809D99": "Call the service a second time.",
+        "809D9C": "This pass does include the full work-area clear.",
+        "809D9F": "Disable transfers.",
+        "809DA2": "Use the common finalizer.",
+        "809DAA": "Set the remaining-life counter to two.",
+        "809DAD": "Clear mode and both substeps."
+      }
+    },
+    {
+      "at": "809B39",
+      "count": 10,
+      "m": 8,
+      "x": 8,
+      "role": "The death path waits until the player completion flag is set.",
+      "notes": {
+        "809B45": "Read $1F0B.",
+        "809B48": "A zero exits without the reset or a stock decrement.",
+        "809B4C": "First transition command.",
+        "809B51": "Second transition command."
+      }
+    },
+    {
+      "at": "809BB2",
+      "count": 8,
+      "m": 8,
+      "x": 8,
+      "role": "Prepare the victory countdown.",
+      "notes": {
+        "809BB2": "Clear the checkpoint.",
+        "809BB7": "Select subphase $02.",
+        "809BBB": "Issue the transition command.",
+        "809BC0": "Store 60 before the first decrement.",
+        "809BC2": "Return, also used by nonterminal decrements."
+      }
+    },
+    {
+      "at": "809C53",
+      "count": 15,
+      "m": 8,
+      "x": 8,
+      "role": "The extra victory pass reloads stage-dependent settings.",
+      "notes": {
+        "809C53": "Use the stage selector.",
+        "809C58": "Transform the doubled stage ID by adding four.",
+        "809C5B": "Load that selection.",
+        "809C60": "Force the route option to three.",
+        "809C69": "Enter stage setup.",
+        "809C6E": "Write mode four to the first control.",
+        "809C71": "Write the same to the second.",
+        "809C74": "Yield to the scheduler."
+      }
+    },
+    {
+      "at": "809C77",
+      "count": 11,
+      "m": 8,
+      "x": 8,
+      "role": "Finish the stage-nine setup.",
+      "notes": {
+        "809C7C": "Remember the original camera Y word.",
+        "809C82": "Move camera Y up 256.",
+        "809C89": "Set the other vertical coordinate a further 32 units above."
+      }
+    },
+    {
+      "at": "809942",
+      "count": 23,
+      "m": 8,
+      "x": 8,
+      "role": "The loader resumes setup after reset and uses the retained stage selector.",
+      "notes": {
+        "809942": "Wait once.",
+        "809952": "Read the persistent stage ID.",
+        "809963": "Branch around the override when $1F7F is clear.",
+        "809967": "Override with three.",
+        "809971": "Clear both substeps.",
+        "80994C": "Load selector $20.",
+        "80995A": "Use four plus twice the stage.",
+        "80995D": "Reset the route mode.",
+        "80996A": "Call the next setup helper.",
+        "80996F": "Enter campaign mode $04."
+      }
+    },
+    {
+      "at": "8094D9",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "Select a campaign entry through the task-local state offset.",
+      "notes": {
+        "8094D9": "Fetch $D1 in byte mode.",
+        "8094DB": "The word at $94E5 selects $953F and leaves a short return frame.",
+        "8094DE": "Wait after the selected handler.",
+        "8094E1": "Repeat."
+      }
+    },
+    {
+      "at": "809579",
+      "count": 8,
+      "m": 8,
+      "x": 8,
+      "role": "Campaign mode $02 selects a setup substep.",
+      "notes": {
+        "809579": "Widen A for saved camera words.",
+        "809587": "Restore M8.",
+        "809589": "Read the byte offset.",
+        "80958B": "Offset $16 selects $991B."
+      }
+    },
+    {
+      "at": "809976",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Mode $04 handles preload, gameplay and exit.",
+      "notes": {
+        "809976": "Read $D3.",
+        "809978": "Offsets $06 and $0A select the death and victory subtrees."
+      }
+    },
+    {
+      "at": "809B54",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Separate the retry and game-over paths before any decrement.",
+      "notes": {
+        "809B54": "Read spare lives.",
+        "809B57": "A count of zero bypasses the immediate display reset."
+      }
+    },
+    {
+      "at": "809B7D",
+      "count": 5,
+      "m": 8,
+      "x": 8,
+      "role": "Select mode $0A for a separate transition.",
+      "notes": {
+        "809B7F": "The next campaign pass enters $9D6A.",
+        "809B81": "Clear both substeps."
+      }
+    },
+    {
+      "at": "809BA3",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Select the post-victory countdown.",
+      "notes": {
+        "809BA3": "Read the even substep from $D4.",
+        "809BA5": "Offset two selects the countdown that reaches both resets."
+      }
+    },
+    {
+      "at": "809BC3",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "The countdown gates the transition.",
+      "notes": {
+        "809BC3": "Decrement the byte in $D7.",
+        "809BC5": "Return through $9BC2 until zero."
+      }
+    },
+    {
+      "at": "809C13",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "Select between stage-zero setup and another progression branch.",
+      "notes": {
+        "809C18": "Values other than four reach the additional bit test.",
+        "809C1A": "Four goes directly to the stage-zero route."
+      }
+    },
+    {
+      "at": "809C8F",
+      "count": 9,
+      "m": 8,
+      "x": 8,
+      "role": "A separate exit returns to the stage setup that contains $9930.",
+      "notes": {
+        "809C94": "Set the special mode flag.",
+        "809C97": "Choose stage zero.",
+        "809C9C": "Set $D2 to $02.",
+        "809CA0": "Set $D3 to $16."
+      }
+    },
+    {
+      "at": "80C56F",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "An independent restore caller illustrates why the shadows matter.",
+      "notes": {
+        "80C56F": "Restore transfer state first.",
+        "80C572": "Reload the register selectors and saved layer settings."
+      }
+    },
+    {
+      "at": "80CA31",
+      "count": 28,
+      "m": 8,
+      "x": 8,
+      "role": "Restore hardware selectors and replace software controls from saved fields.",
+      "notes": {
+        "80CA31": "Load the shadow initialized at $8939.",
+        "80CA34": "Apply the first window selector.",
+        "80CA3A": "Apply the second selector.",
+        "80CA40": "Apply the third selector, whose shadow $C8 was untouched by $891B.",
+        "80CA46": "Restore main-screen window masking.",
+        "80CA4C": "Restore sub-screen window masking.",
+        "80CA52": "Apply the mode from $D0.",
+        "80CA57": "Restore $C0 from the saved byte.",
+        "80CA5C": "Restore $C1.",
+        "80CA61": "Start restoring the five color controls.",
+        "80CA75": "Finish with $CD.",
+        "80CA7A": "Restore the transfer path selector."
+      }
+    },
+    {
+      "at": "80A001",
+      "count": 13,
+      "m": 8,
+      "x": 8,
+      "role": "Reconstruct the stage-clear mask before testing the special exit.",
+      "notes": {
+        "80A001": "Clear the mask.",
+        "80A003": "Start at offset $0E.",
+        "80A005": "Make room for one flag.",
+        "80A00A": "Skip the low bit if the stage lacks bit 6.",
+        "80A00E": "Insert that bit when set.",
+        "80A012": "Scan all eight two-byte records.",
+        "80A016": "Only $FF returns Z set."
+      }
+    },
+    {
+      "at": "80A03E",
+      "count": 20,
+      "m": 8,
+      "x": 8,
+      "role": "Enter a modal controller with its own direct page.",
+      "notes": {
+        "80A03E": "Preserve caller status and D.",
+        "80A040": "Force byte widths.",
+        "80A042": "Seed the modal selector with zero.",
+        "80A045": "Push $1E48.",
+        "80A048": "Install the modal record as D.",
+        "80A04B": "The first program-bank word selects $A099.",
+        "80A05D": "Push zero for the global phase.",
+        "80A060": "Restore D zero before the outer work.",
+        "80A067": "Exit if $1E48 is zero.",
+        "80A06C": "Otherwise reinstall the modal direct page."
+      }
+    },
+    {
+      "at": "80A099",
+      "count": 12,
+      "m": 8,
+      "x": 8,
+      "role": "An additional confirmed caller uses D equal to $1E48.",
+      "notes": {
+        "80A099": "Clear the work area, including the modal offsets targeted again at $A09F.",
+        "80A09C": "Disable transfers without changing D.",
+        "80A09F": "Here $B4 through $BF map to $1EFC through $1F07 and the direct $C1 store maps to $1F09.",
+        "80A0A2": "Mark the modal record active.",
+        "80A0A6": "Select the next local offset.",
+        "80A0B0": "Save D.",
+        "80A0B4": "Only now install D zero for further calls."
+      }
+    },
+    {
+      "at": "8095E7",
+      "count": 11,
+      "m": 8,
+      "x": 8,
+      "role": "A caller can immediately replace part of the reset state.",
+      "notes": {
+        "809601": "Set the second mode byte.",
+        "8095E7": "Install the standard transition defaults.",
+        "8095F0": "Complete the common chain.",
+        "8095F5": "Override $2105 with $01. These instructions leave its shadow unchanged.",
+        "8095FA": "Set the main-screen shadow to $10. This does not directly write $212C here."
+      }
+    },
+    {
+      "at": "00FFA4",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "The native NMI vector $00:FFEA holds $FFA4.",
+      "notes": {
+        "00FFA4": "The low-bank stub explicitly selects $80:8168 before PHK and PLB."
+      }
+    },
+    {
+      "at": "808168",
+      "count": 17,
+      "m": 8,
+      "x": 8,
+      "role": "The interrupt path uses its own bank and direct page for publishing controls.",
+      "notes": {
+        "808168": "Force wide A and indexes regardless of interrupted widths. The listing shows one possible incoming status.",
+        "808172": "Set D to zero.",
+        "808173": "Push the current program bank.",
+        "808174": "Install that bank as DB.",
+        "808175": "Restore byte widths for hardware access.",
+        "808182": "Force blank during the transfer pass.",
+        "808185": "Choose the display path.",
+        "80816D": "Preserve the interrupted direct page.",
+        "80816E": "Save DB.",
+        "80817D": "Read the NMI flag."
+      }
+    },
+    {
+      "at": "8083D9",
+      "count": 7,
+      "m": 8,
+      "x": 8,
+      "role": "Select the transfer path before reading the software controls.",
+      "notes": {
+        "8083D9": "Default offset four.",
+        "8083DE": "Nonzero $0BA5 keeps that offset.",
+        "8083E5": "Otherwise read the selector cleared by several transition callers.",
+        "8083E8": "Use the bank $80 table, whose first word leads to $83F1."
+      }
+    },
+    {
+      "at": "8083F1",
+      "count": 12,
+      "m": 8,
+      "x": 8,
+      "role": "The normal transfer path can skip scroll and color publication.",
+      "notes": {
+        "808402": "Any nonzero bit skips the bulk transfer, still reaching brightness and masks.",
+        "808404": "Enter the transfer helper with byte A.",
+        "808407": "Call the following transfer service.",
+        "8083F1": "Reset the interrupt step.",
+        "8083FC": "Read the two gating bytes.",
+        "80840C": "Publish channel enables.",
+        "80840F": "Zero skips the block move."
+      }
+    },
+    {
+      "at": "80841F",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "Apply brightness before the layer masks.",
+      "notes": {
+        "808421": "Read $B3, untouched by $891B.",
+        "808423": "Set INIDISP.",
+        "808426": "Join the main and sub-screen writes.",
+        "80841F": "Restore byte widths after the optional move."
+      }
+    },
+    {
+      "at": "8081E3",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Set X16 while retaining M8 for the scroll and color consumer.",
+      "notes": {
+        "8081E3": "Widen the indexes for transfer lengths."
+      }
+    },
+    {
+      "at": "808207",
+      "count": 2,
+      "m": 8,
+      "x": 16,
+      "role": "The optional transfer branch rejoins at the first scroll write.",
+      "notes": {
+        "808207": "Read a pending flag.",
+        "808209": "A clear flag skips directly to $8226."
+      }
+    },
+    {
+      "at": "808224",
+      "count": 1,
+      "m": 8,
+      "x": 16,
+      "role": "Finish the optional transfer.",
+      "notes": {
+        "808224": "Clear the request and fall through to scroll publication."
+      }
+    },
+    {
+      "at": "008003",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Follow the reset-vector mirror into the runtime program bank.",
+      "notes": {
+        "008003": "Reset targets $00:8000. The long jump selects $80:8007."
+      }
+    },
+    {
+      "at": "80807D",
+      "count": 3,
+      "m": 16,
+      "x": 8,
+      "role": "Set up the initial task before the adjacent initializer.",
+      "notes": {
+        "808082": "The installer preserves the wide status here.",
+        "80807D": "Select task zero.",
+        "80807F": "Supply the task address in word A."
+      }
+    },
+    {
+      "at": "808226",
+      "count": 24,
+      "m": 8,
+      "x": 16,
+      "role": "Consume each scroll word as low byte then high byte at one hardware address.",
+      "notes": {
+        "808228": "First half of BG1 horizontal.",
+        "808232": "BG1 vertical.",
+        "808246": "BG2 vertical.",
+        "808250": "BG3 horizontal.",
+        "80822D": "Second half uses the same register.",
+        "80823C": "BG2 horizontal.",
+        "80825A": "BG3 vertical.",
+        "80825F": "Final high byte from $BF."
+      }
+    },
+    {
+      "at": "808262",
+      "count": 14,
+      "m": 8,
+      "x": 16,
+      "role": "Apply the two color controls and publish three tagged component values.",
+      "notes": {
+        "808264": "Write the $C9 shadow to CGWSEL.",
+        "808269": "Write $CA to CGADSUB.",
+        "808270": "Publish the first component.",
+        "808275": "OR in the green selector.",
+        "808277": "Publish the second component.",
+        "808281": "Reset both widths.",
+        "80826E": "OR in the red selector.",
+        "80827C": "OR in the blue selector.",
+        "80827E": "Publish the third component. A shadow of $E0 stays $E0 after each OR."
+      }
+    },
+    {
+      "at": "80844D",
+      "count": 5,
+      "m": 8,
+      "x": 8,
+      "role": "Publish the ordinary main-screen and sub-screen enables.",
+      "notes": {
+        "808452": "Use $C1.",
+        "808454": "Apply the sub-screen mask.",
+        "808457": "Return.",
+        "80844D": "Use direct-page $C0.",
+        "80844F": "Apply the main-screen mask."
+      }
+    },
+    {
+      "at": "808BCB",
+      "count": 9,
+      "m": 8,
+      "x": 8,
+      "role": "A separate helper disables transfer channels.",
+      "notes": {
+        "808BCB": "Clear the first descriptor enable.",
+        "808BCE": "Each successive enable is seven bytes later.",
+        "808BDD": "Clear the seventh enable.",
+        "808BE0": "Disable HDMA.",
+        "808BE3": "No writes to the other descriptor bytes here."
+      }
+    },
+    {
+      "at": "80DB55",
+      "count": 15,
+      "m": 8,
+      "x": 8,
+      "role": "A separate shared helper clears a work-RAM range.",
+      "notes": {
+        "80DB55": "Save DB.",
+        "80DB57": "Normalize both widths.",
+        "80DB5C": "Install DB zero.",
+        "80DB5D": "Widen both registers.",
+        "80DB5F": "Start at $0BA8.",
+        "80DB62": "Clear $09D1 words.",
+        "80DB65": "Write a zero word.",
+        "80DB6B": "Repeat up to and including $1F49.",
+        "80DB6D": "Restore the incoming widths."
+      }
+    },
+    {
+      "at": "808A45",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "The common post-reset path queues work and waits.",
+      "notes": {
+        "808A45": "Run a separate preparation routine.",
+        "808A4A": "Set low three request bits in $A2.",
+        "808A4C": "Tail-jump to the default wait entry. No display reset occurs there."
+      }
+    },
+    {
+      "at": "80801B",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Establish the ordinary high-ROM data bank at startup.",
+      "notes": {
+        "80801B": "Load $86 in byte mode.",
+        "80801E": "Pull that value into DB."
+      }
+    },
+    {
+      "at": "8088EC",
+      "count": 21,
+      "m": 16,
+      "x": 8,
+      "role": "Separate startup initializer sharing the scroll clear and mode write.",
+      "notes": {
+        "808903": "Set BG1 screen configuration.",
+        "808908": "Set BG2 screen configuration.",
+        "808912": "Set the first base register.",
+        "808917": "Set the other base register.",
+        "8088EC": "Startup enters with M16. The opening REP also permits an M8 caller.",
+        "8088EE": "Start the same six-word scroll clear.",
+        "8088F8": "Last scroll word.",
+        "8088FA": "This version forces both register classes to byte width.",
+        "8088FE": "Write mode $09 without mirroring $D0 here.",
+        "80890D": "Set BG3 screen configuration.",
+        "80891A": "Return with byte A equal to zero. No fallthrough to $891B."
+      }
+    },
+    {
+      "at": "808973",
+      "count": 17,
+      "m": 8,
+      "x": 8,
+      "role": "The next routine changes brightness by scheduling repeated waits.",
+      "notes": {
+        "808973": "Use byte indexes.",
+        "808975": "Default wait parameter two.",
+        "808977": "Default step one.",
+        "808979": "A caller may enter here with its own parameters.",
+        "808982": "Add the step with carry from CMP. This includes one on the forced-blank path.",
+        "808984": "Strip the blank bit.",
+        "808988": "Saturate at 15.",
+        "808992": "Repeat until the comparison succeeds.",
+        "80897F": "Return when $B3 is exactly 15.",
+        "80898C": "Store the new brightness.",
+        "80898F": "Schedule the wait with A from X."
+      }
+    },
+    {
+      "at": "808994",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Return when the increase is complete.",
+      "notes": {
+        "808994": "No call to the transition reset."
+      }
+    },
+    {
+      "at": "808995",
+      "count": 17,
+      "m": 8,
+      "x": 8,
+      "role": "A distinct brightness-decrease helper precedes several transition calls.",
+      "notes": {
+        "808997": "Use interval two.",
+        "808999": "Use decrement one.",
+        "80899B": "Alternate parameterized entry.",
+        "80899F": "Test only the low four bits.",
+        "8089A1": "Go directly to forced blank when they are zero.",
+        "8089A3": "Store the decrement in direct-page scratch.",
+        "8089A8": "Subtract from the brightness byte.",
+        "8089AA": "Clamp a negative result to zero.",
+        "8089AE": "Update $B3.",
+        "8089B1": "Schedule the interval.",
+        "8089B4": "Recheck."
+      }
+    },
+    {
+      "at": "8089B6",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "End the brightness decrease independently of the layer reset.",
+      "notes": {
+        "8089B8": "Write the forced-blank value to $B3.",
+        "8089BA": "Tail-call the one-interval scheduler entry."
+      }
+    },
+    {
+      "at": "808100",
+      "count": 7,
+      "m": 8,
+      "x": 8,
+      "role": "Use the default scheduling word.",
+      "notes": {
+        "808102": "Save status before changing widths.",
+        "808105": "Set byte indexes.",
+        "808107": "The word encodes low byte $02 and high byte $01.",
+        "80810A": "Share the task update."
+      }
+    },
+    {
+      "at": "80810C",
+      "count": 7,
+      "m": 8,
+      "x": 8,
+      "role": "Use A as the interval instead.",
+      "notes": {
+        "808111": "Move the caller byte to the high half of A.",
+        "808112": "Supply low byte $02.",
+        "808114": "Widen for the task record.",
+        "80810E": "Save status."
+      }
+    },
+    {
+      "at": "808116",
+      "count": 6,
+      "m": 16,
+      "x": 8,
+      "role": "Write the scheduling word and save the task stack pointer.",
+      "notes": {
+        "808116": "Use the current task offset in $A0.",
+        "808118": "Store both bytes in its task entry.",
+        "80811B": "Save the stack word.",
+        "80811F": "Return control to the scheduler."
+      }
+    },
+    {
+      "at": "808BBF",
+      "count": 8,
+      "m": 16,
+      "x": 8,
+      "role": "Verify byte-width A on the return path of the preparatory calls.",
+      "notes": {
+        "808BBF": "Return to byte A.",
+        "808BC2": "Continue while Y remains nonzero.",
+        "808BC8": "Repeat before the final count.",
+        "808BCA": "Return with M8."
+      }
+    },
+    {
+      "at": "80DB6E",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Finish work-area clearing with the original bank.",
+      "notes": {
+        "80DB6E": "Restore DB.",
+        "80DB6F": "Return to the transition sequence."
+      }
+    },
+    {
+      "at": "80A06E",
+      "count": 11,
+      "m": 8,
+      "x": 8,
+      "role": "The modal exit invokes the same service after restoring D zero.",
+      "notes": {
+        "80A06E": "Run brightness decrease.",
+        "80A073": "Force the shadow to $80.",
+        "80A076": "Also set the hardware byte.",
+        "80A079": "Clear the work area first.",
+        "80A07F": "Request the shared finalization.",
+        "80A082": "Now the scroll stores target global memory again.",
+        "80A085": "Clear brightness independently.",
+        "80A088": "Recover the original direct page.",
+        "80A089": "Recover the caller status."
+      }
+    },
+    {
+      "at": "80A08A",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Return to the stage-zero route.",
+      "notes": {
+        "80A08A": "Return with original byte widths."
+      }
+    },
+    {
+      "at": "809A30",
+      "count": 13,
+      "m": 8,
+      "x": 8,
+      "role": "A later level phase schedules brightness after preparation.",
+      "notes": {
+        "809A32": "Later visits bypass this setup.",
+        "809A34": "Latch initialization.",
+        "809A3E": "Claim the small record.",
+        "809A43": "Set its ID to $0A.",
+        "809A49": "A clear mode flag keeps the record.",
+        "809A4B": "Otherwise suppress it.",
+        "809A4E": "Tail-jump to the brightness task installer."
+      }
+    },
+    {
+      "at": "8089BD",
+      "count": 6,
+      "m": 8,
+      "x": 8,
+      "role": "Install the default brightness increase as a task.",
+      "notes": {
+        "8089BF": "Task offset $40.",
+        "8089C3": "Move the $89 byte into the high accumulator.",
+        "8089C4": "Complete the address $89C9.",
+        "8089C6": "Hand the assembled word to the scheduler in program bank $80."
+      }
+    },
+    {
+      "at": "8089C9",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Run the scheduled increase.",
+      "notes": {
+        "8089C9": "Use interval two and step one.",
+        "8089CC": "End the task."
+      }
+    },
+    {
+      "at": "80813B",
+      "count": 6,
+      "m": 8,
+      "x": 8,
+      "role": "Install a runnable task.",
+      "notes": {
+        "808143": "Seed the scheduler header $0101.",
+        "808145": "Restore the incoming status, including M16 for startup and M8 for the brightness task.",
+        "80813C": "Expose the entire accumulator word.",
+        "80813E": "Store its short program-bank address at record +$02."
+      }
+    },
+    {
+      "at": "808146",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Return after scheduling.",
+      "notes": {
+        "808146": "The brightness installer uses byte A and byte indexes here."
+      }
+    },
+    {
+      "at": "80C4DC",
+      "count": 7,
+      "m": 8,
+      "x": 8,
+      "role": "An alternate brightness caller skips the default interval and step.",
+      "notes": {
+        "80C4E0": "Set D to zero for the brightness shadow.",
+        "80C4E1": "Set interval one.",
+        "80C4E3": "Set step two.",
+        "80C4E5": "Enter $8979 directly.",
+        "80C4E8": "Restore saved D."
+      }
+    },
+    {
+      "at": "80C51A",
+      "count": 7,
+      "m": 8,
+      "x": 8,
+      "role": "A matching decrease uses the other parameterized entry.",
+      "notes": {
+        "80C51E": "Use the global direct page.",
+        "80C51F": "Set interval one.",
+        "80C521": "Set step two.",
+        "80C523": "Skip the default loads before $899B.",
+        "80C526": "Restore saved D."
+      }
+    },
+    {
+      "at": "8080AB",
+      "count": 7,
+      "m": 8,
+      "x": 8,
+      "role": "Count down a waiting task.",
+      "notes": {
+        "8080AF": "State one starts the task.",
+        "8080B3": "Only state two takes the countdown here.",
+        "8080B5": "Decrement its high byte.",
+        "8080B7": "Zero resumes the saved frame."
+      }
+    },
+    {
+      "at": "8080DA",
+      "count": 8,
+      "m": 8,
+      "x": 8,
+      "role": "Dispatch a new task from its stored short pointer.",
+      "notes": {
+        "8080DA": "Save the task offset in $A0.",
+        "8080DE": "Mark it running.",
+        "8080E5": "Install the task stack.",
+        "8080E6": "Indirect jump through $0032 plus X in bank $80."
+      }
+    },
+    {
+      "at": "8080E9",
+      "count": 7,
+      "m": 8,
+      "x": 8,
+      "role": "Resume a waiting task.",
+      "notes": {
+        "8080E9": "Save the current task offset.",
+        "8080F1": "Read the stack pointer written by $811B.",
+        "8080F3": "Restore the stack.",
+        "8080F4": "Restore the suspended status."
+      }
+    },
+    {
+      "at": "8080F5",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Return to the scheduled continuation.",
+      "notes": {
+        "8080F5": "Restore Y using the saved width.",
+        "8080F6": "Restore X.",
+        "8080F7": "Return to the caller of the wait."
+      }
+    },
+    {
+      "at": "8080F8",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "End a completed task.",
+      "notes": {
+        "8080FC": "Clear the running state.",
+        "8080FE": "Rejoin the scheduler."
+      }
+    },
+    {
+      "at": "808085",
+      "count": 1,
+      "m": 16,
+      "x": 8,
+      "role": "Compare the startup call site.",
+      "notes": {
+        "808085": "The immediately preceding initializer handles M16 at this call and returns M8."
+      }
+    },
+    {
+      "at": "808088",
+      "count": 7,
+      "m": 8,
+      "x": 8,
+      "role": "Start forced blank and enter the ordinary scheduler.",
+      "notes": {
+        "808090": "Write interrupt enables.",
+        "808094": "Enter the scheduler.",
+        "80808A": "Write the blank value only after the earlier initializer has returned."
+      }
+    },
+    {
+      "at": "8080B9",
+      "count": 10,
+      "m": 8,
+      "x": 8,
+      "role": "Increment the task offset by $10.",
+      "notes": {
+        "8080BB": "Advance one record.",
+        "8080C0": "Offset $60 has a distinct test.",
+        "8080C4": "Repeat below $70.",
+        "8080C9": "Restart scheduling."
+      }
+    },
+    {
+      "at": "8080CC",
+      "count": 6,
+      "m": 8,
+      "x": 8,
+      "role": "The final task has a separate rule.",
+      "notes": {
+        "8080D3": "Start an entry with state one.",
+        "8080D5": "Larger states go to resume without the ordinary interval test."
+      }
+    }
+  ],
+  "pointers": [
+    {
+      "at": "8094E5",
+      "width": 2,
+      "bank": "80",
+      "target": "80953F",
+      "use": "8094DB",
+      "meaning": "Mode offset two through the bank $80 word table at $94E3."
+    },
+    {
+      "at": "809544",
+      "width": 2,
+      "bank": "80",
+      "target": "809550",
+      "use": "809541",
+      "meaning": "Campaign $00 first entry."
+    },
+    {
+      "at": "809546",
+      "width": 2,
+      "bank": "80",
+      "target": "809579",
+      "use": "809541",
+      "meaning": "Campaign $02 stage setup."
+    },
+    {
+      "at": "809548",
+      "width": 2,
+      "bank": "80",
+      "target": "809976",
+      "use": "809541",
+      "meaning": "Campaign $04 level control."
+    },
+    {
+      "at": "80954E",
+      "width": 2,
+      "bank": "80",
+      "target": "809D6A",
+      "use": "809541",
+      "meaning": "Campaign $0A game-over transition."
+    },
+    {
+      "at": "8095A4",
+      "width": 2,
+      "bank": "80",
+      "target": "80991B",
+      "use": "80958B",
+      "meaning": "Setup offset $16 in the twelve-word table at $958E."
+    },
+    {
+      "at": "809981",
+      "width": 2,
+      "bank": "80",
+      "target": "809B39",
+      "use": "809978",
+      "meaning": "Level offset $06 waits for death completion."
+    },
+    {
+      "at": "809985",
+      "width": 2,
+      "bank": "80",
+      "target": "809BA3",
+      "use": "809978",
+      "meaning": "Level offset $0A selects the post-victory path."
+    },
+    {
+      "at": "809BA8",
+      "width": 2,
+      "bank": "80",
+      "target": "809BB2",
+      "use": "809BA5",
+      "meaning": "Victory offset zero sets the delay."
+    },
+    {
+      "at": "809BAA",
+      "width": 2,
+      "bank": "80",
+      "target": "809BC3",
+      "use": "809BA5",
+      "meaning": "Victory offset two decrements it and runs the resets."
+    },
+    {
+      "at": "8083EB",
+      "width": 2,
+      "bank": "80",
+      "target": "8083F1",
+      "use": "8083E8",
+      "meaning": "Offset zero selects the ordinary display transfer path."
+    },
+    {
+      "at": "80A08B",
+      "width": 2,
+      "bank": "80",
+      "target": "80A099",
+      "use": "80A04B",
+      "meaning": "First of seven modal words in bank $80, indexed by +$01 with D equal to $1E48."
+    },
+    {
+      "at": "80997D",
+      "width": 2,
+      "bank": "80",
+      "target": "809A30",
+      "use": "809978",
+      "meaning": "Level offset $02 schedules a separate brightness increase."
+    },
+    {
+      "at": "809557",
+      "width": 2,
+      "bank": "80",
+      "target": "80891B",
+      "use": "809556",
+      "meaning": "Reset display mode and selected shadows."
+    },
+    {
+      "at": "80955A",
+      "width": 2,
+      "bank": "80",
+      "target": "80DB55",
+      "use": "809559",
+      "meaning": "Clear the player and work area independently."
+    },
+    {
+      "at": "80955D",
+      "width": 2,
+      "bank": "80",
+      "target": "808BCB",
+      "use": "80955C",
+      "meaning": "Disable transfer channels."
+    },
+    {
+      "at": "809560",
+      "width": 2,
+      "bank": "80",
+      "target": "808A45",
+      "use": "80955F",
+      "meaning": "Request the common follow-up."
+    },
+    {
+      "at": "809577",
+      "width": 2,
+      "bank": "80",
+      "target": "80BCD1",
+      "use": "809576",
+      "meaning": "Tail-jump when the mode has already started or $1F9B is set."
+    },
+    {
+      "at": "809929",
+      "width": 2,
+      "bank": "80",
+      "target": "808B90",
+      "use": "809928",
+      "meaning": "Stage-loading entry repeats the hardware mode write during reset."
+    },
+    {
+      "at": "80992E",
+      "width": 2,
+      "bank": "80",
+      "target": "808B90",
+      "use": "80992D",
+      "meaning": "Return with M8."
+    },
+    {
+      "at": "809931",
+      "width": 2,
+      "bank": "80",
+      "target": "80891B",
+      "use": "809930",
+      "meaning": "Set $2105 again and synchronize $D0."
+    },
+    {
+      "at": "809934",
+      "width": 2,
+      "bank": "80",
+      "target": "80DB55",
+      "use": "809933",
+      "meaning": "Clear the separate work range."
+    },
+    {
+      "at": "809937",
+      "width": 2,
+      "bank": "80",
+      "target": "808BCB",
+      "use": "809936",
+      "meaning": "Disable channel enables."
+    },
+    {
+      "at": "80993A",
+      "width": 2,
+      "bank": "80",
+      "target": "808A45",
+      "use": "809939",
+      "meaning": "Run the common finalizer."
+    },
+    {
+      "at": "80993F",
+      "width": 3,
+      "bank": "82",
+      "target": "828011",
+      "use": "80993E",
+      "meaning": "Call the long service in bank $82 with Y equal to $12."
+    },
+    {
+      "at": "809B65",
+      "width": 2,
+      "bank": "80",
+      "target": "808995",
+      "use": "809B64",
+      "meaning": "Finish the separate brightness decrease."
+    },
+    {
+      "at": "809B6A",
+      "width": 2,
+      "bank": "80",
+      "target": "808B90",
+      "use": "809B69",
+      "meaning": "Retry after decrementing the remaining-life counter."
+    },
+    {
+      "at": "809B6F",
+      "width": 2,
+      "bank": "80",
+      "target": "808B90",
+      "use": "809B6E",
+      "meaning": "Finish preparatory work with byte A."
+    },
+    {
+      "at": "809B72",
+      "width": 2,
+      "bank": "80",
+      "target": "80891B",
+      "use": "809B71",
+      "meaning": "Select the common mode and reset the display controls."
+    },
+    {
+      "at": "809B75",
+      "width": 2,
+      "bank": "80",
+      "target": "80DB55",
+      "use": "809B74",
+      "meaning": "Clear the work area."
+    },
+    {
+      "at": "809B78",
+      "width": 2,
+      "bank": "80",
+      "target": "808BCB",
+      "use": "809B77",
+      "meaning": "Disable transfer channels."
+    },
+    {
+      "at": "809B7B",
+      "width": 2,
+      "bank": "80",
+      "target": "808A45",
+      "use": "809B7A",
+      "meaning": "Tail-jump to the shared finalizer."
+    },
+    {
+      "at": "809BD0",
+      "width": 2,
+      "bank": "80",
+      "target": "808995",
+      "use": "809BCF",
+      "meaning": "Handle brightness separately."
+    },
+    {
+      "at": "809BD8",
+      "width": 2,
+      "bank": "80",
+      "target": "808B90",
+      "use": "809BD7",
+      "meaning": "First of two display resets on a victory transition."
+    },
+    {
+      "at": "809BDD",
+      "width": 2,
+      "bank": "80",
+      "target": "808B90",
+      "use": "809BDC",
+      "meaning": "First of two display resets on a victory transition."
+    },
+    {
+      "at": "809BE0",
+      "width": 2,
+      "bank": "80",
+      "target": "80891B",
+      "use": "809BDF",
+      "meaning": "First reset."
+    },
+    {
+      "at": "809BE3",
+      "width": 2,
+      "bank": "80",
+      "target": "80DB55",
+      "use": "809BE2",
+      "meaning": "Run the work-area clear."
+    },
+    {
+      "at": "809BE6",
+      "width": 2,
+      "bank": "80",
+      "target": "808BCB",
+      "use": "809BE5",
+      "meaning": "Disable transfers."
+    },
+    {
+      "at": "809BE9",
+      "width": 2,
+      "bank": "80",
+      "target": "808A45",
+      "use": "809BE8",
+      "meaning": "Request common follow-up."
+    },
+    {
+      "at": "809BF1",
+      "width": 2,
+      "bank": "80",
+      "target": "80ABB0",
+      "use": "809BF0",
+      "meaning": "Optional intervening work."
+    },
+    {
+      "at": "809BF4",
+      "width": 2,
+      "bank": "80",
+      "target": "80891B",
+      "use": "809BF3",
+      "meaning": "Unconditional reinitialization at the merge."
+    },
+    {
+      "at": "809BF7",
+      "width": 2,
+      "bank": "80",
+      "target": "80DB55",
+      "use": "809BF6",
+      "meaning": "Clear work RAM again."
+    },
+    {
+      "at": "809BFA",
+      "width": 2,
+      "bank": "80",
+      "target": "808BCB",
+      "use": "809BF9",
+      "meaning": "Disable transfers again."
+    },
+    {
+      "at": "809BFD",
+      "width": 2,
+      "bank": "80",
+      "target": "808A45",
+      "use": "809BFC",
+      "meaning": "Repeat the common finalizer."
+    },
+    {
+      "at": "809C07",
+      "width": 2,
+      "bank": "80",
+      "target": "80EFD4",
+      "use": "809C06",
+      "meaning": "Second victory reset precedes progression tests."
+    },
+    {
+      "at": "809C0A",
+      "width": 2,
+      "bank": "80",
+      "target": "80A001",
+      "use": "809C09",
+      "meaning": "The subsequent helper supplies the tested zero flag."
+    },
+    {
+      "at": "809C32",
+      "width": 2,
+      "bank": "80",
+      "target": "808B90",
+      "use": "809C31",
+      "meaning": "Another victory branch can reach the service a third time."
+    },
+    {
+      "at": "809C37",
+      "width": 2,
+      "bank": "80",
+      "target": "808B90",
+      "use": "809C36",
+      "meaning": "Another victory branch can reach the service a third time."
+    },
+    {
+      "at": "809C3C",
+      "width": 3,
+      "bank": "82",
+      "target": "828011",
+      "use": "809C3B",
+      "meaning": "Long call uses bank $82."
+    },
+    {
+      "at": "809C42",
+      "width": 2,
+      "bank": "80",
+      "target": "80B301",
+      "use": "809C41",
+      "meaning": "Finish preparation before reset."
+    },
+    {
+      "at": "809C45",
+      "width": 2,
+      "bank": "80",
+      "target": "80891B",
+      "use": "809C44",
+      "meaning": "Third call on this branch."
+    },
+    {
+      "at": "809C48",
+      "width": 2,
+      "bank": "80",
+      "target": "80DB55",
+      "use": "809C47",
+      "meaning": "Reset the work area."
+    },
+    {
+      "at": "809C4B",
+      "width": 2,
+      "bank": "80",
+      "target": "808BCB",
+      "use": "809C4A",
+      "meaning": "Disable channels."
+    },
+    {
+      "at": "809C4E",
+      "width": 2,
+      "bank": "80",
+      "target": "808A45",
+      "use": "809C4D",
+      "meaning": "Call the common finalizer."
+    },
+    {
+      "at": "809C51",
+      "width": 2,
+      "bank": "80",
+      "target": "808100",
+      "use": "809C50",
+      "meaning": "Call $8100 directly once more."
+    },
+    {
+      "at": "809D6B",
+      "width": 2,
+      "bank": "80",
+      "target": "808995",
+      "use": "809D6A",
+      "meaning": "Finish the independent brightness change."
+    },
+    {
+      "at": "809D79",
+      "width": 2,
+      "bank": "80",
+      "target": "80891B",
+      "use": "809D78",
+      "meaning": "The service writes the same byte and also changes hardware."
+    },
+    {
+      "at": "809D7C",
+      "width": 2,
+      "bank": "80",
+      "target": "808BCB",
+      "use": "809D7B",
+      "meaning": "Disable transfers without the usual immediate $DB55 call."
+    },
+    {
+      "at": "809D83",
+      "width": 3,
+      "bank": "82",
+      "target": "828000",
+      "use": "809D82",
+      "meaning": "Enter a bank $82 service with X $10 and Y zero."
+    },
+    {
+      "at": "809D89",
+      "width": 3,
+      "bank": "82",
+      "target": "828011",
+      "use": "809D88",
+      "meaning": "Second long service."
+    },
+    {
+      "at": "809D8D",
+      "width": 2,
+      "bank": "80",
+      "target": "808100",
+      "use": "809D8C",
+      "meaning": "Synchronize."
+    },
+    {
+      "at": "809D92",
+      "width": 2,
+      "bank": "80",
+      "target": "808B90",
+      "use": "809D91",
+      "meaning": "Reset a second time before leaving mode $0A."
+    },
+    {
+      "at": "809D97",
+      "width": 2,
+      "bank": "80",
+      "target": "808B90",
+      "use": "809D96",
+      "meaning": "Complete the two preparatory calls."
+    },
+    {
+      "at": "809D9A",
+      "width": 2,
+      "bank": "80",
+      "target": "80891B",
+      "use": "809D99",
+      "meaning": "Call the service a second time."
+    },
+    {
+      "at": "809D9D",
+      "width": 2,
+      "bank": "80",
+      "target": "80DB55",
+      "use": "809D9C",
+      "meaning": "This pass does include the full work-area clear."
+    },
+    {
+      "at": "809DA0",
+      "width": 2,
+      "bank": "80",
+      "target": "808BCB",
+      "use": "809D9F",
+      "meaning": "Disable transfers."
+    },
+    {
+      "at": "809DA3",
+      "width": 2,
+      "bank": "80",
+      "target": "808A45",
+      "use": "809DA2",
+      "meaning": "Use the common finalizer."
+    },
+    {
+      "at": "809DA6",
+      "width": 2,
+      "bank": "80",
+      "target": "80EFD4",
+      "use": "809DA5",
+      "meaning": "Reset a second time before leaving mode $0A."
+    },
+    {
+      "at": "809B3D",
+      "width": 2,
+      "bank": "80",
+      "target": "80D203",
+      "use": "809B3C",
+      "meaning": "The death path waits until the player completion flag is set."
+    },
+    {
+      "at": "809B40",
+      "width": 2,
+      "bank": "80",
+      "target": "80DC4C",
+      "use": "809B3F",
+      "meaning": "The death path waits until the player completion flag is set."
+    },
+    {
+      "at": "809B43",
+      "width": 2,
+      "bank": "80",
+      "target": "80D585",
+      "use": "809B42",
+      "meaning": "The death path waits until the player completion flag is set."
+    },
+    {
+      "at": "809B4D",
+      "width": 2,
+      "bank": "80",
+      "target": "808873",
+      "use": "809B4C",
+      "meaning": "First transition command."
+    },
+    {
+      "at": "809B52",
+      "width": 2,
+      "bank": "80",
+      "target": "80888B",
+      "use": "809B51",
+      "meaning": "Second transition command."
+    },
+    {
+      "at": "809BBC",
+      "width": 2,
+      "bank": "80",
+      "target": "808873",
+      "use": "809BBB",
+      "meaning": "Issue the transition command."
+    },
+    {
+      "at": "809C5C",
+      "width": 2,
+      "bank": "80",
+      "target": "80B301",
+      "use": "809C5B",
+      "meaning": "Load that selection."
+    },
+    {
+      "at": "809C64",
+      "width": 2,
+      "bank": "80",
+      "target": "808100",
+      "use": "809C63",
+      "meaning": "The extra victory pass reloads stage-dependent settings."
+    },
+    {
+      "at": "809C67",
+      "width": 2,
+      "bank": "80",
+      "target": "80DB70",
+      "use": "809C66",
+      "meaning": "The extra victory pass reloads stage-dependent settings."
+    },
+    {
+      "at": "809C6A",
+      "width": 2,
+      "bank": "80",
+      "target": "809DB4",
+      "use": "809C69",
+      "meaning": "Enter stage setup."
+    },
+    {
+      "at": "809C75",
+      "width": 2,
+      "bank": "80",
+      "target": "808100",
+      "use": "809C74",
+      "meaning": "Yield to the scheduler."
+    },
+    {
+      "at": "809943",
+      "width": 2,
+      "bank": "80",
+      "target": "808100",
+      "use": "809942",
+      "meaning": "Wait once."
+    },
+    {
+      "at": "809948",
+      "width": 2,
+      "bank": "80",
+      "target": "808B90",
+      "use": "809947",
+      "meaning": "The loader resumes setup after reset and uses the retained stage selector."
+    },
+    {
+      "at": "80994D",
+      "width": 2,
+      "bank": "80",
+      "target": "80B301",
+      "use": "80994C",
+      "meaning": "Load selector $20."
+    },
+    {
+      "at": "809950",
+      "width": 2,
+      "bank": "80",
+      "target": "808100",
+      "use": "80994F",
+      "meaning": "The loader resumes setup after reset and uses the retained stage selector."
+    },
+    {
+      "at": "80995B",
+      "width": 2,
+      "bank": "80",
+      "target": "80B301",
+      "use": "80995A",
+      "meaning": "Use four plus twice the stage."
+    },
+    {
+      "at": "80996B",
+      "width": 2,
+      "bank": "80",
+      "target": "809F0F",
+      "use": "80996A",
+      "meaning": "Call the next setup helper."
+    },
+    {
+      "at": "8094DF",
+      "width": 2,
+      "bank": "80",
+      "target": "808100",
+      "use": "8094DE",
+      "meaning": "Wait after the selected handler."
+    },
+    {
+      "at": "809C1B",
+      "width": 2,
+      "bank": "80",
+      "target": "809C8F",
+      "use": "809C1A",
+      "meaning": "Four goes directly to the stage-zero route."
+    },
+    {
+      "at": "809C90",
+      "width": 2,
+      "bank": "80",
+      "target": "80A03E",
+      "use": "809C8F",
+      "meaning": "A separate exit returns to the stage setup that contains $9930."
+    },
+    {
+      "at": "80C570",
+      "width": 2,
+      "bank": "80",
+      "target": "80C99B",
+      "use": "80C56F",
+      "meaning": "Restore transfer state first."
+    },
+    {
+      "at": "80C573",
+      "width": 2,
+      "bank": "80",
+      "target": "80CA31",
+      "use": "80C572",
+      "meaning": "Reload the register selectors and saved layer settings."
+    },
+    {
+      "at": "80A04F",
+      "width": 2,
+      "bank": "80",
+      "target": "80A1CA",
+      "use": "80A04E",
+      "meaning": "Enter a modal controller with its own direct page."
+    },
+    {
+      "at": "80A052",
+      "width": 2,
+      "bank": "80",
+      "target": "80A258",
+      "use": "80A051",
+      "meaning": "Enter a modal controller with its own direct page."
+    },
+    {
+      "at": "80A055",
+      "width": 2,
+      "bank": "80",
+      "target": "80A2CD",
+      "use": "80A054",
+      "meaning": "Enter a modal controller with its own direct page."
+    },
+    {
+      "at": "80A058",
+      "width": 2,
+      "bank": "80",
+      "target": "80A371",
+      "use": "80A057",
+      "meaning": "Enter a modal controller with its own direct page."
+    },
+    {
+      "at": "80A05B",
+      "width": 2,
+      "bank": "80",
+      "target": "80A441",
+      "use": "80A05A",
+      "meaning": "Enter a modal controller with its own direct page."
+    },
+    {
+      "at": "80A062",
+      "width": 2,
+      "bank": "80",
+      "target": "80D585",
+      "use": "80A061",
+      "meaning": "Enter a modal controller with its own direct page."
+    },
+    {
+      "at": "80A06A",
+      "width": 2,
+      "bank": "80",
+      "target": "808100",
+      "use": "80A069",
+      "meaning": "Enter a modal controller with its own direct page."
+    },
+    {
+      "at": "80A09A",
+      "width": 2,
+      "bank": "80",
+      "target": "80DB55",
+      "use": "80A099",
+      "meaning": "Clear the work area, including the modal offsets targeted again at $A09F."
+    },
+    {
+      "at": "80A09D",
+      "width": 2,
+      "bank": "80",
+      "target": "808BCB",
+      "use": "80A09C",
+      "meaning": "Disable transfers without changing D."
+    },
+    {
+      "at": "80A0A0",
+      "width": 2,
+      "bank": "80",
+      "target": "80891B",
+      "use": "80A09F",
+      "meaning": "Here $B4 through $BF map to $1EFC through $1F07 and the direct $C1 store maps to $1F09."
+    },
+    {
+      "at": "8095E8",
+      "width": 2,
+      "bank": "80",
+      "target": "80891B",
+      "use": "8095E7",
+      "meaning": "Install the standard transition defaults."
+    },
+    {
+      "at": "8095EB",
+      "width": 2,
+      "bank": "80",
+      "target": "80DB55",
+      "use": "8095EA",
+      "meaning": "A caller can immediately replace part of the reset state."
+    },
+    {
+      "at": "8095EE",
+      "width": 2,
+      "bank": "80",
+      "target": "808BCB",
+      "use": "8095ED",
+      "meaning": "A caller can immediately replace part of the reset state."
+    },
+    {
+      "at": "8095F1",
+      "width": 2,
+      "bank": "80",
+      "target": "808A45",
+      "use": "8095F0",
+      "meaning": "Complete the common chain."
+    },
+    {
+      "at": "00FFA5",
+      "width": 3,
+      "bank": "80",
+      "target": "808168",
+      "use": "00FFA4",
+      "meaning": "The low-bank stub explicitly selects $80:8168 before PHK and PLB."
+    },
+    {
+      "at": "808186",
+      "width": 2,
+      "bank": "80",
+      "target": "8083D9",
+      "use": "808185",
+      "meaning": "Choose the display path."
+    },
+    {
+      "at": "808405",
+      "width": 2,
+      "bank": "80",
+      "target": "8081E3",
+      "use": "808404",
+      "meaning": "Enter the transfer helper with byte A."
+    },
+    {
+      "at": "808408",
+      "width": 2,
+      "bank": "80",
+      "target": "8082C8",
+      "use": "808407",
+      "meaning": "Call the following transfer service."
+    },
+    {
+      "at": "008004",
+      "width": 3,
+      "bank": "80",
+      "target": "808007",
+      "use": "008003",
+      "meaning": "Reset targets $00:8000. The long jump selects $80:8007."
+    },
+    {
+      "at": "808083",
+      "width": 2,
+      "bank": "80",
+      "target": "80813B",
+      "use": "808082",
+      "meaning": "The installer preserves the wide status here."
+    },
+    {
+      "at": "808A46",
+      "width": 2,
+      "bank": "80",
+      "target": "808A4F",
+      "use": "808A45",
+      "meaning": "Run a separate preparation routine."
+    },
+    {
+      "at": "808A4D",
+      "width": 2,
+      "bank": "80",
+      "target": "808100",
+      "use": "808A4C",
+      "meaning": "Tail-jump to the default wait entry. No display reset occurs there."
+    },
+    {
+      "at": "808990",
+      "width": 2,
+      "bank": "80",
+      "target": "80810C",
+      "use": "80898F",
+      "meaning": "Schedule the wait with A from X."
+    },
+    {
+      "at": "8089B2",
+      "width": 2,
+      "bank": "80",
+      "target": "80810C",
+      "use": "8089B1",
+      "meaning": "Schedule the interval."
+    },
+    {
+      "at": "8089BB",
+      "width": 2,
+      "bank": "80",
+      "target": "808100",
+      "use": "8089BA",
+      "meaning": "Tail-call the one-interval scheduler entry."
+    },
+    {
+      "at": "80A06F",
+      "width": 2,
+      "bank": "80",
+      "target": "808995",
+      "use": "80A06E",
+      "meaning": "Run brightness decrease."
+    },
+    {
+      "at": "80A07A",
+      "width": 2,
+      "bank": "80",
+      "target": "80DB55",
+      "use": "80A079",
+      "meaning": "Clear the work area first."
+    },
+    {
+      "at": "80A07D",
+      "width": 2,
+      "bank": "80",
+      "target": "808BCB",
+      "use": "80A07C",
+      "meaning": "The modal exit invokes the same service after restoring D zero."
+    },
+    {
+      "at": "80A080",
+      "width": 2,
+      "bank": "80",
+      "target": "808A45",
+      "use": "80A07F",
+      "meaning": "Request the shared finalization."
+    },
+    {
+      "at": "80A083",
+      "width": 2,
+      "bank": "80",
+      "target": "80891B",
+      "use": "80A082",
+      "meaning": "Now the scroll stores target global memory again."
+    },
+    {
+      "at": "809A3C",
+      "width": 2,
+      "bank": "80",
+      "target": "80D585",
+      "use": "809A3B",
+      "meaning": "A later level phase schedules brightness after preparation."
+    },
+    {
+      "at": "809A4F",
+      "width": 2,
+      "bank": "80",
+      "target": "8089BD",
+      "use": "809A4E",
+      "meaning": "Tail-jump to the brightness task installer."
+    },
+    {
+      "at": "8089C7",
+      "width": 2,
+      "bank": "80",
+      "target": "80813B",
+      "use": "8089C6",
+      "meaning": "Hand the assembled word to the scheduler in program bank $80."
+    },
+    {
+      "at": "8089CA",
+      "width": 2,
+      "bank": "80",
+      "target": "808973",
+      "use": "8089C9",
+      "meaning": "Use interval two and step one."
+    },
+    {
+      "at": "8089CD",
+      "width": 2,
+      "bank": "80",
+      "target": "8080F8",
+      "use": "8089CC",
+      "meaning": "End the task."
+    },
+    {
+      "at": "80C4E6",
+      "width": 2,
+      "bank": "80",
+      "target": "808979",
+      "use": "80C4E5",
+      "meaning": "Enter $8979 directly."
+    },
+    {
+      "at": "80C524",
+      "width": 2,
+      "bank": "80",
+      "target": "80899B",
+      "use": "80C523",
+      "meaning": "Skip the default loads before $899B."
+    },
+    {
+      "at": "808086",
+      "width": 2,
+      "bank": "80",
+      "target": "8088EC",
+      "use": "808085",
+      "meaning": "The immediately preceding initializer handles M16 at this call and returns M8."
+    },
+    {
+      "at": "808095",
+      "width": 2,
+      "bank": "80",
+      "target": "808099",
+      "use": "808094",
+      "meaning": "Enter the scheduler."
+    },
+    {
+      "at": "8080CA",
+      "width": 2,
+      "bank": "80",
+      "target": "808099",
+      "use": "8080C9",
+      "meaning": "Restart scheduling."
+    },
+    {
+      "at": "8080D8",
+      "width": 2,
+      "bank": "80",
+      "target": "808099",
+      "use": "8080D7",
+      "meaning": "The final task has a separate rule."
+    }
+  ],
+  "fields": [
+    {
+      "base": "Global direct page",
+      "offset": "+$B3",
+      "size": 1,
+      "meaning": "Brightness and forced-blank byte. Preserved by $891B and consumed separately at $8421.",
+      "refs": [
+        "80808A",
+        "80897B",
+        "80898C",
+        "8089B8",
+        "808421",
+        "808423"
+      ]
+    },
+    {
+      "base": "Caller D",
+      "offset": "+$B4",
+      "size": 12,
+      "meaning": "Six little-endian words at offsets $B4 through $BE, horizontal then vertical for BG1, BG2 and BG3. D zero selects global shadows. The $A09F call uses $1EFC through $1F07.",
+      "refs": [
+        "808928",
+        "80892A",
+        "80892C",
+        "80892E",
+        "808930",
+        "808932",
+        "80A048",
+        "80A09F"
+      ]
+    },
+    {
+      "base": "Low RAM",
+      "offset": "+$00C0",
+      "size": 1,
+      "meaning": "Main-screen mask. $17 selects the first three backgrounds and objects. A stage setup path replaces this shadow with $10.",
+      "refs": [
+        "808966",
+        "808969",
+        "80844D",
+        "80844F",
+        "8095FA"
+      ]
+    },
+    {
+      "base": "Low RAM",
+      "offset": "+$00C1",
+      "size": 1,
+      "meaning": "Sub-screen mask. The final absolute clear always targets the low-RAM shadow.",
+      "refs": [
+        "80896C",
+        "80896F",
+        "808452",
+        "808454"
+      ]
+    },
+    {
+      "base": "Caller D",
+      "offset": "+$C1",
+      "size": 1,
+      "meaning": "Earlier direct-page clear aliases $00C1 only with D zero. For D $1E48 the effective address is $1F09.",
+      "refs": [
+        "808942",
+        "80A048",
+        "80A09F"
+      ]
+    },
+    {
+      "base": "Low RAM",
+      "offset": "+$00C6",
+      "size": 2,
+      "meaning": "Two zeroed selector shadows paired with hardware $2123 and $2124.",
+      "refs": [
+        "808936",
+        "808939",
+        "80893C",
+        "80893F",
+        "80CA31",
+        "80CA37"
+      ]
+    },
+    {
+      "base": "Low RAM",
+      "offset": "+$00C8",
+      "size": 1,
+      "meaning": "Third selector survives this routine. The later restore path copies it into $2125.",
+      "refs": [
+        "80CA3D",
+        "80CA40"
+      ]
+    },
+    {
+      "base": "Low RAM",
+      "offset": "+$00C9",
+      "size": 2,
+      "meaning": "Zeroed color controls reach $2130 and $2131 only in a separate publication pass.",
+      "refs": [
+        "808950",
+        "808953",
+        "808264",
+        "808269"
+      ]
+    },
+    {
+      "base": "Low RAM",
+      "offset": "+$00CB",
+      "size": 3,
+      "meaning": "Each fixed-color shadow receives $E0. Subsequent writes OR in $20, $40 and $80 respectively. All three still equal $E0 until changed.",
+      "refs": [
+        "808958",
+        "80895B",
+        "80895E",
+        "808961",
+        "80826E",
+        "808275",
+        "80827C"
+      ]
+    },
+    {
+      "base": "Low RAM",
+      "offset": "+$00CE",
+      "size": 2,
+      "meaning": "Main and sub window masks cleared in RAM and hardware.",
+      "refs": [
+        "808944",
+        "808947",
+        "80894A",
+        "80894D",
+        "80CA46",
+        "80CA4C"
+      ]
+    },
+    {
+      "base": "Low RAM",
+      "offset": "+$00D0",
+      "size": 1,
+      "meaning": "Mode shadow set to $09 and reused by the restore path. Direct writes to $2105 can diverge.",
+      "refs": [
+        "80891D",
+        "808920",
+        "80CA4F",
+        "80CA52",
+        "8095F5"
+      ]
+    },
+    {
+      "base": "Global direct page",
+      "offset": "+$D2",
+      "size": 3,
+      "meaning": "Campaign, phase and subphase offsets in that order. They reach different combinations of display, RAM and transfer resets.",
+      "refs": [
+        "80953F",
+        "809589",
+        "809976",
+        "809BA3",
+        "809C9C",
+        "809CA0"
+      ]
+    },
+    {
+      "base": "Global direct page",
+      "offset": "+$D7",
+      "size": 1,
+      "meaning": "Victory subphase countdown decremented from 60. The caller reloads it before the first reset.",
+      "refs": [
+        "809BC0",
+        "809BC3",
+        "809BC5",
+        "809BCD"
+      ]
+    },
+    {
+      "base": "Low RAM",
+      "offset": "+$1F80",
+      "size": 1,
+      "meaning": "Spare count. Nonzero selects retry and a decrement. The game-over return sets it to two.",
+      "refs": [
+        "809B54",
+        "809B59",
+        "809DAA"
+      ]
+    },
+    {
+      "base": "Modal record $1E48",
+      "offset": "+$01",
+      "size": 1,
+      "meaning": "Even local offset. Zero selects the extra caller at $A099 and that routine advances it to two.",
+      "refs": [
+        "80A042",
+        "80A049",
+        "80A04B",
+        "80A0A6"
+      ]
+    },
+    {
+      "base": "Global direct page",
+      "offset": "+$30",
+      "size": 112,
+      "meaning": "Seven task records with $10-byte stride. Their leading bytes hold state, interval, short target and saved stack word. The increase uses offset $40.",
+      "refs": [
+        "8080AB",
+        "8080B5",
+        "8080E6",
+        "808118",
+        "80811B",
+        "80813E",
+        "808143",
+        "8089BF",
+        "8080BB",
+        "8080C0",
+        "8080C4"
+      ]
+    },
+    {
+      "base": "Low RAM",
+      "offset": "+$0BA1",
+      "size": 1,
+      "meaning": "Display transfer table offset. Zero selects the ordinary path with scroll and color updates.",
+      "refs": [
+        "809BD2",
+        "809D6D",
+        "8083E5",
+        "8083E8"
+      ]
+    },
+    {
+      "base": "Low RAM",
+      "offset": "+$0B9D",
+      "size": 1,
+      "meaning": "One transfer gate. OR with $0BA0 can skip the scroll and color loads without skipping brightness or layer masks.",
+      "refs": [
+        "8083FC",
+        "8083FF",
+        "808402",
+        "808421"
+      ]
+    }
+  ],
+  "gaps": [
+    "The ordinary global path assumes D zero with DB $86 mapping the low RAM and register ranges. The interrupt stub jumps from bank $00 to bank $80, then installs its own D zero and DB $80. Both low-bank mappings access the same low RAM. The supplied callers are examples, and no exhaustive runtime call trace was performed.",
+    "X1StageOpening computes a brightness curve and the victory code hands off via OnPlayerTeleported. Neither file establishes register-level parity for this service. The native default increase starts at 2 from $80 because CMP supplies carry, then rises one every two scheduler intervals. Starting at zero instead yields 1. The separate $C4E5 path uses step two and interval one.",
+    "The active path through $83F1 can defer the scroll and color-control publication while still applying brightness and masks. Actual interrupt interleaving, retained $C8 effects and visible output were not measured."
+  ]
+}

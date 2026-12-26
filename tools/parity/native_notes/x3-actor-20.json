@@ -1,0 +1,1060 @@
+{
+  "id": "x3-actor-20",
+  "game": "X3",
+  "title": "Falling ceiling section and scripted lead-in",
+  "summary": "USA X3 SHA-1 B226F7EC59283B05C1E276E2F433893F45027CAC. Type 3 ID $20 routes through $80:FBA7 to $3F:E3A6. Stage 00 records 39, 40, 42 and 44 place subtype zero at integer X 4720, 4912, 5040 and 5168, all Y 1542. The placed variant waits on a one-sided X threshold. A different controller can request subtype one at (4464,1542), starting with a 60-update delay and randomized effects. Both paths shake the section, request a six-cell foreground change and fall for 21 integration steps before probing for an impact. The name here describes behavior only.",
+  "sources": [
+    "EnemyExtractor/RomImage.cs",
+    "XSharp.LevelSandbox/Assets/Levels/X3/00.xlevel",
+    "ROMExporter/MegaEDX/MMXCoreLoader.cs",
+    "ROMExporter/MegaEDX/MMXCoreLoader.Breakables.cs",
+    "XSharp/Engine/IO/LevelEntityLoader.cs",
+    "XSharp/Engine/BaseEngine.cs",
+    "XSharp/Engine/StageProgress.cs",
+    "XSharp.Enemies.X3/Roster.cs",
+    "docs/levels/native-spatial-triggers.md"
+  ],
+  "blocks": [
+    {
+      "at": "80DD1A",
+      "count": 7,
+      "m": 16,
+      "x": 8,
+      "role": "Normal enemy pass with an eight-bit index and D set to the active $40-byte enemy slot.",
+      "notes": {
+        "80DD1A": "Narrow A after the normal scheduler's position snapshot.",
+        "80DD1E": "Clear bit seven of the last submission flag.",
+        "80DD20": "Read ID $20 from the actor record.",
+        "80DD22": "Double it for a word offset of $40.",
+        "80DD24": "Read the word at $80:FA6F in the program bank."
+      }
+    },
+    {
+      "at": "80FBA7",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Bank $80 bridge for ID $20.",
+      "notes": {
+        "80FBA7": "Long call into bank $3F with M8 and X8.",
+        "80FBAB": "Resume the enemy scheduler after the controller returns."
+      }
+    },
+    {
+      "at": "3FE3A6",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Dispatch the primary mode using an even byte offset.",
+      "notes": {
+        "3FE3A6": "The bridge leaves the scheduler's byte index intact.",
+        "3FE3A8": "Six program-bank words start at $3F:E3AC, with offsets zero through $0A.",
+        "3FE3AB": "Return to the bank $80 bridge."
+      }
+    },
+    {
+      "at": "3FE3B8",
+      "count": 20,
+      "m": 8,
+      "x": 8,
+      "role": "Initialize the section before choosing its subtype.",
+      "notes": {
+        "3FE3B8": "The shared initializer in $02:E15C uses the five-byte row at $06:E329 for ID $20. It clears velocity and acceleration and returns M8/X8. Contact starts at one, HP at five and receiver at zero.",
+        "3FE3BE": "Set submission class six.",
+        "3FE3C2": "Enter primary mode two.",
+        "3FE3C4": "Clear the movement substate.",
+        "3FE3C6": "Clear local scratch and the paired-effect index.",
+        "3FE3CA": "Clear vertical acceleration.",
+        "3FE3CC": "Use word A to preserve the integer Y coordinate.",
+        "3FE3D0": "Save the original Y word before any shake.",
+        "3FE3D5": "Install the descriptor at $06:C176 under the normal DB=$06 mapping.",
+        "3FE3D7": "Return to byte A.",
+        "3FE3DB": "Double the raw subtype in eight bits.",
+        "3FE3DD": "Only the words for subtypes zero and one lie before the first routine. There is no range check."
+      }
+    },
+    {
+      "at": "3FE3E5",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Placed subtype zero.",
+      "notes": {
+        "3FE3E5": "Leave substate zero in place to wait for horizontal proximity."
+      }
+    },
+    {
+      "at": "3FE3E6",
+      "count": 9,
+      "m": 8,
+      "x": 8,
+      "role": "Scripted subtype one.",
+      "notes": {
+        "3FE3E8": "Initialize selector zero.",
+        "3FE3EE": "Select class $0C during the preliminary delay.",
+        "3FE3F2": "Use substate six, bypassing the horizontal gate.",
+        "3FE3F6": "Set 60 local updates."
+      }
+    },
+    {
+      "at": "3FE3F9",
+      "count": 6,
+      "m": 8,
+      "x": 8,
+      "role": "Common mode six countdown.",
+      "notes": {
+        "3FE3FB": "A negative +$33 skips the decrement.",
+        "3FE3FD": "Decrease the shared timer.",
+        "3FE3FF": "A nonzero remainder rejoins active processing.",
+        "3FE401": "Otherwise call the shared mode service."
+      }
+    },
+    {
+      "at": "3FE406",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Resume active behavior.",
+      "notes": {
+        "3FE408": "Set primary mode two.",
+        "3FE40A": "Continue to contact testing on the same call."
+      }
+    },
+    {
+      "at": "3FE40C",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Primary mode $0A.",
+      "notes": {
+        "3FE40C": "Delegate this mode to the shared recovery service."
+      }
+    },
+    {
+      "at": "3FE411",
+      "count": 8,
+      "m": 8,
+      "x": 8,
+      "role": "Check player contact before running an active movement state.",
+      "notes": {
+        "3FE413": "Substate zero does not perform a player contact test.",
+        "3FE417": "A nonzero subtype skips the test throughout this loop.",
+        "3FE419": "Only the placed variant during shake or fall calls the player contact service, before current submission.",
+        "3FE41D": "Read the current movement substate.",
+        "3FE41F": "Use the four words at $3F:E423, indexed by offsets 0, 2, 4 and 6."
+      }
+    },
+    {
+      "at": "3FE42B",
+      "count": 18,
+      "m": 8,
+      "x": 8,
+      "role": "Primary mode four optionally requests four impact effects and retires.",
+      "notes": {
+        "3FE42D": "A nonzero substate goes directly to release.",
+        "3FE431": "Seed scratch $0000. The fragment helper refreshes this byte from +$12.",
+        "3FE436": "Seed scratch $0001, also rewritten by the helper.",
+        "3FE43B": "Request fragment index zero through the common per-ID table.",
+        "3FE441": "Request index one regardless of the previous result.",
+        "3FE447": "Request index two.",
+        "3FE44D": "Request index three. For ID $20 the four bytes at $06:A71F are 1, 2, 3 and 4, all nonnegative. The common routine then attempts effect type $2B through the same pool.",
+        "3FE453": "Request shared feedback without checking allocation status.",
+        "3FE457": "Clear slot words at +$00, +$02 and +$0E through the direct release service. No source marker rearm is requested."
+      }
+    },
+    {
+      "at": "3FE45C",
+      "count": 8,
+      "m": 8,
+      "x": 8,
+      "role": "Placed subtype waits on a one-sided integer X comparison.",
+      "notes": {
+        "3FE45C": "Use word A for the coordinate difference.",
+        "3FE461": "Subtract the player's integer X from the section's X.",
+        "3FE467": "Branch on the sign of the difference minus 72. For stage coordinates the gate opens when player X is greater than section X minus 72, including when already past the section.",
+        "3FE469": "An exact distance of 72 still waits. Restore byte A before returning."
+      }
+    },
+    {
+      "at": "3FE46C",
+      "count": 12,
+      "m": 8,
+      "x": 8,
+      "role": "Start the placed variant's shake.",
+      "notes": {
+        "3FE46C": "Restore byte A on the accepted branch.",
+        "3FE470": "Set a 16-call countdown.",
+        "3FE472": "Attempt the first effect at the positive horizontal offset.",
+        "3FE475": "Advance the offset even if the allocation failed.",
+        "3FE477": "Try the second independently.",
+        "3FE47A": "Reset the pair index.",
+        "3FE47E": "Start selector zero.",
+        "3FE484": "Enter movement substate two."
+      }
+    },
+    {
+      "at": "3FE487",
+      "count": 7,
+      "m": 8,
+      "x": 8,
+      "role": "Shake until the pre-decremented timer expires.",
+      "notes": {
+        "3FE487": "Decrement before testing. A starting value of 16 gives 15 XOR updates. A starting value of 30 gives 29.",
+        "3FE489": "At zero, restore Y and patch the map instead of toggling again.",
+        "3FE48B": "The temporary Y change uses a word.",
+        "3FE48F": "Toggle the three low integer bits. For the observed Y this alternates 1542 and 1537.",
+        "3FE492": "Leave fractional Y untouched.",
+        "3FE494": "Submit this position. The shared service returns with byte A."
+      }
+    },
+    {
+      "at": "3FE498",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "Complete a nonterminal shake update.",
+      "notes": {
+        "3FE498": "Normalize byte A after submission.",
+        "3FE49C": "Issue the repeated feedback request."
+      }
+    },
+    {
+      "at": "3FE4A1",
+      "count": 14,
+      "m": 8,
+      "x": 8,
+      "role": "Begin falling and patch the foreground once.",
+      "notes": {
+        "3FE4A3": "Seed 21 integration calls before the first material test.",
+        "3FE4A7": "Set the signed acceleration byte to $40, a quarter pixel per update squared.",
+        "3FE4AD": "Restore the saved integer Y even if the previous XOR moved it.",
+        "3FE4B3": "Switch to the falling substate.",
+        "3FE4B7": "Apply the stage patch before the first falling movement.",
+        "3FE4BA": "Clear the paired-effect index."
+      }
+    },
+    {
+      "at": "3FE4BD",
+      "count": 10,
+      "m": 8,
+      "x": 8,
+      "role": "Submit before each fall update and emit periodic pairs during the initial descent.",
+      "notes": {
+        "3FE4BD": "Submit the old position before probing or integrating.",
+        "3FE4C3": "A zero count starts the impact checks.",
+        "3FE4C5": "Test mask six on the remaining count.",
+        "3FE4C7": "A nonzero result skips both attempts. From 21, pairs occur at remaining counts 17, 16, 9, 8 and 1. With the initial pair, subtype zero makes twelve attempts before the first floor test.",
+        "3FE4C9": "First independent effect attempt.",
+        "3FE4CC": "Toggle the pair index.",
+        "3FE4CE": "Second attempt. Subtype one randomizes both positions.",
+        "3FE4D1": "Return the pair index to zero.",
+        "3FE4D3": "Integrate after allocation attempts."
+      }
+    },
+    {
+      "at": "3FE4D5",
+      "count": 13,
+      "m": 8,
+      "x": 8,
+      "role": "Probe below the center before further movement.",
+      "notes": {
+        "3FE4D5": "Increment zero to one. A miss will decrement it back to zero.",
+        "3FE4D9": "Use vertical offset +16 pixels.",
+        "3FE4DB": "Set horizontal offset zero.",
+        "3FE4DD": "Sample a material through the shared map reader.",
+        "3FE4E1": "Discard bit seven only.",
+        "3FE4E3": "A zero masked value keeps falling. All subsequent misses repeat this test on the next update.",
+        "3FE4E7": "Initialize the secondary shake request with A=$20. The service seeds X=3 and Y=1 and sets $1E88 bit one.",
+        "3FE4ED": "Select primary mode four.",
+        "3FE4EF": "Substate zero selects the four-fragment path on the next call. No position integration occurs on impact."
+      }
+    },
+    {
+      "at": "3FE4F2",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Integrate the falling section.",
+      "notes": {
+        "3FE4F2": "The signed integrator subtracts $40 from native vertical speed before subtracting speed from Y. From rest, 21 consecutive steps accumulate 57.75 pixels downward.",
+        "3FE4F6": "Decrease the countdown after motion, including the temporary one used on misses."
+      }
+    },
+    {
+      "at": "3FE4F9",
+      "count": 11,
+      "m": 8,
+      "x": 8,
+      "role": "Scripted subtype countdown.",
+      "notes": {
+        "3FE4F9": "Decrement the initial 60 before deciding whether to emit an effect.",
+        "3FE4FB": "Only a nonzero remainder checks the global clock.",
+        "3FE4FF": "Switch the submission class from $0C to four.",
+        "3FE503": "Set acceleration but do not integrate in this state.",
+        "3FE507": "The scripted shake lasts 30 state calls.",
+        "3FE50B": "Join substate two without executing the placed variant's initial pair."
+      }
+    },
+    {
+      "at": "3FE50E",
+      "count": 5,
+      "m": 8,
+      "x": 8,
+      "role": "Conditional effect during the scripted lead-in.",
+      "notes": {
+        "3FE511": "Test global frame parity, independent of the local countdown.",
+        "3FE513": "Odd frames skip the allocation attempt.",
+        "3FE515": "Attempt one randomly placed effect on even frames."
+      }
+    },
+    {
+      "at": "3FE519",
+      "count": 23,
+      "m": 8,
+      "x": 8,
+      "role": "Attempt to allocate one independent effect record.",
+      "notes": {
+        "3FE519": "Save the incoming byte widths.",
+        "3FE51A": "Use a word index for the slot.",
+        "3FE51C": "The allocator searches 40 records of $20 bytes at $1818 through $1D17. Success leaves Z set, A byte, X word and the hidden accumulator high byte zero from the empty header.",
+        "3FE520": "Failure skips initialization, position selection and random draws.",
+        "3FE522": "Activate the selected record.",
+        "3FE527": "Use effect ID $10 in the effect pool, separate from the parent's enemy table.",
+        "3FE52C": "A nonzero +$01 bypasses the effect's generic initializer.",
+        "3FE531": "Select effect substate $10.",
+        "3FE534": "Reset the effect substate extension and +$18.",
+        "3FE53C": "Set the initial attribute byte.",
+        "3FE541": "Assign the effect resource index.",
+        "3FE546": "Use submission class two.",
+        "3FE54B": "Subtype zero selects fixed offsets.",
+        "3FE54D": "Other subtypes request random coordinates.",
+        "3FE550": "Join the shared child setup."
+      }
+    },
+    {
+      "at": "3FE552",
+      "count": 10,
+      "m": 8,
+      "x": 16,
+      "role": "Set a deterministic position when applicable and initialize the child under its own direct page.",
+      "notes": {
+        "3FE552": "The fixed-offset routine returns with M8 and X16.",
+        "3FE555": "Widen A so the complete slot offset can become D.",
+        "3FE557": "Save the parent direct page.",
+        "3FE559": "Address the effect record directly.",
+        "3FE55A": "Use byte widths for selector setup.",
+        "3FE55E": "Start selector zero on the child.",
+        "3FE562": "Restore the parent direct page before returning.",
+        "3FE563": "Allocation failures also enter here with a word index. Narrow it before pulling status."
+      }
+    },
+    {
+      "at": "3FE565",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Restore the caller's saved status.",
+      "notes": {
+        "3FE565": "Both allocation paths restore the caller's M8 and X8."
+      }
+    },
+    {
+      "at": "3FE566",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Effect helper return.",
+      "notes": {
+        "3FE566": "No success test is required by the pair caller."
+      }
+    },
+    {
+      "at": "3FE567",
+      "count": 18,
+      "m": 8,
+      "x": 16,
+      "role": "Subtype zero uses two signed offsets in bank $06.",
+      "notes": {
+        "3FE56A": "Read pair index zero or one.",
+        "3FE56C": "Double it for a two-byte offset.",
+        "3FE56D": "TAY uses the zero high byte retained after successful allocation.",
+        "3FE56E": "Use 16-bit position and speed writes.",
+        "3FE573": "DB=$06. The words at $C180 and $C182 are +32 and -32 pixels.",
+        "3FE576": "Write only integer X.",
+        "3FE57C": "Add 13 pixels to the parent's current integer Y.",
+        "3FE57F": "Write only integer Y.",
+        "3FE585": "Native VY is $00E0, upward by 224/256 pixel per effect update.",
+        "3FE588": "Clear VX. No parent reference is assigned.",
+        "3FE58B": "Restore M8 and X16."
+      }
+    },
+    {
+      "at": "3FE58C",
+      "count": 1,
+      "m": 8,
+      "x": 16,
+      "role": "Fixed-position return.",
+      "notes": {
+        "3FE58C": "X still indexes the child slot."
+      }
+    },
+    {
+      "at": "3FE58D",
+      "count": 23,
+      "m": 8,
+      "x": 16,
+      "role": "Subtype one consumes two random draws only after a successful allocation.",
+      "notes": {
+        "3FE58E": "Keep word indexes and widen A.",
+        "3FE590": "Advance the shared generator. Its PHP and PLP preserve M16 and X16.",
+        "3FE597": "Retain the low six bits of $09D6.",
+        "3FE59A": "Save the first sample.",
+        "3FE5A0": "Subtract 32 from parent X before adding the sample.",
+        "3FE5A7": "Store integer X in the inclusive range parent X minus 32 through parent X plus 31.",
+        "3FE5AA": "Advance the generator again for Y.",
+        "3FE5B1": "Retain four bits.",
+        "3FE5B4": "Save the second sample.",
+        "3FE5BD": "Store integer Y between parent Y and parent Y plus 15.",
+        "3FE5C0": "Clear both velocity words.",
+        "3FE5C6": "Restore M8 and X16."
+      }
+    },
+    {
+      "at": "3FE5C7",
+      "count": 1,
+      "m": 8,
+      "x": 16,
+      "role": "Randomized-position return.",
+      "notes": {
+        "3FE5C7": "Continue with the shared selector setup."
+      }
+    },
+    {
+      "at": "3FE5C8",
+      "count": 12,
+      "m": 8,
+      "x": 8,
+      "role": "Apply the stage's patch zero at an origin offset from the section.",
+      "notes": {
+        "3FE5C8": "Use word arithmetic for coordinates.",
+        "3FE5CD": "Subtract 40 pixels from the section's integer X.",
+        "3FE5D0": "Supply the patch X origin.",
+        "3FE5D5": "Supply the restored integer Y as the patch Y origin.",
+        "3FE5D8": "The low-byte mask is followed by a constant load. It does not choose the script.",
+        "3FE5DD": "Force patch selector zero.",
+        "3FE5DF": "The bank $05 directory at $E739 supplies stage-zero offset $001C. Word $05:E755 points to $05:E7EC. Header one selects foreground. Control $8C at +1 gives a horizontal run of six cells starting at displacement zero, then a terminator at +8.",
+        "3FE5E3": "Return with the actor's byte widths and direct page restored."
+      }
+    },
+    {
+      "at": "80DA40",
+      "count": 8,
+      "m": 8,
+      "x": 8,
+      "role": "A separate fixed-record dispatch can create the scripted section.",
+      "notes": {
+        "80DA40": "Install direct page $0CC8 for the control object.",
+        "80DA46": "Double its ID in byte mode.",
+        "80DA48": "For ID one use the second word of the bank $80 directory.",
+        "80DA4B": "Normalize A and indexes after the selected code returns."
+      }
+    },
+    {
+      "at": "80DA7A",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Fixed-record controller bridge.",
+      "notes": {
+        "80DA7A": "Enter the bank $03 dispatch with D=$0CC8.",
+        "80DA7E": "Return to the fixed-record scheduler."
+      }
+    },
+    {
+      "at": "03A822",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Select the scripted producer's mode.",
+      "notes": {
+        "03A822": "Read the even mode offset from the fixed record.",
+        "03A824": "Mode two reaches the nested table at $03:AA07 through $03:AA02."
+      }
+    },
+    {
+      "at": "03AA02",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Select the scripted producer's substate.",
+      "notes": {
+        "03AA02": "The substate is already an even byte offset.",
+        "03AA04": "Offset $14 selects the constructor. Offset $16 selects a countdown."
+      }
+    },
+    {
+      "at": "03AC2D",
+      "count": 5,
+      "m": 8,
+      "x": 8,
+      "role": "Advance the producer's state before the slot request.",
+      "notes": {
+        "03AC2D": "Two increments select the next word entry even if allocation fails.",
+        "03AC33": "Seed the producer's separate countdown to $9E.",
+        "03AC35": "Search fifteen $40-byte enemy records at $0D18 through $10D7. Both results return M8 with X16."
+      }
+    },
+    {
+      "at": "03AC39",
+      "count": 12,
+      "m": 8,
+      "x": 16,
+      "role": "Create the subtype absent from the stage's primary placement list.",
+      "notes": {
+        "03AC39": "If no slot is available, return directly. The producer already advanced its state.",
+        "03AC3B": "Activate the selected slot.",
+        "03AC40": "Set enemy ID $20.",
+        "03AC45": "Set subtype one.",
+        "03AC48": "Copy both pixel coordinates at word width.",
+        "03AC4D": "Write X=$1170, decimal 4464, 256 pixels before the first placed section.",
+        "03AC53": "Write Y=$0606, decimal 1542, matching the four placed sections.",
+        "03AC56": "An allocation miss also reaches this width-independent RTL with M8 and X16."
+      }
+    },
+    {
+      "at": "03ABD1",
+      "count": 5,
+      "m": 8,
+      "x": 8,
+      "role": "Producer delay reached through substate $16.",
+      "notes": {
+        "03ABD1": "Decrement the producer's +$3C, independent of the child countdown.",
+        "03ABD3": "Until zero, leave the current substate in place.",
+        "03ABD5": "At zero advance again by two."
+      }
+    },
+    {
+      "at": "80DB17",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "Effect pool dispatch for the temporary children.",
+      "notes": {
+        "80DB17": "Read the child's ID in byte mode.",
+        "80DB1B": "The doubled ID $10 selects the word at $80:F547."
+      }
+    },
+    {
+      "at": "80F5FF",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Effect ID $10 bridge.",
+      "notes": {
+        "80F5FF": "Call the common effect dispatcher.",
+        "80F603": "Resume the effect scheduler."
+      }
+    },
+    {
+      "at": "02F263",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "These children bypass default initialization.",
+      "notes": {
+        "02F265": "The explicit +$01 value of one skips to the active effect state table."
+      }
+    },
+    {
+      "at": "02F2A7",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Resolve the child's active movement.",
+      "notes": {
+        "02F2A7": "Read the substate already written by the section.",
+        "02F2A9": "Offset $10 selects the word at $02:F2BC."
+      }
+    },
+    {
+      "at": "02F35B",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Release a completed child.",
+      "notes": {
+        "02F35D": "A clear marker bit keeps the effect moving.",
+        "02F35F": "A terminal marker goes directly to record release."
+      }
+    },
+    {
+      "at": "02F363",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Advance an independent child while its marker is clear.",
+      "notes": {
+        "02F363": "Advance the effect's selector.",
+        "02F367": "Add signed VX and subtract native VY without re-reading the parent position.",
+        "02F36B": "Submit the new position through the common service."
+      }
+    }
+  ],
+  "fields": [
+    {
+      "base": "Type 3 $20 direct page",
+      "offset": "+$01",
+      "size": 1,
+      "meaning": "Even primary mode offset into $3F:E3AC. Mode two processes the section and mode four handles impact or direct removal.",
+      "refs": [
+        "3FE3A6",
+        "3FE3C2",
+        "3FE408",
+        "3FE4ED"
+      ]
+    },
+    {
+      "base": "Type 3 $20 direct page",
+      "offset": "+$02",
+      "size": 1,
+      "meaning": "Active movement offsets $00 wait, $02 shake, $04 fall, $06 delay. In mode four zero requests fragments and a nonzero value releases directly.",
+      "refs": [
+        "3FE3C4",
+        "3FE3F2",
+        "3FE41D",
+        "3FE42B",
+        "3FE484",
+        "3FE4B3",
+        "3FE4EF",
+        "3FE50B"
+      ]
+    },
+    {
+      "base": "Type 3 $20 direct page",
+      "offset": "+$05",
+      "size": 2,
+      "meaning": "Integer X in pixels, also the basis of the one-sided trigger and the map patch origin.",
+      "refs": [
+        "3FE45E",
+        "3FE570",
+        "3FE59D",
+        "3FE5CA"
+      ]
+    },
+    {
+      "base": "Type 3 $20 direct page",
+      "offset": "+$08",
+      "size": 2,
+      "meaning": "Integer Y. The low three bits toggle during shaking and the original word is restored before the first descent step.",
+      "refs": [
+        "3FE3CE",
+        "3FE48D",
+        "3FE492",
+        "3FE4AD",
+        "3FE5D3"
+      ]
+    },
+    {
+      "base": "Type 3 $20 direct page",
+      "offset": "+$0B",
+      "size": 1,
+      "meaning": "Subtype zero is present at all four stage placements. The other verified subtype is one, explicitly supplied by the scripted producer. It suppresses the contact call and selects randomized effects.",
+      "refs": [
+        "3FE3D9",
+        "3FE415",
+        "3FE549",
+        "03AC45"
+      ]
+    },
+    {
+      "base": "Type 3 $20 direct page",
+      "offset": "+$12",
+      "size": 1,
+      "meaning": "Submission class. Six for the placed section, $0C during the scripted delay, then four for the scripted shake and fall.",
+      "refs": [
+        "3FE3BE",
+        "3FE3EE",
+        "3FE4FF"
+      ]
+    },
+    {
+      "base": "Type 3 $20 direct page",
+      "offset": "+$1E",
+      "size": 1,
+      "meaning": "Signed vertical acceleration in 1/256 pixel per update squared. $40 subtracts 64 units from native positive-up VY before integration.",
+      "refs": [
+        "3FE3CA",
+        "3FE4A7",
+        "3FE503",
+        "3FE4F2"
+      ]
+    },
+    {
+      "base": "Type 3 $20 direct page",
+      "offset": "+$20",
+      "size": 2,
+      "meaning": "Bank $06 descriptor address $C176. Its first four bytes specify zero center offsets and extents 24 and five. The separate impact sample uses fixed offsets.",
+      "refs": [
+        "3FE3D2",
+        "3FE3D5",
+        "3FE4D9"
+      ]
+    },
+    {
+      "base": "Type 3 $20 direct page",
+      "offset": "+$29",
+      "size": 2,
+      "meaning": "Signed X and Y offsets for the single center sample at (0,+16) below the falling section.",
+      "refs": [
+        "3FE4D9",
+        "3FE4DB",
+        "3FE4DD"
+      ]
+    },
+    {
+      "base": "Type 3 $20 direct page",
+      "offset": "+$34",
+      "size": 1,
+      "meaning": "Per-state countdown. The scripted delay starts at 60, the two shakes at 16 or 30, and the initial descent at 21. A missed material check holds this byte at zero across calls.",
+      "refs": [
+        "3FE3F6",
+        "3FE470",
+        "3FE487",
+        "3FE4A3",
+        "3FE4C1",
+        "3FE4D5",
+        "3FE4F6",
+        "3FE507"
+      ]
+    },
+    {
+      "base": "Type 3 $20 direct page",
+      "offset": "+$36",
+      "size": 1,
+      "meaning": "Pair index. The two calls use zero then one even if allocation fails, then restore zero.",
+      "refs": [
+        "3FE3C8",
+        "3FE475",
+        "3FE47A",
+        "3FE4CC",
+        "3FE4D1",
+        "3FE56A"
+      ]
+    },
+    {
+      "base": "Type 3 $20 direct page",
+      "offset": "+$39",
+      "size": 2,
+      "meaning": "Saved integer Y. Both paths restore it when the shaking countdown reaches zero.",
+      "refs": [
+        "3FE3D0",
+        "3FE4AB"
+      ]
+    },
+    {
+      "base": "Effect X offsets $06:C180",
+      "offset": "+$00",
+      "size": 4,
+      "meaning": "Two adjacent signed word displacements, +32 at $C180 and -32 at $C182. The pair index is doubled before the indexed read.",
+      "refs": [
+        "3FE56A",
+        "3FE56C",
+        "3FE573"
+      ]
+    },
+    {
+      "base": "Producer direct page $0CC8",
+      "offset": "+$02",
+      "size": 1,
+      "meaning": "The scripted constructor at substate $14 advances to $16 before calling the allocator, with no retry in the countdown branch.",
+      "refs": [
+        "03AA02",
+        "03AC2D",
+        "03AC2F",
+        "03ABD5"
+      ]
+    },
+    {
+      "base": "Producer direct page $0CC8",
+      "offset": "+$3C",
+      "size": 1,
+      "meaning": "A separate 158-call delay seeded before attempting to spawn subtype one.",
+      "refs": [
+        "03AC33",
+        "03ABD1"
+      ]
+    },
+    {
+      "base": "Effect slot, stride $20",
+      "offset": "+$01",
+      "size": 2,
+      "meaning": "Mode one bypasses child initialization and substate $10 selects the independent motion and marker path.",
+      "refs": [
+        "3FE52C",
+        "3FE531",
+        "02F263",
+        "02F2A7"
+      ]
+    },
+    {
+      "base": "Effect slot, stride $20",
+      "offset": "+$1A",
+      "size": 4,
+      "meaning": "Signed 8.8 VX and VY words. Fixed effects use 0 and $00E0, randomized effects use zero for both.",
+      "refs": [
+        "3FE585",
+        "3FE588",
+        "3FE5C0",
+        "3FE5C3",
+        "02F367"
+      ]
+    }
+  ],
+  "pointers": [
+    {
+      "use": "80DD24",
+      "at": "80FA6F",
+      "width": 2,
+      "bank": "80",
+      "target": "80FBA7",
+      "meaning": "ID $20 selects byte offset $40 into the bank $80 word table."
+    },
+    {
+      "use": "80FBA7",
+      "at": "80FBA8",
+      "width": 3,
+      "bank": "3F",
+      "target": "3FE3A6",
+      "meaning": "The three-byte operand of the assigned bridge points to the controller."
+    },
+    {
+      "use": "3FE3A8",
+      "at": "3FE3AC",
+      "width": 2,
+      "bank": "3F",
+      "target": "3FE3B8",
+      "meaning": "Initialization."
+    },
+    {
+      "use": "3FE3A8",
+      "at": "3FE3AE",
+      "width": 2,
+      "bank": "3F",
+      "target": "3FE411",
+      "meaning": "Active processing."
+    },
+    {
+      "use": "3FE3A8",
+      "at": "3FE3B0",
+      "width": 2,
+      "bank": "3F",
+      "target": "3FE42B",
+      "meaning": "Impact or direct removal."
+    },
+    {
+      "use": "3FE3A8",
+      "at": "3FE3B2",
+      "width": 2,
+      "bank": "3F",
+      "target": "3FE3F9",
+      "meaning": "Conditional countdown."
+    },
+    {
+      "use": "3FE3A8",
+      "at": "3FE3B4",
+      "width": 2,
+      "bank": "3F",
+      "target": "3FE406",
+      "meaning": "Resume active mode."
+    },
+    {
+      "use": "3FE3A8",
+      "at": "3FE3B6",
+      "width": 2,
+      "bank": "3F",
+      "target": "3FE40C",
+      "meaning": "Shared recovery."
+    },
+    {
+      "use": "3FE3DD",
+      "at": "3FE3E1",
+      "width": 2,
+      "bank": "3F",
+      "target": "3FE3E5",
+      "meaning": "Subtype zero keeps the waiting state."
+    },
+    {
+      "use": "3FE3DD",
+      "at": "3FE3E3",
+      "width": 2,
+      "bank": "3F",
+      "target": "3FE3E6",
+      "meaning": "Subtype one enters the scripted delay."
+    },
+    {
+      "use": "3FE41F",
+      "at": "3FE423",
+      "width": 2,
+      "bank": "3F",
+      "target": "3FE45C",
+      "meaning": "Horizontal gate."
+    },
+    {
+      "use": "3FE41F",
+      "at": "3FE425",
+      "width": 2,
+      "bank": "3F",
+      "target": "3FE487",
+      "meaning": "Shake."
+    },
+    {
+      "use": "3FE41F",
+      "at": "3FE427",
+      "width": 2,
+      "bank": "3F",
+      "target": "3FE4BD",
+      "meaning": "Fall and impact check."
+    },
+    {
+      "use": "3FE41F",
+      "at": "3FE429",
+      "width": 2,
+      "bank": "3F",
+      "target": "3FE4F9",
+      "meaning": "Scripted delay."
+    },
+    {
+      "use": "3FE4B7",
+      "at": "3FE4B8",
+      "width": 2,
+      "bank": "3F",
+      "target": "3FE5C8",
+      "meaning": "Apply the foreground patch when the shake timer expires."
+    },
+    {
+      "use": "3FE472",
+      "at": "3FE473",
+      "width": 2,
+      "bank": "3F",
+      "target": "3FE519",
+      "meaning": "First effect at activation."
+    },
+    {
+      "use": "3FE477",
+      "at": "3FE478",
+      "width": 2,
+      "bank": "3F",
+      "target": "3FE519",
+      "meaning": "Second independent allocation at activation."
+    },
+    {
+      "use": "3FE4C9",
+      "at": "3FE4CA",
+      "width": 2,
+      "bank": "3F",
+      "target": "3FE519",
+      "meaning": "First effect of a falling pair."
+    },
+    {
+      "use": "3FE4CE",
+      "at": "3FE4CF",
+      "width": 2,
+      "bank": "3F",
+      "target": "3FE519",
+      "meaning": "Second effect of a falling pair."
+    },
+    {
+      "use": "3FE515",
+      "at": "3FE516",
+      "width": 2,
+      "bank": "3F",
+      "target": "3FE519",
+      "meaning": "Conditional effect during subtype one's initial countdown."
+    },
+    {
+      "use": "3FE54D",
+      "at": "3FE54E",
+      "width": 2,
+      "bank": "3F",
+      "target": "3FE58D",
+      "meaning": "Randomized child placement."
+    },
+    {
+      "use": "3FE552",
+      "at": "3FE553",
+      "width": 2,
+      "bank": "3F",
+      "target": "3FE567",
+      "meaning": "Fixed child placement."
+    },
+    {
+      "use": "80DA48",
+      "at": "80DA73",
+      "width": 2,
+      "bank": "80",
+      "target": "80DA7A",
+      "meaning": "The $0CC8 controller's ID-one word."
+    },
+    {
+      "use": "80DA7A",
+      "at": "80DA7B",
+      "width": 3,
+      "bank": "03",
+      "target": "03A822",
+      "meaning": "Long operand for the scripted producer."
+    },
+    {
+      "use": "03A824",
+      "at": "03A829",
+      "width": 2,
+      "bank": "03",
+      "target": "03AA02",
+      "meaning": "Mode two in the producer table."
+    },
+    {
+      "use": "03AA04",
+      "at": "03AA1B",
+      "width": 2,
+      "bank": "03",
+      "target": "03AC2D",
+      "meaning": "Producer substate $14 allocates this enemy."
+    },
+    {
+      "use": "03AA04",
+      "at": "03AA1D",
+      "width": 2,
+      "bank": "03",
+      "target": "03ABD1",
+      "meaning": "The following producer substate $16 counts down."
+    },
+    {
+      "use": "80DB1B",
+      "at": "80F547",
+      "width": 2,
+      "bank": "80",
+      "target": "80F5FF",
+      "meaning": "Effect ID $10 is byte offset $20 in the bank $80 effect table."
+    },
+    {
+      "use": "80F5FF",
+      "at": "80F600",
+      "width": 3,
+      "bank": "02",
+      "target": "02F263",
+      "meaning": "Bridge for the temporary effects."
+    },
+    {
+      "use": "02F2A9",
+      "at": "02F2BC",
+      "width": 2,
+      "bank": "02",
+      "target": "02F35B",
+      "meaning": "Effect substate $10 checks its marker before movement."
+    }
+  ],
+  "gaps": [
+    "The stage package records all four placements as original_object with id 32 and subid zero. LevelEntityLoader forwards them to AddObjectEvent. Its explicit $20 case belongs to X1. No matching X3 registration was identified in the checked roster. Other optional registrations and live gameplay were not tested.",
+    "The secondary spawn is a static route through the $0CC8 controller. No trace confirms which scene invokes mode $02 and substate $14, or whether a slot is free at that point. The placed subtype and the dynamic subtype have different admission and contact paths.",
+    "The X test uses the sign bit after a 16-bit comparison, so the simpler threshold expression assumes ordinary stage coordinates. Timer counts refer to uninterrupted active state calls. Camera admission, culling, actual material samples, hardware display timing and the actor's proper name remain unconfirmed."
+  ]
+}

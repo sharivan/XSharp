@@ -1,0 +1,1999 @@
+{
+  "id": "x3-actor-51",
+  "game": "X3",
+  "title": "Event $51 patrol, attack branches and timed room companion",
+  "summary": "X3 USA SHA-1 B226F7EC59283B05C1E276E2F433893F45027CAC. The local catalog identifies $51 as REX-2000. The single default type-3 placement in stage $0A is record 45, subtype 0, flags 4, at (2688,672) in 10.xlevel. Initialization replaces the integer coordinates with camera X + 288 and Y + 160. The 32 HP body patrols at half a pixel per dispatch and selects different attack sequences according to player X. A separate $3E actor with 48 HP requests three timed records. Each writes the same $1F58 byte, independently counting down from nine in intervals of 300 active calls. Values below four suspend body actions and pose advance. Value two forces defeat on the zero weapon-result path, even with positive body HP. Small effect $29 and projectile $29 use different tables, slots and owner links. No dedicated $51 binding was found in the reviewed X3 module and roster.",
+  "sources": [
+    "docs/bosses/X3.md",
+    "EnemyExtractor/Data/catalog.json",
+    "EnemyExtractor/RomImage.cs",
+    "XSharp.LevelSandbox/Assets/Levels/X3/10.xlevel",
+    "XSharp.Bosses.X3/Module.cs",
+    "XSharp.Enemies.X3/Roster.cs",
+    "docs/parity/native-code/x3/x3-camera-scroll.md",
+    "docs/parity/native-code/x3/x3-boss-damage.md",
+    "docs/parity/native-code/x3/x3-buster-hit.md",
+    "docs/parity/native-code/x3/x3-service-00b1dc.md"
+  ],
+  "blocks": [
+    {
+      "at": "80DD20",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "Dispatch the byte enemy ID in the program bank. The ordinary slot loop uses byte indices and $80:DD1A selects byte A.",
+      "notes": {
+        "80DD22": "Double $51 for the word offset $A2.",
+        "80DD24": "Read the word at $80:FAD1 and enter $80:FC9C."
+      }
+    },
+    {
+      "at": "80FC9C",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Enemy $51 bridge.",
+      "notes": {
+        "80FC9C": "Long call into bank $3C with D still pointing to the enemy record."
+      }
+    },
+    {
+      "at": "3CCA25",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Select one of the six primary offsets.",
+      "notes": {
+        "3CCA25": "Load the routine byte.",
+        "3CCA27": "The table includes entrance, active, defeat and three special modes. There is no local bounds test."
+      }
+    },
+    {
+      "at": "3CCA36",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Dispatch the entrance.",
+      "notes": {
+        "3CCA38": "Offsets 0, 2 and 4 select setup, approach and handoff."
+      }
+    },
+    {
+      "at": "3CCA41",
+      "count": 44,
+      "m": 8,
+      "x": 8,
+      "role": "Save room bounds and overwrite the placement coordinates.",
+      "notes": {
+        "3CCA46": "Save the left bound in bank $7F.",
+        "3CCA4D": "Save the right bound independently.",
+        "3CCA58": "Start at current camera X plus 288 pixels.",
+        "3CCA61": "Start at camera Y plus 160.",
+        "3CCA66": "Install the $EA83 contact record before common initialization.",
+        "3CCA6A": "The common five-byte table at $86:E28E selects $86:E41E for $51. Its contact, HP and receiver bytes are 8, 32 and 2.",
+        "3CCA70": "Save the normal receiver in the shared flash slot.",
+        "3CCA79": "Next entrance substate is approach.",
+        "3CCA7B": "Restore primary offset 0 after common initialization.",
+        "3CCA7D": "No initial flash.",
+        "3CCA81": "Set room flag bit 0.",
+        "3CCA86": "Set low speed byte $80. The following $FF high byte makes -128 subpixels per call.",
+        "3CCA90": "Save the same attributes in +$38 for restoration.",
+        "3CCA96": "Invoke the player-control gate.",
+        "3CCA9A": "Try a linked small effect before requesting the room actor.",
+        "3CCA9D": "Attempt a separate enemy $3E, variant zero.",
+        "3CCAA2": "Reassert bit 0 after the calls.",
+        "3CCAA7": "Seed the movement marker cache with $10.",
+        "3CCAAB": "Tail-select pose zero."
+      }
+    },
+    {
+      "at": "3CCAAF",
+      "count": 15,
+      "m": 8,
+      "x": 8,
+      "role": "Move left until integer X reaches the current camera center.",
+      "notes": {
+        "3CCAAF": "Add signed horizontal speed to the fixed-point position.",
+        "3CCAB3": "Compare the current pose marker with the previous one.",
+        "3CCAB6": "Widen A and clear carry.",
+        "3CCABE": "Compare camera X plus 128 against the new integer position.",
+        "3CCAC2": "A larger actor X keeps the approach active. Equality ends it.",
+        "3CCAC6": "Select handoff.",
+        "3CCAC8": "Clear the patrol direction flag.",
+        "3CCACC": "Select pose $16.",
+        "3CCAD0": "Submit the current position.",
+        "3CCAD4": "Advance the pose."
+      }
+    },
+    {
+      "at": "3CCAD8",
+      "count": 10,
+      "m": 8,
+      "x": 8,
+      "role": "Choose the ordinary setup handoff.",
+      "notes": {
+        "3CCADD": "Bit 6 set skips the ordinary request.",
+        "3CCAE1": "Request setup $0C through the shared service.",
+        "3CCAE8": "Store the body direct-page address as a word.",
+        "3CCAED": "Join combat entry."
+      }
+    },
+    {
+      "at": "3CCAEF",
+      "count": 7,
+      "m": 8,
+      "x": 8,
+      "role": "Alternate handoff and common combat entry.",
+      "notes": {
+        "3CCAEF": "Run the paired player-control helper.",
+        "3CCAF5": "Set primary routine 2.",
+        "3CCAF7": "Publish the same value at $1F54.",
+        "3CCAFA": "Start the patrol at action and substate zero.",
+        "3CCAFE": "Reuse the submission and pose tail."
+      }
+    },
+    {
+      "at": "3CCB00",
+      "count": 6,
+      "m": 8,
+      "x": 8,
+      "role": "Timed special mode.",
+      "notes": {
+        "3CCB02": "Negative +$33 bypasses the countdown.",
+        "3CCB06": "Nonzero remaining time rejoins the ordinary combat path.",
+        "3CCB08": "Invoke the special handler at expiry.",
+        "3CCB0C": "Inspect its resulting primary state."
+      }
+    },
+    {
+      "at": "3CCB0E",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Resume combat.",
+      "notes": {
+        "3CCB10": "Restore primary offset 2.",
+        "3CCB12": "Fall into the shared combat update."
+      }
+    },
+    {
+      "at": "3CCB14",
+      "count": 5,
+      "m": 8,
+      "x": 8,
+      "role": "Alternate special mode.",
+      "notes": {
+        "3CCB14": "Run the linked-object service.",
+        "3CCB1C": "Continue combat unless the handler selected defeat.",
+        "3CCB1E": "Enter the same defeat transition used after a lethal hit."
+      }
+    },
+    {
+      "at": "3CCB21",
+      "count": 24,
+      "m": 8,
+      "x": 8,
+      "role": "Gate action dispatch separately from weapon and body contact.",
+      "notes": {
+        "3CCB21": "Apply the common pre-scan gate.",
+        "3CCB25": "Process flash expiry before the action. The shared helper restores +$28 from $1F57 on the final count.",
+        "3CCB2B": "Set the camera right bound low byte.",
+        "3CCB30": "Complete the right bound $0A60.",
+        "3CCB35": "Set the local interaction byte to $80.",
+        "3CCB37": "Invoke the player overlap helper.",
+        "3CCB40": "Values 0 through 3 skip action dispatch but still scan weapons.",
+        "3CCB44": "Dispatch patrol or attack by the even action offset.",
+        "3CCB47": "Scan weapons after an eligible action.",
+        "3CCB4B": "Negative result enters defeat.",
+        "3CCB4D": "Positive result starts flash and bypasses the timed defeat check.",
+        "3CCB54": "A zero result with $1F58 equal to 2 enters defeat without checking HP.",
+        "3CCB58": "A zero HP byte is a second defeat route.",
+        "3CCB5A": "Otherwise test player contact.",
+        "3CCB5E": "Publish the final state."
+      }
+    },
+    {
+      "at": "3CCB62",
+      "count": 8,
+      "m": 8,
+      "x": 8,
+      "role": "Nonlethal feedback.",
+      "notes": {
+        "3CCB68": "Start a 60-call flash countdown after this call already processed expiry.",
+        "3CCB6C": "Select protected receiver 1.",
+        "3CCB70": "Clear live attribute bits 1 through 3.",
+        "3CCB72": "Skip the ordinary body contact test."
+      }
+    },
+    {
+      "at": "3CCB74",
+      "count": 17,
+      "m": 8,
+      "x": 8,
+      "role": "Clear the defeat selectors and publish the resulting state.",
+      "notes": {
+        "3CCB76": "Set primary offset 4.",
+        "3CCB78": "Clear action and substate.",
+        "3CCB7C": "Reuse the direction byte as defeat offset zero.",
+        "3CCB7E": "Invoke the player-control gate.",
+        "3CCB84": "Publish primary routine.",
+        "3CCB89": "Publish action.",
+        "3CCB8E": "Publish substate.",
+        "3CCB91": "Submit before testing the shared phase again.",
+        "3CCB9A": "Values below four skip pose advance too.",
+        "3CCB9C": "Otherwise advance through the common tail."
+      }
+    },
+    {
+      "at": "3CCBA0",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Suppressed pose exit.",
+      "notes": {
+        "3CCBA0": "Return to the enemy bridge."
+      }
+    },
+    {
+      "at": "3CCBA5",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Select patrol setup or movement.",
+      "notes": {
+        "3CCBA7": "Two local entries use offsets zero and two."
+      }
+    },
+    {
+      "at": "3CCBAE",
+      "count": 11,
+      "m": 8,
+      "x": 8,
+      "role": "Prepare a leftward patrol.",
+      "notes": {
+        "3CCBB0": "Select movement for the next action dispatch.",
+        "3CCBB4": "Reset the movement marker cache.",
+        "3CCBB8": "Zero direction selects the rightward setup.",
+        "3CCBBC": "Keep low byte $80 and set the high byte to $FF for -0.5 pixel per call.",
+        "3CCBC0": "Select pose zero."
+      }
+    },
+    {
+      "at": "3CCBC5",
+      "count": 5,
+      "m": 8,
+      "x": 8,
+      "role": "Prepare a rightward patrol.",
+      "notes": {
+        "3CCBC7": "A zero high byte with low $80 gives +0.5 pixel per call.",
+        "3CCBCB": "Select pose $17."
+      }
+    },
+    {
+      "at": "3CCBD0",
+      "count": 9,
+      "m": 8,
+      "x": 8,
+      "role": "Move before testing the left endpoint.",
+      "notes": {
+        "3CCBD0": "Apply the signed half-pixel speed.",
+        "3CCBD4": "Update the movement marker cache.",
+        "3CCBD9": "Zero direction chooses the right endpoint.",
+        "3CCBE2": "Continue left while integer X is at least $0A80. Equality does not turn.",
+        "3CCBE4": "A smaller X reaches the turn path."
+      }
+    },
+    {
+      "at": "3CCBE6",
+      "count": 16,
+      "m": 8,
+      "x": 8,
+      "role": "Test the right endpoint and switch to attack.",
+      "notes": {
+        "3CCBED": "Continue right only below $0B20. Equality turns here.",
+        "3CCBEF": "Restore byte A after either word comparison.",
+        "3CCBF5": "Toggle direction for the next patrol.",
+        "3CCBF9": "Enter action 2.",
+        "3CCBFB": "Clear attack substate and marker latch.",
+        "3CCC01": "Select pose 3.",
+        "3CCC05": "The continue branches arrive with word A. This SEP also accepts the byte path after pose selection."
+      }
+    },
+    {
+      "at": "3CCC08",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Attack dispatch.",
+      "notes": {
+        "3CCC0A": "Six even offsets select marker handling, transitions, a timed attack or a four-cycle attack."
+      }
+    },
+    {
+      "at": "3CCC19",
+      "count": 5,
+      "m": 8,
+      "x": 8,
+      "role": "Require a marker before the first linked shot.",
+      "notes": {
+        "3CCC1B": "A previous attempt skips to the pose-end test.",
+        "3CCC21": "Without bit 6 return even if the sign bit is set."
+      }
+    },
+    {
+      "at": "3CCC25",
+      "count": 16,
+      "m": 8,
+      "x": 8,
+      "role": "Choose the attack branch after the marker.",
+      "notes": {
+        "3CCC29": "Attempt projectile $29 mode 2.",
+        "3CCC2C": "Latch the attempt even if allocation failed.",
+        "3CCC30": "Bit 7 must be set to branch on player position.",
+        "3CCC34": "Read integer player X as a word.",
+        "3CCC3B": "Player strictly left selects the timed route.",
+        "3CCC3F": "Otherwise start a four-cycle budget, including equality.",
+        "3CCC43": "Enter substate $0A.",
+        "3CCC45": "Rearm the marker latch."
+      }
+    },
+    {
+      "at": "3CCC48",
+      "count": 8,
+      "m": 8,
+      "x": 8,
+      "role": "Start the timed route.",
+      "notes": {
+        "3CCC4A": "Select substate 2.",
+        "3CCC4E": "Load 120. The timer does not decrement until substate 4.",
+        "3CCC50": "Rearm the marker.",
+        "3CCC54": "Select pose 1."
+      }
+    },
+    {
+      "at": "3CCC59",
+      "count": 8,
+      "m": 8,
+      "x": 8,
+      "role": "Wait for the transition marker.",
+      "notes": {
+        "3CCC5B": "A clear sign bit keeps this substate.",
+        "3CCC5F": "Select substate 4 and clear the latch.",
+        "3CCC65": "Select pose 2."
+      }
+    },
+    {
+      "at": "3CCC6A",
+      "count": 8,
+      "m": 8,
+      "x": 8,
+      "role": "Spend one timed call before testing markers.",
+      "notes": {
+        "3CCC6C": "Zero goes straight to recovery without another shot.",
+        "3CCC70": "A latched attempt branches to the end-marker test.",
+        "3CCC76": "No bit 6 means no new attempt.",
+        "3CCC78": "Latch before allocation."
+      }
+    },
+    {
+      "at": "3CCC7C",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Issue the timed attack.",
+      "notes": {
+        "3CCC80": "Tail-call projectile mode zero and the separate effect request."
+      }
+    },
+    {
+      "at": "3CCC83",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "Rearm only at the end marker.",
+      "notes": {
+        "3CCC85": "A clear sign bit leaves the attempt latched.",
+        "3CCC87": "Clear it for a subsequent marker."
+      }
+    },
+    {
+      "at": "3CCC8A",
+      "count": 6,
+      "m": 8,
+      "x": 8,
+      "role": "Finish the timed window.",
+      "notes": {
+        "3CCC8A": "Clear the latch.",
+        "3CCC8E": "Select substate 6.",
+        "3CCC92": "Select pose $18."
+      }
+    },
+    {
+      "at": "3CCC97",
+      "count": 8,
+      "m": 8,
+      "x": 8,
+      "role": "Wait before the last shot.",
+      "notes": {
+        "3CCC99": "Require the end marker.",
+        "3CCC9D": "Select substate 8.",
+        "3CCCA3": "Return to pose 3."
+      }
+    },
+    {
+      "at": "3CCCA8",
+      "count": 5,
+      "m": 8,
+      "x": 8,
+      "role": "Test the final-shot latch.",
+      "notes": {
+        "3CCCAA": "Skip repeated requests.",
+        "3CCCB0": "Wait for bit 6 before continuing."
+      }
+    },
+    {
+      "at": "3CCCB4",
+      "count": 9,
+      "m": 8,
+      "x": 8,
+      "role": "Return to patrol after the final mode-two attempt.",
+      "notes": {
+        "3CCCB8": "Request mode 2.",
+        "3CCCBB": "Latch regardless of capacity.",
+        "3CCCBF": "Wait for bit 7.",
+        "3CCCC1": "Clear action, substate and latch."
+      }
+    },
+    {
+      "at": "3CCCC8",
+      "count": 5,
+      "m": 8,
+      "x": 8,
+      "role": "Test the four-cycle latch.",
+      "notes": {
+        "3CCCCA": "Skip a repeated request within the same cycle.",
+        "3CCCD0": "Wait for the bit 6 marker."
+      }
+    },
+    {
+      "at": "3CCCD4",
+      "count": 11,
+      "m": 8,
+      "x": 8,
+      "role": "Consume a cycle only after its end marker.",
+      "notes": {
+        "3CCCD8": "Attempt mode 2.",
+        "3CCCDB": "Count a failed allocation as an attempt.",
+        "3CCCDF": "Wait for bit 7 before decrementing.",
+        "3CCCE1": "Clear the latch.",
+        "3CCCE5": "A remaining count keeps substate $0A.",
+        "3CCCE7": "On exhaustion restart patrol at setup."
+      }
+    },
+    {
+      "at": "3CCCEC",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Defeat dispatch.",
+      "notes": {
+        "3CCCEE": "Index by +$3B rather than the former action."
+      }
+    },
+    {
+      "at": "3CCCF9",
+      "count": 7,
+      "m": 8,
+      "x": 8,
+      "role": "Start the defeat countdown.",
+      "notes": {
+        "3CCCFB": "Select offset 2.",
+        "3CCCFF": "Load 120.",
+        "3CCD03": "Restore saved attribute bits.",
+        "3CCD05": "Submit the first position."
+      }
+    },
+    {
+      "at": "3CCD09",
+      "count": 19,
+      "m": 8,
+      "x": 8,
+      "role": "Gate bursts and submission on the decremented count.",
+      "notes": {
+        "3CCD0D": "Zero bypasses both effects and submission.",
+        "3CCD11": "Only positive multiples of eight reach the burst helper.",
+        "3CCD18": "Set both signed starting offsets to -31.",
+        "3CCD21": "Set both masks to $003F.",
+        "3CCD29": "Clear the extra selector.",
+        "3CCD2C": "Call the burst helper on 14 eligible counts if uninterrupted.",
+        "3CCD33": "Only even counts branch to submission."
+      }
+    },
+    {
+      "at": "3CCD36",
+      "count": 14,
+      "m": 8,
+      "x": 8,
+      "role": "Clear room flags and select the release path.",
+      "notes": {
+        "3CCD38": "Select defeat offset 4.",
+        "3CCD3C": "Clear bit 0 of $1F5F.",
+        "3CCD41": "Also clear bit 0 of $1F53.",
+        "3CCD49": "With bit 6 clear release immediately.",
+        "3CCD4B": "Increment the offset twice to select 6.",
+        "3CCD51": "Set the setup selector to $0E.",
+        "3CCD54": "Tail-call the shared installer."
+      }
+    },
+    {
+      "at": "3CCD58",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Wait on the alternate release route.",
+      "notes": {
+        "3CCD5B": "A zero $0040 permits final cleanup."
+      }
+    },
+    {
+      "at": "3CCD5E",
+      "count": 8,
+      "m": 8,
+      "x": 8,
+      "role": "Release the camera and actor.",
+      "notes": {
+        "3CCD60": "Read the saved right bound.",
+        "3CCD65": "Add 256 pixels rather than copying it unchanged.",
+        "3CCD68": "Write the widened right bound.",
+        "3CCD6D": "Run the player-control helper.",
+        "3CCD71": "Release the actor."
+      }
+    },
+    {
+      "at": "3CCD75",
+      "count": 8,
+      "m": 8,
+      "x": 8,
+      "role": "Compare the movement marker with its cached value.",
+      "notes": {
+        "3CCD79": "Compare only bits 4 and 5 to the cached byte.",
+        "3CCD7B": "Unchanged returns immediately.",
+        "3CCD7F": "Zero clears the cache without a notification.",
+        "3CCD83": "Bit 4 selects between the two nonzero notifications."
+      }
+    },
+    {
+      "at": "3CCD8B",
+      "count": 5,
+      "m": 8,
+      "x": 8,
+      "role": "Cache the marker after notification.",
+      "notes": {
+        "3CCD8F": "Sample the flags again.",
+        "3CCD93": "Save the masked result."
+      }
+    },
+    {
+      "at": "3CCD96",
+      "count": 7,
+      "m": 8,
+      "x": 8,
+      "role": "Reserve a linked small effect.",
+      "notes": {
+        "3CCD98": "The small-slot allocator returns a word X and uses Z for success.",
+        "3CCD9C": "Failure returns without a retry.",
+        "3CCD9E": "Initialize the attached record.",
+        "3CCDA1": "Set its variant to zero.",
+        "3CCDA4": "Restore byte widths."
+      }
+    },
+    {
+      "at": "3CCDA7",
+      "count": 10,
+      "m": 8,
+      "x": 8,
+      "role": "Prepare the additional effect for mode zero.",
+      "notes": {
+        "3CCDAC": "X adjustment is -16.",
+        "3CCDB2": "Y adjustment is +6.",
+        "3CCDB5": "Clear both extra words.",
+        "3CCDBD": "The small effect request precedes projectile allocation."
+      }
+    },
+    {
+      "at": "3CCDC2",
+      "count": 15,
+      "m": 8,
+      "x": 16,
+      "role": "Initialize small effect $29.",
+      "notes": {
+        "3CCDC4": "Activate the reserved slot.",
+        "3CCDC9": "The small-effect ID uses a separate table from the projectile ID.",
+        "3CCDCE": "Copy the two source selectors.",
+        "3CCDD8": "Set local priority 6.",
+        "3CCDDE": "Save the owner direct-page word at child +$1E.",
+        "3CCDE1": "Leave word X available to the caller."
+      }
+    },
+    {
+      "at": "3CCDE4",
+      "count": 12,
+      "m": 8,
+      "x": 8,
+      "role": "Request the horizontal shot.",
+      "notes": {
+        "3CCDE4": "Attempt its separate effect first.",
+        "3CCDE9": "Scan eight $40-byte projectile records beginning at $1318.",
+        "3CCDED": "Failure skips the child writes and the owner parameter mask.",
+        "3CCDEF": "Fill common fields with X still wide.",
+        "3CCDF4": "Copy the original owner parameter to the shot.",
+        "3CCDF9": "Clear bits 6 and 7 in the owner only on success.",
+        "3CCDFB": "Select mode zero.",
+        "3CCDFE": "Both failure and success restore byte indices."
+      }
+    },
+    {
+      "at": "3CCE01",
+      "count": 7,
+      "m": 8,
+      "x": 8,
+      "role": "Request the steering shot.",
+      "notes": {
+        "3CCE03": "Use the same projectile pool.",
+        "3CCE07": "On failure return through the mode-zero exit.",
+        "3CCE09": "Write the common fields.",
+        "3CCE0E": "Set mode 2 without copying +$0B.",
+        "3CCE11": "Restore byte indices at the common exit."
+      }
+    },
+    {
+      "at": "3CCE13",
+      "count": 15,
+      "m": 8,
+      "x": 16,
+      "role": "Link a projectile to the body.",
+      "notes": {
+        "3CCE15": "Activate the child.",
+        "3CCE1A": "Use projectile ID $29.",
+        "3CCE1F": "Copy the saved owner attributes.",
+        "3CCE24": "Copy the two source selectors.",
+        "3CCE2F": "Store the owner direct-page address at projectile +$36.",
+        "3CCE32": "Return with byte A and word indices."
+      }
+    },
+    {
+      "at": "3CCE35",
+      "count": 9,
+      "m": 8,
+      "x": 8,
+      "role": "Request a separate room enemy.",
+      "notes": {
+        "3CCE37": "Scan the $0D18 to $10D7 enemy area in $40-byte strides.",
+        "3CCE3B": "No free slot skips initialization. This helper does not retry.",
+        "3CCE3D": "Mark the slot active.",
+        "3CCE42": "Select enemy $3E.",
+        "3CCE45": "Variant zero initializes the controlling record. No direct owner pointer is installed here."
+      }
+    },
+    {
+      "at": "80FC3D",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Enemy $3E bridge through the same dispatch table.",
+      "notes": {
+        "80FC3D": "The room actor is in the boss program bank."
+      }
+    },
+    {
+      "at": "3CB357",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Room actor dispatch.",
+      "notes": {
+        "3CB359": "Primary offsets 0, 2 and 4 select initialization, update and removal."
+      }
+    },
+    {
+      "at": "3CB369",
+      "count": 11,
+      "m": 8,
+      "x": 8,
+      "role": "Route $3E initialization by variant.",
+      "notes": {
+        "3CB369": "Run common initialization before overwriting local HP.",
+        "3CB36F": "Select the active routine.",
+        "3CB379": "Scale the variant by two for the table.",
+        "3CB37B": "Variant zero selects the root. Variants 1 through 3 share the timer initializer."
+      }
+    },
+    {
+      "at": "3CB387",
+      "count": 27,
+      "m": 8,
+      "x": 8,
+      "role": "Initialize a separate target with three timer records.",
+      "notes": {
+        "3CB38F": "Set local HP to 48 independently of the body.",
+        "3CB393": "Contact damage is 3.",
+        "3CB399": "Clear bit 1 of the shared room flags.",
+        "3CB3A1": "Integer X is $0BD0.",
+        "3CB3A6": "Integer Y is $02A8.",
+        "3CB3AB": "Use the $C6B1 collision record.",
+        "3CB3B7": "Attempt variant 1.",
+        "3CB3BC": "Attempt variant 2 even if the first reservation failed.",
+        "3CB3C1": "Attempt variant 3."
+      }
+    },
+    {
+      "at": "3CB4D2",
+      "count": 14,
+      "m": 8,
+      "x": 8,
+      "role": "Allocate each timer in the same enemy pool.",
+      "notes": {
+        "3CB4D8": "Skip this child on allocation failure.",
+        "3CB4DF": "Install $3E again.",
+        "3CB4E3": "Store the variant from Y.",
+        "3CB4E9": "Child +$3E points to the controlling $3E, not the original $51.",
+        "3CB4EC": "The root backlink is overwritten on each success.",
+        "3CB4EE": "Restore both byte widths regardless of allocation outcome."
+      }
+    },
+    {
+      "at": "3CB3C5",
+      "count": 22,
+      "m": 8,
+      "x": 8,
+      "role": "Initialize variants 1 to 3.",
+      "notes": {
+        "3CB3CB": "Start each countdown at nine.",
+        "3CB3CD": "Publish the same nine in the shared byte.",
+        "3CB3D2": "Select timer action 2.",
+        "3CB3D6": "Set the local contact gate.",
+        "3CB3DB": "Index the X words by twice (variant minus one).",
+        "3CB3E2": "The three X values are $0A60, $0B00 and $0BA0.",
+        "3CB3E7": "Y begins at $0228.",
+        "3CB3EC": "Store 300 as a word interval."
+      }
+    },
+    {
+      "at": "3CB406",
+      "count": 13,
+      "m": 8,
+      "x": 8,
+      "role": "Only the controlling record takes this weapon scan.",
+      "notes": {
+        "3CB410": "Select root or timer action.",
+        "3CB415": "A nonzero variant bypasses the local weapon scan.",
+        "3CB417": "Use the regular receiver on the root.",
+        "3CB41D": "A negative result enters the local defeat selector.",
+        "3CB421": "Clear the attribute mask after a surviving hit."
+      }
+    },
+    {
+      "at": "3CB42B",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "Schedule independent companion defeat.",
+      "notes": {
+        "3CB42D": "Set primary routine 4.",
+        "3CB42F": "Zero action selects the effect-producing exit."
+      }
+    },
+    {
+      "at": "3CB468",
+      "count": 11,
+      "m": 8,
+      "x": 8,
+      "role": "Check contact and the alternate root exit.",
+      "notes": {
+        "3CB470": "Run the common overlap service.",
+        "3CB479": "Continue unless room flag bit 1 is set.",
+        "3CB47D": "Set both state bytes to 4 to skip the effect-producing exit."
+      }
+    },
+    {
+      "at": "3CB482",
+      "count": 16,
+      "m": 8,
+      "x": 8,
+      "role": "Check the timer owner before a word decrement.",
+      "notes": {
+        "3CB484": "Load the parent address.",
+        "3CB489": "Missing root selects cleanup.",
+        "3CB490": "So does root routine 4.",
+        "3CB496": "Decrement a 16-bit counter.",
+        "3CB498": "A positive remainder returns via the byte-width restoration.",
+        "3CB49D": "Reload 300 on expiry.",
+        "3CB4A1": "Call the position-dependent room service.",
+        "3CB4A4": "Increment the shared byte before feedback."
+      }
+    },
+    {
+      "at": "3CB4A9",
+      "count": 14,
+      "m": 8,
+      "x": 8,
+      "role": "Publish each nonzero phase after the interval.",
+      "notes": {
+        "3CB4AF": "Request the common shake service.",
+        "3CB4B3": "Consume one of nine stages.",
+        "3CB4B5": "Zero exits without writing zero to the shared phase.",
+        "3CB4B9": "Overwrite $1F58 with the new nonzero count.",
+        "3CB4C4": "Move this record down 16 pixels after publishing.",
+        "3CB4C6": "Return to byte A."
+      }
+    },
+    {
+      "at": "3CB4C9",
+      "count": 5,
+      "m": 8,
+      "x": 16,
+      "role": "Retire a timer without publishing another value.",
+      "notes": {
+        "3CB4C9": "Missing-owner paths have word indices. The exhausted path already uses byte indices. SEP normalizes both.",
+        "3CB4CD": "Select primary routine 4.",
+        "3CB4CF": "Nonzero action skips the root effects."
+      }
+    },
+    {
+      "at": "3CB4F1",
+      "count": 14,
+      "m": 8,
+      "x": 8,
+      "role": "Submit the position of each timed step.",
+      "notes": {
+        "3CB4F9": "Store child X minus 72 in scratch.",
+        "3CB502": "Store child Y minus 32.",
+        "3CB50C": "Call the room service with selector 9 before the child moves."
+      }
+    },
+    {
+      "at": "3CB436",
+      "count": 19,
+      "m": 8,
+      "x": 8,
+      "role": "Resolve $3E removal.",
+      "notes": {
+        "3CB43C": "Nonzero action goes directly to cleanup.",
+        "3CB44A": "First of four effect calls with consecutive selectors.",
+        "3CB460": "Run the additional word-list helper for a defeated root.",
+        "3CB463": "Remove this record independently of $51."
+      }
+    },
+    {
+      "at": "80DB17",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "Small-effect dispatch.",
+      "notes": {
+        "80DB19": "Double the effect byte.",
+        "80DB1B": "Effect $29 uses $80:F579."
+      }
+    },
+    {
+      "at": "80F672",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Effect $29 bridge.",
+      "notes": {
+        "80F672": "Enter the attachment code."
+      }
+    },
+    {
+      "at": "01D387",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Select the attachment routine.",
+      "notes": {
+        "01D389": "Two words select setup or tracking."
+      }
+    },
+    {
+      "at": "01D390",
+      "count": 7,
+      "m": 8,
+      "x": 8,
+      "role": "Initialize the attachment.",
+      "notes": {
+        "01D398": "Select tracking.",
+        "01D39C": "Tail-select pose 5."
+      }
+    },
+    {
+      "at": "01D3A0",
+      "count": 28,
+      "m": 8,
+      "x": 8,
+      "role": "Track the boss with a separate owner field.",
+      "notes": {
+        "01D3A5": "Published boss state 4 ends the effect.",
+        "01D3AC": "Phase 3 also ends it.",
+        "01D3B0": "Use the word address from effect +$1E.",
+        "01D3B5": "Copy the current owner attributes.",
+        "01D3BC": "For the earlier primary states increment the attribute byte twice.",
+        "01D3C7": "Keep the low two owner marker bits.",
+        "01D3CA": "Scale them to word offsets 0, 2, 4 and 6.",
+        "01D3D0": "Add Y offsets 0, -7, -6 or -5 from the data bank.",
+        "01D3D8": "Copy the owner X word directly.",
+        "01D3DC": "Submit the attachment. The final tail call lies outside this block because the submission paths can leave different index widths."
+      }
+    },
+    {
+      "at": "01D3E4",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Release the attachment on either shared condition.",
+      "notes": {
+        "01D3E4": "Request the common explosion.",
+        "01D3E8": "Release the small record."
+      }
+    },
+    {
+      "at": "80DCB9",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "Projectile dispatch.",
+      "notes": {
+        "80DCBB": "Double the projectile ID.",
+        "80DCBD": "Projectile $29 uses $80:F92A."
+      }
+    },
+    {
+      "at": "80FA06",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Projectile $29 bridge.",
+      "notes": {
+        "80FA06": "Enter the two-mode projectile controller."
+      }
+    },
+    {
+      "at": "08B5F2",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Select projectile mode.",
+      "notes": {
+        "08B5F4": "Offset zero selects the horizontal path. Offset 2 selects the steering path."
+      }
+    },
+    {
+      "at": "08B5FB",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Horizontal projectile dispatch.",
+      "notes": {
+        "08B5FD": "Routine 0 initializes and falls through into flight."
+      }
+    },
+    {
+      "at": "08B62B",
+      "count": 35,
+      "m": 8,
+      "x": 8,
+      "role": "Launch a horizontal shot from the left of the body.",
+      "notes": {
+        "08B633": "Both contact damage and HP are 2.",
+        "08B637": "Resolve the word owner link.",
+        "08B640": "Start at owner X minus 16.",
+        "08B649": "Start at owner Y plus 6.",
+        "08B653": "Set X speed to -8 pixels per update.",
+        "08B655": "Set Y speed to zero.",
+        "08B65F": "Set receiver 2.",
+        "08B667": "Move immediately, including on the initialization call.",
+        "08B66B": "Check player contact.",
+        "08B66F": "Submit after moving.",
+        "08B675": "A nonzero visibility byte keeps the shot active.",
+        "08B679": "Otherwise select removal.",
+        "08B67B": "Tail-advance the pose."
+      }
+    },
+    {
+      "at": "08B67F",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Horizontal projectile removal.",
+      "notes": {
+        "08B681": "Release the projectile slot."
+      }
+    },
+    {
+      "at": "08B686",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "Steering projectile owner gate.",
+      "notes": {
+        "08B68B": "A primary state other than 4 permits normal dispatch.",
+        "08B68D": "Published defeat forces an explosion and release."
+      }
+    },
+    {
+      "at": "08B690",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Steering projectile dispatch.",
+      "notes": {
+        "08B692": "Select initialization, flight or removal using the primary offset."
+      }
+    },
+    {
+      "at": "08B6A1",
+      "count": 45,
+      "m": 8,
+      "x": 8,
+      "role": "Initialize the steering projectile without an immediate movement call.",
+      "notes": {
+        "08B6AF": "Set initial direction 4.",
+        "08B6B3": "Use four bytes per direction for a pair of velocity words.",
+        "08B6B9": "Direction 4 uses $0169 horizontal speed.",
+        "08B6BE": "Its positive-up vertical speed is also $0169.",
+        "08B6C2": "Read the owner address.",
+        "08B6CB": "Begin 32 pixels right of the body.",
+        "08B6D4": "Begin 40 pixels above it.",
+        "08B6DF": "First direction check after 30 calls.",
+        "08B6E3": "Budget 60 steering decisions.",
+        "08B6E7": "Contact damage is 4.",
+        "08B6EB": "HP is 2.",
+        "08B6F9": "Submit through the direct path.",
+        "08B6FD": "Tail-advance the pose."
+      }
+    },
+    {
+      "at": "08B701",
+      "count": 33,
+      "m": 8,
+      "x": 8,
+      "role": "Move and schedule steering decisions.",
+      "notes": {
+        "08B701": "Advance before steering.",
+        "08B70A": "Skip the auxiliary request unless the global low three bits are zero.",
+        "08B70E": "Select a signed offset pair by the even part of the direction.",
+        "08B71D": "Extend a negative X offset.",
+        "08B72A": "Extend a negative Y offset.",
+        "08B731": "Request the offset effect.",
+        "08B737": "With no steering decisions left use normal visibility culling.",
+        "08B73B": "Otherwise wait for the steering countdown.",
+        "08B73D": "Spend one decision even when aligned.",
+        "08B741": "Default next interval to four.",
+        "08B743": "Query the direction to the player.",
+        "08B749": "A difference requires a turn.",
+        "08B74D": "An exact match waits 16 instead.",
+        "08B74F": "Continue to the active contact checks."
+      }
+    },
+    {
+      "at": "08B751",
+      "count": 20,
+      "m": 8,
+      "x": 8,
+      "role": "Turn one direction step and reload velocity.",
+      "notes": {
+        "08B751": "Save the desired direction.",
+        "08B756": "Save the current direction separately.",
+        "08B759": "The helper increments or decrements modulo 32. An opposite-direction tie increments.",
+        "08B75D": "Store the updated direction.",
+        "08B761": "Multiply by four for the velocity pair.",
+        "08B767": "Write the new X speed.",
+        "08B76C": "Write the new positive-up Y speed.",
+        "08B776": "Use half the direction plus 6 as pose selector.",
+        "08B77A": "Keep the active contact path even on the last decision."
+      }
+    },
+    {
+      "at": "08B77C",
+      "count": 8,
+      "m": 8,
+      "x": 8,
+      "role": "After the steering budget, cull on an empty submission byte.",
+      "notes": {
+        "08B780": "Nonzero player contact takes the explosion exit.",
+        "08B786": "So does a nonzero weapon response.",
+        "08B78E": "A zero visibility byte releases without the explosion.",
+        "08B790": "Otherwise advance the pose."
+      }
+    },
+    {
+      "at": "08B794",
+      "count": 6,
+      "m": 8,
+      "x": 8,
+      "role": "During the steering budget, use direct submission.",
+      "notes": {
+        "08B798": "Nonzero player contact releases with an explosion.",
+        "08B79E": "Nonzero weapon response does the same.",
+        "08B7A0": "Bypass the ordinary visibility test."
+      }
+    },
+    {
+      "at": "08B7A8",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Release the steering shot.",
+      "notes": {
+        "08B7A8": "Request the explosion when entering here.",
+        "08B7AC": "Shared removal also accepts the silent exit."
+      }
+    }
+  ],
+  "fields": [
+    {
+      "base": "Enemy $51 direct page",
+      "offset": "+$01",
+      "size": 1,
+      "refs": [
+        "3CCA25",
+        "3CCA7B",
+        "3CCAF5",
+        "3CCB76"
+      ],
+      "meaning": "Primary routine byte offset."
+    },
+    {
+      "base": "Enemy $51 direct page",
+      "offset": "+$02",
+      "size": 1,
+      "refs": [
+        "3CCA36",
+        "3CCB42",
+        "3CCBF9",
+        "3CCCC1"
+      ],
+      "meaning": "Entrance or combat action offset according to the primary routine."
+    },
+    {
+      "base": "Enemy $51 direct page",
+      "offset": "+$03",
+      "size": 1,
+      "refs": [
+        "3CCBA5",
+        "3CCC08",
+        "3CCC43",
+        "3CCC4A"
+      ],
+      "meaning": "Patrol or attack substate, even byte offsets."
+    },
+    {
+      "base": "Enemy $51 direct page",
+      "offset": "+$05",
+      "size": 2,
+      "refs": [
+        "3CCA58",
+        "3CCABE",
+        "3CCBDD",
+        "3CCBE8",
+        "3CCC37"
+      ],
+      "meaning": "Integer X in pixels. Initial placement is replaced on setup."
+    },
+    {
+      "base": "Enemy $51 direct page",
+      "offset": "+$08",
+      "size": 2,
+      "refs": [
+        "3CCA61"
+      ],
+      "meaning": "Integer Y overwritten relative to camera Y."
+    },
+    {
+      "base": "Enemy $51 direct page",
+      "offset": "+$0B",
+      "size": 1,
+      "refs": [
+        "3CCDF2",
+        "3CCDF9"
+      ],
+      "meaning": "Parameter copied to the horizontal child then masked to six bits after successful allocation."
+    },
+    {
+      "base": "Enemy $51 direct page",
+      "offset": "+$0F",
+      "size": 1,
+      "refs": [
+        "3CCC1D",
+        "3CCC2E",
+        "3CCC72",
+        "3CCD75"
+      ],
+      "meaning": "Bits 4 and 5 feed movement feedback. Bit 6 admits a shot. Bit 7 marks completion."
+    },
+    {
+      "base": "Enemy $51 direct page",
+      "offset": "+$1A",
+      "size": 2,
+      "refs": [
+        "3CCA86",
+        "3CCA8A",
+        "3CCBBC",
+        "3CCBC7"
+      ],
+      "meaning": "Signed X velocity in 1/256 pixel per update. Patrol changes only its high byte."
+    },
+    {
+      "base": "Enemy $51 direct page",
+      "offset": "+$27",
+      "size": 1,
+      "refs": [
+        "3CCB56"
+      ],
+      "meaning": "Body HP. Common initialization reads 32 from the $51 row."
+    },
+    {
+      "base": "Enemy $51 direct page",
+      "offset": "+$28",
+      "size": 1,
+      "refs": [
+        "3CCA6E",
+        "3CCB6C"
+      ],
+      "meaning": "Live receiver byte. The original row is 2, the protected row is 1."
+    },
+    {
+      "base": "Enemy $51 direct page",
+      "offset": "+$36",
+      "size": 1,
+      "refs": [
+        "3CCAA7",
+        "3CCD79",
+        "3CCD93"
+      ],
+      "meaning": "Prior masked movement marker."
+    },
+    {
+      "base": "Enemy $51 direct page",
+      "offset": "+$37",
+      "size": 1,
+      "refs": [
+        "3CCA7D",
+        "3CCB68"
+      ],
+      "meaning": "Flash countdown seeded to 60 on a surviving positive result."
+    },
+    {
+      "base": "Enemy $51 direct page",
+      "offset": "+$39",
+      "size": 1,
+      "refs": [
+        "3CCC3F",
+        "3CCC4E",
+        "3CCC6A",
+        "3CCCE3",
+        "3CCCFF",
+        "3CCD09"
+      ],
+      "meaning": "Reused budget for four cycles, 120 timed calls or 120 defeat counts."
+    },
+    {
+      "base": "Enemy $51 direct page",
+      "offset": "+$3B",
+      "size": 1,
+      "refs": [
+        "3CCAC8",
+        "3CCBF5",
+        "3CCCEC",
+        "3CCCFB",
+        "3CCD38"
+      ],
+      "meaning": "Direction 0 or 1 during patrol. Even defeat table index after reset."
+    },
+    {
+      "base": "Enemy $51 direct page",
+      "offset": "+$3C",
+      "size": 1,
+      "refs": [
+        "3CCC19",
+        "3CCC2C",
+        "3CCC78",
+        "3CCC87",
+        "3CCCE1"
+      ],
+      "meaning": "Attempt latch. It remains set after allocation failure until cleared by the state logic."
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$1E70",
+      "size": 2,
+      "refs": [
+        "3CCA4A",
+        "3CCB2B",
+        "3CCB30",
+        "3CCD68"
+      ],
+      "meaning": "Right camera bound. Combat writes $0A60 and release adds $0100 to the saved value."
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$1F54",
+      "size": 3,
+      "refs": [
+        "3CCB84",
+        "3CCB89",
+        "3CCB8E",
+        "01D3A0",
+        "08B686"
+      ],
+      "meaning": "Primary, action and substate mirrors, one byte each. The effect and steering projectile watch the primary byte."
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$1F58",
+      "size": 1,
+      "refs": [
+        "3CCB3B",
+        "3CCB4F",
+        "3CCB95",
+        "3CB3CD",
+        "3CB4B9",
+        "01D3A7"
+      ],
+      "meaning": "Shared room phase. Each timer publishes its own countdown here."
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$1F5F",
+      "size": 1,
+      "refs": [
+        "3CCA81",
+        "3CCD3C",
+        "3CB399",
+        "3CB474"
+      ],
+      "meaning": "Bit 0 belongs to the encounter. The companion checks bit 1 independently."
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$1FB2",
+      "size": 1,
+      "refs": [
+        "3CCAD8",
+        "3CCD44"
+      ],
+      "meaning": "Bit 6 selects both the alternate introduction and the delayed release path."
+    },
+    {
+      "base": "Enemy $3E direct page",
+      "offset": "+$27",
+      "size": 1,
+      "refs": [
+        "3CB38F"
+      ],
+      "meaning": "Root HP explicitly overwritten with 48."
+    },
+    {
+      "base": "Enemy $3E direct page",
+      "offset": "+$34",
+      "size": 2,
+      "refs": [
+        "3CB3EC",
+        "3CB496",
+        "3CB49D"
+      ],
+      "meaning": "Word interval in active timer calls. Initial and reload value 300."
+    },
+    {
+      "base": "Enemy $3E direct page",
+      "offset": "+$36",
+      "size": 1,
+      "refs": [
+        "3CB3CB",
+        "3CB4B3",
+        "3CB4B7"
+      ],
+      "meaning": "Remaining stages initially nine. Zero retires without publishing."
+    },
+    {
+      "base": "Enemy $3E direct page",
+      "offset": "+$3E",
+      "size": 2,
+      "refs": [
+        "3CB4E9",
+        "3CB4EC",
+        "3CB484"
+      ],
+      "meaning": "Child points to controlling $3E. Parent points to the most recently allocated child."
+    },
+    {
+      "base": "Effect $29 direct page",
+      "offset": "+$1E",
+      "size": 2,
+      "refs": [
+        "3CCDDE",
+        "01D3B0"
+      ],
+      "meaning": "Parent direct-page address used to follow the boss."
+    },
+    {
+      "base": "Projectile $29 direct page",
+      "offset": "+$36",
+      "size": 2,
+      "refs": [
+        "3CCE2F",
+        "08B637",
+        "08B6C2"
+      ],
+      "meaning": "Owner address used to place both projectile modes."
+    },
+    {
+      "base": "Projectile $29 direct page",
+      "offset": "+$38",
+      "size": 1,
+      "refs": [
+        "08B6DF",
+        "08B739",
+        "08B741",
+        "08B74D"
+      ],
+      "meaning": "Steering countdown, initially 30 then 4 or 16."
+    },
+    {
+      "base": "Projectile $29 direct page",
+      "offset": "+$39",
+      "size": 1,
+      "refs": [
+        "08B6E3",
+        "08B735",
+        "08B73D"
+      ],
+      "meaning": "Steering decision budget rather than elapsed frames."
+    },
+    {
+      "base": "Projectile $29 direct page",
+      "offset": "+$3A",
+      "size": 1,
+      "refs": [
+        "3CCDFB",
+        "3CCE0E",
+        "08B5F2"
+      ],
+      "meaning": "Mode 0 or 2. Already scaled for a table of words."
+    },
+    {
+      "base": "Projectile $29 direct page",
+      "offset": "+$3B",
+      "size": 1,
+      "refs": [
+        "08B6AF",
+        "08B70C",
+        "08B75D"
+      ],
+      "meaning": "Direction modulo 32."
+    },
+    {
+      "base": "Bank $7F",
+      "offset": "$CD98",
+      "size": 4,
+      "refs": [
+        "3CCA46",
+        "3CCA4D",
+        "3CCD60"
+      ],
+      "meaning": "Saved left and right camera bound words."
+    },
+    {
+      "base": "Enemy data bank $06",
+      "offset": "$C6C5",
+      "size": 6,
+      "refs": [
+        "3CB3DF"
+      ],
+      "meaning": "Three word X coordinates at stride two, indexed by variant minus one."
+    },
+    {
+      "base": "Enemy data bank $06",
+      "offset": "$E18E",
+      "size": 128,
+      "refs": [
+        "08B6B6",
+        "08B6BB",
+        "08B764",
+        "08B769"
+      ],
+      "meaning": "Signed X and positive-up Y speed pairs, four bytes per direction for 32 indices."
+    }
+  ],
+  "pointers": [
+    {
+      "at": "80FAD1",
+      "use": "80DD24",
+      "target": "80FC9C",
+      "width": 2,
+      "meaning": "Twice ID or variant $51 in the program-bank word table at $80FA2F.",
+      "bank": "80"
+    },
+    {
+      "at": "80FAAB",
+      "use": "80DD24",
+      "target": "80FC3D",
+      "width": 2,
+      "meaning": "Twice ID or variant $3E in the program-bank word table at $80FA2F.",
+      "bank": "80"
+    },
+    {
+      "at": "3CCA2A",
+      "use": "3CCA27",
+      "target": "3CCA36",
+      "width": 2,
+      "meaning": "Byte offset $00 in the program-bank word table at $3CCA2A.",
+      "bank": "3C"
+    },
+    {
+      "at": "3CCA2C",
+      "use": "3CCA27",
+      "target": "3CCB21",
+      "width": 2,
+      "meaning": "Byte offset $02 in the program-bank word table at $3CCA2A.",
+      "bank": "3C"
+    },
+    {
+      "at": "3CCA2E",
+      "use": "3CCA27",
+      "target": "3CCCEC",
+      "width": 2,
+      "meaning": "Byte offset $04 in the program-bank word table at $3CCA2A.",
+      "bank": "3C"
+    },
+    {
+      "at": "3CCA30",
+      "use": "3CCA27",
+      "target": "3CCB00",
+      "width": 2,
+      "meaning": "Byte offset $06 in the program-bank word table at $3CCA2A.",
+      "bank": "3C"
+    },
+    {
+      "at": "3CCA32",
+      "use": "3CCA27",
+      "target": "3CCB0E",
+      "width": 2,
+      "meaning": "Byte offset $08 in the program-bank word table at $3CCA2A.",
+      "bank": "3C"
+    },
+    {
+      "at": "3CCA34",
+      "use": "3CCA27",
+      "target": "3CCB14",
+      "width": 2,
+      "meaning": "Byte offset $0A in the program-bank word table at $3CCA2A.",
+      "bank": "3C"
+    },
+    {
+      "at": "3CCA3B",
+      "use": "3CCA38",
+      "target": "3CCA41",
+      "width": 2,
+      "meaning": "Byte offset $00 in the program-bank word table at $3CCA3B.",
+      "bank": "3C"
+    },
+    {
+      "at": "3CCA3D",
+      "use": "3CCA38",
+      "target": "3CCAAF",
+      "width": 2,
+      "meaning": "Byte offset $02 in the program-bank word table at $3CCA3B.",
+      "bank": "3C"
+    },
+    {
+      "at": "3CCA3F",
+      "use": "3CCA38",
+      "target": "3CCAD8",
+      "width": 2,
+      "meaning": "Byte offset $04 in the program-bank word table at $3CCA3B.",
+      "bank": "3C"
+    },
+    {
+      "at": "3CCBA1",
+      "use": "3CCB44",
+      "target": "3CCBA5",
+      "width": 2,
+      "meaning": "Byte offset $00 in the program-bank word table at $3CCBA1.",
+      "bank": "3C"
+    },
+    {
+      "at": "3CCBA3",
+      "use": "3CCB44",
+      "target": "3CCC08",
+      "width": 2,
+      "meaning": "Byte offset $02 in the program-bank word table at $3CCBA1.",
+      "bank": "3C"
+    },
+    {
+      "at": "3CCBAA",
+      "use": "3CCBA7",
+      "target": "3CCBAE",
+      "width": 2,
+      "meaning": "Byte offset $00 in the program-bank word table at $3CCBAA.",
+      "bank": "3C"
+    },
+    {
+      "at": "3CCBAC",
+      "use": "3CCBA7",
+      "target": "3CCBD0",
+      "width": 2,
+      "meaning": "Byte offset $02 in the program-bank word table at $3CCBAA.",
+      "bank": "3C"
+    },
+    {
+      "at": "3CCC0D",
+      "use": "3CCC0A",
+      "target": "3CCC19",
+      "width": 2,
+      "meaning": "Byte offset $00 in the program-bank word table at $3CCC0D.",
+      "bank": "3C"
+    },
+    {
+      "at": "3CCC0F",
+      "use": "3CCC0A",
+      "target": "3CCC59",
+      "width": 2,
+      "meaning": "Byte offset $02 in the program-bank word table at $3CCC0D.",
+      "bank": "3C"
+    },
+    {
+      "at": "3CCC11",
+      "use": "3CCC0A",
+      "target": "3CCC6A",
+      "width": 2,
+      "meaning": "Byte offset $04 in the program-bank word table at $3CCC0D.",
+      "bank": "3C"
+    },
+    {
+      "at": "3CCC13",
+      "use": "3CCC0A",
+      "target": "3CCC97",
+      "width": 2,
+      "meaning": "Byte offset $06 in the program-bank word table at $3CCC0D.",
+      "bank": "3C"
+    },
+    {
+      "at": "3CCC15",
+      "use": "3CCC0A",
+      "target": "3CCCA8",
+      "width": 2,
+      "meaning": "Byte offset $08 in the program-bank word table at $3CCC0D.",
+      "bank": "3C"
+    },
+    {
+      "at": "3CCC17",
+      "use": "3CCC0A",
+      "target": "3CCCC8",
+      "width": 2,
+      "meaning": "Byte offset $0A in the program-bank word table at $3CCC0D.",
+      "bank": "3C"
+    },
+    {
+      "at": "3CCCF1",
+      "use": "3CCCEE",
+      "target": "3CCCF9",
+      "width": 2,
+      "meaning": "Byte offset $00 in the program-bank word table at $3CCCF1.",
+      "bank": "3C"
+    },
+    {
+      "at": "3CCCF3",
+      "use": "3CCCEE",
+      "target": "3CCD09",
+      "width": 2,
+      "meaning": "Byte offset $02 in the program-bank word table at $3CCCF1.",
+      "bank": "3C"
+    },
+    {
+      "at": "3CCCF5",
+      "use": "3CCCEE",
+      "target": "3CCD3F",
+      "width": 2,
+      "meaning": "Byte offset $04 in the program-bank word table at $3CCCF1.",
+      "bank": "3C"
+    },
+    {
+      "at": "3CCCF7",
+      "use": "3CCCEE",
+      "target": "3CCD58",
+      "width": 2,
+      "meaning": "Byte offset $06 in the program-bank word table at $3CCCF1.",
+      "bank": "3C"
+    },
+    {
+      "at": "3CB35D",
+      "use": "3CB359",
+      "target": "3CB369",
+      "width": 2,
+      "meaning": "Byte offset $00 in the program-bank word table at $3CB35D.",
+      "bank": "3C"
+    },
+    {
+      "at": "3CB35F",
+      "use": "3CB359",
+      "target": "3CB406",
+      "width": 2,
+      "meaning": "Byte offset $02 in the program-bank word table at $3CB35D.",
+      "bank": "3C"
+    },
+    {
+      "at": "3CB361",
+      "use": "3CB359",
+      "target": "3CB436",
+      "width": 2,
+      "meaning": "Byte offset $04 in the program-bank word table at $3CB35D.",
+      "bank": "3C"
+    },
+    {
+      "at": "3CB37F",
+      "use": "3CB37B",
+      "target": "3CB387",
+      "width": 2,
+      "meaning": "Twice ID or variant $00 in the program-bank word table at $3CB37F.",
+      "bank": "3C"
+    },
+    {
+      "at": "3CB381",
+      "use": "3CB37B",
+      "target": "3CB3C5",
+      "width": 2,
+      "meaning": "Twice ID or variant $01 in the program-bank word table at $3CB37F.",
+      "bank": "3C"
+    },
+    {
+      "at": "3CB383",
+      "use": "3CB37B",
+      "target": "3CB3C5",
+      "width": 2,
+      "meaning": "Twice ID or variant $02 in the program-bank word table at $3CB37F.",
+      "bank": "3C"
+    },
+    {
+      "at": "3CB385",
+      "use": "3CB37B",
+      "target": "3CB3C5",
+      "width": 2,
+      "meaning": "Twice ID or variant $03 in the program-bank word table at $3CB37F.",
+      "bank": "3C"
+    },
+    {
+      "at": "3CB432",
+      "use": "3CB410",
+      "target": "3CB468",
+      "width": 2,
+      "meaning": "Byte offset $00 in the program-bank word table at $3CB432.",
+      "bank": "3C"
+    },
+    {
+      "at": "3CB434",
+      "use": "3CB410",
+      "target": "3CB482",
+      "width": 2,
+      "meaning": "Byte offset $02 in the program-bank word table at $3CB432.",
+      "bank": "3C"
+    },
+    {
+      "at": "80F579",
+      "use": "80DB1B",
+      "target": "80F672",
+      "width": 2,
+      "meaning": "Twice ID or variant $29 in the program-bank word table at $80F527.",
+      "bank": "80"
+    },
+    {
+      "at": "01D38C",
+      "use": "01D389",
+      "target": "01D390",
+      "width": 2,
+      "meaning": "Byte offset $00 in the program-bank word table at $01D38C.",
+      "bank": "01"
+    },
+    {
+      "at": "01D38E",
+      "use": "01D389",
+      "target": "01D3A0",
+      "width": 2,
+      "meaning": "Byte offset $02 in the program-bank word table at $01D38C.",
+      "bank": "01"
+    },
+    {
+      "at": "80F92A",
+      "use": "80DCBD",
+      "target": "80FA06",
+      "width": 2,
+      "meaning": "Twice ID or variant $29 in the program-bank word table at $80F8D8.",
+      "bank": "80"
+    },
+    {
+      "at": "08B5F7",
+      "use": "08B5F4",
+      "target": "08B5FB",
+      "width": 2,
+      "meaning": "Byte offset $00 in the program-bank word table at $08B5F7.",
+      "bank": "08"
+    },
+    {
+      "at": "08B5F9",
+      "use": "08B5F4",
+      "target": "08B686",
+      "width": 2,
+      "meaning": "Byte offset $02 in the program-bank word table at $08B5F7.",
+      "bank": "08"
+    },
+    {
+      "at": "08B600",
+      "use": "08B5FD",
+      "target": "08B62B",
+      "width": 2,
+      "meaning": "Byte offset $00 in the program-bank word table at $08B600.",
+      "bank": "08"
+    },
+    {
+      "at": "08B602",
+      "use": "08B5FD",
+      "target": "08B667",
+      "width": 2,
+      "meaning": "Byte offset $02 in the program-bank word table at $08B600.",
+      "bank": "08"
+    },
+    {
+      "at": "08B604",
+      "use": "08B5FD",
+      "target": "08B67F",
+      "width": 2,
+      "meaning": "Byte offset $04 in the program-bank word table at $08B600.",
+      "bank": "08"
+    },
+    {
+      "at": "08B695",
+      "use": "08B692",
+      "target": "08B6A1",
+      "width": 2,
+      "meaning": "Byte offset $00 in the program-bank word table at $08B695.",
+      "bank": "08"
+    },
+    {
+      "at": "08B697",
+      "use": "08B692",
+      "target": "08B701",
+      "width": 2,
+      "meaning": "Byte offset $02 in the program-bank word table at $08B695.",
+      "bank": "08"
+    },
+    {
+      "at": "08B699",
+      "use": "08B692",
+      "target": "08B7AC",
+      "width": 2,
+      "meaning": "Byte offset $04 in the program-bank word table at $08B695.",
+      "bank": "08"
+    },
+    {
+      "at": "80FC9D",
+      "use": "80FC9C",
+      "target": "3CCA25",
+      "width": 3,
+      "meaning": "Direct JSL into the reviewed controller or helper."
+    },
+    {
+      "at": "80FC3E",
+      "use": "80FC3D",
+      "target": "3CB357",
+      "width": 3,
+      "meaning": "Direct JSL into the reviewed controller or helper."
+    },
+    {
+      "at": "80F673",
+      "use": "80F672",
+      "target": "01D387",
+      "width": 3,
+      "meaning": "Direct JSL into the reviewed controller or helper."
+    },
+    {
+      "at": "80FA07",
+      "use": "80FA06",
+      "target": "08B5F2",
+      "width": 3,
+      "meaning": "Direct JSL into the reviewed controller or helper."
+    },
+    {
+      "at": "3CCA9B",
+      "use": "3CCA9A",
+      "target": "3CCD96",
+      "width": 2,
+      "meaning": "Direct JSR into the reviewed controller or helper.",
+      "bank": "3C"
+    },
+    {
+      "at": "3CCA9E",
+      "use": "3CCA9D",
+      "target": "3CCE35",
+      "width": 2,
+      "meaning": "Direct JSR into the reviewed controller or helper.",
+      "bank": "3C"
+    },
+    {
+      "at": "3CCC2A",
+      "use": "3CCC29",
+      "target": "3CCE01",
+      "width": 2,
+      "meaning": "Direct JSR into the reviewed controller or helper.",
+      "bank": "3C"
+    },
+    {
+      "at": "3CCC81",
+      "use": "3CCC80",
+      "target": "3CCDE4",
+      "width": 2,
+      "meaning": "Direct JMP into the reviewed controller or helper.",
+      "bank": "3C"
+    },
+    {
+      "at": "3CCDEA",
+      "use": "3CCDE9",
+      "target": "02D8DE",
+      "width": 3,
+      "meaning": "Direct JSL into the reviewed controller or helper."
+    },
+    {
+      "at": "3CCE0A",
+      "use": "3CCE09",
+      "target": "3CCE13",
+      "width": 2,
+      "meaning": "Direct JSR into the reviewed controller or helper.",
+      "bank": "3C"
+    },
+    {
+      "at": "3CCE38",
+      "use": "3CCE37",
+      "target": "02D8A7",
+      "width": 3,
+      "meaning": "Direct JSL into the reviewed controller or helper."
+    },
+    {
+      "at": "3CB3B8",
+      "use": "3CB3B7",
+      "target": "3CB4D2",
+      "width": 2,
+      "meaning": "Direct JSR into the reviewed controller or helper.",
+      "bank": "3C"
+    },
+    {
+      "at": "3CB3BD",
+      "use": "3CB3BC",
+      "target": "3CB4D2",
+      "width": 2,
+      "meaning": "Direct JSR into the reviewed controller or helper.",
+      "bank": "3C"
+    },
+    {
+      "at": "3CB3C2",
+      "use": "3CB3C1",
+      "target": "3CB4D2",
+      "width": 2,
+      "meaning": "Direct JSR into the reviewed controller or helper.",
+      "bank": "3C"
+    },
+    {
+      "at": "3CB4A2",
+      "use": "3CB4A1",
+      "target": "3CB4F1",
+      "width": 2,
+      "meaning": "Direct JSR into the reviewed controller or helper.",
+      "bank": "3C"
+    }
+  ],
+  "gaps": [
+    "This is a static review of the local revision and packaged placement. No live run establishes event activation, simultaneous allocation, the visual identity of individual parts or exact update order.",
+    "The $3E timer children overwrite a single shared byte. Their writes are not additive. Under uninterrupted service a child publishes three at 1800 calls and two at 2100. Missing slots, early removal or another writer can change what the boss sees. A complete failure to allocate all three leaves this path without an initial nine write.",
+    "The attack paths test flags at +$0F. Their occurrence times depend on animation scripts outside this review. The four-count path counts completed cycles, not four game frames.",
+    "Data at $EA83, $C6C5, $DAD0 and $E18E assumes the ordinary enemy data-bank mapping to $06 or $86. The code stores both original camera bounds but the reviewed release path writes only the saved right bound plus 256. A later restoration of the left bound is unconfirmed.",
+    "The controller, generic contact helpers and linked actors are distinct. The exact scene effect of special weapon modes, the separate setup service and map writes still requires runtime corroboration."
+  ]
+}

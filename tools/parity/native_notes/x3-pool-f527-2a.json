@@ -1,0 +1,1135 @@
+{
+  "id": "x3-pool-f527-2a",
+  "game": "X3",
+  "title": "Dialogue window allocation, extent counters and scene locks",
+  "summary": "X3 USA SHA-1 B226F7EC59283B05C1E276E2F433893F45027CAC. The supplied stage tuples contain no family 1 ID $2A placement. The event and capsule callers instead allocate a 32-byte record through $02:FCC8. Both scanners use slot $80:F57B, but a newly incremented record has +$00 = 1 so only the ordinary scanner invokes its controller. At default dimensions, a fresh window needs 88 increments and one comparison-only opening call before the text task starts. Closing tests for exactly one changed dimension. Once 48 updates have reduced height to zero, the 49th takes width from 40 to 39 and can release the busy flag. The alternate dimensions at $00:964C expose a boundary case. Starting from full width $80 and height $25, the first possible release is the 38th closing call, at width $5A. These counts assume no continuation or queue delay.",
+  "sources": [
+    "docs/parity/armor-capsules.md",
+    "docs/parity/native-code/x3/x3-proximity.md",
+    "docs/parity/native-code/x3/x3-service-00872f.md",
+    "docs/parity/native-code/x3/x3-event-20.md",
+    "docs/parity/native-code/x3/x3-doppler-route.md"
+  ],
+  "blocks": [
+    {
+      "at": "80DB07",
+      "count": 19,
+      "m": 8,
+      "x": 8,
+      "role": "Walk every nonempty small record",
+      "notes": {
+        "80DB09": "The first direct page is $1818.",
+        "80DB0D": "The two table indices and each record field are bytes.",
+        "80DB15": "Clear the previous request bit before calling the handler.",
+        "80DB1B": "Double ID $2A to $54 and read the bank-$80 word at $F57B.",
+        "80DB24": "Stop before $1D18 after forty records."
+      }
+    },
+    {
+      "at": "80DB2C",
+      "count": 14,
+      "m": 8,
+      "x": 8,
+      "role": "Alternate walk admits only negative activity bytes to the table",
+      "notes": {
+        "80DB38": "A newly allocated positive record takes the separate $DB47 branch.",
+        "80DB42": "This second dispatcher also reads $F527 plus twice the local ID.",
+        "80DB45": "Skip the alternate handler after a table call."
+      }
+    },
+    {
+      "at": "80DB47",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Positive activity path",
+      "notes": {
+        "80DB49": "Only an already set bit 7 at +$0E requests this call.",
+        "80DB4B": "Use the auxiliary path for flagged positive records."
+      }
+    },
+    {
+      "at": "80DB4F",
+      "count": 7,
+      "m": 8,
+      "x": 8,
+      "role": "Advance the alternate scan",
+      "notes": {
+        "80DB52": "Add $20 to the current direct page after clearing carry.",
+        "80DB58": "Continue while below $1D18."
+      }
+    },
+    {
+      "at": "80F677",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Dialogue window bridge",
+      "notes": {
+        "80F677": "Enter the bank-$02 window controller.",
+        "80F67B": "Return to the indirect caller in bank $80."
+      }
+    },
+    {
+      "at": "059E3F",
+      "count": 8,
+      "m": 8,
+      "x": 8,
+      "role": "Event caller consumes its delay and requests a window",
+      "notes": {
+        "059E41": "Only a transition to zero issues the request.",
+        "059E48": "Pass the message in A through the default geometry wrapper.",
+        "059E4E": "Select the next state regardless of slot availability."
+      }
+    },
+    {
+      "at": "05A92D",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "Second default caller on the Doppler route",
+      "notes": {
+        "05A92F": "The caller also places the same selector in scratch.",
+        "05A932": "Transfer the selector and default geometry to a new slot if available."
+      }
+    },
+    {
+      "at": "05A938",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "The next route state checks the shared sign bit",
+      "notes": {
+        "05A93B": "A set bit prevents the state write below.",
+        "05A93F": "Advance the route when the shared busy bit clears."
+      }
+    },
+    {
+      "at": "00964C",
+      "count": 11,
+      "m": 8,
+      "x": 8,
+      "role": "Alternate geometry wrapper",
+      "notes": {
+        "00964C": "Preserve the supplied selector.",
+        "009651": "Write center ($7F,$C4) and half-extents ($80,$25).",
+        "009663": "Enter the allocator directly with the alternate arguments."
+      }
+    },
+    {
+      "at": "05CA0E",
+      "count": 10,
+      "m": 8,
+      "x": 8,
+      "role": "Caller supplies default geometry independently",
+      "notes": {
+        "05CA10": "The selector in $0008 is already the caller's responsibility.",
+        "05CA22": "Bypass the selector and dimension wrapper."
+      }
+    },
+    {
+      "at": "02FCB1",
+      "count": 9,
+      "m": 8,
+      "x": 8,
+      "role": "Default message arguments",
+      "notes": {
+        "02FCB1": "Save the selector before loading immediate geometry.",
+        "02FCB6": "Center at ($80,$50).",
+        "02FCC0": "Set half-extents to ($58,$30)."
+      }
+    },
+    {
+      "at": "02FCC8",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Request an effect record",
+      "notes": {
+        "02FCC8": "Scan the $20-byte pool and return with a wide X."
+      }
+    },
+    {
+      "at": "02D859",
+      "count": 13,
+      "m": 8,
+      "x": 8,
+      "role": "Probe the first word of each candidate",
+      "notes": {
+        "02D85E": "A zero occupancy word includes both activity and phase bytes.",
+        "02D861": "Return the address in X and set Z on success.",
+        "02D869": "The upper bound is exclusive.",
+        "02D870": "A byte value of one clears Z on failure."
+      }
+    },
+    {
+      "at": "02D8C1",
+      "count": 2,
+      "m": 16,
+      "x": 16,
+      "role": "Allocation success",
+      "notes": {
+        "02D8C1": "SEP sets M and Z together, retaining a 16-bit index."
+      }
+    },
+    {
+      "at": "02FCCC",
+      "count": 21,
+      "m": 8,
+      "x": 16,
+      "role": "Publish a record only on successful allocation",
+      "notes": {
+        "02FCCC": "Exhaustion jumps to the unconditional flag cleanup.",
+        "02FCCE": "Increment the low byte of the free word to one.",
+        "02FCD3": "Assign the small-pool ID $2A.",
+        "02FCD6": "Acquire the scene count before the first resource wait.",
+        "02FCDC": "Save the old $C1 state in bank $7F.",
+        "02FCE7": "Set bit 7 of the message status before copying arguments.",
+        "02FCED": "Store center X and Y at adjacent offsets.",
+        "02FCF9": "Store target width and height after the selector byte.",
+        "02FD05": "Copy the selector into +$06."
+      }
+    },
+    {
+      "at": "02FD08",
+      "count": 4,
+      "m": 8,
+      "x": 16,
+      "role": "Shared allocation return",
+      "notes": {
+        "02FD08": "Restore 8-bit indices even on exhaustion.",
+        "02FD0C": "Clear bit 0 on either outcome. Failure does not set bit 7."
+      }
+    },
+    {
+      "at": "02F9E3",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Select setup or window lifetime",
+      "notes": {
+        "02F9E5": "A zero phase indexes the resource setup table.",
+        "02F9E7": "Any nonzero phase selects the lifetime table."
+      }
+    },
+    {
+      "at": "02F9EA",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Setup dispatch",
+      "notes": {
+        "02F9EC": "Use +$02 as an even byte offset from $F9EF."
+      }
+    },
+    {
+      "at": "02F9F5",
+      "count": 10,
+      "m": 8,
+      "x": 8,
+      "role": "Wait for the first empty resource queue",
+      "notes": {
+        "02F9F8": "Retry without advancing while the queue is busy.",
+        "02F9FC": "Advance before issuing the transfer.",
+        "02FA00": "Submit the setup request through the shared queue wrapper.",
+        "02FA04": "Test the continuation flag.",
+        "02FA09": "Only the fresh path clears $00C8."
+      }
+    },
+    {
+      "at": "02FA0D",
+      "count": 15,
+      "m": 8,
+      "x": 8,
+      "role": "Wait again and save the prior working range",
+      "notes": {
+        "02FA10": "The first request must drain before proceeding.",
+        "02FA14": "The next service enters setup offset four.",
+        "02FA27": "Copy 32 bytes from $00:0300 to $7F:BC00. The count register is one less than the length.",
+        "02FA2A": "Restore the data bank and return in byte mode."
+      }
+    },
+    {
+      "at": "02FA2E",
+      "count": 10,
+      "m": 8,
+      "x": 8,
+      "role": "Start lifetime phase and select setup policy",
+      "notes": {
+        "02FA2E": "Phase becomes one and its table offset starts at zero.",
+        "02FA36": "Carry selects the alternate initialization when bit 0 is set.",
+        "02FA3D": "Issue the request with a word-sized Y.",
+        "02FA43": "Rejoin the common control writes."
+      }
+    },
+    {
+      "at": "02FA45",
+      "count": 9,
+      "m": 8,
+      "x": 8,
+      "role": "Alternate initialization",
+      "notes": {
+        "02FA47": "Descending even indices issue four word stores.",
+        "02FA56": "Signal that the working range changed."
+      }
+    },
+    {
+      "at": "02FA59",
+      "count": 33,
+      "m": 8,
+      "x": 8,
+      "role": "Set up window control and test continuation",
+      "notes": {
+        "02FA5E": "Run the setup helper before setting $C1 bit 2.",
+        "02FA74": "Clear both window logic registers and their mirrors.",
+        "02FA85": "Save a mirror of the main-screen enable value.",
+        "02FAA1": "Test $1F5F bit 3 again.",
+        "02FAAE": "The fresh path skips copying the targets."
+      }
+    },
+    {
+      "at": "02FAB0",
+      "count": 5,
+      "m": 8,
+      "x": 8,
+      "role": "Continue with both extents already at target",
+      "notes": {
+        "02FAB2": "Seed width from +$07.",
+        "02FAB6": "Seed height from +$08, avoiding an opening delay."
+      }
+    },
+    {
+      "at": "02FABA",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Initialize a fresh window",
+      "notes": {
+        "02FABA": "Clear both current extents."
+      }
+    },
+    {
+      "at": "02FABE",
+      "count": 15,
+      "m": 8,
+      "x": 8,
+      "role": "Prepare the shared control records",
+      "notes": {
+        "02FAC4": "Call the auxiliary helper only when at least one gate is nonzero.",
+        "02FACA": "Increment a second count after setup.",
+        "02FAD9": "Install a 14-byte control block at $00:08D1 while preserving DB.",
+        "02FADF": "Generate the initial boundary lists."
+      }
+    },
+    {
+      "at": "02FAE3",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Active dispatch",
+      "notes": {
+        "02FAE5": "+$02 selects one of four even offsets from $FAE8."
+      }
+    },
+    {
+      "at": "02FAF0",
+      "count": 19,
+      "m": 8,
+      "x": 8,
+      "role": "Increase only incomplete dimensions and start the task once stable",
+      "notes": {
+        "02FAF0": "Reset the count of changes on this service.",
+        "02FAFC": "Increment the width once if unequal.",
+        "02FB07": "Increment the height independently.",
+        "02FB0C": "The final increment still counts as a change. Launch is on the following call.",
+        "02FB10": "Start the cooperative text task with the message selector in A.",
+        "02FB16": "Switch to polling.",
+        "02FB18": "Rebuild boundary lists on every opening call including launch."
+      }
+    },
+    {
+      "at": "00E97B",
+      "count": 21,
+      "m": 8,
+      "x": 8,
+      "role": "Initialize the message task",
+      "notes": {
+        "00E981": "Save the selector in task state.",
+        "00E999": "Switch to page zero after preserving the caller's direct page.",
+        "00E99C": "Set the task status to $30.",
+        "00E9A2": "Pass the $E624 entry to the scheduler.",
+        "00E9A6": "Restore status. The remaining epilogue is outside this span."
+      }
+    },
+    {
+      "at": "02FB1C",
+      "count": 5,
+      "m": 8,
+      "x": 8,
+      "role": "Poll the task status",
+      "notes": {
+        "02FB1F": "Remain at offset two until the status becomes zero.",
+        "02FB23": "Select closing without decrementing either extent on this call."
+      }
+    },
+    {
+      "at": "02FB26",
+      "count": 14,
+      "m": 8,
+      "x": 8,
+      "role": "Count dimensions changed during close",
+      "notes": {
+        "02FB26": "Test inverted bit 2 of $1F5F.",
+        "02FB29": "Original bit set bypasses the shrink loop.",
+        "02FB35": "Reduce a nonzero width by one and count the change.",
+        "02FB3E": "Repeat independently for height.",
+        "02FB43": "Exactly one changed extent selects the release gate. Zero and two rebuild the lists instead.",
+        "02FB45": "Both rejected counts reach the same helper."
+      }
+    },
+    {
+      "at": "02FB47",
+      "count": 32,
+      "m": 8,
+      "x": 8,
+      "role": "Release the sign bit and conditionally release the counts",
+      "notes": {
+        "02FB4A": "Busy resources defer exit while retaining offset four.",
+        "02FB4E": "Select offset six for cleanup on the next dispatch.",
+        "02FB52": "Clear the status sign before record release.",
+        "02FB62": "A continuation branches directly to both decrements.",
+        "02FB84": "Disable two control records on the ordinary path.",
+        "02FB90": "Two zero gates skip both local decrements.",
+        "02FB92": "Release the count acquired on allocation.",
+        "02FB95": "Release the count acquired during setup."
+      }
+    },
+    {
+      "at": "02FB99",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Refresh or simply yield",
+      "notes": {
+        "02FB99": "Rebuild the lists when the number of changes was zero or two.",
+        "02FB9C": "Queue deferral jumps directly here without rebuilding."
+      }
+    },
+    {
+      "at": "02FB9D",
+      "count": 22,
+      "m": 8,
+      "x": 8,
+      "role": "Restore prior state unless retaining the window",
+      "notes": {
+        "02FBA0": "Bit 2 set bypasses the working-range restoration.",
+        "02FBB6": "Restore the saved 32 bytes from $7F:BC00 to $00:0300.",
+        "02FBBF": "Invoke the counterpart to the setup helper.",
+        "02FBC3": "Resample the policy after the helper.",
+        "02FBCF": "Ordinary cleanup clears both bits 2 and 3.",
+        "02FBD2": "Skip the continuation latch."
+      }
+    },
+    {
+      "at": "02FBD4",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Preserve the open shape for a successor",
+      "notes": {
+        "02FBD6": "Set bit 3, which the next setup tests."
+      }
+    },
+    {
+      "at": "02FBD9",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Release the current small record",
+      "notes": {
+        "02FBD9": "Transfer to the common direct release tail."
+      }
+    },
+    {
+      "at": "02D928",
+      "count": 6,
+      "m": 8,
+      "x": 8,
+      "role": "Clear the reusable header",
+      "notes": {
+        "02D92A": "Clear +$00 and +$01 together.",
+        "02D92C": "Reset the next dispatch offset and its adjacent byte.",
+        "02D92E": "Also clear the word at +$0E, leaving old geometry untouched."
+      }
+    },
+    {
+      "at": "02FD10",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "Inverted continuation request",
+      "notes": {
+        "02FD13": "Invert only bit 2 in A without writing back.",
+        "02FD15": "Z is set when the original bit was one."
+      }
+    },
+    {
+      "at": "02FD18",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Retained-window test",
+      "notes": {
+        "02FD1B": "Z is clear when a prior cleanup set bit 3."
+      }
+    },
+    {
+      "at": "02FBDD",
+      "count": 52,
+      "m": 8,
+      "x": 8,
+      "role": "Build the first list of run length and boundary pairs",
+      "notes": {
+        "02FBE2": "The top run is center Y minus the current half-height.",
+        "02FBED": "Split long runs before writing the remainder.",
+        "02FBFC": "The middle run covers twice the half-height.",
+        "02FC0F": "Compute the left coordinate from center X minus half-width.",
+        "02FC13": "A negative byte result selects zero.",
+        "02FC20": "The final run is $E0 minus center Y minus half-height.",
+        "02FC38": "Terminate the first list with a zero count.",
+        "02FC42": "Store $0902 plus the next byte index. The actual writes use $0952 plus X."
+      }
+    },
+    {
+      "at": "02FC47",
+      "count": 43,
+      "m": 8,
+      "x": 8,
+      "role": "Append the second boundary list",
+      "notes": {
+        "02FC53": "The second list uses zero as the split-run companion.",
+        "02FC62": "The middle run repeats the doubled half-height.",
+        "02FC73": "Add the half-width to center X in byte mode.",
+        "02FC75": "Keep a negative byte sum. Otherwise substitute $FF.",
+        "02FC9A": "End the second list with a zero byte."
+      }
+    },
+    {
+      "at": "02FC9E",
+      "count": 11,
+      "m": 8,
+      "x": 8,
+      "role": "Split a long count into a pair and a remainder",
+      "notes": {
+        "02FCA1": "Emit a $7F segment followed by the supplied scratch byte.",
+        "02FCAA": "Advance X by two.",
+        "02FCAE": "Return the original count minus $7F."
+      }
+    }
+  ],
+  "fields": [
+    {
+      "base": "Small record at D or new record at X",
+      "offset": "+$00",
+      "size": 1,
+      "refs": [
+        "02FCCE",
+        "80DB0F",
+        "80DB34",
+        "02D92A"
+      ],
+      "meaning": "Activity byte set to one on creation. Its sign controls alternate-scan admission."
+    },
+    {
+      "base": "Small record at D or new record at X",
+      "offset": "+$01",
+      "size": 1,
+      "refs": [
+        "02F9E3",
+        "02FA2E",
+        "02D92A"
+      ],
+      "meaning": "Phase byte. The allocator checks this together with activity."
+    },
+    {
+      "base": "Small record at D or new record at X",
+      "offset": "+$02",
+      "size": 1,
+      "refs": [
+        "02F9EA",
+        "02F9FC",
+        "02FA14",
+        "02FA30",
+        "02FAE3",
+        "02FB16",
+        "02FB23",
+        "02FB4E",
+        "02D92C"
+      ],
+      "meaning": "Even byte offset into the phase-specific word table."
+    },
+    {
+      "base": "Small record at D or new record at X",
+      "offset": "+$04",
+      "size": 1,
+      "refs": [
+        "02FCED",
+        "02FC0C",
+        "02FC70"
+      ],
+      "meaning": "Center X."
+    },
+    {
+      "base": "Small record at D or new record at X",
+      "offset": "+$05",
+      "size": 1,
+      "refs": [
+        "02FCF3",
+        "02FBDF",
+        "02FC1D"
+      ],
+      "meaning": "Center Y."
+    },
+    {
+      "base": "Small record at D or new record at X",
+      "offset": "+$06",
+      "size": 1,
+      "refs": [
+        "02FD05",
+        "02FB0E"
+      ],
+      "meaning": "Message selector passed to the cooperative task."
+    },
+    {
+      "base": "Small record at D or new record at X",
+      "offset": "+$07",
+      "size": 1,
+      "refs": [
+        "02FCF9",
+        "02FAB0",
+        "02FAF3"
+      ],
+      "meaning": "Target half-width."
+    },
+    {
+      "base": "Small record at D or new record at X",
+      "offset": "+$08",
+      "size": 1,
+      "refs": [
+        "02FCFF",
+        "02FAB4",
+        "02FAFE"
+      ],
+      "meaning": "Target half-height."
+    },
+    {
+      "base": "Small record at D or new record at X",
+      "offset": "+$0A",
+      "size": 1,
+      "refs": [
+        "02FCD3",
+        "80DB17",
+        "80DB3E"
+      ],
+      "meaning": "Small-record handler ID doubled to form the indexed call offset."
+    },
+    {
+      "base": "Small record at D or new record at X",
+      "offset": "+$0E",
+      "size": 1,
+      "refs": [
+        "80DB15",
+        "80DB3C",
+        "80DB47",
+        "02D92E"
+      ],
+      "meaning": "Auxiliary request bit 7 is cleared on table dispatch."
+    },
+    {
+      "base": "Small record at D or new record at X",
+      "offset": "+$1A",
+      "size": 1,
+      "refs": [
+        "02FAB2",
+        "02FABA",
+        "02FAFC",
+        "02FB35",
+        "02FC0F",
+        "02FC73"
+      ],
+      "meaning": "Current half-width."
+    },
+    {
+      "base": "Small record at D or new record at X",
+      "offset": "+$1B",
+      "size": 1,
+      "refs": [
+        "02FAB6",
+        "02FABC",
+        "02FB07",
+        "02FB3E",
+        "02FBE2",
+        "02FBFA"
+      ],
+      "meaning": "Current half-height."
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$0000",
+      "size": 1,
+      "refs": [
+        "02FCB6",
+        "02FCEA",
+        "02FAF0",
+        "02FB2B",
+        "02FBEA",
+        "02FCA4"
+      ],
+      "meaning": "Scratch reused for center X, number of changed extents and split-run companion."
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$0008",
+      "size": 1,
+      "refs": [
+        "02FCB1",
+        "02FD02",
+        "059E45",
+        "05A92F"
+      ],
+      "meaning": "Message input preserved by the geometry wrapper."
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$0060",
+      "size": 1,
+      "refs": [
+        "00E99C",
+        "02FB1C"
+      ],
+      "meaning": "Nonzero while the task holds the window open."
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$00C1",
+      "size": 1,
+      "refs": [
+        "02FCD9",
+        "02FCE2",
+        "02FA64",
+        "02FBA4",
+        "02FBCA"
+      ],
+      "meaning": "Bit 2 is suppressed during setup and restored for active use."
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$08DB",
+      "size": 2,
+      "refs": [
+        "02FC42"
+      ],
+      "meaning": "Control value calculated from $0902 and the first list length in bytes."
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$1F38",
+      "size": 1,
+      "refs": [
+        "02F9F5",
+        "02FA0D",
+        "02FB47"
+      ],
+      "meaning": "Resource busy gate checked twice on setup and again before exit."
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$1F3F",
+      "size": 1,
+      "refs": [
+        "02FCE7",
+        "02FD0C",
+        "02FA32",
+        "02FB52",
+        "05A938"
+      ],
+      "meaning": "Bit 7 announces the window to callers. Bit 0 selects setup policy."
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$1F45",
+      "size": 1,
+      "refs": [
+        "02FACA",
+        "02FB95"
+      ],
+      "meaning": "Secondary count acquired on window initialization."
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$1F46",
+      "size": 1,
+      "refs": [
+        "00E981"
+      ],
+      "meaning": "Message selector stored by the task initializer."
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$1F4F",
+      "size": 1,
+      "refs": [
+        "02FCD6",
+        "02FB92"
+      ],
+      "meaning": "Scene count acquired only after allocation."
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$1F5F",
+      "size": 1,
+      "refs": [
+        "02FD10",
+        "02FD18",
+        "02FBCF",
+        "02FBD6"
+      ],
+      "meaning": "Bit 2 requests retention on exit. Bit 3 starts the successor with target dimensions."
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$1FAE",
+      "size": 1,
+      "refs": [
+        "02FABE",
+        "02FB8A"
+      ],
+      "meaning": "First of two gates for setup and conditional release."
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$1FB5",
+      "size": 1,
+      "refs": [
+        "02FAC1",
+        "02FB8D"
+      ],
+      "meaning": "Second gate combined by OR."
+    },
+    {
+      "base": "Extended WRAM",
+      "offset": "$7FCD4B",
+      "size": 1,
+      "refs": [
+        "02FCDC"
+      ],
+      "meaning": "Saved copy of the pre-allocation control byte."
+    }
+  ],
+  "pointers": [
+    {
+      "at": "80F57B",
+      "width": 2,
+      "target": "80F677",
+      "use": "80DB1B",
+      "meaning": "Family 1 ID $2A uses word $F527 + $54, shared with the call at $80:DB42.",
+      "bank": "80"
+    },
+    {
+      "at": "02F9EF",
+      "width": 2,
+      "target": "02F9F5",
+      "use": "02F9EC",
+      "meaning": "Setup offset zero waits before submitting a request.",
+      "bank": "02"
+    },
+    {
+      "at": "02F9F1",
+      "width": 2,
+      "target": "02FA0D",
+      "use": "02F9EC",
+      "meaning": "Setup offset two waits before saving the working range.",
+      "bank": "02"
+    },
+    {
+      "at": "02F9F3",
+      "width": 2,
+      "target": "02FA2E",
+      "use": "02F9EC",
+      "meaning": "Setup offset four initializes the window.",
+      "bank": "02"
+    },
+    {
+      "at": "02FAE8",
+      "width": 2,
+      "target": "02FAF0",
+      "use": "02FAE5",
+      "meaning": "Active offset zero increases dimensions.",
+      "bank": "02"
+    },
+    {
+      "at": "02FAEA",
+      "width": 2,
+      "target": "02FB1C",
+      "use": "02FAE5",
+      "meaning": "Active offset two polls the task.",
+      "bank": "02"
+    },
+    {
+      "at": "02FAEC",
+      "width": 2,
+      "target": "02FB26",
+      "use": "02FAE5",
+      "meaning": "Active offset four closes the window.",
+      "bank": "02"
+    },
+    {
+      "at": "02FAEE",
+      "width": 2,
+      "target": "02FB9D",
+      "use": "02FAE5",
+      "meaning": "Active offset six restores or retains state.",
+      "bank": "02"
+    },
+    {
+      "at": "80DB4C",
+      "width": 3,
+      "target": "02D636",
+      "use": "80DB4B",
+      "meaning": "Use the auxiliary path for flagged positive records."
+    },
+    {
+      "at": "80F678",
+      "width": 3,
+      "target": "02F9E3",
+      "use": "80F677",
+      "meaning": "Enter the bank-$02 window controller."
+    },
+    {
+      "at": "059E49",
+      "width": 3,
+      "target": "02FCB1",
+      "use": "059E48",
+      "meaning": "Pass the message in A through the default geometry wrapper."
+    },
+    {
+      "at": "05A933",
+      "width": 3,
+      "target": "02FCB1",
+      "use": "05A932",
+      "meaning": "Transfer the selector and default geometry to a new slot if available."
+    },
+    {
+      "at": "009664",
+      "width": 3,
+      "target": "02FCC8",
+      "use": "009663",
+      "meaning": "Enter the allocator directly with the alternate arguments."
+    },
+    {
+      "at": "05CA23",
+      "width": 3,
+      "target": "02FCC8",
+      "use": "05CA22",
+      "meaning": "Bypass the selector and dimension wrapper."
+    },
+    {
+      "at": "02FCC9",
+      "width": 3,
+      "target": "02D859",
+      "use": "02FCC8",
+      "meaning": "Scan the $20-byte pool and return with a wide X."
+    },
+    {
+      "at": "02F9E8",
+      "width": 2,
+      "target": "02FAE3",
+      "use": "02F9E7",
+      "meaning": "Any nonzero phase selects the lifetime table.",
+      "bank": "02"
+    },
+    {
+      "at": "02FA01",
+      "width": 3,
+      "target": "00872F",
+      "use": "02FA00",
+      "meaning": "Submit the setup request through the shared queue wrapper."
+    },
+    {
+      "at": "02FA05",
+      "width": 2,
+      "target": "02FD18",
+      "use": "02FA04",
+      "meaning": "Test the continuation flag.",
+      "bank": "02"
+    },
+    {
+      "at": "02FA3E",
+      "width": 3,
+      "target": "01805B",
+      "use": "02FA3D",
+      "meaning": "Issue the request with a word-sized Y."
+    },
+    {
+      "at": "02FA5F",
+      "width": 3,
+      "target": "048C86",
+      "use": "02FA5E",
+      "meaning": "Run the setup helper before setting $C1 bit 2."
+    },
+    {
+      "at": "02FAA2",
+      "width": 2,
+      "target": "02FD18",
+      "use": "02FAA1",
+      "meaning": "Test $1F5F bit 3 again.",
+      "bank": "02"
+    },
+    {
+      "at": "02FAC7",
+      "width": 3,
+      "target": "04D4BF",
+      "use": "02FAC6",
+      "meaning": "Direct JSL to $04D4BF."
+    },
+    {
+      "at": "02FAE0",
+      "width": 2,
+      "target": "02FBDD",
+      "use": "02FADF",
+      "meaning": "Generate the initial boundary lists.",
+      "bank": "02"
+    },
+    {
+      "at": "02FB11",
+      "width": 3,
+      "target": "00E97B",
+      "use": "02FB10",
+      "meaning": "Start the cooperative text task with the message selector in A."
+    },
+    {
+      "at": "02FB19",
+      "width": 2,
+      "target": "02FBDD",
+      "use": "02FB18",
+      "meaning": "Rebuild boundary lists on every opening call including launch.",
+      "bank": "02"
+    },
+    {
+      "at": "00E9A3",
+      "width": 2,
+      "target": "0081A3",
+      "use": "00E9A2",
+      "meaning": "Pass the $E624 entry to the scheduler.",
+      "bank": "00"
+    },
+    {
+      "at": "02FB27",
+      "width": 2,
+      "target": "02FD10",
+      "use": "02FB26",
+      "meaning": "Test inverted bit 2 of $1F5F.",
+      "bank": "02"
+    },
+    {
+      "at": "02FB60",
+      "width": 2,
+      "target": "02FD10",
+      "use": "02FB5F",
+      "meaning": "Direct JSR to $02FD10.",
+      "bank": "02"
+    },
+    {
+      "at": "02FB9A",
+      "width": 2,
+      "target": "02FBDD",
+      "use": "02FB99",
+      "meaning": "Rebuild the lists when the number of changes was zero or two.",
+      "bank": "02"
+    },
+    {
+      "at": "02FB9E",
+      "width": 2,
+      "target": "02FD10",
+      "use": "02FB9D",
+      "meaning": "Direct JSR to $02FD10.",
+      "bank": "02"
+    },
+    {
+      "at": "02FBC0",
+      "width": 3,
+      "target": "048CD4",
+      "use": "02FBBF",
+      "meaning": "Invoke the counterpart to the setup helper."
+    },
+    {
+      "at": "02FBC4",
+      "width": 2,
+      "target": "02FD10",
+      "use": "02FBC3",
+      "meaning": "Resample the policy after the helper.",
+      "bank": "02"
+    },
+    {
+      "at": "02FBDA",
+      "width": 3,
+      "target": "02D928",
+      "use": "02FBD9",
+      "meaning": "Transfer to the common direct release tail."
+    },
+    {
+      "at": "02FBEE",
+      "width": 2,
+      "target": "02FC9E",
+      "use": "02FBED",
+      "meaning": "Split long runs before writing the remainder.",
+      "bank": "02"
+    },
+    {
+      "at": "02FC07",
+      "width": 2,
+      "target": "02FC9E",
+      "use": "02FC06",
+      "meaning": "Direct JSR to $02FC9E.",
+      "bank": "02"
+    },
+    {
+      "at": "02FC2C",
+      "width": 2,
+      "target": "02FC9E",
+      "use": "02FC2B",
+      "meaning": "Direct JSR to $02FC9E.",
+      "bank": "02"
+    },
+    {
+      "at": "02FC54",
+      "width": 2,
+      "target": "02FC9E",
+      "use": "02FC53",
+      "meaning": "The second list uses zero as the split-run companion.",
+      "bank": "02"
+    },
+    {
+      "at": "02FC6B",
+      "width": 2,
+      "target": "02FC9E",
+      "use": "02FC6A",
+      "meaning": "Direct JSR to $02FC9E.",
+      "bank": "02"
+    },
+    {
+      "at": "02FC8E",
+      "width": 2,
+      "target": "02FC9E",
+      "use": "02FC8D",
+      "meaning": "Direct JSR to $02FC9E.",
+      "bank": "02"
+    }
+  ],
+  "gaps": [
+    "The message interpreter and resource contents are outside this controller review. The byte in $0060 gates progress, so the duration of text display is not established.",
+    "The low two extent bytes are independent counters. Equal target extents with bit 2 of $1F5F clear would move in step from two changes directly to zero and miss the exit test. A queue blocked through the last single change can also leave no changes. The reviewed callers do not establish either situation in normal play.",
+    "A clear $1FAE | $1FB5 and clear $1F5F bit 2 bypass the local counter decrements at $02:FB90. Counter ownership after that branch and the caller of the alternate geometry at $00:964C need a wider trace.",
+    "Only control flow, task state and transfer boundaries were checked. The visual result, frame timing and hardware scheduling were not tested."
+  ]
+}

@@ -1,0 +1,1448 @@
+{
+  "id": "x1-pool-f3cf-08",
+  "game": "X1",
+  "title": "Chill Penguin freeze timer and four-way ice fragments",
+  "summary": "X1 USA 1.0, SHA-1 449A00631208FBCC8D58209E66D0D488674B7FB1. No type 1 stage row selects ID $08 directly. The ordinary scan can visit this record after the separate projectile pass. Chill Penguin enemy $02 produces a $1428-pool snow projectile $1A. Player overlap can produce a $1928-pool record $08 with subtype zero, inheriting the boss address rather than a snow slot. The block immediately follows player position and starts a 300-count timer. Timer expiry or interrupted freezing can produce up to four further $08 records in descending subtype order. Every child checks the linked owner health before dispatch. The 16-bit test at $81:BEC7 covers $0BE3 and $0BE4, so the fresh high input byte alone describes only the case where the adjacent byte is zero.",
+  "sources": [
+    "EnemyExtractor/RomImage.cs",
+    "EnemyExtractor/Data/catalog.json",
+    "docs/parity/penguin-fight/README.md",
+    "XSharp/Engine/Entities/Enemies/Bosses/ChillPenguin/ChillPenguin.cs",
+    "XSharp/Engine/Entities/Enemies/Bosses/ChillPenguin/PenguinSnow.cs",
+    "XSharp/Engine/Entities/Enemies/Bosses/ChillPenguin/PenguinFrozenBlock.cs",
+    "XSharp/Engine/Entities/Enemies/Bosses/ChillPenguin/PenguinIce.cs",
+    "XSharp/Engine/Entities/Enemies/Bosses/ChillPenguin/PenguinIceExplosionEffect.cs",
+    "XSharp.Tests/ChillPenguinAttackTests.cs"
+  ],
+  "blocks": [
+    {
+      "at": "80801B",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Establish the normal data-bank convention.",
+      "notes": {
+        "80801E": "PLB consumes the pushed byte $86. Low addresses use the WRAM mirror."
+      }
+    },
+    {
+      "at": "80D35B",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Normal scan of 31 small records.",
+      "notes": {
+        "80D35B": "The following path uses 16-bit A and 8-bit indexes."
+      }
+    },
+    {
+      "at": "80D35D",
+      "count": 3,
+      "m": 16,
+      "x": 8,
+      "role": "Normal scan of 31 small records.",
+      "notes": {
+        "80D35D": "Select the base $1928.",
+        "80D360": "Bind the candidate as direct page.",
+        "80D361": "Force byte A and indexes before each visit."
+      }
+    },
+    {
+      "at": "80D363",
+      "count": 9,
+      "m": 8,
+      "x": 8,
+      "role": "Normal scan of 31 small records.",
+      "notes": {
+        "80D365": "Skip a zero leading byte.",
+        "80D369": "Clear bit 7 of +$0E before running the handler.",
+        "80D36D": "Double the local ID to a byte offset.",
+        "80D36F": "The indirect call reads a word in program bank $80.",
+        "80D372": "Widen A and clear carry independent of the handler return widths."
+      }
+    },
+    {
+      "at": "80D374",
+      "count": 5,
+      "m": 16,
+      "x": 8,
+      "role": "Normal scan of 31 small records.",
+      "notes": {
+        "80D375": "Step by $20 bytes.",
+        "80D37B": "Stop before $1D08."
+      }
+    },
+    {
+      "at": "80D37F",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Normal scan of 31 small records.",
+      "notes": {
+        "80D37F": "Return to the local caller."
+      }
+    },
+    {
+      "at": "80D380",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Restricted scan of the same bank.",
+      "notes": {
+        "80D380": "The following path uses 16-bit A and 8-bit indexes."
+      }
+    },
+    {
+      "at": "80D382",
+      "count": 3,
+      "m": 16,
+      "x": 8,
+      "role": "Restricted scan of the same bank.",
+      "notes": {
+        "80D382": "Use the same initial record.",
+        "80D386": "Reestablish byte widths."
+      }
+    },
+    {
+      "at": "80D388",
+      "count": 10,
+      "m": 8,
+      "x": 8,
+      "role": "Restricted scan of the same bank.",
+      "notes": {
+        "80D38A": "Zero skips the record.",
+        "80D38C": "A positive activity byte bypasses the handler.",
+        "80D390": "For negative activity clear bit 7 of +$0E.",
+        "80D394": "Double the one-byte selector.",
+        "80D396": "Use the same bank $80 table as the normal pass."
+      }
+    },
+    {
+      "at": "80D39B",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "Restricted scan of the same bank.",
+      "notes": {
+        "80D39D": "A positive record gets only a visibility call if its +$0E has bit 7 set."
+      }
+    },
+    {
+      "at": "80D3A5",
+      "count": 5,
+      "m": 16,
+      "x": 8,
+      "role": "Restricted scan of the same bank.",
+      "notes": {
+        "80D3A9": "Same exclusive upper bound."
+      }
+    },
+    {
+      "at": "80D3B0",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Restricted scan of the same bank.",
+      "notes": {
+        "80D3B0": "Return to the local caller."
+      }
+    },
+    {
+      "at": "8282D3",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Reserve the first zero leading word in the small pool.",
+      "notes": {
+        "8282D3": "The following path uses 16-bit A and 16-bit indexes."
+      }
+    },
+    {
+      "at": "8282D5",
+      "count": 10,
+      "m": 16,
+      "x": 16,
+      "role": "Reserve the first zero leading word in the small pool.",
+      "notes": {
+        "8282D5": "Start at $1928.",
+        "8282DB": "A zero word selects the shared success return.",
+        "8282DF": "Add 32.",
+        "8282E6": "Reject an address at or above $1D08."
+      }
+    },
+    {
+      "at": "8282EA",
+      "count": 2,
+      "m": 8,
+      "x": 16,
+      "role": "Reserve the first zero leading word in the small pool.",
+      "notes": {
+        "8282EA": "Return A=1 and Z clear with word X on failure."
+      }
+    },
+    {
+      "at": "82833B",
+      "count": 1,
+      "m": 16,
+      "x": 16,
+      "role": "Signal an available slot.",
+      "notes": {
+        "82833B": "Set M and Z. X still holds the 16-bit slot address. The caller is responsible for claiming it."
+      }
+    },
+    {
+      "at": "82833D",
+      "count": 1,
+      "m": 8,
+      "x": 16,
+      "role": "Signal an available slot.",
+      "notes": {
+        "82833D": "Return to the long-call site."
+      }
+    },
+    {
+      "at": "828398",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Release an unlinked small record.",
+      "notes": {
+        "828398": "The following path uses 16-bit A and 8-bit indexes."
+      }
+    },
+    {
+      "at": "82839A",
+      "count": 4,
+      "m": 16,
+      "x": 8,
+      "role": "Release an unlinked small record.",
+      "notes": {
+        "82839A": "Clear the leading word including phase.",
+        "82839C": "Reset +$02 and +$03.",
+        "82839E": "Clear activity and animation flags. The other fields are not wiped.",
+        "8283A0": "Return with byte A."
+      }
+    },
+    {
+      "at": "8283A2",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Release an unlinked small record.",
+      "notes": {
+        "8283A2": "Return to the long-call site."
+      }
+    },
+    {
+      "at": "80F47F",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Bridge for small-pool ID $08.",
+      "notes": {
+        "80F47F": "Call the owner-gated body using the full 24-bit address.",
+        "80F483": "Return to either scan."
+      }
+    },
+    {
+      "at": "80D24D",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "The normal projectile pass precedes the small effects pass.",
+      "notes": {
+        "80D250": "A zero flag selects the ordinary $1428 bank.",
+        "80D252": "Otherwise use its restricted pass."
+      }
+    },
+    {
+      "at": "80D257",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "The normal projectile pass precedes the small effects pass.",
+      "notes": {
+        "80D257": "Call the ordinary projectile scan."
+      }
+    },
+    {
+      "at": "80D293",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "Select the later small-record pass.",
+      "notes": {
+        "80D296": "A zero flag selects the normal call.",
+        "80D298": "Nonzero selects restricted processing."
+      }
+    },
+    {
+      "at": "80D29D",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Select the later small-record pass.",
+      "notes": {
+        "80D29D": "A new positive record can now receive its first normal update."
+      }
+    },
+    {
+      "at": "80D550",
+      "count": 7,
+      "m": 8,
+      "x": 8,
+      "role": "Resolve the encounter owner in the enemy pool.",
+      "notes": {
+        "80D556": "Read the enemy ID in byte mode.",
+        "80D55A": "ID $02 indexes the $F8F3 table at offset four."
+      }
+    },
+    {
+      "at": "80F9D1",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Chill Penguin enemy bridge.",
+      "notes": {
+        "80F9D1": "Call the boss controller with D bound to its enemy slot."
+      }
+    },
+    {
+      "at": "81B50C",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Select the current boss phase.",
+      "notes": {
+        "81B50E": "Main offset four reaches combat."
+      }
+    },
+    {
+      "at": "81B61F",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Resolve the snow action in boss combat.",
+      "notes": {
+        "81B623": "The following path uses 16-bit A and 8-bit indexes."
+      }
+    },
+    {
+      "at": "81B625",
+      "count": 3,
+      "m": 16,
+      "x": 8,
+      "role": "Resolve the snow action in boss combat.",
+      "notes": {
+        "81B628": "Install the body descriptor."
+      }
+    },
+    {
+      "at": "81B62C",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Resolve the snow action in boss combat.",
+      "notes": {
+        "81B62E": "Offset eight selects the snow and sculpture controller."
+      }
+    },
+    {
+      "at": "81B9F2",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Select one of five steps in the attack.",
+      "notes": {
+        "81B9F4": "Steps four and six share the snow producer."
+      }
+    },
+    {
+      "at": "81BA44",
+      "count": 12,
+      "m": 8,
+      "x": 8,
+      "role": "Both attack windows call the snow emission helper.",
+      "notes": {
+        "81BA4A": "Wait for the flag byte to change.",
+        "81BA4E": "Select step four.",
+        "81BA58": "Seed 60 visits."
+      }
+    },
+    {
+      "at": "81BA61",
+      "count": 17,
+      "m": 8,
+      "x": 8,
+      "role": "Both attack windows call the snow emission helper.",
+      "notes": {
+        "81BA65": "Try a snow projectile before decrementing the timer.",
+        "81BA6A": "On expiration also run two different subtype-one producers.",
+        "81BA74": "First sculpture offset 48.",
+        "81BA7F": "Second offset 80.",
+        "81BA84": "Select step six.",
+        "81BA88": "Seed 60 more visits."
+      }
+    },
+    {
+      "at": "81BA8B",
+      "count": 13,
+      "m": 8,
+      "x": 8,
+      "role": "Both attack windows call the snow emission helper.",
+      "notes": {
+        "81BA8F": "Try another snow emission during step six.",
+        "81BA98": "At expiration advance to step eight."
+      }
+    },
+    {
+      "at": "81BF0C",
+      "count": 7,
+      "m": 8,
+      "x": 8,
+      "role": "Emit projectile $1A subtype zero and link it to the boss.",
+      "notes": {
+        "81BF0E": "Require bit 7 of +$17.",
+        "81BF12": "Consume that bit before checking the second flag.",
+        "81BF16": "Require bit 7 of +$0F.",
+        "81BF18": "Ask the separate $1428 allocator for a free record."
+      }
+    },
+    {
+      "at": "81BF1C",
+      "count": 11,
+      "m": 8,
+      "x": 16,
+      "role": "Emit projectile $1A subtype zero and link it to the boss.",
+      "notes": {
+        "81BF1C": "Failure skips writes without restoring the consumed bit.",
+        "81BF23": "Write projectile ID $1A.",
+        "81BF26": "Subtype zero is snow.",
+        "81BF2D": "Copy only the facing bit."
+      }
+    },
+    {
+      "at": "81BF34",
+      "count": 13,
+      "m": 16,
+      "x": 16,
+      "role": "Emit projectile $1A subtype zero and link it to the boss.",
+      "notes": {
+        "81BF37": "Select the sign of the 26-pixel muzzle offset.",
+        "81BF3F": "Store signed-offset integer X.",
+        "81BF48": "Set Y to boss Y minus two.",
+        "81BF4C": "Store the current boss direct page, not the snow address."
+      }
+    },
+    {
+      "at": "81BF51",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Emit projectile $1A subtype zero and link it to the boss.",
+      "notes": {
+        "81BF51": "Return to the local caller."
+      }
+    },
+    {
+      "at": "80D4F3",
+      "count": 7,
+      "m": 8,
+      "x": 8,
+      "role": "Look up the newly created projectile in the projectile bank.",
+      "notes": {
+        "80D4F9": "Read its ID.",
+        "80D4FD": "The $F793 table uses offset $34 for projectile $1A."
+      }
+    },
+    {
+      "at": "80F876",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Bridge to the snow and sculpture controller.",
+      "notes": {
+        "80F876": "Call with the projectile as direct page."
+      }
+    },
+    {
+      "at": "81BC7B",
+      "count": 5,
+      "m": 8,
+      "x": 8,
+      "role": "Projectile owner check and state selection.",
+      "notes": {
+        "81BC7D": "Follow +$0C to boss health.",
+        "81BC81": "The low seven bits must be nonzero.",
+        "81BC83": "Release the projectile if its owner is dead."
+      }
+    },
+    {
+      "at": "81BC87",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Projectile owner check and state selection.",
+      "notes": {
+        "81BC89": "Use phase to select the subtype initializer or active handler."
+      }
+    },
+    {
+      "at": "81BC98",
+      "count": 17,
+      "m": 8,
+      "x": 8,
+      "role": "Initialize subtype-zero snow.",
+      "notes": {
+        "81BC9A": "Other subtypes use the sculpture path.",
+        "81BC9E": "Phase two is the moving snow handler.",
+        "81BCBC": "Widen A while retaining the facing carry."
+      }
+    },
+    {
+      "at": "81BCBE",
+      "count": 7,
+      "m": 16,
+      "x": 8,
+      "role": "Initialize subtype-zero snow.",
+      "notes": {
+        "81BCC6": "Signed VX is plus or minus 512 subpixels.",
+        "81BCCB": "Set the snow descriptor to $C447."
+      }
+    },
+    {
+      "at": "81BCCF",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Initialize subtype-zero snow.",
+      "notes": {
+        "81BCD1": "Seed 40 before the first movement visit.",
+        "81BCD3": "The initialization visit does not integrate motion."
+      }
+    },
+    {
+      "at": "81BD0C",
+      "count": 5,
+      "m": 8,
+      "x": 8,
+      "role": "After moving the snow, attempt to create the block.",
+      "notes": {
+        "81BD0C": "Integrate horizontal motion.",
+        "81BD14": "Predecrement after animation.",
+        "81BD16": "Only the first 39 movement visits can test overlap.",
+        "81BD18": "Expiration retires the projectile before testing the player."
+      }
+    },
+    {
+      "at": "81BD1C",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "After moving the snow, attempt to create the block.",
+      "notes": {
+        "81BD1F": "Skip when the player-state marker is already nonzero."
+      }
+    },
+    {
+      "at": "81BD23",
+      "count": 4,
+      "m": 8,
+      "x": 16,
+      "role": "After moving the snow, attempt to create the block.",
+      "notes": {
+        "81BD23": "Set X to the player record.",
+        "81BD26": "Test the current boxes.",
+        "81BD2A": "Carry clear means no contact.",
+        "81BD2C": "Search the small bank only after contact."
+      }
+    },
+    {
+      "at": "81BD30",
+      "count": 6,
+      "m": 8,
+      "x": 16,
+      "role": "After moving the snow, attempt to create the block.",
+      "notes": {
+        "81BD30": "Failure leaves the snow active.",
+        "81BD32": "Claim the first byte of the available word.",
+        "81BD37": "Set family 1 ID $08.",
+        "81BD3A": "Clear the subtype for a block."
+      }
+    },
+    {
+      "at": "81BD3F",
+      "count": 3,
+      "m": 16,
+      "x": 16,
+      "role": "After moving the snow, attempt to create the block.",
+      "notes": {
+        "81BD41": "Copy the boss pointer from snow +$0C.",
+        "81BD44": "Normalize the widths."
+      }
+    },
+    {
+      "at": "81BD46",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "After moving the snow, attempt to create the block.",
+      "notes": {
+        "81BD46": "Continue projectile visibility processing."
+      }
+    },
+    {
+      "at": "81BE11",
+      "count": 5,
+      "m": 8,
+      "x": 8,
+      "role": "Check the shared owner first, then dispatch the small record.",
+      "notes": {
+        "81BE11": "Offset $27 selects owner health.",
+        "81BE13": "($0C),Y follows the stored 16-bit pointer using the normal DB mirror.",
+        "81BE17": "Proceed only if the low seven bits are nonzero.",
+        "81BE19": "Release without player cleanup or fragmentation if owner health is zero."
+      }
+    },
+    {
+      "at": "81BE1D",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Check the shared owner first, then dispatch the small record.",
+      "notes": {
+        "81BE1F": "Three little-endian words select initialization, attachment and fragment motion."
+      }
+    },
+    {
+      "at": "81BE28",
+      "count": 20,
+      "m": 8,
+      "x": 8,
+      "role": "Admit a subtype-zero block and begin the first countdown visit.",
+      "notes": {
+        "81BE2C": "Initialize flags.",
+        "81BE30": "A nonzero subtype skips every player gate and enters fragment setup.",
+        "81BE3E": "Choose attached phase two.",
+        "81BE43": "Reject a nonzero player marker.",
+        "81BE48": "Also reject nonzero $0C32.",
+        "81BE4F": "Reject zero low player health.",
+        "81BE54": "Require $1F0C clear.",
+        "81BE56": "Retire failed requests without fragments."
+      }
+    },
+    {
+      "at": "81BE5A",
+      "count": 6,
+      "m": 8,
+      "x": 8,
+      "role": "Admit a subtype-zero block and begin the first countdown visit.",
+      "notes": {
+        "81BE5A": "Set the player action and marker to $1E."
+      }
+    },
+    {
+      "at": "81BE6A",
+      "count": 3,
+      "m": 16,
+      "x": 8,
+      "role": "Admit a subtype-zero block and begin the first countdown visit.",
+      "notes": {
+        "81BE6D": "Store decimal 300 as a word.",
+        "81BE6F": "Enter the attachment update immediately with word A."
+      }
+    },
+    {
+      "at": "81BE71",
+      "count": 14,
+      "m": 8,
+      "x": 8,
+      "role": "Initialize all nonzero subtypes as fragments.",
+      "notes": {
+        "81BE79": "Set flag bit zero.",
+        "81BE7F": "Select phase four.",
+        "81BE87": "Request selector eleven.",
+        "81BE8D": "Acceleration is 64 subpixels per enabled visit.",
+        "81BE8F": "Tail-call visibility without first integrating motion."
+      }
+    },
+    {
+      "at": "81BE93",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Follow the player, consume input and distinguish interruption from timeout.",
+      "notes": {
+        "81BE93": "The following path uses 16-bit A and 8-bit indexes."
+      }
+    },
+    {
+      "at": "81BE95",
+      "count": 5,
+      "m": 16,
+      "x": 8,
+      "role": "Follow the player, consume input and distinguish interruption from timeout.",
+      "notes": {
+        "81BE98": "Copy player integer X.",
+        "81BE9D": "Copy player integer Y."
+      }
+    },
+    {
+      "at": "81BEA1",
+      "count": 14,
+      "m": 8,
+      "x": 8,
+      "role": "Follow the player, consume input and distinguish interruption from timeout.",
+      "notes": {
+        "81BEA3": "Clear the old facing bit.",
+        "81BEAA": "Copy only player bit 6.",
+        "81BEAF": "A zero marker takes the immediate break path.",
+        "81BEB6": "Continue only if low-seven-bit health is nonzero.",
+        "81BEBE": "Break immediately without calling the normal unlock routine.",
+        "81BEC1": "The old record is still occupied while fragments allocate."
+      }
+    },
+    {
+      "at": "81BEC5",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Follow the player, consume input and distinguish interruption from timeout.",
+      "notes": {
+        "81BEC5": "The following path uses 16-bit A and 8-bit indexes."
+      }
+    },
+    {
+      "at": "81BEC7",
+      "count": 11,
+      "m": 16,
+      "x": 8,
+      "role": "Follow the player, consume input and distinguish interruption from timeout.",
+      "notes": {
+        "81BEC7": "M=16 reads a word starting at $0BE3. The low button byte at $0BE2 is outside this test.",
+        "81BECA": "Zero skips only the extra cost.",
+        "81BECF": "Subtract ten exactly once regardless of how many bits are set.",
+        "81BED2": "A zero result joins the minimum-one path.",
+        "81BED4": "A positive result survives as the intermediate counter.",
+        "81BED6": "Clamp to one before the mandatory decrement.",
+        "81BEDB": "Always consume one tick, including on initialization."
+      }
+    },
+    {
+      "at": "81BEDF",
+      "count": 8,
+      "m": 8,
+      "x": 8,
+      "role": "Follow the player, consume input and distinguish interruption from timeout.",
+      "notes": {
+        "81BEDF": "If time remains, continue visibility processing.",
+        "81BEE4": "Nonzero $0C32 bypasses explicit action restoration.",
+        "81BEE6": "Otherwise reset the player action, substate and marker.",
+        "81BEF0": "Attempt fragments on timeout.",
+        "81BEF3": "Release after attempting the burst."
+      }
+    },
+    {
+      "at": "81BEF7",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Follow the player, consume input and distinguish interruption from timeout.",
+      "notes": {
+        "81BEF7": "Surviving blocks tail-call visibility."
+      }
+    },
+    {
+      "at": "81BEFB",
+      "count": 5,
+      "m": 8,
+      "x": 8,
+      "role": "Advance an independent fragment after the owner check.",
+      "notes": {
+        "81BEFB": "Update velocity and position.",
+        "81BEFF": "Refresh visibility at the new origin.",
+        "81BF05": "Nonzero +$0E keeps the record.",
+        "81BF07": "Otherwise retire immediately."
+      }
+    },
+    {
+      "at": "81BF0B",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Advance an independent fragment after the owner check.",
+      "notes": {
+        "81BF0B": "Return to the long-call site."
+      }
+    },
+    {
+      "at": "81BF8F",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Emit up to four related records in descending subtype order.",
+      "notes": {
+        "81BF91": "Absolute scratch $0000 holds the byte counter starting at four.",
+        "81BF94": "Try the same pool used by the block itself."
+      }
+    },
+    {
+      "at": "81BF98",
+      "count": 9,
+      "m": 8,
+      "x": 16,
+      "role": "Emit up to four related records in descending subtype order.",
+      "notes": {
+        "81BF98": "Stop immediately on exhaustion. Earlier children remain and this failed attempt consumes no random draws.",
+        "81BF9A": "Claim the chosen slot.",
+        "81BF9F": "Reuse pool-local ID $08.",
+        "81BFA5": "Copy subtype four through one.",
+        "81BFA9": "Carry gets the low bit of subtype minus one."
+      }
+    },
+    {
+      "at": "81BFAC",
+      "count": 43,
+      "m": 16,
+      "x": 16,
+      "role": "Emit up to four related records in descending subtype order.",
+      "notes": {
+        "81BFAF": "Even subtype selects +8. Odd selects -8.",
+        "81BFB7": "Set integer X only.",
+        "81BFBC": "Forward the owner pointer through every generation.",
+        "81BFC4": "The second shift tests bit one of subtype minus one.",
+        "81BFC8": "Subtypes four and three use +4. Two and one use -4.",
+        "81BFD0": "Write integer fragment Y.",
+        "81BFD3": "First generator call, with word A restored before masking.",
+        "81BFDB": "Add 128 to the low nine bits. The unsigned speed range is 128 through 639.",
+        "81BFE3": "Test parity of subtype plus one.",
+        "81BFE5": "Even subtype keeps positive VX. Otherwise negate it.",
+        "81BFEB": "Write signed VX.",
+        "81BFEE": "Second generator call.",
+        "81BFF2": "Start with ten bits of upward speed.",
+        "81BFFB": "Put bit one of subtype minus one into carry.",
+        "81BFFD": "Subtypes two and one retain only nine bits.",
+        "81C002": "Write nonnegative initial VY. The two lower fragments allow 0..1023 and the two upper ones 0..511."
+      }
+    },
+    {
+      "at": "81C007",
+      "count": 3,
+      "m": 8,
+      "x": 16,
+      "role": "Emit up to four related records in descending subtype order.",
+      "notes": {
+        "81C007": "Decrement the byte counter only on a completed record.",
+        "81C00A": "Try another record unless subtype one was just emitted.",
+        "81C00C": "Normalize widths on both exits."
+      }
+    },
+    {
+      "at": "81C00E",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Emit up to four related records in descending subtype order.",
+      "notes": {
+        "81C00E": "Return to the local caller."
+      }
+    },
+    {
+      "at": "849FE6",
+      "count": 5,
+      "m": 8,
+      "x": 8,
+      "role": "Enter the player action used by this block.",
+      "notes": {
+        "849FE8": "Select player action $1E.",
+        "849FEB": "Reset its substate.",
+        "849FEE": "Store the same value at $0C16."
+      }
+    },
+    {
+      "at": "849FFE",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "Clear the action on eligible timeout.",
+      "notes": {
+        "849FFE": "Reset the player action.",
+        "84A001": "Reset its substate.",
+        "84A004": "Clear the marker."
+      }
+    },
+    {
+      "at": "81F5CB",
+      "count": 1,
+      "m": 16,
+      "x": 8,
+      "role": "A separate code path can write the adjacent byte.",
+      "notes": {
+        "81F5CB": "Normalize A to a byte."
+      }
+    },
+    {
+      "at": "81F5CD",
+      "count": 5,
+      "m": 8,
+      "x": 8,
+      "role": "A separate code path can write the adjacent byte.",
+      "notes": {
+        "81F5CF": "Store one at $0BE4. This establishes a writer, not a simultaneous freeze trigger."
+      }
+    },
+    {
+      "at": "81BB77",
+      "count": 5,
+      "m": 8,
+      "x": 8,
+      "role": "An independent parent path can also emit the same fragments.",
+      "notes": {
+        "81BB7B": "Read health through the same owner field.",
+        "81BB7F": "Retire when the owner is gone."
+      }
+    },
+    {
+      "at": "81BB83",
+      "count": 9,
+      "m": 8,
+      "x": 8,
+      "role": "An independent parent path can also emit the same fragments.",
+      "notes": {
+        "81BB85": "Advance the projectile state.",
+        "81BB8C": "Only a side-contact mask hit reaches the burst here.",
+        "81BB94": "Use the same helper without a subtype-zero block.",
+        "81BB97": "Release the projectile after the fragment attempts."
+      }
+    },
+    {
+      "at": "81BD4A",
+      "count": 8,
+      "m": 8,
+      "x": 8,
+      "role": "A sculpture path also calls the burst helper.",
+      "notes": {
+        "81BD50": "Wait when animation bit 7 is clear.",
+        "81BD52": "Terrain resolution refreshes +$2B.",
+        "81BD58": "No contact skips the burst.",
+        "81BD5A": "Call the same four-way emitter.",
+        "81BD5D": "Release the sculpture."
+      }
+    },
+    {
+      "at": "828358",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "The upstream projectile pool is separate.",
+      "notes": {
+        "828358": "The following path uses 16-bit A and 16-bit indexes."
+      }
+    },
+    {
+      "at": "82835A",
+      "count": 10,
+      "m": 16,
+      "x": 16,
+      "role": "The upstream projectile pool is separate.",
+      "notes": {
+        "82835A": "Search at $1428.",
+        "828360": "Free leading word uses the same Z-set return.",
+        "828364": "Step 64.",
+        "82836B": "Stop before $1628 after eight candidates."
+      }
+    },
+    {
+      "at": "82836F",
+      "count": 2,
+      "m": 8,
+      "x": 16,
+      "role": "The upstream projectile pool is separate.",
+      "notes": {
+        "828371": "Return to the long-call site."
+      }
+    }
+  ],
+  "fields": [
+    {
+      "base": "Small record D=$1928 + $20 * i, 0 <= i < 31",
+      "offset": "+$00",
+      "size": 1,
+      "meaning": "Occupancy. Nonzero passes the ordinary scan. The restricted scan dispatches only if bit 7 is set.",
+      "refs": [
+        "80D363",
+        "80D388",
+        "80D38C",
+        "82839A"
+      ]
+    },
+    {
+      "base": "Small record D=$1928 + $20 * i, 0 <= i < 31",
+      "offset": "+$0A",
+      "size": 1,
+      "meaning": "Pool-local ID doubled for the $80:F3CF directory.",
+      "refs": [
+        "80D36B",
+        "80D392"
+      ]
+    },
+    {
+      "base": "Small record D=$1928 + $20 * i, 0 <= i < 31",
+      "offset": "+$01",
+      "size": 1,
+      "meaning": "Even phase offset zero, two or four.",
+      "refs": [
+        "81BE1D",
+        "81BE3E",
+        "81BE7F"
+      ]
+    },
+    {
+      "base": "Small record D=$1928 + $20 * i, 0 <= i < 31",
+      "offset": "+$05",
+      "size": 2,
+      "meaning": "Integer X, copied from the player for the block and set to X +/- 8 for fragments.",
+      "refs": [
+        "81BE98",
+        "81BFB7"
+      ]
+    },
+    {
+      "base": "Small record D=$1928 + $20 * i, 0 <= i < 31",
+      "offset": "+$08",
+      "size": 2,
+      "meaning": "Integer Y, copied from the player or offset by four for a fragment.",
+      "refs": [
+        "81BE9D",
+        "81BFD0"
+      ]
+    },
+    {
+      "base": "Small record D=$1928 + $20 * i, 0 <= i < 31",
+      "offset": "+$0B",
+      "size": 1,
+      "meaning": "Zero selects block, any nonzero value selects fragment. The burst generates 4,3,2,1.",
+      "refs": [
+        "81BD3A",
+        "81BE2E",
+        "81BFA5"
+      ]
+    },
+    {
+      "base": "Small record D=$1928 + $20 * i, 0 <= i < 31",
+      "offset": "+$0C",
+      "size": 2,
+      "meaning": "DB-relative address of the owner enemy. Inherited from the snow source and forwarded to fragments. The indirect check reads offset $27 of that linked record.",
+      "refs": [
+        "81BD41",
+        "81BE13",
+        "81BFBC"
+      ]
+    },
+    {
+      "base": "Small record D=$1928 + $20 * i, 0 <= i < 31",
+      "offset": "+$0E",
+      "size": 1,
+      "meaning": "Visibility result. Fragment motion explicitly checks it before retaining a record.",
+      "refs": [
+        "81BF03"
+      ]
+    },
+    {
+      "base": "Small record D=$1928 + $20 * i, 0 <= i < 31",
+      "offset": "+$11",
+      "size": 1,
+      "meaning": "Block facing is replaced by player bit 6 each visit.",
+      "refs": [
+        "81BEA3",
+        "81BEAA"
+      ]
+    },
+    {
+      "base": "Small record D=$1928 + $20 * i, 0 <= i < 31",
+      "offset": "+$1A",
+      "size": 2,
+      "meaning": "Block countdown, 300 initially and consumed immediately. Fragment records use this word as signed VX in 1/256 pixel units.",
+      "refs": [
+        "81BE6D",
+        "81BED9",
+        "81BEDB",
+        "81BFEB"
+      ]
+    },
+    {
+      "base": "Small record D=$1928 + $20 * i, 0 <= i < 31",
+      "offset": "+$1C",
+      "size": 2,
+      "meaning": "Initial fragment upward velocity in units of 1/256 pixel.",
+      "refs": [
+        "81C002"
+      ]
+    },
+    {
+      "base": "Small record D=$1928 + $20 * i, 0 <= i < 31",
+      "offset": "+$1E",
+      "size": 1,
+      "meaning": "Fragment acceleration magnitude of 64.",
+      "refs": [
+        "81BE8D"
+      ]
+    },
+    {
+      "base": "Projectile slot at $1428 + $40 * i, i=0..7",
+      "offset": "+$0C",
+      "size": 2,
+      "meaning": "Owner direct page stored by the projectile producer. This is what eventually reaches the small record.",
+      "refs": [
+        "81BF4C",
+        "81BC7D",
+        "81BD3F"
+      ]
+    },
+    {
+      "base": "Projectile slot at $1428 + $40 * i, i=0..7",
+      "offset": "+$34",
+      "size": 1,
+      "meaning": "Snow lifetime. A 40-count predecrement allows 39 post-motion collision checks.",
+      "refs": [
+        "81BCD1",
+        "81BD14"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$0BE3",
+      "size": 2,
+      "meaning": "A nonzero word accelerates the countdown once. The byte at $0BE3 corresponds to fresh high input bits. The separate adjacent byte also participates.",
+      "refs": [
+        "81BEC7",
+        "81BECA",
+        "81F5CF"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$0C16",
+      "size": 1,
+      "meaning": "Action marker. Checked before allocation, again at initialization and every attached visit.",
+      "refs": [
+        "81BD1C",
+        "81BE40",
+        "81BEAC",
+        "849FEE",
+        "84A004"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$0C32",
+      "size": 1,
+      "meaning": "Admission veto and separate timeout restoration veto.",
+      "refs": [
+        "81BE45",
+        "81BEE1"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$0000",
+      "size": 1,
+      "meaning": "Descending subtype counter. The word reads used for parity are unaffected by the neighboring high byte.",
+      "refs": [
+        "81BF91",
+        "81BFA2",
+        "81BFDF",
+        "81C007"
+      ]
+    }
+  ],
+  "pointers": [
+    {
+      "at": "80F3DF",
+      "width": 2,
+      "bank": "80",
+      "target": "80F47F",
+      "use": "80D36F",
+      "meaning": "Word at byte offset $10. Small ID $08, common to blocks and fragments."
+    },
+    {
+      "at": "80F3DF",
+      "width": 2,
+      "bank": "80",
+      "target": "80F47F",
+      "use": "80D396",
+      "meaning": "Word at byte offset $10. Small ID $08, common to blocks and fragments."
+    },
+    {
+      "at": "80F8F7",
+      "width": 2,
+      "bank": "80",
+      "target": "80F9D1",
+      "use": "80D55A",
+      "meaning": "Word at byte offset $04. Enemy ID $02 is Chill Penguin in the catalog."
+    },
+    {
+      "at": "81B515",
+      "width": 2,
+      "bank": "81",
+      "target": "81B61F",
+      "use": "81B50E",
+      "meaning": "Word at byte offset $04. Boss combat."
+    },
+    {
+      "at": "81B6F1",
+      "width": 2,
+      "bank": "81",
+      "target": "81B9F2",
+      "use": "81B62E",
+      "meaning": "Word at byte offset $08. Snow and sculpture action."
+    },
+    {
+      "at": "81B9F9",
+      "width": 2,
+      "bank": "81",
+      "target": "81BA44",
+      "use": "81B9F4",
+      "meaning": "Word at byte offset $02. Wait for the next emission window."
+    },
+    {
+      "at": "81B9FB",
+      "width": 2,
+      "bank": "81",
+      "target": "81BA61",
+      "use": "81B9F4",
+      "meaning": "Word at byte offset $04. First emission window."
+    },
+    {
+      "at": "81B9FD",
+      "width": 2,
+      "bank": "81",
+      "target": "81BA8B",
+      "use": "81B9F4",
+      "meaning": "Word at byte offset $06. Second emission window."
+    },
+    {
+      "at": "80F7C7",
+      "width": 2,
+      "bank": "80",
+      "target": "80F876",
+      "use": "80D4FD",
+      "meaning": "Word at byte offset $34. Projectile ID $1A in the separate projectile table."
+    },
+    {
+      "at": "81BC8C",
+      "width": 2,
+      "bank": "81",
+      "target": "81BC98",
+      "use": "81BC89",
+      "meaning": "Word at byte offset $00. Initial subtype decision."
+    },
+    {
+      "at": "81BC8E",
+      "width": 2,
+      "bank": "81",
+      "target": "81BD0C",
+      "use": "81BC89",
+      "meaning": "Word at byte offset $02. Active snow."
+    },
+    {
+      "at": "81BC90",
+      "width": 2,
+      "bank": "81",
+      "target": "81BD4A",
+      "use": "81BC89",
+      "meaning": "Word at byte offset $04. Sculpture start."
+    },
+    {
+      "at": "81BE22",
+      "width": 2,
+      "bank": "81",
+      "target": "81BE28",
+      "use": "81BE1F",
+      "meaning": "Word at byte offset $00. Initialize according to subtype."
+    },
+    {
+      "at": "81BE24",
+      "width": 2,
+      "bank": "81",
+      "target": "81BE93",
+      "use": "81BE1F",
+      "meaning": "Word at byte offset $02. Follow player and consume time."
+    },
+    {
+      "at": "81BE26",
+      "width": 2,
+      "bank": "81",
+      "target": "81BEFB",
+      "use": "81BE1F",
+      "meaning": "Word at byte offset $04. Advance fragment."
+    },
+    {
+      "at": "80F480",
+      "width": 3,
+      "bank": "81",
+      "target": "81BE11",
+      "use": "80F47F",
+      "meaning": "Small ID $08 bridge."
+    },
+    {
+      "at": "80F9D2",
+      "width": 3,
+      "bank": "81",
+      "target": "81B50C",
+      "use": "80F9D1",
+      "meaning": "Chill Penguin bridge."
+    },
+    {
+      "at": "80F877",
+      "width": 3,
+      "bank": "81",
+      "target": "81BC7B",
+      "use": "80F876",
+      "meaning": "Projectile $1A bridge."
+    },
+    {
+      "at": "80D299",
+      "width": 2,
+      "bank": "80",
+      "target": "80D380",
+      "use": "80D298",
+      "meaning": "Restricted small pool pass."
+    },
+    {
+      "at": "80D29E",
+      "width": 2,
+      "bank": "80",
+      "target": "80D35B",
+      "use": "80D29D",
+      "meaning": "Ordinary small pool pass."
+    },
+    {
+      "at": "81BA66",
+      "width": 2,
+      "bank": "81",
+      "target": "81BF0C",
+      "use": "81BA65",
+      "meaning": "First snow window."
+    },
+    {
+      "at": "81BA90",
+      "width": 2,
+      "bank": "81",
+      "target": "81BF0C",
+      "use": "81BA8F",
+      "meaning": "Second snow window."
+    },
+    {
+      "at": "81BF19",
+      "width": 3,
+      "bank": "82",
+      "target": "828358",
+      "use": "81BF18",
+      "meaning": "Request snow slot."
+    },
+    {
+      "at": "81BD27",
+      "width": 3,
+      "bank": "84",
+      "target": "849C0E",
+      "use": "81BD26",
+      "meaning": "Current player overlap test."
+    },
+    {
+      "at": "81BD2D",
+      "width": 3,
+      "bank": "82",
+      "target": "8282D3",
+      "use": "81BD2C",
+      "meaning": "Request freeze block."
+    },
+    {
+      "at": "81BE1A",
+      "width": 3,
+      "bank": "82",
+      "target": "828398",
+      "use": "81BE19",
+      "meaning": "Retire on dead owner."
+    },
+    {
+      "at": "81BE5B",
+      "width": 3,
+      "bank": "84",
+      "target": "849FE6",
+      "use": "81BE5A",
+      "meaning": "Set player action."
+    },
+    {
+      "at": "81BEBF",
+      "width": 2,
+      "bank": "81",
+      "target": "81BF8F",
+      "use": "81BEBE",
+      "meaning": "Interrupt burst."
+    },
+    {
+      "at": "81BEE7",
+      "width": 3,
+      "bank": "84",
+      "target": "849FFE",
+      "use": "81BEE6",
+      "meaning": "Conditional timeout restoration."
+    },
+    {
+      "at": "81BEF1",
+      "width": 2,
+      "bank": "81",
+      "target": "81BF8F",
+      "use": "81BEF0",
+      "meaning": "Timeout burst."
+    },
+    {
+      "at": "81BF95",
+      "width": 3,
+      "bank": "82",
+      "target": "8282D3",
+      "use": "81BF94",
+      "meaning": "Request fragment."
+    },
+    {
+      "at": "81BFD4",
+      "width": 3,
+      "bank": "84",
+      "target": "849086",
+      "use": "81BFD3",
+      "meaning": "Horizontal random sample."
+    },
+    {
+      "at": "81BFEF",
+      "width": 3,
+      "bank": "84",
+      "target": "849086",
+      "use": "81BFEE",
+      "meaning": "Vertical random sample."
+    },
+    {
+      "at": "81BB95",
+      "width": 2,
+      "bank": "81",
+      "target": "81BF8F",
+      "use": "81BB94",
+      "meaning": "Another projectile burst."
+    },
+    {
+      "at": "81BD5B",
+      "width": 2,
+      "bank": "81",
+      "target": "81BF8F",
+      "use": "81BD5A",
+      "meaning": "Sculpture burst."
+    }
+  ],
+  "gaps": [
+    "Static analysis only. The local Penguin fight document reports 299 at update 1856 and 288 at 1857, consistent with immediate countdown followed by an accelerated tick. This review did not replay that movie. Placement of the boss does not prove the timing or success of any particular snow or fragment allocation.",
+    "PenguinFrozenBlock.AdvanceTimer uses a fresh high-button mask. A nonzero $0BE4 alone would also satisfy this image’s 16-bit branch. The separate writer shown here does not prove that combination occurs during Penguin combat. Likewise the host initial value 299 describes a first visit without the extra subtraction.",
+    "PenguinIce.SpawnFragments requests four managed effects. The native loop may stop sooner, consumes two generator calls per success and tries to allocate before clearing the old block. No assertion is made about equivalent pool pressure elsewhere in the host. The native fragment entry only loads acceleration on its initialization visit.",
+    "The owner test reads the saved slot directly and checks the low seven health bits, without an ID or generation check. Owner death at entry skips the ordinary block cleanup, so this routine alone cannot establish who restores player control in a simultaneous boss defeat.",
+    "Other attacks can enter the shared fragment loop. Their complete behavior, animation timing, other owners and slot reuse after retirement are outside the reviewed path. Status interpretations are limited to the demonstrated branches."
+  ]
+}

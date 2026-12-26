@@ -1,0 +1,1049 @@
+{
+  "title": "Player-state bursts into type 1 $0E with increasing turn intervals",
+  "summary": "No type 1 $0E appears in the direct placement tuples. The player state at $08:A632 attempts an initial group of eight children with inputs 7..0, followed by up to five groups of eight with inputs 15..8. Each group stops on the first allocation failure. The children initialize phase and a 64-update lifetime. Motion runs once and the shared control clock twice per active update. Successive turns wait 1, 2, 3 and more updates. A failed camera check can retire a child earlier.",
+  "sources": [
+    "docs/parity/native-code/x2/x2-actor-cannon-driver.md",
+    "XSharp.Tests/CannonDriverLightMotionTests.cs",
+    "docs/parity/native-code/x2/x2-boot-scheduler.md",
+    "docs/parity/native-code/x2/x2-service-00d834.md",
+    "XSharp/Engine/BaseEngine.cs",
+    "XSharp/Engine/Entities/HUD/XDieExplosion.cs",
+    "docs/parity/native-code/x2/x2-player-states.md"
+  ],
+  "fields": [
+    {
+      "base": "Type 1 record at D",
+      "offset": "+$04",
+      "size": 3,
+      "meaning": "X with one fractional byte and a 16-bit integer, incremented by signed +$1A.",
+      "refs": [
+        "00D9B2",
+        "00D9B6",
+        "00D9C3",
+        "00D85C"
+      ]
+    },
+    {
+      "base": "Type 1 record at D",
+      "offset": "+$07",
+      "size": 3,
+      "meaning": "Y with one fractional byte and a 16-bit integer, decremented by signed +$1C.",
+      "refs": [
+        "00D9C8",
+        "00D9CC",
+        "00D9DF",
+        "00D86B"
+      ]
+    },
+    {
+      "base": "Type 1 record at D",
+      "offset": "+$0E",
+      "size": 1,
+      "meaning": "Camera admission marker. Rejection clears it, acceptance installs $81 before checking queue capacity.",
+      "refs": [
+        "00D87B",
+        "00D882"
+      ]
+    },
+    {
+      "base": "Type 1 record at D",
+      "offset": "+$0F",
+      "size": 1,
+      "meaning": "Second control record byte, including sign bit for cursor continuation.",
+      "refs": [
+        "08C6CD"
+      ]
+    },
+    {
+      "base": "Type 1 record at D",
+      "offset": "+$13",
+      "size": 1,
+      "meaning": "Byte control duration loaded from the current record.",
+      "refs": [
+        "08C6C7"
+      ]
+    },
+    {
+      "base": "Type 1 record at D",
+      "offset": "+$14",
+      "size": 2,
+      "meaning": "Group base, then control cursor in the group bank.",
+      "refs": [
+        "08C6A9",
+        "08C6C1"
+      ]
+    },
+    {
+      "base": "Type 1 record at D",
+      "offset": "+$16",
+      "size": 1,
+      "meaning": "Control group, zero extended to form a three-byte directory index.",
+      "refs": [
+        "08C697",
+        "08C69C"
+      ]
+    },
+    {
+      "base": "Type 1 record at D",
+      "offset": "+$17",
+      "size": 1,
+      "meaning": "Third control byte with bit 7 set.",
+      "refs": [
+        "08C6D2",
+        "08C6D6"
+      ]
+    },
+    {
+      "base": "Type 1 record at D",
+      "offset": "+$00",
+      "size": 1,
+      "meaning": "Live byte, initialized by increment without setting bit 7. The restricted scan therefore skips active motion.",
+      "refs": [
+        "08A6D3",
+        "80D039",
+        "00DB5E"
+      ]
+    },
+    {
+      "base": "Type 1 record at D",
+      "offset": "+$01",
+      "size": 1,
+      "meaning": "Even offset 0 or 2. Allocation tests the first two bytes together.",
+      "refs": [
+        "00DA9C",
+        "01EC61",
+        "01EC79"
+      ]
+    },
+    {
+      "base": "Type 1 record at D",
+      "offset": "+$03",
+      "size": 1,
+      "meaning": "Elapsed active calls in the current turn interval. Increments before comparison, resets on a turn.",
+      "refs": [
+        "01EC7F",
+        "01ECC9",
+        "01ECD1"
+      ]
+    },
+    {
+      "base": "Type 1 record at D",
+      "offset": "+$0A",
+      "size": 1,
+      "meaning": "Local table ID $0E.",
+      "refs": [
+        "08A6D8",
+        "80D018",
+        "80D03F"
+      ]
+    },
+    {
+      "base": "Type 1 record at D",
+      "offset": "+$0B",
+      "size": 1,
+      "meaning": "Producer's Y value 7 down to 0. Replaced by mapped phase. Turn adds two modulo 256 and indexes using only bits 0..4.",
+      "refs": [
+        "08A6E0",
+        "01EC93",
+        "01EC98",
+        "01ECD3",
+        "01ECD9"
+      ]
+    },
+    {
+      "base": "Type 1 record at D",
+      "offset": "+$0C",
+      "size": 1,
+      "meaning": "Turn interval, initially 1. Increments after each completed turn.",
+      "refs": [
+        "01EC83",
+        "01ECCB",
+        "01ECCF"
+      ]
+    },
+    {
+      "base": "Type 1 record at D",
+      "offset": "+$0D",
+      "size": 1,
+      "meaning": "Lifetime $40. Once initialized it decrements once per state 2 call, independent of phase updates.",
+      "refs": [
+        "01EC91",
+        "01ECF2"
+      ]
+    },
+    {
+      "base": "Type 1 record at D",
+      "offset": "+$11",
+      "size": 1,
+      "meaning": "Initialized to $32.",
+      "refs": [
+        "01ECB1"
+      ]
+    },
+    {
+      "base": "Type 1 record at D",
+      "offset": "+$12",
+      "size": 1,
+      "meaning": "Output list selector, explicitly zeroed for this route.",
+      "refs": [
+        "01EC7D",
+        "00D886"
+      ]
+    },
+    {
+      "base": "Type 1 record at D",
+      "offset": "+$18",
+      "size": 1,
+      "meaning": "Cleared on initialization. Further interpretation unverified.",
+      "refs": [
+        "01EC7B"
+      ]
+    },
+    {
+      "base": "Type 1 record at D",
+      "offset": "+$1A",
+      "size": 2,
+      "meaning": "Signed horizontal increment, twice the selected component in 8.8 format.",
+      "refs": [
+        "01ECA3",
+        "01ECE4",
+        "00D9B4"
+      ]
+    },
+    {
+      "base": "Type 1 record at D",
+      "offset": "+$1C",
+      "size": 2,
+      "meaning": "Signed vertical increment in 8.8 format, initially unscaled then doubled on each turn.",
+      "refs": [
+        "01ECA9",
+        "01ECEA",
+        "00D9CA"
+      ]
+    },
+    {
+      "base": "Type 1 record at D",
+      "offset": "+$1E",
+      "size": 2,
+      "meaning": "Cleared on initialization. Velocity-only movement bypasses acceleration.",
+      "refs": [
+        "01ECAB"
+      ]
+    },
+    {
+      "base": "ROM in DB $06",
+      "offset": "$F2A4 + 4 * phase",
+      "size": 4,
+      "meaning": "Two signed 16-bit components in each of 32 phase rows. The eight initial directions use multiples of four.",
+      "refs": [
+        "01EC9F",
+        "01ECA6",
+        "01ECE0",
+        "01ECE6"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$00E9",
+      "size": 1,
+      "meaning": "Count of D pointers in the $0740 list, max 32.",
+      "refs": [
+        "00D8B0",
+        "00D8C1"
+      ]
+    },
+    {
+      "base": "Player record at D",
+      "offset": "+$03",
+      "size": 1,
+      "meaning": "Substate byte. Two produces the first burst, four can repeat, six only returns.",
+      "refs": [
+        "08A632",
+        "08A68D",
+        "08A71A"
+      ]
+    },
+    {
+      "base": "Player record at D",
+      "offset": "+$8B",
+      "size": 1,
+      "meaning": "Wait counter then periodic lifetime. Replaced with $A0 before initial child allocation.",
+      "refs": [
+        "08A687",
+        "08A6BD",
+        "08A702",
+        "08A714"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$0000",
+      "size": 1,
+      "meaning": "Seed zero for the first group, eight for the periodic groups. Added to descending Y before writing child +$0B.",
+      "refs": [
+        "08A6C5",
+        "08A70E",
+        "08A6DD"
+      ]
+    },
+    {
+      "base": "ROM in DB $06",
+      "offset": "$E7DF",
+      "size": 16,
+      "meaning": "Directions 0..7 yield 4*i. Directions 8..15 yield 2 + 4*(i-8). All sixteen produce even phases.",
+      "refs": [
+        "01EC95"
+      ]
+    }
+  ],
+  "gaps": [
+    "The predicted turn calls are 1, 3, 6, 10, 15, 21, 28, 36, 45 and 55 if admitted throughout. At call 64 +$00 clears before a final camera check. A passing check can still append D on that update. Visibility after that append has not been tested.",
+    "The producer writes integer origins without explicitly initializing the two fractional bytes. Earlier contents may survive reuse. No general limit on other producers or malformed input selectors was established.",
+    "A zero direct placement count applies only to this family. The adjacent short lifetime literal at $01:EC8B is bypassed by $01:EC89 on this path.",
+    "BaseEngine uses a frame-1 extra group and a 32-frame cadence with alternating phases while the managed dying effect runs. XDieExplosion.OnPostThink computes a growing radius with a constant angular step and a 68-count default. The ROM periodic seed stays eight and the individual velocity changes occur on triangular update counts. No synchronization between host counters and player substates was assumed. CannonDriverLightMotionTests documents the shared component table for a different consumer."
+  ],
+  "id": "x2-pool-f653-0e",
+  "game": "X2",
+  "pointers": [
+    {
+      "use": "80D01C",
+      "at": "80F66F",
+      "width": 2,
+      "bank": "80",
+      "target": "80F721",
+      "meaning": "Ordinary ID $0E table entry, $F653 + $1C."
+    },
+    {
+      "use": "80D043",
+      "at": "80F66F",
+      "width": 2,
+      "bank": "80",
+      "target": "80F721",
+      "meaning": "Restricted dispatch uses the same word."
+    },
+    {
+      "use": "01EC63",
+      "at": "01EC73",
+      "width": 2,
+      "bank": "01",
+      "target": "01EC77",
+      "meaning": "State zero initialization."
+    },
+    {
+      "use": "01EC63",
+      "at": "01EC75",
+      "width": 2,
+      "bank": "01",
+      "target": "01ECBE",
+      "meaning": "State two movement."
+    },
+    {
+      "use": "01EC95",
+      "at": "01EC96",
+      "width": 2,
+      "bank": "06",
+      "target": "06E7DF",
+      "meaning": "Byte phase map in normal stage DB=$06."
+    },
+    {
+      "use": "01EC9F",
+      "at": "01ECA0",
+      "width": 2,
+      "bank": "06",
+      "target": "06F2A4",
+      "meaning": "Initial first component of the signed word pair."
+    },
+    {
+      "use": "01ECA6",
+      "at": "01ECA7",
+      "width": 2,
+      "bank": "06",
+      "target": "06F2A6",
+      "meaning": "Initial second component."
+    },
+    {
+      "use": "01ECE0",
+      "at": "01ECE1",
+      "width": 2,
+      "bank": "06",
+      "target": "06F2A4",
+      "meaning": "New X component using the low five phase bits."
+    },
+    {
+      "use": "01ECE6",
+      "at": "01ECE7",
+      "width": 2,
+      "bank": "06",
+      "target": "06F2A6",
+      "meaning": "New Y component using the same stride."
+    },
+    {
+      "use": "00D88C",
+      "at": "00D88F",
+      "width": 2,
+      "bank": "00",
+      "target": "00D8B0",
+      "meaning": "Output queue for the initialized zero selector."
+    },
+    {
+      "use": "08A634",
+      "at": "08A637",
+      "width": 2,
+      "bank": "08",
+      "target": "08A63F",
+      "meaning": "Initial substate."
+    },
+    {
+      "use": "08A634",
+      "at": "08A639",
+      "width": 2,
+      "bank": "08",
+      "target": "08A67D",
+      "meaning": "Delay and initial burst."
+    },
+    {
+      "use": "08A634",
+      "at": "08A63B",
+      "width": 2,
+      "bank": "08",
+      "target": "08A6F7",
+      "meaning": "Periodic bursts."
+    },
+    {
+      "use": "08A634",
+      "at": "08A63D",
+      "width": 2,
+      "bank": "08",
+      "target": "08A725",
+      "meaning": "Terminal return."
+    },
+    {
+      "use": "089631",
+      "at": "089640",
+      "width": 2,
+      "bank": "08",
+      "target": "08A632",
+      "meaning": "Player state $0C enters the four-way dispatch."
+    },
+    {
+      "use": "80CF34",
+      "at": "80CF35",
+      "width": 2,
+      "bank": "80",
+      "target": "80D02D",
+      "meaning": "Nonzero uses the restricted traversal."
+    },
+    {
+      "use": "80CF39",
+      "at": "80CF3A",
+      "width": 2,
+      "bank": "80",
+      "target": "80D008",
+      "meaning": "JSR enters the ordinary $20-stride loop."
+    },
+    {
+      "use": "80D04C",
+      "at": "80D04D",
+      "width": 3,
+      "bank": "00",
+      "target": "00D859",
+      "meaning": "Bypasses this controller."
+    },
+    {
+      "use": "80F721",
+      "at": "80F722",
+      "width": 3,
+      "bank": "01",
+      "target": "01EC61",
+      "meaning": "JSL to the byte-width handler with D at the type 1 record."
+    },
+    {
+      "use": "08A6C1",
+      "at": "08A6C2",
+      "width": 3,
+      "bank": "00",
+      "target": "008707",
+      "meaning": "Service call before the initial group."
+    },
+    {
+      "use": "08A6FF",
+      "at": "08A700",
+      "width": 2,
+      "bank": "08",
+      "target": "08C253",
+      "meaning": "Separate service before the group timer test. SEP at $08:C29B restores both byte widths."
+    },
+    {
+      "use": "08A711",
+      "at": "08A712",
+      "width": 2,
+      "bank": "08",
+      "target": "08A6C8",
+      "meaning": "Start at REP, bypassing the zero-seed store. Restores M8 X8."
+    },
+    {
+      "use": "08A6CD",
+      "at": "08A6CE",
+      "width": 3,
+      "bank": "00",
+      "target": "00DA97",
+      "meaning": "Request the first free type 1 slot. M8 X16 on return."
+    },
+    {
+      "use": "01EC66",
+      "at": "01EC67",
+      "width": 3,
+      "bank": "00",
+      "target": "00D859",
+      "meaning": "The state returns here. This also executes after $01:ECF6 cleared the slot."
+    },
+    {
+      "use": "01EC6E",
+      "at": "01EC6F",
+      "width": 3,
+      "bank": "00",
+      "target": "00DB5C",
+      "meaning": "Zero after output testing clears the slot with no placement link."
+    },
+    {
+      "use": "01ECB9",
+      "at": "01ECBA",
+      "width": 3,
+      "bank": "08",
+      "target": "08C690",
+      "meaning": "Initialize sequence zero. Restores M8 X8."
+    },
+    {
+      "use": "01ECBE",
+      "at": "01ECBF",
+      "width": 3,
+      "bank": "00",
+      "target": "00D9AF",
+      "meaning": "Advance position once using the previous heading."
+    },
+    {
+      "use": "01ECC2",
+      "at": "01ECC3",
+      "width": 3,
+      "bank": "08",
+      "target": "08C673",
+      "meaning": "First shared timer call."
+    },
+    {
+      "use": "01ECEE",
+      "at": "01ECEF",
+      "width": 3,
+      "bank": "08",
+      "target": "08C673",
+      "meaning": "Second shared timer call, regardless of the turn."
+    },
+    {
+      "use": "01ECF6",
+      "at": "01ECF7",
+      "width": 3,
+      "bank": "00",
+      "target": "00DB5C",
+      "meaning": "At zero clear the slot, then RTS to the unconditional camera call."
+    },
+    {
+      "use": "08A649",
+      "at": "08A64A",
+      "width": 2,
+      "bank": "08",
+      "target": "08A4D0",
+      "meaning": "Player substate zero establishes the delay and restricts other objects."
+    },
+    {
+      "use": "08A664",
+      "at": "08A665",
+      "width": 2,
+      "bank": "08",
+      "target": "08C400",
+      "meaning": "Player substate zero establishes the delay and restricts other objects."
+    },
+    {
+      "use": "08C6A5",
+      "at": "2FA057",
+      "width": 3,
+      "bank": "2F",
+      "target": "2FC953",
+      "meaning": "Three-byte group pointer. $08:C6A5 reads the word, $08:C6AD reads its bank."
+    },
+    {
+      "use": "08C6A5",
+      "at": "08C6A6",
+      "width": 3,
+      "bank": "2F",
+      "target": "2FA000",
+      "meaning": "Long indexed directory operand. X is three times the group."
+    },
+    {
+      "use": "08C6AD",
+      "at": "08C6AE",
+      "width": 3,
+      "bank": "2F",
+      "target": "2FA002",
+      "meaning": "Long indexed directory operand. X is three times the group."
+    }
+  ],
+  "blocks": [
+    {
+      "at": "80CF2F",
+      "notes": {
+        "80CF2F": "Test scheduler byte $1F29.",
+        "80CF34": "Nonzero uses the restricted traversal."
+      },
+      "m": 8,
+      "x": 8,
+      "role": "Select full or restricted traversal.",
+      "count": 4
+    },
+    {
+      "at": "80CF39",
+      "notes": {
+        "80CF39": "JSR enters the ordinary $20-stride loop."
+      },
+      "m": 8,
+      "x": 8,
+      "role": "Full traversal when the restriction clears.",
+      "count": 1
+    },
+    {
+      "at": "80D008",
+      "notes": {
+        "80D00D": "D points at the slot, starting at $1818.",
+        "80D012": "Skip empty slots.",
+        "80D016": "Reset the per-tick output bit before running this slot.",
+        "80D018": "Unsigned ID in +$0A, scaled by two in byte mode.",
+        "80D01C": "Dispatch through a bank-$80 word."
+      },
+      "m": 8,
+      "x": 8,
+      "role": "Ordinary type 1 scan.",
+      "count": 12
+    },
+    {
+      "at": "80D01F",
+      "notes": {
+        "80D01F": "Restore word A and clear carry. X may return in word mode.",
+        "80D025": "Forty slots, $1818 through $1CF8 by $20.",
+        "80D028": "Next TCD and SEP restore both byte widths."
+      },
+      "m": 8,
+      "x": 8,
+      "role": "Step and enforce the exclusive pool end.",
+      "count": 7
+    },
+    {
+      "at": "80D02D",
+      "notes": {
+        "80D035": "Zero bypasses both routes.",
+        "80D039": "Positive skips this update.",
+        "80D03F": "Same byte index as in the ordinary traversal.",
+        "80D043": "Use the same table and bridge."
+      },
+      "m": 8,
+      "x": 8,
+      "role": "Restricted scan still updates occupied slots whose +$00 has bit 7 set.",
+      "count": 14
+    },
+    {
+      "at": "80D048",
+      "notes": {
+        "80D04A": "Only an existing negative +$0E requests the shared output call.",
+        "80D04C": "Bypasses this controller."
+      },
+      "m": 8,
+      "x": 8,
+      "role": "Restricted positive slot.",
+      "count": 3
+    },
+    {
+      "at": "80D050",
+      "notes": {
+        "80D056": "Same end address and stride."
+      },
+      "m": 8,
+      "x": 8,
+      "role": "Restricted pool step.",
+      "count": 7
+    },
+    {
+      "at": "00DA97",
+      "notes": {
+        "00DA9C": "Test +$00..01 as one word.",
+        "00DA9F": "First zero word selects the slot.",
+        "00DAA7": "Exhaustion leaves Z clear after LDA #1."
+      },
+      "m": 16,
+      "x": 16,
+      "role": "Type 1 free-slot scan.",
+      "count": 13
+    },
+    {
+      "at": "00DAFF",
+      "notes": {
+        "00DAFF": "Set Z, restore byte A, keep word X."
+      },
+      "m": 16,
+      "x": 16,
+      "role": "Successful allocation.",
+      "count": 2
+    },
+    {
+      "at": "80F721",
+      "notes": {
+        "80F721": "JSL to the byte-width handler with D at the type 1 record.",
+        "80F725": "RTS to the traversal that used the word at $80:F66F."
+      },
+      "m": 8,
+      "x": 8,
+      "role": "Type 1 ID $0E bridge.",
+      "count": 2
+    },
+    {
+      "at": "08A632",
+      "notes": {
+        "08A634": "Word table at $08:A637 selects four substates."
+      },
+      "m": 8,
+      "x": 8,
+      "role": "Player state $0C dispatch by even +$03.",
+      "count": 2
+    },
+    {
+      "at": "08A67D",
+      "notes": {
+        "08A681": "Only the value two clears the selected bits of +$11.",
+        "08A689": "After decrement a nonzero timer returns through the preceding RTS.",
+        "08A68D": "Switch to substate 4 and continue through setup."
+      },
+      "m": 8,
+      "x": 8,
+      "role": "Substate 2 waits for the initial timer.",
+      "count": 9
+    },
+    {
+      "at": "08A67C",
+      "notes": {
+        "08A67C": "Bypass burst creation until the timer expires."
+      },
+      "m": 8,
+      "x": 8,
+      "role": "Wait return.",
+      "count": 1
+    },
+    {
+      "at": "08A695",
+      "notes": {
+        "08A697": "Clear the player's +$0E.",
+        "08A6AE": "Clear the type 1 restriction among seven consecutive scheduler flags.",
+        "08A6B9": "Initialize a separate delay of 60.",
+        "08A6BD": "Load the periodic countdown with $A0.",
+        "08A6C1": "Service call before the initial group."
+      },
+      "m": 8,
+      "x": 8,
+      "role": "Substate 2 setup following a service call.",
+      "count": 18
+    },
+    {
+      "at": "08A6C5",
+      "notes": {
+        "08A6C5": "Zero absolute scratch seed. Later JSRs skip this instruction."
+      },
+      "m": 8,
+      "x": 8,
+      "role": "First group only.",
+      "count": 1
+    },
+    {
+      "at": "08A6F7",
+      "notes": {
+        "08A6F9": "Only a zero result triggers the separate service.",
+        "08A6FD": "Reload its counter to three.",
+        "08A6FF": "Separate service before the group timer test. SEP at $08:C29B restores both byte widths.",
+        "08A706": "Zero skips group production.",
+        "08A70A": "Only multiples of $20 pass, tested before decrement.",
+        "08A70E": "Set seed eight, giving initial direction inputs 15 down to 8.",
+        "08A711": "Start at REP, bypassing the zero-seed store. Restores M8 X8.",
+        "08A714": "The normal sequence tests $A0, $80, $60, $40 and $20.",
+        "08A71A": "Select terminal substate 6.",
+        "08A71C": "Increment $1F1C and clear two further transition bytes.",
+        "08A725": "Also serves as the terminal table target."
+      },
+      "m": 8,
+      "x": 8,
+      "role": "Substate 4 schedules more groups and the final transition.",
+      "count": 21
+    },
+    {
+      "at": "08A6C8",
+      "notes": {
+        "08A6CA": "Start Y at seven and descend to zero.",
+        "08A6CD": "Request the first free type 1 slot. M8 X16 on return.",
+        "08A6D1": "Stop at the first failure, retaining earlier children.",
+        "08A6D3": "Mark this slot occupied.",
+        "08A6D8": "Install local ID $0E.",
+        "08A6E0": "Input is Y plus the seed byte. The allocator leaves Y and this seed unchanged.",
+        "08A6E7": "Copy parent integer X only.",
+        "08A6EC": "Copy parent integer Y only.",
+        "08A6F2": "Repeat while Y remains nonnegative.",
+        "08A6F4": "Restore byte indices."
+      },
+      "m": 8,
+      "x": 8,
+      "role": "Dynamic producer for pool $1818.",
+      "count": 21
+    },
+    {
+      "at": "01EC61",
+      "notes": {
+        "01EC63": "Even +$01 chooses a word in bank $01.",
+        "01EC66": "The state returns here. This also executes after $01:ECF6 cleared the slot.",
+        "01EC6C": "Nonzero +$0E returns immediately.",
+        "01EC6E": "Zero after output testing clears the slot with no placement link."
+      },
+      "m": 8,
+      "x": 8,
+      "role": "Call the current state and then the camera helper, even on expiry.",
+      "count": 6
+    },
+    {
+      "at": "01EC72",
+      "notes": {
+        "01EC72": "RTL to the bridge."
+      },
+      "m": 8,
+      "x": 8,
+      "role": "Return from the accepted route.",
+      "count": 1
+    },
+    {
+      "at": "01EC77",
+      "notes": {
+        "01EC79": "Select state 2 for the next update.",
+        "01EC7B": "Clear +$18, +$12 and elapsed turn count.",
+        "01EC83": "Set turn threshold to one. +$0C is local state here.",
+        "01EC87": "Compare with eight, but the next branch ignores all flags.",
+        "01EC89": "Unconditionally select $40. The neighboring $20 literal is skipped."
+      },
+      "m": 8,
+      "x": 8,
+      "role": "State zero sets the initial turn interval.",
+      "count": 10
+    },
+    {
+      "at": "01EC8F",
+      "notes": {
+        "01EC91": "Install 64 active calls of lifetime.",
+        "01EC95": "Direction input selects a byte. Inputs 0..7 give 0, 4, ..., 28.",
+        "01EC98": "Replace the input by its mapped phase.",
+        "01EC9C": "Byte X = phase * 4.",
+        "01EC9F": "Read X component of the signed word pair.",
+        "01ECA3": "Initial vx is doubled.",
+        "01ECA5": "The extra shift is overwritten by LDA before use.",
+        "01ECA9": "Initial vy is the unscaled second word.",
+        "01ECAB": "Clear +$1E as a word.",
+        "01ECB1": "Set +$11 to $32.",
+        "01ECB5": "Use control group $1D.",
+        "01ECB9": "Initialize sequence zero. Restores M8 X8.",
+        "01ECBD": "Return for the first camera check without moving."
+      },
+      "m": 8,
+      "x": 8,
+      "role": "Initialize from the phase map using DB=$06.",
+      "count": 24
+    },
+    {
+      "at": "01ECBE",
+      "notes": {
+        "01ECBE": "Advance position once using the previous heading.",
+        "01ECC2": "First shared timer call.",
+        "01ECC9": "Increment elapsed count.",
+        "01ECCD": "If elapsed is below threshold, leave the heading unchanged.",
+        "01ECCF": "Otherwise extend the next interval and reset elapsed.",
+        "01ECD3": "Increase the phase byte by two, without storing its masked form.",
+        "01ECD9": "Mask to five bits just for the table index.",
+        "01ECE4": "Install twice the new X component.",
+        "01ECEA": "After the first turn the Y component is also doubled.",
+        "01ECEE": "Second shared timer call, regardless of the turn.",
+        "01ECF2": "Lifetime decreases exactly once.",
+        "01ECF6": "At zero clear the slot, then RTS to the unconditional camera call."
+      },
+      "m": 8,
+      "x": 8,
+      "role": "State two moves, turns conditionally and checks lifetime.",
+      "count": 29
+    },
+    {
+      "at": "00D9AF",
+      "notes": {
+        "00D9AF": "No acceleration step in this path."
+      },
+      "m": 8,
+      "x": 8,
+      "role": "Save flags for velocity-only movement.",
+      "count": 1
+    },
+    {
+      "at": "00D9B0",
+      "notes": {
+        "00D9B2": "Read the fractional and low integer bytes of X as one word.",
+        "00D9B6": "Store their sum with +$1A.",
+        "00D9BC": "Select $00 or $FF extension while preserving carry.",
+        "00D9C3": "Update X high including the carry.",
+        "00D9CA": "Subtract +$1C from the low word of Y.",
+        "00D9D3": "Select sign extension for Y without altering borrow.",
+        "00D9DF": "Finish the high byte of Y.",
+        "00D9E1": "Restore entry flags."
+      },
+      "m": 8,
+      "x": 8,
+      "role": "Add signed X and subtract signed Y fixed-point velocities across three-byte coordinates.",
+      "count": 25
+    },
+    {
+      "at": "00D9E2",
+      "notes": {
+        "00D9E2": "The callers here entered M8 X8."
+      },
+      "m": 8,
+      "x": 8,
+      "role": "Motion return.",
+      "count": 1
+    },
+    {
+      "at": "08C673",
+      "notes": {
+        "08C677": "Decrement modulo 256.",
+        "08C679": "Nonzero bypasses cursor changes.",
+        "08C67B": "Use control bank $2F on expiry.",
+        "08C683": "Advance past the three-byte record.",
+        "08C688": "If cached sign is clear, load that record immediately.",
+        "08C68C": "Otherwise add the indirect displacement with carry from the prior +3.",
+        "08C68E": "Both paths converge on the loader."
+      },
+      "m": 8,
+      "x": 8,
+      "role": "Update the shared control timer once per call.",
+      "count": 16
+    },
+    {
+      "at": "08C690",
+      "notes": {
+        "08C694": "Save the sequence, masking off the hidden accumulator byte on reload.",
+        "08C69C": "Save the zero-extended group.",
+        "08C6A4": "X = 3 * group.",
+        "08C6A5": "Read the low word of a 24-bit directory entry.",
+        "08C6AD": "Load the bank from the third byte.",
+        "08C6BB": "Double the low sequence byte. The shift clears carry.",
+        "08C6BD": "Fetch a 16-bit displacement at group base + 2 * sequence.",
+        "08C6BF": "Add the group base to form the first control record address."
+      },
+      "m": 8,
+      "x": 8,
+      "role": "Initialize the shared control cursor using a byte group and sequence.",
+      "count": 24
+    },
+    {
+      "at": "08C6C1",
+      "notes": {
+        "08C6C1": "Save the selected record offset. Initialization enters with X16. Shared updates may have X8.",
+        "08C6C7": "Load the byte timer.",
+        "08C6CD": "Cache flags including the sign bit for relative continuation.",
+        "08C6D6": "Set bit 7 on the third byte.",
+        "08C6D8": "Restore the caller DB.",
+        "08C6D9": "Restore caller M/X."
+      },
+      "m": 16,
+      "x": 16,
+      "role": "Load the timing record and leave the caller's status intact.",
+      "count": 14
+    },
+    {
+      "at": "08C6DA",
+      "notes": {
+        "08C6DA": "Both widths byte for the documented caller."
+      },
+      "m": 8,
+      "x": 8,
+      "role": "Shared cursor return.",
+      "count": 1
+    },
+    {
+      "at": "00D859",
+      "notes": {
+        "00D868": "Reject when (X - cameraX + 32) modulo 65536 is at least 320.",
+        "00D877": "Accept if (Y - cameraY + 16) modulo 65536 is below 256.",
+        "00D87B": "Clear +$0E on rejection.",
+        "00D87D": "Return in byte mode."
+      },
+      "m": 8,
+      "x": 8,
+      "role": "Check the integer origin against the camera in unsigned 16-bit arithmetic.",
+      "count": 18
+    },
+    {
+      "at": "00D87E",
+      "notes": {
+        "00D882": "Install $81 into +$0E.",
+        "00D886": "Use +$12 as an unscaled offset. Negative values map to $0A.",
+        "00D88C": "Bank-$00 output selector."
+      },
+      "m": 16,
+      "x": 8,
+      "role": "Mark accepted records and dispatch the output path.",
+      "count": 8
+    },
+    {
+      "at": "00DB5C",
+      "notes": {
+        "00DB5E": "Clear occupancy and state as a word.",
+        "00DB60": "Clear +$02 and +$03.",
+        "00DB62": "Clear +$0E and +$0F.",
+        "00DB66": "Byte A restored. X width unchanged."
+      },
+      "m": 8,
+      "x": 8,
+      "role": "Clear the record without dereferencing a placement link.",
+      "count": 6
+    },
+    {
+      "at": "00D8B0",
+      "notes": {
+        "00D8B5": "At 32 entries the append is dropped. +$0E remains $81.",
+        "00D8BC": "Write the slot D to a word list.",
+        "00D8C1": "Increment the queue count after insertion."
+      },
+      "m": 8,
+      "x": 8,
+      "role": "Output queue for +$12 equal to zero.",
+      "count": 11
+    },
+    {
+      "at": "08962F",
+      "notes": {
+        "089631": "The $0C entry at $08:9640 points to this substate dispatcher.",
+        "08962F": "Use +$02 as an offset without shifting."
+      },
+      "m": 8,
+      "x": 8,
+      "role": "Player's active-state parent dispatch.",
+      "count": 2
+    },
+    {
+      "at": "08A63F",
+      "notes": {
+        "08A641": "Select substate two.",
+        "08A647": "Only bit 4 of +$87 requests the optional call.",
+        "08A657": "Word $0101 sets the type 1 scheduler gate and its neighbor.",
+        "08A66D": "Load $1E into the delay counter."
+      },
+      "m": 8,
+      "x": 8,
+      "role": "Player substate zero establishes the delay and restricts other objects.",
+      "count": 21
+    }
+  ]
+}

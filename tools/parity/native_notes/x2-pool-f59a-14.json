@@ -1,0 +1,1676 @@
+{
+  "title": "Targeting Scanner assembly and dispersal through type 0 ID $14",
+  "summary": "X2 USA 637079014421563283CDED6AEAA0604597B2E33C. The 1,427 placement tuples include 145 type 0 records, none selecting $14. The bank $80 directory still contains its five-byte bridge. The X2 catalog names enemy $3D Targeting Scanner. Its bridge and three child call sites establish the association with $14. Stage $05 stream $29E59E and package 05 both place $3D/00 at record 78, $29E7E7, group $84, at (4240,1608). The parent requests two batches of four inward pieces and later one outward batch of eight. The ordering permits a partial batch and makes the sign of the surviving parent byte significant.",
+  "sources": [
+    "EnemyExtractor/RomImage.cs",
+    "XSharp.Enemies.X2/X2ActorDispatcher.cs",
+    "docs/levels/entity-proximity-activation.md",
+    "XSharp.LevelSandbox/Assets/Levels/X2/05.xlevel",
+    "XSharp.Enemies.X2/X2ActorMotion.cs",
+    "EnemyExtractor/Data/catalog.json",
+    "MegaEDXCore/MegaEDX/MMXCore.cs",
+    "docs/bosses/X2.md"
+  ],
+  "gaps": [
+    "The vector tables use DBR $06 and low RAM uses the usual mirrors. With no interruption or competing writer the 264-pixel offsets divide by twelve into 22 movement visits. The twenty-third active visit tests equality and acknowledges arrival. This is not a display-frame observation.",
+    "A shortage can leave one to three pieces, all in the delayed group. The count cannot reach four from their own activity. The outer scatter timer still expires after 64 visits and queues release. Those pieces continue checking a raw slot byte that can outlive its owner. The actual occurrence of this condition and subsequent slot reuse require a trace.",
+    "Under the ordinary schedule with space for all requests, take the first assembly request as visit zero. Group one initializes on visit 1 and acknowledges on 24. Group two is requested on 25 and acknowledges on 49. The parent writes $FF on 49, the children queue release on 50 and clear on 51. Pauses, restricted scans and other writers can invalidate these visit counts.",
+    "At $01FA5E a second routine checks this pool and could request ID $14 without seeding the usual anchor or owner fields. It uses parameters $84, $82 and zero under DBR $06. No caller or execution of this routine was established. The scanner association is supported by its separate direct constructor.",
+    "X2ActorMotion.Step includes gravity in its ordinary actor path. The child uses the direct $00D9AF velocity integrator and preserves both velocity words. The generic projectile slots at $1318 and small effects at $1818 in X2ActorDispatcher are separate from this $1518 pool. These source comparisons do not establish a managed implementation or runtime parity."
+  ],
+  "id": "x2-pool-f59a-14",
+  "game": "X2",
+  "blocks": [
+    {
+      "at": "80F630",
+      "m": 8,
+      "x": 8,
+      "count": 2,
+      "notes": {
+        "80F630": "Call the bank $03 controller with D on the selected record. RTL returns to this bridge's RTS."
+      },
+      "role": "Type zero bridge for $14."
+    },
+    {
+      "at": "03C609",
+      "m": 8,
+      "x": 8,
+      "count": 2,
+      "notes": {
+        "03C60B": "Use the raw phase as a byte offset into three words in program bank $03."
+      },
+      "role": "Dispatch the controller by phase."
+    },
+    {
+      "at": "80CFF1",
+      "m": 8,
+      "x": 8,
+      "count": 12,
+      "notes": {
+        "80CFF5": "Save integer X and Y before calling the controller.",
+        "80D005": "Twice ID $14 is $28. This is a bank $80 indexed jump."
+      },
+      "role": "Snapshot the type 0 record and dispatch by local ID."
+    },
+    {
+      "at": "03C614",
+      "m": 8,
+      "x": 8,
+      "count": 18,
+      "notes": {
+        "03C616": "A negative parameter takes the other constructor.",
+        "03C61A": "Use a four-byte row, selected in byte X.",
+        "03C61F": "Add integer X and Y offsets to the saved center. REP also cleared carry for the first add.",
+        "03C62C": "Load two signed velocity words from the parallel table."
+      },
+      "role": "Start an inward piece."
+    },
+    {
+      "at": "03C638",
+      "m": 8,
+      "x": 8,
+      "count": 13,
+      "notes": {
+        "03C638": "Remove the top bit before forming a byte index at stride four.",
+        "03C647": "Select the outward vector table."
+      },
+      "role": "Start an outward piece at its saved center."
+    },
+    {
+      "at": "03C651",
+      "m": 16,
+      "x": 8,
+      "count": 13,
+      "notes": {
+        "03C653": "Clear the local selector and both acceleration bytes.",
+        "03C65E": "Choose sequence $0B plus the low seven parameter bits.",
+        "03C666": "Start the movement phase with step zero. No displacement occurs on this visit."
+      },
+      "role": "Common initialization."
+    },
+    {
+      "at": "03C66E",
+      "m": 8,
+      "x": 8,
+      "count": 5,
+      "notes": {
+        "03C670": "High-bit parameters bypass the inward step table.",
+        "03C674": "Both inward steps return to the same position service."
+      },
+      "role": "Select the active path by parameter sign."
+    },
+    {
+      "at": "03C67F",
+      "m": 8,
+      "x": 8,
+      "count": 10,
+      "notes": {
+        "03C685": "Any X mismatch skips the Y test.",
+        "03C68B": "Only exact integer equality on both axes acknowledges arrival.",
+        "03C68F": "Otherwise move once without snapping."
+      },
+      "role": "Test both integer coordinates before moving."
+    },
+    {
+      "at": "03C694",
+      "m": 16,
+      "x": 8,
+      "count": 8,
+      "notes": {
+        "03C698": "Switch steps before decrementing the owner byte.",
+        "03C69E": "The child remains active and stops moving."
+      },
+      "role": "Acknowledge arrival exactly once."
+    },
+    {
+      "at": "03C6A4",
+      "m": 8,
+      "x": 8,
+      "count": 8,
+      "notes": {
+        "03C6AD": "Nonnegative values include zero. A negative owner byte queues phase four, and this visit still returns to the normal tail."
+      },
+      "role": "Wait in place after arrival."
+    },
+    {
+      "at": "03C6B4",
+      "m": 8,
+      "x": 8,
+      "count": 11,
+      "notes": {
+        "03C6B6": "Parameters $80 through $83 begin moving immediately.",
+        "03C6BA": "A nonzero local step bypasses further waits.",
+        "03C6C7": "The first negative owner sample arms movement. The current visit still goes straight to the tail."
+      },
+      "role": "Delay a subset of the outward pieces."
+    },
+    {
+      "at": "03C6CD",
+      "m": 8,
+      "x": 8,
+      "count": 16,
+      "notes": {
+        "03C6E0": "The unsigned X comparison accepts offsets -32 through 287 relative to the camera.",
+        "03C6EF": "Y offsets -16 through 239 pass. Either failed test goes to the acknowledgement path."
+      },
+      "role": "Advance an outward piece before testing its window."
+    },
+    {
+      "at": "03C6F1",
+      "m": 16,
+      "x": 8,
+      "count": 8,
+      "notes": {
+        "03C6F7": "Decrement the linked byte and queue phase four without another position-service call."
+      },
+      "role": "Acknowledge leaving the window."
+    },
+    {
+      "at": "03C701",
+      "m": 16,
+      "x": 8,
+      "count": 2,
+      "notes": {
+        "03C703": "Submit the updated position."
+      },
+      "role": "Still within the window."
+    },
+    {
+      "at": "03C707",
+      "m": 8,
+      "x": 8,
+      "count": 1,
+      "notes": {
+        "03C707": "Release only on the next dispatch."
+      },
+      "role": "Final phase."
+    },
+    {
+      "at": "80CFA1",
+      "m": 8,
+      "x": 8,
+      "count": 16,
+      "notes": {
+        "80CFA6": "D addresses one record. SEP narrows A and the indices before testing occupancy.",
+        "80CFAD": "Only nonzero status calls the ordinary dispatcher.",
+        "80CFBB": "Stride $30 from $1518 to exclusive $1818 gives sixteen records."
+      },
+      "role": "Ordinary type 0 sweep."
+    },
+    {
+      "at": "00DA7D",
+      "m": 8,
+      "x": 8,
+      "count": 13,
+      "notes": {
+        "00DA82": "The allocator tests the full header word for zero.",
+        "00DA8D": "The same stride and exclusive end apply as in the scheduler.",
+        "00DA94": "On exhaustion return A one and Z clear."
+      },
+      "role": "Search for a type zero slot."
+    },
+    {
+      "at": "00DAFF",
+      "m": 16,
+      "x": 16,
+      "count": 2,
+      "notes": {
+        "00DAFF": "Set Z and narrow the accumulator. X remains a sixteen-bit address."
+      },
+      "role": "Successful allocation."
+    },
+    {
+      "at": "00DB5C",
+      "m": 8,
+      "x": 8,
+      "count": 6,
+      "notes": {
+        "00DB5E": "Clear header, local actions and the +$0E word. Anchor, owner pointer and fractions survive these stores."
+      },
+      "role": "Clear a record."
+    },
+    {
+      "at": "00D9AF",
+      "m": 8,
+      "x": 8,
+      "count": 26,
+      "notes": {
+        "00D9B4": "Add horizontal speed beginning at the fraction, then sign-extend to +$06.",
+        "00D9CA": "Subtract upward speed, including the borrow into +$09. This routine applies no gravity."
+      },
+      "role": "Apply signed 8.8 displacement."
+    },
+    {
+      "at": "00D9E2",
+      "m": 8,
+      "x": 8,
+      "count": 1,
+      "notes": {
+        "00D9E2": "The previous PLP restored the caller's register widths."
+      },
+      "role": "Movement return."
+    },
+    {
+      "at": "00D859",
+      "m": 8,
+      "x": 8,
+      "count": 18,
+      "notes": {
+        "00D868": "Use the same horizontal window as outward motion.",
+        "00D87B": "An outside result only clears the window flag here. The separate outward test is what schedules retirement."
+      },
+      "role": "Common position check."
+    },
+    {
+      "at": "03C5CC",
+      "m": 8,
+      "x": 16,
+      "count": 20,
+      "notes": {
+        "03C5CC": "Advance the owner's byte only on the successful constructor path.",
+        "03C5D3": "Write ID $14 into the allocated type 0 record.",
+        "03C5E2": "Clear bit six of the copied attributes.",
+        "03C5EB": "Copy integer X and Y as persistent anchor words.",
+        "03C5F4": "Store the direct page address as a backlink. The caller sets the parameter."
+      },
+      "role": "Initialize a child of enemy $3D."
+    },
+    {
+      "at": "80CEE1",
+      "m": 8,
+      "x": 8,
+      "count": 5,
+      "notes": {
+        "80CEE1": "Updates finish here before the later enemy pass. The selected enemy pass depends on $1F27."
+      },
+      "role": "Ordinary type zero update precedes the enemy update."
+    },
+    {
+      "at": "80CEEE",
+      "m": 8,
+      "x": 8,
+      "count": 1,
+      "notes": {
+        "80CEEE": "An enemy-created type zero record cannot run in the earlier pass of this update."
+      },
+      "role": "Call the ordinary enemy pass."
+    },
+    {
+      "at": "80D1C1",
+      "m": 8,
+      "x": 8,
+      "count": 16,
+      "notes": {
+        "80D1C6": "The fifteen enemy slots start at $0D18.",
+        "80D1D8": "Stride $40 up to exclusive $10D8."
+      },
+      "role": "Ordinary enemy sweep."
+    },
+    {
+      "at": "80D221",
+      "m": 8,
+      "x": 8,
+      "count": 4,
+      "notes": {
+        "80D225": "The producer uses a separate bank $80 directory at $FB8E."
+      },
+      "role": "Enemy ID dispatch."
+    },
+    {
+      "at": "80FD8B",
+      "m": 8,
+      "x": 8,
+      "count": 2,
+      "notes": {
+        "80FD8B": "Call the placed producer."
+      },
+      "role": "Enemy $3D bridge."
+    },
+    {
+      "at": "03C1D8",
+      "m": 8,
+      "x": 8,
+      "count": 2,
+      "notes": {
+        "03C1DA": "Use the even phase byte in bank $03."
+      },
+      "role": "Producer phase dispatch."
+    },
+    {
+      "at": "03C1E3",
+      "m": 8,
+      "x": 8,
+      "count": 12,
+      "notes": {
+        "03C1ED": "The unsigned word threshold uses twice the producer subtype. Equality arms the next update."
+      },
+      "role": "Wait for a horizontal player threshold."
+    },
+    {
+      "at": "03C1FA",
+      "m": 8,
+      "x": 8,
+      "count": 34,
+      "notes": {
+        "03C20F": "Select a per-subtype X limit, then replace both integer coordinates.",
+        "03C221": "Only subtype zero resets the local progression byte and the global byte.",
+        "03C232": "Set period 24 and mask seven before selecting action zero."
+      },
+      "role": "Initialize the placed or chained producer."
+    },
+    {
+      "at": "03C241",
+      "m": 8,
+      "x": 8,
+      "count": 2,
+      "notes": {
+        "03C243": "Action offset zero contains the inward requests. Offset four contains the outward requests."
+      },
+      "role": "Producer action dispatch."
+    },
+    {
+      "at": "03C24E",
+      "m": 8,
+      "x": 8,
+      "count": 10,
+      "notes": {
+        "03C250": "Run the current step before decrementing the outer timer.",
+        "03C257": "Shift the mask from seven to three, one and then zero. Visit 72 advances the action even if a nested step has not completed."
+      },
+      "role": "Count assembly visits independently of child success."
+    },
+    {
+      "at": "03C262",
+      "m": 8,
+      "x": 8,
+      "count": 6,
+      "notes": {
+        "03C269": "The clock and remaining mask gate the position service, not the child requests."
+      },
+      "role": "Reload and test the clock."
+    },
+    {
+      "at": "03C27D",
+      "m": 8,
+      "x": 8,
+      "count": 4,
+      "notes": {
+        "03C27D": "Reset the live count and put three into absolute scratch $0000 before the first search."
+      },
+      "role": "Begin the axial batch."
+    },
+    {
+      "at": "03C288",
+      "m": 8,
+      "x": 16,
+      "count": 12,
+      "notes": {
+        "03C288": "First failure ends the loop without retry or rollback.",
+        "03C293": "The low scratch byte plus four selects a row.",
+        "03C29F": "Advance even when every allocation failed."
+      },
+      "role": "Issue parameters seven down to four."
+    },
+    {
+      "at": "03C2A2",
+      "m": 8,
+      "x": 8,
+      "count": 5,
+      "notes": {
+        "03C2A4": "Zero selects the second batch for the next visit."
+      },
+      "role": "Wait on the first count."
+    },
+    {
+      "at": "03C2AB",
+      "m": 8,
+      "x": 8,
+      "count": 4,
+      "notes": {
+        "03C2AB": "Reset the count again. The earlier group remains stationary."
+      },
+      "role": "Begin the diagonal batch."
+    },
+    {
+      "at": "03C2B6",
+      "m": 8,
+      "x": 16,
+      "count": 10,
+      "notes": {
+        "03C2B6": "A partial batch stops at the first shortage.",
+        "03C2BE": "Use the scratch byte directly."
+      },
+      "role": "Issue parameters three down to zero."
+    },
+    {
+      "at": "03C2CD",
+      "m": 8,
+      "x": 8,
+      "count": 11,
+      "notes": {
+        "03C2D3": "Write $FF only after the second count reaches zero. Both groups observe this same sign."
+      },
+      "role": "Release both inward batches."
+    },
+    {
+      "at": "03C2E3",
+      "m": 8,
+      "x": 8,
+      "count": 20,
+      "notes": {
+        "03C2F8": "Compute $D46A plus five times the progression byte and store it as descriptor +$20."
+      },
+      "role": "Wait for a negative event byte."
+    },
+    {
+      "at": "03C30F",
+      "m": 8,
+      "x": 8,
+      "count": 1,
+      "notes": {
+        "03C30F": "Return to the independent 24-count timer."
+      },
+      "role": "No additional requests."
+    },
+    {
+      "at": "03C310",
+      "m": 8,
+      "x": 8,
+      "count": 16,
+      "notes": {
+        "03C31F": "Only when $1F1D is clear and masked player health nonzero can this check switch to action six."
+      },
+      "role": "Allow a player-contact override."
+    },
+    {
+      "at": "03C3BC",
+      "m": 8,
+      "x": 8,
+      "count": 16,
+      "notes": {
+        "03C3C8": "Advance the progression byte unless it is already two.",
+        "03C3CF": "Load 32 and mask three before selecting action four."
+      },
+      "role": "Enter scattering after the event marker."
+    },
+    {
+      "at": "03C3DC",
+      "m": 8,
+      "x": 8,
+      "count": 15,
+      "notes": {
+        "03C3DE": "Call the scatter step first.",
+        "03C3E9": "The first timer expiry sets the mask sign bit and reloads 32.",
+        "03C3FA": "Positive and negative masks admit opposite clock conditions."
+      },
+      "role": "Count scatter visits independently of the shared byte."
+    },
+    {
+      "at": "03C3FC",
+      "m": 8,
+      "x": 8,
+      "count": 4,
+      "notes": {
+        "03C401": "The low-nibble mask now requires a zero result."
+      },
+      "role": "Position tail for the second interval."
+    },
+    {
+      "at": "03C407",
+      "m": 8,
+      "x": 8,
+      "count": 3,
+      "notes": {
+        "03C409": "The second expiry selects phase four even if the nested count never equaled four."
+      },
+      "role": "Retire the producer."
+    },
+    {
+      "at": "03C412",
+      "m": 8,
+      "x": 8,
+      "count": 4,
+      "notes": {
+        "03C416": "Subtype two skips the successor."
+      },
+      "role": "Check whether another producer can be requested."
+    },
+    {
+      "at": "03C41C",
+      "m": 8,
+      "x": 16,
+      "count": 10,
+      "notes": {
+        "03C41C": "Failure still reaches the independent scatter requests.",
+        "03C423": "Publish another enemy $3D, increment the subtype, and copy the progression byte."
+      },
+      "role": "Pass the progression to a successor."
+    },
+    {
+      "at": "03C433",
+      "m": 8,
+      "x": 8,
+      "count": 4,
+      "notes": {
+        "03C433": "Reset the accepted count before requesting slot seven."
+      },
+      "role": "Begin a descending series of eight."
+    },
+    {
+      "at": "03C43E",
+      "m": 8,
+      "x": 16,
+      "count": 13,
+      "notes": {
+        "03C43E": "First failure exits the loop.",
+        "03C448": "Descending order requests $87 through $84 before $83 through $80."
+      },
+      "role": "Set bit seven on each outward parameter."
+    },
+    {
+      "at": "03C45D",
+      "m": 8,
+      "x": 8,
+      "count": 7,
+      "notes": {
+        "03C45F": "Equality to four is required, even in a partial batch.",
+        "03C465": "Store $FF and switch to an empty step."
+      },
+      "role": "Signal the four delayed pieces."
+    },
+    {
+      "at": "03C46B",
+      "m": 8,
+      "x": 8,
+      "count": 1,
+      "notes": {
+        "03C46B": "The outer countdown continues."
+      },
+      "role": "No more scatter requests."
+    },
+    {
+      "at": "03C46C",
+      "m": 8,
+      "x": 8,
+      "count": 3,
+      "notes": {
+        "03C46E": "The selected step can eventually enter the same scatter action."
+      },
+      "role": "Alternate player-contact action."
+    },
+    {
+      "at": "03C57B",
+      "m": 8,
+      "x": 8,
+      "count": 11,
+      "notes": {
+        "03C58D": "Reload 32 and three and start the same action four at step zero."
+      },
+      "role": "Alternate entry to scatter."
+    },
+    {
+      "at": "03C592",
+      "m": 8,
+      "x": 8,
+      "count": 1,
+      "notes": {
+        "03C592": "This service leaves +$35 intact."
+      },
+      "role": "Clear the producer header."
+    },
+    {
+      "at": "80CED7",
+      "m": 8,
+      "x": 8,
+      "count": 4,
+      "notes": {
+        "80CEDA": "Zero permits ordinary dispatch before the enemy pass."
+      },
+      "role": "Choose the type zero update pass."
+    },
+    {
+      "at": "80CFC3",
+      "m": 8,
+      "x": 8,
+      "count": 9,
+      "notes": {
+        "80CFCF": "Only status bit seven admits controller execution on this branch."
+      },
+      "role": "Restricted sweep."
+    },
+    {
+      "at": "80CFD6",
+      "m": 8,
+      "x": 8,
+      "count": 3,
+      "notes": {
+        "80CFD8": "An ordinary positive header may still use a position service, without advancing the controller."
+      },
+      "role": "Position-only path."
+    },
+    {
+      "at": "80CFDE",
+      "m": 8,
+      "x": 8,
+      "count": 9,
+      "notes": {
+        "80CFE1": "The global can also switch back to the ordinary tail during a scan."
+      },
+      "role": "Advance the restricted scan."
+    },
+    {
+      "at": "80D211",
+      "m": 8,
+      "x": 8,
+      "count": 8,
+      "notes": {
+        "80D215": "Store the pre-action position."
+      },
+      "role": "Save integer coordinates before enemy dispatch."
+    },
+    {
+      "at": "00D87E",
+      "m": 16,
+      "x": 8,
+      "count": 8,
+      "notes": {
+        "00D882": "Write $81 and dispatch by the local selector."
+      },
+      "role": "Position accepted."
+    },
+    {
+      "at": "03C342",
+      "m": 8,
+      "x": 8,
+      "count": 9,
+      "notes": {
+        "03C347": "Copy both player coordinates once per approach."
+      },
+      "role": "Capture an aim target."
+    },
+    {
+      "at": "03C355",
+      "m": 8,
+      "x": 8,
+      "count": 25,
+      "notes": {
+        "03C368": "Require absolute integer X and Y deltas below 24.",
+        "03C37E": "Then continue tracking the saved point for five more visits."
+      },
+      "role": "Move toward the captured point."
+    },
+    {
+      "at": "03C388",
+      "m": 8,
+      "x": 8,
+      "count": 8,
+      "notes": {
+        "03C391": "Reload fifteen before stepping into the delay."
+      },
+      "role": "Hold the approach."
+    },
+    {
+      "at": "03C399",
+      "m": 8,
+      "x": 8,
+      "count": 4,
+      "notes": {
+        "03C3A1": "At zero, sample the player again on the next approach."
+      },
+      "role": "Delay and rearm."
+    },
+    {
+      "at": "03C3A3",
+      "m": 8,
+      "x": 8,
+      "count": 12,
+      "notes": {
+        "03C3AC": "An unsigned player X at least the stored limit selects the end step."
+      },
+      "role": "Check for the next scanner site."
+    },
+    {
+      "at": "03C596",
+      "m": 8,
+      "x": 8,
+      "count": 23,
+      "notes": {
+        "03C5AE": "Supply four coordinate words to the direction service.",
+        "03C5B7": "The direction times four selects two signed velocities before the same integrator used by the pieces."
+      },
+      "role": "Produce movement from saved player coordinates."
+    },
+    {
+      "at": "03C481",
+      "m": 8,
+      "x": 8,
+      "count": 20,
+      "notes": {
+        "03C490": "Write $7F to the type zero sweep switch. Set the producer header to $80 so it can continue in restricted mode."
+      },
+      "role": "Player contact selects restricted scans."
+    },
+    {
+      "at": "03C4B5",
+      "m": 8,
+      "x": 8,
+      "count": 8,
+      "notes": {
+        "03C4C0": "Change X by at most one pixel until equal."
+      },
+      "role": "Approach the player by integer X."
+    },
+    {
+      "at": "03C4C5",
+      "m": 16,
+      "x": 8,
+      "count": 9,
+      "notes": {
+        "03C4CE": "If Y differs, apply the same one-pixel approach."
+      },
+      "role": "Update X and test Y."
+    },
+    {
+      "at": "03C4D5",
+      "m": 16,
+      "x": 8,
+      "count": 15,
+      "notes": {
+        "03C4DD": "Any movement defers the next step by a visit."
+      },
+      "role": "Wait for exact alignment."
+    },
+    {
+      "at": "03C4F5",
+      "m": 8,
+      "x": 8,
+      "count": 16,
+      "notes": {
+        "03C502": "At sixteen, set a sixty-visit hold."
+      },
+      "role": "Advance three linked counters."
+    },
+    {
+      "at": "03C518",
+      "m": 8,
+      "x": 8,
+      "count": 12,
+      "notes": {
+        "03C528": "The normal sequence increments the global until it equals three."
+      },
+      "role": "Update the shared progression."
+    },
+    {
+      "at": "03C533",
+      "m": 8,
+      "x": 8,
+      "count": 27,
+      "notes": {
+        "03C540": "The decremented byte must reach zero before restoring the scan switches.",
+        "03C555": "Clear the type zero restriction and resume the ordinary producer status."
+      },
+      "role": "Restore ordinary passes."
+    },
+    {
+      "at": "03C5FA",
+      "m": 8,
+      "x": 8,
+      "count": 7,
+      "notes": {
+        "03C5FE": "A nonzero low seven bits clear the byte before the service."
+      },
+      "role": "Consume a pending low event value."
+    },
+    {
+      "at": "01FA5E",
+      "m": 8,
+      "x": 8,
+      "count": 9,
+      "notes": {
+        "01FA63": "Check occupied header words in the same $1518 pool.",
+        "01FA6E": "Return on an existing $14."
+      },
+      "role": "Separate candidate for the same local selector."
+    },
+    {
+      "at": "01FA74",
+      "m": 16,
+      "x": 16,
+      "count": 8,
+      "notes": {
+        "01FA7F": "After the last record, load a word index of two before narrowing both registers."
+      },
+      "role": "Scan remaining records."
+    },
+    {
+      "at": "01FA84",
+      "m": 8,
+      "x": 8,
+      "count": 1,
+      "notes": {
+        "01FA84": "The allocator changes the index width."
+      },
+      "role": "Request a candidate slot."
+    },
+    {
+      "at": "01FA88",
+      "m": 8,
+      "x": 16,
+      "count": 9,
+      "notes": {
+        "01FA8F": "Publish type zero ID $14.",
+        "01FA95": "Store only the table argument here. This path lacks the scanner constructor's anchor and backlink stores."
+      },
+      "role": "A second static ID writer."
+    }
+  ],
+  "fields": [
+    {
+      "base": "Type 0 slot",
+      "offset": "+$01",
+      "size": 1,
+      "meaning": "Even offset zero, two or four into the main table.",
+      "refs": [
+        "03C609"
+      ]
+    },
+    {
+      "base": "Type 0 slot",
+      "offset": "+$02",
+      "size": 1,
+      "meaning": "Inward step zero moves, two waits. In the delayed outward path zero waits, one admits movement.",
+      "refs": [
+        "03C668",
+        "03C672",
+        "03C698",
+        "03C6B8",
+        "03C6C7"
+      ]
+    },
+    {
+      "base": "Type 0 slot",
+      "offset": "+$0B",
+      "size": 1,
+      "meaning": "Bit seven selects outward motion. The low seven bits select a vector and a sequence.",
+      "refs": [
+        "03C614",
+        "03C638",
+        "03C659",
+        "03C66E",
+        "03C6B4"
+      ]
+    },
+    {
+      "base": "Type 0 slot",
+      "offset": "+$29",
+      "size": 4,
+      "meaning": "Integer X and Y of the center, stored as two little-endian words. These values remain the inward target.",
+      "refs": [
+        "03C61D",
+        "03C624",
+        "03C683",
+        "03C689",
+        "03C5EB",
+        "03C5F0"
+      ]
+    },
+    {
+      "base": "Type 0 slot",
+      "offset": "+$2D",
+      "size": 2,
+      "meaning": "Owner address in low RAM, used without a generation or ID check.",
+      "refs": [
+        "03C69C",
+        "03C6A6",
+        "03C6BE",
+        "03C6F5",
+        "03C5F4"
+      ]
+    },
+    {
+      "base": "Owner slot",
+      "offset": "+$35",
+      "size": 1,
+      "meaning": "The incoming pieces decrement on exact arrival. The outgoing pieces decrement on window exit. The sign bit also controls waiting.",
+      "refs": [
+        "03C69E",
+        "03C6A8",
+        "03C6C0",
+        "03C6F7",
+        "03C5CC",
+        "03C27D",
+        "03C2AB",
+        "03C2D3",
+        "03C433",
+        "03C45D",
+        "03C465"
+      ]
+    },
+    {
+      "base": "Type 0 slot",
+      "offset": "+$1A",
+      "size": 4,
+      "meaning": "Signed 8.8 horizontal and upward velocity words.",
+      "refs": [
+        "03C62F",
+        "03C634",
+        "03C64A",
+        "03C64F"
+      ]
+    },
+    {
+      "base": "Low RAM",
+      "offset": "$1E5D",
+      "size": 2,
+      "meaning": "Camera X for outward culling.",
+      "refs": [
+        "03C6D6"
+      ]
+    },
+    {
+      "base": "Low RAM",
+      "offset": "$1E60",
+      "size": 2,
+      "meaning": "Camera Y for outward culling.",
+      "refs": [
+        "03C6E5"
+      ]
+    },
+    {
+      "base": "Type 0 slot",
+      "offset": "+$0A",
+      "size": 1,
+      "meaning": "Pool-local selector $14 set by the shared constructor.",
+      "refs": [
+        "03C5D3",
+        "80D001"
+      ]
+    },
+    {
+      "base": "Type 0 slot",
+      "offset": "+$11",
+      "size": 1,
+      "meaning": "Owner flags with bit six cleared.",
+      "refs": [
+        "03C5E0",
+        "03C5E2",
+        "03C5E4"
+      ]
+    },
+    {
+      "base": "Type 0 slot",
+      "offset": "+$04",
+      "size": 3,
+      "meaning": "Fraction followed by the X word. The initial stores change the integer bytes only.",
+      "refs": [
+        "03C622",
+        "03C641",
+        "00D9B2",
+        "00D9C3"
+      ]
+    },
+    {
+      "base": "Type 0 slot",
+      "offset": "+$07",
+      "size": 3,
+      "meaning": "Fraction followed by the Y word. Upward speed is subtracted.",
+      "refs": [
+        "03C62A",
+        "03C645",
+        "00D9C8",
+        "00D9DF"
+      ]
+    },
+    {
+      "base": "Type 0 slot",
+      "offset": "+$0E",
+      "size": 1,
+      "meaning": "Window status. A negative owner counter and this flag have independent roles.",
+      "refs": [
+        "00D87B",
+        "80CFFF"
+      ]
+    },
+    {
+      "base": "Inward positions",
+      "offset": "$86D491",
+      "size": 32,
+      "meaning": "Eight integer X,Y pairs. Rows zero through three select the corners of a square centered on the saved coordinates with half-span 264. The remaining rows select top, left, bottom and right.",
+      "refs": [
+        "03C61F",
+        "03C627"
+      ]
+    },
+    {
+      "base": "Inward velocities",
+      "offset": "$86D4B1",
+      "size": 32,
+      "meaning": "Eight signed X,up pairs at stride four. Every displaced axis moves twelve pixels per step toward the anchor. Fixed integer steps preserve the initial fractions.",
+      "refs": [
+        "03C62C",
+        "03C631"
+      ]
+    },
+    {
+      "base": "Outward velocities",
+      "offset": "$86D4D1",
+      "size": 32,
+      "meaning": "Eight four-byte vectors negate the corresponding inward vectors. The first four move diagonally and the last four move along a single axis.",
+      "refs": [
+        "03C647",
+        "03C64C"
+      ]
+    },
+    {
+      "base": "Enemy $3D",
+      "offset": "+$0B",
+      "size": 1,
+      "meaning": "The only direct placement uses zero. The chain increments this argument until two.",
+      "refs": [
+        "03C1E7",
+        "03C204",
+        "03C412",
+        "03C429"
+      ]
+    },
+    {
+      "base": "Enemy $3D",
+      "offset": "+$33",
+      "size": 1,
+      "meaning": "Descriptor and sequence progression. A successor receives its current byte.",
+      "refs": [
+        "03C221",
+        "03C2F6",
+        "03C3C4",
+        "03C42E"
+      ]
+    },
+    {
+      "base": "Enemy $3D",
+      "offset": "+$36",
+      "size": 1,
+      "meaning": "Outer countdown of 24 or 32 updates.",
+      "refs": [
+        "03C232",
+        "03C253",
+        "03C264",
+        "03C3CF",
+        "03C3E1",
+        "03C3EF"
+      ]
+    },
+    {
+      "base": "Enemy $3D",
+      "offset": "+$37",
+      "size": 1,
+      "meaning": "Outer phase mask. Shifts toward zero during assembly and sets bit seven during scattering.",
+      "refs": [
+        "03C236",
+        "03C257",
+        "03C3D3",
+        "03C3EB"
+      ]
+    },
+    {
+      "base": "Enemy $3D",
+      "offset": "+$38",
+      "size": 4,
+      "meaning": "Player X and Y sampled once per approach.",
+      "refs": [
+        "03C347",
+        "03C34C",
+        "03C5A2",
+        "03C5A7"
+      ]
+    },
+    {
+      "base": "Enemy $3D",
+      "offset": "+$3C",
+      "size": 2,
+      "meaning": "Player X limit for entering the end step. The three subtype values are 4464, 4864 and 5344.",
+      "refs": [
+        "03C20C",
+        "03C20F",
+        "03C3A8"
+      ]
+    },
+    {
+      "base": "Low RAM",
+      "offset": "$1F28",
+      "size": 1,
+      "meaning": "Zero selects the ordinary type zero scan. The contact action can set $7F until it restores the pass.",
+      "refs": [
+        "80CED7",
+        "80CFB0",
+        "03C490",
+        "03C555"
+      ]
+    },
+    {
+      "base": "Low RAM",
+      "offset": "$1F59",
+      "size": 1,
+      "meaning": "Cleared on producer subtype zero and incremented by the contact action while it differs from three.",
+      "refs": [
+        "03C223",
+        "03C523",
+        "03C52B"
+      ]
+    },
+    {
+      "base": "Site table",
+      "offset": "$86D479",
+      "size": 12,
+      "meaning": "Subtype-indexed X,Y words are (4240,1608), (4560,1608) and (4912,1608). The last two are possible chained locations.",
+      "refs": [
+        "03C211",
+        "03C216"
+      ]
+    },
+    {
+      "base": "Player X thresholds",
+      "offset": "$86D485",
+      "size": 6,
+      "meaning": "Three unsigned entry limits 4184, 4496 and 4856. Each arms setup on a later update.",
+      "refs": [
+        "03C1E7",
+        "03C1F0"
+      ]
+    },
+    {
+      "base": "Enemy $3D",
+      "offset": "+$34",
+      "size": 1,
+      "meaning": "Five-step movement extension, fifteen-step delay or sixty-step contact hold.",
+      "refs": [
+        "03C37E",
+        "03C391",
+        "03C39D",
+        "03C508",
+        "03C51F"
+      ]
+    }
+  ],
+  "pointers": [
+    {
+      "at": "80F5C2",
+      "width": 2,
+      "bank": "80",
+      "target": "80F630",
+      "use": "80D005",
+      "meaning": "Type zero directory word at $F59A plus $28."
+    },
+    {
+      "at": "80F631",
+      "width": 3,
+      "bank": "03",
+      "target": "03C609",
+      "use": "80F630",
+      "meaning": "Long call to the controller."
+    },
+    {
+      "at": "03C60E",
+      "width": 2,
+      "bank": "03",
+      "target": "03C614",
+      "use": "03C60B",
+      "meaning": "Initialize position and speed."
+    },
+    {
+      "at": "03C610",
+      "width": 2,
+      "bank": "03",
+      "target": "03C66E",
+      "use": "03C60B",
+      "meaning": "Move or wait."
+    },
+    {
+      "at": "03C612",
+      "width": 2,
+      "bank": "03",
+      "target": "03C707",
+      "use": "03C60B",
+      "meaning": "Clear this slot."
+    },
+    {
+      "at": "03C67B",
+      "width": 2,
+      "bank": "03",
+      "target": "03C67F",
+      "use": "03C674",
+      "meaning": "Approach the center."
+    },
+    {
+      "at": "03C67D",
+      "width": 2,
+      "bank": "03",
+      "target": "03C6A4",
+      "use": "03C674",
+      "meaning": "Wait for the owner signal."
+    },
+    {
+      "at": "80CFAE",
+      "width": 2,
+      "bank": "80",
+      "target": "80CFF1",
+      "use": "80CFAD",
+      "meaning": "Snapshot and dispatch an occupied record."
+    },
+    {
+      "at": "03C708",
+      "width": 3,
+      "bank": "00",
+      "target": "00DB5C",
+      "use": "03C707",
+      "meaning": "Retire a piece."
+    },
+    {
+      "at": "03C690",
+      "width": 3,
+      "bank": "00",
+      "target": "00D9AF",
+      "use": "03C68F",
+      "meaning": "Move inward."
+    },
+    {
+      "at": "03C6CE",
+      "width": 3,
+      "bank": "00",
+      "target": "00D9AF",
+      "use": "03C6CD",
+      "meaning": "Move outward."
+    },
+    {
+      "at": "03C66B",
+      "width": 3,
+      "bank": "00",
+      "target": "00D859",
+      "use": "03C66A",
+      "meaning": "Initial position check."
+    },
+    {
+      "at": "03C678",
+      "width": 3,
+      "bank": "00",
+      "target": "00D859",
+      "use": "03C677",
+      "meaning": "Inward tail including the wait."
+    },
+    {
+      "at": "03C6CA",
+      "width": 3,
+      "bank": "00",
+      "target": "00D859",
+      "use": "03C6C9",
+      "meaning": "Delayed outward tail."
+    },
+    {
+      "at": "03C704",
+      "width": 3,
+      "bank": "00",
+      "target": "00D859",
+      "use": "03C703",
+      "meaning": "Outward in-window tail."
+    },
+    {
+      "at": "80CEE2",
+      "width": 2,
+      "bank": "80",
+      "target": "80CFA1",
+      "use": "80CEE1",
+      "meaning": "Run active type zero slots."
+    },
+    {
+      "at": "80CEEF",
+      "width": 2,
+      "bank": "80",
+      "target": "80D1C1",
+      "use": "80CEEE",
+      "meaning": "Run active enemies."
+    },
+    {
+      "at": "80FC08",
+      "width": 2,
+      "bank": "80",
+      "target": "80FD8B",
+      "use": "80D225",
+      "meaning": "Enemy directory plus twice $3D."
+    },
+    {
+      "at": "80FD8C",
+      "width": 3,
+      "bank": "03",
+      "target": "03C1D8",
+      "use": "80FD8B",
+      "meaning": "Producer controller."
+    },
+    {
+      "at": "03C1DD",
+      "width": 2,
+      "bank": "03",
+      "target": "03C1E3",
+      "use": "03C1DA",
+      "meaning": "Wait and initialize."
+    },
+    {
+      "at": "03C1DF",
+      "width": 2,
+      "bank": "03",
+      "target": "03C241",
+      "use": "03C1DA",
+      "meaning": "Run the four actions."
+    },
+    {
+      "at": "03C1E1",
+      "width": 2,
+      "bank": "03",
+      "target": "03C592",
+      "use": "03C1DA",
+      "meaning": "Release the producer."
+    },
+    {
+      "at": "03C246",
+      "width": 2,
+      "bank": "03",
+      "target": "03C24E",
+      "use": "03C243",
+      "meaning": "Assemble."
+    },
+    {
+      "at": "03C248",
+      "width": 2,
+      "bank": "03",
+      "target": "03C310",
+      "use": "03C243",
+      "meaning": "Operate and test player contact."
+    },
+    {
+      "at": "03C24A",
+      "width": 2,
+      "bank": "03",
+      "target": "03C3DC",
+      "use": "03C243",
+      "meaning": "Create the next producer and scatter."
+    },
+    {
+      "at": "03C24C",
+      "width": 2,
+      "bank": "03",
+      "target": "03C46C",
+      "use": "03C243",
+      "meaning": "Handle player contact."
+    },
+    {
+      "at": "03C271",
+      "width": 2,
+      "bank": "03",
+      "target": "03C27D",
+      "use": "03C250",
+      "meaning": "Request four axial pieces."
+    },
+    {
+      "at": "03C273",
+      "width": 2,
+      "bank": "03",
+      "target": "03C2A2",
+      "use": "03C250",
+      "meaning": "Wait for the axial count."
+    },
+    {
+      "at": "03C275",
+      "width": 2,
+      "bank": "03",
+      "target": "03C2AB",
+      "use": "03C250",
+      "meaning": "Request four diagonal pieces."
+    },
+    {
+      "at": "03C277",
+      "width": 2,
+      "bank": "03",
+      "target": "03C2CD",
+      "use": "03C250",
+      "meaning": "Wait for the diagonal count."
+    },
+    {
+      "at": "03C279",
+      "width": 2,
+      "bank": "03",
+      "target": "03C2E3",
+      "use": "03C250",
+      "meaning": "Install a descriptor."
+    },
+    {
+      "at": "03C27B",
+      "width": 2,
+      "bank": "03",
+      "target": "03C30F",
+      "use": "03C250",
+      "meaning": "Wait for outer expiry."
+    },
+    {
+      "at": "03C40C",
+      "width": 2,
+      "bank": "03",
+      "target": "03C412",
+      "use": "03C3DE",
+      "meaning": "Attempt a successor and create outward pieces."
+    },
+    {
+      "at": "03C40E",
+      "width": 2,
+      "bank": "03",
+      "target": "03C45D",
+      "use": "03C3DE",
+      "meaning": "Check the count."
+    },
+    {
+      "at": "03C410",
+      "width": 2,
+      "bank": "03",
+      "target": "03C46B",
+      "use": "03C3DE",
+      "meaning": "Wait for outer expiry."
+    },
+    {
+      "at": "03C285",
+      "width": 3,
+      "bank": "00",
+      "target": "00DA7D",
+      "use": "03C284",
+      "meaning": "Request a type zero slot."
+    },
+    {
+      "at": "03C2B3",
+      "width": 3,
+      "bank": "00",
+      "target": "00DA7D",
+      "use": "03C2B2",
+      "meaning": "Request a type zero slot."
+    },
+    {
+      "at": "03C43B",
+      "width": 3,
+      "bank": "00",
+      "target": "00DA7D",
+      "use": "03C43A",
+      "meaning": "Request a type zero slot."
+    },
+    {
+      "at": "03C28B",
+      "width": 2,
+      "bank": "03",
+      "target": "03C5CC",
+      "use": "03C28A",
+      "meaning": "Count and seed this child."
+    },
+    {
+      "at": "03C2B9",
+      "width": 2,
+      "bank": "03",
+      "target": "03C5CC",
+      "use": "03C2B8",
+      "meaning": "Count and seed this child."
+    },
+    {
+      "at": "03C441",
+      "width": 2,
+      "bank": "03",
+      "target": "03C5CC",
+      "use": "03C440",
+      "meaning": "Count and seed this child."
+    },
+    {
+      "at": "80CEDD",
+      "width": 2,
+      "bank": "80",
+      "target": "80CFC3",
+      "use": "80CEDC",
+      "meaning": "Run the restricted scan."
+    },
+    {
+      "at": "80CFD2",
+      "width": 2,
+      "bank": "80",
+      "target": "80CFFB",
+      "use": "80CFD1",
+      "meaning": "Restricted entry after the snapshot."
+    },
+    {
+      "at": "80D1CE",
+      "width": 2,
+      "bank": "80",
+      "target": "80D211",
+      "use": "80D1CD",
+      "meaning": "Run one enemy slot."
+    },
+    {
+      "at": "03C356",
+      "width": 2,
+      "bank": "03",
+      "target": "03C596",
+      "use": "03C355",
+      "meaning": "Advance toward the saved point."
+    },
+    {
+      "at": "03C389",
+      "width": 2,
+      "bank": "03",
+      "target": "03C596",
+      "use": "03C388",
+      "meaning": "Continue approaching."
+    },
+    {
+      "at": "03C5C4",
+      "width": 3,
+      "bank": "00",
+      "target": "00D9AF",
+      "use": "03C5C3",
+      "meaning": "Integrate producer motion."
+    },
+    {
+      "at": "03C338",
+      "width": 2,
+      "bank": "03",
+      "target": "03C342",
+      "use": "03C312",
+      "meaning": "Capture a target."
+    },
+    {
+      "at": "03C33A",
+      "width": 2,
+      "bank": "03",
+      "target": "03C355",
+      "use": "03C312",
+      "meaning": "Approach it."
+    },
+    {
+      "at": "03C33C",
+      "width": 2,
+      "bank": "03",
+      "target": "03C388",
+      "use": "03C312",
+      "meaning": "Continue briefly."
+    },
+    {
+      "at": "03C33E",
+      "width": 2,
+      "bank": "03",
+      "target": "03C399",
+      "use": "03C312",
+      "meaning": "Wait before recapturing."
+    },
+    {
+      "at": "03C340",
+      "width": 2,
+      "bank": "03",
+      "target": "03C3BC",
+      "use": "03C312",
+      "meaning": "Begin the scatter transition."
+    },
+    {
+      "at": "03C475",
+      "width": 2,
+      "bank": "03",
+      "target": "03C481",
+      "use": "03C46E",
+      "meaning": "Freeze ordinary passes."
+    },
+    {
+      "at": "03C477",
+      "width": 2,
+      "bank": "03",
+      "target": "03C4B5",
+      "use": "03C46E",
+      "meaning": "Align."
+    },
+    {
+      "at": "03C479",
+      "width": 2,
+      "bank": "03",
+      "target": "03C4F5",
+      "use": "03C46E",
+      "meaning": "Count up."
+    },
+    {
+      "at": "03C47B",
+      "width": 2,
+      "bank": "03",
+      "target": "03C518",
+      "use": "03C46E",
+      "meaning": "Hold."
+    },
+    {
+      "at": "03C47D",
+      "width": 2,
+      "bank": "03",
+      "target": "03C533",
+      "use": "03C46E",
+      "meaning": "Count down."
+    },
+    {
+      "at": "03C47F",
+      "width": 2,
+      "bank": "03",
+      "target": "03C57B",
+      "use": "03C46E",
+      "meaning": "Enter scatter."
+    },
+    {
+      "at": "03C51D",
+      "width": 2,
+      "bank": "03",
+      "target": "03C5FA",
+      "use": "03C51C",
+      "meaning": "Check the event marker."
+    },
+    {
+      "at": "01FA85",
+      "width": 3,
+      "bank": "00",
+      "target": "00DA7D",
+      "use": "01FA84",
+      "meaning": "Allocate in the same pool."
+    }
+  ]
+}

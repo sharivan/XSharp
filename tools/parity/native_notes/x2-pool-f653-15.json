@@ -1,0 +1,828 @@
+{
+  "id": "x2-pool-f653-15",
+  "game": "X2",
+  "title": "Scene follower linked 28 pixels above its parent",
+  "summary": "Static X2 USA SHA-1 637079014421563283CDED6AEAA0604597B2E33C. No direct type 1 id $15 placement was found in the 13 stage packages or the placement index. The two stage 00 type 2 id $07 placements at indices 38 and 45 can lead through type 2 id $06 to a five-member type 0 id $09 group. Only member two attempts this scene allocation, after an additional main-pool request. Both scene scans dispatch through $F653 and preserve the distinction between a scene id and equal-valued ids in other pools. The local phase runs before the shared attachment check. A nonzero word at the linked record permits a copy of its integer X and integer Y minus 28. A zero word retires the follower. The ordinary and restricted callers establish 8-bit A and indices at entry. Bank $80 is the ROM mirror of $00. The progression lookup uses DBR $06 from the boot setup at $00:8038..803B. The indexed state calls use the program bank.",
+  "sources": [
+    "MegaEDXCore/MegaEDX/MMXCore.cs",
+    "docs/parity/native-code/x2/x2-service-00d834.md",
+    "docs/parity/native-code/x2/x2-proximity.md",
+    "docs/parity/native-code/x2/x2-boot-scheduler.md",
+    "XSharp.LevelSandbox/Assets/Levels/X2/00.xlevel",
+    "docs/levels/x2-event-review.md",
+    "docs/parity/native-code/x2/x2-event-06.md",
+    "docs/parity/native-code/x2/x2-event-07.md"
+  ],
+  "blocks": [
+    {
+      "at": "80D008",
+      "m": 8,
+      "x": 8,
+      "role": "Ordinary scene scan, forty records.",
+      "notes": {
+        "80D00A": "Begin at $1818.",
+        "80D00D": "Install the current record as D.",
+        "80D00E": "Force byte A and indices.",
+        "80D012": "Skip status zero.",
+        "80D016": "Clear bit 7 of the current display marker.",
+        "80D01A": "Double the local scene selector.",
+        "80D01C": "JSR through the word at $F653 + 2*selector in the program bank.",
+        "80D022": "The slot stride is $20 bytes.",
+        "80D028": "Continue below the exclusive $1D18 boundary."
+      },
+      "count": 19
+    },
+    {
+      "at": "80D02D",
+      "m": 8,
+      "x": 8,
+      "role": "Restricted scene scan with a status-bit gate.",
+      "notes": {
+        "80D032": "Set D from the slot address.",
+        "80D033": "Byte A and indices before checking eligibility.",
+        "80D037": "Skip a free record.",
+        "80D039": "Positive status bypasses the type handler.",
+        "80D03D": "Clear the old marker's sign bit for a negative status.",
+        "80D041": "Double the scene selector.",
+        "80D043": "The same word table is used here.",
+        "80D046": "Advance directly to the loop tail."
+      },
+      "count": 14
+    },
+    {
+      "at": "80D048",
+      "m": 8,
+      "x": 8,
+      "role": "Presentation-only branch and common iteration tail.",
+      "notes": {
+        "80D04A": "Skip the display service unless the old marker has bit 7 set.",
+        "80D04C": "Submit through the narrow camera gate without executing scene logic.",
+        "80D053": "Step to the next record.",
+        "80D059": "Repeat within the same forty-slot pool.",
+        "80D05B": "Restore byte widths."
+      },
+      "count": 10
+    },
+    {
+      "at": "80F740",
+      "m": 8,
+      "x": 8,
+      "role": "Bridge for scene selector $15.",
+      "notes": {
+        "80F740": "Long call into bank $02 with D pointing at the scene record.",
+        "80F744": "Resume the scan after a normal or tail-called long return."
+      },
+      "count": 2
+    },
+    {
+      "at": "02E268",
+      "m": 8,
+      "x": 8,
+      "role": "Run the phase handler, then check the link and align the follower.",
+      "notes": {
+        "02E268": "Use the phase as an even byte offset.",
+        "02E26A": "Call one of four word entries at $02:E294. The code after this JSR is common to their normal returns.",
+        "02E26D": "Use 16-bit A and indices for link validation and coordinates.",
+        "02E26F": "Read the absolute low-memory link from scene +$1A.",
+        "02E271": "Read both status and state bytes in the linked record as one word.",
+        "02E274": "Zero retires the follower. There is no local owner id comparison.",
+        "02E279": "Copy integer X only.",
+        "02E27F": "SEC before subtraction gives linked Y minus exactly 28, modulo 65536.",
+        "02E282": "Store that integer Y in the scene record.",
+        "02E284": "Restore byte widths.",
+        "02E286": "Tail-call narrow camera admission on the aligned position."
+      },
+      "count": 14
+    },
+    {
+      "at": "02E28A",
+      "m": 16,
+      "x": 16,
+      "role": "Retire on an empty linked header.",
+      "notes": {
+        "02E28A": "Restore byte A and indices.",
+        "02E28C": "Clear both local state bytes before calling the shared service.",
+        "02E290": "Tail-call the common header clearer."
+      },
+      "count": 4
+    },
+    {
+      "at": "02E29C",
+      "m": 8,
+      "x": 8,
+      "role": "Initialize the follower and immediately enter its wait check.",
+      "notes": {
+        "02E29E": "Set phase two before testing the first linked value.",
+        "02E2A4": "Use the slot binding at $7F:8220.",
+        "02E2AA": "Remove bits $30 from the corresponding attributes.",
+        "02E2AC": "Install masked attributes.",
+        "02E2B0": "Choose queue selector four.",
+        "02E2B2": "Initialize the last sampled byte to zero.",
+        "02E2B4": "Initialize the progression index to zero.",
+        "02E2B8": "Set assembly selector $21.",
+        "02E2BC": "Select animation zero. The service saves P and DBR and restores both at $08:C6D8..C6DA. Continue directly into the phase-two comparison."
+      },
+      "count": 15
+    },
+    {
+      "at": "02E2C0",
+      "m": 8,
+      "x": 8,
+      "role": "Wait for a different linked byte, leaving the current pose untouched.",
+      "notes": {
+        "02E2C0": "Use a word X to follow the link.",
+        "02E2C4": "Read linked +$2B before the common header validation.",
+        "02E2C9": "An equal value leaves phase two selected. Neither equality nor mismatch advances animation here.",
+        "02E2CD": "A difference schedules phase four. The sampled byte is not updated yet.",
+        "02E2CF": "Restore byte indices before returning."
+      },
+      "count": 9
+    },
+    {
+      "at": "02E2D2",
+      "m": 8,
+      "x": 8,
+      "role": "Check the old animation flag before changing sequence.",
+      "notes": {
+        "02E2D4": "If bit 7 is clear, tick the existing animation and return.",
+        "02E2DA": "With bit 7 set, any index other than two advances the progression.",
+        "02E2DE": "At index two, the next terminal marker schedules phase six. No tick occurs on this branch."
+      },
+      "count": 8
+    },
+    {
+      "at": "02E2E1",
+      "m": 8,
+      "x": 8,
+      "role": "Advance the progression and sample the link at the marker.",
+      "notes": {
+        "02E2E1": "Normal progression increments only from zero to one and one to two.",
+        "02E2E5": "With DBR $06, the two reachable reads at $E911 and $E912 give selectors one and two.",
+        "02E2E8": "Select the next animation. The service preserves entry widths.",
+        "02E2EC": "Widen X to reread the link.",
+        "02E2F0": "Sample the linked byte now. Several changes during an animation can collapse into one sample.",
+        "02E2F3": "Replace +$1C with this current value.",
+        "02E2F7": "Return to phase two after the tick below.",
+        "02E2F9": "Restore byte indices.",
+        "02E2FB": "Advance the animation on the same update as selection. This entry also serves ordinary phase-four ticks."
+      },
+      "count": 13
+    },
+    {
+      "at": "02E300",
+      "m": 8,
+      "x": 8,
+      "role": "Clear local state and return to common processing.",
+      "notes": {
+        "02E300": "Clear +$02 and +$03.",
+        "02E304": "JSL clears three words without erasing the +$1A link. This is a returning call, unlike the invalid-link tail jump.",
+        "02E308": "Return to $02:E26D. If the linked header is still nonzero, the position and display path still runs on this clearing update."
+      },
+      "count": 4
+    },
+    {
+      "at": "00DB5C",
+      "m": 8,
+      "x": 8,
+      "role": "Identify exactly which local fields are cleared.",
+      "notes": {
+        "00DB5C": "Widen A for three zero stores.",
+        "00DB5E": "Clear status and phase together.",
+        "00DB60": "Clear +$02 and +$03.",
+        "00DB62": "Clear +$0E and +$0F. The link at +$1A is outside the cleared region.",
+        "00DB64": "Narrow A and return to the long-call continuation."
+      },
+      "count": 6
+    },
+    {
+      "at": "80D001",
+      "m": 8,
+      "x": 8,
+      "role": "Identify the dynamic creator in a different pool.",
+      "notes": {
+        "80D001": "Read type 0 id after the byte-mode setup at $80:CFFB.",
+        "80D003": "Double the id for a word table.",
+        "80D005": "Jump through $F59A using the program bank."
+      },
+      "count": 4
+    },
+    {
+      "at": "80F5F9",
+      "m": 8,
+      "x": 8,
+      "role": "Bridge to the creating actor.",
+      "notes": {
+        "80F5F9": "This caller has its own $30-byte item record at $1518 + $30*i.",
+        "80F5FD": "Resume the outer scan after RTL."
+      },
+      "count": 2
+    },
+    {
+      "at": "07F22A",
+      "m": 8,
+      "x": 8,
+      "role": "Dispatch the item phase.",
+      "notes": {
+        "07F22C": "Use an even offset into four words."
+      },
+      "count": 2
+    },
+    {
+      "at": "07F259",
+      "m": 8,
+      "x": 8,
+      "role": "The creating member starts with a zero signal and a six-visit stagger.",
+      "notes": {
+        "07F25C": "Compute 2*(member+1) in byte arithmetic.",
+        "07F25D": "Initialize the stagger countdown.",
+        "07F25F": "Preserve the same value for motion setup.",
+        "07F263": "Clear the +$2B byte observed by this scene.",
+        "07F267": "Clear the auxiliary word.",
+        "07F26D": "Select phase two."
+      },
+      "count": 13
+    },
+    {
+      "at": "07F270",
+      "m": 8,
+      "x": 8,
+      "role": "Predecrement the stagger count.",
+      "notes": {
+        "07F272": "Only zero selects the transition. Otherwise return."
+      },
+      "count": 3
+    },
+    {
+      "at": "07F275",
+      "m": 8,
+      "x": 8,
+      "role": "Schedule the active phase.",
+      "notes": {
+        "07F277": "Set phase four.",
+        "07F279": "Clear the active substate and its adjacent byte."
+      },
+      "count": 5
+    },
+    {
+      "at": "07F27E",
+      "m": 8,
+      "x": 8,
+      "role": "Choose the active item behavior.",
+      "notes": {
+        "07F280": "Word dispatch through $F2A4. Substate zero attempts creation, and substate two eventually changes the observed byte."
+      },
+      "count": 2
+    },
+    {
+      "at": "07F2B0",
+      "m": 8,
+      "x": 8,
+      "role": "The main actor request gates the entire scene allocation.",
+      "notes": {
+        "07F2B4": "Only member two enters this path.",
+        "07F2BB": "An unsigned $1F61 of three or greater bypasses both requests and still enters motion setup.",
+        "07F2BD": "Use word X for the slot address.",
+        "07F2BF": "Request a $40-byte main record in [$0D18,$10D8). Both outcomes retain 16-bit indices.",
+        "07F2C3": "Z set enters the main actor setup.",
+        "07F2C5": "Failure returns with byte A and word indices. The item substate remains zero for another visit."
+      },
+      "count": 10
+    },
+    {
+      "at": "07F2C6",
+      "m": 8,
+      "x": 16,
+      "role": "Create the main actor, then independently try to link the scene to the item.",
+      "notes": {
+        "07F2C8": "TDC reads the creating item's address.",
+        "07F2C9": "Give the main actor a link at +$33.",
+        "07F2CE": "Copy integer X.",
+        "07F2D3": "Copy integer Y.",
+        "07F2DA": "Activate the main slot.",
+        "07F2DF": "Main pool selector $13.",
+        "07F2E2": "Zero the main parameter and three local state bytes.",
+        "07F2F0": "Copy the item's group index to main +$36.",
+        "07F2F3": "Request a scene slot. The allocator tests zero header words in [$1818,$1D18) with stride $20 and returns byte A and word indices.",
+        "07F2F7": "Failure skips scene setup and enters motion. No rollback of the claimed main actor.",
+        "07F2FB": "TDC still identifies the item because the allocator returned X without changing D.",
+        "07F2FC": "Store the item address at scene +$1A. The new main actor is a sibling, not this link target.",
+        "07F301": "Copy initial integer X before the follower's own updates.",
+        "07F306": "Copy initial Y with no 28-pixel adjustment yet.",
+        "07F30D": "Activate the scene slot.",
+        "07F312": "Set scene id $15.",
+        "07F315": "Clear the parameter.",
+        "07F318": "Clear the three state bytes, including outer phase zero."
+      },
+      "count": 36
+    },
+    {
+      "at": "07F321",
+      "m": 8,
+      "x": 16,
+      "role": "Leave the allocation substate after success, failure of the second request or a skipped pair.",
+      "notes": {
+        "07F321": "Set word A. Index width may be byte on the bypass route or word after either allocator. No index operand occurs in this block.",
+        "07F326": "Seed the item's horizontal velocity at $0410.",
+        "07F328": "Clear its vertical velocity.",
+        "07F32E": "Initialize the horizontal decrement.",
+        "07F330": "Clear the vertical decrement and initial fractions.",
+        "07F33D": "Subtract the saved stagger from twelve. For member two this is six.",
+        "07F33F": "Store this new count at +$26.",
+        "07F343": "Select active substate two. The scene request cannot repeat through this path."
+      },
+      "count": 19
+    },
+    {
+      "at": "07F346",
+      "m": 8,
+      "x": 8,
+      "role": "Defer the signal while the high velocity byte is nonzero.",
+      "notes": {
+        "07F348": "When +$1B is zero, use the countdown path.",
+        "07F34A": "Apply the motion service and return without a signal increment."
+      },
+      "count": 4
+    },
+    {
+      "at": "07F34F",
+      "m": 8,
+      "x": 8,
+      "role": "Zero is checked before decrement.",
+      "notes": {
+        "07F351": "The first visit after reaching zero moves on to the increment path.",
+        "07F354": "Otherwise decrement and return."
+      },
+      "count": 5
+    },
+    {
+      "at": "07F357",
+      "m": 8,
+      "x": 8,
+      "role": "Change the linked byte independently of the follower's local phase.",
+      "notes": {
+        "07F359": "Default next count is 30.",
+        "07F35D": "Read group flags indexed by the item's +$2C.",
+        "07F363": "Bit one clear retains the default count.",
+        "07F367": "Otherwise set 90.",
+        "07F36D": "When the old +$2B value is already at least eight use 60 instead.",
+        "07F375": "Set item +$2A to one.",
+        "07F37B": "Two increments write old +$2B plus two modulo 256.",
+        "07F37F": "At eight or above go directly to the state change.",
+        "07F385": "Member two also takes that transition below eight, bypassing the following optional allocation."
+      },
+      "count": 24
+    },
+    {
+      "at": "07F3D2",
+      "m": 8,
+      "x": 8,
+      "role": "Move to the post-increment state.",
+      "notes": {
+        "07F3D6": "Set item substate four."
+      },
+      "count": 4
+    },
+    {
+      "at": "07F283",
+      "m": 8,
+      "x": 16,
+      "role": "The creator's normal tail after active dispatch.",
+      "notes": {
+        "07F287": "Only member two takes the extra contact path. A is byte-sized after the allocation path. X can remain word-sized here.",
+        "07F28E": "Skip the control request outside the modulo-eight boundary.",
+        "07F292": "Issue the periodic command request.",
+        "07F296": "The contact helper saves P and restores it at $07:F541.",
+        "07F299": "The common position helper normalizes the index and A widths before returning.",
+        "07F29C": "Advance the item animation.",
+        "07F2A0": "Use the narrow camera service for the item itself."
+      },
+      "count": 12
+    },
+    {
+      "at": "07F4D9",
+      "m": 8,
+      "x": 16,
+      "role": "Normalize widths at the end of the creating item's active visit.",
+      "notes": {
+        "07F4D9": "Force byte indices, including after an allocator returned a word X.",
+        "07F4DD": "Use item +$28 as a byte offset.",
+        "07F4E1": "Test integer X against the current position threshold.",
+        "07F4E6": "Below the threshold skip both writes.",
+        "07F4ED": "Advance the offset by four for next time.",
+        "07F4F4": "Update the item's vertical velocity using the old offset.",
+        "07F4F6": "Force byte A and indices regardless of comparison."
+      },
+      "count": 16
+    },
+    {
+      "at": "07F498",
+      "m": 8,
+      "x": 8,
+      "role": "A later movement check can reenter the countdown that drives the follower signal.",
+      "notes": {
+        "07F498": "Test the next threshold with $07:F4F9.",
+        "07F49B": "Carry set enters the reset below. Otherwise integrate and return.",
+        "07F49D": "Move the item without changing the signal."
+      },
+      "count": 4
+    },
+    {
+      "at": "07F4A2",
+      "m": 8,
+      "x": 8,
+      "role": "Rearm active substate two without resetting the follower signal.",
+      "notes": {
+        "07F4A4": "Restore the horizontal decrement.",
+        "07F4AD": "Restore the same complementary count, six for member two.",
+        "07F4B1": "Select active substate two, permitting another increment of +$2B."
+      },
+      "count": 10
+    }
+  ],
+  "fields": [
+    {
+      "base": "Scene direct page",
+      "offset": "+$00",
+      "size": 1,
+      "meaning": "Any nonzero status runs in the ordinary pass. The restricted pass calls the handler only for negative status bytes.",
+      "refs": [
+        "80D010",
+        "80D035",
+        "80D039"
+      ]
+    },
+    {
+      "base": "Scene direct page",
+      "offset": "+$0A",
+      "size": 1,
+      "meaning": "Pool-local byte selector, doubled for a program-bank word lookup in both scans.",
+      "refs": [
+        "80D018",
+        "80D03F"
+      ]
+    },
+    {
+      "base": "Scene direct page",
+      "offset": "+$01",
+      "size": 1,
+      "meaning": "Even byte offset into the four-entry phase call table.",
+      "refs": [
+        "02E268",
+        "02E26A",
+        "02E29E",
+        "02E2CD",
+        "02E2DE",
+        "02E2F7"
+      ]
+    },
+    {
+      "base": "Scene direct page",
+      "offset": "+$1A",
+      "size": 2,
+      "meaning": "Word link to the record whose header and coordinates are read after local phase processing.",
+      "refs": [
+        "02E26F"
+      ]
+    },
+    {
+      "base": "Linked record",
+      "offset": "+$00",
+      "size": 2,
+      "meaning": "The combined status/state word is used as a nonzero predicate. The high byte alone can satisfy it.",
+      "refs": [
+        "02E271",
+        "02E274"
+      ]
+    },
+    {
+      "base": "Scene direct page",
+      "offset": "+$05",
+      "size": 2,
+      "meaning": "Integer X in pixels copied from the linked record.",
+      "refs": [
+        "02E276",
+        "02E279"
+      ]
+    },
+    {
+      "base": "Scene direct page",
+      "offset": "+$08",
+      "size": 2,
+      "meaning": "Integer Y in pixels, 28 units above the linked record.",
+      "refs": [
+        "02E27B",
+        "02E27F",
+        "02E282"
+      ]
+    },
+    {
+      "base": "Scene direct page",
+      "offset": "+$0F",
+      "size": 1,
+      "meaning": "Bit 7 of the existing animation flags is tested before deciding whether to tick, select a new sequence, or schedule release.",
+      "refs": [
+        "02E2D2",
+        "02E2D4"
+      ]
+    },
+    {
+      "base": "Scene direct page",
+      "offset": "+$1C",
+      "size": 1,
+      "meaning": "Last sampled linked +$2B byte. Initialized to zero. It changes only on selecting the next animation.",
+      "refs": [
+        "02E2B2",
+        "02E2C7",
+        "02E2F3"
+      ]
+    },
+    {
+      "base": "Scene direct page",
+      "offset": "+$1D",
+      "size": 1,
+      "meaning": "Progression index zero through two. It increments before the indexed lookup and is never used as a duration.",
+      "refs": [
+        "02E2B4",
+        "02E2D6",
+        "02E2E1",
+        "02E2E3"
+      ]
+    },
+    {
+      "base": "Linked record",
+      "offset": "+$2B",
+      "size": 1,
+      "meaning": "The byte compared while waiting is reread when the terminal marker arrives. It need not match the value that originally caused the transition.",
+      "refs": [
+        "02E2C4",
+        "02E2F0"
+      ]
+    },
+    {
+      "base": "ROM data bank $06",
+      "offset": "$E911",
+      "size": 2,
+      "meaning": "Two one-byte selectors, 1 then 2. The effective base is $E910, but phase zero uses an immediate value so these are the two indexed entries reached from normal initialization.",
+      "refs": [
+        "02E2E5"
+      ]
+    },
+    {
+      "base": "Creating type 0 record",
+      "offset": "+$0B",
+      "size": 1,
+      "meaning": "Member index from the five-item group. Only two can enter the dual allocation branch.",
+      "refs": [
+        "07F259",
+        "07F2B0",
+        "07F2B4"
+      ]
+    },
+    {
+      "base": "Low WRAM mirror",
+      "offset": "$1F61",
+      "size": 1,
+      "meaning": "Unsigned gate for the two allocation attempts, open below three.",
+      "refs": [
+        "07F2B6",
+        "07F2BB"
+      ]
+    },
+    {
+      "base": "Creating type 0 record",
+      "offset": "+$2B",
+      "size": 1,
+      "meaning": "Progress signal initialized to zero and incremented by two on the reviewed active transition. The two new slots both link back to its owner.",
+      "refs": [
+        "07F263",
+        "07F377",
+        "07F37B",
+        "07F2C9",
+        "07F2FC"
+      ]
+    }
+  ],
+  "pointers": [
+    {
+      "at": "80F67D",
+      "width": 2,
+      "bank": "80",
+      "target": "80F740",
+      "use": "80D01C",
+      "meaning": "Both $80:D01C and $80:D043 select the word at $F653 + 2*$15."
+    },
+    {
+      "at": "80F741",
+      "width": 3,
+      "bank": "02",
+      "target": "02E268",
+      "use": "80F740",
+      "meaning": "Long target for scene id $15."
+    },
+    {
+      "at": "02E287",
+      "width": 3,
+      "bank": "00",
+      "target": "00D859",
+      "use": "02E286",
+      "meaning": "Shared narrow camera gate returns to the original long-call bridge."
+    },
+    {
+      "at": "02E291",
+      "width": 3,
+      "bank": "00",
+      "target": "00DB5C",
+      "use": "02E290",
+      "meaning": "Release the scene slot through the common clearer."
+    },
+    {
+      "at": "02E294",
+      "width": 2,
+      "bank": "02",
+      "target": "02E29C",
+      "use": "02E26A",
+      "meaning": "Phase zero initializes display fields and falls through to the linked byte comparison."
+    },
+    {
+      "at": "02E296",
+      "width": 2,
+      "bank": "02",
+      "target": "02E2C0",
+      "use": "02E26A",
+      "meaning": "Phase two waits for a change to linked +$2B."
+    },
+    {
+      "at": "02E298",
+      "width": 2,
+      "bank": "02",
+      "target": "02E2D2",
+      "use": "02E26A",
+      "meaning": "Phase four checks the current animation marker before advancing."
+    },
+    {
+      "at": "02E29A",
+      "width": 2,
+      "bank": "02",
+      "target": "02E300",
+      "use": "02E26A",
+      "meaning": "Phase six clears this record via a returning long call."
+    },
+    {
+      "at": "02E2BD",
+      "width": 3,
+      "bank": "08",
+      "target": "08C690",
+      "use": "02E2BC",
+      "meaning": "Initialize the animation without advancing it here."
+    },
+    {
+      "at": "02E2E9",
+      "width": 3,
+      "bank": "08",
+      "target": "08C690",
+      "use": "02E2E8",
+      "meaning": "Select animation from the progression table."
+    },
+    {
+      "at": "02E2FC",
+      "width": 3,
+      "bank": "08",
+      "target": "08C673",
+      "use": "02E2FB",
+      "meaning": "Advance, restoring flags and DBR on return."
+    },
+    {
+      "at": "02E305",
+      "width": 3,
+      "bank": "00",
+      "target": "00DB5C",
+      "use": "02E304",
+      "meaning": "Returning clear used by phase six."
+    },
+    {
+      "at": "80F5AC",
+      "width": 2,
+      "bank": "80",
+      "target": "80F5F9",
+      "use": "80D005",
+      "meaning": "Type 0 id $09 uses the word at offset $12."
+    },
+    {
+      "at": "80F5FA",
+      "width": 3,
+      "bank": "07",
+      "target": "07F22A",
+      "use": "80F5F9",
+      "meaning": "Type 0 id $09, the linked item. It differs from the main id $13 claimed by that item."
+    },
+    {
+      "at": "07F22F",
+      "width": 2,
+      "bank": "07",
+      "target": "07F237",
+      "use": "07F22C",
+      "meaning": "Initialization resets the byte sampled by the follower."
+    },
+    {
+      "at": "07F231",
+      "width": 2,
+      "bank": "07",
+      "target": "07F270",
+      "use": "07F22C",
+      "meaning": "Phase two counts down the stagger."
+    },
+    {
+      "at": "07F233",
+      "width": 2,
+      "bank": "07",
+      "target": "07F27E",
+      "use": "07F22C",
+      "meaning": "Phase four is the active item."
+    },
+    {
+      "at": "07F235",
+      "width": 2,
+      "bank": "07",
+      "target": "07F4D5",
+      "use": "07F22C",
+      "meaning": "Phase six selects removal."
+    },
+    {
+      "at": "07F2A4",
+      "width": 2,
+      "bank": "07",
+      "target": "07F2B0",
+      "use": "07F280",
+      "meaning": "Substate zero checks the member and count."
+    },
+    {
+      "at": "07F2A6",
+      "width": 2,
+      "bank": "07",
+      "target": "07F346",
+      "use": "07F280",
+      "meaning": "Substate two moves or counts down before incrementing +$2B."
+    },
+    {
+      "at": "07F2A8",
+      "width": 2,
+      "bank": "07",
+      "target": "07F3D9",
+      "use": "07F280",
+      "meaning": "Substate four follows the signal increment."
+    },
+    {
+      "at": "07F2AA",
+      "width": 2,
+      "bank": "07",
+      "target": "07F477",
+      "use": "07F280",
+      "meaning": "Substate six in the linked item."
+    },
+    {
+      "at": "07F2AC",
+      "width": 2,
+      "bank": "07",
+      "target": "07F498",
+      "use": "07F280",
+      "meaning": "Substate eight in the linked item."
+    },
+    {
+      "at": "07F2AE",
+      "width": 2,
+      "bank": "07",
+      "target": "07F4B4",
+      "use": "07F280",
+      "meaning": "Substate ten in the linked item."
+    },
+    {
+      "at": "07F2C0",
+      "width": 3,
+      "bank": "00",
+      "target": "00DAE5",
+      "use": "07F2BF",
+      "meaning": "Main record allocator tested before scene allocation."
+    },
+    {
+      "at": "07F2F4",
+      "width": 3,
+      "bank": "00",
+      "target": "00DA97",
+      "use": "07F2F3",
+      "meaning": "Independent scene allocation after success in the main pool."
+    },
+    {
+      "at": "07F29A",
+      "width": 2,
+      "bank": "07",
+      "target": "07F4D9",
+      "use": "07F299",
+      "meaning": "Normalization and position threshold service on the item side."
+    }
+  ],
+  "gaps": [
+    "No live run measured update order or visible output. The attachment check tests a word, with no local id or generation check. A nonzero header by itself cannot prove the record still belongs to the original owner.",
+    "The construction chain establishes a possible dynamic source. It does not prove that a particular playthrough admits either marker, that both requests succeed, or that phase six renders a final sprite. No visual identity or engine implementation is inferred.",
+    "The parent excerpt follows the member-two allocation and the +$2B signal. Intermediate movement thresholds and the main sibling's independent controller are outside this trace."
+  ]
+}

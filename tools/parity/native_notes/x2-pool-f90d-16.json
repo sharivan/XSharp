@@ -1,0 +1,1927 @@
+{
+  "id": "x2-pool-f90d-16",
+  "game": "X2",
+  "title": "Charged Magnet Mine, projectile attraction and Giga Crush meter conversion",
+  "summary": "X2 selection $0E with queued request $04 chooses weapon ID $16 through $06:AF73. The ordinary and restricted weapon passes share $80:F939 and $80:F9C7. The charged controller first moves every eligible projectile by a fixed integer step, then checks for a single absorption on alternating visits. A nonabsorbing earlier overlap can veto later candidates. Every success increments a separate growth counter even without body armor. With armor bit 2, it also gives the Giga Crush meter one unit, capped at 28. Growth at 16 and 32 changes the collision descriptor for subsequent visits. Steering and motion happen after both scans. Retirement waits an additional dispatch after detecting a zero output marker.",
+  "sources": [
+    "EnemyExtractor/PlayerWeaponExtractor.CrystalHunter.cs",
+    "EnemyExtractor.Tests/PlayerWeaponExtractorTests.cs",
+    "docs/parity/x2-crystal-hunter/README.md",
+    "docs/parity/native-code/x2/x2-weapon-slots.md",
+    "docs/parity/native-code/x2/x2-service-08b79a.md",
+    "docs/parity/native-code/x2/x2-service-08d865.md",
+    "docs/parity/native-code/x2/x2-body-giga-crush.md",
+    "docs/parity/native-code/x2/x2-service-00d834.md",
+    "XSharp/Engine/NativePauseMenu.cs",
+    "XSharp/Engine/Entities/Weapons/X2SpecialWeapon.cs",
+    "XSharp.Tests/X2SpecialWeaponSlotTests.cs",
+    "XSharp.Tests/X2WeaponLaunchTests.cs",
+    "XSharp.Bosses.X2/MagnaCentipedeShot.cs",
+    "docs/development/goal-status-2026-12-24.md"
+  ],
+  "blocks": [
+    {
+      "at": "80CEAB",
+      "m": 8,
+      "x": 8,
+      "role": "Choose the early weapon pass.",
+      "notes": {
+        "80CEAE": "A nonzero ordering flag skips the early call.",
+        "80CEB5": "A restriction enters the gated scan."
+      },
+      "count": 6
+    },
+    {
+      "at": "80CEBA",
+      "m": 8,
+      "x": 8,
+      "role": "Ordinary early call.",
+      "notes": {
+        "80CEBA": "Begin with a position snapshot for occupied slots."
+      },
+      "count": 1
+    },
+    {
+      "at": "80CECA",
+      "m": 8,
+      "x": 8,
+      "role": "Hostile projectile pass.",
+      "notes": {
+        "80CECA": "Another restriction controls the projectile scan.",
+        "80CECF": "Run the restricted projectile scan."
+      },
+      "count": 4
+    },
+    {
+      "at": "80CED4",
+      "m": 8,
+      "x": 8,
+      "role": "Ordinary hostile pass.",
+      "notes": {
+        "80CED4": "Advance hostile records between the two possible weapon passes."
+      },
+      "count": 1
+    },
+    {
+      "at": "80CEF1",
+      "m": 8,
+      "x": 8,
+      "role": "Choose the late weapon pass.",
+      "notes": {
+        "80CEF4": "A zero order flag skips this call.",
+        "80CEFB": "Use the restricted weapon pass."
+      },
+      "count": 6
+    },
+    {
+      "at": "80CF00",
+      "m": 8,
+      "x": 8,
+      "role": "Ordinary late call.",
+      "notes": {
+        "80CF00": "Visit weapons after hostile projectiles."
+      },
+      "count": 1
+    },
+    {
+      "at": "80D0A0",
+      "m": 8,
+      "x": 8,
+      "role": "Nine weapon slots in ascending order.",
+      "notes": {
+        "80D0A2": "Start at $10D8.",
+        "80D0AC": "Save the integer position before handling this slot.",
+        "80D0AF": "Recheck the restriction after each slot.",
+        "80D0B2": "A new restriction changes the loop used for the next slot.",
+        "80D0B7": "Add $40 bytes.",
+        "80D0BA": "End at $1318 exclusive."
+      },
+      "count": 16
+    },
+    {
+      "at": "80D0C2",
+      "m": 8,
+      "x": 8,
+      "role": "Gated weapon pass.",
+      "notes": {
+        "80D0CA": "Status zero skips both actions.",
+        "80D0CE": "Positive status takes the output-only route.",
+        "80D0D0": "Negative status enters the shared dispatcher without saving position."
+      },
+      "count": 9
+    },
+    {
+      "at": "80D0D5",
+      "m": 8,
+      "x": 8,
+      "role": "Retained output and restricted stride.",
+      "notes": {
+        "80D0D7": "Skip output without bit 7.",
+        "80D0D9": "Retest the position without advancing the actor.",
+        "80D0E0": "Rejoin the ordinary loop when unrestricted.",
+        "80D0E8": "Use the same nine-slot end."
+      },
+      "count": 12
+    },
+    {
+      "at": "80D0F0",
+      "m": 8,
+      "x": 8,
+      "role": "Ordinary position snapshot.",
+      "notes": {
+        "80D0F4": "Copy integer X to +$22.",
+        "80D0F8": "Save integer Y at +$24."
+      },
+      "count": 5
+    },
+    {
+      "at": "80D0FA",
+      "m": 16,
+      "x": 8,
+      "role": "Common weapon dispatch.",
+      "notes": {
+        "80D0FA": "Ordinary fallthrough arrives with M16. The restricted call can enter this SEP in M8.",
+        "80D0FE": "Keep the low marker bits.",
+        "80D100": "Read the local weapon ID.",
+        "80D104": "Double the ID to address bank $80 words."
+      },
+      "count": 7
+    },
+    {
+      "at": "80F9C7",
+      "m": 8,
+      "x": 8,
+      "role": "Weapon bridge.",
+      "notes": {
+        "80F9C7": "Invoke the charged Magnet Mine with byte registers and D set to the slot.",
+        "80F9CB": "Return to the active pass."
+      },
+      "count": 2
+    },
+    {
+      "at": "08E57F",
+      "m": 8,
+      "x": 8,
+      "role": "Use a second table local to the weapon.",
+      "notes": {
+        "08E57F": "The state is already an even offset.",
+        "08E581": "No bounds check precedes this program-bank dispatch."
+      },
+      "count": 2
+    },
+    {
+      "at": "08E590",
+      "m": 8,
+      "x": 8,
+      "role": "Initialize and position from the firing pose.",
+      "notes": {
+        "08E592": "Select state 2.",
+        "08E596": "Set the resource selector to $FF.",
+        "08E598": "Start with a zero absorption toggle.",
+        "08E59E": "Select output offset 4.",
+        "08E5A0": "Reset the success count.",
+        "08E5A2": "Read player attributes from +$11.",
+        "08E5A9": "Preserve mask $70 and force low bits $06.",
+        "08E5B0": "BIT reads the attribute byte as the high byte of the word at +$10.",
+        "08E5B7": "Use +$0080 for bit 6 set, otherwise -$0080.",
+        "08E5B9": "Start without vertical motion.",
+        "08E5BE": "Store the smallest contact descriptor.",
+        "08E5C3": "Install the update table word.",
+        "08E5C7": "Compute integer coordinates from player and muzzle pair.",
+        "08E5CB": "Acquire a separate player lock.",
+        "08E5D0": "Select family $13.",
+        "08E5D4": "Start selector zero.",
+        "08E5D8": "Forward the pending update, without integrating velocity.",
+        "08E5DC": "Range-test the initial position."
+      },
+      "count": 33
+    },
+    {
+      "at": "08E5E0",
+      "m": 8,
+      "x": 8,
+      "role": "Recovery offsets and loss of admission.",
+      "notes": {
+        "08E5E2": "Offsets 4, 6 and 8 all set state 2.",
+        "08E5E4": "Reset only the alternating toggle before the ordinary gate.",
+        "08E5E6": "State 2 enters here and uses the preceding range result.",
+        "08E5EC": "Zero schedules retirement, suppressing both scans and motion.",
+        "08E5EE": "Neither player counter is released yet."
+      },
+      "count": 8
+    },
+    {
+      "at": "08E5EF",
+      "m": 8,
+      "x": 8,
+      "role": "Pull first, consume at most one overlap, then apply rewards.",
+      "notes": {
+        "08E5F1": "Flip the low bit. The initial eligible visit produces one.",
+        "08E5F5": "Move all marked hostile projectiles, even on visits that skip consumption.",
+        "08E5F8": "Test overlaps only when the toggle is zero.",
+        "08E5FC": "A miss or a zero-class overlap bypasses rewards.",
+        "08E5FE": "Negative results are excluded as well.",
+        "08E603": "Body equipment gates meter conversion only.",
+        "08E60C": "Discard meter flags before adding.",
+        "08E610": "Add one unit independent of the candidate ID.",
+        "08E618": "Saturate at $1C00.",
+        "08E61B": "Force both high flags even if already full.",
+        "08E61E": "Commit the Giga Crush meter.",
+        "08E623": "Increment the byte count even without armor.",
+        "08E629": "The sixteenth success selects intermediate growth.",
+        "08E62D": "Only exact equality with 32 selects the largest size.",
+        "08E631": "Set sequence 2.",
+        "08E63A": "Switch the collision descriptor after this visit's overlap test."
+      },
+      "count": 34
+    },
+    {
+      "at": "08E640",
+      "m": 8,
+      "x": 8,
+      "role": "Intermediate growth.",
+      "notes": {
+        "08E642": "Set sequence 1.",
+        "08E64B": "Use the middle descriptor from the next overlap test onward."
+      },
+      "count": 6
+    },
+    {
+      "at": "08E64F",
+      "m": 8,
+      "x": 8,
+      "role": "Apply the global cadence and steer after the scans.",
+      "notes": {
+        "08E652": "A zero low nibble enables the periodic control request.",
+        "08E658": "Issue only the control call.",
+        "08E65C": "Process both vertical inputs in order.",
+        "08E660": "Displace the mine after moving and testing its candidates.",
+        "08E664": "Advance even a freshly selected growth sequence.",
+        "08E668": "Process the pending update.",
+        "08E66C": "Test the new integer position."
+      },
+      "count": 10
+    },
+    {
+      "at": "08E670",
+      "m": 8,
+      "x": 8,
+      "role": "Retire on the next dispatch.",
+      "notes": {
+        "08E670": "Decrement the player's active count.",
+        "08E673": "Release the lock acquired on initialization.",
+        "08E676": "Clear the weapon header and marker words."
+      },
+      "count": 3
+    },
+    {
+      "at": "08E67A",
+      "m": 8,
+      "x": 8,
+      "role": "Pull all eligible hostile slots before testing overlap.",
+      "notes": {
+        "08E67C": "Begin with the first of eight $40-byte records.",
+        "08E682": "Skip unoccupied slots.",
+        "08E687": "A zero +$28 blocks motion.",
+        "08E68B": "Default to an X step of minus five.",
+        "08E691": "Compare hostile integer X with the mine.",
+        "08E693": "A nonnegative subtraction, including equality, keeps the negative step.",
+        "08E69C": "Replace integer X only.",
+        "08E69F": "Default to an upward screen displacement of three.",
+        "08E6A5": "Compare hostile Y independently.",
+        "08E6A9": "A negative difference chooses plus three.",
+        "08E6B0": "Preserve both fractions and all velocity fields.",
+        "08E6BA": "End before $1518.",
+        "08E6BF": "Continue without an early distance cutoff.",
+        "08E6C1": "Return byte registers."
+      },
+      "count": 32
+    },
+    {
+      "at": "08E6C4",
+      "m": 8,
+      "x": 8,
+      "role": "Shared vertical steering, Up before Down.",
+      "notes": {
+        "08E6C7": "Test held Up.",
+        "08E6CF": "Add half a pixel per move to the signed upward velocity.",
+        "08E6D5": "Branch on the sign of the difference from $0400.",
+        "08E6DA": "Store the first result before checking Down.",
+        "08E6E1": "Test Down independently, even when Up was held.",
+        "08E6E9": "Subtract half a pixel.",
+        "08E6EF": "Keep results at or above -4 in the normal range.",
+        "08E6F4": "Store the final velocity.",
+        "08E6F8": "No bits held means no speed change."
+      },
+      "count": 23
+    },
+    {
+      "at": "08D81F",
+      "m": 8,
+      "x": 8,
+      "role": "Select the first overlapping hostile record.",
+      "notes": {
+        "08D821": "A nonzero toggle returns zero without scanning.",
+        "08D825": "Also require an admitted receiver.",
+        "08D829": "Restart the search at the first slot.",
+        "08D82F": "Skip only unoccupied records before calling overlap.",
+        "08D831": "Test the two descriptors after the pull.",
+        "08D835": "Clear carry continues the scan.",
+        "08D837": "Inspect eligibility only after finding overlap.",
+        "08D83A": "A zero class terminates the whole scan at the veto return.",
+        "08D83E": "Clear the candidate header words.",
+        "08D844": "Clear its marker pair.",
+        "08D847": "Clear the additional word at +$2C without invoking its controller.",
+        "08D84C": "Return one with N and Z clear."
+      },
+      "count": 20
+    },
+    {
+      "at": "08D84F",
+      "m": 8,
+      "x": 16,
+      "role": "Veto without removal.",
+      "notes": {
+        "08D84F": "SEP sets N, M and X while leaving Z set by the zero load. A remains zero.",
+        "08D851": "Nothing later in the pool is tested."
+      },
+      "count": 2
+    },
+    {
+      "at": "08D852",
+      "m": 8,
+      "x": 16,
+      "role": "Advance or return a clean miss.",
+      "notes": {
+        "08D855": "Add one hostile stride.",
+        "08D859": "Compare against the exclusive limit.",
+        "08D85E": "Repeat with byte A and word X.",
+        "08D862": "No overlap returns zero with N clear and Z set."
+      },
+      "count": 10
+    },
+    {
+      "at": "08D865",
+      "m": 8,
+      "x": 16,
+      "role": "Reject missing mine descriptor.",
+      "notes": {
+        "08D866": "Read a word via the 16-bit index register.",
+        "08D86B": "Missing data returns clear carry."
+      },
+      "count": 6
+    },
+    {
+      "at": "08D86D",
+      "m": 8,
+      "x": 16,
+      "role": "Reject missing candidate descriptor.",
+      "notes": {
+        "08D86D": "A candidate with no descriptor cannot veto the next candidate.",
+        "08D873": "Return clear carry."
+      },
+      "count": 5
+    },
+    {
+      "at": "08D875",
+      "m": 8,
+      "x": 16,
+      "role": "Test inclusive two-axis overlap using bank-local descriptors.",
+      "notes": {
+        "08D877": "Preserve the candidate slot before repurposing X.",
+        "08D878": "Copy both integer positions to absolute scratch.",
+        "08D890": "Retain the candidate attributes separately.",
+        "08D89B": "Use Y for the hostile descriptor and X for the mine.",
+        "08D8A4": "Set D to zero for the shared scratch block.",
+        "08D8A9": "Add horizontal extents in byte arithmetic.",
+        "08D8B4": "Add vertical extents independently.",
+        "08D8C8": "Sign-extend the candidate center offset.",
+        "08D8CD": "Mirror according to the candidate's bit 6.",
+        "08D8E7": "Check the receiver's independent facing bit.",
+        "08D8ED": "Form receiver center minus candidate center.",
+        "08D8FD": "Store the absolute wrapped difference.",
+        "08D902": "Width sum minus distance sets carry for equality as well.",
+        "08D911": "Horizontal rejection exits before vertical work.",
+        "08D934": "Apply signed vertical center offsets without horizontal mirroring.",
+        "08D949": "The final extent comparison supplies carry to the caller.",
+        "08D958": "Narrow A while preserving carry.",
+        "08D95A": "Restore D, X and Y."
+      },
+      "count": 110
+    },
+    {
+      "at": "089602",
+      "m": 8,
+      "x": 8,
+      "role": "Player requests.",
+      "notes": {
+        "089602": "Process charge and special releases before the active state handles the request."
+      },
+      "count": 1
+    },
+    {
+      "at": "08BBD0",
+      "m": 8,
+      "x": 8,
+      "role": "Blocked charge return.",
+      "notes": {
+        "08BBD0": "No new charge phase is advanced."
+      },
+      "count": 1
+    },
+    {
+      "at": "08BBD1",
+      "m": 8,
+      "x": 8,
+      "role": "Charge admission in the player direct page.",
+      "notes": {
+        "08BBD7": "Check the same byte acquired by the mine at $08:E5CB.",
+        "08BBDE": "A selected special needs the arms bit.",
+        "08BBED": "Only the clear stage condition reaches the phase dispatch.",
+        "08BBFD": "Disallowed selections can reset the phase."
+      },
+      "count": 23
+    },
+    {
+      "at": "08BC04",
+      "m": 8,
+      "x": 8,
+      "role": "Select the charge phase.",
+      "notes": {
+        "08BC06": "A nonzero player gate blocks advancement.",
+        "08BC0A": "Use an even phase offset."
+      },
+      "count": 4
+    },
+    {
+      "at": "08BCAB",
+      "m": 8,
+      "x": 8,
+      "role": "Charge threshold for request four.",
+      "notes": {
+        "08BCAF": "Require at least 140 held increments after arming.",
+        "08BCB6": "Check arms bit 1 again.",
+        "08BCBC": "Enter phase 8."
+      },
+      "count": 18
+    },
+    {
+      "at": "08BCCF",
+      "m": 8,
+      "x": 8,
+      "role": "Phase 8 release fork.",
+      "notes": {
+        "08BCD3": "A held button continues toward 200.",
+        "08BCD8": "Test the selected special.",
+        "08BCDB": "A handled selection skips the buster path."
+      },
+      "count": 6
+    },
+    {
+      "at": "08BD00",
+      "m": 8,
+      "x": 8,
+      "role": "Last held threshold.",
+      "notes": {
+        "08BD04": "Require 200 increments.",
+        "08BD0A": "Select phase $0A."
+      },
+      "count": 10
+    },
+    {
+      "at": "08BD13",
+      "m": 8,
+      "x": 8,
+      "role": "Phase $0A release fork.",
+      "notes": {
+        "08BD17": "A held button delays release.",
+        "08BD1C": "Use the same selection test.",
+        "08BD1F": "Skip the buster path on a handled selection."
+      },
+      "count": 6
+    },
+    {
+      "at": "08BD5D",
+      "m": 8,
+      "x": 8,
+      "role": "Special release with state filter.",
+      "notes": {
+        "08BD5D": "Zero selection returns without a special request.",
+        "08BD67": "Check player action exclusions.",
+        "08BD6A": "Even a denied selection resets the phase.",
+        "08BD6E": "Store queued request 4.",
+        "08BD70": "Clear its inherited parameter.",
+        "08BD74": "Reset the charge phase."
+      },
+      "count": 14
+    },
+    {
+      "at": "08BD79",
+      "m": 8,
+      "x": 8,
+      "role": "Test the eight player actions excluded from release.",
+      "notes": {
+        "08BD7D": "Return Z set on the first matching comparison.",
+        "08BD97": "The last comparison also supplies flags to RTS."
+      },
+      "count": 17
+    },
+    {
+      "at": "0896DA",
+      "m": 8,
+      "x": 8,
+      "role": "Example fixed-pose caller.",
+      "notes": {
+        "0896DC": "A pending request bypasses the fresh edge test.",
+        "0896E9": "Attempt to fire from the selected player pose."
+      },
+      "count": 9
+    },
+    {
+      "at": "0897CC",
+      "m": 8,
+      "x": 8,
+      "role": "Example phase-dependent caller.",
+      "notes": {
+        "0897CE": "Check the same pending byte.",
+        "0897D8": "Supply base pose 9 for a moving player."
+      },
+      "count": 7
+    },
+    {
+      "at": "08B79A",
+      "m": 8,
+      "x": 8,
+      "role": "Fixed-pose shot admission.",
+      "notes": {
+        "08B79F": "Compare current count and cap.",
+        "08B7A6": "Respect an already recorded shot request.",
+        "08B7AE": "For a nonzero selection, bit 2 blocks admission.",
+        "08B7C0": "Selection $0E is subject to this earlier lock test.",
+        "08B7C4": "Search before spending energy. Successful and failed calls both return X16."
+      },
+      "count": 21
+    },
+    {
+      "at": "08B7C8",
+      "m": 8,
+      "x": 16,
+      "role": "Commit to a fixed-pose slot only after the energy path.",
+      "notes": {
+        "08B7C8": "No free record skips selection.",
+        "08B7CA": "Assign an actor and handle the costs.",
+        "08B7CD": "A rejected selection still clears the request.",
+        "08B7D0": "Store actor plus one, $17 for this path.",
+        "08B7E6": "A later player gate can still prevent occupation.",
+        "08B7E8": "Raise the active count, then claim the header.",
+        "08B800": "Selection $0E leaves the subtype at zero.",
+        "08B817": "The $17 entry permits a firing pose.",
+        "08B826": "Save twice the supplied pose byte.",
+        "08B832": "Restore X8 even on failure.",
+        "08B834": "Consume the queued request."
+      },
+      "count": 48
+    },
+    {
+      "at": "08B6E2",
+      "m": 8,
+      "x": 8,
+      "role": "Early phase-pose rejection.",
+      "notes": {
+        "08B6E4": "Consume the request without claiming a record."
+      },
+      "count": 3
+    },
+    {
+      "at": "08B6E7",
+      "m": 8,
+      "x": 8,
+      "role": "Parallel moving-pose admission.",
+      "notes": {
+        "08B6EA": "Check the active limit first.",
+        "08B70D": "Selection $0E still respects the lock.",
+        "08B711": "Search the identical weapon pool."
+      },
+      "count": 21
+    },
+    {
+      "at": "08B715",
+      "m": 8,
+      "x": 16,
+      "role": "Phase-dependent firing offset.",
+      "notes": {
+        "08B717": "Use the same table and costs.",
+        "08B735": "Raise active count immediately before occupation.",
+        "08B764": "Test the pose flag using actor plus one.",
+        "08B775": "Combine the current phase nibble with the base pose.",
+        "08B77D": "Set the sequence before reading its phase again.",
+        "08B78A": "Store twice the resulting pose as a byte offset.",
+        "08B797": "Consume the request."
+      },
+      "count": 60
+    },
+    {
+      "at": "00DB02",
+      "m": 8,
+      "x": 8,
+      "role": "Find the first free header word.",
+      "notes": {
+        "00DB04": "Search nine records, first address $10D8.",
+        "00DB0A": "Zero status and phase select this address.",
+        "00DB12": "End before $1318.",
+        "00DB19": "A full pool returns one with Z clear."
+      },
+      "count": 13
+    },
+    {
+      "at": "00DAFF",
+      "m": 16,
+      "x": 16,
+      "role": "Allocation success.",
+      "notes": {
+        "00DAFF": "Set Z and narrow A, retaining X16."
+      },
+      "count": 2
+    },
+    {
+      "at": "08B837",
+      "m": 8,
+      "x": 16,
+      "role": "Secondary shot restrictions.",
+      "notes": {
+        "08B83B": "High requests with a nonzero selection have a second gate.",
+        "08B847": "Selection $0E bypasses this particular gate.",
+        "08B853": "Other blocked requests return zero."
+      },
+      "count": 16
+    },
+    {
+      "at": "08B856",
+      "m": 8,
+      "x": 16,
+      "role": "Prepare the candidate record.",
+      "notes": {
+        "08B862": "Preserve the free slot in Y.",
+        "08B867": "Use the halved request to obtain a provisional ID.",
+        "08B87E": "Clear the prospective output selector while Y holds the actual slot.",
+        "08B883": "Nonzero selection requires the energy and actor tables."
+      },
+      "count": 24
+    },
+    {
+      "at": "08B888",
+      "m": 8,
+      "x": 16,
+      "role": "Base cost and minimum energy test.",
+      "notes": {
+        "08B88A": "Word X reads the selection and adjacent byte together.",
+        "08B88C": "Selection $0E indexes the base cost at $AF36.",
+        "08B898": "Require both low equipment bits in mask $05 to halve this base cost.",
+        "08B8A3": "Test the six integer energy bits before debiting.",
+        "08B8AB": "Only selection $12 needs a full meter.",
+        "08B8B8": "No eligible energy skips occupation."
+      },
+      "count": 19
+    },
+    {
+      "at": "08B8BA",
+      "m": 16,
+      "x": 16,
+      "role": "Charge the costs and choose one of two actor rows.",
+      "notes": {
+        "08B8BB": "Subtract the base and clamp a negative result to zero.",
+        "08B8C6": "Store both high flags along with the balance.",
+        "08B8D1": "Only request four selects the charged row.",
+        "08B8D6": "Read the additional word at $AF4C for selection $0E.",
+        "08B8DF": "The surcharge is halved by equipment bit 0 alone.",
+        "08B8EE": "No second minimum test precedes this subtraction.",
+        "08B8F9": "Save the clamped balance.",
+        "08B8FF": "Choose the second eleven-byte row.",
+        "08B906": "Selection $0E yields column seven.",
+        "08B90C": "Column seven of row one returns $16.",
+        "08B913": "Ordinary weapon actors branch to the slot write."
+      },
+      "count": 43
+    },
+    {
+      "at": "08B923",
+      "m": 8,
+      "x": 16,
+      "role": "Publish the actual actor and recover the slot.",
+      "notes": {
+        "08B923": "Write $16 at +$0A of the record held in Y.",
+        "08B926": "On the selected route X is still the table index here. Do not confuse this absolute clear with the earlier slot clear through Y.",
+        "08B929": "Read back the local ID.",
+        "08B92C": "Restore the weapon slot into X."
+      },
+      "count": 6
+    },
+    {
+      "at": "01892B",
+      "m": 8,
+      "x": 8,
+      "role": "Compute the facing-adjusted muzzle position.",
+      "notes": {
+        "01892B": "Use the saved +$3C offset directly.",
+        "01892D": "Zero-extend the X magnitude.",
+        "018939": "Sign-extend the Y byte.",
+        "018949": "Inspect the facing bit through a word BIT.",
+        "01894D": "Negate the X displacement when clear.",
+        "018955": "Replace only integer X.",
+        "01895E": "Replace only integer Y."
+      },
+      "count": 24
+    },
+    {
+      "at": "00D9AF",
+      "m": 8,
+      "x": 8,
+      "role": "Move after steering.",
+      "notes": {
+        "00D9B4": "Add horizontal speed to the low coordinate word.",
+        "00D9C1": "Propagate sign and carry.",
+        "00D9CA": "Subtract upward speed from Y.",
+        "00D9DC": "Include borrow in high Y.",
+        "00D9E1": "Restore flags."
+      },
+      "count": 26
+    },
+    {
+      "at": "00D9E2",
+      "m": 8,
+      "x": 8,
+      "role": "Movement return.",
+      "notes": {
+        "00D9E2": "Resume sequence advancement."
+      },
+      "count": 1
+    },
+    {
+      "at": "00D859",
+      "m": 8,
+      "x": 8,
+      "role": "Narrow range admission.",
+      "notes": {
+        "00D865": "Relative integer X must be -32 through 287.",
+        "00D874": "Relative Y must be -16 through 239.",
+        "00D87B": "Reject by clearing the whole marker."
+      },
+      "count": 18
+    },
+    {
+      "at": "00D87E",
+      "m": 16,
+      "x": 8,
+      "role": "Record admission before queuing.",
+      "notes": {
+        "00D882": "Write $81 before the output dispatch.",
+        "00D886": "Read queue offset 4 for this mine."
+      },
+      "count": 8
+    },
+    {
+      "at": "00DB67",
+      "m": 8,
+      "x": 8,
+      "role": "Common large-record cleanup.",
+      "notes": {
+        "00DB69": "Clear +$00 through +$03 as two words.",
+        "00DB6D": "Clear +$0E and +$0F.",
+        "00DB6F": "Clear +$2C and +$2D. The position fractions survive."
+      },
+      "count": 7
+    },
+    {
+      "at": "02AC81",
+      "m": 8,
+      "x": 8,
+      "role": "Independent ordinary Magnet Mine call site.",
+      "notes": {
+        "02AC81": "The ordinary mine also uses the vertical steering service.",
+        "02AC85": "It likewise moves after steering.",
+        "02AC89": "Ordinary flight then enters a separate contact path."
+      },
+      "count": 3
+    },
+    {
+      "at": "80D1B4",
+      "m": 16,
+      "x": 8,
+      "role": "Hostile dispatch for two contrasting candidates.",
+      "notes": {
+        "80D1B4": "The ordinary pass reaches SEP from M16, the gated one can enter from M8.",
+        "80D1BA": "Hostile IDs are local to this table.",
+        "80D1BE": "Select a word in bank $80."
+      },
+      "count": 7
+    },
+    {
+      "at": "80FAFC",
+      "m": 8,
+      "x": 8,
+      "role": "Hostile example bridge.",
+      "notes": {
+        "80FAFC": "Enter the separate projectile controller."
+      },
+      "count": 2
+    },
+    {
+      "at": "80FB10",
+      "m": 8,
+      "x": 8,
+      "role": "Hostile example bridge.",
+      "notes": {
+        "80FB10": "Enter the separate projectile controller."
+      },
+      "count": 2
+    },
+    {
+      "at": "04CE79",
+      "m": 8,
+      "x": 8,
+      "role": "Hostile $14 state dispatch.",
+      "notes": {
+        "04CE7B": "Initialization supplies both a nonzero class and descriptor."
+      },
+      "count": 2
+    },
+    {
+      "at": "04CE82",
+      "m": 8,
+      "x": 8,
+      "role": "Marked hostile example.",
+      "notes": {
+        "04CE8E": "Write three to +$28, allowing the pull and potential absorption."
+      },
+      "count": 7
+    },
+    {
+      "at": "04CF06",
+      "m": 16,
+      "x": 8,
+      "role": "Hostile $14 collision descriptor.",
+      "notes": {
+        "04CF09": "Install $E049 at +$20.",
+        "04CF13": "Range-test after setup."
+      },
+      "count": 6
+    },
+    {
+      "at": "04D591",
+      "m": 8,
+      "x": 8,
+      "role": "Hostile $18 supplies a zero-class example.",
+      "notes": {
+        "04D593": "Skip setup after the first phase.",
+        "04D5A1": "Zero +$28 prevents the pull."
+      },
+      "count": 11
+    },
+    {
+      "at": "04D5FB",
+      "m": 8,
+      "x": 8,
+      "role": "Active $18 updates its descriptor independently.",
+      "notes": {
+        "04D600": "Select a contact descriptor from the current phase.",
+        "04D603": "Enter the other common contact checks."
+      },
+      "count": 9
+    },
+    {
+      "at": "04D62C",
+      "m": 8,
+      "x": 8,
+      "role": "Hostile $18 obtains a nonzero descriptor pointer.",
+      "notes": {
+        "04D630": "Use only the low nibble.",
+        "04D636": "Add four times that index to $E0CC.",
+        "04D639": "A visible overlap with +$28 zero can still terminate the charged mine's search."
+      },
+      "count": 10
+    }
+  ],
+  "fields": [
+    {
+      "base": "Weapon at $10D8 + $40*i",
+      "offset": "+$00",
+      "size": 1,
+      "meaning": "Status. The allocator tests a zero first word. The caller increments its low byte. A positive status is output-only while restricted.",
+      "refs": [
+        "00DB07",
+        "08B7EA",
+        "80D0CA",
+        "80D0CE"
+      ]
+    },
+    {
+      "base": "Weapon at $10D8 + $40*i",
+      "offset": "+$01",
+      "size": 1,
+      "meaning": "Even lifecycle offset. Recovery entries 4, 6 and 8 all reset the toggle and rejoin state 2. Offset $0A clears the record.",
+      "refs": [
+        "08E57F",
+        "08E592",
+        "08E5E2",
+        "08E5EC",
+        "00DB69"
+      ]
+    },
+    {
+      "base": "Weapon at $10D8 + $40*i",
+      "offset": "+$04",
+      "size": 3,
+      "meaning": "Horizontal coordinate with fractional byte first. Muzzle positioning sets only the integer. Flight adds a signed half-pixel step.",
+      "refs": [
+        "018955",
+        "08E691",
+        "00D9B4",
+        "00D9C1"
+      ]
+    },
+    {
+      "base": "Weapon at $10D8 + $40*i",
+      "offset": "+$07",
+      "size": 3,
+      "meaning": "Vertical coordinate with fractional byte first. The normal movement helper subtracts upward velocity.",
+      "refs": [
+        "01895E",
+        "08E6A5",
+        "00D9CA",
+        "00D9DC"
+      ]
+    },
+    {
+      "base": "Weapon at $10D8 + $40*i",
+      "offset": "+$0A",
+      "size": 1,
+      "meaning": "Provisional ID is replaced by $16 for the selected charged shot. This is the only index used for $F90D dispatch.",
+      "refs": [
+        "08B86A",
+        "08B923",
+        "80D100"
+      ]
+    },
+    {
+      "base": "Weapon at $10D8 + $40*i",
+      "offset": "+$0B",
+      "size": 1,
+      "meaning": "The fixed-pose caller writes zero for selection $0E. The charged controller does not use it as a phase selector.",
+      "refs": [
+        "08B7FE",
+        "08B80E"
+      ]
+    },
+    {
+      "base": "Weapon at $10D8 + $40*i",
+      "offset": "+$0E",
+      "size": 1,
+      "meaning": "Admission sets $81 and ordinary dispatch removes just the high bit. Zero prevents scanning and schedules cleanup.",
+      "refs": [
+        "00D882",
+        "00D87B",
+        "80D0FE",
+        "08E5E6",
+        "08D825"
+      ]
+    },
+    {
+      "base": "Weapon at $10D8 + $40*i",
+      "offset": "+$10",
+      "size": 1,
+      "meaning": "Initialized to $FF. Word BIT at this offset tests the facing bit in the next byte.",
+      "refs": [
+        "08E596",
+        "08E5B0",
+        "018949"
+      ]
+    },
+    {
+      "base": "Weapon at $10D8 + $40*i",
+      "offset": "+$11",
+      "size": 1,
+      "meaning": "Player attributes masked with $70 then ORed with $06. Bit 6 controls horizontal muzzle sign and travel direction.",
+      "refs": [
+        "08E5A2",
+        "08E5A9",
+        "08D896"
+      ]
+    },
+    {
+      "base": "Weapon at $10D8 + $40*i",
+      "offset": "+$12",
+      "size": 1,
+      "meaning": "Output queue offset 4.",
+      "refs": [
+        "08E59E",
+        "00D886"
+      ]
+    },
+    {
+      "base": "Weapon at $10D8 + $40*i",
+      "offset": "+$16",
+      "size": 1,
+      "meaning": "Family $13 with initial selector zero, followed by selectors one and two at the growth thresholds.",
+      "refs": [
+        "08E5D0",
+        "08E5D4",
+        "08E642",
+        "08E631"
+      ]
+    },
+    {
+      "base": "Weapon at $10D8 + $40*i",
+      "offset": "+$18",
+      "size": 1,
+      "meaning": "The initializer clears the extra byte even if the caller inherited a charged parameter.",
+      "refs": [
+        "08B7F6",
+        "08E59A"
+      ]
+    },
+    {
+      "base": "Weapon at $10D8 + $40*i",
+      "offset": "+$1A",
+      "size": 2,
+      "meaning": "Horizontal 8.8 velocity $0080 or $FF80. The charged active body does not rewrite it.",
+      "refs": [
+        "08E5B7",
+        "00D9B4"
+      ]
+    },
+    {
+      "base": "Weapon at $10D8 + $40*i",
+      "offset": "+$1C",
+      "size": 2,
+      "meaning": "Upward 8.8 velocity initialized to zero. Held Up adds $0080 up to $0400. Down subtracts $0080 down to $FC00.",
+      "refs": [
+        "08E5B9",
+        "08E6CD",
+        "08E6DA",
+        "08E6E7",
+        "08E6F4"
+      ]
+    },
+    {
+      "base": "Weapon at $10D8 + $40*i",
+      "offset": "+$20",
+      "size": 2,
+      "meaning": "Bank-local collision descriptor. The initial, intermediate and final words point to $BA2D, $BA31 and $BA35.",
+      "refs": [
+        "08E5BE",
+        "08E64B",
+        "08E63A",
+        "08D866"
+      ]
+    },
+    {
+      "base": "Weapon at $10D8 + $40*i",
+      "offset": "+$22",
+      "size": 4,
+      "meaning": "Saved integer X then Y. Restricted handler dispatch skips this snapshot.",
+      "refs": [
+        "80D0F4",
+        "80D0F8",
+        "80D0D0"
+      ]
+    },
+    {
+      "base": "Weapon at $10D8 + $40*i",
+      "offset": "+$30",
+      "size": 1,
+      "meaning": "Local toggle initialized and reset to zero. XOR one occurs before the scan. The first active visit pulls only, the second can absorb.",
+      "refs": [
+        "08E598",
+        "08E5E4",
+        "08E5F3",
+        "08D821"
+      ]
+    },
+    {
+      "base": "Weapon at $10D8 + $40*i",
+      "offset": "+$31",
+      "size": 2,
+      "meaning": "The initializer installs $A0B1 for the separate pending update service. This is distinct from the collision word.",
+      "refs": [
+        "08E5C3",
+        "08E5D8",
+        "08E668"
+      ]
+    },
+    {
+      "base": "Weapon at $10D8 + $40*i",
+      "offset": "+$37",
+      "size": 1,
+      "meaning": "Successful absorptions modulo 256. Exact matches at 16 and 32 trigger growth. No saturation or threshold test based on energy appears here.",
+      "refs": [
+        "08E5A0",
+        "08E623",
+        "08E627",
+        "08E62B"
+      ]
+    },
+    {
+      "base": "Weapon at $10D8 + $40*i",
+      "offset": "+$3C",
+      "size": 1,
+      "meaning": "Even muzzle offset supplied by a player pose path, used as a byte index without scaling.",
+      "refs": [
+        "08B78A",
+        "08B826",
+        "01892B"
+      ]
+    },
+    {
+      "base": "Hostile slot at $1318 + $40*i",
+      "offset": "+$00",
+      "size": 1,
+      "meaning": "Both loops accept either sign when nonzero. The absorption path also clears +$01 through +$03 as words.",
+      "refs": [
+        "08E67F",
+        "08D82C",
+        "08D83E",
+        "08D841"
+      ]
+    },
+    {
+      "base": "Hostile slot at $1318 + $40*i",
+      "offset": "+$05",
+      "size": 2,
+      "meaning": "Integer X changes by +5 if the high bit of candidate minus mine is set, or -5 otherwise. Equality takes -5.",
+      "refs": [
+        "08E68E",
+        "08E691",
+        "08E69C"
+      ]
+    },
+    {
+      "base": "Hostile slot at $1318 + $40*i",
+      "offset": "+$08",
+      "size": 2,
+      "meaning": "Integer Y has the same comparison with a magnitude of three. There is no overshoot clamp.",
+      "refs": [
+        "08E6A2",
+        "08E6A5",
+        "08E6B0"
+      ]
+    },
+    {
+      "base": "Hostile slot at $1318 + $40*i",
+      "offset": "+$0E",
+      "size": 2,
+      "meaning": "Absorption clears this marker pair directly. Neither hostile scan uses the candidate's range marker as an eligibility test.",
+      "refs": [
+        "08D844"
+      ]
+    },
+    {
+      "base": "Hostile slot at $1318 + $40*i",
+      "offset": "+$11",
+      "size": 1,
+      "meaning": "The overlap service mirrors the candidate horizontal center independently of the mine.",
+      "refs": [
+        "08D890",
+        "08D893",
+        "08D8CB"
+      ]
+    },
+    {
+      "base": "Hostile slot at $1318 + $40*i",
+      "offset": "+$20",
+      "size": 2,
+      "meaning": "Collision word used for overlap only. With a zero descriptor an eligible slot can still be pulled but never consumed here.",
+      "refs": [
+        "08D86D",
+        "08D89B",
+        "04CF09",
+        "04D639"
+      ]
+    },
+    {
+      "base": "Hostile slot at $1318 + $40*i",
+      "offset": "+$28",
+      "size": 1,
+      "meaning": "Nonzero allows attraction and removal. Zero skips attraction but an overlapping zero-class slot still vetoes the rest of the removal scan.",
+      "refs": [
+        "08E684",
+        "08D837",
+        "08D83A",
+        "04CE8E",
+        "04D5A1"
+      ]
+    },
+    {
+      "base": "Hostile slot at $1318 + $40*i",
+      "offset": "+$2C",
+      "size": 2,
+      "meaning": "Other payload is left in place when absorption clears this auxiliary word along with header and markers.",
+      "refs": [
+        "08D847"
+      ]
+    },
+    {
+      "base": "Player at $09D8",
+      "offset": "+$33",
+      "size": 1,
+      "meaning": "Selection $0E. LDX also reads +$34, expected zero. The charged row index is eleven plus seven.",
+      "refs": [
+        "08B847",
+        "08B88A",
+        "08B904"
+      ]
+    },
+    {
+      "base": "Player at $09D8",
+      "offset": "+$35",
+      "size": 1,
+      "meaning": "Player $0A0D. Compared with +$67 before allocation. Incremented on occupation and decremented on retirement.",
+      "refs": [
+        "08B79D",
+        "08B79F",
+        "08B7E8",
+        "08E670"
+      ]
+    },
+    {
+      "base": "Player at $09D8",
+      "offset": "+$37",
+      "size": 1,
+      "meaning": "Held input $0A0F. Shot is bit 6 during charging. Up and Down use masks $08 and $04 during flight.",
+      "refs": [
+        "08BCCF",
+        "08BD13",
+        "08E6C4",
+        "08E6DE"
+      ]
+    },
+    {
+      "base": "Player at $09D8",
+      "offset": "+$57",
+      "size": 1,
+      "meaning": "Charge counter compared with 140 and 200 in the late phases.",
+      "refs": [
+        "08BCAB",
+        "08BCAF",
+        "08BD00",
+        "08BD04"
+      ]
+    },
+    {
+      "base": "Player at $09D8",
+      "offset": "+$58",
+      "size": 1,
+      "meaning": "Byte offset into the charge table. Both $08 and $0A permit a selected special release.",
+      "refs": [
+        "08BC08",
+        "08BCBC",
+        "08BD0A",
+        "08BD74"
+      ]
+    },
+    {
+      "base": "Player at $09D8",
+      "offset": "+$59",
+      "size": 1,
+      "meaning": "Queued request. Code four triggers the second debit and the charged actor row.",
+      "refs": [
+        "08BD6E",
+        "0896DA",
+        "08B8CC",
+        "08B8D1",
+        "08B834"
+      ]
+    },
+    {
+      "base": "Player at $09D8",
+      "offset": "+$7D",
+      "size": 1,
+      "meaning": "Player $0A55. Lock incremented at mine setup and decremented at cleanup. Despite the secondary gate exemption, the earlier admission and charging checks still consult it.",
+      "refs": [
+        "08BBD7",
+        "08B7C0",
+        "08E5CB",
+        "08E673"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$1F25",
+      "size": 1,
+      "meaning": "Weapon restriction. The two loop bodies re-read this byte after each slot.",
+      "refs": [
+        "80CEB0",
+        "80D0AF",
+        "80D0DD"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$1F35",
+      "size": 1,
+      "meaning": "Stable zero orders the weapon scan before the hostile pass. Stable nonzero orders it afterward.",
+      "refs": [
+        "80CEAB",
+        "80CEF1"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$1F1E",
+      "size": 1,
+      "meaning": "Shot request latch. Actor plus one gives $17 for the charged mine.",
+      "refs": [
+        "08B7A3",
+        "08B7D0",
+        "08B811"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$1FD0",
+      "size": 1,
+      "meaning": "Arms bit $02 permits charging, body bit $04 permits conversion. The cost reductions test mask $05 together for the base and bit 0 alone for the surcharge.",
+      "refs": [
+        "08BBDE",
+        "08B898",
+        "08B8DF",
+        "08E603"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$1FC6",
+      "size": 2,
+      "meaning": "Energy for selection $0E at $1FB8 plus $0E. Require one nonzero integer energy bit. Both subtractions floor at zero, allowing a smaller balance than the full cost.",
+      "refs": [
+        "08B8A0",
+        "08B8A3",
+        "08B8C6",
+        "08B8F9"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$1FCA",
+      "size": 2,
+      "meaning": "Giga Crush meter. On successful absorption with armor, write $C000 OR min($1C00, (old AND $3FFF) + $0100).",
+      "refs": [
+        "08E609",
+        "08E610",
+        "08E613",
+        "08E61B",
+        "08E61E"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$09CC",
+      "size": 1,
+      "meaning": "Global low nibble controls a periodic request. The absorption toggle is separate and local.",
+      "refs": [
+        "08E64F",
+        "08E652"
+      ]
+    },
+    {
+      "base": "ROM bank $06",
+      "offset": "$AF36",
+      "size": 2,
+      "meaning": "Base cost $0100 for selection $0E, halved to $0080 with equipment mask $05.",
+      "refs": [
+        "08B88C",
+        "08B89D"
+      ]
+    },
+    {
+      "base": "ROM bank $06",
+      "offset": "$AF4C",
+      "size": 2,
+      "meaning": "Additional charged cost $0200, halved to $0100 when bit 0 is set.",
+      "refs": [
+        "08B8D6",
+        "08B8E4"
+      ]
+    },
+    {
+      "base": "ROM bank $06",
+      "offset": "$AF68",
+      "size": 1,
+      "meaning": "Column seven of the ordinary row selects weapon ID $0D.",
+      "refs": [
+        "08B90C"
+      ]
+    },
+    {
+      "base": "ROM bank $06",
+      "offset": "$AF73",
+      "size": 1,
+      "meaning": "Column seven of the charged row selects $16. The pose enable byte at $AFF2 indexed with $17 is one.",
+      "refs": [
+        "08B90C",
+        "08B817"
+      ]
+    },
+    {
+      "base": "ROM bank $06",
+      "offset": "$B5F6",
+      "size": 2,
+      "meaning": "First muzzle pair is X magnitude 16 and signed Y -3. Offset $12 selects 27 and -5. Pair count is not checked here.",
+      "refs": [
+        "01892D",
+        "018939"
+      ]
+    },
+    {
+      "base": "ROM bank $06",
+      "offset": "$BA2D",
+      "size": 12,
+      "meaning": "Three four-byte descriptors. Both center offsets are zero. Horizontal and vertical extents are each 8, then 16, then 24. The overlap service adds each to the candidate extent modulo 256.",
+      "refs": [
+        "08E5BB",
+        "08E648",
+        "08E637",
+        "08D8A5",
+        "08D8B0"
+      ]
+    }
+  ],
+  "pointers": [
+    {
+      "use": "80D104",
+      "at": "80F939",
+      "width": 2,
+      "meaning": "ID $16 is at $F90D plus $2C.",
+      "bank": "80",
+      "target": "80F9C7"
+    },
+    {
+      "use": "08E581",
+      "at": "08E584",
+      "width": 2,
+      "meaning": "Offset $00. Initialize.",
+      "bank": "08",
+      "target": "08E590"
+    },
+    {
+      "use": "08E581",
+      "at": "08E586",
+      "width": 2,
+      "meaning": "Offset $02. Move and interact.",
+      "bank": "08",
+      "target": "08E5E6"
+    },
+    {
+      "use": "08E581",
+      "at": "08E588",
+      "width": 2,
+      "meaning": "Offset $04. Reset to active.",
+      "bank": "08",
+      "target": "08E5E0"
+    },
+    {
+      "use": "08E581",
+      "at": "08E58A",
+      "width": 2,
+      "meaning": "Offset $06. Same reset path.",
+      "bank": "08",
+      "target": "08E5E0"
+    },
+    {
+      "use": "08E581",
+      "at": "08E58C",
+      "width": 2,
+      "meaning": "Offset $08. Same reset path.",
+      "bank": "08",
+      "target": "08E5E0"
+    },
+    {
+      "use": "08E581",
+      "at": "08E58E",
+      "width": 2,
+      "meaning": "Offset $0A. Retire.",
+      "bank": "08",
+      "target": "08E670"
+    },
+    {
+      "use": "08BC0A",
+      "at": "08BC0D",
+      "width": 2,
+      "meaning": "Offset $00. Arm on held Shot.",
+      "bank": "08",
+      "target": "08BC19"
+    },
+    {
+      "use": "08BC0A",
+      "at": "08BC0F",
+      "width": 2,
+      "meaning": "Offset $02. Wait for 20 increments.",
+      "bank": "08",
+      "target": "08BC26"
+    },
+    {
+      "use": "08BC0A",
+      "at": "08BC11",
+      "width": 2,
+      "meaning": "Offset $04. Wait for 80 increments.",
+      "bank": "08",
+      "target": "08BC5A"
+    },
+    {
+      "use": "08BC0A",
+      "at": "08BC13",
+      "width": 2,
+      "meaning": "Offset $06. Wait for 140 increments.",
+      "bank": "08",
+      "target": "08BC8C"
+    },
+    {
+      "use": "08BC0A",
+      "at": "08BC15",
+      "width": 2,
+      "meaning": "Offset $08. Special release or continue to 200.",
+      "bank": "08",
+      "target": "08BCCF"
+    },
+    {
+      "use": "08BC0A",
+      "at": "08BC17",
+      "width": 2,
+      "meaning": "Offset $0A. Final release.",
+      "bank": "08",
+      "target": "08BD13"
+    },
+    {
+      "use": "80D1BE",
+      "at": "80FA5F",
+      "width": 2,
+      "meaning": "Hostile ID $14, an example of the +$28 gate.",
+      "bank": "80",
+      "target": "80FAFC"
+    },
+    {
+      "use": "80D1BE",
+      "at": "80FA67",
+      "width": 2,
+      "meaning": "Hostile ID $18, an example of the +$28 gate.",
+      "bank": "80",
+      "target": "80FB10"
+    },
+    {
+      "use": "04CE7B",
+      "at": "04CE7E",
+      "width": 2,
+      "meaning": "Offset $00. Initialize $14.",
+      "bank": "04",
+      "target": "04CE82"
+    },
+    {
+      "use": "04CE7B",
+      "at": "04CE80",
+      "width": 2,
+      "meaning": "Offset $02. Process $14.",
+      "bank": "04",
+      "target": "04CF17"
+    },
+    {
+      "use": "80CEB5",
+      "at": "80CEB6",
+      "width": 2,
+      "meaning": "A restriction enters the gated scan.",
+      "bank": "80",
+      "target": "80D0C2"
+    },
+    {
+      "use": "80CEBA",
+      "at": "80CEBB",
+      "width": 2,
+      "meaning": "Begin with a position snapshot for occupied slots.",
+      "bank": "80",
+      "target": "80D0A0"
+    },
+    {
+      "use": "80CECF",
+      "at": "80CED0",
+      "width": 2,
+      "meaning": "Run the restricted projectile scan.",
+      "bank": "80",
+      "target": "80D17C"
+    },
+    {
+      "use": "80CED4",
+      "at": "80CED5",
+      "width": 2,
+      "meaning": "Advance hostile records between the two possible weapon passes.",
+      "bank": "80",
+      "target": "80D15A"
+    },
+    {
+      "use": "80CEFB",
+      "at": "80CEFC",
+      "width": 2,
+      "meaning": "Use the restricted weapon pass.",
+      "bank": "80",
+      "target": "80D0C2"
+    },
+    {
+      "use": "80CF00",
+      "at": "80CF01",
+      "width": 2,
+      "meaning": "Visit weapons after hostile projectiles.",
+      "bank": "80",
+      "target": "80D0A0"
+    },
+    {
+      "use": "80D0AC",
+      "at": "80D0AD",
+      "width": 2,
+      "meaning": "Save the integer position before handling this slot.",
+      "bank": "80",
+      "target": "80D0F0"
+    },
+    {
+      "use": "80D0D0",
+      "at": "80D0D1",
+      "width": 2,
+      "meaning": "Negative status enters the shared dispatcher without saving position.",
+      "bank": "80",
+      "target": "80D0FA"
+    },
+    {
+      "use": "80D0D9",
+      "at": "80D0DA",
+      "width": 3,
+      "meaning": "Retest the position without advancing the actor.",
+      "target": "00D859"
+    },
+    {
+      "use": "80F9C7",
+      "at": "80F9C8",
+      "width": 3,
+      "meaning": "Invoke the charged Magnet Mine with byte registers and D set to the slot.",
+      "target": "08E57F"
+    },
+    {
+      "use": "08E5C7",
+      "at": "08E5C8",
+      "width": 3,
+      "meaning": "Compute integer coordinates from player and muzzle pair.",
+      "target": "01892B"
+    },
+    {
+      "use": "08E5D4",
+      "at": "08E5D5",
+      "width": 3,
+      "meaning": "Start selector zero.",
+      "target": "08C690"
+    },
+    {
+      "use": "08E5D8",
+      "at": "08E5D9",
+      "width": 3,
+      "meaning": "Forward the pending update, without integrating velocity.",
+      "target": "08C9B8"
+    },
+    {
+      "use": "08E5DC",
+      "at": "08E5DD",
+      "width": 3,
+      "meaning": "Range-test the initial position.",
+      "target": "00D859"
+    },
+    {
+      "use": "08E5F5",
+      "at": "08E5F6",
+      "width": 2,
+      "meaning": "Move all marked hostile projectiles, even on visits that skip consumption.",
+      "bank": "08",
+      "target": "08E67A"
+    },
+    {
+      "use": "08E5F8",
+      "at": "08E5F9",
+      "width": 3,
+      "meaning": "Test overlaps only when the toggle is zero.",
+      "target": "08D81F"
+    },
+    {
+      "use": "08E631",
+      "at": "08E632",
+      "width": 3,
+      "meaning": "Set sequence 2.",
+      "target": "08C690"
+    },
+    {
+      "use": "08E642",
+      "at": "08E643",
+      "width": 3,
+      "meaning": "Set sequence 1.",
+      "target": "08C690"
+    },
+    {
+      "use": "08E658",
+      "at": "08E659",
+      "width": 3,
+      "meaning": "Issue only the control call.",
+      "target": "00851E"
+    },
+    {
+      "use": "08E65C",
+      "at": "08E65D",
+      "width": 3,
+      "meaning": "Process both vertical inputs in order.",
+      "target": "08E6C4"
+    },
+    {
+      "use": "08E660",
+      "at": "08E661",
+      "width": 3,
+      "meaning": "Displace the mine after moving and testing its candidates.",
+      "target": "00D9AF"
+    },
+    {
+      "use": "08E664",
+      "at": "08E665",
+      "width": 3,
+      "meaning": "Advance even a freshly selected growth sequence.",
+      "target": "08C673"
+    },
+    {
+      "use": "08E668",
+      "at": "08E669",
+      "width": 3,
+      "meaning": "Process the pending update.",
+      "target": "08C9B8"
+    },
+    {
+      "use": "08E66C",
+      "at": "08E66D",
+      "width": 3,
+      "meaning": "Test the new integer position.",
+      "target": "00D859"
+    },
+    {
+      "use": "08E676",
+      "at": "08E677",
+      "width": 3,
+      "meaning": "Clear the weapon header and marker words.",
+      "target": "00DB67"
+    },
+    {
+      "use": "08D831",
+      "at": "08D832",
+      "width": 3,
+      "meaning": "Test the two descriptors after the pull.",
+      "target": "08D865"
+    },
+    {
+      "use": "089602",
+      "at": "089603",
+      "width": 2,
+      "meaning": "Process charge and special releases before the active state handles the request.",
+      "bank": "08",
+      "target": "08BBD1"
+    },
+    {
+      "use": "08BCD8",
+      "at": "08BCD9",
+      "width": 2,
+      "meaning": "Test the selected special.",
+      "bank": "08",
+      "target": "08BD5D"
+    },
+    {
+      "use": "08BD1C",
+      "at": "08BD1D",
+      "width": 2,
+      "meaning": "Use the same selection test.",
+      "bank": "08",
+      "target": "08BD5D"
+    },
+    {
+      "use": "08BD67",
+      "at": "08BD68",
+      "width": 2,
+      "meaning": "Check player action exclusions.",
+      "bank": "08",
+      "target": "08BD79"
+    },
+    {
+      "use": "0896E9",
+      "at": "0896EA",
+      "width": 2,
+      "meaning": "Attempt to fire from the selected player pose.",
+      "bank": "08",
+      "target": "08B79A"
+    },
+    {
+      "use": "0897D8",
+      "at": "0897D9",
+      "width": 2,
+      "meaning": "Supply base pose 9 for a moving player.",
+      "bank": "08",
+      "target": "08B6E7"
+    },
+    {
+      "use": "08B7C4",
+      "at": "08B7C5",
+      "width": 3,
+      "meaning": "Search before spending energy. Successful and failed calls both return X16.",
+      "target": "00DB02"
+    },
+    {
+      "use": "08B7CA",
+      "at": "08B7CB",
+      "width": 2,
+      "meaning": "Assign an actor and handle the costs.",
+      "bank": "08",
+      "target": "08B837"
+    },
+    {
+      "use": "08B711",
+      "at": "08B712",
+      "width": 3,
+      "meaning": "Search the identical weapon pool.",
+      "target": "00DB02"
+    },
+    {
+      "use": "08B717",
+      "at": "08B718",
+      "width": 2,
+      "meaning": "Use the same table and costs.",
+      "bank": "08",
+      "target": "08B837"
+    },
+    {
+      "use": "08B77D",
+      "at": "08B77E",
+      "width": 2,
+      "meaning": "Set the sequence before reading its phase again.",
+      "bank": "08",
+      "target": "08C65A"
+    },
+    {
+      "use": "02AC81",
+      "at": "02AC82",
+      "width": 3,
+      "meaning": "The ordinary mine also uses the vertical steering service.",
+      "target": "08E6C4"
+    },
+    {
+      "use": "02AC85",
+      "at": "02AC86",
+      "width": 3,
+      "meaning": "It likewise moves after steering.",
+      "target": "00D9AF"
+    },
+    {
+      "use": "02AC89",
+      "at": "02AC8A",
+      "width": 2,
+      "meaning": "Ordinary flight then enters a separate contact path.",
+      "bank": "02",
+      "target": "02AD86"
+    },
+    {
+      "use": "80FAFC",
+      "at": "80FAFD",
+      "width": 3,
+      "meaning": "Enter the separate projectile controller.",
+      "target": "04CE79"
+    },
+    {
+      "use": "80FB10",
+      "at": "80FB11",
+      "width": 3,
+      "meaning": "Enter the separate projectile controller.",
+      "target": "04D591"
+    },
+    {
+      "use": "04CF13",
+      "at": "04CF14",
+      "width": 3,
+      "meaning": "Range-test after setup.",
+      "target": "00D859"
+    },
+    {
+      "use": "04D600",
+      "at": "04D601",
+      "width": 2,
+      "meaning": "Select a contact descriptor from the current phase.",
+      "bank": "04",
+      "target": "04D62C"
+    },
+    {
+      "use": "04D603",
+      "at": "04D604",
+      "width": 3,
+      "meaning": "Enter the other common contact checks.",
+      "target": "08D79A"
+    }
+  ],
+  "gaps": [
+    "Activation follows selection $0E, charge request 4 and the bank $06 actor table, independent of stage placements. Crystal Hunter uses different actor slots. Existing XSharp notes and the extractor identify Magnet Mine. The reviewed host supports retained fractions and delayed muzzle positioning in X2SpecialWeapon. The inspected controller and test paths do not establish support for this mine's two hostile scans or Giga Crush conversion.",
+    "An arithmetic boundary case uses hostile $14, class three and zero-centered extents four at $06:E049. With the smallest mine, relative (+17,+15) becomes (+12,+12) before overlap and qualifies at equality. Starting at (+18,+15) misses by one. An overlapping earlier class-zero slot with a live descriptor would veto removal, while the later slot would still have moved. These examples test ordering, without asserting simultaneous live spawns.",
+    "Counting only active state-2 visits from a zero toggle, successes can first occur on visits 2, 4 and so on. With an uninterrupted supply the earliest growth visits are 32 and 64. Recovery and missed opportunities postpone them. Holding both directions at +4 yields +3.5 after the separate clamps. Pulling at equality steps by (-5,-3), even with no velocity toward the mine.",
+    "Actual projectile turnover, absorption under restriction, refresh of stale descriptors and the writers that send this weapon to recovery offsets were not established. Earlier versus later hostile updates depend on scheduler order. A fresh trace should record +$28, +$20, both positions and $1FCA before and after dispatch. No runtime parity claim is made."
+  ]
+}

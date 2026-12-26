@@ -1,0 +1,1211 @@
+{
+  "sources": [
+    "docs/parity/native-dispatch/x2.md",
+    "docs/parity/native-code/x2/x2-weapon-slots.md",
+    "docs/parity/native-code/x2/x2-service-00d98d.md",
+    "docs/parity/native-code/x2/x2-service-01892b.md",
+    "docs/parity/native-code/x2/x2-service-08d865.md",
+    "docs/parity/native-code/x2/x2-service-08c690.md",
+    "docs/parity/native-code/x2/x2-boss-damage.md",
+    "docs/parity/x2-crystal-hunter/README.md",
+    "EnemyExtractor/PlayerWeaponExtractor.CrystalHunter.cs"
+  ],
+  "gaps": [
+    "Static ROM and code review only. No live shot count, controller input stream or timing trace was measured.",
+    "The timeline assumes uninterrupted normal dispatch, a live presentation flag during lifetime 2, and no intervening receiver or peer writes. The full scan can redirect an earlier slot for the next pass or a later slot during the same pass. The actual mix of simultaneously live weapon IDs remains unverified.",
+    "Identification follows the local weapon inventory and the ordinary and charged actor table. The charged actor is outside this trace. The same numeric ID in another pool does not imply a mine."
+  ],
+  "title": "Magnet Mine steering, attachment and chain reaction",
+  "summary": "X2 USA ordinary selection $0E resolves to player weapon $0D through $06:AF68. The corresponding charged row selects a different actor, $16. The normal shot enters at $02:AC08. Flight stops on the first overlap with another occupied weapon or on terrain. A completed attachment releases the player's shot count before the mine expires, permitting a later request while this slot remains occupied. At the terminal marker a second pass redirects every overlapping peer outside lifetimes 0, 8 and $0A. Neither local scan filters by weapon ID. This pool is independent of type-numbered stage placements. Counting the flight collision update as 0 and assuming no interruptions, setup occurs at 1, count release at 12, the end of the armed wait at 72, detonation setup at 73, the full scan at 96 and slot release at 97.",
+  "id": "x2-pool-f90d-0d",
+  "game": "X2",
+  "blocks": [
+    {
+      "at": "80D0A0",
+      "count": 16,
+      "m": 8,
+      "x": 8,
+      "role": "Ordinary weapon traversal.",
+      "notes": {
+        "80D0A2": "Start direct page at $10D8.",
+        "80D0A6": "Set both widths to eight before testing occupancy.",
+        "80D0AC": "Run occupied weapon slots.",
+        "80D0BA": "Exclusive upper limit $1318 allows nine slots of $40 bytes."
+      }
+    },
+    {
+      "at": "80D0C2",
+      "count": 9,
+      "m": 8,
+      "x": 8,
+      "role": "Restricted traversal.",
+      "notes": {
+        "80D0CE": "Skip full dispatch for a positive occupied slot.",
+        "80D0D0": "A negative header calls inside the shared dispatcher."
+      }
+    },
+    {
+      "at": "80D0D5",
+      "count": 12,
+      "m": 8,
+      "x": 8,
+      "role": "Presentation fallback and stride.",
+      "notes": {
+        "80D0D9": "Call presentation only when the flag permits it."
+      }
+    },
+    {
+      "at": "80D0F0",
+      "count": 12,
+      "m": 8,
+      "x": 8,
+      "role": "Weapon dispatcher.",
+      "notes": {
+        "80D0F2": "Save previous integral X and Y.",
+        "80D100": "Doubling ID $0D selects byte displacement $1A.",
+        "80D104": "Program bank $80 supplies the indexed word."
+      }
+    },
+    {
+      "at": "80F99A",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Long call bridge.",
+      "notes": {
+        "80F99A": "Encoded bank $02 leads to the controller. RTL resumes at RTS."
+      }
+    },
+    {
+      "at": "02AC08",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Weapon lifetime dispatch.",
+      "notes": {
+        "02AC0A": "Six words, including aliases for offsets 4, 6 and 8."
+      }
+    },
+    {
+      "at": "02AC19",
+      "count": 29,
+      "m": 8,
+      "x": 8,
+      "role": "Initial setup.",
+      "notes": {
+        "02AC1B": "Enter lifetime 2.",
+        "02AC23": "Clear the separate detonation substate and count-release flag.",
+        "02AC29": "Increment $1F45 once.",
+        "02AC33": "Copy player bits 4 through 6, adding low bits $06.",
+        "02AC35": "Use the caller-supplied launch offset index.",
+        "02AC3E": "With word A, BIT at +$10 takes V from bit 6 of +$11.",
+        "02AC45": "Horizontal velocity is +$0200 when set or -$0200 when clear.",
+        "02AC4C": "Start with contact descriptor $B7A6.",
+        "02AC56": "Request group $0F script 1 before the presentation tail. There is no movement on this update."
+      }
+    },
+    {
+      "at": "02AC5E",
+      "count": 5,
+      "m": 8,
+      "x": 8,
+      "role": "Prior presentation gate.",
+      "notes": {
+        "02AC60": "Nonzero proceeds to the active action.",
+        "02AC64": "Zero queues lifetime $0A without running the terminal action."
+      }
+    },
+    {
+      "at": "02AC67",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Active subdispatch.",
+      "notes": {
+        "02AC69": "Even +$02 indexes flight or attachment. Both return to the common presentation call."
+      }
+    },
+    {
+      "at": "02AC74",
+      "count": 16,
+      "m": 8,
+      "x": 8,
+      "role": "Flight update.",
+      "notes": {
+        "02AC77": "Global phase zero modulo sixteen issues command $52.",
+        "02AC81": "Adjust vertical speed before movement.",
+        "02AC85": "Integrate the new speed.",
+        "02AC89": "Probe the other weapon slots first.",
+        "02AC8C": "A positive probe skips terrain processing.",
+        "02AC94": "Any nonzero terrain result in +$2B also enters attachment.",
+        "02AC98": "Set action 2 for the following dispatch.",
+        "02AC9A": "Advance the flight script even on the transition."
+      }
+    },
+    {
+      "at": "02AC9F",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Attachment phases.",
+      "notes": {
+        "02ACA1": "Use +$03 as an even byte displacement."
+      }
+    },
+    {
+      "at": "02ACAA",
+      "count": 7,
+      "m": 8,
+      "x": 8,
+      "role": "Begin attachment.",
+      "notes": {
+        "02ACAC": "Set substate 2.",
+        "02ACB6": "Start script 2 and return without advancing."
+      }
+    },
+    {
+      "at": "02ACBB",
+      "count": 11,
+      "m": 8,
+      "x": 8,
+      "role": "Read the current marker before advancing.",
+      "notes": {
+        "02ACBD": "The terminal bit first appears after ten advances. This test sees it one dispatch later.",
+        "02ACC1": "Enter substate 4.",
+        "02ACC5": "Load 60 for subsequent calls.",
+        "02ACC7": "Release one count before terminal cleanup.",
+        "02ACCC": "Latch bit 6 so cleanup leaves that count alone.",
+        "02ACCE": "Advance even after seeing the marker."
+      }
+    },
+    {
+      "at": "02ACD3",
+      "count": 5,
+      "m": 8,
+      "x": 8,
+      "role": "Armed delay.",
+      "notes": {
+        "02ACD3": "Predecrement once per retained attachment update.",
+        "02ACD9": "On zero choose lifetime 8. The detonation action starts on its next scheduled call."
+      }
+    },
+    {
+      "at": "02ACDC",
+      "count": 12,
+      "m": 8,
+      "x": 8,
+      "role": "Common detonation wrapper.",
+      "notes": {
+        "02ACDE": "Normalize lifetime to 8.",
+        "02ACE2": "Replace +$02 with the saved terminal action.",
+        "02ACE6": "Two indexed calls select initialization and animation.",
+        "02ACEB": "Save the new action back to +$3A.",
+        "02ACF2": "Overwrite +$30 with global frame parity, even after a terminal action wrote $0A there."
+      }
+    },
+    {
+      "at": "02ACFC",
+      "count": 18,
+      "m": 8,
+      "x": 8,
+      "role": "Initialize detonation.",
+      "notes": {
+        "02ACFE": "Select the second terminal action.",
+        "02AD0D": "Change the contact pointer to $B7B0.",
+        "02AD17": "Retain the high nibble of the flags.",
+        "02AD1F": "Select group 8 script 5."
+      }
+    },
+    {
+      "at": "02AD24",
+      "count": 8,
+      "m": 8,
+      "x": 8,
+      "role": "Terminal action.",
+      "notes": {
+        "02AD26": "Group 8 script 5 reaches the marker after twenty-two advances. This test sees it on the next action call.",
+        "02AD2A": "Select slot release for the following dispatch.",
+        "02AD2E": "Only the terminal marker invokes the full overlap pass.",
+        "02AD31": "Always advance afterward."
+      }
+    },
+    {
+      "at": "02AD36",
+      "count": 5,
+      "m": 8,
+      "x": 8,
+      "role": "Count-aware cleanup.",
+      "notes": {
+        "02AD36": "Decrement $1F45 on release.",
+        "02AD3B": "Bit 6 skips the second $0A0D decrement if attachment already released it.",
+        "02AD40": "Clear the slot header through the weapon cleanup service."
+      }
+    },
+    {
+      "at": "02AD44",
+      "count": 29,
+      "m": 8,
+      "x": 8,
+      "role": "Full overlap pass.",
+      "notes": {
+        "02AD46": "Start at $10D8 with word X.",
+        "02AD50": "Skip this slot.",
+        "02AD57": "Skip empty headers.",
+        "02AD59": "The geometry helper returns carry on overlap.",
+        "02AD62": "Skip other slots still in state 0.",
+        "02AD66": "Skip lifetime 8.",
+        "02AD6A": "Skip lifetime $0A.",
+        "02AD6E": "Write lifetime 8 to every eligible slot without an ID comparison. The target controller determines what lifetime 8 means there.",
+        "02AD71": "Clear its action and substate bytes. Its +$3A and +$38 survive this write.",
+        "02AD81": "Continue through all nine slots."
+      }
+    },
+    {
+      "at": "02AD86",
+      "count": 14,
+      "m": 8,
+      "x": 8,
+      "role": "Flight probe.",
+      "notes": {
+        "02AD92": "Skip the caller.",
+        "02AD99": "Skip empty headers.",
+        "02AD9B": "Request geometry without an ID or lifetime filter.",
+        "02ADA3": "On the first overlap return 1 with byte indexes and Z clear."
+      }
+    },
+    {
+      "at": "02ADA6",
+      "count": 8,
+      "m": 8,
+      "x": 16,
+      "role": "Probe continuation.",
+      "notes": {
+        "02ADA6": "REP normalizes A to word and clears carry, also accepting the word-A self branch.",
+        "02ADAD": "Stop at exclusive $1318.",
+        "02ADB2": "Return Z set after the last miss, without requiring a zero accumulator value."
+      }
+    },
+    {
+      "at": "08E6C4",
+      "count": 23,
+      "m": 8,
+      "x": 8,
+      "role": "Two ordered direction tests.",
+      "notes": {
+        "08E6C7": "Bit 3 adds $0080 toward a limit of $0400.",
+        "08E6E1": "Bit 2 independently subtracts $0080 toward $FC00.",
+        "08E6F4": "Both inputs at +$0400 yield +$0380 after the two clamps. With neither set, speed persists."
+      }
+    },
+    {
+      "at": "01892B",
+      "count": 24,
+      "m": 8,
+      "x": 8,
+      "role": "Offset relative to player.",
+      "notes": {
+        "01892B": "Read a byte index from +$3C.",
+        "01892D": "Horizontal magnitude is unsigned.",
+        "018941": "Sign-extend the vertical byte.",
+        "018949": "Direction affects X only.",
+        "018952": "Add to player X.",
+        "01895B": "Add the signed vertical displacement to player Y."
+      }
+    },
+    {
+      "at": "00DB67",
+      "count": 7,
+      "m": 8,
+      "x": 8,
+      "role": "Generic release.",
+      "notes": {
+        "00DB69": "Clear four words beginning at +$00, +$02, +$0E and +$2C."
+      }
+    },
+    {
+      "at": "08D865",
+      "count": 6,
+      "m": 8,
+      "x": 16,
+      "role": "First geometry guard.",
+      "notes": {
+        "08D866": "A zero caller descriptor returns carry clear."
+      }
+    },
+    {
+      "at": "08D86D",
+      "count": 5,
+      "m": 8,
+      "x": 16,
+      "role": "Second geometry guard.",
+      "notes": {
+        "08D86D": "A zero candidate descriptor likewise returns carry clear."
+      }
+    },
+    {
+      "at": "08C690",
+      "count": 31,
+      "m": 8,
+      "x": 8,
+      "role": "Resolve the two timing programs.",
+      "notes": {
+        "08C697": "Multiply the group index by three.",
+        "08C6A5": "Read a directory word, followed by its bank byte at $08:C6AD.",
+        "08C6BD": "Use a relative word at twice the script index. Group $0F script 2 starts at $2F:BAD6. Group 8 script 5 starts at $2F:A982.",
+        "08C6CD": "Publish the record's flags before returning."
+      }
+    },
+    {
+      "at": "08C673",
+      "count": 16,
+      "m": 8,
+      "x": 8,
+      "role": "Animation timing for the state transitions.",
+      "notes": {
+        "08C677": "Predecrement the record timer.",
+        "08C683": "Move by three bytes only at zero. Group $0F script 2 has five two-update intervals before its marker. Group 8 script 5 has nine intervals totaling 22 updates.",
+        "08C688": "The terminal case redirects by a relative word after the timer expires."
+      }
+    },
+    {
+      "at": "00DB02",
+      "count": 13,
+      "m": 8,
+      "x": 8,
+      "role": "Physical weapon slot search.",
+      "notes": {
+        "00DB07": "Test a word spanning occupancy and lifetime.",
+        "00DB0A": "A free slot reaches the shared success exit.",
+        "00DB12": "The ninth miss leaves X at $1318."
+      }
+    },
+    {
+      "at": "00DAFF",
+      "count": 2,
+      "m": 16,
+      "x": 16,
+      "role": "Allocator success.",
+      "notes": {
+        "00DAFF": "Force Z set with A narrow and preserve the candidate index in word X."
+      }
+    },
+    {
+      "at": "08B837",
+      "count": 16,
+      "m": 8,
+      "x": 16,
+      "role": "Second admission gate.",
+      "notes": {
+        "08B847": "Selection $0E bypasses the secondary occupancy restriction here. The earlier active-count limit still applies."
+      }
+    },
+    {
+      "at": "08B88A",
+      "count": 18,
+      "m": 16,
+      "x": 16,
+      "role": "Base resource check.",
+      "notes": {
+        "08B88C": "Selection $0E addresses $06:AF36. Its base cost is $0100 before equipment discounts.",
+        "08B8A6": "Reject when the whole energy field is zero."
+      }
+    },
+    {
+      "at": "08B902",
+      "count": 16,
+      "m": 16,
+      "x": 16,
+      "role": "Ordinary and charged actor resolution.",
+      "notes": {
+        "08B906": "Divide the even selection by two.",
+        "08B908": "Add zero for ordinary or eleven for charged.",
+        "08B90C": "The ordinary index 7 resolves to $0D and the charged index 18 resolves to $16.",
+        "08B913": "The selected mine takes the ordinary store branch."
+      }
+    },
+    {
+      "at": "08B923",
+      "count": 6,
+      "m": 8,
+      "x": 16,
+      "role": "Commit selected actor.",
+      "notes": {
+        "08B923": "Y is the candidate weapon address. Store the actor byte at +$0A.",
+        "08B92C": "Restore the slot in X before returning."
+      }
+    },
+    {
+      "at": "08D7AC",
+      "count": 8,
+      "m": 8,
+      "x": 16,
+      "role": "Comparison with receiver-side filtering.",
+      "notes": {
+        "08D7B6": "The ordinary receiver scan checks candidate +$30. The two local mine scans bypass that check."
+      }
+    },
+    {
+      "at": "08BF7D",
+      "count": 5,
+      "m": 8,
+      "x": 8,
+      "role": "Load the per-selection limit.",
+      "notes": {
+        "08BF81": "Ordinary selection $0E indexes $06:AF5D, value 1."
+      }
+    },
+    {
+      "at": "08B6EA",
+      "count": 20,
+      "m": 8,
+      "x": 8,
+      "role": "First admission test.",
+      "notes": {
+        "08B6EC": "Compare the active count against the selected limit before scanning physical slots.",
+        "08B6F3": "The outstanding request byte is also checked.",
+        "08B711": "The allocator returns byte A and word X."
+      }
+    },
+    {
+      "at": "08B715",
+      "count": 21,
+      "m": 8,
+      "x": 16,
+      "role": "Admission and activation.",
+      "notes": {
+        "08B715": "Failure skips the descriptor and debit.",
+        "08B717": "Ask the selection routine for an actor.",
+        "08B71D": "Store the actor plus one.",
+        "08B733": "A separate gate can bypass activation.",
+        "08B735": "Count the newly admitted shot.",
+        "08B737": "Set the low header byte on the previously free record."
+      }
+    },
+    {
+      "at": "08B746",
+      "count": 39,
+      "m": 8,
+      "x": 16,
+      "role": "Store the firing pose.",
+      "notes": {
+        "08B74D": "Selection $0E keeps parameter 0.",
+        "08B764": "Actor plus one indexes another gate before the pose write.",
+        "08B789": "Double the derived pose to select a two-byte record.",
+        "08B78A": "Cache this byte for the subsequent launch helper.",
+        "08B795": "Restore byte indexes on both ordinary completion and failure."
+      }
+    },
+    {
+      "at": "08B856",
+      "count": 24,
+      "m": 8,
+      "x": 16,
+      "role": "Prepare candidate for the actor lookup.",
+      "notes": {
+        "08B862": "Move the slot to Y.",
+        "08B86A": "This is a provisional actor before the energy check.",
+        "08B883": "A nonzero weapon selection takes the resource path."
+      }
+    },
+    {
+      "at": "08B8BA",
+      "count": 11,
+      "m": 16,
+      "x": 16,
+      "role": "Prepare the row offset after base debit.",
+      "notes": {
+        "08B8C9": "Start on the ordinary actor row.",
+        "08B8D4": "Only request 4 takes the surcharge and charged-row path."
+      }
+    },
+    {
+      "at": "08B8FC",
+      "count": 2,
+      "m": 16,
+      "x": 16,
+      "role": "Charged row offset.",
+      "notes": {
+        "08B8FF": "Write eleven to scratch for a charged shot."
+      }
+    },
+    {
+      "at": "08BEE5",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Independent player gate.",
+      "notes": {
+        "08BEE8": "This test can still branch after the mine releases the active-shot count."
+      }
+    }
+  ],
+  "pointers": [
+    {
+      "at": "80F927",
+      "bank": "80",
+      "width": 2,
+      "target": "80F99A",
+      "use": "80D104",
+      "meaning": "Word at $F90D plus twice ID $0D."
+    },
+    {
+      "at": "80F99B",
+      "bank": "02",
+      "width": 3,
+      "target": "02AC08",
+      "use": "80F99A",
+      "meaning": "Full 24-bit weapon entry."
+    },
+    {
+      "at": "02AC0D",
+      "bank": "02",
+      "width": 2,
+      "target": "02AC19",
+      "use": "02AC0A",
+      "meaning": "Offset $00. Initialize."
+    },
+    {
+      "at": "02AC0F",
+      "bank": "02",
+      "width": 2,
+      "target": "02AC5E",
+      "use": "02AC0A",
+      "meaning": "Offset $02. Active."
+    },
+    {
+      "at": "02AC11",
+      "bank": "02",
+      "width": 2,
+      "target": "02ACDC",
+      "use": "02AC0A",
+      "meaning": "Offset $04. Shared transition."
+    },
+    {
+      "at": "02AC13",
+      "bank": "02",
+      "width": 2,
+      "target": "02ACDC",
+      "use": "02AC0A",
+      "meaning": "Offset $06. Shared transition."
+    },
+    {
+      "at": "02AC15",
+      "bank": "02",
+      "width": 2,
+      "target": "02ACDC",
+      "use": "02AC0A",
+      "meaning": "Offset $08. Shared transition."
+    },
+    {
+      "at": "02AC17",
+      "bank": "02",
+      "width": 2,
+      "target": "02AD36",
+      "use": "02AC0A",
+      "meaning": "Offset $0A. Release."
+    },
+    {
+      "at": "80D0AD",
+      "bank": "80",
+      "width": 2,
+      "target": "80D0F0",
+      "use": "80D0AC",
+      "meaning": "Regular dispatch saves old coordinates."
+    },
+    {
+      "at": "80D0D1",
+      "bank": "80",
+      "width": 2,
+      "target": "80D0FA",
+      "use": "80D0D0",
+      "meaning": "Restricted dispatch bypasses that save."
+    },
+    {
+      "at": "02AC70",
+      "bank": "02",
+      "width": 2,
+      "target": "02AC74",
+      "use": "02AC69",
+      "meaning": "Offset $00. Flight."
+    },
+    {
+      "at": "02AC72",
+      "bank": "02",
+      "width": 2,
+      "target": "02AC9F",
+      "use": "02AC69",
+      "meaning": "Offset $02. Attachment."
+    },
+    {
+      "at": "02ACA4",
+      "bank": "02",
+      "width": 2,
+      "target": "02ACAA",
+      "use": "02ACA1",
+      "meaning": "Offset $00. Start attaching."
+    },
+    {
+      "at": "02ACA6",
+      "bank": "02",
+      "width": 2,
+      "target": "02ACBB",
+      "use": "02ACA1",
+      "meaning": "Offset $02. Wait for marker."
+    },
+    {
+      "at": "02ACA8",
+      "bank": "02",
+      "width": 2,
+      "target": "02ACD3",
+      "use": "02ACA1",
+      "meaning": "Offset $04. Armed countdown."
+    },
+    {
+      "at": "02ACF8",
+      "bank": "02",
+      "width": 2,
+      "target": "02ACFC",
+      "use": "02ACE6",
+      "meaning": "Offset $00. Detonation entry."
+    },
+    {
+      "at": "02ACFA",
+      "bank": "02",
+      "width": 2,
+      "target": "02AD24",
+      "use": "02ACE6",
+      "meaning": "Offset $02. Terminal check."
+    },
+    {
+      "at": "02AC36",
+      "bank": "01",
+      "width": 3,
+      "target": "01892B",
+      "use": "02AC35",
+      "meaning": "Common launch offset routine."
+    },
+    {
+      "at": "02AC82",
+      "bank": "08",
+      "width": 3,
+      "target": "08E6C4",
+      "use": "02AC81",
+      "meaning": "Steering routine."
+    },
+    {
+      "at": "02AC86",
+      "bank": "00",
+      "width": 3,
+      "target": "00D9AF",
+      "use": "02AC85",
+      "meaning": "Fixed-point movement."
+    },
+    {
+      "at": "02AC8A",
+      "bank": "02",
+      "width": 2,
+      "target": "02AD86",
+      "use": "02AC89",
+      "meaning": "First overlap probe."
+    },
+    {
+      "at": "02AD2F",
+      "bank": "02",
+      "width": 2,
+      "target": "02AD44",
+      "use": "02AD2E",
+      "meaning": "Full terminal overlap scan."
+    },
+    {
+      "at": "02AD41",
+      "bank": "00",
+      "width": 3,
+      "target": "00DB67",
+      "use": "02AD40",
+      "meaning": "Weapon slot cleanup."
+    },
+    {
+      "at": "02AD5A",
+      "bank": "08",
+      "width": 3,
+      "target": "08D865",
+      "use": "02AD59",
+      "meaning": "Terminal geometry test."
+    },
+    {
+      "at": "02AD9C",
+      "bank": "08",
+      "width": 3,
+      "target": "08D865",
+      "use": "02AD9B",
+      "meaning": "Flight geometry test."
+    },
+    {
+      "at": "02AC4A",
+      "bank": "06",
+      "width": 2,
+      "target": "06B7A6",
+      "use": "02AC49",
+      "meaning": "Initial contact geometry in the ordinary data bank."
+    },
+    {
+      "at": "02AD0B",
+      "bank": "06",
+      "width": 2,
+      "target": "06B7B0",
+      "use": "02AD0A",
+      "meaning": "Detonation geometry."
+    },
+    {
+      "at": "01892E",
+      "bank": "06",
+      "width": 2,
+      "target": "06B5F6",
+      "use": "01892D",
+      "meaning": "Horizontal launch offset column."
+    },
+    {
+      "at": "01893A",
+      "bank": "06",
+      "width": 2,
+      "target": "06B5F7",
+      "use": "018939",
+      "meaning": "Vertical launch offset column."
+    },
+    {
+      "at": "2FA02D",
+      "bank": "2F",
+      "width": 3,
+      "target": "2FBAAC",
+      "use": "08C6A5",
+      "meaning": "Group $0F directory entry. Script 2 uses the relative word at $2F:BAB0."
+    },
+    {
+      "at": "2FA018",
+      "bank": "2F",
+      "width": 3,
+      "target": "2FA95A",
+      "use": "08C6A5",
+      "meaning": "Group 8 directory entry. Script 5 uses the relative word at $2F:A964."
+    },
+    {
+      "at": "02ACB7",
+      "bank": "08",
+      "width": 3,
+      "target": "08C690",
+      "use": "02ACB6",
+      "meaning": "Start attachment."
+    },
+    {
+      "at": "02AD20",
+      "bank": "08",
+      "width": 3,
+      "target": "08C690",
+      "use": "02AD1F",
+      "meaning": "Start detonation."
+    },
+    {
+      "at": "08B90D",
+      "bank": "06",
+      "width": 2,
+      "target": "06AF61",
+      "use": "08B90C",
+      "meaning": "Two eleven-byte actor rows. Column 7 maps ordinary $0E to $0D."
+    },
+    {
+      "at": "08B88D",
+      "bank": "06",
+      "width": 2,
+      "target": "06AF28",
+      "use": "08B88C",
+      "meaning": "Base energy words indexed by the even selection."
+    },
+    {
+      "at": "08BF82",
+      "bank": "06",
+      "width": 2,
+      "target": "06AF56",
+      "use": "08BF81",
+      "meaning": "Eleven per-selection limits."
+    },
+    {
+      "at": "08B712",
+      "bank": "00",
+      "width": 3,
+      "target": "00DB02",
+      "use": "08B711",
+      "meaning": "First-free physical weapon record."
+    },
+    {
+      "at": "08B718",
+      "bank": "08",
+      "width": 2,
+      "target": "08B837",
+      "use": "08B717",
+      "meaning": "Actor selector and energy admission."
+    }
+  ],
+  "fields": [
+    {
+      "base": "Object direct page",
+      "offset": "+$00",
+      "size": 1,
+      "meaning": "A nonzero header allows ordinary dispatch. The restricted traversal tests bit 7.",
+      "refs": [
+        "80D0A8",
+        "80D0CA",
+        "80D0CE"
+      ]
+    },
+    {
+      "base": "Object direct page",
+      "offset": "+$0A",
+      "size": 1,
+      "meaning": "Pool-local ID, doubled for the word table.",
+      "refs": [
+        "80D100"
+      ]
+    },
+    {
+      "base": "Object direct page",
+      "offset": "+$01",
+      "size": 1,
+      "meaning": "Lifetime index. 0 sets up the weapon, 2 runs normal behavior and 4, 6 and 8 share a transition. $0A retires the slot.",
+      "refs": [
+        "02AC08",
+        "02AC1B",
+        "02AC64",
+        "02ACD9",
+        "02ACDE",
+        "02AD2A"
+      ]
+    },
+    {
+      "base": "Object direct page",
+      "offset": "+$02",
+      "size": 1,
+      "meaning": "Normal action 0 flight or 2 attaching. Terminal actions reuse the byte through +$3A.",
+      "refs": [
+        "02AC67",
+        "02AC98",
+        "02ACE2",
+        "02ACE9"
+      ]
+    },
+    {
+      "base": "Object direct page",
+      "offset": "+$03",
+      "size": 1,
+      "meaning": "Attachment substate 0 starts, 2 waits, 4 counts down.",
+      "refs": [
+        "02AC9F",
+        "02ACAC",
+        "02ACC1"
+      ]
+    },
+    {
+      "base": "Object direct page",
+      "offset": "+$05",
+      "size": 2,
+      "meaning": "Integer X initialized from the player and the signed direction of the launch offset.",
+      "refs": [
+        "018955",
+        "80D0F2"
+      ]
+    },
+    {
+      "base": "Object direct page",
+      "offset": "+$08",
+      "size": 2,
+      "meaning": "Integer Y initialized from player Y and the sign-extended offset.",
+      "refs": [
+        "01895E",
+        "80D0F6"
+      ]
+    },
+    {
+      "base": "Object direct page",
+      "offset": "+$0E",
+      "size": 1,
+      "meaning": "Prior presentation byte after clearing bit 7. Zero during lifetime 2 requests direct release.",
+      "refs": [
+        "80D0FE",
+        "02AC5E",
+        "02AC64"
+      ]
+    },
+    {
+      "base": "Object direct page",
+      "offset": "+$0F",
+      "size": 1,
+      "meaning": "Bit 7 is sampled before advancement for both attachment and detonation.",
+      "refs": [
+        "02ACBB",
+        "02AD24"
+      ]
+    },
+    {
+      "base": "Object direct page",
+      "offset": "+$11",
+      "size": 1,
+      "meaning": "Flags copied from the player. Bit 6 controls initial X speed and displacement.",
+      "refs": [
+        "02AC33",
+        "02AC3E",
+        "018949",
+        "02AD17"
+      ]
+    },
+    {
+      "base": "Object direct page",
+      "offset": "+$16",
+      "size": 1,
+      "meaning": "Group $0F during flight and attachment, then 8 for the terminal action.",
+      "refs": [
+        "02AC52",
+        "02AD1B"
+      ]
+    },
+    {
+      "base": "Object direct page",
+      "offset": "+$1A",
+      "size": 2,
+      "meaning": "Signed X speed in 1/256 pixel units, initially plus or minus two pixels per update.",
+      "refs": [
+        "02AC45",
+        "02AC85"
+      ]
+    },
+    {
+      "base": "Object direct page",
+      "offset": "+$1C",
+      "size": 2,
+      "meaning": "Signed upward speed, initially zero. Each held direction changes magnitude by half a pixel per call within the plus or minus four limit.",
+      "refs": [
+        "02AC47",
+        "08E6DA",
+        "08E6F4"
+      ]
+    },
+    {
+      "base": "Object direct page",
+      "offset": "+$20",
+      "size": 2,
+      "meaning": "Bank-$06 descriptor. Initial center offset (0,0) and radii (4,4) change to (0,-8) and (17,18).",
+      "refs": [
+        "02AC4C",
+        "02AD0D",
+        "08D866"
+      ]
+    },
+    {
+      "base": "Object direct page",
+      "offset": "+$2B",
+      "size": 1,
+      "meaning": "Terrain result. Any nonzero byte reaches the same attachment state as a weapon overlap.",
+      "refs": [
+        "02AC92",
+        "02AC94"
+      ]
+    },
+    {
+      "base": "Object direct page",
+      "offset": "+$30",
+      "size": 1,
+      "meaning": "Eligibility byte for receiver scans. The detonation wrapper stores frame parity after either terminal action.",
+      "refs": [
+        "02AC21",
+        "02ACF2",
+        "02AD06",
+        "02AD2C",
+        "08D7B6"
+      ]
+    },
+    {
+      "base": "Object direct page",
+      "offset": "+$37",
+      "size": 1,
+      "meaning": "Predecrement countdown loaded with 60 at the attachment marker.",
+      "refs": [
+        "02ACC5",
+        "02ACD3"
+      ]
+    },
+    {
+      "base": "Object direct page",
+      "offset": "+$38",
+      "size": 1,
+      "meaning": "Bit 6 records the early count release. BIT tests V when A is byte-wide.",
+      "refs": [
+        "02AC25",
+        "02ACCC",
+        "02AD39",
+        "02AD3B"
+      ]
+    },
+    {
+      "base": "Object direct page",
+      "offset": "+$3A",
+      "size": 1,
+      "meaning": "Persistent detonation substate. Zero at initialization, then 2 after the first terminal action.",
+      "refs": [
+        "02AC23",
+        "02ACE0",
+        "02ACEB"
+      ]
+    },
+    {
+      "base": "Object direct page",
+      "offset": "+$3C",
+      "size": 1,
+      "meaning": "Launch offset byte index consumed without scaling by the position helper.",
+      "refs": [
+        "08B78A",
+        "01892B",
+        "01892D",
+        "018939"
+      ]
+    },
+    {
+      "base": "Low RAM",
+      "offset": "$1F45",
+      "size": 1,
+      "meaning": "Incremented at first initialization and decremented only on cleanup, including the direct retirement path. Its separate player-side test can remain nonzero after +$35 is released.",
+      "refs": [
+        "02AC29",
+        "02AD36",
+        "08BEE5"
+      ]
+    },
+    {
+      "base": "Low RAM",
+      "offset": "$0A0D",
+      "size": 1,
+      "meaning": "Player +$35. Count decremented either at the attachment marker or on retirement, with +$38 preventing a double release on that path.",
+      "refs": [
+        "08B735",
+        "02ACC7",
+        "02AD3D"
+      ]
+    },
+    {
+      "base": "Low RAM",
+      "offset": "$0A0F",
+      "size": 1,
+      "meaning": "Player +$37. Direction bits 3 and 2 are independent and checked in that order.",
+      "refs": [
+        "08E6C4",
+        "08E6DE"
+      ]
+    },
+    {
+      "base": "Low RAM",
+      "offset": "$09CC",
+      "size": 1,
+      "meaning": "Global low nibble gates the periodic command. Low bit also determines terminal eligibility.",
+      "refs": [
+        "02AC74",
+        "02ACED"
+      ]
+    },
+    {
+      "base": "Low RAM",
+      "offset": "$0000",
+      "size": 2,
+      "meaning": "Each overlap pass republishes the caller's direct page here before comparing the candidate address.",
+      "refs": [
+        "02AD4A",
+        "02AD4D",
+        "02AD8C",
+        "02AD8F"
+      ]
+    },
+    {
+      "base": "Object direct page",
+      "offset": "+$13",
+      "size": 1,
+      "meaning": "Per-record countdown. Both attachment and detonation read the preceding update's marker before advancing.",
+      "refs": [
+        "08C6C7",
+        "08C677",
+        "02ACBB",
+        "02AD24"
+      ]
+    },
+    {
+      "base": "Object direct page",
+      "offset": "+$14",
+      "size": 2,
+      "meaning": "Timeline pointer in bank $2F, resolved from group and script relative word.",
+      "refs": [
+        "08C6A9",
+        "08C6C1",
+        "08C681",
+        "08C68A"
+      ]
+    },
+    {
+      "base": "Player direct page",
+      "offset": "+$33",
+      "size": 1,
+      "meaning": "Even selection. Seven after the shift selects the Magnet Mine column.",
+      "refs": [
+        "08B904",
+        "08B906"
+      ]
+    },
+    {
+      "base": "Player direct page",
+      "offset": "+$35",
+      "size": 1,
+      "meaning": "Active shot count. The physical allocator separately scans nine headers.",
+      "refs": [
+        "08B6EA",
+        "08B735"
+      ]
+    },
+    {
+      "base": "Low RAM",
+      "offset": "$0004",
+      "size": 2,
+      "meaning": "Actor row offset of zero or eleven. The selector calculation consumes its low byte.",
+      "refs": [
+        "08B8C9",
+        "08B8FF",
+        "08B908"
+      ]
+    },
+    {
+      "base": "Player direct page",
+      "offset": "+$67",
+      "size": 1,
+      "meaning": "Maximum active count. Selection $0E has a count limit of one, independent of free physical weapon records.",
+      "refs": [
+        "08BF84",
+        "08B6EC"
+      ]
+    },
+    {
+      "base": "Player direct page",
+      "offset": "+$59",
+      "size": 1,
+      "meaning": "Queued request. Value 4 selects the charged row, so it bypasses this controller.",
+      "refs": [
+        "08B837",
+        "08B8CC",
+        "08B8D1"
+      ]
+    },
+    {
+      "base": "Low RAM",
+      "offset": "$1F1E",
+      "size": 1,
+      "meaning": "Read as an admission gate, then set to the accepted actor plus one before normal activation.",
+      "refs": [
+        "08B6F0",
+        "08B71D",
+        "08B75E"
+      ]
+    }
+  ]
+}

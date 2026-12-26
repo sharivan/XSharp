@@ -1,0 +1,1760 @@
+{
+  "id": "x3-pool-f8d8-27",
+  "game": "X3",
+  "title": "Volt Catfish projectile variants and owner links",
+  "summary": "Static X3 USA, SHA-1 B226F7EC59283B05C1E276E2F433893F45027CAC. ID $27 belongs to the $F8D8 projectile table, outside the stage placement families. The Volt Catfish controller requests one of six even variant offsets. Initialization, live behavior and cleanup dispatch independently through the primary state. The volleys report side contact on the first hit, then use different signals to coordinate the pull and finisher. A full pool stops the current request without undoing earlier children or synthesizing a signal. The pulse executes its own service sequence and then returns to the common one. Entry widths are byte A and byte indexes from the projectile scan. Slot addresses use word indexes.",
+  "sources": [
+    "docs/bosses/encounters/X3-VoltCatfish.md",
+    "docs/parity/native-code/x3/x3-volt-catfish.md",
+    "XSharp.Bosses.X3/Controllers/VoltCatfishControl.cs",
+    "XSharp.Bosses.X3/Controllers/VoltCatfishProjectileControl.cs",
+    "XSharp.Bosses.X3/VoltCatfishShot.cs",
+    "XSharp.Bosses.X3/VoltCatfish.cs",
+    "XSharp.Tests/X3VoltCatfishProjectileControlTests.cs"
+  ],
+  "blocks": [
+    {
+      "at": "80DCA9",
+      "m": 8,
+      "x": 8,
+      "role": "Normal projectile dispatch also shared by negative activity during the restricted pass.",
+      "notes": {
+        "80DCAD": "Snapshot integer X before normal motion.",
+        "80DCB1": "Snapshot integer Y.",
+        "80DCB3": "Restricted negative slots enter here and skip both snapshots.",
+        "80DCB7": "Clear presentation bit 7.",
+        "80DCB9": "Read projectile ID $27.",
+        "80DCBD": "Index the projectile word table by twice the ID."
+      },
+      "count": 12
+    },
+    {
+      "at": "80F9FC",
+      "m": 8,
+      "x": 8,
+      "role": "Bridge from the bank $80 update pass to the projectile in bank $08.",
+      "notes": {
+        "80F9FC": "The long return lands at the RTS.",
+        "80FA00": "Return to the caller in bank $80."
+      },
+      "count": 2
+    },
+    {
+      "at": "08AE6A",
+      "m": 8,
+      "x": 8,
+      "role": "Primary phase dispatch.",
+      "notes": {
+        "08AE6A": "Read an even byte offset in the current projectile.",
+        "08AE6C": "Use the program-bank word at $AE6F + offset."
+      },
+      "count": 2
+    },
+    {
+      "at": "08AE7B",
+      "m": 8,
+      "x": 8,
+      "role": "Start a new projectile.",
+      "notes": {
+        "08AE7D": "Switch to active phase 2 for the next visit.",
+        "08AE7F": "Reset both substeps.",
+        "08AE83": "The parent supplied the byte offset. No doubling here.",
+        "08AE85": "Select among six initializers."
+      },
+      "count": 6
+    },
+    {
+      "at": "08AE94",
+      "m": 8,
+      "x": 8,
+      "role": "Variant 0.",
+      "notes": {
+        "08AE97": "Use offset zero for both position tables.",
+        "08AE9C": "Initialize script 0."
+      },
+      "count": 5
+    },
+    {
+      "at": "08AEA0",
+      "m": 8,
+      "x": 8,
+      "role": "Variant 2.",
+      "notes": {
+        "08AEA4": "Use the second pair of X offsets and second Y word.",
+        "08AEA9": "Set activity bit 6.",
+        "08AEAD": "Initialize script 1."
+      },
+      "count": 7
+    },
+    {
+      "at": "08AEB1",
+      "m": 8,
+      "x": 8,
+      "role": "Variant 4.",
+      "notes": {
+        "08AEB5": "Use the third X pair and third Y word.",
+        "08AEBA": "Set activity bit 6.",
+        "08AEBE": "Initialize script 3."
+      },
+      "count": 7
+    },
+    {
+      "at": "08AEC2",
+      "m": 8,
+      "x": 8,
+      "role": "First three variants share directional launch.",
+      "notes": {
+        "08AEC6": "Facing bit clear uses the first X word and negative speed.",
+        "08AEC8": "Otherwise advance to the second word.",
+        "08AECC": "Carry +3 into the speed store."
+      },
+      "count": 7
+    },
+    {
+      "at": "08AECE",
+      "m": 8,
+      "x": 8,
+      "role": "Seed signed 8.8 velocity.",
+      "notes": {
+        "08AECE": "Negative horizontal speed is -3.",
+        "08AED0": "Write the integer speed byte.",
+        "08AED8": "Clear the variant 0 wall latch.",
+        "08AEDC": "Index zero keeps zero vertical velocity.",
+        "08AEE0": "Nonzero even index 2 moves down.",
+        "08AEE4": "Odd index 1 starts with upward speed +1. The integrator subtracts Y velocity."
+      },
+      "count": 13
+    },
+    {
+      "at": "08AEE8",
+      "m": 8,
+      "x": 8,
+      "role": "Set offsets and common properties.",
+      "notes": {
+        "08AEEA": "The lower outer shot starts at -1.",
+        "08AEF0": "Read a signed X displacement using the variant pair and facing.",
+        "08AEF8": "Read a signed Y displacement by variant.",
+        "08AF00": "Install the $EFF7 descriptor.",
+        "08AF06": "Set +$26 and +$27 to 2.",
+        "08AF0A": "Initialize +$03 to 2 independently of substep +$02.",
+        "08AF0E": "Write presentation byte 4.",
+        "08AF12": "Set the initial vertical-motion countdown to 40."
+      },
+      "count": 22
+    },
+    {
+      "at": "08AF15",
+      "m": 8,
+      "x": 8,
+      "role": "Variant 6.",
+      "notes": {
+        "08AF19": "Use four bytes per child index.",
+        "08AF1E": "Facing bit 6 selects which word of the pair.",
+        "08AF26": "Add that signed displacement to the inherited X.",
+        "08AF2E": "Start 16 pixels above the body.",
+        "08AF36": "Install the $F001 descriptor.",
+        "08AF3C": "Set +$26 and +$27 to 6.",
+        "08AF46": "Initialize script 4."
+      },
+      "count": 27
+    },
+    {
+      "at": "08AF4A",
+      "m": 8,
+      "x": 8,
+      "role": "Variant 8 consumes three random values at initialization.",
+      "notes": {
+        "08AF4A": "First draw chooses one of eight velocity pairs.",
+        "08AF50": "Each pair occupies two bytes.",
+        "08AF57": "Start 24 pixels above the body.",
+        "08AF5F": "Install the $EFF7 descriptor.",
+        "08AF63": "Read horizontal and vertical integer velocity bytes.",
+        "08AF6D": "Second draw sets the horizontal fraction.",
+        "08AF73": "Third draw sets the vertical fraction.",
+        "08AF7B": "Store acceleration $40.",
+        "08AF7F": "Set +$26 and +$27 to 2.",
+        "08AF89": "Initialize script $0B."
+      },
+      "count": 29
+    },
+    {
+      "at": "08AF8D",
+      "m": 8,
+      "x": 8,
+      "role": "Variant $0A.",
+      "notes": {
+        "08AF8F": "Set activity bit 6.",
+        "08AF93": "Write 4 to +$26.",
+        "08AF97": "Write 32 to +$27.",
+        "08AF9B": "Install $F001 one byte at a time.",
+        "08AFA5": "Clear +$30.",
+        "08AFA9": "Initialize script 8."
+      },
+      "count": 15
+    },
+    {
+      "at": "08AFAD",
+      "m": 8,
+      "x": 8,
+      "role": "Alternate primary state 6.",
+      "notes": {
+        "08AFAF": "Negative +$33 goes straight to the service.",
+        "08AFB1": "Otherwise decrement the byte, including wrap from zero to $FF.",
+        "08AFB3": "Continue active behavior while nonzero.",
+        "08AFB5": "Transfer to the common service."
+      },
+      "count": 5
+    },
+    {
+      "at": "08AFB9",
+      "m": 8,
+      "x": 8,
+      "role": "Alternate primary state 8.",
+      "notes": {
+        "08AFBB": "Restore the active primary phase.",
+        "08AFBD": "Run it immediately."
+      },
+      "count": 3
+    },
+    {
+      "at": "08AFBF",
+      "m": 8,
+      "x": 8,
+      "role": "Alternate primary state $0A.",
+      "notes": {
+        "08AFBF": "Invoke the common helper, then fall through to the active gate."
+      },
+      "count": 1
+    },
+    {
+      "at": "08AFC3",
+      "m": 8,
+      "x": 8,
+      "role": "Active phase checks the encounter before variant updates.",
+      "notes": {
+        "08AFC8": "Owner phase 4 requests removal for all variants.",
+        "08AFCF": "Otherwise continue normally unless $1F55 is $0A.",
+        "08AFD3": "Variant 0 is exempt from this second removal test.",
+        "08AFD7": "Only variant 2 calls the additional service below.",
+        "08AFD9": "Invoke $04:D6E0 before marking for removal.",
+        "08AFDF": "Set primary offset 4. Cleanup happens on another dispatch."
+      },
+      "count": 14
+    },
+    {
+      "at": "08B16C",
+      "m": 8,
+      "x": 8,
+      "role": "Removal phase.",
+      "notes": {
+        "08B16C": "Release the current projectile through $02:D933."
+      },
+      "count": 1
+    },
+    {
+      "at": "08AFE2",
+      "m": 8,
+      "x": 8,
+      "role": "Every ordinary variant return continues through the common tail.",
+      "notes": {
+        "08AFE4": "Use the same byte offset as at initialization. Some handlers return with word indexes.",
+        "08AFE7": "Submit the projectile even if the handler just set phase 4.",
+        "08AFEB": "Check contact.",
+        "08AFEF": "Advance the script, returning to the bridge."
+      },
+      "count": 5
+    },
+    {
+      "at": "08AFFF",
+      "m": 8,
+      "x": 8,
+      "role": "Single shot moves horizontally until a wall.",
+      "notes": {
+        "08B001": "The latch redirects later calls to vertical motion.",
+        "08B003": "Integrate X only.",
+        "08B007": "Probe and correct terrain.",
+        "08B00F": "Ignore contacts outside bits 0 and 1.",
+        "08B013": "Latch vertical movement.",
+        "08B017": "Set rise speed to +3 for subtraction from Y."
+      },
+      "count": 13
+    },
+    {
+      "at": "08B01D",
+      "m": 8,
+      "x": 8,
+      "role": "Single shot rises.",
+      "notes": {
+        "08B01D": "Integrate Y only.",
+        "08B029": "Keep rising until contact bit 3.",
+        "08B02D": "Schedule removal."
+      },
+      "count": 8
+    },
+    {
+      "at": "08B030",
+      "m": 8,
+      "x": 8,
+      "role": "First volley.",
+      "notes": {
+        "08B032": "Three offsets select flight, wait and delayed return."
+      },
+      "count": 2
+    },
+    {
+      "at": "08B03B",
+      "m": 8,
+      "x": 8,
+      "role": "Both volleys use the same outbound motion.",
+      "notes": {
+        "08B03B": "Add X velocity and subtract Y velocity.",
+        "08B03F": "Resolve the terrain sample.",
+        "08B047": "If bits 0 through 2 are clear, run the timer.",
+        "08B04B": "A side wins over simultaneous bit 2.",
+        "08B04D": "Bit 2 alone clears vertical speed high without decrementing the timer."
+      },
+      "count": 9
+    },
+    {
+      "at": "08B050",
+      "m": 8,
+      "x": 8,
+      "role": "A side hit signals the owner.",
+      "notes": {
+        "08B052": "Fetch the word owner pointer.",
+        "08B059": "OR bit 0 into its existing signal byte.",
+        "08B060": "Both volleys switch to substep 2. Their next dispatch differs."
+      },
+      "count": 9
+    },
+    {
+      "at": "08B063",
+      "m": 8,
+      "x": 8,
+      "role": "Bound vertical motion.",
+      "notes": {
+        "08B065": "A zero timer stays zero.",
+        "08B067": "Count only eligible movement passes.",
+        "08B06B": "On the fortieth such pass zero the high byte after motion."
+      },
+      "count": 6
+    },
+    {
+      "at": "08B06E",
+      "m": 8,
+      "x": 8,
+      "role": "First volley waits against the wall.",
+      "notes": {
+        "08B073": "Remain stationary until $1F56 reaches $0A.",
+        "08B07D": "Negate both velocity bytes as one word.",
+        "08B083": "Load ten waits.",
+        "08B087": "Select return substep 4.",
+        "08B08B": "Restart script 2."
+      },
+      "count": 17
+    },
+    {
+      "at": "08B092",
+      "m": 8,
+      "x": 8,
+      "role": "First volley return delay.",
+      "notes": {
+        "08B094": "Only a count already zero permits movement.",
+        "08B096": "Consume all ten visits, including 1 to 0."
+      },
+      "count": 4
+    },
+    {
+      "at": "08B099",
+      "m": 8,
+      "x": 8,
+      "role": "Return and acknowledge.",
+      "notes": {
+        "08B099": "Move along X before testing range.",
+        "08B0A1": "Correct low-byte Y and compare low-byte X.",
+        "08B0A5": "Carry set means at least eight units apart along X.",
+        "08B0AC": "OR bit 2 into owner signals.",
+        "08B0B1": "Retire on the next dispatch."
+      },
+      "count": 12
+    },
+    {
+      "at": "08B0B6",
+      "m": 8,
+      "x": 8,
+      "role": "Second volley.",
+      "notes": {
+        "08B0B8": "Same outbound entry, distinct acknowledgement."
+      },
+      "count": 2
+    },
+    {
+      "at": "08B0BF",
+      "m": 8,
+      "x": 8,
+      "role": "Second volley adds its acknowledgement one visit after wall contact.",
+      "notes": {
+        "08B0C8": "OR bit 1 into the owner signals.",
+        "08B0CD": "Schedule removal.",
+        "08B0CF": "Return with word indexes. The common tail starts with a long call."
+      },
+      "count": 8
+    },
+    {
+      "at": "08B0D0",
+      "m": 8,
+      "x": 8,
+      "role": "Finisher pair.",
+      "notes": {
+        "08B0D2": "Select wait or ascent."
+      },
+      "count": 2
+    },
+    {
+      "at": "08B0D9",
+      "m": 8,
+      "x": 8,
+      "role": "Finisher waits for an owner script marker.",
+      "notes": {
+        "08B0DD": "Read the linked owner's +$0F.",
+        "08B0E4": "Require bit 6.",
+        "08B0E8": "Select ascent for the next call.",
+        "08B0EC": "Set +3 in the high velocity byte.",
+        "08B0F2": "Select script 5."
+      },
+      "count": 14
+    },
+    {
+      "at": "08B0F7",
+      "m": 8,
+      "x": 8,
+      "role": "Finisher ascent.",
+      "notes": {
+        "08B0F7": "Subtract Y velocity.",
+        "08B0FD": "Test +$0E before the common presentation pass.",
+        "08B101": "A zero byte schedules removal."
+      },
+      "count": 6
+    },
+    {
+      "at": "08B104",
+      "m": 8,
+      "x": 8,
+      "role": "Charge columns follow the owner.",
+      "notes": {
+        "08B106": "Load the owner's address.",
+        "08B10D": "Use only index parity.",
+        "08B112": "Odd selects +40."
+      },
+      "count": 7
+    },
+    {
+      "at": "08B114",
+      "m": 16,
+      "x": 16,
+      "role": "Track and service the attached column.",
+      "notes": {
+        "08B114": "Even selects -40.",
+        "08B11B": "Store owner X plus the displacement.",
+        "08B120": "Track owner Y.",
+        "08B126": "Force flags $2B regardless of facing.",
+        "08B12B": "Zero owner action schedules removal immediately.",
+        "08B12F": "Skip selection if already latched.",
+        "08B133": "Wait for script bit 7.",
+        "08B135": "Latch the transition.",
+        "08B139": "Choose script 9.",
+        "08B13D": "Check for incoming weapon hits.",
+        "08B141": "A negative result schedules removal."
+      },
+      "count": 21
+    },
+    {
+      "at": "08B144",
+      "m": 8,
+      "x": 8,
+      "role": "End an attached column.",
+      "notes": {
+        "08B146": "Schedule removal before returning to the common tail."
+      },
+      "count": 3
+    },
+    {
+      "at": "08B149",
+      "m": 8,
+      "x": 8,
+      "role": "Pulse repeats the primary removal check.",
+      "notes": {
+        "08B14E": "The enclosing gate already excluded 4 under normal flow.",
+        "08B152": "This exceptional path uses RTL despite entry through an indexed JSR. Reachability is unresolved."
+      },
+      "count": 5
+    },
+    {
+      "at": "08B153",
+      "m": 8,
+      "x": 8,
+      "role": "Pulse performs a second set of services.",
+      "notes": {
+        "08B153": "Apply acceleration before movement.",
+        "08B157": "Check contact before submission.",
+        "08B15B": "Submit the pulse.",
+        "08B15F": "Advance the script once here.",
+        "08B165": "Use the just-updated +$0E.",
+        "08B169": "Schedule removal on zero.",
+        "08B16B": "Return to $08:AFE7 for another submission, contact check and script advance."
+      },
+      "count": 9
+    },
+    {
+      "at": "08B170",
+      "m": 8,
+      "x": 16,
+      "role": "Bytewise vertical correction.",
+      "notes": {
+        "08B175": "Subtract only the low integer Y bytes.",
+        "08B178": "Keep the wrapped difference for the sign test.",
+        "08B179": "Carry indicates unsigned ordering. Negate on borrow to measure distance.",
+        "08B180": "Skip correction below four.",
+        "08B183": "Use bit 7 of the wrapped difference for direction.",
+        "08B185": "Increment the low byte alone."
+      },
+      "count": 14
+    },
+    {
+      "at": "08B189",
+      "m": 8,
+      "x": 16,
+      "role": "Horizontal distance alone controls the acknowledgement.",
+      "notes": {
+        "08B189": "For a nonnegative wrapped Y difference decrement the low byte alone.",
+        "08B18E": "Subtract low integer X bytes.",
+        "08B191": "Negate only on borrow.",
+        "08B196": "Return carry clear for absolute low-byte distance 0 through 7."
+      },
+      "count": 9
+    },
+    {
+      "at": "80DC59",
+      "m": 8,
+      "x": 8,
+      "role": "Ordinary update for eight projectile slots.",
+      "notes": {
+        "80DC5E": "D addresses a $40-byte record.",
+        "80DC63": "Skip zero activity.",
+        "80DC65": "Snapshot then dispatch.",
+        "80DC6B": "A change in $1F26 can switch to the restricted pass mid-scan.",
+        "80DC76": "Continue to the exclusive end $1518."
+      },
+      "count": 16
+    },
+    {
+      "at": "80DC7B",
+      "m": 8,
+      "x": 8,
+      "role": "Restricted update.",
+      "notes": {
+        "80DC85": "Skip zero activity.",
+        "80DC87": "Positive slots only redraw. Bit 6 alone does not permit AI.",
+        "80DC89": "Negative slots still dispatch."
+      },
+      "count": 9
+    },
+    {
+      "at": "80DC8E",
+      "m": 8,
+      "x": 8,
+      "role": "Restricted redraw and advance.",
+      "notes": {
+        "80DC90": "Require the prior presentation flag.",
+        "80DC92": "Submit without running the script.",
+        "80DC99": "Rejoin the normal pass when the selector clears.",
+        "80DCA4": "Loop over the same pool."
+      },
+      "count": 12
+    },
+    {
+      "at": "02D8DE",
+      "m": 8,
+      "x": 16,
+      "role": "First-fit projectile reservation.",
+      "notes": {
+        "02D8E0": "Scan $1318 to $1517 in $40-byte records.",
+        "02D8E6": "The whole activity and phase word must be zero.",
+        "02D8F1": "After eight failures X equals $1518.",
+        "02D8F5": "Report nonzero A with word indexes."
+      },
+      "count": 13
+    },
+    {
+      "at": "02D8F8",
+      "m": 16,
+      "x": 16,
+      "role": "Successful reservation returns a word slot base in X.",
+      "notes": {
+        "02D8FC": "Write default receiver 3 before the owner replaces it.",
+        "02D8FF": "Set Z explicitly and leave indexes wide."
+      },
+      "count": 5
+    },
+    {
+      "at": "02D933",
+      "m": 8,
+      "x": 8,
+      "role": "Release only the header and selected state words.",
+      "notes": {
+        "02D935": "Clear activity and phase.",
+        "02D937": "Clear both substeps.",
+        "02D939": "Clear presentation and script flags.",
+        "02D93B": "The index and velocity bytes are outside this clear."
+      },
+      "count": 7
+    },
+    {
+      "at": "13F117",
+      "m": 8,
+      "x": 8,
+      "role": "Request a pair of charge columns in ascending order.",
+      "notes": {
+        "13F11D": "A failed request skips the rest of the group.",
+        "13F127": "Column 0 is allocated first.",
+        "13F12E": "Keep column 0 on failure of the second attempt.",
+        "13F13A": "Column 1 completes the pair."
+      },
+      "count": 15
+    },
+    {
+      "at": "13F13F",
+      "m": 8,
+      "x": 8,
+      "role": "Request one pulse.",
+      "notes": {
+        "13F145": "Failure creates no child and cannot reach its RNG calls.",
+        "13F14C": "Variant 8 needs no index write."
+      },
+      "count": 7
+    },
+    {
+      "at": "13F151",
+      "m": 8,
+      "x": 8,
+      "role": "Request the two finishers.",
+      "notes": {
+        "13F155": "Start at index 1.",
+        "13F15B": "Keep preceding successes on failure.",
+        "13F162": "Select variant 6.",
+        "13F16C": "Request index 0 last."
+      },
+      "count": 13
+    },
+    {
+      "at": "13F170",
+      "m": 8,
+      "x": 8,
+      "role": "Request a single shot and share the common exit.",
+      "notes": {
+        "13F176": "A full pool returns without an acknowledgement.",
+        "13F17B": "Set variant 0. No index is supplied.",
+        "13F17E": "Restore byte registers for all six request routines."
+      },
+      "count": 7
+    },
+    {
+      "at": "13F181",
+      "m": 8,
+      "x": 8,
+      "role": "Request first volley.",
+      "notes": {
+        "13F185": "Begin at index 2.",
+        "13F18B": "Stop on first allocation failure.",
+        "13F192": "Set variant 2.",
+        "13F197": "Assign descending indices 2, 1, 0.",
+        "13F19C": "Stop on underflow."
+      },
+      "count": 13
+    },
+    {
+      "at": "13F1A0",
+      "m": 8,
+      "x": 8,
+      "role": "Request second volley.",
+      "notes": {
+        "13F1AA": "Any partial volley remains allocated.",
+        "13F1B1": "Set variant 4.",
+        "13F1B6": "Again assign 2, 1, 0.",
+        "13F1BB": "Exit after index zero."
+      },
+      "count": 13
+    },
+    {
+      "at": "13F1BF",
+      "m": 8,
+      "x": 16,
+      "role": "Common owner-to-projectile transfer.",
+      "notes": {
+        "13F1C1": "Activate the newly acquired slot.",
+        "13F1C6": "Use ID $27 in the projectile pool.",
+        "13F1C9": "Select initialization on first dispatch.",
+        "13F1CE": "Replace the default receiver with $16.",
+        "13F1D3": "Copy the owner's shared byte.",
+        "13F1D9": "Use the next script family after the owner.",
+        "13F1E3": "Flags equal (owner +$11 OR owner +$38) plus two.",
+        "13F1EA": "Copy integer X.",
+        "13F1EF": "Copy integer Y.",
+        "13F1F3": "Store owner D as a word back-reference."
+      },
+      "count": 26
+    },
+    {
+      "at": "02D6F8",
+      "m": 8,
+      "x": 8,
+      "role": "Pulse acceleration precedes integration.",
+      "notes": {
+        "02D701": "Subtract old vertical velocity from unsigned +$1E.",
+        "02D707": "Negate that result to get old velocity minus acceleration.",
+        "02D715": "Horizontal velocity likewise loses unsigned +$1F.",
+        "02D717": "Continue at the shared integrator after its PHP."
+      },
+      "count": 17
+    },
+    {
+      "at": "02D78E",
+      "m": 8,
+      "x": 8,
+      "role": "Shared signed 8.8 integrator for volleys and pulses.",
+      "notes": {
+        "02D78E": "Direct calls save P. The pulse acceleration path already did so.",
+        "02D795": "Add velocity to X fraction and integer low byte.",
+        "02D7A2": "Extend the sign and carry to the high byte.",
+        "02D7AB": "Subtract velocity from Y fraction and integer low byte. Positive Y speed means ascent.",
+        "02D7BE": "Extend the sign and borrow.",
+        "02D7C0": "Restore the caller's widths."
+      },
+      "count": 26
+    },
+    {
+      "at": "808038",
+      "m": 8,
+      "x": 8,
+      "role": "Base data bank setup.",
+      "notes": {
+        "80803B": "PLB installs $06. Descriptor and launch table references below assume this normal DBR."
+      },
+      "count": 3
+    },
+    {
+      "at": "80D9B1",
+      "m": 8,
+      "x": 8,
+      "role": "Choose the projectile pass.",
+      "notes": {
+        "80D9B4": "Zero selects normal updates.",
+        "80D9B6": "Nonzero selects the restricted pass."
+      },
+      "count": 4
+    },
+    {
+      "at": "80D9BB",
+      "m": 8,
+      "x": 8,
+      "role": "Normal pass entry.",
+      "notes": {
+        "80D9BB": "Scan projectile records in ascending order."
+      },
+      "count": 1
+    },
+    {
+      "at": "13EDB0",
+      "m": 8,
+      "x": 8,
+      "role": "Single request from the body.",
+      "notes": {
+        "13EDB0": "Issue variant 0.",
+        "13EDB5": "Continue irrespective of capacity."
+      },
+      "count": 4
+    },
+    {
+      "at": "13EDF4",
+      "m": 8,
+      "x": 8,
+      "role": "Reset the volley signals.",
+      "notes": {
+        "13EDF4": "Discard all old acknowledgements before starting the first volley."
+      },
+      "count": 4
+    },
+    {
+      "at": "13EE04",
+      "m": 8,
+      "x": 8,
+      "role": "First volley request and transition to wait.",
+      "notes": {
+        "13EE06": "Skip the request if already latched.",
+        "13EE0C": "Wait for script bit 6.",
+        "13EE14": "Latch before trying the projectile pool.",
+        "13EE16": "Request three variant 2 slots.",
+        "13EE1B": "Stay in this substep until bit 7.",
+        "13EE1F": "Now wait for the side hit."
+      },
+      "count": 17
+    },
+    {
+      "at": "13EE2A",
+      "m": 8,
+      "x": 8,
+      "role": "First owner acknowledgement.",
+      "notes": {
+        "13EE2C": "Test signal bit 0 without consuming the remaining bits.",
+        "13EE32": "Begin the second volley windup."
+      },
+      "count": 8
+    },
+    {
+      "at": "13EE3B",
+      "m": 8,
+      "x": 8,
+      "role": "Second volley request and transition to wait.",
+      "notes": {
+        "13EE3D": "The latch also blocks repeated allocation on shortage.",
+        "13EE4D": "Request three variant 4 slots.",
+        "13EE56": "Substep 8 waits for bit 1."
+      },
+      "count": 17
+    },
+    {
+      "at": "13EE61",
+      "m": 8,
+      "x": 8,
+      "role": "Second owner acknowledgement.",
+      "notes": {
+        "13EE63": "Require signal bit 1.",
+        "13EE69": "Set substep $0A, observed by the returning first volley."
+      },
+      "count": 8
+    },
+    {
+      "at": "13EE72",
+      "m": 8,
+      "x": 8,
+      "role": "Return acknowledgement.",
+      "notes": {
+        "13EE74": "Test signal bit 2.",
+        "13EE76": "Without it continue the pull path.",
+        "13EE7A": "Advance even if no slots remain.",
+        "13EE82": "Request the variant 6 pair.",
+        "13EE87": "Select script $0C, whose marker can release the pair."
+      },
+      "count": 11
+    },
+    {
+      "at": "13EFA5",
+      "m": 8,
+      "x": 8,
+      "role": "Owner charge pair request.",
+      "notes": {
+        "13EFA5": "Request two variant $0A columns."
+      },
+      "count": 2
+    },
+    {
+      "at": "13EFF8",
+      "m": 8,
+      "x": 8,
+      "role": "Owner pulse request.",
+      "notes": {
+        "13EFF8": "Request a single variant 8 pulse."
+      },
+      "count": 2
+    },
+    {
+      "at": "02D636",
+      "m": 8,
+      "x": 8,
+      "role": "Presentation window.",
+      "notes": {
+        "02D645": "Reject unsigned X relative to camera plus 32 at or above 320.",
+        "02D654": "Accept unsigned Y relative to camera plus 32 below 288.",
+        "02D658": "A rejected projectile clears the full presentation byte."
+      },
+      "count": 18
+    },
+    {
+      "at": "02D65B",
+      "m": 16,
+      "x": 8,
+      "role": "In-window submission.",
+      "notes": {
+        "02D65F": "Set bits 7 and 0. Clearing bit 7 on the next dispatch preserves the low bit.",
+        "02D669": "Choose the submission list by +$12."
+      },
+      "count": 8
+    }
+  ],
+  "fields": [
+    {
+      "base": "Projectile",
+      "offset": "+$00",
+      "size": 1,
+      "meaning": "Activity. Variants 2, 4 and $0A also set bit 6. Only bit 7 permits restricted updates.",
+      "refs": [
+        "13F1C1",
+        "08AEA9",
+        "08AEBA",
+        "08AF8F",
+        "80DC87"
+      ]
+    },
+    {
+      "base": "Projectile",
+      "offset": "+$01",
+      "size": 1,
+      "meaning": "Primary even offset. Init 0 becomes 2. Removal 4 releases on its own visit.",
+      "refs": [
+        "13F1C9",
+        "08AE6A",
+        "08AE7D",
+        "08AFDF",
+        "02D935"
+      ]
+    },
+    {
+      "base": "Projectile",
+      "offset": "+$02",
+      "size": 1,
+      "meaning": "Volley or finisher substep in twos. For columns it is a one-shot latch.",
+      "refs": [
+        "08AE7F",
+        "08B060",
+        "08B087",
+        "08B0E8",
+        "08B135"
+      ]
+    },
+    {
+      "base": "Projectile",
+      "offset": "+$03",
+      "size": 1,
+      "meaning": "Cleared on entry and set to 2 by the shared launch. Its subsequent use is unresolved.",
+      "refs": [
+        "08AE81",
+        "08AF0A"
+      ]
+    },
+    {
+      "base": "Projectile",
+      "offset": "+$04",
+      "size": 3,
+      "meaning": "X fraction then little-endian pixel word. Only the integer word is copied from the owner.",
+      "refs": [
+        "13F1EA",
+        "02D795",
+        "02D7A2",
+        "08B11B"
+      ]
+    },
+    {
+      "base": "Projectile",
+      "offset": "+$07",
+      "size": 3,
+      "meaning": "Y fraction then integer word. Return correction writes only the low integer byte.",
+      "refs": [
+        "13F1EF",
+        "02D7AB",
+        "08B185",
+        "08B189"
+      ]
+    },
+    {
+      "base": "Projectile",
+      "offset": "+$0A",
+      "size": 1,
+      "meaning": "Projectile ID $27.",
+      "refs": [
+        "13F1C6",
+        "80DCB9"
+      ]
+    },
+    {
+      "base": "Projectile",
+      "offset": "+$0B",
+      "size": 1,
+      "meaning": "Byte offsets 0, 2, 4, 6, 8, $0A for single, first volley, second volley, finisher, pulse and column.",
+      "refs": [
+        "08AE83",
+        "08AFE2",
+        "13F17B",
+        "13F14C"
+      ]
+    },
+    {
+      "base": "Projectile",
+      "offset": "+$0E",
+      "size": 1,
+      "meaning": "Submission writes $81 in range or zero outside. The dispatcher clears only bit 7.",
+      "refs": [
+        "80DCB7",
+        "02D658",
+        "02D65F",
+        "08B0FD",
+        "08B165"
+      ]
+    },
+    {
+      "base": "Projectile",
+      "offset": "+$0F",
+      "size": 1,
+      "meaning": "Script flag bit 7 enables column script 9.",
+      "refs": [
+        "08B131",
+        "08B133"
+      ]
+    },
+    {
+      "base": "Projectile",
+      "offset": "+$11",
+      "size": 1,
+      "meaning": "Facing is bit 6 on launch. Attached columns force $2B.",
+      "refs": [
+        "13F1E3",
+        "08AEC4",
+        "08B126"
+      ]
+    },
+    {
+      "base": "Projectile",
+      "offset": "+$12",
+      "size": 1,
+      "meaning": "Presentation list offset 4 or 6.",
+      "refs": [
+        "08AF0E",
+        "08AF42",
+        "02D663"
+      ]
+    },
+    {
+      "base": "Projectile",
+      "offset": "+$16",
+      "size": 1,
+      "meaning": "Script family equals owner family plus one.",
+      "refs": [
+        "13F1D9"
+      ]
+    },
+    {
+      "base": "Projectile",
+      "offset": "+$18",
+      "size": 1,
+      "meaning": "Copied owner byte without transformation.",
+      "refs": [
+        "13F1D3"
+      ]
+    },
+    {
+      "base": "Projectile",
+      "offset": "+$1A",
+      "size": 2,
+      "meaning": "Signed horizontal 8.8 velocity. Volley return negates the entire word.",
+      "refs": [
+        "08AED0",
+        "08B07D",
+        "02D793"
+      ]
+    },
+    {
+      "base": "Projectile",
+      "offset": "+$1C",
+      "size": 2,
+      "meaning": "Signed upward 8.8 velocity. Positive speed is subtracted from Y.",
+      "refs": [
+        "08AEE4",
+        "08AF77",
+        "02D7A9"
+      ]
+    },
+    {
+      "base": "Projectile",
+      "offset": "+$1E",
+      "size": 2,
+      "meaning": "Separate unsigned vertical and horizontal acceleration bytes. Pulse writes $40 vertically.",
+      "refs": [
+        "08AF7B",
+        "02D6FC",
+        "02D70A"
+      ]
+    },
+    {
+      "base": "Projectile",
+      "offset": "+$20",
+      "size": 2,
+      "meaning": "Descriptor in data bank $06. $EFF7 has centered radii 6,6. $F001 has 6,24.",
+      "refs": [
+        "08AF00",
+        "08AF36",
+        "08AF5F",
+        "08AF9B",
+        "08AF9F"
+      ]
+    },
+    {
+      "base": "Projectile",
+      "offset": "+$22",
+      "size": 4,
+      "meaning": "Pre-update integer X and Y snapshots during normal dispatch.",
+      "refs": [
+        "80DCAD",
+        "80DCB1"
+      ]
+    },
+    {
+      "base": "Projectile",
+      "offset": "+$26",
+      "size": 1,
+      "meaning": "Contact damage 2 normally, 6 for finishers, 4 for columns.",
+      "refs": [
+        "08AF06",
+        "08AF3C",
+        "08AF93"
+      ]
+    },
+    {
+      "base": "Projectile",
+      "offset": "+$27",
+      "size": 1,
+      "meaning": "Initial health normally matches contact damage. Columns start with 32.",
+      "refs": [
+        "08AF08",
+        "08AF3E",
+        "08AF97"
+      ]
+    },
+    {
+      "base": "Projectile",
+      "offset": "+$28",
+      "size": 1,
+      "meaning": "Receiver selector changes from 3 at reservation to $16 during ownership transfer.",
+      "refs": [
+        "02D8FC",
+        "13F1CE"
+      ]
+    },
+    {
+      "base": "Projectile",
+      "offset": "+$2B",
+      "size": 1,
+      "meaning": "Terrain contact. Bits 0 and 1 indicate sides, bit 2 floor and bit 3 ceiling.",
+      "refs": [
+        "08B00D",
+        "08B027",
+        "08B045",
+        "08B049"
+      ]
+    },
+    {
+      "base": "Projectile",
+      "offset": "+$30",
+      "size": 1,
+      "meaning": "Countdown in primary 6. Column initialization clears it.",
+      "refs": [
+        "08AFA5",
+        "08AFB1"
+      ]
+    },
+    {
+      "base": "Projectile",
+      "offset": "+$38",
+      "size": 1,
+      "meaning": "Countdown starts at 40 and reloads to ten for delayed return.",
+      "refs": [
+        "08AF12",
+        "08B067",
+        "08B083",
+        "08B096"
+      ]
+    },
+    {
+      "base": "Projectile",
+      "offset": "+$3A",
+      "size": 1,
+      "meaning": "Volley index 2 to 0, finisher 1 to 0, column 0 to 1. Selects vertical speed or offset.",
+      "refs": [
+        "13F197",
+        "13F167",
+        "13F127",
+        "13F13A",
+        "08AEDA"
+      ]
+    },
+    {
+      "base": "Projectile",
+      "offset": "+$3B",
+      "size": 1,
+      "meaning": "Single-shot wall latch.",
+      "refs": [
+        "08AED8",
+        "08AFFF",
+        "08B013"
+      ]
+    },
+    {
+      "base": "Projectile",
+      "offset": "+$3E",
+      "size": 2,
+      "meaning": "Owner slot address from TDC. Used for signal writes, tracking and return checks.",
+      "refs": [
+        "13F1F3",
+        "08B052",
+        "08B09F",
+        "08B106"
+      ]
+    },
+    {
+      "base": "Owner",
+      "offset": "+$03",
+      "size": 1,
+      "meaning": "Volley substep. Value $0A enables the first volley return.",
+      "refs": [
+        "13EE69",
+        "08B06E"
+      ]
+    },
+    {
+      "base": "Owner",
+      "offset": "+$0F",
+      "size": 1,
+      "meaning": "Owner script bit 6 releases the finisher pair.",
+      "refs": [
+        "08B0DD",
+        "08B0E2"
+      ]
+    },
+    {
+      "base": "Owner",
+      "offset": "+$39",
+      "size": 1,
+      "meaning": "Descending group index while allocating a volley or finishers.",
+      "refs": [
+        "13F155",
+        "13F185",
+        "13F1A4"
+      ]
+    },
+    {
+      "base": "Owner",
+      "offset": "+$3C",
+      "size": 1,
+      "meaning": "Accumulated signals. Mask 1 is a wall, 2 the second volley acknowledgement and 4 a returned first shot.",
+      "refs": [
+        "13EDF4",
+        "08B059",
+        "08B0C8",
+        "08B0AC",
+        "13EE2C",
+        "13EE63",
+        "13EE74"
+      ]
+    },
+    {
+      "base": "WRAM",
+      "offset": "$1F26",
+      "size": 1,
+      "meaning": "Nonzero restricts the projectile scan.",
+      "refs": [
+        "80D9B4",
+        "80DC6B",
+        "80DC99"
+      ]
+    },
+    {
+      "base": "WRAM",
+      "offset": "$1F54",
+      "size": 3,
+      "meaning": "Encounter primary, action and substep gates read as separate bytes. Distinct from the link at +$3E.",
+      "refs": [
+        "08AFC3",
+        "08AFCA",
+        "08B06E",
+        "08B128"
+      ]
+    },
+    {
+      "base": "ROM $06",
+      "offset": "$F00D",
+      "size": 12,
+      "meaning": "Three signed X pairs of -24 and +24. Facing selects the second word when set.",
+      "refs": [
+        "08AEF0"
+      ]
+    },
+    {
+      "base": "ROM $06",
+      "offset": "$F019",
+      "size": 6,
+      "meaning": "Signed launch Y words +16, -24, -24.",
+      "refs": [
+        "08AEF8"
+      ]
+    },
+    {
+      "base": "ROM $06",
+      "offset": "$F01F",
+      "size": 8,
+      "meaning": "Finisher index 0 uses +8 and -8, index 1 uses -8 and +8.",
+      "refs": [
+        "08AF26"
+      ]
+    },
+    {
+      "base": "ROM $06",
+      "offset": "$F027",
+      "size": 16,
+      "meaning": "Eight signed X and upward Y integer byte pairs from (-5,4) through (-2,7), then (2,7) through (5,4). Fractions come from independent draws.",
+      "refs": [
+        "08AF63",
+        "08AF68",
+        "08AF6D",
+        "08AF73"
+      ]
+    }
+  ],
+  "pointers": [
+    {
+      "at": "80F926",
+      "width": 2,
+      "bank": "80",
+      "target": "80F9FC",
+      "use": "80DCBD",
+      "meaning": "Entry $27 at $F8D8 + $4E in the projectile directory."
+    },
+    {
+      "at": "80F9FD",
+      "width": 3,
+      "bank": "08",
+      "target": "08AE6A",
+      "use": "80F9FC",
+      "meaning": "The three-byte JSL operand selects bank $08."
+    },
+    {
+      "at": "08AE6F",
+      "width": 2,
+      "bank": "08",
+      "target": "08AE7B",
+      "use": "08AE6C",
+      "meaning": "Primary offset 0."
+    },
+    {
+      "at": "08AE71",
+      "width": 2,
+      "bank": "08",
+      "target": "08AFC3",
+      "use": "08AE6C",
+      "meaning": "Primary offset 2."
+    },
+    {
+      "at": "08AE73",
+      "width": 2,
+      "bank": "08",
+      "target": "08B16C",
+      "use": "08AE6C",
+      "meaning": "Primary offset 4."
+    },
+    {
+      "at": "08AE75",
+      "width": 2,
+      "bank": "08",
+      "target": "08AFAD",
+      "use": "08AE6C",
+      "meaning": "Primary offset 6."
+    },
+    {
+      "at": "08AE77",
+      "width": 2,
+      "bank": "08",
+      "target": "08AFB9",
+      "use": "08AE6C",
+      "meaning": "Primary offset 8."
+    },
+    {
+      "at": "08AE79",
+      "width": 2,
+      "bank": "08",
+      "target": "08AFBF",
+      "use": "08AE6C",
+      "meaning": "Primary offset 10."
+    },
+    {
+      "at": "08AE88",
+      "width": 2,
+      "bank": "08",
+      "target": "08AE94",
+      "use": "08AE85",
+      "meaning": "Initializer at variant offset 0."
+    },
+    {
+      "at": "08AE8A",
+      "width": 2,
+      "bank": "08",
+      "target": "08AEA0",
+      "use": "08AE85",
+      "meaning": "Initializer at variant offset 2."
+    },
+    {
+      "at": "08AE8C",
+      "width": 2,
+      "bank": "08",
+      "target": "08AEB1",
+      "use": "08AE85",
+      "meaning": "Initializer at variant offset 4."
+    },
+    {
+      "at": "08AE8E",
+      "width": 2,
+      "bank": "08",
+      "target": "08AF15",
+      "use": "08AE85",
+      "meaning": "Initializer at variant offset 6."
+    },
+    {
+      "at": "08AE90",
+      "width": 2,
+      "bank": "08",
+      "target": "08AF4A",
+      "use": "08AE85",
+      "meaning": "Initializer at variant offset 8."
+    },
+    {
+      "at": "08AE92",
+      "width": 2,
+      "bank": "08",
+      "target": "08AF8D",
+      "use": "08AE85",
+      "meaning": "Initializer at variant offset 10."
+    },
+    {
+      "at": "08AE98",
+      "width": 2,
+      "bank": "08",
+      "target": "08AEC2",
+      "use": "08AE97",
+      "meaning": "Variant 0 launch."
+    },
+    {
+      "at": "08AEA5",
+      "width": 2,
+      "bank": "08",
+      "target": "08AEC2",
+      "use": "08AEA4",
+      "meaning": "Variant 2 launch."
+    },
+    {
+      "at": "08AEB6",
+      "width": 2,
+      "bank": "08",
+      "target": "08AEC2",
+      "use": "08AEB5",
+      "meaning": "Variant 4 launch."
+    },
+    {
+      "at": "08B16D",
+      "width": 3,
+      "bank": "02",
+      "target": "02D933",
+      "use": "08B16C",
+      "meaning": "Projectile release."
+    },
+    {
+      "at": "08AF4B",
+      "width": 3,
+      "bank": "04",
+      "target": "04BE35",
+      "use": "08AF4A",
+      "meaning": "First of three draws in a successful pulse initialization."
+    },
+    {
+      "at": "08AFF3",
+      "width": 2,
+      "bank": "08",
+      "target": "08AFFF",
+      "use": "08AFE4",
+      "meaning": "Active variant 0."
+    },
+    {
+      "at": "08AFF5",
+      "width": 2,
+      "bank": "08",
+      "target": "08B030",
+      "use": "08AFE4",
+      "meaning": "Active variant 2."
+    },
+    {
+      "at": "08AFF7",
+      "width": 2,
+      "bank": "08",
+      "target": "08B0B6",
+      "use": "08AFE4",
+      "meaning": "Active variant 4."
+    },
+    {
+      "at": "08AFF9",
+      "width": 2,
+      "bank": "08",
+      "target": "08B0D0",
+      "use": "08AFE4",
+      "meaning": "Active variant 6."
+    },
+    {
+      "at": "08AFFB",
+      "width": 2,
+      "bank": "08",
+      "target": "08B149",
+      "use": "08AFE4",
+      "meaning": "Active variant 8."
+    },
+    {
+      "at": "08AFFD",
+      "width": 2,
+      "bank": "08",
+      "target": "08B104",
+      "use": "08AFE4",
+      "meaning": "Active variant 10."
+    },
+    {
+      "at": "08B035",
+      "width": 2,
+      "bank": "08",
+      "target": "08B03B",
+      "use": "08B032",
+      "meaning": "First volley step 0."
+    },
+    {
+      "at": "08B037",
+      "width": 2,
+      "bank": "08",
+      "target": "08B06E",
+      "use": "08B032",
+      "meaning": "First volley step 2."
+    },
+    {
+      "at": "08B039",
+      "width": 2,
+      "bank": "08",
+      "target": "08B092",
+      "use": "08B032",
+      "meaning": "First volley step 4."
+    },
+    {
+      "at": "08B0BB",
+      "width": 2,
+      "bank": "08",
+      "target": "08B03B",
+      "use": "08B0B8",
+      "meaning": "Second volley step 0."
+    },
+    {
+      "at": "08B0BD",
+      "width": 2,
+      "bank": "08",
+      "target": "08B0BF",
+      "use": "08B0B8",
+      "meaning": "Second volley step 2."
+    },
+    {
+      "at": "08B0D5",
+      "width": 2,
+      "bank": "08",
+      "target": "08B0D9",
+      "use": "08B0D2",
+      "meaning": "Finisher step 0."
+    },
+    {
+      "at": "08B0D7",
+      "width": 2,
+      "bank": "08",
+      "target": "08B0F7",
+      "use": "08B0D2",
+      "meaning": "Finisher step 2."
+    },
+    {
+      "at": "08B0A2",
+      "width": 3,
+      "bank": "08",
+      "target": "08B170",
+      "use": "08B0A1",
+      "meaning": "Return-range helper with byte A and word X."
+    },
+    {
+      "at": "13F120",
+      "width": 2,
+      "bank": "13",
+      "target": "13F1BF",
+      "use": "13F11F",
+      "meaning": "Left column."
+    },
+    {
+      "at": "13F131",
+      "width": 2,
+      "bank": "13",
+      "target": "13F1BF",
+      "use": "13F130",
+      "meaning": "Right column."
+    },
+    {
+      "at": "13F148",
+      "width": 2,
+      "bank": "13",
+      "target": "13F1BF",
+      "use": "13F147",
+      "meaning": "Pulse."
+    },
+    {
+      "at": "13F15E",
+      "width": 2,
+      "bank": "13",
+      "target": "13F1BF",
+      "use": "13F15D",
+      "meaning": "Finisher."
+    },
+    {
+      "at": "13F179",
+      "width": 2,
+      "bank": "13",
+      "target": "13F1BF",
+      "use": "13F178",
+      "meaning": "Single shot."
+    },
+    {
+      "at": "13F18E",
+      "width": 2,
+      "bank": "13",
+      "target": "13F1BF",
+      "use": "13F18D",
+      "meaning": "First volley."
+    },
+    {
+      "at": "13F1AD",
+      "width": 2,
+      "bank": "13",
+      "target": "13F1BF",
+      "use": "13F1AC",
+      "meaning": "Second volley."
+    },
+    {
+      "at": "13F11A",
+      "width": 3,
+      "bank": "02",
+      "target": "02D8DE",
+      "use": "13F119",
+      "meaning": "Common projectile allocator."
+    },
+    {
+      "at": "08AEFE",
+      "width": 2,
+      "bank": "06",
+      "target": "06EFF7",
+      "use": "08AEFD",
+      "meaning": "Immediate descriptor address for single and volleys, interpreted in DBR $06."
+    },
+    {
+      "at": "08AF34",
+      "width": 2,
+      "bank": "06",
+      "target": "06F001",
+      "use": "08AF33",
+      "meaning": "Taller descriptor for finishers in DBR $06."
+    },
+    {
+      "at": "08AF5D",
+      "width": 2,
+      "bank": "06",
+      "target": "06EFF7",
+      "use": "08AF5C",
+      "meaning": "Pulse descriptor in DBR $06."
+    },
+    {
+      "at": "08AEF1",
+      "width": 2,
+      "bank": "06",
+      "target": "06F00D",
+      "use": "08AEF0",
+      "meaning": "X offsets by variant pair and facing."
+    },
+    {
+      "at": "08AEF9",
+      "width": 2,
+      "bank": "06",
+      "target": "06F019",
+      "use": "08AEF8",
+      "meaning": "Y offsets by variant."
+    },
+    {
+      "at": "08AF27",
+      "width": 2,
+      "bank": "06",
+      "target": "06F01F",
+      "use": "08AF26",
+      "meaning": "Finisher X offsets by index and facing."
+    },
+    {
+      "at": "08AF64",
+      "width": 2,
+      "bank": "06",
+      "target": "06F027",
+      "use": "08AF63",
+      "meaning": "Pulse speed pair base. Y uses the following byte."
+    },
+    {
+      "at": "13EDB1",
+      "width": 2,
+      "bank": "13",
+      "target": "13F170",
+      "use": "13EDB0",
+      "meaning": "Body request for variant 0."
+    },
+    {
+      "at": "13EE17",
+      "width": 2,
+      "bank": "13",
+      "target": "13F181",
+      "use": "13EE16",
+      "meaning": "Body request for variant 2."
+    },
+    {
+      "at": "13EE4E",
+      "width": 2,
+      "bank": "13",
+      "target": "13F1A0",
+      "use": "13EE4D",
+      "meaning": "Body request for variant 4."
+    },
+    {
+      "at": "13EE83",
+      "width": 2,
+      "bank": "13",
+      "target": "13F151",
+      "use": "13EE82",
+      "meaning": "Body request for variant 6."
+    },
+    {
+      "at": "13EFA6",
+      "width": 2,
+      "bank": "13",
+      "target": "13F117",
+      "use": "13EFA5",
+      "meaning": "Body request for variant 10."
+    },
+    {
+      "at": "13EFF9",
+      "width": 2,
+      "bank": "13",
+      "target": "13F13F",
+      "use": "13EFF8",
+      "meaning": "Body request for variant 8."
+    }
+  ],
+  "gaps": [
+    "VoltCatfishShot.Launch constructs the controller immediately after allocation and its first OnThink skips Advance. The ROM defers initialization and pulse RNG to projectile dispatch. The exact ordering of concurrent RNG consumers and native slots has not been traced. The control tests cover representative timing boundaries in source only.",
+    "Return correction INC/DEC only changes +$08 in the ROM. VoltCatfishProjectileControl.ReturnTo adjusts the full coordinate by one pixel. A low-byte wrap could separate them by a page. The return acknowledgement itself uses only the two X low bytes in both implementations. Reachability of that Y wrap is unknown.",
+    "The release helper does not clear +$3A or +$1F. The single can read an old index while using X-only movement, and the pulse integrator reads horizontal acceleration even though its initializer only writes vertical acceleration. Other cleanup paths might establish zero. No stale-slot effect is claimed.",
+    "The handler matches global $1F54..56 to owner phases by the body transitions and source mapping. The owner back-reference itself is explicit. Exact transitions into primary 6, 8 and $0A, exceptional pulse RTL, simultaneous weapon contacts and script marker timing have not been established dynamically."
+  ]
+}

@@ -1,0 +1,727 @@
+{
+  "id": "x2-pool-f59a-13",
+  "game": "X2",
+  "title": "Morph Moth thread head and strand allocation",
+  "summary": "X2 USA SHA-1 637079014421563283CDED6AEAA0604597B2E33C. Family 0 ID $13 has no direct placement in the supplied event tuples. Two cocoon routines create the head dynamically. After its stationary setup it rises four pixels per update and probes the ceiling before attempting a new small effect $2E. Exhaustion of the effect pool clears vertical speed and rewinds the extension counter by two. This keeps the previous length and retries at the same height two calls later. On contact, $1F55 signals the body, while $1F5B is the separate signal read by strands. The latter remains ten until expiry. The $2E bridge points to $03:E86E, one byte before the address in Thread.md.",
+  "sources": [
+    "docs/bosses/review/morph-moth/Thread.md",
+    "docs/parity/native-code/x2/x2-morph-moth.md",
+    "XSharp.Bosses.X2/Controllers/MorphMothThread.cs",
+    "XSharp.Bosses.X2/MorphMoth.cs",
+    "XSharp.Tests/X2MorphMothThreadTests.cs"
+  ],
+  "blocks": [
+    {
+      "at": "80CFA1",
+      "count": 16,
+      "m": 8,
+      "x": 8,
+      "role": "Family 0 iterates sixteen $30-byte records.",
+      "notes": {
+        "80CFA3": "Start at low WRAM $1518.",
+        "80CFA6": "D identifies the current record.",
+        "80CFA7": "Restore byte A and indices on each iteration.",
+        "80CFAB": "Skip a zero status.",
+        "80CFAD": "Snapshot this active record and dispatch it.",
+        "80CFB3": "A nonzero gate enters the alternate continuation.",
+        "80CFB8": "Advance by 48 bytes.",
+        "80CFBE": "Stop at the exclusive limit $1818."
+      }
+    },
+    {
+      "at": "80CFF1",
+      "count": 12,
+      "m": 8,
+      "x": 8,
+      "role": "Select an item through its program-bank word.",
+      "notes": {
+        "80CFF5": "Save the old integer X.",
+        "80CFF9": "Save the old integer Y.",
+        "80CFFB": "Restore byte A before reading the ID.",
+        "80CFFF": "Clear the old submission flag.",
+        "80D003": "Double the ID to a byte offset.",
+        "80D005": "$13 selects the word at $80:F5C0."
+      }
+    },
+    {
+      "at": "80F62B",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Thread head bridge.",
+      "notes": {
+        "80F62B": "Long call to the family 0 head."
+      }
+    },
+    {
+      "at": "03AE33",
+      "count": 25,
+      "m": 8,
+      "x": 16,
+      "role": "Create the head on the ordinary catch path. REP at $03:AE31 widened indices.",
+      "notes": {
+        "03AE33": "Scan the family 0 pool.",
+        "03AE37": "Save the returned word address for interruption handling. The next write is unconditional.",
+        "03AE3A": "Activate this slot.",
+        "03AE3F": "Install $13 in the family 0 record.",
+        "03AE45": "Start at primary offset zero.",
+        "03AE4A": "Clear action and substate together.",
+        "03AE4F": "Copy the integer body X.",
+        "03AE54": "Copy the integer body Y.",
+        "03AE5A": "Initialize the shared angle.",
+        "03AE61": "Clear the catch flag before waiting.",
+        "03AE6E": "Advance the body substate to offset 2."
+      }
+    },
+    {
+      "at": "03B0DF",
+      "count": 17,
+      "m": 8,
+      "x": 16,
+      "role": "Create the head during transformation. REP at $03:B0DD widened indices.",
+      "notes": {
+        "03B0DF": "Scan the same pool. This caller does not refresh $1F5C.",
+        "03B0E3": "Activate the returned slot without a local failure test.",
+        "03B0E8": "Install the same ID.",
+        "03B0F3": "Clear action and substate as a word.",
+        "03B0F8": "Copy body X.",
+        "03B0FD": "Copy body Y.",
+        "03B102": "Reset the shared catch flag.",
+        "03B107": "Wait in body action 4."
+      }
+    },
+    {
+      "at": "00DA7D",
+      "count": 13,
+      "m": 8,
+      "x": 16,
+      "role": "Resolve the family 0 allocation result.",
+      "notes": {
+        "00DA7F": "Use the same base as the item pass.",
+        "00DA82": "Read the status and primary byte together.",
+        "00DA85": "A zero word selects the success exit with X still wide.",
+        "00DA89": "Advance exactly $30.",
+        "00DA90": "Keep scanning only below $1818.",
+        "00DA94": "Nonzero A denotes exhaustion."
+      }
+    },
+    {
+      "at": "03E768",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Primary dispatch of the dynamic thread head.",
+      "notes": {
+        "03E768": "Read the primary offset with byte indices.",
+        "03E76A": "Offsets 0 and 2 select initialization and update."
+      }
+    },
+    {
+      "at": "03E771",
+      "count": 27,
+      "m": 8,
+      "x": 8,
+      "role": "Initialize the head without integrating or emitting a strand.",
+      "notes": {
+        "03E775": "Cache the first shared selector.",
+        "03E77D": "Set attribute bit 6 on the second selector.",
+        "03E785": "Set the actor group.",
+        "03E789": "Select script zero.",
+        "03E792": "Point at $06:E6C4. The origin offsets are zero and both half extents are five.",
+        "03E797": "Load positive-up speed $0400, four pixels per eligible update.",
+        "03E79B": "Zero the local cadence counter.",
+        "03E79D": "Reset the published strand count.",
+        "03E7A0": "Clear the strand switch signal separately from the body catch flag.",
+        "03E7A5": "Store $40 in the adjacent byte. This action uses vertical movement only.",
+        "03E7A9": "Select primary update.",
+        "03E7AB": "Reset action and substate.",
+        "03E7AF": "Return without the active path's submission call."
+      }
+    },
+    {
+      "at": "03E7B0",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Dispatch extension or hold and then submit.",
+      "notes": {
+        "03E7B2": "Action offset zero extends. Offset 2 holds.",
+        "03E7B5": "Tail-call the submission service after either outcome, including release. The allocator branch can arrive with word indices. This long jump has fixed width."
+      }
+    },
+    {
+      "at": "03E7BD",
+      "count": 13,
+      "m": 8,
+      "x": 8,
+      "role": "Move and probe before scheduling a strand.",
+      "notes": {
+        "03E7BD": "The vertical helper subtracts the signed speed from the fixed-point Y coordinate and restores caller status.",
+        "03E7C1": "Refresh collision flags using the installed shape.",
+        "03E7C9": "Clear ceiling bit 3 enters the cadence test.",
+        "03E7CD": "Publish $FF for the waiting body.",
+        "03E7D2": "Reuse the local counter for a hold of ten calls.",
+        "03E7D4": "Publish ten to the strands. Only the local byte decrements during the hold.",
+        "03E7D9": "Select hold without emitting on this contact update."
+      }
+    },
+    {
+      "at": "03E7DC",
+      "count": 7,
+      "m": 8,
+      "x": 8,
+      "role": "Use the pre-increment parity for extension.",
+      "notes": {
+        "03E7DF": "Save the incremented counter.",
+        "03E7E1": "Restore the old value in A only.",
+        "03E7E4": "An old even count attempts a strand, including the first motion call.",
+        "03E7E6": "An old odd count returns without allocation."
+      }
+    },
+    {
+      "at": "03E7E7",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Request a small record.",
+      "notes": {
+        "03E7E7": "Both exits return byte A with word X and Y. Z set means a free record."
+      }
+    },
+    {
+      "at": "00DA97",
+      "count": 13,
+      "m": 8,
+      "x": 8,
+      "role": "Scan a separate forty-slot pool.",
+      "notes": {
+        "00DA99": "Start at $1818.",
+        "00DA9F": "The first zero status word selects the free-slot exit.",
+        "00DAA3": "Each small record occupies $20 bytes.",
+        "00DAAA": "The exclusive upper limit is $1D18.",
+        "00DAAE": "Exhaustion clears Z by loading one."
+      }
+    },
+    {
+      "at": "00DAFF",
+      "count": 2,
+      "m": 16,
+      "x": 16,
+      "role": "Common free-slot exit from either pool.",
+      "notes": {
+        "00DAFF": "Set byte A and Z without narrowing the index registers."
+      }
+    },
+    {
+      "at": "03E7EB",
+      "count": 6,
+      "m": 8,
+      "x": 16,
+      "role": "Handle a missing strand slot.",
+      "notes": {
+        "03E7EB": "A successful allocation branches past the stall.",
+        "03E7ED": "Clear both speed bytes. The motion already applied on this call is retained.",
+        "03E7F1": "Decrement the just-incremented counter twice.",
+        "03E7F3": "An old even value n is now n minus one modulo 256. The next call restores n without a request and the following call retries."
+      }
+    },
+    {
+      "at": "03E7F6",
+      "count": 25,
+      "m": 8,
+      "x": 16,
+      "role": "Publish exactly one strand after success.",
+      "notes": {
+        "03E7F6": "Activate the free record with X still wide.",
+        "03E7FB": "Small-effect ID $2E uses a different table from the head.",
+        "03E801": "Store half the incremented local counter as the variant.",
+        "03E804": "Initialize the primary routine to zero.",
+        "03E80C": "Restore upward speed for the next head update.",
+        "03E810": "Write the integer head X into the strand.",
+        "03E815": "Write Y at the current height.",
+        "03E818": "Clear both subordinate state bytes.",
+        "03E81B": "Preserve the allocated word address in Y.",
+        "03E81F": "Zero-extend the published count.",
+        "03E822": "Multiply the count by two for a word table.",
+        "03E825": "Store the small WRAM address at $7F:BE00 plus twice the old count.",
+        "03E82B": "Increment the count only after publishing a valid link."
+      }
+    },
+    {
+      "at": "03E82F",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Consume the hold counter.",
+      "notes": {
+        "03E82F": "Decrement once per subsequent action dispatch.",
+        "03E831": "Only the tenth call enters release."
+      }
+    },
+    {
+      "at": "03E834",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Release the head while preserving the body catch flag.",
+      "notes": {
+        "03E834": "Clear the strand switch signal. Neither $1F55 nor $1F56 is cleared here.",
+        "03E837": "Clear the object state through the shared release service."
+      }
+    },
+    {
+      "at": "80D008",
+      "count": 12,
+      "m": 8,
+      "x": 8,
+      "role": "Dispatch the independently scheduled small effects.",
+      "notes": {
+        "80D00A": "Start at $1818.",
+        "80D00E": "Select byte A and indices.",
+        "80D012": "Skip unused records.",
+        "80D01A": "Double the effect ID.",
+        "80D01C": "The $2E entry is at $80:F6AF."
+      }
+    },
+    {
+      "at": "80F7BD",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Resolve the strand bridge.",
+      "notes": {
+        "80F7BD": "Its three operand bytes select $03:E86E."
+      }
+    },
+    {
+      "at": "03E86E",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Primary strand dispatch.",
+      "notes": {
+        "03E86E": "The opcode begins here. The next byte is the direct-page operand.",
+        "03E870": "Two program-bank words select creation and active behavior."
+      }
+    },
+    {
+      "at": "03E877",
+      "count": 7,
+      "m": 8,
+      "x": 8,
+      "role": "Initialize a new strand.",
+      "notes": {
+        "03E877": "Install the shared selectors.",
+        "03E87C": "Select script 9 before any taut-state test.",
+        "03E882": "Select active processing.",
+        "03E884": "Start with the mirror-changing action."
+      }
+    },
+    {
+      "at": "03E88A",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Advance an existing strand.",
+      "notes": {
+        "03E88C": "Dispatch the action using an even byte offset.",
+        "03E88F": "Continue through normal submission even after the local action becomes inert."
+      }
+    },
+    {
+      "at": "03E897",
+      "count": 16,
+      "m": 8,
+      "x": 8,
+      "role": "Switch from changing mirror state to a persistent taut state.",
+      "notes": {
+        "03E899": "Clear the horizontal mirror bit.",
+        "03E8A0": "Shared counter bit 1 controls the temporary mirror.",
+        "03E8A4": "Set bit 6 in that phase.",
+        "03E8A6": "Test the head hold signal rather than the body catch flag.",
+        "03E8A9": "Zero leaves the current action active.",
+        "03E8AD": "Clear the mirror on transition.",
+        "03E8B1": "Select script 10.",
+        "03E8B7": "Action 2 points at the return instruction. Later clearing $1F5B does not revert this strand."
+      }
+    },
+    {
+      "at": "03AE71",
+      "count": 8,
+      "m": 8,
+      "x": 8,
+      "role": "The ordinary body observes the other flag.",
+      "notes": {
+        "03AE75": "Stop growing the local wait value at three.",
+        "03AE7A": "Poll $1F55 rather than $1F5B.",
+        "03AE7D": "Nonzero enters the pull setup."
+      }
+    },
+    {
+      "at": "03AE94",
+      "count": 25,
+      "m": 8,
+      "x": 8,
+      "role": "Remove one stored strand every eighth pull call.",
+      "notes": {
+        "03AE94": "Apply the body motion before consuming a link.",
+        "03AE9F": "Skip removal when the low three count bits are nonzero.",
+        "03AEA9": "Read the next word from the pointer array using a byte offset.",
+        "03AEAE": "Clear the first four bytes of the referenced slot.",
+        "03AEB6": "Advance the cursor by two bytes.",
+        "03AEBE": "Store the decremented active length.",
+        "03AEC3": "Continue until the post-removal count is 12.",
+        "03AEC7": "Select the reconstruction substate."
+      }
+    },
+    {
+      "at": "03B125",
+      "count": 21,
+      "m": 8,
+      "x": 8,
+      "role": "Transformation consumes the pointer list on a different cadence.",
+      "notes": {
+        "03B127": "End the phase when the body timer expires.",
+        "03B130": "Negative length inhibits additional removal after underflow.",
+        "03B136": "Only positive timer multiples of four remove a strand.",
+        "03B140": "Read the small-record address from the same word array.",
+        "03B145": "Clear the first four record bytes.",
+        "03B14D": "Advance the byte cursor by two.",
+        "03B151": "Decrement the count even from zero. The next sign check observes $FF."
+      }
+    },
+    {
+      "at": "03B463",
+      "count": 14,
+      "m": 8,
+      "x": 8,
+      "role": "Clear thirty pointer words and the referenced record headers.",
+      "notes": {
+        "03B465": "Start at byte offset 58, corresponding to index 29.",
+        "03B46D": "An empty pointer bypasses the header writes.",
+        "03B472": "Zero the first two words of a referenced slot.",
+        "03B478": "Clear the array word as well.",
+        "03B47E": "Descend in steps of two through offset zero.",
+        "03B480": "Return with byte A and word indices."
+      }
+    }
+  ],
+  "fields": [
+    {
+      "base": "Head direct page",
+      "offset": "+$01",
+      "size": 1,
+      "refs": [
+        "03E768",
+        "03E7A9"
+      ],
+      "meaning": "Primary byte offset 0 or 2."
+    },
+    {
+      "base": "Head direct page",
+      "offset": "+$02",
+      "size": 1,
+      "refs": [
+        "03E7AB",
+        "03E7B0",
+        "03E7D9"
+      ],
+      "meaning": "Extension or ten-call hold, already scaled to a word offset."
+    },
+    {
+      "base": "Head direct page",
+      "offset": "+$1A",
+      "size": 1,
+      "refs": [
+        "03E79B",
+        "03E7DF",
+        "03E7F1",
+        "03E7F3",
+        "03E82F"
+      ],
+      "meaning": "Wrapping cadence byte, changed to a hold countdown on ceiling contact."
+    },
+    {
+      "base": "Head direct page",
+      "offset": "+$1C",
+      "size": 2,
+      "refs": [
+        "03E797",
+        "03E7ED",
+        "03E7EF",
+        "03E80C"
+      ],
+      "meaning": "Positive-up signed speed in units of 1/256 pixel per call. Zero stalls the head during allocation retries."
+    },
+    {
+      "base": "Head direct page",
+      "offset": "+$20",
+      "size": 2,
+      "refs": [
+        "03E792"
+      ],
+      "meaning": "Shape pointer $E6C4 in the enemy data bank."
+    },
+    {
+      "base": "Head direct page",
+      "offset": "+$2B",
+      "size": 1,
+      "refs": [
+        "03E7C5"
+      ],
+      "meaning": "Ceiling status in bit 3 after terrain resolution."
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$1F55",
+      "size": 1,
+      "refs": [
+        "03AE61",
+        "03B102",
+        "03E7CD",
+        "03AE7A"
+      ],
+      "meaning": "Body catch signal. The spawners clear it and contact writes $FF."
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$1F56",
+      "size": 1,
+      "refs": [
+        "03E79D",
+        "03E81C",
+        "03E82B",
+        "03AEBE",
+        "03B151"
+      ],
+      "meaning": "Number of published strands, reduced by the body while pulling."
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$1F5B",
+      "size": 1,
+      "refs": [
+        "03E7A0",
+        "03E7D4",
+        "03E834",
+        "03E8A6"
+      ],
+      "meaning": "Strand transition signal set to ten, held constant until head retirement."
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$1F5C",
+      "size": 2,
+      "refs": [
+        "03AE37"
+      ],
+      "meaning": "Saved head slot address for the ordinary catch path."
+    },
+    {
+      "base": "Cocoon direct page",
+      "offset": "+$36",
+      "size": 1,
+      "refs": [
+        "03AEA3",
+        "03AEB6",
+        "03B13A",
+        "03B14D"
+      ],
+      "meaning": "Byte cursor into the strand address table, incremented twice per removal."
+    },
+    {
+      "base": "Small strand record",
+      "offset": "+$0B",
+      "size": 1,
+      "refs": [
+        "03E801"
+      ],
+      "meaning": "Logical index derived from the head cadence after increment."
+    },
+    {
+      "base": "Small strand record",
+      "offset": "+$02",
+      "size": 1,
+      "refs": [
+        "03E818",
+        "03E884",
+        "03E88A",
+        "03E8B7"
+      ],
+      "meaning": "Strand action offset 0 or 2. Value 2 bypasses future mirror changes."
+    },
+    {
+      "base": "Bank $7F",
+      "offset": "$BE00",
+      "size": 60,
+      "refs": [
+        "03E825",
+        "03AEA9",
+        "03B140",
+        "03B468",
+        "03B478"
+      ],
+      "meaning": "Thirty two-byte WRAM addresses covered by the body cleanup loop."
+    }
+  ],
+  "pointers": [
+    {
+      "at": "80F5C0",
+      "width": 2,
+      "target": "80F62B",
+      "use": "80D005",
+      "meaning": "Family 0 word at $F59A plus twice $13.",
+      "bank": "80"
+    },
+    {
+      "at": "03E76D",
+      "width": 2,
+      "target": "03E771",
+      "use": "03E76A",
+      "meaning": "Head setup.",
+      "bank": "03"
+    },
+    {
+      "at": "03E76F",
+      "width": 2,
+      "target": "03E7B0",
+      "use": "03E76A",
+      "meaning": "Head update.",
+      "bank": "03"
+    },
+    {
+      "at": "03E7B9",
+      "width": 2,
+      "target": "03E7BD",
+      "use": "03E7B2",
+      "meaning": "Extension at offset zero.",
+      "bank": "03"
+    },
+    {
+      "at": "03E7BB",
+      "width": 2,
+      "target": "03E82F",
+      "use": "03E7B2",
+      "meaning": "Hold at offset two.",
+      "bank": "03"
+    },
+    {
+      "at": "80F6AF",
+      "width": 2,
+      "target": "80F7BD",
+      "use": "80D01C",
+      "meaning": "Effect table word at $F653 plus twice $2E.",
+      "bank": "80"
+    },
+    {
+      "at": "03E873",
+      "width": 2,
+      "target": "03E877",
+      "use": "03E870",
+      "meaning": "Strand setup.",
+      "bank": "03"
+    },
+    {
+      "at": "03E875",
+      "width": 2,
+      "target": "03E88A",
+      "use": "03E870",
+      "meaning": "Strand update.",
+      "bank": "03"
+    },
+    {
+      "at": "03E893",
+      "width": 2,
+      "target": "03E897",
+      "use": "03E88C",
+      "meaning": "Active mirror and hold-signal test.",
+      "bank": "03"
+    },
+    {
+      "at": "03E895",
+      "width": 2,
+      "target": "03E8B9",
+      "use": "03E88C",
+      "meaning": "Persistent return-only action.",
+      "bank": "03"
+    },
+    {
+      "at": "80CFAE",
+      "width": 2,
+      "target": "80CFF1",
+      "use": "80CFAD",
+      "meaning": "Snapshot this active record and dispatch it.",
+      "bank": "80"
+    },
+    {
+      "at": "80F62C",
+      "width": 3,
+      "target": "03E768",
+      "use": "80F62B",
+      "meaning": "Long call to the family 0 head."
+    },
+    {
+      "at": "03AE34",
+      "width": 3,
+      "target": "00DA7D",
+      "use": "03AE33",
+      "meaning": "Scan the family 0 pool."
+    },
+    {
+      "at": "03B0E0",
+      "width": 3,
+      "target": "00DA7D",
+      "use": "03B0DF",
+      "meaning": "Scan the same pool. This caller does not refresh $1F5C."
+    },
+    {
+      "at": "03E7BE",
+      "width": 3,
+      "target": "00DA02",
+      "use": "03E7BD",
+      "meaning": "The vertical helper subtracts the signed speed from the fixed-point Y coordinate and restores caller status."
+    },
+    {
+      "at": "03E7C2",
+      "width": 3,
+      "target": "08CD5E",
+      "use": "03E7C1",
+      "meaning": "Refresh collision flags using the installed shape."
+    },
+    {
+      "at": "03E7E8",
+      "width": 3,
+      "target": "00DA97",
+      "use": "03E7E7",
+      "meaning": "Both exits return byte A with word X and Y. Z set means a free record."
+    },
+    {
+      "at": "03E838",
+      "width": 3,
+      "target": "00DB5C",
+      "use": "03E837",
+      "meaning": "Clear the object state through the shared release service."
+    },
+    {
+      "at": "80F7BE",
+      "width": 3,
+      "target": "03E86E",
+      "use": "80F7BD",
+      "meaning": "Its three operand bytes select $03:E86E."
+    },
+    {
+      "at": "03E878",
+      "width": 2,
+      "target": "03E921",
+      "use": "03E877",
+      "meaning": "Install the shared selectors.",
+      "bank": "03"
+    }
+  ],
+  "gaps": [
+    "MorphMothThread.AdvanceHead stops at 30 stored strands. The reviewed ROM append indexes by the count without a local comparison to 30. Only the clear loop proves a 30-word cleanup span. No claim is made about reaching larger counts during an ordinary fight.",
+    "Managed geometry accepts a strand before an independent attempt to realize the effect. The ROM requires a free small slot before publishing the pointer or restoring upward speed. An exhausted-pool gameplay difference has not been measured.",
+    "The two head creation paths do not branch on the allocator result before writing the returned slot. No successful allocation is assumed under exhaustion. The capture timing, offscreen submission and interruption ordering were not tested in a running encounter.",
+    "The shape record uses the ordinary data bank $06 or its $86 mirror. Integer coordinates are copied without the separate fractional bytes. Their initial values across slot reuse were not traced."
+  ]
+}

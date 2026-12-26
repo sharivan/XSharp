@@ -1,0 +1,1527 @@
+{
+  "id": "x3-pool-f527-0f",
+  "game": "X3",
+  "title": "ID 0F trail history, allocation order and termination",
+  "summary": "X3 USA SHA-1 B226F7EC59283B05C1E276E2F433893F45027CAC. The local $F527 effect directory maps ID $0F to $018578. The 1,637 event records contain no direct placement. Weapon $1C and the shared $1F and $20 handler contain distinct generators. Both try subtype one before zero, but their initial occupancy differs. The sampler reads positions eight and twelve bytes behind a wrapping write cursor in bank $7F. It tests X alone against $FFFF. A normal Ray travel exit writes a live pair and then leaves the cursor unchanged for one more pass. This differs from beginning the managed missing-sample countdown immediately. Ordinary caller widths are M8 X8 and absolute data normally uses DB 06.",
+  "sources": [
+    "EnemyExtractor/RomImage.cs",
+    "docs/parity/native-code/x3/x3-proximity.md",
+    "XSharp/Engine/Entities/Effects/X3RayTrail.cs",
+    "XSharp/Engine/Entities/Weapons/X3RaySplasherWeapon.cs",
+    "docs/parity/x3-ray-splasher/README.md"
+  ],
+  "blocks": [
+    {
+      "at": "80F5FA",
+      "m": 8,
+      "x": 8,
+      "count": 2,
+      "role": "Family one ID $0F bridge.",
+      "notes": {
+        "80F5FA": "Call bank 01 with the current small record in D.",
+        "80F5FE": "Return to the short scheduler call."
+      }
+    },
+    {
+      "at": "80DB07",
+      "m": 8,
+      "x": 8,
+      "count": 12,
+      "role": "Ordinary small-record scan.",
+      "notes": {
+        "80DB07": "Select word A.",
+        "80DB09": "Begin at $1818.",
+        "80DB0C": "Use the current scan address as direct page.",
+        "80DB0D": "Narrow both registers.",
+        "80DB11": "Skip a zero active byte.",
+        "80DB15": "Clear only submission bit seven.",
+        "80DB17": "Read local family ID.",
+        "80DB19": "Double for word indexing.",
+        "80DB1B": "Call table in program bank 80. ID $0F selects $80F545."
+      }
+    },
+    {
+      "at": "80DB1E",
+      "m": 8,
+      "x": 8,
+      "count": 7,
+      "role": "Ordinary stride.",
+      "notes": {
+        "80DB1E": "Widen A and clear carry.",
+        "80DB21": "Add $20 to the current direct page.",
+        "80DB24": "Exclude $1D18, giving forty records.",
+        "80DB27": "Continue before that boundary.",
+        "80DB29": "Restore byte registers."
+      }
+    },
+    {
+      "at": "80DB2C",
+      "m": 8,
+      "x": 8,
+      "count": 14,
+      "role": "Alternate scheduler also reaches this object.",
+      "notes": {
+        "80DB2E": "Select the same pool.",
+        "80DB31": "Transfer the slot to D.",
+        "80DB32": "Force bytes.",
+        "80DB36": "Skip empty records.",
+        "80DB38": "Positive occupancy takes the submission-only path. This controller writes a negative byte.",
+        "80DB3C": "Clear submission bit seven.",
+        "80DB3E": "Read local ID.",
+        "80DB40": "Double it.",
+        "80DB42": "Use the same word entry as $80DB1B.",
+        "80DB45": "Join the stride."
+      }
+    },
+    {
+      "at": "018578",
+      "m": 8,
+      "x": 8,
+      "count": 21,
+      "role": "One-time setup with a zero high nibble.",
+      "notes": {
+        "018578": "Read +01.",
+        "01857A": "Nonzero goes directly to the wide sampling code.",
+        "01857E": "Write $88, allowing the alternate pass to run this actor.",
+        "018580": "Advance mode zero to one.",
+        "018582": "Increment the shared count once.",
+        "018587": "Set +10 to $FF.",
+        "01858B": "Set submission selector two.",
+        "01858F": "Test high nibble of +0B.",
+        "018591": "Any nonzero high nibble selects alternate setup.",
+        "018593": "Clear +18 on this route.",
+        "018597": "Set selector $0D.",
+        "01859C": "Initial script is four plus the subtype.",
+        "01859E": "Initialize script.",
+        "0185A2": "Join the sample path on this same update."
+      }
+    },
+    {
+      "at": "0185A4",
+      "m": 8,
+      "x": 8,
+      "count": 10,
+      "role": "One-time setup with any high subtype bit.",
+      "notes": {
+        "0185A6": "Use selector $3A. This local path leaves +18 unchanged.",
+        "0185AA": "Retain low nibble.",
+        "0185AD": "Add three for the initial script.",
+        "0185AF": "Initialize script.",
+        "0185B5": "Strip all high subtype bits in the record.",
+        "0185B7": "Widen A for both initialization paths."
+      }
+    },
+    {
+      "at": "80DB47",
+      "m": 8,
+      "x": 8,
+      "count": 10,
+      "role": "Alternate pass skips the controller for nonnegative active bytes.",
+      "notes": {
+        "80DB49": "Skip even submission when +0E has no high bit.",
+        "80DB4B": "Otherwise submit without advancing a script.",
+        "80DB4F": "Use word A and clear carry.",
+        "80DB52": "Advance by $20.",
+        "80DB55": "Compare with the same exclusive end.",
+        "80DB58": "Loop to the TCD instruction.",
+        "80DB5A": "Restore byte widths."
+      }
+    },
+    {
+      "at": "0185B9",
+      "m": 8,
+      "x": 8,
+      "count": 22,
+      "role": "Calculate one position offset or consume the end marker.",
+      "notes": {
+        "0185B9": "Set word A and indices. Repeated calls arrive with byte A, initialization with word A.",
+        "0185BD": "Use only the normalized subtype.",
+        "0185C0": "Double it for a word offset.",
+        "0185C2": "Follow the parent record pointer.",
+        "0185C4": "Read at parent +3D.",
+        "0185C7": "Discard the adjacent byte.",
+        "0185CB": "Add a signed word from DB $06B7DA. Indices zero and one give -8 and -12 bytes.",
+        "0185CE": "Mask the sum to a 128-byte buffer.",
+        "0185D2": "Push $067F for a pair of bank pulls.",
+        "0185D5": "Select DB $7F.",
+        "0185D6": "Read integer X through the copied +1A base plus Y.",
+        "0185DB": "Only $FFFF in X terminates the record.",
+        "0185DD": "Restore DB 06 before touching the count.",
+        "0185DE": "Return to byte A only.",
+        "0185E0": "Decrement the shared count once.",
+        "0185E5": "Transfer to the word-clear service with X16."
+      }
+    },
+    {
+      "at": "0185E9",
+      "m": 16,
+      "x": 16,
+      "count": 9,
+      "role": "Use the two little-endian integer coordinates.",
+      "notes": {
+        "0185E9": "Store X word without changing its fractional byte.",
+        "0185EB": "Advance the index by two with no second wrap operation.",
+        "0185ED": "Load Y through the same base.",
+        "0185EF": "Store the Y word.",
+        "0185F1": "Restore DB 06.",
+        "0185F2": "Restore byte widths.",
+        "0185F4": "Advance script before submission.",
+        "0185F8": "Tail-transfer to the camera service."
+      }
+    },
+    {
+      "at": "02D928",
+      "m": 8,
+      "x": 16,
+      "count": 6,
+      "role": "Sentinel release with word X.",
+      "notes": {
+        "02D928": "Widen A.",
+        "02D92A": "Clear active and mode.",
+        "02D92C": "Clear +02 and +03.",
+        "02D92E": "Clear submission and flags.",
+        "02D930": "Return A8 X16. The scan uses word A for the next slot."
+      }
+    },
+    {
+      "at": "02D859",
+      "m": 8,
+      "x": 16,
+      "count": 13,
+      "role": "Small-slot allocator.",
+      "notes": {
+        "02D859": "Force word widths.",
+        "02D85B": "Start at $1818.",
+        "02D85E": "Test active byte and mode together.",
+        "02D861": "A zero word reaches the success exit with X unchanged.",
+        "02D865": "Next candidate is $20 bytes later.",
+        "02D869": "Stop before $1D18.",
+        "02D86C": "Loop while inside the forty records.",
+        "02D86E": "Narrow A.",
+        "02D870": "Return one and Z clear when full."
+      }
+    },
+    {
+      "at": "02D8C1",
+      "m": 16,
+      "x": 16,
+      "count": 2,
+      "role": "Small-slot success.",
+      "notes": {
+        "02D8C1": "Force byte A and set Z, retaining X16."
+      }
+    },
+    {
+      "at": "01A386",
+      "m": 8,
+      "x": 8,
+      "count": 22,
+      "role": "Ray constructor attempts the farther trail first.",
+      "notes": {
+        "01A386": "Use word indices.",
+        "01A388": "Y starts at one.",
+        "01A38B": "Search the small pool, preserving loop index Y.",
+        "01A38F": "Failure stops the loop immediately. An existing first child is retained.",
+        "01A393": "Set family-one ID $0F.",
+        "01A398": "Write $88 before the first child update.",
+        "01A39D": "Copy parent flags.",
+        "01A3A1": "Save subtype one then zero on successive successes.",
+        "01A3A4": "Widen A for the two pointer writes.",
+        "01A3A7": "Child +0C receives the parent direct page.",
+        "01A3AC": "Copy parent +39 into child +1A.",
+        "01A3AF": "Restore byte A.",
+        "01A3B2": "Try Y zero, stop after decrementing below zero.",
+        "01A3B4": "Restore byte X."
+      }
+    },
+    {
+      "at": "01C70D",
+      "m": 8,
+      "x": 8,
+      "count": 24,
+      "role": "Second constructor selects the alternate initialization with bit four.",
+      "notes": {
+        "01C70D": "Widen indices.",
+        "01C70F": "Start at one.",
+        "01C712": "Use the same $1818 allocator.",
+        "01C716": "On failure stop without undoing prior success.",
+        "01C71A": "Assign ID $0F.",
+        "01C71D": "Increment the free header to one. The alternate scheduler can defer this record until normal initialization.",
+        "01C722": "Copy parent flags.",
+        "01C727": "Copy parent +18, retained on the high-nibble route.",
+        "01C72B": "Mark high nibble.",
+        "01C72D": "Save $11 then $10.",
+        "01C733": "Copy parent D to child +0C.",
+        "01C738": "Copy ring pointer to +1A.",
+        "01C73E": "Decrement then continue through Y zero.",
+        "01C740": "Restore byte indices."
+      }
+    },
+    {
+      "at": "01A3B7",
+      "m": 8,
+      "x": 8,
+      "count": 12,
+      "role": "Prime the 128-byte position buffer.",
+      "notes": {
+        "01A3B7": "Use word widths.",
+        "01A3B9": "Stack the two DB values.",
+        "01A3BC": "Switch to bank $7F.",
+        "01A3BD": "Start at byte offset 126.",
+        "01A3C0": "Use $7F00, distinct from the end marker.",
+        "01A3C3": "Fill a word through parent +39.",
+        "01A3C7": "Descend by two through offset zero.",
+        "01A3C9": "Restore DB 06.",
+        "01A3CA": "Restore byte widths."
+      }
+    },
+    {
+      "at": "01A34B",
+      "m": 8,
+      "x": 8,
+      "count": 18,
+      "role": "Write one live position and advance the ring cursor.",
+      "notes": {
+        "01A34B": "Widen A only.",
+        "01A350": "Select bank $7F.",
+        "01A351": "Use parent +3D as the current offset.",
+        "01A355": "Write integer X.",
+        "01A35B": "Write integer Y two bytes later.",
+        "01A35D": "Restore DB 06.",
+        "01A35E": "Narrow A.",
+        "01A362": "Add two more bytes after the Y store.",
+        "01A364": "Wrap at 128.",
+        "01A366": "Publish next free offset, four bytes beyond the original."
+      }
+    },
+    {
+      "at": "01A369",
+      "m": 8,
+      "x": 8,
+      "count": 17,
+      "role": "Write a terminal pair with the same stride.",
+      "notes": {
+        "01A369": "Use word A.",
+        "01A36E": "Set DB $7F.",
+        "01A36F": "Load the current byte cursor.",
+        "01A371": "Select $FFFF.",
+        "01A374": "Store terminal X.",
+        "01A378": "Store terminal Y.",
+        "01A37A": "Restore DB 06.",
+        "01A37B": "Restore byte A.",
+        "01A37F": "Advance past the second word.",
+        "01A381": "Wrap at 128.",
+        "01A383": "Save cursor."
+      }
+    },
+    {
+      "at": "80DBFF",
+      "m": 8,
+      "x": 8,
+      "count": 4,
+      "role": "Weapon dispatch is distinct from the trail directory.",
+      "notes": {
+        "80DBFF": "D now points at a weapon record.",
+        "80DC01": "Double its ID.",
+        "80DC03": "Select a bridge in bank 80."
+      }
+    },
+    {
+      "at": "80F880",
+      "m": 8,
+      "x": 8,
+      "count": 2,
+      "role": "Weapon $1C Ray Splasher bridge.",
+      "notes": {
+        "80F880": "Enter bank 01.",
+        "80F884": "Return to weapon dispatch."
+      }
+    },
+    {
+      "at": "80F88F",
+      "m": 8,
+      "x": 8,
+      "count": 2,
+      "role": "Shared bridge for weapons $1F and $20.",
+      "notes": {
+        "80F88F": "Both IDs enter the same controller.",
+        "80F893": "Return to weapon dispatch."
+      }
+    },
+    {
+      "at": "01A331",
+      "m": 8,
+      "x": 8,
+      "count": 9,
+      "role": "Find the first unused Ray history index.",
+      "notes": {
+        "01A333": "Initialize one-bit candidate mask.",
+        "01A336": "Start at index zero.",
+        "01A338": "Read the eight claimed bits.",
+        "01A33C": "Carry clear selects the first zero.",
+        "01A33E": "Shift the candidate left with byte A.",
+        "01A341": "Increment index.",
+        "01A342": "Continue shifting the original occupancy byte."
+      }
+    },
+    {
+      "at": "01A344",
+      "m": 8,
+      "x": 8,
+      "count": 3,
+      "role": "Find the first unused Ray history index.",
+      "notes": {
+        "01A347": "Set the candidate in $1F64 and return its mask in A. All bits set can yield index eight with a zero mask. No local carry guard."
+      }
+    },
+    {
+      "at": "01A2AA",
+      "m": 8,
+      "x": 8,
+      "count": 13,
+      "role": "Claim and initialize a history page.",
+      "notes": {
+        "01A2AA": "Obtain mask A and index Y.",
+        "01A2AD": "Save the mask.",
+        "01A2AF": "Reset cursor.",
+        "01A2B1": "Clear adjacent byte.",
+        "01A2B3": "Widen A.",
+        "01A2BA": "XBA and LSR multiply the masked index by 128.",
+        "01A2BF": "Save $B800 plus that offset.",
+        "01A2C1": "Fill the history with $7F00 words. The routine explicitly returns byte A and X."
+      }
+    },
+    {
+      "at": "01A2C4",
+      "m": 8,
+      "x": 8,
+      "count": 2,
+      "role": "Create the low-nibble trail pair.",
+      "notes": {
+        "01A2C4": "Attempt the far and near records in that order.",
+        "01A2C7": "Continue to submission even if the pool is full."
+      }
+    },
+    {
+      "at": "01A2CB",
+      "m": 8,
+      "x": 8,
+      "count": 4,
+      "role": "A live ray writes a position even on its exit branch.",
+      "notes": {
+        "01A2CD": "Skip movement if submission is zero.",
+        "01A2CF": "Integrate velocity.",
+        "01A2D3": "Join sample write."
+      }
+    },
+    {
+      "at": "01A2D5",
+      "m": 8,
+      "x": 8,
+      "count": 4,
+      "role": "A live ray writes a position even on its exit branch.",
+      "notes": {
+        "01A2D7": "Otherwise select drain mode ten.",
+        "01A2D9": "Append the current position on either route.",
+        "01A2DC": "Tail-call submission."
+      }
+    },
+    {
+      "at": "01C5E8",
+      "m": 16,
+      "x": 8,
+      "count": 14,
+      "role": "The second owner derives its pointer from subtype.",
+      "notes": {
+        "01C5E8": "Read subtype as low byte of this word.",
+        "01C5ED": "A zero subtype skips the entire history setup.",
+        "01C5EF": "Subtract one.",
+        "01C5F0": "Clear the cursor word.",
+        "01C5F2": "Clear the next overlapping word.",
+        "01C5FA": "XBA and LSR multiply the index by 128.",
+        "01C5FF": "Store $B800 plus that offset.",
+        "01C601": "Fill the buffer, returning A8 X8."
+      }
+    },
+    {
+      "at": "01C604",
+      "m": 8,
+      "x": 8,
+      "count": 3,
+      "role": "Alternate trail caller.",
+      "notes": {
+        "01C604": "Try the high-nibble pair.",
+        "01C607": "Both this path and the subtype-zero skip force byte A before returning."
+      }
+    },
+    {
+      "at": "01A254",
+      "m": 8,
+      "x": 8,
+      "count": 18,
+      "role": "Parent setup leading to the buffer claim.",
+      "notes": {
+        "01A254": "Increment mode twice to two.",
+        "01A258": "Reset subphase.",
+        "01A25C": "Set selector $FF.",
+        "01A25E": "Clear +18, +12 and +30.",
+        "01A266": "Sign selects alternate launch pattern.",
+        "01A269": "Read the first direction table.",
+        "01A26E": "Bit six skips direction reversal.",
+        "01A275": "Join velocity lookup."
+      }
+    },
+    {
+      "at": "01A277",
+      "m": 8,
+      "x": 8,
+      "count": 26,
+      "role": "Parent setup leading to the buffer claim.",
+      "notes": {
+        "01A27A": "Read alternate directions.",
+        "01A27D": "Multiply index by four.",
+        "01A289": "Save signed X velocity after scaling by eight.",
+        "01A292": "Save Y velocity with the same scale.",
+        "01A297": "Set box pointer.",
+        "01A29C": "Set transfer pointer.",
+        "01A2A2": "Set assembly $0D.",
+        "01A2A6": "Set initial script three."
+      }
+    },
+    {
+      "at": "01C55F",
+      "m": 8,
+      "x": 8,
+      "count": 63,
+      "role": "Shared $1F and $20 constructor before sampling setup.",
+      "notes": {
+        "01C561": "Set mode two.",
+        "01C563": "Clear +30.",
+        "01C565": "Increment weapon count.",
+        "01C56A": "Set selector $FF.",
+        "01C56C": "Clear +12 and +37.",
+        "01C572": "Initialize +3C.",
+        "01C577": "Subtract $1F from the ID.",
+        "01C579": "Save variant zero or one.",
+        "01C57D": "Store twice the variant as active selector.",
+        "01C584": "Set resource byte from the variant.",
+        "01C589": "Set assembly.",
+        "01C58E": "Set low transfer byte.",
+        "01C593": "Set high transfer byte.",
+        "01C598": "Initialize the script.",
+        "01C5A0": "Skip transfer on nonnegative subtraction result.",
+        "01C5A2": "Request transfer.",
+        "01C5A8": "Multiply the subtype by eight to select a motion row.",
+        "01C5AF": "Run direction helper with byte A.",
+        "01C5B3": "Save response in +1E.",
+        "01C5B8": "Apply the same helper.",
+        "01C5BC": "Store +1F.",
+        "01C5C1": "Save row flags.",
+        "01C5C9": "Combine with prior flags.",
+        "01C5CB": "Widen A.",
+        "01C5D0": "Apply direction helper to speed word.",
+        "01C5D4": "Store horizontal speed.",
+        "01C5D9": "Store vertical speed.",
+        "01C5E6": "Set box pointer from the variant."
+      }
+    },
+    {
+      "at": "01A243",
+      "m": 8,
+      "x": 8,
+      "count": 2,
+      "role": "Ray parent outer dispatch.",
+      "notes": {
+        "01A243": "Read +01.",
+        "01A245": "Index bank 01 by even offsets."
+      }
+    },
+    {
+      "at": "01A2E0",
+      "m": 8,
+      "x": 8,
+      "count": 8,
+      "role": "Impact writes terminal samples on both first and later calls.",
+      "notes": {
+        "01A2E4": "Nonzero subphase advances the current script.",
+        "01A2E6": "First impact increments subphase.",
+        "01A2EA": "Initialize script six.",
+        "01A2EE": "Append one terminal pair.",
+        "01A2F1": "Submit."
+      }
+    },
+    {
+      "at": "01A2F5",
+      "m": 8,
+      "x": 8,
+      "count": 8,
+      "role": "Impact writes terminal samples on both first and later calls.",
+      "notes": {
+        "01A2F5": "Advance script.",
+        "01A2FB": "A nonnegative flag skips the state change.",
+        "01A2FF": "Otherwise enter drain.",
+        "01A301": "Reset drain subphase.",
+        "01A303": "In either case append a terminal pair.",
+        "01A306": "Submit."
+      }
+    },
+    {
+      "at": "01A30A",
+      "m": 8,
+      "x": 8,
+      "count": 5,
+      "role": "Drain and release the Ray buffer.",
+      "notes": {
+        "01A30C": "Subphase zero starts an eight-count delay.",
+        "01A310": "Any subphase other than zero or two decrements.",
+        "01A312": "Two releases the weapon record."
+      }
+    },
+    {
+      "at": "01A314",
+      "m": 8,
+      "x": 8,
+      "count": 5,
+      "role": "Drain and release the Ray buffer.",
+      "notes": {
+        "01A314": "Select subphase one.",
+        "01A316": "Increment +30.",
+        "01A31A": "Seed eight and return without writing a terminal sample."
+      }
+    },
+    {
+      "at": "01A31D",
+      "m": 8,
+      "x": 8,
+      "count": 4,
+      "role": "Drain and release the Ray buffer.",
+      "notes": {
+        "01A31D": "Decrement.",
+        "01A31F": "Zero releases the claim without another write.",
+        "01A321": "The seven positive counts append terminal pairs."
+      }
+    },
+    {
+      "at": "01A325",
+      "m": 8,
+      "x": 8,
+      "count": 4,
+      "role": "Drain and release the Ray buffer.",
+      "notes": {
+        "01A325": "Enter subphase two.",
+        "01A329": "Clear just the saved bit of $1F64."
+      }
+    },
+    {
+      "at": "01A32D",
+      "m": 8,
+      "x": 8,
+      "count": 1,
+      "role": "Drain and release the Ray buffer.",
+      "notes": {
+        "01A32D": "Release the weapon on the next call."
+      }
+    },
+    {
+      "at": "01C54D",
+      "m": 8,
+      "x": 8,
+      "count": 3,
+      "role": "Second controller outer dispatch.",
+      "notes": {
+        "01C54D": "Read mode.",
+        "01C54F": "Call a local state using the even byte offset.",
+        "01C552": "Return to bank 80."
+      }
+    },
+    {
+      "at": "01C60A",
+      "m": 8,
+      "x": 8,
+      "count": 10,
+      "role": "Second weapon movement entry.",
+      "notes": {
+        "01C60C": "Restore active mode on a restart.",
+        "01C60E": "Clear +30.",
+        "01C610": "Use word A.",
+        "01C614": "Select horizontal cap using bit six of the high byte.",
+        "01C61B": "Branch when the negative cap minus speed is negative.",
+        "01C61D": "Otherwise clamp."
+      }
+    },
+    {
+      "at": "01C61F",
+      "m": 16,
+      "x": 8,
+      "count": 14,
+      "role": "Advance and then dispatch by the weapon variant.",
+      "notes": {
+        "01C624": "Bypass clamp for a nonnegative difference.",
+        "01C626": "Save clamped speed.",
+        "01C628": "Restore byte A.",
+        "01C62A": "Integrate acceleration and position.",
+        "01C62E": "Advance script.",
+        "01C636": "Skip transfer when subtype minus two has a clear sign bit.",
+        "01C638": "Request pending transfer.",
+        "01C63C": "Refresh submission.",
+        "01C640": "Load active selector.",
+        "01C642": "Use the two-word table at $C652."
+      }
+    },
+    {
+      "at": "01C645",
+      "m": 8,
+      "x": 8,
+      "count": 7,
+      "role": "Second parent retirement check.",
+      "notes": {
+        "01C647": "Nonzero +0E returns.",
+        "01C64B": "Otherwise schedule drain.",
+        "01C64D": "Set drain subphase zero.",
+        "01C64F": "Save the same ten in +30."
+      }
+    },
+    {
+      "at": "01C656",
+      "m": 8,
+      "x": 8,
+      "count": 4,
+      "role": "Distinct active paths for the alias pair.",
+      "notes": {
+        "01C656": "Read the global frame byte.",
+        "01C65B": "Skip unless its low two bits are zero.",
+        "01C65D": "The $C6CD helper sets word X and byte A. Both early rejection and success reach $C70A, which narrows only A."
+      }
+    },
+    {
+      "at": "01C660",
+      "m": 8,
+      "x": 16,
+      "count": 2,
+      "role": "Post-call path keeps word X through return.",
+      "notes": {
+        "01C660": "Advance the byte sequence on all attempted calls, including rejection.",
+        "01C662": "Skipped calls branch here directly with byte X. The return instruction works with either index width."
+      }
+    },
+    {
+      "at": "01C663",
+      "m": 8,
+      "x": 8,
+      "count": 1,
+      "role": "Distinct active paths for the alias pair.",
+      "notes": {
+        "01C663": "Tail jump to the same live-history writer used by Ray Splasher."
+      }
+    },
+    {
+      "at": "01C6A0",
+      "m": 8,
+      "x": 8,
+      "count": 4,
+      "role": "Alternate impact and drain paths.",
+      "notes": {
+        "01C6A2": "Zero subtype skips the sentinel.",
+        "01C6A4": "Write a terminal pair."
+      }
+    },
+    {
+      "at": "01C6A8",
+      "m": 8,
+      "x": 8,
+      "count": 2,
+      "role": "Alternate impact and drain paths.",
+      "notes": {
+        "01C6A8": "Index the drain subphase.",
+        "01C6AA": "Select a local drain routine."
+      }
+    },
+    {
+      "at": "01C6B1",
+      "m": 8,
+      "x": 8,
+      "count": 5,
+      "role": "Second weapon drain.",
+      "notes": {
+        "01C6B3": "Set ten.",
+        "01C6B5": "Increment the subphase twice."
+      }
+    },
+    {
+      "at": "01C6BA",
+      "m": 8,
+      "x": 8,
+      "count": 8,
+      "role": "Second weapon drain.",
+      "notes": {
+        "01C6BC": "Zero subtype skips history writes.",
+        "01C6BE": "Other subtypes append a terminal pair before decrementing.",
+        "01C6C1": "Count down ten visits.",
+        "01C6C3": "Return while nonzero.",
+        "01C6C5": "Decrement a separate weapon count.",
+        "01C6C8": "Release the weapon slot."
+      }
+    }
+  ],
+  "fields": [
+    {
+      "base": "Family one small record at D, $20-byte stride",
+      "offset": "+$00",
+      "size": 1,
+      "meaning": "Initially assigned by the constructor. First dispatch promotes it to $88 for subsequent alternate passes.",
+      "refs": [
+        "01857E",
+        "80DB34",
+        "80DB38"
+      ]
+    },
+    {
+      "base": "Family one small record at D, $20-byte stride",
+      "offset": "+$01",
+      "size": 1,
+      "meaning": "Zero enters setup once. All nonzero modes go straight to position sampling.",
+      "refs": [
+        "018578",
+        "01857A",
+        "018580"
+      ]
+    },
+    {
+      "base": "Family one small record at D, $20-byte stride",
+      "offset": "+$0A",
+      "size": 1,
+      "meaning": "ID $0F in the small-record table. Its meaning is local to this pool.",
+      "refs": [
+        "80DB17",
+        "80DB3E"
+      ]
+    },
+    {
+      "base": "Family one small record at D, $20-byte stride",
+      "offset": "+$0B",
+      "size": 1,
+      "meaning": "High nibble selects initialization. Only the low nibble survives to choose the sample delay.",
+      "refs": [
+        "01858D",
+        "01858F",
+        "0185AA",
+        "0185B5",
+        "0185BB"
+      ]
+    },
+    {
+      "base": "Family one small record at D, $20-byte stride",
+      "offset": "+$0C",
+      "size": 2,
+      "meaning": "Raw low-WRAM parent address. Native sampler does not verify its ID or active marker.",
+      "refs": [
+        "0185C2",
+        "0185C4"
+      ]
+    },
+    {
+      "base": "Family one small record at D, $20-byte stride",
+      "offset": "+$1A",
+      "size": 2,
+      "meaning": "Copied parent buffer base, used for both coordinate reads in bank $7F.",
+      "refs": [
+        "0185D6",
+        "0185ED"
+      ]
+    },
+    {
+      "base": "Family one small record at D, $20-byte stride",
+      "offset": "+$05",
+      "size": 2,
+      "meaning": "Integer X from a sample. $FFFF takes the branch before this store.",
+      "refs": [
+        "0185D8",
+        "0185DB",
+        "0185E9"
+      ]
+    },
+    {
+      "base": "Family one small record at D, $20-byte stride",
+      "offset": "+$08",
+      "size": 2,
+      "meaning": "Integer Y stored only for a nonterminal X word.",
+      "refs": [
+        "0185ED",
+        "0185EF"
+      ]
+    },
+    {
+      "base": "Family one small record at D, $20-byte stride",
+      "offset": "+$10",
+      "size": 1,
+      "meaning": "Common selector $FF.",
+      "refs": [
+        "018587"
+      ]
+    },
+    {
+      "base": "Family one small record at D, $20-byte stride",
+      "offset": "+$12",
+      "size": 1,
+      "meaning": "Submission selector two.",
+      "refs": [
+        "01858B",
+        "0185F8"
+      ]
+    },
+    {
+      "base": "Family one small record at D, $20-byte stride",
+      "offset": "+$16",
+      "size": 1,
+      "meaning": "Selector $0D or $3A depending on the original argument high nibble.",
+      "refs": [
+        "018597",
+        "0185A6"
+      ]
+    },
+    {
+      "base": "Family one small record at D, $20-byte stride",
+      "offset": "+$18",
+      "size": 1,
+      "meaning": "Explicitly zeroed on the low route. The alternative preserves the constructor value.",
+      "refs": [
+        "018593",
+        "0185A6"
+      ]
+    },
+    {
+      "base": "Data bank 06",
+      "offset": "$B7DA",
+      "size": 4,
+      "meaning": "Two signed word offsets reached from the verified two-child constructors. No local bound check guards other subtypes.",
+      "refs": [
+        "0185C0",
+        "0185CB"
+      ]
+    },
+    {
+      "base": "Low WRAM mirror",
+      "offset": "$0A82",
+      "size": 1,
+      "meaning": "Shared active count. Incremented when a mode-zero slot first runs and decremented on sentinel X. Neither operation is saturated.",
+      "refs": [
+        "018582",
+        "0185E0"
+      ]
+    },
+    {
+      "base": "Parent weapon at D",
+      "offset": "+$39",
+      "size": 2,
+      "meaning": "Bank $7F base of a 128-byte region. Both constructors copy it into the small record.",
+      "refs": [
+        "01A3AA",
+        "01C736",
+        "01A3C3",
+        "01A355"
+      ]
+    },
+    {
+      "base": "Parent weapon at D",
+      "offset": "+$3D",
+      "size": 1,
+      "meaning": "Next free byte offset. Normal writes advance by four and wrap with $7F.",
+      "refs": [
+        "01A351",
+        "01A366",
+        "01A383",
+        "0185C4"
+      ]
+    },
+    {
+      "base": "Shared history in bank 7F",
+      "offset": "+$00",
+      "size": 128,
+      "meaning": "32 pairs of integer X and Y words. Four-byte alignment keeps Y within the final pair, since the latest possible X offset is 124.",
+      "refs": [
+        "01A3C3",
+        "01A355",
+        "01A35B",
+        "0185D6",
+        "0185ED"
+      ]
+    },
+    {
+      "base": "Family one small record at D, $20-byte stride",
+      "offset": "+$11",
+      "size": 1,
+      "meaning": "Parent flags copied at allocation in both paths.",
+      "refs": [
+        "01A39D",
+        "01C722"
+      ]
+    },
+    {
+      "base": "Ray owner",
+      "offset": "+$38",
+      "size": 1,
+      "meaning": "History-claim mask. The matching index addresses one $80-byte buffer from $7FB800.",
+      "refs": [
+        "01A2AD",
+        "01A2BF"
+      ]
+    },
+    {
+      "base": "Low WRAM mirror",
+      "offset": "$1F64",
+      "size": 1,
+      "meaning": "Claim mask consulted for Ray history assignment. No such mask test appears in the second constructor.",
+      "refs": [
+        "01A338",
+        "01A347"
+      ]
+    },
+    {
+      "base": "Family one small record at D, $20-byte stride",
+      "offset": "+$0B",
+      "size": 1,
+      "meaning": "The two verified constructor pairs supply one and zero, or $11 and $10. Both ultimately index the same two offset words.",
+      "refs": [
+        "01A3A1",
+        "01C72D",
+        "0185B5"
+      ]
+    },
+    {
+      "base": "Ray owner",
+      "offset": "+$37",
+      "size": 1,
+      "meaning": "Drain delay. The first setup visit loads eight and no sentinel. Seven nonzero decrements write a sentinel before releasing the claim.",
+      "refs": [
+        "01A31A",
+        "01A31D",
+        "01A321",
+        "01A329"
+      ]
+    },
+    {
+      "base": "Alternate weapon",
+      "offset": "+$0B",
+      "size": 1,
+      "meaning": "Subtype zero skips trail setup. Otherwise the low byte minus one indexes the same 128-byte history regions.",
+      "refs": [
+        "01C5E8",
+        "01C5EF",
+        "01C5FF",
+        "01C6BC"
+      ]
+    }
+  ],
+  "pointers": [
+    {
+      "at": "80F5FB",
+      "width": 3,
+      "bank": "01",
+      "target": "018578",
+      "use": "80F5FA",
+      "meaning": "Call bank 01 with the current small record in D."
+    },
+    {
+      "at": "80F545",
+      "width": 2,
+      "bank": "80",
+      "target": "80F5FA",
+      "use": "80DB1B",
+      "meaning": "Bank 80 directory base $F527 plus $1E. Alternate dispatch uses the same slot."
+    },
+    {
+      "at": "01859F",
+      "width": 3,
+      "bank": "04",
+      "target": "04B967",
+      "use": "01859E",
+      "meaning": "Initialize script."
+    },
+    {
+      "at": "0185B0",
+      "width": 3,
+      "bank": "04",
+      "target": "04B967",
+      "use": "0185AF",
+      "meaning": "Initialize script."
+    },
+    {
+      "at": "80DB4C",
+      "width": 3,
+      "bank": "02",
+      "target": "02D636",
+      "use": "80DB4B",
+      "meaning": "Otherwise submit without advancing a script."
+    },
+    {
+      "at": "0185E6",
+      "width": 3,
+      "bank": "02",
+      "target": "02D928",
+      "use": "0185E5",
+      "meaning": "Transfer to the word-clear service with X16."
+    },
+    {
+      "at": "0185F5",
+      "width": 3,
+      "bank": "04",
+      "target": "04B94A",
+      "use": "0185F4",
+      "meaning": "Advance script before submission."
+    },
+    {
+      "at": "0185F9",
+      "width": 3,
+      "bank": "02",
+      "target": "02D636",
+      "use": "0185F8",
+      "meaning": "Tail-transfer to the camera service."
+    },
+    {
+      "at": "01A38C",
+      "width": 3,
+      "bank": "02",
+      "target": "02D859",
+      "use": "01A38B",
+      "meaning": "Search the small pool, preserving loop index Y."
+    },
+    {
+      "at": "01C713",
+      "width": 3,
+      "bank": "02",
+      "target": "02D859",
+      "use": "01C712",
+      "meaning": "Use the same $1818 allocator."
+    },
+    {
+      "at": "80F881",
+      "width": 3,
+      "bank": "01",
+      "target": "01A243",
+      "use": "80F880",
+      "meaning": "Enter bank 01."
+    },
+    {
+      "at": "80F890",
+      "width": 3,
+      "bank": "01",
+      "target": "01C54D",
+      "use": "80F88F",
+      "meaning": "Both IDs enter the same controller."
+    },
+    {
+      "at": "80F7E0",
+      "width": 2,
+      "bank": "80",
+      "target": "80F880",
+      "use": "80DC03",
+      "meaning": "Weapon ID $1C."
+    },
+    {
+      "at": "80F7E6",
+      "width": 2,
+      "bank": "80",
+      "target": "80F88F",
+      "use": "80DC03",
+      "meaning": "Weapon ID $1F."
+    },
+    {
+      "at": "80F7E8",
+      "width": 2,
+      "bank": "80",
+      "target": "80F88F",
+      "use": "80DC03",
+      "meaning": "Weapon ID $20."
+    },
+    {
+      "at": "01A2AB",
+      "width": 2,
+      "bank": "01",
+      "target": "01A331",
+      "use": "01A2AA",
+      "meaning": "Obtain mask A and index Y."
+    },
+    {
+      "at": "01A2C2",
+      "width": 2,
+      "bank": "01",
+      "target": "01A3B7",
+      "use": "01A2C1",
+      "meaning": "Fill the history with $7F00 words. The routine explicitly returns byte A and X."
+    },
+    {
+      "at": "01A2C5",
+      "width": 2,
+      "bank": "01",
+      "target": "01A386",
+      "use": "01A2C4",
+      "meaning": "Attempt the far and near records in that order."
+    },
+    {
+      "at": "01A2C8",
+      "width": 3,
+      "bank": "02",
+      "target": "02D636",
+      "use": "01A2C7",
+      "meaning": "Continue to submission even if the pool is full."
+    },
+    {
+      "at": "01A2D0",
+      "width": 3,
+      "bank": "02",
+      "target": "02D78E",
+      "use": "01A2CF",
+      "meaning": "Integrate velocity."
+    },
+    {
+      "at": "01A2DA",
+      "width": 2,
+      "bank": "01",
+      "target": "01A34B",
+      "use": "01A2D9",
+      "meaning": "Append the current position on either route."
+    },
+    {
+      "at": "01A2DD",
+      "width": 3,
+      "bank": "02",
+      "target": "02D636",
+      "use": "01A2DC",
+      "meaning": "Tail-call submission."
+    },
+    {
+      "at": "01C602",
+      "width": 2,
+      "bank": "01",
+      "target": "01A3B7",
+      "use": "01C601",
+      "meaning": "Fill the buffer, returning A8 X8."
+    },
+    {
+      "at": "01C605",
+      "width": 2,
+      "bank": "01",
+      "target": "01C70D",
+      "use": "01C604",
+      "meaning": "Try the high-nibble pair."
+    },
+    {
+      "at": "01A2A7",
+      "width": 3,
+      "bank": "04",
+      "target": "04B967",
+      "use": "01A2A6",
+      "meaning": "Set initial script three."
+    },
+    {
+      "at": "01C599",
+      "width": 3,
+      "bank": "04",
+      "target": "04B967",
+      "use": "01C598",
+      "meaning": "Initialize the script."
+    },
+    {
+      "at": "01C5A3",
+      "width": 3,
+      "bank": "04",
+      "target": "04BCA2",
+      "use": "01C5A2",
+      "meaning": "Request transfer."
+    },
+    {
+      "at": "01C5B0",
+      "width": 3,
+      "bank": "01",
+      "target": "018CA4",
+      "use": "01C5AF",
+      "meaning": "Run direction helper with byte A."
+    },
+    {
+      "at": "01C5B9",
+      "width": 3,
+      "bank": "01",
+      "target": "018CA4",
+      "use": "01C5B8",
+      "meaning": "Apply the same helper."
+    },
+    {
+      "at": "01C5D1",
+      "width": 3,
+      "bank": "01",
+      "target": "018CA4",
+      "use": "01C5D0",
+      "meaning": "Apply direction helper to speed word."
+    },
+    {
+      "at": "01A248",
+      "width": 2,
+      "bank": "01",
+      "target": "01A254",
+      "use": "01A245",
+      "meaning": "Byte offset $00, initialize."
+    },
+    {
+      "at": "01A24A",
+      "width": 2,
+      "bank": "01",
+      "target": "01A2CB",
+      "use": "01A245",
+      "meaning": "Byte offset $02, write live samples."
+    },
+    {
+      "at": "01A24C",
+      "width": 2,
+      "bank": "01",
+      "target": "01A2E0",
+      "use": "01A245",
+      "meaning": "Byte offset $04, impact."
+    },
+    {
+      "at": "01A24E",
+      "width": 2,
+      "bank": "01",
+      "target": "01A2E0",
+      "use": "01A245",
+      "meaning": "Byte offset $06, impact alias."
+    },
+    {
+      "at": "01A250",
+      "width": 2,
+      "bank": "01",
+      "target": "01A2E0",
+      "use": "01A245",
+      "meaning": "Byte offset $08, impact alias."
+    },
+    {
+      "at": "01A252",
+      "width": 2,
+      "bank": "01",
+      "target": "01A30A",
+      "use": "01A245",
+      "meaning": "Byte offset $0A, drain."
+    },
+    {
+      "at": "01A2EB",
+      "width": 3,
+      "bank": "04",
+      "target": "04B967",
+      "use": "01A2EA",
+      "meaning": "Initialize script six."
+    },
+    {
+      "at": "01A2EF",
+      "width": 2,
+      "bank": "01",
+      "target": "01A369",
+      "use": "01A2EE",
+      "meaning": "Append one terminal pair."
+    },
+    {
+      "at": "01A2F2",
+      "width": 3,
+      "bank": "02",
+      "target": "02D636",
+      "use": "01A2F1",
+      "meaning": "Submit."
+    },
+    {
+      "at": "01A2F6",
+      "width": 3,
+      "bank": "04",
+      "target": "04B94A",
+      "use": "01A2F5",
+      "meaning": "Advance script."
+    },
+    {
+      "at": "01A304",
+      "width": 2,
+      "bank": "01",
+      "target": "01A369",
+      "use": "01A303",
+      "meaning": "In either case append a terminal pair."
+    },
+    {
+      "at": "01A307",
+      "width": 3,
+      "bank": "02",
+      "target": "02D636",
+      "use": "01A306",
+      "meaning": "Submit."
+    },
+    {
+      "at": "01A322",
+      "width": 2,
+      "bank": "01",
+      "target": "01A369",
+      "use": "01A321",
+      "meaning": "The seven positive counts append terminal pairs."
+    },
+    {
+      "at": "01A32E",
+      "width": 3,
+      "bank": "02",
+      "target": "02D933",
+      "use": "01A32D",
+      "meaning": "Release the weapon on the next call."
+    },
+    {
+      "at": "01C553",
+      "width": 2,
+      "bank": "01",
+      "target": "01C55F",
+      "use": "01C54F",
+      "meaning": "Byte offset $00, initialize."
+    },
+    {
+      "at": "01C555",
+      "width": 2,
+      "bank": "01",
+      "target": "01C610",
+      "use": "01C54F",
+      "meaning": "Byte offset $02, move."
+    },
+    {
+      "at": "01C557",
+      "width": 2,
+      "bank": "01",
+      "target": "01C666",
+      "use": "01C54F",
+      "meaning": "Byte offset $04, impact."
+    },
+    {
+      "at": "01C559",
+      "width": 2,
+      "bank": "01",
+      "target": "01C60A",
+      "use": "01C54F",
+      "meaning": "Byte offset $06, restart."
+    },
+    {
+      "at": "01C55B",
+      "width": 2,
+      "bank": "01",
+      "target": "01C666",
+      "use": "01C54F",
+      "meaning": "Byte offset $08, impact alias."
+    },
+    {
+      "at": "01C55D",
+      "width": 2,
+      "bank": "01",
+      "target": "01C6A8",
+      "use": "01C54F",
+      "meaning": "Byte offset $0A, drain."
+    },
+    {
+      "at": "01C62B",
+      "width": 3,
+      "bank": "02",
+      "target": "02D7C2",
+      "use": "01C62A",
+      "meaning": "Integrate acceleration and position."
+    },
+    {
+      "at": "01C62F",
+      "width": 3,
+      "bank": "04",
+      "target": "04B94A",
+      "use": "01C62E",
+      "meaning": "Advance script."
+    },
+    {
+      "at": "01C639",
+      "width": 3,
+      "bank": "04",
+      "target": "04BCA2",
+      "use": "01C638",
+      "meaning": "Request pending transfer."
+    },
+    {
+      "at": "01C63D",
+      "width": 3,
+      "bank": "02",
+      "target": "02D636",
+      "use": "01C63C",
+      "meaning": "Refresh submission."
+    },
+    {
+      "at": "01C652",
+      "width": 2,
+      "bank": "01",
+      "target": "01C656",
+      "use": "01C642",
+      "meaning": "Byte offset $00, periodic request."
+    },
+    {
+      "at": "01C654",
+      "width": 2,
+      "bank": "01",
+      "target": "01C663",
+      "use": "01C642",
+      "meaning": "Byte offset $02, live position writer."
+    },
+    {
+      "at": "01C65E",
+      "width": 2,
+      "bank": "01",
+      "target": "01C6CD",
+      "use": "01C65D",
+      "meaning": "Attempt the separate effect routine."
+    },
+    {
+      "at": "01C664",
+      "width": 2,
+      "bank": "01",
+      "target": "01A34B",
+      "use": "01C663",
+      "meaning": "Tail jump to the same live-history writer used by Ray Splasher."
+    },
+    {
+      "at": "01C6A5",
+      "width": 2,
+      "bank": "01",
+      "target": "01A369",
+      "use": "01C6A4",
+      "meaning": "Write a terminal pair."
+    },
+    {
+      "at": "01C6AD",
+      "width": 2,
+      "bank": "01",
+      "target": "01C6B1",
+      "use": "01C6AA",
+      "meaning": "Byte offset $00, arm."
+    },
+    {
+      "at": "01C6AF",
+      "width": 2,
+      "bank": "01",
+      "target": "01C6BA",
+      "use": "01C6AA",
+      "meaning": "Byte offset $02, count down."
+    },
+    {
+      "at": "01C6BF",
+      "width": 2,
+      "bank": "01",
+      "target": "01A369",
+      "use": "01C6BE",
+      "meaning": "Other subtypes append a terminal pair before decrementing."
+    },
+    {
+      "at": "01C6C9",
+      "width": 3,
+      "bank": "02",
+      "target": "02D933",
+      "use": "01C6C8",
+      "meaning": "Release the weapon slot."
+    }
+  ],
+  "gaps": [
+    "Static X3 USA analysis. The stage list contains no direct family-one ID $0F. Both identified constructors were traced to code, but exact gameplay invocation of all alternate subtypes is unverified. A same-numbered store at $01B219 uses the $02D8C4 pool and is excluded.",
+    "The XSharp Ray path also requests the far effect first and breaks on allocation failure. In the ROM, initial $7F00 positions are sampled normally. X3RayTrail waits until TryTrail has two or three samples. The native position and script state can therefore differ even if both records are invisible.",
+    "For the travel exit at $01A2D5, assume +02 zero, at least three previous live samples, a normal child pass after every parent pass and no other writer. Call zero writes one final live sample, call one seeds the timer and calls two onward insert sentinels. Near reaches the first sentinel on call three and far on call four. Starting StepRay with missing zero and matching area rejection on call zero, the managed missing thresholds two and three instead expire on calls one and two. Compare matched controller visits before concluding a visible timing difference. Impact has a different write sequence.",
+    "The parent pointer is not locally revalidated. Buffer overlap at index eight, allocation ordering, owner recycling, external cleanup and the actual camera and update schedules require traces. The all-bits-set calculation is a boundary case only."
+  ]
+}

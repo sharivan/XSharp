@@ -1,0 +1,1128 @@
+{
+  "id": "x3-actor-69",
+  "game": "X3",
+  "title": "Three timed groups in the optional stage entry",
+  "summary": "X3 USA revision 00, SHA-1 B226F7EC59283B05C1E276E2F433893F45027CAC. None of the 559 type 3 placements across the 15 indexed streams uses $69. A separate creation path exists in the optional stage entry selected by $00D2 = 2. Its sequencer calls $01:8129 before the ordinary enemy scan. Three calls request subtypes 4,3 then 8,7,6,5 then 2,1,0. Each actor selects one of nine initial positions, velocities and timer pairs. It waits, spends one update loading a travel count, moves at constant velocity and clears its slot on the next update after travel ends. The unequal waits and travel counts for 0 through 2 synchronize their final movement on active call 22. Subtypes 3 and 4 also finish on active call 22, and 5 through 8 on call 32. These are controller-relative counts after initialization. The code establishes conditional creation, without identifying a visible character or proving a specific run.",
+  "sources": [
+    "EnemyExtractor/RomImage.cs",
+    "EnemyExtractor/README.md",
+    "docs/parity/native-code/x3/x3-stage-route.md",
+    "docs/parity/native-code/x3/x3-boot-scheduler.md",
+    "docs/parity/native-code/x3/x3-actor-wall-shock.md"
+  ],
+  "gaps": [
+    "Only the supplied USA revision was examined. No emulator trace establishes entry on a particular run, available slots, actual actor overlap, frame pacing or what the display service shows. The three request sites are conditional. The later groups can be skipped.",
+    "The producer does not branch on allocator failure. The ordinary reservation contract guarantees a valid record only on success. No exhaustion behavior was exercised or assumed. Subtype bounds come from the three callers, with no defensive index check in the actor.",
+    "The bank-$06 interpretation follows the reset data bank and the matching contiguous records. The full data-bank history of every intervening task was not traced. The bank-$80 scheduler addresses use the high mirror of the same lower-bank instructions for this revision.",
+    "The stage-route review establishes the optional entry, while the packet directory by itself does not show these scripted requests. No named managed equivalent, collision role or direct gameplay placement was established here."
+  ],
+  "blocks": [
+    {
+      "at": "808036",
+      "count": 4,
+      "m": 16,
+      "x": 16,
+      "role": "Bank evidence from reset, after the word copy loops.",
+      "notes": {
+        "808036": "Use byte A and indexes for the bank change.",
+        "808038": "Load $06.",
+        "80803B": "Pop that byte into DB. This is the bank assumed for the indexed parameter reads below."
+      }
+    },
+    {
+      "at": "809A40",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Mode two uses byte registers and direct page zero.",
+      "notes": {
+        "809A40": "Read the stage-entry submode as an even byte offset.",
+        "809A42": "Offset zero tests eligibility, two enters the optional sequence and four bypasses it."
+      }
+    },
+    {
+      "at": "809A4B",
+      "count": 8,
+      "m": 8,
+      "x": 8,
+      "role": "Bypass stage zero or an excluded selection.",
+      "notes": {
+        "809A4B": "Begin with the bypass flag clear.",
+        "809A4E": "Read the selected stage as one byte.",
+        "809A51": "Only a nonzero stage goes to the eligibility table.",
+        "809A55": "Raise the bypass flag.",
+        "809A5A": "Choose direct preparation at offset four."
+      }
+    },
+    {
+      "at": "809A5D",
+      "count": 9,
+      "m": 8,
+      "x": 8,
+      "role": "Nonzero stage test and the dedicated route to the group sequencer.",
+      "notes": {
+        "809A5D": "Of the 15 reviewed indices, only stages 1 through 8 have a nonzero byte at DB:$891D + stage.",
+        "809A60": "A zero entry takes the bypass.",
+        "809A62": "Build the ownership mask from bit 6 of eight bytes spaced two apart at $1FBC.",
+        "809A68": "Intersect the returned byte with the selected stage's mask at DB:$892C + X.",
+        "809A6B": "An acquired weapon takes the bypass.",
+        "809A6F": "Choose optional entry for a later dispatch."
+      }
+    },
+    {
+      "at": "809A72",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Selected entry for stage submode two.",
+      "notes": {
+        "809A72": "The word at $9A47 points here when $D2 is two. Jump to the sequence controller."
+      }
+    },
+    {
+      "at": "80BECE",
+      "count": 23,
+      "m": 8,
+      "x": 8,
+      "role": "Sequence wrapper. The actor allocation requests precede the scan in the same wrapper call.",
+      "notes": {
+        "80BECE": "Save D before using the first enemy record as working space.",
+        "80BED2": "Set D to $0D18. In particular +$35 now means $0D4D.",
+        "80BED3": "Read the even, absolute sequence phase from $00D3.",
+        "80BED6": "Index ten two-byte entries at $80:BF03 through $80:BF16.",
+        "80BED9": "Restore the saved direct page.",
+        "80BEDA": "Run the ordinary 15-record enemy pass after the phase handler returns.",
+        "80BEDD": "Call the separate effect pass.",
+        "80BEE3": "Test the phase after both scans.",
+        "80BEE5": "Phases below four cannot take this shortcut.",
+        "80BEE9": "Exclude phase $12 and higher.",
+        "80BEEE": "Mask the input byte with $D0.",
+        "80BEF0": "No selected input leaves the sequence unchanged.",
+        "80BEF4": "Seed the exit timer with one.",
+        "80BEF9": "Select phase $12, potentially bypassing later actor requests.",
+        "80BEFF": "Restore D to zero for the next service.",
+        "80BF00": "Tail-call the next common pass."
+      }
+    },
+    {
+      "at": "80BF17",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "The sequence initially touches the first two records.",
+      "notes": {
+        "80BF17": "Increment the first activity byte via D = $0D18.",
+        "80BF19": "Increment the next record's activity byte at stride $40. Exact subsequent occupancy depends on the incoming state."
+      }
+    },
+    {
+      "at": "80BF5E",
+      "count": 6,
+      "m": 8,
+      "x": 8,
+      "role": "Preserve the selected stage during sequence setup.",
+      "notes": {
+        "80BF5E": "Fetch the original selection.",
+        "80BF61": "Save it at $0D3E for the exit handler.",
+        "80BF65": "Store the zero-based selection separately.",
+        "80BF6A": "Temporarily use stage $0F. This does not constitute a level placement for ID $69."
+      }
+    },
+    {
+      "at": "80BFA5",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "Complete the initial phase with the working direct page restored to $0D18.",
+      "notes": {
+        "80BFA5": "Clear the phase counter.",
+        "80BFA9": "Select phase two."
+      }
+    },
+    {
+      "at": "80BFAD",
+      "count": 7,
+      "m": 8,
+      "x": 8,
+      "role": "A 32-count lead-in precedes the first request.",
+      "notes": {
+        "80BFAF": "Check the counter before incrementing.",
+        "80BFB1": "At or above $20, request the horizontal pair.",
+        "80BFB4": "Publish the half-count while waiting.",
+        "80BFB7": "Advance one count."
+      }
+    },
+    {
+      "at": "80BFBA",
+      "count": 13,
+      "m": 8,
+      "x": 8,
+      "role": "Issue the horizontal pair once the lead-in is complete.",
+      "notes": {
+        "80BFBA": "Begin the request branch with 24 decimal.",
+        "80BFBC": "Initialize the next phase's countdown.",
+        "80BFC0": "Write the companion state byte.",
+        "80BFC2": "Clear its neighbor.",
+        "80BFC6": "Inclusive lower bound three.",
+        "80BFCB": "Exclusive upper bound five.",
+        "80BFCE": "The descending producer attempts subtype four then three.",
+        "80BFD4": "Select phase four before returning to the actor pass."
+      }
+    },
+    {
+      "at": "80BFD8",
+      "count": 11,
+      "m": 8,
+      "x": 8,
+      "role": "Second request uses a post-decrement test.",
+      "notes": {
+        "80BFD8": "Decrement the byte starting at 24.",
+        "80BFDA": "Zero advances to the next setup path.",
+        "80BFDE": "Compare the updated count with four.",
+        "80BFE0": "All other nonzero counts return directly.",
+        "80BFE4": "Inclusive lower bound five.",
+        "80BFE9": "Exclusive upper bound nine.",
+        "80BFEC": "Attempt subtypes eight down to five on countdown visit 20."
+      }
+    },
+    {
+      "at": "80C007",
+      "count": 5,
+      "m": 8,
+      "x": 8,
+      "role": "Continuation of the phase-four zero path.",
+      "notes": {
+        "80C009": "Set the next countdown to 96.",
+        "80C00D": "Select phase six."
+      }
+    },
+    {
+      "at": "80C011",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "Phase six waits for its own counter.",
+      "notes": {
+        "80C013": "Zero enters the transition at $C01A.",
+        "80C015": "Nonzero invokes the companion routine before returning."
+      }
+    },
+    {
+      "at": "80C027",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Seed the phase-eight counter on the transition.",
+      "notes": {
+        "80C029": "Load 31 before the phase switch."
+      }
+    },
+    {
+      "at": "80C04C",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Enter the signed countdown phase.",
+      "notes": {
+        "80C04E": "Select offset eight."
+      }
+    },
+    {
+      "at": "80C052",
+      "count": 5,
+      "m": 8,
+      "x": 8,
+      "role": "Phase eight tests the signed counter before decrementing.",
+      "notes": {
+        "80C054": "A negative counter selects the transition.",
+        "80C056": "Nonnegative values take the companion update.",
+        "80C05A": "Count down through zero."
+      }
+    },
+    {
+      "at": "80C05D",
+      "count": 7,
+      "m": 8,
+      "x": 8,
+      "role": "Write the subsequent countdown twice, then advance the phase.",
+      "notes": {
+        "80C05F": "Write $30. The next store replaces it before a counter read.",
+        "80C063": "The effective start for phase $0A is $FF.",
+        "80C067": "Advance to phase $0A."
+      }
+    },
+    {
+      "at": "80C06B",
+      "count": 10,
+      "m": 8,
+      "x": 8,
+      "role": "Third request on the phase-$0A post-decrement path.",
+      "notes": {
+        "80C06B": "This phase decrements before testing.",
+        "80C06D": "Zero takes the subsequent transition.",
+        "80C071": "Compare the remaining counter with 24 decimal.",
+        "80C073": "Other nonzero values return. With uninterrupted decrement the request occurs on visit 231.",
+        "80C077": "Inclusive lower bound zero.",
+        "80C07C": "Exclusive upper bound three.",
+        "80C07F": "Attempt subtypes two, one and zero in that order."
+      }
+    },
+    {
+      "at": "80C1D6",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Phase $12 checks the exit timer.",
+      "notes": {
+        "80C1D8": "A nonzero result bypasses stage restoration. The input shortcut seeds one, so the next decrement reaches zero."
+      }
+    },
+    {
+      "at": "80C1EA",
+      "count": 7,
+      "m": 8,
+      "x": 8,
+      "role": "Restore the stage on the exit path.",
+      "notes": {
+        "80C1EA": "Retrieve the saved selection.",
+        "80C1ED": "Restore the selected stage.",
+        "80C1F2": "Continue to preparation at submode four.",
+        "80C1F5": "Reset the sequence phase.",
+        "80C1F8": "Clear its nested state.",
+        "80C1FB": "Clear the next state byte."
+      }
+    },
+    {
+      "at": "018129",
+      "count": 17,
+      "m": 8,
+      "x": 8,
+      "role": "Create one type 3 record per subtype in a descending half-open interval.",
+      "notes": {
+        "018129": "Use byte A for the bounds and actor fields.",
+        "018130": "Call the first-free allocator. The following instruction does not test the allocator's Z result.",
+        "018134": "Increment the activity byte at the returned address.",
+        "018139": "Write actor ID $69.",
+        "018142": "Select the initialization routine.",
+        "018145": "Clear the secondary offset.",
+        "018148": "Clear the next local state byte. Position fractions remain untouched.",
+        "018151": "Repeat until the low subtype has also been assigned.",
+        "018153": "Restore byte indexes before the long return.",
+        "01812B": "Keep a word-sized X for the slot address.",
+        "01812D": "Decrement the exclusive upper bound first. The new byte is the subtype.",
+        "01813C": "Read the decremented counter again.",
+        "01813F": "Store it as the new actor's subtype.",
+        "01814E": "Compare the assigned subtype to the inclusive lower bound."
+      }
+    },
+    {
+      "at": "02D8A7",
+      "count": 13,
+      "m": 8,
+      "x": 16,
+      "role": "Allocation contract at the producer call. The supplied X width is already 16 bits.",
+      "notes": {
+        "02D8A7": "Force word A and indexes.",
+        "02D8A9": "Start at $0D18.",
+        "02D8AC": "Read the first word of each candidate record.",
+        "02D8AF": "Zero means available. Leave its address in X.",
+        "02D8B3": "Advance by 64 bytes.",
+        "02D8BA": "Continue while X is below $10D8, for 15 records.",
+        "02D8BC": "On exhaustion narrow A only.",
+        "02D8BE": "Report one with Z clear. This result does not identify a free record."
+      }
+    },
+    {
+      "at": "02D8C1",
+      "count": 2,
+      "m": 16,
+      "x": 16,
+      "role": "Allocator success exit leaves X pointing at the candidate.",
+      "notes": {
+        "02D8C1": "On success set Z and narrow A, keeping X wide."
+      }
+    },
+    {
+      "at": "80DCC0",
+      "count": 16,
+      "m": 8,
+      "x": 8,
+      "role": "Ordinary type 3 pass reached immediately after the sequence phase runs.",
+      "notes": {
+        "80DCC2": "Use the same lower address as the allocator.",
+        "80DCC5": "Set D to the current record.",
+        "80DCC6": "Force A, X and Y to byte width.",
+        "80DCCA": "Skip only a zero activity byte.",
+        "80DCCC": "Dispatch an active record through its ID.",
+        "80DCD2": "A change of the scan mode can redirect the continuation.",
+        "80DCD7": "Add the 64-byte stride to the direct-page base.",
+        "80DCDD": "Walk forward up to the exclusive end $10D8.",
+        "80DCDF": "Return narrow registers."
+      }
+    },
+    {
+      "at": "80DD10",
+      "count": 12,
+      "m": 8,
+      "x": 8,
+      "role": "Save the integer position before dispatching via a bank-$80 table word.",
+      "notes": {
+        "80DD10": "Widen A only. The caller narrowed X at $80:DCC6.",
+        "80DD14": "Save the previous X integer.",
+        "80DD18": "Save the previous Y integer.",
+        "80DD1A": "Use byte A again.",
+        "80DD1E": "Clear bit 7 of the previous visibility byte.",
+        "80DD20": "Read the actor ID.",
+        "80DD22": "Double $69 to $D2 for two-byte table entries.",
+        "80DD24": "Read $80:FA2F + $D2 = $80:FB01. The word $FD14 stays in program bank $80."
+      }
+    },
+    {
+      "at": "80FD14",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Verified ID $69 bridge.",
+      "notes": {
+        "80FD14": "Long call to $01:81F1 switches program bank. D still points at this enemy slot.",
+        "80FD18": "Return to the local scan after the actor's long return."
+      }
+    },
+    {
+      "at": "0181F1",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Actor main dispatch and unconditional visibility tail.",
+      "notes": {
+        "0181F1": "Read the main routine byte as an already-scaled index.",
+        "0181F3": "Select one of two word entries in bank $01. The local subroutine returns to $81F6.",
+        "0181F6": "All paths tail-call $02:D636, including the path that just cleared the slot."
+      }
+    },
+    {
+      "at": "0181FE",
+      "count": 29,
+      "m": 8,
+      "x": 8,
+      "role": "Install initial integer position, constant velocity, selector and wait counter from subtype.",
+      "notes": {
+        "018200": "Write actor flags.",
+        "018202": "Use the subtype supplied by the producer.",
+        "018205": "Two shifts give a four-byte index from $00 through $20 for subtypes zero through eight.",
+        "018207": "Use word A for the coordinate and velocity pairs. X stays narrow.",
+        "018209": "Read start X from DB:$9B71 + 4 * subtype.",
+        "018211": "Replace only integer Y, leaving +$07 intact.",
+        "018213": "Read signed horizontal speed from the parallel table.",
+        "018216": "Store signed X velocity.",
+        "018218": "Read upward-positive Y speed from the second word.",
+        "018221": "Select family $A9.",
+        "018225": "Double the subtype for the two-byte timing rows.",
+        "018227": "Read the initial wait from the first byte.",
+        "018234": "Advance to the active main routine.",
+        "018236": "Start in wait phase zero. There is no integration on this call.",
+        "0181FE": "Use fixed flags $30.",
+        "01820C": "Replace only integer X. Slot +$04 is retained.",
+        "01820E": "Read start Y from the second word of the same record.",
+        "01821B": "Store signed Y velocity.",
+        "01821D": "Return to byte A.",
+        "01822A": "Seed the shared countdown.",
+        "01822E": "Use the subtype itself as selector. The service preserves status via PHP and PLP."
+      }
+    },
+    {
+      "at": "018239",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Active phase selects one of three routines in bank $01.",
+      "notes": {
+        "018239": "Load the secondary offset directly.",
+        "01823B": "The selected routine returns through the original JSR at $01:81F3."
+      }
+    },
+    {
+      "at": "018244",
+      "count": 6,
+      "m": 8,
+      "x": 8,
+      "role": "Wait while advancing the actor's local clock.",
+      "notes": {
+        "018244": "Test the counter before decrementing.",
+        "018246": "An already zero counter takes the separate transition path.",
+        "018249": "Commit the decremented count, including the update that reaches zero.",
+        "01824B": "Advance the script once. The actor has still not moved."
+      }
+    },
+    {
+      "at": "018250",
+      "count": 8,
+      "m": 8,
+      "x": 8,
+      "role": "One transition update with neither integration nor clock advance.",
+      "notes": {
+        "018252": "Double the subtype for the timing row.",
+        "018254": "Read its second byte, the travel count.",
+        "018257": "Reuse the same countdown field.",
+        "01825B": "Select secondary offset two and return immediately."
+      }
+    },
+    {
+      "at": "01825E",
+      "count": 7,
+      "m": 8,
+      "x": 8,
+      "role": "Apply one full step before testing for the end of movement.",
+      "notes": {
+        "018262": "Advance the local clock after motion.",
+        "018266": "Consume one travel update.",
+        "018268": "Nonzero repeats this phase on the next dispatch.",
+        "01825E": "Add signed VX and subtract signed VY in 1/256-pixel units.",
+        "01826C": "Choose offset four. The final movement has already been committed."
+      }
+    },
+    {
+      "at": "01826F",
+      "count": 6,
+      "m": 8,
+      "x": 8,
+      "role": "Clear motion and release the record on the next dispatch.",
+      "notes": {
+        "018271": "Zero VX.",
+        "018273": "Zero VY.",
+        "018277": "Clear the slot without rearming a streamed placement.",
+        "01826F": "Use a word for each speed.",
+        "01827B": "Return to $01:81F6. The shared visibility call still follows."
+      }
+    },
+    {
+      "at": "02D78E",
+      "count": 26,
+      "m": 8,
+      "x": 8,
+      "role": "Establish the sign convention and exact fractional arithmetic for the movement call.",
+      "notes": {
+        "02D78E": "Preserve the caller's status.",
+        "02D78F": "Widen A and clear carry.",
+        "02D793": "Add signed VX to the low two bytes of X, starting at its fraction.",
+        "02D795": "Store the updated low word.",
+        "02D79D": "Use a zero extension for nonnegative VX.",
+        "02D79F": "Use $FF for negative VX.",
+        "02D7A0": "Propagate the carry into the high position byte.",
+        "02D7A2": "Finish the X coordinate.",
+        "02D7A9": "Subtract VY from the low word of Y, making positive VY upward.",
+        "02D7AB": "Store the new fractional and low integer bytes.",
+        "02D7AF": "Prepare the sign extension in scratch.",
+        "02D7B4": "Nonnegative VY uses zero.",
+        "02D7B6": "Negative VY uses $FF.",
+        "02D7BB": "Propagate the borrow into the high Y byte.",
+        "02D7BE": "Finish the Y coordinate.",
+        "02D7C0": "Restore the original widths."
+      }
+    },
+    {
+      "at": "02D7C1",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Return from the motion helper.",
+      "notes": {
+        "02D7C1": "The caller now performs the clock advance with byte A and indexes."
+      }
+    },
+    {
+      "at": "02D928",
+      "count": 6,
+      "m": 8,
+      "x": 8,
+      "role": "Release reached directly from secondary offset four.",
+      "notes": {
+        "02D928": "Use 16-bit stores.",
+        "02D92A": "Clear activity and the main routine.",
+        "02D92C": "Clear the secondary state and adjacent byte.",
+        "02D92E": "Clear the visibility and flag pair at +$0E. The subsequent visibility tail may rewrite +$0E.",
+        "02D930": "Return to byte A."
+      }
+    },
+    {
+      "at": "02D636",
+      "count": 18,
+      "m": 8,
+      "x": 8,
+      "role": "Shared integer camera test. The caller reaches this branch after every local phase.",
+      "notes": {
+        "02D63B": "Subtract camera X.",
+        "02D63F": "Bias by 32 pixels.",
+        "02D645": "Reject unsigned differences outside the horizontal window [-32,288).",
+        "02D64A": "Subtract camera Y and apply the same bias.",
+        "02D654": "Inside the vertical window [-32,256), branch to the submission path.",
+        "02D658": "Outside the window clear +$0E. This alone does not retire the actor."
+      }
+    },
+    {
+      "at": "02D65B",
+      "count": 3,
+      "m": 16,
+      "x": 8,
+      "role": "Accepted visibility path, before further output processing.",
+      "notes": {
+        "02D65B": "Narrow A for the status store.",
+        "02D65F": "Write $81 to +$0E even if the actor just cleared +$00. This does not rewrite the activity byte."
+      }
+    }
+  ],
+  "fields": [
+    {
+      "base": "Global low WRAM",
+      "offset": "$00D2",
+      "size": 1,
+      "meaning": "Even submode offset. Two enters the optional sequence and four bypasses or leaves it.",
+      "refs": [
+        "809A40",
+        "809A5A",
+        "809A6F",
+        "80C1F2"
+      ]
+    },
+    {
+      "base": "Global low WRAM",
+      "offset": "$00D3",
+      "size": 1,
+      "meaning": "Sequence phase, an even byte offset from $00 through $12. Requests are made by phases $02, $04 and $0A.",
+      "refs": [
+        "80BED3",
+        "80BED6",
+        "80BFD4",
+        "80C067",
+        "80BEF9",
+        "80C1F5"
+      ]
+    },
+    {
+      "base": "Global low WRAM",
+      "offset": "$00A9",
+      "size": 1,
+      "meaning": "The masked input condition $D0 requests early exit when the post-scan phase is in [4,18) decimal.",
+      "refs": [
+        "80BEEB",
+        "80BEEE",
+        "80BEF0"
+      ]
+    },
+    {
+      "base": "Sequence working page $0D18",
+      "offset": "+$35",
+      "size": 1,
+      "meaning": "Byte counter at $0D4D. This is distinct from the generated actors' local +$34 counters.",
+      "refs": [
+        "80BFA5",
+        "80BFBC",
+        "80BFD8",
+        "80C063",
+        "80C06B",
+        "80BEF4"
+      ]
+    },
+    {
+      "base": "Global low WRAM",
+      "offset": "$1FAE",
+      "size": 1,
+      "meaning": "Selected stage. The sequence saves it, temporarily sets $0F, then restores it.",
+      "refs": [
+        "809A4E",
+        "80BF5E",
+        "80BF6A",
+        "80C1ED"
+      ]
+    },
+    {
+      "base": "Global low WRAM",
+      "offset": "$0D3E",
+      "size": 1,
+      "meaning": "Saved original stage, at offset $26 in the sequence working page.",
+      "refs": [
+        "80BF61",
+        "80C1EA"
+      ]
+    },
+    {
+      "base": "Global low WRAM",
+      "offset": "$0000",
+      "size": 1,
+      "meaning": "Inclusive low subtype for a creation batch. Distinct from local direct-page offsets in the sequence handler.",
+      "refs": [
+        "80BFC6",
+        "80BFE4",
+        "80C077",
+        "01814E"
+      ]
+    },
+    {
+      "base": "Global low WRAM",
+      "offset": "$0001",
+      "size": 1,
+      "meaning": "Exclusive upper subtype on entry, decremented before every request. The loop terminates on equality with the low bound.",
+      "refs": [
+        "80BFCB",
+        "80BFE9",
+        "80C07C",
+        "01812D",
+        "01813C",
+        "01814E"
+      ]
+    },
+    {
+      "base": "Type 3 slot",
+      "offset": "+$00",
+      "size": 1,
+      "meaning": "Activity byte. Allocation probes the adjacent two-byte word, while ordinary dispatch tests only this byte.",
+      "refs": [
+        "02D8AC",
+        "018134",
+        "80DCC8",
+        "02D92A"
+      ]
+    },
+    {
+      "base": "Type 3 slot",
+      "offset": "+$01",
+      "size": 1,
+      "meaning": "Even main offset. Zero initializes, two updates the secondary dispatcher.",
+      "refs": [
+        "018142",
+        "0181F1",
+        "018234",
+        "02D92A"
+      ]
+    },
+    {
+      "base": "Type 3 slot",
+      "offset": "+$02",
+      "size": 1,
+      "meaning": "Even secondary offset. Zero waits, two moves, four clears on the following update.",
+      "refs": [
+        "018145",
+        "018236",
+        "018239",
+        "01825B",
+        "01826C",
+        "02D92C"
+      ]
+    },
+    {
+      "base": "Type 3 slot",
+      "offset": "+$0A",
+      "size": 1,
+      "meaning": "Actor ID $69, doubled to a byte offset in the root dispatch table.",
+      "refs": [
+        "018139",
+        "80DD20",
+        "80DD22"
+      ]
+    },
+    {
+      "base": "Type 3 slot",
+      "offset": "+$0B",
+      "size": 1,
+      "meaning": "Subtype 0 through 8 from these callers. It selects the position, velocity, timing and animation index.",
+      "refs": [
+        "01813F",
+        "018202",
+        "018223",
+        "01822C",
+        "018250"
+      ]
+    },
+    {
+      "base": "Type 3 slot",
+      "offset": "+$04",
+      "size": 3,
+      "meaning": "X fraction at +$04 followed by a two-byte integer. Initial integer X is replaced, while the retained fraction participates in every step.",
+      "refs": [
+        "01820C",
+        "02D791",
+        "02D795",
+        "02D7A2"
+      ]
+    },
+    {
+      "base": "Type 3 slot",
+      "offset": "+$07",
+      "size": 3,
+      "meaning": "Y fraction at +$07 followed by a two-byte integer. Motion subtracts the signed speed.",
+      "refs": [
+        "018211",
+        "02D7A7",
+        "02D7AB",
+        "02D7BE"
+      ]
+    },
+    {
+      "base": "Type 3 slot",
+      "offset": "+$0E",
+      "size": 1,
+      "meaning": "Visibility byte, separate from activity. The camera service writes zero or $81 after each phase.",
+      "refs": [
+        "80DD1E",
+        "02D92E",
+        "02D658",
+        "02D65F"
+      ]
+    },
+    {
+      "base": "Type 3 slot",
+      "offset": "+$1A",
+      "size": 2,
+      "meaning": "Signed horizontal speed, 256 units per pixel per movement update.",
+      "refs": [
+        "018216",
+        "02D793",
+        "018271"
+      ]
+    },
+    {
+      "base": "Type 3 slot",
+      "offset": "+$1C",
+      "size": 2,
+      "meaning": "Signed upward speed on the same scale. The integrator subtracts it from screen Y.",
+      "refs": [
+        "01821B",
+        "02D7A9",
+        "018273"
+      ]
+    },
+    {
+      "base": "Type 3 slot",
+      "offset": "+$34",
+      "size": 1,
+      "meaning": "Local byte countdown shared by wait and movement. Wait tests before decrementing. Travel tests after movement and decrement.",
+      "refs": [
+        "01822A",
+        "018244",
+        "018249",
+        "018257",
+        "018266"
+      ]
+    },
+    {
+      "base": "ROM data bank $06",
+      "offset": "$9B71",
+      "size": 36,
+      "meaning": "Nine little-endian integer X,Y pairs, stride four. Subtypes 0 through 2 start at (128,0), 3 at (256,112), 4 at (0,112) and 5 through 8 at (128,112).",
+      "refs": [
+        "018209",
+        "01820E"
+      ]
+    },
+    {
+      "base": "ROM data bank $06",
+      "offset": "$9B95",
+      "size": 36,
+      "meaning": "Signed VX,VY words, stride four. In whole pixels per step, 0 through 2 use (0,-6), 3 uses (-6,0), 4 uses (6,0), then 5 through 8 use (-4,4), (4,4), (4,-4), (-4,-4) respectively. Positive VY moves upward. The computed final integer positions for 0 through 8 are (128,120), (128,48), (128,84), (136,112), (120,112), (8,-8), (248,-8), (248,232), (8,232), absent outside writes.",
+      "refs": [
+        "018213",
+        "018218"
+      ]
+    },
+    {
+      "base": "ROM data bank $06",
+      "offset": "$9BB9",
+      "size": 18,
+      "meaning": "Wait and travel bytes in subtype order, decimal update counts. Pairs are (1,20), (13,8), (7,14), (1,20), (1,20), followed by four copies of (1,30). Final movement is on call wait + 1 + travel after initialization.",
+      "refs": [
+        "018227",
+        "018254"
+      ]
+    }
+  ],
+  "pointers": [
+    {
+      "at": "809A45",
+      "width": 2,
+      "bank": "80",
+      "target": "809A4B",
+      "use": "809A42",
+      "meaning": "Eligibility test for submode zero."
+    },
+    {
+      "at": "809A47",
+      "width": 2,
+      "bank": "80",
+      "target": "809A72",
+      "use": "809A42",
+      "meaning": "Submode two takes the jump to the optional sequence."
+    },
+    {
+      "at": "809A73",
+      "width": 2,
+      "bank": "80",
+      "target": "80BECE",
+      "use": "809A72",
+      "meaning": "Direct jump into the sequence wrapper."
+    },
+    {
+      "at": "809A63",
+      "width": 2,
+      "bank": "80",
+      "target": "80A49D",
+      "use": "809A62",
+      "meaning": "Build the ownership bit mask."
+    },
+    {
+      "at": "80BEDB",
+      "width": 2,
+      "bank": "80",
+      "target": "80DCC0",
+      "use": "80BEDA",
+      "meaning": "Ordinary enemy scan used directly by this sequence."
+    },
+    {
+      "at": "80BF03",
+      "width": 2,
+      "bank": "80",
+      "target": "80BF17",
+      "use": "80BED6",
+      "meaning": "Setup at offset zero."
+    },
+    {
+      "at": "80BF05",
+      "width": 2,
+      "bank": "80",
+      "target": "80BFAD",
+      "use": "80BED6",
+      "meaning": "Offset two issues the first request."
+    },
+    {
+      "at": "80BF07",
+      "width": 2,
+      "bank": "80",
+      "target": "80BFD8",
+      "use": "80BED6",
+      "meaning": "Offset four issues the second request."
+    },
+    {
+      "at": "80BF09",
+      "width": 2,
+      "bank": "80",
+      "target": "80C011",
+      "use": "80BED6",
+      "meaning": "Offset six runs the intermediate countdown."
+    },
+    {
+      "at": "80BF0B",
+      "width": 2,
+      "bank": "80",
+      "target": "80C052",
+      "use": "80BED6",
+      "meaning": "Offset eight sets up the last countdown."
+    },
+    {
+      "at": "80BF0D",
+      "width": 2,
+      "bank": "80",
+      "target": "80C06B",
+      "use": "80BED6",
+      "meaning": "Offset $0A issues the last request."
+    },
+    {
+      "at": "80BF15",
+      "width": 2,
+      "bank": "80",
+      "target": "80C1D6",
+      "use": "80BED6",
+      "meaning": "Offset $12 leaves the sequence."
+    },
+    {
+      "at": "80BFCF",
+      "width": 3,
+      "bank": "01",
+      "target": "018129",
+      "use": "80BFCE",
+      "meaning": "Request [3,5) in descending order."
+    },
+    {
+      "at": "80BFED",
+      "width": 3,
+      "bank": "01",
+      "target": "018129",
+      "use": "80BFEC",
+      "meaning": "Request [5,9) in descending order."
+    },
+    {
+      "at": "80C080",
+      "width": 3,
+      "bank": "01",
+      "target": "018129",
+      "use": "80C07F",
+      "meaning": "Request [0,3) in descending order."
+    },
+    {
+      "at": "018131",
+      "width": 3,
+      "bank": "02",
+      "target": "02D8A7",
+      "use": "018130",
+      "meaning": "First-free enemy record probe."
+    },
+    {
+      "at": "80DCCD",
+      "width": 2,
+      "bank": "80",
+      "target": "80DD10",
+      "use": "80DCCC",
+      "meaning": "Ordinary dispatch including the pre-update snapshot."
+    },
+    {
+      "at": "80FB01",
+      "width": 2,
+      "bank": "80",
+      "target": "80FD14",
+      "use": "80DD24",
+      "meaning": "Root word in the dispatcher's program bank. $FA2F + 2 * $69."
+    },
+    {
+      "at": "80FD15",
+      "width": 3,
+      "bank": "01",
+      "target": "0181F1",
+      "use": "80FD14",
+      "meaning": "Long call operand in the assigned bridge."
+    },
+    {
+      "at": "0181FA",
+      "width": 2,
+      "bank": "01",
+      "target": "0181FE",
+      "use": "0181F3",
+      "meaning": "Main offset zero, initialize."
+    },
+    {
+      "at": "0181FC",
+      "width": 2,
+      "bank": "01",
+      "target": "018239",
+      "use": "0181F3",
+      "meaning": "Main offset two, secondary dispatch."
+    },
+    {
+      "at": "01823E",
+      "width": 2,
+      "bank": "01",
+      "target": "018244",
+      "use": "01823B",
+      "meaning": "Secondary offset zero, wait."
+    },
+    {
+      "at": "018240",
+      "width": 2,
+      "bank": "01",
+      "target": "01825E",
+      "use": "01823B",
+      "meaning": "Secondary offset two, move."
+    },
+    {
+      "at": "018242",
+      "width": 2,
+      "bank": "01",
+      "target": "01826F",
+      "use": "01823B",
+      "meaning": "Secondary offset four, release."
+    },
+    {
+      "at": "01820A",
+      "width": 2,
+      "bank": "06",
+      "target": "069B71",
+      "use": "018209",
+      "meaning": "First word of each position pair under DB = $06."
+    },
+    {
+      "at": "01820F",
+      "width": 2,
+      "bank": "06",
+      "target": "069B73",
+      "use": "01820E",
+      "meaning": "Second word of each position pair."
+    },
+    {
+      "at": "018214",
+      "width": 2,
+      "bank": "06",
+      "target": "069B95",
+      "use": "018213",
+      "meaning": "First signed velocity column."
+    },
+    {
+      "at": "018219",
+      "width": 2,
+      "bank": "06",
+      "target": "069B97",
+      "use": "018218",
+      "meaning": "Second signed velocity column."
+    },
+    {
+      "at": "018228",
+      "width": 2,
+      "bank": "06",
+      "target": "069BB9",
+      "use": "018227",
+      "meaning": "First timing byte of each pair."
+    },
+    {
+      "at": "018255",
+      "width": 2,
+      "bank": "06",
+      "target": "069BBA",
+      "use": "018254",
+      "meaning": "Second timing byte of each pair."
+    },
+    {
+      "at": "01822F",
+      "width": 3,
+      "bank": "04",
+      "target": "04B967",
+      "use": "01822E",
+      "meaning": "Set the subtype selector."
+    },
+    {
+      "at": "01824C",
+      "width": 3,
+      "bank": "04",
+      "target": "04B94A",
+      "use": "01824B",
+      "meaning": "Advance the actor clock while waiting."
+    },
+    {
+      "at": "01825F",
+      "width": 3,
+      "bank": "02",
+      "target": "02D78E",
+      "use": "01825E",
+      "meaning": "Integrate one constant velocity step."
+    },
+    {
+      "at": "018263",
+      "width": 3,
+      "bank": "04",
+      "target": "04B94A",
+      "use": "018262",
+      "meaning": "Advance the clock after movement."
+    },
+    {
+      "at": "018278",
+      "width": 3,
+      "bank": "02",
+      "target": "02D928",
+      "use": "018277",
+      "meaning": "Clear the record without a placement lookup."
+    },
+    {
+      "at": "0181F7",
+      "width": 3,
+      "bank": "02",
+      "target": "02D636",
+      "use": "0181F6",
+      "meaning": "Long visibility tail after all local states."
+    }
+  ]
+}

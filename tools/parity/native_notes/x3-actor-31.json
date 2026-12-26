@@ -1,0 +1,1956 @@
+{
+  "id": "x3-actor-31",
+  "game": "X3",
+  "title": "Vile lift boarding edges and falling projectiles",
+  "sources": [
+    "docs/levels/native-stage-variants.md",
+    "XSharp/Engine/BaseEngine.cs",
+    "XSharp/Engine/Entities/CameraEventSpawner.cs",
+    "XSharp/Engine/Entities/Objects/VileLift.cs",
+    "XSharpShared/Engine/Parity/X3VerticalLiftControl.cs",
+    "XSharp.Tests/X3LiftImportTests.cs",
+    "XSharp.Tests/X3VerticalLiftTests.cs",
+    "tests/XSharp.LevelSmoke/VileRoundTripSmoke.cs",
+    "XSharp.LevelSandbox/Assets/Levels/X3/09.xlevel"
+  ],
+  "blocks": [
+    {
+      "at": "80D9B1",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "On ordinary scheduler passes, the projectile pool runs before the lift.",
+      "notes": {
+        "80D9B4": "A zero restriction byte selects the ordinary projectile scan.",
+        "80D9B6": "Restricted path for the same pool."
+      }
+    },
+    {
+      "at": "80D9BB",
+      "count": 5,
+      "m": 8,
+      "x": 8,
+      "role": "Enter the projectile loop before visiting enemies.",
+      "notes": {
+        "80D9BB": "Enter the projectile loop before visiting enemies.",
+        "80D9BE": "A separate pool is processed between the two scans."
+      }
+    },
+    {
+      "at": "80D9C8",
+      "count": 5,
+      "m": 8,
+      "x": 8,
+      "role": "Ordinary intermediate pass.",
+      "notes": {
+        "80D9C8": "Ordinary intermediate pass.",
+        "80D9CB": "Check the enemy pass restriction.",
+        "80D9D0": "Restricted enemy route."
+      }
+    },
+    {
+      "at": "80D9D5",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "The shaft can create a generator after the current projectile scan has finished.",
+      "notes": {
+        "80D9D5": "The shaft can create a generator after the current projectile scan has finished."
+      }
+    },
+    {
+      "at": "80DD10",
+      "count": 12,
+      "m": 8,
+      "x": 8,
+      "role": "The ordinary enemy pass saves whole-pixel position and doubles the selector.",
+      "notes": {
+        "80DD14": "Store the prior X at +$22.",
+        "80DD18": "Store the prior Y at +$24.",
+        "80DD1A": "Select byte A. The ordinary caller already selected byte indices.",
+        "80DD1E": "Clear only the fresh submission bit.",
+        "80DD20": "Load type 3 selector $31 for the lift.",
+        "80DD24": "Word $FA91 in the program bank resolves to the long-call bridge."
+      }
+    },
+    {
+      "at": "80FBFC",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Type 3 selector $31 enters the lift in bank $04.",
+      "notes": {
+        "80FBFC": "Call the lift with D identifying the current $40-byte slot.",
+        "80FC00": "Return to the enemy scan."
+      }
+    },
+    {
+      "at": "04E054",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Index the six lift modes with an even byte offset.",
+      "notes": {
+        "04E054": "Read the raw mode.",
+        "04E056": "Index the bank-$04 word table directly.",
+        "04E059": "Return to the bridge after the selected handler returns."
+      }
+    },
+    {
+      "at": "04E066",
+      "count": 31,
+      "m": 8,
+      "x": 8,
+      "role": "Initialize a shaft and run its ordinary or auxiliary mode.",
+      "notes": {
+        "04E066": "Generic initializer restores byte registers. ID $31 selects $06:E37E using a five-byte stride from $E28E.",
+        "04E06C": "Priority class 6.",
+        "04E070": "Select ordinary mode 2.",
+        "04E072": "Start in waiting state zero.",
+        "04E074": "Placement supplies shaft index 0 or 1.",
+        "04E076": "Double it once as a byte. No explicit bounds check occurs here.",
+        "04E07A": "Read a shaft center from data bank $06.",
+        "04E07D": "Replace integer X. Both observed markers gain 48 pixels.",
+        "04E07F": "Zero native Y velocity.",
+        "04E081": "Zero native X velocity.",
+        "04E086": "Start with the lower deck descriptor at $06:C51E.",
+        "04E08A": "Store integral home Y, leaving the fractional byte unchanged.",
+        "04E092": "Descriptor selector zero means the lower deck is current.",
+        "04E094": "Attempt one projectile generator allocation before looking at power.",
+        "04E097": "Read the progress byte at initialization.",
+        "04E09C": "Bit 6 set retains waiting state zero.",
+        "04E0A0": "Select script zero when the power condition is false.",
+        "04E0A6": "Enter the stationary state also used after arriving at the top."
+      }
+    },
+    {
+      "at": "04E0A9",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Powered entry selects script one.",
+      "notes": {
+        "04E0A9": "Powered entry selects script one.",
+        "04E0AB": "The lift now waits for standing contact."
+      }
+    },
+    {
+      "at": "04E0B0",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Auxiliary offset 6 returns to mode 2 immediately.",
+      "notes": {
+        "04E0B0": "Auxiliary offset 6 returns to mode 2 immediately.",
+        "04E0B4": "Join ordinary submission."
+      }
+    },
+    {
+      "at": "04E0B6",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Auxiliary offset 8 performs the same reset.",
+      "notes": {
+        "04E0B6": "Auxiliary offset 8 performs the same reset.",
+        "04E0BA": "Join ordinary submission."
+      }
+    },
+    {
+      "at": "04E0BC",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Mode $0A calls the common auxiliary handler.",
+      "notes": {
+        "04E0BC": "Mode $0A calls the common auxiliary handler."
+      }
+    },
+    {
+      "at": "04E0C1",
+      "count": 5,
+      "m": 8,
+      "x": 8,
+      "role": "A failed window test clears the submission byte. There is no conditional return here.",
+      "notes": {
+        "04E0C1": "A failed window test clears the submission byte. There is no conditional return here.",
+        "04E0C7": "Dispatch the active state even offscreen.",
+        "04E0CA": "Advance the script after its state action."
+      }
+    },
+    {
+      "at": "04E0CF",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "Local exit setter outside the traced paths.",
+      "notes": {
+        "04E0D1": "This setter selects cleanup, but the ordinary lift states have no observed edge to it."
+      }
+    },
+    {
+      "at": "04E0DE",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "Explicit mode 4 release rearms the linked marker.",
+      "notes": {
+        "04E0E0": "A zero displacement takes both outcomes to the same instruction.",
+        "04E0E2": "Clear one byte of the lift record. The generator link is stored in a different record.",
+        "04E0E4": "The release service clears a nonzero marker in bank $7E and frees the slot. It leaves word indices."
+      }
+    },
+    {
+      "at": "04E0E8",
+      "count": 1,
+      "m": 8,
+      "x": 16,
+      "role": "Return after the marker service.",
+      "notes": {
+        "04E0E8": "The release path does not need another index before returning."
+      }
+    },
+    {
+      "at": "04E0E9",
+      "count": 10,
+      "m": 8,
+      "x": 8,
+      "role": "Detect a rider and keep the selected deck latched during startup.",
+      "notes": {
+        "04E0E9": "Try the current deck, then the other if there was no standing contact.",
+        "04E0EC": "Return on a double miss.",
+        "04E0F0": "Enter countdown state 2.",
+        "04E0F4": "Select the motion script.",
+        "04E0FA": "Set 96. The boarding visit does not debit it.",
+        "04E0FC": "Apply any integer displacement to the player."
+      }
+    },
+    {
+      "at": "04E101",
+      "count": 10,
+      "m": 8,
+      "x": 8,
+      "role": "Spend one count before checking continued contact.",
+      "notes": {
+        "04E101": "Spend one count before checking continued contact.",
+        "04E103": "On expiry skip the single-deck test.",
+        "04E105": "Transfer displacement before this countdown contact check.",
+        "04E10B": "Set bit 7 and clear old contact bits.",
+        "04E10D": "Probe only the current descriptor, without the fallback switch.",
+        "04E114": "A clear low bit cancels startup."
+      }
+    },
+    {
+      "at": "04E117",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "Re-enter the wait without changing the selected deck.",
+      "notes": {
+        "04E117": "Re-enter the wait without changing the selected deck.",
+        "04E11B": "Restore selector 1."
+      }
+    },
+    {
+      "at": "04E120",
+      "count": 10,
+      "m": 8,
+      "x": 8,
+      "role": "Load a signed 8.8 upward velocity on expiry.",
+      "notes": {
+        "04E120": "Load a signed 8.8 upward velocity on expiry.",
+        "04E125": "Positive $0180 is subtracted from the native fixed-point Y.",
+        "04E12B": "Switch to ascent state 4.",
+        "04E12D": "Retry both decks on this transition.",
+        "04E130": "A double miss goes to the integrator immediately.",
+        "04E132": "Standing contact calls the carry helper and returns before motion on this visit."
+      }
+    },
+    {
+      "at": "04E137",
+      "count": 13,
+      "m": 8,
+      "x": 8,
+      "role": "Check traveled integer distance before each integration, including the arrival visit.",
+      "notes": {
+        "04E139": "Start with the original Y.",
+        "04E13C": "Subtract current integer Y.",
+        "04E13F": "Subtract 826. The next branch uses the word sign bit.",
+        "04E144": "For ordinary shaft coordinates a nonnegative result enters the stop handler.",
+        "04E146": "Below the threshold try either deck.",
+        "04E149": "No rider skips only the carry call.",
+        "04E14B": "Carry before integrating. Unless another routine already changed the lift coordinates, this integer delta is zero.",
+        "04E14F": "Apply signed motion even on a miss dispatched from the startup or arrival branch."
+      }
+    },
+    {
+      "at": "04E154",
+      "count": 8,
+      "m": 8,
+      "x": 8,
+      "role": "Select the stationary script.",
+      "notes": {
+        "04E154": "Select the stationary script.",
+        "04E15C": "Set state 6 before the last standing test.",
+        "04E15E": "Try both decks.",
+        "04E161": "With no rider integrate once more after selecting state 6. At zero starting fraction, final integer Y is 868 or 356.",
+        "04E163": "Standing contact suppresses the extra step. At zero starting fraction, final integer Y is 869 or 357."
+      }
+    },
+    {
+      "at": "04E168",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "State 6 retains deck contact regardless of how it was entered.",
+      "notes": {
+        "04E168": "State 6 retains deck contact regardless of how it was entered.",
+        "04E16B": "On a double miss stay put.",
+        "04E16D": "The stationary path has no integration."
+      }
+    },
+    {
+      "at": "04E172",
+      "count": 22,
+      "m": 8,
+      "x": 8,
+      "role": "Reserve a projectile record for the unmoving generator.",
+      "notes": {
+        "04E174": "The projectile allocator returns Z set with a word X on success.",
+        "04E178": "Failure skips all writes and is not retried by an ordinary lift state.",
+        "04E17A": "Mark the record active.",
+        "04E17F": "Assign projectile ID $16, independent of the enemy and small-effect directories.",
+        "04E184": "Copy the source lookup byte.",
+        "04E189": "Copy the lift set identifier.",
+        "04E18E": "Copy the current flags.",
+        "04E191": "Set subtype zero.",
+        "04E198": "Anchor at the corrected shaft center.",
+        "04E19D": "Copy the original integer Y. This is not continuously synchronized with the lift.",
+        "04E1A0": "Get the lift direct-page address.",
+        "04E1A1": "Put the lift address in the generator link.",
+        "04E1A4": "Both allocation paths restore byte registers."
+      }
+    },
+    {
+      "at": "04E1A7",
+      "count": 5,
+      "m": 8,
+      "x": 8,
+      "role": "Try the second deck only if the first check did not set standing bit 0.",
+      "notes": {
+        "04E1A7": "Read the current deck flag.",
+        "04E1AB": "The zero test survives REP. Zero switches to the upper deck.",
+        "04E1AD": "A previous upper deck switches to the lower."
+      }
+    },
+    {
+      "at": "04E1B2",
+      "count": 7,
+      "m": 16,
+      "x": 8,
+      "role": "Load the upper descriptor ten bytes after the lower.",
+      "notes": {
+        "04E1B2": "Load the upper descriptor ten bytes after the lower.",
+        "04E1B5": "Replace the entire descriptor offset.",
+        "04E1BB": "Toggle the low bit rather than restoring a fixed order.",
+        "04E1BD": "Persist this selection even if the second test will fail."
+      }
+    },
+    {
+      "at": "04E1C0",
+      "count": 7,
+      "m": 8,
+      "x": 8,
+      "role": "Try the second deck only if the first check did not set standing bit 0.",
+      "notes": {
+        "04E1C2": "Initialize the contact byte to $80.",
+        "04E1C4": "Enter the player contact service.",
+        "04E1CA": "Shift standing bit 0 into carry.",
+        "04E1CB": "Switch only on a miss.",
+        "04E1CD": "A standing hit returns immediately with zero."
+      }
+    },
+    {
+      "at": "04E1CF",
+      "count": 9,
+      "m": 8,
+      "x": 8,
+      "role": "Toggle the descriptor and the selection byte.",
+      "notes": {
+        "04E1CF": "Toggle the descriptor and the selection byte.",
+        "04E1D4": "Clear prior contact results before the second attempt.",
+        "04E1D6": "Check again using the other deck.",
+        "04E1DD": "Both misses return one.",
+        "04E1DF": "Return zero with Z set for a standing rider."
+      }
+    },
+    {
+      "at": "04E1E2",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Return one with Z clear otherwise.",
+      "notes": {
+        "04E1E2": "Return one with Z clear otherwise."
+      }
+    },
+    {
+      "at": "04BFAE",
+      "count": 14,
+      "m": 8,
+      "x": 8,
+      "role": "Standing checks use the player record and can be suppressed by vehicle or player state.",
+      "notes": {
+        "04BFB3": "Test the vehicle status byte.",
+        "04BFB6": "Bit 6 bypasses player contact.",
+        "04BFBB": "A nonzero player condition also suppresses contact.",
+        "04BFC2": "Require at least one low-seven HP bit.",
+        "04BFC4": "Select the player at $09D8.",
+        "04BFC7": "Test inclusive descriptor overlap.",
+        "04BFCB": "Carry set proceeds to the shared displacement resolver.",
+        "04BFCD": "Restore caller status on a miss."
+      }
+    },
+    {
+      "at": "04C016",
+      "count": 10,
+      "m": 16,
+      "x": 16,
+      "role": "The shallow vertical-overlap path distinguishes the top from the underside.",
+      "notes": {
+        "04C019": "The signed overlap word identifies the side of the deck.",
+        "04C01C": "The underside path bypasses the standing write.",
+        "04C021": "OR bit 0 into the two-byte pair starting at the lift contact byte.",
+        "04C026": "The player branch additionally clears the two words at $0A7F and $0A8C."
+      }
+    },
+    {
+      "at": "04C07F",
+      "count": 16,
+      "m": 8,
+      "x": 8,
+      "role": "Carry uses the saved integer position before the lift moves.",
+      "notes": {
+        "04C085": "Subtract the saved X.",
+        "04C08B": "Update player integer X.",
+        "04C091": "Subtract the saved Y.",
+        "04C097": "Update player integer Y. The ordinary shaft route generally has not yet integrated a new Y.",
+        "04C09C": "Restore the caller status."
+      }
+    },
+    {
+      "at": "04BFD0",
+      "count": 10,
+      "m": 8,
+      "x": 16,
+      "role": "Select the shallow vertical path from the overlap routine result.",
+      "notes": {
+        "04BFD2": "Keep the target address.",
+        "04BFE0": "Read the one-based vertical overlap.",
+        "04BFE6": "Values below eight reach the top or underside resolver. Deeper overlap uses the side path."
+      }
+    },
+    {
+      "at": "80DC59",
+      "count": 16,
+      "m": 8,
+      "x": 8,
+      "role": "Walk the projectile pool in ascending slot order.",
+      "notes": {
+        "80DC5B": "The first slot begins at $1318.",
+        "80DC5F": "Use byte registers for each active record.",
+        "80DC65": "Snapshot prior coordinates before projectile dispatch.",
+        "80DC6B": "A change in restriction can alter subsequent visits.",
+        "80DC70": "Step by 64 bytes.",
+        "80DC73": "Stop before $1518, giving eight records."
+      }
+    },
+    {
+      "at": "80DCA9",
+      "count": 12,
+      "m": 8,
+      "x": 8,
+      "role": "Construct the projectile selector index in bank $80.",
+      "notes": {
+        "80DCAD": "Cache integer X.",
+        "80DCB1": "Cache integer Y.",
+        "80DCB7": "Clear only the previous high submission bit.",
+        "80DCBD": "Projectile $16 indexes $F904 in this table."
+      }
+    },
+    {
+      "at": "80F9A7",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Enter the separate projectile controller in bank $3F.",
+      "notes": {
+        "80F9A7": "Subtype 0 and subtype 1 share this bridge.",
+        "80F9AB": "Return to the projectile loop."
+      }
+    },
+    {
+      "at": "3FEFBB",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Use the raw even mode byte to index six program-bank words.",
+      "notes": {
+        "3FEFBD": "Dispatch this projectile slot.",
+        "3FEFC0": "Return to the shared bridge."
+      }
+    },
+    {
+      "at": "3FEFCD",
+      "count": 8,
+      "m": 8,
+      "x": 8,
+      "role": "Initialize the projectile record by subtype.",
+      "notes": {
+        "3FEFCF": "Select ordinary mode 2.",
+        "3FEFD1": "Clear the secondary impact flag.",
+        "3FEFD5": "Double the subtype, unlike the mode and active state offsets.",
+        "3FEFD7": "The lift supplies 0 and its generator supplies 1."
+      }
+    },
+    {
+      "at": "3FEFDF",
+      "count": 8,
+      "m": 8,
+      "x": 8,
+      "role": "Generator initialization, falling actor initialization and auxiliary modes.",
+      "notes": {
+        "3FEFE1": "The first generator check occurs one active visit after initialization.",
+        "3FEFE5": "Set flag $40 in the activity byte.",
+        "3FEFE9": "Install receiver 1 for the generator.",
+        "3FEFEB": "Active offset zero is the generator loop."
+      }
+    },
+    {
+      "at": "3FEFEE",
+      "count": 22,
+      "m": 8,
+      "x": 8,
+      "role": "Subtype one begins here.",
+      "notes": {
+        "3FEFEE": "Subtype one begins here.",
+        "3FEFF0": "Set submission class 4.",
+        "3FEFF4": "Initialize falling object HP to 3.",
+        "3FEFF8": "Contact damage is 1.",
+        "3FEFFE": "Use receiver 3.",
+        "3FF005": "Native $FC00 gives four pixels downward per movement visit.",
+        "3FF007": "Horizontal velocity is zero.",
+        "3FF00C": "Use the centered descriptor in bank $06.",
+        "3FF012": "Clear the last of the two acceleration bytes.",
+        "3FF016": "Active offset 2 is the falling path.",
+        "3FF018": "Choose one of the script selectors through a random draw."
+      }
+    },
+    {
+      "at": "3FF01C",
+      "count": 8,
+      "m": 8,
+      "x": 8,
+      "role": "Auxiliary mode 6 distinguishes generator and falling subtype.",
+      "notes": {
+        "3FF01C": "Auxiliary mode 6 distinguishes generator and falling subtype.",
+        "3FF026": "A nonzero timer can still reach the active update.",
+        "3FF028": "Delegate the expired or negative case."
+      }
+    },
+    {
+      "at": "3FF02D",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "A generator resets mode 2 first.",
+      "notes": {
+        "3FF02D": "A generator resets mode 2 first.",
+        "3FF031": "Join the active pass."
+      }
+    },
+    {
+      "at": "3FF033",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Auxiliary mode 8 requests mode 4 but still runs the current action.",
+      "notes": {
+        "3FF033": "Auxiliary mode 8 requests mode 4 but still runs the current action.",
+        "3FF037": "Continue to active dispatch."
+      }
+    },
+    {
+      "at": "3FF039",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Auxiliary mode $0A delegates to common code.",
+      "notes": {
+        "3FF039": "Auxiliary mode $0A delegates to common code."
+      }
+    },
+    {
+      "at": "3FF03E",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Index the active table without doubling again.",
+      "notes": {
+        "3FF03E": "Index the active table without doubling again.",
+        "3FF040": "Two action words precede cleanup."
+      }
+    },
+    {
+      "at": "3FF048",
+      "count": 19,
+      "m": 8,
+      "x": 8,
+      "role": "Resolve pending exits or run one generator or falling visit.",
+      "notes": {
+        "3FF04A": "A nonzero action skips the impact requests, including an offscreen retirement.",
+        "3FF058": "Request small-effect fragments with four distinct parameters.",
+        "3FF06A": "Final fragment request. Each request can independently fail.",
+        "3FF070": "Only the extra weapon-impact flag selects the explosion request.",
+        "3FF072": "Request a small explosion.",
+        "3FF076": "Release through the projectile cleanup routine."
+      }
+    },
+    {
+      "at": "3FF07B",
+      "count": 7,
+      "m": 8,
+      "x": 8,
+      "role": "The generator decrements a byte before checking admission.",
+      "notes": {
+        "3FF07B": "The generator decrements a byte before checking admission.",
+        "3FF07D": "Nonzero waits without sampling the player.",
+        "3FF07F": "Test player coordinates against the original generator anchor.",
+        "3FF082": "A failed position test skips the random cooldown.",
+        "3FF084": "Request one falling object.",
+        "3FF087": "Redraw the cooldown even when the projectile pool rejected the request."
+      }
+    },
+    {
+      "at": "3FF08B",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Increment the expired counter to one so admission is rechecked next visit.",
+      "notes": {
+        "3FF08B": "Increment the expired counter to one so admission is rechecked next visit."
+      }
+    },
+    {
+      "at": "3FF08E",
+      "count": 15,
+      "m": 8,
+      "x": 8,
+      "role": "A falling object submits before moving.",
+      "notes": {
+        "3FF08E": "Submit before moving. The common window is [-32,288) in X and [-32,256) in Y, relative to the camera.",
+        "3FF094": "Retirement outside the draw window skips all remaining contact checks.",
+        "3FF096": "Integrate the downward velocity.",
+        "3FF09A": "Player or vehicle contact is tested first.",
+        "3FF09E": "Nonzero selects an ordinary impact.",
+        "3FF0A0": "Then check weapons.",
+        "3FF0A4": "A nonzero weapon response selects the additional explosion.",
+        "3FF0A6": "Test the moving lift through the inherited address.",
+        "3FF0AB": "Test terrain last.",
+        "3FF0AF": "Mask the returned accumulator, without a new load from the stored contact flags.",
+        "3FF0B1": "Zero continues falling.",
+        "3FF0B3": "Clear the additional explosion flag."
+      }
+    },
+    {
+      "at": "3FF0B7",
+      "count": 6,
+      "m": 8,
+      "x": 8,
+      "role": "Set it for the weapon branch.",
+      "notes": {
+        "3FF0B7": "Set it for the weapon branch.",
+        "3FF0BB": "Select cleanup mode.",
+        "3FF0BF": "Action zero requests the impact sequence on the next dispatch."
+      }
+    },
+    {
+      "at": "3FF0C2",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "A draw miss sets both mode and action to 4.",
+      "notes": {
+        "3FF0C2": "A draw miss sets both mode and action to 4.",
+        "3FF0C6": "Nonzero action suppresses the fragments."
+      }
+    },
+    {
+      "at": "3FF0C9",
+      "count": 28,
+      "m": 8,
+      "x": 8,
+      "role": "Allocate one falling member of the same projectile class.",
+      "notes": {
+        "3FF0CB": "Search the eight-slot pool again.",
+        "3FF0CF": "On failure no position draw occurs.",
+        "3FF0D6": "Assign the same projectile ID $16.",
+        "3FF0DB": "The new object uses its own configuration.",
+        "3FF0E8": "Copy the initial flags to the saved field.",
+        "3FF0ED": "Subtype 1 selects the falling initializer.",
+        "3FF0F2": "Preserve the destination index while choosing an X.",
+        "3FF0F3": "Return a word X coordinate in A.",
+        "3FF0F7": "Copy that integer X without clearing the record fraction.",
+        "3FF0FE": "Subtract 128 from the player integer Y.",
+        "3FF101": "Store player Y minus 128. With unchanged camera and spawn-relative player Y below 96, the falling object fails its first window test.",
+        "3FF104": "Read the original lift link from the generator.",
+        "3FF106": "Copy that link rather than the generator address.",
+        "3FF109": "Normalize byte widths on success or failure."
+      }
+    },
+    {
+      "at": "3FF10C",
+      "count": 7,
+      "m": 8,
+      "x": 8,
+      "role": "Random delay, initial selector and eligibility gate are separate calls.",
+      "notes": {
+        "3FF10C": "Advance the generator after an eligible attempt.",
+        "3FF110": "Read the updated upper generator byte.",
+        "3FF113": "Keep the low two bits.",
+        "3FF116": "Four unscaled bytes in bank $06 select the delay.",
+        "3FF119": "Store 30, 45, 60 or 90 visits."
+      }
+    },
+    {
+      "at": "3FF11C",
+      "count": 7,
+      "m": 8,
+      "x": 8,
+      "role": "The falling initializer consumes another draw.",
+      "notes": {
+        "3FF11C": "The falling initializer consumes another draw.",
+        "3FF123": "Mask to an eight-entry index from the upper byte.",
+        "3FF126": "Choose the selector from a byte table in data bank $06.",
+        "3FF129": "Install the selected script."
+      }
+    },
+    {
+      "at": "3FF12E",
+      "count": 14,
+      "m": 8,
+      "x": 8,
+      "role": "Set half-width 80 for the shared test.",
+      "notes": {
+        "3FF12E": "Set half-width 80 for the shared test.",
+        "3FF130": "The biased X test accepts player integer X 1072 through 1231 on shaft 0, or 3632 through 3791 on shaft 1.",
+        "3FF134": "Carry set rejects the attempt.",
+        "3FF13B": "Compute initial shaft Y minus player Y.",
+        "3FF141": "For ordinary stage coordinates reject differences below 96.",
+        "3FF146": "Reject at or above 672. Together the sign tests admit player Y 1025 through 1600 on shaft 0 or 513 through 1088 on shaft 1.",
+        "3FF14A": "Return zero to permit allocation."
+      }
+    },
+    {
+      "at": "3FF14D",
+      "count": 3,
+      "m": 16,
+      "x": 8,
+      "role": "Horizontal rejection arrives with byte A and vertical rejection with word A.",
+      "notes": {
+        "3FF14D": "Normalize A before returning the common rejection.",
+        "3FF14F": "Return one without a draw."
+      }
+    },
+    {
+      "at": "3FF152",
+      "count": 13,
+      "m": 16,
+      "x": 16,
+      "role": "Choose a camera-relative X on successful allocation only.",
+      "notes": {
+        "3FF152": "The allocation code entered with word A and word indices.",
+        "3FF154": "Advance the generator and use the returned low byte. The upper byte read for the interval is a separate value.",
+        "3FF158": "Choose one of eight positions.",
+        "3FF15A": "Multiply by the two-byte word stride.",
+        "3FF15F": "X is a word and now holds a zero-extended table offset.",
+        "3FF162": "Start with camera left, independent of shaft X.",
+        "3FF166": "The eight offsets are 80 plus 13 times the index."
+      }
+    },
+    {
+      "at": "3FF16A",
+      "count": 23,
+      "m": 8,
+      "x": 8,
+      "role": "Check the current lift position without validating identity or activity.",
+      "notes": {
+        "3FF16C": "Follow the word link copied from the original generator.",
+        "3FF172": "Subtract the falling object X from lift X.",
+        "3FF17A": "Compare magnitude to 48.",
+        "3FF17D": "A separation of exactly 48 fails.",
+        "3FF183": "Aim the Y test 48 pixels above the current lift origin.",
+        "3FF187": "Subtract the falling object Y.",
+        "3FF18F": "A tolerance of two pixels in either direction is accepted.",
+        "3FF192": "An absolute difference below 3 requests impact.",
+        "3FF194": "Restore byte registers and reject."
+      }
+    },
+    {
+      "at": "3FF199",
+      "count": 3,
+      "m": 16,
+      "x": 16,
+      "role": "Restore byte registers and accept.",
+      "notes": {
+        "3FF199": "Restore byte registers and accept."
+      }
+    },
+    {
+      "at": "02DA99",
+      "count": 15,
+      "m": 8,
+      "x": 8,
+      "role": "The position gate uses an unsigned comparison after biasing by the search radius.",
+      "notes": {
+        "02DA9D": "Keep the input Y low byte.",
+        "02DAA4": "Store twice the radius as the exclusive bound.",
+        "02DAAB": "Subtract stationary generator X from player X.",
+        "02DAAE": "Add 80 for this caller.",
+        "02DAB4": "Reject values at least 160 using unsigned carry.",
+        "02DAB6": "Otherwise return clear."
+      }
+    },
+    {
+      "at": "02DAD5",
+      "count": 1,
+      "m": 16,
+      "x": 8,
+      "role": "Restore the saved widths on acceptance.",
+      "notes": {
+        "02DAD5": "The generator caller saved byte widths."
+      }
+    },
+    {
+      "at": "02DAD6",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Return the successful X test.",
+      "notes": {
+        "02DAD6": "Clear carry after restoring status."
+      }
+    },
+    {
+      "at": "02DAD8",
+      "count": 1,
+      "m": 16,
+      "x": 8,
+      "role": "Restore the saved widths on rejection.",
+      "notes": {
+        "02DAD8": "A rejection still restores the generator caller widths."
+      }
+    },
+    {
+      "at": "02DAD9",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Return the failed X test.",
+      "notes": {
+        "02DAD9": "Set carry explicitly after restoration."
+      }
+    }
+  ],
+  "fields": [
+    {
+      "base": "Lift direct page, 64 bytes",
+      "offset": "+$01",
+      "size": 1,
+      "refs": [
+        "04E054",
+        "04E070",
+        "04E0D1"
+      ],
+      "meaning": "Even mode offset into six words."
+    },
+    {
+      "base": "Lift direct page, 64 bytes",
+      "offset": "+$02",
+      "size": 1,
+      "refs": [
+        "04E072",
+        "04E0C5",
+        "04E0F0",
+        "04E12B",
+        "04E15C"
+      ],
+      "meaning": "States 0 waiting, 2 starting, 4 rising and 6 stationary."
+    },
+    {
+      "base": "Lift direct page, 64 bytes",
+      "offset": "+$05",
+      "size": 2,
+      "refs": [
+        "04E07D",
+        "04E196",
+        "04C082"
+      ],
+      "meaning": "Integer shaft X, independent of the original camera marker."
+    },
+    {
+      "base": "Lift direct page, 64 bytes",
+      "offset": "+$08",
+      "size": 2,
+      "refs": [
+        "04E088",
+        "04E13C",
+        "04E19B",
+        "04C08E"
+      ],
+      "meaning": "Integer lift Y. Motion leaves fractional residue at +$07."
+    },
+    {
+      "base": "Lift direct page, 64 bytes",
+      "offset": "+$0B",
+      "size": 1,
+      "refs": [
+        "04E074"
+      ],
+      "meaning": "Observed shaft index 0 or 1, doubled for the word table."
+    },
+    {
+      "base": "Lift direct page, 64 bytes",
+      "offset": "+$12",
+      "size": 1,
+      "refs": [
+        "04E06C"
+      ],
+      "meaning": "Submission class 6."
+    },
+    {
+      "base": "Lift direct page, 64 bytes",
+      "offset": "+$1C",
+      "size": 2,
+      "refs": [
+        "04E07F",
+        "04E125"
+      ],
+      "meaning": "Vertical speed zero then positive 384 subpixels in native upward convention."
+    },
+    {
+      "base": "Lift direct page, 64 bytes",
+      "offset": "+$20",
+      "size": 2,
+      "refs": [
+        "04E086",
+        "04E1B5"
+      ],
+      "meaning": "Active deck descriptor offset in bank $06."
+    },
+    {
+      "base": "Lift direct page, 64 bytes",
+      "offset": "+$22",
+      "size": 2,
+      "refs": [
+        "80DD14",
+        "04C085"
+      ],
+      "meaning": "Previous integer X before body dispatch."
+    },
+    {
+      "base": "Lift direct page, 64 bytes",
+      "offset": "+$24",
+      "size": 2,
+      "refs": [
+        "80DD18",
+        "04C091"
+      ],
+      "meaning": "Previous integer Y before body dispatch."
+    },
+    {
+      "base": "Lift direct page, 64 bytes",
+      "offset": "+$2C",
+      "size": 1,
+      "refs": [
+        "04E10B",
+        "04E111",
+        "04E1C2",
+        "04E1C8",
+        "04E1D4",
+        "04E1DA"
+      ],
+      "meaning": "Reset to $80 for each probe. Standing sets bit 0."
+    },
+    {
+      "base": "Lift direct page, 64 bytes",
+      "offset": "+$2C",
+      "size": 2,
+      "refs": [
+        "04C021"
+      ],
+      "meaning": "The shared resolver sets bit zero with a word TSB, leaving neighboring bits intact."
+    },
+    {
+      "base": "Lift direct page, 64 bytes",
+      "offset": "+$34",
+      "size": 1,
+      "refs": [
+        "04E0FA",
+        "04E101"
+      ],
+      "meaning": "Countdown loaded with 96 on boarding, decremented on later visits."
+    },
+    {
+      "base": "Lift direct page, 64 bytes",
+      "offset": "+$35",
+      "size": 2,
+      "refs": [
+        "04E08A",
+        "04E139"
+      ],
+      "meaning": "Initial Y used as the ascent reference even after losing contact."
+    },
+    {
+      "base": "Lift direct page, 64 bytes",
+      "offset": "+$37",
+      "size": 1,
+      "refs": [
+        "04E092",
+        "04E1A7",
+        "04E1BD"
+      ],
+      "meaning": "Current descriptor flag. Zero lower, one upper. Toggled only on a failed first standing check."
+    },
+    {
+      "base": "Lift direct page, 64 bytes",
+      "offset": "+$3E",
+      "size": 1,
+      "refs": [
+        "04E0E2"
+      ],
+      "meaning": "One-byte clear at lift retirement. A generator stores its separate link in its own record."
+    },
+    {
+      "base": "Projectile $16 direct page, 64 bytes",
+      "offset": "+$00",
+      "size": 1,
+      "refs": [
+        "04E17A",
+        "3FEFE5",
+        "3FF0D1"
+      ],
+      "meaning": "Activity. Generator initialization sets bit 6 in addition to reservation."
+    },
+    {
+      "base": "Projectile $16 direct page, 64 bytes",
+      "offset": "+$01",
+      "size": 1,
+      "refs": [
+        "3FEFBB",
+        "3FEFCF",
+        "3FF0BD",
+        "3FF0C4"
+      ],
+      "meaning": "Even mode. Cleanup runs on a subsequent dispatch."
+    },
+    {
+      "base": "Projectile $16 direct page, 64 bytes",
+      "offset": "+$02",
+      "size": 1,
+      "refs": [
+        "3FEFEB",
+        "3FF016",
+        "3FF03E",
+        "3FF048",
+        "3FF0BF",
+        "3FF0C6"
+      ],
+      "meaning": "Action zero generates, 2 falls and 4 suppresses impact effects on retirement."
+    },
+    {
+      "base": "Projectile $16 direct page, 64 bytes",
+      "offset": "+$03",
+      "size": 1,
+      "refs": [
+        "3FEFD1",
+        "3FF06E",
+        "3FF0B3",
+        "3FF0B9"
+      ],
+      "meaning": "Extra explosion flag set by a nonzero weapon response."
+    },
+    {
+      "base": "Projectile $16 direct page, 64 bytes",
+      "offset": "+$05",
+      "size": 2,
+      "refs": [
+        "04E198",
+        "02DAAB",
+        "3FF0F7",
+        "3FF172"
+      ],
+      "meaning": "Fixed shaft X for the stationary generator. New hazards use camera left plus 80, 93, 106, 119, 132, 145, 158 or 171."
+    },
+    {
+      "base": "Projectile $16 direct page, 64 bytes",
+      "offset": "+$08",
+      "size": 2,
+      "refs": [
+        "04E19D",
+        "3FF138",
+        "3FF101",
+        "3FF187"
+      ],
+      "meaning": "Original lift Y for the generator. A falling child starts 128 pixels above the player."
+    },
+    {
+      "base": "Projectile $16 direct page, 64 bytes",
+      "offset": "+$0A",
+      "size": 1,
+      "refs": [
+        "04E17F",
+        "3FF0D6"
+      ],
+      "meaning": "Both roles use ID $16 in the projectile directory."
+    },
+    {
+      "base": "Projectile $16 direct page, 64 bytes",
+      "offset": "+$0B",
+      "size": 1,
+      "refs": [
+        "04E191",
+        "3FEFD3",
+        "3FF0ED"
+      ],
+      "meaning": "Generator 0 or falling hazard 1. The initializer doubles this byte."
+    },
+    {
+      "base": "Projectile $16 direct page, 64 bytes",
+      "offset": "+$0E",
+      "size": 1,
+      "refs": [
+        "80DCB7",
+        "3FF092"
+      ],
+      "meaning": "Submission byte after the falling object's current draw check."
+    },
+    {
+      "base": "Projectile $16 direct page, 64 bytes",
+      "offset": "+$1C",
+      "size": 2,
+      "refs": [
+        "3FF005"
+      ],
+      "meaning": "Signed velocity -1024 in upward convention, giving four pixels down."
+    },
+    {
+      "base": "Projectile $16 direct page, 64 bytes",
+      "offset": "+$20",
+      "size": 2,
+      "refs": [
+        "3FF00C"
+      ],
+      "meaning": "Offset $D3BB in bank $06 for a centered contact and terrain pair."
+    },
+    {
+      "base": "Projectile $16 direct page, 64 bytes",
+      "offset": "+$26",
+      "size": 1,
+      "refs": [
+        "3FEFF8"
+      ],
+      "meaning": "Contact damage 1."
+    },
+    {
+      "base": "Projectile $16 direct page, 64 bytes",
+      "offset": "+$27",
+      "size": 1,
+      "refs": [
+        "3FEFF4"
+      ],
+      "meaning": "Initial HP 3 on subtype 1."
+    },
+    {
+      "base": "Projectile $16 direct page, 64 bytes",
+      "offset": "+$28",
+      "size": 1,
+      "refs": [
+        "3FEFE9",
+        "3FEFFE"
+      ],
+      "meaning": "Receiver 1 on the generator, 3 on falling objects."
+    },
+    {
+      "base": "Projectile $16 direct page, 64 bytes",
+      "offset": "+$34",
+      "size": 1,
+      "refs": [
+        "3FEFE1",
+        "3FF07B",
+        "3FF08B",
+        "3FF119"
+      ],
+      "meaning": "First check after one visit. Repeat every visit while gated, otherwise use the delay table."
+    },
+    {
+      "base": "Projectile $16 direct page, 64 bytes",
+      "offset": "+$3E",
+      "size": 2,
+      "refs": [
+        "04E1A1",
+        "3FF104",
+        "3FF106",
+        "3FF16C"
+      ],
+      "meaning": "Direct-page address of the original lift in both projectile roles."
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$1FC0",
+      "size": 1,
+      "refs": [
+        "04E097"
+      ],
+      "meaning": "Bit 6 selects powered waiting versus stationary support on initialization."
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$09DD",
+      "size": 2,
+      "refs": [
+        "02DAA7",
+        "04C08B"
+      ],
+      "meaning": "Player integer X used for admission and integer carry."
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$09E0",
+      "size": 2,
+      "refs": [
+        "3FF13B",
+        "3FF0FA",
+        "04C097"
+      ],
+      "meaning": "Player integer Y used for admission, falling Y and carry."
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$09D7",
+      "size": 1,
+      "refs": [
+        "3FF110",
+        "3FF120"
+      ],
+      "meaning": "High generator byte used independently by delay and script selection."
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$1E5D",
+      "size": 2,
+      "refs": [
+        "3FF162"
+      ],
+      "meaning": "Camera left used for the hazard's horizontal position."
+    },
+    {
+      "base": "Data bank $06",
+      "offset": "$C51E",
+      "size": 10,
+      "refs": [
+        "04E083",
+        "04E1AD"
+      ],
+      "meaning": "Lower deck. Both five-byte records have center (0,+28) and half-extents (32,6)."
+    },
+    {
+      "base": "Data bank $06",
+      "offset": "$C528",
+      "size": 10,
+      "refs": [
+        "04E1B2"
+      ],
+      "meaning": "Upper deck. Both records have center (0,-30) and the same half-extents."
+    },
+    {
+      "base": "Data bank $06",
+      "offset": "$C532",
+      "size": 4,
+      "refs": [
+        "04E07A"
+      ],
+      "meaning": "Two little-endian shaft X words selected by the placed subtypes."
+    },
+    {
+      "base": "Data bank $06",
+      "offset": "$D3C5",
+      "size": 4,
+      "refs": [
+        "3FF116"
+      ],
+      "meaning": "Delay bytes 30, 45, 60 and 90."
+    },
+    {
+      "base": "Data bank $06",
+      "offset": "$D3C9",
+      "size": 8,
+      "refs": [
+        "3FF126"
+      ],
+      "meaning": "Selector bytes indexed by the three low bits of the upper random byte."
+    },
+    {
+      "base": "Data bank $06",
+      "offset": "$D3D1",
+      "size": 16,
+      "refs": [
+        "3FF166"
+      ],
+      "meaning": "Eight X displacement words 80 through 171 in steps of 13."
+    },
+    {
+      "base": "Data bank $06",
+      "offset": "$D3BB",
+      "size": 10,
+      "meaning": "Two centered five-byte records, each with X and Y half-extents 8. The falling actor loads this offset explicitly.",
+      "refs": [
+        "3FF009",
+        "3FF00C"
+      ]
+    },
+    {
+      "base": "Data bank $06",
+      "offset": "$E37E",
+      "size": 5,
+      "meaning": "The shared initializer selects set $72 and lookup index $62, followed by contact byte 1, HP byte 1 and receiver zero. Deck contact then uses the separate support routine.",
+      "refs": [
+        "04E066"
+      ]
+    },
+    {
+      "base": "Projectile $16 direct page, 64 bytes",
+      "offset": "+$10",
+      "size": 1,
+      "meaning": "Saved flags $29 for subtype 1. The generator itself sets no saved flags here.",
+      "refs": [
+        "3FF0E8"
+      ]
+    },
+    {
+      "base": "Projectile $16 direct page, 64 bytes",
+      "offset": "+$11",
+      "size": 1,
+      "meaning": "Subtype zero copies lift flags. A new falling object uses $29 instead.",
+      "refs": [
+        "04E18E",
+        "3FF0E5"
+      ]
+    },
+    {
+      "base": "Projectile $16 direct page, 64 bytes",
+      "offset": "+$16",
+      "size": 1,
+      "meaning": "The generator inherits the set. Falling objects explicitly select $7F.",
+      "refs": [
+        "04E189",
+        "3FF0E0"
+      ]
+    }
+  ],
+  "pointers": [
+    {
+      "at": "80FA91",
+      "target": "80FBFC",
+      "width": 2,
+      "use": "80DD24",
+      "meaning": "Type 3 directory word for ID $31 at base $FA2F plus $62.",
+      "bank": "80"
+    },
+    {
+      "at": "80F904",
+      "target": "80F9A7",
+      "width": 2,
+      "use": "80DCBD",
+      "meaning": "Projectile $16 selects base $F8D8 plus $2C.",
+      "bank": "80"
+    },
+    {
+      "at": "04E05A",
+      "target": "04E066",
+      "width": 2,
+      "use": "04E056",
+      "meaning": "Offset $00. Initialize the shaft.",
+      "bank": "04"
+    },
+    {
+      "at": "04E05C",
+      "target": "04E0C1",
+      "width": 2,
+      "use": "04E056",
+      "meaning": "Offset $02. Submit and dispatch.",
+      "bank": "04"
+    },
+    {
+      "at": "04E05E",
+      "target": "04E0DE",
+      "width": 2,
+      "use": "04E056",
+      "meaning": "Offset $04. Release the shaft.",
+      "bank": "04"
+    },
+    {
+      "at": "04E060",
+      "target": "04E0B0",
+      "width": 2,
+      "use": "04E056",
+      "meaning": "Offset $06. Rejoin ordinary mode.",
+      "bank": "04"
+    },
+    {
+      "at": "04E062",
+      "target": "04E0B6",
+      "width": 2,
+      "use": "04E056",
+      "meaning": "Offset $08. Second ordinary re-entry.",
+      "bank": "04"
+    },
+    {
+      "at": "04E064",
+      "target": "04E0BC",
+      "width": 2,
+      "use": "04E056",
+      "meaning": "Offset $0A. Delegate auxiliary handling.",
+      "bank": "04"
+    },
+    {
+      "at": "04E0D6",
+      "target": "04E0E9",
+      "width": 2,
+      "use": "04E0C7",
+      "meaning": "Offset $00. Wait for a rider.",
+      "bank": "04"
+    },
+    {
+      "at": "04E0D8",
+      "target": "04E101",
+      "width": 2,
+      "use": "04E0C7",
+      "meaning": "Offset $02. Count down on one deck.",
+      "bank": "04"
+    },
+    {
+      "at": "04E0DA",
+      "target": "04E137",
+      "width": 2,
+      "use": "04E0C7",
+      "meaning": "Offset $04. Check distance before rising.",
+      "bank": "04"
+    },
+    {
+      "at": "04E0DC",
+      "target": "04E168",
+      "width": 2,
+      "use": "04E0C7",
+      "meaning": "Offset $06. Offer support without motion.",
+      "bank": "04"
+    },
+    {
+      "at": "3FEFC1",
+      "target": "3FEFCD",
+      "width": 2,
+      "use": "3FEFBD",
+      "meaning": "Offset $00. Initialize by subtype.",
+      "bank": "3F"
+    },
+    {
+      "at": "3FEFC3",
+      "target": "3FF03E",
+      "width": 2,
+      "use": "3FEFBD",
+      "meaning": "Offset $02. Dispatch the current action.",
+      "bank": "3F"
+    },
+    {
+      "at": "3FEFC5",
+      "target": "3FF048",
+      "width": 2,
+      "use": "3FEFBD",
+      "meaning": "Offset $04. Process release.",
+      "bank": "3F"
+    },
+    {
+      "at": "3FEFC7",
+      "target": "3FF01C",
+      "width": 2,
+      "use": "3FEFBD",
+      "meaning": "Offset $06. Conditional auxiliary route.",
+      "bank": "3F"
+    },
+    {
+      "at": "3FEFC9",
+      "target": "3FF033",
+      "width": 2,
+      "use": "3FEFBD",
+      "meaning": "Offset $08. Set release and still update.",
+      "bank": "3F"
+    },
+    {
+      "at": "3FEFCB",
+      "target": "3FF039",
+      "width": 2,
+      "use": "3FEFBD",
+      "meaning": "Offset $0A. Delegate auxiliary handling.",
+      "bank": "3F"
+    },
+    {
+      "at": "3FEFDB",
+      "target": "3FEFDF",
+      "width": 2,
+      "use": "3FEFD7",
+      "meaning": "Offset $00. Generator subtype 0.",
+      "bank": "3F"
+    },
+    {
+      "at": "3FEFDD",
+      "target": "3FEFEE",
+      "width": 2,
+      "use": "3FEFD7",
+      "meaning": "Offset $02. Falling subtype 1.",
+      "bank": "3F"
+    },
+    {
+      "at": "3FF044",
+      "target": "3FF07B",
+      "width": 2,
+      "use": "3FF040",
+      "meaning": "Offset $00. Admission and countdown.",
+      "bank": "3F"
+    },
+    {
+      "at": "3FF046",
+      "target": "3FF08E",
+      "width": 2,
+      "use": "3FF040",
+      "meaning": "Offset $02. Move, test impact and queue retirement.",
+      "bank": "3F"
+    },
+    {
+      "at": "80D9BC",
+      "target": "80DC59",
+      "width": 2,
+      "use": "80D9BB",
+      "meaning": "Enter the projectile loop before visiting enemies.",
+      "bank": "80"
+    },
+    {
+      "at": "80D9D6",
+      "target": "80DCC0",
+      "width": 2,
+      "use": "80D9D5",
+      "meaning": "The shaft can create a generator after the current projectile scan has finished.",
+      "bank": "80"
+    },
+    {
+      "at": "80FBFD",
+      "target": "04E054",
+      "width": 3,
+      "use": "80FBFC",
+      "meaning": "Call the lift with D identifying the current $40-byte slot."
+    },
+    {
+      "at": "04E067",
+      "target": "02E15C",
+      "width": 3,
+      "use": "04E066",
+      "meaning": "Generic initializer restores byte registers. ID $31 selects $06:E37E using a five-byte stride from $E28E."
+    },
+    {
+      "at": "04E095",
+      "target": "04E172",
+      "width": 2,
+      "use": "04E094",
+      "meaning": "Attempt one projectile generator allocation before looking at power.",
+      "bank": "04"
+    },
+    {
+      "at": "04E0C2",
+      "target": "02D636",
+      "width": 3,
+      "use": "04E0C1",
+      "meaning": "A failed window test clears the submission byte. There is no conditional return here."
+    },
+    {
+      "at": "04E0CB",
+      "target": "04B94A",
+      "width": 3,
+      "use": "04E0CA",
+      "meaning": "Advance the script after its state action."
+    },
+    {
+      "at": "04E0E5",
+      "target": "02D917",
+      "width": 3,
+      "use": "04E0E4",
+      "meaning": "The release service clears a nonzero marker in bank $7E and frees the slot. It leaves word indices."
+    },
+    {
+      "at": "04E0EA",
+      "target": "04E1C0",
+      "width": 2,
+      "use": "04E0E9",
+      "meaning": "Try the current deck, then the other if there was no standing contact.",
+      "bank": "04"
+    },
+    {
+      "at": "04E0FD",
+      "target": "04C07F",
+      "width": 3,
+      "use": "04E0FC",
+      "meaning": "Apply any integer displacement to the player."
+    },
+    {
+      "at": "04E106",
+      "target": "04C07F",
+      "width": 3,
+      "use": "04E105",
+      "meaning": "Transfer displacement before this countdown contact check."
+    },
+    {
+      "at": "04E10E",
+      "target": "04BFAE",
+      "width": 3,
+      "use": "04E10D",
+      "meaning": "Probe only the current descriptor, without the fallback switch."
+    },
+    {
+      "at": "04E12E",
+      "target": "04E1C0",
+      "width": 2,
+      "use": "04E12D",
+      "meaning": "Retry both decks on this transition.",
+      "bank": "04"
+    },
+    {
+      "at": "04E133",
+      "target": "04C07F",
+      "width": 3,
+      "use": "04E132",
+      "meaning": "Standing contact calls the carry helper and returns before motion on this visit."
+    },
+    {
+      "at": "04E147",
+      "target": "04E1C0",
+      "width": 2,
+      "use": "04E146",
+      "meaning": "Below the threshold try either deck.",
+      "bank": "04"
+    },
+    {
+      "at": "04E14C",
+      "target": "04C07F",
+      "width": 3,
+      "use": "04E14B",
+      "meaning": "Add the current minus saved integer position to the player before integration."
+    },
+    {
+      "at": "04E150",
+      "target": "02D78E",
+      "width": 3,
+      "use": "04E14F",
+      "meaning": "Apply signed motion even on a miss dispatched from the startup or arrival branch."
+    },
+    {
+      "at": "04E15F",
+      "target": "04E1C0",
+      "width": 2,
+      "use": "04E15E",
+      "meaning": "Try both decks.",
+      "bank": "04"
+    },
+    {
+      "at": "04E164",
+      "target": "04C07F",
+      "width": 3,
+      "use": "04E163",
+      "meaning": "A rider suppresses the extra integration at the stop."
+    },
+    {
+      "at": "04E169",
+      "target": "04E1C0",
+      "width": 2,
+      "use": "04E168",
+      "meaning": "State 6 retains deck contact regardless of how it was entered.",
+      "bank": "04"
+    },
+    {
+      "at": "04E16E",
+      "target": "04C07F",
+      "width": 3,
+      "use": "04E16D",
+      "meaning": "The stationary path has no integration."
+    },
+    {
+      "at": "04E175",
+      "target": "02D8DE",
+      "width": 3,
+      "use": "04E174",
+      "meaning": "The projectile allocator returns Z set with a word X on success."
+    },
+    {
+      "at": "04E1C5",
+      "target": "04BFAE",
+      "width": 3,
+      "use": "04E1C4",
+      "meaning": "Enter the player contact service."
+    },
+    {
+      "at": "04E1D0",
+      "target": "04E1A7",
+      "width": 2,
+      "use": "04E1CF",
+      "meaning": "Toggle the descriptor and the selection byte.",
+      "bank": "04"
+    },
+    {
+      "at": "04E1D7",
+      "target": "04BFAE",
+      "width": 3,
+      "use": "04E1D6",
+      "meaning": "Check again using the other deck."
+    },
+    {
+      "at": "04BFC8",
+      "target": "04CC5C",
+      "width": 3,
+      "use": "04BFC7",
+      "meaning": "Test inclusive descriptor overlap."
+    },
+    {
+      "at": "80DC66",
+      "target": "80DCA9",
+      "width": 2,
+      "use": "80DC65",
+      "meaning": "Snapshot prior coordinates before projectile dispatch.",
+      "bank": "80"
+    },
+    {
+      "at": "80F9A8",
+      "target": "3FEFBB",
+      "width": 3,
+      "use": "80F9A7",
+      "meaning": "Subtype 0 and subtype 1 share this bridge."
+    },
+    {
+      "at": "3FF019",
+      "target": "3FF11C",
+      "width": 2,
+      "use": "3FF018",
+      "meaning": "Choose one of the script selectors through a random draw.",
+      "bank": "3F"
+    },
+    {
+      "at": "3FF059",
+      "target": "02D9C0",
+      "width": 3,
+      "use": "3FF058",
+      "meaning": "Request small-effect fragments with four distinct parameters."
+    },
+    {
+      "at": "3FF073",
+      "target": "04D6E0",
+      "width": 3,
+      "use": "3FF072",
+      "meaning": "Request a small explosion."
+    },
+    {
+      "at": "3FF077",
+      "target": "02D933",
+      "width": 3,
+      "use": "3FF076",
+      "meaning": "Release through the projectile cleanup routine."
+    },
+    {
+      "at": "3FF080",
+      "target": "3FF12E",
+      "width": 2,
+      "use": "3FF07F",
+      "meaning": "Test player coordinates against the original generator anchor.",
+      "bank": "3F"
+    },
+    {
+      "at": "3FF085",
+      "target": "3FF0C9",
+      "width": 2,
+      "use": "3FF084",
+      "meaning": "Request one falling object.",
+      "bank": "3F"
+    },
+    {
+      "at": "3FF088",
+      "target": "3FF10C",
+      "width": 2,
+      "use": "3FF087",
+      "meaning": "Redraw the cooldown even when the projectile pool rejected the request.",
+      "bank": "3F"
+    },
+    {
+      "at": "3FF08F",
+      "target": "02D636",
+      "width": 3,
+      "use": "3FF08E",
+      "meaning": "A falling object submits before moving."
+    },
+    {
+      "at": "3FF097",
+      "target": "02D78E",
+      "width": 3,
+      "use": "3FF096",
+      "meaning": "Integrate the downward velocity."
+    },
+    {
+      "at": "3FF09B",
+      "target": "04CB31",
+      "width": 3,
+      "use": "3FF09A",
+      "meaning": "Player or vehicle contact is tested first."
+    },
+    {
+      "at": "3FF0A1",
+      "target": "04CB74",
+      "width": 3,
+      "use": "3FF0A0",
+      "meaning": "Then check weapons."
+    },
+    {
+      "at": "3FF0A7",
+      "target": "3FF16A",
+      "width": 2,
+      "use": "3FF0A6",
+      "meaning": "Test the moving lift through the inherited address.",
+      "bank": "3F"
+    },
+    {
+      "at": "3FF0AC",
+      "target": "04C0F7",
+      "width": 3,
+      "use": "3FF0AB",
+      "meaning": "Test terrain last."
+    },
+    {
+      "at": "3FF0CC",
+      "target": "02D8DE",
+      "width": 3,
+      "use": "3FF0CB",
+      "meaning": "Search the eight-slot pool again."
+    },
+    {
+      "at": "3FF0F4",
+      "target": "3FF152",
+      "width": 2,
+      "use": "3FF0F3",
+      "meaning": "Return a word X coordinate in A.",
+      "bank": "3F"
+    },
+    {
+      "at": "3FF10D",
+      "target": "04BE35",
+      "width": 3,
+      "use": "3FF10C",
+      "meaning": "Advance the generator after an eligible attempt."
+    },
+    {
+      "at": "3FF11D",
+      "target": "04BE35",
+      "width": 3,
+      "use": "3FF11C",
+      "meaning": "The falling initializer consumes another draw."
+    },
+    {
+      "at": "3FF131",
+      "target": "02DA99",
+      "width": 3,
+      "use": "3FF130",
+      "meaning": "Require -80 through +79 horizontal displacement relative to the original shaft."
+    },
+    {
+      "at": "3FF155",
+      "target": "04BE35",
+      "width": 3,
+      "use": "3FF154",
+      "meaning": "Advance the generator and use its returned low byte."
+    },
+    {
+      "at": "04E07B",
+      "target": "06C532",
+      "width": 2,
+      "use": "04E07A",
+      "meaning": "Inherited DBR $06. Read a shaft center from data bank $06.",
+      "bank": "06"
+    },
+    {
+      "at": "04E084",
+      "target": "06C51E",
+      "width": 2,
+      "use": "04E083",
+      "meaning": "Inherited DBR $06. Immediate descriptor offset loaded before storing +$20.",
+      "bank": "06"
+    },
+    {
+      "at": "04E1AE",
+      "target": "06C51E",
+      "width": 2,
+      "use": "04E1AD",
+      "meaning": "Inherited DBR $06. A previous upper deck switches to the lower.",
+      "bank": "06"
+    },
+    {
+      "at": "04E1B3",
+      "target": "06C528",
+      "width": 2,
+      "use": "04E1B2",
+      "meaning": "Inherited DBR $06. Load the upper descriptor ten bytes after the lower.",
+      "bank": "06"
+    },
+    {
+      "at": "3FF00A",
+      "target": "06D3BB",
+      "width": 2,
+      "use": "3FF009",
+      "meaning": "Inherited DBR $06. Immediate descriptor offset loaded before storing +$20.",
+      "bank": "06"
+    },
+    {
+      "at": "3FF117",
+      "target": "06D3C5",
+      "width": 2,
+      "use": "3FF116",
+      "meaning": "Inherited DBR $06. Four unscaled bytes in bank $06 select the delay.",
+      "bank": "06"
+    },
+    {
+      "at": "3FF127",
+      "target": "06D3C9",
+      "width": 2,
+      "use": "3FF126",
+      "meaning": "Inherited DBR $06. Choose the selector from a byte table in data bank $06.",
+      "bank": "06"
+    },
+    {
+      "at": "3FF167",
+      "target": "06D3D1",
+      "width": 2,
+      "use": "3FF166",
+      "meaning": "Inherited DBR $06. The eight offsets are 80 plus 13 times the index.",
+      "bank": "06"
+    }
+  ],
+  "gaps": [
+    "This is a static route and arithmetic check. No gameplay or frame capture establishes which contact sequence occurs in a real ride. Test loss of contact on countdown expiry and on the first visit at or above 826 integer pixels. Record position, deck word, movement state and player correction before and after each visit.",
+    "The spawner makes no local power or parent-liveness check in its ordinary path. Global slot purges, the activity flag bit 6 and lifetime across a shaft departure require tracing. A stale link can address a reused slot. No actual reuse is claimed.",
+    "The names of the falling objects, exact visual timing and possible separate host producers are unresolved. The movement and collision paths establish behavior independently of appearance. The extra hazard is absent from the inspected VileLift class and factory only.",
+    "On ordinary ascent the slot snapshot precedes the controller. Its carry call uses the current minus saved integer coordinates before integration. VileLift.OnThink corrects by the integer change after advancing. The native overlap resolver can already shift player Y, so total player travel needs a separate trace.",
+    "The generator eligibility ranges were checked against the branch arithmetic for both shafts and all coordinates from 0 through 8191 on each axis. They describe the position checks only. The drop also needs an available record and a successful draw-window check on its first active pass."
+  ],
+  "summary": "X3 USA, SHA-1 B226F7EC59283B05C1E276E2F433893F45027CAC. The fifteen physical streams contain only two type 3 ID $31 rows. Stage $09 rows 15 and 60 at $3C:F038 and $3C:F18F select shafts 0 and 1. Both native event rows have packed flags 4 and match the two original_object entries in the level package. The controller replaces the integer X of each event, (1104,1696) and (3664,1184), with 1152 and 3712 respectively. BaseEngine.AddVileLift and VileLift.OnPostSpawn make the same correction. Volt Catfish power selects the initial wait. Even an unpowered lift tests both decks for standing contact and has already requested its projectile controller. The countdown checks only the selected deck until expiry. On the 96th countdown visit the lift selects ascent and probes both decks. A rider on either deck delays the first motion to the next visit. A miss already moves 384 subpixels upward. The ascent tests home Y minus integer Y against 826 before integration. On reaching the threshold the lift selects the stopped state but a missed standing check executes one last movement. For a zero starting fraction, 551 integrations reach home minus 826.5. With no rider on the stop visit, the final position is home minus 828. With a rider it remains home minus 826.5. Across all 256 initial fractions, the first threshold sample is 826 or 827 integer pixels above home. The extra step always gives 828 integer pixels. VileLift.Advance omits both conditional steps. X3LiftImportTests checks the state after dismounting but samples height before the final call. ID $16 in the eight-slot projectile pool is a two-stage hazard. The stationary subtype 0 periodically creates subtype 1 above the player, with randomized camera-relative X. These falling objects check the player, weapons, the linked lift and terrain. Neither the lift initialization nor AddVileLift in the inspected C# requests this controller. The native spawner uses its initial shaft anchor for admission. The falling child follows a raw address for the moving lift test. A full pool can therefore suppress the entire generator at initialization or just one later drop."
+}

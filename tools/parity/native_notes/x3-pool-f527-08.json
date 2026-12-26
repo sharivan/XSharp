@@ -1,0 +1,677 @@
+{
+  "id": "x3-pool-f527-08",
+  "game": "X3",
+  "title": "Type 1 ID $08, parent tracking and delayed launch",
+  "summary": "The controller follows the parent through +1E, copies its integer position and separates only when parent mode equals 4. Startup selects priority and script by an unsigned comparison against 4. The launch separately tests subtype bit 2. Signed 8.8 velocities start at X=-540 and Y=1065 or 1449. The first detached update subtracts 64 from Y speed before movement, yielding 1001 or 1385. Detached motion and script progression occur on both parities, but only even $09CC performs the submission and out-of-window retirement check. Full queues retain the acceptance byte.",
+  "sources": [
+    "EnemyExtractor/RomImage.cs",
+    "docs/parity/native-code/x3/x3-actor-helit.md",
+    "docs/parity/native-code/x3/x3-actor-hanging-rock.md",
+    "docs/parity/native-code/x3/x3-actor-meta-capsule.md",
+    "docs/parity/native-code/x3/x3-air-dash.md",
+    "docs/parity/native-code/x3/x3-additional-checkpoints-00.md"
+  ],
+  "blocks": [
+    {
+      "at": "80DB17",
+      "m": 8,
+      "x": 8,
+      "count": 4,
+      "role": "Slot dispatch",
+      "notes": {
+        "80DB1B": "Double +0A and select the program-bank word."
+      }
+    },
+    {
+      "at": "80DB3E",
+      "m": 8,
+      "x": 8,
+      "count": 4,
+      "role": "Slot dispatch",
+      "notes": {
+        "80DB42": "Double +0A and select the program-bank word."
+      }
+    },
+    {
+      "at": "80F5D7",
+      "m": 8,
+      "x": 8,
+      "count": 2,
+      "role": "Bank $80 veneer",
+      "notes": {
+        "80F5D7": "Return from a long call before the local RTS."
+      }
+    },
+    {
+      "at": "80DB07",
+      "m": 8,
+      "x": 8,
+      "count": 8,
+      "role": "Normal 32-byte slot sweep",
+      "notes": {
+        "80DB09": "Set D to $1818 for first of 40 slots.",
+        "80DB11": "Skip inactive slots.",
+        "80DB15": "Clear bit 7 in +0E before dispatch."
+      }
+    },
+    {
+      "at": "80DB1E",
+      "m": 8,
+      "x": 8,
+      "count": 7,
+      "role": "Advance normal sweep",
+      "notes": {
+        "80DB24": "Stop before $1D18, restoring both registers to byte width."
+      }
+    },
+    {
+      "at": "80DB2C",
+      "m": 8,
+      "x": 8,
+      "count": 9,
+      "role": "Alternate sweep",
+      "notes": {
+        "80DB38": "Here only negative +00 runs the controller. Other nonzero slots take the +0E test instead."
+      }
+    },
+    {
+      "at": "80DB45",
+      "m": 8,
+      "x": 8,
+      "count": 1,
+      "role": "Skip alternate fallback",
+      "notes": {
+        "80DB45": "Dispatched slots advance directly."
+      }
+    },
+    {
+      "at": "80DB47",
+      "m": 8,
+      "x": 8,
+      "count": 10,
+      "role": "Alternate fallback and advance",
+      "notes": {
+        "80DB49": "If +0E is negative, submit through $02:D636.",
+        "80DB55": "Use the same exclusive limit and stride."
+      }
+    },
+    {
+      "at": "02D928",
+      "m": 8,
+      "x": 8,
+      "count": 6,
+      "role": "Free short slot",
+      "notes": {
+        "02D92A": "Clear three words starting at +00, +02 and +0E, leaving the old ID and coordinates."
+      }
+    },
+    {
+      "at": "02F19E",
+      "m": 8,
+      "x": 8,
+      "count": 3,
+      "role": "Type 1 ID $08 mode dispatch",
+      "notes": {
+        "02F19E": "Force byte widths independently of the caller.",
+        "02F1A2": "Use raw even +01 as byte displacement."
+      }
+    },
+    {
+      "at": "02F1AB",
+      "m": 8,
+      "x": 8,
+      "count": 7,
+      "role": "Lower subtype setup",
+      "notes": {
+        "02F1AF": "Values below 4 select priority offset 6 and script 9."
+      }
+    },
+    {
+      "at": "02F1B9",
+      "m": 8,
+      "x": 8,
+      "count": 11,
+      "role": "Other subtypes and common startup",
+      "notes": {
+        "02F1BB": "Higher values use priority offset 4 and script 1.",
+        "02F1BF": "Install the chosen script.",
+        "02F1C5": "Clear both velocity words.",
+        "02F1CD": "Select mode 2 before the first submission. Parent following starts on a later update."
+      }
+    },
+    {
+      "at": "02F1D3",
+      "m": 8,
+      "x": 8,
+      "count": 2,
+      "role": "Active dispatch",
+      "notes": {
+        "02F1D5": "+02 selects attached or detached behavior."
+      }
+    },
+    {
+      "at": "02F1DC",
+      "m": 8,
+      "x": 8,
+      "count": 16,
+      "role": "Track parent",
+      "notes": {
+        "02F1DE": "Use +1E as a wide index into low WRAM.",
+        "02F1E3": "Copy integer Y then X, retaining local fractions.",
+        "02F1F1": "Only parent mode 4 triggers separation.",
+        "02F1F3": "Prepare launch and change +02 to 2. Movement still waits for the next update.",
+        "02F1FC": "Advance script then submit either way."
+      }
+    },
+    {
+      "at": "02F204",
+      "m": 8,
+      "x": 8,
+      "count": 22,
+      "role": "Detached movement and retirement test",
+      "notes": {
+        "02F20C": "Save both bytes of the parent pointer, then borrow its field for a $0040 acceleration word.",
+        "02F210": "Integrate once with the temporary value.",
+        "02F218": "Restore the original pointer before updating the script.",
+        "02F223": "Bit 0 of $09CC skips both submission and the removal check on this path.",
+        "02F22B": "After submission, any nonzero +0E keeps the child alive.",
+        "02F22F": "Enter mode 4 on zero for cleanup by a later dispatch."
+      }
+    },
+    {
+      "at": "02F232",
+      "m": 8,
+      "x": 8,
+      "count": 1,
+      "role": "Cleanup",
+      "notes": {
+        "02F232": "Transfer to the slot release routine."
+      }
+    },
+    {
+      "at": "02F236",
+      "m": 8,
+      "x": 16,
+      "count": 23,
+      "role": "Compute launch velocities",
+      "notes": {
+        "02F236": "Save the caller's byte A and wide index status before narrowing both.",
+        "02F239": "Select vector record $1D with four bytes per record.",
+        "02F244": "Subtract $0100 from X.",
+        "02F24D": "Add $0280 to Y.",
+        "02F254": "Test only bit 2 of the subtype, independent of the startup threshold.",
+        "02F25C": "Add another $0180 to Y for that bit.",
+        "02F261": "Restore caller width."
+      }
+    },
+    {
+      "at": "02F262",
+      "m": 8,
+      "x": 16,
+      "count": 1,
+      "role": "Local return",
+      "notes": {
+        "02F262": "Resume after computing both velocity words."
+      }
+    },
+    {
+      "at": "02D6F8",
+      "m": 8,
+      "x": 8,
+      "count": 17,
+      "role": "Accelerate before integration",
+      "notes": {
+        "02D707": "Subtract unsigned +1E from signed vertical speed. For this actor it is always 64 during detachment.",
+        "02D715": "Subtract +1F from horizontal speed. This actor passes zero."
+      }
+    },
+    {
+      "at": "02D78F",
+      "m": 16,
+      "x": 8,
+      "count": 25,
+      "role": "Integrate both signed velocities",
+      "notes": {
+        "02D793": "Add X speed into the fraction and low position byte. Propagate carry with sign through +06.",
+        "02D7A9": "Subtract Y speed from the fraction and low position byte. Propagate borrow through +09.",
+        "02D7C0": "Restore saved widths."
+      }
+    },
+    {
+      "at": "02D7C1",
+      "m": 8,
+      "x": 8,
+      "count": 1,
+      "role": "Return to detached action",
+      "notes": {
+        "02D7C1": "The saved flags here came from the byte-width movement call."
+      }
+    },
+    {
+      "at": "02D636",
+      "m": 8,
+      "x": 8,
+      "count": 18,
+      "role": "Submission window",
+      "notes": {
+        "02D645": "Reject unsigned (X minus camera X plus 32) >= 320.",
+        "02D654": "Accept remaining Y only if unsigned (Y minus camera Y plus 32) < 288.",
+        "02D658": "Outside either axis, clear all of +0E."
+      }
+    },
+    {
+      "at": "02D65B",
+      "m": 16,
+      "x": 8,
+      "count": 8,
+      "role": "In-window bookkeeping",
+      "notes": {
+        "02D65F": "Set +0E to $81 before any queue capacity test.",
+        "02D669": "Use priority offset +12 to choose the queue."
+      }
+    },
+    {
+      "at": "02D6B9",
+      "m": 8,
+      "x": 8,
+      "count": 11,
+      "role": "Priority 4",
+      "notes": {
+        "02D6BE": "A full queue of 32 leaves $81 intact.",
+        "02D6C5": "Write direct page as a word into the selected queue."
+      }
+    },
+    {
+      "at": "02D6CE",
+      "m": 8,
+      "x": 8,
+      "count": 11,
+      "role": "Priority 6",
+      "notes": {
+        "02D6D3": "The 32-entry limit also applies to this queue.",
+        "02D6DA": "Store direct page, not a coordinate snapshot."
+      }
+    },
+    {
+      "at": "07ABED",
+      "m": 8,
+      "x": 8,
+      "count": 14,
+      "role": "Exclude a different pool's ID $08",
+      "notes": {
+        "07ABED": "This writer calls the $40-byte projectile allocator, outside the type 1 pool.",
+        "07AC03": "It also places its parent link at +3E.",
+        "07AC0A": "Numeric ID equality alone would misidentify this writer."
+      }
+    }
+  ],
+  "fields": [
+    {
+      "base": "Short slot at D",
+      "offset": "+$00",
+      "size": 1,
+      "refs": [
+        "80DB0F",
+        "80DB34",
+        "02D92A"
+      ],
+      "meaning": "Active flag. The alternate pass only dispatches negative active values."
+    },
+    {
+      "base": "Short slot at D",
+      "offset": "+$01",
+      "size": 1,
+      "refs": [
+        "02F1A0",
+        "02F1CD",
+        "02F22F"
+      ],
+      "meaning": "Mode offset 0, 2 or 4."
+    },
+    {
+      "base": "Short slot at D",
+      "offset": "+$02",
+      "size": 1,
+      "refs": [
+        "02F1D3",
+        "02F1F8"
+      ],
+      "meaning": "Action 0 follows the parent. Action 2 is detached. The initializer does not explicitly zero this byte."
+    },
+    {
+      "base": "Short slot at D",
+      "offset": "+$05",
+      "size": 2,
+      "refs": [
+        "02F1E8"
+      ],
+      "meaning": "Integer X copied from the owner while attached."
+    },
+    {
+      "base": "Short slot at D",
+      "offset": "+$08",
+      "size": 2,
+      "refs": [
+        "02F1E3"
+      ],
+      "meaning": "Integer Y copied before checking owner mode."
+    },
+    {
+      "base": "Short slot at D",
+      "offset": "+$0A",
+      "size": 1,
+      "refs": [
+        "80DB17",
+        "80DB3E"
+      ],
+      "meaning": "Short-pool ID $08, doubled to offset $10."
+    },
+    {
+      "base": "Short slot at D",
+      "offset": "+$0B",
+      "size": 1,
+      "refs": [
+        "02F1AB",
+        "02F252",
+        "02F254"
+      ],
+      "meaning": "Subtype. Initial script follows the unsigned comparison with 4. Vertical boost uses bit 2, so an input 8 would get script 1 without the boost."
+    },
+    {
+      "base": "Short slot at D",
+      "offset": "+$0E",
+      "size": 1,
+      "refs": [
+        "80DB15",
+        "02F229",
+        "02F22B"
+      ],
+      "meaning": "High bit cleared before normal dispatch. Detached removal checks the whole byte after submission."
+    },
+    {
+      "base": "Short slot at D",
+      "offset": "+$12",
+      "size": 1,
+      "refs": [
+        "02F1B3",
+        "02F1BB"
+      ],
+      "meaning": "Priority offset 6 for low subtypes or 4 for high subtypes."
+    },
+    {
+      "base": "Short slot at D",
+      "offset": "+$1A",
+      "size": 2,
+      "refs": [
+        "02F1C7",
+        "02F247"
+      ],
+      "meaning": "Horizontal signed velocity, initially zero."
+    },
+    {
+      "base": "Short slot at D",
+      "offset": "+$1C",
+      "size": 2,
+      "refs": [
+        "02F1C5",
+        "02F250",
+        "02F25F"
+      ],
+      "meaning": "Vertical signed velocity, initially zero."
+    },
+    {
+      "base": "Short slot at D",
+      "offset": "+$1E",
+      "size": 2,
+      "refs": [
+        "02F1DE",
+        "02F20C",
+        "02F20E",
+        "02F218"
+      ],
+      "meaning": "Parent short address while attached. Temporarily replaced by $0040 during detached movement, then restored."
+    },
+    {
+      "base": "Parent through child +1E",
+      "offset": "+$01",
+      "size": 1,
+      "refs": [
+        "02F1EC",
+        "02F1EF"
+      ],
+      "meaning": "Exact equality to 4 triggers separation. No local check for a free parent."
+    },
+    {
+      "base": "Parent through child +1E",
+      "offset": "+$05",
+      "size": 2,
+      "refs": [
+        "02F1E5"
+      ],
+      "meaning": "Parent world X word."
+    },
+    {
+      "base": "Parent through child +1E",
+      "offset": "+$08",
+      "size": 2,
+      "refs": [
+        "02F1E0"
+      ],
+      "meaning": "Parent world Y word."
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "+$09CC",
+      "size": 1,
+      "refs": [
+        "02F21E",
+        "02F221"
+      ],
+      "meaning": "Mask 1 suppresses detached submission and the zero-flag test without stopping movement or script advancement."
+    },
+    {
+      "base": "ROM bank $06",
+      "offset": "+$E282",
+      "size": 4,
+      "refs": [
+        "02F240",
+        "02F249"
+      ],
+      "meaning": "Fixed entry $1D of the vector table rooted at $E20E. Its signed pair is (-284,425)."
+    },
+    {
+      "base": "Short slot at D",
+      "offset": "+$04",
+      "size": 1,
+      "refs": [
+        "02D791",
+        "02D795"
+      ],
+      "meaning": "Fraction below X. The attachment copy only replaces +05..06."
+    },
+    {
+      "base": "Short slot at D",
+      "offset": "+$07",
+      "size": 1,
+      "refs": [
+        "02D7A7",
+        "02D7AB"
+      ],
+      "meaning": "Fraction below Y. The attachment copy only replaces +08..09."
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "+$00EB",
+      "size": 1,
+      "refs": [
+        "02D6B9",
+        "02D6CA"
+      ],
+      "meaning": "Priority 4 queue count capped at 32."
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "+$00EC",
+      "size": 1,
+      "refs": [
+        "02D6CE",
+        "02D6DF"
+      ],
+      "meaning": "Priority 6 queue count capped at 32."
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "+$07C0",
+      "size": 64,
+      "refs": [
+        "02D6C5"
+      ],
+      "meaning": "Queue of 32 slot addresses for priority 4."
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "+$0800",
+      "size": 64,
+      "refs": [
+        "02D6DA"
+      ],
+      "meaning": "Queue of 32 slot addresses for priority 6."
+    }
+  ],
+  "pointers": [
+    {
+      "at": "80F537",
+      "width": 2,
+      "bank": "80",
+      "use": "80DB1B",
+      "target": "80F5D7",
+      "meaning": "Word at byte displacement $10. Selector $08."
+    },
+    {
+      "at": "80F537",
+      "width": 2,
+      "bank": "80",
+      "use": "80DB42",
+      "target": "80F5D7",
+      "meaning": "Word at byte displacement $10. Selector $08."
+    },
+    {
+      "at": "80F5D8",
+      "width": 3,
+      "target": "02F19E",
+      "use": "80F5D7",
+      "meaning": "Far transfer to the assigned controller"
+    },
+    {
+      "at": "02F1A5",
+      "width": 2,
+      "bank": "02",
+      "use": "02F1A2",
+      "target": "02F1AB",
+      "meaning": "Word at byte displacement $00. Initialize."
+    },
+    {
+      "at": "02F1A7",
+      "width": 2,
+      "bank": "02",
+      "use": "02F1A2",
+      "target": "02F1D3",
+      "meaning": "Word at byte displacement $02. Active."
+    },
+    {
+      "at": "02F1A9",
+      "width": 2,
+      "bank": "02",
+      "use": "02F1A2",
+      "target": "02F232",
+      "meaning": "Word at byte displacement $04. Release."
+    },
+    {
+      "at": "02F1D8",
+      "width": 2,
+      "bank": "02",
+      "use": "02F1D5",
+      "target": "02F1DC",
+      "meaning": "Word at byte displacement $00. Follow parent."
+    },
+    {
+      "at": "02F1DA",
+      "width": 2,
+      "bank": "02",
+      "use": "02F1D5",
+      "target": "02F204",
+      "meaning": "Word at byte displacement $02. Detached motion."
+    },
+    {
+      "at": "02F1F4",
+      "width": 2,
+      "target": "02F236",
+      "use": "02F1F3",
+      "meaning": "Initialize velocity on parent mode 4",
+      "bank": "02"
+    },
+    {
+      "at": "02F211",
+      "width": 3,
+      "target": "02D6F8",
+      "use": "02F210",
+      "meaning": "Run movement with temporary acceleration"
+    },
+    {
+      "at": "02F1C0",
+      "width": 3,
+      "target": "04B967",
+      "use": "02F1BF",
+      "meaning": "Start script for the selected subtype range"
+    },
+    {
+      "at": "02F1FD",
+      "width": 3,
+      "target": "04B94A",
+      "use": "02F1FC",
+      "meaning": "Advance script while attached"
+    },
+    {
+      "at": "02F226",
+      "width": 3,
+      "target": "02D636",
+      "use": "02F225",
+      "meaning": "Submit detached entity and refresh acceptance flags"
+    },
+    {
+      "at": "02F233",
+      "width": 3,
+      "target": "02D928",
+      "use": "02F232",
+      "meaning": "Clear three words in the short slot"
+    },
+    {
+      "at": "02D670",
+      "width": 2,
+      "bank": "02",
+      "use": "02D669",
+      "target": "02D6B9",
+      "meaning": "Word at byte displacement $04. Subtype at least 4."
+    },
+    {
+      "at": "02D672",
+      "width": 2,
+      "bank": "02",
+      "use": "02D669",
+      "target": "02D6CE",
+      "meaning": "Word at byte displacement $06. Subtype below 4."
+    },
+    {
+      "at": "07ABEE",
+      "width": 3,
+      "target": "02D8DE",
+      "use": "07ABED",
+      "meaning": "Distinct $1318..$14D8 projectile slot search with $40-byte stride"
+    }
+  ],
+  "gaps": [
+    "No stage record uses type 1 ID $08. A targeted search of short-slot allocations and immediate ID stores found no confirmed producer. The Helit writer at $07:AC0A belongs to another pool. Parent identity, initialization of +02 and +1E, actual subtype range and behavior after failed allocation remain unresolved.",
+    "Absolute vector data assumes the normal DBR $06. The body does not validate the parent pointer or check for a reused slot. Alternate sweep eligibility and parent lifetime affect whether separation can occur.",
+    "Static controller review only. No live invocation, visible output, exact scene timing or managed parity has been established."
+  ]
+}

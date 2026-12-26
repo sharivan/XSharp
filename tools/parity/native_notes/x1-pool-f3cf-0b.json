@@ -1,0 +1,817 @@
+{
+  "id": "x1-pool-f3cf-0b",
+  "game": "X1",
+  "summary": "Family 1 ID $0B has no static event tuples in the X1 placement set. Four player-code sites call $81:9C66 on marker bits. A successful slot starts at occupancy one, ineligible for a filtered pass until its first normal update sets bit 7. Variant zero refreshes integer player coordinates and requires $0BAA = $0E. Variant one holds its initial position and requires $0BAA = $14. Both test the previous marker before advancing. Counting initialization as pass one and holding the state constant, the four nonterminal durations of variant zero sum to 16 updates, so it loads a terminal marker on pass 17 and releases on 18. Variant one has six such durations totaling 14, reaches terminal on 15 and releases on 16. The terminal duration itself is never counted down by this actor. The bank $81 player table maps $0E to $8651 and $14 to $8904. The XSharp wall analysis and the separate $31 dash dust emitter provide context. The $0B effect uses its own timing and does not apply the dust emitter offset.",
+  "title": "Family 1 effect $0B, player-state filters and asymmetric tracking",
+  "sources": [
+    "MegaEDXCore/Research/mmx1-boomer-kuwanger.json",
+    "docs/parity/x1-capsule-acquisition.md",
+    "tools/parity/extract_x1_wall_source.py",
+    "XSharp/Engine/Entities/Effects/X1DashDust.cs"
+  ],
+  "blocks": [
+    {
+      "at": "80801B",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Install the normal data bank.",
+      "notes": {
+        "80801B": "Prepare bank $86.",
+        "80801E": "PLB establishes the normal data bank. The indirect calls use program bank $80."
+      }
+    },
+    {
+      "at": "80D35B",
+      "count": 19,
+      "m": 8,
+      "x": 8,
+      "role": "Walk family 1 slots from $1928 up to $1D08 exclusive.",
+      "notes": {
+        "80D360": "Set D to the current record.",
+        "80D361": "Select narrow registers before dispatch.",
+        "80D365": "Skip empty records.",
+        "80D369": "Reset bit 7 of +$0E before the handler.",
+        "80D36B": "Read +$0A and double the byte for the $F3CF table.",
+        "80D36F": "Call the bank $80 bridge through the indexed word.",
+        "80D375": "Advance D by $20 for each of the 31 slots."
+      }
+    },
+    {
+      "at": "80D380",
+      "count": 14,
+      "m": 8,
+      "x": 8,
+      "role": "Alternative pass with a high-bit activity filter.",
+      "notes": {
+        "80D386": "Force M8 and X8.",
+        "80D38A": "Empty slots skip both actions.",
+        "80D38C": "Nonzero slots with bit 7 clear skip the actor call.",
+        "80D390": "Clear bit 7 of +$0E before the call.",
+        "80D396": "Use the same word as the normal pass for this ID.",
+        "80D399": "Continue at the common slot increment."
+      }
+    },
+    {
+      "at": "80D39B",
+      "count": 10,
+      "m": 8,
+      "x": 8,
+      "role": "Conditional position check and slot increment.",
+      "notes": {
+        "80D39D": "Skip the position check unless +$0E bit 7 was set.",
+        "80D39F": "Call the common camera-relative check.",
+        "80D3A6": "Advance to the next $20-byte slot.",
+        "80D3AC": "Re-enter while below the end address."
+      }
+    },
+    {
+      "at": "80F48E",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Bridge for family 1 ID $0B.",
+      "notes": {
+        "80F48E": "Long call with the selected slot in D.",
+        "80F492": "Return to the calling slot loop."
+      }
+    },
+    {
+      "at": "81F0C7",
+      "count": 20,
+      "m": 8,
+      "x": 8,
+      "role": "Initialize once and select a sequence.",
+      "notes": {
+        "81F0C9": "Any nonzero phase skips initialization.",
+        "81F0CB": "Advance zero to one.",
+        "81F0CF": "Keep occupancy bits and allow the restricted pass to update this slot.",
+        "81F0D1": "Clear +$18.",
+        "81F0D9": "Preserve bits 4 through 6 and set only bit 1 outside that mask.",
+        "81F0E0": "Copy the player X word.",
+        "81F0E5": "Copy the player Y word.",
+        "81F0EB": "Use selector $60 regardless of variant.",
+        "81F0EF": "Tail-call the sequence selector with +$0B in A. No state check runs this pass."
+      }
+    },
+    {
+      "at": "81F0F3",
+      "count": 14,
+      "m": 8,
+      "x": 8,
+      "role": "Run the active state and test the old marker.",
+      "notes": {
+        "81F0F3": "Read the variant into X. No range check.",
+        "81F0F5": "Nonzero keeps the original coordinates.",
+        "81F0FC": "Refresh X on variant zero.",
+        "81F101": "Refresh Y on variant zero.",
+        "81F108": "Compare $0BAA with $86:DC64,X. Variant zero needs $0E and variant one needs $14.",
+        "81F10B": "Mismatch immediately releases the effect.",
+        "81F10F": "The old marker must be nonnegative to continue.",
+        "81F111": "Release through the common word clears."
+      }
+    },
+    {
+      "at": "81F115",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Survive this update.",
+      "notes": {
+        "81F115": "Call the position check before advancing the sequence.",
+        "81F119": "A newly loaded terminal marker is observed by the actor on the following update."
+      }
+    },
+    {
+      "at": "828398",
+      "count": 6,
+      "m": 8,
+      "x": 8,
+      "role": "Release a slot.",
+      "notes": {
+        "82839A": "Clear occupancy and phase together.",
+        "82839C": "Clear the next two bytes.",
+        "82839E": "Reset the position and marker flags. ID and variant remain until another writer updates them."
+      }
+    },
+    {
+      "at": "819C66",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Request an effect from the shared family 1 pool.",
+      "notes": {
+        "819C66": "Preserve the variant byte in absolute scratch.",
+        "819C69": "Search for an unused slot. Result X is wide."
+      }
+    },
+    {
+      "at": "819C6D",
+      "count": 10,
+      "m": 8,
+      "x": 16,
+      "role": "Install ID, attributes and variant on success.",
+      "notes": {
+        "819C6D": "Allocation failure jumps past all slot writes.",
+        "819C6F": "Set the new occupancy byte to one.",
+        "819C74": "Set the slot ID to $0B.",
+        "819C79": "Copy attributes from the caller direct page.",
+        "819C7F": "Write the selector from scratch into +$0B.",
+        "819C82": "Return narrow indexes on both paths."
+      }
+    },
+    {
+      "at": "848F07",
+      "count": 25,
+      "m": 8,
+      "x": 8,
+      "role": "Resolve duration data for the selected variant.",
+      "notes": {
+        "848F0B": "Save A. Only the low byte is used as a variant.",
+        "848F16": "Double the +$16 selector then add it once more.",
+        "848F1C": "Selector $60 selects the 24-bit pointer at $AF:A120.",
+        "848F29": "Load bank $AF from the high byte of the pointer.",
+        "848F32": "Multiply the variant byte by two.",
+        "848F34": "Relative offsets $0004 and $0015 lead to $AF:CB64 and $AF:CB75.",
+        "848F38": "Commit the new cursor after adding the base. The advance path enters with X8 instead of X16."
+      }
+    },
+    {
+      "at": "848F3A",
+      "count": 13,
+      "m": 16,
+      "x": 16,
+      "role": "Read a duration and the associated control bits.",
+      "notes": {
+        "848F3A": "Both index widths converge here.",
+        "848F3E": "Load the countdown.",
+        "848F44": "Store the second byte as the marker.",
+        "848F4F": "Restore the caller bank.",
+        "848F50": "Restore the status saved on the stack."
+      }
+    },
+    {
+      "at": "848F51",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Return directly to the bridge.",
+      "notes": {
+        "848F51": "Both tail calls inherit the long-call return address and restore M8 and X8."
+      }
+    },
+    {
+      "at": "848EEA",
+      "count": 16,
+      "m": 8,
+      "x": 8,
+      "role": "Advance the countdown on a surviving pass.",
+      "notes": {
+        "848EEE": "Decrement the duration.",
+        "848EF0": "A positive remainder keeps the current marker.",
+        "848EF5": "Reload the timing bank.",
+        "848EFA": "Advance by three bytes on expiry.",
+        "848EFF": "The actor already rejected negative markers, so its normal path takes this branch.",
+        "848F03": "The generic loop displacement is unreachable if the actor marker remained nonnegative."
+      }
+    },
+    {
+      "at": "8280B4",
+      "count": 18,
+      "m": 8,
+      "x": 8,
+      "role": "Position check on active records only.",
+      "notes": {
+        "8280C3": "Horizontal offsets outside [-32,287] fail.",
+        "8280D2": "Within the horizontal range, vertical offsets [-16,239] pass.",
+        "8280D6": "Offscreen simply clears +$0E. The timing call still follows."
+      }
+    },
+    {
+      "at": "8280D9",
+      "count": 8,
+      "m": 16,
+      "x": 8,
+      "role": "In-range continuation.",
+      "notes": {
+        "8280DD": "Set +$0E to $81.",
+        "8280E5": "Negative +$12 selects offset ten.",
+        "8280E7": "Dispatch an in-range record through the common bank $82 table."
+      }
+    },
+    {
+      "at": "80D293",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "Choose the pass in the main scheduler.",
+      "notes": {
+        "80D293": "Read the family 1 filter byte.",
+        "80D296": "Zero selects the ordinary pass.",
+        "80D298": "Otherwise update high-bit slots only.",
+        "80D29B": "Skip the other call."
+      }
+    },
+    {
+      "at": "80D29D",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Unfiltered path.",
+      "notes": {
+        "80D29D": "Run the ordinary pass."
+      }
+    },
+    {
+      "at": "8282D3",
+      "count": 13,
+      "m": 8,
+      "x": 8,
+      "role": "Find the first unused family 1 slot.",
+      "notes": {
+        "8282D5": "Start at the first direct page.",
+        "8282D8": "Read occupancy and phase as one word.",
+        "8282DB": "Both bytes must be zero.",
+        "8282E3": "Stop before the next pool.",
+        "8282EA": "No slot returns A8 = 1 and Z clear, with indexes still wide."
+      }
+    },
+    {
+      "at": "82833B",
+      "count": 2,
+      "m": 16,
+      "x": 16,
+      "role": "Return the slot in X.",
+      "notes": {
+        "82833B": "Set M and Z, leaving both indexes wide."
+      }
+    },
+    {
+      "at": "818703",
+      "count": 5,
+      "m": 8,
+      "x": 8,
+      "role": "First tracking request site.",
+      "notes": {
+        "818703": "Read the caller marker byte.",
+        "818706": "Bit zero clear skips the request.",
+        "81870A": "Tail-call the helper with variant zero."
+      }
+    },
+    {
+      "at": "81870D",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "No tracking request.",
+      "notes": {
+        "81870D": "Return to the calling player routine."
+      }
+    },
+    {
+      "at": "818F1E",
+      "count": 5,
+      "m": 8,
+      "x": 8,
+      "role": "Second tracking request site.",
+      "notes": {
+        "818F1E": "Test the caller marker low bit.",
+        "818F21": "Skip when clear.",
+        "818F25": "Tail-call with variant zero."
+      }
+    },
+    {
+      "at": "818F28",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Second no-request return.",
+      "notes": {
+        "818F28": "Return without allocation."
+      }
+    },
+    {
+      "at": "818992",
+      "count": 6,
+      "m": 8,
+      "x": 8,
+      "role": "First stationary request site.",
+      "notes": {
+        "818992": "BIT transfers marker bit 6 to V.",
+        "818994": "Skip allocation when clear.",
+        "818998": "Call the helper with variant one.",
+        "81899D": "Continue with the same tail on either path."
+      }
+    },
+    {
+      "at": "81911D",
+      "count": 6,
+      "m": 8,
+      "x": 8,
+      "role": "Second stationary request site.",
+      "notes": {
+        "819123": "Request variant one.",
+        "819126": "Advance the caller sequence after the optional request.",
+        "81911D": "Test marker bit 6.",
+        "81911F": "Skip the helper when clear."
+      }
+    },
+    {
+      "at": "82A03D",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Disambiguate another store of ID $0B.",
+      "notes": {
+        "82A03D": "The store at $82:A04F follows a different allocator."
+      }
+    },
+    {
+      "at": "828358",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Different search range.",
+      "notes": {
+        "82835A": "This search starts at $1428, outside the $1928 family 1 pool."
+      }
+    },
+    {
+      "at": "82A041",
+      "count": 7,
+      "m": 8,
+      "x": 16,
+      "role": "Different ID namespace.",
+      "notes": {
+        "82A041": "Skip indexed writes on allocation failure.",
+        "82A04F": "This $0B goes to a separate pool."
+      }
+    },
+    {
+      "at": "81829C",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Resolve the required player states independently of the effect pool.",
+      "notes": {
+        "81829C": "Player +$02 is already an even byte offset.",
+        "81829E": "Index the bank $81 player state table."
+      }
+    },
+    {
+      "at": "819680",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "Enter player state $0E.",
+      "notes": {
+        "819682": "Choose the state required by effect variant zero.",
+        "819684": "Reset the player substate."
+      }
+    },
+    {
+      "at": "8196BB",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "Enter player state $14.",
+      "notes": {
+        "8196BD": "Choose the state required by variant one.",
+        "8196BF": "Reset the player substate."
+      }
+    },
+    {
+      "at": "819D5D",
+      "count": 10,
+      "m": 8,
+      "x": 8,
+      "role": "Corroborate the player direct page.",
+      "notes": {
+        "819D60": "Load $0BA8, placing +$02 at $0BAA.",
+        "819D63": "Select that direct page in a player helper.",
+        "819D6E": "Restore D."
+      }
+    }
+  ],
+  "fields": [
+    {
+      "base": "Child direct page",
+      "offset": "+$00",
+      "size": 1,
+      "meaning": "Occupancy. The spawner increments a free byte. Initialization sets bit 7 to enable the filtered pass.",
+      "refs": [
+        "819C6F",
+        "81F0CF",
+        "80D363",
+        "80D388",
+        "82839A"
+      ]
+    },
+    {
+      "base": "Child direct page",
+      "offset": "+$01",
+      "size": 1,
+      "meaning": "Initialization latch set to one once. Cleared on release.",
+      "refs": [
+        "81F0C7",
+        "81F0CB",
+        "82839A"
+      ]
+    },
+    {
+      "base": "Child direct page",
+      "offset": "+$05",
+      "size": 2,
+      "meaning": "Horizontal integer coordinate. Variant zero updates it from the player, variant one keeps the original sample.",
+      "refs": [
+        "81F0E0",
+        "81F0FC",
+        "8280B7"
+      ]
+    },
+    {
+      "base": "Child direct page",
+      "offset": "+$08",
+      "size": 2,
+      "meaning": "Vertical integer coordinate, subject to the same sample rule.",
+      "refs": [
+        "81F0E5",
+        "81F101",
+        "8280C6"
+      ]
+    },
+    {
+      "base": "Child direct page",
+      "offset": "+$0A",
+      "size": 1,
+      "meaning": "ID $0B in the $F3CF dispatch pool.",
+      "refs": [
+        "819C74",
+        "80D36B",
+        "80D392"
+      ]
+    },
+    {
+      "base": "Child direct page",
+      "offset": "+$0B",
+      "size": 1,
+      "meaning": "One variant controls both the sequence and the required player-state byte. Any nonzero value suppresses tracking.",
+      "refs": [
+        "819C7F",
+        "81F0ED",
+        "81F0F3",
+        "81F108"
+      ]
+    },
+    {
+      "base": "Child direct page",
+      "offset": "+$0E",
+      "size": 1,
+      "meaning": "Visibility byte. Bit 7 participates in the restricted pass independently of +$00 bit 7.",
+      "refs": [
+        "80D369",
+        "80D390",
+        "80D39B",
+        "8280D6",
+        "8280DD",
+        "82839E"
+      ]
+    },
+    {
+      "base": "Child direct page",
+      "offset": "+$0F",
+      "size": 1,
+      "meaning": "Sequence marker. A set bit 7 at the start of active logic causes immediate release.",
+      "refs": [
+        "81F10D",
+        "848F44",
+        "82839E"
+      ]
+    },
+    {
+      "base": "Child direct page",
+      "offset": "+$11",
+      "size": 1,
+      "meaning": "Caller attributes reduced to (value & $70) | $02 during initialization.",
+      "refs": [
+        "819C79",
+        "81F0D3",
+        "81F0D9"
+      ]
+    },
+    {
+      "base": "Child direct page",
+      "offset": "+$13",
+      "size": 1,
+      "meaning": "Entry duration decremented once per active update that passes both release tests.",
+      "refs": [
+        "848F3E",
+        "848EEE"
+      ]
+    },
+    {
+      "base": "Child direct page",
+      "offset": "+$14",
+      "size": 2,
+      "meaning": "Current timing pointer in bank $AF. The normal path advances three bytes per expired entry.",
+      "refs": [
+        "848F20",
+        "848F38",
+        "848EF8"
+      ]
+    },
+    {
+      "base": "Child direct page",
+      "offset": "+$16",
+      "size": 1,
+      "meaning": "Fixed selector $60, multiplied by three to select a long pointer.",
+      "refs": [
+        "81F0EB",
+        "848F0E"
+      ]
+    },
+    {
+      "base": "Child direct page",
+      "offset": "+$18",
+      "size": 1,
+      "meaning": "Cleared on initialization.",
+      "refs": [
+        "81F0D1"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$0000",
+      "size": 1,
+      "meaning": "Absolute scratch for the variant on either side of the slot search.",
+      "refs": [
+        "819C66",
+        "819C7C"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$0BAA",
+      "size": 1,
+      "meaning": "Current player state required to match the variant byte table.",
+      "refs": [
+        "81F105",
+        "81F108"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$0BAD",
+      "size": 2,
+      "meaning": "Integer player X.",
+      "refs": [
+        "81F0DD",
+        "81F0F9"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$0BB0",
+      "size": 2,
+      "meaning": "Integer player Y.",
+      "refs": [
+        "81F0E2",
+        "81F0FE"
+      ]
+    },
+    {
+      "base": "ROM bank $86",
+      "offset": "$DC64",
+      "size": 2,
+      "meaning": "Expected states $0E and $14 at byte indexes zero and one, assuming the normal startup DBR.",
+      "refs": [
+        "81F108"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$1F17",
+      "size": 1,
+      "meaning": "Main scheduler filter byte. Nonzero sends family 1 to the restricted pass.",
+      "refs": [
+        "80D293"
+      ]
+    },
+    {
+      "base": "Caller direct page",
+      "offset": "+$0F",
+      "size": 1,
+      "meaning": "Caller markers tested before spawning. Two sites test bit zero for variant zero. Two others test bit six for variant one.",
+      "refs": [
+        "818703",
+        "818F1E",
+        "818992",
+        "81911D"
+      ]
+    },
+    {
+      "base": "Caller direct page",
+      "offset": "+$11",
+      "size": 1,
+      "meaning": "Attribute source before the child applies its own mask.",
+      "refs": [
+        "819C77"
+      ]
+    },
+    {
+      "base": "Player direct page",
+      "offset": "+$02",
+      "size": 1,
+      "meaning": "State byte at $0BAA when D is $0BA8. The player dispatcher indexes this byte directly.",
+      "refs": [
+        "81829C",
+        "819682",
+        "8196BD"
+      ]
+    }
+  ],
+  "pointers": [
+    {
+      "at": "80F3E5",
+      "width": 2,
+      "bank": "80",
+      "target": "80F48E",
+      "use": "80D36F",
+      "meaning": "Normal pass, indexed by twice ID $0B."
+    },
+    {
+      "at": "80F3E5",
+      "width": 2,
+      "bank": "80",
+      "target": "80F48E",
+      "use": "80D396",
+      "meaning": "Restricted pass uses the same dispatch word."
+    },
+    {
+      "at": "80F48F",
+      "width": 3,
+      "target": "81F0C7",
+      "use": "80F48E",
+      "meaning": "Long operand of the family 1 bridge."
+    },
+    {
+      "at": "81F0F0",
+      "width": 3,
+      "target": "848F07",
+      "use": "81F0EF",
+      "meaning": "Initialize the timing sequence."
+    },
+    {
+      "at": "81F112",
+      "width": 3,
+      "target": "828398",
+      "use": "81F111",
+      "meaning": "Common release."
+    },
+    {
+      "at": "81F116",
+      "width": 3,
+      "target": "8280B4",
+      "use": "81F115",
+      "meaning": "Position check."
+    },
+    {
+      "at": "81F11A",
+      "width": 3,
+      "target": "848EEA",
+      "use": "81F119",
+      "meaning": "Advance the timing sequence."
+    },
+    {
+      "at": "819C6A",
+      "width": 3,
+      "target": "8282D3",
+      "use": "819C69",
+      "meaning": "Pool search returning a slot address in wide X."
+    },
+    {
+      "at": "AFA120",
+      "width": 3,
+      "target": "AFCB60",
+      "use": "848F1C",
+      "meaning": "Sequence base read as a word plus the bank loaded by $84:8F24."
+    },
+    {
+      "at": "80D299",
+      "width": 2,
+      "bank": "80",
+      "target": "80D380",
+      "use": "80D298",
+      "meaning": "Filtered family 1 pass."
+    },
+    {
+      "at": "80D29E",
+      "width": 2,
+      "bank": "80",
+      "target": "80D35B",
+      "use": "80D29D",
+      "meaning": "Ordinary family 1 pass."
+    },
+    {
+      "at": "81870B",
+      "width": 2,
+      "bank": "81",
+      "target": "819C66",
+      "use": "81870A",
+      "meaning": "Tail request for variant zero."
+    },
+    {
+      "at": "818F26",
+      "width": 2,
+      "bank": "81",
+      "target": "819C66",
+      "use": "818F25",
+      "meaning": "Second variant zero tail request."
+    },
+    {
+      "at": "818999",
+      "width": 2,
+      "bank": "81",
+      "target": "819C66",
+      "use": "818998",
+      "meaning": "Variant one request."
+    },
+    {
+      "at": "819124",
+      "width": 2,
+      "bank": "81",
+      "target": "819C66",
+      "use": "819123",
+      "meaning": "Second variant one request."
+    },
+    {
+      "at": "82A03E",
+      "width": 3,
+      "target": "828358",
+      "use": "82A03D",
+      "meaning": "Separate allocator, excluded from family 1."
+    },
+    {
+      "at": "8182AF",
+      "width": 2,
+      "bank": "81",
+      "target": "818651",
+      "use": "81829E",
+      "meaning": "Player state $0E handler."
+    },
+    {
+      "at": "8182B5",
+      "width": 2,
+      "bank": "81",
+      "target": "818904",
+      "use": "81829E",
+      "meaning": "Player state $14 handler."
+    }
+  ],
+  "gaps": [
+    "The indexed compare assumes the usual startup DBR $86. The two observed variants do not establish valid behavior for any other caller-supplied byte.",
+    "The caller markers are level tests. These paths do not retry allocation on failure, but a later update could independently request another slot. Timing totals assume uninterrupted dispatch, stable player state and no outside writes.",
+    "Local research corroborates the family 1 pool. These variant timings and guards come from the supplied X1 image. No emulator, rendering or controller parity test was run.",
+    "The two player vectors and four request sites establish state-dependent tracking. Specific visual naming and indirect entry paths remain open."
+  ]
+}

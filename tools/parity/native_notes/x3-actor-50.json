@@ -1,0 +1,1798 @@
+{
+  "id": "x3-actor-50",
+  "game": "X3",
+  "title": "Maoh the Giant, type 3 actor $50 and its linked parts",
+  "summary": "USA X3. The boss catalog matches both ID $50 and entry $02:E7DE. Stage $00 native event 93 is the only extracted placement. Walking the stream at $3C:CE6B finds group $D1 and its record at $3C:D127, type 3, ID $50, subtype 0, Y $0170, packed X $9A20 (flags 4, X $1A20). The package stores an original_object at (6688,368). The controller waits for resource selector 6, relocates the body to (6912,472), and can allocate two leaders and six followers with the same ID in the ordinary slot pool. The parent owns HP fill, a choice between oscillation and a directed or random attack, and the final transition. Parts relay motion through parent bytes and a slot address. The analysis uses mirrored bank $80 for the ordinary dispatcher, program bank $02 for its controller tables and the scheduler's normal DBR $06 for actor data. This is static evidence.",
+  "sources": [
+    "docs/bosses/X3.md",
+    "EnemyExtractor/RomImage.cs",
+    "XSharp.LevelSandbox/Assets/Levels/X3/00.xlevel",
+    "docs/parity/native-code/x3/x3-proximity.md",
+    "docs/parity/native-code/x3/x3-checkpoint-loader.md",
+    "docs/parity/native-code/x3/x3-additional-checkpoints-00.md",
+    "docs/parity/native-code/x3/x3-actor-blady.md",
+    "docs/parity/native-code/x3/x3-boss-damage.md"
+  ],
+  "gaps": [
+    "The event and checkpoint bytes do not establish the live route, activation time, camera values or the writer that satisfies $7F:CDA0 during this encounter.",
+    "Slot order, exhaustion, resulting part counts, collision outcomes and the next scene need runtime verification. An unallocated leader could leave an attack waiting on its completion signal.",
+    "The review follows control and coordinates. It leaves downstream environment changes, animation contents and the script at $0CC8 outside scope.",
+    "The two empty action slots at $0E and $10 have no demonstrated writers in this controller. The common post-action path would treat $10 as linked."
+  ],
+  "blocks": [
+    {
+      "at": "80DD10",
+      "count": 12,
+      "m": 8,
+      "x": 8,
+      "role": "Dispatch with D at an active $40-byte slot and byte indices.",
+      "notes": {
+        "80DD14": "Save previous integer X and Y.",
+        "80DD1E": "Clear the high bit of +$0E.",
+        "80DD22": "ID $50 becomes byte offset $A0.",
+        "80DD24": "Read a program-bank word at $80:FACF."
+      }
+    },
+    {
+      "at": "80FC97",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Long call through the type 3 bridge.",
+      "notes": {
+        "80FC97": "Retain the caller's D. The controller returns with RTL.",
+        "80FC9B": "Return to the slot scan at $80:DCCF. RTS is width independent."
+      }
+    },
+    {
+      "at": "02E7DE",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Dispatch by primary state.",
+      "notes": {
+        "02E7DE": "Set both widths to eight bits.",
+        "02E7E2": "Three observed even offsets index bank-$02 words. No local bounds check."
+      }
+    },
+    {
+      "at": "02E7EB",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Split the two initialization visits.",
+      "notes": {
+        "02E7ED": "Use +$02 directly as a byte offset."
+      }
+    },
+    {
+      "at": "02E7F4",
+      "count": 13,
+      "m": 8,
+      "x": 8,
+      "role": "Wait for resources and check completion.",
+      "notes": {
+        "02E7F9": "Other selectors return with setup still pending.",
+        "02E7FE": "A nonzero latch skips construction.",
+        "02E800": "Call the shared player-state helper.",
+        "02E807": "Only a nonzero $1F39 requests the optional command.",
+        "02E811": "Defer assembly to the next visit."
+      }
+    },
+    {
+      "at": "02E814",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Bypass a completed encounter.",
+      "notes": {
+        "02E814": "Increment $1F36 before retirement.",
+        "02E817": "The tail clears slot words +$00, +$02 and +$0E."
+      }
+    },
+    {
+      "at": "02E81B",
+      "count": 39,
+      "m": 8,
+      "x": 8,
+      "role": "Construct the body and try both part batches.",
+      "notes": {
+        "02E81B": "With DBR $06, $E28E + 5 * ($50 - 1) = $E419. The row selects assembly $45, key $48, contact 1, HP $20 and receiver $10. The helper ends in byte mode.",
+        "02E821": "Keep the receiver for entry and flash recovery.",
+        "02E832": "Start HP at zero.",
+        "02E842": "Replace the placement X and retain the unadjusted copy.",
+        "02E84E": "Select the body descriptor.",
+        "02E853": "Pass $1B00 in word A. This PHP/PLP helper can set $0A88 and $1F1D.",
+        "02E85D": "Attempt indices 1 then 0.",
+        "02E864": "Attempt indices 2 through 7 even if the first batch stopped early.",
+        "02E869": "Activate and clear action and exit selector.",
+        "02E871": "Select sequence 2."
+      }
+    },
+    {
+      "at": "00A1E7",
+      "count": 2,
+      "m": 8,
+      "x": 16,
+      "role": "Cross-check the setup gate against the checkpoint loader.",
+      "notes": {
+        "00A1E7": "DBR $06. Stage 00 row $001E, index 6 gives displacement $0148 and record $06:AA2C. Its first byte is 6.",
+        "00A1EA": "Stage 00 selectors 0 through 6 are 0, 0, 5, $0E, 0, $0A, 6. Later writers may replace this value."
+      }
+    },
+    {
+      "at": "02EF5C",
+      "count": 11,
+      "m": 8,
+      "x": 8,
+      "role": "Construct up to two leaders.",
+      "notes": {
+        "02EF60": "$02:D8A7 scans word +$00 for zero from $0D18 to below $10D8, stride $40. Returns A8 and X16, Z set on success.",
+        "02EF64": "A full pool ends this batch without rolling back earlier slots.",
+        "02EF6B": "Action $12 selects the independent leader path.",
+        "02EF70": "Counter 1, 0, then stop at $FF."
+      }
+    },
+    {
+      "at": "02EF75",
+      "count": 13,
+      "m": 8,
+      "x": 8,
+      "role": "Construct six possible followers.",
+      "notes": {
+        "02EF7B": "Failure preserves the current counter until the body writes it again.",
+        "02EF82": "Action $14 selects the follower path.",
+        "02EF8B": "Counter values 2 through 7. Complete success clears the counter."
+      }
+    },
+    {
+      "at": "02EF92",
+      "count": 28,
+      "m": 8,
+      "x": 16,
+      "role": "Write the shared slot header and backlink.",
+      "notes": {
+        "02EF94": "Mark the slot active while D still addresses the body.",
+        "02EFA1": "Copy the part number into its subtype.",
+        "02EFA6": "Start at primary state 2 to bypass body setup.",
+        "02EFB0": "Parity selects one of two signed word offsets.",
+        "02EFB9": "DBR $06. $FFB0 and $0050 yield $1AB0 for even and $1B50 for odd indices.",
+        "02EFC4": "Copy body Y.",
+        "02EFCD": "Read the body's direct page register as a word.",
+        "02EFCE": "Child +$3E gets the parent's low WRAM address."
+      }
+    },
+    {
+      "at": "02EFD4",
+      "count": 15,
+      "m": 8,
+      "x": 16,
+      "role": "Reset a part to its side and match current body height.",
+      "notes": {
+        "02EFDA": "Reuse the parity mapping from construction.",
+        "02EFE8": "Refresh raw X too.",
+        "02EFEA": "Read the linked body's Y."
+      }
+    },
+    {
+      "at": "02E876",
+      "count": 13,
+      "m": 8,
+      "x": 8,
+      "role": "Prepare the common action call.",
+      "notes": {
+        "02E87A": "Restore raw X so the previous scroll adjustment cannot accumulate.",
+        "02E885": "Keep only nine bits of foreground camera X.",
+        "02E88F": "Keep only eight bits of background X.",
+        "02E897": "JSR through 11 program-bank words. +$02 is already doubled."
+      }
+    },
+    {
+      "at": "02E89A",
+      "count": 29,
+      "m": 8,
+      "x": 8,
+      "role": "Transform X, refresh visibility and sequence, then handle body hits.",
+      "notes": {
+        "02E89A": "Shown at byte A/X. Actions 0 and 2 can also return word A. A departing part may retain word indices through the early return. REP forces word A and clears carry.",
+        "02E89E": "Save post-action raw X.",
+        "02E8A9": "Effective X = raw X + ($1E5D & $1FF) - ($1E9D & $FF) modulo 65536.",
+        "02E8AF": "A nonzero +$3B skips the remaining active work.",
+        "02E8B1": "Test the effective coordinates against the camera.",
+        "02E8BD": "Use the updated action. Values below 8 skip hit processing.",
+        "02E8C3": "Actions at least $10 take the linked path.",
+        "02E8CA": "Advance the flash count and restore $1F57 on expiry.",
+        "02E8D2": "Zero from the weapon test leaves the body unchanged.",
+        "02E8D4": "A negative result starts exit.",
+        "02E8DC": "A positive result sets receiver 1 for the $3C-count flash."
+      }
+    },
+    {
+      "at": "02E8E0",
+      "count": 14,
+      "m": 8,
+      "x": 8,
+      "role": "Handle linked part interaction and mirror the body.",
+      "notes": {
+        "02E8E4": "Substate below 4 skips interaction.",
+        "02E8EA": "Action $14 skips both collision calls even in motion.",
+        "02E8EC": "Check player contact before weapon contact.",
+        "02E8F8": "Copy the linked actor's current attributes.",
+        "02E8E8": "The observed moving parts are leaders ($12) and followers ($14)."
+      }
+    },
+    {
+      "at": "02E900",
+      "count": 7,
+      "m": 8,
+      "x": 8,
+      "role": "Enter the primary exit dispatcher.",
+      "notes": {
+        "02E902": "Switch the body to primary 4.",
+        "02E90A": "Clear the progress byte observed by separating parts."
+      }
+    },
+    {
+      "at": "02E923",
+      "count": 17,
+      "m": 8,
+      "x": 8,
+      "role": "Register the body only after both entry gates pass.",
+      "notes": {
+        "02E92B": "Wait while the player X comparison against $1AFE is negative.",
+        "02E934": "Also require the low byte at $7F:CDA0.",
+        "02E937": "Write D to the two-byte boss slot reference.",
+        "02E93E": "Begin the rise. The earlier branches can return with A16."
+      }
+    },
+    {
+      "at": "02E94B",
+      "count": 12,
+      "m": 8,
+      "x": 8,
+      "role": "Raise the body by one pixel per visit.",
+      "notes": {
+        "02E953": "An extra request runs when the low five counter bits vanish.",
+        "02E961": "Transition on Y below $013C, first $013B from the setup position.",
+        "02E965": "Increment the background parameter as Y falls numerically.",
+        "02E958": "This call site resumes with a word comparison against $013C."
+      }
+    },
+    {
+      "at": "02E969",
+      "count": 8,
+      "m": 16,
+      "x": 8,
+      "role": "Arm the fill after 157 one-pixel steps.",
+      "notes": {
+        "02E96D": "Restart at count 2.",
+        "02E971": "Select action 4 and sequence 3."
+      }
+    },
+    {
+      "at": "02E97A",
+      "count": 12,
+      "m": 8,
+      "x": 8,
+      "role": "Increment HP on alternate visits.",
+      "notes": {
+        "02E97C": "Return until the divider reaches zero.",
+        "02E986": "Test before adding. HP 32 takes 64 visits and the transition follows on visit 66."
+      }
+    },
+    {
+      "at": "02E992",
+      "count": 12,
+      "m": 8,
+      "x": 8,
+      "role": "Complete entry and release the player-state gate.",
+      "notes": {
+        "02E9A0": "Action 6 selects the next behavior.",
+        "02E9A5": "Restore the initial receiver.",
+        "02E9A7": "On the ordinary $0CD3 bit-6-clear path this helper clears $1F1D."
+      }
+    },
+    {
+      "at": "02E9B2",
+      "count": 16,
+      "m": 8,
+      "x": 8,
+      "role": "Try an oscillation, at most twice in succession.",
+      "notes": {
+        "02E9B2": "The PHP/PLP helper advances $09D6..$09D7 and returns a sample.",
+        "02E9B8": "An odd sample chooses an attack.",
+        "02E9BF": "At two repetitions force an attack even after an even sample.",
+        "02E9C6": "Seed a 96-visit minimum, zero vertical speed and set increment $10.",
+        "02E9D2": "Select action $0C."
+      }
+    },
+    {
+      "at": "02E9D5",
+      "count": 17,
+      "m": 8,
+      "x": 8,
+      "role": "Reset the repetition count and choose an attack.",
+      "notes": {
+        "02E9DE": "A fresh even sample selects the aimed path.",
+        "02E9E7": "The other path gives the body vector (0,$0400).",
+        "02E9F7": "Set bit 7 and a random side bit, then clear the body phase."
+      }
+    },
+    {
+      "at": "02E9FC",
+      "count": 39,
+      "m": 8,
+      "x": 8,
+      "role": "Build the aimed vector.",
+      "notes": {
+        "02EA00": "Choose a side by player X.",
+        "02EA0E": "Subtract the signed side offset since the opposite parity moves.",
+        "02EA1B": "Save the camera-adjusted origin X, followed by body Y and player X/Y in four words.",
+        "02EA2F": "Direction helper uses the two coordinate pairs.",
+        "02EA3A": "Byte index into four-byte vector rows under DBR $06.",
+        "02EA3F": "Double X speed.",
+        "02EA4B": "Store the magnitude of twice the vertical component."
+      }
+    },
+    {
+      "at": "02EA50",
+      "count": 7,
+      "m": 8,
+      "x": 8,
+      "role": "Choose the command side by player position.",
+      "notes": {
+        "02EA5A": "X below $1B80 selects bit 0 set."
+      }
+    },
+    {
+      "at": "02EA60",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "Publish the attack command.",
+      "notes": {
+        "02EA62": "Both paths set the busy bit."
+      }
+    },
+    {
+      "at": "02EA68",
+      "count": 5,
+      "m": 8,
+      "x": 8,
+      "role": "Wait for the leader to release the command.",
+      "notes": {
+        "02EA6A": "Stay in action 8 or $0A until +$0B becomes zero."
+      }
+    },
+    {
+      "at": "02EA71",
+      "count": 30,
+      "m": 8,
+      "x": 8,
+      "role": "Reverse vertical acceleration near unit speed.",
+      "notes": {
+        "02EA7E": "Compare absolute speed with $0100.",
+        "02EA82": "Toggle the low increment between $10 and $F0.",
+        "02EA91": "Sign-extend the increment.",
+        "02EA9B": "Apply vertical velocity by subtraction.",
+        "02EAA8": "Adjust the low background byte by previous Y minus current Y.",
+        "02EAAD": "Only test the return height on visits that begin at count zero."
+      }
+    },
+    {
+      "at": "02EAB2",
+      "count": 9,
+      "m": 8,
+      "x": 8,
+      "role": "Finish oscillation at the entry height.",
+      "notes": {
+        "02EAB4": "Compare only the low byte with $3B.",
+        "02EABC": "Set the low background byte to $8D and return to selection."
+      }
+    },
+    {
+      "at": "02EAC4",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Shared empty action.",
+      "notes": {
+        "02EAC4": "Two slots immediately return to the common post-action work."
+      }
+    },
+    {
+      "at": "02EBB8",
+      "count": 9,
+      "m": 8,
+      "x": 8,
+      "role": "Give body defeat priority over leader motion.",
+      "notes": {
+        "02EBBF": "Read the primary state through +$3E.",
+        "02EBC7": "On body state 4 choose exit offset 6. The early RTS leaves X16."
+      }
+    },
+    {
+      "at": "02EBCA",
+      "count": 5,
+      "m": 8,
+      "x": 16,
+      "role": "Call a leader phase, then clear the work gate.",
+      "notes": {
+        "02EBCE": "The five phase words are indexed by +$03.",
+        "02EBD1": "A leader clears +$3B even after the shared idle path set it."
+      }
+    },
+    {
+      "at": "02EBDE",
+      "count": 21,
+      "m": 8,
+      "x": 8,
+      "role": "Configure a leader, then immediately enter shared idle.",
+      "notes": {
+        "02EBEC": "Set receiver $0D.",
+        "02EBF8": "Three rotations move subtype bit 0 to attribute bit 6.",
+        "02EC07": "Phase 2 can respond to a command on the same visit."
+      }
+    },
+    {
+      "at": "02EC09",
+      "count": 8,
+      "m": 8,
+      "x": 8,
+      "role": "Read the body command through the backlink.",
+      "notes": {
+        "02EC12": "No command sets the gate and reattaches the part.",
+        "02EC18": "Tail call. The leader wrapper clears the gate, while a follower retains it."
+      }
+    },
+    {
+      "at": "02EC1B",
+      "count": 6,
+      "m": 8,
+      "x": 16,
+      "role": "Compare the command side against subtype parity.",
+      "notes": {
+        "02EC1F": "Only opposite parity proceeds to motion."
+      }
+    },
+    {
+      "at": "02EC28",
+      "count": 14,
+      "m": 8,
+      "x": 16,
+      "role": "Begin travel and scale a negative horizontal component.",
+      "notes": {
+        "02EC2A": "Phase 4 is outbound.",
+        "02EC3A": "Scale magnitude by pair, then restore sign."
+      }
+    },
+    {
+      "at": "02EC48",
+      "count": 4,
+      "m": 16,
+      "x": 16,
+      "role": "Scale a nonnegative horizontal component.",
+      "notes": {
+        "02EC4B": "The scaler restores the parent slot in X."
+      }
+    },
+    {
+      "at": "02EC53",
+      "count": 8,
+      "m": 16,
+      "x": 16,
+      "role": "Scale and negate vertical speed before reattaching for launch.",
+      "notes": {
+        "02EC56": "The shared scaler operates on word $0000.",
+        "02EC65": "This entry to $EFD4 has A16 and X16. Its first REP makes both word-sized."
+      }
+    },
+    {
+      "at": "02EC68",
+      "count": 29,
+      "m": 8,
+      "x": 8,
+      "role": "Advance a leader and test its effective coordinates.",
+      "notes": {
+        "02EC6A": "Count each outbound step.",
+        "02EC74": "Preserve local X while applying the camera difference.",
+        "02EC87": "At X >= $1C00 begin the wait directly.",
+        "02EC8E": "Likewise below Y $0100.",
+        "02EC95": "Y >= $0184 takes the impact path.",
+        "02EC9D": "No contact returns to restore local X.",
+        "02ECAF": "Issue the additional impact requests."
+      }
+    },
+    {
+      "at": "02ECB2",
+      "count": 15,
+      "m": 8,
+      "x": 8,
+      "role": "Signal the outbound stop and restore local X.",
+      "notes": {
+        "02ECB2": "Bounds branches can arrive with word A. SEP normalizes it.",
+        "02ECB6": "Set a 60-visit hold.",
+        "02ECBE": "Tell the body phase 1 so followers stop.",
+        "02ECC3": "Enter phase 6.",
+        "02ECC7": "Both moving and stopped routes undo the temporary X adjustment."
+      }
+    },
+    {
+      "at": "02ECD4",
+      "count": 29,
+      "m": 8,
+      "x": 8,
+      "role": "Hold at the endpoint and start the return.",
+      "notes": {
+        "02ECD8": "Only the first hold visit tests Y low byte < $82 and contact bit 2.",
+        "02ECE6": "Call the local position-sampling helper.",
+        "02ECEB": "Wait for the full countdown.",
+        "02ECF3": "Signal body phase 2.",
+        "02ECF8": "Phase 8 reverses both velocity words."
+      }
+    },
+    {
+      "at": "02ED0F",
+      "count": 12,
+      "m": 8,
+      "x": 8,
+      "role": "Retrace the counted leader steps.",
+      "notes": {
+        "02ED15": "Return until the outbound count expires.",
+        "02ED1D": "Tell followers to reattach.",
+        "02ED20": "Release the body from its attack wait."
+      }
+    },
+    {
+      "at": "02ED2A",
+      "count": 9,
+      "m": 8,
+      "x": 8,
+      "role": "Check body exit for each follower.",
+      "notes": {
+        "02ED33": "Follow normal phases unless body state is 4.",
+        "02ED39": "Select the same part exit as a leader."
+      }
+    },
+    {
+      "at": "02ED3C",
+      "count": 3,
+      "m": 8,
+      "x": 16,
+      "role": "Tail-dispatch the follower phase.",
+      "notes": {
+        "02ED40": "The direct jump preserves the work gate set by shared idle."
+      }
+    },
+    {
+      "at": "02ED4D",
+      "count": 15,
+      "m": 8,
+      "x": 8,
+      "role": "Configure a follower.",
+      "notes": {
+        "02ED5D": "Clear receiver and set +$30 to 1.",
+        "02ED6D": "Join the same parity and launch test as the leaders."
+      }
+    },
+    {
+      "at": "02ED70",
+      "count": 9,
+      "m": 8,
+      "x": 8,
+      "role": "Advance a follower.",
+      "notes": {
+        "02ED7B": "A nonzero body phase stops the follower after this step."
+      }
+    },
+    {
+      "at": "02ED84",
+      "count": 18,
+      "m": 8,
+      "x": 8,
+      "role": "Hold a follower until the leader signals return.",
+      "notes": {
+        "02ED8D": "Wait specifically for body phase 2 before negating both speeds."
+      }
+    },
+    {
+      "at": "02EDA8",
+      "count": 9,
+      "m": 8,
+      "x": 8,
+      "role": "Return a follower.",
+      "notes": {
+        "02EDB3": "Follow body phase zero back to shared idle."
+      }
+    },
+    {
+      "at": "02EFF2",
+      "count": 8,
+      "m": 16,
+      "x": 16,
+      "role": "Scale a component in $0000 by part pair.",
+      "notes": {
+        "02EFF2": "Save the full parent slot index.",
+        "02EFF8": "Constructed indices 0 to 7 give offsets 0, 2, 4 or 6.",
+        "02EFFD": "Jump through four bank-$02 words."
+      }
+    },
+    {
+      "at": "02F008",
+      "count": 8,
+      "m": 16,
+      "x": 8,
+      "role": "Three-quarter pair.",
+      "notes": {
+        "02F011": "Sum separately truncated halves and quarters."
+      }
+    },
+    {
+      "at": "02F019",
+      "count": 4,
+      "m": 16,
+      "x": 8,
+      "role": "Half-speed pair.",
+      "notes": {
+        "02F01D": "Keep floor of magnitude divided by two."
+      }
+    },
+    {
+      "at": "02F022",
+      "count": 4,
+      "m": 16,
+      "x": 8,
+      "role": "Quarter-speed pair.",
+      "notes": {
+        "02F027": "Keep floor of magnitude divided by four."
+      }
+    },
+    {
+      "at": "02F02A",
+      "count": 1,
+      "m": 16,
+      "x": 8,
+      "role": "Recover incoming M and X.",
+      "notes": {
+        "02F02A": "Leader pair bypasses scaling. All paths restore the word index flag here."
+      }
+    },
+    {
+      "at": "02F02B",
+      "count": 2,
+      "m": 16,
+      "x": 16,
+      "role": "Restore the linked slot.",
+      "notes": {
+        "02F02B": "Pop the original two-byte X."
+      }
+    },
+    {
+      "at": "02EAC5",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "Dispatch six exit states.",
+      "notes": {
+        "02EAC7": "Repeat the $80 write while exiting.",
+        "02EACC": "First three destinations serve the body, final three the parts."
+      }
+    },
+    {
+      "at": "02EADB",
+      "count": 10,
+      "m": 8,
+      "x": 8,
+      "role": "Unregister the body and prepare the shared defeat controller.",
+      "notes": {
+        "02EAE4": "Clear the attack command.",
+        "02EAEA": "Clear both bytes of the boss slot address."
+      }
+    },
+    {
+      "at": "02EAF5",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "Poll the common defeat sequence.",
+      "notes": {
+        "02EAF5": "The common service dispatches by +$02 after setting $1F4F.",
+        "02EAFB": "Body exit waits specifically for bit 7 of +$34."
+      }
+    },
+    {
+      "at": "02EAFF",
+      "count": 5,
+      "m": 8,
+      "x": 8,
+      "role": "Start the final delay.",
+      "notes": {
+        "02EB05": "Count down from $FA (250)."
+      }
+    },
+    {
+      "at": "02EB08",
+      "count": 11,
+      "m": 8,
+      "x": 8,
+      "role": "Complete the encounter and hand off.",
+      "notes": {
+        "02EB0A": "Early visits return at $EB25.",
+        "02EB0E": "Set the latch tested on the next setup.",
+        "02EB11": "Decrement $0CC8 and set offsets +$0A, +1 and +2 to 1, 6 and 0.",
+        "02EB21": "Retire the body."
+      }
+    },
+    {
+      "at": "02EB25",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Countdown return.",
+      "notes": {
+        "02EB25": "Leave the body allocated."
+      }
+    },
+    {
+      "at": "02EB26",
+      "count": 12,
+      "m": 8,
+      "x": 8,
+      "role": "Wait for part separation.",
+      "notes": {
+        "02EB2F": "Any nonzero progress in the body releases the parts. The sign bit is unnecessary here.",
+        "02EB3B": "Only an attached follower skips the visibility call."
+      }
+    },
+    {
+      "at": "02EB3E",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Refresh a waiting part.",
+      "notes": {
+        "02EB3E": "Recheck camera bounds."
+      }
+    },
+    {
+      "at": "02EB43",
+      "count": 30,
+      "m": 8,
+      "x": 8,
+      "role": "Separate a part above the viewport.",
+      "notes": {
+        "02EB48": "Set vertical speed to -5 pixels per motion update and zero horizontal speed.",
+        "02EB53": "Start $30 above camera Y.",
+        "02EB65": "Camera X plus $40 plus twice a six-bit sample.",
+        "02EB79": "DBR $06. Eight delay and sequence pairs indexed by subtype * 2.",
+        "02EB81": "Tail-call the sequence setter."
+      }
+    },
+    {
+      "at": "02EB85",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "Delay each part independently.",
+      "notes": {
+        "02EB87": "Motion starts on a visit that sees zero."
+      }
+    },
+    {
+      "at": "02EB8C",
+      "count": 17,
+      "m": 8,
+      "x": 8,
+      "role": "Move downward and check retirement on alternate visits.",
+      "notes": {
+        "02EB96": "Only odd counts run visibility, sequence and threshold checks.",
+        "02EBAD": "Advance twice to exit offset $0A when Y exceeds camera Y + $100."
+      }
+    },
+    {
+      "at": "02EBB4",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Retire the separated part.",
+      "notes": {
+        "02EBB4": "Same slot-clear tail as the body."
+      }
+    },
+    {
+      "at": "80DD7E",
+      "count": 10,
+      "m": 8,
+      "x": 8,
+      "role": "Verify the stage event directory entry.",
+      "notes": {
+        "80DD83": "Use data bank $3C.",
+        "80DD87": "Stage 00 selects the first word.",
+        "80DD8B": "$3C:CE6B begins the stream containing event 93 at $3C:D127."
+      }
+    },
+    {
+      "at": "80DF4D",
+      "count": 20,
+      "m": 8,
+      "x": 16,
+      "role": "Map the selected seven-byte event into the allocated slot.",
+      "notes": {
+        "80DF50": "With DBR $3C and source offset $D127, read Y $0170.",
+        "80DF5F": "Event +3 gives actor ID $50.",
+        "80DF65": "Event +4 is subtype 0.",
+        "80DF70": "Strip flags to recover the high byte of X $1A20.",
+        "80DF75": "Mark active after copying the event fields."
+      }
+    }
+  ],
+  "fields": [
+    {
+      "base": "Actor D",
+      "offset": "+$01",
+      "size": 1,
+      "meaning": "Primary byte displacement, 0 setup, 2 active, 4 exit. Parts inspect this byte through their link.",
+      "refs": [
+        "02E7E0",
+        "02E869",
+        "02E902",
+        "02EBBC",
+        "02ED2E"
+      ]
+    },
+    {
+      "base": "Actor D",
+      "offset": "+$02",
+      "size": 1,
+      "meaning": "Second setup visit at 2. In active mode the body and both classes of parts share an even action offset.",
+      "refs": [
+        "02E7EB",
+        "02E811",
+        "02E86B",
+        "02EF6B",
+        "02EF82"
+      ]
+    },
+    {
+      "base": "Actor D",
+      "offset": "+$05",
+      "size": 2,
+      "meaning": "Integer X, adjusted on active return. Setup replaces the event coordinate.",
+      "refs": [
+        "80DD12",
+        "02E842"
+      ]
+    },
+    {
+      "base": "Actor D",
+      "offset": "+$08",
+      "size": 2,
+      "meaning": "Integer Y. The body starts at $01D8.",
+      "refs": [
+        "80DD16",
+        "02E849"
+      ]
+    },
+    {
+      "base": "Actor D",
+      "offset": "+$0A",
+      "size": 1,
+      "meaning": "Dispatch ID. Allocation writes $50 to each part.",
+      "refs": [
+        "80DD20",
+        "02EF99"
+      ]
+    },
+    {
+      "base": "Actor D",
+      "offset": "+$20",
+      "size": 2,
+      "meaning": "Descriptor offset, $CE05 for the body and $CE0F for a part. Bank $06 inferred from the actor tables.",
+      "refs": [
+        "02E84E",
+        "02EFCA"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$1F18",
+      "size": 1,
+      "meaning": "Resource selector tested against 6 independently of event subtype.",
+      "refs": [
+        "00A1EA",
+        "02E7F4"
+      ]
+    },
+    {
+      "base": "Actor D",
+      "offset": "+$3C",
+      "size": 2,
+      "meaning": "Unadjusted integer X. Stored after each action and refreshed when the part reattaches.",
+      "refs": [
+        "02E844",
+        "02E878",
+        "02E89E",
+        "02EFBF",
+        "02EFE8"
+      ]
+    },
+    {
+      "base": "Part D",
+      "offset": "+$3E",
+      "size": 2,
+      "meaning": "Parent direct-page address. Absolute indexed reads use the low WRAM mirror without a local ID check.",
+      "refs": [
+        "02EFCE",
+        "02E8F6",
+        "02EFD6",
+        "02EBBA",
+        "02ED2C"
+      ]
+    },
+    {
+      "base": "Actor D",
+      "offset": "+$11",
+      "size": 1,
+      "meaning": "Live attributes mirrored from the body on the linked return path.",
+      "refs": [
+        "02E826",
+        "02E8F8",
+        "02E8FB"
+      ]
+    },
+    {
+      "base": "Actor D",
+      "offset": "+$28",
+      "size": 1,
+      "meaning": "Live receiver. Body hit selects 1. Leader initialization substitutes $0D and followers clear it.",
+      "refs": [
+        "02E81F",
+        "02E8DC",
+        "02EBEC",
+        "02ED5D"
+      ]
+    },
+    {
+      "base": "Body D",
+      "offset": "+$37",
+      "size": 1,
+      "meaning": "Flash counter set to 60 by positive weapon result and consumed by $02:DF64.",
+      "refs": [
+        "02E834",
+        "02E8CA",
+        "02E8D8"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$1F57",
+      "size": 1,
+      "meaning": "Saved receiver, initially $10 for ID $50. Restored on entry to action 6 and later by the common flash handler.",
+      "refs": [
+        "02E821",
+        "02E9A2"
+      ]
+    },
+    {
+      "base": "Long WRAM",
+      "offset": "$7FCDA2",
+      "size": 2,
+      "meaning": "Low nine camera X bits added to body and part X.",
+      "refs": [
+        "02E885",
+        "02E8A0"
+      ]
+    },
+    {
+      "base": "Long WRAM",
+      "offset": "$7FCDA4",
+      "size": 2,
+      "meaning": "Low eight background X bits subtracted from X.",
+      "refs": [
+        "02E88F",
+        "02E8A5"
+      ]
+    },
+    {
+      "base": "Body D",
+      "offset": "+$0B",
+      "size": 1,
+      "meaning": "Zero when idle. Attack sets bit 7. Parts with index parity different from bit 0 move. The returning leader clears the command.",
+      "refs": [
+        "02E9F7",
+        "02EA64",
+        "02EA68",
+        "02EC0F",
+        "02ED20"
+      ]
+    },
+    {
+      "base": "Actor D",
+      "offset": "+$1A",
+      "size": 2,
+      "meaning": "Signed horizontal velocity. The body provides a template and parts apply scaled versions.",
+      "refs": [
+        "02E83B",
+        "02EA3F",
+        "02EC2E",
+        "02EC51"
+      ]
+    },
+    {
+      "base": "Actor D",
+      "offset": "+$1C",
+      "size": 2,
+      "meaning": "Vertical velocity. The leader negates the template and reverses it again for return.",
+      "refs": [
+        "02E83D",
+        "02EA4B",
+        "02EA97",
+        "02EC63",
+        "02ED0A"
+      ]
+    },
+    {
+      "base": "Body D",
+      "offset": "+$1E",
+      "size": 1,
+      "meaning": "Signed oscillation increment. The toggle operates on a word and preserves its high byte.",
+      "refs": [
+        "02E9CE",
+        "02EA82",
+        "02EA89"
+      ]
+    },
+    {
+      "base": "Body D",
+      "offset": "+$27",
+      "size": 1,
+      "meaning": "HP starts at zero and increments to $20 at action 4.",
+      "refs": [
+        "02E832",
+        "02E982",
+        "02E989"
+      ]
+    },
+    {
+      "base": "Body D",
+      "offset": "+$39",
+      "size": 1,
+      "meaning": "Allocation counter, HP divider, oscillation delay and later exit countdown.",
+      "refs": [
+        "02E85B",
+        "02EF6E",
+        "02EF85",
+        "02E97A",
+        "02E9C6",
+        "02EB05"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$1F1F",
+      "size": 2,
+      "meaning": "Body slot address registered at entry and cleared one byte at a time during exit.",
+      "refs": [
+        "02E937",
+        "02EAEA",
+        "02EAED"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$1F56",
+      "size": 1,
+      "meaning": "Consecutive oscillation count. Reset during setup and attack selection.",
+      "refs": [
+        "02E836",
+        "02E9BA",
+        "02E9C1",
+        "02E9D5"
+      ]
+    },
+    {
+      "base": "Long WRAM",
+      "offset": "$7FCDA0",
+      "size": 1,
+      "meaning": "Nonzero entry gate tested independently of player X.",
+      "refs": [
+        "02E92D"
+      ]
+    },
+    {
+      "base": "Body D",
+      "offset": "+$03",
+      "size": 1,
+      "meaning": "Leader-to-follower handshake. Zero permits outbound movement, 1 stops, 2 reverses, zero resumes idle.",
+      "refs": [
+        "02E9F9",
+        "02ECBE",
+        "02ECF3",
+        "02ED1D",
+        "02ED78",
+        "02ED88",
+        "02EDB0"
+      ]
+    },
+    {
+      "base": "Part D",
+      "offset": "+$03",
+      "size": 1,
+      "meaning": "Dispatch byte, 0 initialize, 2 attached, 4 moving out, 6 held, 8 returning.",
+      "refs": [
+        "02EFA9",
+        "02EBCC",
+        "02ED3E",
+        "02EC2A",
+        "02ECC3",
+        "02ECF8"
+      ]
+    },
+    {
+      "base": "Part D",
+      "offset": "+$0B",
+      "size": 1,
+      "meaning": "Part number 0 through 7. Low bit selects side, bits 1 and 2 select motion scale.",
+      "refs": [
+        "02EFA1",
+        "02EFDA",
+        "02EC1B",
+        "02EFF6"
+      ]
+    },
+    {
+      "base": "Leader D",
+      "offset": "+$39",
+      "size": 1,
+      "meaning": "Outbound step count used in reverse to bound return.",
+      "refs": [
+        "02EBEE",
+        "02EC6A",
+        "02ED13"
+      ]
+    },
+    {
+      "base": "Part D",
+      "offset": "+$3A",
+      "size": 1,
+      "meaning": "Leader hold delay, later reused for staggered part exit.",
+      "refs": [
+        "02ECB6",
+        "02ECE9",
+        "02EB7C"
+      ]
+    },
+    {
+      "base": "Actor D",
+      "offset": "+$3B",
+      "size": 1,
+      "meaning": "Work gate during active dispatch. In primary state 4, even byte offset into the exit table.",
+      "refs": [
+        "02E86D",
+        "02E8AD",
+        "02EBD1",
+        "02EC16",
+        "02EACA"
+      ]
+    },
+    {
+      "base": "Long WRAM",
+      "offset": "$7FCDA6",
+      "size": 2,
+      "meaning": "Temporary raw X while the traveling leader performs tests with adjusted X.",
+      "refs": [
+        "02EC74",
+        "02ECC7",
+        "02ECCD"
+      ]
+    },
+    {
+      "base": "Body D",
+      "offset": "+$34",
+      "size": 1,
+      "meaning": "Defeat progress. Parts react to any nonzero value. The body waits for a negative byte.",
+      "refs": [
+        "02E90A",
+        "02EB2A",
+        "02EAF9",
+        "02EAFB"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$1FD3",
+      "size": 1,
+      "meaning": "Completion latch. A nonzero byte at setup skips construction. The body writes 1 after the delay.",
+      "refs": [
+        "02E7FB",
+        "02EB0E"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$0CC8",
+      "size": 1,
+      "meaning": "External slot byte decremented just before body retirement. State writes follow at +$0A, +1 and +2.",
+      "refs": [
+        "02EB11",
+        "02EB16",
+        "02EB1B",
+        "02EB1E"
+      ]
+    },
+    {
+      "base": "Data bank $06",
+      "offset": "$CE45",
+      "size": 16,
+      "meaning": "Delay and sequence pairs. Delays by subtype are 120, 10, 40, 60, 100, 70, 80, 140 visits.",
+      "refs": [
+        "02EB79",
+        "02EB7E"
+      ]
+    },
+    {
+      "base": "Actor D",
+      "offset": "+$24",
+      "size": 2,
+      "meaning": "Y at the start of the update. Its low byte feeds oscillation compensation.",
+      "refs": [
+        "80DD18",
+        "02EA9F"
+      ]
+    },
+    {
+      "base": "Actor D",
+      "offset": "+$12",
+      "size": 1,
+      "meaning": "Visibility helper selector, 6 on body, 4 on both kinds of parts.",
+      "refs": [
+        "02E82C",
+        "02EBE4",
+        "02ED53"
+      ]
+    },
+    {
+      "base": "Actor D",
+      "offset": "+$38",
+      "size": 1,
+      "meaning": "Saved attribute mask. Parts OR this into their live attributes during separation.",
+      "refs": [
+        "02E828",
+        "02EBFD",
+        "02ED59",
+        "02EB6F",
+        "02EB71"
+      ]
+    },
+    {
+      "base": "Leader D",
+      "offset": "+$2B",
+      "size": 1,
+      "meaning": "Contact flags. Nonzero stops outbound motion on the tested path. Bit 2 gates the first hold visit's extra handling.",
+      "refs": [
+        "02EC9B",
+        "02ECE0",
+        "02ECE2"
+      ]
+    },
+    {
+      "base": "Follower D",
+      "offset": "+$30",
+      "size": 1,
+      "meaning": "Set to 1 on follower setup. Weapon search at $04:CB74 rejects nonzero +$30.",
+      "refs": [
+        "02ED61"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$1EA4",
+      "size": 2,
+      "meaning": "Background parameter incremented as a word during the rise and adjusted as a byte during oscillation.",
+      "refs": [
+        "02E965",
+        "02EAA5",
+        "02EAA8"
+      ]
+    }
+  ],
+  "pointers": [
+    {
+      "at": "80FACF",
+      "use": "80DD24",
+      "width": 2,
+      "meaning": "ID $50, word at $FA2F + 2 * $50.",
+      "target": "80FC97",
+      "bank": "80"
+    },
+    {
+      "at": "80FC98",
+      "use": "80FC97",
+      "width": 3,
+      "meaning": "Type 3 ID $50 long controller entry.",
+      "target": "02E7DE"
+    },
+    {
+      "at": "02E7E5",
+      "use": "02E7E2",
+      "width": 2,
+      "meaning": "$00 Setup.",
+      "target": "02E7EB",
+      "bank": "02"
+    },
+    {
+      "at": "02E7E7",
+      "use": "02E7E2",
+      "width": 2,
+      "meaning": "$02 Active body or part.",
+      "target": "02E876",
+      "bank": "02"
+    },
+    {
+      "at": "02E7E9",
+      "use": "02E7E2",
+      "width": 2,
+      "meaning": "$04 Exit.",
+      "target": "02EAC5",
+      "bank": "02"
+    },
+    {
+      "at": "02E7F0",
+      "use": "02E7ED",
+      "width": 2,
+      "meaning": "$00 Check selector and completion.",
+      "target": "02E7F4",
+      "bank": "02"
+    },
+    {
+      "at": "02E7F2",
+      "use": "02E7ED",
+      "width": 2,
+      "meaning": "$02 Construct encounter.",
+      "target": "02E81B",
+      "bank": "02"
+    },
+    {
+      "at": "02E818",
+      "use": "02E817",
+      "width": 3,
+      "meaning": "Skip completed encounter.",
+      "target": "02D928"
+    },
+    {
+      "at": "02E81C",
+      "use": "02E81B",
+      "width": 3,
+      "meaning": "Read the ID-based row.",
+      "target": "02E15C"
+    },
+    {
+      "at": "02E854",
+      "use": "02E853",
+      "width": 3,
+      "meaning": "Positioning request.",
+      "target": "04D24B"
+    },
+    {
+      "at": "02E85E",
+      "use": "02E85D",
+      "width": 2,
+      "meaning": "First allocation loop.",
+      "target": "02EF5C",
+      "bank": "02"
+    },
+    {
+      "at": "02E865",
+      "use": "02E864",
+      "width": 2,
+      "meaning": "Second allocation loop.",
+      "target": "02EF75",
+      "bank": "02"
+    },
+    {
+      "at": "00A1E8",
+      "use": "00A1E7",
+      "width": 2,
+      "meaning": "Data-bank base, X is a record displacement.",
+      "target": "06A8E4",
+      "bank": "06"
+    },
+    {
+      "at": "02EF61",
+      "use": "02EF60",
+      "width": 3,
+      "meaning": "Find a free ordinary slot.",
+      "target": "02D8A7"
+    },
+    {
+      "at": "02EF67",
+      "use": "02EF66",
+      "width": 2,
+      "meaning": "Initialize a leader.",
+      "target": "02EF92",
+      "bank": "02"
+    },
+    {
+      "at": "02EF7E",
+      "use": "02EF7D",
+      "width": 2,
+      "meaning": "Initialize a follower.",
+      "target": "02EF92",
+      "bank": "02"
+    },
+    {
+      "at": "02EFBA",
+      "use": "02EFB9",
+      "width": 2,
+      "meaning": "DBR $06, signed X offsets, stride two, parity index 0 or 1.",
+      "target": "06CE19",
+      "bank": "06"
+    },
+    {
+      "at": "02E90D",
+      "use": "02E897",
+      "width": 2,
+      "meaning": "$00 Wait for player and gate.",
+      "target": "02E923",
+      "bank": "02"
+    },
+    {
+      "at": "02E90F",
+      "use": "02E897",
+      "width": 2,
+      "meaning": "$02 Rise.",
+      "target": "02E94B",
+      "bank": "02"
+    },
+    {
+      "at": "02E911",
+      "use": "02E897",
+      "width": 2,
+      "meaning": "$04 Fill HP.",
+      "target": "02E97A",
+      "bank": "02"
+    },
+    {
+      "at": "02E913",
+      "use": "02E897",
+      "width": 2,
+      "meaning": "$06 Select action.",
+      "target": "02E9B2",
+      "bank": "02"
+    },
+    {
+      "at": "02E915",
+      "use": "02E897",
+      "width": 2,
+      "meaning": "$08 Wait for random-side attack.",
+      "target": "02EA68",
+      "bank": "02"
+    },
+    {
+      "at": "02E917",
+      "use": "02E897",
+      "width": 2,
+      "meaning": "$0A Wait for aimed attack.",
+      "target": "02EA68",
+      "bank": "02"
+    },
+    {
+      "at": "02E919",
+      "use": "02E897",
+      "width": 2,
+      "meaning": "$0C Oscillate.",
+      "target": "02EA71",
+      "bank": "02"
+    },
+    {
+      "at": "02E91B",
+      "use": "02E897",
+      "width": 2,
+      "meaning": "$0E Empty return.",
+      "target": "02EAC4",
+      "bank": "02"
+    },
+    {
+      "at": "02E91D",
+      "use": "02E897",
+      "width": 2,
+      "meaning": "$10 Same return.",
+      "target": "02EAC4",
+      "bank": "02"
+    },
+    {
+      "at": "02E91F",
+      "use": "02E897",
+      "width": 2,
+      "meaning": "$12 Leader.",
+      "target": "02EBB8",
+      "bank": "02"
+    },
+    {
+      "at": "02E921",
+      "use": "02E897",
+      "width": 2,
+      "meaning": "$14 Follower.",
+      "target": "02ED2A",
+      "bank": "02"
+    },
+    {
+      "at": "02E8CB",
+      "use": "02E8CA",
+      "width": 3,
+      "meaning": "Flash tick.",
+      "target": "02DF64"
+    },
+    {
+      "at": "02E8CF",
+      "use": "02E8CE",
+      "width": 3,
+      "meaning": "Weapon collision result.",
+      "target": "04CB74"
+    },
+    {
+      "at": "02E8ED",
+      "use": "02E8EC",
+      "width": 3,
+      "meaning": "Part contact.",
+      "target": "04CB31"
+    },
+    {
+      "at": "02E9B3",
+      "use": "02E9B2",
+      "width": 3,
+      "meaning": "Sample the shared generator.",
+      "target": "04BE35"
+    },
+    {
+      "at": "02EA01",
+      "use": "02EA00",
+      "width": 2,
+      "meaning": "Choose command parity.",
+      "target": "02EA50",
+      "bank": "02"
+    },
+    {
+      "at": "02EA30",
+      "use": "02EA2F",
+      "width": 3,
+      "meaning": "Direction from the coordinate pairs.",
+      "target": "04D323"
+    },
+    {
+      "at": "02EA9C",
+      "use": "02EA9B",
+      "width": 3,
+      "meaning": "Apply signed Y speed.",
+      "target": "02D812"
+    },
+    {
+      "at": "02EBD4",
+      "use": "02EBCE",
+      "width": 2,
+      "meaning": "$00 Leader setup.",
+      "target": "02EBDE",
+      "bank": "02"
+    },
+    {
+      "at": "02EBD6",
+      "use": "02EBCE",
+      "width": 2,
+      "meaning": "$02 Shared launch test.",
+      "target": "02EC09",
+      "bank": "02"
+    },
+    {
+      "at": "02EBD8",
+      "use": "02EBCE",
+      "width": 2,
+      "meaning": "$04 Count outbound steps.",
+      "target": "02EC68",
+      "bank": "02"
+    },
+    {
+      "at": "02EBDA",
+      "use": "02EBCE",
+      "width": 2,
+      "meaning": "$06 Hold and reverse.",
+      "target": "02ECD4",
+      "bank": "02"
+    },
+    {
+      "at": "02EBDC",
+      "use": "02EBCE",
+      "width": 2,
+      "meaning": "$08 Count return steps.",
+      "target": "02ED0F",
+      "bank": "02"
+    },
+    {
+      "at": "02ED43",
+      "use": "02ED40",
+      "width": 2,
+      "meaning": "$00 Follower setup.",
+      "target": "02ED4D",
+      "bank": "02"
+    },
+    {
+      "at": "02ED45",
+      "use": "02ED40",
+      "width": 2,
+      "meaning": "$02 Shared launch test.",
+      "target": "02EC09",
+      "bank": "02"
+    },
+    {
+      "at": "02ED47",
+      "use": "02ED40",
+      "width": 2,
+      "meaning": "$04 Move outbound.",
+      "target": "02ED70",
+      "bank": "02"
+    },
+    {
+      "at": "02ED49",
+      "use": "02ED40",
+      "width": 2,
+      "meaning": "$06 Await reversal.",
+      "target": "02ED84",
+      "bank": "02"
+    },
+    {
+      "at": "02ED4B",
+      "use": "02ED40",
+      "width": 2,
+      "meaning": "$08 Await release.",
+      "target": "02EDA8",
+      "bank": "02"
+    },
+    {
+      "at": "02EC19",
+      "use": "02EC18",
+      "width": 2,
+      "meaning": "Reattach idle part.",
+      "target": "02EFD4",
+      "bank": "02"
+    },
+    {
+      "at": "02EC3B",
+      "use": "02EC3A",
+      "width": 2,
+      "meaning": "Scale horizontal magnitude.",
+      "target": "02EFF2",
+      "bank": "02"
+    },
+    {
+      "at": "02EC6D",
+      "use": "02EC6C",
+      "width": 3,
+      "meaning": "Move leader.",
+      "target": "02D78E"
+    },
+    {
+      "at": "02ECE7",
+      "use": "02ECE6",
+      "width": 2,
+      "meaning": "Conditional endpoint handling.",
+      "target": "02EDBC",
+      "bank": "02"
+    },
+    {
+      "at": "02F000",
+      "use": "02EFFD",
+      "width": 2,
+      "meaning": "$00 Leaders 0 and 1, full speed.",
+      "target": "02F02A",
+      "bank": "02"
+    },
+    {
+      "at": "02F002",
+      "use": "02EFFD",
+      "width": 2,
+      "meaning": "$02 Parts 2 and 3, half plus quarter.",
+      "target": "02F008",
+      "bank": "02"
+    },
+    {
+      "at": "02F004",
+      "use": "02EFFD",
+      "width": 2,
+      "meaning": "$04 Parts 4 and 5, half.",
+      "target": "02F019",
+      "bank": "02"
+    },
+    {
+      "at": "02F006",
+      "use": "02EFFD",
+      "width": 2,
+      "meaning": "$06 Parts 6 and 7, quarter.",
+      "target": "02F022",
+      "bank": "02"
+    },
+    {
+      "at": "02EACF",
+      "use": "02EACC",
+      "width": 2,
+      "meaning": "$00 Unregister.",
+      "target": "02EADB",
+      "bank": "02"
+    },
+    {
+      "at": "02EAD1",
+      "use": "02EACC",
+      "width": 2,
+      "meaning": "$02 Shared defeat.",
+      "target": "02EAF5",
+      "bank": "02"
+    },
+    {
+      "at": "02EAD3",
+      "use": "02EACC",
+      "width": 2,
+      "meaning": "$04 Body delay and retirement.",
+      "target": "02EB08",
+      "bank": "02"
+    },
+    {
+      "at": "02EAD5",
+      "use": "02EACC",
+      "width": 2,
+      "meaning": "$06 Part release.",
+      "target": "02EB26",
+      "bank": "02"
+    },
+    {
+      "at": "02EAD7",
+      "use": "02EACC",
+      "width": 2,
+      "meaning": "$08 Staggered fall.",
+      "target": "02EB85",
+      "bank": "02"
+    },
+    {
+      "at": "02EAD9",
+      "use": "02EACC",
+      "width": 2,
+      "meaning": "$0A Part retirement.",
+      "target": "02EBB4",
+      "bank": "02"
+    },
+    {
+      "at": "02EAF6",
+      "use": "02EAF5",
+      "width": 3,
+      "meaning": "Shared defeat state machine.",
+      "target": "3FE1C9"
+    },
+    {
+      "at": "02EB22",
+      "use": "02EB21",
+      "width": 3,
+      "meaning": "Body retirement.",
+      "target": "02D928"
+    },
+    {
+      "at": "02EB7A",
+      "use": "02EB79",
+      "width": 2,
+      "meaning": "Part delays, DBR $06, stride 2.",
+      "target": "06CE45",
+      "bank": "06"
+    },
+    {
+      "at": "02EBB5",
+      "use": "02EBB4",
+      "width": 3,
+      "meaning": "Part retirement.",
+      "target": "02D928"
+    },
+    {
+      "at": "3CCE4B",
+      "use": "80DD8B",
+      "width": 2,
+      "meaning": "Stage 00 event stream, word at directory index zero in DBR $3C.",
+      "target": "3CCE6B",
+      "bank": "3C"
+    }
+  ]
+}

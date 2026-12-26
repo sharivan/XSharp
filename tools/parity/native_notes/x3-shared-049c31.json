@@ -1,0 +1,2084 @@
+{
+  "id": "x3-shared-049c31",
+  "game": "X3",
+  "title": "Interrupted first airborne arm shot and pending request ownership",
+  "summary": "On X3 USA, four exits from action $4E call $04:9C31 before changing to a ladder mount, a wall kick or a wall slide. In M8/X8 with D=$09D8, the helper rejects an already committed first shot or empty first stock. Otherwise it replaces +$59, spends +$8E and sets +$A9 to eight before any allocation. Every caller then clears +$7E bit 0 and proceeds regardless of admission. The ordinary animation marker takes a different route and allocates before spending stock. With DBR $06, selection +$33 zero and tiers 1 or 2, both routes select type $1D for X and $01 or $03 for Zero. In XSharp the early wall transition attempts emission immediately and consumes first stock only on success. The ordering and failure behavior differ in the code reviewed.",
+  "sources": [
+    "XSharp/Engine/Entities/PlayerArmFiring.cs",
+    "XSharp/Engine/PlayerArmBuster.cs",
+    "XSharp/Engine/Players/SnesBusterChargeControl.cs",
+    "XSharp/Engine/Players/SnesArmFiringControl.cs",
+    "XSharp.Tests/PlayerArmFiringTests.cs",
+    "XSharp.Tests/PlayerWallArmFiringTests.cs",
+    "docs/parity/native-code/x3/x3-player-states.md",
+    "docs/parity/native-code/x3/x3-wall-contact.md"
+  ],
+  "blocks": [
+    {
+      "at": "049C31",
+      "count": 9,
+      "m": 8,
+      "x": 8,
+      "role": "First-shot interruption. All four near calls enter with byte registers.",
+      "notes": {
+        "049C31": "Read the commitment bits. A retains this byte on either early return.",
+        "049C33": "Immediate BIT changes Z alone. N still reflects bit 7 of +$A5.",
+        "049C35": "Bit 1 set returns with Z clear and X unchanged. No pending fields are touched.",
+        "049C37": "X becomes the first stored tier. The second tier is independent.",
+        "049C39": "An empty first slot returns X=0, Z=1 and N=0.",
+        "049C3B": "Check the player selector only after both guards pass.",
+        "049C3D": "Nonzero selector uses the tier conversion table.",
+        "049C3F": "Selector zero always queues request $06 for a nonempty first slot.",
+        "049C41": "Skip the conversion lookup."
+      }
+    },
+    {
+      "at": "049C43",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Alternate player conversion uses a byte index.",
+      "notes": {
+        "049C43": "DBR:$B332 plus the unsigned first tier gives $02 for 1 or $08 for 2. No bounds check.",
+        "049C46": "Zero displacement. Execution continues at the common store."
+      }
+    },
+    {
+      "at": "049C48",
+      "count": 5,
+      "m": 8,
+      "x": 8,
+      "role": "Publish and consume the first stock in one call.",
+      "notes": {
+        "049C48": "Overwrite the pending request. Neither an old request nor pool occupancy is checked.",
+        "049C4A": "Spend the first tier even if a later launcher fails. Leave +$8F and +$B7 intact.",
+        "049C4C": "Successful A=8, N=Z=0. X remains the former tier.",
+        "049C4E": "Queue slot parameter eight, copied on the normal activation path.",
+        "049C50": "All exits preserve carry, overflow, Y, D, DBR and widths. Carry cannot indicate admission."
+      }
+    },
+    {
+      "at": "049CF7",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Unconditional unlock after each interruption attempt.",
+      "notes": {
+        "049CF7": "Overwrite A regardless of the helper result.",
+        "049CF9": "Clear only bit 0. Z now reports whether the old bit was clear. Y still holds the kick side.",
+        "049CFB": "The four callers transfer to their destinations without testing this result."
+      }
+    },
+    {
+      "at": "049C51",
+      "count": 9,
+      "m": 8,
+      "x": 8,
+      "role": "Adjacent second-shot helper has a different commitment bit and stock index.",
+      "notes": {
+        "049C53": "Bit 3 belongs to the second shot.",
+        "049C55": "Already committed returns without a second debit.",
+        "049C57": "Inspect +$8F instead of +$8E.",
+        "049C59": "No second tier returns directly.",
+        "049C5D": "Selector zero now uses the indexed conversion.",
+        "049C5F": "Convert tier 1 to $02 or tier 2 to $08.",
+        "049C62": "Skip the alternate constant."
+      }
+    },
+    {
+      "at": "049C64",
+      "count": 5,
+      "m": 8,
+      "x": 8,
+      "role": "Record the second request and transfer to the conditional charge cleanup.",
+      "notes": {
+        "049C64": "A nonzero player selector fixes the second request at eight.",
+        "049C66": "Replace the request.",
+        "049C68": "Consume only the second stock.",
+        "049C6A": "The second request uses slot parameter zero.",
+        "049C6C": "Tail-call the blink cleanup guarded by +$AC bit 7 and +$B7."
+      }
+    },
+    {
+      "at": "049C6F",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Only the second helper guard exits return here.",
+      "notes": {
+        "049C6F": "No writes on either rejection."
+      }
+    },
+    {
+      "at": "04AD88",
+      "count": 10,
+      "m": 8,
+      "x": 8,
+      "role": "Second-shot cleanup respects the reserve.",
+      "notes": {
+        "04AD88": "Save the caller index and status.",
+        "04AD8C": "A negative control byte bypasses reset.",
+        "04AD90": "Any saber stock also preserves the blink.",
+        "04AD92": "Clear the blink counters only on the unreserved path.",
+        "04AD96": "Invoke the shared reset.",
+        "04AD99": "Restore caller status before pulling its index."
+      }
+    },
+    {
+      "at": "04AD9A",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Restore the second-shot caller index.",
+      "notes": {
+        "04AD9A": "This route used X8 at entry."
+      }
+    },
+    {
+      "at": "049AD9",
+      "count": 10,
+      "m": 8,
+      "x": 8,
+      "role": "Matched side-contact code in action $50 selects the second helper.",
+      "notes": {
+        "049ADB": "Restrict held input to horizontal directions.",
+        "049ADF": "No held contact proceeds to the second marker test at $9AF0.",
+        "049AE5": "Code $36 bypasses the slide.",
+        "049AE7": "This operand selects $9C51, beyond the complete first helper.",
+        "049AEA": "Unlock either way.",
+        "049AED": "The same slide destination follows."
+      }
+    },
+    {
+      "at": "048000",
+      "count": 14,
+      "m": 8,
+      "x": 8,
+      "role": "Player context and prior contact capture.",
+      "notes": {
+        "048002": "Set accumulator and index registers to byte width.",
+        "048007": "Install D=$09D8. Player +$8E is $0A66.",
+        "048008": "Call the player helper before capturing contacts.",
+        "048012": "Latch +$2B OR +$2C for the action checks below.",
+        "04801B": "Store the combined $1F1D, +$30 and +$88 condition."
+      }
+    },
+    {
+      "at": "048054",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Outer player dispatch uses a raw byte offset.",
+      "notes": {
+        "048054": "Offset two selects the active action path.",
+        "048056": "Near indirect JSR reads its word in program bank $04."
+      }
+    },
+    {
+      "at": "04823F",
+      "count": 5,
+      "m": 8,
+      "x": 8,
+      "role": "Inner player action dispatch and common return.",
+      "notes": {
+        "048241": "Index $4E reads the word at $04:8299. The handler eventually returns to $8244.",
+        "048246": "Clear mask $29 in +$AC on the common path.",
+        "048248": "Continue after the selected action.",
+        "04823F": "Read the even action offset directly."
+      }
+    },
+    {
+      "at": "04989B",
+      "count": 10,
+      "m": 8,
+      "x": 8,
+      "role": "Airborne first arm action. Buffer a follow-up shot before substate dispatch.",
+      "notes": {
+        "04989F": "Inhibit buffering when +$AC bit 0 is set.",
+        "0498A5": "No new Shot edge skips the request.",
+        "0498A9": "Latch bit 1 for the later chain marker.",
+        "0498AB": "Use the even substate as a byte displacement, with no local range check.",
+        "0498AD": "Three words lead to initialization, active motion and a countdown."
+      }
+    },
+    {
+      "at": "0498B6",
+      "count": 15,
+      "m": 8,
+      "x": 8,
+      "role": "Initialize the airborne action and fall through to its tests.",
+      "notes": {
+        "0498B8": "Select substate two on subsequent updates.",
+        "0498BC": "Set bit 0 of the action lock.",
+        "0498C2": "Set +$1E to $40.",
+        "0498C4": "Shared player setup.",
+        "0498CA": "Add the saved phase to $43.",
+        "0498CC": "Initialize the airborne sequence.",
+        "0498D1": "Clear commitment bit 1 on entry. No tier is spent.",
+        "0498D3": "Clear the transfer phase before the first active update."
+      }
+    },
+    {
+      "at": "0498D5",
+      "count": 8,
+      "m": 8,
+      "x": 8,
+      "role": "Landing takes priority and preserves the sequence phase.",
+      "notes": {
+        "0498D9": "With no support bit, continue airborne.",
+        "0498DF": "Save only bits 0 through 2.",
+        "0498E1": "Clear the support timer.",
+        "0498E3": "Switch to action $4A without calling the interruption helper."
+      }
+    },
+    {
+      "at": "0498E6",
+      "count": 15,
+      "m": 8,
+      "x": 8,
+      "role": "Air motion before the four interception sites.",
+      "notes": {
+        "049901": "Otherwise zero the vertical word.",
+        "0498E8": "Without overhead contact keep vertical speed for now.",
+        "0498EA": "Clear both bytes of vertical speed.",
+        "0498EE": "Reset horizontal motion before directional input.",
+        "0498F4": "Apply the held-direction speed. This routine saves status and restores it at $AFBC.",
+        "0498F9": "Negative vertical speed bypasses the jump-release cut.",
+        "0498FF": "A held Jump also keeps the speed."
+      }
+    },
+    {
+      "at": "049905",
+      "count": 10,
+      "m": 8,
+      "x": 8,
+      "role": "First exit. Held Up and a successful ladder-body probe.",
+      "notes": {
+        "049909": "Skip probing if Up is not held.",
+        "049910": "Try to queue the uncommitted first shot.",
+        "049913": "Clear the lock even if the queue did nothing.",
+        "049918": "Follow the mount with action $2A.",
+        "04990B": "Compare up to three samples to $12 and retain the signed correction in +$86.",
+        "04990E": "Z clear rejects the mount.",
+        "04991A": "Enter action $24."
+      }
+    },
+    {
+      "at": "04991D",
+      "count": 12,
+      "m": 8,
+      "x": 8,
+      "role": "Second exit. A fresh Jump can use the latched side directly.",
+      "notes": {
+        "049921": "No Jump edge goes to the held-contact fallback.",
+        "049925": "A nonnegative +$2C requires the terrain probes.",
+        "049929": "Save bit 6 as Y=$00 or $40.",
+        "049931": "Clear bit 0 without disturbing the saved side.",
+        "049934": "The kick consumes Y, ignoring A and flags.",
+        "04992C": "Set +$81 to exactly one.",
+        "04992E": "No headroom test on this route. The helper preserves Y."
+      }
+    },
+    {
+      "at": "049937",
+      "count": 12,
+      "m": 8,
+      "x": 8,
+      "role": "Third exit. Fresh Jump, clear headroom and a current side hit.",
+      "notes": {
+        "049937": "Headroom service switches to X16 for sampling and back to X8 at $C9CC.",
+        "049941": "Carry clear takes the no-contact alternatives.",
+        "049945": "Code $3E has an additional gate.",
+        "049949": "Code $3F has a different alternative.",
+        "049950": "Always unlock.",
+        "049953": "Kick regardless of queue result.",
+        "04993B": "Carry set rejects the kick and still allows the held-contact fallback.",
+        "04993D": "Carry set identifies contact with Y=$00 or $40.",
+        "04994B": "The branch displacement is zero. Both values of V reach the same call.",
+        "04994D": "Queue at most one first stock, preserving the probe side."
+      }
+    },
+    {
+      "at": "049956",
+      "count": 6,
+      "m": 8,
+      "x": 8,
+      "role": "Special $3E result.",
+      "notes": {
+        "049958": "A nonzero combined condition rejoins the kick before the debit.",
+        "049962": "Unlock and return without queuing the interruption.",
+        "04995C": "Otherwise store two in +$26.",
+        "04995E": "Run the special handling."
+      }
+    },
+    {
+      "at": "049965",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "Special $3F result.",
+      "notes": {
+        "049967": "A nonzero condition also permits the kick here.",
+        "049969": "Zero unlocks without the first debit.",
+        "04996C": "Transfer to the alternate action."
+      }
+    },
+    {
+      "at": "04996F",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "No current side hit.",
+      "notes": {
+        "049971": "Zero proceeds to an additional eligibility check.",
+        "049973": "Nonzero unlocks directly.",
+        "049976": "Alternate transfer bypasses $9C31."
+      }
+    },
+    {
+      "at": "049979",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "Last alternative before held contact.",
+      "notes": {
+        "049979": "Test the additional action.",
+        "049981": "The selected transition bypasses the held-contact check.",
+        "04997C": "Z clear falls back to held contact.",
+        "04997E": "Otherwise unlock without spending first stock here."
+      }
+    },
+    {
+      "at": "049984",
+      "count": 10,
+      "m": 8,
+      "x": 8,
+      "role": "Fourth exit. Matching held direction and side latch allow a slide before the marker.",
+      "notes": {
+        "049986": "Only bits 0 and 1 participate.",
+        "049990": "A contact value of $36 also bypasses the slide.",
+        "049992": "Debit pending first stock before changing action. This call does not allocate.",
+        "049995": "Unlock on all returns.",
+        "049998": "Choose action $12 without running the ordinary marker.",
+        "04998A": "No intersection with +$5E allows the ordinary marker test."
+      }
+    },
+    {
+      "at": "04999B",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "No interruption. Ordinary emission marker precedes the chain check.",
+      "notes": {
+        "04999B": "Memory BIT copies bit 6 of +$0F into V.",
+        "04999D": "V clear skips allocation and retains X8.",
+        "04999F": "Request a free weapon slot. This long call returns M8/X16 on both paths."
+      }
+    },
+    {
+      "at": "0499A3",
+      "count": 8,
+      "m": 8,
+      "x": 16,
+      "role": "Direct allocation succeeded only when Z is set.",
+      "notes": {
+        "0499A3": "A failed scan branches past SEP with X16, leaving stock and commitment untouched.",
+        "0499A5": "Initialize the free slot and consume stock directly.",
+        "0499AA": "Mark first emission only after the builder returns.",
+        "0499AE": "Write $86 to the selected record.",
+        "0499B1": "Mirror $86 to the shared location.",
+        "0499B4": "Restore byte indices on the success path."
+      }
+    },
+    {
+      "at": "0499B6",
+      "count": 8,
+      "m": 8,
+      "x": 8,
+      "role": "Chain test. X8 shown for marker skip and success. The failure edge has X16 and the same instruction sizes.",
+      "notes": {
+        "0499BA": "No chain marker goes to the completion test.",
+        "0499C0": "A marker alone does not chain. Require bit 1 of +$87.",
+        "0499C2": "Read direction again before the chain.",
+        "0499C5": "Select the second airborne action $50."
+      }
+    },
+    {
+      "at": "0499C8",
+      "count": 6,
+      "m": 8,
+      "x": 8,
+      "role": "Completion check. X8 shown, also decodable after a failed scan with X16.",
+      "notes": {
+        "0499CA": "Bit 7 clear continues motion.",
+        "0499CE": "Latch bit 2 of +$87.",
+        "0499D0": "Clear active lock.",
+        "0499D3": "Leave through the fall action."
+      }
+    },
+    {
+      "at": "0499D6",
+      "count": 9,
+      "m": 8,
+      "x": 8,
+      "role": "Continuing airborne motion. Index width does not affect the listed operands.",
+      "notes": {
+        "0499D6": "Continue the sequence.",
+        "0499D9": "Use a word accumulator for vertical speed.",
+        "0499DF": "Skip the write when the subtraction sets N.",
+        "0499E1": "Write the limit word.",
+        "0499E3": "Return to byte A.",
+        "0499E5": "Player movement service.",
+        "0499E8": "Continue through terrain processing."
+      }
+    },
+    {
+      "at": "0499EB",
+      "count": 5,
+      "m": 8,
+      "x": 8,
+      "role": "Substate four waits for a countdown.",
+      "notes": {
+        "0499ED": "A nonzero decremented count returns directly.",
+        "0499F1": "At zero, resume substate two for the next update."
+      }
+    },
+    {
+      "at": "008038",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Usual data-bank selection after SEP #$30 at $00:8036.",
+      "notes": {
+        "00803B": "Install DBR=$06. Absolute indexed data reads use this bank under the ordinary player convention."
+      }
+    },
+    {
+      "at": "0480C3",
+      "count": 6,
+      "m": 8,
+      "x": 8,
+      "role": "Player initialization separates the selector from the two stored tiers.",
+      "notes": {
+        "0480C3": "Initialize selector zero.",
+        "0480C5": "Shared initialization.",
+        "0480CC": "Start with no first stock.",
+        "0480CE": "No second stock.",
+        "0480D0": "No saber stock."
+      }
+    },
+    {
+      "at": "03AC74",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Alternate selector write in the character switch path.",
+      "notes": {
+        "03AC76": "Absolute $0A8E is $09D8 plus $B6. Here the selected byte is two.",
+        "03AC79": "Set the corresponding flag."
+      }
+    },
+    {
+      "at": "04AC8A",
+      "count": 23,
+      "m": 8,
+      "x": 8,
+      "role": "First two-stock producer. The charge counter must reach $8C.",
+      "notes": {
+        "04AC8C": "Set bit 5 in the shot control byte.",
+        "04AC8E": "Increment the byte before applying the threshold.",
+        "04AC94": "Below 140 return without stocking.",
+        "04AC98": "A nonzero selector skips the equipment bit check.",
+        "04AC9F": "Selector zero needs $1FD1 bit 1.",
+        "04ACA3": "Enter charge phase eight.",
+        "04ACB1": "First tier becomes one.",
+        "04ACB3": "Second tier also becomes one.",
+        "04ACB5": "Clear saber reserve."
+      }
+    },
+    {
+      "at": "04ACF8",
+      "count": 21,
+      "m": 8,
+      "x": 8,
+      "role": "Both stocks advance when the counter reaches $C8.",
+      "notes": {
+        "04ACFC": "Test after the increment.",
+        "04AD02": "Below 200 return with the existing stocks.",
+        "04AD06": "Set phase $0A.",
+        "04AD0A": "First tier becomes two.",
+        "04AD0C": "Second tier becomes two.",
+        "04AD10": "A nonzero selector goes to the reserve write.",
+        "04AD14": "For selector zero skip reserve setup on nonzero weapon selection.",
+        "04AD19": "A nonnegative global byte takes the alternate blink setting.",
+        "04AD1B": "Store the actual nonzero selector or negative global byte as reserve.",
+        "04AD21": "Return without the alternate write."
+      }
+    },
+    {
+      "at": "04AD23",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Alternate blink value and shared return.",
+      "notes": {
+        "04AD25": "Set the blink offset to four.",
+        "04AD27": "Both the $C8 threshold failure and the reserve paths return here."
+      }
+    },
+    {
+      "at": "049C86",
+      "count": 16,
+      "m": 8,
+      "x": 16,
+      "role": "Direct first-shot builder entered with a valid wide slot address in X.",
+      "notes": {
+        "049C88": "Clear the hidden accumulator byte before forming 16-bit Y.",
+        "049C8D": "Compute 2 * player selector + first tier.",
+        "049C90": "Read a type directly at DBR:$B3F4 plus Y.",
+        "049C93": "Write the chosen type to the free record.",
+        "049C97": "Publish type plus one in the interlock.",
+        "049C9A": "Consume only after the caller has secured a slot.",
+        "049C9E": "Write eight directly to the record.",
+        "049CA1": "Clear the record modifier.",
+        "049CA4": "Join common activation with the original slot in X."
+      }
+    },
+    {
+      "at": "049CCB",
+      "count": 7,
+      "m": 8,
+      "x": 16,
+      "role": "Direct activation before the commitment bit is set by the caller.",
+      "notes": {
+        "049CCD": "Copy the player selector into the record.",
+        "049CD2": "Issue the shared request, retaining the slot index.",
+        "049CD6": "Activate the record by incrementing its first byte.",
+        "049CD9": "Increment active shot count.",
+        "049CDB": "Keep X16 for the remaining slot store in the caller."
+      }
+    },
+    {
+      "at": "02D8C4",
+      "count": 13,
+      "m": 8,
+      "x": 8,
+      "role": "Both routes use this allocator. Entry M8/X8, return M8/X16.",
+      "notes": {
+        "02D8C4": "Scan with word A and index.",
+        "02D8C6": "First weapon record is $10D8.",
+        "02D8C9": "Read a two-byte occupancy value.",
+        "02D8CC": "Zero selects the current address. The full accumulator word is now zero.",
+        "02D8D0": "Advance by $40 bytes.",
+        "02D8D7": "Try nine slots through $12D8. $1318 is exclusive.",
+        "02D8D9": "Only A returns to byte width.",
+        "02D8DB": "Failure A=1 and Z clear, X=$1318."
+      }
+    },
+    {
+      "at": "02D8C1",
+      "count": 2,
+      "m": 16,
+      "x": 16,
+      "role": "Free-slot return with high accumulator byte zero.",
+      "notes": {
+        "02D8C1": "Set Z and M. Preserve X16 and the zero word from the successful load.",
+        "02D8C3": "Both builders receive the address in X."
+      }
+    },
+    {
+      "at": "04A77D",
+      "count": 8,
+      "m": 8,
+      "x": 8,
+      "role": "Both kick callers deliver the preserved byte Y.",
+      "notes": {
+        "04A77D": "Normalize both widths to eight bits.",
+        "04A783": "This is the side saved by TAY or returned by the side probe.",
+        "04A784": "Invert bit 6.",
+        "04A786": "Store the new facing for kick entry.",
+        "04A78A": "Commit action $10."
+      }
+    },
+    {
+      "at": "04A78D",
+      "count": 6,
+      "m": 8,
+      "x": 8,
+      "role": "Commit the slide action.",
+      "notes": {
+        "04A78D": "Force byte registers.",
+        "04A791": "Clear the support timer.",
+        "04A797": "Action $12 begins with substate zero. No weapon allocation here."
+      }
+    },
+    {
+      "at": "04A873",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Landing transition.",
+      "notes": {
+        "04A877": "Select the first grounded sequence, action $4A."
+      }
+    },
+    {
+      "at": "04A88F",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Buffered chain transition.",
+      "notes": {
+        "04A893": "Select the second airborne sequence, action $50."
+      }
+    },
+    {
+      "at": "04A89D",
+      "count": 7,
+      "m": 8,
+      "x": 8,
+      "role": "Mount transition preserves the requested follow-up action.",
+      "notes": {
+        "04A89D": "Normalize registers.",
+        "04A8A9": "Enter action $24 without changing +$4E."
+      }
+    },
+    {
+      "at": "04B900",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Shared action setter.",
+      "notes": {
+        "04B900": "Replace the action with A.",
+        "04B902": "Start the new action at offset zero.",
+        "04B904": "Return through the indirect JSR frame. The setter does not consume +$59."
+      }
+    },
+    {
+      "at": "048958",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Slide dispatcher selects entry or ongoing contact processing.",
+      "notes": {
+        "04895A": "The two program-bank words are at $895D and $895F."
+      }
+    },
+    {
+      "at": "048961",
+      "count": 22,
+      "m": 8,
+      "x": 8,
+      "role": "Slide entry falls through into request handling.",
+      "notes": {
+        "048963": "Set the next substate to two.",
+        "048978": "Save facing for the slide.",
+        "048985": "Resume byte A.",
+        "048987": "Player setup.",
+        "04896B": "Issue the shared request.",
+        "04896F": "Set up motion.",
+        "04897A": "Initialize motion state.",
+        "04897D": "Copy vertical speed as a word.",
+        "04898F": "Initialize the sequence then continue at $8992."
+      }
+    },
+    {
+      "at": "048992",
+      "count": 9,
+      "m": 8,
+      "x": 8,
+      "role": "Pending requests take precedence over a new Shot edge.",
+      "notes": {
+        "048994": "Nonzero +$59 proceeds to the launcher without another Shot input.",
+        "04899A": "An empty request and no Shot edge skip the launcher.",
+        "04899E": "Use $1F as the base selector.",
+        "0489A3": "Resume slide processing with the common weapon update."
+      }
+    },
+    {
+      "at": "04887E",
+      "count": 11,
+      "m": 8,
+      "x": 8,
+      "role": "Kick substate two has a separate pending-request consumer.",
+      "notes": {
+        "048880": "A negative decremented timer exits this early window at $8896.",
+        "048884": "A pending request bypasses the input check.",
+        "048893": "Continue kick processing.",
+        "04888A": "If the request and the new edge are both absent, skip the launch.",
+        "04888E": "Invoke the fixed launcher with base $22."
+      }
+    },
+    {
+      "at": "049ECF",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "Ladder mount follows the saved action on completion.",
+      "notes": {
+        "049ED1": "While bit 7 is clear the mount continues at $9ED8.",
+        "049ED3": "Reload +$4E, set to $2A by this interruption.",
+        "049ED5": "Commit the saved action."
+      }
+    },
+    {
+      "at": "049F6D",
+      "count": 9,
+      "m": 8,
+      "x": 8,
+      "role": "Ladder movement also checks pending requests before new input.",
+      "notes": {
+        "049F6F": "A pending request bypasses the Shot edge check.",
+        "049F75": "If both are absent skip directly to the motion reset.",
+        "049F77": "Update facing.",
+        "049F7C": "Invoke the fixed launcher with base $29.",
+        "049F7F": "Begin the vertical motion reset."
+      }
+    },
+    {
+      "at": "048837",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Kick table uses byte offsets.",
+      "notes": {
+        "048839": "Substate two selects the pending-request window."
+      }
+    },
+    {
+      "at": "0499F4",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Second airborne sequence dispatcher.",
+      "notes": {
+        "0499F6": "Different action table from the first sequence."
+      }
+    },
+    {
+      "at": "0499FF",
+      "count": 22,
+      "m": 8,
+      "x": 8,
+      "role": "Action $50 initialization has its own commitment mask.",
+      "notes": {
+        "049A01": "Select active substate two.",
+        "049A05": "Set the action lock.",
+        "049A07": "Initialize player state.",
+        "049A16": "Without a buffered follow-up keep base $49.",
+        "049A18": "Clear the follow-up and substitute $3D.",
+        "049A1E": "Merge the saved phase.",
+        "049A20": "Start the second sequence.",
+        "049A25": "Reset bit 3 only. The first commitment bit is independent.",
+        "049A29": "This initialization returns immediately."
+      }
+    },
+    {
+      "at": "04A32F",
+      "count": 5,
+      "m": 8,
+      "x": 8,
+      "role": "Slide launch begins with the temporary block.",
+      "notes": {
+        "04A32F": "Save the caller selector in absolute scratch, separate from player D.",
+        "04A336": "Bit 5 clear continues.",
+        "04A338": "Otherwise discard the pending request."
+      }
+    },
+    {
+      "at": "04A32A",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Early moving-launch rejection.",
+      "notes": {
+        "04A32A": "Restore byte indices.",
+        "04A32C": "Discard +$59 without restoring stock."
+      }
+    },
+    {
+      "at": "04A33A",
+      "count": 27,
+      "m": 8,
+      "x": 8,
+      "role": "A charged request bypasses only the active-count gate for selections zero and $12.",
+      "notes": {
+        "04A33C": "Selection zero checks for an existing request.",
+        "04A340": "Selections other than zero and $12 must pass the count check.",
+        "04A344": "Nonzero request skips +$35 versus +$67.",
+        "04A34A": "At or over the limit reject.",
+        "04A34F": "The global interlock can still reject the request.",
+        "04A353": "Zero bypasses the extra selection checks.",
+        "04A357": "So does $12.",
+        "04A35D": "Other selections reject bit 2 of +$A5.",
+        "04A361": "Nonzero +$7D also rejects these selections.",
+        "04A367": "All demonstrated first requests proceed to allocation.",
+        "04A369": "The separate request $20 goes to a deferred action.",
+        "04A36F": "Return through the early cleanup."
+      }
+    },
+    {
+      "at": "04A371",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Only now does the queued slide request need an available weapon slot.",
+      "notes": {
+        "04A371": "Enter M8/X8 and return M8/X16."
+      }
+    },
+    {
+      "at": "04A375",
+      "count": 2,
+      "m": 8,
+      "x": 16,
+      "role": "Check the allocator status immediately.",
+      "notes": {
+        "04A375": "Zero selects the builder with X pointing at the free record.",
+        "04A377": "Full pool clears the request with no first-tier refund."
+      }
+    },
+    {
+      "at": "04A37A",
+      "count": 3,
+      "m": 8,
+      "x": 16,
+      "role": "Validate the candidate record.",
+      "notes": {
+        "04A37A": "The zero high accumulator byte from allocation is still available.",
+        "04A37D": "The normal builder returns Z from TYX.",
+        "04A37F": "Failure still discards the queued request."
+      }
+    },
+    {
+      "at": "04A382",
+      "count": 24,
+      "m": 8,
+      "x": 16,
+      "role": "Publish type plus one, then activate only if +$3D is clear.",
+      "notes": {
+        "04A383": "Store the interlock before the activation gate.",
+        "04A386": "The helper saves and restores the wide slot index.",
+        "04A38B": "Skip the optional request when +$87 bit 6 is clear.",
+        "04A393": "Issue an additional request.",
+        "04A399": "Nonzero +$3D skips activation.",
+        "04A39B": "Count the shot.",
+        "04A39D": "Activate this slot.",
+        "04A3A0": "Default slot parameter to zero.",
+        "04A3A5": "An empty request keeps the zero value.",
+        "04A3A9": "A nonzero request copies +$A9, eight after the first interruption.",
+        "04A3B1": "Nonzero weapon selection uses the zero default.",
+        "04A3B3": "Wide Y reads both +$B6 and +$B7. TYA with M8 selects the low byte.",
+        "04A3B6": "Store the selector byte."
+      }
+    },
+    {
+      "at": "04A402",
+      "count": 3,
+      "m": 8,
+      "x": 16,
+      "role": "Moving-launch cleanup.",
+      "notes": {
+        "04A402": "Return to byte indices.",
+        "04A404": "Clear the pending request. There is no write to +$8E here."
+      }
+    },
+    {
+      "at": "04A4CA",
+      "count": 21,
+      "m": 8,
+      "x": 16,
+      "role": "Shared queued type builder, shown with wide slot index.",
+      "notes": {
+        "04A4CC": "Zero request selects the base conversion.",
+        "04A4D0": "One also goes directly to conversion.",
+        "04A4D4": "For the ordinary buster, all three interruption request values reach $A4F7.",
+        "04A4D8": "Selection four rejects here.",
+        "04A4DC": "Selection $10 also rejects.",
+        "04A4E0": "Selection six checks +$3C.",
+        "04A4E4": "Selection $12 uses the same check.",
+        "04A4E8": "Other selections reject a live shot count.",
+        "04A4EE": "Both additional locks must be zero.",
+        "04A4F0": "Reject with Z set."
+      }
+    },
+    {
+      "at": "04A4F3",
+      "count": 2,
+      "m": 8,
+      "x": 16,
+      "role": "Conditional selection gate.",
+      "notes": {
+        "04A4F5": "Nonzero +$3C rejects. Otherwise fall through."
+      }
+    },
+    {
+      "at": "04A4F7",
+      "count": 23,
+      "m": 8,
+      "x": 16,
+      "role": "Queued type conversion for a selected free slot.",
+      "notes": {
+        "04A4F7": "Preserve the record address in wide Y.",
+        "04A4FC": "Scratch holds four times the character selector.",
+        "04A501": "Shift the pending code right once.",
+        "04A503": "Add the selector row.",
+        "04A506": "TAX into X16 uses both accumulator bytes. The successful allocator supplied a zero high byte.",
+        "04A507": "At DBR $06 read index 3 for X or indices 9 and 12 for Zero.",
+        "04A50A": "Store the candidate type.",
+        "04A50D": "All demonstrated first tiers are nonzero and bypass the zero-type fallback.",
+        "04A511": "Skip substitution if +$55 is zero.",
+        "04A515": "Also skip if +$63 is set.",
+        "04A519": "Substitute six only in the exceptional zero-type case.",
+        "04A51E": "Initialize the modifier.",
+        "04A523": "Selection zero jumps directly to the ordinary builder return."
+      }
+    },
+    {
+      "at": "04A54A",
+      "count": 6,
+      "m": 8,
+      "x": 16,
+      "role": "Ordinary buster builder return.",
+      "notes": {
+        "04A54F": "Return the chosen type in A.",
+        "04A552": "Recover the original nonzero slot address in X, setting Z clear.",
+        "04A553": "Keep A short without changing Z or the index width."
+      }
+    }
+  ],
+  "fields": [
+    {
+      "base": "Player D=$09D8",
+      "offset": "+$01",
+      "size": 1,
+      "meaning": "Outer player phase. Offset two selects active processing.",
+      "refs": [
+        "048054"
+      ]
+    },
+    {
+      "base": "Player D=$09D8",
+      "offset": "+$02",
+      "size": 1,
+      "meaning": "Player action used directly as a byte offset into program-bank words at $04:824B. The first airborne shot is $4E, the second $50.",
+      "refs": [
+        "04823F",
+        "04B900"
+      ]
+    },
+    {
+      "base": "Player D=$09D8",
+      "offset": "+$03",
+      "size": 1,
+      "meaning": "Even substate. The first sequence uses zero, two and four. The action setter clears it.",
+      "refs": [
+        "0498AB",
+        "0498B8",
+        "0499F1",
+        "04B902"
+      ]
+    },
+    {
+      "base": "Player D=$09D8",
+      "offset": "+$0F",
+      "size": 1,
+      "meaning": "Sequence flags. The low three bits save phase on landing. Bits 4, 6 and 7 are chain, emission and completion markers.",
+      "refs": [
+        "0498DB",
+        "04999B",
+        "0499B6",
+        "0499C8"
+      ]
+    },
+    {
+      "base": "Player D=$09D8",
+      "offset": "+$1C",
+      "size": 2,
+      "meaning": "Vertical speed. Cleared as individual bytes on head contact and jump release. Compared as a word on the continuing path.",
+      "refs": [
+        "0498EA",
+        "0498EC",
+        "0498F7",
+        "049901",
+        "049903",
+        "0499DD",
+        "0499E1"
+      ]
+    },
+    {
+      "base": "Player D=$09D8",
+      "offset": "+$2C",
+      "size": 1,
+      "meaning": "Contact mask included in +$5E. Bit 7 admits a direct kick and bit 6 supplies its side.",
+      "refs": [
+        "048010",
+        "049923"
+      ]
+    },
+    {
+      "base": "Player D=$09D8",
+      "offset": "+$2D",
+      "size": 1,
+      "meaning": "Side code. Value $36 suppresses the held-contact interruption in both airborne sequences.",
+      "refs": [
+        "04998C",
+        "049AE1"
+      ]
+    },
+    {
+      "base": "Player D=$09D8",
+      "offset": "+$33",
+      "size": 1,
+      "meaning": "Weapon selection. Selection zero underlies the demonstrated direct and queued type equivalence.",
+      "refs": [
+        "04A33A",
+        "04A4D2",
+        "04A521"
+      ]
+    },
+    {
+      "base": "Player D=$09D8",
+      "offset": "+$35",
+      "size": 1,
+      "meaning": "Active shot count. Both routes increment only when activating a record.",
+      "refs": [
+        "049CD9",
+        "04A346",
+        "04A39B"
+      ]
+    },
+    {
+      "base": "Player D=$09D8",
+      "offset": "+$37",
+      "size": 1,
+      "meaning": "Held directions in bits 0 and 1, Up in bit 3 and held Jump in bit 7.",
+      "refs": [
+        "0498FB",
+        "049905",
+        "049984"
+      ]
+    },
+    {
+      "base": "Player D=$09D8",
+      "offset": "+$3B",
+      "size": 1,
+      "meaning": "New Shot and Jump inputs in bits 6 and 7. A queued launch does not require another Shot edge.",
+      "refs": [
+        "0498A1",
+        "04991D",
+        "048996"
+      ]
+    },
+    {
+      "base": "Player D=$09D8",
+      "offset": "+$4E",
+      "size": 1,
+      "meaning": "On the ladder path holds follow-up action $2A. The kick separately uses this byte as a countdown.",
+      "refs": [
+        "049918",
+        "049ED3",
+        "04887E"
+      ]
+    },
+    {
+      "base": "Player D=$09D8",
+      "offset": "+$4F",
+      "size": 1,
+      "meaning": "Kick facing obtained by flipping side bit 6 of Y. Both interruption helpers leave Y intact.",
+      "refs": [
+        "04A786"
+      ]
+    },
+    {
+      "base": "Player D=$09D8",
+      "offset": "+$57",
+      "size": 1,
+      "meaning": "Charge counter tested after increment. Thresholds $8C and $C8 produce the two demonstrated tier values.",
+      "refs": [
+        "04AC8E",
+        "04AC90",
+        "04ACFC",
+        "04ACFE"
+      ]
+    },
+    {
+      "base": "Player D=$09D8",
+      "offset": "+$58",
+      "size": 1,
+      "meaning": "Charge phase set to eight then ten at the two thresholds.",
+      "refs": [
+        "04ACA3",
+        "04AD06"
+      ]
+    },
+    {
+      "base": "Player D=$09D8",
+      "offset": "+$59",
+      "size": 1,
+      "meaning": "Pending request at $0A31. First interruption replaces it with $06 or an indexed code. Early rejection and post-scan cleanup in the moving launcher both clear it.",
+      "refs": [
+        "049C48",
+        "049C66",
+        "048882",
+        "048992",
+        "049F6D",
+        "04A32C",
+        "04A342",
+        "04A404",
+        "04A4FF"
+      ]
+    },
+    {
+      "base": "Player D=$09D8",
+      "offset": "+$5E",
+      "size": 1,
+      "meaning": "Latched contact mask from +$2B OR +$2C. Side bits are tested against held directions. Bits 2 and 3 indicate support and overhead contact.",
+      "refs": [
+        "048012",
+        "0498D5",
+        "049988"
+      ]
+    },
+    {
+      "base": "Player D=$09D8",
+      "offset": "+$7E",
+      "size": 1,
+      "meaning": "Bit 0 is set on airborne entry and cleared on interruption irrespective of pending-shot admission.",
+      "refs": [
+        "0498BC",
+        "049CF9",
+        "049A05"
+      ]
+    },
+    {
+      "base": "Player D=$09D8",
+      "offset": "+$81",
+      "size": 1,
+      "meaning": "Set to one by the direct latched kick before the first-stock helper.",
+      "refs": [
+        "04992A",
+        "04992C"
+      ]
+    },
+    {
+      "base": "Player D=$09D8",
+      "offset": "+$87",
+      "size": 1,
+      "meaning": "Bit 1 buffers a second shot. Bit 2 is set on completion of the first sequence.",
+      "refs": [
+        "0498A9",
+        "0499BC",
+        "0499CE",
+        "049A14",
+        "049A18"
+      ]
+    },
+    {
+      "base": "Player D=$09D8",
+      "offset": "+$8A",
+      "size": 1,
+      "meaning": "Combined condition from $1F1D, +$30 and +$88. Nonzero permits the ordinary kick path for side results $3E and $3F.",
+      "refs": [
+        "04801B",
+        "049956",
+        "049965"
+      ]
+    },
+    {
+      "base": "Player D=$09D8",
+      "offset": "+$8E",
+      "size": 1,
+      "meaning": "First stored tier at $0A66. Zero means empty. Both interruption and successful direct emission clear this byte.",
+      "refs": [
+        "0480CC",
+        "04ACB1",
+        "04AD0A",
+        "049C37",
+        "049C4A",
+        "049C8D",
+        "049C9A"
+      ]
+    },
+    {
+      "base": "Player D=$09D8",
+      "offset": "+$8F",
+      "size": 1,
+      "meaning": "Independent second tier at $0A67. Only the adjacent helper consumes this reserve on interruption.",
+      "refs": [
+        "0480CE",
+        "04ACB3",
+        "04AD0C",
+        "049C57",
+        "049C68"
+      ]
+    },
+    {
+      "base": "Player D=$09D8",
+      "offset": "+$90",
+      "size": 1,
+      "meaning": "Low three phase bits carried across landing. Added to the entry base then cleared.",
+      "refs": [
+        "0498CA",
+        "0498D3",
+        "0498DF"
+      ]
+    },
+    {
+      "base": "Player D=$09D8",
+      "offset": "+$A5",
+      "size": 1,
+      "meaning": "Commit flags at $0A7D. Mask $02 guards the first debit, mask $08 guards the second. First entry clears its mask and a successful marker sets it.",
+      "refs": [
+        "0498D1",
+        "0499AA",
+        "049A25",
+        "049C31",
+        "049C51"
+      ]
+    },
+    {
+      "base": "Player D=$09D8",
+      "offset": "+$A9",
+      "size": 1,
+      "meaning": "Pending record parameter at $0A81. First interruption sets eight and second clears it. Guard failure leaves the previous value alone.",
+      "refs": [
+        "049C4E",
+        "049C6A",
+        "04A3A7"
+      ]
+    },
+    {
+      "base": "Player D=$09D8",
+      "offset": "+$AC",
+      "size": 1,
+      "meaning": "Bit 0 inhibits the buffer. Bit 5 can reject a moving shot. Bit 7 preserves the blink on second cleanup.",
+      "refs": [
+        "04989B",
+        "04AC8C",
+        "04A334",
+        "04AD8A"
+      ]
+    },
+    {
+      "base": "Player D=$09D8",
+      "offset": "+$B6",
+      "size": 1,
+      "meaning": "Selector at $0A8E. Zero is X, two is Zero. The request helper tests zero versus nonzero, while both type lookups use the actual value.",
+      "refs": [
+        "0480C3",
+        "03AC76",
+        "049C3B",
+        "049C5B",
+        "049C89",
+        "04A4F8"
+      ]
+    },
+    {
+      "base": "Player D=$09D8",
+      "offset": "+$B7",
+      "size": 1,
+      "meaning": "Saber reserve. Left unchanged by the first interruption and tested by second cleanup.",
+      "refs": [
+        "0480D0",
+        "04ACB5",
+        "04AD1B",
+        "04AD8E"
+      ]
+    },
+    {
+      "base": "DBR $06",
+      "offset": "$B332",
+      "size": 3,
+      "meaning": "Verified request entries for tiers 0 through 2 are $00, $02, $08. The guards skip index zero. The size describes this prefix only.",
+      "refs": [
+        "049C43",
+        "049C5F"
+      ]
+    },
+    {
+      "base": "DBR $06",
+      "offset": "$B336",
+      "size": 13,
+      "meaning": "Examined prefix through index 12. Four times selector plus floor(request/2) yields indices 3, 9 and 12 for the observed first-shot inputs. Resulting types are $1D, $01 and $03.",
+      "refs": [
+        "04A507"
+      ]
+    },
+    {
+      "base": "DBR $06",
+      "offset": "$B3F4",
+      "size": 7,
+      "meaning": "Examined prefix through index 6. Two times selector plus first tier yields $1D for indices 1 and 2, $01 for 5 and $03 for 6.",
+      "refs": [
+        "049C90"
+      ]
+    },
+    {
+      "base": "Shared low RAM",
+      "offset": "$1F1E",
+      "size": 1,
+      "meaning": "Type plus one interlock. Blocks the moving launcher before allocation. Both builders publish it.",
+      "refs": [
+        "049C97",
+        "04A34C",
+        "04A383"
+      ]
+    },
+    {
+      "base": "Weapon slot $10D8 + $40*i",
+      "offset": "+$00",
+      "size": 2,
+      "meaning": "Allocator tests the word for zero across nine records. Activation increments only the low byte.",
+      "refs": [
+        "02D8C9",
+        "049CD6",
+        "04A39D"
+      ]
+    },
+    {
+      "base": "Weapon slot $10D8 + $40*i",
+      "offset": "+$0A",
+      "size": 1,
+      "meaning": "Type byte. The direct path uses the first tier and the queued path converts the request.",
+      "refs": [
+        "049C93",
+        "04A50A",
+        "04A54F"
+      ]
+    },
+    {
+      "base": "Weapon slot $10D8 + $40*i",
+      "offset": "+$0B",
+      "size": 1,
+      "meaning": "Character byte for the ordinary buster.",
+      "refs": [
+        "049CCD",
+        "04A3B6"
+      ]
+    },
+    {
+      "base": "Weapon slot $10D8 + $40*i",
+      "offset": "+$18",
+      "size": 1,
+      "meaning": "First shot parameter eight. Direct assignment or a later copy of +$A9 after admission.",
+      "refs": [
+        "049C9E",
+        "04A3A0",
+        "04A3A9"
+      ]
+    }
+  ],
+  "pointers": [
+    {
+      "at": "049AE8",
+      "width": 2,
+      "bank": "04",
+      "target": "049C51",
+      "use": "049AE7",
+      "meaning": "Action $50 uses the second tier."
+    },
+    {
+      "at": "049AEB",
+      "width": 2,
+      "bank": "04",
+      "target": "049CF7",
+      "use": "049AEA",
+      "meaning": "Clear the action lock."
+    },
+    {
+      "at": "049AEE",
+      "width": 2,
+      "bank": "04",
+      "target": "04A78D",
+      "use": "049AED",
+      "meaning": "Choose slide."
+    },
+    {
+      "at": "049C6D",
+      "width": 2,
+      "bank": "04",
+      "target": "04AD88",
+      "use": "049C6C",
+      "meaning": "Conditional blink cleanup after a second debit."
+    },
+    {
+      "at": "04AD97",
+      "width": 2,
+      "bank": "04",
+      "target": "04B6D6",
+      "use": "04AD96",
+      "meaning": "Shared blink reset."
+    },
+    {
+      "at": "0480C1",
+      "width": 2,
+      "bank": "04",
+      "target": "0481D0",
+      "use": "048056",
+      "meaning": "Outer offset $02 selects active player processing."
+    },
+    {
+      "at": "048299",
+      "width": 2,
+      "bank": "04",
+      "target": "04989B",
+      "use": "048241",
+      "meaning": "Action $4E selects the first airborne arm sequence."
+    },
+    {
+      "at": "04829B",
+      "width": 2,
+      "bank": "04",
+      "target": "0499F4",
+      "use": "048241",
+      "meaning": "Action $50 selects the second sequence."
+    },
+    {
+      "at": "04825B",
+      "width": 2,
+      "bank": "04",
+      "target": "048837",
+      "use": "048241",
+      "meaning": "Action $10 selects the kick."
+    },
+    {
+      "at": "04825D",
+      "width": 2,
+      "bank": "04",
+      "target": "048958",
+      "use": "048241",
+      "meaning": "Action $12 selects the slide."
+    },
+    {
+      "at": "04826F",
+      "width": 2,
+      "bank": "04",
+      "target": "049E9D",
+      "use": "048241",
+      "meaning": "Action $24 selects the ladder mount."
+    },
+    {
+      "at": "048275",
+      "width": 2,
+      "bank": "04",
+      "target": "049F51",
+      "use": "048241",
+      "meaning": "Action $2A selects ladder movement."
+    },
+    {
+      "at": "048295",
+      "width": 2,
+      "bank": "04",
+      "target": "0493FC",
+      "use": "048241",
+      "meaning": "Action $4A selects the grounded first sequence."
+    },
+    {
+      "at": "0498B0",
+      "width": 2,
+      "bank": "04",
+      "target": "0498B6",
+      "use": "0498AD",
+      "meaning": "Substate zero begins the airborne first sequence."
+    },
+    {
+      "at": "0498B2",
+      "width": 2,
+      "bank": "04",
+      "target": "0498D5",
+      "use": "0498AD",
+      "meaning": "Substate two runs the contact checks."
+    },
+    {
+      "at": "0498B4",
+      "width": 2,
+      "bank": "04",
+      "target": "0499EB",
+      "use": "0498AD",
+      "meaning": "Substate four decrements a timer."
+    },
+    {
+      "at": "0480BF",
+      "width": 2,
+      "bank": "04",
+      "target": "0480C3",
+      "use": "048056",
+      "meaning": "Offset zero initializes the player."
+    },
+    {
+      "at": "04895D",
+      "width": 2,
+      "bank": "04",
+      "target": "048961",
+      "use": "04895A",
+      "meaning": "Slide initialization."
+    },
+    {
+      "at": "04895F",
+      "width": 2,
+      "bank": "04",
+      "target": "048992",
+      "use": "04895A",
+      "meaning": "Slide continuation."
+    },
+    {
+      "at": "04883E",
+      "width": 2,
+      "bank": "04",
+      "target": "04887E",
+      "use": "048839",
+      "meaning": "Kick pending-request window."
+    },
+    {
+      "at": "0499F9",
+      "width": 2,
+      "bank": "04",
+      "target": "0499FF",
+      "use": "0499F6",
+      "meaning": "Initialize action $50."
+    },
+    {
+      "at": "0499FB",
+      "width": 2,
+      "bank": "04",
+      "target": "049A2A",
+      "use": "0499F6",
+      "meaning": "Continue the second sequence."
+    },
+    {
+      "at": "048009",
+      "width": 3,
+      "bank": "04",
+      "target": "04CAFB",
+      "use": "048008",
+      "meaning": "Call the player helper before capturing contacts."
+    },
+    {
+      "at": "048249",
+      "width": 2,
+      "bank": "04",
+      "target": "04A600",
+      "use": "048248",
+      "meaning": "Continue after the selected action."
+    },
+    {
+      "at": "0498C5",
+      "width": 2,
+      "bank": "04",
+      "target": "04A63C",
+      "use": "0498C4",
+      "meaning": "Shared player setup."
+    },
+    {
+      "at": "0498CD",
+      "width": 2,
+      "bank": "04",
+      "target": "04B8F4",
+      "use": "0498CC",
+      "meaning": "Initialize the airborne sequence."
+    },
+    {
+      "at": "0498E4",
+      "width": 2,
+      "bank": "04",
+      "target": "04A873",
+      "use": "0498E3",
+      "meaning": "Switch to action $4A without calling the interruption helper."
+    },
+    {
+      "at": "0498F5",
+      "width": 2,
+      "bank": "04",
+      "target": "04AFA6",
+      "use": "0498F4",
+      "meaning": "Apply the held-direction speed. This routine saves status and restores it at $AFBC."
+    },
+    {
+      "at": "04990C",
+      "width": 2,
+      "bank": "04",
+      "target": "04B723",
+      "use": "04990B",
+      "meaning": "Compare up to three samples to $12 and retain the signed correction in +$86."
+    },
+    {
+      "at": "049911",
+      "width": 2,
+      "bank": "04",
+      "target": "049C31",
+      "use": "049910",
+      "meaning": "Try to queue the uncommitted first shot."
+    },
+    {
+      "at": "049914",
+      "width": 2,
+      "bank": "04",
+      "target": "049CF7",
+      "use": "049913",
+      "meaning": "Clear the lock even if the queue did nothing."
+    },
+    {
+      "at": "04991B",
+      "width": 2,
+      "bank": "04",
+      "target": "04A89D",
+      "use": "04991A",
+      "meaning": "Enter action $24."
+    },
+    {
+      "at": "04992F",
+      "width": 2,
+      "bank": "04",
+      "target": "049C31",
+      "use": "04992E",
+      "meaning": "No headroom test on this route. The helper preserves Y."
+    },
+    {
+      "at": "049932",
+      "width": 2,
+      "bank": "04",
+      "target": "049CF7",
+      "use": "049931",
+      "meaning": "Clear bit 0 without disturbing the saved side."
+    },
+    {
+      "at": "049935",
+      "width": 2,
+      "bank": "04",
+      "target": "04A77D",
+      "use": "049934",
+      "meaning": "The kick consumes Y, ignoring A and flags."
+    },
+    {
+      "at": "049938",
+      "width": 3,
+      "bank": "04",
+      "target": "04C988",
+      "use": "049937",
+      "meaning": "Headroom service switches to X16 for sampling and back to X8 at $C9CC."
+    },
+    {
+      "at": "04993E",
+      "width": 3,
+      "bank": "04",
+      "target": "04CA52",
+      "use": "04993D",
+      "meaning": "Carry set identifies contact with Y=$00 or $40."
+    },
+    {
+      "at": "04994E",
+      "width": 2,
+      "bank": "04",
+      "target": "049C31",
+      "use": "04994D",
+      "meaning": "Queue at most one first stock, preserving the probe side."
+    },
+    {
+      "at": "049951",
+      "width": 2,
+      "bank": "04",
+      "target": "049CF7",
+      "use": "049950",
+      "meaning": "Always unlock."
+    },
+    {
+      "at": "049954",
+      "width": 2,
+      "bank": "04",
+      "target": "04A77D",
+      "use": "049953",
+      "meaning": "Kick regardless of queue result."
+    },
+    {
+      "at": "04995F",
+      "width": 3,
+      "bank": "04",
+      "target": "04D06F",
+      "use": "04995E",
+      "meaning": "Run the special handling."
+    },
+    {
+      "at": "049963",
+      "width": 2,
+      "bank": "04",
+      "target": "049CF7",
+      "use": "049962",
+      "meaning": "Unlock and return without queuing the interruption."
+    },
+    {
+      "at": "04996A",
+      "width": 2,
+      "bank": "04",
+      "target": "049CF7",
+      "use": "049969",
+      "meaning": "Zero unlocks without the first debit."
+    },
+    {
+      "at": "04996D",
+      "width": 2,
+      "bank": "04",
+      "target": "04A85D",
+      "use": "04996C",
+      "meaning": "Transfer to the alternate action."
+    },
+    {
+      "at": "049974",
+      "width": 2,
+      "bank": "04",
+      "target": "049CF7",
+      "use": "049973",
+      "meaning": "Nonzero unlocks directly."
+    },
+    {
+      "at": "049977",
+      "width": 2,
+      "bank": "04",
+      "target": "04A6FE",
+      "use": "049976",
+      "meaning": "Alternate transfer bypasses $9C31."
+    },
+    {
+      "at": "04997A",
+      "width": 2,
+      "bank": "04",
+      "target": "04A30F",
+      "use": "049979",
+      "meaning": "Test the additional action."
+    },
+    {
+      "at": "04997F",
+      "width": 2,
+      "bank": "04",
+      "target": "049CF7",
+      "use": "04997E",
+      "meaning": "Otherwise unlock without spending first stock here."
+    },
+    {
+      "at": "049982",
+      "width": 2,
+      "bank": "04",
+      "target": "04A8C1",
+      "use": "049981",
+      "meaning": "The selected transition bypasses the held-contact check."
+    },
+    {
+      "at": "049993",
+      "width": 2,
+      "bank": "04",
+      "target": "049C31",
+      "use": "049992",
+      "meaning": "Debit pending first stock before changing action. This call does not allocate."
+    },
+    {
+      "at": "049996",
+      "width": 2,
+      "bank": "04",
+      "target": "049CF7",
+      "use": "049995",
+      "meaning": "Unlock on all returns."
+    },
+    {
+      "at": "049999",
+      "width": 2,
+      "bank": "04",
+      "target": "04A78D",
+      "use": "049998",
+      "meaning": "Choose action $12 without running the ordinary marker."
+    },
+    {
+      "at": "0499A0",
+      "width": 3,
+      "bank": "02",
+      "target": "02D8C4",
+      "use": "04999F",
+      "meaning": "Request a free weapon slot. This long call returns M8/X16 on both paths."
+    },
+    {
+      "at": "0499A6",
+      "width": 2,
+      "bank": "04",
+      "target": "049C86",
+      "use": "0499A5",
+      "meaning": "Initialize the free slot and consume stock directly."
+    },
+    {
+      "at": "0499C3",
+      "width": 2,
+      "bank": "04",
+      "target": "04A62A",
+      "use": "0499C2",
+      "meaning": "Read direction again before the chain."
+    },
+    {
+      "at": "0499C6",
+      "width": 2,
+      "bank": "04",
+      "target": "04A88F",
+      "use": "0499C5",
+      "meaning": "Select the second airborne action $50."
+    },
+    {
+      "at": "0499D1",
+      "width": 2,
+      "bank": "04",
+      "target": "049CF7",
+      "use": "0499D0",
+      "meaning": "Clear active lock."
+    },
+    {
+      "at": "0499D4",
+      "width": 2,
+      "bank": "04",
+      "target": "04A75B",
+      "use": "0499D3",
+      "meaning": "Leave through the fall action."
+    },
+    {
+      "at": "0499D7",
+      "width": 2,
+      "bank": "04",
+      "target": "04B8FB",
+      "use": "0499D6",
+      "meaning": "Continue the sequence."
+    },
+    {
+      "at": "0499E6",
+      "width": 2,
+      "bank": "04",
+      "target": "04B86C",
+      "use": "0499E5",
+      "meaning": "Player movement service."
+    },
+    {
+      "at": "0499E9",
+      "width": 2,
+      "bank": "04",
+      "target": "04B540",
+      "use": "0499E8",
+      "meaning": "Continue through terrain processing."
+    },
+    {
+      "at": "0480C6",
+      "width": 3,
+      "bank": "04",
+      "target": "04DBA6",
+      "use": "0480C5",
+      "meaning": "Shared initialization."
+    },
+    {
+      "at": "049CD3",
+      "width": 3,
+      "bank": "01",
+      "target": "01802B",
+      "use": "049CD2",
+      "meaning": "Issue the shared request, retaining the slot index."
+    },
+    {
+      "at": "04A78B",
+      "width": 2,
+      "bank": "04",
+      "target": "04B900",
+      "use": "04A78A",
+      "meaning": "Commit action $10."
+    },
+    {
+      "at": "04A798",
+      "width": 2,
+      "bank": "04",
+      "target": "04B900",
+      "use": "04A797",
+      "meaning": "Action $12 begins with substate zero. No weapon allocation here."
+    },
+    {
+      "at": "04A878",
+      "width": 2,
+      "bank": "04",
+      "target": "04B900",
+      "use": "04A877",
+      "meaning": "Select the first grounded sequence, action $4A."
+    },
+    {
+      "at": "04A894",
+      "width": 2,
+      "bank": "04",
+      "target": "04B900",
+      "use": "04A893",
+      "meaning": "Select the second airborne sequence, action $50."
+    },
+    {
+      "at": "04A8AA",
+      "width": 2,
+      "bank": "04",
+      "target": "04B900",
+      "use": "04A8A9",
+      "meaning": "Enter action $24 without changing +$4E."
+    },
+    {
+      "at": "04896C",
+      "width": 3,
+      "bank": "01",
+      "target": "01802B",
+      "use": "04896B",
+      "meaning": "Issue the shared request."
+    },
+    {
+      "at": "048970",
+      "width": 2,
+      "bank": "04",
+      "target": "04AF67",
+      "use": "04896F",
+      "meaning": "Set up motion."
+    },
+    {
+      "at": "04897B",
+      "width": 2,
+      "bank": "04",
+      "target": "04B905",
+      "use": "04897A",
+      "meaning": "Initialize motion state."
+    },
+    {
+      "at": "048988",
+      "width": 2,
+      "bank": "04",
+      "target": "04A63C",
+      "use": "048987",
+      "meaning": "Player setup."
+    },
+    {
+      "at": "048990",
+      "width": 2,
+      "bank": "04",
+      "target": "04B8F4",
+      "use": "04898F",
+      "meaning": "Initialize the sequence then continue at $8992."
+    },
+    {
+      "at": "04899F",
+      "width": 2,
+      "bank": "04",
+      "target": "04A32F",
+      "use": "04899E",
+      "meaning": "Use $1F as the base selector."
+    },
+    {
+      "at": "0489A4",
+      "width": 2,
+      "bank": "04",
+      "target": "04A5D9",
+      "use": "0489A3",
+      "meaning": "Resume slide processing with the common weapon update."
+    },
+    {
+      "at": "04888F",
+      "width": 2,
+      "bank": "04",
+      "target": "04A407",
+      "use": "04888E",
+      "meaning": "Invoke the fixed launcher with base $22."
+    },
+    {
+      "at": "048894",
+      "width": 2,
+      "bank": "04",
+      "target": "04A617",
+      "use": "048893",
+      "meaning": "Continue kick processing."
+    },
+    {
+      "at": "049ED6",
+      "width": 2,
+      "bank": "04",
+      "target": "04B900",
+      "use": "049ED5",
+      "meaning": "Commit the saved action."
+    },
+    {
+      "at": "049F78",
+      "width": 2,
+      "bank": "04",
+      "target": "04A62A",
+      "use": "049F77",
+      "meaning": "Update facing."
+    },
+    {
+      "at": "049F7D",
+      "width": 2,
+      "bank": "04",
+      "target": "04A407",
+      "use": "049F7C",
+      "meaning": "Invoke the fixed launcher with base $29."
+    },
+    {
+      "at": "049A08",
+      "width": 2,
+      "bank": "04",
+      "target": "04A63C",
+      "use": "049A07",
+      "meaning": "Initialize player state."
+    },
+    {
+      "at": "049A21",
+      "width": 2,
+      "bank": "04",
+      "target": "04B8F4",
+      "use": "049A20",
+      "meaning": "Start the second sequence."
+    },
+    {
+      "at": "04A372",
+      "width": 3,
+      "bank": "02",
+      "target": "02D8C4",
+      "use": "04A371",
+      "meaning": "Enter M8/X8 and return M8/X16."
+    },
+    {
+      "at": "04A378",
+      "width": 2,
+      "bank": "04",
+      "target": "04A402",
+      "use": "04A377",
+      "meaning": "Full pool clears the request with no first-tier refund."
+    },
+    {
+      "at": "04A37B",
+      "width": 2,
+      "bank": "04",
+      "target": "04A4CA",
+      "use": "04A37A",
+      "meaning": "The zero high accumulator byte from allocation is still available."
+    },
+    {
+      "at": "04A380",
+      "width": 2,
+      "bank": "04",
+      "target": "04A402",
+      "use": "04A37F",
+      "meaning": "Failure still discards the queued request."
+    },
+    {
+      "at": "04A387",
+      "width": 2,
+      "bank": "04",
+      "target": "04B829",
+      "use": "04A386",
+      "meaning": "The helper saves and restores the wide slot index."
+    },
+    {
+      "at": "04A394",
+      "width": 3,
+      "bank": "01",
+      "target": "01802B",
+      "use": "04A393",
+      "meaning": "Issue an additional request."
+    }
+  ],
+  "gaps": [
+    "AdvanceNativeArmFiring takes the side-contact exit before Step. For an uncommitted shot, it calls EmitNativeArmShot before Cancel and WALL_SLIDE. The latter emission helper calls ConsumeStored only after FireX3StoredArmShot succeeds. The factory can reject a full pool or a missing gun origin. ConsumeStored(false) clears only FirstStored, consistent with the successful first debit. Capacity rejection in PlayerArmFiringTests exercises the factory directly. The stored wall test in PlayerWallArmFiringTests begins on a wall. Neither case establishes the outcome when first airborne stock is interrupted.",
+    "Static comparison only. Trace a slide before and after the emission marker with a free and a full pool, recording +$02, +$59, +$8E/8F, +$A5, +$A9 and $1F1E through the next action. A pending request can be suppressed or replaced between actions. No claim that each kick or mount reaches its launcher or that every queued request creates a projectile.",
+    "Addresses use the ordinary $06 data bank and the $04 program bank. Indexed lookup equivalence is limited to the demonstrated selectors and tiers with +$33 zero. Other selection remaps, subsequent slot behavior, exact input timing and a gameplay comparison remain unverified."
+  ]
+}

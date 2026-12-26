@@ -1,0 +1,1276 @@
+{
+  "id": "x1-pool-f3cf-39",
+  "game": "X1",
+  "title": "Selector $39 motion, asymmetric retirement and the $38 emitter",
+  "summary": "X1 USA 1.0 has zero type 1 / ID $39 placement tuples. The verified $F3CF/$38 emitter requests $39 with +$0B = $80 and +$0C = 1. Its child initializes, advances the sequence and moves on that same dispatch. It moves down two pixels per update and left by a total of 12.375 pixels, retiring on update 32 before the last display request. The opposite branch would retire on update 33. The $78 byte never drives lifetime from this entry. Preserve the sign tests, the order of movement and retirement and the first-free scan in an XSharp implementation. A conditional stage $05 path is type 3 / $50 to $38 to $39. This is a producer chain, with no direct $39 stage record.",
+  "sources": [
+    "EnemyExtractor/RomImage.cs",
+    "docs/parity/native-code/x1/x1-service-84a4ab.md",
+    "docs/parity/native-code/x1/x1-service-819c0b.md"
+  ],
+  "blocks": [
+    {
+      "at": "80D293",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "Select the restricted pass when $1F17 is set.",
+      "notes": {
+        "80D296": "Zero takes the ordinary loop at $D29D.",
+        "80D298": "Nonzero selects $D380."
+      }
+    },
+    {
+      "at": "80D29D",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Enter the ordinary pass.",
+      "notes": {
+        "80D29D": "Visit every occupied slot."
+      }
+    },
+    {
+      "at": "80D35B",
+      "count": 19,
+      "m": 8,
+      "x": 8,
+      "role": "Scan 31 direct pages at $1928 through $1CE8, stride $20.",
+      "notes": {
+        "80D360": "Set D to the current slot.",
+        "80D365": "Skip only zero activity.",
+        "80D369": "Clear the previous display request bit before updating.",
+        "80D36D": "Double the local selector as a byte index.",
+        "80D36F": "Fetch a bank-$80 word from $F3CF + 2*ID and call the local bridge.",
+        "80D378": "The limit $1D08 is exclusive."
+      }
+    },
+    {
+      "at": "80D380",
+      "count": 14,
+      "m": 8,
+      "x": 8,
+      "role": "The restricted pass calls controllers only when activity has bit 7 set.",
+      "notes": {
+        "80D38C": "Positive slots skip the controller.",
+        "80D390": "Clear bit 7 on the dispatch path.",
+        "80D396": "Use the same program-bank word table as the ordinary pass."
+      }
+    },
+    {
+      "at": "80D39B",
+      "count": 10,
+      "m": 8,
+      "x": 8,
+      "role": "Refresh a positive slot only if its saved display byte is negative.",
+      "notes": {
+        "80D39D": "A nonnegative display byte suppresses refresh.",
+        "80D39F": "Recheck the camera without advancing the controller.",
+        "80D3A9": "Same exclusive upper bound."
+      }
+    },
+    {
+      "at": "80F568",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Enter the long controller and unwind the caller's short return.",
+      "notes": {
+        "80F568": "The full three-byte operand selects $87:F56F."
+      }
+    },
+    {
+      "at": "8282D3",
+      "count": 13,
+      "m": 8,
+      "x": 16,
+      "role": "Search the $1928 pool for a slot with both activity and mode zero.",
+      "notes": {
+        "8282D8": "Read a word at offset zero.",
+        "8282DB": "Return the first free address in X.",
+        "8282DF": "Advance one $20-byte slot.",
+        "8282EA": "Report exhaustion with A = 1, Z clear."
+      }
+    },
+    {
+      "at": "82833B",
+      "count": 2,
+      "m": 16,
+      "x": 16,
+      "role": "Return a candidate, leaving allocation to the caller.",
+      "notes": {
+        "82833B": "Force Z set, M8, X16. Y is intact."
+      }
+    },
+    {
+      "at": "828398",
+      "count": 6,
+      "m": 8,
+      "x": 8,
+      "role": "Retire the current direct-page object.",
+      "notes": {
+        "82839A": "Clear the activity and mode pair.",
+        "82839C": "Clear offsets 2 and 3.",
+        "82839E": "Clear both display bytes. Position fractions survive this helper."
+      }
+    },
+    {
+      "at": "87F56F",
+      "count": 26,
+      "m": 8,
+      "x": 8,
+      "role": "Use +$01 as a one-time latch. Initialization falls into the common update.",
+      "notes": {
+        "87F571": "Any nonzero value skips setup.",
+        "87F573": "A new slot changes from zero to one.",
+        "87F575": "Clear the local +$18 byte.",
+        "87F57E": "Keep $0BB9 bits 4 and 5 and force bit 2.",
+        "87F582": "Select sequence family $17.",
+        "87F586": "Use display selector $FF.",
+        "87F58A": "Write $78 once. Neither live route decrements it.",
+        "87F58E": "Strip the motion bit to obtain the sequence number.",
+        "87F590": "Load the initial sequence record.",
+        "87F596": "With bit 7 clear, jump directly to the first animation step.",
+        "87F59A": "A zero direction byte requests positive VX.",
+        "87F59E": "Otherwise set bit 6.",
+        "87F5A2": "Initial VX is -192 subpixels.",
+        "87F5A5": "Join the common velocity stores in M16."
+      }
+    },
+    {
+      "at": "87F5A7",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "The other direction clears attribute bit 6.",
+      "notes": {
+        "87F5A9": "TRB clears the selected bit.",
+        "87F5AD": "Initial VX is +192 subpixels."
+      }
+    },
+    {
+      "at": "87F5B0",
+      "count": 4,
+      "m": 16,
+      "x": 8,
+      "role": "Store horizontal speed and a fixed downward velocity.",
+      "notes": {
+        "87F5B0": "Signed 8.8 horizontal speed.",
+        "87F5B5": "VY = -512 subpixels. Movement subtracts it from screen Y."
+      }
+    },
+    {
+      "at": "87F5B9",
+      "count": 9,
+      "m": 8,
+      "x": 8,
+      "role": "Advance the sequence first, even when this is the initialization dispatch.",
+      "notes": {
+        "87F5B9": "Step duration and records before checking the variant.",
+        "87F5BF": "High bit set bypasses the animation-end test.",
+        "87F5C3": "Nonnegative flags keep the stationary slot displayed.",
+        "87F5C9": "Marked record and remaining duration exactly one release the stationary slot.",
+        "87F5CB": "The unconditional branch skips the two-instruction counter fragment."
+      }
+    },
+    {
+      "at": "87F5CD",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Isolated countdown fragment with no incoming edge from the reviewed entry.",
+      "notes": {
+        "87F5CD": "Would decrement +$1E if entered here.",
+        "87F5CF": "A nonzero result would display. Zero would fall through to release."
+      }
+    },
+    {
+      "at": "87F5D1",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Release on the stationary end condition.",
+      "notes": {
+        "87F5D1": "Tail-call the common clear routine."
+      }
+    },
+    {
+      "at": "87F5D5",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Refresh a surviving stationary slot.",
+      "notes": {
+        "87F5D5": "The camera helper returns directly to the bridge."
+      }
+    },
+    {
+      "at": "87F5D9",
+      "count": 8,
+      "m": 8,
+      "x": 8,
+      "role": "Move before damping. The nonnegative arm retains a zero result.",
+      "notes": {
+        "87F5D9": "Integrate using the old velocity. This entry bypasses acceleration.",
+        "87F5E1": "Negative VX is handled separately.",
+        "87F5E4": "Subtract six from a nonnegative word.",
+        "87F5E7": "Release only if the new value is negative.",
+        "87F5E9": "Store zero as a surviving velocity."
+      }
+    },
+    {
+      "at": "87F5EB",
+      "count": 6,
+      "m": 16,
+      "x": 8,
+      "role": "The negative arm releases on zero as well as positive results.",
+      "notes": {
+        "87F5EC": "Add six subpixels toward zero.",
+        "87F5EF": "If the result is nonnegative skip both the store and display.",
+        "87F5F1": "Commit the surviving horizontal speed.",
+        "87F5F5": "Display after movement. An out-of-range result alone does not retire the slot."
+      }
+    },
+    {
+      "at": "87F5F9",
+      "count": 2,
+      "m": 16,
+      "x": 8,
+      "role": "Both sign crossings terminate before display.",
+      "notes": {
+        "87F5FB": "The last movement already occurred. The old velocity word remains in the inactive slot."
+      }
+    },
+    {
+      "at": "82820A",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Enter the integrator without the acceleration preamble.",
+      "notes": {
+        "82820A": "Save M8/X8 and flags."
+      }
+    },
+    {
+      "at": "82820B",
+      "count": 25,
+      "m": 8,
+      "x": 8,
+      "role": "Integrate 24-bit positions with the low byte representing 1/256 pixel.",
+      "notes": {
+        "828219": "Negative VX needs sign extension.",
+        "828225": "Subtract the positive-up Y velocity from screen Y.",
+        "828230": "Use $00 or $FF as the sign-extension byte.",
+        "828237": "Propagate borrow to the high byte.",
+        "82820F": "Add the X velocity to the low word.",
+        "82821C": "Include the low-word carry in the high byte.",
+        "82823C": "Restore the entry status."
+      }
+    },
+    {
+      "at": "82823D",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Restore the caller of the direct movement helper.",
+      "notes": {
+        "82823D": "The movement helper has completed this update."
+      }
+    },
+    {
+      "at": "8280B4",
+      "count": 18,
+      "m": 8,
+      "x": 8,
+      "role": "Unsigned translated camera tests cover relative integer X from -32 to 287 and Y from -16 to 239.",
+      "notes": {
+        "8280B9": "Subtract camera X.",
+        "8280C3": "Reject a translated X at least $0140.",
+        "8280C8": "Subtract camera Y.",
+        "8280D2": "Accept a translated Y below $0100.",
+        "8280D6": "Out of range clears the display byte."
+      }
+    },
+    {
+      "at": "8280D9",
+      "count": 8,
+      "m": 16,
+      "x": 8,
+      "role": "Record the in-range result before display routing.",
+      "notes": {
+        "8280DD": "Write $81.",
+        "8280E7": "Dispatch on the display selector, with a negative selector replaced by $0A."
+      }
+    },
+    {
+      "at": "848F07",
+      "count": 24,
+      "m": 8,
+      "x": 8,
+      "role": "Resolve a three-byte family record and a relative sequence word.",
+      "notes": {
+        "848F0B": "Save the argument in low WRAM.",
+        "848F1B": "Index the family table by 3 times +$16. Family $17 selects offset $45.",
+        "848F1C": "Read the base word, here $AE30.",
+        "848F24": "Read its bank, here $AF.",
+        "848F29": "Select that bank for indirect loads.",
+        "848F33": "Y16 = twice the masked sequence byte.",
+        "848F34": "Sequence zero has displacement $0010 relative to $AF:AE30.",
+        "848F36": "Add the base to select the first record at $AF:AE40."
+      }
+    },
+    {
+      "at": "848EEA",
+      "count": 16,
+      "m": 8,
+      "x": 8,
+      "role": "Advance the current record only on an expiring duration.",
+      "notes": {
+        "848EEE": "Decrement the duration byte.",
+        "848EF0": "If it is nonzero, return without fetching.",
+        "848EF5": "Use bank $AF for continued records.",
+        "848EFA": "Advance three bytes.",
+        "848EFF": "For an unmarked record use that address directly.",
+        "848F03": "A marked record adds a relative word at the new position.",
+        "848F05": "Reuse the initial record loader."
+      }
+    },
+    {
+      "at": "848F38",
+      "count": 12,
+      "m": 16,
+      "x": 16,
+      "role": "Install the selected record. Setup arrives in M16/X16 and advancement in M16/X8.",
+      "notes": {
+        "848F38": "Commit the low address of the selected record.",
+        "848F3E": "Load duration. The verified sequence starts at six and ticks to five immediately.",
+        "848F44": "Install the flags used by the stationary path.",
+        "848F49": "Write the record selector.",
+        "848F4D": "Force bit 7 on the selector."
+      }
+    },
+    {
+      "at": "848F4F",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Restore the saved data bank and register widths.",
+      "notes": {
+        "848F50": "Both entry points return to M8/X8 in this controller."
+      }
+    },
+    {
+      "at": "848F51",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Finish the sequence helper.",
+      "notes": {
+        "848F51": "Return to the caller or to its bridge on a tail call."
+      }
+    },
+    {
+      "at": "849086",
+      "count": 13,
+      "m": 16,
+      "x": 16,
+      "role": "Update the shared random state. Neither index register changes.",
+      "notes": {
+        "849094": "Put its high byte in $0BA7.",
+        "84908E": "Form three times the old word modulo $10000.",
+        "84909B": "Accumulate that byte into $0BA6.",
+        "84909E": "Restore M16/X16 for the two masked offsets."
+      }
+    },
+    {
+      "at": "84909F",
+      "count": 1,
+      "m": 16,
+      "x": 16,
+      "role": "Return the random result.",
+      "notes": {
+        "84909F": "The producer masks the low bits."
+      }
+    },
+    {
+      "at": "80F563",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "The preceding $F3CF entry is the parent controller.",
+      "notes": {
+        "80F563": "Enter ID $38."
+      }
+    },
+    {
+      "at": "87F477",
+      "count": 32,
+      "m": 8,
+      "x": 8,
+      "role": "Initialize the $38 emitter without spawning a child on the first call.",
+      "notes": {
+        "87F479": "Subsequent calls dispatch by +$02.",
+        "87F481": "Variant 2 keeps a link in +$1E. It bypasses the countdown setup.",
+        "87F488": "Set the ordinary lifetime word to 256.",
+        "87F48A": "Arrive in M8 on the linked path or M16 on the ordinary path.",
+        "87F48E": "Start the spacing counter at 16.",
+        "87F494": "Use four bytes per subtype with an eight-bit index.",
+        "87F4A3": "Preserve bits 4 through 6, including the X-offset sign bit.",
+        "87F4BA": "Initialize the parent sequence and return to the bridge."
+      }
+    },
+    {
+      "at": "87F4BE",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Dispatch the parent by the stored byte offset.",
+      "notes": {
+        "87F4C0": "Two bank-$87 words distinguish the emitter from a link watcher."
+      }
+    },
+    {
+      "at": "87F4C7",
+      "count": 12,
+      "m": 8,
+      "x": 8,
+      "role": "Use a word budget and a separate byte spacing counter.",
+      "notes": {
+        "87F4C9": "A zero enable byte skips both counters.",
+        "87F4CD": "Decrement the lifetime word before the spacing counter.",
+        "87F4CF": "Zero bypasses the spacing tick and restores one.",
+        "87F4D5": "Only expiration of the spacing byte permits an attempt.",
+        "87F4D9": "Reload eight before the allocation call. Failure consumes the attempt.",
+        "87F4DB": "Attempt one independent ID $39.",
+        "87F4DE": "Continue to the global stop check."
+      }
+    },
+    {
+      "at": "87F4E1",
+      "count": 3,
+      "m": 16,
+      "x": 8,
+      "role": "Clamp the word to one, preventing further spawns while the slot remains active.",
+      "notes": {
+        "87F4E3": "Increment the zero result back to one."
+      }
+    },
+    {
+      "at": "87F4E7",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "Check the global stop byte after any attempt.",
+      "notes": {
+        "87F4EA": "Nonzero requests immediate parent retirement.",
+        "87F4EC": "Otherwise advance the parent sequence.",
+        "87F4F0": "Display the parent."
+      }
+    },
+    {
+      "at": "87F4F4",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Release the parent only.",
+      "notes": {
+        "87F4F4": "Previously emitted slots hold no link to this parent."
+      }
+    },
+    {
+      "at": "87F519",
+      "count": 32,
+      "m": 8,
+      "x": 8,
+      "role": "Request one slot. On success use two random draws for integer offsets.",
+      "notes": {
+        "87F51B": "Scan the same pool that contains the emitter.",
+        "87F51F": "Failure skips activation and both random draws.",
+        "87F521": "Set positive activity 1.",
+        "87F526": "Set selector $39.",
+        "87F52B": "Force direction 1.",
+        "87F530": "Set motion bit 7 and sequence zero.",
+        "87F539": "Keep a horizontal magnitude from 0 through 7.",
+        "87F543": "Keep a downward offset from 0 through 15.",
+        "87F54E": "Parent bit 6 clear keeps a positive X offset.",
+        "87F557": "Otherwise negate only the initial offset. The child velocity still starts negative.",
+        "87F560": "Write integer X, leaving the fractional byte.",
+        "87F569": "Write integer Y. No owner address is stored."
+      }
+    },
+    {
+      "at": "87F56C",
+      "count": 2,
+      "m": 16,
+      "x": 16,
+      "role": "Restore byte widths and return to the parent.",
+      "notes": {
+        "87F56C": "M16/X16 on success, M8/X16 on failure."
+      }
+    },
+    {
+      "at": "87B1A7",
+      "count": 4,
+      "m": 8,
+      "x": 16,
+      "role": "The adjacent loop ends with RTS, excluding fallthrough into $B1AD.",
+      "notes": {
+        "87B1A8": "The predecessor loops to $B174.",
+        "87B1AC": "Return before the second selector store."
+      }
+    },
+    {
+      "at": "87B1AD",
+      "count": 31,
+      "m": 8,
+      "x": 8,
+      "role": "A second selector writer could request three children. Its caller is unverified.",
+      "notes": {
+        "87B1AF": "Use a word loop counter of three.",
+        "87B1B6": "The first failure ends the batch without rolling back earlier slots.",
+        "87B1BD": "Write the same $39 selector.",
+        "87B1C2": "Use direction 1.",
+        "87B1C7": "Use moving sequence zero.",
+        "87B1D0": "Both offsets here are nonnegative, each masked to 0 through 15.",
+        "87B1E6": "Set integer X.",
+        "87B1EF": "Set integer Y.",
+        "87B1F5": "Continue until three allocations succeed or one fails."
+      }
+    },
+    {
+      "at": "80D556",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "Trace two upstream owners in the separate type 3 table.",
+      "notes": {
+        "80D55A": "Use $F8F3 + twice the actor ID in the program bank."
+      }
+    },
+    {
+      "at": "80FB57",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Enter the placed actor controller.",
+      "notes": {
+        "80FB57": "Type 3 / $50."
+      }
+    },
+    {
+      "at": "80FAFD",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Enter the other upstream controller.",
+      "notes": {
+        "80FAFD": "Type 3 / $3E."
+      }
+    },
+    {
+      "at": "87D3AF",
+      "count": 21,
+      "m": 8,
+      "x": 8,
+      "role": "Follow the $50 depletion path through its attempt to create the emitter.",
+      "notes": {
+        "87D3B1": "Run the current state before the response checks.",
+        "87D3C7": "Skip the hit test if health was already zero.",
+        "87D3CD": "A zero response takes another route.",
+        "87D3D3": "Nonzero low seven health bits skip this spawn.",
+        "87D3D5": "Attempt the $38 allocation before the other two calls.",
+        "87D3DF": "Branch to owner release."
+      }
+    },
+    {
+      "at": "87D3FA",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Clear the defeated actor.",
+      "notes": {
+        "87D3FA": "The emitter has no back-link."
+      }
+    },
+    {
+      "at": "87D592",
+      "count": 23,
+      "m": 8,
+      "x": 8,
+      "role": "Allocate a $38 at the integer coordinates of actor $50.",
+      "notes": {
+        "87D598": "Failure skips all emitter writes.",
+        "87D59A": "Mark the new slot positive.",
+        "87D59F": "Write ID $38.",
+        "87D5AB": "Both integer coordinates are copied.",
+        "87D5B4": "Merge source attributes.",
+        "87D5B9": "Offset zero selects the emitter path.",
+        "87D5BE": "Choose subtype 2.",
+        "87D5C3": "Enable the emission counters."
+      }
+    },
+    {
+      "at": "87AF5D",
+      "count": 16,
+      "m": 8,
+      "x": 8,
+      "role": "Actor $3E also requests an emitter on depletion, after two other calls.",
+      "notes": {
+        "87AF64": "Health must be nonzero before the test.",
+        "87AF6D": "Skip on zero response.",
+        "87AF73": "Surviving health takes the other branch.",
+        "87AF79": "Call $B16F, which returns before $B1AD.",
+        "87AF7C": "Then request an enabled subtype 1 emitter.",
+        "87AF7F": "Clear the owner."
+      }
+    },
+    {
+      "at": "87B134",
+      "count": 25,
+      "m": 8,
+      "x": 8,
+      "role": "The $3E route creates $38 eight pixels lower.",
+      "notes": {
+        "87B13A": "Failure leaves no new emitter.",
+        "87B141": "Store ID $38.",
+        "87B148": "Copy integer X.",
+        "87B14E": "Add eight to integer Y.",
+        "87B15A": "Merge source attributes.",
+        "87B15F": "Select the ordinary emission path.",
+        "87B164": "Choose subtype 1.",
+        "87B169": "Enable the counters."
+      }
+    }
+  ],
+  "fields": [
+    {
+      "base": "Effect $39",
+      "offset": "+$00",
+      "size": 1,
+      "meaning": "Activity 1 after allocation. Restricted passes skip controller execution for this positive slot.",
+      "refs": [
+        "87F521",
+        "80D363",
+        "80D388",
+        "82839A"
+      ]
+    },
+    {
+      "base": "Effect $39",
+      "offset": "+$01",
+      "size": 1,
+      "meaning": "Zero selects initialization. One and all other nonzero values enter the common update.",
+      "refs": [
+        "87F56F",
+        "87F573",
+        "82839A"
+      ]
+    },
+    {
+      "base": "Effect $39",
+      "offset": "+$04",
+      "size": 3,
+      "meaning": "X fraction followed by the integer word. The producer sets only the integer. Integration adds sign-extended VX.",
+      "refs": [
+        "87F560",
+        "82820D",
+        "828211",
+        "82821E"
+      ]
+    },
+    {
+      "base": "Effect $39",
+      "offset": "+$07",
+      "size": 3,
+      "meaning": "Y fraction and integer word. Screen Y increases when VY is negative.",
+      "refs": [
+        "87F569",
+        "828223",
+        "828227",
+        "82823A"
+      ]
+    },
+    {
+      "base": "Effect $39",
+      "offset": "+$0A",
+      "size": 1,
+      "meaning": "Pool-local selector $39, doubled to byte offset $72.",
+      "refs": [
+        "87F526",
+        "87B1BD",
+        "80D36B",
+        "80D392"
+      ]
+    },
+    {
+      "base": "Effect $39",
+      "offset": "+$0B",
+      "size": 1,
+      "meaning": "Low seven bits select a sequence. Bit 7 enables movement and bypasses stationary retirement. Both writers use $80.",
+      "refs": [
+        "87F530",
+        "87B1C7",
+        "87F58E",
+        "87F596",
+        "87F5BF"
+      ]
+    },
+    {
+      "base": "Effect $39",
+      "offset": "+$0C",
+      "size": 1,
+      "meaning": "Zero chooses positive VX. Nonzero chooses negative VX. Only read at moving initialization.",
+      "refs": [
+        "87F52B",
+        "87B1C2",
+        "87F598",
+        "87F59A"
+      ]
+    },
+    {
+      "base": "Effect $39",
+      "offset": "+$0E",
+      "size": 1,
+      "meaning": "Camera result. Failure clears the display byte without cancelling the moving slot.",
+      "refs": [
+        "8280D6",
+        "8280DD",
+        "80D369"
+      ]
+    },
+    {
+      "base": "Effect $39",
+      "offset": "+$0F",
+      "size": 1,
+      "meaning": "Sequence flags. Bit 7 selects a relative next record and gates stationary retirement.",
+      "refs": [
+        "848F44",
+        "848EFD",
+        "87F5C1"
+      ]
+    },
+    {
+      "base": "Effect $39",
+      "offset": "+$11",
+      "size": 1,
+      "meaning": "Shared attributes masked with $30 and combined with $04. Moving setup explicitly sets or clears bit 6.",
+      "refs": [
+        "87F57E",
+        "87F59E",
+        "87F5A9"
+      ]
+    },
+    {
+      "base": "Effect $39",
+      "offset": "+$12",
+      "size": 1,
+      "meaning": "Negative display selector $FF maps to dispatch offset $0A.",
+      "refs": [
+        "87F586",
+        "8280E1",
+        "8280E5"
+      ]
+    },
+    {
+      "base": "Effect $39",
+      "offset": "+$13",
+      "size": 1,
+      "meaning": "Remaining duration. Stationary retirement tests for one after the tick.",
+      "refs": [
+        "848F3E",
+        "848EEE",
+        "87F5C5",
+        "87F5C7"
+      ]
+    },
+    {
+      "base": "Effect $39",
+      "offset": "+$14",
+      "size": 2,
+      "meaning": "Current sequence address in bank $AF for this family, initially resolved from a relative word.",
+      "refs": [
+        "848F20",
+        "848F34",
+        "848F38",
+        "848EF8"
+      ]
+    },
+    {
+      "base": "Effect $39",
+      "offset": "+$16",
+      "size": 1,
+      "meaning": "Sequence family $17, selecting the three-byte record at $AF:A045.",
+      "refs": [
+        "87F582",
+        "848F0E",
+        "848F1C"
+      ]
+    },
+    {
+      "base": "Effect $39",
+      "offset": "+$17",
+      "size": 1,
+      "meaning": "Record selector with bit 7 set on load.",
+      "refs": [
+        "848F49",
+        "848F4D"
+      ]
+    },
+    {
+      "base": "Effect $39",
+      "offset": "+$18",
+      "size": 1,
+      "meaning": "Cleared once during setup. Exact display interpretation unresolved.",
+      "refs": [
+        "87F575"
+      ]
+    },
+    {
+      "base": "Effect $39",
+      "offset": "+$1A",
+      "size": 2,
+      "meaning": "Signed 8.8 VX. The magnitudes 192 through 6 in steps of six sum to 3168 subpixels. Only the positive branch gets a zero-distance final X step.",
+      "refs": [
+        "87F5B0",
+        "82820F",
+        "87F5DF",
+        "87F5F1"
+      ]
+    },
+    {
+      "base": "Effect $39",
+      "offset": "+$1C",
+      "size": 2,
+      "meaning": "Signed 8.8 VY of -512. Total downward displacement is 64 pixels for negative VX or 66 for positive VX.",
+      "refs": [
+        "87F5B5",
+        "828225"
+      ]
+    },
+    {
+      "base": "Effect $39",
+      "offset": "+$1E",
+      "size": 1,
+      "meaning": "Initialized to 120. The isolated decrement has no verified incoming route. The direct movement helper never applies this as gravity.",
+      "refs": [
+        "87F58A",
+        "87F5CD",
+        "87F5D9"
+      ]
+    },
+    {
+      "base": "Emitter $38",
+      "offset": "+$02",
+      "size": 1,
+      "meaning": "Zero enables the counter route. Two selects a separate link watcher.",
+      "refs": [
+        "87D5B9",
+        "87B15F",
+        "87F47D",
+        "87F4BE"
+      ]
+    },
+    {
+      "base": "Emitter $38",
+      "offset": "+$03",
+      "size": 1,
+      "meaning": "First attempt after 16 enabled counter ticks, then every eight. A failed attempt still reloads this byte.",
+      "refs": [
+        "87F48E",
+        "87F4D3",
+        "87F4D9"
+      ]
+    },
+    {
+      "base": "Emitter $38",
+      "offset": "+$0B",
+      "size": 1,
+      "meaning": "Emitter subtype 2 from actor $50 or 1 from $3E. Selects a four-byte configuration row.",
+      "refs": [
+        "87D5BE",
+        "87B164",
+        "87F490"
+      ]
+    },
+    {
+      "base": "Emitter $38",
+      "offset": "+$0C",
+      "size": 1,
+      "meaning": "Enable byte set to one by both upstream routes. Zero pauses both counters.",
+      "refs": [
+        "87D5C3",
+        "87B169",
+        "87F4C7"
+      ]
+    },
+    {
+      "base": "Emitter $38",
+      "offset": "+$1E",
+      "size": 2,
+      "meaning": "Ordinary emitter budget. From 256 it permits attempts on eligible ticks 16 through 248 in steps of eight, at most 30 without interruption. Tick 256 clamps to one.",
+      "refs": [
+        "87F488",
+        "87F4CD",
+        "87F4E3"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$1F41",
+      "size": 1,
+      "meaning": "An asserted stop byte retires the emitter after the possible spawn.",
+      "refs": [
+        "87F4E7",
+        "87F4EA"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$0BA6",
+      "size": 2,
+      "meaning": "Shared random state consumed twice per successful allocation and zero times on failure.",
+      "refs": [
+        "849089",
+        "849094",
+        "84909B",
+        "87F535",
+        "87F53F"
+      ]
+    }
+  ],
+  "pointers": [
+    {
+      "at": "80D299",
+      "width": 2,
+      "bank": "80",
+      "target": "80D380",
+      "use": "80D298",
+      "meaning": "Restricted slot loop."
+    },
+    {
+      "at": "80D29E",
+      "width": 2,
+      "bank": "80",
+      "target": "80D35B",
+      "use": "80D29D",
+      "meaning": "Ordinary slot loop."
+    },
+    {
+      "at": "80D3A0",
+      "width": 3,
+      "bank": "82",
+      "target": "8280B4",
+      "use": "80D39F",
+      "meaning": "Camera and display helper."
+    },
+    {
+      "at": "80F441",
+      "width": 2,
+      "bank": "80",
+      "target": "80F568",
+      "use": "80D36F",
+      "meaning": "Ordinary pass, pool $F3CF, selector $39."
+    },
+    {
+      "at": "80F441",
+      "width": 2,
+      "bank": "80",
+      "target": "80F568",
+      "use": "80D396",
+      "meaning": "Restricted pass, same word for negative activity."
+    },
+    {
+      "at": "80F569",
+      "width": 3,
+      "bank": "87",
+      "target": "87F56F",
+      "use": "80F568",
+      "meaning": "Long controller call from the bank-$80 bridge."
+    },
+    {
+      "at": "87F591",
+      "width": 3,
+      "bank": "84",
+      "target": "848F07",
+      "use": "87F590",
+      "meaning": "Initialize sequence."
+    },
+    {
+      "at": "87F5BA",
+      "width": 3,
+      "bank": "84",
+      "target": "848EEA",
+      "use": "87F5B9",
+      "meaning": "Advance sequence."
+    },
+    {
+      "at": "87F5D2",
+      "width": 3,
+      "bank": "82",
+      "target": "828398",
+      "use": "87F5D1",
+      "meaning": "Stationary release."
+    },
+    {
+      "at": "87F5D6",
+      "width": 3,
+      "bank": "82",
+      "target": "8280B4",
+      "use": "87F5D5",
+      "meaning": "Stationary display."
+    },
+    {
+      "at": "87F5DA",
+      "width": 3,
+      "bank": "82",
+      "target": "82820A",
+      "use": "87F5D9",
+      "meaning": "Position update."
+    },
+    {
+      "at": "87F5F6",
+      "width": 3,
+      "bank": "82",
+      "target": "8280B4",
+      "use": "87F5F5",
+      "meaning": "Moving display."
+    },
+    {
+      "at": "87F5FC",
+      "width": 3,
+      "bank": "82",
+      "target": "828398",
+      "use": "87F5FB",
+      "meaning": "Moving release."
+    },
+    {
+      "at": "AFA045",
+      "width": 3,
+      "bank": "AF",
+      "target": "AFAE30",
+      "use": "848F1C",
+      "meaning": "Three-byte family $17 metadata pointer. The load uses the low word and $84:8F24 reads the bank."
+    },
+    {
+      "at": "80F43F",
+      "width": 2,
+      "bank": "80",
+      "target": "80F563",
+      "use": "80D36F",
+      "meaning": "Pool selector $38, the ordinary producer path."
+    },
+    {
+      "at": "80F564",
+      "width": 3,
+      "bank": "87",
+      "target": "87F477",
+      "use": "80F563",
+      "meaning": "Emitter controller."
+    },
+    {
+      "at": "87F4BB",
+      "width": 3,
+      "bank": "84",
+      "target": "848F07",
+      "use": "87F4BA",
+      "meaning": "Parent sequence initialization."
+    },
+    {
+      "at": "87F4C3",
+      "width": 2,
+      "bank": "87",
+      "target": "87F4C7",
+      "use": "87F4C0",
+      "meaning": "Emitter path for +$02 = 0."
+    },
+    {
+      "at": "87F4C5",
+      "width": 2,
+      "bank": "87",
+      "target": "87F4F8",
+      "use": "87F4C0",
+      "meaning": "Link watcher for +$02 = 2, outside the producer path."
+    },
+    {
+      "at": "87F4DC",
+      "width": 2,
+      "bank": "87",
+      "target": "87F519",
+      "use": "87F4DB",
+      "meaning": "Direct $39 producer."
+    },
+    {
+      "at": "87F4DF",
+      "width": 2,
+      "bank": "87",
+      "target": "87F4E7",
+      "use": "87F4DE",
+      "meaning": "Continue after the attempt."
+    },
+    {
+      "at": "87F4ED",
+      "width": 3,
+      "bank": "84",
+      "target": "848EEA",
+      "use": "87F4EC",
+      "meaning": "Parent sequence clock."
+    },
+    {
+      "at": "87F4F1",
+      "width": 3,
+      "bank": "82",
+      "target": "8280B4",
+      "use": "87F4F0",
+      "meaning": "Parent display."
+    },
+    {
+      "at": "87F4F5",
+      "width": 3,
+      "bank": "82",
+      "target": "828398",
+      "use": "87F4F4",
+      "meaning": "Parent retirement."
+    },
+    {
+      "at": "87F51C",
+      "width": 3,
+      "bank": "82",
+      "target": "8282D3",
+      "use": "87F51B",
+      "meaning": "Allocate one child."
+    },
+    {
+      "at": "87F536",
+      "width": 3,
+      "bank": "84",
+      "target": "849086",
+      "use": "87F535",
+      "meaning": "X-offset draw."
+    },
+    {
+      "at": "87F540",
+      "width": 3,
+      "bank": "84",
+      "target": "849086",
+      "use": "87F53F",
+      "meaning": "Y-offset draw."
+    },
+    {
+      "at": "87B1B3",
+      "width": 3,
+      "bank": "82",
+      "target": "8282D3",
+      "use": "87B1B2",
+      "meaning": "Potential batch allocator."
+    },
+    {
+      "at": "87B1CD",
+      "width": 3,
+      "bank": "84",
+      "target": "849086",
+      "use": "87B1CC",
+      "meaning": "Potential X-offset draw."
+    },
+    {
+      "at": "87B1D7",
+      "width": 3,
+      "bank": "84",
+      "target": "849086",
+      "use": "87B1D6",
+      "meaning": "Potential Y-offset draw."
+    },
+    {
+      "at": "80F993",
+      "width": 2,
+      "bank": "80",
+      "target": "80FB57",
+      "use": "80D55A",
+      "meaning": "Actor $50. Stage $05 tuples at decimal indices 98 and 100 have parameter 0 and integer positions (6086,178) and (6190,178)."
+    },
+    {
+      "at": "80F96F",
+      "width": 2,
+      "bank": "80",
+      "target": "80FAFD",
+      "use": "80D55A",
+      "meaning": "Actor $3E. No type 3 placement found for this additional route."
+    },
+    {
+      "at": "80FB58",
+      "width": 3,
+      "bank": "87",
+      "target": "87D3AF",
+      "use": "80FB57",
+      "meaning": "Placed actor controller."
+    },
+    {
+      "at": "80FAFE",
+      "width": 3,
+      "bank": "87",
+      "target": "87AF5D",
+      "use": "80FAFD",
+      "meaning": "Other actor controller."
+    },
+    {
+      "at": "87D3D6",
+      "width": 2,
+      "bank": "87",
+      "target": "87D592",
+      "use": "87D3D5",
+      "meaning": "Create the enabled subtype 2 emitter."
+    },
+    {
+      "at": "87D3FB",
+      "width": 3,
+      "bank": "82",
+      "target": "828398",
+      "use": "87D3FA",
+      "meaning": "Retire the owner."
+    },
+    {
+      "at": "87D595",
+      "width": 3,
+      "bank": "82",
+      "target": "8282D3",
+      "use": "87D594",
+      "meaning": "Allocate the first emitter route."
+    },
+    {
+      "at": "87AF7A",
+      "width": 2,
+      "bank": "87",
+      "target": "87B16F",
+      "use": "87AF79",
+      "meaning": "Separate preceding loop."
+    },
+    {
+      "at": "87AF7D",
+      "width": 2,
+      "bank": "87",
+      "target": "87B134",
+      "use": "87AF7C",
+      "meaning": "Create a subtype 1 emitter."
+    },
+    {
+      "at": "87AF80",
+      "width": 3,
+      "bank": "82",
+      "target": "828398",
+      "use": "87AF7F",
+      "meaning": "Release the owner."
+    },
+    {
+      "at": "87B137",
+      "width": 3,
+      "bank": "82",
+      "target": "8282D3",
+      "use": "87B136",
+      "meaning": "Allocate the other emitter route."
+    }
+  ],
+  "gaps": [
+    "The immediate selector-store search found two routines. Only $87:F519 has a verified caller. No direct use of the adjacent $87:B1AD routine was found. The scan does not rule out computed entries or packed writes.",
+    "Both routines set +$0B = $80 and +$0C = 1. The alternate rightward and stationary paths are decoded behavior with no producer established here. Selector names, appearance and stage activation remain unresolved.",
+    "Controller counts are consecutive actual dispatches in binary arithmetic, without external slot edits. Restricted passes and the allocation address can change wall-clock timing. No gameplay test was run."
+  ]
+}

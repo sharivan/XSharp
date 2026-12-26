@@ -1,0 +1,1667 @@
+{
+  "id": "x3-pool-f8d8-1a",
+  "game": "X3",
+  "title": "Volt Kurageil missiles, spiral volleys and lower-port return",
+  "summary": "The X3 USA projectile directory maps $1A to three behaviors. It is a separate pool with no direct stage placement. Event type three ID $4A occurs at stage $0B index 87, parameter zero, X 4384 and Y 384. Its port controllers allocate these shots. The missile steers for 112 movement updates, the spiral waits 48 calls before flight, and the returning shot retraces its outbound integration count before drifting for 40 more calls. The program-bank $80 directory mirrors bank $00. Ordinary ROM data references use DBR $06.",
+  "sources": [
+    "docs/bosses/encounters/X3-VoltKurageil.md",
+    "docs/parity/native-dispatch/x3.md",
+    "XSharp.Bosses.X3/Controllers/KurageilShotControl.cs",
+    "XSharp.Bosses.X3/Controllers/VoltKurageilControl.cs",
+    "XSharp.Bosses.X3/Controllers/BlastHornetControl.cs",
+    "XSharp.Bosses.X3/VoltKurageil.cs",
+    "XSharp.Bosses.X3/VoltKurageilShot.cs",
+    "XSharp.Tests/VoltKurageilTests.cs"
+  ],
+  "blocks": [
+    {
+      "at": "80DCA9",
+      "count": 12,
+      "role": "Dispatch an active projectile after saving the integer position.",
+      "notes": {
+        "80DCA9": "The scan at $80:DC5F set byte A and indexes. Temporarily use word A.",
+        "80DCB3": "Restore byte A for flags and ID.",
+        "80DCBB": "Double $1A to $34.",
+        "80DCBD": "The program-bank word at $F8D8 plus $34 selects the bridge."
+      },
+      "m": 8,
+      "x": 8
+    },
+    {
+      "at": "80F9BB",
+      "count": 2,
+      "role": "Enter bank $08 and return to the projectile scan.",
+      "notes": {
+        "80F9BB": "The operand supplies the bank explicitly.",
+        "80F9BF": "RTS returns to the scanner after its call to $DCA9."
+      },
+      "m": 8,
+      "x": 8
+    },
+    {
+      "at": "08CC01",
+      "count": 3,
+      "role": "Dispatch six main modes using an even byte offset.",
+      "notes": {
+        "08CC03": "JSR reads a word from the current program bank.",
+        "08CC06": "Every local RTS returns here for the long return."
+      },
+      "m": 8,
+      "x": 8
+    },
+    {
+      "at": "08CC13",
+      "count": 10,
+      "role": "Initialize common mode and flags before selecting the variant.",
+      "notes": {
+        "08CC15": "Enter main mode two.",
+        "08CC17": "Clear nested phase.",
+        "08CC1F": "Copy attributes to +$10.",
+        "08CC23": "The constructor writes even byte offsets zero, two and four."
+      },
+      "m": 8,
+      "x": 8
+    },
+    {
+      "at": "08CC2D",
+      "count": 27,
+      "role": "Offset the missile from its port and select its initial direction.",
+      "notes": {
+        "08CC2F": "Contact damage four.",
+        "08CC33": "One HP.",
+        "08CC39": "Double the launch index for signed word offsets.",
+        "08CC40": "Indexes zero through two add 12 pixels. Three through five subtract 12.",
+        "08CC48": "For each group the vertical offsets are zero, minus five and minus ten.",
+        "08CC50": "Use the first bounds record.",
+        "08CC54": "Load direction and velocity.",
+        "08CC57": "Select the matching script.",
+        "08CC5C": "Allow steering for 112 motion calls.",
+        "08CC5E": "Select the missile update."
+      },
+      "m": 8,
+      "x": 8
+    },
+    {
+      "at": "08CC63",
+      "count": 17,
+      "role": "Initialize the spiral delay and origin.",
+      "notes": {
+        "08CC65": "Contact damage eight.",
+        "08CC69": "Wait 48 updates.",
+        "08CC6D": "Select spiral behavior.",
+        "08CC71": "Set +$30 to one. No HP write occurs here.",
+        "08CC75": "Start selector six.",
+        "08CC7D": "Remember the starting integer X for the travel limit.",
+        "08CC82": "Select the second bounds record."
+      },
+      "m": 8,
+      "x": 8
+    },
+    {
+      "at": "08CC87",
+      "count": 28,
+      "role": "Aim the returning shot once and double both velocity words.",
+      "notes": {
+        "08CC89": "Start selector one.",
+        "08CC8F": "Use receiver $0D.",
+        "08CC95": "Set contact damage and HP to six.",
+        "08CC9B": "Set status bit six.",
+        "08CC9D": "Compute a sector from current position to the player.",
+        "08CCA3": "Four bytes per velocity pair.",
+        "08CCAA": "Store twice the table X velocity.",
+        "08CCB0": "Store twice the native Y velocity.",
+        "08CCB2": "Clear the 16-bit flight counter.",
+        "08CCB7": "Select the third bounds record.",
+        "08CCBD": "Select returning behavior."
+      },
+      "m": 8,
+      "x": 8
+    },
+    {
+      "at": "08CCC0",
+      "count": 10,
+      "role": "Handle special mode six.",
+      "notes": {
+        "08CCC2": "Negative status bypasses the decrement.",
+        "08CCC6": "A nonzero remaining delay enters the active owner check.",
+        "08CCCC": "Carry set skips the in-window marker write.",
+        "08CCD2": "Continue through the common status service."
+      },
+      "m": 8,
+      "x": 8
+    },
+    {
+      "at": "08CCD7",
+      "count": 3,
+      "role": "Resume active mode.",
+      "notes": {
+        "08CCDB": "The same call validates the port."
+      },
+      "m": 8,
+      "x": 8
+    },
+    {
+      "at": "08CCDD",
+      "count": 2,
+      "role": "Handle special mode ten.",
+      "notes": {
+        "08CCDD": "Delegate to the shared service and return."
+      },
+      "m": 8,
+      "x": 8
+    },
+    {
+      "at": "08CCE2",
+      "count": 12,
+      "role": "Reject a missing or retiring port before submission.",
+      "notes": {
+        "08CCE4": "Use the 16-bit port address.",
+        "08CCE9": "Empty status requests quiet removal.",
+        "08CCF0": "Port main mode four has the same effect.",
+        "08CCF4": "Submit before any variant moves.",
+        "08CCFA": "Dispatch by the live behavior offset, separately from the constructor subtype."
+      },
+      "m": 8,
+      "x": 8
+    },
+    {
+      "at": "08CCFE",
+      "count": 5,
+      "role": "Schedule removal after owner loss.",
+      "notes": {
+        "08CCFE": "Restore byte indexes.",
+        "08CD04": "Set both main and behavior bytes to four so retirement skips the missile effect."
+      },
+      "m": 8,
+      "x": 16
+    },
+    {
+      "at": "08CD0D",
+      "count": 5,
+      "role": "Release a projectile on its mode-four call.",
+      "notes": {
+        "08CD0F": "Only behavior zero requests the extra impact service.",
+        "08CD15": "Clear the slot through the common projectile service."
+      },
+      "m": 8,
+      "x": 8
+    },
+    {
+      "at": "08CD1A",
+      "count": 39,
+      "role": "Resolve missile terrain, then move, steer and test contacts.",
+      "notes": {
+        "08CD1A": "Test terrain before integrating.",
+        "08CD22": "Any of the low seven contact bits retires before movement.",
+        "08CD24": "Apply the old velocity.",
+        "08CD2A": "After steering expires, contacts still run.",
+        "08CD31": "Only $09CB divisible by four permits a turn.",
+        "08CD39": "An unchanged sector still consumes a timer tick.",
+        "08CD43": "Move one sector toward the target modulo 32. A half-turn tie increments.",
+        "08CD47": "Store the new direction for subsequent movement.",
+        "08CD60": "Select a script for each pair of adjacent sectors.",
+        "08CD67": "Count down on every nonzero steering call, including skipped turns.",
+        "08CD69": "Scan weapons first.",
+        "08CD6D": "A nonzero weapon result skips the player scan.",
+        "08CD73": "Either nonzero result selects retirement."
+      },
+      "m": 8,
+      "x": 8
+    },
+    {
+      "at": "08CD76",
+      "count": 4,
+      "role": "Schedule missile impact.",
+      "notes": {
+        "08CD7A": "Keep behavior zero so the removal handler requests the extra effect."
+      },
+      "m": 8,
+      "x": 8
+    },
+    {
+      "at": "08CD7D",
+      "count": 3,
+      "role": "Dispatch two spiral phases.",
+      "notes": {
+        "08CD7F": "Use the even nested phase offset."
+      },
+      "m": 8,
+      "x": 8
+    },
+    {
+      "at": "08CD87",
+      "count": 14,
+      "role": "Arm on the 48th stationary update without moving yet.",
+      "notes": {
+        "08CD8B": "Return while the timer is nonzero.",
+        "08CD8D": "Prepare the first half-speed vector.",
+        "08CD92": "A revolution takes 32 turns.",
+        "08CD98": "Set turn countdown and interval to one.",
+        "08CD9A": "Sample the shared launch direction now, after the delay.",
+        "08CDA2": "Motion begins on the following call."
+      },
+      "m": 8,
+      "x": 8
+    },
+    {
+      "at": "08CDA5",
+      "count": 25,
+      "role": "Check horizontal range before applying two motion steps.",
+      "notes": {
+        "08CDA8": "At least 384 pixels from the initial X requests retirement.",
+        "08CDAA": "Take a full straight step and restore the rotating velocity.",
+        "08CDAD": "Take the rotating half-step.",
+        "08CDB3": "A nonzero countdown skips the angle change.",
+        "08CDBA": "Increment the sector modulo 32 for the next update.",
+        "08CDC1": "Only the 32nd turn increases the interval.",
+        "08CDCB": "Keep the odd interval at 127 once it reaches that value.",
+        "08CDCF": "Otherwise add two.",
+        "08CDD3": "Reload the countdown using the updated interval.",
+        "08CDD5": "Test player contact only on the moving path."
+      },
+      "m": 8,
+      "x": 8
+    },
+    {
+      "at": "08CDDA",
+      "count": 4,
+      "role": "Schedule quiet spiral retirement.",
+      "notes": {
+        "08CDDE": "Set behavior four to suppress the missile effect."
+      },
+      "m": 8,
+      "x": 8
+    },
+    {
+      "at": "08CDE1",
+      "count": 10,
+      "role": "Move the lower shot before phase logic and both collision scans.",
+      "notes": {
+        "08CDE1": "All three phases move first.",
+        "08CDE7": "Use the phase as a byte offset.",
+        "08CDEA": "Player contact precedes the weapon scan here.",
+        "08CDF6": "Skip advancement in the final drift phase.",
+        "08CDF8": "The completion step resets +$03 to zero and can reach this advance."
+      },
+      "m": 8,
+      "x": 8
+    },
+    {
+      "at": "08CE03",
+      "count": 18,
+      "role": "Reverse both components at the first terrain hit.",
+      "notes": {
+        "08CE09": "Any nonzero contact byte reverses both components.",
+        "08CE0D": "Select return phase two.",
+        "08CE17": "Negate horizontal velocity.",
+        "08CE1F": "Negate vertical velocity too.",
+        "08CE21": "Both word and byte paths normalize A here.",
+        "08CE23": "Count the impact step as well as free steps."
+      },
+      "m": 8,
+      "x": 8
+    },
+    {
+      "at": "08CE28",
+      "count": 16,
+      "role": "After the last retracing step, start the 40-update drift.",
+      "notes": {
+        "08CE2A": "Decrement the full flight word after motion.",
+        "08CE2E": "A nonzero result returns without changing velocity.",
+        "08CE32": "Select phase four.",
+        "08CE36": "Reset selector one.",
+        "08CE3C": "Set 40 future steps.",
+        "08CE44": "Bit six set selects the positive X component.",
+        "08CE46": "Otherwise use minus 192 subpixels."
+      },
+      "m": 8,
+      "x": 8
+    },
+    {
+      "at": "08CE4B",
+      "count": 6,
+      "role": "Set the drift velocities and return.",
+      "notes": {
+        "08CE4B": "Positive X is 192 subpixels.",
+        "08CE50": "Native Y is minus 64 subpixels. The integrator subtracts it, so the shot moves downward.",
+        "08CE57": "Also the byte-width return for a nonzero flight count."
+      },
+      "m": 16,
+      "x": 8
+    },
+    {
+      "at": "08CE58",
+      "count": 9,
+      "role": "Release the waiting lower port on the final drift update.",
+      "notes": {
+        "08CE5A": "Decrement after the step.",
+        "08CE60": "Select quiet removal.",
+        "08CE62": "Clear the nested phase before returning to the collision scans.",
+        "08CE66": "Publish one to the shared completion byte."
+      },
+      "m": 8,
+      "x": 8
+    },
+    {
+      "at": "08CE6B",
+      "count": 14,
+      "role": "Look up the initial missile sector and full velocity.",
+      "notes": {
+        "08CE6E": "The six sectors are 10, 8, 6, 22, 24 and 26.",
+        "08CE75": "Scale each sector by four.",
+        "08CE80": "Store both signed components without scaling."
+      },
+      "m": 8,
+      "x": 8
+    },
+    {
+      "at": "08CE85",
+      "count": 19,
+      "role": "Compute the rotating half-speed vector.",
+      "notes": {
+        "08CE90": "Use the sign of each word to seed carry.",
+        "08CE93": "Rotate through carry for signed division by two.",
+        "08CE9D": "Negative odd components round toward minus infinity."
+      },
+      "m": 8,
+      "x": 8
+    },
+    {
+      "at": "08CEA3",
+      "count": 5,
+      "role": "Choose the initial missile script.",
+      "notes": {
+        "08CEA6": "Index directly by launch number, without doubling."
+      },
+      "m": 8,
+      "x": 8
+    },
+    {
+      "at": "08CEAE",
+      "count": 12,
+      "role": "Compare absolute integer X displacement to 384.",
+      "notes": {
+        "08CEB3": "Subtract the saved starting X.",
+        "08CEB7": "Negate a negative difference.",
+        "08CEC0": "Test the subtraction sign left by CMP across the width change. Equality is outside.",
+        "08CEC2": "Return zero for an in-range step."
+      },
+      "m": 8,
+      "x": 8
+    },
+    {
+      "at": "08CEC5",
+      "count": 2,
+      "role": "Reject the spiral step.",
+      "notes": {
+        "08CEC5": "Return one with Z clear."
+      },
+      "m": 8,
+      "x": 8
+    },
+    {
+      "at": "08CEC8",
+      "count": 30,
+      "role": "Move along the fixed heading, then restore the rotating components.",
+      "notes": {
+        "08CEC8": "The shared direction was latched when the delay expired.",
+        "08CEDB": "Apply the full vector once.",
+        "08CEDF": "Read the separate rotating sector.",
+        "08CEED": "Signed half X.",
+        "08CEF7": "Signed half Y.",
+        "08CEFC": "The caller performs the second movement."
+      },
+      "m": 8,
+      "x": 8
+    },
+    {
+      "at": "3CB9E8",
+      "count": 14,
+      "role": "Arm the bottom port when selection three is active.",
+      "notes": {
+        "3CB9EE": "All other values return.",
+        "3CB9FA": "Start the launch index at five."
+      },
+      "m": 8,
+      "x": 8
+    },
+    {
+      "at": "3CBA08",
+      "count": 11,
+      "role": "Start the first launch delay on a nonzero script flag.",
+      "notes": {
+        "3CBA14": "Select the launch phase.",
+        "3CBA18": "Count 16 calls before the first attempt."
+      },
+      "m": 8,
+      "x": 8
+    },
+    {
+      "at": "3CBA23",
+      "count": 11,
+      "role": "Count six missile attempts, including missed allocations.",
+      "notes": {
+        "3CBA25": "Keep waiting on nonzero.",
+        "3CBA27": "Pass the current index to the constructor.",
+        "3CBA32": "Reload 32 regardless of success.",
+        "3CBA34": "Count down through zero.",
+        "3CBA36": "An underflow ends the volley."
+      },
+      "m": 8,
+      "x": 8
+    },
+    {
+      "at": "3CBA3D",
+      "count": 6,
+      "role": "Switch to the bottom cooldown.",
+      "notes": {
+        "3CBA3F": "Load 80 for the signed countdown."
+      },
+      "m": 8,
+      "x": 8
+    },
+    {
+      "at": "3CBA4A",
+      "count": 8,
+      "role": "Run the signed cooldown.",
+      "notes": {
+        "3CBA4C": "Zero still waits. The next decrement enters closing on the 81st call."
+      },
+      "m": 8,
+      "x": 8
+    },
+    {
+      "at": "3CBABA",
+      "count": 21,
+      "role": "On the upper terminal marker try three independent spiral allocations.",
+      "notes": {
+        "3CBABC": "Wait for flag seven.",
+        "3CBAC2": "Latch one shared aim from the port for all three.",
+        "3CBAC8": "Try index zero.",
+        "3CBACD": "Try index one regardless of the first result.",
+        "3CBAD2": "Try index two.",
+        "3CBAD7": "Start a 48-call port delay."
+      },
+      "m": 8,
+      "x": 8
+    },
+    {
+      "at": "3CBB78",
+      "count": 5,
+      "role": "Request the lower shot on flag value one.",
+      "notes": {
+        "3CBB7A": "Zero advances without a request.",
+        "3CBB7E": "Other nonzero values enter the wait.",
+        "3CBB80": "Request subtype four. The constructor returns 16-bit indexes."
+      },
+      "m": 8,
+      "x": 8
+    },
+    {
+      "at": "3CBB85",
+      "count": 4,
+      "role": "Wait for the lower completion byte.",
+      "notes": {
+        "3CBB87": "Select offset four in the lower port table."
+      },
+      "m": 8,
+      "x": 8
+    },
+    {
+      "at": "3CBB8E",
+      "count": 3,
+      "role": "Advance the lower script and submit.",
+      "notes": {
+        "3CBB8E": "This call also accepts 16-bit indexes after the allocation branch. The script service saves and restores status."
+      },
+      "m": 8,
+      "x": 8
+    },
+    {
+      "at": "3CBB97",
+      "count": 11,
+      "role": "Test lower-shot completion.",
+      "notes": {
+        "3CBB9B": "Zero keeps the port waiting.",
+        "3CBBA7": "A nonzero signal clears the port selection.",
+        "3CBBAB": "Return this port to phase zero."
+      },
+      "m": 8,
+      "x": 8
+    },
+    {
+      "at": "3CBCB8",
+      "count": 25,
+      "role": "Create a missile with a link to the firing port.",
+      "notes": {
+        "3CBCBA": "The first of eight zero header words at $1318 plus multiples of $40 succeeds with Z set and 16-bit X.",
+        "3CBCBE": "The full-pool return skips every write.",
+        "3CBCC5": "Use projectile ID $1A.",
+        "3CBCD7": "Subtype zero.",
+        "3CBCDC": "Copy the launch index.",
+        "3CBCEC": "Store the current port direct page after copying both integer coordinates."
+      },
+      "m": 8,
+      "x": 8
+    },
+    {
+      "at": "3CBCF4",
+      "count": 50,
+      "role": "Select a spiral sector and position from the same half of two tables.",
+      "notes": {
+        "3CBCFA": "The full-pool return skips this shot only.",
+        "3CBD01": "Use projectile ID $1A.",
+        "3CBD15": "Subtype two.",
+        "3CBD18": "Preserve the original index as a word.",
+        "3CBD1D": "Bit six set uses the first three sectors.",
+        "3CBD21": "Otherwise add three.",
+        "3CBD27": "Save the sector.",
+        "3CBD2A": "Restore the original index before multiplying by four.",
+        "3CBD33": "The same bit chooses the first three position pairs.",
+        "3CBD37": "Otherwise add twelve bytes.",
+        "3CBD3F": "Negative offsets use sectors 14, 3, 24. Positive offsets use 3, 14, 24.",
+        "3CBD48": "The third vertical offset is minus seven on the negative-X side, minus eight on the positive-X side.",
+        "3CBD4F": "Link the shot to the firing port."
+      },
+      "m": 8,
+      "x": 8
+    },
+    {
+      "at": "3CBD57",
+      "count": 1,
+      "role": "Request a returning shot slot.",
+      "notes": {
+        "3CBD57": "The allocator changes byte indexes to word indexes on both exits."
+      },
+      "m": 8,
+      "x": 8
+    },
+    {
+      "at": "3CBD5B",
+      "count": 38,
+      "role": "Only a successful returning allocation clears the completion byte.",
+      "notes": {
+        "3CBD5B": "Failure returns without writing $7F:CD96.",
+        "3CBD64": "Use projectile ID $1A.",
+        "3CBD73": "Subtype four.",
+        "3CBD7A": "Toggle bit six after combining the port flags.",
+        "3CBD86": "Port five uses the second signed offset.",
+        "3CBD95": "Add minus 60 or plus 62 to the port X.",
+        "3CBD9E": "Start 16 pixels above the port.",
+        "3CBDA5": "Save the port address.",
+        "3CBDAC": "Write zero on success.",
+        "3CBDB0": "Return with 16-bit indexes."
+      },
+      "m": 8,
+      "x": 16
+    },
+    {
+      "at": "02D78E",
+      "count": 26,
+      "role": "Integrate signed velocity into the fractional and integer coordinates.",
+      "notes": {
+        "02D78F": "Clear carry while widening A.",
+        "02D793": "Add X velocity to the fractional byte and low integer X byte.",
+        "02D7A0": "Propagate sign and carry into the high byte.",
+        "02D7A6": "Start subtraction with no borrow.",
+        "02D7A9": "Subtract the native vertical velocity from the corresponding Y word.",
+        "02D7B6": "For negative velocity use $FF as the sign byte.",
+        "02D7BB": "Subtract the sign byte and propagate borrow.",
+        "02D7C0": "Restore the incoming width and condition flags."
+      },
+      "m": 8,
+      "x": 8
+    },
+    {
+      "at": "02D7C1",
+      "count": 1,
+      "role": "Return from integration.",
+      "notes": {
+        "02D7C1": "The projectile callers supplied byte widths."
+      },
+      "m": 8,
+      "x": 8
+    },
+    {
+      "at": "02E11F",
+      "count": 12,
+      "role": "Step one sector toward a different target.",
+      "notes": {
+        "02E126": "Subtract current sector at $0002 from desired sector at $0000.",
+        "02E12B": "A difference of 16 takes the increasing path because its lower nibble is zero.",
+        "02E12F": "Differences one through fifteen also increment.",
+        "02E134": "Differences seventeen through 31 decrement."
+      },
+      "m": 8,
+      "x": 8
+    },
+    {
+      "at": "02E137",
+      "count": 4,
+      "role": "Apply the increasing direction and wrap both paths.",
+      "notes": {
+        "02E13B": "Mask the result to five bits.",
+        "02E13D": "Restore incoming flags, leaving the new sector in A."
+      },
+      "m": 8,
+      "x": 8
+    },
+    {
+      "at": "02E13E",
+      "count": 1,
+      "role": "Return the updated direction.",
+      "notes": {
+        "02E13E": "The caller stores the byte in +$34."
+      },
+      "m": 8,
+      "x": 8
+    },
+    {
+      "at": "3CBB83",
+      "count": 1,
+      "role": "Resume after the returning shot request.",
+      "notes": {
+        "3CBB83": "The allocation branch reaches the shared call with 16-bit indexes."
+      },
+      "m": 8,
+      "x": 16
+    },
+    {
+      "at": "3CB60F",
+      "count": 3,
+      "role": "Identify the part-specific initialization routes of actor $4A.",
+      "notes": {
+        "3CB611": "The setup offsets for upper and lower ports come from twice the port number plus four."
+      },
+      "m": 8,
+      "x": 8
+    },
+    {
+      "at": "3CB7B5",
+      "count": 8,
+      "role": "Read upper port one flags.",
+      "notes": {
+        "3CB7C3": "Set $39 with bit six clear.",
+        "3CB7C5": "Save the same flags."
+      },
+      "m": 8,
+      "x": 8
+    },
+    {
+      "at": "3CB7E7",
+      "count": 9,
+      "role": "Read upper port two flags.",
+      "notes": {
+        "3CB7F5": "Toggle bit six on $39.",
+        "3CB7F9": "Save $79."
+      },
+      "m": 8,
+      "x": 8
+    },
+    {
+      "at": "3CB84D",
+      "count": 7,
+      "role": "Read lower port four flags.",
+      "notes": {
+        "3CB859": "Save $39. The projectile constructor flips bit six."
+      },
+      "m": 8,
+      "x": 8
+    },
+    {
+      "at": "3CB87B",
+      "count": 8,
+      "role": "Read lower port five flags.",
+      "notes": {
+        "3CB885": "Toggle bit six before storing both copies."
+      },
+      "m": 8,
+      "x": 8
+    },
+    {
+      "at": "3CBE2A",
+      "count": 15,
+      "role": "Locate the five port origins relative to the core.",
+      "notes": {
+        "3CBE2C": "The port number selects a pair of words with stride four.",
+        "3CBE36": "Upper X offsets are minus and plus 37. Lower X offsets are minus and plus 32.",
+        "3CBE40": "Upper Y offset is minus 19, bottom is plus 74 and lower is plus 28."
+      },
+      "m": 8,
+      "x": 8
+    }
+  ],
+  "fields": [
+    {
+      "base": "Projectile $1A",
+      "offset": "+$01",
+      "size": 1,
+      "meaning": "Main mode. Four retires on the next dispatch.",
+      "refs": [
+        "08CC01",
+        "08CC15",
+        "08CD02",
+        "08CD78",
+        "08CDDC",
+        "08CE5E"
+      ]
+    },
+    {
+      "base": "Projectile $1A",
+      "offset": "+$02",
+      "size": 1,
+      "meaning": "Behavior byte and removal discriminator. Zero requests the extra impact effect.",
+      "refs": [
+        "08CC5E",
+        "08CC6D",
+        "08CCBD",
+        "08CCF8",
+        "08CD0D",
+        "08CDDE"
+      ]
+    },
+    {
+      "base": "Projectile $1A",
+      "offset": "+$03",
+      "size": 1,
+      "meaning": "Even nested phase for spiral and return. Cleared on setup and at final drift completion.",
+      "refs": [
+        "08CC17",
+        "08CD7D",
+        "08CDE5",
+        "08CE32",
+        "08CE62"
+      ]
+    },
+    {
+      "base": "Projectile $1A",
+      "offset": "+$0A",
+      "size": 1,
+      "meaning": "Projectile ID written by three port constructors and read by the projectile scan.",
+      "refs": [
+        "80DCB9",
+        "3CBCC5",
+        "3CBD01",
+        "3CBD64"
+      ]
+    },
+    {
+      "base": "Projectile $1A",
+      "offset": "+$0B",
+      "size": 1,
+      "meaning": "Initial subtype. Zero is missile, two is spiral and four is returning.",
+      "refs": [
+        "08CC21",
+        "3CBCD7",
+        "3CBD15",
+        "3CBD73"
+      ]
+    },
+    {
+      "base": "Projectile $1A",
+      "offset": "+$1A",
+      "size": 2,
+      "meaning": "Signed horizontal velocity added to X in units of 1/256 pixel.",
+      "refs": [
+        "02D793",
+        "08CCAA",
+        "08CE17",
+        "08CE4E"
+      ]
+    },
+    {
+      "base": "Projectile $1A",
+      "offset": "+$1C",
+      "size": 2,
+      "meaning": "Signed vertical velocity subtracted from Y in units of 1/256 pixel.",
+      "refs": [
+        "02D7A9",
+        "08CCB0",
+        "08CE1F",
+        "08CE53"
+      ]
+    },
+    {
+      "base": "Projectile $1A",
+      "offset": "+$20",
+      "size": 2,
+      "meaning": "Data bank $06 bounds pointer. The three records start ten bytes apart.",
+      "refs": [
+        "08CC50",
+        "08CC82",
+        "08CCB7"
+      ]
+    },
+    {
+      "base": "Projectile $1A",
+      "offset": "+$26",
+      "size": 1,
+      "meaning": "Contact damage of four, eight or six in subtype order.",
+      "refs": [
+        "08CC2F",
+        "08CC65",
+        "08CC93"
+      ]
+    },
+    {
+      "base": "Projectile $1A",
+      "offset": "+$27",
+      "size": 1,
+      "meaning": "HP. Missile writes one and returning writes six. No corresponding local spiral write.",
+      "refs": [
+        "08CC33",
+        "08CC95"
+      ]
+    },
+    {
+      "base": "Projectile $1A",
+      "offset": "+$2B",
+      "size": 1,
+      "meaning": "Terrain flags. Missile masks off bit seven, returning checks the entire byte.",
+      "refs": [
+        "08CD1E",
+        "08CE07"
+      ]
+    },
+    {
+      "base": "Projectile $1A",
+      "offset": "+$34",
+      "size": 1,
+      "meaning": "Current sector for missile or rotating sector for spiral.",
+      "refs": [
+        "3CBD27",
+        "08CD47",
+        "08CDBA",
+        "08CE71"
+      ]
+    },
+    {
+      "base": "Projectile $1A",
+      "offset": "+$35",
+      "size": 1,
+      "meaning": "Missile steering duration, spiral arming delay and revolution counter, or lower drift duration.",
+      "refs": [
+        "08CC5C",
+        "08CC69",
+        "08CD92",
+        "08CE3C"
+      ]
+    },
+    {
+      "base": "Projectile $1A",
+      "offset": "+$36",
+      "size": 2,
+      "meaning": "Starting X on the spiral. On the returning path this counts outward integrations including impact, then counts down during retracing.",
+      "refs": [
+        "08CC7D",
+        "08CEB3",
+        "08CCB2",
+        "08CE23",
+        "08CE2A"
+      ]
+    },
+    {
+      "base": "Projectile $1A",
+      "offset": "+$39",
+      "size": 1,
+      "meaning": "Spiral countdown before the next turn.",
+      "refs": [
+        "08CD96",
+        "08CDB1",
+        "08CDD3"
+      ]
+    },
+    {
+      "base": "Projectile $1A",
+      "offset": "+$3A",
+      "size": 1,
+      "meaning": "Missile launch number or spiral straight heading.",
+      "refs": [
+        "3CBCDC",
+        "08CE6B",
+        "08CD9E",
+        "08CEC8"
+      ]
+    },
+    {
+      "base": "Projectile $1A",
+      "offset": "+$3B",
+      "size": 1,
+      "meaning": "Odd number of calls per spiral turn, increasing by two per revolution up to 127.",
+      "refs": [
+        "08CD98",
+        "08CDCF",
+        "08CDD1"
+      ]
+    },
+    {
+      "base": "Projectile $1A",
+      "offset": "+$3E",
+      "size": 2,
+      "meaning": "Address of the firing port. Active checks inspect its status and main mode without checking type.",
+      "refs": [
+        "3CBCEC",
+        "3CBD4F",
+        "3CBDA5",
+        "08CCE4"
+      ]
+    },
+    {
+      "base": "WRAM $7F",
+      "offset": "$CD91",
+      "size": 1,
+      "meaning": "One aim sector shared by the three spirals and sampled at arming.",
+      "refs": [
+        "3CBAC2",
+        "08CD9A"
+      ]
+    },
+    {
+      "base": "WRAM $7F",
+      "offset": "$CD96",
+      "size": 1,
+      "meaning": "Lower port completion. Successful creation clears it. Final drift writes one.",
+      "refs": [
+        "3CBB97",
+        "3CBDAC",
+        "08CE66"
+      ]
+    },
+    {
+      "base": "ROM data bank $06",
+      "offset": "$C940",
+      "size": 24,
+      "meaning": "Six pairs of signed X and Y offsets ordered in two groups of three. The corresponding sectors start at $C958.",
+      "refs": [
+        "3CBD3F",
+        "3CBD48",
+        "3CBD24"
+      ]
+    },
+    {
+      "base": "ROM data bank $06",
+      "offset": "$E18E",
+      "size": 128,
+      "meaning": "Thirty-two pairs of signed velocity words, four bytes per sector.",
+      "refs": [
+        "08CCA6",
+        "08CCAC",
+        "08CD4E",
+        "08CE78",
+        "08CE8D",
+        "08CECF"
+      ]
+    }
+  ],
+  "pointers": [
+    {
+      "at": "80F90C",
+      "target": "80F9BB",
+      "use": "80DCBD",
+      "meaning": "Projectile $1A in the eight-slot $1318 pool.",
+      "width": 2,
+      "bank": "80"
+    },
+    {
+      "at": "80F9BC",
+      "target": "08CC01",
+      "use": "80F9BB",
+      "meaning": "Volt Kurageil projectile controller.",
+      "width": 3,
+      "bank": "08"
+    },
+    {
+      "at": "08CC07",
+      "target": "08CC13",
+      "use": "08CC03",
+      "meaning": "Initialize by subtype.",
+      "width": 2,
+      "bank": "08"
+    },
+    {
+      "at": "08CC09",
+      "target": "08CCE2",
+      "use": "08CC03",
+      "meaning": "Validate the port before updating.",
+      "width": 2,
+      "bank": "08"
+    },
+    {
+      "at": "08CC0B",
+      "target": "08CD0D",
+      "use": "08CC03",
+      "meaning": "Retire the projectile.",
+      "width": 2,
+      "bank": "08"
+    },
+    {
+      "at": "08CC0D",
+      "target": "08CCC0",
+      "use": "08CC03",
+      "meaning": "Check special status and delay.",
+      "width": 2,
+      "bank": "08"
+    },
+    {
+      "at": "08CC0F",
+      "target": "08CCD7",
+      "use": "08CC03",
+      "meaning": "Resume active mode.",
+      "width": 2,
+      "bank": "08"
+    },
+    {
+      "at": "08CC11",
+      "target": "08CCDD",
+      "use": "08CC03",
+      "meaning": "Delegate special processing.",
+      "width": 2,
+      "bank": "08"
+    },
+    {
+      "at": "08CC27",
+      "target": "08CC2D",
+      "use": "08CC23",
+      "meaning": "Homing missile.",
+      "width": 2,
+      "bank": "08"
+    },
+    {
+      "at": "08CC29",
+      "target": "08CC63",
+      "use": "08CC23",
+      "meaning": "Spiral shot.",
+      "width": 2,
+      "bank": "08"
+    },
+    {
+      "at": "08CC2B",
+      "target": "08CC87",
+      "use": "08CC23",
+      "meaning": "Returning shot.",
+      "width": 2,
+      "bank": "08"
+    },
+    {
+      "at": "08CD07",
+      "target": "08CD1A",
+      "use": "08CCFA",
+      "meaning": "Homing update.",
+      "width": 2,
+      "bank": "08"
+    },
+    {
+      "at": "08CD09",
+      "target": "08CD7D",
+      "use": "08CCFA",
+      "meaning": "Spiral update.",
+      "width": 2,
+      "bank": "08"
+    },
+    {
+      "at": "08CD0B",
+      "target": "08CDE1",
+      "use": "08CCFA",
+      "meaning": "Returning update.",
+      "width": 2,
+      "bank": "08"
+    },
+    {
+      "at": "08CD83",
+      "target": "08CD87",
+      "use": "08CD7F",
+      "meaning": "Delay then arm.",
+      "width": 2,
+      "bank": "08"
+    },
+    {
+      "at": "08CD85",
+      "target": "08CDA5",
+      "use": "08CD7F",
+      "meaning": "Combine straight and rotating motion.",
+      "width": 2,
+      "bank": "08"
+    },
+    {
+      "at": "08CDFD",
+      "target": "08CE03",
+      "use": "08CDE7",
+      "meaning": "Outbound until terrain contact.",
+      "width": 2,
+      "bank": "08"
+    },
+    {
+      "at": "08CDFF",
+      "target": "08CE28",
+      "use": "08CDE7",
+      "meaning": "Retrace the counted steps.",
+      "width": 2,
+      "bank": "08"
+    },
+    {
+      "at": "08CE01",
+      "target": "08CE58",
+      "use": "08CDE7",
+      "meaning": "Drift and release the waiting port.",
+      "width": 2,
+      "bank": "08"
+    },
+    {
+      "at": "3CBA28",
+      "target": "3CBCB8",
+      "use": "3CBA27",
+      "meaning": "Try one missile.",
+      "width": 2,
+      "bank": "3C"
+    },
+    {
+      "at": "3CBAC9",
+      "target": "3CBCF4",
+      "use": "3CBAC8",
+      "meaning": "Try spiral zero.",
+      "width": 2,
+      "bank": "3C"
+    },
+    {
+      "at": "3CBACE",
+      "target": "3CBCF4",
+      "use": "3CBACD",
+      "meaning": "Try spiral one.",
+      "width": 2,
+      "bank": "3C"
+    },
+    {
+      "at": "3CBAD3",
+      "target": "3CBCF4",
+      "use": "3CBAD2",
+      "meaning": "Try spiral two.",
+      "width": 2,
+      "bank": "3C"
+    },
+    {
+      "at": "3CBB81",
+      "target": "3CBD57",
+      "use": "3CBB80",
+      "meaning": "Request the lower shot.",
+      "width": 2,
+      "bank": "3C"
+    },
+    {
+      "at": "08CC55",
+      "target": "08CE6B",
+      "use": "08CC54",
+      "meaning": "Missile velocity.",
+      "width": 2,
+      "bank": "08"
+    },
+    {
+      "at": "08CC58",
+      "target": "08CEA3",
+      "use": "08CC57",
+      "meaning": "Missile script.",
+      "width": 2,
+      "bank": "08"
+    },
+    {
+      "at": "08CD8E",
+      "target": "08CE85",
+      "use": "08CD8D",
+      "meaning": "Initial half-vector.",
+      "width": 2,
+      "bank": "08"
+    },
+    {
+      "at": "08CDA6",
+      "target": "08CEAE",
+      "use": "08CDA5",
+      "meaning": "Travel limit.",
+      "width": 2,
+      "bank": "08"
+    },
+    {
+      "at": "08CDAB",
+      "target": "08CEC8",
+      "use": "08CDAA",
+      "meaning": "Straight motion.",
+      "width": 2,
+      "bank": "08"
+    },
+    {
+      "at": "08CDBD",
+      "target": "08CE85",
+      "use": "08CDBC",
+      "meaning": "Next half-vector.",
+      "width": 2,
+      "bank": "08"
+    },
+    {
+      "at": "3CB61B",
+      "target": "3CB7B5",
+      "use": "3CB611",
+      "meaning": "Upper port one.",
+      "width": 2,
+      "bank": "3C"
+    },
+    {
+      "at": "3CB61D",
+      "target": "3CB7E7",
+      "use": "3CB611",
+      "meaning": "Upper port two.",
+      "width": 2,
+      "bank": "3C"
+    },
+    {
+      "at": "3CB621",
+      "target": "3CB84D",
+      "use": "3CB611",
+      "meaning": "Lower port four.",
+      "width": 2,
+      "bank": "3C"
+    },
+    {
+      "at": "3CB623",
+      "target": "3CB87B",
+      "use": "3CB611",
+      "meaning": "Lower port five.",
+      "width": 2,
+      "bank": "3C"
+    },
+    {
+      "at": "08CC76",
+      "target": "04B967",
+      "use": "08CC75",
+      "width": 3,
+      "meaning": "Initialize the selected script.",
+      "bank": "04"
+    },
+    {
+      "at": "08CC8A",
+      "target": "04B967",
+      "use": "08CC89",
+      "width": 3,
+      "meaning": "Initialize the selected script.",
+      "bank": "04"
+    },
+    {
+      "at": "08CC9E",
+      "target": "04D308",
+      "use": "08CC9D",
+      "width": 3,
+      "meaning": "Compute aim toward player.",
+      "bank": "04"
+    },
+    {
+      "at": "08CCC9",
+      "target": "02D58A",
+      "use": "08CCC8",
+      "width": 3,
+      "meaning": "Check the extended camera window.",
+      "bank": "02"
+    },
+    {
+      "at": "08CCD3",
+      "target": "02DB3F",
+      "use": "08CCD2",
+      "width": 3,
+      "meaning": "Run shared status handling.",
+      "bank": "02"
+    },
+    {
+      "at": "08CCDE",
+      "target": "02DDF6",
+      "use": "08CCDD",
+      "width": 3,
+      "meaning": "Apply special processing.",
+      "bank": "02"
+    },
+    {
+      "at": "08CCF5",
+      "target": "02D636",
+      "use": "08CCF4",
+      "width": 3,
+      "meaning": "Submit current position.",
+      "bank": "02"
+    },
+    {
+      "at": "08CD12",
+      "target": "04D6E0",
+      "use": "08CD11",
+      "width": 3,
+      "meaning": "Request impact effect.",
+      "bank": "04"
+    },
+    {
+      "at": "08CD16",
+      "target": "02D933",
+      "use": "08CD15",
+      "width": 3,
+      "meaning": "Retire projectile.",
+      "bank": "02"
+    },
+    {
+      "at": "08CD1B",
+      "target": "04C0F7",
+      "use": "08CD1A",
+      "width": 3,
+      "meaning": "Resolve terrain.",
+      "bank": "04"
+    },
+    {
+      "at": "08CD25",
+      "target": "02D78E",
+      "use": "08CD24",
+      "width": 3,
+      "meaning": "Integrate signed movement.",
+      "bank": "02"
+    },
+    {
+      "at": "08CD34",
+      "target": "04D308",
+      "use": "08CD33",
+      "width": 3,
+      "meaning": "Compute aim toward player.",
+      "bank": "04"
+    },
+    {
+      "at": "08CD44",
+      "target": "02E11F",
+      "use": "08CD43",
+      "width": 3,
+      "meaning": "Step one sector.",
+      "bank": "02"
+    },
+    {
+      "at": "08CD64",
+      "target": "04B967",
+      "use": "08CD63",
+      "width": 3,
+      "meaning": "Initialize the selected script.",
+      "bank": "04"
+    },
+    {
+      "at": "08CD6A",
+      "target": "04CB74",
+      "use": "08CD69",
+      "width": 3,
+      "meaning": "Scan weapons.",
+      "bank": "04"
+    },
+    {
+      "at": "08CD70",
+      "target": "04CB31",
+      "use": "08CD6F",
+      "width": 3,
+      "meaning": "Test player contact.",
+      "bank": "04"
+    },
+    {
+      "at": "08CDAE",
+      "target": "02D78E",
+      "use": "08CDAD",
+      "width": 3,
+      "meaning": "Integrate signed movement.",
+      "bank": "02"
+    },
+    {
+      "at": "08CDD6",
+      "target": "04CB31",
+      "use": "08CDD5",
+      "width": 3,
+      "meaning": "Test player contact.",
+      "bank": "04"
+    },
+    {
+      "at": "08CDE2",
+      "target": "02D78E",
+      "use": "08CDE1",
+      "width": 3,
+      "meaning": "Integrate signed movement.",
+      "bank": "02"
+    },
+    {
+      "at": "08CDEB",
+      "target": "04CB31",
+      "use": "08CDEA",
+      "width": 3,
+      "meaning": "Test player contact.",
+      "bank": "04"
+    },
+    {
+      "at": "08CDEF",
+      "target": "04CB74",
+      "use": "08CDEE",
+      "width": 3,
+      "meaning": "Scan weapons.",
+      "bank": "04"
+    },
+    {
+      "at": "08CDF9",
+      "target": "04B94A",
+      "use": "08CDF8",
+      "width": 3,
+      "meaning": "Advance the script.",
+      "bank": "04"
+    },
+    {
+      "at": "08CE04",
+      "target": "04C0F7",
+      "use": "08CE03",
+      "width": 3,
+      "meaning": "Resolve terrain.",
+      "bank": "04"
+    },
+    {
+      "at": "08CE37",
+      "target": "04B967",
+      "use": "08CE36",
+      "width": 3,
+      "meaning": "Initialize the selected script.",
+      "bank": "04"
+    },
+    {
+      "at": "08CEAA",
+      "target": "04B967",
+      "use": "08CEA9",
+      "width": 3,
+      "meaning": "Initialize the selected script.",
+      "bank": "04"
+    },
+    {
+      "at": "08CEDC",
+      "target": "02D78E",
+      "use": "08CEDB",
+      "width": 3,
+      "meaning": "Integrate signed movement.",
+      "bank": "02"
+    },
+    {
+      "at": "3CB9FF",
+      "target": "04B967",
+      "use": "3CB9FE",
+      "width": 3,
+      "meaning": "Initialize the selected script.",
+      "bank": "04"
+    },
+    {
+      "at": "3CBA0F",
+      "target": "04B967",
+      "use": "3CBA0E",
+      "width": 3,
+      "meaning": "Initialize the selected script.",
+      "bank": "04"
+    },
+    {
+      "at": "3CBA1B",
+      "target": "04B94A",
+      "use": "3CBA1A",
+      "width": 3,
+      "meaning": "Advance the script.",
+      "bank": "04"
+    },
+    {
+      "at": "3CBA1F",
+      "target": "02D636",
+      "use": "3CBA1E",
+      "width": 3,
+      "meaning": "Submit current position.",
+      "bank": "02"
+    },
+    {
+      "at": "3CBA2D",
+      "target": "01802B",
+      "use": "3CBA2C",
+      "width": 3,
+      "meaning": "Queue the command.",
+      "bank": "01"
+    },
+    {
+      "at": "3CBA39",
+      "target": "02D636",
+      "use": "3CBA38",
+      "width": 3,
+      "meaning": "Submit current position.",
+      "bank": "02"
+    },
+    {
+      "at": "3CBA46",
+      "target": "02D636",
+      "use": "3CBA45",
+      "width": 3,
+      "meaning": "Submit current position.",
+      "bank": "02"
+    },
+    {
+      "at": "3CBA51",
+      "target": "04B967",
+      "use": "3CBA50",
+      "width": 3,
+      "meaning": "Initialize the selected script.",
+      "bank": "04"
+    },
+    {
+      "at": "3CBA59",
+      "target": "02D636",
+      "use": "3CBA58",
+      "width": 3,
+      "meaning": "Submit current position.",
+      "bank": "02"
+    },
+    {
+      "at": "3CBABF",
+      "target": "04D308",
+      "use": "3CBABE",
+      "width": 3,
+      "meaning": "Compute aim toward player.",
+      "bank": "04"
+    },
+    {
+      "at": "3CBADC",
+      "target": "01802B",
+      "use": "3CBADB",
+      "width": 3,
+      "meaning": "Queue the command.",
+      "bank": "01"
+    },
+    {
+      "at": "3CBAE2",
+      "target": "04B967",
+      "use": "3CBAE1",
+      "width": 3,
+      "meaning": "Initialize the selected script.",
+      "bank": "04"
+    },
+    {
+      "at": "3CBAEA",
+      "target": "04B94A",
+      "use": "3CBAE9",
+      "width": 3,
+      "meaning": "Advance the script.",
+      "bank": "04"
+    },
+    {
+      "at": "3CBAEE",
+      "target": "02D636",
+      "use": "3CBAED",
+      "width": 3,
+      "meaning": "Submit current position.",
+      "bank": "02"
+    },
+    {
+      "at": "3CBB8A",
+      "target": "02D636",
+      "use": "3CBB89",
+      "width": 3,
+      "meaning": "Submit current position.",
+      "bank": "02"
+    },
+    {
+      "at": "3CBB8F",
+      "target": "04B94A",
+      "use": "3CBB8E",
+      "width": 3,
+      "meaning": "Advance the script.",
+      "bank": "04"
+    },
+    {
+      "at": "3CBB93",
+      "target": "02D636",
+      "use": "3CBB92",
+      "width": 3,
+      "meaning": "Submit current position.",
+      "bank": "02"
+    },
+    {
+      "at": "3CBBAE",
+      "target": "02D636",
+      "use": "3CBBAD",
+      "width": 3,
+      "meaning": "Submit current position.",
+      "bank": "02"
+    },
+    {
+      "at": "3CBCBB",
+      "target": "02D8DE",
+      "use": "3CBCBA",
+      "width": 3,
+      "meaning": "Probe the eight-slot projectile pool.",
+      "bank": "02"
+    },
+    {
+      "at": "3CBCF7",
+      "target": "02D8DE",
+      "use": "3CBCF6",
+      "width": 3,
+      "meaning": "Probe the eight-slot projectile pool.",
+      "bank": "02"
+    },
+    {
+      "at": "3CBD58",
+      "target": "02D8DE",
+      "use": "3CBD57",
+      "width": 3,
+      "meaning": "Probe the eight-slot projectile pool.",
+      "bank": "02"
+    },
+    {
+      "at": "3CB7B6",
+      "target": "02E15C",
+      "use": "3CB7B5",
+      "width": 3,
+      "meaning": "Initialize actor defaults.",
+      "bank": "02"
+    },
+    {
+      "at": "3CB7E8",
+      "target": "02E15C",
+      "use": "3CB7E7",
+      "width": 3,
+      "meaning": "Initialize actor defaults.",
+      "bank": "02"
+    }
+  ],
+  "gaps": [
+    "The clearest timing test starts at the lower drift transition. Native $08:CE50 loads $FFC0 and $02:D7A9 subtracts it. Forty uninterrupted integrations add ten pixels to world Y. KurageilShotControl instead applies negative 64 world subpixels and LowerShotReversesOnImpactAndSignalsAfterFortyMoreUpdates expects minus ten. This is a static sign difference.",
+    "Native spiral index zero pairs X minus 12 with sector 14, or X plus 12 with sector 3. KurageilShotControl.Start pairs minus 12 with 3 and plus 12 with 14. Verify both ports at launch and after the 48-call delay. Missile terrain is also checked before native displacement and after managed displacement.",
+    "VoltKurageil reports an immediate return on allocation failure and VoltKurageilShot notifies on death. The native failed constructor leaves $7F:CD96 untouched. Only natural drift completion writes one in this controller. External destruction callbacks or other writers could affect release. No stalled encounter, frame trace or live allocation order was demonstrated."
+  ]
+}

@@ -1468,6 +1468,6 @@ Normalize the two widths and test removal.
 
 ## Open questions
 
-- WildTank.AdvanceAction gates PathBlocked at tick 70 but adds Velocity every charge tick. WildTankReviewVolleyRefacesAndConsumesThreeShotsBeforeCharge expects two pixels on the first visit. Compare visits 1, 69, 70 and 71 on clear terrain and obstruction at 70. The native displacement call is conditional even though signed speed is set. External displacement and interruptions are outside this comparison.
+- The managed regression now covers updates 1 to 71 in both directions and an obstruction at expiry. External displacement, interruptions and sloped terrain still require separate validation.
 - Shell expiry masks attribute bits on even nonzero results. WildTankShell counts down without this operation. Rendering was not measured.
 - The special response proves reciprocal pointers. Script duration, unusual weapon changes and asynchronous slot reuse were not tested. Only the normal bomb selection is traced through routine $0A. No gameplay run or live placement comparison.

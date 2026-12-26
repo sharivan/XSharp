@@ -1,0 +1,1131 @@
+{
+  "id": "x2-actor-69",
+  "game": "X2",
+  "title": "Four synchronized stage presentation actors",
+  "summary": "X2 USA 637079014421563283cded6aeaa0604597b2e33c. None of the 550 packaged type 3 placements uses $69. A separate stage presentation path calls $01:8098 from $00:BA87 to create four $69 records with ordinals 3 down to 0. Each of the four five-byte rows supplies flags and fixed coordinates. After staggered starts the records poll the same byte at $0D32. The parent sets this byte before scanning the actors, which switch to sequence one and later release on a negative marker. This is a static construction path. No run or rendered content was observed.",
+  "sources": [
+    "EnemyExtractor/RomImage.cs",
+    "docs/parity/native-code/x2/x2-stage-route.md",
+    "docs/parity/native-code/x2/x2-boot-scheduler.md",
+    "docs/parity/native-code/x2/x2-actor-tubamail-s.md",
+    "docs/parity/native-code/x2/x2-actor-barite-laser.md",
+    "XSharp.Enemies.X2/Roster.cs",
+    "XSharp.Enemies.X2/Module.cs",
+    "XSharp.Enemies.X2/X2ActorDispatcher.cs"
+  ],
+  "blocks": [
+    {
+      "at": "80D221",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "Type 3 directory tail in the bank $80 view used by RomImage.LogicEntry.",
+      "notes": {
+        "80D221": "The normal scanner sets M8/X8 at $00:D1C7. Read the slot ID.",
+        "80D223": "Double $69 to get $D2.",
+        "80D225": "The program-bank word at $FB8E + $D2 selects the bridge. Bank $00 mirrors the same code."
+      }
+    },
+    {
+      "at": "80FE5E",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Same-bank trampoline to the assigned controller.",
+      "notes": {
+        "80FE5E": "Enter the banked controller with the current record in D.",
+        "80FE62": "Return to the dispatch caller."
+      }
+    },
+    {
+      "at": "01817A",
+      "count": 6,
+      "m": 8,
+      "x": 8,
+      "role": "Call a routine by byte offset, then run the common tail.",
+      "notes": {
+        "01817A": "Read the routine byte directly.",
+        "01817C": "Two near words select initialization and active processing.",
+        "01817F": "Reread the parameter after processing.",
+        "018181": "Nonzero skips the explicit service.",
+        "018183": "Only ordinal zero calls $08:C9B8 here. The service tests bit 7 at +$17.",
+        "018187": "Every path reaches presentation, including the marker-triggered release."
+      }
+    },
+    {
+      "at": "01818F",
+      "count": 29,
+      "m": 8,
+      "x": 8,
+      "role": "Index four five-byte records in the normal $06 data bank.",
+      "notes": {
+        "018191": "Store the common parameter $28.",
+        "018193": "Load ordinal i.",
+        "018195": "Shift twice to obtain 4*i.",
+        "018198": "Add i with carry cleared to obtain 5*i.",
+        "01819B": "Read flags at $06:98BB + 5*i.",
+        "01819E": "Store the flags.",
+        "0181A0": "Widen A only.",
+        "0181A2": "Read integer X from bytes 1 and 2.",
+        "0181A5": "Write only the integer coordinate.",
+        "0181A7": "Read integer Y from bytes 3 and 4.",
+        "0181AA": "Write integer Y.",
+        "0181AF": "Store the word $A1C8. Its bank is not determined here.",
+        "0181B1": "Return to M8.",
+        "0181B5": "Set bit 7 in +$17.",
+        "0181B9": "Select group $83.",
+        "0181BD": "Double the ordinal.",
+        "0181BE": "Initialize delay to 0, 2, 4 or 6.",
+        "0181C2": "Enter routine two.",
+        "0181C4": "Reset phase."
+      }
+    },
+    {
+      "at": "0181C7",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Active phase directory.",
+      "notes": {
+        "0181C7": "Read phase zero, two or four.",
+        "0181C9": "Jump via a near word. RTS returns to $817F."
+      }
+    },
+    {
+      "at": "0181D2",
+      "count": 6,
+      "m": 8,
+      "x": 8,
+      "role": "Spend the stagger before starting sequence zero.",
+      "notes": {
+        "0181D4": "Only a zero on entry starts the sequence immediately.",
+        "0181D7": "Store the decremented delay. A newly zero value still takes the normal advance call.",
+        "0181D9": "Advance even during this initial wait."
+      }
+    },
+    {
+      "at": "0181DE",
+      "count": 5,
+      "m": 8,
+      "x": 8,
+      "role": "Start on active visit 1 + 2*i.",
+      "notes": {
+        "0181E0": "Select sequence zero.",
+        "0181E6": "Enter the shared-gate phase for the next visit."
+      }
+    },
+    {
+      "at": "0181E9",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "Poll the fixed parent address.",
+      "notes": {
+        "0181E9": "Read $0D32, equal to parent D=$0D18 plus $1A.",
+        "0181EC": "Any nonzero value initiates sequence one.",
+        "0181EE": "Otherwise advance while remaining in this phase."
+      }
+    },
+    {
+      "at": "0181F3",
+      "count": 5,
+      "m": 8,
+      "x": 8,
+      "role": "Respond to the parent.",
+      "notes": {
+        "0181F5": "Enter phase four.",
+        "0181F9": "Select sequence one. Its marker is first tested on a later visit."
+      }
+    },
+    {
+      "at": "0181FE",
+      "count": 5,
+      "m": 8,
+      "x": 8,
+      "role": "Test the current marker before advancement.",
+      "notes": {
+        "0181FE": "Read the marker byte.",
+        "018200": "A clear bit 7 skips release.",
+        "018202": "Clear the slot header, phase and status words. This call returns locally.",
+        "018206": "Advance even just after a release.",
+        "01820A": "Return to the common tail."
+      }
+    },
+    {
+      "at": "0096F5",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Stage-route directory.",
+      "notes": {
+        "0096F5": "Read the stage-route selector in X8.",
+        "0096F7": "Offset zero classifies the stage. Offset two selects the presentation."
+      }
+    },
+    {
+      "at": "009700",
+      "count": 8,
+      "m": 8,
+      "x": 8,
+      "role": "Stage zero bypasses the presentation.",
+      "notes": {
+        "009700": "Clear the bypass flag.",
+        "009706": "Nonzero continues to the gate table.",
+        "00970A": "Mark a direct route.",
+        "00970F": "Select phase four."
+      }
+    },
+    {
+      "at": "009712",
+      "count": 9,
+      "m": 8,
+      "x": 8,
+      "role": "Stage and acquisition gate.",
+      "notes": {
+        "009712": "DBR:$884A + stage enables stages 1 through 8.",
+        "009715": "Zero bypasses the presentation.",
+        "009717": "Build the acquisition mask.",
+        "00971D": "Intersect with the selected weapon bit at $06:8857 + stage.",
+        "009720": "An acquired bit bypasses the presentation.",
+        "009724": "Otherwise select presentation phase two."
+      }
+    },
+    {
+      "at": "009727",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Presentation entry.",
+      "notes": {
+        "009727": "Transfer to the controller and actor pass."
+      }
+    },
+    {
+      "at": "00B9D6",
+      "count": 11,
+      "m": 8,
+      "x": 8,
+      "role": "Update the parent before scanning type 3 slots.",
+      "notes": {
+        "00B9D6": "Save the previous direct page.",
+        "00B9DA": "Install D=$0D18.",
+        "00B9DB": "Load the presentation phase from absolute $00D3.",
+        "00B9DE": "Call a handler using the nine-word directory at $B9EF.",
+        "00B9E1": "Restore the previous D.",
+        "00B9E2": "Scan type 3 records after the parent has had a chance to create them or set the gate.",
+        "00B9E5": "Continue with another category.",
+        "00B9EB": "Install D=0 before the tail.",
+        "00B9EC": "Transfer to the shared service."
+      }
+    },
+    {
+      "at": "00BA01",
+      "count": 6,
+      "m": 8,
+      "x": 8,
+      "role": "Reserve two records in phase zero.",
+      "notes": {
+        "00BA01": "Clear the work area including the enemy pool.",
+        "00BA04": "Activate the first record at D=$0D18.",
+        "00BA06": "Reserve the second record at $0D58.",
+        "00BA09": "Save the presentation D.",
+        "00BA0D": "Install D=0 during the intervening setup."
+      }
+    },
+    {
+      "at": "00DA55",
+      "count": 15,
+      "m": 8,
+      "x": 8,
+      "role": "The clear covers the type 3 slots and their timer bytes.",
+      "notes": {
+        "00DA55": "Preserve DBR and processor flags.",
+        "00DA5C": "Select data bank zero.",
+        "00DA5D": "Use M16/X16.",
+        "00DA5F": "Start at $09D8.",
+        "00DA62": "Process $0ACF words.",
+        "00DA65": "Clear one word through final address $1F74, ending at byte $1F75.",
+        "00DA6B": "Repeat with a two-byte stride.",
+        "00DA6D": "Restore M8/X8 from the caller."
+      }
+    },
+    {
+      "at": "00DA6E",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Return after restoring status.",
+      "notes": {
+        "00DA6E": "Restore caller data bank."
+      }
+    },
+    {
+      "at": "00BA4E",
+      "count": 6,
+      "m": 8,
+      "x": 8,
+      "role": "Preserve the selected stage.",
+      "notes": {
+        "00BA51": "Save the original ID at $0D4B, the parent record +$33.",
+        "00BA55": "Store its zero-based index.",
+        "00BA5A": "Temporarily select stage $0D."
+      }
+    },
+    {
+      "at": "00BA7F",
+      "count": 17,
+      "m": 8,
+      "x": 16,
+      "role": "The phase-zero tail invokes the four-record constructor.",
+      "notes": {
+        "00BA7F": "Restore byte indexes after setup calls.",
+        "00BA83": "Set the work byte to $16.",
+        "00BA86": "Restore D=$0D18 saved at $BA09.",
+        "00BA87": "Construct the four $69 records.",
+        "00BA8B": "Continue presentation setup.",
+        "00BA92": "Select page zero briefly.",
+        "00BA96": "Restore the presentation page.",
+        "00BA99": "This service preserves D and status.",
+        "00BA9D": "Clear the shared gate at $0D32.",
+        "00BA9F": "Clear the separate parent timer.",
+        "00BAA3": "Select phase two."
+      }
+    },
+    {
+      "at": "018098",
+      "count": 5,
+      "m": 8,
+      "x": 8,
+      "role": "Begin the descending ordinal loop.",
+      "notes": {
+        "018098": "Force M8.",
+        "01809A": "Use X16 to retain slot addresses.",
+        "01809E": "Start at three.",
+        "0180A0": "Request the first free record. The allocator returns M8/X16."
+      }
+    },
+    {
+      "at": "0180A4",
+      "count": 21,
+      "m": 8,
+      "x": 16,
+      "role": "Populate a record and store its address under the parent.",
+      "notes": {
+        "0180A4": "The caller assumes successful allocation and immediately increments the activation byte.",
+        "0180A7": "Load the explicit ID $69.",
+        "0180A9": "Store the ID.",
+        "0180AE": "Set parameter i.",
+        "0180B1": "Select routine zero.",
+        "0180B4": "Clear phase.",
+        "0180B7": "Clear subphase.",
+        "0180BA": "Widen A.",
+        "0180BC": "Preserve the slot in Y.",
+        "0180BD": "This word also reads the neighboring byte.",
+        "0180C0": "After doubling, mask off the upper byte to retain offset 2*i.",
+        "0180C4": "Recover the full address from Y.",
+        "0180C5": "Store at parent +$36 + 2*i.",
+        "0180C7": "Narrow A before decrementing the ordinal.",
+        "0180CB": "Repeat for 2, 1 and 0, then exit when the ordinal becomes $FF.",
+        "0180CD": "Restore byte indexes."
+      }
+    },
+    {
+      "at": "00DAE5",
+      "count": 13,
+      "m": 8,
+      "x": 16,
+      "role": "First-free type 3 scan called with M8/X16.",
+      "notes": {
+        "00DAE5": "Force both widths to 16.",
+        "00DAE7": "Start at $0D18 for every request.",
+        "00DAEA": "Test the active and routine bytes as one word.",
+        "00DAED": "Zero means success.",
+        "00DAF1": "Advance by $40.",
+        "00DAF8": "The exclusive limit $10D8 gives 15 records.",
+        "00DAFA": "Return with M8/X16 on failure.",
+        "00DAFC": "The nonzero failure result goes unchecked in this constructor."
+      }
+    },
+    {
+      "at": "00DAFF",
+      "count": 2,
+      "m": 16,
+      "x": 16,
+      "role": "Free-record exit.",
+      "notes": {
+        "00DAFF": "Set M and Z without narrowing X."
+      }
+    },
+    {
+      "at": "018145",
+      "count": 13,
+      "m": 8,
+      "x": 8,
+      "role": "Separate code using the same parent array. Its caller was not established.",
+      "notes": {
+        "018145": "Force M16/X16 before any width-dependent operand.",
+        "018147": "Start at offset six.",
+        "01814A": "Read a slot address at +$36 + X.",
+        "01814C": "Preserve the array index.",
+        "01814D": "Use the saved slot address in X.",
+        "01814E": "Clear activation and routine.",
+        "018151": "Clear phase and subphase.",
+        "018154": "Recover the index.",
+        "018157": "Process offsets six, four, two and zero.",
+        "018159": "Return in M8/X8."
+      }
+    },
+    {
+      "at": "00BAA7",
+      "count": 7,
+      "m": 8,
+      "x": 8,
+      "role": "Parent phase two.",
+      "notes": {
+        "00BAAB": "Enter the transition visit once the old counter is at least 32.",
+        "00BAAE": "Publish half the old counter.",
+        "00BAB1": "Increment on each of the first 32 visits."
+      }
+    },
+    {
+      "at": "00BAB4",
+      "count": 5,
+      "m": 8,
+      "x": 8,
+      "role": "Visit 33 arms phase four.",
+      "notes": {
+        "00BAB6": "Set the next countdown to 28.",
+        "00BABA": "Enter phase four."
+      }
+    },
+    {
+      "at": "00BABE",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Parent phase four.",
+      "notes": {
+        "00BABE": "Decrement before testing.",
+        "00BAC0": "Transition on the visit reaching zero."
+      }
+    },
+    {
+      "at": "00BAC3",
+      "count": 13,
+      "m": 8,
+      "x": 8,
+      "role": "Arm the first signed countdown.",
+      "notes": {
+        "00BAC5": "Set the work parameter.",
+        "00BAC8": "Reset the companion byte.",
+        "00BACD": "Store $3E.",
+        "00BAD2": "Set the timer to 31.",
+        "00BAD4": "Publish the timer.",
+        "00BADA": "Invoke the transition helper with argument zero.",
+        "00BAE0": "Enter phase six."
+      }
+    },
+    {
+      "at": "00BAE4",
+      "count": 5,
+      "m": 8,
+      "x": 8,
+      "role": "Count 31 through zero.",
+      "notes": {
+        "00BAE6": "Only a negative value on entry ends this phase.",
+        "00BAE8": "Publish the current value.",
+        "00BAEC": "The 32nd decrement produces $FF."
+      }
+    },
+    {
+      "at": "00BAEF",
+      "count": 5,
+      "m": 8,
+      "x": 8,
+      "role": "Phase six transition.",
+      "notes": {
+        "00BAF1": "Set the timer to 60.",
+        "00BAF5": "Enter phase eight."
+      }
+    },
+    {
+      "at": "00BAF9",
+      "count": 13,
+      "m": 8,
+      "x": 8,
+      "role": "Wait 60 visits.",
+      "notes": {
+        "00BAFB": "Return while nonzero.",
+        "00BAFD": "Run the transition service.",
+        "00BB03": "Set the work parameter.",
+        "00BB08": "Initialize the second signed countdown to 31.",
+        "00BB0A": "Publish it.",
+        "00BB10": "Invoke the transition helper with argument one.",
+        "00BB16": "Select phase $0A."
+      }
+    },
+    {
+      "at": "00BB1A",
+      "count": 5,
+      "m": 8,
+      "x": 8,
+      "role": "Parent phase $0A.",
+      "notes": {
+        "00BB1C": "Transition on the visit after underflow.",
+        "00BB1E": "Publish the current timer.",
+        "00BB22": "Count 31 through zero."
+      }
+    },
+    {
+      "at": "00BB25",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Enter the nested directory.",
+      "notes": {
+        "00BB27": "Set phase $0C."
+      }
+    },
+    {
+      "at": "00BB2B",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Parent phase $0C.",
+      "notes": {
+        "00BB2B": "Read the nested selector at $00D4.",
+        "00BB2E": "Offset zero selects the handler that signals the actors."
+      }
+    },
+    {
+      "at": "00BB39",
+      "count": 21,
+      "m": 8,
+      "x": 8,
+      "role": "Set up the center record.",
+      "notes": {
+        "00BB39": "D is still $0D18.",
+        "00BB3D": "Write the parent flags.",
+        "00BB43": "The next stage-indexed table begins at $98CF immediately after the four rows.",
+        "00BB46": "Store the parent group.",
+        "00BB4B": "Double the stage index for a word lookup.",
+        "00BB52": "Store the fetched address in the parent.",
+        "00BB57": "Center X is 128.",
+        "00BB5C": "Center Y is 112.",
+        "00BB5E": "Narrow A.",
+        "00BB62": "Keep the six low selector bits.",
+        "00BB64": "Select the initial sequence."
+      }
+    },
+    {
+      "at": "00BB68",
+      "count": 19,
+      "m": 8,
+      "x": 8,
+      "role": "Set the shared gate before the next actor scan.",
+      "notes": {
+        "00BB6D": "Only zero-based stage index one invokes the extra helper.",
+        "00BB6F": "The helper returns X16. No subsequent operand in this block depends on index width.",
+        "00BB75": "Set the service selector.",
+        "00BB79": "Set parent work state.",
+        "00BB7C": "Reset the companion byte.",
+        "00BB81": "Store $90.",
+        "00BB86": "Seed the next timer.",
+        "00BB88": "Copy the countdown through an A8 helper.",
+        "00BB8E": "Write one to D+$1A, absolute $0D32.",
+        "00BB92": "Advance the nested state."
+      }
+    },
+    {
+      "at": "018103",
+      "count": 3,
+      "m": 16,
+      "x": 16,
+      "role": "End of the optional parent helper.",
+      "notes": {
+        "018103": "Narrow A only.",
+        "018105": "Store the word address of a separate auxiliary slot.",
+        "018107": "Return with X16."
+      }
+    },
+    {
+      "at": "08C673",
+      "count": 5,
+      "m": 8,
+      "x": 8,
+      "role": "Sequence timer gate used during the initial stagger.",
+      "notes": {
+        "08C673": "Preserve caller status.",
+        "08C675": "Force byte widths.",
+        "08C677": "Decrement the local timer.",
+        "08C679": "A cleared timer wraps to $FF and exits through status restoration, without consulting a sequence pointer."
+      }
+    },
+    {
+      "at": "08C9B8",
+      "count": 6,
+      "m": 8,
+      "x": 8,
+      "role": "Only ordinal zero calls this helper explicitly in its tail.",
+      "notes": {
+        "08C9B8": "Preserve caller widths.",
+        "08C9BB": "Read +$17.",
+        "08C9BD": "Bit 7 clear returns via the existing status restoration.",
+        "08C9BF": "Mask out bit 7.",
+        "08C9C1": "Acknowledge the pending flag."
+      }
+    },
+    {
+      "at": "00DB5C",
+      "count": 6,
+      "m": 8,
+      "x": 8,
+      "role": "The final phase calls a short common release service.",
+      "notes": {
+        "00DB5C": "Widen A for three word stores.",
+        "00DB5E": "Clear activation and routine.",
+        "00DB60": "Clear phase and subphase.",
+        "00DB62": "Clear status and marker together.",
+        "00DB64": "Restore M8.",
+        "00DB66": "Return to $01:8206 rather than ending the actor call."
+      }
+    }
+  ],
+  "fields": [
+    {
+      "base": "Low WRAM",
+      "offset": "$00D2",
+      "size": 1,
+      "meaning": "Route offset zero classifies the stage, two enters presentation and four selects direct setup.",
+      "refs": [
+        "0096F5",
+        "00970F",
+        "009724"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$00D3",
+      "size": 1,
+      "meaning": "Even offset into nine presentation words. Phases zero through $0C lead to the gate write.",
+      "refs": [
+        "00B9DB",
+        "00BAA3",
+        "00BABA",
+        "00BAE0",
+        "00BAF5",
+        "00BB16",
+        "00BB27"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$00D4",
+      "size": 1,
+      "meaning": "Nested selector used during phase $0C. Zero sends the signal and changes to two.",
+      "refs": [
+        "00BB2B",
+        "00BB8E",
+        "00BB92"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$1FAD",
+      "size": 1,
+      "meaning": "Selected stage, saved before temporarily selecting $0D.",
+      "refs": [
+        "009703",
+        "00BA4E",
+        "00BA51",
+        "00BA5A"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$1F18",
+      "size": 1,
+      "meaning": "Selected stage minus one. Distinct from the four ordinals.",
+      "refs": [
+        "00BA55",
+        "00BB3F",
+        "00BB68"
+      ]
+    },
+    {
+      "base": "Parent D=$0D18",
+      "offset": "+$1A",
+      "size": 1,
+      "meaning": "Gate at absolute $0D32. Initially clear, then set to one in the nested phase.",
+      "refs": [
+        "00BA9D",
+        "00BB8E",
+        "0181E9"
+      ]
+    },
+    {
+      "base": "Parent D=$0D18",
+      "offset": "+$33",
+      "size": 1,
+      "meaning": "Stage backup at $0D4B.",
+      "refs": [
+        "00BA51"
+      ]
+    },
+    {
+      "base": "Parent D=$0D18",
+      "offset": "+$34",
+      "size": 1,
+      "meaning": "Timer. Phases two through $0A consume 33, 28, 33, 60 and 33 visits with uninterrupted dispatch.",
+      "refs": [
+        "00BA9F",
+        "00BAA7",
+        "00BAB6",
+        "00BABE",
+        "00BAD2",
+        "00BAEC",
+        "00BAF1",
+        "00BAF9",
+        "00BB08",
+        "00BB22"
+      ]
+    },
+    {
+      "base": "Parent D=$0D18",
+      "offset": "+$35",
+      "size": 1,
+      "meaning": "Constructor ordinal from 3 down to 0.",
+      "refs": [
+        "01809E",
+        "0180AC",
+        "0180C9",
+        "0180CB"
+      ]
+    },
+    {
+      "base": "Parent D=$0D18",
+      "offset": "+$36",
+      "size": 8,
+      "meaning": "Four little-endian slot addresses at $0D4E, $0D50, $0D52 and $0D54. Written in reverse ordinal order.",
+      "refs": [
+        "0180BD",
+        "0180C0",
+        "0180C5",
+        "01814A"
+      ]
+    },
+    {
+      "base": "Actor record at $0D18 + $40 * slot",
+      "offset": "+$00",
+      "size": 1,
+      "meaning": "Activation in the 15-slot arena. The allocator checks this and +$01 together.",
+      "refs": [
+        "00BA04",
+        "00BA06",
+        "00DAEA",
+        "0180A4",
+        "00DB5E"
+      ]
+    },
+    {
+      "base": "Actor record at $0D18 + $40 * slot",
+      "offset": "+$01",
+      "size": 1,
+      "meaning": "Main offset zero for initialization, two for active.",
+      "refs": [
+        "0180B1",
+        "01817A",
+        "0181C2",
+        "00DB5E"
+      ]
+    },
+    {
+      "base": "Actor record at $0D18 + $40 * slot",
+      "offset": "+$02",
+      "size": 1,
+      "meaning": "Phase zero waits, two polls the parent, four tests the terminal marker.",
+      "refs": [
+        "0181C4",
+        "0181C7",
+        "0181E6",
+        "0181F5"
+      ]
+    },
+    {
+      "base": "Actor record at $0D18 + $40 * slot",
+      "offset": "+$05",
+      "size": 2,
+      "meaning": "Integer X from row bytes one and two.",
+      "refs": [
+        "0181A2",
+        "0181A5"
+      ]
+    },
+    {
+      "base": "Actor record at $0D18 + $40 * slot",
+      "offset": "+$08",
+      "size": 2,
+      "meaning": "Integer Y from row bytes three and four.",
+      "refs": [
+        "0181A7",
+        "0181AA"
+      ]
+    },
+    {
+      "base": "Actor record at $0D18 + $40 * slot",
+      "offset": "+$0A",
+      "size": 1,
+      "meaning": "ID $69, doubled for the outer directory.",
+      "refs": [
+        "0180A9",
+        "80D221",
+        "80D223"
+      ]
+    },
+    {
+      "base": "Actor record at $0D18 + $40 * slot",
+      "offset": "+$0B",
+      "size": 1,
+      "meaning": "Ordinal selects row, delay and the only caller of the optional tail service.",
+      "refs": [
+        "0180AE",
+        "01817F",
+        "018193",
+        "018198",
+        "0181BB"
+      ]
+    },
+    {
+      "base": "Actor record at $0D18 + $40 * slot",
+      "offset": "+$0F",
+      "size": 1,
+      "meaning": "Marker with bit 7 set retires the slot before advancement in phase four.",
+      "refs": [
+        "0181FE",
+        "018200",
+        "018202",
+        "00DB62"
+      ]
+    },
+    {
+      "base": "Actor record at $0D18 + $40 * slot",
+      "offset": "+$11",
+      "size": 1,
+      "meaning": "Flags with bit 6 varying by column and bit 7 by row.",
+      "refs": [
+        "01819B",
+        "01819E"
+      ]
+    },
+    {
+      "base": "Actor record at $0D18 + $40 * slot",
+      "offset": "+$13",
+      "size": 1,
+      "meaning": "Sequence countdown, separate from the stagger.",
+      "refs": [
+        "0181D9",
+        "08C677",
+        "08C679"
+      ]
+    },
+    {
+      "base": "Actor record at $0D18 + $40 * slot",
+      "offset": "+$16",
+      "size": 1,
+      "meaning": "Group $83, selectors zero and one.",
+      "refs": [
+        "0181B9",
+        "0181E0",
+        "0181F9"
+      ]
+    },
+    {
+      "base": "Actor record at $0D18 + $40 * slot",
+      "offset": "+$17",
+      "size": 1,
+      "meaning": "Pending bit starts set. Explicit ordinal-zero service tests and clears it.",
+      "refs": [
+        "0181B5",
+        "08C9BB",
+        "08C9C1"
+      ]
+    },
+    {
+      "base": "Actor record at $0D18 + $40 * slot",
+      "offset": "+$31",
+      "size": 2,
+      "meaning": "Constant $A1C8. The controller itself supplies no target bank.",
+      "refs": [
+        "0181AF"
+      ]
+    },
+    {
+      "base": "Actor record at $0D18 + $40 * slot",
+      "offset": "+$33",
+      "size": 1,
+      "meaning": "Initial stagger is 2*i. Sequence zero starts on active visits 1, 3, 5 and 7.",
+      "refs": [
+        "0181BE",
+        "0181D2",
+        "0181D7",
+        "0181E0"
+      ]
+    },
+    {
+      "base": "Data bank $06",
+      "offset": "$98BB",
+      "size": 20,
+      "meaning": "Four rows of five bytes in ordinal order. Flags and integer XY are $22 (64,56), $62 (192,56), $A2 (64,184), $E2 (192,184). The next table starts at $98CF.",
+      "refs": [
+        "01819B",
+        "0181A2",
+        "0181A7",
+        "00BB43"
+      ]
+    }
+  ],
+  "pointers": [
+    {
+      "at": "80FE5F",
+      "width": 3,
+      "target": "01817A",
+      "use": "80FE5E",
+      "meaning": "Long operand identifying the assigned actor entry."
+    },
+    {
+      "at": "80FC60",
+      "width": 2,
+      "target": "80FE5E",
+      "use": "80D225",
+      "meaning": "Directory ID $69 uses a two-byte slot in program bank $80.",
+      "bank": "80"
+    },
+    {
+      "at": "018184",
+      "width": 3,
+      "target": "08C9B8",
+      "use": "018183",
+      "meaning": "Ordinal-zero service."
+    },
+    {
+      "at": "018188",
+      "width": 3,
+      "target": "00D859",
+      "use": "018187",
+      "meaning": "Shared presentation tail."
+    },
+    {
+      "at": "0181DA",
+      "width": 3,
+      "target": "08C673",
+      "use": "0181D9",
+      "meaning": "Advance during initial stagger."
+    },
+    {
+      "at": "0181E1",
+      "width": 3,
+      "target": "08C690",
+      "use": "0181E0",
+      "meaning": "Select sequence zero."
+    },
+    {
+      "at": "0181EF",
+      "width": 3,
+      "target": "08C673",
+      "use": "0181EE",
+      "meaning": "Advance while waiting."
+    },
+    {
+      "at": "0181FA",
+      "width": 3,
+      "target": "08C690",
+      "use": "0181F9",
+      "meaning": "Select sequence one."
+    },
+    {
+      "at": "018203",
+      "width": 3,
+      "target": "00DB5C",
+      "use": "018202",
+      "meaning": "Release without immediate return."
+    },
+    {
+      "at": "018207",
+      "width": 3,
+      "target": "08C673",
+      "use": "018206",
+      "meaning": "Advance after marker check."
+    },
+    {
+      "at": "009728",
+      "width": 2,
+      "target": "00B9D6",
+      "use": "009727",
+      "meaning": "Presentation wrapper.",
+      "bank": "00"
+    },
+    {
+      "at": "00B9E3",
+      "width": 2,
+      "target": "00D1C1",
+      "use": "00B9E2",
+      "meaning": "Scan type 3 records after updating parent.",
+      "bank": "00"
+    },
+    {
+      "at": "00BA02",
+      "width": 2,
+      "target": "00DA55",
+      "use": "00BA01",
+      "meaning": "Clear the work area.",
+      "bank": "00"
+    },
+    {
+      "at": "00BA88",
+      "width": 3,
+      "target": "018098",
+      "use": "00BA87",
+      "meaning": "Explicit creation outside stage placements."
+    },
+    {
+      "at": "0180A1",
+      "width": 3,
+      "target": "00DAE5",
+      "use": "0180A0",
+      "meaning": "First-free enemy slot."
+    },
+    {
+      "at": "00BB70",
+      "width": 3,
+      "target": "0180D0",
+      "use": "00BB6F",
+      "meaning": "Optional auxiliary service."
+    },
+    {
+      "at": "01818B",
+      "width": 2,
+      "target": "01818F",
+      "use": "01817C",
+      "meaning": "Initialize at byte offset 0.",
+      "bank": "01"
+    },
+    {
+      "at": "01818D",
+      "width": 2,
+      "target": "0181C7",
+      "use": "01817C",
+      "meaning": "Active at byte offset 2.",
+      "bank": "01"
+    },
+    {
+      "at": "0181CC",
+      "width": 2,
+      "target": "0181D2",
+      "use": "0181C9",
+      "meaning": "Stagger at byte offset 0.",
+      "bank": "01"
+    },
+    {
+      "at": "0181CE",
+      "width": 2,
+      "target": "0181E9",
+      "use": "0181C9",
+      "meaning": "Parent gate at byte offset 2.",
+      "bank": "01"
+    },
+    {
+      "at": "0181D0",
+      "width": 2,
+      "target": "0181FE",
+      "use": "0181C9",
+      "meaning": "Retire on marker at byte offset 4.",
+      "bank": "01"
+    },
+    {
+      "at": "0096FA",
+      "width": 2,
+      "target": "009700",
+      "use": "0096F7",
+      "meaning": "Classify stage at byte offset 0.",
+      "bank": "00"
+    },
+    {
+      "at": "0096FC",
+      "width": 2,
+      "target": "009727",
+      "use": "0096F7",
+      "meaning": "Presentation at byte offset 2.",
+      "bank": "00"
+    },
+    {
+      "at": "00B9EF",
+      "width": 2,
+      "target": "00BA01",
+      "use": "00B9DE",
+      "meaning": "Parent setup at byte offset 0.",
+      "bank": "00"
+    },
+    {
+      "at": "00B9F1",
+      "width": 2,
+      "target": "00BAA7",
+      "use": "00B9DE",
+      "meaning": "Count up at byte offset 2.",
+      "bank": "00"
+    },
+    {
+      "at": "00B9F3",
+      "width": 2,
+      "target": "00BABE",
+      "use": "00B9DE",
+      "meaning": "28 visits at byte offset 4.",
+      "bank": "00"
+    },
+    {
+      "at": "00B9F5",
+      "width": 2,
+      "target": "00BAE4",
+      "use": "00B9DE",
+      "meaning": "First signed countdown at byte offset 6.",
+      "bank": "00"
+    },
+    {
+      "at": "00B9F7",
+      "width": 2,
+      "target": "00BAF9",
+      "use": "00B9DE",
+      "meaning": "60 visits at byte offset 8.",
+      "bank": "00"
+    },
+    {
+      "at": "00B9F9",
+      "width": 2,
+      "target": "00BB1A",
+      "use": "00B9DE",
+      "meaning": "Second signed countdown at byte offset 10.",
+      "bank": "00"
+    },
+    {
+      "at": "00B9FB",
+      "width": 2,
+      "target": "00BB2B",
+      "use": "00B9DE",
+      "meaning": "Nested directory at byte offset 12.",
+      "bank": "00"
+    },
+    {
+      "at": "00BB31",
+      "width": 2,
+      "target": "00BB39",
+      "use": "00BB2E",
+      "meaning": "Initialize parent and send gate at byte offset 0.",
+      "bank": "00"
+    }
+  ],
+  "gaps": [
+    "The 13 X2 level packages have no $69 among 550 type 3 events. The separate presentation path requires a stage gate and missing acquisition bit. No direct class for this quartet was established in Roster.cs or Module.cs. Runtime and final depicted content are unverified.",
+    "With only the two reserved slots occupied, ordinals 3 through 0 take $0D98, $0DD8, $0E18 and $0E58. Intervening setup and allocation failure were not observed.",
+    "With uninterrupted visits and nested state zero, the parent gate is written 33 + 28 + 33 + 60 + 33 + 1 = 188 parent dispatches after setup. This counts dispatches, not displayed frames.",
+    "The separate clearing loop at $01:8145 matches the four-pointer layout, but no direct long call to it was located. The established per-actor removal path uses the sign test at $01:81FE."
+  ]
+}

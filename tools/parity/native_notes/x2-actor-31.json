@@ -1,0 +1,1457 @@
+{
+  "id": "x2-actor-31",
+  "game": "X2",
+  "title": "Stage 04 moving hazard and paired command receiver",
+  "summary": "X2 USA SHA-1 637079014421563283cded6aeaa0604597b2e33c. No type 3 placement directly selects $31. The stage 04 event at $29:E32F is type 3 ID $2E, index 21, parameter zero at (800,2416). Its first allocation requests a $31 receiver. A later allocation requests a moving $31 hazard. Each stores the owner address. The mover periodically posts commands to the receiver through $1F53 and can independently spawn projectile class $0F. With an uninterrupted valid owner, the first return to the lower wait takes 309 active mover visits after initialization. Subsequent cycles take 468. These are deductions from the code, with no assumption about video timing.",
+  "sources": [
+    "EnemyExtractor/RomImage.cs",
+    "MegaEDXCore/Research/mmx2-usa-runtime.json",
+    "XSharp.Enemies.X2/X2ActorDispatcher.cs",
+    "XSharp.Enemies.X2/Module.cs",
+    "XSharp.Enemies.X2/Roster.cs",
+    "XSharp.Objects.X2/Module.cs",
+    "XSharp.Bosses.X2/Module.cs",
+    "XSharp/Engine/BaseEngine.cs",
+    "XSharp/Engine/IO/LevelEntityLoader.cs",
+    "docs/levels/native-spatial-triggers.md",
+    "docs/parity/native-code/x2/x2-proximity.md",
+    "docs/parity/native-code/x2/x2-actor-gas-pipe.md",
+    "docs/parity/native-code/x2/x2-flame-stag.md",
+    "docs/parity/native-code/x2/x2-service-00da22.md",
+    "docs/parity/native-code/x2/x2-service-00851e.md",
+    "docs/parity/native-code/x2/x2-service-04b2eb.md",
+    "XSharp.LevelSandbox/Assets/Levels/X2/04.xlevel"
+  ],
+  "blocks": [
+    {
+      "at": "80D1C1",
+      "count": 16,
+      "m": 8,
+      "x": 8,
+      "role": "Select an occupied type 3 slot in normal mode.",
+      "notes": {
+        "80D1C3": "Fifteen $40-byte records from $0D18 to $10D8 exclusive.",
+        "80D1C6": "The direct page names the record.",
+        "80D1CD": "The dispatch jump and bridge RTS preserve this return address.",
+        "80D1D3": "A changed $1F27 can switch to restricted traversal.",
+        "80D1D8": "Advance by one record."
+      }
+    },
+    {
+      "at": "80D211",
+      "count": 12,
+      "m": 8,
+      "x": 8,
+      "role": "Snapshot coordinates and dispatch by the byte ID.",
+      "notes": {
+        "80D211": "Save integer coordinates before a normal visit.",
+        "80D21B": "The negative-activation restricted path at $80:D1F1 joins here, bypassing the snapshot.",
+        "80D21F": "Clear the submission bit.",
+        "80D225": "ID $31 doubles to $62. The word at $FB8E + $62 supplies the same-bank bridge. This high mirror and bank zero share the physical bytes."
+      }
+    },
+    {
+      "at": "80FD4F",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Bridge into the assigned controller.",
+      "notes": {
+        "80FD4F": "Long call with byte registers and the current slot in D.",
+        "80FD53": "Return to the pool traversal."
+      }
+    },
+    {
+      "at": "07E2F7",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Split by parameter before the outer dispatch.",
+      "notes": {
+        "07E2F9": "Zero selects the moving child. All nonzero parameters select a command receiver. The known creator writes one."
+      }
+    },
+    {
+      "at": "07E2FE",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Select the moving child state.",
+      "notes": {
+        "07E300": "Even byte offsets into three little-endian words."
+      }
+    },
+    {
+      "at": "07E309",
+      "count": 21,
+      "m": 8,
+      "x": 8,
+      "role": "Override the common defaults for the moving child.",
+      "notes": {
+        "07E309": "Set +$01 to two, read defaults from $06:A3AD and clear velocity. Return M8 X8.",
+        "07E311": "Enable the contact gate with value two.",
+        "07E315": "Start at motion phase six.",
+        "07E319": "The first wait lasts 20 visits.",
+        "07E31D": "Reset the auxiliary Y word.",
+        "07E322": "Use fixed X = 920.",
+        "07E327": "Initial integer Y = 1648. The fractional byte is left alone.",
+        "07E32C": "Point +$20 at $06:CDE2.",
+        "07E332": "Set contact value eight.",
+        "07E336": "Start selector eight. This visit performs no owner check or movement."
+      }
+    },
+    {
+      "at": "07E33A",
+      "count": 5,
+      "m": 8,
+      "x": 8,
+      "role": "Validate the moving child owner.",
+      "notes": {
+        "07E33D": "The invalid path sets Z explicitly.",
+        "07E341": "Schedule state four. Clearing waits for the next visit."
+      }
+    },
+    {
+      "at": "07E344",
+      "count": 6,
+      "m": 8,
+      "x": 8,
+      "role": "Run a phase and perform contact and submission.",
+      "notes": {
+        "07E346": "Use the phase as an unscaled byte offset.",
+        "07E349": "Increment the submission byte before contacting the player.",
+        "07E34B": "The shared helper checks +$27 and +$0E and can use $09D8 or $0CC8. The paths for damage input eight return byte registers.",
+        "07E34F": "Advance the script even after a selector change.",
+        "07E353": "A failed visibility check clears +$0E and leaves this child alive."
+      }
+    },
+    {
+      "at": "07E361",
+      "count": 13,
+      "m": 8,
+      "x": 8,
+      "role": "Rise and clamp on reaching the upper endpoint.",
+      "notes": {
+        "07E361": "Subtract signed velocity from Y and restore status.",
+        "07E36C": "Skip clamping only while integer Y exceeds $0560.",
+        "07E36E": "Clamp at 1376 pixels, preserving the fractional byte.",
+        "07E376": "Set the upper hold timer to 180.",
+        "07E37A": "Try a secondary spawn even on arrival.",
+        "07E37D": "Update the transformed row on every phase-zero visit."
+      }
+    },
+    {
+      "at": "07E380",
+      "count": 17,
+      "m": 8,
+      "x": 8,
+      "role": "Hold at the upper endpoint.",
+      "notes": {
+        "07E382": "Wait for the 180th decrement.",
+        "07E38A": "Restart the moving script at selector zero.",
+        "07E393": "Install -1024 for four pixels down per subsequent visit.",
+        "07E39B": "Read the independently allocated sibling address as a word.",
+        "07E3A0": "Post a selector-zero request with bit seven set. No destination validation occurs here.",
+        "07E3A5": "Try spawning on all hold visits, including expiry."
+      }
+    },
+    {
+      "at": "07E3A8",
+      "count": 16,
+      "m": 8,
+      "x": 8,
+      "role": "Fall past the lower boundary.",
+      "notes": {
+        "07E3A8": "Integrate before testing.",
+        "07E3B3": "Equality at $0668 still takes the in-flight row path. Only a strict overshoot ends the fall.",
+        "07E3B5": "Restore integer Y to 1640.",
+        "07E3BB": "Clear attribute bit four.",
+        "07E3C3": "Set the lower wait to 180.",
+        "07E3C7": "Issue stage command seven with cleared coordinate arguments. Status is restored."
+      }
+    },
+    {
+      "at": "07E3CC",
+      "count": 2,
+      "m": 16,
+      "x": 8,
+      "role": "Process a descending row.",
+      "notes": {
+        "07E3CC": "The taken branch at $E3B3 still has a word accumulator."
+      }
+    },
+    {
+      "at": "07E3D1",
+      "count": 12,
+      "m": 8,
+      "x": 8,
+      "role": "Wait at the lower endpoint.",
+      "notes": {
+        "07E3D3": "Expire after 20 visits at startup or 180 after a fall.",
+        "07E3DB": "Load nine for phase eight.",
+        "07E3E2": "Set +256 for one pixel up per preparatory integration."
+      }
+    },
+    {
+      "at": "07E3E9",
+      "count": 19,
+      "m": 8,
+      "x": 8,
+      "role": "Count preparatory visits and launch the next ascent.",
+      "notes": {
+        "07E3EB": "Only the first eight visits integrate. The ninth changes state without moving.",
+        "07E3ED": "Select phase zero.",
+        "07E3F1": "Reinitialize selector eight.",
+        "07E3F7": "Write only the high byte. The low byte is zero from phase six, giving +2048.",
+        "07E3FB": "Set attribute bit four.",
+        "07E3FF": "Issue stage command three.",
+        "07E405": "Request cue $72. The service preserves status and both indices.",
+        "07E410": "Write a pending selector-one request through the unchecked global sibling address."
+      }
+    },
+    {
+      "at": "07E416",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Move during preparation.",
+      "notes": {
+        "07E416": "First preparation takes Y from 1648 to 1640. Subsequent preparations take Y from 1640 to 1632."
+      }
+    },
+    {
+      "at": "07E41B",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Release the mover.",
+      "notes": {
+        "07E41B": "The slot-only release leaves +$0C alone."
+      }
+    },
+    {
+      "at": "07E41F",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Select the nonzero command receiver state.",
+      "notes": {
+        "07E421": "Use +$01 as a byte offset into an independent three-word table."
+      }
+    },
+    {
+      "at": "07E42A",
+      "count": 18,
+      "m": 8,
+      "x": 8,
+      "role": "Initialize a receiver and immediately validate its owner.",
+      "notes": {
+        "07E42C": "Bypass the common actor initializer.",
+        "07E430": "Install a pending selector-zero request on the first visit.",
+        "07E434": "Use selector group $B3.",
+        "07E438": "Set lookup index $FF.",
+        "07E441": "Set +$31 to directory base $85B9.",
+        "07E445": "Both initialization and active state validate the parent.",
+        "07E44C": "On failure schedule release and skip the request."
+      }
+    },
+    {
+      "at": "07E44F",
+      "count": 7,
+      "m": 8,
+      "x": 8,
+      "role": "Consume a pending command and process the current script.",
+      "notes": {
+        "07E451": "Bit seven clear skips reinitialization.",
+        "07E455": "Store the selector without its pending bit.",
+        "07E457": "Restart at the low seven bits.",
+        "07E45B": "Advance even after restart.",
+        "07E45F": "A separate service gates work on the sign of +$17. This child never performs the moving contact check."
+      }
+    },
+    {
+      "at": "07E463",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Release the receiver.",
+      "notes": {
+        "07E463": "Neither child clears $1F53 here."
+      }
+    },
+    {
+      "at": "07E467",
+      "count": 20,
+      "m": 8,
+      "x": 8,
+      "role": "Issue a row-dependent command during ascent.",
+      "notes": {
+        "07E469": "Call with M16 X8.",
+        "07E474": "Only transformed Y ending in hex eight issues a command.",
+        "07E479": "Set absolute scratch X to $0780.",
+        "07E47E": "Set absolute scratch Y to the transformed word.",
+        "07E488": "X is (Y >> 4) & 15, with byte stride.",
+        "07E489": "Word read at $06:CDE6 + X. Only the low byte is consumed. The 16 effective values are four followed by five repetitions of six, five, four.",
+        "07E48C": "The command routine restores status before returning."
+      }
+    },
+    {
+      "at": "07E493",
+      "count": 14,
+      "m": 8,
+      "x": 8,
+      "role": "Issue a fixed command during descent.",
+      "notes": {
+        "07E4A0": "Apply the same low-nibble test.",
+        "07E4AD": "Use fixed command eight.",
+        "07E4B0": "Pass scratch X = $0780 and transformed Y."
+      }
+    },
+    {
+      "at": "07E4B7",
+      "count": 6,
+      "m": 16,
+      "x": 8,
+      "role": "Compute Y relative to both scroll origins.",
+      "notes": {
+        "07E4BA": "Subtract camera Y.",
+        "07E4BE": "Add background Y. Return a wrapping word in A."
+      }
+    },
+    {
+      "at": "07E4C2",
+      "count": 13,
+      "m": 8,
+      "x": 8,
+      "role": "Validate the owner record.",
+      "notes": {
+        "07E4C4": "Assume a valid 16-bit slot address.",
+        "07E4C9": "Reject an inactive record.",
+        "07E4D0": "Require actor ID $2E.",
+        "07E4D7": "Reject outer state four even while active.",
+        "07E4DB": "Return byte one and Z clear with X8."
+      }
+    },
+    {
+      "at": "07E4DE",
+      "count": 2,
+      "m": 8,
+      "x": 16,
+      "role": "Signal an invalid owner.",
+      "notes": {
+        "07E4DE": "SEP #$12 sets Z and narrows X. A can still contain a nonzero value. Both callers branch on Z."
+      }
+    },
+    {
+      "at": "07E4E1",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "Attempt a secondary spawn on even logic ticks.",
+      "notes": {
+        "07E4E6": "Odd $09CC skips allocation and keeps byte registers.",
+        "07E4E8": "The allocator returns M8 X16 and reports success through Z."
+      }
+    },
+    {
+      "at": "07E4EC",
+      "count": 12,
+      "m": 8,
+      "x": 16,
+      "role": "Populate a projectile slot on success.",
+      "notes": {
+        "07E4EC": "A full pool skips all writes. Motion and timers continue.",
+        "07E4F3": "Class $0F in a separate pool.",
+        "07E4F8": "Copy attributes.",
+        "07E4FD": "Copy the resource index.",
+        "07E502": "With M16 X16 the helper copies only integer X and Y. No owner pointer is installed.",
+        "07E506": "Both attempted allocation paths restore byte widths."
+      }
+    },
+    {
+      "at": "80FD40",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Confirm the creating actor in the same pool.",
+      "notes": {
+        "80FD40": "Stage 04 event $2E allocates both variants of $31."
+      }
+    },
+    {
+      "at": "07E0A1",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Select owner state.",
+      "notes": {
+        "07E0A3": "The receiver precedes the mover. State four invalidates both."
+      }
+    },
+    {
+      "at": "07E0AC",
+      "count": 11,
+      "m": 8,
+      "x": 8,
+      "role": "Owner entry threshold.",
+      "notes": {
+        "07E0B6": "Player X of at least $0290 allows setup. Below it the owner begins cleanup without requesting a receiver."
+      }
+    },
+    {
+      "at": "07E0C5",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Select the initial owner phase.",
+      "notes": {
+        "07E0C7": "After the separate 33-visit wait in phase two, phase four tests X against $0320."
+      }
+    },
+    {
+      "at": "07E113",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "Allocate the receiver after the owner setup writes.",
+      "notes": {
+        "07E117": "Owner phase two and timer $21 were installed at $E0DF and $E10C before this call. Allocation failure has no retry in this sequence."
+      }
+    },
+    {
+      "at": "07E12D",
+      "count": 9,
+      "m": 8,
+      "x": 8,
+      "role": "Enter the active owner state.",
+      "notes": {
+        "07E137": "At player X of at least $0320 move to outer state two, phase zero."
+      }
+    },
+    {
+      "at": "07E143",
+      "count": 11,
+      "m": 8,
+      "x": 8,
+      "role": "Owner end threshold.",
+      "notes": {
+        "07E14D": "Player X below $0490 continues. Otherwise state four invalidates both children."
+      }
+    },
+    {
+      "at": "07E15A",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "Run the owner phase.",
+      "notes": {
+        "07E15C": "Only phase zero attempts the spawn."
+      }
+    },
+    {
+      "at": "07E181",
+      "count": 14,
+      "m": 8,
+      "x": 8,
+      "role": "Create the mover when owner ascent reaches $0660.",
+      "notes": {
+        "07E181": "The $E16A clock check and its fallthrough reach this status-preserving movement call.",
+        "07E195": "While integer Y exceeds $0660 the owner bypasses allocation.",
+        "07E19D": "Advance the phase even if allocation fails.",
+        "07E19F": "Tail jump returns through the creator RTS."
+      }
+    },
+    {
+      "at": "07E265",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Ask the actor pool for the mover.",
+      "notes": {
+        "07E265": "Both exits return M8 X16. Z set identifies a free first word."
+      }
+    },
+    {
+      "at": "07E269",
+      "count": 10,
+      "m": 8,
+      "x": 16,
+      "role": "Publish the moving child.",
+      "notes": {
+        "07E269": "A full pool leaves the receiver alone.",
+        "07E273": "Choose parameter zero.",
+        "07E279": "Write D as the 16-bit owner address.",
+        "07E27C": "Normalize both exits to byte widths."
+      }
+    },
+    {
+      "at": "07E27F",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Ask the actor pool for the receiver.",
+      "notes": {
+        "07E27F": "The same allocator is used at a different point of the owner lifetime."
+      }
+    },
+    {
+      "at": "07E283",
+      "count": 12,
+      "m": 8,
+      "x": 16,
+      "role": "Publish the receiver and its global address.",
+      "notes": {
+        "07E283": "Failure leaves $1F53 unchanged.",
+        "07E28F": "Parameter one selects the receiver.",
+        "07E292": "Save the 16-bit address for the future mover.",
+        "07E298": "Write the owner address separately.",
+        "07E29B": "Normalize byte widths."
+      }
+    },
+    {
+      "at": "80D1BA",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "Identify the independent projectile directory.",
+      "notes": {
+        "80D1BE": "The normal traversal at $D15A uses 64-byte records beginning at $1318. ID $0F doubles to $1E."
+      }
+    },
+    {
+      "at": "80FAE3",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Secondary projectile bridge.",
+      "notes": {
+        "80FAE3": "This pool has a distinct ID space."
+      }
+    },
+    {
+      "at": "02DD9F",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Dispatch the projectile state.",
+      "notes": {
+        "02DDA1": "Ordinary initialization selects offset two. Offsets four and six share a tail."
+      }
+    },
+    {
+      "at": "02DDAC",
+      "count": 37,
+      "m": 8,
+      "x": 8,
+      "role": "Initialize the projectile and its velocities.",
+      "notes": {
+        "02DDBA": "Contact input one.",
+        "02DDC1": "$06:DF2A defines centered four-pixel radii.",
+        "02DDC3": "The random helper preserves M16 X8.",
+        "02DDCB": "Choose a signed word with the masked even offset. Negative velocities bypass the cap.",
+        "02DDD6": "Store horizontal speed capped above at +256.",
+        "02DDE0": "All eight entries exceed +256. The second random draw still advances the seed.",
+        "02DDEB": "Thus VY always starts at +256 on this revision.",
+        "02DDF0": "Vertical acceleration byte $40, horizontal zero.",
+        "02DDFF": "The third random draw selects one or two.",
+        "02DE03": "Submit the initial state."
+      }
+    },
+    {
+      "at": "02DE07",
+      "count": 6,
+      "m": 8,
+      "x": 8,
+      "role": "Remove a projectile starting at Y $0680 or greater.",
+      "notes": {
+        "02DE10": "Smaller Y continues to movement. Equality removes before moving."
+      }
+    },
+    {
+      "at": "02DE16",
+      "count": 16,
+      "m": 8,
+      "x": 8,
+      "role": "Step the projectile and inspect weapon contact.",
+      "notes": {
+        "02DE1A": "Subtract accelerations, integrate and restore status.",
+        "02DE25": "Limit downward velocity to -512 after integration.",
+        "02DE2E": "The hit path publishes the weapon ID at $08:DAC9. Both hit and miss paths return byte registers.",
+        "02DE32": "A zero result bypasses removal.",
+        "02DE39": "Weapon ID seven also bypasses removal.",
+        "02DE3B": "Request an impact effect. Its allocation result does not cancel removal.",
+        "02DE3F": "Return to the same release tail."
+      }
+    },
+    {
+      "at": "02DE41",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "Submit on odd logic ticks.",
+      "notes": {
+        "02DE45": "Skip submission on an even count. Movement is independent of this branch."
+      }
+    },
+    {
+      "at": "02DE4B",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Return without submission.",
+      "notes": {
+        "02DE4B": "Keep the projectile."
+      }
+    },
+    {
+      "at": "02DE4C",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Submission alias for states four and six.",
+      "notes": {
+        "02DE4C": "Neither alias performs motion here."
+      }
+    },
+    {
+      "at": "02DE50",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "Attempt a secondary effect every 32 logic counts.",
+      "notes": {
+        "02DE55": "Skip unless the low five bits of $09CC are zero.",
+        "02DE57": "Search the $1818 pool, returning M8 X16."
+      }
+    },
+    {
+      "at": "02DE5B",
+      "count": 16,
+      "m": 8,
+      "x": 16,
+      "role": "Initialize the effect on success.",
+      "notes": {
+        "02DE5B": "Failure skips the random call.",
+        "02DE62": "Class $2B uses $80:F6A9 and $80:F7AE to reach $01:F068.",
+        "02DE6A": "Sample one extra byte on success only.",
+        "02DE75": "Set the initial subtype in $E0 through $E3.",
+        "02DE7A": "Copy integer coordinates without a backlink.",
+        "02DE7E": "Normalize both exits to M8 X8."
+      }
+    }
+  ],
+  "fields": [
+    {
+      "base": "$31 slot",
+      "offset": "+$00",
+      "size": 1,
+      "meaning": "Increment the activation byte after finding a zero first word.",
+      "refs": [
+        "07E26B",
+        "07E285",
+        "80D1C9"
+      ]
+    },
+    {
+      "base": "$31 slot",
+      "offset": "+$01",
+      "size": 1,
+      "meaning": "Outer dispatch byte. Zero initializes, two updates, four clears on the next call.",
+      "refs": [
+        "07E2FE",
+        "07E341",
+        "07E41F",
+        "07E42C",
+        "07E44C"
+      ]
+    },
+    {
+      "base": "$31 mover",
+      "offset": "+$02",
+      "size": 1,
+      "meaning": "Motion offsets 0 rise, 2 upper hold, 4 fall, 6 lower wait, 8 preparation.",
+      "refs": [
+        "07E315",
+        "07E344",
+        "07E372",
+        "07E386",
+        "07E3BF",
+        "07E3D7",
+        "07E3ED"
+      ]
+    },
+    {
+      "base": "$31 mover",
+      "offset": "+$05",
+      "size": 2,
+      "meaning": "Integer X fixed at $0398. Both coordinates are copied to optional projectiles.",
+      "refs": [
+        "07E322",
+        "07E502"
+      ]
+    },
+    {
+      "base": "$31 mover",
+      "offset": "+$07",
+      "size": 3,
+      "meaning": "Subpixel Y followed by the integer at +$08. Initialization and both clamps write only the integer.",
+      "refs": [
+        "07E327",
+        "07E361",
+        "07E36E",
+        "07E3A8",
+        "07E3B5",
+        "07E416",
+        "07E4B7"
+      ]
+    },
+    {
+      "base": "$31 slot",
+      "offset": "+$0A",
+      "size": 1,
+      "meaning": "Type 3 ID $31. The pool determines the directory.",
+      "refs": [
+        "80D221",
+        "07E270",
+        "07E28A"
+      ]
+    },
+    {
+      "base": "$31 slot",
+      "offset": "+$0B",
+      "size": 1,
+      "meaning": "Zero selects motion. One is the known nonzero request mode.",
+      "refs": [
+        "07E273",
+        "07E28F",
+        "07E2F7"
+      ]
+    },
+    {
+      "base": "$31 slot",
+      "offset": "+$0C",
+      "size": 2,
+      "meaning": "Raw owner address from TDC. Must be an occupied $2E actor outside state four. No generation check.",
+      "refs": [
+        "07E279",
+        "07E298",
+        "07E4C4"
+      ]
+    },
+    {
+      "base": "$31 mover",
+      "offset": "+$0E",
+      "size": 1,
+      "meaning": "Incremented before player contact, then subject to the visibility service.",
+      "refs": [
+        "80D21F",
+        "07E349",
+        "07E34B",
+        "07E353"
+      ]
+    },
+    {
+      "base": "$31 mover",
+      "offset": "+$11",
+      "size": 1,
+      "meaning": "Bit four set at launch, cleared on lower overshoot. Copied to new projectiles.",
+      "refs": [
+        "07E3BB",
+        "07E3FB",
+        "07E4F6"
+      ]
+    },
+    {
+      "base": "$31 mover",
+      "offset": "+$1C",
+      "size": 2,
+      "meaning": "Signed upward velocity in 1/256 pixel units. Preparation +256, ascent +2048, descent -1024. Both stationary phases bypass integration.",
+      "refs": [
+        "07E393",
+        "07E3E2",
+        "07E3F7"
+      ]
+    },
+    {
+      "base": "$31 mover",
+      "offset": "+$20",
+      "size": 2,
+      "meaning": "Data bank $06 descriptor $CDE2. Signed center offsets (0,116) and radii (27,122) precede the row-command lookup.",
+      "refs": [
+        "07E32C",
+        "07E34B"
+      ]
+    },
+    {
+      "base": "$31 mover",
+      "offset": "+$26",
+      "size": 1,
+      "meaning": "Base contact damage eight, subject to target and damage gates.",
+      "refs": [
+        "07E332",
+        "07E34B"
+      ]
+    },
+    {
+      "base": "$31 mover",
+      "offset": "+$27",
+      "size": 1,
+      "meaning": "Initialized to two. Zero bypasses player interaction.",
+      "refs": [
+        "07E311",
+        "07E34B"
+      ]
+    },
+    {
+      "base": "$31 mover",
+      "offset": "+$33",
+      "size": 1,
+      "meaning": "Decrement before testing. Initial lower wait, later lower waits, upper hold and preparation use 20, 180, 180 and 9 respectively.",
+      "refs": [
+        "07E319",
+        "07E376",
+        "07E380",
+        "07E3C3",
+        "07E3D1",
+        "07E3DB",
+        "07E3E9"
+      ]
+    },
+    {
+      "base": "$31 mover",
+      "offset": "+$34",
+      "size": 2,
+      "meaning": "Integer Y minus camera Y plus background Y modulo 65536. The test uses the current value without comparing the previous row.",
+      "refs": [
+        "07E31D",
+        "07E395",
+        "07E3E4",
+        "07E46C",
+        "07E498"
+      ]
+    },
+    {
+      "base": "$31 receiver",
+      "offset": "+$31",
+      "size": 2,
+      "meaning": "Relative directory base $85B9. At $08:C9C3 the service sets DB to five, doubles the low seven bits of +$17 and reads the indexed word at $08:C9DF. It adds the base and restores DB to six.",
+      "refs": [
+        "07E441",
+        "07E45F"
+      ]
+    },
+    {
+      "base": "$31 receiver",
+      "offset": "+$33",
+      "size": 1,
+      "meaning": "Bit seven indicates a pending command. Selectors zero and one are posted as $80 and $81. The low bits remain after acknowledgement.",
+      "refs": [
+        "07E3A0",
+        "07E410",
+        "07E430",
+        "07E44F",
+        "07E455"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$1F53",
+      "size": 2,
+      "meaning": "Receiver address published only by successful allocation. The mover reads this pointer on upper hold expiry and launch.",
+      "refs": [
+        "07E292",
+        "07E39B",
+        "07E40B"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$09CC",
+      "size": 1,
+      "meaning": "Wrapping logic count. Even values allow projectile attempts, odd values allow active projectile submission, multiples of 32 allow secondary effects.",
+      "refs": [
+        "07E4E1",
+        "02DE41",
+        "02DE50"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$002C",
+      "size": 4,
+      "meaning": "Two stage command argument words, X $0780 and transformed Y. $2A:A800 clears both words. $2A:A811 retains the supplied arguments on entry.",
+      "refs": [
+        "07E479",
+        "07E47E",
+        "07E4A4",
+        "07E4AA",
+        "07E3C7",
+        "07E3FF"
+      ]
+    },
+    {
+      "base": "$2E owner",
+      "offset": "+$02",
+      "size": 1,
+      "meaning": "During setup, phase two precedes the receiver call. In the active state, reaching $0660 sets phase two before attempting the mover.",
+      "refs": [
+        "07E0C5",
+        "07E13D",
+        "07E15A",
+        "07E19D"
+      ]
+    },
+    {
+      "base": "$0F projectile",
+      "offset": "+$1A",
+      "size": 2,
+      "meaning": "Initial signed horizontal velocity selected from eight words at $06:EE38 with a positive cap of +256.",
+      "refs": [
+        "02DDCB",
+        "02DDD6"
+      ]
+    },
+    {
+      "base": "$0F projectile",
+      "offset": "+$1C",
+      "size": 2,
+      "meaning": "Initial upward velocity +256 despite a random table index. Visits subtract 64 before motion and clamp afterward.",
+      "refs": [
+        "02DDE0",
+        "02DDEB",
+        "02DDF0",
+        "02DE1A",
+        "02DE27"
+      ]
+    }
+  ],
+  "pointers": [
+    {
+      "use": "80D225",
+      "at": "80FBF0",
+      "width": 2,
+      "target": "80FD4F",
+      "meaning": "Only $31 among the 128 byte-doubled indexes selects this bridge.",
+      "bank": "80"
+    },
+    {
+      "use": "80FD4F",
+      "at": "80FD50",
+      "width": 3,
+      "target": "07E2F7",
+      "meaning": "Type 3 child entry."
+    },
+    {
+      "use": "07E2FB",
+      "at": "07E2FC",
+      "width": 2,
+      "target": "07E41F",
+      "meaning": "Nonzero branch.",
+      "bank": "07"
+    },
+    {
+      "use": "07E300",
+      "at": "07E303",
+      "width": 2,
+      "target": "07E309",
+      "meaning": "Initialize the mover.",
+      "bank": "07"
+    },
+    {
+      "use": "07E300",
+      "at": "07E305",
+      "width": 2,
+      "target": "07E33A",
+      "meaning": "Validate its owner and step.",
+      "bank": "07"
+    },
+    {
+      "use": "07E300",
+      "at": "07E307",
+      "width": 2,
+      "target": "07E41B",
+      "meaning": "Clear the mover.",
+      "bank": "07"
+    },
+    {
+      "use": "07E309",
+      "at": "07E30A",
+      "width": 3,
+      "target": "00DA22",
+      "meaning": "Common type 3 defaults."
+    },
+    {
+      "use": "07E336",
+      "at": "07E337",
+      "width": 3,
+      "target": "08C690",
+      "meaning": "Initialize the selected script and restore status."
+    },
+    {
+      "use": "07E33A",
+      "at": "07E33B",
+      "width": 2,
+      "target": "07E4C2",
+      "meaning": "Test owner record through +$0C.",
+      "bank": "07"
+    },
+    {
+      "use": "07E346",
+      "at": "07E357",
+      "width": 2,
+      "target": "07E361",
+      "meaning": "Rise.",
+      "bank": "07"
+    },
+    {
+      "use": "07E346",
+      "at": "07E359",
+      "width": 2,
+      "target": "07E380",
+      "meaning": "Hold above.",
+      "bank": "07"
+    },
+    {
+      "use": "07E346",
+      "at": "07E35B",
+      "width": 2,
+      "target": "07E3A8",
+      "meaning": "Fall.",
+      "bank": "07"
+    },
+    {
+      "use": "07E346",
+      "at": "07E35D",
+      "width": 2,
+      "target": "07E3D1",
+      "meaning": "Wait below.",
+      "bank": "07"
+    },
+    {
+      "use": "07E346",
+      "at": "07E35F",
+      "width": 2,
+      "target": "07E3E9",
+      "meaning": "Prepare a rise.",
+      "bank": "07"
+    },
+    {
+      "use": "07E34B",
+      "at": "07E34C",
+      "width": 3,
+      "target": "08D752",
+      "meaning": "Player contact check."
+    },
+    {
+      "use": "07E34F",
+      "at": "07E350",
+      "width": 3,
+      "target": "08C673",
+      "meaning": "Advance with status restoration."
+    },
+    {
+      "use": "07E353",
+      "at": "07E354",
+      "width": 3,
+      "target": "00D859",
+      "meaning": "Ordinary visibility and submission."
+    },
+    {
+      "use": "07E361",
+      "at": "07E362",
+      "width": 3,
+      "target": "00DA02",
+      "meaning": "Vertical integrator."
+    },
+    {
+      "use": "07E37A",
+      "at": "07E37B",
+      "width": 2,
+      "target": "07E4E1",
+      "meaning": "Try a secondary spawn.",
+      "bank": "07"
+    },
+    {
+      "use": "07E37D",
+      "at": "07E37E",
+      "width": 2,
+      "target": "07E467",
+      "meaning": "Update rows during ascent.",
+      "bank": "07"
+    },
+    {
+      "use": "07E38A",
+      "at": "07E38B",
+      "width": 3,
+      "target": "08C690",
+      "meaning": "Switch to selector zero."
+    },
+    {
+      "use": "07E3A5",
+      "at": "07E3A6",
+      "width": 2,
+      "target": "07E4E1",
+      "meaning": "Secondary spawn tail.",
+      "bank": "07"
+    },
+    {
+      "use": "07E3A8",
+      "at": "07E3A9",
+      "width": 3,
+      "target": "00DA02",
+      "meaning": "Integrate the fall."
+    },
+    {
+      "use": "07E3C7",
+      "at": "07E3C8",
+      "width": 3,
+      "target": "2AA800",
+      "meaning": "Stage command with cleared arguments."
+    },
+    {
+      "use": "07E3CE",
+      "at": "07E3CF",
+      "width": 2,
+      "target": "07E493",
+      "meaning": "Update descending rows.",
+      "bank": "07"
+    },
+    {
+      "use": "07E3F1",
+      "at": "07E3F2",
+      "width": 3,
+      "target": "08C690",
+      "meaning": "Restart selector eight."
+    },
+    {
+      "use": "07E3FF",
+      "at": "07E400",
+      "width": 3,
+      "target": "2AA800",
+      "meaning": "Clear arguments and request command three."
+    },
+    {
+      "use": "07E416",
+      "at": "07E417",
+      "width": 3,
+      "target": "00DA02",
+      "meaning": "One upward pixel per preparatory step."
+    },
+    {
+      "use": "07E41B",
+      "at": "07E41C",
+      "width": 3,
+      "target": "00DB5C",
+      "meaning": "Clear words +$00, +$02 and +$0E."
+    },
+    {
+      "use": "07E421",
+      "at": "07E424",
+      "width": 2,
+      "target": "07E42A",
+      "meaning": "Initialize and fall through.",
+      "bank": "07"
+    },
+    {
+      "use": "07E421",
+      "at": "07E426",
+      "width": 2,
+      "target": "07E445",
+      "meaning": "Validate and consume requests.",
+      "bank": "07"
+    },
+    {
+      "use": "07E421",
+      "at": "07E428",
+      "width": 2,
+      "target": "07E463",
+      "meaning": "Clear the receiver.",
+      "bank": "07"
+    },
+    {
+      "use": "07E445",
+      "at": "07E446",
+      "width": 2,
+      "target": "07E4C2",
+      "meaning": "Check the same owner criteria.",
+      "bank": "07"
+    },
+    {
+      "use": "07E457",
+      "at": "07E458",
+      "width": 3,
+      "target": "08C690",
+      "meaning": "Consume a pending selector."
+    },
+    {
+      "use": "07E45B",
+      "at": "07E45C",
+      "width": 3,
+      "target": "08C673",
+      "meaning": "Advance on each valid receiver visit."
+    },
+    {
+      "use": "07E45F",
+      "at": "07E460",
+      "width": 3,
+      "target": "08C9B8",
+      "meaning": "Consume changed +$17 through the relative directory at +$31."
+    },
+    {
+      "use": "07E463",
+      "at": "07E464",
+      "width": 3,
+      "target": "00DB5C",
+      "meaning": "Clear the receiver slot only."
+    },
+    {
+      "use": "07E469",
+      "at": "07E46A",
+      "width": 2,
+      "target": "07E4B7",
+      "meaning": "Transform Y into secondary scroll space.",
+      "bank": "07"
+    },
+    {
+      "use": "07E48C",
+      "at": "07E48D",
+      "width": 3,
+      "target": "2AA811",
+      "meaning": "Retain supplied coordinate arguments on entry."
+    },
+    {
+      "use": "07E495",
+      "at": "07E496",
+      "width": 2,
+      "target": "07E4B7",
+      "meaning": "Compute transformed Y.",
+      "bank": "07"
+    },
+    {
+      "use": "07E4B0",
+      "at": "07E4B1",
+      "width": 3,
+      "target": "2AA811",
+      "meaning": "Descending row command."
+    },
+    {
+      "use": "07E4E8",
+      "at": "07E4E9",
+      "width": 3,
+      "target": "00DB1C",
+      "meaning": "Eight $40-byte projectile records at $1318 to $1518 exclusive."
+    },
+    {
+      "use": "07E502",
+      "at": "07E503",
+      "width": 3,
+      "target": "08E2D4",
+      "meaning": "Copy the moving child position."
+    },
+    {
+      "use": "80D225",
+      "at": "80FBEA",
+      "width": 2,
+      "target": "80FD40",
+      "meaning": "Owner ID $2E.",
+      "bank": "80"
+    },
+    {
+      "use": "80FD40",
+      "at": "80FD41",
+      "width": 3,
+      "target": "07E0A1",
+      "meaning": "Owner bridge."
+    },
+    {
+      "use": "07E0A3",
+      "at": "07E0A6",
+      "width": 2,
+      "target": "07E0AC",
+      "meaning": "Owner setup.",
+      "bank": "07"
+    },
+    {
+      "use": "07E0A3",
+      "at": "07E0A8",
+      "width": 2,
+      "target": "07E143",
+      "meaning": "Owner active.",
+      "bank": "07"
+    },
+    {
+      "use": "07E0A3",
+      "at": "07E0AA",
+      "width": 2,
+      "target": "07E1BE",
+      "meaning": "Owner retirement.",
+      "bank": "07"
+    },
+    {
+      "use": "07E0C7",
+      "at": "07E0CA",
+      "width": 2,
+      "target": "07E0D0",
+      "meaning": "Set up the receiver.",
+      "bank": "07"
+    },
+    {
+      "use": "07E0C7",
+      "at": "07E0CC",
+      "width": 2,
+      "target": "07E11B",
+      "meaning": "Wait.",
+      "bank": "07"
+    },
+    {
+      "use": "07E0C7",
+      "at": "07E0CE",
+      "width": 2,
+      "target": "07E12D",
+      "meaning": "Test activation.",
+      "bank": "07"
+    },
+    {
+      "use": "07E117",
+      "at": "07E118",
+      "width": 2,
+      "target": "07E27F",
+      "meaning": "Create the receiver first.",
+      "bank": "07"
+    },
+    {
+      "use": "07E15C",
+      "at": "07E166",
+      "width": 2,
+      "target": "07E16A",
+      "meaning": "Owner ascent.",
+      "bank": "07"
+    },
+    {
+      "use": "07E15C",
+      "at": "07E168",
+      "width": 2,
+      "target": "07E1AA",
+      "meaning": "Subsequent owner activity.",
+      "bank": "07"
+    },
+    {
+      "use": "07E19F",
+      "at": "07E1A0",
+      "width": 2,
+      "target": "07E265",
+      "meaning": "Allocate the moving child.",
+      "bank": "07"
+    },
+    {
+      "use": "07E265",
+      "at": "07E266",
+      "width": 3,
+      "target": "00DAE5",
+      "meaning": "Find a free type 3 record."
+    },
+    {
+      "use": "07E27F",
+      "at": "07E280",
+      "width": 3,
+      "target": "00DAE5",
+      "meaning": "Independent allocation for parameter one."
+    },
+    {
+      "use": "80D1BE",
+      "at": "80FA55",
+      "width": 2,
+      "target": "80FAE3",
+      "meaning": "Projectile class $0F.",
+      "bank": "80"
+    },
+    {
+      "use": "80FAE3",
+      "at": "80FAE4",
+      "width": 3,
+      "target": "02DD9F",
+      "meaning": "Projectile entry."
+    },
+    {
+      "use": "02DDA1",
+      "at": "02DDA4",
+      "width": 2,
+      "target": "02DDAC",
+      "meaning": "Initialize.",
+      "bank": "02"
+    },
+    {
+      "use": "02DDA1",
+      "at": "02DDA6",
+      "width": 2,
+      "target": "02DE07",
+      "meaning": "Step.",
+      "bank": "02"
+    },
+    {
+      "use": "02DDA1",
+      "at": "02DDA8",
+      "width": 2,
+      "target": "02DE4C",
+      "meaning": "Submit.",
+      "bank": "02"
+    },
+    {
+      "use": "02DDA1",
+      "at": "02DDAA",
+      "width": 2,
+      "target": "02DE4C",
+      "meaning": "Submit via alias.",
+      "bank": "02"
+    },
+    {
+      "use": "02DE12",
+      "at": "02DE13",
+      "width": 3,
+      "target": "00DB67",
+      "meaning": "Clear the first two words and words +$0E and +$2C."
+    },
+    {
+      "use": "02DE57",
+      "at": "02DE58",
+      "width": 3,
+      "target": "00DA97",
+      "meaning": "Search 40 stage effects in increments of $20."
+    },
+    {
+      "use": "02DE2B",
+      "at": "02DE2C",
+      "width": 2,
+      "target": "02DE50",
+      "meaning": "Try an effect before weapon contact.",
+      "bank": "02"
+    },
+    {
+      "use": "02DE2E",
+      "at": "02DE2F",
+      "width": 3,
+      "target": "08D79A",
+      "meaning": "Scan player weapon records after checking projectile gates."
+    },
+    {
+      "use": "02DE1A",
+      "at": "02DE1B",
+      "width": 3,
+      "target": "00D919",
+      "meaning": "Integrate with acceleration."
+    },
+    {
+      "use": "02DDC3",
+      "at": "02DDC4",
+      "width": 3,
+      "target": "08CB42",
+      "meaning": "First of three random calls during initialization."
+    }
+  ],
+  "gaps": [
+    "First phase lengths are 20 + 9 + 33 + 180 + 67. Subsequent cycles are 180 + 9 + 32 + 180 + 67. The ninth preparation visit posts selector one without moving. Subsequent preparations start eight pixels higher. Descent moves through equality at $0668 and clamps only on the following step. Test phase, timer, Y, velocity and both +$33 values at each boundary.",
+    "The stage 04 package retains the owner as original_object and native event 21. X2ActorDispatcher models matching 15-actor and eight-projectile capacities. The reviewed X2 roster, explicit module registrations and BaseEngine fallbacks did not establish a managed owner or pair. Roster EventId 31 decimal is $1F. The nearby Gas Pipe $30 and stage boss $38 use other handlers.",
+    "The type 3 allocations are independent. A failed receiver allocation leaves $1F53 unchanged. A later mover can still be created. Check this case and reordered slots under pool pressure. Same or later traversal command delivery depends on slot order. A reused $2E address could pass the owner test. None of these outcomes has been observed here.",
+    "Names describe controller roles. HunterBaseStudio docs/X2_RUNTIME_RESEARCH.md identifies the shared USA symbols. No Studio execution is inferred. Actual admission, contact results, secondary effect lifetime, restricted updates and row command frequency with a moving camera remain unmeasured."
+  ]
+}

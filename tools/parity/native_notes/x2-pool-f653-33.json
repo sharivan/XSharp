@@ -1,0 +1,858 @@
+{
+  "title": "Type 1 $33 activation windows, duplicate suppression and program clocks",
+  "summary": "Both $80:F653 scans route ID $33 to $01:F1BB through a JSL/RTS bridge. State 0 backs out of duplicate admission by ID and full parameter. State 2 starts a program only for a live player inside a half-open rectangle. State 4 suspends updates during the stage-$08 local stop, outside the rectangle or at the shared $1F2C pause. The 123 placements in stages $00..0B have counts 6, 10, 5, 21, 6, 20, 6, 4, 7, 18, 10, 10. The 60 selectors span $00..47, including $41..47. They select 30 distinct rectangles and 54 distinct program starts. XSharp exports selector-specific controls. Coalescing by start address alone would change independent activation and timer behavior.",
+  "sources": [
+    "docs/levels/native-level-animation.md",
+    "ROMExporter/NativePalettePrograms.cs",
+    "ROMExporter/LevelWriter.Animations.cs",
+    "XSharp/Engine/Entities/Logical/PaletteAnimation.cs",
+    "XSharpShared/Engine/Levels/PaletteAnimationData.cs",
+    "XSharp/Engine/Demos/MoviePaletteImport.cs",
+    "XSharp.Tests/NativeLevelAnimationTests.cs",
+    "docs/parity/native-code/x2/x2-boot-scheduler.md",
+    "docs/parity/native-code/x2/x2-proximity.md"
+  ],
+  "fields": [
+    {
+      "base": "Type 1 record at D",
+      "offset": "+$00",
+      "size": 1,
+      "meaning": "Live byte. Initialization adds bit 7 to allow updates in the restricted loop.",
+      "refs": [
+        "80DD8B",
+        "80D039",
+        "01F1F3",
+        "00DB5E"
+      ]
+    },
+    {
+      "base": "Type 1 record at D",
+      "offset": "+$01",
+      "size": 1,
+      "meaning": "Even state offset 0, 2, 4. The dispatcher reads this byte without scaling.",
+      "refs": [
+        "01F1BB",
+        "01F1F7",
+        "01F202"
+      ]
+    },
+    {
+      "base": "Type 1 record at D",
+      "offset": "+$05",
+      "size": 2,
+      "meaning": "Placement X. Duplicate matching ignores this coordinate.",
+      "refs": [
+        "80DD81",
+        "80DD88"
+      ]
+    },
+    {
+      "base": "Type 1 record at D",
+      "offset": "+$08",
+      "size": 2,
+      "meaning": "Placement Y. The window test uses player coordinates instead.",
+      "refs": [
+        "80DD69",
+        "80DD6F"
+      ]
+    },
+    {
+      "base": "Type 1 record at D",
+      "offset": "+$0A",
+      "size": 1,
+      "meaning": "Type-local ID $33, low byte of the duplicate key.",
+      "refs": [
+        "80D018",
+        "80D03F",
+        "01F1DC"
+      ]
+    },
+    {
+      "base": "Type 1 record at D",
+      "offset": "+$0B",
+      "size": 1,
+      "meaning": "Full selector, high byte of the duplicate key. Low byte after a word read at +$0B in the bounds helper.",
+      "refs": [
+        "80DD7B",
+        "01F1DC",
+        "01F204",
+        "01F22F"
+      ]
+    },
+    {
+      "base": "Type 1 record at D",
+      "offset": "+$0C",
+      "size": 2,
+      "meaning": "Optional $7E status offset. Duplicate cleanup clears its target if nonzero.",
+      "refs": [
+        "80DD92",
+        "00DB4F",
+        "00DB58"
+      ]
+    },
+    {
+      "base": "Type 1 record at D",
+      "offset": "+$0F",
+      "size": 1,
+      "meaning": "Output starting index from control header byte zero.",
+      "refs": [
+        "08C96B",
+        "08C998"
+      ]
+    },
+    {
+      "base": "Type 1 record at D",
+      "offset": "+$13",
+      "size": 1,
+      "meaning": "Unsigned countdown measured in unpaused in-bounds state 4 calls. Only expiry loads a new record.",
+      "refs": [
+        "08C933",
+        "08C985"
+      ]
+    },
+    {
+      "base": "Type 1 record at D",
+      "offset": "+$14",
+      "size": 2,
+      "meaning": "Bank-$05 cursor. Header during initialization, then duration at start of each three-byte record.",
+      "refs": [
+        "08C965",
+        "08C97F",
+        "08C942",
+        "08C952"
+      ]
+    },
+    {
+      "base": "Type 1 record at D",
+      "offset": "+$18",
+      "size": 1,
+      "meaning": "Word transfer count from header byte one, zero extended for use.",
+      "refs": [
+        "08C978",
+        "08C990",
+        "08C992"
+      ]
+    },
+    {
+      "base": "Low WRAM mirror",
+      "offset": "$09DD",
+      "size": 2,
+      "meaning": "Player X compared as an unsigned word.",
+      "refs": [
+        "01F238"
+      ]
+    },
+    {
+      "base": "Low WRAM mirror",
+      "offset": "$09E0",
+      "size": 2,
+      "meaning": "Player Y compared as an unsigned word.",
+      "refs": [
+        "01F245"
+      ]
+    },
+    {
+      "base": "Low WRAM mirror",
+      "offset": "$09FF",
+      "size": 1,
+      "meaning": "The low seven bits must be nonzero.",
+      "refs": [
+        "01F226",
+        "01F229"
+      ]
+    },
+    {
+      "base": "Low WRAM mirror",
+      "offset": "$1FAD",
+      "size": 1,
+      "meaning": "Stage selector for the special $08 gate.",
+      "refs": [
+        "01F20A"
+      ]
+    },
+    {
+      "base": "Low WRAM mirror",
+      "offset": "$1F38",
+      "size": 1,
+      "meaning": "Nonzero suppresses the state 4 path in stage $08.",
+      "refs": [
+        "01F211"
+      ]
+    },
+    {
+      "base": "Low WRAM mirror",
+      "offset": "$1F2C",
+      "size": 1,
+      "meaning": "Nonzero suppresses the shared tick before decrement.",
+      "refs": [
+        "08C92E"
+      ]
+    },
+    {
+      "base": "Low WRAM mirror",
+      "offset": "$1F29",
+      "size": 1,
+      "meaning": "Selects restricted traversal when nonzero.",
+      "refs": [
+        "80CF2F"
+      ]
+    },
+    {
+      "base": "Low WRAM mirror",
+      "offset": "$00A1",
+      "size": 1,
+      "meaning": "Incremented once after common delivery.",
+      "refs": [
+        "08C9B2"
+      ]
+    },
+    {
+      "base": "Activation table in DB $06",
+      "offset": "$EE5B + 8*selector",
+      "size": 8,
+      "meaning": "Four unsigned words form [xmin,xmax) and [ymin,ymax). Selectors $05 and $06 use x ranges [0,384) and [5248,6016) with y [0,8191), despite sharing a clock program.",
+      "refs": [
+        "01F23B",
+        "01F240",
+        "01F248",
+        "01F24D"
+      ]
+    }
+  ],
+  "gaps": [
+    "The scan can see an occupied peer before it has initialized. Two identical selectors admitted together can retire the lower slot first, leaving the higher one. Compare same-tick admission ordering with PaletteAnimation.OnPostSpawn, which looks for a live peer by Program and layout. Actual simultaneous admission was not traced.",
+    "LevelWriter exports activation bounds, and MoviePaletteImport maps states and the cursor past the two-byte header. AdvanceSequence models the initial delay and checks the player. The two additional ROM stop tests were not identified in that method. Check surrounding scheduler and enabled-state handling before claiming a runtime difference.",
+    "Placement counts cover type 1 only. No invalid selector handling is visible. The analysis covers control metadata and update timing only. No emulator or display comparisons were run."
+  ],
+  "id": "x2-pool-f653-33",
+  "game": "X2",
+  "pointers": [
+    {
+      "use": "80D01C",
+      "at": "80F6B9",
+      "width": 2,
+      "bank": "80",
+      "target": "80F7D6",
+      "meaning": "Ordinary bank-$80 table word at $F653 + 2*$33."
+    },
+    {
+      "use": "80D043",
+      "at": "80F6B9",
+      "width": 2,
+      "bank": "80",
+      "target": "80F7D6",
+      "meaning": "Restricted traversal uses the same word."
+    },
+    {
+      "use": "00DA72",
+      "at": "00DA77",
+      "width": 2,
+      "bank": "00",
+      "target": "00DA97",
+      "meaning": "Placement class 1 allocator, second word."
+    },
+    {
+      "use": "01F1BD",
+      "at": "01F1C0",
+      "width": 2,
+      "bank": "01",
+      "target": "01F1C6",
+      "meaning": "State 0 duplicate scan."
+    },
+    {
+      "use": "01F1BD",
+      "at": "01F1C2",
+      "width": 2,
+      "bank": "01",
+      "target": "01F1FA",
+      "meaning": "State 2 first activation."
+    },
+    {
+      "use": "01F1BD",
+      "at": "01F1C4",
+      "width": 2,
+      "bank": "01",
+      "target": "01F20A",
+      "meaning": "State 4 clock update."
+    },
+    {
+      "use": "01F23B",
+      "at": "01F23C",
+      "width": 2,
+      "bank": "06",
+      "target": "06EE5B",
+      "meaning": "Word xmin indexed by eight times selector."
+    },
+    {
+      "use": "01F240",
+      "at": "01F241",
+      "width": 2,
+      "bank": "06",
+      "target": "06EE5D",
+      "meaning": "Word xmax, exclusive."
+    },
+    {
+      "use": "01F248",
+      "at": "01F249",
+      "width": 2,
+      "bank": "06",
+      "target": "06EE5F",
+      "meaning": "Word ymin, inclusive."
+    },
+    {
+      "use": "01F24D",
+      "at": "01F24E",
+      "width": 2,
+      "bank": "06",
+      "target": "06EE61",
+      "meaning": "Word ymax, exclusive."
+    },
+    {
+      "use": "08C962",
+      "at": "08C963",
+      "width": 2,
+      "bank": "05",
+      "target": "058000",
+      "meaning": "Bank-$05 program word directory, stride two."
+    },
+    {
+      "use": "80CF34",
+      "at": "80CF35",
+      "width": 2,
+      "bank": "80",
+      "target": "80D02D",
+      "meaning": "Nonzero uses the restricted traversal."
+    },
+    {
+      "use": "80CF39",
+      "at": "80CF3A",
+      "width": 2,
+      "bank": "80",
+      "target": "80D008",
+      "meaning": "JSR enters the ordinary $20-stride loop."
+    },
+    {
+      "use": "80D04C",
+      "at": "80D04D",
+      "width": 3,
+      "bank": "00",
+      "target": "00D859",
+      "meaning": "Bypasses this controller."
+    },
+    {
+      "use": "80DD51",
+      "at": "80DD52",
+      "width": 3,
+      "bank": "00",
+      "target": "00DA70",
+      "meaning": "Returns M8 X16. Z set means a slot is available."
+    },
+    {
+      "use": "80F7D6",
+      "at": "80F7D7",
+      "width": 3,
+      "bank": "01",
+      "target": "01F1BB",
+      "meaning": "Long call with D at the current slot and byte A/X."
+    },
+    {
+      "use": "01F1E0",
+      "at": "01F1E1",
+      "width": 3,
+      "bank": "00",
+      "target": "00DB4B",
+      "meaning": "A match releases this admission and reopens its linked placement."
+    },
+    {
+      "use": "01F1FA",
+      "at": "01F1FB",
+      "width": 2,
+      "bank": "01",
+      "target": "01F224",
+      "meaning": "Test the live player window. Returns byte A and X with carry as the predicate."
+    },
+    {
+      "use": "01F206",
+      "at": "01F207",
+      "width": 3,
+      "bank": "08",
+      "target": "08C956",
+      "meaning": "Load the selector program. Neither $1F38 nor $1F2C gates this first load."
+    },
+    {
+      "use": "01F216",
+      "at": "01F217",
+      "width": 2,
+      "bank": "01",
+      "target": "01F224",
+      "meaning": "Repeat the same bounds check."
+    },
+    {
+      "use": "01F21B",
+      "at": "01F21C",
+      "width": 3,
+      "bank": "08",
+      "target": "08C92B",
+      "meaning": "Tail call the shared update, which has an additional pause gate."
+    },
+    {
+      "use": "08C962",
+      "at": "058000",
+      "width": 2,
+      "bank": "05",
+      "target": "058096",
+      "meaning": "Header for selector $00. Timed records start two bytes later."
+    },
+    {
+      "use": "08C962",
+      "at": "05800A",
+      "width": 2,
+      "bank": "05",
+      "target": "05813D",
+      "meaning": "Header for selector $05. Timed records start two bytes later."
+    },
+    {
+      "use": "08C962",
+      "at": "05800C",
+      "width": 2,
+      "bank": "05",
+      "target": "05813D",
+      "meaning": "Header for selector $06. Timed records start two bytes later."
+    },
+    {
+      "use": "08C962",
+      "at": "058012",
+      "width": 2,
+      "bank": "05",
+      "target": "058176",
+      "meaning": "Header for selector $09. Timed records start two bytes later."
+    },
+    {
+      "use": "08C962",
+      "at": "05801E",
+      "width": 2,
+      "bank": "05",
+      "target": "058176",
+      "meaning": "Header for selector $0F. Timed records start two bytes later."
+    },
+    {
+      "use": "08C962",
+      "at": "058016",
+      "width": 2,
+      "bank": "05",
+      "target": "0581A4",
+      "meaning": "Header for selector $0B. Timed records start two bytes later."
+    },
+    {
+      "use": "08C962",
+      "at": "058020",
+      "width": 2,
+      "bank": "05",
+      "target": "0581A4",
+      "meaning": "Header for selector $10. Timed records start two bytes later."
+    },
+    {
+      "use": "08C962",
+      "at": "05802A",
+      "width": 2,
+      "bank": "05",
+      "target": "05824F",
+      "meaning": "Header for selector $15. Timed records start two bytes later."
+    },
+    {
+      "use": "08C962",
+      "at": "05808E",
+      "width": 2,
+      "bank": "05",
+      "target": "05824F",
+      "meaning": "Header for selector $47. Timed records start two bytes later."
+    },
+    {
+      "use": "08C962",
+      "at": "058044",
+      "width": 2,
+      "bank": "05",
+      "target": "058379",
+      "meaning": "Header for selector $22. Timed records start two bytes later."
+    },
+    {
+      "use": "08C962",
+      "at": "058046",
+      "width": 2,
+      "bank": "05",
+      "target": "058379",
+      "meaning": "Header for selector $23. Timed records start two bytes later."
+    },
+    {
+      "use": "08C962",
+      "at": "058048",
+      "width": 2,
+      "bank": "05",
+      "target": "058379",
+      "meaning": "Header for selector $24. Timed records start two bytes later."
+    }
+  ],
+  "blocks": [
+    {
+      "at": "80CF2F",
+      "notes": {
+        "80CF2F": "Test scheduler byte $1F29.",
+        "80CF34": "Nonzero uses the restricted traversal."
+      },
+      "m": 8,
+      "x": 8,
+      "role": "Select full or restricted traversal.",
+      "count": 4
+    },
+    {
+      "at": "80CF39",
+      "notes": {
+        "80CF39": "JSR enters the ordinary $20-stride loop."
+      },
+      "m": 8,
+      "x": 8,
+      "role": "Full traversal when the restriction clears.",
+      "count": 1
+    },
+    {
+      "at": "80D008",
+      "notes": {
+        "80D00D": "D points at the slot, starting at $1818.",
+        "80D012": "Skip empty slots.",
+        "80D016": "Reset the per-tick output bit before running this slot.",
+        "80D018": "Unsigned ID in +$0A, scaled by two in byte mode.",
+        "80D01C": "Dispatch through a bank-$80 word."
+      },
+      "m": 8,
+      "x": 8,
+      "role": "Ordinary type 1 scan.",
+      "count": 12
+    },
+    {
+      "at": "80D01F",
+      "notes": {
+        "80D01F": "Restore word A and clear carry. X may return in word mode.",
+        "80D025": "Forty slots, $1818 through $1CF8 by $20.",
+        "80D028": "Next TCD and SEP restore both byte widths."
+      },
+      "m": 8,
+      "x": 8,
+      "role": "Step and enforce the exclusive pool end.",
+      "count": 7
+    },
+    {
+      "at": "80D02D",
+      "notes": {
+        "80D035": "Zero bypasses both routes.",
+        "80D039": "Positive skips this update.",
+        "80D03F": "Same byte index as in the ordinary traversal.",
+        "80D043": "Use the same table and bridge."
+      },
+      "m": 8,
+      "x": 8,
+      "role": "Restricted scan still updates occupied slots whose +$00 has bit 7 set.",
+      "count": 14
+    },
+    {
+      "at": "80D048",
+      "notes": {
+        "80D04A": "Only an existing negative +$0E requests the shared output call.",
+        "80D04C": "Bypasses this controller."
+      },
+      "m": 8,
+      "x": 8,
+      "role": "Restricted positive slot.",
+      "count": 3
+    },
+    {
+      "at": "80D050",
+      "notes": {
+        "80D056": "Same end address and stride."
+      },
+      "m": 8,
+      "x": 8,
+      "role": "Restricted pool step.",
+      "count": 7
+    },
+    {
+      "at": "80DD4A",
+      "notes": {
+        "80DD4F": "Type 1 gives X=$0002.",
+        "80DD51": "Returns M8 X16. Z set means a slot is available."
+      },
+      "m": 16,
+      "x": 16,
+      "role": "Decode the low placement type nibble and request a slot.",
+      "count": 5
+    },
+    {
+      "at": "00DA70",
+      "notes": {
+        "00DA72": "Type 1 resolves via $00:DA77."
+      },
+      "m": 16,
+      "x": 16,
+      "role": "Class allocator dispatch.",
+      "count": 2
+    },
+    {
+      "at": "00DA97",
+      "notes": {
+        "00DA9C": "Test +$00..01 as one word.",
+        "00DA9F": "First zero word selects the slot.",
+        "00DAA7": "Exhaustion leaves Z clear after LDA #1."
+      },
+      "m": 16,
+      "x": 16,
+      "role": "Type 1 free-slot scan.",
+      "count": 13
+    },
+    {
+      "at": "00DAFF",
+      "notes": {
+        "00DAFF": "Set Z, restore byte A, keep word X."
+      },
+      "m": 16,
+      "x": 16,
+      "role": "Successful allocation.",
+      "count": 2
+    },
+    {
+      "at": "80DD55",
+      "notes": {
+        "80DD55": "Skip marking and copying on allocation failure.",
+        "80DD60": "Mark the linked $7E status byte before initialization.",
+        "80DD69": "+08/+09 receive Y.",
+        "80DD75": "+0A is ID.",
+        "80DD7B": "+0B copies the whole next byte, including upper parameter bits.",
+        "80DD86": "This mask belongs to X high, not the parameter.",
+        "80DD8B": "Increment the live byte.",
+        "80DD92": "Retain the $7E status offset at +0C."
+      },
+      "m": 8,
+      "x": 16,
+      "role": "Placement admission with X pointing to the free record.",
+      "count": 32
+    },
+    {
+      "at": "80F7D6",
+      "notes": {
+        "80F7D6": "Long call with D at the current slot and byte A/X.",
+        "80F7DA": "Return to the caller after the controller RTL."
+      },
+      "m": 8,
+      "x": 8,
+      "role": "Bridge for type 1 ID $33.",
+      "count": 2
+    },
+    {
+      "at": "01F1BB",
+      "notes": {
+        "01F1BD": "Three observed destinations. No runtime bounds check."
+      },
+      "m": 8,
+      "x": 8,
+      "role": "Use the even +$01 byte directly as a byte offset.",
+      "count": 2
+    },
+    {
+      "at": "01F1C6",
+      "notes": {
+        "01F1CB": "A zero occupancy/state word skips this candidate.",
+        "01F1D1": "Save current D at absolute scratch $0000.",
+        "01F1D7": "Skip self.",
+        "01F1DC": "Compare the ID and whole parameter as a word, independent of coordinates.",
+        "01F1E0": "A match releases this admission and reopens its linked placement."
+      },
+      "m": 8,
+      "x": 8,
+      "role": "State 0 scans the entire type 1 pool for a duplicate.",
+      "count": 12
+    },
+    {
+      "at": "01F1E4",
+      "notes": {
+        "01F1EA": "Exclusive end of 40 records.",
+        "01F1F3": "Set bit 7 on the current +$00.",
+        "01F1F7": "Set state 2, then return without starting the clock."
+      },
+      "m": 16,
+      "x": 16,
+      "role": "Advance over each candidate. If unique, remain eligible in the restricted loop.",
+      "count": 12
+    },
+    {
+      "at": "00DB4B",
+      "notes": {
+        "00DB51": "Zero +$0C skips linked status clearing.",
+        "00DB58": "Clear one byte under DB=$7E.",
+        "00DB5E": "Clear +00/+01, +02/+03 and +0E/+0F, leaving the old clock private to the discarded slot.",
+        "00DB66": "M8 X16 on this exit. The bridge RTS consumes neither register."
+      },
+      "m": 16,
+      "x": 16,
+      "role": "Release duplicate with its status link.",
+      "count": 16
+    },
+    {
+      "at": "01F1FA",
+      "notes": {
+        "01F1FA": "Test the live player window. Returns byte A and X with carry as the predicate.",
+        "01F1FD": "C set enters state 4 now.",
+        "01F1FF": "No match. Retain state 2."
+      },
+      "m": 8,
+      "x": 8,
+      "role": "State 2 checks the player each eligible update.",
+      "count": 3
+    },
+    {
+      "at": "01F200",
+      "notes": {
+        "01F202": "Commit state 4 before initialization.",
+        "01F206": "Load the selector program. Neither $1F38 nor $1F2C gates this first load."
+      },
+      "m": 8,
+      "x": 8,
+      "role": "Start immediately on the first passing check.",
+      "count": 4
+    },
+    {
+      "at": "01F20A",
+      "notes": {
+        "01F20F": "Only stage $08 consults $1F38 here.",
+        "01F214": "Nonzero bypasses even the player test.",
+        "01F216": "Repeat the same bounds check.",
+        "01F219": "Carry clear leaves cursor and countdown unchanged.",
+        "01F21B": "Tail call the shared update, which has an additional pause gate."
+      },
+      "m": 8,
+      "x": 8,
+      "role": "State 4 guards the subsequent clock.",
+      "count": 8
+    },
+    {
+      "at": "01F21F",
+      "notes": {
+        "01F21F": "Keep the slot and phase across holds."
+      },
+      "m": 8,
+      "x": 8,
+      "role": "Held state.",
+      "count": 1
+    },
+    {
+      "at": "01F224",
+      "notes": {
+        "01F229": "Mask HP down to seven bits.",
+        "01F22B": "Zero goes straight to failure.",
+        "01F231": "Use low selector byte, discarding adjacent +$0C.",
+        "01F237": "Word X = selector times eight.",
+        "01F23E": "Reject x below xmin.",
+        "01F243": "Reject x at or beyond xmax.",
+        "01F24B": "Reject y below ymin.",
+        "01F250": "Reject y at or beyond ymax.",
+        "01F252": "Both widths byte, carry set."
+      },
+      "m": 8,
+      "x": 8,
+      "role": "Player predicate with normal stage DB=$06.",
+      "count": 23
+    },
+    {
+      "at": "01F255",
+      "notes": {
+        "01F255": "Normalize both widths. HP failure can already be in byte mode.",
+        "01F257": "Clear carry."
+      },
+      "m": 16,
+      "x": 16,
+      "role": "Predicate failure.",
+      "count": 3
+    },
+    {
+      "at": "08C92B",
+      "notes": {
+        "08C931": "Bypass decrement on a nonzero shared hold.",
+        "08C933": "An initial zero wraps through $FF on this update.",
+        "08C935": "Nonzero after decrement returns by PLP.",
+        "08C937": "Prepare DB=$05 with $06 underneath for exit.",
+        "08C93F": "Next record starts three bytes later.",
+        "08C946": "Test just the new duration byte.",
+        "08C949": "A nonzero duration selects the common loader.",
+        "08C94B": "Zero marker. Advance to its displacement field.",
+        "08C950": "Add the 16-bit displacement relative to its own address, modulo 65536.",
+        "08C954": "Consume the resulting record via the same loader."
+      },
+      "m": 8,
+      "x": 8,
+      "role": "Advance only on an eligible countdown expiry.",
+      "count": 21
+    },
+    {
+      "at": "08C929",
+      "notes": {
+        "08C929": "Restore original flags."
+      },
+      "m": 8,
+      "x": 8,
+      "role": "Held or unexpired exit.",
+      "count": 1
+    },
+    {
+      "at": "08C92A",
+      "notes": {
+        "08C92A": "Both widths were byte on entry from $01:F21B."
+      },
+      "m": 8,
+      "x": 8,
+      "role": "Return to bridge.",
+      "count": 1
+    },
+    {
+      "at": "08C956",
+      "notes": {
+        "08C95A": "DB becomes $05.",
+        "08C960": "Index the word directory by twice the selector.",
+        "08C962": "Read the header address, without bounds validation.",
+        "08C96B": "Store the first header byte at +$0F.",
+        "08C978": "Store the second at +$18.",
+        "08C97F": "The first duration lies at header +2."
+      },
+      "m": 8,
+      "x": 8,
+      "role": "Initialize the two control bytes and select the first timed record.",
+      "count": 23
+    },
+    {
+      "at": "08C981",
+      "notes": {
+        "08C981": "Normalize M and X. Advance arrives X8, initialization X16.",
+        "08C985": "Install this record's duration.",
+        "08C98D": "Cache the record operand at absolute $0000.",
+        "08C995": "Zero extend the transfer count into absolute $0002.",
+        "08C9A0": "D temporarily becomes zero.",
+        "08C9A3": "Each iteration writes one word. The destination index is a byte.",
+        "08C9AA": "Decrement the word count. This loop assumes a positive initial count.",
+        "08C9AF": "Restore the slot D.",
+        "08C9B2": "Signal the shared output change.",
+        "08C9B5": "Restore DB=$06.",
+        "08C9B6": "Restore entry P."
+      },
+      "m": 16,
+      "x": 16,
+      "role": "Common delivery and timer reload.",
+      "count": 28
+    },
+    {
+      "at": "08C9B7",
+      "notes": {
+        "08C9B7": "Return to the original bridge in byte mode."
+      },
+      "m": 8,
+      "x": 8,
+      "role": "Shared return.",
+      "count": 1
+    }
+  ]
+}

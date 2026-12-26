@@ -1,0 +1,1786 @@
+{
+  "id": "x1-shared-8087a2",
+  "game": "X1",
+  "title": "Long command requests, synchronous transfer control and the queued alternative",
+  "summary": "X1 USA revision zero. The 24 indexed sites pass a selector in A8, 22 by JSL and two by JML with an existing long return. $80:87A2 saves P and D, sets D to zero and calls $87B0. PLD and PLP restore D and all flags including carry and width bits before RTL. A, X and Y are scratch. On transfer completion A low is one, X is zero and Y holds the low cursor byte. This A value is an acknowledgement reset, with no success flag returned to the caller. All twelve selectors in this sample resolve to nonzero route headers under DB $86. Each issues its auxiliary transfers before the primary and replaces $7E:FFFD even on a repeated request. Each nonzero transfer key clears the pending two-byte queue and waits for port acknowledgements. Flame Mammoth therefore submits the separate $F5 argument three only after the fortress request returns. XSharp raises NativeMusicRequested before checking host playback availability. X1FortressMusicReturn starts its managed fade only when playback succeeds and an entity is available. These paths expose the same request order under successful playback but different failure and scheduling behavior. The follow-up at $88:D60A gets a literal argument of three from LDY at $88:D606. At $88:D7F0 and $88:D7F2 the consecutive loads both target A, so the call at $88:D7F4 receives the Y low byte left by the preceding transfer.",
+  "sources": [
+    "docs/parity/native-code/x1/x1-armored-armadillo.md",
+    "docs/parity/native-code/x1/x1-event-06.md",
+    "docs/parity/native-code/x1/x1-flame-mammoth.md",
+    "docs/parity/native-code/x1/x1-service-8196dc.md",
+    "docs/parity/native-code/x1/x1-spark-mandrill.md",
+    "docs/parity/native-code/x1/x1-interrupts.md",
+    "docs/parity/native-code/x1/x1-service-8088cd.md",
+    "tools/parity/audit_x1_intro_music.py",
+    "XSharp/Engine/NativeMusic.cs",
+    "XSharp.Bosses.X1/Mammoth.cs",
+    "XSharp.Bosses.X1/Mandrill.cs",
+    "XSharp.Bosses.X1/Armadillo.cs",
+    "XSharp.Bosses.X1/X1FortressMusicReturn.cs"
+  ],
+  "blocks": [
+    {
+      "at": "80801B",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Data-bank evidence",
+      "notes": {
+        "80801E": "Install $86 as the normal data bank. Absolute indexed command lookups use DB. Local jumps remain in program bank $80."
+      }
+    },
+    {
+      "at": "8087A2",
+      "count": 8,
+      "m": 8,
+      "x": 8,
+      "role": "Long request entry",
+      "notes": {
+        "8087A2": "Save the caller status, including carry and width bits.",
+        "8087A3": "Widen A without changing the index width.",
+        "8087A5": "Save caller direct page.",
+        "8087A9": "Install D=0 for the driver scratch words.",
+        "8087AA": "Use the local byte-oriented worker.",
+        "8087AD": "Restore caller D after the worker returns through any of its tail jumps.",
+        "8087AE": "Restore original flags and widths. A, X and Y were not saved."
+      }
+    },
+    {
+      "at": "8087AF",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Long return",
+      "notes": {
+        "8087AF": "RTL consumes the long return. The shown boss callers originally used A8 and X8. Carry is the incoming value on return."
+      }
+    },
+    {
+      "at": "8087B0",
+      "count": 12,
+      "m": 16,
+      "x": 8,
+      "role": "Local worker, nonzero route",
+      "notes": {
+        "8087B0": "Force A and both indices to eight bits. Wider callers lose the high halves of X and Y.",
+        "8087B2": "Use the low A byte as a selector.",
+        "8087B3": "Read a byte displacement in DB $86.",
+        "8087B6": "Use this value as an unscaled offset.",
+        "8087B7": "Fetch the primary transfer key.",
+        "8087BA": "Zero takes a comparison path using the inherited X low byte.",
+        "8087BC": "Save the primary while processing auxiliary requests.",
+        "8087BD": "Dispatch auxiliaries first.",
+        "8087C0": "Restore the primary key.",
+        "8087C1": "Save the chosen key before starting the final transfer.",
+        "8087C5": "Select command $FA.",
+        "8087C7": "Tail jump into the transfer controller. Its RTS reaches the direct caller of $87B0."
+      }
+    },
+    {
+      "at": "8087CA",
+      "count": 5,
+      "m": 8,
+      "x": 8,
+      "role": "Zero route header",
+      "notes": {
+        "8087CA": "Use current X low. Nothing earlier in this worker assigned X on this path.",
+        "8087CB": "Compare against the primary key shadow.",
+        "8087CF": "Mismatch writes the new key and enters the $FA path without the auxiliary loop.",
+        "8087D1": "Match selects $FB.",
+        "8087D3": "Queue with argument zero instead of running a transfer."
+      }
+    },
+    {
+      "at": "8087D6",
+      "count": 9,
+      "m": 8,
+      "x": 8,
+      "role": "Auxiliary control loop",
+      "notes": {
+        "8087D6": "Start one byte after the primary at the current offset.",
+        "8087DB": "Marker $FF terminates the list.",
+        "8087DD": "Save the byte offset while the transfer clobbers indices.",
+        "8087DE": "Select command $F9.",
+        "8087E0": "Run the blocking transfer.",
+        "8087E3": "Recover offset.",
+        "8087E4": "Advance one byte with eight-bit wrap.",
+        "8087E5": "Continue to the marker."
+      }
+    },
+    {
+      "at": "8087E7",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Auxiliary loop done",
+      "notes": {
+        "8087E7": "Return with the primary key still on the outer caller stack."
+      }
+    },
+    {
+      "at": "8087E8",
+      "count": 9,
+      "m": 8,
+      "x": 8,
+      "role": "Neighboring parameterized entry",
+      "notes": {
+        "8087E8": "Save the original status.",
+        "8087EF": "Install D=0.",
+        "8087F0": "Save the incoming Y parameter. This store uses the original index width, shown byte-wide.",
+        "8087F2": "Call a different worker.",
+        "8087F5": "Restore D.",
+        "8087F6": "Restore P."
+      }
+    },
+    {
+      "at": "8087F7",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Neighboring long return",
+      "notes": {
+        "8087F7": "Restore control by RTL."
+      }
+    },
+    {
+      "at": "8087F8",
+      "count": 13,
+      "m": 16,
+      "x": 8,
+      "role": "Neighboring parameterized worker",
+      "notes": {
+        "8087F8": "Force byte widths.",
+        "8087FB": "Same request displacement lookup.",
+        "8087FF": "Read the same route header.",
+        "808802": "Zero selects the comparison path.",
+        "808805": "Process the same auxiliary loop for nonzero headers.",
+        "808809": "Update the key shadow.",
+        "80880D": "Use only the low byte of the saved Y.",
+        "80880F": "This worker selects $F5.",
+        "808811": "Tail to the two-byte queue writer, bypassing the $FA transfer."
+      }
+    },
+    {
+      "at": "808814",
+      "count": 6,
+      "m": 8,
+      "x": 8,
+      "role": "Neighboring zero route",
+      "notes": {
+        "808814": "Copy X low to A.",
+        "808819": "A change updates the shadow then queues $F5.",
+        "80881B": "An unchanged key skips the write but still queues $F5 with the saved argument.",
+        "80881F": "Retain Y by entering at $888F."
+      }
+    },
+    {
+      "at": "83B2DC",
+      "count": 5,
+      "m": 8,
+      "x": 8,
+      "role": "Armadillo request",
+      "notes": {
+        "83B2DF": "Skip the long call if the gate byte is zero.",
+        "83B2E3": "Submit $1E then return locally."
+      }
+    },
+    {
+      "at": "81C444",
+      "count": 11,
+      "m": 8,
+      "x": 8,
+      "role": "Event $06 actor entrance",
+      "notes": {
+        "81C446": "Arm a 60-update timer.",
+        "81C451": "Zero skips only the request.",
+        "81C455": "Submit $2E.",
+        "81C459": "Decrement on the same visit. The next branch tests this decrement, independent of the command result."
+      }
+    },
+    {
+      "at": "8791EF",
+      "count": 10,
+      "m": 8,
+      "x": 8,
+      "role": "Flame Mammoth entrance",
+      "notes": {
+        "8791EF": "Restore byte widths.",
+        "8791FA": "Skip request on a zero gate.",
+        "8791FE": "Submit $2E.",
+        "879202": "Reuse the actor direct page immediately for its countdown."
+      }
+    },
+    {
+      "at": "8792ED",
+      "count": 9,
+      "m": 8,
+      "x": 8,
+      "role": "Flame Mammoth transition",
+      "notes": {
+        "8792F5": "Restore A8 before reading the gate.",
+        "8792FA": "Bypass when zero.",
+        "8792FE": "Submit $1E, then return locally."
+      }
+    },
+    {
+      "at": "879639",
+      "count": 11,
+      "m": 8,
+      "x": 8,
+      "role": "Flame Mammoth fortress exit",
+      "notes": {
+        "87963D": "A nonnegative result skips this exit.",
+        "879644": "Below stage nine skip both commands.",
+        "879648": "Submit $1C first.",
+        "879650": "Independently post the pair $F5 and $03 after control returns.",
+        "879654": "Retire the actor without testing a return value from either request."
+      }
+    },
+    {
+      "at": "818C8F",
+      "count": 11,
+      "m": 8,
+      "x": 8,
+      "role": "Player transition gate",
+      "notes": {
+        "818C93": "Skip when the bank-zero gate is clear.",
+        "818C98": "Stage zero also skips.",
+        "818C9C": "Stage nine or higher bypasses the extra condition.",
+        "818CA1": "Stages one through eight require $1FA0 zero.",
+        "818CA5": "Submit $21 then return locally."
+      }
+    },
+    {
+      "at": "889D59",
+      "count": 8,
+      "m": 8,
+      "x": 8,
+      "role": "Spark Mandrill transition",
+      "notes": {
+        "889D62": "Skip the control request on zero.",
+        "889D66": "Request $1E.",
+        "889D6A": "Both paths continue into presentation."
+      }
+    },
+    {
+      "at": "88A9AB",
+      "count": 9,
+      "m": 8,
+      "x": 8,
+      "role": "First tail-call transition",
+      "notes": {
+        "88A9AB": "Widen indices for the preceding service.",
+        "88A9B4": "Restore byte indices.",
+        "88A9B8": "Store eight in shared state.",
+        "88A9C1": "JML supplies no fresh return. The request RTL returns on the existing long frame."
+      }
+    },
+    {
+      "at": "88AA46",
+      "count": 6,
+      "m": 8,
+      "x": 8,
+      "role": "Second tail-call transition",
+      "notes": {
+        "88AA48": "Set phase two.",
+        "88AA4A": "Clear the subphase before the service.",
+        "88AA52": "Tail call with $24. The instruction following this jump is not its return site."
+      }
+    },
+    {
+      "at": "88C02D",
+      "count": 14,
+      "m": 8,
+      "x": 8,
+      "role": "Coordinate gate",
+      "notes": {
+        "88C02F": "Nonzero +$03 skips the first comparison.",
+        "88C036": "Compare the two global words.",
+        "88C039": "Mismatch skips the request.",
+        "88C03B": "Switch back to byte A on equality.",
+        "88C03D": "Latch before submitting.",
+        "88C041": "Submit $23.",
+        "88C045": "Both A16 and A8 paths normalize to byte A.",
+        "88C049": "Arm the actor timer to forty on either comparison outcome."
+      }
+    },
+    {
+      "at": "808188",
+      "count": 7,
+      "m": 8,
+      "x": 8,
+      "role": "NMI queue consumer gate",
+      "notes": {
+        "808188": "Load first guard byte.",
+        "80818E": "If either guard is nonzero, skip the single queue poll.",
+        "808190": "Try to submit one pair.",
+        "808195": "Set both guards to $FF afterward."
+      }
+    },
+    {
+      "at": "8085B5",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Initial key sentinel",
+      "notes": {
+        "8085BB": "Store $FF at the primary shadow after the startup transfers."
+      }
+    },
+    {
+      "at": "808168",
+      "count": 17,
+      "m": 8,
+      "x": 8,
+      "role": "NMI entry context",
+      "notes": {
+        "808168": "Widen both registers and clear decimal arithmetic.",
+        "808172": "Install D=0 for the interrupt.",
+        "808174": "Use program bank $80 for NMI low memory and ports.",
+        "808175": "Narrow both widths before the queue gate and its local call."
+      }
+    },
+    {
+      "at": "808611",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "Local caller bypasses the outer wrapper",
+      "notes": {
+        "808613": "Direct JSR to $87B0 with selector $10 omits P and D save and restore.",
+        "808616": "Replace the clobbered Y with $FF.",
+        "808618": "Queue the fixed $FE command."
+      }
+    },
+    {
+      "at": "80E2E8",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "One writer enabling the request gate",
+      "notes": {
+        "80E2F0": "Set $00:1F26 to one after writing the state byte at $7F:8400."
+      }
+    },
+    {
+      "at": "80E3D7",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "One writer disabling the request gate",
+      "notes": {
+        "80E3D9": "Clear $00:1F26 using long addressing."
+      }
+    },
+    {
+      "at": "80D556",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "Regular actor dispatch",
+      "notes": {
+        "80D556": "Type 3 ID $5D identifies one caller of the long service.",
+        "80D55A": "Select a bank $80 bridge by doubled actor ID."
+      }
+    },
+    {
+      "at": "80FB98",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Actor return frame for the tail calls",
+      "notes": {
+        "80FB98": "This JSL creates the return address used by the actor and its tail calls.",
+        "80FB9C": "RTS rejoins the object scanner."
+      }
+    },
+    {
+      "at": "88A985",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Caller phase",
+      "notes": {
+        "88A987": "Jump by even primary phase without adding a return frame."
+      }
+    },
+    {
+      "at": "88A990",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Caller subphase",
+      "notes": {
+        "88A992": "Indexed jump again preserves the original long return."
+      }
+    },
+    {
+      "at": "88A9A1",
+      "count": 5,
+      "m": 8,
+      "x": 8,
+      "role": "Before request $23",
+      "notes": {
+        "88A9A3": "Advance the subphase before the eventual tail return.",
+        "88A9A7": "Clear receiver health."
+      }
+    },
+    {
+      "at": "88AA2B",
+      "count": 13,
+      "m": 8,
+      "x": 8,
+      "role": "Before request $24",
+      "notes": {
+        "88AA2D": "Nonzero remaining timer returns without either command.",
+        "88AA31": "Reload two visits.",
+        "88AA35": "Ignore health flag bit seven.",
+        "88AA39": "Exactly 32 selects the $24 route.",
+        "88AA3E": "Otherwise increment and restore the flag.",
+        "88AA42": "Tail to the independent queue service with $0C."
+      }
+    },
+    {
+      "at": "88AA56",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "No request this visit",
+      "notes": {
+        "88AA56": "Return directly to the same actor bridge."
+      }
+    },
+    {
+      "at": "8086C6",
+      "count": 37,
+      "m": 8,
+      "x": 8,
+      "role": "Transfer setup and synchronization",
+      "notes": {
+        "8086C6": "Save the command in direct scratch before widening indices.",
+        "8086CA": "Mask the low input key.",
+        "8086CD": "Save it as a word.",
+        "8086D0": "Add to its doubled value for a three-byte directory stride.",
+        "8086D3": "Fetch the pointer word by long indexed addressing.",
+        "8086D7": "Use the low fifteen bits as Y.",
+        "8086DE": "Set the low address word to $8000.",
+        "8086E7": "Add $89 to the relative bank.",
+        "8086EB": "TXA tests the low byte of three times the key in A8.",
+        "8086EC": "Zero skips queue clearing and the first command write.",
+        "8086F1": "Clear the 32-byte command ring backwards.",
+        "8086F7": "Reset the write cursor.",
+        "8086FA": "Reset the read cursor.",
+        "808704": "Wait until port two equals the expected acknowledgement.",
+        "808708": "Write the transfer command to port zero.",
+        "808710": "Compare the two low ports against the ready word.",
+        "808715": "Retry command until acknowledged.",
+        "808719": "Branch into the block header loop."
+      }
+    },
+    {
+      "at": "80871B",
+      "count": 8,
+      "m": 8,
+      "x": 16,
+      "role": "First byte of a nonempty transfer",
+      "notes": {
+        "80871B": "Read through the long source pointer with Y16.",
+        "80871E": "On crossing $8000, reset Y and advance the source bank.",
+        "808726": "Start the port sequence number at zero.",
+        "808728": "Join the word write."
+      }
+    },
+    {
+      "at": "80872A",
+      "count": 19,
+      "m": 8,
+      "x": 16,
+      "role": "Transfer loop control",
+      "notes": {
+        "80872B": "Fetch another byte and advance the source cursor.",
+        "808739": "Wait for the previous sequence number.",
+        "80873B": "Advance the byte token.",
+        "80873E": "Write token and byte as a single word to the low ports.",
+        "808743": "Count down in X16.",
+        "808744": "Continue until X reaches zero.",
+        "808749": "Wait for the last acknowledgement.",
+        "80874B": "CMP equality supplies carry for the next token calculation.",
+        "80874D": "Avoid passing zero to the header exchange."
+      }
+    },
+    {
+      "at": "80874F",
+      "count": 42,
+      "m": 8,
+      "x": 16,
+      "role": "Block handshake and control return",
+      "notes": {
+        "80874F": "Preserve the current token.",
+        "80875E": "X16 receives the two-byte count assembled with XBA.",
+        "808774": "Send the high destination byte.",
+        "808780": "Send its low byte.",
+        "808783": "Compare count against one.",
+        "808788": "Rotate carry into zero to form a one-byte continuation flag.",
+        "80878C": "Adding $7F sets overflow only for flag one.",
+        "80878E": "Restore the token without changing overflow.",
+        "808795": "Wait for the echoed token.",
+        "808797": "Branch on overflow to transfer a nonempty block.",
+        "808799": "On zero count X is zero. Narrowing indices also discards the high byte of Y.",
+        "80879D": "Reset expected acknowledgement to one.",
+        "8087A1": "RTS returns to the auxiliary loop or the caller of the primary worker."
+      }
+    },
+    {
+      "at": "808822",
+      "count": 20,
+      "m": 8,
+      "x": 8,
+      "role": "One queued command if acknowledged",
+      "notes": {
+        "808822": "Always operate in byte widths.",
+        "808824": "Read consumer cursor.",
+        "80882A": "Equality with producer cursor means empty.",
+        "808833": "Mismatched acknowledgement leaves queue and cursors unchanged.",
+        "808836": "Advance the expected acknowledgement before publishing.",
+        "80883D": "Copy the queued argument to port one.",
+        "808845": "Below $F0 skip the upper port setup.",
+        "808849": "Below $FE use the supplied argument on port three.",
+        "808850": "Commands $FE and $FF force port three to two.",
+        "808853": "Join the publish step."
+      }
+    },
+    {
+      "at": "808855",
+      "count": 9,
+      "m": 8,
+      "x": 8,
+      "role": "Publish queued command",
+      "notes": {
+        "808855": "Clear port two for commands $F0 through $FD.",
+        "808858": "Duplicate the argument on port three.",
+        "80885B": "Publish command to port zero after parameters.",
+        "808861": "Add two modulo 32, keeping even offsets.",
+        "808863": "Advance the consumer cursor.",
+        "808866": "Empty and busy paths return directly here."
+      }
+    },
+    {
+      "at": "808867",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Fixed command $FF",
+      "notes": {
+        "808867": "Force byte widths and branch to the queue writer retaining the caller argument in Y."
+      }
+    },
+    {
+      "at": "80886D",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Fixed command $FE",
+      "notes": {
+        "80886D": "Force byte widths and branch to the queue writer retaining the caller argument in Y."
+      }
+    },
+    {
+      "at": "808873",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Fixed command $F6",
+      "notes": {
+        "808873": "Force byte widths and branch to the queue writer retaining the caller argument in Y."
+      }
+    },
+    {
+      "at": "808879",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Fixed command $F0",
+      "notes": {
+        "808879": "Force byte widths and branch to the queue writer retaining the caller argument in Y."
+      }
+    },
+    {
+      "at": "80887F",
+      "count": 6,
+      "m": 8,
+      "x": 8,
+      "role": "Long two-argument queue wrapper",
+      "notes": {
+        "80887F": "Save X and Y in their incoming widths.",
+        "808881": "Save P after the register pushes.",
+        "808884": "Preserve the low Y argument by skipping $888B.",
+        "808887": "Restore the original register widths."
+      }
+    },
+    {
+      "at": "808888",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Register restore after queue write",
+      "notes": {
+        "808888": "Restore Y then X. Pulling them changes N and Z even after PLP.",
+        "80888A": "Long return to the caller, shown with byte indices."
+      }
+    },
+    {
+      "at": "80888B",
+      "count": 12,
+      "m": 8,
+      "x": 8,
+      "role": "Zero-argument and parameterized queue entry points",
+      "notes": {
+        "80888B": "Normalize widths for the zero-argument entry.",
+        "80888D": "Force argument zero.",
+        "80888F": "Direct entry here keeps Y. X receives the even producer offset.",
+        "808892": "Write command first.",
+        "808896": "Write argument second.",
+        "80889C": "Mask the new offset to five bits with bit zero cleared.",
+        "80889E": "Publish the producer cursor. There is no comparison with the consumer here.",
+        "8088A1": "Return the next cursor in A. X holds the unmasked old offset plus two and Y still holds the argument."
+      }
+    },
+    {
+      "at": "88C0F8",
+      "count": 13,
+      "m": 8,
+      "x": 8,
+      "role": "Full health gate before $24",
+      "notes": {
+        "88C0FA": "Test low seven health bits.",
+        "88C0FE": "Below 32 increments health and returns without issuing the command.",
+        "88C102": "Set subphase six before the call.",
+        "88C108": "Clear bit seven in +$34.",
+        "88C10C": "Submit $24.",
+        "88C110": "Run the following service unconditionally after return."
+      }
+    },
+    {
+      "at": "88C115",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "Still filling",
+      "notes": {
+        "88C115": "Increment the low health value.",
+        "88C118": "Store it with the high flag restored."
+      }
+    },
+    {
+      "at": "88C46D",
+      "count": 11,
+      "m": 8,
+      "x": 8,
+      "role": "Entrance request $2E",
+      "notes": {
+        "88C46D": "Initialize after SEP #$30.",
+        "88C47D": "Set primary phase four.",
+        "88C47F": "Reset subphase before submission.",
+        "88C483": "Submit $2E and return long."
+      }
+    },
+    {
+      "at": "88C59F",
+      "count": 11,
+      "m": 8,
+      "x": 8,
+      "role": "Countdown transition to $23",
+      "notes": {
+        "88C59F": "Count down the actor timer.",
+        "88C5A1": "A nonzero value returns directly.",
+        "88C5A5": "On expiry move to subphase two.",
+        "88C5B0": "Reload twenty before submitting.",
+        "88C5B4": "Issue $23 then return long."
+      }
+    },
+    {
+      "at": "88C68E",
+      "count": 21,
+      "m": 8,
+      "x": 8,
+      "role": "Countdown transition to $2A",
+      "notes": {
+        "88C690": "While the timer remains nonzero jump directly to presentation.",
+        "88C694": "On expiry submit $2A.",
+        "88C698": "Reload A explicitly for sequence three.",
+        "88C6A0": "Change primary phase to $0A.",
+        "88C6BC": "Continue by long tail call."
+      }
+    },
+    {
+      "at": "88CAE6",
+      "count": 10,
+      "m": 8,
+      "x": 8,
+      "role": "Request $2F before publishing a shared flag",
+      "notes": {
+        "88CAE6": "Increment shared state.",
+        "88CAEB": "Set secondary phase two.",
+        "88CAF3": "Call with $2F.",
+        "88CAF9": "Set $1F3F to one only after returning."
+      }
+    },
+    {
+      "at": "88CB88",
+      "count": 27,
+      "m": 8,
+      "x": 8,
+      "role": "Timed request $2B",
+      "notes": {
+        "88CB8A": "Return while the timer is nonzero.",
+        "88CB8E": "Select primary phase $10 before the call.",
+        "88CB96": "Submit $2B.",
+        "88CB9A": "Explicitly widen A after the service restores the byte mode.",
+        "88CB9F": "Store a word at +$1A.",
+        "88CBA5": "Reload the timer with sixteen.",
+        "88CBA7": "Clear $1F3F after returning."
+      }
+    },
+    {
+      "at": "88D437",
+      "count": 11,
+      "m": 8,
+      "x": 8,
+      "role": "Request $25 before sequence selection",
+      "notes": {
+        "88D439": "Advance tertiary phase to two.",
+        "88D441": "Complete the integer Y value $0588 with two byte stores.",
+        "88D445": "Issue $25.",
+        "88D449": "Reload A with six for the next service."
+      }
+    },
+    {
+      "at": "88D5E8",
+      "count": 19,
+      "m": 8,
+      "x": 8,
+      "role": "Request $23 and explicit argument three",
+      "notes": {
+        "88D5E8": "Decrement +$34.",
+        "88D5EC": "Nonzero takes the handler at $88:D618, bypassing this pair of requests.",
+        "88D602": "Run $23 to completion.",
+        "88D606": "Explicitly put three in Y after returning.",
+        "88D608": "Set A to $F5 without changing Y.",
+        "88D60A": "Enqueue the pair $F5 and three.",
+        "88D610": "Set shared state to ten before calling the next service."
+      }
+    },
+    {
+      "at": "88D6A4",
+      "count": 34,
+      "m": 8,
+      "x": 8,
+      "role": "Position threshold before $26",
+      "notes": {
+        "88D6A6": "Read integer player X as a word.",
+        "88D6A9": "Compare unsigned against $0BB8, decimal 3000.",
+        "88D6AC": "Narrow A without changing carry.",
+        "88D6AE": "Below threshold take the separate exit.",
+        "88D6B2": "Otherwise submit $26.",
+        "88D6B6": "Continue to the next long service.",
+        "88D6BC": "Advance tertiary phase to four.",
+        "88D6E5": "Widen indices for the next service.",
+        "88D6F4": "Narrow indices again.",
+        "88D6FC": "Both paths advance sequence before return."
+      }
+    },
+    {
+      "at": "88D7E6",
+      "count": 12,
+      "m": 8,
+      "x": 8,
+      "role": "Request $1A followed by an inherited argument",
+      "notes": {
+        "88D7E8": "Set actor phase four before submission.",
+        "88D7EC": "Request $1A. Its nonzero route returns Y low from the transfer cursor.",
+        "88D7F0": "This immediate three is loaded into A.",
+        "88D7F2": "The next LDA overwrites that three with $F5, leaving Y unchanged.",
+        "88D7F4": "The writer uses inherited Y as the argument.",
+        "88D7FA": "The later value three belongs to $1F7D.",
+        "88D7FF": "Set $1F81 to two."
+      }
+    },
+    {
+      "at": "8895DC",
+      "count": 23,
+      "m": 8,
+      "x": 8,
+      "role": "Countdown and shared gate before $23",
+      "notes": {
+        "8895DE": "Skip the optional request when the predecrement stays nonzero.",
+        "8895E2": "Expiry selects tertiary phase six.",
+        "8895E8": "Bank-zero gate must also be nonzero.",
+        "8895EC": "Submit $23.",
+        "8895F0": "All paths then widen A and X and clear carry.",
+        "889602": "Store the signed horizontal speed after the position comparison."
+      }
+    },
+    {
+      "at": "82C8F0",
+      "count": 11,
+      "m": 8,
+      "x": 8,
+      "role": "Transition request $1E",
+      "notes": {
+        "82C8F2": "Select primary phase four.",
+        "82C8FA": "Clear the shared selector byte.",
+        "82C8FF": "Submit $1E.",
+        "82C903": "Continue into another service.",
+        "82C907": "Advance sequence before returning."
+      }
+    },
+    {
+      "at": "81B5F8",
+      "count": 12,
+      "m": 8,
+      "x": 8,
+      "role": "Request $1E after health fill",
+      "notes": {
+        "81B5FC": "Fewer than 32 low health points returns directly.",
+        "81B606": "Advance the parent subphase to eight.",
+        "81B60B": "Zero gate skips only the request.",
+        "81B60F": "Submit $1E before the local return."
+      }
+    },
+    {
+      "at": "878BF8",
+      "count": 15,
+      "m": 8,
+      "x": 8,
+      "role": "Request $1E after a countdown",
+      "notes": {
+        "878BFA": "Nonzero timer returns immediately.",
+        "878C02": "Set primary phase four on expiry.",
+        "878C11": "Test $1F26 before the request.",
+        "878C15": "Submit $1E, then return."
+      }
+    },
+    {
+      "at": "88C667",
+      "count": 18,
+      "m": 8,
+      "x": 8,
+      "role": "Health threshold before $2A",
+      "notes": {
+        "88C66B": "Skip filling on even frame counts.",
+        "88C67C": "Below 32 retain the current subphase.",
+        "88C680": "Select subphase $0C on reaching 32.",
+        "88C684": "Set thirty visits before the command.",
+        "88C68A": "All paths continue to presentation."
+      }
+    },
+    {
+      "at": "88CB77",
+      "count": 9,
+      "m": 8,
+      "x": 8,
+      "role": "Health threshold before $2B",
+      "notes": {
+        "88CB79": "Below 32 skip the transition.",
+        "88CB7D": "Select subphase ten.",
+        "88CB81": "Arm the thirty-visit countdown."
+      }
+    },
+    {
+      "at": "82C8DE",
+      "count": 8,
+      "m": 8,
+      "x": 8,
+      "role": "Gate for $1E",
+      "notes": {
+        "82C8E0": "Equality with 32 selects the transition.",
+        "82C8E5": "Otherwise increase health and restore the flag.",
+        "82C8ED": "Skip the request and advance sequence."
+      }
+    },
+    {
+      "at": "88C58C",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Actor subphase table for $23 and $2A",
+      "notes": {
+        "88C58E": "Jump through the table at $C591 using the subphase byte offset."
+      }
+    },
+    {
+      "at": "88CAD1",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Actor subphase table for $2F and $2B",
+      "notes": {
+        "88CAD3": "Call the selected subphase via the word table at $CADA.",
+        "88CAD6": "Present on return."
+      }
+    }
+  ],
+  "pointers": [
+    {
+      "at": "8087AB",
+      "width": 2,
+      "target": "8087B0",
+      "use": "8087AA",
+      "meaning": "Local byte-oriented request worker.",
+      "bank": "80"
+    },
+    {
+      "at": "8087BE",
+      "width": 2,
+      "target": "8087D6",
+      "use": "8087BD",
+      "meaning": "Process auxiliary keys first.",
+      "bank": "80"
+    },
+    {
+      "at": "8087C8",
+      "width": 2,
+      "target": "8086C6",
+      "use": "8087C7",
+      "meaning": "Tail for the primary transfer.",
+      "bank": "80"
+    },
+    {
+      "at": "8087D4",
+      "width": 2,
+      "target": "80888B",
+      "use": "8087D3",
+      "meaning": "Equal-key control path with a zero argument.",
+      "bank": "80"
+    },
+    {
+      "at": "8087E1",
+      "width": 2,
+      "target": "8086C6",
+      "use": "8087E0",
+      "meaning": "Run one auxiliary transfer.",
+      "bank": "80"
+    },
+    {
+      "at": "8087F3",
+      "width": 2,
+      "target": "8087F8",
+      "use": "8087F2",
+      "meaning": "Neighboring parameterized worker.",
+      "bank": "80"
+    },
+    {
+      "at": "808806",
+      "width": 2,
+      "target": "8087D6",
+      "use": "808805",
+      "meaning": "Shared auxiliary loop.",
+      "bank": "80"
+    },
+    {
+      "at": "808812",
+      "width": 2,
+      "target": "80888F",
+      "use": "808811",
+      "meaning": "Queue the saved parameter.",
+      "bank": "80"
+    },
+    {
+      "at": "808820",
+      "width": 2,
+      "target": "80888F",
+      "use": "80881F",
+      "meaning": "Equal-key queue path.",
+      "bank": "80"
+    },
+    {
+      "at": "8087B4",
+      "width": 2,
+      "target": "86806B",
+      "use": "8087B3",
+      "meaning": "Selector to byte displacement. Absolute indexed operand with DB=$86.",
+      "bank": "86"
+    },
+    {
+      "at": "8087B8",
+      "width": 2,
+      "target": "86807B",
+      "use": "8087B7",
+      "meaning": "Primary control key by displacement. Absolute indexed operand with DB=$86.",
+      "bank": "86"
+    },
+    {
+      "at": "8087D7",
+      "width": 2,
+      "target": "86807C",
+      "use": "8087D6",
+      "meaning": "Auxiliary control list, starting one byte beyond the primary. Absolute indexed operand with DB=$86.",
+      "bank": "86"
+    },
+    {
+      "at": "8087FC",
+      "width": 2,
+      "target": "86806B",
+      "use": "8087FB",
+      "meaning": "Parameterized variant selector lookup. Absolute indexed operand with DB=$86.",
+      "bank": "86"
+    },
+    {
+      "at": "808800",
+      "width": 2,
+      "target": "86807B",
+      "use": "8087FF",
+      "meaning": "Parameterized variant primary lookup. Absolute indexed operand with DB=$86.",
+      "bank": "86"
+    },
+    {
+      "at": "83B2E4",
+      "width": 3,
+      "target": "8087A2",
+      "use": "83B2E3",
+      "meaning": "JSL request $1E. Offset $64 selects a nonzero primary and 2 auxiliary transfers."
+    },
+    {
+      "at": "81C456",
+      "width": 3,
+      "target": "8087A2",
+      "use": "81C455",
+      "meaning": "JSL request $2E. Offset $AA selects a nonzero primary and 1 auxiliary transfer."
+    },
+    {
+      "at": "8791FF",
+      "width": 3,
+      "target": "8087A2",
+      "use": "8791FE",
+      "meaning": "JSL request $2E. Offset $AA selects a nonzero primary and 1 auxiliary transfer."
+    },
+    {
+      "at": "8792FF",
+      "width": 3,
+      "target": "8087A2",
+      "use": "8792FE",
+      "meaning": "JSL request $1E. Offset $64 selects a nonzero primary and 2 auxiliary transfers."
+    },
+    {
+      "at": "879649",
+      "width": 3,
+      "target": "8087A2",
+      "use": "879648",
+      "meaning": "JSL request $1C. Offset $5A selects a nonzero primary and 3 auxiliary transfers."
+    },
+    {
+      "at": "818CA6",
+      "width": 3,
+      "target": "8087A2",
+      "use": "818CA5",
+      "meaning": "JSL request $21. Offset $72 selects a nonzero primary and 4 auxiliary transfers."
+    },
+    {
+      "at": "889D67",
+      "width": 3,
+      "target": "8087A2",
+      "use": "889D66",
+      "meaning": "JSL request $1E. Offset $64 selects a nonzero primary and 2 auxiliary transfers."
+    },
+    {
+      "at": "88A9C2",
+      "width": 3,
+      "target": "8087A2",
+      "use": "88A9C1",
+      "meaning": "JML request $23. Offset $7B selects a nonzero primary and 3 auxiliary transfers."
+    },
+    {
+      "at": "88AA53",
+      "width": 3,
+      "target": "8087A2",
+      "use": "88AA52",
+      "meaning": "JML request $24. Offset $80 selects a nonzero primary and 2 auxiliary transfers."
+    },
+    {
+      "at": "88C042",
+      "width": 3,
+      "target": "8087A2",
+      "use": "88C041",
+      "meaning": "JSL request $23. Offset $7B selects a nonzero primary and 3 auxiliary transfers."
+    },
+    {
+      "at": "879651",
+      "width": 3,
+      "target": "80887F",
+      "use": "879650",
+      "meaning": "Additional queue command with Y=$03 after the $1C request."
+    },
+    {
+      "at": "808191",
+      "width": 2,
+      "target": "808822",
+      "use": "808190",
+      "meaning": "Service a pending two-byte command.",
+      "bank": "80"
+    },
+    {
+      "at": "808614",
+      "width": 2,
+      "target": "8087B0",
+      "use": "808613",
+      "meaning": "Bank $80 local call bypasses the long entry.",
+      "bank": "80"
+    },
+    {
+      "at": "808619",
+      "width": 2,
+      "target": "80886D",
+      "use": "808618",
+      "meaning": "Fixed command queue after the direct request.",
+      "bank": "80"
+    },
+    {
+      "at": "80F9AD",
+      "width": 2,
+      "target": "80FB98",
+      "use": "80D55A",
+      "meaning": "Type 3 table $F8F3 plus twice $5D.",
+      "bank": "80"
+    },
+    {
+      "at": "80FB99",
+      "width": 3,
+      "target": "88A985",
+      "use": "80FB98",
+      "meaning": "Caller chain for the two JML entries."
+    },
+    {
+      "at": "88A98A",
+      "width": 2,
+      "target": "88A990",
+      "use": "88A987",
+      "meaning": "Introduction. Offset $00 in a program-bank word table.",
+      "bank": "88"
+    },
+    {
+      "at": "88A98C",
+      "width": 2,
+      "target": "88AA57",
+      "use": "88A987",
+      "meaning": "Following phase. Offset $02 in a program-bank word table.",
+      "bank": "88"
+    },
+    {
+      "at": "88A98E",
+      "width": 2,
+      "target": "88ABE0",
+      "use": "88A987",
+      "meaning": "Later actor phase. Offset $04 in a program-bank word table.",
+      "bank": "88"
+    },
+    {
+      "at": "88A995",
+      "width": 2,
+      "target": "88A9A1",
+      "use": "88A992",
+      "meaning": "Start and request $23. Offset $00 in a program-bank word table.",
+      "bank": "88"
+    },
+    {
+      "at": "88A997",
+      "width": 2,
+      "target": "88A9C5",
+      "use": "88A992",
+      "meaning": "Next entrance step. Offset $02 in a program-bank word table.",
+      "bank": "88"
+    },
+    {
+      "at": "88A999",
+      "width": 2,
+      "target": "88A9E0",
+      "use": "88A992",
+      "meaning": "Secondary step four. Offset $04 in a program-bank word table.",
+      "bank": "88"
+    },
+    {
+      "at": "88A99B",
+      "width": 2,
+      "target": "88A9FB",
+      "use": "88A992",
+      "meaning": "Timed step six. Offset $06 in a program-bank word table.",
+      "bank": "88"
+    },
+    {
+      "at": "88A99D",
+      "width": 2,
+      "target": "88AA1C",
+      "use": "88A992",
+      "meaning": "Start fill. Offset $08 in a program-bank word table.",
+      "bank": "88"
+    },
+    {
+      "at": "88A99F",
+      "width": 2,
+      "target": "88AA2B",
+      "use": "88A992",
+      "meaning": "Fill and request $24 at 32. Offset $0A in a program-bank word table.",
+      "bank": "88"
+    },
+    {
+      "at": "88AA43",
+      "width": 3,
+      "target": "8088CD",
+      "use": "88AA42",
+      "meaning": "Separate service while the gauge fills."
+    },
+    {
+      "at": "8086D4",
+      "width": 3,
+      "target": "898000",
+      "use": "8086D3",
+      "meaning": "Long indexed control-directory base with stride three. No pointed content is included."
+    },
+    {
+      "at": "8086E3",
+      "width": 3,
+      "target": "898002",
+      "use": "8086E2",
+      "meaning": "Long indexed bank field at offset two in each directory entry."
+    },
+    {
+      "at": "808885",
+      "width": 2,
+      "target": "80888F",
+      "use": "808884",
+      "meaning": "Local queue write preserving the Y argument.",
+      "bank": "80"
+    },
+    {
+      "at": "88D60B",
+      "width": 3,
+      "target": "80887F",
+      "use": "88D60A",
+      "meaning": "Long queue wrapper with Y explicitly loaded to three."
+    },
+    {
+      "at": "88D7F5",
+      "width": 3,
+      "target": "80887F",
+      "use": "88D7F4",
+      "meaning": "Long queue wrapper with Y carried from the just-completed request."
+    },
+    {
+      "at": "88C591",
+      "width": 2,
+      "target": "88C59F",
+      "use": "88C58E",
+      "meaning": "Offset zero enters the request $23 countdown.",
+      "bank": "88"
+    },
+    {
+      "at": "88C59B",
+      "width": 2,
+      "target": "88C667",
+      "use": "88C58E",
+      "meaning": "Offset ten reaches the health threshold check.",
+      "bank": "88"
+    },
+    {
+      "at": "88C59D",
+      "width": 2,
+      "target": "88C68E",
+      "use": "88C58E",
+      "meaning": "Offset twelve reaches the request $2A countdown.",
+      "bank": "88"
+    },
+    {
+      "at": "88CADA",
+      "width": 2,
+      "target": "88CAE6",
+      "use": "88CAD3",
+      "meaning": "Offset zero enters the $2F request.",
+      "bank": "88"
+    },
+    {
+      "at": "88CAE4",
+      "width": 2,
+      "target": "88CB88",
+      "use": "88CAD3",
+      "meaning": "Offset ten enters the $2B countdown.",
+      "bank": "88"
+    },
+    {
+      "at": "88C10D",
+      "width": 3,
+      "target": "8087A2",
+      "use": "88C10C",
+      "meaning": "JSL request $24. Offset $80 selects a nonzero primary and 2 auxiliary transfers."
+    },
+    {
+      "at": "88C484",
+      "width": 3,
+      "target": "8087A2",
+      "use": "88C483",
+      "meaning": "JSL request $2E. Offset $AA selects a nonzero primary and 1 auxiliary transfer."
+    },
+    {
+      "at": "88C5B5",
+      "width": 3,
+      "target": "8087A2",
+      "use": "88C5B4",
+      "meaning": "JSL request $23. Offset $7B selects a nonzero primary and 3 auxiliary transfers."
+    },
+    {
+      "at": "88C695",
+      "width": 3,
+      "target": "8087A2",
+      "use": "88C694",
+      "meaning": "JSL request $2A. Offset $98 selects a nonzero primary and 4 auxiliary transfers."
+    },
+    {
+      "at": "88CAF4",
+      "width": 3,
+      "target": "8087A2",
+      "use": "88CAF3",
+      "meaning": "JSL request $2F. Offset $AD selects a nonzero primary and 1 auxiliary transfer."
+    },
+    {
+      "at": "88CB97",
+      "width": 3,
+      "target": "8087A2",
+      "use": "88CB96",
+      "meaning": "JSL request $2B. Offset $9E selects a nonzero primary and 1 auxiliary transfer."
+    },
+    {
+      "at": "88D446",
+      "width": 3,
+      "target": "8087A2",
+      "use": "88D445",
+      "meaning": "JSL request $25. Offset $84 selects a nonzero primary and 3 auxiliary transfers."
+    },
+    {
+      "at": "88D603",
+      "width": 3,
+      "target": "8087A2",
+      "use": "88D602",
+      "meaning": "JSL request $23. Offset $7B selects a nonzero primary and 3 auxiliary transfers."
+    },
+    {
+      "at": "88D6B3",
+      "width": 3,
+      "target": "8087A2",
+      "use": "88D6B2",
+      "meaning": "JSL request $26. Offset $89 selects a nonzero primary and 1 auxiliary transfer."
+    },
+    {
+      "at": "88D7ED",
+      "width": 3,
+      "target": "8087A2",
+      "use": "88D7EC",
+      "meaning": "JSL request $1A. Offset $50 selects a nonzero primary and 3 auxiliary transfers."
+    },
+    {
+      "at": "8895ED",
+      "width": 3,
+      "target": "8087A2",
+      "use": "8895EC",
+      "meaning": "JSL request $23. Offset $7B selects a nonzero primary and 3 auxiliary transfers."
+    },
+    {
+      "at": "82C900",
+      "width": 3,
+      "target": "8087A2",
+      "use": "82C8FF",
+      "meaning": "JSL request $1E. Offset $64 selects a nonzero primary and 2 auxiliary transfers."
+    },
+    {
+      "at": "81B610",
+      "width": 3,
+      "target": "8087A2",
+      "use": "81B60F",
+      "meaning": "JSL request $1E. Offset $64 selects a nonzero primary and 2 auxiliary transfers."
+    },
+    {
+      "at": "878C16",
+      "width": 3,
+      "target": "8087A2",
+      "use": "878C15",
+      "meaning": "JSL request $1E. Offset $64 selects a nonzero primary and 2 auxiliary transfers."
+    }
+  ],
+  "fields": [
+    {
+      "base": "Low WRAM with D zero where required",
+      "offset": "$0000",
+      "size": 2,
+      "meaning": "Main or auxiliary key zero-extended from A during transfer setup. Added to twice itself for the three-byte directory index.",
+      "refs": [
+        "8086CA",
+        "8086CD",
+        "8086D0"
+      ]
+    },
+    {
+      "base": "Low WRAM with D zero where required",
+      "offset": "$0002",
+      "size": 1,
+      "meaning": "Current transfer command. The normal and auxiliary paths pass $FA and $F9 respectively.",
+      "refs": [
+        "8087C5",
+        "8087DE",
+        "8086C6",
+        "808706"
+      ]
+    },
+    {
+      "base": "Low WRAM with D zero where required",
+      "offset": "$0004",
+      "size": 1,
+      "meaning": "Neighboring entry saves Y here and later consumes only the low byte. If called with X16 the initial STY also covers $0005.",
+      "refs": [
+        "8087F0",
+        "80880D",
+        "80881B"
+      ]
+    },
+    {
+      "base": "Low WRAM with D zero where required",
+      "offset": "$0010",
+      "size": 3,
+      "meaning": "Long transfer pointer with low word $8000 and bank formed by adding $89 to the directory bank field. Y is the fifteen-bit cursor.",
+      "refs": [
+        "8086DE",
+        "8086E7",
+        "8086E9",
+        "80871B",
+        "808723",
+        "808750",
+        "808759"
+      ]
+    },
+    {
+      "base": "Bank $7E WRAM",
+      "offset": "$7EFFFD",
+      "size": 1,
+      "meaning": "Last primary key, initialized to $FF. Nonzero route headers always replace it. Only zero headers compare X low against it.",
+      "refs": [
+        "8085BB",
+        "8087C1",
+        "8087CB",
+        "808809",
+        "808815"
+      ]
+    },
+    {
+      "base": "Bank $7E WRAM",
+      "offset": "$7EFFFE",
+      "size": 1,
+      "meaning": "Expected acknowledgement byte, reset to one at the end of a transfer and incremented after a queue poll is accepted.",
+      "refs": [
+        "8086FD",
+        "808701",
+        "80879D",
+        "80882F",
+        "808835",
+        "808836"
+      ]
+    },
+    {
+      "base": "Low WRAM with D zero where required",
+      "offset": "$0B72",
+      "size": 32,
+      "meaning": "Sixteen two-byte entries at even offsets. Byte zero is a command and byte one an argument. A nonzero transfer key clears all 32 bytes.",
+      "refs": [
+        "8086F1",
+        "808892",
+        "808896",
+        "80883A",
+        "808840"
+      ]
+    },
+    {
+      "base": "Low WRAM with D zero where required",
+      "offset": "$0BA3",
+      "size": 1,
+      "meaning": "Producer byte cursor, incremented by two modulo 32. No full-queue guard in the writer.",
+      "refs": [
+        "8086F7",
+        "80888F",
+        "80889C",
+        "80889E",
+        "808827"
+      ]
+    },
+    {
+      "base": "Low WRAM with D zero where required",
+      "offset": "$0BA4",
+      "size": 1,
+      "meaning": "Consumer byte cursor. Equal cursors skip work. Busy acknowledgements leave it unchanged.",
+      "refs": [
+        "8086FA",
+        "808824",
+        "80882A",
+        "808833",
+        "808861",
+        "808863"
+      ]
+    },
+    {
+      "base": "Low WRAM with D zero where required",
+      "offset": "$0B9D",
+      "size": 1,
+      "meaning": "First NMI queue guard, ORed with the second and later set to $FF.",
+      "refs": [
+        "808188",
+        "80818B",
+        "80818E",
+        "808195"
+      ]
+    },
+    {
+      "base": "Low WRAM with D zero where required",
+      "offset": "$0BA0",
+      "size": 1,
+      "meaning": "Second NMI queue guard. Both bytes must be zero to run one poll.",
+      "refs": [
+        "80818B",
+        "80818E",
+        "808198"
+      ]
+    },
+    {
+      "base": "Low WRAM with D zero where required",
+      "offset": "$1F26",
+      "size": 1,
+      "meaning": "Nonzero allows requests in the shown entrances and player transition. Several other callers have different local conditions.",
+      "refs": [
+        "83B2DC",
+        "81C44E",
+        "8791F7",
+        "8792F7",
+        "818C8F",
+        "889D5F",
+        "80E2F0",
+        "80E3D9",
+        "8895E4",
+        "81B608",
+        "878C0E"
+      ]
+    },
+    {
+      "base": "Low WRAM with D zero where required",
+      "offset": "$1F7A",
+      "size": 1,
+      "meaning": "Stage number. Compared with nine for fortress exit and optional player transition.",
+      "refs": [
+        "87963F",
+        "879642",
+        "818C95",
+        "818C9A"
+      ]
+    },
+    {
+      "base": "Low WRAM with D zero where required",
+      "offset": "$1FA0",
+      "size": 1,
+      "meaning": "For stages one through eight, a nonzero byte suppresses the player transition request.",
+      "refs": [
+        "818C9E",
+        "818CA1"
+      ]
+    },
+    {
+      "base": "CPU-side APU I/O",
+      "offset": "$2140",
+      "size": 1,
+      "meaning": "Transfer command, token or queued command. Echo polling reads this port.",
+      "refs": [
+        "808708",
+        "808736",
+        "80878F",
+        "808792",
+        "80885B"
+      ]
+    },
+    {
+      "base": "CPU-side APU I/O",
+      "offset": "$2141",
+      "size": 1,
+      "meaning": "Upper byte in transfer word writes, continuation flag on a header and argument on a queued command.",
+      "refs": [
+        "80873E",
+        "808789",
+        "80883D"
+      ]
+    },
+    {
+      "base": "CPU-side APU I/O",
+      "offset": "$2142",
+      "size": 1,
+      "meaning": "Acknowledgement input for readiness checks. Output carries low destination byte during header transfer.",
+      "refs": [
+        "808701",
+        "808780",
+        "80882C",
+        "80884B",
+        "808855"
+      ]
+    },
+    {
+      "base": "CPU-side APU I/O",
+      "offset": "$2143",
+      "size": 1,
+      "meaning": "High destination byte for block setup. Upper queued-command parameter for commands starting at $F0.",
+      "refs": [
+        "808774",
+        "808850",
+        "808858"
+      ]
+    },
+    {
+      "base": "Entrance actor direct page",
+      "offset": "+$34",
+      "size": 1,
+      "meaning": "Actor countdown resumes immediately through the original direct page when the long request returns.",
+      "refs": [
+        "81C446",
+        "81C459",
+        "879202"
+      ]
+    },
+    {
+      "base": "Actor at $88:C02D",
+      "offset": "+$03",
+      "size": 1,
+      "meaning": "Latched on matching coordinate words before the selector $23 request.",
+      "refs": [
+        "88C02D",
+        "88C03D"
+      ]
+    },
+    {
+      "base": "Actor at $88:C02D",
+      "offset": "+$33",
+      "size": 1,
+      "meaning": "Reloaded to forty on both outcomes of that coordinate check.",
+      "refs": [
+        "88C047",
+        "88C049"
+      ]
+    },
+    {
+      "base": "Type 3 actor $5D direct page",
+      "offset": "+$01",
+      "size": 1,
+      "meaning": "Primary byte offset into the three phase words. Set to two before request $24.",
+      "refs": [
+        "88A985",
+        "88A987",
+        "88AA48"
+      ]
+    },
+    {
+      "base": "Type 3 actor $5D direct page",
+      "offset": "+$02",
+      "size": 1,
+      "meaning": "Even offset into the six entrance words. Offset zero requests $23 and offset ten can request $24.",
+      "refs": [
+        "88A990",
+        "88A992",
+        "88A9A3",
+        "88AA4A"
+      ]
+    },
+    {
+      "base": "Type 3 actor $5D direct page",
+      "offset": "+$27",
+      "size": 1,
+      "meaning": "Low seven bits count health to 32. Bit seven is set on each increment.",
+      "refs": [
+        "88A9A7",
+        "88AA33",
+        "88AA35",
+        "88AA37",
+        "88AA3C",
+        "88AA3E"
+      ]
+    },
+    {
+      "base": "Type 3 actor $5D direct page",
+      "offset": "+$3B",
+      "size": 1,
+      "meaning": "Predecremented fill timer reloaded to two before the terminal count comparison.",
+      "refs": [
+        "88AA2B",
+        "88AA31"
+      ]
+    },
+    {
+      "base": "Actor at $88:C58E",
+      "offset": "+$33",
+      "size": 1,
+      "meaning": "Actor timer for the $23 request and the later $2A transition. The second wait starts at thirty on reaching 32 low health points.",
+      "refs": [
+        "88C59F",
+        "88C5B0",
+        "88C684",
+        "88C68E"
+      ]
+    },
+    {
+      "base": "Actor at $88:CAD3",
+      "offset": "+$33",
+      "size": 1,
+      "meaning": "Thirty visits before $2B, reloaded to sixteen after the service.",
+      "refs": [
+        "88CB81",
+        "88CB88",
+        "88CBA5"
+      ]
+    },
+    {
+      "base": "Low WRAM with D zero where required",
+      "offset": "$1F3F",
+      "size": 1,
+      "meaning": "Set to one after $2F, cleared after $2B in this controller.",
+      "refs": [
+        "88CAF9",
+        "88CBA7"
+      ]
+    },
+    {
+      "base": "Low WRAM with D zero where required",
+      "offset": "$0BAD",
+      "size": 2,
+      "meaning": "Integer player X. One request compares against decimal 3000, another controller reads it again after $23.",
+      "refs": [
+        "88D6A6",
+        "88D6A9",
+        "8895FA",
+        "889604"
+      ]
+    },
+    {
+      "base": "Actor at $88:D5E8",
+      "offset": "+$34",
+      "size": 1,
+      "meaning": "The zero countdown selects both $23 and the following command with an explicit Y parameter.",
+      "refs": [
+        "88D5E8",
+        "88D5EA",
+        "88D5EC"
+      ]
+    },
+    {
+      "base": "Low WRAM with D zero where required",
+      "offset": "$1F7D",
+      "size": 1,
+      "meaning": "Receives three after the command pair, independent of the argument actually submitted at $88:D7F4.",
+      "refs": [
+        "88D7F8",
+        "88D7FA"
+      ]
+    }
+  ],
+  "gaps": [
+    "All 24 indexed direct sites were checked. The index is not a census of every possible caller. None of the twelve sampled selectors takes the zero-header fallback that uses inherited X low. No direct bank $80 call to $87E8 was established. Its byte-width entry is illustrative.",
+    "DB $86 is the startup convention. $87A2 itself does not set DB. Direct callers of $87B0 must already supply suitable direct page and data bank. A wider incoming index loses its high byte at SEP #$30, even though PLP later restores the width.",
+    "The command audit tool discusses Rev 1. The selector offsets, callers, queue gates and port control shown here were read from this revision. No payload content, actual acknowledgement timing or playback was inspected. No hardware, emulator or host execution was performed.",
+    "The value of Y passed through $88:D7F4 was not measured. The instruction stream does not force it to three. No content was read to resolve the final transfer cursor."
+  ]
+}

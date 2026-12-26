@@ -1,0 +1,1084 @@
+{
+  "id": "x3-pool-f49b-17",
+  "game": "X3",
+  "title": "Ride Armor field modules and collection scheduling",
+  "summary": "X3 USA SHA-1 B226F7EC59283B05C1E276E2F433893F45027CAC. The type 0 item table selects ID $17 for three Ride Armor modules. I checked each seven-byte record against the matching events/native.json. Stage $03 index 36 at $3C:D9CA has Frog mask $08 at (2624,2516). Stage $04 index 61 at $3C:DE53 has Kangaroo mask $02 at (2864,852). Stage $06 index 15 at $3C:E531 has Hawk mask $04 at (976,1188). Only overlap with the requested ownership bits suppresses the item. Chimera possession is not required here. Collection writes the mask immediately, keeps the collector scheduled under the restricted item scan, counts 16 admitted updates, then releases the gates and retires on distinct visits.",
+  "sources": [
+    "docs/levels/native-spatial-triggers.md",
+    "XSharp/Engine/Entities/Items/RideArmorModule.cs",
+    "XSharp.Tests/X3RideArmorModuleTests.cs",
+    "XSharp.LevelSandbox/Assets/Levels/X3/03.xlevel",
+    "XSharp.LevelSandbox/Assets/Levels/X3/04.xlevel",
+    "XSharp.LevelSandbox/Assets/Levels/X3/06.xlevel"
+  ],
+  "blocks": [
+    {
+      "at": "80DAA0",
+      "count": 16,
+      "m": 8,
+      "x": 8,
+      "role": "Ordinary item scheduling covers sixteen $30-byte slots.",
+      "notes": {
+        "80DAA2": "Begin at $1518.",
+        "80DAA5": "Install the item as direct page.",
+        "80DAA6": "Use byte A and byte indexes.",
+        "80DAAA": "Skip empty items.",
+        "80DAAC": "Dispatch the slot through the coordinate snapshot.",
+        "80DAAF": "Recheck the item mode after the handler returns.",
+        "80DAB2": "A newly collected module can redirect the rest of this scan.",
+        "80DAB4": "Use word A with carry clear.",
+        "80DAB7": "Add one item stride.",
+        "80DABA": "Stop before $1818.",
+        "80DABD": "Loop on unsigned lower."
+      }
+    },
+    {
+      "at": "80DAC2",
+      "count": 9,
+      "m": 8,
+      "x": 8,
+      "role": "Restricted item scheduling selects active items with status bit 7.",
+      "notes": {
+        "80DAC4": "Begin at the same first slot.",
+        "80DAC8": "Force byte widths for the status check.",
+        "80DACC": "Empty slots advance without dispatch.",
+        "80DACE": "A nonnegative status branches around the controller.",
+        "80DAD0": "Negative status reaches the shared dispatcher after the coordinate snapshot.",
+        "80DAD3": "Continue through the restricted mode check."
+      }
+    },
+    {
+      "at": "80DAD5",
+      "count": 12,
+      "m": 8,
+      "x": 8,
+      "role": "The scan can switch back immediately when collection unfreezes the pool.",
+      "notes": {
+        "80DAD7": "Test the sign of +$0E for a separate submission service.",
+        "80DAD9": "This path does not run the item controller.",
+        "80DADD": "Reload the mode after each slot.",
+        "80DAE0": "Zero returns to the ordinary advance path.",
+        "80DAE5": "Advance by the common stride.",
+        "80DAE8": "Use the same upper bound."
+      }
+    },
+    {
+      "at": "80DAF0",
+      "count": 12,
+      "m": 8,
+      "x": 8,
+      "role": "The two modes share a bank-$80 word table for type zero.",
+      "notes": {
+        "80DAF0": "Use word A for the ordinary position snapshot.",
+        "80DAF4": "Copy X to +$22.",
+        "80DAF8": "Copy Y to +$24.",
+        "80DAFA": "Restricted dispatch rejoins here with byte A already selected.",
+        "80DAFE": "Clear bit 7 of +$0E.",
+        "80DB00": "Read the type 0 ID.",
+        "80DB02": "Double $17 to $2E.",
+        "80DB04": "Read $80:F4C9 and jump in the same program bank."
+      }
+    },
+    {
+      "at": "80F51D",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Item $17 bridge.",
+      "notes": {
+        "80F51D": "Call the bank-$01 controller with the current slot as direct page.",
+        "80F521": "Return to the near caller of the item dispatcher."
+      }
+    },
+    {
+      "at": "01F0F5",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "The phase is already an even byte offset.",
+      "notes": {
+        "01F0F5": "Read +$01 in byte X.",
+        "01F0F7": "Call initialization, active control or retirement through the program bank.",
+        "01F0FA": "Return across banks to the bridge."
+      }
+    },
+    {
+      "at": "01F101",
+      "count": 5,
+      "m": 8,
+      "x": 8,
+      "role": "Suppress a module if any requested bit is already owned.",
+      "notes": {
+        "01F101": "Read the complete placement mask.",
+        "01F103": "Test its overlap with $1FD7, independently of the other models.",
+        "01F106": "Zero permits setup.",
+        "01F108": "Clear only the slot header and control words. This bypasses event-link release.",
+        "01F10C": "Return without an active phase."
+      }
+    },
+    {
+      "at": "01F10D",
+      "count": 29,
+      "m": 8,
+      "x": 8,
+      "role": "Initialize a new module and distinguish the exact placement masks.",
+      "notes": {
+        "01F10F": "Set outer phase two.",
+        "01F111": "Clear the control byte.",
+        "01F113": "Start without the alternate retrieval box.",
+        "01F119": "Save the shared resource selector.",
+        "01F11B": "Read the current stage.",
+        "01F11E": "The ordinary data bank gives $20 for the three stage entries.",
+        "01F128": "Combine the shared attribute byte with the stage mask.",
+        "01F12B": "Set current attributes.",
+        "01F12D": "Save the same byte at +$2F.",
+        "01F12F": "Widen A for the box address.",
+        "01F134": "Install $D8A2 in the ordinary data bank.",
+        "01F136": "Return to byte A.",
+        "01F138": "Submit the starting position.",
+        "01F13E": "Set the shared group selector.",
+        "01F140": "Use exact byte comparisons for state selection.",
+        "01F144": "Mask one selects zero. This is outside the three static placements.",
+        "01F148": "Mask two selects five.",
+        "01F14C": "Mask four selects six.",
+        "01F14E": "Other values including eight select seven.",
+        "01F150": "Join the shared setup call."
+      }
+    },
+    {
+      "at": "01F152",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Selector for mask one.",
+      "notes": {
+        "01F152": "Use selector zero."
+      }
+    },
+    {
+      "at": "01F156",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Kangaroo selector.",
+      "notes": {
+        "01F156": "Use selector five."
+      }
+    },
+    {
+      "at": "01F15A",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Hawk selector and common exit.",
+      "notes": {
+        "01F15A": "Use selector six.",
+        "01F15C": "Initialize the chosen state.",
+        "01F160": "Finish before any physics step."
+      }
+    },
+    {
+      "at": "01F161",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "Every active update starts with the camera retention test.",
+      "notes": {
+        "01F161": "Check the wider camera window before any action.",
+        "01F165": "Carry clear admits the update.",
+        "01F167": "Clear the event-link byte if present and release this slot.",
+        "01F16B": "The offscreen service returns byte A and word indexes. Only returns follow."
+      }
+    },
+    {
+      "at": "01F16C",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "Refresh the bounds and select an action.",
+      "notes": {
+        "01F16C": "Choose the ordinary or retrieval box.",
+        "01F16F": "Read the even action byte.",
+        "01F171": "Select start, falling, supported or collection.",
+        "01F174": "Return to the phase handler."
+      }
+    },
+    {
+      "at": "01F17D",
+      "count": 11,
+      "m": 8,
+      "x": 8,
+      "role": "Action zero has a separate setup update.",
+      "notes": {
+        "01F17D": "Test the initial substate.",
+        "01F17F": "A nonzero substate proceeds to the motion gate.",
+        "01F181": "Mark initialization complete.",
+        "01F183": "Widen the accumulator for both velocity clears.",
+        "01F185": "Zero horizontal velocity.",
+        "01F187": "Zero vertical velocity.",
+        "01F18D": "Set downward acceleration $37, decimal 55 subpixels per update squared.",
+        "01F18F": "Clear the other acceleration byte.",
+        "01F191": "Stop before motion."
+      }
+    },
+    {
+      "at": "01F192",
+      "count": 12,
+      "m": 8,
+      "x": 8,
+      "role": "Transition to falling when bit 3 is set or velocity has become negative.",
+      "notes": {
+        "01F194": "Test bit 3 in +$2B.",
+        "01F196": "A set bit skips motion and goes straight to transition.",
+        "01F198": "Integrate using the common item movement service.",
+        "01F19C": "Submit the updated position.",
+        "01F1A0": "Read the signed high byte of vertical speed.",
+        "01F1A2": "Nonnegative speed leads to collision and pickup checks.",
+        "01F1A6": "Enter falling action two.",
+        "01F1A8": "Discard both bytes of vertical speed after integration.",
+        "01F1AC": "The transition visit skips pickup and animation."
+      }
+    },
+    {
+      "at": "01F1AD",
+      "count": 9,
+      "m": 8,
+      "x": 8,
+      "role": "Early contact route for a nonnegative vertical velocity.",
+      "notes": {
+        "01F1AD": "Run the item interaction service.",
+        "01F1B1": "Check pickup eligibility.",
+        "01F1B5": "A zero result skips collection.",
+        "01F1B9": "Set action six.",
+        "01F1BB": "Clear the collection substate.",
+        "01F1BD": "Publish six to the shared item status.",
+        "01F1C0": "Run the first collection substate immediately."
+      }
+    },
+    {
+      "at": "01F1C4",
+      "count": 25,
+      "m": 8,
+      "x": 8,
+      "role": "Falling checks support from the previous pass, integrates and then limits the stored velocity.",
+      "notes": {
+        "01F1C6": "Test bit two of the contact byte.",
+        "01F1C8": "Clear means keep falling.",
+        "01F1CA": "Clear +$2F on the transition.",
+        "01F1CE": "Select action four but continue the falling update.",
+        "01F1D0": "Apply movement before limiting speed.",
+        "01F1D4": "Read the complete vertical word.",
+        "01F1D8": "Compare with $FB00, signed minus 1280 subpixels.",
+        "01F1DB": "BPL tests bit 15 of the difference. In the normal falling range, speeds at or above minus five pixels keep their value.",
+        "01F1E0": "Clamp the stored speed to minus five pixels per update.",
+        "01F1E4": "Submit the updated position.",
+        "01F1E8": "Refresh interactions.",
+        "01F1EC": "Check player collection.",
+        "01F1F0": "Without contact go directly to the final advance.",
+        "01F1F4": "Select collection.",
+        "01F1F6": "Reset its substate.",
+        "01F1F8": "Publish six.",
+        "01F1FB": "Perform collection setup on this visit.",
+        "01F1FE": "Advance the state even after starting collection."
+      }
+    },
+    {
+      "at": "01F203",
+      "count": 9,
+      "m": 8,
+      "x": 8,
+      "role": "Supported action checks interactions before rechecking bit two.",
+      "notes": {
+        "01F203": "Refresh interaction state.",
+        "01F209": "Test support.",
+        "01F20B": "Keep action four only when bit two remains set.",
+        "01F20F": "Return to falling.",
+        "01F211": "Clear both vertical velocity bytes.",
+        "01F215": "No pickup or advance on this loss-of-support path."
+      }
+    },
+    {
+      "at": "01F216",
+      "count": 10,
+      "m": 8,
+      "x": 8,
+      "role": "Supported item remains eligible for pickup.",
+      "notes": {
+        "01F216": "Request submission.",
+        "01F21A": "Check the player.",
+        "01F21E": "Skip to the shared advance on zero.",
+        "01F222": "Switch to collection.",
+        "01F224": "Reset the substate.",
+        "01F226": "Publish six.",
+        "01F229": "Perform collection setup immediately.",
+        "01F22C": "Advance even after the first collection call."
+      }
+    },
+    {
+      "at": "01F231",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Collection uses a nested table.",
+      "notes": {
+        "01F231": "Read +$03 as an even offset.",
+        "01F233": "Call setup, countdown or release."
+      }
+    },
+    {
+      "at": "01F23D",
+      "count": 21,
+      "m": 8,
+      "x": 8,
+      "role": "Grant ownership and restrict updates before starting the timer.",
+      "notes": {
+        "01F23D": "Reload the placement byte.",
+        "01F23F": "OR its bits into $1FD7 without changing existing ownership.",
+        "01F244": "Select substate two.",
+        "01F248": "Begin setting seven consecutive scheduling bytes to one.",
+        "01F251": "The item pool now checks status bit seven for continued execution.",
+        "01F25A": "Set the last gate at $1F2B.",
+        "01F25D": "Write the same one to $09E6.",
+        "01F262": "Set status bit seven without clearing the active bit.",
+        "01F264": "Invoke the shared transition service.",
+        "01F26A": "Issue the collection cue request.",
+        "01F270": "Load a 16-update countdown.",
+        "01F272": "Setup does not consume the first count."
+      }
+    },
+    {
+      "at": "01F273",
+      "count": 5,
+      "m": 8,
+      "x": 8,
+      "role": "Each admitted countdown visit consumes one count.",
+      "notes": {
+        "01F273": "Decrement the byte.",
+        "01F275": "Nonzero returns immediately.",
+        "01F279": "Zero selects release substate four.",
+        "01F27B": "The gates remain set until another dispatch."
+      }
+    },
+    {
+      "at": "01F27C",
+      "count": 13,
+      "m": 8,
+      "x": 8,
+      "role": "Release the scheduling restrictions before retirement.",
+      "notes": {
+        "01F27C": "Begin clearing all seven scheduling bytes.",
+        "01F285": "Clear the item mode before the pool rechecks it.",
+        "01F28E": "Clear the final mode byte.",
+        "01F293": "Queue phase four on the next dispatch.",
+        "01F297": "Clear status bit seven only.",
+        "01F299": "Run the companion service. This local sequence does not explicitly clear $09E6.",
+        "01F29D": "The slot remains active until its phase-four visit."
+      }
+    },
+    {
+      "at": "01F29E",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Final retirement is distinct from the release visit.",
+      "notes": {
+        "01F29E": "Clear the shared item status.",
+        "01F2A1": "Release the ordinary slot without clearing an event backlink.",
+        "01F2A5": "Return to the outer dispatcher."
+      }
+    },
+    {
+      "at": "01F2A6",
+      "count": 6,
+      "m": 8,
+      "x": 8,
+      "role": "Select the larger retrieval bounds.",
+      "notes": {
+        "01F2A6": "Use word X while retaining byte A.",
+        "01F2A8": "Read the retrieval flag.",
+        "01F2AA": "Zero requests ordinary bounds.",
+        "01F2AF": "Install $D4DF for nonzero.",
+        "01F2B1": "Join the width restore."
+      }
+    },
+    {
+      "at": "01F2B3",
+      "count": 4,
+      "m": 8,
+      "x": 16,
+      "role": "Restore the ordinary box and byte indexes.",
+      "notes": {
+        "01F2B3": "Load the ordinary bounds.",
+        "01F2B6": "Install $D8A2.",
+        "01F2B8": "Restore byte indexes."
+      }
+    },
+    {
+      "at": "01D614",
+      "count": 9,
+      "m": 8,
+      "x": 8,
+      "role": "The item terrain wrapper protects a byte past the end of its own record.",
+      "notes": {
+        "01D614": "Read the retrieval flag.",
+        "01D616": "Nonzero skips the entire terrain call.",
+        "01D618": "Read direct page +$30. In the ordinary item pool this is the next record's status, or $1818 at the last slot.",
+        "01D61A": "Save that byte on the stack.",
+        "01D61B": "Clear the adjacent byte temporarily.",
+        "01D61D": "Run the shared terrain routine with this item's direct page.",
+        "01D621": "Recover the saved byte.",
+        "01D622": "Restore the adjacent byte before the caller continues.",
+        "01D624": "Return without transferring ownership of any neighbor."
+      }
+    },
+    {
+      "at": "01D69E",
+      "count": 12,
+      "m": 8,
+      "x": 8,
+      "role": "Contact requires positive masked HP, a clear global guard and a successful player overlap.",
+      "notes": {
+        "01D69E": "Read the player HP byte.",
+        "01D6A1": "Discard bit seven.",
+        "01D6A3": "Zero rejects the pickup.",
+        "01D6A5": "Read the separate guard at $1F1D.",
+        "01D6A8": "Nonzero rejects the pickup.",
+        "01D6AA": "Use word X for the player pointer.",
+        "01D6AC": "Target player slot $09D8.",
+        "01D6AF": "Call the overlap service with the item as direct page.",
+        "01D6B3": "Restore byte indexes without changing carry.",
+        "01D6B5": "Carry clear rejects the pickup.",
+        "01D6B7": "Return one for success.",
+        "01D6B9": "Z is clear on success."
+      }
+    },
+    {
+      "at": "01D6BA",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Rejected pickup.",
+      "notes": {
+        "01D6BA": "Return zero with Z set."
+      }
+    },
+    {
+      "at": "02D58A",
+      "count": 16,
+      "m": 8,
+      "x": 8,
+      "role": "Item retention uses unsigned translated camera-relative comparisons.",
+      "notes": {
+        "02D58A": "Widen A for the integer positions.",
+        "02D58F": "Subtract the foreground camera X.",
+        "02D593": "Add 64 modulo 65536.",
+        "02D599": "Carry set rejects X outside the ordinary interval from minus 64 through 319.",
+        "02D59E": "Subtract the camera Y.",
+        "02D5A5": "Carry set rejects Y outside minus 64 through 287.",
+        "02D5A8": "Restore byte A, retaining carry.",
+        "02D5AA": "The caller branches on carry."
+      }
+    },
+    {
+      "at": "02D917",
+      "count": 10,
+      "m": 8,
+      "x": 8,
+      "role": "Offscreen retirement clears the linked event byte first.",
+      "notes": {
+        "02D919": "Use a word index for the link.",
+        "02D91B": "Read the low WRAM event address.",
+        "02D91D": "Skip the event clear if the address is zero.",
+        "02D923": "Use bank $7E for the event write.",
+        "02D924": "Clear one byte through X. The accumulator remains byte-sized.",
+        "02D927": "Restore the data bank. Continue with word indexes into the common release."
+      }
+    },
+    {
+      "at": "02D928",
+      "count": 6,
+      "m": 8,
+      "x": 8,
+      "role": "The common release is also entered directly with byte indexes. No indexed operands depend on that distinction.",
+      "notes": {
+        "02D928": "Widen A only.",
+        "02D92A": "Clear status and phase.",
+        "02D92C": "Clear action and substate.",
+        "02D92E": "Clear +$0E and +$0F.",
+        "02D930": "Restore byte A.",
+        "02D932": "Return without a separate event clear on the direct route."
+      }
+    },
+    {
+      "at": "02D6F8",
+      "count": 17,
+      "m": 8,
+      "x": 8,
+      "role": "Apply byte accelerations to signed word velocities before integration.",
+      "notes": {
+        "02D6F8": "Save the caller widths.",
+        "02D6FC": "Read the low acceleration byte and its neighbor.",
+        "02D6FE": "Keep just the unsigned vertical acceleration.",
+        "02D701": "Subtract the previous vertical speed.",
+        "02D707": "After complement and increment, store previous speed minus acceleration modulo 65536. The first value is $FFC9.",
+        "02D70F": "Do the same for horizontal speed.",
+        "02D715": "The module initialized this acceleration to zero.",
+        "02D717": "Branch to the integration tail while the caller's status remains stacked."
+      }
+    }
+  ],
+  "fields": [
+    {
+      "base": "Type zero item slot",
+      "offset": "+$00",
+      "size": 1,
+      "meaning": "Status. Bit seven keeps the collector active in the restricted pass.",
+      "refs": [
+        "80DAA8",
+        "80DACA",
+        "80DACE",
+        "01F262",
+        "01F297",
+        "02D92A"
+      ]
+    },
+    {
+      "base": "Type zero item slot",
+      "offset": "+$01",
+      "size": 1,
+      "meaning": "Even outer phase. Two selects active updates and four retires the module.",
+      "refs": [
+        "01F0F5",
+        "01F10F",
+        "01F293"
+      ]
+    },
+    {
+      "base": "Type zero item slot",
+      "offset": "+$02",
+      "size": 1,
+      "meaning": "Action offset zero, two, four or six.",
+      "refs": [
+        "01F16F",
+        "01F1A6",
+        "01F1CE",
+        "01F20F",
+        "01F222"
+      ]
+    },
+    {
+      "base": "Type zero item slot",
+      "offset": "+$03",
+      "size": 1,
+      "meaning": "Startup flag, then an even collection substate reset on contact.",
+      "refs": [
+        "01F17D",
+        "01F181",
+        "01F1F6",
+        "01F231",
+        "01F244",
+        "01F279"
+      ]
+    },
+    {
+      "base": "Type zero item slot",
+      "offset": "+$05",
+      "size": 2,
+      "meaning": "World X integer for the ordinary snapshot and retention check.",
+      "refs": [
+        "80DAF2",
+        "02D58D"
+      ]
+    },
+    {
+      "base": "Type zero item slot",
+      "offset": "+$08",
+      "size": 2,
+      "meaning": "World Y integer for the ordinary snapshot and retention check.",
+      "refs": [
+        "80DAF6",
+        "02D59C"
+      ]
+    },
+    {
+      "base": "Type zero item slot",
+      "offset": "+$0A",
+      "size": 1,
+      "meaning": "Type zero ID. Here $17 selects the module bridge.",
+      "refs": [
+        "80DB00",
+        "80DB02"
+      ]
+    },
+    {
+      "base": "Type zero item slot",
+      "offset": "+$0B",
+      "size": 1,
+      "meaning": "Complete ownership mask. Only exact values one, two and four bypass the default selector.",
+      "refs": [
+        "01F101",
+        "01F140",
+        "01F23D"
+      ]
+    },
+    {
+      "base": "Type zero item slot",
+      "offset": "+$0C",
+      "size": 2,
+      "meaning": "Optional low address of the event byte in bank $7E. Offscreen retirement releases that byte.",
+      "refs": [
+        "02D91B",
+        "02D924"
+      ]
+    },
+    {
+      "base": "Type zero item slot",
+      "offset": "+$11",
+      "size": 1,
+      "meaning": "Current attribute byte assembled from the indexed stage mask and shared value.",
+      "refs": [
+        "01F11E",
+        "01F128",
+        "01F12B"
+      ]
+    },
+    {
+      "base": "Type zero item slot",
+      "offset": "+$1A",
+      "size": 2,
+      "meaning": "Signed horizontal speed, initialized to zero.",
+      "refs": [
+        "01F185",
+        "02D70F",
+        "02D715"
+      ]
+    },
+    {
+      "base": "Type zero item slot",
+      "offset": "+$1C",
+      "size": 2,
+      "meaning": "Signed vertical speed in subpixels per update. Negative means falling. The first downward handoff zeros both bytes.",
+      "refs": [
+        "01F187",
+        "01F1A0",
+        "01F1A8",
+        "01F1AA",
+        "01F1D6",
+        "01F1E0",
+        "02D707"
+      ]
+    },
+    {
+      "base": "Type zero item slot",
+      "offset": "+$1E",
+      "size": 1,
+      "meaning": "Vertical acceleration $37 in subpixels per update squared.",
+      "refs": [
+        "01F18D",
+        "02D6FC",
+        "02D6FE"
+      ]
+    },
+    {
+      "base": "Type zero item slot",
+      "offset": "+$20",
+      "size": 2,
+      "meaning": "Bounds address in data bank $06. Active mode refreshes it even before collection substates.",
+      "refs": [
+        "01F134",
+        "01F2AF",
+        "01F2B6"
+      ]
+    },
+    {
+      "base": "Type zero item slot",
+      "offset": "+$26",
+      "size": 1,
+      "meaning": "Countdown initialized to 16. Reaching zero changes substate without releasing gates on the same visit.",
+      "refs": [
+        "01F270",
+        "01F273",
+        "01F279"
+      ]
+    },
+    {
+      "base": "Type zero item slot",
+      "offset": "+$28",
+      "size": 1,
+      "meaning": "When nonzero, choose a wider, shallower box and bypass the terrain wrapper.",
+      "refs": [
+        "01F113",
+        "01F2A8",
+        "01D614",
+        "01D616"
+      ]
+    },
+    {
+      "base": "Type zero item slot",
+      "offset": "+$2B",
+      "size": 1,
+      "meaning": "Contact bits. Bit three can bypass initial motion. Bit two selects the support branch.",
+      "refs": [
+        "01F192",
+        "01F194",
+        "01F1C4",
+        "01F1C6",
+        "01F207",
+        "01F209"
+      ]
+    },
+    {
+      "base": "Type zero item slot",
+      "offset": "+$2F",
+      "size": 1,
+      "meaning": "Saved attributes cleared at the supported transition.",
+      "refs": [
+        "01F12D",
+        "01F1CA"
+      ]
+    },
+    {
+      "base": "Adjacent byte beyond the item slot",
+      "offset": "+$30",
+      "size": 1,
+      "meaning": "Temporary workspace protected by a save and restore. A logical neighbor is not a linked child.",
+      "refs": [
+        "01D618",
+        "01D61B",
+        "01D622"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$1FD7",
+      "size": 1,
+      "meaning": "Ownership and equipment byte. The ROM tests overlap on entry and preserves unrelated bits when granting the mask.",
+      "refs": [
+        "01F103",
+        "01F23F"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$1F25",
+      "size": 7,
+      "meaning": "Seven pool mode bytes written to one during collection and cleared together during release.",
+      "refs": [
+        "01F248",
+        "01F24B",
+        "01F24E",
+        "01F251",
+        "01F254",
+        "01F257",
+        "01F25A",
+        "01F27C",
+        "01F28E"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$1F28",
+      "size": 1,
+      "meaning": "Item pool mode. Checked again after each handler so the current scan may switch modes between slots.",
+      "refs": [
+        "80DAAF",
+        "80DADD",
+        "01F251",
+        "01F285"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$1F4F",
+      "size": 1,
+      "meaning": "Shared item status, set to six on contact and cleared by phase four.",
+      "refs": [
+        "01F1BD",
+        "01F1F8",
+        "01F226",
+        "01F29E"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$09E6",
+      "size": 1,
+      "meaning": "Player-side byte explicitly set to one on collection.",
+      "refs": [
+        "01F25D"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$09FF",
+      "size": 1,
+      "meaning": "The low seven player HP bits must be nonzero.",
+      "refs": [
+        "01D69E",
+        "01D6A1",
+        "01D6A3"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$1F1D",
+      "size": 1,
+      "meaning": "A nonzero guard suppresses pickup before overlap is evaluated.",
+      "refs": [
+        "01D6A5",
+        "01D6A8"
+      ]
+    }
+  ],
+  "pointers": [
+    {
+      "at": "80F4C9",
+      "width": 2,
+      "target": "80F51D",
+      "use": "80DB04",
+      "meaning": "Type zero table $F49B + 2 * $17 in the dispatcher's program bank.",
+      "bank": "80"
+    },
+    {
+      "at": "01F0FB",
+      "width": 2,
+      "target": "01F101",
+      "use": "01F0F7",
+      "meaning": "Phase zero tests ownership.",
+      "bank": "01"
+    },
+    {
+      "at": "01F0FD",
+      "width": 2,
+      "target": "01F161",
+      "use": "01F0F7",
+      "meaning": "Phase two runs the active controller.",
+      "bank": "01"
+    },
+    {
+      "at": "01F0FF",
+      "width": 2,
+      "target": "01F29E",
+      "use": "01F0F7",
+      "meaning": "Phase four clears the item status and releases the slot.",
+      "bank": "01"
+    },
+    {
+      "at": "01F175",
+      "width": 2,
+      "target": "01F17D",
+      "use": "01F171",
+      "meaning": "Action zero initializes motion.",
+      "bank": "01"
+    },
+    {
+      "at": "01F177",
+      "width": 2,
+      "target": "01F1C4",
+      "use": "01F171",
+      "meaning": "Action two handles falling.",
+      "bank": "01"
+    },
+    {
+      "at": "01F179",
+      "width": 2,
+      "target": "01F203",
+      "use": "01F171",
+      "meaning": "Action four checks support.",
+      "bank": "01"
+    },
+    {
+      "at": "01F17B",
+      "width": 2,
+      "target": "01F231",
+      "use": "01F171",
+      "meaning": "Action six runs collection.",
+      "bank": "01"
+    },
+    {
+      "at": "01F237",
+      "width": 2,
+      "target": "01F23D",
+      "use": "01F233",
+      "meaning": "Substate zero grants ownership.",
+      "bank": "01"
+    },
+    {
+      "at": "01F239",
+      "width": 2,
+      "target": "01F273",
+      "use": "01F233",
+      "meaning": "Substate two counts down.",
+      "bank": "01"
+    },
+    {
+      "at": "01F23B",
+      "width": 2,
+      "target": "01F27C",
+      "use": "01F233",
+      "meaning": "Substate four restores scheduling.",
+      "bank": "01"
+    },
+    {
+      "at": "01F132",
+      "width": 2,
+      "target": "06D8A2",
+      "use": "01F131",
+      "meaning": "Ordinary bounds word in the standard item data bank.",
+      "bank": "06"
+    },
+    {
+      "at": "01F2AD",
+      "width": 2,
+      "target": "06D4DF",
+      "use": "01F2AC",
+      "meaning": "Retrieval box, half extents 16 and 6.",
+      "bank": "06"
+    },
+    {
+      "at": "01F2B4",
+      "width": 2,
+      "target": "06D8A2",
+      "use": "01F2B3",
+      "meaning": "Restore the ordinary centered box, half extents 8 and 8.",
+      "bank": "06"
+    },
+    {
+      "at": "80DAAD",
+      "width": 2,
+      "target": "80DAF0",
+      "use": "80DAAC",
+      "meaning": "Ordinary item dispatcher.",
+      "bank": "80"
+    },
+    {
+      "at": "80DAD1",
+      "width": 2,
+      "target": "80DAFA",
+      "use": "80DAD0",
+      "meaning": "Restricted item dispatcher.",
+      "bank": "80"
+    },
+    {
+      "at": "80F51E",
+      "width": 3,
+      "target": "01F0F5",
+      "use": "80F51D",
+      "meaning": "The type zero bridge calls the module controller across banks."
+    },
+    {
+      "at": "01F109",
+      "width": 3,
+      "target": "02D928",
+      "use": "01F108",
+      "meaning": "Already-owned suppression."
+    },
+    {
+      "at": "01F162",
+      "width": 3,
+      "target": "02D58A",
+      "use": "01F161",
+      "meaning": "Retention before action dispatch."
+    },
+    {
+      "at": "01F168",
+      "width": 3,
+      "target": "02D917",
+      "use": "01F167",
+      "meaning": "Release with an optional event backlink."
+    },
+    {
+      "at": "01F16D",
+      "width": 2,
+      "target": "01F2A6",
+      "use": "01F16C",
+      "meaning": "Bounds selection before the action.",
+      "bank": "01"
+    },
+    {
+      "at": "01F199",
+      "width": 3,
+      "target": "02D6F8",
+      "use": "01F198",
+      "meaning": "First movement request."
+    },
+    {
+      "at": "01F1D1",
+      "width": 3,
+      "target": "02D6F8",
+      "use": "01F1D0",
+      "meaning": "Regular fall step."
+    },
+    {
+      "at": "01F1E9",
+      "width": 3,
+      "target": "01D614",
+      "use": "01F1E8",
+      "meaning": "Terrain wrapper."
+    },
+    {
+      "at": "01F1ED",
+      "width": 3,
+      "target": "01D69E",
+      "use": "01F1EC",
+      "meaning": "Player pickup guard."
+    },
+    {
+      "at": "01F1FC",
+      "width": 2,
+      "target": "01F231",
+      "use": "01F1FB",
+      "meaning": "Immediate collection setup while falling.",
+      "bank": "01"
+    },
+    {
+      "at": "01F22A",
+      "width": 2,
+      "target": "01F231",
+      "use": "01F229",
+      "meaning": "Immediate collection setup while supported.",
+      "bank": "01"
+    },
+    {
+      "at": "01F265",
+      "width": 3,
+      "target": "04D0E8",
+      "use": "01F264",
+      "meaning": "Begin the shared player-side transition."
+    },
+    {
+      "at": "01F29A",
+      "width": 3,
+      "target": "04D130",
+      "use": "01F299",
+      "meaning": "Run the paired transition helper."
+    },
+    {
+      "at": "01F2A2",
+      "width": 3,
+      "target": "02D928",
+      "use": "01F2A1",
+      "meaning": "Ordinary release after collection."
+    },
+    {
+      "at": "01D61E",
+      "width": 3,
+      "target": "04C0F7",
+      "use": "01D61D",
+      "meaning": "Common terrain solver."
+    },
+    {
+      "at": "01D6B0",
+      "width": 3,
+      "target": "04CC5C",
+      "use": "01D6AF",
+      "meaning": "Player overlap test."
+    }
+  ],
+  "gaps": [
+    "RideArmorModule.OnCollecting adds the model to the session and calls Freeze(16). X3RideArmorModuleTests checks immediate removal marking and a 16-frame hold. The original slot stays active through the countdown, the separate release visit and the later cleanup. A global freeze counter alone does not establish equivalent scheduling for the remaining slots in the same scan.",
+    "C# defines only masks two, four and eight. Its Owned property requires all requested bits and OnSpawn rejects undefined models. The ROM suppresses on any overlap, accepts the mask-one selector and falls back to seven for other values. The three verified placements do not distinguish the predicates.",
+    "The controller checks retention before the timer on every active dispatch. If a camera change forced the offscreen branch during the countdown, the local path would bypass the gate-clearing substate. Whether that is reachable is unresolved. The external writer of the retrieval flag, player-side transition details and live update timing remain unverified.",
+    "This is static revision-specific review. The packaged levels and existing tests were read. No runtime, movie, or HunterBaseStudio implementation parity was measured."
+  ]
+}

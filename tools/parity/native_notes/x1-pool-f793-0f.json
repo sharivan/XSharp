@@ -1,0 +1,2826 @@
+{
+  "id": "x1-pool-f793-0f",
+  "game": "X1",
+  "title": "Anglerge linked volley and hostile $0F trajectory controller",
+  "summary": "X1 USA 1.0. The two type 3 owner records catalogued as Anglerge use ID $21. Owner action eight calls $82:B6A5 once and attempts four hostile $0F allocations. A single random route and descending sibling index select sixteen script starts. Waiting children test raw owner HP only off the exact $80 animation gate. Movement consumes a full duration byte and skips the last step. Both horizontal commands move left but use different transitions and records. The separate type 2 event $0F maps to the Sea Attacker spawner in XSharp.",
+  "sources": [
+    "docs/bosses/X1.md",
+    "docs/parity/native-dispatch/x1.md",
+    "docs/parity/native-code/x1/x1-actor-flamer.md",
+    "XSharp.LevelSandbox/Assets/Levels/X1/01.xlevel",
+    "XSharp.Enemies.X1/Enemies/Functional/SeaAttackerSpawner.cs"
+  ],
+  "blocks": [
+    {
+      "at": "80801B",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Reset data bank.",
+      "notes": {
+        "80801B": "Load $86 for absolute table accesses.",
+        "80801E": "Install DBR. Program-bank jump tables use their own bank."
+      }
+    },
+    {
+      "at": "80D4A3",
+      "count": 14,
+      "m": 8,
+      "x": 8,
+      "role": "Visit eight hostile slots.",
+      "notes": {
+        "80D4A5": "First slot at $1428.",
+        "80D4A9": "Narrow both registers for object logic.",
+        "80D4AD": "Skip inactive slot.",
+        "80D4AF": "Invoke the local dispatcher.",
+        "80D4B2": "Widen A and clear carry.",
+        "80D4B5": "Advance by $40.",
+        "80D4BB": "Stop before $1628."
+      }
+    },
+    {
+      "at": "80D4E9",
+      "count": 12,
+      "m": 8,
+      "x": 8,
+      "role": "Dispatch hostile ID.",
+      "notes": {
+        "80D4ED": "Snapshot integer X.",
+        "80D4F1": "Snapshot integer Y.",
+        "80D4F7": "Clear flag $80 before logic.",
+        "80D4F9": "Load the hostile ID.",
+        "80D4FD": "Double the ID in byte mode for a program-bank word."
+      }
+    },
+    {
+      "at": "80F83F",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Long-call bridge for hostile $0F.",
+      "notes": {
+        "80F83F": "Call $82:910A with M8 X8 and D pointing at the hostile slot.",
+        "80F843": "Return to the pool scan after RTL."
+      }
+    },
+    {
+      "at": "80D500",
+      "count": 14,
+      "m": 8,
+      "x": 8,
+      "role": "Visit the separate enemy slots.",
+      "notes": {
+        "80D502": "Start at $0E68.",
+        "80D506": "Use byte A and index for family 3.",
+        "80D50A": "Skip empty slots.",
+        "80D50C": "Dispatch the parent through its own table.",
+        "80D518": "Advance $40 bytes until $1228."
+      }
+    },
+    {
+      "at": "80D546",
+      "count": 12,
+      "m": 8,
+      "x": 8,
+      "role": "Read the parent ID.",
+      "notes": {
+        "80D556": "Enemy selector $21 uses doubled index $42.",
+        "80D55A": "Program-bank word at $80:F935."
+      }
+    },
+    {
+      "at": "80FA6C",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Enemy bridge.",
+      "notes": {
+        "80FA6C": "Call the owner routine in bank $82.",
+        "80FA70": "Return after its RTL."
+      }
+    },
+    {
+      "at": "82AE11",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Parent phase dispatch.",
+      "notes": {
+        "82AE13": "Index the owner phase with the raw even byte."
+      }
+    },
+    {
+      "at": "82AF91",
+      "count": 19,
+      "m": 8,
+      "x": 8,
+      "role": "Parent action dispatch and hit test.",
+      "notes": {
+        "82AF93": "Clamp a negative countdown to zero.",
+        "82AF99": "Call a program-bank action word. Offset eight enters the volley.",
+        "82AF9E": "Skip the follow-up when the owner latch is clear.",
+        "82AFA2": "Run the prior hit follow-up.",
+        "82AFA5": "Check owner against attack slots.",
+        "82AFA9": "No hit skips both outcomes.",
+        "82AFAB": "Negative result takes the owner death path.",
+        "82AFB5": "Temporarily select row five.",
+        "82AFB7": "Process the positive hit result.",
+        "82AFBA": "Rejoin the timer."
+      }
+    },
+    {
+      "at": "82AFBC",
+      "count": 11,
+      "m": 8,
+      "x": 8,
+      "role": "Owner death signal to linked children.",
+      "notes": {
+        "82AFBE": "Schedule owner death.",
+        "82AFC2": "Clear the byte checked by waiting children.",
+        "82AFC6": "Skip a zero timer.",
+        "82AFCA": "Leave the row alone until expiry.",
+        "82AFCE": "Restore row one.",
+        "82AFD0": "Tail-call the player contact routine."
+      }
+    },
+    {
+      "at": "82AFFB",
+      "count": 6,
+      "m": 8,
+      "x": 8,
+      "role": "Start the parent decision delay.",
+      "notes": {
+        "82AFFD": "Nonzero latch checks the camera.",
+        "82B003": "Set twenty ticks and return without decrement."
+      }
+    },
+    {
+      "at": "82B006",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Pause the delay outside the camera bounds.",
+      "notes": {
+        "82B006": "Test the same extended window used by the projectile.",
+        "82B00A": "Continue only if carry is clear."
+      }
+    },
+    {
+      "at": "82B00D",
+      "count": 40,
+      "m": 8,
+      "x": 8,
+      "role": "Choose the owner action.",
+      "notes": {
+        "82B00F": "Act only on expiry.",
+        "82B015": "Start at four times the low two bits of owner +$0B.",
+        "82B01D": "Compute owner X minus 64 with carry clear from the masked shifts.",
+        "82B023": "Keep the first pair if the result is below player X. Otherwise add two.",
+        "82B027": "Obtain a random byte with caller status restored.",
+        "82B02E": "A zero low pair selects the first entry. Other draws increment X.",
+        "82B033": "Read one action byte. For owner variants zero and two, indices three and ten respectively can yield $08.",
+        "82B038": "Reset the action latch.",
+        "82B03C": "A changed action clears the repeat count.",
+        "82B044": "Retain the first repeat.",
+        "82B046": "At repeat two select the neighboring entry.",
+        "82B04F": "Only action two has the extra eligibility test.",
+        "82B053": "A zero owner field selects the alternate.",
+        "82B058": "An occupied global bit also selects the alternate.",
+        "82B05F": "Rejoin the final override."
+      }
+    },
+    {
+      "at": "82B061",
+      "count": 8,
+      "m": 8,
+      "x": 8,
+      "role": "Finalize the choice.",
+      "notes": {
+        "82B061": "Toggle the low index bit for the alternate.",
+        "82B066": "Zero keeps the selection.",
+        "82B06A": "Otherwise force action six, overriding a possible volley.",
+        "82B06E": "Cache the final action."
+      }
+    },
+    {
+      "at": "82B071",
+      "count": 6,
+      "m": 8,
+      "x": 8,
+      "role": "Alternate action.",
+      "notes": {
+        "82B072": "Toggle only bit zero.",
+        "82B075": "Read the opposite action of this pair.",
+        "82B078": "Replace the action."
+      }
+    },
+    {
+      "at": "82AFDE",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Owner action eight.",
+      "notes": {
+        "82AFE0": "Index by +$03, initially zero."
+      }
+    },
+    {
+      "at": "82AFE7",
+      "count": 5,
+      "m": 8,
+      "x": 8,
+      "role": "Launch once.",
+      "notes": {
+        "82AFE9": "Set substate two before allocating.",
+        "82AFED": "Initialize the wait to $FF even if allocation fails.",
+        "82AFEF": "Tail-jump into the projectile producer, returning directly to $AF9C."
+      }
+    },
+    {
+      "at": "82AFF2",
+      "count": 5,
+      "m": 8,
+      "x": 8,
+      "role": "Owner recovery.",
+      "notes": {
+        "82AFF2": "Decrement only on subsequent visits.",
+        "82AFF4": "Wait until zero.",
+        "82AFF6": "Reset action and latch, allowing a new decision cycle."
+      }
+    },
+    {
+      "at": "82AE1C",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Owner phase zero.",
+      "notes": {
+        "82AE1E": "Dispatch entrance by the initial action byte."
+      }
+    },
+    {
+      "at": "82AE29",
+      "count": 37,
+      "m": 8,
+      "x": 8,
+      "role": "Owner setup.",
+      "notes": {
+        "82AE29": "Save DBR around a block move.",
+        "82AE44": "Restore the original data bank.",
+        "82AE45": "Run owner setup.",
+        "82AE48": "Call the next owner setup routine.",
+        "82AE4B": "Call the first linked setup.",
+        "82AE4E": "Call the next linked setup.",
+        "82AE5D": "Store 64 HP before launch can occur.",
+        "82AE67": "Clear the forced-action latch.",
+        "82AE73": "Both stage placements have bit seven set and take the longer entrance.",
+        "82AE77": "Otherwise go straight to the active phase."
+      }
+    },
+    {
+      "at": "82AE7A",
+      "count": 31,
+      "m": 8,
+      "x": 8,
+      "role": "High-bit owner entrance.",
+      "notes": {
+        "82AE7C": "Enter step two.",
+        "82AE8B": "Offset the first linked Y by 80.",
+        "82AE97": "Apply the same shift to the second link.",
+        "82AEA3": "Apply it to the third link.",
+        "82AEA8": "Mask off bit seven for the word lookups.",
+        "82AEB0": "Store the first setup value.",
+        "82AEB6": "Store its counterpart.",
+        "82AEBC": "Start with offset 80.",
+        "82AEBE": "Run the shared entrance helper.",
+        "82AEC1": "Restore byte widths."
+      }
+    },
+    {
+      "at": "82AEC4",
+      "count": 12,
+      "m": 8,
+      "x": 8,
+      "role": "Check camera against owner X minus 288.",
+      "notes": {
+        "82AEC6": "Call the entrance helper with A16.",
+        "82AED2": "Continue if the threshold is below camera X.",
+        "82AEDB": "Otherwise go to step six."
+      }
+    },
+    {
+      "at": "82AEDE",
+      "count": 37,
+      "m": 16,
+      "x": 8,
+      "role": "Wait for the camera and store bounds.",
+      "notes": {
+        "82AEE7": "Return through RTL if camera X has not passed owner X minus 256.",
+        "82AEEC": "Preserve four original camera words in long WRAM.",
+        "82AF0B": "Begin installing owner-relative bounds.",
+        "82AF2D": "Enter step four.",
+        "82AF31": "Request the transition with argument $3C.",
+        "82AF37": "Issue a control request with argument $30."
+      }
+    },
+    {
+      "at": "82AF3C",
+      "count": 11,
+      "m": 8,
+      "x": 8,
+      "role": "Recheck after entering step six.",
+      "notes": {
+        "82AF48": "Wait until camera X exceeds owner X minus 288.",
+        "82AF4C": "Return to step two."
+      }
+    },
+    {
+      "at": "82AF54",
+      "count": 26,
+      "m": 8,
+      "x": 8,
+      "role": "Complete the entrance.",
+      "notes": {
+        "82AF54": "Run the first entrance update.",
+        "82AF57": "Run the second setup update.",
+        "82AF5F": "Reduce the offset by $0108 in fixed point.",
+        "82AF6C": "While nonnegative, stay in entrance.",
+        "82AF77": "Update the linked coordinate byte.",
+        "82AF83": "Enter owner phase two.",
+        "82AF85": "Reset to the decision action."
+      }
+    },
+    {
+      "at": "82AF8B",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Continue the entrance.",
+      "notes": {
+        "82AF8D": "Call the entrance helper with A16."
+      }
+    },
+    {
+      "at": "82B6A5",
+      "count": 8,
+      "m": 8,
+      "x": 8,
+      "role": "One route draw for the whole volley.",
+      "notes": {
+        "82B6A5": "Advance the shared random state once.",
+        "82B6A9": "Keep three bits.",
+        "82B6AC": "Map 0..7 to action offsets 0,0,2,2,2,4,4,6 with DBR $86.",
+        "82B6AF": "Remember the shared action.",
+        "82B6B4": "Start at subtype three.",
+        "82B6B7": "Request a hostile slot. First entry X8, retries X16. The helper sets both widths before the first index operation and returns M8 X16."
+      }
+    },
+    {
+      "at": "82B6BB",
+      "count": 33,
+      "m": 8,
+      "x": 16,
+      "role": "Fill up to four slots in reverse order.",
+      "notes": {
+        "82B6BB": "Z clear means exhaustion. Retain successful allocations and abandon the remaining subtypes.",
+        "82B6C0": "Copy owner D as the child link word.",
+        "82B6C5": "Activate the free slot.",
+        "82B6CA": "Assign hostile ID $0F.",
+        "82B6D0": "Use the same initial action for every sibling.",
+        "82B6D6": "Store descending subtype.",
+        "82B6DF": "Double the zero-extended subtype for a stride-two unsigned pair.",
+        "82B6E0": "Read X offset and discard the high byte.",
+        "82B6E9": "Write integer X without touching the fraction.",
+        "82B6EC": "Read Y offset at the next byte.",
+        "82B6F6": "Subtract 32 after adding parent Y.",
+        "82B6F9": "Write integer Y.",
+        "82B701": "Retry while the decremented subtype is nonnegative.",
+        "82B703": "Restore byte index for both exits."
+      }
+    },
+    {
+      "at": "828358",
+      "count": 13,
+      "m": 8,
+      "x": 8,
+      "role": "Allocate from the hostile pool.",
+      "notes": {
+        "828358": "Force M16 X16 even on retries.",
+        "82835D": "Test both active and mode bytes together.",
+        "828360": "A zero word exits through $833B.",
+        "82836B": "Advance $40 to the next slot below $1628.",
+        "82836F": "Return A=1 and Z clear on exhaustion."
+      }
+    },
+    {
+      "at": "82833B",
+      "count": 2,
+      "m": 16,
+      "x": 16,
+      "role": "Successful allocation.",
+      "notes": {
+        "82833B": "Force M8 and Z set while keeping X16 as the slot address."
+      }
+    },
+    {
+      "at": "82910A",
+      "count": 13,
+      "m": 8,
+      "x": 8,
+      "role": "Hostile $0F phase and weapon result.",
+      "notes": {
+        "82910A": "Read the phase as a byte offset.",
+        "82910C": "Call a word from $82:914A before the shared tail.",
+        "829111": "Raw zero HP skips collision checks.",
+        "829113": "Check player attacks against this object.",
+        "829117": "Zero result selects restoration and player contact.",
+        "82911B": "Ignore HP bit seven for the lethal test.",
+        "82911D": "Surviving hits hide the saved bits temporarily.",
+        "82911F": "Clear the duration.",
+        "829123": "Request phase four on a later dispatch.",
+        "829125": "Skip contact and continue to visibility."
+      }
+    },
+    {
+      "at": "829128",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "Surviving weapon hit.",
+      "notes": {
+        "82912C": "Clear bits one through three in +$11.",
+        "82912E": "Skip player contact this tick."
+      }
+    },
+    {
+      "at": "829131",
+      "count": 9,
+      "m": 8,
+      "x": 8,
+      "role": "Contact, visibility and removal.",
+      "notes": {
+        "829135": "OR the saved mask back into +$11.",
+        "829137": "Check player contact.",
+        "82913B": "Refresh visibility using the tighter window.",
+        "82913F": "Test the extended window.",
+        "829143": "Carry clear keeps the slot.",
+        "829145": "Reset on an out-of-range coordinate.",
+        "829149": "Return through the bridge."
+      }
+    },
+    {
+      "at": "829150",
+      "count": 40,
+      "m": 8,
+      "x": 8,
+      "role": "Initialize a linked hostile object.",
+      "notes": {
+        "829152": "Set phase two while preserving the route in +$02.",
+        "829156": "Install four HP.",
+        "82915A": "Set contact damage two.",
+        "82915E": "Select row one.",
+        "82916C": "Merge $30 into the flags from long address $7F:8331.",
+        "829172": "Cache only bits one through three.",
+        "829176": "Select offset zero for the visibility helper.",
+        "829181": "Initialize both speed words to -896 without moving.",
+        "829187": "Use animation group $33.",
+        "82918B": "Subtype zero uses the second setup.",
+        "82918F": "One joins three.",
+        "829193": "Subtype two and unexpected values use the second setup.",
+        "82919A": "Bind the first collision descriptor.",
+        "8291A0": "Mark the previous direction as eight.",
+        "8291A4": "Join selector setup with A=1."
+      }
+    },
+    {
+      "at": "8291A7",
+      "count": 9,
+      "m": 8,
+      "x": 8,
+      "role": "Second launch setup and common selector.",
+      "notes": {
+        "8291AC": "Bind the second descriptor.",
+        "8291B2": "Mark previous direction seven.",
+        "8291B4": "Use selector zero.",
+        "8291B6": "Install the requested animation.",
+        "8291BA": "Return to the common HP test."
+      }
+    },
+    {
+      "at": "8291BB",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Dispatch active actions.",
+      "notes": {
+        "8291BD": "Use the unscaled, even action byte to call one of seven words."
+      }
+    },
+    {
+      "at": "8291E1",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Route $00, subtype 0.",
+      "notes": {
+        "8291E1": "Use byte offset $0C into $86:C1B3."
+      }
+    },
+    {
+      "at": "8291E7",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Route $00, subtype 1.",
+      "notes": {
+        "8291E7": "Use byte offset $00 into $86:C1B3."
+      }
+    },
+    {
+      "at": "8291EB",
+      "count": 5,
+      "m": 8,
+      "x": 8,
+      "role": "Route $00, subtype 2.",
+      "notes": {
+        "8291EB": "Use byte offset $32 into $86:C1B3.",
+        "8291F1": "All four branches install action $0C before returning."
+      }
+    },
+    {
+      "at": "8291CF",
+      "count": 9,
+      "m": 8,
+      "x": 8,
+      "role": "Route $00, subtype 3 or other unmatched value.",
+      "notes": {
+        "8291D1": "Zero takes the first slot.",
+        "8291D5": "One takes the second slot.",
+        "8291D9": "Two takes the third slot.",
+        "8291DB": "Use byte offset $18 into $86:C1B3."
+      }
+    },
+    {
+      "at": "829206",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Route $02, subtype 0.",
+      "notes": {
+        "829206": "Use byte offset $58 into $86:C1B3."
+      }
+    },
+    {
+      "at": "82920C",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Route $02, subtype 1.",
+      "notes": {
+        "82920C": "Use byte offset $4C into $86:C1B3."
+      }
+    },
+    {
+      "at": "829212",
+      "count": 5,
+      "m": 8,
+      "x": 8,
+      "role": "Route $02, subtype 2.",
+      "notes": {
+        "829212": "Use byte offset $6E into $86:C1B3.",
+        "829218": "All four branches install action $0C before returning."
+      }
+    },
+    {
+      "at": "8291F4",
+      "count": 9,
+      "m": 8,
+      "x": 8,
+      "role": "Route $02, subtype 3 or other unmatched value.",
+      "notes": {
+        "8291F6": "Zero takes the first slot.",
+        "8291FA": "One takes the second slot.",
+        "8291FE": "Two takes the third slot.",
+        "829200": "Use byte offset $64 into $86:C1B3."
+      }
+    },
+    {
+      "at": "82922D",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Route $04, subtype 0.",
+      "notes": {
+        "82922D": "Use byte offset $82 into $86:C1B3."
+      }
+    },
+    {
+      "at": "829233",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Route $04, subtype 1.",
+      "notes": {
+        "829233": "Use byte offset $78 into $86:C1B3."
+      }
+    },
+    {
+      "at": "829239",
+      "count": 5,
+      "m": 8,
+      "x": 8,
+      "role": "Route $04, subtype 2.",
+      "notes": {
+        "829239": "Use byte offset $AE into $86:C1B3.",
+        "82923F": "All four branches install action $0C before returning."
+      }
+    },
+    {
+      "at": "82921B",
+      "count": 9,
+      "m": 8,
+      "x": 8,
+      "role": "Route $04, subtype 3 or other unmatched value.",
+      "notes": {
+        "82921D": "Zero takes the first slot.",
+        "829221": "One takes the second slot.",
+        "829225": "Two takes the third slot.",
+        "829227": "Use byte offset $8C into $86:C1B3."
+      }
+    },
+    {
+      "at": "829254",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Route $06, subtype 0.",
+      "notes": {
+        "829254": "Use byte offset $DA into $86:C1B3."
+      }
+    },
+    {
+      "at": "82925A",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Route $06, subtype 1.",
+      "notes": {
+        "82925A": "Use byte offset $D0 into $86:C1B3."
+      }
+    },
+    {
+      "at": "829260",
+      "count": 5,
+      "m": 8,
+      "x": 8,
+      "role": "Route $06, subtype 2.",
+      "notes": {
+        "829260": "Use byte offset $F0 into $86:C1B3.",
+        "829266": "All four branches install action $0C before returning."
+      }
+    },
+    {
+      "at": "829242",
+      "count": 9,
+      "m": 8,
+      "x": 8,
+      "role": "Route $06, subtype 3 or other unmatched value.",
+      "notes": {
+        "829244": "Zero takes the first slot.",
+        "829248": "One takes the second slot.",
+        "82924C": "Two takes the third slot.",
+        "82924E": "Use byte offset $E4 into $86:C1B3."
+      }
+    },
+    {
+      "at": "829269",
+      "count": 10,
+      "m": 8,
+      "x": 8,
+      "role": "Action eight fetches a duration and command.",
+      "notes": {
+        "829269": "Load the byte cursor with X8.",
+        "82926B": "Read the unmasked duration.",
+        "82926E": "Store it without decrement.",
+        "829270": "Advance X locally, leaving the cursor unchanged.",
+        "829273": "Preserve the old direction.",
+        "829275": "Fetch the second byte of the pair.",
+        "82927A": "Zero selects upward motion.",
+        "82927C": "Decode the other commands."
+      }
+    },
+    {
+      "at": "82927F",
+      "count": 10,
+      "m": 8,
+      "x": 8,
+      "role": "Command zero, upward.",
+      "notes": {
+        "829284": "Vertical speed +$0380 is subtracted by the integrator.",
+        "829286": "Clear horizontal speed.",
+        "82928E": "Compare previous direction to three.",
+        "829290": "Shift by (-19,-18) pixels.",
+        "829293": "Join the upward setup."
+      }
+    },
+    {
+      "at": "829296",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "Upward from two.",
+      "notes": {
+        "829298": "Test direction two.",
+        "82929A": "Shift by (-17,+17).",
+        "82929D": "Join the upward setup."
+      }
+    },
+    {
+      "at": "8292A0",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "Upward from launch marker seven.",
+      "notes": {
+        "8292A2": "Compare to seven.",
+        "8292A4": "Shift by (-6,+13).",
+        "8292A7": "Join the upward setup."
+      }
+    },
+    {
+      "at": "8292AA",
+      "count": 10,
+      "m": 8,
+      "x": 8,
+      "role": "Upward from launch marker eight and common setup.",
+      "notes": {
+        "8292AC": "Other directions skip translation.",
+        "8292AE": "Shift by (-6,-14).",
+        "8292B3": "Install selector nine.",
+        "8292BC": "Set the transitional collision record.",
+        "8292C0": "Enter action ten."
+      }
+    },
+    {
+      "at": "8292C3",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Select downward command.",
+      "notes": {
+        "8292C5": "Command one moves down.",
+        "8292C7": "Continue decoding."
+      }
+    },
+    {
+      "at": "8292CA",
+      "count": 10,
+      "m": 8,
+      "x": 8,
+      "role": "Command one, downward.",
+      "notes": {
+        "8292CF": "Vertical speed -$0380 yields +3.5 pixels in screen Y.",
+        "8292D1": "Zero horizontal speed.",
+        "8292D9": "Test previous direction two.",
+        "8292DB": "Shift by (-17,+17).",
+        "8292DE": "Join the downward setup."
+      }
+    },
+    {
+      "at": "8292E1",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "Downward from three.",
+      "notes": {
+        "8292E3": "Test previous direction three.",
+        "8292E5": "Shift by (-19,-20).",
+        "8292E8": "Join the downward setup."
+      }
+    },
+    {
+      "at": "8292EB",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "Downward from launch marker seven.",
+      "notes": {
+        "8292ED": "Test previous direction seven.",
+        "8292EF": "Shift by (-6,+13).",
+        "8292F2": "Join the downward setup."
+      }
+    },
+    {
+      "at": "8292F5",
+      "count": 10,
+      "m": 8,
+      "x": 8,
+      "role": "Downward from launch marker eight and common setup.",
+      "notes": {
+        "8292F7": "Skip translation for other values.",
+        "8292F9": "Shift by (-6,-14).",
+        "8292FE": "Install selector $0B.",
+        "829307": "Set the transitional record.",
+        "82930B": "Enter action ten."
+      }
+    },
+    {
+      "at": "82930E",
+      "count": 12,
+      "m": 8,
+      "x": 8,
+      "role": "Command two, left.",
+      "notes": {
+        "829310": "Continue if the command differs.",
+        "829317": "Set horizontal speed -$0380.",
+        "829319": "Zero vertical speed.",
+        "829321": "Check for a prior upward path.",
+        "829323": "Shift by (-17,+17).",
+        "829326": "Enter the common command-two setup."
+      }
+    },
+    {
+      "at": "829329",
+      "count": 10,
+      "m": 8,
+      "x": 8,
+      "role": "Command two from downward.",
+      "notes": {
+        "82932B": "Skip translation unless direction one.",
+        "82932D": "Shift by (-22,+22).",
+        "829332": "Install selector $0C.",
+        "82933B": "Install the transitional record.",
+        "82933F": "Enter action ten."
+      }
+    },
+    {
+      "at": "829342",
+      "count": 12,
+      "m": 8,
+      "x": 8,
+      "role": "Command three, also left.",
+      "notes": {
+        "829344": "Other command values take the default path.",
+        "82934B": "Use -$0380, the same X speed as command two.",
+        "82934D": "Zero vertical speed.",
+        "829355": "Check for a prior upward path.",
+        "829357": "Shift by (-14,-21).",
+        "82935A": "Enter the common command-three setup."
+      }
+    },
+    {
+      "at": "82935D",
+      "count": 10,
+      "m": 8,
+      "x": 8,
+      "role": "Command three from downward.",
+      "notes": {
+        "82935F": "Skip translation unless direction one.",
+        "829361": "Shift by (-14,-21).",
+        "829366": "Install selector $0A.",
+        "82936F": "Install the transitional record.",
+        "829373": "Enter action ten."
+      }
+    },
+    {
+      "at": "829376",
+      "count": 10,
+      "m": 8,
+      "x": 8,
+      "role": "Other commands and the shared exit.",
+      "notes": {
+        "82937B": "Default to leftward movement.",
+        "82937D": "Zero vertical speed.",
+        "829383": "Restore the previous direction without changing the selector or descriptor. This includes command six in the launch rows.",
+        "829387": "Every decoded pair enters action $0A."
+      }
+    },
+    {
+      "at": "82938A",
+      "count": 8,
+      "m": 8,
+      "x": 8,
+      "role": "Action ten, gated movement.",
+      "notes": {
+        "82938E": "Only exact $80 permits a decrement.",
+        "829390": "Refresh the collision record before the countdown.",
+        "829393": "Decrement the full byte, including wrap from zero.",
+        "829395": "On zero advance the cursor without moving.",
+        "829397": "Integrate one horizontal and vertical step.",
+        "82939B": "Return without advancing animation."
+      }
+    },
+    {
+      "at": "82939D",
+      "count": 5,
+      "m": 8,
+      "x": 8,
+      "role": "End a motion segment.",
+      "notes": {
+        "82939F": "Fetch the next pair on a later dispatch.",
+        "8293A1": "Increment the stored cursor twice.",
+        "8293A5": "Return without testing for a sentinel."
+      }
+    },
+    {
+      "at": "8293A8",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Wait for the movement gate.",
+      "notes": {
+        "8293A8": "Advance animation alone. Duration and cursor stay fixed."
+      }
+    },
+    {
+      "at": "8293AD",
+      "count": 16,
+      "m": 8,
+      "x": 8,
+      "role": "Action twelve waits for the launch gate.",
+      "notes": {
+        "8293B1": "Anything except $80 advances animation and checks the link.",
+        "8293B5": "Commit action eight before selecting the descriptor.",
+        "8293B9": "Zero joins two.",
+        "8293BD": "One joins three.",
+        "8293C1": "Other subtypes take the second descriptor.",
+        "8293C8": "Set the odd-subtype record.",
+        "8293CC": "Return without checking the owner."
+      }
+    },
+    {
+      "at": "8293CF",
+      "count": 5,
+      "m": 8,
+      "x": 8,
+      "role": "Even launch descriptor.",
+      "notes": {
+        "8293D4": "Set the even-subtype record.",
+        "8293D8": "Return without checking the owner."
+      }
+    },
+    {
+      "at": "8293DB",
+      "count": 9,
+      "m": 8,
+      "x": 8,
+      "role": "Owner check on the pending launch path.",
+      "notes": {
+        "8293DB": "Advance animation before reading the link.",
+        "8293DF": "Widen X only.",
+        "8293E1": "Load the full parent address.",
+        "8293E3": "Read raw owner HP through X, with A still eight bits.",
+        "8293E6": "Nonzero owner HP keeps the child waiting.",
+        "8293EA": "Otherwise schedule phase four.",
+        "8293EC": "Restore narrow index on all paths."
+      }
+    },
+    {
+      "at": "8293EF",
+      "count": 15,
+      "m": 8,
+      "x": 8,
+      "role": "Phase four stores the effect origin.",
+      "notes": {
+        "8293F3": "Preserve integer X.",
+        "8293F7": "Preserve integer Y.",
+        "8293FD": "Direction zero uses the first translation.",
+        "829400": "One uses the second.",
+        "829403": "Two repeats the second.",
+        "829406": "Three uses a different origin.",
+        "829408": "Other markers leave the origin untouched."
+      }
+    },
+    {
+      "at": "82940B",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Effect origin for direction 0.",
+      "notes": {
+        "82940B": "Apply the $9508 displacement.",
+        "82940E": "Join the effect requests."
+      }
+    },
+    {
+      "at": "829411",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Effect origin for direction 1.",
+      "notes": {
+        "829411": "Apply the $94F3 displacement.",
+        "829414": "Join the effect requests."
+      }
+    },
+    {
+      "at": "829417",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Effect origin for direction 2.",
+      "notes": {
+        "829417": "Apply the $94F3 displacement.",
+        "82941A": "Join the effect requests."
+      }
+    },
+    {
+      "at": "82941D",
+      "count": 12,
+      "m": 8,
+      "x": 8,
+      "role": "Emit, restore the origin and release.",
+      "notes": {
+        "82941D": "Direction three shifts by (-19,-20).",
+        "829420": "Request effects at the adjusted coordinates.",
+        "829426": "Pass one to the random outcome selector.",
+        "82942E": "Restore original integer X.",
+        "829432": "Restore original integer Y.",
+        "829436": "Clear the slot header.",
+        "82943A": "Return to $910F. This path does not bypass the shared tail."
+      }
+    },
+    {
+      "at": "82943B",
+      "count": 13,
+      "m": 8,
+      "x": 8,
+      "role": "Moving collision descriptors.",
+      "notes": {
+        "82943D": "Zero selects record one.",
+        "829440": "One selects record two.",
+        "829443": "Two selects record three.",
+        "829446": "Three selects record four.",
+        "82944B": "After three more decrements only six selects record five.",
+        "82944D": "Otherwise preserve the previous descriptor."
+      }
+    },
+    {
+      "at": "829450",
+      "count": 5,
+      "m": 8,
+      "x": 8,
+      "role": "Moving direction 0.",
+      "notes": {
+        "829455": "Bind $86:C19A through the descriptor word.",
+        "829459": "Return via $9489."
+      }
+    },
+    {
+      "at": "82945C",
+      "count": 5,
+      "m": 8,
+      "x": 8,
+      "role": "Moving direction 1.",
+      "notes": {
+        "829461": "Bind $86:C19F through the descriptor word.",
+        "829465": "Return via $9489."
+      }
+    },
+    {
+      "at": "829468",
+      "count": 5,
+      "m": 8,
+      "x": 8,
+      "role": "Moving direction 2.",
+      "notes": {
+        "82946D": "Bind $86:C1A4 through the descriptor word.",
+        "829471": "Return via $9489."
+      }
+    },
+    {
+      "at": "829474",
+      "count": 5,
+      "m": 8,
+      "x": 8,
+      "role": "Moving direction 3.",
+      "notes": {
+        "829479": "Bind $86:C1A9 through the descriptor word.",
+        "82947D": "Return via $9489."
+      }
+    },
+    {
+      "at": "829480",
+      "count": 5,
+      "m": 8,
+      "x": 8,
+      "role": "Moving direction 6.",
+      "notes": {
+        "829485": "Bind $86:C1AE through the descriptor word."
+      }
+    },
+    {
+      "at": "82948A",
+      "count": 11,
+      "m": 8,
+      "x": 8,
+      "role": "Adjust integer coordinates without changing their fractions.",
+      "notes": {
+        "829492": "X -19 pixels.",
+        "82949A": "Y -18 pixels."
+      }
+    },
+    {
+      "at": "82949F",
+      "count": 11,
+      "m": 8,
+      "x": 8,
+      "role": "Adjust integer coordinates without changing their fractions.",
+      "notes": {
+        "8294A7": "X -17 pixels.",
+        "8294AF": "Y +17 pixels."
+      }
+    },
+    {
+      "at": "8294B4",
+      "count": 11,
+      "m": 8,
+      "x": 8,
+      "role": "Adjust integer coordinates without changing their fractions.",
+      "notes": {
+        "8294BC": "X -6 pixels.",
+        "8294C4": "Y +13 pixels."
+      }
+    },
+    {
+      "at": "8294C9",
+      "count": 11,
+      "m": 8,
+      "x": 8,
+      "role": "Adjust integer coordinates without changing their fractions.",
+      "notes": {
+        "8294D1": "X -6 pixels.",
+        "8294D9": "Y -14 pixels."
+      }
+    },
+    {
+      "at": "8294DE",
+      "count": 11,
+      "m": 8,
+      "x": 8,
+      "role": "Adjust integer coordinates without changing their fractions.",
+      "notes": {
+        "8294E6": "X -19 pixels.",
+        "8294EE": "Y -20 pixels."
+      }
+    },
+    {
+      "at": "8294F3",
+      "count": 11,
+      "m": 8,
+      "x": 8,
+      "role": "Adjust integer coordinates without changing their fractions.",
+      "notes": {
+        "8294FB": "X -22 pixels.",
+        "829503": "Y +22 pixels."
+      }
+    },
+    {
+      "at": "829508",
+      "count": 11,
+      "m": 8,
+      "x": 8,
+      "role": "Adjust integer coordinates without changing their fractions.",
+      "notes": {
+        "829510": "X -14 pixels.",
+        "829518": "Y -21 pixels."
+      }
+    },
+    {
+      "at": "82820A",
+      "count": 26,
+      "m": 8,
+      "x": 8,
+      "role": "Integrate signed 8.8 velocity in 24-bit coordinates.",
+      "notes": {
+        "82820A": "Save caller widths.",
+        "82820F": "Add X velocity to fraction and low pixel byte.",
+        "828219": "Sign-extend via zero or $FF.",
+        "82821C": "Propagate carry to the high byte.",
+        "828225": "Subtract Y velocity from the low word.",
+        "828230": "Use zero or $FF as its extension.",
+        "828237": "Propagate the borrow.",
+        "82823C": "Restore saved widths and flags."
+      }
+    },
+    {
+      "at": "82823D",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Return from motion.",
+      "notes": {
+        "82823D": "Original M8 X8 at this caller."
+      }
+    },
+    {
+      "at": "82806E",
+      "count": 16,
+      "m": 8,
+      "x": 8,
+      "role": "Extended camera test.",
+      "notes": {
+        "828073": "Subtract camera X.",
+        "82807D": "Outside [-64,319] sets carry and skips the vertical test.",
+        "828082": "Subtract camera Y.",
+        "828089": "Keep Y in [-64,287].",
+        "82808C": "Preserve the comparison carry."
+      }
+    },
+    {
+      "at": "8280B4",
+      "count": 18,
+      "m": 8,
+      "x": 8,
+      "role": "Tighter visibility window.",
+      "notes": {
+        "8280C3": "Reject X outside [-32,287].",
+        "8280D2": "Accept Y in [-16,239] after X succeeds.",
+        "8280D6": "Clear +$0E when outside."
+      }
+    },
+    {
+      "at": "8280D9",
+      "count": 8,
+      "m": 8,
+      "x": 8,
+      "role": "Accept and dispatch by visibility queue.",
+      "notes": {
+        "8280DD": "Set +$0E to $81.",
+        "8280DF": "Force narrow A and indexes.",
+        "8280E3": "Negative offsets use $0A.",
+        "8280E7": "With the initialized offset zero use $810B."
+      }
+    },
+    {
+      "at": "82810B",
+      "count": 11,
+      "m": 8,
+      "x": 8,
+      "role": "First queue.",
+      "notes": {
+        "828110": "At 32 entries return without enqueuing.",
+        "828117": "Store D as a word at twice the count.",
+        "82811C": "Increase count."
+      }
+    },
+    {
+      "at": "8283A3",
+      "count": 7,
+      "m": 8,
+      "x": 8,
+      "role": "Partial slot reset.",
+      "notes": {
+        "8283A5": "Clear activation and phase.",
+        "8283A7": "Clear action and previous direction.",
+        "8283A9": "Clear visibility and animation flags.",
+        "8283AB": "Clear +$2C..2D. Link, HP and positions are untouched."
+      }
+    }
+  ],
+  "fields": [
+    {
+      "base": "Anglerge parent D, enemy pool",
+      "offset": "+$01",
+      "size": 1,
+      "meaning": "Owner phase. Phase two dispatches actions and four handles death.",
+      "refs": [
+        "82AE13",
+        "82AE77",
+        "82AF83",
+        "82AFBE"
+      ]
+    },
+    {
+      "base": "Anglerge parent D, enemy pool",
+      "offset": "+$02",
+      "size": 1,
+      "meaning": "Entrance offset, then active action. Eight leads to the volley.",
+      "refs": [
+        "82AE1C",
+        "82AF85",
+        "82AF97",
+        "82B036",
+        "82B078",
+        "82AFF6"
+      ]
+    },
+    {
+      "base": "Anglerge parent D, enemy pool",
+      "offset": "+$03",
+      "size": 1,
+      "meaning": "Zero starts a volley, two selects recovery.",
+      "refs": [
+        "82AFDE",
+        "82AFE9",
+        "82AFF8",
+        "82B038"
+      ]
+    },
+    {
+      "base": "Anglerge parent D, enemy pool",
+      "offset": "+$0B",
+      "size": 1,
+      "meaning": "Placed as $80 or $82. Bit seven enables entrance. Bits 0..1 choose the action group.",
+      "refs": [
+        "82AE71",
+        "82AEA6",
+        "82B013"
+      ]
+    },
+    {
+      "base": "Anglerge parent D, enemy pool",
+      "offset": "+$16",
+      "size": 1,
+      "meaning": "Decision timer 20 or volley recovery 255. A full projectile pool still costs the recovery.",
+      "refs": [
+        "82B003",
+        "82B00D",
+        "82AFED",
+        "82AFF2"
+      ]
+    },
+    {
+      "base": "Anglerge parent D, enemy pool",
+      "offset": "+$27",
+      "size": 1,
+      "meaning": "Raw owner HP goes from $40 initially to zero on the negative hit path.",
+      "refs": [
+        "82AE5D",
+        "82AFC2",
+        "8293E3"
+      ]
+    },
+    {
+      "base": "Anglerge parent D, enemy pool",
+      "offset": "+$3A",
+      "size": 1,
+      "meaning": "Nonzero overrides the action with six.",
+      "refs": [
+        "82AE67",
+        "82B064"
+      ]
+    },
+    {
+      "base": "ROM, DBR $86",
+      "offset": "$CBB6",
+      "size": 12,
+      "meaning": "Owner choice bytes in groups of four. The two stage variants can produce action eight through indices three and ten.",
+      "refs": [
+        "82B033",
+        "82B075"
+      ]
+    },
+    {
+      "base": "ROM, DBR $86",
+      "offset": "$CBCD",
+      "size": 8,
+      "meaning": "One table read per volley. Two entries yield zero, three yield two, two yield four and one yields six.",
+      "refs": [
+        "82B6AC"
+      ]
+    },
+    {
+      "base": "ROM, DBR $86",
+      "offset": "$CBD5",
+      "size": 8,
+      "meaning": "Unsigned X,Y pairs by subtype 0..3. After Y correction the net offsets are (+57,+28), (+57,-10), (+45,+28), (+45,-10).",
+      "refs": [
+        "82B6E0",
+        "82B6EC",
+        "82B6F6"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$0000",
+      "size": 1,
+      "meaning": "Shared action byte during the owner loop, later reusable as Y sign scratch.",
+      "refs": [
+        "82B6AF",
+        "82B6CD",
+        "82822B"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$0001",
+      "size": 1,
+      "meaning": "Subtype counter from three down to zero during allocation.",
+      "refs": [
+        "82B6B4",
+        "82B6D3",
+        "82B6FE"
+      ]
+    },
+    {
+      "base": "Current object direct page",
+      "offset": "+$00",
+      "size": 1,
+      "meaning": "Activation byte. Allocation requires the word at +$00 to be zero.",
+      "refs": [
+        "80D4AB",
+        "82835D",
+        "82B6C5",
+        "8283A5"
+      ]
+    },
+    {
+      "base": "Current object direct page",
+      "offset": "+$01",
+      "size": 1,
+      "meaning": "Phase word offset 0 setup, 2 active, 4 release.",
+      "refs": [
+        "82910A",
+        "829152",
+        "829123",
+        "8293EA"
+      ]
+    },
+    {
+      "base": "Current object direct page",
+      "offset": "+$02",
+      "size": 1,
+      "meaning": "Initial route 0,2,4,6 from owner. $0C waits for launch, $08 fetches and $0A moves.",
+      "refs": [
+        "82B6D0",
+        "8291BB",
+        "8291F1",
+        "8293B5",
+        "829387",
+        "82939F"
+      ]
+    },
+    {
+      "base": "Current object direct page",
+      "offset": "+$03",
+      "size": 1,
+      "meaning": "Prior direction or launch marker saved before reading a new command.",
+      "refs": [
+        "829273",
+        "82928A",
+        "829381"
+      ]
+    },
+    {
+      "base": "Current object direct page",
+      "offset": "+$04",
+      "size": 3,
+      "meaning": "Fraction then little-endian X. Only the integer word is initialized at spawn.",
+      "refs": [
+        "82B6E9",
+        "82820D",
+        "828211",
+        "82821E"
+      ]
+    },
+    {
+      "base": "Current object direct page",
+      "offset": "+$07",
+      "size": 3,
+      "meaning": "Fraction then little-endian Y, with integer-only origin adjustments.",
+      "refs": [
+        "82B6F9",
+        "828223",
+        "828227",
+        "82823A"
+      ]
+    },
+    {
+      "base": "Current object direct page",
+      "offset": "+$0A",
+      "size": 1,
+      "meaning": "Hostile dispatch selector $0F.",
+      "refs": [
+        "82B6CA",
+        "80D4F9"
+      ]
+    },
+    {
+      "base": "Current object direct page",
+      "offset": "+$0B",
+      "size": 1,
+      "meaning": "Sibling index 3..0. One and three share the initial marker and collision record.",
+      "refs": [
+        "82B6D6",
+        "829189",
+        "8291CF",
+        "8293B7"
+      ]
+    },
+    {
+      "base": "Current object direct page",
+      "offset": "+$0C",
+      "size": 2,
+      "meaning": "Absolute low RAM address of owner. Read during pending launch without verifying its ID.",
+      "refs": [
+        "82B6C0",
+        "8293E1",
+        "8293E3"
+      ]
+    },
+    {
+      "base": "Current object direct page",
+      "offset": "+$0E",
+      "size": 1,
+      "meaning": "Tight visibility flag reset to zero or set to $81. Dispatch clears bit seven before processing.",
+      "refs": [
+        "80D4F7",
+        "8280D6",
+        "8280DD"
+      ]
+    },
+    {
+      "base": "Current object direct page",
+      "offset": "+$0F",
+      "size": 1,
+      "meaning": "Animation gate. Both actions compare the entire byte to $80.",
+      "refs": [
+        "82938A",
+        "82938C",
+        "8293AD",
+        "8293AF"
+      ]
+    },
+    {
+      "base": "Current object direct page",
+      "offset": "+$11",
+      "size": 1,
+      "meaning": "Status flags. Clear $0E mask on a surviving hit and OR back the saved bits on a zero attack result.",
+      "refs": [
+        "82916C",
+        "82912C",
+        "829135"
+      ]
+    },
+    {
+      "base": "Current object direct page",
+      "offset": "+$12",
+      "size": 1,
+      "meaning": "Visibility queue offset initialized to zero.",
+      "refs": [
+        "829176",
+        "8280E1"
+      ]
+    },
+    {
+      "base": "Current object direct page",
+      "offset": "+$16",
+      "size": 1,
+      "meaning": "Animation group $33.",
+      "refs": [
+        "829187"
+      ]
+    },
+    {
+      "base": "Current object direct page",
+      "offset": "+$1A",
+      "size": 2,
+      "meaning": "Signed horizontal speed in 1/256 pixel units, added to position.",
+      "refs": [
+        "82917F",
+        "829286",
+        "829317",
+        "82934B",
+        "82937B",
+        "82820F"
+      ]
+    },
+    {
+      "base": "Current object direct page",
+      "offset": "+$1C",
+      "size": 2,
+      "meaning": "Signed vertical speed subtracted from position. Positive moves up.",
+      "refs": [
+        "829181",
+        "829284",
+        "8292CF",
+        "829319",
+        "82934D",
+        "828225"
+      ]
+    },
+    {
+      "base": "Current object direct page",
+      "offset": "+$20",
+      "size": 2,
+      "meaning": "Collision record address in DBR $86. Launch, transition and moving phases install different records.",
+      "refs": [
+        "82919A",
+        "8291AC",
+        "8293C8",
+        "8293D4",
+        "8292BC",
+        "829307",
+        "82933B",
+        "82936F",
+        "829455",
+        "829461",
+        "82946D",
+        "829479",
+        "829485"
+      ]
+    },
+    {
+      "base": "Current object direct page",
+      "offset": "+$26",
+      "size": 1,
+      "meaning": "Contact damage two.",
+      "refs": [
+        "82915A"
+      ]
+    },
+    {
+      "base": "Current object direct page",
+      "offset": "+$27",
+      "size": 1,
+      "meaning": "Starts at four. Raw zero skips collisions, masked zero following a weapon hit schedules release.",
+      "refs": [
+        "829156",
+        "82910F",
+        "829119",
+        "82911B"
+      ]
+    },
+    {
+      "base": "Current object direct page",
+      "offset": "+$28",
+      "size": 1,
+      "meaning": "Initial response row one.",
+      "refs": [
+        "82915E"
+      ]
+    },
+    {
+      "base": "Current object direct page",
+      "offset": "+$37",
+      "size": 1,
+      "meaning": "Even byte offset into $86:C1B3. By subtype 0..3 the initial hex offsets for routes 0,2,4,6 are [0C,00,32,18], [58,4C,6E,64], [82,78,AE,8C] and [DA,D0,F0,E4].",
+      "refs": [
+        "8291DD",
+        "8291E3",
+        "8291E7",
+        "8291ED",
+        "829202",
+        "829208",
+        "82920E",
+        "829214",
+        "829229",
+        "82922F",
+        "829235",
+        "82923B",
+        "829250",
+        "829256",
+        "82925C",
+        "829262",
+        "829269",
+        "8293A1",
+        "8293A3"
+      ]
+    },
+    {
+      "base": "Current object direct page",
+      "offset": "+$38",
+      "size": 1,
+      "meaning": "Unmasked duration. Decrement before moving. A pair with duration one makes zero steps, zero wraps and allows 255.",
+      "refs": [
+        "82926E",
+        "829393",
+        "829395",
+        "82911F"
+      ]
+    },
+    {
+      "base": "Current object direct page",
+      "offset": "+$39",
+      "size": 1,
+      "meaning": "Launch marker 7 or 8, then command 0..3. Default restores the old marker while applying horizontal speed.",
+      "refs": [
+        "8291A0",
+        "8291B2",
+        "829271",
+        "829278",
+        "829383",
+        "8293FB",
+        "82943B"
+      ]
+    },
+    {
+      "base": "Current object direct page",
+      "offset": "+$3A",
+      "size": 2,
+      "meaning": "Saved X during release.",
+      "refs": [
+        "8293F3",
+        "82942C"
+      ]
+    },
+    {
+      "base": "Current object direct page",
+      "offset": "+$3C",
+      "size": 2,
+      "meaning": "Saved Y during release.",
+      "refs": [
+        "8293F7",
+        "829430"
+      ]
+    },
+    {
+      "base": "Current object direct page",
+      "offset": "+$3F",
+      "size": 1,
+      "meaning": "Saved bits one through three.",
+      "refs": [
+        "829172",
+        "829131"
+      ]
+    }
+  ],
+  "pointers": [
+    {
+      "at": "80F7B1",
+      "width": 2,
+      "bank": "80",
+      "target": "80F83F",
+      "use": "80D4FD",
+      "meaning": "Hostile $0F at $F793 + 2*$0F. This pool has no direct stage family."
+    },
+    {
+      "at": "80F935",
+      "width": 2,
+      "bank": "80",
+      "target": "80FA6C",
+      "use": "80D55A",
+      "meaning": "Enemy $21 at $F8F3 + $42. Stage 01 placements 19 and 33 carry $80 and $82."
+    },
+    {
+      "at": "82AE16",
+      "width": 2,
+      "bank": "82",
+      "target": "82AE1C",
+      "use": "82AE13",
+      "meaning": "Owner phase offset $00, stride two in program bank $82."
+    },
+    {
+      "at": "82AE18",
+      "width": 2,
+      "bank": "82",
+      "target": "82AF91",
+      "use": "82AE13",
+      "meaning": "Owner phase offset $02, stride two in program bank $82."
+    },
+    {
+      "at": "82AE1A",
+      "width": 2,
+      "bank": "82",
+      "target": "82B342",
+      "use": "82AE13",
+      "meaning": "Owner phase offset $04, stride two in program bank $82."
+    },
+    {
+      "at": "82AFD4",
+      "width": 2,
+      "bank": "82",
+      "target": "82AFFB",
+      "use": "82AF99",
+      "meaning": "Owner action offset $00, stride two in program bank $82."
+    },
+    {
+      "at": "82AFD6",
+      "width": 2,
+      "bank": "82",
+      "target": "82B13B",
+      "use": "82AF99",
+      "meaning": "Owner action offset $02, stride two in program bank $82."
+    },
+    {
+      "at": "82AFD8",
+      "width": 2,
+      "bank": "82",
+      "target": "82B07B",
+      "use": "82AF99",
+      "meaning": "Owner action offset $04, stride two in program bank $82."
+    },
+    {
+      "at": "82AFDA",
+      "width": 2,
+      "bank": "82",
+      "target": "82B07B",
+      "use": "82AF99",
+      "meaning": "Owner action offset $06, stride two in program bank $82."
+    },
+    {
+      "at": "82AFDC",
+      "width": 2,
+      "bank": "82",
+      "target": "82AFDE",
+      "use": "82AF99",
+      "meaning": "Owner action offset $08, stride two in program bank $82."
+    },
+    {
+      "at": "82AFE3",
+      "width": 2,
+      "bank": "82",
+      "target": "82AFE7",
+      "use": "82AFE0",
+      "meaning": "Volley substate offset $00, stride two in program bank $82."
+    },
+    {
+      "at": "82AFE5",
+      "width": 2,
+      "bank": "82",
+      "target": "82AFF2",
+      "use": "82AFE0",
+      "meaning": "Volley substate offset $02, stride two in program bank $82."
+    },
+    {
+      "at": "82AE21",
+      "width": 2,
+      "bank": "82",
+      "target": "82AE29",
+      "use": "82AE1E",
+      "meaning": "Owner entrance offset $00, stride two in program bank $82."
+    },
+    {
+      "at": "82AE23",
+      "width": 2,
+      "bank": "82",
+      "target": "82AEC4",
+      "use": "82AE1E",
+      "meaning": "Owner entrance offset $02, stride two in program bank $82."
+    },
+    {
+      "at": "82AE25",
+      "width": 2,
+      "bank": "82",
+      "target": "82AF54",
+      "use": "82AE1E",
+      "meaning": "Owner entrance offset $04, stride two in program bank $82."
+    },
+    {
+      "at": "82AE27",
+      "width": 2,
+      "bank": "82",
+      "target": "82AF3C",
+      "use": "82AE1E",
+      "meaning": "Owner entrance offset $06, stride two in program bank $82."
+    },
+    {
+      "at": "82914A",
+      "width": 2,
+      "bank": "82",
+      "target": "829150",
+      "use": "82910C",
+      "meaning": "Projectile phase offset $00, stride two in program bank $82."
+    },
+    {
+      "at": "82914C",
+      "width": 2,
+      "bank": "82",
+      "target": "8291BB",
+      "use": "82910C",
+      "meaning": "Projectile phase offset $02, stride two in program bank $82."
+    },
+    {
+      "at": "82914E",
+      "width": 2,
+      "bank": "82",
+      "target": "8293EF",
+      "use": "82910C",
+      "meaning": "Projectile phase offset $04, stride two in program bank $82."
+    },
+    {
+      "at": "8291C1",
+      "width": 2,
+      "bank": "82",
+      "target": "8291CF",
+      "use": "8291BD",
+      "meaning": "Projectile action offset $00, stride two in program bank $82."
+    },
+    {
+      "at": "8291C3",
+      "width": 2,
+      "bank": "82",
+      "target": "8291F4",
+      "use": "8291BD",
+      "meaning": "Projectile action offset $02, stride two in program bank $82."
+    },
+    {
+      "at": "8291C5",
+      "width": 2,
+      "bank": "82",
+      "target": "82921B",
+      "use": "8291BD",
+      "meaning": "Projectile action offset $04, stride two in program bank $82."
+    },
+    {
+      "at": "8291C7",
+      "width": 2,
+      "bank": "82",
+      "target": "829242",
+      "use": "8291BD",
+      "meaning": "Projectile action offset $06, stride two in program bank $82."
+    },
+    {
+      "at": "8291C9",
+      "width": 2,
+      "bank": "82",
+      "target": "829269",
+      "use": "8291BD",
+      "meaning": "Projectile action offset $08, stride two in program bank $82."
+    },
+    {
+      "at": "8291CB",
+      "width": 2,
+      "bank": "82",
+      "target": "82938A",
+      "use": "8291BD",
+      "meaning": "Projectile action offset $0A, stride two in program bank $82."
+    },
+    {
+      "at": "8291CD",
+      "width": 2,
+      "bank": "82",
+      "target": "8293AD",
+      "use": "8291BD",
+      "meaning": "Projectile action offset $0C, stride two in program bank $82."
+    },
+    {
+      "at": "829198",
+      "width": 2,
+      "bank": "86",
+      "target": "86C16D",
+      "use": "829197",
+      "meaning": "Collision descriptor word assigned to +$20. DBR $86, five-byte record spacing."
+    },
+    {
+      "at": "8291AA",
+      "width": 2,
+      "bank": "86",
+      "target": "86C172",
+      "use": "8291A9",
+      "meaning": "Collision descriptor word assigned to +$20. DBR $86, five-byte record spacing."
+    },
+    {
+      "at": "8293C6",
+      "width": 2,
+      "bank": "86",
+      "target": "86C177",
+      "use": "8293C5",
+      "meaning": "Collision descriptor word assigned to +$20. DBR $86, five-byte record spacing."
+    },
+    {
+      "at": "8293D2",
+      "width": 2,
+      "bank": "86",
+      "target": "86C17C",
+      "use": "8293D1",
+      "meaning": "Collision descriptor word assigned to +$20. DBR $86, five-byte record spacing."
+    },
+    {
+      "at": "8292BA",
+      "width": 2,
+      "bank": "86",
+      "target": "86C181",
+      "use": "8292B9",
+      "meaning": "Collision descriptor word assigned to +$20. DBR $86, five-byte record spacing."
+    },
+    {
+      "at": "829305",
+      "width": 2,
+      "bank": "86",
+      "target": "86C186",
+      "use": "829304",
+      "meaning": "Collision descriptor word assigned to +$20. DBR $86, five-byte record spacing."
+    },
+    {
+      "at": "829339",
+      "width": 2,
+      "bank": "86",
+      "target": "86C18B",
+      "use": "829338",
+      "meaning": "Collision descriptor word assigned to +$20. DBR $86, five-byte record spacing."
+    },
+    {
+      "at": "82936D",
+      "width": 2,
+      "bank": "86",
+      "target": "86C190",
+      "use": "82936C",
+      "meaning": "Collision descriptor word assigned to +$20. DBR $86, five-byte record spacing."
+    },
+    {
+      "at": "829453",
+      "width": 2,
+      "bank": "86",
+      "target": "86C19A",
+      "use": "829452",
+      "meaning": "Collision descriptor word assigned to +$20. DBR $86, five-byte record spacing."
+    },
+    {
+      "at": "82945F",
+      "width": 2,
+      "bank": "86",
+      "target": "86C19F",
+      "use": "82945E",
+      "meaning": "Collision descriptor word assigned to +$20. DBR $86, five-byte record spacing."
+    },
+    {
+      "at": "82946B",
+      "width": 2,
+      "bank": "86",
+      "target": "86C1A4",
+      "use": "82946A",
+      "meaning": "Collision descriptor word assigned to +$20. DBR $86, five-byte record spacing."
+    },
+    {
+      "at": "829477",
+      "width": 2,
+      "bank": "86",
+      "target": "86C1A9",
+      "use": "829476",
+      "meaning": "Collision descriptor word assigned to +$20. DBR $86, five-byte record spacing."
+    },
+    {
+      "at": "829483",
+      "width": 2,
+      "bank": "86",
+      "target": "86C1AE",
+      "use": "829482",
+      "meaning": "Collision descriptor word assigned to +$20. DBR $86, five-byte record spacing."
+    },
+    {
+      "at": "82B034",
+      "width": 2,
+      "bank": "86",
+      "target": "86CBB6",
+      "use": "82B033",
+      "meaning": "Owner action choice via absolute indexed operand and DBR $86."
+    },
+    {
+      "at": "82B076",
+      "width": 2,
+      "bank": "86",
+      "target": "86CBB6",
+      "use": "82B075",
+      "meaning": "Alternate action choice via absolute indexed operand and DBR $86."
+    },
+    {
+      "at": "82B6AD",
+      "width": 2,
+      "bank": "86",
+      "target": "86CBCD",
+      "use": "82B6AC",
+      "meaning": "Volley route via absolute indexed operand and DBR $86."
+    },
+    {
+      "at": "82B6E1",
+      "width": 2,
+      "bank": "86",
+      "target": "86CBD5",
+      "use": "82B6E0",
+      "meaning": "Subtype X delta via absolute indexed operand and DBR $86."
+    },
+    {
+      "at": "82B6ED",
+      "width": 2,
+      "bank": "86",
+      "target": "86CBD6",
+      "use": "82B6EC",
+      "meaning": "Subtype Y delta before subtracting 32 via absolute indexed operand and DBR $86."
+    },
+    {
+      "at": "82926C",
+      "width": 2,
+      "bank": "86",
+      "target": "86C1B3",
+      "use": "82926B",
+      "meaning": "Duration via absolute indexed operand and DBR $86."
+    },
+    {
+      "at": "829276",
+      "width": 2,
+      "bank": "86",
+      "target": "86C1B3",
+      "use": "829275",
+      "meaning": "Command at cursor plus one via absolute indexed operand and DBR $86."
+    },
+    {
+      "at": "8280EA",
+      "width": 2,
+      "bank": "82",
+      "target": "82810B",
+      "use": "8280E7",
+      "meaning": "First program-bank word of the visibility dispatch."
+    },
+    {
+      "at": "80D4B0",
+      "width": 2,
+      "bank": "80",
+      "target": "80D4E9",
+      "use": "80D4AF",
+      "meaning": "Invoke the local dispatcher."
+    },
+    {
+      "at": "80F840",
+      "width": 3,
+      "bank": "82",
+      "target": "82910A",
+      "use": "80F83F",
+      "meaning": "Call $82:910A with M8 X8 and D pointing at the hostile slot."
+    },
+    {
+      "at": "80D50D",
+      "width": 2,
+      "bank": "80",
+      "target": "80D546",
+      "use": "80D50C",
+      "meaning": "Dispatch the parent through its own table."
+    },
+    {
+      "at": "80FA6D",
+      "width": 3,
+      "bank": "82",
+      "target": "82AE11",
+      "use": "80FA6C",
+      "meaning": "Call the owner routine in bank $82."
+    },
+    {
+      "at": "82AFA3",
+      "width": 2,
+      "bank": "82",
+      "target": "82B7C1",
+      "use": "82AFA2",
+      "meaning": "Run the prior hit follow-up."
+    },
+    {
+      "at": "82AFA6",
+      "width": 3,
+      "bank": "84",
+      "target": "849B43",
+      "use": "82AFA5",
+      "meaning": "Check owner against attack slots."
+    },
+    {
+      "at": "82AFB8",
+      "width": 2,
+      "bank": "82",
+      "target": "82B7A2",
+      "use": "82AFB7",
+      "meaning": "Process the positive hit result."
+    },
+    {
+      "at": "82AFD1",
+      "width": 3,
+      "bank": "84",
+      "target": "849B03",
+      "use": "82AFD0",
+      "meaning": "Tail-call the player contact routine."
+    },
+    {
+      "at": "82B007",
+      "width": 3,
+      "bank": "82",
+      "target": "82806E",
+      "use": "82B006",
+      "meaning": "Test the same extended window used by the projectile."
+    },
+    {
+      "at": "82B028",
+      "width": 3,
+      "bank": "84",
+      "target": "849086",
+      "use": "82B027",
+      "meaning": "Obtain a random byte with caller status restored."
+    },
+    {
+      "at": "82B047",
+      "width": 2,
+      "bank": "82",
+      "target": "82B071",
+      "use": "82B046",
+      "meaning": "At repeat two select the neighboring entry."
+    },
+    {
+      "at": "82B062",
+      "width": 2,
+      "bank": "82",
+      "target": "82B071",
+      "use": "82B061",
+      "meaning": "Toggle the low index bit for the alternate."
+    },
+    {
+      "at": "82AFF0",
+      "width": 2,
+      "bank": "82",
+      "target": "82B6A5",
+      "use": "82AFEF",
+      "meaning": "Tail-jump into the projectile producer, returning directly to $AF9C."
+    },
+    {
+      "at": "82AE46",
+      "width": 2,
+      "bank": "82",
+      "target": "82B7DB",
+      "use": "82AE45",
+      "meaning": "Run owner setup."
+    },
+    {
+      "at": "82AE49",
+      "width": 2,
+      "bank": "82",
+      "target": "82B67D",
+      "use": "82AE48",
+      "meaning": "Call the next owner setup routine."
+    },
+    {
+      "at": "82AE4C",
+      "width": 2,
+      "bank": "82",
+      "target": "82B706",
+      "use": "82AE4B",
+      "meaning": "Call the first linked setup."
+    },
+    {
+      "at": "82AE4F",
+      "width": 2,
+      "bank": "82",
+      "target": "82B731",
+      "use": "82AE4E",
+      "meaning": "Call the next linked setup."
+    },
+    {
+      "at": "82AEBF",
+      "width": 2,
+      "bank": "82",
+      "target": "82B40D",
+      "use": "82AEBE",
+      "meaning": "Run the shared entrance helper."
+    },
+    {
+      "at": "82AEC7",
+      "width": 2,
+      "bank": "82",
+      "target": "82B40D",
+      "use": "82AEC6",
+      "meaning": "Call the entrance helper with A16."
+    },
+    {
+      "at": "82AF32",
+      "width": 3,
+      "bank": "84",
+      "target": "84A333",
+      "use": "82AF31",
+      "meaning": "Request the transition with argument $3C."
+    },
+    {
+      "at": "82AF38",
+      "width": 3,
+      "bank": "80",
+      "target": "8088A2",
+      "use": "82AF37",
+      "meaning": "Issue a control request with argument $30."
+    },
+    {
+      "at": "82AF55",
+      "width": 2,
+      "bank": "82",
+      "target": "82B759",
+      "use": "82AF54",
+      "meaning": "Run the first entrance update."
+    },
+    {
+      "at": "82AF58",
+      "width": 2,
+      "bank": "82",
+      "target": "82B82F",
+      "use": "82AF57",
+      "meaning": "Run the second setup update."
+    },
+    {
+      "at": "82AF8E",
+      "width": 2,
+      "bank": "82",
+      "target": "82B40D",
+      "use": "82AF8D",
+      "meaning": "Call the entrance helper with A16."
+    },
+    {
+      "at": "82B6A6",
+      "width": 3,
+      "bank": "84",
+      "target": "849086",
+      "use": "82B6A5",
+      "meaning": "Advance the shared random state once."
+    },
+    {
+      "at": "82B6B8",
+      "width": 3,
+      "bank": "82",
+      "target": "828358",
+      "use": "82B6B7",
+      "meaning": "Request a hostile slot. First entry X8, retries X16. The helper sets both widths before the first index operation and returns M8 X16."
+    },
+    {
+      "at": "829114",
+      "width": 3,
+      "bank": "84",
+      "target": "849B43",
+      "use": "829113",
+      "meaning": "Check player attacks against this object."
+    },
+    {
+      "at": "829126",
+      "width": 2,
+      "bank": "82",
+      "target": "82913B",
+      "use": "829125",
+      "meaning": "Skip contact and continue to visibility."
+    },
+    {
+      "at": "82912F",
+      "width": 2,
+      "bank": "82",
+      "target": "82913B",
+      "use": "82912E",
+      "meaning": "Skip player contact this tick."
+    },
+    {
+      "at": "829138",
+      "width": 3,
+      "bank": "84",
+      "target": "849B03",
+      "use": "829137",
+      "meaning": "Check player contact."
+    },
+    {
+      "at": "82913C",
+      "width": 3,
+      "bank": "82",
+      "target": "8280B4",
+      "use": "82913B",
+      "meaning": "Refresh visibility using the tighter window."
+    },
+    {
+      "at": "829140",
+      "width": 3,
+      "bank": "82",
+      "target": "82806E",
+      "use": "82913F",
+      "meaning": "Test the extended window."
+    },
+    {
+      "at": "829146",
+      "width": 3,
+      "bank": "82",
+      "target": "8283A3",
+      "use": "829145",
+      "meaning": "Reset on an out-of-range coordinate."
+    },
+    {
+      "at": "8291A5",
+      "width": 2,
+      "bank": "82",
+      "target": "8291B6",
+      "use": "8291A4",
+      "meaning": "Join selector setup with A=1."
+    },
+    {
+      "at": "8291B7",
+      "width": 3,
+      "bank": "84",
+      "target": "848F07",
+      "use": "8291B6",
+      "meaning": "Install the requested animation."
+    },
+    {
+      "at": "82927D",
+      "width": 2,
+      "bank": "82",
+      "target": "8292C3",
+      "use": "82927C",
+      "meaning": "Decode the other commands."
+    },
+    {
+      "at": "829291",
+      "width": 2,
+      "bank": "82",
+      "target": "82948A",
+      "use": "829290",
+      "meaning": "Shift by (-19,-18) pixels."
+    },
+    {
+      "at": "829294",
+      "width": 2,
+      "bank": "82",
+      "target": "8292B1",
+      "use": "829293",
+      "meaning": "Join the upward setup."
+    },
+    {
+      "at": "82929B",
+      "width": 2,
+      "bank": "82",
+      "target": "82949F",
+      "use": "82929A",
+      "meaning": "Shift by (-17,+17)."
+    },
+    {
+      "at": "82929E",
+      "width": 2,
+      "bank": "82",
+      "target": "8292B1",
+      "use": "82929D",
+      "meaning": "Join the upward setup."
+    },
+    {
+      "at": "8292A5",
+      "width": 2,
+      "bank": "82",
+      "target": "8294B4",
+      "use": "8292A4",
+      "meaning": "Shift by (-6,+13)."
+    },
+    {
+      "at": "8292A8",
+      "width": 2,
+      "bank": "82",
+      "target": "8292B1",
+      "use": "8292A7",
+      "meaning": "Join the upward setup."
+    },
+    {
+      "at": "8292AF",
+      "width": 2,
+      "bank": "82",
+      "target": "8294C9",
+      "use": "8292AE",
+      "meaning": "Shift by (-6,-14)."
+    },
+    {
+      "at": "8292B4",
+      "width": 3,
+      "bank": "84",
+      "target": "848F07",
+      "use": "8292B3",
+      "meaning": "Install selector nine."
+    },
+    {
+      "at": "8292C1",
+      "width": 2,
+      "bank": "82",
+      "target": "829385",
+      "use": "8292C0",
+      "meaning": "Enter action ten."
+    },
+    {
+      "at": "8292C8",
+      "width": 2,
+      "bank": "82",
+      "target": "82930E",
+      "use": "8292C7",
+      "meaning": "Continue decoding."
+    },
+    {
+      "at": "8292DC",
+      "width": 2,
+      "bank": "82",
+      "target": "82949F",
+      "use": "8292DB",
+      "meaning": "Shift by (-17,+17)."
+    },
+    {
+      "at": "8292DF",
+      "width": 2,
+      "bank": "82",
+      "target": "8292FC",
+      "use": "8292DE",
+      "meaning": "Join the downward setup."
+    },
+    {
+      "at": "8292E6",
+      "width": 2,
+      "bank": "82",
+      "target": "8294DE",
+      "use": "8292E5",
+      "meaning": "Shift by (-19,-20)."
+    },
+    {
+      "at": "8292E9",
+      "width": 2,
+      "bank": "82",
+      "target": "8292FC",
+      "use": "8292E8",
+      "meaning": "Join the downward setup."
+    },
+    {
+      "at": "8292F0",
+      "width": 2,
+      "bank": "82",
+      "target": "8294B4",
+      "use": "8292EF",
+      "meaning": "Shift by (-6,+13)."
+    },
+    {
+      "at": "8292F3",
+      "width": 2,
+      "bank": "82",
+      "target": "8292FC",
+      "use": "8292F2",
+      "meaning": "Join the downward setup."
+    },
+    {
+      "at": "8292FA",
+      "width": 2,
+      "bank": "82",
+      "target": "8294C9",
+      "use": "8292F9",
+      "meaning": "Shift by (-6,-14)."
+    },
+    {
+      "at": "8292FF",
+      "width": 3,
+      "bank": "84",
+      "target": "848F07",
+      "use": "8292FE",
+      "meaning": "Install selector $0B."
+    },
+    {
+      "at": "82930C",
+      "width": 2,
+      "bank": "82",
+      "target": "829385",
+      "use": "82930B",
+      "meaning": "Enter action ten."
+    },
+    {
+      "at": "829324",
+      "width": 2,
+      "bank": "82",
+      "target": "82949F",
+      "use": "829323",
+      "meaning": "Shift by (-17,+17)."
+    },
+    {
+      "at": "829327",
+      "width": 2,
+      "bank": "82",
+      "target": "829330",
+      "use": "829326",
+      "meaning": "Enter the common command-two setup."
+    },
+    {
+      "at": "82932E",
+      "width": 2,
+      "bank": "82",
+      "target": "8294F3",
+      "use": "82932D",
+      "meaning": "Shift by (-22,+22)."
+    },
+    {
+      "at": "829333",
+      "width": 3,
+      "bank": "84",
+      "target": "848F07",
+      "use": "829332",
+      "meaning": "Install selector $0C."
+    },
+    {
+      "at": "829340",
+      "width": 2,
+      "bank": "82",
+      "target": "829385",
+      "use": "82933F",
+      "meaning": "Enter action ten."
+    },
+    {
+      "at": "829358",
+      "width": 2,
+      "bank": "82",
+      "target": "829508",
+      "use": "829357",
+      "meaning": "Shift by (-14,-21)."
+    },
+    {
+      "at": "82935B",
+      "width": 2,
+      "bank": "82",
+      "target": "829364",
+      "use": "82935A",
+      "meaning": "Enter the common command-three setup."
+    },
+    {
+      "at": "829362",
+      "width": 2,
+      "bank": "82",
+      "target": "829508",
+      "use": "829361",
+      "meaning": "Shift by (-14,-21)."
+    },
+    {
+      "at": "829367",
+      "width": 3,
+      "bank": "84",
+      "target": "848F07",
+      "use": "829366",
+      "meaning": "Install selector $0A."
+    },
+    {
+      "at": "829374",
+      "width": 2,
+      "bank": "82",
+      "target": "829385",
+      "use": "829373",
+      "meaning": "Enter action ten."
+    },
+    {
+      "at": "829391",
+      "width": 2,
+      "bank": "82",
+      "target": "82943B",
+      "use": "829390",
+      "meaning": "Refresh the collision record before the countdown."
+    },
+    {
+      "at": "829398",
+      "width": 3,
+      "bank": "82",
+      "target": "82820A",
+      "use": "829397",
+      "meaning": "Integrate one horizontal and vertical step."
+    },
+    {
+      "at": "8293A6",
+      "width": 2,
+      "bank": "82",
+      "target": "8293AC",
+      "use": "8293A5",
+      "meaning": "Return without testing for a sentinel."
+    },
+    {
+      "at": "8293A9",
+      "width": 3,
+      "bank": "84",
+      "target": "848EEA",
+      "use": "8293A8",
+      "meaning": "Advance animation alone. Duration and cursor stay fixed."
+    },
+    {
+      "at": "8293CD",
+      "width": 2,
+      "bank": "82",
+      "target": "8293EC",
+      "use": "8293CC",
+      "meaning": "Return without checking the owner."
+    },
+    {
+      "at": "8293D9",
+      "width": 2,
+      "bank": "82",
+      "target": "8293EC",
+      "use": "8293D8",
+      "meaning": "Return without checking the owner."
+    },
+    {
+      "at": "8293DC",
+      "width": 3,
+      "bank": "84",
+      "target": "848EEA",
+      "use": "8293DB",
+      "meaning": "Advance animation before reading the link."
+    },
+    {
+      "at": "829409",
+      "width": 2,
+      "bank": "82",
+      "target": "829420",
+      "use": "829408",
+      "meaning": "Other markers leave the origin untouched."
+    },
+    {
+      "at": "82940C",
+      "width": 2,
+      "bank": "82",
+      "target": "829508",
+      "use": "82940B",
+      "meaning": "Apply the $9508 displacement."
+    },
+    {
+      "at": "82940F",
+      "width": 2,
+      "bank": "82",
+      "target": "829420",
+      "use": "82940E",
+      "meaning": "Join the effect requests."
+    },
+    {
+      "at": "829412",
+      "width": 2,
+      "bank": "82",
+      "target": "8294F3",
+      "use": "829411",
+      "meaning": "Apply the $94F3 displacement."
+    },
+    {
+      "at": "829415",
+      "width": 2,
+      "bank": "82",
+      "target": "829420",
+      "use": "829414",
+      "meaning": "Join the effect requests."
+    },
+    {
+      "at": "829418",
+      "width": 2,
+      "bank": "82",
+      "target": "8294F3",
+      "use": "829417",
+      "meaning": "Apply the $94F3 displacement."
+    },
+    {
+      "at": "82941B",
+      "width": 2,
+      "bank": "82",
+      "target": "829420",
+      "use": "82941A",
+      "meaning": "Join the effect requests."
+    },
+    {
+      "at": "82941E",
+      "width": 2,
+      "bank": "82",
+      "target": "8294DE",
+      "use": "82941D",
+      "meaning": "Direction three shifts by (-19,-20)."
+    },
+    {
+      "at": "829421",
+      "width": 3,
+      "bank": "84",
+      "target": "84A4AB",
+      "use": "829420",
+      "meaning": "Request effects at the adjusted coordinates."
+    },
+    {
+      "at": "829427",
+      "width": 3,
+      "bank": "84",
+      "target": "84A37F",
+      "use": "829426",
+      "meaning": "Pass one to the random outcome selector."
+    },
+    {
+      "at": "829437",
+      "width": 3,
+      "bank": "82",
+      "target": "8283A3",
+      "use": "829436",
+      "meaning": "Clear the slot header."
+    },
+    {
+      "at": "82944E",
+      "width": 2,
+      "bank": "82",
+      "target": "829489",
+      "use": "82944D",
+      "meaning": "Otherwise preserve the previous descriptor."
+    },
+    {
+      "at": "82945A",
+      "width": 2,
+      "bank": "82",
+      "target": "829489",
+      "use": "829459",
+      "meaning": "Return via $9489."
+    },
+    {
+      "at": "829466",
+      "width": 2,
+      "bank": "82",
+      "target": "829489",
+      "use": "829465",
+      "meaning": "Return via $9489."
+    },
+    {
+      "at": "829472",
+      "width": 2,
+      "bank": "82",
+      "target": "829489",
+      "use": "829471",
+      "meaning": "Return via $9489."
+    },
+    {
+      "at": "82947E",
+      "width": 2,
+      "bank": "82",
+      "target": "829489",
+      "use": "82947D",
+      "meaning": "Return via $9489."
+    }
+  ],
+  "gaps": [
+    "Static analysis only. The stage package lists the parent as original_object. Its name comes from the boss catalog. No encounter, allocation pressure, link reuse or C# parity was tested.",
+    "The absolute tables assume reset DBR $86. No terminal marker is tested in this motion path. Whether camera cleanup or damage preempts later pairs depends on live positions and timing.",
+    "Other owner attacks, helper internals and additional possible producers remain outside this trace."
+  ]
+}

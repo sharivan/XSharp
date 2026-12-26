@@ -1,0 +1,1187 @@
+{
+  "id": "x1-actor-53",
+  "game": "X1",
+  "title": "Snow Shooter aim limits and deferred projectile dispatch",
+  "summary": "X1 USA 1.0, revision byte $00, SHA-1 449a00631208fbcc8d58209e66d0d488674b7fb1. The type 3 table routes ID $53 to $87:DE93 and BaseEngine binds it to SnowShooter. The stage 8 pointer at $85:82D2 selects $85:9A16. In decimal (stage, event index, ID, subtype, X, Y) order the five records are (8,76,83,0,6608,555), (8,77,83,0,6750,573), (8,78,83,0,6859,520), (8,81,83,0,7085,429) and (8,86,83,0,7308,348). All five have match zero and their flag values in this order are 4, 4, 0, 4 and 4. They begin at $85:9C6B, $85:9C73, $85:9C7B, $85:9C92 and $85:9CB8. The ROM stream, native event array and authored object placements agree. The integer angle test has different limits above and below the shooter. The body can allocate an independent shot before taking lethal damage on the same dispatch. The ordinary projectile pass precedes the body pass, so allocation, projectile initialization and first motion are three distinct steps. For a target on the facing side at nonzero horizontal distance H and vertical distance V, with both at most 8191, the right-facing test accepts 7V < 8H above and 8V <= 7H below. Left-facing swaps those limits. For H = 56, right-facing accepts 63 pixels above but rejects 64, and accepts 49 below but rejects 50. Exact overlap gives angle zero and fails both cones.",
+  "sources": [
+    "docs/enemies/native/snow-shooter-controller.md",
+    "docs/enemies/native/snow-shooter-source.json",
+    "EnemyExtractor/RomImage.cs",
+    "MegaEDXCore/MegaEDX/MMXCore.cs",
+    "XSharp.LevelSandbox/Assets/Levels/X1/08.xlevel",
+    "XSharp/Engine/BaseEngine.cs",
+    "XSharp/Engine/Entities/Enemies/SnowShooter/SnowShooter.cs",
+    "XSharp/Engine/Entities/Enemies/SnowShooter/SnowShooterShot.cs",
+    "XSharp/Engine/Entities/Enemies/Enemy.cs",
+    "XSharp/Engine/Entities/Weapons/Weapon.cs",
+    "XSharpShared/Engine/Enemies/X1/X1SnowShooterControl.cs",
+    "XSharpShared/Engine/Enemies/X1/X1SnowShooterData.g.cs",
+    "XSharpShared/Engine/Enemies/Native/NativeAim32.cs",
+    "XSharp.Tests/X1SnowShooterControlTests.cs",
+    "XSharp.Tests/SnowShooterNativeTests.cs"
+  ],
+  "blocks": [
+    {
+      "at": "80D24D",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "Select the enemy projectile pass before the regular enemy pass.",
+      "notes": {
+        "80D24D": "Read the shared projectile pass selector.",
+        "80D250": "Zero visits occupied projectile slots normally.",
+        "80D252": "Otherwise call the restricted pass.",
+        "80D255": "Both paths rejoin at $80:D25A."
+      }
+    },
+    {
+      "at": "80D257",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Ordinary projectile traversal.",
+      "notes": {
+        "80D257": "Visit $1428 through $15E8 in $40-byte increments. This finishes before the shooter can publish a new projectile."
+      }
+    },
+    {
+      "at": "80D267",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "Later in the same dispatcher, select the enemy pass.",
+      "notes": {
+        "80D267": "Read the enemy pass selector after the intervening object pass.",
+        "80D26A": "Zero selects normal actor processing.",
+        "80D26C": "Nonzero uses a restricted pass.",
+        "80D26F": "Rejoin at $80:D274."
+      }
+    },
+    {
+      "at": "80D271",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Normal type 3 traversal.",
+      "notes": {
+        "80D271": "Visit 15 slots at $0E68 through $11E8, stride $40. The loop sets D to the active actor and M8/X8 before the type dispatch."
+      }
+    },
+    {
+      "at": "80D546",
+      "count": 12,
+      "m": 8,
+      "x": 8,
+      "role": "Ordinary actor dispatch. The alternate entry at $80:D550 omits the position snapshot.",
+      "notes": {
+        "80D54A": "Copy integer X to previous X.",
+        "80D54E": "Copy integer Y to previous Y.",
+        "80D554": "Clear only bit 7 of the prior submission byte. Visible $81 becomes $01.",
+        "80D558": "Double the unsigned byte ID. $53 becomes $A6.",
+        "80D55A": "The program-bank word at $80:F8F3 + $A6 points at the Snow Shooter bridge."
+      }
+    },
+    {
+      "at": "80FB66",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Type 3 actor $53 bridge.",
+      "notes": {
+        "80FB66": "Call the controller with D at the actor record and M8/X8.",
+        "80FB6A": "Return to the actor loop. RTS does not depend on the index width left by a retirement."
+      }
+    },
+    {
+      "at": "87DE93",
+      "count": 19,
+      "m": 8,
+      "x": 8,
+      "role": "Run the body state first, then test weapons. A lethal result takes an immediate effect and release path.",
+      "notes": {
+        "87DE93": "Use phase as an even byte offset in a three-word table.",
+        "87DE95": "Run exactly one local phase handler. This can publish a shot before damage is considered.",
+        "87DE9A": "A zero raw health byte skips both attack and player contact processing.",
+        "87DE9C": "The attack helper strips the high HP bit and checks +$30 and the previous +$0E. Its ordinary returns restore byte widths.",
+        "87DEA0": "A zero hit result restores the saved attribute bits.",
+        "87DEA4": "Check remaining health in the low seven bits.",
+        "87DEA6": "A nonfatal reported hit branches to the temporary attribute clear.",
+        "87DEB0": "Move integer Y down 32 pixels for the common destruction and drop calls.",
+        "87DEB4": "Request the shared impact effect.",
+        "87DEBA": "Use drop row one at the displaced Y.",
+        "87DEBE": "Jump straight to body release. The normal Y restoration is bypassed."
+      }
+    },
+    {
+      "at": "87DEC0",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "Nonfatal hit.",
+      "notes": {
+        "87DEC4": "Clear attribute bits 1 through 3 while preserving facing.",
+        "87DEC6": "Proceed to contact without the no-hit restoration."
+      }
+    },
+    {
+      "at": "87DEC8",
+      "count": 20,
+      "m": 8,
+      "x": 8,
+      "role": "Restore attributes, test contact and check two different camera rectangles.",
+      "notes": {
+        "87DECC": "OR back the bits saved on initialization.",
+        "87DECE": "Test player contact before changing Y or refreshing visibility.",
+        "87DEDA": "Temporarily substitute Y+32 as the integer body origin.",
+        "87DEDE": "Submit using margins of 32 horizontally and 16 vertically. This writes the new +$0E.",
+        "87DEEA": "Restore the original integer Y by subtracting 32.",
+        "87DEEE": "Check the larger retirement rectangle using stored X and Y and 64-pixel margins.",
+        "87DEF2": "Carry clear keeps the slot.",
+        "87DEF4": "Release on either fatal damage or camera exit. $82:8387 clears the optional linked placement byte in $7E before freeing the local slot."
+      }
+    },
+    {
+      "at": "87DEF8",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Return through the type 3 bridge.",
+      "notes": {
+        "87DEF8": "Width-independent RTL. The ordinary retained path uses X8, while the release helper can leave X16."
+      }
+    },
+    {
+      "at": "87DEFF",
+      "count": 22,
+      "m": 8,
+      "x": 8,
+      "role": "Phase zero. Enter idle with the first 20-count delay and a captured facing direction.",
+      "notes": {
+        "87DEFF": "The shared setup writes phase two, prepares flags and clears velocity and the attack gate.",
+        "87DF07": "Save bits 1 through 3 of the original attributes.",
+        "87DF09": "Set facing from the unsigned player and body X words.",
+        "87DF0F": "Initialize health to eight.",
+        "87DF13": "Select damage row one, overriding the common row.",
+        "87DF17": "Set contact damage three.",
+        "87DF1B": "Use submission queue byte offset four.",
+        "87DF22": "Set the $86:D42F body collision descriptor.",
+        "87DF28": "Start at 20. The first aim check occurs on the following body dispatch.",
+        "87DF2C": "Select idle program one and return without decrementing."
+      }
+    },
+    {
+      "at": "87DF31",
+      "count": 16,
+      "m": 8,
+      "x": 8,
+      "role": "Phase two. Countdown and facing use separate thresholds.",
+      "notes": {
+        "87DF33": "Subtract 21 for flags only.",
+        "87DF35": "The sign test suppresses refacing at counts 0 to 20 in the normal domain. It also suppresses counts $95 through $FF.",
+        "87DF37": "Re-evaluate facing during the long retry until and including count 21.",
+        "87DF3F": "Exactly 20 samples the angle without updating facing on this call.",
+        "87DF41": "Decrement on all other idle updates.",
+        "87DF43": "Return while the delay remains nonzero.",
+        "87DF47": "Transition to phase four.",
+        "87DF4B": "Store 48 windup dispatches.",
+        "87DF4F": "Start program zero.",
+        "87DF53": "Skip an extra animation advance on the transition."
+      }
+    },
+    {
+      "at": "87DF56",
+      "count": 11,
+      "m": 8,
+      "x": 8,
+      "role": "Capture the direction code once and construct the left-facing interval.",
+      "notes": {
+        "87DF56": "Decrement 20 to 19 before sampling.",
+        "87DF58": "Use the integer body origin and the current player position. This helper returns an angle from 0 through 31.",
+        "87DF5C": "Store the selected angle for the two bounds tests.",
+        "87DF62": "Bit 6 chooses the right-facing interval. This bit came from an earlier dispatch.",
+        "87DF66": "Left lower bound is 20 inclusive.",
+        "87DF6B": "Left upper bound is 28 exclusive.",
+        "87DF6E": "Join the common interval comparison."
+      }
+    },
+    {
+      "at": "87DF71",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "Right-facing angular interval.",
+      "notes": {
+        "87DF73": "Lower bound 4 inclusive.",
+        "87DF78": "Upper bound 12 exclusive."
+      }
+    },
+    {
+      "at": "87DF7B",
+      "count": 23,
+      "m": 8,
+      "x": 8,
+      "role": "Accept a half-open angle interval and save both velocities. The angle and bounds fit within signed byte subtraction.",
+      "notes": {
+        "87DF80": "Reject an angle below the lower bound.",
+        "87DF87": "Reject the upper bound itself and all larger angles.",
+        "87DF8B": "Two shifts give four bytes per angle.",
+        "87DF90": "Read the signed horizontal 8.8 word from bank $86.",
+        "87DF94": "After doubling, skip the upper mask if bit 15 is clear.",
+        "87DF96": "Set the high nibble on negative results. All admitted negative doubles already have this nibble set.",
+        "87DF99": "Save horizontal velocity until publication.",
+        "87DF9B": "Read the upward word at pair offset two.",
+        "87DF9F": "Test the sign of the doubled upward value.",
+        "87DFA1": "Apply the same high-nibble rule.",
+        "87DFA4": "Save upward velocity. This is subtracted from Y by the projectile mover.",
+        "87DFA8": "Keep the remaining 19 idle ticks."
+      }
+    },
+    {
+      "at": "87DFAB",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Rejected sample and common idle return.",
+      "notes": {
+        "87DFAD": "Reset the idle count to 90 without publishing a child. The next sample is 71 idle calls later.",
+        "87DFAF": "Shared return for accepted, rejected and ordinary countdown paths."
+      }
+    },
+    {
+      "at": "87DFB0",
+      "count": 10,
+      "m": 8,
+      "x": 8,
+      "role": "Phase four. The attempt always resets the body before allocation.",
+      "notes": {
+        "87DFB0": "Decrement the windup counter first.",
+        "87DFB2": "While positive, advance the windup program once.",
+        "87DFB6": "Restore phase two before testing projectile capacity.",
+        "87DFBA": "Reload 90, even when the projectile pool is full.",
+        "87DFBC": "Attempt one shot using stored rates. The first uninterrupted attempt is active update 68, then 138 updates apart for repeated valid aim.",
+        "87DFC1": "Restore idle program one on both outcomes.",
+        "87DFC5": "Return without advancing the newly selected program."
+      }
+    },
+    {
+      "at": "87DFC8",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Windup continuation.",
+      "notes": {
+        "87DFC8": "Advance only on the 47 non-expiring windup updates.",
+        "87DFCC": "Return to the shared attack scan."
+      }
+    },
+    {
+      "at": "87DFCD",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Reserve the first free enemy projectile slot.",
+      "notes": {
+        "87DFCD": "Widen X and Y to address the projectile pool.",
+        "87DFCF": "$82:8358 scans $1428 through $15E8 by $40 for a zero first word. Its $82:833B success return sets Z. Both outcomes leave M8/X16."
+      }
+    },
+    {
+      "at": "87DFD3",
+      "count": 22,
+      "m": 8,
+      "x": 16,
+      "role": "Initialize an independent child while D still points to the shooter.",
+      "notes": {
+        "87DFD3": "Allocation failure skips all child writes and restores widths.",
+        "87DFD5": "Increment the activity byte from zero. The high byte of the empty word leaves child phase zero.",
+        "87DFDA": "Write projectile ID $23 in its own dispatch namespace.",
+        "87DFDF": "Copy body +$18.",
+        "87DFE6": "Copy body flags with the stored attribute bits restored.",
+        "87DFEB": "Copy the program family byte.",
+        "87DFF0": "Set child parameter two for the initialization selector.",
+        "87DFF7": "A clear facing bit takes the second setup path.",
+        "87DFFE": "Right-facing Y subtractand is -16.",
+        "87E004": "Right-facing X addition is zero.",
+        "87E007": "Join the coordinate stores."
+      }
+    },
+    {
+      "at": "87E00A",
+      "count": 17,
+      "m": 8,
+      "x": 16,
+      "role": "Left-facing setup and common position and speed copies.",
+      "notes": {
+        "87E00F": "The left-facing path also supplies -16.",
+        "87E015": "The horizontal adjustment is zero on both sides.",
+        "87E01E": "Copy integer X while retaining the projectile slot's own fraction.",
+        "87E027": "Subtract -16 to place the stored integer Y at body Y+16, modulo 65536.",
+        "87E02C": "Copy the previously sampled horizontal speed.",
+        "87E031": "Copy the upward speed. Neither +$0C nor any other owner address is written."
+      }
+    },
+    {
+      "at": "87E034",
+      "count": 2,
+      "m": 16,
+      "x": 16,
+      "role": "Converge after the allocation attempt.",
+      "notes": {
+        "87E034": "Return both widths to eight bits. The failure path arrives M8/X16 and success arrives M16/X16."
+      }
+    },
+    {
+      "at": "879ED4",
+      "count": 10,
+      "m": 8,
+      "x": 8,
+      "role": "Facing helper used by initialization and the early part of the retry count.",
+      "notes": {
+        "879EDA": "Subtract body X from player X as unsigned integers.",
+        "879EDC": "A borrow means the player is strictly left of the body.",
+        "879EE4": "Set facing bit 6 for equality or greater X.",
+        "879EE6": "Return with a byte accumulator."
+      }
+    },
+    {
+      "at": "879EE9",
+      "count": 5,
+      "m": 16,
+      "x": 8,
+      "role": "Left-facing result.",
+      "notes": {
+        "879EEF": "Clear only bit 6, preserving the rest of the attribute byte.",
+        "879EF1": "Return from either side."
+      }
+    },
+    {
+      "at": "84A07C",
+      "count": 11,
+      "m": 8,
+      "x": 8,
+      "role": "Actor-relative entry into the 32-direction integer selector.",
+      "notes": {
+        "84A07C": "Save the M8/X8 caller status.",
+        "84A081": "Store the body X word.",
+        "84A086": "Store the original Y word before any submission offset.",
+        "84A08C": "Store player X.",
+        "84A092": "Store player Y.",
+        "84A095": "Enter the common ratio algorithm at M16, bypassing the alternate prologue."
+      }
+    },
+    {
+      "at": "84A09A",
+      "count": 41,
+      "m": 16,
+      "x": 8,
+      "role": "Form absolute word magnitudes and the sign and major-axis parts of the table index.",
+      "notes": {
+        "84A09C": "Preserve the actor direct page.",
+        "84A0A0": "Use direct page zero for the staged words.",
+        "84A0A6": "Compute dx = player X minus shooter X with 16-bit wrap.",
+        "84A0A8": "Save the horizontal difference.",
+        "84A0AA": "When bit 15 is clear, no horizontal sign code is required.",
+        "84A0B0": "Replace negative dx by its unsigned magnitude.",
+        "84A0B4": "Add 32 to the table index for negative dx.",
+        "84A0BB": "Compute upward dy = shooter Y minus player Y.",
+        "84A0BD": "Save the vertical difference.",
+        "84A0BF": "Keep nonnegative dy as is.",
+        "84A0C5": "Replace negative dy by its unsigned magnitude.",
+        "84A0C9": "Add 16 for negative dy.",
+        "84A0D1": "Vertical is major on a tie. A strictly larger horizontal magnitude causes the swap.",
+        "84A0D6": "Move the larger horizontal magnitude into the major word.",
+        "84A0D9": "Keep the smaller vertical magnitude at +$08.",
+        "84A0DD": "Add eight for the horizontal-major case."
+      }
+    },
+    {
+      "at": "84A0E1",
+      "count": 23,
+      "m": 16,
+      "x": 8,
+      "role": "Approximate the ratio by at most four comparisons of odd multiples of the major magnitude with eight times the minor.",
+      "notes": {
+        "84A0E6": "Save eight times the minor component modulo 65536.",
+        "84A0EB": "Keep twice the major as the loop increment.",
+        "84A0ED": "At most four increments give five possible ratio bins in each octant.",
+        "84A0F3": "Stop when the current major multiple is at least the scaled minor. Equality stays in the lower bin.",
+        "84A0FA": "For nonwrapping inputs the compared multiples are 1, 3, 5 and 7.",
+        "84A0FC": "Advance one ratio bucket.",
+        "84A0FE": "Stop after the fourth increment even if the scaled minor is larger.",
+        "84A100": "Restore the actor direct page before returning.",
+        "84A103": "Index the byte table in bank $86 with sign bits, major-axis bit and the ratio bin.",
+        "84A106": "Restore M8/X8. The caller stores the returned byte before doing its own comparisons."
+      }
+    },
+    {
+      "at": "84A107",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Return to Snow Shooter.",
+      "notes": {
+        "84A107": "The selected angle is in the low accumulator byte."
+      }
+    },
+    {
+      "at": "80D4E9",
+      "count": 12,
+      "m": 8,
+      "x": 8,
+      "role": "Ordinary projectile dispatch when its slot is visited. The projectile has its own table and position snapshot.",
+      "notes": {
+        "80D4ED": "Save previous integer X at +$22.",
+        "80D4F1": "Save previous integer Y at +$24.",
+        "80D4F7": "Clear the previous high visibility bit before contact testing.",
+        "80D4FB": "Double projectile ID $23 to obtain $46.",
+        "80D4FD": "The program-bank word at $80:F793 + $46 points to $80:F8A3."
+      }
+    },
+    {
+      "at": "80F8A3",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Projectile $23 bridge.",
+      "notes": {
+        "80F8A3": "Call $87:8968 with D now pointing to the projectile.",
+        "80F8A7": "Resume the projectile loop."
+      }
+    },
+    {
+      "at": "878968",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Projectile state dispatcher.",
+      "notes": {
+        "878968": "Read the projectile phase byte.",
+        "87896A": "Index a two-word local table with offsets zero and two.",
+        "87896D": "Return through the projectile wrapper."
+      }
+    },
+    {
+      "at": "878972",
+      "count": 21,
+      "m": 8,
+      "x": 8,
+      "role": "Phase zero sets up the shot without movement, contact or a timer decrement.",
+      "notes": {
+        "878974": "Advance projectile phase to two.",
+        "878976": "Initialize two HP.",
+        "878982": "Install row one.",
+        "878989": "Set the $86:C3A2 descriptor centered 16 pixels above the stored Y.",
+        "878991": "Read child parameter two set by the shooter.",
+        "878993": "Select the child program.",
+        "878999": "Set the lifetime to 64 active updates.",
+        "87897A": "Set contact damage to two.",
+        "87897E": "Use queue selector six.",
+        "87898D": "Set initial visibility. This path does not retire an invisible shot.",
+        "87899D": "The initialization-only request goes through the common service. No equivalent request occurs during reservation."
+      }
+    },
+    {
+      "at": "8789A2",
+      "count": 10,
+      "m": 8,
+      "x": 8,
+      "role": "Phase two checks expiry before contact, then moves and retires according to the new visibility result.",
+      "notes": {
+        "8789A2": "Decrement the lifetime before any contact or movement.",
+        "8789A4": "Zero goes straight to removal, allowing at most 63 movement updates.",
+        "8789A6": "The shared contact path uses the previously retained visibility byte and the position before motion.",
+        "8789AA": "Apply signed 8.8 horizontal velocity and subtract signed upward velocity from the 16.8 stored position.",
+        "8789AE": "Advance the child's program after motion.",
+        "8789B2": "Refresh visibility at the new stored coordinates.",
+        "8789B8": "Keep a visible shot.",
+        "8789BA": "Release via the projectile-specific clear routine on timeout or invisibility. There is no terrain check on this route."
+      }
+    },
+    {
+      "at": "8283A3",
+      "count": 7,
+      "m": 8,
+      "x": 8,
+      "role": "Projectile release differs from the body's linked placement release.",
+      "notes": {
+        "8283A5": "Clear activity and phase as one word.",
+        "8283A7": "Clear the local state word.",
+        "8283A9": "Clear the visibility and program flags.",
+        "8283AB": "Clear +$2C and +$2D. Both coordinate fractions remain in the free record."
+      }
+    }
+  ],
+  "fields": [
+    {
+      "base": "Snow Shooter record at $0E68 + $40 * slot",
+      "offset": "+$01",
+      "size": 1,
+      "meaning": "Even phase offset 0, 2 or 4. Shared initialization sets phase two. Windup sets four. A release attempt reverts to two before allocation.",
+      "refs": [
+        "87DE93",
+        "87DEFF",
+        "87DF47",
+        "87DFB6"
+      ]
+    },
+    {
+      "base": "Snow Shooter record at $0E68 + $40 * slot",
+      "offset": "+$05",
+      "size": 2,
+      "meaning": "Integer body X used for facing, target sampling and shot publication.",
+      "refs": [
+        "879EDA",
+        "84A07F",
+        "87E018"
+      ]
+    },
+    {
+      "base": "Snow Shooter record at $0E68 + $40 * slot",
+      "offset": "+$08",
+      "size": 2,
+      "meaning": "Integer placement Y. Draw submission uses Y+32 temporarily. Fatal effects use Y+32 and bypass restoration. The shot copies Y+16.",
+      "refs": [
+        "87DEB0",
+        "87DEDA",
+        "87DEEA",
+        "87E021",
+        "87E024"
+      ]
+    },
+    {
+      "base": "Snow Shooter record at $0E68 + $40 * slot",
+      "offset": "+$0A",
+      "size": 1,
+      "meaning": "Type 3 ID $53. The placement subtype is zero on every recorded row and the body does not branch on it.",
+      "refs": [
+        "80D556",
+        "80D55A"
+      ]
+    },
+    {
+      "base": "Snow Shooter record at $0E68 + $40 * slot",
+      "offset": "+$0C",
+      "size": 2,
+      "meaning": "Optional link to an activation byte in bank $7E. The body uses the linked removal entry after a fatal hit or camera exit.",
+      "refs": [
+        "87DEF4"
+      ]
+    },
+    {
+      "base": "Snow Shooter record at $0E68 + $40 * slot",
+      "offset": "+$0E",
+      "size": 1,
+      "meaning": "Visibility state. The next dispatch clears bit 7, retaining bit 0 for the shared weapon and player gates before the next submission.",
+      "refs": [
+        "80D554",
+        "87DE9C",
+        "87DECE",
+        "87DEDE"
+      ]
+    },
+    {
+      "base": "Snow Shooter record at $0E68 + $40 * slot",
+      "offset": "+$11",
+      "size": 1,
+      "meaning": "Flags. Bit 6 selects right facing. Bits 1 through 3 are cleared on a reported nonfatal hit and restored on a miss.",
+      "refs": [
+        "879EE4",
+        "879EEF",
+        "87DEC4",
+        "87DECC",
+        "87DF5E",
+        "87DFF3"
+      ]
+    },
+    {
+      "base": "Snow Shooter record at $0E68 + $40 * slot",
+      "offset": "+$12",
+      "size": 1,
+      "meaning": "Queue selector four for the body.",
+      "refs": [
+        "87DF1B"
+      ]
+    },
+    {
+      "base": "Snow Shooter record at $0E68 + $40 * slot",
+      "offset": "+$1A",
+      "size": 2,
+      "meaning": "Horizontal signed 8.8 speed retained from the accepted angle until publication. This does not move the body.",
+      "refs": [
+        "87DF99",
+        "87E02A"
+      ]
+    },
+    {
+      "base": "Snow Shooter record at $0E68 + $40 * slot",
+      "offset": "+$1C",
+      "size": 2,
+      "meaning": "Upward signed 8.8 speed retained from the same pair and copied to the child.",
+      "refs": [
+        "87DFA4",
+        "87E02F"
+      ]
+    },
+    {
+      "base": "Snow Shooter record at $0E68 + $40 * slot",
+      "offset": "+$20",
+      "size": 2,
+      "meaning": "Descriptor word $D42F. In DBR $86 its first four bytes give signed center (0,32) and radii (7,17).",
+      "refs": [
+        "87DF1F",
+        "87DF22",
+        "87DECE"
+      ]
+    },
+    {
+      "base": "Snow Shooter record at $0E68 + $40 * slot",
+      "offset": "+$26",
+      "size": 1,
+      "meaning": "Body contact damage three.",
+      "refs": [
+        "87DF17"
+      ]
+    },
+    {
+      "base": "Snow Shooter record at $0E68 + $40 * slot",
+      "offset": "+$27",
+      "size": 1,
+      "meaning": "Starts at eight HP. The post-attack test uses bits 0 through 6.",
+      "refs": [
+        "87DF0F",
+        "87DE98",
+        "87DEA2",
+        "87DEA4"
+      ]
+    },
+    {
+      "base": "Snow Shooter record at $0E68 + $40 * slot",
+      "offset": "+$28",
+      "size": 1,
+      "meaning": "Resistance row one, replacing the value supplied by common actor initialization.",
+      "refs": [
+        "87DF13"
+      ]
+    },
+    {
+      "base": "Snow Shooter record at $0E68 + $40 * slot",
+      "offset": "+$33",
+      "size": 1,
+      "meaning": "Byte countdown. Initially 20, 48 on windup, 90 after an attempt or rejected angle. The only sampling point is the call beginning at 20.",
+      "refs": [
+        "87DF28",
+        "87DF31",
+        "87DF3B",
+        "87DF56",
+        "87DF4B",
+        "87DFAD",
+        "87DFBA"
+      ]
+    },
+    {
+      "base": "Snow Shooter record at $0E68 + $40 * slot",
+      "offset": "+$34",
+      "size": 1,
+      "meaning": "Saved attribute mask. Used for recovery and for a child created while the current flags were modified.",
+      "refs": [
+        "87DF07",
+        "87DEC8",
+        "87DFE2"
+      ]
+    },
+    {
+      "base": "Snow Shooter record at $0E68 + $40 * slot",
+      "offset": "+$35",
+      "size": 1,
+      "meaning": "Direction code sampled before the windup. It is compared to the current facing interval and multiplied by four for the two-word velocity record.",
+      "refs": [
+        "87DF5C",
+        "87DF7B",
+        "87DF89",
+        "87DF8B"
+      ]
+    },
+    {
+      "base": "Projectile record at $1428 + $40 * slot",
+      "offset": "+$00",
+      "size": 1,
+      "meaning": "Activity byte incremented on success. The allocator tests both +$00 and +$01 as a word.",
+      "refs": [
+        "87DFCF",
+        "87DFD5"
+      ]
+    },
+    {
+      "base": "Projectile record at $1428 + $40 * slot",
+      "offset": "+$01",
+      "size": 1,
+      "meaning": "Initially zero from the occupancy check. Phase zero initializes the live shot and sets phase two.",
+      "refs": [
+        "878968",
+        "878974"
+      ]
+    },
+    {
+      "base": "Projectile record at $1428 + $40 * slot",
+      "offset": "+$05",
+      "size": 2,
+      "meaning": "Integer X copied from the shooter. +$04 remains the recycled projectile's fractional byte.",
+      "refs": [
+        "87E01E",
+        "80D4EB",
+        "8789AA"
+      ]
+    },
+    {
+      "base": "Projectile record at $1428 + $40 * slot",
+      "offset": "+$08",
+      "size": 2,
+      "meaning": "Stored integer Y = body Y + 16. At initialization the combat center is back at the original body Y. +$07 is retained.",
+      "refs": [
+        "87E027",
+        "80D4EF",
+        "878989"
+      ]
+    },
+    {
+      "base": "Projectile record at $1428 + $40 * slot",
+      "offset": "+$0A",
+      "size": 1,
+      "meaning": "Enemy projectile ID $23, resolved by the separate projectile pass.",
+      "refs": [
+        "87DFDA",
+        "80D4F9"
+      ]
+    },
+    {
+      "base": "Projectile record at $1428 + $40 * slot",
+      "offset": "+$0B",
+      "size": 1,
+      "meaning": "Program selector two set by the parent. No owner pointer is established.",
+      "refs": [
+        "87DFF0",
+        "878991"
+      ]
+    },
+    {
+      "base": "Projectile record at $1428 + $40 * slot",
+      "offset": "+$0E",
+      "size": 1,
+      "meaning": "Visibility result. A zero initialization result is retained until the active update can move and retest. The next pass strips only bit 7.",
+      "refs": [
+        "80D4F7",
+        "87898D",
+        "8789A6",
+        "8789B2",
+        "8789B6",
+        "8283A9"
+      ]
+    },
+    {
+      "base": "Projectile record at $1428 + $40 * slot",
+      "offset": "+$11",
+      "size": 1,
+      "meaning": "Copy of the actor flags ORed with its saved attribute bits, including the stored facing sign.",
+      "refs": [
+        "87DFE2",
+        "87DFE4",
+        "87DFE6"
+      ]
+    },
+    {
+      "base": "Projectile record at $1428 + $40 * slot",
+      "offset": "+$1A",
+      "size": 2,
+      "meaning": "Horizontal velocity added by the movement helper.",
+      "refs": [
+        "87E02C",
+        "8789AA"
+      ]
+    },
+    {
+      "base": "Projectile record at $1428 + $40 * slot",
+      "offset": "+$1C",
+      "size": 2,
+      "meaning": "Upward velocity subtracted by the same helper.",
+      "refs": [
+        "87E031",
+        "8789AA"
+      ]
+    },
+    {
+      "base": "Projectile record at $1428 + $40 * slot",
+      "offset": "+$20",
+      "size": 2,
+      "meaning": "Descriptor $86:C3A2 has center (0,-16) and radii (5,5).",
+      "refs": [
+        "878986",
+        "878989",
+        "8789A6"
+      ]
+    },
+    {
+      "base": "Projectile record at $1428 + $40 * slot",
+      "offset": "+$26",
+      "size": 1,
+      "meaning": "Contact damage two.",
+      "refs": [
+        "87897A"
+      ]
+    },
+    {
+      "base": "Projectile record at $1428 + $40 * slot",
+      "offset": "+$27",
+      "size": 1,
+      "meaning": "Projectile HP initialized to two. No incoming weapon pass occurs in these two projectile handlers.",
+      "refs": [
+        "878976"
+      ]
+    },
+    {
+      "base": "Projectile record at $1428 + $40 * slot",
+      "offset": "+$38",
+      "size": 1,
+      "meaning": "Lifetime initialized to $40. The 64th active decrement removes it before contact and motion if it has survived visibility checks.",
+      "refs": [
+        "878999",
+        "8789A2",
+        "8789A4"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$0BAD",
+      "size": 2,
+      "meaning": "Unsigned integer player X for facing. The angle helper separately treats the wrapped difference as a signed word.",
+      "refs": [
+        "879ED6",
+        "84A089",
+        "84A0A6"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$0BB0",
+      "size": 2,
+      "meaning": "Integer player Y. The aim routine subtracts this from body Y so upward is positive.",
+      "refs": [
+        "84A08F",
+        "84A0BB"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$0000",
+      "size": 4,
+      "meaning": "Two word scratch slots. After aiming, the body reuses their low bytes for lower and upper limits. During publication they hold signed Y subtractand -16 and X addend zero.",
+      "refs": [
+        "87DF66",
+        "87DF6B",
+        "87DF73",
+        "87DF78",
+        "87DFFE",
+        "87E004",
+        "87E00F",
+        "87E015"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$0008",
+      "size": 2,
+      "meaning": "Horizontal magnitude at first. After sorting, the minor magnitude is scaled by eight modulo 65536.",
+      "refs": [
+        "84A0A8",
+        "84A0B0",
+        "84A0D9",
+        "84A0E6"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$000A",
+      "size": 2,
+      "meaning": "Vertical magnitude at first, then the major component and its accumulated odd multiples.",
+      "refs": [
+        "84A0BD",
+        "84A0C5",
+        "84A0D6",
+        "84A0FA"
+      ]
+    },
+    {
+      "base": "ROM bank $86",
+      "offset": "$BB5A",
+      "size": 64,
+      "meaning": "Octant rows of eight bytes. Horizontal sign adds 32, vertical sign adds 16 and horizontal-major adds eight. Each row uses offsets zero through four, making 60 the maximum accessed index.",
+      "refs": [
+        "84A0B4",
+        "84A0C9",
+        "84A0DD",
+        "84A0FC",
+        "84A103"
+      ]
+    },
+    {
+      "base": "ROM bank $86",
+      "offset": "$EE37",
+      "size": 128,
+      "meaning": "Thirty-two four-byte pairs of signed 8.8 components. The admitted angles are 4 through 11 and 20 through 27. Their negative doubled values already contain $F000, so X1SnowShooterData's short shift matches the extra native OR operation for all admitted pairs.",
+      "refs": [
+        "87DF8B",
+        "87DF90",
+        "87DF96",
+        "87DF9B",
+        "87DFA1"
+      ]
+    }
+  ],
+  "pointers": [
+    {
+      "at": "80D258",
+      "width": 2,
+      "bank": "80",
+      "target": "80D4A3",
+      "use": "80D257",
+      "meaning": "Ordinary projectile pool pass."
+    },
+    {
+      "at": "80D272",
+      "width": 2,
+      "bank": "80",
+      "target": "80D500",
+      "use": "80D271",
+      "meaning": "Later ordinary enemy pool pass."
+    },
+    {
+      "at": "80F999",
+      "width": 2,
+      "bank": "80",
+      "target": "80FB66",
+      "use": "80D55A",
+      "meaning": "The program-bank actor table at $80:F8F3 plus twice $53 reaches the body wrapper."
+    },
+    {
+      "at": "80FB67",
+      "width": 3,
+      "bank": "87",
+      "target": "87DE93",
+      "use": "80FB66",
+      "meaning": "The JSL at $80:FB66 calls the shooter with the current actor direct page."
+    },
+    {
+      "at": "87DEF9",
+      "width": 2,
+      "bank": "87",
+      "target": "87DEFF",
+      "use": "87DE95",
+      "meaning": "Offset zero initializes the actor."
+    },
+    {
+      "at": "87DEFB",
+      "width": 2,
+      "bank": "87",
+      "target": "87DF31",
+      "use": "87DE95",
+      "meaning": "Offset two handles the idle delay and samples aim."
+    },
+    {
+      "at": "87DEFD",
+      "width": 2,
+      "bank": "87",
+      "target": "87DFB0",
+      "use": "87DE95",
+      "meaning": "Offset four handles the windup and allocation attempt."
+    },
+    {
+      "at": "87DE9D",
+      "width": 3,
+      "bank": "84",
+      "target": "849B43",
+      "use": "87DE9C",
+      "meaning": "Test incoming attacks after the body state runs."
+    },
+    {
+      "at": "87DEB5",
+      "width": 3,
+      "bank": "84",
+      "target": "84A4AB",
+      "use": "87DEB4",
+      "meaning": "Shared impact effect at the displaced integer Y."
+    },
+    {
+      "at": "87DEBB",
+      "width": 3,
+      "bank": "84",
+      "target": "84A37F",
+      "use": "87DEBA",
+      "meaning": "Attempt an item drop before release."
+    },
+    {
+      "at": "87DECF",
+      "width": 3,
+      "bank": "84",
+      "target": "849B03",
+      "use": "87DECE",
+      "meaning": "Contact check before submission offset."
+    },
+    {
+      "at": "87DEDF",
+      "width": 3,
+      "bank": "82",
+      "target": "8280B4",
+      "use": "87DEDE",
+      "meaning": "Submission using the temporary Y coordinate."
+    },
+    {
+      "at": "87DEEF",
+      "width": 3,
+      "bank": "82",
+      "target": "82806E",
+      "use": "87DEEE",
+      "meaning": "Retirement check after restoring Y."
+    },
+    {
+      "at": "87DEF5",
+      "width": 3,
+      "bank": "82",
+      "target": "828387",
+      "use": "87DEF4",
+      "meaning": "Linked placement release for the body."
+    },
+    {
+      "at": "87DF00",
+      "width": 3,
+      "bank": "82",
+      "target": "82827D",
+      "use": "87DEFF",
+      "meaning": "Common actor initialization."
+    },
+    {
+      "at": "87DF0A",
+      "width": 3,
+      "bank": "87",
+      "target": "879ED4",
+      "use": "87DF09",
+      "meaning": "Initial facing before the first aim sample."
+    },
+    {
+      "at": "87DF38",
+      "width": 3,
+      "bank": "87",
+      "target": "879ED4",
+      "use": "87DF37",
+      "meaning": "Update facing only during the earlier part of the retry interval."
+    },
+    {
+      "at": "87DF59",
+      "width": 3,
+      "bank": "84",
+      "target": "84A07C",
+      "use": "87DF58",
+      "meaning": "Actor and player integer positions feed the direction selector."
+    },
+    {
+      "at": "87DF20",
+      "width": 2,
+      "bank": "86",
+      "target": "86D42F",
+      "use": "87DF1F",
+      "meaning": "Immediate descriptor address written at +$20. The collision code uses DBR $86."
+    },
+    {
+      "at": "87DFBD",
+      "width": 2,
+      "bank": "87",
+      "target": "87DFCD",
+      "use": "87DFBC",
+      "meaning": "Attempt only one child after resetting the parent timer."
+    },
+    {
+      "at": "87DFD0",
+      "width": 3,
+      "bank": "82",
+      "target": "828358",
+      "use": "87DFCF",
+      "meaning": "First-free projectile allocator. X16 identifies the record when Z is set."
+    },
+    {
+      "at": "80F7D9",
+      "width": 2,
+      "bank": "80",
+      "target": "80F8A3",
+      "use": "80D4FD",
+      "meaning": "The projectile table at $80:F793 plus twice $23 selects a separate bridge."
+    },
+    {
+      "at": "80F8A4",
+      "width": 3,
+      "bank": "87",
+      "target": "878968",
+      "use": "80F8A3",
+      "meaning": "Projectile bridge calls the two-state shot controller."
+    },
+    {
+      "at": "87896E",
+      "width": 2,
+      "bank": "87",
+      "target": "878972",
+      "use": "87896A",
+      "meaning": "Phase zero initializes the projectile."
+    },
+    {
+      "at": "878970",
+      "width": 2,
+      "bank": "87",
+      "target": "8789A2",
+      "use": "87896A",
+      "meaning": "Phase two runs the active projectile."
+    },
+    {
+      "at": "878987",
+      "width": 2,
+      "bank": "86",
+      "target": "86C3A2",
+      "use": "878986",
+      "meaning": "Immediate projectile descriptor address in DBR $86."
+    },
+    {
+      "at": "8789A7",
+      "width": 3,
+      "bank": "84",
+      "target": "849B03",
+      "use": "8789A6",
+      "meaning": "Contact using the previous position and retained visibility."
+    },
+    {
+      "at": "8789AB",
+      "width": 3,
+      "bank": "82",
+      "target": "82820A",
+      "use": "8789AA",
+      "meaning": "Apply the stored signed velocity pair."
+    },
+    {
+      "at": "8789B3",
+      "width": 3,
+      "bank": "82",
+      "target": "8280B4",
+      "use": "8789B2",
+      "meaning": "Re-evaluate visibility after moving."
+    },
+    {
+      "at": "8789BB",
+      "width": 3,
+      "bank": "82",
+      "target": "8283A3",
+      "use": "8789BA",
+      "meaning": "Release the projectile without following a parent link."
+    }
+  ],
+  "gaps": [
+    "The native ordinary pass visits projectile slots before body slots. SnowShooterShot opts into InitializeInCurrentUpdate. In the branch without early player dispatch in BaseEngine.AdvanceEntityControllers, InitializeLateSpawns can complete the shot during the same update as its emission. The shot suppresses motion on that initialization frame. Compare continuous traces before treating their clocks as equivalent. Neither native nor managed code was executed here.",
+    "The native body scans attacks before refreshing visibility or retiring. SnowShooter.OnOriginalThink updates its viewport first and can retire before calling CheckOriginalWeapons. Its owned collision path and the default Weapon.CanHit do not explicitly test the previous native visibility byte. Check the last visible update and overlapping weapons before inferring a live hit difference.",
+    "The timer comparison at $87:DF35 branches on the subtraction sign. X1SnowShooterControl uses an unsigned threshold. These agree from zero through the normal maximum of 90. Noncanonical counter values $95 through $FF differ. No producer of such values was identified in the reviewed cycle.",
+    "The placement records and bridges establish the static route. Admission order during freezes, actual slot pressure, clipping, first visible frame and hit results remain unmeasured. No other revision is covered."
+  ]
+}

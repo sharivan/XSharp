@@ -1,0 +1,1458 @@
+{
+  "id": "x2-shared-0081bd",
+  "game": "X2",
+  "title": "Cancel selected task headers with a seven-bit mask",
+  "summary": "Four verified bank-zero JSR sites call $00:81BD with M8/X8. At D = 0 the helper clears the status and delay word at $0030 + $10 times each selected bit index, from zero through six. Menu setup uses $1E for slots one through four, death uses $04 for slot two, room transfer uses $20 for slot five and the terminal intermediate phase uses $08 for slot three. The entry and stack words remain intact. P is restored, X returns as $70 and the full incoming accumulator is shifted right seven places. None of these callers consumes a success flag.",
+  "sources": [
+    "docs/parity/native-code/x2/x2-boot-scheduler.md",
+    "docs/parity/native-code/x2/x2-life-cycle.md",
+    "docs/parity/native-code/x2/x2-boss-victory.md",
+    "docs/parity/native-code/x2/x2-additional-checkpoints-12.md",
+    "docs/parity/native-code/x2/x2-event-15.md",
+    "docs/parity/native-code/x2/x2-boss-damage.md",
+    "docs/parity/native-code/x2/x2-pause-return.md",
+    "docs/parity/native-code/x2/x2-stage-route.md",
+    "docs/parity/native-code/x2/x2-service-00da22.md",
+    "MegaEDXCore/Research/mmx2-wheel-gator.json",
+    "XSharp/Engine/Demos/X2StageOpening.cs",
+    "XSharp.Tests/X2StageOpeningTests.cs",
+    "XSharp.Tests/X2FlameStagContactTests.cs"
+  ],
+  "gaps": [
+    "The helper operates relative to the incoming direct page. The terminal route explicitly sets D to zero and switches back to $0D18. The other three paths use the system page convention. A different D would move the stores. The saved high accumulator byte affects the returned value but cannot select a record.",
+    "The mask does not inspect the task entry, unwind saved stacks or transfer control out of a running task. Posted entries are examples of possible slot occupants. Actual occupancy and whether a later yield rewrites a cleared header depend on scheduler order. No supplied mask selects slots zero or six.",
+    "X2StageOpening and its tests recognize the first task header with $81D7, saved S $0138 and initial S $013F. X2FlameStagContactTests checks a separate $93A8 post at offset $20. Those checks do not cover the four cancellation calls. The byte-identical Wheel Gator catalogs in XSharp and HunterBaseStudio match the ROM hashes for both post helpers and $9371.",
+    "This is a static code and metadata comparison. No live timing, complete scheduler state or host implementation equivalence was tested."
+  ],
+  "blocks": [
+    {
+      "at": "0081BD",
+      "count": 15,
+      "role": "Cancel selected task header words",
+      "notes": {
+        "0081BD": "Save P including C and caller widths. All four JSR sites supply the mask in byte A.",
+        "0081BE": "Use word A and word indexes. The former B byte cannot affect the first seven outgoing bits.",
+        "0081C0": "Always begin at slot zero. X is a byte displacement from D+$30.",
+        "0081C3": "Shift once per record, consuming low bit first.",
+        "0081C4": "A zero bit skips the entire store, leaving both bytes unchanged.",
+        "0081C6": "A set bit zeros the status and delay word together. Entry, saved S and initial S remain in place.",
+        "0081C8": "Save the remaining 16-bit mask while A computes the next X.",
+        "0081C9": "Discard the shifted bit before adding the record stride.",
+        "0081CB": "Step $10 bytes.",
+        "0081CF": "Recover the shifted mask.",
+        "0081D0": "Stop at $70 after testing offsets $00 through $60.",
+        "0081D3": "Repeat even when the remaining mask has become zero.",
+        "0081D5": "Restore incoming status, including carry. No result flag indicates how many records changed."
+      },
+      "m": 8,
+      "x": 8
+    },
+    {
+      "at": "0081D6",
+      "count": 1,
+      "role": "Return to the four byte-width callers",
+      "notes": {
+        "0081D6": "A contains the original full accumulator logically shifted right seven times. X is $70, Y is unchanged and the caller stack is balanced."
+      },
+      "m": 8,
+      "x": 8
+    },
+    {
+      "at": "0081B6",
+      "count": 4,
+      "role": "Adjacent single-offset cancellation",
+      "notes": {
+        "0081B7": "Force only the accumulator wide. X is supplied by the caller.",
+        "0081B9": "Clear one status and delay word without testing any mask.",
+        "0081BB": "Restore P."
+      },
+      "m": 8,
+      "x": 8
+    },
+    {
+      "at": "0081BC",
+      "count": 1,
+      "role": "Single-offset return",
+      "notes": {
+        "0081BC": "Return without walking X or shifting the accumulator."
+      },
+      "m": 8,
+      "x": 8
+    },
+    {
+      "at": "0081A0",
+      "count": 6,
+      "role": "Register a bank-zero task",
+      "notes": {
+        "0081A0": "A caller can already have M16 or can assemble a high byte with XBA under M8.",
+        "0081A3": "Store the full entry word into the selected record before activating it.",
+        "0081A8": "Write status one and delay one. The previous saved stack word is untouched.",
+        "0081AA": "Restore the supplied status and register widths."
+      },
+      "m": 8,
+      "x": 8
+    },
+    {
+      "at": "0081AB",
+      "count": 1,
+      "role": "Registration return",
+      "notes": {
+        "0081AB": "Byte-A example for the long wrapper. A direct M16 caller also returns with M16."
+      },
+      "m": 8,
+      "x": 8
+    },
+    {
+      "at": "0081AC",
+      "count": 6,
+      "role": "Long registration wrapper",
+      "notes": {
+        "0081AC": "Save the sender direct page. The example caller at $00:9CE4 uses M8/X8.",
+        "0081B0": "Install D = 0 so the task word lands in the global scheduler records.",
+        "0081B1": "Post the full address in A at the X displacement.",
+        "0081B4": "Restore D. PLD refreshes N and Z."
+      },
+      "m": 8,
+      "x": 8
+    },
+    {
+      "at": "008038",
+      "count": 11,
+      "role": "Reset selects the stack-table data bank",
+      "notes": {
+        "00803B": "Install DB $06 for absolute data reads.",
+        "008045": "Finish the short startup loop.",
+        "008047": "Widen the index for the following register stream."
+      },
+      "m": 8,
+      "x": 8
+    },
+    {
+      "at": "00807A",
+      "count": 26,
+      "role": "Seed seven independent task stacks",
+      "notes": {
+        "00807F": "Reset clears low RAM words with D zero.",
+        "008083": "Loop through the word at zero.",
+        "008088": "Set the scheduler stack to $02FF.",
+        "008089": "Use byte X and Y with word A.",
+        "00808E": "Read the next word from DB $06 at $8067 plus Y.",
+        "008091": "Write each initial stack top at record +$06. Tops are $013F through $02BF in $40 steps.",
+        "008097": "Advance the destination by $10 for each two input bytes.",
+        "00809D": "Exactly seven records.",
+        "0080A5": "Select slot zero.",
+        "0080AA": "Post the initial bank-zero task $81D7."
+      },
+      "m": 8,
+      "x": 16
+    },
+    {
+      "at": "0080F8",
+      "count": 25,
+      "role": "Scheduler tests the bytes changed by the mask",
+      "notes": {
+        "0080FD": "Reset the scheduler stack before polling.",
+        "0080FE": "Force M8/X8 for the scan.",
+        "008103": "Only a nonzero request permits a pass.",
+        "008105": "Increment the scheduler count independently of logic updates.",
+        "00810E": "Status one starts a fresh task.",
+        "008112": "For slots zero through five, skip any remaining status other than two. A cleared word therefore cannot resume.",
+        "008114": "Status two predecrements the delay byte.",
+        "008116": "A resulting zero resumes. Starting at zero wraps to $FF.",
+        "00811D": "Slot six uses separate rules.",
+        "008123": "Once X reaches $70 leave the pass."
+      },
+      "m": 8,
+      "x": 8
+    },
+    {
+      "at": "00812B",
+      "count": 6,
+      "role": "Scheduler tests the bytes changed by the mask",
+      "notes": {
+        "00812B": "Clear the request before inspecting the last slot.",
+        "008132": "Last-slot status one still takes the fresh path.",
+        "008134": "Every higher status resumes immediately, without testing its delay byte.",
+        "008136": "Status zero returns to the wait loop."
+      },
+      "m": 8,
+      "x": 8
+    },
+    {
+      "at": "008139",
+      "count": 8,
+      "role": "Fresh task dispatch",
+      "notes": {
+        "008139": "Record the current displacement for yield or completion.",
+        "00813D": "Write running status three.",
+        "00813F": "Build the native stack address from the initial stack word.",
+        "008144": "Load the full stack pointer despite byte A.",
+        "008145": "Jump through the WRAM word at $0032 + X with target program bank $00."
+      },
+      "m": 8,
+      "x": 8
+    },
+    {
+      "at": "008148",
+      "count": 7,
+      "role": "Resume a suspended task",
+      "notes": {
+        "00814C": "Write running status three.",
+        "008152": "Use the saved stack from +$04.",
+        "008153": "Restore task status before pulling the indexes."
+      },
+      "m": 8,
+      "x": 8
+    },
+    {
+      "at": "008154",
+      "count": 3,
+      "role": "Resume with the saved register widths",
+      "notes": {
+        "008154": "Illustrated for byte indexes. A task that saved wide indexes pulls full words.",
+        "008156": "Consume the return address left by the task yield."
+      },
+      "m": 8,
+      "x": 8
+    },
+    {
+      "at": "008157",
+      "count": 4,
+      "role": "Task completion path",
+      "notes": {
+        "008159": "Recover the current displacement.",
+        "00815B": "Here STZ is a byte operation, so natural completion clears status alone.",
+        "00815D": "Continue with the following record."
+      },
+      "m": 8,
+      "x": 8
+    },
+    {
+      "at": "00815F",
+      "count": 7,
+      "role": "Yield for one ordinary pass",
+      "notes": {
+        "008161": "Save the original status after the two indexes.",
+        "008166": "Load status two with a one-byte delay of one.",
+        "008169": "Join the common save path."
+      },
+      "m": 8,
+      "x": 8
+    },
+    {
+      "at": "00816B",
+      "count": 13,
+      "role": "Yield for an A-supplied delay",
+      "notes": {
+        "00816E": "Save the input status first, then force narrow registers.",
+        "008170": "Move the input low byte into the delay half of the word.",
+        "008177": "Write status two and delay in one instruction.",
+        "00817A": "Save S below the pushed registers and P.",
+        "00817E": "Continue scanning without unwinding the suspended task."
+      },
+      "m": 8,
+      "x": 8
+    },
+    {
+      "at": "008180",
+      "count": 2,
+      "role": "Long delay wrapper",
+      "notes": {
+        "008180": "Call the delay variant. Resumption returns here first.",
+        "008183": "Return across banks."
+      },
+      "m": 8,
+      "x": 8
+    },
+    {
+      "at": "008184",
+      "count": 4,
+      "role": "Conditional yield that restarts the scheduler",
+      "notes": {
+        "008189": "Only a negative request takes this path."
+      },
+      "m": 8,
+      "x": 8
+    },
+    {
+      "at": "00818C",
+      "count": 11,
+      "role": "Conditional yield that restarts the scheduler",
+      "notes": {
+        "008198": "Record status two and delay one.",
+        "00819B": "Retain S for a later resume.",
+        "00819D": "Return to scheduler setup instead of continuing the current scan."
+      },
+      "m": 8,
+      "x": 8
+    },
+    {
+      "at": "009021",
+      "count": 14,
+      "role": "Opening exit uses two single-slot clears",
+      "notes": {
+        "009027": "Value four proceeds to the exit directly.",
+        "00902C": "Otherwise remain in the earlier path until $1F1C is nonzero.",
+        "00902E": "Zero menu phase and local selection bytes.",
+        "009038": "X = $30 is a displacement. Clear $0060..$0061.",
+        "00903D": "X = $40 clears $0070..$0071.",
+        "009040": "Tail-call the transition helper."
+      },
+      "m": 8,
+      "x": 8
+    },
+    {
+      "at": "009043",
+      "count": 2,
+      "role": "Menu state dispatch",
+      "notes": {
+        "009045": "Offset zero selects the masked cancellation path."
+      },
+      "m": 8,
+      "x": 8
+    },
+    {
+      "at": "00904E",
+      "count": 13,
+      "role": "Menu setup mask $1E",
+      "notes": {
+        "009050": "Queue phase two before clearing task headers.",
+        "009056": "Clear slots one through four at $0040, $0050, $0060 and $0070. Preserve slots zero, five and six.",
+        "009059": "Transition setup replaces X and does not inspect the shifted mask.",
+        "009064": "Explicitly load the first indexed reset argument."
+      },
+      "m": 8,
+      "x": 8
+    },
+    {
+      "at": "009986",
+      "count": 35,
+      "role": "Death recovery mask $04",
+      "notes": {
+        "009988": "Expiry bypasses the remaining delay update.",
+        "009999": "An early signal can take the same transition before the delay reaches zero.",
+        "00999D": "The transition service forces byte widths.",
+        "0099A2": "The second service also returns byte widths.",
+        "0099A7": "Clear $0050 and $0051 before either lives branch. This does not clear the task entry at $0052.",
+        "0099AA": "Reload the spare count, replacing the mask result and Z.",
+        "0099AD": "A zero count takes the alternate mode before decrement.",
+        "0099AF": "Spend one life and select retry mode four.",
+        "0099C2": "Only stage $0C forces checkpoint one.",
+        "0099C9": "Reload X explicitly for the two indexed resets.",
+        "0099DC": "Tail-call the remaining setup."
+      },
+      "m": 8,
+      "x": 8
+    },
+    {
+      "at": "0099DF",
+      "count": 5,
+      "role": "Zero spare lives after task cancellation",
+      "notes": {
+        "0099E1": "Switch to mode $0A.",
+        "0099E3": "Clear both nested selectors."
+      },
+      "m": 8,
+      "x": 8
+    },
+    {
+      "at": "009C0B",
+      "count": 2,
+      "role": "Room transfer nested dispatch",
+      "notes": {
+        "009C0D": "Only offset zero enters the mask $20 setup."
+      },
+      "m": 8,
+      "x": 8
+    },
+    {
+      "at": "009C16",
+      "count": 20,
+      "role": "Room transfer mask $20",
+      "notes": {
+        "009C18": "Queue camera travel.",
+        "009C1A": "The fade can suspend the current task before cancellation.",
+        "009C1F": "The local request resets M and X to byte widths.",
+        "009C24": "Clear slot five at $0080..$0081. The previous address and S words are retained.",
+        "009C27": "Replace returned X with zero for indexed initialization.",
+        "009C34": "Save player health separately.",
+        "009C49": "Suspend for one ordinary pass."
+      },
+      "m": 8,
+      "x": 8
+    },
+    {
+      "at": "009CCF",
+      "count": 13,
+      "role": "Later checkpoint-specific registration",
+      "notes": {
+        "009CD4": "Require stage $0C.",
+        "009CDB": "Only checkpoint nine takes the extra registration path.",
+        "009CDF": "Place $93 in the hidden accumulator byte. The next byte forms $9371.",
+        "009CE4": "Repost slot five with entry $9371 after its earlier cancellation.",
+        "009CEC": "Both paths schedule the slot-four transition."
+      },
+      "m": 8,
+      "x": 8
+    },
+    {
+      "at": "009CEF",
+      "count": 7,
+      "role": "Room transfer ends with a single-slot clear",
+      "notes": {
+        "009CEF": "Save P and D across other object passes.",
+        "009CFB": "Restore byte widths for this caller."
+      },
+      "m": 8,
+      "x": 8
+    },
+    {
+      "at": "009CFC",
+      "count": 11,
+      "role": "Room transfer ends with a single-slot clear",
+      "notes": {
+        "009D05": "Wait until the low brightness nibble equals $0F.",
+        "009D09": "Resume phase four with nested offset zero.",
+        "009D12": "X = $40 selects slot four by direct displacement. This JMP reuses the enclosing return."
+      },
+      "m": 8,
+      "x": 8
+    },
+    {
+      "at": "009D15",
+      "count": 1,
+      "role": "Room transfer ends with a single-slot clear",
+      "notes": {
+        "009D15": "Return while waiting."
+      },
+      "m": 8,
+      "x": 8
+    },
+    {
+      "at": "00ABA6",
+      "count": 17,
+      "role": "Terminal intermediate sequence mask $08",
+      "notes": {
+        "00ABA8": "Return with M8/X8 from the local request helper.",
+        "00ABAE": "Select direct page zero for the transition.",
+        "00ABB5": "Reassert page zero immediately before cancellation.",
+        "00ABB8": "Clear slot three at $0060..$0061. This slot can hold the task registered at $00:EA2E.",
+        "00ABBE": "Switch D back to $0D18. The service itself has no direct-page save or switch.",
+        "00ABBF": "Reload +$36 of the intermediate record, discarding the shifted mask.",
+        "00ABC1": "Install the stage byte.",
+        "00ABC9": "Set record +$33 to one."
+      },
+      "m": 8,
+      "x": 8
+    },
+    {
+      "at": "0084EF",
+      "count": 3,
+      "role": "First transition request width convention",
+      "notes": {
+        "0084EF": "Force M8 and X8 even before the shared local continuation.",
+        "0084F3": "Join the service at $850B."
+      },
+      "m": 8,
+      "x": 8
+    },
+    {
+      "at": "008507",
+      "count": 12,
+      "role": "Second transition request width convention",
+      "notes": {
+        "008507": "Both the death and transfer paths pass $F1 through this byte-mode entry.",
+        "00850B": "The other request joins here with the same widths.",
+        "00851D": "Return without widening the registers. Both mask immediates following these calls are one byte."
+      },
+      "m": 8,
+      "x": 8
+    },
+    {
+      "at": "008619",
+      "count": 17,
+      "role": "Transition surrounding the mask calls",
+      "notes": {
+        "00861B": "Set a two-pass delay and one-unit decrement.",
+        "00861F": "Reassert byte widths after every resume.",
+        "008625": "Low nibble zero reaches the final one-pass yield.",
+        "008632": "Commit the adjusted value.",
+        "008635": "Yield using the delay from X."
+      },
+      "m": 8,
+      "x": 8
+    },
+    {
+      "at": "00863A",
+      "count": 3,
+      "role": "Transition surrounding the mask calls",
+      "notes": {
+        "00863E": "Use the final yield as a tail call. The return resumes the mask caller."
+      },
+      "m": 8,
+      "x": 8
+    },
+    {
+      "at": "008641",
+      "count": 6,
+      "role": "Two registration variants for slot four",
+      "notes": {
+        "008643": "This displacement places the header at $0070.",
+        "008647": "Assemble bank-zero address $864D using the hidden high byte.",
+        "00864A": "Tail-call registration with X = $40."
+      },
+      "m": 8,
+      "x": 8
+    },
+    {
+      "at": "00864D",
+      "count": 2,
+      "role": "Two registration variants for slot four",
+      "notes": {
+        "008650": "Finish the current task via the byte-only clear."
+      },
+      "m": 8,
+      "x": 8
+    },
+    {
+      "at": "008653",
+      "count": 6,
+      "role": "Two registration variants for slot four",
+      "notes": {
+        "008659": "The other direction assembles address $865F.",
+        "00865C": "Replace the same slot with its alternate entry."
+      },
+      "m": 8,
+      "x": 8
+    },
+    {
+      "at": "00865F",
+      "count": 2,
+      "role": "Two registration variants for slot four",
+      "notes": {
+        "008662": "Clear the running status on completion."
+      },
+      "m": 8,
+      "x": 8
+    },
+    {
+      "at": "009371",
+      "count": 22,
+      "role": "Slot-five task installed by checkpoint nine",
+      "notes": {
+        "009388": "Refresh the two-byte transition shadow.",
+        "00938D": "Suspend before testing the pair.",
+        "009393": "Keep waiting while the low byte is nonzero.",
+        "00939C": "Stage eight uses target $0F. Other stages require $03.",
+        "0093A3": "Retry until the high byte matches.",
+        "0093A5": "Finish by clearing running status. This path is independent of mask cancellation."
+      },
+      "m": 8,
+      "x": 8
+    },
+    {
+      "at": "00AD20",
+      "count": 9,
+      "role": "Slot one registration example",
+      "notes": {
+        "00AD27": "Select page zero with M16/X8.",
+        "00AD2D": "Write a provisional status at $0040.",
+        "00AD30": "Install $AD38 and replace the provisional status with $0101."
+      },
+      "m": 8,
+      "x": 8
+    },
+    {
+      "at": "00B0E9",
+      "count": 9,
+      "role": "Slot two registration example",
+      "notes": {
+        "00B0F0": "Use direct page zero.",
+        "00B0F6": "Write a provisional byte at $0050.",
+        "00B0F9": "Post $B101. The death mask clears this header regardless of its current entry."
+      },
+      "m": 8,
+      "x": 8
+    },
+    {
+      "at": "2AC016",
+      "count": 10,
+      "role": "Another possible owner of slot two",
+      "notes": {
+        "2AC018": "Build $93A8 from two separate immediates.",
+        "2AC01D": "Post the same slot via the long wrapper. The mask targets the slot without checking the owner.",
+        "2AC023": "Continue the sender state after the wrapper restores D."
+      },
+      "m": 8,
+      "x": 8
+    },
+    {
+      "at": "00EA0B",
+      "count": 16,
+      "role": "Slot three registration example",
+      "notes": {
+        "00EA0B": "Establish byte widths before recording state.",
+        "00EA25": "Switch to the scheduler direct page with word A.",
+        "00EA28": "Provisional status at $0060.",
+        "00EA2E": "Post the $E6B3 task in the slot addressed by mask $08."
+      },
+      "m": 8,
+      "x": 8
+    },
+    {
+      "at": "00B243",
+      "count": 12,
+      "role": "Slot six registration example",
+      "notes": {
+        "00B24A": "Use direct page zero.",
+        "00B250": "Post $B25E at offset $60. None of the four masks sets bit six.",
+        "00B257": "Set the separate request byte before restoring D and P."
+      },
+      "m": 8,
+      "x": 8
+    },
+    {
+      "at": "0096AE",
+      "count": 2,
+      "role": "Stage manager mode lookup",
+      "notes": {
+        "0096B0": "Mode four enters the stage-phase table."
+      },
+      "m": 8,
+      "x": 8
+    },
+    {
+      "at": "009785",
+      "count": 2,
+      "role": "Two phases lead to separate cancellation masks",
+      "notes": {
+        "009787": "Phase six selects the death path. Phase $0E reaches the room-transfer table."
+      },
+      "m": 8,
+      "x": 8
+    },
+    {
+      "at": "008815",
+      "count": 8,
+      "role": "Opening loop selects menu mode",
+      "notes": {
+        "008815": "Initialize the opening control bytes.",
+        "00881F": "Offset two enters the menu subdispatch.",
+        "008822": "Yield before dispatching again."
+      },
+      "m": 8,
+      "x": 8
+    },
+    {
+      "at": "009137",
+      "count": 15,
+      "role": "Later menu transition task",
+      "notes": {
+        "009139": "Save the loop count.",
+        "009141": "Suspend after processing the actor list and service.",
+        "009147": "Repeat for four visits.",
+        "00914C": "After the earlier $1E cancellation, a new $864D task can be posted in slot four."
+      },
+      "m": 8,
+      "x": 8
+    },
+    {
+      "at": "00A7AC",
+      "count": 27,
+      "role": "Intermediate record invokes and consumes its terminal handler",
+      "notes": {
+        "00A7B2": "Set D = $0D18 before the phase test.",
+        "00A7B5": "Phase zero bypasses the forced terminal test.",
+        "00A7B9": "The terminal phase also bypasses the override.",
+        "00A7C0": "If any masked bit is set, replace the phase with $0E.",
+        "00A7C8": "Call the selected handler. Offset $0E reaches the mask $08 site.",
+        "00A7CF": "The terminal handler leaves D at $0D18 and sets +$33.",
+        "00A7D1": "A nonzero completion byte skips object processing and the yield.",
+        "00A7E5": "Other passes restore page zero before continuing.",
+        "00A7E9": "Suspend, then repeat the intermediate sequence."
+      },
+      "m": 8,
+      "x": 8
+    },
+    {
+      "at": "00A7EE",
+      "count": 3,
+      "role": "Intermediate record invokes and consumes its terminal handler",
+      "notes": {
+        "00A7F1": "The completion exit restores page zero before RTS."
+      },
+      "m": 8,
+      "x": 8
+    }
+  ],
+  "fields": [
+    {
+      "base": "Task at D+$30+$10*i, i = 0..6",
+      "offset": "+$00",
+      "size": 1,
+      "meaning": "Status. Zero skips, one starts on the initial stack, two is suspended and three records dispatch. The final slot treats any value above one as resumable.",
+      "refs": [
+        "00810A",
+        "00812E",
+        "00813D",
+        "00814C",
+        "00815B",
+        "0081A8",
+        "0081C6"
+      ]
+    },
+    {
+      "base": "Task at D+$30+$10*i, i = 0..6",
+      "offset": "+$01",
+      "size": 1,
+      "meaning": "Delay. Status two in slots zero through five decrements this byte before testing. Both cancellation variants zero it with the status.",
+      "refs": [
+        "008114",
+        "008177",
+        "008198",
+        "0081B9",
+        "0081C6"
+      ]
+    },
+    {
+      "base": "Task at D+$30+$10*i, i = 0..6",
+      "offset": "+$02",
+      "size": 2,
+      "meaning": "Fresh bank-zero entry address. Mask cancellation leaves this word intact.",
+      "refs": [
+        "0081A3",
+        "008145"
+      ]
+    },
+    {
+      "base": "Task at D+$30+$10*i, i = 0..6",
+      "offset": "+$04",
+      "size": 2,
+      "meaning": "Suspended S after PHX, PHY and PHP. Mask cancellation leaves the saved stack word intact.",
+      "refs": [
+        "008150",
+        "00817A",
+        "00819B"
+      ]
+    },
+    {
+      "base": "Task at D+$30+$10*i, i = 0..6",
+      "offset": "+$06",
+      "size": 2,
+      "meaning": "Initial S restored on the next status-one dispatch. Independent of the saved S word.",
+      "refs": [
+        "008091",
+        "00813F",
+        "008142",
+        "008144"
+      ]
+    },
+    {
+      "base": "ROM bank $06",
+      "offset": "$8067",
+      "size": 14,
+      "meaning": "Seven initial stack words. Adjacent ROM words are two bytes apart while the task headers are sixteen bytes apart.",
+      "refs": [
+        "00808E",
+        "008091"
+      ]
+    },
+    {
+      "base": "System direct page",
+      "offset": "$A0",
+      "size": 1,
+      "meaning": "Current task byte displacement. Cancellation ignores this byte. Completion and suspension use it.",
+      "refs": [
+        "008139",
+        "008148",
+        "008159",
+        "008175",
+        "008193"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$09CB",
+      "size": 1,
+      "meaning": "Pass counter advanced after the scheduler wait succeeds.",
+      "refs": [
+        "008105"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$09CE",
+      "size": 1,
+      "meaning": "Nonzero starts a pass. Cleared before the special final slot and again on normal scan termination.",
+      "refs": [
+        "008100",
+        "008125",
+        "00812B",
+        "008186"
+      ]
+    },
+    {
+      "base": "System direct page",
+      "offset": "$0030",
+      "size": 2,
+      "meaning": "Bit zero. Startup registers $81D7. None of these four callers selects this record.",
+      "refs": [
+        "0081C6",
+        "0080A7",
+        "0080AA"
+      ]
+    },
+    {
+      "base": "System direct page",
+      "offset": "$0040",
+      "size": 2,
+      "meaning": "Bit one. The menu clears the first auxiliary header, used for example by $AD38.",
+      "refs": [
+        "0081C6",
+        "00AD2D",
+        "00AD30",
+        "009056"
+      ]
+    },
+    {
+      "base": "System direct page",
+      "offset": "$0050",
+      "size": 2,
+      "meaning": "Bit two. Menu and death reset this slot. $B101 and $93A8 are different possible task addresses.",
+      "refs": [
+        "0081C6",
+        "00B0F6",
+        "00B0F9",
+        "2AC01D",
+        "009056",
+        "0099A7"
+      ]
+    },
+    {
+      "base": "System direct page",
+      "offset": "$0060",
+      "size": 2,
+      "meaning": "Bit three. The opening single clear, menu mask and intermediate terminal mask all reach this header.",
+      "refs": [
+        "0081C6",
+        "009038",
+        "009056",
+        "00ABB8",
+        "00EA28"
+      ]
+    },
+    {
+      "base": "System direct page",
+      "offset": "$0070",
+      "size": 2,
+      "meaning": "Bit four. Both menu and room transfer have paths that cancel this slot.",
+      "refs": [
+        "0081C6",
+        "00903D",
+        "009056",
+        "009D12",
+        "00864A",
+        "00865C"
+      ]
+    },
+    {
+      "base": "System direct page",
+      "offset": "$0080",
+      "size": 2,
+      "meaning": "Bit five. Room setup clears it. Checkpoint nine can post a fresh $9371 entry later.",
+      "refs": [
+        "0081C6",
+        "009C24",
+        "009CE4"
+      ]
+    },
+    {
+      "base": "System direct page",
+      "offset": "$0090",
+      "size": 2,
+      "meaning": "Bit six. The final header is addressable but unselected by these callers.",
+      "refs": [
+        "0081C6",
+        "00812E",
+        "00B250"
+      ]
+    },
+    {
+      "base": "System direct page",
+      "offset": "$39",
+      "size": 1,
+      "meaning": "Menu phase in the first task record working area. Remains separate from the header word.",
+      "refs": [
+        "00902E",
+        "009043",
+        "009050"
+      ]
+    },
+    {
+      "base": "System direct page",
+      "offset": "$B4",
+      "size": 1,
+      "meaning": "Transition control. The low nibble gates the single slot-four cleanup.",
+      "refs": [
+        "008621",
+        "008632",
+        "00863C",
+        "009CFF"
+      ]
+    },
+    {
+      "base": "System direct page",
+      "offset": "$D1",
+      "size": 1,
+      "meaning": "Mode offset. Four selects stage processing and $0A selects the no-lives path.",
+      "refs": [
+        "0096AE",
+        "0099B4",
+        "0099E1"
+      ]
+    },
+    {
+      "base": "System direct page",
+      "offset": "$D2",
+      "size": 1,
+      "meaning": "Phase offset. Six selects death handling and $0E selects room transfer.",
+      "refs": [
+        "009785",
+        "0099B6",
+        "009D09"
+      ]
+    },
+    {
+      "base": "System direct page",
+      "offset": "$D3",
+      "size": 1,
+      "meaning": "Room-transfer nested offset, separate from the scheduler displacement.",
+      "refs": [
+        "009C0B",
+        "009C18",
+        "009D0B"
+      ]
+    },
+    {
+      "base": "System direct page",
+      "offset": "$D6",
+      "size": 1,
+      "meaning": "Death delay decremented before the life decision.",
+      "refs": [
+        "009986"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$1FB3",
+      "size": 1,
+      "meaning": "Spare count tested only after mask $04 has already run.",
+      "refs": [
+        "0099AA",
+        "0099AF"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$1FAD",
+      "size": 1,
+      "meaning": "Stage used to qualify a new slot-five task and copied from the intermediate record on the terminal route.",
+      "refs": [
+        "0099BD",
+        "009CCF",
+        "00ABC1"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$1FB4",
+      "size": 1,
+      "meaning": "Checkpoint one on a stage $0C retry. Checkpoint nine qualifies for the extra registration.",
+      "refs": [
+        "0099C6",
+        "009CD6"
+      ]
+    },
+    {
+      "base": "Intermediate record at $0D18",
+      "offset": "+$33",
+      "size": 1,
+      "meaning": "Completion byte set after D has been switched back from zero.",
+      "refs": [
+        "00ABC9"
+      ]
+    },
+    {
+      "base": "Intermediate record at $0D18",
+      "offset": "+$36",
+      "size": 1,
+      "meaning": "Stage code read after mask $08. This address is $0D4E, independent of the scheduler initial stack word at $0036.",
+      "refs": [
+        "00ABBF"
+      ]
+    },
+    {
+      "base": "System direct page",
+      "offset": "$38",
+      "size": 1,
+      "meaning": "Outer opening mode. Offset two dispatches the menu.",
+      "refs": [
+        "008815",
+        "00881D"
+      ]
+    },
+    {
+      "base": "Intermediate record at $0D18",
+      "offset": "+$01",
+      "size": 1,
+      "meaning": "Nested phase. Offset $0E reaches the explicit direct-page switch and terminal cancellation.",
+      "refs": [
+        "00A7B3",
+        "00A7C4",
+        "00A7C6"
+      ]
+    }
+  ],
+  "pointers": [
+    {
+      "at": "0081B2",
+      "width": 2,
+      "bank": "00",
+      "target": "0081A0",
+      "use": "0081B1",
+      "meaning": "Near registration inside the long wrapper."
+    },
+    {
+      "at": "0080A8",
+      "width": 2,
+      "bank": "00",
+      "target": "0081D7",
+      "use": "0080A7",
+      "meaning": "Immediate initial task entry word for offset zero."
+    },
+    {
+      "at": "0080AB",
+      "width": 2,
+      "bank": "00",
+      "target": "0081A0",
+      "use": "0080AA",
+      "meaning": "Reset invokes the registration service with M16/X8."
+    },
+    {
+      "at": "009039",
+      "width": 2,
+      "bank": "00",
+      "target": "0081B6",
+      "use": "009038",
+      "meaning": "Direct clear of slot three."
+    },
+    {
+      "at": "00903E",
+      "width": 2,
+      "bank": "00",
+      "target": "0081B6",
+      "use": "00903D",
+      "meaning": "Direct clear of slot four."
+    },
+    {
+      "at": "009048",
+      "width": 2,
+      "bank": "00",
+      "target": "00904E",
+      "use": "009045",
+      "meaning": "Menu phase $00."
+    },
+    {
+      "at": "00904A",
+      "width": 2,
+      "bank": "00",
+      "target": "009154",
+      "use": "009045",
+      "meaning": "Menu phase $02."
+    },
+    {
+      "at": "00904C",
+      "width": 2,
+      "bank": "00",
+      "target": "0091BC",
+      "use": "009045",
+      "meaning": "Menu phase $04."
+    },
+    {
+      "at": "009C10",
+      "width": 2,
+      "bank": "00",
+      "target": "009C16",
+      "use": "009C0D",
+      "meaning": "Room transfer subphase $00."
+    },
+    {
+      "at": "009C12",
+      "width": 2,
+      "bank": "00",
+      "target": "009C82",
+      "use": "009C0D",
+      "meaning": "Room transfer subphase $02."
+    },
+    {
+      "at": "009C14",
+      "width": 2,
+      "bank": "00",
+      "target": "009CEF",
+      "use": "009C0D",
+      "meaning": "Room transfer subphase $04."
+    },
+    {
+      "at": "009D13",
+      "width": 2,
+      "bank": "00",
+      "target": "0081B6",
+      "use": "009D12",
+      "meaning": "Tail transfer to the single-slot word clear."
+    },
+    {
+      "at": "009057",
+      "width": 2,
+      "bank": "00",
+      "target": "0081BD",
+      "use": "009056",
+      "meaning": "Bank-zero JSR with mask $1E, clearing status and delay at $0040, $0050, $0060, $0070."
+    },
+    {
+      "at": "0099A8",
+      "width": 2,
+      "bank": "00",
+      "target": "0081BD",
+      "use": "0099A7",
+      "meaning": "Bank-zero JSR with mask $04, clearing status and delay at $0050."
+    },
+    {
+      "at": "009C25",
+      "width": 2,
+      "bank": "00",
+      "target": "0081BD",
+      "use": "009C24",
+      "meaning": "Bank-zero JSR with mask $20, clearing status and delay at $0080."
+    },
+    {
+      "at": "00ABB9",
+      "width": 2,
+      "bank": "00",
+      "target": "0081BD",
+      "use": "00ABB8",
+      "meaning": "Bank-zero JSR with mask $08, clearing status and delay at $0060."
+    },
+    {
+      "at": "00864B",
+      "width": 2,
+      "bank": "00",
+      "target": "0081A0",
+      "use": "00864A",
+      "meaning": "Registration of $864D in slot four."
+    },
+    {
+      "at": "00865D",
+      "width": 2,
+      "bank": "00",
+      "target": "0081A0",
+      "use": "00865C",
+      "meaning": "Registration of $865F in slot four."
+    },
+    {
+      "at": "009CED",
+      "width": 2,
+      "bank": "00",
+      "target": "008641",
+      "use": "009CEC",
+      "meaning": "Room transfer selects the first slot-four registration."
+    },
+    {
+      "at": "00AD29",
+      "width": 2,
+      "bank": "00",
+      "target": "00AD38",
+      "use": "00AD28",
+      "meaning": "Immediate target word for slot 1."
+    },
+    {
+      "at": "00AD31",
+      "width": 2,
+      "bank": "00",
+      "target": "0081A0",
+      "use": "00AD30",
+      "meaning": "Register the target in slot 1."
+    },
+    {
+      "at": "00B0F2",
+      "width": 2,
+      "bank": "00",
+      "target": "00B101",
+      "use": "00B0F1",
+      "meaning": "Immediate target word for slot 2."
+    },
+    {
+      "at": "00B0FA",
+      "width": 2,
+      "bank": "00",
+      "target": "0081A0",
+      "use": "00B0F9",
+      "meaning": "Register the target in slot 2."
+    },
+    {
+      "at": "00EA2C",
+      "width": 2,
+      "bank": "00",
+      "target": "00E6B3",
+      "use": "00EA2B",
+      "meaning": "Immediate target word for slot 3."
+    },
+    {
+      "at": "00EA2F",
+      "width": 2,
+      "bank": "00",
+      "target": "0081A0",
+      "use": "00EA2E",
+      "meaning": "Register the target in slot 3."
+    },
+    {
+      "at": "00B24C",
+      "width": 2,
+      "bank": "00",
+      "target": "00B25E",
+      "use": "00B24B",
+      "meaning": "Immediate target word for slot 6."
+    },
+    {
+      "at": "00B251",
+      "width": 2,
+      "bank": "00",
+      "target": "0081A0",
+      "use": "00B250",
+      "meaning": "Register the target in slot 6."
+    },
+    {
+      "at": "009CE5",
+      "width": 3,
+      "bank": "00",
+      "target": "0081AC",
+      "use": "009CE4",
+      "meaning": "Long registration call including the target bank byte."
+    },
+    {
+      "at": "2AC01E",
+      "width": 3,
+      "bank": "00",
+      "target": "0081AC",
+      "use": "2AC01D",
+      "meaning": "Long registration call including the target bank byte."
+    },
+    {
+      "at": "0096B3",
+      "width": 2,
+      "bank": "00",
+      "target": "0096BF",
+      "use": "0096B0",
+      "meaning": "Stage manager mode $00."
+    },
+    {
+      "at": "0096B5",
+      "width": 2,
+      "bank": "00",
+      "target": "0096F5",
+      "use": "0096B0",
+      "meaning": "Stage manager mode $02."
+    },
+    {
+      "at": "0096B7",
+      "width": 2,
+      "bank": "00",
+      "target": "009785",
+      "use": "0096B0",
+      "meaning": "Stage manager mode $04."
+    },
+    {
+      "at": "0096B9",
+      "width": 2,
+      "bank": "00",
+      "target": "009D16",
+      "use": "0096B0",
+      "meaning": "Stage manager mode $06."
+    },
+    {
+      "at": "0096BB",
+      "width": 2,
+      "bank": "00",
+      "target": "009D19",
+      "use": "0096B0",
+      "meaning": "Stage manager mode $08."
+    },
+    {
+      "at": "0096BD",
+      "width": 2,
+      "bank": "00",
+      "target": "009D1A",
+      "use": "0096B0",
+      "meaning": "Stage manager mode $0A."
+    },
+    {
+      "at": "00978A",
+      "width": 2,
+      "bank": "00",
+      "target": "00979A",
+      "use": "009787",
+      "meaning": "Stage phase $00."
+    },
+    {
+      "at": "00978C",
+      "width": 2,
+      "bank": "00",
+      "target": "00984F",
+      "use": "009787",
+      "meaning": "Stage phase $02."
+    },
+    {
+      "at": "00978E",
+      "width": 2,
+      "bank": "00",
+      "target": "0098D6",
+      "use": "009787",
+      "meaning": "Stage phase $04."
+    },
+    {
+      "at": "009790",
+      "width": 2,
+      "bank": "00",
+      "target": "009986",
+      "use": "009787",
+      "meaning": "Stage phase $06."
+    },
+    {
+      "at": "009792",
+      "width": 2,
+      "bank": "00",
+      "target": "0099E8",
+      "use": "009787",
+      "meaning": "Stage phase $08."
+    },
+    {
+      "at": "009794",
+      "width": 2,
+      "bank": "00",
+      "target": "009A0D",
+      "use": "009787",
+      "meaning": "Stage phase $0A."
+    },
+    {
+      "at": "009796",
+      "width": 2,
+      "bank": "00",
+      "target": "009D19",
+      "use": "009787",
+      "meaning": "Stage phase $0C."
+    },
+    {
+      "at": "009798",
+      "width": 2,
+      "bank": "00",
+      "target": "009C0B",
+      "use": "009787",
+      "meaning": "Stage phase $0E."
+    },
+    {
+      "at": "008827",
+      "width": 2,
+      "bank": "00",
+      "target": "008874",
+      "use": "00881F",
+      "meaning": "Opening mode $00."
+    },
+    {
+      "at": "008829",
+      "width": 2,
+      "bank": "00",
+      "target": "009043",
+      "use": "00881F",
+      "meaning": "Opening mode $02."
+    },
+    {
+      "at": "00882B",
+      "width": 2,
+      "bank": "00",
+      "target": "00882D",
+      "use": "00881F",
+      "meaning": "Opening mode $04."
+    },
+    {
+      "at": "00914D",
+      "width": 2,
+      "bank": "00",
+      "target": "008641",
+      "use": "00914C",
+      "meaning": "Post a new slot-four task in the menu path."
+    },
+    {
+      "at": "00A7F3",
+      "width": 2,
+      "bank": "00",
+      "target": "00A803",
+      "use": "00A7C8",
+      "meaning": "Intermediate phase $00."
+    },
+    {
+      "at": "00A7F5",
+      "width": 2,
+      "bank": "00",
+      "target": "00A8E8",
+      "use": "00A7C8",
+      "meaning": "Intermediate phase $02."
+    },
+    {
+      "at": "00A7F7",
+      "width": 2,
+      "bank": "00",
+      "target": "00A963",
+      "use": "00A7C8",
+      "meaning": "Intermediate phase $04."
+    },
+    {
+      "at": "00A7F9",
+      "width": 2,
+      "bank": "00",
+      "target": "00A9F8",
+      "use": "00A7C8",
+      "meaning": "Intermediate phase $06."
+    },
+    {
+      "at": "00A7FB",
+      "width": 2,
+      "bank": "00",
+      "target": "00AA16",
+      "use": "00A7C8",
+      "meaning": "Intermediate phase $08."
+    },
+    {
+      "at": "00A7FD",
+      "width": 2,
+      "bank": "00",
+      "target": "00AA1D",
+      "use": "00A7C8",
+      "meaning": "Intermediate phase $0A."
+    },
+    {
+      "at": "00A7FF",
+      "width": 2,
+      "bank": "00",
+      "target": "00AA8C",
+      "use": "00A7C8",
+      "meaning": "Intermediate phase $0C."
+    },
+    {
+      "at": "00A801",
+      "width": 2,
+      "bank": "00",
+      "target": "00ABA6",
+      "use": "00A7C8",
+      "meaning": "Intermediate phase $0E."
+    }
+  ]
+}

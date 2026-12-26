@@ -1,0 +1,1040 @@
+{
+  "id": "x2-pool-f653-42",
+  "game": "X2",
+  "title": "X2 $F653 selector $42, upward drift and a fixed parent orbit",
+  "summary": "X2 USA SHA-1 637079014421563283CDED6AEAA0604597B2E33C. No type 1 placement with ID $42 was found. The $00:A7AC loop supplies a live producer. Before scanning type 1 it can reserve a $20-byte effect on even counter values if fewer than 16 have been counted. The child starts at a random multiple of eight on Y=224. Parent byte $0D52 takes precedence over the flight cull. Once set, the child switches to a polar path around the fixed record at $0D18. The same two words that held Cartesian speeds now hold a signed radial input and its signed increment. The phase advances after projection, with a 128-update period independent of radial evolution.",
+  "sources": [
+    "docs/bosses/review/X2-OverdriveBlade.md",
+    "XSharpShared/Engine/Parity/X2Cx4Geometry.cs",
+    "MegaEDXCore/Research/mmx2-usa-runtime.json",
+    "XSharp.Tests/CameraPaletteSlotTests.cs"
+  ],
+  "blocks": [
+    {
+      "at": "80D008",
+      "count": 19,
+      "m": 8,
+      "x": 8,
+      "role": "Visit the forty type 1 slots in ascending direct page order.",
+      "notes": {
+        "80D00A": "First effect at $1818.",
+        "80D010": "Empty low header skips dispatch.",
+        "80D016": "Reset bit 7 of the status byte.",
+        "80D018": "Load selector byte.",
+        "80D01C": "Call the word at $F653 + twice selector.",
+        "80D01F": "Clear carry and select 16-bit accumulation for the slot step.",
+        "80D025": "Exclusive upper bound $1D18."
+      }
+    },
+    {
+      "at": "80D02D",
+      "count": 14,
+      "m": 8,
+      "x": 8,
+      "role": "Second pass reaches the same directory only for negative active bytes.",
+      "notes": {
+        "80D039": "Nonnegative occupied slots bypass the handler here.",
+        "80D03F": "Same ID and doubling as in the ordinary scan.",
+        "80D043": "Indexed subroutine call into the same bank."
+      }
+    },
+    {
+      "at": "80F821",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Bridge between the indexed near call and the long handler.",
+      "notes": {
+        "80F821": "Enter bank $04 with the selected slot as direct page.",
+        "80F825": "Return to the bank-local scanner."
+      }
+    },
+    {
+      "at": "048000",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Dispatch by byte offset.",
+      "notes": {
+        "048000": "Use +$01 directly without doubling.",
+        "048002": "Three observed states at offsets 0, 2 and 4."
+      }
+    },
+    {
+      "at": "04800B",
+      "count": 23,
+      "m": 8,
+      "x": 8,
+      "role": "Initialize presentation and integer coordinates without overwriting the supplied upward speed.",
+      "notes": {
+        "04800B": "Clear the local selector byte.",
+        "048017": "Store $9D in +$16.",
+        "04801E": "Integer Y starts at $00E0.",
+        "048020": "Advance the shared random state.",
+        "048024": "Use five bits, then scale by eight.",
+        "04802A": "Integer X is 0,8,...,248.",
+        "04802C": "Clear horizontal speed only.",
+        "048030": "Unsigned comparison with $0C00.",
+        "048039": "Smaller input passes selector 8."
+      }
+    },
+    {
+      "at": "04803B",
+      "count": 5,
+      "m": 8,
+      "x": 8,
+      "role": "Join the two initial selector paths and yield in flight mode.",
+      "notes": {
+        "04803B": "Larger or equal input passes selector 9.",
+        "04803D": "Initialize sequence with A.",
+        "048043": "Next dispatch uses the second table word."
+      }
+    },
+    {
+      "at": "048046",
+      "count": 6,
+      "m": 8,
+      "x": 8,
+      "role": "The absolute parent flag wins over a simultaneous offscreen exit.",
+      "notes": {
+        "048046": "Read $0D18 + $3A independently of the current slot address.",
+        "048049": "Nonzero converts the effect before testing its previous position.",
+        "04804B": "Window check against integer coordinates.",
+        "04804F": "Carry clear allows motion.",
+        "048051": "On exit decrement the shared count as a byte.",
+        "048054": "Clear the short slot and return directly."
+      }
+    },
+    {
+      "at": "048058",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Advance an in-bounds effect.",
+      "notes": {
+        "048058": "Add horizontal speed and subtract upward speed.",
+        "04805C": "Step sequence.",
+        "048060": "Tail transfer to post-motion visibility update."
+      }
+    },
+    {
+      "at": "048064",
+      "count": 13,
+      "m": 8,
+      "x": 8,
+      "role": "Change from flight to polar setup and return for the frame.",
+      "notes": {
+        "048066": "Zero both speed words.",
+        "04806C": "Obtain a random byte.",
+        "048073": "Store 1 through 64, with no local decrement on this path.",
+        "048077": "Start selector $0A.",
+        "04807D": "Request dispatch offset 4."
+      }
+    },
+    {
+      "at": "0480C4",
+      "count": 14,
+      "m": 8,
+      "x": 8,
+      "role": "The first polar dispatch only seeds state.",
+      "notes": {
+        "0480C4": "+$02 was cleared by the producer.",
+        "0480C6": "Skip setup on subsequent visits.",
+        "0480CA": "Advance random state for phase.",
+        "0480CE": "Save one byte of phase.",
+        "0480D2": "Obtain a second random result with 16-bit A.",
+        "0480D7": "Subtract $8000 modulo 65536.",
+        "0480DA": "Save the initial signed radial word.",
+        "0480DC": "Start its increment at zero.",
+        "0480E0": "Mark setup complete and return."
+      }
+    },
+    {
+      "at": "0480E3",
+      "count": 26,
+      "m": 8,
+      "x": 8,
+      "role": "Submit the polar arguments, position the slot, then advance phase and radial motion.",
+      "notes": {
+        "0480E7": "Discard the adjacent status byte.",
+        "0480EB": "Double phase to obtain an even heading from 0 through 510.",
+        "0480F0": "Supply radial word before any acceleration.",
+        "0480F5": "Zero the third heading byte.",
+        "0480F8": "Y=$10 is the command.",
+        "0480FC": "Issue the WRAM routine with A=2.",
+        "048100": "Apply the two output words around the fixed parent.",
+        "048103": "Step sequence.",
+        "048107": "Recalculate visibility at the new position.",
+        "048110": "New phase is old phase plus two modulo 256.",
+        "048116": "Test the sign of the old radial input.",
+        "04811B": "Nonnegative radial input subtracts 32 from its increment.",
+        "04811E": "Join the two sign paths."
+      }
+    },
+    {
+      "at": "048120",
+      "count": 9,
+      "m": 16,
+      "x": 8,
+      "role": "Complete the radial recurrence with wrapping word arithmetic.",
+      "notes": {
+        "048123": "Negative radial input adds 32 to its increment.",
+        "048126": "Store the new increment on either path.",
+        "048128": "Clear carry again before updating radius.",
+        "04812B": "Add new increment to old radial input and keep low word."
+      }
+    },
+    {
+      "at": "048135",
+      "count": 25,
+      "m": 8,
+      "x": 8,
+      "role": "Center X and Y on absolute 16.8 coordinates with signed output words.",
+      "notes": {
+        "048137": "Parent X low word at $0D18 + 4.",
+        "04813A": "Add projected X.",
+        "048143": "Test sign without losing carry.",
+        "048149": "Add carry and sign extension to parent high byte.",
+        "048151": "Parent Y low word at $0D18 + 7.",
+        "048154": "Subtract projected upward component.",
+        "04815E": "Test second sign without changing borrow.",
+        "048169": "Complete the high-byte subtraction.",
+        "04816C": "Store the third Y byte."
+      }
+    },
+    {
+      "at": "009A5C",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Caller gate for the fixed-record loop.",
+      "notes": {
+        "009A5C": "Test $1FD4.",
+        "009A61": "Call the loop when the tested byte is zero."
+      }
+    },
+    {
+      "at": "00A7AC",
+      "count": 27,
+      "m": 8,
+      "x": 8,
+      "role": "Bind direct page to $0D18 for parent logic, then run effect scans.",
+      "notes": {
+        "00A7AC": "Advance the counter used by the producer.",
+        "00A7AF": "Select $0D18, independent of pool address.",
+        "00A7C4": "A matching input mask can force offset $0E.",
+        "00A7C8": "Dispatch parent before children.",
+        "00A7CB": "Refresh parent visibility.",
+        "00A7D1": "A nonzero exit flag bypasses the remaining passes.",
+        "00A7D6": "Ordinary type 1 scan can see new allocations on this iteration.",
+        "00A7EC": "Loop back after the other passes."
+      }
+    },
+    {
+      "at": "00A7EE",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Leave with direct page zero.",
+      "notes": {
+        "00A7F1": "Restore D to zero before return."
+      }
+    },
+    {
+      "at": "00A882",
+      "count": 9,
+      "m": 8,
+      "x": 8,
+      "role": "Fixed parent origin.",
+      "notes": {
+        "00A882": "Rebind direct page to $0D18.",
+        "00A88D": "Integer X=128.",
+        "00A892": "Integer Y=128."
+      }
+    },
+    {
+      "at": "00A8CD",
+      "count": 13,
+      "m": 8,
+      "x": 8,
+      "role": "Parent defaults before the first active phase.",
+      "notes": {
+        "00A8CF": "Unsigned speed increment is $10.",
+        "00A8D5": "Seed base upward speed $0800.",
+        "00A8DF": "Clear conversion flag $0D52.",
+        "00A8E1": "Clear current count $0D53.",
+        "00A8E5": "Select offset 2."
+      }
+    },
+    {
+      "at": "00A95A",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "Switch to parent offset 4.",
+      "notes": {
+        "00A95E": "Save offset.",
+        "00A960": "Tail call the producer."
+      }
+    },
+    {
+      "at": "00A963",
+      "count": 17,
+      "m": 8,
+      "x": 8,
+      "role": "A changing parent position is later sampled by the polar calculation.",
+      "notes": {
+        "00A973": "Raise the control byte by two.",
+        "00A97B": "Even value decrements parent integer Y.",
+        "00A983": "Below $81 take the common producer tail call."
+      }
+    },
+    {
+      "at": "00A9E9",
+      "count": 7,
+      "m": 8,
+      "x": 8,
+      "role": "Enable conversion and keep producing.",
+      "notes": {
+        "00A9EB": "Set $0D52 to 1.",
+        "00A9EF": "Seed 31 before entering parent offset 6.",
+        "00A9F3": "Save next parent offset.",
+        "00A9F5": "Shared tail call to allocation gate."
+      }
+    },
+    {
+      "at": "00A9F8",
+      "count": 9,
+      "m": 8,
+      "x": 8,
+      "role": "Keep invoking the gate for initial values 31 through zero inclusive.",
+      "notes": {
+        "00A9FA": "The first negative value exits.",
+        "00AA06": "Count down once per visit.",
+        "00AA08": "Continue invoking the same producer after the flag went high."
+      }
+    },
+    {
+      "at": "00AA0D",
+      "count": 5,
+      "m": 8,
+      "x": 8,
+      "role": "End this production phase.",
+      "notes": {
+        "00AA13": "Set parent offset 8 and return."
+      }
+    },
+    {
+      "at": "00AC16",
+      "count": 11,
+      "m": 8,
+      "x": 8,
+      "role": "Update base speed even when no child can be created.",
+      "notes": {
+        "00AC1A": "Use only the low increment byte.",
+        "00AC20": "Accumulate in parent +$1C.",
+        "00AC27": "Test low counter bit.",
+        "00AC29": "Even visits try to spawn, odd visits return."
+      }
+    },
+    {
+      "at": "00AC2C",
+      "count": 23,
+      "m": 8,
+      "x": 8,
+      "role": "Cap at 16, reserve a short effect and pass the randomized vertical speed.",
+      "notes": {
+        "00AC2E": "Test count as one byte.",
+        "00AC30": "Cap reached, skip the allocator.",
+        "00AC34": "Find a free $20-byte slot.",
+        "00AC38": "Nonzero means allocation failed and skips all writes to the child.",
+        "00AC3A": "Activate the new effect.",
+        "00AC3F": "Type 1 ID $42.",
+        "00AC45": "Clear primary dispatch offset.",
+        "00AC4A": "Clear both subordinate bytes together.",
+        "00AC4D": "Advance the shared random state.",
+        "00AC55": "Signed variation ranges from -512 to +511.",
+        "00AC59": "Add parent base speed.",
+        "00AC5B": "Store child speed for use in mode 0.",
+        "00AC5E": "Increment the parent count as a word. The low byte was below 16, preventing carry into the next field."
+      }
+    },
+    {
+      "at": "00DA97",
+      "count": 13,
+      "m": 8,
+      "x": 16,
+      "role": "Find a free type 1 slot by testing the entire header word.",
+      "notes": {
+        "00DA99": "Start at $1818.",
+        "00DA9F": "Zero word branches to common success.",
+        "00DAA3": "Step $20 bytes.",
+        "00DAA7": "Exclusive bound $1D18.",
+        "00DAAE": "Nonzero A on exhaustion."
+      }
+    },
+    {
+      "at": "00DAFF",
+      "count": 2,
+      "m": 16,
+      "x": 16,
+      "role": "Allocator success.",
+      "notes": {
+        "00DAFF": "Set Z and return with byte A and word X pointing to the free slot."
+      }
+    },
+    {
+      "at": "00D813",
+      "count": 16,
+      "m": 8,
+      "x": 8,
+      "role": "Pre-motion culling window.",
+      "notes": {
+        "00D81F": "Require unsigned (X - cameraX + 64) below 384.",
+        "00D822": "If X fails, keep carry set.",
+        "00D82E": "Require unsigned (Y - cameraY + 64) below 352.",
+        "00D831": "Restore byte A and leave carry intact."
+      }
+    },
+    {
+      "at": "00DB5C",
+      "count": 6,
+      "m": 8,
+      "x": 8,
+      "role": "Release this short slot without touching its parent counter.",
+      "notes": {
+        "00DB5E": "Clear header, subordinate pair and status pair.",
+        "00DB64": "Restore byte mode."
+      }
+    },
+    {
+      "at": "00CE41",
+      "count": 8,
+      "m": 8,
+      "x": 8,
+      "role": "Identify the ROM source of the WRAM command service.",
+      "notes": {
+        "00CE43": "Copy offsets $14E through zero inclusive.",
+        "00CE46": "Source base $00:CCF2.",
+        "00CE4A": "WRAM base $7E:2680, hence +3 maps to $00:CCF5."
+      }
+    },
+    {
+      "at": "00CCF5",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Relative branch copied to $7E:2683.",
+      "notes": {
+        "00CCF5": "Destination $00:CD47 in the source image runs at $7E:26D5 after relocation."
+      }
+    },
+    {
+      "at": "00CD47",
+      "count": 19,
+      "m": 8,
+      "x": 8,
+      "role": "CPU side of the relocated command.",
+      "notes": {
+        "00CD48": "Wait for busy bit 6 to clear.",
+        "00CD51": "Write A to $7F4D.",
+        "00CD57": "Clear $7F4E.",
+        "00CD66": "Write Y to $7F4F to issue the command.",
+        "00CD70": "Wait again until bit 6 clears.",
+        "00CD76": "Restore the register from $C3."
+      }
+    }
+  ],
+  "fields": [
+    {
+      "base": "Slot direct page",
+      "offset": "+$00",
+      "size": 1,
+      "meaning": "Active byte of the $20-byte type 1 record. The allocator checks it together with +$01.",
+      "refs": [
+        "80D010",
+        "00DA9C",
+        "00AC3A",
+        "00DB5E"
+      ]
+    },
+    {
+      "base": "Slot direct page",
+      "offset": "+$01",
+      "size": 1,
+      "meaning": "Direct byte offsets 0,2,4 in $04:8005.",
+      "refs": [
+        "048000",
+        "048043",
+        "04807D",
+        "00AC45"
+      ]
+    },
+    {
+      "base": "Slot direct page",
+      "offset": "+$02",
+      "size": 1,
+      "meaning": "Setup latch in mode 4, zero on allocation then incremented once.",
+      "refs": [
+        "00AC4A",
+        "0480C4",
+        "0480E0"
+      ]
+    },
+    {
+      "base": "Slot direct page",
+      "offset": "+$04",
+      "size": 3,
+      "meaning": "X, fraction then integer word. Mode 0 writes the integer only. Polar motion writes all three bytes.",
+      "refs": [
+        "04802A",
+        "04813D",
+        "04814C",
+        "00D816"
+      ]
+    },
+    {
+      "base": "Slot direct page",
+      "offset": "+$07",
+      "size": 3,
+      "meaning": "Y, fraction then integer word. Mode 0 writes the integer only.",
+      "refs": [
+        "04801E",
+        "048157",
+        "04816C",
+        "00D825"
+      ]
+    },
+    {
+      "base": "Slot direct page",
+      "offset": "+$0A",
+      "size": 1,
+      "meaning": "Selector $42 in the type 1 directory.",
+      "refs": [
+        "00AC3F",
+        "80D018",
+        "80D03F"
+      ]
+    },
+    {
+      "base": "Slot direct page",
+      "offset": "+$0C",
+      "size": 1,
+      "meaning": "Seed in [1,64] on conversion. No use as a countdown established.",
+      "refs": [
+        "048070",
+        "048073"
+      ]
+    },
+    {
+      "base": "Slot direct page",
+      "offset": "+$0D",
+      "size": 1,
+      "meaning": "Eight-bit phase doubled for the coprocessor, steps by two after use.",
+      "refs": [
+        "0480CE",
+        "0480E5",
+        "048110"
+      ]
+    },
+    {
+      "base": "Slot direct page",
+      "offset": "+$0E",
+      "size": 1,
+      "meaning": "Status byte adjacent to phase and masked out of the heading.",
+      "refs": [
+        "80D016",
+        "0480E7",
+        "00DB62"
+      ]
+    },
+    {
+      "base": "Slot direct page",
+      "offset": "+$11",
+      "size": 1,
+      "meaning": "Initial attribute byte $0D.",
+      "refs": [
+        "04800F"
+      ]
+    },
+    {
+      "base": "Slot direct page",
+      "offset": "+$12",
+      "size": 1,
+      "meaning": "Initial parameter $08.",
+      "refs": [
+        "048013"
+      ]
+    },
+    {
+      "base": "Slot direct page",
+      "offset": "+$16",
+      "size": 1,
+      "meaning": "Initial selector byte $9D.",
+      "refs": [
+        "048017"
+      ]
+    },
+    {
+      "base": "Slot direct page",
+      "offset": "+$18",
+      "size": 1,
+      "meaning": "Cleared on entry.",
+      "refs": [
+        "04800B"
+      ]
+    },
+    {
+      "base": "Slot direct page",
+      "offset": "+$1A",
+      "size": 2,
+      "meaning": "Zero horizontal speed while rising, signed radial input in mode 4.",
+      "refs": [
+        "04802C",
+        "048066",
+        "0480DA",
+        "0480EE",
+        "048114",
+        "04812B"
+      ]
+    },
+    {
+      "base": "Slot direct page",
+      "offset": "+$1C",
+      "size": 2,
+      "meaning": "Parent-supplied upward speed, then signed radial increment in mode 4.",
+      "refs": [
+        "00AC5B",
+        "04802E",
+        "048068",
+        "0480DC",
+        "048118",
+        "048126"
+      ]
+    },
+    {
+      "base": "Absolute WRAM",
+      "offset": "$09CC",
+      "size": 1,
+      "meaning": "Parent loop parity. Increment precedes the test.",
+      "refs": [
+        "00A7AC",
+        "00AC24"
+      ]
+    },
+    {
+      "base": "Absolute WRAM",
+      "offset": "$0D1C",
+      "size": 3,
+      "meaning": "Parent X read as a full 16.8 center.",
+      "refs": [
+        "00A88D",
+        "048137",
+        "048149"
+      ]
+    },
+    {
+      "base": "Absolute WRAM",
+      "offset": "$0D1F",
+      "size": 3,
+      "meaning": "Parent Y read as a full 16.8 center.",
+      "refs": [
+        "00A892",
+        "00A97B",
+        "048151",
+        "048166"
+      ]
+    },
+    {
+      "base": "Absolute WRAM",
+      "offset": "$0D34",
+      "size": 2,
+      "meaning": "Parent +$1C, base speed incremented prior to allocation attempts.",
+      "refs": [
+        "00A8D1",
+        "00A8D5",
+        "00AC20",
+        "00AC59"
+      ]
+    },
+    {
+      "base": "Absolute WRAM",
+      "offset": "$0D36",
+      "size": 1,
+      "meaning": "Parent +$1E, masked byte increase of speed.",
+      "refs": [
+        "00A8CF",
+        "00AC18",
+        "00AC1A"
+      ]
+    },
+    {
+      "base": "Absolute WRAM",
+      "offset": "$0D4D",
+      "size": 1,
+      "meaning": "Parent +$35, reused after setting the conversion flag for 32 further production attempts before parity and capacity checks.",
+      "refs": [
+        "00A9EF",
+        "00A9F8",
+        "00AA06"
+      ]
+    },
+    {
+      "base": "Absolute WRAM",
+      "offset": "$0D52",
+      "size": 1,
+      "meaning": "Parent +$3A. Nonzero routes flight to conversion without checking the cull window.",
+      "refs": [
+        "00A8DF",
+        "00A9EB",
+        "048046"
+      ]
+    },
+    {
+      "base": "Absolute WRAM",
+      "offset": "$0D53",
+      "size": 1,
+      "meaning": "Parent +$3B, guarded below sixteen before creation. Flight retirement decrements the low byte.",
+      "refs": [
+        "00A8E1",
+        "00AC2C",
+        "00AC5E",
+        "048051"
+      ]
+    },
+    {
+      "base": "Cx4 I/O",
+      "offset": "$7F80",
+      "size": 3,
+      "meaning": "Zero-extended doubled phase.",
+      "refs": [
+        "0480EB",
+        "0480F5"
+      ]
+    },
+    {
+      "base": "Cx4 I/O",
+      "offset": "$7F83",
+      "size": 2,
+      "meaning": "Radial input word written at this call.",
+      "refs": [
+        "0480F0"
+      ]
+    },
+    {
+      "base": "Cx4 I/O",
+      "offset": "$7F86",
+      "size": 2,
+      "meaning": "Signed horizontal result.",
+      "refs": [
+        "04813A",
+        "048143"
+      ]
+    },
+    {
+      "base": "Cx4 I/O",
+      "offset": "$7F89",
+      "size": 2,
+      "meaning": "Signed upward result.",
+      "refs": [
+        "048154",
+        "04815E"
+      ]
+    }
+  ],
+  "pointers": [
+    {
+      "at": "048005",
+      "width": 2,
+      "bank": "04",
+      "target": "04800B",
+      "use": "048002",
+      "meaning": "Bank 04 word at byte offset 0 selects initialization."
+    },
+    {
+      "at": "048007",
+      "width": 2,
+      "bank": "04",
+      "target": "048046",
+      "use": "048002",
+      "meaning": "Bank 04 word at byte offset 2 selects flight while waiting for the parent flag."
+    },
+    {
+      "at": "048009",
+      "width": 2,
+      "bank": "04",
+      "target": "0480C4",
+      "use": "048002",
+      "meaning": "Bank 04 word at byte offset 4 selects polar setup and motion."
+    },
+    {
+      "at": "00A7F3",
+      "width": 2,
+      "bank": "00",
+      "target": "00A803",
+      "use": "00A7C8",
+      "meaning": "Bank 00 word at byte offset 0 selects parent setup."
+    },
+    {
+      "at": "00A7F5",
+      "width": 2,
+      "bank": "00",
+      "target": "00A8E8",
+      "use": "00A7C8",
+      "meaning": "Bank 00 word at byte offset 2 selects parent phase leading to $A960."
+    },
+    {
+      "at": "00A7F7",
+      "width": 2,
+      "bank": "00",
+      "target": "00A963",
+      "use": "00A7C8",
+      "meaning": "Bank 00 word at byte offset 4 selects phase with repeated tail calls to $AC16."
+    },
+    {
+      "at": "00A7F9",
+      "width": 2,
+      "bank": "00",
+      "target": "00A9F8",
+      "use": "00A7C8",
+      "meaning": "Bank 00 word at byte offset 6 selects post-flag countdown."
+    },
+    {
+      "at": "00A7FB",
+      "width": 2,
+      "bank": "00",
+      "target": "00AA16",
+      "use": "00A7C8",
+      "meaning": "Bank 00 word at byte offset 8 selects next parent phase $AA16."
+    },
+    {
+      "at": "00A7FD",
+      "width": 2,
+      "bank": "00",
+      "target": "00AA1D",
+      "use": "00A7C8",
+      "meaning": "Bank 00 word at byte offset 10 selects parent phase $AA1D."
+    },
+    {
+      "at": "00A7FF",
+      "width": 2,
+      "bank": "00",
+      "target": "00AA8C",
+      "use": "00A7C8",
+      "meaning": "Bank 00 word at byte offset 12 selects parent phase $AA8C."
+    },
+    {
+      "at": "00A801",
+      "width": 2,
+      "bank": "00",
+      "target": "00ABA6",
+      "use": "00A7C8",
+      "meaning": "Bank 00 word at byte offset 14 selects forced or final phase $ABA6."
+    },
+    {
+      "at": "80F822",
+      "width": 3,
+      "bank": "04",
+      "target": "048000",
+      "use": "80F821",
+      "meaning": "Enter bank $04 with the selected slot as direct page."
+    },
+    {
+      "at": "048021",
+      "width": 3,
+      "bank": "08",
+      "target": "08CB42",
+      "use": "048020",
+      "meaning": "Advance the shared random state."
+    },
+    {
+      "at": "04803E",
+      "width": 3,
+      "bank": "08",
+      "target": "08C690",
+      "use": "04803D",
+      "meaning": "Initialize sequence with A."
+    },
+    {
+      "at": "04804C",
+      "width": 3,
+      "bank": "00",
+      "target": "00D813",
+      "use": "04804B",
+      "meaning": "Window check against integer coordinates."
+    },
+    {
+      "at": "048055",
+      "width": 3,
+      "bank": "00",
+      "target": "00DB5C",
+      "use": "048054",
+      "meaning": "Clear the short slot and return directly."
+    },
+    {
+      "at": "048059",
+      "width": 3,
+      "bank": "00",
+      "target": "00D9AF",
+      "use": "048058",
+      "meaning": "Add horizontal speed and subtract upward speed."
+    },
+    {
+      "at": "04805D",
+      "width": 3,
+      "bank": "08",
+      "target": "08C673",
+      "use": "04805C",
+      "meaning": "Step sequence."
+    },
+    {
+      "at": "048061",
+      "width": 3,
+      "bank": "00",
+      "target": "00D859",
+      "use": "048060",
+      "meaning": "Tail transfer to post-motion visibility update."
+    },
+    {
+      "at": "04806D",
+      "width": 3,
+      "bank": "08",
+      "target": "08CB42",
+      "use": "04806C",
+      "meaning": "Obtain a random byte."
+    },
+    {
+      "at": "048078",
+      "width": 3,
+      "bank": "08",
+      "target": "08C690",
+      "use": "048077",
+      "meaning": "Start selector $0A."
+    },
+    {
+      "at": "0480CB",
+      "width": 3,
+      "bank": "08",
+      "target": "08CB42",
+      "use": "0480CA",
+      "meaning": "Advance random state for phase."
+    },
+    {
+      "at": "0480D3",
+      "width": 3,
+      "bank": "08",
+      "target": "08CB42",
+      "use": "0480D2",
+      "meaning": "Obtain a second random result with 16-bit A."
+    },
+    {
+      "at": "0480FD",
+      "width": 3,
+      "bank": "7E",
+      "target": "7E2683",
+      "use": "0480FC",
+      "meaning": "Issue the WRAM routine with A=2."
+    },
+    {
+      "at": "048101",
+      "width": 2,
+      "bank": "04",
+      "target": "048135",
+      "use": "048100",
+      "meaning": "Apply the two output words around the fixed parent."
+    },
+    {
+      "at": "048104",
+      "width": 3,
+      "bank": "08",
+      "target": "08C673",
+      "use": "048103",
+      "meaning": "Step sequence."
+    },
+    {
+      "at": "048108",
+      "width": 3,
+      "bank": "00",
+      "target": "00D859",
+      "use": "048107",
+      "meaning": "Recalculate visibility at the new position."
+    },
+    {
+      "at": "009A62",
+      "width": 2,
+      "bank": "00",
+      "target": "00A7AC",
+      "use": "009A61",
+      "meaning": "Call the loop when the tested byte is zero."
+    },
+    {
+      "at": "00A7CC",
+      "width": 3,
+      "bank": "00",
+      "target": "00D859",
+      "use": "00A7CB",
+      "meaning": "Refresh parent visibility."
+    },
+    {
+      "at": "00A7D7",
+      "width": 2,
+      "bank": "00",
+      "target": "00D008",
+      "use": "00A7D6",
+      "meaning": "Ordinary type 1 scan can see new allocations on this iteration."
+    },
+    {
+      "at": "00A961",
+      "width": 2,
+      "bank": "00",
+      "target": "00AC16",
+      "use": "00A960",
+      "meaning": "Tail call the producer."
+    },
+    {
+      "at": "00A9F6",
+      "width": 2,
+      "bank": "00",
+      "target": "00AC16",
+      "use": "00A9F5",
+      "meaning": "Shared tail call to allocation gate."
+    },
+    {
+      "at": "00AA09",
+      "width": 2,
+      "bank": "00",
+      "target": "00AC16",
+      "use": "00AA08",
+      "meaning": "Continue invoking the same producer after the flag went high."
+    },
+    {
+      "at": "00AC35",
+      "width": 3,
+      "bank": "00",
+      "target": "00DA97",
+      "use": "00AC34",
+      "meaning": "Find a free $20-byte slot."
+    },
+    {
+      "at": "00AC4E",
+      "width": 3,
+      "bank": "08",
+      "target": "08CB42",
+      "use": "00AC4D",
+      "meaning": "Advance the shared random state."
+    },
+    {
+      "at": "80F6D7",
+      "width": 2,
+      "bank": "80",
+      "target": "80F821",
+      "use": "80D01C",
+      "meaning": "Selector $42 at twice its ID in the bank $80 directory based at $F653."
+    }
+  ],
+  "gaps": [
+    "The identified producer establishes dynamic use. No scene name or exclusivity of this caller is inferred. The parent can exit the loop independently. Eventual bulk cleanup and the lifetime of children already in mode $04 remain open.",
+    "The selector change seeds +$0C, but none of the three dispatch targets consumes that byte here. Adjacent code at $04:8080 and $04:8130 has no demonstrated edge from this table.",
+    "The CPU command, arguments, offsets and update order are static findings. Signed multiplication and rounding inside the coprocessor were not traced, and no gameplay replay has been run."
+  ]
+}

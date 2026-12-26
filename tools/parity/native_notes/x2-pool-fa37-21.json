@@ -1,0 +1,1184 @@
+{
+  "id": "x2-pool-fa37-21",
+  "game": "X2",
+  "blocks": [
+    {
+      "at": "80CECA",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "Projectile pass selection.",
+      "notes": {
+        "80CECA": "Nonzero $1F26 selects the restricted projectile scan.",
+        "80CED2": "Continue to the next pool."
+      }
+    },
+    {
+      "at": "80CED4",
+      "count": 5,
+      "m": 8,
+      "x": 8,
+      "role": "Ordinary projectile pass precedes the later type 3 scan.",
+      "notes": {
+        "80CED4": "Call the ordinary projectile scan when $1F26 was zero.",
+        "80CED7": "Another pool runs between the projectile and type 3 passes."
+      }
+    },
+    {
+      "at": "80CEE1",
+      "count": 5,
+      "m": 8,
+      "x": 8,
+      "role": "Select the later type 3 pass.",
+      "notes": {
+        "80CEE4": "Nonzero $1F27 chooses the restricted body scan."
+      }
+    },
+    {
+      "at": "80CEEE",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Ordinary type 3 pass.",
+      "notes": {
+        "80CEEE": "A pilot firing here has already missed the earlier projectile scan of this scheduler pass."
+      }
+    },
+    {
+      "at": "80D15A",
+      "count": 16,
+      "m": 8,
+      "x": 8,
+      "role": "Ordinary scan of eight $40-byte records.",
+      "notes": {
+        "80D15C": "Base $1318, exclusive end $1518.",
+        "80D166": "Active slots reach the position snapshot and dispatcher.",
+        "80D16C": "Recheck the scan mode after each slot.",
+        "80D171": "Advance one projectile record."
+      }
+    },
+    {
+      "at": "80D17C",
+      "count": 9,
+      "m": 8,
+      "x": 8,
+      "role": "Restricted scan.",
+      "notes": {
+        "80D188": "A nonnegative active header can only take the visibility fallback here.",
+        "80D18A": "Enter after the snapshot for negative headers."
+      }
+    },
+    {
+      "at": "80D18F",
+      "count": 12,
+      "m": 8,
+      "x": 8,
+      "role": "Restricted fallback and scan maintenance.",
+      "notes": {
+        "80D191": "Only flagged records request visibility here.",
+        "80D19A": "Mode change rejoins the ordinary loop.",
+        "80D19F": "Same stride and upper bound as the ordinary scan."
+      }
+    },
+    {
+      "at": "80D1AA",
+      "count": 12,
+      "m": 8,
+      "x": 8,
+      "role": "Save prior integer coordinates and dispatch the projectile.",
+      "notes": {
+        "80D1AE": "Save X and Y before movement.",
+        "80D1B4": "The restricted path can enter here with M8 already set.",
+        "80D1B8": "Clear only bit 7 of the previous visibility byte.",
+        "80D1BE": "Use twice the local ID as a byte offset into program-bank words."
+      }
+    },
+    {
+      "at": "80FB3D",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Long-call bridge for local ID $21.",
+      "notes": {
+        "80FB3D": "Call the controller with D at the current slot. The following RTS returns through the pool dispatch."
+      }
+    },
+    {
+      "at": "80D1C1",
+      "count": 7,
+      "m": 8,
+      "x": 8,
+      "role": "Parent pool begins at $0D18.",
+      "notes": {
+        "80D1CD": "Dispatch an active type 3 body."
+      }
+    },
+    {
+      "at": "80D211",
+      "count": 12,
+      "m": 8,
+      "x": 8,
+      "role": "Type 3 selector path.",
+      "notes": {
+        "80D221": "Read the parent ID and double it.",
+        "80D225": "Body ID $2F uses its own table."
+      }
+    },
+    {
+      "at": "80FD45",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Rideroid G parent bridge.",
+      "notes": {
+        "80FD45": "Enter the type 3 controller."
+      }
+    },
+    {
+      "at": "039790",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Parent main dispatcher.",
+      "notes": {
+        "039792": "Even state two reaches the action path."
+      }
+    },
+    {
+      "at": "039839",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Active parent range gate.",
+      "notes": {
+        "03983D": "Carry clear allows the active path.",
+        "03983F": "Otherwise tail-call parent retirement."
+      }
+    },
+    {
+      "at": "039843",
+      "count": 6,
+      "m": 8,
+      "x": 8,
+      "role": "Dispatch the current pilot action.",
+      "notes": {
+        "039847": "Include the stored facing.",
+        "03984D": "Action $14 selects the shot phase table.",
+        "039850": "Run parent visibility after the action. Index width can still be 16 after a release attempt. The long call has fixed length."
+      }
+    },
+    {
+      "at": "0398DB",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Pilot waiting action.",
+      "notes": {
+        "0398E0": "Check the armor claim after substate work."
+      }
+    },
+    {
+      "at": "039966",
+      "count": 5,
+      "m": 8,
+      "x": 8,
+      "role": "Boarding landing check.",
+      "notes": {
+        "03996A": "If bit 2 is clear, skip this check.",
+        "03996C": "A claim leads to firing instead of completing the mounting path."
+      }
+    },
+    {
+      "at": "039CE8",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "Claimed armor forces action $14.",
+      "notes": {
+        "039CE8": "Test bit 6 of the separate vehicle at $0CC8 plus $10.",
+        "039CEF": "Install the shoot action when claimed."
+      }
+    },
+    {
+      "at": "039CF2",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Unclaimed armor return.",
+      "notes": {
+        "039CF2": "Return zero without changing the action."
+      }
+    },
+    {
+      "at": "039E2E",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Common action setter.",
+      "notes": {
+        "039E2E": "Write the requested action and reset the phase."
+      }
+    },
+    {
+      "at": "039BD5",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Shared return while waiting.",
+      "notes": {
+        "039BD5": "The pause branch reuses this RTS without a script tick."
+      }
+    },
+    {
+      "at": "039BD6",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Shoot action phase dispatcher.",
+      "notes": {
+        "039BD8": "Phase $04 counts down. Phase $02 resumes at the marker test without resampling facing."
+      }
+    },
+    {
+      "at": "039BE1",
+      "count": 10,
+      "m": 8,
+      "x": 8,
+      "role": "Pause expiry falls through to a fresh firing cycle.",
+      "notes": {
+        "039BE1": "Decrement before testing. The sixtieth call from $3C immediately restarts.",
+        "039BE7": "Select phase two and program $1E.",
+        "039BEF": "Set facing from the player position once at cycle start.",
+        "039BF4": "Without bit 6, bypass allocation and continue to the sign test with byte indices.",
+        "039BF6": "Scan for a zero header word. Both return paths have M8 and X16."
+      }
+    },
+    {
+      "at": "039CF5",
+      "count": 9,
+      "m": 8,
+      "x": 8,
+      "role": "Sample facing for this shot.",
+      "notes": {
+        "039CFC": "Compare player X with pilot X as unsigned words.",
+        "039CFE": "Equality keeps the $40 direction.",
+        "039D02": "Store either zero or $40."
+      }
+    },
+    {
+      "at": "00DB1C",
+      "count": 13,
+      "m": 8,
+      "x": 8,
+      "role": "Eight-slot projectile allocator.",
+      "notes": {
+        "00DB1E": "Begin at $1318.",
+        "00DB24": "Branch on a zero header word. A successful caller will activate the low byte only.",
+        "00DB2C": "Stop before $1518 after eight attempts.",
+        "00DB33": "Return nonzero on failure."
+      }
+    },
+    {
+      "at": "00DAFF",
+      "count": 2,
+      "m": 16,
+      "x": 16,
+      "role": "Successful allocation return.",
+      "notes": {
+        "00DAFF": "Preserve X as a word, select byte A and force Z set."
+      }
+    },
+    {
+      "at": "039BFA",
+      "count": 18,
+      "m": 8,
+      "x": 16,
+      "role": "Initialize a projectile only when allocation succeeded.",
+      "notes": {
+        "039BFA": "A full pool skips the child writes. Marker processing continues either way.",
+        "039BFC": "The low header becomes one. The high byte stays zero for first dispatch.",
+        "039C01": "Select local projectile ID $21.",
+        "039C06": "Copy the saved direction, without storing a parent address.",
+        "039C10": "Integer Y = parent Y minus six.",
+        "039C16": "Word BIT at +$32 exposes bit 6 of +$33.",
+        "039C20": "Integer X receives plus 19 when set or minus 19 when clear. Neither fraction byte is set here."
+      }
+    },
+    {
+      "at": "039C25",
+      "count": 10,
+      "m": 8,
+      "x": 16,
+      "role": "End-marker logic on all release paths.",
+      "notes": {
+        "039C25": "The no-marker path arrives with X8. Allocation leaves X16. No width-dependent index operand follows.",
+        "039C27": "Test bit 7 after the possible allocation.",
+        "039C2B": "A terminal marker reloads 60, selects program $1D and changes the phase to four.",
+        "039C37": "Advance the current program once, including the transition call."
+      }
+    },
+    {
+      "at": "039E33",
+      "count": 31,
+      "m": 8,
+      "x": 8,
+      "role": "Projectile startup and common entry gate.",
+      "notes": {
+        "039E35": "Reentries skip initialization and test the remaining visibility byte.",
+        "039E37": "Set the initialized marker.",
+        "039E41": "Keep only facing and set fixed bits $34.",
+        "039E4B": "Set damage, live byte and initial visibility to one.",
+        "039E56": "Read the high-byte direction bit via a word BIT.",
+        "039E5D": "Signed rate $0300 or $FD00 moves three pixels per call.",
+        "039E62": "Install the zero-offset half-extents (5,4) at $06:CDD4.",
+        "039E6C": "Select program four once and fall through on this same call.",
+        "039E72": "A prior $81 became $01 at dispatch. A prior zero triggers cleanup.",
+        "039E74": "Retire before further movement."
+      }
+    },
+    {
+      "at": "039E78",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Horizontal movement, visibility, then contact.",
+      "notes": {
+        "039E78": "The first move puts the shot 22 pixels from the original integer X for a stationary origin, including its launch offset.",
+        "039E7C": "Refresh visibility with the new position.",
+        "039E80": "Contact is a tail call. No local post-contact removal or script tick follows."
+      }
+    },
+    {
+      "at": "00D9E3",
+      "count": 12,
+      "m": 8,
+      "x": 8,
+      "role": "Add horizontal rate to the fractional and low coordinate bytes.",
+      "notes": {
+        "00D9E4": "Use a word addition with carry initially clear.",
+        "00D9F0": "Sign-extend the rate through the upper coordinate byte.",
+        "00D9F4": "Positive rate propagates carry only."
+      }
+    },
+    {
+      "at": "00D9F9",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Positive rate return.",
+      "notes": {
+        "00D9F9": "Caller status restored."
+      }
+    },
+    {
+      "at": "00D9FA",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "Negative horizontal rate.",
+      "notes": {
+        "00D9FC": "Add $FF plus the carry from the low word."
+      }
+    },
+    {
+      "at": "00DA01",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Negative rate return.",
+      "notes": {
+        "00DA01": "Caller status restored."
+      }
+    },
+    {
+      "at": "00D859",
+      "count": 18,
+      "m": 8,
+      "x": 8,
+      "role": "Post-move visibility window.",
+      "notes": {
+        "00D865": "Accept ordinary relative X from -32 to 287 inclusive.",
+        "00D874": "Accept ordinary relative Y from -16 to 239 inclusive.",
+        "00D87B": "Outside the window, clear +$0E and return. Current contact then skips the player."
+      }
+    },
+    {
+      "at": "00D87E",
+      "count": 8,
+      "m": 16,
+      "x": 8,
+      "role": "In-range status.",
+      "notes": {
+        "00D882": "Mark $81 and select a queue by the local offset.",
+        "00D88C": "This projectile initialized the offset to zero."
+      }
+    },
+    {
+      "at": "00DB67",
+      "count": 7,
+      "m": 8,
+      "x": 8,
+      "role": "Clear selected pairs of projectile bytes.",
+      "notes": {
+        "00DB69": "Zero header and states.",
+        "00DB6D": "Clear visibility and marker.",
+        "00DB6F": "Also clear +$2C and +$2D. No full slot wipe."
+      }
+    },
+    {
+      "at": "08D752",
+      "count": 15,
+      "m": 8,
+      "x": 8,
+      "role": "Player-contact gate.",
+      "notes": {
+        "08D756": "A zero live byte skips contact.",
+        "08D75A": "Check freshly updated visibility and the global inhibit.",
+        "08D764": "Either nonzero player flag sends control to the vehicle fallback.",
+        "08D76E": "Test player record $09D8 using the contact descriptor.",
+        "08D774": "Overlap jumps directly to damage handling."
+      }
+    },
+    {
+      "at": "08D777",
+      "count": 10,
+      "m": 8,
+      "x": 16,
+      "role": "Alternative vehicle contact.",
+      "notes": {
+        "08D77A": "Require a live vehicle and zero at $0CF8.",
+        "08D784": "Use the same overlap service with X=$0CC8.",
+        "08D78D": "Vehicle selector zero chooses a different response."
+      }
+    },
+    {
+      "at": "08D792",
+      "count": 1,
+      "m": 8,
+      "x": 16,
+      "role": "Vehicle selector zero.",
+      "notes": {
+        "08D792": "Tail branch to the corresponding response."
+      }
+    },
+    {
+      "at": "08D795",
+      "count": 3,
+      "m": 8,
+      "x": 16,
+      "role": "Contact rejected or missed.",
+      "notes": {
+        "08D795": "Restore byte indices and return zero."
+      }
+    },
+    {
+      "at": "08D7D0",
+      "count": 3,
+      "m": 8,
+      "x": 16,
+      "role": "Inactive record return.",
+      "notes": {
+        "08D7D0": "Force byte widths and return zero."
+      }
+    },
+    {
+      "at": "08D95E",
+      "count": 3,
+      "m": 8,
+      "x": 16,
+      "role": "Overlap accepted without positive damage.",
+      "notes": {
+        "08D95E": "Return one even if the signed damage test skipped the hurt writes."
+      }
+    },
+    {
+      "at": "08D963",
+      "count": 48,
+      "m": 8,
+      "x": 16,
+      "role": "Player damage and the ID-specific meter conversion.",
+      "notes": {
+        "08D963": "This projectile supplied positive damage one.",
+        "08D981": "Body upgrade bit 2 enables conversion and mitigation.",
+        "08D98B": "All slots in this projectile pool satisfy the unsigned address lower bound.",
+        "08D996": "Skip conversion when already full.",
+        "08D9A3": "Twice $21 gives offset $42.",
+        "08D9AC": "$06:B128 contains $0E00, added before the $1C00 clamp.",
+        "08D9C4": "Set the two high status bits on the resulting energy.",
+        "08D9CC": "Mitigate the damage after the meter calculation.",
+        "08D9D2": "A newly full meter skips the ordinary cue."
+      }
+    },
+    {
+      "at": "08D9DA",
+      "count": 25,
+      "m": 8,
+      "x": 16,
+      "role": "Ordinary cue selection and player HP response.",
+      "notes": {
+        "08D9E0": "Use the low seven HP bits.",
+        "08D9F0": "Zero or underflow triggers the zero-health path.",
+        "08D9FF": "Mark the hit on the player.",
+        "08DA10": "Restore byte indices and return one. No store clears the projectile header here."
+      }
+    },
+    {
+      "at": "08DA15",
+      "count": 10,
+      "m": 8,
+      "x": 16,
+      "role": "Mitigate contact damage.",
+      "notes": {
+        "08DA1D": "Raw damage one is clamped back to one after decrement.",
+        "08DA24": "Update scratch damage only."
+      }
+    }
+  ],
+  "fields": [
+    {
+      "base": "Controller direct page",
+      "offset": "+$01",
+      "size": 1,
+      "meaning": "Initially zero from the free-header test, then one for active updates.",
+      "refs": [
+        "039E33",
+        "039E37"
+      ]
+    },
+    {
+      "base": "Controller direct page",
+      "offset": "+$0E",
+      "size": 1,
+      "meaning": "Live visibility marker, one initially and $81 when in range.",
+      "refs": [
+        "039E4F",
+        "039E70"
+      ]
+    },
+    {
+      "base": "Controller direct page",
+      "offset": "+$11",
+      "size": 1,
+      "meaning": "Bit 6 selects positive horizontal motion. Remaining initial bits become $34.",
+      "refs": [
+        "039E3F",
+        "039E45",
+        "039E56"
+      ]
+    },
+    {
+      "base": "Controller direct page",
+      "offset": "+$12",
+      "size": 1,
+      "meaning": "Initial queue offset zero.",
+      "refs": [
+        "039E47"
+      ]
+    },
+    {
+      "base": "Controller direct page",
+      "offset": "+$16",
+      "size": 1,
+      "meaning": "Program group eight.",
+      "refs": [
+        "039E68"
+      ]
+    },
+    {
+      "base": "Controller direct page",
+      "offset": "+$18",
+      "size": 1,
+      "meaning": "Control byte cleared at startup.",
+      "refs": [
+        "039E3B"
+      ]
+    },
+    {
+      "base": "Controller direct page",
+      "offset": "+$1A",
+      "size": 2,
+      "meaning": "Signed horizontal rate in units of 1/256 pixel, plus or minus $0300.",
+      "refs": [
+        "039E5D",
+        "039E78"
+      ]
+    },
+    {
+      "base": "Controller direct page",
+      "offset": "+$20",
+      "size": 2,
+      "meaning": "Bank $06 offset of contact descriptor $CDD4.",
+      "refs": [
+        "039E5F",
+        "039E62"
+      ]
+    },
+    {
+      "base": "Controller direct page",
+      "offset": "+$26",
+      "size": 1,
+      "meaning": "Raw contact damage one.",
+      "refs": [
+        "039E4B"
+      ]
+    },
+    {
+      "base": "Controller direct page",
+      "offset": "+$27",
+      "size": 1,
+      "meaning": "Live byte one for the shared contact gate.",
+      "refs": [
+        "039E4D"
+      ]
+    },
+    {
+      "base": "Controller direct page",
+      "offset": "+$28",
+      "size": 1,
+      "meaning": "Receiver row cleared at startup.",
+      "refs": [
+        "039E3D"
+      ]
+    },
+    {
+      "base": "Controller direct page",
+      "offset": "+$30",
+      "size": 1,
+      "meaning": "Local byte cleared at startup.",
+      "refs": [
+        "039E39"
+      ]
+    },
+    {
+      "base": "Projectile slot",
+      "offset": "+$00",
+      "size": 2,
+      "meaning": "Allocator requires the full word zero. Activation increments only the low byte.",
+      "refs": [
+        "00DB21",
+        "039BFC",
+        "80D162",
+        "00DB69"
+      ]
+    },
+    {
+      "base": "Projectile slot",
+      "offset": "+$04",
+      "size": 3,
+      "meaning": "Fixed-point X with fraction first. Launch supplies only integer X.",
+      "refs": [
+        "039C20",
+        "00D9E6",
+        "00D9EA",
+        "00D9F6",
+        "00D9FE"
+      ]
+    },
+    {
+      "base": "Projectile slot",
+      "offset": "+$08",
+      "size": 2,
+      "meaning": "Integer Y at parent minus six. No local vertical motion.",
+      "refs": [
+        "039C10",
+        "80D1B0",
+        "00D86B"
+      ]
+    },
+    {
+      "base": "Projectile slot",
+      "offset": "+$0A",
+      "size": 1,
+      "meaning": "Local ID $21, also the meter word index.",
+      "refs": [
+        "039C01",
+        "80D1BA",
+        "08D99E"
+      ]
+    },
+    {
+      "base": "Projectile slot",
+      "offset": "+$22",
+      "size": 2,
+      "meaning": "Ordinary pre-movement X snapshot.",
+      "refs": [
+        "80D1AE"
+      ]
+    },
+    {
+      "base": "Projectile slot",
+      "offset": "+$24",
+      "size": 2,
+      "meaning": "Ordinary pre-movement Y snapshot.",
+      "refs": [
+        "80D1B2"
+      ]
+    },
+    {
+      "base": "Rideroid G parent",
+      "offset": "+$02",
+      "size": 1,
+      "meaning": "Body action, $14 while shooting.",
+      "refs": [
+        "03984B",
+        "039E2E"
+      ]
+    },
+    {
+      "base": "Rideroid G parent",
+      "offset": "+$03",
+      "size": 1,
+      "meaning": "Shoot phase 0, 2 or 4.",
+      "refs": [
+        "039E30",
+        "039BD6",
+        "039BE7",
+        "039C35"
+      ]
+    },
+    {
+      "base": "Rideroid G parent",
+      "offset": "+$0F",
+      "size": 1,
+      "meaning": "Bit 6 requests a shot, then bit 7 starts the pause.",
+      "refs": [
+        "039BF2",
+        "039C25"
+      ]
+    },
+    {
+      "base": "Rideroid G parent",
+      "offset": "+$33",
+      "size": 1,
+      "meaning": "Sampled facing used for both launch offset and child motion.",
+      "refs": [
+        "039D02",
+        "039C04",
+        "039C16"
+      ]
+    },
+    {
+      "base": "Rideroid G parent",
+      "offset": "+$34",
+      "size": 1,
+      "meaning": "Pause countdown, reloaded to $3C.",
+      "refs": [
+        "039C2B",
+        "039BE1"
+      ]
+    },
+    {
+      "base": "Vehicle $0CC8",
+      "offset": "+$10",
+      "size": 1,
+      "meaning": "Bit 6 selects the contested armor path.",
+      "refs": [
+        "039CE8"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$1F26",
+      "size": 1,
+      "meaning": "Projectile scan mode checked on entry and within the loop.",
+      "refs": [
+        "80CECA",
+        "80D169",
+        "80D197"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$1FCA",
+      "size": 2,
+      "meaning": "Meter with high flags, capped at $1C00 before setting those flags.",
+      "refs": [
+        "08D990",
+        "08D9A5",
+        "08D9C7"
+      ]
+    },
+    {
+      "base": "Bank $06 charge words",
+      "offset": "$B0E6 + 2 * $21",
+      "size": 2,
+      "meaning": "Little-endian $0E00 at $B128.",
+      "refs": [
+        "08D9A3",
+        "08D9AC"
+      ]
+    }
+  ],
+  "pointers": [
+    {
+      "at": "80CED0",
+      "width": 2,
+      "bank": "80",
+      "target": "80D17C",
+      "use": "80CECF",
+      "meaning": "Restricted projectile scan."
+    },
+    {
+      "at": "80CED5",
+      "width": 2,
+      "bank": "80",
+      "target": "80D15A",
+      "use": "80CED4",
+      "meaning": "Ordinary projectile scan."
+    },
+    {
+      "at": "80CEEF",
+      "width": 2,
+      "bank": "80",
+      "target": "80D1C1",
+      "use": "80CEEE",
+      "meaning": "Ordinary type 3 scan."
+    },
+    {
+      "at": "80D167",
+      "width": 2,
+      "bank": "80",
+      "target": "80D1AA",
+      "use": "80D166",
+      "meaning": "Ordinary projectile dispatcher."
+    },
+    {
+      "at": "80D18B",
+      "width": 2,
+      "bank": "80",
+      "target": "80D1B4",
+      "use": "80D18A",
+      "meaning": "Restricted entry skips the coordinate snapshot."
+    },
+    {
+      "at": "80FA79",
+      "width": 2,
+      "bank": "80",
+      "target": "80FB3D",
+      "use": "80D1BE",
+      "meaning": "Word table $FA37 plus twice local ID $21."
+    },
+    {
+      "at": "80FB3E",
+      "width": 3,
+      "bank": "03",
+      "target": "039E33",
+      "use": "80FB3D",
+      "meaning": "Three-byte little-endian controller address."
+    },
+    {
+      "at": "80D1CE",
+      "width": 2,
+      "bank": "80",
+      "target": "80D211",
+      "use": "80D1CD",
+      "meaning": "Body dispatcher."
+    },
+    {
+      "at": "80FBEC",
+      "width": 2,
+      "bank": "80",
+      "target": "80FD45",
+      "use": "80D225",
+      "meaning": "Type 3 ID $2F at $FB8E + $5E."
+    },
+    {
+      "at": "80FD46",
+      "width": 3,
+      "bank": "03",
+      "target": "039790",
+      "use": "80FD45",
+      "meaning": "Rideroid G controller."
+    },
+    {
+      "at": "039795",
+      "width": 2,
+      "bank": "03",
+      "target": "03979B",
+      "use": "039792",
+      "meaning": "Even offset $00. Initialize."
+    },
+    {
+      "at": "039797",
+      "width": 2,
+      "bank": "03",
+      "target": "039839",
+      "use": "039792",
+      "meaning": "Even offset $02. Run actions."
+    },
+    {
+      "at": "039799",
+      "width": 2,
+      "bank": "03",
+      "target": "039C9B",
+      "use": "039792",
+      "meaning": "Even offset $04. Death."
+    },
+    {
+      "at": "0398BF",
+      "width": 2,
+      "bank": "03",
+      "target": "0398DB",
+      "use": "03984D",
+      "meaning": "Action zero checks armor ownership after its subroutine."
+    },
+    {
+      "at": "0398C1",
+      "width": 2,
+      "bank": "03",
+      "target": "039935",
+      "use": "03984D",
+      "meaning": "Action two can check the same condition at landing."
+    },
+    {
+      "at": "0398D3",
+      "width": 2,
+      "bank": "03",
+      "target": "039BD6",
+      "use": "03984D",
+      "meaning": "Action $14 selects the firing routine."
+    },
+    {
+      "at": "0398E1",
+      "width": 2,
+      "bank": "03",
+      "target": "039CE8",
+      "use": "0398E0",
+      "meaning": "Waiting-action claim test."
+    },
+    {
+      "at": "03996D",
+      "width": 2,
+      "bank": "03",
+      "target": "039CE8",
+      "use": "03996C",
+      "meaning": "Boarding claim test."
+    },
+    {
+      "at": "039CF0",
+      "width": 2,
+      "bank": "03",
+      "target": "039E2E",
+      "use": "039CEF",
+      "meaning": "Set the action and reset its substate."
+    },
+    {
+      "at": "039BDB",
+      "width": 2,
+      "bank": "03",
+      "target": "039BE5",
+      "use": "039BD8",
+      "meaning": "Even offset $00. Select script and sample facing."
+    },
+    {
+      "at": "039BDD",
+      "width": 2,
+      "bank": "03",
+      "target": "039BF2",
+      "use": "039BD8",
+      "meaning": "Even offset $02. Test the live marker."
+    },
+    {
+      "at": "039BDF",
+      "width": 2,
+      "bank": "03",
+      "target": "039BE1",
+      "use": "039BD8",
+      "meaning": "Even offset $04. Wait until the next firing cycle."
+    },
+    {
+      "at": "039BEC",
+      "width": 3,
+      "bank": "08",
+      "target": "08C690",
+      "use": "039BEB",
+      "meaning": "Start the firing program."
+    },
+    {
+      "at": "039BF0",
+      "width": 2,
+      "bank": "03",
+      "target": "039CF5",
+      "use": "039BEF",
+      "meaning": "Sample player side."
+    },
+    {
+      "at": "039BF7",
+      "width": 3,
+      "bank": "00",
+      "target": "00DB1C",
+      "use": "039BF6",
+      "meaning": "Try to reserve a projectile record."
+    },
+    {
+      "at": "039C30",
+      "width": 3,
+      "bank": "08",
+      "target": "08C690",
+      "use": "039C2F",
+      "meaning": "Set the pause program."
+    },
+    {
+      "at": "039C38",
+      "width": 3,
+      "bank": "08",
+      "target": "08C673",
+      "use": "039C37",
+      "meaning": "Advance the current pilot program."
+    },
+    {
+      "at": "039E60",
+      "width": 2,
+      "bank": "06",
+      "target": "06CDD4",
+      "use": "039E5F",
+      "meaning": "Four-byte contact record in the normal gameplay data bank."
+    },
+    {
+      "at": "039E6D",
+      "width": 3,
+      "bank": "08",
+      "target": "08C690",
+      "use": "039E6C",
+      "meaning": "Set the projectile program once."
+    },
+    {
+      "at": "039E75",
+      "width": 3,
+      "bank": "00",
+      "target": "00DB67",
+      "use": "039E74",
+      "meaning": "Clear this projectile record on a zero visibility gate."
+    },
+    {
+      "at": "039E79",
+      "width": 3,
+      "bank": "00",
+      "target": "00D9E3",
+      "use": "039E78",
+      "meaning": "Horizontal-only signed integration."
+    },
+    {
+      "at": "039E7D",
+      "width": 3,
+      "bank": "00",
+      "target": "00D859",
+      "use": "039E7C",
+      "meaning": "Post-move visibility."
+    },
+    {
+      "at": "039E81",
+      "width": 3,
+      "bank": "08",
+      "target": "08D752",
+      "use": "039E80",
+      "meaning": "Tail-call contact against player or vehicle."
+    },
+    {
+      "at": "00D88F",
+      "width": 2,
+      "bank": "00",
+      "target": "00D8B0",
+      "use": "00D88C",
+      "meaning": "Index zero visibility queue."
+    },
+    {
+      "at": "08D76F",
+      "width": 3,
+      "bank": "08",
+      "target": "08D865",
+      "use": "08D76E",
+      "meaning": "Inclusive player overlap."
+    },
+    {
+      "at": "08D775",
+      "width": 2,
+      "bank": "08",
+      "target": "08D963",
+      "use": "08D774",
+      "meaning": "Apply player response."
+    },
+    {
+      "at": "08D785",
+      "width": 3,
+      "bank": "08",
+      "target": "08D865",
+      "use": "08D784",
+      "meaning": "Inclusive vehicle overlap."
+    },
+    {
+      "at": "08D790",
+      "width": 2,
+      "bank": "08",
+      "target": "08DA72",
+      "use": "08D78F",
+      "meaning": "Vehicle nonzero selector response."
+    },
+    {
+      "at": "08D793",
+      "width": 2,
+      "bank": "08",
+      "target": "08DA28",
+      "use": "08D792",
+      "meaning": "Vehicle zero selector response."
+    },
+    {
+      "at": "08D9AD",
+      "width": 2,
+      "bank": "06",
+      "target": "06B0E6",
+      "use": "08D9AC",
+      "meaning": "Base of the ID-indexed charge word table in data bank $06."
+    },
+    {
+      "at": "08D9CD",
+      "width": 2,
+      "bank": "08",
+      "target": "08DA15",
+      "use": "08D9CC",
+      "meaning": "Mitigation after energy conversion."
+    },
+    {
+      "at": "0398E3",
+      "width": 2,
+      "bank": "03",
+      "target": "0398E9",
+      "use": "0398DD",
+      "meaning": "Even offset $00. Enter the waiting action."
+    },
+    {
+      "at": "0398E5",
+      "width": 2,
+      "bank": "03",
+      "target": "0398F3",
+      "use": "0398DD",
+      "meaning": "Even offset $02. Check approach."
+    },
+    {
+      "at": "0398E7",
+      "width": 2,
+      "bank": "03",
+      "target": "039916",
+      "use": "0398DD",
+      "meaning": "Even offset $04. Wait before boarding."
+    }
+  ],
+  "title": "Rideroid G pilot projectile $21, release, visibility and player contact",
+  "summary": "X2 projectile $21 uses the independent eight-slot pool at $1318. The Rideroid G pilot can switch to action $14 when the armor is claimed. An eligible marker requests a shot at X plus or minus 19 and Y minus 6. Its first dispatched update already adds or subtracts three pixels, recomputes visibility and calls contact. Losing visibility suppresses contact then causes cleanup on the next ordinary dispatch. The ordinary player-hit path returns to the pool with no explicit projectile kill. With body conversion enabled, ID $21 selects a charge increment of $0E00 before saturation.",
+  "sources": [
+    "docs/parity/native-code/x2/x2-actor-rideroid-g.md",
+    "docs/enemies/native/review/X2-RideroidG.md",
+    "docs/parity/native-code/x2/x2-service-08d865.md",
+    "docs/parity/native-code/x2/x2-body-giga-crush.md",
+    "docs/parity/native-code/x2/x2-service-08c690.md",
+    "XSharp.Enemies.X2/Enemies/Functional/RideroidG.cs",
+    "XSharp.Enemies.X2/Enemies/Functional/RideroidGMotion.cs",
+    "XSharp.Tests/X2RideroidGReviewTests.cs"
+  ],
+  "gaps": [
+    "No stage family maps directly to this projectile pool. The six type 3 ID $2F placements in stages $06 and $08 identify possible parent bodies only. Armor state, availability of a free projectile slot and an actual release depend on play.",
+    "RideroidBullet.OnContactDamage calls Kill. The decoded direct player contact path through $08:D963 does not retire this projectile. An independent removal path in another pass is not excluded.",
+    "RideroidBullet.ThinkOriginalControl advances animation after moving. The native projectile selects once and does not directly call $08:C673 in the movement loop. Asset durations and visual consequences were not analyzed.",
+    "The C# tests cover release timing and the spawn transform. Exact runtime parity, global scheduling outside the shown pass, the vehicle-specific hit handlers and the complete boarding sequence remain untested."
+  ]
+}

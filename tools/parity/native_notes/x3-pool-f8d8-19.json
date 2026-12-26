@@ -1,0 +1,1233 @@
+{
+  "id": "x3-pool-f8d8-19",
+  "game": "X3",
+  "title": "Vile transporter solid and its link to the stage event",
+  "summary": "USA X3 SHA-1 B226F7EC59283B05C1E276E2F433893F45027CAC. The pad has two distinct records. Stage event $1A admits the transfer and requests an auxiliary $19 at its integer position. The auxiliary handles the lower and upper solids for player and vehicle. Rider contact on the first solid contributes bit 2 to $0A03, the same bit checked by the event during landing. Ordinary scheduling visits this pool before event family zero, so a new slot waits for a subsequent pass. The assigned pool has no direct stage placements.",
+  "sources": [
+    "docs/parity/native-dispatch/x3.md",
+    "docs/parity/native-code/x3/x3-doppler-route.md",
+    "docs/parity/native-code/x3/x3-ride-dock.md",
+    "XSharp/Engine/Entities/Objects/VileTransporter.cs",
+    "XSharp/Engine/NativeStageEffects.cs",
+    "XSharp/Engine/Players/X3CapsuleCollisionControl.cs",
+    "XSharp.Tests/X3VerticalLiftTests.cs",
+    "XSharpShared/Engine/Parity/X3VerticalLiftControl.cs"
+  ],
+  "blocks": [
+    {
+      "at": "80D9B1",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "Run the solid pool before the event pass.",
+      "notes": {
+        "80D9B1": "A nonzero $1F26 selects the alternate object scan.",
+        "80D9B9": "Both paths rejoin at the separate family-zero scheduling decision."
+      }
+    },
+    {
+      "at": "80D9BB",
+      "count": 5,
+      "m": 8,
+      "x": 8,
+      "role": "Ordinary object pass, then select the family-zero event pass.",
+      "notes": {
+        "80D9BB": "With unchanged normal mode the loop handles all active object slots before the next call.",
+        "80D9BE": "The event mode uses a different global flag.",
+        "80D9C3": "Select the alternate event pass when nonzero."
+      }
+    },
+    {
+      "at": "80D9C8",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Run the ordinary family-zero scan.",
+      "notes": {
+        "80D9C8": "The admitted event creates its object after the ordinary solid scan has already completed."
+      }
+    },
+    {
+      "at": "80DC59",
+      "count": 16,
+      "m": 8,
+      "x": 8,
+      "role": "Normal scan of eight object slots, each $40 bytes.",
+      "notes": {
+        "80DC5B": "Begin at $1318.",
+        "80DC5F": "Narrow both registers at each slot.",
+        "80DC63": "An empty activity byte skips dispatch.",
+        "80DC65": "The normal path snapshots both coordinates before dispatch.",
+        "80DC6B": "Recheck the mode after servicing this slot. A change switches to the other stride path.",
+        "80DC73": "$1518 is exclusive. The last base is $14D8."
+      }
+    },
+    {
+      "at": "80DC7B",
+      "count": 9,
+      "m": 8,
+      "x": 8,
+      "role": "Alternate object scan distinguishes negative and positive activity.",
+      "notes": {
+        "80DC85": "Empty slots bypass every handler.",
+        "80DC87": "Positive activity, including $01 on allocation and $41 after setup, bypasses the controller.",
+        "80DC89": "Negative activity reaches the common suffix without a coordinate snapshot."
+      }
+    },
+    {
+      "at": "80DC8E",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Alternate presentation for positive active slots.",
+      "notes": {
+        "80DC90": "Only a set high bit of +$0E allows the presentation service. No solid interaction runs here."
+      }
+    },
+    {
+      "at": "80DC96",
+      "count": 9,
+      "m": 8,
+      "x": 8,
+      "role": "Reevaluate mode and move to the next slot.",
+      "notes": {
+        "80DC99": "Return to the normal stride decision if the mode cleared.",
+        "80DCA1": "The same exclusive endpoint applies in both modes."
+      }
+    },
+    {
+      "at": "80DCA9",
+      "count": 5,
+      "m": 8,
+      "x": 8,
+      "role": "Snapshot the previous integer X and Y words for the normal pass.",
+      "notes": {
+        "80DCAD": "Copy X to +$22.",
+        "80DCB1": "Copy Y to +$24 and fall through with M16 X8."
+      }
+    },
+    {
+      "at": "80DCB3",
+      "count": 7,
+      "m": 16,
+      "x": 8,
+      "role": "Dispatch a local object ID after clearing the presentation high bit.",
+      "notes": {
+        "80DCB3": "Normal fallthrough has M16 X8. The alternate call arrives at this SEP with M8 X8.",
+        "80DCB7": "Clear bit 7 only.",
+        "80DCB9": "Read the local ID and double it for a word table.",
+        "80DCBD": "ID $19 selects byte offset $32 in program bank $80."
+      }
+    },
+    {
+      "at": "80F9B6",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Long-call bridge to the transporter solid.",
+      "notes": {
+        "80F9B6": "Call bank $08 and then return to the active slot loop."
+      }
+    },
+    {
+      "at": "08CB73",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Use the phase byte as an even offset, then return through the bridge.",
+      "notes": {
+        "08CB73": "A narrow index reads only +$01.",
+        "08CB75": "The table contains six bank-local words. No bounds check is present.",
+        "08CB78": "Each local subroutine returns here with RTS."
+      }
+    },
+    {
+      "at": "08CB85",
+      "count": 8,
+      "m": 8,
+      "x": 8,
+      "role": "Initialize the presentation group and advance to the active phase.",
+      "notes": {
+        "08CB87": "Store offset four for the presentation queue.",
+        "08CB8B": "Publish phase $02 before returning.",
+        "08CB8F": "Preserve the activity bits and set bit 6.",
+        "08CB93": "Set the animation family to $B7."
+      }
+    },
+    {
+      "at": "08CB95",
+      "count": 9,
+      "m": 8,
+      "x": 8,
+      "role": "Index two WRAM property arrays by $00D6.",
+      "notes": {
+        "08CB95": "Widen both registers to load the constant index.",
+        "08CB9B": "Read individual bytes with a word index.",
+        "08CB9D": "Source $7F:82D6 supplies +$18.",
+        "08CBA3": "Source $7F:83D6 supplies +$11.",
+        "08CBA9": "Narrow X before the contact descriptor load."
+      }
+    },
+    {
+      "at": "08CBAB",
+      "count": 7,
+      "m": 8,
+      "x": 8,
+      "role": "Install the primary contact descriptor and initialize selector zero.",
+      "notes": {
+        "08CBB0": "Write a full descriptor word. The lower solid is the default.",
+        "08CBB6": "Initialize the sequence. The setup visit returns without a contact pass."
+      }
+    },
+    {
+      "at": "08CBBB",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Recover any of the three upper phase offsets on the same visit.",
+      "notes": {
+        "08CBBD": "Restore phase $02.",
+        "08CBBF": "A zero-displacement branch goes straight to the ordinary handler."
+      }
+    },
+    {
+      "at": "08CBC1",
+      "count": 11,
+      "m": 8,
+      "x": 8,
+      "role": "Present the object, then try the lower solid against player and vehicle.",
+      "notes": {
+        "08CBC1": "Presentation runs first. A cleared visibility byte does not skip either contact call here.",
+        "08CBC7": "Reset the low contact byte to $80, setting the suppression flag and clearing the prior rider bit.",
+        "08CBC9": "Test the player first.",
+        "08CBCD": "Test the vehicle second without shifting or clearing the first result.",
+        "08CBD3": "Read bit 0 accumulated by either pass.",
+        "08CBD5": "With no rider, process the second region. Side or underside contact alone cannot take the early return.",
+        "08CBD9": "Set the player ground bit at $09D8 + $2B and skip the upper solid."
+      }
+    },
+    {
+      "at": "08CBDD",
+      "count": 8,
+      "m": 8,
+      "x": 8,
+      "role": "Try the upper solid only after the first pair failed to report a rider.",
+      "notes": {
+        "08CBE2": "Temporarily replace the descriptor with $D40D.",
+        "08CBE8": "Reset the low contact byte again.",
+        "08CBEA": "The second pair sees any displacement already applied by the first pair.",
+        "08CBEE": "The vehicle follows the player again."
+      }
+    },
+    {
+      "at": "08CBF2",
+      "count": 5,
+      "m": 8,
+      "x": 8,
+      "role": "Restore the lower region unconditionally after the second pair.",
+      "notes": {
+        "08CBF7": "Restore $D403. The second result does not trigger the explicit $0A03 write."
+      }
+    },
+    {
+      "at": "08CBFC",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Release only when phase $04 is selected.",
+      "notes": {
+        "08CBFC": "The helper clears four words in the current slot."
+      }
+    },
+    {
+      "at": "02D933",
+      "count": 7,
+      "m": 8,
+      "x": 8,
+      "role": "Clear activity, phase, secondary state, presentation and contact.",
+      "notes": {
+        "02D935": "In word mode the first store clears +$00 and +$01, freeing the header.",
+        "02D93B": "Also clear both contact bytes. The descriptor and positions are left in place."
+      }
+    },
+    {
+      "at": "80DAA0",
+      "count": 16,
+      "m": 8,
+      "x": 8,
+      "role": "The normal event scan uses another pool with a different stride.",
+      "notes": {
+        "80DAA2": "The first event base equals the exclusive end of the solid pool.",
+        "80DAAC": "Call the family-zero dispatcher for a nonempty event.",
+        "80DAB7": "Advance by $30 through sixteen records.",
+        "80DABA": "$1818 is the exclusive bound."
+      }
+    },
+    {
+      "at": "80DAF0",
+      "count": 12,
+      "m": 8,
+      "x": 8,
+      "role": "Normal event snapshot and dispatch through the family-zero table.",
+      "notes": {
+        "80DAFA": "The alternate pass can enter this SEP directly in byte mode.",
+        "80DB00": "Read event ID, independent of the auxiliary slot.",
+        "80DB04": "An event ID of $1A selects offset $34."
+      }
+    },
+    {
+      "at": "80F522",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Route the family-zero aliases to the transporter event.",
+      "notes": {
+        "80F522": "This long call receives the event direct page. Only ID $1A takes the pad allocation branch."
+      }
+    },
+    {
+      "at": "01ECEC",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Dispatch by initialization status on the event slot.",
+      "notes": {
+        "01ECEE": "Any nonzero event phase bypasses allocation.",
+        "01ECF0": "Enter the shared initializer by a bank-local jump."
+      }
+    },
+    {
+      "at": "01EBBC",
+      "count": 20,
+      "m": 8,
+      "x": 8,
+      "role": "Admit the event before creating its solid.",
+      "notes": {
+        "01EBBC": "Advance the event phase before checking progress and before the allocation attempt.",
+        "01EBC3": "The event trigger uses $D846, distinct from either physical region.",
+        "01EBCB": "The two other aliases branch away without requesting a solid.",
+        "01EBD2": "Stage $09 bypasses both progress checks.",
+        "01EBD4": "Count bit 6 in eight ownership bytes.",
+        "01EBD9": "Reject counts 0 and 1.",
+        "01EBDD": "Reject all eight, leaving counts 2 through 7.",
+        "01EBE4": "Both masked bits of $1FD8 must be clear.",
+        "01EBE6": "Reject by tail-releasing the event, without an allocation."
+      }
+    },
+    {
+      "at": "01EBEA",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "Request a solid for an admitted event.",
+      "notes": {
+        "01EBEC": "Clear bit 1 of $1F5D before allocation.",
+        "01EBEF": "The call returns with caller flags restored. There is no test of an allocation result before RTL."
+      }
+    },
+    {
+      "at": "01F0E6",
+      "count": 9,
+      "m": 8,
+      "x": 8,
+      "role": "Bound the admission count by eight probes.",
+      "notes": {
+        "01F0EA": "Read bit 6 at offsets $0E,$0C,...,$00 relative to $1FBC.",
+        "01F0EF": "Only a set bit increments A."
+      }
+    },
+    {
+      "at": "01F0C5",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Preserve the event status and call the correct object allocator.",
+      "notes": {
+        "01F0C6": "The allocator returns M8 X16 and Z indicates success."
+      }
+    },
+    {
+      "at": "01F0CA",
+      "count": 12,
+      "m": 8,
+      "x": 16,
+      "role": "Commit the child ID and copy only the integer event coordinates on success.",
+      "notes": {
+        "01F0CA": "Failure bypasses every write and reaches PLP with X16.",
+        "01F0CE": "Claim the zero header by incrementing its low byte.",
+        "01F0D3": "This is the verified writer of object ID $19.",
+        "01F0DA": "Copy the event X word, without its fractional byte.",
+        "01F0DF": "Copy Y. No parent pointer is written by this routine.",
+        "01F0E4": "Restore the event status on both outcomes. Its phase already advanced, so there is no creation retry on the ordinary path."
+      }
+    },
+    {
+      "at": "01F0E5",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Return after restoring the saved byte-register mode.",
+      "notes": {
+        "01F0E5": "The event caller immediately returns."
+      }
+    },
+    {
+      "at": "02D8DE",
+      "count": 13,
+      "m": 8,
+      "x": 8,
+      "role": "Allocate by testing the two-byte header of each solid slot.",
+      "notes": {
+        "02D8E0": "Start at the same address as the normal object scan.",
+        "02D8E6": "Only a zero word qualifies. An empty activity byte alone is insufficient.",
+        "02D8EA": "Advance by $40.",
+        "02D8F5": "No slot available. A becomes one and Z clears."
+      }
+    },
+    {
+      "at": "02D8F8",
+      "count": 5,
+      "m": 16,
+      "x": 16,
+      "role": "Seed a vacant slot and return with Z set.",
+      "notes": {
+        "02D8FC": "Initialize byte +$28 to three before the caller claims the activity byte.",
+        "02D8FF": "Force M and Z while retaining the 16-bit slot index."
+      }
+    },
+    {
+      "at": "01ECF3",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "The initialized event dispatches a separate transfer substate.",
+      "notes": {
+        "01ECF5": "Even byte offsets select the trigger, landing, oscillation and transition handlers."
+      }
+    },
+    {
+      "at": "01EC15",
+      "count": 23,
+      "m": 8,
+      "x": 8,
+      "role": "Enter the transfer landing wait through a separate player overlap test.",
+      "notes": {
+        "01EC18": "The block flag $0A60 must be clear.",
+        "01EC1C": "Use the player slot for this event test.",
+        "01EC1F": "Check the event trigger, without the solid displacement step.",
+        "01EC25": "Carry clear leaves the event waiting.",
+        "01EC30": "An additional nonzero $0A8E rejects ID $1A.",
+        "01EC37": "Move to landing substate two.",
+        "01EC3D": "Center the player X on the event.",
+        "01EC42": "Center Y as well."
+      }
+    },
+    {
+      "at": "01EC4C",
+      "count": 17,
+      "m": 8,
+      "x": 8,
+      "role": "Consume the shared ground bit in the landing substate.",
+      "notes": {
+        "01EC4C": "Read the same address that the lower solid can update.",
+        "01EC51": "If bit 2 is clear remain in this substate.",
+        "01EC5B": "For event $1A restore bit 1 of $1F5D.",
+        "01EC60": "Advance the transfer to substate four.",
+        "01EC62": "Reset the counter for the next substate."
+      }
+    },
+    {
+      "at": "04BFAE",
+      "count": 14,
+      "m": 8,
+      "x": 8,
+      "role": "Player contact path used for both transporter solids.",
+      "notes": {
+        "04BFAE": "Save the caller status, including its widths.",
+        "04BFB6": "Vehicle state bit 6 skips the player pass.",
+        "04BFBB": "A nonzero $0A3C also suppresses it.",
+        "04BFC2": "Require a nonzero low-seven-bit player health value.",
+        "04BFC4": "Select the player base.",
+        "04BFC7": "The overlap service returns M8 X16 with carry indicating contact.",
+        "04BFCB": "On overlap enter the resolver after its PHP, using the status already saved here.",
+        "04BFCD": "Restore status on every no-contact path."
+      }
+    },
+    {
+      "at": "04BFCE",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "No-contact player return.",
+      "notes": {
+        "04BFCE": "Both transporter callers entered with narrow registers."
+      }
+    },
+    {
+      "at": "04BF72",
+      "count": 25,
+      "m": 8,
+      "x": 8,
+      "role": "Vehicle contact path uses an adjacent five-byte target descriptor.",
+      "notes": {
+        "04BF7C": "Skip an inactive vehicle.",
+        "04BF83": "Also skip zero low-seven-bit vehicle health.",
+        "04BF85": "Use vehicle base $0CC8.",
+        "04BF91": "Temporarily add five to the vehicle descriptor word. The solid descriptor is unchanged.",
+        "04BF9A": "On no overlap skip displacement but still restore the descriptor.",
+        "04BF9C": "The vehicle uses a separate JSL and its own resolver status save.",
+        "04BFA9": "Restore the original vehicle pointer by subtraction.",
+        "04BFAC": "PLP accepts M16 X16 on the restoring path or M8 X16 on an early exit."
+      }
+    },
+    {
+      "at": "04BFAD",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Vehicle return after status restoration.",
+      "notes": {
+        "04BFAD": "Return to the transporter with M8 X8."
+      }
+    },
+    {
+      "at": "04BFCF",
+      "count": 1,
+      "m": 8,
+      "x": 16,
+      "role": "Vehicle-specific entry before the common resolution path.",
+      "notes": {
+        "04BFCF": "Save M8 X16 for the nested call. The player branches directly to the following REP."
+      }
+    },
+    {
+      "at": "04BFD0",
+      "count": 29,
+      "m": 8,
+      "x": 16,
+      "role": "Resolve deep vertical overlaps horizontally and leave the solid rider bit unchanged.",
+      "notes": {
+        "04BFD2": "Preserve the player or vehicle base in absolute scratch.",
+        "04BFE3": "Use unsigned overlap depth in Y.",
+        "04BFE6": "Depths 1 through 7 enter the vertical branch. At least eight selects side resolution.",
+        "04BFF6": "The horizontal magnitude is min(depth X, 7) minus one.",
+        "04BFFA": "The signed X separation chooses the contact side.",
+        "04C00A": "Apply the bounded signed displacement to the target X word.",
+        "04C011": "OR a side bit into target +$2C. No direct-page rider bit is set here."
+      }
+    },
+    {
+      "at": "04C016",
+      "count": 19,
+      "m": 16,
+      "x": 16,
+      "role": "Only shallow overlap on the top side marks a rider.",
+      "notes": {
+        "04C019": "The signed Y overlap is in absolute scratch $0002.",
+        "04C01C": "A nonnegative value takes the underside path.",
+        "04C021": "Set bit 0 in the solid contact word for either target.",
+        "04C029": "Only the player also clears the two following global words.",
+        "04C031": "Target contact bit 2 indicates ground.",
+        "04C03F": "Upward magnitude is min(depth Y, 3) minus one. Touching at depth one marks a rider even with zero displacement.",
+        "04C044": "Apply the negative displacement to the current target."
+      }
+    },
+    {
+      "at": "04C046",
+      "count": 3,
+      "m": 16,
+      "x": 16,
+      "role": "The transporter suppresses the optional underside crush branch.",
+      "notes": {
+        "04C04A": "Both solid probes wrote $80 to +$2C before testing, so BMI skips the extra checks."
+      }
+    },
+    {
+      "at": "04C05F",
+      "count": 13,
+      "m": 8,
+      "x": 16,
+      "role": "Limit underside displacement and merge vertical contact flags.",
+      "notes": {
+        "04C069": "Underside pushes down by at most three.",
+        "04C06C": "Rider displacement joins here with X=$0004 instead of $0008.",
+        "04C073": "Write only the integer Y word.",
+        "04C07A": "OR the contact flag into the target record. This is distinct from DP +$2C on the solid.",
+        "04C07D": "Restore the status saved by the appropriate caller."
+      }
+    },
+    {
+      "at": "04C07E",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Common resolver exit shown for the player.",
+      "notes": {
+        "04C07E": "Return with M8 X8 on the player branch or M8 X16 to the vehicle wrapper."
+      }
+    },
+    {
+      "at": "008036",
+      "count": 4,
+      "m": 16,
+      "x": 16,
+      "role": "Establish the default data bank for absolute descriptor reads.",
+      "notes": {
+        "008036": "Enter from the word-mode initialization loop and narrow both registers.",
+        "00803B": "Load DB=$06 from the stack. Descriptor words below are interpreted with this bank, corroborated by the corresponding managed collision constants."
+      }
+    },
+    {
+      "at": "02D636",
+      "count": 18,
+      "m": 8,
+      "x": 8,
+      "role": "Check the camera-relative window before setting presentation state.",
+      "notes": {
+        "02D645": "Unsigned (X - camera X + 32) must be below 320.",
+        "02D654": "Unsigned (Y - camera Y + 32) must be below 288.",
+        "02D658": "Outside the window clear +$0E and return in byte mode. The transporter still proceeds with contact checks."
+      }
+    },
+    {
+      "at": "02D65B",
+      "count": 8,
+      "m": 16,
+      "x": 8,
+      "role": "Choose a presentation queue for an in-range object.",
+      "notes": {
+        "02D65F": "Publish $81 before checking queue capacity.",
+        "02D663": "The solid initializes this offset to four.",
+        "02D669": "Select the bank-$02 pointer at $D670."
+      }
+    },
+    {
+      "at": "02D6B9",
+      "count": 11,
+      "m": 8,
+      "x": 8,
+      "role": "Queue at most 32 direct-page addresses for offset four.",
+      "notes": {
+        "02D6BE": "A full queue skips the write without retracting +$0E.",
+        "02D6C5": "Store the 16-bit slot base at $07C0 plus twice the counter.",
+        "02D6CA": "Advance the byte count only on insertion."
+      }
+    },
+    {
+      "at": "01EBF3",
+      "count": 5,
+      "m": 8,
+      "x": 8,
+      "role": "Rule out the other two event IDs as creators on this shared initialization path.",
+      "notes": {
+        "01EBF5": "Index a separate mask by the event parameter.",
+        "01EBFB": "An intersection with $1FDA rejects the event. Otherwise return without any allocation."
+      }
+    }
+  ],
+  "fields": [
+    {
+      "base": "Solid DP, stride $40",
+      "offset": "+$00",
+      "size": 1,
+      "meaning": "Activity. Allocation increments zero to one. Setup adds bit 6. On alternate scans only a negative byte invokes the controller.",
+      "refs": [
+        "01F0CE",
+        "08CB8F",
+        "80DC87",
+        "02D935"
+      ]
+    },
+    {
+      "base": "Solid DP, stride $40",
+      "offset": "+$01",
+      "size": 1,
+      "meaning": "Even phase offset. Zero initializes, two runs, four releases, and six through ten in even steps recover to two. The allocator checks the whole header word.",
+      "refs": [
+        "02D8E3",
+        "08CB73",
+        "08CB8B",
+        "08CBBD",
+        "02D935"
+      ]
+    },
+    {
+      "base": "Solid DP, stride $40",
+      "offset": "+$05",
+      "size": 2,
+      "meaning": "Integer X copied once from the event. No parent pointer is required for ordinary contact.",
+      "refs": [
+        "01F0DA",
+        "80DCAB",
+        "02D639"
+      ]
+    },
+    {
+      "base": "Solid DP, stride $40",
+      "offset": "+$08",
+      "size": 2,
+      "meaning": "Integer Y copied from the event. No fractional byte is transferred.",
+      "refs": [
+        "01F0DF",
+        "80DCAF",
+        "02D648"
+      ]
+    },
+    {
+      "base": "Solid DP, stride $40",
+      "offset": "+$0A",
+      "size": 1,
+      "meaning": "ID $19 indexes the object table, independent of the event family-zero ID.",
+      "refs": [
+        "01F0D3",
+        "80DCB9"
+      ]
+    },
+    {
+      "base": "Solid DP, stride $40",
+      "offset": "+$0E",
+      "size": 1,
+      "meaning": "Presentation state cleared outside the window and set to $81 before the queue-capacity check.",
+      "refs": [
+        "80DCB7",
+        "02D658",
+        "02D65F"
+      ]
+    },
+    {
+      "base": "Solid DP, stride $40",
+      "offset": "+$11",
+      "size": 1,
+      "meaning": "Setup property read from $7F:83D6.",
+      "refs": [
+        "08CBA3",
+        "08CBA7"
+      ]
+    },
+    {
+      "base": "Solid DP, stride $40",
+      "offset": "+$12",
+      "size": 1,
+      "meaning": "Queue table offset four selects the 32-entry list at $07C0.",
+      "refs": [
+        "08CB87",
+        "02D663",
+        "02D6C5"
+      ]
+    },
+    {
+      "base": "Solid DP, stride $40",
+      "offset": "+$16",
+      "size": 1,
+      "meaning": "Animation family $B7 with initial selector zero.",
+      "refs": [
+        "08CB93",
+        "08CBB6"
+      ]
+    },
+    {
+      "base": "Solid DP, stride $40",
+      "offset": "+$18",
+      "size": 1,
+      "meaning": "Second setup property read from $7F:82D6.",
+      "refs": [
+        "08CB9D",
+        "08CBA1"
+      ]
+    },
+    {
+      "base": "Solid DP, stride $40",
+      "offset": "+$20",
+      "size": 2,
+      "meaning": "Data-bank descriptor word. The first record is $D403, the temporary upper one is $D40D and the original word is restored before return.",
+      "refs": [
+        "08CBB0",
+        "08CBE2",
+        "08CBF7"
+      ]
+    },
+    {
+      "base": "Solid DP, stride $40",
+      "offset": "+$22",
+      "size": 2,
+      "meaning": "Ordinary pass snapshot of integer X.",
+      "refs": [
+        "80DCAD"
+      ]
+    },
+    {
+      "base": "Solid DP, stride $40",
+      "offset": "+$24",
+      "size": 2,
+      "meaning": "Ordinary pass snapshot of integer Y.",
+      "refs": [
+        "80DCB1"
+      ]
+    },
+    {
+      "base": "Solid DP, stride $40",
+      "offset": "+$28",
+      "size": 1,
+      "meaning": "Allocator seed $03 before the caller activates the slot. Use beyond allocation is unresolved here.",
+      "refs": [
+        "02D8FC"
+      ]
+    },
+    {
+      "base": "Solid DP, stride $40",
+      "offset": "+$2C",
+      "size": 2,
+      "meaning": "Contact word. Byte writes reset its low byte to $80 for each region. The resolver sets bit 0 for a rider and reads bit 7 to suppress crush handling. Release clears the full word.",
+      "refs": [
+        "08CBC7",
+        "08CBD1",
+        "08CBE8",
+        "04C021",
+        "04C048",
+        "02D93B"
+      ]
+    },
+    {
+      "base": "Event DP, stride $30",
+      "offset": "+$01",
+      "size": 1,
+      "meaning": "Zero selects initialization, then the phase advances before the solid allocation. A failure leaves the phase advanced.",
+      "refs": [
+        "01ECEC",
+        "01EBBC"
+      ]
+    },
+    {
+      "base": "Event DP, stride $30",
+      "offset": "+$02",
+      "size": 1,
+      "meaning": "Transfer substate. The trigger sets two and a ground-bit sample advances it to four.",
+      "refs": [
+        "01ECF3",
+        "01EC37",
+        "01EC60"
+      ]
+    },
+    {
+      "base": "Event DP, stride $30",
+      "offset": "+$0A",
+      "size": 1,
+      "meaning": "Family-zero ID. Only $1A takes the creator path among the three aliases.",
+      "refs": [
+        "80DB00",
+        "01EBC7",
+        "01EBC9"
+      ]
+    },
+    {
+      "base": "Event DP, stride $30",
+      "offset": "+$20",
+      "size": 2,
+      "meaning": "Narrow trigger descriptor used to center the player. It is independent of the two solid descriptors.",
+      "refs": [
+        "01EBC3",
+        "01EC1F"
+      ]
+    },
+    {
+      "base": "Contact target at $09D8 or $0CC8",
+      "offset": "+$2C",
+      "size": 2,
+      "meaning": "Target-side flags. The resolver ORs in 1 or 2 for side contact, 4 for a rider or 8 underneath. Separate from both the solid contact word and the current player ground byte.",
+      "refs": [
+        "04C00E",
+        "04C011",
+        "04C077",
+        "04C07A"
+      ]
+    },
+    {
+      "base": "Shared RAM",
+      "offset": "$0A03",
+      "size": 1,
+      "meaning": "Player +$2B. A rider on the first region contributes bit 2. The event landing test reads this shared value, so other ground sources can qualify too.",
+      "refs": [
+        "08CBD9",
+        "01EC4C",
+        "01EC4F"
+      ]
+    },
+    {
+      "base": "Shared RAM",
+      "offset": "$0CE8",
+      "size": 2,
+      "meaning": "Vehicle descriptor at $0CC8 + $20. Add five around the intersection and resolution calls, then subtract five.",
+      "refs": [
+        "04BF8A",
+        "04BF91",
+        "04BFA9"
+      ]
+    },
+    {
+      "base": "Shared RAM",
+      "offset": "$1F26",
+      "size": 1,
+      "meaning": "Mode of the eight-slot object pass. Read both before the pass and between slots.",
+      "refs": [
+        "80D9B1",
+        "80DC68",
+        "80DC96"
+      ]
+    },
+    {
+      "base": "Shared RAM",
+      "offset": "$1F28",
+      "size": 1,
+      "meaning": "Independent event pass mode.",
+      "refs": [
+        "80D9BE",
+        "80DAAF"
+      ]
+    },
+    {
+      "base": "Shared RAM",
+      "offset": "$1F5D",
+      "size": 1,
+      "meaning": "Admission clears bit 1. Successful landing for event $1A sets the bit again.",
+      "refs": [
+        "01EBEC",
+        "01EC5B"
+      ]
+    }
+  ],
+  "pointers": [
+    {
+      "at": "80F90A",
+      "target": "80F9B6",
+      "use": "80DCBD",
+      "width": 2,
+      "bank": "80",
+      "meaning": "Object pool $F8D8, ID $19, word offset $32."
+    },
+    {
+      "at": "80F9B7",
+      "target": "08CB73",
+      "use": "80F9B6",
+      "width": 3,
+      "bank": "08",
+      "meaning": "Full long-call operand, including bank $08."
+    },
+    {
+      "at": "08CB79",
+      "target": "08CB85",
+      "use": "08CB75",
+      "width": 2,
+      "bank": "08",
+      "meaning": "Phase $00 sets up the solid."
+    },
+    {
+      "at": "08CB7B",
+      "target": "08CBC1",
+      "use": "08CB75",
+      "width": 2,
+      "bank": "08",
+      "meaning": "Phase $02 handles the two contact regions."
+    },
+    {
+      "at": "08CB7D",
+      "target": "08CBFC",
+      "use": "08CB75",
+      "width": 2,
+      "bank": "08",
+      "meaning": "Phase $04 clears the slot."
+    },
+    {
+      "at": "08CB7F",
+      "target": "08CBBB",
+      "use": "08CB75",
+      "width": 2,
+      "bank": "08",
+      "meaning": "Phase $06 recovers directly into active handling."
+    },
+    {
+      "at": "08CB81",
+      "target": "08CBBB",
+      "use": "08CB75",
+      "width": 2,
+      "bank": "08",
+      "meaning": "Phase $08 shares the recovery path."
+    },
+    {
+      "at": "08CB83",
+      "target": "08CBBB",
+      "use": "08CB75",
+      "width": 2,
+      "bank": "08",
+      "meaning": "Phase $0A also recovers to active handling."
+    },
+    {
+      "at": "80F4CB",
+      "target": "80F522",
+      "use": "80DB04",
+      "width": 2,
+      "bank": "80",
+      "meaning": "Event-family ID $18 shares this bridge."
+    },
+    {
+      "at": "80F4CD",
+      "target": "80F522",
+      "use": "80DB04",
+      "width": 2,
+      "bank": "80",
+      "meaning": "Event-family ID $19 shares this bridge."
+    },
+    {
+      "at": "80F4CF",
+      "target": "80F522",
+      "use": "80DB04",
+      "width": 2,
+      "bank": "80",
+      "meaning": "Event-family ID $1A shares this bridge."
+    },
+    {
+      "at": "80F523",
+      "target": "01ECEC",
+      "use": "80F522",
+      "width": 3,
+      "bank": "01",
+      "meaning": "Long call to the event controller."
+    },
+    {
+      "at": "01ECF8",
+      "target": "01EC15",
+      "use": "01ECF5",
+      "width": 2,
+      "bank": "01",
+      "meaning": "Offset zero tests the trigger."
+    },
+    {
+      "at": "01ECFA",
+      "target": "01EC4C",
+      "use": "01ECF5",
+      "width": 2,
+      "bank": "01",
+      "meaning": "Offset two waits for the player ground bit."
+    },
+    {
+      "at": "01ECFC",
+      "target": "01EC72",
+      "use": "01ECF5",
+      "width": 2,
+      "bank": "01",
+      "meaning": "Offset four advances the oscillation counter."
+    },
+    {
+      "at": "01ECFE",
+      "target": "01ED00",
+      "use": "01ECF5",
+      "width": 2,
+      "bank": "01",
+      "meaning": "Offset six counts down before routing by the event parameter."
+    },
+    {
+      "at": "04BFC8",
+      "target": "04CC5C",
+      "use": "04BFC7",
+      "width": 3,
+      "bank": "04",
+      "meaning": "Player overlap calculation."
+    },
+    {
+      "at": "04BF97",
+      "target": "04CC5C",
+      "use": "04BF96",
+      "width": 3,
+      "bank": "04",
+      "meaning": "Vehicle overlap after shifting the target descriptor."
+    },
+    {
+      "at": "04BF9D",
+      "target": "04BFCF",
+      "use": "04BF9C",
+      "width": 3,
+      "bank": "04",
+      "meaning": "Nested resolver call saves a separate status."
+    },
+    {
+      "at": "02D670",
+      "target": "02D6B9",
+      "use": "02D669",
+      "width": 2,
+      "bank": "02",
+      "meaning": "Queue selector four uses this word in the $D66C table."
+    },
+    {
+      "at": "80DC93",
+      "target": "02D636",
+      "use": "80DC92",
+      "width": 3,
+      "bank": "02",
+      "meaning": "Alternate refresh."
+    },
+    {
+      "at": "08CBB7",
+      "target": "04B967",
+      "use": "08CBB6",
+      "width": 3,
+      "bank": "04",
+      "meaning": "Initialize selector zero."
+    },
+    {
+      "at": "08CBC2",
+      "target": "02D636",
+      "use": "08CBC1",
+      "width": 3,
+      "bank": "02",
+      "meaning": "Queue the solid."
+    },
+    {
+      "at": "08CBCA",
+      "target": "04BFAE",
+      "use": "08CBC9",
+      "width": 3,
+      "bank": "04",
+      "meaning": "Lower player contact."
+    },
+    {
+      "at": "08CBCE",
+      "target": "04BF72",
+      "use": "08CBCD",
+      "width": 3,
+      "bank": "04",
+      "meaning": "Lower vehicle contact."
+    },
+    {
+      "at": "08CBEB",
+      "target": "04BFAE",
+      "use": "08CBEA",
+      "width": 3,
+      "bank": "04",
+      "meaning": "Upper player contact."
+    },
+    {
+      "at": "08CBEF",
+      "target": "04BF72",
+      "use": "08CBEE",
+      "width": 3,
+      "bank": "04",
+      "meaning": "Upper vehicle contact."
+    },
+    {
+      "at": "08CBFD",
+      "target": "02D933",
+      "use": "08CBFC",
+      "width": 3,
+      "bank": "02",
+      "meaning": "Clear this object slot."
+    },
+    {
+      "at": "01EBE7",
+      "target": "02D928",
+      "use": "01EBE6",
+      "width": 3,
+      "bank": "02",
+      "meaning": "Reject the stage event."
+    },
+    {
+      "at": "01F0C7",
+      "target": "02D8DE",
+      "use": "01F0C6",
+      "width": 3,
+      "bank": "02",
+      "meaning": "Search the solid pool."
+    },
+    {
+      "at": "01EC20",
+      "target": "04CC5C",
+      "use": "01EC1F",
+      "width": 3,
+      "bank": "04",
+      "meaning": "Event trigger test."
+    },
+    {
+      "at": "01EC48",
+      "target": "04D1CA",
+      "use": "01EC47",
+      "width": 3,
+      "bank": "04",
+      "meaning": "Service after centering the player."
+    },
+    {
+      "at": "01EBF0",
+      "target": "01F0C5",
+      "use": "01EBEF",
+      "width": 2,
+      "bank": "01",
+      "meaning": "Local solid writer."
+    },
+    {
+      "at": "01ECF1",
+      "target": "01EBBC",
+      "use": "01ECF0",
+      "width": 2,
+      "bank": "01",
+      "meaning": "Event initialization."
+    },
+    {
+      "at": "01EBD5",
+      "target": "01F0E6",
+      "use": "01EBD4",
+      "width": 2,
+      "bank": "01",
+      "meaning": "Count weapon ownership flags."
+    },
+    {
+      "at": "80D9BC",
+      "target": "80DC59",
+      "use": "80D9BB",
+      "width": 2,
+      "bank": "80",
+      "meaning": "Ordinary solid scan."
+    },
+    {
+      "at": "80D9C9",
+      "target": "80DAA0",
+      "use": "80D9C8",
+      "width": 2,
+      "bank": "80",
+      "meaning": "Ordinary event scan."
+    },
+    {
+      "at": "08CBAE",
+      "target": "06D403",
+      "use": "08CBAD",
+      "width": 2,
+      "bank": "06",
+      "meaning": "Default lower region, centered at (0, +27), half extents (17, 11). Word loaded as an immediate for +$20, resolved under DB=$06."
+    },
+    {
+      "at": "08CBE0",
+      "target": "06D40D",
+      "use": "08CBDF",
+      "width": 2,
+      "bank": "06",
+      "meaning": "Second region, centered at (0, -39), half extents (17, 15). Word loaded as an immediate for +$20, resolved under DB=$06."
+    },
+    {
+      "at": "08CBF5",
+      "target": "06D403",
+      "use": "08CBF4",
+      "width": 2,
+      "bank": "06",
+      "meaning": "Restore the lower descriptor after the upper pass. Word loaded as an immediate for +$20, resolved under DB=$06."
+    },
+    {
+      "at": "01EBC1",
+      "target": "06D846",
+      "use": "01EBC0",
+      "width": 2,
+      "bank": "06",
+      "meaning": "Separate event trigger centered at (0, 0), half extents (2, 20). Word loaded as an immediate for +$20, resolved under DB=$06."
+    }
+  ],
+  "gaps": [
+    "The placement inventory has one family-zero $1A event in each of stages $02, $05, $06 and $09. The first three use parameter zero and $09 uses one. The object is created at runtime. No external phase-$04 writer or global cleanup timing is established here.",
+    "DB=$06 follows the boot setup, the checked descriptor bytes and X3VerticalLiftControl. The listing does not trace every intermediate bank save and restore. The bank-$80 scheduler and tables are mapped to the same physical ROM as their bank-$00 mirrors.",
+    "X3VerticalLiftControl.TransportContact returns on any lower contact. The native solid skips its second pair only on a rider. For a single managed player the two vertical ranges are separated, so this difference alone does not establish a changed outcome. Vehicle participation, full-pool behavior and exact frame timing require separate runtime comparison."
+  ]
+}

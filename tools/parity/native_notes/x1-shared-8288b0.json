@@ -1,0 +1,1412 @@
+{
+  "id": "x1-shared-8288b0",
+  "game": "X1",
+  "title": "Crusher drill displacement of the linked carrier",
+  "summary": "X1 USA 1.0, SHA-1 449A00631208FBCC8D58209E66D0D488674B7FB1. The two same-bank calls at $82:8781 and $82:87BC move the Crusher carrier by the current head displacement before the head resolves terrain. They select the helper with bit 7 of head +$2F. The helper subtracts a 24-bit operand whose top byte is always $FF. This agrees with a signed upward velocity for a falling head. In step $04 a negative timer skips the decrement. In step $06 the same transfer still falls through to the decrement. A solid landing can clear this shared timer and the next zero-to-$FF decrement alone does not set the long-flight latch.",
+  "sources": [
+    "docs/enemies/native/crusher-source.json",
+    "docs/parity/native-dispatch/x1.md",
+    "docs/parity/native-code/x1/x1-service-8490a0.md",
+    "docs/parity/native-code/x1/x1-water-surface.md",
+    "XSharp.Enemies.X1/Enemies/Functional/CrusherMotion.cs",
+    "XSharp.Enemies.X1/Enemies/Functional/Crusher.cs",
+    "XSharp.Enemies.X1/Enemies/Functional/CrusherParts.cs",
+    "XSharp.Tests/CrusherMotionTests.cs"
+  ],
+  "blocks": [
+    {
+      "at": "8288B0",
+      "count": 14,
+      "m": 8,
+      "x": 8,
+      "role": "Carrier update. Enter in bank $82 with D at the head and byte A and indexes. No stack arguments or result flag are required.",
+      "notes": {
+        "8288B0": "Force word A, X and Y. D and DB stay unchanged.",
+        "8288B2": "Clear absolute scratch $0000 and $0001, leaving the head status word untouched.",
+        "8288B5": "Decrement the word to $FFFF. Its low byte supplies a fixed $FF extension.",
+        "8288B8": "Fetch the carrier slot address from head +$0C. No live-slot check occurs here.",
+        "8288BA": "Take the carrier Y fraction and low integer byte as a word.",
+        "8288BD": "Ignore the incoming carry. Start a subtraction without borrow.",
+        "8288BE": "Subtract the full current head upward velocity. Keep the resulting carry through STA, SEP and LDA.",
+        "8288C0": "Commit the wrapped low 16 bits of the 16.8 coordinate.",
+        "8288C3": "Narrow only A so X still addresses the complete carrier slot.",
+        "8288C5": "Read the old high integer Y byte.",
+        "8288C8": "Subtract $FF and the incoming borrow. A borrow from the first word leaves this byte unchanged. No borrow increments it modulo 256.",
+        "8288CB": "Write only that high byte. The carrier speed and horizontal position are untouched.",
+        "8288CE": "Force byte indexes. X becomes the low byte of the carrier address and Y retains its low byte.",
+        "8288D0": "Return A equal to the new high byte. N, Z, V and C reflect the last SBC. Neither caller tests them."
+      }
+    },
+    {
+      "at": "828174",
+      "count": 17,
+      "m": 8,
+      "x": 8,
+      "role": "Both callers first update the head velocity and move the head itself.",
+      "notes": {
+        "828174": "Save the byte-width status for the shared motion tail.",
+        "82817A": "Mask vertical acceleration to an unsigned byte.",
+        "82817D": "Compute acceleration minus speed and negate.",
+        "828183": "Write the updated upward velocity. The head uses $0040 per step.",
+        "828191": "The same subtraction updates horizontal speed from +$1F.",
+        "828193": "Branch to position integration with A wide."
+      }
+    },
+    {
+      "at": "82820B",
+      "count": 25,
+      "m": 16,
+      "x": 8,
+      "role": "Shared integrator updates D. Its vertical sign extension differs from the linked write.",
+      "notes": {
+        "828211": "Advance fraction and low integer X.",
+        "828219": "Sign-extend horizontal speed and propagate carry into the high byte.",
+        "828225": "Subtract the same updated vertical velocity used later for the carrier.",
+        "82822B": "Default the high subtraction operand to zero.",
+        "828230": "Only a negative speed decrements the scratch byte to $FF here.",
+        "828237": "Use the computed extension and propagated borrow.",
+        "82823C": "Restore saved widths and flags."
+      }
+    },
+    {
+      "at": "82823D",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Return to head or carrier.",
+      "notes": {
+        "82823D": "The two descent callers resume in byte mode."
+      }
+    },
+    {
+      "at": "828779",
+      "count": 5,
+      "m": 8,
+      "x": 8,
+      "role": "Head phase $04, step $04. Motion precedes the pull gate.",
+      "notes": {
+        "828779": "Apply acceleration and update the head before reading its timer.",
+        "82877D": "Load the byte shared with terrain.",
+        "82877F": "Values $00 through $7F run the countdown instead.",
+        "828781": "A negative byte copies this movement to the body, including subpixels.",
+        "828784": "Skip the decrement. The next terrain service can still change the byte."
+      }
+    },
+    {
+      "at": "828786",
+      "count": 18,
+      "m": 8,
+      "x": 8,
+      "role": "Expiration, contact and first impact.",
+      "notes": {
+        "828786": "On a starting value of zero DEC wraps to $FF.",
+        "828788": "Only a resulting zero advances the long-flight latch.",
+        "82878A": "Convert the zero result to $FF for the following visit.",
+        "82878C": "Count completed flight intervals.",
+        "82878E": "Clear both vertical speed bytes after moving. No linked call was made on the expiration update.",
+        "828792": "Resolve head terrain after either branch.",
+        "82879A": "No floor contact goes directly to the chain calculation.",
+        "82879E": "Contact selects step six.",
+        "8287A2": "Request impact handling with A = $1E.",
+        "8287A8": "Arm the 16-visit follow-up window.",
+        "8287AA": "Enter the ground replacement helper.",
+        "8287AD": "The chain reads the resulting head and carrier coordinates."
+      }
+    },
+    {
+      "at": "8287B0",
+      "count": 28,
+      "m": 8,
+      "x": 8,
+      "role": "Step $06. A separate landing timer bounds the number of subsequent moves.",
+      "notes": {
+        "8287B0": "Predecrement the 16-visit timer.",
+        "8287B2": "At zero end this cycle without motion. At most 15 advances precede timeout.",
+        "8287B4": "Apply head speed before checking the shared timer.",
+        "8287BA": "Nonnegative timer bypasses the transfer only.",
+        "8287BC": "Apply the same helper as step four.",
+        "8287BF": "Always decrement after movement, including when the helper ran. $FF becomes $FE.",
+        "8287C1": "Skip the expiry block unless the previous value was one.",
+        "8287C3": "Change zero to $FF and increment the flight count.",
+        "8287C7": "Reset both speed bytes.",
+        "8287CB": "Refresh terrain after the linked movement.",
+        "8287D3": "In the absence of ground contact update the links.",
+        "8287D8": "Count contacts observed specifically in step six.",
+        "8287DC": "The third such contact ends the cycle without sampling.",
+        "8287DE": "Obtain one random byte.",
+        "8287E4": "Compare its low nibble against six or fourteen at $86:C10B or $86:C10C.",
+        "8287E7": "A strictly smaller nibble ends the cycle.",
+        "8287EB": "Otherwise return to step four. This short return bypasses link interpolation on this visit."
+      }
+    },
+    {
+      "at": "8287EE",
+      "count": 11,
+      "m": 8,
+      "x": 8,
+      "role": "Landing completion and optional carrier signal.",
+      "notes": {
+        "8287F0": "Step eight waits before retracting.",
+        "8287F4": "Initialize the wait to 30.",
+        "8287F8": "A zero flight count skips the signal even if the timer has previously been negative.",
+        "8287FC": "Address the same carrier as the pull helper.",
+        "8287FE": "With byte A, decrement just carrier +$37. A previous zero becomes $FF.",
+        "828803": "Update the seven segment heights."
+      }
+    },
+    {
+      "at": "80D556",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "Find the regular Crusher body among family 3 records.",
+      "notes": {
+        "80D558": "Double the ID for same-bank word indexing.",
+        "80D55A": "Stage 00 has 15 family 3 records with selector $0F, all parameter zero."
+      }
+    },
+    {
+      "at": "80FA12",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Regular bridge.",
+      "notes": {
+        "80FA12": "Dispatch with D at the body."
+      }
+    },
+    {
+      "at": "829682",
+      "count": 7,
+      "m": 8,
+      "x": 8,
+      "role": "Body primary dispatch.",
+      "notes": {
+        "829684": "Use the raw byte offset from +$01.",
+        "82968D": "Restore orientation bits from +$33."
+      }
+    },
+    {
+      "at": "829696",
+      "count": 12,
+      "m": 8,
+      "x": 8,
+      "role": "Admission and health.",
+      "notes": {
+        "82969C": "Select response class one.",
+        "8296A6": "Set initial HP four.",
+        "8296A8": "Obtain the matching carrier count as a doubled offset.",
+        "8296AE": "Proceed for zero or one existing peer.",
+        "8296B0": "Otherwise release this slot."
+      }
+    },
+    {
+      "at": "8296B4",
+      "count": 1,
+      "m": 8,
+      "x": 16,
+      "role": "Rejected carrier exit.",
+      "notes": {
+        "8296B4": "Return after the release call."
+      }
+    },
+    {
+      "at": "8296B5",
+      "count": 14,
+      "m": 8,
+      "x": 8,
+      "role": "Choose order and obtain a hostile-pool record for the head.",
+      "notes": {
+        "8296BB": "Only the single-peer case compares the peer order.",
+        "8296C7": "Keep order four for a lower-order peer.",
+        "8296C9": "Otherwise use zero.",
+        "8296CF": "Set body acceleration to $40.",
+        "8296D1": "Allocator returns a word index. This call site does not test failure."
+      }
+    },
+    {
+      "at": "8296D5",
+      "count": 14,
+      "m": 8,
+      "x": 16,
+      "role": "Install the reciprocal links.",
+      "notes": {
+        "8296D5": "Increment the indexed status immediately after allocation.",
+        "8296DA": "Use hostile selector nine.",
+        "8296DD": "Save the full head address at carrier +$34.",
+        "8296E2": "Head +$0C gets the carrier direct page as a little-endian word.",
+        "8296E7": "Copy integer X and Y.",
+        "8296F4": "The head order is two above the carrier order."
+      }
+    },
+    {
+      "at": "828358",
+      "count": 13,
+      "m": 8,
+      "x": 8,
+      "role": "Hostile-pool allocator.",
+      "notes": {
+        "82835A": "First slot at $1428.",
+        "828360": "A free status word jumps to the common success exit.",
+        "828364": "Add $40.",
+        "82836B": "Continue while below $1628.",
+        "82836F": "On exhaustion A is one and X has reached the exclusive end."
+      }
+    },
+    {
+      "at": "82833B",
+      "count": 2,
+      "m": 16,
+      "x": 16,
+      "role": "Shared success exit.",
+      "notes": {
+        "82833B": "Return Z set, A byte and X wide."
+      }
+    },
+    {
+      "at": "80D4F9",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "Hostile pool dispatch.",
+      "notes": {
+        "80D4FD": "Use the head ID to choose the word at $80:F7A5."
+      }
+    },
+    {
+      "at": "80F821",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Hostile head bridge.",
+      "notes": {
+        "80F821": "Call the head in bank $82."
+      }
+    },
+    {
+      "at": "82859B",
+      "count": 6,
+      "m": 8,
+      "x": 8,
+      "role": "D is the independent head record throughout its state dispatch.",
+      "notes": {
+        "82859D": "Temporarily set the response row.",
+        "8285A1": "Index the three primary words with +$01.",
+        "8285A4": "Clear the row on return."
+      }
+    },
+    {
+      "at": "8285AD",
+      "count": 22,
+      "m": 8,
+      "x": 8,
+      "role": "Initialize head fields used by the drill.",
+      "notes": {
+        "8285AF": "Enter active state.",
+        "8285B9": "Clear chain status.",
+        "8285C3": "Overwrite the earlier $2F value. Drill setup later replaces this again.",
+        "8285C9": "The gravity term is $40 in 8.8 subpixels.",
+        "8285CB": "No initial horizontal acceleration.",
+        "8285D2": "Install the collision descriptor at DB:$C0E0."
+      }
+    },
+    {
+      "at": "8285DB",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Active head phase dispatch.",
+      "notes": {
+        "8285DD": "Phase $04 selects the attached drill steps. Other phases also use this directory."
+      }
+    },
+    {
+      "at": "829823",
+      "count": 15,
+      "m": 8,
+      "x": 8,
+      "role": "The body writes the drill phase to both actors.",
+      "notes": {
+        "829825": "Wait for the sign flag from the animation byte.",
+        "829829": "Body phase four, step zero.",
+        "82982F": "Use the saved head pointer.",
+        "829833": "Head phase four, step zero.",
+        "82983C": "Seed the shaking displacement word with two.",
+        "829844": "Follow body position before release."
+      }
+    },
+    {
+      "at": "82871D",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Attached step dispatch within head phase four.",
+      "notes": {
+        "82871D": "Read the even step offset.",
+        "82871F": "The two actual pull callers are entries four and six."
+      }
+    },
+    {
+      "at": "828732",
+      "count": 11,
+      "m": 8,
+      "x": 8,
+      "role": "Set up a stationary drill.",
+      "notes": {
+        "828734": "Select step two.",
+        "828736": "Clear both speed words.",
+        "828740": "Initialize delay to 30 visits.",
+        "828744": "Initialize sequence four."
+      }
+    },
+    {
+      "at": "828749",
+      "count": 12,
+      "m": 8,
+      "x": 8,
+      "role": "After the delay, arm the 24-step flight counter.",
+      "notes": {
+        "82874B": "Advance the sequence alone until expiration.",
+        "82874F": "Select initial descent for the next visit.",
+        "828753": "Load 24 into +$2F.",
+        "828755": "Reset repeated-contact count and flight latch.",
+        "82875F": "Pass a wide index to the chain constructor.",
+        "828761": "Try all seven links. No motion is performed on this update."
+      }
+    },
+    {
+      "at": "828764",
+      "count": 9,
+      "m": 8,
+      "x": 16,
+      "role": "Chain admission result.",
+      "notes": {
+        "828764": "A negative result means all seven pointers were installed.",
+        "828768": "Failure clears body phase and step through the back-link.",
+        "82876E": "Reset the same two bytes on the head.",
+        "828774": "Both outcomes advance the sequence before return."
+      }
+    },
+    {
+      "at": "8288D1",
+      "count": 40,
+      "m": 8,
+      "x": 16,
+      "role": "Create links in reverse pointer order and undo partial reservations.",
+      "notes": {
+        "8288D1": "Y is the byte offset into seven head-local words.",
+        "8288D8": "Branch on exhaustion with Y at the failed offset.",
+        "8288DF": "Assign small actor $11.",
+        "8288E2": "Save the link index while looking up stage attributes.",
+        "8288F5": "Install combined attributes.",
+        "828902": "Copy initial integer X.",
+        "828907": "Copy initial integer Y.",
+        "82890C": "Store the slot address at head +$31 plus Y.",
+        "828910": "Continue down to index zero.",
+        "828913": "Store the final low byte. Success leaves $FE.",
+        "828915": "Preserve N on the success path.",
+        "828917": "On failure this write targets absolute $003F rather than the direct-page chain field.",
+        "82891D": "Equality ends rollback with N clear.",
+        "828923": "Clear only the low active byte of each previously allocated link.",
+        "828926": "Continue through the highest offset."
+      }
+    },
+    {
+      "at": "828928",
+      "count": 1,
+      "m": 8,
+      "x": 16,
+      "role": "Return chain allocation status.",
+      "notes": {
+        "828928": "Caller tests N with X and Y still wide."
+      }
+    },
+    {
+      "at": "8282D3",
+      "count": 13,
+      "m": 8,
+      "x": 16,
+      "role": "Small-pool allocation.",
+      "notes": {
+        "8282D5": "Start at $1928.",
+        "8282DB": "A free word reaches the same success exit.",
+        "8282DF": "Stride $20 bytes.",
+        "8282E6": "Stop before $1D08 after 31 possible slots.",
+        "8282EA": "Nonzero signals failure."
+      }
+    },
+    {
+      "at": "828929",
+      "count": 52,
+      "m": 8,
+      "x": 8,
+      "role": "Recalculate integer chain heights using the head and the displaced carrier.",
+      "notes": {
+        "828929": "Clear carry before the first word addition.",
+        "82892D": "Y indexes the same carrier as the pull.",
+        "828935": "Link three receives the unsigned midpoint of both endpoint integer Y words.",
+        "828941": "Link five bisects head and link three.",
+        "82894D": "Link six bisects head and link five.",
+        "82895E": "Link four bisects links three and five.",
+        "82896F": "Link one bisects link three and body.",
+        "82897E": "Link zero bisects link one and body.",
+        "82898F": "Link two bisects links one and three. Each addition wraps to 16 bits before its logical shift.",
+        "828992": "Return with byte A and indexes."
+      }
+    },
+    {
+      "at": "8491BE",
+      "count": 17,
+      "m": 8,
+      "x": 8,
+      "role": "Collision refresh. Both callers enter after the optional carrier displacement.",
+      "notes": {
+        "8491C4": "Skip the collision work without a descriptor.",
+        "8491C7": "X now addresses the head.",
+        "8491CB": "D becomes zero for the scratch calculations.",
+        "8491D3": "Clear the head contact byte while retaining +$2C.",
+        "8491D5": "Resolve horizontal movement first.",
+        "8491D8": "Then choose the vertical path.",
+        "8491DB": "Restore head D and the saved widths."
+      }
+    },
+    {
+      "at": "8491DD",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Return to the flight caller.",
+      "notes": {
+        "8491DD": "Check contact bit two in byte mode."
+      }
+    },
+    {
+      "at": "8491ED",
+      "count": 4,
+      "m": 16,
+      "x": 16,
+      "role": "Downward motion selection.",
+      "notes": {
+        "8491EF": "Compare current Y to the old integer Y.",
+        "8491F1": "Equal integer coordinates require a speed check, important at quarter-pixel speed.",
+        "8491F3": "A positive difference takes the floor path."
+      }
+    },
+    {
+      "at": "8491E5",
+      "count": 4,
+      "m": 16,
+      "x": 16,
+      "role": "Subpixel motion selection.",
+      "notes": {
+        "8491E7": "For zero speed use the additional scratch test.",
+        "8491E9": "Positive upward velocity checks the other side.",
+        "8491EB": "A negative word still takes the floor path."
+      }
+    },
+    {
+      "at": "849242",
+      "count": 50,
+      "m": 16,
+      "x": 16,
+      "role": "The floor probe reads the same +$2F that controls the carrier pull.",
+      "notes": {
+        "84924A": "Keep reach four unless the global flag selects six.",
+        "849251": "Zero airborne byte permits the extra reach.",
+        "849253": "Any nonzero timer forces reach zero.",
+        "849259": "Save the reach with the first-probe flag.",
+        "849264": "Set the vertical probe offset from the descriptor.",
+        "84926B": "Mirror horizontal center according to orientation.",
+        "849272": "Probe center.",
+        "849275": "Stop after a solid response.",
+        "849284": "Reapply orientation for the second probe.",
+        "84928F": "Probe the first side.",
+        "849292": "Skip the remaining side on contact.",
+        "84929B": "Reapply orientation for the last probe.",
+        "8492A6": "Probe the opposite side.",
+        "8492A9": "Return to the collision wrapper with wide registers."
+      }
+    },
+    {
+      "at": "8495C4",
+      "count": 43,
+      "m": 8,
+      "x": 16,
+      "role": "Probe a floor material. Show the dispatcher and the direct solid handler used by drillable surfaces.",
+      "notes": {
+        "8495CE": "Temporarily add the selected reach.",
+        "8495D0": "Read material at the offset point.",
+        "8495D7": "Keep six bits and double into a word-directory index.",
+        "8495E1": "Save the head pointer in absolute scratch since D is zero.",
+        "8495E4": "Restore probe depth.",
+        "8495EC": "Clear the previous floor flag.",
+        "849600": "Dispatch by material in program bank $84.",
+        "849603": "A zero result bypasses the floor flag.",
+        "84960B": "A nonzero result sets head +$2B bit two.",
+        "849613": "Return a hit to the outer probe loop."
+      }
+    },
+    {
+      "at": "849616",
+      "count": 3,
+      "m": 8,
+      "x": 16,
+      "role": "No solid result.",
+      "notes": {
+        "849616": "Restore the head index.",
+        "849618": "Run common post-probe processing."
+      }
+    },
+    {
+      "at": "8496B5",
+      "count": 16,
+      "m": 8,
+      "x": 16,
+      "role": "Solid materials can reset the transfer gate in the same update.",
+      "notes": {
+        "8496B5": "Restore the indexed head address.",
+        "8496C5": "Add the selected reach to the integer head Y.",
+        "8496CA": "Store the corrected Y on the head alone.",
+        "8496CE": "Reset +$2F to zero. The next step-six decrement can convert zero to $FF without setting +$10.",
+        "8496D0": "Return one to set contact bit two."
+      }
+    },
+    {
+      "at": "828806",
+      "count": 14,
+      "m": 8,
+      "x": 8,
+      "role": "Signal retraction.",
+      "notes": {
+        "828808": "Wait for the 30th predecrement.",
+        "82880C": "Select step ten.",
+        "828814": "Set the full upward speed to $0200.",
+        "82881C": "Write only the low carrier signal byte to one."
+      }
+    },
+    {
+      "at": "828822",
+      "count": 10,
+      "m": 8,
+      "x": 8,
+      "role": "Retract and release after crossing the carrier.",
+      "notes": {
+        "828822": "Integrate only vertical speed. Do not call the linked pull on ascent.",
+        "82882F": "At or below carrier Y retain the chain.",
+        "828831": "Now A is wide. Decrement the entire carrier signal word.",
+        "828837": "Word store selects step $0C and zeros the adjacent head X fraction.",
+        "828839": "Release all seven link records."
+      }
+    },
+    {
+      "at": "82883C",
+      "count": 2,
+      "m": 16,
+      "x": 16,
+      "role": "Continue retracting.",
+      "notes": {
+        "82883E": "Recalculate the chain until the next crossing check."
+      }
+    },
+    {
+      "at": "828841",
+      "count": 7,
+      "m": 8,
+      "x": 8,
+      "role": "Final hold.",
+      "notes": {
+        "828845": "Read current carrier Y.",
+        "828849": "Place the head one integer pixel above it."
+      }
+    },
+    {
+      "at": "8288A9",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Release the hostile actor and its links.",
+      "notes": {
+        "8288A9": "Reset the head slot.",
+        "8288AD": "Continue to common chain release."
+      }
+    },
+    {
+      "at": "828995",
+      "count": 14,
+      "m": 16,
+      "x": 16,
+      "role": "Chain release.",
+      "notes": {
+        "82899C": "Skip the pointer array for a zero flag.",
+        "8289A3": "Clear the first two words of each selected slot.",
+        "8289AB": "Visit offsets 12 through zero by twos.",
+        "8289AF": "Reset the head chain field."
+      }
+    },
+    {
+      "at": "82971F",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Body phase selection during an active update.",
+      "notes": {
+        "829723": "Phase four selects the carrier drill state."
+      }
+    },
+    {
+      "at": "829847",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Carrier drill steps.",
+      "notes": {
+        "829849": "The carrier later consumes the separate signal at +$37."
+      }
+    },
+    {
+      "at": "829858",
+      "count": 11,
+      "m": 8,
+      "x": 8,
+      "role": "Carrier launch reference and shake timer.",
+      "notes": {
+        "82985E": "Save the original integer height across carrier pulls.",
+        "829866": "Set eight ticks."
+      }
+    },
+    {
+      "at": "82986F",
+      "count": 7,
+      "m": 8,
+      "x": 8,
+      "role": "End the shaking sequence.",
+      "notes": {
+        "829871": "While nonzero run the shake branch.",
+        "829877": "On expiration clear both bytes at +$37 before the signal wait.",
+        "82987B": "Request a separate small object."
+      }
+    },
+    {
+      "at": "82987F",
+      "count": 15,
+      "m": 8,
+      "x": 16,
+      "role": "Carrier effect allocation result.",
+      "notes": {
+        "82987F": "Failure only skips this object.",
+        "829886": "Small ID $10 is separate from the links.",
+        "829895": "Use the current integer body position.",
+        "82989F": "Restore byte indexes."
+      }
+    },
+    {
+      "at": "8298A2",
+      "count": 14,
+      "m": 8,
+      "x": 8,
+      "role": "Before the signal wait, the body word at +$37 is a shake offset.",
+      "notes": {
+        "8298A6": "Only odd clock values move the body.",
+        "8298AE": "Apply the signed offset.",
+        "8298B6": "Reverse the sign.",
+        "8298BE": "Follow the carrier with the head."
+      }
+    },
+    {
+      "at": "8298C1",
+      "count": 11,
+      "m": 8,
+      "x": 8,
+      "role": "Consume the low byte of carrier +$37.",
+      "notes": {
+        "8298C3": "Zero keeps waiting.",
+        "8298C5": "Positive starts the return ascent.",
+        "8298C9": "A negative byte selects recovery step ten.",
+        "8298D2": "Set body speed to $FE00, separate from the prior position-only pull."
+      }
+    },
+    {
+      "at": "8298D7",
+      "count": 8,
+      "m": 8,
+      "x": 8,
+      "role": "Positive request.",
+      "notes": {
+        "8298D9": "Choose step six.",
+        "8298E1": "Set upward speed $0100.",
+        "8298E3": "Advance animation for both the positive and waiting paths."
+      }
+    },
+    {
+      "at": "8298E8",
+      "count": 10,
+      "m": 8,
+      "x": 8,
+      "role": "Restore carrier height.",
+      "notes": {
+        "8298E8": "Move vertically.",
+        "8298F4": "Keep moving while current Y exceeds launch Y.",
+        "8298F8": "Otherwise wait for the signal to clear."
+      }
+    },
+    {
+      "at": "8298FF",
+      "count": 6,
+      "m": 8,
+      "x": 8,
+      "role": "Wait for crossing.",
+      "notes": {
+        "829901": "A nonzero low byte keeps the body in place.",
+        "829903": "Clear both phase and step on completion."
+      }
+    },
+    {
+      "at": "82990C",
+      "count": 9,
+      "m": 8,
+      "x": 8,
+      "role": "Recover from the negative signal.",
+      "notes": {
+        "82990C": "This variant adds acceleration to the upward velocity.",
+        "829914": "Continue while the high speed byte minus two has its sign bit set.",
+        "829918": "Switch back to the signal wait.",
+        "82991A": "Clear the low byte only."
+      }
+    },
+    {
+      "at": "8281B2",
+      "count": 15,
+      "m": 8,
+      "x": 8,
+      "role": "Body recovery motion variant.",
+      "notes": {
+        "8281BB": "Add unsigned acceleration to the prior body speed.",
+        "8281BD": "Save the changed speed here. The pull helper never changes this word.",
+        "8281CD": "Reuse the signed integrator."
+      }
+    }
+  ],
+  "fields": [
+    {
+      "base": "Crusher head direct page",
+      "offset": "+$02",
+      "size": 1,
+      "meaning": "Phase byte. Attached drilling uses offset four in the $8653 table.",
+      "refs": [
+        "8285DB",
+        "829833",
+        "82876E"
+      ]
+    },
+    {
+      "base": "Crusher head direct page",
+      "offset": "+$03",
+      "size": 1,
+      "meaning": "Even offset into $8722. Steps four and six are the only direct callers of this transfer.",
+      "refs": [
+        "82871D",
+        "82874F",
+        "82879E",
+        "8287EB",
+        "8287F0",
+        "828837"
+      ]
+    },
+    {
+      "base": "Crusher head direct page",
+      "offset": "+$07",
+      "size": 3,
+      "meaning": "Fraction at +$07 followed by integer Y. The head receives general signed integration before either call. Terrain can then correct the integer word.",
+      "refs": [
+        "828223",
+        "828227",
+        "82823A",
+        "8496CA"
+      ]
+    },
+    {
+      "base": "Crusher head direct page",
+      "offset": "+$0B",
+      "size": 1,
+      "meaning": "First the 30-visit windup, then the 16-visit landing window and finally the 30-visit retraction wait.",
+      "refs": [
+        "828740",
+        "828749",
+        "8287A8",
+        "8287B0",
+        "8287F4",
+        "828806"
+      ]
+    },
+    {
+      "base": "Crusher head direct page",
+      "offset": "+$0C",
+      "size": 2,
+      "meaning": "Back-link copied from the carrier D. Both pull callers reuse this low WRAM address in wide X. A 16-bit index is essential.",
+      "refs": [
+        "8296E2",
+        "8288B8",
+        "8287FC",
+        "828818",
+        "828828"
+      ]
+    },
+    {
+      "base": "Crusher head direct page",
+      "offset": "+$10",
+      "size": 1,
+      "meaning": "Flight count. Incremented only when a predecrement produces zero. A negative timer alone cannot trigger the later body signal.",
+      "refs": [
+        "828757",
+        "82878C",
+        "8287C5",
+        "8287F6"
+      ]
+    },
+    {
+      "base": "Crusher head direct page",
+      "offset": "+$1C",
+      "size": 2,
+      "meaning": "Signed upward velocity in units of 1/256 pixel. The transfer always fills the extension byte with $FF. During unimpeded flight from rest, the 24th movement reaches 75 pixels cumulative and the timer resets speed. The next movement gives $FFC0 and a first pull of one quarter pixel if terrain left the gate negative.",
+      "refs": [
+        "82873A",
+        "828183",
+        "828225",
+        "8288BE",
+        "82878E",
+        "8287C7"
+      ]
+    },
+    {
+      "base": "Crusher head direct page",
+      "offset": "+$1E",
+      "size": 1,
+      "meaning": "Vertical acceleration $40, subtracted from upward velocity once per moving visit.",
+      "refs": [
+        "8285C9",
+        "828178"
+      ]
+    },
+    {
+      "base": "Crusher head direct page",
+      "offset": "+$2B",
+      "size": 1,
+      "meaning": "Contact flags. Bit two is refreshed by terrain after motion and tested by both steps.",
+      "refs": [
+        "8491D3",
+        "84960B",
+        "828796",
+        "8287CF"
+      ]
+    },
+    {
+      "base": "Crusher head direct page",
+      "offset": "+$2C",
+      "size": 1,
+      "meaning": "Repeated-contact count for step six. Counts one and two use different random thresholds. Three stops without another sample.",
+      "refs": [
+        "828755",
+        "8287D5",
+        "8287D8",
+        "8287DA"
+      ]
+    },
+    {
+      "base": "Crusher head direct page",
+      "offset": "+$2F",
+      "size": 1,
+      "meaning": "Countdown and terrain airborne byte. Negative enables pulling. Zero permits extended floor probes and wraps to $FF on an ordinary decrement.",
+      "refs": [
+        "828753",
+        "82877D",
+        "828786",
+        "8287B8",
+        "8287BF",
+        "84924F",
+        "8496CE"
+      ]
+    },
+    {
+      "base": "Crusher head direct page",
+      "offset": "+$31",
+      "size": 14,
+      "meaning": "Seven small-record addresses at two-byte intervals. Each receives a recursively rounded midpoint. Head +$37 indexes the middle link, unlike the signal at carrier +$37.",
+      "refs": [
+        "82890C",
+        "82892B",
+        "828935",
+        "82897C",
+        "8289A1"
+      ]
+    },
+    {
+      "base": "Linked carrier direct page",
+      "offset": "+$07",
+      "size": 3,
+      "meaning": "Unsigned 16.8 body Y. With binary arithmetic the update is (Y + 65536 - unsigned head velocity) modulo 16777216 in subpixels. For velocity $FFC0, $010000 becomes $010040 with a low-word borrow and $01FFE0 becomes $020020 without one. Final carry is set only on wrap past $FFFFFF.",
+      "refs": [
+        "8288BA",
+        "8288C0",
+        "8288C5",
+        "8288CB",
+        "828931"
+      ]
+    },
+    {
+      "base": "Linked carrier direct page",
+      "offset": "+$1C",
+      "size": 2,
+      "meaning": "Independent body upward velocity set by recovery and ascent. The linked displacement helper reads head velocity and does not change this field.",
+      "refs": [
+        "8298D2",
+        "8298DD",
+        "8298E1",
+        "8281BD"
+      ]
+    },
+    {
+      "base": "Linked carrier direct page",
+      "offset": "+$34",
+      "size": 2,
+      "meaning": "Head record pointer saved at creation and used to put both actors into drill phase four.",
+      "refs": [
+        "8296DD",
+        "82982F"
+      ]
+    },
+    {
+      "base": "Linked carrier direct page",
+      "offset": "+$37",
+      "size": 2,
+      "meaning": "Word used for shake then cleared. Subsequent landing, wait and ascent requests use the low byte. The retracting head decrements the full word on crossing.",
+      "refs": [
+        "82983C",
+        "8298B6",
+        "829877",
+        "829879",
+        "8287FE",
+        "8298C1",
+        "82881C",
+        "828831"
+      ]
+    },
+    {
+      "base": "Absolute WRAM scratch",
+      "offset": "$0000",
+      "size": 2,
+      "meaning": "Forced to $FFFF. After the width change only the low $FF byte is used as the extension of the subtrahend. Scratch is not restored.",
+      "refs": [
+        "8288B2",
+        "8288B5",
+        "8288C8"
+      ]
+    }
+  ],
+  "pointers": [
+    {
+      "at": "828782",
+      "width": 2,
+      "bank": "82",
+      "target": "8288B0",
+      "use": "828781",
+      "meaning": "Step $04 negative timer. The little-endian operand at $82:8782 is a word in program bank $82."
+    },
+    {
+      "at": "8287BD",
+      "width": 2,
+      "bank": "82",
+      "target": "8288B0",
+      "use": "8287BC",
+      "meaning": "Step $06 negative timer. The operand at $82:87BD resolves in the same bank."
+    },
+    {
+      "at": "82877A",
+      "width": 3,
+      "bank": "82",
+      "target": "828174",
+      "use": "828779",
+      "meaning": "Step four head motion."
+    },
+    {
+      "at": "8287B5",
+      "width": 3,
+      "bank": "82",
+      "target": "828174",
+      "use": "8287B4",
+      "meaning": "Step six head motion."
+    },
+    {
+      "at": "828793",
+      "width": 3,
+      "bank": "84",
+      "target": "8491BE",
+      "use": "828792",
+      "meaning": "First-step contact refresh."
+    },
+    {
+      "at": "8287CC",
+      "width": 3,
+      "bank": "84",
+      "target": "8491BE",
+      "use": "8287CB",
+      "meaning": "Second-step contact refresh."
+    },
+    {
+      "at": "8287AB",
+      "width": 2,
+      "bank": "82",
+      "target": "8289B2",
+      "use": "8287AA",
+      "meaning": "Probe materials after the first impact."
+    },
+    {
+      "at": "8287AE",
+      "width": 2,
+      "bank": "82",
+      "target": "828929",
+      "use": "8287AD",
+      "meaning": "First-step interpolation."
+    },
+    {
+      "at": "828804",
+      "width": 2,
+      "bank": "82",
+      "target": "828929",
+      "use": "828803",
+      "meaning": "Second-step or terminal interpolation."
+    },
+    {
+      "at": "8287DF",
+      "width": 3,
+      "bank": "84",
+      "target": "849086",
+      "use": "8287DE",
+      "meaning": "Sample the low nibble for a possible repeat."
+    },
+    {
+      "at": "80F911",
+      "width": 2,
+      "bank": "80",
+      "target": "80FA12",
+      "use": "80D55A",
+      "meaning": "Body ID $0F at $F8F3 plus $1E."
+    },
+    {
+      "at": "80FA13",
+      "width": 3,
+      "bank": "82",
+      "target": "829682",
+      "use": "80FA12",
+      "meaning": "Carrier controller."
+    },
+    {
+      "at": "829690",
+      "width": 2,
+      "bank": "82",
+      "target": "829696",
+      "use": "829684",
+      "meaning": "Byte offset $00. Body construction."
+    },
+    {
+      "at": "829692",
+      "width": 2,
+      "bank": "82",
+      "target": "829709",
+      "use": "829684",
+      "meaning": "Byte offset $02. Body update."
+    },
+    {
+      "at": "829694",
+      "width": 2,
+      "bank": "82",
+      "target": "829930",
+      "use": "829684",
+      "meaning": "Byte offset $04. Body release."
+    },
+    {
+      "at": "8296D2",
+      "width": 3,
+      "bank": "82",
+      "target": "828358",
+      "use": "8296D1",
+      "meaning": "Allocate the linked head."
+    },
+    {
+      "at": "80F7A5",
+      "width": 2,
+      "bank": "80",
+      "target": "80F821",
+      "use": "80D4FD",
+      "meaning": "Hostile ID $09 at $F793 plus $12."
+    },
+    {
+      "at": "80F822",
+      "width": 3,
+      "bank": "82",
+      "target": "82859B",
+      "use": "80F821",
+      "meaning": "Crusher head."
+    },
+    {
+      "at": "8285A7",
+      "width": 2,
+      "bank": "82",
+      "target": "8285AD",
+      "use": "8285A1",
+      "meaning": "Byte offset $00. Initialize."
+    },
+    {
+      "at": "8285A9",
+      "width": 2,
+      "bank": "82",
+      "target": "8285DB",
+      "use": "8285A1",
+      "meaning": "Byte offset $02. Update."
+    },
+    {
+      "at": "8285AB",
+      "width": 2,
+      "bank": "82",
+      "target": "8288A9",
+      "use": "8285A1",
+      "meaning": "Byte offset $04. Release head and links."
+    },
+    {
+      "at": "828653",
+      "width": 2,
+      "bank": "82",
+      "target": "82865D",
+      "use": "8285DD",
+      "meaning": "Byte offset $00. Initial attached phase."
+    },
+    {
+      "at": "828655",
+      "width": 2,
+      "bank": "82",
+      "target": "82866A",
+      "use": "8285DD",
+      "meaning": "Byte offset $02. Preparation."
+    },
+    {
+      "at": "828657",
+      "width": 2,
+      "bank": "82",
+      "target": "82871D",
+      "use": "8285DD",
+      "meaning": "Byte offset $04. Attached drill."
+    },
+    {
+      "at": "828659",
+      "width": 2,
+      "bank": "82",
+      "target": "82867B",
+      "use": "8285DD",
+      "meaning": "Byte offset $06. Termination."
+    },
+    {
+      "at": "82865B",
+      "width": 2,
+      "bank": "82",
+      "target": "828686",
+      "use": "8285DD",
+      "meaning": "Byte offset $08. Detached head path."
+    },
+    {
+      "at": "828722",
+      "width": 2,
+      "bank": "82",
+      "target": "828732",
+      "use": "82871F",
+      "meaning": "Byte offset $00. Arm."
+    },
+    {
+      "at": "828724",
+      "width": 2,
+      "bank": "82",
+      "target": "828749",
+      "use": "82871F",
+      "meaning": "Byte offset $02. Wait and allocate."
+    },
+    {
+      "at": "828726",
+      "width": 2,
+      "bank": "82",
+      "target": "828779",
+      "use": "82871F",
+      "meaning": "Byte offset $04. Initial descent."
+    },
+    {
+      "at": "828728",
+      "width": 2,
+      "bank": "82",
+      "target": "8287B0",
+      "use": "82871F",
+      "meaning": "Byte offset $06. Landing window."
+    },
+    {
+      "at": "82872A",
+      "width": 2,
+      "bank": "82",
+      "target": "828806",
+      "use": "82871F",
+      "meaning": "Byte offset $08. Retraction delay."
+    },
+    {
+      "at": "82872C",
+      "width": 2,
+      "bank": "82",
+      "target": "828822",
+      "use": "82871F",
+      "meaning": "Byte offset $0A. Retract."
+    },
+    {
+      "at": "82872E",
+      "width": 2,
+      "bank": "82",
+      "target": "828841",
+      "use": "82871F",
+      "meaning": "Byte offset $0C. Stay above the carrier."
+    },
+    {
+      "at": "828730",
+      "width": 2,
+      "bank": "82",
+      "target": "82884E",
+      "use": "82871F",
+      "meaning": "Byte offset $0E. Break the extended chain."
+    },
+    {
+      "at": "828762",
+      "width": 2,
+      "bank": "82",
+      "target": "8288D1",
+      "use": "828761",
+      "meaning": "Create the chain from bottom to top."
+    },
+    {
+      "at": "8288D5",
+      "width": 3,
+      "bank": "82",
+      "target": "8282D3",
+      "use": "8288D4",
+      "meaning": "Small actor search."
+    },
+    {
+      "at": "849684",
+      "width": 2,
+      "bank": "84",
+      "target": "8496B5",
+      "use": "849600",
+      "meaning": "Material $34 reaches the solid response."
+    },
+    {
+      "at": "849686",
+      "width": 2,
+      "bank": "84",
+      "target": "8496B5",
+      "use": "849600",
+      "meaning": "Material $35 reaches the solid response."
+    },
+    {
+      "at": "849688",
+      "width": 2,
+      "bank": "84",
+      "target": "8496B5",
+      "use": "849600",
+      "meaning": "Material $36 reaches the solid response."
+    },
+    {
+      "at": "849692",
+      "width": 2,
+      "bank": "84",
+      "target": "8496B5",
+      "use": "849600",
+      "meaning": "Material $3B reaches the solid response."
+    },
+    {
+      "at": "8491D9",
+      "width": 2,
+      "bank": "84",
+      "target": "8491ED",
+      "use": "8491D8",
+      "meaning": "Vertical choice after horizontal contact."
+    },
+    {
+      "at": "849273",
+      "width": 2,
+      "bank": "84",
+      "target": "8495C4",
+      "use": "849272",
+      "meaning": "First floor probe."
+    },
+    {
+      "at": "829768",
+      "width": 2,
+      "bank": "82",
+      "target": "829847",
+      "use": "829723",
+      "meaning": "Body phase four in the $9764 directory."
+    },
+    {
+      "at": "82984C",
+      "width": 2,
+      "bank": "82",
+      "target": "829858",
+      "use": "829849",
+      "meaning": "Byte offset $00. Save launch height."
+    },
+    {
+      "at": "82984E",
+      "width": 2,
+      "bank": "82",
+      "target": "82986F",
+      "use": "829849",
+      "meaning": "Byte offset $02. Shake and clear the signal."
+    },
+    {
+      "at": "829850",
+      "width": 2,
+      "bank": "82",
+      "target": "8298C1",
+      "use": "829849",
+      "meaning": "Byte offset $04. Read signal low byte."
+    },
+    {
+      "at": "829852",
+      "width": 2,
+      "bank": "82",
+      "target": "8298E8",
+      "use": "829849",
+      "meaning": "Byte offset $06. Rise to launch height."
+    },
+    {
+      "at": "829854",
+      "width": 2,
+      "bank": "82",
+      "target": "8298FF",
+      "use": "829849",
+      "meaning": "Byte offset $08. Wait for reattachment."
+    },
+    {
+      "at": "829856",
+      "width": 2,
+      "bank": "82",
+      "target": "82990C",
+      "use": "829849",
+      "meaning": "Byte offset $0A. Negative signal recovery."
+    },
+    {
+      "at": "82990D",
+      "width": 3,
+      "bank": "82",
+      "target": "8281B2",
+      "use": "82990C",
+      "meaning": "Body recovery acceleration has the opposite vertical sign from head descent."
+    }
+  ],
+  "gaps": [
+    "CrusherMotion.MoveHead subtracts 64 before moving, uses the sign of headFlightClock to pull the body, distinguishes step six when decrementing and then accepts terrain Airborne. Its Add method subtracts the signed short for any sign. The original helper always subtracts $FFxxxx. For zero or positive velocity the native delta is 256 pixels larger, modulo the coordinate width. A nonnegative transfer under the observed state transitions has not been demonstrated.",
+    "CrusherMotion.EndLanding decrements a short signal. The native landing decrements only the low byte, and the carrier tests that byte. The later crossing decrements a word and the word store of $000C at head +$03 also clears the horizontal fraction. These width differences alone do not establish a visible mismatch.",
+    "Static code and arithmetic checks only. The signed transfer comparison covers the normal falling range. The exact terrain path, random sequence, exhaustion of the head pool and timing in a gameplay capture remain untested. The terrain trace follows the direct solid response for relevant material codes. Other handlers can return different adjustments."
+  ]
+}

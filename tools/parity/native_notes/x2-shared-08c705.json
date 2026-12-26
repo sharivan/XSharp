@@ -1,0 +1,3516 @@
+{
+  "id": "x2-shared-08c705",
+  "game": "X2",
+  "title": "CF-0 linked-part commands and completion timing",
+  "summary": "Static X2 USA SHA-1 637079014421563283CDED6AEAA0604597B2E33C. All 32 direct long calls to $08C705 belong to five roles of type 3 ID $0E, Gigantic Mechaniloid CF-0. Three call sites choose between two selectors, making 35 distinct selections. The routine immediately distributes a variable-length control record to existing children. A separate advance call decrements the role timer before the role tests completion. The $90 command pairs selectors $19 and $1A. Both acknowledge after 111 advances because the second role compares only the low nibble. The same masked comparison matters for $12 and $15. In contrast, $1C and $1E loop every 33 and 32 advances with no match at the full-byte test. A new command can interrupt them.",
+  "sources": [
+    "docs/bosses/X2.md",
+    "docs/parity/native-dispatch/x2.md",
+    "docs/parity/native-code/x2/x2-service-08c690.md",
+    "EnemyExtractor/RomImage.cs"
+  ],
+  "blocks": [
+    {
+      "at": "08C705",
+      "count": 80,
+      "m": 8,
+      "x": 8,
+      "role": "Install a selector and distribute its first record. Widths below follow the setter route.",
+      "notes": {
+        "08C705": "Reviewed callers enter with A8 and 8-bit indexes. Save P before switching both widths to word. The separate bank save protects DBR.",
+        "08C709": "This scratch clear is immediately overwritten by a word store. Only the low selector byte is consumed at $08C72F.",
+        "08C714": "Zero-extended role +$10 is a byte offset into the linked-slot vector, already scaled.",
+        "08C71C": "Double the masked family number for a two-byte directory entry.",
+        "08C71E": "Explicit long read from $0885DD,X. Family zero resolves to $85DF.",
+        "08C729": "Set DBR to $08. The following two-byte DP indirect addresses use this bank.",
+        "08C732": "With A16 and a masked selector, ASL necessarily leaves C clear. TAY and LDA preserve it.",
+        "08C734": "Read the relative word at base plus twice the selector.",
+        "08C736": "Add the base with the known clear carry. Use the low word within bank $08.",
+        "08C73A": "The advance helper also enters here, either in A8 or A16, always with X16. SEP makes both routes A8.",
+        "08C73E": "Install dwell in role +$13.",
+        "08C746": "Header byte one is child count. The following clear zero-extends this scratch word.",
+        "08C74E": "Header byte two is the shared tag tested by callers.",
+        "08C752": "Advance the cursor by three bytes to the first child entry.",
+        "08C758": "Enter the loop without a zero-count test. Each pass consumes one slot pointer.",
+        "08C75B": "Read a word from long WRAM address $7FBE00 plus the running byte offset. X then becomes a low-WRAM child address.",
+        "08C764": "Copy the common tag to this child before the individual fields.",
+        "08C769": "Payload byte zero goes to child +$10.",
+        "08C773": "Payload byte one equal to $FF preserves child +$17. Other values replace it.",
+        "08C77C": "Add the role bias to payload byte two with a fresh clear carry. Only the low byte survives.",
+        "08C784": "Payload byte three overwrites child +$11 even after an optional group reset.",
+        "08C789": "Advance four bytes before the pair of little-endian words.",
+        "08C797": "Install payload bytes four and five at child +$1A.",
+        "08C7A0": "Install bytes six and seven at +$1C. The cursor already points past this entry.",
+        "08C7A3": "Increase the vector byte index by two while the control cursor advances by eight per child.",
+        "08C7A9": "Word decrement. Final count is zero for the reviewed positive counts.",
+        "08C7AC": "Continue writing slots until the count reaches zero. A zero header count would wrap on the first decrement.",
+        "08C7AE": "Restore the original DBR after all entries.",
+        "08C7AF": "PLP restores M, X width and the incoming flags including C and Z. Internal arithmetic supplies no success flag."
+      }
+    },
+    {
+      "at": "08C7B0",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Long return after distribution.",
+      "notes": {
+        "08C7B0": "Reviewed callers regain A8 X8. Registers are scratch. A contains the low byte of the last second word, X the low child address byte and Y three."
+      }
+    },
+    {
+      "at": "08C6DB",
+      "count": 6,
+      "m": 8,
+      "x": 8,
+      "role": "Advance a previously installed record.",
+      "notes": {
+        "08C6DB": "Save P and DBR. Set A8 X16.",
+        "08C6E1": "Decrement exactly once before testing. A starting zero wraps to 255.",
+        "08C6E3": "While positive or otherwise nonzero return through the shared restore without touching any child."
+      }
+    },
+    {
+      "at": "08C6E5",
+      "count": 16,
+      "m": 8,
+      "x": 16,
+      "role": "Expired dwell and cursor control.",
+      "notes": {
+        "08C6E8": "Use bank $08, as on the setter path.",
+        "08C6EB": "Restart at the role vector offset. No selector lookup is repeated.",
+        "08C6F3": "Nonzero next dwell continues immediately at the three-byte header reader.",
+        "08C6F5": "Zero signals a control extension. Widen A and clear carry.",
+        "08C6F7": "Skip two bytes. The displacement word is relative to its own address.",
+        "08C6FD": "Zero displacement returns without distributing another record. The timer remains zero and the cursor rests on this word.",
+        "08C6FF": "Add modulo 65536. INC and LDA left C clear after REP #$21.",
+        "08C703": "Install the destination in the same advance, before the role checks equality."
+      }
+    },
+    {
+      "at": "08C6D8",
+      "count": 2,
+      "m": 8,
+      "x": 16,
+      "role": "Advance early return, showing the continuing-dwell width.",
+      "notes": {
+        "08C6D8": "Restore DBR. The zero displacement branch reaches this same code with A16 instead.",
+        "08C6D9": "Restore the caller flags and widths."
+      }
+    },
+    {
+      "at": "08C6DA",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Early return to the role.",
+      "notes": {
+        "08C6DA": "The role reads memory after this RTL. Z is restored from the call site."
+      }
+    },
+    {
+      "at": "08C7B1",
+      "count": 30,
+      "m": 8,
+      "x": 8,
+      "role": "Build the child-address vector once per role.",
+      "notes": {
+        "08C7B2": "The two stacked bank bytes are both $06. This routine returns with DBR $06.",
+        "08C7C6": "Read the group-family displacement at $06A15D plus twice role +$16.",
+        "08C7CE": "Add twice the requested group, then obtain a second displacement relative to $06A15D.",
+        "08C7D2": "First byte counts nine-byte allocation entries.",
+        "08C7E1": "Role +$10 remembers the current free vector index before allocating.",
+        "08C7E5": "Leading byte is the allocator table offset. The reviewed groups use two or six.",
+        "08C7ED": "Allocator enters with A16 X16, returns A8 X16 and preserves the descriptor cursor in Y."
+      }
+    },
+    {
+      "at": "08C7F1",
+      "count": 45,
+      "m": 8,
+      "x": 16,
+      "role": "Record the allocated low-WRAM addresses.",
+      "notes": {
+        "08C7F1": "Nonzero allocator result rolls back the current group.",
+        "08C7F8": "A vector offset of $40 or more fails before claiming the candidate.",
+        "08C7FA": "Occupy this slot before assigning ID and parameter.",
+        "08C816": "At setup, combine the child attribute with the role byte.",
+        "08C82A": "Signed X offset is added to the role integer coordinate.",
+        "08C835": "Apply the Y offset independently.",
+        "08C841": "Increment the allocation cursor twice as a word. The tested starting range prevents a carry into the next byte.",
+        "08C84B": "Each $7FBE00 vector element is an absolute two-byte child address.",
+        "08C852": "More allocation entries restart at the first byte of the next specification.",
+        "08C854": "Pop the other $06 bank byte. Failure also reaches this instruction with both widths eight.",
+        "08C855": "Restore incoming P on either path."
+      }
+    },
+    {
+      "at": "08C856",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Allocation return.",
+      "notes": {
+        "08C856": "No distinct carry status is returned to the role."
+      }
+    },
+    {
+      "at": "08C857",
+      "count": 1,
+      "m": 8,
+      "x": 16,
+      "role": "Allocation failure.",
+      "notes": {
+        "08C857": "Rewind helper returns with A8 X8."
+      }
+    },
+    {
+      "at": "08C85A",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Undo this group reservation.",
+      "notes": {
+        "08C85C": "Reset the global allocation cursor to the starting role offset. The caller already changed its main state."
+      }
+    },
+    {
+      "at": "08C8D1",
+      "count": 13,
+      "m": 8,
+      "x": 16,
+      "role": "Release the partially built group.",
+      "notes": {
+        "08C8DE": "Compare the next vector offset to the allocation end.",
+        "08C8E1": "No more entries if equal, including first-allocation failure.",
+        "08C8E8": "Clear child status and mode in one word operation. The vector cell itself is not erased.",
+        "08C8F1": "Loop by word positions."
+      }
+    },
+    {
+      "at": "08C8F3",
+      "count": 2,
+      "m": 16,
+      "x": 16,
+      "role": "Group rewind return.",
+      "notes": {
+        "08C8F3": "Return to the bank-local failure handler with both widths eight."
+      }
+    },
+    {
+      "at": "00DA70",
+      "count": 2,
+      "m": 16,
+      "x": 16,
+      "role": "Choose the allocation pool.",
+      "notes": {
+        "00DA72": "The allocator code is already a byte offset into this program-bank word table."
+      }
+    },
+    {
+      "at": "00DA97",
+      "count": 13,
+      "m": 16,
+      "x": 16,
+      "role": "Pool $02 first-free search.",
+      "notes": {
+        "00DA9C": "Status and mode must both be zero.",
+        "00DA9F": "Success goes to the common Z-set return.",
+        "00DAAE": "Exhaustion leaves A8 equal to one, Z clear and X16."
+      }
+    },
+    {
+      "at": "00DAE5",
+      "count": 13,
+      "m": 16,
+      "x": 16,
+      "role": "Pool $06 first-free search.",
+      "notes": {
+        "00DAEA": "Status and mode must both be zero.",
+        "00DAED": "Success goes to the common Z-set return.",
+        "00DAFC": "Exhaustion leaves A8 equal to one, Z clear and X16."
+      }
+    },
+    {
+      "at": "00DAFF",
+      "count": 2,
+      "m": 16,
+      "x": 16,
+      "role": "Free slot return.",
+      "notes": {
+        "00DAFF": "Set Z while narrowing A and preserving a word-sized X and Y."
+      }
+    },
+    {
+      "at": "08C861",
+      "count": 55,
+      "m": 8,
+      "x": 8,
+      "role": "Optional reset of an existing group before selecting a command.",
+      "notes": {
+        "08C862": "Set data bank $06 and arrange the same bank for return.",
+        "08C87E": "Resolve the same group specification table as during allocation.",
+        "08C897": "Consume existing pointers in $7FBE00, without allocating new slots.",
+        "08C8A7": "The attribute combination here is overwritten by the following $08C784 store on a full group install.",
+        "08C8B5": "Reset integer X from role plus offset.",
+        "08C8C0": "Reset integer Y from role plus offset.",
+        "08C8CC": "Repeat for all children. The next specification is nine bytes later.",
+        "08C8CF": "Restore incoming status after returning DBR to $06."
+      }
+    },
+    {
+      "at": "08C8D0",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Reset return.",
+      "notes": {
+        "08C8D0": "The next selector immediate is byte-sized."
+      }
+    },
+    {
+      "at": "08C8F6",
+      "count": 26,
+      "m": 8,
+      "x": 8,
+      "role": "Translate child coordinates after command dispatch.",
+      "notes": {
+        "08C8FC": "Low A gives the fixed group size.",
+        "08C905": "Fetch each low-WRAM address from the role vector.",
+        "08C913": "Apply role X minus its preceding snapshot.",
+        "08C91F": "Apply the matching Y difference.",
+        "08C929": "Restore caller flags and widths."
+      }
+    },
+    {
+      "at": "08C92A",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Translation return.",
+      "notes": {
+        "08C92A": "The role tail jump returns directly to its long caller."
+      }
+    },
+    {
+      "at": "079329",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Actor $0E role entry.",
+      "notes": {
+        "07932B": "The role byte is an even offset into local words. Only the five branches that issue $08C705 are followed."
+      }
+    },
+    {
+      "at": "07A2D3",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Accept a new role command.",
+      "notes": {
+        "07A2D3": "Replace the even command offset.",
+        "07A2D5": "Reset its local start or wait phase, interrupting the prior command if necessary."
+      }
+    },
+    {
+      "at": "07A2D8",
+      "count": 16,
+      "m": 8,
+      "x": 8,
+      "role": "Apply owner motion to the role first.",
+      "notes": {
+        "07A2DB": "Word address of the owner.",
+        "07A2E7": "Move role by owner delta X.",
+        "07A2F3": "Apply owner delta Y.",
+        "07A2F5": "Restore saved P."
+      }
+    },
+    {
+      "at": "07A2F6",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Owner translation return.",
+      "notes": {
+        "07A2F6": "The immediate group count following this JSR uses A8."
+      }
+    },
+    {
+      "at": "079A68",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Role $02 mode dispatch.",
+      "notes": {
+        "079A6A": "A8 X8. The current role mode is already a byte offset."
+      }
+    },
+    {
+      "at": "079A73",
+      "count": 6,
+      "m": 8,
+      "x": 8,
+      "role": "Role $02 initial group.",
+      "notes": {
+        "079A75": "Set mode two before requesting slots.",
+        "079A79": "Clear family to zero for group lookup and command lookup.",
+        "079A7D": "Tail call the vector builder. Subsequent operation assumes 4 valid entries."
+      }
+    },
+    {
+      "at": "079A81",
+      "count": 5,
+      "m": 8,
+      "x": 8,
+      "role": "Role $02 admission.",
+      "notes": {
+        "079A84": "A clear defeat byte permits command handling.",
+        "079A8A": "Bypass command processing on transition to defeat."
+      }
+    },
+    {
+      "at": "079A8C",
+      "count": 13,
+      "m": 8,
+      "x": 8,
+      "role": "Role $02 command selection.",
+      "notes": {
+        "079A8C": "Role mailbox. Bit seven indicates a new request.",
+        "079A8F": "Otherwise continue the previously selected command.",
+        "079A93": "Latch the low seven bits and reset phase.",
+        "079A98": "Consume the high request bit only.",
+        "079A9D": "Index program-bank words by +$02. The command routine returns by RTS.",
+        "079AAA": "Tail call child translation with fixed count 4."
+      }
+    },
+    {
+      "at": "079AC2",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Inactive command return.",
+      "notes": {
+        "079AC2": "This entry immediately returns. It can share the final RTS of a setup path."
+      }
+    },
+    {
+      "at": "079B8D",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Role $04 mode dispatch.",
+      "notes": {
+        "079B8F": "A8 X8. The current role mode is already a byte offset."
+      }
+    },
+    {
+      "at": "079B98",
+      "count": 7,
+      "m": 8,
+      "x": 8,
+      "role": "Role $04 initial group.",
+      "notes": {
+        "079B9A": "Set mode two before requesting slots.",
+        "079BA0": "Clear family to zero for group lookup and command lookup.",
+        "079BA4": "Tail call the vector builder. Subsequent operation assumes 4 valid entries."
+      }
+    },
+    {
+      "at": "079BA8",
+      "count": 5,
+      "m": 8,
+      "x": 8,
+      "role": "Role $04 admission.",
+      "notes": {
+        "079BAB": "A clear defeat byte permits command handling.",
+        "079BB1": "Bypass command processing on transition to defeat."
+      }
+    },
+    {
+      "at": "079BB3",
+      "count": 13,
+      "m": 8,
+      "x": 8,
+      "role": "Role $04 command selection.",
+      "notes": {
+        "079BB3": "Role mailbox. Bit seven indicates a new request.",
+        "079BB6": "Otherwise continue the previously selected command.",
+        "079BBA": "Latch the low seven bits and reset phase.",
+        "079BBF": "Consume the high request bit only.",
+        "079BC4": "Index program-bank words by +$02. The command routine returns by RTS.",
+        "079BD1": "Tail call child translation with fixed count 4."
+      }
+    },
+    {
+      "at": "079BE9",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Inactive command return.",
+      "notes": {
+        "079BE9": "This entry immediately returns. It can share the final RTS of a setup path."
+      }
+    },
+    {
+      "at": "079CB5",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Role $06 mode dispatch.",
+      "notes": {
+        "079CB7": "A8 X8. The current role mode is already a byte offset."
+      }
+    },
+    {
+      "at": "079CC0",
+      "count": 6,
+      "m": 8,
+      "x": 8,
+      "role": "Role $06 initial group.",
+      "notes": {
+        "079CC2": "Set mode two before requesting slots.",
+        "079CC6": "Clear family to zero for group lookup and command lookup.",
+        "079CCA": "Tail call the vector builder. Subsequent operation assumes 5 valid entries."
+      }
+    },
+    {
+      "at": "079CCE",
+      "count": 5,
+      "m": 8,
+      "x": 8,
+      "role": "Role $06 admission.",
+      "notes": {
+        "079CD1": "A clear defeat byte permits command handling.",
+        "079CD7": "Bypass command processing on transition to defeat."
+      }
+    },
+    {
+      "at": "079CD9",
+      "count": 11,
+      "m": 8,
+      "x": 8,
+      "role": "Role $06 command selection.",
+      "notes": {
+        "079CD9": "Role mailbox. Bit seven indicates a new request.",
+        "079CDC": "Otherwise continue the previously selected command.",
+        "079CE0": "Latch the low seven bits and reset phase.",
+        "079CE5": "Consume the high request bit only.",
+        "079CEA": "Index program-bank words by +$02. The command routine returns by RTS.",
+        "079CF2": "Tail call child translation with fixed count 5."
+      }
+    },
+    {
+      "at": "079D0E",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Inactive command return.",
+      "notes": {
+        "079D0E": "This entry immediately returns. It can share the final RTS of a setup path."
+      }
+    },
+    {
+      "at": "079E01",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Role $08 mode dispatch.",
+      "notes": {
+        "079E03": "A8 X8. The current role mode is already a byte offset."
+      }
+    },
+    {
+      "at": "079E0C",
+      "count": 7,
+      "m": 8,
+      "x": 8,
+      "role": "Role $08 initial group.",
+      "notes": {
+        "079E0E": "Set mode two before requesting slots.",
+        "079E14": "Clear family to zero for group lookup and command lookup.",
+        "079E18": "Tail call the vector builder. Subsequent operation assumes 5 valid entries."
+      }
+    },
+    {
+      "at": "079E1C",
+      "count": 5,
+      "m": 8,
+      "x": 8,
+      "role": "Role $08 admission.",
+      "notes": {
+        "079E1F": "A clear defeat byte permits command handling.",
+        "079E25": "Bypass command processing on transition to defeat."
+      }
+    },
+    {
+      "at": "079E27",
+      "count": 11,
+      "m": 8,
+      "x": 8,
+      "role": "Role $08 command selection.",
+      "notes": {
+        "079E27": "Role mailbox. Bit seven indicates a new request.",
+        "079E2A": "Otherwise continue the previously selected command.",
+        "079E2E": "Latch the low seven bits and reset phase.",
+        "079E33": "Consume the high request bit only.",
+        "079E38": "Index program-bank words by +$02. The command routine returns by RTS.",
+        "079E40": "Tail call child translation with fixed count 5."
+      }
+    },
+    {
+      "at": "079E5C",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Inactive command return.",
+      "notes": {
+        "079E5C": "This entry immediately returns. It can share the final RTS of a setup path."
+      }
+    },
+    {
+      "at": "07A20E",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Role $0C mode dispatch.",
+      "notes": {
+        "07A210": "A8 X8. The current role mode is already a byte offset."
+      }
+    },
+    {
+      "at": "07A219",
+      "count": 7,
+      "m": 8,
+      "x": 8,
+      "role": "Role $0C initial group.",
+      "notes": {
+        "07A21B": "Set mode two before requesting slots.",
+        "07A221": "Clear family to zero for group lookup and command lookup.",
+        "07A225": "Tail call the vector builder. Subsequent operation assumes 2 valid entries."
+      }
+    },
+    {
+      "at": "07A229",
+      "count": 5,
+      "m": 8,
+      "x": 8,
+      "role": "Role $0C admission.",
+      "notes": {
+        "07A22C": "A clear defeat byte permits command handling.",
+        "07A232": "Bypass command processing on transition to defeat."
+      }
+    },
+    {
+      "at": "07A234",
+      "count": 11,
+      "m": 8,
+      "x": 8,
+      "role": "Role $0C command selection.",
+      "notes": {
+        "07A234": "Role mailbox. Bit seven indicates a new request.",
+        "07A237": "Otherwise continue the previously selected command.",
+        "07A23B": "Latch the low seven bits and reset phase.",
+        "07A240": "Consume the high request bit only.",
+        "07A245": "Index program-bank words by +$02. The command routine returns by RTS.",
+        "07A24D": "Tail call child translation with fixed count 2."
+      }
+    },
+    {
+      "at": "07A269",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Inactive command return.",
+      "notes": {
+        "07A269": "This entry immediately returns. It can share the final RTS of a setup path."
+      }
+    },
+    {
+      "at": "079AF4",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Choose start or wait.",
+      "notes": {
+        "079AF6": "Use phase zero for the start and two for each subsequent advance."
+      }
+    },
+    {
+      "at": "079AFD",
+      "count": 7,
+      "m": 8,
+      "x": 8,
+      "role": "Install the role control record.",
+      "notes": {
+        "079AFD": "Commit the wait phase before installing the first record.",
+        "079B09": "Role $02 command $02 selects $00 at $08862B, 55 advances to the first comparison match.",
+        "079B0D": "No advance or result-flag branch on this visit.",
+        "079B03": "Rebase existing slots with group 0. The helper returns A8 X8."
+      }
+    },
+    {
+      "at": "079B22",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Choose start or wait.",
+      "notes": {
+        "079B24": "Use phase zero for the start and two for each subsequent advance."
+      }
+    },
+    {
+      "at": "079B2B",
+      "count": 7,
+      "m": 8,
+      "x": 8,
+      "role": "Install the role control record.",
+      "notes": {
+        "079B2B": "Commit the wait phase before installing the first record.",
+        "079B37": "Role $02 command $04 selects $02 at $08874B, 63 advances to the first comparison match.",
+        "079B3B": "No advance or result-flag branch on this visit.",
+        "079B31": "Rebase existing slots with group 0. The helper returns A8 X8."
+      }
+    },
+    {
+      "at": "079B56",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Choose start or wait.",
+      "notes": {
+        "079B58": "Use phase zero for the start and two for each subsequent advance."
+      }
+    },
+    {
+      "at": "079B5F",
+      "count": 5,
+      "m": 8,
+      "x": 8,
+      "role": "Install the role control record.",
+      "notes": {
+        "079B5F": "Commit the wait phase before installing the first record.",
+        "079B65": "Role $02 command $06 selects $04 at $08886F, 63 advances to the first comparison match.",
+        "079B69": "No advance or result-flag branch on this visit."
+      }
+    },
+    {
+      "at": "079B6A",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Choose start or wait.",
+      "notes": {
+        "079B6C": "Use phase zero for the start and two for each subsequent advance."
+      }
+    },
+    {
+      "at": "079B73",
+      "count": 7,
+      "m": 8,
+      "x": 8,
+      "role": "Install the role control record.",
+      "notes": {
+        "079B73": "Commit the wait phase before installing the first record.",
+        "079B7F": "Role $02 command $08 selects $0A at $088A23, 23 advances to the first comparison match.",
+        "079B83": "No advance or result-flag branch on this visit.",
+        "079B79": "Rebase existing slots with group 0. The helper returns A8 X8."
+      }
+    },
+    {
+      "at": "079B3C",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Choose start or wait.",
+      "notes": {
+        "079B3E": "Use phase zero for the start and two for each subsequent advance."
+      }
+    },
+    {
+      "at": "079B45",
+      "count": 7,
+      "m": 8,
+      "x": 8,
+      "role": "Install the role control record.",
+      "notes": {
+        "079B45": "Commit the wait phase before installing the first record.",
+        "079B51": "Role $02 command $0A selects $06 at $088825, 63 advances to the first comparison match.",
+        "079B55": "No advance or result-flag branch on this visit.",
+        "079B4B": "Rebase existing slots with group 1. The helper returns A8 X8."
+      }
+    },
+    {
+      "at": "079AC3",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Choose start or wait.",
+      "notes": {
+        "079AC5": "Use phase zero for the start and two for each subsequent advance."
+      }
+    },
+    {
+      "at": "079ACC",
+      "count": 7,
+      "m": 8,
+      "x": 8,
+      "role": "Install the role control record.",
+      "notes": {
+        "079ACC": "Commit the wait phase before installing the first record.",
+        "079AD8": "Role $02 command $0C selects $18 at $088D8C, 63 advances to the first comparison match.",
+        "079ADC": "No advance or result-flag branch on this visit.",
+        "079AD2": "Rebase existing slots with group 5. The helper returns A8 X8."
+      }
+    },
+    {
+      "at": "079B0E",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Choose start or wait.",
+      "notes": {
+        "079B10": "Use phase zero for the start and two for each subsequent advance."
+      }
+    },
+    {
+      "at": "079B17",
+      "count": 5,
+      "m": 8,
+      "x": 8,
+      "role": "Install the role control record.",
+      "notes": {
+        "079B17": "Commit the wait phase before installing the first record.",
+        "079B1D": "Role $02 command $0E selects $0C at $088AB7, 7 advances to the first comparison match.",
+        "079B21": "No advance or result-flag branch on this visit."
+      }
+    },
+    {
+      "at": "079C1B",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Choose start or wait.",
+      "notes": {
+        "079C1D": "Use phase zero for the start and two for each subsequent advance."
+      }
+    },
+    {
+      "at": "079C24",
+      "count": 7,
+      "m": 8,
+      "x": 8,
+      "role": "Install the role control record.",
+      "notes": {
+        "079C24": "Commit the wait phase before installing the first record.",
+        "079C30": "Role $04 command $02 selects $01 at $0886BB, 55 advances to the first comparison match.",
+        "079C34": "No advance or result-flag branch on this visit.",
+        "079C2A": "Rebase existing slots with group 1. The helper returns A8 X8."
+      }
+    },
+    {
+      "at": "079C49",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Choose start or wait.",
+      "notes": {
+        "079C4B": "Use phase zero for the start and two for each subsequent advance."
+      }
+    },
+    {
+      "at": "079C52",
+      "count": 7,
+      "m": 8,
+      "x": 8,
+      "role": "Install the role control record.",
+      "notes": {
+        "079C52": "Commit the wait phase before installing the first record.",
+        "079C5E": "Role $04 command $04 selects $03 at $0887DB, 63 advances to the first comparison match.",
+        "079C62": "No advance or result-flag branch on this visit.",
+        "079C58": "Rebase existing slots with group 1. The helper returns A8 X8."
+      }
+    },
+    {
+      "at": "079C7D",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Choose start or wait.",
+      "notes": {
+        "079C7F": "Use phase zero for the start and two for each subsequent advance."
+      }
+    },
+    {
+      "at": "079C86",
+      "count": 5,
+      "m": 8,
+      "x": 8,
+      "role": "Install the role control record.",
+      "notes": {
+        "079C86": "Commit the wait phase before installing the first record.",
+        "079C8C": "Role $04 command $06 selects $05 at $0888B9, 63 advances to the first comparison match.",
+        "079C90": "No advance or result-flag branch on this visit."
+      }
+    },
+    {
+      "at": "079C91",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Choose start or wait.",
+      "notes": {
+        "079C93": "Use phase zero for the start and two for each subsequent advance."
+      }
+    },
+    {
+      "at": "079C9A",
+      "count": 7,
+      "m": 8,
+      "x": 8,
+      "role": "Install the role control record.",
+      "notes": {
+        "079C9A": "Commit the wait phase before installing the first record.",
+        "079CA6": "Role $04 command $08 selects $09 at $088A6D, 23 advances to the first comparison match.",
+        "079CAA": "No advance or result-flag branch on this visit.",
+        "079CA0": "Rebase existing slots with group 1. The helper returns A8 X8."
+      }
+    },
+    {
+      "at": "079C63",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Choose start or wait.",
+      "notes": {
+        "079C65": "Use phase zero for the start and two for each subsequent advance."
+      }
+    },
+    {
+      "at": "079C6C",
+      "count": 7,
+      "m": 8,
+      "x": 8,
+      "role": "Install the role control record.",
+      "notes": {
+        "079C6C": "Commit the wait phase before installing the first record.",
+        "079C78": "Role $04 command $0A selects $07 at $088903, 63 advances to the first comparison match.",
+        "079C7C": "No advance or result-flag branch on this visit.",
+        "079C72": "Rebase existing slots with group 0. The helper returns A8 X8."
+      }
+    },
+    {
+      "at": "079BEA",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Choose start or wait.",
+      "notes": {
+        "079BEC": "Use phase zero for the start and two for each subsequent advance."
+      }
+    },
+    {
+      "at": "079BF3",
+      "count": 7,
+      "m": 8,
+      "x": 8,
+      "role": "Install the role control record.",
+      "notes": {
+        "079BF3": "Commit the wait phase before installing the first record.",
+        "079BFF": "Role $04 command $0C selects $17 at $088D42, 63 advances to the first comparison match.",
+        "079C03": "No advance or result-flag branch on this visit.",
+        "079BF9": "Rebase existing slots with group 1. The helper returns A8 X8."
+      }
+    },
+    {
+      "at": "079C35",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Choose start or wait.",
+      "notes": {
+        "079C37": "Use phase zero for the start and two for each subsequent advance."
+      }
+    },
+    {
+      "at": "079C3E",
+      "count": 5,
+      "m": 8,
+      "x": 8,
+      "role": "Install the role control record.",
+      "notes": {
+        "079C3E": "Commit the wait phase before installing the first record.",
+        "079C44": "Role $04 command $0E selects $0B at $088B01, 7 advances to the first comparison match.",
+        "079C48": "No advance or result-flag branch on this visit."
+      }
+    },
+    {
+      "at": "079DC4",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Choose start or wait.",
+      "notes": {
+        "079DC6": "Use phase zero for the start and two for each subsequent advance."
+      }
+    },
+    {
+      "at": "079DCD",
+      "count": 7,
+      "m": 8,
+      "x": 8,
+      "role": "Install the role control record.",
+      "notes": {
+        "079DCD": "Commit the wait phase before installing the first record.",
+        "079DD9": "Role $06 command $04 selects $0D at $088B4B, 63 advances to the first comparison match.",
+        "079DDD": "No advance or result-flag branch on this visit.",
+        "079DD3": "Rebase existing slots with group 2. The helper returns A8 X8."
+      }
+    },
+    {
+      "at": "079D3A",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Choose start or wait.",
+      "notes": {
+        "079D3C": "Use phase zero for the start and two for each subsequent advance."
+      }
+    },
+    {
+      "at": "079D43",
+      "count": 7,
+      "m": 8,
+      "x": 8,
+      "role": "Install the role control record.",
+      "notes": {
+        "079D43": "Commit the wait phase before installing the first record.",
+        "079D4F": "Role $06 command $08 selects $24 at $08939F, 23 advances to the first comparison match.",
+        "079D53": "No advance or result-flag branch on this visit.",
+        "079D49": "Rebase existing slots with group 2. The helper returns A8 X8."
+      }
+    },
+    {
+      "at": "079DDE",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Choose start or wait.",
+      "notes": {
+        "079DE0": "Use phase zero for the start and two for each subsequent advance."
+      }
+    },
+    {
+      "at": "079DE7",
+      "count": 7,
+      "m": 8,
+      "x": 8,
+      "role": "Install the role control record.",
+      "notes": {
+        "079DE7": "Commit the wait phase before installing the first record.",
+        "079DF3": "Role $06 command $0A selects $0F at $088BD4, 63 advances to the first comparison match.",
+        "079DF7": "No advance or result-flag branch on this visit.",
+        "079DED": "Rebase existing slots with group 6. The helper returns A8 X8."
+      }
+    },
+    {
+      "at": "079DAA",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Choose start or wait.",
+      "notes": {
+        "079DAC": "Use phase zero for the start and two for each subsequent advance."
+      }
+    },
+    {
+      "at": "079DB3",
+      "count": 7,
+      "m": 8,
+      "x": 8,
+      "role": "Install the role control record.",
+      "notes": {
+        "079DB3": "Commit the wait phase before installing the first record.",
+        "079DBF": "Role $06 command $0C selects $14 at $088CBA, 63 advances to the first comparison match.",
+        "079DC3": "No advance or result-flag branch on this visit.",
+        "079DB9": "Rebase existing slots with group 7. The helper returns A8 X8."
+      }
+    },
+    {
+      "at": "079D0F",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Choose start or wait.",
+      "notes": {
+        "079D11": "Use phase zero for the start and two for each subsequent advance."
+      }
+    },
+    {
+      "at": "079D18",
+      "count": 5,
+      "m": 8,
+      "x": 8,
+      "role": "Install the role control record.",
+      "notes": {
+        "079D18": "Commit the wait phase before installing the first record.",
+        "079D1E": "Role $06 command $0E selects $25 at $0893F9, 7 advances to the first comparison match.",
+        "079D22": "No advance or result-flag branch on this visit."
+      }
+    },
+    {
+      "at": "079D90",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Choose start or wait.",
+      "notes": {
+        "079D92": "Use phase zero for the start and two for each subsequent advance."
+      }
+    },
+    {
+      "at": "079D99",
+      "count": 7,
+      "m": 8,
+      "x": 8,
+      "role": "Install the role control record.",
+      "notes": {
+        "079D99": "Commit the wait phase before installing the first record.",
+        "079DA5": "Role $06 command $10 selects $19 at $088DD6, 111 advances to the first comparison match.",
+        "079DA9": "No advance or result-flag branch on this visit.",
+        "079D9F": "Rebase existing slots with group 7. The helper returns A8 X8."
+      }
+    },
+    {
+      "at": "079D76",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Choose start or wait.",
+      "notes": {
+        "079D78": "Use phase zero for the start and two for each subsequent advance."
+      }
+    },
+    {
+      "at": "079D7F",
+      "count": 7,
+      "m": 8,
+      "x": 8,
+      "role": "Install the role control record.",
+      "notes": {
+        "079D7F": "Commit the wait phase before installing the first record.",
+        "079D8B": "Role $06 command $12 selects $1B at $088F61, 95 advances to the first comparison match.",
+        "079D8F": "No advance or result-flag branch on this visit.",
+        "079D85": "Rebase existing slots with group 2. The helper returns A8 X8."
+      }
+    },
+    {
+      "at": "079D54",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Choose start or wait.",
+      "notes": {
+        "079D56": "Use phase zero for the start and two for each subsequent advance."
+      }
+    },
+    {
+      "at": "079D5D",
+      "count": 11,
+      "m": 8,
+      "x": 8,
+      "role": "Install the role control record.",
+      "notes": {
+        "079D5D": "Commit the wait phase before installing the first record.",
+        "079D71": "Role $06 command $14 selects $1C at $089092, 33-advance loop with no full-byte match. Role $06 command $16 selects $1E at $089171, 32-advance loop with no full-byte match.",
+        "079D75": "No advance or result-flag branch on this visit.",
+        "079D63": "Rebase existing slots with group 2. The helper returns A8 X8.",
+        "079D6D": "Command $14 keeps the first immediate. Command $16 loads the next immediate."
+      }
+    },
+    {
+      "at": "079F0A",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Choose start or wait.",
+      "notes": {
+        "079F0C": "Use phase zero for the start and two for each subsequent advance."
+      }
+    },
+    {
+      "at": "079F13",
+      "count": 7,
+      "m": 8,
+      "x": 8,
+      "role": "Install the role control record.",
+      "notes": {
+        "079F13": "Commit the wait phase before installing the first record.",
+        "079F1F": "Role $08 command $04 selects $0E at $088BA5, 63 advances to the first comparison match.",
+        "079F23": "No advance or result-flag branch on this visit.",
+        "079F19": "Rebase existing slots with group 3. The helper returns A8 X8."
+      }
+    },
+    {
+      "at": "079E88",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Choose start or wait.",
+      "notes": {
+        "079E8A": "Use phase zero for the start and two for each subsequent advance."
+      }
+    },
+    {
+      "at": "079E91",
+      "count": 7,
+      "m": 8,
+      "x": 8,
+      "role": "Install the role control record.",
+      "notes": {
+        "079E91": "Commit the wait phase before installing the first record.",
+        "079E9D": "Role $08 command $08 selects $22 at $089316, 23 advances to the first comparison match.",
+        "079EA1": "No advance or result-flag branch on this visit.",
+        "079E97": "Rebase existing slots with group 3. The helper returns A8 X8."
+      }
+    },
+    {
+      "at": "079F24",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Choose start or wait.",
+      "notes": {
+        "079F26": "Use phase zero for the start and two for each subsequent advance."
+      }
+    },
+    {
+      "at": "079F2D",
+      "count": 7,
+      "m": 8,
+      "x": 8,
+      "role": "Install the role control record.",
+      "notes": {
+        "079F2D": "Commit the wait phase before installing the first record.",
+        "079F39": "Role $08 command $0A selects $12 at $088C61, 63 advances to the first comparison match.",
+        "079F3D": "No advance or result-flag branch on this visit.",
+        "079F33": "Rebase existing slots with group 7. The helper returns A8 X8."
+      }
+    },
+    {
+      "at": "079EF0",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Choose start or wait.",
+      "notes": {
+        "079EF2": "Use phase zero for the start and two for each subsequent advance."
+      }
+    },
+    {
+      "at": "079EF9",
+      "count": 7,
+      "m": 8,
+      "x": 8,
+      "role": "Install the role control record.",
+      "notes": {
+        "079EF9": "Commit the wait phase before installing the first record.",
+        "079F05": "Role $08 command $0C selects $15 at $088CE9, 63 advances to the first comparison match.",
+        "079F09": "No advance or result-flag branch on this visit.",
+        "079EFF": "Rebase existing slots with group 6. The helper returns A8 X8."
+      }
+    },
+    {
+      "at": "079E5D",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Choose start or wait.",
+      "notes": {
+        "079E5F": "Use phase zero for the start and two for each subsequent advance."
+      }
+    },
+    {
+      "at": "079E66",
+      "count": 5,
+      "m": 8,
+      "x": 8,
+      "role": "Install the role control record.",
+      "notes": {
+        "079E66": "Commit the wait phase before installing the first record.",
+        "079E6C": "Role $08 command $0E selects $23 at $089370, 7 advances to the first comparison match.",
+        "079E70": "No advance or result-flag branch on this visit."
+      }
+    },
+    {
+      "at": "079EC4",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Branch to the wait phase.",
+      "notes": {
+        "079EC6": "Any nonzero phase branches directly to $079ED7."
+      }
+    },
+    {
+      "at": "079EC8",
+      "count": 6,
+      "m": 8,
+      "x": 8,
+      "role": "Install the role control record.",
+      "notes": {
+        "079EC8": "Commit the wait phase before installing the first record.",
+        "079ED2": "Role $08 command $10 selects $1A at $088F07, 111 advances to the first comparison match.",
+        "079ED6": "No advance or result-flag branch on this visit.",
+        "079ECC": "Rebase existing slots with group 6. The helper returns A8 X8."
+      }
+    },
+    {
+      "at": "079EA2",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Choose start or wait.",
+      "notes": {
+        "079EA4": "Use phase zero for the start and two for each subsequent advance."
+      }
+    },
+    {
+      "at": "079EAB",
+      "count": 11,
+      "m": 8,
+      "x": 8,
+      "role": "Install the role control record.",
+      "notes": {
+        "079EAB": "Commit the wait phase before installing the first record.",
+        "079EBF": "Role $08 command $14 selects $1D at $089117, 31 advances to the first comparison match. Role $08 command $16 selects $1F at $0891CB, 32 advances to the first comparison match.",
+        "079EC3": "No advance or result-flag branch on this visit.",
+        "079EB1": "Rebase existing slots with group 3. The helper returns A8 X8.",
+        "079EBB": "Command $14 keeps the first immediate. Command $16 loads the next immediate."
+      }
+    },
+    {
+      "at": "07A2B0",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Choose start or wait.",
+      "notes": {
+        "07A2B2": "Use phase zero for the start and two for each subsequent advance."
+      }
+    },
+    {
+      "at": "07A2B9",
+      "count": 7,
+      "m": 8,
+      "x": 8,
+      "role": "Install the role control record.",
+      "notes": {
+        "07A2B9": "Commit the wait phase before installing the first record.",
+        "07A2C5": "Role $0C command $04 selects $13 at $088C90, 63 advances to the first comparison match.",
+        "07A2C9": "No advance or result-flag branch on this visit.",
+        "07A2BF": "Rebase existing slots with group 4. The helper returns A8 X8."
+      }
+    },
+    {
+      "at": "07A29C",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Choose start or wait.",
+      "notes": {
+        "07A29E": "Use phase zero for the start and two for each subsequent advance."
+      }
+    },
+    {
+      "at": "07A2A5",
+      "count": 5,
+      "m": 8,
+      "x": 8,
+      "role": "Install the role control record.",
+      "notes": {
+        "07A2A5": "Commit the wait phase before installing the first record.",
+        "07A2AB": "Role $0C command $0C selects $16 at $088D18, 63 advances to the first comparison match.",
+        "07A2AF": "No advance or result-flag branch on this visit."
+      }
+    },
+    {
+      "at": "07A26A",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Branch to the wait phase.",
+      "notes": {
+        "07A26C": "Any nonzero phase branches directly to $07A285."
+      }
+    },
+    {
+      "at": "07A26E",
+      "count": 10,
+      "m": 8,
+      "x": 8,
+      "role": "Install the role control record.",
+      "notes": {
+        "07A26E": "Commit the wait phase before installing the first record.",
+        "07A280": "Role $0C command $14 selects $20 at $089250, 32 advances to the first comparison match. Role $0C command $16 selects $21 at $0892B3, 32 advances to the first comparison match.",
+        "07A284": "No advance or result-flag branch on this visit.",
+        "07A272": "Rebase existing slots with group 4. The helper returns A8 X8.",
+        "07A27C": "Command $14 keeps the first immediate. Command $16 loads the next immediate."
+      }
+    },
+    {
+      "at": "079ADD",
+      "count": 10,
+      "m": 8,
+      "x": 8,
+      "role": "Completion test for bit $04.",
+      "notes": {
+        "079ADD": "Advance before comparing. A8 X8 and carry are restored before the next load.",
+        "079AE5": "Inequality keeps the current command and phase.",
+        "079AE7": "On a match clear command, phase and the role mailbox.",
+        "079AF0": "Acknowledge by ORing bit $04 into $1F53."
+      }
+    },
+    {
+      "at": "079C04",
+      "count": 10,
+      "m": 8,
+      "x": 8,
+      "role": "Completion test for bit $08.",
+      "notes": {
+        "079C04": "Advance before comparing. A8 X8 and carry are restored before the next load.",
+        "079C0C": "Inequality keeps the current command and phase.",
+        "079C0E": "On a match clear command, phase and the role mailbox.",
+        "079C17": "Acknowledge by ORing bit $08 into $1F53."
+      }
+    },
+    {
+      "at": "079D23",
+      "count": 10,
+      "m": 8,
+      "x": 8,
+      "role": "Completion test for bit $01.",
+      "notes": {
+        "079D23": "Advance before comparing. A8 X8 and carry are restored before the next load.",
+        "079D2B": "Inequality keeps the current command and phase.",
+        "079D2D": "On a match clear command, phase and the role mailbox.",
+        "079D36": "Acknowledge by ORing bit $01 into $1F53."
+      }
+    },
+    {
+      "at": "079E71",
+      "count": 10,
+      "m": 8,
+      "x": 8,
+      "role": "Completion test for bit $02.",
+      "notes": {
+        "079E71": "Advance before comparing. A8 X8 and carry are restored before the next load.",
+        "079E79": "Inequality keeps the current command and phase.",
+        "079E7B": "On a match clear command, phase and the role mailbox.",
+        "079E84": "Acknowledge by ORing bit $02 into $1F53."
+      }
+    },
+    {
+      "at": "079ED7",
+      "count": 11,
+      "m": 8,
+      "x": 8,
+      "role": "Completion test for bit $02.",
+      "notes": {
+        "079ED7": "Advance before comparing. A8 X8 and carry are restored before the next load.",
+        "079EE1": "Inequality keeps the current command and phase.",
+        "079EE3": "On a match clear command, phase and the role mailbox.",
+        "079EEC": "Acknowledge by ORing bit $02 into $1F53.",
+        "079EDD": "For selectors $12, $15 and $1A compare only the low nibble. A tag of $81 thus matches one."
+      }
+    },
+    {
+      "at": "07A285",
+      "count": 10,
+      "m": 8,
+      "x": 8,
+      "role": "Completion test for bit $20.",
+      "notes": {
+        "07A285": "Advance before comparing. A8 X8 and carry are restored before the next load.",
+        "07A28D": "Inequality keeps the current command and phase.",
+        "07A28F": "On a match clear command, phase and the role mailbox.",
+        "07A298": "Acknowledge by ORing bit $20 into $1F53."
+      }
+    },
+    {
+      "at": "07970B",
+      "count": 8,
+      "m": 8,
+      "x": 8,
+      "role": "Paired role command example.",
+      "notes": {
+        "079711": "Reset acknowledgements before posting.",
+        "079716": "$90 selects command $10 in role $08, hence selector $1A.",
+        "079719": "The same mailbox value in role $06 selects $19."
+      }
+    },
+    {
+      "at": "07971D",
+      "count": 6,
+      "m": 8,
+      "x": 8,
+      "role": "Paired completion mask.",
+      "notes": {
+        "079720": "Require both low bits. Each is locally available after 111 uninterrupted advance calls.",
+        "079724": "Keep waiting if either acknowledgement is missing."
+      }
+    },
+    {
+      "at": "07972B",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Paired wait return.",
+      "notes": {
+        "07972B": "Return to the owner without replacing its command."
+      }
+    },
+    {
+      "at": "07A060",
+      "count": 26,
+      "m": 8,
+      "x": 8,
+      "role": "A different role can replace commands in flight.",
+      "notes": {
+        "07A068": "Post command $14 to roles $06, $08 and $0C.",
+        "07A07B": "Player X at or beyond the role leaves those requests intact.",
+        "07A07F": "Otherwise overwrite all three mailboxes with command $16.",
+        "07A091": "Return to byte indexes.",
+        "07A099": "This role uses the separate $08C690 service."
+      }
+    }
+  ],
+  "fields": [
+    {
+      "base": "Role direct page",
+      "offset": "+$02",
+      "size": 1,
+      "meaning": "Command byte offset from mailbox low seven bits. Receipt also resets phase.",
+      "refs": [
+        "07A2D3",
+        "079A9B",
+        "079AE7",
+        "079D69"
+      ]
+    },
+    {
+      "base": "Role direct page",
+      "offset": "+$03",
+      "size": 1,
+      "meaning": "Per-command phase. Most handlers use zero and two. Two branch-based handlers increment it and test for nonzero instead.",
+      "refs": [
+        "07A2D5",
+        "079AC3",
+        "079ACE",
+        "079EC8",
+        "07A26E"
+      ]
+    },
+    {
+      "base": "Role direct page",
+      "offset": "+$0B",
+      "size": 1,
+      "meaning": "Role selector. Five consumers have raw values $02, $04, $06, $08 and $0C.",
+      "refs": [
+        "079329"
+      ]
+    },
+    {
+      "base": "Role direct page",
+      "offset": "+$10",
+      "size": 1,
+      "meaning": "Byte offset of this role in the $7FBE00 child vector. The allocator stores the starting offset. Advance reuses it unchanged.",
+      "refs": [
+        "08C7E1",
+        "08C70F",
+        "08C6E9",
+        "08C88C",
+        "08C8FF"
+      ]
+    },
+    {
+      "base": "Role direct page",
+      "offset": "+$12",
+      "size": 1,
+      "meaning": "Unsigned bias for child +$12. Zero in roles $02 and $06, four in the other three.",
+      "refs": [
+        "079A77",
+        "079B9E",
+        "079CC4",
+        "079E12",
+        "07A21F",
+        "08C77C"
+      ]
+    },
+    {
+      "base": "Role direct page",
+      "offset": "+$13",
+      "size": 1,
+      "meaning": "Remaining dwell in advance visits. Compared after the decrement or after the next dwell has already been installed.",
+      "refs": [
+        "08C73E",
+        "08C6E1",
+        "079AE1",
+        "079EDF"
+      ]
+    },
+    {
+      "base": "Role direct page",
+      "offset": "+$14",
+      "size": 2,
+      "meaning": "Cursor in bank $08. Base plus a relative selector word gives the header. After distribution it points 3 + 8 times count bytes beyond that header. Zero next dwell selects an extension with the displacement at offset two.",
+      "refs": [
+        "08C722",
+        "08C734",
+        "08C738",
+        "08C79E",
+        "08C6F1",
+        "08C6FB",
+        "08C701"
+      ]
+    },
+    {
+      "base": "Role direct page",
+      "offset": "+$16",
+      "size": 1,
+      "meaning": "Control family zero. Twice this byte selects a bank-local word at $0885DD. Group setup uses a separate table in bank $06.",
+      "refs": [
+        "079A79",
+        "079BA0",
+        "079CC6",
+        "079E14",
+        "07A221",
+        "08C717",
+        "08C7BF"
+      ]
+    },
+    {
+      "base": "Role direct page",
+      "offset": "+$19",
+      "size": 1,
+      "meaning": "Shared tag copied to every addressed child. Most waits compare all bits. The continuation at $079ED7 explicitly masks to four bits.",
+      "refs": [
+        "08C74E",
+        "08C762",
+        "079AE3",
+        "079D27",
+        "079EDB"
+      ]
+    },
+    {
+      "base": "Linked child via X",
+      "offset": "+$10",
+      "size": 1,
+      "meaning": "First control-entry byte, stored unconditionally.",
+      "refs": [
+        "08C769"
+      ]
+    },
+    {
+      "base": "Linked child via X",
+      "offset": "+$11",
+      "size": 1,
+      "meaning": "Fourth entry byte. Replaces the initial combination of source attributes.",
+      "refs": [
+        "08C816",
+        "08C8A7",
+        "08C784"
+      ]
+    },
+    {
+      "base": "Linked child via X",
+      "offset": "+$12",
+      "size": 1,
+      "meaning": "Third entry byte plus role bias modulo 256.",
+      "refs": [
+        "08C77E"
+      ]
+    },
+    {
+      "base": "Linked child via X",
+      "offset": "+$17",
+      "size": 1,
+      "meaning": "Second entry byte unless equal to $FF, which retains the former value.",
+      "refs": [
+        "08C775"
+      ]
+    },
+    {
+      "base": "Linked child via X",
+      "offset": "+$19",
+      "size": 1,
+      "meaning": "Copy of the current role tag.",
+      "refs": [
+        "08C764"
+      ]
+    },
+    {
+      "base": "Linked child via X",
+      "offset": "+$1A",
+      "size": 2,
+      "meaning": "First little-endian word at entry offset four.",
+      "refs": [
+        "08C797"
+      ]
+    },
+    {
+      "base": "Linked child via X",
+      "offset": "+$1C",
+      "size": 2,
+      "meaning": "Second little-endian word at entry offset six.",
+      "refs": [
+        "08C7A0"
+      ]
+    },
+    {
+      "base": "Low WRAM scratch",
+      "offset": "$0000",
+      "size": 2,
+      "meaning": "Child count zero-extended from the header, decremented once per entry. Reused by other services.",
+      "refs": [
+        "08C746",
+        "08C749",
+        "08C7A9"
+      ]
+    },
+    {
+      "base": "Low WRAM scratch",
+      "offset": "$000C",
+      "size": 2,
+      "meaning": "Current byte index in the WRAM vector, advancing by two.",
+      "refs": [
+        "08C714",
+        "08C758",
+        "08C7A3",
+        "08C7A6"
+      ]
+    },
+    {
+      "base": "Low WRAM scratch",
+      "offset": "$000E",
+      "size": 2,
+      "meaning": "Caller A after widening. Only the low byte is a selector.",
+      "refs": [
+        "08C70C",
+        "08C72C"
+      ]
+    },
+    {
+      "base": "WRAM",
+      "offset": "$1F53",
+      "size": 1,
+      "meaning": "Acknowledgement bitset. Roles $06, $08, $02, $04 and $0C contribute bits 0, 1, 2, 3 and 5 respectively.",
+      "refs": [
+        "079711",
+        "07971D",
+        "079AF0",
+        "079C17",
+        "079D36",
+        "079E84",
+        "079EEC",
+        "07A298"
+      ]
+    },
+    {
+      "base": "WRAM",
+      "offset": "$1F65",
+      "size": 1,
+      "meaning": "Next byte offset in the linked address vector. The allocation check rejects offsets at or above $40.",
+      "refs": [
+        "08C7DE",
+        "08C7F3",
+        "08C841",
+        "08C844",
+        "08C85C"
+      ]
+    },
+    {
+      "base": "WRAM",
+      "offset": "$7FBE00",
+      "size": 64,
+      "meaning": "Thirty-two two-byte low-WRAM slot addresses. The role holds the starting byte index and the active control record supplies the count.",
+      "refs": [
+        "08C84B",
+        "08C75B",
+        "08C897",
+        "08C8E3",
+        "08C905"
+      ]
+    },
+    {
+      "base": "ROM bank $08",
+      "offset": "$85DF",
+      "size": 76,
+      "meaning": "Family zero directory of 38 base-relative words. Thirty-five selectors are reached by the reviewed branches. The others are $08, $10 and $11.",
+      "refs": [
+        "08C71E",
+        "08C734",
+        "08C736"
+      ]
+    }
+  ],
+  "pointers": [
+    {
+      "at": "0885DD",
+      "width": 2,
+      "bank": "08",
+      "target": "0885DF",
+      "use": "08C71E",
+      "meaning": "Bank $08 family zero points at 38 relative words. The first control header starts at $08862B immediately after the directory."
+    },
+    {
+      "at": "00DA77",
+      "width": 2,
+      "bank": "00",
+      "target": "00DA97",
+      "use": "00DA72",
+      "meaning": "Group specification pool offset $02."
+    },
+    {
+      "at": "00DA7B",
+      "width": 2,
+      "bank": "00",
+      "target": "00DAE5",
+      "use": "00DA72",
+      "meaning": "Group specification pool offset $06."
+    },
+    {
+      "at": "08C7EE",
+      "width": 3,
+      "bank": "00",
+      "target": "00DA70",
+      "use": "08C7ED",
+      "meaning": "Long allocator operand."
+    },
+    {
+      "at": "08C858",
+      "width": 2,
+      "bank": "08",
+      "target": "08C8D1",
+      "use": "08C857",
+      "meaning": "Cleanup in program bank $08."
+    },
+    {
+      "at": "079330",
+      "width": 2,
+      "bank": "07",
+      "target": "079A68",
+      "use": "07932B",
+      "meaning": "Role $02 uses a group of 4 children."
+    },
+    {
+      "at": "079A6D",
+      "width": 2,
+      "bank": "07",
+      "target": "079A73",
+      "use": "079A6A",
+      "meaning": "Allocate this group."
+    },
+    {
+      "at": "079A6F",
+      "width": 2,
+      "bank": "07",
+      "target": "079A81",
+      "use": "079A6A",
+      "meaning": "Service role commands."
+    },
+    {
+      "at": "079A7E",
+      "width": 3,
+      "bank": "08",
+      "target": "08C7B1",
+      "use": "079A7D",
+      "meaning": "Allocate group 0."
+    },
+    {
+      "at": "079A94",
+      "width": 2,
+      "bank": "07",
+      "target": "07A2D3",
+      "use": "079A93",
+      "meaning": "Latch role command."
+    },
+    {
+      "at": "079AA6",
+      "width": 2,
+      "bank": "07",
+      "target": "07A2D8",
+      "use": "079AA5",
+      "meaning": "Apply owner delta if this path reaches the call."
+    },
+    {
+      "at": "079AAB",
+      "width": 3,
+      "bank": "08",
+      "target": "08C8F6",
+      "use": "079AAA",
+      "meaning": "Apply role delta to the group."
+    },
+    {
+      "at": "079AAE",
+      "width": 2,
+      "bank": "07",
+      "target": "079B0D",
+      "use": "079A9D",
+      "meaning": "Command $00 returns without a shared setter or advance."
+    },
+    {
+      "at": "079ABE",
+      "width": 2,
+      "bank": "07",
+      "target": "079AC2",
+      "use": "079A9D",
+      "meaning": "Command $10 returns without a shared setter or advance."
+    },
+    {
+      "at": "079AC0",
+      "width": 2,
+      "bank": "07",
+      "target": "079AC2",
+      "use": "079A9D",
+      "meaning": "Command $12 returns without a shared setter or advance."
+    },
+    {
+      "at": "079332",
+      "width": 2,
+      "bank": "07",
+      "target": "079B8D",
+      "use": "07932B",
+      "meaning": "Role $04 uses a group of 4 children."
+    },
+    {
+      "at": "079B92",
+      "width": 2,
+      "bank": "07",
+      "target": "079B98",
+      "use": "079B8F",
+      "meaning": "Allocate this group."
+    },
+    {
+      "at": "079B94",
+      "width": 2,
+      "bank": "07",
+      "target": "079BA8",
+      "use": "079B8F",
+      "meaning": "Service role commands."
+    },
+    {
+      "at": "079BA5",
+      "width": 3,
+      "bank": "08",
+      "target": "08C7B1",
+      "use": "079BA4",
+      "meaning": "Allocate group 1."
+    },
+    {
+      "at": "079BBB",
+      "width": 2,
+      "bank": "07",
+      "target": "07A2D3",
+      "use": "079BBA",
+      "meaning": "Latch role command."
+    },
+    {
+      "at": "079BCD",
+      "width": 2,
+      "bank": "07",
+      "target": "07A2D8",
+      "use": "079BCC",
+      "meaning": "Apply owner delta if this path reaches the call."
+    },
+    {
+      "at": "079BD2",
+      "width": 3,
+      "bank": "08",
+      "target": "08C8F6",
+      "use": "079BD1",
+      "meaning": "Apply role delta to the group."
+    },
+    {
+      "at": "079BD5",
+      "width": 2,
+      "bank": "07",
+      "target": "079C34",
+      "use": "079BC4",
+      "meaning": "Command $00 returns without a shared setter or advance."
+    },
+    {
+      "at": "079BE5",
+      "width": 2,
+      "bank": "07",
+      "target": "079BE9",
+      "use": "079BC4",
+      "meaning": "Command $10 returns without a shared setter or advance."
+    },
+    {
+      "at": "079BE7",
+      "width": 2,
+      "bank": "07",
+      "target": "079BE9",
+      "use": "079BC4",
+      "meaning": "Command $12 returns without a shared setter or advance."
+    },
+    {
+      "at": "079334",
+      "width": 2,
+      "bank": "07",
+      "target": "079CB5",
+      "use": "07932B",
+      "meaning": "Role $06 uses a group of 5 children."
+    },
+    {
+      "at": "079CBA",
+      "width": 2,
+      "bank": "07",
+      "target": "079CC0",
+      "use": "079CB7",
+      "meaning": "Allocate this group."
+    },
+    {
+      "at": "079CBC",
+      "width": 2,
+      "bank": "07",
+      "target": "079CCE",
+      "use": "079CB7",
+      "meaning": "Service role commands."
+    },
+    {
+      "at": "079CCB",
+      "width": 3,
+      "bank": "08",
+      "target": "08C7B1",
+      "use": "079CCA",
+      "meaning": "Allocate group 2."
+    },
+    {
+      "at": "079CE1",
+      "width": 2,
+      "bank": "07",
+      "target": "07A2D3",
+      "use": "079CE0",
+      "meaning": "Latch role command."
+    },
+    {
+      "at": "079CEE",
+      "width": 2,
+      "bank": "07",
+      "target": "07A2D8",
+      "use": "079CED",
+      "meaning": "Apply owner delta if this path reaches the call."
+    },
+    {
+      "at": "079CF3",
+      "width": 3,
+      "bank": "08",
+      "target": "08C8F6",
+      "use": "079CF2",
+      "meaning": "Apply role delta to the group."
+    },
+    {
+      "at": "079CF6",
+      "width": 2,
+      "bank": "07",
+      "target": "079D0E",
+      "use": "079CEA",
+      "meaning": "Command $00 returns without a shared setter or advance."
+    },
+    {
+      "at": "079CF8",
+      "width": 2,
+      "bank": "07",
+      "target": "079D0E",
+      "use": "079CEA",
+      "meaning": "Command $02 returns without a shared setter or advance."
+    },
+    {
+      "at": "079CFC",
+      "width": 2,
+      "bank": "07",
+      "target": "079D0E",
+      "use": "079CEA",
+      "meaning": "Command $06 returns without a shared setter or advance."
+    },
+    {
+      "at": "079336",
+      "width": 2,
+      "bank": "07",
+      "target": "079E01",
+      "use": "07932B",
+      "meaning": "Role $08 uses a group of 5 children."
+    },
+    {
+      "at": "079E06",
+      "width": 2,
+      "bank": "07",
+      "target": "079E0C",
+      "use": "079E03",
+      "meaning": "Allocate this group."
+    },
+    {
+      "at": "079E08",
+      "width": 2,
+      "bank": "07",
+      "target": "079E1C",
+      "use": "079E03",
+      "meaning": "Service role commands."
+    },
+    {
+      "at": "079E19",
+      "width": 3,
+      "bank": "08",
+      "target": "08C7B1",
+      "use": "079E18",
+      "meaning": "Allocate group 3."
+    },
+    {
+      "at": "079E2F",
+      "width": 2,
+      "bank": "07",
+      "target": "07A2D3",
+      "use": "079E2E",
+      "meaning": "Latch role command."
+    },
+    {
+      "at": "079E3C",
+      "width": 2,
+      "bank": "07",
+      "target": "07A2D8",
+      "use": "079E3B",
+      "meaning": "Apply owner delta if this path reaches the call."
+    },
+    {
+      "at": "079E41",
+      "width": 3,
+      "bank": "08",
+      "target": "08C8F6",
+      "use": "079E40",
+      "meaning": "Apply role delta to the group."
+    },
+    {
+      "at": "079E44",
+      "width": 2,
+      "bank": "07",
+      "target": "079E5C",
+      "use": "079E38",
+      "meaning": "Command $00 returns without a shared setter or advance."
+    },
+    {
+      "at": "079E46",
+      "width": 2,
+      "bank": "07",
+      "target": "079E5C",
+      "use": "079E38",
+      "meaning": "Command $02 returns without a shared setter or advance."
+    },
+    {
+      "at": "079E4A",
+      "width": 2,
+      "bank": "07",
+      "target": "079E5C",
+      "use": "079E38",
+      "meaning": "Command $06 returns without a shared setter or advance."
+    },
+    {
+      "at": "079E56",
+      "width": 2,
+      "bank": "07",
+      "target": "079E5C",
+      "use": "079E38",
+      "meaning": "Command $12 returns without a shared setter or advance."
+    },
+    {
+      "at": "07933A",
+      "width": 2,
+      "bank": "07",
+      "target": "07A20E",
+      "use": "07932B",
+      "meaning": "Role $0C uses a group of 2 children."
+    },
+    {
+      "at": "07A213",
+      "width": 2,
+      "bank": "07",
+      "target": "07A219",
+      "use": "07A210",
+      "meaning": "Allocate this group."
+    },
+    {
+      "at": "07A215",
+      "width": 2,
+      "bank": "07",
+      "target": "07A229",
+      "use": "07A210",
+      "meaning": "Service role commands."
+    },
+    {
+      "at": "07A226",
+      "width": 3,
+      "bank": "08",
+      "target": "08C7B1",
+      "use": "07A225",
+      "meaning": "Allocate group 4."
+    },
+    {
+      "at": "07A23C",
+      "width": 2,
+      "bank": "07",
+      "target": "07A2D3",
+      "use": "07A23B",
+      "meaning": "Latch role command."
+    },
+    {
+      "at": "07A249",
+      "width": 2,
+      "bank": "07",
+      "target": "07A2D8",
+      "use": "07A248",
+      "meaning": "Apply owner delta if this path reaches the call."
+    },
+    {
+      "at": "07A24E",
+      "width": 3,
+      "bank": "08",
+      "target": "08C8F6",
+      "use": "07A24D",
+      "meaning": "Apply role delta to the group."
+    },
+    {
+      "at": "07A251",
+      "width": 2,
+      "bank": "07",
+      "target": "07A269",
+      "use": "07A245",
+      "meaning": "Command $00 returns without a shared setter or advance."
+    },
+    {
+      "at": "07A253",
+      "width": 2,
+      "bank": "07",
+      "target": "07A269",
+      "use": "07A245",
+      "meaning": "Command $02 returns without a shared setter or advance."
+    },
+    {
+      "at": "07A257",
+      "width": 2,
+      "bank": "07",
+      "target": "07A269",
+      "use": "07A245",
+      "meaning": "Command $06 returns without a shared setter or advance."
+    },
+    {
+      "at": "07A259",
+      "width": 2,
+      "bank": "07",
+      "target": "07A269",
+      "use": "07A245",
+      "meaning": "Command $08 returns without a shared setter or advance."
+    },
+    {
+      "at": "07A25B",
+      "width": 2,
+      "bank": "07",
+      "target": "07A269",
+      "use": "07A245",
+      "meaning": "Command $0A returns without a shared setter or advance."
+    },
+    {
+      "at": "07A25F",
+      "width": 2,
+      "bank": "07",
+      "target": "07A269",
+      "use": "07A245",
+      "meaning": "Command $0E returns without a shared setter or advance."
+    },
+    {
+      "at": "07A261",
+      "width": 2,
+      "bank": "07",
+      "target": "07A269",
+      "use": "07A245",
+      "meaning": "Command $10 returns without a shared setter or advance."
+    },
+    {
+      "at": "07A263",
+      "width": 2,
+      "bank": "07",
+      "target": "07A269",
+      "use": "07A245",
+      "meaning": "Command $12 returns without a shared setter or advance."
+    },
+    {
+      "at": "079AB0",
+      "width": 2,
+      "bank": "07",
+      "target": "079AF4",
+      "use": "079A9D",
+      "meaning": "Role $02 command $02 selects $00 at $08862B, 55 advances to the first comparison match."
+    },
+    {
+      "at": "079AF9",
+      "width": 2,
+      "bank": "07",
+      "target": "079AFD",
+      "use": "079AF6",
+      "meaning": "Start the selected command."
+    },
+    {
+      "at": "079AFB",
+      "width": 2,
+      "bank": "07",
+      "target": "079ADD",
+      "use": "079AF6",
+      "meaning": "Advance and compare using the full tag."
+    },
+    {
+      "at": "079B04",
+      "width": 3,
+      "bank": "08",
+      "target": "08C861",
+      "use": "079B03",
+      "meaning": "Reset the current group before the control write."
+    },
+    {
+      "at": "079B0A",
+      "width": 3,
+      "bank": "08",
+      "target": "08C705",
+      "use": "079B09",
+      "meaning": "Direct JSL with full bank $08 operand. Role $02 command $02 selects $00 at $08862B, 55 advances to the first comparison match."
+    },
+    {
+      "at": "079AB2",
+      "width": 2,
+      "bank": "07",
+      "target": "079B22",
+      "use": "079A9D",
+      "meaning": "Role $02 command $04 selects $02 at $08874B, 63 advances to the first comparison match."
+    },
+    {
+      "at": "079B27",
+      "width": 2,
+      "bank": "07",
+      "target": "079B2B",
+      "use": "079B24",
+      "meaning": "Start the selected command."
+    },
+    {
+      "at": "079B29",
+      "width": 2,
+      "bank": "07",
+      "target": "079ADD",
+      "use": "079B24",
+      "meaning": "Advance and compare using the full tag."
+    },
+    {
+      "at": "079B32",
+      "width": 3,
+      "bank": "08",
+      "target": "08C861",
+      "use": "079B31",
+      "meaning": "Reset the current group before the control write."
+    },
+    {
+      "at": "079B38",
+      "width": 3,
+      "bank": "08",
+      "target": "08C705",
+      "use": "079B37",
+      "meaning": "Direct JSL with full bank $08 operand. Role $02 command $04 selects $02 at $08874B, 63 advances to the first comparison match."
+    },
+    {
+      "at": "079AB4",
+      "width": 2,
+      "bank": "07",
+      "target": "079B56",
+      "use": "079A9D",
+      "meaning": "Role $02 command $06 selects $04 at $08886F, 63 advances to the first comparison match."
+    },
+    {
+      "at": "079B5B",
+      "width": 2,
+      "bank": "07",
+      "target": "079B5F",
+      "use": "079B58",
+      "meaning": "Start the selected command."
+    },
+    {
+      "at": "079B5D",
+      "width": 2,
+      "bank": "07",
+      "target": "079ADD",
+      "use": "079B58",
+      "meaning": "Advance and compare using the full tag."
+    },
+    {
+      "at": "079B66",
+      "width": 3,
+      "bank": "08",
+      "target": "08C705",
+      "use": "079B65",
+      "meaning": "Direct JSL with full bank $08 operand. Role $02 command $06 selects $04 at $08886F, 63 advances to the first comparison match."
+    },
+    {
+      "at": "079AB6",
+      "width": 2,
+      "bank": "07",
+      "target": "079B6A",
+      "use": "079A9D",
+      "meaning": "Role $02 command $08 selects $0A at $088A23, 23 advances to the first comparison match."
+    },
+    {
+      "at": "079B6F",
+      "width": 2,
+      "bank": "07",
+      "target": "079B73",
+      "use": "079B6C",
+      "meaning": "Start the selected command."
+    },
+    {
+      "at": "079B71",
+      "width": 2,
+      "bank": "07",
+      "target": "079ADD",
+      "use": "079B6C",
+      "meaning": "Advance and compare using the full tag."
+    },
+    {
+      "at": "079B7A",
+      "width": 3,
+      "bank": "08",
+      "target": "08C861",
+      "use": "079B79",
+      "meaning": "Reset the current group before the control write."
+    },
+    {
+      "at": "079B80",
+      "width": 3,
+      "bank": "08",
+      "target": "08C705",
+      "use": "079B7F",
+      "meaning": "Direct JSL with full bank $08 operand. Role $02 command $08 selects $0A at $088A23, 23 advances to the first comparison match."
+    },
+    {
+      "at": "079AB8",
+      "width": 2,
+      "bank": "07",
+      "target": "079B3C",
+      "use": "079A9D",
+      "meaning": "Role $02 command $0A selects $06 at $088825, 63 advances to the first comparison match."
+    },
+    {
+      "at": "079B41",
+      "width": 2,
+      "bank": "07",
+      "target": "079B45",
+      "use": "079B3E",
+      "meaning": "Start the selected command."
+    },
+    {
+      "at": "079B43",
+      "width": 2,
+      "bank": "07",
+      "target": "079ADD",
+      "use": "079B3E",
+      "meaning": "Advance and compare using the full tag."
+    },
+    {
+      "at": "079B4C",
+      "width": 3,
+      "bank": "08",
+      "target": "08C861",
+      "use": "079B4B",
+      "meaning": "Reset the current group before the control write."
+    },
+    {
+      "at": "079B52",
+      "width": 3,
+      "bank": "08",
+      "target": "08C705",
+      "use": "079B51",
+      "meaning": "Direct JSL with full bank $08 operand. Role $02 command $0A selects $06 at $088825, 63 advances to the first comparison match."
+    },
+    {
+      "at": "079ABA",
+      "width": 2,
+      "bank": "07",
+      "target": "079AC3",
+      "use": "079A9D",
+      "meaning": "Role $02 command $0C selects $18 at $088D8C, 63 advances to the first comparison match."
+    },
+    {
+      "at": "079AC8",
+      "width": 2,
+      "bank": "07",
+      "target": "079ACC",
+      "use": "079AC5",
+      "meaning": "Start the selected command."
+    },
+    {
+      "at": "079ACA",
+      "width": 2,
+      "bank": "07",
+      "target": "079ADD",
+      "use": "079AC5",
+      "meaning": "Advance and compare using the full tag."
+    },
+    {
+      "at": "079AD3",
+      "width": 3,
+      "bank": "08",
+      "target": "08C861",
+      "use": "079AD2",
+      "meaning": "Reset the current group before the control write."
+    },
+    {
+      "at": "079AD9",
+      "width": 3,
+      "bank": "08",
+      "target": "08C705",
+      "use": "079AD8",
+      "meaning": "Direct JSL with full bank $08 operand. Role $02 command $0C selects $18 at $088D8C, 63 advances to the first comparison match."
+    },
+    {
+      "at": "079ABC",
+      "width": 2,
+      "bank": "07",
+      "target": "079B0E",
+      "use": "079A9D",
+      "meaning": "Role $02 command $0E selects $0C at $088AB7, 7 advances to the first comparison match."
+    },
+    {
+      "at": "079B13",
+      "width": 2,
+      "bank": "07",
+      "target": "079B17",
+      "use": "079B10",
+      "meaning": "Start the selected command."
+    },
+    {
+      "at": "079B15",
+      "width": 2,
+      "bank": "07",
+      "target": "079ADD",
+      "use": "079B10",
+      "meaning": "Advance and compare using the full tag."
+    },
+    {
+      "at": "079B1E",
+      "width": 3,
+      "bank": "08",
+      "target": "08C705",
+      "use": "079B1D",
+      "meaning": "Direct JSL with full bank $08 operand. Role $02 command $0E selects $0C at $088AB7, 7 advances to the first comparison match."
+    },
+    {
+      "at": "079BD7",
+      "width": 2,
+      "bank": "07",
+      "target": "079C1B",
+      "use": "079BC4",
+      "meaning": "Role $04 command $02 selects $01 at $0886BB, 55 advances to the first comparison match."
+    },
+    {
+      "at": "079C20",
+      "width": 2,
+      "bank": "07",
+      "target": "079C24",
+      "use": "079C1D",
+      "meaning": "Start the selected command."
+    },
+    {
+      "at": "079C22",
+      "width": 2,
+      "bank": "07",
+      "target": "079C04",
+      "use": "079C1D",
+      "meaning": "Advance and compare using the full tag."
+    },
+    {
+      "at": "079C2B",
+      "width": 3,
+      "bank": "08",
+      "target": "08C861",
+      "use": "079C2A",
+      "meaning": "Reset the current group before the control write."
+    },
+    {
+      "at": "079C31",
+      "width": 3,
+      "bank": "08",
+      "target": "08C705",
+      "use": "079C30",
+      "meaning": "Direct JSL with full bank $08 operand. Role $04 command $02 selects $01 at $0886BB, 55 advances to the first comparison match."
+    },
+    {
+      "at": "079BD9",
+      "width": 2,
+      "bank": "07",
+      "target": "079C49",
+      "use": "079BC4",
+      "meaning": "Role $04 command $04 selects $03 at $0887DB, 63 advances to the first comparison match."
+    },
+    {
+      "at": "079C4E",
+      "width": 2,
+      "bank": "07",
+      "target": "079C52",
+      "use": "079C4B",
+      "meaning": "Start the selected command."
+    },
+    {
+      "at": "079C50",
+      "width": 2,
+      "bank": "07",
+      "target": "079C04",
+      "use": "079C4B",
+      "meaning": "Advance and compare using the full tag."
+    },
+    {
+      "at": "079C59",
+      "width": 3,
+      "bank": "08",
+      "target": "08C861",
+      "use": "079C58",
+      "meaning": "Reset the current group before the control write."
+    },
+    {
+      "at": "079C5F",
+      "width": 3,
+      "bank": "08",
+      "target": "08C705",
+      "use": "079C5E",
+      "meaning": "Direct JSL with full bank $08 operand. Role $04 command $04 selects $03 at $0887DB, 63 advances to the first comparison match."
+    },
+    {
+      "at": "079BDB",
+      "width": 2,
+      "bank": "07",
+      "target": "079C7D",
+      "use": "079BC4",
+      "meaning": "Role $04 command $06 selects $05 at $0888B9, 63 advances to the first comparison match."
+    },
+    {
+      "at": "079C82",
+      "width": 2,
+      "bank": "07",
+      "target": "079C86",
+      "use": "079C7F",
+      "meaning": "Start the selected command."
+    },
+    {
+      "at": "079C84",
+      "width": 2,
+      "bank": "07",
+      "target": "079C04",
+      "use": "079C7F",
+      "meaning": "Advance and compare using the full tag."
+    },
+    {
+      "at": "079C8D",
+      "width": 3,
+      "bank": "08",
+      "target": "08C705",
+      "use": "079C8C",
+      "meaning": "Direct JSL with full bank $08 operand. Role $04 command $06 selects $05 at $0888B9, 63 advances to the first comparison match."
+    },
+    {
+      "at": "079BDD",
+      "width": 2,
+      "bank": "07",
+      "target": "079C91",
+      "use": "079BC4",
+      "meaning": "Role $04 command $08 selects $09 at $088A6D, 23 advances to the first comparison match."
+    },
+    {
+      "at": "079C96",
+      "width": 2,
+      "bank": "07",
+      "target": "079C9A",
+      "use": "079C93",
+      "meaning": "Start the selected command."
+    },
+    {
+      "at": "079C98",
+      "width": 2,
+      "bank": "07",
+      "target": "079C04",
+      "use": "079C93",
+      "meaning": "Advance and compare using the full tag."
+    },
+    {
+      "at": "079CA1",
+      "width": 3,
+      "bank": "08",
+      "target": "08C861",
+      "use": "079CA0",
+      "meaning": "Reset the current group before the control write."
+    },
+    {
+      "at": "079CA7",
+      "width": 3,
+      "bank": "08",
+      "target": "08C705",
+      "use": "079CA6",
+      "meaning": "Direct JSL with full bank $08 operand. Role $04 command $08 selects $09 at $088A6D, 23 advances to the first comparison match."
+    },
+    {
+      "at": "079BDF",
+      "width": 2,
+      "bank": "07",
+      "target": "079C63",
+      "use": "079BC4",
+      "meaning": "Role $04 command $0A selects $07 at $088903, 63 advances to the first comparison match."
+    },
+    {
+      "at": "079C68",
+      "width": 2,
+      "bank": "07",
+      "target": "079C6C",
+      "use": "079C65",
+      "meaning": "Start the selected command."
+    },
+    {
+      "at": "079C6A",
+      "width": 2,
+      "bank": "07",
+      "target": "079C04",
+      "use": "079C65",
+      "meaning": "Advance and compare using the full tag."
+    },
+    {
+      "at": "079C73",
+      "width": 3,
+      "bank": "08",
+      "target": "08C861",
+      "use": "079C72",
+      "meaning": "Reset the current group before the control write."
+    },
+    {
+      "at": "079C79",
+      "width": 3,
+      "bank": "08",
+      "target": "08C705",
+      "use": "079C78",
+      "meaning": "Direct JSL with full bank $08 operand. Role $04 command $0A selects $07 at $088903, 63 advances to the first comparison match."
+    },
+    {
+      "at": "079BE1",
+      "width": 2,
+      "bank": "07",
+      "target": "079BEA",
+      "use": "079BC4",
+      "meaning": "Role $04 command $0C selects $17 at $088D42, 63 advances to the first comparison match."
+    },
+    {
+      "at": "079BEF",
+      "width": 2,
+      "bank": "07",
+      "target": "079BF3",
+      "use": "079BEC",
+      "meaning": "Start the selected command."
+    },
+    {
+      "at": "079BF1",
+      "width": 2,
+      "bank": "07",
+      "target": "079C04",
+      "use": "079BEC",
+      "meaning": "Advance and compare using the full tag."
+    },
+    {
+      "at": "079BFA",
+      "width": 3,
+      "bank": "08",
+      "target": "08C861",
+      "use": "079BF9",
+      "meaning": "Reset the current group before the control write."
+    },
+    {
+      "at": "079C00",
+      "width": 3,
+      "bank": "08",
+      "target": "08C705",
+      "use": "079BFF",
+      "meaning": "Direct JSL with full bank $08 operand. Role $04 command $0C selects $17 at $088D42, 63 advances to the first comparison match."
+    },
+    {
+      "at": "079BE3",
+      "width": 2,
+      "bank": "07",
+      "target": "079C35",
+      "use": "079BC4",
+      "meaning": "Role $04 command $0E selects $0B at $088B01, 7 advances to the first comparison match."
+    },
+    {
+      "at": "079C3A",
+      "width": 2,
+      "bank": "07",
+      "target": "079C3E",
+      "use": "079C37",
+      "meaning": "Start the selected command."
+    },
+    {
+      "at": "079C3C",
+      "width": 2,
+      "bank": "07",
+      "target": "079C04",
+      "use": "079C37",
+      "meaning": "Advance and compare using the full tag."
+    },
+    {
+      "at": "079C45",
+      "width": 3,
+      "bank": "08",
+      "target": "08C705",
+      "use": "079C44",
+      "meaning": "Direct JSL with full bank $08 operand. Role $04 command $0E selects $0B at $088B01, 7 advances to the first comparison match."
+    },
+    {
+      "at": "079CFA",
+      "width": 2,
+      "bank": "07",
+      "target": "079DC4",
+      "use": "079CEA",
+      "meaning": "Role $06 command $04 selects $0D at $088B4B, 63 advances to the first comparison match."
+    },
+    {
+      "at": "079DC9",
+      "width": 2,
+      "bank": "07",
+      "target": "079DCD",
+      "use": "079DC6",
+      "meaning": "Start the selected command."
+    },
+    {
+      "at": "079DCB",
+      "width": 2,
+      "bank": "07",
+      "target": "079D23",
+      "use": "079DC6",
+      "meaning": "Advance and compare using the full tag."
+    },
+    {
+      "at": "079DD4",
+      "width": 3,
+      "bank": "08",
+      "target": "08C861",
+      "use": "079DD3",
+      "meaning": "Reset the current group before the control write."
+    },
+    {
+      "at": "079DDA",
+      "width": 3,
+      "bank": "08",
+      "target": "08C705",
+      "use": "079DD9",
+      "meaning": "Direct JSL with full bank $08 operand. Role $06 command $04 selects $0D at $088B4B, 63 advances to the first comparison match."
+    },
+    {
+      "at": "079CFE",
+      "width": 2,
+      "bank": "07",
+      "target": "079D3A",
+      "use": "079CEA",
+      "meaning": "Role $06 command $08 selects $24 at $08939F, 23 advances to the first comparison match."
+    },
+    {
+      "at": "079D3F",
+      "width": 2,
+      "bank": "07",
+      "target": "079D43",
+      "use": "079D3C",
+      "meaning": "Start the selected command."
+    },
+    {
+      "at": "079D41",
+      "width": 2,
+      "bank": "07",
+      "target": "079D23",
+      "use": "079D3C",
+      "meaning": "Advance and compare using the full tag."
+    },
+    {
+      "at": "079D4A",
+      "width": 3,
+      "bank": "08",
+      "target": "08C861",
+      "use": "079D49",
+      "meaning": "Reset the current group before the control write."
+    },
+    {
+      "at": "079D50",
+      "width": 3,
+      "bank": "08",
+      "target": "08C705",
+      "use": "079D4F",
+      "meaning": "Direct JSL with full bank $08 operand. Role $06 command $08 selects $24 at $08939F, 23 advances to the first comparison match."
+    },
+    {
+      "at": "079D00",
+      "width": 2,
+      "bank": "07",
+      "target": "079DDE",
+      "use": "079CEA",
+      "meaning": "Role $06 command $0A selects $0F at $088BD4, 63 advances to the first comparison match."
+    },
+    {
+      "at": "079DE3",
+      "width": 2,
+      "bank": "07",
+      "target": "079DE7",
+      "use": "079DE0",
+      "meaning": "Start the selected command."
+    },
+    {
+      "at": "079DE5",
+      "width": 2,
+      "bank": "07",
+      "target": "079D23",
+      "use": "079DE0",
+      "meaning": "Advance and compare using the full tag."
+    },
+    {
+      "at": "079DEE",
+      "width": 3,
+      "bank": "08",
+      "target": "08C861",
+      "use": "079DED",
+      "meaning": "Reset the current group before the control write."
+    },
+    {
+      "at": "079DF4",
+      "width": 3,
+      "bank": "08",
+      "target": "08C705",
+      "use": "079DF3",
+      "meaning": "Direct JSL with full bank $08 operand. Role $06 command $0A selects $0F at $088BD4, 63 advances to the first comparison match."
+    },
+    {
+      "at": "079D02",
+      "width": 2,
+      "bank": "07",
+      "target": "079DAA",
+      "use": "079CEA",
+      "meaning": "Role $06 command $0C selects $14 at $088CBA, 63 advances to the first comparison match."
+    },
+    {
+      "at": "079DAF",
+      "width": 2,
+      "bank": "07",
+      "target": "079DB3",
+      "use": "079DAC",
+      "meaning": "Start the selected command."
+    },
+    {
+      "at": "079DB1",
+      "width": 2,
+      "bank": "07",
+      "target": "079D23",
+      "use": "079DAC",
+      "meaning": "Advance and compare using the full tag."
+    },
+    {
+      "at": "079DBA",
+      "width": 3,
+      "bank": "08",
+      "target": "08C861",
+      "use": "079DB9",
+      "meaning": "Reset the current group before the control write."
+    },
+    {
+      "at": "079DC0",
+      "width": 3,
+      "bank": "08",
+      "target": "08C705",
+      "use": "079DBF",
+      "meaning": "Direct JSL with full bank $08 operand. Role $06 command $0C selects $14 at $088CBA, 63 advances to the first comparison match."
+    },
+    {
+      "at": "079D04",
+      "width": 2,
+      "bank": "07",
+      "target": "079D0F",
+      "use": "079CEA",
+      "meaning": "Role $06 command $0E selects $25 at $0893F9, 7 advances to the first comparison match."
+    },
+    {
+      "at": "079D14",
+      "width": 2,
+      "bank": "07",
+      "target": "079D18",
+      "use": "079D11",
+      "meaning": "Start the selected command."
+    },
+    {
+      "at": "079D16",
+      "width": 2,
+      "bank": "07",
+      "target": "079D23",
+      "use": "079D11",
+      "meaning": "Advance and compare using the full tag."
+    },
+    {
+      "at": "079D1F",
+      "width": 3,
+      "bank": "08",
+      "target": "08C705",
+      "use": "079D1E",
+      "meaning": "Direct JSL with full bank $08 operand. Role $06 command $0E selects $25 at $0893F9, 7 advances to the first comparison match."
+    },
+    {
+      "at": "079D06",
+      "width": 2,
+      "bank": "07",
+      "target": "079D90",
+      "use": "079CEA",
+      "meaning": "Role $06 command $10 selects $19 at $088DD6, 111 advances to the first comparison match."
+    },
+    {
+      "at": "079D95",
+      "width": 2,
+      "bank": "07",
+      "target": "079D99",
+      "use": "079D92",
+      "meaning": "Start the selected command."
+    },
+    {
+      "at": "079D97",
+      "width": 2,
+      "bank": "07",
+      "target": "079D23",
+      "use": "079D92",
+      "meaning": "Advance and compare using the full tag."
+    },
+    {
+      "at": "079DA0",
+      "width": 3,
+      "bank": "08",
+      "target": "08C861",
+      "use": "079D9F",
+      "meaning": "Reset the current group before the control write."
+    },
+    {
+      "at": "079DA6",
+      "width": 3,
+      "bank": "08",
+      "target": "08C705",
+      "use": "079DA5",
+      "meaning": "Direct JSL with full bank $08 operand. Role $06 command $10 selects $19 at $088DD6, 111 advances to the first comparison match."
+    },
+    {
+      "at": "079D08",
+      "width": 2,
+      "bank": "07",
+      "target": "079D76",
+      "use": "079CEA",
+      "meaning": "Role $06 command $12 selects $1B at $088F61, 95 advances to the first comparison match."
+    },
+    {
+      "at": "079D7B",
+      "width": 2,
+      "bank": "07",
+      "target": "079D7F",
+      "use": "079D78",
+      "meaning": "Start the selected command."
+    },
+    {
+      "at": "079D7D",
+      "width": 2,
+      "bank": "07",
+      "target": "079D23",
+      "use": "079D78",
+      "meaning": "Advance and compare using the full tag."
+    },
+    {
+      "at": "079D86",
+      "width": 3,
+      "bank": "08",
+      "target": "08C861",
+      "use": "079D85",
+      "meaning": "Reset the current group before the control write."
+    },
+    {
+      "at": "079D8C",
+      "width": 3,
+      "bank": "08",
+      "target": "08C705",
+      "use": "079D8B",
+      "meaning": "Direct JSL with full bank $08 operand. Role $06 command $12 selects $1B at $088F61, 95 advances to the first comparison match."
+    },
+    {
+      "at": "079D0A",
+      "width": 2,
+      "bank": "07",
+      "target": "079D54",
+      "use": "079CEA",
+      "meaning": "Role $06 command $14 selects $1C at $089092, 33-advance loop with no full-byte match."
+    },
+    {
+      "at": "079D59",
+      "width": 2,
+      "bank": "07",
+      "target": "079D5D",
+      "use": "079D56",
+      "meaning": "Start the selected command."
+    },
+    {
+      "at": "079D5B",
+      "width": 2,
+      "bank": "07",
+      "target": "079D23",
+      "use": "079D56",
+      "meaning": "Advance and compare using the full tag."
+    },
+    {
+      "at": "079D64",
+      "width": 3,
+      "bank": "08",
+      "target": "08C861",
+      "use": "079D63",
+      "meaning": "Reset the current group before the control write."
+    },
+    {
+      "at": "079D72",
+      "width": 3,
+      "bank": "08",
+      "target": "08C705",
+      "use": "079D71",
+      "meaning": "Direct JSL with full bank $08 operand. Role $06 command $14 selects $1C at $089092, 33-advance loop with no full-byte match."
+    },
+    {
+      "at": "079D0C",
+      "width": 2,
+      "bank": "07",
+      "target": "079D54",
+      "use": "079CEA",
+      "meaning": "Role $06 command $16 selects $1E at $089171, 32-advance loop with no full-byte match."
+    },
+    {
+      "at": "079E48",
+      "width": 2,
+      "bank": "07",
+      "target": "079F0A",
+      "use": "079E38",
+      "meaning": "Role $08 command $04 selects $0E at $088BA5, 63 advances to the first comparison match."
+    },
+    {
+      "at": "079F0F",
+      "width": 2,
+      "bank": "07",
+      "target": "079F13",
+      "use": "079F0C",
+      "meaning": "Start the selected command."
+    },
+    {
+      "at": "079F11",
+      "width": 2,
+      "bank": "07",
+      "target": "079E71",
+      "use": "079F0C",
+      "meaning": "Advance and compare using the full tag."
+    },
+    {
+      "at": "079F1A",
+      "width": 3,
+      "bank": "08",
+      "target": "08C861",
+      "use": "079F19",
+      "meaning": "Reset the current group before the control write."
+    },
+    {
+      "at": "079F20",
+      "width": 3,
+      "bank": "08",
+      "target": "08C705",
+      "use": "079F1F",
+      "meaning": "Direct JSL with full bank $08 operand. Role $08 command $04 selects $0E at $088BA5, 63 advances to the first comparison match."
+    },
+    {
+      "at": "079E4C",
+      "width": 2,
+      "bank": "07",
+      "target": "079E88",
+      "use": "079E38",
+      "meaning": "Role $08 command $08 selects $22 at $089316, 23 advances to the first comparison match."
+    },
+    {
+      "at": "079E8D",
+      "width": 2,
+      "bank": "07",
+      "target": "079E91",
+      "use": "079E8A",
+      "meaning": "Start the selected command."
+    },
+    {
+      "at": "079E8F",
+      "width": 2,
+      "bank": "07",
+      "target": "079E71",
+      "use": "079E8A",
+      "meaning": "Advance and compare using the full tag."
+    },
+    {
+      "at": "079E98",
+      "width": 3,
+      "bank": "08",
+      "target": "08C861",
+      "use": "079E97",
+      "meaning": "Reset the current group before the control write."
+    },
+    {
+      "at": "079E9E",
+      "width": 3,
+      "bank": "08",
+      "target": "08C705",
+      "use": "079E9D",
+      "meaning": "Direct JSL with full bank $08 operand. Role $08 command $08 selects $22 at $089316, 23 advances to the first comparison match."
+    },
+    {
+      "at": "079E4E",
+      "width": 2,
+      "bank": "07",
+      "target": "079F24",
+      "use": "079E38",
+      "meaning": "Role $08 command $0A selects $12 at $088C61, 63 advances to the first comparison match."
+    },
+    {
+      "at": "079F29",
+      "width": 2,
+      "bank": "07",
+      "target": "079F2D",
+      "use": "079F26",
+      "meaning": "Start the selected command."
+    },
+    {
+      "at": "079F2B",
+      "width": 2,
+      "bank": "07",
+      "target": "079ED7",
+      "use": "079F26",
+      "meaning": "Advance and compare using the low nibble."
+    },
+    {
+      "at": "079F34",
+      "width": 3,
+      "bank": "08",
+      "target": "08C861",
+      "use": "079F33",
+      "meaning": "Reset the current group before the control write."
+    },
+    {
+      "at": "079F3A",
+      "width": 3,
+      "bank": "08",
+      "target": "08C705",
+      "use": "079F39",
+      "meaning": "Direct JSL with full bank $08 operand. Role $08 command $0A selects $12 at $088C61, 63 advances to the first comparison match."
+    },
+    {
+      "at": "079E50",
+      "width": 2,
+      "bank": "07",
+      "target": "079EF0",
+      "use": "079E38",
+      "meaning": "Role $08 command $0C selects $15 at $088CE9, 63 advances to the first comparison match."
+    },
+    {
+      "at": "079EF5",
+      "width": 2,
+      "bank": "07",
+      "target": "079EF9",
+      "use": "079EF2",
+      "meaning": "Start the selected command."
+    },
+    {
+      "at": "079EF7",
+      "width": 2,
+      "bank": "07",
+      "target": "079ED7",
+      "use": "079EF2",
+      "meaning": "Advance and compare using the low nibble."
+    },
+    {
+      "at": "079F00",
+      "width": 3,
+      "bank": "08",
+      "target": "08C861",
+      "use": "079EFF",
+      "meaning": "Reset the current group before the control write."
+    },
+    {
+      "at": "079F06",
+      "width": 3,
+      "bank": "08",
+      "target": "08C705",
+      "use": "079F05",
+      "meaning": "Direct JSL with full bank $08 operand. Role $08 command $0C selects $15 at $088CE9, 63 advances to the first comparison match."
+    },
+    {
+      "at": "079E52",
+      "width": 2,
+      "bank": "07",
+      "target": "079E5D",
+      "use": "079E38",
+      "meaning": "Role $08 command $0E selects $23 at $089370, 7 advances to the first comparison match."
+    },
+    {
+      "at": "079E62",
+      "width": 2,
+      "bank": "07",
+      "target": "079E66",
+      "use": "079E5F",
+      "meaning": "Start the selected command."
+    },
+    {
+      "at": "079E64",
+      "width": 2,
+      "bank": "07",
+      "target": "079E71",
+      "use": "079E5F",
+      "meaning": "Advance and compare using the full tag."
+    },
+    {
+      "at": "079E6D",
+      "width": 3,
+      "bank": "08",
+      "target": "08C705",
+      "use": "079E6C",
+      "meaning": "Direct JSL with full bank $08 operand. Role $08 command $0E selects $23 at $089370, 7 advances to the first comparison match."
+    },
+    {
+      "at": "079E54",
+      "width": 2,
+      "bank": "07",
+      "target": "079EC4",
+      "use": "079E38",
+      "meaning": "Role $08 command $10 selects $1A at $088F07, 111 advances to the first comparison match."
+    },
+    {
+      "at": "079ECD",
+      "width": 3,
+      "bank": "08",
+      "target": "08C861",
+      "use": "079ECC",
+      "meaning": "Reset the current group before the control write."
+    },
+    {
+      "at": "079ED3",
+      "width": 3,
+      "bank": "08",
+      "target": "08C705",
+      "use": "079ED2",
+      "meaning": "Direct JSL with full bank $08 operand. Role $08 command $10 selects $1A at $088F07, 111 advances to the first comparison match."
+    },
+    {
+      "at": "079E58",
+      "width": 2,
+      "bank": "07",
+      "target": "079EA2",
+      "use": "079E38",
+      "meaning": "Role $08 command $14 selects $1D at $089117, 31 advances to the first comparison match."
+    },
+    {
+      "at": "079EA7",
+      "width": 2,
+      "bank": "07",
+      "target": "079EAB",
+      "use": "079EA4",
+      "meaning": "Start the selected command."
+    },
+    {
+      "at": "079EA9",
+      "width": 2,
+      "bank": "07",
+      "target": "079E71",
+      "use": "079EA4",
+      "meaning": "Advance and compare using the full tag."
+    },
+    {
+      "at": "079EB2",
+      "width": 3,
+      "bank": "08",
+      "target": "08C861",
+      "use": "079EB1",
+      "meaning": "Reset the current group before the control write."
+    },
+    {
+      "at": "079EC0",
+      "width": 3,
+      "bank": "08",
+      "target": "08C705",
+      "use": "079EBF",
+      "meaning": "Direct JSL with full bank $08 operand. Role $08 command $14 selects $1D at $089117, 31 advances to the first comparison match."
+    },
+    {
+      "at": "079E5A",
+      "width": 2,
+      "bank": "07",
+      "target": "079EA2",
+      "use": "079E38",
+      "meaning": "Role $08 command $16 selects $1F at $0891CB, 32 advances to the first comparison match."
+    },
+    {
+      "at": "07A255",
+      "width": 2,
+      "bank": "07",
+      "target": "07A2B0",
+      "use": "07A245",
+      "meaning": "Role $0C command $04 selects $13 at $088C90, 63 advances to the first comparison match."
+    },
+    {
+      "at": "07A2B5",
+      "width": 2,
+      "bank": "07",
+      "target": "07A2B9",
+      "use": "07A2B2",
+      "meaning": "Start the selected command."
+    },
+    {
+      "at": "07A2B7",
+      "width": 2,
+      "bank": "07",
+      "target": "07A285",
+      "use": "07A2B2",
+      "meaning": "Advance and compare using the full tag."
+    },
+    {
+      "at": "07A2C0",
+      "width": 3,
+      "bank": "08",
+      "target": "08C861",
+      "use": "07A2BF",
+      "meaning": "Reset the current group before the control write."
+    },
+    {
+      "at": "07A2C6",
+      "width": 3,
+      "bank": "08",
+      "target": "08C705",
+      "use": "07A2C5",
+      "meaning": "Direct JSL with full bank $08 operand. Role $0C command $04 selects $13 at $088C90, 63 advances to the first comparison match."
+    },
+    {
+      "at": "07A25D",
+      "width": 2,
+      "bank": "07",
+      "target": "07A29C",
+      "use": "07A245",
+      "meaning": "Role $0C command $0C selects $16 at $088D18, 63 advances to the first comparison match."
+    },
+    {
+      "at": "07A2A1",
+      "width": 2,
+      "bank": "07",
+      "target": "07A2A5",
+      "use": "07A29E",
+      "meaning": "Start the selected command."
+    },
+    {
+      "at": "07A2A3",
+      "width": 2,
+      "bank": "07",
+      "target": "07A285",
+      "use": "07A29E",
+      "meaning": "Advance and compare using the full tag."
+    },
+    {
+      "at": "07A2AC",
+      "width": 3,
+      "bank": "08",
+      "target": "08C705",
+      "use": "07A2AB",
+      "meaning": "Direct JSL with full bank $08 operand. Role $0C command $0C selects $16 at $088D18, 63 advances to the first comparison match."
+    },
+    {
+      "at": "07A265",
+      "width": 2,
+      "bank": "07",
+      "target": "07A26A",
+      "use": "07A245",
+      "meaning": "Role $0C command $14 selects $20 at $089250, 32 advances to the first comparison match."
+    },
+    {
+      "at": "07A273",
+      "width": 3,
+      "bank": "08",
+      "target": "08C861",
+      "use": "07A272",
+      "meaning": "Reset the current group before the control write."
+    },
+    {
+      "at": "07A281",
+      "width": 3,
+      "bank": "08",
+      "target": "08C705",
+      "use": "07A280",
+      "meaning": "Direct JSL with full bank $08 operand. Role $0C command $14 selects $20 at $089250, 32 advances to the first comparison match."
+    },
+    {
+      "at": "07A267",
+      "width": 2,
+      "bank": "07",
+      "target": "07A26A",
+      "use": "07A245",
+      "meaning": "Role $0C command $16 selects $21 at $0892B3, 32 advances to the first comparison match."
+    },
+    {
+      "at": "079ADE",
+      "width": 3,
+      "bank": "08",
+      "target": "08C6DB",
+      "use": "079ADD",
+      "meaning": "Advance the linked group on a wait visit."
+    },
+    {
+      "at": "079C05",
+      "width": 3,
+      "bank": "08",
+      "target": "08C6DB",
+      "use": "079C04",
+      "meaning": "Advance the linked group on a wait visit."
+    },
+    {
+      "at": "079D24",
+      "width": 3,
+      "bank": "08",
+      "target": "08C6DB",
+      "use": "079D23",
+      "meaning": "Advance the linked group on a wait visit."
+    },
+    {
+      "at": "079E72",
+      "width": 3,
+      "bank": "08",
+      "target": "08C6DB",
+      "use": "079E71",
+      "meaning": "Advance the linked group on a wait visit."
+    },
+    {
+      "at": "079ED8",
+      "width": 3,
+      "bank": "08",
+      "target": "08C6DB",
+      "use": "079ED7",
+      "meaning": "Advance the linked group on a wait visit."
+    },
+    {
+      "at": "07A286",
+      "width": 3,
+      "bank": "08",
+      "target": "08C6DB",
+      "use": "07A285",
+      "meaning": "Advance the linked group on a wait visit."
+    }
+  ],
+  "gaps": [
+    "The counts are static first-match distances in consecutive calls to $08C6DB after an uninterrupted start. They exclude the initial setter and can change with command replacement, missing groups, skipped actor ticks or defeat. Actual encounter timing and hot-path coverage were not measured.",
+    "The two complete loops have no local equality match. This observation alone does not establish a stalled encounter. Other actors can write fresh commands. No claim is made about every possible writer, live slot pressure or external cleanup.",
+    "The review covers control headers, cursor arithmetic, allocation and field writes only. Downstream use of individual control bytes or rate words by each child is outside scope. The reader assumes valid positive child counts, populated slot addresses and binary arithmetic."
+  ]
+}

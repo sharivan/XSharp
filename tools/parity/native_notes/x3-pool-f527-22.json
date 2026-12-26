@@ -1,0 +1,1396 @@
+{
+  "title": "Type 1 $22 follows the Vile Mk II slot and switches its submission queue",
+  "summary": "X3 USA B226F7EC59283B05C1E276E2F433893F45027CAC. The 1,637 checked event tuples contain 194 type 1 records and no type 1 ID $22. Stage $0E event 90 places type 3 $63 parameter zero at (5024,640). Its armor controller creates a type 1 $22 child with a link to D. The child follows both integer coordinates, derives its queue from the owner and starts a sequence twelve above the shared index only when that index changes. This matches the separate rider in VileMkIIControl.Select. A failed allocation still starts the owner sequence. The ordinary child tick tests the same two low bits that gate two steps of the armor dismantling routine, but only when $1F54 is four. The restricted pass can resubmit a positive-status child without updating it. Each missing flag is polled only when $09CB modulo eight is zero. A carry-clear result sets that bit independently. The follower can see both bits before the next owner visit advances the dismantling state.",
+  "sources": [
+    "EnemyExtractor/RomImage.cs",
+    "docs/levels/x3-event-review.md",
+    "docs/bosses/X3.md",
+    "docs/bosses/encounters/X3-VileMkII.md",
+    "XSharp.Bosses.X3/Controllers/VileMkIIControl.cs",
+    "XSharp.Bosses.X3/VileMkII.cs",
+    "XSharp.Tests/VileMkIITests.cs"
+  ],
+  "gaps": [
+    "The placement list is static. The identity of the rider follows the owner call chain and C# selector formula. Actual pixels, simultaneous rendering, slot availability and order on every execution path have not been tested.",
+    "The two-bit condition is shared. The two confirmed writers here do not establish exclusive ownership or guarantee a child visit during the first waiting phase. The child does not recheck owner identity before dereferencing the slot."
+  ],
+  "id": "x3-pool-f527-22",
+  "game": "X3",
+  "blocks": [
+    {
+      "at": "80DB07",
+      "m": 8,
+      "x": 8,
+      "count": 19,
+      "notes": {
+        "80DB0C": "Set D to the slot and narrow both A and indices.",
+        "80DB11": "Any nonzero status selects the update.",
+        "80DB1B": "Twice $22 gives byte offset $44 in the local table.",
+        "80DB24": "Advance by $20 up to exclusive $1D18 for forty slots."
+      },
+      "role": "Ordinary pass over the type 1 pool."
+    },
+    {
+      "at": "80DB2C",
+      "m": 8,
+      "x": 8,
+      "count": 14,
+      "notes": {
+        "80DB38": "A positive status bypasses controller dispatch. A negative status proceeds to the same table.",
+        "80DB42": "The directory is still relative to bank $80."
+      },
+      "role": "Restricted pass over the same slots."
+    },
+    {
+      "at": "80F654",
+      "m": 8,
+      "x": 8,
+      "count": 2,
+      "notes": {
+        "80F654": "Pass D to the bank $05 handler. The long return lands on RTS."
+      },
+      "role": "Local $22 bridge."
+    },
+    {
+      "at": "058DB3",
+      "m": 8,
+      "x": 8,
+      "count": 7,
+      "notes": {
+        "058DB5": "Any nonzero phase selects the active path.",
+        "058DB9": "Replace the argument byte with $FF.",
+        "058DBD": "Set phase two and return immediately."
+      },
+      "role": "Initialization is a separate visit."
+    },
+    {
+      "at": "02D859",
+      "m": 8,
+      "x": 8,
+      "count": 13,
+      "notes": {
+        "02D85E": "A free slot has a zero header word.",
+        "02D869": "Test the same exclusive bound as both update passes.",
+        "02D870": "Return one on exhaustion."
+      },
+      "role": "Search forty type 1 slots."
+    },
+    {
+      "at": "058DC0",
+      "m": 8,
+      "x": 8,
+      "count": 27,
+      "notes": {
+        "058DC2": "The pointer in the child points back into low WRAM. No target validation occurs here.",
+        "058DCE": "Return A to byte width. X remains a word until $8DE6.",
+        "058DD5": "Increment the entire owner byte by two with wraparound.",
+        "058DE4": "Select eight instead of four only for owner bit zero set.",
+        "058DF6": "Retirement requires both tests. A matching pair bypasses sequence and position work.",
+        "058DF8": "Clear the header and status and return through the long-call frame."
+      },
+      "role": "Copy position and attributes from the linked actor, then test retirement."
+    },
+    {
+      "at": "058DFC",
+      "m": 8,
+      "x": 8,
+      "count": 9,
+      "notes": {
+        "058E01": "An unchanged selector skips reinitialization, including an initial $FF.",
+        "058E06": "The new sequence number is the shared byte plus twelve modulo 256.",
+        "058E0C": "Submit position after the optional sequence change.",
+        "058E10": "Even a rejected submission continues into the sequence clock."
+      },
+      "role": "Cache the shared selector and tick the local sequence."
+    },
+    {
+      "at": "80DB47",
+      "m": 8,
+      "x": 8,
+      "count": 10,
+      "notes": {
+        "80DB49": "Only bit 7 of +$0E enables resubmission.",
+        "80DB55": "Each iteration advances by $20 as in the normal pass."
+      },
+      "role": "Alternate pass can submit retained state without calling the actor."
+    },
+    {
+      "at": "80DA16",
+      "m": 8,
+      "x": 8,
+      "count": 4,
+      "notes": {
+        "80DA19": "Zero chooses the ordinary pass at $DA20."
+      },
+      "role": "Select the restricted pool pass."
+    },
+    {
+      "at": "80DA20",
+      "m": 8,
+      "x": 8,
+      "count": 1,
+      "notes": {
+        "80DA20": "Choose the full update."
+      },
+      "role": "Select the ordinary pool pass."
+    },
+    {
+      "at": "05B0C3",
+      "m": 8,
+      "x": 8,
+      "count": 14,
+      "notes": {
+        "05B0C9": "An exhausted pool exits before any child fields are written.",
+        "05B0D0": "This ID binds the allocation to $F527 entry number $22.",
+        "05B0DE": "Save D as the new child's owner word."
+      },
+      "role": "Request a type 1 follower for the current direct page."
+    },
+    {
+      "at": "05B112",
+      "m": 8,
+      "x": 16,
+      "count": 2,
+      "notes": {
+        "05B112": "Used on success and failure."
+      },
+      "role": "Restore byte widths after the allocation attempt."
+    },
+    {
+      "at": "02D8C1",
+      "m": 16,
+      "x": 16,
+      "count": 2,
+      "notes": {
+        "02D8C1": "Set the zero flag and restore byte A."
+      },
+      "role": "Report a free slot in X."
+    },
+    {
+      "at": "02D928",
+      "m": 8,
+      "x": 8,
+      "count": 6,
+      "notes": {
+        "02D92A": "Clear +$00..+$03 and +$0E..+$0F. The owner word is outside these spans."
+      },
+      "role": "Retire an object in place."
+    },
+    {
+      "at": "02D636",
+      "m": 8,
+      "x": 8,
+      "count": 18,
+      "notes": {
+        "02D642": "Require (X minus origin plus $20) modulo 65536 below $140.",
+        "02D651": "The corresponding Y comparison is against $120.",
+        "02D658": "On rejection zero the submission flag, leaving the actor active."
+      },
+      "role": "Reject positions outside a biased unsigned viewport."
+    },
+    {
+      "at": "02D65B",
+      "m": 16,
+      "x": 8,
+      "count": 8,
+      "notes": {
+        "02D65F": "Mark eligible before capacity is checked.",
+        "02D669": "Use the selector directly as a byte displacement into the table."
+      },
+      "role": "Mark a position as eligible and select its queue."
+    },
+    {
+      "at": "02D6B9",
+      "m": 8,
+      "x": 8,
+      "count": 11,
+      "notes": {
+        "02D6BE": "Skip the write if already full.",
+        "02D6C5": "Store D at twice the queue count."
+      },
+      "role": "Queue four stores up to 32 direct page words."
+    },
+    {
+      "at": "02D6E3",
+      "m": 8,
+      "x": 8,
+      "count": 11,
+      "notes": {
+        "02D6E8": "The capacity is independent of queue four.",
+        "02D6EF": "Write the submitting slot address."
+      },
+      "role": "Queue eight also stores up to 32 direct page words."
+    },
+    {
+      "at": "80DD10",
+      "m": 8,
+      "x": 8,
+      "count": 12,
+      "notes": {
+        "80DD14": "Preserve the prior integer X and Y positions.",
+        "80DD24": "Enemy ID $63 gives a byte displacement of $C6."
+      },
+      "role": "Enemy dispatcher for the producer."
+    },
+    {
+      "at": "80FCF6",
+      "m": 8,
+      "x": 8,
+      "count": 2,
+      "notes": {
+        "80FCF6": "Type 3 $63 reaches the armor code."
+      },
+      "role": "Armor bridge."
+    },
+    {
+      "at": "05AB30",
+      "m": 8,
+      "x": 8,
+      "count": 2,
+      "notes": {
+        "05AB30": "Primary phases zero, two and four select setup, active and dismantling."
+      },
+      "role": "Armor phase dispatch."
+    },
+    {
+      "at": "05AB63",
+      "m": 8,
+      "x": 8,
+      "count": 2,
+      "notes": {
+        "05AB65": "The second word points to the allocator path."
+      },
+      "role": "Setup subdispatch."
+    },
+    {
+      "at": "05AB6E",
+      "m": 8,
+      "x": 8,
+      "count": 12,
+      "notes": {
+        "05AB74": "Seed the shared flag byte from owner +$28.",
+        "05AB79": "Advance to the readiness check."
+      },
+      "role": "Prepare owner and shared status."
+    },
+    {
+      "at": "05AB8B",
+      "m": 8,
+      "x": 8,
+      "count": 3,
+      "notes": {
+        "05AB8E": "Return immediately when still busy."
+      },
+      "role": "Wait for the shared busy byte to clear."
+    },
+    {
+      "at": "05AB91",
+      "m": 8,
+      "x": 8,
+      "count": 34,
+      "notes": {
+        "05ABA5": "Start at origin X plus $C0.",
+        "05ABB0": "Zero the current Y word.",
+        "05ABC7": "Publish a second reference to the owner.",
+        "05ABD2": "Set the delay to thirty.",
+        "05ABD4": "Try once here. No retry branch follows a failed allocation.",
+        "05ABD9": "Both success and failure publish selector zero."
+      },
+      "role": "Set the armor position, request the child and publish initial sequence zero."
+    },
+    {
+      "at": "05ABE0",
+      "m": 8,
+      "x": 8,
+      "count": 5,
+      "notes": {
+        "05ABE2": "The reset +$03 selects $ABF9, which consumes one delay count right away."
+      },
+      "role": "Continue the setup subphase during the same call."
+    },
+    {
+      "at": "05ABF9",
+      "m": 8,
+      "x": 8,
+      "count": 4,
+      "notes": {
+        "05ABFB": "The zero test precedes decrement. Thirty calls decrement and the next advances."
+      },
+      "role": "Count down before setup advances."
+    },
+    {
+      "at": "05AC00",
+      "m": 8,
+      "x": 8,
+      "count": 3,
+      "notes": {
+        "05AC02": "The arrival handler starts on its next dispatch."
+      },
+      "role": "Set arrival step two."
+    },
+    {
+      "at": "05AC66",
+      "m": 8,
+      "x": 8,
+      "count": 12,
+      "notes": {
+        "05AC70": "The owner uses a second action table for combat.",
+        "05AC7B": "A negative result takes the phase-four arm.",
+        "05AC81": "A zero count here takes the same arm."
+      },
+      "role": "Run an active armor update and decide which status to publish."
+    },
+    {
+      "at": "05AC89",
+      "m": 8,
+      "x": 8,
+      "count": 9,
+      "notes": {
+        "05AC91": "Store $3C and jump to common publication."
+      },
+      "role": "Assign the owner reaction delay."
+    },
+    {
+      "at": "05AC9D",
+      "m": 8,
+      "x": 8,
+      "count": 16,
+      "notes": {
+        "05AC9F": "Publish four via the common exit.",
+        "05ACA5": "Reset the dismantling index."
+      },
+      "role": "Move the armor to phase four."
+    },
+    {
+      "at": "05ACC1",
+      "m": 8,
+      "x": 8,
+      "count": 8,
+      "notes": {
+        "05ACC3": "This is the primary value checked by the follower.",
+        "05ACCD": "The next two bytes mirror owner +$02 and +$03."
+      },
+      "role": "Mirror armor state into the shared bytes."
+    },
+    {
+      "at": "05AEF0",
+      "m": 8,
+      "x": 8,
+      "count": 2,
+      "notes": {
+        "05AEF2": "The owner uses +$3B as a byte displacement."
+      },
+      "role": "Dispatch the dismantling stages."
+    },
+    {
+      "at": "05AEFF",
+      "m": 8,
+      "x": 8,
+      "count": 8,
+      "notes": {
+        "05AF01": "Bypass the motion services if the flag is zero.",
+        "05AF11": "Continue submission while the condition is clear."
+      },
+      "role": "Wait on the optional motion phase."
+    },
+    {
+      "at": "05AF14",
+      "m": 8,
+      "x": 8,
+      "count": 28,
+      "notes": {
+        "05AF18": "Reinitialize sequence zero.",
+        "05AF21": "Set the first wait to sixty.",
+        "05AF2E": "Advance to the gate at $AF56.",
+        "05AF51": "Clear the shared flags before waiting."
+      },
+      "role": "Start dismantling and clear the two-bit handshake."
+    },
+    {
+      "at": "05AF56",
+      "m": 8,
+      "x": 8,
+      "count": 5,
+      "notes": {
+        "05AF5B": "Countdown is tested before decrement. A value of one still skips the flag test."
+      },
+      "role": "Delay the first status check."
+    },
+    {
+      "at": "05AF61",
+      "m": 8,
+      "x": 8,
+      "count": 9,
+      "notes": {
+        "05AF68": "Require the same two bits as the child.",
+        "05AF6C": "Proceed to stage four on success."
+      },
+      "role": "First two-bit gate."
+    },
+    {
+      "at": "05AF77",
+      "m": 8,
+      "x": 8,
+      "count": 1,
+      "notes": {
+        "05AF77": "The second wait calls the same service on mismatch."
+      },
+      "role": "Poll the service on an incomplete gate."
+    },
+    {
+      "at": "05AF7B",
+      "m": 8,
+      "x": 8,
+      "count": 3,
+      "notes": {
+        "05AF7F": "Tick the owner sequence.",
+        "05AF7B": "One caller at $AF54 has a wide X, others a byte X. This long call and the two following transfers have fixed width in both cases."
+      },
+      "role": "Finish an ordinary waiting update."
+    },
+    {
+      "at": "05AF87",
+      "m": 8,
+      "x": 8,
+      "count": 36,
+      "notes": {
+        "05AF8A": "Defer the transfer until ready.",
+        "05AFC6": "Change the owner selector byte after the follower took its allocation-time copy.",
+        "05AFCC": "Start the second gate with a cleared byte.",
+        "05AFD1": "Publish zero again."
+      },
+      "role": "Wait on the busy byte, adjust the owner and reset the shared flags."
+    },
+    {
+      "at": "05AFD9",
+      "m": 8,
+      "x": 8,
+      "count": 9,
+      "notes": {
+        "05AFE0": "The same low-bit test precedes a final delay.",
+        "05AFE4": "Set thirty. The following handler decrements before testing."
+      },
+      "role": "Second two-bit gate."
+    },
+    {
+      "at": "05AFEE",
+      "m": 8,
+      "x": 8,
+      "count": 2,
+      "notes": {
+        "05AFEE": "The same service is requested as at the first gate."
+      },
+      "role": "Poll again while waiting."
+    },
+    {
+      "at": "05AFF6",
+      "m": 8,
+      "x": 8,
+      "count": 21,
+      "notes": {
+        "05AFF6": "The thirtieth decrement from $1E reaches the conversion path.",
+        "05B010": "Replace the owner ID without changing D.",
+        "05B019": "Select parameter two.",
+        "05B021": "Reset the primary shared state."
+      },
+      "role": "Convert the owner in place to ID $61, parameter two."
+    },
+    {
+      "at": "04B94A",
+      "m": 8,
+      "x": 8,
+      "count": 16,
+      "notes": {
+        "04B94E": "Decrement first. Zero wraps to $FF.",
+        "04B950": "A remaining count skips cursor and record updates.",
+        "04B95A": "Take the next three-byte record, with an additional offset when +$0F is negative."
+      },
+      "role": "Advance the sequence on countdown expiry."
+    },
+    {
+      "at": "04B967",
+      "m": 8,
+      "x": 8,
+      "count": 24,
+      "notes": {
+        "04B970": "Mask the slot directory index to one byte.",
+        "04B97C": "Use three bytes per directory entry.",
+        "04B98F": "Mask the incoming sequence number and double it for the relative word lookup."
+      },
+      "role": "Start a selected sequence using the slot directory."
+    },
+    {
+      "at": "04B998",
+      "m": 16,
+      "x": 8,
+      "count": 14,
+      "notes": {
+        "04B99E": "Reload the delay. The follower also calls the tick routine this visit.",
+        "04B9A4": "The record second byte controls later cursor handling.",
+        "04B9B0": "Restore entry processor flags."
+      },
+      "role": "Install the current record and restore flags."
+    },
+    {
+      "at": "04B9B1",
+      "m": 8,
+      "x": 8,
+      "count": 1,
+      "notes": {
+        "04B9B1": "Called here with byte A and indices."
+      },
+      "role": "Return from either service."
+    },
+    {
+      "at": "02E1FD",
+      "m": 8,
+      "x": 8,
+      "count": 12,
+      "notes": {
+        "02E202": "Skip on seven of the eight low-bit residues.",
+        "02E209": "Bypass the first service when bit zero is already set.",
+        "02E213": "A fresh read tests bit one after the optional first service."
+      },
+      "role": "Poll only the unfinished components on the selected cadence."
+    },
+    {
+      "at": "02E219",
+      "m": 8,
+      "x": 8,
+      "count": 10,
+      "notes": {
+        "02E224": "Use X=$0020 and a count of $0070.",
+        "02E22A": "Carry set exits without acknowledging.",
+        "02E22E": "Set only bit zero."
+      },
+      "role": "Attempt the first component."
+    },
+    {
+      "at": "02E232",
+      "m": 8,
+      "x": 8,
+      "count": 10,
+      "notes": {
+        "02E23D": "Use X=$0180 and a count of $0020.",
+        "02E243": "Carry set exits without acknowledging.",
+        "02E247": "Set only bit one."
+      },
+      "role": "Attempt the second component."
+    },
+    {
+      "at": "05ACFB",
+      "m": 8,
+      "x": 8,
+      "count": 3,
+      "notes": {
+        "05ACFD": "A changed value here selects follower sequence 13."
+      },
+      "role": "Armor selector 1 publication."
+    },
+    {
+      "at": "05AD2A",
+      "m": 8,
+      "x": 8,
+      "count": 3,
+      "notes": {
+        "05AD2C": "A changed value here selects follower sequence 14."
+      },
+      "role": "Armor selector 2 publication."
+    },
+    {
+      "at": "05AD83",
+      "m": 8,
+      "x": 8,
+      "count": 3,
+      "notes": {
+        "05AD85": "A changed value here selects follower sequence 15."
+      },
+      "role": "Armor selector 3 publication."
+    },
+    {
+      "at": "05ADE8",
+      "m": 8,
+      "x": 8,
+      "count": 3,
+      "notes": {
+        "05ADEA": "A changed value here selects follower sequence 16."
+      },
+      "role": "Armor selector 4 publication."
+    },
+    {
+      "at": "05AE47",
+      "m": 8,
+      "x": 8,
+      "count": 3,
+      "notes": {
+        "05AE49": "A changed value here selects follower sequence 17."
+      },
+      "role": "Armor selector 5 publication."
+    },
+    {
+      "at": "05AE69",
+      "m": 8,
+      "x": 8,
+      "count": 3,
+      "notes": {
+        "05AE6B": "A changed value here selects follower sequence 19."
+      },
+      "role": "Armor selector 7 publication."
+    },
+    {
+      "at": "05AE8F",
+      "m": 8,
+      "x": 8,
+      "count": 3,
+      "notes": {
+        "05AE91": "A changed value here selects follower sequence 18."
+      },
+      "role": "Armor selector 6 publication."
+    }
+  ],
+  "fields": [
+    {
+      "base": "Type 1 slot",
+      "offset": "+$00",
+      "size": 1,
+      "meaning": "Status. The ordinary pass dispatches every nonzero value. The restricted pass calls only negative values.",
+      "refs": [
+        "80DB0F",
+        "80DB34",
+        "80DB38"
+      ]
+    },
+    {
+      "base": "Type 1 slot",
+      "offset": "+$01",
+      "size": 1,
+      "meaning": "Zero initializes. Two is the active value written locally. The branch accepts every nonzero value.",
+      "refs": [
+        "058DB3",
+        "058DBD"
+      ]
+    },
+    {
+      "base": "Type 1 slot",
+      "offset": "+$0A",
+      "size": 1,
+      "meaning": "ID in the type 1 directory, independent of enemy and projectile IDs.",
+      "refs": [
+        "80DB17",
+        "80DB3E"
+      ]
+    },
+    {
+      "base": "Type 1 slot",
+      "offset": "+$05",
+      "size": 2,
+      "meaning": "X position word copied from the owner, then compared to the current origin.",
+      "refs": [
+        "058DC7",
+        "02D639"
+      ]
+    },
+    {
+      "base": "Type 1 slot",
+      "offset": "+$08",
+      "size": 2,
+      "meaning": "Y position word copied from the owner, then compared to the current origin.",
+      "refs": [
+        "058DCC",
+        "02D648"
+      ]
+    },
+    {
+      "base": "Type 1 slot",
+      "offset": "+$0B",
+      "size": 1,
+      "meaning": "Cached shared sequence index. Initialization sets $FF and a change stores the unadjusted selector.",
+      "refs": [
+        "058DB9",
+        "058DFF",
+        "058E03"
+      ]
+    },
+    {
+      "base": "Type 1 slot",
+      "offset": "+$0E",
+      "size": 1,
+      "meaning": "Viewport and submission flags. Bit 7 allows a subsequent restricted pass to resubmit.",
+      "refs": [
+        "02D658",
+        "02D65F",
+        "80DB47",
+        "02D92E"
+      ]
+    },
+    {
+      "base": "Type 1 slot",
+      "offset": "+$11",
+      "size": 1,
+      "meaning": "Owner attribute byte incremented twice.",
+      "refs": [
+        "058DD0",
+        "058DD5"
+      ]
+    },
+    {
+      "base": "Type 1 slot",
+      "offset": "+$12",
+      "size": 1,
+      "meaning": "Even offset into the queue dispatcher. Values here are four and eight.",
+      "refs": [
+        "058DD9",
+        "058DE4",
+        "02D663"
+      ]
+    },
+    {
+      "base": "Type 1 slot",
+      "offset": "+$16",
+      "size": 1,
+      "meaning": "Parent value copied at allocation.",
+      "refs": [
+        "05B0D6",
+        "05B0D8",
+        "04B96E"
+      ]
+    },
+    {
+      "base": "Type 1 slot",
+      "offset": "+$18",
+      "size": 1,
+      "meaning": "Byte cleared at allocation.",
+      "refs": [
+        "05B0D3"
+      ]
+    },
+    {
+      "base": "Type 1 slot",
+      "offset": "+$1E",
+      "size": 2,
+      "meaning": "Owner pointer cached at creation and loaded as a 16-bit X index on active visits.",
+      "refs": [
+        "05B0DE",
+        "058DC2"
+      ]
+    },
+    {
+      "base": "Owner slot",
+      "offset": "+$05",
+      "size": 2,
+      "meaning": "Source X word.",
+      "refs": [
+        "058DC4"
+      ]
+    },
+    {
+      "base": "Owner slot",
+      "offset": "+$08",
+      "size": 2,
+      "meaning": "Source Y word.",
+      "refs": [
+        "058DC9"
+      ]
+    },
+    {
+      "base": "Owner slot",
+      "offset": "+$0F",
+      "size": 1,
+      "meaning": "Bit zero selects the child queue.",
+      "refs": [
+        "058DDB",
+        "058DDE"
+      ]
+    },
+    {
+      "base": "Owner slot",
+      "offset": "+$11",
+      "size": 1,
+      "meaning": "Byte copied with an additive adjustment.",
+      "refs": [
+        "058DD0"
+      ]
+    },
+    {
+      "base": "WRAM",
+      "offset": "$1F29",
+      "size": 1,
+      "meaning": "Nonzero selects the restricted pass at this call site.",
+      "refs": [
+        "80DA16"
+      ]
+    },
+    {
+      "base": "WRAM",
+      "offset": "$1F54",
+      "size": 1,
+      "meaning": "Exactly four enables the secondary release test.",
+      "refs": [
+        "058DE8",
+        "05ACC3",
+        "05B021"
+      ]
+    },
+    {
+      "base": "WRAM",
+      "offset": "$1F57",
+      "size": 1,
+      "meaning": "If the first condition passed, both low bits must be set to release the child.",
+      "refs": [
+        "058DEF",
+        "058DF2",
+        "05AB74",
+        "05AF51",
+        "05AF61",
+        "05AFCC",
+        "05AFD9",
+        "02E204",
+        "02E20E",
+        "02E22E",
+        "02E247"
+      ]
+    },
+    {
+      "base": "WRAM",
+      "offset": "$1F58",
+      "size": 1,
+      "meaning": "Selector compared with the cache and offset by twelve for the sequence service.",
+      "refs": [
+        "058DFC",
+        "05ABD9",
+        "05AF18",
+        "05AFD1",
+        "05ACFD",
+        "05AD2C",
+        "05AD85",
+        "05ADEA",
+        "05AE49",
+        "05AE6B",
+        "05AE91"
+      ]
+    },
+    {
+      "base": "WRAM",
+      "offset": "$00EB",
+      "size": 1,
+      "meaning": "Count for the queue at $07C0.",
+      "refs": [
+        "02D6B9",
+        "02D6CA"
+      ]
+    },
+    {
+      "base": "WRAM",
+      "offset": "$07C0",
+      "size": 2,
+      "meaning": "First word of the 32-entry queue indexed by twice the count.",
+      "refs": [
+        "02D6C5"
+      ]
+    },
+    {
+      "base": "Type 1 slot",
+      "offset": "+$0F",
+      "size": 1,
+      "meaning": "Record control byte. A negative byte enables the relative step on expiry.",
+      "refs": [
+        "04B9A4",
+        "04B95D"
+      ]
+    },
+    {
+      "base": "Type 1 slot",
+      "offset": "+$13",
+      "size": 1,
+      "meaning": "Sequence countdown reloaded from the record and decremented on the same follower visit.",
+      "refs": [
+        "04B99E",
+        "04B94E"
+      ]
+    },
+    {
+      "base": "Type 1 slot",
+      "offset": "+$14",
+      "size": 2,
+      "meaning": "Sequence cursor. The ordinary expiry path advances by three bytes.",
+      "refs": [
+        "04B958",
+        "04B980",
+        "04B998"
+      ]
+    },
+    {
+      "base": "Type 1 slot",
+      "offset": "+$17",
+      "size": 1,
+      "meaning": "Third record byte with high bit set.",
+      "refs": [
+        "04B9A9",
+        "04B9AD"
+      ]
+    },
+    {
+      "base": "Owner slot",
+      "offset": "+$01",
+      "size": 1,
+      "meaning": "Primary phase published at the common active exit.",
+      "refs": [
+        "05AB30",
+        "05AC9F",
+        "05ACC1"
+      ]
+    },
+    {
+      "base": "Owner slot",
+      "offset": "+$02",
+      "size": 1,
+      "meaning": "Setup or active subphase. Value two enters the creation path, four continues arrival.",
+      "refs": [
+        "05AB63",
+        "05AB79",
+        "05ABCE",
+        "05AC6E"
+      ]
+    },
+    {
+      "base": "Owner slot",
+      "offset": "+$03",
+      "size": 1,
+      "meaning": "Setup step. Zero is the initial delay.",
+      "refs": [
+        "05AB80",
+        "05ABE0",
+        "05AC02"
+      ]
+    },
+    {
+      "base": "Owner slot",
+      "offset": "+$0A",
+      "size": 1,
+      "meaning": "Enemy ID becomes $61 late in phase four.",
+      "refs": [
+        "80DD20",
+        "05B010"
+      ]
+    },
+    {
+      "base": "Owner slot",
+      "offset": "+$0B",
+      "size": 1,
+      "meaning": "Parameter for the replacement controller.",
+      "refs": [
+        "05B019"
+      ]
+    },
+    {
+      "base": "Owner slot",
+      "offset": "+$39",
+      "size": 1,
+      "meaning": "Owner delay. The first dismantling wait tests zero before decrement. The final wait decrements first.",
+      "refs": [
+        "05AF21",
+        "05AF59",
+        "05AF5D",
+        "05AFE4",
+        "05AFF6"
+      ]
+    },
+    {
+      "base": "Owner slot",
+      "offset": "+$3B",
+      "size": 1,
+      "meaning": "Dismantling step measured in bytes.",
+      "refs": [
+        "05ACA5",
+        "05AEF0",
+        "05AF2E",
+        "05AF6C",
+        "05AFCA",
+        "05AFE8"
+      ]
+    },
+    {
+      "base": "WRAM",
+      "offset": "$00ED",
+      "size": 1,
+      "meaning": "Count for the queue at $0840.",
+      "refs": [
+        "02D6E3",
+        "02D6F4"
+      ]
+    },
+    {
+      "base": "WRAM",
+      "offset": "$0840",
+      "size": 2,
+      "meaning": "First word of the 32-entry second queue.",
+      "refs": [
+        "02D6EF"
+      ]
+    },
+    {
+      "base": "WRAM",
+      "offset": "$09CB",
+      "size": 1,
+      "meaning": "Low three bits gate the two attempts.",
+      "refs": [
+        "02E1FD",
+        "02E200"
+      ]
+    }
+  ],
+  "pointers": [
+    {
+      "at": "80F56B",
+      "width": 2,
+      "bank": "80",
+      "target": "80F654",
+      "use": "80DB1B",
+      "meaning": "Type 1 table entry at $F527 plus $44. The restricted path indexes this word too."
+    },
+    {
+      "at": "80F655",
+      "width": 3,
+      "bank": "05",
+      "target": "058DB3",
+      "use": "80F654",
+      "meaning": "Long call to the two-path handler."
+    },
+    {
+      "at": "058DF9",
+      "width": 3,
+      "bank": "02",
+      "target": "02D928",
+      "use": "058DF8",
+      "meaning": "Tail call for retirement."
+    },
+    {
+      "at": "058E09",
+      "width": 3,
+      "bank": "04",
+      "target": "04B967",
+      "use": "058E08",
+      "meaning": "Initialize a changed sequence."
+    },
+    {
+      "at": "058E0D",
+      "width": 3,
+      "bank": "02",
+      "target": "02D636",
+      "use": "058E0C",
+      "meaning": "Submit the current position."
+    },
+    {
+      "at": "058E11",
+      "width": 3,
+      "bank": "04",
+      "target": "04B94A",
+      "use": "058E10",
+      "meaning": "Advance sequence clock and return."
+    },
+    {
+      "at": "05B0C6",
+      "width": 3,
+      "bank": "02",
+      "target": "02D859",
+      "use": "05B0C5",
+      "meaning": "Search the type 1 pool."
+    },
+    {
+      "at": "80DA1C",
+      "width": 2,
+      "bank": "80",
+      "target": "80DB2C",
+      "use": "80DA1B",
+      "meaning": "Restricted pass."
+    },
+    {
+      "at": "80DA21",
+      "width": 2,
+      "bank": "80",
+      "target": "80DB07",
+      "use": "80DA20",
+      "meaning": "Ordinary pass."
+    },
+    {
+      "at": "80DB4C",
+      "width": 3,
+      "bank": "02",
+      "target": "02D636",
+      "use": "80DB4B",
+      "meaning": "Resubmit the existing position."
+    },
+    {
+      "at": "02D670",
+      "width": 2,
+      "bank": "02",
+      "target": "02D6B9",
+      "use": "02D669",
+      "meaning": "Offset four queue handler."
+    },
+    {
+      "at": "02D674",
+      "width": 2,
+      "bank": "02",
+      "target": "02D6E3",
+      "use": "02D669",
+      "meaning": "Offset eight queue handler."
+    },
+    {
+      "at": "80FAF5",
+      "width": 2,
+      "bank": "80",
+      "target": "80FCF6",
+      "use": "80DD24",
+      "meaning": "Enemy $63 armor table word."
+    },
+    {
+      "at": "80FCF7",
+      "width": 3,
+      "bank": "05",
+      "target": "05AB30",
+      "use": "80FCF6",
+      "meaning": "Enter the armor controller."
+    },
+    {
+      "at": "05AB35",
+      "width": 2,
+      "bank": "05",
+      "target": "05AB63",
+      "use": "05AB32",
+      "meaning": "Setup."
+    },
+    {
+      "at": "05AB37",
+      "width": 2,
+      "bank": "05",
+      "target": "05AC66",
+      "use": "05AB32",
+      "meaning": "Active."
+    },
+    {
+      "at": "05AB39",
+      "width": 2,
+      "bank": "05",
+      "target": "05AEF0",
+      "use": "05AB32",
+      "meaning": "Dismantling."
+    },
+    {
+      "at": "05AB68",
+      "width": 2,
+      "bank": "05",
+      "target": "05AB6E",
+      "use": "05AB65",
+      "meaning": "Seed initial state."
+    },
+    {
+      "at": "05AB6A",
+      "width": 2,
+      "bank": "05",
+      "target": "05AB8B",
+      "use": "05AB65",
+      "meaning": "Wait and request child."
+    },
+    {
+      "at": "05AB6C",
+      "width": 2,
+      "bank": "05",
+      "target": "05ABE0",
+      "use": "05AB65",
+      "meaning": "Continue setup."
+    },
+    {
+      "at": "05ABF1",
+      "width": 2,
+      "bank": "05",
+      "target": "05ABF9",
+      "use": "05ABE2",
+      "meaning": "Wait thirty calls."
+    },
+    {
+      "at": "05ABF3",
+      "width": 2,
+      "bank": "05",
+      "target": "05AC05",
+      "use": "05ABE2",
+      "meaning": "Arrival step."
+    },
+    {
+      "at": "05ABF5",
+      "width": 2,
+      "bank": "05",
+      "target": "05AC23",
+      "use": "05ABE2",
+      "meaning": "Later arrival step."
+    },
+    {
+      "at": "05ABF7",
+      "width": 2,
+      "bank": "05",
+      "target": "05AC31",
+      "use": "05ABE2",
+      "meaning": "Final arrival step."
+    },
+    {
+      "at": "05AEF5",
+      "width": 2,
+      "bank": "05",
+      "target": "05AEFF",
+      "use": "05AEF2",
+      "meaning": "Begin dismantling."
+    },
+    {
+      "at": "05AEF7",
+      "width": 2,
+      "bank": "05",
+      "target": "05AF56",
+      "use": "05AEF2",
+      "meaning": "First gate."
+    },
+    {
+      "at": "05AEF9",
+      "width": 2,
+      "bank": "05",
+      "target": "05AF87",
+      "use": "05AEF2",
+      "meaning": "Reset flags."
+    },
+    {
+      "at": "05AEFB",
+      "width": 2,
+      "bank": "05",
+      "target": "05AFD9",
+      "use": "05AEF2",
+      "meaning": "Second gate."
+    },
+    {
+      "at": "05AEFD",
+      "width": 2,
+      "bank": "05",
+      "target": "05AFF6",
+      "use": "05AEF2",
+      "meaning": "Conversion wait."
+    },
+    {
+      "at": "05ABD5",
+      "width": 2,
+      "bank": "05",
+      "target": "05B0C3",
+      "use": "05ABD4",
+      "meaning": "Request follower."
+    },
+    {
+      "at": "05ABDD",
+      "width": 3,
+      "bank": "04",
+      "target": "04B967",
+      "use": "05ABDC",
+      "meaning": "Initialize the owner sequence."
+    },
+    {
+      "at": "05AF78",
+      "width": 3,
+      "bank": "02",
+      "target": "02E1FD",
+      "use": "05AF77",
+      "meaning": "Wait at the first gate."
+    },
+    {
+      "at": "05AFEF",
+      "width": 3,
+      "bank": "02",
+      "target": "02E1FD",
+      "use": "05AFEE",
+      "meaning": "Wait at the second gate."
+    },
+    {
+      "at": "02E20C",
+      "width": 2,
+      "bank": "02",
+      "target": "02E219",
+      "use": "02E20B",
+      "meaning": "Poll the first incomplete component."
+    },
+    {
+      "at": "02E216",
+      "width": 2,
+      "bank": "02",
+      "target": "02E232",
+      "use": "02E215",
+      "meaning": "Poll the second incomplete component."
+    },
+    {
+      "at": "02E225",
+      "width": 3,
+      "bank": "02",
+      "target": "02E016",
+      "use": "02E224",
+      "meaning": "Common status service for bit zero."
+    },
+    {
+      "at": "02E23E",
+      "width": 3,
+      "bank": "02",
+      "target": "02E016",
+      "use": "02E23D",
+      "meaning": "Common status service for bit one."
+    },
+    {
+      "at": "05AD01",
+      "width": 3,
+      "bank": "04",
+      "target": "04B967",
+      "use": "05AD00",
+      "meaning": "Set owner sequence 1."
+    },
+    {
+      "at": "05AD30",
+      "width": 3,
+      "bank": "04",
+      "target": "04B967",
+      "use": "05AD2F",
+      "meaning": "Set owner sequence 2."
+    },
+    {
+      "at": "05AD89",
+      "width": 3,
+      "bank": "04",
+      "target": "04B967",
+      "use": "05AD88",
+      "meaning": "Set owner sequence 3."
+    },
+    {
+      "at": "05ADEE",
+      "width": 3,
+      "bank": "04",
+      "target": "04B967",
+      "use": "05ADED",
+      "meaning": "Set owner sequence 4."
+    },
+    {
+      "at": "05AE4D",
+      "width": 3,
+      "bank": "04",
+      "target": "04B967",
+      "use": "05AE4C",
+      "meaning": "Set owner sequence 5."
+    },
+    {
+      "at": "05AE6F",
+      "width": 3,
+      "bank": "04",
+      "target": "04B967",
+      "use": "05AE6E",
+      "meaning": "Set owner sequence 7."
+    },
+    {
+      "at": "05AE95",
+      "width": 3,
+      "bank": "04",
+      "target": "04B967",
+      "use": "05AE94",
+      "meaning": "Set owner sequence 6."
+    }
+  ]
+}

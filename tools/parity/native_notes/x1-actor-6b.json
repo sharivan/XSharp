@@ -1,0 +1,1379 @@
+{
+  "id": "x1-actor-6b",
+  "game": "X1",
+  "title": "Paired moving platforms in the stage 12 Sigma sequence",
+  "summary": "X1 USA 1.0, SHA-1 449A00631208FBCC8D58209E66D0D488674B7FB1. No direct type 3 placement uses $6B. The stage 12 type 3 record for $65 at index 1, parameter zero and position (128,176), reaches a directory with a state that requests two $6B regular actors, first parameter $00 then $80. These occupy opposite sides, use opposite traversal directions, carry the player, respond to independent command bytes, emit actor $30 in a different pool and enter a two-impact fall on the shared defeat signal. The pairing fits the Wolf Sigma hand platforms. The direct evidence is the $65 controller and its late-phase coordination. The same parent continues through command and defeat states.",
+  "sources": [
+    "docs/bosses/X1.md",
+    "XSharp/Engine/BaseEngine.cs",
+    "XSharp/Engine/Entities/Enemies/Bosses/Sigma/WolfSigma.cs",
+    "XSharp/Engine/Entities/Enemies/Bosses/Sigma/JediSigma.cs"
+  ],
+  "blocks": [
+    {
+      "at": "80D556",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "Dispatch with byte A and X using the local record ID.",
+      "notes": {
+        "80D556": "Read the selector from actor direct page.",
+        "80D558": "Double the byte for the word directory.",
+        "80D55A": "ID $6B selects the program-bank word at $80:F9C9."
+      }
+    },
+    {
+      "at": "80FBDE",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Bridge from the bank $80 scan.",
+      "notes": {
+        "80FBDE": "Call the assigned long controller address with D at the actor.",
+        "80FBE2": "Return to the scanner. RTS does not depend on widths left by the controller."
+      }
+    },
+    {
+      "at": "80FBC0",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "The placed actor uses a different bridge in the same directory.",
+      "notes": {
+        "80FBC0": "ID $65 reaches the parent state machine.",
+        "80FBC4": "Return to the regular scanner."
+      }
+    },
+    {
+      "at": "88C3B2",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Use the parent primary offset as a byte index.",
+      "notes": {
+        "88C3B4": "Ten consecutive bank $88 words include the constructor, transition, attack and defeat paths."
+      }
+    },
+    {
+      "at": "88CA36",
+      "count": 7,
+      "m": 8,
+      "x": 8,
+      "role": "Parent state $0C starts with a shared service result.",
+      "notes": {
+        "88CA36": "Call the shared service before inspecting the sign.",
+        "88CA3A": "Nonnegative continues into the setup gate.",
+        "88CA3E": "Negative selects transition state $0E.",
+        "88CA40": "Reset secondary offset.",
+        "88CA42": "Reset tertiary offset.",
+        "88CA44": "Finish through the visibility service."
+      }
+    },
+    {
+      "at": "88CA48",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "Require the parent tertiary value to reach $14.",
+      "notes": {
+        "88CA4C": "Only values at least $14 reach setup.",
+        "88CA4E": "Otherwise update visibility."
+      }
+    },
+    {
+      "at": "88CA52",
+      "count": 6,
+      "m": 8,
+      "x": 8,
+      "role": "Parent setup latch.",
+      "notes": {
+        "88CA54": "A negative latch bypasses further allocation attempts.",
+        "88CA56": "A positive nonzero latch tests shared readiness.",
+        "88CA58": "The zero case increments the latch first.",
+        "88CA5A": "Advance the shared byte.",
+        "88CA5D": "Transfer out for this visit."
+      }
+    },
+    {
+      "at": "88CA61",
+      "count": 16,
+      "m": 8,
+      "x": 8,
+      "role": "Wait for readiness and reserve a small record before requesting the pair.",
+      "notes": {
+        "88CA64": "Nonzero absolute $0040 postpones setup.",
+        "88CA68": "Set parent program group.",
+        "88CA6C": "Initialize the parent program.",
+        "88CA72": "Set its attributes.",
+        "88CA76": "Choose draw order.",
+        "88CA7D": "Parent integer X becomes 128.",
+        "88CA82": "Parent integer Y becomes 62.",
+        "88CA84": "Reserve from the $1928 small pool. Both exits supply a byte accumulator and word indexes."
+      }
+    },
+    {
+      "at": "88CA88",
+      "count": 14,
+      "m": 8,
+      "x": 16,
+      "role": "Claim the small record before either regular allocation.",
+      "notes": {
+        "88CA88": "Failure exits with no regular request. The negative latch has yet to be written.",
+        "88CA8A": "Activate the small record.",
+        "88CA8F": "Assign small ID $43.",
+        "88CA92": "Clear its parameter.",
+        "88CA97": "Set the negative setup latch before either $6B request.",
+        "88CA9C": "Store parent D at small record +$0C. No analogous link is written into the two regular actors.",
+        "88CA9F": "Clear $1F3F and $1F40 together.",
+        "88CAA2": "Clear $1F41 and $1F42 together.",
+        "88CAA5": "Clear $1F43 and $1F44 together.",
+        "88CAA8": "Request the first free regular header through $82:8321."
+      }
+    },
+    {
+      "at": "88CAAC",
+      "count": 13,
+      "m": 8,
+      "x": 16,
+      "role": "Two ordered requests without rollback. The regular allocator returns byte A, word X and Z set on success.",
+      "notes": {
+        "88CAAC": "First failure returns without attempting the second allocation.",
+        "88CAAE": "Activate the first record.",
+        "88CAB3": "Assign regular ID $6B.",
+        "88CAB6": "Parameter zero selects the right anchor.",
+        "88CAB9": "Try a second free slot.",
+        "88CABD": "Failure keeps the first actor. The setup latch is already negative.",
+        "88CABF": "Activate the second record.",
+        "88CAC4": "Use the same ID.",
+        "88CAC9": "Parameter $80 selects the left anchor.",
+        "88CACC": "Return without publishing a pair count or slot addresses."
+      }
+    },
+    {
+      "at": "88CACD",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Already-issued setup path.",
+      "notes": {
+        "88CACD": "Perform the visibility update without reissuing failed regular requests."
+      }
+    },
+    {
+      "at": "88CB9A",
+      "count": 10,
+      "m": 8,
+      "x": 8,
+      "role": "Relevant end of parent transition before regular attacks.",
+      "notes": {
+        "88CB9F": "Set parent movement word.",
+        "88CBA5": "Set the first attack delay to sixteen.",
+        "88CBA7": "Clear the phase signal.",
+        "88CBAA": "Clear local cooldown.",
+        "88CBAC": "Clear the parent receiver gate.",
+        "88CBAE": "Enable the independent random branch in idle children by incrementing $1F43."
+      }
+    },
+    {
+      "at": "88CBC6",
+      "count": 5,
+      "m": 8,
+      "x": 8,
+      "role": "Attack state uses another table indexed by the parent secondary byte.",
+      "notes": {
+        "88CBC8": "Restore cached attribute bits.",
+        "88CBCA": "Clear the receiver gate.",
+        "88CBCE": "Offsets zero and two choose command selection and waiting for acknowledgment."
+      }
+    },
+    {
+      "at": "88CC41",
+      "count": 13,
+      "m": 8,
+      "x": 8,
+      "role": "The parent can ask either platform to travel.",
+      "notes": {
+        "88CC43": "Return before choosing if the timer has time remaining.",
+        "88CC45": "Draw a random byte.",
+        "88CC4A": "Low bit zero takes a different attack branch.",
+        "88CC4C": "A second draw selects a side.",
+        "88CC50": "Mask to a byte index of zero or one.",
+        "88CC55": "Write one into $1F40 or $1F41.",
+        "88CC5A": "Select the two-byte acknowledgment wait."
+      }
+    },
+    {
+      "at": "88CC8C",
+      "count": 11,
+      "m": 8,
+      "x": 8,
+      "role": "Parent polls the entire command word.",
+      "notes": {
+        "88CC8E": "Read both side request bytes.",
+        "88CC93": "Either nonzero byte holds this state. A missing child could leave a request uncleared.",
+        "88CC95": "Draw a fresh delay only on completion.",
+        "88CC9C": "Range 16 through 79 visits.",
+        "88CC9E": "Install the delay.",
+        "88CCA0": "Return to normal selection."
+      }
+    },
+    {
+      "at": "88CBE4",
+      "count": 16,
+      "m": 8,
+      "x": 8,
+      "role": "Parent attack state signals teardown on a negative weapon response.",
+      "notes": {
+        "88CBE4": "Call the weapon receiver.",
+        "88CBE8": "Zero skips the hit branches.",
+        "88CBEA": "A positive response bypasses defeat.",
+        "88CBEE": "Choose state $12.",
+        "88CBF0": "Clear substate.",
+        "88CBF2": "Clear tertiary state.",
+        "88CBF6": "Set bit 7 of the shared signal consumed by both platforms.",
+        "88CBF9": "Cancel the right request.",
+        "88CBFC": "Cancel the left request.",
+        "88CBFF": "Clear another attack byte.",
+        "88CC02": "Disable random requests.",
+        "88CC05": "Increment the shared player byte.",
+        "88CC08": "Increment the shared contact gate.",
+        "88CC0B": "Return via the common visibility path."
+      }
+    },
+    {
+      "at": "88E53F",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Regular $6B controller, with the actor record as direct page.",
+      "notes": {
+        "88E53F": "Read the primary byte offset.",
+        "88E541": "Six bank $88 word entries. Offsets two and four intentionally share one destination."
+      }
+    },
+    {
+      "at": "88E550",
+      "count": 33,
+      "m": 8,
+      "x": 8,
+      "role": "Establish one of two independent orbit centers.",
+      "notes": {
+        "88E552": "Set initial attributes.",
+        "88E554": "Clear the resource selector.",
+        "88E558": "Word load combines actor ID and parameter.",
+        "88E55A": "Carry receives bit 7 of parameter +$0B.",
+        "88E560": "Set carry keeps X coordinate 42 and the byte value $0C in X.",
+        "88E562": "Otherwise use coordinate 214.",
+        "88E565": "Use a zero byte for the other side.",
+        "88E567": "Store the starting integer X.",
+        "88E569": "Remember this center for later orbit calculations.",
+        "88E56B": "Save the side-specific byte. This routine does not consume it as the orbit phase.",
+        "88E570": "Both start at Y 112.",
+        "88E574": "Clear orbit phase.",
+        "88E576": "Clear the previous rider marker.",
+        "88E57A": "Choose the program group.",
+        "88E57E": "Select program four.",
+        "88E584": "Start idle at primary offset two.",
+        "88E588": "Set draw selector.",
+        "88E58A": "Clear the horizontal fraction only.",
+        "88E58E": "Set the health byte to eight.",
+        "88E590": "Set contact value eight.",
+        "88E592": "Set the receiver gate to eight.",
+        "88E594": "Return through the visibility service."
+      }
+    },
+    {
+      "at": "88E598",
+      "count": 7,
+      "m": 8,
+      "x": 8,
+      "role": "Opposite orbit directions on even global counter values.",
+      "notes": {
+        "88E59D": "Odd counters keep the previous phase.",
+        "88E5A1": "A clear parameter sign selects increment.",
+        "88E5A3": "The left platform decrements its phase.",
+        "88E5A5": "Join the common mask."
+      }
+    },
+    {
+      "at": "88E5A7",
+      "count": 18,
+      "m": 8,
+      "x": 8,
+      "role": "Commit the new orbit point before testing for requests.",
+      "notes": {
+        "88E5A7": "The right platform increments its phase.",
+        "88E5AB": "Clear the upper three phase bits for modulo 32 indexing.",
+        "88E5AD": "Compute the two projected integer coordinates.",
+        "88E5B5": "Set integer X.",
+        "88E5BA": "Set integer Y.",
+        "88E5C0": "The right anchor tests the other request byte.",
+        "88E5C2": "Read the left request.",
+        "88E5C5": "Without it consider the random branch.",
+        "88E5C9": "Enter commanded motion.",
+        "88E5CB": "Reset its secondary offset.",
+        "88E5CD": "Handle platform interactions on this same visit."
+      }
+    },
+    {
+      "at": "88E5D0",
+      "count": 6,
+      "m": 8,
+      "x": 8,
+      "role": "Right request has priority over independent selection.",
+      "notes": {
+        "88E5D3": "Zero goes to the random gate.",
+        "88E5D7": "Select commanded motion.",
+        "88E5D9": "Start the new state at zero.",
+        "88E5DB": "Join the shared interaction tail."
+      }
+    },
+    {
+      "at": "88E5DE",
+      "count": 11,
+      "m": 8,
+      "x": 8,
+      "role": "Uncommanded attacks consume one random result only when enabled.",
+      "notes": {
+        "88E5E1": "A zero gate skips the random call.",
+        "88E5E3": "Use the low return byte.",
+        "88E5E9": "Exact value $3A selects the action.",
+        "88E5ED": "Only $7F also qualifies.",
+        "88E5F1": "Select the stationary action.",
+        "88E5F3": "Reset its substate.",
+        "88E5F5": "Continue to the interaction tail."
+      }
+    },
+    {
+      "at": "88E5F8",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Commanded action substate dispatch.",
+      "notes": {
+        "88E5FA": "Index seven words using the even byte offset in +$02."
+      }
+    },
+    {
+      "at": "88E60B",
+      "count": 5,
+      "m": 8,
+      "x": 8,
+      "role": "Start the preparation clock.",
+      "notes": {
+        "88E60D": "Advance to the wait for an end flag.",
+        "88E611": "Initialize program four.",
+        "88E615": "Continue interacting."
+      }
+    },
+    {
+      "at": "88E618",
+      "count": 33,
+      "m": 8,
+      "x": 8,
+      "role": "Latch the aim, player position and travel count only on the program marker.",
+      "notes": {
+        "88E618": "Advance the script.",
+        "88E61E": "Wait for flag bit 7.",
+        "88E622": "Schedule outward movement.",
+        "88E624": "The direction service uses the actor and player coordinates and returns a direction index.",
+        "88E62A": "Two shifts give a four-byte stride.",
+        "88E62D": "The horizontal component is the first signed 8.8 word in a DBR $86 row.",
+        "88E631": "Store twice the horizontal component.",
+        "88E633": "Read the second word.",
+        "88E637": "Store twice the upward component.",
+        "88E63C": "Latch target integer X.",
+        "88E63E": "Pass it in shared scratch too.",
+        "88E644": "Latch target integer Y.",
+        "88E646": "Complete the target argument.",
+        "88E64B": "Pass actor X.",
+        "88E650": "Pass actor Y.",
+        "88E653": "The distance helper returns a word at $0000 and restores the caller status.",
+        "88E65E": "Write the low byte of the result shifted right twice. There is no minimum clamp.",
+        "88E660": "Return to the common tail."
+      }
+    },
+    {
+      "at": "88E663",
+      "count": 8,
+      "m": 8,
+      "x": 8,
+      "role": "Outward travel moves before the countdown.",
+      "notes": {
+        "88E663": "Advance using the two stored velocities.",
+        "88E667": "Decrement as a byte. A starting zero wraps to 255 and takes 256 visits to reach zero again.",
+        "88E669": "Repeat movement while nonzero.",
+        "88E66D": "Select stationary wait.",
+        "88E671": "Set 60 visits.",
+        "88E673": "Keep interactions active."
+      }
+    },
+    {
+      "at": "88E676",
+      "count": 5,
+      "m": 8,
+      "x": 8,
+      "role": "Hold before the return.",
+      "notes": {
+        "88E678": "Only zero changes state.",
+        "88E67C": "Select return motion.",
+        "88E67E": "Join the tail with no displacement."
+      }
+    },
+    {
+      "at": "88E681",
+      "count": 38,
+      "m": 8,
+      "x": 8,
+      "role": "Return toward the orbit point. The idle phase is frozen throughout the attack.",
+      "notes": {
+        "88E681": "Rebuild the target in scratch $0004 and $0006.",
+        "88E688": "Pass current X.",
+        "88E68D": "Pass current Y.",
+        "88E692": "Aim using the supplied scratch endpoints.",
+        "88E698": "Convert index to a four-byte row offset.",
+        "88E69E": "Return uses the unscaled horizontal component.",
+        "88E6A3": "Store unscaled upward speed.",
+        "88E6A5": "Move with the word accumulator restored on return.",
+        "88E6AF": "Negate a negative Y difference to get the magnitude.",
+        "88E6B8": "At two pixels or more continue returning in word mode.",
+        "88E6C0": "The X comparison also takes an absolute difference.",
+        "88E6CB": "Require both integer differences to be below two. The X miss exits in byte mode.",
+        "88E6CF": "Advance to the emission lead-in.",
+        "88E6D3": "Select program five."
+      }
+    },
+    {
+      "at": "88E6D7",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Common return exit.",
+      "notes": {
+        "88E6D7": "The destination starts with REP. A Y miss arrives with word A, a successful arrival with byte A."
+      }
+    },
+    {
+      "at": "88E6DA",
+      "count": 9,
+      "m": 8,
+      "x": 8,
+      "role": "One child request on the next animation end.",
+      "notes": {
+        "88E6DA": "Advance program five.",
+        "88E6E0": "Wait until bit 7 is set.",
+        "88E6E4": "Start program ten.",
+        "88E6EA": "Advance before trying the allocation.",
+        "88E6EC": "Request a separate attack actor once.",
+        "88E6EF": "The caller does not retry a failed allocation."
+      }
+    },
+    {
+      "at": "88E6F2",
+      "count": 12,
+      "m": 8,
+      "x": 8,
+      "role": "Acknowledge only after the last script ends.",
+      "notes": {
+        "88E6F2": "Advance the final program.",
+        "88E6F8": "Leave the parent waiting while the flag is clear.",
+        "88E6FC": "Return to primary offset four, the second orbit alias.",
+        "88E6FE": "Reset secondary state.",
+        "88E702": "Restore program four.",
+        "88E708": "A nonnegative side clears the right request.",
+        "88E70A": "The left side clears $1F41.",
+        "88E70D": "Join the shared tail."
+      }
+    },
+    {
+      "at": "88E710",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Right-side acknowledgment and common exit.",
+      "notes": {
+        "88E710": "Clear the right request only.",
+        "88E713": "Continue through the shared interaction checks."
+      }
+    },
+    {
+      "at": "88E716",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Independent action substate dispatch.",
+      "notes": {
+        "88E718": "Four bank $88 words indexed by secondary byte offset."
+      }
+    },
+    {
+      "at": "88E723",
+      "count": 5,
+      "m": 8,
+      "x": 8,
+      "role": "Begin the stationary sequence.",
+      "notes": {
+        "88E725": "Select the first wait.",
+        "88E729": "Start program four.",
+        "88E72D": "No travel is performed."
+      }
+    },
+    {
+      "at": "88E730",
+      "count": 8,
+      "m": 8,
+      "x": 8,
+      "role": "Advance on the end marker.",
+      "notes": {
+        "88E730": "Tick the program.",
+        "88E736": "Wait for bit 7.",
+        "88E73A": "Select the emission state.",
+        "88E73E": "Start program five.",
+        "88E742": "Join the tail."
+      }
+    },
+    {
+      "at": "88E745",
+      "count": 9,
+      "m": 8,
+      "x": 8,
+      "role": "Emit without travel.",
+      "notes": {
+        "88E745": "Tick the program.",
+        "88E74B": "Wait for bit 7.",
+        "88E74F": "Select the final wait.",
+        "88E753": "Start program ten.",
+        "88E757": "Use the same attack allocator as the travel branch.",
+        "88E75A": "Proceed even after failure."
+      }
+    },
+    {
+      "at": "88E75D",
+      "count": 9,
+      "m": 8,
+      "x": 8,
+      "role": "Finish independent action.",
+      "notes": {
+        "88E75D": "Advance the final program.",
+        "88E763": "Wait for the marker.",
+        "88E767": "Restore program four.",
+        "88E76D": "Select the orbit alias.",
+        "88E76F": "Clear substate.",
+        "88E771": "No parent request is cleared by this path."
+      }
+    },
+    {
+      "at": "88E774",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Defeat dispatch.",
+      "notes": {
+        "88E776": "Four even substate offsets select fall preparation, first impact, second impact and the terminal countdown."
+      }
+    },
+    {
+      "at": "88E781",
+      "count": 13,
+      "m": 8,
+      "x": 8,
+      "role": "Begin the defeat fall.",
+      "notes": {
+        "88E783": "Advance to first impact.",
+        "88E787": "Stop X motion.",
+        "88E789": "Stop Y motion.",
+        "88E78E": "Install the terrain descriptor.",
+        "88E794": "Gravity is 64 subpixels per update squared.",
+        "88E798": "Set the vertical-probe modifier.",
+        "88E79A": "Bypass the normal interaction tail."
+      }
+    },
+    {
+      "at": "88E79E",
+      "count": 16,
+      "m": 8,
+      "x": 8,
+      "role": "Bounce once on the first floor result.",
+      "notes": {
+        "88E79E": "Subtract gravity and move.",
+        "88E7A2": "Resolve terrain before testing the new mask.",
+        "88E7AA": "No floor bit keeps falling.",
+        "88E7AE": "Select the second landing state.",
+        "88E7BA": "Negate the signed downward word and shift right twice. The rebound gets one quarter of the magnitude.",
+        "88E7BE": "Return through visibility only."
+      }
+    },
+    {
+      "at": "88E7C2",
+      "count": 10,
+      "m": 8,
+      "x": 8,
+      "role": "A second floor result starts retirement.",
+      "notes": {
+        "88E7C2": "Apply gravity and move.",
+        "88E7C6": "Resolve terrain.",
+        "88E7CE": "Continue while the floor bit is clear.",
+        "88E7D2": "Select terminal substate six.",
+        "88E7D6": "Load a byte count of 120.",
+        "88E7D8": "Update visibility."
+      }
+    },
+    {
+      "at": "88E7DC",
+      "count": 14,
+      "m": 8,
+      "x": 8,
+      "role": "Run 119 nonterminal countdown visits before clearing the slot.",
+      "notes": {
+        "88E7DE": "Visit 120 retires before any effect attempt.",
+        "88E7E5": "Use horizontal offset -16.",
+        "88E7E8": "Use vertical offset -16.",
+        "88E7EE": "Set the X random mask to 31.",
+        "88E7F1": "Use the same mask for Y.",
+        "88E7F8": "Set the timing mask to seven.",
+        "88E7FB": "The effect service requires the low three global counter bits clear and samples offsets from -16 through 15.",
+        "88E7FF": "Continue through visibility."
+      }
+    },
+    {
+      "at": "88E803",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Terminal release.",
+      "notes": {
+        "88E803": "Clear the regular slot without touching a placement link."
+      }
+    },
+    {
+      "at": "88E807",
+      "count": 14,
+      "m": 8,
+      "x": 8,
+      "role": "Perform rider and secondary interactions before testing the global defeat flag.",
+      "notes": {
+        "88E807": "Normalize word A on all incoming paths.",
+        "88E80C": "Install the $86:D859 platform descriptor.",
+        "88E80E": "The service can add movement since +$22 and +$24 to the player when +$2C was set. It then retests contact. PHP and PLP preserve word A.",
+        "88E815": "Select the second descriptor at $86:D867.",
+        "88E817": "Update shared $0BD4 bits on overlap. This service also preserves word A.",
+        "88E81E": "Install the contact descriptor at $86:D863.",
+        "88E825": "A negative $1F3F selects defeat before the final player contact call.",
+        "88E827": "Use the current box for the regular contact service.",
+        "88E82B": "End through visibility."
+      }
+    },
+    {
+      "at": "88E82F",
+      "count": 7,
+      "m": 8,
+      "x": 8,
+      "role": "Global defeat overrides the primary choice made earlier in this visit.",
+      "notes": {
+        "88E831": "Select primary offset ten.",
+        "88E833": "Reset the fall substate.",
+        "88E835": "Clear tertiary scratch.",
+        "88E839": "Select program four.",
+        "88E83D": "Gravity starts on the next dispatch."
+      }
+    },
+    {
+      "at": "88E841",
+      "count": 14,
+      "m": 8,
+      "x": 8,
+      "role": "Compute orbit X using the masked phase and signed table words.",
+      "notes": {
+        "88E845": "Double twice for one of 32 four-byte pairs.",
+        "88E848": "Read the signed X component at $86:EEB7 plus X.",
+        "88E84E": "After three shifts XBA exposes the scaled high byte.",
+        "88E852": "Bit 7 distinguishes a nonnegative byte.",
+        "88E854": "Sign extend a negative offset.",
+        "88E857": "Join the center addition."
+      }
+    },
+    {
+      "at": "88E859",
+      "count": 13,
+      "m": 16,
+      "x": 8,
+      "role": "Complete X and begin orbit Y.",
+      "notes": {
+        "88E859": "Zero extend the positive byte.",
+        "88E85D": "Add the per-side horizontal center.",
+        "88E85F": "Store the target in absolute scratch.",
+        "88E862": "Read the second word at $86:EEB9 plus X.",
+        "88E86C": "Apply the same signed high-byte extraction.",
+        "88E86E": "Extend the negative byte.",
+        "88E871": "Join the common addition."
+      }
+    },
+    {
+      "at": "88E873",
+      "count": 6,
+      "m": 16,
+      "x": 8,
+      "role": "Finish the orbit target.",
+      "notes": {
+        "88E873": "Zero extend a positive offset.",
+        "88E877": "Add 112 to center the vertical orbit.",
+        "88E87A": "Store the target Y word.",
+        "88E87D": "Restore byte A for the caller."
+      }
+    },
+    {
+      "at": "88E880",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Request an attack record from a different pool.",
+      "notes": {
+        "88E880": "$82:8358 searches $1428 through $15E8 in $40-byte steps for a zero header. It returns byte A and word X."
+      }
+    },
+    {
+      "at": "88E884",
+      "count": 11,
+      "m": 8,
+      "x": 16,
+      "role": "Successful emission inherits only integer X from the platform.",
+      "notes": {
+        "88E884": "Failure skips the child writes.",
+        "88E886": "Activate the record.",
+        "88E88B": "Assign ID $30 local to the $F793 directory.",
+        "88E893": "The new Y is 112 regardless of the orbit offset.",
+        "88E898": "Copy parent X without its fraction.",
+        "88E89B": "Restore byte widths on either outcome."
+      }
+    },
+    {
+      "at": "80D4F9",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "Dispatch the emitted record in the attack pool.",
+      "notes": {
+        "80D4F9": "Fetch the local selector.",
+        "80D4FD": "ID $30 indexes the word at $80:F7F3."
+      }
+    },
+    {
+      "at": "80F8E4",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Attack-pool bridge.",
+      "notes": {
+        "80F8E4": "Reach the linked child controller.",
+        "80F8E8": "Return to the attack scan."
+      }
+    },
+    {
+      "at": "88E89E",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "The spawned actor uses its own primary table.",
+      "notes": {
+        "88E8A0": "Three entries cover initialization, one contact and paired contacts.",
+        "88E8A3": "Common visibility tail."
+      }
+    },
+    {
+      "at": "88E8AD",
+      "count": 24,
+      "m": 8,
+      "x": 8,
+      "role": "Child initializes its own contact data and attempts contact immediately.",
+      "notes": {
+        "88E8AF": "Advance to primary two.",
+        "88E8B3": "Set attributes.",
+        "88E8B5": "Clear resource selector.",
+        "88E8B9": "Set draw order.",
+        "88E8BD": "Use the same program group.",
+        "88E8C1": "Select program six.",
+        "88E8C7": "Issue a single effect request.",
+        "88E8CD": "Set health byte 12.",
+        "88E8CF": "Set contact value 12.",
+        "88E8D1": "Set receiver gate.",
+        "88E8D3": "Clear row selector.",
+        "88E8DA": "Use the fixed box at $86:D86B.",
+        "88E8DE": "The contact service may reject the attempt before overlap."
+      }
+    },
+    {
+      "at": "88E8E3",
+      "count": 16,
+      "m": 8,
+      "x": 8,
+      "role": "One contact box per visit.",
+      "notes": {
+        "88E8E3": "Advance script.",
+        "88E8E9": "A nonnegative flag stays in this phase.",
+        "88E8ED": "Schedule the next phase without skipping this visit.",
+        "88E8F3": "The low seven flag bits form a box index.",
+        "88E8F9": "Add the index times four to $D86B.",
+        "88E8FC": "Store the single-box pointer.",
+        "88E900": "Attempt contact once."
+      }
+    },
+    {
+      "at": "88E905",
+      "count": 5,
+      "m": 8,
+      "x": 8,
+      "role": "Next script end releases the attack.",
+      "notes": {
+        "88E905": "Advance the script.",
+        "88E90B": "Without the end flag, select the pair of boxes.",
+        "88E90D": "Clear the attack record.",
+        "88E911": "Return to the common tail."
+      }
+    },
+    {
+      "at": "88E912",
+      "count": 19,
+      "m": 8,
+      "x": 8,
+      "role": "Two successive boxes per flag index.",
+      "notes": {
+        "88E916": "Keep the same seven selector bits.",
+        "88E91D": "Use an eight-byte stride from $D873.",
+        "88E920": "Store the first box pointer.",
+        "88E924": "First contact call.",
+        "88E92D": "Advance four bytes in the selected pair.",
+        "88E930": "Store the second pointer.",
+        "88E934": "Second contact call."
+      }
+    }
+  ],
+  "fields": [
+    {
+      "base": "Regular $6B record at $0E68 + $40 * i, 0 <= i < 15",
+      "offset": "+$01",
+      "size": 1,
+      "meaning": "Primary byte offset 0, 2, 4, 6, 8 or 10. The two idle offsets alias.",
+      "refs": [
+        "88E53F",
+        "88E584",
+        "88E5C9",
+        "88E5F1",
+        "88E831"
+      ]
+    },
+    {
+      "base": "Regular $6B record at $0E68 + $40 * i, 0 <= i < 15",
+      "offset": "+$02",
+      "size": 1,
+      "meaning": "Even byte offset into the active substate table. Seven entries for travel and four each for stationary action and defeat.",
+      "refs": [
+        "88E5F8",
+        "88E716",
+        "88E774"
+      ]
+    },
+    {
+      "base": "Regular $6B record at $0E68 + $40 * i, 0 <= i < 15",
+      "offset": "+$0B",
+      "size": 1,
+      "meaning": "Parameter sign selects left ($80) or right ($00), phase direction and command acknowledgment byte.",
+      "refs": [
+        "88CAB6",
+        "88CAC9",
+        "88E558",
+        "88E59F",
+        "88E5BE",
+        "88E706"
+      ]
+    },
+    {
+      "base": "Regular $6B record at $0E68 + $40 * i, 0 <= i < 15",
+      "offset": "+$1A",
+      "size": 4,
+      "meaning": "Signed 8.8 horizontal then upward speed. The outbound vector is doubled, the return uses the original magnitude.",
+      "refs": [
+        "88E631",
+        "88E637",
+        "88E69E",
+        "88E6A3",
+        "88E7BA"
+      ]
+    },
+    {
+      "base": "Regular $6B record at $0E68 + $40 * i, 0 <= i < 15",
+      "offset": "+$20",
+      "size": 2,
+      "meaning": "Descriptor pointer in DBR $86. Three successive choices select rider, secondary flag and regular contact handling.",
+      "refs": [
+        "88E80C",
+        "88E815",
+        "88E81E"
+      ]
+    },
+    {
+      "base": "Regular $6B record at $0E68 + $40 * i, 0 <= i < 15",
+      "offset": "+$2C",
+      "size": 1,
+      "meaning": "Prior rider marker. Initialization clears it and the $84:AB77 service consumes it before testing contact again.",
+      "refs": [
+        "88E576",
+        "88E80E"
+      ]
+    },
+    {
+      "base": "Regular $6B record at $0E68 + $40 * i, 0 <= i < 15",
+      "offset": "+$35",
+      "size": 2,
+      "meaning": "Integer orbit center X, 214 for the first allocation and 42 for the second.",
+      "refs": [
+        "88E569",
+        "88E85D"
+      ]
+    },
+    {
+      "base": "Regular $6B record at $0E68 + $40 * i, 0 <= i < 15",
+      "offset": "+$37",
+      "size": 1,
+      "meaning": "Phase masked to 0 through 31. Only the idle branch advances it, once per even global counter.",
+      "refs": [
+        "88E574",
+        "88E5A3",
+        "88E5A7",
+        "88E5AB",
+        "88E841"
+      ]
+    },
+    {
+      "base": "Regular $6B record at $0E68 + $40 * i, 0 <= i < 15",
+      "offset": "+$38",
+      "size": 1,
+      "meaning": "Byte countdown for outward travel, the 60-visit hold or the 120-visit final wait.",
+      "refs": [
+        "88E65E",
+        "88E667",
+        "88E671",
+        "88E7D6",
+        "88E7DC"
+      ]
+    },
+    {
+      "base": "Regular $6B record at $0E68 + $40 * i, 0 <= i < 15",
+      "offset": "+$39",
+      "size": 4,
+      "meaning": "Latched player integer X and Y at departure. Travel uses the chosen vector without retargeting each step.",
+      "refs": [
+        "88E63C",
+        "88E644"
+      ]
+    },
+    {
+      "base": "Shared WRAM",
+      "offset": "$1F3F",
+      "size": 1,
+      "meaning": "Bit 7 signals defeat, read in the common interactive tail.",
+      "refs": [
+        "88CBF6",
+        "88E822",
+        "88E825"
+      ]
+    },
+    {
+      "base": "Shared WRAM",
+      "offset": "$1F40",
+      "size": 2,
+      "meaning": "Two independent byte commands, right then left. Parent polls both as one word.",
+      "refs": [
+        "88CC55",
+        "88CC8E",
+        "88E5D0",
+        "88E5C2",
+        "88E710",
+        "88E70A"
+      ]
+    },
+    {
+      "base": "Shared WRAM",
+      "offset": "$1F43",
+      "size": 1,
+      "meaning": "Nonzero enables a random selection only in the absence of a command for this side.",
+      "refs": [
+        "88CBAE",
+        "88CC02",
+        "88E5DE"
+      ]
+    },
+    {
+      "base": "ROM in DBR $86",
+      "offset": "$EE37",
+      "size": 128,
+      "meaning": "32 directional pairs of signed 8.8 words at four-byte stride. The direction helper maps to indices 0 through 31.",
+      "refs": [
+        "88E62D",
+        "88E633",
+        "88E69B",
+        "88E6A0"
+      ]
+    },
+    {
+      "base": "ROM in DBR $86",
+      "offset": "$EEB7",
+      "size": 128,
+      "meaning": "32 orbit pairs at four-byte stride. Components span -512 through 512. The high byte after multiplication by eight gives signed offsets -16 through 16 pixels.",
+      "refs": [
+        "88E848",
+        "88E862"
+      ]
+    }
+  ],
+  "pointers": [
+    {
+      "at": "80F9C9",
+      "width": 2,
+      "bank": "80",
+      "target": "80FBDE",
+      "use": "80D55A",
+      "meaning": "Bridge selected by the two-byte entry in bank $80."
+    },
+    {
+      "at": "80FBDF",
+      "width": 3,
+      "bank": "88",
+      "target": "88E53F",
+      "use": "80FBDE",
+      "meaning": "Long operand of the bridge JSL."
+    },
+    {
+      "at": "80F9BD",
+      "width": 2,
+      "bank": "80",
+      "target": "80FBC0",
+      "use": "80D55A",
+      "meaning": "Regular-pool selector $65, placed on stage 12."
+    },
+    {
+      "at": "80FBC1",
+      "width": 3,
+      "bank": "88",
+      "target": "88C3B2",
+      "use": "80FBC0",
+      "meaning": "Parent controller containing the pair constructor."
+    },
+    {
+      "at": "88C3C3",
+      "width": 2,
+      "bank": "88",
+      "target": "88CA36",
+      "use": "88C3B4",
+      "meaning": "Construction gate."
+    },
+    {
+      "at": "88C3C5",
+      "width": 2,
+      "bank": "88",
+      "target": "88CAD1",
+      "use": "88C3B4",
+      "meaning": "Transition sequence."
+    },
+    {
+      "at": "88C3C7",
+      "width": 2,
+      "bank": "88",
+      "target": "88CBC6",
+      "use": "88C3B4",
+      "meaning": "Command and defeat checks."
+    },
+    {
+      "at": "88C3C9",
+      "width": 2,
+      "bank": "88",
+      "target": "88CD30",
+      "use": "88C3B4",
+      "meaning": "Defeat continuation."
+    },
+    {
+      "at": "88CC39",
+      "width": 2,
+      "bank": "88",
+      "target": "88CC41",
+      "use": "88CBCE",
+      "meaning": "Parent command chooser."
+    },
+    {
+      "at": "88CC3B",
+      "width": 2,
+      "bank": "88",
+      "target": "88CC8C",
+      "use": "88CBCE",
+      "meaning": "Parent waits for both request bytes to clear."
+    },
+    {
+      "at": "88E544",
+      "width": 2,
+      "bank": "88",
+      "target": "88E550",
+      "use": "88E541",
+      "meaning": "Byte offset $00. Initialize."
+    },
+    {
+      "at": "88E546",
+      "width": 2,
+      "bank": "88",
+      "target": "88E598",
+      "use": "88E541",
+      "meaning": "Byte offset $02. Orbit before the first attack."
+    },
+    {
+      "at": "88E548",
+      "width": 2,
+      "bank": "88",
+      "target": "88E598",
+      "use": "88E541",
+      "meaning": "Byte offset $04. Orbit after an attack."
+    },
+    {
+      "at": "88E54A",
+      "width": 2,
+      "bank": "88",
+      "target": "88E5F8",
+      "use": "88E541",
+      "meaning": "Byte offset $06. Commanded excursion."
+    },
+    {
+      "at": "88E54C",
+      "width": 2,
+      "bank": "88",
+      "target": "88E716",
+      "use": "88E541",
+      "meaning": "Byte offset $08. Independent in-place action."
+    },
+    {
+      "at": "88E54E",
+      "width": 2,
+      "bank": "88",
+      "target": "88E774",
+      "use": "88E541",
+      "meaning": "Byte offset $0A. Defeat and fall."
+    },
+    {
+      "at": "88E5FD",
+      "width": 2,
+      "bank": "88",
+      "target": "88E60B",
+      "use": "88E5FA",
+      "meaning": "Byte offset $00. Prepare."
+    },
+    {
+      "at": "88E5FF",
+      "width": 2,
+      "bank": "88",
+      "target": "88E618",
+      "use": "88E5FA",
+      "meaning": "Byte offset $02. Aim."
+    },
+    {
+      "at": "88E601",
+      "width": 2,
+      "bank": "88",
+      "target": "88E663",
+      "use": "88E5FA",
+      "meaning": "Byte offset $04. Travel."
+    },
+    {
+      "at": "88E603",
+      "width": 2,
+      "bank": "88",
+      "target": "88E676",
+      "use": "88E5FA",
+      "meaning": "Byte offset $06. Hold."
+    },
+    {
+      "at": "88E605",
+      "width": 2,
+      "bank": "88",
+      "target": "88E681",
+      "use": "88E5FA",
+      "meaning": "Byte offset $08. Return."
+    },
+    {
+      "at": "88E607",
+      "width": 2,
+      "bank": "88",
+      "target": "88E6DA",
+      "use": "88E5FA",
+      "meaning": "Byte offset $0A. Emit."
+    },
+    {
+      "at": "88E609",
+      "width": 2,
+      "bank": "88",
+      "target": "88E6F2",
+      "use": "88E5FA",
+      "meaning": "Byte offset $0C. Acknowledge."
+    },
+    {
+      "at": "88E71B",
+      "width": 2,
+      "bank": "88",
+      "target": "88E723",
+      "use": "88E718",
+      "meaning": "Byte offset $00. Start."
+    },
+    {
+      "at": "88E71D",
+      "width": 2,
+      "bank": "88",
+      "target": "88E730",
+      "use": "88E718",
+      "meaning": "Byte offset $02. Wait."
+    },
+    {
+      "at": "88E71F",
+      "width": 2,
+      "bank": "88",
+      "target": "88E745",
+      "use": "88E718",
+      "meaning": "Byte offset $04. Emit."
+    },
+    {
+      "at": "88E721",
+      "width": 2,
+      "bank": "88",
+      "target": "88E75D",
+      "use": "88E718",
+      "meaning": "Byte offset $06. Finish."
+    },
+    {
+      "at": "88E779",
+      "width": 2,
+      "bank": "88",
+      "target": "88E781",
+      "use": "88E776",
+      "meaning": "Byte offset $00. Set gravity."
+    },
+    {
+      "at": "88E77B",
+      "width": 2,
+      "bank": "88",
+      "target": "88E79E",
+      "use": "88E776",
+      "meaning": "Byte offset $02. Bounce."
+    },
+    {
+      "at": "88E77D",
+      "width": 2,
+      "bank": "88",
+      "target": "88E7C2",
+      "use": "88E776",
+      "meaning": "Byte offset $04. Land."
+    },
+    {
+      "at": "88E77F",
+      "width": 2,
+      "bank": "88",
+      "target": "88E7DC",
+      "use": "88E776",
+      "meaning": "Byte offset $06. Retire."
+    },
+    {
+      "at": "88E8A7",
+      "width": 2,
+      "bank": "88",
+      "target": "88E8AD",
+      "use": "88E8A0",
+      "meaning": "Byte offset $00. Initialize."
+    },
+    {
+      "at": "88E8A9",
+      "width": 2,
+      "bank": "88",
+      "target": "88E8E3",
+      "use": "88E8A0",
+      "meaning": "Byte offset $02. Single box."
+    },
+    {
+      "at": "88E8AB",
+      "width": 2,
+      "bank": "88",
+      "target": "88E905",
+      "use": "88E8A0",
+      "meaning": "Byte offset $04. Paired boxes and removal."
+    },
+    {
+      "at": "80F7F3",
+      "width": 2,
+      "bank": "80",
+      "target": "80F8E4",
+      "use": "80D4FD",
+      "meaning": "Attack selector $30."
+    },
+    {
+      "at": "80F8E5",
+      "width": 3,
+      "bank": "88",
+      "target": "88E89E",
+      "use": "80F8E4",
+      "meaning": "Long attack controller address."
+    },
+    {
+      "at": "88CAA9",
+      "width": 3,
+      "bank": "82",
+      "target": "828321",
+      "use": "88CAA8",
+      "meaning": "Right platform."
+    },
+    {
+      "at": "88CABA",
+      "width": 3,
+      "bank": "82",
+      "target": "828321",
+      "use": "88CAB9",
+      "meaning": "Left platform."
+    },
+    {
+      "at": "88E5AE",
+      "width": 2,
+      "bank": "88",
+      "target": "88E841",
+      "use": "88E5AD",
+      "meaning": "Idle target."
+    },
+    {
+      "at": "88E682",
+      "width": 2,
+      "bank": "88",
+      "target": "88E841",
+      "use": "88E681",
+      "meaning": "Frozen return target."
+    },
+    {
+      "at": "88E6ED",
+      "width": 2,
+      "bank": "88",
+      "target": "88E880",
+      "use": "88E6EC",
+      "meaning": "Commanded attack."
+    },
+    {
+      "at": "88E758",
+      "width": 2,
+      "bank": "88",
+      "target": "88E880",
+      "use": "88E757",
+      "meaning": "Independent attack."
+    },
+    {
+      "at": "88E881",
+      "width": 3,
+      "bank": "82",
+      "target": "828358",
+      "use": "88E880",
+      "meaning": "Eight-slot attack allocator."
+    }
+  ],
+  "gaps": [
+    "The factory maps $65 to JediSigma and the reviewed WolfSigma class has no local controller implementation. No dedicated stage-event ID for the second form is required by this native construction path. The exact visual association of the paired actors was not checked.",
+    "All conclusions are static. Earlier conditions for the parent reaching state $0C, script durations, scheduler interleaving and the outcome of resource starvation in play were not measured. The linked small actor $43 and unrelated parent attacks are outside this listing.",
+    "Absolute ROM data uses the normal DBR $86 assumption. The commanded timer derives from the distance helper output. No claim of an exact real-valued distance or guaranteed arrival on a given frame is made."
+  ]
+}

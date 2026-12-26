@@ -1,0 +1,1318 @@
+{
+  "sources": [
+    "docs/parity/native-code/x2/x2-camera-scroll.md",
+    "docs/parity/native-code/x2/x2-actor-beetron.md",
+    "docs/parity/native-code/x2/x2-crystal-snail.md",
+    "docs/parity/native-code/x2/x2-morph-moth.md",
+    "XSharp.Bosses.X2/OverdriveRocket.cs",
+    "XSharpShared/Engine/Levels/SteppedShakeControl.cs",
+    "XSharp.Bosses.X2/MorphMoth.cs",
+    "XSharp.Bosses.X2/Controllers/MorphMothControl.cs",
+    "XSharp.Bosses.X2/CrystalSnailShell.cs",
+    "XSharp/Engine/NativeX1Terrain.cs",
+    "XSharp.Tests/CameraShakeSourceTests.cs",
+    "XSharp.Tests/NativeLevelAnimationTests.cs",
+    "docs/parity/native-code/x2/x2-gator-scroll.md",
+    "docs/parity/native-level-animation/gator-presentation.csv"
+  ],
+  "gaps": [
+    "Static instruction and data-flow review. Counts are eligible camera updates. No measurement of rendered frames, scheduling interruptions or overlapping events was performed.",
+    "The local MorphMothControl emits 16 for the two collision requests. MorphMoth.cs gives both clocks strength 2, while the ordinary native X and Y entries use 3. CrystalSnailShell.cs supplies 30, 3 and 1, matching the shell arguments. Confirm actual world offsets separately because event and camera update order can change the first sampled phase.",
+    "SteppedShakeControl treats zero duration as inactive and rejects a zero period. The native byte counters wrap to 255 on the first decrement from zero. This is an input boundary, with no observed zero argument assumed.",
+    "RefreshEntityCameraShake adds offsets from independent sources. The native routine rewrites one global record per axis, so a later request on the same axis replaces the earlier duration and phase. Cross-entity simultaneous triggering and camera-mode correction require a separate trace.",
+    "As a timing cross-check, applying the divider and expiry rules to 1,058 retained Gator rows reproduced the duration and active phase for all 16 requests. This trace exercises the $08:DF90 custom entry with magnitude 2. It contains no lagged samples and provides no direct rendering evidence for the default magnitude of 3."
+  ],
+  "title": "Horizontal camera shake requests and expiration",
+  "summary": "X2 USA $08:DF87 is a direct long-call service. Its low A byte supplies a horizontal shake countdown. The default path sets X to 3 and Y to 1 before a common writer shared with $08:DF90. Every call replaces the current horizontal parameters, resets phase and sets bit 0 of the global camera flags. Bit 1 and the interleaved vertical state survive. The nine requested sites pass byte arguments, ranging from $10 through $78. All fifteen direct JSL operands found for $08:DF87 and a JML tail are listed. PHP and PLP preserve the incoming status including carry and both width flags, while low A returns 1 and the default path leaves X=3 and Y=1. Callers rely on the memory effect. Camera +$31 expires before the phase test. With the default divider, only even-numbered updates strictly below the duration add 3 to the integer X calculated by that camera pass. A duration of 16 gives seven additions. The other phase and expiration leave X alone. XSharp uses magnitude 2 for the corresponding Morph Moth signals, one pixel below this routine's default.",
+  "id": "x2-shared-08df87",
+  "game": "X2",
+  "blocks": [
+    {
+      "at": "08DF87",
+      "count": 5,
+      "m": 8,
+      "x": 8,
+      "role": "Default horizontal request.",
+      "notes": {
+        "08DF87": "Save the caller status before forcing byte operation.",
+        "08DF88": "SEP narrows A and both indexes. With a wide incoming X or Y this clears the upper index bytes.",
+        "08DF8A": "Default X is 3.",
+        "08DF8C": "Default Y is 1.",
+        "08DF8E": "Branch past the alternate entry so only one status byte is pushed."
+      }
+    },
+    {
+      "at": "08DF90",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Custom horizontal parameters.",
+      "notes": {
+        "08DF90": "This entry saves status itself and uses the supplied low bytes of X and Y."
+      }
+    },
+    {
+      "at": "08DF93",
+      "count": 8,
+      "m": 8,
+      "x": 8,
+      "role": "Common horizontal writer.",
+      "notes": {
+        "08DF93": "Store low A, even while bit 0 is already set. Stores use DBR and low WRAM addresses independently of the actor direct page.",
+        "08DF96": "Store X.",
+        "08DF99": "Copy Y into both timer fields.",
+        "08DF9F": "Reset the phase byte.",
+        "08DFA4": "TSB sets bit 0 without clearing other axes. The zero result is discarded.",
+        "08DFA7": "Restore the saved flags. There is no carry success result."
+      }
+    },
+    {
+      "at": "08DFA8",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Long return.",
+      "notes": {
+        "08DFA8": "The reviewed callers resume in byte A and X with low A equal to 1. Neither direct page nor data bank changes."
+      }
+    },
+    {
+      "at": "08DFA9",
+      "count": 5,
+      "m": 8,
+      "x": 8,
+      "role": "Vertical companion.",
+      "notes": {
+        "08DFAC": "This separate entry supplies the same defaults."
+      }
+    },
+    {
+      "at": "08DFB2",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Custom vertical parameters.",
+      "notes": {
+        "08DFB2": "Use the caller's X and Y low bytes."
+      }
+    },
+    {
+      "at": "08DFB5",
+      "count": 8,
+      "m": 8,
+      "x": 8,
+      "role": "Vertical writer.",
+      "notes": {
+        "08DFB5": "Use the next byte of each horizontal field.",
+        "08DFC6": "Set bit 1 without disturbing an earlier horizontal request.",
+        "08DFC9": "Restore caller status."
+      }
+    },
+    {
+      "at": "08DFCA",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Vertical return.",
+      "notes": {
+        "08DFCA": "The corresponding low A result is 2."
+      }
+    },
+    {
+      "at": "00DDDC",
+      "count": 25,
+      "m": 8,
+      "x": 8,
+      "role": "Foreground camera dispatch and publication.",
+      "notes": {
+        "00DDE3": "D becomes $1E58. The absolute stores made by the request routine now appear at direct-page offsets $30 through $3D.",
+        "00DDE6": "First call the selected camera mode.",
+        "00DDEB": "Mask horizontal bit 0 in word A. The adjacent countdown byte cannot affect this test.",
+        "00DDF0": "Call the horizontal consumer before testing the vertical flag.",
+        "00DDFA": "Both axes may run.",
+        "00DDFD": "The limit update follows the shake passes.",
+        "00DE04": "A nonzero camera header can invoke a further service before publication.",
+        "00DE09": "Publish camera X to $00B5 after these steps.",
+        "00DE12": "Restore incoming processor status."
+      }
+    },
+    {
+      "at": "00DE13",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Camera routine return.",
+      "notes": {
+        "00DE13": "Return to the enclosing short-call site."
+      }
+    },
+    {
+      "at": "00E104",
+      "count": 20,
+      "m": 16,
+      "x": 8,
+      "role": "Horizontal consumer.",
+      "notes": {
+        "00E106": "Predecrement the duration. A result of zero expires before processing phase, interval or X. An initial zero wraps and takes 256 calls to expire.",
+        "00E10A": "Predecrement the current divider on nonterminal updates only.",
+        "00E110": "Toggle bit 7 when the divider reaches zero.",
+        "00E116": "Reload from the saved period. A zero period yields a 256-call interval.",
+        "00E11A": "Negative phase skips the addition. For a default request the first camera pass toggles into this phase.",
+        "00E11C": "Read the configured unsigned magnitude.",
+        "00E121": "Clear the high scratch byte.",
+        "00E124": "Force word A and clear carry for the independent sum.",
+        "00E12B": "Add to integer camera X without a matching subtraction here."
+      }
+    },
+    {
+      "at": "00E12E",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "Horizontal expiration and no-add tail.",
+      "notes": {
+        "00E130": "TRB clears only bit 0. The phase-skip path enters at $00:E132 with the bit still active.",
+        "00E132": "Both short returns leave word A."
+      }
+    },
+    {
+      "at": "00E135",
+      "count": 20,
+      "m": 16,
+      "x": 8,
+      "role": "Parallel vertical consumer.",
+      "notes": {
+        "00E137": "Predecrement the independent vertical byte.",
+        "00E141": "Toggle its phase at divider expiry.",
+        "00E15C": "Add the unsigned step to integer Y only on nonnegative phase."
+      }
+    },
+    {
+      "at": "00E15F",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "Vertical expiration.",
+      "notes": {
+        "00E161": "Clear bit 1, preserving any horizontal request.",
+        "00E163": "The negative phase bypasses the clear and returns with word A."
+      }
+    },
+    {
+      "at": "00CF21",
+      "count": 5,
+      "m": 8,
+      "x": 8,
+      "role": "Ordinary camera gate.",
+      "notes": {
+        "00CF24": "Nonzero $1F2B skips this camera call and thus both decrements here.",
+        "00CF26": "Invoke the foreground camera with byte indexes."
+      }
+    },
+    {
+      "at": "00DE40",
+      "count": 1,
+      "m": 16,
+      "x": 8,
+      "role": "No-op camera mode.",
+      "notes": {
+        "00DE40": "This mode immediately returns. The independent post-mode shake check still runs."
+      }
+    },
+    {
+      "at": "07D38A",
+      "count": 11,
+      "m": 8,
+      "x": 8,
+      "role": "Beetron terrain branch.",
+      "notes": {
+        "07D390": "Bit 0 of +$2B selects impact. Otherwise clamp speed and return."
+      }
+    },
+    {
+      "at": "07D3A2",
+      "count": 15,
+      "m": 8,
+      "x": 8,
+      "role": "Beetron impact continuation.",
+      "notes": {
+        "07D3A8": "Pass 60.",
+        "07D3AE": "Load script 6 immediately after the call.",
+        "07D3B8": "The comparison with $33 controls the reversal bypass. No result from the shake is tested."
+      }
+    },
+    {
+      "at": "02DCAA",
+      "count": 22,
+      "m": 8,
+      "x": 8,
+      "role": "Shell side contact.",
+      "notes": {
+        "02DCAC": "Either horizontal contact bit enters the response.",
+        "02DCBE": "Pass 30.",
+        "02DCC4": "Restore word A for a direction choice independent of the low-byte return."
+      }
+    },
+    {
+      "at": "03B0AD",
+      "count": 18,
+      "m": 8,
+      "x": 8,
+      "role": "Cocoon transformation collision.",
+      "notes": {
+        "03B0B7": "Either horizontal bit requests X shake.",
+        "03B0BB": "Pass 16.",
+        "03B0C7": "Clear horizontal speed and then examine the ground bit independently.",
+        "03B0D3": "A simultaneous landing requests 16 on Y too, preserving the horizontal request."
+      }
+    },
+    {
+      "at": "08F702",
+      "count": 20,
+      "m": 8,
+      "x": 8,
+      "role": "Actor $46 sequence.",
+      "notes": {
+        "08F704": "Only first entry initializes both clocks.",
+        "08F70A": "Load the local countdown with 120.",
+        "08F710": "Also request duration 120 on the global camera.",
+        "08F714": "Decrement local +$34 immediately. This is separate from the global camera countdown.",
+        "08F71A": "Reload the local countdown with 2 on expiry."
+      }
+    },
+    {
+      "at": "2993E2",
+      "count": 19,
+      "m": 8,
+      "x": 8,
+      "role": "Actor $4D phase entry.",
+      "notes": {
+        "2993E4": "A nonzero +$03 skips setup.",
+        "2993F4": "Restore byte A before passing 64.",
+        "2993FC": "Load script zero. The subsequent threshold test uses another service's result."
+      }
+    },
+    {
+      "at": "059262",
+      "count": 9,
+      "m": 8,
+      "x": 8,
+      "role": "Actor $51 compound impact.",
+      "notes": {
+        "05926E": "Invoke the optional burst before the generic request.",
+        "059271": "This request runs even when the burst path already called the horizontal service."
+      }
+    },
+    {
+      "at": "0592A1",
+      "count": 8,
+      "m": 8,
+      "x": 8,
+      "role": "Second impact path.",
+      "notes": {
+        "0592AD": "Call the same generic request without the burst."
+      }
+    },
+    {
+      "at": "0593CB",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Generic request from actor $51.",
+      "notes": {
+        "0593CB": "Pass 30.",
+        "0593D1": "Return with the restored status from the call. Both callers jump directly to their local continuation."
+      }
+    },
+    {
+      "at": "0593EB",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Skipped burst return.",
+      "notes": {
+        "0593EB": "A nonzero parameter at $05:93EC returns here."
+      }
+    },
+    {
+      "at": "0593EC",
+      "count": 31,
+      "m": 8,
+      "x": 8,
+      "role": "Optional burst from actor $51.",
+      "notes": {
+        "0593EE": "A nonzero parameter skips this second request.",
+        "059404": "Start the descending loop at eight with word indexes.",
+        "05940B": "Allocation failure branches directly to the request tail.",
+        "059438": "On success, decrement Y and loop through zero."
+      }
+    },
+    {
+      "at": "05943B",
+      "count": 6,
+      "m": 8,
+      "x": 16,
+      "role": "Burst request tail.",
+      "notes": {
+        "05943B": "Restore byte indexes before the service calls.",
+        "059443": "Pass 30 regardless of allocation success.",
+        "059449": "Return through the caller at $05:9271, which can restart the same counter before any camera update."
+      }
+    },
+    {
+      "at": "15F38F",
+      "count": 19,
+      "m": 8,
+      "x": 8,
+      "role": "Agile Flyer wall impact.",
+      "notes": {
+        "15F395": "Either side bit can request horizontal shake.",
+        "15F399": "Pass 30.",
+        "15F39F": "Replace low A immediately.",
+        "15F3AD": "Reverse word velocity after the call."
+      }
+    },
+    {
+      "at": "15F696",
+      "count": 18,
+      "m": 8,
+      "x": 8,
+      "role": "Agile Flyer endpoint test.",
+      "notes": {
+        "15F69C": "Only the four-update boundary compares X.",
+        "15F6B4": "Exact equality enters the endpoint response."
+      }
+    },
+    {
+      "at": "15F6BF",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Endpoint preparation.",
+      "notes": {
+        "15F6C1": "Attempt a projectile allocation first. This helper returns with word X."
+      }
+    },
+    {
+      "at": "15F6C4",
+      "count": 12,
+      "m": 8,
+      "x": 16,
+      "role": "Endpoint response.",
+      "notes": {
+        "15F6C4": "Restore byte indexes before passing 30.",
+        "15F6CE": "Issue the next command unconditionally.",
+        "15F6D8": "The later role test chooses the command byte."
+      }
+    },
+    {
+      "at": "15F6E0",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Left side completion.",
+      "notes": {
+        "15F6E0": "Store the same new command for the other side."
+      }
+    },
+    {
+      "at": "02A280",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Long tail entry.",
+      "notes": {
+        "02A282": "Save local duration 30 before the tail jump.",
+        "02A284": "The caller supplies the long return frame. There is no extra JSL here."
+      }
+    },
+    {
+      "at": "02E01A",
+      "count": 16,
+      "m": 8,
+      "x": 8,
+      "role": "Position-derived duration.",
+      "notes": {
+        "02E023": "Compute $06B0 minus the actor Y, add $60, then retain its low byte.",
+        "02E032": "Save the argument locally before the call.",
+        "02E038": "The immediate 4 replaces the low-byte result."
+      }
+    },
+    {
+      "at": "03ACC2",
+      "count": 14,
+      "m": 8,
+      "x": 8,
+      "role": "Another dual-axis collision branch.",
+      "notes": {
+        "03ACD2": "Side contact requests 16 on X.",
+        "03ACDE": "Test the ground bit again for Y."
+      }
+    },
+    {
+      "at": "03ACE3",
+      "count": 8,
+      "m": 8,
+      "x": 8,
+      "role": "Ground response.",
+      "notes": {
+        "03ACE5": "The Y request can follow the X request without replacing it."
+      }
+    },
+    {
+      "at": "07BBAF",
+      "count": 20,
+      "m": 8,
+      "x": 8,
+      "role": "Additional horizontal impact.",
+      "notes": {
+        "07BBB1": "Either horizontal bit requests the response.",
+        "07BBBF": "Pass 30 before switching back to word arithmetic."
+      }
+    },
+    {
+      "at": "29AD03",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Horizontal branch of axis choice.",
+      "notes": {
+        "29AD05": "Request 30.",
+        "29AD09": "Skip the corresponding Y call."
+      }
+    },
+    {
+      "at": "29AD0B",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Vertical branch of axis choice.",
+      "notes": {
+        "29AD0D": "Same duration on the other axis."
+      }
+    },
+    {
+      "at": "29B674",
+      "count": 15,
+      "m": 8,
+      "x": 8,
+      "role": "Additional impact.",
+      "notes": {
+        "29B67A": "A nonzero local byte bypasses the request.",
+        "29B67E": "Pass 60 then replace A with a local flag mask."
+      }
+    },
+    {
+      "at": "2AEEA7",
+      "count": 9,
+      "m": 8,
+      "x": 8,
+      "role": "Conditional request with explicit result.",
+      "notes": {
+        "2AEEAA": "Zero skips the request.",
+        "2AEEB7": "Request 30.",
+        "2AEEBB": "The caller itself returns 1 on this path."
+      }
+    },
+    {
+      "at": "03EA9C",
+      "count": 15,
+      "m": 16,
+      "x": 8,
+      "role": "Concrete alternate horizontal caller.",
+      "notes": {
+        "03EA9F": "Require player X below $0F00.",
+        "03EAA9": "Test global frame phase modulo 64.",
+        "03EAB4": "Duration 32 through 63 from the low five draw bits plus 32.",
+        "03EAB6": "Pass X=2 and Y=1 to the custom entry, unlike the ordinary X=3 setup.",
+        "03EABA": "Call the parameterized writer and return."
+      }
+    },
+    {
+      "at": "80D221",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "Resolve the actor IDs for additional direct callers.",
+      "notes": {
+        "80D225": "Byte X equals twice the type 3 ID. This program-bank table selects the actor, not the shake action."
+      }
+    },
+    {
+      "at": "80FDB8",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Actor $46 wrapper.",
+      "notes": {
+        "80FDB8": "Long call to the local lifetime dispatcher."
+      }
+    },
+    {
+      "at": "08F6CE",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Actor $46 lifetime.",
+      "notes": {
+        "08F6D0": "Lifetime 4 selects the timed sequence."
+      }
+    },
+    {
+      "at": "08F6F5",
+      "count": 6,
+      "m": 8,
+      "x": 8,
+      "role": "Actor $46 transition.",
+      "notes": {
+        "08F6F9": "A zero result returns directly.",
+        "08F6FD": "Otherwise set lifetime 4 and clear the one-shot gate."
+      }
+    },
+    {
+      "at": "80FDDB",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Actor $4D wrapper.",
+      "notes": {
+        "80FDDB": "Enter the independent bank-$29 controller."
+      }
+    },
+    {
+      "at": "299300",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Actor $4D lifetime.",
+      "notes": {
+        "299302": "Indexed lifetime word at offset 2 enters the active routine."
+      }
+    },
+    {
+      "at": "2993C9",
+      "count": 5,
+      "m": 16,
+      "x": 8,
+      "role": "Actor $4D action selection.",
+      "notes": {
+        "2993CD": "The first local action selects the caller at $29:93E2."
+      }
+    },
+    {
+      "at": "80FDEF",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Actor $51 wrapper.",
+      "notes": {
+        "80FDEF": "Enter bank $05."
+      }
+    },
+    {
+      "at": "0591BF",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Actor $51 lifetime.",
+      "notes": {
+        "0591C1": "Offset 2 enters the action dispatcher."
+      }
+    },
+    {
+      "at": "0591FC",
+      "count": 11,
+      "m": 8,
+      "x": 8,
+      "role": "Actor $51 action table.",
+      "notes": {
+        "05920A": "The two movement actions at offsets 2 and 4 can reach the request helper."
+      }
+    },
+    {
+      "at": "059369",
+      "count": 13,
+      "m": 8,
+      "x": 8,
+      "role": "Next actor $51 command.",
+      "notes": {
+        "059369": "Reload X from local state, discarding X=3 from the request.",
+        "05936B": "Read the next state and a target word from a three-byte row.",
+        "05937E": "Advance the byte offset by three."
+      }
+    }
+  ],
+  "pointers": [
+    {
+      "at": "07D3AB",
+      "bank": "08",
+      "width": 3,
+      "target": "08DF87",
+      "use": "07D3AA",
+      "meaning": "Beetron requests $3C."
+    },
+    {
+      "at": "02DCC1",
+      "bank": "08",
+      "width": 3,
+      "target": "08DF87",
+      "use": "02DCC0",
+      "meaning": "Crystal Snail requests $1E."
+    },
+    {
+      "at": "03B0BE",
+      "bank": "08",
+      "width": 3,
+      "target": "08DF87",
+      "use": "03B0BD",
+      "meaning": "Morph Moth requests $10."
+    },
+    {
+      "at": "08F711",
+      "bank": "08",
+      "width": 3,
+      "target": "08DF87",
+      "use": "08F710",
+      "meaning": "Actor $46 requests $78."
+    },
+    {
+      "at": "2993F9",
+      "bank": "08",
+      "width": 3,
+      "target": "08DF87",
+      "use": "2993F8",
+      "meaning": "Actor $4D requests $40."
+    },
+    {
+      "at": "0593CE",
+      "bank": "08",
+      "width": 3,
+      "target": "08DF87",
+      "use": "0593CD",
+      "meaning": "First actor $51 request of $1E."
+    },
+    {
+      "at": "059446",
+      "bank": "08",
+      "width": 3,
+      "target": "08DF87",
+      "use": "059445",
+      "meaning": "Second actor $51 request of $1E."
+    },
+    {
+      "at": "15F39C",
+      "bank": "08",
+      "width": 3,
+      "target": "08DF87",
+      "use": "15F39B",
+      "meaning": "Agile Flyer charge requests $1E."
+    },
+    {
+      "at": "15F6C9",
+      "bank": "08",
+      "width": 3,
+      "target": "08DF87",
+      "use": "15F6C8",
+      "meaning": "Agile Flyer side endpoint requests $1E."
+    },
+    {
+      "at": "00DDF1",
+      "bank": "00",
+      "width": 2,
+      "target": "00E104",
+      "use": "00DDF0",
+      "meaning": "Horizontal post-camera step."
+    },
+    {
+      "at": "00DDFB",
+      "bank": "00",
+      "width": 2,
+      "target": "00E135",
+      "use": "00DDFA",
+      "meaning": "Vertical post-camera step."
+    },
+    {
+      "at": "00DDFE",
+      "bank": "00",
+      "width": 2,
+      "target": "00E166",
+      "use": "00DDFD",
+      "meaning": "Advance limits after both axes."
+    },
+    {
+      "at": "00CF27",
+      "bank": "00",
+      "width": 2,
+      "target": "00DDDC",
+      "use": "00CF26",
+      "meaning": "Main-loop camera call."
+    },
+    {
+      "at": "00DE14",
+      "bank": "00",
+      "width": 2,
+      "target": "00DE1A",
+      "use": "00DDE6",
+      "meaning": "Offset $00. Initialize camera."
+    },
+    {
+      "at": "00DE16",
+      "bank": "00",
+      "width": 2,
+      "target": "00DE41",
+      "use": "00DDE6",
+      "meaning": "Offset $02. Follow."
+    },
+    {
+      "at": "00DE18",
+      "bank": "00",
+      "width": 2,
+      "target": "00DE40",
+      "use": "00DDE6",
+      "meaning": "Offset $04. Return immediately."
+    },
+    {
+      "at": "03B0D4",
+      "bank": "08",
+      "width": 3,
+      "target": "08DFA9",
+      "use": "03B0D3",
+      "meaning": "Same-call vertical request on landing."
+    },
+    {
+      "at": "05926F",
+      "bank": "05",
+      "width": 2,
+      "target": "0593EC",
+      "use": "05926E",
+      "meaning": "Optional burst."
+    },
+    {
+      "at": "059272",
+      "bank": "05",
+      "width": 2,
+      "target": "0593CB",
+      "use": "059271",
+      "meaning": "Unconditional impact call after the burst."
+    },
+    {
+      "at": "0592AE",
+      "bank": "05",
+      "width": 2,
+      "target": "0593CB",
+      "use": "0592AD",
+      "meaning": "Alternate impact path."
+    },
+    {
+      "at": "02A285",
+      "bank": "08",
+      "width": 3,
+      "target": "08DF87",
+      "use": "02A284",
+      "meaning": "Long jump supplying duration 30."
+    },
+    {
+      "at": "02E035",
+      "bank": "08",
+      "width": 3,
+      "target": "08DF87",
+      "use": "02E034",
+      "meaning": "Variable duration from local position."
+    },
+    {
+      "at": "03ACD3",
+      "bank": "08",
+      "width": 3,
+      "target": "08DF87",
+      "use": "03ACD2",
+      "meaning": "Additional horizontal cocoon impact."
+    },
+    {
+      "at": "03ACE6",
+      "bank": "08",
+      "width": 3,
+      "target": "08DFA9",
+      "use": "03ACE5",
+      "meaning": "Ground impact on Y."
+    },
+    {
+      "at": "07BBC0",
+      "bank": "08",
+      "width": 3,
+      "target": "08DF87",
+      "use": "07BBBF",
+      "meaning": "Alternate side collision."
+    },
+    {
+      "at": "29AD06",
+      "bank": "08",
+      "width": 3,
+      "target": "08DF87",
+      "use": "29AD05",
+      "meaning": "Choose horizontal impulse."
+    },
+    {
+      "at": "29AD0E",
+      "bank": "08",
+      "width": 3,
+      "target": "08DFA9",
+      "use": "29AD0D",
+      "meaning": "Choose vertical impulse."
+    },
+    {
+      "at": "29B67F",
+      "bank": "08",
+      "width": 3,
+      "target": "08DF87",
+      "use": "29B67E",
+      "meaning": "Sixty-update request."
+    },
+    {
+      "at": "2AEEB8",
+      "bank": "08",
+      "width": 3,
+      "target": "08DF87",
+      "use": "2AEEB7",
+      "meaning": "Thirty-update request."
+    },
+    {
+      "at": "03EABB",
+      "bank": "08",
+      "width": 3,
+      "target": "08DF90",
+      "use": "03EABA",
+      "meaning": "Custom X magnitude of two and interval of one."
+    },
+    {
+      "at": "80FC1A",
+      "bank": "80",
+      "width": 2,
+      "target": "80FDB8",
+      "use": "80D225",
+      "meaning": "Actor $46."
+    },
+    {
+      "at": "80FDB9",
+      "bank": "08",
+      "width": 3,
+      "target": "08F6CE",
+      "use": "80FDB8",
+      "meaning": "Actor $46 lifetime."
+    },
+    {
+      "at": "08F6D3",
+      "bank": "08",
+      "width": 2,
+      "target": "08F6DB",
+      "use": "08F6D0",
+      "meaning": "Offset $00. Setup."
+    },
+    {
+      "at": "08F6D5",
+      "bank": "08",
+      "width": 2,
+      "target": "08F6F5",
+      "use": "08F6D0",
+      "meaning": "Offset $02. Monitor."
+    },
+    {
+      "at": "08F6D7",
+      "bank": "08",
+      "width": 2,
+      "target": "08F702",
+      "use": "08F6D0",
+      "meaning": "Offset $04. Timed sequence."
+    },
+    {
+      "at": "08F6D9",
+      "bank": "08",
+      "width": 2,
+      "target": "08F78C",
+      "use": "08F6D0",
+      "meaning": "Offset $06. Final action."
+    },
+    {
+      "at": "80FC28",
+      "bank": "80",
+      "width": 2,
+      "target": "80FDDB",
+      "use": "80D225",
+      "meaning": "Actor $4D."
+    },
+    {
+      "at": "80FDDC",
+      "bank": "29",
+      "width": 3,
+      "target": "299300",
+      "use": "80FDDB",
+      "meaning": "Actor $4D lifetime."
+    },
+    {
+      "at": "299307",
+      "bank": "29",
+      "width": 2,
+      "target": "29938E",
+      "use": "299302",
+      "meaning": "Active routine."
+    },
+    {
+      "at": "2993D8",
+      "bank": "29",
+      "width": 2,
+      "target": "2993E2",
+      "use": "2993CD",
+      "meaning": "Initial movement action."
+    },
+    {
+      "at": "80FC30",
+      "bank": "80",
+      "width": 2,
+      "target": "80FDEF",
+      "use": "80D225",
+      "meaning": "Actor $51."
+    },
+    {
+      "at": "80FDF0",
+      "bank": "05",
+      "width": 3,
+      "target": "0591BF",
+      "use": "80FDEF",
+      "meaning": "Actor $51 lifetime."
+    },
+    {
+      "at": "0591C6",
+      "bank": "05",
+      "width": 2,
+      "target": "0591FC",
+      "use": "0591C1",
+      "meaning": "Active action dispatch."
+    },
+    {
+      "at": "05921C",
+      "bank": "05",
+      "width": 2,
+      "target": "05924F",
+      "use": "05920A",
+      "meaning": "First movement branch."
+    },
+    {
+      "at": "05921E",
+      "bank": "05",
+      "width": 2,
+      "target": "059290",
+      "use": "05920A",
+      "meaning": "Second movement branch."
+    },
+    {
+      "at": "059275",
+      "bank": "05",
+      "width": 2,
+      "target": "059369",
+      "use": "059274",
+      "meaning": "Advance after the paired request path."
+    },
+    {
+      "at": "0592B1",
+      "bank": "05",
+      "width": 2,
+      "target": "059369",
+      "use": "0592B0",
+      "meaning": "Advance after the single request path."
+    },
+    {
+      "at": "05936C",
+      "bank": "06",
+      "width": 2,
+      "target": "06D825",
+      "use": "05936B",
+      "meaning": "Action byte and two following target bytes, stride three."
+    }
+  ],
+  "fields": [
+    {
+      "base": "Low RAM",
+      "offset": "$1E88",
+      "size": 1,
+      "meaning": "Camera control byte. Bit 0 enables horizontal shake and bit 1 enables vertical shake. Each writer uses TSB to preserve other bits.",
+      "refs": [
+        "08DFA4",
+        "08DFC6",
+        "00DDE9",
+        "00DDF3",
+        "00E130",
+        "00E161"
+      ]
+    },
+    {
+      "base": "Low RAM",
+      "offset": "$1E89",
+      "size": 1,
+      "meaning": "Horizontal counter, initialized from the low byte of A. A new request overwrites the old value.",
+      "refs": [
+        "08DF93",
+        "00E106"
+      ]
+    },
+    {
+      "base": "Low RAM",
+      "offset": "$1E8A",
+      "size": 1,
+      "meaning": "Independent vertical countdown.",
+      "refs": [
+        "08DFB5",
+        "00E137"
+      ]
+    },
+    {
+      "base": "Low RAM",
+      "offset": "$1E8E",
+      "size": 1,
+      "meaning": "Horizontal divider reload, default 1.",
+      "refs": [
+        "08DF99",
+        "00E114"
+      ]
+    },
+    {
+      "base": "Low RAM",
+      "offset": "$1E90",
+      "size": 1,
+      "meaning": "Current horizontal divider, predecremented independently of duration.",
+      "refs": [
+        "08DF9C",
+        "00E10A",
+        "00E116"
+      ]
+    },
+    {
+      "base": "Low RAM",
+      "offset": "$1E92",
+      "size": 1,
+      "meaning": "Horizontal increment in integer pixels, zero extended. Default 3.",
+      "refs": [
+        "08DF96",
+        "00E11C"
+      ]
+    },
+    {
+      "base": "Low RAM",
+      "offset": "$1E94",
+      "size": 1,
+      "meaning": "Horizontal phase, reset on every request. Bit 7 toggles on divider expiry. Set inhibits the addition.",
+      "refs": [
+        "08DF9F",
+        "00E10E",
+        "00E112",
+        "00E11A"
+      ]
+    },
+    {
+      "base": "Camera D=$1E58",
+      "offset": "+$01",
+      "size": 1,
+      "meaning": "Even camera mode displacement used before the shake flags are consumed.",
+      "refs": [
+        "00DDE4",
+        "00DDE6"
+      ]
+    },
+    {
+      "base": "Camera D=$1E58",
+      "offset": "+$05",
+      "size": 2,
+      "meaning": "Integer foreground X at $1E5D. The horizontal step writes this word, leaving its fractional byte alone.",
+      "refs": [
+        "00E126",
+        "00E12B",
+        "00DE07"
+      ]
+    },
+    {
+      "base": "Camera D=$1E58",
+      "offset": "+$08",
+      "size": 2,
+      "meaning": "Integer Y at $1E60, written by the vertical partner.",
+      "refs": [
+        "00E157",
+        "00E15C",
+        "00DE0C"
+      ]
+    },
+    {
+      "base": "Low RAM",
+      "offset": "$0000",
+      "size": 2,
+      "meaning": "Transient unsigned increment. The high byte is cleared before ADC. Both axes reuse this scratch.",
+      "refs": [
+        "00E11E",
+        "00E121",
+        "00E128",
+        "00E14F",
+        "00E152",
+        "00E159"
+      ]
+    },
+    {
+      "base": "Low RAM",
+      "offset": "$00B5",
+      "size": 2,
+      "meaning": "Published X scroll word after the camera update.",
+      "refs": [
+        "00DE09"
+      ]
+    },
+    {
+      "base": "Low RAM",
+      "offset": "$00B7",
+      "size": 2,
+      "meaning": "Published Y scroll word after the camera update.",
+      "refs": [
+        "00DE0E"
+      ]
+    },
+    {
+      "base": "Low RAM",
+      "offset": "$1E8F",
+      "size": 1,
+      "meaning": "Vertical divider reload.",
+      "refs": [
+        "08DFBB",
+        "00E145"
+      ]
+    },
+    {
+      "base": "Low RAM",
+      "offset": "$1E91",
+      "size": 1,
+      "meaning": "Vertical divider counter.",
+      "refs": [
+        "08DFBE",
+        "00E13B",
+        "00E147"
+      ]
+    },
+    {
+      "base": "Low RAM",
+      "offset": "$1E93",
+      "size": 1,
+      "meaning": "Unsigned step added to camera Y on the enabled phase.",
+      "refs": [
+        "08DFB8",
+        "00E14D"
+      ]
+    },
+    {
+      "base": "Low RAM",
+      "offset": "$1E95",
+      "size": 1,
+      "meaning": "Vertical phase. Bit 7 changes on divider expiry.",
+      "refs": [
+        "08DFC1",
+        "00E13F",
+        "00E143"
+      ]
+    },
+    {
+      "base": "Low RAM",
+      "offset": "$1F2B",
+      "size": 1,
+      "meaning": "A nonzero value bypasses this foreground pass. Other call sites can invoke the same camera routine.",
+      "refs": [
+        "00CF21",
+        "00CF24"
+      ]
+    },
+    {
+      "base": "Beetron slot",
+      "offset": "+$2B",
+      "size": 1,
+      "meaning": "Bit 0 selects the 60-count request.",
+      "refs": [
+        "07D390"
+      ]
+    },
+    {
+      "base": "Cocoon slot",
+      "offset": "+$2B",
+      "size": 1,
+      "meaning": "Side bits 0 and 1 request horizontal shake. Independent bit 2 requests vertical shake.",
+      "refs": [
+        "03B0B5",
+        "03B0B7",
+        "03B0CD"
+      ]
+    },
+    {
+      "base": "Actor $46",
+      "offset": "+$34",
+      "size": 1,
+      "meaning": "Local sequence timer, distinct from camera +$31 even when both are initialized to $78.",
+      "refs": [
+        "08F70A",
+        "08F714",
+        "08F71A"
+      ]
+    },
+    {
+      "base": "Actor $51",
+      "offset": "+$0B",
+      "size": 1,
+      "meaning": "Zero enables the optional burst and its additional request.",
+      "refs": [
+        "0593EC"
+      ]
+    },
+    {
+      "base": "Flyer side",
+      "offset": "+$33",
+      "size": 1,
+      "meaning": "Local four-update countdown before the endpoint check.",
+      "refs": [
+        "15F69A",
+        "15F6A0"
+      ]
+    },
+    {
+      "base": "Actor $51",
+      "offset": "+$34",
+      "size": 1,
+      "meaning": "Current command displacement. Reloaded into X after the shake then advanced by three.",
+      "refs": [
+        "059369",
+        "059380"
+      ]
+    },
+    {
+      "base": "Actor $51",
+      "offset": "+$35",
+      "size": 2,
+      "meaning": "Little-endian target for the movement comparison preceding the request.",
+      "refs": [
+        "059372",
+        "059377",
+        "059264",
+        "0592A3"
+      ]
+    },
+    {
+      "base": "Actor $4D",
+      "offset": "+$03",
+      "size": 1,
+      "meaning": "One-shot gate for the duration-$40 request.",
+      "refs": [
+        "2993E2",
+        "2993E6"
+      ]
+    },
+    {
+      "base": "Flyer body",
+      "offset": "+$1A",
+      "size": 2,
+      "meaning": "Signed horizontal speed reversed after the shake call using a fresh word load.",
+      "refs": [
+        "15F3A7",
+        "15F3AD"
+      ]
+    }
+  ]
+}

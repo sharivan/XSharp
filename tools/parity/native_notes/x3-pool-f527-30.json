@@ -1,0 +1,647 @@
+{
+  "id": "x3-pool-f527-30",
+  "game": "X3",
+  "title": "Stage $0D position triggers for scripted movement and actor allocation",
+  "summary": "In X3 the $F527 family uses ID $30 to test two different player X thresholds. The two records in 13.xlevel are index 9, parameter $02 at (1600,3696) with flags 4, and index 19, parameter $04 at (1920,1728) with flags 0. The first normally requests movement to X 1664 and initializes a fixed slot. The second waits for X 2032, requests movement to X 2779 and tries once to allocate ID $64 in a different pool. Both retire even if a request fails. No Y test or countdown appears in the private code.",
+  "sources": [
+    "XSharp.LevelSandbox/Assets/Levels/X3/13.xlevel",
+    "EnemyExtractor/RomImage.cs",
+    "docs/parity/native-code/x3/x3-event-1b.md"
+  ],
+  "blocks": [
+    {
+      "at": "80DB07",
+      "count": 19,
+      "m": 8,
+      "x": 8,
+      "role": "Scan 40 family 1 slots at $1818 through $1CF8 in $20-byte steps.",
+      "notes": {
+        "80DB0C": "D is the current slot address. SEP forces byte widths before the status check.",
+        "80DB11": "Skip an unused slot.",
+        "80DB15": "Clear bit 7 in +$0E before running the controller.",
+        "80DB1B": "Double ID $30 and select the word at $F587 in program bank $80.",
+        "80DB1E": "REP resets carry and selects 16-bit A for the stride even when the controller returned with wide registers."
+      }
+    },
+    {
+      "at": "80DB2C",
+      "count": 14,
+      "m": 8,
+      "x": 8,
+      "role": "An alternate scan runs only slots with a negative status byte.",
+      "notes": {
+        "80DB36": "A zero status skips the slot.",
+        "80DB38": "A positive status can request the camera helper without executing the object.",
+        "80DB42": "The negative path uses the same local word table."
+      }
+    },
+    {
+      "at": "80DB47",
+      "count": 10,
+      "m": 8,
+      "x": 8,
+      "role": "Finish the restricted scan.",
+      "notes": {
+        "80DB49": "A nonnegative +$0E skips the camera helper.",
+        "80DB4F": "Advance to the next direct page just as in the full scan."
+      }
+    },
+    {
+      "at": "80F695",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Long-call the controller and unwind the table JSR.",
+      "notes": {
+        "80F695": "ID $30 in the $F527 table enters bank $03."
+      }
+    },
+    {
+      "at": "03C0F6",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Treat the type 1 parameter as a byte offset, with no local bounds check.",
+      "notes": {
+        "03C0F6": "Index registers are byte-wide after the pool scan SEP.",
+        "03C0F8": "Jump through words in bank $03. Offsets $00 and $02 are aliases."
+      }
+    },
+    {
+      "at": "03C101",
+      "count": 11,
+      "m": 8,
+      "x": 8,
+      "role": "Parameters $00 and $02 first test global gates, then compare with the placed X.",
+      "notes": {
+        "03C101": "Make A and both indexes 16-bit.",
+        "03C109": "Bit 6 of $1FB2 wins even when both gates are set. Jump straight to retirement.",
+        "03C111": "Bit 0 of $1FE0 selects a separate service before any X check.",
+        "03C118": "BPL tests the sign of player X minus trigger X. Equality passes.",
+        "03C11A": "A negative difference returns with the slot intact for another update."
+      }
+    },
+    {
+      "at": "03C11B",
+      "count": 9,
+      "m": 16,
+      "x": 16,
+      "role": "Record the trigger X, request player control and initialize a fixed slot.",
+      "notes": {
+        "03C11D": "Write the unadjusted trigger X to $0CD4.",
+        "03C124": "Request X + 64 in wide A. The helper restores status and can skip the request if $0A7D bit 4 is set.",
+        "03C12C": "Pass $10 in byte A. $04:DC97 forces byte-wide indexes as well.",
+        "03C130": "The shared cleanup clears weapon slots and selected additional pools before retirement."
+      }
+    },
+    {
+      "at": "03C134",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Tail-call release from the first trigger.",
+      "notes": {
+        "03C134": "The normal path arrives with byte widths. Flag branches may arrive wide. $02:D917 sets M and X itself."
+      }
+    },
+    {
+      "at": "03C138",
+      "count": 4,
+      "m": 16,
+      "x": 16,
+      "role": "Alternate first trigger action.",
+      "notes": {
+        "03C138": "Narrow A while indexes are still 16-bit.",
+        "03C13C": "Selector zero requests the stage map patch at absolute origin (0,0).",
+        "03C140": "Retire without assigning $0CD4 or requesting player movement."
+      }
+    },
+    {
+      "at": "03C142",
+      "count": 5,
+      "m": 8,
+      "x": 8,
+      "role": "Parameter $04 ignores the placed X in favor of a fixed threshold.",
+      "notes": {
+        "03C142": "Widen A only.",
+        "03C147": "$07F0 is 112 pixels beyond the X of the parameter $04 placement.",
+        "03C14A": "The nonnegative result passes, including equality.",
+        "03C14C": "A negative result returns with the trigger still live."
+      }
+    },
+    {
+      "at": "03C14D",
+      "count": 4,
+      "m": 16,
+      "x": 8,
+      "role": "Request movement before attempting allocation.",
+      "notes": {
+        "03C150": "The target is absolute X $0ADB. The result of the player helper is not tested.",
+        "03C156": "The allocator widens X on return. Z indicates success."
+      }
+    },
+    {
+      "at": "03C15A",
+      "count": 10,
+      "m": 8,
+      "x": 16,
+      "role": "Initialize the first available $40-byte slot or skip the writes.",
+      "notes": {
+        "03C15A": "Failure jumps past all child writes. There is no retry.",
+        "03C15C": "Increment the zero status byte, leaving +$01 zero.",
+        "03C161": "Install selector $64, then clear the parameter.",
+        "03C16C": "Store child integer X $07B0.",
+        "03C172": "Store child integer Y $0640. No parent reference is installed here."
+      }
+    },
+    {
+      "at": "03C175",
+      "count": 2,
+      "m": 16,
+      "x": 16,
+      "role": "Both allocation outcomes retire the trigger.",
+      "notes": {
+        "03C175": "Narrow both registers even if no slot was found.",
+        "03C177": "Tail-call the same release service as the first trigger."
+      }
+    },
+    {
+      "at": "04DC97",
+      "count": 8,
+      "m": 8,
+      "x": 16,
+      "role": "Initialize a fixed controller at $0CC8.",
+      "notes": {
+        "04DC97": "Select byte widths on entry.",
+        "04DC99": "Set $0CC9 to the supplied selector $10.",
+        "04DC9C": "Decrement $0CC8 without checking its prior value.",
+        "04DCA1": "Set $0CD2 to one and clear $0CCA and $0CCB."
+      }
+    },
+    {
+      "at": "02D8A7",
+      "count": 13,
+      "m": 8,
+      "x": 8,
+      "role": "Search fifteen $40-byte slots for a zero status word.",
+      "notes": {
+        "02D8A9": "First candidate at $0D18.",
+        "02D8AF": "Both bytes must be zero to take the success return.",
+        "02D8B7": "Stop before the $10D8 weapon pool.",
+        "02D8BE": "Failure returns 1 with Z clear and a 16-bit index."
+      }
+    },
+    {
+      "at": "02D8C1",
+      "count": 2,
+      "m": 16,
+      "x": 16,
+      "role": "Return a free slot in X.",
+      "notes": {
+        "02D8C1": "SEP #$22 restores byte A and explicitly sets Z while leaving X wide."
+      }
+    },
+    {
+      "at": "02D917",
+      "count": 16,
+      "m": 8,
+      "x": 8,
+      "role": "Release the optional WRAM association and clear this trigger.",
+      "notes": {
+        "02D917": "Normalize widths to byte A and word X regardless of caller.",
+        "02D91B": "Read the optional low word of a pointer into bank $7E.",
+        "02D91D": "Zero suppresses the indirect byte clear.",
+        "02D924": "Clear one associated byte, then restore the data bank.",
+        "02D92A": "Clear status and state words at +$00 and +$02 and the word at +$0E. The caller regains control by RTL."
+      }
+    },
+    {
+      "at": "80DD10",
+      "count": 12,
+      "m": 8,
+      "x": 8,
+      "role": "Resolve the actor selector installed by the parameter $04 branch.",
+      "notes": {
+        "80DD10": "The type 3 dispatcher first saves both integer coordinates.",
+        "80DD20": "Read +$0A in byte mode.",
+        "80DD24": "Twice $64 selects $FAF7. This is a different dispatch family from $F527."
+      }
+    },
+    {
+      "at": "80FCFB",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Enter the allocated actor controller.",
+      "notes": {
+        "80FCFB": "The JSL target is in bank $3F."
+      }
+    },
+    {
+      "at": "02C400",
+      "count": 7,
+      "m": 8,
+      "x": 16,
+      "role": "Clear both origin words for the alternate action.",
+      "notes": {
+        "02C400": "Save the incoming status.",
+        "02C403": "Reset scratch origins at $002C and $002E before reading the selector."
+      }
+    },
+    {
+      "at": "02C414",
+      "count": 22,
+      "m": 8,
+      "x": 8,
+      "role": "Resolve the alternate patch script without copying its contents.",
+      "notes": {
+        "02C418": "Double the byte selector and retain it in Y.",
+        "02C41F": "Use bank $05 for both table reads.",
+        "02C426": "Stage $0D selects relative offset $00AE at $05:E753.",
+        "02C42F": "Add the selector displacement. In this case the offset stays $00AE.",
+        "02C433": "Read an absolute script word at $05:E7E7.",
+        "02C436": "The scratch direct page is zero, not the trigger slot."
+      }
+    },
+    {
+      "at": "80DCC0",
+      "count": 16,
+      "m": 8,
+      "x": 8,
+      "role": "The normal actor scan visits slots from the allocator range.",
+      "notes": {
+        "80DCC2": "Start at $0D18.",
+        "80DCCC": "A nonzero slot invokes the actor dispatch.",
+        "80DCCF": "A nonzero $1F27 selects the alternate scan continuation.",
+        "80DCDA": "Stop before $10D8."
+      }
+    },
+    {
+      "at": "3FECA2",
+      "count": 29,
+      "m": 8,
+      "x": 8,
+      "role": "Confirm the first update selected by the newly allocated slot.",
+      "notes": {
+        "3FECA4": "A nonzero state skips initialization. The allocator required a zero status word and the trigger incremented its low byte only.",
+        "3FECA6": "Advance +$01 and clear substate +$02.",
+        "3FECAC": "Parameter zero takes the fallthrough path.",
+        "3FECC4": "Set the new slot field +$3A to 1.",
+        "3FECDB": "Store the local word $CF0D at +$20.",
+        "3FECE1": "Set bits 0 and 1 in $1F53 before returning."
+      }
+    }
+  ],
+  "fields": [
+    {
+      "base": "Object direct page",
+      "offset": "+$00",
+      "size": 1,
+      "meaning": "Zero skips dispatch. The restricted pass also requires bit 7 to execute this controller.",
+      "refs": [
+        "80DB0F",
+        "80DB34",
+        "80DB38"
+      ]
+    },
+    {
+      "base": "Object direct page",
+      "offset": "+$0A",
+      "size": 1,
+      "meaning": "Local selector $30 in the $F527 family.",
+      "refs": [
+        "80DB17",
+        "80DB3E"
+      ]
+    },
+    {
+      "base": "Object direct page",
+      "offset": "+$0E",
+      "size": 1,
+      "meaning": "Bit 7 controls the restricted scan camera call and is reset before dispatch.",
+      "refs": [
+        "80DB15",
+        "80DB3C",
+        "80DB47"
+      ]
+    },
+    {
+      "base": "Object direct page",
+      "offset": "+$05",
+      "size": 2,
+      "meaning": "Trigger integer X. Used only by the aliased offsets $00 and $02.",
+      "refs": [
+        "03C116",
+        "03C11B"
+      ]
+    },
+    {
+      "base": "Object direct page",
+      "offset": "+$0B",
+      "size": 1,
+      "meaning": "Even parameter selecting one of three program-bank words.",
+      "refs": [
+        "03C0F6"
+      ]
+    },
+    {
+      "base": "Object direct page",
+      "offset": "+$0C",
+      "size": 2,
+      "meaning": "Optional address of a byte in bank $7E to release during retirement.",
+      "refs": [
+        "02D91B",
+        "02D924"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$09DD",
+      "size": 2,
+      "meaning": "Player integer X. The two handlers compare it against different thresholds.",
+      "refs": [
+        "03C113",
+        "03C144"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$1FB2",
+      "size": 2,
+      "meaning": "Bit 6 skips the first trigger regardless of player position.",
+      "refs": [
+        "03C103",
+        "03C106",
+        "03C109"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$1FE0",
+      "size": 2,
+      "meaning": "Bit 0 requests the alternate service only if the earlier skip did not fire.",
+      "refs": [
+        "03C10B",
+        "03C10E",
+        "03C111"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$0CD4",
+      "size": 2,
+      "meaning": "Unadjusted X stored before calling the movement helper.",
+      "refs": [
+        "03C11D"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$0CC8",
+      "size": 1,
+      "meaning": "Status byte decremented in the fixed slot.",
+      "refs": [
+        "04DC9C"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$0CC9",
+      "size": 1,
+      "meaning": "Fixed slot selector $10.",
+      "refs": [
+        "03C12A",
+        "04DC99"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$0CCA",
+      "size": 2,
+      "meaning": "Two state bytes reset together.",
+      "refs": [
+        "04DCA4",
+        "04DCA7"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$0CD2",
+      "size": 1,
+      "meaning": "Fixed slot byte set to one.",
+      "refs": [
+        "04DCA1"
+      ]
+    },
+    {
+      "base": "Allocated slot at X",
+      "offset": "+$00",
+      "size": 1,
+      "meaning": "Allocated status changes from zero to one.",
+      "refs": [
+        "03C15C"
+      ]
+    },
+    {
+      "base": "Allocated slot at X",
+      "offset": "+$0A",
+      "size": 1,
+      "meaning": "Selector $64 belongs to the $0D18 pool.",
+      "refs": [
+        "03C161"
+      ]
+    },
+    {
+      "base": "Allocated slot at X",
+      "offset": "+$0B",
+      "size": 1,
+      "meaning": "Spawn parameter zero.",
+      "refs": [
+        "03C164"
+      ]
+    },
+    {
+      "base": "Allocated slot at X",
+      "offset": "+$05",
+      "size": 2,
+      "meaning": "Spawn integer X = 1968.",
+      "refs": [
+        "03C16C"
+      ]
+    },
+    {
+      "base": "Allocated slot at X",
+      "offset": "+$08",
+      "size": 2,
+      "meaning": "Spawn integer Y = 1600.",
+      "refs": [
+        "03C172"
+      ]
+    },
+    {
+      "base": "Allocated slot at X",
+      "offset": "+$01",
+      "size": 1,
+      "meaning": "Zero high byte at allocation selects initialization before advancing to one.",
+      "refs": [
+        "02D8AC",
+        "03C15C",
+        "3FECA2",
+        "3FECA6"
+      ]
+    },
+    {
+      "base": "Allocated slot at X",
+      "offset": "+$02",
+      "size": 1,
+      "meaning": "Substate reset on first update.",
+      "refs": [
+        "3FECA8"
+      ]
+    }
+  ],
+  "pointers": [
+    {
+      "at": "80F587",
+      "width": 2,
+      "bank": "80",
+      "target": "80F695",
+      "use": "80DB1B",
+      "meaning": "The two-byte word selected by ID $30 addresses a bank $80 bridge. The second scan uses the same slot at $80:DB42."
+    },
+    {
+      "at": "80F696",
+      "width": 3,
+      "bank": "03",
+      "target": "03C0F6",
+      "use": "80F695",
+      "meaning": "The JSL operand contains the full 24-bit controller address."
+    },
+    {
+      "at": "03C0FB",
+      "width": 2,
+      "bank": "03",
+      "target": "03C101",
+      "use": "03C0F8",
+      "meaning": "Parameter $00 aliases the first test. No placement here uses it."
+    },
+    {
+      "at": "03C0FD",
+      "width": 2,
+      "bank": "03",
+      "target": "03C101",
+      "use": "03C0F8",
+      "meaning": "Parameter $02 uses the placed X and two flag gates."
+    },
+    {
+      "at": "03C0FF",
+      "width": 2,
+      "bank": "03",
+      "target": "03C142",
+      "use": "03C0F8",
+      "meaning": "Parameter $04 uses the fixed threshold and a child allocation."
+    },
+    {
+      "at": "03C125",
+      "width": 3,
+      "bank": "04",
+      "target": "04D24B",
+      "use": "03C124",
+      "meaning": "Absolute target in wide A. Bit 6 of $0CD3 selects vehicle target $0D04 or ordinary target $0A88. Both accepted paths increment $1F4F."
+    },
+    {
+      "at": "03C12D",
+      "width": 3,
+      "bank": "04",
+      "target": "04DC97",
+      "use": "03C12C",
+      "meaning": "Configure the fixed slot after storing the trigger X."
+    },
+    {
+      "at": "03C131",
+      "width": 3,
+      "bank": "04",
+      "target": "04D4C9",
+      "use": "03C130",
+      "meaning": "Clear the weapon pool from $10D8 to $1317 and skip selectors 1, 7 and 4 in the following scan of $0B48 through $0CC7."
+    },
+    {
+      "at": "03C135",
+      "width": 3,
+      "bank": "02",
+      "target": "02D917",
+      "use": "03C134",
+      "meaning": "Tail jump shared by all first-trigger terminal branches."
+    },
+    {
+      "at": "03C13D",
+      "width": 3,
+      "bank": "02",
+      "target": "02C400",
+      "use": "03C13C",
+      "meaning": "Alternate service takes zero in A."
+    },
+    {
+      "at": "03C151",
+      "width": 3,
+      "bank": "04",
+      "target": "04D24B",
+      "use": "03C150",
+      "meaning": "The same player movement service receives a different target."
+    },
+    {
+      "at": "03C157",
+      "width": 3,
+      "bank": "02",
+      "target": "02D8A7",
+      "use": "03C156",
+      "meaning": "Return free slot pointer in X with Z set, or Z clear for exhaustion."
+    },
+    {
+      "at": "03C178",
+      "width": 3,
+      "bank": "02",
+      "target": "02D917",
+      "use": "03C177",
+      "meaning": "Release after either outcome of the spawn attempt."
+    },
+    {
+      "at": "80FAF7",
+      "width": 2,
+      "bank": "80",
+      "target": "80FCFB",
+      "use": "80DD24",
+      "meaning": "The $FA2F word table maps ID $64 to this bridge."
+    },
+    {
+      "at": "80FCFC",
+      "width": 3,
+      "bank": "3F",
+      "target": "3FECA2",
+      "use": "80FCFB",
+      "meaning": "Selector $64 bridge for the new slot."
+    },
+    {
+      "at": "05E7E7",
+      "width": 2,
+      "bank": "05",
+      "target": "05F0B7",
+      "use": "02C433",
+      "meaning": "For stage $0D and selector zero, $05:E739 plus $00AE resolves this pointer."
+    },
+    {
+      "at": "80DCCD",
+      "width": 2,
+      "bank": "80",
+      "target": "80DD10",
+      "use": "80DCCC",
+      "meaning": "Scan nonempty $40-byte actor slots in bank $80."
+    }
+  ],
+  "gaps": [
+    "Static review only. The $00 parameter is a dispatch alias without a direct stage record. The two placed records establish data presence but do not prove activation, incoming flag combinations, available pool capacity or the resulting control sequence in a playthrough.",
+    "The two signed-result comparisons rely on N alone. An out-of-range displacement could differ from a general unsigned comparison.",
+    "13.xlevel preserves both records in events/native.json. A check of entities/entities.json found no explicit entities at those exact locations. Runtime import and managed equivalents remain unverified.",
+    "The downstream controller is followed through its zero-parameter initialization only. No canonical actor name, later behavior, or control-release timing is assumed."
+  ]
+}

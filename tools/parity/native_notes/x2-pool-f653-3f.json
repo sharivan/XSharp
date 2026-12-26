@@ -1,0 +1,1230 @@
+{
+  "id": "x2-pool-f653-3f",
+  "game": "X2",
+  "title": "Type 1 $3F and its seven dynamic subtypes",
+  "summary": "X2 USA. No static type 1 ID $3F events appear in the stage inventory. Seven even subtypes are constructed in code. The type 3 selector replacement at $29:8009 provides a path to owner $68 when $1FAE equals 4. Its initial submode spawns two map editors at player X=$0E40 or beyond. Each issues command $0C on calls 1, 4 and 7 at Y=$01A0, $01B0 and $01C0. Other callers produce two linked followers, a fixed horizontal flight, a frame-gated effect source, a short alternating visibility sequence and a shared gate writer. The ordinary and restricted pool scans treat positive and negative low header bytes differently.",
+  "sources": [
+    "docs/parity/native-code/x2/x2-actor-beetron.md",
+    "docs/parity/native-code/x2/x2-actor-barrier-attacker.md",
+    "docs/parity/native-code/x2/x2-actor-crash-roader.md",
+    "docs/parity/native-code/x2/x2-event-dispatch.md",
+    "docs/parity/native-code/x2/x2-actor-chop-register.md",
+    "docs/parity/native-code/x2/x2-actor-installer.md"
+  ],
+  "blocks": [
+    {
+      "at": "80D008",
+      "count": 19,
+      "m": 8,
+      "x": 8,
+      "role": "Ordinary type 1 pass.",
+      "notes": {
+        "80D00D": "D starts at $1818.",
+        "80D00E": "Eight-bit accumulator and indexes.",
+        "80D012": "Process every nonzero low header byte.",
+        "80D016": "Clear bit 7 of +$0E.",
+        "80D01C": "Double $3F for offset $7E into the type 1 table.",
+        "80D028": "Stride $20. Forty slots before $1D18."
+      }
+    },
+    {
+      "at": "80D02D",
+      "count": 14,
+      "m": 8,
+      "x": 8,
+      "role": "Restricted type 1 pass.",
+      "notes": {
+        "80D037": "Skip a zero header.",
+        "80D039": "Only a negative header reaches the dispatcher.",
+        "80D043": "Same ID word as the normal pass."
+      }
+    },
+    {
+      "at": "80D048",
+      "count": 10,
+      "m": 8,
+      "x": 8,
+      "role": "Alternate branch for a positive header.",
+      "notes": {
+        "80D04A": "Call the common visibility service only with bit 7 set.",
+        "80D059": "Retain the same stride and end address."
+      }
+    },
+    {
+      "at": "80F812",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Shared bridge for $3F.",
+      "notes": {
+        "80F812": "Current type 1 object in D.",
+        "80F816": "Return to either slot pass."
+      }
+    },
+    {
+      "at": "02E947",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Dispatch directly by the subtype byte.",
+      "notes": {
+        "02E947": "Already doubled. There is no range check here.",
+        "02E949": "Seven words for even selectors 0..$0C."
+      }
+    },
+    {
+      "at": "02E95A",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Subtype 0 mode selection.",
+      "notes": {
+        "02E95A": "Even offset at +$01.",
+        "02E95C": "Two bank $02 targets."
+      }
+    },
+    {
+      "at": "02E970",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Subtype 2 mode selection.",
+      "notes": {
+        "02E970": "Even offset at +$01.",
+        "02E972": "Two bank $02 targets."
+      }
+    },
+    {
+      "at": "02E9DC",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Subtype 4 mode selection.",
+      "notes": {
+        "02E9DC": "Even offset at +$01.",
+        "02E9DE": "Two bank $02 targets."
+      }
+    },
+    {
+      "at": "02EA35",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Subtype 6 mode selection.",
+      "notes": {
+        "02EA35": "Even offset at +$01.",
+        "02EA37": "Two bank $02 targets."
+      }
+    },
+    {
+      "at": "02EA85",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Subtype 8 mode selection.",
+      "notes": {
+        "02EA85": "Even offset at +$01.",
+        "02EA87": "Two bank $02 targets."
+      }
+    },
+    {
+      "at": "02E963",
+      "count": 5,
+      "m": 8,
+      "x": 8,
+      "role": "Subtype 0 defers owner synchronization.",
+      "notes": {
+        "02E965": "Switch to mode 2.",
+        "02E967": "Initialize shared attributes.",
+        "02E96C": "Select sequence 7 and return directly."
+      }
+    },
+    {
+      "at": "02E979",
+      "count": 9,
+      "m": 8,
+      "x": 8,
+      "role": "Subtype 2 proceeds directly to owner synchronization.",
+      "notes": {
+        "02E982": "Add two to the local attribute byte.",
+        "02E984": "Same setup as subtype 0.",
+        "02E989": "Select sequence $0E and fall through to the shared update."
+      }
+    },
+    {
+      "at": "02E98D",
+      "count": 15,
+      "m": 8,
+      "x": 8,
+      "role": "Subtypes 0 and 2 track a linked $68 slot.",
+      "notes": {
+        "02E98F": "Use the full owner address at +$1E.",
+        "02E994": "Copy X before verifying the selector.",
+        "02E999": "Copy Y.",
+        "02E9A2": "Reject any other ID.",
+        "02E9A4": "The subsequent load overwrites this read before the branch.",
+        "02E9AB": "Require a nonzero shared byte, independently of owner +$02.",
+        "02E9AF": "Clear this type 1 slot on failure."
+      }
+    },
+    {
+      "at": "02E9C9",
+      "count": 9,
+      "m": 8,
+      "x": 8,
+      "role": "Shared local initialization.",
+      "notes": {
+        "02E9CD": "Copy the value indexed by $39.",
+        "02E9D1": "Zero +$12.",
+        "02E9D5": "Set +$10 to $39.",
+        "02E9D9": "Set +$16 to $3A."
+      }
+    },
+    {
+      "at": "02E9B3",
+      "count": 8,
+      "m": 8,
+      "x": 16,
+      "role": "Advance both linked variants, then apply different visibility gates.",
+      "notes": {
+        "02E9B3": "Restore byte indexes.",
+        "02E9B5": "Advance even on a suppressed update.",
+        "02E9BB": "Subtype zero always calls the common visibility routine.",
+        "02E9C2": "Subtype 2 skips it on even global ticks."
+      }
+    },
+    {
+      "at": "02E9E5",
+      "count": 21,
+      "m": 8,
+      "x": 8,
+      "role": "Subtype 4 starts a horizontal flight.",
+      "notes": {
+        "02E9F0": "Add two to the attribute and force bit 6.",
+        "02E9F5": "Use the caller-provided +$02 as the sequence index.",
+        "02EA00": "X=$0DC0.",
+        "02EA05": "Y=$01BA.",
+        "02EA0A": "Velocity $0600, six pixels per integration.",
+        "02EA0C": "Zero vertical velocity.",
+        "02EA12": "Pass +$03 to the common request service and continue into movement."
+      }
+    },
+    {
+      "at": "02EA16",
+      "count": 8,
+      "m": 8,
+      "x": 8,
+      "role": "Move before the subtype 4 endpoint test.",
+      "notes": {
+        "02EA16": "The first integration occurs in setup.",
+        "02EA23": "Continue below X=$0EA8 for this ordinary range.",
+        "02EA25": "The 39th six-pixel integration reaches $0EAA. Request a terminal effect.",
+        "02EA29": "Discard without clamping X."
+      }
+    },
+    {
+      "at": "02EA3E",
+      "count": 14,
+      "m": 8,
+      "x": 8,
+      "role": "Subtype 6 fixes the center and starts a countdown.",
+      "notes": {
+        "02EA4E": "Load 60 into a one-byte timer.",
+        "02EA55": "X=$0E68.",
+        "02EA5A": "Y=$01B5. Enter countdown immediately."
+      }
+    },
+    {
+      "at": "02EA5E",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Subtype 6 checks expiry first.",
+      "notes": {
+        "02EA5E": "The first update leaves 59.",
+        "02EA60": "Only nonzero remaining values request an effect.",
+        "02EA62": "The 60th call releases the slot."
+      }
+    },
+    {
+      "at": "02EA8E",
+      "count": 18,
+      "m": 8,
+      "x": 8,
+      "role": "Subtype 8 sets up a short sequence.",
+      "notes": {
+        "02EA9A": "Keep the high two attribute bits.",
+        "02EAA0": "Merge with the shared byte.",
+        "02EAA8": "Start +$12 at 2.",
+        "02EAB0": "Set sequence zero.",
+        "02EAB6": "Set a countdown of six, then decrement immediately."
+      }
+    },
+    {
+      "at": "02EAB8",
+      "count": 8,
+      "m": 8,
+      "x": 8,
+      "role": "Alternate attribute changes and visibility calls.",
+      "notes": {
+        "02EABA": "Value $FF retires the child on update seven.",
+        "02EAC0": "At 4, 2 and 0 call the visibility service.",
+        "02EAC2": "At 5, 3 and 1 raise +$12 twice.",
+        "02EAC6": "Return without the visibility call."
+      }
+    },
+    {
+      "at": "02EACF",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Subtype 10 waits for the global byte to be zero.",
+      "notes": {
+        "02EAD2": "A nonzero value leaves the slot pending."
+      }
+    },
+    {
+      "at": "02EAD5",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Set the shared gate once.",
+      "notes": {
+        "02EAD7": "Publish $7F.",
+        "02EADA": "Release the slot immediately."
+      }
+    },
+    {
+      "at": "02EADE",
+      "count": 26,
+      "m": 8,
+      "x": 8,
+      "role": "Subtype 12 makes three stage map requests.",
+      "notes": {
+        "02EAE2": "Latch the first update with mode 1.",
+        "02EAE6": "Three requests remain.",
+        "02EAEA": "The initial delay is one tick.",
+        "02EAEC": "Count down on the first call as well.",
+        "02EAF4": "Publish current X as the horizontal displacement.",
+        "02EAF9": "Publish current Y before advancing it.",
+        "02EAFF": "Move the stored Y down 16 for the next request.",
+        "02EB05": "Apply command $0C using the two displacement words.",
+        "02EB0B": "Issue the accompanying control request.",
+        "02EB11": "Reload three ticks.",
+        "02EB15": "The third request completes on update seven."
+      }
+    },
+    {
+      "at": "29BA8D",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "First direct construction of a subtype 12 slot.",
+      "notes": {
+        "29BA8D": "The type 1 allocator returns byte A and word X."
+      }
+    },
+    {
+      "at": "29BA91",
+      "count": 12,
+      "m": 8,
+      "x": 16,
+      "role": "Initialize the first column and request a second.",
+      "notes": {
+        "29BA91": "No allocation result test before incrementing the low header.",
+        "29BA96": "Type 1 ID $3F.",
+        "29BA9B": "First subtype $0C.",
+        "29BAA3": "First X=$0E00.",
+        "29BAA9": "Both start at Y=$01A0.",
+        "29BAAE": "Call the type 1 allocator again."
+      }
+    },
+    {
+      "at": "29BAB2",
+      "count": 15,
+      "m": 8,
+      "x": 16,
+      "role": "Initialize the second column.",
+      "notes": {
+        "29BAB2": "Same unchecked increment.",
+        "29BABC": "Second subtype $0C.",
+        "29BAC4": "Second X=$0EF0.",
+        "29BACA": "Y=$01A0.",
+        "29BAD1": "Advance the spawning controller."
+      }
+    },
+    {
+      "at": "00DA97",
+      "count": 13,
+      "m": 8,
+      "x": 8,
+      "role": "Allocator for type 1 slots.",
+      "notes": {
+        "00DA9F": "A zero header word branches to $00:DAFF, which returns Z set.",
+        "00DAA7": "On complete exhaustion X reaches $1D18.",
+        "00DAAE": "Report failure with A=1, Z clear."
+      }
+    },
+    {
+      "at": "29C60D",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Checked construction with a signed active marker.",
+      "notes": {
+        "29C610": "Request a type 1 slot. X returns 16-bit."
+      }
+    },
+    {
+      "at": "29C614",
+      "count": 5,
+      "m": 8,
+      "x": 16,
+      "role": "The checked path skips initialization on failure.",
+      "notes": {
+        "29C614": "Nonzero allocator result restores flags without writing.",
+        "29C616": "Decrement zero to $FF, eligible in both passes.",
+        "29C61B": "Store ID $3F.",
+        "29C61E": "Join shared initialization."
+      }
+    },
+    {
+      "at": "29C5DA",
+      "count": 20,
+      "m": 8,
+      "x": 16,
+      "role": "Copy subtype, attributes and parent-relative position.",
+      "notes": {
+        "29C5DD": "Subtype from scratch $0000.",
+        "29C5E0": "Reset child +$02.",
+        "29C5E6": "Copy scratch $0006 into +$11.",
+        "29C5EE": "Word BIT tests bit 6 of +$11 for horizontal mirroring.",
+        "29C5F7": "Negation modifies the scratch offset.",
+        "29C5FF": "Owner X plus adjusted offset.",
+        "29C608": "Owner Y plus displacement.",
+        "29C60B": "Restore caller widths."
+      }
+    },
+    {
+      "at": "02E9C8",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Subtype 2 suppressed visibility.",
+      "notes": {
+        "02E9C8": "Return after sequence advancement."
+      }
+    },
+    {
+      "at": "02EA2D",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Subtype 4 in flight.",
+      "notes": {
+        "02EA2D": "Advance on each nonterminal call.",
+        "02EA31": "Join common visibility."
+      }
+    },
+    {
+      "at": "02EA66",
+      "count": 11,
+      "m": 8,
+      "x": 8,
+      "role": "Subtype 6 submits a masked region request.",
+      "notes": {
+        "02EA68": "Zero the X and Y displacements.",
+        "02EA71": "Bit mask $0030 permits only X offsets 0, 16, 32 or 48.",
+        "02EA77": "Bit mask $0010 permits Y offsets 0 or 16.",
+        "02EA7E": "Require the low four bits of the global tick to be clear.",
+        "02EA81": "Tail-call the region service. The 59 requests do not guarantee 59 allocations."
+      }
+    },
+    {
+      "at": "02EAC7",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Subtype 8 on an even countdown.",
+      "notes": {
+        "02EAC7": "Submit visibility."
+      }
+    },
+    {
+      "at": "02EACB",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Subtype 8 after countdown underflow.",
+      "notes": {
+        "02EACB": "Clear the slot."
+      }
+    },
+    {
+      "at": "02EB18",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Subtype 12 has no map requests left.",
+      "notes": {
+        "02EB18": "Release on the third request."
+      }
+    },
+    {
+      "at": "00DAFF",
+      "count": 2,
+      "m": 16,
+      "x": 16,
+      "role": "Successful type 1 allocation.",
+      "notes": {
+        "00DAFF": "Preserve 16-bit X and set Z, returning byte A."
+      }
+    },
+    {
+      "at": "29C60C",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Shared constructor return.",
+      "notes": {
+        "29C60C": "Widths follow the caller after PLP. RTL is independent of them."
+      }
+    },
+    {
+      "at": "298000",
+      "count": 6,
+      "m": 8,
+      "x": 8,
+      "role": "A variant-dependent type 3 replacement supplies an owner.",
+      "notes": {
+        "298005": "Skip replacement unless $1FAE is four.",
+        "298009": "Replace the type 3 ID with $68 for the next dispatch."
+      }
+    },
+    {
+      "at": "80D221",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "Trace the type 3 owner separately.",
+      "notes": {
+        "80D225": "Offset $D0 leads to the owner bridge."
+      }
+    },
+    {
+      "at": "80FE59",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Owner bridge.",
+      "notes": {
+        "80FE59": "Transfer to the replacement controller."
+      }
+    },
+    {
+      "at": "29BA44",
+      "count": 5,
+      "m": 8,
+      "x": 8,
+      "role": "Owner subtype dispatch.",
+      "notes": {
+        "29BA46": "Ignore bit 7.",
+        "29BA49": "Follow offset zero."
+      }
+    },
+    {
+      "at": "29BA4F",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Select the owner's primary mode.",
+      "notes": {
+        "29BA51": "Mode zero reaches the initial submode table."
+      }
+    },
+    {
+      "at": "29BA5E",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Select the owner's initial submode.",
+      "notes": {
+        "29BA60": "Follow the first word for the player threshold."
+      }
+    },
+    {
+      "at": "29BA6F",
+      "count": 11,
+      "m": 8,
+      "x": 8,
+      "role": "Threshold before creating the two subtype 12 children.",
+      "notes": {
+        "29BA77": "When player X minus $0E40 is negative, bypass both attempts.",
+        "29BA7F": "Set horizontal camera limit words.",
+        "29BA88": "Set the vertical limit words.",
+        "29BA8B": "Only A is narrowed. X is still byte-sized until the first allocator call."
+      }
+    },
+    {
+      "at": "29C20E",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Publish the shared tracking flag after asking for two followers.",
+      "notes": {
+        "29C20E": "Call the link builder.",
+        "29C213": "Set $7F:CD90 to one."
+      }
+    },
+    {
+      "at": "29C631",
+      "count": 25,
+      "m": 8,
+      "x": 8,
+      "role": "Build the subtype 0 and 2 links in order.",
+      "notes": {
+        "29C633": "Start with subtype zero.",
+        "29C63B": "Zero both displacements.",
+        "29C649": "Ask for the first child.",
+        "29C64E": "Unconditionally store owner D on return.",
+        "29C654": "Second subtype is 2.",
+        "29C668": "Ask for the second child.",
+        "29C66D": "Repeat the link store without checking X."
+      }
+    },
+    {
+      "at": "29C111",
+      "count": 11,
+      "m": 8,
+      "x": 8,
+      "role": "A subtype 4 producer overrides two child arguments.",
+      "notes": {
+        "29C115": "Request subtype 4.",
+        "29C11D": "The generic constructor initializes the object.",
+        "29C123": "Override +$02 with $10.",
+        "29C128": "Set +$03 to 5."
+      }
+    },
+    {
+      "at": "29C02B",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Subtype 6 construction site.",
+      "notes": {
+        "29C030": "Uses the shared constructor. The child then overrides position."
+      }
+    },
+    {
+      "at": "2AE9EF",
+      "count": 10,
+      "m": 8,
+      "x": 8,
+      "role": "A separate caller requests subtype 8.",
+      "notes": {
+        "2AE9F1": "Request subtype 8.",
+        "2AE9F9": "Zero both displacements.",
+        "2AEA03": "Use the same checked constructor.",
+        "2AEA07": "Decrement the local countdown."
+      }
+    },
+    {
+      "at": "29C7AC",
+      "count": 5,
+      "m": 8,
+      "x": 8,
+      "role": "Subtype 10 construction site.",
+      "notes": {
+        "29C7B2": "Select $0A.",
+        "29C7B5": "Request the child that waits on $1F4F."
+      }
+    }
+  ],
+  "fields": [
+    {
+      "base": "Type 1 $3F slot",
+      "offset": "+$00",
+      "size": 1,
+      "meaning": "Eligibility marker. The direct pair increments from zero and the shared constructor decrements to $FF.",
+      "refs": [
+        "80D010",
+        "80D035",
+        "29BA91",
+        "29BAB2",
+        "29C616"
+      ]
+    },
+    {
+      "base": "Type 1 $3F slot",
+      "offset": "+$01",
+      "size": 1,
+      "meaning": "Mode 0 or 2 for subtypes 0..8. Subtype 12 uses an initialization latch equal to one.",
+      "refs": [
+        "02E95A",
+        "02E970",
+        "02E9DC",
+        "02EA35",
+        "02EA85",
+        "02EADE",
+        "02EAE2"
+      ]
+    },
+    {
+      "base": "Type 1 $3F slot",
+      "offset": "+$02",
+      "size": 1,
+      "meaning": "Cleared by the checked constructor. Subtype 4 reads a caller override as the sequence selector.",
+      "refs": [
+        "29C5E0",
+        "02E9F5",
+        "29C123"
+      ]
+    },
+    {
+      "base": "Type 1 $3F slot",
+      "offset": "+$03",
+      "size": 1,
+      "meaning": "Caller-supplied subtype 4 control argument.",
+      "refs": [
+        "02EA10",
+        "29C128"
+      ]
+    },
+    {
+      "base": "Type 1 $3F slot",
+      "offset": "+$05",
+      "size": 2,
+      "meaning": "Integer X. Copied from a linked slot, set by a constructor or overwritten on subtype initialization.",
+      "refs": [
+        "02E994",
+        "02EA00",
+        "02EA55",
+        "29BAA3",
+        "29BAC4"
+      ]
+    },
+    {
+      "base": "Type 1 $3F slot",
+      "offset": "+$08",
+      "size": 2,
+      "meaning": "Integer Y. Subtype 12 adds 16 after saving each displacement.",
+      "refs": [
+        "02E999",
+        "02EA05",
+        "02EA5A",
+        "02EAF9",
+        "02EAFF"
+      ]
+    },
+    {
+      "base": "Type 1 $3F slot",
+      "offset": "+$0A",
+      "size": 1,
+      "meaning": "Type 1 ID $3F. Separate from the linked owner ID $68.",
+      "refs": [
+        "80D018",
+        "80D03F",
+        "29BA96",
+        "29BAB7",
+        "29C61B"
+      ]
+    },
+    {
+      "base": "Type 1 $3F slot",
+      "offset": "+$0B",
+      "size": 1,
+      "meaning": "Seven even offsets, $00 through $0C. Subtype 2 also tests this byte when gating visibility.",
+      "refs": [
+        "02E947",
+        "02E9B9",
+        "29BA9B",
+        "29BABC",
+        "29C5DD"
+      ]
+    },
+    {
+      "base": "Type 1 $3F slot",
+      "offset": "+$11",
+      "size": 1,
+      "meaning": "Attribute byte copied from shared scratch. Bit 6 mirrors the initial signed X displacement.",
+      "refs": [
+        "29C5E6",
+        "29C5EB",
+        "02E982",
+        "02E9F0",
+        "02EAA0"
+      ]
+    },
+    {
+      "base": "Type 1 $3F slot",
+      "offset": "+$12",
+      "size": 1,
+      "meaning": "Subtype attribute. Subtype 8 increments by two on odd countdown values.",
+      "refs": [
+        "02E9D1",
+        "02EA4A",
+        "02EAA8",
+        "02EAC2",
+        "02EAC4"
+      ]
+    },
+    {
+      "base": "Type 1 $3F slot",
+      "offset": "+$1A",
+      "size": 2,
+      "meaning": "Subtype 4 horizontal velocity $0600. Subtype 6 reuses only the low byte for its 60-tick duration.",
+      "refs": [
+        "02EA0A",
+        "02EA4E",
+        "02EA5E"
+      ]
+    },
+    {
+      "base": "Type 1 $3F slot",
+      "offset": "+$1C",
+      "size": 2,
+      "meaning": "Vertical velocity held at zero in subtype 4.",
+      "refs": [
+        "02EA0C"
+      ]
+    },
+    {
+      "base": "Type 1 $3F slot",
+      "offset": "+$1E",
+      "size": 2,
+      "meaning": "Pointer to the linked owner in subtypes 0 and 2. Subtypes 8 and 12 reuse the low byte as a countdown or remaining edits.",
+      "refs": [
+        "02E98F",
+        "02EAB6",
+        "02EAB8",
+        "02EAE6",
+        "02EB13",
+        "29C64E",
+        "29C66D"
+      ]
+    },
+    {
+      "base": "Type 1 $3F slot",
+      "offset": "+$1F",
+      "size": 1,
+      "meaning": "High byte of the owner pointer or the independent subtype 12 delay, initially 1 then 3.",
+      "refs": [
+        "02EAEA",
+        "02EAEC",
+        "02EB11"
+      ]
+    },
+    {
+      "base": "Owner direct page",
+      "offset": "+$0A",
+      "size": 1,
+      "meaning": "Linked selector must be $68. There is no separate check for a nonzero owner header in the tracking routine.",
+      "refs": [
+        "02E99D",
+        "02E9A0"
+      ]
+    },
+    {
+      "base": "WRAM bank $7F",
+      "offset": "$CD90",
+      "size": 1,
+      "meaning": "Shared nonzero requirement for subtypes 0 and 2.",
+      "refs": [
+        "02E9A7",
+        "29C213"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$09CC",
+      "size": 1,
+      "meaning": "Low bit controls visibility of subtype 2 after advancement.",
+      "refs": [
+        "02E9BD"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$1F4F",
+      "size": 1,
+      "meaning": "Subtype 10 waits for zero and writes $7F once.",
+      "refs": [
+        "02EACF",
+        "02EAD7"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$002C",
+      "size": 4,
+      "meaning": "Map service X and Y displacement words, copied before advancing Y.",
+      "refs": [
+        "02EAF4",
+        "02EAF9",
+        "02EB05"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$1FAE",
+      "size": 1,
+      "meaning": "Variant byte. Four selects the type 3 replacement.",
+      "refs": [
+        "298000",
+        "298005"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$09DD",
+      "size": 2,
+      "meaning": "Integer player X tested before the map editor pair.",
+      "refs": [
+        "29BA71",
+        "29BA74"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$0000",
+      "size": 1,
+      "meaning": "Requested subtype argument for the shared constructor.",
+      "refs": [
+        "29C5DA",
+        "29C633",
+        "29C654",
+        "29C115",
+        "29C02D",
+        "2AE9F1",
+        "29C7B2"
+      ]
+    }
+  ],
+  "pointers": [
+    {
+      "at": "02E94C",
+      "target": "02E95A",
+      "use": "02E949",
+      "width": 2,
+      "bank": "02",
+      "meaning": "Type 1 subtype 0 in program bank $02."
+    },
+    {
+      "at": "02E95F",
+      "target": "02E963",
+      "use": "02E95C",
+      "width": 2,
+      "bank": "02",
+      "meaning": "Subtype 0 setup."
+    },
+    {
+      "at": "02E961",
+      "target": "02E98D",
+      "use": "02E95C",
+      "width": 2,
+      "bank": "02",
+      "meaning": "Subtype 0 update."
+    },
+    {
+      "at": "02E94E",
+      "target": "02E970",
+      "use": "02E949",
+      "width": 2,
+      "bank": "02",
+      "meaning": "Type 1 subtype 2 in program bank $02."
+    },
+    {
+      "at": "02E975",
+      "target": "02E979",
+      "use": "02E972",
+      "width": 2,
+      "bank": "02",
+      "meaning": "Subtype 2 setup."
+    },
+    {
+      "at": "02E977",
+      "target": "02E98D",
+      "use": "02E972",
+      "width": 2,
+      "bank": "02",
+      "meaning": "Subtype 2 update."
+    },
+    {
+      "at": "02E950",
+      "target": "02E9DC",
+      "use": "02E949",
+      "width": 2,
+      "bank": "02",
+      "meaning": "Type 1 subtype 4 in program bank $02."
+    },
+    {
+      "at": "02E9E1",
+      "target": "02E9E5",
+      "use": "02E9DE",
+      "width": 2,
+      "bank": "02",
+      "meaning": "Subtype 4 setup."
+    },
+    {
+      "at": "02E9E3",
+      "target": "02EA16",
+      "use": "02E9DE",
+      "width": 2,
+      "bank": "02",
+      "meaning": "Subtype 4 update."
+    },
+    {
+      "at": "02E952",
+      "target": "02EA35",
+      "use": "02E949",
+      "width": 2,
+      "bank": "02",
+      "meaning": "Type 1 subtype 6 in program bank $02."
+    },
+    {
+      "at": "02EA3A",
+      "target": "02EA3E",
+      "use": "02EA37",
+      "width": 2,
+      "bank": "02",
+      "meaning": "Subtype 6 setup."
+    },
+    {
+      "at": "02EA3C",
+      "target": "02EA5E",
+      "use": "02EA37",
+      "width": 2,
+      "bank": "02",
+      "meaning": "Subtype 6 update."
+    },
+    {
+      "at": "02E954",
+      "target": "02EA85",
+      "use": "02E949",
+      "width": 2,
+      "bank": "02",
+      "meaning": "Type 1 subtype 8 in program bank $02."
+    },
+    {
+      "at": "02EA8A",
+      "target": "02EA8E",
+      "use": "02EA87",
+      "width": 2,
+      "bank": "02",
+      "meaning": "Subtype 8 setup."
+    },
+    {
+      "at": "02EA8C",
+      "target": "02EAB8",
+      "use": "02EA87",
+      "width": 2,
+      "bank": "02",
+      "meaning": "Subtype 8 update."
+    },
+    {
+      "at": "02E956",
+      "target": "02EACF",
+      "use": "02E949",
+      "width": 2,
+      "bank": "02",
+      "meaning": "Type 1 subtype 10 in program bank $02."
+    },
+    {
+      "at": "02E958",
+      "target": "02EADE",
+      "use": "02E949",
+      "width": 2,
+      "bank": "02",
+      "meaning": "Type 1 subtype 12 in program bank $02."
+    },
+    {
+      "at": "80F6D1",
+      "target": "80F812",
+      "use": "80D01C",
+      "width": 2,
+      "bank": "80",
+      "meaning": "Ordinary type 1 ID $3F dispatch word at $F653 + $7E."
+    },
+    {
+      "at": "80F813",
+      "target": "02E947",
+      "use": "80F812",
+      "width": 3,
+      "bank": "02",
+      "meaning": "Full long-call operand for the type 1 $3F bridge."
+    },
+    {
+      "at": "02E968",
+      "target": "02E9C9",
+      "use": "02E967",
+      "width": 2,
+      "bank": "02",
+      "meaning": "Common attribute initializer for subtypes 0 and 2."
+    },
+    {
+      "at": "02E9B0",
+      "target": "00DB5C",
+      "use": "02E9AF",
+      "width": 3,
+      "bank": "00",
+      "meaning": "Release the slot when the linked actor or shared byte no longer matches."
+    },
+    {
+      "at": "29BA8E",
+      "target": "00DA97",
+      "use": "29BA8D",
+      "width": 3,
+      "bank": "00",
+      "meaning": "First type 1 slot request."
+    },
+    {
+      "at": "29BAAF",
+      "target": "00DA97",
+      "use": "29BAAE",
+      "width": 3,
+      "bank": "00",
+      "meaning": "Second type 1 slot request."
+    },
+    {
+      "at": "29C611",
+      "target": "00DA97",
+      "use": "29C610",
+      "width": 3,
+      "bank": "00",
+      "meaning": "Checked type 1 slot request."
+    },
+    {
+      "at": "02EB06",
+      "target": "2AA811",
+      "use": "02EB05",
+      "width": 3,
+      "bank": "2A",
+      "meaning": "Stage map service that preserves the supplied displacements."
+    },
+    {
+      "at": "02EA17",
+      "target": "00D9AF",
+      "use": "02EA16",
+      "width": 3,
+      "bank": "00",
+      "meaning": "Integrate signed velocity."
+    },
+    {
+      "at": "02EA82",
+      "target": "08E10B",
+      "use": "02EA81",
+      "width": 3,
+      "bank": "08",
+      "meaning": "Frame-gated region service."
+    },
+    {
+      "at": "02EB19",
+      "target": "00DB5C",
+      "use": "02EB18",
+      "width": 3,
+      "bank": "00",
+      "meaning": "Slot release on the final map edit."
+    },
+    {
+      "at": "80FC5E",
+      "target": "80FE59",
+      "use": "80D225",
+      "width": 2,
+      "bank": "80",
+      "meaning": "Type 3 ID $68."
+    },
+    {
+      "at": "29BA4D",
+      "target": "29BA4F",
+      "use": "29BA49",
+      "width": 2,
+      "bank": "29",
+      "meaning": "Masked subtype zero."
+    },
+    {
+      "at": "29BA54",
+      "target": "29BA5E",
+      "use": "29BA51",
+      "width": 2,
+      "bank": "29",
+      "meaning": "Primary mode zero."
+    },
+    {
+      "at": "29BA63",
+      "target": "29BA6F",
+      "use": "29BA60",
+      "width": 2,
+      "bank": "29",
+      "meaning": "Initial submode zero."
+    },
+    {
+      "at": "29C20F",
+      "target": "29C631",
+      "use": "29C20E",
+      "width": 2,
+      "bank": "29",
+      "meaning": "Follower pair builder."
+    },
+    {
+      "at": "80FE5A",
+      "target": "29BA44",
+      "use": "80FE59",
+      "width": 3,
+      "bank": "29",
+      "meaning": "Replacement actor entry."
+    },
+    {
+      "at": "29C64A",
+      "target": "29C60D",
+      "use": "29C649",
+      "width": 3,
+      "bank": "29",
+      "meaning": "Construct subtype 0."
+    },
+    {
+      "at": "29C669",
+      "target": "29C60D",
+      "use": "29C668",
+      "width": 3,
+      "bank": "29",
+      "meaning": "Construct subtype 2."
+    },
+    {
+      "at": "29C11E",
+      "target": "29C60D",
+      "use": "29C11D",
+      "width": 3,
+      "bank": "29",
+      "meaning": "Construct subtype 4."
+    },
+    {
+      "at": "29C031",
+      "target": "29C60D",
+      "use": "29C030",
+      "width": 3,
+      "bank": "29",
+      "meaning": "Construct subtype 6."
+    },
+    {
+      "at": "2AEA04",
+      "target": "29C60D",
+      "use": "2AEA03",
+      "width": 3,
+      "bank": "29",
+      "meaning": "Construct subtype 8."
+    },
+    {
+      "at": "29C7B6",
+      "target": "29C60D",
+      "use": "29C7B5",
+      "width": 3,
+      "bank": "29",
+      "meaning": "Construct subtype 10."
+    }
+  ],
+  "gaps": [
+    "The verified callers establish construction paths. They do not prove every caller executes in one stage, which stage command list is active, or which object slots are free in a live session.",
+    "The allocator returns X=$1D18 when all forty words are nonzero. The direct subtype 12 pair writes through X even on failure. The checked constructor skips its internal writes but restores caller flags, and callers can still write the owner link or subtype 4 arguments through the returned X. The impact of this boundary case has not been measured.",
+    "Owner validity is tested by ID and a shared byte. The follower update does not prove that the slot still belongs to the original owner."
+  ]
+}

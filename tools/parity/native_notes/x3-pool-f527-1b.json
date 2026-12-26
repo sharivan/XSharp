@@ -1,0 +1,947 @@
+{
+  "title": "Two effect IDs share three part handlers",
+  "summary": "The X3 $F527 pool dispatches $1B and $1C to one bridge. The controller selects a part with the unscaled +$0B byte. No direct type 1 event for either ID occurs in the 1,637 supplied records. The two pool passes agree on the word table but differ in which slots run the controller. For part 0 assume DBR $06 from $008036. Bit 6 set after the flag adjustment selects X minus 26, clear selects plus 26. For part 2 bit 6 set selects plus six, clear selects minus six. The $02D859 allocator returns M8 X16 with Z set on success. Constructors reach their common SEP with M16 on success or M8 on failure. $1F29 nonzero chooses the selective pass at $80DA16. Only $1C is established in the three constructors here. $08A072 sets $7FCD90 before the allocation attempt. A full pool leaves that flag set on this path. Part 0 links to Blizzard Buffalo $03C861 through $03C896 and $03C95A. The $80F918 word points to the second owner bridge at $80F9D9.",
+  "sources": [
+    "docs/levels/x3-event-review.md",
+    "EnemyExtractor/RomImage.cs",
+    "MegaEDXCore/Research/mmx3-neon-tiger.json",
+    "docs/bosses/X3.md"
+  ],
+  "gaps": [
+    "Register and slot effects are static. Timing in a live scene, caller completeness and behavior with a stale parent pointer require runtime checks.",
+    "The $1B slot resolves to the same code. No live $1B constructor was established in this pool. The input mapping of $00AC/$00AD and recovery after a failed part 4 request remain open."
+  ],
+  "blocks": [
+    {
+      "at": "80F636",
+      "count": 2,
+      "role": "Shared bridge for both IDs.",
+      "m": 8,
+      "x": 8,
+      "notes": {
+        "80F636": "Enter with byte A and indexes.",
+        "80F63A": "Return to the pool pass."
+      }
+    },
+    {
+      "at": "01CFB7",
+      "count": 2,
+      "role": "Part dispatch.",
+      "m": 8,
+      "x": 8,
+      "notes": {
+        "01CFB7": "Load the raw offset.",
+        "01CFB9": "Three known words and no range check."
+      }
+    },
+    {
+      "at": "80DB07",
+      "count": 19,
+      "role": "Full effect pass.",
+      "m": 8,
+      "x": 8,
+      "notes": {
+        "80DB09": "Start at $1818.",
+        "80DB0C": "Select the next direct page.",
+        "80DB11": "Skip inactive slots.",
+        "80DB15": "Clear the previous submission bit.",
+        "80DB19": "Double the ID.",
+        "80DB1B": "Both aliases call $F636.",
+        "80DB21": "Advance by $20 bytes.",
+        "80DB27": "Stop before $1D18."
+      }
+    },
+    {
+      "at": "80DB2C",
+      "count": 14,
+      "role": "Selective effect pass.",
+      "m": 8,
+      "x": 8,
+      "notes": {
+        "80DB31": "Same 40 slots.",
+        "80DB36": "Skip zero.",
+        "80DB38": "Positive activity goes to conditional submission only.",
+        "80DB3C": "Clear bit 7.",
+        "80DB42": "Dispatch negative activity.",
+        "80DB45": "Advance."
+      }
+    },
+    {
+      "at": "80DB47",
+      "count": 10,
+      "role": "Selective pass continuation.",
+      "m": 8,
+      "x": 8,
+      "notes": {
+        "80DB49": "Skip unless bit 7 is set.",
+        "80DB4B": "Resubmit.",
+        "80DB58": "Continue while below the end."
+      }
+    },
+    {
+      "at": "01CFC2",
+      "count": 17,
+      "role": "Part 0 follows two low parent bits.",
+      "m": 8,
+      "x": 8,
+      "notes": {
+        "01CFC7": "Global phase 4 retires the slot.",
+        "01CFCB": "Use parent base with X16.",
+        "01CFD2": "Mask to two bits.",
+        "01CFD4": "Zero clears cache and returns.",
+        "01CFD8": "Unchanged nonzero skips the restart.",
+        "01CFDA": "Cache a new phase.",
+        "01CFDE": "Select script 2.",
+        "01CFE2": "Synchronize.",
+        "01CFE5": "Submit.",
+        "01CFE9": "Advance animation."
+      }
+    },
+    {
+      "at": "01CFED",
+      "count": 2,
+      "role": "Hidden part 0.",
+      "m": 8,
+      "x": 8,
+      "notes": {
+        "01CFED": "Clear cached phase."
+      }
+    },
+    {
+      "at": "01CFF0",
+      "count": 1,
+      "role": "Part 0 retirement.",
+      "m": 8,
+      "x": 8,
+      "notes": {
+        "01CFF0": "Clear slot via shared service."
+      }
+    },
+    {
+      "at": "01CFF4",
+      "count": 14,
+      "role": "Part 0 orientation and X displacement.",
+      "m": 8,
+      "x": 8,
+      "notes": {
+        "01CFF6": "Read parent base.",
+        "01CFFD": "Store parent flags plus two with byte wrap.",
+        "01CFFF": "Test bit 6 of the result.",
+        "01D003": "Clear selects the alternate word.",
+        "01D005": "Read X displacement.",
+        "01D00C": "Set integer X.",
+        "01D00E": "Join Y calculation."
+      }
+    },
+    {
+      "at": "01D025",
+      "count": 7,
+      "role": "Part 2 widens A and indexes.",
+      "m": 8,
+      "x": 8,
+      "notes": {
+        "01D027": "Load parent base.",
+        "01D02C": "Test parent bit 6.",
+        "01D02F": "Clear selects the opposite displacement.",
+        "01D034": "Use positive six."
+      }
+    },
+    {
+      "at": "01D010",
+      "count": 10,
+      "role": "Alternate X and shared Y adjustment.",
+      "m": 16,
+      "x": 16,
+      "notes": {
+        "01D010": "Use $06:D9FC.",
+        "01D017": "Store integer X.",
+        "01D019": "Read signed Y offset.",
+        "01D020": "Store parent Y minus four.",
+        "01D022": "Restore byte widths."
+      }
+    },
+    {
+      "at": "01D036",
+      "count": 23,
+      "role": "Part 2 position, orientation and state.",
+      "m": 16,
+      "x": 16,
+      "notes": {
+        "01D036": "Negative six.",
+        "01D03A": "Add to parent +$1A, distinct from +$05.",
+        "01D03D": "Store X.",
+        "01D042": "Copy Y.",
+        "01D04B": "Flip parent bit 6.",
+        "01D050": "Mirror parent state.",
+        "01D058": "Only 2 can submit.",
+        "01D05C": "Skip repeat initialization.",
+        "01D060": "Set the latch.",
+        "01D064": "Select script $0D once.",
+        "01D068": "Tail-submit without a local animation step."
+      }
+    },
+    {
+      "at": "01D077",
+      "count": 2,
+      "role": "Part 4 state machine.",
+      "m": 8,
+      "x": 8,
+      "notes": {
+        "01D077": "Read local state.",
+        "01D079": "Index three words by byte."
+      }
+    },
+    {
+      "at": "01D082",
+      "count": 9,
+      "role": "Part 4 startup.",
+      "m": 8,
+      "x": 8,
+      "notes": {
+        "01D082": "Run shared setup.",
+        "01D088": "Zero two long-addressed bytes.",
+        "01D092": "Enter state 2.",
+        "01D096": "Select script 4.",
+        "01D09A": "Follow the player."
+      }
+    },
+    {
+      "at": "01D09C",
+      "count": 11,
+      "role": "Wait for script status.",
+      "m": 8,
+      "x": 8,
+      "notes": {
+        "01D09E": "Nonnegative keeps waiting.",
+        "01D0A2": "Enter state 4.",
+        "01D0A6": "Write $1E.",
+        "01D0AC": "Clear companion byte.",
+        "01D0B0": "Clear local counters.",
+        "01D0B4": "Continue this frame."
+      }
+    },
+    {
+      "at": "01D114",
+      "count": 6,
+      "role": "Part 4 check on player byte.",
+      "m": 8,
+      "x": 8,
+      "notes": {
+        "01D117": "Bit 7 routes to clear.",
+        "01D119": "Only values 1 to $7F skip it.",
+        "01D11D": "Clear control flag."
+      }
+    },
+    {
+      "at": "03CDB1",
+      "count": 20,
+      "role": "Construct part 0.",
+      "m": 8,
+      "x": 8,
+      "notes": {
+        "03CDB3": "Allocate a $20-byte effect slot.",
+        "03CDB7": "Nonzero skips construction.",
+        "03CDBE": "Set ID $1C.",
+        "03CDC4": "Selector is parent +$16 plus one.",
+        "03CDCE": "Set submission selector 4.",
+        "03CDD1": "Part 0.",
+        "03CDD6": "Clear the cache word.",
+        "03CDDA": "Store parent base.",
+        "03CDDD": "Restore bytes on success or failure."
+      }
+    },
+    {
+      "at": "08A07C",
+      "count": 20,
+      "role": "Construct part 4.",
+      "m": 8,
+      "x": 8,
+      "notes": {
+        "08A07E": "Request an effect slot.",
+        "08A082": "Nonzero skips construction.",
+        "08A089": "Set ID $1C.",
+        "08A093": "Use selector 2.",
+        "08A098": "Copy flags.",
+        "08A0A0": "Part 4.",
+        "08A0A6": "Store parent link.",
+        "08A0A9": "Restore bytes on either path."
+      }
+    },
+    {
+      "at": "08A0AC",
+      "count": 18,
+      "role": "Construct part 2.",
+      "m": 8,
+      "x": 8,
+      "notes": {
+        "08A0AE": "Request an effect slot.",
+        "08A0B2": "Nonzero skips construction.",
+        "08A0B9": "Set ID $1C.",
+        "08A0C3": "Inherit submission selector.",
+        "08A0CB": "Part 2.",
+        "08A0D1": "Store parent link.",
+        "08A0D4": "Restore bytes on either path."
+      }
+    },
+    {
+      "at": "01D06C",
+      "count": 4,
+      "role": "Part 2 state outside 2.",
+      "m": 8,
+      "x": 8,
+      "notes": {
+        "01D070": "BPL tests bit 7 of (state - 4) modulo 256.",
+        "01D072": "Otherwise return without submitting."
+      }
+    },
+    {
+      "at": "01D073",
+      "count": 1,
+      "role": "Part 2 retirement.",
+      "m": 8,
+      "x": 8,
+      "notes": {
+        "01D073": "Release the effect slot."
+      }
+    },
+    {
+      "at": "01D0B6",
+      "count": 14,
+      "role": "Part 4 final state and shared follow.",
+      "m": 8,
+      "x": 8,
+      "notes": {
+        "01D0BB": "Exit unless player state is $1E.",
+        "01D0BD": "Sample conditions before checking flag.",
+        "01D0C4": "Zero exits.",
+        "01D0C6": "Startup and wait join here without that check.",
+        "01D0CB": "Copy player X.",
+        "01D0D0": "Copy player Y.",
+        "01D0D4": "Submit.",
+        "01D0D8": "Advance animation."
+      }
+    },
+    {
+      "at": "01D122",
+      "count": 21,
+      "role": "Sample a 30-update window.",
+      "m": 8,
+      "x": 8,
+      "notes": {
+        "01D125": "Combine two bytes.",
+        "01D128": "Zero skips only the hit count.",
+        "01D12F": "Count at most once per update.",
+        "01D138": "Decrement remaining ticks.",
+        "01D13C": "Stop until expiry.",
+        "01D144": "Fewer than eight hits in an ordinary window only resets it.",
+        "01D148": "Otherwise clear flag.",
+        "01D14C": "Run shared exit service.",
+        "01D152": "Reload 30.",
+        "01D158": "Reset count even after success."
+      }
+    },
+    {
+      "at": "01D0DC",
+      "count": 19,
+      "role": "Part 4 exit.",
+      "m": 8,
+      "x": 8,
+      "notes": {
+        "01D0DE": "Clear continuation flag.",
+        "01D0E4": "Pass selector 2.",
+        "01D0E9": "Write argument $2B.",
+        "01D0EE": "Try effect $2B subcode $0F.",
+        "01D0F4": "Try $10.",
+        "01D0FA": "Try $11.",
+        "01D100": "Try $12.",
+        "01D106": "Try $0E. All five ignore failure.",
+        "01D10C": "Request cue.",
+        "01D110": "Release slot."
+      }
+    },
+    {
+      "at": "03C975",
+      "count": 5,
+      "role": "Part 0 caller.",
+      "m": 8,
+      "x": 8,
+      "notes": {
+        "03C977": "Set parent bit 1.",
+        "03C97B": "Advance parent step.",
+        "03C97D": "Tail-call constructor."
+      }
+    },
+    {
+      "at": "08A02F",
+      "count": 16,
+      "role": "Part 4 eligibility.",
+      "m": 8,
+      "x": 8,
+      "notes": {
+        "08A032": "Skip when $0A43 is set.",
+        "08A038": "Suppress a second request while flag set.",
+        "08A040": "Require player Y minus parent Y in [-26,26).",
+        "08A049": "Clear bit 6 chooses upper-bound adjustment.",
+        "08A052": "Move lower bound inward by four.",
+        "08A055": "Test player X."
+      }
+    },
+    {
+      "at": "08A057",
+      "count": 15,
+      "role": "Part 4 horizontal check.",
+      "m": 16,
+      "x": 8,
+      "notes": {
+        "08A05E": "Move upper bound inward by four.",
+        "08A067": "Reject below lower.",
+        "08A06C": "Reject at or beyond upper.",
+        "08A072": "Set flag before allocation.",
+        "08A076": "Request part 4.",
+        "08A079": "Restore byte A. Range rejection enters with M16, other paths M8."
+      }
+    },
+    {
+      "at": "089D73",
+      "count": 3,
+      "role": "Part 2 caller.",
+      "m": 8,
+      "x": 8,
+      "notes": {
+        "089D73": "Request part 2.",
+        "089D78": "Continue parent setup."
+      }
+    },
+    {
+      "at": "03C896",
+      "count": 2,
+      "role": "Boss initialization substate.",
+      "m": 8,
+      "x": 8,
+      "notes": {
+        "03C898": "Offset 4 selects the caller."
+      }
+    },
+    {
+      "at": "03C95A",
+      "count": 5,
+      "role": "Boss step.",
+      "m": 8,
+      "x": 8,
+      "notes": {
+        "03C95C": "Step zero marks the parent and creates part 0."
+      }
+    },
+    {
+      "at": "80F9D9",
+      "count": 2,
+      "role": "Other owner bridge.",
+      "m": 8,
+      "x": 8,
+      "notes": {
+        "80F9D9": "Dispatch owner of parts 2 and 4."
+      }
+    },
+    {
+      "at": "089CE6",
+      "count": 2,
+      "role": "Owner state.",
+      "m": 8,
+      "x": 8,
+      "notes": {
+        "089CE8": "State zero enters setup."
+      }
+    },
+    {
+      "at": "089CF7",
+      "count": 2,
+      "role": "Owner variant.",
+      "m": 8,
+      "x": 8,
+      "notes": {
+        "089CF9": "Offset 2 selects part 2 setup."
+      }
+    },
+    {
+      "at": "089D47",
+      "count": 21,
+      "role": "Prepare parent anchor.",
+      "m": 8,
+      "x": 8,
+      "notes": {
+        "089D53": "Save X at +$1A.",
+        "089D71": "Activate parent."
+      }
+    },
+    {
+      "at": "089E7F",
+      "count": 6,
+      "role": "Part 4 call site.",
+      "m": 8,
+      "x": 8,
+      "notes": {
+        "089E7F": "Test before submitting the parent."
+      }
+    }
+  ],
+  "fields": [
+    {
+      "base": "Effect",
+      "offset": "+$0A",
+      "size": 1,
+      "meaning": "Byte ID doubled for word dispatch, $1B or $1C.",
+      "refs": [
+        "80DB17",
+        "80DB3E",
+        "03CDBE",
+        "08A089",
+        "08A0B9"
+      ]
+    },
+    {
+      "base": "Effect",
+      "offset": "+$0B",
+      "size": 1,
+      "meaning": "Even byte offset into the local three-word table.",
+      "refs": [
+        "01CFB7",
+        "03CDD1",
+        "08A0A0",
+        "08A0CB"
+      ]
+    },
+    {
+      "base": "Effect",
+      "offset": "+$00",
+      "size": 1,
+      "meaning": "Activity byte. Selective pass only calls the controller when bit 7 is set.",
+      "refs": [
+        "80DB0F",
+        "80DB34"
+      ]
+    },
+    {
+      "base": "Effect",
+      "offset": "+$0E",
+      "size": 1,
+      "meaning": "Prior submission in bit 7 controls the selective pass for positive slots.",
+      "refs": [
+        "80DB15",
+        "80DB3C",
+        "80DB47"
+      ]
+    },
+    {
+      "base": "Effect",
+      "offset": "+$1A",
+      "size": 2,
+      "meaning": "For parts 0 and 2, absolute parent base dereferenced with X16.",
+      "refs": [
+        "01CFCB",
+        "01CFF6",
+        "01D027",
+        "03CDDA",
+        "08A0A6",
+        "08A0D1"
+      ]
+    },
+    {
+      "base": "Effect",
+      "offset": "+$1C",
+      "size": 1,
+      "meaning": "Part 0 caches parent low two bits across updates. Part 4 clears this byte.",
+      "refs": [
+        "01CFD6",
+        "01CFDA",
+        "01CFED",
+        "03CDD6",
+        "01D0B0"
+      ]
+    },
+    {
+      "base": "Parent",
+      "offset": "+$3D",
+      "size": 1,
+      "meaning": "Part 0 is hidden when bits 0 and 1 are both clear.",
+      "refs": [
+        "01CFCD",
+        "03C977"
+      ]
+    },
+    {
+      "base": "Low RAM",
+      "offset": "$1F54",
+      "size": 1,
+      "meaning": "Value 4 retires part 0 even before parent access.",
+      "refs": [
+        "01CFC2"
+      ]
+    },
+    {
+      "base": "Effect",
+      "offset": "+$02",
+      "size": 1,
+      "meaning": "Mirrors parent state on part 2. Local state 0, 2 or 4 on part 4.",
+      "refs": [
+        "01D050",
+        "01D077",
+        "01D092",
+        "01D0A2"
+      ]
+    },
+    {
+      "base": "Effect",
+      "offset": "+$03",
+      "size": 1,
+      "meaning": "Part 2 initializes script only while this latch is zero.",
+      "refs": [
+        "01D05A",
+        "01D060"
+      ]
+    },
+    {
+      "base": "Effect",
+      "offset": "+$05",
+      "size": 2,
+      "meaning": "Integer X. Part 0 adds signed $06:D9FA or $06:D9FC to parent X. Part 2 uses parent +$1A instead.",
+      "refs": [
+        "01D00C",
+        "01D017",
+        "01D03D",
+        "01D0CB"
+      ]
+    },
+    {
+      "base": "Effect",
+      "offset": "+$08",
+      "size": 2,
+      "meaning": "Integer Y. Part 0 follows at minus four, part 2 copies directly.",
+      "refs": [
+        "01D020",
+        "01D042",
+        "01D0D0"
+      ]
+    },
+    {
+      "base": "Effect",
+      "offset": "+$11",
+      "size": 1,
+      "meaning": "Part 0 adds two to parent flags. Part 2 toggles bit 6.",
+      "refs": [
+        "01CFFD",
+        "01D04B"
+      ]
+    },
+    {
+      "base": "Effect",
+      "offset": "+$0F",
+      "size": 1,
+      "meaning": "Part 4 leaves state 2 on bit 7 set.",
+      "refs": [
+        "01D09C"
+      ]
+    },
+    {
+      "base": "Effect",
+      "offset": "+$12",
+      "size": 1,
+      "meaning": "Submission selector for parts 0, 4 and 2.",
+      "refs": [
+        "03CDCE",
+        "08A093",
+        "08A0C3"
+      ]
+    },
+    {
+      "base": "Parent",
+      "offset": "+$1A",
+      "size": 2,
+      "meaning": "Part 2 uses this word as its X origin.",
+      "refs": [
+        "01D03A",
+        "089D53"
+      ]
+    },
+    {
+      "base": "WRAM",
+      "offset": "$7FCD91",
+      "size": 2,
+      "meaning": "Two adjacent bytes hold the remaining updates and the number of positive samples. Start at 30 and 0 in state 4.",
+      "refs": [
+        "01D088",
+        "01D08C",
+        "01D0A6",
+        "01D0AC",
+        "01D138",
+        "01D12F",
+        "01D152",
+        "01D158"
+      ]
+    },
+    {
+      "base": "Low RAM",
+      "offset": "$09DA",
+      "size": 1,
+      "meaning": "Player state must equal $1E to continue part 4 state 4.",
+      "refs": [
+        "01D0B6"
+      ]
+    },
+    {
+      "base": "Low RAM",
+      "offset": "$09FF",
+      "size": 1,
+      "meaning": "Only $01 through $7F allow the time window to run.",
+      "refs": [
+        "01D114"
+      ]
+    },
+    {
+      "base": "Low RAM",
+      "offset": "$00AC",
+      "size": 2,
+      "meaning": "A nonzero OR of both bytes adds one sample per eligible update.",
+      "refs": [
+        "01D122",
+        "01D125"
+      ]
+    },
+    {
+      "base": "WRAM",
+      "offset": "$7FCD90",
+      "size": 1,
+      "meaning": "Part 4 continuation flag. Also used outside this effect.",
+      "refs": [
+        "01D0C0",
+        "01D11D",
+        "01D148",
+        "08A034",
+        "08A072",
+        "01D0DE"
+      ]
+    },
+    {
+      "base": "Effect",
+      "offset": "+$1D",
+      "size": 1,
+      "meaning": "Part 4 clears this with +$1C when entering state 4.",
+      "refs": [
+        "01D0B2"
+      ]
+    },
+    {
+      "base": "Parent",
+      "offset": "+$03",
+      "size": 1,
+      "meaning": "Part 0 caller advances to step 2 before allocation.",
+      "refs": [
+        "03C97B"
+      ]
+    },
+    {
+      "base": "Parent",
+      "offset": "+$36",
+      "size": 1,
+      "meaning": "Setup branch selecting the part 2 caller.",
+      "refs": [
+        "089CF7"
+      ]
+    }
+  ],
+  "pointers": [
+    {
+      "at": "80F55D",
+      "width": 2,
+      "bank": "80",
+      "target": "80F636",
+      "use": "80DB1B",
+      "meaning": "ID $1B in full pass."
+    },
+    {
+      "at": "80F55F",
+      "width": 2,
+      "bank": "80",
+      "target": "80F636",
+      "use": "80DB1B",
+      "meaning": "ID $1C in full pass."
+    },
+    {
+      "at": "80F637",
+      "width": 3,
+      "bank": "01",
+      "target": "01CFB7",
+      "use": "80F636",
+      "meaning": "Common handler."
+    },
+    {
+      "at": "01CFBC",
+      "width": 2,
+      "bank": "01",
+      "target": "01CFC2",
+      "use": "01CFB9",
+      "meaning": "Part 0."
+    },
+    {
+      "at": "01CFBE",
+      "width": 2,
+      "bank": "01",
+      "target": "01D025",
+      "use": "01CFB9",
+      "meaning": "Part 2."
+    },
+    {
+      "at": "01CFC0",
+      "width": 2,
+      "bank": "01",
+      "target": "01D077",
+      "use": "01CFB9",
+      "meaning": "Part 4."
+    },
+    {
+      "at": "01CFE3",
+      "width": 2,
+      "bank": "01",
+      "target": "01CFF4",
+      "use": "01CFE2",
+      "meaning": "Part 0 transform."
+    },
+    {
+      "at": "01D07C",
+      "width": 2,
+      "bank": "01",
+      "target": "01D082",
+      "use": "01D079",
+      "meaning": "Part 4 setup."
+    },
+    {
+      "at": "01D07E",
+      "width": 2,
+      "bank": "01",
+      "target": "01D09C",
+      "use": "01D079",
+      "meaning": "Part 4 waits for status."
+    },
+    {
+      "at": "01D080",
+      "width": 2,
+      "bank": "01",
+      "target": "01D0B6",
+      "use": "01D079",
+      "meaning": "Part 4 final stage."
+    },
+    {
+      "at": "03CDB4",
+      "width": 3,
+      "bank": "02",
+      "target": "02D859",
+      "use": "03CDB3",
+      "meaning": "Allocate part 0."
+    },
+    {
+      "at": "08A07F",
+      "width": 3,
+      "bank": "02",
+      "target": "02D859",
+      "use": "08A07E",
+      "meaning": "Allocate part 4."
+    },
+    {
+      "at": "08A0AF",
+      "width": 3,
+      "bank": "02",
+      "target": "02D859",
+      "use": "08A0AE",
+      "meaning": "Allocate part 2."
+    },
+    {
+      "at": "01D0BE",
+      "width": 2,
+      "bank": "01",
+      "target": "01D114",
+      "use": "01D0BD",
+      "meaning": "Evaluate eligibility and sample count."
+    },
+    {
+      "at": "01D14D",
+      "width": 3,
+      "bank": "04",
+      "target": "04D1EF",
+      "use": "01D14C",
+      "meaning": "Handle threshold."
+    },
+    {
+      "at": "03C97E",
+      "width": 2,
+      "bank": "03",
+      "target": "03CDB1",
+      "use": "03C97D",
+      "meaning": "Part 0 request."
+    },
+    {
+      "at": "08A077",
+      "width": 2,
+      "bank": "08",
+      "target": "08A07C",
+      "use": "08A076",
+      "meaning": "Part 4 request."
+    },
+    {
+      "at": "089D74",
+      "width": 2,
+      "bank": "08",
+      "target": "08A0AC",
+      "use": "089D73",
+      "meaning": "Part 2 request."
+    },
+    {
+      "at": "03C89F",
+      "width": 2,
+      "bank": "03",
+      "target": "03C95A",
+      "use": "03C898",
+      "meaning": "Boss substate 4."
+    },
+    {
+      "at": "03C96B",
+      "width": 2,
+      "bank": "03",
+      "target": "03C975",
+      "use": "03C95C",
+      "meaning": "Boss step 0."
+    },
+    {
+      "at": "80F9DA",
+      "width": 3,
+      "bank": "08",
+      "target": "089CE6",
+      "use": "80F9D9",
+      "meaning": "Owner entry."
+    },
+    {
+      "at": "089CEB",
+      "width": 2,
+      "bank": "08",
+      "target": "089CF7",
+      "use": "089CE8",
+      "meaning": "Owner setup."
+    },
+    {
+      "at": "089CFE",
+      "width": 2,
+      "bank": "08",
+      "target": "089D47",
+      "use": "089CF9",
+      "meaning": "Variant 2."
+    },
+    {
+      "at": "089E80",
+      "width": 2,
+      "bank": "08",
+      "target": "08A02F",
+      "use": "089E7F",
+      "meaning": "Check part 4 eligibility."
+    }
+  ],
+  "id": "x3-pool-f527-1b",
+  "game": "X3"
+}

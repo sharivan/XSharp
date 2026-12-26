@@ -1,0 +1,1124 @@
+{
+  "sources": [
+    "docs/bosses/review/morph-moth/Thread.md",
+    "MegaEDXCore/Research/mmx2-morph-moth.json",
+    "docs/parity/native-code/x2/x2-proximity.md",
+    "docs/parity/native-code/x2/x2-morph-moth.md",
+    "XSharp.Bosses.X2/Controllers/MorphMothThread.cs",
+    "XSharp.Tests/X2MorphMothThreadTests.cs"
+  ],
+  "gaps": [
+    "Static controller analysis. No frame-by-frame engine or emulator comparison was performed.",
+    "With no free slot the allocator returns X=$1D18. The caller then executes the same indexed initialization and can publish this out-of-pool address. Actual exhaustion, consistency of the predecessor words and observed spawn order were not measured.",
+    "The standard ascending dispatcher visits slots by address. If later links occupy recycled lower slots, they could sample a predecessor before its update. The C# forward iteration models a naturally ordered chain. No claim is made that reversal occurs in the encounter.",
+    "The reset loop clears live headers directly. Lifetime 4 points to a separate cleanup stub, but this review did not establish a parent write selecting it. The C# tests also exercise synthetic contacts and do not prove a particular order for native slot recycling."
+  ],
+  "title": "Morph Moth thread link projection",
+  "summary": "X2 USA type 1 ID $2D has no direct stage placement. Cocoon $3B, placed in stages $01 and $0C, creates these links in the forty-slot object pool. Each update refreshes the cached pose before testing for an anchor. Every other link follows its predecessor through a signed fixed-point addition. Two native failure cases deserve comparison with MorphMothThread.cs. The creator writes through the allocator's returned X even on failure, and a follower dereferences its predecessor without checking occupancy.",
+  "id": "x2-pool-f653-2d",
+  "game": "X2",
+  "blocks": [
+    {
+      "at": "80D00E",
+      "count": 9,
+      "m": 16,
+      "x": 8,
+      "role": "Type 1 full pass.",
+      "notes": {
+        "80D00E": "Byte widths established per slot.",
+        "80D012": "Occupied slots dispatch by twice their ID through $F653."
+      }
+    },
+    {
+      "at": "80D033",
+      "count": 10,
+      "m": 16,
+      "x": 8,
+      "role": "Restricted pass.",
+      "notes": {
+        "80D039": "Only occupied slots with bit 7 set retain full dispatch.",
+        "80D043": "Use the same bank-$80 word."
+      }
+    },
+    {
+      "at": "80F7B8",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Type 1 ID $2D bridge.",
+      "notes": {
+        "80F7B8": "The long operand selects bank $03 and RTL resumes at the RTS."
+      }
+    },
+    {
+      "at": "03E83C",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Thread lifetime.",
+      "notes": {
+        "03E83E": "Three bank-$03 words use the even index in +$01."
+      }
+    },
+    {
+      "at": "03E847",
+      "count": 10,
+      "m": 8,
+      "x": 8,
+      "role": "Initialize a link.",
+      "notes": {
+        "03E847": "Initialize common flags and metadata.",
+        "03E84A": "Select initial script $0A.",
+        "03E852": "Seed the pose cache with $FF. No valid high nibble matches it.",
+        "03E856": "Recompute the first pose on this same dispatch.",
+        "03E85B": "Set lifetime 2 before presentation."
+      }
+    },
+    {
+      "at": "03E861",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Recompute a live link.",
+      "notes": {
+        "03E861": "Force byte A and X before the projection.",
+        "03E863": "No generic velocity update occurs between samples."
+      }
+    },
+    {
+      "at": "03E86A",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Retire a link.",
+      "notes": {
+        "03E86A": "Clear the slot directly without rearming an event."
+      }
+    },
+    {
+      "at": "03E8BA",
+      "count": 17,
+      "m": 8,
+      "x": 8,
+      "role": "Orientation update.",
+      "notes": {
+        "03E8BC": "Four shifts extract the top nibble of $1F54.",
+        "03E8C5": "A cache hit skips only the pose change, preserving positional updates.",
+        "03E8C9": "Double the nibble to select two-byte records in bank $06.",
+        "03E8CD": "Clear bits 6 and 7 before merging the flag byte.",
+        "03E8D4": "Rows 0..7 select scripts 8 down to 1 without bit 6. Rows 8..15 select scripts 1 up to 8 with that bit set."
+      }
+    },
+    {
+      "at": "03E8DB",
+      "count": 13,
+      "m": 8,
+      "x": 8,
+      "role": "Resolve the predecessor.",
+      "notes": {
+        "03E8DF": "Load a word but isolate the byte at +$0B.",
+        "03E8E2": "Zero bypasses both axes after any pose update.",
+        "03E8E5": "Subtract two from the byte offset to select the preceding word.",
+        "03E8E7": "The word is a low-RAM slot address. No null, ownership or generation test precedes the indexed load.",
+        "03E8F0": "Add the signed Q8 step to the predecessor's fraction and low integer byte."
+      }
+    },
+    {
+      "at": "03E8F5",
+      "count": 7,
+      "m": 16,
+      "x": 16,
+      "role": "Complete X with preserved carry.",
+      "notes": {
+        "03E8F9": "Test the sign of the shared X step. Neither BIT nor the optional decrement changes carry.",
+        "03E8FF": "Add the preceding slot's high X byte, sign extension and carry."
+      }
+    },
+    {
+      "at": "03E904",
+      "count": 12,
+      "m": 8,
+      "x": 16,
+      "role": "Independent Y addition.",
+      "notes": {
+        "03E906": "Reset carry, independent of X.",
+        "03E90A": "Add the Y step directly. No vertical velocity convention is applied.",
+        "03E913": "Obtain the sign extension without losing low-word carry.",
+        "03E919": "Finish the three-byte coordinate modulo $1000000."
+      }
+    },
+    {
+      "at": "03E91E",
+      "count": 2,
+      "m": 8,
+      "x": 16,
+      "role": "Return to the caller.",
+      "notes": {
+        "03E91E": "Restore both byte widths. The fixed anchor also arrives here with word A."
+      }
+    },
+    {
+      "at": "03E921",
+      "count": 10,
+      "m": 8,
+      "x": 8,
+      "role": "Metadata shared by both types.",
+      "notes": {
+        "03E923": "Read the common attribute source.",
+        "03E92D": "Initialize the flag byte.",
+        "03E935": "Set group $4F."
+      }
+    },
+    {
+      "at": "03E86E",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Separate $2E lifetime.",
+      "notes": {
+        "03E870": "Only two lifetime words here, independent of the $2D table."
+      }
+    },
+    {
+      "at": "03E877",
+      "count": 7,
+      "m": 8,
+      "x": 8,
+      "role": "Initialize the related strand.",
+      "notes": {
+        "03E87A": "Request script 9 after shared setup."
+      }
+    },
+    {
+      "at": "03E88A",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Related strand active path.",
+      "notes": {
+        "03E88C": "A separate inner index selects the waiting or terminal action."
+      }
+    },
+    {
+      "at": "03E897",
+      "count": 16,
+      "m": 8,
+      "x": 8,
+      "role": "Strand phase logic.",
+      "notes": {
+        "03E89E": "Global frame bit 1 controls the flag.",
+        "03E8A6": "The active test reads $1F5B.",
+        "03E8B1": "Select script 10 when the byte becomes nonzero.",
+        "03E8B7": "Inner offset 2 selects the return instruction."
+      }
+    },
+    {
+      "at": "008036",
+      "count": 4,
+      "m": 16,
+      "x": 16,
+      "role": "Ordinary data bank.",
+      "notes": {
+        "00803B": "Startup establishes bank $06 for ordinary absolute ROM reads."
+      }
+    },
+    {
+      "at": "00DA97",
+      "count": 13,
+      "m": 8,
+      "x": 8,
+      "role": "Shared type 1 allocator.",
+      "notes": {
+        "00DA9F": "A zero first word takes the success exit.",
+        "00DAA3": "Search in $20-byte steps from $1818.",
+        "00DAA7": "The failure return leaves X at $1D18."
+      }
+    },
+    {
+      "at": "00DAFF",
+      "count": 2,
+      "m": 16,
+      "x": 16,
+      "role": "Success return.",
+      "notes": {
+        "00DAFF": "Narrow A and set Z while preserving word X."
+      }
+    },
+    {
+      "at": "80D211",
+      "count": 12,
+      "m": 8,
+      "x": 8,
+      "role": "Separate cocoon dispatch.",
+      "notes": {
+        "80D225": "Type 3 uses its own word table at $FB8E."
+      }
+    },
+    {
+      "at": "80FD81",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Cocoon $3B bridge.",
+      "notes": {
+        "80FD81": "Enter the parent lifetime handler."
+      }
+    },
+    {
+      "at": "03AA8D",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Parent lifetime.",
+      "notes": {
+        "03AA8F": "Parent behavior dispatches independently of its linked objects."
+      }
+    },
+    {
+      "at": "03B32C",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Request a link.",
+      "notes": {
+        "03B32E": "Force word X before allocation.",
+        "03B330": "The allocator returns word X and byte A. No conditional branch follows."
+      }
+    },
+    {
+      "at": "03B334",
+      "count": 20,
+      "m": 8,
+      "x": 16,
+      "role": "Publish an allocated slot.",
+      "notes": {
+        "03B334": "Increment the header using the returned X even on a nonzero result.",
+        "03B339": "Assign ID $2D.",
+        "03B33E": "Copy the parent's even displacement rather than an ordinal.",
+        "03B341": "Clear lifetime before the first update.",
+        "03B34C": "Copy only integer X and Y at creation.",
+        "03B355": "Keep the slot in Y while loading the byte offset.",
+        "03B35D": "Store the low-RAM address as a word at the long-indexed table base."
+      }
+    },
+    {
+      "at": "03B3FF",
+      "count": 20,
+      "m": 8,
+      "x": 8,
+      "role": "Publish the common link step.",
+      "notes": {
+        "03B405": "Isolate the high byte of the angle word.",
+        "03B40E": "Set the input length to $0800.",
+        "03B41D": "Request command $13 through the shared service.",
+        "03B426": "Write the X step.",
+        "03B42C": "Write the Y step."
+      }
+    },
+    {
+      "at": "03B309",
+      "count": 15,
+      "m": 8,
+      "x": 8,
+      "role": "Parent samples one existing position.",
+      "notes": {
+        "03B30B": "Search only the first twelve table words.",
+        "03B310": "Reload the selected slot from scratch. No null branch follows.",
+        "03B313": "Read low X including the fractional byte.",
+        "03B31F": "High bytes complete each copied coordinate."
+      }
+    },
+    {
+      "at": "03B497",
+      "count": 10,
+      "m": 8,
+      "x": 8,
+      "role": "Find the last populated swing index.",
+      "notes": {
+        "03B499": "Start at offset $16, the twelfth word.",
+        "03B4A0": "Stop at the first nonzero word while descending.",
+        "03B4A6": "If all are zero, the scratch result is zero."
+      }
+    },
+    {
+      "at": "03B463",
+      "count": 14,
+      "m": 8,
+      "x": 8,
+      "role": "Destructive link reset.",
+      "notes": {
+        "03B465": "Offset $3A starts a thirty-word reverse traversal.",
+        "03B472": "Clear the referenced slot's two header words for each nonzero pointer.",
+        "03B478": "Zero each table word including the upper eighteen outside the ordinary swing search."
+      }
+    },
+    {
+      "at": "03AA98",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Cocoon intro dispatch.",
+      "notes": {
+        "03AA9A": "Even offset 4 selects the descent routine."
+      }
+    },
+    {
+      "at": "03AB2F",
+      "count": 7,
+      "m": 8,
+      "x": 8,
+      "role": "Reset before initial deployment.",
+      "notes": {
+        "03AB33": "Initialize 96 updates.",
+        "03AB35": "Clear the pointer area before entering descent."
+      }
+    },
+    {
+      "at": "03AB3D",
+      "count": 11,
+      "m": 8,
+      "x": 8,
+      "role": "Check the previous count.",
+      "notes": {
+        "03AB3F": "A nonzero counter enters the movement path.",
+        "03AB4F": "On the following update, leave descent."
+      }
+    },
+    {
+      "at": "03AB53",
+      "count": 18,
+      "m": 8,
+      "x": 8,
+      "role": "Periodic deployment after movement.",
+      "notes": {
+        "03AB56": "Move first.",
+        "03AB5C": "Test the remaining count modulo eight, including zero.",
+        "03AB6E": "Counts 88 through 0 produce twelve requests.",
+        "03AB73": "Advance the byte displacement by two.",
+        "03AB78": "Publish the step for the later object update."
+      }
+    },
+    {
+      "at": "03AECA",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Rebuild after the catch.",
+      "notes": {
+        "03AECA": "Remove existing links, returning with word indexes."
+      }
+    },
+    {
+      "at": "03AECD",
+      "count": 15,
+      "m": 8,
+      "x": 16,
+      "role": "Rebuild loop.",
+      "notes": {
+        "03AED6": "Multiply the even displacement by four to obtain eight pixels per link.",
+        "03AEE1": "Launch at body Y minus 88 plus that offset.",
+        "03AEE9": "All twelve calls reuse the same allocator. The back edge enters $AECF with byte indexes and does not depend on their incoming width."
+      }
+    },
+    {
+      "at": "03AEEC",
+      "count": 10,
+      "m": 8,
+      "x": 8,
+      "role": "Rebuild limit.",
+      "notes": {
+        "03AEF2": "Stop at byte offset $18 after writing offsets $00..$16."
+      }
+    },
+    {
+      "at": "03B483",
+      "count": 10,
+      "m": 8,
+      "x": 8,
+      "role": "Clear pointers only.",
+      "notes": {
+        "03B48C": "This reset writes thirty zero words without following old slot addresses."
+      }
+    },
+    {
+      "at": "03AC67",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Swing sample transfer.",
+      "notes": {
+        "03AC67": "Jump into the parent sampler which consumes the previous link position before the next object pass."
+      }
+    },
+    {
+      "at": "80F7BD",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Type 1 ID $2E bridge.",
+      "notes": {
+        "80F7BD": "Adjacent entry resolves to $03:E86E."
+      }
+    },
+    {
+      "at": "03E7BD",
+      "count": 13,
+      "m": 8,
+      "x": 8,
+      "role": "Head contact path.",
+      "notes": {
+        "03E7C7": "Test terrain bit 3.",
+        "03E7CD": "Write $FF to the body contact latch.",
+        "03E7D4": "Separately publish 10 for the strand pose test at $E8A6."
+      }
+    },
+    {
+      "at": "03E7DC",
+      "count": 7,
+      "m": 8,
+      "x": 8,
+      "role": "Unobstructed head path.",
+      "notes": {
+        "03E7E2": "Test the old low bit after incrementing the counter."
+      }
+    },
+    {
+      "at": "03E7E7",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Head requests a strand.",
+      "notes": {
+        "03E7E7": "Reuse the same allocator."
+      }
+    },
+    {
+      "at": "03E7EB",
+      "count": 6,
+      "m": 8,
+      "x": 16,
+      "role": "Strand failure path.",
+      "notes": {
+        "03E7EB": "Zero branches to creation. Failure clears velocity and subtracts two from the incremented counter."
+      }
+    },
+    {
+      "at": "03E7F6",
+      "count": 25,
+      "m": 8,
+      "x": 16,
+      "role": "Strand success path.",
+      "notes": {
+        "03E7FB": "Assign ID $2E.",
+        "03E825": "Publish a pointer in the same long table using twice the current strand count."
+      }
+    },
+    {
+      "at": "03E82F",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Ten-update hold.",
+      "notes": {
+        "03E831": "Expiry selects cleanup."
+      }
+    },
+    {
+      "at": "03E834",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Head expires.",
+      "notes": {
+        "03E834": "Clear the strand pose latch before slot release."
+      }
+    }
+  ],
+  "pointers": [
+    {
+      "at": "80F6AD",
+      "bank": "80",
+      "width": 2,
+      "target": "80F7B8",
+      "use": "80D01C",
+      "meaning": "ID $2D word at $F653 plus $5A, also used at $80:D043."
+    },
+    {
+      "at": "80F7B9",
+      "bank": "03",
+      "width": 3,
+      "target": "03E83C",
+      "use": "80F7B8",
+      "meaning": "Long controller entry."
+    },
+    {
+      "at": "03E841",
+      "bank": "03",
+      "width": 2,
+      "target": "03E847",
+      "use": "03E83E",
+      "meaning": "Offset $00. Initialize."
+    },
+    {
+      "at": "03E843",
+      "bank": "03",
+      "width": 2,
+      "target": "03E861",
+      "use": "03E83E",
+      "meaning": "Offset $02. Project."
+    },
+    {
+      "at": "03E845",
+      "bank": "03",
+      "width": 2,
+      "target": "03E86A",
+      "use": "03E83E",
+      "meaning": "Offset $04. Release."
+    },
+    {
+      "at": "03E848",
+      "bank": "03",
+      "width": 2,
+      "target": "03E921",
+      "use": "03E847",
+      "meaning": "Shared setup."
+    },
+    {
+      "at": "03E86B",
+      "bank": "00",
+      "width": 3,
+      "target": "00DB5C",
+      "use": "03E86A",
+      "meaning": "Slot cleanup."
+    },
+    {
+      "at": "03E857",
+      "bank": "03",
+      "width": 2,
+      "target": "03E8BA",
+      "use": "03E856",
+      "meaning": "Initial projection."
+    },
+    {
+      "at": "03E864",
+      "bank": "03",
+      "width": 2,
+      "target": "03E8BA",
+      "use": "03E863",
+      "meaning": "Repeated projection."
+    },
+    {
+      "at": "03E8D5",
+      "bank": "06",
+      "width": 2,
+      "target": "06E6CE",
+      "use": "03E8D4",
+      "meaning": "Sixteen two-byte pose records accessed with byte offsets $00..$1E."
+    },
+    {
+      "at": "03E8D0",
+      "bank": "06",
+      "width": 2,
+      "target": "06E6CF",
+      "use": "03E8CF",
+      "meaning": "Flags column with the same stride."
+    },
+    {
+      "at": "03E8E8",
+      "bank": "7F",
+      "width": 3,
+      "target": "7FBE00",
+      "use": "03E8E7",
+      "meaning": "Explicit long base of the slot pointer table."
+    },
+    {
+      "at": "03E873",
+      "bank": "03",
+      "width": 2,
+      "target": "03E877",
+      "use": "03E870",
+      "meaning": "Offset $00. Related strand setup."
+    },
+    {
+      "at": "03E875",
+      "bank": "03",
+      "width": 2,
+      "target": "03E88A",
+      "use": "03E870",
+      "meaning": "Offset $02. Related strand active."
+    },
+    {
+      "at": "03E893",
+      "bank": "03",
+      "width": 2,
+      "target": "03E897",
+      "use": "03E88C",
+      "meaning": "Offset $00. Wait for handoff."
+    },
+    {
+      "at": "03E895",
+      "bank": "03",
+      "width": 2,
+      "target": "03E8B9",
+      "use": "03E88C",
+      "meaning": "Offset $02. Return unchanged."
+    },
+    {
+      "at": "80FC04",
+      "bank": "80",
+      "width": 2,
+      "target": "80FD81",
+      "use": "80D225",
+      "meaning": "Type 3 ID $3B."
+    },
+    {
+      "at": "80FD82",
+      "bank": "03",
+      "width": 3,
+      "target": "03AA8D",
+      "use": "80FD81",
+      "meaning": "Cocoon routine."
+    },
+    {
+      "at": "03B331",
+      "bank": "00",
+      "width": 3,
+      "target": "00DA97",
+      "use": "03B330",
+      "meaning": "Shared first-free allocator."
+    },
+    {
+      "at": "03B35E",
+      "bank": "7F",
+      "width": 3,
+      "target": "7FBE00",
+      "use": "03B35D",
+      "meaning": "Little-endian pointer publication."
+    },
+    {
+      "at": "03B30C",
+      "bank": "03",
+      "width": 2,
+      "target": "03B497",
+      "use": "03B30B",
+      "meaning": "Reverse search before sampling."
+    },
+    {
+      "at": "03B41E",
+      "bank": "7E",
+      "width": 3,
+      "target": "7E2683",
+      "use": "03B41D",
+      "meaning": "Runtime service for the common displacement."
+    },
+    {
+      "at": "03AA92",
+      "bank": "03",
+      "width": 2,
+      "target": "03AA98",
+      "use": "03AA8F",
+      "meaning": "Offset $00. Intro."
+    },
+    {
+      "at": "03AA94",
+      "bank": "03",
+      "width": 2,
+      "target": "03ABB4",
+      "use": "03AA8F",
+      "meaning": "Offset $02. Cocoon active."
+    },
+    {
+      "at": "03AA96",
+      "bank": "03",
+      "width": 2,
+      "target": "03B02A",
+      "use": "03AA8F",
+      "meaning": "Offset $04. Transformation."
+    },
+    {
+      "at": "03AA9D",
+      "bank": "03",
+      "width": 2,
+      "target": "03AAA5",
+      "use": "03AA9A",
+      "meaning": "Offset $00. Setup."
+    },
+    {
+      "at": "03AA9F",
+      "bank": "03",
+      "width": 2,
+      "target": "03AADD",
+      "use": "03AA9A",
+      "meaning": "Offset $02. Prepare descent."
+    },
+    {
+      "at": "03AAA1",
+      "bank": "03",
+      "width": 2,
+      "target": "03AB3D",
+      "use": "03AA9A",
+      "meaning": "Offset $04. Descend."
+    },
+    {
+      "at": "03AAA3",
+      "bank": "03",
+      "width": 2,
+      "target": "03AB7F",
+      "use": "03AA9A",
+      "meaning": "Offset $06. Fill."
+    },
+    {
+      "at": "03AB36",
+      "bank": "03",
+      "width": 2,
+      "target": "03B483",
+      "use": "03AB35",
+      "meaning": "Pointer reset."
+    },
+    {
+      "at": "03AB6F",
+      "bank": "03",
+      "width": 2,
+      "target": "03B32C",
+      "use": "03AB6E",
+      "meaning": "Periodic link creation."
+    },
+    {
+      "at": "03AB79",
+      "bank": "03",
+      "width": 2,
+      "target": "03B3FF",
+      "use": "03AB78",
+      "meaning": "Project displacement."
+    },
+    {
+      "at": "03AECB",
+      "bank": "03",
+      "width": 2,
+      "target": "03B463",
+      "use": "03AECA",
+      "meaning": "Reset live links."
+    },
+    {
+      "at": "03AEEA",
+      "bank": "03",
+      "width": 2,
+      "target": "03B32C",
+      "use": "03AEE9",
+      "meaning": "Immediate twelve-link rebuild."
+    },
+    {
+      "at": "03AC68",
+      "bank": "03",
+      "width": 2,
+      "target": "03B309",
+      "use": "03AC67",
+      "meaning": "Sample the previous tail."
+    },
+    {
+      "at": "80F6AF",
+      "bank": "80",
+      "width": 2,
+      "target": "80F7BD",
+      "use": "80D01C",
+      "meaning": "Adjacent $2E word."
+    },
+    {
+      "at": "80F7BE",
+      "bank": "03",
+      "width": 3,
+      "target": "03E86E",
+      "use": "80F7BD",
+      "meaning": "Separate strand controller."
+    },
+    {
+      "at": "03E7E8",
+      "bank": "00",
+      "width": 3,
+      "target": "00DA97",
+      "use": "03E7E7",
+      "meaning": "Checked strand request."
+    },
+    {
+      "at": "03E826",
+      "bank": "7F",
+      "width": 3,
+      "target": "7FBE00",
+      "use": "03E825",
+      "meaning": "Alternate writer of the same pointer array."
+    }
+  ],
+  "fields": [
+    {
+      "base": "Object direct page",
+      "offset": "+$00",
+      "size": 1,
+      "meaning": "Nonzero occupancy. Bit 7 separately admits restricted updates.",
+      "refs": [
+        "80D010",
+        "80D035",
+        "80D039"
+      ]
+    },
+    {
+      "base": "Object direct page",
+      "offset": "+$0A",
+      "size": 1,
+      "meaning": "Type 1 ID doubled by the ordinary and restricted traversals.",
+      "refs": [
+        "80D018",
+        "80D03F"
+      ]
+    },
+    {
+      "base": "Object direct page",
+      "offset": "+$01",
+      "size": 1,
+      "meaning": "Lifetime byte. Index 0 creates the link, 2 runs projection, 4 releases the slot.",
+      "refs": [
+        "03E83C",
+        "03E83E",
+        "03E85B"
+      ]
+    },
+    {
+      "base": "Object direct page",
+      "offset": "+$0B",
+      "size": 1,
+      "meaning": "Even byte displacement in the bank-$7F pointer table. Zero marks the fixed anchor.",
+      "refs": [
+        "03E8DD",
+        "03E8DF",
+        "03E8E2",
+        "03B33E"
+      ]
+    },
+    {
+      "base": "Object direct page",
+      "offset": "+$04",
+      "size": 3,
+      "meaning": "Fractional X followed by the two integer bytes. The low word receives the signed step and the high byte takes sign extension plus carry.",
+      "refs": [
+        "03E8EC",
+        "03E8F3",
+        "03E902"
+      ]
+    },
+    {
+      "base": "Object direct page",
+      "offset": "+$07",
+      "size": 3,
+      "meaning": "Fractional Y followed by the two integer bytes, reconstructed independently of X.",
+      "refs": [
+        "03E907",
+        "03E90D",
+        "03E91C"
+      ]
+    },
+    {
+      "base": "Object direct page",
+      "offset": "+$11",
+      "size": 1,
+      "meaning": "Attribute byte. A pose change replaces the top two bits from the table while retaining the lower bits.",
+      "refs": [
+        "03E92D",
+        "03E8CD",
+        "03E8D2"
+      ]
+    },
+    {
+      "base": "Object direct page",
+      "offset": "+$16",
+      "size": 1,
+      "meaning": "Common script group $4F.",
+      "refs": [
+        "03E935"
+      ]
+    },
+    {
+      "base": "Object direct page",
+      "offset": "+$1E",
+      "size": 1,
+      "meaning": "Cached high nibble. The $FF initial value forces the first update to read the pose table even for the anchor.",
+      "refs": [
+        "03E852",
+        "03E8C3",
+        "03E8C7"
+      ]
+    },
+    {
+      "base": "Low RAM",
+      "offset": "$1F54",
+      "size": 1,
+      "meaning": "High byte of the angle word. Only bits 4 through 7 index the pose table.",
+      "refs": [
+        "03E8BC",
+        "03E8C2"
+      ]
+    },
+    {
+      "base": "Low RAM",
+      "offset": "$1F57",
+      "size": 2,
+      "meaning": "Signed horizontal step with eight fractional bits. Use a separate signed addition for each predecessor, retaining subpixels.",
+      "refs": [
+        "03E8F0",
+        "03E8F9",
+        "03B426"
+      ]
+    },
+    {
+      "base": "Low RAM",
+      "offset": "$1F59",
+      "size": 2,
+      "meaning": "Signed vertical step in the same units, added to the predecessor's position.",
+      "refs": [
+        "03E90A",
+        "03E913",
+        "03B42C"
+      ]
+    },
+    {
+      "base": "Low RAM",
+      "offset": "$1F5B",
+      "size": 1,
+      "meaning": "Separate $2E latch. The $2D routine does not read this byte.",
+      "refs": [
+        "03E7D4",
+        "03E8A6",
+        "03E834"
+      ]
+    },
+    {
+      "base": "Low RAM",
+      "offset": "$7FBE00",
+      "size": 60,
+      "meaning": "Thirty-word table. Each word is another low-RAM address, selected by an even byte displacement.",
+      "refs": [
+        "03E8E7",
+        "03B35D",
+        "03B468",
+        "03B49C",
+        "03E825",
+        "03B48C"
+      ]
+    },
+    {
+      "base": "Parent slot",
+      "offset": "+$36",
+      "size": 1,
+      "meaning": "Even byte offset passed to the effect and used again to publish its address. The twelfth uses $16.",
+      "refs": [
+        "03AB2F",
+        "03AB71",
+        "03AB73",
+        "03AEF0",
+        "03B33C",
+        "03B356",
+        "03B35B",
+        "03B35D"
+      ]
+    },
+    {
+      "base": "Low RAM",
+      "offset": "$0000",
+      "size": 2,
+      "meaning": "Before creation, integer X supplied by the parent. During the reverse search, the last nonzero link address or zero.",
+      "refs": [
+        "03B349",
+        "03B4A6",
+        "03B310"
+      ]
+    },
+    {
+      "base": "Low RAM",
+      "offset": "$0002",
+      "size": 2,
+      "meaning": "Initial integer Y supplied by the parent.",
+      "refs": [
+        "03B34F",
+        "03B352"
+      ]
+    },
+    {
+      "base": "Low RAM",
+      "offset": "$1F53",
+      "size": 2,
+      "meaning": "Angle word. The projection request extracts its high byte and the pose cache uses that byte's high nibble.",
+      "refs": [
+        "03B401",
+        "03B404",
+        "03B405",
+        "03E8BC"
+      ]
+    },
+    {
+      "base": "Parent slot",
+      "offset": "+$04",
+      "size": 3,
+      "meaning": "Parent X sampled from link coordinates with the fractional byte preserved.",
+      "refs": [
+        "03B313",
+        "03B316",
+        "03B31F",
+        "03B322"
+      ]
+    },
+    {
+      "base": "Parent slot",
+      "offset": "+$07",
+      "size": 3,
+      "meaning": "Parent Y sampled at the same precision.",
+      "refs": [
+        "03B318",
+        "03B31B",
+        "03B324",
+        "03B327"
+      ]
+    },
+    {
+      "base": "Parent slot",
+      "offset": "+$34",
+      "size": 1,
+      "meaning": "Descent predecrement counter. Requests occur every eighth update including the final movement.",
+      "refs": [
+        "03AB33",
+        "03AB3D",
+        "03AB54",
+        "03AB5A"
+      ]
+    },
+    {
+      "base": "Low RAM",
+      "offset": "$1F55",
+      "size": 1,
+      "meaning": "Head contact byte for the body. This has a different address and value from the strand's pose latch.",
+      "refs": [
+        "03E7CD"
+      ]
+    },
+    {
+      "base": "Low RAM",
+      "offset": "$1F56",
+      "size": 1,
+      "meaning": "Strand count used as a word table index after doubling.",
+      "refs": [
+        "03E81C",
+        "03E822",
+        "03E82B"
+      ]
+    },
+    {
+      "base": "Head slot",
+      "offset": "+$1A",
+      "size": 1,
+      "meaning": "The unobstructed counter becomes a ten-update delay after contact.",
+      "refs": [
+        "03E7D2",
+        "03E7DC",
+        "03E7DF",
+        "03E82F"
+      ]
+    }
+  ]
+}

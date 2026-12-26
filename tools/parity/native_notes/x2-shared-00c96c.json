@@ -1,0 +1,1279 @@
+{
+  "id": "x2-shared-00c96c",
+  "game": "X2",
+  "title": "Pause reserve label queue and cursor transitions",
+  "summary": "On X2 USA, $00:C96C appends two 14-byte inline records. X=0 selects the ordinary reserve label at $5211 and clears $5A11. X=2 swaps those word destinations. Only opening and transitions across the reserve section boundary request this pair. The active cursor and label use the new selection while the separate window path first publishes the previous buffer. These are static queue and control-flow findings.",
+  "sources": [
+    "docs/parity/native-code/x2/x2-pause-open.md",
+    "docs/parity/native-code/x2/x2-sub-tanks.md",
+    "docs/parity/pause-menus/x2-runtime.json",
+    "XSharpShared/Engine/Menus/X2PauseMenuController.cs",
+    "XSharpShared/Engine/Menus/X2PauseMenuRaster.cs",
+    "XSharpShared/Engine/Menus/NativePauseMenuComposition.cs",
+    "XSharpShared/Engine/Menus/NativePauseMenuVideo.cs",
+    "XSharp.Tests/X2PauseMenuTests.cs",
+    "docs/parity/native-code/x2/x2-boot-scheduler.md",
+    "docs/parity/native-code/x2/x2-service-7e219d.md",
+    "docs/parity/pause-menus/x2-navigation.csv",
+    "XSharp/Engine/NativePauseMenu.cs",
+    "docs/native-pause-menus.md"
+  ],
+  "blocks": [
+    {
+      "at": "00C96C",
+      "count": 27,
+      "m": 8,
+      "x": 8,
+      "role": "Append two headers and the first payload with M8 X8 on entry.",
+      "notes": {
+        "00C96C": "Absolute $00A5 is independent of the current direct page. Y is the byte offset from $0600.",
+        "00C974": "Second header starts exactly 14 bytes after the first.",
+        "00C979": "M16 X8. X=0 or 2 selects an overlapping pair of word destinations in DBR $06.",
+        "00C97F": "Second word starts two bytes after the first. No index scaling here.",
+        "00C989": "Both payload lengths are ten bytes. Headers count separately.",
+        "00C98F": "Discard the mode and restart the source byte index at zero.",
+        "00C995": "Five nonzero source bytes precede the zero terminator. The payload uses the same source for both modes.",
+        "00C998": "The terminator is tested, never copied.",
+        "00C99F": "Every low byte is paired with the same high byte $28.",
+        "00C9A5": "Advance X once and Y twice per output word."
+      }
+    },
+    {
+      "at": "00C9A7",
+      "count": 15,
+      "m": 8,
+      "x": 8,
+      "role": "Skip the second header and fill its payload.",
+      "notes": {
+        "00C9A7": "Y is now original cursor plus $0E. Skip four header bytes.",
+        "00C9AB": "Count down 4 through 0 inclusive.",
+        "00C9B2": "Word stores clear the second destination payload.",
+        "00C9B8": "Final DEX sets X=$FF, N=1 and Z=0.",
+        "00C9BC": "Publish Y=(old+$1C) modulo 256 after completing both record writes.",
+        "00C9BF": "M8 X8, A and B zero, C and V unchanged. No success code."
+      }
+    },
+    {
+      "at": "00C0B0",
+      "count": 9,
+      "m": 8,
+      "x": 8,
+      "role": "Set widths and pause direct page.",
+      "notes": {
+        "00C0B2": "SEP #$30 fixes A, X and Y to bytes.",
+        "00C0B7": "Use D=$1ED8 for the selected handler.",
+        "00C0BA": "Even lifecycle offsets choose opening, active or closing. Restore caller flags after dispatch."
+      }
+    },
+    {
+      "at": "00C183",
+      "count": 23,
+      "m": 8,
+      "x": 8,
+      "role": "Active pause checks Start before movement.",
+      "notes": {
+        "00C188": "Nonzero transfer lock skips Start and dispatches the current section.",
+        "00C18F": "No Start also routes to section logic.",
+        "00C195": "Only Exit needs the permission check.",
+        "00C19A": "Denied Exit stops here.",
+        "00C1B1": "Close goes to phase 4 without switching the reserve label."
+      }
+    },
+    {
+      "at": "00C1B4",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Active section jump table.",
+      "notes": {
+        "00C1B6": "Index by section +$02. Logical cursor +$0A selects within a section."
+      }
+    },
+    {
+      "at": "00C1BF",
+      "count": 16,
+      "m": 8,
+      "x": 8,
+      "role": "Weapon list input before the reserve request.",
+      "notes": {
+        "00C1C6": "Only when Down is absent does Up get tested.",
+        "00C1D2": "A full cycle with no change goes directly to the common tail.",
+        "00C1DD": "Skip locked weapons."
+      }
+    },
+    {
+      "at": "00C1DF",
+      "count": 12,
+      "m": 8,
+      "x": 8,
+      "role": "Second vertical direction.",
+      "notes": {
+        "00C1E1": "Horizontal navigation follows only if Up is absent.",
+        "00C1F4": "Continue reverse search on a locked entry."
+      }
+    },
+    {
+      "at": "00C1F6",
+      "count": 10,
+      "m": 8,
+      "x": 8,
+      "role": "Successful weapon step.",
+      "notes": {
+        "00C203": "Pass the preview index in Y16.",
+        "00C207": "Restore A8 X8. This path keeps the ordinary label."
+      }
+    },
+    {
+      "at": "00C20B",
+      "count": 10,
+      "m": 8,
+      "x": 8,
+      "role": "Enter reserves from weapons.",
+      "notes": {
+        "00C20D": "Test Right before Left.",
+        "00C212": "Missing tank zero routes to Exit, omitting the helper.",
+        "00C214": "Save weapon cursor before the helper destroys X.",
+        "00C218": "X=2 requests the reserve destination. Cursor and section still have their old values.",
+        "00C21B": "Reload cursor $16 and section 2 unconditionally."
+      }
+    },
+    {
+      "at": "00C221",
+      "count": 11,
+      "m": 8,
+      "x": 8,
+      "role": "Enter Exit or commit the reserve request.",
+      "notes": {
+        "00C223": "No horizontal move skips all cursor updates.",
+        "00C225": "Left or missing tank zero selects Exit directly.",
+        "00C22B": "Publish the new cursor and section and reset substate.",
+        "00C237": "Continue with common window update."
+      }
+    },
+    {
+      "at": "00C23A",
+      "count": 5,
+      "m": 8,
+      "x": 8,
+      "role": "Reserve outer dispatch.",
+      "notes": {
+        "00C23C": "Call navigation or transfer by +$03.",
+        "00C23F": "Append HP then tank updates even on a just-completed departure.",
+        "00C245": "Use the final logical cursor for the common window path."
+      }
+    },
+    {
+      "at": "00C24C",
+      "count": 12,
+      "m": 8,
+      "x": 8,
+      "role": "Convert native cursor to tank index.",
+      "notes": {
+        "00C251": "Subtract $16 from the cursor and divide by two.",
+        "00C258": "Either vertical direction toggles the row and wins over horizontal movement.",
+        "00C25E": "Check target ownership before committing."
+      }
+    },
+    {
+      "at": "00C260",
+      "count": 10,
+      "m": 8,
+      "x": 8,
+      "role": "Left in the tank grid.",
+      "notes": {
+        "00C262": "Left wins over Right.",
+        "00C267": "Even decremented index stays in the grid if owned. Odd wraps to the saved weapon.",
+        "00C26F": "Join the ordinary label path with section 0."
+      }
+    },
+    {
+      "at": "00C271",
+      "count": 14,
+      "m": 8,
+      "x": 8,
+      "role": "Right in the tank grid or commit either departure.",
+      "notes": {
+        "00C273": "No direction reaches the independent transfer gate.",
+        "00C278": "Odd incremented index stays in the grid if owned.",
+        "00C27A": "Off the right edge or unowned target selects Exit.",
+        "00C280": "After cursor update commit section and reset substate.",
+        "00C286": "X=0 switches back to ordinary. No result test."
+      }
+    },
+    {
+      "at": "00C28B",
+      "count": 10,
+      "m": 8,
+      "x": 8,
+      "role": "Accept owned tank or route to Exit.",
+      "notes": {
+        "00C28E": "Test sign alone. Empty owned tanks still keep the reserve label.",
+        "00C295": "Store the new cursor without another label call.",
+        "00C299": "Common movement request also handles the ordinary-label return."
+      }
+    },
+    {
+      "at": "00C29E",
+      "count": 22,
+      "m": 8,
+      "x": 8,
+      "role": "No direction and possible transfer.",
+      "notes": {
+        "00C2A0": "Require the transfer input.",
+        "00C2AA": "Reject full health.",
+        "00C2B3": "Require a nonzero reserve amount.",
+        "00C2BD": "Exactly fourteen units prepare 28 steps.",
+        "00C2C8": "Transfer remains in section 2. No label update."
+      }
+    },
+    {
+      "at": "00C301",
+      "count": 7,
+      "m": 8,
+      "x": 8,
+      "role": "Right from Exit.",
+      "notes": {
+        "00C306": "Right wins. Only its absence allows Left.",
+        "00C30E": "Return to the saved weapon without changing the ordinary label."
+      }
+    },
+    {
+      "at": "00C310",
+      "count": 14,
+      "m": 8,
+      "x": 8,
+      "role": "Left from Exit.",
+      "notes": {
+        "00C317": "If tank zero is missing use the rightward return path.",
+        "00C31B": "The logical cursor is set before the label call here.",
+        "00C31F": "X=2. The section changes only after return.",
+        "00C322": "Ignore result and reload section 2."
+      }
+    },
+    {
+      "at": "00C3C0",
+      "count": 14,
+      "m": 8,
+      "x": 8,
+      "role": "Opening temporarily uses direct page zero.",
+      "notes": {
+        "00C3C8": "D=$0000 only during page setup. The queue cursor always uses absolute addressing."
+      }
+    },
+    {
+      "at": "00C435",
+      "count": 19,
+      "m": 8,
+      "x": 8,
+      "role": "Opening finishes setup with an ordinary label.",
+      "notes": {
+        "00C435": "Both widths byte-sized after the preview request.",
+        "00C456": "Populate tank data before the HP pass.",
+        "00C45F": "Yield before setting the label mode.",
+        "00C464": "X=0 regardless of owned tank count.",
+        "00C467": "Yield once more. No test of the helper result.",
+        "00C46A": "Restore saved flags."
+      }
+    },
+    {
+      "at": "00C46B",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Restore opening context.",
+      "notes": {
+        "00C46B": "Recover the pause direct page and data bank."
+      }
+    },
+    {
+      "at": "00C2CB",
+      "count": 25,
+      "m": 8,
+      "x": 8,
+      "role": "Reserve transfer retains label mode.",
+      "notes": {
+        "00C2CD": "Only every second visit performs a step.",
+        "00C2DF": "At full HP skip the increment and continue counting down.",
+        "00C2EE": "For the full-tank path, an even remaining count skips the energy decrement.",
+        "00C2F9": "Repack on completion, then clear lock and substate. The outer reserve path still appends gauges."
+      }
+    },
+    {
+      "at": "00C9F4",
+      "count": 14,
+      "m": 8,
+      "x": 8,
+      "role": "Queue tank records up to the first ownership gap.",
+      "notes": {
+        "00C9F9": "An unowned slot terminates the scan even if later slots are owned.",
+        "00C9FF": "Clamp low nibble 15 to 14.",
+        "00CA04": "Save the tank index across the two-record producer.",
+        "00CA0B": "At most four calls."
+      }
+    },
+    {
+      "at": "00CA0E",
+      "count": 29,
+      "m": 8,
+      "x": 8,
+      "role": "Two short inline packets per owned tank.",
+      "notes": {
+        "00CA13": "Double slot index for the destination word.",
+        "00CA14": "Continue at the shared cursor, after any HP or label packet.",
+        "00CA28": "Lower destination is $20 words later.",
+        "00CA32": "Each payload has four bytes.",
+        "00CA4D": "The lower amount saturates at six units."
+      }
+    },
+    {
+      "at": "00CA53",
+      "count": 11,
+      "m": 8,
+      "x": 8,
+      "role": "Split the amount at six.",
+      "notes": {
+        "00CA56": "Store the same lower value twice.",
+        "00CA62": "Negative remaining amount goes to the empty upper value."
+      }
+    },
+    {
+      "at": "00CA69",
+      "count": 8,
+      "m": 8,
+      "x": 8,
+      "role": "Finish tank packets.",
+      "notes": {
+        "00CA6B": "Write upper value to both columns.",
+        "00CA75": "Advance shared cursor by two eight-byte records."
+      }
+    },
+    {
+      "at": "00CA79",
+      "count": 36,
+      "m": 8,
+      "x": 8,
+      "role": "HP record starts at the same cursor.",
+      "notes": {
+        "00CA86": "Destination $5912.",
+        "00CA9E": "Body word count q = capacity >> 2.",
+        "00CAA5": "Payload length 2*q + 4 covers both end words.",
+        "00CAB7": "Zero health selects empty body.",
+        "00CABB": "At least four units selects a full group."
+      }
+    },
+    {
+      "at": "00CAC5",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Empty HP group.",
+      "notes": {
+        "00CAC7": "No units consumed."
+      }
+    },
+    {
+      "at": "00CAC9",
+      "count": 18,
+      "m": 8,
+      "x": 8,
+      "role": "Full group and loop control.",
+      "notes": {
+        "00CACC": "Remove four units from remaining HP.",
+        "00CADE": "Write q body words for normal positive capacity groups.",
+        "00CAE3": "Capacity bit 1 selects the final word rule."
+      }
+    },
+    {
+      "at": "00CAF1",
+      "count": 10,
+      "m": 8,
+      "x": 8,
+      "role": "Finish HP packet.",
+      "notes": {
+        "00CB01": "End cursor advances by 8 + 2*q bytes including the header."
+      }
+    },
+    {
+      "at": "00C65C",
+      "count": 12,
+      "m": 8,
+      "x": 8,
+      "role": "Common window update, first parity.",
+      "notes": {
+        "00C65C": "The reserve label queue has already been written when a transition calls the helper.",
+        "00C66C": "Copy thirteen bytes from old $7F:C640 to $00:0952.",
+        "00C673": "Build the other buffer from the new cursor."
+      }
+    },
+    {
+      "at": "00C678",
+      "count": 13,
+      "m": 16,
+      "x": 16,
+      "role": "Common window update, other parity and return.",
+      "notes": {
+        "00C682": "This parity copies from $7F:C740 instead.",
+        "00C689": "Build $7F:C640.",
+        "00C692": "Toggle the selector for the next visit."
+      }
+    },
+    {
+      "at": "00C695",
+      "count": 20,
+      "m": 16,
+      "x": 16,
+      "role": "Prepare the next window from the logical cursor.",
+      "notes": {
+        "00C698": "Use even cursor +$0A to index the word table at DBR:$9BAB.",
+        "00C6A7": "Read window pointer after changing D to zero.",
+        "00C6BE": "Restore pause direct page.",
+        "00C6B9": "Thirteen overlapping 16-bit writes with Y=$0C down to zero build fourteen distinct bytes. The earlier block move publishes thirteen bytes."
+      }
+    },
+    {
+      "at": "08827F",
+      "count": 35,
+      "m": 8,
+      "x": 8,
+      "role": "NMI short-queue consumer at runtime $7E:227F.",
+      "notes": {
+        "088281": "An empty end cursor bypasses the queue. D is zero here.",
+        "088285": "DMA mode 1, target pair begins at $2118.",
+        "088293": "Write packet control to $2115.",
+        "088299": "Write destination low and high to $2116 and $2117.",
+        "08828D": "Initial carry clear. Subsequent valid CPX below the cursor also clears carry.",
+        "0882A5": "Transfer length is the fourth byte with zero high byte.",
+        "0882AF": "X now addresses the payload. Source is $00:0600+X.",
+        "0882BC": "Launch channel zero for this packet.",
+        "0882C0": "Add preceding length to the payload offset. The label advances by $0E twice.",
+        "0882C3": "An addition carry takes a self-branch. Valid queue offsets remain below $100.",
+        "0882C8": "Repeat until equal to the published end cursor.",
+        "0882CA": "Reset the short queue length.",
+        "0882CC": "The short jump runs in bank $7E and reaches $7E:2408, source $08:8408."
+      }
+    },
+    {
+      "at": "00801A",
+      "count": 23,
+      "m": 8,
+      "x": 8,
+      "role": "Startup establishes the RAM copy and normal data bank.",
+      "notes": {
+        "008041": "Install the NMI trampoline from $06:8075 into low RAM starting at $1FEF.",
+        "00801D": "Read copy source under DBR $08.",
+        "00802E": "Copy $08:8000..85DD to $7E:2000..25DD backwards by words.",
+        "00803B": "Establish DBR $06 for ordinary subsequent absolute ROM accesses."
+      }
+    },
+    {
+      "at": "00C0C8",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Opening substate selector.",
+      "notes": {
+        "00C0CA": "The first opening substate prepares the default label."
+      }
+    },
+    {
+      "at": "00C0D1",
+      "count": 20,
+      "m": 8,
+      "x": 8,
+      "role": "Preserve the old page before setup.",
+      "notes": {
+        "00C0E0": "Restore DBR after the block move.",
+        "00C0E1": "Word clear also clears the saved return cursor +$28.",
+        "00C102": "Byte widths for the setup calls."
+      }
+    },
+    {
+      "at": "00C104",
+      "count": 15,
+      "m": 8,
+      "x": 8,
+      "role": "Run opening page initialization.",
+      "notes": {
+        "00C117": "The ordinary label request comes before cursor seeding.",
+        "00C11D": "Then take the equipped weapon as cursor.",
+        "00C123": "Reset the window buffer selector."
+      }
+    },
+    {
+      "at": "00C16B",
+      "count": 12,
+      "m": 8,
+      "x": 8,
+      "role": "Enter active mode after the opening work.",
+      "notes": {
+        "00C17A": "Set phase 2, weapon section and substate zero."
+      }
+    },
+    {
+      "at": "00C3DC",
+      "count": 36,
+      "m": 8,
+      "x": 8,
+      "role": "Opening task and preview requests.",
+      "notes": {
+        "00C3F7": "Use A16 with X8 for the page table access.",
+        "00C416": "Explicitly normalize byte widths.",
+        "00C41E": "Use Y16 for the next preview index."
+      }
+    },
+    {
+      "at": "00C4EC",
+      "count": 5,
+      "m": 8,
+      "x": 8,
+      "role": "Common pre-input wrapper.",
+      "notes": {
+        "00C4EC": "Save incoming flags and D. Work inside the wrapper uses a separate direct page."
+      }
+    },
+    {
+      "at": "00C57A",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "End of the common wrapper.",
+      "notes": {
+        "00C57B": "Restore the pause caller status after PLD."
+      }
+    },
+    {
+      "at": "00C57C",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Wrapper return.",
+      "notes": {
+        "00C57C": "Active caller resumes M8 X8 with D=$1ED8."
+      }
+    },
+    {
+      "at": "088000",
+      "count": 20,
+      "m": 8,
+      "x": 8,
+      "role": "NMI source entry, executed at $7E:2000.",
+      "notes": {
+        "088000": "Initial M8 X8 shown for a byte-mode interruption. REP #$38 forces word widths and binary arithmetic for all incoming widths.",
+        "088024": "Short call executes within bank $7E.",
+        "08800A": "D=0 for direct access to $A5.",
+        "08800B": "Select M8 X8 before loading DBR $06."
+      }
+    },
+    {
+      "at": "0882E0",
+      "count": 7,
+      "m": 8,
+      "x": 8,
+      "role": "Select NMI work, runtime $7E:22E0.",
+      "notes": {
+        "0882E5": "Nonzero $09D5 forces offset 4.",
+        "0882EF": "Follow offset 0 here as a concrete queue path."
+      }
+    },
+    {
+      "at": "0882F8",
+      "count": 22,
+      "m": 8,
+      "x": 8,
+      "role": "Offset zero NMI pass, runtime $7E:22F8.",
+      "notes": {
+        "088309": "If either $09CE or $09D0 is nonzero, bypass the queue service on this path.",
+        "088319": "No active channel mask skips the staging copy.",
+        "088326": "Copy $50 bytes from $0952 to $0902.",
+        "08830E": "Call $7E:219D before the later window transfer."
+      }
+    },
+    {
+      "at": "08819D",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Start of queue service at $7E:219D.",
+      "notes": {
+        "08819F": "The optional fill path restores byte widths at $7E:2234.",
+        "0881A1": "Zero skips the fills and enters $7E:2236."
+      }
+    },
+    {
+      "at": "088234",
+      "count": 31,
+      "m": 8,
+      "x": 16,
+      "role": "Descriptor queue precedes the short inline queue.",
+      "notes": {
+        "088234": "Fills finish in M8 X8 after this SEP.",
+        "088263": "Return to A8 after word descriptor fields.",
+        "08823B": "No descriptors enters the short queue directly.",
+        "08827A": "A finished descriptor list falls through to the same short queue."
+      }
+    },
+    {
+      "at": "088590",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Flag read at runtime $7E:2590.",
+      "notes": {
+        "088593": "Both outcomes reach RTS. The next queue probe reloads A."
+      }
+    },
+    {
+      "at": "00815F",
+      "count": 7,
+      "m": 8,
+      "x": 8,
+      "role": "Opening yield primitive.",
+      "notes": {
+        "008161": "Save caller status before changing widths for the scheduler."
+      }
+    }
+  ],
+  "fields": [
+    {
+      "base": "Low RAM",
+      "offset": "$00A5",
+      "size": 1,
+      "meaning": "Exclusive byte end of the $0600 queue. Absolute under D=$1ED8, direct under D=0 in NMI.",
+      "refs": [
+        "00C96C",
+        "00C9BC",
+        "08827F",
+        "0882C6",
+        "0882CA"
+      ]
+    },
+    {
+      "base": "Queue plus old cursor",
+      "offset": "+$00",
+      "size": 1,
+      "meaning": "First control byte $80.",
+      "refs": [
+        "00C971",
+        "088290"
+      ]
+    },
+    {
+      "base": "Queue plus old cursor",
+      "offset": "+$01",
+      "size": 2,
+      "meaning": "First destination word. $5211 for X=0, $5A11 for X=2.",
+      "refs": [
+        "00C979",
+        "00C97C",
+        "088296"
+      ]
+    },
+    {
+      "base": "Queue plus old cursor",
+      "offset": "+$03",
+      "size": 1,
+      "meaning": "First payload byte count $0A.",
+      "refs": [
+        "00C989",
+        "0882A2"
+      ]
+    },
+    {
+      "base": "Queue plus old cursor",
+      "offset": "+$04",
+      "size": 10,
+      "meaning": "Five words assembled from the common source and high byte $28.",
+      "refs": [
+        "00C995",
+        "00C99A",
+        "00C99F",
+        "0882AF"
+      ]
+    },
+    {
+      "base": "Queue plus old cursor",
+      "offset": "+$0E",
+      "size": 1,
+      "meaning": "Second control byte $80.",
+      "refs": [
+        "00C974"
+      ]
+    },
+    {
+      "base": "Queue plus old cursor",
+      "offset": "+$0F",
+      "size": 2,
+      "meaning": "Other destination. $5A11 for X=0, $5211 for X=2.",
+      "refs": [
+        "00C97F",
+        "00C982"
+      ]
+    },
+    {
+      "base": "Queue plus old cursor",
+      "offset": "+$11",
+      "size": 1,
+      "meaning": "Second payload byte count $0A.",
+      "refs": [
+        "00C98C"
+      ]
+    },
+    {
+      "base": "Queue plus old cursor",
+      "offset": "+$12",
+      "size": 10,
+      "meaning": "Five zero words.",
+      "refs": [
+        "00C9B2",
+        "00C9B8"
+      ]
+    },
+    {
+      "base": "Bank $06",
+      "offset": "$9D5E",
+      "size": 6,
+      "meaning": "Three destination words form two overlapping pairs. The outer two words are equal.",
+      "refs": [
+        "00C979",
+        "00C97F"
+      ]
+    },
+    {
+      "base": "Bank $06",
+      "offset": "$9D64",
+      "size": 6,
+      "meaning": "Five nonzero bytes and a zero terminator determine the first payload length.",
+      "refs": [
+        "00C995",
+        "00C998"
+      ]
+    },
+    {
+      "base": "Pause direct page $1ED8",
+      "offset": "+$01",
+      "size": 1,
+      "meaning": "Lifecycle 0 opening, 2 active, 4 closing.",
+      "refs": [
+        "00C0B8",
+        "00C17A",
+        "00C1B1"
+      ]
+    },
+    {
+      "base": "Pause direct page $1ED8",
+      "offset": "+$02",
+      "size": 1,
+      "meaning": "Opening substate initially, then section 0 weapons, 2 tanks, 4 Exit.",
+      "refs": [
+        "00C0C8",
+        "00C1B4",
+        "00C22D",
+        "00C280",
+        "00C324"
+      ]
+    },
+    {
+      "base": "Pause direct page $1ED8",
+      "offset": "+$03",
+      "size": 1,
+      "meaning": "Within tanks, offset 0 navigation or 2 transfer.",
+      "refs": [
+        "00C23A",
+        "00C282",
+        "00C2C8",
+        "00C2FE"
+      ]
+    },
+    {
+      "base": "Pause direct page $1ED8",
+      "offset": "+$0A",
+      "size": 1,
+      "meaning": "Logical cursor in doubled units. Weapons $00 through $14, tanks $16 through $1C, Exit $1E.",
+      "refs": [
+        "00C11D",
+        "00C22B",
+        "00C26B",
+        "00C27C",
+        "00C295",
+        "00C31B",
+        "00C698"
+      ]
+    },
+    {
+      "base": "Pause direct page $1ED8",
+      "offset": "+$28",
+      "size": 1,
+      "meaning": "Saved weapon offset before leaving the list. Reloaded from tanks or Exit.",
+      "refs": [
+        "00C0E1",
+        "00C214",
+        "00C225",
+        "00C269",
+        "00C308"
+      ]
+    },
+    {
+      "base": "Pause direct page $1ED8",
+      "offset": "+$2A",
+      "size": 1,
+      "meaning": "Two-tick transfer divider.",
+      "refs": [
+        "00C2C2",
+        "00C2CB",
+        "00C2D1"
+      ]
+    },
+    {
+      "base": "Pause direct page $1ED8",
+      "offset": "+$2B",
+      "size": 1,
+      "meaning": "Remaining transfer steps. Full tanks start at 28.",
+      "refs": [
+        "00C2BE",
+        "00C2E5"
+      ]
+    },
+    {
+      "base": "Pause direct page $1ED8",
+      "offset": "+$2C",
+      "size": 1,
+      "meaning": "Unscaled source index for reserve consumption.",
+      "refs": [
+        "00C2B5",
+        "00C2F0"
+      ]
+    },
+    {
+      "base": "Pause direct page $1ED8",
+      "offset": "+$2D",
+      "size": 1,
+      "meaning": "Full tank flag enables alternating energy decrements.",
+      "refs": [
+        "00C2AC",
+        "00C2BB",
+        "00C2E7"
+      ]
+    },
+    {
+      "base": "Pause direct page $1ED8",
+      "offset": "+$2E",
+      "size": 1,
+      "meaning": "Window buffer parity. The independent label helper never reads it.",
+      "refs": [
+        "00C123",
+        "00C65C",
+        "00C692"
+      ]
+    },
+    {
+      "base": "Pause direct page $1ED8",
+      "offset": "+$34",
+      "size": 1,
+      "meaning": "Nonzero inhibits Start during transfer.",
+      "refs": [
+        "00C186",
+        "00C2C4",
+        "00C2FC"
+      ]
+    },
+    {
+      "base": "Low RAM",
+      "offset": "$0A13",
+      "size": 1,
+      "meaning": "Mapped high input byte. Bits 0..3 Right, Left, Down, Up. Bit 4 Start and bit 6 transfer.",
+      "refs": [
+        "00C18A",
+        "00C1C1",
+        "00C253",
+        "00C301"
+      ]
+    },
+    {
+      "base": "Low RAM",
+      "offset": "$1FB6",
+      "size": 4,
+      "meaning": "Tank bytes. Sign means owned. Selection checks only sign, transfer uses low five bits and the gauge uses the low nibble clamped at 14.",
+      "refs": [
+        "00C20F",
+        "00C28B",
+        "00C2AE",
+        "00C314",
+        "00C9F6",
+        "00C9FB"
+      ]
+    },
+    {
+      "base": "Low RAM",
+      "offset": "$1FD1",
+      "size": 1,
+      "meaning": "HP capacity. Number of gauge body words is floor(capacity/4).",
+      "refs": [
+        "00C2A7",
+        "00CA91",
+        "00CA99",
+        "00CA9E"
+      ]
+    },
+    {
+      "base": "Low RAM",
+      "offset": "$0952",
+      "size": 13,
+      "meaning": "Published window bytes copied from the previous buffer before rebuilding the other buffer. Included in a later 80-byte NMI move.",
+      "refs": [
+        "00C666",
+        "00C67C",
+        "08831D",
+        "088326"
+      ]
+    },
+    {
+      "base": "WRAM bank $7F",
+      "offset": "$C640",
+      "size": 14,
+      "meaning": "First window scratch area. Overlapping word writes run from +12 down to zero.",
+      "refs": [
+        "00C663",
+        "00C686",
+        "00C6B9"
+      ]
+    },
+    {
+      "base": "WRAM bank $7F",
+      "offset": "$C740",
+      "size": 14,
+      "meaning": "Alternate window scratch area. The active parity chooses which old buffer to publish.",
+      "refs": [
+        "00C670",
+        "00C679",
+        "00C6B9"
+      ]
+    },
+    {
+      "base": "NMI DMA channel zero",
+      "offset": "$4302",
+      "size": 3,
+      "meaning": "Source address $00:0600 plus the offset just past a four-byte header.",
+      "refs": [
+        "0882AF",
+        "0882B4",
+        "0882B7"
+      ]
+    },
+    {
+      "base": "NMI DMA channel zero",
+      "offset": "$4305",
+      "size": 2,
+      "meaning": "Zero-extended byte length for each inline record.",
+      "refs": [
+        "0882A5",
+        "0882A8"
+      ]
+    }
+  ],
+  "pointers": [
+    {
+      "use": "00C218",
+      "at": "00C219",
+      "width": 2,
+      "target": "00C96C",
+      "meaning": "Weapon to reserve, X=2.",
+      "bank": "00"
+    },
+    {
+      "use": "00C286",
+      "at": "00C287",
+      "width": 2,
+      "target": "00C96C",
+      "meaning": "Leaving reserves, X=0.",
+      "bank": "00"
+    },
+    {
+      "use": "00C31F",
+      "at": "00C320",
+      "width": 2,
+      "target": "00C96C",
+      "meaning": "Exit to reserve, X=2.",
+      "bank": "00"
+    },
+    {
+      "use": "00C464",
+      "at": "00C465",
+      "width": 2,
+      "target": "00C96C",
+      "meaning": "Page setup, X=0.",
+      "bank": "00"
+    },
+    {
+      "use": "00C0BA",
+      "at": "00C0C2",
+      "width": 2,
+      "target": "00C0C8",
+      "meaning": "Open.",
+      "bank": "00"
+    },
+    {
+      "use": "00C0BA",
+      "at": "00C0C4",
+      "width": 2,
+      "target": "00C183",
+      "meaning": "Active.",
+      "bank": "00"
+    },
+    {
+      "use": "00C0BA",
+      "at": "00C0C6",
+      "width": 2,
+      "target": "00C331",
+      "meaning": "Close.",
+      "bank": "00"
+    },
+    {
+      "use": "00C1B6",
+      "at": "00C1B9",
+      "width": 2,
+      "target": "00C1BF",
+      "meaning": "Weapon input.",
+      "bank": "00"
+    },
+    {
+      "use": "00C1B6",
+      "at": "00C1BB",
+      "width": 2,
+      "target": "00C23A",
+      "meaning": "Reserve input or transfer.",
+      "bank": "00"
+    },
+    {
+      "use": "00C1B6",
+      "at": "00C1BD",
+      "width": 2,
+      "target": "00C301",
+      "meaning": "Exit input.",
+      "bank": "00"
+    },
+    {
+      "use": "00C23C",
+      "at": "00C248",
+      "width": 2,
+      "target": "00C24C",
+      "meaning": "Tank navigation.",
+      "bank": "00"
+    },
+    {
+      "use": "00C23C",
+      "at": "00C24A",
+      "width": 2,
+      "target": "00C2CB",
+      "meaning": "Transfer ticks.",
+      "bank": "00"
+    },
+    {
+      "use": "00C23F",
+      "at": "00C240",
+      "width": 2,
+      "target": "00CA79",
+      "meaning": "Queue HP after reserve handling.",
+      "bank": "00"
+    },
+    {
+      "use": "00C242",
+      "at": "00C243",
+      "width": 2,
+      "target": "00C9F4",
+      "meaning": "Queue contiguous owned tank updates.",
+      "bank": "00"
+    },
+    {
+      "use": "00C456",
+      "at": "00C457",
+      "width": 2,
+      "target": "00C9F4",
+      "meaning": "Opening tank pass.",
+      "bank": "00"
+    },
+    {
+      "use": "00C45C",
+      "at": "00C45D",
+      "width": 2,
+      "target": "00CA79",
+      "meaning": "Opening HP pass.",
+      "bank": "00"
+    },
+    {
+      "use": "00C467",
+      "at": "00C468",
+      "width": 2,
+      "target": "00815F",
+      "meaning": "Scheduler yield after opening label.",
+      "bank": "00"
+    },
+    {
+      "use": "00CA04",
+      "at": "00CA05",
+      "width": 2,
+      "target": "00CA0E",
+      "meaning": "Per-tank pair of records.",
+      "bank": "00"
+    },
+    {
+      "use": "00C0CA",
+      "at": "00C0CD",
+      "width": 2,
+      "target": "00C0D1",
+      "meaning": "Page setup.",
+      "bank": "00"
+    },
+    {
+      "use": "00C0CA",
+      "at": "00C0CF",
+      "width": 2,
+      "target": "00C16B",
+      "meaning": "Second opening phase.",
+      "bank": "00"
+    },
+    {
+      "use": "00C117",
+      "at": "00C118",
+      "width": 2,
+      "target": "00C3C0",
+      "meaning": "Opening page setup.",
+      "bank": "00"
+    },
+    {
+      "use": "00C183",
+      "at": "00C184",
+      "width": 2,
+      "target": "00C4EC",
+      "meaning": "Preserve widths across pre-input work.",
+      "bank": "00"
+    },
+    {
+      "use": "00C237",
+      "at": "00C238",
+      "width": 2,
+      "target": "00C65C",
+      "meaning": "Weapon section window tail.",
+      "bank": "00"
+    },
+    {
+      "use": "00C245",
+      "at": "00C246",
+      "width": 2,
+      "target": "00C65C",
+      "meaning": "Reserve section window tail.",
+      "bank": "00"
+    },
+    {
+      "use": "00C32E",
+      "at": "00C32F",
+      "width": 2,
+      "target": "00C65C",
+      "meaning": "Exit window tail.",
+      "bank": "00"
+    },
+    {
+      "use": "00C673",
+      "at": "00C674",
+      "width": 2,
+      "target": "00C695",
+      "meaning": "Prepare alternate window.",
+      "bank": "00"
+    },
+    {
+      "use": "00C689",
+      "at": "00C68A",
+      "width": 2,
+      "target": "00C695",
+      "meaning": "Prepare the opposite parity window.",
+      "bank": "00"
+    },
+    {
+      "use": "088024",
+      "at": "088025",
+      "width": 2,
+      "target": "7E22E0",
+      "meaning": "NMI mode selection.",
+      "bank": "7E"
+    },
+    {
+      "use": "0882EF",
+      "at": "0882F2",
+      "width": 2,
+      "target": "7E22F8",
+      "meaning": "Offset zero, gated display work.",
+      "bank": "7E"
+    },
+    {
+      "use": "0882EF",
+      "at": "0882F4",
+      "width": 2,
+      "target": "7E2332",
+      "meaning": "Offset two handler.",
+      "bank": "7E"
+    },
+    {
+      "use": "0882EF",
+      "at": "0882F6",
+      "width": 2,
+      "target": "7E233F",
+      "meaning": "Offset four handler.",
+      "bank": "7E"
+    },
+    {
+      "use": "08830E",
+      "at": "08830F",
+      "width": 2,
+      "target": "7E219D",
+      "meaning": "Inline and descriptor queue service.",
+      "bank": "7E"
+    },
+    {
+      "use": "0881A1",
+      "at": "0881A2",
+      "width": 2,
+      "target": "7E2236",
+      "meaning": "Bypass fixed fills.",
+      "bank": "7E"
+    },
+    {
+      "use": "088236",
+      "at": "088237",
+      "width": 2,
+      "target": "7E2590",
+      "meaning": "Read-only flag probe.",
+      "bank": "7E"
+    },
+    {
+      "use": "0882CC",
+      "at": "0882CD",
+      "width": 2,
+      "target": "7E2408",
+      "meaning": "Next queue after the short records.",
+      "bank": "7E"
+    },
+    {
+      "use": "00C459",
+      "at": "00C45A",
+      "width": 2,
+      "target": "00815F",
+      "meaning": "Yield between opening tank and HP updates.",
+      "bank": "00"
+    },
+    {
+      "use": "00C45F",
+      "at": "00C460",
+      "width": 2,
+      "target": "00815F",
+      "meaning": "Yield between opening HP and label updates.",
+      "bank": "00"
+    }
+  ],
+  "gaps": [
+    "Four bank $00 JSR sites use M8 X8. The helper uses absolute addressing independently of D. REP and SEP change only M. Its normal return leaves C and V unchanged and sets N=1 Z=0 from the last DEX, with no caller branching on the result. DBR $06 follows startup and the local X2 source record. NMI code listed in bank $08 runs at $7E with $6000 subtracted from each source offset, including relative branch destinations.",
+    "The first header, second header and second payload assume exactly five nonzero source bytes before the terminator. The selected ROM has that length. The helper does not check capacity or verify X. Assuming no intervening consumer, a reserve departure appends 28 + (8 + 2*floor(HP capacity/4)) + 16*n bytes for n consecutive owned tanks. With capacity 32 and four tanks this is 116 bytes. Opening separates these producers with yields. Other pending work can increase occupancy.",
+    "The X2 runtime record matches the three local source spans by SHA-256. Independent cursor arithmetic matched all 288 rows of x2-navigation.csv. The mapped inputs predict 22 weapon entries, 4 Exit entries, 36 departures and 226 rows with no label call. These are inferred calls, including forced initial cursors in the no-tanks layout. The fixture records cursor outcomes only.",
+    "X2PauseMenuController and X2PauseMenuRaster use undoubled cursors 11..14 for reserves. The raster validates six position bytes and five source bytes, then uses overlapping word indices 0/1 or 1/2. It computes the two final ranges from the logical cursor when composing a view. NativePauseMenuVideo keeps the separate HdmaCursor, normally taking the previous queued cursor during active updates. This path projects final state without replaying the native queue.",
+    "A noncontiguous ownership pattern distinguishes the adjacent gauge producers. Native $C9F9 stops at the first missing tank. The composition list visits all four slots and X2PauseMenuRaster skips only the absent slot. The sparse navigation fixture uses four owned tanks, including two empty ones. No claim that such a gap arises naturally or that the managed campaign preserves raw gaps.",
+    "Static review only. No queue execution, timing trace, asset extraction, image comparison or managed test run. The offset-zero interrupt route demonstrates consumption when enabled. The code alone does not establish the first visible frame or that every NMI processes pending records."
+  ]
+}

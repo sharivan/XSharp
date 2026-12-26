@@ -1,0 +1,1277 @@
+{
+  "id": "x1-actor-3a",
+  "game": "X1",
+  "title": "Tombot takeoff, first aim and turning velocity",
+  "summary": "X1 USA 1.0 SHA-1 449A00631208FBCC8D58209E66D0D488674B7FB1. Stage $08 has four direct type 3 Tombot records. Decimal tuples (stage, index, ID, subtype, X, Y) are (8,63,58,0,4974,853), (8,64,58,0,5235,946), (8,67,58,0,5400,941), (8,68,58,0,5558,909). All have match zero and flags four. The Igloo also creates $3A with subtype $12. A first aim that requests a turn leaves X = $2C from the selector service. The unconditional lookup at $83:E5F6 therefore loads direction pair 11, giving horizontal +204 and upward -154 in 8.8 raw units. Later retargets skip the lookup on a turn. This is a static register-flow finding, pending a live comparison.",
+  "sources": [
+    "docs/enemies/native/tombot-controller.md",
+    "docs/enemies/native/tombot-source.json",
+    "docs/enemies/native/igloo-spawner-controller.md",
+    "XSharp.LevelSandbox/Assets/Levels/X1/08.xlevel",
+    "XSharp/Engine/BaseEngine.cs",
+    "XSharp/Engine/Entities/Enemies/Tombot/Tombot.cs",
+    "XSharpShared/Engine/Enemies/X1/X1TombotControl.cs",
+    "XSharpShared/Engine/Enemies/X1/X1TombotData.g.cs",
+    "XSharpShared/Engine/Enemies/Native/NativeAim32.cs",
+    "XSharp.Tests/X1TombotControlTests.cs"
+  ],
+  "blocks": [
+    {
+      "at": "80D500",
+      "count": 14,
+      "m": 8,
+      "x": 8,
+      "role": "Normal actor pass. Fifteen $40-byte records start at $0E68.",
+      "notes": {
+        "80D505": "Select the current record as direct page.",
+        "80D506": "Select byte A and indexes for the actor.",
+        "80D50A": "Skip empty slots.",
+        "80D50C": "Dispatch an occupied record.",
+        "80D512": "Advance by 64 bytes.",
+        "80D518": "Stop at exclusive end $1228."
+      }
+    },
+    {
+      "at": "80D546",
+      "count": 12,
+      "m": 8,
+      "x": 8,
+      "role": "Regular dispatch restores byte A after the snapshots.",
+      "notes": {
+        "80D54A": "Snapshot integer X.",
+        "80D54E": "Snapshot integer Y.",
+        "80D554": "Clear the prior display marker.",
+        "80D558": "Double ID $3A to byte offset $74.",
+        "80D55A": "Use bank-$80 word $F8F3 + $74 = $F967."
+      }
+    },
+    {
+      "at": "80FAE9",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Regular actor $3A veneer.",
+      "notes": {
+        "80FAE9": "Call the Tombot controller with D still addressing the actor.",
+        "80FAED": "Return to the regular scheduler."
+      }
+    },
+    {
+      "at": "83E404",
+      "count": 13,
+      "m": 8,
+      "x": 8,
+      "role": "Dispatch the primary state before testing damage and visibility.",
+      "notes": {
+        "83E406": "Use the even state as a byte offset in the six-word program-bank table at $83:E444.",
+        "83E40B": "Zero status skips the incoming weapon scan.",
+        "83E40D": "Check incoming weapons.",
+        "83E411": "A zero result restores cached attributes.",
+        "83E417": "Nonzero low seven HP bits select the surviving hit response.",
+        "83E419": "Request destruction.",
+        "83E41F": "Pass one to the additional death service.",
+        "83E423": "Release the body directly."
+      }
+    },
+    {
+      "at": "83E425",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "Surviving hit.",
+      "notes": {
+        "83E429": "Clear attribute bits 1 through 3.",
+        "83E42B": "Continue to player contact."
+      }
+    },
+    {
+      "at": "83E42D",
+      "count": 9,
+      "m": 8,
+      "x": 8,
+      "role": "Finish combat and retire a body rejected by the display service.",
+      "notes": {
+        "83E431": "Restore cached attribute bits.",
+        "83E433": "Test player contact.",
+        "83E437": "Camera-relative display service with horizontal and vertical margins 32 and 16.",
+        "83E43D": "A nonzero display byte retains the record.",
+        "83E43F": "Release the current actor on death or zero display result."
+      }
+    },
+    {
+      "at": "83E450",
+      "count": 15,
+      "m": 8,
+      "x": 8,
+      "role": "State $00. Initialize the regular actor and interpret the subtype.",
+      "notes": {
+        "83E450": "The common initializer selects state $02, clears motion and sets the descriptor byte from the regular actor table.",
+        "83E458": "The Y page override tests the whole subtype for equality with $80.",
+        "83E45A": "Clear only the high byte of integer Y.",
+        "83E462": "Bit 1 bypasses the attribute bit-4 set. Generated subtype $12 takes that path.",
+        "83E468": "Ordinary subtype zero sets bit 4.",
+        "83E46C": "Preserve bits 1 through 3 for post-hit restoration.",
+        "83E46E": "Join the takeoff-mode test."
+      }
+    },
+    {
+      "at": "83E471",
+      "count": 16,
+      "m": 8,
+      "x": 8,
+      "role": "Immediate mode can set a rightward preference based on unsigned player X.",
+      "notes": {
+        "83E475": "Preserve the same masked attributes without forcing bit 4.",
+        "83E47B": "Subtype bit 4 clear bypasses the player comparison.",
+        "83E485": "Unsigned player X below actor X preserves the existing direction bit.",
+        "83E48D": "Equality or greater sets subtype bit 0.",
+        "83E48F": "Join the common facing test."
+      }
+    },
+    {
+      "at": "83E492",
+      "count": 40,
+      "m": 16,
+      "x": 8,
+      "role": "Commit combat fields, home X and initial lift speed.",
+      "notes": {
+        "83E498": "OR with zero leaves a preset rightward bit intact.",
+        "83E49E": "Only subtype bit 0 requests that the facing bit be set.",
+        "83E4A4": "Set bit 6 of the live attributes.",
+        "83E4A8": "Set one HP.",
+        "83E4AC": "Select resistance row one.",
+        "83E4B0": "Store two points of contact damage.",
+        "83E4B4": "Select the initial display path.",
+        "83E4B6": "Reset the interval.",
+        "83E4B8": "Clear the pending turn.",
+        "83E4BA": "Clear the additional local byte.",
+        "83E4BC": "Clear the fragment counter.",
+        "83E4C3": "Store the collision pointer. With DBR $86 its centered half extents are 12 by 7.",
+        "83E4C8": "Set upward speed $0180, or 1.5 pixels per moving visit.",
+        "83E4CC": "Capture the integer home X before motion.",
+        "83E4D4": "Ordinary placements start with a separate lift.",
+        "83E4D8": "Immediate takeoff starts with two visits.",
+        "83E4DC": "Enter state $04 without the lift.",
+        "83E4DE": "Only the horizontal low byte is cleared.",
+        "83E4E0": "Byte STZ turns $0180 into $0100, retaining one pixel per visit of upward speed.",
+        "83E4E2": "Skip the ordinary lift counter."
+      }
+    },
+    {
+      "at": "83E4E5",
+      "count": 5,
+      "m": 8,
+      "x": 8,
+      "role": "Begin the initial selector for either launch path.",
+      "notes": {
+        "83E4E7": "Ordinary lift gets 16 scheduled visits.",
+        "83E4EB": "Select animation zero and return without moving."
+      }
+    },
+    {
+      "at": "83E4F0",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "State $02. The ordinary path performs 15 vertical steps.",
+      "notes": {
+        "83E4F2": "The sixteenth visit reaches zero before moving.",
+        "83E4F4": "Subtract the upward speed from the 24-bit Y position.",
+        "83E4F8": "Advance the animation."
+      }
+    },
+    {
+      "at": "83E4FB",
+      "count": 12,
+      "m": 8,
+      "x": 8,
+      "role": "Finish the ordinary lift.",
+      "notes": {
+        "83E4FD": "Enter takeoff.",
+        "83E501": "Reset its substate to zero.",
+        "83E505": "Clear the entire horizontal speed word.",
+        "83E507": "Clear the entire upward speed word here.",
+        "83E50D": "Start the two-visit pause.",
+        "83E50F": "Advance the animation even on the stationary transition visit."
+      }
+    },
+    {
+      "at": "83E514",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "State $04. Dispatch one of three takeoff substates.",
+      "notes": {
+        "83E516": "Use byte offsets zero, two and four in bank $83. The table ends at $E520."
+      }
+    },
+    {
+      "at": "83E520",
+      "count": 13,
+      "m": 8,
+      "x": 8,
+      "role": "Takeoff offset zero. Wait two visits without motion.",
+      "notes": {
+        "83E522": "A nonterminal visit also skips animation advancement.",
+        "83E526": "Select acceleration.",
+        "83E52A": "Start the secondary count at 16.",
+        "83E52E": "Set horizontal acceleration to 16 subpixels per visit squared.",
+        "83E532": "Set the phase length to 44.",
+        "83E536": "Select the takeoff sequence."
+      }
+    },
+    {
+      "at": "83E53B",
+      "count": 12,
+      "m": 8,
+      "x": 8,
+      "role": "Takeoff offset two. End the 44-visit interval before the final motion step.",
+      "notes": {
+        "83E53D": "The first 43 visits continue to the secondary timer.",
+        "83E543": "Select braking.",
+        "83E547": "Set its count to 16.",
+        "83E54B": "Set horizontal braking magnitude to 24.",
+        "83E54F": "Set vertical braking magnitude to 16.",
+        "83E551": "Advance animation without moving."
+      }
+    },
+    {
+      "at": "83E554",
+      "count": 13,
+      "m": 8,
+      "x": 8,
+      "role": "Latch the secondary counter at one after it first expires.",
+      "notes": {
+        "83E558": "While nonzero continue directly to the emission test.",
+        "83E55C": "One causes this expiry path to repeat on each later acceleration visit.",
+        "83E560": "Set upward acceleration to eight.",
+        "83E569": "Only exact signed speed $FF00 disables that acceleration.",
+        "83E56D": "Zero the upward acceleration byte."
+      }
+    },
+    {
+      "at": "83E56F",
+      "count": 15,
+      "m": 8,
+      "x": 8,
+      "role": "Gate dust allocation and select a speed threshold.",
+      "notes": {
+        "83E56F": "Normalize A after either byte or word comparisons.",
+        "83E575": "Remaining count one suppresses dust.",
+        "83E579": "Only 10, 8 and 2 of the descending counts pass the mask $05.",
+        "83E57B": "Attempt one small-pool dust child before integrating motion.",
+        "83E584": "Subtype bit zero chooses between the signed speed thresholds.",
+        "83E58B": "Rightward limit is positive two pixels per visit.",
+        "83E58E": "Join the exact comparison."
+      }
+    },
+    {
+      "at": "83E591",
+      "count": 9,
+      "m": 8,
+      "x": 8,
+      "role": "Apply the exact horizontal speed cutoff.",
+      "notes": {
+        "83E596": "Leftward limit is negative two pixels per visit.",
+        "83E5A0": "An unequal word leaves acceleration unchanged.",
+        "83E5A4": "Zero horizontal acceleration only on equality."
+      }
+    },
+    {
+      "at": "83E5A6",
+      "count": 6,
+      "m": 8,
+      "x": 8,
+      "role": "Apply signed acceleration before motion.",
+      "notes": {
+        "83E5A6": "Normalize A on both branches of the word comparison.",
+        "83E5AC": "Rightward subtype selects addition on both speed axes.",
+        "83E5AE": "Leftward motion subtracts horizontal acceleration and adds upward acceleration.",
+        "83E5B2": "Join animation advancement."
+      }
+    },
+    {
+      "at": "83E5B5",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "Rightward acceleration and shared animation advance.",
+      "notes": {
+        "83E5B5": "Add both magnitudes before the shared position integrator.",
+        "83E5BB": "The interval-expiry path also advances here."
+      }
+    },
+    {
+      "at": "83E5C0",
+      "count": 7,
+      "m": 8,
+      "x": 8,
+      "role": "Takeoff offset four. Brake for 15 moving visits.",
+      "notes": {
+        "83E5C2": "The sixteenth visit detaches the fragments instead of moving.",
+        "83E5C8": "Rightward takeoff uses the opposite horizontal correction.",
+        "83E5CA": "Add horizontal magnitude and subtract upward magnitude before integrating.",
+        "83E5CE": "Return without advancing animation."
+      }
+    },
+    {
+      "at": "83E5D1",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Rightward braking.",
+      "notes": {
+        "83E5D1": "Subtract both magnitudes before integration.",
+        "83E5D5": "Return without an animation step."
+      }
+    },
+    {
+      "at": "83E5D8",
+      "count": 18,
+      "m": 8,
+      "x": 8,
+      "role": "Release the pieces and apply the first aim. This call sequence differs from later retargets.",
+      "notes": {
+        "83E5DA": "Select pursuit animation three.",
+        "83E5E0": "Enter primary state $06.",
+        "83E5E4": "Reset the display selector.",
+        "83E5EA": "Set attribute bit 4.",
+        "83E5EE": "Begin with fragment index one.",
+        "83E5F0": "Attempt the near fragment first.",
+        "83E5F3": "Aim and optionally select the turn animation, which can overwrite X.",
+        "83E5F6": "Apply the velocity pair unconditionally using the returned X register. There is no pending-turn check or reload from +$36.",
+        "83E5F9": "Set the next acquisition interval.",
+        "83E5FE": "Write seven to the local contact byte and return without motion."
+      }
+    },
+    {
+      "at": "83E601",
+      "count": 8,
+      "m": 8,
+      "x": 8,
+      "role": "State $06. A pending turn takes an entire visit.",
+      "notes": {
+        "83E603": "No pending turn permits the retarget countdown.",
+        "83E607": "Select the turning state.",
+        "83E60B": "Restart selector two.",
+        "83E60F": "Consume the pending request.",
+        "83E611": "Return without motion, home check or countdown."
+      }
+    },
+    {
+      "at": "83E614",
+      "count": 11,
+      "m": 8,
+      "x": 8,
+      "role": "Normal pursuit checks pending status after each new aim.",
+      "notes": {
+        "83E616": "A surviving timer integrates the previous velocity.",
+        "83E618": "Recompute aim.",
+        "83E61D": "When a turn was requested, skip the velocity lookup and keep the old speeds.",
+        "83E61F": "Only a same-facing retarget applies the selected pair.",
+        "83E622": "Reseed the interval even if the pair was skipped.",
+        "83E625": "Move using signed 8.8 velocities.",
+        "83E629": "Check departure after moving.",
+        "83E62C": "Advance animation after the check."
+      }
+    },
+    {
+      "at": "83E631",
+      "count": 11,
+      "m": 8,
+      "x": 8,
+      "role": "State $08. Advance before testing for exact marker $81.",
+      "notes": {
+        "83E631": "Advance the turning selector.",
+        "83E639": "Other flag values leave the facing unchanged.",
+        "83E63F": "A clear bit selects the set branch.",
+        "83E645": "Clear facing bit 6.",
+        "83E647": "Join the pursuit reset."
+      }
+    },
+    {
+      "at": "83E64A",
+      "count": 11,
+      "m": 8,
+      "x": 8,
+      "role": "Finish a marked turn and move on every turn visit.",
+      "notes": {
+        "83E64E": "Set facing bit 6.",
+        "83E652": "Resume selector three.",
+        "83E658": "Restore state $06.",
+        "83E65C": "Reacquire on the next pursuit visit.",
+        "83E65E": "Keep moving on the marker visit using the speed retained through the turn."
+      }
+    },
+    {
+      "at": "83E663",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "State $0A. Straight vertical exit.",
+      "notes": {
+        "83E663": "Advance only Y.",
+        "83E667": "Animate until the outer display gate retires the actor."
+      }
+    },
+    {
+      "at": "83E66C",
+      "count": 6,
+      "m": 8,
+      "x": 8,
+      "role": "Apply a signed velocity pair indexed by the live byte X register.",
+      "notes": {
+        "83E66E": "Read the horizontal word at $86:EE37 + X. A pending first turn can supply X = $2C from the selector service.",
+        "83E671": "Nonnegative words take the plain right shift.",
+        "83E674": "After LSR, OR $F000 restores the sign for the actual negative table range.",
+        "83E677": "Join the horizontal store."
+      }
+    },
+    {
+      "at": "83E67A",
+      "count": 7,
+      "m": 16,
+      "x": 8,
+      "role": "Horizontal store and upward lookup.",
+      "notes": {
+        "83E67B": "Commit horizontal speed. At X = $2C this is $00CC.",
+        "83E67D": "Read the second word at $86:EE39 + X.",
+        "83E680": "Nonnegative upward speeds use the simple shift.",
+        "83E683": "Restore the high sign bits for negative values.",
+        "83E686": "Join the upward store."
+      }
+    },
+    {
+      "at": "83E689",
+      "count": 4,
+      "m": 16,
+      "x": 8,
+      "role": "Commit upward speed and return to byte A.",
+      "notes": {
+        "83E68A": "At X = $2C the resulting signed word is $FF66, or -154 subpixels per visit."
+      }
+    },
+    {
+      "at": "83E68F",
+      "count": 17,
+      "m": 8,
+      "x": 8,
+      "role": "Acquire a 32-way direction and detect an opposing facing.",
+      "notes": {
+        "83E68F": "Aim from the actor to the player using integer words and the shared octant lookup.",
+        "83E693": "Cache the direction index.",
+        "83E697": "Store a second copy before scaling.",
+        "83E69B": "X receives four times the direction, a byte offset from $00 through $7C.",
+        "83E69E": "For the 32 valid directions, offsets below $40 take the right-half branch.",
+        "83E6A4": "Already left-facing preserves X and returns.",
+        "83E6A8": "Right-facing mismatch selects animation two. The selector service changes X.",
+        "83E6AE": "Mark the pending turn without restoring X.",
+        "83E6B0": "Return to the caller."
+      }
+    },
+    {
+      "at": "83E6B3",
+      "count": 8,
+      "m": 8,
+      "x": 8,
+      "role": "Right-half target.",
+      "notes": {
+        "83E6B7": "Already right-facing preserves the direction offset.",
+        "83E6BB": "Left-facing mismatch invokes the same X-changing selector.",
+        "83E6C1": "Request the turn and return with the selector service index."
+      }
+    },
+    {
+      "at": "83E6C4",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "Allocate small ID $30 fragments. An exhausted first attempt ends the entire loop.",
+      "notes": {
+        "83E6C4": "Widen indexes for WRAM record addresses.",
+        "83E6C6": "Search the 31 records of stride $20 starting at $1928. The allocator returns M8/X16.",
+        "83E6CA": "Z set identifies a free header.",
+        "83E6CC": "Allocation failure skips any remaining attempts."
+      }
+    },
+    {
+      "at": "83E6CF",
+      "count": 22,
+      "m": 8,
+      "x": 16,
+      "role": "Publish a fragment and choose its speed from live facing.",
+      "notes": {
+        "83E6CF": "Mark the free slot occupied.",
+        "83E6D4": "Assign small ID $30.",
+        "83E6DB": "Merge cached attribute bits into the child.",
+        "83E6E0": "Copy the parent presentation byte.",
+        "83E6E5": "Copy the descriptor selector.",
+        "83E6E8": "Clear the child lifetime byte. Its first decrement wraps to 255.",
+        "83E6EF": "Facing bit 6 clear selects negative travel.",
+        "83E6F6": "Store -9 for the far subtraction.",
+        "83E6FC": "Store -1 for the near subtraction.",
+        "83E702": "Write horizontal speed +128 subpixels.",
+        "83E705": "Join the fragment switch."
+      }
+    },
+    {
+      "at": "83E708",
+      "count": 16,
+      "m": 8,
+      "x": 16,
+      "role": "Left-facing offsets and far-fragment placement.",
+      "notes": {
+        "83E70D": "Store positive nine for subtraction.",
+        "83E713": "Store positive one.",
+        "83E719": "Write speed -128 subpixels.",
+        "83E720": "Nonzero index selects the near placement.",
+        "83E72A": "Write parent X plus or minus nine.",
+        "83E72D": "Join vertical placement."
+      }
+    },
+    {
+      "at": "83E730",
+      "count": 20,
+      "m": 8,
+      "x": 16,
+      "role": "Near placement and shared physics.",
+      "notes": {
+        "83E738": "Write parent X plus or minus one.",
+        "83E741": "Both children begin nine pixels below integer parent Y.",
+        "83E744": "Clear the full initial upward speed.",
+        "83E74B": "Set acceleration magnitude $30.",
+        "83E750": "Index zero selects the far child attributes.",
+        "83E754": "Near selector six.",
+        "83E759": "Near display selector six.",
+        "83E75C": "Advance the shared loop."
+      }
+    },
+    {
+      "at": "83E75F",
+      "count": 7,
+      "m": 8,
+      "x": 16,
+      "role": "Far fragment and iteration control.",
+      "notes": {
+        "83E761": "Far selector five.",
+        "83E766": "Far display selector four.",
+        "83E769": "Decrement the parent index only after success.",
+        "83E76B": "A transition from zero to $FF ends the loop.",
+        "83E76D": "Only a successful near allocation reaches the second request."
+      }
+    },
+    {
+      "at": "83E770",
+      "count": 3,
+      "m": 8,
+      "x": 16,
+      "role": "Common fragment exit.",
+      "notes": {
+        "83E770": "Reset the parent index on success or failure.",
+        "83E772": "Restore byte indexes."
+      }
+    },
+    {
+      "at": "83E775",
+      "count": 20,
+      "m": 8,
+      "x": 8,
+      "role": "One dust request per qualifying acceleration visit.",
+      "notes": {
+        "83E775": "Use word indexes for the small record address.",
+        "83E777": "Use the same allocator as the fragments.",
+        "83E77B": "Exhaustion skips this single dust request.",
+        "83E77D": "Activate the record.",
+        "83E782": "Select small ID $31.",
+        "83E789": "Merge parent attribute bits.",
+        "83E78C": "Choose subtype zero.",
+        "83E797": "Place at integer Y plus eleven.",
+        "83E79C": "Copy the parent integer X.",
+        "83E7A1": "Return with byte indexes."
+      }
+    },
+    {
+      "at": "83E7A4",
+      "count": 16,
+      "m": 8,
+      "x": 8,
+      "role": "Set up the post-motion home check.",
+      "notes": {
+        "83E7A9": "Write the horizontal threshold 296 pixels.",
+        "83E7AE": "Copy home X. This caller does not supply the optional Y arguments.",
+        "83E7B3": "Compare distances and return a byte result.",
+        "83E7B7": "Zero continues pursuit.",
+        "83E7BB": "Clear horizontal speed.",
+        "83E7C0": "Select upward speed one pixel per visit.",
+        "83E7C6": "Commit the vertical departure state."
+      }
+    },
+    {
+      "at": "83E7C9",
+      "count": 15,
+      "m": 8,
+      "x": 8,
+      "role": "Derive retarget spacing from the actual slot and global counter.",
+      "notes": {
+        "83E7CB": "Read D, the regular slot address.",
+        "83E7CC": "Five shifts divide it by 32, so adjacent regular slots differ by two.",
+        "83E7D2": "Add the global frame counter word.",
+        "83E7D5": "Keep only the low three bits.",
+        "83E7D9": "Add 32 for a range from 32 through 39 visits.",
+        "83E7DE": "Write the byte countdown without requesting random data."
+      }
+    },
+    {
+      "at": "82827D",
+      "count": 23,
+      "m": 8,
+      "x": 8,
+      "role": "Establish the selector used by Tombot before following X through the animation service.",
+      "notes": {
+        "82827F": "Enter state two by default.",
+        "828283": "Write the base control value.",
+        "828289": "Compute ($3A - 1) * 2 = $72.",
+        "82828A": "The record at $86:A656 starts with $64 under DBR $86.",
+        "82828D": "Store this selector in +$16.",
+        "828297": "Cache the first presentation byte.",
+        "82829D": "Cache the initial attributes.",
+        "82829F": "Clear the incoming shot exclusion.",
+        "8282A3": "Zero both speed words and both acceleration bytes."
+      }
+    },
+    {
+      "at": "848F07",
+      "count": 38,
+      "m": 8,
+      "x": 8,
+      "role": "Track the register side effect of selecting a turn. The routine saves status and bank, with no push or pull of X.",
+      "notes": {
+        "848F09": "Use wide A and indexes.",
+        "848F0B": "Save the requested sequence in scratch.",
+        "848F0E": "Read the descriptor and mask to +$16.",
+        "848F13": "Remember the zero-extended selector.",
+        "848F18": "Add the selector to twice itself.",
+        "848F1B": "X becomes three times $64 = $012C.",
+        "848F20": "Cache the directory word.",
+        "848F29": "Switch to the selected data bank.",
+        "848F33": "Y, rather than X, selects the requested sequence word.",
+        "848F38": "Store the sequence pointer.",
+        "848F3A": "Narrow indexes. The upper byte of X is cleared, leaving $2C.",
+        "848F3E": "Write the initial sequence countdown.",
+        "848F44": "Store the current marker.",
+        "848F49": "Write the sequence entry selector.",
+        "848F4D": "Mark the new entry.",
+        "848F4F": "Restore the data bank.",
+        "848F50": "Restore status without reloading X."
+      }
+    },
+    {
+      "at": "848F51",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Return to the reviewed byte-width caller.",
+      "notes": {
+        "848F51": "X still holds $2C at the turn-request continuation."
+      }
+    },
+    {
+      "at": "87A3EC",
+      "count": 8,
+      "m": 8,
+      "x": 8,
+      "role": "Unsigned horizontal distance helper.",
+      "notes": {
+        "87A3F1": "Subtract the supplied home word from integer X.",
+        "87A3F4": "Borrow, rather than the sign bit, selects negation.",
+        "87A3F9": "Distance greater than or equal to the supplied threshold returns one.",
+        "87A3FB": "Continue to the optional second axis."
+      }
+    },
+    {
+      "at": "87A3FE",
+      "count": 17,
+      "m": 16,
+      "x": 8,
+      "role": "Negative difference and optional subtype bit-7 test.",
+      "notes": {
+        "87A403": "Take the magnitude after a borrow.",
+        "87A407": "The negative side also includes the threshold itself.",
+        "87A40F": "All four direct placements have bit 7 clear. Return zero when inside the horizontal limit.",
+        "87A416": "Bit 7 set uses absolute scratch $0008 as the vertical reference.",
+        "87A419": "A borrow selects the opposite vertical difference.",
+        "87A41E": "Compare against $0004 for the optional vertical threshold.",
+        "87A420": "Inside the limit returns zero."
+      }
+    },
+    {
+      "at": "87A423",
+      "count": 5,
+      "m": 16,
+      "x": 8,
+      "role": "Vertical difference after a borrow.",
+      "notes": {
+        "87A42C": "An absolute vertical difference at least the threshold returns one."
+      }
+    },
+    {
+      "at": "87A42E",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Return inside the limit.",
+      "notes": {
+        "87A42E": "Force byte A on both the horizontal-only and two-axis paths."
+      }
+    },
+    {
+      "at": "87A433",
+      "count": 3,
+      "m": 16,
+      "x": 8,
+      "role": "Return outside the limit.",
+      "notes": {
+        "87A435": "One causes the transition to state $0A."
+      }
+    },
+    {
+      "at": "87E41C",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Dynamic Igloo route into $3A. The preceding count helper at $84:A1D0 exits with both widths at eight bits.",
+      "notes": {
+        "87E41C": "Request a common actor. Both exits of $82:8321 return M8/X16."
+      }
+    },
+    {
+      "at": "87E420",
+      "count": 17,
+      "m": 8,
+      "x": 16,
+      "role": "Publish the Igloo child on successful regular allocation.",
+      "notes": {
+        "87E420": "Failure skips publication.",
+        "87E426": "Copy the generator integer X.",
+        "87E42F": "Set the generated Y to the generator integer Y plus 38.",
+        "87E436": "Assign regular ID $3A.",
+        "87E439": "Activate the new slot.",
+        "87E43E": "The immediate $12 replaces the previous parameter load.",
+        "87E440": "Generated actors enter the immediate takeoff path.",
+        "87E443": "Restore byte widths."
+      }
+    }
+  ],
+  "fields": [
+    {
+      "base": "Regular $3A record, $0E68 + $40 * slot",
+      "offset": "+$01",
+      "size": 1,
+      "meaning": "Even primary byte offset from zero to ten.",
+      "refs": [
+        "83E404",
+        "82827F",
+        "83E4DC",
+        "83E5E0",
+        "83E607",
+        "83E658",
+        "83E7C6"
+      ]
+    },
+    {
+      "base": "Regular $3A record, $0E68 + $40 * slot",
+      "offset": "+$02",
+      "size": 1,
+      "meaning": "Takeoff byte offset, zero, two or four.",
+      "refs": [
+        "83E501",
+        "83E514",
+        "83E526",
+        "83E543"
+      ]
+    },
+    {
+      "base": "Regular $3A record, $0E68 + $40 * slot",
+      "offset": "+$05",
+      "size": 2,
+      "meaning": "Integer X in pixels. Used for unsigned initial facing and the home check.",
+      "refs": [
+        "83E483",
+        "83E4CA",
+        "87A3EE"
+      ]
+    },
+    {
+      "base": "Regular $3A record, $0E68 + $40 * slot",
+      "offset": "+$08",
+      "size": 2,
+      "meaning": "Integer Y in pixels. Exact subtype $80 clears the high byte.",
+      "refs": [
+        "83E45A",
+        "83E73B",
+        "83E791"
+      ]
+    },
+    {
+      "base": "Regular $3A record, $0E68 + $40 * slot",
+      "offset": "+$0B",
+      "size": 1,
+      "meaning": "Bit 0 directs takeoff, bit 1 skips forcing attribute bit 4, bit 4 chooses immediate takeoff and bit 7 enables a second distance test.",
+      "refs": [
+        "83E454",
+        "83E45C",
+        "83E477",
+        "83E48D",
+        "83E580",
+        "87A40B"
+      ]
+    },
+    {
+      "base": "Regular $3A record, $0E68 + $40 * slot",
+      "offset": "+$0F",
+      "size": 1,
+      "meaning": "Turn marker. Only exact $81 flips facing after an animation advance.",
+      "refs": [
+        "83E635",
+        "83E637"
+      ]
+    },
+    {
+      "base": "Regular $3A record, $0E68 + $40 * slot",
+      "offset": "+$11",
+      "size": 1,
+      "meaning": "Live facing is bit 6. It changes on turn completion independently of the initial subtype.",
+      "refs": [
+        "83E4A4",
+        "83E645",
+        "83E64E",
+        "83E6A0"
+      ]
+    },
+    {
+      "base": "Regular $3A record, $0E68 + $40 * slot",
+      "offset": "+$16",
+      "size": 1,
+      "meaning": "Descriptor selector $64. The selection helper multiplies this index by three into X.",
+      "refs": [
+        "82828D",
+        "848F0E",
+        "848F1B"
+      ]
+    },
+    {
+      "base": "Regular $3A record, $0E68 + $40 * slot",
+      "offset": "+$1A",
+      "size": 2,
+      "meaning": "Signed 8.8 horizontal speed, added to X.",
+      "refs": [
+        "83E4DE",
+        "83E505",
+        "83E59B",
+        "83E67B",
+        "83E7BB"
+      ]
+    },
+    {
+      "base": "Regular $3A record, $0E68 + $40 * slot",
+      "offset": "+$1C",
+      "size": 2,
+      "meaning": "Signed 8.8 upward speed, subtracted from Y.",
+      "refs": [
+        "83E4C8",
+        "83E4E0",
+        "83E507",
+        "83E68A",
+        "83E7C0"
+      ]
+    },
+    {
+      "base": "Regular $3A record, $0E68 + $40 * slot",
+      "offset": "+$1E",
+      "size": 2,
+      "meaning": "Unsigned vertical then horizontal acceleration magnitude bytes in subpixels per visit squared.",
+      "refs": [
+        "83E52E",
+        "83E54F",
+        "83E560",
+        "83E5A4"
+      ]
+    },
+    {
+      "base": "Regular $3A record, $0E68 + $40 * slot",
+      "offset": "+$20",
+      "size": 2,
+      "meaning": "Collision record word in the normal $86 data bank.",
+      "refs": [
+        "83E4C3"
+      ]
+    },
+    {
+      "base": "Regular $3A record, $0E68 + $40 * slot",
+      "offset": "+$27",
+      "size": 1,
+      "meaning": "One initial HP. Survival uses the low seven bits.",
+      "refs": [
+        "83E4A8",
+        "83E413",
+        "83E415"
+      ]
+    },
+    {
+      "base": "Regular $3A record, $0E68 + $40 * slot",
+      "offset": "+$33",
+      "size": 1,
+      "meaning": "Cached attribute bits 1 through 3 restored after the weapon scan and copied to children.",
+      "refs": [
+        "83E46C",
+        "83E475",
+        "83E42D",
+        "83E6D7",
+        "83E785"
+      ]
+    },
+    {
+      "base": "Regular $3A record, $0E68 + $40 * slot",
+      "offset": "+$34",
+      "size": 1,
+      "meaning": "Visit countdown reused for lift, takeoff, braking and pursuit.",
+      "refs": [
+        "83E4E7",
+        "83E520",
+        "83E556",
+        "83E5C0",
+        "83E614",
+        "83E7DE"
+      ]
+    },
+    {
+      "base": "Regular $3A record, $0E68 + $40 * slot",
+      "offset": "+$35",
+      "size": 1,
+      "meaning": "Independent 44-visit acceleration interval.",
+      "refs": [
+        "83E532",
+        "83E53B"
+      ]
+    },
+    {
+      "base": "Regular $3A record, $0E68 + $40 * slot",
+      "offset": "+$36",
+      "size": 1,
+      "meaning": "Original direction code 0 through 31. The unconditional first velocity read does not reload it.",
+      "refs": [
+        "83E693",
+        "83E695"
+      ]
+    },
+    {
+      "base": "Regular $3A record, $0E68 + $40 * slot",
+      "offset": "+$37",
+      "size": 1,
+      "meaning": "Pending turn. Later retargets suppress velocity replacement when set.",
+      "refs": [
+        "83E4B8",
+        "83E601",
+        "83E60F",
+        "83E61B",
+        "83E6AE",
+        "83E6C1"
+      ]
+    },
+    {
+      "base": "Regular $3A record, $0E68 + $40 * slot",
+      "offset": "+$38",
+      "size": 1,
+      "meaning": "Second copy of the unscaled direction code.",
+      "refs": [
+        "83E697"
+      ]
+    },
+    {
+      "base": "Regular $3A record, $0E68 + $40 * slot",
+      "offset": "+$39",
+      "size": 1,
+      "meaning": "Fragment loop index. One selects near, zero far. Exhaustion clears it immediately.",
+      "refs": [
+        "83E5EE",
+        "83E71E",
+        "83E769",
+        "83E770"
+      ]
+    },
+    {
+      "base": "Regular $3A record, $0E68 + $40 * slot",
+      "offset": "+$3C",
+      "size": 2,
+      "meaning": "Immutable integer X reference captured before motion.",
+      "refs": [
+        "83E4CC",
+        "83E7AC"
+      ]
+    },
+    {
+      "base": "ROM under DBR $86",
+      "offset": "$EE37",
+      "size": 128,
+      "meaning": "32 signed horizontal and upward word pairs in four-byte records. At byte offset $2C the pair is 409 and -307 before halving.",
+      "refs": [
+        "83E66E",
+        "83E67D"
+      ]
+    },
+    {
+      "base": "Small child, $1928 + $20 * slot",
+      "offset": "+$0A",
+      "size": 1,
+      "meaning": "ID $30 for a detached fragment or $31 for dust.",
+      "refs": [
+        "83E6D4",
+        "83E782"
+      ]
+    },
+    {
+      "base": "Small child, $1928 + $20 * slot",
+      "offset": "+$0B",
+      "size": 1,
+      "meaning": "Near and far selectors six and five respectively, zero for the dust subtype.",
+      "refs": [
+        "83E754",
+        "83E761",
+        "83E78C"
+      ]
+    },
+    {
+      "base": "Small child, $1928 + $20 * slot",
+      "offset": "+$1A",
+      "size": 2,
+      "meaning": "Fragment horizontal speed +128 or -128 subpixels per visit.",
+      "refs": [
+        "83E702",
+        "83E719"
+      ]
+    }
+  ],
+  "pointers": [
+    {
+      "at": "80F967",
+      "width": 2,
+      "bank": "80",
+      "target": "80FAE9",
+      "use": "80D55A",
+      "meaning": "Regular table word for ID $3A in bank $80."
+    },
+    {
+      "at": "83E444",
+      "width": 2,
+      "bank": "83",
+      "target": "83E450",
+      "use": "83E406",
+      "meaning": "Primary offset zero initializes the body."
+    },
+    {
+      "at": "83E446",
+      "width": 2,
+      "bank": "83",
+      "target": "83E4F0",
+      "use": "83E406",
+      "meaning": "Offset two performs ordinary lift."
+    },
+    {
+      "at": "83E448",
+      "width": 2,
+      "bank": "83",
+      "target": "83E514",
+      "use": "83E406",
+      "meaning": "Offset four dispatches takeoff."
+    },
+    {
+      "at": "83E44A",
+      "width": 2,
+      "bank": "83",
+      "target": "83E601",
+      "use": "83E406",
+      "meaning": "Offset six handles pursuit."
+    },
+    {
+      "at": "83E44C",
+      "width": 2,
+      "bank": "83",
+      "target": "83E631",
+      "use": "83E406",
+      "meaning": "Offset eight handles the marker-driven turn."
+    },
+    {
+      "at": "83E44E",
+      "width": 2,
+      "bank": "83",
+      "target": "83E663",
+      "use": "83E406",
+      "meaning": "Offset ten moves straight upward."
+    },
+    {
+      "at": "83E51A",
+      "width": 2,
+      "bank": "83",
+      "target": "83E520",
+      "use": "83E516",
+      "meaning": "Takeoff offset zero pauses."
+    },
+    {
+      "at": "83E51C",
+      "width": 2,
+      "bank": "83",
+      "target": "83E53B",
+      "use": "83E516",
+      "meaning": "Takeoff offset two accelerates."
+    },
+    {
+      "at": "83E51E",
+      "width": 2,
+      "bank": "83",
+      "target": "83E5C0",
+      "use": "83E516",
+      "meaning": "Takeoff offset four brakes and releases fragments."
+    },
+    {
+      "at": "80FAEA",
+      "width": 3,
+      "target": "83E404",
+      "use": "80FAE9",
+      "meaning": "Actor $3A entry."
+    },
+    {
+      "at": "83E451",
+      "width": 3,
+      "target": "82827D",
+      "use": "83E450",
+      "meaning": "Resolve the regular selector."
+    },
+    {
+      "at": "83E57C",
+      "width": 2,
+      "bank": "83",
+      "target": "83E775",
+      "use": "83E57B",
+      "meaning": "Dust request."
+    },
+    {
+      "at": "83E5F1",
+      "width": 2,
+      "bank": "83",
+      "target": "83E6C4",
+      "use": "83E5F0",
+      "meaning": "Fragment attempt loop."
+    },
+    {
+      "at": "83E5F4",
+      "width": 2,
+      "bank": "83",
+      "target": "83E68F",
+      "use": "83E5F3",
+      "meaning": "First aim."
+    },
+    {
+      "at": "83E5F7",
+      "width": 2,
+      "bank": "83",
+      "target": "83E66C",
+      "use": "83E5F6",
+      "meaning": "First velocity lookup uses the returned X unconditionally."
+    },
+    {
+      "at": "83E619",
+      "width": 2,
+      "bank": "83",
+      "target": "83E68F",
+      "use": "83E618",
+      "meaning": "Later retarget."
+    },
+    {
+      "at": "83E620",
+      "width": 2,
+      "bank": "83",
+      "target": "83E66C",
+      "use": "83E61F",
+      "meaning": "Later velocity lookup requires no pending turn."
+    },
+    {
+      "at": "83E623",
+      "width": 2,
+      "bank": "83",
+      "target": "83E7C9",
+      "use": "83E622",
+      "meaning": "Recompute the next interval."
+    },
+    {
+      "at": "83E62A",
+      "width": 2,
+      "bank": "83",
+      "target": "83E7A4",
+      "use": "83E629",
+      "meaning": "Check the home limit after motion."
+    },
+    {
+      "at": "83E690",
+      "width": 3,
+      "target": "84A07C",
+      "use": "83E68F",
+      "meaning": "Shared 32-direction aim service."
+    },
+    {
+      "at": "83E6A9",
+      "width": 3,
+      "target": "848F07",
+      "use": "83E6A8",
+      "meaning": "Opposing target on the left, changing X."
+    },
+    {
+      "at": "83E6BC",
+      "width": 3,
+      "target": "848F07",
+      "use": "83E6BB",
+      "meaning": "Opposing target on the right, changing X."
+    },
+    {
+      "at": "83E6C7",
+      "width": 3,
+      "target": "8282D3",
+      "use": "83E6C6",
+      "meaning": "Allocate small ID $30."
+    },
+    {
+      "at": "83E778",
+      "width": 3,
+      "target": "8282D3",
+      "use": "83E777",
+      "meaning": "Allocate small ID $31."
+    },
+    {
+      "at": "83E7B4",
+      "width": 3,
+      "target": "87A3EC",
+      "use": "83E7B3",
+      "meaning": "Shared distance comparison."
+    },
+    {
+      "at": "87E41D",
+      "width": 3,
+      "target": "828321",
+      "use": "87E41C",
+      "meaning": "Regular-pool allocation by the Igloo."
+    },
+    {
+      "at": "83E4C1",
+      "width": 2,
+      "bank": "86",
+      "target": "86D16A",
+      "use": "83E4C0",
+      "meaning": "Immediate pointer stored at actor +$20 for collision testing with DBR $86."
+    }
+  ],
+  "gaps": [
+    "X1TombotControl.Takeoff applies the saved angle even after a turn request. A leftward target when facing right selects a direction in 16 through 31, while the reviewed native first-turn path uses index 11. TurningWaitsForNativeMarkerAndKeepsItsPreviousVelocity captures the adapter velocity after release and checks retention without establishing its initial value.",
+    "The native fragment loop exits on first allocation failure. The managed controller emits both callbacks independently. When no slot frees between attempts the resulting child count can still agree.",
+    "Home distance uses unsigned subtraction and borrow. The managed signed-short difference can differ across the 16-bit wrap. For X = 0 and home = 65535 the native magnitude is 65535 while signed-short wrapping gives one. No reviewed placement establishes that boundary in play. The optional bit-7 Y test depends on scratch words not set by this caller.",
+    "The engine adapter uses its host index for scheduling phase. Native direct-page order, live activation, simultaneous pool pressure and display timing were not measured. Only the local USA 1.0 revision was checked."
+  ]
+}

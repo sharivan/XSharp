@@ -1,0 +1,1547 @@
+{
+  "id": "x2-shared-008707",
+  "game": "X2",
+  "title": "X2 shared transfer requests, seven-byte source lists and the $0500 queue",
+  "sources": [
+    "docs/parity/native-code/x2/x2-actor-chop-register.md",
+    "docs/parity/native-code/x2/x2-additional-checkpoints-06.md",
+    "docs/parity/native-code/x2/x2-pause-open.md",
+    "docs/parity/native-code/x2/x2-service-00d25a.md",
+    "docs/parity/native-code/x2/x2-service-7e219d.md",
+    "docs/parity/native-code/x2/x2-boot-scheduler.md",
+    "docs/parity/native-code/x2/x2-service-08c9b8.md"
+  ],
+  "blocks": [
+    {
+      "at": "008707",
+      "count": 5,
+      "m": 8,
+      "x": 8,
+      "role": "Long entry for callers with a private direct page",
+      "notes": {
+        "008707": "The reviewed long callers supply M8 and X8. REP widens only A.",
+        "008709": "Save the full caller direct page.",
+        "00870D": "Set D to zero for absolute low RAM scratch and the queue cursor. No DBR change occurs.",
+        "00870E": "Enter the near routine with A16 and the original byte selector in Y."
+      }
+    },
+    {
+      "at": "008711",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Long return",
+      "notes": {
+        "008711": "Restore D, changing N and Z but preserving the carry returned by $8713.",
+        "008712": "Return with M8 and X8. X is the new cursor, Y the current byte position in the list."
+      }
+    },
+    {
+      "at": "008713",
+      "count": 5,
+      "m": 16,
+      "x": 8,
+      "role": "Shared directory lookup",
+      "notes": {
+        "008713": "The wrapper arrives with A16. Direct callers can arrive with A8. All require byte indexes and D zero.",
+        "008715": "Y is already a byte offset into two-byte entries in the current data bank. Normal DBR $06 selects $06:9664 + Y.",
+        "008718": "Save a short pointer in the same data bank.",
+        "00871A": "This immediate has one operand byte. Y now indexes the selected list.",
+        "00871C": "Start X at the existing exclusive end, allowing successive calls to append."
+      }
+    },
+    {
+      "at": "00871E",
+      "count": 17,
+      "m": 16,
+      "x": 8,
+      "role": "Test a record and emit the first queue entry",
+      "notes": {
+        "00871E": "Force A16 and clear carry on each iteration. The helper relies on this carry input.",
+        "008720": "Read a word at the list base plus the byte cursor.",
+        "008725": "Stop on an odd low byte. A zero count is even and is not the sentinel.",
+        "008727": "Parse seven bytes. Return carry set only if the source crosses a bank with data still pending.",
+        "00872C": "First byte count, possibly shortened by the helper.",
+        "008731": "First destination is in VRAM words.",
+        "008736": "Install the source low word.",
+        "00873D": "Only the bank byte of the final lookahead word is used.",
+        "008742": "Each emitted entry sets VMAIN to $80.",
+        "008745": "Carry clear advances directly to the next eight-byte slot."
+      }
+    },
+    {
+      "at": "008747",
+      "count": 17,
+      "m": 8,
+      "x": 8,
+      "role": "Emit a continuation when the source spans banks",
+      "notes": {
+        "008747": "Discard the helper flag before adding eight.",
+        "008749": "Index arithmetic is eight-bit. There is no separate wrap guard between the two parts.",
+        "00874C": "Clear carry for the later common advance.",
+        "008750": "Install the residual byte count.",
+        "008755": "Install the adjusted VRAM word destination.",
+        "00875B": "Resume at low address $8000.",
+        "008763": "Increment the original bank in byte mode.",
+        "008768": "Store $80 at the new slot header."
+      }
+    },
+    {
+      "at": "00876B",
+      "count": 7,
+      "m": 8,
+      "x": 8,
+      "role": "Advance and publish",
+      "notes": {
+        "00876C": "Both paths reach ADC with carry clear. Add eight to the current byte cursor.",
+        "00876F": "Carry clear loops with A8. Carry set finishes immediately with the wrapped cursor.",
+        "008771": "The odd-marker exit arrives with A16 and carry clear. Both exits force byte widths.",
+        "008773": "Publish X to the exclusive end cursor only at this common return."
+      }
+    },
+    {
+      "at": "008776",
+      "count": 27,
+      "m": 16,
+      "x": 8,
+      "role": "Decode the source record and split a crossing",
+      "notes": {
+        "008776": "Save the original byte count L.",
+        "00877A": "Read the word destination at list offset two.",
+        "008780": "Read the source address S at offset four.",
+        "008786": "Read the bank and the following byte together. Only the low byte becomes the bank.",
+        "00878A": "Increment once here for a net advance of seven.",
+        "00878D": "Add S + L in 16 bits with the clear carry from $871E.",
+        "00878F": "No carry means a single descriptor.",
+        "008791": "A carry with zero result means an exact end at $10000 and also needs only one.",
+        "008793": "The wrapped nonzero sum R is the second byte count.",
+        "008798": "With carry still set this computes L minus R, the first count.",
+        "00879C": "Divide by two, preserving a possible odd low bit as carry.",
+        "00879D": "Add the original VRAM address and that carry, rounding the byte count up to words.",
+        "00879F": "Save the continuation destination.",
+        "0087A1": "Signal a split only to the local emitter."
+      }
+    },
+    {
+      "at": "0087A3",
+      "count": 2,
+      "m": 16,
+      "x": 8,
+      "role": "Single descriptor return",
+      "notes": {
+        "0087A3": "Both the ordinary and exact-boundary cases explicitly clear carry."
+      }
+    },
+    {
+      "at": "298024",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Chop Register opening offset",
+      "notes": {
+        "298024": "Read the even substate from the actor.",
+        "298026": "Use bank $29 words at $8029, independently of the eventual Y transfer selectors."
+      }
+    },
+    {
+      "at": "298037",
+      "count": 8,
+      "m": 8,
+      "x": 8,
+      "role": "Opening position gate",
+      "notes": {
+        "29803C": "Compare the player X word against $0E20.",
+        "29803F": "The borrow path leaves before the opening transfer.",
+        "29804A": "Save one of the current bounds."
+      }
+    },
+    {
+      "at": "298099",
+      "count": 19,
+      "m": 8,
+      "x": 8,
+      "role": "Opening first half",
+      "notes": {
+        "298099": "Byte selector $A2 reads the $7F:D000 source descriptor.",
+        "29809B": "Append one $0800-byte request for VRAM word $0800.",
+        "29809F": "Reload A instead of using the queue cursor or the returned flags.",
+        "2980B6": "Initialize the actor byte to $20.",
+        "2980C6": "Finish the local zero stores before calling the next helper."
+      }
+    },
+    {
+      "at": "2980C9",
+      "count": 12,
+      "m": 8,
+      "x": 8,
+      "role": "Enable opening second half",
+      "notes": {
+        "2980D3": "Save the actor X word.",
+        "2980D7": "Save the actor Y word.",
+        "2980DE": "Advance the opening substate from zero to two."
+      }
+    },
+    {
+      "at": "2980E3",
+      "count": 7,
+      "m": 8,
+      "x": 8,
+      "role": "Opening second half and timer",
+      "notes": {
+        "2980E3": "Selector $A4 reads the adjacent source starting at $7F:D800.",
+        "2980E5": "Append $0800 bytes at VRAM word $0C00. The direct page is restored before the next write.",
+        "2980EB": "Load actor +$17 with $7E even if the queue cursor wrapped.",
+        "2980ED": "Two increments select substate $04."
+      }
+    },
+    {
+      "at": "2980F2",
+      "count": 8,
+      "m": 8,
+      "x": 8,
+      "role": "Opening countdown boundary",
+      "notes": {
+        "2980F2": "Decrement the byte before the test.",
+        "2980F4": "With no other writes the transition occurs on the 126th execution of this state.",
+        "2980F6": "Advance from $04 to $06.",
+        "2980FC": "Seed the next byte with $FA."
+      }
+    },
+    {
+      "at": "02D4BF",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Stage 06 setup offset",
+      "notes": {
+        "02D4BF": "Select the substate from the current event slot.",
+        "02D4C1": "Read a bank $02 word at $D4C4 plus this unscaled byte."
+      }
+    },
+    {
+      "at": "02D4E5",
+      "count": 22,
+      "m": 8,
+      "x": 8,
+      "role": "Stage 06 first half",
+      "notes": {
+        "02D4E5": "Selector $A6 uses the same $7F:D000 and size as $A2 but targets VRAM word $3000.",
+        "02D4E7": "Queue the first half.",
+        "02D4EB": "Switch to A16 after the call.",
+        "02D4F0": "Begin writing separate setup words.",
+        "02D506": "Place X one page beyond the reference.",
+        "02D518": "Select offset two for the next dispatch."
+      }
+    },
+    {
+      "at": "02D51B",
+      "count": 5,
+      "m": 8,
+      "x": 8,
+      "role": "Stage 06 second half",
+      "notes": {
+        "02D51B": "Selector $A8 uses $7F:D800 with destination word $3400.",
+        "02D51D": "Queue the adjacent $0800 bytes.",
+        "02D523": "Write substate four to the restored event page without testing carry."
+      }
+    },
+    {
+      "at": "02D526",
+      "count": 5,
+      "m": 8,
+      "x": 8,
+      "role": "Stage 06 setup completion",
+      "notes": {
+        "02D526": "The next dispatch calls the common event helper.",
+        "02D52C": "Change the primary state.",
+        "02D52E": "Clear the setup offset."
+      }
+    },
+    {
+      "at": "00C12B",
+      "count": 24,
+      "m": 8,
+      "x": 8,
+      "role": "Pause entry after the block moves",
+      "notes": {
+        "00C12D": "Save the normal data bank before two MVN instructions.",
+        "00C143": "Copy seven $20-byte working slots into the save area.",
+        "00C146": "Restore DBR before the directory lookup.",
+        "00C147": "Restore byte widths for selector $14.",
+        "00C14B": "Append $0400 bytes from $2D:8000 to VRAM word $7E00.",
+        "00C14F": "Resume by clearing the second byte of each working slot.",
+        "00C161": "This is the seventh clear.",
+        "00C166": "Select pause state two on the restored direct page."
+      }
+    },
+    {
+      "at": "00CB7E",
+      "count": 14,
+      "m": 8,
+      "x": 8,
+      "role": "Pause close weapon selection",
+      "notes": {
+        "00CB83": "An unchanged choice goes directly to common cleanup.",
+        "00CB85": "A changed choice runs the cleanup helper before range validation.",
+        "00CB8C": "Reject offsets at or above $16.",
+        "00CB8E": "Commit the accepted offset.",
+        "00CB93": "Selection zero skips just the transfer request.",
+        "00CB96": "Add $3E to the even weapon offset. The normal nonzero span $02 through $14 supplies Y from $40 through $52.",
+        "00CB99": "Append the selected list. This path does not check the return carry."
+      }
+    },
+    {
+      "at": "00CB9D",
+      "count": 17,
+      "m": 8,
+      "x": 8,
+      "role": "Post-selection state",
+      "notes": {
+        "00CB9D": "Reload X after the queue helper.",
+        "00CBA3": "The next service adds $40 independently of the $3E used above.",
+        "00CBA6": "Issue that separate request.",
+        "00CBB5": "Index the limit table with half the selection.",
+        "00CBB8": "Commit the new limit.",
+        "00CBBB": "Clear the active count.",
+        "00CBC3": "Set bit $40 before common cleanup."
+      }
+    },
+    {
+      "at": "00CBC6",
+      "count": 9,
+      "m": 8,
+      "x": 8,
+      "role": "Common pause close tail",
+      "notes": {
+        "00CBC8": "Re-read the equipped weapon even when the selection was rejected.",
+        "00CBCF": "Form the separate word selector $0100 plus that byte.",
+        "00CBD7": "Narrow both widths before returning."
+      }
+    },
+    {
+      "at": "00D2AF",
+      "count": 10,
+      "m": 8,
+      "x": 16,
+      "role": "Index width on the copy path",
+      "notes": {
+        "00D2B2": "The no-copy branch can retain 16-bit indexes at $D2C6.",
+        "00D2B4": "Save DBR around the copy.",
+        "00D2C0": "Copy $0220 bytes from $00:6000 into $7F:C040.",
+        "00D2C3": "The copy path explicitly sets byte indexes.",
+        "00D2C5": "Restore the data bank."
+      }
+    },
+    {
+      "at": "00D2C6",
+      "count": 17,
+      "m": 8,
+      "x": 8,
+      "role": "Optional command before selector $A0",
+      "notes": {
+        "00D2C9": "A zero request skips the command and the list. This test works with either incoming index width.",
+        "00D2CB": "Consume the request before preparing the two arguments.",
+        "00D2E8": "One-byte index immediates require the narrow path here.",
+        "00D2EC": "Call the RAM copy of the command routine.",
+        "00D2F0": "Use byte selector $A0.",
+        "00D2F2": "Append $0A00 bytes from $00:6000 to VRAM word zero."
+      }
+    },
+    {
+      "at": "00D2F6",
+      "count": 10,
+      "m": 8,
+      "x": 8,
+      "role": "Resume with word counter cleanup",
+      "notes": {
+        "00D2F6": "Force both widths to sixteen regardless of the request path.",
+        "00D2FA": "Store the previous reservation.",
+        "00D304": "The final clear overlaps the high byte of the preceding word.",
+        "00D308": "Restore the status saved by the outer routine."
+      }
+    },
+    {
+      "at": "00CE41",
+      "count": 8,
+      "m": 8,
+      "x": 8,
+      "role": "Command routine relocation",
+      "notes": {
+        "00CE43": "Start at byte index $014E.",
+        "00CE46": "Read the ROM image beginning at $00:CCF2.",
+        "00CE4A": "Copy $014F bytes to $7E:2680. The call at $00D2EC uses that RAM bank.",
+        "00CE51": "Restore byte indexes."
+      }
+    },
+    {
+      "at": "00AC95",
+      "count": 20,
+      "m": 8,
+      "x": 8,
+      "role": "Selection-based caller outside pause",
+      "notes": {
+        "00AC98": "Read a byte indexed by $0D57 under normal DBR.",
+        "00AC9D": "Store the value plus two in +$33.",
+        "00ACA8": "The list selector uses another $3E bias.",
+        "00ACAB": "Request the selected list.",
+        "00ACB2": "Reinstall player D $09D8.",
+        "00ACB7": "Index the selection limit by half the player value."
+      }
+    },
+    {
+      "at": "08BF6A",
+      "count": 14,
+      "m": 8,
+      "x": 8,
+      "role": "Another player selection producer",
+      "notes": {
+        "08BF6D": "Add $3E to player +$33 before the long call.",
+        "08BF70": "This path uses the same weapon list directory as pause close.",
+        "08BF7A": "Add $20 to $1F38 after appending. The nonempty queue consumer later clears this byte.",
+        "08BF84": "Update the local limit from $AF56."
+      }
+    },
+    {
+      "at": "02E52A",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Caller with selector $0E",
+      "notes": {
+        "02E52A": "Select a single descriptor of $0900 bytes.",
+        "02E530": "Return directly after the request."
+      }
+    },
+    {
+      "at": "08A6BF",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Caller with selector $04",
+      "notes": {
+        "08A6C1": "Request two entries totaling $0240 bytes.",
+        "08A6C5": "Reset scratch $0000 after the parser has finished."
+      }
+    },
+    {
+      "at": "08B46A",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Caller with selector $1A",
+      "notes": {
+        "08B46C": "Request the two-record list at $06:976F.",
+        "08B470": "Proceed to a local helper."
+      }
+    },
+    {
+      "at": "08BFD0",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Caller with selector $16",
+      "notes": {
+        "08BFD2": "Request the two-record list at $06:9758.",
+        "08BFD6": "Request a separate small slot after the transfer call. The allocator returns X16."
+      }
+    },
+    {
+      "at": "08BFDA",
+      "count": 6,
+      "m": 8,
+      "x": 16,
+      "role": "Status after the separate allocation",
+      "notes": {
+        "08BFDA": "This branch tests the allocation result, independent of the preceding transfer.",
+        "08BFE1": "Write class $10 only on success.",
+        "08BFE6": "Set parameter $22."
+      }
+    },
+    {
+      "at": "2AD176",
+      "count": 6,
+      "m": 8,
+      "x": 8,
+      "role": "Another first half using $A2",
+      "notes": {
+        "2AD178": "The $A2 request matches the first Chop Register list.",
+        "2AD17E": "Reload $00CF after queueing.",
+        "2AD183": "Set $00CE to nine as well."
+      }
+    },
+    {
+      "at": "2AD1A6",
+      "count": 7,
+      "m": 8,
+      "x": 8,
+      "role": "Timed caller for the matching $A4 half",
+      "notes": {
+        "2AD1A8": "Nonzero after decrement bypasses the request.",
+        "2AD1AC": "The zero transition requests $A4.",
+        "2AD1B0": "Advance the local offset by two."
+      }
+    },
+    {
+      "at": "02B0C7",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Weapon tail transfer",
+      "notes": {
+        "02B0C7": "Selector $4E is also an entry of the weapon selection family.",
+        "02B0C9": "A long jump reuses the existing long return address. The wrapper returns to the weapon bridge."
+      }
+    },
+    {
+      "at": "008A42",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Near producer for selector $0E",
+      "notes": {
+        "008A42": "Load the byte offset directly.",
+        "008A44": "Bypass the D-saving wrapper. This path relies on D already zero.",
+        "008A47": "Continue through $815F without checking carry."
+      }
+    },
+    {
+      "at": "00926C",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Near producer for selector $12",
+      "notes": {
+        "00926C": "Load the byte offset directly.",
+        "00926E": "Bypass the D-saving wrapper. This path relies on D already zero.",
+        "009271": "Continue through $815F without checking carry."
+      }
+    },
+    {
+      "at": "00C491",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Near producer for selector $00",
+      "notes": {
+        "00C491": "Load the byte offset directly.",
+        "00C493": "Bypass the D-saving wrapper. This path relies on D already zero.",
+        "00C496": "Continue through $815F without checking carry."
+      }
+    },
+    {
+      "at": "00E6BD",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Near producer for selector $0E",
+      "notes": {
+        "00E6BD": "Load the byte offset directly.",
+        "00E6BF": "Bypass the D-saving wrapper. This path relies on D already zero.",
+        "00E6C2": "Continue through $815F without checking carry."
+      }
+    },
+    {
+      "at": "00801A",
+      "count": 18,
+      "m": 8,
+      "x": 8,
+      "role": "Bank setup and interrupt relocation",
+      "notes": {
+        "00801D": "Use DBR $08 for the source copy.",
+        "008027": "Round the last source index down to $05DC.",
+        "00802B": "Read words from ROM $08:8000 through $08:85DD.",
+        "00802E": "Write them to $7E:2000 through $7E:25DD.",
+        "008034": "Decrement by two until the index becomes negative.",
+        "008036": "Restore byte widths after the word loop.",
+        "00803B": "Install ordinary DBR $06, the bank used by the $9664 directory."
+      }
+    },
+    {
+      "at": "088007",
+      "count": 6,
+      "m": 16,
+      "x": 16,
+      "role": "Interrupt direct page and bank setup",
+      "notes": {
+        "088007": "The interrupt prologue has widened A and indexes by this point. The ROM location executes at $7E:2007.",
+        "08800A": "Set D to zero.",
+        "088010": "Set DBR to $06."
+      }
+    },
+    {
+      "at": "088239",
+      "count": 29,
+      "m": 8,
+      "x": 8,
+      "role": "Channel-zero consumer at runtime $7E:2239",
+      "notes": {
+        "08823B": "A zero end cursor bypasses this queue and the $1F38 clear.",
+        "08823F": "Select destination port $18.",
+        "088244": "Set channel mode one.",
+        "088247": "Begin at the first queue record.",
+        "08824C": "Copy the control byte to VMAIN.",
+        "08824F": "Force word A and clear carry before the descriptor fields.",
+        "088254": "Send the word destination to VMADD.",
+        "08825A": "Install the full byte count.",
+        "088260": "Install the source low word.",
+        "088268": "Supply the explicit bank byte.",
+        "08826D": "Start channel zero after populating the registers.",
+        "088271": "Restore the eight-byte stride in byte mode.",
+        "088273": "This carry branch targets itself at runtime $7E:2273. An aligned nonzero end is reached before wrap.",
+        "088278": "Continue until X equals the exclusive end.",
+        "08827A": "A completed nonempty queue resets the cursor.",
+        "08827C": "Also clear the byte updated by the player-selection caller."
+      }
+    }
+  ],
+  "fields": [
+    {
+      "base": "ROM bank $06",
+      "offset": "$9664",
+      "size": 170,
+      "meaning": "85 consecutive little-endian words for even offsets zero through $A8. The first list begins at $970E immediately after the directory. The instruction enforces neither range nor alignment.",
+      "refs": [
+        "008715",
+        "008718"
+      ]
+    },
+    {
+      "base": "Source record in DBR $06, stride seven",
+      "offset": "+$00",
+      "size": 2,
+      "meaning": "Even byte count. Bit zero set terminates the list, so the final marker requires only one byte even though the load reads two.",
+      "refs": [
+        "008720",
+        "008722",
+        "008725",
+        "008776"
+      ]
+    },
+    {
+      "base": "Source record in DBR $06, stride seven",
+      "offset": "+$02",
+      "size": 2,
+      "meaning": "VRAM word destination. It advances by words when a source transfer splits.",
+      "refs": [
+        "00877A",
+        "00877C",
+        "00879D"
+      ]
+    },
+    {
+      "base": "Source record in DBR $06, stride seven",
+      "offset": "+$04",
+      "size": 2,
+      "meaning": "Source low word, used both in the output and in the boundary test.",
+      "refs": [
+        "008780",
+        "008782",
+        "00878B",
+        "00878D"
+      ]
+    },
+    {
+      "base": "Source record in DBR $06, stride seven",
+      "offset": "+$06",
+      "size": 1,
+      "meaning": "Source bank. The wide read includes the next byte but Y advances by one here.",
+      "refs": [
+        "008786",
+        "008788",
+        "00878A",
+        "00873B"
+      ]
+    },
+    {
+      "base": "Low RAM",
+      "offset": "$0000",
+      "size": 2,
+      "meaning": "Input byte count, replaced by the first chunk length only when split.",
+      "refs": [
+        "008776",
+        "00879A",
+        "00872A"
+      ]
+    },
+    {
+      "base": "Low RAM",
+      "offset": "$0002",
+      "size": 2,
+      "meaning": "Nonzero remainder on the split path only. Other paths do not need to clear it.",
+      "refs": [
+        "008793",
+        "00874E"
+      ]
+    },
+    {
+      "base": "Low RAM",
+      "offset": "$0010",
+      "size": 2,
+      "meaning": "Short pointer to the selected list. Indirect reads use DBR, with byte cursor Y.",
+      "refs": [
+        "008718",
+        "008720",
+        "00877A"
+      ]
+    },
+    {
+      "base": "Low RAM",
+      "offset": "$0014",
+      "size": 2,
+      "meaning": "Original VRAM word destination.",
+      "refs": [
+        "00877C",
+        "00872F",
+        "00879D"
+      ]
+    },
+    {
+      "base": "Low RAM",
+      "offset": "$0018",
+      "size": 2,
+      "meaning": "Original source address within the bank.",
+      "refs": [
+        "008782",
+        "00878B",
+        "008734"
+      ]
+    },
+    {
+      "base": "Low RAM",
+      "offset": "$001A",
+      "size": 2,
+      "meaning": "Low byte is the source bank. The high byte is overwritten by lookahead and ignored.",
+      "refs": [
+        "008788",
+        "00873B",
+        "008760"
+      ]
+    },
+    {
+      "base": "Low RAM",
+      "offset": "$001C",
+      "size": 2,
+      "meaning": "Second VRAM word destination if the source crosses the bank.",
+      "refs": [
+        "00879F",
+        "008753"
+      ]
+    },
+    {
+      "base": "Low RAM",
+      "offset": "$00A4",
+      "size": 1,
+      "meaning": "Exclusive end offset for the shared eight-byte queue. Zero means empty to the consumer. Starting at zero, 31 entries leave $F8. A 32nd complete entry wraps publication to zero.",
+      "refs": [
+        "00871C",
+        "008773",
+        "088239",
+        "088276",
+        "08827A"
+      ]
+    },
+    {
+      "base": "Low RAM",
+      "offset": "$1F38",
+      "size": 1,
+      "meaning": "The player selection path adds $20. The nonempty queue drain clears it.",
+      "refs": [
+        "08BF74",
+        "08BF7A",
+        "08827C"
+      ]
+    },
+    {
+      "base": "Queue $0500 + X, stride eight",
+      "offset": "+$00",
+      "size": 1,
+      "meaning": "VMAIN control byte $80 forwarded to $2115.",
+      "refs": [
+        "008742",
+        "008768",
+        "088249",
+        "08824C"
+      ]
+    },
+    {
+      "base": "Queue $0500 + X, stride eight",
+      "offset": "+$01",
+      "size": 2,
+      "meaning": "VRAM destination word forwarded to $2116.",
+      "refs": [
+        "008731",
+        "008755",
+        "088251",
+        "088254"
+      ]
+    },
+    {
+      "base": "Queue $0500 + X, stride eight",
+      "offset": "+$03",
+      "size": 2,
+      "meaning": "Byte length forwarded to $4305.",
+      "refs": [
+        "00872C",
+        "008750",
+        "088257",
+        "08825A"
+      ]
+    },
+    {
+      "base": "Queue $0500 + X, stride eight",
+      "offset": "+$05",
+      "size": 2,
+      "meaning": "Source word forwarded to $4302. The continuation starts at $8000.",
+      "refs": [
+        "008736",
+        "00875B",
+        "08825D",
+        "088260"
+      ]
+    },
+    {
+      "base": "Queue $0500 + X, stride eight",
+      "offset": "+$07",
+      "size": 1,
+      "meaning": "Source bank forwarded to $4304. A continuation increments this byte.",
+      "refs": [
+        "00873D",
+        "008763",
+        "088265",
+        "088268"
+      ]
+    },
+    {
+      "base": "Chop Register",
+      "offset": "+$02",
+      "size": 1,
+      "meaning": "Opening offset. $02 selects transfer $A4 and advances to $04 for the wait.",
+      "refs": [
+        "298024",
+        "2980ED",
+        "2980EF",
+        "2980F6"
+      ]
+    },
+    {
+      "base": "Chop Register",
+      "offset": "+$17",
+      "size": 1,
+      "meaning": "The second transfer seeds a 126-decrement delay. The slot page has already been restored.",
+      "refs": [
+        "2980EB",
+        "2980F2",
+        "2980F4"
+      ]
+    },
+    {
+      "base": "Stage 06 event slot",
+      "offset": "+$02",
+      "size": 1,
+      "meaning": "The setup advances to $02 after $A6 and to $04 after $A8.",
+      "refs": [
+        "02D4BF",
+        "02D518",
+        "02D523",
+        "02D52E"
+      ]
+    },
+    {
+      "base": "Pause page $1ED8",
+      "offset": "+$0A",
+      "size": 1,
+      "meaning": "The pause cursor supplies an even weapon offset. Zero bypasses the list and values at or above $16 fail the weapon test.",
+      "refs": [
+        "00CB81",
+        "00CB88",
+        "00CB8A",
+        "00CB93",
+        "00CB96"
+      ]
+    },
+    {
+      "base": "Low RAM",
+      "offset": "$1F6C",
+      "size": 1,
+      "meaning": "One-shot request consumed before the RAM command and transfer selector $A0.",
+      "refs": [
+        "00D2C6",
+        "00D2C9",
+        "00D2CB"
+      ]
+    }
+  ],
+  "pointers": [
+    {
+      "at": "00870F",
+      "use": "00870E",
+      "target": "008713",
+      "width": 2,
+      "bank": "00",
+      "meaning": "Near call in program bank $00 after saving and zeroing D."
+    },
+    {
+      "at": "008728",
+      "use": "008727",
+      "target": "008776",
+      "width": 2,
+      "bank": "00",
+      "meaning": "Near helper for a seven-byte entry. Its return carry controls the continuation."
+    },
+    {
+      "at": "298029",
+      "use": "298026",
+      "target": "298037",
+      "width": 2,
+      "bank": "29",
+      "meaning": "Opening setup containing the $A2 request."
+    },
+    {
+      "at": "29802B",
+      "use": "298026",
+      "target": "2980E3",
+      "width": 2,
+      "bank": "29",
+      "meaning": "Substate $02 requests $A4."
+    },
+    {
+      "at": "29802D",
+      "use": "298026",
+      "target": "2980F2",
+      "width": 2,
+      "bank": "29",
+      "meaning": "Substate $04 decrements the newly seeded timer."
+    },
+    {
+      "at": "02D4C4",
+      "use": "02D4C1",
+      "target": "02D4CA",
+      "width": 2,
+      "bank": "02",
+      "meaning": "Offset zero selects the setup containing the $A6 call."
+    },
+    {
+      "at": "02D4C6",
+      "use": "02D4C1",
+      "target": "02D51B",
+      "width": 2,
+      "bank": "02",
+      "meaning": "Offset two selects the $A8 call."
+    },
+    {
+      "at": "02D4C8",
+      "use": "02D4C1",
+      "target": "02D526",
+      "width": 2,
+      "bank": "02",
+      "meaning": "Offset four completes the setup after the second request."
+    },
+    {
+      "at": "008A45",
+      "use": "008A44",
+      "target": "008713",
+      "width": 2,
+      "bank": "00",
+      "meaning": "Direct bank $00 entry into the parser."
+    },
+    {
+      "at": "008A48",
+      "use": "008A47",
+      "target": "00815F",
+      "width": 2,
+      "bank": "00",
+      "meaning": "Common follow-up call after the near parser."
+    },
+    {
+      "at": "00926F",
+      "use": "00926E",
+      "target": "008713",
+      "width": 2,
+      "bank": "00",
+      "meaning": "Direct bank $00 entry into the parser."
+    },
+    {
+      "at": "009272",
+      "use": "009271",
+      "target": "00815F",
+      "width": 2,
+      "bank": "00",
+      "meaning": "Common follow-up call after the near parser."
+    },
+    {
+      "at": "00C494",
+      "use": "00C493",
+      "target": "008713",
+      "width": 2,
+      "bank": "00",
+      "meaning": "Direct bank $00 entry into the parser."
+    },
+    {
+      "at": "00C497",
+      "use": "00C496",
+      "target": "00815F",
+      "width": 2,
+      "bank": "00",
+      "meaning": "Common follow-up call after the near parser."
+    },
+    {
+      "at": "00E6C0",
+      "use": "00E6BF",
+      "target": "008713",
+      "width": 2,
+      "bank": "00",
+      "meaning": "Direct bank $00 entry into the parser."
+    },
+    {
+      "at": "00E6C3",
+      "use": "00E6C2",
+      "target": "00815F",
+      "width": 2,
+      "bank": "00",
+      "meaning": "Common follow-up call after the near parser."
+    },
+    {
+      "at": "2980E6",
+      "use": "2980E5",
+      "target": "008707",
+      "width": 3,
+      "bank": "00",
+      "meaning": "Chop Register selector $A4. Three-byte operand targets program bank $00."
+    },
+    {
+      "at": "02D51E",
+      "use": "02D51D",
+      "target": "008707",
+      "width": 3,
+      "bank": "00",
+      "meaning": "Stage 06 selector $A8. Three-byte operand targets program bank $00."
+    },
+    {
+      "at": "00C14C",
+      "use": "00C14B",
+      "target": "008707",
+      "width": 3,
+      "bank": "00",
+      "meaning": "Pause-open selector $14. Three-byte operand targets program bank $00."
+    },
+    {
+      "at": "00CB9A",
+      "use": "00CB99",
+      "target": "008707",
+      "width": 3,
+      "bank": "00",
+      "meaning": "Changed nonzero weapon selection plus $3E. Three-byte operand targets program bank $00."
+    },
+    {
+      "at": "00D2F3",
+      "use": "00D2F2",
+      "target": "008707",
+      "width": 3,
+      "bank": "00",
+      "meaning": "Optional command selector $A0. Three-byte operand targets program bank $00."
+    },
+    {
+      "at": "29809C",
+      "use": "29809B",
+      "target": "008707",
+      "width": 3,
+      "bank": "00",
+      "meaning": "Chop Register selector $A2. Three-byte operand targets program bank $00."
+    },
+    {
+      "at": "02D4E8",
+      "use": "02D4E7",
+      "target": "008707",
+      "width": 3,
+      "bank": "00",
+      "meaning": "Stage 06 selector $A6. Three-byte operand targets program bank $00."
+    },
+    {
+      "at": "00ACAC",
+      "use": "00ACAB",
+      "target": "008707",
+      "width": 3,
+      "bank": "00",
+      "meaning": "Selection byte plus $3E. Three-byte operand targets program bank $00."
+    },
+    {
+      "at": "08BF71",
+      "use": "08BF70",
+      "target": "008707",
+      "width": 3,
+      "bank": "00",
+      "meaning": "Player selection plus $3E. Three-byte operand targets program bank $00."
+    },
+    {
+      "at": "02E52D",
+      "use": "02E52C",
+      "target": "008707",
+      "width": 3,
+      "bank": "00",
+      "meaning": "Selector $0E. Three-byte operand targets program bank $00."
+    },
+    {
+      "at": "08A6C2",
+      "use": "08A6C1",
+      "target": "008707",
+      "width": 3,
+      "bank": "00",
+      "meaning": "Selector $04. Three-byte operand targets program bank $00."
+    },
+    {
+      "at": "08B46D",
+      "use": "08B46C",
+      "target": "008707",
+      "width": 3,
+      "bank": "00",
+      "meaning": "Selector $1A. Three-byte operand targets program bank $00."
+    },
+    {
+      "at": "08BFD3",
+      "use": "08BFD2",
+      "target": "008707",
+      "width": 3,
+      "bank": "00",
+      "meaning": "Selector $16. Three-byte operand targets program bank $00."
+    },
+    {
+      "at": "2AD179",
+      "use": "2AD178",
+      "target": "008707",
+      "width": 3,
+      "bank": "00",
+      "meaning": "Additional selector $A2 caller. Three-byte operand targets program bank $00."
+    },
+    {
+      "at": "2AD1AD",
+      "use": "2AD1AC",
+      "target": "008707",
+      "width": 3,
+      "bank": "00",
+      "meaning": "Additional selector $A4 caller. Three-byte operand targets program bank $00."
+    },
+    {
+      "at": "02B0CA",
+      "use": "02B0C9",
+      "target": "008707",
+      "width": 3,
+      "bank": "00",
+      "meaning": "Tail jump using selector $4E. Three-byte operand targets program bank $00."
+    },
+    {
+      "at": "2980FF",
+      "use": "2980FE",
+      "target": "298534",
+      "width": 2,
+      "bank": "29",
+      "meaning": "Called after the opening countdown reaches zero."
+    },
+    {
+      "at": "02D527",
+      "use": "02D526",
+      "target": "04CB8E",
+      "width": 3,
+      "bank": "04",
+      "meaning": "Stage 06 setup completion."
+    },
+    {
+      "at": "00CB86",
+      "use": "00CB85",
+      "target": "00CBDA",
+      "width": 2,
+      "bank": "00",
+      "meaning": "Changed selection cleanup."
+    },
+    {
+      "at": "00CBA7",
+      "use": "00CBA6",
+      "target": "018000",
+      "width": 3,
+      "bank": "01",
+      "meaning": "Independent selection plus $40 request."
+    },
+    {
+      "at": "00CBAE",
+      "use": "00CBAD",
+      "target": "08DF21",
+      "width": 3,
+      "bank": "08",
+      "meaning": "Post-selection update."
+    },
+    {
+      "at": "00CBD4",
+      "use": "00CBD3",
+      "target": "018011",
+      "width": 3,
+      "bank": "01",
+      "meaning": "Word-selector follow-up."
+    },
+    {
+      "at": "00D2ED",
+      "use": "00D2EC",
+      "target": "7E2680",
+      "width": 3,
+      "bank": "7E",
+      "meaning": "Runtime command entry copied from $00:CCF2."
+    },
+    {
+      "at": "08BFD7",
+      "use": "08BFD6",
+      "target": "00DA97",
+      "width": 3,
+      "bank": "00",
+      "meaning": "Independent small-slot reservation."
+    },
+    {
+      "at": "069664",
+      "use": "008715",
+      "target": "06970E",
+      "width": 2,
+      "bank": "06",
+      "meaning": "Byte selector $00. One request for $2E00 bytes from $7F:0000 to VRAM word $1100."
+    },
+    {
+      "at": "069666",
+      "use": "008715",
+      "target": "069716",
+      "width": 2,
+      "bank": "06",
+      "meaning": "Byte selector $02. The first byte is already the terminator."
+    },
+    {
+      "at": "069668",
+      "use": "008715",
+      "target": "069717",
+      "width": 2,
+      "bank": "06",
+      "meaning": "Byte selector $04. 2 records totaling $0240 bytes, advancing a nonwrapping cursor by $10."
+    },
+    {
+      "at": "06966A",
+      "use": "008715",
+      "target": "069727",
+      "width": 2,
+      "bank": "06",
+      "meaning": "Byte selector $06. One request for $0800 bytes from $7F:D000 to VRAM word $0800."
+    },
+    {
+      "at": "06966C",
+      "use": "008715",
+      "target": "06972F",
+      "width": 2,
+      "bank": "06",
+      "meaning": "Byte selector $08. The first byte is already the terminator."
+    },
+    {
+      "at": "06966E",
+      "use": "008715",
+      "target": "069730",
+      "width": 2,
+      "bank": "06",
+      "meaning": "Byte selector $0A. One request for $0800 bytes from $7F:0000 to VRAM word $5800."
+    },
+    {
+      "at": "069670",
+      "use": "008715",
+      "target": "069726",
+      "width": 2,
+      "bank": "06",
+      "meaning": "Byte selector $0C. The first byte is already the terminator."
+    },
+    {
+      "at": "069672",
+      "use": "008715",
+      "target": "069738",
+      "width": 2,
+      "bank": "06",
+      "meaning": "Byte selector $0E. One request for $0900 bytes from $2B:C1A0 to VRAM word $0000."
+    },
+    {
+      "at": "069674",
+      "use": "008715",
+      "target": "069740",
+      "width": 2,
+      "bank": "06",
+      "meaning": "Byte selector $10. One request for $1000 bytes from $7F:D000 to VRAM word $5000."
+    },
+    {
+      "at": "069676",
+      "use": "008715",
+      "target": "069748",
+      "width": 2,
+      "bank": "06",
+      "meaning": "Byte selector $12. One request for $0800 bytes from $2B:D2A0 to VRAM word $5800."
+    },
+    {
+      "at": "069678",
+      "use": "008715",
+      "target": "069750",
+      "width": 2,
+      "bank": "06",
+      "meaning": "Byte selector $14. One request for $0400 bytes from $2D:8000 to VRAM word $7E00."
+    },
+    {
+      "at": "06967A",
+      "use": "008715",
+      "target": "069758",
+      "width": 2,
+      "bank": "06",
+      "meaning": "Byte selector $16. 2 records totaling $0140 bytes, advancing a nonwrapping cursor by $10."
+    },
+    {
+      "at": "06967C",
+      "use": "008715",
+      "target": "069767",
+      "width": 2,
+      "bank": "06",
+      "meaning": "Byte selector $18. One request for $0800 bytes from $7F:0000 to VRAM word $0800."
+    },
+    {
+      "at": "06967E",
+      "use": "008715",
+      "target": "06976F",
+      "width": 2,
+      "bank": "06",
+      "meaning": "Byte selector $1A. 2 records totaling $0240 bytes, advancing a nonwrapping cursor by $10."
+    },
+    {
+      "at": "069680",
+      "use": "008715",
+      "target": "06977E",
+      "width": 2,
+      "bank": "06",
+      "meaning": "Even byte offsets $1C through $1E share this list. The first byte is already the terminator."
+    },
+    {
+      "at": "069682",
+      "use": "008715",
+      "target": "06977E",
+      "width": 2,
+      "bank": "06",
+      "meaning": "Even byte offsets $1C through $1E share this list. The first byte is already the terminator."
+    },
+    {
+      "at": "069684",
+      "use": "008715",
+      "target": "06977F",
+      "width": 2,
+      "bank": "06",
+      "meaning": "Byte selector $20. One request for $0800 bytes from $AF:E000 to VRAM word $5800."
+    },
+    {
+      "at": "069686",
+      "use": "008715",
+      "target": "069787",
+      "width": 2,
+      "bank": "06",
+      "meaning": "Byte selector $22. The first byte is already the terminator."
+    },
+    {
+      "at": "069688",
+      "use": "008715",
+      "target": "069788",
+      "width": 2,
+      "bank": "06",
+      "meaning": "Even byte offsets $24 through $40 share this list. 4 records totaling $0320 bytes, advancing a nonwrapping cursor by $20."
+    },
+    {
+      "at": "0696A2",
+      "use": "008715",
+      "target": "069788",
+      "width": 2,
+      "bank": "06",
+      "meaning": "Even byte offsets $24 through $40 share this list. 4 records totaling $0320 bytes, advancing a nonwrapping cursor by $20."
+    },
+    {
+      "at": "0696A4",
+      "use": "008715",
+      "target": "069788",
+      "width": 2,
+      "bank": "06",
+      "meaning": "Even byte offsets $24 through $40 share this list. 4 records totaling $0320 bytes, advancing a nonwrapping cursor by $20."
+    },
+    {
+      "at": "0696A6",
+      "use": "008715",
+      "target": "0697A5",
+      "width": 2,
+      "bank": "06",
+      "meaning": "Byte selector $42. 2 records totaling $0080 bytes, advancing a nonwrapping cursor by $10."
+    },
+    {
+      "at": "0696A8",
+      "use": "008715",
+      "target": "0697B4",
+      "width": 2,
+      "bank": "06",
+      "meaning": "Byte selector $44. 2 records totaling $0080 bytes, advancing a nonwrapping cursor by $10."
+    },
+    {
+      "at": "0696AA",
+      "use": "008715",
+      "target": "0697C3",
+      "width": 2,
+      "bank": "06",
+      "meaning": "Byte selector $46. 2 records totaling $0080 bytes, advancing a nonwrapping cursor by $10."
+    },
+    {
+      "at": "0696AC",
+      "use": "008715",
+      "target": "0697D2",
+      "width": 2,
+      "bank": "06",
+      "meaning": "Byte selector $48. 2 records totaling $0080 bytes, advancing a nonwrapping cursor by $10."
+    },
+    {
+      "at": "0696AE",
+      "use": "008715",
+      "target": "0697E1",
+      "width": 2,
+      "bank": "06",
+      "meaning": "Byte selector $4A. 2 records totaling $0080 bytes, advancing a nonwrapping cursor by $10."
+    },
+    {
+      "at": "0696B0",
+      "use": "008715",
+      "target": "0697F0",
+      "width": 2,
+      "bank": "06",
+      "meaning": "Byte selector $4C. 4 records totaling $02C0 bytes, advancing a nonwrapping cursor by $20."
+    },
+    {
+      "at": "0696B2",
+      "use": "008715",
+      "target": "06980D",
+      "width": 2,
+      "bank": "06",
+      "meaning": "Byte selector $4E. 3 records totaling $0140 bytes, advancing a nonwrapping cursor by $18."
+    },
+    {
+      "at": "0696B4",
+      "use": "008715",
+      "target": "069823",
+      "width": 2,
+      "bank": "06",
+      "meaning": "Byte selector $50. 4 records totaling $0400 bytes, advancing a nonwrapping cursor by $20."
+    },
+    {
+      "at": "0696B6",
+      "use": "008715",
+      "target": "069840",
+      "width": 2,
+      "bank": "06",
+      "meaning": "Byte selector $52. 2 records totaling $01C0 bytes, advancing a nonwrapping cursor by $10."
+    },
+    {
+      "at": "0696B8",
+      "use": "008715",
+      "target": "06984F",
+      "width": 2,
+      "bank": "06",
+      "meaning": "Even byte offsets $54 through $56 share this list. The first byte is already the terminator."
+    },
+    {
+      "at": "0696BA",
+      "use": "008715",
+      "target": "06984F",
+      "width": 2,
+      "bank": "06",
+      "meaning": "Even byte offsets $54 through $56 share this list. The first byte is already the terminator."
+    },
+    {
+      "at": "0696BC",
+      "use": "008715",
+      "target": "069850",
+      "width": 2,
+      "bank": "06",
+      "meaning": "Even byte offsets $58 through $68 share this list. The first byte is already the terminator."
+    },
+    {
+      "at": "0696CC",
+      "use": "008715",
+      "target": "069850",
+      "width": 2,
+      "bank": "06",
+      "meaning": "Even byte offsets $58 through $68 share this list. The first byte is already the terminator."
+    },
+    {
+      "at": "0696CE",
+      "use": "008715",
+      "target": "069851",
+      "width": 2,
+      "bank": "06",
+      "meaning": "Byte selector $6A. The first byte is already the terminator."
+    },
+    {
+      "at": "0696D0",
+      "use": "008715",
+      "target": "069852",
+      "width": 2,
+      "bank": "06",
+      "meaning": "Even byte offsets $6C through $7E share this list. The first byte is already the terminator."
+    },
+    {
+      "at": "0696E2",
+      "use": "008715",
+      "target": "069852",
+      "width": 2,
+      "bank": "06",
+      "meaning": "Even byte offsets $6C through $7E share this list. The first byte is already the terminator."
+    },
+    {
+      "at": "0696E4",
+      "use": "008715",
+      "target": "069853",
+      "width": 2,
+      "bank": "06",
+      "meaning": "Even byte offsets $80 through $A0 share this list. One request for $0A00 bytes from $00:6000 to VRAM word $0000."
+    },
+    {
+      "at": "069704",
+      "use": "008715",
+      "target": "069853",
+      "width": 2,
+      "bank": "06",
+      "meaning": "Even byte offsets $80 through $A0 share this list. One request for $0A00 bytes from $00:6000 to VRAM word $0000."
+    },
+    {
+      "at": "069706",
+      "use": "008715",
+      "target": "06985B",
+      "width": 2,
+      "bank": "06",
+      "meaning": "Byte selector $A2. One request for $0800 bytes from $7F:D000 to VRAM word $0800."
+    },
+    {
+      "at": "069708",
+      "use": "008715",
+      "target": "069863",
+      "width": 2,
+      "bank": "06",
+      "meaning": "Byte selector $A4. One request for $0800 bytes from $7F:D800 to VRAM word $0C00."
+    },
+    {
+      "at": "06970A",
+      "use": "008715",
+      "target": "06986B",
+      "width": 2,
+      "bank": "06",
+      "meaning": "Byte selector $A6. One request for $0800 bytes from $7F:D000 to VRAM word $3000."
+    },
+    {
+      "at": "06970C",
+      "use": "008715",
+      "target": "069873",
+      "width": 2,
+      "bank": "06",
+      "meaning": "Byte selector $A8. One request for $0800 bytes from $7F:D800 to VRAM word $3400."
+    }
+  ],
+  "gaps": [
+    "The directory limits follow the adjacent pointer words and list boundaries. There is no explicit selector guard. Only the named call sites and nearby control flow are established here. The directory also contains aliases with no confirmed use in those callers.",
+    "All 47 distinct records fit their source bank. The split and wrap behaviors follow from the arithmetic in binary mode. No runtime observation establishes either case or the queue occupancy at a particular call. The mid-split increment can wrap before the common final check.",
+    "The $D2F2 route was verified through the staging copy that narrows indexes. A bypass with wide indexes and no pending request reaches cleanup. Whether a pending request can coexist with that wide-index bypass is unresolved.",
+    "The routine does not preserve accumulator or index values. PLD changes N and Z on the wrapper return. The direct near callers rely on an existing zero page. No transfer payloads or rendered output were inspected."
+  ],
+  "summary": "Static reading of X2 USA SHA-1 637079014421563283CDED6AEAA0604597B2E33C. All five assigned JSL sites encode bank $00. $008707 preserves the caller direct page around $008713. The parser takes a byte offset in Y with byte indexes and the normal data bank $06. It expands seven-byte records into eight-byte channel-zero requests at $0500, then publishes X at $00A4. The separate interrupt consumer runs at $7E:2239. An odd marker returns carry clear. A wrapped final increment returns carry set. The five assigned callers continue without checking carry. Static inspection of the 85 directory words found 36 different list starts, nine immediately empty and 47 records across the distinct lists."
+}

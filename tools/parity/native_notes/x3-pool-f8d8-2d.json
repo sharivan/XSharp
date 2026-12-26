@@ -1,0 +1,1685 @@
+{
+  "id": "x3-pool-f8d8-2d",
+  "game": "X3",
+  "title": "Stage 13 actor $5F and projectile $2D window hazard",
+  "summary": "The $F8D8 pool has no direct placement family. Stage 13 places actor $5E once. Its in-place change to $5F leads to one attempt at $05:9A31 to create a $41-header projectile with ID $2D in the $1318 pool. The child uses a global request and acknowledgement instead of a parent pointer. The parent samples the low byte of player Y. Under $60 selects $09 after the delay, otherwise $0F. The child grows a window by 48 even ticks, holds for 120 visits, then shrinks by one per visit. Every eighth tick, or every sixteenth with armor bit $04, it tests the previous row bounds before updating them. The drain masks health to six bits and delegates the last unit to the damage handler. Global mode four forces closing and eventual release. This is a static X3 USA analysis.",
+  "sources": [
+    "docs/parity/native-dispatch/x3.md",
+    "docs/parity/native-code/x3/x3-event-20.md",
+    "docs/parity/native-code/x3/x3-service-04d8cf.md",
+    "docs/enemies/native/review/X3-SnowRiderPilot.md",
+    "tools/parity/armor_body_probe.py",
+    "XSharp.Enemies.X3/Enemies/Functional/SnowRiderPilot.cs"
+  ],
+  "blocks": [
+    {
+      "at": "0597EF",
+      "count": 7,
+      "m": 8,
+      "x": 8,
+      "role": "In-place change from the placed actor to the producer.",
+      "notes": {
+        "0597F1": "Set the current actor ID to $5F.",
+        "0597F3": "Clear primary, secondary and tertiary state bytes.",
+        "0597F9": "Clear status before returning."
+      }
+    },
+    {
+      "at": "80DD20",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "Separate type-three actor dispatcher.",
+      "notes": {
+        "80DD20": "Read the current actor selector.",
+        "80DD22": "Double the byte for the actor table.",
+        "80DD24": "Use the distinct $FA2F table in bank $80."
+      }
+    },
+    {
+      "at": "80FCE2",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Actor $5F bridge.",
+      "notes": {
+        "80FCE2": "Enter the producer.",
+        "80FCE6": "Resume actor traversal."
+      }
+    },
+    {
+      "at": "059904",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Producer primary dispatch.",
+      "notes": {
+        "059904": "Use an even state offset.",
+        "059906": "Primary zero selects the setup dispatcher."
+      }
+    },
+    {
+      "at": "059937",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Setup substate dispatch.",
+      "notes": {
+        "059937": "Fetch the action byte.",
+        "059939": "Offset four leads to the setup sequence containing the child request."
+      }
+    },
+    {
+      "at": "059A2E",
+      "count": 7,
+      "m": 8,
+      "x": 8,
+      "role": "Producer continues through the allocation call regardless of success.",
+      "notes": {
+        "059A2E": "Request a separate actor-related record.",
+        "059A31": "Attempt to create the $2D window controller.",
+        "059A34": "Continue with another pool independently of success.",
+        "059A39": "Advance to action six.",
+        "059A3B": "Publish that action."
+      }
+    },
+    {
+      "at": "059D4C",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Request sequence within actor $5F.",
+      "notes": {
+        "059D4C": "Read the parent substep.",
+        "059D4E": "Dispatch through three word offsets."
+      }
+    },
+    {
+      "at": "059D57",
+      "count": 5,
+      "m": 8,
+      "x": 8,
+      "role": "Choose the pending selector from the low byte of player Y.",
+      "notes": {
+        "059D5A": "Compare to 96 as an unsigned byte.",
+        "059D5C": "Lower byte values select $0A.",
+        "059D5E": "At least 96 selects $0E.",
+        "059D60": "Join the shared preparation."
+      }
+    },
+    {
+      "at": "059D62",
+      "count": 10,
+      "m": 8,
+      "x": 8,
+      "role": "Prepare a delayed request.",
+      "notes": {
+        "059D62": "Start the lower-value route at $0A.",
+        "059D64": "Store the provisional selector.",
+        "059D69": "Seed 60 before the sign-tested countdown.",
+        "059D6B": "Clear any previous acknowledgement.",
+        "059D70": "Issue a driver request.",
+        "059D76": "Advance to the countdown substep."
+      }
+    },
+    {
+      "at": "059D79",
+      "count": 7,
+      "m": 8,
+      "x": 8,
+      "role": "Wait through zero before issuing the final selector.",
+      "notes": {
+        "059D79": "Decrement once per visit.",
+        "059D7B": "Starting at $3C, the 61st decrement makes $FF and exits this wait.",
+        "059D82": "Exact $0A becomes $09.",
+        "059D84": "The normal $0E becomes $0F.",
+        "059D85": "Join the common selector store."
+      }
+    },
+    {
+      "at": "059D87",
+      "count": 11,
+      "m": 8,
+      "x": 8,
+      "role": "Publish the request and change to the acknowledgement wait.",
+      "notes": {
+        "059D87": "Convert $0A to $09.",
+        "059D88": "Store the final selector.",
+        "059D8D": "Signal one to the child.",
+        "059D92": "Issue the next driver request.",
+        "059D98": "Store $78 locally. The next substep checks the shared byte directly.",
+        "059D9C": "Set parent substep four."
+      }
+    },
+    {
+      "at": "059D9F",
+      "count": 7,
+      "m": 8,
+      "x": 8,
+      "role": "Wait for the acknowledgement bit.",
+      "notes": {
+        "059D9F": "Read the shared request byte.",
+        "059DA2": "While nonnegative return immediately.",
+        "059DA6": "Seed a new parent timer.",
+        "059DA8": "Clear the parent action and substep after acknowledgement."
+      }
+    },
+    {
+      "at": "80DC7B",
+      "count": 9,
+      "m": 8,
+      "x": 8,
+      "role": "Restricted pass over eight records of size $40.",
+      "notes": {
+        "80DC7D": "Start at $1318.",
+        "80DC80": "Make the record the direct page.",
+        "80DC81": "Restore byte registers per slot.",
+        "80DC85": "Skip inactive headers.",
+        "80DC87": "A positive header can only take the status path here.",
+        "80DC89": "Negative activity dispatches without the coordinate snapshot.",
+        "80DC8C": "Rejoin the pass after controller return."
+      }
+    },
+    {
+      "at": "80DC8E",
+      "count": 12,
+      "m": 8,
+      "x": 8,
+      "role": "Conditional presentation and pass control.",
+      "notes": {
+        "80DC90": "Skip presentation if status lacks bit seven.",
+        "80DC92": "Run shared presentation for a positive active record.",
+        "80DC99": "A clear global gate rejoins the ordinary scan.",
+        "80DC9E": "Advance by $40.",
+        "80DCA1": "Stop before $1518."
+      }
+    },
+    {
+      "at": "80DCA9",
+      "count": 12,
+      "m": 8,
+      "x": 8,
+      "role": "Ordinary coordinate snapshot and shared dispatcher.",
+      "notes": {
+        "80DCAD": "Save prior X.",
+        "80DCB1": "Save prior Y.",
+        "80DCB3": "The alternate path enters here.",
+        "80DCB7": "Clear status bit seven.",
+        "80DCB9": "Fetch the pool-local ID.",
+        "80DCBB": "Double it as a byte.",
+        "80DCBD": "Jump through a bank $80 word table."
+      }
+    },
+    {
+      "at": "80FA1A",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Bridge for slot $2D.",
+      "notes": {
+        "80FA1A": "Enter the controller in bank $05.",
+        "80FA1E": "Return to the original visitor."
+      }
+    },
+    {
+      "at": "058B2E",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Primary controller states.",
+      "notes": {
+        "058B2E": "Read the byte offset without doubling it.",
+        "058B30": "Dispatch through one of six words in bank $05."
+      }
+    },
+    {
+      "at": "058B3F",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Split setup across two visits.",
+      "notes": {
+        "058B41": "Zero starts the transfer.",
+        "058B43": "A nonzero substate finishes setup."
+      }
+    },
+    {
+      "at": "058B46",
+      "count": 26,
+      "m": 8,
+      "x": 8,
+      "role": "Install a pair of descriptors, clear four pages and defer activation.",
+      "notes": {
+        "058B46": "Select word registers.",
+        "058B48": "Save the incoming data bank across the transfer.",
+        "058B4F": "Count minus one for a fourteen-byte copy.",
+        "058B52": "Copy $06:D7FB..D808 to $00:08ED..08FA.",
+        "058B55": "Restore the data bank.",
+        "058B56": "Start at byte offset $FE.",
+        "058B5C": "Fill pages $E0 and $E2 with $FFFF words.",
+        "058B64": "Wrap $FFFF to zero.",
+        "058B65": "Fill pages $E1 and $E3 with zero words.",
+        "058B6F": "Process all 128 even offsets including zero.",
+        "058B71": "Clear the horizontal origin.",
+        "058B73": "Clear the vertical origin.",
+        "058B78": "Store the word $7210.",
+        "058B7B": "Clear the pair including the delayed-enable latch.",
+        "058B81": "Set substate two but leave the primary state zero."
+      }
+    },
+    {
+      "at": "058B84",
+      "count": 18,
+      "m": 8,
+      "x": 8,
+      "role": "Finish setup and snapshot both window masks.",
+      "notes": {
+        "058B84": "Disable the first descriptor.",
+        "058B87": "Disable the second descriptor.",
+        "058B8D": "Clear window logic registers.",
+        "058B99": "Save the first mask.",
+        "058B9E": "Save the second mask.",
+        "058BA0": "Clear the central parameter.",
+        "058BA2": "Clear the half-width.",
+        "058BA6": "Set the local byte to four.",
+        "058BAA": "Choose primary state two.",
+        "058BAC": "Start with substate zero."
+      }
+    },
+    {
+      "at": "058BAF",
+      "count": 9,
+      "m": 8,
+      "x": 8,
+      "role": "Normal substate dispatch with an explicit shutdown override.",
+      "notes": {
+        "058BB2": "Only exact global value four requests shutdown.",
+        "058BB8": "Switch to primary four to bypass subsequent overrides.",
+        "058BBC": "Force closing in this same visit.",
+        "058BC0": "Dispatch using the current even byte offset."
+      }
+    },
+    {
+      "at": "058BCF",
+      "count": 6,
+      "m": 8,
+      "x": 8,
+      "role": "Wait for a start request.",
+      "notes": {
+        "058BD2": "Require exactly one, excluding acknowledged requests.",
+        "058BD8": "Enter substate two on the next visit."
+      }
+    },
+    {
+      "at": "058BDB",
+      "count": 6,
+      "m": 8,
+      "x": 8,
+      "role": "Wait for a supported selector.",
+      "notes": {
+        "058BE0": "Value nine chooses the smaller Y offset.",
+        "058BE4": "Value fifteen chooses the larger Y offset.",
+        "058BE6": "Any other value keeps waiting."
+      }
+    },
+    {
+      "at": "058BE7",
+      "count": 16,
+      "m": 8,
+      "x": 8,
+      "role": "Selector $0F initialization.",
+      "notes": {
+        "058BE9": "Set the central parameter $C0.",
+        "058BEB": "Start at zero half-width.",
+        "058BF6": "Origin X is camera X plus $84.",
+        "058BFF": "Origin Y is camera Y plus $74.",
+        "058C04": "Keep the relative Y offset as a word.",
+        "058C08": "Join common activation."
+      }
+    },
+    {
+      "at": "058C0A",
+      "count": 18,
+      "m": 8,
+      "x": 8,
+      "role": "Selector $09 initialization and shared activation.",
+      "notes": {
+        "058C0C": "Set center angle $C0.",
+        "058C0E": "Start at zero half-width.",
+        "058C19": "Origin X is camera X plus $84.",
+        "058C22": "Origin Y is camera Y plus $64.",
+        "058C27": "Keep the relative Y offset as a word.",
+        "058C2D": "Both supported selectors enter substate four.",
+        "058C2F": "Publish immediately at zero width."
+      }
+    },
+    {
+      "at": "058C32",
+      "count": 14,
+      "m": 8,
+      "x": 8,
+      "role": "Grow on even ticks and evaluate the periodic check each visit.",
+      "notes": {
+        "058C37": "Odd ticks skip growth but still reach the common helper.",
+        "058C39": "Increase the half-width once.",
+        "058C3F": "Only equality with $30 starts the hold.",
+        "058C45": "Choose substate six.",
+        "058C49": "Seed the hold with 120, with no decrement on this visit.",
+        "058C4B": "Evaluate the timed screen-position check.",
+        "058C4E": "Publish the current width."
+      }
+    },
+    {
+      "at": "058C51",
+      "count": 6,
+      "m": 8,
+      "x": 8,
+      "role": "Hold for 120 visits independent of tick parity.",
+      "notes": {
+        "058C51": "Decrement before testing.",
+        "058C57": "Enter closing on zero, leaving width unchanged this visit.",
+        "058C59": "Run the periodic check including on expiration.",
+        "058C5C": "Publish the unchanged width."
+      }
+    },
+    {
+      "at": "058C5F",
+      "count": 8,
+      "m": 8,
+      "x": 8,
+      "role": "Close one unit every visit, with a fast path for an empty effect.",
+      "notes": {
+        "058C61": "An already-zero width skips the check and decrement.",
+        "058C63": "Check against the previous output before shrinking.",
+        "058C66": "Decrement once.",
+        "058C6C": "Schedule cleanup when the width reaches zero.",
+        "058C6E": "Publish even on the zero-width transition."
+      }
+    },
+    {
+      "at": "058C71",
+      "count": 28,
+      "m": 8,
+      "x": 8,
+      "role": "Restore masks, reset buffers and acknowledge completion.",
+      "notes": {
+        "058C71": "Disable the descriptor pair.",
+        "058C79": "Restore the first mask mirror.",
+        "058C7C": "Restore the main screen mask register.",
+        "058C81": "Restore the second mask mirror.",
+        "058C84": "Restore the sub screen mask register.",
+        "058C87": "Clear the delayed-enable latch.",
+        "058C91": "Refill pages $E0 and $E2 with $FFFF.",
+        "058C9A": "Refill pages $E1 and $E3 with zero.",
+        "058CA4": "Include offset zero.",
+        "058CA6": "Restore byte A only, leaving word indexes.",
+        "058CA8": "Reset the substate.",
+        "058CAC": "Set bit seven in the request byte while retaining its other bits.",
+        "058CB4": "Global four also releases the record.",
+        "058CB6": "Otherwise return with the current primary state retained."
+      }
+    },
+    {
+      "at": "058CB7",
+      "count": 2,
+      "m": 8,
+      "x": 16,
+      "role": "Final shutdown path.",
+      "notes": {
+        "058CB7": "Finish the shared window setup on shutdown.",
+        "058CBB": "Tail-call the shared release helper."
+      }
+    },
+    {
+      "at": "058CBF",
+      "count": 7,
+      "m": 8,
+      "x": 8,
+      "role": "Publish new geometry and select the output helper.",
+      "notes": {
+        "058CBF": "Apply the one-visit mask delay.",
+        "058CC2": "Prepare and submit the current boundaries.",
+        "058CC8": "Re-read the live selector.",
+        "058CCA": "Exact nine uses the alternate output path.",
+        "058CCC": "Publish for all other selector values.",
+        "058CD0": "Rejoin the descriptor enables."
+      }
+    },
+    {
+      "at": "058CD2",
+      "count": 7,
+      "m": 8,
+      "x": 8,
+      "role": "Alternate output and shared enable path.",
+      "notes": {
+        "058CD2": "Publish for selector nine.",
+        "058CD8": "Enable the first descriptor.",
+        "058CDB": "Enable the second descriptor.",
+        "058CE0": "Store $80 in the global control byte."
+      }
+    },
+    {
+      "at": "058CE4",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Shutdown substate dispatch.",
+      "notes": {
+        "058CE4": "Read the substate without the global override.",
+        "058CE6": "A separate six-word table permits closing to reach cleanup."
+      }
+    },
+    {
+      "at": "058CF5",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "Delay mask setup for one publication.",
+      "notes": {
+        "058CF7": "Nonzero latch applies masks now.",
+        "058CF9": "First publication only increments the latch."
+      }
+    },
+    {
+      "at": "058CFC",
+      "count": 12,
+      "m": 8,
+      "x": 8,
+      "role": "Apply mask controls after the initial publication.",
+      "notes": {
+        "058CFE": "Write $22 to the first control byte.",
+        "058D09": "Apply main mask $17.",
+        "058D0C": "Mirror the same value.",
+        "058D12": "Keep only the prior two low bits.",
+        "058D14": "Force bits seven and one."
+      }
+    },
+    {
+      "at": "058D1A",
+      "count": 17,
+      "m": 8,
+      "x": 8,
+      "role": "Prepare two byte-wrapped boundary values.",
+      "notes": {
+        "058D1A": "Preserve caller flags.",
+        "058D23": "Subtract the half-width. The following mask discards overlapping high bytes.",
+        "058D28": "Write the low boundary as a zero-extended word.",
+        "058D31": "Add the half-width.",
+        "058D36": "Write the high boundary as a zero-extended word.",
+        "058D39": "Clear the last argument word.",
+        "058D3C": "Supply camera and origin arguments.",
+        "058D3F": "Restore the incoming byte mode."
+      }
+    },
+    {
+      "at": "058D40",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Return after argument submission.",
+      "notes": {
+        "058D40": "Resume the publishing code."
+      }
+    },
+    {
+      "at": "80DC59",
+      "count": 16,
+      "m": 8,
+      "x": 8,
+      "role": "Ordinary visitor scans all eight records regardless of header sign.",
+      "notes": {
+        "80DC5B": "First record is $1318.",
+        "80DC5E": "Install the record as D.",
+        "80DC5F": "Reassert byte registers on every visit.",
+        "80DC63": "Skip zero headers.",
+        "80DC65": "Enter the shared dispatcher via the coordinate snapshot path.",
+        "80DC6B": "A nonzero gate switches to the restricted pass at the stride step.",
+        "80DC70": "Advance $40 bytes.",
+        "80DC73": "Stop at the exclusive end $1518."
+      }
+    },
+    {
+      "at": "059F62",
+      "count": 9,
+      "m": 8,
+      "x": 8,
+      "role": "Dynamic producer in bank $05.",
+      "notes": {
+        "059F62": "Request word indexes.",
+        "059F64": "Search the eight-slot projectile pool.",
+        "059F68": "Failure skips all child writes.",
+        "059F6C": "Mark active with positive header $41.",
+        "059F71": "Write pool selector $2D. No parent link is assigned here.",
+        "059F74": "Restore byte widths on either outcome."
+      }
+    },
+    {
+      "at": "02D8DE",
+      "count": 13,
+      "m": 8,
+      "x": 16,
+      "role": "Search by a zero header word.",
+      "notes": {
+        "02D8DE": "Use word transfers during the scan.",
+        "02D8E0": "Start at $1318.",
+        "02D8E6": "Return the first zero header pair.",
+        "02D8EA": "Move forward one $40-byte record.",
+        "02D8EE": "End at $1518 exclusive.",
+        "02D8F5": "A full pool returns one with Z clear and word X."
+      }
+    },
+    {
+      "at": "02D8F8",
+      "count": 5,
+      "m": 16,
+      "x": 16,
+      "role": "Allocation success.",
+      "notes": {
+        "02D8FC": "Initialize child byte $28 to three.",
+        "02D8FF": "Force Z set and M8, leaving a word index."
+      }
+    },
+    {
+      "at": "02D933",
+      "count": 7,
+      "m": 8,
+      "x": 16,
+      "role": "Free the controller without clearing its entire storage.",
+      "notes": {
+        "02D935": "Clear header and primary state as one word.",
+        "02D937": "Clear the two substate bytes.",
+        "02D939": "Clear status and its neighbor.",
+        "02D93B": "Clear the word at $2C."
+      }
+    },
+    {
+      "at": "058D41",
+      "count": 20,
+      "m": 16,
+      "x": 8,
+      "role": "Fill seven three-byte arguments and invoke a WRAM routine.",
+      "notes": {
+        "058D46": "Store camera X.",
+        "058D4C": "Store camera Y.",
+        "058D51": "Store the previously captured origin X.",
+        "058D56": "Store the previously captured origin Y.",
+        "058D59": "Restore byte A while retaining byte indexes.",
+        "058D5D": "Clear the third byte of each argument at offsets $12 down to zero in steps of three.",
+        "058D63": "Exit after clearing $7F82.",
+        "058D65": "Select A=$02.",
+        "058D67": "Select Y=$22.",
+        "058D69": "Call the WRAM entry with the arguments prepared."
+      }
+    },
+    {
+      "at": "058D6E",
+      "count": 7,
+      "m": 8,
+      "x": 8,
+      "role": "Check timing before sampling the previously published bounds.",
+      "notes": {
+        "058D71": "Select cadence using equipment bit two.",
+        "058D73": "Set bit uses the slower path.",
+        "058D78": "Clear bit tests once per eight global ticks.",
+        "058D7A": "A nonzero residue skips the test.",
+        "058D7C": "Join the screen-coordinate check."
+      }
+    },
+    {
+      "at": "058D7E",
+      "count": 19,
+      "m": 8,
+      "x": 8,
+      "role": "Test the player against the even-page interval, then drain one unit.",
+      "notes": {
+        "058D81": "With bit two set require a multiple of sixteen.",
+        "058D85": "Index with the low byte of integer player Y.",
+        "058D88": "Read the first bound from $7F:E000 even if the other buffer is current.",
+        "058D8F": "Skip when the first bound is at least the low player X byte.",
+        "058D91": "Read the second bound from $7F:E100.",
+        "058D98": "Skip when the second bound is below player X. Accepted interval is left < X <= right.",
+        "058D9D": "Keep the lower six health bits.",
+        "058D9F": "Zero skips the decrement.",
+        "058DA2": "A masked value of one takes a separate path before any direct store.",
+        "058DA4": "Write back the decremented masked byte, discarding the original high bits.",
+        "058DA9": "Issue a driver request after a non-final drain."
+      }
+    },
+    {
+      "at": "058DAE",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Final unit and shared return.",
+      "notes": {
+        "058DAE": "Transfer final-unit handling to bank $04.",
+        "058DB2": "Skipped checks also return here."
+      }
+    },
+    {
+      "at": "01E73F",
+      "count": 2,
+      "m": 8,
+      "x": 16,
+      "role": "Shared shutdown wrapper.",
+      "notes": {
+        "01E73F": "Apply the default window settings.",
+        "01E742": "Return to the release tail."
+      }
+    },
+    {
+      "at": "01E743",
+      "count": 19,
+      "m": 8,
+      "x": 16,
+      "role": "Replace the saved settings with shutdown defaults.",
+      "notes": {
+        "01E743": "Clear both descriptor enables.",
+        "01E749": "Clear the window controls.",
+        "01E754": "Clear the high nibble of $00C9.",
+        "01E757": "Set the right edge to zero.",
+        "01E75C": "Set the left edge to $FF.",
+        "01E761": "Main mask becomes $17.",
+        "01E769": "Sub mask becomes $13.",
+        "01E771": "Clear only bit seven in $1F3F."
+      }
+    },
+    {
+      "at": "01E775",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Output wrapper for selectors other than nine.",
+      "notes": {
+        "01E775": "Copy the forward range to one of two output pairs.",
+        "01E778": "Return to descriptor activation."
+      }
+    },
+    {
+      "at": "01E779",
+      "count": 19,
+      "m": 8,
+      "x": 8,
+      "role": "Even tick copies the forward result to pages $E0 and $E1.",
+      "notes": {
+        "01E779": "Preserve mode.",
+        "01E77A": "Preserve the data bank before block moves.",
+        "01E783": "An odd tick chooses the other pair.",
+        "01E78E": "Copy 226 bytes from $00:6800 to $7F:E000.",
+        "01E79A": "Copy 226 bytes from $00:6900 to $7F:E100.",
+        "01E7A6": "Copy fourteen bytes from $06:D809 to $00:095C.",
+        "01E7A9": "Join mode and bank restoration."
+      }
+    },
+    {
+      "at": "01E7AB",
+      "count": 15,
+      "m": 16,
+      "x": 16,
+      "role": "Odd tick copies the forward result to pages $E2 and $E3.",
+      "notes": {
+        "01E7B4": "Copy 226 bytes from $00:6800 to $7F:E200.",
+        "01E7C0": "Copy 226 bytes from $00:6900 to $7F:E300.",
+        "01E7CC": "Copy fourteen bytes from $06:D817 to $00:095C.",
+        "01E7D1": "Restore the data bank.",
+        "01E7D2": "Restore the incoming flags."
+      }
+    },
+    {
+      "at": "01E7D3",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "End forward copy.",
+      "notes": {
+        "01E7D3": "Return with the original widths."
+      }
+    },
+    {
+      "at": "01E7D4",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Output wrapper for selector nine.",
+      "notes": {
+        "01E7D4": "Copy a reversed section using the relative Y offset.",
+        "01E7D7": "Return to descriptor activation."
+      }
+    },
+    {
+      "at": "01E7D8",
+      "count": 25,
+      "m": 8,
+      "x": 8,
+      "role": "Selector nine on even ticks.",
+      "notes": {
+        "01E7D8": "Preserve caller mode.",
+        "01E7E4": "Odd ticks select the other pair.",
+        "01E7EF": "Copy fourteen control bytes from $06:D809 to $00:095C.",
+        "01E7F6": "Set Y to twice $2D, normally $C8.",
+        "01E7FA": "Read from the first result page in descending order.",
+        "01E7FD": "Write to page $E0 in ascending order.",
+        "01E804": "Write to the matching position on page $E1.",
+        "01E80C": "Stop after $2D bytes, normally 100.",
+        "01E80E": "Join the common return."
+      }
+    },
+    {
+      "at": "01E810",
+      "count": 20,
+      "m": 16,
+      "x": 16,
+      "role": "Selector nine on odd ticks.",
+      "notes": {
+        "01E818": "The count is seven, so only eight control bytes are copied.",
+        "01E81B": "Copy $06:D817..D81E to $00:095C..0963.",
+        "01E822": "Form the same descending source index as the even path.",
+        "01E826": "Fetch the first boundary in reverse order.",
+        "01E829": "Write to page $E2.",
+        "01E830": "Write the other boundary to page $E3.",
+        "01E838": "Stop at the low byte of the relative Y offset.",
+        "01E83A": "Restore the incoming data bank.",
+        "01E83B": "Restore the incoming flags."
+      }
+    },
+    {
+      "at": "01E83C",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Return after the reverse copy.",
+      "notes": {
+        "01E83C": "Continue to descriptor activation."
+      }
+    }
+  ],
+  "fields": [
+    {
+      "base": "Parent actor at D",
+      "offset": "+$03",
+      "size": 1,
+      "meaning": "Request substep with even values zero, two and four.",
+      "refs": [
+        "059D4C",
+        "059D76",
+        "059D9C",
+        "059DAA"
+      ]
+    },
+    {
+      "base": "Parent actor at D",
+      "offset": "+$39",
+      "size": 1,
+      "meaning": "Delay counts through zero from $3C. The acknowledgement wait does not decrement the later $78 here.",
+      "refs": [
+        "059D69",
+        "059D79",
+        "059D98"
+      ]
+    },
+    {
+      "base": "Projectile record at D",
+      "offset": "+$00",
+      "size": 1,
+      "meaning": "Activity $41. The ordinary visitor accepts it. Its sign prevents updates in the restricted pass.",
+      "refs": [
+        "059F6C",
+        "80DC61",
+        "80DC83",
+        "80DC87",
+        "02D935"
+      ]
+    },
+    {
+      "base": "Projectile record at D",
+      "offset": "+$01",
+      "size": 1,
+      "meaning": "Primary even offset. Zero sets up, two runs normally and four runs shutdown. Six through ten alias two in this table.",
+      "refs": [
+        "058B2E",
+        "058BAA",
+        "058BB8"
+      ]
+    },
+    {
+      "base": "Projectile record at D",
+      "offset": "+$02",
+      "size": 1,
+      "meaning": "Even substate. Initial setup uses 0 then 2. After setup the six substate words select request wait through cleanup.",
+      "refs": [
+        "058B3F",
+        "058B81",
+        "058BBE",
+        "058CE4",
+        "058CA8"
+      ]
+    },
+    {
+      "base": "Projectile record at D",
+      "offset": "+$0A",
+      "size": 1,
+      "meaning": "Local selector $2D in the $1318 pool.",
+      "refs": [
+        "059F71",
+        "80DCB9"
+      ]
+    },
+    {
+      "base": "Projectile record at D",
+      "offset": "+$0E",
+      "size": 1,
+      "meaning": "Status with bit seven cleared at dispatch.",
+      "refs": [
+        "80DCB7",
+        "80DC8E",
+        "02D939"
+      ]
+    },
+    {
+      "base": "Projectile record at D",
+      "offset": "+$1F",
+      "size": 1,
+      "meaning": "Delayed mask latch. Cleared as part of word $1E, incremented on first publication and cleared at cleanup.",
+      "refs": [
+        "058B7B",
+        "058CF5",
+        "058CF9",
+        "058C87"
+      ]
+    },
+    {
+      "base": "Projectile record at D",
+      "offset": "+$26",
+      "size": 1,
+      "meaning": "Damage parameter set to four for the shared handler reached on the final masked health unit.",
+      "refs": [
+        "058BA6",
+        "058DAE"
+      ]
+    },
+    {
+      "base": "Projectile record at D",
+      "offset": "+$28",
+      "size": 1,
+      "meaning": "Allocator default three on success.",
+      "refs": [
+        "02D8FC"
+      ]
+    },
+    {
+      "base": "Projectile record at D",
+      "offset": "+$2D",
+      "size": 2,
+      "meaning": "Relative Y offset $64 or $74. Selector nine uses the low byte for the reversed output length.",
+      "refs": [
+        "058C04",
+        "058C27",
+        "01E7F4",
+        "01E836"
+      ]
+    },
+    {
+      "base": "Projectile record at D",
+      "offset": "+$34",
+      "size": 1,
+      "meaning": "Base boundary parameter $C0.",
+      "refs": [
+        "058BE9",
+        "058C0C",
+        "058D1D",
+        "058D2B"
+      ]
+    },
+    {
+      "base": "Projectile record at D",
+      "offset": "+$35",
+      "size": 1,
+      "meaning": "Half-width from zero through $30. Grows on even ticks and closes every visit.",
+      "refs": [
+        "058C39",
+        "058C66",
+        "058D23",
+        "058D31"
+      ]
+    },
+    {
+      "base": "Projectile record at D",
+      "offset": "+$36",
+      "size": 2,
+      "meaning": "Origin X set once per activation from camera X plus $84.",
+      "refs": [
+        "058BF6",
+        "058C19",
+        "058D4F"
+      ]
+    },
+    {
+      "base": "Projectile record at D",
+      "offset": "+$38",
+      "size": 2,
+      "meaning": "Origin Y at activation, from camera Y and the selector-specific offset.",
+      "refs": [
+        "058BFF",
+        "058C22",
+        "058D54"
+      ]
+    },
+    {
+      "base": "Projectile record at D",
+      "offset": "+$3A",
+      "size": 1,
+      "meaning": "Hold countdown initialized to $78 on the visit reaching maximum width.",
+      "refs": [
+        "058C49",
+        "058C51"
+      ]
+    },
+    {
+      "base": "Projectile record at D",
+      "offset": "+$3C",
+      "size": 2,
+      "meaning": "Saved main and sub screen window masks in consecutive bytes.",
+      "refs": [
+        "058B99",
+        "058B9E",
+        "058C77",
+        "058C7F"
+      ]
+    },
+    {
+      "base": "Shared low memory",
+      "offset": "$08ED",
+      "size": 14,
+      "meaning": "Two seven-byte descriptors. Bytes zero and seven act as enables. The templates target window registers $26 and $27.",
+      "refs": [
+        "058B52",
+        "058B84",
+        "058B87",
+        "058CD8",
+        "058CDB"
+      ]
+    },
+    {
+      "base": "Shared low memory",
+      "offset": "$095C",
+      "size": 14,
+      "meaning": "Control rows selected by parity. The odd reversed path overwrites only the first eight bytes.",
+      "refs": [
+        "01E7A6",
+        "01E7CC",
+        "01E7EF",
+        "01E81B"
+      ]
+    },
+    {
+      "base": "Shared low memory",
+      "offset": "$09CC",
+      "size": 1,
+      "meaning": "Tick low byte gates growth, drain cadence and output pair parity.",
+      "refs": [
+        "058C32",
+        "058D75",
+        "058D7E",
+        "01E77D",
+        "01E7DE"
+      ]
+    },
+    {
+      "base": "Shared low memory",
+      "offset": "$09DD",
+      "size": 1,
+      "meaning": "Only the low byte of integer player X is compared, with no camera subtraction at this site.",
+      "refs": [
+        "058D8C",
+        "058D95"
+      ]
+    },
+    {
+      "base": "Shared low memory",
+      "offset": "$09E0",
+      "size": 1,
+      "meaning": "Only the low byte of integer player Y selects a row.",
+      "refs": [
+        "058D85"
+      ]
+    },
+    {
+      "base": "Shared low memory",
+      "offset": "$09FF",
+      "size": 1,
+      "meaning": "Player health. This specialized drain masks to six bits, unlike the usual seven-bit health checks.",
+      "refs": [
+        "058D9A",
+        "058D9D",
+        "058DA4"
+      ]
+    },
+    {
+      "base": "Shared low memory",
+      "offset": "$0D09",
+      "size": 1,
+      "meaning": "Live selector. Activation requires $09 or $0F. Later publications test only for $09.",
+      "refs": [
+        "058BDB",
+        "058CC5",
+        "059D64",
+        "059D88"
+      ]
+    },
+    {
+      "base": "Shared low memory",
+      "offset": "$1E5D",
+      "size": 2,
+      "meaning": "Camera X sampled at activation and again for each argument submission.",
+      "refs": [
+        "058BEF",
+        "058C12",
+        "058D43"
+      ]
+    },
+    {
+      "base": "Shared low memory",
+      "offset": "$1E60",
+      "size": 2,
+      "meaning": "Camera Y sampled independently of the stored origin.",
+      "refs": [
+        "058BF8",
+        "058C1B",
+        "058D49"
+      ]
+    },
+    {
+      "base": "Shared low memory",
+      "offset": "$1F26",
+      "size": 1,
+      "meaning": "Pass control. A change during traversal can switch between the two stride paths.",
+      "refs": [
+        "80DC68",
+        "80DC96"
+      ]
+    },
+    {
+      "base": "Shared low memory",
+      "offset": "$1F54",
+      "size": 1,
+      "meaning": "Exact value four requests closure, then decides whether cleanup should release the record.",
+      "refs": [
+        "058BAF",
+        "058CAF"
+      ]
+    },
+    {
+      "base": "Shared low memory",
+      "offset": "$1F58",
+      "size": 1,
+      "meaning": "Parent clears the request, then sets it to one. Cleanup acknowledges by ORing $80. The parent waits for a negative result.",
+      "refs": [
+        "059D6B",
+        "059D8D",
+        "058BCF",
+        "058CAC",
+        "059D9F"
+      ]
+    },
+    {
+      "base": "Shared low memory",
+      "offset": "$1FA9",
+      "size": 2,
+      "meaning": "Main and sub screen mask mirrors. Normal cleanup restores them. Shutdown then writes defaults $17 and $13.",
+      "refs": [
+        "058B96",
+        "058B9B",
+        "058C79",
+        "058C81",
+        "01E764",
+        "01E76C"
+      ]
+    },
+    {
+      "base": "Shared low memory",
+      "offset": "$1FD1",
+      "size": 1,
+      "meaning": "Bit two doubles the drain interval from eight to sixteen global ticks.",
+      "refs": [
+        "058D6E",
+        "058D71"
+      ]
+    },
+    {
+      "base": "Argument area",
+      "offset": "$7F80",
+      "size": 21,
+      "meaning": "Seven three-byte slots with zero high bytes for camera X/Y, origin X/Y, wrapped boundary pair and zero.",
+      "refs": [
+        "058D46",
+        "058D4C",
+        "058D51",
+        "058D56",
+        "058D28",
+        "058D36",
+        "058D39",
+        "058D5D"
+      ]
+    },
+    {
+      "base": "Bank $7F",
+      "offset": "$E000",
+      "size": 1024,
+      "meaning": "Four 256-byte pages. Even output writes the first two and odd output writes the other two. The periodic check reads the first pair before output.",
+      "refs": [
+        "058B5C",
+        "058B60",
+        "058B65",
+        "058B69",
+        "058D88",
+        "058D91",
+        "01E78E",
+        "01E7B4"
+      ]
+    }
+  ],
+  "pointers": [
+    {
+      "at": "80FAED",
+      "width": 2,
+      "bank": "80",
+      "target": "80FCE2",
+      "use": "80DD24",
+      "meaning": "Actor ID $5F selects this bridge through the table at $80:FA2F."
+    },
+    {
+      "at": "059909",
+      "width": 2,
+      "bank": "05",
+      "target": "059937",
+      "use": "059906",
+      "meaning": "Actor primary zero enters the setup substate table."
+    },
+    {
+      "at": "059940",
+      "width": 2,
+      "bank": "05",
+      "target": "0599C6",
+      "use": "059939",
+      "meaning": "Action four in setup selects the path containing $05:9A31."
+    },
+    {
+      "at": "059D51",
+      "width": 2,
+      "bank": "05",
+      "target": "059D57",
+      "use": "059D4E",
+      "meaning": "Actor request substeps use offsets zero, two and four."
+    },
+    {
+      "at": "059D53",
+      "width": 2,
+      "bank": "05",
+      "target": "059D79",
+      "use": "059D4E",
+      "meaning": "Actor request substeps use offsets zero, two and four."
+    },
+    {
+      "at": "059D55",
+      "width": 2,
+      "bank": "05",
+      "target": "059D9F",
+      "use": "059D4E",
+      "meaning": "Actor request substeps use offsets zero, two and four."
+    },
+    {
+      "at": "80F932",
+      "width": 2,
+      "bank": "80",
+      "target": "80FA1A",
+      "use": "80DCBD",
+      "meaning": "Pool-local $2D selects the word at byte offset $5A in the bank $80 directory."
+    },
+    {
+      "at": "058B33",
+      "width": 2,
+      "bank": "05",
+      "target": "058B3F",
+      "use": "058B30",
+      "meaning": "Primary offset $00 selects setup."
+    },
+    {
+      "at": "058B35",
+      "width": 2,
+      "bank": "05",
+      "target": "058BAF",
+      "use": "058B30",
+      "meaning": "Primary offset $02 selects normal dispatch."
+    },
+    {
+      "at": "058B37",
+      "width": 2,
+      "bank": "05",
+      "target": "058CE4",
+      "use": "058B30",
+      "meaning": "Primary offset $04 selects shutdown dispatch."
+    },
+    {
+      "at": "058B39",
+      "width": 2,
+      "bank": "05",
+      "target": "058BAF",
+      "use": "058B30",
+      "meaning": "Primary offset $06 selects normal dispatch alias."
+    },
+    {
+      "at": "058B3B",
+      "width": 2,
+      "bank": "05",
+      "target": "058BAF",
+      "use": "058B30",
+      "meaning": "Primary offset $08 selects normal dispatch alias."
+    },
+    {
+      "at": "058B3D",
+      "width": 2,
+      "bank": "05",
+      "target": "058BAF",
+      "use": "058B30",
+      "meaning": "Primary offset $0A selects normal dispatch alias."
+    },
+    {
+      "at": "058BC3",
+      "width": 2,
+      "bank": "05",
+      "target": "058BCF",
+      "use": "058BC0",
+      "meaning": "Substate $00 selects request wait."
+    },
+    {
+      "at": "058BC5",
+      "width": 2,
+      "bank": "05",
+      "target": "058BDB",
+      "use": "058BC0",
+      "meaning": "Substate $02 selects selector wait."
+    },
+    {
+      "at": "058BC7",
+      "width": 2,
+      "bank": "05",
+      "target": "058C32",
+      "use": "058BC0",
+      "meaning": "Substate $04 selects growth."
+    },
+    {
+      "at": "058BC9",
+      "width": 2,
+      "bank": "05",
+      "target": "058C51",
+      "use": "058BC0",
+      "meaning": "Substate $06 selects hold."
+    },
+    {
+      "at": "058BCB",
+      "width": 2,
+      "bank": "05",
+      "target": "058C5F",
+      "use": "058BC0",
+      "meaning": "Substate $08 selects closure."
+    },
+    {
+      "at": "058BCD",
+      "width": 2,
+      "bank": "05",
+      "target": "058C71",
+      "use": "058BC0",
+      "meaning": "Substate $0A selects cleanup."
+    },
+    {
+      "at": "058CE9",
+      "width": 2,
+      "bank": "05",
+      "target": "058BCF",
+      "use": "058CE6",
+      "meaning": "Substate $00 selects request wait."
+    },
+    {
+      "at": "058CEB",
+      "width": 2,
+      "bank": "05",
+      "target": "058BDB",
+      "use": "058CE6",
+      "meaning": "Substate $02 selects selector wait."
+    },
+    {
+      "at": "058CED",
+      "width": 2,
+      "bank": "05",
+      "target": "058C32",
+      "use": "058CE6",
+      "meaning": "Substate $04 selects growth."
+    },
+    {
+      "at": "058CEF",
+      "width": 2,
+      "bank": "05",
+      "target": "058C51",
+      "use": "058CE6",
+      "meaning": "Substate $06 selects hold."
+    },
+    {
+      "at": "058CF1",
+      "width": 2,
+      "bank": "05",
+      "target": "058C5F",
+      "use": "058CE6",
+      "meaning": "Substate $08 selects closure."
+    },
+    {
+      "at": "058CF3",
+      "width": 2,
+      "bank": "05",
+      "target": "058C71",
+      "use": "058CE6",
+      "meaning": "Substate $0A selects cleanup."
+    },
+    {
+      "at": "058B4A",
+      "width": 2,
+      "bank": "06",
+      "target": "06D7FB",
+      "use": "058B52",
+      "meaning": "Source of two consecutive seven-byte descriptors transferred to $00:08ED with MVN."
+    },
+    {
+      "at": "01E79E",
+      "width": 2,
+      "bank": "06",
+      "target": "06D809",
+      "use": "01E7A6",
+      "meaning": "Block-move source in bank $06, copied to $00:095C. Fourteen bytes."
+    },
+    {
+      "at": "01E7C4",
+      "width": 2,
+      "bank": "06",
+      "target": "06D817",
+      "use": "01E7CC",
+      "meaning": "Block-move source in bank $06, copied to $00:095C. Fourteen bytes."
+    },
+    {
+      "at": "01E7E7",
+      "width": 2,
+      "bank": "06",
+      "target": "06D809",
+      "use": "01E7EF",
+      "meaning": "Block-move source in bank $06, copied to $00:095C. Fourteen bytes."
+    },
+    {
+      "at": "01E813",
+      "width": 2,
+      "bank": "06",
+      "target": "06D817",
+      "use": "01E81B",
+      "meaning": "Block-move source in bank $06, copied to $00:095C. Eight bytes on the odd selector-nine path."
+    },
+    {
+      "at": "80FCE3",
+      "width": 3,
+      "bank": "05",
+      "target": "059904",
+      "use": "80FCE2",
+      "meaning": "Enter the producer."
+    },
+    {
+      "at": "059A2F",
+      "width": 2,
+      "bank": "05",
+      "target": "059E9A",
+      "use": "059A2E",
+      "meaning": "Request a separate actor-related record."
+    },
+    {
+      "at": "059A32",
+      "width": 2,
+      "bank": "05",
+      "target": "059F62",
+      "use": "059A31",
+      "meaning": "Attempt to create the $2D window controller."
+    },
+    {
+      "at": "059A35",
+      "width": 2,
+      "bank": "05",
+      "target": "059ED2",
+      "use": "059A34",
+      "meaning": "Continue with another pool independently of success."
+    },
+    {
+      "at": "059D71",
+      "width": 3,
+      "bank": "01",
+      "target": "01802B",
+      "use": "059D70",
+      "meaning": "Issue a driver request."
+    },
+    {
+      "at": "059D93",
+      "width": 3,
+      "bank": "01",
+      "target": "01802B",
+      "use": "059D92",
+      "meaning": "Issue the next driver request."
+    },
+    {
+      "at": "80DC8A",
+      "width": 2,
+      "bank": "80",
+      "target": "80DCB3",
+      "use": "80DC89",
+      "meaning": "Negative activity dispatches without the coordinate snapshot."
+    },
+    {
+      "at": "80DC93",
+      "width": 3,
+      "bank": "02",
+      "target": "02D636",
+      "use": "80DC92",
+      "meaning": "Run shared presentation for a positive active record."
+    },
+    {
+      "at": "80FA1B",
+      "width": 3,
+      "bank": "05",
+      "target": "058B2E",
+      "use": "80FA1A",
+      "meaning": "Enter the controller in bank $05."
+    },
+    {
+      "at": "058B44",
+      "width": 2,
+      "bank": "05",
+      "target": "058B84",
+      "use": "058B43",
+      "meaning": "A nonzero substate finishes setup."
+    },
+    {
+      "at": "058C30",
+      "width": 2,
+      "bank": "05",
+      "target": "058CBF",
+      "use": "058C2F",
+      "meaning": "Publish immediately at zero width."
+    },
+    {
+      "at": "058C4C",
+      "width": 2,
+      "bank": "05",
+      "target": "058D6E",
+      "use": "058C4B",
+      "meaning": "Evaluate the timed screen-position check."
+    },
+    {
+      "at": "058C4F",
+      "width": 2,
+      "bank": "05",
+      "target": "058CBF",
+      "use": "058C4E",
+      "meaning": "Publish the current width."
+    },
+    {
+      "at": "058C5A",
+      "width": 2,
+      "bank": "05",
+      "target": "058D6E",
+      "use": "058C59",
+      "meaning": "Run the periodic check including on expiration."
+    },
+    {
+      "at": "058C5D",
+      "width": 2,
+      "bank": "05",
+      "target": "058CBF",
+      "use": "058C5C",
+      "meaning": "Publish the unchanged width."
+    },
+    {
+      "at": "058C64",
+      "width": 2,
+      "bank": "05",
+      "target": "058D6E",
+      "use": "058C63",
+      "meaning": "Check against the previous output before shrinking."
+    },
+    {
+      "at": "058C6F",
+      "width": 2,
+      "bank": "05",
+      "target": "058CBF",
+      "use": "058C6E",
+      "meaning": "Publish even on the zero-width transition."
+    },
+    {
+      "at": "058CB8",
+      "width": 3,
+      "bank": "01",
+      "target": "01E73F",
+      "use": "058CB7",
+      "meaning": "Finish the shared window setup on shutdown."
+    },
+    {
+      "at": "058CBC",
+      "width": 3,
+      "bank": "02",
+      "target": "02D933",
+      "use": "058CBB",
+      "meaning": "Tail-call the shared release helper."
+    },
+    {
+      "at": "058CC0",
+      "width": 2,
+      "bank": "05",
+      "target": "058CF5",
+      "use": "058CBF",
+      "meaning": "Apply the one-visit mask delay."
+    },
+    {
+      "at": "058CC3",
+      "width": 2,
+      "bank": "05",
+      "target": "058D1A",
+      "use": "058CC2",
+      "meaning": "Prepare and submit the current boundaries."
+    },
+    {
+      "at": "058CCD",
+      "width": 3,
+      "bank": "01",
+      "target": "01E775",
+      "use": "058CCC",
+      "meaning": "Publish for all other selector values."
+    },
+    {
+      "at": "058CD3",
+      "width": 3,
+      "bank": "01",
+      "target": "01E7D4",
+      "use": "058CD2",
+      "meaning": "Publish for selector nine."
+    },
+    {
+      "at": "058D3D",
+      "width": 2,
+      "bank": "05",
+      "target": "058D41",
+      "use": "058D3C",
+      "meaning": "Supply camera and origin arguments."
+    },
+    {
+      "at": "80DC66",
+      "width": 2,
+      "bank": "80",
+      "target": "80DCA9",
+      "use": "80DC65",
+      "meaning": "Enter the shared dispatcher via the coordinate snapshot path."
+    },
+    {
+      "at": "059F65",
+      "width": 3,
+      "bank": "02",
+      "target": "02D8DE",
+      "use": "059F64",
+      "meaning": "Search the eight-slot projectile pool."
+    },
+    {
+      "at": "058D6A",
+      "width": 3,
+      "bank": "7E",
+      "target": "7E26A3",
+      "use": "058D69",
+      "meaning": "Call the WRAM entry with the arguments prepared."
+    },
+    {
+      "at": "058DAA",
+      "width": 3,
+      "bank": "01",
+      "target": "01802B",
+      "use": "058DA9",
+      "meaning": "Issue a driver request after a non-final drain."
+    },
+    {
+      "at": "058DAF",
+      "width": 3,
+      "bank": "04",
+      "target": "04CD6A",
+      "use": "058DAE",
+      "meaning": "Transfer final-unit handling to bank $04."
+    },
+    {
+      "at": "01E740",
+      "width": 2,
+      "bank": "01",
+      "target": "01E743",
+      "use": "01E73F",
+      "meaning": "Apply the default window settings."
+    },
+    {
+      "at": "01E776",
+      "width": 2,
+      "bank": "01",
+      "target": "01E779",
+      "use": "01E775",
+      "meaning": "Copy the forward range to one of two output pairs."
+    },
+    {
+      "at": "01E7D5",
+      "width": 2,
+      "bank": "01",
+      "target": "01E7D8",
+      "use": "01E7D4",
+      "meaning": "Copy a reversed section using the relative Y offset."
+    }
+  ],
+  "gaps": [
+    "No frame trace or hardware output was captured. The WRAM entry $7E:26A3 receives A=$02 and Y=$22 after seven zero-extended argument slots are written. Its implementation and the generated boundary math were outside this listing.",
+    "Failure of $02:D8DE skips the two setup writes. The producer continues without a local retry. The parent later waits for bit seven of $1F58, so a shortage merits a targeted replay. Other writers and encounter-level recovery have not been ruled out.",
+    "The damage path for a masked health of one calls $04:CD6A with local +$26 set to four. Its mitigation and final outcome depend on shared player state. No forced death or exact frame count is assumed.",
+    "The ordinary and restricted visitors reset widths at each slot. The effect itself uses M8/X8 at entry, word registers for block moves, and M8/X16 on the cleanup exit. Behavior of unrelated parent actions and full managed parity remain unverified."
+  ]
+}

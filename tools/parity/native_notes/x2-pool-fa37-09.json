@@ -1,0 +1,1566 @@
+{
+  "id": "x2-pool-fa37-09",
+  "game": "X2",
+  "title": "Bubble Crab projectile $09 links, spread and summon shields",
+  "summary": "The $FA37 pool contains eight $40-byte projectile slots. Three constructors produce ID $09 with roles $00, $04 or $06. The attached shot acknowledges launch through its own secondary state, the spread consumes five vector rows even on failures, and a separate enemy slot must secure a shield projectile to survive initialization. A normal clear releases shields while a negative signal also queues spread explosions.",
+  "sources": [
+    "docs/bosses/review/bubble-crab/Projectiles.md",
+    "docs/bosses/encounters/X2-BubbleCrab.md",
+    "docs/parity/native-code/x2/x2-bubble-crab.md",
+    "XSharp.Bosses.X2/Controllers/BubbleCrabProjectile.cs",
+    "XSharp.Bosses.X2/BubbleCrabShot.cs",
+    "XSharp.Tests/X2BubbleCrabProjectileTests.cs"
+  ],
+  "blocks": [
+    {
+      "at": "80D15A",
+      "count": 16,
+      "m": 8,
+      "x": 8,
+      "role": "Ordinary projectile pool scan",
+      "notes": {
+        "80D15C": "Start at $1318.",
+        "80D160": "Use byte A and indexes per record.",
+        "80D164": "Skip empty records.",
+        "80D166": "Enter through the coordinate snapshot.",
+        "80D16C": "Switch advance paths if the gate changes.",
+        "80D171": "Step one $40-byte record.",
+        "80D174": "Stop before $1518."
+      }
+    },
+    {
+      "at": "80D17C",
+      "count": 9,
+      "m": 8,
+      "x": 8,
+      "role": "Alternate projectile scan",
+      "notes": {
+        "80D186": "Skip empty records.",
+        "80D188": "Positive activity bypasses the controller.",
+        "80D18A": "Negative activity dispatches without a new snapshot."
+      }
+    },
+    {
+      "at": "80D18F",
+      "count": 12,
+      "m": 8,
+      "x": 8,
+      "role": "Alternate visibility and advance",
+      "notes": {
+        "80D191": "Skip if visibility bit seven is clear.",
+        "80D193": "Submit without advancing the controller.",
+        "80D19A": "Rejoin the ordinary scan when the gate clears.",
+        "80D1A5": "Continue below the same upper bound."
+      }
+    },
+    {
+      "at": "80D1AA",
+      "count": 12,
+      "m": 8,
+      "x": 8,
+      "role": "Snapshot and dispatch",
+      "notes": {
+        "80D1AE": "Copy prior integer X.",
+        "80D1B2": "Copy prior integer Y.",
+        "80D1B8": "Clear the high visibility bit.",
+        "80D1BC": "Double the local ID.",
+        "80D1BE": "Jump through the program-bank word and keep the scan return on the stack."
+      }
+    },
+    {
+      "at": "80FAC5",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Projectile bridge",
+      "notes": {
+        "80FAC5": "Call the common $09 role selector.",
+        "80FAC9": "Resume the slot scan."
+      }
+    },
+    {
+      "at": "00DB1C",
+      "count": 13,
+      "m": 8,
+      "x": 8,
+      "role": "First free projectile search",
+      "notes": {
+        "00DB1C": "Set both widths to sixteen.",
+        "00DB1E": "Start at $1318.",
+        "00DB24": "Both header bytes must be zero.",
+        "00DB28": "Advance $40 on an occupied slot.",
+        "00DB2C": "The limit admits eight records.",
+        "00DB33": "Return nonzero with word indexes on failure."
+      }
+    },
+    {
+      "at": "00DAFF",
+      "count": 2,
+      "m": 16,
+      "x": 16,
+      "role": "Successful allocation",
+      "notes": {
+        "00DAFF": "Return Z set, byte A and the free word address in X."
+      }
+    },
+    {
+      "at": "00DB67",
+      "count": 7,
+      "m": 8,
+      "x": 8,
+      "role": "Projectile release",
+      "notes": {
+        "00DB69": "Clear activity and primary state.",
+        "00DB6B": "Clear the secondary state and its neighbor.",
+        "00DB6D": "Clear visibility and marker.",
+        "00DB6F": "Also clear the word at +$2C."
+      }
+    },
+    {
+      "at": "07C794",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Body linked-shot action",
+      "notes": {
+        "07C794": "Use the current attack step directly.",
+        "07C796": "Select an even-offset action in bank $07."
+      }
+    },
+    {
+      "at": "07C7A1",
+      "count": 21,
+      "m": 8,
+      "x": 8,
+      "role": "Body launch marker",
+      "notes": {
+        "07C7A3": "Advance the local step.",
+        "07C7AE": "Compare integer body X with the player.",
+        "07C7B7": "Set the orientation bit when the difference is negative.",
+        "07C7BB": "Initialize the charge sequence.",
+        "07C7C1": "Wait for the negative marker.",
+        "07C7C5": "Prepare to wait for the child.",
+        "07C7CD": "Reserve a projectile and return with word indexes."
+      }
+    },
+    {
+      "at": "07C7D1",
+      "count": 13,
+      "m": 8,
+      "x": 16,
+      "role": "Successful two-way link",
+      "notes": {
+        "07C7D1": "A full pool branches to recovery.",
+        "07C7D3": "Keep the projectile address in the boss record.",
+        "07C7DA": "Set projectile ID nine.",
+        "07C7DD": "Role zero is the attached shot.",
+        "07C7E3": "Write the boss direct-page address into the child.",
+        "07C7EE": "Join the width restore after the request."
+      }
+    },
+    {
+      "at": "07C7F0",
+      "count": 8,
+      "m": 8,
+      "x": 8,
+      "role": "Failed linked-shot attempt",
+      "notes": {
+        "07C7F0": "Restore byte indexes.",
+        "07C7F4": "Select recovery directly.",
+        "07C7FA": "Skip the child wait by entering step six.",
+        "07C7FC": "Common index restore for both paths.",
+        "07C7FE": "Advance the body sequence."
+      }
+    },
+    {
+      "at": "07C803",
+      "count": 11,
+      "m": 8,
+      "x": 8,
+      "role": "Wait for detachment",
+      "notes": {
+        "07C805": "Recover the child slot address.",
+        "07C807": "Read the secondary byte without checking identity here.",
+        "07C80C": "Zero leaves the body waiting.",
+        "07C810": "Nonzero moves to recovery.",
+        "07C818": "Advance the body sequence in either case."
+      }
+    },
+    {
+      "at": "07C12D",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Body reset",
+      "notes": {
+        "07C12F": "Clear the active shield count.",
+        "07C133": "Clear the shared retirement request."
+      }
+    },
+    {
+      "at": "07C350",
+      "count": 7,
+      "m": 8,
+      "x": 8,
+      "role": "Body defeat",
+      "notes": {
+        "07C352": "Write $FF so both the sign test and the nonzero test succeed.",
+        "07C35A": "Select the next body phase."
+      }
+    },
+    {
+      "at": "07C8A1",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Body summon and spread action",
+      "notes": {
+        "07C8A3": "Read an action word using the raw step."
+      }
+    },
+    {
+      "at": "07C8B4",
+      "count": 6,
+      "m": 8,
+      "x": 8,
+      "role": "Shield count limit",
+      "notes": {
+        "07C8B4": "Read the current count.",
+        "07C8BA": "A negative comparison result enters the HP check.",
+        "07C8BE": "Otherwise change the body action and return."
+      }
+    },
+    {
+      "at": "07C8C1",
+      "count": 5,
+      "m": 8,
+      "x": 8,
+      "role": "Choose summon or spread",
+      "notes": {
+        "07C8C3": "Keep the low seven HP bits.",
+        "07C8C7": "At least eight continues to summon setup.",
+        "07C8C9": "Lower health branches to $07:C970."
+      }
+    },
+    {
+      "at": "07C8CC",
+      "count": 20,
+      "m": 8,
+      "x": 8,
+      "role": "Wait for existing shields to retire",
+      "notes": {
+        "07C8CE": "Select step two.",
+        "07C8D8": "Wait for a negative marker.",
+        "07C8DC": "Publish the positive clear request.",
+        "07C8E4": "Keep waiting while any shield remains.",
+        "07C8E8": "Withdraw the request when the count reaches zero.",
+        "07C8F6": "Store a two-bit pattern.",
+        "07C8F8": "Reset the summon attempt index."
+      }
+    },
+    {
+      "at": "07C8FF",
+      "count": 14,
+      "m": 8,
+      "x": 8,
+      "role": "Gate enemy reservation",
+      "notes": {
+        "07C902": "Require a zero low nibble in the global tick byte.",
+        "07C904": "Nonqualifying calls still advance the body sequence.",
+        "07C91E": "Run the local preparation helper.",
+        "07C921": "Search the enemy pool with word indexes on return."
+      }
+    },
+    {
+      "at": "07C925",
+      "count": 27,
+      "m": 8,
+      "x": 16,
+      "role": "Reserve up to three crabs",
+      "notes": {
+        "07C925": "Failure skips the writes but consumes the attempt.",
+        "07C92C": "Set enemy ID $25 in the separate pool.",
+        "07C936": "Pass the selected pattern.",
+        "07C93B": "Pass the current attempt index.",
+        "07C941": "Link the enemy to the body.",
+        "07C948": "Increment regardless of allocation outcome.",
+        "07C94E": "Wait for the third attempt.",
+        "07C952": "Load the recovery counter with sixty.",
+        "07C95C": "Enter recovery step six."
+      }
+    },
+    {
+      "at": "07C970",
+      "count": 46,
+      "m": 8,
+      "x": 8,
+      "role": "Five spread vector attempts",
+      "notes": {
+        "07C972": "Select step ten.",
+        "07C97C": "Request a normal shield clear.",
+        "07C982": "Wait for the negative marker before reserving slots.",
+        "07C98B": "Initialize the scratch attempt count to five.",
+        "07C98E": "Search the projectile pool.",
+        "07C992": "A failed reservation still advances the vector index.",
+        "07C999": "Use projectile ID nine.",
+        "07C99E": "Role four selects the spread logic.",
+        "07C9A3": "Read horizontal velocity from the current vector row.",
+        "07C9A9": "Read upward velocity from the same row.",
+        "07C9B1": "Copy integer X.",
+        "07C9B6": "Copy integer Y.",
+        "07C9BA": "Link to the attack body.",
+        "07C9BF": "Advance four bytes on both outcomes.",
+        "07C9C6": "Make exactly five attempts.",
+        "07C9CC": "Set recovery to sixty.",
+        "07C9D6": "Select step twelve."
+      }
+    },
+    {
+      "at": "80D211",
+      "count": 12,
+      "m": 8,
+      "x": 8,
+      "role": "Enemy pool selector",
+      "notes": {
+        "80D215": "Save prior coordinates for the enemy pass.",
+        "80D221": "Fetch the enemy ID.",
+        "80D225": "Jump through the separate $FB8E directory."
+      }
+    },
+    {
+      "at": "80FD17",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Summon bridge",
+      "notes": {
+        "80FD17": "Enter the summoned enemy state selector."
+      }
+    },
+    {
+      "at": "04A9CE",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Summon state",
+      "notes": {
+        "04A9D0": "Use the raw even state byte."
+      }
+    },
+    {
+      "at": "04A9DA",
+      "count": 16,
+      "m": 8,
+      "x": 8,
+      "role": "Summon requires a projectile slot",
+      "notes": {
+        "04A9DC": "Request a second reservation from the projectile pool.",
+        "04A9E0": "Branch to enemy removal on exhaustion.",
+        "04A9E7": "Assign projectile ID nine.",
+        "04A9EC": "Set role six for a shield.",
+        "04A9F4": "Increase the shield count only after success.",
+        "04A9FB": "Write the summoned enemy address to the projectile.",
+        "04AA00": "Continue enemy setup with X still wide."
+      }
+    },
+    {
+      "at": "04AA02",
+      "count": 2,
+      "m": 8,
+      "x": 16,
+      "role": "No shield available",
+      "notes": {
+        "04AA02": "Clear the enemy record instead of running an unshielded setup."
+      }
+    },
+    {
+      "at": "04AA07",
+      "count": 60,
+      "m": 8,
+      "x": 16,
+      "role": "Summon setup and release response",
+      "notes": {
+        "04AA07": "Load the original boss address.",
+        "04AA0B": "Enter the movement phase.",
+        "04AA36": "Initial upward speed is 384 subpixels.",
+        "04AA49": "Increment the protection latch in the summoned enemy.",
+        "04AA5F": "Dispatch current motion before testing the latch.",
+        "04AA64": "While nonzero preserve the current motion choice.",
+        "04AA68": "After release select motion six for the next call.",
+        "04AA6E": "Scan weapons after player contact.",
+        "04AA86": "In-range records bypass removal.",
+        "04AA88": "Clear the enemy slot on range rejection."
+      }
+    },
+    {
+      "at": "07E5D0",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Projectile role selector",
+      "notes": {
+        "07E5D0": "The role byte is already a byte offset.",
+        "07E5D2": "Read a bank $07 word. Offset two contains $0000 and has no traced creator.",
+        "07E5D5": "Return to the bank $80 bridge."
+      }
+    },
+    {
+      "at": "07E5DE",
+      "count": 6,
+      "m": 8,
+      "x": 8,
+      "role": "Linked wrapper",
+      "notes": {
+        "07E5E0": "Set the temporary class byte to three.",
+        "07E5E4": "Call the current phase.",
+        "07E5E7": "Clear the class on return."
+      }
+    },
+    {
+      "at": "07E5F0",
+      "count": 34,
+      "m": 8,
+      "x": 8,
+      "role": "Set the first forward offset",
+      "notes": {
+        "07E5F2": "Load the body link as a word.",
+        "07E5F6": "Select the active phase.",
+        "07E5F8": "Clear the substate.",
+        "07E606": "Preserve orientation while replacing bits one through three.",
+        "07E60A": "Start with twelve HP.",
+        "07E60E": "Contact damage is two.",
+        "07E619": "Word BIT reads V from bit six of +$11.",
+        "07E61B": "Default to minus fourteen when clear.",
+        "07E624": "Store body X plus the signed offset.",
+        "07E629": "Copy body Y.",
+        "07E62E": "Select descriptor $DEB6.",
+        "07E638": "Initialize sequence $18 and fall through to the same-call marker check."
+      }
+    },
+    {
+      "at": "07E63C",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "Linked active dispatch",
+      "notes": {
+        "07E63C": "Read substate. Setup can reach this instruction with X wide.",
+        "07E63E": "Call the current charge or flight step.",
+        "07E641": "Pass through visibility after the step returns."
+      }
+    },
+    {
+      "at": "07E64A",
+      "count": 28,
+      "m": 8,
+      "x": 8,
+      "role": "Detach without integrating on this call",
+      "notes": {
+        "07E64C": "A nonnegative marker only advances the sequence.",
+        "07E650": "Acknowledge detachment to the body.",
+        "07E654": "Set the upward velocity increment to sixteen.",
+        "07E660": "Select leftward defaults unless orientation is set.",
+        "07E66B": "Add the second signed fourteen-pixel step.",
+        "07E673": "Move six pixels upward.",
+        "07E675": "Assign horizontal velocity plus or minus 768.",
+        "07E67A": "Start upward velocity at minus 256.",
+        "07E680": "Select flight sequence $19.",
+        "07E684": "Advance the sequence once."
+      }
+    },
+    {
+      "at": "07E689",
+      "count": 11,
+      "m": 8,
+      "x": 8,
+      "role": "Integrate then test player contact",
+      "notes": {
+        "07E689": "Add acceleration before applying velocity.",
+        "07E68D": "Check player contact without a subsequent weapon scan.",
+        "07E691": "A zero result leaves flight selected.",
+        "07E695": "Schedule phase four after contact.",
+        "07E699": "The retention check still runs.",
+        "07E69F": "Release on range rejection.",
+        "07E6A3": "The sequence call is reached even after that release."
+      }
+    },
+    {
+      "at": "00D9A0",
+      "count": 8,
+      "m": 8,
+      "x": 8,
+      "role": "Linked acceleration",
+      "notes": {
+        "00D9A6": "Use the unsigned low byte of +$1E.",
+        "00D9AB": "First flight velocity becomes -240 from -256.",
+        "00D9AD": "Join the position integrator."
+      }
+    },
+    {
+      "at": "07E6A8",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "Burst dispatcher",
+      "notes": {
+        "07E6AA": "Select setup or continued marker testing.",
+        "07E6AD": "Submit after the selected step."
+      }
+    },
+    {
+      "at": "07E6B6",
+      "count": 8,
+      "m": 8,
+      "x": 8,
+      "role": "Stationary burst",
+      "notes": {
+        "07E6B8": "Set the continuing substate.",
+        "07E6BC": "Initialize sequence $17.",
+        "07E6C2": "While the marker is nonnegative advance the sequence.",
+        "07E6C4": "A terminal marker releases the projectile."
+      }
+    },
+    {
+      "at": "07E6C9",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Continue burst",
+      "notes": {
+        "07E6C9": "Advance without a motion call."
+      }
+    },
+    {
+      "at": "07E6CE",
+      "count": 6,
+      "m": 8,
+      "x": 8,
+      "role": "Spread wrapper",
+      "notes": {
+        "07E6D0": "Set class three.",
+        "07E6D4": "Call the spread phase.",
+        "07E6D7": "Restore class zero."
+      }
+    },
+    {
+      "at": "07E6E0",
+      "count": 31,
+      "m": 8,
+      "x": 8,
+      "role": "Spread setup",
+      "notes": {
+        "07E6E2": "Read the body link.",
+        "07E6E6": "Select the moving phase.",
+        "07E6FA": "Save the attribute mask separately.",
+        "07E6FE": "Assign three HP.",
+        "07E702": "Assign contact damage two.",
+        "07E70D": "Copy the current body X.",
+        "07E712": "Copy the current body Y.",
+        "07E717": "Select descriptor $DEC0.",
+        "07E721": "Initialize sequence $13 and fall through to movement."
+      }
+    },
+    {
+      "at": "07E725",
+      "count": 26,
+      "m": 8,
+      "x": 8,
+      "role": "Spread reflection and retention",
+      "notes": {
+        "07E727": "Reassert the saved attribute bits.",
+        "07E729": "Integrate the supplied vector.",
+        "07E72D": "Resolve terrain before inspecting the contact bits.",
+        "07E735": "Skip the vertical negation when bits two and three are clear.",
+        "07E73F": "Negate the vertical word.",
+        "07E747": "Independently test the lower two bits.",
+        "07E751": "Negate the horizontal word.",
+        "07E755": "Test range before the shared request.",
+        "07E75B": "Immediate removal bypasses the explosion phase."
+      }
+    },
+    {
+      "at": "07E760",
+      "count": 16,
+      "m": 8,
+      "x": 8,
+      "role": "Spread hit and defeat ordering",
+      "notes": {
+        "07E764": "Only a negative request skips both contact helpers.",
+        "07E766": "Check player contact first.",
+        "07E76A": "Scan for weapons next.",
+        "07E76E": "No reported hit goes straight to sequence advancement.",
+        "07E772": "Clear the attribute mask after a hit.",
+        "07E778": "Nonzero low seven HP bits keep the spread alive.",
+        "07E77C": "Request phase four for the next dispatch.",
+        "07E780": "Advance on this visit even with an explosion pending.",
+        "07E784": "Attempt submission."
+      }
+    },
+    {
+      "at": "07E789",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Deferred explosion",
+      "notes": {
+        "07E789": "Request a final effect.",
+        "07E78D": "Release the projectile afterward."
+      }
+    },
+    {
+      "at": "07E792",
+      "count": 6,
+      "m": 8,
+      "x": 8,
+      "role": "Shield wrapper",
+      "notes": {
+        "07E794": "Set class three.",
+        "07E798": "Call the shield phase.",
+        "07E79B": "Clear class after the phase returns."
+      }
+    },
+    {
+      "at": "07E7A4",
+      "count": 31,
+      "m": 8,
+      "x": 8,
+      "role": "Protect the summoned enemy",
+      "notes": {
+        "07E7A8": "Select the follow state.",
+        "07E7AC": "Load the summoned enemy address.",
+        "07E7AE": "Increment the owner latch separately from the owner setup increment.",
+        "07E7C1": "Start with three HP.",
+        "07E7C5": "Assign contact damage two.",
+        "07E7CB": "Clear the projectile-local latch independently.",
+        "07E7D2": "Copy owner X.",
+        "07E7D7": "Copy owner Y.",
+        "07E7DC": "Select descriptor $DECA.",
+        "07E7E6": "Initialize sequence $14 then immediately enter the follow path."
+      }
+    },
+    {
+      "at": "07E7EA",
+      "count": 20,
+      "m": 8,
+      "x": 8,
+      "role": "Follow and explicit release",
+      "notes": {
+        "07E7EA": "Force word A and indexes on either entry.",
+        "07E7EC": "Load the owner pointer with no preceding activity check here.",
+        "07E7F1": "Copy only integer X.",
+        "07E7F6": "Copy only integer Y.",
+        "07E7FE": "Any nonzero signal releases protection and skips contact.",
+        "07E800": "Test the player.",
+        "07E804": "Test weapons.",
+        "07E808": "No hit takes the range check.",
+        "07E80E": "Surviving HP also takes the range check.",
+        "07E814": "Explicitly clear the owner latch.",
+        "07E819": "Continue directly to the count decrement."
+      }
+    },
+    {
+      "at": "07E81B",
+      "count": 5,
+      "m": 8,
+      "x": 8,
+      "role": "Shield retention",
+      "notes": {
+        "07E81B": "Test range after contact.",
+        "07E81F": "Range rejection bypasses the owner clear at $07:E814.",
+        "07E821": "Advance the retained shield.",
+        "07E825": "Submit its position."
+      }
+    },
+    {
+      "at": "07E82A",
+      "count": 5,
+      "m": 8,
+      "x": 8,
+      "role": "Shield accounting",
+      "notes": {
+        "07E82E": "Decrement without a zero guard.",
+        "07E82F": "Store the remaining shield count.",
+        "07E833": "Release the shield slot."
+      }
+    },
+    {
+      "at": "08D79A",
+      "count": 18,
+      "m": 8,
+      "x": 8,
+      "role": "Weapon scan admission",
+      "notes": {
+        "08D79A": "Select word indexes and clear overflow.",
+        "08D7A0": "Remove the high HP flag.",
+        "08D7A2": "Zero HP skips the scan.",
+        "08D7A6": "A nonzero local protection latch suppresses weapon checks.",
+        "08D7AA": "Zero visibility also skips the scan.",
+        "08D7AC": "Begin at $10D8.",
+        "08D7B4": "Skip inactive candidates.",
+        "08D7B9": "Ignore protected candidates.",
+        "08D7BB": "Test overlap.",
+        "08D7C1": "On overlap transfer to the hit handler."
+      }
+    },
+    {
+      "at": "08D7C4",
+      "count": 9,
+      "m": 8,
+      "x": 16,
+      "role": "Weapon scan advance and miss",
+      "notes": {
+        "08D7C7": "Advance by $40.",
+        "08D7CB": "Stop at $1318 before the hostile pool.",
+        "08D7D0": "Restore byte widths.",
+        "08D7D2": "Return zero when no hit was dispatched."
+      }
+    }
+  ],
+  "fields": [
+    {
+      "base": "Projectile at D",
+      "offset": "+$00",
+      "size": 1,
+      "meaning": "Activity. The ordinary scan uses eight records starting at $1318.",
+      "refs": [
+        "80D162",
+        "80D184",
+        "00DB69"
+      ]
+    },
+    {
+      "base": "Projectile at D",
+      "offset": "+$01",
+      "size": 1,
+      "meaning": "Even phase offset local to each role.",
+      "refs": [
+        "07E5E2",
+        "07E695",
+        "07E6D2",
+        "07E77C",
+        "07E796"
+      ]
+    },
+    {
+      "base": "Projectile at D",
+      "offset": "+$02",
+      "size": 1,
+      "meaning": "Linked-shot substate doubles as detachment acknowledgement. Burst selection clears it again.",
+      "refs": [
+        "07C807",
+        "07E63C",
+        "07E650",
+        "07E697"
+      ]
+    },
+    {
+      "base": "Projectile at D",
+      "offset": "+$05",
+      "size": 2,
+      "meaning": "Integer X. Linked role applies the forward displacement twice.",
+      "refs": [
+        "07E624",
+        "07E66B",
+        "07E70D",
+        "07E7F1"
+      ]
+    },
+    {
+      "base": "Projectile at D",
+      "offset": "+$08",
+      "size": 2,
+      "meaning": "Integer Y. The shield tracks the summon each update.",
+      "refs": [
+        "07E629",
+        "07E673",
+        "07E712",
+        "07E7F6"
+      ]
+    },
+    {
+      "base": "Projectile at D",
+      "offset": "+$0A",
+      "size": 1,
+      "meaning": "ID nine across three constructors.",
+      "refs": [
+        "07C7DA",
+        "07C999",
+        "04A9E7",
+        "80D1BA"
+      ]
+    },
+    {
+      "base": "Projectile at D",
+      "offset": "+$0B",
+      "size": 1,
+      "meaning": "Unscaled role offsets zero, four and six.",
+      "refs": [
+        "07C7DD",
+        "07C99E",
+        "04A9EC",
+        "07E5D0"
+      ]
+    },
+    {
+      "base": "Projectile at D",
+      "offset": "+$0E",
+      "size": 1,
+      "meaning": "Submission state, also a gate for weapon scans.",
+      "refs": [
+        "80D1B8",
+        "08D7A8"
+      ]
+    },
+    {
+      "base": "Projectile at D",
+      "offset": "+$0F",
+      "size": 1,
+      "meaning": "Sequence marker with bit seven tested before detachment and burst retirement.",
+      "refs": [
+        "07E64A",
+        "07E6C0"
+      ]
+    },
+    {
+      "base": "Projectile at D",
+      "offset": "+$11",
+      "size": 1,
+      "meaning": "Bit six chooses linked direction. Word BIT from +$10 reads this bit into V.",
+      "refs": [
+        "07E606",
+        "07E619",
+        "07E65E"
+      ]
+    },
+    {
+      "base": "Projectile at D",
+      "offset": "+$12",
+      "size": 1,
+      "meaning": "Queue offset two for linked shots and six for the other roles.",
+      "refs": [
+        "07E612",
+        "07E706",
+        "07E7C9"
+      ]
+    },
+    {
+      "base": "Projectile at D",
+      "offset": "+$16",
+      "size": 1,
+      "meaning": "Common sequence group $33.",
+      "refs": [
+        "07E634",
+        "07E71D",
+        "07E7E2"
+      ]
+    },
+    {
+      "base": "Projectile at D",
+      "offset": "+$1A",
+      "size": 2,
+      "meaning": "Signed 8.8 horizontal velocity.",
+      "refs": [
+        "07E675",
+        "07C9A6",
+        "07E751"
+      ]
+    },
+    {
+      "base": "Projectile at D",
+      "offset": "+$1C",
+      "size": 2,
+      "meaning": "Signed 8.8 upward velocity.",
+      "refs": [
+        "07E67A",
+        "00D9AB",
+        "07C9AC",
+        "07E73F"
+      ]
+    },
+    {
+      "base": "Projectile at D",
+      "offset": "+$1E",
+      "size": 1,
+      "meaning": "Unsigned upward acceleration for the linked shot.",
+      "refs": [
+        "07E654",
+        "00D9A4"
+      ]
+    },
+    {
+      "base": "Projectile at D",
+      "offset": "+$20",
+      "size": 2,
+      "meaning": "Role descriptor word $DEB6, $DEC0 or $DECA.",
+      "refs": [
+        "07E62E",
+        "07E717",
+        "07E7DC"
+      ]
+    },
+    {
+      "base": "Projectile at D",
+      "offset": "+$22",
+      "size": 4,
+      "meaning": "Prior integer coordinates saved on the ordinary pass only.",
+      "refs": [
+        "80D1AE",
+        "80D1B2"
+      ]
+    },
+    {
+      "base": "Projectile at D",
+      "offset": "+$26",
+      "size": 1,
+      "meaning": "Contact damage two.",
+      "refs": [
+        "07E60E",
+        "07E702",
+        "07E7C5"
+      ]
+    },
+    {
+      "base": "Projectile at D",
+      "offset": "+$27",
+      "size": 1,
+      "meaning": "Twelve HP for the linked shot, three for spread or shield. Hit checks mask off bit seven.",
+      "refs": [
+        "07E60A",
+        "07E6FE",
+        "07E7C1",
+        "07E774",
+        "07E80A"
+      ]
+    },
+    {
+      "base": "Projectile at D",
+      "offset": "+$28",
+      "size": 1,
+      "meaning": "Temporary class three during the indexed role call.",
+      "refs": [
+        "07E5E0",
+        "07E5E7",
+        "07E6D0",
+        "07E6D7",
+        "07E794",
+        "07E79B"
+      ]
+    },
+    {
+      "base": "Projectile at D",
+      "offset": "+$2B",
+      "size": 1,
+      "meaning": "Spread collision bits. Mask $0C negates vertical velocity and $03 negates horizontal velocity.",
+      "refs": [
+        "07E731",
+        "07E743"
+      ]
+    },
+    {
+      "base": "Projectile at D",
+      "offset": "+$30",
+      "size": 1,
+      "meaning": "Projectile-local exclusion byte for the weapon scan.",
+      "refs": [
+        "07E7CB",
+        "08D7A4"
+      ]
+    },
+    {
+      "base": "Projectile at D",
+      "offset": "+$37",
+      "size": 2,
+      "meaning": "Owner address. Linked and spread slots reference the body. Shields reference summoned enemies.",
+      "refs": [
+        "07C7E3",
+        "07C9BA",
+        "04A9FB",
+        "07E5F2",
+        "07E6E2",
+        "07E7EC"
+      ]
+    },
+    {
+      "base": "Projectile at D",
+      "offset": "+$39",
+      "size": 1,
+      "meaning": "Saved spread attribute bits.",
+      "refs": [
+        "07E6FA",
+        "07E725"
+      ]
+    },
+    {
+      "base": "Boss record",
+      "offset": "+$3C",
+      "size": 2,
+      "meaning": "Reciprocal address for the linked shot only.",
+      "refs": [
+        "07C7D3",
+        "07C805"
+      ]
+    },
+    {
+      "base": "Summoned enemy",
+      "offset": "+$30",
+      "size": 1,
+      "meaning": "Protection latch set by both participants and tested after movement.",
+      "refs": [
+        "04AA49",
+        "07E7AE",
+        "04AA62",
+        "07E814"
+      ]
+    },
+    {
+      "base": "Summoned enemy",
+      "offset": "+$33",
+      "size": 2,
+      "meaning": "Body link installed at enemy creation.",
+      "refs": [
+        "07C941",
+        "04AA07"
+      ]
+    },
+    {
+      "base": "WRAM bank $7F",
+      "offset": "$CD90",
+      "size": 1,
+      "meaning": "Count of successful shield reservations pending retirement.",
+      "refs": [
+        "07C12F",
+        "07C8E0",
+        "04A9F4",
+        "07E82F"
+      ]
+    },
+    {
+      "base": "WRAM bank $7F",
+      "offset": "$CD91",
+      "size": 1,
+      "meaning": "Zero permits normal operation. One clears shields and $FF also queues spread explosions.",
+      "refs": [
+        "07C133",
+        "07C352",
+        "07C8DC",
+        "07C8E8",
+        "07C97C",
+        "07E760",
+        "07E7FA"
+      ]
+    },
+    {
+      "base": "ROM data bank $06",
+      "offset": "$C688",
+      "size": 20,
+      "meaning": "Five signed horizontal and upward velocity pairs in subpixels per update. The rows are (-672,320), (-448,608), (-160,744), (160,744) and (448,608).",
+      "refs": [
+        "07C9A3",
+        "07C9A9"
+      ]
+    }
+  ],
+  "pointers": [
+    {
+      "at": "80FA49",
+      "target": "80FAC5",
+      "width": 2,
+      "use": "80D1BE",
+      "meaning": "ID $09 contributes $12 to $FA37 in bank $80.",
+      "bank": "80"
+    },
+    {
+      "at": "07C799",
+      "target": "07C7A1",
+      "width": 2,
+      "use": "07C796",
+      "meaning": "Shot step offset $00 selects orientation setup.",
+      "bank": "07"
+    },
+    {
+      "at": "07C79B",
+      "target": "07C7BF",
+      "width": 2,
+      "use": "07C796",
+      "meaning": "Shot step offset $02 selects launch gate.",
+      "bank": "07"
+    },
+    {
+      "at": "07C79D",
+      "target": "07C803",
+      "width": 2,
+      "use": "07C796",
+      "meaning": "Shot step offset $04 selects acknowledgement wait.",
+      "bank": "07"
+    },
+    {
+      "at": "07C79F",
+      "target": "07C81D",
+      "width": 2,
+      "use": "07C796",
+      "meaning": "Shot step offset $06 selects recovery.",
+      "bank": "07"
+    },
+    {
+      "at": "07C8A6",
+      "target": "07C8B4",
+      "width": 2,
+      "use": "07C8A3",
+      "meaning": "Summon step offset $00 selects count gate.",
+      "bank": "07"
+    },
+    {
+      "at": "07C8A8",
+      "target": "07C8D6",
+      "width": 2,
+      "use": "07C8A3",
+      "meaning": "Summon step offset $02 selects clear gate.",
+      "bank": "07"
+    },
+    {
+      "at": "07C8AA",
+      "target": "07C8FF",
+      "width": 2,
+      "use": "07C8A3",
+      "meaning": "Summon step offset $04 selects summon attempt.",
+      "bank": "07"
+    },
+    {
+      "at": "07C8AC",
+      "target": "07C963",
+      "width": 2,
+      "use": "07C8A3",
+      "meaning": "Summon step offset $06 selects summon recovery.",
+      "bank": "07"
+    },
+    {
+      "at": "07C8AE",
+      "target": "07C970",
+      "width": 2,
+      "use": "07C8A3",
+      "meaning": "Summon step offset $08 selects spread setup.",
+      "bank": "07"
+    },
+    {
+      "at": "07C8B0",
+      "target": "07C980",
+      "width": 2,
+      "use": "07C8A3",
+      "meaning": "Summon step offset $0A selects spread attempt.",
+      "bank": "07"
+    },
+    {
+      "at": "07C8B2",
+      "target": "07C9DD",
+      "width": 2,
+      "use": "07C8A3",
+      "meaning": "Summon step offset $0C selects spread recovery.",
+      "bank": "07"
+    },
+    {
+      "at": "80FBD8",
+      "target": "80FD17",
+      "width": 2,
+      "use": "80D225",
+      "meaning": "Enemy ID $25 doubles to $4A for this directory.",
+      "bank": "80"
+    },
+    {
+      "at": "04A9D4",
+      "target": "04A9DA",
+      "width": 2,
+      "use": "04A9D0",
+      "meaning": "Summon state offset $00 selects shield allocation.",
+      "bank": "04"
+    },
+    {
+      "at": "04A9D6",
+      "target": "04AA59",
+      "width": 2,
+      "use": "04A9D0",
+      "meaning": "Summon state offset $02 selects movement and contact.",
+      "bank": "04"
+    },
+    {
+      "at": "04A9D8",
+      "target": "04AB5E",
+      "width": 2,
+      "use": "04A9D0",
+      "meaning": "Summon state offset $04 selects termination.",
+      "bank": "04"
+    },
+    {
+      "at": "04AA91",
+      "target": "04AA99",
+      "width": 2,
+      "use": "04AA5F",
+      "meaning": "Summon motion offset $00 selects ascent.",
+      "bank": "04"
+    },
+    {
+      "at": "04AA93",
+      "target": "04AADF",
+      "width": 2,
+      "use": "04AA5F",
+      "meaning": "Summon motion offset $02 selects drift.",
+      "bank": "04"
+    },
+    {
+      "at": "04AA95",
+      "target": "04AAFD",
+      "width": 2,
+      "use": "04AA5F",
+      "meaning": "Summon motion offset $04 selects hold.",
+      "bank": "04"
+    },
+    {
+      "at": "04AA97",
+      "target": "04AB0B",
+      "width": 2,
+      "use": "04AA5F",
+      "meaning": "Summon motion offset $06 selects released motion.",
+      "bank": "04"
+    },
+    {
+      "at": "07E5D6",
+      "target": "07E5DE",
+      "width": 2,
+      "use": "07E5D2",
+      "meaning": "Role $00 selects the linked shot wrapper.",
+      "bank": "07"
+    },
+    {
+      "at": "07E5DA",
+      "target": "07E6CE",
+      "width": 2,
+      "use": "07E5D2",
+      "meaning": "Role $04 selects the spread wrapper.",
+      "bank": "07"
+    },
+    {
+      "at": "07E5DC",
+      "target": "07E792",
+      "width": 2,
+      "use": "07E5D2",
+      "meaning": "Role $06 selects the shield wrapper.",
+      "bank": "07"
+    },
+    {
+      "at": "07E5EA",
+      "target": "07E5F0",
+      "width": 2,
+      "use": "07E5E4",
+      "meaning": "Linked phase offset $00 selects setup.",
+      "bank": "07"
+    },
+    {
+      "at": "07E5EC",
+      "target": "07E63C",
+      "width": 2,
+      "use": "07E5E4",
+      "meaning": "Linked phase offset $02 selects active shot.",
+      "bank": "07"
+    },
+    {
+      "at": "07E5EE",
+      "target": "07E6A8",
+      "width": 2,
+      "use": "07E5E4",
+      "meaning": "Linked phase offset $04 selects stationary burst.",
+      "bank": "07"
+    },
+    {
+      "at": "07E646",
+      "target": "07E64A",
+      "width": 2,
+      "use": "07E63E",
+      "meaning": "Active substate offset $00 selects marker wait.",
+      "bank": "07"
+    },
+    {
+      "at": "07E648",
+      "target": "07E689",
+      "width": 2,
+      "use": "07E63E",
+      "meaning": "Active substate offset $02 selects flight.",
+      "bank": "07"
+    },
+    {
+      "at": "07E6B2",
+      "target": "07E6B6",
+      "width": 2,
+      "use": "07E6AA",
+      "meaning": "Burst substate offset $00 selects initialization.",
+      "bank": "07"
+    },
+    {
+      "at": "07E6B4",
+      "target": "07E6C0",
+      "width": 2,
+      "use": "07E6AA",
+      "meaning": "Burst substate offset $02 selects marker check.",
+      "bank": "07"
+    },
+    {
+      "at": "07E6DA",
+      "target": "07E6E0",
+      "width": 2,
+      "use": "07E6D4",
+      "meaning": "Spread phase offset $00 selects initialization.",
+      "bank": "07"
+    },
+    {
+      "at": "07E6DC",
+      "target": "07E725",
+      "width": 2,
+      "use": "07E6D4",
+      "meaning": "Spread phase offset $02 selects motion and hits.",
+      "bank": "07"
+    },
+    {
+      "at": "07E6DE",
+      "target": "07E789",
+      "width": 2,
+      "use": "07E6D4",
+      "meaning": "Spread phase offset $04 selects explosion.",
+      "bank": "07"
+    },
+    {
+      "at": "07E79E",
+      "target": "07E7A4",
+      "width": 2,
+      "use": "07E798",
+      "meaning": "Shield phase offset $00 selects initialization.",
+      "bank": "07"
+    },
+    {
+      "at": "07E7A0",
+      "target": "07E7EA",
+      "width": 2,
+      "use": "07E798",
+      "meaning": "Shield phase offset $02 selects follow and test.",
+      "bank": "07"
+    },
+    {
+      "at": "07E7A2",
+      "target": "07E82A",
+      "width": 2,
+      "use": "07E798",
+      "meaning": "Shield phase offset $04 selects count and remove.",
+      "bank": "07"
+    },
+    {
+      "at": "80D167",
+      "target": "80D1AA",
+      "width": 2,
+      "use": "80D166",
+      "meaning": "Enter through the coordinate snapshot.",
+      "bank": "80"
+    },
+    {
+      "at": "80D18B",
+      "target": "80D1B4",
+      "width": 2,
+      "use": "80D18A",
+      "meaning": "Negative activity dispatches without a new snapshot.",
+      "bank": "80"
+    },
+    {
+      "at": "80D194",
+      "target": "00D859",
+      "width": 3,
+      "use": "80D193",
+      "meaning": "Submit without advancing the controller."
+    },
+    {
+      "at": "80FAC6",
+      "target": "07E5D0",
+      "width": 3,
+      "use": "80FAC5",
+      "meaning": "Call the common $09 role selector."
+    },
+    {
+      "at": "07C7CE",
+      "target": "00DB1C",
+      "width": 3,
+      "use": "07C7CD",
+      "meaning": "Reserve a projectile and return with word indexes."
+    },
+    {
+      "at": "07C922",
+      "target": "00DAE5",
+      "width": 3,
+      "use": "07C921",
+      "meaning": "Search the enemy pool with word indexes on return."
+    },
+    {
+      "at": "07C98F",
+      "target": "00DB1C",
+      "width": 3,
+      "use": "07C98E",
+      "meaning": "Search the projectile pool."
+    },
+    {
+      "at": "80FD18",
+      "target": "04A9CE",
+      "width": 3,
+      "use": "80FD17",
+      "meaning": "Enter the summoned enemy state selector."
+    },
+    {
+      "at": "04A9DD",
+      "target": "00DB1C",
+      "width": 3,
+      "use": "04A9DC",
+      "meaning": "Request a second reservation from the projectile pool."
+    },
+    {
+      "at": "04AA03",
+      "target": "00DB5C",
+      "width": 3,
+      "use": "04AA02",
+      "meaning": "Clear the enemy record instead of running an unshielded setup."
+    },
+    {
+      "at": "07E639",
+      "target": "08C690",
+      "width": 3,
+      "use": "07E638",
+      "meaning": "Initialize sequence $18 and fall through to the same-call marker check."
+    },
+    {
+      "at": "07E642",
+      "target": "00D859",
+      "width": 3,
+      "use": "07E641",
+      "meaning": "Pass through visibility after the step returns."
+    },
+    {
+      "at": "07E681",
+      "target": "08C690",
+      "width": 3,
+      "use": "07E680",
+      "meaning": "Select flight sequence $19."
+    },
+    {
+      "at": "07E68A",
+      "target": "00D9A0",
+      "width": 3,
+      "use": "07E689",
+      "meaning": "Add acceleration before applying velocity."
+    },
+    {
+      "at": "07E68E",
+      "target": "08D752",
+      "width": 3,
+      "use": "07E68D",
+      "meaning": "Check player contact without a subsequent weapon scan."
+    },
+    {
+      "at": "07E69A",
+      "target": "00D813",
+      "width": 3,
+      "use": "07E699",
+      "meaning": "The retention check still runs."
+    },
+    {
+      "at": "07E6A0",
+      "target": "00DB67",
+      "width": 3,
+      "use": "07E69F",
+      "meaning": "Release on range rejection."
+    },
+    {
+      "at": "07E6BD",
+      "target": "08C690",
+      "width": 3,
+      "use": "07E6BC",
+      "meaning": "Initialize sequence $17."
+    },
+    {
+      "at": "07E722",
+      "target": "08C690",
+      "width": 3,
+      "use": "07E721",
+      "meaning": "Initialize sequence $13 and fall through to movement."
+    },
+    {
+      "at": "07E72A",
+      "target": "00D9AF",
+      "width": 3,
+      "use": "07E729",
+      "meaning": "Integrate the supplied vector."
+    },
+    {
+      "at": "07E72E",
+      "target": "08CD5E",
+      "width": 3,
+      "use": "07E72D",
+      "meaning": "Resolve terrain before inspecting the contact bits."
+    },
+    {
+      "at": "07E767",
+      "target": "08D752",
+      "width": 3,
+      "use": "07E766",
+      "meaning": "Check player contact first."
+    },
+    {
+      "at": "07E76B",
+      "target": "08D79A",
+      "width": 3,
+      "use": "07E76A",
+      "meaning": "Scan for weapons next."
+    },
+    {
+      "at": "07E78A",
+      "target": "08E0F0",
+      "width": 3,
+      "use": "07E789",
+      "meaning": "Request a final effect."
+    },
+    {
+      "at": "07E7E7",
+      "target": "08C690",
+      "width": 3,
+      "use": "07E7E6",
+      "meaning": "Initialize sequence $14 then immediately enter the follow path."
+    },
+    {
+      "at": "07E81C",
+      "target": "00D813",
+      "width": 3,
+      "use": "07E81B",
+      "meaning": "Test range after contact."
+    },
+    {
+      "at": "07E834",
+      "target": "00DB67",
+      "width": 3,
+      "use": "07E833",
+      "meaning": "Release the shield slot."
+    },
+    {
+      "at": "08D7BC",
+      "target": "08D865",
+      "width": 3,
+      "use": "08D7BB",
+      "meaning": "Test overlap."
+    },
+    {
+      "at": "08D7C2",
+      "target": "08DA9B",
+      "width": 2,
+      "use": "08D7C1",
+      "meaning": "On overlap transfer to the hit handler.",
+      "bank": "08"
+    }
+  ],
+  "gaps": [
+    "This projectile table has no direct placement family. The three constructors are traced from code. No execution of the zero word at role offset two is assumed. The absolute vector and descriptor addresses assume DBR $06 and the program-bank tables use the displayed LoROM mirrors.",
+    "At $07:E81F a shield failing retention jumps straight to the count decrement, bypassing the explicit owner latch clear at $07:E814. BubbleCrabProjectile.Advance calls Release on that route, clearing Protected. The owner may also retire on the same coordinates. No visible discrepancy is established.",
+    "The native latch receives increments from both $04:AA49 and $07:E7AE. It is tested for zero and cleared explicitly on release. The managed flag models protection as a Boolean. The native count decrements without checking for zero, while BubbleCrabShot.ActiveSummons counts active managed shield actors.",
+    "The sequence initializer restores the incoming index width. Active listings use byte indexes for later dispatches. During setup fallthrough the linked substate load at $07:E63C instead reads a word and assumes +$03 is clear. The shared reset clears it. The spread first update can also enter with word indexes. Its instructions before the common helpers have no width-sensitive index immediate.",
+    "No emulator or test execution. The review establishes dispatch order and conditional writes. Frame scheduling, slot reuse, contact internals, exact terrain resolution, the released crab aim and interrupted animation duration remain outside this slice."
+  ]
+}

@@ -1,0 +1,928 @@
+{
+  "id": "x3-pool-f527-03",
+  "game": "X3",
+  "title": "Alternating camera-scroll tables for HDMA channel five",
+  "summary": "X3 USA SHA-1 B226F7EC59283B05C1E276E2F433893F45027CAC. Family 1 ID $03 has zero entries in the supplied placement tuples. The two $80:F527 dispatch passes share a single veneer. Initialization rejects another occupied slot of this ID. A surviving record configures the third seven-byte descriptor, alternately targets $7F:D200 and $7F:D000, and builds twelve counted horizontal scroll words from the camera X coordinate. The descriptor reader maps this record to channel five with mode $02 and target $11. The enable gate is distinct from the table update. No specific stage, caller or runtime scene is assigned.",
+  "sources": [
+    "tools/parity/native_dispatch.py",
+    "docs/enemies/projectile-review.md",
+    "docs/parity/native-code/x3/x3-additional-checkpoints-14.md",
+    "docs/parity/native-code/x3/x3-life-cycle.md"
+  ],
+  "blocks": [
+    {
+      "at": "80DB07",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Ordinary family 1 pass.",
+      "notes": {
+        "80DB07": "Select 16-bit accumulator and 8-bit indices."
+      }
+    },
+    {
+      "at": "80DB09",
+      "count": 3,
+      "m": 16,
+      "x": 8,
+      "role": "Ordinary family 1 pass.",
+      "notes": {
+        "80DB09": "Start at $1818.",
+        "80DB0D": "Set byte accumulator and indices before each slot."
+      }
+    },
+    {
+      "at": "80DB0F",
+      "count": 9,
+      "m": 8,
+      "x": 8,
+      "role": "Ordinary family 1 pass.",
+      "notes": {
+        "80DB11": "Skip inactive records.",
+        "80DB15": "Clear bit seven of the slot submission byte.",
+        "80DB17": "Load the ID and double it to form a byte displacement.",
+        "80DB1B": "ID three selects the word at $80:F52D."
+      }
+    },
+    {
+      "at": "80DB20",
+      "count": 5,
+      "m": 16,
+      "x": 8,
+      "role": "Ordinary family 1 pass.",
+      "notes": {
+        "80DB21": "Advance by $20 bytes.",
+        "80DB27": "End before $1D18, giving forty records."
+      }
+    },
+    {
+      "at": "80DB2B",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Ordinary family 1 pass.",
+      "notes": {
+        "80DB2B": "Ordinary family 1 pass."
+      }
+    },
+    {
+      "at": "80DB2C",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Restricted pass uses the same family directory.",
+      "notes": {
+        "80DB2C": "Select 16-bit accumulator and 8-bit indices."
+      }
+    },
+    {
+      "at": "80DB2E",
+      "count": 3,
+      "m": 16,
+      "x": 8,
+      "role": "Restricted pass uses the same family directory.",
+      "notes": {
+        "80DB2E": "Use the same first slot.",
+        "80DB32": "Select byte registers."
+      }
+    },
+    {
+      "at": "80DB34",
+      "count": 10,
+      "m": 8,
+      "x": 8,
+      "role": "Restricted pass uses the same family directory.",
+      "notes": {
+        "80DB36": "Skip a zero active byte.",
+        "80DB38": "A nonnegative active byte skips the controller and checks only the display flag.",
+        "80DB3C": "Clear the submission flag before dispatch.",
+        "80DB42": "Read the same program-bank word for ID three.",
+        "80DB45": "Continue scanning."
+      }
+    },
+    {
+      "at": "80DB47",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "Restricted-pass fallback and stride.",
+      "notes": {
+        "80DB49": "Skip the shared submission service unless the old high bit was set.",
+        "80DB4B": "Submit without running the controller."
+      }
+    },
+    {
+      "at": "80DB51",
+      "count": 5,
+      "m": 16,
+      "x": 8,
+      "role": "Restricted-pass fallback and stride.",
+      "notes": {
+        "80DB52": "Use the same $20 stride.",
+        "80DB58": "Continue below $1D18."
+      }
+    },
+    {
+      "at": "80DB5C",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Restricted-pass fallback and stride.",
+      "notes": {
+        "80DB5C": "Restricted-pass fallback and stride."
+      }
+    },
+    {
+      "at": "80F5BE",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Shared ID three veneer.",
+      "notes": {
+        "80F5BE": "Enter the controller with M8 X8.",
+        "80F5C2": "Return to either pass. This RTS is also valid after a release with X16."
+      }
+    },
+    {
+      "at": "01F356",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Mode dispatch.",
+      "notes": {
+        "01F356": "Load an unscaled byte offset from +01.",
+        "01F358": "Three words in program bank $01 precede the initialization routine."
+      }
+    },
+    {
+      "at": "01F361",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "Reject another active instance.",
+      "notes": {
+        "01F361": "Search the same $1818 pool and return twice the other-match count in Y8.",
+        "01F366": "Only zero matches permit descriptor initialization.",
+        "01F368": "Release without disturbing the existing descriptor."
+      }
+    },
+    {
+      "at": "01F36C",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "Prepare a disabled descriptor and two seed records.",
+      "notes": {
+        "01F36E": "Set mode two.",
+        "01F370": "Clear the low phase byte. Its parity alone matters."
+      }
+    },
+    {
+      "at": "01F374",
+      "count": 12,
+      "m": 16,
+      "x": 16,
+      "role": "Prepare a disabled descriptor and two seed records.",
+      "notes": {
+        "01F374": "Save DB before the block move.",
+        "01F37B": "The count is six for a seven-byte MVN.",
+        "01F37E": "Encoded destination $00, source $06. Copy $06:D8AC through $06:D8B2 to $00:08DF through $00:08E5.",
+        "01F381": "Restore the prior data bank.",
+        "01F385": "Clear bytes one and two in the first buffer.",
+        "01F389": "Clear the same pair in the other buffer.",
+        "01F38D": "Clear bytes three and four in the first buffer.",
+        "01F391": "Clear the second buffer's corresponding word.",
+        "01F395": "Return to byte writes."
+      }
+    },
+    {
+      "at": "01F397",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "Prepare a disabled descriptor and two seed records.",
+      "notes": {
+        "01F399": "Seed each table with a leading count of one.",
+        "01F39D": "Leave both buffers initialized without executing the active mode yet."
+      }
+    },
+    {
+      "at": "01F3A2",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Disable the descriptor before checking the activation gates.",
+      "notes": {
+        "01F3A2": "Clear just the enable byte. The mode at $08E0 remains $02.",
+        "01F3A5": "Use unsigned word comparisons for player coordinates."
+      }
+    },
+    {
+      "at": "01F3A7",
+      "count": 7,
+      "m": 16,
+      "x": 16,
+      "role": "Disable the descriptor before checking the activation gates.",
+      "notes": {
+        "01F3AD": "A nonzero low byte of $1FB3 bypasses both player-coordinate tests and enables the descriptor.",
+        "01F3B5": "Without the override, only Y at least $0480 reaches the X test.",
+        "01F3B7": "Below the Y threshold retire immediately. This jump enters the release routine with both registers wide."
+      }
+    },
+    {
+      "at": "01F3BB",
+      "count": 9,
+      "m": 16,
+      "x": 16,
+      "role": "Gate horizontal activation without suspending the buffer updates.",
+      "notes": {
+        "01F3C1": "Below X $0B80 skip the enable but still build the buffer.",
+        "01F3C6": "At or above $1600 also skip the enable.",
+        "01F3C8": "Increment the word at $08DF from $0200 to $0201. The low byte was cleared unconditionally, so mode $02 does not change.",
+        "01F3CB": "Select the current buffer even on a disabled X interval.",
+        "01F3CE": "Populate it from camera X using word A.",
+        "01F3D1": "Restore byte accumulator and indices."
+      }
+    },
+    {
+      "at": "01F3D3",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Gate horizontal activation without suspending the buffer updates.",
+      "notes": {
+        "01F3D3": "Increment only the low phase byte after the table has been filled."
+      }
+    },
+    {
+      "at": "01F3D6",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Explicit mode four.",
+      "notes": {
+        "01F3D6": "Release the slot directly. Unlike the active-mode Y exit, this path has no preceding write to $08DF."
+      }
+    },
+    {
+      "at": "01F3DA",
+      "count": 8,
+      "m": 16,
+      "x": 16,
+      "role": "Alternate the buffer base by phase parity.",
+      "notes": {
+        "01F3DA": "Prepare $D000 for an odd phase.",
+        "01F3DF": "A word read includes +11, but only bit zero of +10 reaches carry.",
+        "01F3E0": "Odd selects the original base.",
+        "01F3E2": "Zero and every even phase select $D200.",
+        "01F3E5": "Set the indirect address at +14.",
+        "01F3E7": "Write the same word to the channel descriptor while DB is still the low-memory mirror."
+      }
+    },
+    {
+      "at": "01F3EB",
+      "count": 3,
+      "m": 16,
+      "x": 16,
+      "role": "Write the first seven three-byte records in ascending order.",
+      "notes": {
+        "01F3EB": "Push $067F. Two separate PLB instructions consume the low byte first, then the high byte.",
+        "01F3EE": "Set DB to $7F for indirect stores.",
+        "01F3EF": "Keep 16-bit A but narrow X and Y."
+      }
+    },
+    {
+      "at": "01F3F1",
+      "count": 18,
+      "m": 16,
+      "x": 8,
+      "role": "Write the first seven three-byte records in ascending order.",
+      "notes": {
+        "01F3F1": "Read the camera X word by a long address, independent of DB.",
+        "01F3F6": "Seed +1C with the logical half of X.",
+        "01F3FB": "Load a count from $06:D8B3 plus X.",
+        "01F402": "Write a masked word at the record start. The following offset-one store overwrites its high zero byte.",
+        "01F408": "Halve the previous word again. The first result is camera X shifted right twice.",
+        "01F40A": "Write the offset word. Together the stores consume three bytes.",
+        "01F411": "Loop seven times for offsets zero through eighteen in steps of three. The shifts run from two to eight."
+      }
+    },
+    {
+      "at": "01F413",
+      "count": 22,
+      "m": 16,
+      "x": 8,
+      "role": "Write five remaining records in reverse order and terminate.",
+      "notes": {
+        "01F413": "Reload camera X without the initial halving.",
+        "01F419": "Start with count index four.",
+        "01F41B": "Begin at $21, the twelfth record.",
+        "01F41D": "Read the second count list from bank $06.",
+        "01F424": "Use its low byte at the start of the record.",
+        "01F42A": "Generate shifts one through five while working backwards.",
+        "01F42C": "Store the offset word after the count.",
+        "01F430": "Y was advanced by one. Subtracting four steps back three relative to the prior start.",
+        "01F435": "After indices 4, 3, 2, 1 and 0, X8 becomes $FF and terminates the loop.",
+        "01F43C": "Write a zero word at offset $24, immediately following the 36 bytes of records.",
+        "01F43E": "Restore word indices."
+      }
+    },
+    {
+      "at": "01F440",
+      "count": 2,
+      "m": 16,
+      "x": 16,
+      "role": "Write five remaining records in reverse order and terminate.",
+      "notes": {
+        "01F440": "Consume the remaining pushed byte to set DB to $06 explicitly. This does not pop an arbitrary saved DB."
+      }
+    },
+    {
+      "at": "04D452",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Count other active records with matching ID.",
+      "notes": {
+        "04D452": "Widen registers for the scan."
+      }
+    },
+    {
+      "at": "04D454",
+      "count": 5,
+      "m": 16,
+      "x": 16,
+      "role": "Count other active records with matching ID.",
+      "notes": {
+        "04D457": "Start at the first family 1 slot.",
+        "04D45D": "A zero leading word skips the record."
+      }
+    },
+    {
+      "at": "04D461",
+      "count": 3,
+      "m": 8,
+      "x": 16,
+      "role": "Count other active records with matching ID.",
+      "notes": {
+        "04D464": "Compare just the ID byte, ignoring the parameter."
+      }
+    },
+    {
+      "at": "04D468",
+      "count": 16,
+      "m": 16,
+      "x": 16,
+      "role": "Count other active records with matching ID.",
+      "notes": {
+        "04D468": "A different ID advances to the next slot.",
+        "04D46B": "Store a matching pointer in the scratch list before checking whether it is self.",
+        "04D46F": "Save the caller's current direct-page base for comparison.",
+        "04D475": "Skip the output-index increment for self.",
+        "04D477": "Increment twice for a two-byte pointer.",
+        "04D47B": "Move to the next $20-byte record.",
+        "04D482": "Stop at $1D18 exclusive.",
+        "04D484": "Return byte registers. For a caller inside the pool Y can reach 78 for 39 other matches."
+      }
+    },
+    {
+      "at": "04D486",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Count other active records with matching ID.",
+      "notes": {
+        "04D486": "Count other active records with matching ID."
+      }
+    },
+    {
+      "at": "02D928",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Clear local slot words.",
+      "notes": {
+        "02D928": "Select 16-bit accumulator and 8-bit indices."
+      }
+    },
+    {
+      "at": "02D92A",
+      "count": 4,
+      "m": 16,
+      "x": 8,
+      "role": "Clear local slot words.",
+      "notes": {
+        "02D92A": "Clear active and mode bytes.",
+        "02D92C": "Clear phase and the neighboring byte.",
+        "02D92E": "Clear the submission word. No external pointer is traversed at this entry.",
+        "02D930": "Select byte A without changing the incoming index width. Both X8 and X16 can reach this routine."
+      }
+    },
+    {
+      "at": "02D932",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Clear local slot words.",
+      "notes": {
+        "02D932": "Clear local slot words."
+      }
+    },
+    {
+      "at": "088156",
+      "count": 8,
+      "m": 8,
+      "x": 8,
+      "role": "Descriptor reader starts at channel seven.",
+      "notes": {
+        "088158": "Clear the channel mask.",
+        "08815C": "Y starts at channel seven, X at the first descriptor.",
+        "08815E": "The third iteration reads the enable flag at $08DF.",
+        "088161": "A nonzero flag programs the channel.",
+        "088163": "A disabled descriptor contributes zero carry.",
+        "088164": "Skip the register writes."
+      }
+    },
+    {
+      "at": "088166",
+      "count": 26,
+      "m": 8,
+      "x": 8,
+      "role": "Copy the six configuration bytes and assemble the channel mask.",
+      "notes": {
+        "088169": "With X = $0E and Y = $50 write the $08E0 mode to $4350.",
+        "08816F": "Write $11 to $4351. This selects $2111, BG3 horizontal scroll.",
+        "088175": "Use the low byte of the controller's published address.",
+        "08817B": "High byte at $4353.",
+        "088181": "Table bank at $4354.",
+        "088187": "Last descriptor byte at $4357.",
+        "08818A": "Set the carry for an enabled descriptor.",
+        "08818B": "Shift in the enable bit.",
+        "08818F": "Step by seven bytes per record.",
+        "088194": "Decrease the channel register offset by $10.",
+        "088197": "Stop before channel zero.",
+        "08819A": "The last carry is clear. The third descriptor now controls bit five."
+      }
+    },
+    {
+      "at": "0197C0",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Reject an unrelated immediate ID match in a shorter pool.",
+      "notes": {
+        "0197C0": "Select 8-bit accumulator and 16-bit indices."
+      }
+    },
+    {
+      "at": "0197C2",
+      "count": 5,
+      "m": 8,
+      "x": 16,
+      "role": "Reject an unrelated immediate ID match in a shorter pool.",
+      "notes": {
+        "0197C2": "Allocate via the $0B48 scanner.",
+        "0197C6": "Failure bypasses activation.",
+        "0197CD": "ID three here indexes a different table."
+      }
+    },
+    {
+      "at": "02D873",
+      "count": 1,
+      "m": 8,
+      "x": 16,
+      "role": "Bound the first candidate's allocation.",
+      "notes": {
+        "02D873": "Select 16-bit accumulator and 16-bit indices."
+      }
+    },
+    {
+      "at": "02D875",
+      "count": 10,
+      "m": 16,
+      "x": 16,
+      "role": "Bound the first candidate's allocation.",
+      "notes": {
+        "02D875": "Start at $0B48.",
+        "02D87B": "Free record found.",
+        "02D87F": "Step by $20.",
+        "02D883": "Stop before $0CC8."
+      }
+    },
+    {
+      "at": "02D88A",
+      "count": 2,
+      "m": 8,
+      "x": 16,
+      "role": "Bound the first candidate's allocation.",
+      "notes": {
+        "02D88A": "A nonzero return signals failure."
+      }
+    },
+    {
+      "at": "079CB4",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Check a second unrelated immediate ID producer.",
+      "notes": {
+        "079CB5": "This allocation searches the $1318 pool."
+      }
+    },
+    {
+      "at": "079CB9",
+      "count": 2,
+      "m": 8,
+      "x": 16,
+      "role": "Second unrelated ID match.",
+      "notes": {
+        "079CB9": "The scanner returns with 16-bit X."
+      }
+    },
+    {
+      "at": "079CBD",
+      "count": 8,
+      "m": 16,
+      "x": 16,
+      "role": "Second unrelated ID match.",
+      "notes": {
+        "079CC8": "The prospective child receives a back-pointer."
+      }
+    },
+    {
+      "at": "079CCF",
+      "count": 3,
+      "m": 8,
+      "x": 16,
+      "role": "Second unrelated ID match.",
+      "notes": {
+        "079CD1": "ID three in the $1318 pool.",
+        "079CD4": "Activate that separate slot."
+      }
+    },
+    {
+      "at": "02D8DE",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Bound the second candidate's allocation.",
+      "notes": {
+        "02D8DE": "Select 16-bit accumulator and 16-bit indices."
+      }
+    },
+    {
+      "at": "02D8E0",
+      "count": 10,
+      "m": 16,
+      "x": 16,
+      "role": "Bound the second candidate's allocation.",
+      "notes": {
+        "02D8E0": "First candidate is $1318.",
+        "02D8E6": "A zero leading word takes the success branch.",
+        "02D8EA": "Step by $40.",
+        "02D8EE": "Stop before $1518."
+      }
+    },
+    {
+      "at": "02D8F5",
+      "count": 2,
+      "m": 8,
+      "x": 16,
+      "role": "Bound the second candidate's allocation.",
+      "notes": {
+        "02D8F5": "No free slot."
+      }
+    }
+  ],
+  "fields": [
+    {
+      "base": "Actor at D",
+      "offset": "+$00",
+      "size": 1,
+      "meaning": "Activity byte. The restricted pass dispatches only negative values. The duplicate scan checks the full leading word.",
+      "refs": [
+        "80DB11",
+        "80DB38",
+        "04D45D",
+        "02D92A"
+      ]
+    },
+    {
+      "base": "Actor at D",
+      "offset": "+$01",
+      "size": 1,
+      "meaning": "Mode byte consumed as a byte offset. Values $00, $02 and $04 select initialize, update and release.",
+      "refs": [
+        "01F356",
+        "01F36E",
+        "02D92A"
+      ]
+    },
+    {
+      "base": "Actor at D",
+      "offset": "+$0A",
+      "size": 1,
+      "meaning": "Family-local ID. The duplicate test masks out +0B.",
+      "refs": [
+        "80DB17",
+        "04D464"
+      ]
+    },
+    {
+      "base": "Actor at D",
+      "offset": "+$0E",
+      "size": 1,
+      "meaning": "Bit seven is a submission flag cleared on dispatch and tested on the restricted fallback.",
+      "refs": [
+        "80DB15",
+        "80DB49",
+        "02D92E"
+      ]
+    },
+    {
+      "base": "Actor at D",
+      "offset": "+$10",
+      "size": 1,
+      "meaning": "Phase increments after each completed update including a disabled X interval. The word read uses only its parity.",
+      "refs": [
+        "01F370",
+        "01F3D3",
+        "01F3DD",
+        "02D92C"
+      ]
+    },
+    {
+      "base": "Actor at D",
+      "offset": "+$14",
+      "size": 2,
+      "meaning": "Selected table offset. The indirect store uses DB $7F.",
+      "refs": [
+        "01F3E5",
+        "01F402",
+        "01F40A",
+        "01F424",
+        "01F42C",
+        "01F43C"
+      ]
+    },
+    {
+      "base": "Actor at D",
+      "offset": "+$1C",
+      "size": 2,
+      "meaning": "Logical right-shift accumulator reset between the ascending and descending loops.",
+      "refs": [
+        "01F3F6",
+        "01F408",
+        "01F417",
+        "01F42A"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$08DF",
+      "size": 1,
+      "meaning": "Enable flag. The low byte is cleared per update. A word increment sets it only for the override or eligible coordinates.",
+      "refs": [
+        "01F3A2",
+        "01F3C8",
+        "08815E"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$08E0",
+      "size": 1,
+      "meaning": "Channel mode $02 initialized by block move.",
+      "refs": [
+        "01F37E",
+        "088166"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$08E1",
+      "size": 1,
+      "meaning": "B-bus target $11.",
+      "refs": [
+        "01F37E",
+        "08816C"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$08E2",
+      "size": 2,
+      "meaning": "Table offset. The disabled seed uses $0912. Updates replace this with $D200 or $D000.",
+      "refs": [
+        "01F37E",
+        "01F3E7",
+        "088172",
+        "088178"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$08E4",
+      "size": 1,
+      "meaning": "Table bank $7F.",
+      "refs": [
+        "01F37E",
+        "08817E"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$08E5",
+      "size": 1,
+      "meaning": "Auxiliary channel byte initialized to zero.",
+      "refs": [
+        "01F37E",
+        "088184"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$09DD",
+      "size": 2,
+      "meaning": "Player X, unsigned enable interval from $0B80 inclusive to $1600 exclusive.",
+      "refs": [
+        "01F3BB",
+        "01F3C1",
+        "01F3C6"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$09E0",
+      "size": 2,
+      "meaning": "Player Y, below $0480 triggers a release unless the override is set.",
+      "refs": [
+        "01F3AF",
+        "01F3B5"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$1FB3",
+      "size": 1,
+      "meaning": "Nonzero bypasses both gates.",
+      "refs": [
+        "01F3A7",
+        "01F3AD"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$1E5D",
+      "size": 2,
+      "meaning": "Camera X source for both lists.",
+      "refs": [
+        "01F3F1",
+        "01F413"
+      ]
+    },
+    {
+      "base": "$7F:D200 or $7F:D000, records of three bytes",
+      "offset": "+$00",
+      "size": 1,
+      "meaning": "Per-record count at 3*i for i zero through eleven. Counts total 145. A zero word at offset $24 ends the populated region.",
+      "refs": [
+        "01F402",
+        "01F424",
+        "01F43C"
+      ]
+    },
+    {
+      "base": "$7F:D200 or $7F:D000, records of three bytes",
+      "offset": "+$01",
+      "size": 2,
+      "meaning": "Camera X shifted logically right by 2,3,4,5,6,7,8,5,4,3,2,1 bits in memory order.",
+      "refs": [
+        "01F40A",
+        "01F42C"
+      ]
+    },
+    {
+      "base": "Reader direct page",
+      "offset": "$C4",
+      "size": 1,
+      "meaning": "Channel mask accumulated by the descriptor reader.",
+      "refs": [
+        "088158",
+        "08818B",
+        "08819A"
+      ]
+    }
+  ],
+  "pointers": [
+    {
+      "at": "80F52D",
+      "width": 2,
+      "bank": "80",
+      "target": "80F5BE",
+      "use": "80DB1B",
+      "meaning": "ID $03. The alternate pass at $80:DB42 uses the same word."
+    },
+    {
+      "at": "80F5BF",
+      "width": 3,
+      "bank": "01",
+      "target": "01F356",
+      "use": "80F5BE",
+      "meaning": "Long operand of the common bridge."
+    },
+    {
+      "at": "01F35B",
+      "width": 2,
+      "bank": "01",
+      "target": "01F361",
+      "use": "01F358",
+      "meaning": "Initialize."
+    },
+    {
+      "at": "01F35D",
+      "width": 2,
+      "bank": "01",
+      "target": "01F3A2",
+      "use": "01F358",
+      "meaning": "Update."
+    },
+    {
+      "at": "01F35F",
+      "width": 2,
+      "bank": "01",
+      "target": "01F3D6",
+      "use": "01F358",
+      "meaning": "Release."
+    },
+    {
+      "at": "01F362",
+      "width": 3,
+      "bank": "04",
+      "target": "04D452",
+      "use": "01F361",
+      "meaning": "Check for another instance."
+    },
+    {
+      "at": "01F369",
+      "width": 3,
+      "bank": "02",
+      "target": "02D928",
+      "use": "01F368",
+      "meaning": "Reject a duplicate."
+    },
+    {
+      "at": "01F3B8",
+      "width": 3,
+      "bank": "02",
+      "target": "02D928",
+      "use": "01F3B7",
+      "meaning": "Retire below the threshold."
+    },
+    {
+      "at": "01F3D7",
+      "width": 3,
+      "bank": "02",
+      "target": "02D928",
+      "use": "01F3D6",
+      "meaning": "Explicit release."
+    },
+    {
+      "at": "01F3CC",
+      "width": 2,
+      "bank": "01",
+      "target": "01F3DA",
+      "use": "01F3CB",
+      "meaning": "Publish the chosen address."
+    },
+    {
+      "at": "01F3CF",
+      "width": 2,
+      "bank": "01",
+      "target": "01F3EB",
+      "use": "01F3CE",
+      "meaning": "Fill the selected table."
+    },
+    {
+      "at": "0197C3",
+      "width": 3,
+      "bank": "02",
+      "target": "02D873",
+      "use": "0197C2",
+      "meaning": "Separate $0B48 pool."
+    },
+    {
+      "at": "079CB6",
+      "width": 3,
+      "bank": "02",
+      "target": "02D8DE",
+      "use": "079CB5",
+      "meaning": "Separate $1318 pool."
+    }
+  ],
+  "gaps": [
+    "No verified spawn producer for ID $03 in the $1818 pool was identified. Two immediate ID matches use different pools. The stores at $01:97CD and $07:9CD1 follow $02:D873 and $02:D8DE, which start at $0B48 and $1318 respectively. Neither proves activation of this entry. A table-driven or indirect producer remains possible.",
+    "Existing X3 checkpoint research identifies $1FB3 as an override flag. Only its nonzero bypass is established here. The flag alone does not identify the stage, level variant or a live invocation.",
+    "Static control analysis establishes descriptor writes and the channel mask construction. Interrupt scheduling, the final hardware enable operation, display results, interaction with other descriptor writers and managed parity were not tested."
+  ]
+}

@@ -1,0 +1,1159 @@
+{
+  "id": "x1-actor-64",
+  "game": "X1",
+  "title": "Stage 09 capsule trigger, fragment burst and map change",
+  "summary": "X1 USA 1.0 SHA-1 449A00631208FBCC8D58209E66D0D488674B7FB1. Type 3 selector $64 reaches $87:ED8D. The stage 09 package contains two matching placements and BaseEngine names the X1 fallback PrisionCapsule. On entry $1F7D at least two goes straight to map action two and removal. Lower values request a small $10 child and wait for nonzero $1F40. A 32-update delay precedes removal of the saved child. The next dispatch attempts up to twenty small $2B fragments, stopping at the first failed search. Both paths use the same fixed stage map edit independent of the capsule coordinates. The normal actor and small-object loops enter with byte A and indexes. Absolute data tables use the normal data bank $86 until the map service temporarily selects $84.",
+  "sources": [
+    "docs/levels/x1-09-event-writer.md",
+    "tools/parity/test_x1_09_event_writer.py",
+    "XSharp.LevelSandbox/Assets/Levels/X1/09.xlevel",
+    "XSharp/Engine/IO/LevelEntityLoader.cs",
+    "XSharp/Engine/BaseEngine.cs",
+    "XSharp/Engine/Entities/Objects/PrisionCapsule.cs",
+    "docs/parity/native-code/x1/x1-proximity.md",
+    "docs/enemies/native/x1-small-explosion-slots.md"
+  ],
+  "blocks": [
+    {
+      "at": "80D550",
+      "count": 7,
+      "m": 16,
+      "x": 8,
+      "role": "Regular actor directory lookup with byte indexes from the normal pool scan.",
+      "notes": {
+        "80D550": "Return to byte A after saving the prior position.",
+        "80D554": "Clear the previous submission bit.",
+        "80D556": "Read actor ID $64.",
+        "80D558": "Double the ID to byte offset $C8.",
+        "80D55A": "Program-bank word at $80:F9BB selects the bridge. Actor $67 uses the same table at $80:F9C1."
+      }
+    },
+    {
+      "at": "80FBBB",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Type 3 selector $64 bridge.",
+      "notes": {
+        "80FBBB": "Long call into bank $87 with D on the current regular record.",
+        "80FBBF": "Return to the pool scanner. Index width can differ on the expiry path."
+      }
+    },
+    {
+      "at": "87ED8D",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Dispatch four lifecycle states by byte displacement.",
+      "notes": {
+        "87ED8D": "Read the already scaled state from the actor.",
+        "87ED8F": "Select one of four words in program bank $87. The local code writes only offsets two, four and six after initial zero."
+      }
+    },
+    {
+      "at": "87ED9A",
+      "count": 7,
+      "m": 8,
+      "x": 8,
+      "role": "Check encounter progression at initialization only.",
+      "notes": {
+        "87ED9A": "Read the shared stage state.",
+        "87ED9F": "Unsigned values zero and one enter ordinary setup. Values two and higher take the immediate path.",
+        "87EDA3": "Replace the capsule parameter with two, leaving A equal to two.",
+        "87EDA5": "Apply stage map action two without creating children.",
+        "87EDA9": "Release this regular actor without rearming its event."
+      }
+    },
+    {
+      "at": "87EDAD",
+      "count": 25,
+      "m": 8,
+      "x": 8,
+      "role": "Initialize the ordinary capsule and attempt one persistent small child.",
+      "notes": {
+        "87EDAD": "Common actor initialization sets up the regular record.",
+        "87EDB3": "Select script zero for the actor.",
+        "87EDB9": "Commit waiting state two before trying the child.",
+        "87EDBB": "Use 16-bit X for the slot address.",
+        "87EDBD": "Search the small-object pool. Z set identifies a vacant record.",
+        "87EDC1": "Failure goes directly to the return epilogue and leaves the saved pointer untouched.",
+        "87EDC3": "Save the full small-slot address in owner +$35.",
+        "87EDC5": "Mark the child active.",
+        "87EDCA": "Assign small-object ID $10.",
+        "87EDCF": "Set subtype $2E.",
+        "87EDD4": "Copy owner attributes to the child.",
+        "87EDD9": "Set mode four for the persistent update path.",
+        "87EDDC": "Use word A to copy integer coordinates.",
+        "87EDE0": "Copy owner X.",
+        "87EDE5": "Copy owner Y.",
+        "87EDE8": "Reset both widths for either search outcome."
+      }
+    },
+    {
+      "at": "87EDEB",
+      "count": 7,
+      "m": 8,
+      "x": 8,
+      "role": "Wait for a shared nonzero trigger.",
+      "notes": {
+        "87EDEB": "Read $1F40 on each waiting dispatch.",
+        "87EDEE": "Zero returns without changing state. No mask or equality check restricts a nonzero signal.",
+        "87EDF2": "Move to countdown state four.",
+        "87EDF6": "Load 32. This update does not decrement the timer."
+      }
+    },
+    {
+      "at": "87EDF9",
+      "count": 13,
+      "m": 8,
+      "x": 8,
+      "role": "Delay expiry clears the saved small record before the fragment state.",
+      "notes": {
+        "87EDF9": "Decrement once per state-four dispatch.",
+        "87EDFB": "Return until the result reaches zero.",
+        "87EDFF": "Commit state six for the next dispatch.",
+        "87EE03": "Issue the CPU command before retiring the child.",
+        "87EE07": "Use word A and word indexes for three clearing stores.",
+        "87EE09": "Load the saved child address. There is no local success latch or ownership retest.",
+        "87EE0B": "Clear activation and phase.",
+        "87EE0E": "Clear submission and script flags.",
+        "87EE11": "Clear mode and the adjacent byte.",
+        "87EE14": "Only M is reset here. The expiry return leaves X at 16 bits, unlike the waiting return."
+      }
+    },
+    {
+      "at": "87EE17",
+      "count": 18,
+      "m": 8,
+      "x": 8,
+      "role": "Request one small fragment per index in ascending order.",
+      "notes": {
+        "87EE17": "Establish 16-bit indexes on the next state-six invocation.",
+        "87EE19": "Start the fragment ordinal at zero.",
+        "87EE1C": "The small allocator preserves this word-sized Y. It returns byte A with Z indicating success.",
+        "87EE20": "Stop on first failure and still perform the map action.",
+        "87EE22": "Activate the returned slot.",
+        "87EE27": "Select small ID $2B.",
+        "87EE2B": "Shift the low ordinal byte to put parity in carry.",
+        "87EE2C": "Loading the owner attributes leaves carry intact.",
+        "87EE2E": "Even ordinals copy the original byte unchanged.",
+        "87EE30": "Odd ordinals set bit six. The even path never explicitly clears it.",
+        "87EE32": "Write the selected child attributes.",
+        "87EE35": "Clear the horizontal acceleration byte.",
+        "87EE3A": "Set the vertical decrement to $40 per movement update.",
+        "87EE3D": "Read subtype by byte ordinal from the normal data bank.",
+        "87EE40": "Save the subtype prior to child initialization."
+      }
+    },
+    {
+      "at": "87EE43",
+      "count": 24,
+      "m": 8,
+      "x": 16,
+      "role": "Use four parallel signed-word tables and then recover the byte ordinal.",
+      "notes": {
+        "87EE43": "Widen A without changing the 16-bit indexes.",
+        "87EE46": "Double the ordinal to a word displacement.",
+        "87EE4B": "Add signed X offset to integer owner X modulo 65536.",
+        "87EE4E": "Store the initial fragment X.",
+        "87EE54": "Add the independently signed Y offset.",
+        "87EE57": "Store the initial fragment Y.",
+        "87EE5A": "Read signed horizontal 8.8 velocity.",
+        "87EE5D": "Store horizontal speed.",
+        "87EE60": "Read initial upward 8.8 velocity.",
+        "87EE63": "Store upward speed.",
+        "87EE66": "Zero both bytes of the optional Y threshold.",
+        "87EE6A": "Divide the even displacement by two before incrementing the ordinal.",
+        "87EE6C": "Restore byte A while keeping indexes wide.",
+        "87EE6F": "Compare the word ordinal to 20.",
+        "87EE72": "Loop only for indices zero through nineteen."
+      }
+    },
+    {
+      "at": "87EE74",
+      "count": 5,
+      "m": 8,
+      "x": 16,
+      "role": "Common burst completion for zero through twenty accepted children.",
+      "notes": {
+        "87EE74": "Restore byte indexes after either exhaustion or success.",
+        "87EE78": "Set the local parameter to two and keep A equal to two.",
+        "87EE7A": "Apply the same stage operation as the immediate path.",
+        "87EE7E": "Release the actor. No retry or per-child cleanup occurs here."
+      }
+    },
+    {
+      "at": "8282D3",
+      "count": 13,
+      "m": 8,
+      "x": 16,
+      "role": "Pool contract used by both small-object requests.",
+      "notes": {
+        "8282D3": "Widen A while preserving an already word-sized Y.",
+        "8282D5": "Begin at $1928.",
+        "8282D8": "Test active and phase bytes together.",
+        "8282DB": "A zero word selects the vacant exit.",
+        "8282DF": "Advance one 32-byte slot.",
+        "8282E6": "Continue below exclusive $1D08 for 31 possible records.",
+        "8282EA": "Return one with Z clear on failure."
+      }
+    },
+    {
+      "at": "82833B",
+      "count": 2,
+      "m": 16,
+      "x": 16,
+      "role": "Vacancy return.",
+      "notes": {
+        "82833B": "Set M and Z together while retaining 16-bit X and Y. The caller marks the selected record active."
+      }
+    },
+    {
+      "at": "828398",
+      "count": 6,
+      "m": 8,
+      "x": 8,
+      "role": "Plain actor release.",
+      "notes": {
+        "828398": "Use 16-bit stores.",
+        "82839A": "Clear activation and state.",
+        "82839C": "Clear the next control pair.",
+        "82839E": "Clear flags without resetting owner +$35 or the placement state.",
+        "8283A0": "Restore byte A."
+      }
+    },
+    {
+      "at": "80D361",
+      "count": 9,
+      "m": 16,
+      "x": 8,
+      "role": "Normal small-object scan for both child types.",
+      "notes": {
+        "80D361": "Set both widths to eight each dispatch.",
+        "80D365": "Skip inactive slots.",
+        "80D369": "Clear the prior submission flag.",
+        "80D36D": "Double the small ID for a word offset.",
+        "80D36F": "Small $10 selects offset $20 and $2B selects $56 in the small table."
+      }
+    },
+    {
+      "at": "80F4A7",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Small $10 bridge.",
+      "notes": {
+        "80F4A7": "Call the child controller.",
+        "80F4AB": "Return to the small scan."
+      }
+    },
+    {
+      "at": "82ED9E",
+      "count": 23,
+      "m": 8,
+      "x": 8,
+      "role": "Set up the persistent child from subtype $2E.",
+      "notes": {
+        "82ED9E": "Inspect the first-update phase.",
+        "82EDA0": "Subsequent dispatches use the mode table.",
+        "82EDA2": "Advance the phase once.",
+        "82EDA7": "Two shifts scale subtype $2E by four to offset $B8.",
+        "82EDA9": "Index the four-byte descriptor in bank $86.",
+        "82EDB1": "Set the runtime mapping byte.",
+        "82EDB7": "Keep attribute bits four through six.",
+        "82EDBF": "Merge the runtime low nibble.",
+        "82EDC4": "Save the presentation selector.",
+        "82EDC9": "Save the assembly selector.",
+        "82EDCE": "Initialize its script and return through the shared service."
+      }
+    },
+    {
+      "at": "82EDD2",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Persistent child mode dispatch.",
+      "notes": {
+        "82EDD2": "Mode four is already a byte offset.",
+        "82EDD4": "Third bank-local word points at $82:EE05."
+      }
+    },
+    {
+      "at": "82EE05",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "The linked child has no local timeout in mode four.",
+      "notes": {
+        "82EE05": "Advance the current script.",
+        "82EE09": "Tail-submit the small actor. This branch never reads an owner address or frees itself on a terminal flag."
+      }
+    },
+    {
+      "at": "80F522",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Small $2B fragment bridge.",
+      "notes": {
+        "80F522": "Call the fragment controller.",
+        "80F526": "Return to the scanner."
+      }
+    },
+    {
+      "at": "83F945",
+      "count": 30,
+      "m": 8,
+      "x": 8,
+      "role": "Capsule subtypes keep their table velocities on first dispatch.",
+      "notes": {
+        "83F947": "Existing fragments skip initialization.",
+        "83F949": "Advance the phase.",
+        "83F94B": "Use 16-bit A and indexes for the descriptor displacement.",
+        "83F94F": "Mask the subtype to seven bits.",
+        "83F953": "Scale the descriptor by four.",
+        "83F955": "Restore byte A while retaining a word Y.",
+        "83F95A": "Read the mapping index.",
+        "83F962": "Save the runtime mapping.",
+        "83F968": "Preserve the inherited high attributes including bit six.",
+        "83F970": "Merge the mapped low nibble.",
+        "83F975": "Write the presentation selector.",
+        "83F97A": "Write the assembly selector.",
+        "83F97C": "Reset the per-child update counter.",
+        "83F97E": "Widen A so BIT at +$0A tests the sign of +$0B.",
+        "83F982": "All twenty subtypes have bit seven clear. They skip the alternate random-velocity initialization."
+      }
+    },
+    {
+      "at": "83F9A3",
+      "count": 8,
+      "m": 16,
+      "x": 16,
+      "role": "Original subtype becomes a slot-based display parity after descriptor selection.",
+      "notes": {
+        "83F9A3": "Read the child direct page.",
+        "83F9A5": "Subtract the first small-slot address.",
+        "83F9AA": "Bit five distinguishes alternating 32-byte records.",
+        "83F9AC": "Repurpose subtype as zero or $20, independent of the burst ordinal.",
+        "83F9B1": "Initialize the selected script."
+      }
+    },
+    {
+      "at": "83F9B5",
+      "count": 17,
+      "m": 8,
+      "x": 8,
+      "role": "Active fragment tests the optional threshold and camera before movement.",
+      "notes": {
+        "83F9B9": "The zero threshold set by the capsule bypasses the adjustment block.",
+        "83F9BD": "Other callers also bypass it when the threshold is at or above current integer Y.",
+        "83F9BF": "Snap Y only if a nonzero smaller threshold is reached.",
+        "83F9C1": "Consume that threshold.",
+        "83F9CA": "Update the vertical speed in that separate path.",
+        "83F9CC": "Return to byte operations.",
+        "83F9CE": "Increment the update counter before visibility parity.",
+        "83F9D0": "Test the current position against the extended camera window.",
+        "83F9D4": "In range, continue to movement.",
+        "83F9D6": "Out of range, release the fragment."
+      }
+    },
+    {
+      "at": "83F9DA",
+      "count": 8,
+      "m": 8,
+      "x": 8,
+      "role": "Advance every surviving fragment, alternate only submission.",
+      "notes": {
+        "83F9DA": "Subtract the two acceleration bytes from their velocity words and then integrate.",
+        "83F9DE": "Advance the script regardless of presentation parity.",
+        "83F9E4": "Move the update counter low bit into carry.",
+        "83F9E5": "Load the slot parity without changing carry.",
+        "83F9E7": "Even slot numbers use the complementary branch.",
+        "83F9E9": "Odd slots skip presentation on odd updates.",
+        "83F9EB": "Present odd slots on even updates."
+      }
+    },
+    {
+      "at": "83F9ED",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Complementary submission for even slots.",
+      "notes": {
+        "83F9ED": "Even slots skip even updates.",
+        "83F9EF": "Submit the actor on the selected parity."
+      }
+    },
+    {
+      "at": "83F9F3",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Skip only the current presentation.",
+      "notes": {
+        "83F9F3": "Return with the record active."
+      }
+    },
+    {
+      "at": "828174",
+      "count": 17,
+      "m": 8,
+      "x": 8,
+      "role": "Acceleration convention for the capsule fragments.",
+      "notes": {
+        "828174": "Preserve caller status.",
+        "82817A": "Mask vertical acceleration to the low unsigned byte.",
+        "82817D": "Subtract upward speed from acceleration, then negate the result.",
+        "828183": "Save upward speed minus $40 for these fragments.",
+        "828188": "Isolate the horizontal acceleration byte.",
+        "828191": "Save horizontal velocity minus zero for this producer.",
+        "828193": "Join the common position integrator with the updated velocities."
+      }
+    },
+    {
+      "at": "80FBCA",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Nearby regular $67 bridge.",
+      "notes": {
+        "80FBCA": "Enter the actor that can supply the capsule trigger.",
+        "80FBCE": "Return to the regular scan."
+      }
+    },
+    {
+      "at": "83E7E1",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Select the active controller of actor $67.",
+      "notes": {
+        "83E7E1": "Fetch the main byte offset.",
+        "83E7E3": "Offset two selects the active branch in bank $83."
+      }
+    },
+    {
+      "at": "83E85E",
+      "count": 5,
+      "m": 8,
+      "x": 8,
+      "role": "Actor $67 action dispatch.",
+      "notes": {
+        "83E864": "Update the current attribute byte.",
+        "83E866": "Read the active action.",
+        "83E868": "Offset $16 reaches the substate table used by the trigger writer."
+      }
+    },
+    {
+      "at": "83EC91",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Select trigger preparation or countdown.",
+      "notes": {
+        "83EC91": "Read the active substate.",
+        "83EC93": "Offsets $0C and $0E select alignment and the trigger countdown respectively."
+      }
+    },
+    {
+      "at": "83EDF6",
+      "count": 17,
+      "m": 8,
+      "x": 8,
+      "role": "Start the trigger countdown when the neighboring actor is near X = 2864.",
+      "notes": {
+        "83EDF6": "Use 16-bit coordinates.",
+        "83EDFB": "Subtract world X $0B30.",
+        "83EDFE": "A negative result is negated to obtain its magnitude.",
+        "83EE07": "Distances of at least two bypass timer installation.",
+        "83EE0C": "Snap the integer X coordinate.",
+        "83EE0E": "Return to byte A.",
+        "83EE12": "Seed 60 updates.",
+        "83EE14": "Clear the local attribute overlay.",
+        "83EE18": "Select countdown substate $0E."
+      }
+    },
+    {
+      "at": "83EE37",
+      "count": 7,
+      "m": 8,
+      "x": 8,
+      "role": "A concrete nonzero writer to the capsule trigger.",
+      "notes": {
+        "83EE37": "Decrement the timer in the other regular actor.",
+        "83EE39": "Continue animating if time remains.",
+        "83EE3D": "Set that actor substate to $10.",
+        "83EE3F": "Publish the same value $10 to $1F40. The capsule only observes zero versus nonzero.",
+        "83EE42": "Advance the script."
+      }
+    },
+    {
+      "at": "88DBD9",
+      "count": 7,
+      "m": 8,
+      "x": 8,
+      "role": "A separate encounter progression write changes later capsule initialization.",
+      "notes": {
+        "88DBD9": "Read the encounter window status on the reviewed actor $69 path.",
+        "88DBDC": "A set sign bit bypasses the write.",
+        "88DBE0": "Select action eight.",
+        "88DBE4": "Publish state two to $1F7D. An already waiting capsule does not repeat this comparison.",
+        "88DBE7": "Clear the local link byte."
+      }
+    },
+    {
+      "at": "848000",
+      "count": 7,
+      "m": 8,
+      "x": 8,
+      "role": "Both capsule paths call the zero-offset map operation with A equal to two.",
+      "notes": {
+        "848000": "Preserve caller flags.",
+        "848001": "Force byte widths.",
+        "848003": "Clear the low X adjustment byte.",
+        "848006": "Clear high X adjustment.",
+        "848009": "Clear low Y adjustment.",
+        "84800C": "Clear high Y adjustment.",
+        "84800F": "Continue with the action selector still in A."
+      }
+    },
+    {
+      "at": "848014",
+      "count": 29,
+      "m": 8,
+      "x": 8,
+      "role": "Resolve the per-stage map operation and establish its bank.",
+      "notes": {
+        "848014": "Temporarily exchange accumulator bytes to clear the hidden high byte.",
+        "848018": "Double selector two to four, leaving carry clear.",
+        "84801F": "Install DB $84.",
+        "848023": "Set D to zero for the map scratch words.",
+        "848025": "Stage 09 indexes the directory byte at $84:B8AB.",
+        "848028": "Add $AB to four. The resulting byte index is $AF.",
+        "84802C": "Read the low address at $84:B951.",
+        "84802F": "Save the low byte.",
+        "848031": "Read the high address byte separately.",
+        "848034": "Complete the $BA22 pointer.",
+        "848036": "Use word indexes for the map traversal.",
+        "84803B": "Set the default output base.",
+        "848041": "Save the default map context.",
+        "848044": "Start with no additional layer offset.",
+        "848049": "A nonzero header continues to layer selection.",
+        "84804B": "An empty operation would instead restore the caller."
+      }
+    },
+    {
+      "at": "84804E",
+      "count": 45,
+      "m": 8,
+      "x": 16,
+      "role": "Decode stage 09 selector two as four horizontal two-cell runs.",
+      "notes": {
+        "84804E": "Shift header one into carry.",
+        "84804F": "Carry set preserves the zero layer offset and skips the alternate layer setup.",
+        "848054": "Other headers can replace the output base.",
+        "84805A": "Other headers can replace the map context.",
+        "848060": "Save the selected layer offset.",
+        "848062": "Skip the one-byte header.",
+        "848065": "Use word A for run decoding.",
+        "848067": "Reset the pending update count.",
+        "84806A": "Reset per-run state.",
+        "84806D": "Start with a horizontal stride.",
+        "848070": "Set coordinate index zero for X.",
+        "848075": "Mask the run control low seven bits.",
+        "848078": "Zero terminates the command list at $84:BA3F.",
+        "84807A": "Each actual control is $84. Shifting four yields two cells and clear carry.",
+        "84807B": "Clear carry keeps X as the coordinate to advance.",
+        "848080": "The other branch moves to the Y scratch word by two increments.",
+        "848086": "Save the update stride.",
+        "848088": "Store the cell count.",
+        "84808F": "Preserve control bits seven and zero separately.",
+        "848096": "Add the zero X adjustment.",
+        "848098": "Store the absolute start X.",
+        "84809F": "Add the zero Y adjustment.",
+        "8480A1": "Store the absolute start Y.",
+        "8480A8": "Add the relative data offset to the operation base.",
+        "8480AA": "Save the resulting source word address."
+      }
+    },
+    {
+      "at": "8480AE",
+      "count": 5,
+      "m": 16,
+      "x": 16,
+      "role": "Header one chooses the normal map index calculation.",
+      "notes": {
+        "8480AE": "Preserve the next run offset.",
+        "8480B1": "A nonzero layer offset would enter the alternate path.",
+        "8480B3": "Compute the default map index from the absolute coordinates.",
+        "8480B6": "Continue to the map write."
+      }
+    },
+    {
+      "at": "8480BB",
+      "count": 22,
+      "m": 16,
+      "x": 16,
+      "role": "Apply cell words in WRAM and advance the selected coordinate.",
+      "notes": {
+        "8480BB": "Restore the run cursor.",
+        "8480BD": "Add the layer bias, zero for this operation.",
+        "8480C0": "Read a word from the resolved data pointer.",
+        "8480C2": "Write the logical map word at $7E:2000 plus the calculated byte offset.",
+        "8480C6": "Perform the follow-up update check.",
+        "8480C9": "Two increments advance one source word.",
+        "8480CE": "Choose the scratch coordinate. These runs use X.",
+        "8480D4": "Advance sixteen pixels.",
+        "8480D7": "Store the next coordinate.",
+        "8480DA": "Consume one cell.",
+        "8480DC": "Repeat until the run ends.",
+        "8480E1": "Skip the deferred service if no update was marked.",
+        "8480E3": "Submit the pending update.",
+        "8480E6": "Read the next seven-byte descriptor."
+      }
+    },
+    {
+      "at": "8480E9",
+      "count": 3,
+      "m": 16,
+      "x": 16,
+      "role": "Restore the map operation caller.",
+      "notes": {
+        "8480E9": "Restore the data bank.",
+        "8480EA": "Restore D to the capsule slot.",
+        "8480EB": "Restore the caller flags and widths."
+      }
+    },
+    {
+      "at": "8480EC",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Return to the capsule after PLP.",
+      "notes": {
+        "8480EC": "Both capsule callers entered with byte A and byte indexes."
+      }
+    }
+  ],
+  "fields": [
+    {
+      "base": "Regular $64 direct page",
+      "offset": "+$01",
+      "size": 1,
+      "meaning": "Even state offsets zero, two, four and six. The countdown expires into state six without falling through into the fragment loop.",
+      "refs": [
+        "87ED8D",
+        "87EDB9",
+        "87EDF2",
+        "87EDFF"
+      ]
+    },
+    {
+      "base": "Regular $64 direct page",
+      "offset": "+$05",
+      "size": 2,
+      "meaning": "Integer world X copied to the persistent child and used as the signed offset origin for fragments. No owner coordinate enters the map operation.",
+      "refs": [
+        "87EDDE",
+        "87EDE0",
+        "87EE48",
+        "87EE4B",
+        "87EE4E"
+      ]
+    },
+    {
+      "base": "Regular $64 direct page",
+      "offset": "+$08",
+      "size": 2,
+      "meaning": "Integer world Y copied to the persistent child and used as the fragment Y origin.",
+      "refs": [
+        "87EDE3",
+        "87EDE5",
+        "87EE51",
+        "87EE54",
+        "87EE57"
+      ]
+    },
+    {
+      "base": "Regular $64 direct page",
+      "offset": "+$0B",
+      "size": 1,
+      "meaning": "Both placed parameters are zero. Each completion path overwrites this byte with two while also passing two in A to the map operation.",
+      "refs": [
+        "87EDA3",
+        "87EDA5",
+        "87EE78",
+        "87EE7A"
+      ]
+    },
+    {
+      "base": "Regular $64 direct page",
+      "offset": "+$11",
+      "size": 1,
+      "meaning": "Attributes copied into the first child. Odd fragment indices force bit six while even indices retain the incoming bit.",
+      "refs": [
+        "87EDD2",
+        "87EDD4",
+        "87EE2C",
+        "87EE30",
+        "87EE32"
+      ]
+    },
+    {
+      "base": "Regular $64 direct page",
+      "offset": "+$34",
+      "size": 1,
+      "meaning": "Countdown loaded with 32 on a nonzero trigger. First decremented on the following state-four visit.",
+      "refs": [
+        "87EDF6",
+        "87EDF9",
+        "87EDFB"
+      ]
+    },
+    {
+      "base": "Regular $64 direct page",
+      "offset": "+$35",
+      "size": 2,
+      "meaning": "Low WRAM address of the small $10 record, saved on successful allocation only. Expiry reloads it unconditionally.",
+      "refs": [
+        "87EDC1",
+        "87EDC3",
+        "87EE09",
+        "87EE0B"
+      ]
+    },
+    {
+      "base": "Low WRAM mirror",
+      "offset": "$1F7D",
+      "size": 1,
+      "meaning": "Unsigned encounter state at initialization. Two or higher bypasses waiting and the fragment burst. Actor $69 can write two.",
+      "refs": [
+        "87ED9A",
+        "87ED9D",
+        "87ED9F",
+        "88DBE4"
+      ]
+    },
+    {
+      "base": "Low WRAM mirror",
+      "offset": "$1F40",
+      "size": 1,
+      "meaning": "Shared trigger. The $67 countdown writes $10 while the $64 wait accepts any nonzero value.",
+      "refs": [
+        "83EE3F",
+        "87EDEB",
+        "87EDEE"
+      ]
+    },
+    {
+      "base": "Low WRAM mirror",
+      "offset": "$1928",
+      "size": 992,
+      "meaning": "31 slots of 32 bytes through base $1CE8. Allocation requires a zero first word and scans in ascending order. Both small IDs compete for the same pool.",
+      "refs": [
+        "8282D5",
+        "8282D8",
+        "8282DF",
+        "8282E3",
+        "87EDBD",
+        "87EE1C"
+      ]
+    },
+    {
+      "base": "Small-object record",
+      "offset": "+$02",
+      "size": 1,
+      "meaning": "Mode four on small ID $10 selects the update that animates and presents until cleared externally.",
+      "refs": [
+        "87EDD9",
+        "82EDD2",
+        "82EDD4",
+        "87EE11"
+      ]
+    },
+    {
+      "base": "Small-object record",
+      "offset": "+$0A",
+      "size": 1,
+      "meaning": "Small controller ID $10 for the persistent object or $2B for each fragment.",
+      "refs": [
+        "87EDCA",
+        "87EE27",
+        "80D36B",
+        "80D36F"
+      ]
+    },
+    {
+      "base": "Small-object record",
+      "offset": "+$0B",
+      "size": 1,
+      "meaning": "Subtype $2E on the initial child. Fragment subtype bit seven is clear in all twenty entries. Once initialized, a fragment replaces this byte with its slot offset masked by $20.",
+      "refs": [
+        "87EDCF",
+        "87EE40",
+        "83F94F",
+        "83F980",
+        "83F982",
+        "83F9AC"
+      ]
+    },
+    {
+      "base": "Small-object record",
+      "offset": "+$0C",
+      "size": 2,
+      "meaning": "Optional Y threshold. Cleared by the fragment producer so the normal update skips the one-time vertical adjustment.",
+      "refs": [
+        "87EE66",
+        "83F9B7",
+        "83F9B9"
+      ]
+    },
+    {
+      "base": "Small-object record",
+      "offset": "+$10",
+      "size": 1,
+      "meaning": "Counter incremented before alternating presentation. Zero-based even slots submit on odd counter values and odd slots submit on even values.",
+      "refs": [
+        "83F97C",
+        "83F9CE",
+        "83F9E2",
+        "83F9E4",
+        "83F9E9",
+        "83F9ED"
+      ]
+    },
+    {
+      "base": "Small-object record",
+      "offset": "+$1A",
+      "size": 2,
+      "meaning": "Horizontal 8.8 velocity from the signed table. It remains unchanged by the zero horizontal acceleration on this path.",
+      "refs": [
+        "87EE5A",
+        "87EE5D",
+        "82818B",
+        "828191"
+      ]
+    },
+    {
+      "base": "Small-object record",
+      "offset": "+$1C",
+      "size": 2,
+      "meaning": "Upward 8.8 velocity. The movement helper subtracts $40 before position integration.",
+      "refs": [
+        "87EE60",
+        "87EE63",
+        "82817D",
+        "828183"
+      ]
+    },
+    {
+      "base": "Small-object record",
+      "offset": "+$1E",
+      "size": 2,
+      "meaning": "Two separate acceleration bytes. The low byte is the vertical decrement $40 and the high byte the horizontal decrement zero.",
+      "refs": [
+        "87EE35",
+        "87EE3A",
+        "828178",
+        "828186"
+      ]
+    },
+    {
+      "base": "Normal data bank $86",
+      "offset": "$D6B9",
+      "size": 40,
+      "meaning": "Signed X displacement in pixels, -13 to +14. Twenty little-endian words indexed by twice the fragment ordinal.",
+      "refs": [
+        "87EE4B",
+        "87EE4E",
+        "87EE46",
+        "87EE6F"
+      ]
+    },
+    {
+      "base": "Normal data bank $86",
+      "offset": "$D6E1",
+      "size": 40,
+      "meaning": "Signed Y displacement in pixels, -41 to +33. Twenty little-endian words indexed by twice the fragment ordinal.",
+      "refs": [
+        "87EE54",
+        "87EE57",
+        "87EE46",
+        "87EE6F"
+      ]
+    },
+    {
+      "base": "Normal data bank $86",
+      "offset": "$D709",
+      "size": 40,
+      "meaning": "Signed horizontal velocity in 8.8 units, -800 to +864 raw. Twenty little-endian words indexed by twice the fragment ordinal.",
+      "refs": [
+        "87EE5A",
+        "87EE5D",
+        "87EE46",
+        "87EE6F"
+      ]
+    },
+    {
+      "base": "Normal data bank $86",
+      "offset": "$D731",
+      "size": 40,
+      "meaning": "Initial upward velocity in 8.8 units, +384 through +1472 raw. Twenty little-endian words indexed by twice the fragment ordinal.",
+      "refs": [
+        "87EE60",
+        "87EE63",
+        "87EE46",
+        "87EE6F"
+      ]
+    },
+    {
+      "base": "Normal data bank $86",
+      "offset": "$D759",
+      "size": 20,
+      "meaning": "Twenty byte-indexed subtypes between $67 and $6B, selected before doubling the ordinal. All bypass the random-speed alternative.",
+      "refs": [
+        "87EE3D",
+        "87EE40",
+        "83F982"
+      ]
+    },
+    {
+      "base": "Stage map data bank $84",
+      "offset": "$BA22",
+      "size": 30,
+      "meaning": "Header one, four seven-byte descriptors and a zero terminator. Each descriptor has control, X, Y and a relative word-data pointer. Starts are X 2904 at Y 1384, 1400, 1432 and 1448. Each second sample is at X 2920. Both capsule positions request these same eight map writes.",
+      "refs": [
+        "848047",
+        "848073",
+        "848093",
+        "84809C",
+        "8480A5",
+        "8480C2",
+        "8480D4"
+      ]
+    },
+    {
+      "base": "Stage 09 source bank $85",
+      "offset": "$9E63 and $9E89",
+      "size": 7,
+      "meaning": "Two seven-byte placement records at indices 49 and 54, both type three, ID $64, parameter zero and flags four. Integer positions are (2911,1419) and (3215,1419). Both appear in the native and original_object arrays.",
+      "refs": [
+        "80D556",
+        "80D558",
+        "80D55A"
+      ]
+    }
+  ],
+  "pointers": [
+    {
+      "at": "80F9BB",
+      "width": 2,
+      "target": "80FBBB",
+      "use": "80D55A",
+      "meaning": "Actor $64 word at $F8F3 plus $C8.",
+      "bank": "80"
+    },
+    {
+      "at": "80F9C1",
+      "width": 2,
+      "target": "80FBCA",
+      "use": "80D55A",
+      "meaning": "Actor $67 word for the neighboring trigger writer.",
+      "bank": "80"
+    },
+    {
+      "at": "87ED92",
+      "width": 2,
+      "target": "87ED9A",
+      "use": "87ED8F",
+      "meaning": "State zero initialization.",
+      "bank": "87"
+    },
+    {
+      "at": "87ED94",
+      "width": 2,
+      "target": "87EDEB",
+      "use": "87ED8F",
+      "meaning": "State two waits for the trigger.",
+      "bank": "87"
+    },
+    {
+      "at": "87ED96",
+      "width": 2,
+      "target": "87EDF9",
+      "use": "87ED8F",
+      "meaning": "State four counts down and clears the saved slot.",
+      "bank": "87"
+    },
+    {
+      "at": "87ED98",
+      "width": 2,
+      "target": "87EE17",
+      "use": "87ED8F",
+      "meaning": "State six creates fragments.",
+      "bank": "87"
+    },
+    {
+      "at": "80F3EF",
+      "width": 2,
+      "target": "80F4A7",
+      "use": "80D36F",
+      "meaning": "Small $10 table word at $F3CF plus $20.",
+      "bank": "80"
+    },
+    {
+      "at": "80F425",
+      "width": 2,
+      "target": "80F522",
+      "use": "80D36F",
+      "meaning": "Small $2B table word at $F3CF plus $56.",
+      "bank": "80"
+    },
+    {
+      "at": "82EDDB",
+      "width": 2,
+      "target": "82EE05",
+      "use": "82EDD4",
+      "meaning": "Mode four of the persistent small object.",
+      "bank": "82"
+    },
+    {
+      "at": "83E7E8",
+      "width": 2,
+      "target": "83E85E",
+      "use": "83E7E3",
+      "meaning": "Actor $67 main state two.",
+      "bank": "83"
+    },
+    {
+      "at": "83E8DC",
+      "width": 2,
+      "target": "83EC91",
+      "use": "83E868",
+      "meaning": "Actor $67 action $16.",
+      "bank": "83"
+    },
+    {
+      "at": "83ECA2",
+      "width": 2,
+      "target": "83EDF6",
+      "use": "83EC93",
+      "meaning": "Substate $0C aligns the neighboring actor.",
+      "bank": "83"
+    },
+    {
+      "at": "83ECA4",
+      "width": 2,
+      "target": "83EE37",
+      "use": "83EC93",
+      "meaning": "Substate $0E publishes the trigger at expiry.",
+      "bank": "83"
+    },
+    {
+      "at": "84B951",
+      "width": 2,
+      "target": "84BA22",
+      "use": "84802C",
+      "meaning": "Stage 09 action two. DB $84, base $B8A2 plus $AB plus twice two. The high byte is read separately at $84:8031.",
+      "bank": "84"
+    },
+    {
+      "at": "80FBBC",
+      "width": 3,
+      "target": "87ED8D",
+      "use": "80FBBB",
+      "meaning": "Required actor $64 bridge."
+    },
+    {
+      "at": "87EDA6",
+      "width": 3,
+      "target": "848000",
+      "use": "87EDA5",
+      "meaning": "Direct map action for advanced encounter state."
+    },
+    {
+      "at": "87EDAA",
+      "width": 3,
+      "target": "828398",
+      "use": "87EDA9",
+      "meaning": "Plain release after direct action."
+    },
+    {
+      "at": "87EDAE",
+      "width": 3,
+      "target": "82827D",
+      "use": "87EDAD",
+      "meaning": "Common actor initialization."
+    },
+    {
+      "at": "87EDBE",
+      "width": 3,
+      "target": "8282D3",
+      "use": "87EDBD",
+      "meaning": "Initial small allocation."
+    },
+    {
+      "at": "87EE1D",
+      "width": 3,
+      "target": "8282D3",
+      "use": "87EE1C",
+      "meaning": "Repeated small allocation for the burst."
+    },
+    {
+      "at": "87EE7B",
+      "width": 3,
+      "target": "848000",
+      "use": "87EE7A",
+      "meaning": "Map operation even after partial allocation."
+    },
+    {
+      "at": "87EE7F",
+      "width": 3,
+      "target": "828398",
+      "use": "87EE7E",
+      "meaning": "Plain release after burst."
+    },
+    {
+      "at": "80F4A8",
+      "width": 3,
+      "target": "82ED9E",
+      "use": "80F4A7",
+      "meaning": "Persistent child bridge."
+    },
+    {
+      "at": "80F523",
+      "width": 3,
+      "target": "83F945",
+      "use": "80F522",
+      "meaning": "Fragment bridge."
+    },
+    {
+      "at": "83F9DB",
+      "width": 3,
+      "target": "828174",
+      "use": "83F9DA",
+      "meaning": "Velocity and position integrator."
+    },
+    {
+      "at": "80FBCB",
+      "width": 3,
+      "target": "83E7E1",
+      "use": "80FBCA",
+      "meaning": "Nearby trigger-writer bridge."
+    },
+    {
+      "at": "8480B4",
+      "width": 2,
+      "target": "84916A",
+      "use": "8480B3",
+      "meaning": "Normal layer map index helper.",
+      "bank": "84"
+    }
+  ],
+  "gaps": [
+    "LevelEntityLoader handles both original_object rows. BaseEngine.AddObjectEvent consults content modules before the X1 fallback. AddPrisionCapsule forwards only Origin and places a Sprite subclass with an empty constructor. That class implements none of the reviewed encounter gates, linked cleanup, fragment requests or map edits. Static routing does not establish the runtime effect of every optional module.",
+    "The initial small-pool failure path leaves +$35 untouched and does not retry. Delay expiry still uses the saved word without checking the slot ID or activation. Cleared, stale or reused slot contents and the resulting behavior under real pool pressure remain unresolved.",
+    "The actor $67 path is one concrete writer of $1F40. This byte is shared. The capsule checks only for nonzero and does not consume it. Actual writer ordering, camera admission, and whether both placements coexist in a given playthrough need a live trace.",
+    "The patch is established at the logical map-write level. Visible output, map refresh timing, exact changes to collision, slot contention and other revisions were not tested. No emulator or game was run."
+  ]
+}

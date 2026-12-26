@@ -1,0 +1,954 @@
+{
+  "id": "x1-actor-54",
+  "game": "X1",
+  "title": "Snowball growth, terrain samples and delayed breakup",
+  "summary": "X1 USA 1.0, headerless SHA-1 449A00631208FBCC8D58209E66D0D488674B7FB1. Type 3 ID $54 selects Snowball at $87:E037. In X1/08.xlevel, the five decimal tuples (stage, event index, ID, subtype, X, Y) are (8,75,84,0,6463,623), (8,79,84,0,6873,557), (8,80,84,0,7057,498), (8,82,84,0,7226,431) and (8,84,84,0,7280,408). All have match 0 and flags 4. The controller admits placements at or to the right of the player. It reads the preceding terrain result during movement, resolves new terrain before contact and schedules breakup on a left wall or a negative weapon response. The terrain helpers store lateral samples at +$2D and vertical samples at +$2E. The existing receipt labels +$30 and +$2F as side and below, but these are a weapon-receiver gate and a vertical-probe modifier on the reviewed paths.",
+  "sources": [
+    "docs/enemies/native/snowball-controller.md",
+    "docs/enemies/native/snowball-controller-source.json",
+    "tools/parity/extract_x1_snowball_controller.py",
+    "XSharp.LevelSandbox/Assets/Levels/X1/08.xlevel",
+    "XSharpShared/Engine/Enemies/X1/X1SnowballControl.cs",
+    "XSharpShared/Engine/Enemies/X1/X1EnemyTerrain.cs",
+    "XSharp/Engine/Entities/Enemies/Snowball/Snowball.cs",
+    "XSharp/Engine/Entities/Sprite.cs",
+    "XSharp/Engine/Entities/Enemies/Enemy.cs",
+    "XSharp.Tests/X1SnowballControlTests.cs"
+  ],
+  "blocks": [
+    {
+      "at": "80D550",
+      "count": 7,
+      "m": 16,
+      "x": 8,
+      "role": "Regular enemy dispatch. The ordinary loop at $80:D500 steps through fifteen $40-byte records from $0E68. SEP at $80:D506 sets byte indexes. This local SEP normalizes A after the word position snapshot.",
+      "notes": {
+        "80D550": "Return to byte A. The alternate scan can enter with A already narrow.",
+        "80D554": "Clear bit 7 of the previous visibility byte before the actor runs.",
+        "80D556": "Read the regular enemy selector at +$0A.",
+        "80D558": "Double ID $54 to form the byte offset $A8.",
+        "80D55A": "Read a bank $80 word from $F8F3 plus X. Slot $F99B resolves to $FB6B."
+      }
+    },
+    {
+      "at": "80FB6B",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Bridge from the regular enemy scan to Snowball.",
+      "notes": {
+        "80FB6B": "Call $87:E037 with D at the selected record and byte register widths.",
+        "80FB6F": "Return to the scanner. Widths shown follow the initialization path. RTS has no width-dependent operand on other exits."
+      }
+    },
+    {
+      "at": "87E037",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "Refresh attributes before selecting a primary routine.",
+      "notes": {
+        "87E037": "Read the cached attribute mask, including on the first visit.",
+        "87E039": "OR these bits into the actor attributes. This can restore the bits cleared after a nonlethal response.",
+        "87E03B": "Read the primary byte offset.",
+        "87E03D": "Jump through three bank $87 words for initialization, active updates and breakup. No local range check."
+      }
+    },
+    {
+      "at": "87E046",
+      "count": 7,
+      "m": 8,
+      "x": 8,
+      "role": "Accept only placements at or to the right of the integer player X.",
+      "notes": {
+        "87E046": "Use a word subtraction with carry preset.",
+        "87E04B": "Subtract player X from the slot X.",
+        "87E050": "No borrow admits equality as well as larger unsigned coordinates. SEP preserves carry.",
+        "87E052": "On rejection use the linked-slot release at $82:8387. No growth or allocation occurs."
+      }
+    },
+    {
+      "at": "87E056",
+      "count": 30,
+      "m": 8,
+      "x": 8,
+      "role": "Initialize the small body and return without moving or drawing.",
+      "notes": {
+        "87E056": "The common initializer writes resistance row three and resets the motion words. The actor does not override that row.",
+        "87E05E": "Cache only attribute bits 1 through 3.",
+        "87E062": "Set contact damage to one.",
+        "87E066": "Start with four HP. Later size transitions do not refill health.",
+        "87E06A": "Set horizontal acceleration magnitude to 12 subpixels per update squared.",
+        "87E06E": "Set gravity to 64 in the same units.",
+        "87E070": "Use word stores for signed 8.8 velocities and the box pointer.",
+        "87E075": "Initial horizontal velocity is -128 subpixels per update.",
+        "87E077": "Start with zero upward speed.",
+        "87E07C": "Point at the small descriptor in DBR $86.",
+        "87E07E": "Use byte A for selector and state fields.",
+        "87E082": "Initialize program zero. The selector service saves and restores caller status.",
+        "87E088": "Primary offset two selects normal processing.",
+        "87E08A": "Start in falling motion at secondary offset zero.",
+        "87E08C": "Clear the growth counter.",
+        "87E08E": "Clear the grounded rolling count.",
+        "87E090": "Clear the contact mask used by the next movement pass.",
+        "87E092": "Clear the vertical-probe modifier. The sampled vertical code is stored separately.",
+        "87E094": "Clear the local weapon admission gate.",
+        "87E096": "End the initialization visit here."
+      }
+    },
+    {
+      "at": "87E097",
+      "count": 22,
+      "m": 8,
+      "x": 8,
+      "role": "Check the grounded count before movement and handle the first growth transition.",
+      "notes": {
+        "87E099": "Compare the byte count with exactly 28.",
+        "87E09B": "Any other value enters the normal movement path.",
+        "87E09D": "Reset the count even after both visible growth transitions have already occurred.",
+        "87E09F": "Increment the independent growth byte modulo 256.",
+        "87E0A5": "Growth value two selects the second transition.",
+        "87E0A9": "Values other than one or two still run normal movement on this visit.",
+        "87E0AB": "REP clears both M and carry.",
+        "87E0AF": "SBC with clear carry subtracts four from integer Y.",
+        "87E0B2": "Store only the integer portion, retaining the fraction.",
+        "87E0B7": "Select the ten-byte medium descriptor at $86:D443.",
+        "87E0BD": "Raise contact damage to two.",
+        "87E0C1": "Initialize the medium program.",
+        "87E0C5": "Skip both movement and the animation clock, but still resolve current terrain."
+      }
+    },
+    {
+      "at": "87E0C7",
+      "count": 12,
+      "m": 8,
+      "x": 8,
+      "role": "Apply the second size transition.",
+      "notes": {
+        "87E0C7": "Again widen A while clearing carry.",
+        "87E0CB": "The extra borrow subtracts eight from the integer coordinate.",
+        "87E0CE": "Commit the upward shift.",
+        "87E0D3": "Select the large descriptor at $86:D44D.",
+        "87E0D9": "Contact damage becomes three.",
+        "87E0DD": "Initialize program two.",
+        "87E0E1": "Continue with terrain resolution only."
+      }
+    },
+    {
+      "at": "87E0E3",
+      "count": 15,
+      "m": 8,
+      "x": 8,
+      "role": "Resolve movement and combat in a fixed order. Resize branches enter at $87:E0EC.",
+      "notes": {
+        "87E0E3": "Use secondary offset zero for falling or two for rolling.",
+        "87E0E5": "Both motion handlers return with byte widths. They inspect the previous terrain flags.",
+        "87E0E8": "Advance the existing program after motion.",
+        "87E0EC": "Resolve terrain via $84:91BE. Horizontal processing precedes vertical and the service restores caller status.",
+        "87E0F0": "Now read the newly resolved contact mask.",
+        "87E0F4": "Bit 1 indicates a left wall. Skip both combat calls and schedule breakup.",
+        "87E0F6": "Run player contact before the weapon receiver. The shared service also checks prior visibility.",
+        "87E0FA": "The weapon service returns zero for no response, a positive ordinary hit or a negative destruction result.",
+        "87E0FE": "Zero goes directly to camera handling.",
+        "87E100": "A nonnegative nonzero result clears selected attribute bits.",
+        "87E104": "A negative weapon result or left wall selects primary offset four.",
+        "87E106": "Reset motion offset.",
+        "87E108": "Return before drawing or allocating fragments. The next admitted dispatch enters breakup."
+      }
+    },
+    {
+      "at": "87E109",
+      "count": 5,
+      "m": 8,
+      "x": 8,
+      "role": "Nonlethal response and body retirement.",
+      "notes": {
+        "87E10B": "Clear bits 1 through 3 for this visit. The entry TSB can set them again on the next visit.",
+        "87E10D": "Unsigned checks use camera-relative X plus 64 below 384 and Y plus 64 below 352.",
+        "87E111": "Inside both margins proceeds to the narrower visibility check.",
+        "87E113": "Outside either margin releases the placement without breakup."
+      }
+    },
+    {
+      "at": "87E117",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Draw eligibility is distinct from retirement.",
+      "notes": {
+        "87E117": "The final service accepts relative X from -32 through 287 and Y from -16 through 239."
+      }
+    },
+    {
+      "at": "87E11F",
+      "count": 22,
+      "m": 8,
+      "x": 8,
+      "role": "Falling uses a signed velocity guard followed by an unsigned comparison.",
+      "notes": {
+        "87E123": "Nonnegative upward speed bypasses the downward limit.",
+        "87E128": "Negative speeds at least $F800 in unsigned order also bypass the correction. Exactly -2048 can receive another gravity step.",
+        "87E12D": "Replace a more negative value by $F840 before gravity.",
+        "87E131": "Subtract gravity, then add horizontal velocity to X and subtract upward speed from Y. The helper restores status.",
+        "87E137": "If the updated velocity is nonnegative, no landing response is possible here.",
+        "87E13D": "Bit 2 of the preceding contact mask must also indicate floor contact.",
+        "87E141": "Select rolling for the next motion visit.",
+        "87E147": "Compare the negative speed with -1024 in unsigned word order.",
+        "87E14A": "Strictly faster downward motion selects a rebound.",
+        "87E14C": "Clear stored vertical velocity without changing A. The impact comparison still sees the incoming word.",
+        "87E14E": "Join the impact test."
+      }
+    },
+    {
+      "at": "87E150",
+      "count": 9,
+      "m": 16,
+      "x": 8,
+      "role": "Convert a fast fall into a positive rebound and test for a hard impact.",
+      "notes": {
+        "87E153": "Complete the negation of the negative velocity.",
+        "87E154": "Take half the magnitude with truncation.",
+        "87E155": "Store the rebound for the following update.",
+        "87E157": "On a stopped landing A is still the old negative value. On a rebound A is positive and below $FD00 in unsigned order.",
+        "87E15A": "Skip the request for incoming downward speeds up to and including 768 subpixels per update.",
+        "87E160": "Make one impact request. This is separate from the later breakup path."
+      }
+    },
+    {
+      "at": "87E164",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Shared falling exit.",
+      "notes": {
+        "87E164": "Normalize A to byte mode. The no-impact branch from $87:E15A can also arrive with word A."
+      }
+    },
+    {
+      "at": "87E167",
+      "count": 13,
+      "m": 8,
+      "x": 8,
+      "role": "Rolling accelerates before evaluating previous floor support.",
+      "notes": {
+        "87E16B": "Unsigned comparison with $FC00. There is no sign precheck on this path.",
+        "87E16E": "Values at or above $FC00 retain their current word.",
+        "87E173": "Otherwise reset the word to $FC18 before subtracting 12.",
+        "87E177": "Subtract gravity and horizontal acceleration before moving. With uninterrupted rolling, the limiting speed magnitudes repeat 1036, 1012 and 1024.",
+        "87E17F": "Previous floor bit set allows the grounded work.",
+        "87E181": "Losing support switches to falling without resetting accumulated grounded visits.",
+        "87E183": "Return without incrementing the grounded count."
+      }
+    },
+    {
+      "at": "87E185",
+      "count": 28,
+      "m": 8,
+      "x": 8,
+      "role": "Count grounded rolling visits independently of dust allocation.",
+      "notes": {
+        "87E185": "Use word X and byte A.",
+        "87E189": "Keep upward motion when its sign is clear.",
+        "87E18B": "Clear the low byte of a negative vertical speed.",
+        "87E18D": "Clear its high byte too.",
+        "87E191": "Inspect the two low bits of the preincrement count.",
+        "87E193": "Try dust only at multiples of four, including zero.",
+        "87E195": "Reserve the first free record in the 31-slot small pool. The helper returns byte A and word X.",
+        "87E199": "A failed reservation still counts this grounded visit.",
+        "87E19B": "Mark the child occupied.",
+        "87E1A0": "Assign small actor $10.",
+        "87E1A5": "Assign subtype $27.",
+        "87E1AA": "Copy the current body attribute byte.",
+        "87E1AD": "Widen A and clear carry for the offset calculation.",
+        "87E1B4": "Store child integer X equal to body X plus 16.",
+        "87E1BD": "Store child integer Y equal to body Y plus four.",
+        "87E1C0": "Normalize A and indexes. Failed and skipped requests arrive here with byte A.",
+        "87E1C2": "Increment on all grounded rolling visits. A new value of 28 is consumed only at the next active entry."
+      }
+    },
+    {
+      "at": "87E1C5",
+      "count": 48,
+      "m": 8,
+      "x": 8,
+      "role": "Breakup reserves each small child before its three random draws. A failed reservation ends the loop.",
+      "notes": {
+        "87E1C5": "Keep A narrow and widen indexes for addressing the small pool.",
+        "87E1C9": "Retain the low two growth bits. The counter keeps advancing after the second size change.",
+        "87E1CB": "Doubling zero through three always clears carry.",
+        "87E1CC": "Add six for 6, 8, 10 or 12 requested fragments.",
+        "87E1CE": "Reuse the growth byte as the remaining loop count.",
+        "87E1D0": "Reserve a small slot before consuming any random values for this fragment.",
+        "87E1D4": "On failure stop immediately and continue with the common final request.",
+        "87E1D6": "Set the first byte of the reserved record.",
+        "87E1DB": "Select small actor $2B.",
+        "87E1E0": "Copy the body attribute byte.",
+        "87E1E3": "The random service preserves status. In byte mode the hidden B byte still holds the low byte of three times the old seed.",
+        "87E1E9": "Exchange the zeroed low byte with B before selecting the variant.",
+        "87E1ED": "Add $48 to two retained bits.",
+        "87E1EF": "The subtype range $48 through $4B has bit 7 clear. The fragment initializer therefore preserves the velocities assigned below.",
+        "87E1F2": "Use word A for the other two draws.",
+        "87E1F4": "Second draw supplies horizontal motion.",
+        "87E1F8": "Take eleven bits of the returned accumulator.",
+        "87E1FB": "Use bit zero for the sign and the other ten bits for magnitude.",
+        "87E1FC": "A clear low bit keeps the magnitude positive or zero.",
+        "87E201": "Complete the negative branch by incrementing the complement.",
+        "87E202": "Store signed horizontal motion in the range -1023 through 1023 subpixels per update.",
+        "87E205": "Third draw supplies initial upward motion.",
+        "87E210": "Ten masked bits plus 512 yield 512 through 1535 upward subpixels per update.",
+        "87E215": "Copy only the integer X coordinate.",
+        "87E21A": "Copy only the integer Y coordinate.",
+        "87E21D": "Clear the optional child bounce-height word.",
+        "87E220": "Return to byte A for the acceleration fields.",
+        "87E222": "The fragment has zero horizontal acceleration.",
+        "87E227": "Set gravity to 64 subpixels per update squared.",
+        "87E22A": "Count only completed allocations.",
+        "87E22C": "Repeat for another child while any are outstanding.",
+        "87E22E": "Both completion and exhaustion restore byte widths.",
+        "87E232": "Issue one final breakup request even when no child was available.",
+        "87E236": "Clear the linked placement if present and release the body. The children have no stored parent link here."
+      }
+    },
+    {
+      "at": "8491BE",
+      "count": 17,
+      "m": 8,
+      "x": 8,
+      "role": "Terrain call context. Once D becomes zero, indexed direct-page accesses address actor fields through X.",
+      "notes": {
+        "8491BF": "Preserve the caller direct page.",
+        "8491C0": "Use word registers for the pointer and actor address.",
+        "8491C4": "Skip both axes if the descriptor is null.",
+        "8491C7": "X now contains the original slot base.",
+        "8491CB": "Install direct page zero so +$2D,X and +$2E,X are actor bytes and unindexed scratch is separate.",
+        "8491CC": "Clear work scratch.",
+        "8491D0": "Preserve the high byte adjacent to the contact mask.",
+        "8491D3": "Clear only the low contact byte in the slot.",
+        "8491D5": "Run horizontal probes first. Their shared return at $84:9305 restores word registers.",
+        "8491D8": "Run vertical probes next.",
+        "8491DB": "Restore the direct page.",
+        "8491DC": "Restore the byte widths of the Snowball caller."
+      }
+    },
+    {
+      "at": "8491DD",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Return from the terrain service.",
+      "notes": {
+        "8491DD": "The actor can now read the newly calculated +$2B."
+      }
+    },
+    {
+      "at": "8492AC",
+      "count": 18,
+      "m": 16,
+      "x": 16,
+      "role": "First lateral probe uses displacement rather than stored velocity.",
+      "notes": {
+        "8492B1": "Subtract the previous integer X snapshot.",
+        "8492B3": "Store the displacement word in scratch.",
+        "8492B7": "An unchanged integer coordinate skips horizontal probes. SEP preserved the zero flag.",
+        "8492B9": "Y addresses the selected descriptor in DBR $86.",
+        "8492BB": "Read the terrain center X offset at descriptor byte five.",
+        "8492C0": "Skip mirroring if actor attribute bit 6 is clear.",
+        "8492C5": "Inspect the sign of the low displacement byte.",
+        "8492C7": "A nonnegative sign adds the half width.",
+        "8492CA": "For left movement subtract the half width at descriptor byte seven.",
+        "8492CD": "Join the common sample setup."
+      }
+    },
+    {
+      "at": "8492CF",
+      "count": 6,
+      "m": 8,
+      "x": 16,
+      "role": "Complete the first lateral probe.",
+      "notes": {
+        "8492D0": "Add the half width on the rightward path.",
+        "8492D3": "Set the actor probe X offset.",
+        "8492D8": "Set the probe Y offset to descriptor byte six.",
+        "8492DA": "Read the first side sample. Further side probes use this same helper."
+      }
+    },
+    {
+      "at": "849315",
+      "count": 8,
+      "m": 8,
+      "x": 16,
+      "role": "Identify the lateral terrain byte before class dispatch.",
+      "notes": {
+        "849315": "Read the sampled terrain code via $84:90B3.",
+        "84931A": "Save integer X to absolute scratch through the zero direct page.",
+        "84931E": "Save integer Y similarly.",
+        "849320": "Store the raw lateral sample in actor +$2D. The intervening index loads and stores leave A intact.",
+        "849322": "Save the slot index in global scratch before reusing X.",
+        "849324": "Only after the store mask the terrain code to six bits."
+      }
+    },
+    {
+      "at": "8491ED",
+      "count": 17,
+      "m": 16,
+      "x": 16,
+      "role": "Choose a vertical probe from the integer Y comparison.",
+      "notes": {
+        "8491EF": "Compare current Y with the previous integer Y snapshot.",
+        "8491F1": "An unchanged coordinate uses a separate velocity-dependent path.",
+        "8491F3": "For a nonzero result with sign clear, branch to the bottom probes.",
+        "8491F9": "Fetch the terrain center Y.",
+        "8491FD": "Subtract the terrain half height for the upper probe.",
+        "849200": "Write the vertical probe offset.",
+        "849207": "Mirror the horizontal center only when bit 6 is set.",
+        "84920C": "Write the horizontal probe offset.",
+        "84920E": "Call the upper sample helper."
+      }
+    },
+    {
+      "at": "849473",
+      "count": 9,
+      "m": 8,
+      "x": 16,
+      "role": "Upper probes use the same vertical sample byte as lower probes.",
+      "notes": {
+        "849477": "Clear the ceiling bit before this sample.",
+        "849479": "Fetch the terrain code.",
+        "84947E": "Save integer X in scratch.",
+        "849482": "Save integer Y in scratch.",
+        "849484": "Write the raw ceiling sample to +$2E."
+      }
+    },
+    {
+      "at": "849242",
+      "count": 23,
+      "m": 16,
+      "x": 16,
+      "role": "Select the vertical probe extension before querying the bottom center.",
+      "notes": {
+        "849244": "The default extension is four pixels.",
+        "84924A": "If $1F1C is zero keep the default.",
+        "84924C": "Otherwise use six pixels.",
+        "84924F": "Read actor +$2F before the terrain lookup.",
+        "849251": "Zero keeps the selected extension.",
+        "849253": "Nonzero suppresses the extension entirely.",
+        "849259": "Store the extension and the first-probe bit in scratch.",
+        "849261": "Add descriptor half height to terrain center Y.",
+        "849264": "Set the base bottom offset.",
+        "84926B": "Skip mirroring with attribute bit 6 clear.",
+        "849270": "Set the center X offset.",
+        "849272": "Query this bottom probe."
+      }
+    },
+    {
+      "at": "8495C4",
+      "count": 11,
+      "m": 8,
+      "x": 16,
+      "role": "Bottom probe records the unmasked sample.",
+      "notes": {
+        "8495C6": "Save the original vertical probe offset.",
+        "8495C9": "Strip the high mode bit from the extension.",
+        "8495CE": "Write the adjusted Y for this lookup.",
+        "8495D0": "Use the common terrain sampler.",
+        "8495D3": "Write the full bottom sample to +$2E, the same field used for the ceiling.",
+        "8495D5": "Keep a separate scratch copy.",
+        "8495D7": "Mask the low six class bits only after both writes."
+      }
+    },
+    {
+      "at": "849B43",
+      "count": 9,
+      "m": 8,
+      "x": 8,
+      "role": "Weapon receiver preconditions after the player contact service.",
+      "notes": {
+        "849B43": "Widen indexes for the projectile scan.",
+        "849B49": "Retain the low seven health bits.",
+        "849B4B": "Zero health skips weapon admission.",
+        "849B4D": "Read +$30 as an independent admission gate.",
+        "849B4F": "A nonzero byte returns no result without scanning projectiles.",
+        "849B53": "Residual visibility must also be nonzero."
+      }
+    },
+    {
+      "at": "849E69",
+      "count": 6,
+      "m": 8,
+      "x": 16,
+      "role": "Ordinary damage path after a successful weapon overlap. The row offset and column are already combined in Y.",
+      "notes": {
+        "849E6B": "Use the seven-bit HP value.",
+        "849E6E": "Subtract the selected damage. Row three at $86:EF3D holds offset $00A0 from $86:EF37, resolving to $86:EFD7.",
+        "849E71": "A negative byte result enters the lethal path.",
+        "849E73": "Exactly zero also enters it."
+      }
+    },
+    {
+      "at": "849E94",
+      "count": 7,
+      "m": 8,
+      "x": 16,
+      "role": "Lethal response selects the negative return result on the ordinary path.",
+      "notes": {
+        "849E94": "Clear the health byte.",
+        "849E98": "Set the saved response to $FF. The common tail saves this at $84:9EC0 and restores it to A at $84:9EE3 immediately before RTL.",
+        "849E9D": "Update the attacking slot primary state.",
+        "849EA2": "Set bit 7 of the defeated actor health byte. The low seven bits remain zero."
+      }
+    },
+    {
+      "at": "80D36B",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "Identify the two child selectors in the separate small-pool scan.",
+      "notes": {
+        "80D36B": "Read the child ID. The scan established byte widths and D at a $20-byte slot.",
+        "80D36D": "Double the ID to index the word directory.",
+        "80D36F": "Select dust or a fragment using the program bank $80 table."
+      }
+    },
+    {
+      "at": "80F4A7",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Dust bridge for small ID $10.",
+      "notes": {
+        "80F4A7": "The child reads subtype $27 at +$0B. The four-byte parameter stride gives $86:DDBD from $DD21 plus $9C.",
+        "80F4AB": "Return after the child dispatch."
+      }
+    },
+    {
+      "at": "80F522",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Debris bridge for small ID $2B.",
+      "notes": {
+        "80F522": "The common debris initializer tests subtype bit 7 before deciding whether to replace motion.",
+        "80F526": "Return to the small-pool loop. RTS does not depend on the returned widths."
+      }
+    },
+    {
+      "at": "83F97E",
+      "count": 3,
+      "m": 8,
+      "x": 16,
+      "role": "Fragment initialization has word indexes and byte A from $83:F955 before this test.",
+      "notes": {
+        "83F97E": "Widen A so the BIT high byte comes from the subtype.",
+        "83F980": "Read a word spanning child ID +$0A and variant +$0B.",
+        "83F982": "All four Snowball variants leave bit 15 clear. Branch over both optional random speed calls and the gravity override."
+      }
+    },
+    {
+      "at": "83F9A3",
+      "count": 8,
+      "m": 16,
+      "x": 16,
+      "role": "Convert the slot index into the later flicker selector.",
+      "notes": {
+        "83F9A5": "Subtract the $1928 pool base from the child direct page.",
+        "83F9AA": "Bit 5 of this difference is the parity of a $20-byte slot index.",
+        "83F9AC": "Replace the subtype with this parity mask.",
+        "83F9AE": "The original parameter offset remains in Y for the final selector lookup.",
+        "83F9B1": "Initialize the child program without changing the caller-provided velocities."
+      }
+    }
+  ],
+  "fields": [
+    {
+      "base": "Regular slot at $0E68 + $40 * i, 0 <= i < 15",
+      "offset": "+$01",
+      "size": 1,
+      "meaning": "Even primary offset. Zero admits the actor, two updates it, four emits fragments and retires it.",
+      "refs": [
+        "87E03B",
+        "87E088",
+        "87E104"
+      ]
+    },
+    {
+      "base": "Regular slot at $0E68 + $40 * i, 0 <= i < 15",
+      "offset": "+$02",
+      "size": 1,
+      "meaning": "Motion offset zero for falling or two for rolling. The terrain mask can switch the next update between them.",
+      "refs": [
+        "87E08A",
+        "87E0E3",
+        "87E141",
+        "87E181"
+      ]
+    },
+    {
+      "base": "Regular slot at $0E68 + $40 * i, 0 <= i < 15",
+      "offset": "+$05",
+      "size": 2,
+      "meaning": "Integer X in pixels. The preceding byte +$04 is a separate fraction. Child stores copy only the integer.",
+      "refs": [
+        "87E048",
+        "87E1AF",
+        "87E213"
+      ]
+    },
+    {
+      "base": "Regular slot at $0E68 + $40 * i, 0 <= i < 15",
+      "offset": "+$08",
+      "size": 2,
+      "meaning": "Integer Y in pixels, with fraction at +$07. Growth applies integer shifts before terrain processing.",
+      "refs": [
+        "87E0B2",
+        "87E0CE",
+        "87E218"
+      ]
+    },
+    {
+      "base": "Regular slot at $0E68 + $40 * i, 0 <= i < 15",
+      "offset": "+$0E",
+      "size": 1,
+      "meaning": "Previous visibility. Dispatch clears bit 7. A zero remainder prevents weapon checks.",
+      "refs": [
+        "80D554",
+        "849B51",
+        "849B53"
+      ]
+    },
+    {
+      "base": "Regular slot at $0E68 + $40 * i, 0 <= i < 15",
+      "offset": "+$1A",
+      "size": 2,
+      "meaning": "Horizontal velocity in signed 8.8 pixels per update. Initial value -128 subpixels. The unsigned rolling cap is applied before acceleration.",
+      "refs": [
+        "87E075",
+        "87E169",
+        "87E173"
+      ]
+    },
+    {
+      "base": "Regular slot at $0E68 + $40 * i, 0 <= i < 15",
+      "offset": "+$1C",
+      "size": 2,
+      "meaning": "Upward velocity in signed 8.8 pixels per update. Negative values move down. A fast landing stores half the negated value.",
+      "refs": [
+        "87E077",
+        "87E121",
+        "87E14C",
+        "87E155",
+        "87E187"
+      ]
+    },
+    {
+      "base": "Regular slot at $0E68 + $40 * i, 0 <= i < 15",
+      "offset": "+$1E",
+      "size": 2,
+      "meaning": "Separate byte magnitudes for vertical gravity and leftward acceleration, initially $40 and $0C.",
+      "refs": [
+        "87E06A",
+        "87E06E",
+        "87E131",
+        "87E177"
+      ]
+    },
+    {
+      "base": "Regular slot at $0E68 + $40 * i, 0 <= i < 15",
+      "offset": "+$20",
+      "size": 2,
+      "meaning": "Same-bank descriptor address. DBR $86 gives $D439, $D443 or $D44D. No index calculation is required on growth.",
+      "refs": [
+        "87E07C",
+        "87E0B7",
+        "87E0D3",
+        "8491C2"
+      ]
+    },
+    {
+      "base": "ROM at DBR $86",
+      "offset": "$D439",
+      "size": 30,
+      "meaning": "Three ten-byte descriptors. Combat center offsets are zero. Half widths and heights at bytes 2 and 3 are 8, 11 or 14. Terrain bytes 5 to 9 encode center X zero, center Y 8, 4 or 0, matching half extents and inset 8.",
+      "refs": [
+        "87E07C",
+        "87E0B7",
+        "87E0D3",
+        "8492BB",
+        "8492CA",
+        "84925D",
+        "849261"
+      ]
+    },
+    {
+      "base": "Regular slot at $0E68 + $40 * i, 0 <= i < 15",
+      "offset": "+$26",
+      "size": 1,
+      "meaning": "Contact damage increases from one to two to three independently of health.",
+      "refs": [
+        "87E062",
+        "87E0BD",
+        "87E0D9"
+      ]
+    },
+    {
+      "base": "Regular slot at $0E68 + $40 * i, 0 <= i < 15",
+      "offset": "+$27",
+      "size": 1,
+      "meaning": "Health starts at four. The ordinary receiver masks bit 7 before subtraction.",
+      "refs": [
+        "87E066",
+        "849B49",
+        "849E69",
+        "849E94"
+      ]
+    },
+    {
+      "base": "Regular slot at $0E68 + $40 * i, 0 <= i < 15",
+      "offset": "+$2B",
+      "size": 1,
+      "meaning": "Terrain contact flags. Bit 2 is the preceding floor result during motion. Bit 1 is evaluated after fresh terrain processing for left-wall breakup.",
+      "refs": [
+        "87E090",
+        "87E139",
+        "87E17B",
+        "8491D3",
+        "87E0F0"
+      ]
+    },
+    {
+      "base": "Regular slot at $0E68 + $40 * i, 0 <= i < 15",
+      "offset": "+$2D",
+      "size": 1,
+      "meaning": "Unmasked lateral terrain result written before masking the class to six bits.",
+      "refs": [
+        "849315",
+        "849320",
+        "849324"
+      ]
+    },
+    {
+      "base": "Regular slot at $0E68 + $40 * i, 0 <= i < 15",
+      "offset": "+$2E",
+      "size": 1,
+      "meaning": "Vertical sample code written by upper and lower probes. Different from the extension flag at +$2F.",
+      "refs": [
+        "849484",
+        "8495D3",
+        "8495D7"
+      ]
+    },
+    {
+      "base": "Regular slot at $0E68 + $40 * i, 0 <= i < 15",
+      "offset": "+$2F",
+      "size": 1,
+      "meaning": "Zero permits a four- or six-pixel vertical probe extension. Nonzero suppresses it.",
+      "refs": [
+        "87E092",
+        "84924F",
+        "849253"
+      ]
+    },
+    {
+      "base": "Regular slot at $0E68 + $40 * i, 0 <= i < 15",
+      "offset": "+$30",
+      "size": 1,
+      "meaning": "Cleared initially. A nonzero value skips projectile scanning in the shared receiver.",
+      "refs": [
+        "87E094",
+        "849B4D",
+        "849B4F"
+      ]
+    },
+    {
+      "base": "Regular slot at $0E68 + $40 * i, 0 <= i < 15",
+      "offset": "+$33",
+      "size": 1,
+      "meaning": "Growth step independent of visible size. At breakup the byte is overwritten with 6 + 2 * (step & 3), then decremented per admitted child.",
+      "refs": [
+        "87E08C",
+        "87E09F",
+        "87E1C7",
+        "87E1CE",
+        "87E22A"
+      ]
+    },
+    {
+      "base": "Regular slot at $0E68 + $40 * i, 0 <= i < 15",
+      "offset": "+$34",
+      "size": 1,
+      "meaning": "Accumulated grounded rolling visits. Dust checks precede the increment. Equality with 28 is consumed at active entry.",
+      "refs": [
+        "87E097",
+        "87E09D",
+        "87E18F",
+        "87E1C2"
+      ]
+    },
+    {
+      "base": "Regular slot at $0E68 + $40 * i, 0 <= i < 15",
+      "offset": "+$35",
+      "size": 1,
+      "meaning": "Saved attribute bits $0E restored with TSB at every primary dispatch.",
+      "refs": [
+        "87E037",
+        "87E039",
+        "87E05E",
+        "87E10B"
+      ]
+    },
+    {
+      "base": "Small slot at $1928 + $20 * i, 0 <= i < 31",
+      "offset": "+$0A",
+      "size": 2,
+      "meaning": "ID then subtype. Dust uses $10 and $27. Fragments use $2B and $48 through $4B. Their bit 7 stays clear before replacement by the parity mask.",
+      "refs": [
+        "87E1A0",
+        "87E1A5",
+        "87E1DB",
+        "87E1EF",
+        "83F980",
+        "83F9AC"
+      ]
+    },
+    {
+      "base": "Small slot at $1928 + $20 * i, 0 <= i < 31",
+      "offset": "+$1A",
+      "size": 6,
+      "meaning": "Signed 8.8 horizontal and upward words followed by gravity $40 and zero horizontal acceleration. This setup persists through fragment initialization.",
+      "refs": [
+        "87E202",
+        "87E210",
+        "87E222",
+        "87E227",
+        "83F982"
+      ]
+    }
+  ],
+  "pointers": [
+    {
+      "at": "80F99B",
+      "width": 2,
+      "bank": "80",
+      "target": "80FB6B",
+      "use": "80D55A",
+      "meaning": "Regular actor $54 bridge."
+    },
+    {
+      "at": "87E040",
+      "width": 2,
+      "bank": "87",
+      "target": "87E046",
+      "use": "87E03D",
+      "meaning": "Primary offset zero for admission."
+    },
+    {
+      "at": "87E042",
+      "width": 2,
+      "bank": "87",
+      "target": "87E097",
+      "use": "87E03D",
+      "meaning": "Primary offset two for active updates."
+    },
+    {
+      "at": "87E044",
+      "width": 2,
+      "bank": "87",
+      "target": "87E1C5",
+      "use": "87E03D",
+      "meaning": "Primary offset four for breakup."
+    },
+    {
+      "at": "87E11B",
+      "width": 2,
+      "bank": "87",
+      "target": "87E11F",
+      "use": "87E0E5",
+      "meaning": "Motion offset zero for falling."
+    },
+    {
+      "at": "87E11D",
+      "width": 2,
+      "bank": "87",
+      "target": "87E167",
+      "use": "87E0E5",
+      "meaning": "Motion offset two for rolling."
+    },
+    {
+      "at": "80F3EF",
+      "width": 2,
+      "bank": "80",
+      "target": "80F4A7",
+      "use": "80D36F",
+      "meaning": "Dust child selector in the small-pool table."
+    },
+    {
+      "at": "80F425",
+      "width": 2,
+      "bank": "80",
+      "target": "80F522",
+      "use": "80D36F",
+      "meaning": "Fragment selector in the small-pool table."
+    },
+    {
+      "at": "80FB6C",
+      "width": 3,
+      "bank": "87",
+      "target": "87E037",
+      "use": "80FB6B",
+      "meaning": "Long call to Snowball."
+    },
+    {
+      "at": "80F4A8",
+      "width": 3,
+      "bank": "82",
+      "target": "82ED9E",
+      "use": "80F4A7",
+      "meaning": "Dust initialization and update."
+    },
+    {
+      "at": "80F523",
+      "width": 3,
+      "bank": "83",
+      "target": "83F945",
+      "use": "80F522",
+      "meaning": "Shared fragment body."
+    },
+    {
+      "at": "87E0ED",
+      "width": 3,
+      "bank": "84",
+      "target": "8491BE",
+      "use": "87E0EC",
+      "meaning": "Resolve terrain after movement or resize."
+    },
+    {
+      "at": "87E0FB",
+      "width": 3,
+      "bank": "84",
+      "target": "849B43",
+      "use": "87E0FA",
+      "meaning": "Weapon receiver after player contact."
+    },
+    {
+      "at": "87E196",
+      "width": 3,
+      "bank": "82",
+      "target": "8282D3",
+      "use": "87E195",
+      "meaning": "Optional dust allocation."
+    },
+    {
+      "at": "87E1D1",
+      "width": 3,
+      "bank": "82",
+      "target": "8282D3",
+      "use": "87E1D0",
+      "meaning": "Reserve before each group of three draws."
+    }
+  ],
+  "gaps": [
+    "The placement tuples were checked against the packaged native event array. They do not prove camera admission, simultaneous occupancy, or that a particular playthrough visits all five records.",
+    "The mismatch in the source receipt is a field-label issue. X1EnemyTerrain carries Side, Below and Airborne as separate managed values. This review does not demonstrate a motion error in that resolver or require changing its arithmetic.",
+    "Native primary four delays both lethal weapon and wall breakup until a later admitted dispatch. X1SnowballControl models the wall delay. For an accepted lethal hit, Sprite.ApplyHurt calls Break in the damage path, Enemy.OnBroke calls OnExplode and Snowball.OnExplode requests fragments there. No equivalent deferred weapon flag appears in the reviewed adapter. Relative engine frame timing and the complete shared receiver rules remain unmeasured.",
+    "The shared helper can leave position fractions in recycled small slots. The managed host creates helpers at integral origins and only imposes the 31-slot cap in original-slot mode. No emulator, managed tests, full-stage timing or other revision was checked."
+  ]
+}

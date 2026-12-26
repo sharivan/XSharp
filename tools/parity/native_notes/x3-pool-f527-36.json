@@ -1,0 +1,1023 @@
+{
+  "id": "x3-pool-f527-36",
+  "game": "X3",
+  "title": "Effect aliases $36 and $37 with optional seeded motion",
+  "summary": "Both directory words reach the same controller. A sign bit in the original parameter selects between inherited motion and two independent random table reads. Setup then replaces the parameter with the slot parity, used to alternate later display requests. ID $37 assigns its own occupancy flags, bypasses one flag change and decrements a counter when culled. The global override reaches that same decrement without testing the ID or setup latch. No type 1 stage placement of either ID was present in the extracted events.",
+  "sources": [
+    "EnemyExtractor/RomImage.cs",
+    "tools/parity/extract_x3_capsule_particle.py",
+    "docs/parity/native-code/x3/x3-actor-hell-crusher.md",
+    "docs/parity/native-code/x3/x3-frost-shield.md"
+  ],
+  "blocks": [
+    {
+      "at": "80DB07",
+      "count": 19,
+      "m": 8,
+      "x": 8,
+      "role": "Normal pass over 40 records of 32 bytes each.",
+      "notes": {
+        "80DB09": "Select the first record at $1818.",
+        "80DB0C": "Use each slot base as the direct page.",
+        "80DB0D": "Narrow both register classes.",
+        "80DB11": "Zero occupancy skips the call.",
+        "80DB15": "Clear bit seven of the local status.",
+        "80DB19": "Double the local ID as a byte displacement.",
+        "80DB1B": "The indexed subroutine reads a word in bank $80.",
+        "80DB1E": "Widen A and clear carry for the stride.",
+        "80DB21": "Advance by $20.",
+        "80DB27": "Repeat below $1D18."
+      }
+    },
+    {
+      "at": "80DB2C",
+      "count": 14,
+      "m": 8,
+      "x": 8,
+      "role": "Restricted pass admits only negative occupancy bytes to this dispatch.",
+      "notes": {
+        "80DB2E": "Use the same pool base.",
+        "80DB31": "Set D from the loop counter.",
+        "80DB36": "Skip empty records.",
+        "80DB38": "Positive occupancy selects the separate path.",
+        "80DB3C": "Clear bit seven before the call.",
+        "80DB40": "Double the ID.",
+        "80DB42": "Reuse the normal pass directory.",
+        "80DB45": "Continue scanning after this call."
+      }
+    },
+    {
+      "at": "80F6B3",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Same-bank trampoline to the assigned controller.",
+      "notes": {
+        "80F6B3": "Enter the banked controller with the current record in D.",
+        "80F6B7": "Return to the dispatch caller."
+      }
+    },
+    {
+      "at": "02FD23",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Global override precedes even first-time initialization.",
+      "notes": {
+        "02FD23": "Test bit six of $1F5F with narrow A.",
+        "02FD26": "Clear permits setup or normal motion.",
+        "02FD28": "Set goes straight to the decrement and release suffix even for $36."
+      }
+    },
+    {
+      "at": "02FD2B",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Select setup or update using a single byte.",
+      "notes": {
+        "02FD2B": "Read the setup latch.",
+        "02FD2D": "Zero initializes.",
+        "02FD2F": "Any nonzero value enters the movement path."
+      }
+    },
+    {
+      "at": "80DB47",
+      "count": 10,
+      "m": 8,
+      "x": 8,
+      "role": "Handle positive occupancy without executing this controller.",
+      "notes": {
+        "80DB49": "A clear local bit seven skips the display helper.",
+        "80DB4B": "The helper may run alone for a positive live slot.",
+        "80DB4F": "Resume the shared scan with word A and clear carry.",
+        "80DB52": "Advance by the same 32-byte stride.",
+        "80DB58": "Continue while below $1D18."
+      }
+    },
+    {
+      "at": "02FD32",
+      "count": 6,
+      "m": 8,
+      "x": 8,
+      "role": "Latch initialization and distinguish the two directory aliases.",
+      "notes": {
+        "02FD32": "Mark setup complete.",
+        "02FD38": "The $36 path retains the original live byte.",
+        "02FD3C": "The $37 path makes occupancy negative, qualifying for the restricted dispatcher."
+      }
+    },
+    {
+      "at": "02FD3E",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "Extract the script selector from the original parameter.",
+      "notes": {
+        "02FD3E": "Widen both register classes.",
+        "02FD40": "This word includes the next byte.",
+        "02FD42": "Only bits zero through six survive.",
+        "02FD45": "Save the selector in word Y."
+      }
+    },
+    {
+      "at": "02FD46",
+      "count": 13,
+      "m": 16,
+      "x": 16,
+      "role": "Conditionally populate the low attribute nibble before selecting the script.",
+      "notes": {
+        "02FD46": "Narrow A alone.",
+        "02FD4A": "Place zero in the hidden upper accumulator byte.",
+        "02FD4F": "A supplied nonzero nibble bypasses lookup.",
+        "02FD53": "Keep the masked attributes.",
+        "02FD55": "X still holds twice the effect ID, $6C or $6E, from the dispatcher.",
+        "02FD5B": "Merge only the low nibble at that index.",
+        "02FD5D": "Restore the selector from Y.",
+        "02FD5E": "Install the selected script."
+      }
+    },
+    {
+      "at": "02FD62",
+      "count": 1,
+      "m": 8,
+      "x": 16,
+      "role": "Initialize the alternation counter.",
+      "notes": {
+        "02FD62": "Clear the byte before any movement."
+      }
+    },
+    {
+      "at": "02FD64",
+      "count": 15,
+      "m": 8,
+      "x": 16,
+      "role": "Choose inherited motion or two independently drawn velocity words.",
+      "notes": {
+        "02FD64": "Word A sees ID and parameter together.",
+        "02FD66": "Memory BIT tests the sign of the high byte at +$0B.",
+        "02FD68": "A negative original parameter bypasses all three motion writes and both RNG calls.",
+        "02FD6D": "Set +$1E to $30 and +$1F to zero.",
+        "02FD6F": "Draw the first index.",
+        "02FD73": "Select one of eight even offsets.",
+        "02FD77": "Read the signed horizontal velocity.",
+        "02FD7A": "Store the word.",
+        "02FD7C": "Draw again for vertical velocity.",
+        "02FD84": "Read the second eight-word column.",
+        "02FD87": "Store upward-positive vertical velocity."
+      }
+    },
+    {
+      "at": "02FD89",
+      "count": 7,
+      "m": 16,
+      "x": 16,
+      "role": "Replace the original parameter with the parity of the physical record index.",
+      "notes": {
+        "02FD89": "Get the current direct page.",
+        "02FD8B": "Subtract the pool base.",
+        "02FD90": "Bit five alternates for adjacent $20-byte slots.",
+        "02FD92": "Write zero for even records or $20 for odd records.",
+        "02FD94": "Return before culling or movement."
+      }
+    },
+    {
+      "at": "02FD95",
+      "count": 11,
+      "m": 8,
+      "x": 8,
+      "role": "Update an occupancy flag for $36 only.",
+      "notes": {
+        "02FD97": "Zero vertical decrement goes directly to the ID check.",
+        "02FD9B": "A negative vertical velocity also reaches it.",
+        "02FD9F": "Nonzero positive velocity skips the flag change when +$1E is nonzero.",
+        "02FDA5": "ID $37 bypasses the flag write.",
+        "02FDA9": "OR bit six into the occupancy byte. This does not set bit seven."
+      }
+    },
+    {
+      "at": "02FDAB",
+      "count": 12,
+      "m": 8,
+      "x": 8,
+      "role": "Apply a one-shot vertical limit before testing the camera.",
+      "notes": {
+        "02FDAB": "Use word coordinates and velocities.",
+        "02FDAF": "Zero disables the limit.",
+        "02FDB3": "Keep the limit armed on equality or when it is above the current numeric Y value.",
+        "02FDB5": "Clamp Y only when it strictly exceeds the limit.",
+        "02FDB7": "Consume the limit.",
+        "02FDBE": "Complete two’s-complement negation of vertical velocity.",
+        "02FDBF": "Shift right logically, rounding the unsigned result down.",
+        "02FDC0": "Replace vertical velocity before any further acceleration."
+      }
+    },
+    {
+      "at": "02FDC2",
+      "count": 7,
+      "m": 16,
+      "x": 8,
+      "role": "Increment parity and test for release before movement.",
+      "notes": {
+        "02FDC2": "Return to byte A.",
+        "02FDC4": "Increment modulo 256.",
+        "02FDC6": "Test the pre-integration position against the camera.",
+        "02FDCA": "In-range continues to integration.",
+        "02FDD0": "On ordinary culling only $37 falls through to the counter decrement."
+      }
+    },
+    {
+      "at": "02FDD2",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Two distinct entries share the release suffix.",
+      "notes": {
+        "02FDD2": "Decrement a byte with no zero guard. The global override arrives here even for $36.",
+        "02FDD5": "Ordinary $36 culling joins here, skipping the decrement."
+      }
+    },
+    {
+      "at": "02FDD9",
+      "count": 8,
+      "m": 8,
+      "x": 8,
+      "role": "Advance motion and script before deciding whether to submit this visit.",
+      "notes": {
+        "02FDD9": "Apply both motion decrements and integrate.",
+        "02FDDD": "Advance script state every in-range update.",
+        "02FDE3": "Carry retains the low bit of the incremented counter.",
+        "02FDE6": "Even slots branch to the opposite parity test.",
+        "02FDE8": "Odd slots suppress odd-numbered updates.",
+        "02FDEA": "Submit on even-numbered updates of odd slots."
+      }
+    },
+    {
+      "at": "02FDEC",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Complementary parity for even slots.",
+      "notes": {
+        "02FDEC": "Even slots suppress even-numbered updates.",
+        "02FDEE": "Submit to the shared display helper."
+      }
+    },
+    {
+      "at": "02FDF2",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Return on a suppressed display visit.",
+      "notes": {
+        "02FDF2": "Motion and script state already advanced."
+      }
+    },
+    {
+      "at": "02D58A",
+      "count": 16,
+      "m": 8,
+      "x": 8,
+      "role": "Pre-integration camera gate.",
+      "notes": {
+        "02D58F": "Subtract camera X.",
+        "02D596": "Use an unsigned limit of 384 after adding 64.",
+        "02D599": "A failing X test returns carry set immediately.",
+        "02D59E": "Subtract camera Y.",
+        "02D5A5": "Use a limit of 352 after the same bias.",
+        "02D5A8": "Preserve carry while restoring byte A.",
+        "02D5AA": "In-range camera deltas are X from -64 to 319 and Y from -64 to 287."
+      }
+    },
+    {
+      "at": "02D6F8",
+      "count": 17,
+      "m": 8,
+      "x": 8,
+      "role": "Subtract two unsigned decrement bytes from separate velocity words.",
+      "notes": {
+        "02D6F8": "Save caller flags before widening A.",
+        "02D6FE": "Zero-extend the vertical decrement.",
+        "02D701": "Subtract old vertical velocity from the decrement.",
+        "02D707": "Store the negated difference as the new vertical velocity.",
+        "02D70C": "Isolate the horizontal decrement at +$1F.",
+        "02D70F": "Subtract the old horizontal velocity.",
+        "02D715": "Store old horizontal velocity minus the decrement.",
+        "02D717": "Join the shared integrator."
+      }
+    },
+    {
+      "at": "02D928",
+      "count": 6,
+      "m": 8,
+      "x": 8,
+      "role": "Release only selected header words.",
+      "notes": {
+        "02D92A": "Clear occupancy and initialization latch.",
+        "02D92C": "Clear offsets two and three.",
+        "02D92E": "Clear the status word. Motion, limit and seed fields are outside these stores.",
+        "02D932": "Return directly to the long-call bridge."
+      }
+    },
+    {
+      "at": "04BE35",
+      "count": 13,
+      "m": 16,
+      "x": 16,
+      "role": "Step the shared random state once per velocity draw.",
+      "notes": {
+        "04BE35": "Preserve the caller width.",
+        "04BE3D": "Add the original word to its double.",
+        "04BE43": "Store the high byte of the tripled word.",
+        "04BE47": "Add the previous low byte.",
+        "04BE4A": "Store and return the new low byte.",
+        "04BE4D": "Restore caller flags before returning."
+      }
+    },
+    {
+      "at": "04BE4E",
+      "count": 1,
+      "m": 16,
+      "x": 16,
+      "role": "Return from a word-mode velocity draw.",
+      "notes": {
+        "04BE4E": "The caller subsequently masks by $000E."
+      }
+    },
+    {
+      "at": "01A158",
+      "count": 14,
+      "m": 8,
+      "x": 8,
+      "role": "Caller with a single threshold check for three allocation requests.",
+      "notes": {
+        "01A15B": "Subtract ten for the status flags.",
+        "01A15D": "BPL skips the entire group when the byte subtraction has a clear sign. For ordinary small counts this means ten or more.",
+        "01A161": "Pass display control four.",
+        "01A168": "Supply both parent orientation bits.",
+        "01A16D": "Request selector one.",
+        "01A173": "Request selector two regardless of the first result.",
+        "01A177": "Reuse returned A without checking carry. Success preserves selector two. A failed second allocation leaves one in low A.",
+        "01A17B": "The caller never rechecks the count between requests."
+      }
+    },
+    {
+      "at": "02D9A8",
+      "count": 10,
+      "m": 8,
+      "x": 8,
+      "role": "Construct a counted $37 effect with a caller-supplied selector.",
+      "notes": {
+        "02D9A8": "Save caller widths.",
+        "02D9AD": "Store input selector in low RAM.",
+        "02D9B2": "Stage ID $37 in the next byte.",
+        "02D9B5": "Request a record from the effect pool.",
+        "02D9B9": "Failure leaves the global unchanged.",
+        "02D9BB": "Count only an actual allocation.",
+        "02D9BE": "Join the common record writer."
+      }
+    },
+    {
+      "at": "02D859",
+      "count": 13,
+      "m": 8,
+      "x": 16,
+      "role": "Search the effect pool for a zero occupancy and phase word.",
+      "notes": {
+        "02D85B": "Start at $1818.",
+        "02D861": "Zero selects this record.",
+        "02D865": "Advance the word index by $20.",
+        "02D86C": "Continue below the end address.",
+        "02D870": "Exhaustion returns one in low A and clears Z.",
+        "02D872": "Return with word indices."
+      }
+    },
+    {
+      "at": "02D9D3",
+      "count": 26,
+      "m": 8,
+      "x": 16,
+      "role": "Write a child through X while D still references its producer.",
+      "notes": {
+        "02D9D5": "Mark live with byte one. The $37 initializer changes this to $88 later.",
+        "02D9DA": "Copy parent display index.",
+        "02D9DF": "Copy the companion byte.",
+        "02D9E5": "Copy staged display control.",
+        "02D9EB": "Write the staged ID to the child.",
+        "02D9F1": "Copy the original selector and flag.",
+        "02D9F9": "Toggle parent attribute bits chosen by the staged mask.",
+        "02D9FB": "Store child attributes.",
+        "02DA00": "This is absolute low-RAM scratch, leaving child +$0C untouched.",
+        "02DA05": "Copy parent X.",
+        "02DA0A": "Copy parent Y.",
+        "02DA0F": "Return the original parameter byte in A.",
+        "02DA12": "Overwrite the two staged bytes with a word pointer to the new slot.",
+        "02DA15": "Restore caller widths."
+      }
+    },
+    {
+      "at": "02DA16",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Success return for the illustrated caller.",
+      "notes": {
+        "02DA16": "Carry clear reports success.",
+        "02DA17": "Return after restoring caller status."
+      }
+    },
+    {
+      "at": "02DA18",
+      "count": 1,
+      "m": 8,
+      "x": 16,
+      "role": "Restore flags after a failed allocation.",
+      "notes": {
+        "02DA18": "Restore the caller mode before setting carry."
+      }
+    },
+    {
+      "at": "02DA19",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Report exhaustion to the illustrated caller.",
+      "notes": {
+        "02DA19": "Carry set means no child record was written.",
+        "02DA1A": "Return with the failed allocator result in low A."
+      }
+    },
+    {
+      "at": "02D78F",
+      "count": 25,
+      "m": 16,
+      "x": 8,
+      "role": "Integrate both signed 8.8 velocities into three-byte coordinates.",
+      "notes": {
+        "02D78F": "Clear carry and widen A for horizontal addition.",
+        "02D795": "Write X fraction and low whole byte.",
+        "02D79D": "Nonnegative horizontal velocity supplies zero as its sign extension.",
+        "02D7A2": "Add sign extension and carry to high X.",
+        "02D7AB": "Subtract upward-positive velocity from the low Y word.",
+        "02D7AF": "Begin with zero sign extension.",
+        "02D7B4": "Use zero if vertical velocity is nonnegative.",
+        "02D7B6": "Use $FF otherwise.",
+        "02D7BE": "Store Y high with propagated borrow.",
+        "02D7C0": "Restore flags saved at $02:D6F8."
+      }
+    },
+    {
+      "at": "02D7C1",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Return to in-range processing.",
+      "notes": {
+        "02D7C1": "The next call advances the script."
+      }
+    },
+    {
+      "at": "01A949",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "Frost Shield fragment burst uses the same counted producer.",
+      "notes": {
+        "01A949": "Attempt a first allocation.",
+        "01A94D": "Reuse returned A directly.",
+        "01A951": "Attempt a third allocation even after failure.",
+        "01A955": "Final consecutive request without a carry branch."
+      }
+    },
+    {
+      "at": "02D8C1",
+      "count": 2,
+      "m": 16,
+      "x": 16,
+      "role": "Free-slot return.",
+      "notes": {
+        "02D8C1": "Set Z with byte A and word X.",
+        "02D8C3": "Return the chosen base in X."
+      }
+    },
+    {
+      "at": "02D636",
+      "count": 18,
+      "m": 8,
+      "x": 8,
+      "role": "Submit only inside the smaller display window.",
+      "notes": {
+        "02D63B": "Compute horizontal camera delta.",
+        "02D642": "Test the interval from -32 to 287.",
+        "02D645": "A miss clears the display status.",
+        "02D64A": "Subtract camera Y.",
+        "02D651": "Test the interval from -32 to 255.",
+        "02D654": "Inside enters the display directory.",
+        "02D658": "Clear the local display status without releasing the record."
+      }
+    },
+    {
+      "at": "02D65B",
+      "count": 8,
+      "m": 16,
+      "x": 8,
+      "role": "Choose a submission handler from the display control byte.",
+      "notes": {
+        "02D65F": "Mark the record in the display window.",
+        "02D663": "Read the original display control from +$12.",
+        "02D665": "Nonnegative values index directly.",
+        "02D667": "Negative control uses a fixed offset.",
+        "02D669": "The illustrated caller passed four, selecting the third word."
+      }
+    },
+    {
+      "at": "808036",
+      "count": 4,
+      "m": 16,
+      "x": 16,
+      "role": "Establish the normal data bank after the earlier bank-eight copy.",
+      "notes": {
+        "808036": "Narrow A and indices.",
+        "808038": "Select bank six.",
+        "80803B": "Install it in DBR for subsequent absolute accesses."
+      }
+    }
+  ],
+  "fields": [
+    {
+      "base": "Effect record at D or child at X",
+      "offset": "+$00",
+      "size": 1,
+      "meaning": "Live flags. Allocation writes one. Initializing $37 replaces it with $88. The restricted pass uses the sign bit and $36 can acquire bit six.",
+      "refs": [
+        "02D9D5",
+        "02FD3C",
+        "80DB38",
+        "02FDA9",
+        "02D92A"
+      ]
+    },
+    {
+      "base": "Effect record at D or child at X",
+      "offset": "+$01",
+      "size": 1,
+      "meaning": "Initialization latch. Every nonzero value enters the update path. Released with +$00.",
+      "refs": [
+        "02FD2B",
+        "02FD32",
+        "02D92A"
+      ]
+    },
+    {
+      "base": "Effect record at D or child at X",
+      "offset": "+$04",
+      "size": 3,
+      "meaning": "X in fractional, low and high bytes. Setup by the producer copies only the integer word.",
+      "refs": [
+        "02DA05",
+        "02D58D",
+        "02D795",
+        "02D7A2"
+      ]
+    },
+    {
+      "base": "Effect record at D or child at X",
+      "offset": "+$07",
+      "size": 3,
+      "meaning": "Y in fractional, low and high bytes. Positive vertical velocity subtracts from this value.",
+      "refs": [
+        "02DA0A",
+        "02FDB5",
+        "02D59C",
+        "02D7AB",
+        "02D7BE"
+      ]
+    },
+    {
+      "base": "Effect record at D or child at X",
+      "offset": "+$0A",
+      "size": 1,
+      "meaning": "Local effect type. Both directory slots alias one bridge but type tests remain inside the common handler.",
+      "refs": [
+        "02D9EB",
+        "80DB17",
+        "80DB3E",
+        "02FD34",
+        "02FDA1",
+        "02FDCC"
+      ]
+    },
+    {
+      "base": "Effect record at D or child at X",
+      "offset": "+$0B",
+      "size": 1,
+      "meaning": "Originally a seven-bit script selector and bit seven for inherited motion. Initialization replaces the entire byte with the physical record parity mask.",
+      "refs": [
+        "02D9F1",
+        "02FD40",
+        "02FD42",
+        "02FD66",
+        "02FD92",
+        "02FDE4"
+      ]
+    },
+    {
+      "base": "Effect record at D or child at X",
+      "offset": "+$0C",
+      "size": 2,
+      "meaning": "One-shot Y ceiling in numerical coordinates. Zero disables it. The shown producer clears absolute $000C, so it does not establish a zero limit in the new record.",
+      "refs": [
+        "02DA00",
+        "02FDAD",
+        "02FDB1",
+        "02FDB7"
+      ]
+    },
+    {
+      "base": "Effect record at D or child at X",
+      "offset": "+$0E",
+      "size": 2,
+      "meaning": "Status word cleared on release. The low byte carries a display flag consumed by the restricted pass.",
+      "refs": [
+        "80DB15",
+        "80DB47",
+        "02D92E"
+      ]
+    },
+    {
+      "base": "Effect record at D or child at X",
+      "offset": "+$10",
+      "size": 1,
+      "meaning": "Update parity byte. Cleared on setup, incremented before camera culling and sampled via carry after the script step.",
+      "refs": [
+        "02FD62",
+        "02FDC4",
+        "02FDE1",
+        "02FDE3"
+      ]
+    },
+    {
+      "base": "Effect record at D or child at X",
+      "offset": "+$11",
+      "size": 1,
+      "meaning": "Parent attributes after XOR with the top two mask bits. A zero low nibble permits the indexed lookup.",
+      "refs": [
+        "02D9FB",
+        "02FD4B",
+        "02FD53",
+        "02FD5B"
+      ]
+    },
+    {
+      "base": "Effect record at D or child at X",
+      "offset": "+$12",
+      "size": 1,
+      "meaning": "Producer control byte from absolute $0000. The illustrated caller supplies four.",
+      "refs": [
+        "01A161",
+        "02D9E2",
+        "02D9E5"
+      ]
+    },
+    {
+      "base": "Effect record at D or child at X",
+      "offset": "+$16",
+      "size": 1,
+      "meaning": "Display index copied from the parent.",
+      "refs": [
+        "02D9D8",
+        "02D9DA"
+      ]
+    },
+    {
+      "base": "Effect record at D or child at X",
+      "offset": "+$18",
+      "size": 1,
+      "meaning": "Companion display byte copied from the parent.",
+      "refs": [
+        "02D9DD",
+        "02D9DF"
+      ]
+    },
+    {
+      "base": "Effect record at D or child at X",
+      "offset": "+$1A",
+      "size": 2,
+      "meaning": "Signed horizontal 8.8 velocity. Each in-range visit subtracts +$1F before integration.",
+      "refs": [
+        "02FD7A",
+        "02D70F",
+        "02D715",
+        "02D793"
+      ]
+    },
+    {
+      "base": "Effect record at D or child at X",
+      "offset": "+$1C",
+      "size": 2,
+      "meaning": "Upward-positive signed 8.8 velocity. A consumed Y limit replaces it with the unsigned half of its modular negative before acceleration.",
+      "refs": [
+        "02FD87",
+        "02FD99",
+        "02FD9D",
+        "02FDC0",
+        "02D707",
+        "02D7A9"
+      ]
+    },
+    {
+      "base": "Effect record at D or child at X",
+      "offset": "+$1E",
+      "size": 1,
+      "meaning": "Unsigned vertical decrement. Ordinary setup writes $30, inherited motion retains the existing byte.",
+      "refs": [
+        "02FD6D",
+        "02FD95",
+        "02D6FC",
+        "02D6FE"
+      ]
+    },
+    {
+      "base": "Effect record at D or child at X",
+      "offset": "+$1F",
+      "size": 1,
+      "meaning": "Unsigned horizontal decrement written as zero by the high half of the ordinary setup store.",
+      "refs": [
+        "02FD6D",
+        "02D70A",
+        "02D70C"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$0002",
+      "size": 2,
+      "meaning": "Staged parameter and ID. Success replaces both with a word address in the effect pool.",
+      "refs": [
+        "02D9AD",
+        "02D9B2",
+        "02D9E8",
+        "02D9EE",
+        "02DA12"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$09D6",
+      "size": 2,
+      "meaning": "Shared RNG state. One non-inherited setup consumes two successive draws.",
+      "refs": [
+        "04BE38",
+        "04BE43",
+        "04BE4A",
+        "02FD6F",
+        "02FD7C"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$0A82",
+      "size": 1,
+      "meaning": "Count checked once before the illustrated burst. It can pass ten during that burst. A forced release decrements without an ID test.",
+      "refs": [
+        "01A158",
+        "02D9BB",
+        "02FDD2"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$1F5F",
+      "size": 1,
+      "meaning": "Bit six takes priority over the setup latch, update, per-ID cull and ordinary display.",
+      "refs": [
+        "02FD23",
+        "02FD26",
+        "02FD28"
+      ]
+    },
+    {
+      "base": "Long WRAM",
+      "offset": "$7F8300+X",
+      "size": 1,
+      "meaning": "Attribute nibble from the doubled directory index when the supplied low nibble is zero.",
+      "refs": [
+        "80DB1A",
+        "80DB41",
+        "02FD55",
+        "02FD5B"
+      ]
+    },
+    {
+      "base": "ROM bank $06",
+      "offset": "$DAE6",
+      "size": 16,
+      "meaning": "Eight signed 8.8 horizontal words in index order. The values in subpixels are -512, -256, 128, 384, -640, -384, 256 and 512.",
+      "refs": [
+        "80803B",
+        "02FD73",
+        "02FD77"
+      ]
+    },
+    {
+      "base": "ROM bank $06",
+      "offset": "$DAF6",
+      "size": 16,
+      "meaning": "Eight upward 8.8 velocities in subpixels. The values are 768, 1024, 1408, 640, 896, 1152, 1280 and 512.",
+      "refs": [
+        "80803B",
+        "02FD80",
+        "02FD84"
+      ]
+    }
+  ],
+  "pointers": [
+    {
+      "at": "80F6B4",
+      "width": 3,
+      "target": "02FD23",
+      "use": "80F6B3",
+      "meaning": "Long operand identifying the assigned actor entry."
+    },
+    {
+      "at": "80F593",
+      "width": 2,
+      "target": "80F6B3",
+      "use": "80DB1B",
+      "meaning": "Directory ID $36 uses a two-byte slot in program bank $80.",
+      "bank": "80"
+    },
+    {
+      "at": "80F593",
+      "width": 2,
+      "target": "80F6B3",
+      "use": "80DB42",
+      "meaning": "Directory ID $36 uses a two-byte slot in program bank $80.",
+      "bank": "80"
+    },
+    {
+      "at": "80F595",
+      "width": 2,
+      "target": "80F6B3",
+      "use": "80DB1B",
+      "meaning": "Directory ID $37 uses a two-byte slot in program bank $80.",
+      "bank": "80"
+    },
+    {
+      "at": "80F595",
+      "width": 2,
+      "target": "80F6B3",
+      "use": "80DB42",
+      "meaning": "Directory ID $37 uses a two-byte slot in program bank $80.",
+      "bank": "80"
+    },
+    {
+      "at": "80DB4C",
+      "width": 3,
+      "target": "02D636",
+      "use": "80DB4B",
+      "meaning": "Restricted pass with positive occupancy."
+    },
+    {
+      "at": "02FD29",
+      "width": 2,
+      "target": "02FDD2",
+      "use": "02FD28",
+      "meaning": "Override joins the decrement.",
+      "bank": "02"
+    },
+    {
+      "at": "02FD30",
+      "width": 2,
+      "target": "02FD95",
+      "use": "02FD2F",
+      "meaning": "Subsequent visits enter update.",
+      "bank": "02"
+    },
+    {
+      "at": "02FD5F",
+      "width": 3,
+      "target": "04B967",
+      "use": "02FD5E",
+      "meaning": "Install script."
+    },
+    {
+      "at": "02FD70",
+      "width": 3,
+      "target": "04BE35",
+      "use": "02FD6F",
+      "meaning": "Draw horizontal velocity index."
+    },
+    {
+      "at": "02FD7D",
+      "width": 3,
+      "target": "04BE35",
+      "use": "02FD7C",
+      "meaning": "Draw vertical velocity index."
+    },
+    {
+      "at": "02FDC7",
+      "width": 3,
+      "target": "02D58A",
+      "use": "02FDC6",
+      "meaning": "Check camera bounds."
+    },
+    {
+      "at": "02FDD6",
+      "width": 3,
+      "target": "02D928",
+      "use": "02FDD5",
+      "meaning": "Release slot."
+    },
+    {
+      "at": "02FDDA",
+      "width": 3,
+      "target": "02D6F8",
+      "use": "02FDD9",
+      "meaning": "Integrate after camera test."
+    },
+    {
+      "at": "02FDDE",
+      "width": 3,
+      "target": "04B94A",
+      "use": "02FDDD",
+      "meaning": "Advance script."
+    },
+    {
+      "at": "02FDEF",
+      "width": 3,
+      "target": "02D636",
+      "use": "02FDEE",
+      "meaning": "Submit on the selected parity."
+    },
+    {
+      "at": "01A16E",
+      "width": 3,
+      "target": "02D9A8",
+      "use": "01A16D",
+      "meaning": "One of three consecutive $37 construction attempts."
+    },
+    {
+      "at": "01A174",
+      "width": 3,
+      "target": "02D9A8",
+      "use": "01A173",
+      "meaning": "One of three consecutive $37 construction attempts."
+    },
+    {
+      "at": "01A178",
+      "width": 3,
+      "target": "02D9A8",
+      "use": "01A177",
+      "meaning": "One of three consecutive $37 construction attempts."
+    },
+    {
+      "at": "02D9B6",
+      "width": 3,
+      "target": "02D859",
+      "use": "02D9B5",
+      "meaning": "Allocate from the scheduler pool."
+    },
+    {
+      "at": "01A94A",
+      "width": 3,
+      "target": "02D9A8",
+      "use": "01A949",
+      "meaning": "Frost Shield fragment request through the counted constructor."
+    },
+    {
+      "at": "01A94E",
+      "width": 3,
+      "target": "02D9A8",
+      "use": "01A94D",
+      "meaning": "Frost Shield fragment request through the counted constructor."
+    },
+    {
+      "at": "01A952",
+      "width": 3,
+      "target": "02D9A8",
+      "use": "01A951",
+      "meaning": "Frost Shield fragment request through the counted constructor."
+    },
+    {
+      "at": "01A956",
+      "width": 3,
+      "target": "02D9A8",
+      "use": "01A955",
+      "meaning": "Frost Shield fragment request through the counted constructor."
+    },
+    {
+      "at": "02D670",
+      "width": 2,
+      "target": "02D6B9",
+      "use": "02D669",
+      "meaning": "Control four selects this program-bank word.",
+      "bank": "02"
+    }
+  ],
+  "gaps": [
+    "The reviewed creators establish dynamic use of $37, including four successive Frost Shield requests. No $36 constructor was established. Its override decrement is a code path whose occurrence and counter balance remain unverified.",
+    "The tables assume normal DBR $06. The producer does not initialize the entire 32-byte record and the shown release clears only three words. The actual prior state of a reused slot, the set of inherited-motion callers and the lifetime of old limits require a runtime trace.",
+    "No emulator, managed simulation or display comparison was performed. Submission timing is counted by controller visits. The parity gate can omit a submission without pausing motion or the script."
+  ]
+}

@@ -1,0 +1,1442 @@
+{
+  "id": "x1-pool-f6a5-0a",
+  "game": "X1",
+  "title": "Fire Wave $0A, shot admission and the five-step travel window",
+  "summary": "X1 USA weapon pool $80:F6A5 has no direct stage placements. Its selector $0A is the ordinary Fire Wave, identified independently by XSharp menu order and the Igloo damage research. Equipped value $08 resolves to ($08 >> 1) + 6 = $0A. Request $04 adds nine and selects $13 instead. The ordinary path charges $0010 from the weapon word, publishes $0B at $1F0D and updates total shot ownership when the slot becomes active. A zero $0C18 starts five movement calls of seven units each, then a stationary sequence. Nonzero $0C18 bypasses movement. Counting initialization as pass one, an uninterrupted slot retires on pass 11 or pass 5 respectively. These are weapon updates, not elapsed video frames. A travel start clears +$30, so surviving updates alternate the receiver gate between one and zero. Skipping travel leaves the high part intact and alternates three and two, both rejected by the standard scan until a reset. Collision responses can select phases four, six or eight. All three restore the previous +$02 and +$03 before continuing.",
+  "sources": [
+    "tools/parity/native_dispatch.py",
+    "docs/parity/x1-charge-admission.md",
+    "tools/parity/extract_x1_arm_buster.py",
+    "tools/parity/extract_x1_basic_buster.py",
+    "tools/parity/extract_armor_source.py",
+    "docs/parity/x1-breakables-source.json",
+    "XSharp.Tests/IglooWeaponPolicyTests.cs",
+    "XSharp/Engine/NativePauseMenu.cs",
+    "tools/parity/extract_breakable_source.py"
+  ],
+  "blocks": [
+    {
+      "at": "80801B",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Initialize the data bank.",
+      "notes": {
+        "80801B": "Load $86.",
+        "80801E": "PLB establishes the bank used for ordinary absolute table loads. Code vectors instead use their program bank."
+      }
+    },
+    {
+      "at": "80D21C",
+      "count": 5,
+      "m": 8,
+      "x": 8,
+      "role": "Start the ordinary update by clearing the shot latch.",
+      "notes": {
+        "80D21C": "Permit a fresh shot this update.",
+        "80D222": "Choose the preceding update pass.",
+        "80D227": "Both routes proceed to the player."
+      }
+    },
+    {
+      "at": "80D229",
+      "count": 7,
+      "m": 8,
+      "x": 8,
+      "role": "Update the player before the weapon pool.",
+      "notes": {
+        "80D22C": "Run the player, which may populate a weapon slot before this scan.",
+        "80D236": "A zero filter selects the ordinary pass.",
+        "80D238": "Otherwise call the filtered pass.",
+        "80D23B": "Skip over the ordinary call."
+      }
+    },
+    {
+      "at": "80D23D",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Ordinary call.",
+      "notes": {
+        "80D23D": "Scan the weapon slots."
+      }
+    },
+    {
+      "at": "81812E",
+      "count": 5,
+      "m": 8,
+      "x": 8,
+      "role": "Establish the player direct page.",
+      "notes": {
+        "818130": "Normalize both widths.",
+        "818135": "Use player base $0BA8. Thus +$35 aliases $0BDD and +$70 aliases $0C18."
+      }
+    },
+    {
+      "at": "80D3F3",
+      "count": 14,
+      "m": 8,
+      "x": 8,
+      "role": "Walk eight $40-byte weapon slots in increasing order.",
+      "notes": {
+        "80D3F5": "First direct page is $1228.",
+        "80D3F9": "Force narrow registers.",
+        "80D3FD": "Skip an unoccupied slot.",
+        "80D3FF": "Save the previous position before dispatch.",
+        "80D408": "Stop before $1428."
+      }
+    },
+    {
+      "at": "80D410",
+      "count": 9,
+      "m": 8,
+      "x": 8,
+      "role": "Filtered weapon pass.",
+      "notes": {
+        "80D416": "Force narrow registers before reading occupancy.",
+        "80D41C": "A positive occupancy byte skips the weapon routine. The ordinary spawn sets it to one.",
+        "80D41E": "A negative byte dispatches without saving coordinates.",
+        "80D421": "Rejoin the increment."
+      }
+    },
+    {
+      "at": "80D423",
+      "count": 10,
+      "m": 8,
+      "x": 8,
+      "role": "Conditional camera check and slot increment.",
+      "notes": {
+        "80D425": "A clear visibility bit skips the position test.",
+        "80D427": "This path does not advance the weapon timer.",
+        "80D431": "Use the same exclusive upper bound."
+      }
+    },
+    {
+      "at": "80D439",
+      "count": 5,
+      "m": 8,
+      "x": 8,
+      "role": "Snapshot old integer coordinates in the ordinary pass.",
+      "notes": {
+        "80D43D": "Preserve the old X word.",
+        "80D441": "Preserve the old Y word."
+      }
+    },
+    {
+      "at": "80D443",
+      "count": 7,
+      "m": 16,
+      "x": 8,
+      "role": "Common weapon dispatch.",
+      "notes": {
+        "80D443": "Use an eight-bit accumulator. The filtered pass enters with M8 and the snapshot path falls through with M16.",
+        "80D447": "Reset visibility bit 7.",
+        "80D449": "Double the ID in A8.",
+        "80D44D": "ID $0A selects the bank $80 word at $F6A5 + $14."
+      }
+    },
+    {
+      "at": "80F713",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Fire Wave bridge.",
+      "notes": {
+        "80F713": "Call the weapon via a full 24-bit operand.",
+        "80F717": "Return to the slot pass."
+      }
+    },
+    {
+      "at": "83943D",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Dispatch the main phase.",
+      "notes": {
+        "839442": "Return through the long-call bridge.",
+        "83943D": "Read the phase as an even byte offset.",
+        "83943F": "Call one of five bank $83 vectors at $9443."
+      }
+    },
+    {
+      "at": "83944D",
+      "count": 20,
+      "m": 8,
+      "x": 8,
+      "role": "Initialize the record and calculate the muzzle position.",
+      "notes": {
+        "839453": "Seed +$10 with $FF.",
+        "839459": "Seed +$30 with two.",
+        "839462": "Only when bits $0E of $0B9C are all clear issue command $61.",
+        "839475": "Compose player bits $70 with $06.",
+        "839477": "This is a three-byte JSL operand even though the callee is in bank $83.",
+        "83944F": "Next dispatch enters active phase two.",
+        "83946A": "Clear the stored substate and its startup latch."
+      }
+    },
+    {
+      "at": "83947B",
+      "count": 19,
+      "m": 8,
+      "x": 8,
+      "role": "Set direction, collision descriptor and initial substate.",
+      "notes": {
+        "839480": "M16 BIT reads +$10 and +$11. V therefore sees bit 6 of +$11.",
+        "839482": "Set selects positive $0700, clear selects negative $F900.",
+        "839495": "If zero leave the normal clean +$02 in place.",
+        "839499": "A nonzero environment byte skips travel.",
+        "83948C": "Point +$20 at $BF10.",
+        "83948E": "Clear both bytes at +$28.",
+        "83949D": "Use selector $46.",
+        "8394A1": "Set +$17 high before returning."
+      }
+    },
+    {
+      "at": "8394A4",
+      "count": 7,
+      "m": 8,
+      "x": 8,
+      "role": "Recover the saved substate on three alternate phases.",
+      "notes": {
+        "8394A6": "Re-enter phase two.",
+        "8394AA": "Recover +$02 from +$38.",
+        "8394AE": "Recover +$03 from +$39.",
+        "8394B0": "Reset +$30 and fall through to this update."
+      }
+    },
+    {
+      "at": "8394B2",
+      "count": 13,
+      "m": 8,
+      "x": 8,
+      "role": "Process one live update and save state for recovery.",
+      "notes": {
+        "8394B4": "Dispatch on byte offset +$02.",
+        "8394B9": "An already released slot returns immediately at $83:94A3.",
+        "8394BB": "A surviving shot always reaches the position check.",
+        "8394C1": "Snapshot the new substate.",
+        "8394C5": "Snapshot its startup latch.",
+        "8394C9": "Flip only bit zero of +$30."
+      }
+    },
+    {
+      "at": "8394D2",
+      "count": 9,
+      "m": 8,
+      "x": 8,
+      "role": "Start the travel sequence without moving.",
+      "notes": {
+        "8394D4": "Only subsequent updates decrement the timer.",
+        "8394D6": "Latch the first call.",
+        "8394D8": "Reset +$30 before the common toggle.",
+        "8394DC": "Set a five-call countdown.",
+        "8394E0": "Select sequence zero and return."
+      }
+    },
+    {
+      "at": "8394E5",
+      "count": 8,
+      "m": 8,
+      "x": 8,
+      "role": "Move once on each countdown update.",
+      "notes": {
+        "8394E7": "Skip the transition on nonzero.",
+        "8394EB": "At zero select offset two.",
+        "8394ED": "Clear its startup latch.",
+        "8394EF": "The fifth decrement still moves the shot.",
+        "8394F3": "Advance sequence zero even on the transition."
+      }
+    },
+    {
+      "at": "8394F8",
+      "count": 6,
+      "m": 8,
+      "x": 8,
+      "role": "Start the stationary ending sequence.",
+      "notes": {
+        "839500": "Select sequence one. No horizontal movement occurs.",
+        "8394FA": "An initialized ending reads the current flags instead.",
+        "8394FC": "Latch once."
+      }
+    },
+    {
+      "at": "839505",
+      "count": 6,
+      "m": 8,
+      "x": 8,
+      "role": "Test the old marker before advancing.",
+      "notes": {
+        "839507": "A nonnegative marker continues.",
+        "839509": "Increment +$30 before retirement.",
+        "83950B": "Decrement the total shot count once.",
+        "83950E": "Clear the slot. The common tail sees occupancy zero and skips the snapshot."
+      }
+    },
+    {
+      "at": "839513",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Continue the ending sequence.",
+      "notes": {
+        "839513": "A terminal marker loaded here will be consumed on the following weapon update."
+      }
+    },
+    {
+      "at": "839518",
+      "count": 24,
+      "m": 8,
+      "x": 8,
+      "role": "Mirror the muzzle offset and sample player position.",
+      "notes": {
+        "839518": "Use the stored byte offset directly. The caller has already doubled it.",
+        "839520": "Zero-extend that byte.",
+        "839526": "Read the signed vertical byte.",
+        "839536": "Use the same paired-byte BIT as the velocity setup.",
+        "839538": "Retain the positive X displacement for bit 6 set. Otherwise negate it.",
+        "839542": "Write integer X only.",
+        "83951A": "Read an unsigned horizontal magnitude from $86:BE39,X.",
+        "83952E": "Sign-extend a negative Y displacement.",
+        "83954B": "Write integer Y only, preserving the fractional byte.",
+        "83954D": "Restore a narrow accumulator."
+      }
+    },
+    {
+      "at": "82823E",
+      "count": 12,
+      "m": 8,
+      "x": 8,
+      "role": "Integrate signed 8.8 horizontal velocity.",
+      "notes": {
+        "828243": "Add the velocity to the fraction and the low coordinate byte.",
+        "828253": "Restore the saved status.",
+        "82823F": "Widen A and clear carry.",
+        "82824B": "A negative high speed byte requires sign extension.",
+        "82824F": "Propagate carry into the high X byte."
+      }
+    },
+    {
+      "at": "828254",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Positive or zero speed return.",
+      "notes": {
+        "828254": "The caller supplied M8 and X8."
+      }
+    },
+    {
+      "at": "828255",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "Negative speed continuation.",
+      "notes": {
+        "828257": "Add $FF plus the low-word carry to the high X byte.",
+        "82825B": "Restore status."
+      }
+    },
+    {
+      "at": "82825C",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Negative speed return.",
+      "notes": {
+        "82825C": "Resume the weapon step."
+      }
+    },
+    {
+      "at": "8283A3",
+      "count": 7,
+      "m": 8,
+      "x": 8,
+      "role": "Clear a large slot.",
+      "notes": {
+        "8283A5": "Clear occupancy and phase.",
+        "8283A7": "Clear both substate bytes for normal reuse.",
+        "8283A9": "Clear both flags.",
+        "8283AB": "Clear the word at +$2C."
+      }
+    },
+    {
+      "at": "819A3F",
+      "count": 5,
+      "m": 8,
+      "x": 8,
+      "role": "Set the equipped shot limit.",
+      "notes": {
+        "819A41": "Halve the equipped selector before indexing.",
+        "819A43": "Value $08 reads six at $86:BABC.",
+        "819A46": "Store the admission limit in player +$67."
+      }
+    },
+    {
+      "at": "818327",
+      "count": 9,
+      "m": 8,
+      "x": 8,
+      "role": "Example player request with direct pose.",
+      "notes": {
+        "818329": "A pending request bypasses the bit test.",
+        "818336": "Pass the pose from +$73 to the direct setup.",
+        "81832F": "Otherwise bit 6 of +$3B is required."
+      }
+    },
+    {
+      "at": "818425",
+      "count": 7,
+      "m": 8,
+      "x": 8,
+      "role": "Example player request with an animation offset.",
+      "notes": {
+        "818427": "A pending request reaches the shot call.",
+        "818431": "Pass base nine to the offset setup.",
+        "81842D": "Otherwise require the same bit."
+      }
+    },
+    {
+      "at": "8193A8",
+      "count": 12,
+      "m": 8,
+      "x": 8,
+      "role": "Check total slots, shot latch and charged ownership before requesting a slot.",
+      "notes": {
+        "8193A8": "Preserve the supplied pose base in absolute scratch.",
+        "8193AF": "Reject when player +$35 is already at least +$67.",
+        "8193B4": "Reject a second published shot.",
+        "8193BA": "Equipped $08 has a special early test even for a normal request.",
+        "8193BE": "Any charged ownership at player +$7D blocks this weapon.",
+        "8193C0": "Search the weapon pool, returning X16."
+      }
+    },
+    {
+      "at": "8193C4",
+      "count": 44,
+      "m": 8,
+      "x": 16,
+      "role": "Publish and activate the offset-based shot.",
+      "notes": {
+        "819410": "Update the player sequence while preserving the slot index on the stack.",
+        "8193C4": "Exhaustion skips the energy routine.",
+        "8193C6": "Call the common ID and energy selector.",
+        "8193C9": "Z set means rejected.",
+        "8193CC": "Publish ID plus one.",
+        "8193CF": "The shared control helper preserves the wide slot index.",
+        "8193E4": "Nonzero player +$3D skips direct activation after publishing the ID.",
+        "8193E6": "Increment the total owned count.",
+        "8193E8": "Occupy the selected slot.",
+        "8193EE": "The companion helper exits immediately for a nonzero weapon selection.",
+        "8193F7": "The $0B entry of the byte table is one.",
+        "81941A": "Add the pose base to the new low marker nibble.",
+        "81941E": "Store the doubled offset to a pair of muzzle bytes."
+      }
+    },
+    {
+      "at": "819426",
+      "count": 3,
+      "m": 8,
+      "x": 16,
+      "role": "Common offset path return.",
+      "notes": {
+        "819426": "Normalize X after early and late exits.",
+        "819428": "Consume the request even on failure."
+      }
+    },
+    {
+      "at": "81942B",
+      "count": 17,
+      "m": 8,
+      "x": 8,
+      "role": "Direct-pose path to the same weapon allocator.",
+      "notes": {
+        "819446": "A prior publication rejects this request.",
+        "819450": "For selector $08 any existing charged ownership blocks the shot.",
+        "819452": "The search returns X16 and A8.",
+        "81942B": "Preserve the supplied pose base.",
+        "81943D": "Check ownership against the shot limit."
+      }
+    },
+    {
+      "at": "819456",
+      "count": 34,
+      "m": 8,
+      "x": 16,
+      "role": "Publish and activate the direct-pose shot.",
+      "notes": {
+        "819456": "Skip energy and activation when the pool is full.",
+        "819458": "Call the shared selection routine.",
+        "819474": "Nonzero player +$3D again diverts the normal slot activation.",
+        "819476": "Count the accepted slot.",
+        "819478": "Set its occupancy.",
+        "819487": "Read $86:BB1F indexed by the published value.",
+        "819496": "Here +$3C is twice the supplied pose alone.",
+        "81945B": "Reject on Z set.",
+        "81945E": "Publish actor ID plus one.",
+        "8194A0": "Normalize X before clearing the request."
+      }
+    },
+    {
+      "at": "82833E",
+      "count": 13,
+      "m": 8,
+      "x": 8,
+      "role": "Find an unused weapon record.",
+      "notes": {
+        "828340": "Start at $1228.",
+        "828343": "A free record needs its first two bytes clear.",
+        "828346": "Branch with the full slot address in X.",
+        "828355": "Return one with Z clear on exhaustion.",
+        "82834E": "Search through $13E8 inclusive."
+      }
+    },
+    {
+      "at": "82833B",
+      "count": 2,
+      "m": 16,
+      "x": 16,
+      "role": "Successful search.",
+      "notes": {
+        "82833B": "Set M and Z. The successful word load also left the high accumulator byte zero."
+      }
+    },
+    {
+      "at": "8194A5",
+      "count": 8,
+      "m": 8,
+      "x": 16,
+      "role": "Common request admission.",
+      "notes": {
+        "8194A7": "Request zero or one normally bypasses charged ownership here.",
+        "8194AF": "Other requests require no charged ownership.",
+        "8194B1": "Return Z set on rejection."
+      }
+    },
+    {
+      "at": "8194B4",
+      "count": 15,
+      "m": 8,
+      "x": 16,
+      "role": "Write a provisional ID and inspect the equipped selector.",
+      "notes": {
+        "8194B4": "Keep the selected slot in wide Y.",
+        "8194B9": "Read the provisional actor using request shifted right once.",
+        "8194BC": "The special weapon path will overwrite this byte.",
+        "8194D0": "Zero equipment bypasses the energy calculation."
+      }
+    },
+    {
+      "at": "8194D2",
+      "count": 17,
+      "m": 8,
+      "x": 16,
+      "role": "Pay the ordinary cost before selecting the final weapon ID.",
+      "notes": {
+        "8194D4": "Wide X reads player +$33 and +$34 together.",
+        "8194D9": "Test the six whole energy bits.",
+        "8194DC": "No whole unit returns with Z set and no active slot.",
+        "8194E2": "Subtract $0010 from the masked energy for index $08.",
+        "8194E7": "Clamp a negative remainder to zero.",
+        "8194ED": "Restore upper bits $C000 in the stored word.",
+        "8194F0": "Reset the charged ID offset word.",
+        "8194FB": "Every request except four reaches normal ID construction directly."
+      }
+    },
+    {
+      "at": "8194FD",
+      "count": 10,
+      "m": 16,
+      "x": 16,
+      "role": "Separate charged path.",
+      "notes": {
+        "819504": "For index $08 subtract another $02F0 after the ordinary cost.",
+        "819515": "Add nine to the final weapon ID.",
+        "81950F": "Write the clamped result with upper bits set."
+      }
+    },
+    {
+      "at": "819518",
+      "count": 16,
+      "m": 16,
+      "x": 16,
+      "role": "Construct and return the actual weapon ID.",
+      "notes": {
+        "819524": "Halve the equipped byte.",
+        "819529": "Add six and the zero or nine offset.",
+        "819532": "Restore the slot address. TYX sets Z from the slot address, so ID zero can also be a success.",
+        "819533": "SEP leaves the success or failure Z intact.",
+        "81951E": "Only selector two has the extra parameter clear.",
+        "81952C": "For ordinary $08 this overwrites slot +$0A with $0A."
+      }
+    },
+    {
+      "at": "819D3D",
+      "count": 2,
+      "m": 8,
+      "x": 16,
+      "role": "Exclude an extra allocation on this weapon.",
+      "notes": {
+        "819D3F": "A nonzero equipped selector skips the companion logic at $81:9D41."
+      }
+    },
+    {
+      "at": "819D58",
+      "count": 1,
+      "m": 8,
+      "x": 16,
+      "role": "Companion helper return.",
+      "notes": {
+        "819D58": "No second slot is allocated for Fire Wave."
+      }
+    },
+    {
+      "at": "849B43",
+      "count": 18,
+      "m": 8,
+      "x": 8,
+      "role": "Scan weapon slots from a damage receiver.",
+      "notes": {
+        "849B4B": "Require positive low-seven-bit health.",
+        "849B4F": "Skip when the receiver is blocked.",
+        "849B53": "Skip inactive visibility.",
+        "849B55": "Start at the first player weapon.",
+        "849B5D": "Ignore an unoccupied record.",
+        "849B62": "The weapon +$30 must be exactly zero. A low-bit toggle alone cannot enable a value of two or three.",
+        "849B64": "Test the pair of collision descriptors and positions.",
+        "849B68": "No contact advances the search.",
+        "849B6A": "Carry set transfers to damage processing with X16."
+      }
+    },
+    {
+      "at": "849B6D",
+      "count": 9,
+      "m": 8,
+      "x": 16,
+      "role": "Advance the receiver scan and return a miss.",
+      "notes": {
+        "849B70": "Advance by one $40-byte record.",
+        "849B74": "Stop before $1428.",
+        "849B79": "Normalize width and return zero."
+      }
+    },
+    {
+      "at": "849E10",
+      "count": 29,
+      "m": 8,
+      "x": 16,
+      "role": "Resolve the weapon and damage class.",
+      "notes": {
+        "849E12": "Save the 16-bit address of the shot.",
+        "849E1B": "Keep its ID in scratch.",
+        "849E23": "Double the receiver class, not the shot ID.",
+        "849E25": "Read a relative row displacement at $86:EF37.",
+        "849E29": "Add the weapon byte index directly.",
+        "849E40": "For receiver $11, $0226 + $0A selects $86:F167 and reads three.",
+        "849E43": "Nonnegative values are direct damage.",
+        "849E4B": "Negative entries dispatch a separate response through program bank $84."
+      }
+    },
+    {
+      "at": "849E53",
+      "count": 7,
+      "m": 8,
+      "x": 16,
+      "role": "Direct damage entry.",
+      "notes": {
+        "849E55": "Zero clears a result byte.",
+        "849E61": "ID $0A bypasses the special $19 and $1A command."
+      }
+    },
+    {
+      "at": "849E69",
+      "count": 18,
+      "m": 8,
+      "x": 16,
+      "role": "A surviving receiver writes weapon phase eight.",
+      "notes": {
+        "849E6E": "Subtract the row value from low-seven-bit health.",
+        "849E73": "Zero or negative takes the defeated path.",
+        "849E75": "Store remaining health.",
+        "849E7F": "Set weapon phase eight.",
+        "849E82": "Reset the two working substate bytes. The saved pair is separate.",
+        "849E8F": "Ordinary $0A also increments the weapon collision gate."
+      }
+    },
+    {
+      "at": "849E94",
+      "count": 7,
+      "m": 8,
+      "x": 16,
+      "role": "Defeated receiver writes phase six.",
+      "notes": {
+        "849E94": "Clear receiver health.",
+        "849E9D": "Phase six uses the same recovery handler as phase eight.",
+        "849EA2": "Set the receiver high bit on both direct-damage paths."
+      }
+    },
+    {
+      "at": "848F07",
+      "count": 25,
+      "m": 8,
+      "x": 8,
+      "role": "Resolve the time sequence from the weapon selector.",
+      "notes": {
+        "848F0B": "Save the requested substate sequence.",
+        "848F18": "Use three times selector $46 as the long-pointer offset.",
+        "848F1C": "Read the word at $AF:A0D2.",
+        "848F29": "The following bank byte supplies $AF.",
+        "848F34": "Sequence zero uses displacement four and sequence one uses $0F.",
+        "848F38": "Store the resulting timing cursor. The advance path reaches this word store with X8."
+      }
+    },
+    {
+      "at": "848F3A",
+      "count": 13,
+      "m": 16,
+      "x": 16,
+      "role": "Transfer duration and flags.",
+      "notes": {
+        "848F3E": "Set the entry countdown.",
+        "848F44": "Update the flag byte tested by the ending routine.",
+        "848F4F": "Restore the caller data bank.",
+        "848F50": "Restore saved widths."
+      }
+    },
+    {
+      "at": "848F51",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Return from the timing service.",
+      "notes": {
+        "848F51": "Calls from the projectile itself restore M8 and X8."
+      }
+    },
+    {
+      "at": "848EEA",
+      "count": 16,
+      "m": 8,
+      "x": 8,
+      "role": "Hold or advance a timing entry.",
+      "notes": {
+        "848EEE": "Decrement once per call.",
+        "848EF0": "A nonzero remainder preserves the current flags.",
+        "848EFA": "On expiry advance three bytes.",
+        "848EFF": "A nonnegative old marker continues directly. The ending routine frees the shot before a negative old marker could loop."
+      }
+    },
+    {
+      "at": "849529",
+      "count": 10,
+      "m": 8,
+      "x": 16,
+      "role": "One terrain branch clears the environmental bit.",
+      "notes": {
+        "849530": "Clear bit zero at player +$70.",
+        "84952C": "Only the active $1F1C path changes the player.",
+        "84953C": "This path also writes $FA80 to $0C07."
+      }
+    },
+    {
+      "at": "849557",
+      "count": 12,
+      "m": 8,
+      "x": 16,
+      "role": "A paired terrain branch sets the environmental bit.",
+      "notes": {
+        "849569": "The associated word at $0C07 becomes $FD40.",
+        "84955A": "Skip external writes when $1F1C is zero.",
+        "84955E": "Set bit zero without changing any other bits."
+      }
+    },
+    {
+      "at": "849EE9",
+      "count": 13,
+      "m": 8,
+      "x": 16,
+      "role": "Special response at offset zero.",
+      "notes": {
+        "849EE9": "Recover the saved weapon record.",
+        "849EEE": "Request phase four and clear its working substate.",
+        "849EFB": "Increase the collision gate except for ID $1D.",
+        "849EFE": "Clear the ordinary result."
+      }
+    },
+    {
+      "at": "849F0B",
+      "count": 4,
+      "m": 8,
+      "x": 16,
+      "role": "Special response at offset two.",
+      "notes": {
+        "849F0B": "Restore the record address.",
+        "849F10": "Select phase eight."
+      }
+    },
+    {
+      "at": "82A34D",
+      "count": 6,
+      "m": 8,
+      "x": 8,
+      "role": "Distinguish a consumer of the published shot code.",
+      "notes": {
+        "82A351": "Read the published ID plus one when the receiver flag allows it.",
+        "82A356": "Invoke the alternate hit routine without a normal weapon dispatch."
+      }
+    },
+    {
+      "at": "849DC8",
+      "count": 9,
+      "m": 8,
+      "x": 8,
+      "role": "Alternate hit setup starts from the same pool.",
+      "notes": {
+        "849DCD": "Search for a free record with X16 already set.",
+        "849DD1": "A full pool skips processing.",
+        "849DD6": "Recover the ID by subtracting one.",
+        "849DD9": "Writing the ID alone does not mark the record occupied."
+      }
+    },
+    {
+      "at": "849DFB",
+      "count": 2,
+      "m": 8,
+      "x": 16,
+      "role": "Alternate hit processing.",
+      "notes": {
+        "849DFB": "Preserve the wide slot address.",
+        "849DFC": "Call the receiver damage routine directly, independently of the normal +$00 increment."
+      }
+    }
+  ],
+  "fields": [
+    {
+      "base": "Child direct page",
+      "offset": "+$00",
+      "size": 1,
+      "meaning": "Occupancy. Direct activation increments the free byte. Release clears it.",
+      "refs": [
+        "8193E8",
+        "819478",
+        "80D3FB",
+        "8394B7",
+        "8283A5"
+      ]
+    },
+    {
+      "base": "Child direct page",
+      "offset": "+$01",
+      "size": 1,
+      "meaning": "Main phase byte offset. Zero initializes, two updates, and four, six or eight restore the saved state.",
+      "refs": [
+        "83943D",
+        "83944F",
+        "8394A6",
+        "849EEE",
+        "849E9D",
+        "849E7F"
+      ]
+    },
+    {
+      "base": "Child direct page",
+      "offset": "+$02",
+      "size": 1,
+      "meaning": "Substate zero moves, two ends. Only the nonzero environment branch sets it explicitly during setup.",
+      "refs": [
+        "839499",
+        "8394AA",
+        "8394B2",
+        "8394EB",
+        "8283A7"
+      ]
+    },
+    {
+      "base": "Child direct page",
+      "offset": "+$03",
+      "size": 1,
+      "meaning": "Substate startup latch, reset when moving finishes.",
+      "refs": [
+        "8394AE",
+        "8394D2",
+        "8394D6",
+        "8394ED",
+        "8394F8",
+        "8394FC"
+      ]
+    },
+    {
+      "base": "Child direct page",
+      "offset": "+$04",
+      "size": 3,
+      "meaning": "Horizontal coordinate with fraction at +$04. Muzzle setup changes only the integer word.",
+      "refs": [
+        "839542",
+        "828241",
+        "828245",
+        "828251",
+        "828259"
+      ]
+    },
+    {
+      "base": "Child direct page",
+      "offset": "+$08",
+      "size": 2,
+      "meaning": "Integer Y at launch. The local movement helper changes X only.",
+      "refs": [
+        "83954B"
+      ]
+    },
+    {
+      "base": "Child direct page",
+      "offset": "+$0A",
+      "size": 1,
+      "meaning": "ID local to the weapon table. The common selector overwrites the initial request-derived byte.",
+      "refs": [
+        "8194BC",
+        "81952C",
+        "80D449",
+        "849E15"
+      ]
+    },
+    {
+      "base": "Child direct page",
+      "offset": "+$0F",
+      "size": 1,
+      "meaning": "Sequence flags. Bit seven terminates the ending step before another advance.",
+      "refs": [
+        "848F44",
+        "839505"
+      ]
+    },
+    {
+      "base": "Child direct page",
+      "offset": "+$11",
+      "size": 1,
+      "meaning": "Player attribute bits $70 combined with $06. Bit six controls both signed X offset and speed.",
+      "refs": [
+        "839475",
+        "839480",
+        "839536"
+      ]
+    },
+    {
+      "base": "Child direct page",
+      "offset": "+$13",
+      "size": 1,
+      "meaning": "Duration byte decremented by the shared timing helper.",
+      "refs": [
+        "848F3E",
+        "848EEE"
+      ]
+    },
+    {
+      "base": "Child direct page",
+      "offset": "+$14",
+      "size": 2,
+      "meaning": "Timing cursor. Sequences zero and one start at $AF:C21E and $AF:C229.",
+      "refs": [
+        "848F38",
+        "848EF8"
+      ]
+    },
+    {
+      "base": "Child direct page",
+      "offset": "+$16",
+      "size": 1,
+      "meaning": "Selector $46 for a three-byte pointer in bank $AF.",
+      "refs": [
+        "83949D",
+        "848F0E"
+      ]
+    },
+    {
+      "base": "Child direct page",
+      "offset": "+$1A",
+      "size": 2,
+      "meaning": "Signed 8.8 horizontal speed, +7 or -7 per movement call.",
+      "refs": [
+        "839487",
+        "828243",
+        "828249"
+      ]
+    },
+    {
+      "base": "Child direct page",
+      "offset": "+$20",
+      "size": 2,
+      "meaning": "Descriptor word $BF10, corresponding to offsets (0,0) and extents (10,9) in bank $86.",
+      "refs": [
+        "83948C"
+      ]
+    },
+    {
+      "base": "Child direct page",
+      "offset": "+$30",
+      "size": 1,
+      "meaning": "Receiver scan accepts only zero. Initialized to two, cleared on travel entry or phase recovery, XORed with one after each surviving step.",
+      "refs": [
+        "839459",
+        "8394B0",
+        "8394D8",
+        "8394CB",
+        "849B5F",
+        "849E8F"
+      ]
+    },
+    {
+      "base": "Child direct page",
+      "offset": "+$37",
+      "size": 1,
+      "meaning": "Travel timer, seeded with five on the first travel step.",
+      "refs": [
+        "8394DC",
+        "8394E5"
+      ]
+    },
+    {
+      "base": "Child direct page",
+      "offset": "+$38",
+      "size": 1,
+      "meaning": "Saved substate restored after a hit.",
+      "refs": [
+        "83946A",
+        "8394A8",
+        "8394C1"
+      ]
+    },
+    {
+      "base": "Child direct page",
+      "offset": "+$39",
+      "size": 1,
+      "meaning": "Saved startup latch restored with the substate.",
+      "refs": [
+        "83946C",
+        "8394AC",
+        "8394C5"
+      ]
+    },
+    {
+      "base": "Child direct page",
+      "offset": "+$3C",
+      "size": 1,
+      "meaning": "Byte offset in $86:BE39. Each pair holds an unsigned X magnitude and signed Y delta.",
+      "refs": [
+        "81941E",
+        "819496",
+        "839518",
+        "83951A",
+        "839526"
+      ]
+    },
+    {
+      "base": "Player $0BA8",
+      "offset": "+$33",
+      "size": 1,
+      "meaning": "Equipped selector $08 indexes the ordinary cost. Its half indexes the shot limit.",
+      "refs": [
+        "8193B6",
+        "819448",
+        "8194D4",
+        "81951A",
+        "819A3F"
+      ]
+    },
+    {
+      "base": "Player $0BA8",
+      "offset": "+$35",
+      "size": 1,
+      "meaning": "Total owned shots at $0BDD, incremented on activation and decremented on retirement.",
+      "refs": [
+        "8193AB",
+        "8193E6",
+        "819476",
+        "83950B"
+      ]
+    },
+    {
+      "base": "Player $0BA8",
+      "offset": "+$3D",
+      "size": 1,
+      "meaning": "Nonzero suppresses direct activation after energy and publication.",
+      "refs": [
+        "8193E2",
+        "819472"
+      ]
+    },
+    {
+      "base": "Player $0BA8",
+      "offset": "+$59",
+      "size": 1,
+      "meaning": "Pending request. Value four selects the additional charged cost and a different actor.",
+      "refs": [
+        "8194A5",
+        "8194F3",
+        "819428",
+        "8194A2"
+      ]
+    },
+    {
+      "base": "Player $0BA8",
+      "offset": "+$67",
+      "size": 1,
+      "meaning": "Shot cap. Equipped $08 loads six from $86:BABC.",
+      "refs": [
+        "819A46",
+        "8193AD",
+        "81943F"
+      ]
+    },
+    {
+      "base": "Player $0BA8",
+      "offset": "+$70",
+      "size": 1,
+      "meaning": "Environment byte at $0C18. Terrain routines modify bit zero, while the weapon checks the whole byte.",
+      "refs": [
+        "849530",
+        "84955E",
+        "839492"
+      ]
+    },
+    {
+      "base": "Player $0BA8",
+      "offset": "+$7D",
+      "size": 1,
+      "meaning": "Charged ownership veto at $0C25. Both $08 callers check this before searching.",
+      "refs": [
+        "8193BC",
+        "81944E",
+        "8194AD"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$1F0D",
+      "size": 1,
+      "meaning": "Per-update shot latch, zero or ID plus one.",
+      "refs": [
+        "80D21C",
+        "8193B1",
+        "8193CC",
+        "81945E",
+        "849DD3"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$1F8D",
+      "size": 2,
+      "meaning": "Energy word for equipment $08. Bits $3F00 gate admission. The arithmetic keeps 14 low bits and reasserts $C000.",
+      "refs": [
+        "8194D6",
+        "8194D9",
+        "8194ED",
+        "81950F"
+      ]
+    },
+    {
+      "base": "Damage receiver direct page",
+      "offset": "+$28",
+      "size": 1,
+      "meaning": "Receiver class, doubled for a row displacement in bank $86.",
+      "refs": [
+        "849E1E",
+        "849E25"
+      ]
+    }
+  ],
+  "pointers": [
+    {
+      "at": "80D22D",
+      "width": 3,
+      "target": "81812E",
+      "use": "80D22C",
+      "meaning": "Player update."
+    },
+    {
+      "at": "80D239",
+      "width": 2,
+      "target": "80D410",
+      "use": "80D238",
+      "meaning": "Filtered pass.",
+      "bank": "80"
+    },
+    {
+      "at": "80D23E",
+      "width": 2,
+      "target": "80D3F3",
+      "use": "80D23D",
+      "meaning": "Ordinary pass.",
+      "bank": "80"
+    },
+    {
+      "at": "80D400",
+      "width": 2,
+      "target": "80D439",
+      "use": "80D3FF",
+      "meaning": "Save coordinates and dispatch.",
+      "bank": "80"
+    },
+    {
+      "at": "80D41F",
+      "width": 2,
+      "target": "80D443",
+      "use": "80D41E",
+      "meaning": "Dispatch without the snapshot.",
+      "bank": "80"
+    },
+    {
+      "at": "80F6B9",
+      "width": 2,
+      "target": "80F713",
+      "use": "80D44D",
+      "meaning": "Selector $0A in bank $80.",
+      "bank": "80"
+    },
+    {
+      "at": "80F714",
+      "width": 3,
+      "target": "83943D",
+      "use": "80F713",
+      "meaning": "Full long-call bridge operand."
+    },
+    {
+      "at": "839443",
+      "width": 2,
+      "target": "83944D",
+      "use": "83943F",
+      "meaning": "Initialize.",
+      "bank": "83"
+    },
+    {
+      "at": "839445",
+      "width": 2,
+      "target": "8394B2",
+      "use": "83943F",
+      "meaning": "Active.",
+      "bank": "83"
+    },
+    {
+      "at": "839447",
+      "width": 2,
+      "target": "8394A4",
+      "use": "83943F",
+      "meaning": "Restore on phase four.",
+      "bank": "83"
+    },
+    {
+      "at": "839449",
+      "width": 2,
+      "target": "8394A4",
+      "use": "83943F",
+      "meaning": "Restore on phase six.",
+      "bank": "83"
+    },
+    {
+      "at": "83944B",
+      "width": 2,
+      "target": "8394A4",
+      "use": "83943F",
+      "meaning": "Restore on phase eight.",
+      "bank": "83"
+    },
+    {
+      "at": "839478",
+      "width": 3,
+      "target": "839518",
+      "use": "839477",
+      "meaning": "Same-bank long call to the muzzle helper."
+    },
+    {
+      "at": "8394CE",
+      "width": 2,
+      "target": "8394D2",
+      "use": "8394B4",
+      "meaning": "Travel.",
+      "bank": "83"
+    },
+    {
+      "at": "8394D0",
+      "width": 2,
+      "target": "8394F8",
+      "use": "8394B4",
+      "meaning": "End.",
+      "bank": "83"
+    },
+    {
+      "at": "8394BC",
+      "width": 3,
+      "target": "8280B4",
+      "use": "8394BB",
+      "meaning": "Camera-relative position check."
+    },
+    {
+      "at": "8394E1",
+      "width": 3,
+      "target": "848F07",
+      "use": "8394E0",
+      "meaning": "Select sequence zero."
+    },
+    {
+      "at": "8394F0",
+      "width": 3,
+      "target": "82823E",
+      "use": "8394EF",
+      "meaning": "Integrate X."
+    },
+    {
+      "at": "8394F4",
+      "width": 3,
+      "target": "848EEA",
+      "use": "8394F3",
+      "meaning": "Advance while moving."
+    },
+    {
+      "at": "839501",
+      "width": 3,
+      "target": "848F07",
+      "use": "839500",
+      "meaning": "Select sequence one."
+    },
+    {
+      "at": "83950F",
+      "width": 3,
+      "target": "8283A3",
+      "use": "83950E",
+      "meaning": "Release."
+    },
+    {
+      "at": "839514",
+      "width": 3,
+      "target": "848EEA",
+      "use": "839513",
+      "meaning": "Advance ending flags."
+    },
+    {
+      "at": "AFA0D2",
+      "width": 3,
+      "target": "AFC21A",
+      "use": "848F1C",
+      "meaning": "Timing table word plus bank byte at $84:8F24."
+    },
+    {
+      "at": "818337",
+      "width": 2,
+      "target": "81942B",
+      "use": "818336",
+      "meaning": "Direct pose.",
+      "bank": "81"
+    },
+    {
+      "at": "818432",
+      "width": 2,
+      "target": "8193A8",
+      "use": "818431",
+      "meaning": "Offset pose.",
+      "bank": "81"
+    },
+    {
+      "at": "8193C1",
+      "width": 3,
+      "target": "82833E",
+      "use": "8193C0",
+      "meaning": "Search for a slot."
+    },
+    {
+      "at": "819453",
+      "width": 3,
+      "target": "82833E",
+      "use": "819452",
+      "meaning": "Search for a slot."
+    },
+    {
+      "at": "8193C7",
+      "width": 2,
+      "target": "8194A5",
+      "use": "8193C6",
+      "meaning": "Charge and ID selection.",
+      "bank": "81"
+    },
+    {
+      "at": "819459",
+      "width": 2,
+      "target": "8194A5",
+      "use": "819458",
+      "meaning": "Charge and ID selection.",
+      "bank": "81"
+    },
+    {
+      "at": "8193EF",
+      "width": 2,
+      "target": "819D3D",
+      "use": "8193EE",
+      "meaning": "Companion check.",
+      "bank": "81"
+    },
+    {
+      "at": "81947F",
+      "width": 2,
+      "target": "819D3D",
+      "use": "81947E",
+      "meaning": "Companion check.",
+      "bank": "81"
+    },
+    {
+      "at": "849B65",
+      "width": 3,
+      "target": "849C0E",
+      "use": "849B64",
+      "meaning": "Pair overlap."
+    },
+    {
+      "at": "849B6B",
+      "width": 2,
+      "target": "849E10",
+      "use": "849B6A",
+      "meaning": "Common damage response.",
+      "bank": "84"
+    },
+    {
+      "at": "849EE5",
+      "width": 2,
+      "target": "849EE9",
+      "use": "849E4B",
+      "meaning": "Special response to entry $80.",
+      "bank": "84"
+    },
+    {
+      "at": "849EE7",
+      "width": 2,
+      "target": "849F0B",
+      "use": "849E4B",
+      "meaning": "Special response to entry $82.",
+      "bank": "84"
+    },
+    {
+      "at": "82A357",
+      "width": 3,
+      "target": "849DC8",
+      "use": "82A356",
+      "meaning": "Alternate hit consumer."
+    },
+    {
+      "at": "849DCE",
+      "width": 3,
+      "target": "82833E",
+      "use": "849DCD",
+      "meaning": "Alternate free-slot search."
+    },
+    {
+      "at": "849DFD",
+      "width": 3,
+      "target": "849E10",
+      "use": "849DFC",
+      "meaning": "Alternate direct damage call."
+    }
+  ],
+  "gaps": [
+    "The measured branch counts assume ordinary scheduling, no collision phase override and a clean slot. The ROM branch permits several restore offsets. The full set of external writers and hit outcomes was not traced.",
+    "The normal data bank is $86 from startup. The energy lookup uses a wide X load of player +$33 and +$34. Address calculations here assume the ordinary zero high byte. No malformed-state behavior is assumed.",
+    "The player-state and damage references support the name. No emulation, screen comparison or XSharp gameplay parity run was performed.",
+    "Terrain handlers set or clear bit zero of $0C18. The test here checks the entire byte. Environmental and alternate-hit behavior still needs a scene trace."
+  ]
+}

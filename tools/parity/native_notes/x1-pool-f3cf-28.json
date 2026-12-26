@@ -1,0 +1,1254 @@
+{
+  "id": "x1-pool-f3cf-28",
+  "game": "X1",
+  "title": "Factory actor $2A particle batches in the type 1 pool",
+  "summary": "X1 USA revision zero. No type 1 selector $28 or type 3 actor $2A appears directly in the supplied placement tuples. Stage $04 has nine type 2 factory events $1C. Six at Y=523 use parameter three and three at Y=265 use zero. They can create regular actor $2A, whose bank $87 helper at $9EF2 requests four type 1 effects per call. The routine at $83:F40F consumes six parallel parameter columns in bank $86. Parent variant and facing affect different properties. Variant controls the resource and sequence mapping, while facing chooses the terminal batch of indices. Motion starts on the setup visit, with acceleration applied first. Every full visit advances even when frame and index parity suppress presentation. A batch has two particles of each index parity if all four allocations succeed. The parent need not remain live after copying coordinates and flags.",
+  "sources": [
+    "docs/parity/native-code/x1/x1-event-1c.md",
+    "docs/parity/native-code/x1/x1-actor-mole-borer.md",
+    "docs/parity/native-code/x1/x1-actor-flamer.md",
+    "docs/parity/native-code/x1/x1-drop-motion.md",
+    "MegaEDXCore/MegaEDX/MMXCore.cs"
+  ],
+  "blocks": [
+    {
+      "at": "80801B",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Data bank setup",
+      "notes": {
+        "80801E": "Install $86 as default data bank for absolute reads."
+      }
+    },
+    {
+      "at": "80D35B",
+      "count": 19,
+      "m": 8,
+      "x": 8,
+      "role": "Normal type 1 scan",
+      "notes": {
+        "80D360": "Begin at direct page $1928.",
+        "80D365": "Zero active byte skips the record.",
+        "80D369": "Clear bit seven of +$0E.",
+        "80D36B": "Read pool-local selector.",
+        "80D36D": "Multiply by two in A8.",
+        "80D36F": "Indexed JSR via the program bank word table.",
+        "80D375": "Advance $20 bytes.",
+        "80D37B": "Stop at $1D08 after 31 records."
+      }
+    },
+    {
+      "at": "80D380",
+      "count": 14,
+      "m": 8,
+      "x": 8,
+      "role": "Alternate scan",
+      "notes": {
+        "80D38A": "Empty slots skip both paths.",
+        "80D38C": "Positive active bytes skip controller logic.",
+        "80D390": "Clear display bit before dispatching a negative header.",
+        "80D392": "Fetch the same selector.",
+        "80D396": "Use the same program-bank table.",
+        "80D399": "Continue after the alternate presentation path."
+      }
+    },
+    {
+      "at": "80D39B",
+      "count": 10,
+      "m": 8,
+      "x": 8,
+      "role": "Alternate presentation and common stride",
+      "notes": {
+        "80D39B": "Check display flags.",
+        "80D39F": "Finalize only for negative +$0E.",
+        "80D3A3": "Advance within the same slot range."
+      }
+    },
+    {
+      "at": "80F513",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Type 1 selector $28 bridge",
+      "notes": {
+        "80F513": "Enter the controller using a three-byte address.",
+        "80F517": "Return to the caller after the long return."
+      }
+    },
+    {
+      "at": "8282D3",
+      "count": 13,
+      "m": 8,
+      "x": 8,
+      "role": "Type 1 free slot search",
+      "notes": {
+        "8282D5": "Start at $1928.",
+        "8282D8": "Require the whole header word to be zero.",
+        "8282DB": "Success transfers to the common Z-set exit.",
+        "8282DF": "Walk in $20-byte steps.",
+        "8282E3": "Stop before $1D08.",
+        "8282EA": "Failure returns one with A8 and X16."
+      }
+    },
+    {
+      "at": "82833B",
+      "count": 2,
+      "m": 16,
+      "x": 16,
+      "role": "Successful allocation",
+      "notes": {
+        "82833B": "Set Z and restore A8 while preserving X16."
+      }
+    },
+    {
+      "at": "828398",
+      "count": 6,
+      "m": 8,
+      "x": 8,
+      "role": "Common slot release",
+      "notes": {
+        "82839A": "Clear activity and initialization flag.",
+        "82839C": "Clear mode and neighbor.",
+        "82839E": "Clear display and animation status.",
+        "8283A2": "Return to the bridge."
+      }
+    },
+    {
+      "at": "80D293",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "Type 1 scheduler choice",
+      "notes": {
+        "80D293": "Check $1F17 after the ordinary actor scan.",
+        "80D298": "Nonzero selects the alternate path.",
+        "80D29B": "Bypass the normal scan on return."
+      }
+    },
+    {
+      "at": "80D29D",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Normal type 1 scheduler choice",
+      "notes": {
+        "80D29D": "Zero selects the full update."
+      }
+    },
+    {
+      "at": "80D556",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "Producer dispatch",
+      "notes": {
+        "80D556": "Read identity in the separate type 3 pool.",
+        "80D55A": "Type 3 ID $2A uses $80:F947."
+      }
+    },
+    {
+      "at": "80FA99",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Producer bridge",
+      "notes": {
+        "80FA99": "Call the actor that emits the four-record batches."
+      }
+    },
+    {
+      "at": "879EF2",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Particle batch allocator",
+      "notes": {
+        "879EF2": "Widen indices. First visit enters with byte Y, retries with word Y.",
+        "879EF4": "Force A8 on both paths.",
+        "879EF6": "Ask for a $20-byte record. The allocator preserves Y and absolute scratch $0000."
+      }
+    },
+    {
+      "at": "879EFA",
+      "count": 12,
+      "m": 8,
+      "x": 16,
+      "role": "Initialize one effect",
+      "notes": {
+        "879EFA": "Stop immediately on failure. Prior successes stay active.",
+        "879EFC": "Mark the new record active.",
+        "879F01": "Install type 1 ID $28.",
+        "879F06": "Add the countdown low byte to the saved base index.",
+        "879F09": "Child parameter selects all six motion and sequence columns.",
+        "879F0E": "Zero parent variant takes the explicit clear path.",
+        "879F10": "Otherwise increment the child variant byte in place."
+      }
+    },
+    {
+      "at": "879F16",
+      "count": 10,
+      "m": 8,
+      "x": 16,
+      "role": "Common flags and first mapping",
+      "notes": {
+        "879F18": "Explicitly clear mode for a base parent.",
+        "879F1D": "Combine parent saved flags with current flags.",
+        "879F1F": "Copy flags into this child.",
+        "879F24": "Nonzero parent variant selects the other runtime mapping.",
+        "879F2A": "Copy the byte at $7F8245."
+      }
+    },
+    {
+      "at": "879F30",
+      "count": 11,
+      "m": 8,
+      "x": 16,
+      "role": "Copy coordinates and try the next index",
+      "notes": {
+        "879F34": "Alternate mapping comes from $7F8247.",
+        "879F3B": "Copy the parent integer X word only.",
+        "879F40": "Copy its integer Y word only.",
+        "879F43": "Decrement Y from three through zero to $FFFF.",
+        "879F44": "Try another allocation while Y is nonnegative.",
+        "879F46": "Restore byte widths on both completion and failure."
+      }
+    },
+    {
+      "at": "879B70",
+      "count": 18,
+      "m": 8,
+      "x": 8,
+      "role": "Parent phase dispatch and terminal burst",
+      "notes": {
+        "879B72": "Regular actor dispatch via even phase bytes.",
+        "879B77": "A nonzero +$3B immediately requests a burst.",
+        "879B7B": "A zero health byte skips the damage check.",
+        "879B87": "Nonzero low health after a reported hit avoids the burst.",
+        "879B8B": "Facing bit six chooses the base.",
+        "879B91": "With bit clear, use base nine.",
+        "879B96": "Jump into the shared Y=3 batch call."
+      }
+    },
+    {
+      "at": "879B99",
+      "count": 10,
+      "m": 8,
+      "x": 8,
+      "role": "Other facing and burst exit",
+      "notes": {
+        "879B9B": "Set base thirteen for bit six set.",
+        "879B9E": "Ask for four particles.",
+        "879BA0": "Emit descending indices 12..9 or 16..13 in decimal.",
+        "879BA9": "The +$3B route skips the following service.",
+        "879BB1": "Branch to parent release."
+      }
+    },
+    {
+      "at": "879BDA",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Destroy actor after burst",
+      "notes": {
+        "879BDA": "Release the parent slot regardless of batch completeness. The children received values, with no owner address installed by this path."
+      }
+    },
+    {
+      "at": "879CC4",
+      "count": 27,
+      "m": 8,
+      "x": 8,
+      "role": "Surface response batch",
+      "notes": {
+        "879CCC": "Zero +$2E skips this branch.",
+        "879CD0": "Initially select phase eight.",
+        "879CE0": "Recheck response codes.",
+        "879CE5": "A nonzero +$38 suppresses the ordinary burst.",
+        "879CEC": "Set parent vertical velocity to $0300.",
+        "879CF2": "Set parent acceleration $C0.",
+        "879CF8": "Use the random low three bits as base zero through seven.",
+        "879CFD": "Request four.",
+        "879CFF": "Emit base+3 down to base, giving possible indices 0..10."
+      }
+    },
+    {
+      "at": "879D05",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "No surface response",
+      "notes": {
+        "879D05": "Advance sequence.",
+        "879D09": "Return to the parent phase caller."
+      }
+    },
+    {
+      "at": "879F49",
+      "count": 25,
+      "m": 8,
+      "x": 8,
+      "role": "Special response filter",
+      "notes": {
+        "879F53": "Zero takes a separate path.",
+        "879F55": "Codes $3E, $33 or $3F set the suppression flag.",
+        "879F63": "Override parent phase with $0A.",
+        "879F78": "Mark the special response before the caller checks +$38."
+      }
+    },
+    {
+      "at": "879FCB",
+      "count": 14,
+      "m": 8,
+      "x": 8,
+      "role": "Contact gate for the other randomized batch",
+      "notes": {
+        "879FCF": "Require a nonzero service result.",
+        "879FD1": "Require code $39.",
+        "879FD7": "Read the returned slot address.",
+        "879FDD": "Its +$01 byte must be six.",
+        "879FE9": "Base variant selects sequence four."
+      }
+    },
+    {
+      "at": "879FEC",
+      "count": 8,
+      "m": 8,
+      "x": 8,
+      "role": "Parent change on contact",
+      "notes": {
+        "879FEC": "Alternate variant selects sequence one.",
+        "879FFB": "Base variant uses descriptor $CE20."
+      }
+    },
+    {
+      "at": "87A000",
+      "count": 15,
+      "m": 8,
+      "x": 8,
+      "role": "Contact batch",
+      "notes": {
+        "87A005": "Alternate variant uses descriptor $CE34.",
+        "87A009": "Increment parent +$35.",
+        "87A00D": "Set parent +$39.",
+        "87A019": "Draw another base in 0..7.",
+        "87A01E": "Request four.",
+        "87A020": "Share the descending allocation loop."
+      }
+    },
+    {
+      "at": "80D271",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Regular actor scan precedes the effect pass",
+      "notes": {
+        "80D271": "The ordinary actor path can populate the effect pool before $80:D293 chooses how to visit it."
+      }
+    },
+    {
+      "at": "83FF06",
+      "count": 2,
+      "m": 16,
+      "x": 8,
+      "role": "Stage $04 event $1C requests a parent",
+      "notes": {
+        "83FF06": "Restore byte A after the event countdown reload.",
+        "83FF08": "Request a regular actor with X16 on return."
+      }
+    },
+    {
+      "at": "83FF0C",
+      "count": 19,
+      "m": 8,
+      "x": 16,
+      "role": "Factory event builds the producer",
+      "notes": {
+        "83FF0C": "No free regular slot skips creation and the variant draw.",
+        "83FF12": "Copy event integer X.",
+        "83FF17": "Copy event integer Y.",
+        "83FF1E": "Install regular actor ID $2A.",
+        "83FF21": "Activate the slot.",
+        "83FF29": "Use bit one of the new draw.",
+        "83FF30": "Write zero or one to the actor variant, independent of the original event parameter.",
+        "83FF33": "Restore byte widths."
+      }
+    },
+    {
+      "at": "879BEB",
+      "count": 5,
+      "m": 8,
+      "x": 8,
+      "role": "Prepare alternate parent",
+      "notes": {
+        "879BEB": "Clear the terminal trigger.",
+        "879BEF": "Zero variant uses common setup.",
+        "879BF1": "Nonzero variant has a separate initializer."
+      }
+    },
+    {
+      "at": "879BF7",
+      "count": 13,
+      "m": 8,
+      "x": 8,
+      "role": "Parent setup",
+      "notes": {
+        "879BF7": "Initialize zero variant.",
+        "879BFD": "Reassert ID $2A.",
+        "879C09": "Save flags for the child copies.",
+        "879C0D": "Nonzero variant selects the other health branch."
+      }
+    },
+    {
+      "at": "879D1E",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Parent phase four contact gate",
+      "notes": {
+        "879D21": "Nonzero response reaches the contact test."
+      }
+    },
+    {
+      "at": "879D26",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Phase four contact call",
+      "notes": {
+        "879D26": "Call the code $39 test."
+      }
+    },
+    {
+      "at": "879D89",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Parent phase six contact gate",
+      "notes": {
+        "879D8C": "Only nonzero response continues."
+      }
+    },
+    {
+      "at": "879D91",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Additional phase six guard",
+      "notes": {
+        "879D93": "Require +$35 equal to zero for this path."
+      }
+    },
+    {
+      "at": "879D98",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Phase six contact call",
+      "notes": {
+        "879D98": "Reach the same code $39 test."
+      }
+    },
+    {
+      "at": "87A024",
+      "count": 2,
+      "m": 8,
+      "x": 16,
+      "role": "Contact test failure",
+      "notes": {
+        "87A024": "Normalize X whether failure occurred before or after widening, with no particle request."
+      }
+    },
+    {
+      "at": "83F40F",
+      "count": 8,
+      "m": 8,
+      "x": 8,
+      "role": "Initialization latch and base resource",
+      "notes": {
+        "83F411": "Any nonzero initialization byte bypasses setup.",
+        "83F413": "Increment once before any service calls.",
+        "83F417": "Nonzero mode uses the alternate resource.",
+        "83F41B": "Install selector $42 in base mode.",
+        "83F41D": "Continue at the shared sequence dispatch."
+      }
+    },
+    {
+      "at": "83F420",
+      "count": 7,
+      "m": 8,
+      "x": 8,
+      "role": "Alternate resource and sequence lookup",
+      "notes": {
+        "83F422": "Install selector $45 on the alternate path.",
+        "83F424": "Use child parameter as a byte index without scaling.",
+        "83F428": "Nonzero mode remaps sequence numbers.",
+        "83F42A": "Base mode uses the sequence value directly.",
+        "83F42D": "Both modes share the selector call."
+      }
+    },
+    {
+      "at": "83F430",
+      "count": 43,
+      "m": 8,
+      "x": 8,
+      "role": "Sequence remapping, velocity, displacement and per-visit processing",
+      "notes": {
+        "83F430": "Read the same indexed sequence.",
+        "83F434": "Subtract four in A8.",
+        "83F438": "Only a difference of one is adjusted further.",
+        "83F43A": "Map that result to two. Original values five and six therefore converge.",
+        "83F43B": "Select the sequence.",
+        "83F43F": "Reload parameter after the external call.",
+        "83F444": "Store the unsigned gravity step.",
+        "83F449": "Store horizontal speed as the high byte.",
+        "83F44B": "Clear the fractional part of horizontal speed.",
+        "83F450": "Store initial vertical speed as the high byte.",
+        "83F452": "Clear its fractional part.",
+        "83F456": "Fetch at byte stride with A16.",
+        "83F459": "Discard the adjacent byte before testing the sign.",
+        "83F461": "Extend a negative X byte to a signed word.",
+        "83F467": "Apply the offset to inherited integer X.",
+        "83F46C": "Keep only the low Y byte as well.",
+        "83F474": "Sign extend negative Y.",
+        "83F47A": "Apply the offset to inherited integer Y.",
+        "83F47E": "First and later visits all advance the sequence.",
+        "83F482": "Update vertical speed and position before the window test.",
+        "83F486": "Compare against the camera window.",
+        "83F48A": "A failed window test releases immediately.",
+        "83F48F": "Frame parity XOR parameter parity.",
+        "83F492": "Equal parity skips presentation only.",
+        "83F494": "Opposite parity uses the common finalizer."
+      }
+    },
+    {
+      "at": "83F498",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Outside the window",
+      "notes": {
+        "83F498": "Release this slot through a long tail call."
+      }
+    },
+    {
+      "at": "83F49C",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Equal parity",
+      "notes": {
+        "83F49C": "Return directly, preserving activity and motion for the next visit."
+      }
+    },
+    {
+      "at": "82806E",
+      "count": 16,
+      "m": 8,
+      "x": 8,
+      "role": "Post-motion camera window",
+      "notes": {
+        "828073": "Subtract camera X and add 64 modulo 65536.",
+        "82807D": "Unsigned result at least 384 returns carry set immediately.",
+        "828082": "Subtract camera Y and add 64.",
+        "828089": "Unsigned result at least 352 also sets carry.",
+        "82808C": "Return in A8, leaving comparison carry intact."
+      }
+    },
+    {
+      "at": "8281E8",
+      "count": 10,
+      "m": 8,
+      "x": 8,
+      "role": "Gravity before displacement",
+      "notes": {
+        "8281E8": "Save caller widths.",
+        "8281EE": "Isolate the one-byte acceleration.",
+        "8281F1": "Form acceleration minus old vertical speed.",
+        "8281F6": "Negate to obtain old speed minus acceleration.",
+        "8281F9": "Join the common integration path."
+      }
+    },
+    {
+      "at": "82820B",
+      "count": 25,
+      "m": 8,
+      "x": 8,
+      "role": "Fixed-point position update",
+      "notes": {
+        "82820F": "Add signed 8.8 velocity to fraction and low integer byte.",
+        "82821C": "Propagate carry and velocity sign to the high integer byte.",
+        "828225": "Subtract vertical speed from fraction and low Y byte, so positive goes up.",
+        "828232": "Form the negative sign extension in scratch.",
+        "828237": "Propagate sign and borrow to high Y.",
+        "82823C": "Restore caller widths."
+      }
+    },
+    {
+      "at": "82823D",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Motion service return",
+      "notes": {
+        "82823D": "Return long after restoring the original status."
+      }
+    },
+    {
+      "at": "8280B4",
+      "count": 18,
+      "m": 8,
+      "x": 8,
+      "role": "Presentation has a narrower camera window",
+      "notes": {
+        "8280C3": "Require camera-relative integer X in [-32,288) for ordinary differences.",
+        "8280D2": "Also require Y in [-16,240).",
+        "8280D6": "Clear the display byte on failure without releasing the slot."
+      }
+    },
+    {
+      "at": "8280D9",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Inside presentation window",
+      "notes": {
+        "8280DD": "Mark the record with $81 before priority processing."
+      }
+    }
+  ],
+  "pointers": [
+    {
+      "at": "80F41F",
+      "width": 2,
+      "target": "80F513",
+      "use": "80D36F",
+      "meaning": "Same program-bank word at $F3CF plus twice $28, selected by this dispatch.",
+      "bank": "80"
+    },
+    {
+      "at": "80F41F",
+      "width": 2,
+      "target": "80F513",
+      "use": "80D396",
+      "meaning": "Same program-bank word at $F3CF plus twice $28, selected by this dispatch.",
+      "bank": "80"
+    },
+    {
+      "at": "80F514",
+      "width": 3,
+      "target": "83F40F",
+      "use": "80F513",
+      "meaning": "Long operand of the shared bridge in bank $80."
+    },
+    {
+      "at": "80F947",
+      "width": 2,
+      "target": "80FA99",
+      "use": "80D55A",
+      "meaning": "Regular actor selector $2A at $80:F8F3 plus $54.",
+      "bank": "80"
+    },
+    {
+      "at": "80FA9A",
+      "width": 3,
+      "target": "879B70",
+      "use": "80FA99",
+      "meaning": "Regular actor entry in bank $87."
+    },
+    {
+      "at": "879EF7",
+      "width": 3,
+      "target": "8282D3",
+      "use": "879EF6",
+      "meaning": "Correct allocator for the type 1 pool."
+    },
+    {
+      "at": "879BDF",
+      "width": 2,
+      "target": "879BEB",
+      "use": "879B72",
+      "meaning": "Initialize parent. Offset $00 in a program-bank word table.",
+      "bank": "87"
+    },
+    {
+      "at": "879BE1",
+      "width": 2,
+      "target": "879C67",
+      "use": "879B72",
+      "meaning": "Parent motion and surface event. Offset $02 in a program-bank word table.",
+      "bank": "87"
+    },
+    {
+      "at": "879BE3",
+      "width": 2,
+      "target": "879D0A",
+      "use": "879B72",
+      "meaning": "Phase four. Offset $04 in a program-bank word table.",
+      "bank": "87"
+    },
+    {
+      "at": "879BE5",
+      "width": 2,
+      "target": "879D75",
+      "use": "879B72",
+      "meaning": "Phase six. Offset $06 in a program-bank word table.",
+      "bank": "87"
+    },
+    {
+      "at": "879BE7",
+      "width": 2,
+      "target": "879E4E",
+      "use": "879B72",
+      "meaning": "Phase eight. Offset $08 in a program-bank word table.",
+      "bank": "87"
+    },
+    {
+      "at": "879BE9",
+      "width": 2,
+      "target": "879E96",
+      "use": "879B72",
+      "meaning": "Parent phase $0A. Offset $0A in a program-bank word table.",
+      "bank": "87"
+    },
+    {
+      "at": "879BA1",
+      "width": 2,
+      "target": "879EF2",
+      "use": "879BA0",
+      "meaning": "Facing-specific terminal batch.",
+      "bank": "87"
+    },
+    {
+      "at": "879D00",
+      "width": 2,
+      "target": "879EF2",
+      "use": "879CFF",
+      "meaning": "Surface response batch.",
+      "bank": "87"
+    },
+    {
+      "at": "87A021",
+      "width": 2,
+      "target": "879EF2",
+      "use": "87A020",
+      "meaning": "Contact response batch.",
+      "bank": "87"
+    },
+    {
+      "at": "879CE1",
+      "width": 2,
+      "target": "879F49",
+      "use": "879CE0",
+      "meaning": "Recheck the surface response.",
+      "bank": "87"
+    },
+    {
+      "at": "879FCC",
+      "width": 3,
+      "target": "849B7E",
+      "use": "879FCB",
+      "meaning": "Parent contact query."
+    },
+    {
+      "at": "83FF09",
+      "width": 3,
+      "target": "828321",
+      "use": "83FF08",
+      "meaning": "Regular $40-byte actor allocator, before any $20-byte particle requests."
+    },
+    {
+      "at": "879D27",
+      "width": 2,
+      "target": "879FCB",
+      "use": "879D26",
+      "meaning": "Parent contact gate before the randomized burst.",
+      "bank": "87"
+    },
+    {
+      "at": "879D99",
+      "width": 2,
+      "target": "879FCB",
+      "use": "879D98",
+      "meaning": "Parent contact gate before the randomized burst.",
+      "bank": "87"
+    },
+    {
+      "at": "83F41E",
+      "width": 2,
+      "target": "83F424",
+      "use": "83F41D",
+      "meaning": "Common initialization sequence selection.",
+      "bank": "83"
+    },
+    {
+      "at": "83F42E",
+      "width": 2,
+      "target": "83F43B",
+      "use": "83F42D",
+      "meaning": "Direct base-mode sequence.",
+      "bank": "83"
+    },
+    {
+      "at": "83F43C",
+      "width": 3,
+      "target": "848F07",
+      "use": "83F43B",
+      "meaning": "Select sequence."
+    },
+    {
+      "at": "83F47F",
+      "width": 3,
+      "target": "848EEA",
+      "use": "83F47E",
+      "meaning": "Advance sequence."
+    },
+    {
+      "at": "83F483",
+      "width": 3,
+      "target": "8281E8",
+      "use": "83F482",
+      "meaning": "Gravity and two-axis integration."
+    },
+    {
+      "at": "83F487",
+      "width": 3,
+      "target": "82806E",
+      "use": "83F486",
+      "meaning": "Carry set on failure of either axis."
+    },
+    {
+      "at": "83F495",
+      "width": 3,
+      "target": "8280B4",
+      "use": "83F494",
+      "meaning": "Long presentation tail."
+    },
+    {
+      "at": "83F499",
+      "width": 3,
+      "target": "828398",
+      "use": "83F498",
+      "meaning": "Long release tail."
+    },
+    {
+      "at": "83F42B",
+      "width": 2,
+      "target": "86DFB1",
+      "use": "83F42A",
+      "meaning": "Base sequence. Absolute indexed operand with DB=$86. Byte stride over parameter indices $00 through $10.",
+      "bank": "86"
+    },
+    {
+      "at": "83F431",
+      "width": 2,
+      "target": "86DFB1",
+      "use": "83F430",
+      "meaning": "Alternate source sequence. Absolute indexed operand with DB=$86. Byte stride over parameter indices $00 through $10.",
+      "bank": "86"
+    },
+    {
+      "at": "83F457",
+      "width": 2,
+      "target": "86DFC2",
+      "use": "83F456",
+      "meaning": "Signed X offset. Absolute indexed operand with DB=$86. Byte stride over parameter indices $00 through $10.",
+      "bank": "86"
+    },
+    {
+      "at": "83F46A",
+      "width": 2,
+      "target": "86DFD3",
+      "use": "83F469",
+      "meaning": "Signed Y offset. Absolute indexed operand with DB=$86. Byte stride over parameter indices $00 through $10.",
+      "bank": "86"
+    },
+    {
+      "at": "83F447",
+      "width": 2,
+      "target": "86DFE4",
+      "use": "83F446",
+      "meaning": "Signed horizontal speed high byte. Absolute indexed operand with DB=$86. Byte stride over parameter indices $00 through $10.",
+      "bank": "86"
+    },
+    {
+      "at": "83F44E",
+      "width": 2,
+      "target": "86DFF5",
+      "use": "83F44D",
+      "meaning": "Vertical speed high byte. Absolute indexed operand with DB=$86. Byte stride over parameter indices $00 through $10.",
+      "bank": "86"
+    },
+    {
+      "at": "83F442",
+      "width": 2,
+      "target": "86E006",
+      "use": "83F441",
+      "meaning": "Unsigned gravity step. Absolute indexed operand with DB=$86. Byte stride over parameter indices $00 through $10.",
+      "bank": "86"
+    }
+  ],
+  "fields": [
+    {
+      "base": "Type 1 selector $28 direct page",
+      "offset": "+$00",
+      "size": 1,
+      "meaning": "Allocation increments a zero active byte to one. The alternate scan treats that positive byte as presentation-only.",
+      "refs": [
+        "879EFC",
+        "80D363",
+        "80D388",
+        "80D38C",
+        "82839A"
+      ]
+    },
+    {
+      "base": "Type 1 selector $28 direct page",
+      "offset": "+$01",
+      "size": 1,
+      "meaning": "One-time latch. Zero required by the allocator, incremented on first update and reset on release.",
+      "refs": [
+        "8282D8",
+        "83F40F",
+        "83F413",
+        "82839A"
+      ]
+    },
+    {
+      "base": "Type 1 selector $28 direct page",
+      "offset": "+$02",
+      "size": 1,
+      "meaning": "Variant. Zero selects $42 and raw sequence values. Nonzero selects $45 and adjusted values.",
+      "refs": [
+        "879F10",
+        "879F18",
+        "83F415",
+        "83F426",
+        "83F434",
+        "82839C"
+      ]
+    },
+    {
+      "base": "Type 1 selector $28 direct page",
+      "offset": "+$04",
+      "size": 3,
+      "meaning": "X position with a fractional low byte and integer word at +$05. Parent copy and initialization offset affect only the integer.",
+      "refs": [
+        "879F3B",
+        "83F465",
+        "83F467",
+        "82820D",
+        "828211"
+      ]
+    },
+    {
+      "base": "Type 1 selector $28 direct page",
+      "offset": "+$07",
+      "size": 3,
+      "meaning": "Y position with a fractional low byte and integer word at +$08. Parent copy and initialization offset affect only the integer.",
+      "refs": [
+        "879F40",
+        "83F478",
+        "83F47A",
+        "828080",
+        "828225",
+        "828227",
+        "82823A"
+      ]
+    },
+    {
+      "base": "Type 1 selector $28 direct page",
+      "offset": "+$0A",
+      "size": 1,
+      "meaning": "Type 1 selector $28. Both scheduler paths double this byte.",
+      "refs": [
+        "879F01",
+        "80D36B",
+        "80D392"
+      ]
+    },
+    {
+      "base": "Type 1 selector $28 direct page",
+      "offset": "+$0B",
+      "size": 1,
+      "meaning": "Unsigned table index and presentation parity. Each batch assigns a base plus descending Y.",
+      "refs": [
+        "879F09",
+        "83F424",
+        "83F43F",
+        "83F48F"
+      ]
+    },
+    {
+      "base": "Type 1 selector $28 direct page",
+      "offset": "+$0E",
+      "size": 1,
+      "meaning": "Display bit seven cleared before logic and tested during the alternate scan.",
+      "refs": [
+        "80D369",
+        "80D390",
+        "80D39B",
+        "82839E"
+      ]
+    },
+    {
+      "base": "Type 1 selector $28 direct page",
+      "offset": "+$11",
+      "size": 1,
+      "meaning": "Flags formed by OR of parent +$34 and +$11.",
+      "refs": [
+        "879F1B",
+        "879F1D",
+        "879F1F"
+      ]
+    },
+    {
+      "base": "Type 1 selector $28 direct page",
+      "offset": "+$16",
+      "size": 1,
+      "meaning": "Resource selector $42 or $45 assigned during setup.",
+      "refs": [
+        "83F41B",
+        "83F422"
+      ]
+    },
+    {
+      "base": "Type 1 selector $28 direct page",
+      "offset": "+$18",
+      "size": 1,
+      "meaning": "Mapping byte copied from $7F8245 or $7F8247 according to parent variant.",
+      "refs": [
+        "879F26",
+        "879F2A",
+        "879F30",
+        "879F34"
+      ]
+    },
+    {
+      "base": "Type 1 selector $28 direct page",
+      "offset": "+$1A",
+      "size": 2,
+      "meaning": "Signed 8.8 X velocity built from a signed high byte and zero fraction.",
+      "refs": [
+        "83F449",
+        "83F44B",
+        "82820F"
+      ]
+    },
+    {
+      "base": "Type 1 selector $28 direct page",
+      "offset": "+$1C",
+      "size": 2,
+      "meaning": "Signed 8.8 vertical speed. Gravity reduces this word before position integration.",
+      "refs": [
+        "83F450",
+        "83F452",
+        "8281F1",
+        "8281F7"
+      ]
+    },
+    {
+      "base": "Type 1 selector $28 direct page",
+      "offset": "+$1E",
+      "size": 1,
+      "meaning": "Unsigned acceleration byte, separated from the neighboring byte by a word mask.",
+      "refs": [
+        "83F441",
+        "83F444",
+        "8281EC",
+        "8281EE"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$0B9C",
+      "size": 1,
+      "meaning": "Low bit selects alternate presentation sets, leaving updates and culling active for both.",
+      "refs": [
+        "83F48C",
+        "83F48F",
+        "83F491"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$1F17",
+      "size": 1,
+      "meaning": "Scheduler mode for the type 1 pool.",
+      "refs": [
+        "80D293"
+      ]
+    },
+    {
+      "base": "Type 3 $2A parent direct page",
+      "offset": "+$0B",
+      "size": 1,
+      "meaning": "Parent variant controls child mode and runtime mapping, independent of the child table index.",
+      "refs": [
+        "83FF30",
+        "879BED",
+        "879F0C",
+        "879F22"
+      ]
+    },
+    {
+      "base": "Type 3 $2A parent direct page",
+      "offset": "+$11",
+      "size": 1,
+      "meaning": "Parent facing bit six chooses the terminal batch index range. The full byte also contributes to child flags.",
+      "refs": [
+        "879B89",
+        "879B8B",
+        "879F1D"
+      ]
+    },
+    {
+      "base": "Type 3 $2A parent direct page",
+      "offset": "+$34",
+      "size": 1,
+      "meaning": "Saved flags ORed into each child.",
+      "refs": [
+        "879C09",
+        "879F1B"
+      ]
+    },
+    {
+      "base": "Type 3 $2A parent direct page",
+      "offset": "+$3B",
+      "size": 1,
+      "meaning": "Nonzero enters the terminal burst path without the damage check.",
+      "refs": [
+        "879BEB",
+        "879B75",
+        "879B77",
+        "879BA7"
+      ]
+    },
+    {
+      "base": "Type 3 $2A parent direct page",
+      "offset": "+$38",
+      "size": 1,
+      "meaning": "A special response inhibits the surface burst after +$2E is rechecked.",
+      "refs": [
+        "879F78",
+        "879CE3",
+        "879CE5"
+      ]
+    },
+    {
+      "base": "Type 3 $2A parent direct page",
+      "offset": "+$39",
+      "size": 1,
+      "meaning": "Latched on the separate contact route and tested when deciding parent sequence changes.",
+      "refs": [
+        "87A00D",
+        "879CD6"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$0000",
+      "size": 1,
+      "meaning": "Batch base index. The free slot search leaves this byte intact. Subsequent motion code reuses scratch after the batch.",
+      "refs": [
+        "879B91",
+        "879B9B",
+        "879CFA",
+        "87A01B",
+        "879F06",
+        "82822B"
+      ]
+    },
+    {
+      "base": "Type 3 $2A parent direct page",
+      "offset": "+$35",
+      "size": 1,
+      "meaning": "Phase six checks this byte for zero before the contact query, then increments it on success.",
+      "refs": [
+        "879D91",
+        "879D93",
+        "87A009"
+      ]
+    },
+    {
+      "base": "Type 3 $2A parent direct page",
+      "offset": "+$27",
+      "size": 1,
+      "meaning": "Low seven bits after a reported hit gate the terminal batch.",
+      "refs": [
+        "879B79",
+        "879B83",
+        "879B85",
+        "879B87"
+      ]
+    },
+    {
+      "base": "Program data in DB $86",
+      "offset": "$86DFB1",
+      "size": 17,
+      "meaning": "Sequence source. One byte per index. Observed range 5 to 8.",
+      "refs": [
+        "83F42A",
+        "83F430"
+      ]
+    },
+    {
+      "base": "Program data in DB $86",
+      "offset": "$86DFC2",
+      "size": 17,
+      "meaning": "Signed horizontal displacement in pixels. One byte per index. Observed range -31 to 21.",
+      "refs": [
+        "83F456",
+        "83F459",
+        "83F461"
+      ]
+    },
+    {
+      "base": "Program data in DB $86",
+      "offset": "$86DFD3",
+      "size": 17,
+      "meaning": "Signed vertical displacement in pixels. One byte per index. Observed range -5 to 20.",
+      "refs": [
+        "83F469",
+        "83F46C",
+        "83F474"
+      ]
+    },
+    {
+      "base": "Program data in DB $86",
+      "offset": "$86DFE4",
+      "size": 17,
+      "meaning": "Signed X speed in pixels per visit. One byte per index. Observed range -3 to 4.",
+      "refs": [
+        "83F446",
+        "83F449"
+      ]
+    },
+    {
+      "base": "Program data in DB $86",
+      "offset": "$86DFF5",
+      "size": 17,
+      "meaning": "Y speed in pixels per visit, positive upward. One byte per index. Observed range 0 to 5.",
+      "refs": [
+        "83F44D",
+        "83F450"
+      ]
+    },
+    {
+      "base": "Program data in DB $86",
+      "offset": "$86E006",
+      "size": 17,
+      "meaning": "Acceleration in units of 1/256 pixel per squared visit. One byte per index. Observed range 56 to 72.",
+      "refs": [
+        "83F441",
+        "83F444"
+      ]
+    }
+  ],
+  "gaps": [
+    "Static evidence links a factory encounter to a particle controller. No particular depicted object or observed gameplay frequency is inferred. HunterBaseStudio Mmx1StageCodec identifies family 1 generically. Direct stage import alone misses this nested spawn chain.",
+    "The immediate selector search also found $82:EBE7 via $82:8321 and $88:9EAE and $88:9ED9 via $82:8358. Those pools are distinct. Other computed producers may exist. No local mask protects a malformed particle index.",
+    "The allocator tests a two-byte header only. The alternate mode increments the previous +$02. Normal release clears that byte. Fractional positions are neither copied nor explicitly reset on this creation path, so recovery from nonstandard slot reuse needs a trace.",
+    "No local lifetime countdown or sequence-end release was found. Time to retirement depends on initial motion, camera movement, scheduler mode and external slot management. The full semantics of the $84:9B7E contact category and surrounding parent states remain open."
+  ]
+}

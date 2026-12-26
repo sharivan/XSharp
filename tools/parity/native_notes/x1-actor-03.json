@@ -1,0 +1,2601 @@
+{
+  "id": "x1-actor-03",
+  "game": "X1",
+  "title": "Thunder Slimer admission, movement and slime burst conditions",
+  "summary": "X1 USA 1.0 SHA-1 449A00631208FBCC8D58209E66D0D488674B7FB1. The only default type 3 ID $03 record is stage 06 index 41 at $85:9613, subtype 0, flags 4, (3126,929). The package binds Thunder Slimer. One of six actions runs before a slime sample every 64 clock ticks before weapon checks. A zero two-bit draw bypass the damage threshold. A nonzero outstanding count blocks all variants.",
+  "sources": [
+    "docs/bosses/encounters/X1-ThunderSlimer.md",
+    "EnemyExtractor/RomImage.cs",
+    "ROMExporter/MegaEDX/MMXCoreLoader.cs",
+    "XSharp/Engine/IO/LevelEntityLoader.cs",
+    "XSharpShared/Engine/Enemies/X1/ThunderSlimerControl.cs",
+    "XSharp/Engine/Entities/Enemies/Minibosses/ThunderSlimer/ThunderSlimer.cs",
+    "XSharp.Tests/ThunderSlimerTests.cs",
+    "XSharp.LevelSandbox/Assets/Levels/X1/06.xlevel"
+  ],
+  "blocks": [
+    {
+      "at": "80D550",
+      "count": 7,
+      "m": 8,
+      "x": 8,
+      "role": "X1 enemy directory",
+      "notes": {
+        "80D550": "Narrow A. The route through $80:D52B has already set M8/X8 at $80:D523.",
+        "80D554": "Clear bit 7 at slot +$0E.",
+        "80D556": "Read ID $03.",
+        "80D558": "Scale the ID by two to index a word.",
+        "80D55A": "Directory word $80:F8F9 selects $80:F9D6 in the program bank."
+      }
+    },
+    {
+      "at": "80F9D6",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Stage 06 bridge",
+      "notes": {
+        "80F9D6": "Call the bank-$84 root using the current enemy direct page.",
+        "80F9DA": "Return to the caller. RTS is independent of handler return widths."
+      }
+    },
+    {
+      "at": "84AE3D",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Primary mode",
+      "notes": {
+        "84AE3D": "Offsets 0, 2 and 4 select entry, combat and defeat.",
+        "84AE3F": "Resolve a program-bank word without local bounds checks."
+      }
+    },
+    {
+      "at": "84AE48",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Entrance dispatch",
+      "notes": {
+        "84AE48": "Read the entrance substate.",
+        "84AE4A": "Jump through three words at $84:AE4D."
+      }
+    },
+    {
+      "at": "84AE53",
+      "count": 8,
+      "m": 8,
+      "x": 8,
+      "role": "Outer seal",
+      "notes": {
+        "84AE55": "Select countdown substate 2.",
+        "84AE57": "Store 2 in the hit-inhibition field.",
+        "84AE5B": "Start an eight-update interval.",
+        "84AE5F": "Select map program 4.",
+        "84AE61": "Tail-call the map service with that index."
+      }
+    },
+    {
+      "at": "84AE65",
+      "count": 12,
+      "m": 8,
+      "x": 8,
+      "role": "Eight-update interval",
+      "notes": {
+        "84AE67": "Return until the countdown expires.",
+        "84AE6B": "Reload eight.",
+        "84AE6D": "Advance the program index.",
+        "84AE73": "Values 5 and 6 issue map requests. Value 7 finishes the sequence.",
+        "84AE77": "Set substate 4 for the next update.",
+        "84AE7B": "Tail-call the shared notification service."
+      }
+    },
+    {
+      "at": "84AE7F",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Approach maps",
+      "notes": {
+        "84AE7F": "Run the selected program. The early timer branch joins the RTL directly."
+      }
+    },
+    {
+      "at": "84AE84",
+      "count": 58,
+      "m": 8,
+      "x": 8,
+      "role": "Body initialization and bounds",
+      "notes": {
+        "84AE86": "Select combat mode.",
+        "84AE88": "Reset its action to zero.",
+        "84AE8C": "Initialize HP to 48.",
+        "84AE8E": "Save an initial sample of 48 before the optional doubling.",
+        "84AE93": "If bit 7 of $1F9E is clear keep 48 HP.",
+        "84AE95": "Otherwise double only live HP to 96.",
+        "84AE99": "Mark the slot for contact processing.",
+        "84AE9D": "Set initial damage row 10.",
+        "84AEA1": "Set contact damage 5.",
+        "84AEA7": "Clear hit countdown.",
+        "84AEA9": "Clear local control flags.",
+        "84AEAB": "Reset auxiliary state.",
+        "84AEAD": "Initialize the outstanding slime count to zero.",
+        "84AEB1": "Initialize a display control byte.",
+        "84AEBB": "Set the baseline byte subsequently toggled by bit 6.",
+        "84AEBE": "Use word loads and wide indices.",
+        "84AEC3": "Save $1E56 in extended WRAM.",
+        "84AECA": "Save $1E58.",
+        "84AED1": "Save $1E5A.",
+        "84AED8": "Save $1E5C. Defeat restores these four saved values into a different set of registers.",
+        "84AEDF": "Replace integer X with 3200 without changing the fraction.",
+        "84AEE4": "Replace integer Y with 832.",
+        "84AEE9": "Initialize the horizontal reference word to 72.",
+        "84AEEE": "Initialize the second reference word.",
+        "84AEF3": "Set the contact reference to $C4CB.",
+        "84AEF8": "Set the motion parameter to 32.",
+        "84AF04": "Move seven bytes from $86:C4D5 to $00:0AA1. MVN uses a count minus one.",
+        "84AF07": "Restore the incoming data bank.",
+        "84AF0A": "Attempt an auxiliary slot allocation.",
+        "84AF0F": "Send selector 0 through the saved link and fall through to the combat dispatcher."
+      }
+    },
+    {
+      "at": "84AF12",
+      "count": 15,
+      "m": 8,
+      "x": 8,
+      "role": "Action before damage",
+      "notes": {
+        "84AF12": "Load a combat offset in 0, 2, 4, 6, 8 or 10.",
+        "84AF14": "Call the selected action. All paths rejoin at the sampling service.",
+        "84AF17": "Sample for slime before processing a weapon hit on this update.",
+        "84AF1A": "Update scene tracking when eligible.",
+        "84AF1D": "Run the auxiliary state selected by +$10.",
+        "84AF24": "Toggle bit 6 in the control byte without changing bit 7.",
+        "84AF26": "Invoke the shared weapon collision pass.",
+        "84AF2A": "A zero result skips setting a new hurt interval.",
+        "84AF2C": "A positive result takes the nonlethal path.",
+        "84AF30": "A negative result selects defeat mode 4.",
+        "84AF32": "Reset the defeat substate and return before terrain and player contact."
+      }
+    },
+    {
+      "at": "84AF35",
+      "count": 14,
+      "m": 8,
+      "x": 8,
+      "role": "Hit timer and terrain",
+      "notes": {
+        "84AF37": "Load eight for a positive hit result.",
+        "84AF3B": "Use protection row 5.",
+        "84AF3F": "Skip the countdown when already zero.",
+        "84AF41": "This also decrements a newly written eight to seven on the hit update.",
+        "84AF43": "Remain protected while the counter is nonzero.",
+        "84AF47": "Restore damage row 3 on expiry.",
+        "84AF4B": "Bit 7 suppresses terrain checks during flattening.",
+        "84AF4D": "Resolve terrain for the other active phases.",
+        "84AF51": "Tail-call the shared player contact pass."
+      }
+    },
+    {
+      "at": "84B1EA",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Room admission",
+      "notes": {
+        "84B1EA": "Read the room substate.",
+        "84B1EC": "Jump through three words beginning at $84:B1EF."
+      }
+    },
+    {
+      "at": "84B1F5",
+      "count": 16,
+      "m": 8,
+      "x": 8,
+      "role": "Crossing at 3104",
+      "notes": {
+        "84B1FD": "Stay in the waiting state below unsigned X 3104. Equality qualifies.",
+        "84B202": "Lock horizontal minimum at 3072.",
+        "84B205": "Set the matching maximum.",
+        "84B20B": "Set the first vertical bound to 768.",
+        "84B20E": "Set the paired bound.",
+        "84B215": "Advance to alignment state 2.",
+        "84B217": "Request the player hold once.",
+        "84B21B": "Normalize A for both the threshold miss and hold paths."
+      }
+    },
+    {
+      "at": "84B21E",
+      "count": 13,
+      "m": 8,
+      "x": 8,
+      "role": "Camera alignment",
+      "notes": {
+        "84B223": "Compare camera left with $1E56.",
+        "84B228": "Return on mismatch without comparing Y.",
+        "84B22C": "Set substate 4.",
+        "84B22E": "Reset the map index to zero.",
+        "84B232": "Set eight updates.",
+        "84B236": "Issue program 0 on the alignment update."
+      }
+    },
+    {
+      "at": "84B23B",
+      "count": 14,
+      "m": 8,
+      "x": 8,
+      "role": "Inner seal and release",
+      "notes": {
+        "84B23D": "Return until eight updates have elapsed.",
+        "84B241": "Reload eight updates.",
+        "84B243": "Advance the index.",
+        "84B249": "Issue programs 1 and 2, then finish when the index reaches 3.",
+        "84B24B": "Clear the hit-inhibition field.",
+        "84B24F": "Invoke the transition notification.",
+        "84B253": "Release the player hold.",
+        "84B259": "Select action 6 and clear its local substate."
+      }
+    },
+    {
+      "at": "84B25C",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Interior maps",
+      "notes": {
+        "84B25C": "Pass the current program to the map service."
+      }
+    },
+    {
+      "at": "84B261",
+      "count": 17,
+      "m": 8,
+      "x": 8,
+      "role": "Drop action",
+      "notes": {
+        "84B263": "After the first entry skip the velocity reset.",
+        "84B265": "Mark the action initialized.",
+        "84B267": "Clear the low byte of upward speed.",
+        "84B269": "Clear its high byte.",
+        "84B26F": "Without contact bit 2 continue gravity and motion.",
+        "84B273": "Start auxiliary substate 2 on contact.",
+        "84B277": "Draw one low nibble.",
+        "84B27C": "Values 10 through 15 retain action 4. Lower values choose flattening action 8.",
+        "84B281": "Write the action without executing it on this update."
+      }
+    },
+    {
+      "at": "84B284",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Drop integration",
+      "notes": {
+        "84B284": "Integrate acceleration and position."
+      }
+    },
+    {
+      "at": "84B289",
+      "count": 29,
+      "m": 8,
+      "x": 8,
+      "role": "Initial rise velocity",
+      "notes": {
+        "84B28B": "Repeated updates bypass the random setup.",
+        "84B28D": "Set the initialized latch.",
+        "84B29A": "Take the magnitude of player X minus actor X.",
+        "84B2A3": "At distance 128 or greater retain threshold 10. Otherwise use 6.",
+        "84B2A8": "Save the threshold word.",
+        "84B2B6": "At least 24 HP selects upward speed $0421. Lower HP uses $0600.",
+        "84B2BB": "Write positive upward speed.",
+        "84B2C5": "At player X equal to or greater than actor X retain +1 pixel per update. Otherwise select -1.",
+        "84B2CA": "Store the signed horizontal speed.",
+        "84B2CC": "Narrow only A. X stays wide."
+      }
+    },
+    {
+      "at": "84B2CE",
+      "count": 19,
+      "m": 8,
+      "x": 16,
+      "role": "Rise and ceiling checks",
+      "notes": {
+        "84B2CE": "Draw one nibble with 16-bit indices.",
+        "84B2D4": "Draws at or above the distance threshold leave both initial speeds intact.",
+        "84B2D9": "Compare the low seven HP bits with 24.",
+        "84B2DC": "Keep $0507 at or above 24 HP. Otherwise use $0800.",
+        "84B2E1": "Store the alternate upward speed.",
+        "84B2E3": "Aim horizontally when the draw succeeded.",
+        "84B2E6": "Narrow X and Y for the selector call.",
+        "84B2EA": "Request selector zero.",
+        "84B2F1": "Ceiling contact bit 3 selects a drop.",
+        "84B2F5": "Continue rising for nonnegative upward speed, including zero.",
+        "84B2F9": "Select action 2 for the next update."
+      }
+    },
+    {
+      "at": "84B2FC",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Rise integration",
+      "notes": {
+        "84B2FC": "Apply the common acceleration and motion pass."
+      }
+    },
+    {
+      "at": "84B07F",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Pursuit dispatch",
+      "notes": {
+        "84B07F": "Read an even byte offset.",
+        "84B081": "Eight entries occupy $84:B084 through $84:B093."
+      }
+    },
+    {
+      "at": "84B094",
+      "count": 10,
+      "m": 8,
+      "x": 8,
+      "role": "Centering",
+      "notes": {
+        "84B096": "Set substate 2 and fall through to its position check.",
+        "84B0A2": "When actor X is no greater than 3200, choose +1 pixel per update. Above 3200 choose -1.",
+        "84B0A7": "Write the signed speed word."
+      }
+    },
+    {
+      "at": "84B0AB",
+      "count": 9,
+      "m": 8,
+      "x": 8,
+      "role": "Center arrival",
+      "notes": {
+        "84B0AF": "A low byte other than $80 continues movement.",
+        "84B0B3": "Enter substate 4.",
+        "84B0B7": "Set the charge timer to 32.",
+        "84B0BB": "Send selector 1 to the linked slot."
+      }
+    },
+    {
+      "at": "84B0BE",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Centering motion",
+      "notes": {
+        "84B0BE": "Apply only the X component."
+      }
+    },
+    {
+      "at": "84B0C3",
+      "count": 11,
+      "m": 8,
+      "x": 8,
+      "role": "Charge timer",
+      "notes": {
+        "84B0C5": "Return until the charge expires.",
+        "84B0CD": "Call the shared effect service with A=$10, X=1 and Y=4.",
+        "84B0D3": "Enter recovery substate 6.",
+        "84B0D7": "Set 60 updates."
+      }
+    },
+    {
+      "at": "84B0DA",
+      "count": 25,
+      "m": 8,
+      "x": 8,
+      "role": "Direction and bolt quota",
+      "notes": {
+        "84B0DC": "Nonzero time goes to the stage-dependent recovery path.",
+        "84B0E0": "Enter substate 8.",
+        "84B0E4": "Set a 30-update pause.",
+        "84B0E8": "Request selector 3.",
+        "84B0ED": "Restore the baseline control byte.",
+        "84B0FA": "Equality chooses rightward movement.",
+        "84B0FF": "Set X velocity to plus or minus 1.",
+        "84B105": "Draw a low nibble.",
+        "84B10A": "Values 0 through 8 keep quota 3. Values 9 through 15 reduce it to 2.",
+        "84B10D": "Store the quota for proximity-triggered bolts."
+      }
+    },
+    {
+      "at": "84B110",
+      "count": 9,
+      "m": 8,
+      "x": 8,
+      "role": "Outage check",
+      "notes": {
+        "84B110": "BIT copies bit 6 of $1F90 into V.",
+        "84B113": "The stage flag skips both the toggle and the periodic spark.",
+        "84B11A": "Toggle bit 6 of the control byte.",
+        "84B122": "Skip the spark unless the low three clock bits are zero.",
+        "84B124": "Tail-call the small-slot request."
+      }
+    },
+    {
+      "at": "84B127",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "No spark",
+      "notes": {
+        "84B127": "Both the outage and the clock miss return here."
+      }
+    },
+    {
+      "at": "84B128",
+      "count": 6,
+      "m": 8,
+      "x": 8,
+      "role": "Pre-pursuit pause",
+      "notes": {
+        "84B12A": "Remain paused until expiry.",
+        "84B12E": "Set movement substate $0A.",
+        "84B132": "Request selector 0."
+      }
+    },
+    {
+      "at": "84B135",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Pause return",
+      "notes": {
+        "84B135": "No horizontal integration on the countdown path."
+      }
+    },
+    {
+      "at": "84B136",
+      "count": 11,
+      "m": 8,
+      "x": 8,
+      "role": "Crossing the target",
+      "notes": {
+        "84B136": "Integrate horizontal motion first.",
+        "84B144": "Select +1 at equality or when the player is to the right.",
+        "84B149": "Compare the desired sign with the stored speed.",
+        "84B14D": "Continue if still moving toward the player.",
+        "84B14F": "On a sign change skip the bolt tests and choose a new action."
+      }
+    },
+    {
+      "at": "84B152",
+      "count": 30,
+      "m": 8,
+      "x": 8,
+      "role": "Bolt priorities",
+      "notes": {
+        "84B163": "Unsigned actor X minus player X plus 12 below 24 accepts signed offsets -12 through +11.",
+        "84B167": "Set proximity bolt state $0C.",
+        "84B16B": "Start a 30-update timer.",
+        "84B16F": "Test HP against 24.",
+        "84B172": "Use mask 31 at or above 24 HP, otherwise 7.",
+        "84B176": "Save the mask.",
+        "84B17C": "A negative player byte at $0C2B overrides either health mask.",
+        "84B180": "Use mask 3 while captured.",
+        "84B188": "A nonzero masked X leaves any earlier proximity choice intact.",
+        "84B18C": "An aligned coordinate overrides proximity with periodic state $0E.",
+        "84B190": "Restart the 30-update timer. The periodic mode leaves the quota untouched."
+      }
+    },
+    {
+      "at": "84B193",
+      "count": 7,
+      "m": 8,
+      "x": 8,
+      "role": "Quota decrement",
+      "notes": {
+        "84B195": "A live timer follows the bolt request path.",
+        "84B197": "Only this substate consumes one remaining proximity bolt.",
+        "84B199": "Resume pursuit if any quota remains.",
+        "84B19D": "Restore the baseline control byte.",
+        "84B1A0": "On exhaustion choose a new action."
+      }
+    },
+    {
+      "at": "84B1A2",
+      "count": 8,
+      "m": 8,
+      "x": 8,
+      "role": "Proximity bolt",
+      "notes": {
+        "84B1A6": "Skip allocation except at remaining time 15.",
+        "84B1A8": "Try one projectile allocation.",
+        "84B1B0": "Toggle bit 6 even if allocation fails."
+      }
+    },
+    {
+      "at": "84B1B4",
+      "count": 10,
+      "m": 8,
+      "x": 8,
+      "role": "Periodic bolt",
+      "notes": {
+        "84B1B6": "Return directly to pursuit on expiry.",
+        "84B1BC": "Only the midpoint requests a bolt.",
+        "84B1BE": "Try the same projectile helper.",
+        "84B1C6": "Store the toggled control byte."
+      }
+    },
+    {
+      "at": "84B1CA",
+      "count": 7,
+      "m": 8,
+      "x": 8,
+      "role": "Resume pursuit",
+      "notes": {
+        "84B1CC": "Restore substate $0A.",
+        "84B1D0": "Write 8 at +$17. The movement handler itself does not test this byte as a delay.",
+        "84B1D4": "Restore the baseline control value."
+      }
+    },
+    {
+      "at": "84B1D8",
+      "count": 8,
+      "m": 8,
+      "x": 8,
+      "role": "Post-pursuit choice",
+      "notes": {
+        "84B1DA": "Draw a nibble with action 8 as the default.",
+        "84B1DF": "Values 10 through 15 select flattening.",
+        "84B1E1": "Lower values compute a horizontal correction and choose action 2.",
+        "84B1E7": "Commit the action and reset its substate."
+      }
+    },
+    {
+      "at": "84AFF3",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Flattening dispatch",
+      "notes": {
+        "84AFF3": "Read the local substate.",
+        "84AFF5": "Jump through three program-bank words at $84:AFF8."
+      }
+    },
+    {
+      "at": "84AFFE",
+      "count": 14,
+      "m": 8,
+      "x": 8,
+      "role": "Flatten in air",
+      "notes": {
+        "84B000": "Advance to substate 2.",
+        "84B004": "Start auxiliary state 2.",
+        "84B008": "Set flag $80 to suppress terrain resolution.",
+        "84B00E": "Contact bit 2 takes the grounded setup.",
+        "84B012": "With no floor contact clear horizontal speed.",
+        "84B014": "Clear vertical speed.",
+        "84B016": "Clear gravity as well.",
+        "84B018": "Join the timer setup in wide accumulator mode."
+      }
+    },
+    {
+      "at": "84B01A",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "Grounded velocity",
+      "notes": {
+        "84B01F": "Store -379 in the upward velocity word.",
+        "84B021": "Clear horizontal velocity."
+      }
+    },
+    {
+      "at": "84B023",
+      "count": 21,
+      "m": 16,
+      "x": 8,
+      "role": "Immediate decrement",
+      "notes": {
+        "84B027": "Store 24 updates.",
+        "84B02B": "Request selector 4 and fall into the first decrement.",
+        "84B02E": "The first update ends with 23 remaining.",
+        "84B030": "Nonzero time selects the motion helper.",
+        "84B034": "On expiry enter substate 4.",
+        "84B038": "Clear vertical velocity.",
+        "84B03C": "Save integer Y at +$24.",
+        "84B041": "Reset gravity to 32.",
+        "84B047": "Clear the terrain suppression bit.",
+        "84B04B": "Set 114 stretch updates."
+      }
+    },
+    {
+      "at": "84B04E",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Flattening motion",
+      "notes": {
+        "84B04E": "Call the vertical motion helper on nonterminal ticks."
+      }
+    },
+    {
+      "at": "84B053",
+      "count": 12,
+      "m": 8,
+      "x": 8,
+      "role": "Stretch on floor",
+      "notes": {
+        "84B055": "Keep waiting until the 114-update timer expires.",
+        "84B05B": "Without floor contact choose the alternate branch.",
+        "84B05F": "Draw a nibble.",
+        "84B064": "Values 0 through 3 select rise action 4. The rest select rebound action $0A.",
+        "84B069": "Enter the chosen action."
+      }
+    },
+    {
+      "at": "84B06C",
+      "count": 8,
+      "m": 8,
+      "x": 8,
+      "role": "Stretch in air",
+      "notes": {
+        "84B06E": "Draw a nibble.",
+        "84B073": "Values below 12 choose the center action.",
+        "84B075": "Otherwise aim horizontally and choose a drop.",
+        "84B07B": "Reset the local substate for the next action."
+      }
+    },
+    {
+      "at": "84B07E",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Stretch return",
+      "notes": {
+        "84B07E": "No action change while the timer remains nonzero."
+      }
+    },
+    {
+      "at": "84AF61",
+      "count": 56,
+      "m": 8,
+      "x": 8,
+      "role": "Rebound selection and timing",
+      "notes": {
+        "84AF63": "Skip initialization after the first update.",
+        "84AF65": "Latch initialization.",
+        "84AF67": "Default to acceleration index 0.",
+        "84AF69": "Draw once for the shape selection.",
+        "84AF6F": "A zero low pair keeps index 0.",
+        "84AF7A": "Below 3136 retain index 1.",
+        "84AF80": "Below 3200 retain index 2.",
+        "84AF86": "Below 3264 retain index 3. Otherwise use 4.",
+        "84AF89": "Store the index as a byte, even though A is wide.",
+        "84AF8D": "Build the displacement buffer.",
+        "84AF90": "Enable the first auxiliary control byte.",
+        "84AF93": "Enable the second control byte.",
+        "84AF9C": "Finish storing upward speed $0800.",
+        "84AFA0": "Set 91 before the first decrement.",
+        "84AFA4": "Call the shared notification service.",
+        "84AFAC": "Skip smoothing when at least 64 remain.",
+        "84AFAE": "Move each line toward the reference line.",
+        "84AFB5": "Skip movement while at least 75 remain.",
+        "84AFB7": "Move upward using the Y integrator.",
+        "84AFBB": "Use integer Y to select a horizontal correction.",
+        "84AFBE": "Decrement on the initialization update too.",
+        "84AFC0": "Nonterminal ticks shift the buffer.",
+        "84AFC2": "Disable the first auxiliary byte.",
+        "84AFC5": "Disable the second.",
+        "84AFCA": "Draw a nibble for the next action.",
+        "84AFCF": "Values below 8 choose centering.",
+        "84AFD5": "Values 8 and 9 choose flattening.",
+        "84AFD7": "Higher values aim and choose a drop.",
+        "84AFDD": "Commit the chosen action."
+      }
+    },
+    {
+      "at": "84AFE0",
+      "count": 9,
+      "m": 8,
+      "x": 8,
+      "role": "Overlapping buffer shift",
+      "notes": {
+        "84AFE2": "Preserve DBR.",
+        "84AFE9": "Set a 444-byte transfer using count minus one.",
+        "84AFEC": "Copy backward in bank $7F from end $D1BC to end $D1BE, so the overlapping source survives.",
+        "84AFEF": "Restore DBR.",
+        "84AFF0": "Restore byte widths."
+      }
+    },
+    {
+      "at": "84B695",
+      "count": 38,
+      "m": 8,
+      "x": 8,
+      "role": "Generate horizontal offsets",
+      "notes": {
+        "84B699": "Save integer X at +$22.",
+        "84B69B": "Clear the horizontal accumulator.",
+        "84B6A2": "Convert the selector to a two-byte index.",
+        "84B6A4": "With DBR $86 the five signed increments are 0, -3, -1, 1 and 3.",
+        "84B6A7": "Temporarily use +$1C for that increment.",
+        "84B6A9": "Start at offset 298 and step by two down to zero.",
+        "84B6AC": "Clear the low two position bytes, including the fraction.",
+        "84B6B1": "Seed integer X from $1E8D.",
+        "84B6B3": "Also save the seed at $7F:D2EE.",
+        "84B6B9": "Record the current integer word before advancing.",
+        "84B6C2": "Nonnegative velocity has zero sign extension.",
+        "84B6C4": "Negative velocity uses $FFFF as the extension.",
+        "84B6CA": "Commit the low position word.",
+        "84B6D3": "Propagate carry and the sign byte into the high position byte.",
+        "84B6DC": "Apply the selected increment for the next iteration.",
+        "84B6E0": "Repeat for all 150 entries.",
+        "84B6E4": "Restore the saved integer word only. The updated fraction remains in +$04."
+      }
+    },
+    {
+      "at": "84B6E6",
+      "count": 19,
+      "m": 16,
+      "x": 16,
+      "role": "Control blocks and tail",
+      "notes": {
+        "84B6F0": "Copy seven control bytes from $86:C4DC to $00:0AA8.",
+        "84B6FC": "Copy twenty control bytes from $86:C4E3 to $00:0B22.",
+        "84B6FF": "Restore the data bank.",
+        "84B706": "Fill 74 more words beginning at $7F:D2F0 with the seed.",
+        "84B70C": "Stop after offset 0.",
+        "84B714": "Initialize the paired reference word."
+      }
+    },
+    {
+      "at": "84B74C",
+      "count": 10,
+      "m": 8,
+      "x": 8,
+      "role": "Smooth toward line 32",
+      "notes": {
+        "84B74E": "Read the target at offset $40 from $7F:D1C2.",
+        "84B752": "Save a fixed target for the pass.",
+        "84B755": "Begin at offset $01C0, corresponding to element 224.",
+        "84B75F": "Equal entries need no change.",
+        "84B761": "With a positive comparison result take the decrement path.",
+        "84B763": "Otherwise increment by one.",
+        "84B764": "Join the store."
+      }
+    },
+    {
+      "at": "84B766",
+      "count": 7,
+      "m": 16,
+      "x": 16,
+      "role": "Finish smoothing",
+      "notes": {
+        "84B766": "Move a larger value down one.",
+        "84B767": "Store the adjusted value.",
+        "84B76D": "Repeat every two bytes down through offset zero.",
+        "84B76F": "Restore byte widths."
+      }
+    },
+    {
+      "at": "84B772",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Action transition",
+      "notes": {
+        "84B772": "Store the even action offset.",
+        "84B774": "Clear the nested substate. The new action runs on a later dispatch."
+      }
+    },
+    {
+      "at": "84B777",
+      "count": 14,
+      "m": 8,
+      "x": 8,
+      "role": "Line feedback into X",
+      "notes": {
+        "84B77C": "Subtract 768 from integer Y.",
+        "84B77F": "Scale the result by two for a word array.",
+        "84B781": "Start with the reference at +$12.",
+        "84B784": "Add 3072.",
+        "84B788": "Subtract the indexed horizontal word in bank $7F. No explicit range check occurs here.",
+        "84B78C": "Replace integer X only."
+      }
+    },
+    {
+      "at": "84B3F3",
+      "count": 14,
+      "m": 8,
+      "x": 8,
+      "role": "Scene tracking",
+      "notes": {
+        "84B3F6": "Skip if $1F27 is nonzero.",
+        "84B3FD": "Require scene byte $1E89 equal to $0C.",
+        "84B404": "Copy $1E8D to $1EAA.",
+        "84B40A": "Copy $1E90 to $1EAC.",
+        "84B40E": "Store the current direct page as the tracked slot at $1F2E."
+      }
+    },
+    {
+      "at": "84B414",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Auxiliary allocation",
+      "notes": {
+        "84B414": "Search the 31 small slots at $1928 in steps of $20. The helper returns M8/X16."
+      }
+    },
+    {
+      "at": "84B418",
+      "count": 16,
+      "m": 8,
+      "x": 16,
+      "role": "Two-way link",
+      "notes": {
+        "84B418": "A failed search skips every link write.",
+        "84B41A": "Activate the selected slot.",
+        "84B41F": "Assign small-slot ID $32.",
+        "84B424": "Initialize flags to $30.",
+        "84B427": "Keep the child address at parent +$31.",
+        "84B42D": "Copy integer X.",
+        "84B432": "Copy integer Y.",
+        "84B436": "Write the parent direct page into child +$0C.",
+        "84B439": "Restore both byte widths."
+      }
+    },
+    {
+      "at": "84B43C",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Auxiliary dispatch",
+      "notes": {
+        "84B43C": "Read +$10 as a byte offset.",
+        "84B43E": "Three words select return, setup or countdown."
+      }
+    },
+    {
+      "at": "84B447",
+      "count": 20,
+      "m": 8,
+      "x": 8,
+      "role": "Auxiliary sequence",
+      "notes": {
+        "84B449": "Select state 4.",
+        "84B44D": "Decrement the zeroed index to $FF.",
+        "84B44F": "Increment the auxiliary control byte.",
+        "84B454": "Set the initial timer to one.",
+        "84B458": "Call the shared notification service.",
+        "84B45C": "Fall through to the first decrement.",
+        "84B45E": "A live timer skips the table step.",
+        "84B462": "Reload two updates.",
+        "84B464": "Advance the index.",
+        "84B46B": "Nonnegative entries continue the auxiliary update.",
+        "84B46D": "A negative entry clears the state.",
+        "84B46F": "Disable its control byte."
+      }
+    },
+    {
+      "at": "84B473",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Auxiliary update",
+      "notes": {
+        "84B473": "Call the auxiliary preparation routine.",
+        "84B476": "Tail-call the subsequent update."
+      }
+    },
+    {
+      "at": "84B59F",
+      "count": 26,
+      "m": 8,
+      "x": 8,
+      "role": "Swapped horizontal aim",
+      "notes": {
+        "84B5A1": "Clear the sign word.",
+        "84B5A8": "Compute the word difference player X minus body X.",
+        "84B5AA": "Nonnegative values skip negation.",
+        "84B5AC": "Remember the negative sign.",
+        "84B5B2": "Complete the magnitude conversion.",
+        "84B5B3": "Swap the two magnitude bytes before shifting.",
+        "84B5B9": "After six word shifts the largest possible unsigned value is $03FF.",
+        "84B5BD": "The unsigned branch below $0500 therefore always skips the cap write.",
+        "84B5C5": "Nonnegative deltas keep this value.",
+        "84B5CA": "Negate for a negative original delta.",
+        "84B5CB": "Store the signed result in units of 1/256 pixel per update."
+      }
+    },
+    {
+      "at": "84B5D0",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Low nibble",
+      "notes": {
+        "84B5D0": "The random helper preserves status. Some callers use X16, but no instruction here depends on the index width.",
+        "84B5D4": "Return the low four bits."
+      }
+    },
+    {
+      "at": "84B5D7",
+      "count": 6,
+      "m": 8,
+      "x": 8,
+      "role": "Linked selector",
+      "notes": {
+        "84B5D9": "Load the stored 16-bit slot address.",
+        "84B5DB": "Write the requested byte to child +$10.",
+        "84B5DE": "Reset child +$02. This helper does not check for a zero link.",
+        "84B5E1": "Restore byte indices."
+      }
+    },
+    {
+      "at": "84B5E4",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Bolt allocation",
+      "notes": {
+        "84B5E4": "Search eight 64-byte slots from $1428. Return with byte A, wide X and Z set for success."
+      }
+    },
+    {
+      "at": "84B5E8",
+      "count": 12,
+      "m": 8,
+      "x": 16,
+      "role": "Bolt origin",
+      "notes": {
+        "84B5E8": "Failure returns without a new actor.",
+        "84B5EA": "Activate the slot.",
+        "84B5EF": "Assign projectile ID $18.",
+        "84B5F9": "Write parent integer Y plus 35.",
+        "84B5FE": "Copy parent integer X.",
+        "84B601": "Restore byte registers on both paths."
+      }
+    },
+    {
+      "at": "84B604",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Spark allocation",
+      "notes": {
+        "84B604": "Search the small-slot pool and return M8/X16."
+      }
+    },
+    {
+      "at": "84B608",
+      "count": 14,
+      "m": 8,
+      "x": 16,
+      "role": "Spark origin",
+      "notes": {
+        "84B608": "Skip all writes on allocation failure.",
+        "84B60A": "Activate the chosen slot.",
+        "84B60F": "Assign small-slot ID $10.",
+        "84B612": "Use $10 as the subtype too.",
+        "84B617": "Set flags to $30.",
+        "84B61E": "Copy integer X.",
+        "84B623": "Copy integer Y.",
+        "84B626": "Restore both byte widths."
+      }
+    },
+    {
+      "at": "84B629",
+      "count": 21,
+      "m": 8,
+      "x": 8,
+      "role": "Slime eligibility",
+      "notes": {
+        "84B62E": "Skip the entire sample unless the clock is a multiple of 64.",
+        "84B630": "Consume a draw on every sample before checking live slime.",
+        "84B636": "A zero low pair jumps directly to the outstanding-count check, bypassing the HP test.",
+        "84B63C": "For a nonzero draw save current HP masked to seven bits.",
+        "84B642": "Subtract it from the previous sample as a byte. A rise can wrap this value.",
+        "84B647": "A difference below three skips the burst only on this nonzero-draw path.",
+        "84B649": "Both qualifying paths read the outstanding slime count.",
+        "84B64B": "Any live count suppresses another burst.",
+        "84B64D": "Try a burst when none remain.",
+        "84B654": "Update the sample even when no projectile was admitted."
+      }
+    },
+    {
+      "at": "84B657",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Four attempts",
+      "notes": {
+        "84B659": "Start with variant 3 and wide indices.",
+        "84B65C": "Search for an available projectile slot while retaining the variant in Y."
+      }
+    },
+    {
+      "at": "84B660",
+      "count": 28,
+      "m": 8,
+      "x": 16,
+      "role": "Descending variants",
+      "notes": {
+        "84B660": "A full pool ends the remaining attempts immediately.",
+        "84B662": "Activate the selected slot.",
+        "84B665": "Count only successful allocations.",
+        "84B669": "Assign projectile ID $19.",
+        "84B66D": "Write the variant byte.",
+        "84B670": "Save the loop index before forming the row offset.",
+        "84B676": "Four-byte stride gives two signed word displacements per variant.",
+        "84B679": "Add the signed X displacement from the first word.",
+        "84B67C": "Commit integer X.",
+        "84B682": "Add the matching Y displacement from the second word.",
+        "84B685": "Commit integer Y.",
+        "84B689": "Write the parent direct page to child +$0C.",
+        "84B68E": "Recover the original variant.",
+        "84B690": "Try variants 3, 2, 1 and 0 while slots are available.",
+        "84B692": "Restore byte indices."
+      }
+    },
+    {
+      "at": "84B89B",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "Health threshold",
+      "notes": {
+        "84B89D": "Ignore bit 7 of the health byte.",
+        "84B89F": "Carry is clear strictly below 24. The helper also runs with X16 during rise selection."
+      }
+    },
+    {
+      "at": "84B718",
+      "count": 24,
+      "m": 16,
+      "x": 16,
+      "role": "Second work buffer",
+      "notes": {
+        "84B718": "Fill the high part of the word array from the saved reference.",
+        "84B721": "Continue down to the split at offset $EC.",
+        "84B723": "Clear a group counter.",
+        "84B727": "Store successive incremented words.",
+        "84B734": "Every eighth entry restarts the group counter.",
+        "84B73F": "Continue to the low end of the ramp.",
+        "84B741": "Fill the final entries with a constant.",
+        "84B747": "Stop below offset zero.",
+        "84B749": "Restore both byte widths."
+      }
+    },
+    {
+      "at": "84B301",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Defeat dispatch",
+      "notes": {
+        "84B301": "Read a separate phase offset at +$02.",
+        "84B303": "Six words select setup, a one-count delay, clock-gated growth, contraction, the long wait or final cleanup."
+      }
+    },
+    {
+      "at": "84B312",
+      "count": 13,
+      "m": 8,
+      "x": 8,
+      "role": "Defeat entry",
+      "notes": {
+        "84B314": "Select offset 2.",
+        "84B318": "Set the HP sentinel to $FF.",
+        "84B31A": "Increment the hit-inhibition byte.",
+        "84B31E": "Invoke the transition notification.",
+        "84B324": "Load 1.",
+        "84B326": "Immediately decrement it to zero on entry.",
+        "84B328": "Continue into the next phase without waiting an extra update.",
+        "84B32A": "A nonzero delay would call the common defeat effect."
+      }
+    },
+    {
+      "at": "84B32E",
+      "count": 23,
+      "m": 8,
+      "x": 8,
+      "role": "Odd-clock interval",
+      "notes": {
+        "84B330": "Select offset 4.",
+        "84B332": "Enable the auxiliary control byte.",
+        "84B341": "Move ten bytes of control data from $86:C4E3 to $00:0B22.",
+        "84B344": "Restore DBR.",
+        "84B348": "Initialize the counter word to 1.",
+        "84B350": "Even clocks skip the increment.",
+        "84B352": "Odd clocks advance it.",
+        "84B358": "The fifteenth odd update reaches 16 and enters the next phase immediately.",
+        "84B35A": "Run the intermediate effect calculation.",
+        "84B35D": "Invoke the shared defeat effect."
+      }
+    },
+    {
+      "at": "84B361",
+      "count": 11,
+      "m": 8,
+      "x": 8,
+      "role": "Contraction",
+      "notes": {
+        "84B363": "Select offset 6.",
+        "84B367": "Load 16.",
+        "84B369": "Clear the high byte.",
+        "84B36D": "Two decrements run on the entry update too.",
+        "84B36F": "Branch when the byte wraps below zero. An exact zero still receives the intermediate update.",
+        "84B371": "Run the contraction helper.",
+        "84B374": "Run the shared defeat effect."
+      }
+    },
+    {
+      "at": "84B378",
+      "count": 8,
+      "m": 8,
+      "x": 8,
+      "role": "Final wait",
+      "notes": {
+        "84B37A": "Select offset 8.",
+        "84B37E": "Load 240 and fall through to the decrement.",
+        "84B380": "The entry update leaves 239.",
+        "84B382": "Expiry falls into cleanup on that same update.",
+        "84B384": "Continue the defeat effect until expiry."
+      }
+    },
+    {
+      "at": "84B388",
+      "count": 34,
+      "m": 8,
+      "x": 8,
+      "role": "Exit and restore",
+      "notes": {
+        "84B38A": "Set scene mode 2.",
+        "84B38D": "Clear HP.",
+        "84B38F": "Disable the first control byte.",
+        "84B392": "Disable the second.",
+        "84B395": "Clear the scene field.",
+        "84B398": "Advance the scene counter.",
+        "84B39D": "Apply exit map program 3.",
+        "84B3A3": "Request the shared destruction service.",
+        "84B3AC": "Set effect X to 3320.",
+        "84B3B2": "Set its parameter word.",
+        "84B3BB": "Request the effect at Y 912.",
+        "84B3CF": "Repeat at Y 944.",
+        "84B3D7": "Restore the first saved word to $1E5E.",
+        "84B3DE": "Restore the second to $1E60.",
+        "84B3E5": "Restore the third to $1E68.",
+        "84B3EC": "Restore the fourth to $1E6E.",
+        "84B3EF": "Tail-call the slot retirement helper.",
+        "84B3C5": "Repeat at Y 928.",
+        "84B3C9": "Select 944 for the final request."
+      }
+    }
+  ],
+  "fields": [
+    {
+      "base": "Thunder Slimer direct page",
+      "offset": "+$01",
+      "size": 1,
+      "meaning": "Even byte offset into the main table. Entry 0 initializes, 2 runs actions and 4 runs defeat.",
+      "refs": [
+        "84AE3D",
+        "84AE86",
+        "84AF30"
+      ]
+    },
+    {
+      "base": "Thunder Slimer direct page",
+      "offset": "+$02",
+      "size": 1,
+      "meaning": "Separate even offset for entrance, action or defeat. The action order is admission, drop, rise, center and pursue, flatten and stretch, rebound.",
+      "refs": [
+        "84AE48",
+        "84AE55",
+        "84AE88",
+        "84AF12",
+        "84B772",
+        "84B301",
+        "84B314",
+        "84B330",
+        "84B363",
+        "84B37A"
+      ]
+    },
+    {
+      "base": "Thunder Slimer direct page",
+      "offset": "+$03",
+      "size": 1,
+      "meaning": "Action offset or latch, reset on action changes.",
+      "refs": [
+        "84B774",
+        "84B1EA",
+        "84B07F",
+        "84AFF3",
+        "84B265",
+        "84B28D",
+        "84AF65"
+      ]
+    },
+    {
+      "base": "Thunder Slimer direct page",
+      "offset": "+$04",
+      "size": 3,
+      "meaning": "Fraction followed by integer X. The rebound generator borrows all three bytes but restores only the integer part.",
+      "refs": [
+        "84AEDF",
+        "84B6AC",
+        "84B6CA",
+        "84B6D3",
+        "84B6E4",
+        "84B78C"
+      ]
+    },
+    {
+      "base": "Thunder Slimer direct page",
+      "offset": "+$08",
+      "size": 2,
+      "meaning": "Integer Y, following fraction +$07. Used for the rebound line and as the origin of projectile placement.",
+      "refs": [
+        "84AEE4",
+        "84B5F4",
+        "84B67F",
+        "84B779"
+      ]
+    },
+    {
+      "base": "Thunder Slimer direct page",
+      "offset": "+$10",
+      "size": 1,
+      "meaning": "Auxiliary-state byte offset 0, 2 or 4 in a three-word table.",
+      "refs": [
+        "84AEAB",
+        "84B273",
+        "84B004",
+        "84B43C",
+        "84B449",
+        "84B46D"
+      ]
+    },
+    {
+      "base": "Thunder Slimer direct page",
+      "offset": "+$12",
+      "size": 2,
+      "meaning": "Horizontal reference added to room left 3072 before the displacement lookup.",
+      "refs": [
+        "84AEE9",
+        "84B781"
+      ]
+    },
+    {
+      "base": "Thunder Slimer direct page",
+      "offset": "+$16",
+      "size": 1,
+      "meaning": "Phase-dependent map selector, combat timer or rebound acceleration index.",
+      "refs": [
+        "84AE5F",
+        "84AE6D",
+        "84B22E",
+        "84B0B7",
+        "84B0D7",
+        "84B16B",
+        "84AF89",
+        "84B69D"
+      ]
+    },
+    {
+      "base": "Thunder Slimer direct page",
+      "offset": "+$17",
+      "size": 1,
+      "meaning": "Eight-update map timer reused as an auxiliary sequence index.",
+      "refs": [
+        "84AE5B",
+        "84AE65",
+        "84B232",
+        "84B23B",
+        "84B44B",
+        "84B464"
+      ]
+    },
+    {
+      "base": "Thunder Slimer direct page",
+      "offset": "+$18",
+      "size": 1,
+      "meaning": "Reused for charge pursuit quota, rebound time and defeat intervals. Defeat also initializes its high byte.",
+      "refs": [
+        "84B10D",
+        "84B197",
+        "84AFA0",
+        "84AFBE",
+        "84B324",
+        "84B348",
+        "84B367",
+        "84B37E"
+      ]
+    },
+    {
+      "base": "Thunder Slimer direct page",
+      "offset": "+$1A",
+      "size": 2,
+      "meaning": "Signed horizontal motion in units of 1/256 pixel per update. Reused by the rebound integrator.",
+      "refs": [
+        "84B0A7",
+        "84B149",
+        "84B2CA",
+        "84B5CB",
+        "84B69B",
+        "84B6DC"
+      ]
+    },
+    {
+      "base": "Thunder Slimer direct page",
+      "offset": "+$1C",
+      "size": 2,
+      "meaning": "Upward velocity in units of 1/256 pixel per update, or a temporary rebound increment.",
+      "refs": [
+        "84B267",
+        "84B269",
+        "84B2BB",
+        "84B2E1",
+        "84B2F3",
+        "84B01F",
+        "84B6A7",
+        "84AF98",
+        "84AF9C"
+      ]
+    },
+    {
+      "base": "Thunder Slimer direct page",
+      "offset": "+$1E",
+      "size": 2,
+      "meaning": "Motion parameters initialized to 32, cleared during airborne flattening and restored at stretch entry.",
+      "refs": [
+        "84AEF8",
+        "84B016",
+        "84B041"
+      ]
+    },
+    {
+      "base": "Thunder Slimer direct page",
+      "offset": "+$26",
+      "size": 1,
+      "meaning": "Contact damage initialized to five.",
+      "refs": [
+        "84AEA1"
+      ]
+    },
+    {
+      "base": "Thunder Slimer direct page",
+      "offset": "+$27",
+      "size": 1,
+      "meaning": "Low seven bits are current HP. Starts at 48 or 96. Defeat writes $FF then clears this field.",
+      "refs": [
+        "84AE8C",
+        "84AE95",
+        "84B89B",
+        "84B638",
+        "84B318",
+        "84B38D"
+      ]
+    },
+    {
+      "base": "Thunder Slimer direct page",
+      "offset": "+$28",
+      "size": 1,
+      "meaning": "Damage row 10 initially, 5 following a hit and 3 when protection ends.",
+      "refs": [
+        "84AE9D",
+        "84AF3B",
+        "84AF47"
+      ]
+    },
+    {
+      "base": "Thunder Slimer direct page",
+      "offset": "+$2B",
+      "size": 1,
+      "meaning": "Terrain contact flags. Bit 2 means floor and bit 3 means ceiling in these branches.",
+      "refs": [
+        "84B26B",
+        "84B2ED",
+        "84B00A",
+        "84B057"
+      ]
+    },
+    {
+      "base": "Thunder Slimer direct page",
+      "offset": "+$30",
+      "size": 1,
+      "meaning": "Hit-inhibition field, set during entry, cleared after the room seal and incremented in defeat.",
+      "refs": [
+        "84AE57",
+        "84B24B",
+        "84B31A"
+      ]
+    },
+    {
+      "base": "Thunder Slimer direct page",
+      "offset": "+$31",
+      "size": 2,
+      "meaning": "Address of the linked small-slot actor assigned ID $32. The selector helper uses this address directly.",
+      "refs": [
+        "84B427",
+        "84B5D9"
+      ]
+    },
+    {
+      "base": "Thunder Slimer direct page",
+      "offset": "+$33",
+      "size": 1,
+      "meaning": "Bit 6 toggles per action update. Bit 7 suppresses terrain checks during flattening.",
+      "refs": [
+        "84AEA9",
+        "84AF24",
+        "84AF49",
+        "84B008",
+        "84B047"
+      ]
+    },
+    {
+      "base": "Thunder Slimer direct page",
+      "offset": "+$35",
+      "size": 1,
+      "meaning": "Flatten and stretch counter loaded with 24 and 114. The first load is decremented immediately.",
+      "refs": [
+        "84B027",
+        "84B02E",
+        "84B04B",
+        "84B053"
+      ]
+    },
+    {
+      "base": "Thunder Slimer direct page",
+      "offset": "+$36",
+      "size": 1,
+      "meaning": "Previous HP sample, set before the optional HP doubling and refreshed on each clock multiple of 64.",
+      "refs": [
+        "84AE8E",
+        "84B63F",
+        "84B654"
+      ]
+    },
+    {
+      "base": "Thunder Slimer direct page",
+      "offset": "+$37",
+      "size": 1,
+      "meaning": "Outstanding slime count. Nonzero inhibits a burst. Each successful $19 allocation increments it.",
+      "refs": [
+        "84AEAD",
+        "84B649",
+        "84B665"
+      ]
+    },
+    {
+      "base": "Thunder Slimer direct page",
+      "offset": "+$38",
+      "size": 1,
+      "meaning": "Hurt counter initialized to eight and decremented to seven on the same positive hit path.",
+      "refs": [
+        "84AEA7",
+        "84AF37",
+        "84AF3D",
+        "84AF41"
+      ]
+    },
+    {
+      "base": "Linked child slot at X",
+      "offset": "+$0C",
+      "size": 2,
+      "meaning": "Parent direct-page address copied into the auxiliary actor and each slime projectile.",
+      "refs": [
+        "84B436",
+        "84B689"
+      ]
+    },
+    {
+      "base": "Projectile slot at X",
+      "offset": "+$0B",
+      "size": 1,
+      "meaning": "Slime variant, descending 3 through 0. Allocation can stop early.",
+      "refs": [
+        "84B66D"
+      ]
+    },
+    {
+      "base": "Auxiliary slot at X",
+      "offset": "+$10",
+      "size": 1,
+      "meaning": "Requested selector. A new request also clears the auxiliary substate at +$02.",
+      "refs": [
+        "84B5DB",
+        "84B5DE"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$0B9C",
+      "size": 1,
+      "meaning": "Shared clock. Low six bits gate slime checks, low three gate powered sparks and bit 0 controls the first defeat interval.",
+      "refs": [
+        "84B629",
+        "84B11D",
+        "84B34C"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$0BAD",
+      "size": 2,
+      "meaning": "Integer player X. Used for room admission, aim and the pursuit comparison.",
+      "refs": [
+        "84B1F7",
+        "84B294",
+        "84B13F",
+        "84B157",
+        "84B5A4"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$0C2B",
+      "size": 1,
+      "meaning": "Bit 7 selects the narrowest periodic bolt mask, 3.",
+      "refs": [
+        "84B179"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$1F90",
+      "size": 1,
+      "meaning": "Bit 6 suppresses recovery toggles and spark requests on the outage route.",
+      "refs": [
+        "84B110"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$1F9E",
+      "size": 1,
+      "meaning": "Bit 7 doubles the initialized HP without doubling the initial sample. Activation of this option is not established.",
+      "refs": [
+        "84AE90"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$1E56",
+      "size": 8,
+      "meaning": "Four source words copied on initialization. First word is compared to camera X.",
+      "refs": [
+        "84AEC0",
+        "84AEC7",
+        "84AECE",
+        "84AED5",
+        "84B223"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$1E5E",
+      "size": 4,
+      "meaning": "Minimum and maximum camera left, both set to 3072 and restored on defeat.",
+      "refs": [
+        "84B202",
+        "84B205",
+        "84B3D7",
+        "84B3DE"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$1E68",
+      "size": 2,
+      "meaning": "One vertical camera bound written as 768.",
+      "refs": [
+        "84B20B",
+        "84B3E5"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$1E6E",
+      "size": 2,
+      "meaning": "Paired vertical camera bound written as 768.",
+      "refs": [
+        "84B20E",
+        "84B3EC"
+      ]
+    },
+    {
+      "base": "WRAM bank $7F",
+      "offset": "$D384",
+      "size": 8,
+      "meaning": "Saved words from $1E56 through $1E5C, restored to the four camera bounds.",
+      "refs": [
+        "84AEC3",
+        "84AECA",
+        "84AED1",
+        "84AED8",
+        "84B3D3",
+        "84B3DA",
+        "84B3E1",
+        "84B3E8"
+      ]
+    },
+    {
+      "base": "WRAM bank $7F",
+      "offset": "$D1C2",
+      "size": 450,
+      "meaning": "225 signed horizontal displacement words. Smoothing uses index 32 as its target. The body reads index integer Y minus 768.",
+      "refs": [
+        "84B6B9",
+        "84B74E",
+        "84B758",
+        "84B767",
+        "84B788"
+      ]
+    },
+    {
+      "base": "Data bank $86",
+      "offset": "$C537",
+      "size": 16,
+      "meaning": "Four rows of signed X and Y words. Variant order 0 through 3 gives offsets (-20,-20), (-29,-23), (29,-23), (20,-20) pixels.",
+      "refs": [
+        "84B679",
+        "84B682"
+      ]
+    },
+    {
+      "base": "Data bank $86",
+      "offset": "$C547",
+      "size": 10,
+      "meaning": "Five signed word increments indexed by a doubled selector 0 through 4.",
+      "refs": [
+        "84B6A2",
+        "84B6A4"
+      ]
+    }
+  ],
+  "pointers": [
+    {
+      "at": "80F8F9",
+      "width": 2,
+      "bank": "80",
+      "target": "80F9D6",
+      "use": "80D55A",
+      "meaning": "Program-bank directory word for ID $03 at $80:F8F3 plus six."
+    },
+    {
+      "at": "84AE42",
+      "width": 2,
+      "bank": "84",
+      "target": "84AE48",
+      "use": "84AE3F",
+      "meaning": "Offset 0 in the 3-word table at $84:AE42."
+    },
+    {
+      "at": "84AE44",
+      "width": 2,
+      "bank": "84",
+      "target": "84AF12",
+      "use": "84AE3F",
+      "meaning": "Offset 2 in the 3-word table at $84:AE42."
+    },
+    {
+      "at": "84AE46",
+      "width": 2,
+      "bank": "84",
+      "target": "84B301",
+      "use": "84AE3F",
+      "meaning": "Offset 4 in the 3-word table at $84:AE42."
+    },
+    {
+      "at": "84AE4D",
+      "width": 2,
+      "bank": "84",
+      "target": "84AE53",
+      "use": "84AE4A",
+      "meaning": "Offset 0 in the 3-word table at $84:AE4D."
+    },
+    {
+      "at": "84AE4F",
+      "width": 2,
+      "bank": "84",
+      "target": "84AE65",
+      "use": "84AE4A",
+      "meaning": "Offset 2 in the 3-word table at $84:AE4D."
+    },
+    {
+      "at": "84AE51",
+      "width": 2,
+      "bank": "84",
+      "target": "84AE84",
+      "use": "84AE4A",
+      "meaning": "Offset 4 in the 3-word table at $84:AE4D."
+    },
+    {
+      "at": "84AF55",
+      "width": 2,
+      "bank": "84",
+      "target": "84B1EA",
+      "use": "84AF14",
+      "meaning": "Offset 0 in the 6-word table at $84:AF55."
+    },
+    {
+      "at": "84AF57",
+      "width": 2,
+      "bank": "84",
+      "target": "84B261",
+      "use": "84AF14",
+      "meaning": "Offset 2 in the 6-word table at $84:AF55."
+    },
+    {
+      "at": "84AF59",
+      "width": 2,
+      "bank": "84",
+      "target": "84B289",
+      "use": "84AF14",
+      "meaning": "Offset 4 in the 6-word table at $84:AF55."
+    },
+    {
+      "at": "84AF5B",
+      "width": 2,
+      "bank": "84",
+      "target": "84B07F",
+      "use": "84AF14",
+      "meaning": "Offset 6 in the 6-word table at $84:AF55."
+    },
+    {
+      "at": "84AF5D",
+      "width": 2,
+      "bank": "84",
+      "target": "84AFF3",
+      "use": "84AF14",
+      "meaning": "Offset 8 in the 6-word table at $84:AF55."
+    },
+    {
+      "at": "84AF5F",
+      "width": 2,
+      "bank": "84",
+      "target": "84AF61",
+      "use": "84AF14",
+      "meaning": "Offset 10 in the 6-word table at $84:AF55."
+    },
+    {
+      "at": "84B1EF",
+      "width": 2,
+      "bank": "84",
+      "target": "84B1F5",
+      "use": "84B1EC",
+      "meaning": "Offset 0 in the 3-word table at $84:B1EF."
+    },
+    {
+      "at": "84B1F1",
+      "width": 2,
+      "bank": "84",
+      "target": "84B21E",
+      "use": "84B1EC",
+      "meaning": "Offset 2 in the 3-word table at $84:B1EF."
+    },
+    {
+      "at": "84B1F3",
+      "width": 2,
+      "bank": "84",
+      "target": "84B23B",
+      "use": "84B1EC",
+      "meaning": "Offset 4 in the 3-word table at $84:B1EF."
+    },
+    {
+      "at": "84B084",
+      "width": 2,
+      "bank": "84",
+      "target": "84B094",
+      "use": "84B081",
+      "meaning": "Offset 0 in the 8-word table at $84:B084."
+    },
+    {
+      "at": "84B086",
+      "width": 2,
+      "bank": "84",
+      "target": "84B0AB",
+      "use": "84B081",
+      "meaning": "Offset 2 in the 8-word table at $84:B084."
+    },
+    {
+      "at": "84B088",
+      "width": 2,
+      "bank": "84",
+      "target": "84B0C3",
+      "use": "84B081",
+      "meaning": "Offset 4 in the 8-word table at $84:B084."
+    },
+    {
+      "at": "84B08A",
+      "width": 2,
+      "bank": "84",
+      "target": "84B0DA",
+      "use": "84B081",
+      "meaning": "Offset 6 in the 8-word table at $84:B084."
+    },
+    {
+      "at": "84B08C",
+      "width": 2,
+      "bank": "84",
+      "target": "84B128",
+      "use": "84B081",
+      "meaning": "Offset 8 in the 8-word table at $84:B084."
+    },
+    {
+      "at": "84B08E",
+      "width": 2,
+      "bank": "84",
+      "target": "84B136",
+      "use": "84B081",
+      "meaning": "Offset 10 in the 8-word table at $84:B084."
+    },
+    {
+      "at": "84B090",
+      "width": 2,
+      "bank": "84",
+      "target": "84B193",
+      "use": "84B081",
+      "meaning": "Offset 12 in the 8-word table at $84:B084."
+    },
+    {
+      "at": "84B092",
+      "width": 2,
+      "bank": "84",
+      "target": "84B1B4",
+      "use": "84B081",
+      "meaning": "Offset 14 in the 8-word table at $84:B084."
+    },
+    {
+      "at": "84AFF8",
+      "width": 2,
+      "bank": "84",
+      "target": "84AFFE",
+      "use": "84AFF5",
+      "meaning": "Offset 0 in the 3-word table at $84:AFF8."
+    },
+    {
+      "at": "84AFFA",
+      "width": 2,
+      "bank": "84",
+      "target": "84B02E",
+      "use": "84AFF5",
+      "meaning": "Offset 2 in the 3-word table at $84:AFF8."
+    },
+    {
+      "at": "84AFFC",
+      "width": 2,
+      "bank": "84",
+      "target": "84B053",
+      "use": "84AFF5",
+      "meaning": "Offset 4 in the 3-word table at $84:AFF8."
+    },
+    {
+      "at": "84B306",
+      "width": 2,
+      "bank": "84",
+      "target": "84B312",
+      "use": "84B303",
+      "meaning": "Offset 0 in the 6-word table at $84:B306."
+    },
+    {
+      "at": "84B308",
+      "width": 2,
+      "bank": "84",
+      "target": "84B326",
+      "use": "84B303",
+      "meaning": "Offset 2 in the 6-word table at $84:B306."
+    },
+    {
+      "at": "84B30A",
+      "width": 2,
+      "bank": "84",
+      "target": "84B34C",
+      "use": "84B303",
+      "meaning": "Offset 4 in the 6-word table at $84:B306."
+    },
+    {
+      "at": "84B30C",
+      "width": 2,
+      "bank": "84",
+      "target": "84B36B",
+      "use": "84B303",
+      "meaning": "Offset 6 in the 6-word table at $84:B306."
+    },
+    {
+      "at": "84B30E",
+      "width": 2,
+      "bank": "84",
+      "target": "84B380",
+      "use": "84B303",
+      "meaning": "Offset 8 in the 6-word table at $84:B306."
+    },
+    {
+      "at": "84B310",
+      "width": 2,
+      "bank": "84",
+      "target": "84B388",
+      "use": "84B303",
+      "meaning": "Offset 10 in the 6-word table at $84:B306."
+    },
+    {
+      "at": "84B441",
+      "width": 2,
+      "bank": "84",
+      "target": "84B43B",
+      "use": "84B43E",
+      "meaning": "Offset 0 in the 3-word table at $84:B441."
+    },
+    {
+      "at": "84B443",
+      "width": 2,
+      "bank": "84",
+      "target": "84B447",
+      "use": "84B43E",
+      "meaning": "Offset 2 in the 3-word table at $84:B441."
+    },
+    {
+      "at": "84B445",
+      "width": 2,
+      "bank": "84",
+      "target": "84B45C",
+      "use": "84B43E",
+      "meaning": "Offset 4 in the 3-word table at $84:B441."
+    },
+    {
+      "at": "80F9D7",
+      "width": 3,
+      "bank": "84",
+      "target": "84AE3D",
+      "use": "80F9D6",
+      "meaning": "Call the bank-$84 root using the current enemy direct page."
+    },
+    {
+      "at": "84AE62",
+      "width": 3,
+      "bank": "84",
+      "target": "848000",
+      "use": "84AE61",
+      "meaning": "Tail-call the map service with that index."
+    },
+    {
+      "at": "84AE7C",
+      "width": 3,
+      "bank": "80",
+      "target": "8088CD",
+      "use": "84AE7B",
+      "meaning": "Tail-call the shared notification service."
+    },
+    {
+      "at": "84AE80",
+      "width": 3,
+      "bank": "84",
+      "target": "848000",
+      "use": "84AE7F",
+      "meaning": "Run the selected program. The early timer branch joins the RTL directly."
+    },
+    {
+      "at": "84AF0B",
+      "width": 2,
+      "bank": "84",
+      "target": "84B414",
+      "use": "84AF0A",
+      "meaning": "Attempt an auxiliary slot allocation."
+    },
+    {
+      "at": "84AF10",
+      "width": 2,
+      "bank": "84",
+      "target": "84B5D7",
+      "use": "84AF0F",
+      "meaning": "Send selector 0 through the saved link and fall through to the combat dispatcher."
+    },
+    {
+      "at": "84AF18",
+      "width": 2,
+      "bank": "84",
+      "target": "84B629",
+      "use": "84AF17",
+      "meaning": "Sample for slime before processing a weapon hit on this update."
+    },
+    {
+      "at": "84AF1B",
+      "width": 2,
+      "bank": "84",
+      "target": "84B3F3",
+      "use": "84AF1A",
+      "meaning": "Update scene tracking when eligible."
+    },
+    {
+      "at": "84AF1E",
+      "width": 2,
+      "bank": "84",
+      "target": "84B43C",
+      "use": "84AF1D",
+      "meaning": "Run the auxiliary state selected by +$10."
+    },
+    {
+      "at": "84AF27",
+      "width": 3,
+      "bank": "84",
+      "target": "849B43",
+      "use": "84AF26",
+      "meaning": "Invoke the shared weapon collision pass."
+    },
+    {
+      "at": "84AF4E",
+      "width": 3,
+      "bank": "84",
+      "target": "8491BE",
+      "use": "84AF4D",
+      "meaning": "Resolve terrain for the other active phases."
+    },
+    {
+      "at": "84AF52",
+      "width": 3,
+      "bank": "84",
+      "target": "849B03",
+      "use": "84AF51",
+      "meaning": "Tail-call the shared player contact pass."
+    },
+    {
+      "at": "84B218",
+      "width": 3,
+      "bank": "84",
+      "target": "849FE6",
+      "use": "84B217",
+      "meaning": "Request the player hold once."
+    },
+    {
+      "at": "84B237",
+      "width": 3,
+      "bank": "84",
+      "target": "848000",
+      "use": "84B236",
+      "meaning": "Issue program 0 on the alignment update."
+    },
+    {
+      "at": "84B250",
+      "width": 3,
+      "bank": "80",
+      "target": "8088CD",
+      "use": "84B24F",
+      "meaning": "Invoke the transition notification."
+    },
+    {
+      "at": "84B254",
+      "width": 3,
+      "bank": "84",
+      "target": "849FFE",
+      "use": "84B253",
+      "meaning": "Release the player hold."
+    },
+    {
+      "at": "84B25A",
+      "width": 2,
+      "bank": "84",
+      "target": "84B772",
+      "use": "84B259",
+      "meaning": "Select action 6 and clear its local substate."
+    },
+    {
+      "at": "84B25D",
+      "width": 3,
+      "bank": "84",
+      "target": "848000",
+      "use": "84B25C",
+      "meaning": "Pass the current program to the map service."
+    },
+    {
+      "at": "84B278",
+      "width": 2,
+      "bank": "84",
+      "target": "84B5D0",
+      "use": "84B277",
+      "meaning": "Draw one low nibble."
+    },
+    {
+      "at": "84B282",
+      "width": 2,
+      "bank": "84",
+      "target": "84B772",
+      "use": "84B281",
+      "meaning": "Write the action without executing it on this update."
+    },
+    {
+      "at": "84B285",
+      "width": 3,
+      "bank": "82",
+      "target": "828174",
+      "use": "84B284",
+      "meaning": "Integrate acceleration and position."
+    },
+    {
+      "at": "84B2CF",
+      "width": 2,
+      "bank": "84",
+      "target": "84B5D0",
+      "use": "84B2CE",
+      "meaning": "Draw one nibble with 16-bit indices."
+    },
+    {
+      "at": "84B2DA",
+      "width": 2,
+      "bank": "84",
+      "target": "84B89B",
+      "use": "84B2D9",
+      "meaning": "Compare the low seven HP bits with 24."
+    },
+    {
+      "at": "84B2E4",
+      "width": 2,
+      "bank": "84",
+      "target": "84B59F",
+      "use": "84B2E3",
+      "meaning": "Aim horizontally when the draw succeeded."
+    },
+    {
+      "at": "84B2EB",
+      "width": 2,
+      "bank": "84",
+      "target": "84B5D7",
+      "use": "84B2EA",
+      "meaning": "Request selector zero."
+    },
+    {
+      "at": "84B2FA",
+      "width": 2,
+      "bank": "84",
+      "target": "84B772",
+      "use": "84B2F9",
+      "meaning": "Select action 2 for the next update."
+    },
+    {
+      "at": "84B2FD",
+      "width": 3,
+      "bank": "82",
+      "target": "828174",
+      "use": "84B2FC",
+      "meaning": "Apply the common acceleration and motion pass."
+    },
+    {
+      "at": "84B0BC",
+      "width": 2,
+      "bank": "84",
+      "target": "84B5D7",
+      "use": "84B0BB",
+      "meaning": "Send selector 1 to the linked slot."
+    },
+    {
+      "at": "84B0BF",
+      "width": 3,
+      "bank": "82",
+      "target": "82823E",
+      "use": "84B0BE",
+      "meaning": "Apply only the X component."
+    },
+    {
+      "at": "84B0CE",
+      "width": 3,
+      "bank": "84",
+      "target": "84A33C",
+      "use": "84B0CD",
+      "meaning": "Call the shared effect service with A=$10, X=1 and Y=4."
+    },
+    {
+      "at": "84B0E9",
+      "width": 2,
+      "bank": "84",
+      "target": "84B5D7",
+      "use": "84B0E8",
+      "meaning": "Request selector 3."
+    },
+    {
+      "at": "84B106",
+      "width": 2,
+      "bank": "84",
+      "target": "84B5D0",
+      "use": "84B105",
+      "meaning": "Draw a low nibble."
+    },
+    {
+      "at": "84B125",
+      "width": 2,
+      "bank": "84",
+      "target": "84B604",
+      "use": "84B124",
+      "meaning": "Tail-call the small-slot request."
+    },
+    {
+      "at": "84B133",
+      "width": 2,
+      "bank": "84",
+      "target": "84B5D7",
+      "use": "84B132",
+      "meaning": "Request selector 0."
+    },
+    {
+      "at": "84B137",
+      "width": 3,
+      "bank": "82",
+      "target": "82823E",
+      "use": "84B136",
+      "meaning": "Integrate horizontal motion first."
+    },
+    {
+      "at": "84B150",
+      "width": 2,
+      "bank": "84",
+      "target": "84B1D8",
+      "use": "84B14F",
+      "meaning": "On a sign change skip the bolt tests and choose a new action."
+    },
+    {
+      "at": "84B170",
+      "width": 2,
+      "bank": "84",
+      "target": "84B89B",
+      "use": "84B16F",
+      "meaning": "Test HP against 24."
+    },
+    {
+      "at": "84B1A9",
+      "width": 2,
+      "bank": "84",
+      "target": "84B5E4",
+      "use": "84B1A8",
+      "meaning": "Try one projectile allocation."
+    },
+    {
+      "at": "84B1BF",
+      "width": 2,
+      "bank": "84",
+      "target": "84B5E4",
+      "use": "84B1BE",
+      "meaning": "Try the same projectile helper."
+    },
+    {
+      "at": "84B1DB",
+      "width": 2,
+      "bank": "84",
+      "target": "84B5D0",
+      "use": "84B1DA",
+      "meaning": "Draw a nibble with action 8 as the default."
+    },
+    {
+      "at": "84B1E2",
+      "width": 2,
+      "bank": "84",
+      "target": "84B59F",
+      "use": "84B1E1",
+      "meaning": "Lower values compute a horizontal correction and choose action 2."
+    },
+    {
+      "at": "84B1E8",
+      "width": 2,
+      "bank": "84",
+      "target": "84B772",
+      "use": "84B1E7",
+      "meaning": "Commit the action and reset its substate."
+    },
+    {
+      "at": "84B02C",
+      "width": 2,
+      "bank": "84",
+      "target": "84B5D7",
+      "use": "84B02B",
+      "meaning": "Request selector 4 and fall into the first decrement."
+    },
+    {
+      "at": "84B04F",
+      "width": 3,
+      "bank": "82",
+      "target": "8281B2",
+      "use": "84B04E",
+      "meaning": "Call the vertical motion helper on nonterminal ticks."
+    },
+    {
+      "at": "84B060",
+      "width": 2,
+      "bank": "84",
+      "target": "84B5D0",
+      "use": "84B05F",
+      "meaning": "Draw a nibble."
+    },
+    {
+      "at": "84B06A",
+      "width": 2,
+      "bank": "84",
+      "target": "84B772",
+      "use": "84B069",
+      "meaning": "Enter the chosen action."
+    },
+    {
+      "at": "84B06F",
+      "width": 2,
+      "bank": "84",
+      "target": "84B5D0",
+      "use": "84B06E",
+      "meaning": "Draw a nibble."
+    },
+    {
+      "at": "84B076",
+      "width": 2,
+      "bank": "84",
+      "target": "84B59F",
+      "use": "84B075",
+      "meaning": "Otherwise aim horizontally and choose a drop."
+    },
+    {
+      "at": "84B07C",
+      "width": 2,
+      "bank": "84",
+      "target": "84B772",
+      "use": "84B07B",
+      "meaning": "Reset the local substate for the next action."
+    },
+    {
+      "at": "84AF6A",
+      "width": 3,
+      "bank": "84",
+      "target": "849086",
+      "use": "84AF69",
+      "meaning": "Draw once for the shape selection."
+    },
+    {
+      "at": "84AF8E",
+      "width": 2,
+      "bank": "84",
+      "target": "84B695",
+      "use": "84AF8D",
+      "meaning": "Build the displacement buffer."
+    },
+    {
+      "at": "84AFA5",
+      "width": 3,
+      "bank": "80",
+      "target": "8088A2",
+      "use": "84AFA4",
+      "meaning": "Call the shared notification service."
+    },
+    {
+      "at": "84AFAF",
+      "width": 2,
+      "bank": "84",
+      "target": "84B74C",
+      "use": "84AFAE",
+      "meaning": "Move each line toward the reference line."
+    },
+    {
+      "at": "84AFB8",
+      "width": 3,
+      "bank": "82",
+      "target": "82825D",
+      "use": "84AFB7",
+      "meaning": "Move upward using the Y integrator."
+    },
+    {
+      "at": "84AFBC",
+      "width": 2,
+      "bank": "84",
+      "target": "84B777",
+      "use": "84AFBB",
+      "meaning": "Use integer Y to select a horizontal correction."
+    },
+    {
+      "at": "84AFCB",
+      "width": 2,
+      "bank": "84",
+      "target": "84B5D0",
+      "use": "84AFCA",
+      "meaning": "Draw a nibble for the next action."
+    },
+    {
+      "at": "84AFD8",
+      "width": 2,
+      "bank": "84",
+      "target": "84B59F",
+      "use": "84AFD7",
+      "meaning": "Higher values aim and choose a drop."
+    },
+    {
+      "at": "84AFDE",
+      "width": 2,
+      "bank": "84",
+      "target": "84B772",
+      "use": "84AFDD",
+      "meaning": "Commit the chosen action."
+    },
+    {
+      "at": "84B415",
+      "width": 3,
+      "bank": "82",
+      "target": "8282D3",
+      "use": "84B414",
+      "meaning": "Search the 31 small slots at $1928 in steps of $20. The helper returns M8/X16."
+    },
+    {
+      "at": "84B459",
+      "width": 3,
+      "bank": "80",
+      "target": "8088A2",
+      "use": "84B458",
+      "meaning": "Call the shared notification service."
+    },
+    {
+      "at": "84B474",
+      "width": 2,
+      "bank": "84",
+      "target": "84B479",
+      "use": "84B473",
+      "meaning": "Call the auxiliary preparation routine."
+    },
+    {
+      "at": "84B477",
+      "width": 2,
+      "bank": "84",
+      "target": "84B514",
+      "use": "84B476",
+      "meaning": "Tail-call the subsequent update."
+    },
+    {
+      "at": "84B5D1",
+      "width": 3,
+      "bank": "84",
+      "target": "849086",
+      "use": "84B5D0",
+      "meaning": "The random helper preserves status. Some callers use X16, but no instruction here depends on the index width."
+    },
+    {
+      "at": "84B5E5",
+      "width": 3,
+      "bank": "82",
+      "target": "828358",
+      "use": "84B5E4",
+      "meaning": "Search eight 64-byte slots from $1428. Return with byte A, wide X and Z set for success."
+    },
+    {
+      "at": "84B605",
+      "width": 3,
+      "bank": "82",
+      "target": "8282D3",
+      "use": "84B604",
+      "meaning": "Search the small-slot pool and return M8/X16."
+    },
+    {
+      "at": "84B631",
+      "width": 3,
+      "bank": "84",
+      "target": "849086",
+      "use": "84B630",
+      "meaning": "Consume a draw on every sample before checking live slime."
+    },
+    {
+      "at": "84B64E",
+      "width": 2,
+      "bank": "84",
+      "target": "84B657",
+      "use": "84B64D",
+      "meaning": "Try a burst when none remain."
+    },
+    {
+      "at": "84B65D",
+      "width": 3,
+      "bank": "82",
+      "target": "828358",
+      "use": "84B65C",
+      "meaning": "Search for an available projectile slot while retaining the variant in Y."
+    },
+    {
+      "at": "84B31F",
+      "width": 3,
+      "bank": "80",
+      "target": "8088A2",
+      "use": "84B31E",
+      "meaning": "Invoke the transition notification."
+    },
+    {
+      "at": "84B32B",
+      "width": 2,
+      "bank": "84",
+      "target": "84B791",
+      "use": "84B32A",
+      "meaning": "A nonzero delay would call the common defeat effect."
+    },
+    {
+      "at": "84B35B",
+      "width": 2,
+      "bank": "84",
+      "target": "84B82B",
+      "use": "84B35A",
+      "meaning": "Run the intermediate effect calculation."
+    },
+    {
+      "at": "84B35E",
+      "width": 2,
+      "bank": "84",
+      "target": "84B791",
+      "use": "84B35D",
+      "meaning": "Invoke the shared defeat effect."
+    },
+    {
+      "at": "84B372",
+      "width": 2,
+      "bank": "84",
+      "target": "84B87F",
+      "use": "84B371",
+      "meaning": "Run the contraction helper."
+    },
+    {
+      "at": "84B375",
+      "width": 2,
+      "bank": "84",
+      "target": "84B791",
+      "use": "84B374",
+      "meaning": "Run the shared defeat effect."
+    },
+    {
+      "at": "84B385",
+      "width": 2,
+      "bank": "84",
+      "target": "84B791",
+      "use": "84B384",
+      "meaning": "Continue the defeat effect until expiry."
+    },
+    {
+      "at": "84B39E",
+      "width": 3,
+      "bank": "84",
+      "target": "848000",
+      "use": "84B39D",
+      "meaning": "Apply exit map program 3."
+    },
+    {
+      "at": "84B3A4",
+      "width": 3,
+      "bank": "84",
+      "target": "84A37F",
+      "use": "84B3A3",
+      "meaning": "Request the shared destruction service."
+    },
+    {
+      "at": "84B3BC",
+      "width": 3,
+      "bank": "84",
+      "target": "84A462",
+      "use": "84B3BB",
+      "meaning": "Request the effect at Y 912."
+    },
+    {
+      "at": "84B3D0",
+      "width": 3,
+      "bank": "84",
+      "target": "84A462",
+      "use": "84B3CF",
+      "meaning": "Repeat at Y 944."
+    },
+    {
+      "at": "84B3F0",
+      "width": 3,
+      "bank": "82",
+      "target": "828398",
+      "use": "84B3EF",
+      "meaning": "Tail-call the slot retirement helper."
+    },
+    {
+      "at": "84B3C6",
+      "width": 3,
+      "bank": "84",
+      "target": "84A462",
+      "use": "84B3C5",
+      "meaning": "Second exit effect request at Y 928."
+    }
+  ],
+  "gaps": [
+    "ThunderSlimer.OnThink and the notes require a nonzero low pair AND at least 3 HP lost. At $84:B636 zero bypasses the HP test even without damage. The ROM subtracts as an unsigned byte and optionally doubles initial HP, unlike the managed fixed 48.",
+    "ThunderSlimerControl.Aim scales distance by four with cap 1280. Native swapped magnitude shifted six bits cannot exceed 1023. A delta of 256 gives 0 versus 1024. Reachability is untested.",
+    "Rebound restores integer X only. The $84:AFEC move ends at $7F:D1BE below the $7F:D1C2 horizontal array shifted in C#. External writers remain untraced.",
+    "Hit loads eight until the next Advance. The ROM decrements immediately. Managed alignment uses 3072 instead of live $1E56. Scheduling and effects on gameplay remain unverified.",
+    "Static review assumes DBR $86. Shared services and children are only traced at their interfaces. No builds or emulation."
+  ]
+}

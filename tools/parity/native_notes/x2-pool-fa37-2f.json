@@ -1,0 +1,2378 @@
+{
+  "sources": [
+    "docs/parity/native-dispatch/x2.md",
+    "docs/parity/native-code/x2/x2-additional-checkpoints-05.md",
+    "docs/parity/native-code/x2/x2-actor-blecker.md",
+    "docs/parity/native-code/x2/x2-actor-sole-solar.md",
+    "docs/parity/native-code/x2/x2-boot-scheduler.md",
+    "docs/parity/native-code/x2/x2-service-00d98d.md",
+    "docs/parity/native-code/x2/x2-service-08c690.md",
+    "docs/parity/native-code/x2/x2-proximity.md",
+    "EnemyExtractor/Cpu65816.cs"
+  ],
+  "blocks": [
+    {
+      "at": "80CECA",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "Schedule the projectile pass before the type 3 scan.",
+      "notes": {
+        "80CECD": "A clear gate selects ordinary processing.",
+        "80CECF": "A nonzero gate selects the restricted loop.",
+        "80CED2": "Skip the ordinary call."
+      }
+    },
+    {
+      "at": "80CED4",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Ordinary projectile call.",
+      "notes": {
+        "80CED4": "Scan from the first physical slot."
+      }
+    },
+    {
+      "at": "80CEE4",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "Type 3 selection later in the same scheduler.",
+      "notes": {
+        "80CEE7": "A zero gate selects the full type 3 pass.",
+        "80CEE9": "Call the restricted pass.",
+        "80CEEC": "Skip the ordinary call."
+      }
+    },
+    {
+      "at": "80CEEE",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Ordinary parent pass.",
+      "notes": {
+        "80CEEE": "Children created here miss the earlier projectile scan."
+      }
+    },
+    {
+      "at": "80D15A",
+      "count": 16,
+      "m": 8,
+      "x": 8,
+      "role": "Full projectile pass over eight $40-byte records.",
+      "notes": {
+        "80D15C": "Begin at $1318.",
+        "80D15F": "Install D.",
+        "80D160": "Byte registers at each slot.",
+        "80D164": "Bypass inactive slots.",
+        "80D166": "Save the old coordinates before dispatch.",
+        "80D16C": "A gate change switches the advance path.",
+        "80D171": "Add the $40 stride.",
+        "80D177": "Continue below $1518 exclusive.",
+        "80D179": "Return in byte mode."
+      }
+    },
+    {
+      "at": "80D17C",
+      "count": 9,
+      "m": 8,
+      "x": 8,
+      "role": "Restricted pass over the same records.",
+      "notes": {
+        "80D182": "Use byte registers.",
+        "80D186": "Skip empty records.",
+        "80D188": "Positive activity bypasses logic.",
+        "80D18A": "Dispatch negative activity without a fresh coordinate snapshot.",
+        "80D18D": "Rejoin the loop test."
+      }
+    },
+    {
+      "at": "80D18F",
+      "count": 12,
+      "m": 8,
+      "x": 8,
+      "role": "Restricted presentation fallback and loop advance.",
+      "notes": {
+        "80D191": "Skip presentation unless status bit 7 is set.",
+        "80D193": "Present without advancing the subtype.",
+        "80D19A": "A cleared gate resumes ordinary progression.",
+        "80D19F": "Add $40.",
+        "80D1A5": "Repeat through base $14D8.",
+        "80D1A7": "Restore byte widths."
+      }
+    },
+    {
+      "at": "80D1AA",
+      "count": 12,
+      "m": 8,
+      "x": 8,
+      "role": "Shared pool jump in program bank $80.",
+      "notes": {
+        "80D1AE": "Save integer X.",
+        "80D1B2": "Save integer Y.",
+        "80D1B4": "Restricted calls enter here with X8. Both paths select byte A.",
+        "80D1B8": "Clear presentation bit 7.",
+        "80D1BA": "Load the local ID.",
+        "80D1BC": "Double it to get a word offset.",
+        "80D1BE": "ID $2F reads $80:FA95."
+      }
+    },
+    {
+      "at": "80FB83",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Far bridge from the projectile word table.",
+      "notes": {
+        "80FB83": "Enter $2A:EA40 with D on this projectile and M8 X8.",
+        "80FB87": "After the long return, resume the outstanding local scan call."
+      }
+    },
+    {
+      "at": "00DB1C",
+      "count": 13,
+      "m": 8,
+      "x": 8,
+      "role": "Search the projectile pool for the first zero activity and state word.",
+      "notes": {
+        "00DB1C": "Widen both registers.",
+        "00DB1E": "Start with $1318.",
+        "00DB24": "On success leave X on the free base.",
+        "00DB28": "Advance $40.",
+        "00DB2F": "Stop at $1518.",
+        "00DB33": "Failure returns A=1 and Z clear with X16."
+      }
+    },
+    {
+      "at": "00DAFF",
+      "count": 2,
+      "m": 16,
+      "x": 16,
+      "role": "Shared success return.",
+      "notes": {
+        "00DAFF": "Set M and Z. X remains 16 bits."
+      }
+    },
+    {
+      "at": "2AE5A2",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "Spawn interface used by the actor and the projectile spawners.",
+      "notes": {
+        "2AE5A2": "Save the byte ID in absolute scratch.",
+        "2AE5A5": "Save the even subtype from X.",
+        "2AE5A8": "Save the parameter from Y.",
+        "2AE5AB": "Allocation returns M8 X16 with Z indicating success."
+      }
+    },
+    {
+      "at": "2AE5AF",
+      "count": 20,
+      "m": 8,
+      "x": 16,
+      "role": "Create the child only on success.",
+      "notes": {
+        "2AE5AF": "Exhaustion bypasses every slot write.",
+        "2AE5B1": "Activate the free record.",
+        "2AE5B7": "Install the requested ID.",
+        "2AE5BD": "Install subtype.",
+        "2AE5C3": "Save the caller parameter in +$37.",
+        "2AE5C8": "Copy +$18.",
+        "2AE5CD": "Inherit the control family.",
+        "2AE5D2": "Copy the caller flags.",
+        "2AE5D9": "Copy integer X only.",
+        "2AE5DE": "Copy integer Y only.",
+        "2AE5E1": "Success arrives M16 X16 and failure M8 X16. Both return in byte mode."
+      }
+    },
+    {
+      "at": "2AE5E3",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Return with byte registers.",
+      "notes": {
+        "2AE5E3": "No owner address or acknowledgment counter is installed by this helper."
+      }
+    },
+    {
+      "at": "00DB67",
+      "count": 7,
+      "m": 8,
+      "x": 8,
+      "role": "Final retirement after a pending state change.",
+      "notes": {
+        "00DB69": "Clear activity and state.",
+        "00DB6B": "Clear both substates.",
+        "00DB6D": "Clear status and marker.",
+        "00DB6F": "Clear the word at +$2C.",
+        "00DB73": "Return in byte mode to the bridge."
+      }
+    },
+    {
+      "at": "2AEA40",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Dispatch seven even projectile subtypes.",
+      "notes": {
+        "2AEA40": "Load +$0B without scaling.",
+        "2AEA42": "Resolve the word in program bank $2A."
+      }
+    },
+    {
+      "at": "2AEA53",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Marker exchange state dispatch.",
+      "notes": {
+        "2AEA53": "Read the even state offset.",
+        "2AEA55": "Select the local initialization, active or release word."
+      }
+    },
+    {
+      "at": "2AEA94",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Stationary parity state dispatch.",
+      "notes": {
+        "2AEA94": "Read the even state offset.",
+        "2AEA96": "Select the local initialization, active or release word."
+      }
+    },
+    {
+      "at": "2AEACD",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Outward travel state dispatch.",
+      "notes": {
+        "2AEACD": "Read the even state offset.",
+        "2AEACF": "Select the local initialization, active or release word."
+      }
+    },
+    {
+      "at": "2AEB0E",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Outward pair producer state dispatch.",
+      "notes": {
+        "2AEB0E": "Read the even state offset.",
+        "2AEB10": "Select the local initialization, active or release word."
+      }
+    },
+    {
+      "at": "2AEB48",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Inward pair producer state dispatch.",
+      "notes": {
+        "2AEB48": "Read the even state offset.",
+        "2AEB4A": "Select the local initialization, active or release word."
+      }
+    },
+    {
+      "at": "2AEB76",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Return to origin state dispatch.",
+      "notes": {
+        "2AEB76": "Read the even state offset.",
+        "2AEB78": "Select the local initialization, active or release word."
+      }
+    },
+    {
+      "at": "2AEBCF",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Fixed center approach state dispatch.",
+      "notes": {
+        "2AEBCF": "Read the even state offset.",
+        "2AEBD1": "Select the local initialization, active or release word."
+      }
+    },
+    {
+      "at": "2AEE4D",
+      "count": 12,
+      "m": 8,
+      "x": 8,
+      "role": "Shared setup for all seven subtypes.",
+      "notes": {
+        "2AEE4D": "Reset the queue selector.",
+        "2AEE51": "Set +$26 and +$27 to one.",
+        "2AEE55": "Clear +$30 and +$28.",
+        "2AEE59": "Zero both acceleration bytes.",
+        "2AEE5F": "Arm state two.",
+        "2AEE61": "Clear the substate. Return in byte mode."
+      }
+    },
+    {
+      "at": "2AEA5E",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Subtype zero initialization.",
+      "notes": {
+        "2AEA5E": "Run common setup.",
+        "2AEA63": "Start selector three. The far service restores DB and P before returning."
+      }
+    },
+    {
+      "at": "2AEA67",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Subtype zero active.",
+      "notes": {
+        "2AEA69": "Use an even substate as an offset into two words.",
+        "2AEA6C": "Present after either local return, including a pending retirement."
+      }
+    },
+    {
+      "at": "2AEA74",
+      "count": 8,
+      "m": 8,
+      "x": 8,
+      "role": "Notify the parent once.",
+      "notes": {
+        "2AEA74": "Advance control first, preserving register widths.",
+        "2AEA7A": "Positive or zero marker keeps this substate.",
+        "2AEA7E": "Publish one to the shared byte.",
+        "2AEA83": "Switch to the wait substate."
+      }
+    },
+    {
+      "at": "2AEA86",
+      "count": 5,
+      "m": 8,
+      "x": 8,
+      "role": "Wait for release.",
+      "notes": {
+        "2AEA89": "Ignore nonnegative values.",
+        "2AEA8D": "Schedule state four after the parent publishes $FF."
+      }
+    },
+    {
+      "at": "2AEA90",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Retirement common to all subtypes.",
+      "notes": {
+        "2AEA90": "Clear this slot on the dispatch after state four was written."
+      }
+    },
+    {
+      "at": "2AEA9F",
+      "count": 7,
+      "m": 8,
+      "x": 8,
+      "role": "Subtype two initialization.",
+      "notes": {
+        "2AEA9F": "Run common setup.",
+        "2AEAA4": "Select queue six.",
+        "2AEAA8": "Load ten active visits.",
+        "2AEAAC": "Start selector four without a presentation call here."
+      }
+    },
+    {
+      "at": "2AEAB0",
+      "count": 5,
+      "m": 8,
+      "x": 8,
+      "role": "Countdown before any parity test.",
+      "notes": {
+        "2AEAB0": "Predecrement the byte.",
+        "2AEAB2": "Values nine through one permit a parity test.",
+        "2AEAB6": "Zero schedules retirement.",
+        "2AEAB8": "Return directly on expiry or a skipped parity."
+      }
+    },
+    {
+      "at": "2AEAB9",
+      "count": 6,
+      "m": 8,
+      "x": 8,
+      "role": "Parameter zero permits odd counter values.",
+      "notes": {
+        "2AEABC": "Isolate bit zero in carry.",
+        "2AEABF": "Nonzero parameter uses the opposite parity.",
+        "2AEAC1": "Skip even ticks.",
+        "2AEAC3": "Present on odd ticks."
+      }
+    },
+    {
+      "at": "2AEAC7",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Nonzero parameter permits even values.",
+      "notes": {
+        "2AEAC7": "Skip odd ticks.",
+        "2AEAC9": "Present on even ticks."
+      }
+    },
+    {
+      "at": "2AEAD8",
+      "count": 11,
+      "m": 8,
+      "x": 8,
+      "role": "Subtype four chooses an outward velocity.",
+      "notes": {
+        "2AEAD8": "Run common setup.",
+        "2AEADD": "Select queue six.",
+        "2AEAE4": "X remains byte width under REP $20.",
+        "2AEAE6": "Parameter zero keeps +8 pixels per visit.",
+        "2AEAE8": "Nonzero selects -8.",
+        "2AEAEB": "Install signed speed.",
+        "2AEAED": "No vertical motion.",
+        "2AEAEF": "Restore byte A."
+      }
+    },
+    {
+      "at": "2AEAF1",
+      "count": 5,
+      "m": 8,
+      "x": 8,
+      "role": "Prepare 24 outbound moves.",
+      "notes": {
+        "2AEAF3": "Set the movement countdown to 24.",
+        "2AEAF7": "Start selector four.",
+        "2AEAFB": "Present immediately without a movement step."
+      }
+    },
+    {
+      "at": "2AEAFF",
+      "count": 6,
+      "m": 8,
+      "x": 8,
+      "role": "Move before testing the lifetime.",
+      "notes": {
+        "2AEAFF": "Integrate then restore P.",
+        "2AEB05": "Keep moving while nonzero.",
+        "2AEB09": "Schedule release after exactly 24 moves, or 192 pixels in the chosen direction.",
+        "2AEB0B": "Test parity even on the last movement."
+      }
+    },
+    {
+      "at": "2AEB19",
+      "count": 6,
+      "m": 8,
+      "x": 8,
+      "role": "Shared setup for subtypes six and eight.",
+      "notes": {
+        "2AEB19": "Reset the slot.",
+        "2AEB1E": "Two pairs are attempted.",
+        "2AEB22": "The first pair is due on active visit one."
+      }
+    },
+    {
+      "at": "2AEB25",
+      "count": 17,
+      "m": 8,
+      "x": 8,
+      "role": "Subtype six emits outward pairs.",
+      "notes": {
+        "2AEB27": "Return until expiration.",
+        "2AEB2B": "Reload fifteen, making the next pair due on active visit 16.",
+        "2AEB2F": "Request subtype four with parameter zero.",
+        "2AEB33": "First independent allocation.",
+        "2AEB3A": "Request the opposite direction.",
+        "2AEB3C": "Attempt the second even if the first failed.",
+        "2AEB3F": "Consume a pair attempt regardless of success.",
+        "2AEB41": "Remain active until both attempts are spent.",
+        "2AEB45": "Schedule retirement."
+      }
+    },
+    {
+      "at": "2AEB53",
+      "count": 17,
+      "m": 8,
+      "x": 8,
+      "role": "Subtype eight emits inward pairs.",
+      "notes": {
+        "2AEB55": "Skip until due.",
+        "2AEB59": "Reload fifteen.",
+        "2AEB5D": "Choose subtype $0A.",
+        "2AEB61": "Request the negative starting offset with positive speed.",
+        "2AEB68": "Select the other side.",
+        "2AEB6A": "Request the positive starting offset with negative speed.",
+        "2AEB6D": "Both failures still consume this pair attempt.",
+        "2AEB6F": "Wait for the next pair if one remains.",
+        "2AEB73": "Retire after the second pair."
+      }
+    },
+    {
+      "at": "2AEB81",
+      "count": 20,
+      "m": 8,
+      "x": 8,
+      "role": "Subtype $0A stores the inherited goal before offsetting X.",
+      "notes": {
+        "2AEB81": "Run common setup.",
+        "2AEB86": "Set queue six.",
+        "2AEB88": "Widen A and both indices.",
+        "2AEB8C": "Save the target integer X.",
+        "2AEB91": "Start 128 pixels left and move right by eight.",
+        "2AEB96": "Keep just the parameter byte.",
+        "2AEB99": "Zero retains the first direction.",
+        "2AEB9E": "Nonzero starts 128 pixels right with speed -8.",
+        "2AEBA1": "Install speed.",
+        "2AEBA3": "No vertical motion.",
+        "2AEBA9": "Apply the signed offset.",
+        "2AEBAB": "Restore byte registers."
+      }
+    },
+    {
+      "at": "2AEBAD",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Start the inward mover.",
+      "notes": {
+        "2AEBAF": "Initialize selector ten.",
+        "2AEBB3": "Present the initial displaced position."
+      }
+    },
+    {
+      "at": "2AEBB7",
+      "count": 10,
+      "m": 8,
+      "x": 8,
+      "role": "Count each arrival independently.",
+      "notes": {
+        "2AEBB7": "Integrate before the test.",
+        "2AEBBF": "Compare integer X with the saved goal.",
+        "2AEBC1": "SEP changes M without altering Z.",
+        "2AEBC3": "Keep moving unless exactly equal.",
+        "2AEBC5": "Increment the shared counter once, normally on movement visit 16.",
+        "2AEBCA": "Schedule release.",
+        "2AEBCC": "Apply the same parity rule as the outward mover."
+      }
+    },
+    {
+      "at": "2AEE73",
+      "count": 6,
+      "m": 8,
+      "x": 8,
+      "role": "Shared post-motion parity filter.",
+      "notes": {
+        "2AEE76": "Capture global counter bit zero.",
+        "2AEE79": "Nonzero parameter reverses parity.",
+        "2AEE7B": "Parameter zero skips even ticks.",
+        "2AEE7D": "Tail-call presentation."
+      }
+    },
+    {
+      "at": "2AEE81",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Opposite post-motion parity.",
+      "notes": {
+        "2AEE81": "Nonzero parameter presents on even ticks.",
+        "2AEE83": "Otherwise return directly."
+      }
+    },
+    {
+      "at": "2AEBDA",
+      "count": 27,
+      "m": 8,
+      "x": 8,
+      "role": "Subtype $0C constructs a mirrored approach toward a fixed center.",
+      "notes": {
+        "2AEBDA": "Run common setup.",
+        "2AEBDF": "Set queue six.",
+        "2AEBE3": "Extract side bit.",
+        "2AEBE8": "Zero-extend the scratch copy.",
+        "2AEBEB": "Widen A and indices.",
+        "2AEBF3": "Side zero selects -96.",
+        "2AEBF5": "Side one selects +96.",
+        "2AEBFD": "Start at $0E60 or $0F20.",
+        "2AEC01": "Remove the side bit and adjacent byte.",
+        "2AEC05": "DB $06 supplies thirteen speed words increasing from $0500 to $0B00 by $0080. Program bank $2A holds code at that offset.",
+        "2AEC0B": "Side zero keeps the positive speed.",
+        "2AEC10": "Negate on the other side.",
+        "2AEC11": "Store signed X speed.",
+        "2AEC13": "Zero vertical speed.",
+        "2AEC15": "Restore byte widths."
+      }
+    },
+    {
+      "at": "2AEC17",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Initialize the fixed-center mover.",
+      "notes": {
+        "2AEC19": "Start selector zero.",
+        "2AEC1D": "Present at the displaced X."
+      }
+    },
+    {
+      "at": "2AEC21",
+      "count": 18,
+      "m": 8,
+      "x": 8,
+      "role": "Snap to the center only when the integer distance is below eight.",
+      "notes": {
+        "2AEC21": "Integrate before the distance test.",
+        "2AEC2B": "Subtract integer X from $0EC0.",
+        "2AEC2D": "Nonnegative differences skip negation.",
+        "2AEC32": "Complete the magnitude calculation.",
+        "2AEC36": "A distance of eight still waits.",
+        "2AEC3B": "Snap only the integer word.",
+        "2AEC3F": "Decrement the parent's shared byte once.",
+        "2AEC44": "Schedule retirement.",
+        "2AEC46": "The far path arrives with M16 and the snap path M8. Both leave M8.",
+        "2AEC48": "Present even on the snap visit."
+      }
+    },
+    {
+      "at": "80D221",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "Separate type 3 parent dispatcher.",
+      "notes": {
+        "80D221": "Read actor ID $67.",
+        "80D223": "Double it.",
+        "80D225": "Use $80:FB8E, distinct from the projectile pool."
+      }
+    },
+    {
+      "at": "80FE54",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Stage 05 parent bridge.",
+      "notes": {
+        "80FE54": "Stage $05 index 50 at $29:E71A has type 3, ID $67, parameter zero, X $0E80 and Y $0800.",
+        "80FE58": "Return to the actor scan."
+      }
+    },
+    {
+      "at": "2ADF28",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Parent lifetime dispatch.",
+      "notes": {
+        "2ADF28": "Read actor state.",
+        "2ADF2A": "States zero and two contain the relevant producers."
+      }
+    },
+    {
+      "at": "2ADF35",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Parent introduction actions.",
+      "notes": {
+        "2ADF35": "Read +$02.",
+        "2ADF37": "Actions four and eight lead to two distinct signals."
+      }
+    },
+    {
+      "at": "2AE042",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Select the parent pair phase.",
+      "notes": {
+        "2AE042": "Read +$03.",
+        "2AE044": "Use three local words."
+      }
+    },
+    {
+      "at": "2AE04D",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Start the pair index at zero.",
+      "notes": {
+        "2AE04D": "Clear the even pair parameter.",
+        "2AE051": "Initialize the rotating three-byte index."
+      }
+    },
+    {
+      "at": "2AE07E",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "After the parent's other setup requests.",
+      "notes": {
+        "2AE080": "Select the pair request."
+      }
+    },
+    {
+      "at": "2AE083",
+      "count": 14,
+      "m": 8,
+      "x": 8,
+      "role": "Issue the two sides using the same parent base.",
+      "notes": {
+        "2AE085": "Select $0C.",
+        "2AE087": "Load the even parameter.",
+        "2AE089": "Request the left side.",
+        "2AE092": "Use the adjacent odd parameter.",
+        "2AE093": "Request the right side.",
+        "2AE098": "Write two regardless of allocation outcomes.",
+        "2AE09D": "Enter the zero wait."
+      }
+    },
+    {
+      "at": "2AE0A0",
+      "count": 19,
+      "m": 8,
+      "x": 8,
+      "role": "Advance only after the global count reaches zero.",
+      "notes": {
+        "2AE0A3": "No local timeout while nonzero.",
+        "2AE0A7": "Advance parameter by two.",
+        "2AE0B1": "Decrease the selected global byte by four.",
+        "2AE0B5": "Wrap the index when needed.",
+        "2AE0BF": "Stop on $1A after the thirteenth pair.",
+        "2AE0C3": "Otherwise request the next pair."
+      }
+    },
+    {
+      "at": "2AE0C6",
+      "count": 9,
+      "m": 8,
+      "x": 8,
+      "role": "Finish the thirteen pairs.",
+      "notes": {
+        "2AE0D6": "Advance action to six.",
+        "2AE0D8": "Reset the substate.",
+        "2AE0DA": "Present the actor."
+      }
+    },
+    {
+      "at": "2AE139",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Parent marker exchange dispatcher.",
+      "notes": {
+        "2AE13B": "Select an even local substate.",
+        "2AE13E": "Present after the selected routine returns."
+      }
+    },
+    {
+      "at": "2AE155",
+      "count": 13,
+      "m": 8,
+      "x": 8,
+      "role": "Request subtype zero on a negative parent marker.",
+      "notes": {
+        "2AE155": "Advance the parent control timer.",
+        "2AE15B": "Wait while the marker is nonnegative.",
+        "2AE15F": "Queue the control request.",
+        "2AE165": "Subtype zero with parameter zero.",
+        "2AE169": "Attempt the allocation.",
+        "2AE16C": "Clear the shared byte even on failure.",
+        "2AE171": "Select the first wait."
+      }
+    },
+    {
+      "at": "2AE174",
+      "count": 7,
+      "m": 8,
+      "x": 8,
+      "role": "Wait for the child's nonzero marker signal.",
+      "notes": {
+        "2AE177": "A zero value continues waiting.",
+        "2AE17B": "Load 30 visits.",
+        "2AE17F": "Select the timed phase."
+      }
+    },
+    {
+      "at": "2AE182",
+      "count": 14,
+      "m": 8,
+      "x": 8,
+      "role": "Delay then step the low seven bits of +$27.",
+      "notes": {
+        "2AE184": "Wait for the countdown to expire.",
+        "2AE188": "Subsequent tests are two visits apart.",
+        "2AE190": "Value $20 permits release.",
+        "2AE195": "Otherwise increase the low value and set bit 7.",
+        "2AE199": "Queue a control request."
+      }
+    },
+    {
+      "at": "2AE19E",
+      "count": 8,
+      "m": 8,
+      "x": 8,
+      "role": "Publish release and enter the main actor phase.",
+      "notes": {
+        "2AE19E": "Call the player status service.",
+        "2AE1A4": "Store $FF for the child's negative test.",
+        "2AE1A9": "Enter state two.",
+        "2AE1AD": "Clear action and substate."
+      }
+    },
+    {
+      "at": "2AE1B0",
+      "count": 15,
+      "m": 8,
+      "x": 8,
+      "role": "Type 3 active-phase dispatch.",
+      "notes": {
+        "2AE1B5": "A nonzero low player status skips the local gate write.",
+        "2AE1C1": "Select an action using +$02.",
+        "2AE1C6": "A cleared +$03 immediately redispatches the action.",
+        "2AE1CA": "Skip the extra helper while +$36 is nonzero.",
+        "2AE1D0": "Continue outside the child producers."
+      }
+    },
+    {
+      "at": "2AE240",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Periodic producer substate dispatch.",
+      "notes": {
+        "2AE242": "Select setup or movement."
+      }
+    },
+    {
+      "at": "2AE270",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Initialize the periodic producer.",
+      "notes": {
+        "2AE272": "Begin with parameter zero."
+      }
+    },
+    {
+      "at": "2AE27F",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Parent movement and periodic request.",
+      "notes": {
+        "2AE27F": "Update the parent position.",
+        "2AE283": "Test the global phase before the subsequent proximity logic."
+      }
+    },
+    {
+      "at": "2AE60C",
+      "count": 11,
+      "m": 8,
+      "x": 8,
+      "role": "Attempt subtype two once per four counter phases while this action runs.",
+      "notes": {
+        "2AE611": "Skip unless both low counter bits are clear.",
+        "2AE615": "Select subtype two.",
+        "2AE617": "Supply the current alternation bit.",
+        "2AE619": "Attempt one slot.",
+        "2AE620": "Toggle the bit even when exhausted."
+      }
+    },
+    {
+      "at": "2AE38A",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Parent substate table for paired requests.",
+      "notes": {
+        "2AE38C": "Substates 6, 8 and 10 issue and observe the relevant children."
+      }
+    },
+    {
+      "at": "2AE419",
+      "count": 5,
+      "m": 8,
+      "x": 8,
+      "role": "Arm the subtype-six delay after the preceding control setup.",
+      "notes": {
+        "2AE41B": "Set twenty visits.",
+        "2AE41F": "Select substate six."
+      }
+    },
+    {
+      "at": "2AE422",
+      "count": 23,
+      "m": 8,
+      "x": 8,
+      "role": "Spawn the outward producer before changing parent Y.",
+      "notes": {
+        "2AE422": "Apply the parent's motion.",
+        "2AE428": "Wait for countdown zero.",
+        "2AE42C": "Select subtype six.",
+        "2AE430": "Request it with parameter zero.",
+        "2AE43B": "Subtract 256 from the parent Y after the child copy.",
+        "2AE43F": "Read the random byte.",
+        "2AE446": "Choose the next delay from DB $06.",
+        "2AE44D": "Queue a control request.",
+        "2AE453": "Advance to substate eight."
+      }
+    },
+    {
+      "at": "2AE456",
+      "count": 33,
+      "m": 8,
+      "x": 8,
+      "role": "Create the inward producer before moving the parent away again.",
+      "notes": {
+        "2AE458": "Wait for the chosen delay.",
+        "2AE45F": "Sample player X.",
+        "2AE464": "Use Y $0D40.",
+        "2AE471": "Install the parent descriptor.",
+        "2AE474": "Adjust X for side contact.",
+        "2AE47F": "Select subtype eight.",
+        "2AE483": "Request the child with parameter zero.",
+        "2AE486": "Reset the arrival byte even on failure.",
+        "2AE491": "Subtract 256 from the parent Y.",
+        "2AE497": "Queue a control request.",
+        "2AE49D": "Enter the exact-count wait."
+      }
+    },
+    {
+      "at": "2AE4A0",
+      "count": 12,
+      "m": 8,
+      "x": 8,
+      "role": "Test equality with two, without consuming the count.",
+      "notes": {
+        "2AE4A5": "Values below or above two continue waiting.",
+        "2AE4AC": "Restore Y $0D40.",
+        "2AE4B2": "Reset the control selector.",
+        "2AE4B8": "Advance to substate twelve."
+      }
+    }
+  ],
+  "fields": [
+    {
+      "base": "WRAM",
+      "offset": "$1F26",
+      "size": 1,
+      "meaning": "Projectile pass gate, read before the pass and after every slot.",
+      "refs": [
+        "80CECA",
+        "80D169",
+        "80D197"
+      ]
+    },
+    {
+      "base": "Projectile at D",
+      "offset": "+$00",
+      "size": 1,
+      "meaning": "Nonzero activity admits the ordinary pass. Negative activity admits the restricted update. Allocation requires a zero word including state.",
+      "refs": [
+        "80D162",
+        "80D184",
+        "00DB21",
+        "2AE5B1"
+      ]
+    },
+    {
+      "base": "Projectile at D",
+      "offset": "+$0A",
+      "size": 1,
+      "meaning": "Pool-local ID $2F copied from the caller's A byte.",
+      "refs": [
+        "80D1BA",
+        "2AE5A2",
+        "2AE5B7"
+      ]
+    },
+    {
+      "base": "Projectile at D",
+      "offset": "+$0E",
+      "size": 1,
+      "meaning": "Presentation bit 7 is cleared before dispatch and tested on the restricted fallback.",
+      "refs": [
+        "80D18F",
+        "80D1B8",
+        "00DB6D"
+      ]
+    },
+    {
+      "base": "Projectile at D",
+      "offset": "+$22",
+      "size": 2,
+      "meaning": "Prior integer X snapshot made only by the ordinary pass.",
+      "refs": [
+        "80D1AC",
+        "80D1AE"
+      ]
+    },
+    {
+      "base": "Projectile at D",
+      "offset": "+$24",
+      "size": 2,
+      "meaning": "Prior integer Y snapshot made only by the ordinary pass.",
+      "refs": [
+        "80D1B0",
+        "80D1B2"
+      ]
+    },
+    {
+      "base": "Absolute scratch",
+      "offset": "$0000",
+      "size": 3,
+      "meaning": "Saved ID, subtype and parameter in order. These bytes survive the physical allocation scan.",
+      "refs": [
+        "2AE5A2",
+        "2AE5A5",
+        "2AE5A8",
+        "2AE5B4",
+        "2AE5BA",
+        "2AE5C0"
+      ]
+    },
+    {
+      "base": "Projectile at D",
+      "offset": "+$0B",
+      "size": 1,
+      "meaning": "Even byte offset from the caller's X. Seven words cover $00 through $0C. No range test occurs at dispatch.",
+      "refs": [
+        "2AE5A5",
+        "2AE5BD",
+        "2AEA40",
+        "2AEA42"
+      ]
+    },
+    {
+      "base": "Projectile at D",
+      "offset": "+$11",
+      "size": 1,
+      "meaning": "Inherited caller flags, copied through both generations.",
+      "refs": [
+        "2AE5D0",
+        "2AE5D2"
+      ]
+    },
+    {
+      "base": "Projectile at D",
+      "offset": "+$16",
+      "size": 1,
+      "meaning": "Inherited control family used with subtype-specific selectors.",
+      "refs": [
+        "2AE5CB",
+        "2AE5CD",
+        "2AEA63",
+        "2AEAAC",
+        "2AEAF7",
+        "2AEBAF",
+        "2AEC19"
+      ]
+    },
+    {
+      "base": "Projectile at D",
+      "offset": "+$18",
+      "size": 1,
+      "meaning": "Inherited caller byte. Its presentation role is not needed to determine direction.",
+      "refs": [
+        "2AE5C6",
+        "2AE5C8"
+      ]
+    },
+    {
+      "base": "Projectile at D",
+      "offset": "+$05",
+      "size": 2,
+      "meaning": "Integer X copied from the producer. Some subtypes replace or shift it before motion. Low fraction at +$04 survives the copy.",
+      "refs": [
+        "2AE5D7",
+        "2AE5D9",
+        "2AEB8A",
+        "2AEBA9",
+        "2AEBFD",
+        "2AEC3B"
+      ]
+    },
+    {
+      "base": "Projectile at D",
+      "offset": "+$08",
+      "size": 2,
+      "meaning": "Integer Y copied from the producer. All three moving branches explicitly zero vertical velocity.",
+      "refs": [
+        "2AE5DC",
+        "2AE5DE",
+        "2AEAED",
+        "2AEBA3",
+        "2AEC13"
+      ]
+    },
+    {
+      "base": "Projectile at D",
+      "offset": "+$01",
+      "size": 1,
+      "meaning": "Even state displacement. Common setup enters two. Four clears the record on the next dispatch.",
+      "refs": [
+        "2AEE5F",
+        "2AEA53",
+        "2AEA8D",
+        "2AEAB6",
+        "2AEB09",
+        "2AEB45",
+        "2AEB73",
+        "2AEBCA",
+        "2AEC44"
+      ]
+    },
+    {
+      "base": "Projectile at D",
+      "offset": "+$02",
+      "size": 1,
+      "meaning": "Subtype zero's local marker or wait substate. Cleared on every subtype's setup.",
+      "refs": [
+        "2AEE61",
+        "2AEA67",
+        "2AEA83"
+      ]
+    },
+    {
+      "base": "Projectile at D",
+      "offset": "+$0F",
+      "size": 1,
+      "meaning": "Control marker. Subtype zero tests bit 7 after updating the control timer.",
+      "refs": [
+        "2AEA74",
+        "2AEA78",
+        "2AEA7A"
+      ]
+    },
+    {
+      "base": "Projectile at D",
+      "offset": "+$12",
+      "size": 1,
+      "meaning": "Presentation queue. Common setup clears it and the visible moving or blinking variants choose six.",
+      "refs": [
+        "2AEE4D",
+        "2AEAA4",
+        "2AEADD",
+        "2AEB86",
+        "2AEBDF"
+      ]
+    },
+    {
+      "base": "Projectile at D",
+      "offset": "+$1A",
+      "size": 2,
+      "meaning": "Signed 8.8 X speed. Outward and return movers use magnitude $0800. The fixed-center route reads the magnitude from the data bank.",
+      "refs": [
+        "2AEAEB",
+        "2AEBA1",
+        "2AEC05",
+        "2AEC11"
+      ]
+    },
+    {
+      "base": "Projectile at D",
+      "offset": "+$1C",
+      "size": 2,
+      "meaning": "Upward speed explicitly cleared for all three moving subtypes.",
+      "refs": [
+        "2AEAED",
+        "2AEBA3",
+        "2AEC13"
+      ]
+    },
+    {
+      "base": "Projectile at D",
+      "offset": "+$1E",
+      "size": 2,
+      "meaning": "Both byte acceleration magnitudes cleared together by separate byte stores.",
+      "refs": [
+        "2AEE59",
+        "2AEE5B"
+      ]
+    },
+    {
+      "base": "Projectile at D",
+      "offset": "+$26",
+      "size": 3,
+      "meaning": "Setup assigns the consecutive bytes 1, 1 and 0. Their consumers are outside this controller.",
+      "refs": [
+        "2AEE51",
+        "2AEE53",
+        "2AEE57"
+      ]
+    },
+    {
+      "base": "Projectile at D",
+      "offset": "+$30",
+      "size": 1,
+      "meaning": "Cleared in every subtype's setup.",
+      "refs": [
+        "2AEE55"
+      ]
+    },
+    {
+      "base": "Projectile at D",
+      "offset": "+$37",
+      "size": 1,
+      "meaning": "Original Y parameter. Controls parity and direction. For subtype $0C the upper even part is a byte offset and the low bit chooses the side.",
+      "refs": [
+        "2AE5C3",
+        "2AEABD",
+        "2AEAE4",
+        "2AEB94",
+        "2AEBE1",
+        "2AEBFF",
+        "2AEE77"
+      ]
+    },
+    {
+      "base": "Projectile at D",
+      "offset": "+$38",
+      "size": 1,
+      "meaning": "Predecrement timer. Ten for subtype two, 24 for four. Pair producers start at one and reload fifteen.",
+      "refs": [
+        "2AEAA8",
+        "2AEAB0",
+        "2AEAF3",
+        "2AEB03",
+        "2AEB22",
+        "2AEB2B",
+        "2AEB59"
+      ]
+    },
+    {
+      "base": "Projectile at D",
+      "offset": "+$39",
+      "size": 1,
+      "meaning": "Remaining pair attempts. Starts at two and falls even if the pool was full.",
+      "refs": [
+        "2AEB1E",
+        "2AEB3F",
+        "2AEB6D"
+      ]
+    },
+    {
+      "base": "Projectile at D",
+      "offset": "+$3E",
+      "size": 2,
+      "meaning": "Inherited integer goal X, compared after each subtype $0A motion step.",
+      "refs": [
+        "2AEB8C",
+        "2AEBBF"
+      ]
+    },
+    {
+      "base": "WRAM",
+      "offset": "$09CC",
+      "size": 1,
+      "meaning": "Global phase byte. Its bottom bit gates presentations only. Its bottom two bits govern the parent subtype-two requests.",
+      "refs": [
+        "2AEAB9",
+        "2AEABC",
+        "2AEE73",
+        "2AEE76",
+        "2AE60C",
+        "2AE60F"
+      ]
+    },
+    {
+      "base": "ROM bank $06",
+      "offset": "$E254",
+      "size": 26,
+      "meaning": "Thirteen speed words indexed by parameters $00,$02,...,$18 after masking. With inherited X fractions, the first qualifying updates for the pairs are 18,17,15,14,13,12,12,11,10,10,9,9,9 respectively on both sides.",
+      "refs": [
+        "2AEC01",
+        "2AEC05",
+        "2AEC2B",
+        "2AEC33"
+      ]
+    },
+    {
+      "base": "WRAM",
+      "offset": "$1F60",
+      "size": 1,
+      "meaning": "Phase-local shared byte. Subtype $0C decrements from two, subtype zero writes one and waits for $FF, and subtype $0A increments from zero. Parent waits respectively for zero, nonzero or exactly two.",
+      "refs": [
+        "2AE098",
+        "2AEC3F",
+        "2AE0A0",
+        "2AE16C",
+        "2AEA7E",
+        "2AE174",
+        "2AE1A4",
+        "2AEA86",
+        "2AE486",
+        "2AEBC5",
+        "2AE4A0"
+      ]
+    },
+    {
+      "base": "Parent $67",
+      "offset": "+$01",
+      "size": 1,
+      "meaning": "Lifetime state index in the type 3 record. State zero covers the introduction and two covers active attacks.",
+      "refs": [
+        "2ADF28",
+        "2AE1A9"
+      ]
+    },
+    {
+      "base": "Parent $67",
+      "offset": "+$02",
+      "size": 1,
+      "meaning": "Even action offset within the selected lifetime table.",
+      "refs": [
+        "2ADF35",
+        "2AE0D6",
+        "2AE1AB",
+        "2AE1BF"
+      ]
+    },
+    {
+      "base": "Parent $67",
+      "offset": "+$03",
+      "size": 1,
+      "meaning": "Even substate offset selecting the next request, wait or advance.",
+      "refs": [
+        "2AE042",
+        "2AE09D",
+        "2AE0C3",
+        "2AE139",
+        "2AE171",
+        "2AE240",
+        "2AE38A",
+        "2AE49D",
+        "2AE4B8"
+      ]
+    },
+    {
+      "base": "Parent $67",
+      "offset": "+$34",
+      "size": 1,
+      "meaning": "Rotating three-byte index during fixed-center pairs. Later reused for byte delays.",
+      "refs": [
+        "2AE051",
+        "2AE0A9",
+        "2AE0B9",
+        "2AE17B",
+        "2AE182",
+        "2AE41B",
+        "2AE426",
+        "2AE449",
+        "2AE456"
+      ]
+    },
+    {
+      "base": "Parent $67",
+      "offset": "+$35",
+      "size": 1,
+      "meaning": "Even pair parameter 0 through 24 on introduction. Later reused as an alternating bit for subtype two.",
+      "refs": [
+        "2AE04D",
+        "2AE087",
+        "2AE090",
+        "2AE0A5",
+        "2AE0A7",
+        "2AE0BD",
+        "2AE272",
+        "2AE617",
+        "2AE620"
+      ]
+    }
+  ],
+  "pointers": [
+    {
+      "at": "80FA95",
+      "width": 2,
+      "target": "80FB83",
+      "use": "80D1BE",
+      "meaning": "$FA37 + 2 * $2F in program bank $80.",
+      "bank": "80"
+    },
+    {
+      "at": "80FB84",
+      "width": 3,
+      "target": "2AEA40",
+      "use": "80FB83",
+      "meaning": "24-bit projectile handler operand."
+    },
+    {
+      "at": "2AEA45",
+      "width": 2,
+      "target": "2AEA53",
+      "use": "2AEA42",
+      "meaning": "$00 waits for a marker then a parent release.",
+      "bank": "2A"
+    },
+    {
+      "at": "2AEA47",
+      "width": 2,
+      "target": "2AEA94",
+      "use": "2AEA42",
+      "meaning": "$02 alternates presentation by parity.",
+      "bank": "2A"
+    },
+    {
+      "at": "2AEA49",
+      "width": 2,
+      "target": "2AEACD",
+      "use": "2AEA42",
+      "meaning": "$04 moves outward.",
+      "bank": "2A"
+    },
+    {
+      "at": "2AEA4B",
+      "width": 2,
+      "target": "2AEB0E",
+      "use": "2AEA42",
+      "meaning": "$06 emits two pairs of outward movers.",
+      "bank": "2A"
+    },
+    {
+      "at": "2AEA4D",
+      "width": 2,
+      "target": "2AEB48",
+      "use": "2AEA42",
+      "meaning": "$08 emits two pairs of inward movers.",
+      "bank": "2A"
+    },
+    {
+      "at": "2AEA4F",
+      "width": 2,
+      "target": "2AEB76",
+      "use": "2AEA42",
+      "meaning": "$0A returns toward the inherited origin.",
+      "bank": "2A"
+    },
+    {
+      "at": "2AEA51",
+      "width": 2,
+      "target": "2AEBCF",
+      "use": "2AEA42",
+      "meaning": "$0C approaches fixed X $0EC0.",
+      "bank": "2A"
+    },
+    {
+      "at": "2AEA58",
+      "width": 2,
+      "target": "2AEA5E",
+      "use": "2AEA55",
+      "meaning": "Marker exchange setup.",
+      "bank": "2A"
+    },
+    {
+      "at": "2AEA5A",
+      "width": 2,
+      "target": "2AEA67",
+      "use": "2AEA55",
+      "meaning": "Marker exchange update.",
+      "bank": "2A"
+    },
+    {
+      "at": "2AEA5C",
+      "width": 2,
+      "target": "2AEA90",
+      "use": "2AEA55",
+      "meaning": "Pending state four clears the slot.",
+      "bank": "2A"
+    },
+    {
+      "at": "2AEA99",
+      "width": 2,
+      "target": "2AEA9F",
+      "use": "2AEA96",
+      "meaning": "Stationary parity setup.",
+      "bank": "2A"
+    },
+    {
+      "at": "2AEA9B",
+      "width": 2,
+      "target": "2AEAB0",
+      "use": "2AEA96",
+      "meaning": "Stationary parity update.",
+      "bank": "2A"
+    },
+    {
+      "at": "2AEA9D",
+      "width": 2,
+      "target": "2AEA90",
+      "use": "2AEA96",
+      "meaning": "Pending state four clears the slot.",
+      "bank": "2A"
+    },
+    {
+      "at": "2AEAD2",
+      "width": 2,
+      "target": "2AEAD8",
+      "use": "2AEACF",
+      "meaning": "Outward travel setup.",
+      "bank": "2A"
+    },
+    {
+      "at": "2AEAD4",
+      "width": 2,
+      "target": "2AEAFF",
+      "use": "2AEACF",
+      "meaning": "Outward travel update.",
+      "bank": "2A"
+    },
+    {
+      "at": "2AEAD6",
+      "width": 2,
+      "target": "2AEA90",
+      "use": "2AEACF",
+      "meaning": "Pending state four clears the slot.",
+      "bank": "2A"
+    },
+    {
+      "at": "2AEB13",
+      "width": 2,
+      "target": "2AEB19",
+      "use": "2AEB10",
+      "meaning": "Outward pair producer setup.",
+      "bank": "2A"
+    },
+    {
+      "at": "2AEB15",
+      "width": 2,
+      "target": "2AEB25",
+      "use": "2AEB10",
+      "meaning": "Outward pair producer update.",
+      "bank": "2A"
+    },
+    {
+      "at": "2AEB17",
+      "width": 2,
+      "target": "2AEA90",
+      "use": "2AEB10",
+      "meaning": "Pending state four clears the slot.",
+      "bank": "2A"
+    },
+    {
+      "at": "2AEB4D",
+      "width": 2,
+      "target": "2AEB19",
+      "use": "2AEB4A",
+      "meaning": "Inward pair producer setup.",
+      "bank": "2A"
+    },
+    {
+      "at": "2AEB4F",
+      "width": 2,
+      "target": "2AEB53",
+      "use": "2AEB4A",
+      "meaning": "Inward pair producer update.",
+      "bank": "2A"
+    },
+    {
+      "at": "2AEB51",
+      "width": 2,
+      "target": "2AEA90",
+      "use": "2AEB4A",
+      "meaning": "Pending state four clears the slot.",
+      "bank": "2A"
+    },
+    {
+      "at": "2AEB7B",
+      "width": 2,
+      "target": "2AEB81",
+      "use": "2AEB78",
+      "meaning": "Return to origin setup.",
+      "bank": "2A"
+    },
+    {
+      "at": "2AEB7D",
+      "width": 2,
+      "target": "2AEBB7",
+      "use": "2AEB78",
+      "meaning": "Return to origin update.",
+      "bank": "2A"
+    },
+    {
+      "at": "2AEB7F",
+      "width": 2,
+      "target": "2AEA90",
+      "use": "2AEB78",
+      "meaning": "Pending state four clears the slot.",
+      "bank": "2A"
+    },
+    {
+      "at": "2AEBD4",
+      "width": 2,
+      "target": "2AEBDA",
+      "use": "2AEBD1",
+      "meaning": "Fixed center approach setup.",
+      "bank": "2A"
+    },
+    {
+      "at": "2AEBD6",
+      "width": 2,
+      "target": "2AEC21",
+      "use": "2AEBD1",
+      "meaning": "Fixed center approach update.",
+      "bank": "2A"
+    },
+    {
+      "at": "2AEBD8",
+      "width": 2,
+      "target": "2AEA90",
+      "use": "2AEBD1",
+      "meaning": "Pending state four clears the slot.",
+      "bank": "2A"
+    },
+    {
+      "at": "2AEA70",
+      "width": 2,
+      "target": "2AEA74",
+      "use": "2AEA69",
+      "meaning": "Advance and test the control marker.",
+      "bank": "2A"
+    },
+    {
+      "at": "2AEA72",
+      "width": 2,
+      "target": "2AEA86",
+      "use": "2AEA69",
+      "meaning": "Wait for a negative parent signal.",
+      "bank": "2A"
+    },
+    {
+      "at": "80FC5C",
+      "width": 2,
+      "target": "80FE54",
+      "use": "80D225",
+      "meaning": "Parent word $FB8E + 2 * $67.",
+      "bank": "80"
+    },
+    {
+      "at": "80FE55",
+      "width": 3,
+      "target": "2ADF28",
+      "use": "80FE54",
+      "meaning": "Long parent operand."
+    },
+    {
+      "at": "2ADF2D",
+      "width": 2,
+      "target": "2ADF35",
+      "use": "2ADF2A",
+      "meaning": "Introduction.",
+      "bank": "2A"
+    },
+    {
+      "at": "2ADF2F",
+      "width": 2,
+      "target": "2AE1B0",
+      "use": "2ADF2A",
+      "meaning": "Active phase.",
+      "bank": "2A"
+    },
+    {
+      "at": "2ADF31",
+      "width": 2,
+      "target": "2AE54E",
+      "use": "2ADF2A",
+      "meaning": "Defeat poll outside these producers.",
+      "bank": "2A"
+    },
+    {
+      "at": "2ADF33",
+      "width": 2,
+      "target": "2AE568",
+      "use": "2ADF2A",
+      "meaning": "Replacement outside these producers.",
+      "bank": "2A"
+    },
+    {
+      "at": "2ADF3A",
+      "width": 2,
+      "target": "2ADF44",
+      "use": "2ADF37",
+      "meaning": "Initial request.",
+      "bank": "2A"
+    },
+    {
+      "at": "2ADF3C",
+      "width": 2,
+      "target": "2ADF85",
+      "use": "2ADF37",
+      "meaning": "Preliminary sequence.",
+      "bank": "2A"
+    },
+    {
+      "at": "2ADF3E",
+      "width": 2,
+      "target": "2AE042",
+      "use": "2ADF37",
+      "meaning": "Fixed-center pairs.",
+      "bank": "2A"
+    },
+    {
+      "at": "2ADF40",
+      "width": 2,
+      "target": "2AE0DE",
+      "use": "2ADF37",
+      "meaning": "Intervening transition.",
+      "bank": "2A"
+    },
+    {
+      "at": "2ADF42",
+      "width": 2,
+      "target": "2AE139",
+      "use": "2ADF37",
+      "meaning": "Marker exchange.",
+      "bank": "2A"
+    },
+    {
+      "at": "2AE047",
+      "width": 2,
+      "target": "2AE04D",
+      "use": "2AE044",
+      "meaning": "Initialize the sequence.",
+      "bank": "2A"
+    },
+    {
+      "at": "2AE049",
+      "width": 2,
+      "target": "2AE083",
+      "use": "2AE044",
+      "meaning": "Request two subtype $0C slots.",
+      "bank": "2A"
+    },
+    {
+      "at": "2AE04B",
+      "width": 2,
+      "target": "2AE0A0",
+      "use": "2AE044",
+      "meaning": "Await the pair.",
+      "bank": "2A"
+    },
+    {
+      "at": "2AE142",
+      "width": 2,
+      "target": "2AE14A",
+      "use": "2AE13B",
+      "meaning": "Start selector two.",
+      "bank": "2A"
+    },
+    {
+      "at": "2AE144",
+      "width": 2,
+      "target": "2AE155",
+      "use": "2AE13B",
+      "meaning": "Produce a subtype-zero child.",
+      "bank": "2A"
+    },
+    {
+      "at": "2AE146",
+      "width": 2,
+      "target": "2AE174",
+      "use": "2AE13B",
+      "meaning": "Await its signal.",
+      "bank": "2A"
+    },
+    {
+      "at": "2AE148",
+      "width": 2,
+      "target": "2AE182",
+      "use": "2AE13B",
+      "meaning": "Timed release.",
+      "bank": "2A"
+    },
+    {
+      "at": "2AE1D3",
+      "width": 2,
+      "target": "2AE1DF",
+      "use": "2AE1C1",
+      "meaning": "Choose an action.",
+      "bank": "2A"
+    },
+    {
+      "at": "2AE1D5",
+      "width": 2,
+      "target": "2AE240",
+      "use": "2AE1C1",
+      "meaning": "Periodic subtype-two path.",
+      "bank": "2A"
+    },
+    {
+      "at": "2AE1D7",
+      "width": 2,
+      "target": "2AE2BF",
+      "use": "2AE1C1",
+      "meaning": "Other action.",
+      "bank": "2A"
+    },
+    {
+      "at": "2AE1D9",
+      "width": 2,
+      "target": "2AE2EF",
+      "use": "2AE1C1",
+      "meaning": "Other action.",
+      "bank": "2A"
+    },
+    {
+      "at": "2AE1DB",
+      "width": 2,
+      "target": "2AE38A",
+      "use": "2AE1C1",
+      "meaning": "Pair-producing actions.",
+      "bank": "2A"
+    },
+    {
+      "at": "2AE1DD",
+      "width": 2,
+      "target": "2AE4EA",
+      "use": "2AE1C1",
+      "meaning": "Different projectile ID $30.",
+      "bank": "2A"
+    },
+    {
+      "at": "2AE245",
+      "width": 2,
+      "target": "2AE249",
+      "use": "2AE242",
+      "meaning": "Initialize the alternation.",
+      "bank": "2A"
+    },
+    {
+      "at": "2AE247",
+      "width": 2,
+      "target": "2AE27F",
+      "use": "2AE242",
+      "meaning": "Call the periodic producer after moving.",
+      "bank": "2A"
+    },
+    {
+      "at": "2AE38F",
+      "width": 2,
+      "target": "2AE39F",
+      "use": "2AE38C",
+      "meaning": "Initial movement.",
+      "bank": "2A"
+    },
+    {
+      "at": "2AE391",
+      "width": 2,
+      "target": "2AE3D7",
+      "use": "2AE38C",
+      "meaning": "Motion update.",
+      "bank": "2A"
+    },
+    {
+      "at": "2AE393",
+      "width": 2,
+      "target": "2AE3FA",
+      "use": "2AE38C",
+      "meaning": "Wait for marker.",
+      "bank": "2A"
+    },
+    {
+      "at": "2AE395",
+      "width": 2,
+      "target": "2AE422",
+      "use": "2AE38C",
+      "meaning": "Request subtype six.",
+      "bank": "2A"
+    },
+    {
+      "at": "2AE397",
+      "width": 2,
+      "target": "2AE456",
+      "use": "2AE38C",
+      "meaning": "Request subtype eight.",
+      "bank": "2A"
+    },
+    {
+      "at": "2AE399",
+      "width": 2,
+      "target": "2AE4A0",
+      "use": "2AE38C",
+      "meaning": "Test exact arrival count.",
+      "bank": "2A"
+    },
+    {
+      "at": "2AE39B",
+      "width": 2,
+      "target": "2AE4BB",
+      "use": "2AE38C",
+      "meaning": "Continue movement.",
+      "bank": "2A"
+    },
+    {
+      "at": "2AE39D",
+      "width": 2,
+      "target": "2AE4DD",
+      "use": "2AE38C",
+      "meaning": "Finish.",
+      "bank": "2A"
+    },
+    {
+      "at": "80CED0",
+      "width": 2,
+      "target": "80D17C",
+      "use": "80CECF",
+      "meaning": "A nonzero gate selects the restricted loop.",
+      "bank": "80"
+    },
+    {
+      "at": "80CED5",
+      "width": 2,
+      "target": "80D15A",
+      "use": "80CED4",
+      "meaning": "Scan from the first physical slot.",
+      "bank": "80"
+    },
+    {
+      "at": "80CEEA",
+      "width": 2,
+      "target": "80D1E3",
+      "use": "80CEE9",
+      "meaning": "Call the restricted pass.",
+      "bank": "80"
+    },
+    {
+      "at": "80CEEF",
+      "width": 2,
+      "target": "80D1C1",
+      "use": "80CEEE",
+      "meaning": "Children created here miss the earlier projectile scan.",
+      "bank": "80"
+    },
+    {
+      "at": "80D167",
+      "width": 2,
+      "target": "80D1AA",
+      "use": "80D166",
+      "meaning": "Save the old coordinates before dispatch.",
+      "bank": "80"
+    },
+    {
+      "at": "80D18B",
+      "width": 2,
+      "target": "80D1B4",
+      "use": "80D18A",
+      "meaning": "Dispatch negative activity without a fresh coordinate snapshot.",
+      "bank": "80"
+    },
+    {
+      "at": "80D194",
+      "width": 3,
+      "target": "00D859",
+      "use": "80D193",
+      "meaning": "Present without advancing the subtype."
+    },
+    {
+      "at": "2AE5AC",
+      "width": 3,
+      "target": "00DB1C",
+      "use": "2AE5AB",
+      "meaning": "Allocation returns M8 X16 with Z indicating success."
+    },
+    {
+      "at": "2AEA5F",
+      "width": 2,
+      "target": "2AEE4D",
+      "use": "2AEA5E",
+      "meaning": "Run common setup.",
+      "bank": "2A"
+    },
+    {
+      "at": "2AEA64",
+      "width": 3,
+      "target": "08C690",
+      "use": "2AEA63",
+      "meaning": "Start selector three. The far service restores DB and P before returning."
+    },
+    {
+      "at": "2AEA6D",
+      "width": 3,
+      "target": "00D859",
+      "use": "2AEA6C",
+      "meaning": "Present after either local return, including a pending retirement."
+    },
+    {
+      "at": "2AEA75",
+      "width": 3,
+      "target": "08C673",
+      "use": "2AEA74",
+      "meaning": "Advance control first, preserving register widths."
+    },
+    {
+      "at": "2AEA91",
+      "width": 3,
+      "target": "00DB67",
+      "use": "2AEA90",
+      "meaning": "Clear this slot on the dispatch after state four was written."
+    },
+    {
+      "at": "2AEAA0",
+      "width": 2,
+      "target": "2AEE4D",
+      "use": "2AEA9F",
+      "meaning": "Run common setup.",
+      "bank": "2A"
+    },
+    {
+      "at": "2AEAAD",
+      "width": 3,
+      "target": "08C690",
+      "use": "2AEAAC",
+      "meaning": "Start selector four without a presentation call here."
+    },
+    {
+      "at": "2AEAC4",
+      "width": 3,
+      "target": "00D859",
+      "use": "2AEAC3",
+      "meaning": "Present on odd ticks."
+    },
+    {
+      "at": "2AEACA",
+      "width": 3,
+      "target": "00D859",
+      "use": "2AEAC9",
+      "meaning": "Present on even ticks."
+    },
+    {
+      "at": "2AEAD9",
+      "width": 2,
+      "target": "2AEE4D",
+      "use": "2AEAD8",
+      "meaning": "Run common setup.",
+      "bank": "2A"
+    },
+    {
+      "at": "2AEAF8",
+      "width": 3,
+      "target": "08C690",
+      "use": "2AEAF7",
+      "meaning": "Start selector four."
+    },
+    {
+      "at": "2AEAFC",
+      "width": 3,
+      "target": "00D859",
+      "use": "2AEAFB",
+      "meaning": "Present immediately without a movement step."
+    },
+    {
+      "at": "2AEB00",
+      "width": 3,
+      "target": "00D9AF",
+      "use": "2AEAFF",
+      "meaning": "Integrate then restore P."
+    },
+    {
+      "at": "2AEB0C",
+      "width": 2,
+      "target": "2AEE73",
+      "use": "2AEB0B",
+      "meaning": "Test parity even on the last movement.",
+      "bank": "2A"
+    },
+    {
+      "at": "2AEB1A",
+      "width": 2,
+      "target": "2AEE4D",
+      "use": "2AEB19",
+      "meaning": "Reset the slot.",
+      "bank": "2A"
+    },
+    {
+      "at": "2AEB34",
+      "width": 2,
+      "target": "2AE5A2",
+      "use": "2AEB33",
+      "meaning": "First independent allocation.",
+      "bank": "2A"
+    },
+    {
+      "at": "2AEB3D",
+      "width": 2,
+      "target": "2AE5A2",
+      "use": "2AEB3C",
+      "meaning": "Attempt the second even if the first failed.",
+      "bank": "2A"
+    },
+    {
+      "at": "2AEB62",
+      "width": 2,
+      "target": "2AE5A2",
+      "use": "2AEB61",
+      "meaning": "Request the negative starting offset with positive speed.",
+      "bank": "2A"
+    },
+    {
+      "at": "2AEB6B",
+      "width": 2,
+      "target": "2AE5A2",
+      "use": "2AEB6A",
+      "meaning": "Request the positive starting offset with negative speed.",
+      "bank": "2A"
+    },
+    {
+      "at": "2AEB82",
+      "width": 2,
+      "target": "2AEE4D",
+      "use": "2AEB81",
+      "meaning": "Run common setup.",
+      "bank": "2A"
+    },
+    {
+      "at": "2AEBB0",
+      "width": 3,
+      "target": "08C690",
+      "use": "2AEBAF",
+      "meaning": "Initialize selector ten."
+    },
+    {
+      "at": "2AEBB4",
+      "width": 3,
+      "target": "00D859",
+      "use": "2AEBB3",
+      "meaning": "Present the initial displaced position."
+    },
+    {
+      "at": "2AEBB8",
+      "width": 3,
+      "target": "00D9AF",
+      "use": "2AEBB7",
+      "meaning": "Integrate before the test."
+    },
+    {
+      "at": "2AEBCD",
+      "width": 2,
+      "target": "2AEE73",
+      "use": "2AEBCC",
+      "meaning": "Apply the same parity rule as the outward mover.",
+      "bank": "2A"
+    },
+    {
+      "at": "2AEE7E",
+      "width": 3,
+      "target": "00D859",
+      "use": "2AEE7D",
+      "meaning": "Tail-call presentation."
+    },
+    {
+      "at": "2AEBDB",
+      "width": 2,
+      "target": "2AEE4D",
+      "use": "2AEBDA",
+      "meaning": "Run common setup.",
+      "bank": "2A"
+    },
+    {
+      "at": "2AEC1A",
+      "width": 3,
+      "target": "08C690",
+      "use": "2AEC19",
+      "meaning": "Start selector zero."
+    },
+    {
+      "at": "2AEC1E",
+      "width": 3,
+      "target": "00D859",
+      "use": "2AEC1D",
+      "meaning": "Present at the displaced X."
+    },
+    {
+      "at": "2AEC22",
+      "width": 3,
+      "target": "00D9AF",
+      "use": "2AEC21",
+      "meaning": "Integrate before the distance test."
+    },
+    {
+      "at": "2AEC49",
+      "width": 3,
+      "target": "00D859",
+      "use": "2AEC48",
+      "meaning": "Present even on the snap visit."
+    },
+    {
+      "at": "2AE08A",
+      "width": 2,
+      "target": "2AE5A2",
+      "use": "2AE089",
+      "meaning": "Request the left side.",
+      "bank": "2A"
+    },
+    {
+      "at": "2AE094",
+      "width": 2,
+      "target": "2AE5A2",
+      "use": "2AE093",
+      "meaning": "Request the right side.",
+      "bank": "2A"
+    },
+    {
+      "at": "2AE0DB",
+      "width": 3,
+      "target": "00D859",
+      "use": "2AE0DA",
+      "meaning": "Present the actor."
+    },
+    {
+      "at": "2AE13F",
+      "width": 3,
+      "target": "00D859",
+      "use": "2AE13E",
+      "meaning": "Present after the selected routine returns."
+    },
+    {
+      "at": "2AE156",
+      "width": 3,
+      "target": "08C673",
+      "use": "2AE155",
+      "meaning": "Advance the parent control timer."
+    },
+    {
+      "at": "2AE160",
+      "width": 3,
+      "target": "00851E",
+      "use": "2AE15F",
+      "meaning": "Queue the control request."
+    },
+    {
+      "at": "2AE16A",
+      "width": 2,
+      "target": "2AE5A2",
+      "use": "2AE169",
+      "meaning": "Attempt the allocation.",
+      "bank": "2A"
+    },
+    {
+      "at": "2AE19A",
+      "width": 3,
+      "target": "00851E",
+      "use": "2AE199",
+      "meaning": "Queue a control request."
+    },
+    {
+      "at": "2AE19F",
+      "width": 3,
+      "target": "08DD02",
+      "use": "2AE19E",
+      "meaning": "Call the player status service."
+    },
+    {
+      "at": "2AE1CD",
+      "width": 3,
+      "target": "08D752",
+      "use": "2AE1CC",
+      "meaning": "JSL direct operand."
+    },
+    {
+      "at": "2AE1D1",
+      "width": 2,
+      "target": "2AE644",
+      "use": "2AE1D0",
+      "meaning": "Continue outside the child producers.",
+      "bank": "2A"
+    },
+    {
+      "at": "2AE280",
+      "width": 3,
+      "target": "29B75A",
+      "use": "2AE27F",
+      "meaning": "Update the parent position."
+    },
+    {
+      "at": "2AE284",
+      "width": 2,
+      "target": "2AE60C",
+      "use": "2AE283",
+      "meaning": "Test the global phase before the subsequent proximity logic.",
+      "bank": "2A"
+    },
+    {
+      "at": "2AE61A",
+      "width": 2,
+      "target": "2AE5A2",
+      "use": "2AE619",
+      "meaning": "Attempt one slot.",
+      "bank": "2A"
+    },
+    {
+      "at": "2AE423",
+      "width": 3,
+      "target": "00D919",
+      "use": "2AE422",
+      "meaning": "Apply the parent's motion."
+    },
+    {
+      "at": "2AE431",
+      "width": 2,
+      "target": "2AE5A2",
+      "use": "2AE430",
+      "meaning": "Request it with parameter zero.",
+      "bank": "2A"
+    },
+    {
+      "at": "2AE440",
+      "width": 3,
+      "target": "08CB42",
+      "use": "2AE43F",
+      "meaning": "Read the random byte."
+    },
+    {
+      "at": "2AE44E",
+      "width": 3,
+      "target": "00851E",
+      "use": "2AE44D",
+      "meaning": "Queue a control request."
+    },
+    {
+      "at": "2AE472",
+      "width": 2,
+      "target": "2AE6BA",
+      "use": "2AE471",
+      "meaning": "Install the parent descriptor.",
+      "bank": "2A"
+    },
+    {
+      "at": "2AE475",
+      "width": 2,
+      "target": "2AE623",
+      "use": "2AE474",
+      "meaning": "Adjust X for side contact.",
+      "bank": "2A"
+    },
+    {
+      "at": "2AE484",
+      "width": 2,
+      "target": "2AE5A2",
+      "use": "2AE483",
+      "meaning": "Request the child with parameter zero.",
+      "bank": "2A"
+    },
+    {
+      "at": "2AE498",
+      "width": 3,
+      "target": "00851E",
+      "use": "2AE497",
+      "meaning": "Queue a control request."
+    },
+    {
+      "at": "2AE4B3",
+      "width": 3,
+      "target": "08C690",
+      "use": "2AE4B2",
+      "meaning": "Reset the control selector."
+    }
+  ],
+  "gaps": [
+    "Static analysis of the supplied USA image. Counts refer to admitted object updates. Gates, allocation order and outside writes can alter elapsed time and completion. No runtime observation establishes that a missed request actually stalls play.",
+    "Parent evidence follows only the specific producers. The scan covers all twelve literal JSR $E5A2 sites in bank $2A. Other indirect producers are not excluded. No specific visual identity is assigned.",
+    "The waiting paths use an unowned global byte. Writes from outside this phase, interrupted lifetimes and slot reuse were not traced. Child positions inherit integer words. The allocator does not explicitly initialize coordinate fractions."
+  ],
+  "id": "x2-pool-fa37-2f",
+  "game": "X2",
+  "title": "Projectile $2F from stage 05 actor $67, paired spawners and completion signals",
+  "summary": "X2 USA maps $80:FA37 ID $2F to seven subtypes through $2A:EA40. The verified external parent is stage $05 placement 50, type 3 ID $67. Its intro sends 13 pairs toward X $0EC0 using a shared down-counter. A later pattern can generate four inward movers, each adding one to the same byte after 16 movement visits. The parent tests equality with two. Neither the parent nor the paired spawners check how many allocations succeeded. The projectile pool itself has no direct stage family."
+}

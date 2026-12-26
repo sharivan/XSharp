@@ -1,0 +1,989 @@
+{
+  "id": "x3-pool-f527-18",
+  "game": "X3",
+  "blocks": [
+    {
+      "at": "80DB07",
+      "m": 8,
+      "x": 8,
+      "role": "Normal scan of forty records, ascending by $20.",
+      "notes": {
+        "80DB09": "Begin at $1818.",
+        "80DB0C": "Use this slot as direct page.",
+        "80DB0D": "Use byte accumulator and indices before checking occupancy.",
+        "80DB11": "Skip an empty record.",
+        "80DB15": "Clear the high bit of the output flag before invoking the controller.",
+        "80DB19": "Double the selector as a byte.",
+        "80DB1B": "Call the word at $F527 plus X in the program bank.",
+        "80DB1E": "Set word accumulator and clear carry for the slot advance.",
+        "80DB24": "The first excluded record is $1D18.",
+        "80DB27": "Continue while the next address is below that limit."
+      },
+      "count": 19
+    },
+    {
+      "at": "80DB2C",
+      "m": 8,
+      "x": 8,
+      "role": "Restricted scan invokes the controller only for negative occupancy bytes.",
+      "notes": {
+        "80DB2E": "Use the same $1818 base.",
+        "80DB36": "Empty records take the common stride.",
+        "80DB38": "A positive record can only reach the output helper.",
+        "80DB3C": "Clear the high bit of +$0E for a running record.",
+        "80DB40": "Compute the doubled selector.",
+        "80DB42": "Resolve the identical $F527 table slot.",
+        "80DB45": "Skip the output-only branch after a controller call."
+      },
+      "count": 14
+    },
+    {
+      "at": "80DB47",
+      "m": 8,
+      "x": 8,
+      "role": "Restricted scan output branch and stride.",
+      "notes": {
+        "80DB49": "A clear high bit suppresses output.",
+        "80DB4B": "Invoke the output helper for a flagged record without advancing its controller.",
+        "80DB52": "Advance D by $20.",
+        "80DB58": "Continue up to the same exclusive $1D18 boundary."
+      },
+      "count": 10
+    },
+    {
+      "at": "01F8B5",
+      "m": 8,
+      "x": 8,
+      "role": "First-update exclusion based on the selector across the whole pool.",
+      "notes": {
+        "01F8B7": "A nonzero initialization byte goes directly to tracking.",
+        "01F8B9": "Count other occupied records with the same +$0A.",
+        "01F8BD": "Test the returned byte length in Y.",
+        "01F8BE": "Zero permits initialization.",
+        "01F8C0": "Tail-call record release for a duplicate, skipping all animation and map work."
+      },
+      "count": 6
+    },
+    {
+      "at": "04D452",
+      "m": 8,
+      "x": 8,
+      "role": "Duplicate scan compares the whole occupancy word and excludes D from its count.",
+      "notes": {
+        "04D452": "A, X and Y are widened.",
+        "04D457": "Start with the first effect record.",
+        "04D45A": "Test offsets +$00 and +$01 together.",
+        "04D45D": "Skip a zero word.",
+        "04D464": "Only the selector byte is compared. No subtype, distance or owner test occurs.",
+        "04D46B": "Write a matching address at scratch offset Y before the self check.",
+        "04D46F": "Save D for comparison.",
+        "04D475": "Matching D does not contribute to the returned length.",
+        "04D477": "Count each other match by two bytes.",
+        "04D47F": "Stop before $1D18.",
+        "04D484": "Return both widths to byte mode."
+      },
+      "count": 26
+    },
+    {
+      "at": "01F8C4",
+      "m": 8,
+      "x": 8,
+      "role": "Initialize the unique record and return before any tracking.",
+      "notes": {
+        "01F8C4": "Mark initialization complete.",
+        "01F8CA": "Copy the byte at $7F8229 into this slot.",
+        "01F8CC": "Clear the local byte at +$12.",
+        "01F8D0": "Set the previous player action to $FF.",
+        "01F8D4": "Set +$16 to $2B.",
+        "01F8D8": "Start sequence $03.",
+        "01F8DC": "End the initialization tick."
+      },
+      "count": 11
+    },
+    {
+      "at": "01F8DD",
+      "m": 8,
+      "x": 8,
+      "role": "Snap the position, borrow two bytes outside the record for a map sample, then test action $04.",
+      "notes": {
+        "01F8DD": "REP #$21 widens A and clears carry. X remains eight bits.",
+        "01F8E2": "Copy the integer player X word.",
+        "01F8E7": "Add eight to player Y with the carry cleared above.",
+        "01F8EA": "Round down to a multiple of sixteen after the bias.",
+        "01F8EF": "Read D+$29 and D+$2A, beyond the $20-byte record.",
+        "01F8F1": "Preserve both bytes on the stack.",
+        "01F8F5": "The temporary little-endian word means X offset zero and Y offset eight.",
+        "01F8F7": "Read the map collision byte via the signed offsets at D+$29 and D+$2A.",
+        "01F8FB": "Retain the low result byte in X while restoring A.",
+        "01F8FD": "Restore both borrowed bytes before every exit from the sample.",
+        "01F901": "Test exactly $0E.",
+        "01F903": "A differing collision value only updates remembered player action.",
+        "01F90A": "Try the second action when the first fails.",
+        "01F90E": "An unchanged $04 can spawn a child.",
+        "01F910": "A new $04 starts the movement sequence."
+      },
+      "count": 24
+    },
+    {
+      "at": "01F912",
+      "m": 8,
+      "x": 8,
+      "role": "Action $02 has its own equality check against the saved action.",
+      "notes": {
+        "01F917": "Try $14 on a mismatch.",
+        "01F91B": "A repeated $02 can spawn a child.",
+        "01F91D": "A change to $02 restarts the movement sequence even after $04."
+      },
+      "count": 6
+    },
+    {
+      "at": "01F91F",
+      "m": 8,
+      "x": 8,
+      "role": "Action $14 follows the same transition policy.",
+      "notes": {
+        "01F924": "A mismatch falls through to the zero-action test.",
+        "01F928": "A repeated $14 follows the sustained path.",
+        "01F92A": "A change to $14 restarts the movement sequence."
+      },
+      "count": 6
+    },
+    {
+      "at": "01F92C",
+      "m": 8,
+      "x": 8,
+      "role": "With action zero, choose the transition, completion, loop or start path.",
+      "notes": {
+        "01F92F": "Unhandled nonzero actions only update the saved byte.",
+        "01F933": "A nonzero prior action requests the transition to zero.",
+        "01F939": "Local mode $04 requires a completion check first.",
+        "01F93D": "A nonzero counter selects ordinary animation advance.",
+        "01F93F": "With the counter clear, begin sequence $04."
+      },
+      "count": 10
+    },
+    {
+      "at": "01F941",
+      "m": 8,
+      "x": 8,
+      "role": "Submit the visible record and remember player action. Hidden updates enter at $F950.",
+      "notes": {
+        "01F943": "BIT copies bit six of $09E9 to V.",
+        "01F946": "Keep $25 if V is clear.",
+        "01F948": "Otherwise use $65.",
+        "01F94A": "Store the selected attribute byte.",
+        "01F94C": "Submit the current record to the same output helper as the restricted scan.",
+        "01F953": "Remember the current action even after an unsupported action or surface value.",
+        "01F955": "Return through the long-call bridge."
+      },
+      "count": 9
+    },
+    {
+      "at": "01F956",
+      "m": 8,
+      "x": 8,
+      "role": "Begin the zero-action loop.",
+      "notes": {
+        "01F956": "Clear the local mode.",
+        "01F958": "Increment the byte counter.",
+        "01F95C": "Select sequence $04.",
+        "01F960": "Continue to output."
+      },
+      "count": 5
+    },
+    {
+      "at": "01F962",
+      "m": 8,
+      "x": 8,
+      "role": "Continue the current zero-action sequence.",
+      "notes": {
+        "01F962": "Advance the animation.",
+        "01F966": "Continue to output."
+      },
+      "count": 2
+    },
+    {
+      "at": "01F968",
+      "m": 8,
+      "x": 8,
+      "role": "Begin movement on a recognized action change.",
+      "notes": {
+        "01F96A": "Store local mode $02.",
+        "01F96C": "Increment the byte counter.",
+        "01F970": "Select sequence $03.",
+        "01F974": "Continue to output."
+      },
+      "count": 6
+    },
+    {
+      "at": "01F976",
+      "m": 8,
+      "x": 8,
+      "role": "Gate child creation on the global low two counter bits.",
+      "notes": {
+        "01F979": "Test $09CC modulo four.",
+        "01F97B": "Skip allocation for three of the four residues.",
+        "01F97D": "Attempt one independent effect slot.",
+        "01F980": "Advance animation whether or not allocation succeeded.",
+        "01F984": "Continue to output."
+      },
+      "count": 6
+    },
+    {
+      "at": "01F986",
+      "m": 8,
+      "x": 8,
+      "role": "Switch to action zero from any saved nonzero action.",
+      "notes": {
+        "01F988": "Set mode $04.",
+        "01F98A": "Increment the byte counter.",
+        "01F98E": "Start sequence $05.",
+        "01F992": "Continue to output."
+      },
+      "count": 6
+    },
+    {
+      "at": "01F994",
+      "m": 8,
+      "x": 8,
+      "role": "Check the sign of the animation flag before advancing sequence $05.",
+      "notes": {
+        "01F996": "A clear high bit leaves the local fields intact.",
+        "01F998": "Reset the mode on completion.",
+        "01F99A": "Reset the counter so the next unchanged zero action can begin sequence $04.",
+        "01F99C": "Advance once on either branch.",
+        "01F9A0": "Continue to output."
+      },
+      "count": 6
+    },
+    {
+      "at": "01F9A2",
+      "m": 8,
+      "x": 8,
+      "role": "Ask for a free effect slot.",
+      "notes": {
+        "01F9A2": "Search the $1818 pool, returning a word index and byte accumulator."
+      },
+      "count": 1
+    },
+    {
+      "at": "01F9A6",
+      "m": 8,
+      "x": 16,
+      "role": "Populate a selector $0C child with subtype $83 and randomized horizontal displacement.",
+      "notes": {
+        "01F9A6": "Failure skips all writes and random generation.",
+        "01F9A8": "Increment occupancy in the chosen record.",
+        "01F9AD": "Write selector $0C for the same pool.",
+        "01F9B2": "Write subtype $83.",
+        "01F9B5": "Widen A and clear carry.",
+        "01F9B9": "Add sixteen to the snapped parent Y.",
+        "01F9BC": "Write the child integer Y.",
+        "01F9BF": "Request a random word after successful allocation.",
+        "01F9C3": "Retain the low nibble.",
+        "01F9C6": "Save the displacement in absolute scratch, outside direct page.",
+        "01F9CC": "Subtract eight from the parent X.",
+        "01F9D0": "Add zero through fifteen with fresh carry.",
+        "01F9D3": "Store child integer X in the inclusive range parent X minus eight through parent X plus seven, modulo $10000.",
+        "01F9D6": "Restore byte accumulator."
+      },
+      "count": 20
+    },
+    {
+      "at": "01F9D8",
+      "m": 8,
+      "x": 16,
+      "role": "Common return for success and pool exhaustion.",
+      "notes": {
+        "01F9D8": "Narrow X and Y before RTS."
+      },
+      "count": 2
+    },
+    {
+      "at": "02D859",
+      "m": 8,
+      "x": 8,
+      "role": "Search the entire small-effect pool for the first free word.",
+      "notes": {
+        "02D859": "Widen both registers before the word occupancy test.",
+        "02D85B": "Begin at $1818 irrespective of the caller slot.",
+        "02D861": "On a zero word return X and set Z.",
+        "02D865": "Step $20 bytes.",
+        "02D869": "Stop at the exclusive address $1D18.",
+        "02D86E": "Only A returns to byte mode.",
+        "02D870": "A nonzero result signals exhaustion."
+      },
+      "count": 13
+    },
+    {
+      "at": "02D8C1",
+      "m": 16,
+      "x": 16,
+      "role": "Success returns Z set and X at a free record.",
+      "notes": {
+        "02D8C1": "SEP #$22 sets M and Z while leaving X sixteen bits."
+      },
+      "count": 2
+    },
+    {
+      "at": "04BE35",
+      "m": 16,
+      "x": 16,
+      "role": "Update the random state once after a successful allocation.",
+      "notes": {
+        "04BE35": "Preserve the caller widths and status.",
+        "04BE38": "Read the prior word.",
+        "04BE3D": "Add the original after doubling, modulo $10000.",
+        "04BE40": "Exchange the product bytes.",
+        "04BE43": "Copy the high product byte to $09D7.",
+        "04BE47": "Add the old low state byte with fresh carry.",
+        "04BE4A": "Return the new low state byte in A low.",
+        "04BE4D": "Restore status for the word mask at the call site."
+      },
+      "count": 13
+    },
+    {
+      "at": "04BE4E",
+      "m": 16,
+      "x": 16,
+      "role": "Return to the child initializer.",
+      "notes": {
+        "04BE4E": "The caller uses just the low four bits."
+      },
+      "count": 1
+    },
+    {
+      "at": "04BE4F",
+      "m": 16,
+      "x": 8,
+      "role": "Collision lookup wrapper.",
+      "notes": {
+        "04BE4F": "Pass the current slot through the direct page.",
+        "04BE52": "Return the masked byte in the word accumulator."
+      },
+      "count": 2
+    },
+    {
+      "at": "04BE53",
+      "m": 16,
+      "x": 8,
+      "role": "Preserve caller registers, then make the source slot accessible as X.",
+      "notes": {
+        "04BE53": "Preserve D.",
+        "04BE54": "Preserve X at the caller width.",
+        "04BE55": "Preserve the width flags.",
+        "04BE59": "Use the slot base as a word index.",
+        "04BE5D": "Install direct page zero for scratch.",
+        "04BE60": "Enter the signed offset path."
+      },
+      "count": 10
+    },
+    {
+      "at": "04BE69",
+      "m": 8,
+      "x": 16,
+      "role": "Compute the probe from two signed byte offsets and index the level collision table.",
+      "notes": {
+        "04BE6B": "Load the signed X adjustment from the borrowed byte.",
+        "04BE6F": "Use $FF as the sign extension when negative.",
+        "04BE72": "Add the offset to the low X byte.",
+        "04BE78": "Carry into the high byte with the sign extension.",
+        "04BE7E": "Load the signed Y adjustment, here positive eight.",
+        "04BE82": "Negative values would use $FF in the upper byte.",
+        "04BE85": "Add the offset to the low Y byte.",
+        "04BE8B": "Keep the aligned low Y byte separately.",
+        "04BE8F": "Carry into the high Y byte.",
+        "04BE99": "Convert the X in-cell remainder to one-based form.",
+        "04BEA0": "Convert the Y in-cell remainder likewise.",
+        "04BEA5": "Perform the map index calculation.",
+        "04BEA8": "Load the map word at $7E2800 plus X.",
+        "04BEAC": "Use this word as the byte offset for the next read.",
+        "04BEAD": "Copy the low address from $09C2.",
+        "04BEB2": "Copy the bank byte and following byte from $09C4.",
+        "04BEB7": "Read the collision entry through the long pointer at scratch $10.",
+        "04BEB9": "Keep only the low byte.",
+        "04BEBC": "Restore the widths saved before REP."
+      },
+      "count": 42
+    },
+    {
+      "at": "04BEBD",
+      "m": 16,
+      "x": 8,
+      "role": "Restore the caller index and direct page before returning to the wrapper.",
+      "notes": {
+        "04BEBD": "Pull the saved byte X.",
+        "04BEBE": "Recover the slot base."
+      },
+      "count": 3
+    },
+    {
+      "at": "80F5EB",
+      "m": 8,
+      "x": 8,
+      "role": "The child has a distinct controller selected by the same table.",
+      "notes": {
+        "80F5EB": "Call the effect controller at $01:F62B for selector $0C.",
+        "80F5EF": "Return to the scanning loop."
+      },
+      "count": 2
+    },
+    {
+      "at": "02D928",
+      "m": 8,
+      "x": 8,
+      "role": "Duplicate disposal clears three words.",
+      "notes": {
+        "02D92A": "Clear occupancy and initialization together.",
+        "02D92C": "Clear both local state bytes.",
+        "02D92E": "Clear the two output and animation flag bytes.",
+        "02D932": "Return directly to the caller of the rejected record."
+      },
+      "count": 6
+    },
+    {
+      "at": "04BF2F",
+      "m": 16,
+      "x": 16,
+      "role": "Map a signed-offset probe to a word offset in the level cell map.",
+      "notes": {
+        "04BF32": "Point scratch $10 at $7E:E800.",
+        "04BF3B": "Extract a row within the 256-pixel region.",
+        "04BF3E": "Scale by two for 32 bytes per row.",
+        "04BF49": "Convert the low X byte to an even column offset.",
+        "04BF4D": "Combine the column and row offsets.",
+        "04BF54": "Retain five region X bits.",
+        "04BF5B": "Isolate five region Y bits before dividing by eight.",
+        "04BF62": "Combine the region coordinates as 32 times Y plus X.",
+        "04BF65": "Read the region number through the scratch pointer.",
+        "04BF67": "Keep the low byte.",
+        "04BF6C": "Scale the number by $200 using XBA then ASL.",
+        "04BF6E": "Add the within-region offset.",
+        "04BF70": "Return this word-sized index in X."
+      },
+      "count": 38
+    },
+    {
+      "at": "01F62B",
+      "m": 8,
+      "x": 8,
+      "role": "Confirm the child initial sequence and the first subtype branches.",
+      "notes": {
+        "01F62D": "An initialized child follows its existing update path.",
+        "01F63F": "Give the child its own +$16 value of $1A.",
+        "01F643": "Use the low nibble of $83 for sequence $03.",
+        "01F645": "Initialize the child animation.",
+        "01F64D": "Bit one is set in $83.",
+        "01F653": "Bit six is clear in $83.",
+        "01F655": "Bit seven routes the new child to $F666."
+      },
+      "count": 19
+    },
+    {
+      "at": "80F627",
+      "m": 8,
+      "x": 8,
+      "role": "Long-call bridge in bank $80, mirrored in bank zero.",
+      "notes": {
+        "80F627": "Enter the controller in bank $01.",
+        "80F62B": "Return to the calling pool scan."
+      },
+      "count": 2
+    }
+  ],
+  "fields": [
+    {
+      "base": "Current slot at D",
+      "offset": "+$00",
+      "size": 1,
+      "meaning": "Occupancy byte. The ordinary scan accepts any nonzero value. The restricted scan calls the controller only with bit seven set.",
+      "refs": [
+        "80DB0F",
+        "80DB34",
+        "02D92A"
+      ]
+    },
+    {
+      "base": "Current slot at D",
+      "offset": "+$01",
+      "size": 1,
+      "meaning": "Zero requests duplicate detection before first initialization. A nonzero byte selects tracking.",
+      "refs": [
+        "01F8B5",
+        "01F8C4"
+      ]
+    },
+    {
+      "base": "Current slot at D",
+      "offset": "+$02",
+      "size": 1,
+      "meaning": "Local mode. Zero for the idle loop, two for movement and four for the transition to action zero.",
+      "refs": [
+        "01F935",
+        "01F956",
+        "01F96A",
+        "01F988",
+        "01F998"
+      ]
+    },
+    {
+      "base": "Current slot at D",
+      "offset": "+$03",
+      "size": 1,
+      "meaning": "Byte loop counter incremented on sequence starts, tested for zero and cleared on completion of the transition.",
+      "refs": [
+        "01F93B",
+        "01F958",
+        "01F96C",
+        "01F98A",
+        "01F99A"
+      ]
+    },
+    {
+      "base": "Current slot at D",
+      "offset": "+$05",
+      "size": 2,
+      "meaning": "Integer X copied from the player, also used as the origin for a randomized child position.",
+      "refs": [
+        "01F8E2",
+        "01F9C9"
+      ]
+    },
+    {
+      "base": "Current slot at D",
+      "offset": "+$08",
+      "size": 2,
+      "meaning": "Integer Y rounded to the nearest multiple of sixteen by adding eight and masking.",
+      "refs": [
+        "01F8ED",
+        "01F9B7"
+      ]
+    },
+    {
+      "base": "Current slot at D",
+      "offset": "+$0A",
+      "size": 1,
+      "meaning": "Pool-specific effect selector. Also the only identity test used for duplicate suppression.",
+      "refs": [
+        "80DB17",
+        "80DB3E",
+        "04D464"
+      ]
+    },
+    {
+      "base": "Current slot at D",
+      "offset": "+$0E",
+      "size": 1,
+      "meaning": "Output flag. The scan clears bit seven before controller dispatch.",
+      "refs": [
+        "80DB15",
+        "80DB3C",
+        "80DB47"
+      ]
+    },
+    {
+      "base": "Current slot at D",
+      "offset": "+$0F",
+      "size": 1,
+      "meaning": "Sign bit gates the end of local transition mode four.",
+      "refs": [
+        "01F994"
+      ]
+    },
+    {
+      "base": "Current slot at D",
+      "offset": "+$11",
+      "size": 1,
+      "meaning": "Attribute byte selected from $25 and $65 according to player bit six.",
+      "refs": [
+        "01F94A"
+      ]
+    },
+    {
+      "base": "Current slot at D",
+      "offset": "+$12",
+      "size": 1,
+      "meaning": "Zeroed on initialization.",
+      "refs": [
+        "01F8CC"
+      ]
+    },
+    {
+      "base": "Current slot at D",
+      "offset": "+$16",
+      "size": 1,
+      "meaning": "Initialized to $2B before starting sequence three.",
+      "refs": [
+        "01F8D4"
+      ]
+    },
+    {
+      "base": "Current slot at D",
+      "offset": "+$18",
+      "size": 1,
+      "meaning": "Slot byte loaded from $7F8229 on initialization.",
+      "refs": [
+        "01F8CA"
+      ]
+    },
+    {
+      "base": "Current slot at D",
+      "offset": "+$1F",
+      "size": 1,
+      "meaning": "Saved player action. Set to $FF at initialization and updated even on frames with no output call.",
+      "refs": [
+        "01F8D0",
+        "01F90C",
+        "01F919",
+        "01F926",
+        "01F931",
+        "01F953"
+      ]
+    },
+    {
+      "base": "Adjacent storage at D",
+      "offset": "+$29",
+      "size": 2,
+      "meaning": "Signed probe offsets. These addresses alias the next $20-byte slot at +$09 and +$0A, or $1D21 and $1D22 from the final slot. The old word is pushed, replaced by $0800 and restored around the synchronous call.",
+      "refs": [
+        "01F8EF",
+        "01F8F5",
+        "04BE6B",
+        "04BE7E",
+        "01F8FD"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$09DA",
+      "size": 1,
+      "meaning": "Player action byte. Three nonzero values receive movement handling. Zero has a separate transition.",
+      "refs": [
+        "01F907",
+        "01F914",
+        "01F921",
+        "01F92C",
+        "01F950"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$09DD",
+      "size": 2,
+      "meaning": "Player integer X.",
+      "refs": [
+        "01F8DF"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$09E0",
+      "size": 2,
+      "meaning": "Player integer Y.",
+      "refs": [
+        "01F8E4"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$09E9",
+      "size": 1,
+      "meaning": "Bit six selects the output attribute.",
+      "refs": [
+        "01F943"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$09CC",
+      "size": 1,
+      "meaning": "Low two bits must be zero to attempt child creation on a sustained movement action.",
+      "refs": [
+        "01F976"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$09D6",
+      "size": 2,
+      "meaning": "Random generator state updated only when a child slot is found on this path.",
+      "refs": [
+        "04BE38",
+        "04BE3D",
+        "04BE43",
+        "04BE47",
+        "04BE4A"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$09C2",
+      "size": 3,
+      "meaning": "Address and bank of the level collision table copied to scratch before the indexed read.",
+      "refs": [
+        "04BEAD",
+        "04BEB2",
+        "04BEB7"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$0000",
+      "size": 2,
+      "meaning": "Temporary random displacement. The independent duplicate scan uses this area for its list of matching slot addresses.",
+      "refs": [
+        "01F9C6",
+        "01F9D0",
+        "04D46B"
+      ]
+    },
+    {
+      "base": "Allocated effect at X",
+      "offset": "+$00",
+      "size": 1,
+      "meaning": "The first empty word found by the allocator receives a byte occupancy increment.",
+      "refs": [
+        "02D85E",
+        "01F9A8"
+      ]
+    },
+    {
+      "base": "Allocated effect at X",
+      "offset": "+$0A",
+      "size": 1,
+      "meaning": "Child selector $0C in the $F527 table.",
+      "refs": [
+        "01F9AD"
+      ]
+    },
+    {
+      "base": "Allocated effect at X",
+      "offset": "+$0B",
+      "size": 1,
+      "meaning": "Parameter $83 selects the low nibble as sequence and provides upper control flags.",
+      "refs": [
+        "01F9B2",
+        "01F641",
+        "01F64B",
+        "01F651"
+      ]
+    },
+    {
+      "base": "Allocated effect at X",
+      "offset": "+$05",
+      "size": 2,
+      "meaning": "Integer child X. No fraction or parent link is written by the initializer.",
+      "refs": [
+        "01F9D3"
+      ]
+    },
+    {
+      "base": "Allocated effect at X",
+      "offset": "+$08",
+      "size": 2,
+      "meaning": "Integer child Y sixteen below the snapped position.",
+      "refs": [
+        "01F9BC"
+      ]
+    }
+  ],
+  "pointers": [
+    {
+      "at": "80DB4C",
+      "bank": "02",
+      "width": 3,
+      "target": "02D636",
+      "use": "80DB4B",
+      "meaning": "Invoke the output helper for a flagged record without advancing its controller."
+    },
+    {
+      "at": "01F8BA",
+      "bank": "04",
+      "width": 3,
+      "target": "04D452",
+      "use": "01F8B9",
+      "meaning": "Count other occupied records with the same +$0A."
+    },
+    {
+      "at": "01F8C1",
+      "bank": "02",
+      "width": 3,
+      "target": "02D928",
+      "use": "01F8C0",
+      "meaning": "Tail-call record release for a duplicate, skipping all animation and map work."
+    },
+    {
+      "at": "01F8D9",
+      "bank": "04",
+      "width": 3,
+      "target": "04B967",
+      "use": "01F8D8",
+      "meaning": "Start sequence $03."
+    },
+    {
+      "at": "01F8F8",
+      "bank": "04",
+      "width": 3,
+      "target": "04BE4F",
+      "use": "01F8F7",
+      "meaning": "Read the map collision byte via the signed offsets at D+$29 and D+$2A."
+    },
+    {
+      "at": "01F94D",
+      "bank": "02",
+      "width": 3,
+      "target": "02D636",
+      "use": "01F94C",
+      "meaning": "Submit the current record to the same output helper as the restricted scan."
+    },
+    {
+      "at": "01F95D",
+      "bank": "04",
+      "width": 3,
+      "target": "04B967",
+      "use": "01F95C",
+      "meaning": "Select sequence $04."
+    },
+    {
+      "at": "01F963",
+      "bank": "04",
+      "width": 3,
+      "target": "04B94A",
+      "use": "01F962",
+      "meaning": "Advance the animation."
+    },
+    {
+      "at": "01F971",
+      "bank": "04",
+      "width": 3,
+      "target": "04B967",
+      "use": "01F970",
+      "meaning": "Select sequence $03."
+    },
+    {
+      "at": "01F97E",
+      "bank": "01",
+      "width": 2,
+      "target": "01F9A2",
+      "use": "01F97D",
+      "meaning": "Attempt one independent effect slot."
+    },
+    {
+      "at": "01F981",
+      "bank": "04",
+      "width": 3,
+      "target": "04B94A",
+      "use": "01F980",
+      "meaning": "Advance animation whether or not allocation succeeded."
+    },
+    {
+      "at": "01F98F",
+      "bank": "04",
+      "width": 3,
+      "target": "04B967",
+      "use": "01F98E",
+      "meaning": "Start sequence $05."
+    },
+    {
+      "at": "01F99D",
+      "bank": "04",
+      "width": 3,
+      "target": "04B94A",
+      "use": "01F99C",
+      "meaning": "Advance once on either branch."
+    },
+    {
+      "at": "01F9A3",
+      "bank": "02",
+      "width": 3,
+      "target": "02D859",
+      "use": "01F9A2",
+      "meaning": "Search the $1818 pool, returning a word index and byte accumulator."
+    },
+    {
+      "at": "01F9C0",
+      "bank": "04",
+      "width": 3,
+      "target": "04BE35",
+      "use": "01F9BF",
+      "meaning": "Request a random word after successful allocation."
+    },
+    {
+      "at": "04BE50",
+      "bank": "04",
+      "width": 2,
+      "target": "04BE53",
+      "use": "04BE4F",
+      "meaning": "Pass the current slot through the direct page."
+    },
+    {
+      "at": "04BEA6",
+      "bank": "04",
+      "width": 2,
+      "target": "04BF2F",
+      "use": "04BEA5",
+      "meaning": "Perform the map index calculation."
+    },
+    {
+      "at": "80F53F",
+      "bank": "80",
+      "width": 2,
+      "target": "80F5EB",
+      "use": "80DB1B",
+      "meaning": "Child ID $0C, at byte displacement $18 within the same effect table."
+    },
+    {
+      "at": "80F5EC",
+      "bank": "01",
+      "width": 3,
+      "target": "01F62B",
+      "use": "80F5EB",
+      "meaning": "Call the effect controller at $01:F62B for selector $0C."
+    },
+    {
+      "at": "01F646",
+      "bank": "04",
+      "width": 3,
+      "target": "04B967",
+      "use": "01F645",
+      "meaning": "Initialize the child animation."
+    },
+    {
+      "at": "80F557",
+      "bank": "80",
+      "width": 2,
+      "target": "80F627",
+      "use": "80DB1B",
+      "meaning": "Selector $18 uses byte offset $30 from $F527 in the current program bank."
+    },
+    {
+      "at": "80F557",
+      "bank": "80",
+      "width": 2,
+      "target": "80F627",
+      "use": "80DB42",
+      "meaning": "Selector $18 uses byte offset $30 from $F527 in the current program bank."
+    },
+    {
+      "at": "80F628",
+      "bank": "01",
+      "width": 3,
+      "target": "01F8B5",
+      "use": "80F627",
+      "meaning": "Enter the controller in bank $01."
+    }
+  ],
+  "title": "Player-aligned effect at the water surface",
+  "summary": "X3 USA SHA-1 B226F7EC59283B05C1E276E2F433893F45027CAC. Both scans of the 32-byte effect pool use selector $18 through $80:F557 and $80:F627. The first update rejects duplicate IDs and initializes animation. Later updates follow the player, sample the map one half-tile below a snapped Y coordinate and gate animation and child creation on collision value $0E. Player action transitions select sequences. Sustained actions $04, $02 or $14 attempt a separate selector $0C every fourth counter value. XSharp names the sampled value WATER_SURFACE.",
+  "sources": [
+    "EnemyExtractor/RomImage.cs",
+    "docs/levels/native-level-animation.md",
+    "XSharpShared/Engine/Collision/CollisionData.cs"
+  ],
+  "gaps": [
+    "The supplied placement tuples contain zero type 1 entries with ID $18. The producer of this particular controller is unresolved. Identical numeric IDs in other pools do not establish its origin.",
+    "The water-surface label follows the XSharp collision enum. The routine itself checks the numeric material. No stage-specific scene or visible result has been verified.",
+    "A missed surface still records player action, so a return with an unchanged qualifying action can immediately take the sustained path. No retirement on a missed sample or explicit owner link appears here. External removal conditions remain untraced.",
+    "The child initialization is followed through its first subtype branches. Its subsequent independent lifetime, the animation streams and the output helper internals are outside this review."
+  ]
+}

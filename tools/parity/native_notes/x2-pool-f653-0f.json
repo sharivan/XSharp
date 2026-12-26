@@ -1,0 +1,1239 @@
+{
+  "id": "x2-pool-f653-0f",
+  "game": "X2",
+  "title": "Hanged Reploid support and eight-update motion cycle",
+  "summary": "Small-slot ID $0F is allocated by the X2 Hanged Reploid. Its child starts 20 pixels above the parent, moves four pixels upward per update and resets its integer Y every eighth move before drawing. The parent reads the remaining count to choose the child X position. The support has no direct placements, independent expiry or local release. The parent holds the address and can clear it.",
+  "sources": [
+    "docs/parity/native-code/x2/x2-actor-hanged-reploid.md",
+    "docs/enemies/native/review/X2-HangedReploid.md",
+    "docs/parity/native-code/x2/x2-service-08c690.md",
+    "XSharp/Engine/Entities/CameraEventSpawner.cs",
+    "XSharp.Enemies.X2/Enemies/Functional/HangedReploid.cs",
+    "XSharp.Enemies.X2/Enemies/Functional/HangedReploidControl.cs",
+    "XSharp.Enemies.X2/Enemies/Functional/HangedReploidMotion.cs",
+    "XSharp.Enemies.X2/X2ActorDispatcher.cs",
+    "XSharp.Tests/HangedReploidDamageTests.cs",
+    "XSharp.Tests/HangedReploidMotionTests.cs",
+    "XSharp.LevelSandbox/Assets/Levels/X2/01.xlevel"
+  ],
+  "blocks": [
+    {
+      "at": "80D008",
+      "m": 8,
+      "x": 8,
+      "count": 12,
+      "role": "Visit occupied small slots in increasing direct-page order.",
+      "notes": {
+        "80D008": "This listing uses the bank $80 mirror of bank $00. First direct page $1818.",
+        "80D00E": "Normalize both widths before testing each slot.",
+        "80D012": "Skip zero. The ordinary pass accepts either sign for a nonzero activation byte.",
+        "80D016": "Remove bit 7 of the previous visibility value before updating.",
+        "80D01C": "The byte ID is doubled to index the program-bank word table at $F653."
+      }
+    },
+    {
+      "at": "80D01F",
+      "m": 8,
+      "x": 8,
+      "count": 7,
+      "role": "Advance after a small-slot return.",
+      "notes": {
+        "80D01F": "Word A and clear carry independently of the incoming index width. No use of X until after SEP.",
+        "80D028": "The last of 40 slots begins at $1CF8. $1D18 is exclusive."
+      }
+    },
+    {
+      "at": "80D02D",
+      "m": 8,
+      "x": 8,
+      "count": 14,
+      "role": "Use the restricted scan for the same pool.",
+      "notes": {
+        "80D037": "An empty slot is skipped.",
+        "80D039": "Nonnegative occupied slots bypass the controller. Only an activation byte with bit 7 set reaches the call.",
+        "80D043": "Use the same word directory and skip the redraw path after the call."
+      }
+    },
+    {
+      "at": "80D048",
+      "m": 8,
+      "x": 8,
+      "count": 3,
+      "role": "Redraw selected positive slots without updating.",
+      "notes": {
+        "80D04A": "Test visibility bit 7. A clear bit skips even the inner draw.",
+        "80D04C": "The draw service does not call the controller."
+      }
+    },
+    {
+      "at": "80D050",
+      "m": 8,
+      "x": 8,
+      "count": 7,
+      "role": "Advance the restricted pass.",
+      "notes": {
+        "80D050": "Normalize word A and clear carry before adding $20. Either index width works.",
+        "80D059": "Loop to the direct-page transfer or finish with byte registers."
+      }
+    },
+    {
+      "at": "80F726",
+      "m": 8,
+      "x": 8,
+      "count": 2,
+      "role": "Call across banks and return to the near scan.",
+      "notes": {
+        "80F726": "The explicit long operand selects the small-slot update in bank $01.",
+        "80F72A": "Both initialization and the tail draw return here. The near return is independent of width."
+      }
+    },
+    {
+      "at": "01ECFB",
+      "m": 8,
+      "x": 8,
+      "count": 2,
+      "role": "Select initialization or periodic motion by even offset.",
+      "notes": {
+        "01ECFB": "The small-slot pass sets M8/X8 before indexing the phase byte.",
+        "01ECFD": "Two program-bank words select the observed paths. The next controller begins at $01:ED44."
+      }
+    },
+    {
+      "at": "00DA97",
+      "m": 8,
+      "x": 8,
+      "count": 13,
+      "role": "Allocate a small slot for the parent.",
+      "notes": {
+        "00DA9F": "First zero leading word wins. The scan does not reserve it automatically.",
+        "00DAAA": "Fail after 40 slots at stride $20.",
+        "00DAAE": "M8/X16 with Z clear and X at $1D18, beyond the pool."
+      }
+    },
+    {
+      "at": "00DAFF",
+      "m": 16,
+      "x": 16,
+      "count": 2,
+      "role": "Return a successful slot address.",
+      "notes": {
+        "00DAFF": "Set Z and M8 without narrowing the address in X."
+      }
+    },
+    {
+      "at": "01ED04",
+      "m": 8,
+      "x": 8,
+      "count": 17,
+      "role": "Store the Y origin and set up an eight-update cycle.",
+      "notes": {
+        "01ED06": "The parent supplied integer Y minus twenty at child +$08.",
+        "01ED08": "Save it at +$1A. This field is an anchor here, despite serving as horizontal velocity in other controllers.",
+        "01ED0D": "Vertical step is $0400 in 8.8 fixed point. The motion helper subtracts it.",
+        "01ED13": "Seed the local eight-count cycle.",
+        "01ED17": "Set the selector family to $0D.",
+        "01ED1B": "Request selector $12. $08:C690 uses PHP and PLP to return with the calling widths.",
+        "01ED21": "Queue offset four for the later draw.",
+        "01ED25": "Use phase two next time. The initial return does not move the object or enqueue it for drawing."
+      }
+    },
+    {
+      "at": "01ED28",
+      "m": 8,
+      "x": 8,
+      "count": 8,
+      "role": "Move upward first, then decrement the remaining count.",
+      "notes": {
+        "01ED28": "$00:DA02 preserves status and subtracts +$1C from the three-byte Y coordinate at +$07.",
+        "01ED2E": "Nonzero skips the reset. The first seven post-move positions are 4 through 28 pixels above the anchor.",
+        "01ED32": "The eighth update reloads eight. The intermediate position 32 pixels above the anchor is replaced before drawing.",
+        "01ED38": "Write only the integer word. The original fractional byte stays unchanged because every delta is an integer."
+      }
+    },
+    {
+      "at": "01ED3A",
+      "m": 16,
+      "x": 8,
+      "count": 3,
+      "role": "Advance the pose and return through the draw service.",
+      "notes": {
+        "01ED3A": "On the reset path M16 reaches SEP. The taken branch arrives with M8. Both use X8.",
+        "01ED3C": "Advance the current pose once. Y wrap does not restart the pose.",
+        "01ED40": "Tail transfer to the inner camera test. A failed test clears visibility, leaving the slot active. There is no child call to linked retirement."
+      }
+    },
+    {
+      "at": "00D859",
+      "m": 8,
+      "x": 8,
+      "count": 18,
+      "role": "Gate drawing with the inner camera window.",
+      "notes": {
+        "00D865": "The horizontal word difference plus 32 must be below 320 unsigned.",
+        "00D874": "The vertical difference plus 16 must be below 256 unsigned.",
+        "00D87B": "Outside either bound only the visibility byte is cleared. The next small-slot pass can still update this effect."
+      }
+    },
+    {
+      "at": "00D87E",
+      "m": 16,
+      "x": 8,
+      "count": 8,
+      "role": "Select the draw queue for a visible support.",
+      "notes": {
+        "00D882": "Write $81 to the visibility byte.",
+        "00D886": "Read queue offset four for this child after selecting byte widths.",
+        "00D88C": "Dispatch by byte offset in a word table. The child returns through this path directly to the bridge."
+      }
+    },
+    {
+      "at": "80D211",
+      "m": 8,
+      "x": 8,
+      "count": 12,
+      "role": "Resolve the distinct parent through the type 3 table.",
+      "notes": {
+        "80D211": "The normal $40-byte actor pass saves coordinates before switching back to byte A.",
+        "80D21B": "The restricted pass can enter here directly with M8.",
+        "80D225": "The type 3 ID is doubled separately from small-slot ID $0F."
+      }
+    },
+    {
+      "at": "80FCB3",
+      "m": 8,
+      "x": 8,
+      "count": 2,
+      "role": "Call the type 3 owner.",
+      "notes": {
+        "80FCB3": "The bank $01 handler keeps a link to an independently scheduled small slot."
+      }
+    },
+    {
+      "at": "01BDE2",
+      "m": 8,
+      "x": 8,
+      "count": 2,
+      "role": "Locate the parent initialization and live update.",
+      "notes": {
+        "01BDE4": "The parent phase is an even offset into its own table."
+      }
+    },
+    {
+      "at": "01BE0F",
+      "m": 8,
+      "x": 8,
+      "count": 9,
+      "role": "Initialize the horizontal anchor and prepare action zero.",
+      "notes": {
+        "01BE13": "Cache the parent integer X at +$38.",
+        "01BE1C": "Clear the parent action and substep so the first active update requests support."
+      }
+    },
+    {
+      "at": "01BE21",
+      "m": 8,
+      "x": 8,
+      "count": 9,
+      "role": "Run an action before testing parent retirement.",
+      "notes": {
+        "01BE25": "Refresh the parent acceleration byte.",
+        "01BE2A": "Dispatch by even action offset. The first two entries create and position the support.",
+        "01BE2D": "The close-distance release can return X16, while the other action paths can return X8. This JSL has fixed width and the pose service preserves status. The next camera test also tolerates either X width.",
+        "01BE35": "The outer test can retire the owner even on the update when the allocation succeeded.",
+        "01BE37": "The inner draw test is separate from the outer retirement window."
+      }
+    },
+    {
+      "at": "01BE3B",
+      "m": 8,
+      "x": 8,
+      "count": 5,
+      "role": "Clear a linked child before forcing the parent exit.",
+      "notes": {
+        "01BE3B": "Release the stored small-slot address first. The helper saves incoming status, handling X8 and X16.",
+        "01BE40": "Select phase four and action four, overriding the result of the preceding action."
+      }
+    },
+    {
+      "at": "01BE4F",
+      "m": 8,
+      "x": 8,
+      "count": 1,
+      "role": "Try to reserve a small slot.",
+      "notes": {
+        "01BE4F": "The first-word scan returns M8/X16 on both paths. The BNE at $01:BE53 sees wide indices."
+      }
+    },
+    {
+      "at": "01BE53",
+      "m": 8,
+      "x": 16,
+      "count": 30,
+      "role": "Activate the child and give it its initial coordinates.",
+      "notes": {
+        "01BE53": "Failure jumps to the width reset. The parent remains in action zero for another attempt if still active.",
+        "01BE59": "Keep the 16-bit child address in the parent. No reciprocal parent field is installed.",
+        "01BE5D": "Activation one qualifies for the normal small-slot pass. Its sign is clear.",
+        "01BE62": "Assign ID $0F. The parent leaves +$0B untouched and the child does not read a subtype.",
+        "01BE67": "Copy +$11 and +$18 from the parent.",
+        "01BE6F": "Clear the three child phase bytes and +$1E. The child will write +$1F itself.",
+        "01BE7F": "Copy only integer X. The allocator leaves the previous subpixel bytes in place.",
+        "01BE88": "Set child integer Y to parent Y minus 20.",
+        "01BE8F": "D is still the parent. Restart its selector one. Its saved flags restore X16 after the call.",
+        "01BE95": "Only success changes the action to two.",
+        "01BE97": "Both branches normalize the index width before RTS."
+      }
+    },
+    {
+      "at": "01BE9A",
+      "m": 8,
+      "x": 8,
+      "count": 15,
+      "role": "Use the child countdown to choose the support X position.",
+      "notes": {
+        "01BE9E": "Use the low seven bits of the parent frame as an unscaled byte offset.",
+        "01BEA5": "Add the word at DB:$C308 + offset to the anchor. The verified offsets 0, 2 and 4 give +1, 0 and -1 respectively.",
+        "01BEAA": "Read the saved child address with 16-bit X.",
+        "01BEAC": "The word spans the end of the child record. Masking retains only the last byte, the countdown.",
+        "01BEB5": "Values zero through four choose the fixed horizontal anchor. Values five through eight choose the newly updated parent X.",
+        "01BEB9": "Both choices share the same child X write."
+      }
+    },
+    {
+      "at": "01BEBB",
+      "m": 16,
+      "x": 16,
+      "count": 2,
+      "role": "Install the selected support position before the proximity and hit tests.",
+      "notes": {
+        "01BEBB": "Use the original parent anchor on the low-count branch.",
+        "01BEBD": "Overwrite only the integer child X. Integer Y remains under child control."
+      }
+    },
+    {
+      "at": "01C2AC",
+      "m": 8,
+      "x": 8,
+      "count": 8,
+      "role": "Remove the support through the parent link.",
+      "notes": {
+        "01C2AF": "Read the word address stored by the parent. There is no ID or backlink validation here.",
+        "01C2B1": "A zero link makes this helper a no-op.",
+        "01C2B3": "Zero both words covering child bytes zero through three, making the leading word available for reuse.",
+        "01C2B9": "Zero the parent link. The child visibility byte and coordinates are not cleared.",
+        "01C2BB": "Restore the incoming status and widths."
+      }
+    },
+    {
+      "at": "01C2BC",
+      "m": 8,
+      "x": 8,
+      "count": 1,
+      "role": "Return to the parent after restoring status.",
+      "notes": {
+        "01C2BC": "The outside-camera caller used M8/X8. The near return itself is width independent."
+      }
+    },
+    {
+      "at": "00DA02",
+      "m": 8,
+      "x": 8,
+      "count": 13,
+      "role": "Subtract signed vertical velocity from the three-byte position.",
+      "notes": {
+        "00DA05": "The low word combines the Y fraction and low integer byte.",
+        "00DA08": "Subtract the 8.8 step with no incoming borrow.",
+        "00DA0E": "Inspect the sign byte without disturbing carry.",
+        "00DA14": "Subtract the borrow from the high position byte. This is the path for $0400.",
+        "00DA18": "Restore caller flags and widths."
+      }
+    },
+    {
+      "at": "00DA19",
+      "m": 8,
+      "x": 8,
+      "count": 1,
+      "role": "Return from the nonnegative step.",
+      "notes": {
+        "00DA19": "For this support the saved caller widths are M8/X8."
+      }
+    },
+    {
+      "at": "00DA1A",
+      "m": 8,
+      "x": 8,
+      "count": 4,
+      "role": "Propagate sign and borrow for a negative step.",
+      "notes": {
+        "00DA1A": "A negative step extends through $FF. This alternate path is not selected by the fixed support step."
+      }
+    },
+    {
+      "at": "00DA21",
+      "m": 8,
+      "x": 8,
+      "count": 1,
+      "role": "Return after the negative step.",
+      "notes": {
+        "00DA21": "PLP already restored the caller widths."
+      }
+    },
+    {
+      "at": "00D8DA",
+      "m": 8,
+      "x": 8,
+      "count": 11,
+      "role": "Append the active slot address if the draw queue has space.",
+      "notes": {
+        "00D8DF": "The queue accepts 32 entries. When full, return without clearing the visibility set at $00:D882.",
+        "00D8E6": "The queue stores direct page addresses at $07C0 plus twice the entry count.",
+        "00D8EB": "Increment the entry count with byte A. Both paths return M8/X8 to the original bridge."
+      }
+    },
+    {
+      "at": "01BDED",
+      "m": 8,
+      "x": 8,
+      "count": 15,
+      "role": "Initialize the hanging owner on its own first update.",
+      "notes": {
+        "01BDED": "The ordinary actor initializer selects phase two and prepares the motion fields.",
+        "01BDF3": "Keep the initial parent attributes for restoration before actions.",
+        "01BE0B": "Set parent selector one. The separate small child is first requested during the live dispatch."
+      }
+    },
+    {
+      "at": "01BEC0",
+      "m": 16,
+      "x": 16,
+      "count": 34,
+      "role": "Handle release conditions after writing the support X.",
+      "notes": {
+        "01BEC6": "Calculate absolute horizontal distance with 16-bit wrap.",
+        "01BECF": "Distances below 16 release the parent before checking any weapon zone.",
+        "01BED6": "At 64 and beyond bypass the one-time alert.",
+        "01BEE0": "Change the parent selector while retaining the link.",
+        "01BEEA": "Parent zone zero checks the support region. A nonzero result selects release. There is no damage call from the small child.",
+        "01BEF1": "Zone two selects action six on a hit.",
+        "01BEF8": "Zone four selects action eight on a hit.",
+        "01BEFF": "Zone six can choose a separate death phase.",
+        "01BF08": "Clear the attribute mask on the nonlethal response."
+      }
+    },
+    {
+      "at": "01BF0C",
+      "m": 8,
+      "x": 8,
+      "count": 9,
+      "role": "Schedule the intact parent death path.",
+      "notes": {
+        "01BF0E": "Set parent phase four. Its action zero later unlinks the child.",
+        "01BF12": "Restore the ordinary contact descriptor for the remainder of the update."
+      }
+    },
+    {
+      "at": "01BF1F",
+      "m": 16,
+      "x": 16,
+      "count": 7,
+      "role": "Schedule release while leaving the link in place.",
+      "notes": {
+        "01BF1F": "Distance arrives M16/X16. A hit arrives M8/X8. SEP normalizes A but not X. The next selector preserves either index width.",
+        "01BF27": "Select action four and clear the step. The immediate transition does not clear the support."
+      }
+    },
+    {
+      "at": "01BF2E",
+      "m": 8,
+      "x": 8,
+      "count": 4,
+      "role": "Route the head hit to action six.",
+      "notes": {
+        "01BF2E": "Its later body initialization calls the unlink helper."
+      }
+    },
+    {
+      "at": "01BF35",
+      "m": 8,
+      "x": 8,
+      "count": 4,
+      "role": "Route the body hit to action eight.",
+      "notes": {
+        "01BF35": "The surviving head uses separate substeps and may retain the support until a later unlink."
+      }
+    },
+    {
+      "at": "01C298",
+      "m": 8,
+      "x": 8,
+      "count": 9,
+      "role": "Select a parent hit descriptor by byte offset.",
+      "notes": {
+        "01C29E": "Use DB=$06 and offset zero for the support region. The parent controls this check independently of the support position.",
+        "01C2A5": "The player weapon service returns its result in A. The following SEP restores byte widths without changing Z or N."
+      }
+    },
+    {
+      "at": "01BF7E",
+      "m": 8,
+      "x": 8,
+      "count": 7,
+      "role": "Release the child on the body path.",
+      "notes": {
+        "01BF7E": "Clear the linked slot before assigning eight HP to the released parent.",
+        "01BF89": "Set the next body step."
+      }
+    },
+    {
+      "at": "01C0A3",
+      "m": 8,
+      "x": 8,
+      "count": 1,
+      "role": "Release the child on the headless path.",
+      "notes": {
+        "01C0A3": "Unlink the child before the corresponding effect request."
+      }
+    },
+    {
+      "at": "01C114",
+      "m": 8,
+      "x": 8,
+      "count": 9,
+      "role": "Release the child on a surviving head transition.",
+      "notes": {
+        "01C11A": "The helper is also called with M16. It restores these widths, so the following SEP explicitly returns A to byte mode."
+      }
+    },
+    {
+      "at": "01C126",
+      "m": 8,
+      "x": 8,
+      "count": 4,
+      "role": "Release the child before the alternate head step.",
+      "notes": {
+        "01C126": "Select step $0C after the common clear."
+      }
+    },
+    {
+      "at": "01C18F",
+      "m": 8,
+      "x": 8,
+      "count": 1,
+      "role": "Unlink at a head cleanup site.",
+      "notes": {
+        "01C18F": "The helper safely skips a zero link."
+      }
+    },
+    {
+      "at": "01C1DD",
+      "m": 8,
+      "x": 8,
+      "count": 1,
+      "role": "Unlink at the other head cleanup site.",
+      "notes": {
+        "01C1DD": "This cleanup also tests the saved link before clearing."
+      }
+    },
+    {
+      "at": "01C27B",
+      "m": 8,
+      "x": 8,
+      "count": 1,
+      "role": "Unlink at the intact death entry.",
+      "notes": {
+        "01C27B": "Unlinking precedes other effect allocations on this path."
+      }
+    },
+    {
+      "at": "80CEE4",
+      "m": 8,
+      "x": 8,
+      "count": 4,
+      "role": "Select the parent update pass before the later small-slot pass.",
+      "notes": {
+        "80CEE7": "Zero $1F27 calls the ordinary $40-byte scan. Nonzero uses the restricted path."
+      }
+    },
+    {
+      "at": "80CEEE",
+      "m": 8,
+      "x": 8,
+      "count": 1,
+      "role": "Run the ordinary enemy pass.",
+      "notes": {
+        "80CEEE": "This can allocate a support before the small-slot selection at $CF2F later in the same scheduler path."
+      }
+    },
+    {
+      "at": "80CEF1",
+      "m": 8,
+      "x": 8,
+      "count": 1,
+      "role": "Continue after the parent scan.",
+      "notes": {
+        "80CEF1": "The intervening weapon and camera services precede the independently gated small-slot pass."
+      }
+    },
+    {
+      "at": "80CF2F",
+      "m": 8,
+      "x": 8,
+      "count": 4,
+      "role": "Select whether small objects can run normally.",
+      "notes": {
+        "80CF32": "A zero $1F29 permits a positive child activation byte to run on this pass.",
+        "80CF34": "Otherwise the restricted pass can redraw without decrementing the child countdown."
+      }
+    },
+    {
+      "at": "80CF39",
+      "m": 8,
+      "x": 8,
+      "count": 1,
+      "role": "Call the ordinary small-slot loop.",
+      "notes": {
+        "80CF39": "The child reads its current local state even when allocated earlier in the same scheduler pass."
+      }
+    },
+    {
+      "at": "80CF3C",
+      "m": 8,
+      "x": 8,
+      "count": 1,
+      "role": "Continue to the next pool.",
+      "notes": {
+        "80CF3C": "The next controller table is gated separately."
+      }
+    }
+  ],
+  "fields": [
+    {
+      "base": "Small support D",
+      "offset": "+$00",
+      "size": 1,
+      "meaning": "Activation is one for a normal successful allocation. Bit 7 is clear so the restricted pass skips its motion. The parent clears the first word to release it.",
+      "refs": [
+        "01BE5D",
+        "80D010",
+        "80D039",
+        "01C2B3"
+      ]
+    },
+    {
+      "base": "Small support D",
+      "offset": "+$01",
+      "size": 1,
+      "meaning": "The parent writes zero. Initialization sets two for the cyclic motion phase.",
+      "refs": [
+        "01BE6F",
+        "01ECFB",
+        "01ED25"
+      ]
+    },
+    {
+      "base": "Small support D",
+      "offset": "+$02",
+      "size": 2,
+      "meaning": "Two additional child state bytes cleared during setup and release. The child does not dispatch on either.",
+      "refs": [
+        "01BE72",
+        "01BE75",
+        "01C2B6"
+      ]
+    },
+    {
+      "base": "Small support D",
+      "offset": "+$05",
+      "size": 2,
+      "meaning": "Child integer X supplied by the parent and refreshed during sway. The child has no local horizontal integration.",
+      "refs": [
+        "01BE7F",
+        "01BEBD",
+        "00D85C"
+      ]
+    },
+    {
+      "base": "Small support D",
+      "offset": "+$07",
+      "size": 3,
+      "meaning": "Fraction then integer Y. The parent copies integer Y minus 20. Every child step subtracts 1024 subpixels and wrap restores just the integer part.",
+      "refs": [
+        "01BE88",
+        "01ED06",
+        "00DA05",
+        "00DA0A",
+        "00DA16",
+        "01ED38"
+      ]
+    },
+    {
+      "base": "Small support D",
+      "offset": "+$0A",
+      "size": 1,
+      "meaning": "ID $0F selects this support only in the $F653 pool. No parameter byte is required.",
+      "refs": [
+        "01BE62",
+        "80D018",
+        "80D03F"
+      ]
+    },
+    {
+      "base": "Small support D",
+      "offset": "+$0E",
+      "size": 1,
+      "meaning": "Visibility bit 7 clears on dispatch. An accepted inner camera test sets $81 even if no queue entry remains.",
+      "refs": [
+        "80D016",
+        "80D03D",
+        "00D87B",
+        "00D882"
+      ]
+    },
+    {
+      "base": "Small support D",
+      "offset": "+$11",
+      "size": 1,
+      "meaning": "Attribute byte copied once from the parent.",
+      "refs": [
+        "01BE65",
+        "01BE67"
+      ]
+    },
+    {
+      "base": "Small support D",
+      "offset": "+$12",
+      "size": 1,
+      "meaning": "Draw queue byte offset four.",
+      "refs": [
+        "01ED21",
+        "00D886"
+      ]
+    },
+    {
+      "base": "Small support D",
+      "offset": "+$16",
+      "size": 1,
+      "meaning": "Selector family $0D, requested with pose $12 on initialization.",
+      "refs": [
+        "01ED17",
+        "01ED1B"
+      ]
+    },
+    {
+      "base": "Small support D",
+      "offset": "+$18",
+      "size": 1,
+      "meaning": "One parent metadata byte copied on allocation.",
+      "refs": [
+        "01BE6A",
+        "01BE6C"
+      ]
+    },
+    {
+      "base": "Small support D",
+      "offset": "+$1A",
+      "size": 2,
+      "meaning": "Integer Y of the first update, restored after every eight active motions.",
+      "refs": [
+        "01ED08",
+        "01ED36"
+      ]
+    },
+    {
+      "base": "Small support D",
+      "offset": "+$1C",
+      "size": 2,
+      "meaning": "Signed step $0400 applied with subtraction. The support moves upward.",
+      "refs": [
+        "01ED0D",
+        "00DA08",
+        "00DA0E"
+      ]
+    },
+    {
+      "base": "Small support D",
+      "offset": "+$1E",
+      "size": 1,
+      "meaning": "Cleared by the parent. The neighboring countdown is initialized in the child.",
+      "refs": [
+        "01BE78"
+      ]
+    },
+    {
+      "base": "Small support D",
+      "offset": "+$1F",
+      "size": 1,
+      "meaning": "Countdown observed by the parent with a word read and low-byte mask. Reset to eight on the same update that decrements it to zero.",
+      "refs": [
+        "01ED13",
+        "01ED2C",
+        "01ED32",
+        "01BEAC",
+        "01BEAF"
+      ]
+    },
+    {
+      "base": "Hanged Reploid D",
+      "offset": "+$02",
+      "size": 1,
+      "meaning": "Action zero requests support and success alone advances it to two. The outer camera exit can override this value to four.",
+      "refs": [
+        "01BE1C",
+        "01BE28",
+        "01BE95",
+        "01BE42"
+      ]
+    },
+    {
+      "base": "Hanged Reploid D",
+      "offset": "+$36",
+      "size": 2,
+      "meaning": "One-way child slot address. No ownership test at release.",
+      "refs": [
+        "01BE59",
+        "01BEAA",
+        "01C2AF",
+        "01C2B9"
+      ]
+    },
+    {
+      "base": "Hanged Reploid D",
+      "offset": "+$38",
+      "size": 2,
+      "meaning": "Parent anchor X, also used as the child X when its count is below five.",
+      "refs": [
+        "01BE13",
+        "01BEA2",
+        "01BEBB"
+      ]
+    },
+    {
+      "base": "Shared WRAM",
+      "offset": "$00EB",
+      "size": 1,
+      "meaning": "Count of addresses in the selected 32-word draw queue at $07C0.",
+      "refs": [
+        "00D8DA",
+        "00D8E6",
+        "00D8EB"
+      ]
+    }
+  ],
+  "pointers": [
+    {
+      "at": "80D04D",
+      "width": 3,
+      "bank": "00",
+      "target": "00D859",
+      "use": "80D04C",
+      "meaning": "The draw service does not call the controller."
+    },
+    {
+      "at": "80F727",
+      "width": 3,
+      "bank": "01",
+      "target": "01ECFB",
+      "use": "80F726",
+      "meaning": "The explicit long operand selects the small-slot update in bank $01."
+    },
+    {
+      "at": "01ED1C",
+      "width": 3,
+      "bank": "08",
+      "target": "08C690",
+      "use": "01ED1B",
+      "meaning": "Request selector $12. $08:C690 uses PHP and PLP to return with the calling widths."
+    },
+    {
+      "at": "01ED29",
+      "width": 3,
+      "bank": "00",
+      "target": "00DA02",
+      "use": "01ED28",
+      "meaning": "$00:DA02 preserves status and subtracts +$1C from the three-byte Y coordinate at +$07."
+    },
+    {
+      "at": "01ED3D",
+      "width": 3,
+      "bank": "08",
+      "target": "08C673",
+      "use": "01ED3C",
+      "meaning": "Advance the current pose once. Y wrap does not restart the pose."
+    },
+    {
+      "at": "01ED41",
+      "width": 3,
+      "bank": "00",
+      "target": "00D859",
+      "use": "01ED40",
+      "meaning": "Tail transfer to the inner camera test. A failed test clears visibility, leaving the slot active. There is no child call to linked retirement."
+    },
+    {
+      "at": "80FCB4",
+      "width": 3,
+      "bank": "01",
+      "target": "01BDE2",
+      "use": "80FCB3",
+      "meaning": "The bank $01 handler keeps a link to an independently scheduled small slot."
+    },
+    {
+      "at": "01BE26",
+      "width": 2,
+      "bank": "01",
+      "target": "01C2F6",
+      "use": "01BE25",
+      "meaning": "Refresh the parent acceleration byte."
+    },
+    {
+      "at": "01BE2E",
+      "width": 3,
+      "bank": "08",
+      "target": "08C673",
+      "use": "01BE2D",
+      "meaning": "The close-distance release can return X16, while the other action paths can return X8. This JSL has fixed width and the pose service preserves status. The next camera test also tolerates either X width."
+    },
+    {
+      "at": "01BE32",
+      "width": 3,
+      "bank": "00",
+      "target": "00D813",
+      "use": "01BE31",
+      "meaning": "Run an action before testing parent retirement."
+    },
+    {
+      "at": "01BE38",
+      "width": 3,
+      "bank": "00",
+      "target": "00D859",
+      "use": "01BE37",
+      "meaning": "The inner draw test is separate from the outer retirement window."
+    },
+    {
+      "at": "01BE3C",
+      "width": 2,
+      "bank": "01",
+      "target": "01C2AC",
+      "use": "01BE3B",
+      "meaning": "Release the stored small-slot address first. The helper saves incoming status, handling X8 and X16."
+    },
+    {
+      "at": "01BE50",
+      "width": 3,
+      "bank": "00",
+      "target": "00DA97",
+      "use": "01BE4F",
+      "meaning": "The first-word scan returns M8/X16 on both paths. The BNE at $01:BE53 sees wide indices."
+    },
+    {
+      "at": "01BE90",
+      "width": 3,
+      "bank": "08",
+      "target": "08C690",
+      "use": "01BE8F",
+      "meaning": "D is still the parent. Restart its selector one. Its saved flags restore X16 after the call."
+    },
+    {
+      "at": "01BDEE",
+      "width": 3,
+      "bank": "00",
+      "target": "00DA22",
+      "use": "01BDED",
+      "meaning": "The ordinary actor initializer selects phase two and prepares the motion fields."
+    },
+    {
+      "at": "01BE0C",
+      "width": 3,
+      "bank": "08",
+      "target": "08C690",
+      "use": "01BE0B",
+      "meaning": "Set parent selector one. The separate small child is first requested during the live dispatch."
+    },
+    {
+      "at": "01BEE1",
+      "width": 3,
+      "bank": "08",
+      "target": "08C690",
+      "use": "01BEE0",
+      "meaning": "Change the parent selector while retaining the link."
+    },
+    {
+      "at": "01BEEB",
+      "width": 2,
+      "bank": "01",
+      "target": "01C298",
+      "use": "01BEEA",
+      "meaning": "Parent zone zero checks the support region. A nonzero result selects release. There is no damage call from the small child."
+    },
+    {
+      "at": "01BEF2",
+      "width": 2,
+      "bank": "01",
+      "target": "01C298",
+      "use": "01BEF1",
+      "meaning": "Zone two selects action six on a hit."
+    },
+    {
+      "at": "01BEF9",
+      "width": 2,
+      "bank": "01",
+      "target": "01C298",
+      "use": "01BEF8",
+      "meaning": "Zone four selects action eight on a hit."
+    },
+    {
+      "at": "01BF00",
+      "width": 2,
+      "bank": "01",
+      "target": "01C298",
+      "use": "01BEFF",
+      "meaning": "Zone six can choose a separate death phase."
+    },
+    {
+      "at": "01BF1B",
+      "width": 3,
+      "bank": "08",
+      "target": "08D752",
+      "use": "01BF1A",
+      "meaning": "Schedule the intact parent death path."
+    },
+    {
+      "at": "01BF24",
+      "width": 3,
+      "bank": "08",
+      "target": "08C690",
+      "use": "01BF23",
+      "meaning": "Schedule release while leaving the link in place."
+    },
+    {
+      "at": "01C2A6",
+      "width": 3,
+      "bank": "08",
+      "target": "08D79A",
+      "use": "01C2A5",
+      "meaning": "The player weapon service returns its result in A. The following SEP restores byte widths without changing Z or N."
+    },
+    {
+      "at": "01BF7F",
+      "width": 2,
+      "bank": "01",
+      "target": "01C2AC",
+      "use": "01BF7E",
+      "meaning": "Clear the linked slot before assigning eight HP to the released parent."
+    },
+    {
+      "at": "01C0A4",
+      "width": 2,
+      "bank": "01",
+      "target": "01C2AC",
+      "use": "01C0A3",
+      "meaning": "Unlink the child before the corresponding effect request."
+    },
+    {
+      "at": "01C11B",
+      "width": 2,
+      "bank": "01",
+      "target": "01C2AC",
+      "use": "01C11A",
+      "meaning": "The helper is also called with M16. It restores these widths, so the following SEP explicitly returns A to byte mode."
+    },
+    {
+      "at": "01C127",
+      "width": 2,
+      "bank": "01",
+      "target": "01C2AC",
+      "use": "01C126",
+      "meaning": "Select step $0C after the common clear."
+    },
+    {
+      "at": "01C190",
+      "width": 2,
+      "bank": "01",
+      "target": "01C2AC",
+      "use": "01C18F",
+      "meaning": "The helper safely skips a zero link."
+    },
+    {
+      "at": "01C1DE",
+      "width": 2,
+      "bank": "01",
+      "target": "01C2AC",
+      "use": "01C1DD",
+      "meaning": "This cleanup also tests the saved link before clearing."
+    },
+    {
+      "at": "01C27C",
+      "width": 2,
+      "bank": "01",
+      "target": "01C2AC",
+      "use": "01C27B",
+      "meaning": "Unlinking precedes other effect allocations on this path."
+    },
+    {
+      "at": "80CEEA",
+      "width": 2,
+      "bank": "80",
+      "target": "80D1E3",
+      "use": "80CEE9",
+      "meaning": "Select the parent update pass before the later small-slot pass."
+    },
+    {
+      "at": "80CEEF",
+      "width": 2,
+      "bank": "80",
+      "target": "80D1C1",
+      "use": "80CEEE",
+      "meaning": "This can allocate a support before the small-slot selection at $CF2F later in the same scheduler path."
+    },
+    {
+      "at": "80CF35",
+      "width": 2,
+      "bank": "80",
+      "target": "80D02D",
+      "use": "80CF34",
+      "meaning": "Otherwise the restricted pass can redraw without decrementing the child countdown."
+    },
+    {
+      "at": "80CF3A",
+      "width": 2,
+      "bank": "80",
+      "target": "80D008",
+      "use": "80CF39",
+      "meaning": "The child reads its current local state even when allocated earlier in the same scheduler pass."
+    },
+    {
+      "at": "80F671",
+      "width": 2,
+      "bank": "80",
+      "target": "80F726",
+      "use": "80D01C",
+      "meaning": "Ordinary scan. Word at $F653 + 2*$0F selects this same-bank bridge."
+    },
+    {
+      "at": "80F671",
+      "width": 2,
+      "bank": "80",
+      "target": "80F726",
+      "use": "80D043",
+      "meaning": "Restricted scan. Word at $F653 + 2*$0F selects this same-bank bridge."
+    },
+    {
+      "at": "01ED00",
+      "width": 2,
+      "bank": "01",
+      "target": "01ED04",
+      "use": "01ECFD",
+      "meaning": "Phase $00 snapshots Y and configures the slot."
+    },
+    {
+      "at": "01ED02",
+      "width": 2,
+      "bank": "01",
+      "target": "01ED28",
+      "use": "01ECFD",
+      "meaning": "Phase $02 moves and periodically resets integer Y."
+    },
+    {
+      "at": "80FBB0",
+      "width": 2,
+      "bank": "80",
+      "target": "80FCB3",
+      "use": "80D225",
+      "meaning": "Type 3 ID $11 at $FB8E + $22 reaches the Hanged Reploid."
+    },
+    {
+      "at": "01BE45",
+      "width": 2,
+      "bank": "01",
+      "target": "01BE4F",
+      "use": "01BE2A",
+      "meaning": "Action zero requests a free small slot."
+    },
+    {
+      "at": "01BE47",
+      "width": 2,
+      "bank": "01",
+      "target": "01BE9A",
+      "use": "01BE2A",
+      "meaning": "Action two uses the child countdown to choose X."
+    },
+    {
+      "at": "01BE49",
+      "width": 2,
+      "bank": "01",
+      "target": "01BF3C",
+      "use": "01BE2A",
+      "meaning": "Action four dispatches the released body."
+    },
+    {
+      "at": "01BE4B",
+      "width": 2,
+      "bank": "01",
+      "target": "01C08D",
+      "use": "01BE2A",
+      "meaning": "Action six dispatches the headless body."
+    },
+    {
+      "at": "01BE4D",
+      "width": 2,
+      "bank": "01",
+      "target": "01C0EE",
+      "use": "01BE2A",
+      "meaning": "Action eight dispatches the remaining head."
+    },
+    {
+      "at": "01BDE7",
+      "width": 2,
+      "bank": "01",
+      "target": "01BDED",
+      "use": "01BDE4",
+      "meaning": "The parent initializes."
+    },
+    {
+      "at": "01BDE9",
+      "width": 2,
+      "bank": "01",
+      "target": "01BE21",
+      "use": "01BDE4",
+      "meaning": "The live parent dispatches support and other actions."
+    },
+    {
+      "at": "01BDEB",
+      "width": 2,
+      "bank": "01",
+      "target": "01C270",
+      "use": "01BDE4",
+      "meaning": "The parent death phase has its own subdispatch."
+    },
+    {
+      "at": "00D893",
+      "width": 2,
+      "bank": "00",
+      "target": "00D8DA",
+      "use": "00D88C",
+      "meaning": "Draw offset four selects the third near word in the queue dispatch table."
+    },
+    {
+      "at": "01BEA6",
+      "width": 2,
+      "bank": "06",
+      "target": "06C308",
+      "use": "01BEA5",
+      "meaning": "Parent sway displacement table. DB=$06 and a byte offset from the masked frame field."
+    },
+    {
+      "at": "01C29F",
+      "width": 2,
+      "bank": "06",
+      "target": "06C2D8",
+      "use": "01C29E",
+      "meaning": "Parent weapon-hit descriptors, selected by even offset with DB=$06."
+    }
+  ],
+  "gaps": [
+    "All 13 X2 event streams and the packaged native rows have zero direct type 1 placements of $0F. There are 15 type 3 placements of $11, all stage $01, all parameter zero. The first is row 2 at (373,872). The static link proves an allocation route. Which parents receive a free slot in play was not observed.",
+    "The parent tests the child count before the later small-slot pass in the ordinary scheduler. With both running continuously, counts 8,7,6,5 choose the swaying parent X and 4,3,2,1 choose its anchor. That gives four and four writes per cycle. Under a restricted pass or delayed initialization this relationship may stall. The parent reads no child ID before using +$36.",
+    "The prior Hanged Reploid listing leaves the support actor open. Its $01:BE53 row labels the branch X8. Both returns from $00:DA97 are X16. The branch has a fixed one-byte displacement, so the corrected width affects interpretation of the handoff without changing its target.",
+    "HangedReploid waits on the first update, then HangedReploidMotion.Advance promotes zero to two without consulting the availability of a support slot. The reviewed host code models the support hit region, sway and release. No corresponding independently moving $0F child, eight-count cycle or retry on a full support pool was found there. X2ActorDispatcher uses the same pool size for other effects. The parent and projectile tests do not establish support occupancy or draw timing.",
+    "No new emulator or Studio execution was performed. The analysis follows CPU state, command selectors and slot addresses only. Dynamic allocation order, visibility and any effect of stale fractional bytes remain unverified."
+  ]
+}

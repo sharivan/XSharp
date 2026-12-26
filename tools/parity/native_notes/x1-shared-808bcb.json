@@ -1,0 +1,1876 @@
+{
+  "id": "x1-shared-808bcb",
+  "game": "X1",
+  "title": "Seven-channel HDMA reset, pause backup and deferred reactivation",
+  "summary": "X1 USA 1.0 (header $00, headerless SHA-1 449a00631208fbcc8d58209e66d0d488674b7fb1). The eight sampled JSR instructions use program bank $80 and the little-endian word $8BCB. The byte-mode service has no register parameters. It clears the seven enable bytes at $0AA1 + 7*i, then writes zero directly to HDMAEN. All six payload bytes per record survive. The cached mask at $00C3 and the channel registers also survive. No instruction changes A, X, Y, D, DBR or any status bit, including carry. An ordinary eligible NMI rebuilds the mask from the flags. Its alternate offset $04 can rebuild the mask without writing HDMAEN. The pause helper instead saves 49 bytes, clears both flag and mode, then later restores the bytes without directly enabling HDMA. XSharp X1PauseMenuRaster selects a direct table by cursor. Its SnesHdmaTable decoder repeats the last value on a zero line descriptor. That terminator is distinct from clearing a channel flag. NativePauseMenuVideo queues views and its extra cursor delay is X2-specific. These interfaces do not model this seven-record reset.",
+  "blocks": [
+    {
+      "at": "808BCB",
+      "count": 9,
+      "m": 8,
+      "x": 8,
+      "role": "Disable every managed HDMA channel in the caller data bank. All eight stores use M8 in the reviewed calls.",
+      "notes": {
+        "808BCB": "Clear channel 7 active byte. There is no mode prologue, direct-page dependency or index use.",
+        "808BCE": "Disable channel 6. The seven-byte stride skips all six payload fields.",
+        "808BD1": "Disable channel 5.",
+        "808BD4": "Disable channel 4.",
+        "808BD7": "Disable channel 3.",
+        "808BDA": "Disable channel 2.",
+        "808BDD": "Disable channel 1. The final payload extends through $0AD1.",
+        "808BE0": "Write zero to HDMAEN, also clearing hardware bit 0. Leave $00C3, $43x0..$43x7 and $420D alone.",
+        "808BE3": "Short return. STZ preserves flags, so neither carry nor Z reports completion."
+      }
+    },
+    {
+      "at": "008000",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Reset starts in bank zero. The hardware vector at $00:FFFC holds $8000.",
+      "notes": {
+        "008000": "Enter with byte widths.",
+        "008001": "Supply E=0 through the exchange.",
+        "008002": "Enter native mode with the widths still set to eight."
+      }
+    },
+    {
+      "at": "008003",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Resolve the high-bank program address independently of DBR.",
+      "notes": {
+        "008003": "Enter PBR $80 through a full long jump from the bank-zero mirror."
+      }
+    },
+    {
+      "at": "808007",
+      "count": 10,
+      "m": 8,
+      "x": 8,
+      "role": "Startup disables HDMA before the usual data bank is installed.",
+      "notes": {
+        "808007": "Mask interrupt enables at startup.",
+        "808012": "Clear the last byte of bank $7E via long addressing.",
+        "808018": "Select fast ROM access. The M8 store at $8BE0 does not touch this adjacent register.",
+        "80800A": "Disable HDMA directly, without the seven descriptor stores.",
+        "80800D": "Clear general DMA separately.",
+        "80801B": "Use $86 for bank-relative data. $06 mirrors that ROM in this image.",
+        "80801E": "DBR now selects a bank with both low WRAM and I/O mirrors."
+      }
+    },
+    {
+      "at": "80DB55",
+      "count": 15,
+      "m": 8,
+      "x": 8,
+      "role": "Resolve the width and DBR seen by the following short reset call.",
+      "notes": {
+        "80DB55": "Preserve the task data bank.",
+        "80DB56": "Save caller flags including both widths.",
+        "80DB57": "Push the following bank value as one byte.",
+        "80DB5C": "Select bank $00 for the separate clear.",
+        "80DB5D": "Use word stores and 16-bit counters.",
+        "80DB65": "Clear $09D1 words at $0BA8..$1F49, outside all HDMA records.",
+        "80DB6B": "Repeat at two-byte stride until Y reaches zero.",
+        "80DB6D": "Restore caller P, including M8/X8 for these paths."
+      }
+    },
+    {
+      "at": "80DB6E",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Byte-mode continuation for the reviewed callers.",
+      "notes": {
+        "80DB6E": "Restore DBR. PLB sets N and Z and leaves carry unchanged.",
+        "80DB6F": "Index contents have been consumed. The subsequent $8BCB needs neither index."
+      }
+    },
+    {
+      "at": "808926",
+      "count": 8,
+      "m": 8,
+      "x": 8,
+      "role": "Width anchor inside the display defaults helper called before reset.",
+      "notes": {
+        "808926": "Use word stores for scroll pairs.",
+        "808928": "Clear the first horizontal scroll word.",
+        "808930": "Reset the third pair.",
+        "808932": "Reset its vertical word.",
+        "808934": "Return to byte A. No index width change here.",
+        "80892A": "Clear the paired vertical word.",
+        "80892C": "Reset the second pair.",
+        "80892E": "Reset its vertical word."
+      }
+    },
+    {
+      "at": "808964",
+      "count": 6,
+      "m": 8,
+      "x": 8,
+      "role": "Display defaults finish with byte masks.",
+      "notes": {
+        "808964": "The immediate takes one byte after $8934.",
+        "808966": "Write main-screen enables.",
+        "808969": "Mirror the main-screen value.",
+        "808972": "M8 reaches the next reset step.",
+        "80896C": "Disable subscreen layers.",
+        "80896F": "Mirror that change."
+      }
+    },
+    {
+      "at": "808A45",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "Common successor performs other display work and yields.",
+      "notes": {
+        "808A45": "Reset the OAM staging coordinates and high bytes via a separate short call.",
+        "808A48": "Select three fixed-source clear requests.",
+        "808A4A": "OR bits 0..2 into $A2. This is a distinct queue from $C3.",
+        "808A4C": "Tail-enter the scheduler wait. After resumption the caller continues past its own JSR."
+      }
+    },
+    {
+      "at": "808A4F",
+      "count": 16,
+      "m": 8,
+      "x": 8,
+      "role": "The successor uses byte X wrap to traverse 64 offsets in each of two pages.",
+      "notes": {
+        "808A4F": "Start at offset zero.",
+        "808A53": "Place the Y coordinate at $E0 in the first page.",
+        "808A56": "Also update the corresponding coordinate in the next page.",
+        "808A5D": "Descend by four modulo 256 until X returns to zero.",
+        "808A61": "Clear the high table from $091F back through $0900.",
+        "808A65": "End after the decrement to $FF.",
+        "808A67": "Reset the first staging cursor.",
+        "808A69": "Reset the second staging cursor.",
+        "808A6B": "Return to the request setup with M8/X8."
+      }
+    },
+    {
+      "at": "808100",
+      "count": 7,
+      "m": 8,
+      "x": 8,
+      "role": "The scheduler entry used by the reset successor.",
+      "notes": {
+        "808100": "Save the byte indices in the reviewed context.",
+        "808102": "Save P for the eventual task resume.",
+        "808103": "Build one status and delay word.",
+        "808105": "Keep the task offset in a byte index.",
+        "808107": "State $02 and delay $01 occupy consecutive bytes.",
+        "80810A": "Enter the shared scheduler save path."
+      }
+    },
+    {
+      "at": "808116",
+      "count": 6,
+      "m": 16,
+      "x": 8,
+      "role": "Save the yielding task before considering another one.",
+      "notes": {
+        "808116": "Read the active task offset.",
+        "808118": "Set status and delay together.",
+        "80811B": "Save the stack pointer for this task.",
+        "80811D": "The scheduler scans in byte mode.",
+        "80811F": "Advance to the next task offset at $80:80B9.",
+        "80811A": "Read the current stack pointer."
+      }
+    },
+    {
+      "at": "8080B9",
+      "count": 10,
+      "m": 8,
+      "x": 8,
+      "role": "Step between task records.",
+      "notes": {
+        "8080BB": "Advance by the $10-byte record stride.",
+        "8080C0": "Handle offset $60 separately.",
+        "8080C4": "Continue at the status check for earlier tasks.",
+        "8080C6": "Release the pending pass after the last task.",
+        "8080C9": "Return to the pass wait."
+      }
+    },
+    {
+      "at": "8080CC",
+      "count": 6,
+      "m": 8,
+      "x": 8,
+      "role": "The final task receives a distinct status check.",
+      "notes": {
+        "8080CC": "Release the scheduler flag before processing the final slot.",
+        "8080D3": "Status one starts a new task at $80:80DA.",
+        "8080D5": "Higher states go to the saved context path.",
+        "8080D7": "An inactive final slot returns to the scheduler wait."
+      }
+    },
+    {
+      "at": "808099",
+      "count": 15,
+      "m": 8,
+      "x": 8,
+      "role": "A waiting task can resume when its one-pass countdown expires.",
+      "notes": {
+        "808099": "Rebuild the scheduler stack using word X.",
+        "80809F": "Test pending work in byte mode.",
+        "8080A4": "Remain here until a pending pass exists.",
+        "8080A6": "Advance the scheduler counter used by the selective HDMA update below.",
+        "8080AF": "State one starts a task at $80:80DA.",
+        "8080B3": "Only state two has the ordinary countdown.",
+        "8080B5": "Decrement the delay byte.",
+        "8080B7": "Resume the saved context when delay becomes zero."
+      }
+    },
+    {
+      "at": "8080DA",
+      "count": 8,
+      "m": 8,
+      "x": 8,
+      "role": "Distinguish first entry from resume.",
+      "notes": {
+        "8080DA": "Make this the active task.",
+        "8080DE": "Set status three.",
+        "8080E5": "Install the first-entry stack.",
+        "8080E6": "Read the dynamic task entry from $0032 plus slot offset. This is outside the ROM pointer list."
+      }
+    },
+    {
+      "at": "8080E9",
+      "count": 7,
+      "m": 8,
+      "x": 8,
+      "role": "Recover the saved status before pulling the indices.",
+      "notes": {
+        "8080E9": "Set the active task offset.",
+        "8080ED": "Mark the task running.",
+        "8080EF": "Read a word stack pointer.",
+        "8080F3": "Switch to the saved task stack.",
+        "8080F4": "Restore the saved widths. The $8A45 path saved byte indices."
+      }
+    },
+    {
+      "at": "8080F5",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Caller-specific M8/X8 resume.",
+      "notes": {
+        "8080F5": "Pull Y at its saved width.",
+        "8080F6": "Pull X at its saved width.",
+        "8080F7": "Return to the short-call continuation."
+      }
+    },
+    {
+      "at": "80953F",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Main stage state selects the route that performs the reset just once on fresh entry.",
+      "notes": {
+        "809541": "Index program-bank words directly. $00 and $0A lead to two reset paths.",
+        "80953F": "With D zero, read a byte offset, already even."
+      }
+    },
+    {
+      "at": "809550",
+      "count": 16,
+      "m": 8,
+      "x": 8,
+      "role": "A zero $D3 permits the reset. Stage selection can consume the freshly cleared first descriptor.",
+      "notes": {
+        "809550": "Read the route substate in byte X.",
+        "809552": "Skip all four helpers when the substate is nonzero.",
+        "809554": "Latch first entry before yielding.",
+        "809556": "Restore display defaults, ending with M8.",
+        "809559": "Clear another WRAM range and restore task DBR.",
+        "809562": "Read the route gate after resumption.",
+        "809565": "Enter the selector with a nonzero gate.",
+        "809567": "Otherwise clear the stage number.",
+        "809571": "Clear the route substate.",
+        "809573": "Clear the lower phase byte.",
+        "80955C": "Reset all seven HDMA flags and hardware enables. The short operand is $8BCB in PBR $80.",
+        "80955F": "Prepare staging and yield. The next condition comes from a fresh load.",
+        "80956A": "Clear its auxiliary byte.",
+        "80956F": "Choose route offset two."
+      }
+    },
+    {
+      "at": "809576",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Both selector conditions share a tail jump.",
+      "notes": {
+        "809576": "Enter the selector without adding a return frame."
+      }
+    },
+    {
+      "at": "80BCD1",
+      "count": 9,
+      "m": 8,
+      "x": 8,
+      "role": "Resolve the direct page before the stage-selection phase dispatch.",
+      "notes": {
+        "80BCD1": "Preserve the task direct page.",
+        "80BCD5": "Set D to $1E48.",
+        "80BCD8": "Save the prior column.",
+        "80BCDC": "Save the prior row.",
+        "80BCDE": "Read the phase offset in byte X.",
+        "80BCE0": "Select the phase by program-bank word."
+      }
+    },
+    {
+      "at": "80BCF7",
+      "count": 13,
+      "m": 8,
+      "x": 8,
+      "role": "Setup calls the descriptor writer under the selector direct page.",
+      "notes": {
+        "80BCF9": "Set next phase offset two.",
+        "80BCFB": "Reset confirmation.",
+        "80BCFD": "Clear the completion latch.",
+        "80BCFF": "Clear local state.",
+        "80BD01": "Clear local state.",
+        "80BD03": "Initialize the operation bytes.",
+        "80BD05": "Clear the paired operation byte.",
+        "80BD09": "Initialize the local countdown.",
+        "80BD0B": "Clear phase detail.",
+        "80BD0D": "Clear the local record byte.",
+        "80BD0F": "Compute the stage mask and install the first indirect channel."
+      }
+    },
+    {
+      "at": "80C13C",
+      "count": 20,
+      "m": 8,
+      "x": 8,
+      "role": "First-slot test in the selector. The occupied retry does not assign its computed offset to X.",
+      "notes": {
+        "80C13C": "Start an empty completion mask.",
+        "80C140": "Examine eight records in descending two-byte steps.",
+        "80C145": "Skip entries missing bit six.",
+        "80C14A": "Read the corresponding mask bit using DBR, normally $86.",
+        "80C14D": "Merge the bit into the local mask.",
+        "80C151": "Continue through entry zero.",
+        "80C153": "Begin with descriptor zero.",
+        "80C155": "Read the active flag, expected zero after the reset.",
+        "80C158": "Initialize the slot if free.",
+        "80C15C": "Form X+7 in A only.",
+        "80C15E": "Retry with unchanged X, unlike $80:A4EA. This loop depends on the first flag being clear or changing."
+      }
+    },
+    {
+      "at": "80C160",
+      "count": 19,
+      "m": 8,
+      "x": 8,
+      "role": "Install an indirect channel-7 record. It remains a request until the display pass.",
+      "notes": {
+        "80C160": "Increment the unindexed first flag from zero.",
+        "80C165": "Mode $44 selects indirect addressing.",
+        "80C16A": "Destination offset $26.",
+        "80C16F": "Low byte of live pointer $00:0AD2.",
+        "80C174": "Store its high byte.",
+        "80C179": "Table bank zero.",
+        "80C17E": "Set the indirect bank to $86.",
+        "80C181": "Put a terminator at the start of staging, separately from the live table.",
+        "80C188": "Leave the completion latch alone for any missing bit.",
+        "80C18A": "Mark all eight stages complete.",
+        "80C18C": "Return with no store to $420C."
+      }
+    },
+    {
+      "at": "809930",
+      "count": 6,
+      "m": 8,
+      "x": 8,
+      "role": "Checkpoint setup resets HDMA before the next resource call.",
+      "notes": {
+        "809930": "Restore display defaults.",
+        "809933": "Clear the separate work region.",
+        "809936": "Clear the channel flags and HDMAEN.",
+        "809939": "Reset staging and yield.",
+        "80993C": "Resume with a new byte-sized resource index.",
+        "80993E": "Full bank-$82 call to the zero-offset entry. It saves P and restores it before RTL."
+      }
+    },
+    {
+      "at": "809B71",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "Life-cycle exit tail-calls the scheduler-facing helper.",
+      "notes": {
+        "809B71": "Restore display defaults.",
+        "809B74": "Restore the task data bank after the work clear.",
+        "809B77": "Disable HDMA without a return predicate.",
+        "809B7A": "Tail-jump to $8A45 so the resumed task returns to the outer caller."
+      }
+    },
+    {
+      "at": "809BDF",
+      "count": 12,
+      "m": 8,
+      "x": 8,
+      "role": "Victory path resets twice around a conditional operation.",
+      "notes": {
+        "809BDF": "Restore display defaults.",
+        "809BE2": "Clear work RAM.",
+        "809BE5": "Disable HDMA before checking the stage latch.",
+        "809BE8": "Prepare staging and yield.",
+        "809BEB": "Test a new byte. $8BCB produced no status result.",
+        "809BEE": "A nonzero latch bypasses $ABB0 only, retaining the second reset.",
+        "809BF0": "Run the conditional step.",
+        "809BF3": "Rejoin and reset display defaults.",
+        "809BF6": "Repeat the separate work clear.",
+        "809BF9": "Disable the seven slots and hardware again.",
+        "809BFC": "Yield again before loading another state byte.",
+        "809BFF": "Resume with a fresh $1F7B test."
+      }
+    },
+    {
+      "at": "809C44",
+      "count": 5,
+      "m": 8,
+      "x": 8,
+      "role": "Further victory transition resets the channels before two waits.",
+      "notes": {
+        "809C44": "Restore display defaults.",
+        "809C47": "Clear work RAM.",
+        "809C4A": "Disable HDMA after the earlier resource operation.",
+        "809C4D": "Stage the ordinary reset work and yield.",
+        "809C50": "Request another wait on return."
+      }
+    },
+    {
+      "at": "809D6A",
+      "count": 28,
+      "m": 8,
+      "x": 8,
+      "role": "Route $0A uses the first reset independently of the work clear and the second after it.",
+      "notes": {
+        "809D6A": "Fade using default byte step and delay, returning in byte mode.",
+        "809D6D": "Select ordinary NMI offset zero.",
+        "809D70": "Clear a stage control byte.",
+        "809D75": "Set the main-screen shadow.",
+        "809D78": "Restore display defaults.",
+        "809D7B": "Reset without $DB55. The following immediate byte indices supply fresh arguments.",
+        "809D7E": "Pass offset $10 in X.",
+        "809D80": "Supply Y zero.",
+        "809D82": "Call $82:8000 with explicit offset. This entry captures low X before doubling it.",
+        "809D86": "Change Y to $12.",
+        "809D88": "Call $82:8011. This alternate entry clears the offset instead.",
+        "809D8C": "Yield after both requests.",
+        "809D91": "Run the first display initialization.",
+        "809D96": "Repeat with index one.",
+        "809D99": "Restore display defaults.",
+        "809D9C": "Clear work RAM and restore DBR.",
+        "809D9F": "Reset again, this time after $DB55.",
+        "809DA2": "Stage the common requests and yield.",
+        "809DA5": "Continue the scene transition.",
+        "809DAA": "Set the next scene byte to two.",
+        "809DAD": "Clear the major route.",
+        "809DAF": "Clear the substate.",
+        "809DB1": "Clear the lower phase.",
+        "809DB3": "Return after the second reset sequence."
+      }
+    },
+    {
+      "at": "828000",
+      "count": 8,
+      "m": 8,
+      "x": 8,
+      "role": "Neighboring post-reset entry with an X-derived offset.",
+      "notes": {
+        "828000": "Preserve the original caller widths.",
+        "828002": "Keep A byte-sized.",
+        "828004": "Widen both indices.",
+        "828006": "Store the index as a word.",
+        "828009": "Discard its high byte.",
+        "82800C": "Double the low offset in byte memory.",
+        "82800F": "Join the shared body without clearing the calculated byte."
+      }
+    },
+    {
+      "at": "828011",
+      "count": 6,
+      "m": 8,
+      "x": 8,
+      "role": "Alternate post-reset entry without a caller offset.",
+      "notes": {
+        "828011": "Checkpoint and exit use M8/X8 as shown. $A112 and $A11C enter M16/X16. PHP saves either P, and PHD is always a word.",
+        "828013": "Set M8.",
+        "828015": "Force X16 if needed. Both callers now share M8/X16.",
+        "828017": "Clear the offset regardless of X.",
+        "82801A": "Clear the second byte as well."
+      }
+    },
+    {
+      "at": "82801D",
+      "count": 3,
+      "m": 8,
+      "x": 16,
+      "role": "Join both resource entries after their argument conversion.",
+      "notes": {
+        "828020": "Install it.",
+        "828021": "Fetch a directory byte via Y under the caller DBR.",
+        "82801D": "Prepare a zero direct page."
+      }
+    },
+    {
+      "at": "828067",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "The terminating resource path restores the saved direct page and P.",
+      "notes": {
+        "828067": "Form a byte upload request.",
+        "828069": "Mark the separate transfer pending.",
+        "82806B": "Restore the original D.",
+        "82806C": "Restore the widths saved at either entry."
+      }
+    },
+    {
+      "at": "82806D",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "The sampled resource calls supplied byte widths.",
+      "notes": {
+        "82806D": "Return long to bank $80. The same exit also supports callers using wider saved P values."
+      }
+    },
+    {
+      "at": "00FFA4",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Native NMI vector $00:FFEA names this low-bank jump.",
+      "notes": {
+        "00FFA4": "The bank byte of the long jump selects $80. Incoming widths shown for a byte-mode interruption."
+      }
+    },
+    {
+      "at": "808168",
+      "count": 17,
+      "m": 8,
+      "x": 8,
+      "role": "Interrupt code selects a known direct page, bank and widths before touching display state.",
+      "notes": {
+        "808168": "Accept either caller width. Clear decimal mode and widen both registers before stacking.",
+        "808172": "Set D zero, so $C3 means $00:00C3.",
+        "808173": "Push PBR $80.",
+        "808174": "Use $80 for low WRAM and hardware.",
+        "808175": "Narrow A, X and Y.",
+        "808177": "Clear a separate state byte.",
+        "808182": "Request forced blank.",
+        "808185": "Dispatch display work under PBR/DBR $80.",
+        "80816E": "Save interrupted DBR.",
+        "80817A": "Count this NMI even if pending flags later suppress display work.",
+        "80817D": "Read the NMI latch."
+      }
+    },
+    {
+      "at": "8083D9",
+      "count": 7,
+      "m": 8,
+      "x": 8,
+      "role": "Three display handlers use byte offsets into program-bank words.",
+      "notes": {
+        "8083D9": "Default to offset four.",
+        "8083DE": "A nonzero override forces that entry.",
+        "8083E2": "Otherwise write the interrupt-control shadow.",
+        "8083E5": "Read the ordinary byte offset.",
+        "8083E8": "Index words without scaling or a local bound check."
+      }
+    },
+    {
+      "at": "8083F1",
+      "count": 21,
+      "m": 8,
+      "x": 8,
+      "role": "Normal NMI path. The gate precedes both mask rebuild and publication.",
+      "notes": {
+        "808402": "Either nonzero byte bypasses both transfers, the enable write and the staging copy.",
+        "808404": "The descriptor loop at the end of $81E3 rebuilds $C3.",
+        "808407": "Drain queued transfers, including the independent $A2 requests.",
+        "808411": "Use word registers for the block move.",
+        "808413": "Source starts in staging, $00:0B22.",
+        "808416": "Destination follows the descriptor array at $00:0AD2.",
+        "808419": "MVN count minus one gives $50 bytes.",
+        "808423": "Publish the brightness shadow.",
+        "808426": "Continue to the common screen writes.",
+        "8083F1": "Set IRQ work offset zero.",
+        "8083F6": "Set the horizontal timer low byte.",
+        "8083F9": "Set the vertical timer low byte.",
+        "8083FC": "Read scheduler pending state.",
+        "8083FF": "Include the IRQ-side pending state.",
+        "80840A": "Obtain the rebuilt mask.",
+        "80840C": "Publish it to HDMAEN even if zero. STA leaves Z from the load.",
+        "80840F": "A zero mask skips the 80-byte copy.",
+        "80841C": "Copy staging into the live area. DBR becomes $00, another hardware and low-WRAM mirror.",
+        "80841F": "Restore byte widths."
+      }
+    },
+    {
+      "at": "808428",
+      "count": 15,
+      "m": 8,
+      "x": 8,
+      "role": "Second timing choice rejoins the ordinary gate.",
+      "notes": {
+        "808432": "Set horizontal timing.",
+        "808435": "Widen A for the vertical difference.",
+        "808441": "Use the unsigned difference if below $00E0.",
+        "808443": "Otherwise clamp to $00E0.",
+        "808446": "Write the vertical timer pair.",
+        "808449": "Return to M8.",
+        "80842A": "Set IRQ work offset two.",
+        "80842D": "Read the timer flag.",
+        "80843B": "Subtract camera position.",
+        "80844B": "Apply the same pending checks and mask publication."
+      }
+    },
+    {
+      "at": "80844D",
+      "count": 5,
+      "m": 8,
+      "x": 8,
+      "role": "The normal display return is shared by offsets zero and two.",
+      "notes": {
+        "808454": "Write the subscreen shadow.",
+        "808457": "Return to the NMI caller.",
+        "80844F": "Write the main-screen shadow."
+      }
+    },
+    {
+      "at": "808458",
+      "count": 27,
+      "m": 8,
+      "x": 8,
+      "role": "Offset four runs the setup unconditionally but returns without $840C or the 80-byte copy.",
+      "notes": {
+        "808458": "The same seven flags rebuild $C3 even with pending work.",
+        "808460": "Write a fixed interrupt configuration.",
+        "808465": "Set the display value directly.",
+        "808474": "Program the horizontal timer.",
+        "808479": "Program the vertical timer.",
+        "808482": "Clear vertical scroll.",
+        "808485": "Complete the pair.",
+        "808488": "Clear the next horizontal pair.",
+        "808491": "Complete the pair.",
+        "808494": "Clear the last horizontal pair.",
+        "808497": "Complete the pair.",
+        "80845B": "Process the separate DMA queue.",
+        "80846A": "Force the main-screen layer selection.",
+        "80846F": "Set a different IRQ byte.",
+        "80847C": "First horizontal latch write.",
+        "80847F": "Repeat for its second byte.",
+        "80848B": "Complete the pair.",
+        "80848E": "Clear the next vertical pair.",
+        "80849A": "Clear the last vertical pair.",
+        "80849D": "Complete the pair.",
+        "8084A0": "Return directly. The hardware mask can still differ from $C3."
+      }
+    },
+    {
+      "at": "8081E3",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Width anchor at entry to the NMI setup. Direct decoding shows M8/X16 from $81E5 to $8281.",
+      "notes": {
+        "8081E3": "Widen indexes before channel-zero DMA.",
+        "8081E5": "Channel zero serves the ordinary transfer first. The descriptor walk below excludes it."
+      }
+    },
+    {
+      "at": "808281",
+      "count": 8,
+      "m": 8,
+      "x": 16,
+      "role": "NMI rebuilds the enable mask from scratch rather than retaining the old $C3.",
+      "notes": {
+        "808281": "Set both widths to eight.",
+        "808283": "Reset the software mask here, independently of the reset helper.",
+        "808285": "Start at record zero.",
+        "808287": "Channel seven has register offset $70.",
+        "808289": "Read each flag at $0AA1 + X.",
+        "80828C": "Any nonzero value enables the record, including a value other than one.",
+        "80828E": "Disabled contributes zero carry.",
+        "80828F": "Skip the remaining six bytes and all channel-register writes."
+      }
+    },
+    {
+      "at": "808291",
+      "count": 26,
+      "m": 8,
+      "x": 8,
+      "role": "Transfer six record bytes into the matching channel and pack seven flags into bits 7 through 1.",
+      "notes": {
+        "808294": "Set mode.",
+        "80829A": "Set the B-bus destination offset.",
+        "8082A0": "Set table address low.",
+        "8082A6": "Set table address high.",
+        "8082AC": "Set table bank.",
+        "8082B2": "Set indirect bank. Register offsets five and six are skipped.",
+        "8082B5": "Enabled contributes one carry.",
+        "8082B6": "Append the active bit. Cursor arithmetic below replaces carry only after this shift.",
+        "8082BA": "Add seven to the record offset.",
+        "8082BF": "Subtract one channel stride from Y.",
+        "8082C2": "Stop when TAY gives zero after channel one. X then equals $31.",
+        "8082C4": "Supply a zero for bit zero.",
+        "8082C5": "The first flag reaches bit seven. Bit zero is always clear.",
+        "8082C7": "Return M8/X8 with X=$31, Y=0, A=0. The last ROL clears carry since the seven input bits started in a zero byte. The mask remains in $C3."
+      }
+    },
+    {
+      "at": "8081DD",
+      "count": 6,
+      "m": 16,
+      "x": 16,
+      "role": "NMI restores the interrupted banks and direct page after other work.",
+      "notes": {
+        "8081DD": "Restore the saved task data bank.",
+        "8081DE": "Restore the task direct page.",
+        "8081E2": "RTI restores the interrupted P and program context."
+      }
+    },
+    {
+      "at": "80C43A",
+      "count": 9,
+      "m": 8,
+      "x": 8,
+      "role": "The pause dispatcher selects save and restore at opposite ends of its state table.",
+      "notes": {
+        "80C43C": "Normalize widths before direct-page setup.",
+        "80C441": "D is now $1EC8.",
+        "80C442": "Read a byte offset.",
+        "80C444": "Select a program-bank target, $00 on entry and $06 on exit.",
+        "80C447": "Restore original D.",
+        "80C448": "Restore saved P before the subsequent jump."
+      }
+    },
+    {
+      "at": "80C454",
+      "count": 36,
+      "m": 8,
+      "x": 8,
+      "role": "Pause initialization saves context and reuses the first HDMA record.",
+      "notes": {
+        "80C454": "Widen registers for a separate block copy.",
+        "80C460": "Transfer $100 bytes of other state to $7F:C000.",
+        "80C463": "Restore the data bank.",
+        "80C464": "Clear the local word at +$21.",
+        "80C466": "Reset the first scroll word.",
+        "80C469": "Reset its pair.",
+        "80C46C": "Reset the second scroll word.",
+        "80C46F": "Reset its pair.",
+        "80C475": "Save horizontal position.",
+        "80C47A": "Save vertical position.",
+        "80C47C": "Clear the original X word.",
+        "80C47F": "Clear the original Y word.",
+        "80C482": "Return to byte widths.",
+        "80C484": "Snapshot all seven records and clear two bytes per header.",
+        "80C487": "Save other display fields.",
+        "80C48C": "Set the first shared byte.",
+        "80C48F": "Set the paired byte.",
+        "80C494": "Set a separate control byte.",
+        "80C497": "Prepare menu state.",
+        "80C49D": "Convert the selection to a logical cursor by shifting right.",
+        "80C49E": "Store that cursor locally.",
+        "80C4A0": "Reuse channel seven by incrementing its cleared flag.",
+        "80C4A5": "Set direct mode one.",
+        "80C4AA": "Set B-bus destination $26.",
+        "80C4AD": "Choose the table by cursor. The actual enable write is deferred."
+      }
+    },
+    {
+      "at": "80C96E",
+      "count": 18,
+      "m": 8,
+      "x": 8,
+      "role": "Pause saves the complete 49-byte structure and clears each leading word in M16.",
+      "notes": {
+        "80C96E": "Save caller P.",
+        "80C96F": "Widen A and both indices.",
+        "80C971": "Source $00:0AA1.",
+        "80C974": "Destination $7F:B600.",
+        "80C977": "Count $0030 encodes $31 bytes. The last source is $00:0AD1.",
+        "80C97A": "Preserve the incoming DBR around MVN.",
+        "80C97B": "Copy all seven descriptors. DBR becomes $7F.",
+        "80C97E": "Reinstall the task bank before the absolute stores.",
+        "80C97F": "Clear flag and mode for channel 7.",
+        "80C982": "Clear both bytes for channel 6.",
+        "80C985": "Clear both bytes for channel 5.",
+        "80C988": "Clear both bytes for channel 4.",
+        "80C98B": "Clear both bytes for channel 3.",
+        "80C98E": "Clear both bytes for channel 2.",
+        "80C991": "Clear both bytes for channel 1.",
+        "80C994": "Narrow only A before touching I/O.",
+        "80C996": "Write one byte to HDMAEN. Neither $420D nor $C3 is written.",
+        "80C999": "Restore P and carry. A, X and Y were used by MVN."
+      }
+    },
+    {
+      "at": "80C99A",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "The $C484 caller saved M8/X8.",
+      "notes": {
+        "80C99A": "Return with the record backup intact."
+      }
+    },
+    {
+      "at": "80C786",
+      "count": 11,
+      "m": 8,
+      "x": 8,
+      "role": "Pause table selection uses DBR $86 for data and PBR $80 for code.",
+      "notes": {
+        "80C786": "Read the cursor at $1ED2 under D=$1EC8.",
+        "80C788": "Double it for two-byte table entries.",
+        "80C78A": "Widen A only.",
+        "80C78C": "Read $86:A03F + 2*cursor. Cursor zero selects $A05B, cursor thirteen $A0E6. The local routine has no bounds check.",
+        "80C78F": "Replace both address bytes of channel seven.",
+        "80C792": "Resume byte stores.",
+        "80C796": "Set bank $86 for the live pointer.",
+        "80C799": "Also fill the indirect-bank byte. Mode one is direct.",
+        "80C79C": "Return without writing hardware. XSharp X1PauseMenuRaster selects window-{cursor} for two-byte transfers."
+      }
+    },
+    {
+      "at": "80C503",
+      "count": 11,
+      "m": 8,
+      "x": 8,
+      "role": "Exit chooses a fade but both outcomes converge before restoring the descriptors.",
+      "notes": {
+        "80C507": "Issue a separate scene request through a three-byte operand.",
+        "80C50D": "Zero selects explicit fade parameters.",
+        "80C513": "Temporarily set D to zero.",
+        "80C514": "Use default fade parameters.",
+        "80C517": "Recover the pause page.",
+        "80C518": "Converge at the position restore."
+      }
+    },
+    {
+      "at": "80C51A",
+      "count": 39,
+      "m": 8,
+      "x": 8,
+      "role": "Resume the stage from the alternate fade and restore the descriptor bytes before other display state.",
+      "notes": {
+        "80C51E": "Set direct page zero for the alternate fade.",
+        "80C51F": "Supply a delay of one.",
+        "80C521": "Supply a step of two.",
+        "80C523": "Skip the default X and Y initializer at $8995.",
+        "80C526": "Restore D=$1EC8.",
+        "80C527": "Both fades converge in byte mode. Widen A to restore the saved coordinates.",
+        "80C52B": "Restore camera X.",
+        "80C52E": "Restore its scroll mirror.",
+        "80C533": "Restore camera Y.",
+        "80C536": "Restore its scroll mirror.",
+        "80C53C": "Restore the second horizontal value.",
+        "80C542": "Restore its paired value.",
+        "80C545": "Resume byte writes.",
+        "80C549": "Set a shared control byte.",
+        "80C54C": "Set its pair.",
+        "80C553": "Set D zero for the shared update.",
+        "80C554": "Run the shared update.",
+        "80C557": "Restore pause page.",
+        "80C558": "Clear first control byte.",
+        "80C55B": "Clear the second.",
+        "80C55E": "Clear the separate mode byte.",
+        "80C561": "Apply remaining menu state.",
+        "80C568": "Store local flags with bit seven set.",
+        "80C56B": "Reset the pause phase.",
+        "80C56D": "Reset the next local byte.",
+        "80C56F": "Restore all saved channel records before the following context calls.",
+        "80C572": "Continue display context restoration.",
+        "80C575": "Continue the exit path."
+      }
+    },
+    {
+      "at": "80C99B",
+      "count": 9,
+      "m": 8,
+      "x": 8,
+      "role": "Inverse block move restores flags and payloads but writes neither HDMAEN nor the software mask.",
+      "notes": {
+        "80C99B": "Preserve caller P.",
+        "80C99C": "Widen A, X and Y.",
+        "80C99E": "Read $7F:B600.",
+        "80C9A1": "Write $00:0AA1.",
+        "80C9A4": "Use the same 49-byte length.",
+        "80C9A7": "Preserve DBR.",
+        "80C9A8": "Copy through $00:0AD1. The adjacent live table is outside this backup.",
+        "80C9AB": "Restore the caller DBR.",
+        "80C9AC": "Restore status including carry."
+      }
+    },
+    {
+      "at": "80C9AD",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "The $C56F caller saved byte widths.",
+      "notes": {
+        "80C9AD": "The normal display path must publish any restored active flags."
+      }
+    },
+    {
+      "at": "808C8D",
+      "count": 13,
+      "m": 8,
+      "x": 8,
+      "role": "A separate caller explicitly clears $C3 twice before $8BCB. The stores are independent.",
+      "notes": {
+        "808C8F": "Change the local task phase.",
+        "808C91": "Select the normal display handler.",
+        "808C94": "Clear the software mask at D=0.",
+        "808C96": "Repeat the same byte store, still at $C3.",
+        "808C9A": "Initialize display page zero.",
+        "808C9F": "Repeat with index one.",
+        "808CA2": "Restore defaults.",
+        "808CA5": "Clear work RAM.",
+        "808CA8": "Clear flags and hardware independently of the prior software stores.",
+        "808CAB": "Tail-call the common staging and wait helper."
+      }
+    },
+    {
+      "at": "80934F",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Resolve the caller of a reset with reversed helper order.",
+      "notes": {
+        "80934F": "Enter the nested operation in program bank $80."
+      }
+    },
+    {
+      "at": "80EA1D",
+      "count": 10,
+      "m": 8,
+      "x": 8,
+      "role": "An explicit byte-mode example performs $8A45 before $8BCB.",
+      "notes": {
+        "80EA1E": "Widen A for the direct-page value.",
+        "80EA24": "Set D zero.",
+        "80EA25": "Set byte widths before the scheduling call.",
+        "80EA27": "Prepare staging and wait first, with saved byte widths.",
+        "80EA2A": "Disable the channels after resumption.",
+        "80EA2D": "Load a new zero, independent of any register result.",
+        "80EA2F": "Clear a separate long-addressed byte."
+      }
+    },
+    {
+      "at": "80A03E",
+      "count": 20,
+      "m": 8,
+      "x": 8,
+      "role": "A separate state machine calls the same absolute service under D=$1E48 and later D=0.",
+      "notes": {
+        "80A040": "Normalize to M8/X8.",
+        "80A042": "Clear the phase at $1E49.",
+        "80A048": "Set D=$1E48.",
+        "80A049": "Load an even byte phase.",
+        "80A04B": "Dispatch via bank-$80 program words.",
+        "80A04E": "Run a companion update.",
+        "80A051": "Run the next update.",
+        "80A054": "Continue the scene work.",
+        "80A057": "Run the fourth update.",
+        "80A05A": "Complete companion work.",
+        "80A060": "Restore D zero before the global update.",
+        "80A061": "Run the shared update.",
+        "80A067": "Zero ends the scene and returns to the cleanup reset.",
+        "80A069": "Otherwise yield once.",
+        "80A06C": "Restore the scene direct page and dispatch again."
+      }
+    },
+    {
+      "at": "80A06E",
+      "count": 11,
+      "m": 8,
+      "x": 8,
+      "role": "On scene exit the same reset runs with D zero.",
+      "notes": {
+        "80A06E": "Fade with default arguments.",
+        "80A073": "Force the blank shadow.",
+        "80A076": "Write that value immediately.",
+        "80A079": "Clear work RAM.",
+        "80A07C": "Clear all HDMA flags again.",
+        "80A07F": "Schedule the usual follow-up work.",
+        "80A082": "Restore display defaults.",
+        "80A085": "Clear the blank shadow.",
+        "80A088": "Restore entry D.",
+        "80A089": "Recover caller status."
+      }
+    },
+    {
+      "at": "80A099",
+      "count": 6,
+      "m": 8,
+      "x": 8,
+      "role": "Phase zero demonstrates that direct page does not select the reset destinations.",
+      "notes": {
+        "80A099": "The $0BA8..$1F49 work clear includes the local $1E48 record but excludes $0AA1..$0AD1. DBR is restored.",
+        "80A09C": "D=$1E48. All seven absolute stores still target $0AA1..$0ACB.",
+        "80A09F": "Restore display defaults.",
+        "80A0A2": "Increment the cleared local running byte to one.",
+        "80A0A6": "Advance to phase two."
+      }
+    },
+    {
+      "at": "80A101",
+      "count": 11,
+      "m": 8,
+      "x": 8,
+      "role": "The countdown is a word. Only its expiry claims a channel.",
+      "notes": {
+        "80A101": "Widen both widths.",
+        "80A103": "Decrement the word countdown.",
+        "80A105": "Zero selects the setup path.",
+        "80A10A": "Use scheduler bit one for the continuing request.",
+        "80A112": "Pass a 16-bit Y index to the zero-offset resource entry.",
+        "80A116": "Recover byte widths for dispatch.",
+        "80A118": "Return while the countdown remains active."
+      }
+    },
+    {
+      "at": "80A119",
+      "count": 10,
+      "m": 16,
+      "x": 16,
+      "role": "On expiry, initialize the channel sequence.",
+      "notes": {
+        "80A119": "Supply Y=$01F8.",
+        "80A11C": "Use the full long resource operand. The entry restores the saved P.",
+        "80A120": "Normalize to byte widths.",
+        "80A124": "Select phase four.",
+        "80A126": "Reset one color-math shadow.",
+        "80A12B": "Set the second shadow.",
+        "80A12E": "Start at pointer index zero.",
+        "80A130": "Search the seven-byte records and remember the chosen byte offset."
+      }
+    },
+    {
+      "at": "80A4DF",
+      "count": 8,
+      "m": 8,
+      "x": 8,
+      "role": "This producer actually advances X on an occupied slot. No limit check occurs here.",
+      "notes": {
+        "80A4DF": "Start with the channel seven record.",
+        "80A4E1": "Read the first byte of the current record.",
+        "80A4E4": "Accept the first zero flag.",
+        "80A4E8": "Add one descriptor stride.",
+        "80A4EA": "Commit X+7 to X, unlike the selector at $C15E.",
+        "80A4EB": "Retry. The NMI consumes only offsets $00 through $2A even though this search has no local bound."
+      }
+    },
+    {
+      "at": "80A4ED",
+      "count": 14,
+      "m": 8,
+      "x": 8,
+      "role": "Set an active direct-mode channel with destination offset $32.",
+      "notes": {
+        "80A4ED": "Save the byte offset at $1E5B, not a hardware channel number.",
+        "80A4EF": "Increment the selected zero flag to one.",
+        "80A4F4": "Use mode zero.",
+        "80A4F9": "Target B-bus register $32.",
+        "80A4FE": "Low byte of the initial table pointer.",
+        "80A503": "Set high byte $89.",
+        "80A508": "Set the table bank, yielding $86:89B0.",
+        "80A50B": "Set the indirect bank field too.",
+        "80A50E": "No immediate HDMAEN update."
+      }
+    },
+    {
+      "at": "80A13A",
+      "count": 19,
+      "m": 8,
+      "x": 8,
+      "role": "Phase four replaces the selected pointer conditionally and later disables just that slot.",
+      "notes": {
+        "80A13D": "Test the low two scheduler-counter bits.",
+        "80A13F": "Skip when either bit is set.",
+        "80A141": "Install the current pointer before incrementing the position.",
+        "80A144": "Advance the byte position.",
+        "80A14A": "Positions below 20 retain the slot.",
+        "80A14E": "Move on to phase six.",
+        "80A150": "Reload the descriptor offset.",
+        "80A152": "Clear only that flag on the twentieth update. The last pointer write and this clear occur in one invocation.",
+        "80A157": "Set the first color component.",
+        "80A15A": "Set the second.",
+        "80A15D": "Set the third.",
+        "80A162": "Set a byte timer for the next phase.",
+        "80A164": "Return without a hardware enable store."
+      }
+    },
+    {
+      "at": "80A50F",
+      "count": 9,
+      "m": 8,
+      "x": 8,
+      "role": "Update exactly two pointer bytes with M16 while X remains a byte.",
+      "notes": {
+        "80A511": "Double the phase position to index words.",
+        "80A513": "Widen A only.",
+        "80A515": "Under DBR $86 the 20 word locations run from $86:8988 through $86:89AE. The first word matches $89B0 in setup.",
+        "80A518": "Restore the saved record offset in byte X.",
+        "80A51A": "Write both address bytes together, retaining the earlier bank.",
+        "80A51D": "Return to M8.",
+        "80A51F": "Return to the phase counter increment."
+      }
+    }
+  ],
+  "fields": [
+    {
+      "base": "Low WRAM",
+      "offset": "$0AA1",
+      "size": 49,
+      "meaning": "Seven records through $0AD1. Offset 7*i serves channel 7-i for i=0..6. Pause backs up and restores all 49 bytes.",
+      "refs": [
+        "808BCB",
+        "808BDD",
+        "80C971",
+        "80C97B",
+        "80C9A1",
+        "80C9A8"
+      ]
+    },
+    {
+      "base": "HDMA record $0AA1 + 7*i",
+      "offset": "+$00",
+      "size": 1,
+      "meaning": "Any nonzero byte requests a channel. The reset unrolls seven byte stores. One-slot release at $A152 leaves every other record alone.",
+      "refs": [
+        "808BCB",
+        "808BCE",
+        "808BD1",
+        "808BD4",
+        "808BD7",
+        "808BDA",
+        "808BDD",
+        "808289",
+        "80C155",
+        "80C160",
+        "80A4E1",
+        "80A4EF",
+        "80A152",
+        "80C4A0"
+      ]
+    },
+    {
+      "base": "HDMA record $0AA1 + 7*i",
+      "offset": "+$01",
+      "size": 1,
+      "meaning": "DMAP mode and control. Survives $8BCB, but the pause word stores clear it. Values here include $44 indirect and $01 direct.",
+      "refs": [
+        "808291",
+        "80C97F",
+        "80C991",
+        "80C165",
+        "80C4A5",
+        "80A4F4"
+      ]
+    },
+    {
+      "base": "HDMA record $0AA1 + 7*i",
+      "offset": "+$02",
+      "size": 1,
+      "meaning": "Destination offset added to $2100. Examples use $26 and $32.",
+      "refs": [
+        "808297",
+        "80C16A",
+        "80C4AA",
+        "80A4F9"
+      ]
+    },
+    {
+      "base": "HDMA record $0AA1 + 7*i",
+      "offset": "+$03",
+      "size": 2,
+      "meaning": "Table address in little-endian order. A word update can change it without disturbing the bank.",
+      "refs": [
+        "80829D",
+        "8082A3",
+        "80C16F",
+        "80C174",
+        "80C78F",
+        "80A51A"
+      ]
+    },
+    {
+      "base": "HDMA record $0AA1 + 7*i",
+      "offset": "+$05",
+      "size": 1,
+      "meaning": "Table bank. Combined with the address this gives $00:0AD2 for the selector and a bank-$86 table for pause.",
+      "refs": [
+        "8082A9",
+        "80C179",
+        "80C796",
+        "80A508"
+      ]
+    },
+    {
+      "base": "HDMA record $0AA1 + 7*i",
+      "offset": "+$06",
+      "size": 1,
+      "meaning": "Indirect bank programmed at channel register offset seven. The direct records populate it as well.",
+      "refs": [
+        "8082AF",
+        "80C17E",
+        "80C799",
+        "80A50B"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$00C3",
+      "size": 1,
+      "meaning": "Software mask. Bit 7-i represents record i. Bit 0 is forced low. Rebuilt with NMI D=0, distinct from the immediately written register.",
+      "refs": [
+        "808C94",
+        "808C96",
+        "808283",
+        "8082B6",
+        "8082C5",
+        "80840A"
+      ]
+    },
+    {
+      "base": "SNES I/O mirror",
+      "offset": "$420C",
+      "size": 1,
+      "meaning": "HDMAEN. Startup, common reset and pause disable write zero directly. The ordinary eligible NMI writes the reconstructed mask.",
+      "refs": [
+        "80800A",
+        "808BE0",
+        "80C996",
+        "80840C"
+      ]
+    },
+    {
+      "base": "SNES I/O mirror",
+      "offset": "$43n0",
+      "size": 8,
+      "meaning": "For n=7..1 the active path writes offsets 0,1,2,3,4,7 in this register window. It skips inactive channels.",
+      "refs": [
+        "808294",
+        "80829A",
+        "8082A0",
+        "8082A6",
+        "8082AC",
+        "8082B2"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$0B22",
+      "size": 80,
+      "meaning": "Staging region. A nonzero published mask copies through $0B71 without changing the preceding descriptor array.",
+      "refs": [
+        "808413",
+        "80841C",
+        "80C181"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$0AD2",
+      "size": 80,
+      "meaning": "Live region through $0B21. The selector points at its base. Other records may point to ROM.",
+      "refs": [
+        "808416",
+        "80841C",
+        "80C16F",
+        "80C174"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$0B9D",
+      "size": 1,
+      "meaning": "Pending task pass. Nonzero bypasses the ordinary display work.",
+      "refs": [
+        "8080A1",
+        "8080C6",
+        "8080CC",
+        "8083FC"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$0BA0",
+      "size": 1,
+      "meaning": "Second pending byte ORed with $0B9D.",
+      "refs": [
+        "8083FF",
+        "808402"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$0BA1",
+      "size": 1,
+      "meaning": "Even offset into the NMI table unless the override is nonzero.",
+      "refs": [
+        "8083E5",
+        "809D6D",
+        "808C91"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$0BA5",
+      "size": 1,
+      "meaning": "A nonzero override forces offset four, bypassing the ordinary HDMAEN publication.",
+      "refs": [
+        "8083DB",
+        "8083DE"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$00A2",
+      "size": 1,
+      "meaning": "Separate fixed-source clear request bits. $8A45 sets bits zero through two.",
+      "refs": [
+        "808A4A"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$00D2",
+      "size": 1,
+      "meaning": "Major route byte offset used by the bank-$80 dispatch.",
+      "refs": [
+        "80953F",
+        "80956F",
+        "809DAD"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$00D3",
+      "size": 1,
+      "meaning": "A nonzero substate skips the first-entry reset on route zero.",
+      "refs": [
+        "809550",
+        "809554",
+        "809571",
+        "809DAF"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$0B9B",
+      "size": 1,
+      "meaning": "Scheduler pass counter. Phase four selects counts divisible by four.",
+      "refs": [
+        "8080A6",
+        "80A13A",
+        "80A13D"
+      ]
+    },
+    {
+      "base": "Scene D=$1E48",
+      "offset": "+$01",
+      "size": 1,
+      "meaning": "Even phase offset. The local scene uses $A08B, while the separate selector uses $BCEF.",
+      "refs": [
+        "80A049",
+        "80A0A6",
+        "80A124",
+        "80A14E",
+        "80BCDE"
+      ]
+    },
+    {
+      "base": "Scene D=$1E48",
+      "offset": "+$12",
+      "size": 1,
+      "meaning": "Zero-based position. The active phase consumes 20 pointer words. The twentieth write immediately precedes release.",
+      "refs": [
+        "80A12E",
+        "80A144",
+        "80A146",
+        "80A50F"
+      ]
+    },
+    {
+      "base": "Scene D=$1E48",
+      "offset": "+$13",
+      "size": 1,
+      "meaning": "Descriptor offset in bytes, reused to update the pointer and release the slot.",
+      "refs": [
+        "80A4ED",
+        "80A518",
+        "80A150"
+      ]
+    },
+    {
+      "base": "Pause D=$1EC8",
+      "offset": "+$01",
+      "size": 1,
+      "meaning": "Pause offset in $C44C. Entry zero snapshots the descriptor array and exit six restores it.",
+      "refs": [
+        "80C442",
+        "80C56B"
+      ]
+    },
+    {
+      "base": "Pause D=$1EC8",
+      "offset": "+$0A",
+      "size": 1,
+      "meaning": "Logical cursor at $1ED2. The lookup doubles this byte for a word index into $86:A03F.",
+      "refs": [
+        "80C49E",
+        "80C786",
+        "80C78C"
+      ]
+    },
+    {
+      "base": "WRAM bank $7F",
+      "offset": "$B600",
+      "size": 49,
+      "meaning": "Pause backup through $B630. The inverse MVN restores exactly the original seven records, excluding the live table and $C3.",
+      "refs": [
+        "80C974",
+        "80C97B",
+        "80C99E",
+        "80C9A8"
+      ]
+    }
+  ],
+  "pointers": [
+    {
+      "at": "008004",
+      "width": 3,
+      "bank": "80",
+      "target": "808007",
+      "use": "008003",
+      "meaning": "Reset changes the program bank before normal task dispatch."
+    },
+    {
+      "at": "808A46",
+      "width": 2,
+      "bank": "80",
+      "target": "808A4F",
+      "use": "808A45",
+      "meaning": "Prepare the staging area after disabling HDMA."
+    },
+    {
+      "at": "808A4D",
+      "width": 2,
+      "bank": "80",
+      "target": "808100",
+      "use": "808A4C",
+      "meaning": "Tail jump to the one-pass wait preserves the original return frame."
+    },
+    {
+      "at": "809544",
+      "width": 2,
+      "bank": "80",
+      "target": "809550",
+      "use": "809541",
+      "meaning": "Offset $00 handles the stage-selection gate and its first-entry latch."
+    },
+    {
+      "at": "80954E",
+      "width": 2,
+      "bank": "80",
+      "target": "809D6A",
+      "use": "809541",
+      "meaning": "Offset $0A performs two resets with a separate load and wait between them."
+    },
+    {
+      "at": "809577",
+      "width": 2,
+      "bank": "80",
+      "target": "80BCD1",
+      "use": "809576",
+      "meaning": "Enter the selector, whose initialization can claim the first cleared record."
+    },
+    {
+      "at": "80BCEF",
+      "width": 2,
+      "bank": "80",
+      "target": "80BCF7",
+      "use": "80BCE0",
+      "meaning": "Phase zero initializes the selector state before assigning the display channel."
+    },
+    {
+      "at": "80BD10",
+      "width": 2,
+      "bank": "80",
+      "target": "80C13C",
+      "use": "80BD0F",
+      "meaning": "Selector channel setup follows the first-entry reset."
+    },
+    {
+      "at": "80955D",
+      "width": 2,
+      "bank": "80",
+      "target": "808BCB",
+      "use": "80955C",
+      "meaning": "First entry at stage route zero."
+    },
+    {
+      "at": "809937",
+      "width": 2,
+      "bank": "80",
+      "target": "808BCB",
+      "use": "809936",
+      "meaning": "Checkpoint transition."
+    },
+    {
+      "at": "809B78",
+      "width": 2,
+      "bank": "80",
+      "target": "808BCB",
+      "use": "809B77",
+      "meaning": "Life-cycle exit before a tail jump."
+    },
+    {
+      "at": "809BE6",
+      "width": 2,
+      "bank": "80",
+      "target": "808BCB",
+      "use": "809BE5",
+      "meaning": "First reset on the victory branch."
+    },
+    {
+      "at": "809BFA",
+      "width": 2,
+      "bank": "80",
+      "target": "808BCB",
+      "use": "809BF9",
+      "meaning": "Second reset after the victory branch rejoins."
+    },
+    {
+      "at": "809C4B",
+      "width": 2,
+      "bank": "80",
+      "target": "808BCB",
+      "use": "809C4A",
+      "meaning": "Further victory transition."
+    },
+    {
+      "at": "809D7C",
+      "width": 2,
+      "bank": "80",
+      "target": "808BCB",
+      "use": "809D7B",
+      "meaning": "First reset on route $0A, without $DB55."
+    },
+    {
+      "at": "809DA0",
+      "width": 2,
+      "bank": "80",
+      "target": "808BCB",
+      "use": "809D9F",
+      "meaning": "Second reset on route $0A, after $DB55."
+    },
+    {
+      "at": "809557",
+      "width": 2,
+      "bank": "80",
+      "target": "80891B",
+      "use": "809556",
+      "meaning": "M8 display defaults precede the work clear."
+    },
+    {
+      "at": "80955A",
+      "width": 2,
+      "bank": "80",
+      "target": "80DB55",
+      "use": "809559",
+      "meaning": "Clear only the separate work region and restore P and DBR."
+    },
+    {
+      "at": "809560",
+      "width": 2,
+      "bank": "80",
+      "target": "808A45",
+      "use": "80955F",
+      "meaning": "Schedule staging and a wait."
+    },
+    {
+      "at": "809B7B",
+      "width": 2,
+      "bank": "80",
+      "target": "808A45",
+      "use": "809B7A",
+      "meaning": "Tail entry following the reset."
+    },
+    {
+      "at": "80993F",
+      "width": 3,
+      "bank": "82",
+      "target": "828011",
+      "use": "80993E",
+      "meaning": "Checkpoint path uses the long zero-offset entry."
+    },
+    {
+      "at": "809D83",
+      "width": 3,
+      "bank": "82",
+      "target": "828000",
+      "use": "809D82",
+      "meaning": "Long entry using low X."
+    },
+    {
+      "at": "809D89",
+      "width": 3,
+      "bank": "82",
+      "target": "828011",
+      "use": "809D88",
+      "meaning": "Long entry bypassing the X-dependent prefix."
+    },
+    {
+      "at": "00FFA5",
+      "width": 3,
+      "bank": "80",
+      "target": "808168",
+      "use": "00FFA4",
+      "meaning": "Hardware NMI enters a bank-$80 handler through this long jump."
+    },
+    {
+      "at": "808186",
+      "width": 2,
+      "bank": "80",
+      "target": "8083D9",
+      "use": "808185",
+      "meaning": "NMI display dispatch selects whether the rebuilt mask will be published."
+    },
+    {
+      "at": "8083EB",
+      "width": 2,
+      "bank": "80",
+      "target": "8083F1",
+      "use": "8083E8",
+      "meaning": "Offset 0 selects normal timing and conditional HDMA publication."
+    },
+    {
+      "at": "8083ED",
+      "width": 2,
+      "bank": "80",
+      "target": "808428",
+      "use": "8083E8",
+      "meaning": "Offset 2 selects alternate timing with the same conditional publication."
+    },
+    {
+      "at": "8083EF",
+      "width": 2,
+      "bank": "80",
+      "target": "808458",
+      "use": "8083E8",
+      "meaning": "Offset 4 selects unconditional record setup without the ordinary HDMAEN store."
+    },
+    {
+      "at": "808405",
+      "width": 2,
+      "bank": "80",
+      "target": "8081E3",
+      "use": "808404",
+      "meaning": "Display setup ends in the descriptor walk beginning at $80:8281."
+    },
+    {
+      "at": "808459",
+      "width": 2,
+      "bank": "80",
+      "target": "8081E3",
+      "use": "808458",
+      "meaning": "Display setup ends in the descriptor walk beginning at $80:8281."
+    },
+    {
+      "at": "808408",
+      "width": 2,
+      "bank": "80",
+      "target": "8082C8",
+      "use": "808407",
+      "meaning": "Service the transfer queues before the ordinary mask write."
+    },
+    {
+      "at": "80C44C",
+      "width": 2,
+      "bank": "80",
+      "target": "80C454",
+      "use": "80C444",
+      "meaning": "Offset zero enters the pause save path."
+    },
+    {
+      "at": "80C452",
+      "width": 2,
+      "bank": "80",
+      "target": "80C503",
+      "use": "80C444",
+      "meaning": "Offset six enters the pause exit path."
+    },
+    {
+      "at": "80C485",
+      "width": 2,
+      "bank": "80",
+      "target": "80C96E",
+      "use": "80C484",
+      "meaning": "Pause-specific save and disable. This is a separate routine from $8BCB."
+    },
+    {
+      "at": "80C4AE",
+      "width": 2,
+      "bank": "80",
+      "target": "80C786",
+      "use": "80C4AD",
+      "meaning": "Initialize the reused slot with the current cursor table."
+    },
+    {
+      "at": "80C508",
+      "width": 3,
+      "bank": "80",
+      "target": "80887F",
+      "use": "80C507",
+      "meaning": "Full long operand in the exit prologue. Its separate operation is outside this review."
+    },
+    {
+      "at": "80C570",
+      "width": 2,
+      "bank": "80",
+      "target": "80C99B",
+      "use": "80C56F",
+      "meaning": "Restore the seven descriptors saved during pause entry."
+    },
+    {
+      "at": "808CA9",
+      "width": 2,
+      "bank": "80",
+      "target": "808BCB",
+      "use": "808CA8",
+      "meaning": "The mask shadow has its own explicit stores in this caller."
+    },
+    {
+      "at": "809350",
+      "width": 2,
+      "bank": "80",
+      "target": "80EA1D",
+      "use": "80934F",
+      "meaning": "The callee forces D zero and byte widths."
+    },
+    {
+      "at": "80EA2B",
+      "width": 2,
+      "bank": "80",
+      "target": "808BCB",
+      "use": "80EA2A",
+      "meaning": "Post-wait use of the same short reset."
+    },
+    {
+      "at": "80A08B",
+      "width": 2,
+      "bank": "80",
+      "target": "80A099",
+      "use": "80A04B",
+      "meaning": "Offset 0 selects the reset phase using nonzero D."
+    },
+    {
+      "at": "80A08D",
+      "width": 2,
+      "bank": "80",
+      "target": "80A101",
+      "use": "80A04B",
+      "meaning": "Offset 2 selects the countdown before allocation."
+    },
+    {
+      "at": "80A08F",
+      "width": 2,
+      "bank": "80",
+      "target": "80A13A",
+      "use": "80A04B",
+      "meaning": "Offset 4 selects the gated descriptor update."
+    },
+    {
+      "at": "80A091",
+      "width": 2,
+      "bank": "80",
+      "target": "80A165",
+      "use": "80A04B",
+      "meaning": "Offset 6 selects the later countdown after releasing the channel."
+    },
+    {
+      "at": "80A07D",
+      "width": 2,
+      "bank": "80",
+      "target": "808BCB",
+      "use": "80A07C",
+      "meaning": "Reset again at scene exit with D zero."
+    },
+    {
+      "at": "80A09D",
+      "width": 2,
+      "bank": "80",
+      "target": "808BCB",
+      "use": "80A09C",
+      "meaning": "With D=$1E48 the helper still disables the global records."
+    },
+    {
+      "at": "80A113",
+      "width": 3,
+      "bank": "82",
+      "target": "828011",
+      "use": "80A112",
+      "meaning": "Same resource entry, this time with M16/X16 saved at PHP."
+    },
+    {
+      "at": "80A11D",
+      "width": 3,
+      "bank": "82",
+      "target": "828011",
+      "use": "80A11C",
+      "meaning": "Final request before the slot allocation, also M16/X16 on entry."
+    },
+    {
+      "at": "80A131",
+      "width": 2,
+      "bank": "80",
+      "target": "80A4DF",
+      "use": "80A130",
+      "meaning": "Channel allocation uses the local page for its returned slot offset."
+    },
+    {
+      "at": "80A142",
+      "width": 2,
+      "bank": "80",
+      "target": "80A50F",
+      "use": "80A141",
+      "meaning": "Update the selected record with a word lookup."
+    }
+  ],
+  "sources": [
+    "XSharpShared/Engine/Menus/X1PauseMenuRaster.cs",
+    "XSharpShared/Graphics/Snes/SnesHdmaTable.cs",
+    "XSharpShared/Engine/Menus/NativePauseMenuVideo.cs",
+    "docs/parity/native-code/x1/x1-boot-scheduler.md",
+    "docs/parity/native-code/x1/x1-stage-route.md",
+    "docs/parity/native-code/x1/x1-life-cycle.md",
+    "docs/parity/native-code/x1/x1-boss-victory.md",
+    "docs/parity/native-code/x1/x1-checkpoint-loader.md",
+    "docs/parity/native-code/x1/x1-interrupts.md",
+    "docs/parity/native-code/x1/x1-service-83f67e.md",
+    "docs/parity/native-code/x1/x1-service-8082c8.md",
+    "docs/parity/native-code/x1/x1-pause-open.md"
+  ],
+  "gaps": [
+    "Static paths only. There is no bus trace of an NMI arriving during the eight stores, or of scanline timing after HDMAEN changes. The sequence contains no interrupt exclusion. The mask after a later NMI depends on its dispatch, pending flags and intervening record writes.",
+    "The reset convention is M8. X width and D are immaterial to its absolute STZ operations. An unobserved M16 entry would also store at each following byte, including $420D. No such call is inferred. DBR must map low WRAM and I/O. Reset establishes $86, mirrored by $06, while the NMI explicitly selects $80. There is no runtime proof that every task preserves DBR=$86.",
+    "A useful comparison fixture would seed seven distinct nonzero headers and payloads, save $C3, reset, then compare gated, normal and offset-$04 NMI paths. Separately compare pause entry and exit against the original 49 bytes. The XSharp source comparison covers the named compositors and table decoder only.",
+    "The stage-selector retry at $C15E retains X. The scene allocator at $A4EA increments X but lacks a local seven-slot bound. No occupied-first-slot stall, exhaustion, or visibility of the final pointer at release was observed in live play."
+  ]
+}

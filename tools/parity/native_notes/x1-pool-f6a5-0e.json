@@ -1,0 +1,2168 @@
+{
+  "id": "x1-pool-f6a5-0e",
+  "game": "X1",
+  "title": "Shotgun Ice primary, reflected fan and separate trail",
+  "summary": "X1 weapon byte $10 produces ordinary weapon ID $0E in the $1228 pool. No stage type maps to this directory. The charged request instead produces ID $17. Primary and fragments share the same entry, but the primary alone moves horizontally, requests trails and checks terrain. A successful split can yield fewer than five pieces because the parent still holds its slot. The player count changes by the number actually created minus one and must fall below one before another primary can be admitted. All 68 muzzle bytes, 14 contact bytes, 10 fan bytes and 64 signed vector words match X1ShotgunIceData.g.cs. The launch threshold and trail placement deserve separate regression tests.",
+  "sources": [
+    "docs/parity/native-dispatch/x1.md",
+    "EnemyExtractor/RomImage.cs",
+    "docs/parity/x1-shotgun-ice/README.md",
+    "XSharp/Engine/Players/X1ShotgunIceControl.cs",
+    "XSharp/Engine/Players/X1ShotgunIceData.g.cs",
+    "XSharp/Engine/NativeShotgunIce.cs",
+    "XSharp/Engine/Entities/Weapons/X1ShotgunIceWeapon.cs",
+    "XSharp/Engine/PlayerWeapons.cs",
+    "XSharp.Assets.X1/Profiles/shotgun-ice.json",
+    "XSharp.Tests/ShotgunIceTests.cs"
+  ],
+  "blocks": [
+    {
+      "at": "80F727",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Enter the $0E controller.",
+      "notes": {
+        "80F727": "The three-byte operand selects bank $83. The bridge returns near after the controller returns long."
+      }
+    },
+    {
+      "at": "839807",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Dispatch by the object phase.",
+      "notes": {
+        "839807": "Read an even phase byte.",
+        "839809": "Choose one of five program-bank words. No local bounds check."
+      }
+    },
+    {
+      "at": "80D3F3",
+      "count": 14,
+      "m": 8,
+      "x": 8,
+      "role": "Run the normal weapon slot pass.",
+      "notes": {
+        "80D3F8": "Place D at the current record, starting at $1228.",
+        "80D3FD": "Skip zero status.",
+        "80D3FF": "Call the position snapshot and dispatch route.",
+        "80D405": "Each record occupies $40 bytes.",
+        "80D40B": "Eight slots end just before $1428. A child in a later slot can run during this pass."
+      }
+    },
+    {
+      "at": "80D410",
+      "count": 9,
+      "m": 8,
+      "x": 8,
+      "role": "Filter the restricted pass.",
+      "notes": {
+        "80D41A": "Skip vacant slots.",
+        "80D41C": "Positive status branches to presentation only.",
+        "80D41E": "Negative status can dispatch without saving a position."
+      }
+    },
+    {
+      "at": "80D423",
+      "count": 10,
+      "m": 8,
+      "x": 8,
+      "role": "Resubmit eligible slots and continue.",
+      "notes": {
+        "80D425": "Test bit 7 of the previous submission byte.",
+        "80D427": "Submit without updating the projectile.",
+        "80D434": "Same ascending eight-slot order as normal."
+      }
+    },
+    {
+      "at": "80D439",
+      "count": 5,
+      "m": 8,
+      "x": 8,
+      "role": "Save the position on normal dispatch only.",
+      "notes": {
+        "80D43D": "Save integer X.",
+        "80D441": "Save integer Y before movement or contact processing."
+      }
+    },
+    {
+      "at": "80D443",
+      "count": 7,
+      "m": 8,
+      "x": 8,
+      "role": "Dispatch by the pool-local ID.",
+      "notes": {
+        "80D447": "Clear bit 7 of the presentation byte.",
+        "80D449": "The ID comes from the current slot, not a stage row.",
+        "80D44B": "Double the byte to select a two-byte pointer.",
+        "80D44D": "The original JSR return remains on the stack until the selected bridge ends with RTS."
+      }
+    },
+    {
+      "at": "839816",
+      "count": 52,
+      "m": 8,
+      "x": 8,
+      "role": "Initialize the primary projectile from player coordinates.",
+      "notes": {
+        "839818": "Select phase 2 for later calls.",
+        "839828": "Keep player bits $70, then set $06. Bit 6 controls horizontal orientation.",
+        "839836": "A countdown of 1 issues the first trail attempt on the first moving update.",
+        "839852": "Extend a negative Y displacement to 16 bits.",
+        "839866": "Place integer X relative to player X.",
+        "839882": "Install descriptor word $BF6C.",
+        "839888": "Initialize selection zero.",
+        "83981E": "Load the global selector in X. Both routes replace X before their table reads.",
+        "83983A": "Any nonzero parameter takes the fragment branch.",
+        "83983E": "Use the stored byte offset for a zero-extended horizontal displacement.",
+        "83984A": "Read the next byte as signed Y.",
+        "83985C": "BIT tests bit 14 of the word at +$10, hence bit 6 at +$11. Clear reflects the X displacement.",
+        "83986F": "Place integer Y relative to player Y.",
+        "83987B": "Use $0800 when bit 6 is set, $F800 otherwise. These are +8 and -8 pixels per update.",
+        "83987D": "Clear Y velocity.",
+        "83988C": "Submit without moving or retiring on a rejected first presentation."
+      }
+    },
+    {
+      "at": "839890",
+      "count": 21,
+      "m": 8,
+      "x": 8,
+      "role": "Initialize a fragment at the coordinates copied by the producer.",
+      "notes": {
+        "839892": "Reload X, but A still contains the nonzero parameter.",
+        "839896": "Four times that byte selects a pair of words.",
+        "83989E": "Scale the horizontal word by four, retaining the low 16 bits.",
+        "8398A5": "Apply the same scale to the upward velocity.",
+        "8398AA": "Use descriptor $BF76.",
+        "8398B0": "Select index 3.",
+        "8398B4": "Increment the secondary byte so later movement bypasses the primary terrain and trail work.",
+        "8398B6": "Submit once at the copied position."
+      }
+    },
+    {
+      "at": "8398BA",
+      "count": 9,
+      "m": 8,
+      "x": 8,
+      "role": "Advance the primary, then check terrain.",
+      "notes": {
+        "8398BC": "The secondary byte selects the movement path. Terminal handling uses the parameter.",
+        "8398BE": "Integrate X alone.",
+        "8398C2": "Attempt the timed trail before resolving terrain.",
+        "8398C5": "Invoke the contact service.",
+        "8398CB": "Zero continues to the shared viewport check.",
+        "8398CD": "Any nonzero contact byte runs the fan producer.",
+        "8398D0": "Skip the terminal command and proceed directly to retirement."
+      }
+    },
+    {
+      "at": "8398D2",
+      "count": 5,
+      "m": 8,
+      "x": 8,
+      "role": "Move fragments and test either kind of projectile for viewport exit.",
+      "notes": {
+        "8398D2": "Integrate both components without calling the primary terrain service.",
+        "8398D6": "Submit using the updated position.",
+        "8398DC": "Outside the viewport, retire without spawning fragments."
+      }
+    },
+    {
+      "at": "8398DF",
+      "count": 8,
+      "m": 8,
+      "x": 8,
+      "role": "Handle the three terminal phases and shared retirement.",
+      "notes": {
+        "8398DF": "Phases 6 and 8 enter here before falling into the phase 4 logic.",
+        "8398E5": "Fragments skip both the fan and the following command.",
+        "8398E7": "Only the primary reaches this split.",
+        "8398EC": "Issue the shared $78 request. The direct terrain branch bypasses this call.",
+        "8398F0": "Every retirement path decrements the global projectile count once.",
+        "8398F3": "Tail-call shared slot removal."
+      }
+    },
+    {
+      "at": "8398F7",
+      "count": 5,
+      "m": 8,
+      "x": 8,
+      "role": "Request a periodic trail object.",
+      "notes": {
+        "8398F9": "A nonzero decremented value returns immediately.",
+        "8398FD": "Reload 4 before allocating. Attempts occur on moving updates 1, 5, 9 and so on even if earlier attempts failed.",
+        "8398FF": "Search the 32-byte pool beginning at $0C98. A returns at byte width and X at word width."
+      }
+    },
+    {
+      "at": "839903",
+      "count": 12,
+      "m": 8,
+      "x": 16,
+      "role": "Initialize a trail record on success.",
+      "notes": {
+        "839903": "If full, skip creation without undoing the new timer.",
+        "839912": "Copy the projectile flags.",
+        "839919": "Copy integer X after horizontal motion.",
+        "83990A": "ID 2 belongs to a different pool.",
+        "83990D": "Use the ordinary parameter zero.",
+        "83991E": "Copy integer Y before the terrain call."
+      }
+    },
+    {
+      "at": "839921",
+      "count": 1,
+      "m": 16,
+      "x": 16,
+      "role": "Normalize the trail return widths.",
+      "notes": {
+        "839921": "Both allocator outcomes restore byte indexes here. The success path had also widened A."
+      }
+    },
+    {
+      "at": "839923",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Return from the trail helper.",
+      "notes": {
+        "839923": "The nonexpired countdown also resumes the primary here."
+      }
+    },
+    {
+      "at": "839924",
+      "count": 7,
+      "m": 8,
+      "x": 8,
+      "role": "Choose the five-entry fan by the sign of velocity.",
+      "notes": {
+        "839926": "Allow up to five successful fragments.",
+        "839930": "Rescan the weapon pool from its first slot for each attempt. The parent header is still occupied.",
+        "83992C": "Nonnegative horizontal velocity starts at Y = 4.",
+        "83992E": "Negative velocity starts at Y = 9."
+      }
+    },
+    {
+      "at": "839934",
+      "count": 16,
+      "m": 8,
+      "x": 16,
+      "role": "Commit each fragment as soon as a slot is found.",
+      "notes": {
+        "839934": "Allocation failure stops the entire fan. No rollback or retry of the missing pieces.",
+        "839941": "Copy a nonzero direction code, selecting the fragment initializer.",
+        "839948": "Copy integer X only.",
+        "839952": "Increment the live count per successful piece before the common parent decrement.",
+        "839955": "Move one byte toward the beginning of this half of the list.",
+        "839958": "Retry with A at byte width and indexes at word width until all five have been placed.",
+        "83993B": "Use ID $0E again.",
+        "83993E": "Index the ten-byte parameter list with descending Y. The allocator preserves Y and returns with 16-bit indexes.",
+        "83994D": "Copy integer Y only."
+      }
+    },
+    {
+      "at": "83995A",
+      "count": 2,
+      "m": 8,
+      "x": 16,
+      "role": "Return from fan creation.",
+      "notes": {
+        "83995A": "Restore byte A and indexes on failure or completion."
+      }
+    },
+    {
+      "at": "82833E",
+      "count": 13,
+      "m": 8,
+      "x": 8,
+      "role": "Find the first vacant weapon record.",
+      "notes": {
+        "828340": "Start at $1228.",
+        "828346": "Status and phase must both be zero.",
+        "828355": "Return nonzero with byte A and word indexes on exhaustion.",
+        "82834A": "Stride is $40.",
+        "82834E": "Stop before $1428."
+      }
+    },
+    {
+      "at": "8282ED",
+      "count": 13,
+      "m": 8,
+      "x": 8,
+      "role": "Find a separate slot for the trail.",
+      "notes": {
+        "828304": "Failure returns 1.",
+        "8282EF": "Start at $0C98.",
+        "8282F5": "Use the same zero-header test.",
+        "8282F9": "Stride is $20.",
+        "8282FD": "The last of 12 records begins at $0DF8."
+      }
+    },
+    {
+      "at": "82833B",
+      "count": 2,
+      "m": 16,
+      "x": 16,
+      "role": "Report success for either pool.",
+      "notes": {
+        "82833B": "Set M and Z. Leave X as the 16-bit free-slot address and preserve the current Y value."
+      }
+    },
+    {
+      "at": "8283A3",
+      "count": 7,
+      "m": 8,
+      "x": 8,
+      "role": "Clear the retiring weapon record.",
+      "notes": {
+        "8283A5": "Clear status and phase.",
+        "8283A7": "Clear the secondary byte and its neighbor.",
+        "8283A9": "Clear the presentation and animation status.",
+        "8283AB": "Clear the word at +$2C. Fractional positions are left intact by this helper."
+      }
+    },
+    {
+      "at": "84A51A",
+      "count": 18,
+      "m": 8,
+      "x": 8,
+      "role": "Request the extra effect on phases 6 and 8.",
+      "notes": {
+        "84A51F": "Allocate from a third pool starting at $1928.",
+        "84A523": "Skip all stores on exhaustion. Terminal handling still continues.",
+        "84A52A": "Issue small-effect ID 9.",
+        "84A52F": "Parameter 1.",
+        "84A536": "Use the contact X word instead of integer projectile X.",
+        "84A53B": "Copy the corresponding Y.",
+        "84A53F": "Write the projectile direct-page address to effect +$1A before retiring the source.",
+        "84A542": "Restore caller widths."
+      }
+    },
+    {
+      "at": "84A543",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Resume terminal handling.",
+      "notes": {
+        "84A543": "Return to the shared parameter check."
+      }
+    },
+    {
+      "at": "8491BE",
+      "count": 17,
+      "m": 8,
+      "x": 8,
+      "role": "Check the terrain service inputs.",
+      "notes": {
+        "8491C2": "Use the descriptor pointer at +$20.",
+        "8491C4": "A null word bypasses the calculation.",
+        "8491CB": "Retain the original record in X and set D to zero.",
+        "8491D3": "Clear only the low contact byte.",
+        "8491D5": "First contact pass.",
+        "8491D8": "Second contact pass.",
+        "8491DC": "Restore the original status and widths."
+      }
+    },
+    {
+      "at": "8491DD",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Return from terrain processing.",
+      "notes": {
+        "8491DD": "The primary tests +$2B after return."
+      }
+    },
+    {
+      "at": "82823E",
+      "count": 12,
+      "m": 8,
+      "x": 8,
+      "role": "Integrate horizontal motion with the fraction at +$04.",
+      "notes": {
+        "828245": "Write the fraction and low X byte.",
+        "828253": "Restore status.",
+        "82823F": "Clear carry before the low-word add.",
+        "82824B": "Use the sign of the velocity high byte.",
+        "82824F": "Add carry to the upper coordinate byte."
+      }
+    },
+    {
+      "at": "828254",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Return after nonnegative X speed.",
+      "notes": {
+        "828254": "Resume the trail step."
+      }
+    },
+    {
+      "at": "828255",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "Handle negative horizontal velocity.",
+      "notes": {
+        "828257": "Include the sign extension and carry from the lower word."
+      }
+    },
+    {
+      "at": "82825C",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Return after negative X speed.",
+      "notes": {
+        "82825C": "Resume the trail step."
+      }
+    },
+    {
+      "at": "82820A",
+      "count": 26,
+      "m": 8,
+      "x": 8,
+      "role": "Apply signed 8.8 fragment velocities to two 24-bit positions.",
+      "notes": {
+        "828211": "Accumulate fraction and low X.",
+        "828219": "Use zero or -1 as sign extension.",
+        "828225": "Positive table Y velocity moves upward because this is subtraction.",
+        "828230": "Extend negative Y velocity with $FF.",
+        "82820B": "Clear carry and widen A for X.",
+        "82821E": "Complete the high X byte.",
+        "82823A": "Complete the high Y byte with the propagated borrow.",
+        "82823C": "Restore the original widths."
+      }
+    },
+    {
+      "at": "82823D",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Resume the fragment.",
+      "notes": {
+        "82823D": "The next instruction tests presentation."
+      }
+    },
+    {
+      "at": "8280B4",
+      "count": 18,
+      "m": 8,
+      "x": 8,
+      "role": "Determine whether a projectile is outside the presentation area.",
+      "notes": {
+        "8280C3": "Reject if unsigned 16-bit X minus camera X plus 32 is at least 320.",
+        "8280D2": "Require unsigned Y minus camera Y plus 16 below 256. This gives relative integer bounds [-32,288) and [-16,240).",
+        "8280D6": "Rejected positions clear +$0E. Phase 2 tests this byte but phase 0 ignores it."
+      }
+    },
+    {
+      "at": "8280D9",
+      "count": 8,
+      "m": 16,
+      "x": 8,
+      "role": "Mark a projectile inside the window before queuing.",
+      "notes": {
+        "8280DD": "Store $81 before any queue capacity test.",
+        "8280E3": "Negative group bytes select the fallback at displacement $0A.",
+        "8280E7": "Use the group byte as a word displacement."
+      }
+    },
+    {
+      "at": "8282D3",
+      "count": 13,
+      "m": 8,
+      "x": 8,
+      "role": "Trace the extra-effect allocation.",
+      "notes": {
+        "8282D5": "Start at $1928, distinct from the trail pool.",
+        "8282DB": "A zero header shares the usual success return.",
+        "8282DF": "Stride $20 through $1CE8.",
+        "8282EA": "Failure leaves Z clear."
+      }
+    },
+    {
+      "at": "80D496",
+      "count": 7,
+      "m": 8,
+      "x": 8,
+      "role": "Verify the independent trail dispatch.",
+      "notes": {
+        "80D49A": "Clear presentation bit 7.",
+        "80D49C": "Use ID 2 from the trail record.",
+        "80D4A0": "Read the bank $80 word at displacement 4."
+      }
+    },
+    {
+      "at": "80F789",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Call the trail controller.",
+      "notes": {
+        "80F789": "Long-call the distinct bank $87 handler."
+      }
+    },
+    {
+      "at": "8194A5",
+      "count": 8,
+      "m": 8,
+      "x": 16,
+      "role": "Check the player request before writing a header.",
+      "notes": {
+        "8194A7": "Requests 0 and 1 bypass the +$7D gate.",
+        "8194AF": "Other requests are rejected when +$7D is nonzero.",
+        "8194B1": "Return zero with Z set."
+      }
+    },
+    {
+      "at": "8194B4",
+      "count": 58,
+      "m": 8,
+      "x": 16,
+      "role": "Select the projectile and debit energy before activation.",
+      "notes": {
+        "819504": "$86:BAB4 supplies the extra $0080, with no second admission test.",
+        "819515": "The charged ID addition is 9.",
+        "819524": "Halve the weapon byte.",
+        "819532": "Return the slot in X. TYX also sets the branch flags, with a valid slot address always nonzero.",
+        "819533": "Restore byte A without changing Z.",
+        "8194B4": "Preserve the vacant slot address in word Y.",
+        "8194BC": "Store a provisional selector. Special weapons override it later.",
+        "8194D0": "Weapon zero returns the provisional value.",
+        "8194D4": "This is a word load from +$33, including +$34. The Shotgun Ice table examples assume $0010.",
+        "8194D9": "BIT #$3F00 tests only the six integral energy bits. A positive fraction below $0100 does not pass this instruction.",
+        "8194DC": "A zero intersection branches to SEP and RTS. Z remains set for the caller even with a fractional value in A.",
+        "8194E2": "Index by weapon byte. $86:BAA2 is $0100 at offset $10.",
+        "8194E7": "Clamp a negative result to zero.",
+        "8194ED": "Store the balance with the two upper flags set.",
+        "8194F0": "Clear the charged-ID addition.",
+        "8194FB": "Only request 4 enters the extra debit.",
+        "81950F": "Store the saturated charged balance.",
+        "81952C": "For byte $10 write $08 + $06 = $0E, or $17 when charged."
+      }
+    },
+    {
+      "at": "8193C4",
+      "count": 45,
+      "m": 8,
+      "x": 16,
+      "role": "Activate a primary with a pose-dependent muzzle offset.",
+      "notes": {
+        "819410": "Initialize the player selection while preserving the slot address.",
+        "819426": "Restore byte indexes.",
+        "8193C4": "An exhausted weapon pool skips all energy handling.",
+        "8193C6": "Choose ID and debit.",
+        "8193C9": "Reject when the selector returns Z set.",
+        "8193CC": "Save ID + 1, here $0F.",
+        "8193CF": "Resolve the initial command.",
+        "8193E4": "A nonzero player +$3D bypasses activation after selection.",
+        "8193E6": "Count this primary in player +$35.",
+        "8193E8": "Activate the allocated header.",
+        "8193EB": "A zero parameter distinguishes the primary.",
+        "8193EE": "The extra-slot helper immediately returns for special weapons.",
+        "8193F7": "Use the saved selector plus one as the pose gate index.",
+        "81941E": "Save twice the sum of the current low nibble and base pose at weapon +$3C."
+      }
+    },
+    {
+      "at": "819456",
+      "count": 34,
+      "m": 8,
+      "x": 16,
+      "role": "Activate through the other caller using the base pose.",
+      "notes": {
+        "819456": "An exhausted pool skips selection.",
+        "819458": "Use the same selection and energy logic.",
+        "819461": "Resolve the initial command.",
+        "819474": "Skip activation when player +$3D is nonzero.",
+        "819476": "Increment the live count.",
+        "819478": "Activate the header.",
+        "819496": "Write twice the base pose without adding the current nibble.",
+        "81945E": "Store ID + 1.",
+        "81947B": "Set the primary parameter to zero.",
+        "81947E": "Check the optional companion route.",
+        "8194A2": "Clear the request on exit."
+      }
+    },
+    {
+      "at": "819D3D",
+      "count": 13,
+      "m": 8,
+      "x": 16,
+      "role": "Check for a companion projectile.",
+      "notes": {
+        "819D3F": "Special weapon byte $10 skips the extra allocation entirely.",
+        "819D49": "Only the weapon-zero ID 2 case requests this slot."
+      }
+    },
+    {
+      "at": "819FFA",
+      "count": 11,
+      "m": 8,
+      "x": 16,
+      "role": "Preserve the weapon slot during command selection.",
+      "notes": {
+        "819FFF": "Any special weapon jumps to the indexed request.",
+        "81A00D": "The zero-weapon branch joins the same command service."
+      }
+    },
+    {
+      "at": "81A00F",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Complete the alternate zero-weapon argument.",
+      "notes": {
+        "81A011": "This path is bypassed for Shotgun Ice."
+      }
+    },
+    {
+      "at": "81A013",
+      "count": 12,
+      "m": 8,
+      "x": 8,
+      "role": "Select the initial command by weapon and charge.",
+      "notes": {
+        "81A019": "Add one only for request 4.",
+        "81A020": "Weapon $10 selects $86:BB1E, or $86:BB1F when charged.",
+        "81A023": "A negative entry suppresses the request.",
+        "81A025": "Dispatch the request, $01 or $02 here.",
+        "81A029": "Widen indexes to recover the saved slot."
+      }
+    },
+    {
+      "at": "8193A8",
+      "count": 12,
+      "m": 8,
+      "x": 8,
+      "role": "Apply the pose-sensitive launch gates.",
+      "notes": {
+        "8193A8": "Preserve the base pose in absolute scratch.",
+        "8193AF": "Require active count below the selected weapon limit.",
+        "8193B4": "Require a zero pending selector.",
+        "8193BA": "Weapon $10 bypasses the weapon $08 check.",
+        "8193C0": "Request a free weapon slot. The allocator returns byte A and word indexes."
+      }
+    },
+    {
+      "at": "819428",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Finish the first request.",
+      "notes": {
+        "819428": "Clear the player request even on rejection."
+      }
+    },
+    {
+      "at": "81942B",
+      "count": 17,
+      "m": 8,
+      "x": 8,
+      "role": "Apply the alternate launch gates.",
+      "notes": {
+        "819446": "Do not launch twice while a selector is pending.",
+        "819452": "Use the same weapon allocator.",
+        "81942B": "Store the base pose.",
+        "81943F": "Compare live count to the same weapon limit.",
+        "81944C": "Weapon $10 takes this branch."
+      }
+    },
+    {
+      "at": "81A02B",
+      "count": 2,
+      "m": 8,
+      "x": 16,
+      "role": "Recover the free slot.",
+      "notes": {
+        "81A02B": "Restore word X before returning to the caller."
+      }
+    },
+    {
+      "at": "80D450",
+      "count": 14,
+      "m": 8,
+      "x": 8,
+      "role": "Visit the trail pool in order.",
+      "notes": {
+        "80D455": "Start at $0C98.",
+        "80D45C": "Run every nonempty record in the normal pass.",
+        "80D468": "Advance in $20-byte steps through $0DF8."
+      }
+    },
+    {
+      "at": "878236",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Dispatch the linked trail by its own phase.",
+      "notes": {
+        "878238": "The same ID also supports another parameter branch."
+      }
+    },
+    {
+      "at": "878241",
+      "count": 23,
+      "m": 8,
+      "x": 8,
+      "role": "Initialize the ordinary trail.",
+      "notes": {
+        "878241": "Choose presentation group zero.",
+        "878254": "Add one to the separate effect counter.",
+        "878259": "A zero parameter from $83:990D continues here.",
+        "878264": "Use upward velocity $00A0 and no horizontal velocity.",
+        "878270": "Set a 30-update lifetime.",
+        "878272": "Submit without a motion or countdown step.",
+        "87824D": "Index the effect selection by the parameter.",
+        "87826C": "Set acceleration $10."
+      }
+    },
+    {
+      "at": "878276",
+      "count": 23,
+      "m": 8,
+      "x": 8,
+      "role": "Distinguish the nonzero parameter branch.",
+      "notes": {
+        "878278": "Skip the timed trail path by entering phase 4.",
+        "878292": "Generate a vertical speed index.",
+        "87827A": "Generate a horizontal speed index.",
+        "87828A": "Select the sign using the carried direction bit.",
+        "8782A3": "Acceleration is $30 in this branch only.",
+        "8782A5": "Submit the new effect."
+      }
+    },
+    {
+      "at": "8782A9",
+      "count": 5,
+      "m": 8,
+      "x": 8,
+      "role": "Test lifetime before each possible trail movement.",
+      "notes": {
+        "8782A9": "Advance the current selection.",
+        "8782AF": "Only the first 29 of 30 steps can reach motion.",
+        "8782B1": "Remove one effect from the independent count.",
+        "8782B4": "Release the trail."
+      }
+    },
+    {
+      "at": "8782B8",
+      "count": 6,
+      "m": 8,
+      "x": 8,
+      "role": "Move and cull an effect.",
+      "notes": {
+        "8782B8": "Integrate the record with acceleration.",
+        "8782BC": "Test the new position.",
+        "8782C2": "An accepted position keeps the effect.",
+        "8782C4": "Earlier viewport exit also decrements the effect counter.",
+        "8782C7": "Release the record."
+      }
+    },
+    {
+      "at": "8782CB",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Keep the active effect.",
+      "notes": {
+        "8782CB": "Return through its own bridge."
+      }
+    },
+    {
+      "at": "828398",
+      "count": 6,
+      "m": 8,
+      "x": 8,
+      "role": "Retire an effect without altering the projectile count.",
+      "notes": {
+        "82839A": "Clear status and phase.",
+        "82839C": "Clear secondary phase and its neighbor.",
+        "82839E": "Clear presentation and animation status."
+      }
+    },
+    {
+      "at": "80801B",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Check the ordinary data-bank setup.",
+      "notes": {
+        "80801E": "Set DB to $86 at startup. Table matches below use this bank, while indexed jump tables use the program bank."
+      }
+    },
+    {
+      "at": "80D21A",
+      "count": 6,
+      "m": 16,
+      "x": 8,
+      "role": "Clear pending launch before the player pass.",
+      "notes": {
+        "80D21C": "A previous launch no longer blocks this pass.",
+        "80D222": "Choose the preceding update route independently of the weapon pass."
+      }
+    },
+    {
+      "at": "80D229",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Complete the alternate preceding update.",
+      "notes": {
+        "80D229": "Rejoin at the player call."
+      }
+    },
+    {
+      "at": "80D22C",
+      "count": 6,
+      "m": 8,
+      "x": 8,
+      "role": "Run the player before the weapons.",
+      "notes": {
+        "80D22C": "The player can reserve a weapon before the ascending scan.",
+        "80D236": "A zero mode selects normal updates.",
+        "80D238": "Nonzero mode selects restricted updates."
+      }
+    },
+    {
+      "at": "80D23D",
+      "count": 5,
+      "m": 8,
+      "x": 8,
+      "role": "Run weapons and then test the effect mode.",
+      "notes": {
+        "80D23D": "On the normal path a newly created primary can initialize before the scan finishes.",
+        "80D240": "Read the mode again before visiting effects.",
+        "80D245": "Restricted trail pass."
+      }
+    },
+    {
+      "at": "80D24A",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Run normal trail updates after weapons.",
+      "notes": {
+        "80D24A": "The trail can initialize in the same scheduler pass as the request."
+      }
+    },
+    {
+      "at": "81812E",
+      "count": 5,
+      "m": 8,
+      "x": 8,
+      "role": "Identify the player direct page.",
+      "notes": {
+        "818132": "Push $0BA8 as a fixed word.",
+        "818135": "Set D to $0BA8. Player +$35 and absolute $0BDD therefore address the same byte."
+      }
+    },
+    {
+      "at": "819A3F",
+      "count": 5,
+      "m": 8,
+      "x": 8,
+      "role": "Set the active projectile limit on weapon selection.",
+      "notes": {
+        "819A41": "Divide the weapon byte by two.",
+        "819A43": "Weapon $10 reads $86:BAC0 = 1.",
+        "819A46": "Store the limit in player +$67."
+      }
+    },
+    {
+      "at": "8281E8",
+      "count": 10,
+      "m": 8,
+      "x": 8,
+      "role": "Apply trail acceleration before integration.",
+      "notes": {
+        "8281EE": "Isolate the unsigned acceleration byte from the lifetime in its neighboring byte.",
+        "8281F7": "Store prior upward velocity minus acceleration. The first ordinary step uses $0090.",
+        "8281F9": "Join the shared two-axis integrator after its PHP."
+      }
+    },
+    {
+      "at": "82810B",
+      "count": 11,
+      "m": 8,
+      "x": 8,
+      "role": "Check a concrete presentation capacity bound.",
+      "notes": {
+        "828110": "At 32 entries the queue skips the store without clearing the earlier $81 status.",
+        "828117": "Queue the direct-page address otherwise."
+      }
+    },
+    {
+      "at": "80D46D",
+      "count": 9,
+      "m": 8,
+      "x": 8,
+      "role": "Filter the restricted trail pass.",
+      "notes": {
+        "80D477": "Vacant slots are skipped.",
+        "80D479": "Positive status suppresses the trail countdown.",
+        "80D47B": "Negative status still dispatches."
+      }
+    },
+    {
+      "at": "80D480",
+      "count": 10,
+      "m": 8,
+      "x": 8,
+      "role": "Resubmit and advance.",
+      "notes": {
+        "80D482": "The former submission bit controls restricted display.",
+        "80D484": "Resubmit only.",
+        "80D491": "Continue scanning the separate pool."
+      }
+    },
+    {
+      "at": "849B43",
+      "count": 18,
+      "m": 8,
+      "x": 8,
+      "role": "Locate external writes to the weapon phase from a target update.",
+      "notes": {
+        "849B47": "Keep the low seven health bits.",
+        "849B55": "Scan the eight weapon slots. D refers to the target here.",
+        "849B5D": "Skip inactive records.",
+        "849B62": "Skip weapons already masked by +$30.",
+        "849B64": "Test the target and weapon descriptors for overlap.",
+        "849B68": "Clear carry continues scanning.",
+        "849B6A": "Jump to the shared handler with X at the projectile record."
+      }
+    },
+    {
+      "at": "849B6D",
+      "count": 9,
+      "m": 8,
+      "x": 16,
+      "role": "Continue searching or return zero.",
+      "notes": {
+        "849B70": "Step by the full weapon record size.",
+        "849B77": "Repeat until the exclusive address $1428."
+      }
+    },
+    {
+      "at": "849E10",
+      "count": 29,
+      "m": 8,
+      "x": 16,
+      "role": "Resolve the target-specific response byte.",
+      "notes": {
+        "849E12": "Save the projectile address.",
+        "849E18": "Isolate the weapon ID, discarding its parameter. Both forms therefore index column $0E.",
+        "849E25": "Read the row displacement from data bank $86 using twice the target byte +$28.",
+        "849E29": "Add the weapon ID to the row displacement.",
+        "849E35": "Publish the ID in a global byte.",
+        "849E40": "Read the response from the same base.",
+        "849E43": "Nonnegative values are ordinary damage.",
+        "849E48": "For a negative response clear bit 7 and use the rest directly as a byte displacement.",
+        "849E4B": "Dispatch the exceptional response through a bank $84 table.",
+        "849E4E": "Restore the saved weapon index."
+      }
+    },
+    {
+      "at": "849E53",
+      "count": 27,
+      "m": 8,
+      "x": 16,
+      "role": "Write phase 8 when the target survives an ordinary response.",
+      "notes": {
+        "849E55": "A zero response clears the return byte.",
+        "849E61": "Weapon $0E bypasses the $19 and $1A command.",
+        "849E6E": "Subtract damage from the low seven bits of target health.",
+        "849E71": "A negative or zero result takes the terminal target route.",
+        "849E75": "Store remaining health.",
+        "849E7F": "Select weapon phase 8.",
+        "849E82": "Clear the weapon secondary byte. The terminal split still checks the parameter independently.",
+        "849E8F": "For ID $0E, mark the weapon to suppress another scan."
+      }
+    },
+    {
+      "at": "849E94",
+      "count": 15,
+      "m": 8,
+      "x": 16,
+      "role": "Write phase 6 on depleted health and derive hit direction.",
+      "notes": {
+        "849E94": "Clear health on the depleted branch.",
+        "849E98": "Set the result to $FF.",
+        "849E9D": "Choose phase 6. Its dispatch word matches phase 8.",
+        "849EA2": "Set target bit 7 on both ordinary-damage routes.",
+        "849EA9": "Consult signed horizontal velocity.",
+        "849EB2": "Set direction bit 6 for a negative value."
+      }
+    },
+    {
+      "at": "849EB7",
+      "count": 4,
+      "m": 8,
+      "x": 16,
+      "role": "Resolve the stationary case.",
+      "notes": {
+        "849EBA": "When horizontal speed is zero, compare weapon X with target X."
+      }
+    },
+    {
+      "at": "849EC0",
+      "count": 18,
+      "m": 8,
+      "x": 16,
+      "role": "Store the coordinates for the terminal effect.",
+      "notes": {
+        "849EC9": "Compute contact coordinates before returning to the target.",
+        "849ED3": "Write the contact X consumed by $84:A534.",
+        "849ED9": "Write contact Y consumed by $84:A539.",
+        "849EE1": "An exceptional flag sets V.",
+        "849EE3": "Return the saved low result in A."
+      }
+    },
+    {
+      "at": "849EE9",
+      "count": 13,
+      "m": 8,
+      "x": 16,
+      "role": "Write phase 4 on the first exceptional response.",
+      "notes": {
+        "849EEE": "Set the terminal route without the extra effect.",
+        "849EF1": "Clear secondary state. The parameter remains, so fragments still cannot split.",
+        "849EFB": "Mask another hit for $0E.",
+        "849F01": "Flag the exceptional result.",
+        "849F06": "Submit its separate $10 request."
+      }
+    },
+    {
+      "at": "849F0B",
+      "count": 4,
+      "m": 8,
+      "x": 16,
+      "role": "Handle the other exceptional dispatch word.",
+      "notes": {
+        "849F10": "Set phase 8. None of the 20 checked $0E column values selects this exceptional word."
+      }
+    }
+  ],
+  "fields": [
+    {
+      "base": "Weapon slot",
+      "offset": "+$00",
+      "size": 1,
+      "meaning": "Status. A new primary or fragment enters at 1 and can only resubmit in the restricted pass.",
+      "refs": [
+        "8193E8",
+        "819478",
+        "839936",
+        "80D3FB",
+        "80D41C",
+        "8283A5"
+      ]
+    },
+    {
+      "base": "Weapon slot",
+      "offset": "+$01",
+      "size": 1,
+      "meaning": "Even dispatch offset. Phases 6 and 8 share a destination.",
+      "refs": [
+        "839807",
+        "839818",
+        "8283A5",
+        "849E7F",
+        "849E9D",
+        "849EEE",
+        "849F10"
+      ]
+    },
+    {
+      "base": "Weapon slot",
+      "offset": "+$02",
+      "size": 1,
+      "meaning": "Zero selects the primary movement branch. Fragment initialization increments the previously cleared byte.",
+      "refs": [
+        "8398B4",
+        "8398BA",
+        "8283A7"
+      ]
+    },
+    {
+      "base": "Weapon slot",
+      "offset": "+$04",
+      "size": 3,
+      "meaning": "X fraction and integer word. Creation and splitting write only the integer portion.",
+      "refs": [
+        "839866",
+        "839948",
+        "828245",
+        "828251",
+        "828259",
+        "828211"
+      ]
+    },
+    {
+      "base": "Weapon slot",
+      "offset": "+$07",
+      "size": 3,
+      "meaning": "Y fraction and integer word. Positive vertical speed reduces this coordinate.",
+      "refs": [
+        "83986F",
+        "83994D",
+        "828227",
+        "82823A"
+      ]
+    },
+    {
+      "base": "Weapon slot",
+      "offset": "+$0A",
+      "size": 1,
+      "meaning": "Projectile ID $0E, distinct from selected weapon byte $10 and from any stage actor.",
+      "refs": [
+        "81952C",
+        "83993B",
+        "80D449"
+      ]
+    },
+    {
+      "base": "Weapon slot",
+      "offset": "+$0B",
+      "size": 1,
+      "meaning": "Zero for the primary, nonzero vector index for each fragment. Also gates terminal fan creation.",
+      "refs": [
+        "8193EB",
+        "81947B",
+        "839941",
+        "839838",
+        "8398E3"
+      ]
+    },
+    {
+      "base": "Weapon slot",
+      "offset": "+$0E",
+      "size": 1,
+      "meaning": "Presentation status. Zero after viewport rejection, $81 after acceptance.",
+      "refs": [
+        "80D447",
+        "8280D6",
+        "8280DD",
+        "8398DA"
+      ]
+    },
+    {
+      "base": "Weapon slot",
+      "offset": "+$10",
+      "size": 1,
+      "meaning": "Set to $FF. The BIT instruction tests this byte together with the flags above it.",
+      "refs": [
+        "83982E",
+        "83985A",
+        "839874"
+      ]
+    },
+    {
+      "base": "Weapon slot",
+      "offset": "+$11",
+      "size": 1,
+      "meaning": "Player-derived flags. Bit 6 controls the primary X displacement and speed.",
+      "refs": [
+        "839821",
+        "839828",
+        "839912"
+      ]
+    },
+    {
+      "base": "Weapon slot",
+      "offset": "+$16",
+      "size": 1,
+      "meaning": "Shot selection family $44.",
+      "refs": [
+        "839832"
+      ]
+    },
+    {
+      "base": "Weapon slot",
+      "offset": "+$18",
+      "size": 1,
+      "meaning": "Local placement byte 2.",
+      "refs": [
+        "83981C"
+      ]
+    },
+    {
+      "base": "Weapon slot",
+      "offset": "+$1A",
+      "size": 2,
+      "meaning": "Signed 8.8 horizontal velocity. High-byte sign selects the reflected half of the fan.",
+      "refs": [
+        "83987B",
+        "83989E",
+        "83992A",
+        "828243"
+      ]
+    },
+    {
+      "base": "Weapon slot",
+      "offset": "+$1C",
+      "size": 2,
+      "meaning": "Signed 8.8 upward velocity. Zero for the primary.",
+      "refs": [
+        "83987D",
+        "8398A5",
+        "828225"
+      ]
+    },
+    {
+      "base": "Weapon slot",
+      "offset": "+$20",
+      "size": 2,
+      "meaning": "Descriptor in data bank $86. $BF6C and $BF76 are ten bytes apart. The managed contact half-extents are 5 by 6 for a primary and 3 by 3 for a fragment.",
+      "refs": [
+        "839882",
+        "8398AA",
+        "8491C2"
+      ]
+    },
+    {
+      "base": "Weapon slot",
+      "offset": "+$22",
+      "size": 2,
+      "meaning": "Previous integer X on normal dispatch only.",
+      "refs": [
+        "80D43D"
+      ]
+    },
+    {
+      "base": "Weapon slot",
+      "offset": "+$24",
+      "size": 2,
+      "meaning": "Previous integer Y on normal dispatch only.",
+      "refs": [
+        "80D441"
+      ]
+    },
+    {
+      "base": "Weapon slot",
+      "offset": "+$2B",
+      "size": 1,
+      "meaning": "Contact bits. Any nonzero byte causes the primary terrain split.",
+      "refs": [
+        "8491D3",
+        "8398C9"
+      ]
+    },
+    {
+      "base": "Weapon slot",
+      "offset": "+$30",
+      "size": 1,
+      "meaning": "Cleared on initialization and tested by the target scan. Some responses increment it to block repeat hits.",
+      "refs": [
+        "83982A",
+        "849B5F",
+        "849E8F",
+        "849EFB"
+      ]
+    },
+    {
+      "base": "Weapon slot",
+      "offset": "+$33",
+      "size": 2,
+      "meaning": "X source for the extra terminal effect.",
+      "refs": [
+        "84A534",
+        "849ED3"
+      ]
+    },
+    {
+      "base": "Weapon slot",
+      "offset": "+$35",
+      "size": 2,
+      "meaning": "Y source for that effect.",
+      "refs": [
+        "84A539",
+        "849ED9"
+      ]
+    },
+    {
+      "base": "Weapon slot",
+      "offset": "+$37",
+      "size": 1,
+      "meaning": "Trail countdown, initially 1 then 4.",
+      "refs": [
+        "839836",
+        "8398F7",
+        "8398FD"
+      ]
+    },
+    {
+      "base": "Weapon slot",
+      "offset": "+$38",
+      "size": 1,
+      "meaning": "Fan allocation budget starts at 5 and decreases only after success.",
+      "refs": [
+        "839926",
+        "839956"
+      ]
+    },
+    {
+      "base": "Weapon slot",
+      "offset": "+$3C",
+      "size": 1,
+      "meaning": "Byte displacement into 34 muzzle pairs at $86:BE39. Even offsets $00..$42 are covered by the managed table.",
+      "refs": [
+        "81941E",
+        "819496",
+        "83983C",
+        "83983E",
+        "83984A"
+      ]
+    },
+    {
+      "base": "Player $0BA8",
+      "offset": "+$33",
+      "size": 1,
+      "meaning": "Selected weapon byte $10. The word load for the energy index also reads +$34.",
+      "refs": [
+        "819A3F",
+        "8194CE",
+        "8194D4",
+        "81951A"
+      ]
+    },
+    {
+      "base": "Player $0BA8",
+      "offset": "+$35",
+      "size": 1,
+      "meaning": "Live count at $0BDD. Each fan success increments the same counter the parent eventually decrements.",
+      "refs": [
+        "818135",
+        "8193AB",
+        "8193E6",
+        "819476",
+        "839952",
+        "8398F0"
+      ]
+    },
+    {
+      "base": "Player $0BA8",
+      "offset": "+$59",
+      "size": 1,
+      "meaning": "Charge request. Only 4 selects the charged cost and ID offset.",
+      "refs": [
+        "8194A5",
+        "8194F3",
+        "8194F8",
+        "8194A2"
+      ]
+    },
+    {
+      "base": "Player $0BA8",
+      "offset": "+$67",
+      "size": 1,
+      "meaning": "Count limit 1 for weapon $10.",
+      "refs": [
+        "819A46",
+        "8193AD",
+        "81943F"
+      ]
+    },
+    {
+      "base": "WRAM",
+      "offset": "$1F95",
+      "size": 2,
+      "meaning": "Energy for table offset $10 from $1F85. Low 14 bits hold the balance. Writes force the top two bits high.",
+      "refs": [
+        "8194D6",
+        "8194D9",
+        "8194ED",
+        "81950F"
+      ]
+    },
+    {
+      "base": "WRAM",
+      "offset": "$1F0D",
+      "size": 1,
+      "meaning": "Pending selector plus one, cleared before the player pass.",
+      "refs": [
+        "80D21C",
+        "8193B1",
+        "8193CC",
+        "81945E"
+      ]
+    },
+    {
+      "base": "WRAM",
+      "offset": "$1F13",
+      "size": 1,
+      "meaning": "Nonzero selects restricted scans for weapons and trails.",
+      "refs": [
+        "80D233",
+        "80D240"
+      ]
+    },
+    {
+      "base": "WRAM",
+      "offset": "$1F31",
+      "size": 1,
+      "meaning": "Separate effect count, decremented on timeout or early culling.",
+      "refs": [
+        "878254",
+        "8782B1",
+        "8782C4"
+      ]
+    },
+    {
+      "base": "WRAM",
+      "offset": "$1E4D",
+      "size": 2,
+      "meaning": "Camera X origin.",
+      "refs": [
+        "8280B9"
+      ]
+    },
+    {
+      "base": "WRAM",
+      "offset": "$1E50",
+      "size": 2,
+      "meaning": "Camera Y origin.",
+      "refs": [
+        "8280C8"
+      ]
+    },
+    {
+      "base": "Trail slot",
+      "offset": "+$0B",
+      "size": 1,
+      "meaning": "Zero selects an ordinary trail.",
+      "refs": [
+        "83990D",
+        "878257"
+      ]
+    },
+    {
+      "base": "Trail slot",
+      "offset": "+$1C",
+      "size": 2,
+      "meaning": "Initial upward speed $00A0 before acceleration.",
+      "refs": [
+        "878264",
+        "8281F7"
+      ]
+    },
+    {
+      "base": "Trail slot",
+      "offset": "+$1E",
+      "size": 1,
+      "meaning": "Unsigned acceleration $10 subtracted before motion.",
+      "refs": [
+        "87826C",
+        "8281EC"
+      ]
+    },
+    {
+      "base": "Trail slot",
+      "offset": "+$1F",
+      "size": 1,
+      "meaning": "Lifetime 30. Expiration skips movement.",
+      "refs": [
+        "878270",
+        "8782AD"
+      ]
+    },
+    {
+      "base": "Target slot",
+      "offset": "+$27",
+      "size": 1,
+      "meaning": "Low seven bits are health. The ordinary response sets bit 7 on exit.",
+      "refs": [
+        "849B47",
+        "849E69",
+        "849E75",
+        "849E94",
+        "849EA2"
+      ]
+    },
+    {
+      "base": "Target slot",
+      "offset": "+$28",
+      "size": 1,
+      "meaning": "Target row index. For indices 0 through 19 the $0E column gives $80, 4, 4, 2, 4, 0, 1, 1, 1, 1, 3, 1, 1, 1, 4, 4, 4, $80, 1, $80. The $80 cases select phase 4.",
+      "refs": [
+        "849E1E",
+        "849E23",
+        "849E25",
+        "849E40"
+      ]
+    },
+    {
+      "base": "WRAM",
+      "offset": "$1F1E",
+      "size": 2,
+      "meaning": "Indexed projectile address captured on overlap.",
+      "refs": [
+        "849E12"
+      ]
+    },
+    {
+      "base": "WRAM",
+      "offset": "$1F1D",
+      "size": 1,
+      "meaning": "Weapon ID for the target response, independent of fragment parameter.",
+      "refs": [
+        "849E35",
+        "849E58"
+      ]
+    },
+    {
+      "base": "Data bank $86",
+      "offset": "$BF7A",
+      "size": 10,
+      "meaning": "Each half is walked backwards. Rightward primaries read $14, $16, $18, $1A, $1C. Leftward primaries read $0C, $0A, $08, $06, $04. The first successfully created fragment always points downward.",
+      "refs": [
+        "839928",
+        "83992E",
+        "83993E",
+        "839955"
+      ]
+    },
+    {
+      "base": "Data bank $86",
+      "offset": "$EE37",
+      "size": 128,
+      "meaning": "Signed 8.8 pairs in 4-byte rows. In creation order signed X magnitudes after scaling are 1444, 1828, 2048, 1828, 1444 subpixels, opposite the parent. Upward velocities are -1444, -912, 0, 912, 1444 for both fans.",
+      "refs": [
+        "839899",
+        "83989E",
+        "8398A0",
+        "8398A5"
+      ]
+    }
+  ],
+  "pointers": [
+    {
+      "at": "80F6C1",
+      "width": 2,
+      "bank": "80",
+      "target": "80F727",
+      "use": "80D44D",
+      "meaning": "Local ID $0E selects the word at $F6A5 + $1C in bank $80."
+    },
+    {
+      "at": "83980C",
+      "width": 2,
+      "bank": "83",
+      "target": "839816",
+      "use": "839809",
+      "meaning": "Offset $00 initializes the primary or a fragment."
+    },
+    {
+      "at": "83980E",
+      "width": 2,
+      "bank": "83",
+      "target": "8398BA",
+      "use": "839809",
+      "meaning": "Offset $02 moves and tests the projectile."
+    },
+    {
+      "at": "839810",
+      "width": 2,
+      "bank": "83",
+      "target": "8398E3",
+      "use": "839809",
+      "meaning": "Offset $04 processes terminal contact without the extra service."
+    },
+    {
+      "at": "839812",
+      "width": 2,
+      "bank": "83",
+      "target": "8398DF",
+      "use": "839809",
+      "meaning": "Offset $06 calls the extra service before terminal contact."
+    },
+    {
+      "at": "839814",
+      "width": 2,
+      "bank": "83",
+      "target": "8398DF",
+      "use": "839809",
+      "meaning": "Offset $08 aliases phase 6 exactly."
+    },
+    {
+      "at": "80F77B",
+      "width": 2,
+      "bank": "80",
+      "target": "80F789",
+      "use": "80D4A0",
+      "meaning": "Local trail selector 2 belongs to the $F777 pool."
+    },
+    {
+      "at": "87823B",
+      "width": 2,
+      "bank": "87",
+      "target": "878241",
+      "use": "878238",
+      "meaning": "Offset $00 chooses the trail or debris setup."
+    },
+    {
+      "at": "87823D",
+      "width": 2,
+      "bank": "87",
+      "target": "8782A9",
+      "use": "878238",
+      "meaning": "Offset $02 counts down and animates a trail."
+    },
+    {
+      "at": "87823F",
+      "width": 2,
+      "bank": "87",
+      "target": "8782B8",
+      "use": "878238",
+      "meaning": "Offset $04 moves without running the trail countdown."
+    },
+    {
+      "at": "8280EA",
+      "width": 2,
+      "bank": "82",
+      "target": "82810B",
+      "use": "8280E7",
+      "meaning": "Group zero used by the linked trail queues slot words at $0960."
+    },
+    {
+      "at": "849EE5",
+      "width": 2,
+      "bank": "84",
+      "target": "849EE9",
+      "use": "849E4B",
+      "meaning": "Offset $00 handles response $80 and selects phase 4."
+    },
+    {
+      "at": "849EE7",
+      "width": 2,
+      "bank": "84",
+      "target": "849F0B",
+      "use": "849E4B",
+      "meaning": "Offset $02 handles response $82 and selects phase 8."
+    },
+    {
+      "at": "80F728",
+      "use": "80F727",
+      "width": 3,
+      "bank": "83",
+      "target": "839807",
+      "meaning": "The three-byte operand selects bank $83. The bridge returns near after the controller returns long."
+    },
+    {
+      "at": "80D400",
+      "use": "80D3FF",
+      "width": 2,
+      "bank": "80",
+      "target": "80D439",
+      "meaning": "Call the position snapshot and dispatch route."
+    },
+    {
+      "at": "80D41F",
+      "use": "80D41E",
+      "width": 2,
+      "bank": "80",
+      "target": "80D443",
+      "meaning": "Negative status can dispatch without saving a position."
+    },
+    {
+      "at": "80D428",
+      "use": "80D427",
+      "width": 3,
+      "bank": "82",
+      "target": "8280B4",
+      "meaning": "Submit without updating the projectile."
+    },
+    {
+      "at": "839889",
+      "use": "839888",
+      "width": 3,
+      "bank": "84",
+      "target": "848F07",
+      "meaning": "Initialize selection zero."
+    },
+    {
+      "at": "83988D",
+      "use": "83988C",
+      "width": 3,
+      "bank": "82",
+      "target": "8280B4",
+      "meaning": "Submit without moving or retiring on a rejected first presentation."
+    },
+    {
+      "at": "8398B1",
+      "use": "8398B0",
+      "width": 3,
+      "bank": "84",
+      "target": "848F07",
+      "meaning": "Select index 3."
+    },
+    {
+      "at": "8398B7",
+      "use": "8398B6",
+      "width": 3,
+      "bank": "82",
+      "target": "8280B4",
+      "meaning": "Submit once at the copied position."
+    },
+    {
+      "at": "8398BF",
+      "use": "8398BE",
+      "width": 3,
+      "bank": "82",
+      "target": "82823E",
+      "meaning": "Integrate X alone."
+    },
+    {
+      "at": "8398C3",
+      "use": "8398C2",
+      "width": 2,
+      "bank": "83",
+      "target": "8398F7",
+      "meaning": "Attempt the timed trail before resolving terrain."
+    },
+    {
+      "at": "8398C6",
+      "use": "8398C5",
+      "width": 3,
+      "bank": "84",
+      "target": "8491BE",
+      "meaning": "Invoke the contact service."
+    },
+    {
+      "at": "8398CE",
+      "use": "8398CD",
+      "width": 2,
+      "bank": "83",
+      "target": "839924",
+      "meaning": "Any nonzero contact byte runs the fan producer."
+    },
+    {
+      "at": "8398D3",
+      "use": "8398D2",
+      "width": 3,
+      "bank": "82",
+      "target": "82820A",
+      "meaning": "Integrate both components without calling the primary terrain service."
+    },
+    {
+      "at": "8398D7",
+      "use": "8398D6",
+      "width": 3,
+      "bank": "82",
+      "target": "8280B4",
+      "meaning": "Submit using the updated position."
+    },
+    {
+      "at": "8398E0",
+      "use": "8398DF",
+      "width": 3,
+      "bank": "84",
+      "target": "84A51A",
+      "meaning": "Phases 6 and 8 enter here before falling into the phase 4 logic."
+    },
+    {
+      "at": "8398E8",
+      "use": "8398E7",
+      "width": 2,
+      "bank": "83",
+      "target": "839924",
+      "meaning": "Only the primary reaches this split."
+    },
+    {
+      "at": "8398ED",
+      "use": "8398EC",
+      "width": 3,
+      "bank": "80",
+      "target": "8088A2",
+      "meaning": "Issue the shared $78 request. The direct terrain branch bypasses this call."
+    },
+    {
+      "at": "8398F4",
+      "use": "8398F3",
+      "width": 3,
+      "bank": "82",
+      "target": "8283A3",
+      "meaning": "Tail-call shared slot removal."
+    },
+    {
+      "at": "839900",
+      "use": "8398FF",
+      "width": 3,
+      "bank": "82",
+      "target": "8282ED",
+      "meaning": "Search the 32-byte pool beginning at $0C98. A returns at byte width and X at word width."
+    },
+    {
+      "at": "839931",
+      "use": "839930",
+      "width": 3,
+      "bank": "82",
+      "target": "82833E",
+      "meaning": "Rescan the weapon pool from its first slot for each attempt. The parent header is still occupied."
+    },
+    {
+      "at": "84A520",
+      "use": "84A51F",
+      "width": 3,
+      "bank": "82",
+      "target": "8282D3",
+      "meaning": "Allocate from a third pool starting at $1928."
+    },
+    {
+      "at": "8491D6",
+      "use": "8491D5",
+      "width": 2,
+      "bank": "84",
+      "target": "8492AC",
+      "meaning": "First contact pass."
+    },
+    {
+      "at": "8491D9",
+      "use": "8491D8",
+      "width": 2,
+      "bank": "84",
+      "target": "8491ED",
+      "meaning": "Second contact pass."
+    },
+    {
+      "at": "80F78A",
+      "use": "80F789",
+      "width": 3,
+      "bank": "87",
+      "target": "878236",
+      "meaning": "Long-call the distinct bank $87 handler."
+    },
+    {
+      "at": "8193C7",
+      "use": "8193C6",
+      "width": 2,
+      "bank": "81",
+      "target": "8194A5",
+      "meaning": "Choose ID and debit."
+    },
+    {
+      "at": "8193D0",
+      "use": "8193CF",
+      "width": 2,
+      "bank": "81",
+      "target": "819FFA",
+      "meaning": "Resolve the initial command."
+    },
+    {
+      "at": "8193DD",
+      "use": "8193DC",
+      "width": 3,
+      "bank": "80",
+      "target": "8088CD",
+      "meaning": "Activate a primary with a pose-dependent muzzle offset."
+    },
+    {
+      "at": "8193EF",
+      "use": "8193EE",
+      "width": 2,
+      "bank": "81",
+      "target": "819D3D",
+      "meaning": "The extra-slot helper immediately returns for special weapons."
+    },
+    {
+      "at": "819411",
+      "use": "819410",
+      "width": 3,
+      "bank": "84",
+      "target": "848F07",
+      "meaning": "Initialize the player selection while preserving the slot address."
+    },
+    {
+      "at": "819459",
+      "use": "819458",
+      "width": 2,
+      "bank": "81",
+      "target": "8194A5",
+      "meaning": "Use the same selection and energy logic."
+    },
+    {
+      "at": "819462",
+      "use": "819461",
+      "width": 2,
+      "bank": "81",
+      "target": "819FFA",
+      "meaning": "Resolve the initial command."
+    },
+    {
+      "at": "81946F",
+      "use": "81946E",
+      "width": 3,
+      "bank": "80",
+      "target": "8088CD",
+      "meaning": "Activate through the other caller using the base pose."
+    },
+    {
+      "at": "81947F",
+      "use": "81947E",
+      "width": 2,
+      "bank": "81",
+      "target": "819D3D",
+      "meaning": "Check the optional companion route."
+    },
+    {
+      "at": "81949D",
+      "use": "81949C",
+      "width": 3,
+      "bank": "84",
+      "target": "848F07",
+      "meaning": "Activate through the other caller using the base pose."
+    },
+    {
+      "at": "819D4A",
+      "use": "819D49",
+      "width": 3,
+      "bank": "82",
+      "target": "82833E",
+      "meaning": "Only the weapon-zero ID 2 case requests this slot."
+    },
+    {
+      "at": "81A026",
+      "use": "81A025",
+      "width": 3,
+      "bank": "80",
+      "target": "8088CD",
+      "meaning": "Dispatch the request, $01 or $02 here."
+    },
+    {
+      "at": "8193C1",
+      "use": "8193C0",
+      "width": 3,
+      "bank": "82",
+      "target": "82833E",
+      "meaning": "Request a free weapon slot. The allocator returns byte A and word indexes."
+    },
+    {
+      "at": "819453",
+      "use": "819452",
+      "width": 3,
+      "bank": "82",
+      "target": "82833E",
+      "meaning": "Use the same weapon allocator."
+    },
+    {
+      "at": "80D45D",
+      "use": "80D45C",
+      "width": 2,
+      "bank": "80",
+      "target": "80D496",
+      "meaning": "Run every nonempty record in the normal pass."
+    },
+    {
+      "at": "878251",
+      "use": "878250",
+      "width": 3,
+      "bank": "84",
+      "target": "848F07",
+      "meaning": "Initialize the ordinary trail."
+    },
+    {
+      "at": "878273",
+      "use": "878272",
+      "width": 3,
+      "bank": "82",
+      "target": "8280B4",
+      "meaning": "Submit without a motion or countdown step."
+    },
+    {
+      "at": "87827B",
+      "use": "87827A",
+      "width": 3,
+      "bank": "84",
+      "target": "849086",
+      "meaning": "Generate a horizontal speed index."
+    },
+    {
+      "at": "878293",
+      "use": "878292",
+      "width": 3,
+      "bank": "84",
+      "target": "849086",
+      "meaning": "Generate a vertical speed index."
+    },
+    {
+      "at": "8782A6",
+      "use": "8782A5",
+      "width": 3,
+      "bank": "82",
+      "target": "8280B4",
+      "meaning": "Submit the new effect."
+    },
+    {
+      "at": "8782AA",
+      "use": "8782A9",
+      "width": 3,
+      "bank": "84",
+      "target": "848EEA",
+      "meaning": "Advance the current selection."
+    },
+    {
+      "at": "8782B5",
+      "use": "8782B4",
+      "width": 3,
+      "bank": "82",
+      "target": "828398",
+      "meaning": "Release the trail."
+    },
+    {
+      "at": "8782B9",
+      "use": "8782B8",
+      "width": 3,
+      "bank": "82",
+      "target": "8281E8",
+      "meaning": "Integrate the record with acceleration."
+    },
+    {
+      "at": "8782BD",
+      "use": "8782BC",
+      "width": 3,
+      "bank": "82",
+      "target": "8280B4",
+      "meaning": "Test the new position."
+    },
+    {
+      "at": "8782C8",
+      "use": "8782C7",
+      "width": 3,
+      "bank": "82",
+      "target": "828398",
+      "meaning": "Release the record."
+    },
+    {
+      "at": "80D225",
+      "use": "80D224",
+      "width": 2,
+      "bank": "80",
+      "target": "80D2C1",
+      "meaning": "Clear pending launch before the player pass."
+    },
+    {
+      "at": "80D22A",
+      "use": "80D229",
+      "width": 2,
+      "bank": "80",
+      "target": "80D2B3",
+      "meaning": "Rejoin at the player call."
+    },
+    {
+      "at": "80D22D",
+      "use": "80D22C",
+      "width": 3,
+      "bank": "81",
+      "target": "81812E",
+      "meaning": "The player can reserve a weapon before the ascending scan."
+    },
+    {
+      "at": "80D239",
+      "use": "80D238",
+      "width": 2,
+      "bank": "80",
+      "target": "80D410",
+      "meaning": "Nonzero mode selects restricted updates."
+    },
+    {
+      "at": "80D23E",
+      "use": "80D23D",
+      "width": 2,
+      "bank": "80",
+      "target": "80D3F3",
+      "meaning": "On the normal path a newly created primary can initialize before the scan finishes."
+    },
+    {
+      "at": "80D246",
+      "use": "80D245",
+      "width": 2,
+      "bank": "80",
+      "target": "80D46D",
+      "meaning": "Restricted trail pass."
+    },
+    {
+      "at": "80D24B",
+      "use": "80D24A",
+      "width": 2,
+      "bank": "80",
+      "target": "80D450",
+      "meaning": "The trail can initialize in the same scheduler pass as the request."
+    },
+    {
+      "at": "80D47C",
+      "use": "80D47B",
+      "width": 2,
+      "bank": "80",
+      "target": "80D496",
+      "meaning": "Negative status still dispatches."
+    },
+    {
+      "at": "80D485",
+      "use": "80D484",
+      "width": 3,
+      "bank": "82",
+      "target": "8280B4",
+      "meaning": "Resubmit only."
+    },
+    {
+      "at": "849B65",
+      "use": "849B64",
+      "width": 3,
+      "bank": "84",
+      "target": "849C0E",
+      "meaning": "Test the target and weapon descriptors for overlap."
+    },
+    {
+      "at": "849B6B",
+      "use": "849B6A",
+      "width": 2,
+      "bank": "84",
+      "target": "849E10",
+      "meaning": "Jump to the shared handler with X at the projectile record."
+    },
+    {
+      "at": "849E66",
+      "use": "849E65",
+      "width": 3,
+      "bank": "80",
+      "target": "8088A2",
+      "meaning": "Write phase 8 when the target survives an ordinary response."
+    },
+    {
+      "at": "849E7A",
+      "use": "849E79",
+      "width": 3,
+      "bank": "80",
+      "target": "8088A2",
+      "meaning": "Write phase 8 when the target survives an ordinary response."
+    },
+    {
+      "at": "849ECA",
+      "use": "849EC9",
+      "width": 3,
+      "bank": "84",
+      "target": "84A544",
+      "meaning": "Compute contact coordinates before returning to the target."
+    },
+    {
+      "at": "849F07",
+      "use": "849F06",
+      "width": 3,
+      "bank": "80",
+      "target": "8088A2",
+      "meaning": "Submit its separate $10 request."
+    }
+  ],
+  "gaps": [
+    "Static review of X1 USA 1.0 SHA-1 449A00631208FBCC8D58209E66D0D488674B7FB1. No emulator or gameplay run.",
+    "At $81:94D9 the original requires (energy & $3F00) != 0. With normal weapon index $0010, $0080 fails this gate and $0100 passes even for the $0180 charged cost. The XSharp profile specifies minimumShotEnergy 1 in 1/256 units. This gate and the README partial-energy claim differ from the ROM for $0001 through $00FF. Compare with upper flags set too.",
+    "X1ShotgunIceControl.Step requests a trail before resolving terrain, but X1ShotgunIceWeapon.OnThink calls Sync before spawning it. NativeShotgunIce uses that synchronized origin. The ROM copies integer position before collision correction. Check a trail update that hits a wall and compare both the trail and the fragment origin.",
+    "Managed View.Contains uses configurable dimensions and ordinary integer differences. The native tests use fixed 16-bit ranges. Engine slot limits apply when UseOriginalObjectSlots is enabled. Compare two free slots with one before the parent and one after it to test mixed initialization order.",
+    "The target scan establishes distinct contact routes. X1ShotgunIceWeapon.OnHit and Reflect invoke a single ContactTarget transition to routine 4. A shared engine impact effect may exist elsewhere. Exact overlap math, service side effects and which routes execute during live play were not verified.",
+    "The bank $86 data reads assume normal DB setup. The selector analysis assumes the upper index byte +$34 is zero. No independent check of all player modes was performed. The routine itself does not bound the pose or parameter indices."
+  ]
+}

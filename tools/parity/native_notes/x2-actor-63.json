@@ -1,0 +1,2071 @@
+{
+  "id": "x2-actor-63",
+  "game": "X2",
+  "title": "Actor $63 in the Serges Tank encounter",
+  "sources": [
+    "EnemyExtractor/RomImage.cs",
+    "EnemyExtractor/Cpu65816.cs",
+    "docs/bosses/X2.md",
+    "EnemyExtractor/Data/catalog.json",
+    "XSharp.Bosses.X2/Module.cs",
+    "XSharp.Enemies.X2/Roster.cs",
+    "docs/parity/native-code/x2/x2-service-08c690.md",
+    "docs/parity/native-code/x2/x2-service-08d865.md"
+  ],
+  "blocks": [
+    {
+      "at": "80D1C1",
+      "m": 8,
+      "x": 8,
+      "role": "Walk active type 3 records.",
+      "notes": {
+        "80D1C3": "Start at $0D18.",
+        "80D1CB": "Skip empty slots.",
+        "80D1CD": "Enter dispatch with narrow A and X.",
+        "80D1D3": "Nonzero $1F27 diverts to another path.",
+        "80D1D8": "Advance $40 bytes.",
+        "80D1DB": "Stop before $10D8."
+      },
+      "count": 16
+    },
+    {
+      "at": "80D211",
+      "m": 8,
+      "x": 8,
+      "role": "Snapshot coordinates and dispatch the actor.",
+      "notes": {
+        "80D215": "Save X in +$22.",
+        "80D219": "Save Y in +$24.",
+        "80D21F": "Clear bit 7 of +$0E.",
+        "80D221": "Load +$0A.",
+        "80D223": "Double $63 to $C6.",
+        "80D225": "Read the bank $80 word at $FB8E plus the byte offset."
+      },
+      "count": 12
+    },
+    {
+      "at": "80FE40",
+      "m": 8,
+      "x": 8,
+      "role": "Enter the assigned actor.",
+      "notes": {
+        "80FE40": "Call $02:CC84 with the current record as direct page.",
+        "80FE44": "Return to the actor loop."
+      },
+      "count": 2
+    },
+    {
+      "at": "80FE36",
+      "m": 8,
+      "x": 8,
+      "role": "Identify the placed creator.",
+      "notes": {
+        "80FE36": "ID $61 calls the documented tank routine in bank $03.",
+        "80FE3A": "Resume scanning."
+      },
+      "count": 2
+    },
+    {
+      "at": "03D0CE",
+      "m": 8,
+      "x": 8,
+      "role": "Select creator subtype.",
+      "notes": {
+        "03D0CE": "The placement supplies zero.",
+        "03D0D0": "Use bank $03.",
+        "03D0D3": "Return to the bank $80 stub."
+      },
+      "count": 3
+    },
+    {
+      "at": "03D0DC",
+      "m": 8,
+      "x": 8,
+      "role": "Select the creator phase.",
+      "notes": {
+        "03D0DE": "Phase zero enters setup."
+      },
+      "count": 2
+    },
+    {
+      "at": "03D0E7",
+      "m": 8,
+      "x": 8,
+      "role": "Select the creator setup step.",
+      "notes": {
+        "03D0E9": "Offset 2 leads to the allocation path."
+      },
+      "count": 2
+    },
+    {
+      "at": "03D0F4",
+      "m": 8,
+      "x": 8,
+      "role": "Arm the setup step.",
+      "notes": {
+        "03D0F6": "Set offset 2.",
+        "03D10C": "Set the global setup flag.",
+        "03D113": "Return until the next call."
+      },
+      "count": 12
+    },
+    {
+      "at": "03D114",
+      "m": 8,
+      "x": 8,
+      "role": "Gate setup and initialize the shared encounter.",
+      "notes": {
+        "03D117": "Wait for $0040 to clear.",
+        "03D13D": "Clear shared encounter state.",
+        "03D141": "Clear the pending interruption.",
+        "03D145": "Clear four consecutive component flags.",
+        "03D155": "Reset the defeat marker.",
+        "03D15B": "Invalidate row selection.",
+        "03D175": "Publish initial X.",
+        "03D17E": "Publish initial Y.",
+        "03D185": "Set the count to four.",
+        "03D193": "Widen the indexes for allocations."
+      },
+      "count": 48
+    },
+    {
+      "at": "03D195",
+      "m": 8,
+      "x": 16,
+      "role": "Prepare the component records.",
+      "notes": {
+        "03D198": "First loop uses another pool.",
+        "03D1C2": "Request four $61 subtype 2 records.",
+        "03D1D4": "Store offsets 0, 2, 4 and 6.",
+        "03D1DA": "Save the creator direct page.",
+        "03D1E4": "Stop once Y reaches 8.",
+        "03D1E6": "Request $61 subtype 4.",
+        "03D1FF": "Request $61 subtype 6.",
+        "03D216": "Continue to the $63 request with X still wide."
+      },
+      "count": 54
+    },
+    {
+      "at": "03D218",
+      "m": 8,
+      "x": 16,
+      "role": "Create the subtype zero controller.",
+      "notes": {
+        "03D218": "Request a $40-byte actor record via $00:DAE5.",
+        "03D21C": "Increment activation without checking for exhaustion.",
+        "03D221": "Store actor ID $63.",
+        "03D224": "Clear subtype.",
+        "03D22C": "Seed a 240-update word timer on the creator.",
+        "03D23E": "Enter step 4 and continue."
+      },
+      "count": 15
+    },
+    {
+      "at": "03D240",
+      "m": 8,
+      "x": 8,
+      "role": "Check the creator position gate.",
+      "notes": {
+        "03D24A": "Wait for $1E5D to equal $0A80.",
+        "03D258": "Advance to step 6 upon equality."
+      },
+      "count": 14
+    },
+    {
+      "at": "03D263",
+      "m": 8,
+      "x": 8,
+      "role": "Publish position and release the wait.",
+      "notes": {
+        "03D26F": "Share X.",
+        "03D275": "Share Y separately.",
+        "03D279": "Decrement the creator word timer.",
+        "03D27D": "Continue while nonzero.",
+        "03D289": "Write encounter signal 1."
+      },
+      "count": 17
+    },
+    {
+      "at": "03D2FC",
+      "m": 8,
+      "x": 8,
+      "role": "Signal the component phase change.",
+      "notes": {
+        "03D301": "An unchanged count bypasses this code.",
+        "03D306": "A nonzero count takes another path.",
+        "03D30E": "Write signal 3.",
+        "03D314": "Send command 4."
+      },
+      "count": 11
+    },
+    {
+      "at": "03D463",
+      "m": 8,
+      "x": 8,
+      "role": "Publish an interruption.",
+      "notes": {
+        "03D465": "Set the request to 1.",
+        "03D46B": "Halve the component offset for a byte index.",
+        "03D46F": "Mark the corresponding row."
+      },
+      "count": 7
+    },
+    {
+      "at": "02CC84",
+      "m": 8,
+      "x": 8,
+      "role": "Dispatch by subtype.",
+      "notes": {
+        "02CC84": "Byte X takes +$0B directly.",
+        "02CC86": "Resolve one of two words at $02:CC8A.",
+        "02CC89": "Return to bank $80."
+      },
+      "count": 3
+    },
+    {
+      "at": "02CC8E",
+      "m": 8,
+      "x": 8,
+      "role": "Publish health and dispatch the controller phase.",
+      "notes": {
+        "02CC90": "Set bit $10 at $09E9.",
+        "02CC95": "Mirror raw +$27 before this update changes health.",
+        "02CC99": "Use +$01 as an even byte offset.",
+        "02CC9B": "Select one of five phases."
+      },
+      "count": 6
+    },
+    {
+      "at": "02CCA8",
+      "m": 8,
+      "x": 8,
+      "role": "Update the introduction.",
+      "notes": {
+        "02CCAA": "Index three setup steps with +$02.",
+        "02CCAD": "Submit the actor after each step."
+      },
+      "count": 4
+    },
+    {
+      "at": "02CCB8",
+      "m": 8,
+      "x": 8,
+      "role": "Initialize and request another actor.",
+      "notes": {
+        "02CCB8": "Initialize via $00:DA22.",
+        "02CCC0": "Set +$11 bits $32.",
+        "02CCC4": "Save bits $0E for flashing.",
+        "02CCC6": "Override the initializer phase to zero.",
+        "02CCCA": "Set step 2.",
+        "02CCCC": "Begin at zero health.",
+        "02CCD0": "Set +$26 to 4.",
+        "02CCD4": "Set +$12 to 2.",
+        "02CCD8": "Invalidate row index with $FF.",
+        "02CCDE": "Reset follower command.",
+        "02CCE2": "Clear $7F:CD9D.",
+        "02CCE8": "Start sequence 5.",
+        "02CCF1": "Set +$20 to $DBFD.",
+        "02CCF5": "Request another actor, returning X wide."
+      },
+      "count": 26
+    },
+    {
+      "at": "02CCF9",
+      "m": 8,
+      "x": 16,
+      "role": "Link another $63 to the controller.",
+      "notes": {
+        "02CCF9": "Activate without checking allocation success.",
+        "02CCFE": "Store ID $63.",
+        "02CD03": "Give the follower subtype 2.",
+        "02CD08": "Capture this direct page.",
+        "02CD09": "Store the parent address at child +$34.",
+        "02CD0C": "Narrow A only."
+      },
+      "count": 9
+    },
+    {
+      "at": "02CD0E",
+      "m": 8,
+      "x": 8,
+      "role": "Wait and track tank X.",
+      "notes": {
+        "02CD0E": "The table enters with narrow X. The creation path falls through with wide X.",
+        "02CD12": "Zero signal bypasses registration and timer setup.",
+        "02CD17": "Publish the direct page at $1F1F.",
+        "02CD1E": "Enter step 4.",
+        "02CD22": "Seed a 60-update delay.",
+        "02CD26": "Select sequence 6.",
+        "02CD34": "Set X eight pixels left of shared X.",
+        "02CD39": "Set Y to $0157.",
+        "02CD3D": "Advance the sequence."
+      },
+      "count": 22
+    },
+    {
+      "at": "02CD42",
+      "m": 8,
+      "x": 8,
+      "role": "Raise health in steps.",
+      "notes": {
+        "02CD42": "Decrement delay.",
+        "02CD44": "While nonzero go to the sequence tick.",
+        "02CD48": "Reload 2.",
+        "02CD4E": "Compare low seven health bits with 32.",
+        "02CD50": "A later comparison at full health completes setup.",
+        "02CD55": "Increment health and set its high bit.",
+        "02CD59": "Send a command on each increment."
+      },
+      "count": 14
+    },
+    {
+      "at": "02CD5E",
+      "m": 8,
+      "x": 8,
+      "role": "Hand control back to the encounter.",
+      "notes": {
+        "02CD60": "Enter phase 2.",
+        "02CD62": "Set action zero.",
+        "02CD64": "Reset nested step.",
+        "02CD68": "Send signal 2.",
+        "02CD74": "Skip optional command when $001F39 is zero.",
+        "02CD7C": "Tick sequence."
+      },
+      "count": 13
+    },
+    {
+      "at": "02CD81",
+      "m": 8,
+      "x": 8,
+      "role": "Process component interruptions.",
+      "notes": {
+        "02CD8B": "Refresh X from shared X less eight.",
+        "02CD93": "Skip on zero signal.",
+        "02CD99": "Do not nest action $0A.",
+        "02CD9B": "Save action.",
+        "02CD9F": "Save step.",
+        "02CDA3": "Select action $0A.",
+        "02CDA5": "Restart the action.",
+        "02CDA9": "Acknowledge signal.",
+        "02CDAF": "Hold cooldown at zero.",
+        "02CDB1": "Otherwise decrement it.",
+        "02CDB5": "Dispatch by +$02.",
+        "02CDB8": "Submit."
+      },
+      "count": 26
+    },
+    {
+      "at": "02CDC9",
+      "m": 8,
+      "x": 8,
+      "role": "Check the phase handoff.",
+      "notes": {
+        "02CDCF": "Only signal 3 advances the phase.",
+        "02CDD3": "Enable phase 4.",
+        "02CDD5": "Reset action.",
+        "02CDD9": "Issue command 6."
+      },
+      "count": 9
+    },
+    {
+      "at": "02CDDE",
+      "m": 8,
+      "x": 8,
+      "role": "Choose a row relative to player Y.",
+      "notes": {
+        "02CDE5": "Subtract player Y from actor Y.",
+        "02CDEA": "Negative difference selects the lower-row test.",
+        "02CDF6": "At the top choose action 8.",
+        "02CDFA": "Otherwise request upward motion."
+      },
+      "count": 16
+    },
+    {
+      "at": "02CDFD",
+      "m": 8,
+      "x": 8,
+      "role": "Check the lowest row.",
+      "notes": {
+        "02CE02": "Subtract $0139 as a word.",
+        "02CE07": "Compare low byte with 90.",
+        "02CE09": "At the bottom choose action 8.",
+        "02CE0D": "Otherwise request downward motion."
+      },
+      "count": 10
+    },
+    {
+      "at": "02CE10",
+      "m": 8,
+      "x": 8,
+      "role": "Request row action.",
+      "notes": {
+        "02CE12": "Set action 8."
+      },
+      "count": 3
+    },
+    {
+      "at": "02CE15",
+      "m": 8,
+      "x": 8,
+      "role": "Dispatch upward motion.",
+      "notes": {
+        "02CE17": "Index by +$03."
+      },
+      "count": 2
+    },
+    {
+      "at": "02CE1E",
+      "m": 8,
+      "x": 8,
+      "role": "Start moving up.",
+      "notes": {
+        "02CE20": "Set step 2.",
+        "02CE24": "Select sequence 5.",
+        "02CE2D": "Set Y speed to $0200.",
+        "02CE33": "Load 15 and continue directly into movement."
+      },
+      "count": 10
+    },
+    {
+      "at": "02CE35",
+      "m": 8,
+      "x": 8,
+      "role": "Integrate one movement update.",
+      "notes": {
+        "02CE35": "Subtract signed vertical speed from Y.",
+        "02CE39": "Count down 15 integrations.",
+        "02CE3B": "Continue while nonzero.",
+        "02CE3D": "Reset action.",
+        "02CE3F": "Clear step.",
+        "02CE43": "A live cooldown prevents immediate action 8.",
+        "02CE47": "At zero cooldown request action 8.",
+        "02CE49": "Tick sequence."
+      },
+      "count": 11
+    },
+    {
+      "at": "02CE4E",
+      "m": 8,
+      "x": 8,
+      "role": "Dispatch downward motion.",
+      "notes": {
+        "02CE50": "Step 2 shares the movement code."
+      },
+      "count": 2
+    },
+    {
+      "at": "02CE57",
+      "m": 8,
+      "x": 8,
+      "role": "Start moving down.",
+      "notes": {
+        "02CE59": "Select step 2.",
+        "02CE5D": "Select sequence 5.",
+        "02CE66": "Set speed $FE00 for two pixels downward.",
+        "02CE6C": "Seed 15 integrations.",
+        "02CE6E": "Defer first integration to the next call."
+      },
+      "count": 11
+    },
+    {
+      "at": "02CE6F",
+      "m": 8,
+      "x": 8,
+      "role": "Dispatch the row action.",
+      "notes": {
+        "02CE71": "Select initialization or countdown."
+      },
+      "count": 2
+    },
+    {
+      "at": "02CE78",
+      "m": 8,
+      "x": 8,
+      "role": "Calculate row from height.",
+      "notes": {
+        "02CE7A": "Start narrow Y at zero.",
+        "02CE7F": "Subtract $0139 as a word.",
+        "02CE84": "Exit on zero.",
+        "02CE86": "Increment row.",
+        "02CE88": "Continue with byte subtractions of 30.",
+        "02CE8A": "Heights $0139, $0157, $0175 and $0193 give rows 0 to 3. No explicit bounds check."
+      },
+      "count": 11
+    },
+    {
+      "at": "02CE8C",
+      "m": 8,
+      "x": 8,
+      "role": "Consult the component flags.",
+      "notes": {
+        "02CE8D": "Publish row.",
+        "02CE92": "Test the indexed flag.",
+        "02CE96": "Zero allows the action.",
+        "02CE98": "Otherwise reset action."
+      },
+      "count": 7
+    },
+    {
+      "at": "02CE9B",
+      "m": 8,
+      "x": 8,
+      "role": "Start the row action.",
+      "notes": {
+        "02CE9D": "Set cooldown 120.",
+        "02CEA1": "Set duration 60.",
+        "02CEA5": "Advance to step 2.",
+        "02CEA9": "Select sequence 7.",
+        "02CEAF": "Send command 2."
+      },
+      "count": 10
+    },
+    {
+      "at": "02CEB3",
+      "m": 8,
+      "x": 8,
+      "role": "Time the row action.",
+      "notes": {
+        "02CEB3": "Count setup in the duration.",
+        "02CEB5": "Keep command while nonzero.",
+        "02CEB9": "Reset action on expiry.",
+        "02CEBB": "Restore command zero.",
+        "02CEBF": "Advance sequence."
+      },
+      "count": 7
+    },
+    {
+      "at": "02CEC4",
+      "m": 8,
+      "x": 8,
+      "role": "Dispatch interruption.",
+      "notes": {
+        "02CEC6": "Use +$03 to start or wait."
+      },
+      "count": 2
+    },
+    {
+      "at": "02CECD",
+      "m": 8,
+      "x": 8,
+      "role": "Start interruption.",
+      "notes": {
+        "02CECF": "Set a separate countdown of 60, preserving +$33.",
+        "02CED3": "Advance the step.",
+        "02CED7": "Select sequence 6."
+      },
+      "count": 6
+    },
+    {
+      "at": "02CEDB",
+      "m": 8,
+      "x": 8,
+      "role": "Resume interrupted action.",
+      "notes": {
+        "02CEDB": "Count the setup call.",
+        "02CEDD": "While nonzero leave saved state alone.",
+        "02CEE1": "Restore action.",
+        "02CEE5": "Restore step.",
+        "02CEE7": "Advance sequence."
+      },
+      "count": 8
+    },
+    {
+      "at": "02CEEC",
+      "m": 8,
+      "x": 8,
+      "role": "Update phase 4 and evaluate weapon contact.",
+      "notes": {
+        "02CEF6": "Track shared X less eight.",
+        "02CEFE": "Skip if no interrupt.",
+        "02CF04": "Skip nested interruption.",
+        "02CF06": "Save action.",
+        "02CF0A": "Save step.",
+        "02CF0E": "Write $0A. No sixth action word is established here.",
+        "02CF14": "Clear request.",
+        "02CF1A": "Skip zero cooldown.",
+        "02CF1C": "Decrement a live cooldown.",
+        "02CF20": "Dispatch via $CF75.",
+        "02CF27": "Zero flash timer retains 9.",
+        "02CF2B": "Store 5 while flashing and 9 otherwise.",
+        "02CF2D": "Run player health check.",
+        "02CF31": "Run player contact.",
+        "02CF35": "Scan weapons.",
+        "02CF39": "Zero skips hit handling.",
+        "02CF45": "Zero remaining low seven health bits enters defeat.",
+        "02CF49": "Start 60 flash updates.",
+        "02CF4F": "Leave existing hit action in progress.",
+        "02CF51": "Save action.",
+        "02CF55": "Save step.",
+        "02CF59": "Enter action 2.",
+        "02CF5D": "Process flashing on this same update.",
+        "02CF60": "Submit."
+      },
+      "count": 52
+    },
+    {
+      "at": "02CF65",
+      "m": 8,
+      "x": 8,
+      "role": "Enter defeat.",
+      "notes": {
+        "02CF67": "Set $1F1D to 1.",
+        "02CF6C": "Select phase 6.",
+        "02CF6E": "Repurpose +$39 for defeat step.",
+        "02CF70": "Submit without a flash tick."
+      },
+      "count": 7
+    },
+    {
+      "at": "02CF7F",
+      "m": 8,
+      "x": 8,
+      "role": "Choose phase 4 direction.",
+      "notes": {
+        "02CF86": "Subtract player Y from controller Y.",
+        "02CF8B": "A nonnegative result selects the bottom test, reversing phase 2 branch sense.",
+        "02CF97": "At the top move down.",
+        "02CF9B": "Otherwise move up."
+      },
+      "count": 16
+    },
+    {
+      "at": "02CF9E",
+      "m": 8,
+      "x": 8,
+      "role": "Reverse at the bottom row.",
+      "notes": {
+        "02CFA8": "Compare low byte of Y less $0139 with $5A.",
+        "02CFAA": "At the bottom move up.",
+        "02CFAE": "Otherwise move down."
+      },
+      "count": 10
+    },
+    {
+      "at": "02CFB1",
+      "m": 8,
+      "x": 8,
+      "role": "Dispatch hit reaction.",
+      "notes": {
+        "02CFB3": "Use +$03 to start or continue."
+      },
+      "count": 2
+    },
+    {
+      "at": "02CFBA",
+      "m": 8,
+      "x": 8,
+      "role": "Start hit reaction.",
+      "notes": {
+        "02CFBC": "Set step 2.",
+        "02CFC0": "Select sequence 8.",
+        "02CFC6": "Send command 6."
+      },
+      "count": 6
+    },
+    {
+      "at": "02CFCA",
+      "m": 8,
+      "x": 8,
+      "role": "Poll hit reaction.",
+      "notes": {
+        "02CFCC": "While +$0F bit 7 is clear proceed to the sequence tick.",
+        "02CFD0": "Restore saved action.",
+        "02CFD4": "Restore saved step.",
+        "02CFD8": "Send command 4.",
+        "02CFDC": "Tick sequence after testing the flag."
+      },
+      "count": 10
+    },
+    {
+      "at": "02CFE1",
+      "m": 8,
+      "x": 8,
+      "role": "Dispatch phase 4 attack.",
+      "notes": {
+        "02CFE3": "Select setup or countdown."
+      },
+      "count": 2
+    },
+    {
+      "at": "02CFEA",
+      "m": 8,
+      "x": 8,
+      "role": "Start phase 4 attack.",
+      "notes": {
+        "02CFEC": "Set cooldown 90.",
+        "02CFF0": "Load duration 60.",
+        "02CFF4": "Set step 2.",
+        "02CFF8": "Start sequence 9.",
+        "02CFFE": "Send command 8.",
+        "02D002": "Request a projectile record. The result uses wide X."
+      },
+      "count": 11
+    },
+    {
+      "at": "02D006",
+      "m": 8,
+      "x": 16,
+      "role": "Configure the projectile if allocated.",
+      "notes": {
+        "02D006": "A nonzero result skips all writes but still reaches the timer.",
+        "02D008": "Activate record.",
+        "02D00D": "Set ID $2B.",
+        "02D012": "Set subtype 8.",
+        "02D015": "Widen A and clear carry.",
+        "02D01C": "Copy X plus three.",
+        "02D025": "Copy Y plus ten.",
+        "02D028": "Restore narrow registers on success.",
+        "02D030": "Normalize both widths on either path."
+      },
+      "count": 18
+    },
+    {
+      "at": "02D032",
+      "m": 8,
+      "x": 8,
+      "role": "Count down the attack.",
+      "notes": {
+        "02D032": "Include setup in the duration.",
+        "02D034": "Wait while nonzero.",
+        "02D038": "Reset action.",
+        "02D03C": "Send command 4.",
+        "02D040": "Advance sequence."
+      },
+      "count": 8
+    },
+    {
+      "at": "02D045",
+      "m": 8,
+      "x": 8,
+      "role": "Dispatch defeat.",
+      "notes": {
+        "02D047": "Use +$39 for six steps.",
+        "02D04A": "Submit on return."
+      },
+      "count": 4
+    },
+    {
+      "at": "02D05B",
+      "m": 8,
+      "x": 8,
+      "role": "Initialize defeat.",
+      "notes": {
+        "02D05B": "Clear action.",
+        "02D05D": "Clear step.",
+        "02D061": "Advance defeat step to 2.",
+        "02D063": "Call helper.",
+        "02D067": "Clear $1EAA.",
+        "02D06C": "Seed 60 and continue."
+      },
+      "count": 8
+    },
+    {
+      "at": "02D06E",
+      "m": 8,
+      "x": 8,
+      "role": "Wait for timer underflow.",
+      "notes": {
+        "02D06E": "Decrement +$33.",
+        "02D070": "BPL includes zero, so 61 calls from 60 are needed.",
+        "02D072": "Call helper on the negative result.",
+        "02D078": "Advance to step 4.",
+        "02D07C": "Set $1EAA to ten.",
+        "02D081": "Call $02:E7B4 with A equal to $3A."
+      },
+      "count": 10
+    },
+    {
+      "at": "02D086",
+      "m": 8,
+      "x": 8,
+      "role": "Wait on the global flag.",
+      "notes": {
+        "02D089": "Wait while $1F3F bit 7 is set.",
+        "02D08D": "Advance to step 6."
+      },
+      "count": 5
+    },
+    {
+      "at": "02D090",
+      "m": 8,
+      "x": 8,
+      "role": "Begin the falling sequence.",
+      "notes": {
+        "02D094": "Clear absolute $0000.",
+        "02D099": "Make three requests with Y equal to $30.",
+        "02D0AB": "Set +$11 to $39.",
+        "02D0AF": "Request with Y equal to $31.",
+        "02D0B5": "Set +$11 to $3B.",
+        "02D0B9": "Set command $0A.",
+        "02D0BF": "Clear Y speed.",
+        "02D0C5": "Set +$1E to $20.",
+        "02D0C9": "Advance to step 8.",
+        "02D0CD": "Select sequence 8."
+      },
+      "count": 25
+    },
+    {
+      "at": "02D0D1",
+      "m": 8,
+      "x": 8,
+      "role": "Move until contact.",
+      "notes": {
+        "02D0D1": "Apply motion.",
+        "02D0D5": "Run collision helper.",
+        "02D0DD": "Continue while +$2B bit 2 is clear.",
+        "02D0E1": "Select step $0A.",
+        "02D0E3": "Publish $0A.",
+        "02D0E9": "Seed 40.",
+        "02D0EB": "Tick sequence."
+      },
+      "count": 12
+    },
+    {
+      "at": "02D0F0",
+      "m": 8,
+      "x": 8,
+      "role": "Delay final handoff.",
+      "notes": {
+        "02D0F2": "Wait for zero.",
+        "02D0FA": "Invoke $08:DFB2.",
+        "02D0FE": "Clear $1EAA.",
+        "02D105": "Select phase 8.",
+        "02D107": "Reset +$39.",
+        "02D109": "Tick sequence."
+      },
+      "count": 13
+    },
+    {
+      "at": "02D10E",
+      "m": 8,
+      "x": 8,
+      "role": "Dispatch final phase.",
+      "notes": {
+        "02D110": "Use +$39 for two steps."
+      },
+      "count": 2
+    },
+    {
+      "at": "02D117",
+      "m": 8,
+      "x": 8,
+      "role": "Prepare final wait.",
+      "notes": {
+        "02D119": "Advance to step 2.",
+        "02D11B": "Clear +$33."
+      },
+      "count": 4
+    },
+    {
+      "at": "02D11E",
+      "m": 8,
+      "x": 8,
+      "role": "Poll completion.",
+      "notes": {
+        "02D120": "Branch to cleanup if bit 7 of +$33 is set.",
+        "02D122": "Otherwise tick sequence.",
+        "02D126": "Call shared final helper."
+      },
+      "count": 5
+    },
+    {
+      "at": "2ABFCB",
+      "m": 8,
+      "x": 8,
+      "role": "Dispatch shared completion logic.",
+      "notes": {
+        "2ABFCD": "Set $1F4F to $7F.",
+        "2ABFD2": "Dispatch using +$02."
+      },
+      "count": 4
+    },
+    {
+      "at": "2AC065",
+      "m": 8,
+      "x": 8,
+      "role": "Signal completion in helper step 4.",
+      "notes": {
+        "2AC067": "Return until +$34 reaches zero.",
+        "2AC06E": "Skip the boundary updates if low seven player health bits are zero.",
+        "2AC07F": "Write $FF, enabling the negative test on the next controller call."
+      },
+      "count": 13
+    },
+    {
+      "at": "02D12B",
+      "m": 8,
+      "x": 8,
+      "role": "Release the controller record.",
+      "notes": {
+        "02D12B": "Increment $1F36.",
+        "02D130": "Set $1FAE to 2.",
+        "02D133": "$00:DB5C clears slot words +$00, +$02 and +$0E."
+      },
+      "count": 5
+    },
+    {
+      "at": "02D138",
+      "m": 8,
+      "x": 8,
+      "role": "Dispatch subtype 2 follower.",
+      "notes": {
+        "02D13A": "Index three words with +$01."
+      },
+      "count": 2
+    },
+    {
+      "at": "02D143",
+      "m": 8,
+      "x": 8,
+      "role": "Initialize follower.",
+      "notes": {
+        "02D143": "Slot initializer advances +$01 to 2.",
+        "02D14B": "Set +$11 bits $30.",
+        "02D14D": "Clear command latch.",
+        "02D151": "Set +$26 to 4.",
+        "02D153": "Set +$27 to 4.",
+        "02D155": "Clear +$28.",
+        "02D15C": "Store $DC07 in +$20.",
+        "02D162": "Clear +$12.",
+        "02D166": "Select sequence 3 and continue."
+      },
+      "count": 17
+    },
+    {
+      "at": "02D16A",
+      "m": 8,
+      "x": 8,
+      "role": "Follow parent and process commands.",
+      "notes": {
+        "02D16C": "Load word parent address from +$34.",
+        "02D171": "Copy parent X.",
+        "02D176": "Copy parent Y.",
+        "02D178": "Narrow both registers.",
+        "02D17A": "Read shared command.",
+        "02D180": "Keep latch if unchanged.",
+        "02D182": "Store new command.",
+        "02D184": "Reset latch.",
+        "02D188": "Use command as byte offset.",
+        "02D18B": "Run player contact.",
+        "02D18F": "Scan weapons.",
+        "02D193": "Submit."
+      },
+      "count": 18
+    },
+    {
+      "at": "02D1A4",
+      "m": 8,
+      "x": 8,
+      "role": "Apply follower command $00.",
+      "notes": {
+        "02D1A6": "If latched, go directly to the sequence tick.",
+        "02D1A8": "Latch once.",
+        "02D1AC": "Start sequence $03.",
+        "02D1B0": "Join the common tick."
+      },
+      "count": 6
+    },
+    {
+      "at": "02D1B2",
+      "m": 8,
+      "x": 8,
+      "role": "Apply follower command $02.",
+      "notes": {
+        "02D1B4": "If latched, go directly to the sequence tick.",
+        "02D1B6": "Latch once.",
+        "02D1BA": "Start sequence $04.",
+        "02D1BE": "Join the common tick."
+      },
+      "count": 6
+    },
+    {
+      "at": "02D1C0",
+      "m": 8,
+      "x": 8,
+      "role": "Apply follower command $04.",
+      "notes": {
+        "02D1C2": "If latched, go directly to the sequence tick.",
+        "02D1C4": "Latch once.",
+        "02D1C8": "Start sequence $00.",
+        "02D1CC": "Join the common tick."
+      },
+      "count": 6
+    },
+    {
+      "at": "02D1CE",
+      "m": 8,
+      "x": 8,
+      "role": "Apply follower command $06.",
+      "notes": {
+        "02D1D0": "If latched, go directly to the sequence tick.",
+        "02D1D2": "Latch once.",
+        "02D1D6": "Start sequence $01.",
+        "02D1DA": "Join the common tick."
+      },
+      "count": 6
+    },
+    {
+      "at": "02D1DC",
+      "m": 8,
+      "x": 8,
+      "role": "Apply follower command $08.",
+      "notes": {
+        "02D1DE": "If latched, go directly to the sequence tick.",
+        "02D1E0": "Latch once.",
+        "02D1E4": "Start sequence $02.",
+        "02D1E8": "Join the common tick."
+      },
+      "count": 6
+    },
+    {
+      "at": "02D1EA",
+      "m": 8,
+      "x": 8,
+      "role": "Apply follower command $0A.",
+      "notes": {
+        "02D1EC": "If latched, go directly to the sequence tick.",
+        "02D1EE": "Latch once.",
+        "02D1F2": "Start sequence $1A."
+      },
+      "count": 5
+    },
+    {
+      "at": "02D1F6",
+      "m": 8,
+      "x": 8,
+      "role": "Tick follower sequence.",
+      "notes": {
+        "02D1F6": "All six commands converge here."
+      },
+      "count": 2
+    },
+    {
+      "at": "02D1FB",
+      "m": 8,
+      "x": 8,
+      "role": "Return from follower phase 4.",
+      "notes": {
+        "02D1FB": "No local update on this branch."
+      },
+      "count": 1
+    },
+    {
+      "at": "02D1FC",
+      "m": 8,
+      "x": 8,
+      "role": "Apply flash mask.",
+      "notes": {
+        "02D1FE": "Return when +$34 is zero.",
+        "02D202": "Reapply saved bits.",
+        "02D209": "Bit 1 of $09CC controls mask clearing.",
+        "02D20D": "Clear bits $0E if that bit was set.",
+        "02D20F": "Decrement timer.",
+        "02D215": "Reapply saved mask at expiry."
+      },
+      "count": 15
+    }
+  ],
+  "fields": [
+    {
+      "offset": "+$00",
+      "size": 1,
+      "meaning": "Activation byte tested by the scheduler. The allocator tests a full word.",
+      "refs": [
+        "80D1C9",
+        "03D21C",
+        "02CCF9"
+      ],
+      "base": "Type 3 record, $40-byte stride"
+    },
+    {
+      "offset": "+$0A",
+      "size": 1,
+      "meaning": "Type 3 ID $63 stored first by $61 then by $63.",
+      "refs": [
+        "80D221",
+        "03D221",
+        "02CCFE"
+      ],
+      "base": "Type 3 record, $40-byte stride"
+    },
+    {
+      "offset": "+$0B",
+      "size": 1,
+      "meaning": "Even subtype offset, zero for controller and 2 for follower.",
+      "refs": [
+        "03D224",
+        "02CD03",
+        "02CC84"
+      ],
+      "base": "Type 3 record, $40-byte stride"
+    },
+    {
+      "offset": "+$01",
+      "size": 1,
+      "meaning": "Phase offsets 0, 2, 4, 6 and 8 select introduction, component coordination, armed phase, defeat and exit.",
+      "refs": [
+        "02CC99",
+        "02CCC6",
+        "02CD60",
+        "02CDD3",
+        "02CF6C",
+        "02D105"
+      ],
+      "base": "Controller direct page"
+    },
+    {
+      "offset": "+$02",
+      "size": 1,
+      "meaning": "Setup step then action offset. Action 8 tests a row in phase 2 and requests a projectile in phase 4.",
+      "refs": [
+        "02CCA8",
+        "02CD1E",
+        "02CDB3",
+        "02CE47",
+        "02CF1E",
+        "02CF59",
+        "02D038"
+      ],
+      "base": "Controller direct page"
+    },
+    {
+      "offset": "+$03",
+      "size": 1,
+      "meaning": "Nested step, usually 0 on entry and 2 while active.",
+      "refs": [
+        "02CE15",
+        "02CE20",
+        "02CE59",
+        "02CEA5",
+        "02CED3",
+        "02CFBC",
+        "02CFF4"
+      ],
+      "base": "Controller direct page"
+    },
+    {
+      "offset": "+$05",
+      "size": 2,
+      "meaning": "Horizontal pixel position sampled from tank X minus eight.",
+      "refs": [
+        "02CD34",
+        "02CD8B",
+        "02CEF6",
+        "02D017"
+      ],
+      "base": "Controller direct page"
+    },
+    {
+      "offset": "+$08",
+      "size": 2,
+      "meaning": "Vertical pixel position starting at $0157. Moves in 30-pixel intervals.",
+      "refs": [
+        "02CD39",
+        "02CDE2",
+        "02CE7C",
+        "02CF83",
+        "02D01F"
+      ],
+      "base": "Controller direct page"
+    },
+    {
+      "offset": "+$0F",
+      "size": 1,
+      "meaning": "Bit 7 permits restoration after hit reaction.",
+      "refs": [
+        "02CFCA"
+      ],
+      "base": "Controller direct page"
+    },
+    {
+      "offset": "+$11",
+      "size": 1,
+      "meaning": "Flags. Hit timer selectively sets or clears mask $0E.",
+      "refs": [
+        "02CCC0",
+        "02D202",
+        "02D20D",
+        "02D215"
+      ],
+      "base": "Controller direct page"
+    },
+    {
+      "offset": "+$1C",
+      "size": 2,
+      "meaning": "Signed vertical speed $0200 or $FE00 subtracted in native movement.",
+      "refs": [
+        "02CE2D",
+        "02CE66",
+        "02D0BF"
+      ],
+      "base": "Controller direct page"
+    },
+    {
+      "offset": "+$20",
+      "size": 2,
+      "meaning": "Configuration word $DBFD for controller and $DC07 for follower.",
+      "refs": [
+        "02CCF1",
+        "02D15C"
+      ],
+      "base": "Type 3 record, $40-byte stride"
+    },
+    {
+      "offset": "+$27",
+      "size": 1,
+      "meaning": "Health count in bits 0 to 6. Fill sets bit 7 on each increment. Follower starts with 4.",
+      "refs": [
+        "02CC93",
+        "02CCCC",
+        "02CD55",
+        "02CF41",
+        "02D153"
+      ],
+      "base": "Type 3 record, $40-byte stride"
+    },
+    {
+      "offset": "+$28",
+      "size": 1,
+      "meaning": "Phase 4 contact parameter 9 or 5 according to flash timer. Follower starts at zero.",
+      "refs": [
+        "02CF2B",
+        "02D155"
+      ],
+      "base": "Type 3 record, $40-byte stride"
+    },
+    {
+      "offset": "+$2B",
+      "size": 1,
+      "meaning": "Post-collision bit 2 gates defeat progress.",
+      "refs": [
+        "02D0D9",
+        "02D0DB"
+      ],
+      "base": "Controller direct page"
+    },
+    {
+      "offset": "+$33",
+      "size": 1,
+      "meaning": "Duration for fill, motion, row action, projectile action and defeat. Completion helper writes $FF for exit.",
+      "refs": [
+        "02CD22",
+        "02CD42",
+        "02CE33",
+        "02CEA1",
+        "02CFF0",
+        "02D06C",
+        "02D0E9",
+        "02D120",
+        "2AC07F"
+      ],
+      "base": "Controller direct page"
+    },
+    {
+      "offset": "+$34",
+      "size": 1,
+      "meaning": "Flash timer set to 60 and decremented on the hit update. Final helper reuses it.",
+      "refs": [
+        "02CF25",
+        "02CF49",
+        "02D1FC",
+        "02D20F",
+        "2AC065"
+      ],
+      "base": "Controller direct page"
+    },
+    {
+      "offset": "+$35",
+      "size": 1,
+      "meaning": "Saved +$11 bits for the final flash update.",
+      "refs": [
+        "02CCC4",
+        "02D200",
+        "02D213"
+      ],
+      "base": "Controller direct page"
+    },
+    {
+      "offset": "+$36",
+      "size": 1,
+      "meaning": "Cooldown decrements until zero. Row action sets 120 and projectile action sets 90.",
+      "refs": [
+        "02CDB1",
+        "02CE41",
+        "02CE9D",
+        "02CF1C",
+        "02CFEC"
+      ],
+      "base": "Controller direct page"
+    },
+    {
+      "offset": "+$37",
+      "size": 1,
+      "meaning": "Independent 60-update interruption timer.",
+      "refs": [
+        "02CECF",
+        "02CEDB"
+      ],
+      "base": "Controller direct page"
+    },
+    {
+      "offset": "+$38",
+      "size": 1,
+      "meaning": "Interrupted action.",
+      "refs": [
+        "02CD9B",
+        "02CEDF",
+        "02CF51",
+        "02CFCE"
+      ],
+      "base": "Controller direct page"
+    },
+    {
+      "offset": "+$39",
+      "size": 1,
+      "meaning": "Interrupted step. Reused for defeat and exit.",
+      "refs": [
+        "02CD9F",
+        "02CEE3",
+        "02CF55",
+        "02CFD2",
+        "02CF6E",
+        "02D045",
+        "02D10E"
+      ],
+      "base": "Controller direct page"
+    },
+    {
+      "offset": "+$01",
+      "size": 1,
+      "meaning": "Phase for initialization, tracking or passive return.",
+      "refs": [
+        "02D138",
+        "02D143"
+      ],
+      "base": "Subtype 2 direct page"
+    },
+    {
+      "offset": "+$02",
+      "size": 1,
+      "meaning": "Commands 0, 2, 4, 6, 8 and $0A select sequences 3, 4, 0, 1, 2 and $1A.",
+      "refs": [
+        "02D17E",
+        "02D182",
+        "02D186",
+        "02D188"
+      ],
+      "base": "Subtype 2 direct page"
+    },
+    {
+      "offset": "+$03",
+      "size": 1,
+      "meaning": "Command latch reset on command change and incremented once.",
+      "refs": [
+        "02D14D",
+        "02D184",
+        "02D1A8",
+        "02D1EE"
+      ],
+      "base": "Subtype 2 direct page"
+    },
+    {
+      "offset": "+$34",
+      "size": 2,
+      "meaning": "Parent direct-page address. Word reads at parent +$05 and +$08 have no local liveness check.",
+      "refs": [
+        "02CD09",
+        "02D16C",
+        "02D16E",
+        "02D173"
+      ],
+      "base": "Subtype 2 direct page"
+    },
+    {
+      "offset": "$7FCD90",
+      "size": 2,
+      "meaning": "Tank X sampled by controller. The controller chooses its own Y independently of $7FCD92.",
+      "refs": [
+        "03D26F",
+        "03D275",
+        "02CD2C",
+        "02CD83",
+        "02CEEE"
+      ],
+      "base": "Shared encounter WRAM"
+    },
+    {
+      "offset": "$7FCD94",
+      "size": 1,
+      "meaning": "Signal 1 releases introduction, 2 acknowledges completed fill, 3 enables phase change on action zero.",
+      "refs": [
+        "03D13D",
+        "03D289",
+        "02CD0E",
+        "02CD68",
+        "03D30E",
+        "02CDC9"
+      ],
+      "base": "Shared encounter WRAM"
+    },
+    {
+      "offset": "$7FCD95",
+      "size": 1,
+      "meaning": "Row index initially $FF. Published before checking availability.",
+      "refs": [
+        "02CCD8",
+        "02CE8D"
+      ],
+      "base": "Shared encounter WRAM"
+    },
+    {
+      "offset": "$7FCD96",
+      "size": 1,
+      "meaning": "Follower command also written by the outer tank transition.",
+      "refs": [
+        "02CCDE",
+        "03D314",
+        "02CDD9",
+        "02CEAF",
+        "02CEBB",
+        "02CFC6",
+        "02CFD8",
+        "02CFFE",
+        "02D03C",
+        "02D0B9",
+        "02D17A"
+      ],
+      "base": "Shared encounter WRAM"
+    },
+    {
+      "offset": "$7FCD97",
+      "size": 1,
+      "meaning": "Interruption request consumed when switching to action $0A.",
+      "refs": [
+        "03D465",
+        "02CD8F",
+        "02CDA9",
+        "02CEFA",
+        "02CF14"
+      ],
+      "base": "Shared encounter WRAM"
+    },
+    {
+      "offset": "$7FCD98",
+      "size": 4,
+      "meaning": "One byte per row. A nonzero entry blocks the row action. The writer halves the component offset.",
+      "refs": [
+        "03D145",
+        "03D151",
+        "03D46B",
+        "03D46F",
+        "02CE92",
+        "02CE96"
+      ],
+      "base": "Shared encounter WRAM"
+    },
+    {
+      "offset": "$7FCD9C",
+      "size": 1,
+      "meaning": "Defeat progress marker.",
+      "refs": [
+        "03D155",
+        "02D0E3"
+      ],
+      "base": "Shared encounter WRAM"
+    },
+    {
+      "offset": "$7FCD9E",
+      "size": 1,
+      "meaning": "Raw health mirror captured before action and damage processing.",
+      "refs": [
+        "02CC93",
+        "02CC95"
+      ],
+      "base": "Shared encounter WRAM"
+    },
+    {
+      "offset": "$1F1F",
+      "size": 2,
+      "meaning": "Direct-page address published after first nonzero encounter signal.",
+      "refs": [
+        "02CD16",
+        "02CD17"
+      ],
+      "base": "Shared encounter WRAM"
+    },
+    {
+      "offset": "+$35",
+      "size": 2,
+      "meaning": "Creator uses its own 240-update timer before setting signal 1.",
+      "refs": [
+        "03D22C",
+        "03D279"
+      ],
+      "base": "Actor $61 subtype 0"
+    },
+    {
+      "offset": "+$0A",
+      "size": 1,
+      "meaning": "Projectile ID $2B. Adjacent +$0B receives subtype 8 on allocation success.",
+      "refs": [
+        "02D006",
+        "02D00D",
+        "02D012"
+      ],
+      "base": "Projectile record returned by $00:DB1C"
+    }
+  ],
+  "pointers": [
+    {
+      "at": "80FC54",
+      "target": "80FE40",
+      "use": "80D225",
+      "meaning": "Actor $63 at $FB8E plus $C6.",
+      "width": 2,
+      "bank": "80"
+    },
+    {
+      "at": "80FE41",
+      "target": "02CC84",
+      "use": "80FE40",
+      "meaning": "Long call to the assigned entry.",
+      "width": 3
+    },
+    {
+      "at": "80FC50",
+      "target": "80FE36",
+      "use": "80D225",
+      "meaning": "Actor $61 at $FB8E plus $C2.",
+      "width": 2,
+      "bank": "80"
+    },
+    {
+      "at": "80FE37",
+      "target": "03D0CE",
+      "use": "80FE36",
+      "meaning": "Long call to the creator.",
+      "width": 3
+    },
+    {
+      "at": "03D0D4",
+      "target": "03D0DC",
+      "use": "03D0D0",
+      "meaning": "Creator subtype zero.",
+      "width": 2,
+      "bank": "03"
+    },
+    {
+      "at": "03D0E1",
+      "target": "03D0E7",
+      "use": "03D0DE",
+      "meaning": "Creator phase zero.",
+      "width": 2,
+      "bank": "03"
+    },
+    {
+      "at": "03D0EC",
+      "target": "03D0F4",
+      "use": "03D0E9",
+      "meaning": "Offset $00 selects Arm the setup step.",
+      "width": 2,
+      "bank": "03"
+    },
+    {
+      "at": "03D0EE",
+      "target": "03D114",
+      "use": "03D0E9",
+      "meaning": "Offset $02 selects Gate setup and initialize the shared encounter.",
+      "width": 2,
+      "bank": "03"
+    },
+    {
+      "at": "03D0F0",
+      "target": "03D240",
+      "use": "03D0E9",
+      "meaning": "Offset $04 selects Check the creator position gate.",
+      "width": 2,
+      "bank": "03"
+    },
+    {
+      "at": "03D0F2",
+      "target": "03D263",
+      "use": "03D0E9",
+      "meaning": "Offset $06 selects Publish position and release the wait.",
+      "width": 2,
+      "bank": "03"
+    },
+    {
+      "at": "03D219",
+      "target": "00DAE5",
+      "use": "03D218",
+      "meaning": "Request controller slot.",
+      "width": 3
+    },
+    {
+      "at": "02CCF6",
+      "target": "00DAE5",
+      "use": "02CCF5",
+      "meaning": "Request follower slot.",
+      "width": 3
+    },
+    {
+      "at": "02CE36",
+      "target": "00D9AF",
+      "use": "02CE35",
+      "meaning": "Integrate current speed.",
+      "width": 3
+    },
+    {
+      "at": "02CF36",
+      "target": "08D79A",
+      "use": "02CF35",
+      "meaning": "Scan weapons in phase 4.",
+      "width": 3
+    },
+    {
+      "at": "02CF5E",
+      "target": "02D1FC",
+      "use": "02CF5D",
+      "meaning": "Same-bank flash update.",
+      "width": 2,
+      "bank": "02"
+    },
+    {
+      "at": "02D003",
+      "target": "00DB1C",
+      "use": "02D002",
+      "meaning": "Request projectile.",
+      "width": 3
+    },
+    {
+      "at": "02D127",
+      "target": "2ABFCB",
+      "use": "02D126",
+      "meaning": "Shared completion helper.",
+      "width": 3
+    },
+    {
+      "at": "2ABFD9",
+      "target": "2AC065",
+      "use": "2ABFD2",
+      "meaning": "Completion state 4 writes the terminal value.",
+      "width": 2,
+      "bank": "2A"
+    },
+    {
+      "at": "02D134",
+      "target": "00DB5C",
+      "use": "02D133",
+      "meaning": "Release controller slot.",
+      "width": 3
+    },
+    {
+      "at": "02CC8A",
+      "target": "02CC8E",
+      "use": "02CC86",
+      "meaning": "Offset $00 selects Publish health and dispatch the controller phase.",
+      "width": 2,
+      "bank": "02"
+    },
+    {
+      "at": "02CC8C",
+      "target": "02D138",
+      "use": "02CC86",
+      "meaning": "Offset $02 selects Dispatch subtype 2 follower.",
+      "width": 2,
+      "bank": "02"
+    },
+    {
+      "at": "02CC9E",
+      "target": "02CCA8",
+      "use": "02CC9B",
+      "meaning": "Offset $00 selects Update the introduction.",
+      "width": 2,
+      "bank": "02"
+    },
+    {
+      "at": "02CCA0",
+      "target": "02CD81",
+      "use": "02CC9B",
+      "meaning": "Offset $02 selects Process component interruptions.",
+      "width": 2,
+      "bank": "02"
+    },
+    {
+      "at": "02CCA2",
+      "target": "02CEEC",
+      "use": "02CC9B",
+      "meaning": "Offset $04 selects Update phase 4 and evaluate weapon contact.",
+      "width": 2,
+      "bank": "02"
+    },
+    {
+      "at": "02CCA4",
+      "target": "02D045",
+      "use": "02CC9B",
+      "meaning": "Offset $06 selects Dispatch defeat.",
+      "width": 2,
+      "bank": "02"
+    },
+    {
+      "at": "02CCA6",
+      "target": "02D10E",
+      "use": "02CC9B",
+      "meaning": "Offset $08 selects Dispatch final phase.",
+      "width": 2,
+      "bank": "02"
+    },
+    {
+      "at": "02CCB2",
+      "target": "02CCB8",
+      "use": "02CCAA",
+      "meaning": "Offset $00 selects Initialize and request another actor.",
+      "width": 2,
+      "bank": "02"
+    },
+    {
+      "at": "02CCB4",
+      "target": "02CD0E",
+      "use": "02CCAA",
+      "meaning": "Offset $02 selects Wait and track tank X.",
+      "width": 2,
+      "bank": "02"
+    },
+    {
+      "at": "02CCB6",
+      "target": "02CD42",
+      "use": "02CCAA",
+      "meaning": "Offset $04 selects Raise health in steps.",
+      "width": 2,
+      "bank": "02"
+    },
+    {
+      "at": "02CDBD",
+      "target": "02CDC9",
+      "use": "02CDB5",
+      "meaning": "Offset $00 selects Check the phase handoff.",
+      "width": 2,
+      "bank": "02"
+    },
+    {
+      "at": "02CDBF",
+      "target": "02CFB1",
+      "use": "02CDB5",
+      "meaning": "Offset $02 selects Dispatch hit reaction.",
+      "width": 2,
+      "bank": "02"
+    },
+    {
+      "at": "02CDC1",
+      "target": "02CE15",
+      "use": "02CDB5",
+      "meaning": "Offset $04 selects Dispatch upward motion.",
+      "width": 2,
+      "bank": "02"
+    },
+    {
+      "at": "02CDC3",
+      "target": "02CE4E",
+      "use": "02CDB5",
+      "meaning": "Offset $06 selects Dispatch downward motion.",
+      "width": 2,
+      "bank": "02"
+    },
+    {
+      "at": "02CDC5",
+      "target": "02CE6F",
+      "use": "02CDB5",
+      "meaning": "Offset $08 selects Dispatch the row action.",
+      "width": 2,
+      "bank": "02"
+    },
+    {
+      "at": "02CDC7",
+      "target": "02CEC4",
+      "use": "02CDB5",
+      "meaning": "Offset $0A selects Dispatch interruption.",
+      "width": 2,
+      "bank": "02"
+    },
+    {
+      "at": "02CE1A",
+      "target": "02CE1E",
+      "use": "02CE17",
+      "meaning": "Offset $00 selects Start moving up.",
+      "width": 2,
+      "bank": "02"
+    },
+    {
+      "at": "02CE1C",
+      "target": "02CE35",
+      "use": "02CE17",
+      "meaning": "Offset $02 selects Integrate one movement update.",
+      "width": 2,
+      "bank": "02"
+    },
+    {
+      "at": "02CE53",
+      "target": "02CE57",
+      "use": "02CE50",
+      "meaning": "Offset $00 selects Start moving down.",
+      "width": 2,
+      "bank": "02"
+    },
+    {
+      "at": "02CE55",
+      "target": "02CE35",
+      "use": "02CE50",
+      "meaning": "Offset $02 selects Integrate one movement update.",
+      "width": 2,
+      "bank": "02"
+    },
+    {
+      "at": "02CE74",
+      "target": "02CE78",
+      "use": "02CE71",
+      "meaning": "Offset $00 selects Calculate row from height.",
+      "width": 2,
+      "bank": "02"
+    },
+    {
+      "at": "02CE76",
+      "target": "02CEB3",
+      "use": "02CE71",
+      "meaning": "Offset $02 selects Time the row action.",
+      "width": 2,
+      "bank": "02"
+    },
+    {
+      "at": "02CEC9",
+      "target": "02CECD",
+      "use": "02CEC6",
+      "meaning": "Offset $00 selects Start interruption.",
+      "width": 2,
+      "bank": "02"
+    },
+    {
+      "at": "02CECB",
+      "target": "02CEDB",
+      "use": "02CEC6",
+      "meaning": "Offset $02 selects Resume interrupted action.",
+      "width": 2,
+      "bank": "02"
+    },
+    {
+      "at": "02CF75",
+      "target": "02CF7F",
+      "use": "02CF20",
+      "meaning": "Offset $00 selects Choose phase 4 direction.",
+      "width": 2,
+      "bank": "02"
+    },
+    {
+      "at": "02CF77",
+      "target": "02CFB1",
+      "use": "02CF20",
+      "meaning": "Offset $02 selects Dispatch hit reaction.",
+      "width": 2,
+      "bank": "02"
+    },
+    {
+      "at": "02CF79",
+      "target": "02CE15",
+      "use": "02CF20",
+      "meaning": "Offset $04 selects Dispatch upward motion.",
+      "width": 2,
+      "bank": "02"
+    },
+    {
+      "at": "02CF7B",
+      "target": "02CE4E",
+      "use": "02CF20",
+      "meaning": "Offset $06 selects Dispatch downward motion.",
+      "width": 2,
+      "bank": "02"
+    },
+    {
+      "at": "02CF7D",
+      "target": "02CFE1",
+      "use": "02CF20",
+      "meaning": "Offset $08 selects Dispatch phase 4 attack.",
+      "width": 2,
+      "bank": "02"
+    },
+    {
+      "at": "02CFB6",
+      "target": "02CFBA",
+      "use": "02CFB3",
+      "meaning": "Offset $00 selects Start hit reaction.",
+      "width": 2,
+      "bank": "02"
+    },
+    {
+      "at": "02CFB8",
+      "target": "02CFCA",
+      "use": "02CFB3",
+      "meaning": "Offset $02 selects Poll hit reaction.",
+      "width": 2,
+      "bank": "02"
+    },
+    {
+      "at": "02CFE6",
+      "target": "02CFEA",
+      "use": "02CFE3",
+      "meaning": "Offset $00 selects Start phase 4 attack.",
+      "width": 2,
+      "bank": "02"
+    },
+    {
+      "at": "02CFE8",
+      "target": "02D032",
+      "use": "02CFE3",
+      "meaning": "Offset $02 selects Count down the attack.",
+      "width": 2,
+      "bank": "02"
+    },
+    {
+      "at": "02D04F",
+      "target": "02D05B",
+      "use": "02D047",
+      "meaning": "Offset $00 selects Initialize defeat.",
+      "width": 2,
+      "bank": "02"
+    },
+    {
+      "at": "02D051",
+      "target": "02D06E",
+      "use": "02D047",
+      "meaning": "Offset $02 selects Wait for timer underflow.",
+      "width": 2,
+      "bank": "02"
+    },
+    {
+      "at": "02D053",
+      "target": "02D086",
+      "use": "02D047",
+      "meaning": "Offset $04 selects Wait on the global flag.",
+      "width": 2,
+      "bank": "02"
+    },
+    {
+      "at": "02D055",
+      "target": "02D090",
+      "use": "02D047",
+      "meaning": "Offset $06 selects Begin the falling sequence.",
+      "width": 2,
+      "bank": "02"
+    },
+    {
+      "at": "02D057",
+      "target": "02D0D1",
+      "use": "02D047",
+      "meaning": "Offset $08 selects Move until contact.",
+      "width": 2,
+      "bank": "02"
+    },
+    {
+      "at": "02D059",
+      "target": "02D0F0",
+      "use": "02D047",
+      "meaning": "Offset $0A selects Delay final handoff.",
+      "width": 2,
+      "bank": "02"
+    },
+    {
+      "at": "02D113",
+      "target": "02D117",
+      "use": "02D110",
+      "meaning": "Offset $00 selects Prepare final wait.",
+      "width": 2,
+      "bank": "02"
+    },
+    {
+      "at": "02D115",
+      "target": "02D11E",
+      "use": "02D110",
+      "meaning": "Offset $02 selects Poll completion.",
+      "width": 2,
+      "bank": "02"
+    },
+    {
+      "at": "02D13D",
+      "target": "02D143",
+      "use": "02D13A",
+      "meaning": "Offset $00 selects Initialize follower.",
+      "width": 2,
+      "bank": "02"
+    },
+    {
+      "at": "02D13F",
+      "target": "02D16A",
+      "use": "02D13A",
+      "meaning": "Offset $02 selects Follow parent and process commands.",
+      "width": 2,
+      "bank": "02"
+    },
+    {
+      "at": "02D141",
+      "target": "02D1FB",
+      "use": "02D13A",
+      "meaning": "Offset $04 selects Return from follower phase 4.",
+      "width": 2,
+      "bank": "02"
+    },
+    {
+      "at": "02D198",
+      "target": "02D1A4",
+      "use": "02D188",
+      "meaning": "Offset $00 selects Apply follower command $00.",
+      "width": 2,
+      "bank": "02"
+    },
+    {
+      "at": "02D19A",
+      "target": "02D1B2",
+      "use": "02D188",
+      "meaning": "Offset $02 selects Apply follower command $02.",
+      "width": 2,
+      "bank": "02"
+    },
+    {
+      "at": "02D19C",
+      "target": "02D1C0",
+      "use": "02D188",
+      "meaning": "Offset $04 selects Apply follower command $04.",
+      "width": 2,
+      "bank": "02"
+    },
+    {
+      "at": "02D19E",
+      "target": "02D1CE",
+      "use": "02D188",
+      "meaning": "Offset $06 selects Apply follower command $06.",
+      "width": 2,
+      "bank": "02"
+    },
+    {
+      "at": "02D1A0",
+      "target": "02D1DC",
+      "use": "02D188",
+      "meaning": "Offset $08 selects Apply follower command $08.",
+      "width": 2,
+      "bank": "02"
+    },
+    {
+      "at": "02D1A2",
+      "target": "02D1EA",
+      "use": "02D188",
+      "meaning": "Offset $0A selects Apply follower command $0A.",
+      "width": 2,
+      "bank": "02"
+    }
+  ],
+  "gaps": [
+    "The $61 association comes from dispatch and initialization. No independent character name or playable XSharp parity was established from the reviewed module and roster.",
+    "$00:DAE5 scans words in $0D18 through $10D7 in $40-byte steps, returning M8 and X16. Neither $03:D21C nor $02:CCF9 checks success. The projectile request checks Z and uses a separate $1318 through $1517 pool. Free slots and same-update scheduling remain unobserved.",
+    "Uninterrupted setup step 4 increments health on call 60, reaches 32 on call 122 and advances on call 124. Upward motion integrates immediately while downward motion waits one call. These counts assume actor updates, independent of displayed frames.",
+    "In phase 4, $02:CF0E could set action $0A on a late interrupt. Only five action words precede code at $02:CF7F. No late producer or execution of another entry was established. The row loop relies on valid aligned coordinates.",
+    "Follower phase 4 entry, cleanup order, intermediate shared completion steps and subsequent projectile behavior remain unresolved."
+  ],
+  "summary": "No $63 appears among 550 X2 type 3 placements. Stage $0A event index 69 (decimal) places $61 subtype 0 at ($0A40,$0170). The catalog and boss documentation associate that entry with Serges Tank. Its setup at $03:D218 requests $63 subtype 0, which in turn requests a same-ID subtype 2 follower holding a word back-pointer. The controller waits for a signal, fills health, coordinates four heights with component flags, gains contact and weapon checks after the outer phase changes, then handles a delayed defeat. This static creation path does not establish successful allocation or gameplay timing."
+}

@@ -1,0 +1,1520 @@
+{
+  "id": "x2-pool-f59a-07",
+  "game": "X2",
+  "blocks": [
+    {
+      "at": "80F5EF",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Bank-local bridge to the common controller.",
+      "notes": {
+        "80F5EF": "Call the handler in bank $01 with the active slot as direct page.",
+        "80F5F3": "Return from the local bridge after the long call."
+      }
+    },
+    {
+      "at": "80F621",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Bank-local bridge to the common controller.",
+      "notes": {
+        "80F621": "Call the handler in bank $01 with the active slot as direct page.",
+        "80F625": "Return from the local bridge after the long call."
+      }
+    },
+    {
+      "at": "80CFA1",
+      "count": 16,
+      "m": 8,
+      "x": 8,
+      "role": "Ordinary type 0 pass over sixteen slots.",
+      "notes": {
+        "80CFA3": "First slot at $1518.",
+        "80CFA7": "Normalize both widths on every slot.",
+        "80CFAD": "Snapshot and dispatch occupied slots.",
+        "80CFB3": "A newly set $1F28 changes the scan mode even mid-pass.",
+        "80CFB8": "Stride $30. Stop before $1818."
+      }
+    },
+    {
+      "at": "80CFF1",
+      "count": 12,
+      "m": 8,
+      "x": 8,
+      "role": "Save positions, clear old admission bit and enter a same-bank bridge.",
+      "notes": {
+        "80CFF5": "Snapshot integer X.",
+        "80CFF9": "Snapshot integer Y.",
+        "80CFFF": "Clear bit 7 of the previous +$0E.",
+        "80D003": "Double the byte ID.",
+        "80D005": "IDs $07 and $11 have separate bridges but share one bank $01 implementation."
+      }
+    },
+    {
+      "at": "01DF49",
+      "count": 10,
+      "m": 8,
+      "x": 8,
+      "role": "Dispatch by even phase, then apply the common postcondition.",
+      "notes": {
+        "01DF49": "Use the phase at entry.",
+        "01DF4B": "Indexed near call through seven words. A phase write affects the following postcheck immediately.",
+        "01DF52": "New phase $0A clears the slot without releasing the event latch.",
+        "01DF58": "Only the complete parameter $87 bypasses the narrow camera check.",
+        "01DF5A": "Accept relative X in [-64,320) and Y in [-64,288) by unsigned biased comparisons.",
+        "01DF5E": "Carry clear returns without retiring."
+      }
+    },
+    {
+      "at": "01DF60",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Release on camera rejection.",
+      "notes": {
+        "01DF60": "Clear the status at the $7E marker pointer if present, then clear the slot."
+      }
+    },
+    {
+      "at": "01DF64",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Return to either bridge.",
+      "notes": {
+        "01DF64": "No release on admission or on the $87 exception."
+      }
+    },
+    {
+      "at": "01DF65",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Retire without releasing the event marker.",
+      "notes": {
+        "01DF65": "Normal path is the branch at $DF52 after a phase write. This is also the raw table entry at offset $0A."
+      }
+    },
+    {
+      "at": "01DF77",
+      "count": 8,
+      "m": 8,
+      "x": 8,
+      "role": "ID $11 first requires a stage match among three progression bytes.",
+      "notes": {
+        "01DF7B": "ID $07 skips the helper, retaining 7 in A for TAX.",
+        "01DF7D": "Return the first matching index 0..2 or $FF.",
+        "01DF81": "Continue only on nonnegative return.",
+        "01DF85": "Select phase $0A. The outer postcheck retires this update."
+      }
+    },
+    {
+      "at": "04BE69",
+      "count": 18,
+      "m": 8,
+      "x": 8,
+      "role": "Match the low nibble of three X-Hunter statuses to the current stage.",
+      "notes": {
+        "04BE6E": "Exclude the high state bits for this comparison.",
+        "04BE73": "First match wins.",
+        "04BE7E": "Index one has priority over index two.",
+        "04BE89": "The last comparison can return index two.",
+        "04BE8B": "No matching stage.",
+        "04BE8D": "TYA publishes the result and sign."
+      }
+    },
+    {
+      "at": "01DFC8",
+      "count": 16,
+      "m": 8,
+      "x": 8,
+      "role": "Reject ineligible contacts before testing both descriptors.",
+      "notes": {
+        "01DFCD": "Skip player mode $58.",
+        "01DFD4": "Skip when player flag bit 4 is set.",
+        "01DFD9": "With $0A08 zero, skip the exception test.",
+        "01DFDE": "Otherwise require nonzero $0A43.",
+        "01DFE2": "Pass the full player slot address.",
+        "01DFE5": "Compare the actor and player rectangles in M8/X16.",
+        "01DFEB": "Carry set enters the transition. Restore X8 first."
+      }
+    },
+    {
+      "at": "01E099",
+      "count": 5,
+      "m": 8,
+      "x": 8,
+      "role": "Wait for the opening end flag.",
+      "notes": {
+        "01E099": "Advance the sequence for the current slot.",
+        "01E09F": "Bit 7 of +$0F advances to the transfer phase.",
+        "01E0A1": "Otherwise submit the actor through the narrow camera service."
+      }
+    },
+    {
+      "at": "01E0E0",
+      "count": 27,
+      "m": 8,
+      "x": 8,
+      "role": "Move the player until the horizontal camera word equals its target.",
+      "notes": {
+        "01E0E1": "Switch D to the player for one call.",
+        "01E0E5": "Apply the player's horizontal velocity.",
+        "01E0E9": "Restore the slot direct page.",
+        "01E0EF": "Equality is exact at integer resolution.",
+        "01E0F4": "Mismatch returns to try again on the next eligible update.",
+        "01E0F8": "Install sequence 1.",
+        "01E0FE": "Set phase 8.",
+        "01E108": "Move the actor to the original X plus 16.",
+        "01E10C": "Apply the shared scroll-state transition.",
+        "01E110": "Call the player hold service.",
+        "01E116": "The parameter sign chooses one of two requests.",
+        "01E11A": "Forward control request $37."
+      }
+    },
+    {
+      "at": "01E11F",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Alternate request.",
+      "notes": {
+        "01E121": "Nonnegative parameter forwards request $36."
+      }
+    },
+    {
+      "at": "01E126",
+      "count": 5,
+      "m": 8,
+      "x": 8,
+      "role": "Wait for the closing end flag.",
+      "notes": {
+        "01E126": "Advance the second sequence.",
+        "01E12C": "A negative flag enters finalization.",
+        "01E12E": "Continue ordinary queue admission while waiting."
+      }
+    },
+    {
+      "at": "80CFC3",
+      "count": 9,
+      "m": 8,
+      "x": 8,
+      "role": "Restricted scan leaves the active transition moving.",
+      "notes": {
+        "80CFCD": "Skip empty slots.",
+        "80CFCF": "A positive header gets only the alternate admission path.",
+        "80CFD1": "Bit 7 set permits full dispatch without refreshing the old position.",
+        "80CFD4": "Recheck $1F28 at the loop tail."
+      }
+    },
+    {
+      "at": "80CFD6",
+      "count": 12,
+      "m": 8,
+      "x": 8,
+      "role": "Restricted admission and return to the ordinary loop.",
+      "notes": {
+        "80CFD8": "Only previously admitted positive slots are passed on.",
+        "80CFDA": "Resubmit through the wider camera service.",
+        "80CFE1": "A zero gate switches back to the ordinary tail.",
+        "80CFE6": "Use the same 48-byte stride."
+      }
+    },
+    {
+      "at": "01DF88",
+      "count": 29,
+      "m": 8,
+      "x": 8,
+      "role": "Check the selected status, then initialize the shared door structure.",
+      "notes": {
+        "01DF88": "X becomes 7 for ID $07 or the selected hunter index for $11.",
+        "01DF89": "Read the complete status byte. With X=7 this is $1FDD, outside the three-byte hunter array.",
+        "01DF8C": "A negative status cancels either door. A negative first match does not search later hunters.",
+        "01DF90": "Enter phase 2 on the next dispatch.",
+        "01DFA0": "Install family $1B for $07 or $4C for $11.",
+        "01DFAE": "Set bit 5 of the dynamic attributes.",
+        "01DFB2": "Queue selector four.",
+        "01DFB8": "Save the original X in the usual velocity word.",
+        "01DFBA": "Use $06:E371 as the shared overlap descriptor.",
+        "01DFBD": "Save the near pointer.",
+        "01DFC3": "Initialize sequence zero and return without doing the overlap test yet."
+      }
+    },
+    {
+      "at": "01DFEE",
+      "count": 10,
+      "m": 8,
+      "x": 8,
+      "role": "Prepare player state and save its X velocity.",
+      "notes": {
+        "01DFEE": "Invoke the player-state preparation helper.",
+        "01DFF7": "Save player VX in the door's +$1C before movement begins.",
+        "01DFFF": "Build a word index from the player field at $0A0B and $0100.",
+        "01E003": "Send that index in Y to the bank $01 setup service."
+      }
+    },
+    {
+      "at": "01E007",
+      "count": 43,
+      "m": 16,
+      "x": 16,
+      "role": "Set scheduling gates, clear selected pools, and make this actor eligible for restricted dispatch.",
+      "notes": {
+        "01E00B": "Set bit 0 of player +$0E.",
+        "01E014": "Set the type 0 restriction to one along with $1F25, $1F26, $1F29 and $1F2A.",
+        "01E01D": "Test stage 8, ID 7 and a negative parameter.",
+        "01E020": "Special case leaves $1F27 unchanged. It does not clear an existing gate.",
+        "01E022": "Other cases set the type 3 restriction.",
+        "01E032": "Stages 7, 8 and 4 skip the type 3 sweep.",
+        "01E03C": "Stage 2 skips it for $11 only.",
+        "01E03E": "Clear selected words throughout the 15 type 3 slots.",
+        "01E042": "Clear the eight $40-byte records in [$1318,$1518) at word offsets 0, 2 and $0E.",
+        "01E046": "Clear the nine $40-byte records in [$10D8,$1318) at the same offsets, then check the lower pool.",
+        "01E04F": "Only low byte six clears $0A30 and $0A33.",
+        "01E05C": "Stage 8 retains the other type 0 slots.",
+        "01E05E": "Otherwise clear the headers, action words and admission words of the type 0 pool, including this slot.",
+        "01E064": "Set activity $FF. Its sign permits full dispatch during restriction.",
+        "01E06B": "The ordinary path requires status bit 4 clear.",
+        "01E071": "The alternate path transfers to startup code with D zero."
+      }
+    },
+    {
+      "at": "01E075",
+      "count": 14,
+      "m": 8,
+      "x": 8,
+      "role": "Install opening state and the first six-cell map edit.",
+      "notes": {
+        "01E077": "Select phase 4.",
+        "01E079": "Write both columns using the low seven bits of the parameter.",
+        "01E07C": "Submit this slot for camera admission.",
+        "01E082": "Nonnegative parameters skip two extra control requests.",
+        "01E088": "Pass request $F6.",
+        "01E08E": "Pass request $F1.",
+        "01E094": "Forward request $36 on both paths."
+      }
+    },
+    {
+      "at": "01E0A6",
+      "count": 23,
+      "m": 8,
+      "x": 8,
+      "role": "Repeat the opening map write, force player VX and clamp horizontal scrolling.",
+      "notes": {
+        "01E0A6": "Publish a pending player mode from $0A42.",
+        "01E0AA": "Save the current player state for the transfer unless already in mode $1C.",
+        "01E0AE": "Write the opening pattern for the second time.",
+        "01E0B3": "Enter phase 6.",
+        "01E0BA": "Set the player's positive X velocity to 116/256 pixel per eligible update.",
+        "01E0C3": "Both horizontal limit words receive original door X plus eight.",
+        "01E0CB": "Check the same stage 8 exception as during admission.",
+        "01E0CE": "Skip arena work unless this is a stage 8 ID 7 with bit 7 of the parameter set.",
+        "01E0D7": "Post the setup request with A low $71, hidden byte $93 and X=$50.",
+        "01E0DB": "Set the arena flag and initialize the shared stage work area."
+      }
+    },
+    {
+      "at": "01E133",
+      "count": 27,
+      "m": 8,
+      "x": 8,
+      "role": "Close both columns, release all six restrictions and restore player VX.",
+      "notes": {
+        "01E133": "Use the stage-indexed closing strip.",
+        "01E136": "Reset pending player state and release the hold.",
+        "01E140": "Clear $1F27 even on the path that left it unchanged during entry.",
+        "01E149": "Last of six consecutive gate clears.",
+        "01E150": "Restore the saved player VX.",
+        "01E159": "Add 1024 to the current door X, already original X plus 16.",
+        "01E168": "Clear player flag bit 2.",
+        "01E16F": "Only $07 has stage-specific closing behavior.",
+        "01E173": "Default phase $0A reaches immediate post-call cleanup."
+      }
+    },
+    {
+      "at": "01E176",
+      "count": 10,
+      "m": 8,
+      "x": 8,
+      "role": "Select the two special normal-door exits.",
+      "notes": {
+        "01E17B": "Stage 4 takes the inactive phase.",
+        "01E183": "Only a negative parameter in stage 8 writes the arena byte.",
+        "01E187": "Write $80 to $1F62. Wheel Gator tests this sign bit.",
+        "01E18A": "Then use the normal cleanup path."
+      }
+    },
+    {
+      "at": "01E18C",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Stage 4 keeps phase $0C.",
+      "notes": {
+        "01E18E": "The first door still faces a camera test after its large X shift. Parameter $87 skips it."
+      }
+    },
+    {
+      "at": "01E191",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Inactive action.",
+      "notes": {
+        "01E191": "Return to the outer postcondition without modifying this slot."
+      }
+    },
+    {
+      "at": "01E306",
+      "count": 10,
+      "m": 8,
+      "x": 8,
+      "role": "Distinguish the stage 8 second door.",
+      "notes": {
+        "01E30B": "Require stage 8.",
+        "01E311": "Require ID $07.",
+        "01E315": "Require parameter bit 7.",
+        "01E317": "Return zero. Consumers use both A and Z."
+      }
+    },
+    {
+      "at": "01E31A",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Default predicate result.",
+      "notes": {
+        "01E31A": "Return one for all other inputs."
+      }
+    },
+    {
+      "at": "01E31D",
+      "count": 8,
+      "m": 8,
+      "x": 8,
+      "role": "Special initialization on completing the opening action.",
+      "notes": {
+        "01E31F": "Set $1F6A to one.",
+        "01E327": "Clear 128 bytes starting at $6B00.",
+        "01E32B": "Loop from index 127 through zero."
+      }
+    },
+    {
+      "at": "01E33B",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "Publish arena setup after the intervening transfer.",
+      "notes": {
+        "01E33B": "Clear $1F6D and $1F6E.",
+        "01E341": "Increment $1F6C rather than assigning a fixed value."
+      }
+    },
+    {
+      "at": "01E192",
+      "count": 68,
+      "m": 8,
+      "x": 8,
+      "role": "Close in row-major order.",
+      "notes": {
+        "01E194": "Normal closing base.",
+        "01E19D": "Alternative closing base.",
+        "01E1A6": "Mask the stage to one byte.",
+        "01E1AD": "Compute six times the stage. ASL has cleared carry.",
+        "01E1B3": "Use three words per stage, sharing each across the two columns.",
+        "01E1C2": "First row is at Y minus 16.",
+        "01E1EF": "Second row at Y.",
+        "01E21F": "Third row at Y plus 16.",
+        "01E1C8": "Write the world map word at saved X + 0, Y -16.",
+        "01E1CC": "Submit the same cell for conditional update after the WRAM write.",
+        "01E1D9": "Write the world map word at saved X + 16, Y -16.",
+        "01E1DD": "Submit the same cell for conditional update after the WRAM write.",
+        "01E1F4": "Write the world map word at saved X + 0, Y +0.",
+        "01E1F8": "Submit the same cell for conditional update after the WRAM write.",
+        "01E205": "Write the world map word at saved X + 16, Y +0.",
+        "01E209": "Submit the same cell for conditional update after the WRAM write.",
+        "01E224": "Write the world map word at saved X + 0, Y +16.",
+        "01E228": "Submit the same cell for conditional update after the WRAM write.",
+        "01E235": "Write the world map word at saved X + 16, Y +16.",
+        "01E239": "Submit the same cell for conditional update after the WRAM write."
+      }
+    },
+    {
+      "at": "01E240",
+      "count": 79,
+      "m": 8,
+      "x": 8,
+      "role": "Open in column-major order.",
+      "notes": {
+        "01E242": "Normal opening base.",
+        "01E24B": "Alternative base for the hunter door.",
+        "01E253": "Mask to the low seven parameter bits.",
+        "01E25C": "Add four times the selector to eight times it. The shifts of a seven-bit number leave carry clear.",
+        "01E263": "Final address is the base plus 12 times the masked parameter.",
+        "01E265": "Read the first of six distinct words in column order.",
+        "01E2BC": "Second column at saved X plus 16.",
+        "01E278": "Write the world map word at saved X + 0, Y -16.",
+        "01E27C": "Submit the same cell for conditional update after the WRAM write.",
+        "01E28E": "Write the world map word at saved X + 0, Y +0.",
+        "01E292": "Submit the same cell for conditional update after the WRAM write.",
+        "01E2A8": "Write the world map word at saved X + 0, Y +16.",
+        "01E2AC": "Submit the same cell for conditional update after the WRAM write.",
+        "01E2CB": "Write the world map word at saved X + 16, Y -16.",
+        "01E2CF": "Submit the same cell for conditional update after the WRAM write.",
+        "01E2E1": "Write the world map word at saved X + 16, Y +0.",
+        "01E2E5": "Submit the same cell for conditional update after the WRAM write.",
+        "01E2FB": "Write the world map word at saved X + 16, Y +16.",
+        "01E2FF": "Submit the same cell for conditional update after the WRAM write."
+      }
+    },
+    {
+      "at": "08DEE9",
+      "count": 13,
+      "m": 8,
+      "x": 8,
+      "role": "Clear the current type 0 pool before reactivating this door.",
+      "notes": {
+        "08DEEB": "Start at $1518.",
+        "08DEEE": "Activity and phase are zeroed together.",
+        "08DEF1": "Clear the next word.",
+        "08DEF4": "Also clear the admission and sequence flags.",
+        "08DEF9": "Advance by $30 without touching original position, saved velocity, ID or parameter.",
+        "08DF00": "Stop at $1818.",
+        "08DF02": "Return M8/X8."
+      }
+    },
+    {
+      "at": "08CBCD",
+      "count": 2,
+      "m": 16,
+      "x": 8,
+      "role": "Entry for all six world-map cells.",
+      "notes": {
+        "08CBCD": "Use a status-preserving near routine."
+      }
+    },
+    {
+      "at": "08CBD1",
+      "count": 10,
+      "m": 16,
+      "x": 8,
+      "role": "Translate the scratch coordinates and commit a single map word.",
+      "notes": {
+        "08CBD8": "D zero selects absolute scratch rather than the door structure.",
+        "08CBD9": "Compute indexed world-map offset from X and Y.",
+        "08CBDE": "Write one word from $0008 at $7E:2800 plus X.",
+        "08CBE3": "Restore the incoming M16/X8 mode."
+      }
+    },
+    {
+      "at": "08CBE4",
+      "count": 1,
+      "m": 16,
+      "x": 8,
+      "role": "Return to the long-call wrapper.",
+      "notes": {
+        "08CBE4": "The caller keeps A wide while advancing the door table pointer."
+      }
+    },
+    {
+      "at": "00D9E3",
+      "count": 12,
+      "m": 8,
+      "x": 8,
+      "role": "Transfer path with fixed positive player VX.",
+      "notes": {
+        "00D9E4": "Widen A and clear carry.",
+        "00D9E8": "Add the velocity to the low word of the player position.",
+        "00D9F0": "Negative speed uses an alternate high-byte adjustment.",
+        "00D9F4": "Add the carry to X high without sign extension for the positive crossing speed.",
+        "00D9F8": "Restore the caller's status."
+      }
+    },
+    {
+      "at": "00D9F9",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Return to the door after the positive integration.",
+      "notes": {
+        "00D9F9": "Camera equality is tested only after this movement."
+      }
+    },
+    {
+      "at": "03B67E",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "Consumer of the stage 8 completion bit.",
+      "notes": {
+        "03B67E": "Wheel Gator first checks the rematch stage.",
+        "03B682": "Stage $0C can bypass this wait.",
+        "03B684": "Read bit 7 of $1F62, written by the final normal door.",
+        "03B687": "A clear sign bit keeps the normal-stage encounter waiting."
+      }
+    }
+  ],
+  "fields": [
+    {
+      "base": "Current slot direct page",
+      "offset": "+$00",
+      "size": 1,
+      "meaning": "Occupancy. $FF continues full execution during restricted scanning even when the other doors cannot advance.",
+      "refs": [
+        "80CFA9",
+        "80CFCF",
+        "01E064"
+      ]
+    },
+    {
+      "base": "Current slot direct page",
+      "offset": "+$01",
+      "size": 1,
+      "meaning": "Even phase offset. 0 setup, 2 contact, 4 opening, 6 crossing, 8 closing, $0A retire and $0C inactive.",
+      "refs": [
+        "01DF49",
+        "01DF4E",
+        "01DF90",
+        "01E077",
+        "01E0B3",
+        "01E0FE",
+        "01E173",
+        "01E18E"
+      ]
+    },
+    {
+      "base": "Current slot direct page",
+      "offset": "+$05",
+      "size": 2,
+      "meaning": "Integer door X. Repositioned to original +16 at equality, then advanced by another 1024 at completion.",
+      "refs": [
+        "01DFB6",
+        "01E108",
+        "01E159"
+      ]
+    },
+    {
+      "base": "Current slot direct page",
+      "offset": "+$08",
+      "size": 2,
+      "meaning": "Integer Y. Map rows sample this word minus 16, unchanged, and plus 16.",
+      "refs": [
+        "01E1BF",
+        "01E1EA",
+        "01E216"
+      ]
+    },
+    {
+      "base": "Current slot direct page",
+      "offset": "+$0A",
+      "size": 1,
+      "meaning": "Type 0 local ID $07 or $11. Controls the stage gate, metadata and both table bases.",
+      "refs": [
+        "80D001",
+        "01DF77",
+        "01E197",
+        "01E245"
+      ]
+    },
+    {
+      "base": "Current slot direct page",
+      "offset": "+$0B",
+      "size": 1,
+      "meaning": "Full byte retained. Low seven bits select the opening record. Bit 7 controls requests and stage 8 handling. The camera exception tests equality with $87.",
+      "refs": [
+        "01DF54",
+        "01DF56",
+        "01E080",
+        "01E114",
+        "01E251",
+        "01E313"
+      ]
+    },
+    {
+      "base": "Current slot direct page",
+      "offset": "+$0C",
+      "size": 2,
+      "meaning": "Near pointer to a $7E event status. Camera rejection uses the release helper, ordinary completion bypasses it.",
+      "refs": [
+        "01DF60",
+        "01DF65"
+      ]
+    },
+    {
+      "base": "Current slot direct page",
+      "offset": "+$0E",
+      "size": 1,
+      "meaning": "Admission flag. The dispatch clears bit 7. The restricted resubmission path can use the earlier value.",
+      "refs": [
+        "80CFFF",
+        "80CFD6",
+        "08DEF4"
+      ]
+    },
+    {
+      "base": "Current slot direct page",
+      "offset": "+$0F",
+      "size": 1,
+      "meaning": "Sequence status. A set sign bit ends the opening or closing wait after the sequence advance.",
+      "refs": [
+        "01E09D",
+        "01E12A"
+      ]
+    },
+    {
+      "base": "Current slot direct page",
+      "offset": "+$16",
+      "size": 1,
+      "meaning": "Sequence family $1B or $4C, chosen before selector zero.",
+      "refs": [
+        "01DFA0",
+        "01DFC3"
+      ]
+    },
+    {
+      "base": "Current slot direct page",
+      "offset": "+$1A",
+      "size": 2,
+      "meaning": "Saved door X for limits and both map operations. Distinct from the player VX word under the temporary player direct page.",
+      "refs": [
+        "01DFB8",
+        "01E0BD",
+        "01E102",
+        "01E1BA",
+        "01E26A"
+      ]
+    },
+    {
+      "base": "Current slot direct page",
+      "offset": "+$1C",
+      "size": 2,
+      "meaning": "Preserved player X velocity word.",
+      "refs": [
+        "01DFF7",
+        "01E14E"
+      ]
+    },
+    {
+      "base": "Current slot direct page",
+      "offset": "+$20",
+      "size": 2,
+      "meaning": "Contact descriptor pointer in data bank $06 for the player overlap test.",
+      "refs": [
+        "01DFBD",
+        "01DFE5"
+      ]
+    },
+    {
+      "base": "Current slot direct page",
+      "offset": "+$27",
+      "size": 2,
+      "meaning": "Computed near pointer in bank $06. Advance by two per opening cell or once per closing row.",
+      "refs": [
+        "01E1B3",
+        "01E1E1",
+        "01E263",
+        "01E280"
+      ]
+    },
+    {
+      "base": "Low WRAM mirror",
+      "offset": "$09F2",
+      "size": 2,
+      "meaning": "Player VX. Use $0074 during transfer, then restore the saved word.",
+      "refs": [
+        "01DFF4",
+        "01E0BA",
+        "01E150"
+      ]
+    },
+    {
+      "base": "Low WRAM mirror",
+      "offset": "$09DA",
+      "size": 1,
+      "meaning": "Player state byte. $58 prevents entry.",
+      "refs": [
+        "01DFC8",
+        "01DFCB"
+      ]
+    },
+    {
+      "base": "Low WRAM mirror",
+      "offset": "$0A7D",
+      "size": 1,
+      "meaning": "Bit 4 prevents touch activation. Completion clears bit 2.",
+      "refs": [
+        "01DFCF",
+        "01DFD2",
+        "01E168"
+      ]
+    },
+    {
+      "base": "Low WRAM mirror",
+      "offset": "$1E5D",
+      "size": 2,
+      "meaning": "Integer camera X compared after advancing player X, including the update that reaches equality.",
+      "refs": [
+        "01E0EC",
+        "01E0EF"
+      ]
+    },
+    {
+      "base": "Low WRAM mirror",
+      "offset": "$1E6E",
+      "size": 4,
+      "meaning": "Two 16-bit requested horizontal limits. Both become saved X plus eight.",
+      "refs": [
+        "01E0C0",
+        "01E0C3",
+        "01E0C6"
+      ]
+    },
+    {
+      "base": "Low WRAM mirror",
+      "offset": "$1F25",
+      "size": 6,
+      "meaning": "Six scheduler gates. Five are always set on contact. The stage 8 exception omits the $1F27 write. Closing clears all six.",
+      "refs": [
+        "01E00E",
+        "01E014",
+        "01E020",
+        "01E022",
+        "01E13A",
+        "01E149"
+      ]
+    },
+    {
+      "base": "Low WRAM mirror",
+      "offset": "$1F62",
+      "size": 1,
+      "meaning": "Arena-ready sign bit. A negative parameter on the stage 8 normal door writes $80.",
+      "refs": [
+        "01E187",
+        "03B684"
+      ]
+    },
+    {
+      "base": "Low WRAM mirror",
+      "offset": "$1FAD",
+      "size": 1,
+      "meaning": "Stage index. Used for hunter placement, sweep exceptions and closing table stride.",
+      "refs": [
+        "04BE70",
+        "01E025",
+        "01E1A3"
+      ]
+    },
+    {
+      "base": "Low WRAM mirror",
+      "offset": "$1FD6",
+      "size": 3,
+      "meaning": "Three hunter status bytes. First matching low nibble wins, then its high bit can veto entry.",
+      "refs": [
+        "04BE6B",
+        "04BE76",
+        "04BE81",
+        "01DF89",
+        "01DF8C"
+      ]
+    },
+    {
+      "base": "Low WRAM mirror",
+      "offset": "$1FDD",
+      "size": 1,
+      "meaning": "Sign check for ID $07 because A still contains 7 at TAX.",
+      "refs": [
+        "01DF79",
+        "01DF88",
+        "01DF89"
+      ]
+    },
+    {
+      "base": "ROM bank $06",
+      "offset": "$E371",
+      "size": 4,
+      "meaning": "Closed-door overlap descriptor with signed offsets 0 and 0, then extents 13 and 12.",
+      "refs": [
+        "01DFBA",
+        "01DFE5"
+      ]
+    },
+    {
+      "base": "ROM bank $06",
+      "offset": "$E375",
+      "size": 6,
+      "meaning": "ID $07 closing record stride. Add six times the stage to get three row words.",
+      "refs": [
+        "01E194",
+        "01E1AD",
+        "01E1B5"
+      ]
+    },
+    {
+      "base": "ROM bank $06",
+      "offset": "$E3BD",
+      "size": 6,
+      "meaning": "ID $11 alternative closing record base, same stage stride.",
+      "refs": [
+        "01E19D",
+        "01E1B5"
+      ]
+    },
+    {
+      "base": "ROM bank $06",
+      "offset": "$E405",
+      "size": 12,
+      "meaning": "ID $07 opening base. Six words per masked selector, first left and then right.",
+      "refs": [
+        "01E242",
+        "01E25C",
+        "01E265"
+      ]
+    },
+    {
+      "base": "ROM bank $06",
+      "offset": "$E519",
+      "size": 12,
+      "meaning": "ID $11 opening base. Same selector mask and 12-byte stride.",
+      "refs": [
+        "01E24B",
+        "01E253",
+        "01E265"
+      ]
+    }
+  ],
+  "pointers": [
+    {
+      "at": "80F5A8",
+      "width": 2,
+      "target": "80F5EF",
+      "use": "80D005",
+      "meaning": "Local ID $07 selects this bridge word through the $F59A table. The $80 bank mirrors $00.",
+      "bank": "80"
+    },
+    {
+      "at": "80F5F0",
+      "width": 3,
+      "target": "01DF49",
+      "use": "80F5EF",
+      "meaning": "Call the handler in bank $01 with the active slot as direct page."
+    },
+    {
+      "at": "80F5BC",
+      "width": 2,
+      "target": "80F621",
+      "use": "80D005",
+      "meaning": "Local ID $11 selects this bridge word through the $F59A table. The $80 bank mirrors $00.",
+      "bank": "80"
+    },
+    {
+      "at": "80F622",
+      "width": 3,
+      "target": "01DF49",
+      "use": "80F621",
+      "meaning": "Call the handler in bank $01 with the active slot as direct page."
+    },
+    {
+      "at": "80CFAE",
+      "width": 2,
+      "target": "80CFF1",
+      "use": "80CFAD",
+      "meaning": "Snapshot and dispatch occupied slots.",
+      "bank": "80"
+    },
+    {
+      "at": "01DF5B",
+      "width": 3,
+      "target": "00D813",
+      "use": "01DF5A",
+      "meaning": "Accept relative X in [-64,320) and Y in [-64,288) by unsigned biased comparisons."
+    },
+    {
+      "at": "01DF61",
+      "width": 3,
+      "target": "00DB4B",
+      "use": "01DF60",
+      "meaning": "Clear the status at the $7E marker pointer if present, then clear the slot."
+    },
+    {
+      "at": "01DF66",
+      "width": 3,
+      "target": "00DB5C",
+      "use": "01DF65",
+      "meaning": "Normal path is the branch at $DF52 after a phase write. This is also the raw table entry at offset $0A."
+    },
+    {
+      "at": "01DF69",
+      "width": 2,
+      "target": "01DF77",
+      "use": "01DF4B",
+      "meaning": "Bank $01 word at byte offset $00. Initialize.",
+      "bank": "01"
+    },
+    {
+      "at": "01DF6B",
+      "width": 2,
+      "target": "01DFC8",
+      "use": "01DF4B",
+      "meaning": "Bank $01 word at byte offset $02. Wait for player overlap.",
+      "bank": "01"
+    },
+    {
+      "at": "01DF6D",
+      "width": 2,
+      "target": "01E099",
+      "use": "01DF4B",
+      "meaning": "Bank $01 word at byte offset $04. Advance the opening sequence.",
+      "bank": "01"
+    },
+    {
+      "at": "01DF6F",
+      "width": 2,
+      "target": "01E0E0",
+      "use": "01DF4B",
+      "meaning": "Bank $01 word at byte offset $06. Move player and await exact scroll match.",
+      "bank": "01"
+    },
+    {
+      "at": "01DF71",
+      "width": 2,
+      "target": "01E126",
+      "use": "01DF4B",
+      "meaning": "Bank $01 word at byte offset $08. Advance closing sequence.",
+      "bank": "01"
+    },
+    {
+      "at": "01DF73",
+      "width": 2,
+      "target": "01DF65",
+      "use": "01DF4B",
+      "meaning": "Bank $01 word at byte offset $0A. Direct cleanup tail. Normally reached by the post-call branch.",
+      "bank": "01"
+    },
+    {
+      "at": "01DF75",
+      "width": 2,
+      "target": "01E191",
+      "use": "01DF4B",
+      "meaning": "Bank $01 word at byte offset $0C. Return immediately. Parameter $87 can remain here.",
+      "bank": "01"
+    },
+    {
+      "at": "01DF7E",
+      "width": 3,
+      "target": "04BE69",
+      "use": "01DF7D",
+      "meaning": "Return the first matching index 0..2 or $FF."
+    },
+    {
+      "at": "01DFE6",
+      "width": 3,
+      "target": "08D865",
+      "use": "01DFE5",
+      "meaning": "Compare the actor and player rectangles in M8/X16."
+    },
+    {
+      "at": "01E09A",
+      "width": 3,
+      "target": "08C673",
+      "use": "01E099",
+      "meaning": "Advance the sequence for the current slot."
+    },
+    {
+      "at": "01E0A2",
+      "width": 3,
+      "target": "00D859",
+      "use": "01E0A1",
+      "meaning": "Otherwise submit the actor through the narrow camera service."
+    },
+    {
+      "at": "01E0E6",
+      "width": 3,
+      "target": "00D9E3",
+      "use": "01E0E5",
+      "meaning": "Apply the player's horizontal velocity."
+    },
+    {
+      "at": "01E0F9",
+      "width": 3,
+      "target": "08C690",
+      "use": "01E0F8",
+      "meaning": "Install sequence 1."
+    },
+    {
+      "at": "01E10D",
+      "width": 3,
+      "target": "08DCCC",
+      "use": "01E10C",
+      "meaning": "Apply the shared scroll-state transition."
+    },
+    {
+      "at": "01E111",
+      "width": 3,
+      "target": "08DCDD",
+      "use": "01E110",
+      "meaning": "Call the player hold service."
+    },
+    {
+      "at": "01E11B",
+      "width": 3,
+      "target": "008549",
+      "use": "01E11A",
+      "meaning": "Forward control request $37."
+    },
+    {
+      "at": "01E122",
+      "width": 3,
+      "target": "008549",
+      "use": "01E121",
+      "meaning": "Nonnegative parameter forwards request $36."
+    },
+    {
+      "at": "01E127",
+      "width": 3,
+      "target": "08C673",
+      "use": "01E126",
+      "meaning": "Advance the second sequence."
+    },
+    {
+      "at": "01E12F",
+      "width": 3,
+      "target": "00D859",
+      "use": "01E12E",
+      "meaning": "Continue ordinary queue admission while waiting."
+    },
+    {
+      "at": "80CFD2",
+      "width": 2,
+      "target": "80CFFB",
+      "use": "80CFD1",
+      "meaning": "Bit 7 set permits full dispatch without refreshing the old position.",
+      "bank": "80"
+    },
+    {
+      "at": "80CFDB",
+      "width": 3,
+      "target": "00D834",
+      "use": "80CFDA",
+      "meaning": "Resubmit through the wider camera service."
+    },
+    {
+      "at": "01DFC4",
+      "width": 3,
+      "target": "08C690",
+      "use": "01DFC3",
+      "meaning": "Initialize sequence zero and return without doing the overlap test yet."
+    },
+    {
+      "at": "01DFBB",
+      "width": 2,
+      "target": "06E371",
+      "use": "01DFBA",
+      "meaning": "Word stored in +$20 under gameplay DB $06. Zero offsets, half extents 13 and 12.",
+      "bank": "06"
+    },
+    {
+      "at": "01DFEF",
+      "width": 3,
+      "target": "08DC64",
+      "use": "01DFEE",
+      "meaning": "Invoke the player-state preparation helper."
+    },
+    {
+      "at": "01E004",
+      "width": 3,
+      "target": "018011",
+      "use": "01E003",
+      "meaning": "Send that index in Y to the bank $01 setup service."
+    },
+    {
+      "at": "01E01E",
+      "width": 2,
+      "target": "01E306",
+      "use": "01E01D",
+      "meaning": "Test stage 8, ID 7 and a negative parameter.",
+      "bank": "01"
+    },
+    {
+      "at": "01E03F",
+      "width": 3,
+      "target": "08DDF6",
+      "use": "01E03E",
+      "meaning": "Clear selected words throughout the 15 type 3 slots."
+    },
+    {
+      "at": "01E043",
+      "width": 3,
+      "target": "08DF05",
+      "use": "01E042",
+      "meaning": "Clear the eight $40-byte records in [$1318,$1518) at word offsets 0, 2 and $0E."
+    },
+    {
+      "at": "01E047",
+      "width": 3,
+      "target": "08DF21",
+      "use": "01E046",
+      "meaning": "Clear the nine $40-byte records in [$10D8,$1318) at the same offsets, then check the lower pool."
+    },
+    {
+      "at": "01E05F",
+      "width": 3,
+      "target": "08DEE9",
+      "use": "01E05E",
+      "meaning": "Otherwise clear the headers, action words and admission words of the type 0 pool, including this slot."
+    },
+    {
+      "at": "01E072",
+      "width": 3,
+      "target": "008036",
+      "use": "01E071",
+      "meaning": "The alternate path transfers to startup code with D zero."
+    },
+    {
+      "at": "01E07A",
+      "width": 2,
+      "target": "01E240",
+      "use": "01E079",
+      "meaning": "Write both columns using the low seven bits of the parameter.",
+      "bank": "01"
+    },
+    {
+      "at": "01E07D",
+      "width": 3,
+      "target": "00D859",
+      "use": "01E07C",
+      "meaning": "Submit this slot for camera admission."
+    },
+    {
+      "at": "01E089",
+      "width": 3,
+      "target": "0084FB",
+      "use": "01E088",
+      "meaning": "Pass request $F6."
+    },
+    {
+      "at": "01E08F",
+      "width": 3,
+      "target": "0084FB",
+      "use": "01E08E",
+      "meaning": "Pass request $F1."
+    },
+    {
+      "at": "01E095",
+      "width": 3,
+      "target": "008549",
+      "use": "01E094",
+      "meaning": "Forward request $36 on both paths."
+    },
+    {
+      "at": "01E0A7",
+      "width": 3,
+      "target": "08DC9C",
+      "use": "01E0A6",
+      "meaning": "Publish a pending player mode from $0A42."
+    },
+    {
+      "at": "01E0AB",
+      "width": 3,
+      "target": "08DCB1",
+      "use": "01E0AA",
+      "meaning": "Save the current player state for the transfer unless already in mode $1C."
+    },
+    {
+      "at": "01E0AF",
+      "width": 2,
+      "target": "01E240",
+      "use": "01E0AE",
+      "meaning": "Write the opening pattern for the second time.",
+      "bank": "01"
+    },
+    {
+      "at": "01E0CC",
+      "width": 2,
+      "target": "01E306",
+      "use": "01E0CB",
+      "meaning": "Check the same stage 8 exception as during admission.",
+      "bank": "01"
+    },
+    {
+      "at": "01E0D8",
+      "width": 3,
+      "target": "0081AC",
+      "use": "01E0D7",
+      "meaning": "Post the setup request with A low $71, hidden byte $93 and X=$50."
+    },
+    {
+      "at": "01E0DC",
+      "width": 3,
+      "target": "01E31D",
+      "use": "01E0DB",
+      "meaning": "Set the arena flag and initialize the shared stage work area."
+    },
+    {
+      "at": "01E134",
+      "width": 2,
+      "target": "01E192",
+      "use": "01E133",
+      "meaning": "Use the stage-indexed closing strip.",
+      "bank": "01"
+    },
+    {
+      "at": "01E137",
+      "width": 3,
+      "target": "08DD02",
+      "use": "01E136",
+      "meaning": "Reset pending player state and release the hold."
+    },
+    {
+      "at": "01E195",
+      "width": 2,
+      "target": "06E375",
+      "use": "01E194",
+      "meaning": "Normal closing base. Immediate near pointer resolved in DB $06.",
+      "bank": "06"
+    },
+    {
+      "at": "01E19E",
+      "width": 2,
+      "target": "06E3BD",
+      "use": "01E19D",
+      "meaning": "Alternative closing base. Immediate near pointer resolved in DB $06.",
+      "bank": "06"
+    },
+    {
+      "at": "01E1C9",
+      "width": 3,
+      "target": "08CBCD",
+      "use": "01E1C8",
+      "meaning": "Write the world map word at saved X + 0, Y -16."
+    },
+    {
+      "at": "01E1CD",
+      "width": 3,
+      "target": "00B69A",
+      "use": "01E1CC",
+      "meaning": "Submit the same cell for conditional update after the WRAM write."
+    },
+    {
+      "at": "01E1DA",
+      "width": 3,
+      "target": "08CBCD",
+      "use": "01E1D9",
+      "meaning": "Write the world map word at saved X + 16, Y -16."
+    },
+    {
+      "at": "01E1DE",
+      "width": 3,
+      "target": "00B69A",
+      "use": "01E1DD",
+      "meaning": "Submit the same cell for conditional update after the WRAM write."
+    },
+    {
+      "at": "01E1F5",
+      "width": 3,
+      "target": "08CBCD",
+      "use": "01E1F4",
+      "meaning": "Write the world map word at saved X + 0, Y +0."
+    },
+    {
+      "at": "01E1F9",
+      "width": 3,
+      "target": "00B69A",
+      "use": "01E1F8",
+      "meaning": "Submit the same cell for conditional update after the WRAM write."
+    },
+    {
+      "at": "01E206",
+      "width": 3,
+      "target": "08CBCD",
+      "use": "01E205",
+      "meaning": "Write the world map word at saved X + 16, Y +0."
+    },
+    {
+      "at": "01E20A",
+      "width": 3,
+      "target": "00B69A",
+      "use": "01E209",
+      "meaning": "Submit the same cell for conditional update after the WRAM write."
+    },
+    {
+      "at": "01E225",
+      "width": 3,
+      "target": "08CBCD",
+      "use": "01E224",
+      "meaning": "Write the world map word at saved X + 0, Y +16."
+    },
+    {
+      "at": "01E229",
+      "width": 3,
+      "target": "00B69A",
+      "use": "01E228",
+      "meaning": "Submit the same cell for conditional update after the WRAM write."
+    },
+    {
+      "at": "01E236",
+      "width": 3,
+      "target": "08CBCD",
+      "use": "01E235",
+      "meaning": "Write the world map word at saved X + 16, Y +16."
+    },
+    {
+      "at": "01E23A",
+      "width": 3,
+      "target": "00B69A",
+      "use": "01E239",
+      "meaning": "Submit the same cell for conditional update after the WRAM write."
+    },
+    {
+      "at": "01E243",
+      "width": 2,
+      "target": "06E405",
+      "use": "01E242",
+      "meaning": "Normal opening base. Immediate near pointer resolved in DB $06.",
+      "bank": "06"
+    },
+    {
+      "at": "01E24C",
+      "width": 2,
+      "target": "06E519",
+      "use": "01E24B",
+      "meaning": "Alternative base for the hunter door. Immediate near pointer resolved in DB $06.",
+      "bank": "06"
+    },
+    {
+      "at": "01E279",
+      "width": 3,
+      "target": "08CBCD",
+      "use": "01E278",
+      "meaning": "Write the world map word at saved X + 0, Y -16."
+    },
+    {
+      "at": "01E27D",
+      "width": 3,
+      "target": "00B69A",
+      "use": "01E27C",
+      "meaning": "Submit the same cell for conditional update after the WRAM write."
+    },
+    {
+      "at": "01E28F",
+      "width": 3,
+      "target": "08CBCD",
+      "use": "01E28E",
+      "meaning": "Write the world map word at saved X + 0, Y +0."
+    },
+    {
+      "at": "01E293",
+      "width": 3,
+      "target": "00B69A",
+      "use": "01E292",
+      "meaning": "Submit the same cell for conditional update after the WRAM write."
+    },
+    {
+      "at": "01E2A9",
+      "width": 3,
+      "target": "08CBCD",
+      "use": "01E2A8",
+      "meaning": "Write the world map word at saved X + 0, Y +16."
+    },
+    {
+      "at": "01E2AD",
+      "width": 3,
+      "target": "00B69A",
+      "use": "01E2AC",
+      "meaning": "Submit the same cell for conditional update after the WRAM write."
+    },
+    {
+      "at": "01E2CC",
+      "width": 3,
+      "target": "08CBCD",
+      "use": "01E2CB",
+      "meaning": "Write the world map word at saved X + 16, Y -16."
+    },
+    {
+      "at": "01E2D0",
+      "width": 3,
+      "target": "00B69A",
+      "use": "01E2CF",
+      "meaning": "Submit the same cell for conditional update after the WRAM write."
+    },
+    {
+      "at": "01E2E2",
+      "width": 3,
+      "target": "08CBCD",
+      "use": "01E2E1",
+      "meaning": "Write the world map word at saved X + 16, Y +0."
+    },
+    {
+      "at": "01E2E6",
+      "width": 3,
+      "target": "00B69A",
+      "use": "01E2E5",
+      "meaning": "Submit the same cell for conditional update after the WRAM write."
+    },
+    {
+      "at": "01E2FC",
+      "width": 3,
+      "target": "08CBCD",
+      "use": "01E2FB",
+      "meaning": "Write the world map word at saved X + 16, Y +16."
+    },
+    {
+      "at": "01E300",
+      "width": 3,
+      "target": "00B69A",
+      "use": "01E2FF",
+      "meaning": "Submit the same cell for conditional update after the WRAM write."
+    },
+    {
+      "at": "08CBCE",
+      "width": 2,
+      "target": "08CBD1",
+      "use": "08CBCD",
+      "meaning": "Use a status-preserving near routine.",
+      "bank": "08"
+    },
+    {
+      "at": "08CBDA",
+      "width": 2,
+      "target": "08CC3C",
+      "use": "08CBD9",
+      "meaning": "Compute indexed world-map offset from X and Y.",
+      "bank": "08"
+    },
+    {
+      "at": "03B67F",
+      "width": 3,
+      "target": "08E2DF",
+      "use": "03B67E",
+      "meaning": "Wheel Gator first checks the rematch stage."
+    }
+  ],
+  "gaps": [
+    "Only static code, packed events and package metadata were checked. Verify player eligibility, gate ordering across occupied slots, scroll equality and the two end flags against live traces before claiming crossing parity.",
+    "The normal ID $07 path reads $1FDD. This review does not identify its producer or establish how often bit 7 is set. The ID $11 stage match is conditional on progression.",
+    "The raw phase $0A table entry tail-jumps to a long-return helper despite the indexed JSR. The ordinary paths select $0A during another phase and the outer branch cleans up before another dispatch. No independent preloaded $0A entry is established.",
+    "The stage 4 $87 exception can persist in phase $0C. Subsequent pool sweeps or scene changes could remove it. Its lifetime and the consequences of the regional status branch remain unmeasured.",
+    "Only the standard X2 ID $07 has a dedicated boss_door case in the inspected exporter switch. No general conclusion about other import routes or independent scripted replacements follows from that switch."
+  ],
+  "title": "Vertical doors, hunter admission and the Wheel Gator handoff",
+  "summary": "The type 0 doors share code but differ in admission and patch selection. ID $07 uses the sign of $1FDD. ID $11 selects the first matching hunter status by stage and then checks its sign. Both open twice with a 12-byte parameter record and close with a six-byte stage record. The crossing integrates the player's X before testing exact scroll equality. Stage 8 parameter $8F leaves the enemy gate unchanged, starts arena work and writes the bit awaited by Wheel Gator. Stage 4 parameter $87 bypasses camera retirement after moving far away. All 29 raw rows agree with package events. The 21 ID $07 rows have boss_door entities with matching open and close map arrays and sign flags. None of the eight ID $11 coordinates have a matching boss_door. The X2 switch handles $07 and restricts the other ID to a different game. Stage/index and source address follow, with tuples in ID, parameter, X, Y order. $01/110 at $29:D95B ($11,$80,3832,679) | $01/150 at $29:DA8A ($07,$00,4856,1959) | $01/157 at $29:DABD ($07,$81,5112,1959) | $02/66 at $29:DCC0 ($11,$82,2808,1127) | $02/102 at $29:DDD6 ($07,$02,5880,135) | $02/105 at $29:DDED ($07,$83,6136,135) | $03/147 at $29:E24B ($07,$04,3576,663) | $03/154 at $29:E27E ($07,$85,3832,663) | $04/52 at $29:E418 ($11,$86,2040,1191) | $04/97 at $29:E561 ($07,$06,3064,407) | $04/102 at $29:E587 ($07,$87,3320,407) | $05/81 at $29:E7FE ($11,$08,5368,1719) | $05/93 at $29:E857 ($11,$89,5624,1719) | $05/111 at $29:E8E4 ($07,$08,7160,1463) | $05/117 at $29:E910 ($07,$89,7416,1463) | $06/31 at $29:EA0E ($11,$84,1784,551) | $06/121 at $29:ECAF ($07,$0A,5112,679) | $06/124 at $29:ECC6 ($07,$8B,5368,679) | $07/27 at $29:EDA6 ($11,$83,1272,4791) | $07/121 at $29:F07B ($07,$0C,7416,5047) | $08/93 at $29:F370 ($11,$85,2808,679) | $08/128 at $29:F477 ($07,$0E,3576,1383) | $08/139 at $29:F4C8 ($07,$8F,3832,1383) | $09/93 at $29:F7BD ($07,$10,2296,167) | $09/102 at $29:F7FF ($07,$90,2552,167) | $0A/59 at $29:F9CE ($07,$12,2296,359) | $0A/67 at $29:FA09 ($07,$93,2552,359) | $0B/99 at $29:FD02 ($07,$14,2808,3159) | $0B/103 at $29:FD20 ($07,$95,3064,3159).",
+  "sources": [
+    "docs/levels/native-boss-doors.md",
+    "docs/parity/native-code/x2/x2-fortress-boss.md",
+    "MegaEDXCore/Research/mmx2-wheel-gator.json",
+    "ROMExporter/MegaEDX/MMXCoreLoader.cs",
+    "XSharp/Engine/Entities/Objects/BossDoor.cs",
+    "XSharp.LevelSandbox/Assets/Levels/X2/01.xlevel",
+    "XSharp.LevelSandbox/Assets/Levels/X2/02.xlevel",
+    "XSharp.LevelSandbox/Assets/Levels/X2/03.xlevel",
+    "XSharp.LevelSandbox/Assets/Levels/X2/04.xlevel",
+    "XSharp.LevelSandbox/Assets/Levels/X2/05.xlevel",
+    "XSharp.LevelSandbox/Assets/Levels/X2/06.xlevel",
+    "XSharp.LevelSandbox/Assets/Levels/X2/07.xlevel",
+    "XSharp.LevelSandbox/Assets/Levels/X2/08.xlevel",
+    "XSharp.LevelSandbox/Assets/Levels/X2/09.xlevel",
+    "XSharp.LevelSandbox/Assets/Levels/X2/10.xlevel",
+    "XSharp.LevelSandbox/Assets/Levels/X2/11.xlevel"
+  ]
+}

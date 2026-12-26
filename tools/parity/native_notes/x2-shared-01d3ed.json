@@ -1,0 +1,1436 @@
+{
+  "id": "x2-shared-01d3ed",
+  "game": "X2",
+  "title": "Pickup contact boxes before and after Strike Chain attachment",
+  "summary": "X2 USA SHA-1 637079014421563283CDED6AEAA0604597B2E33C. Item ID 1 restores weapon energy and ID 2 restores health. Both wrappers call $01:D3ED after their phase, even after local retirement. With nonzero +$28 the service stores $E282 at +$20. Otherwise a zero low-seven-bit subtype selects $E278 and any nonzero value selects $E26E. In data bank $06 these select centered horizontal and vertical half extents of (16,6), (6,6) and (4,4), respectively. The chain sets the attachment byte without refreshing the pointer. On the next admitted item phase the attachment can already suppress the terrain call and supported countdown while the player contact check still reads the earlier box. The wrapper then installs the new box. Release can produce the reverse delay. XSharp Item.GetHitbox selects the same attached bounds from a live carrier when queried. A useful comparison is a player at the horizontal edge on the first contact test after each attachment change. In the supplied type 0 placements, ID 1 has seven $80 and three $81 parameters. ID 2 has 41 $80 and 13 $82 parameters. Under the size mask both $81 and $82 select small. XSharp's chain calls X2BusterControl.Intersects using inclusive integer boundaries and attaches through TryAttachCollector.",
+  "sources": [
+    "docs/parity/native-code/x2/x2-actor-barrier-attacker.md",
+    "docs/parity/native-code/x2/x2-actor-garakuta-robot.md",
+    "docs/parity/native-code/x2/x2-sub-tanks.md",
+    "docs/parity/native-code/x2/x2-strike-chain.md",
+    "docs/parity/native-code/x2/x2-service-019bcf.md",
+    "docs/parity/native-code/x2/x2-service-08d865.md",
+    "docs/parity/native-code/x2/x2-boot-scheduler.md",
+    "XSharp/Engine/Entities/Items/Item.cs",
+    "XSharp/Engine/Entities/Weapons/X2StrikeChainWeapon.cs",
+    "XSharpShared/Engine/Players/X2/X2StrikeChainControl.cs",
+    "XSharpShared/Engine/Players/X2/X2BusterControl.cs",
+    "tests/XSharp.LevelSmoke/StrikeChainSmoke.cs"
+  ],
+  "blocks": [
+    {
+      "at": "01D3ED",
+      "count": 6,
+      "m": 8,
+      "x": 8,
+      "role": "Select the attached rectangle independently of subtype.",
+      "notes": {
+        "01D3ED": "Keep A at eight bits and select word indexes. Normal phases return X8. The out-of-range event cleanup can already have left X16.",
+        "01D3EF": "Test one byte at item +$28. This is the attachment flag, distinct from the hook's saved address.",
+        "01D3F1": "Only zero consults the subtype.",
+        "01D3F3": "Load the data-bank offset for half extents 16 and 6. The word sets N and clears Z.",
+        "01D3F6": "Store both bytes at +$20 and +$21. A still contains the attachment byte.",
+        "01D3F8": "Skip the ordinary path and restore byte indexes."
+      }
+    },
+    {
+      "at": "01D3FA",
+      "count": 6,
+      "m": 8,
+      "x": 16,
+      "role": "Select the unattached rectangle.",
+      "notes": {
+        "01D3FA": "Provisional large rectangle, half extents 6 and 6.",
+        "01D3FD": "Read the subtype as a byte.",
+        "01D3FF": "Ignore bit 7 for size only. The masked byte remains in A.",
+        "01D401": "If zero keep the provisional pointer with N clear and Z set.",
+        "01D403": "Otherwise load the small rectangle, half extents 4 and 4. Word LDX leaves N set and Z clear.",
+        "01D406": "Write a word without changing the flags."
+      }
+    },
+    {
+      "at": "01D408",
+      "count": 2,
+      "m": 8,
+      "x": 16,
+      "role": "Common return to both wrappers.",
+      "notes": {
+        "01D408": "Force X8 and Y8. X retains $82, $78 or $6E and Y keeps its low byte. Neither store nor this width change recomputes N or Z.",
+        "01D40A": "Return M8/X8. Carry and overflow are unchanged. Both callers immediately execute RTL."
+      }
+    },
+    {
+      "at": "008038",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Usual data bank from reset.",
+      "notes": {
+        "008038": "The boot path uses byte A here.",
+        "00803B": "Install DBR $06 independently of the current program bank."
+      }
+    },
+    {
+      "at": "00CED7",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "Choose the item pass.",
+      "notes": {
+        "00CEDA": "Zero selects normal admission.",
+        "00CEDC": "A set restriction uses the alternate pass."
+      }
+    },
+    {
+      "at": "00CEE1",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Normal item admission.",
+      "notes": {
+        "00CEE1": "Start the sixteen-record scan."
+      }
+    },
+    {
+      "at": "00CFA1",
+      "count": 16,
+      "m": 8,
+      "x": 8,
+      "role": "Unrestricted item pool.",
+      "notes": {
+        "00CFA3": "First base $1518.",
+        "00CFA6": "D selects the item for both wrappers.",
+        "00CFA7": "Select byte registers for this slot.",
+        "00CFAB": "Skip inactive entries.",
+        "00CFAD": "Admit through the position snapshot path.",
+        "00CFB0": "Recheck restriction between records.",
+        "00CFB8": "Records occupy $30 bytes.",
+        "00CFBB": "Exclusive end $1818, last base $17E8."
+      }
+    },
+    {
+      "at": "00CFC3",
+      "count": 9,
+      "m": 8,
+      "x": 8,
+      "role": "Restricted item pool.",
+      "notes": {
+        "00CFC9": "Select byte registers even after a previous wide operation.",
+        "00CFCD": "Skip zero.",
+        "00CFCF": "A positive slot bypasses the controller, including its descriptor update.",
+        "00CFD1": "Only bit 7 set calls the dispatcher. Skip the previous-position stores."
+      }
+    },
+    {
+      "at": "00CFD6",
+      "count": 12,
+      "m": 8,
+      "x": 8,
+      "role": "Restricted presentation and loop control.",
+      "notes": {
+        "00CFD8": "Positive entries only reach the side call if +$0E has its high bit set.",
+        "00CFE1": "A cleared restriction rejoins the normal stride gate.",
+        "00CFE6": "Same stride for the restricted scan.",
+        "00CFEC": "Repeat while below $1818."
+      }
+    },
+    {
+      "at": "00CFF1",
+      "count": 12,
+      "m": 8,
+      "x": 8,
+      "role": "Resolve the item directory word in program bank zero.",
+      "notes": {
+        "00CFF5": "Save old X and Y before an ordinary update.",
+        "00CFFB": "The alternate route enters directly with byte registers. This SEP makes A narrow on either path.",
+        "00CFFF": "Clear the previous display high bit.",
+        "00D001": "Read item ID independently of phase or subtype.",
+        "00D005": "Transfer through $F59A plus twice the ID."
+      }
+    },
+    {
+      "at": "00F5D1",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Item ID 1 veneer.",
+      "notes": {
+        "00F5D1": "The third operand byte explicitly selects bank $01.",
+        "00F5D5": "Return through the item scheduler's near call."
+      }
+    },
+    {
+      "at": "00F5D6",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Item ID 2 veneer.",
+      "notes": {
+        "00F5D6": "The long call again changes program bank to $01 and keeps the same item D.",
+        "00F5DA": "Return to the item scan with byte widths."
+      }
+    },
+    {
+      "at": "01D15E",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "Weapon-energy wrapper.",
+      "notes": {
+        "01D160": "Call a phase through an unscaled byte offset in bank $01.",
+        "01D163": "Bytes 20 ED D3 select the refresh after every near phase return. The listed X8 is the usual path. $D1A6 can arrive with X16, which does not affect JSR.",
+        "01D166": "Return the resulting slot unchanged by any further work."
+      }
+    },
+    {
+      "at": "01D42A",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "Health wrapper.",
+      "notes": {
+        "01D42C": "A distinct phase table returns to the second verified site.",
+        "01D42F": "Bytes 20 ED D3 in bank $01 select the identical refresh. The $D484 route can enter this JSR with X16.",
+        "01D432": "Return in byte mode from the long call."
+      }
+    },
+    {
+      "at": "01D16D",
+      "count": 20,
+      "m": 8,
+      "x": 8,
+      "role": "Initialize weapon energy.",
+      "notes": {
+        "01D16F": "Advance to phase two.",
+        "01D175": "Discard any stale attachment byte before the wrapper's first selection.",
+        "01D179": "Start the lifetime field at $FF.",
+        "01D186": "This path has no inline +$20 store before the presentation service.",
+        "01D190": "Mask the same low seven bits for a separate selector.",
+        "01D197": "Return to the wrapper, which now installs the descriptor."
+      }
+    },
+    {
+      "at": "01D439",
+      "count": 12,
+      "m": 8,
+      "x": 8,
+      "role": "Initialize health.",
+      "notes": {
+        "01D43B": "Advance to phase two.",
+        "01D441": "Zero the attachment field.",
+        "01D445": "Start the lifetime field at $FF."
+      }
+    },
+    {
+      "at": "01D452",
+      "count": 8,
+      "m": 8,
+      "x": 8,
+      "role": "Health setup contains an earlier inline selection.",
+      "notes": {
+        "01D452": "Open X16 for descriptor pointers.",
+        "01D454": "Assume a large pickup.",
+        "01D459": "Use the low seven bits only.",
+        "01D45B": "Zero keeps the provisional word.",
+        "01D45D": "Otherwise select a small pickup.",
+        "01D460": "Write the descriptor before the common wrapper has run.",
+        "01D462": "Restore byte indexes."
+      }
+    },
+    {
+      "at": "01D464",
+      "count": 8,
+      "m": 8,
+      "x": 8,
+      "role": "Finish health initialization.",
+      "notes": {
+        "01D464": "The ordinary descriptor is already in place here.",
+        "01D475": "Return to $D42F for another selection using the current fields."
+      }
+    },
+    {
+      "at": "01D198",
+      "count": 5,
+      "m": 8,
+      "x": 8,
+      "role": "Weapon-energy range check.",
+      "notes": {
+        "01D19C": "Carry clear admits action dispatch.",
+        "01D1A0": "Out of range with a positive subtype selects phase four. A set bit 7 falls through.",
+        "01D1A2": "Release the event and slot. The helper leaves M8/X16."
+      }
+    },
+    {
+      "at": "01D1A6",
+      "count": 1,
+      "m": 8,
+      "x": 16,
+      "role": "Return after event cleanup.",
+      "notes": {
+        "01D1A6": "The wrapper still calls $D3ED, now with wide indexes."
+      }
+    },
+    {
+      "at": "01D1A7",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Defer free-drop retirement.",
+      "notes": {
+        "01D1A9": "Schedule phase four before returning for the refresh."
+      }
+    },
+    {
+      "at": "01D1AC",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Weapon-energy action table.",
+      "notes": {
+        "01D1AE": "Use +$02 directly as a byte offset."
+      }
+    },
+    {
+      "at": "01D476",
+      "count": 5,
+      "m": 8,
+      "x": 8,
+      "role": "Health range check.",
+      "notes": {
+        "01D47A": "Carry clear enters action dispatch.",
+        "01D47E": "A clear bit 7 selects deferred retirement on failure.",
+        "01D480": "Set bit 7 uses event cleanup with X16 on return."
+      }
+    },
+    {
+      "at": "01D484",
+      "count": 1,
+      "m": 8,
+      "x": 16,
+      "role": "Health event released.",
+      "notes": {
+        "01D484": "RTS leaves X wide for the next JSR."
+      }
+    },
+    {
+      "at": "01D485",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Defer health retirement.",
+      "notes": {
+        "01D487": "The next phase four clears locally."
+      }
+    },
+    {
+      "at": "01D48A",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Health action table.",
+      "notes": {
+        "01D48C": "Use the same action offsets with a separate table."
+      }
+    },
+    {
+      "at": "01D381",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Weapon energy phase four.",
+      "notes": {
+        "01D381": "Clear local status. The common refresh follows even for an inactive slot."
+      }
+    },
+    {
+      "at": "01D691",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Health phase four.",
+      "notes": {
+        "01D691": "The same local release also returns to the descriptor refresh."
+      }
+    },
+    {
+      "at": "00DB4B",
+      "count": 10,
+      "m": 8,
+      "x": 8,
+      "role": "Event-linked release path.",
+      "notes": {
+        "00DB4D": "Set word indexes for the link.",
+        "00DB51": "A zero address skips the event store but keeps indexes wide.",
+        "00DB58": "Clear one byte through the temporary bank $7E.",
+        "00DB5B": "Restore the original bank."
+      }
+    },
+    {
+      "at": "00DB5C",
+      "count": 6,
+      "m": 8,
+      "x": 8,
+      "role": "Local slot reset.",
+      "notes": {
+        "00DB5C": "Shown for direct phase-four entry with X8. Fallthrough or branch from $DB4B keeps X16.",
+        "00DB5E": "Clear activity and phase.",
+        "00DB60": "Clear action and substate.",
+        "00DB62": "Clear presentation and its neighbor. +$20 and +$28 are outside these writes.",
+        "00DB66": "A returns to byte width. Index width follows the entry route."
+      }
+    },
+    {
+      "at": "00D813",
+      "count": 16,
+      "m": 8,
+      "x": 8,
+      "role": "Camera test for both item classes.",
+      "notes": {
+        "00D81F": "Unsigned X test after a $40 bias. The range begins 64 pixels before camera X and ends before camera X plus 320.",
+        "00D822": "Reject horizontally before reading Y.",
+        "00D82E": "Require biased Y below $160.",
+        "00D833": "Return carry set for rejection and clear for admission."
+      }
+    },
+    {
+      "at": "01D386",
+      "count": 9,
+      "m": 8,
+      "x": 8,
+      "role": "Shared terrain probe conditional on attachment.",
+      "notes": {
+        "01D388": "A nonzero +$28 skips this call immediately, before the wrapper refresh.",
+        "01D38D": "Temporarily clear the latched byte for the terrain probe.",
+        "01D38F": "Use the existing descriptor through the terrain helper.",
+        "01D394": "Restore the preserved byte."
+      }
+    },
+    {
+      "at": "08CD5E",
+      "count": 17,
+      "m": 8,
+      "x": 8,
+      "role": "Terrain helper reads the current descriptor.",
+      "notes": {
+        "08CD62": "Read the preexisting +$20 word in the pickup page.",
+        "08CD64": "Zero skips the probes.",
+        "08CD73": "Clear just the low byte at +$2B in preparation for contact updates.",
+        "08CD7C": "Restore the caller's flags and widths."
+      }
+    },
+    {
+      "at": "08CD7D",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Terrain return for this caller.",
+      "notes": {
+        "08CD7D": "The pickup path resumes with byte A and indexes."
+      }
+    },
+    {
+      "at": "01D40B",
+      "count": 12,
+      "m": 8,
+      "x": 8,
+      "role": "Player-contact predicate before refresh.",
+      "notes": {
+        "01D410": "No player health in the low seven bits forces a miss.",
+        "01D415": "Nonzero $1F1D also forces a miss.",
+        "01D419": "X is the player's $09D8 base and D remains the item.",
+        "01D41C": "Compare the two stored descriptors, returning M8/X16 and a carry result.",
+        "01D422": "Restoring X8 preserves carry. Clear takes the miss exit.",
+        "01D424": "Convert hit to A=1 and Z clear for the action handlers."
+      }
+    },
+    {
+      "at": "01D427",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Player-contact miss.",
+      "notes": {
+        "01D427": "A=0 sets Z for every miss. The early gates do not define a fresh overlap carry."
+      }
+    },
+    {
+      "at": "08D865",
+      "count": 6,
+      "m": 8,
+      "x": 16,
+      "role": "Check receiver descriptor.",
+      "notes": {
+        "08D866": "D identifies the pickup during player collection and the hook during attachment.",
+        "08D868": "A missing word returns carry clear."
+      }
+    },
+    {
+      "at": "08D86D",
+      "count": 5,
+      "m": 8,
+      "x": 16,
+      "role": "Check candidate descriptor.",
+      "notes": {
+        "08D86D": "In a chain search this is the pickup +$20 word.",
+        "08D870": "Require a nonzero word from both participants."
+      }
+    },
+    {
+      "at": "08D875",
+      "count": 15,
+      "m": 8,
+      "x": 16,
+      "role": "Use integer coordinates for both records.",
+      "notes": {
+        "08D878": "Candidate integer X, then Y. Fractional bytes are excluded.",
+        "08D884": "Receiver integer X, then Y.",
+        "08D890": "Copy separate orientation bytes."
+      }
+    },
+    {
+      "at": "08D89B",
+      "count": 16,
+      "m": 8,
+      "x": 16,
+      "role": "Offsets refer to descriptors in the current data bank.",
+      "notes": {
+        "08D89B": "Y is the candidate descriptor.",
+        "08D89E": "X becomes the receiver descriptor.",
+        "08D8A4": "D becomes zero for scratch, leaving DBR unchanged.",
+        "08D8A9": "Add unsigned horizontal half extents at offset two using byte A.",
+        "08D8B4": "Add vertical half extents at offset three."
+      }
+    },
+    {
+      "at": "08D8FD",
+      "count": 12,
+      "m": 16,
+      "x": 16,
+      "role": "Horizontal edge test.",
+      "notes": {
+        "08D8FD": "Store absolute horizontal separation after center adjustment.",
+        "08D902": "Subtract it from the extent sum with carry set. Equality keeps carry set.",
+        "08D904": "Increment the depth without changing carry.",
+        "08D911": "A clear carry rejects before the vertical check."
+      }
+    },
+    {
+      "at": "08D944",
+      "count": 16,
+      "m": 16,
+      "x": 16,
+      "role": "Vertical edge test and common return.",
+      "notes": {
+        "08D949": "Vertical equality is also a hit if the horizontal test passed.",
+        "08D958": "Narrow A on both outcomes.",
+        "08D95B": "Restore the candidate address and caller Y, retaining carry.",
+        "08D95D": "Return M8/X16."
+      }
+    },
+    {
+      "at": "01D20A",
+      "count": 11,
+      "m": 8,
+      "x": 8,
+      "role": "Weapon-energy landing gate.",
+      "notes": {
+        "01D20E": "Skip support setup if bit 2 is absent.",
+        "01D214": "Select supported action four.",
+        "01D218": "A nonnegative lifetime survives landing. A negative value is replaced by $F0.",
+        "01D21E": "Clear the alternating counter."
+      }
+    },
+    {
+      "at": "01D4E4",
+      "count": 12,
+      "m": 8,
+      "x": 8,
+      "role": "Health landing gate.",
+      "notes": {
+        "01D4E8": "Require the same support bit.",
+        "01D4F0": "Reset the health substate on landing.",
+        "01D4F4": "A negative lifetime likewise becomes $F0."
+      }
+    },
+    {
+      "at": "01D25C",
+      "count": 9,
+      "m": 8,
+      "x": 8,
+      "role": "Weapon-energy supported update.",
+      "notes": {
+        "01D25C": "A live attachment skips the internal probe.",
+        "01D264": "Bit 2 of the retained contact flags is still required for the countdown path.",
+        "01D268": "No support returns to action two before any player test."
+      }
+    },
+    {
+      "at": "01D26F",
+      "count": 13,
+      "m": 8,
+      "x": 8,
+      "role": "Weapon-energy lifetime gate.",
+      "notes": {
+        "01D271": "A marked attachment jumps past both counters.",
+        "01D275": "Subtype bit 7 independently bypasses expiration.",
+        "01D27B": "Only an old count below 60 decrements +$27.",
+        "01D27F": "Decrement lifetime after the blink test.",
+        "01D281": "Zero schedules phase four and exits before player contact."
+      }
+    },
+    {
+      "at": "01D288",
+      "count": 10,
+      "m": 8,
+      "x": 8,
+      "role": "Weapon-energy supported contact.",
+      "notes": {
+        "01D28C": "An odd counter suppresses presentation only.",
+        "01D292": "Check collection even with an attachment.",
+        "01D296": "Miss takes the animation path.",
+        "01D29E": "Success enters collection on this same visit."
+      }
+    },
+    {
+      "at": "01D534",
+      "count": 17,
+      "m": 8,
+      "x": 8,
+      "role": "Health supported update.",
+      "notes": {
+        "01D536": "Skip first-visit setup if already entered.",
+        "01D544": "Use the same attachment-aware terrain probe.",
+        "01D54C": "No support takes the falling path instead."
+      }
+    },
+    {
+      "at": "01D557",
+      "count": 13,
+      "m": 8,
+      "x": 8,
+      "role": "Health lifetime gate.",
+      "notes": {
+        "01D559": "An attachment bypasses the counters.",
+        "01D55D": "A placed subtype with bit 7 set does too.",
+        "01D563": "Compare against 60 before decrement.",
+        "01D569": "Zero after decrement schedules retirement without a contact test."
+      }
+    },
+    {
+      "at": "01D570",
+      "count": 10,
+      "m": 8,
+      "x": 8,
+      "role": "Health supported contact.",
+      "notes": {
+        "01D574": "Blink does not disable the contact call.",
+        "01D57A": "Use the current +$20, independent of the just-checked +$28.",
+        "01D57E": "A miss bypasses the award.",
+        "01D586": "Enter collection immediately on a hit."
+      }
+    },
+    {
+      "at": "01D1F2",
+      "count": 7,
+      "m": 8,
+      "x": 8,
+      "role": "Weapon-energy ascent contact path.",
+      "notes": {
+        "01D1F2": "Probe terrain only when free.",
+        "01D1F6": "Check player contact using the current rectangle.",
+        "01D1FA": "A miss skips collection. A hit selects action six, clears its substate and jumps to $D2A5."
+      }
+    },
+    {
+      "at": "01D244",
+      "count": 7,
+      "m": 8,
+      "x": 8,
+      "role": "Weapon-energy descent contact path.",
+      "notes": {
+        "01D244": "Probe terrain only when free.",
+        "01D248": "Check player contact using the current rectangle.",
+        "01D24C": "A miss skips collection. A hit selects action six, clears its substate and jumps to $D2A5."
+      }
+    },
+    {
+      "at": "01D4D0",
+      "count": 7,
+      "m": 8,
+      "x": 8,
+      "role": "Health ascent contact path.",
+      "notes": {
+        "01D4D0": "Probe terrain only when free.",
+        "01D4D4": "Check player contact using the current rectangle.",
+        "01D4D8": "A miss skips collection. A hit selects action six, clears its substate and jumps to $D58D."
+      }
+    },
+    {
+      "at": "01D520",
+      "count": 7,
+      "m": 8,
+      "x": 8,
+      "role": "Health descent contact path.",
+      "notes": {
+        "01D520": "Probe terrain only when free.",
+        "01D524": "Check player contact using the current rectangle.",
+        "01D528": "A miss skips collection. A hit selects action six, clears its substate and jumps to $D58D."
+      }
+    },
+    {
+      "at": "01D2A5",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Weapon-energy collection substate.",
+      "notes": {
+        "01D2A7": "Use zero to compute the initial offer."
+      }
+    },
+    {
+      "at": "01D2B0",
+      "count": 9,
+      "m": 8,
+      "x": 8,
+      "role": "Weapon-energy size and budget.",
+      "notes": {
+        "01D2B5": "Recheck nonzero health before offering energy.",
+        "01D2BD": "Masked subtype zero keeps eight. Other values use two.",
+        "01D2C1": "The byte budget shares storage with the earlier alternating counter."
+      }
+    },
+    {
+      "at": "01D58D",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Health collection substate.",
+      "notes": {
+        "01D58F": "Substate zero starts with the capacity check."
+      }
+    },
+    {
+      "at": "01D59A",
+      "count": 7,
+      "m": 8,
+      "x": 8,
+      "role": "Separate full-health path.",
+      "notes": {
+        "01D5A2": "If below capacity under ordinary conditions, enter health recovery. Equality continues to reserve storage.",
+        "01D5A8": "Reserve routing uses the same masked subtype."
+      }
+    },
+    {
+      "at": "01D611",
+      "count": 12,
+      "m": 8,
+      "x": 8,
+      "role": "Health size and budget on the recovery path.",
+      "notes": {
+        "01D613": "Set bit 7 so the item can continue in the restricted scan.",
+        "01D617": "Repurpose +$26 as a four-count recovery delay.",
+        "01D61F": "Masked subtype zero keeps eight. Other values use two.",
+        "01D623": "Save the offered health amount independent of attachment size."
+      }
+    },
+    {
+      "at": "00CEAB",
+      "count": 6,
+      "m": 8,
+      "x": 8,
+      "role": "Early weapon window.",
+      "notes": {
+        "00CEAE": "Nonzero $1F35 bypasses early weapon scheduling.",
+        "00CEB3": "Otherwise select ordinary or restricted weapons."
+      }
+    },
+    {
+      "at": "00CEBA",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Ordinary early weapon pass.",
+      "notes": {
+        "00CEBA": "The item pass follows this window."
+      }
+    },
+    {
+      "at": "00CEF1",
+      "count": 6,
+      "m": 8,
+      "x": 8,
+      "role": "Weapon window after the item pass.",
+      "notes": {
+        "00CEF4": "Zero skips this window. The hook writes $FF at setup and clears it during release.",
+        "00CEF9": "Choose restricted or ordinary admission."
+      }
+    },
+    {
+      "at": "00CF00",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Ordinary late weapon pass.",
+      "notes": {
+        "00CF00": "With the chain gate held the item can already have refreshed before the hook sets or clears its attachment."
+      }
+    },
+    {
+      "at": "019851",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Ordinary chain raises the scheduling gate.",
+      "notes": {
+        "019855": "Store $FF at $1F35."
+      }
+    },
+    {
+      "at": "01A6D7",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Charged chain raises the same gate.",
+      "notes": {
+        "01A6DB": "Choose the later weapon window."
+      }
+    },
+    {
+      "at": "019918",
+      "count": 11,
+      "m": 8,
+      "x": 8,
+      "role": "Ordinary extension searches before reversing.",
+      "notes": {
+        "01991B": "Z set means no item.",
+        "01991F": "On a hit select action eight.",
+        "019929": "Negate the horizontal velocity for return."
+      }
+    },
+    {
+      "at": "019978",
+      "count": 5,
+      "m": 8,
+      "x": 8,
+      "role": "Ordinary return can also grab.",
+      "notes": {
+        "01997B": "Without a match continue the previous return logic.",
+        "01997F": "Switch to action eight on success."
+      }
+    },
+    {
+      "at": "01A7E5",
+      "count": 5,
+      "m": 8,
+      "x": 8,
+      "role": "Charged return search.",
+      "notes": {
+        "01A7E8": "No hit rejoins the regular path.",
+        "01A7EC": "A hit also selects action eight."
+      }
+    },
+    {
+      "at": "019C3A",
+      "count": 14,
+      "m": 8,
+      "x": 8,
+      "role": "Hook scans items in ascending slot order.",
+      "notes": {
+        "019C3C": "X is a candidate base and D identifies the hook.",
+        "019C44": "Skip inactive slots.",
+        "019C49": "Skip ineligible IDs.",
+        "019C4B": "Use the current pickup rectangle as candidate.",
+        "019C4F": "Carry clear rejects this slot.",
+        "019C51": "Retain the first match as a word in hook +$3D.",
+        "019C55": "Write one to pickup +$28 without changing +$20.",
+        "019C58": "Restore M8/X8. Z is still clear from LDA #1."
+      }
+    },
+    {
+      "at": "019C5B",
+      "count": 8,
+      "m": 8,
+      "x": 16,
+      "role": "No match yet.",
+      "notes": {
+        "019C5E": "Add $30 per item.",
+        "019C65": "Next iteration narrows A at $9C3F.",
+        "019C67": "Exhaustion forces Z set and both byte widths."
+      }
+    },
+    {
+      "at": "019C6A",
+      "count": 8,
+      "m": 8,
+      "x": 16,
+      "role": "Eligibility predicate.",
+      "notes": {
+        "019C6D": "IDs one, two and four are eligible. This note traces the two recovery wrappers only.",
+        "019C77": "Even with zero displacement the last comparison's Z survives to RTS."
+      }
+    },
+    {
+      "at": "0199DB",
+      "count": 13,
+      "m": 8,
+      "x": 8,
+      "role": "Carry the linked item.",
+      "notes": {
+        "0199DD": "Use the saved slot word.",
+        "0199E1": "Copy integer X and Y before motion. Fractions and descriptor stay untouched.",
+        "0199EB": "Advance the hook after the copies."
+      }
+    },
+    {
+      "at": "01A848",
+      "count": 13,
+      "m": 8,
+      "x": 8,
+      "role": "Carry the linked item.",
+      "notes": {
+        "01A84A": "Use the saved slot word.",
+        "01A84E": "Copy integer X and Y before motion. Fractions and descriptor stay untouched.",
+        "01A858": "Advance the hook after the copies."
+      }
+    },
+    {
+      "at": "019A38",
+      "count": 8,
+      "m": 8,
+      "x": 8,
+      "role": "Ordinary hook release.",
+      "notes": {
+        "019A38": "Clear late scheduling.",
+        "019A3F": "A null pointer skips the linked write.",
+        "019A44": "Recheck current ID before clearing the marker.",
+        "019A46": "Clear +$28 without touching +$20.",
+        "019A49": "Release the hook with wide indexes."
+      }
+    },
+    {
+      "at": "01A8A5",
+      "count": 8,
+      "m": 8,
+      "x": 8,
+      "role": "Charged hook release.",
+      "notes": {
+        "01A8A5": "Clear the scheduling gate.",
+        "01A8AC": "Skip a zero link.",
+        "01A8B1": "Skip ineligible IDs.",
+        "01A8B3": "Clear only the attachment byte.",
+        "01A8B6": "Transfer to hook cleanup with wide indexes."
+      }
+    }
+  ],
+  "fields": [
+    {
+      "base": "Item at $1518 + $30 * i",
+      "offset": "+$00",
+      "size": 1,
+      "meaning": "Active when nonzero for slots zero through fifteen. Bit 7 admits restricted calls.",
+      "refs": [
+        "00CFA9",
+        "00CFCF",
+        "01D613",
+        "00DB5E"
+      ]
+    },
+    {
+      "base": "Item direct page",
+      "offset": "+$01",
+      "size": 1,
+      "meaning": "Lifecycle byte offset. Initialize at zero, run at two, retire at four.",
+      "refs": [
+        "01D15E",
+        "01D42A",
+        "01D16F",
+        "01D43B",
+        "01D285",
+        "01D56D"
+      ]
+    },
+    {
+      "base": "Item direct page",
+      "offset": "+$02",
+      "size": 1,
+      "meaning": "Action offsets zero, two, four and six for rising, falling, supported and collecting.",
+      "refs": [
+        "01D1AC",
+        "01D48A",
+        "01D29A",
+        "01D582"
+      ]
+    },
+    {
+      "base": "Item direct page",
+      "offset": "+$03",
+      "size": 1,
+      "meaning": "Local state, cleared on accepted contact for immediate collection.",
+      "refs": [
+        "01D29C",
+        "01D584",
+        "01D2A5",
+        "01D58D"
+      ]
+    },
+    {
+      "base": "Item direct page",
+      "offset": "+$05",
+      "size": 2,
+      "meaning": "Integer X copied independently of the fraction by either carrier.",
+      "refs": [
+        "0199E1",
+        "01A84E"
+      ]
+    },
+    {
+      "base": "Item direct page",
+      "offset": "+$08",
+      "size": 2,
+      "meaning": "Integer Y copied from the same pre-step hook position.",
+      "refs": [
+        "0199E6",
+        "01A853"
+      ]
+    },
+    {
+      "base": "Item direct page",
+      "offset": "+$0A",
+      "size": 1,
+      "meaning": "Item directory ID. Both recovery IDs also pass the hook eligibility predicate.",
+      "refs": [
+        "00D001",
+        "019C6A"
+      ]
+    },
+    {
+      "base": "Item direct page",
+      "offset": "+$0B",
+      "size": 1,
+      "meaning": "Low seven bits select size and offered amount. Bit 7 separately bypasses the supported timer and changes removal.",
+      "refs": [
+        "01D3FD",
+        "01D3FF",
+        "01D275",
+        "01D47E",
+        "01D2B9",
+        "01D61B"
+      ]
+    },
+    {
+      "base": "Item direct page",
+      "offset": "+$20",
+      "size": 2,
+      "meaning": "Offset of a centered contact descriptor in DBR, consumed before the normal post-phase refresh.",
+      "refs": [
+        "01D3F6",
+        "01D406",
+        "01D460",
+        "08D866",
+        "08D86D"
+      ]
+    },
+    {
+      "base": "Item direct page",
+      "offset": "+$26",
+      "size": 1,
+      "meaning": "Lifetime when supported, including a possible $F0 landing reload. Recovery can repurpose it as a delay.",
+      "refs": [
+        "01D21C",
+        "01D27F",
+        "01D4F8",
+        "01D567",
+        "01D617"
+      ]
+    },
+    {
+      "base": "Item direct page",
+      "offset": "+$27",
+      "size": 1,
+      "meaning": "Alternation counter before collection and offered units during collection.",
+      "refs": [
+        "01D27D",
+        "01D565",
+        "01D2C1",
+        "01D623"
+      ]
+    },
+    {
+      "base": "Item direct page",
+      "offset": "+$28",
+      "size": 1,
+      "meaning": "Attachment marker. Any nonzero value selects the wide rectangle. The hook writes one and both exits can clear it.",
+      "refs": [
+        "01D175",
+        "01D441",
+        "01D3EF",
+        "019C55",
+        "019A46",
+        "01A8B3"
+      ]
+    },
+    {
+      "base": "Item direct page",
+      "offset": "+$2B",
+      "size": 1,
+      "meaning": "Contact byte. A retained bit 2 admits supported logic when the terrain call is skipped.",
+      "refs": [
+        "01D262",
+        "01D54A",
+        "08CD73"
+      ]
+    },
+    {
+      "base": "Hook direct page",
+      "offset": "+$3D",
+      "size": 2,
+      "meaning": "Raw item address retained by the hook. Cleanup rechecks ID without verifying the generation of that slot.",
+      "refs": [
+        "019C51",
+        "0199DD",
+        "01A84A",
+        "019A3D",
+        "01A8AA"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$1F35",
+      "size": 1,
+      "meaning": "Scheduling gate. A live hook can defer weapon processing until after items.",
+      "refs": [
+        "00CEAB",
+        "00CEF1",
+        "019855",
+        "01A6DB",
+        "019A38",
+        "01A8A5"
+      ]
+    },
+    {
+      "base": "DBR descriptor",
+      "offset": "+$00",
+      "size": 4,
+      "meaning": "First two signed center offsets are zero for all three records. Bytes two and three are unsigned half extents. Equality counts as overlap.",
+      "refs": [
+        "08D89B",
+        "08D89E",
+        "08D8A5",
+        "08D8B0",
+        "08D902",
+        "08D949"
+      ]
+    }
+  ],
+  "pointers": [
+    {
+      "at": "01D3F4",
+      "width": 2,
+      "bank": "06",
+      "target": "06E282",
+      "use": "01D3F3",
+      "meaning": "Immediate descriptor offset. Under DBR $06 the first four bytes are 00 00 10 06."
+    },
+    {
+      "at": "01D3FB",
+      "width": 2,
+      "bank": "06",
+      "target": "06E278",
+      "use": "01D3FA",
+      "meaning": "Immediate descriptor offset for masked subtype zero. Data under DBR $06 is 00 00 06 06."
+    },
+    {
+      "at": "01D404",
+      "width": 2,
+      "bank": "06",
+      "target": "06E26E",
+      "use": "01D403",
+      "meaning": "Immediate descriptor offset for a nonzero masked subtype. Data under DBR $06 is 00 00 04 04."
+    },
+    {
+      "at": "00F59C",
+      "width": 2,
+      "bank": "00",
+      "target": "00F5D1",
+      "use": "00D005",
+      "meaning": "ID 1 word in the item table."
+    },
+    {
+      "at": "00F59E",
+      "width": 2,
+      "bank": "00",
+      "target": "00F5D6",
+      "use": "00D005",
+      "meaning": "ID 2 word in the item table."
+    },
+    {
+      "at": "00F5D2",
+      "width": 3,
+      "bank": "01",
+      "target": "01D15E",
+      "use": "00F5D1",
+      "meaning": "Full 5E D1 01 operand of the weapon-energy wrapper."
+    },
+    {
+      "at": "00F5D7",
+      "width": 3,
+      "bank": "01",
+      "target": "01D42A",
+      "use": "00F5D6",
+      "meaning": "Full 2A D4 01 operand of the health wrapper."
+    },
+    {
+      "at": "01D164",
+      "width": 2,
+      "bank": "01",
+      "target": "01D3ED",
+      "use": "01D163",
+      "meaning": "Program-bank JSR immediately after the weapon-energy phase."
+    },
+    {
+      "at": "01D430",
+      "width": 2,
+      "bank": "01",
+      "target": "01D3ED",
+      "use": "01D42F",
+      "meaning": "Program-bank JSR immediately after the health phase."
+    },
+    {
+      "at": "01D455",
+      "width": 2,
+      "bank": "06",
+      "target": "06E278",
+      "use": "01D454",
+      "meaning": "Health initializer preloads the same large descriptor under DBR $06."
+    },
+    {
+      "at": "01D45E",
+      "width": 2,
+      "bank": "06",
+      "target": "06E26E",
+      "use": "01D45D",
+      "meaning": "Health initializer selects the same small descriptor under DBR $06."
+    },
+    {
+      "at": "01D167",
+      "width": 2,
+      "bank": "01",
+      "target": "01D16D",
+      "use": "01D160",
+      "meaning": "Weapon energy offset 0 selects initialize."
+    },
+    {
+      "at": "01D169",
+      "width": 2,
+      "bank": "01",
+      "target": "01D198",
+      "use": "01D160",
+      "meaning": "Weapon energy offset 2 selects active logic."
+    },
+    {
+      "at": "01D16B",
+      "width": 2,
+      "bank": "01",
+      "target": "01D381",
+      "use": "01D160",
+      "meaning": "Weapon energy offset 4 selects retire."
+    },
+    {
+      "at": "01D433",
+      "width": 2,
+      "bank": "01",
+      "target": "01D439",
+      "use": "01D42C",
+      "meaning": "Health offset 0 selects initialize."
+    },
+    {
+      "at": "01D435",
+      "width": 2,
+      "bank": "01",
+      "target": "01D476",
+      "use": "01D42C",
+      "meaning": "Health offset 2 selects active logic."
+    },
+    {
+      "at": "01D437",
+      "width": 2,
+      "bank": "01",
+      "target": "01D691",
+      "use": "01D42C",
+      "meaning": "Health offset 4 selects retire."
+    },
+    {
+      "at": "01D1B1",
+      "width": 2,
+      "bank": "01",
+      "target": "01D1B9",
+      "use": "01D1AE",
+      "meaning": "Weapon energy offset 0 selects ascent."
+    },
+    {
+      "at": "01D1B3",
+      "width": 2,
+      "bank": "01",
+      "target": "01D20A",
+      "use": "01D1AE",
+      "meaning": "Weapon energy offset 2 selects descent."
+    },
+    {
+      "at": "01D1B5",
+      "width": 2,
+      "bank": "01",
+      "target": "01D25C",
+      "use": "01D1AE",
+      "meaning": "Weapon energy offset 4 selects supported."
+    },
+    {
+      "at": "01D1B7",
+      "width": 2,
+      "bank": "01",
+      "target": "01D2A5",
+      "use": "01D1AE",
+      "meaning": "Weapon energy offset 6 selects collection."
+    },
+    {
+      "at": "01D48F",
+      "width": 2,
+      "bank": "01",
+      "target": "01D497",
+      "use": "01D48C",
+      "meaning": "Health offset 0 selects ascent."
+    },
+    {
+      "at": "01D491",
+      "width": 2,
+      "bank": "01",
+      "target": "01D4E4",
+      "use": "01D48C",
+      "meaning": "Health offset 2 selects descent."
+    },
+    {
+      "at": "01D493",
+      "width": 2,
+      "bank": "01",
+      "target": "01D534",
+      "use": "01D48C",
+      "meaning": "Health offset 4 selects supported."
+    },
+    {
+      "at": "01D495",
+      "width": 2,
+      "bank": "01",
+      "target": "01D58D",
+      "use": "01D48C",
+      "meaning": "Health offset 6 selects collection."
+    },
+    {
+      "at": "01D41D",
+      "width": 3,
+      "bank": "08",
+      "target": "08D865",
+      "use": "01D41C",
+      "meaning": "Long call with the item in D and the player in X."
+    },
+    {
+      "at": "01D1F7",
+      "width": 3,
+      "bank": "01",
+      "target": "01D40B",
+      "use": "01D1F6",
+      "meaning": "Full long operand of the shared player test."
+    },
+    {
+      "at": "01D249",
+      "width": 3,
+      "bank": "01",
+      "target": "01D40B",
+      "use": "01D248",
+      "meaning": "Full long operand of the shared player test."
+    },
+    {
+      "at": "01D293",
+      "width": 3,
+      "bank": "01",
+      "target": "01D40B",
+      "use": "01D292",
+      "meaning": "Full long operand of the shared player test."
+    },
+    {
+      "at": "01D4D5",
+      "width": 3,
+      "bank": "01",
+      "target": "01D40B",
+      "use": "01D4D4",
+      "meaning": "Full long operand of the shared player test."
+    },
+    {
+      "at": "01D525",
+      "width": 3,
+      "bank": "01",
+      "target": "01D40B",
+      "use": "01D524",
+      "meaning": "Full long operand of the shared player test."
+    },
+    {
+      "at": "01D57B",
+      "width": 3,
+      "bank": "01",
+      "target": "01D40B",
+      "use": "01D57A",
+      "meaning": "Full long operand of the shared player test."
+    },
+    {
+      "at": "01D2AA",
+      "width": 2,
+      "bank": "01",
+      "target": "01D2B0",
+      "use": "01D2A7",
+      "meaning": "Weapon-energy collection entry."
+    },
+    {
+      "at": "01D592",
+      "width": 2,
+      "bank": "01",
+      "target": "01D59A",
+      "use": "01D58F",
+      "meaning": "Health collection entry."
+    },
+    {
+      "at": "019C4C",
+      "width": 3,
+      "bank": "08",
+      "target": "08D865",
+      "use": "019C4B",
+      "meaning": "Hook checks the pickup as the second rectangle."
+    },
+    {
+      "at": "019919",
+      "width": 2,
+      "bank": "01",
+      "target": "019C3A",
+      "use": "019918",
+      "meaning": "Ordinary extension."
+    },
+    {
+      "at": "019979",
+      "width": 2,
+      "bank": "01",
+      "target": "019C3A",
+      "use": "019978",
+      "meaning": "Ordinary return."
+    },
+    {
+      "at": "01A7E6",
+      "width": 2,
+      "bank": "01",
+      "target": "019C3A",
+      "use": "01A7E5",
+      "meaning": "Charged return."
+    }
+  ],
+  "gaps": [
+    "The refresh order follows the code. Actual delay depends on the active phase, scheduler restrictions, other writers and the order of managed updates. No live comparison establishes a missed or additional pickup.",
+    "The ROM pointers are 16-bit offsets consumed through DBR. The byte interpretation assumes the usual data bank $06 established after boot. Neither caller writes a bank byte into the record.",
+    "Item.GetHitbox uses live carrier status to override its normal branch. Its centered recovery radii are conditional on UseX1RecoveryMotion or X3PlacedHealth. The X2 unattached fallback and exact timing need a separate comparison. StrikeChainSmoke checks an attached width of 32, height of 12 and eventual collection. Its source does not assert the exact handoff visit and it was not run here."
+  ]
+}

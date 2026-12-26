@@ -1,0 +1,7345 @@
+{
+  "id": "x2-actor-0e",
+  "game": "X2",
+  "title": "Gigantic Mechaniloid CF-0, six linked roles and defeat gates",
+  "summary": "The X2 boss inventory identifies Gigantic Mechaniloid CF-0. The single stage 00 event at $29:D616 is ordinal 72, column $E4, type 3, ID $0E, argument zero, X=7296 and Y=864. The owner resets position to player X+120 and Y=688 after setup. It first requests six enemy slots in the order $0C,$0A,$08,$06,$04,$02. Each one holds a raw owner address. The shared commands use bits $01,$02,$04,$08,$10,$20 in $1F53 to acknowledge distinct roles. Parts A, B, C, D and F request groups of 4, 4, 5, 5 and 2 slots from nine-byte specifications. The other role, subtype $0A, requests small $1D. With all allocations successful, setup uses 11 of 15 enemy slots and 17 of 40 small slots including the owner and opening child. Group failure rolls back that group. The outer six-role loop has no matching rollback. The opening meter and the damageable child are separate. Small $1D supplies $1F5C=2 after its sequence completes. The owner waits for this value and fills its own low seven HP bits on a two-visit cadence. The owner action logic uses selective completion masks, an independent gate at $1F5B and a one-bit random override. Missing roles can therefore leave a required acknowledgement unsatisfied in the reviewed code. On action 4 the tracked HP source moves to $0A. Its negative weapon result sets $1F5A=2. Defeat includes 20 pulses over 229 visits followed by a 60-visit parity phase. Testing all 256 clamped centers gives 13..21 expansion visits and 26..31 reduction visits. From defeat action zero through the two final writes this is 764..777 owner visits plus any time in the optional drop. The X2 boss module has no registration for this encounter. The review covers the supplied X2 USA revision 637079014421563283cded6aeaa0604597b2e33c.",
+  "sources": [
+    "docs/bosses/X2.md",
+    "EnemyExtractor/RomImage.cs",
+    "MegaEDXCore/MegaEDX/MMXCore.cs",
+    "XSharp.Bosses.X2/Module.cs"
+  ],
+  "blocks": [
+    {
+      "at": "80D211",
+      "count": 12,
+      "m": 8,
+      "x": 8,
+      "role": "Enemy dispatcher in the upper LoROM mirror.",
+      "notes": {
+        "80D215": "Snapshot integer X for the linked roles.",
+        "80D219": "Snapshot integer Y.",
+        "80D21F": "Clear bit 7 of the draw marker.",
+        "80D223": "Double the ID byte, so $0E selects byte offset $1C.",
+        "80D225": "Read the program-bank word at $80:FBAA."
+      }
+    },
+    {
+      "at": "80FCA4",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Local bridge.",
+      "notes": {
+        "80FCA4": "Call the seven-way controller in bank $07 with byte accumulator and indexes.",
+        "80FCA8": "Return to the enemy sweep."
+      }
+    },
+    {
+      "at": "079329",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Role dispatch shared by all seven records.",
+      "notes": {
+        "079329": "Use subtype +$0B directly as a byte offset. Placement supplies zero and the owner creates 2 through 12 in reverse order.",
+        "07932B": "No further scaling or bounds check here."
+      }
+    },
+    {
+      "at": "07933C",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Owner lifecycle.",
+      "notes": {
+        "07933E": "Seven little-endian words indexed by even mode."
+      }
+    },
+    {
+      "at": "07934F",
+      "count": 16,
+      "m": 8,
+      "x": 8,
+      "role": "Enter the encounter.",
+      "notes": {
+        "079351": "Switch to the ready check for the next dispatch.",
+        "079355": "Set player-context bits 4 and 5.",
+        "07935F": "Supply the pair 10 and 5.",
+        "079362": "Run shared setup.",
+        "07936F": "Skip the optional request when zero.",
+        "079373": "Optional shared command.",
+        "079377": "Tail-call transition service."
+      }
+    },
+    {
+      "at": "07937B",
+      "count": 36,
+      "m": 8,
+      "x": 8,
+      "role": "Ready gate and starting coordinates.",
+      "notes": {
+        "07937E": "Any nonzero $0040 leaves mode 2 pending.",
+        "079380": "Initialize common enemy defaults.",
+        "079386": "Select mode 4.",
+        "079397": "Overlapping word clears cover $1F54 through $1F5A.",
+        "0793AC": "REP #$21 supplied clear carry. Place owner 120 pixels to the right of player X.",
+        "0793B4": "Set Y=688, replacing the event coordinate.",
+        "0793BE": "Store word pair $0670 and $0758 in +$12 and +$14.",
+        "0793C9": "Second write to $1E62 replaces $E6D0 with $00A8.",
+        "0793D0": "Set countdown 33."
+      }
+    },
+    {
+      "at": "0793D8",
+      "count": 6,
+      "m": 8,
+      "x": 8,
+      "role": "Pre-assembly delay.",
+      "notes": {
+        "0793D8": "Publish this slot to the shared service.",
+        "0793DC": "Decrement before testing. Select mode 6 on the 33rd visit."
+      }
+    },
+    {
+      "at": "0793E5",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Single intervening visit.",
+      "notes": {
+        "0793E7": "Select assembly for a later dispatch."
+      }
+    },
+    {
+      "at": "0793EA",
+      "count": 41,
+      "m": 8,
+      "x": 8,
+      "role": "Allocate six linked enemy slots in descending role order.",
+      "notes": {
+        "0793EC": "Enter fight mode unconditionally.",
+        "0793F0": "Set initial action 2 and clear step.",
+        "0793F5": "Use Y=6 down through 1.",
+        "0793F8": "Scan the 15 enemy slots in $40-byte steps. Return X16 and Z set for a free slot.",
+        "0793FC": "First miss ends this loop without rollback or retry.",
+        "079403": "Reuse ID $0E.",
+        "079408": "Subtype is 2*Y, yielding $0C,$0A,$08,$06,$04,$02.",
+        "079412": "Inherit owner attributes.",
+        "079418": "Store the raw 16-bit owner direct page at child +$0C.",
+        "07941B": "With A16, copy integer X and Y to the child.",
+        "079424": "Normalize indexes even after failure.",
+        "079429": "Clear both shared gating bytes.",
+        "07943B": "Set vertical decrement to 64 subpixels.",
+        "07943D": "Start owner HP at zero. The linked target has its own health.",
+        "079443": "Set draw marker to one."
+      }
+    },
+    {
+      "at": "079446",
+      "count": 8,
+      "m": 8,
+      "x": 8,
+      "role": "Defeat has priority over every fight action.",
+      "notes": {
+        "079449": "Zero continues into action dispatch.",
+        "07944D": "Nonzero switches to mode $0C.",
+        "079453": "Publish $0C after clearing action and step."
+      }
+    },
+    {
+      "at": "079457",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Fight action dispatcher.",
+      "notes": {
+        "079459": "Use action as a byte offset into twelve words.",
+        "07945C": "Publish owner tracking after action handling."
+      }
+    },
+    {
+      "at": "07A2D3",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Shared action setter.",
+      "notes": {
+        "07A2D3": "Install the requested action.",
+        "07A2D5": "Clear its nested phase."
+      }
+    },
+    {
+      "at": "07A2D8",
+      "count": 16,
+      "m": 8,
+      "x": 8,
+      "role": "Follow the owner by integer displacement.",
+      "notes": {
+        "07A2DB": "Read the full owner direct page through X16.",
+        "07A2E1": "Owner X minus its scheduler snapshot.",
+        "07A2E7": "Add this delta to child integer X without copying owner fractions.",
+        "07A2EC": "Analogous Y delta.",
+        "07A2F3": "Apply to child integer Y.",
+        "07A2F5": "Restore entry mode."
+      }
+    },
+    {
+      "at": "07A2F6",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Follower return.",
+      "notes": {
+        "07A2F6": "Byte modes at the reviewed callers."
+      }
+    },
+    {
+      "at": "08E2D4",
+      "count": 5,
+      "m": 16,
+      "x": 16,
+      "role": "Owner-to-child integer copy.",
+      "notes": {
+        "08E2D6": "A16 stores two X bytes.",
+        "08E2DB": "Likewise for Y. Fractions are untouched."
+      }
+    },
+    {
+      "at": "0794E5",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Action 2 dispatch.",
+      "notes": {
+        "0794E7": "Three phases indexed by step."
+      }
+    },
+    {
+      "at": "0794F0",
+      "count": 8,
+      "m": 8,
+      "x": 8,
+      "role": "Arm descent.",
+      "notes": {
+        "0794F4": "Clear completion bits.",
+        "0794F9": "Clear bit 7 to let A and B follow.",
+        "0794FE": "Zero upward speed. Horizontal speed survives."
+      }
+    },
+    {
+      "at": "079502",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Shared idle return.",
+      "notes": {
+        "079502": "Action zero points here. Also reached by descent setup."
+      }
+    },
+    {
+      "at": "079503",
+      "count": 34,
+      "m": 8,
+      "x": 8,
+      "role": "Integrate descent and process landing.",
+      "notes": {
+        "079503": "Subtract acceleration bytes and integrate both axes.",
+        "079507": "Apply encounter boundaries.",
+        "079510": "Clamp high byte at $F8 on the ordinary negative-speed path.",
+        "079512": "Test the bounds again before checking contact.",
+        "079519": "Require floor bit 2.",
+        "079521": "Landing command.",
+        "079527": "Request feedback for 72.",
+        "079530": "Post $82 to A and B.",
+        "079538": "PEA $0608 and PLB select DBR $08, leaving $06 for restoration.",
+        "07953C": "Store the $85DF base from $08:85DD.",
+        "079548": "Cursor = base + word[base] + 27.",
+        "07954D": "Read initial motion record."
+      }
+    },
+    {
+      "at": "079551",
+      "count": 11,
+      "m": 8,
+      "x": 8,
+      "role": "Wait for both part acknowledgements.",
+      "notes": {
+        "079553": "Set bit 7 and both low gate bits.",
+        "07955D": "Mask all other bits before requiring bits 2 and 3.",
+        "079562": "Nonzero selects the ordinary post-landing path.",
+        "079564": "First landing increments this byte to one if it began at zero.",
+        "079569": "Select action $16 and reset phase."
+      }
+    },
+    {
+      "at": "07956C",
+      "count": 6,
+      "m": 8,
+      "x": 8,
+      "role": "Post-landing motion.",
+      "notes": {
+        "07956C": "Choose a new action.",
+        "07956F": "Apply signed vertical velocity alone.",
+        "079577": "Refresh motion only on countdown expiry."
+      }
+    },
+    {
+      "at": "079478",
+      "count": 13,
+      "m": 8,
+      "x": 8,
+      "role": "Action $16 waits for a small child.",
+      "notes": {
+        "07947C": "External handshake must equal 2.",
+        "079481": "No timeout here.",
+        "079487": "Arm a two-visit cadence.",
+        "07948C": "Publish the owner direct page at $1F1F."
+      }
+    },
+    {
+      "at": "079492",
+      "count": 15,
+      "m": 8,
+      "x": 8,
+      "role": "Opening meter timing.",
+      "notes": {
+        "079494": "Every second visit only.",
+        "07949C": "Ignore bit 7.",
+        "0794A0": "Exit only after low seven bits already equal 32.",
+        "0794A2": "Restore player context.",
+        "0794AE": "Optional shared command.",
+        "0794B4": "Enter action 4. From zero this takes 33 checks after arming."
+      }
+    },
+    {
+      "at": "0794B7",
+      "count": 6,
+      "m": 8,
+      "x": 8,
+      "role": "Meter increment.",
+      "notes": {
+        "0794BA": "Store incremented value with bit 7 set.",
+        "0794BE": "Issue increment command."
+      }
+    },
+    {
+      "at": "079635",
+      "count": 33,
+      "m": 8,
+      "x": 8,
+      "role": "Action 4, translate with six requests.",
+      "notes": {
+        "079640": "Clear acknowledgements.",
+        "079654": "All six command bytes now contain $84.",
+        "079670": "Use relative word at base+6, with motion starting three bytes into that script.",
+        "079675": "Clear horizontal fraction.",
+        "079677": "Load duration and velocities.",
+        "07967A": "Negate horizontal speed.",
+        "07967D": "Move X immediately."
+      }
+    },
+    {
+      "at": "079682",
+      "count": 8,
+      "m": 8,
+      "x": 8,
+      "role": "Only completion from A and B is required.",
+      "notes": {
+        "079689": "Continue until mask $0C is present.",
+        "07968D": "Save action $0A as continuation.",
+        "079691": "Enter action 6."
+      }
+    },
+    {
+      "at": "079694",
+      "count": 7,
+      "m": 8,
+      "x": 8,
+      "role": "Translation continuation.",
+      "notes": {
+        "079694": "Advance X.",
+        "079698": "Constrain to arena.",
+        "07969F": "Read next motion record.",
+        "0796A2": "Reverse the horizontal word again."
+      }
+    },
+    {
+      "at": "0797C3",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Action 6 phases.",
+      "notes": {
+        "0797C5": "Select issue, wait, then continuation."
+      }
+    },
+    {
+      "at": "0797CE",
+      "count": 29,
+      "m": 8,
+      "x": 8,
+      "role": "Pair request.",
+      "notes": {
+        "0797DF": "Post $86 to A and B.",
+        "0797E4": "Issue paired action command.",
+        "0797EA": "Request feedback.",
+        "079807": "Cursor uses base+8 relative word and additional 27.",
+        "07980C": "Load first record."
+      }
+    },
+    {
+      "at": "079810",
+      "count": 13,
+      "m": 8,
+      "x": 8,
+      "role": "Wait on the first pair.",
+      "notes": {
+        "079812": "Temporarily stop their owner-delta copying.",
+        "079820": "Switch step when both report.",
+        "079822": "Move vertically even on that dispatch.",
+        "07982A": "Advance motion record on zero."
+      }
+    },
+    {
+      "at": "07982E",
+      "count": 7,
+      "m": 8,
+      "x": 8,
+      "role": "Low-bit gate.",
+      "notes": {
+        "079833": "Stay here while any low six bits in $1F5B are set.",
+        "079837": "Nonzero continuation wins.",
+        "07983B": "Otherwise default to action $0C."
+      }
+    },
+    {
+      "at": "07983E",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Wait exit.",
+      "notes": {
+        "07983E": "No decrement or timeout."
+      }
+    },
+    {
+      "at": "079748",
+      "count": 31,
+      "m": 8,
+      "x": 8,
+      "role": "Action $0A, reverse translation.",
+      "notes": {
+        "079761": "Post $8A to four roles.",
+        "07977D": "Use the same +6 and +3 motion lookup as action 4.",
+        "079784": "Load motion.",
+        "079787": "Negate horizontal word.",
+        "07978A": "Move immediately."
+      }
+    },
+    {
+      "at": "07978F",
+      "count": 13,
+      "m": 8,
+      "x": 8,
+      "role": "Complete translation using player side.",
+      "notes": {
+        "079796": "Only bits 2 and 3 matter.",
+        "07979A": "Enter action 6.",
+        "0797A6": "Player left sets continuation $10.",
+        "0797A8": "Otherwise continuation zero means default $0C."
+      }
+    },
+    {
+      "at": "0797AC",
+      "count": 10,
+      "m": 8,
+      "x": 8,
+      "role": "Action $0A tail.",
+      "notes": {
+        "0797AF": "Remember continuation.",
+        "0797B1": "Apply horizontal movement.",
+        "0797B5": "Test arena limits.",
+        "0797BC": "Refresh on zero.",
+        "0797BF": "Reverse refreshed speed."
+      }
+    },
+    {
+      "at": "07983F",
+      "count": 28,
+      "m": 8,
+      "x": 8,
+      "role": "Action 8, four recipients.",
+      "notes": {
+        "079858": "Post $88 to A, B, C and D.",
+        "079874": "Use relative word at base+$12 and add 27.",
+        "079879": "Load first record."
+      }
+    },
+    {
+      "at": "07987D",
+      "count": 13,
+      "m": 8,
+      "x": 8,
+      "role": "Wait for A and B.",
+      "notes": {
+        "079889": "Test mask $0C.",
+        "07988D": "Select action $0E after both.",
+        "079890": "Advance vertical position on either path.",
+        "079898": "Read another record at expiry."
+      }
+    },
+    {
+      "at": "07957B",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Action $0E leap.",
+      "notes": {
+        "07957D": "Three-step dispatch."
+      }
+    },
+    {
+      "at": "079586",
+      "count": 27,
+      "m": 8,
+      "x": 8,
+      "role": "Prepare leap.",
+      "notes": {
+        "079598": "Post $8E to A through D.",
+        "0795B9": "Use relative word at base+$16 and add 27.",
+        "0795BE": "Load first motion."
+      }
+    },
+    {
+      "at": "0795C2",
+      "count": 37,
+      "m": 8,
+      "x": 8,
+      "role": "Leap launch and byte-swapped velocity.",
+      "notes": {
+        "0795CE": "Wait for A and B.",
+        "0795D4": "Apply one more vertical move.",
+        "0795E4": "Signed player X minus owner X.",
+        "0795E8": "Nonnegative clears the sign-fill mask.",
+        "079600": "Six sign-preserving right shifts in total.",
+        "079605": "A zero quotient is replaced by $8000 before XBA.",
+        "079609": "Swap bytes, giving $0080 for that zero case and $FFFF for a delta of -1.",
+        "07960E": "Set upward speed to 10 pixels per update."
+      }
+    },
+    {
+      "at": "079613",
+      "count": 5,
+      "m": 8,
+      "x": 8,
+      "role": "Continue vertical motion before launch.",
+      "notes": {
+        "079613": "Move Y.",
+        "07961B": "Refresh on zero."
+      }
+    },
+    {
+      "at": "07961F",
+      "count": 8,
+      "m": 8,
+      "x": 8,
+      "role": "Leap movement.",
+      "notes": {
+        "079624": "Integrate with acceleration.",
+        "079628": "Constrain to arena.",
+        "07962D": "Keep moving while signed upward velocity remains nonnegative.",
+        "079631": "Enter descent on first negative value."
+      }
+    },
+    {
+      "at": "079634",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Leap return.",
+      "notes": {
+        "079634": "Do not change step."
+      }
+    },
+    {
+      "at": "07970B",
+      "count": 8,
+      "m": 8,
+      "x": 8,
+      "role": "Action $10.",
+      "notes": {
+        "079719": "Issue $90 only to C and D."
+      }
+    },
+    {
+      "at": "07971D",
+      "count": 6,
+      "m": 8,
+      "x": 8,
+      "role": "Completion of action $10.",
+      "notes": {
+        "079724": "Require low bits 0 and 1.",
+        "079728": "Enter action $0C."
+      }
+    },
+    {
+      "at": "07972B",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Wait for both.",
+      "notes": {
+        "07972B": "No timer."
+      }
+    },
+    {
+      "at": "0796A6",
+      "count": 31,
+      "m": 8,
+      "x": 8,
+      "role": "Action $0C.",
+      "notes": {
+        "0796C5": "Send $8C to all six roles.",
+        "0796E1": "Use relative word at base+$30 and add 27.",
+        "0796E6": "Load first record.",
+        "0796E9": "Advance X without reversing the horizontal word."
+      }
+    },
+    {
+      "at": "0796EE",
+      "count": 7,
+      "m": 8,
+      "x": 8,
+      "role": "Wait for C, D and the target.",
+      "notes": {
+        "0796FA": "Require mask $13. The other three contributions are optional.",
+        "0796FC": "Choose again."
+      }
+    },
+    {
+      "at": "0796FF",
+      "count": 5,
+      "m": 8,
+      "x": 8,
+      "role": "Action $0C motion.",
+      "notes": {
+        "0796FF": "Move on X.",
+        "079707": "Refresh on zero."
+      }
+    },
+    {
+      "at": "07972C",
+      "count": 7,
+      "m": 8,
+      "x": 8,
+      "role": "Action $12.",
+      "notes": {
+        "079737": "Post $92 only to C."
+      }
+    },
+    {
+      "at": "07973B",
+      "count": 5,
+      "m": 8,
+      "x": 8,
+      "role": "Action $12 completion.",
+      "notes": {
+        "079742": "Check bit zero only.",
+        "079744": "Choose again."
+      }
+    },
+    {
+      "at": "079747",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Wait for C.",
+      "notes": {
+        "079747": "Return without choosing."
+      }
+    },
+    {
+      "at": "0794C3",
+      "count": 7,
+      "m": 8,
+      "x": 8,
+      "role": "Action $14.",
+      "notes": {
+        "0794CE": "Request $94 only on the damageable role."
+      }
+    },
+    {
+      "at": "0794D2",
+      "count": 9,
+      "m": 8,
+      "x": 8,
+      "role": "Action $14 completion.",
+      "notes": {
+        "0794D7": "Wait for bit 4.",
+        "0794D9": "Choose another action and inspect the returned byte.",
+        "0794DC": "Only if A equals $14 overwrite action with $12. Odd RNG returns A=1 regardless of the initial choice."
+      }
+    },
+    {
+      "at": "07A378",
+      "count": 15,
+      "m": 8,
+      "x": 8,
+      "role": "Action chooser with contact branch.",
+      "notes": {
+        "07A37E": "Set geometry to $06:C2C2.",
+        "07A380": "Shared player interaction service returns with byte indexes.",
+        "07A384": "Zero follows the position branch.",
+        "07A393": "Use unsigned player-minus-owner delta. Left-side wrap is significant.",
+        "07A395": "Delta at least 128 on this path preselects $12."
+      }
+    },
+    {
+      "at": "07A399",
+      "count": 20,
+      "m": 8,
+      "x": 8,
+      "role": "Position choice followed by random override.",
+      "notes": {
+        "07A3A2": "Owner X below $1AA0 selects 8.",
+        "07A3AF": "Else player strictly left selects 4.",
+        "07A3B1": "Equality or right selects 8.",
+        "07A3B4": "Commit and clear step.",
+        "07A3B7": "One random draw.",
+        "07A3BD": "Odd leaves that choice intact and A=1.",
+        "07A3C1": "Even overrides action to $14 and returns A=$14."
+      }
+    },
+    {
+      "at": "07A2F7",
+      "count": 31,
+      "m": 8,
+      "x": 8,
+      "role": "World bounds and contact bits.",
+      "notes": {
+        "07A2F9": "Clear the contact byte only.",
+        "07A2FF": "No CLC before adding 80 here. Incoming carry can change the right threshold by one.",
+        "07A30A": "Right clamp X=$1D70.",
+        "07A30F": "Set bit 0 with a word TSB.",
+        "07A31F": "X-80 below $1A40 clamps X to $1A90.",
+        "07A324": "Set bit 1.",
+        "07A334": "Y+272 at least $05C0 clamps Y to $04B0.",
+        "07A339": "Bit 2 indicates floor contact."
+      }
+    },
+    {
+      "at": "07A33E",
+      "count": 27,
+      "m": 8,
+      "x": 8,
+      "role": "Advance the motion cursor.",
+      "notes": {
+        "07A342": "Use DBR $08 and retain $06 for return.",
+        "07A34A": "Byte at +0 of the current record.",
+        "07A34C": "Install duration.",
+        "07A354": "Signed velocity word at +4.",
+        "07A35A": "Signed upward word at +6.",
+        "07A360": "Y is 6, so 6+$1D is a $23-byte stride.",
+        "07A366": "Advance cursor in the same bank.",
+        "07A368": "Restore DBR $06.",
+        "07A369": "Restore caller widths."
+      }
+    },
+    {
+      "at": "07A36A",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Motion record return.",
+      "notes": {
+        "07A36A": "Byte registers on these calls."
+      }
+    },
+    {
+      "at": "07A36B",
+      "count": 7,
+      "m": 8,
+      "x": 8,
+      "role": "Mirror horizontal velocity.",
+      "notes": {
+        "07A373": "Store the 16-bit two's complement of horizontal velocity."
+      }
+    },
+    {
+      "at": "07989D",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Owner defeat dispatch.",
+      "notes": {
+        "07989F": "Action restarts at zero. The table includes index $10 after the ordinary sequence.",
+        "0798A2": "Continue the shared tracking service."
+      }
+    },
+    {
+      "at": "0798B8",
+      "count": 9,
+      "m": 8,
+      "x": 8,
+      "role": "Enter hold.",
+      "notes": {
+        "0798BE": "Set countdown 60.",
+        "0798C5": "Set both $1F25 and $1F26.",
+        "0798C8": "Call player-state helper."
+      }
+    },
+    {
+      "at": "0798CD",
+      "count": 24,
+      "m": 8,
+      "x": 8,
+      "role": "Release and test vertical position.",
+      "notes": {
+        "0798CF": "Only run on expiration.",
+        "0798D4": "Clear both pass switches.",
+        "0798D7": "Call first recovery helper.",
+        "0798DB": "Call second recovery helper.",
+        "0798EE": "Skip optional drop if Y+272 already reaches $05C0.",
+        "0798F8": "Initialize both pulse counters to 20.",
+        "079900": "Begin stationary."
+      }
+    },
+    {
+      "at": "079903",
+      "count": 15,
+      "m": 8,
+      "x": 8,
+      "role": "Drop to encounter boundary if necessary.",
+      "notes": {
+        "079903": "Accelerate then integrate.",
+        "07990D": "Limit falling speed high byte to $FB.",
+        "07990F": "Check all bounds.",
+        "079914": "Any nonzero contact byte suffices here.",
+        "079918": "Issue impact command.",
+        "07991E": "Request feedback.",
+        "079924": "Advance to timed pulses."
+      }
+    },
+    {
+      "at": "079927",
+      "count": 19,
+      "m": 8,
+      "x": 8,
+      "role": "Twenty accelerating pulses.",
+      "notes": {
+        "079929": "Clear pulse bit 7 at the start of each visit.",
+        "07992C": "Shared transition service.",
+        "079936": "Reload the current spacing before decrement. The waits are 20,20,19 through 2.",
+        "07993A": "Raise the pulse bit.",
+        "07993F": "Issue shared command.",
+        "079943": "Invoke local feedback helper.",
+        "079946": "Reduce spacing after pulse. The twentieth pulse occurs on visit 229.",
+        "07994C": "Select $10, outside the linear action order.",
+        "079950": "Next phase lasts 60 visits."
+      }
+    },
+    {
+      "at": "079953",
+      "count": 41,
+      "m": 8,
+      "x": 8,
+      "role": "Parity-gated phase and bounded center.",
+      "notes": {
+        "079955": "Clear pulse on entry.",
+        "079958": "Shared transition service.",
+        "079960": "Even logic counts skip pulse.",
+        "079969": "Odd-count request.",
+        "07996D": "Local feedback helper.",
+        "079970": "Both parities spend a tick.",
+        "079976": "Select expansion.",
+        "079995": "Owner integer X minus camera X.",
+        "0799A5": "Clamp relative X to 0..255.",
+        "0799A7": "Initial radius zero.",
+        "0799AC": "Initial growth 1.",
+        "0799B2": "Issue transition command."
+      }
+    },
+    {
+      "at": "0799B7",
+      "count": 58,
+      "m": 8,
+      "x": 8,
+      "role": "Expand until both horizontal limits are reached.",
+      "notes": {
+        "0799C1": "Left equality at zero does not increment the limit counter. Require negative center-radius.",
+        "0799D8": "Right equality at 255 already increments it.",
+        "0799EA": "Transition requires both limits, radius >= max(center+1,255-center).",
+        "0799F0": "Clear acknowledgements.",
+        "0799FA": "Raise shared bit 6.",
+        "0799FF": "Next wait is 120 visits.",
+        "079A10": "Grow radius after testing it.",
+        "079A20": "Increase speed by two, capped at 16.",
+        "079A30": "All three counters rise by two, capped at 31. Update even on transition."
+      }
+    },
+    {
+      "at": "079A3A",
+      "count": 7,
+      "m": 8,
+      "x": 8,
+      "role": "Fixed hold.",
+      "notes": {
+        "079A3C": "Stay until 120 decrements have elapsed.",
+        "079A44": "Move to reduction."
+      }
+    },
+    {
+      "at": "079A47",
+      "count": 9,
+      "m": 8,
+      "x": 8,
+      "role": "Reduce the three counters together.",
+      "notes": {
+        "079A50": "Branch on the last decrement. Depending on the clamped center this takes 26 through 31 visits.",
+        "079A58": "Load 255."
+      }
+    },
+    {
+      "at": "079A5B",
+      "count": 6,
+      "m": 8,
+      "x": 8,
+      "role": "Final delay.",
+      "notes": {
+        "079A5D": "Wait for the byte to expire.",
+        "079A61": "Set $1F36 to 1.",
+        "079A64": "Also set $1FD2. No owner removal occurs in this handler."
+      }
+    },
+    {
+      "at": "079A68",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Part A lifecycle.",
+      "notes": {
+        "079A6A": "Index by even mode."
+      }
+    },
+    {
+      "at": "079A73",
+      "count": 6,
+      "m": 8,
+      "x": 8,
+      "role": "Part A setup.",
+      "notes": {
+        "079A75": "Enter mode 2.",
+        "079A7B": "Select group 0.",
+        "079A7D": "Request 4 linked records via the group constructor."
+      }
+    },
+    {
+      "at": "079A81",
+      "count": 5,
+      "m": 8,
+      "x": 8,
+      "role": "Part A defeat gate.",
+      "notes": {
+        "079A84": "Process commands only while $1F5A is zero.",
+        "079A88": "Otherwise enter mode 4."
+      }
+    },
+    {
+      "at": "079A8C",
+      "count": 13,
+      "m": 8,
+      "x": 8,
+      "role": "Part A active pass.",
+      "notes": {
+        "079A8C": "Read part A command.",
+        "079A8F": "Ignore a byte with bit 7 clear.",
+        "079A93": "Reset the step and install the low seven bits.",
+        "079A98": "Consume just the high bit.",
+        "079A9D": "Run the selected action during this same visit.",
+        "079AA5": "Add owner displacement to this part.",
+        "079AAA": "Propagate this part displacement to 4 records.",
+        "079AA3": "Bit 7 of $1F5B skips owner displacement."
+      }
+    },
+    {
+      "at": "079B84",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Part A defeated.",
+      "notes": {
+        "079B84": "Track the owner without checking $1F5B.",
+        "079B89": "Propagate displacement to the group."
+      }
+    },
+    {
+      "at": "079AC2",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Part A idle.",
+      "notes": {
+        "079AC2": "No acknowledgement produced."
+      }
+    },
+    {
+      "at": "079AC3",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Part A action steps.",
+      "notes": {
+        "079AC5": "Select setup or completion test."
+      }
+    },
+    {
+      "at": "079ACC",
+      "count": 7,
+      "m": 8,
+      "x": 8,
+      "role": "Part A sequence setup.",
+      "notes": {
+        "079ACE": "Advance to step 2.",
+        "079AD2": "Reset linked positions from the selected group.",
+        "079AD8": "Start the selected part sequence."
+      }
+    },
+    {
+      "at": "079AF4",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Part A action steps.",
+      "notes": {
+        "079AF6": "Select setup or completion test."
+      }
+    },
+    {
+      "at": "079AFD",
+      "count": 7,
+      "m": 8,
+      "x": 8,
+      "role": "Part A sequence setup.",
+      "notes": {
+        "079AFF": "Advance to step 2.",
+        "079B03": "Reset linked positions from the selected group.",
+        "079B09": "Start the selected part sequence."
+      }
+    },
+    {
+      "at": "079B0E",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Part A action steps.",
+      "notes": {
+        "079B10": "Select setup or completion test."
+      }
+    },
+    {
+      "at": "079B17",
+      "count": 5,
+      "m": 8,
+      "x": 8,
+      "role": "Part A sequence setup.",
+      "notes": {
+        "079B19": "Advance to step 2.",
+        "079B1D": "Start the selected part sequence."
+      }
+    },
+    {
+      "at": "079B22",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Part A action steps.",
+      "notes": {
+        "079B24": "Select setup or completion test."
+      }
+    },
+    {
+      "at": "079B2B",
+      "count": 7,
+      "m": 8,
+      "x": 8,
+      "role": "Part A sequence setup.",
+      "notes": {
+        "079B2D": "Advance to step 2.",
+        "079B31": "Reset linked positions from the selected group.",
+        "079B37": "Start the selected part sequence."
+      }
+    },
+    {
+      "at": "079B3C",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Part A action steps.",
+      "notes": {
+        "079B3E": "Select setup or completion test."
+      }
+    },
+    {
+      "at": "079B45",
+      "count": 7,
+      "m": 8,
+      "x": 8,
+      "role": "Part A sequence setup.",
+      "notes": {
+        "079B47": "Advance to step 2.",
+        "079B4B": "Reset linked positions from the selected group.",
+        "079B51": "Start the selected part sequence."
+      }
+    },
+    {
+      "at": "079B56",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Part A action steps.",
+      "notes": {
+        "079B58": "Select setup or completion test."
+      }
+    },
+    {
+      "at": "079B5F",
+      "count": 5,
+      "m": 8,
+      "x": 8,
+      "role": "Part A sequence setup.",
+      "notes": {
+        "079B61": "Advance to step 2.",
+        "079B65": "Start the selected part sequence."
+      }
+    },
+    {
+      "at": "079B6A",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Part A action steps.",
+      "notes": {
+        "079B6C": "Select setup or completion test."
+      }
+    },
+    {
+      "at": "079B73",
+      "count": 7,
+      "m": 8,
+      "x": 8,
+      "role": "Part A sequence setup.",
+      "notes": {
+        "079B75": "Advance to step 2.",
+        "079B79": "Reset linked positions from the selected group.",
+        "079B7F": "Start the selected part sequence."
+      }
+    },
+    {
+      "at": "079ADD",
+      "count": 10,
+      "m": 8,
+      "x": 8,
+      "role": "Part A acknowledges completion.",
+      "notes": {
+        "079ADD": "Advance sequence.",
+        "079AE5": "Compare current duration and status. Continue while unequal.",
+        "079AEB": "Clear command byte.",
+        "079AF0": "Set bit $04 in $1F53."
+      }
+    },
+    {
+      "at": "079B8D",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Part B lifecycle.",
+      "notes": {
+        "079B8F": "Index by even mode."
+      }
+    },
+    {
+      "at": "079B98",
+      "count": 7,
+      "m": 8,
+      "x": 8,
+      "role": "Part B setup.",
+      "notes": {
+        "079B9A": "Enter mode 2.",
+        "079BA2": "Select group 1.",
+        "079BA4": "Request 4 linked records via the group constructor."
+      }
+    },
+    {
+      "at": "079BA8",
+      "count": 5,
+      "m": 8,
+      "x": 8,
+      "role": "Part B defeat gate.",
+      "notes": {
+        "079BAB": "Process commands only while $1F5A is zero.",
+        "079BAF": "Otherwise enter mode 4."
+      }
+    },
+    {
+      "at": "079BB3",
+      "count": 13,
+      "m": 8,
+      "x": 8,
+      "role": "Part B active pass.",
+      "notes": {
+        "079BB3": "Read part B command.",
+        "079BB6": "Ignore a byte with bit 7 clear.",
+        "079BBA": "Reset the step and install the low seven bits.",
+        "079BBF": "Consume just the high bit.",
+        "079BC4": "Run the selected action during this same visit.",
+        "079BCC": "Add owner displacement to this part.",
+        "079BD1": "Propagate this part displacement to 4 records.",
+        "079BCA": "Bit 7 of $1F5B skips owner displacement."
+      }
+    },
+    {
+      "at": "079CAC",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Part B defeated.",
+      "notes": {
+        "079CAC": "Track the owner without checking $1F5B.",
+        "079CB1": "Propagate displacement to the group."
+      }
+    },
+    {
+      "at": "079BE9",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Part B idle.",
+      "notes": {
+        "079BE9": "No acknowledgement produced."
+      }
+    },
+    {
+      "at": "079BEA",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Part B action steps.",
+      "notes": {
+        "079BEC": "Select setup or completion test."
+      }
+    },
+    {
+      "at": "079BF3",
+      "count": 7,
+      "m": 8,
+      "x": 8,
+      "role": "Part B sequence setup.",
+      "notes": {
+        "079BF5": "Advance to step 2.",
+        "079BF9": "Reset linked positions from the selected group.",
+        "079BFF": "Start the selected part sequence."
+      }
+    },
+    {
+      "at": "079C1B",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Part B action steps.",
+      "notes": {
+        "079C1D": "Select setup or completion test."
+      }
+    },
+    {
+      "at": "079C24",
+      "count": 7,
+      "m": 8,
+      "x": 8,
+      "role": "Part B sequence setup.",
+      "notes": {
+        "079C26": "Advance to step 2.",
+        "079C2A": "Reset linked positions from the selected group.",
+        "079C30": "Start the selected part sequence."
+      }
+    },
+    {
+      "at": "079C35",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Part B action steps.",
+      "notes": {
+        "079C37": "Select setup or completion test."
+      }
+    },
+    {
+      "at": "079C3E",
+      "count": 5,
+      "m": 8,
+      "x": 8,
+      "role": "Part B sequence setup.",
+      "notes": {
+        "079C40": "Advance to step 2.",
+        "079C44": "Start the selected part sequence."
+      }
+    },
+    {
+      "at": "079C49",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Part B action steps.",
+      "notes": {
+        "079C4B": "Select setup or completion test."
+      }
+    },
+    {
+      "at": "079C52",
+      "count": 7,
+      "m": 8,
+      "x": 8,
+      "role": "Part B sequence setup.",
+      "notes": {
+        "079C54": "Advance to step 2.",
+        "079C58": "Reset linked positions from the selected group.",
+        "079C5E": "Start the selected part sequence."
+      }
+    },
+    {
+      "at": "079C63",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Part B action steps.",
+      "notes": {
+        "079C65": "Select setup or completion test."
+      }
+    },
+    {
+      "at": "079C6C",
+      "count": 7,
+      "m": 8,
+      "x": 8,
+      "role": "Part B sequence setup.",
+      "notes": {
+        "079C6E": "Advance to step 2.",
+        "079C72": "Reset linked positions from the selected group.",
+        "079C78": "Start the selected part sequence."
+      }
+    },
+    {
+      "at": "079C7D",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Part B action steps.",
+      "notes": {
+        "079C7F": "Select setup or completion test."
+      }
+    },
+    {
+      "at": "079C86",
+      "count": 5,
+      "m": 8,
+      "x": 8,
+      "role": "Part B sequence setup.",
+      "notes": {
+        "079C88": "Advance to step 2.",
+        "079C8C": "Start the selected part sequence."
+      }
+    },
+    {
+      "at": "079C91",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Part B action steps.",
+      "notes": {
+        "079C93": "Select setup or completion test."
+      }
+    },
+    {
+      "at": "079C9A",
+      "count": 7,
+      "m": 8,
+      "x": 8,
+      "role": "Part B sequence setup.",
+      "notes": {
+        "079C9C": "Advance to step 2.",
+        "079CA0": "Reset linked positions from the selected group.",
+        "079CA6": "Start the selected part sequence."
+      }
+    },
+    {
+      "at": "079C04",
+      "count": 10,
+      "m": 8,
+      "x": 8,
+      "role": "Part B acknowledges completion.",
+      "notes": {
+        "079C04": "Advance sequence.",
+        "079C0C": "Compare current duration and status. Continue while unequal.",
+        "079C12": "Clear command byte.",
+        "079C17": "Set bit $08 in $1F53."
+      }
+    },
+    {
+      "at": "079CB5",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Part C lifecycle.",
+      "notes": {
+        "079CB7": "Index by even mode."
+      }
+    },
+    {
+      "at": "079CC0",
+      "count": 6,
+      "m": 8,
+      "x": 8,
+      "role": "Part C setup.",
+      "notes": {
+        "079CC2": "Enter mode 2.",
+        "079CC8": "Select group 2.",
+        "079CCA": "Request 5 linked records via the group constructor."
+      }
+    },
+    {
+      "at": "079CCE",
+      "count": 5,
+      "m": 8,
+      "x": 8,
+      "role": "Part C defeat gate.",
+      "notes": {
+        "079CD1": "Process commands only while $1F5A is zero.",
+        "079CD5": "Otherwise enter mode 4."
+      }
+    },
+    {
+      "at": "079CD9",
+      "count": 11,
+      "m": 8,
+      "x": 8,
+      "role": "Part C active pass.",
+      "notes": {
+        "079CD9": "Read part C command.",
+        "079CDC": "Ignore a byte with bit 7 clear.",
+        "079CE0": "Reset the step and install the low seven bits.",
+        "079CE5": "Consume just the high bit.",
+        "079CEA": "Run the selected action during this same visit.",
+        "079CED": "Add owner displacement to this part.",
+        "079CF2": "Propagate this part displacement to 5 records."
+      }
+    },
+    {
+      "at": "079DF8",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Part C defeated.",
+      "notes": {
+        "079DF8": "Track the owner without checking $1F5B.",
+        "079DFD": "Propagate displacement to the group."
+      }
+    },
+    {
+      "at": "079D0E",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Part C idle.",
+      "notes": {
+        "079D0E": "No acknowledgement produced."
+      }
+    },
+    {
+      "at": "079D0F",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Part C action steps.",
+      "notes": {
+        "079D11": "Select setup or completion test."
+      }
+    },
+    {
+      "at": "079D18",
+      "count": 5,
+      "m": 8,
+      "x": 8,
+      "role": "Part C sequence setup.",
+      "notes": {
+        "079D1A": "Advance to step 2.",
+        "079D1E": "Start the selected part sequence."
+      }
+    },
+    {
+      "at": "079D3A",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Part C action steps.",
+      "notes": {
+        "079D3C": "Select setup or completion test."
+      }
+    },
+    {
+      "at": "079D43",
+      "count": 7,
+      "m": 8,
+      "x": 8,
+      "role": "Part C sequence setup.",
+      "notes": {
+        "079D45": "Advance to step 2.",
+        "079D49": "Reset linked positions from the selected group.",
+        "079D4F": "Start the selected part sequence."
+      }
+    },
+    {
+      "at": "079D54",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Part C action steps.",
+      "notes": {
+        "079D56": "Select setup or completion test."
+      }
+    },
+    {
+      "at": "079D5D",
+      "count": 11,
+      "m": 8,
+      "x": 8,
+      "role": "Part C sequence setup.",
+      "notes": {
+        "079D5F": "Advance to step 2.",
+        "079D63": "Reset linked positions from the selected group.",
+        "079D6D": "Action $14 keeps the first selector, $16 chooses the other.",
+        "079D71": "Start the selected part sequence."
+      }
+    },
+    {
+      "at": "079D76",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Part C action steps.",
+      "notes": {
+        "079D78": "Select setup or completion test."
+      }
+    },
+    {
+      "at": "079D7F",
+      "count": 7,
+      "m": 8,
+      "x": 8,
+      "role": "Part C sequence setup.",
+      "notes": {
+        "079D81": "Advance to step 2.",
+        "079D85": "Reset linked positions from the selected group.",
+        "079D8B": "Start the selected part sequence."
+      }
+    },
+    {
+      "at": "079D90",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Part C action steps.",
+      "notes": {
+        "079D92": "Select setup or completion test."
+      }
+    },
+    {
+      "at": "079D99",
+      "count": 7,
+      "m": 8,
+      "x": 8,
+      "role": "Part C sequence setup.",
+      "notes": {
+        "079D9B": "Advance to step 2.",
+        "079D9F": "Reset linked positions from the selected group.",
+        "079DA5": "Start the selected part sequence."
+      }
+    },
+    {
+      "at": "079DAA",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Part C action steps.",
+      "notes": {
+        "079DAC": "Select setup or completion test."
+      }
+    },
+    {
+      "at": "079DB3",
+      "count": 7,
+      "m": 8,
+      "x": 8,
+      "role": "Part C sequence setup.",
+      "notes": {
+        "079DB5": "Advance to step 2.",
+        "079DB9": "Reset linked positions from the selected group.",
+        "079DBF": "Start the selected part sequence."
+      }
+    },
+    {
+      "at": "079DC4",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Part C action steps.",
+      "notes": {
+        "079DC6": "Select setup or completion test."
+      }
+    },
+    {
+      "at": "079DCD",
+      "count": 7,
+      "m": 8,
+      "x": 8,
+      "role": "Part C sequence setup.",
+      "notes": {
+        "079DCF": "Advance to step 2.",
+        "079DD3": "Reset linked positions from the selected group.",
+        "079DD9": "Start the selected part sequence."
+      }
+    },
+    {
+      "at": "079DDE",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Part C action steps.",
+      "notes": {
+        "079DE0": "Select setup or completion test."
+      }
+    },
+    {
+      "at": "079DE7",
+      "count": 7,
+      "m": 8,
+      "x": 8,
+      "role": "Part C sequence setup.",
+      "notes": {
+        "079DE9": "Advance to step 2.",
+        "079DED": "Reset linked positions from the selected group.",
+        "079DF3": "Start the selected part sequence."
+      }
+    },
+    {
+      "at": "079D23",
+      "count": 10,
+      "m": 8,
+      "x": 8,
+      "role": "Part C acknowledges completion.",
+      "notes": {
+        "079D23": "Advance sequence.",
+        "079D2B": "Compare current duration and status. Continue while unequal.",
+        "079D31": "Clear command byte.",
+        "079D36": "Set bit $01 in $1F53."
+      }
+    },
+    {
+      "at": "079E01",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Part D lifecycle.",
+      "notes": {
+        "079E03": "Index by even mode."
+      }
+    },
+    {
+      "at": "079E0C",
+      "count": 7,
+      "m": 8,
+      "x": 8,
+      "role": "Part D setup.",
+      "notes": {
+        "079E0E": "Enter mode 2.",
+        "079E16": "Select group 3.",
+        "079E18": "Request 5 linked records via the group constructor."
+      }
+    },
+    {
+      "at": "079E1C",
+      "count": 5,
+      "m": 8,
+      "x": 8,
+      "role": "Part D defeat gate.",
+      "notes": {
+        "079E1F": "Process commands only while $1F5A is zero.",
+        "079E23": "Otherwise enter mode 4."
+      }
+    },
+    {
+      "at": "079E27",
+      "count": 11,
+      "m": 8,
+      "x": 8,
+      "role": "Part D active pass.",
+      "notes": {
+        "079E27": "Read part D command.",
+        "079E2A": "Ignore a byte with bit 7 clear.",
+        "079E2E": "Reset the step and install the low seven bits.",
+        "079E33": "Consume just the high bit.",
+        "079E38": "Run the selected action during this same visit.",
+        "079E3B": "Add owner displacement to this part.",
+        "079E40": "Propagate this part displacement to 5 records."
+      }
+    },
+    {
+      "at": "079F3E",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Part D defeated.",
+      "notes": {
+        "079F3E": "Track the owner without checking $1F5B.",
+        "079F43": "Propagate displacement to the group."
+      }
+    },
+    {
+      "at": "079E5C",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Part D idle.",
+      "notes": {
+        "079E5C": "No acknowledgement produced."
+      }
+    },
+    {
+      "at": "079E5D",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Part D action steps.",
+      "notes": {
+        "079E5F": "Select setup or completion test."
+      }
+    },
+    {
+      "at": "079E66",
+      "count": 5,
+      "m": 8,
+      "x": 8,
+      "role": "Part D sequence setup.",
+      "notes": {
+        "079E68": "Advance to step 2.",
+        "079E6C": "Start the selected part sequence."
+      }
+    },
+    {
+      "at": "079E88",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Part D action steps.",
+      "notes": {
+        "079E8A": "Select setup or completion test."
+      }
+    },
+    {
+      "at": "079E91",
+      "count": 7,
+      "m": 8,
+      "x": 8,
+      "role": "Part D sequence setup.",
+      "notes": {
+        "079E93": "Advance to step 2.",
+        "079E97": "Reset linked positions from the selected group.",
+        "079E9D": "Start the selected part sequence."
+      }
+    },
+    {
+      "at": "079EA2",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Part D action steps.",
+      "notes": {
+        "079EA4": "Select setup or completion test."
+      }
+    },
+    {
+      "at": "079EAB",
+      "count": 11,
+      "m": 8,
+      "x": 8,
+      "role": "Part D sequence setup.",
+      "notes": {
+        "079EAD": "Advance to step 2.",
+        "079EB1": "Reset linked positions from the selected group.",
+        "079EBB": "Action $14 keeps the first selector, $16 chooses the other.",
+        "079EBF": "Start the selected part sequence."
+      }
+    },
+    {
+      "at": "079EF0",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Part D action steps.",
+      "notes": {
+        "079EF2": "Select setup or completion test."
+      }
+    },
+    {
+      "at": "079EF9",
+      "count": 7,
+      "m": 8,
+      "x": 8,
+      "role": "Part D sequence setup.",
+      "notes": {
+        "079EFB": "Advance to step 2.",
+        "079EFF": "Reset linked positions from the selected group.",
+        "079F05": "Start the selected part sequence."
+      }
+    },
+    {
+      "at": "079F0A",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Part D action steps.",
+      "notes": {
+        "079F0C": "Select setup or completion test."
+      }
+    },
+    {
+      "at": "079F13",
+      "count": 7,
+      "m": 8,
+      "x": 8,
+      "role": "Part D sequence setup.",
+      "notes": {
+        "079F15": "Advance to step 2.",
+        "079F19": "Reset linked positions from the selected group.",
+        "079F1F": "Start the selected part sequence."
+      }
+    },
+    {
+      "at": "079F24",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Part D action steps.",
+      "notes": {
+        "079F26": "Select setup or completion test."
+      }
+    },
+    {
+      "at": "079F2D",
+      "count": 7,
+      "m": 8,
+      "x": 8,
+      "role": "Part D sequence setup.",
+      "notes": {
+        "079F2F": "Advance to step 2.",
+        "079F33": "Reset linked positions from the selected group.",
+        "079F39": "Start the selected part sequence."
+      }
+    },
+    {
+      "at": "079E71",
+      "count": 10,
+      "m": 8,
+      "x": 8,
+      "role": "Part D acknowledges completion.",
+      "notes": {
+        "079E71": "Advance sequence.",
+        "079E79": "Compare current duration and status. Continue while unequal.",
+        "079E7F": "Clear command byte.",
+        "079E84": "Set bit $02 in $1F53."
+      }
+    },
+    {
+      "at": "07A20E",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Part F lifecycle.",
+      "notes": {
+        "07A210": "Index by even mode."
+      }
+    },
+    {
+      "at": "07A219",
+      "count": 7,
+      "m": 8,
+      "x": 8,
+      "role": "Part F setup.",
+      "notes": {
+        "07A21B": "Enter mode 2.",
+        "07A223": "Select group 4.",
+        "07A225": "Request 2 linked records via the group constructor."
+      }
+    },
+    {
+      "at": "07A229",
+      "count": 5,
+      "m": 8,
+      "x": 8,
+      "role": "Part F defeat gate.",
+      "notes": {
+        "07A22C": "Process commands only while $1F5A is zero.",
+        "07A230": "Otherwise enter mode 4."
+      }
+    },
+    {
+      "at": "07A234",
+      "count": 11,
+      "m": 8,
+      "x": 8,
+      "role": "Part F active pass.",
+      "notes": {
+        "07A234": "Read part F command.",
+        "07A237": "Ignore a byte with bit 7 clear.",
+        "07A23B": "Reset the step and install the low seven bits.",
+        "07A240": "Consume just the high bit.",
+        "07A245": "Run the selected action during this same visit.",
+        "07A248": "Add owner displacement to this part.",
+        "07A24D": "Propagate this part displacement to 2 records."
+      }
+    },
+    {
+      "at": "07A2CA",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Part F defeated.",
+      "notes": {
+        "07A2CA": "Track the owner without checking $1F5B.",
+        "07A2CF": "Propagate displacement to the group."
+      }
+    },
+    {
+      "at": "07A269",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Part F idle.",
+      "notes": {
+        "07A269": "No acknowledgement produced."
+      }
+    },
+    {
+      "at": "07A29C",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Part F action steps.",
+      "notes": {
+        "07A29E": "Select setup or completion test."
+      }
+    },
+    {
+      "at": "07A2A5",
+      "count": 5,
+      "m": 8,
+      "x": 8,
+      "role": "Part F sequence setup.",
+      "notes": {
+        "07A2A7": "Advance to step 2.",
+        "07A2AB": "Start the selected part sequence."
+      }
+    },
+    {
+      "at": "07A2B0",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Part F action steps.",
+      "notes": {
+        "07A2B2": "Select setup or completion test."
+      }
+    },
+    {
+      "at": "07A2B9",
+      "count": 7,
+      "m": 8,
+      "x": 8,
+      "role": "Part F sequence setup.",
+      "notes": {
+        "07A2BB": "Advance to step 2.",
+        "07A2BF": "Reset linked positions from the selected group.",
+        "07A2C5": "Start the selected part sequence."
+      }
+    },
+    {
+      "at": "07A285",
+      "count": 10,
+      "m": 8,
+      "x": 8,
+      "role": "Part F acknowledges completion.",
+      "notes": {
+        "07A285": "Advance sequence.",
+        "07A28D": "Compare current duration and status. Continue while unequal.",
+        "07A293": "Clear command byte.",
+        "07A298": "Set bit $20 in $1F53."
+      }
+    },
+    {
+      "at": "079EC4",
+      "count": 8,
+      "m": 8,
+      "x": 8,
+      "role": "Part D action $10.",
+      "notes": {
+        "079EC6": "Use nonzero step directly as the wait condition.",
+        "079ECC": "Reset linked positions.",
+        "079ED2": "Select the sequence."
+      }
+    },
+    {
+      "at": "079ED7",
+      "count": 11,
+      "m": 8,
+      "x": 8,
+      "role": "Part D alternate completion test.",
+      "notes": {
+        "079ED7": "Advance sequence.",
+        "079EDD": "Use only the low nibble of status +$19.",
+        "079EE7": "Clear D command.",
+        "079EEC": "Set bit 1."
+      }
+    },
+    {
+      "at": "07A26A",
+      "count": 12,
+      "m": 8,
+      "x": 8,
+      "role": "Part F actions $14 and $16.",
+      "notes": {
+        "07A26C": "Nonzero step polls completion.",
+        "07A272": "Reset group 4.",
+        "07A27C": "Select $20 for $14, otherwise $21.",
+        "07A280": "Start sequence."
+      }
+    },
+    {
+      "at": "08C7B1",
+      "count": 30,
+      "m": 8,
+      "x": 8,
+      "role": "Build a secondary group from selector A.",
+      "notes": {
+        "08C7B5": "Switch to bank $06.",
+        "08C7BC": "Store twice the group selector.",
+        "08C7C6": "All five callers clear +$16. The first word of $06:A15D is offset 2.",
+        "08C7CE": "Second offset is relative to $06:A15D.",
+        "08C7D2": "Byte count followed by nine-byte slot specifications.",
+        "08C7E1": "Keep the starting byte index in the role.",
+        "08C7EC": "Each record begins with a pool-table byte offset.",
+        "08C7ED": "Returns A8 X16. Z reports success."
+      }
+    },
+    {
+      "at": "08C7F1",
+      "count": 45,
+      "m": 8,
+      "x": 16,
+      "role": "Create one secondary and append its link.",
+      "notes": {
+        "08C7F1": "Roll back on failed slot search.",
+        "08C7F8": "The link array permits offsets through $3E.",
+        "08C806": "Store child ID from record byte 1.",
+        "08C80D": "Subtype is record byte 2.",
+        "08C816": "Combine byte 3 with inherited attributes.",
+        "08C81D": "Byte 4 becomes child +$12.",
+        "08C82A": "Signed word at +5 added to role X.",
+        "08C835": "Signed word at +7 added to role Y.",
+        "08C844": "Increment link cursor twice with A16.",
+        "08C84B": "Append child direct-page word at $7F:BE00 plus the old offset.",
+        "08C852": "Repeat for remaining records.",
+        "08C855": "Restore caller widths."
+      }
+    },
+    {
+      "at": "08C856",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Group setup return.",
+      "notes": {
+        "08C856": "Byte registers restored."
+      }
+    },
+    {
+      "at": "08C857",
+      "count": 1,
+      "m": 8,
+      "x": 16,
+      "role": "Group failure.",
+      "notes": {
+        "08C857": "Clear only records already registered by this group. Returns A8 X8."
+      }
+    },
+    {
+      "at": "08C85A",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Restore group cursor.",
+      "notes": {
+        "08C85C": "Restore low cursor from the role. No change to the owner allocation loop."
+      }
+    },
+    {
+      "at": "08C8D1",
+      "count": 13,
+      "m": 8,
+      "x": 16,
+      "role": "Rollback of the current group.",
+      "notes": {
+        "08C8D8": "Start at the saved index.",
+        "08C8E1": "Stop at the current end.",
+        "08C8E8": "Clear the occupation and mode word without clearing the vector cell.",
+        "08C8F1": "Advance by two."
+      }
+    },
+    {
+      "at": "08C8F3",
+      "count": 2,
+      "m": 16,
+      "x": 16,
+      "role": "Rollback exit.",
+      "notes": {
+        "08C8F3": "Return in byte modes."
+      }
+    },
+    {
+      "at": "08C8F6",
+      "count": 26,
+      "m": 8,
+      "x": 8,
+      "role": "Propagate part displacement to its fixed number of secondary slots.",
+      "notes": {
+        "08C8FC": "A supplies the link count.",
+        "08C905": "Use a word from the vector without checking ownership here.",
+        "08C90D": "Subtract the first-level role X snapshot.",
+        "08C913": "Apply the resulting displacement to the secondary.",
+        "08C91F": "Apply Y displacement.",
+        "08C927": "Advance X by two and repeat until count expires."
+      }
+    },
+    {
+      "at": "08C92A",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Group propagation return.",
+      "notes": {
+        "08C92A": "Caller modes restored."
+      }
+    },
+    {
+      "at": "00DA70",
+      "count": 2,
+      "m": 16,
+      "x": 16,
+      "role": "Pool selection from record byte zero.",
+      "notes": {
+        "00DA72": "The observed groups use offsets 2 and 6."
+      }
+    },
+    {
+      "at": "00DA97",
+      "count": 13,
+      "m": 8,
+      "x": 8,
+      "role": "Forty small slots.",
+      "notes": {
+        "00DA9C": "Both occupation and mode must be clear.",
+        "00DAA3": "Stride 32.",
+        "00DAA7": "Stop at exclusive end $1D18.",
+        "00DAAE": "Return nonzero on failure.",
+        "00DA97": "Direct entry uses byte registers. Pool table entry may already be A16 X16. REP normalizes both paths."
+      }
+    },
+    {
+      "at": "00DAE5",
+      "count": 13,
+      "m": 8,
+      "x": 16,
+      "role": "Fifteen enemy slots.",
+      "notes": {
+        "00DAEA": "Read occupation and mode together.",
+        "00DAF1": "Stride 64.",
+        "00DAF5": "Stop before $10D8.",
+        "00DAFC": "Return nonzero on failure.",
+        "00DAE5": "Outer loop enters A8 X16. The group table also reaches this REP in A16 X16."
+      }
+    },
+    {
+      "at": "00DAFF",
+      "count": 2,
+      "m": 16,
+      "x": 16,
+      "role": "Successful slot search.",
+      "notes": {
+        "00DAFF": "Z set, accumulator narrow and X still a full slot address."
+      }
+    },
+    {
+      "at": "80D008",
+      "count": 19,
+      "m": 8,
+      "x": 8,
+      "role": "Small-slot dispatch.",
+      "notes": {
+        "80D00D": "Use current slot as direct page.",
+        "80D01A": "Double small ID.",
+        "80D01C": "Select a local bridge from $F653.",
+        "80D022": "Advance by 32 bytes."
+      }
+    },
+    {
+      "at": "80F6E0",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Small secondary bridge.",
+      "notes": {
+        "80F6E0": "Enter small secondary controller."
+      }
+    },
+    {
+      "at": "80F768",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Opening handshake bridge.",
+      "notes": {
+        "80F768": "Enter opening handshake controller."
+      }
+    },
+    {
+      "at": "80FCA9",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Contact secondary bridge.",
+      "notes": {
+        "80FCA9": "Enter contact secondary controller."
+      }
+    },
+    {
+      "at": "01E560",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Small $01 lifecycle.",
+      "notes": {
+        "01E562": "Three mode words."
+      }
+    },
+    {
+      "at": "01E56B",
+      "count": 11,
+      "m": 8,
+      "x": 8,
+      "role": "Initialize small secondary.",
+      "notes": {
+        "01E573": "Clear both velocity words.",
+        "01E57D": "Select using parameter 0, 1 or 2.",
+        "01E580": "Initialize sequence."
+      }
+    },
+    {
+      "at": "01E584",
+      "count": 8,
+      "m": 8,
+      "x": 8,
+      "role": "Observe defeat.",
+      "notes": {
+        "01E587": "Zero allows normal movement.",
+        "01E58B": "Nonzero enters mode 4."
+      }
+    },
+    {
+      "at": "01E594",
+      "count": 5,
+      "m": 8,
+      "x": 8,
+      "role": "Bounded movement.",
+      "notes": {
+        "01E598": "Consume a remaining update.",
+        "01E59A": "Integrate.",
+        "01E59E": "Common visibility path."
+      }
+    },
+    {
+      "at": "01E5A2",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Small secondary defeat.",
+      "notes": {
+        "01E5A4": "Dispatch by action."
+      }
+    },
+    {
+      "at": "01E5AD",
+      "count": 48,
+      "m": 8,
+      "x": 8,
+      "role": "Reuse the completion byte after defeat.",
+      "notes": {
+        "01E5B0": "Bit 6 must be set.",
+        "01E5B4": "Draw a position relative to camera X.",
+        "01E5CF": "A busy transition defers it.",
+        "01E5E5": "Use $1F53 as an index after the owner cleared it.",
+        "01E5F3": "Consume another random value.",
+        "01E601": "Start secondary sequence.",
+        "01E605": "Increment the shared defeat index, formerly the fight mask.",
+        "01E60C": "Consume a velocity draw."
+      }
+    },
+    {
+      "at": "01B8EF",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "Enemy $0F endpoint dispatch.",
+      "notes": {
+        "01B8F1": "Ignore the sign bit when selecting a handler.",
+        "01B8F4": "Offsets zero and two."
+      }
+    },
+    {
+      "at": "01B8FB",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Contact secondary mode.",
+      "notes": {
+        "01B8FD": "Use mode as byte offset."
+      }
+    },
+    {
+      "at": "01B906",
+      "count": 14,
+      "m": 8,
+      "x": 8,
+      "role": "C and D secondary setup.",
+      "notes": {
+        "01B90F": "Contact geometry $C2C6.",
+        "01B917": "Two HP and two contact damage.",
+        "01B921": "Start sequence."
+      }
+    },
+    {
+      "at": "01B925",
+      "count": 8,
+      "m": 8,
+      "x": 8,
+      "role": "C and D defeat gate.",
+      "notes": {
+        "01B928": "Zero enables contact.",
+        "01B92C": "Nonzero sets mode 4."
+      }
+    },
+    {
+      "at": "01B936",
+      "count": 16,
+      "m": 8,
+      "x": 8,
+      "role": "C and D secondary contact.",
+      "notes": {
+        "01B93C": "Integrate if remaining motion is nonzero.",
+        "01B942": "Negative status skips both hit checks.",
+        "01B944": "Weapon service.",
+        "01B948": "Player contact.",
+        "01B950": "Also require status bit 6 for action 2.",
+        "01B958": "Select idle or contact response.",
+        "01B95B": "Visibility service."
+      }
+    },
+    {
+      "at": "01BA68",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "A and B gate modes.",
+      "notes": {
+        "01BA6A": "Dispatch by mode."
+      }
+    },
+    {
+      "at": "01BA73",
+      "count": 14,
+      "m": 8,
+      "x": 8,
+      "role": "A and B gate setup.",
+      "notes": {
+        "01BA7C": "Geometry $C2CA.",
+        "01BA84": "Two HP and two contact damage.",
+        "01BA8E": "Select sequence 5."
+      }
+    },
+    {
+      "at": "01BA92",
+      "count": 8,
+      "m": 8,
+      "x": 8,
+      "role": "A and B defeat gate.",
+      "notes": {
+        "01BA95": "Zero enables the low gate bits.",
+        "01BA99": "Otherwise set mode 4."
+      }
+    },
+    {
+      "at": "01BAA3",
+      "count": 5,
+      "m": 8,
+      "x": 8,
+      "role": "Endpoint motion.",
+      "notes": {
+        "01BAA9": "Move before testing the shared byte."
+      }
+    },
+    {
+      "at": "01BAAF",
+      "count": 14,
+      "m": 8,
+      "x": 8,
+      "role": "Interpret the two low gate bits separately.",
+      "notes": {
+        "01BAB5": "Parameter $02 selects bit 0 and $82 selects bit 1.",
+        "01BAB9": "Test $1F5B with the selected mask.",
+        "01BAC4": "Run endpoint action.",
+        "01BAC7": "Weapon service.",
+        "01BACB": "Player contact.",
+        "01BACF": "Draw service."
+      }
+    },
+    {
+      "at": "01BAD7",
+      "count": 12,
+      "m": 8,
+      "x": 8,
+      "role": "Each endpoint independently releases a gate bit.",
+      "notes": {
+        "01BAD7": "Advance sequence.",
+        "01BADD": "Bit 7 marks completion.",
+        "01BAE7": "Clear only bit 0 or bit 1 of $1F5B using the parameter sign.",
+        "01BAEE": "Restart idle sequence."
+      }
+    },
+    {
+      "at": "079F47",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Damageable $0A role lifecycle.",
+      "notes": {
+        "079F49": "Separate target with its own health."
+      }
+    },
+    {
+      "at": "079F52",
+      "count": 35,
+      "m": 8,
+      "x": 8,
+      "role": "Target setup and opening child.",
+      "notes": {
+        "079F52": "Initialize common enemy state.",
+        "079F5D": "Subtract 103 pixels from the starting Y.",
+        "079F67": "Select $06:C2BA for geometry.",
+        "079F6D": "Initial response class 3.",
+        "079F75": "32 actual HP independent of the opening meter.",
+        "079F79": "Contact damage 2.",
+        "079F89": "Save attributes.",
+        "079F93": "Request a small $1D record.",
+        "079F9C": "Select idle sequence."
+      }
+    },
+    {
+      "at": "079FA0",
+      "count": 20,
+      "m": 8,
+      "x": 8,
+      "role": "Command, owner displacement, then weapon test.",
+      "notes": {
+        "079FA3": "Bit 7 of $1F58 indicates a new command.",
+        "079FA7": "Set action and reset step.",
+        "079FAC": "Consume just bit 7.",
+        "079FB1": "Use eleven-word target table.",
+        "079FB4": "Apply integer owner displacement.",
+        "079FB7": "Weapon service tested before player contact.",
+        "079FBB": "Zero skips hit handling.",
+        "079FBD": "Positive means nonlethal.",
+        "079FC1": "Negative result stores 2 in $1F5A for the owner and secondaries.",
+        "079FC6": "Enter local defeat and clear action.",
+        "079FCC": "Submit command before common tail."
+      }
+    },
+    {
+      "at": "079FD2",
+      "count": 12,
+      "m": 8,
+      "x": 8,
+      "role": "Surviving target hit.",
+      "notes": {
+        "079FD4": "Arm 60-count recovery.",
+        "079FD8": "Change response class to 5.",
+        "079FDC": "Request hit feedback.",
+        "079FE4": "Ordinary actions reach the first decrement immediately.",
+        "079FE8": "Action $14 changes its private phase to 2 and skips this decrement and contact."
+      }
+    },
+    {
+      "at": "079FEC",
+      "count": 8,
+      "m": 8,
+      "x": 8,
+      "role": "Recovery and parity.",
+      "notes": {
+        "079FEE": "No recovery goes directly to contact.",
+        "079FF4": "Even logic count clears selected attributes.",
+        "079FF8": "Odd restores the saved byte."
+      }
+    },
+    {
+      "at": "079FFC",
+      "count": 15,
+      "m": 8,
+      "x": 8,
+      "role": "End hit recovery and present target.",
+      "notes": {
+        "079FFE": "Clear bits 1 through 3.",
+        "07A000": "Spend one recovery tick.",
+        "07A00A": "Restore response 3 at zero.",
+        "07A00C": "Player contact test.",
+        "07A010": "Update shared state.",
+        "07A01A": "Replace upper two attribute bits with the local direction mask.",
+        "07A01C": "Use large draw window."
+      }
+    },
+    {
+      "at": "07A036",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Target idle.",
+      "notes": {
+        "07A036": "No completion bit produced."
+      }
+    },
+    {
+      "at": "07A037",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Action $14 private phase.",
+      "notes": {
+        "07A039": "This action uses +$35 separately from the action step."
+      }
+    },
+    {
+      "at": "07A044",
+      "count": 5,
+      "m": 8,
+      "x": 8,
+      "role": "Enter vulnerability window.",
+      "notes": {
+        "07A046": "Select phase 6.",
+        "07A04A": "Initialize 60. No decrement on entry."
+      }
+    },
+    {
+      "at": "07A04D",
+      "count": 9,
+      "m": 8,
+      "x": 8,
+      "role": "Normal timeout.",
+      "notes": {
+        "07A04F": "Spend 60 further visits if no qualifying hit.",
+        "07A055": "Clear request.",
+        "07A05A": "Acknowledge with $10.",
+        "07A05D": "Reset private phase."
+      }
+    },
+    {
+      "at": "07A060",
+      "count": 26,
+      "m": 8,
+      "x": 8,
+      "role": "Hit inside the window triggers a directional response.",
+      "notes": {
+        "07A06E": "Post $94 to C, D and F by default.",
+        "07A07B": "Player at or right retains $94 and velocity -1.",
+        "07A085": "Left replaces all three requests with $96.",
+        "07A08F": "Store the signed horizontal word.",
+        "07A095": "Set reversal timer to 16.",
+        "07A099": "Select response sequence."
+      }
+    },
+    {
+      "at": "07A09E",
+      "count": 27,
+      "m": 8,
+      "x": 8,
+      "role": "Completion check precedes advance and movement.",
+      "notes": {
+        "07A0A0": "Nonnegative status skips completion.",
+        "07A0AB": "Signal target completion.",
+        "07A0B9": "Copy owner X before the common tail.",
+        "07A0BF": "Reset target sequence.",
+        "07A0C3": "Advance even on the completion path.",
+        "07A0C7": "Decrement reversal timer.",
+        "07A0D3": "Negate speed on zero.",
+        "07A0D7": "Move X before the caller adds any owner delta."
+      }
+    },
+    {
+      "at": "07A0DC",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Target action $0C.",
+      "notes": {
+        "07A0DE": "Two steps."
+      }
+    },
+    {
+      "at": "07A0E5",
+      "count": 5,
+      "m": 8,
+      "x": 8,
+      "role": "Sequence entry.",
+      "notes": {
+        "07A0EB": "Choose sequence 6."
+      }
+    },
+    {
+      "at": "07A0F0",
+      "count": 9,
+      "m": 8,
+      "x": 8,
+      "role": "Report sequence end.",
+      "notes": {
+        "07A0F2": "Test the prior status before advancing.",
+        "07A0FD": "Acknowledge on negative status.",
+        "07A100": "Advance after the check."
+      }
+    },
+    {
+      "at": "07A105",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Target action 4.",
+      "notes": {
+        "07A107": "Two steps with the same completion path."
+      }
+    },
+    {
+      "at": "07A10E",
+      "count": 9,
+      "m": 8,
+      "x": 8,
+      "role": "Change the tracked actor.",
+      "notes": {
+        "07A114": "Select sequence 2.",
+        "07A11B": "Replace owner address in $1F1F with the damageable slot."
+      }
+    },
+    {
+      "at": "07A121",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Target defeat.",
+      "notes": {
+        "07A123": "Three actions."
+      }
+    },
+    {
+      "at": "07A12C",
+      "count": 34,
+      "m": 8,
+      "x": 8,
+      "role": "Wait for global bit 6.",
+      "notes": {
+        "07A12F": "Without bit 6 stay attached.",
+        "07A133": "Draw a random X within the camera band.",
+        "07A147": "Start 32 pixels above camera Y.",
+        "07A14E": "Busy transition defers release after this draw.",
+        "07A160": "Select detached sequence.",
+        "07A164": "Update shared state.",
+        "07A16C": "Second draw.",
+        "07A174": "Upward speed is the low three bits without XBA.",
+        "07A179": "Gravity is 64."
+      }
+    },
+    {
+      "at": "07A17E",
+      "count": 8,
+      "m": 8,
+      "x": 8,
+      "role": "Target still linked.",
+      "notes": {
+        "07A185": "Bit 7 selects an attribute pulse.",
+        "07A18B": "Follow the moving owner.",
+        "07A18E": "Visibility test."
+      }
+    },
+    {
+      "at": "07A192",
+      "count": 32,
+      "m": 8,
+      "x": 8,
+      "role": "Detached motion.",
+      "notes": {
+        "07A195": "Wait until the owner finishes reducing $00CB.",
+        "07A197": "Move and accelerate.",
+        "07A1AA": "Require Y strictly above $05B0 numerically.",
+        "07A1AE": "Choose a lateral velocity.",
+        "07A1BA": "Signed speeds range from -4 to +3 pixels per update.",
+        "07A1BF": "Upward bounce of five pixels per update.",
+        "07A1C9": "Impact command.",
+        "07A1CF": "Feedback request.",
+        "07A1D9": "Skip presentation on even counts.",
+        "07A1DB": "Visibility test."
+      }
+    },
+    {
+      "at": "07A1DF",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Visibility skip.",
+      "notes": {
+        "07A1DF": "Keep slot active."
+      }
+    },
+    {
+      "at": "07A1E0",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Retirement gate.",
+      "notes": {
+        "07A1E2": "Keep moving if +$0E is nonzero.",
+        "07A1E4": "Otherwise free the record."
+      }
+    },
+    {
+      "at": "07A1E8",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Subsequent detached motion.",
+      "notes": {
+        "07A1E8": "Integrate before the parity check."
+      }
+    },
+    {
+      "at": "07A1EE",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Opening request.",
+      "notes": {
+        "07A1EE": "Search the small pool. Return A8 X16."
+      }
+    },
+    {
+      "at": "07A1F2",
+      "count": 12,
+      "m": 8,
+      "x": 16,
+      "role": "Create the opening handshake record.",
+      "notes": {
+        "07A1F2": "Failure skips creation. No retry in this path.",
+        "07A1F9": "Use small ID $1D.",
+        "07A204": "Link the opening child to the damageable target.",
+        "07A207": "Copy integer coordinates.",
+        "07A20B": "Normalize both widths on either path."
+      }
+    },
+    {
+      "at": "02E309",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Small $1D lifecycle.",
+      "notes": {
+        "02E30B": "Dispatch using mode in bank $02."
+      }
+    },
+    {
+      "at": "02E314",
+      "count": 8,
+      "m": 8,
+      "x": 8,
+      "role": "Opening child setup.",
+      "notes": {
+        "02E316": "Select active mode.",
+        "02E322": "Set initial sequence."
+      }
+    },
+    {
+      "at": "02E326",
+      "count": 8,
+      "m": 8,
+      "x": 8,
+      "role": "Child active.",
+      "notes": {
+        "02E32A": "Copy target attributes.",
+        "02E333": "Dispatch using the child action.",
+        "02E336": "Use the large draw window."
+      }
+    },
+    {
+      "at": "02E33E",
+      "count": 12,
+      "m": 8,
+      "x": 8,
+      "role": "Acquire the opening request.",
+      "notes": {
+        "02E345": "Copy target integer X.",
+        "02E34A": "Copy target Y.",
+        "02E351": "Any nonzero $1F5C moves to action 2."
+      }
+    },
+    {
+      "at": "02E358",
+      "count": 19,
+      "m": 8,
+      "x": 8,
+      "role": "Acknowledge the opening.",
+      "notes": {
+        "02E35A": "Sequence bit 6 gates an optional request.",
+        "02E364": "Issue only when the extra condition also passes.",
+        "02E36A": "Wait for bit 7.",
+        "02E36E": "Queue self removal.",
+        "02E372": "Set the value 2 required by owner action $16.",
+        "02E37B": "Change target +$12 to 4.",
+        "02E380": "Advance sequence after testing."
+      }
+    },
+    {
+      "at": "02E385",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Opening child removal.",
+      "notes": {
+        "02E385": "Free without resetting the stage marker."
+      }
+    },
+    {
+      "at": "80D1C1",
+      "count": 16,
+      "m": 8,
+      "x": 8,
+      "role": "Order of visits in the ordinary enemy pass.",
+      "notes": {
+        "80D1C6": "Start at slot $0D18 and set D for each visit.",
+        "80D1CD": "Dispatch only occupied records with A8 and X8.",
+        "80D1D3": "The pass can change while processing a slot.",
+        "80D1D8": "Advance by $40 in ascending address order. A child in a lower slot waits for another sweep."
+      }
+    },
+    {
+      "at": "00D6E5",
+      "count": 12,
+      "m": 8,
+      "x": 16,
+      "role": "Reader for the tracked HP actor.",
+      "notes": {
+        "00D6E5": "Use the published 16-bit direct page as slot identity.",
+        "00D6E8": "Zero address suppresses tracking.",
+        "00D6F7": "Read the even mode byte.",
+        "00D6FB": "Select the local reader via the word table."
+      }
+    },
+    {
+      "at": "00D73D",
+      "count": 8,
+      "m": 8,
+      "x": 16,
+      "role": "Use the selected actor health byte.",
+      "notes": {
+        "00D73D": "Y16 indexes the current HP source.",
+        "00D745": "Set bit 7 on the selected +$27.",
+        "00D748": "Separate entry for tracking mode 2.",
+        "00D74E": "An update with bit 7 set consumes the low seven bits.",
+        "00D750": "Otherwise return."
+      }
+    },
+    {
+      "at": "00D753",
+      "count": 2,
+      "m": 8,
+      "x": 16,
+      "role": "Read the low seven bits.",
+      "notes": {
+        "00D753": "Use a 7-bit value from the owner or target."
+      }
+    },
+    {
+      "at": "008036",
+      "count": 4,
+      "m": 16,
+      "x": 16,
+      "role": "Default absolute data bank.",
+      "notes": {
+        "008036": "Return to byte widths.",
+        "00803B": "Install bank $06 for subsequent absolute data references."
+      }
+    }
+  ],
+  "fields": [
+    {
+      "base": "Bank $08 motion records",
+      "offset": "+$00",
+      "size": 1,
+      "meaning": "Duration in controller visits, decremented in the waiting path. A zero initial byte wraps to 255 on DEC.",
+      "refs": [
+        "07A34A",
+        "079573",
+        "07969B"
+      ]
+    },
+    {
+      "base": "Bank $08 motion records",
+      "offset": "+$04",
+      "size": 2,
+      "meaning": "Signed 8.8 horizontal speed. Actions 4 and $0A negate it after loading.",
+      "refs": [
+        "07A354",
+        "07A356",
+        "07A373"
+      ]
+    },
+    {
+      "base": "Bank $08 motion records",
+      "offset": "+$06",
+      "size": 2,
+      "meaning": "Signed 8.8 upward speed. The next record starts $23 bytes after this record base.",
+      "refs": [
+        "07A35A",
+        "07A35C",
+        "07A366"
+      ]
+    },
+    {
+      "base": "Type 3 $0E slot",
+      "offset": "+$00",
+      "size": 1,
+      "meaning": "Occupation. A free flag and zero lifecycle form a free word.",
+      "refs": [
+        "0793FE"
+      ]
+    },
+    {
+      "base": "Type 3 $0E slot",
+      "offset": "+$01",
+      "size": 1,
+      "meaning": "Even lifecycle mode, owner offsets 0 through $0C.",
+      "refs": [
+        "07933C",
+        "079351",
+        "079386",
+        "0793E2",
+        "0793E7",
+        "0793EC",
+        "07944D"
+      ]
+    },
+    {
+      "base": "Type 3 $0E slot",
+      "offset": "+$02",
+      "size": 1,
+      "meaning": "Action offset. Separate tables for ordinary control, linked roles and defeat.",
+      "refs": [
+        "079457",
+        "07989D",
+        "07A2D3"
+      ]
+    },
+    {
+      "base": "Type 3 $0E slot",
+      "offset": "+$03",
+      "size": 1,
+      "meaning": "Nested step. Some handlers merely test for zero. Table-dispatched ones use even byte offsets.",
+      "refs": [
+        "07A2D5",
+        "0794C7",
+        "0794E5",
+        "07957B"
+      ]
+    },
+    {
+      "base": "Type 3 $0E slot",
+      "offset": "+$04",
+      "size": 3,
+      "meaning": "X, fractional byte then unsigned integer word. The follower copies only integer displacement.",
+      "refs": [
+        "079675",
+        "0793AF",
+        "07A2E7"
+      ]
+    },
+    {
+      "base": "Type 3 $0E slot",
+      "offset": "+$07",
+      "size": 3,
+      "meaning": "Y, fractional byte then integer word.",
+      "refs": [
+        "0793B4",
+        "07A2F3"
+      ]
+    },
+    {
+      "base": "Type 3 $0E slot",
+      "offset": "+$0A",
+      "size": 1,
+      "meaning": "ID $0E on owner and all six immediate children.",
+      "refs": [
+        "80D221",
+        "079403"
+      ]
+    },
+    {
+      "base": "Type 3 $0E slot",
+      "offset": "+$0B",
+      "size": 1,
+      "meaning": "Unscaled byte offset. Zero selects owner. Roles A, B, C, D, target and F use offsets $02, $04, $06, $08, $0A and $0C respectively. The part letters are local labels for this review.",
+      "refs": [
+        "079329",
+        "079408"
+      ]
+    },
+    {
+      "base": "Immediate child",
+      "offset": "+$0C",
+      "size": 2,
+      "meaning": "Raw owner slot address used for integer follow. No generation check in that helper.",
+      "refs": [
+        "079418",
+        "07A2DB"
+      ]
+    },
+    {
+      "base": "Type 3 $0E slot",
+      "offset": "+$11",
+      "size": 1,
+      "meaning": "Attribute copy on initial allocation.",
+      "refs": [
+        "079410",
+        "079412"
+      ]
+    },
+    {
+      "base": "Type 3 $0E slot",
+      "offset": "+$18",
+      "size": 1,
+      "meaning": "Additional byte inherited on initial allocation.",
+      "refs": [
+        "07940B",
+        "07940D"
+      ]
+    },
+    {
+      "base": "Owner subtype zero",
+      "offset": "+$1A",
+      "size": 2,
+      "meaning": "Horizontal 8.8 velocity. The launch path swaps bytes after six arithmetic shifts.",
+      "refs": [
+        "07A356",
+        "07A373",
+        "079609"
+      ]
+    },
+    {
+      "base": "Owner subtype zero",
+      "offset": "+$1C",
+      "size": 2,
+      "meaning": "Upward 8.8 speed. The movement helper subtracts it from Y.",
+      "refs": [
+        "07A35C",
+        "07960E",
+        "07962B"
+      ]
+    },
+    {
+      "base": "Owner subtype zero",
+      "offset": "+$1E",
+      "size": 1,
+      "meaning": "Vertical speed reduction 64 subpixels per movement update.",
+      "refs": [
+        "07943B"
+      ]
+    },
+    {
+      "base": "Type 3 $0E slot",
+      "offset": "+$22",
+      "size": 4,
+      "meaning": "Pre-update integer X then Y. A follower reads these through its owner address.",
+      "refs": [
+        "80D215",
+        "80D219",
+        "07A2E1",
+        "07A2EC"
+      ]
+    },
+    {
+      "base": "Owner subtype zero",
+      "offset": "+$27",
+      "size": 1,
+      "meaning": "Opening meter, low seven bits counted to 32 and bit 7 marked on each increment.",
+      "refs": [
+        "07943D",
+        "07949A",
+        "0794BA"
+      ]
+    },
+    {
+      "base": "Owner subtype zero",
+      "offset": "+$2B",
+      "size": 1,
+      "meaning": "Boundary bits 1 right, 2 left, 4 floor. The OR writes are word wide with zero high mask.",
+      "refs": [
+        "07A2F9",
+        "07A30F",
+        "07A324",
+        "07A339"
+      ]
+    },
+    {
+      "base": "Owner subtype zero",
+      "offset": "+$33",
+      "size": 1,
+      "meaning": "Mode-specific delay or motion record duration. Defeat temporarily reuses it for the pulse countdown.",
+      "refs": [
+        "0793D0",
+        "07A34C",
+        "079936"
+      ]
+    },
+    {
+      "base": "Owner subtype zero",
+      "offset": "+$34",
+      "size": 2,
+      "meaning": "Motion cursor in bank $08. During defeat the first byte becomes pulse spacing.",
+      "refs": [
+        "079548",
+        "07A34A",
+        "07A366",
+        "0798F8",
+        "079946"
+      ]
+    },
+    {
+      "base": "Owner subtype zero",
+      "offset": "+$36",
+      "size": 1,
+      "meaning": "Next action after 6. Zero selects $0C, otherwise use the stored offset.",
+      "refs": [
+        "079435",
+        "07968D",
+        "0797AF",
+        "079835"
+      ]
+    },
+    {
+      "base": "Owner subtype zero",
+      "offset": "+$37",
+      "size": 2,
+      "meaning": "Defeat radius, tested before expansion.",
+      "refs": [
+        "0799A7",
+        "0799BF",
+        "0799D3",
+        "079A10"
+      ]
+    },
+    {
+      "base": "Owner subtype zero",
+      "offset": "+$39",
+      "size": 2,
+      "meaning": "Growth rate starts at one and increases by two to 16.",
+      "refs": [
+        "0799AC",
+        "079A06",
+        "079A20"
+      ]
+    },
+    {
+      "base": "Owner subtype zero",
+      "offset": "+$3B",
+      "size": 2,
+      "meaning": "Relative X clamped to 0..255 at the end of parity pulses.",
+      "refs": [
+        "0799A5",
+        "0799BC",
+        "0799D0"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$1F53",
+      "size": 1,
+      "meaning": "Completion bits for C, D, A, B, target and F in ascending bit order. After defeat clears the byte, small $01 records reuse it as an index.",
+      "refs": [
+        "0794C9",
+        "079556",
+        "0796F3",
+        "07971D",
+        "07973B",
+        "0794D2",
+        "01E5E5",
+        "01E605",
+        "07A05A"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$1F54",
+      "size": 6,
+      "meaning": "Six role command bytes. Bit 7 marks a new command. Lower bits are the requested even action.",
+      "refs": [
+        "079397",
+        "0793A6",
+        "079651",
+        "079654",
+        "079719"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$1F5A",
+      "size": 1,
+      "meaning": "Defeat trigger and phase bits. Bit 7 is pulsed. Bit 6 rises when expansion covers both limits.",
+      "refs": [
+        "079429",
+        "079446",
+        "07993A",
+        "079964",
+        "0799FA",
+        "079FC1",
+        "01E5AD",
+        "07A12C"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$1F5B",
+      "size": 1,
+      "meaning": "Bit 7 controls delta following by parts A and B. Low six bits gate the continuation from action 6.",
+      "refs": [
+        "079426",
+        "079553",
+        "079812",
+        "07982E",
+        "01BAB9",
+        "01BAE7"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$1F5C",
+      "size": 1,
+      "meaning": "Opening handshake. First landing changes zero to one and action $16 requires two.",
+      "refs": [
+        "07955F",
+        "079564",
+        "07947C",
+        "02E34E",
+        "02E372"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$1F1F",
+      "size": 2,
+      "meaning": "Current slot supplying the tracked health byte.",
+      "refs": [
+        "07948C",
+        "07A11B",
+        "00D6E5",
+        "00D73D",
+        "00D748"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$00CB",
+      "size": 3,
+      "meaning": "Three parallel transition counters. Increment by two up to 31 and later decrement together.",
+      "refs": [
+        "079987",
+        "079A30",
+        "079A36",
+        "079A4D"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$1F36",
+      "size": 1,
+      "meaning": "Set to 1 after the final 255 decrements.",
+      "refs": [
+        "079A61"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$1FD2",
+      "size": 1,
+      "meaning": "Set alongside $1F36.",
+      "refs": [
+        "079A64"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$1F56",
+      "size": 1,
+      "meaning": "Part A command. Completion sets bit $04 of $1F53.",
+      "refs": [
+        "079A8C",
+        "079A98",
+        "079AEB"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$1F57",
+      "size": 1,
+      "meaning": "Part B command. Completion sets bit $08 of $1F53.",
+      "refs": [
+        "079BB3",
+        "079BBF",
+        "079C12"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$1F54",
+      "size": 1,
+      "meaning": "Part C command. Completion sets bit $01 of $1F53.",
+      "refs": [
+        "079CD9",
+        "079CE5",
+        "079D31"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$1F55",
+      "size": 1,
+      "meaning": "Part D command. Completion sets bit $02 of $1F53.",
+      "refs": [
+        "079E27",
+        "079E33",
+        "079E7F"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$1F59",
+      "size": 1,
+      "meaning": "Part F command. Completion sets bit $20 of $1F53.",
+      "refs": [
+        "07A234",
+        "07A240",
+        "07A293"
+      ]
+    },
+    {
+      "base": "Linked part",
+      "offset": "+$10",
+      "size": 1,
+      "meaning": "Start offset in the packed group link vector. Saved during group construction.",
+      "refs": [
+        "08C7E1",
+        "08C8FF"
+      ]
+    },
+    {
+      "base": "Linked part",
+      "offset": "+$13",
+      "size": 1,
+      "meaning": "Sequence duration byte compared against +$19 on the completion path.",
+      "refs": [
+        "079AE1",
+        "079C08",
+        "079D29",
+        "079E77",
+        "07A289"
+      ]
+    },
+    {
+      "base": "Linked part",
+      "offset": "+$19",
+      "size": 1,
+      "meaning": "Compared with +$13 after advancing. Part D uses only its low nibble on selected actions.",
+      "refs": [
+        "079AE3",
+        "079C0A",
+        "079D27",
+        "079E75",
+        "079EDB",
+        "07A28B"
+      ]
+    },
+    {
+      "base": "WRAM",
+      "offset": "$1F65",
+      "size": 2,
+      "meaning": "Next byte offset into the link vector. The start and capacity checks use the low byte. Successful insertions increment the word twice.",
+      "refs": [
+        "08C7DE",
+        "08C7F3",
+        "08C841",
+        "08C844",
+        "08C85C"
+      ]
+    },
+    {
+      "base": "Extended WRAM",
+      "offset": "$7FBE00",
+      "size": 64,
+      "meaning": "Up to 32 little-endian slot addresses with two-byte stride.",
+      "refs": [
+        "08C84B",
+        "08C8E3",
+        "08C905"
+      ]
+    },
+    {
+      "base": "Bank $06",
+      "offset": "$A15D",
+      "size": 2,
+      "meaning": "Relative offset to the selector words for group family zero. The first five selectors resolve to $A16F, $A194, $A1B9, $A1E7 and $A215.",
+      "refs": [
+        "08C7C6",
+        "08C7CE"
+      ]
+    },
+    {
+      "base": "Group specification",
+      "offset": "+$00",
+      "size": 1,
+      "meaning": "Count 4,4,5,5,2 for parts A,B,C,D,F in that order.",
+      "refs": [
+        "08C7D2",
+        "08C7D9"
+      ]
+    },
+    {
+      "base": "Nine-byte group row",
+      "offset": "+$00",
+      "size": 3,
+      "meaning": "Pool offset, child ID and subtype. Six selects enemies and two selects small records.",
+      "refs": [
+        "08C7E5",
+        "08C802",
+        "08C809"
+      ]
+    },
+    {
+      "base": "Nine-byte group row",
+      "offset": "+$03",
+      "size": 2,
+      "meaning": "Inherited attribute OR mask then +$12 selector.",
+      "refs": [
+        "08C810",
+        "08C819"
+      ]
+    },
+    {
+      "base": "Nine-byte group row",
+      "offset": "+$05",
+      "size": 4,
+      "meaning": "Two signed word displacements, relative X and Y.",
+      "refs": [
+        "08C822",
+        "08C82D"
+      ]
+    },
+    {
+      "base": "Target subtype $0A",
+      "offset": "+$20",
+      "size": 2,
+      "meaning": "Geometry offset $C2BA in bank $06.",
+      "refs": [
+        "079F67"
+      ]
+    },
+    {
+      "base": "Target subtype $0A",
+      "offset": "+$26",
+      "size": 1,
+      "meaning": "Contact damage 2.",
+      "refs": [
+        "079F79"
+      ]
+    },
+    {
+      "base": "Target subtype $0A",
+      "offset": "+$27",
+      "size": 1,
+      "meaning": "Initial health 32. The weapon service supplies the result used for defeat.",
+      "refs": [
+        "079F75",
+        "079FB7"
+      ]
+    },
+    {
+      "base": "Target subtype $0A",
+      "offset": "+$28",
+      "size": 1,
+      "meaning": "Weapon response 3 normally, 5 during recovery.",
+      "refs": [
+        "079F6D",
+        "079FD8",
+        "07A00A"
+      ]
+    },
+    {
+      "base": "Target subtype $0A",
+      "offset": "+$33",
+      "size": 1,
+      "meaning": "60-count recovery on positive weapon result.",
+      "refs": [
+        "079FD4",
+        "07A000"
+      ]
+    },
+    {
+      "base": "Target subtype $0A",
+      "offset": "+$34",
+      "size": 1,
+      "meaning": "Saved target attributes.",
+      "refs": [
+        "079F89",
+        "079FF6",
+        "07A004"
+      ]
+    },
+    {
+      "base": "Target subtype $0A",
+      "offset": "+$35",
+      "size": 1,
+      "meaning": "Private phase 0, 6, 2 or 4 during action $14.",
+      "refs": [
+        "07A037",
+        "07A046",
+        "079FE8",
+        "07A062"
+      ]
+    },
+    {
+      "base": "Target subtype $0A",
+      "offset": "+$36",
+      "size": 1,
+      "meaning": "Direction bits for response.",
+      "refs": [
+        "07A08D",
+        "07A018"
+      ]
+    },
+    {
+      "base": "Target subtype $0A",
+      "offset": "+$37",
+      "size": 1,
+      "meaning": "60-count response window, then 16-count reversal delay on a hit.",
+      "refs": [
+        "07A04A",
+        "07A04D",
+        "07A095",
+        "07A0C7"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$1F58",
+      "size": 1,
+      "meaning": "Target command. Completion mask $10.",
+      "refs": [
+        "079FA0",
+        "079FAC",
+        "07A055",
+        "07A058"
+      ]
+    },
+    {
+      "base": "Small $1D",
+      "offset": "+$0C",
+      "size": 2,
+      "meaning": "Target link. Also used to change target draw selector from 6 to 4 after the opening.",
+      "refs": [
+        "07A204",
+        "02E328",
+        "02E340",
+        "02E377",
+        "02E37B"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$1F21",
+      "size": 1,
+      "meaning": "Meter mode, already a word-table byte offset.",
+      "refs": [
+        "00D6F7",
+        "00D6FB"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$1F25",
+      "size": 2,
+      "meaning": "Two adjacent pass controls held at 1 during the opening 60-visit defeat hold.",
+      "refs": [
+        "0798C2",
+        "0798C5",
+        "0798D1",
+        "0798D4"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$1F4F",
+      "size": 1,
+      "meaning": "Encounter phase marker set to $0C on the transition to defeat.",
+      "refs": [
+        "079453"
+      ]
+    },
+    {
+      "base": "Owner geometry in bank $06",
+      "offset": "$C2C2",
+      "size": 4,
+      "meaning": "Installed by writing $C2 to both pointer bytes before the player contact check.",
+      "refs": [
+        "07A37A",
+        "07A37E",
+        "07A380"
+      ]
+    },
+    {
+      "base": "Target geometry in bank $06",
+      "offset": "$C2BA",
+      "size": 4,
+      "meaning": "Signed offsets 0 and 10 followed by horizontal and vertical half extents 17 and 19.",
+      "refs": [
+        "079F64",
+        "079F67"
+      ]
+    }
+  ],
+  "pointers": [
+    {
+      "at": "80FBAA",
+      "target": "80FCA4",
+      "width": 2,
+      "use": "80D225",
+      "meaning": "Type 3 ID $0E word at $FB8E+2*$0E.",
+      "bank": "80"
+    },
+    {
+      "at": "80FCA5",
+      "target": "079329",
+      "width": 3,
+      "use": "80FCA4",
+      "meaning": "Call the seven-way controller in bank $07 with byte accumulator and indexes."
+    },
+    {
+      "at": "07932E",
+      "target": "07933C",
+      "width": 2,
+      "use": "07932B",
+      "meaning": "Offset $00. Encounter owner.",
+      "bank": "07"
+    },
+    {
+      "at": "079330",
+      "target": "079A68",
+      "width": 2,
+      "use": "07932B",
+      "meaning": "Offset $02. Part A, completion $04.",
+      "bank": "07"
+    },
+    {
+      "at": "079332",
+      "target": "079B8D",
+      "width": 2,
+      "use": "07932B",
+      "meaning": "Offset $04. Part B, completion $08.",
+      "bank": "07"
+    },
+    {
+      "at": "079334",
+      "target": "079CB5",
+      "width": 2,
+      "use": "07932B",
+      "meaning": "Offset $06. Part C, completion $01.",
+      "bank": "07"
+    },
+    {
+      "at": "079336",
+      "target": "079E01",
+      "width": 2,
+      "use": "07932B",
+      "meaning": "Offset $08. Part D, completion $02.",
+      "bank": "07"
+    },
+    {
+      "at": "079338",
+      "target": "079F47",
+      "width": 2,
+      "use": "07932B",
+      "meaning": "Offset $0A. Damageable role, completion $10.",
+      "bank": "07"
+    },
+    {
+      "at": "07933A",
+      "target": "07A20E",
+      "width": 2,
+      "use": "07932B",
+      "meaning": "Offset $0C. Part F, completion $20.",
+      "bank": "07"
+    },
+    {
+      "at": "079341",
+      "target": "07934F",
+      "width": 2,
+      "use": "07933E",
+      "meaning": "Offset $00. Request setup.",
+      "bank": "07"
+    },
+    {
+      "at": "079343",
+      "target": "07937B",
+      "width": 2,
+      "use": "07933E",
+      "meaning": "Offset $02. Wait for ready.",
+      "bank": "07"
+    },
+    {
+      "at": "079345",
+      "target": "0793D8",
+      "width": 2,
+      "use": "07933E",
+      "meaning": "Offset $04. 33 visits.",
+      "bank": "07"
+    },
+    {
+      "at": "079347",
+      "target": "0793E5",
+      "width": 2,
+      "use": "07933E",
+      "meaning": "Offset $06. Advance one phase.",
+      "bank": "07"
+    },
+    {
+      "at": "079349",
+      "target": "0793EA",
+      "width": 2,
+      "use": "07933E",
+      "meaning": "Offset $08. Allocate linked records.",
+      "bank": "07"
+    },
+    {
+      "at": "07934B",
+      "target": "079446",
+      "width": 2,
+      "use": "07933E",
+      "meaning": "Offset $0A. Fight.",
+      "bank": "07"
+    },
+    {
+      "at": "07934D",
+      "target": "07989D",
+      "width": 2,
+      "use": "07933E",
+      "meaning": "Offset $0C. Defeat.",
+      "bank": "07"
+    },
+    {
+      "at": "079363",
+      "target": "00AD18",
+      "width": 3,
+      "use": "079362",
+      "meaning": "Run shared setup."
+    },
+    {
+      "at": "079374",
+      "target": "008457",
+      "width": 3,
+      "use": "079373",
+      "meaning": "Optional shared command."
+    },
+    {
+      "at": "079378",
+      "target": "00B1A8",
+      "width": 3,
+      "use": "079377",
+      "meaning": "Tail-call transition service."
+    },
+    {
+      "at": "079381",
+      "target": "00DA22",
+      "width": 3,
+      "use": "079380",
+      "meaning": "Initialize common enemy defaults."
+    },
+    {
+      "at": "0793D9",
+      "target": "00E26D",
+      "width": 3,
+      "use": "0793D8",
+      "meaning": "Publish this slot to the shared service."
+    },
+    {
+      "at": "0793F1",
+      "target": "07A2D3",
+      "width": 2,
+      "use": "0793F0",
+      "meaning": "Set initial action 2 and clear step.",
+      "bank": "07"
+    },
+    {
+      "at": "0793F9",
+      "target": "00DAE5",
+      "width": 3,
+      "use": "0793F8",
+      "meaning": "Scan the 15 enemy slots in $40-byte steps. Return X16 and Z set for a free slot."
+    },
+    {
+      "at": "07941C",
+      "target": "08E2D4",
+      "width": 3,
+      "use": "07941B",
+      "meaning": "With A16, copy integer X and Y to the child."
+    },
+    {
+      "at": "07945D",
+      "target": "00E26D",
+      "width": 3,
+      "use": "07945C",
+      "meaning": "Publish owner tracking after action handling."
+    },
+    {
+      "at": "079460",
+      "target": "079502",
+      "width": 2,
+      "use": "079459",
+      "meaning": "Offset $00. No operation.",
+      "bank": "07"
+    },
+    {
+      "at": "079462",
+      "target": "0794E5",
+      "width": 2,
+      "use": "079459",
+      "meaning": "Offset $02. Descend and land.",
+      "bank": "07"
+    },
+    {
+      "at": "079464",
+      "target": "079635",
+      "width": 2,
+      "use": "079459",
+      "meaning": "Offset $04. Translate.",
+      "bank": "07"
+    },
+    {
+      "at": "079466",
+      "target": "0797C3",
+      "width": 2,
+      "use": "079459",
+      "meaning": "Offset $06. Pair action and wait.",
+      "bank": "07"
+    },
+    {
+      "at": "079468",
+      "target": "07983F",
+      "width": 2,
+      "use": "079459",
+      "meaning": "Offset $08. Four-recipient request.",
+      "bank": "07"
+    },
+    {
+      "at": "07946A",
+      "target": "079748",
+      "width": 2,
+      "use": "079459",
+      "meaning": "Offset $0A. Translate with a branch on player side.",
+      "bank": "07"
+    },
+    {
+      "at": "07946C",
+      "target": "0796A6",
+      "width": 2,
+      "use": "079459",
+      "meaning": "Offset $0C. Wait on mask $13.",
+      "bank": "07"
+    },
+    {
+      "at": "07946E",
+      "target": "07957B",
+      "width": 2,
+      "use": "079459",
+      "meaning": "Offset $0E. Launch and rise.",
+      "bank": "07"
+    },
+    {
+      "at": "079470",
+      "target": "07970B",
+      "width": 2,
+      "use": "079459",
+      "meaning": "Offset $10. Wait on mask 3.",
+      "bank": "07"
+    },
+    {
+      "at": "079472",
+      "target": "07972C",
+      "width": 2,
+      "use": "079459",
+      "meaning": "Offset $12. Wait on mask 1.",
+      "bank": "07"
+    },
+    {
+      "at": "079474",
+      "target": "0794C3",
+      "width": 2,
+      "use": "079459",
+      "meaning": "Offset $14. Damageable-role request.",
+      "bank": "07"
+    },
+    {
+      "at": "079476",
+      "target": "079478",
+      "width": 2,
+      "use": "079459",
+      "meaning": "Offset $16. Opening meter.",
+      "bank": "07"
+    },
+    {
+      "at": "0794EA",
+      "target": "0794F0",
+      "width": 2,
+      "use": "0794E7",
+      "meaning": "Offset $00. Arm descent.",
+      "bank": "07"
+    },
+    {
+      "at": "0794EC",
+      "target": "079503",
+      "width": 2,
+      "use": "0794E7",
+      "meaning": "Offset $02. Move to floor.",
+      "bank": "07"
+    },
+    {
+      "at": "0794EE",
+      "target": "079551",
+      "width": 2,
+      "use": "0794E7",
+      "meaning": "Offset $04. Wait for A and B.",
+      "bank": "07"
+    },
+    {
+      "at": "079504",
+      "target": "00D919",
+      "width": 3,
+      "use": "079503",
+      "meaning": "Subtract acceleration bytes and integrate both axes."
+    },
+    {
+      "at": "079508",
+      "target": "07A2F7",
+      "width": 2,
+      "use": "079507",
+      "meaning": "Apply encounter boundaries.",
+      "bank": "07"
+    },
+    {
+      "at": "079513",
+      "target": "07A2F7",
+      "width": 2,
+      "use": "079512",
+      "meaning": "Test the bounds again before checking contact.",
+      "bank": "07"
+    },
+    {
+      "at": "079522",
+      "target": "00851E",
+      "width": 3,
+      "use": "079521",
+      "meaning": "Landing command."
+    },
+    {
+      "at": "079528",
+      "target": "08DFA9",
+      "width": 3,
+      "use": "079527",
+      "meaning": "Request feedback for 72."
+    },
+    {
+      "at": "07954E",
+      "target": "07A33E",
+      "width": 2,
+      "use": "07954D",
+      "meaning": "Read initial motion record.",
+      "bank": "07"
+    },
+    {
+      "at": "07956A",
+      "target": "07A2D3",
+      "width": 2,
+      "use": "079569",
+      "meaning": "Select action $16 and reset phase.",
+      "bank": "07"
+    },
+    {
+      "at": "07956D",
+      "target": "07A378",
+      "width": 2,
+      "use": "07956C",
+      "meaning": "Choose a new action.",
+      "bank": "07"
+    },
+    {
+      "at": "079570",
+      "target": "00DA02",
+      "width": 3,
+      "use": "07956F",
+      "meaning": "Apply signed vertical velocity alone."
+    },
+    {
+      "at": "079578",
+      "target": "07A33E",
+      "width": 2,
+      "use": "079577",
+      "meaning": "Refresh motion only on countdown expiry.",
+      "bank": "07"
+    },
+    {
+      "at": "0794A3",
+      "target": "08DD02",
+      "width": 3,
+      "use": "0794A2",
+      "meaning": "Restore player context."
+    },
+    {
+      "at": "0794AF",
+      "target": "008457",
+      "width": 3,
+      "use": "0794AE",
+      "meaning": "Optional shared command."
+    },
+    {
+      "at": "0794B5",
+      "target": "07A2D3",
+      "width": 2,
+      "use": "0794B4",
+      "meaning": "Enter action 4. From zero this takes 33 checks after arming.",
+      "bank": "07"
+    },
+    {
+      "at": "0794BF",
+      "target": "00851E",
+      "width": 3,
+      "use": "0794BE",
+      "meaning": "Issue increment command."
+    },
+    {
+      "at": "079678",
+      "target": "07A33E",
+      "width": 2,
+      "use": "079677",
+      "meaning": "Load duration and velocities.",
+      "bank": "07"
+    },
+    {
+      "at": "07967B",
+      "target": "07A36B",
+      "width": 2,
+      "use": "07967A",
+      "meaning": "Negate horizontal speed.",
+      "bank": "07"
+    },
+    {
+      "at": "07967E",
+      "target": "00D9E3",
+      "width": 3,
+      "use": "07967D",
+      "meaning": "Move X immediately."
+    },
+    {
+      "at": "079692",
+      "target": "07A2D3",
+      "width": 2,
+      "use": "079691",
+      "meaning": "Enter action 6.",
+      "bank": "07"
+    },
+    {
+      "at": "079695",
+      "target": "00D9E3",
+      "width": 3,
+      "use": "079694",
+      "meaning": "Advance X."
+    },
+    {
+      "at": "079699",
+      "target": "07A2F7",
+      "width": 2,
+      "use": "079698",
+      "meaning": "Constrain to arena.",
+      "bank": "07"
+    },
+    {
+      "at": "0796A0",
+      "target": "07A33E",
+      "width": 2,
+      "use": "07969F",
+      "meaning": "Read next motion record.",
+      "bank": "07"
+    },
+    {
+      "at": "0796A3",
+      "target": "07A36B",
+      "width": 2,
+      "use": "0796A2",
+      "meaning": "Reverse the horizontal word again.",
+      "bank": "07"
+    },
+    {
+      "at": "0797C8",
+      "target": "0797CE",
+      "width": 2,
+      "use": "0797C5",
+      "meaning": "Offset $00. Request.",
+      "bank": "07"
+    },
+    {
+      "at": "0797CA",
+      "target": "079810",
+      "width": 2,
+      "use": "0797C5",
+      "meaning": "Offset $02. Wait for mask $0C.",
+      "bank": "07"
+    },
+    {
+      "at": "0797CC",
+      "target": "07982E",
+      "width": 2,
+      "use": "0797C5",
+      "meaning": "Offset $04. Test independent low gate bits.",
+      "bank": "07"
+    },
+    {
+      "at": "0797E5",
+      "target": "00851E",
+      "width": 3,
+      "use": "0797E4",
+      "meaning": "Issue paired action command."
+    },
+    {
+      "at": "0797EB",
+      "target": "08DFA9",
+      "width": 3,
+      "use": "0797EA",
+      "meaning": "Request feedback."
+    },
+    {
+      "at": "07980D",
+      "target": "07A33E",
+      "width": 2,
+      "use": "07980C",
+      "meaning": "Load first record.",
+      "bank": "07"
+    },
+    {
+      "at": "079823",
+      "target": "00DA02",
+      "width": 3,
+      "use": "079822",
+      "meaning": "Move vertically even on that dispatch."
+    },
+    {
+      "at": "07982B",
+      "target": "07A33E",
+      "width": 2,
+      "use": "07982A",
+      "meaning": "Advance motion record on zero.",
+      "bank": "07"
+    },
+    {
+      "at": "07983C",
+      "target": "07A2D3",
+      "width": 2,
+      "use": "07983B",
+      "meaning": "Otherwise default to action $0C.",
+      "bank": "07"
+    },
+    {
+      "at": "079785",
+      "target": "07A33E",
+      "width": 2,
+      "use": "079784",
+      "meaning": "Load motion.",
+      "bank": "07"
+    },
+    {
+      "at": "079788",
+      "target": "07A36B",
+      "width": 2,
+      "use": "079787",
+      "meaning": "Negate horizontal word.",
+      "bank": "07"
+    },
+    {
+      "at": "07978B",
+      "target": "00D9E3",
+      "width": 3,
+      "use": "07978A",
+      "meaning": "Move immediately."
+    },
+    {
+      "at": "07979B",
+      "target": "07A2D3",
+      "width": 2,
+      "use": "07979A",
+      "meaning": "Enter action 6.",
+      "bank": "07"
+    },
+    {
+      "at": "0797B2",
+      "target": "00D9E3",
+      "width": 3,
+      "use": "0797B1",
+      "meaning": "Apply horizontal movement."
+    },
+    {
+      "at": "0797B6",
+      "target": "07A2F7",
+      "width": 2,
+      "use": "0797B5",
+      "meaning": "Test arena limits.",
+      "bank": "07"
+    },
+    {
+      "at": "0797BD",
+      "target": "07A33E",
+      "width": 2,
+      "use": "0797BC",
+      "meaning": "Refresh on zero.",
+      "bank": "07"
+    },
+    {
+      "at": "0797C0",
+      "target": "07A36B",
+      "width": 2,
+      "use": "0797BF",
+      "meaning": "Reverse refreshed speed.",
+      "bank": "07"
+    },
+    {
+      "at": "07987A",
+      "target": "07A33E",
+      "width": 2,
+      "use": "079879",
+      "meaning": "Load first record.",
+      "bank": "07"
+    },
+    {
+      "at": "07988E",
+      "target": "07A2D3",
+      "width": 2,
+      "use": "07988D",
+      "meaning": "Select action $0E after both.",
+      "bank": "07"
+    },
+    {
+      "at": "079891",
+      "target": "00DA02",
+      "width": 3,
+      "use": "079890",
+      "meaning": "Advance vertical position on either path."
+    },
+    {
+      "at": "079899",
+      "target": "07A33E",
+      "width": 2,
+      "use": "079898",
+      "meaning": "Read another record at expiry.",
+      "bank": "07"
+    },
+    {
+      "at": "079580",
+      "target": "079586",
+      "width": 2,
+      "use": "07957D",
+      "meaning": "Offset $00. Post requests.",
+      "bank": "07"
+    },
+    {
+      "at": "079582",
+      "target": "0795C2",
+      "width": 2,
+      "use": "07957D",
+      "meaning": "Offset $02. Compute launch.",
+      "bank": "07"
+    },
+    {
+      "at": "079584",
+      "target": "07961F",
+      "width": 2,
+      "use": "07957D",
+      "meaning": "Offset $04. Check vertical sign.",
+      "bank": "07"
+    },
+    {
+      "at": "0795BF",
+      "target": "07A33E",
+      "width": 2,
+      "use": "0795BE",
+      "meaning": "Load first motion.",
+      "bank": "07"
+    },
+    {
+      "at": "0795D5",
+      "target": "00DA02",
+      "width": 3,
+      "use": "0795D4",
+      "meaning": "Apply one more vertical move."
+    },
+    {
+      "at": "079614",
+      "target": "00DA02",
+      "width": 3,
+      "use": "079613",
+      "meaning": "Move Y."
+    },
+    {
+      "at": "07961C",
+      "target": "07A33E",
+      "width": 2,
+      "use": "07961B",
+      "meaning": "Refresh on zero.",
+      "bank": "07"
+    },
+    {
+      "at": "079625",
+      "target": "00D919",
+      "width": 3,
+      "use": "079624",
+      "meaning": "Integrate with acceleration."
+    },
+    {
+      "at": "079629",
+      "target": "07A2F7",
+      "width": 2,
+      "use": "079628",
+      "meaning": "Constrain to arena.",
+      "bank": "07"
+    },
+    {
+      "at": "079632",
+      "target": "07A2D3",
+      "width": 2,
+      "use": "079631",
+      "meaning": "Enter descent on first negative value.",
+      "bank": "07"
+    },
+    {
+      "at": "079729",
+      "target": "07A2D3",
+      "width": 2,
+      "use": "079728",
+      "meaning": "Enter action $0C.",
+      "bank": "07"
+    },
+    {
+      "at": "0796E7",
+      "target": "07A33E",
+      "width": 2,
+      "use": "0796E6",
+      "meaning": "Load first record.",
+      "bank": "07"
+    },
+    {
+      "at": "0796EA",
+      "target": "00D9E3",
+      "width": 3,
+      "use": "0796E9",
+      "meaning": "Advance X without reversing the horizontal word."
+    },
+    {
+      "at": "0796FD",
+      "target": "07A378",
+      "width": 2,
+      "use": "0796FC",
+      "meaning": "Choose again.",
+      "bank": "07"
+    },
+    {
+      "at": "079700",
+      "target": "00D9E3",
+      "width": 3,
+      "use": "0796FF",
+      "meaning": "Move on X."
+    },
+    {
+      "at": "079708",
+      "target": "07A33E",
+      "width": 2,
+      "use": "079707",
+      "meaning": "Refresh on zero.",
+      "bank": "07"
+    },
+    {
+      "at": "079745",
+      "target": "07A378",
+      "width": 2,
+      "use": "079744",
+      "meaning": "Choose again.",
+      "bank": "07"
+    },
+    {
+      "at": "0794DA",
+      "target": "07A378",
+      "width": 2,
+      "use": "0794D9",
+      "meaning": "Choose another action and inspect the returned byte.",
+      "bank": "07"
+    },
+    {
+      "at": "07A381",
+      "target": "08D752",
+      "width": 3,
+      "use": "07A380",
+      "meaning": "Shared player interaction service returns with byte indexes."
+    },
+    {
+      "at": "07A3B5",
+      "target": "07A2D3",
+      "width": 2,
+      "use": "07A3B4",
+      "meaning": "Commit and clear step.",
+      "bank": "07"
+    },
+    {
+      "at": "07A3B8",
+      "target": "08CB42",
+      "width": 3,
+      "use": "07A3B7",
+      "meaning": "One random draw."
+    },
+    {
+      "at": "07953A",
+      "target": "0885DD",
+      "width": 2,
+      "use": "079539",
+      "meaning": "DBR $08. Read base $85DF. Add the relative word at base+$00 and $1B for cursor $08:8646.",
+      "bank": "08"
+    },
+    {
+      "at": "07965E",
+      "target": "0885DD",
+      "width": 2,
+      "use": "07965D",
+      "meaning": "DBR $08. Read base $85DF. Add the relative word at base+$06 and $03 for cursor $08:87DE.",
+      "bank": "08"
+    },
+    {
+      "at": "0797F5",
+      "target": "0885DD",
+      "width": 2,
+      "use": "0797F4",
+      "meaning": "DBR $08. Read base $85DF. Add the relative word at base+$08 and $1B for cursor $08:888A.",
+      "bank": "08"
+    },
+    {
+      "at": "079862",
+      "target": "0885DD",
+      "width": 2,
+      "use": "079861",
+      "meaning": "DBR $08. Read base $85DF. Add the relative word at base+$12 and $1B for cursor $08:8A88.",
+      "bank": "08"
+    },
+    {
+      "at": "0795A7",
+      "target": "0885DD",
+      "width": 2,
+      "use": "0795A6",
+      "meaning": "DBR $08. Read base $85DF. Add the relative word at base+$16 and $1B for cursor $08:8B1C.",
+      "bank": "08"
+    },
+    {
+      "at": "0796CF",
+      "target": "0885DD",
+      "width": 2,
+      "use": "0796CE",
+      "meaning": "DBR $08. Read base $85DF. Add the relative word at base+$30 and $1B for cursor $08:8DA7.",
+      "bank": "08"
+    },
+    {
+      "at": "07976B",
+      "target": "0885DD",
+      "width": 2,
+      "use": "07976A",
+      "meaning": "DBR $08. Read base $85DF. Add the relative word at base+$06 and $03 for cursor $08:87DE.",
+      "bank": "08"
+    },
+    {
+      "at": "0798A3",
+      "target": "00E26D",
+      "width": 3,
+      "use": "0798A2",
+      "meaning": "Continue the shared tracking service."
+    },
+    {
+      "at": "0798A6",
+      "target": "0798B8",
+      "width": 2,
+      "use": "07989F",
+      "meaning": "Offset $00. Hold.",
+      "bank": "07"
+    },
+    {
+      "at": "0798A8",
+      "target": "0798CD",
+      "width": 2,
+      "use": "07989F",
+      "meaning": "Offset $02. Wait and branch.",
+      "bank": "07"
+    },
+    {
+      "at": "0798AA",
+      "target": "079903",
+      "width": 2,
+      "use": "07989F",
+      "meaning": "Offset $04. Optional drop.",
+      "bank": "07"
+    },
+    {
+      "at": "0798AC",
+      "target": "079927",
+      "width": 2,
+      "use": "07989F",
+      "meaning": "Offset $06. Timed pulses.",
+      "bank": "07"
+    },
+    {
+      "at": "0798AE",
+      "target": "0799B7",
+      "width": 2,
+      "use": "07989F",
+      "meaning": "Offset $08. Expand bounds.",
+      "bank": "07"
+    },
+    {
+      "at": "0798B0",
+      "target": "079A3A",
+      "width": 2,
+      "use": "07989F",
+      "meaning": "Offset $0A. 120-count hold.",
+      "bank": "07"
+    },
+    {
+      "at": "0798B2",
+      "target": "079A47",
+      "width": 2,
+      "use": "07989F",
+      "meaning": "Offset $0C. Reduce three counters.",
+      "bank": "07"
+    },
+    {
+      "at": "0798B4",
+      "target": "079A5B",
+      "width": 2,
+      "use": "07989F",
+      "meaning": "Offset $0E. 255-count finish.",
+      "bank": "07"
+    },
+    {
+      "at": "0798B6",
+      "target": "079953",
+      "width": 2,
+      "use": "07989F",
+      "meaning": "Offset $10. Parity pulses.",
+      "bank": "07"
+    },
+    {
+      "at": "0798C9",
+      "target": "08DC64",
+      "width": 3,
+      "use": "0798C8",
+      "meaning": "Call player-state helper."
+    },
+    {
+      "at": "0798D8",
+      "target": "08DC9C",
+      "width": 3,
+      "use": "0798D7",
+      "meaning": "Call first recovery helper."
+    },
+    {
+      "at": "0798DC",
+      "target": "08DCDD",
+      "width": 3,
+      "use": "0798DB",
+      "meaning": "Call second recovery helper."
+    },
+    {
+      "at": "079904",
+      "target": "00D919",
+      "width": 3,
+      "use": "079903",
+      "meaning": "Accelerate then integrate."
+    },
+    {
+      "at": "079910",
+      "target": "07A2F7",
+      "width": 2,
+      "use": "07990F",
+      "meaning": "Check all bounds.",
+      "bank": "07"
+    },
+    {
+      "at": "079919",
+      "target": "00851E",
+      "width": 3,
+      "use": "079918",
+      "meaning": "Issue impact command."
+    },
+    {
+      "at": "07991F",
+      "target": "08DFA9",
+      "width": 3,
+      "use": "07991E",
+      "meaning": "Request feedback."
+    },
+    {
+      "at": "07992D",
+      "target": "00B1A8",
+      "width": 3,
+      "use": "07992C",
+      "meaning": "Shared transition service."
+    },
+    {
+      "at": "079940",
+      "target": "00851E",
+      "width": 3,
+      "use": "07993F",
+      "meaning": "Issue shared command."
+    },
+    {
+      "at": "079944",
+      "target": "07A3C4",
+      "width": 2,
+      "use": "079943",
+      "meaning": "Invoke local feedback helper.",
+      "bank": "07"
+    },
+    {
+      "at": "079959",
+      "target": "00B1A8",
+      "width": 3,
+      "use": "079958",
+      "meaning": "Shared transition service."
+    },
+    {
+      "at": "07996A",
+      "target": "00851E",
+      "width": 3,
+      "use": "079969",
+      "meaning": "Odd-count request."
+    },
+    {
+      "at": "07996E",
+      "target": "07A3C4",
+      "width": 2,
+      "use": "07996D",
+      "meaning": "Local feedback helper.",
+      "bank": "07"
+    },
+    {
+      "at": "0799B3",
+      "target": "00851E",
+      "width": 3,
+      "use": "0799B2",
+      "meaning": "Issue transition command."
+    },
+    {
+      "at": "079A6D",
+      "target": "079A73",
+      "width": 2,
+      "use": "079A6A",
+      "meaning": "Offset $00. Set up part A.",
+      "bank": "07"
+    },
+    {
+      "at": "079A6F",
+      "target": "079A81",
+      "width": 2,
+      "use": "079A6A",
+      "meaning": "Offset $02. Check defeat and commands.",
+      "bank": "07"
+    },
+    {
+      "at": "079A71",
+      "target": "079B84",
+      "width": 2,
+      "use": "079A6A",
+      "meaning": "Offset $04. Follow without further command dispatch.",
+      "bank": "07"
+    },
+    {
+      "at": "079A7E",
+      "target": "08C7B1",
+      "width": 3,
+      "use": "079A7D",
+      "meaning": "Request 4 linked records via the group constructor."
+    },
+    {
+      "at": "079A94",
+      "target": "07A2D3",
+      "width": 2,
+      "use": "079A93",
+      "meaning": "Reset the step and install the low seven bits.",
+      "bank": "07"
+    },
+    {
+      "at": "079AA6",
+      "target": "07A2D8",
+      "width": 2,
+      "use": "079AA5",
+      "meaning": "Add owner displacement to this part.",
+      "bank": "07"
+    },
+    {
+      "at": "079AAB",
+      "target": "08C8F6",
+      "width": 3,
+      "use": "079AAA",
+      "meaning": "Propagate this part displacement to 4 records."
+    },
+    {
+      "at": "079AAE",
+      "target": "079B0D",
+      "width": 2,
+      "use": "079A9D",
+      "meaning": "Offset $00. Idle return.",
+      "bank": "07"
+    },
+    {
+      "at": "079AB0",
+      "target": "079AF4",
+      "width": 2,
+      "use": "079A9D",
+      "meaning": "Offset $02. Linked part handler at $9AF4.",
+      "bank": "07"
+    },
+    {
+      "at": "079AB2",
+      "target": "079B22",
+      "width": 2,
+      "use": "079A9D",
+      "meaning": "Offset $04. Linked part handler at $9B22.",
+      "bank": "07"
+    },
+    {
+      "at": "079AB4",
+      "target": "079B56",
+      "width": 2,
+      "use": "079A9D",
+      "meaning": "Offset $06. Linked part handler at $9B56.",
+      "bank": "07"
+    },
+    {
+      "at": "079AB6",
+      "target": "079B6A",
+      "width": 2,
+      "use": "079A9D",
+      "meaning": "Offset $08. Linked part handler at $9B6A.",
+      "bank": "07"
+    },
+    {
+      "at": "079AB8",
+      "target": "079B3C",
+      "width": 2,
+      "use": "079A9D",
+      "meaning": "Offset $0A. Linked part handler at $9B3C.",
+      "bank": "07"
+    },
+    {
+      "at": "079ABA",
+      "target": "079AC3",
+      "width": 2,
+      "use": "079A9D",
+      "meaning": "Offset $0C. Linked part handler at $9AC3.",
+      "bank": "07"
+    },
+    {
+      "at": "079ABC",
+      "target": "079B0E",
+      "width": 2,
+      "use": "079A9D",
+      "meaning": "Offset $0E. Linked part handler at $9B0E.",
+      "bank": "07"
+    },
+    {
+      "at": "079ABE",
+      "target": "079AC2",
+      "width": 2,
+      "use": "079A9D",
+      "meaning": "Offset $10. Idle return.",
+      "bank": "07"
+    },
+    {
+      "at": "079AC0",
+      "target": "079AC2",
+      "width": 2,
+      "use": "079A9D",
+      "meaning": "Offset $12. Idle return.",
+      "bank": "07"
+    },
+    {
+      "at": "079B85",
+      "target": "07A2D8",
+      "width": 2,
+      "use": "079B84",
+      "meaning": "Track the owner without checking $1F5B.",
+      "bank": "07"
+    },
+    {
+      "at": "079B8A",
+      "target": "08C8F6",
+      "width": 3,
+      "use": "079B89",
+      "meaning": "Propagate displacement to the group."
+    },
+    {
+      "at": "079AC8",
+      "target": "079ACC",
+      "width": 2,
+      "use": "079AC5",
+      "meaning": "Offset $00. Start this sequence.",
+      "bank": "07"
+    },
+    {
+      "at": "079ACA",
+      "target": "079ADD",
+      "width": 2,
+      "use": "079AC5",
+      "meaning": "Offset $02. Check for completion.",
+      "bank": "07"
+    },
+    {
+      "at": "079AD3",
+      "target": "08C861",
+      "width": 3,
+      "use": "079AD2",
+      "meaning": "Reset linked positions from the selected group."
+    },
+    {
+      "at": "079AD9",
+      "target": "08C705",
+      "width": 3,
+      "use": "079AD8",
+      "meaning": "Start the selected part sequence."
+    },
+    {
+      "at": "079AF9",
+      "target": "079AFD",
+      "width": 2,
+      "use": "079AF6",
+      "meaning": "Offset $00. Start this sequence.",
+      "bank": "07"
+    },
+    {
+      "at": "079AFB",
+      "target": "079ADD",
+      "width": 2,
+      "use": "079AF6",
+      "meaning": "Offset $02. Check for completion.",
+      "bank": "07"
+    },
+    {
+      "at": "079B04",
+      "target": "08C861",
+      "width": 3,
+      "use": "079B03",
+      "meaning": "Reset linked positions from the selected group."
+    },
+    {
+      "at": "079B0A",
+      "target": "08C705",
+      "width": 3,
+      "use": "079B09",
+      "meaning": "Start the selected part sequence."
+    },
+    {
+      "at": "079B13",
+      "target": "079B17",
+      "width": 2,
+      "use": "079B10",
+      "meaning": "Offset $00. Start this sequence.",
+      "bank": "07"
+    },
+    {
+      "at": "079B15",
+      "target": "079ADD",
+      "width": 2,
+      "use": "079B10",
+      "meaning": "Offset $02. Check for completion.",
+      "bank": "07"
+    },
+    {
+      "at": "079B1E",
+      "target": "08C705",
+      "width": 3,
+      "use": "079B1D",
+      "meaning": "Start the selected part sequence."
+    },
+    {
+      "at": "079B27",
+      "target": "079B2B",
+      "width": 2,
+      "use": "079B24",
+      "meaning": "Offset $00. Start this sequence.",
+      "bank": "07"
+    },
+    {
+      "at": "079B29",
+      "target": "079ADD",
+      "width": 2,
+      "use": "079B24",
+      "meaning": "Offset $02. Check for completion.",
+      "bank": "07"
+    },
+    {
+      "at": "079B32",
+      "target": "08C861",
+      "width": 3,
+      "use": "079B31",
+      "meaning": "Reset linked positions from the selected group."
+    },
+    {
+      "at": "079B38",
+      "target": "08C705",
+      "width": 3,
+      "use": "079B37",
+      "meaning": "Start the selected part sequence."
+    },
+    {
+      "at": "079B41",
+      "target": "079B45",
+      "width": 2,
+      "use": "079B3E",
+      "meaning": "Offset $00. Start this sequence.",
+      "bank": "07"
+    },
+    {
+      "at": "079B43",
+      "target": "079ADD",
+      "width": 2,
+      "use": "079B3E",
+      "meaning": "Offset $02. Check for completion.",
+      "bank": "07"
+    },
+    {
+      "at": "079B4C",
+      "target": "08C861",
+      "width": 3,
+      "use": "079B4B",
+      "meaning": "Reset linked positions from the selected group."
+    },
+    {
+      "at": "079B52",
+      "target": "08C705",
+      "width": 3,
+      "use": "079B51",
+      "meaning": "Start the selected part sequence."
+    },
+    {
+      "at": "079B5B",
+      "target": "079B5F",
+      "width": 2,
+      "use": "079B58",
+      "meaning": "Offset $00. Start this sequence.",
+      "bank": "07"
+    },
+    {
+      "at": "079B5D",
+      "target": "079ADD",
+      "width": 2,
+      "use": "079B58",
+      "meaning": "Offset $02. Check for completion.",
+      "bank": "07"
+    },
+    {
+      "at": "079B66",
+      "target": "08C705",
+      "width": 3,
+      "use": "079B65",
+      "meaning": "Start the selected part sequence."
+    },
+    {
+      "at": "079B6F",
+      "target": "079B73",
+      "width": 2,
+      "use": "079B6C",
+      "meaning": "Offset $00. Start this sequence.",
+      "bank": "07"
+    },
+    {
+      "at": "079B71",
+      "target": "079ADD",
+      "width": 2,
+      "use": "079B6C",
+      "meaning": "Offset $02. Check for completion.",
+      "bank": "07"
+    },
+    {
+      "at": "079B7A",
+      "target": "08C861",
+      "width": 3,
+      "use": "079B79",
+      "meaning": "Reset linked positions from the selected group."
+    },
+    {
+      "at": "079B80",
+      "target": "08C705",
+      "width": 3,
+      "use": "079B7F",
+      "meaning": "Start the selected part sequence."
+    },
+    {
+      "at": "079ADE",
+      "target": "08C6DB",
+      "width": 3,
+      "use": "079ADD",
+      "meaning": "Advance sequence."
+    },
+    {
+      "at": "079B92",
+      "target": "079B98",
+      "width": 2,
+      "use": "079B8F",
+      "meaning": "Offset $00. Set up part B.",
+      "bank": "07"
+    },
+    {
+      "at": "079B94",
+      "target": "079BA8",
+      "width": 2,
+      "use": "079B8F",
+      "meaning": "Offset $02. Check defeat and commands.",
+      "bank": "07"
+    },
+    {
+      "at": "079B96",
+      "target": "079CAC",
+      "width": 2,
+      "use": "079B8F",
+      "meaning": "Offset $04. Follow without further command dispatch.",
+      "bank": "07"
+    },
+    {
+      "at": "079BA5",
+      "target": "08C7B1",
+      "width": 3,
+      "use": "079BA4",
+      "meaning": "Request 4 linked records via the group constructor."
+    },
+    {
+      "at": "079BBB",
+      "target": "07A2D3",
+      "width": 2,
+      "use": "079BBA",
+      "meaning": "Reset the step and install the low seven bits.",
+      "bank": "07"
+    },
+    {
+      "at": "079BCD",
+      "target": "07A2D8",
+      "width": 2,
+      "use": "079BCC",
+      "meaning": "Add owner displacement to this part.",
+      "bank": "07"
+    },
+    {
+      "at": "079BD2",
+      "target": "08C8F6",
+      "width": 3,
+      "use": "079BD1",
+      "meaning": "Propagate this part displacement to 4 records."
+    },
+    {
+      "at": "079BD5",
+      "target": "079C34",
+      "width": 2,
+      "use": "079BC4",
+      "meaning": "Offset $00. Idle return.",
+      "bank": "07"
+    },
+    {
+      "at": "079BD7",
+      "target": "079C1B",
+      "width": 2,
+      "use": "079BC4",
+      "meaning": "Offset $02. Linked part handler at $9C1B.",
+      "bank": "07"
+    },
+    {
+      "at": "079BD9",
+      "target": "079C49",
+      "width": 2,
+      "use": "079BC4",
+      "meaning": "Offset $04. Linked part handler at $9C49.",
+      "bank": "07"
+    },
+    {
+      "at": "079BDB",
+      "target": "079C7D",
+      "width": 2,
+      "use": "079BC4",
+      "meaning": "Offset $06. Linked part handler at $9C7D.",
+      "bank": "07"
+    },
+    {
+      "at": "079BDD",
+      "target": "079C91",
+      "width": 2,
+      "use": "079BC4",
+      "meaning": "Offset $08. Linked part handler at $9C91.",
+      "bank": "07"
+    },
+    {
+      "at": "079BDF",
+      "target": "079C63",
+      "width": 2,
+      "use": "079BC4",
+      "meaning": "Offset $0A. Linked part handler at $9C63.",
+      "bank": "07"
+    },
+    {
+      "at": "079BE1",
+      "target": "079BEA",
+      "width": 2,
+      "use": "079BC4",
+      "meaning": "Offset $0C. Linked part handler at $9BEA.",
+      "bank": "07"
+    },
+    {
+      "at": "079BE3",
+      "target": "079C35",
+      "width": 2,
+      "use": "079BC4",
+      "meaning": "Offset $0E. Linked part handler at $9C35.",
+      "bank": "07"
+    },
+    {
+      "at": "079BE5",
+      "target": "079BE9",
+      "width": 2,
+      "use": "079BC4",
+      "meaning": "Offset $10. Idle return.",
+      "bank": "07"
+    },
+    {
+      "at": "079BE7",
+      "target": "079BE9",
+      "width": 2,
+      "use": "079BC4",
+      "meaning": "Offset $12. Idle return.",
+      "bank": "07"
+    },
+    {
+      "at": "079CAD",
+      "target": "07A2D8",
+      "width": 2,
+      "use": "079CAC",
+      "meaning": "Track the owner without checking $1F5B.",
+      "bank": "07"
+    },
+    {
+      "at": "079CB2",
+      "target": "08C8F6",
+      "width": 3,
+      "use": "079CB1",
+      "meaning": "Propagate displacement to the group."
+    },
+    {
+      "at": "079BEF",
+      "target": "079BF3",
+      "width": 2,
+      "use": "079BEC",
+      "meaning": "Offset $00. Start this sequence.",
+      "bank": "07"
+    },
+    {
+      "at": "079BF1",
+      "target": "079C04",
+      "width": 2,
+      "use": "079BEC",
+      "meaning": "Offset $02. Check for completion.",
+      "bank": "07"
+    },
+    {
+      "at": "079BFA",
+      "target": "08C861",
+      "width": 3,
+      "use": "079BF9",
+      "meaning": "Reset linked positions from the selected group."
+    },
+    {
+      "at": "079C00",
+      "target": "08C705",
+      "width": 3,
+      "use": "079BFF",
+      "meaning": "Start the selected part sequence."
+    },
+    {
+      "at": "079C20",
+      "target": "079C24",
+      "width": 2,
+      "use": "079C1D",
+      "meaning": "Offset $00. Start this sequence.",
+      "bank": "07"
+    },
+    {
+      "at": "079C22",
+      "target": "079C04",
+      "width": 2,
+      "use": "079C1D",
+      "meaning": "Offset $02. Check for completion.",
+      "bank": "07"
+    },
+    {
+      "at": "079C2B",
+      "target": "08C861",
+      "width": 3,
+      "use": "079C2A",
+      "meaning": "Reset linked positions from the selected group."
+    },
+    {
+      "at": "079C31",
+      "target": "08C705",
+      "width": 3,
+      "use": "079C30",
+      "meaning": "Start the selected part sequence."
+    },
+    {
+      "at": "079C3A",
+      "target": "079C3E",
+      "width": 2,
+      "use": "079C37",
+      "meaning": "Offset $00. Start this sequence.",
+      "bank": "07"
+    },
+    {
+      "at": "079C3C",
+      "target": "079C04",
+      "width": 2,
+      "use": "079C37",
+      "meaning": "Offset $02. Check for completion.",
+      "bank": "07"
+    },
+    {
+      "at": "079C45",
+      "target": "08C705",
+      "width": 3,
+      "use": "079C44",
+      "meaning": "Start the selected part sequence."
+    },
+    {
+      "at": "079C4E",
+      "target": "079C52",
+      "width": 2,
+      "use": "079C4B",
+      "meaning": "Offset $00. Start this sequence.",
+      "bank": "07"
+    },
+    {
+      "at": "079C50",
+      "target": "079C04",
+      "width": 2,
+      "use": "079C4B",
+      "meaning": "Offset $02. Check for completion.",
+      "bank": "07"
+    },
+    {
+      "at": "079C59",
+      "target": "08C861",
+      "width": 3,
+      "use": "079C58",
+      "meaning": "Reset linked positions from the selected group."
+    },
+    {
+      "at": "079C5F",
+      "target": "08C705",
+      "width": 3,
+      "use": "079C5E",
+      "meaning": "Start the selected part sequence."
+    },
+    {
+      "at": "079C68",
+      "target": "079C6C",
+      "width": 2,
+      "use": "079C65",
+      "meaning": "Offset $00. Start this sequence.",
+      "bank": "07"
+    },
+    {
+      "at": "079C6A",
+      "target": "079C04",
+      "width": 2,
+      "use": "079C65",
+      "meaning": "Offset $02. Check for completion.",
+      "bank": "07"
+    },
+    {
+      "at": "079C73",
+      "target": "08C861",
+      "width": 3,
+      "use": "079C72",
+      "meaning": "Reset linked positions from the selected group."
+    },
+    {
+      "at": "079C79",
+      "target": "08C705",
+      "width": 3,
+      "use": "079C78",
+      "meaning": "Start the selected part sequence."
+    },
+    {
+      "at": "079C82",
+      "target": "079C86",
+      "width": 2,
+      "use": "079C7F",
+      "meaning": "Offset $00. Start this sequence.",
+      "bank": "07"
+    },
+    {
+      "at": "079C84",
+      "target": "079C04",
+      "width": 2,
+      "use": "079C7F",
+      "meaning": "Offset $02. Check for completion.",
+      "bank": "07"
+    },
+    {
+      "at": "079C8D",
+      "target": "08C705",
+      "width": 3,
+      "use": "079C8C",
+      "meaning": "Start the selected part sequence."
+    },
+    {
+      "at": "079C96",
+      "target": "079C9A",
+      "width": 2,
+      "use": "079C93",
+      "meaning": "Offset $00. Start this sequence.",
+      "bank": "07"
+    },
+    {
+      "at": "079C98",
+      "target": "079C04",
+      "width": 2,
+      "use": "079C93",
+      "meaning": "Offset $02. Check for completion.",
+      "bank": "07"
+    },
+    {
+      "at": "079CA1",
+      "target": "08C861",
+      "width": 3,
+      "use": "079CA0",
+      "meaning": "Reset linked positions from the selected group."
+    },
+    {
+      "at": "079CA7",
+      "target": "08C705",
+      "width": 3,
+      "use": "079CA6",
+      "meaning": "Start the selected part sequence."
+    },
+    {
+      "at": "079C05",
+      "target": "08C6DB",
+      "width": 3,
+      "use": "079C04",
+      "meaning": "Advance sequence."
+    },
+    {
+      "at": "079CBA",
+      "target": "079CC0",
+      "width": 2,
+      "use": "079CB7",
+      "meaning": "Offset $00. Set up part C.",
+      "bank": "07"
+    },
+    {
+      "at": "079CBC",
+      "target": "079CCE",
+      "width": 2,
+      "use": "079CB7",
+      "meaning": "Offset $02. Check defeat and commands.",
+      "bank": "07"
+    },
+    {
+      "at": "079CBE",
+      "target": "079DF8",
+      "width": 2,
+      "use": "079CB7",
+      "meaning": "Offset $04. Follow without further command dispatch.",
+      "bank": "07"
+    },
+    {
+      "at": "079CCB",
+      "target": "08C7B1",
+      "width": 3,
+      "use": "079CCA",
+      "meaning": "Request 5 linked records via the group constructor."
+    },
+    {
+      "at": "079CE1",
+      "target": "07A2D3",
+      "width": 2,
+      "use": "079CE0",
+      "meaning": "Reset the step and install the low seven bits.",
+      "bank": "07"
+    },
+    {
+      "at": "079CEE",
+      "target": "07A2D8",
+      "width": 2,
+      "use": "079CED",
+      "meaning": "Add owner displacement to this part.",
+      "bank": "07"
+    },
+    {
+      "at": "079CF3",
+      "target": "08C8F6",
+      "width": 3,
+      "use": "079CF2",
+      "meaning": "Propagate this part displacement to 5 records."
+    },
+    {
+      "at": "079CF6",
+      "target": "079D0E",
+      "width": 2,
+      "use": "079CEA",
+      "meaning": "Offset $00. Idle return.",
+      "bank": "07"
+    },
+    {
+      "at": "079CF8",
+      "target": "079D0E",
+      "width": 2,
+      "use": "079CEA",
+      "meaning": "Offset $02. Idle return.",
+      "bank": "07"
+    },
+    {
+      "at": "079CFA",
+      "target": "079DC4",
+      "width": 2,
+      "use": "079CEA",
+      "meaning": "Offset $04. Linked part handler at $9DC4.",
+      "bank": "07"
+    },
+    {
+      "at": "079CFC",
+      "target": "079D0E",
+      "width": 2,
+      "use": "079CEA",
+      "meaning": "Offset $06. Idle return.",
+      "bank": "07"
+    },
+    {
+      "at": "079CFE",
+      "target": "079D3A",
+      "width": 2,
+      "use": "079CEA",
+      "meaning": "Offset $08. Linked part handler at $9D3A.",
+      "bank": "07"
+    },
+    {
+      "at": "079D00",
+      "target": "079DDE",
+      "width": 2,
+      "use": "079CEA",
+      "meaning": "Offset $0A. Linked part handler at $9DDE.",
+      "bank": "07"
+    },
+    {
+      "at": "079D02",
+      "target": "079DAA",
+      "width": 2,
+      "use": "079CEA",
+      "meaning": "Offset $0C. Linked part handler at $9DAA.",
+      "bank": "07"
+    },
+    {
+      "at": "079D04",
+      "target": "079D0F",
+      "width": 2,
+      "use": "079CEA",
+      "meaning": "Offset $0E. Linked part handler at $9D0F.",
+      "bank": "07"
+    },
+    {
+      "at": "079D06",
+      "target": "079D90",
+      "width": 2,
+      "use": "079CEA",
+      "meaning": "Offset $10. Linked part handler at $9D90.",
+      "bank": "07"
+    },
+    {
+      "at": "079D08",
+      "target": "079D76",
+      "width": 2,
+      "use": "079CEA",
+      "meaning": "Offset $12. Linked part handler at $9D76.",
+      "bank": "07"
+    },
+    {
+      "at": "079D0A",
+      "target": "079D54",
+      "width": 2,
+      "use": "079CEA",
+      "meaning": "Offset $14. Linked part handler at $9D54.",
+      "bank": "07"
+    },
+    {
+      "at": "079D0C",
+      "target": "079D54",
+      "width": 2,
+      "use": "079CEA",
+      "meaning": "Offset $16. Linked part handler at $9D54.",
+      "bank": "07"
+    },
+    {
+      "at": "079DF9",
+      "target": "07A2D8",
+      "width": 2,
+      "use": "079DF8",
+      "meaning": "Track the owner without checking $1F5B.",
+      "bank": "07"
+    },
+    {
+      "at": "079DFE",
+      "target": "08C8F6",
+      "width": 3,
+      "use": "079DFD",
+      "meaning": "Propagate displacement to the group."
+    },
+    {
+      "at": "079D14",
+      "target": "079D18",
+      "width": 2,
+      "use": "079D11",
+      "meaning": "Offset $00. Start this sequence.",
+      "bank": "07"
+    },
+    {
+      "at": "079D16",
+      "target": "079D23",
+      "width": 2,
+      "use": "079D11",
+      "meaning": "Offset $02. Check for completion.",
+      "bank": "07"
+    },
+    {
+      "at": "079D1F",
+      "target": "08C705",
+      "width": 3,
+      "use": "079D1E",
+      "meaning": "Start the selected part sequence."
+    },
+    {
+      "at": "079D3F",
+      "target": "079D43",
+      "width": 2,
+      "use": "079D3C",
+      "meaning": "Offset $00. Start this sequence.",
+      "bank": "07"
+    },
+    {
+      "at": "079D41",
+      "target": "079D23",
+      "width": 2,
+      "use": "079D3C",
+      "meaning": "Offset $02. Check for completion.",
+      "bank": "07"
+    },
+    {
+      "at": "079D4A",
+      "target": "08C861",
+      "width": 3,
+      "use": "079D49",
+      "meaning": "Reset linked positions from the selected group."
+    },
+    {
+      "at": "079D50",
+      "target": "08C705",
+      "width": 3,
+      "use": "079D4F",
+      "meaning": "Start the selected part sequence."
+    },
+    {
+      "at": "079D59",
+      "target": "079D5D",
+      "width": 2,
+      "use": "079D56",
+      "meaning": "Offset $00. Start this sequence.",
+      "bank": "07"
+    },
+    {
+      "at": "079D5B",
+      "target": "079D23",
+      "width": 2,
+      "use": "079D56",
+      "meaning": "Offset $02. Check for completion.",
+      "bank": "07"
+    },
+    {
+      "at": "079D64",
+      "target": "08C861",
+      "width": 3,
+      "use": "079D63",
+      "meaning": "Reset linked positions from the selected group."
+    },
+    {
+      "at": "079D72",
+      "target": "08C705",
+      "width": 3,
+      "use": "079D71",
+      "meaning": "Start the selected part sequence."
+    },
+    {
+      "at": "079D7B",
+      "target": "079D7F",
+      "width": 2,
+      "use": "079D78",
+      "meaning": "Offset $00. Start this sequence.",
+      "bank": "07"
+    },
+    {
+      "at": "079D7D",
+      "target": "079D23",
+      "width": 2,
+      "use": "079D78",
+      "meaning": "Offset $02. Check for completion.",
+      "bank": "07"
+    },
+    {
+      "at": "079D86",
+      "target": "08C861",
+      "width": 3,
+      "use": "079D85",
+      "meaning": "Reset linked positions from the selected group."
+    },
+    {
+      "at": "079D8C",
+      "target": "08C705",
+      "width": 3,
+      "use": "079D8B",
+      "meaning": "Start the selected part sequence."
+    },
+    {
+      "at": "079D95",
+      "target": "079D99",
+      "width": 2,
+      "use": "079D92",
+      "meaning": "Offset $00. Start this sequence.",
+      "bank": "07"
+    },
+    {
+      "at": "079D97",
+      "target": "079D23",
+      "width": 2,
+      "use": "079D92",
+      "meaning": "Offset $02. Check for completion.",
+      "bank": "07"
+    },
+    {
+      "at": "079DA0",
+      "target": "08C861",
+      "width": 3,
+      "use": "079D9F",
+      "meaning": "Reset linked positions from the selected group."
+    },
+    {
+      "at": "079DA6",
+      "target": "08C705",
+      "width": 3,
+      "use": "079DA5",
+      "meaning": "Start the selected part sequence."
+    },
+    {
+      "at": "079DAF",
+      "target": "079DB3",
+      "width": 2,
+      "use": "079DAC",
+      "meaning": "Offset $00. Start this sequence.",
+      "bank": "07"
+    },
+    {
+      "at": "079DB1",
+      "target": "079D23",
+      "width": 2,
+      "use": "079DAC",
+      "meaning": "Offset $02. Check for completion.",
+      "bank": "07"
+    },
+    {
+      "at": "079DBA",
+      "target": "08C861",
+      "width": 3,
+      "use": "079DB9",
+      "meaning": "Reset linked positions from the selected group."
+    },
+    {
+      "at": "079DC0",
+      "target": "08C705",
+      "width": 3,
+      "use": "079DBF",
+      "meaning": "Start the selected part sequence."
+    },
+    {
+      "at": "079DC9",
+      "target": "079DCD",
+      "width": 2,
+      "use": "079DC6",
+      "meaning": "Offset $00. Start this sequence.",
+      "bank": "07"
+    },
+    {
+      "at": "079DCB",
+      "target": "079D23",
+      "width": 2,
+      "use": "079DC6",
+      "meaning": "Offset $02. Check for completion.",
+      "bank": "07"
+    },
+    {
+      "at": "079DD4",
+      "target": "08C861",
+      "width": 3,
+      "use": "079DD3",
+      "meaning": "Reset linked positions from the selected group."
+    },
+    {
+      "at": "079DDA",
+      "target": "08C705",
+      "width": 3,
+      "use": "079DD9",
+      "meaning": "Start the selected part sequence."
+    },
+    {
+      "at": "079DE3",
+      "target": "079DE7",
+      "width": 2,
+      "use": "079DE0",
+      "meaning": "Offset $00. Start this sequence.",
+      "bank": "07"
+    },
+    {
+      "at": "079DE5",
+      "target": "079D23",
+      "width": 2,
+      "use": "079DE0",
+      "meaning": "Offset $02. Check for completion.",
+      "bank": "07"
+    },
+    {
+      "at": "079DEE",
+      "target": "08C861",
+      "width": 3,
+      "use": "079DED",
+      "meaning": "Reset linked positions from the selected group."
+    },
+    {
+      "at": "079DF4",
+      "target": "08C705",
+      "width": 3,
+      "use": "079DF3",
+      "meaning": "Start the selected part sequence."
+    },
+    {
+      "at": "079D24",
+      "target": "08C6DB",
+      "width": 3,
+      "use": "079D23",
+      "meaning": "Advance sequence."
+    },
+    {
+      "at": "079E06",
+      "target": "079E0C",
+      "width": 2,
+      "use": "079E03",
+      "meaning": "Offset $00. Set up part D.",
+      "bank": "07"
+    },
+    {
+      "at": "079E08",
+      "target": "079E1C",
+      "width": 2,
+      "use": "079E03",
+      "meaning": "Offset $02. Check defeat and commands.",
+      "bank": "07"
+    },
+    {
+      "at": "079E0A",
+      "target": "079F3E",
+      "width": 2,
+      "use": "079E03",
+      "meaning": "Offset $04. Follow without further command dispatch.",
+      "bank": "07"
+    },
+    {
+      "at": "079E19",
+      "target": "08C7B1",
+      "width": 3,
+      "use": "079E18",
+      "meaning": "Request 5 linked records via the group constructor."
+    },
+    {
+      "at": "079E2F",
+      "target": "07A2D3",
+      "width": 2,
+      "use": "079E2E",
+      "meaning": "Reset the step and install the low seven bits.",
+      "bank": "07"
+    },
+    {
+      "at": "079E3C",
+      "target": "07A2D8",
+      "width": 2,
+      "use": "079E3B",
+      "meaning": "Add owner displacement to this part.",
+      "bank": "07"
+    },
+    {
+      "at": "079E41",
+      "target": "08C8F6",
+      "width": 3,
+      "use": "079E40",
+      "meaning": "Propagate this part displacement to 5 records."
+    },
+    {
+      "at": "079E44",
+      "target": "079E5C",
+      "width": 2,
+      "use": "079E38",
+      "meaning": "Offset $00. Idle return.",
+      "bank": "07"
+    },
+    {
+      "at": "079E46",
+      "target": "079E5C",
+      "width": 2,
+      "use": "079E38",
+      "meaning": "Offset $02. Idle return.",
+      "bank": "07"
+    },
+    {
+      "at": "079E48",
+      "target": "079F0A",
+      "width": 2,
+      "use": "079E38",
+      "meaning": "Offset $04. Linked part handler at $9F0A.",
+      "bank": "07"
+    },
+    {
+      "at": "079E4A",
+      "target": "079E5C",
+      "width": 2,
+      "use": "079E38",
+      "meaning": "Offset $06. Idle return.",
+      "bank": "07"
+    },
+    {
+      "at": "079E4C",
+      "target": "079E88",
+      "width": 2,
+      "use": "079E38",
+      "meaning": "Offset $08. Linked part handler at $9E88.",
+      "bank": "07"
+    },
+    {
+      "at": "079E4E",
+      "target": "079F24",
+      "width": 2,
+      "use": "079E38",
+      "meaning": "Offset $0A. Linked part handler at $9F24.",
+      "bank": "07"
+    },
+    {
+      "at": "079E50",
+      "target": "079EF0",
+      "width": 2,
+      "use": "079E38",
+      "meaning": "Offset $0C. Linked part handler at $9EF0.",
+      "bank": "07"
+    },
+    {
+      "at": "079E52",
+      "target": "079E5D",
+      "width": 2,
+      "use": "079E38",
+      "meaning": "Offset $0E. Linked part handler at $9E5D.",
+      "bank": "07"
+    },
+    {
+      "at": "079E54",
+      "target": "079EC4",
+      "width": 2,
+      "use": "079E38",
+      "meaning": "Offset $10. Linked part handler at $9EC4.",
+      "bank": "07"
+    },
+    {
+      "at": "079E56",
+      "target": "079E5C",
+      "width": 2,
+      "use": "079E38",
+      "meaning": "Offset $12. Idle return.",
+      "bank": "07"
+    },
+    {
+      "at": "079E58",
+      "target": "079EA2",
+      "width": 2,
+      "use": "079E38",
+      "meaning": "Offset $14. Linked part handler at $9EA2.",
+      "bank": "07"
+    },
+    {
+      "at": "079E5A",
+      "target": "079EA2",
+      "width": 2,
+      "use": "079E38",
+      "meaning": "Offset $16. Linked part handler at $9EA2.",
+      "bank": "07"
+    },
+    {
+      "at": "079F3F",
+      "target": "07A2D8",
+      "width": 2,
+      "use": "079F3E",
+      "meaning": "Track the owner without checking $1F5B.",
+      "bank": "07"
+    },
+    {
+      "at": "079F44",
+      "target": "08C8F6",
+      "width": 3,
+      "use": "079F43",
+      "meaning": "Propagate displacement to the group."
+    },
+    {
+      "at": "079E62",
+      "target": "079E66",
+      "width": 2,
+      "use": "079E5F",
+      "meaning": "Offset $00. Start this sequence.",
+      "bank": "07"
+    },
+    {
+      "at": "079E64",
+      "target": "079E71",
+      "width": 2,
+      "use": "079E5F",
+      "meaning": "Offset $02. Check for completion.",
+      "bank": "07"
+    },
+    {
+      "at": "079E6D",
+      "target": "08C705",
+      "width": 3,
+      "use": "079E6C",
+      "meaning": "Start the selected part sequence."
+    },
+    {
+      "at": "079E8D",
+      "target": "079E91",
+      "width": 2,
+      "use": "079E8A",
+      "meaning": "Offset $00. Start this sequence.",
+      "bank": "07"
+    },
+    {
+      "at": "079E8F",
+      "target": "079E71",
+      "width": 2,
+      "use": "079E8A",
+      "meaning": "Offset $02. Check for completion.",
+      "bank": "07"
+    },
+    {
+      "at": "079E98",
+      "target": "08C861",
+      "width": 3,
+      "use": "079E97",
+      "meaning": "Reset linked positions from the selected group."
+    },
+    {
+      "at": "079E9E",
+      "target": "08C705",
+      "width": 3,
+      "use": "079E9D",
+      "meaning": "Start the selected part sequence."
+    },
+    {
+      "at": "079EA7",
+      "target": "079EAB",
+      "width": 2,
+      "use": "079EA4",
+      "meaning": "Offset $00. Start this sequence.",
+      "bank": "07"
+    },
+    {
+      "at": "079EA9",
+      "target": "079E71",
+      "width": 2,
+      "use": "079EA4",
+      "meaning": "Offset $02. Check for completion.",
+      "bank": "07"
+    },
+    {
+      "at": "079EB2",
+      "target": "08C861",
+      "width": 3,
+      "use": "079EB1",
+      "meaning": "Reset linked positions from the selected group."
+    },
+    {
+      "at": "079EC0",
+      "target": "08C705",
+      "width": 3,
+      "use": "079EBF",
+      "meaning": "Start the selected part sequence."
+    },
+    {
+      "at": "079EF5",
+      "target": "079EF9",
+      "width": 2,
+      "use": "079EF2",
+      "meaning": "Offset $00. Start this sequence.",
+      "bank": "07"
+    },
+    {
+      "at": "079EF7",
+      "target": "079ED7",
+      "width": 2,
+      "use": "079EF2",
+      "meaning": "Offset $02. Check for completion.",
+      "bank": "07"
+    },
+    {
+      "at": "079F00",
+      "target": "08C861",
+      "width": 3,
+      "use": "079EFF",
+      "meaning": "Reset linked positions from the selected group."
+    },
+    {
+      "at": "079F06",
+      "target": "08C705",
+      "width": 3,
+      "use": "079F05",
+      "meaning": "Start the selected part sequence."
+    },
+    {
+      "at": "079F0F",
+      "target": "079F13",
+      "width": 2,
+      "use": "079F0C",
+      "meaning": "Offset $00. Start this sequence.",
+      "bank": "07"
+    },
+    {
+      "at": "079F11",
+      "target": "079E71",
+      "width": 2,
+      "use": "079F0C",
+      "meaning": "Offset $02. Check for completion.",
+      "bank": "07"
+    },
+    {
+      "at": "079F1A",
+      "target": "08C861",
+      "width": 3,
+      "use": "079F19",
+      "meaning": "Reset linked positions from the selected group."
+    },
+    {
+      "at": "079F20",
+      "target": "08C705",
+      "width": 3,
+      "use": "079F1F",
+      "meaning": "Start the selected part sequence."
+    },
+    {
+      "at": "079F29",
+      "target": "079F2D",
+      "width": 2,
+      "use": "079F26",
+      "meaning": "Offset $00. Start this sequence.",
+      "bank": "07"
+    },
+    {
+      "at": "079F2B",
+      "target": "079ED7",
+      "width": 2,
+      "use": "079F26",
+      "meaning": "Offset $02. Check for completion.",
+      "bank": "07"
+    },
+    {
+      "at": "079F34",
+      "target": "08C861",
+      "width": 3,
+      "use": "079F33",
+      "meaning": "Reset linked positions from the selected group."
+    },
+    {
+      "at": "079F3A",
+      "target": "08C705",
+      "width": 3,
+      "use": "079F39",
+      "meaning": "Start the selected part sequence."
+    },
+    {
+      "at": "079E72",
+      "target": "08C6DB",
+      "width": 3,
+      "use": "079E71",
+      "meaning": "Advance sequence."
+    },
+    {
+      "at": "07A213",
+      "target": "07A219",
+      "width": 2,
+      "use": "07A210",
+      "meaning": "Offset $00. Set up part F.",
+      "bank": "07"
+    },
+    {
+      "at": "07A215",
+      "target": "07A229",
+      "width": 2,
+      "use": "07A210",
+      "meaning": "Offset $02. Check defeat and commands.",
+      "bank": "07"
+    },
+    {
+      "at": "07A217",
+      "target": "07A2CA",
+      "width": 2,
+      "use": "07A210",
+      "meaning": "Offset $04. Follow without further command dispatch.",
+      "bank": "07"
+    },
+    {
+      "at": "07A226",
+      "target": "08C7B1",
+      "width": 3,
+      "use": "07A225",
+      "meaning": "Request 2 linked records via the group constructor."
+    },
+    {
+      "at": "07A23C",
+      "target": "07A2D3",
+      "width": 2,
+      "use": "07A23B",
+      "meaning": "Reset the step and install the low seven bits.",
+      "bank": "07"
+    },
+    {
+      "at": "07A249",
+      "target": "07A2D8",
+      "width": 2,
+      "use": "07A248",
+      "meaning": "Add owner displacement to this part.",
+      "bank": "07"
+    },
+    {
+      "at": "07A24E",
+      "target": "08C8F6",
+      "width": 3,
+      "use": "07A24D",
+      "meaning": "Propagate this part displacement to 2 records."
+    },
+    {
+      "at": "07A251",
+      "target": "07A269",
+      "width": 2,
+      "use": "07A245",
+      "meaning": "Offset $00. Idle return.",
+      "bank": "07"
+    },
+    {
+      "at": "07A253",
+      "target": "07A269",
+      "width": 2,
+      "use": "07A245",
+      "meaning": "Offset $02. Idle return.",
+      "bank": "07"
+    },
+    {
+      "at": "07A255",
+      "target": "07A2B0",
+      "width": 2,
+      "use": "07A245",
+      "meaning": "Offset $04. Linked part handler at $A2B0.",
+      "bank": "07"
+    },
+    {
+      "at": "07A257",
+      "target": "07A269",
+      "width": 2,
+      "use": "07A245",
+      "meaning": "Offset $06. Idle return.",
+      "bank": "07"
+    },
+    {
+      "at": "07A259",
+      "target": "07A269",
+      "width": 2,
+      "use": "07A245",
+      "meaning": "Offset $08. Idle return.",
+      "bank": "07"
+    },
+    {
+      "at": "07A25B",
+      "target": "07A269",
+      "width": 2,
+      "use": "07A245",
+      "meaning": "Offset $0A. Idle return.",
+      "bank": "07"
+    },
+    {
+      "at": "07A25D",
+      "target": "07A29C",
+      "width": 2,
+      "use": "07A245",
+      "meaning": "Offset $0C. Linked part handler at $A29C.",
+      "bank": "07"
+    },
+    {
+      "at": "07A25F",
+      "target": "07A269",
+      "width": 2,
+      "use": "07A245",
+      "meaning": "Offset $0E. Idle return.",
+      "bank": "07"
+    },
+    {
+      "at": "07A261",
+      "target": "07A269",
+      "width": 2,
+      "use": "07A245",
+      "meaning": "Offset $10. Idle return.",
+      "bank": "07"
+    },
+    {
+      "at": "07A263",
+      "target": "07A269",
+      "width": 2,
+      "use": "07A245",
+      "meaning": "Offset $12. Idle return.",
+      "bank": "07"
+    },
+    {
+      "at": "07A265",
+      "target": "07A26A",
+      "width": 2,
+      "use": "07A245",
+      "meaning": "Offset $14. Linked part handler at $A26A.",
+      "bank": "07"
+    },
+    {
+      "at": "07A267",
+      "target": "07A26A",
+      "width": 2,
+      "use": "07A245",
+      "meaning": "Offset $16. Linked part handler at $A26A.",
+      "bank": "07"
+    },
+    {
+      "at": "07A2CB",
+      "target": "07A2D8",
+      "width": 2,
+      "use": "07A2CA",
+      "meaning": "Track the owner without checking $1F5B.",
+      "bank": "07"
+    },
+    {
+      "at": "07A2D0",
+      "target": "08C8F6",
+      "width": 3,
+      "use": "07A2CF",
+      "meaning": "Propagate displacement to the group."
+    },
+    {
+      "at": "07A2A1",
+      "target": "07A2A5",
+      "width": 2,
+      "use": "07A29E",
+      "meaning": "Offset $00. Start this sequence.",
+      "bank": "07"
+    },
+    {
+      "at": "07A2A3",
+      "target": "07A285",
+      "width": 2,
+      "use": "07A29E",
+      "meaning": "Offset $02. Check for completion.",
+      "bank": "07"
+    },
+    {
+      "at": "07A2AC",
+      "target": "08C705",
+      "width": 3,
+      "use": "07A2AB",
+      "meaning": "Start the selected part sequence."
+    },
+    {
+      "at": "07A2B5",
+      "target": "07A2B9",
+      "width": 2,
+      "use": "07A2B2",
+      "meaning": "Offset $00. Start this sequence.",
+      "bank": "07"
+    },
+    {
+      "at": "07A2B7",
+      "target": "07A285",
+      "width": 2,
+      "use": "07A2B2",
+      "meaning": "Offset $02. Check for completion.",
+      "bank": "07"
+    },
+    {
+      "at": "07A2C0",
+      "target": "08C861",
+      "width": 3,
+      "use": "07A2BF",
+      "meaning": "Reset linked positions from the selected group."
+    },
+    {
+      "at": "07A2C6",
+      "target": "08C705",
+      "width": 3,
+      "use": "07A2C5",
+      "meaning": "Start the selected part sequence."
+    },
+    {
+      "at": "07A286",
+      "target": "08C6DB",
+      "width": 3,
+      "use": "07A285",
+      "meaning": "Advance sequence."
+    },
+    {
+      "at": "079ECD",
+      "target": "08C861",
+      "width": 3,
+      "use": "079ECC",
+      "meaning": "Reset linked positions."
+    },
+    {
+      "at": "079ED3",
+      "target": "08C705",
+      "width": 3,
+      "use": "079ED2",
+      "meaning": "Select the sequence."
+    },
+    {
+      "at": "079ED8",
+      "target": "08C6DB",
+      "width": 3,
+      "use": "079ED7",
+      "meaning": "Advance sequence."
+    },
+    {
+      "at": "07A273",
+      "target": "08C861",
+      "width": 3,
+      "use": "07A272",
+      "meaning": "Reset group 4."
+    },
+    {
+      "at": "07A281",
+      "target": "08C705",
+      "width": 3,
+      "use": "07A280",
+      "meaning": "Start sequence."
+    },
+    {
+      "at": "08C7EE",
+      "target": "00DA70",
+      "width": 3,
+      "use": "08C7ED",
+      "meaning": "Returns A8 X16. Z reports success."
+    },
+    {
+      "at": "08C7C7",
+      "target": "06A15D",
+      "width": 2,
+      "use": "08C7C6",
+      "meaning": "Group table base. Apply two relative offsets before reading a count.",
+      "bank": "06"
+    },
+    {
+      "at": "08C858",
+      "target": "08C8D1",
+      "width": 2,
+      "use": "08C857",
+      "meaning": "Clear only records already registered by this group. Returns A8 X8.",
+      "bank": "08"
+    },
+    {
+      "at": "00DA77",
+      "target": "00DA97",
+      "width": 2,
+      "use": "00DA72",
+      "meaning": "Offset 2, small slots at $1818 with 32-byte stride.",
+      "bank": "00"
+    },
+    {
+      "at": "00DA7B",
+      "target": "00DAE5",
+      "width": 2,
+      "use": "00DA72",
+      "meaning": "Offset 6, enemy slots at $0D18 with 64-byte stride.",
+      "bank": "00"
+    },
+    {
+      "at": "80F655",
+      "target": "80F6E0",
+      "width": 2,
+      "use": "80D01C",
+      "meaning": "Small ID $01, secondary records.",
+      "bank": "80"
+    },
+    {
+      "at": "80F68D",
+      "target": "80F768",
+      "width": 2,
+      "use": "80D01C",
+      "meaning": "Small ID $1D, opening handshake.",
+      "bank": "80"
+    },
+    {
+      "at": "80FBAC",
+      "target": "80FCA9",
+      "width": 2,
+      "use": "80D225",
+      "meaning": "Enemy ID $0F, secondary contact records.",
+      "bank": "80"
+    },
+    {
+      "at": "80F6E1",
+      "target": "01E560",
+      "width": 3,
+      "use": "80F6E0",
+      "meaning": "Enter small secondary controller."
+    },
+    {
+      "at": "80F769",
+      "target": "02E309",
+      "width": 3,
+      "use": "80F768",
+      "meaning": "Enter opening handshake controller."
+    },
+    {
+      "at": "80FCAA",
+      "target": "01B8EF",
+      "width": 3,
+      "use": "80FCA9",
+      "meaning": "Enter contact secondary controller."
+    },
+    {
+      "at": "01E565",
+      "target": "01E56B",
+      "width": 2,
+      "use": "01E562",
+      "meaning": "Offset $00. Set up small role.",
+      "bank": "01"
+    },
+    {
+      "at": "01E567",
+      "target": "01E584",
+      "width": 2,
+      "use": "01E562",
+      "meaning": "Offset $02. Move or observe defeat.",
+      "bank": "01"
+    },
+    {
+      "at": "01E569",
+      "target": "01E5A2",
+      "width": 2,
+      "use": "01E562",
+      "meaning": "Offset $04. Defeat action.",
+      "bank": "01"
+    },
+    {
+      "at": "01E581",
+      "target": "08C690",
+      "width": 3,
+      "use": "01E580",
+      "meaning": "Initialize sequence."
+    },
+    {
+      "at": "01E59B",
+      "target": "00D9AF",
+      "width": 3,
+      "use": "01E59A",
+      "meaning": "Integrate."
+    },
+    {
+      "at": "01E59F",
+      "target": "00D859",
+      "width": 3,
+      "use": "01E59E",
+      "meaning": "Common visibility path."
+    },
+    {
+      "at": "01E5A7",
+      "target": "01E5AD",
+      "width": 2,
+      "use": "01E5A4",
+      "meaning": "Offset $00. Wait for bit 6.",
+      "bank": "01"
+    },
+    {
+      "at": "01E5A9",
+      "target": "01E633",
+      "width": 2,
+      "use": "01E5A4",
+      "meaning": "Offset $02. First motion phase.",
+      "bank": "01"
+    },
+    {
+      "at": "01E5AB",
+      "target": "01E681",
+      "width": 2,
+      "use": "01E5A4",
+      "meaning": "Offset $04. Later phase.",
+      "bank": "01"
+    },
+    {
+      "at": "01E5B5",
+      "target": "08CB42",
+      "width": 3,
+      "use": "01E5B4",
+      "meaning": "Draw a position relative to camera X."
+    },
+    {
+      "at": "01E5F4",
+      "target": "08CB42",
+      "width": 3,
+      "use": "01E5F3",
+      "meaning": "Consume another random value."
+    },
+    {
+      "at": "01E602",
+      "target": "08C690",
+      "width": 3,
+      "use": "01E601",
+      "meaning": "Start secondary sequence."
+    },
+    {
+      "at": "01E60D",
+      "target": "08CB42",
+      "width": 3,
+      "use": "01E60C",
+      "meaning": "Consume a velocity draw."
+    },
+    {
+      "at": "01B8F7",
+      "target": "01B8FB",
+      "width": 2,
+      "use": "01B8F4",
+      "meaning": "Offset $00. C and D contact secondary.",
+      "bank": "01"
+    },
+    {
+      "at": "01B8F9",
+      "target": "01BA68",
+      "width": 2,
+      "use": "01B8F4",
+      "meaning": "Offset $02. A and B gate secondary.",
+      "bank": "01"
+    },
+    {
+      "at": "01B900",
+      "target": "01B906",
+      "width": 2,
+      "use": "01B8FD",
+      "meaning": "Offset $00. Configure.",
+      "bank": "01"
+    },
+    {
+      "at": "01B902",
+      "target": "01B925",
+      "width": 2,
+      "use": "01B8FD",
+      "meaning": "Offset $02. Check hits.",
+      "bank": "01"
+    },
+    {
+      "at": "01B904",
+      "target": "01B9A1",
+      "width": 2,
+      "use": "01B8FD",
+      "meaning": "Offset $04. Defeat.",
+      "bank": "01"
+    },
+    {
+      "at": "01B922",
+      "target": "08C690",
+      "width": 3,
+      "use": "01B921",
+      "meaning": "Start sequence."
+    },
+    {
+      "at": "01B93D",
+      "target": "00D9AF",
+      "width": 3,
+      "use": "01B93C",
+      "meaning": "Integrate if remaining motion is nonzero."
+    },
+    {
+      "at": "01B945",
+      "target": "08D79A",
+      "width": 3,
+      "use": "01B944",
+      "meaning": "Weapon service."
+    },
+    {
+      "at": "01B949",
+      "target": "08D752",
+      "width": 3,
+      "use": "01B948",
+      "meaning": "Player contact."
+    },
+    {
+      "at": "01B95C",
+      "target": "00D859",
+      "width": 3,
+      "use": "01B95B",
+      "meaning": "Visibility service."
+    },
+    {
+      "at": "01B95F",
+      "target": "01B9A0",
+      "width": 2,
+      "use": "01B958",
+      "meaning": "Offset $00. Idle.",
+      "bank": "01"
+    },
+    {
+      "at": "01B961",
+      "target": "01B963",
+      "width": 2,
+      "use": "01B958",
+      "meaning": "Offset $02. Contact response.",
+      "bank": "01"
+    },
+    {
+      "at": "01BA6D",
+      "target": "01BA73",
+      "width": 2,
+      "use": "01BA6A",
+      "meaning": "Offset $00. Configure.",
+      "bank": "01"
+    },
+    {
+      "at": "01BA6F",
+      "target": "01BA92",
+      "width": 2,
+      "use": "01BA6A",
+      "meaning": "Offset $02. Gate and check hits.",
+      "bank": "01"
+    },
+    {
+      "at": "01BA71",
+      "target": "01BAF3",
+      "width": 2,
+      "use": "01BA6A",
+      "meaning": "Offset $04. Defeat.",
+      "bank": "01"
+    },
+    {
+      "at": "01BA8F",
+      "target": "08C690",
+      "width": 3,
+      "use": "01BA8E",
+      "meaning": "Select sequence 5."
+    },
+    {
+      "at": "01BAAA",
+      "target": "00D9AF",
+      "width": 3,
+      "use": "01BAA9",
+      "meaning": "Move before testing the shared byte."
+    },
+    {
+      "at": "01BAC8",
+      "target": "08D79A",
+      "width": 3,
+      "use": "01BAC7",
+      "meaning": "Weapon service."
+    },
+    {
+      "at": "01BACC",
+      "target": "08D752",
+      "width": 3,
+      "use": "01BACB",
+      "meaning": "Player contact."
+    },
+    {
+      "at": "01BAD0",
+      "target": "00D834",
+      "width": 3,
+      "use": "01BACF",
+      "meaning": "Draw service."
+    },
+    {
+      "at": "01BAD3",
+      "target": "01BAF2",
+      "width": 2,
+      "use": "01BAC4",
+      "meaning": "Offset $00. Idle.",
+      "bank": "01"
+    },
+    {
+      "at": "01BAD5",
+      "target": "01BAD7",
+      "width": 2,
+      "use": "01BAC4",
+      "meaning": "Offset $02. Wait for completion.",
+      "bank": "01"
+    },
+    {
+      "at": "01BAD8",
+      "target": "08C673",
+      "width": 3,
+      "use": "01BAD7",
+      "meaning": "Advance sequence."
+    },
+    {
+      "at": "01BAEF",
+      "target": "08C690",
+      "width": 3,
+      "use": "01BAEE",
+      "meaning": "Restart idle sequence."
+    },
+    {
+      "at": "079F4C",
+      "target": "079F52",
+      "width": 2,
+      "use": "079F49",
+      "meaning": "Offset $00. Initialize target.",
+      "bank": "07"
+    },
+    {
+      "at": "079F4E",
+      "target": "079FA0",
+      "width": 2,
+      "use": "079F49",
+      "meaning": "Offset $02. Receive commands and hits.",
+      "bank": "07"
+    },
+    {
+      "at": "079F50",
+      "target": "07A121",
+      "width": 2,
+      "use": "079F49",
+      "meaning": "Offset $04. Defeat.",
+      "bank": "07"
+    },
+    {
+      "at": "079F53",
+      "target": "00DA22",
+      "width": 3,
+      "use": "079F52",
+      "meaning": "Initialize common enemy state."
+    },
+    {
+      "at": "079F94",
+      "target": "07A1EE",
+      "width": 2,
+      "use": "079F93",
+      "meaning": "Request a small $1D record.",
+      "bank": "07"
+    },
+    {
+      "at": "079F9D",
+      "target": "08C690",
+      "width": 3,
+      "use": "079F9C",
+      "meaning": "Select idle sequence."
+    },
+    {
+      "at": "079F65",
+      "target": "06C2BA",
+      "width": 2,
+      "use": "079F64",
+      "meaning": "Target contact geometry in the normal data bank.",
+      "bank": "06"
+    },
+    {
+      "at": "079FA8",
+      "target": "07A2D3",
+      "width": 2,
+      "use": "079FA7",
+      "meaning": "Set action and reset step.",
+      "bank": "07"
+    },
+    {
+      "at": "079FB5",
+      "target": "07A2D8",
+      "width": 2,
+      "use": "079FB4",
+      "meaning": "Apply integer owner displacement.",
+      "bank": "07"
+    },
+    {
+      "at": "079FB8",
+      "target": "08D79A",
+      "width": 3,
+      "use": "079FB7",
+      "meaning": "Weapon service tested before player contact."
+    },
+    {
+      "at": "079FCD",
+      "target": "00851E",
+      "width": 3,
+      "use": "079FCC",
+      "meaning": "Submit command before common tail."
+    },
+    {
+      "at": "07A020",
+      "target": "07A036",
+      "width": 2,
+      "use": "079FB1",
+      "meaning": "Offset $00. Idle.",
+      "bank": "07"
+    },
+    {
+      "at": "07A022",
+      "target": "07A036",
+      "width": 2,
+      "use": "079FB1",
+      "meaning": "Offset $02. Idle.",
+      "bank": "07"
+    },
+    {
+      "at": "07A024",
+      "target": "07A105",
+      "width": 2,
+      "use": "079FB1",
+      "meaning": "Offset $04. Select tracked HP slot.",
+      "bank": "07"
+    },
+    {
+      "at": "07A026",
+      "target": "07A036",
+      "width": 2,
+      "use": "079FB1",
+      "meaning": "Offset $06. Idle.",
+      "bank": "07"
+    },
+    {
+      "at": "07A028",
+      "target": "07A036",
+      "width": 2,
+      "use": "079FB1",
+      "meaning": "Offset $08. Idle.",
+      "bank": "07"
+    },
+    {
+      "at": "07A02A",
+      "target": "07A036",
+      "width": 2,
+      "use": "079FB1",
+      "meaning": "Offset $0A. Idle.",
+      "bank": "07"
+    },
+    {
+      "at": "07A02C",
+      "target": "07A0DC",
+      "width": 2,
+      "use": "079FB1",
+      "meaning": "Offset $0C. Wait for target sequence.",
+      "bank": "07"
+    },
+    {
+      "at": "07A02E",
+      "target": "07A036",
+      "width": 2,
+      "use": "079FB1",
+      "meaning": "Offset $0E. Idle.",
+      "bank": "07"
+    },
+    {
+      "at": "07A030",
+      "target": "07A036",
+      "width": 2,
+      "use": "079FB1",
+      "meaning": "Offset $10. Idle.",
+      "bank": "07"
+    },
+    {
+      "at": "07A032",
+      "target": "07A036",
+      "width": 2,
+      "use": "079FB1",
+      "meaning": "Offset $12. Idle.",
+      "bank": "07"
+    },
+    {
+      "at": "07A034",
+      "target": "07A037",
+      "width": 2,
+      "use": "079FB1",
+      "meaning": "Offset $14. Vulnerability window.",
+      "bank": "07"
+    },
+    {
+      "at": "079FDD",
+      "target": "00851E",
+      "width": 3,
+      "use": "079FDC",
+      "meaning": "Request hit feedback."
+    },
+    {
+      "at": "07A00D",
+      "target": "08D752",
+      "width": 3,
+      "use": "07A00C",
+      "meaning": "Player contact test."
+    },
+    {
+      "at": "07A011",
+      "target": "08C9B8",
+      "width": 3,
+      "use": "07A010",
+      "meaning": "Update shared state."
+    },
+    {
+      "at": "07A01D",
+      "target": "00D834",
+      "width": 3,
+      "use": "07A01C",
+      "meaning": "Use large draw window."
+    },
+    {
+      "at": "07A03C",
+      "target": "07A044",
+      "width": 2,
+      "use": "07A039",
+      "meaning": "Offset $00. Start.",
+      "bank": "07"
+    },
+    {
+      "at": "07A03E",
+      "target": "07A060",
+      "width": 2,
+      "use": "07A039",
+      "meaning": "Offset $02. Hit response.",
+      "bank": "07"
+    },
+    {
+      "at": "07A040",
+      "target": "07A09E",
+      "width": 2,
+      "use": "07A039",
+      "meaning": "Offset $04. Move and finish.",
+      "bank": "07"
+    },
+    {
+      "at": "07A042",
+      "target": "07A04D",
+      "width": 2,
+      "use": "07A039",
+      "meaning": "Offset $06. Wait for hit.",
+      "bank": "07"
+    },
+    {
+      "at": "07A09A",
+      "target": "08C690",
+      "width": 3,
+      "use": "07A099",
+      "meaning": "Select response sequence."
+    },
+    {
+      "at": "07A0C0",
+      "target": "08C690",
+      "width": 3,
+      "use": "07A0BF",
+      "meaning": "Reset target sequence."
+    },
+    {
+      "at": "07A0C4",
+      "target": "08C673",
+      "width": 3,
+      "use": "07A0C3",
+      "meaning": "Advance even on the completion path."
+    },
+    {
+      "at": "07A0D8",
+      "target": "00D9E3",
+      "width": 3,
+      "use": "07A0D7",
+      "meaning": "Move X before the caller adds any owner delta."
+    },
+    {
+      "at": "07A0E1",
+      "target": "07A0E5",
+      "width": 2,
+      "use": "07A0DE",
+      "meaning": "Offset $00. Choose sequence.",
+      "bank": "07"
+    },
+    {
+      "at": "07A0E3",
+      "target": "07A0F0",
+      "width": 2,
+      "use": "07A0DE",
+      "meaning": "Offset $02. Wait and report.",
+      "bank": "07"
+    },
+    {
+      "at": "07A0EC",
+      "target": "08C690",
+      "width": 3,
+      "use": "07A0EB",
+      "meaning": "Choose sequence 6."
+    },
+    {
+      "at": "07A101",
+      "target": "08C673",
+      "width": 3,
+      "use": "07A100",
+      "meaning": "Advance after the check."
+    },
+    {
+      "at": "07A10A",
+      "target": "07A10E",
+      "width": 2,
+      "use": "07A107",
+      "meaning": "Offset $00. Transfer tracked HP source.",
+      "bank": "07"
+    },
+    {
+      "at": "07A10C",
+      "target": "07A0F0",
+      "width": 2,
+      "use": "07A107",
+      "meaning": "Offset $02. Wait and report.",
+      "bank": "07"
+    },
+    {
+      "at": "07A115",
+      "target": "08C690",
+      "width": 3,
+      "use": "07A114",
+      "meaning": "Select sequence 2."
+    },
+    {
+      "at": "07A126",
+      "target": "07A12C",
+      "width": 2,
+      "use": "07A123",
+      "meaning": "Offset $00. Await release.",
+      "bank": "07"
+    },
+    {
+      "at": "07A128",
+      "target": "07A192",
+      "width": 2,
+      "use": "07A123",
+      "meaning": "Offset $02. First motion.",
+      "bank": "07"
+    },
+    {
+      "at": "07A12A",
+      "target": "07A1E0",
+      "width": 2,
+      "use": "07A123",
+      "meaning": "Offset $04. Later motion or free.",
+      "bank": "07"
+    },
+    {
+      "at": "07A134",
+      "target": "08CB42",
+      "width": 3,
+      "use": "07A133",
+      "meaning": "Draw a random X within the camera band."
+    },
+    {
+      "at": "07A161",
+      "target": "08C690",
+      "width": 3,
+      "use": "07A160",
+      "meaning": "Select detached sequence."
+    },
+    {
+      "at": "07A165",
+      "target": "08C9B8",
+      "width": 3,
+      "use": "07A164",
+      "meaning": "Update shared state."
+    },
+    {
+      "at": "07A16D",
+      "target": "08CB42",
+      "width": 3,
+      "use": "07A16C",
+      "meaning": "Second draw."
+    },
+    {
+      "at": "07A18C",
+      "target": "07A2D8",
+      "width": 2,
+      "use": "07A18B",
+      "meaning": "Follow the moving owner.",
+      "bank": "07"
+    },
+    {
+      "at": "07A18F",
+      "target": "00D834",
+      "width": 3,
+      "use": "07A18E",
+      "meaning": "Visibility test."
+    },
+    {
+      "at": "07A198",
+      "target": "00D919",
+      "width": 3,
+      "use": "07A197",
+      "meaning": "Move and accelerate."
+    },
+    {
+      "at": "07A1AF",
+      "target": "08CB42",
+      "width": 3,
+      "use": "07A1AE",
+      "meaning": "Choose a lateral velocity."
+    },
+    {
+      "at": "07A1CA",
+      "target": "00851E",
+      "width": 3,
+      "use": "07A1C9",
+      "meaning": "Impact command."
+    },
+    {
+      "at": "07A1D0",
+      "target": "08DFA9",
+      "width": 3,
+      "use": "07A1CF",
+      "meaning": "Feedback request."
+    },
+    {
+      "at": "07A1DC",
+      "target": "00D834",
+      "width": 3,
+      "use": "07A1DB",
+      "meaning": "Visibility test."
+    },
+    {
+      "at": "07A1E5",
+      "target": "00DB5C",
+      "width": 3,
+      "use": "07A1E4",
+      "meaning": "Otherwise free the record."
+    },
+    {
+      "at": "07A1E9",
+      "target": "00D919",
+      "width": 3,
+      "use": "07A1E8",
+      "meaning": "Integrate before the parity check."
+    },
+    {
+      "at": "07A1EF",
+      "target": "00DA97",
+      "width": 3,
+      "use": "07A1EE",
+      "meaning": "Search the small pool. Return A8 X16."
+    },
+    {
+      "at": "07A208",
+      "target": "08E2D4",
+      "width": 3,
+      "use": "07A207",
+      "meaning": "Copy integer coordinates."
+    },
+    {
+      "at": "02E30E",
+      "target": "02E314",
+      "width": 2,
+      "use": "02E30B",
+      "meaning": "Offset $00. Initialize.",
+      "bank": "02"
+    },
+    {
+      "at": "02E310",
+      "target": "02E326",
+      "width": 2,
+      "use": "02E30B",
+      "meaning": "Offset $02. Follow target.",
+      "bank": "02"
+    },
+    {
+      "at": "02E312",
+      "target": "02E385",
+      "width": 2,
+      "use": "02E30B",
+      "meaning": "Offset $04. Free.",
+      "bank": "02"
+    },
+    {
+      "at": "02E323",
+      "target": "08C690",
+      "width": 3,
+      "use": "02E322",
+      "meaning": "Set initial sequence."
+    },
+    {
+      "at": "02E337",
+      "target": "00D834",
+      "width": 3,
+      "use": "02E336",
+      "meaning": "Use the large draw window."
+    },
+    {
+      "at": "02E33A",
+      "target": "02E33E",
+      "width": 2,
+      "use": "02E333",
+      "meaning": "Offset $00. Copy target position.",
+      "bank": "02"
+    },
+    {
+      "at": "02E33C",
+      "target": "02E358",
+      "width": 2,
+      "use": "02E333",
+      "meaning": "Offset $02. Wait for sequence completion.",
+      "bank": "02"
+    },
+    {
+      "at": "02E365",
+      "target": "00851E",
+      "width": 3,
+      "use": "02E364",
+      "meaning": "Issue only when the extra condition also passes."
+    },
+    {
+      "at": "02E381",
+      "target": "08C673",
+      "width": 3,
+      "use": "02E380",
+      "meaning": "Advance sequence after testing."
+    },
+    {
+      "at": "02E386",
+      "target": "00DB5C",
+      "width": 3,
+      "use": "02E385",
+      "meaning": "Free without resetting the stage marker."
+    },
+    {
+      "at": "80D1CE",
+      "target": "80D211",
+      "width": 2,
+      "use": "80D1CD",
+      "meaning": "Dispatch only occupied records with A8 and X8.",
+      "bank": "80"
+    },
+    {
+      "at": "00D6FE",
+      "target": "00D708",
+      "width": 2,
+      "use": "00D6FB",
+      "meaning": "Offset $00. Initialization leads to the HP high-bit write.",
+      "bank": "00"
+    },
+    {
+      "at": "00D700",
+      "target": "00D748",
+      "width": 2,
+      "use": "00D6FB",
+      "meaning": "Offset $02. Read the selected actor.",
+      "bank": "00"
+    },
+    {
+      "at": "00D702",
+      "target": "00D7E7",
+      "width": 2,
+      "use": "00D6FB",
+      "meaning": "Offset $04. Clear path.",
+      "bank": "00"
+    },
+    {
+      "at": "00D704",
+      "target": "00D7FF",
+      "width": 2,
+      "use": "00D6FB",
+      "meaning": "Offset $06. Alternate transition.",
+      "bank": "00"
+    },
+    {
+      "at": "00D706",
+      "target": "00D6E4",
+      "width": 2,
+      "use": "00D6FB",
+      "meaning": "Offset $08. Return.",
+      "bank": "00"
+    },
+    {
+      "at": "00D751",
+      "target": "00D7E6",
+      "width": 2,
+      "use": "00D750",
+      "meaning": "Otherwise return.",
+      "bank": "00"
+    },
+    {
+      "at": "0885DD",
+      "target": "0885DF",
+      "width": 2,
+      "use": "079539",
+      "meaning": "The word read with DBR $08 is the base used for relative motion references.",
+      "bank": "08"
+    }
+  ],
+  "gaps": [
+    "These are static controller visits, not frame measurements. No emulator, replay or engine test established admission order, starting slot pressure, initial handshake state or delays imposed by the shared services.",
+    "The output flags at $1F36 and $1FD2 do not prove a live stage transition. No rendering, audio or asset data is reconstructed.",
+    "If the small $1D allocation fails there is no replacement acknowledgement in the traced opening path. The two enemy $0F endpoints with signed parameters $02 and $82 separately clear gate bits zero and one. The low-bit branch could stay pending if an endpoint is absent. Actual resource pressure, other writers and the prerequisites for these cases have not been measured."
+  ]
+}

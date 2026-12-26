@@ -1,0 +1,1515 @@
+{
+  "sources": [
+    "docs/parity/native-dispatch/x2.md",
+    "docs/parity/native-code/x2/x2-boot-scheduler.md",
+    "docs/parity/native-code/x2/x2-weapon-slots.md",
+    "docs/parity/native-code/x2/x2-proximity.md",
+    "docs/parity/x2-bubble-splash/README.md",
+    "XSharp.Tests/BubbleSplashTests.cs",
+    "EnemyExtractor/Cpu65816.cs"
+  ],
+  "blocks": [
+    {
+      "at": "80CEAB",
+      "count": 6,
+      "m": 8,
+      "x": 8,
+      "role": "Scheduler before the intervening actor passes.",
+      "notes": {
+        "80CEAB": "A nonzero gate skips this early weapon scan.",
+        "80CEB3": "Zero selects ordinary processing.",
+        "80CEB5": "Enter the restricted scan.",
+        "80CEB8": "Skip the other call."
+      }
+    },
+    {
+      "at": "80CEBA",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Early ordinary call.",
+      "notes": {
+        "80CEBA": "Enter the full scan."
+      }
+    },
+    {
+      "at": "80CEF1",
+      "count": 6,
+      "m": 8,
+      "x": 8,
+      "role": "Late scheduling alternative.",
+      "notes": {
+        "80CEF4": "Skip the late pair if the gate is clear.",
+        "80CEF9": "Select full processing on zero.",
+        "80CEFB": "Enter the restricted pass.",
+        "80CEFE": "Continue to the following pool."
+      }
+    },
+    {
+      "at": "80CF00",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Late ordinary call.",
+      "notes": {
+        "80CF00": "Use the same full scan."
+      }
+    },
+    {
+      "at": "80D0A0",
+      "count": 16,
+      "m": 8,
+      "x": 8,
+      "role": "Full pass over nine physical weapon records.",
+      "notes": {
+        "80D0A2": "Start at $10D8.",
+        "80D0A5": "D receives the physical slot base.",
+        "80D0A6": "Normalize both registers to bytes on every entry.",
+        "80D0AA": "Empty slots skip dispatch.",
+        "80D0AC": "Save the coordinate snapshot before dispatch.",
+        "80D0B2": "A changed pass gate can redirect the next advance.",
+        "80D0B7": "Add the $40 stride.",
+        "80D0BD": "Stop at $1318 exclusive.",
+        "80D0BF": "Normalize widths on exit."
+      }
+    },
+    {
+      "at": "80D0C2",
+      "count": 9,
+      "m": 8,
+      "x": 8,
+      "role": "Restricted pass.",
+      "notes": {
+        "80D0C4": "Same first slot.",
+        "80D0C8": "Force byte widths.",
+        "80D0CC": "Skip empty records.",
+        "80D0CE": "Positive activity bypasses updates.",
+        "80D0D0": "Negative activity dispatches without a new position snapshot.",
+        "80D0D3": "Advance to the pass test."
+      }
+    },
+    {
+      "at": "80D0D5",
+      "count": 12,
+      "m": 8,
+      "x": 8,
+      "role": "Restricted fallback and stride.",
+      "notes": {
+        "80D0D7": "Skip presentation for records missing status bit 7.",
+        "80D0D9": "Only present the slot.",
+        "80D0E0": "Rejoin ordinary progression when the gate clears.",
+        "80D0E5": "Advance $40.",
+        "80D0EB": "Continue below $1318.",
+        "80D0ED": "Restore byte registers."
+      }
+    },
+    {
+      "at": "80D0F0",
+      "count": 12,
+      "m": 8,
+      "x": 8,
+      "role": "Snapshot and dispatch through the program-bank weapon table.",
+      "notes": {
+        "80D0F4": "Preserve integer X.",
+        "80D0F8": "Preserve integer Y.",
+        "80D0FA": "Shared dispatch entry. Restricted calls arrive with M8 X8.",
+        "80D0FE": "Clear presentation bit 7.",
+        "80D100": "Read the slot-local ID.",
+        "80D102": "Double it for a word offset.",
+        "80D104": "Jump through $80:F90D. The selected bridge returns to the outstanding local JSR."
+      }
+    },
+    {
+      "at": "80F9AE",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Weapon ID $11 bridge.",
+      "notes": {
+        "80F9AE": "Far-call the producer or child with D on the weapon record, M8 X8.",
+        "80F9B2": "Return to the scan. A retiring child leaves X16 until the scan resets it."
+      }
+    },
+    {
+      "at": "08B711",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Initial producer after player occupancy gates.",
+      "notes": {
+        "08B711": "A physical slot search returns A8 and X16 on either outcome."
+      }
+    },
+    {
+      "at": "08B715",
+      "count": 36,
+      "m": 8,
+      "x": 16,
+      "role": "Player activates subtype zero after descriptor lookup.",
+      "notes": {
+        "08B715": "Pool full exits before charging.",
+        "08B717": "Request $04 and selection $04 resolve ID $11 in the charged lookup below.",
+        "08B71A": "Abort on failure.",
+        "08B71D": "Save actor plus one.",
+        "08B720": "Call the player setup helper.",
+        "08B725": "Skip the conditional cue request.",
+        "08B72D": "Queue the control request and preserve register widths.",
+        "08B733": "A nonzero player gate skips activation.",
+        "08B735": "Raise player occupancy.",
+        "08B737": "Activate the selected record.",
+        "08B73F": "Skip the secondary byte copy for zero request.",
+        "08B746": "Default to subtype zero.",
+        "08B74D": "Selection $04 skips the special $0C override.",
+        "08B75B": "Store the emitter subtype.",
+        "08B767": "The $06:AFED pose gate is zero for ID $11."
+      }
+    },
+    {
+      "at": "08B795",
+      "count": 3,
+      "m": 8,
+      "x": 16,
+      "role": "Finish the player request.",
+      "notes": {
+        "08B795": "Restore byte indices.",
+        "08B797": "Reset request."
+      }
+    },
+    {
+      "at": "08B8FC",
+      "count": 12,
+      "m": 16,
+      "x": 16,
+      "role": "Charged descriptor selection inside $08:B837 after the resource checks.",
+      "notes": {
+        "08B8FC": "Charged row bias is eleven.",
+        "08B902": "Keep X and Y wide.",
+        "08B906": "Halve the even selection $04.",
+        "08B908": "Add eleven to reach index $0D.",
+        "08B90C": "DB $06 selects $06:AF6E, which reads $11.",
+        "08B90F": "Negative IDs bypass the store.",
+        "08B913": "$11 skips the special $20 case."
+      }
+    },
+    {
+      "at": "08B923",
+      "count": 6,
+      "m": 8,
+      "x": 16,
+      "role": "Install the actor ID and recover its slot base.",
+      "notes": {
+        "08B923": "Y holds the physical slot.",
+        "08B926": "X still holds the lookup index on this branch. This is an absolute indexed scratch write.",
+        "08B929": "Recover ID through Y.",
+        "08B92C": "Restore the slot base to X.",
+        "08B92D": "Return with byte A and wide indices."
+      }
+    },
+    {
+      "at": "00DB02",
+      "count": 13,
+      "m": 8,
+      "x": 8,
+      "role": "Find a zero activity and state word.",
+      "notes": {
+        "00DB04": "Test the same pool scanned by the scheduler.",
+        "00DB0A": "A zero word takes the shared success exit.",
+        "00DB0E": "Add $40.",
+        "00DB15": "Continue through the last base $12D8.",
+        "00DB19": "Exhaustion returns A=1 with Z clear and X16."
+      }
+    },
+    {
+      "at": "00DAFF",
+      "count": 2,
+      "m": 16,
+      "x": 16,
+      "role": "Return a free slot.",
+      "notes": {
+        "00DAFF": "Set M and Z together. X remains the word slot address."
+      }
+    },
+    {
+      "at": "019F1D",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Subtype gate.",
+      "notes": {
+        "019F1D": "Read subtype as a byte.",
+        "019F1F": "Zero continues to the emitter.",
+        "019F21": "Any nonzero value selects child logic. The local producer only issues 1 through 7."
+      }
+    },
+    {
+      "at": "019F24",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Emitter dispatcher.",
+      "notes": {
+        "019F24": "Use the state byte as an offset.",
+        "019F26": "Read the emitter word in program bank $01."
+      }
+    },
+    {
+      "at": "019F2F",
+      "count": 12,
+      "m": 8,
+      "x": 8,
+      "role": "Initialize and immediately execute the admission check.",
+      "notes": {
+        "019F31": "Select state two.",
+        "019F33": "Set the noncolliding emitter gate to two.",
+        "019F35": "Start the child count at zero.",
+        "019F37": "Increment the player's +$7D gate.",
+        "019F3F": "Copy integer X.",
+        "019F44": "Copy integer Y.",
+        "019F46": "Clear both signed material probe offsets.",
+        "019F48": "Restore byte A."
+      }
+    },
+    {
+      "at": "019F4A",
+      "count": 7,
+      "m": 8,
+      "x": 8,
+      "role": "Check cancellation and player status.",
+      "notes": {
+        "019F4D": "Nonzero global gate cancels this visit.",
+        "019F52": "Ignore the player's high bit.",
+        "019F54": "Any low bit admits the emitter.",
+        "019F56": "Release only $0A55 on this branch.",
+        "019F59": "Tail-call record cleanup."
+      }
+    },
+    {
+      "at": "019F5D",
+      "count": 9,
+      "m": 8,
+      "x": 8,
+      "role": "One admitted emitter visit.",
+      "notes": {
+        "019F60": "Test the global counter modulo 16.",
+        "019F62": "Skip the cue on the other fifteen phases.",
+        "019F66": "Queue one control request.",
+        "019F6A": "Check the previous emitter center before synchronization.",
+        "019F6D": "Refresh from the possibly lifted player.",
+        "019F70": "Attempt at most one replacement.",
+        "019F73": "Return in byte mode."
+      }
+    },
+    {
+      "at": "019F74",
+      "count": 7,
+      "m": 8,
+      "x": 8,
+      "role": "Resource checks before allocation.",
+      "notes": {
+        "019F79": "Exact mask $FE means all usable bits set.",
+        "019F7F": "Seven or more local children suppress another attempt.",
+        "019F81": "Search physical records. Both returns leave A8 X16."
+      }
+    },
+    {
+      "at": "019F85",
+      "count": 16,
+      "m": 8,
+      "x": 16,
+      "role": "Allocate and reserve the lowest free logical slot.",
+      "notes": {
+        "019F85": "Exhaustion bypasses activation, RNG and debit.",
+        "019F87": "Activate the physical record.",
+        "019F8A": "Count the child immediately.",
+        "019F8E": "Copy ID $11.",
+        "019F91": "Get Y=1..7 and its one-bit mask while retaining X.",
+        "019F95": "Store nonzero subtype.",
+        "019F99": "Save twice the subtype.",
+        "019F9F": "Preserve the reservation mask for cleanup.",
+        "019FA2": "Set the shared bit.",
+        "019FA5": "One random sample with P preserved.",
+        "019FA9": "Keep six bits.",
+        "019FAB": "Set the byte delay, including zero."
+      }
+    },
+    {
+      "at": "019FAE",
+      "count": 21,
+      "m": 8,
+      "x": 16,
+      "role": "Place the child, link its parent and debit only a successful allocation.",
+      "notes": {
+        "019FAE": "Widen A and clear carry.",
+        "019FB5": "Set integer Y to parent Y plus 16.",
+        "019FBE": "Set integer X to parent X plus 8.",
+        "019FC2": "Store the current D as the child's parent base.",
+        "019FC8": "Keep the low fourteen resource bits.",
+        "019FCC": "Debit $20 units.",
+        "019FCF": "Exact exhaustion succeeds. Only borrow takes the clamp.",
+        "019FD4": "Write emitter state 4 and clear adjacent substate with a word store.",
+        "019FD6": "Clamp the resource to zero after allocating the child.",
+        "019FD9": "Set both high flags.",
+        "019FDC": "Commit the result.",
+        "019FDF": "Restore byte A."
+      }
+    },
+    {
+      "at": "019FE1",
+      "count": 2,
+      "m": 8,
+      "x": 16,
+      "role": "Join allocation failure and successful setup.",
+      "notes": {
+        "019FE1": "Restore byte indices. Both early capacity checks jump directly to RTS with byte indices."
+      }
+    },
+    {
+      "at": "019FE4",
+      "count": 7,
+      "m": 8,
+      "x": 8,
+      "role": "Sample player position after the lift check.",
+      "notes": {
+        "019FE9": "Replace integer X.",
+        "019FEE": "Replace integer Y.",
+        "019FF0": "Restore byte A."
+      }
+    },
+    {
+      "at": "019FF3",
+      "count": 12,
+      "m": 8,
+      "x": 8,
+      "role": "Apply conditional lift before refreshing the emitter.",
+      "notes": {
+        "019FF3": "Query terrain at the emitter's existing center. The service saves D, X and P.",
+        "019FF9": "Require material $0D.",
+        "01A000": "Require player state $06.",
+        "01A002": "Clear carry and select word A.",
+        "01A007": "Add -3 to integer screen Y.",
+        "01A00A": "Store the adjusted player coordinate.",
+        "01A00D": "Restore byte A."
+      }
+    },
+    {
+      "at": "01A010",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Resource exhaustion cleanup.",
+      "notes": {
+        "01A010": "Release one player shot.",
+        "01A013": "Release the extra emitter gate.",
+        "01A016": "Remove the emitter, without iterating its children."
+      }
+    },
+    {
+      "at": "019155",
+      "count": 13,
+      "m": 8,
+      "x": 16,
+      "role": "Share the bit allocator with ordinary bubbles.",
+      "notes": {
+        "019155": "Save the free physical address in word X.",
+        "019157": "Temporarily switch to byte indices.",
+        "01915B": "Set the candidate mask to $02 in absolute scratch.",
+        "019161": "Discard bit zero.",
+        "019162": "Begin with subtype one.",
+        "019165": "Clear carry selects the first free bit.",
+        "019167": "Advance the one-bit mask.",
+        "01916A": "Increment the subtype.",
+        "01916B": "Continue scanning."
+      }
+    },
+    {
+      "at": "01916D",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Restore the caller widths.",
+      "notes": {
+        "01916D": "PLP restores A8 X16 while retaining the zero-extended Y subtype."
+      }
+    },
+    {
+      "at": "01916E",
+      "count": 2,
+      "m": 8,
+      "x": 16,
+      "role": "Return the physical address.",
+      "notes": {
+        "01916E": "Restore X as a word."
+      }
+    },
+    {
+      "at": "01A01A",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Dispatch nonzero subtypes by the primary state byte.",
+      "notes": {
+        "01A01A": "Use an unscaled byte offset.",
+        "01A01C": "Six words in program bank $01."
+      }
+    },
+    {
+      "at": "01A02B",
+      "count": 16,
+      "m": 8,
+      "x": 8,
+      "role": "Initialize an independently collidable child.",
+      "notes": {
+        "01A02D": "Start state two.",
+        "01A031": "Store $FF at +$10.",
+        "01A033": "Clear the collision gate even during the hidden delay.",
+        "01A035": "Clear the queue selector before the first row.",
+        "01A03E": "Retain player flag bits 4..6 and force bits 1 and 2.",
+        "01A045": "Install the $06:B83D centered descriptor with 7 by 7 half extents.",
+        "01A04A": "Store the separate service directory offset.",
+        "01A04C": "Return to byte A."
+      }
+    },
+    {
+      "at": "01A04E",
+      "count": 15,
+      "m": 8,
+      "x": 8,
+      "role": "Choose the initial row and the child-specific control selector.",
+      "notes": {
+        "01A050": "Convert subtype 1..7 to a zero-based index.",
+        "01A051": "Double it for the motion word table.",
+        "01A053": "Read the low byte in DB $06.",
+        "01A058": "Read the adjacent high byte.",
+        "01A05D": "Load the first row before the delay starts.",
+        "01A062": "Select family $44.",
+        "01A067": "Use subtype minus one as a byte index without doubling.",
+        "01A06A": "Initialize control fields and return through the bridge. The service restores P and DB."
+      }
+    },
+    {
+      "at": "01A06E",
+      "count": 17,
+      "m": 8,
+      "x": 8,
+      "role": "Follow the parent's integer movement, including during the initial delay.",
+      "notes": {
+        "01A070": "Recover the raw parent address as a word.",
+        "01A076": "Subtract the parent's saved X.",
+        "01A07C": "Add that difference to child integer X.",
+        "01A082": "Repeat for Y.",
+        "01A088": "Store integer Y without changing the fraction.",
+        "01A08A": "Restore both byte widths.",
+        "01A08E": "Dispatch the substate in bank $01."
+      }
+    },
+    {
+      "at": "01A095",
+      "count": 5,
+      "m": 8,
+      "x": 8,
+      "role": "Delay measured in eligible child updates.",
+      "notes": {
+        "01A095": "Predecrement one byte. Seed zero wraps and requires 256 visits.",
+        "01A097": "Keep waiting until zero.",
+        "01A09B": "Switch to substate two.",
+        "01A09D": "Return even on the transition. The first movement follows on the next visit."
+      }
+    },
+    {
+      "at": "01A09E",
+      "count": 10,
+      "m": 8,
+      "x": 8,
+      "role": "Update the duration before integrating signed speeds.",
+      "notes": {
+        "01A09E": "Decrement the preloaded two-visit duration.",
+        "01A0A0": "Retain the current speeds if time remains.",
+        "01A0A2": "Load another row or return Z set for the zero byte at $06:B90B.",
+        "01A0A5": "A nonterminal row leaves its advanced cursor nonzero.",
+        "01A0A9": "Schedule cleanup without skipping this last integration.",
+        "01A0AB": "Add signed X and subtract signed upward speed in 16.8 position units. First row integrates once, final row three times.",
+        "01A0AF": "Advance the control countdown.",
+        "01A0B3": "Process pending control changes. Both helpers preserve caller widths.",
+        "01A0B7": "Tail-call presentation with the active queue selector."
+      }
+    },
+    {
+      "at": "01A0BB",
+      "count": 7,
+      "m": 8,
+      "x": 8,
+      "role": "Common burst path for primary states four and six.",
+      "notes": {
+        "01A0BD": "Enter state eight.",
+        "01A0BF": "Reset the substate and fall through immediately.",
+        "01A0C3": "Use the substate word to choose a local returning routine.",
+        "01A0C6": "Process any control change.",
+        "01A0CA": "Present without an orbit integration."
+      }
+    },
+    {
+      "at": "01A0D2",
+      "count": 7,
+      "m": 8,
+      "x": 8,
+      "role": "Burst setup.",
+      "notes": {
+        "01A0D4": "Switch the next visit to the marker check.",
+        "01A0D9": "Select the burst byte from $06:B848 using subtype minus one.",
+        "01A0DC": "Reset the control fields. No separate effect allocation occurs here."
+      }
+    },
+    {
+      "at": "01A0E1",
+      "count": 6,
+      "m": 8,
+      "x": 8,
+      "role": "Burst continuation.",
+      "notes": {
+        "01A0E1": "Read the existing marker.",
+        "01A0E3": "Nonnegative values leave state eight in place.",
+        "01A0E7": "Negative markers schedule state ten.",
+        "01A0E9": "Advance even when cleanup has just been scheduled."
+      }
+    },
+    {
+      "at": "01A0EE",
+      "count": 6,
+      "m": 8,
+      "x": 8,
+      "role": "Release both reservations before clearing the slot.",
+      "notes": {
+        "01A0EE": "Widen only the indices.",
+        "01A0F0": "Recover the parent base without validating its activity or ID.",
+        "01A0F2": "Decrement the original address plus $37 as a byte.",
+        "01A0F7": "Reset the child's one bit.",
+        "01A0FA": "Tail-call cleanup with A8 X16."
+      }
+    },
+    {
+      "at": "00DB67",
+      "count": 7,
+      "m": 8,
+      "x": 8,
+      "role": "Shared weapon record retirement.",
+      "notes": {
+        "00DB67": "Both caller types enter with M8. Emitter X8 and child X16 are preserved.",
+        "00DB69": "Clear activity and primary state.",
+        "00DB6B": "Clear the two substate bytes.",
+        "00DB6D": "Clear status and marker.",
+        "00DB6F": "Clear the word at +$2C.",
+        "00DB73": "Return through the bridge with byte A and the entering index width."
+      }
+    },
+    {
+      "at": "01A0FE",
+      "count": 20,
+      "m": 8,
+      "x": 8,
+      "role": "Consume a six-byte motion row from bank $06.",
+      "notes": {
+        "01A0FE": "Indirect byte load through the slot cursor.",
+        "01A100": "A zero duration returns immediately with Z set and the old speeds unchanged.",
+        "01A102": "Store the new duration.",
+        "01A108": "Copy the queue selector.",
+        "01A10D": "Load signed X velocity at offset two.",
+        "01A113": "Load signed upward velocity at offset four.",
+        "01A11A": "Advance the word cursor six bytes. Every live cursor here is nonzero.",
+        "01A11F": "Restore byte A without disturbing Z.",
+        "01A121": "Return to setup or the moving substate."
+      }
+    }
+  ],
+  "fields": [
+    {
+      "base": "WRAM",
+      "offset": "$1F35",
+      "size": 1,
+      "meaning": "Controls early and late calls to the pair of pools. Read again before the late pass.",
+      "refs": [
+        "80CEAB",
+        "80CEF1"
+      ]
+    },
+    {
+      "base": "WRAM",
+      "offset": "$1F25",
+      "size": 1,
+      "meaning": "Restricted scan gate. The loop reads it again after each slot.",
+      "refs": [
+        "80CEB0",
+        "80CEF6",
+        "80D0AF",
+        "80D0DD"
+      ]
+    },
+    {
+      "base": "Weapon slot at D",
+      "offset": "+$00",
+      "size": 1,
+      "meaning": "Activity byte for scheduler admission. The allocator tests a word including the state. Activation increments the low byte.",
+      "refs": [
+        "80D0A8",
+        "80D0CA",
+        "00DB07",
+        "019F87",
+        "00DB69"
+      ]
+    },
+    {
+      "base": "Weapon slot at D",
+      "offset": "+$0A",
+      "size": 1,
+      "meaning": "Local ID $11 selects the same far entry for the initial emitter and its children.",
+      "refs": [
+        "80D100",
+        "08B923",
+        "019F8E"
+      ]
+    },
+    {
+      "base": "Weapon slot at D",
+      "offset": "+$0E",
+      "size": 1,
+      "meaning": "Presentation status. Restricted fallback needs bit 7. Controller dispatch clears it.",
+      "refs": [
+        "80D0D5",
+        "80D0FE",
+        "00DB6D"
+      ]
+    },
+    {
+      "base": "Weapon slot at D",
+      "offset": "+$22",
+      "size": 2,
+      "meaning": "Previous integer X captured by full processing. The child reads its parent's copy through X16.",
+      "refs": [
+        "80D0F4",
+        "01A076"
+      ]
+    },
+    {
+      "base": "Weapon slot at D",
+      "offset": "+$24",
+      "size": 2,
+      "meaning": "Previous integer Y used to inherit the emitter's vertical delta.",
+      "refs": [
+        "80D0F8",
+        "01A082"
+      ]
+    },
+    {
+      "base": "Player at $09D8",
+      "offset": "+$33",
+      "size": 1,
+      "meaning": "Even weapon selection. The charged $04 case reaches $06:AF6E.",
+      "refs": [
+        "08B749",
+        "08B74B",
+        "08B904",
+        "08B906",
+        "08B90C"
+      ]
+    },
+    {
+      "base": "Player at $09D8",
+      "offset": "+$35",
+      "size": 1,
+      "meaning": "Occupied shot count at $0A0D. Activation increments it. The emitter's state 4 decrements it.",
+      "refs": [
+        "08B735",
+        "01A010"
+      ]
+    },
+    {
+      "base": "Player at $09D8",
+      "offset": "+$59",
+      "size": 1,
+      "meaning": "Request discriminator. Value 4 reaches the charged selector row at $08:B8FC. Cleared at player return.",
+      "refs": [
+        "08B73D",
+        "08B797",
+        "08B8FC"
+      ]
+    },
+    {
+      "base": "Player at $09D8",
+      "offset": "+$7D",
+      "size": 1,
+      "meaning": "Emitter gate at $0A55. Both exit paths release it.",
+      "refs": [
+        "019F37",
+        "019F56",
+        "01A013"
+      ]
+    },
+    {
+      "base": "WRAM",
+      "offset": "$1F36",
+      "size": 1,
+      "meaning": "A nonzero value removes the emitter before lift, synchronization or replenishment.",
+      "refs": [
+        "019F4A",
+        "019F4D"
+      ]
+    },
+    {
+      "base": "WRAM",
+      "offset": "$09FF",
+      "size": 1,
+      "meaning": "The emitter requires at least one set bit in the low seven player status bits.",
+      "refs": [
+        "019F4F",
+        "019F52",
+        "019F54"
+      ]
+    },
+    {
+      "base": "WRAM",
+      "offset": "$09CC",
+      "size": 1,
+      "meaning": "Only the low nibble gates the periodic request.",
+      "refs": [
+        "019F5D",
+        "019F60"
+      ]
+    },
+    {
+      "base": "WRAM",
+      "offset": "$09DA",
+      "size": 1,
+      "meaning": "State $06 permits the water lift when the material is $0D.",
+      "refs": [
+        "019FFB",
+        "019FFE",
+        "01A000"
+      ]
+    },
+    {
+      "base": "WRAM",
+      "offset": "$09DD",
+      "size": 2,
+      "meaning": "Player integer X sampled on setup and every admitted refresh.",
+      "refs": [
+        "019F3C",
+        "019FE6"
+      ]
+    },
+    {
+      "base": "WRAM",
+      "offset": "$09E0",
+      "size": 2,
+      "meaning": "Player integer Y sampled on setup and after the possible three-pixel adjustment.",
+      "refs": [
+        "019F41",
+        "019FEB",
+        "01A004",
+        "01A00A"
+      ]
+    },
+    {
+      "base": "WRAM",
+      "offset": "$1F64",
+      "size": 1,
+      "meaning": "Reservation bitset shared with ordinary bubbles. Bits 1 through 7 map to child subtypes and remain held through burst.",
+      "refs": [
+        "019F74",
+        "01915E",
+        "019FA2",
+        "01A0F7"
+      ]
+    },
+    {
+      "base": "WRAM",
+      "offset": "$1FBC",
+      "size": 2,
+      "meaning": "Low 14 bits are energy in 1/256 point units. Every successful allocation subtracts 32, clamps on borrow and sets both high flags.",
+      "refs": [
+        "019FC5",
+        "019FC8",
+        "019FCC",
+        "019FD9",
+        "019FDC"
+      ]
+    },
+    {
+      "base": "Emitter",
+      "offset": "+$29",
+      "size": 2,
+      "meaning": "Two signed probe offsets cleared together before material queries.",
+      "refs": [
+        "019F46",
+        "019FF3"
+      ]
+    },
+    {
+      "base": "Emitter",
+      "offset": "+$37",
+      "size": 1,
+      "meaning": "Child count. Caps at seven locally. Cleanup accesses it through the child's parent address.",
+      "refs": [
+        "019F35",
+        "019F7B",
+        "019F8A",
+        "01A0F2"
+      ]
+    },
+    {
+      "base": "Weapon slot at D",
+      "offset": "+$01",
+      "size": 1,
+      "meaning": "Even primary state byte. Zero, two and four select emitter states. Children also support six, eight and ten.",
+      "refs": [
+        "019F24",
+        "019F31",
+        "019FD4",
+        "01A01A",
+        "01A02D",
+        "01A0A9",
+        "01A0BD",
+        "01A0E7"
+      ]
+    },
+    {
+      "base": "Child",
+      "offset": "+$02",
+      "size": 1,
+      "meaning": "Substate offset zero or two. Orbit delay and burst setup use separate tables.",
+      "refs": [
+        "01A08C",
+        "01A09B",
+        "01A0BF",
+        "01A0C1",
+        "01A0D4"
+      ]
+    },
+    {
+      "base": "Weapon slot at D",
+      "offset": "+$0B",
+      "size": 1,
+      "meaning": "Zero selects the player-created emitter. Values one to seven come from the bit allocator and select distinct children.",
+      "refs": [
+        "08B75B",
+        "019F1D",
+        "019F95",
+        "01A04E",
+        "01A064",
+        "01A0D6"
+      ]
+    },
+    {
+      "base": "Child",
+      "offset": "+$0C",
+      "size": 2,
+      "meaning": "Parent direct-page base stored on spawn. Used for inherited motion and count release.",
+      "refs": [
+        "019FC1",
+        "019FC2",
+        "01A070",
+        "01A0F0"
+      ]
+    },
+    {
+      "base": "Weapon slot at D",
+      "offset": "+$05",
+      "size": 2,
+      "meaning": "Integer X. A new child starts eight pixels right of the emitter. Inherited motion adjusts this word before local subpixel motion.",
+      "refs": [
+        "019F3F",
+        "019FE9",
+        "019FBE",
+        "01A072",
+        "01A07C",
+        "01A0AB"
+      ]
+    },
+    {
+      "base": "Weapon slot at D",
+      "offset": "+$08",
+      "size": 2,
+      "meaning": "Integer Y. A new child starts sixteen pixels below its parent.",
+      "refs": [
+        "019F44",
+        "019FEE",
+        "019FB5",
+        "01A07E",
+        "01A088",
+        "01A0AB"
+      ]
+    },
+    {
+      "base": "Weapon slot at D",
+      "offset": "+$30",
+      "size": 1,
+      "meaning": "Collision gate. The emitter stores two. Each child stores zero before waiting.",
+      "refs": [
+        "019F33",
+        "01A033"
+      ]
+    },
+    {
+      "base": "Child",
+      "offset": "+$10",
+      "size": 1,
+      "meaning": "Service selector initialized to $FF.",
+      "refs": [
+        "01A031"
+      ]
+    },
+    {
+      "base": "Child",
+      "offset": "+$11",
+      "size": 1,
+      "meaning": "Flag byte initialized from $09E9 masked by $70 then ORed with $06.",
+      "refs": [
+        "01A037",
+        "01A03A",
+        "01A03C",
+        "01A03E"
+      ]
+    },
+    {
+      "base": "Child",
+      "offset": "+$12",
+      "size": 1,
+      "meaning": "Presentation queue byte. Rows start at 2, then switch on movement visits 6, 14, 26, 34, 46 and 54 between 4 and 2.",
+      "refs": [
+        "01A035",
+        "01A108",
+        "01A0B7"
+      ]
+    },
+    {
+      "base": "Child",
+      "offset": "+$16",
+      "size": 1,
+      "meaning": "Control family $44, used for both initial selection and burst.",
+      "refs": [
+        "01A062",
+        "01A06A",
+        "01A0DC"
+      ]
+    },
+    {
+      "base": "Child",
+      "offset": "+$0F",
+      "size": 1,
+      "meaning": "Burst marker. Checked before the control update, so the update setting bit 7 does not itself schedule retirement.",
+      "refs": [
+        "01A0E1",
+        "01A0E3",
+        "01A0E9"
+      ]
+    },
+    {
+      "base": "Child",
+      "offset": "+$18",
+      "size": 1,
+      "meaning": "Twice the allocated subtype. Its downstream consumer is outside this handler.",
+      "refs": [
+        "019F98",
+        "019F99"
+      ]
+    },
+    {
+      "base": "Child",
+      "offset": "+$1A",
+      "size": 2,
+      "meaning": "Signed 8.8 horizontal speed from motion row offset two.",
+      "refs": [
+        "01A10D",
+        "01A10F",
+        "01A0AB"
+      ]
+    },
+    {
+      "base": "Child",
+      "offset": "+$1C",
+      "size": 2,
+      "meaning": "Signed 8.8 upward speed from row offset four, subtracted from screen Y.",
+      "refs": [
+        "01A113",
+        "01A115",
+        "01A0AB"
+      ]
+    },
+    {
+      "base": "Child",
+      "offset": "+$20",
+      "size": 2,
+      "meaning": "Descriptor offset $B83D in data bank $06.",
+      "refs": [
+        "01A042",
+        "01A045"
+      ]
+    },
+    {
+      "base": "Child",
+      "offset": "+$31",
+      "size": 2,
+      "meaning": "Service directory offset $9D7A used under the helper's temporary data bank $05.",
+      "refs": [
+        "01A047",
+        "01A04A",
+        "01A0B3"
+      ]
+    },
+    {
+      "base": "Child",
+      "offset": "+$37",
+      "size": 1,
+      "meaning": "Random predecrement delay 0..63. Zero produces 256 waiting visits, and one produces a single waiting visit.",
+      "refs": [
+        "019FA9",
+        "019FAB",
+        "01A095",
+        "01A097"
+      ]
+    },
+    {
+      "base": "Child",
+      "offset": "+$38",
+      "size": 1,
+      "meaning": "One-bit mask retained until primary state ten, independent of the physical slot.",
+      "refs": [
+        "019F9F",
+        "01A0F5",
+        "01A0F7"
+      ]
+    },
+    {
+      "base": "Child",
+      "offset": "+$39",
+      "size": 2,
+      "meaning": "Next six-byte row in DB $06. Seven pointers resolve to $B85D. After 29 rows the cursor points at the zero byte $B90B.",
+      "refs": [
+        "01A056",
+        "01A05B",
+        "01A0FE",
+        "01A117",
+        "01A11D"
+      ]
+    },
+    {
+      "base": "Child",
+      "offset": "+$3B",
+      "size": 1,
+      "meaning": "Predecrement duration. All 29 nonterminal rows load 2. No countdown occurs during the initial wait.",
+      "refs": [
+        "01A102",
+        "01A09E",
+        "01A0A0"
+      ]
+    }
+  ],
+  "pointers": [
+    {
+      "at": "80CEB6",
+      "width": 2,
+      "target": "80D0C2",
+      "use": "80CEB5",
+      "meaning": "Early restricted pass.",
+      "bank": "80"
+    },
+    {
+      "at": "80CEBB",
+      "width": 2,
+      "target": "80D0A0",
+      "use": "80CEBA",
+      "meaning": "Early full pass.",
+      "bank": "80"
+    },
+    {
+      "at": "80CEFC",
+      "width": 2,
+      "target": "80D0C2",
+      "use": "80CEFB",
+      "meaning": "Late restricted pass.",
+      "bank": "80"
+    },
+    {
+      "at": "80CF01",
+      "width": 2,
+      "target": "80D0A0",
+      "use": "80CF00",
+      "meaning": "Late full pass.",
+      "bank": "80"
+    },
+    {
+      "at": "80D0AD",
+      "width": 2,
+      "target": "80D0F0",
+      "use": "80D0AC",
+      "meaning": "Save position before the shared jump.",
+      "bank": "80"
+    },
+    {
+      "at": "80D0D1",
+      "width": 2,
+      "target": "80D0FA",
+      "use": "80D0D0",
+      "meaning": "Enter after the snapshot.",
+      "bank": "80"
+    },
+    {
+      "at": "80F92F",
+      "width": 2,
+      "target": "80F9AE",
+      "use": "80D104",
+      "meaning": "$F90D + 2 * $11 in bank $80. This table is independent of stage type IDs.",
+      "bank": "80"
+    },
+    {
+      "at": "80F9AF",
+      "width": 3,
+      "target": "019F1D",
+      "use": "80F9AE",
+      "meaning": "Full far operand for charged Bubble Splash."
+    },
+    {
+      "at": "08B712",
+      "width": 3,
+      "target": "00DB02",
+      "use": "08B711",
+      "meaning": "Shared physical slot search."
+    },
+    {
+      "at": "08B718",
+      "width": 2,
+      "target": "08B837",
+      "use": "08B717",
+      "meaning": "Descriptor and initial debit routine. Its charged lookup is shown separately.",
+      "bank": "08"
+    },
+    {
+      "at": "019F29",
+      "width": 2,
+      "target": "019F2F",
+      "use": "019F26",
+      "meaning": "State zero initializes the emitter.",
+      "bank": "01"
+    },
+    {
+      "at": "019F2B",
+      "width": 2,
+      "target": "019F4A",
+      "use": "019F26",
+      "meaning": "State two checks the admission gates.",
+      "bank": "01"
+    },
+    {
+      "at": "019F2D",
+      "width": 2,
+      "target": "01A010",
+      "use": "019F26",
+      "meaning": "State four releases both player counters.",
+      "bank": "01"
+    },
+    {
+      "at": "019F22",
+      "width": 2,
+      "target": "01A01A",
+      "use": "019F21",
+      "meaning": "Branch to the child state dispatcher.",
+      "bank": "01"
+    },
+    {
+      "at": "01A01F",
+      "width": 2,
+      "target": "01A02B",
+      "use": "01A01C",
+      "meaning": "Child zero selects motion and control rows.",
+      "bank": "01"
+    },
+    {
+      "at": "01A021",
+      "width": 2,
+      "target": "01A06E",
+      "use": "01A01C",
+      "meaning": "State two inherits movement before the delay or orbit update.",
+      "bank": "01"
+    },
+    {
+      "at": "01A023",
+      "width": 2,
+      "target": "01A0BB",
+      "use": "01A01C",
+      "meaning": "State four resets the burst substate.",
+      "bank": "01"
+    },
+    {
+      "at": "01A025",
+      "width": 2,
+      "target": "01A0BB",
+      "use": "01A01C",
+      "meaning": "State six shares the burst entry.",
+      "bank": "01"
+    },
+    {
+      "at": "01A027",
+      "width": 2,
+      "target": "01A0C1",
+      "use": "01A01C",
+      "meaning": "State eight advances the burst.",
+      "bank": "01"
+    },
+    {
+      "at": "01A029",
+      "width": 2,
+      "target": "01A0EE",
+      "use": "01A01C",
+      "meaning": "State ten releases this child.",
+      "bank": "01"
+    },
+    {
+      "at": "06B84F",
+      "width": 2,
+      "target": "06B85D",
+      "use": "01A053",
+      "meaning": "Subtype 1 motion word. DB $06 supplies the bank for both byte loads and indirect reads.",
+      "bank": "06"
+    },
+    {
+      "at": "06B851",
+      "width": 2,
+      "target": "06B85D",
+      "use": "01A053",
+      "meaning": "Subtype 2 motion word. DB $06 supplies the bank for both byte loads and indirect reads.",
+      "bank": "06"
+    },
+    {
+      "at": "06B853",
+      "width": 2,
+      "target": "06B85D",
+      "use": "01A053",
+      "meaning": "Subtype 3 motion word. DB $06 supplies the bank for both byte loads and indirect reads.",
+      "bank": "06"
+    },
+    {
+      "at": "06B855",
+      "width": 2,
+      "target": "06B85D",
+      "use": "01A053",
+      "meaning": "Subtype 4 motion word. DB $06 supplies the bank for both byte loads and indirect reads.",
+      "bank": "06"
+    },
+    {
+      "at": "06B857",
+      "width": 2,
+      "target": "06B85D",
+      "use": "01A053",
+      "meaning": "Subtype 5 motion word. DB $06 supplies the bank for both byte loads and indirect reads.",
+      "bank": "06"
+    },
+    {
+      "at": "06B859",
+      "width": 2,
+      "target": "06B85D",
+      "use": "01A053",
+      "meaning": "Subtype 6 motion word. DB $06 supplies the bank for both byte loads and indirect reads.",
+      "bank": "06"
+    },
+    {
+      "at": "06B85B",
+      "width": 2,
+      "target": "06B85D",
+      "use": "01A053",
+      "meaning": "Subtype 7 motion word. DB $06 supplies the bank for both byte loads and indirect reads.",
+      "bank": "06"
+    },
+    {
+      "at": "01A091",
+      "width": 2,
+      "target": "01A095",
+      "use": "01A08E",
+      "meaning": "Substate zero counts down without presentation.",
+      "bank": "01"
+    },
+    {
+      "at": "01A093",
+      "width": 2,
+      "target": "01A09E",
+      "use": "01A08E",
+      "meaning": "Substate two runs the six-byte motion sequence.",
+      "bank": "01"
+    },
+    {
+      "at": "01A0CE",
+      "width": 2,
+      "target": "01A0D2",
+      "use": "01A0C3",
+      "meaning": "Select a burst sequence.",
+      "bank": "01"
+    },
+    {
+      "at": "01A0D0",
+      "width": 2,
+      "target": "01A0E1",
+      "use": "01A0C3",
+      "meaning": "Test its previous marker before advancing.",
+      "bank": "01"
+    },
+    {
+      "at": "019F5A",
+      "width": 3,
+      "target": "00DB67",
+      "use": "019F59",
+      "meaning": "Emitter cancellation."
+    },
+    {
+      "at": "019F6B",
+      "width": 2,
+      "target": "019FF3",
+      "use": "019F6A",
+      "meaning": "Check water lift before synchronization.",
+      "bank": "01"
+    },
+    {
+      "at": "019F6E",
+      "width": 2,
+      "target": "019FE4",
+      "use": "019F6D",
+      "meaning": "Refresh the origin.",
+      "bank": "01"
+    },
+    {
+      "at": "019F71",
+      "width": 2,
+      "target": "019F74",
+      "use": "019F70",
+      "meaning": "Attempt one child.",
+      "bank": "01"
+    },
+    {
+      "at": "019F82",
+      "width": 3,
+      "target": "00DB02",
+      "use": "019F81",
+      "meaning": "Search the physical pool."
+    },
+    {
+      "at": "019F92",
+      "width": 2,
+      "target": "019155",
+      "use": "019F91",
+      "meaning": "Allocate the first clear logical bit.",
+      "bank": "01"
+    },
+    {
+      "at": "019FA6",
+      "width": 3,
+      "target": "08CB42",
+      "use": "019FA5",
+      "meaning": "Get the delay seed."
+    },
+    {
+      "at": "019FF4",
+      "width": 3,
+      "target": "08CB5C",
+      "use": "019FF3",
+      "meaning": "Probe the previous center."
+    },
+    {
+      "at": "01A017",
+      "width": 3,
+      "target": "00DB67",
+      "use": "01A016",
+      "meaning": "Retire the exhausted emitter."
+    },
+    {
+      "at": "01A05E",
+      "width": 2,
+      "target": "01A0FE",
+      "use": "01A05D",
+      "meaning": "Preload the first row.",
+      "bank": "01"
+    },
+    {
+      "at": "01A06B",
+      "width": 3,
+      "target": "08C690",
+      "use": "01A06A",
+      "meaning": "Start the child control sequence."
+    },
+    {
+      "at": "01A0A3",
+      "width": 2,
+      "target": "01A0FE",
+      "use": "01A0A2",
+      "meaning": "Refresh movement or detect termination.",
+      "bank": "01"
+    },
+    {
+      "at": "01A0AC",
+      "width": 3,
+      "target": "00D9AF",
+      "use": "01A0AB",
+      "meaning": "Integrate including the terminal movement."
+    },
+    {
+      "at": "01A0B0",
+      "width": 3,
+      "target": "08C673",
+      "use": "01A0AF",
+      "meaning": "Advance the control countdown."
+    },
+    {
+      "at": "01A0B4",
+      "width": 3,
+      "target": "08C9B8",
+      "use": "01A0B3",
+      "meaning": "Process the pending control byte."
+    },
+    {
+      "at": "01A0B8",
+      "width": 3,
+      "target": "00D859",
+      "use": "01A0B7",
+      "meaning": "Present the moving child."
+    },
+    {
+      "at": "01A0C7",
+      "width": 3,
+      "target": "08C9B8",
+      "use": "01A0C6",
+      "meaning": "Process the burst control byte."
+    },
+    {
+      "at": "01A0CB",
+      "width": 3,
+      "target": "00D859",
+      "use": "01A0CA",
+      "meaning": "Present the burst."
+    },
+    {
+      "at": "01A0DD",
+      "width": 3,
+      "target": "08C690",
+      "use": "01A0DC",
+      "meaning": "Start the burst control sequence."
+    },
+    {
+      "at": "01A0EA",
+      "width": 3,
+      "target": "08C673",
+      "use": "01A0E9",
+      "meaning": "Update after checking the marker."
+    },
+    {
+      "at": "01A0FB",
+      "width": 3,
+      "target": "00DB67",
+      "use": "01A0FA",
+      "meaning": "Retire after freeing both reservations."
+    }
+  ],
+  "gaps": [
+    "Static ROM review only. The calculated displacement assumes uninterrupted movement, unchanged speed records, no collision transition and no outside writes. It excludes the integer parent deltas and initial offset.",
+    "The writer selecting impact states 4 or 6 and exact scheduling against receivers are outside the reviewed handler. The references to the parent use a raw slot address with no generation check here. Reuse before child retirement needs a trace.",
+    "The reviewed path assumes DB $06 from the engine setup. The transient graphics helper switches DB internally and restores $06. Only queue control and the reference fields are described. The lifecycle meaning of every $1F36 writer remains open."
+  ],
+  "id": "x2-pool-f90d-11",
+  "game": "X2",
+  "title": "Charged Bubble Splash emitter, child reservation and final orbit step",
+  "summary": "The X2 USA weapon pool maps ID $11 to $01:9F1D. A player request produces subtype zero. It can allocate one of seven child subtypes per admitted visit. A successful allocation precedes the $20 debit, even on borrow. All seven motion pointers share 29 two-visit rows. Predecrement shortens the first row by one integration and the terminator adds one using the last speed. Across 58 uninterrupted movement visits, the child travels -5.5 X and -31 screen Y pixels relative to the inherited parent motion. Cleanup follows on the next visit. The pool has no direct stage-placement family."
+}

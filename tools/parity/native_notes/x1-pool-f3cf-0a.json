@@ -1,0 +1,829 @@
+{
+  "id": "x1-pool-f3cf-0a",
+  "game": "X1",
+  "title": "READY reservation, hold and release at the end of the short-slot pool",
+  "summary": "X1 USA 1.0. None of 62 type 1 placements uses $0A, yet $80:9A43 assigns the last short slot directly. The stage-opening review identifies this object as READY. The enclosing controller waits for this exact slot to clear. With $1F7F zero and a clean record, initialization snapshots camera center and then skips sequence and list updates for 32 visits. A set status bit 7 on entry to the later status test frees the slot. XSharp and HunterBaseStudio should distinguish this runtime claim from the native stage event stream.",
+  "sources": [
+    "docs/parity/x1-intro/stage-opening.md",
+    "docs/parity/x1-intro/highway-lifetime.md",
+    "docs/parity/x1-intro/checkpoint-restart.md",
+    "docs/parity/x1-capsule-particle-source.json",
+    "ROMExporter/MegaEDX/MMXCoreLoader.cs",
+    "docs/parity/x1-snes9x-start/README.md"
+  ],
+  "blocks": [
+    {
+      "at": "80D35B",
+      "count": 19,
+      "m": 8,
+      "x": 8,
+      "role": "Scan the normal short-object pool in ascending order.",
+      "notes": {
+        "80D360": "Set the direct page to this slot. SEP #$30 makes both accumulator and index registers eight bits.",
+        "80D365": "Zero skips dispatch. A newly populated later slot can be seen during this pass.",
+        "80D369": "Clear bit 7 in +$0E before the update.",
+        "80D36B": "Read the local selector and double it in eight bits.",
+        "80D36F": "JSR through words in program bank $80. Selector $0A uses $80:F3E3.",
+        "80D375": "Advance by $20 in [$1928,$1D08), 31 records."
+      }
+    },
+    {
+      "at": "80D380",
+      "count": 14,
+      "m": 8,
+      "x": 8,
+      "role": "Scan the same pool in the restricted pass.",
+      "notes": {
+        "80D385": "Set D to the record and restore both short widths.",
+        "80D38A": "Skip free slots.",
+        "80D38C": "Positive live flags bypass object code. Only bit 7 set in +$00 admits this dispatch.",
+        "80D396": "Same program-bank table as the normal pass.",
+        "80D399": "Rejoin the common stride after a dispatched return."
+      }
+    },
+    {
+      "at": "80D39B",
+      "count": 10,
+      "m": 8,
+      "x": 8,
+      "role": "Check the non-dispatched record and advance.",
+      "notes": {
+        "80D39B": "Test +$0E on the positive-flag path.",
+        "80D39F": "If bit 7 is set run the common camera helper without executing the object handler.",
+        "80D3AC": "Repeat below $1D08."
+      }
+    },
+    {
+      "at": "80F489",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Bridge the bank $80 subroutine to the long entry.",
+      "notes": {
+        "80F489": "The three operand bytes supply the entire target. RTL returns here for RTS to either scanner."
+      }
+    },
+    {
+      "at": "80D293",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "Choose the pass from the short-object control byte.",
+      "notes": {
+        "80D296": "Zero takes the normal call. Otherwise the restricted pass handles the same records.",
+        "80D29B": "Skip the normal call after the restricted pass."
+      }
+    },
+    {
+      "at": "80D29D",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Run the normal scan.",
+      "notes": {
+        "80D29D": "The shared event update selected the unrestricted scanner."
+      }
+    },
+    {
+      "at": "848F07",
+      "count": 38,
+      "m": 8,
+      "x": 8,
+      "role": "Resolve a sequence through a long directory and relative words.",
+      "notes": {
+        "848F0B": "Save the caller selection in absolute scratch. The subsequent mask keeps the low byte.",
+        "848F13": "Use the low byte of +$16 to form index i. ASL and ADC compute 3*i.",
+        "848F1C": "For index $19 the long pointer at $AF:A04B resolves to $AF:AF74. Only the control path is reviewed here.",
+        "848F24": "The third byte supplies the temporary data bank.",
+        "848F34": "The first relative word at $AF:AF74 is 2. Adding this to the base yields a cursor of $AF76.",
+        "848F36": "Add the directory base. The masked ASL left carry clear.",
+        "848F38": "Save the cursor. The advance path arrives here with X8, selection with X16. STA is independent of index size and the next SEP normalizes both.",
+        "848F3E": "Install the remaining ticks.",
+        "848F44": "Install status including the end bit.",
+        "848F49": "Store the third byte then set its high bit.",
+        "848F4F": "Restore the caller data bank and status."
+      }
+    },
+    {
+      "at": "848F51",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Return after restoring the caller widths.",
+      "notes": {
+        "848F51": "RTL serves both the initial selection and the advance paths."
+      }
+    },
+    {
+      "at": "848EEA",
+      "count": 16,
+      "m": 8,
+      "x": 8,
+      "role": "Advance one tick when the caller allows it.",
+      "notes": {
+        "848EF0": "A nonzero count restores DBR and P without replacing the record.",
+        "848EF5": "Use bank $AF for this path.",
+        "848EFA": "Advance by three bytes.",
+        "848EFF": "Nonnegative status chooses the next record directly.",
+        "848F03": "The alternate path adds an indirect displacement before joining $84:8F38."
+      }
+    },
+    {
+      "at": "828398",
+      "count": 6,
+      "m": 8,
+      "x": 8,
+      "role": "Release only selected words of the short slot.",
+      "notes": {
+        "82839A": "Clear +$00 and +$01 together.",
+        "82839C": "Clear +$02 and +$03.",
+        "82839E": "Clear +$0E and +$0F. The rest of the record can survive reuse."
+      }
+    },
+    {
+      "at": "8280B4",
+      "count": 18,
+      "m": 8,
+      "x": 8,
+      "role": "Check the stored position against the current camera.",
+      "notes": {
+        "8280C3": "Reject an unsigned (X - cameraX + 32) of 320 or more.",
+        "8280D2": "Accept when unsigned (Y - cameraY + 16) is below 256.",
+        "8280D6": "Outside the rectangle clear only +$0E. This does not release the slot."
+      }
+    },
+    {
+      "at": "8280D9",
+      "count": 8,
+      "m": 16,
+      "x": 8,
+      "role": "Mark the slot eligible and select a list.",
+      "notes": {
+        "8280DD": "Set +$0E to $81 before the capacity check.",
+        "8280E1": "Use +$12 as a byte offset. Negative values are forced to $0A.",
+        "8280E7": "The destination words are in program bank $82."
+      }
+    },
+    {
+      "at": "82810B",
+      "count": 11,
+      "m": 8,
+      "x": 8,
+      "role": "Inspect list zero when the stored offset is zero.",
+      "notes": {
+        "828110": "Reject a count of 32 or more. The eligibility byte was already set.",
+        "828117": "Store the direct-page slot address at $0960 plus twice the previous count.",
+        "82811C": "Advance the byte count."
+      }
+    },
+    {
+      "at": "81F081",
+      "count": 21,
+      "m": 8,
+      "x": 8,
+      "role": "Initialize the short object on its first dispatch.",
+      "notes": {
+        "81F083": "Any nonzero +$01 bypasses initialization.",
+        "81F085": "Increment zero to one. There are no additional lifecycle offsets in this handler.",
+        "81F087": "Clear +$18.",
+        "81F08B": "Write attributes $32.",
+        "81F08D": "REP #$21 widens A and clears carry for the first addition.",
+        "81F095": "Snapshot camera X plus 128 in the integer X word.",
+        "81F09E": "Snapshot camera Y plus 112. Neither word is tracked again in this handler.",
+        "81F0A4": "Install a 32-visit hold.",
+        "81F0A8": "Select directory index $19.",
+        "81F0AC": "Tail-call sequence 0. The first visit does not decrement the hold or call the camera-list routine."
+      }
+    },
+    {
+      "at": "81F0B0",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "Hold without ticking either the sequence or the camera list.",
+      "notes": {
+        "81F0B2": "Only zero on entry proceeds to the status check.",
+        "81F0B4": "Every nonzero entry decrements and immediately returns, including 1 to 0."
+      }
+    },
+    {
+      "at": "81F0B7",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Read the stored end bit before advancing.",
+      "notes": {
+        "81F0B9": "Nonnegative status proceeds to the tick. This test first runs on visit 34 counting initialization as visit 1.",
+        "81F0BB": "Negative status releases the slot immediately without a final camera call."
+      }
+    },
+    {
+      "at": "81F0BF",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Advance before checking visibility.",
+      "notes": {
+        "81F0BF": "A newly installed negative status is only observed by this handler next visit.",
+        "81F0C3": "Run the camera and list test even on a tick that just installed negative status."
+      }
+    },
+    {
+      "at": "809A30",
+      "count": 13,
+      "m": 8,
+      "x": 8,
+      "role": "Reserve the final short slot directly on the first pass.",
+      "notes": {
+        "809A32": "A nonzero local phase jumps to the dedicated scanner path at $80:9A51.",
+        "809A34": "Increment the phase before attempting to arm the object.",
+        "809A3B": "Run the common list processing pass before setting the live byte.",
+        "809A3E": "Increment $1CE8 directly. It equals $1928 + 30*$20. No search, free-slot test or failure branch occurs here.",
+        "809A43": "Store selector $0A at $1CE8 + $0A.",
+        "809A49": "Zero keeps the live flag.",
+        "809A4B": "Nonzero $1F7F immediately clears the live byte but leaves the selector.",
+        "809A4E": "Both branches leave by the same local jump."
+      }
+    },
+    {
+      "at": "809A51",
+      "count": 5,
+      "m": 8,
+      "x": 8,
+      "role": "Poll the object through the ordinary scanner.",
+      "notes": {
+        "809A51": "Preserve P and the outer direct page.",
+        "809A53": "Always scan all short objects on this path, bypassing the usual $1F17 choice.",
+        "809A57": "Restore P after PLD restores the outer page."
+      }
+    },
+    {
+      "at": "809A58",
+      "count": 8,
+      "m": 8,
+      "x": 8,
+      "role": "Advance the outer controller only once the fixed slot is free.",
+      "notes": {
+        "809A58": "Process lists after the scan.",
+        "809A5E": "Still live returns to poll again later.",
+        "809A62": "Set the outer state to 4.",
+        "809A64": "Reset the phase byte.",
+        "809A66": "Increment $1F26. The release or skipped creation can be detected on the very same scan."
+      }
+    },
+    {
+      "at": "81DC6E",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Disambiguate another immediate $0A assignment.",
+      "notes": {
+        "81DC70": "A nonzero remaining count skips the attempt.",
+        "81DC72": "This call uses a different pool. The allocator starts with REP #$30 and returns X16."
+      }
+    },
+    {
+      "at": "81DC76",
+      "count": 4,
+      "m": 8,
+      "x": 16,
+      "role": "Exclude the $81:DC7B selector match.",
+      "notes": {
+        "81DC76": "Failure skips the claim.",
+        "81DC7D": "The destination belongs to [$1428,$1628), outside the short slots."
+      }
+    },
+    {
+      "at": "828358",
+      "count": 13,
+      "m": 8,
+      "x": 8,
+      "role": "Identify the separate $40-byte pool.",
+      "notes": {
+        "828364": "Stride $40.",
+        "828368": "Exclusive limit $1628.",
+        "82835A": "Start at $1428."
+      }
+    },
+    {
+      "at": "82B706",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Check the other immediate indexed selector match.",
+      "notes": {
+        "82B706": "This returns X16 for $30-byte records."
+      }
+    },
+    {
+      "at": "82B70A",
+      "count": 3,
+      "m": 8,
+      "x": 16,
+      "role": "Exclude the $82:B70D producer on successful allocation.",
+      "notes": {
+        "82B70A": "No return-status test before writing.",
+        "82B70F": "On success this is a type 0 selector, outside the $1928 pool."
+      }
+    },
+    {
+      "at": "8282B9",
+      "count": 13,
+      "m": 8,
+      "x": 8,
+      "role": "Identify the separate $30-byte pool.",
+      "notes": {
+        "8282BB": "Start at $1628.",
+        "8282C5": "Stride $30.",
+        "8282C9": "The exclusive end is $1928. The failure return leaves X at that boundary."
+      }
+    },
+    {
+      "at": "809976",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Use the outer state byte as a program-bank table offset.",
+      "notes": {
+        "809978": "No doubling here. The controller writes even offsets into +$D3."
+      }
+    },
+    {
+      "at": "8099ED",
+      "count": 12,
+      "m": 16,
+      "x": 8,
+      "role": "Restore target camera values and prepare READY.",
+      "notes": {
+        "8099EF": "Write back the target camera Y.",
+        "8099FB": "Install the player direct page $0BA8 for a long call within the same bank.",
+        "809A00": "Restore the caller page before changing state.",
+        "809A03": "Choose state 2 for the next outer dispatch.",
+        "809A05": "Clear the phase flag to enter the fixed-slot reservation path."
+      }
+    },
+    {
+      "at": "809A6A",
+      "count": 5,
+      "m": 8,
+      "x": 8,
+      "role": "Locate the successor of the READY wait.",
+      "notes": {
+        "809A6A": "State 4 increments the counter at $0B9C.",
+        "809A70": "The same $1F7F switch can bypass the next local call."
+      }
+    },
+    {
+      "at": "809989",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Select the continuing camera phase.",
+      "notes": {
+        "80998B": "A nonzero flag skips initial load work and visits the camera step."
+      }
+    },
+    {
+      "at": "8099D7",
+      "count": 9,
+      "m": 8,
+      "x": 8,
+      "role": "Wait through equality before advancing.",
+      "notes": {
+        "8099DC": "Add 32 to the current camera Y.",
+        "8099E4": "Equality goes to the continuation path for another visit.",
+        "8099E6": "Only a nonzero subtraction result with sign clear takes the restoring path at $80:99ED."
+      }
+    }
+  ],
+  "fields": [
+    {
+      "base": "Type 1 $0A",
+      "offset": "+$00",
+      "size": 1,
+      "meaning": "Live flags. Zero skips both passes. A negative byte also qualifies for the restricted update.",
+      "refs": [
+        "80D363",
+        "80D388"
+      ]
+    },
+    {
+      "base": "Type 1 $0A",
+      "offset": "+$0A",
+      "size": 1,
+      "meaning": "Local selector $0A times two indexes the word dispatch. Keep this table separate from the type 3 actor directory.",
+      "refs": [
+        "80D36B",
+        "80D392",
+        "809A43"
+      ]
+    },
+    {
+      "base": "Type 1 $0A",
+      "offset": "+$0E",
+      "size": 1,
+      "meaning": "Bit 7 is cleared before an ordinary update. A positive live flag in the restricted pass can request the camera check through this bit.",
+      "refs": [
+        "80D369",
+        "80D390",
+        "80D39B",
+        "8280D6",
+        "8280DD"
+      ]
+    },
+    {
+      "base": "WRAM mirror",
+      "offset": "$1F17",
+      "size": 1,
+      "meaning": "Selects restricted scanning when nonzero on this path.",
+      "refs": [
+        "80D293"
+      ]
+    },
+    {
+      "base": "Type 1 $0A",
+      "offset": "+$01",
+      "size": 1,
+      "meaning": "Zero initializes. Any nonzero value selects the hold or status path. Common cleanup resets this byte.",
+      "refs": [
+        "81F081",
+        "81F085",
+        "82839A"
+      ]
+    },
+    {
+      "base": "Type 1 $0A",
+      "offset": "+$05",
+      "size": 2,
+      "meaning": "Integer X sampled once as camera X plus $80.",
+      "refs": [
+        "81F095",
+        "8280B7"
+      ]
+    },
+    {
+      "base": "Type 1 $0A",
+      "offset": "+$08",
+      "size": 2,
+      "meaning": "Integer Y sampled once as camera Y plus $70.",
+      "refs": [
+        "81F09E",
+        "8280C6"
+      ]
+    },
+    {
+      "base": "Type 1 $0A",
+      "offset": "+$0C",
+      "size": 1,
+      "meaning": "Hold countdown, initially $20. Zero at the start of a visit admits the next step.",
+      "refs": [
+        "81F0A4",
+        "81F0B0",
+        "81F0B4"
+      ]
+    },
+    {
+      "base": "Type 1 $0A",
+      "offset": "+$0F",
+      "size": 1,
+      "meaning": "Sequence status. A set bit 7 releases the object on the next post-hold visit.",
+      "refs": [
+        "848F44",
+        "81F0B7",
+        "82839E"
+      ]
+    },
+    {
+      "base": "Type 1 $0A",
+      "offset": "+$11",
+      "size": 1,
+      "meaning": "Attributes set once to $32.",
+      "refs": [
+        "81F08B"
+      ]
+    },
+    {
+      "base": "Type 1 $0A",
+      "offset": "+$12",
+      "size": 1,
+      "meaning": "List selection byte consumed by the camera routine. This handler leaves it untouched.",
+      "refs": [
+        "8280E1"
+      ]
+    },
+    {
+      "base": "Type 1 $0A",
+      "offset": "+$13",
+      "size": 1,
+      "meaning": "Sequence tick countdown frozen while the separate hold is nonzero.",
+      "refs": [
+        "848F3E",
+        "848EEE"
+      ]
+    },
+    {
+      "base": "Type 1 $0A",
+      "offset": "+$14",
+      "size": 2,
+      "meaning": "In-bank cursor. Initially a directory base plus a relative word, then a three-byte stride on the ordinary tick.",
+      "refs": [
+        "848F20",
+        "848F34",
+        "848F38",
+        "848EF8"
+      ]
+    },
+    {
+      "base": "Type 1 $0A",
+      "offset": "+$16",
+      "size": 1,
+      "meaning": "Directory index $19. Three-byte entries give an offset of $4B from $AF:A000.",
+      "refs": [
+        "81F0A8",
+        "848F0E"
+      ]
+    },
+    {
+      "base": "Type 1 $0A",
+      "offset": "+$17",
+      "size": 1,
+      "meaning": "Third control byte with bit 7 set by the sequence loader.",
+      "refs": [
+        "848F49",
+        "848F4D"
+      ]
+    },
+    {
+      "base": "Type 1 $0A",
+      "offset": "+$18",
+      "size": 1,
+      "meaning": "Cleared on first dispatch. Consumer beyond this routine unconfirmed.",
+      "refs": [
+        "81F087"
+      ]
+    },
+    {
+      "base": "WRAM mirror",
+      "offset": "$1E4D",
+      "size": 2,
+      "meaning": "Camera X sampled during setup, then read afresh by the list test.",
+      "refs": [
+        "81F08F",
+        "8280B9"
+      ]
+    },
+    {
+      "base": "WRAM mirror",
+      "offset": "$1E50",
+      "size": 2,
+      "meaning": "Camera Y used by the same two paths.",
+      "refs": [
+        "81F097",
+        "8280C8"
+      ]
+    },
+    {
+      "base": "WRAM mirror",
+      "offset": "$1CE8",
+      "size": 1,
+      "meaning": "Slot 30 live byte. Incremented directly, conditionally canceled, then polled after the normal scanner.",
+      "refs": [
+        "809A3E",
+        "809A4B",
+        "809A5B"
+      ]
+    },
+    {
+      "base": "WRAM mirror",
+      "offset": "$1CF2",
+      "size": 1,
+      "meaning": "Short slot 30 selector written unconditionally even when creation is canceled.",
+      "refs": [
+        "809A43"
+      ]
+    },
+    {
+      "base": "WRAM mirror",
+      "offset": "$1F7F",
+      "size": 1,
+      "meaning": "Any nonzero value cancels the fixed slot. Meaning outside this path unconfirmed.",
+      "refs": [
+        "809A46"
+      ]
+    },
+    {
+      "base": "WRAM mirror",
+      "offset": "$1F26",
+      "size": 1,
+      "meaning": "Incremented when the caller sees the fixed slot free.",
+      "refs": [
+        "809A66"
+      ]
+    },
+    {
+      "base": "Caller direct page",
+      "offset": "+$D4",
+      "size": 1,
+      "meaning": "One-time setup flag for this phase, cleared when the live byte drops.",
+      "refs": [
+        "809A30",
+        "809A34",
+        "809A64"
+      ]
+    },
+    {
+      "base": "Caller direct page",
+      "offset": "+$D3",
+      "size": 1,
+      "meaning": "Even state byte. The camera path writes 2 and the fixed-slot waiter writes 4.",
+      "refs": [
+        "809976",
+        "809A03",
+        "809A62"
+      ]
+    },
+    {
+      "base": "Caller direct page",
+      "offset": "+$D7",
+      "size": 2,
+      "meaning": "Camera Y target. The state transition restores the saved value after the step passes it.",
+      "refs": [
+        "8099E2",
+        "8099ED"
+      ]
+    }
+  ],
+  "pointers": [
+    {
+      "at": "80F3E3",
+      "width": 2,
+      "bank": "80",
+      "target": "80F489",
+      "use": "80D36F",
+      "meaning": "Normal pass. Read the little-endian bridge word for type 1 $0A."
+    },
+    {
+      "at": "80F3E3",
+      "width": 2,
+      "bank": "80",
+      "target": "80F489",
+      "use": "80D396",
+      "meaning": "Restricted pass. Read the same bridge word for this selector."
+    },
+    {
+      "at": "80F48A",
+      "width": 3,
+      "target": "81F081",
+      "use": "80F489",
+      "meaning": "Long call to the object routine."
+    },
+    {
+      "at": "80D299",
+      "width": 2,
+      "target": "80D380",
+      "use": "80D298",
+      "meaning": "Restricted scan of the short slots.",
+      "bank": "80"
+    },
+    {
+      "at": "80D29E",
+      "width": 2,
+      "target": "80D35B",
+      "use": "80D29D",
+      "meaning": "Normal scan of the short slots.",
+      "bank": "80"
+    },
+    {
+      "at": "80D3A0",
+      "width": 3,
+      "target": "8280B4",
+      "use": "80D39F",
+      "meaning": "Recheck the camera without running the handler."
+    },
+    {
+      "at": "8280EA",
+      "width": 2,
+      "bank": "82",
+      "target": "82810B",
+      "use": "8280E7",
+      "meaning": "List zero dispatch word."
+    },
+    {
+      "at": "81F0AD",
+      "width": 3,
+      "target": "848F07",
+      "use": "81F0AC",
+      "meaning": "Select the initial sequence."
+    },
+    {
+      "at": "81F0BC",
+      "width": 3,
+      "target": "828398",
+      "use": "81F0BB",
+      "meaning": "Release on the previously stored end bit."
+    },
+    {
+      "at": "81F0C0",
+      "width": 3,
+      "target": "848EEA",
+      "use": "81F0BF",
+      "meaning": "Advance one eligible visit."
+    },
+    {
+      "at": "81F0C4",
+      "width": 3,
+      "target": "8280B4",
+      "use": "81F0C3",
+      "meaning": "Tail-call camera-list processing."
+    },
+    {
+      "at": "809A3C",
+      "width": 2,
+      "target": "80D585",
+      "use": "809A3B",
+      "meaning": "Process lists before the initial claim.",
+      "bank": "80"
+    },
+    {
+      "at": "809A4F",
+      "width": 2,
+      "target": "8089BD",
+      "use": "809A4E",
+      "meaning": "Common first-pass exit.",
+      "bank": "80"
+    },
+    {
+      "at": "809A54",
+      "width": 2,
+      "target": "80D35B",
+      "use": "809A53",
+      "meaning": "Dedicated caller uses the normal scanner directly.",
+      "bank": "80"
+    },
+    {
+      "at": "809A59",
+      "width": 2,
+      "target": "80D585",
+      "use": "809A58",
+      "meaning": "Process lists after the polling scan.",
+      "bank": "80"
+    },
+    {
+      "at": "81DC73",
+      "width": 3,
+      "target": "828358",
+      "use": "81DC72",
+      "meaning": "Separate allocator used by this immediate selector match."
+    },
+    {
+      "at": "82B707",
+      "width": 3,
+      "target": "8282B9",
+      "use": "82B706",
+      "meaning": "Type 0 search. An unchecked failed allocation would address the first short slot."
+    },
+    {
+      "at": "80997B",
+      "width": 2,
+      "bank": "80",
+      "target": "809989",
+      "use": "809978",
+      "meaning": "State 0 adjusts the camera before READY."
+    },
+    {
+      "at": "80997D",
+      "width": 2,
+      "bank": "80",
+      "target": "809A30",
+      "use": "809978",
+      "meaning": "State 2 reserves and polls the READY slot."
+    },
+    {
+      "at": "80997F",
+      "width": 2,
+      "bank": "80",
+      "target": "809A6A",
+      "use": "809978",
+      "meaning": "State 4 follows release."
+    },
+    {
+      "at": "8099FD",
+      "width": 3,
+      "target": "80E689",
+      "use": "8099FC",
+      "meaning": "Call with the player direct page. The same bank still uses a three-byte JSL operand."
+    },
+    {
+      "at": "AFA04B",
+      "width": 3,
+      "target": "AFAF74",
+      "use": "848F1C",
+      "meaning": "Index $19 times three. LDA reads the low word and $84:8F24 supplies the bank separately."
+    }
+  ],
+  "gaps": [
+    "The XSharp stage-opening reference uses USA Rev 1. It supplies the READY label and an independent comparison for ordering. Its video sample numbers and timing are not runtime evidence for the USA 1.0 image examined here. Actual duration depends on task visits and sequence status.",
+    "The two immediate indexed $0A matches use other pools. The unchecked failure at $82:B706 could write the first short slot if all type 0 records were busy. Whether that failure state is reachable is unverified. Computed writes elsewhere remain possible.",
+    "The fixed producer does not initialize +$01 or +$12. It relies on earlier slot state. The ordinary cleanup clears +$01 but leaves +$12 unchanged."
+  ]
+}

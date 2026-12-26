@@ -1,0 +1,1249 @@
+{
+  "id": "x2-actor-61",
+  "game": "X2",
+  "title": "Serges Tank body, four guns and linked parts",
+  "summary": "X2 USA type 3 actor $61 is the Serges Tank in the boss index and catalog. Stage $0A has one placement, event #69, subtype $00 at (2624,368). The stage word at $29:D3E5 leads to $29:F80F and its final record at $29:FA19 agrees with the level package. This marks the trigger location. After loading, the body moves from (3040,352), creates linked guns, two followers and a separate $63 actor. Gun losses advance the tank and the final loss triggers a delayed map change. The X2 boss module has no explicit $61 registration. These are static observations, separate from the $56 encounter.",
+  "sources": [
+    "docs/bosses/X2.md",
+    "EnemyExtractor/Data/catalog.json",
+    "EnemyExtractor/RomImage.cs",
+    "XSharp.Bosses.X2/Module.cs",
+    "XSharp.LevelSandbox/Assets/Levels/X2/10.xlevel"
+  ],
+  "blocks": [
+    {
+      "at": "008036",
+      "role": "Data-bank setup after the word copy.",
+      "notes": {
+        "008036": "Narrow both registers from the copy loop.",
+        "00803B": "Install DBR $06 for ordinary data reads. Program-bank jump tables use a different bank."
+      },
+      "m": 16,
+      "x": 16,
+      "count": 4
+    },
+    {
+      "at": "00D1C1",
+      "role": "Normal type 3 update loop.",
+      "notes": {
+        "00D1C6": "Use each 64-byte actor record as direct page.",
+        "00D1C7": "Set M8 and X8 before dispatch.",
+        "00D1CD": "Call only active slots. The selected bridge returns here by RTS.",
+        "00D1D3": "A nonzero $1F27 changes the traversal path.",
+        "00D1DE": "The normal scan ends before $10D8 after 15 records."
+      },
+      "m": 8,
+      "x": 8,
+      "count": 16
+    },
+    {
+      "at": "00D211",
+      "role": "Save position and index a program-bank word table.",
+      "notes": {
+        "00D215": "Remember prior integer X in +$22.",
+        "00D219": "Remember prior integer Y in +$24.",
+        "00D21F": "Clear bit 7 before the actor update.",
+        "00D225": "With M8/X8, ID $61 doubles to $C2. $FB8E + $C2 selects $FC50 in PB $00 or its $80 mirror."
+      },
+      "m": 8,
+      "x": 8,
+      "count": 12
+    },
+    {
+      "at": "80FE36",
+      "role": "Type 3 ID $61 bridge.",
+      "notes": {
+        "80FE36": "JSL enters bank $03 with actor D and byte indexes intact.",
+        "80FE3A": "The long return lands here for the short return to the actor loop."
+      },
+      "m": 8,
+      "x": 8,
+      "count": 2
+    },
+    {
+      "at": "03D0CE",
+      "role": "Select a role by unscaled byte offset.",
+      "notes": {
+        "03D0CE": "The placement uses +$0B = 0. Runtime children use 2, 4 or 6.",
+        "03D0D0": "JSR through a PB $03 word. No bounds check or scaling.",
+        "03D0D3": "A role returns with RTS, then RTL returns to the bridge."
+      },
+      "m": 8,
+      "x": 8,
+      "count": 3
+    },
+    {
+      "at": "03D0DC",
+      "role": "Body phase dispatcher.",
+      "notes": {
+        "03D0DE": "Use +$01 directly as a byte index."
+      },
+      "m": 8,
+      "x": 8,
+      "count": 2
+    },
+    {
+      "at": "03D0E7",
+      "role": "Body entrance dispatcher.",
+      "notes": {
+        "03D0E9": "Even +$02 selects one of four setup steps."
+      },
+      "m": 8,
+      "x": 8,
+      "count": 2
+    },
+    {
+      "at": "03D0F4",
+      "role": "Request encounter setup once.",
+      "notes": {
+        "03D0F6": "Advance to the load wait before requesting services.",
+        "03D102": "Zero at $00:1F39 bypasses the optional call.",
+        "03D10C": "Select resource set 1.",
+        "03D10F": "Enter the shared load path. The next update checks $0040."
+      },
+      "m": 8,
+      "x": 8,
+      "count": 12
+    },
+    {
+      "at": "03D114",
+      "role": "Wait for loading, then initialize the body.",
+      "notes": {
+        "03D117": "Return through $03:D113 while $0040 is nonzero.",
+        "03D11B": "Clear mask $02 in $C1 and then $C2.",
+        "03D125": "Body HP starts at $7F with contact value 4 and response row 0.",
+        "03D135": "Write $0A to both $1E99 and $1EAA.",
+        "03D13D": "Clear $7F:CD94 and $7F:CD97 through CD9C. This sequence skips CD96.",
+        "03D15B": "Set the idle gun request to $FF.",
+        "03D164": "Initial collision data at $06:DB5B under the normal DBR.",
+        "03D169": "Reference X = $0280 and Y = $0480 for the scroll update.",
+        "03D173": "Replace event coordinates with X = $0BE0 and Y = $0160 and mirror each word in bank $7F.",
+        "03D185": "Initialize the global count and the local shadow with word stores of 4.",
+        "03D18D": "Set X velocity to signed $FF80 and clear Y velocity."
+      },
+      "m": 8,
+      "x": 8,
+      "count": 46
+    },
+    {
+      "at": "03D191",
+      "role": "Create four ID $17 objects in a separate pool.",
+      "notes": {
+        "03D193": "Widen X and Y for addresses and table offsets.",
+        "03D198": "$00:DA7D searches $1518 to below $1818 in $30-byte steps. It returns M8/X16 with Y intact.",
+        "03D19C": "Use returned X immediately. No branch checks pool exhaustion.",
+        "03D1A5": "Use even subtype values 0, 2, 4 and 6.",
+        "03D1AA": "Read four X words from DBR $06 at $DB90. They give 2848, 2880, 2912 and 2944.",
+        "03D1B3": "All four use Y = 384.",
+        "03D1BD": "Increment Y twice and repeat until 8."
+      },
+      "m": 16,
+      "x": 8,
+      "count": 19
+    },
+    {
+      "at": "03D1BF",
+      "role": "Bind four guns to this direct page.",
+      "notes": {
+        "03D1C2": "$00:DAE5 searches the type 3 pool ($0D18 to below $10D8, stride $40). Return widths are M8/X16.",
+        "03D1C6": "All seven type 3 requests here assume space. The failure path returns A = 1 and X at the pool limit.",
+        "03D1D0": "Each new $61 is role 2.",
+        "03D1D4": "Store gun offset 0, 2, 4 or 6.",
+        "03D1DA": "TDC supplies the 16-bit owner record address.",
+        "03D1E4": "Repeat until Y reaches 8."
+      },
+      "m": 8,
+      "x": 16,
+      "count": 17
+    },
+    {
+      "at": "03D1E6",
+      "role": "Create both followers and the independent $63 peer.",
+      "notes": {
+        "03D1FA": "Role 4 uses the same parent link at +$34.",
+        "03D213": "Role 6 receives that link too.",
+        "03D221": "Assign ID $63, routed by $80:FC54 through $80:FE40 to $02:CC84.",
+        "03D224": "Set $63 subtype to zero. No +$34 owner store follows this request.",
+        "03D22C": "Write 240 over +$35..36. Only the low byte of the earlier +$34 count remains live.",
+        "03D231": "Set horizontal camera limits to $0A00 and $0A80.",
+        "03D23E": "Select step 4 and run it immediately."
+      },
+      "m": 8,
+      "x": 16,
+      "count": 35
+    },
+    {
+      "at": "03D240",
+      "role": "Wait for exact camera alignment.",
+      "notes": {
+        "03D245": "Compare the full camera X word with $0A80.",
+        "03D24A": "Inequality skips to the scroll request even when X is greater than the target.",
+        "03D24E": "Restore mask $02 in both $C1 and $C2.",
+        "03D258": "Step 6 starts on the next update.",
+        "03D25A": "Request the shared player transition.",
+        "03D25E": "$00:E26D offers D to $1F42 when $1F3A is clear. $00:D228 computes scroll as reference plus camera minus actor position."
+      },
+      "m": 8,
+      "x": 8,
+      "count": 14
+    },
+    {
+      "at": "03D263",
+      "role": "Integrate the entrance for 240 eligible calls.",
+      "notes": {
+        "03D263": "$00:D9AF adds signed 8.8 X motion and subtracts Y motion, restoring P. At -0.5 per step the nominal endpoint is X = 2920.",
+        "03D267": "Submit scroll before publishing the new position pair.",
+        "03D279": "Decrement the word at +$35.",
+        "03D27D": "SEP changes M and preserves the zero test.",
+        "03D281": "Enter phase 2, clear both substeps and signal activation.",
+        "03D289": "Publish 1 at $7F:CD94."
+      },
+      "m": 8,
+      "x": 8,
+      "count": 17
+    },
+    {
+      "at": "03D28E",
+      "role": "Active body update and phase exit.",
+      "notes": {
+        "03D295": "Only descriptor $DB5F gets the extra pass.",
+        "03D29A": "Temporarily substitute $DB8B and seed +$2C with $80.",
+        "03D2A2": "Resolve player displacement.",
+        "03D2A6": "Update player side flags. Both helpers restore P.",
+        "03D2AF": "Restore $DB5F before the movement substep.",
+        "03D2B5": "Call one of three movement steps via the byte at +$02.",
+        "03D2BC": "Skip carrying the player if only bit 7 or no bits are set.",
+        "03D2BE": "Apply the difference from the previous integer position.",
+        "03D2C2": "Submit scroll, then process player contact and weapon hits.",
+        "03D2D2": "Refresh both position words in bank $7F.",
+        "03D2E2": "Stay active while the peer signal is zero.",
+        "03D2E6": "Move to phase 4 and set both body and shared Y to $0168."
+      },
+      "m": 8,
+      "x": 8,
+      "count": 40
+    },
+    {
+      "at": "03D2FC",
+      "role": "Compare the gun counts and handle zero.",
+      "notes": {
+        "03D301": "Equal bytes return at $03:D356 with no movement.",
+        "03D306": "A nonzero changed count takes the intermediate path. Zero bypasses any outstanding catch-up.",
+        "03D30A": "Select the idle movement step 4.",
+        "03D30E": "Publish $03 at CD94 and $04 at CD96.",
+        "03D31A": "Store $60. The selected step at $03:D362 never decrements it.",
+        "03D322": "$08:DFB2 records A = $80, X = 2 and Y = 1 and sets mask 2 at $1E88.",
+        "03D328": "Run map updates 4, 5 and 6 in sequence. $2A:A800 restores D, DBR and P.",
+        "03D33D": "Switch to $DB5F after the map edits."
+      },
+      "m": 8,
+      "x": 8,
+      "count": 28
+    },
+    {
+      "at": "03D342",
+      "role": "Queue one intermediate advance.",
+      "notes": {
+        "03D344": "Select movement step 2.",
+        "03D348": "Set 64 updates.",
+        "03D34A": "Decrease the shadow by one even if more than one gun was lost.",
+        "03D352": "Use the same shake request as the zero case."
+      },
+      "m": 8,
+      "x": 8,
+      "count": 10
+    },
+    {
+      "at": "03D357",
+      "role": "Advance a nominal 32 pixels to the left.",
+      "notes": {
+        "03D357": "Integrate once per eligible movement update.",
+        "03D35D": "Keep moving until the byte becomes zero.",
+        "03D35F": "Recheck the global count on the following update."
+      },
+      "m": 8,
+      "x": 8,
+      "count": 5
+    },
+    {
+      "at": "03D362",
+      "role": "Stop movement only.",
+      "notes": {
+        "03D362": "Return immediately to the contact and mirror path."
+      },
+      "m": 8,
+      "x": 8,
+      "count": 1
+    },
+    {
+      "at": "03D363",
+      "role": "Keep a solid body after the peer signal.",
+      "notes": {
+        "03D368": "Use descriptor $DB8B continuously.",
+        "03D370": "Resolve displacement and update player side flags.",
+        "03D378": "Submit scroll. This phase has no local slot release."
+      },
+      "m": 8,
+      "x": 8,
+      "count": 10
+    },
+    {
+      "at": "03D37D",
+      "role": "Gun phase dispatcher.",
+      "notes": {
+        "03D37F": "Use +$01 as an even offset into five words."
+      },
+      "m": 8,
+      "x": 8,
+      "count": 2
+    },
+    {
+      "at": "03D38C",
+      "role": "Prepare each gun and enter tracking immediately.",
+      "notes": {
+        "03D38E": "Select phase 2. Clear the initial response and hit gate.",
+        "03D39A": "Each gun starts at 32 HP and contact value 4.",
+        "03D3A7": "Masking +$36 to a byte makes ASL clear carry before ADC.",
+        "03D3AB": "Use $DB63 + 2 * gun offset. The four bank $06 records start at DB63, DB67, DB6B and DB6F with identical 0,0,10,10 values.",
+        "03D3AF": "Clear +$02 and fall through."
+      },
+      "m": 8,
+      "x": 8,
+      "count": 18
+    },
+    {
+      "at": "03D3B1",
+      "role": "Track the body, process contact, then test a firing request.",
+      "notes": {
+        "03D3B5": "A zero signal leaves the existing response row unchanged.",
+        "03D3B9": "Nonzero selects row $1D.",
+        "03D3C3": "Twice the even gun offset selects byte index 0, 4, 8 or 12.",
+        "03D3C4": "Follow the owner pointer with X16.",
+        "03D3CA": "The X words at $06:DB73 + index are all -48.",
+        "03D3D3": "Y words at $06:DB75 + index are -56, -16, 24 and 64.",
+        "03D3DA": "Resolve player contact with M8/X8.",
+        "03D3DE": "Weapon scan returns M8/X8 on both the miss and hit paths ($08:D7D0 and $08:DB70).",
+        "03D3E2": "Skip lethal processing on a zero return.",
+        "03D3E8": "A qualifying hit and zero low seven HP bits schedule phase 4.",
+        "03D3EE": "Even a newly lethal hit still reaches this request test.",
+        "03D3F5": "Only a match between twice CD95 and +$36 attempts a shot.",
+        "03D3F7": "$00:DB1C scans eight $40-byte slots starting at $1318. Both exits leave M8/X16."
+      },
+      "m": 8,
+      "x": 8,
+      "count": 32
+    },
+    {
+      "at": "03D3FB",
+      "role": "Launch ID $2B from a matched gun.",
+      "notes": {
+        "03D3FB": "Nonzero skips the stores. Success at $00:DAFF sets Z with SEP #$22 and keeps the free slot in X16.",
+        "03D3FD": "Activate the allocated slot.",
+        "03D407": "Pass the original even gun offset in +$0B.",
+        "03D40E": "Copy X and Y words without fractional bytes.",
+        "03D416": "Return to byte widths before the success-only service."
+      },
+      "m": 8,
+      "x": 16,
+      "count": 17
+    },
+    {
+      "at": "03D422",
+      "role": "Consume a matched request even when the pool is full.",
+      "notes": {
+        "03D422": "Success arrives with X8, failure with X16. Normalize both.",
+        "03D426": "Restore idle $FF on either outcome. A mismatch jumps past this write."
+      },
+      "m": 8,
+      "x": 8,
+      "count": 4
+    },
+    {
+      "at": "03D42B",
+      "role": "Break a gun and defer the last count change.",
+      "notes": {
+        "03D42B": "$08:E0F0 attempts a short-lived ID $02 effect at the gun and restores P.",
+        "03D431": "Set scratch $0000 to 2 and +$11 to $39.",
+        "03D43A": "First of six $2A:D034 calls with Y = $27. Each attempts ID $37 with Y | $80 and +$11 plus scratch. Allocation failure skips creation.",
+        "03D45F": "Map update selector is +$36 divided by two, in the range 0..3.",
+        "03D465": "Signal a break at CD97.",
+        "03D46F": "Mark the individual gun at CD98 + ordinal.",
+        "03D478": "Counts other than 1 decrement and release now.",
+        "03D47C": "The last gun keeps the count at 1 and enters phase 6.",
+        "03D480": "Set a 72-call sweep, initial Y = 416 and a separate 30-call delay.",
+        "03D48D": "Only the low byte of +$1C is written."
+      },
+      "m": 8,
+      "x": 8,
+      "count": 41
+    },
+    {
+      "at": "03D490",
+      "role": "Release an intermediate gun.",
+      "notes": {
+        "03D490": "Decrement only the low byte of $1F53.",
+        "03D493": "$00:DB5C clears words at +$00, +$02 and +$0E and returns M8."
+      },
+      "m": 8,
+      "x": 8,
+      "count": 3
+    },
+    {
+      "at": "03D498",
+      "role": "Delay the final gun sweep.",
+      "notes": {
+        "03D49A": "Count down 30 eligible calls.",
+        "03D49E": "Phase 8 starts on the next dispatch."
+      },
+      "m": 8,
+      "x": 8,
+      "count": 5
+    },
+    {
+      "at": "03D4A1",
+      "role": "Sweep upward while following only the owner X.",
+      "notes": {
+        "03D4B0": "Reuse the signed X offset while preserving the sweep Y.",
+        "03D4B9": "Zero enters the final burst before testing the low three bits.",
+        "03D4BF": "Emit groups only for remaining counts 64, 56, 48, 40, 32, 24, 16 and 8.",
+        "03D4CC": "Attempt effects with Y selectors $2C, $2D and $2E.",
+        "03D4DC": "Request the first explosion at the current X.",
+        "03D4E4": "Save X in the gun's +$1A word.",
+        "03D4ED": "Request another at X + 16 before restoring X.",
+        "03D4FD": "Move the next group up 16 pixels."
+      },
+      "m": 8,
+      "x": 8,
+      "count": 43
+    },
+    {
+      "at": "03D502",
+      "role": "Attempt five more explosion pairs within one update.",
+      "notes": {
+        "03D504": "Seed the loop with 6 and restart Y at 424.",
+        "03D511": "Pre-decrement gives five iterations at Y = 424, 392, 360, 328 and 296.",
+        "03D513": "Use the same X and X + 16 pair.",
+        "03D534": "Subtract 32 each iteration.",
+        "03D538": "Repeat in this invocation, without waiting for another update."
+      },
+      "m": 8,
+      "x": 8,
+      "count": 25
+    },
+    {
+      "at": "03D53A",
+      "role": "Publish the final gun loss.",
+      "notes": {
+        "03D53A": "The global count reaches zero only after the 30-call delay and 72-call sweep.",
+        "03D53D": "Clear this slot. The body still needs to execute its count comparison."
+      },
+      "m": 8,
+      "x": 8,
+      "count": 3
+    },
+    {
+      "at": "03D542",
+      "role": "Role 4 dispatcher.",
+      "notes": {
+        "03D544": "Use +$01 as the offset into two words."
+      },
+      "m": 8,
+      "x": 8,
+      "count": 2
+    },
+    {
+      "at": "03D54B",
+      "role": "Initialize role 4 and run its first follow step.",
+      "notes": {
+        "03D54B": "$00:DA22 sets phase 2 and uses the $06:A34D pair table indexed by 2 * (ID - 1). The $61 pair at $06:A40D is $8C,$93.",
+        "03D551": "Write 4 to +$12.",
+        "03D557": "Force mask $30 in +$11.",
+        "03D55B": "Select animation $13. Execution continues into the common step."
+      },
+      "m": 8,
+      "x": 8,
+      "count": 8
+    },
+    {
+      "at": "03D55F",
+      "role": "Follow the body and animate only during its movement steps.",
+      "notes": {
+        "03D561": "Load the parent direct page from +$34.",
+        "03D566": "Use parent X + 6.",
+        "03D56F": "Use parent Y + 90.",
+        "03D576": "The word at parent +$01 packs phase low and substep high.",
+        "03D57C": "Phase 0 step 6 branches directly to the call with M16/X16.",
+        "03D586": "Phase 2 step 2 takes the narrower path. Other pairs skip animation.",
+        "03D58A": "$08:C673 saves P, sets byte widths and restores P at $08:C6D9. Both call widths are valid.",
+        "03D58E": "Force byte widths on all paths.",
+        "03D594": "Nonzero CD9C requests effect and release.",
+        "03D596": "Otherwise test the camera bounds through $00:D859."
+      },
+      "m": 8,
+      "x": 8,
+      "count": 24
+    },
+    {
+      "at": "03D59B",
+      "role": "Release either follower.",
+      "notes": {
+        "03D59B": "Zero the effect attribute adjustment.",
+        "03D5A5": "Compute $32 + ((role - 4) >> 1).",
+        "03D5A8": "Request ID $37 with selector $32 or $33 before the high bit is added.",
+        "03D5AC": "Clear the follower regardless of allocation success."
+      },
+      "m": 8,
+      "x": 8,
+      "count": 11
+    },
+    {
+      "at": "03D5B1",
+      "role": "Role 6 dispatcher.",
+      "notes": {
+        "03D5B3": "Its second pointer aliases the role 4 follow step."
+      },
+      "m": 8,
+      "x": 8,
+      "count": 2
+    },
+    {
+      "at": "03D5BA",
+      "role": "Initialize role 6 and return immediately.",
+      "notes": {
+        "03D5BA": "Initialize the common fields including phase 2.",
+        "03D5C0": "Write 6 to +$12.",
+        "03D5C4": "Select animation $14.",
+        "03D5C8": "The first follow step waits one update longer than role 4."
+      },
+      "m": 8,
+      "x": 8,
+      "count": 6
+    },
+    {
+      "at": "2AA814",
+      "role": "Resolve stage map updates for gun and body losses.",
+      "notes": {
+        "2AA818": "Scale the selector by two after $2A:A800 cleared the coordinate adjustments.",
+        "2AA81F": "Install data bank $04. D becomes zero.",
+        "2AA82F": "Stage $0A adds $0138 from $04:DE38, yielding table base $04:DF5C.",
+        "2AA833": "Read one bank $04 word at the computed byte offset."
+      },
+      "m": 8,
+      "x": 8,
+      "count": 22
+    },
+    {
+      "at": "02CE8C",
+      "role": "Linked $63 controller requests a gun.",
+      "notes": {
+        "02CE8D": "Publish the ordinal from Y before testing its individual loss flag.",
+        "02CE96": "A cleared gun flag allows the following path. A set flag resets +$02."
+      },
+      "m": 8,
+      "x": 8,
+      "count": 7
+    },
+    {
+      "at": "02CD8F",
+      "role": "Peer observes a gun loss.",
+      "notes": {
+        "02CD8F": "Read CD97.",
+        "02CD99": "Do not interrupt step $0A a second time.",
+        "02CDA3": "Save prior steps at +$38 and +$39, then select step $0A.",
+        "02CDA9": "Acknowledge CD97."
+      },
+      "m": 8,
+      "x": 8,
+      "count": 14
+    },
+    {
+      "at": "02D0D9",
+      "role": "Peer supplies the body and follower exit signal.",
+      "notes": {
+        "02D0DD": "Test bit 2 of this actor's +$2B.",
+        "02D0E3": "Set CD9C to $0A on the taken action."
+      },
+      "m": 8,
+      "x": 8,
+      "count": 10
+    }
+  ],
+  "fields": [
+    {
+      "base": "Actor D",
+      "offset": "+$00",
+      "size": 1,
+      "meaning": "Active marker. Allocation checks the word including +$01.",
+      "refs": [
+        "00D1C9",
+        "03D1C6",
+        "03D3FD"
+      ]
+    },
+    {
+      "base": "Actor D",
+      "offset": "+$01",
+      "size": 1,
+      "meaning": "Even phase index into the table for the current role.",
+      "refs": [
+        "03D0DC",
+        "03D37D",
+        "03D542",
+        "03D5B1"
+      ]
+    },
+    {
+      "base": "Body D",
+      "offset": "+$02",
+      "size": 1,
+      "meaning": "Even substep, using different tables for entrance and active movement.",
+      "refs": [
+        "03D0E7",
+        "03D2B3",
+        "03D30A",
+        "03D35F"
+      ]
+    },
+    {
+      "base": "Actor D",
+      "offset": "+$05",
+      "size": 2,
+      "meaning": "Integer X. The fractional byte is at +$04.",
+      "refs": [
+        "03D173",
+        "03D3CD",
+        "03D40E",
+        "03D569"
+      ]
+    },
+    {
+      "base": "Actor D",
+      "offset": "+$08",
+      "size": 2,
+      "meaning": "Integer Y. The fractional byte is at +$07.",
+      "refs": [
+        "03D17C",
+        "03D3D6",
+        "03D413",
+        "03D572"
+      ]
+    },
+    {
+      "base": "Actor D",
+      "offset": "+$0A",
+      "size": 1,
+      "meaning": "Type 3 ID. Setup also writes IDs into the other object pools.",
+      "refs": [
+        "00D221",
+        "03D1A1",
+        "03D1CB",
+        "03D221",
+        "03D402"
+      ]
+    },
+    {
+      "base": "Actor D",
+      "offset": "+$0B",
+      "size": 1,
+      "meaning": "$61 role, with 0 for body, 2 for guns and 4 or 6 for followers.",
+      "refs": [
+        "03D0CE",
+        "03D1D0",
+        "03D1F4",
+        "03D20D",
+        "03D59E"
+      ]
+    },
+    {
+      "base": "Actor D",
+      "offset": "+$0E",
+      "size": 1,
+      "meaning": "Activity and visibility flags tested by contact services. The dispatcher clears bit 7.",
+      "refs": [
+        "00D21F",
+        "03D131",
+        "03D396"
+      ]
+    },
+    {
+      "base": "Follower D",
+      "offset": "+$11",
+      "size": 1,
+      "meaning": "Attribute byte. Role 4 forces bits 4 and 5.",
+      "refs": [
+        "03D557"
+      ]
+    },
+    {
+      "base": "Follower D",
+      "offset": "+$12",
+      "size": 1,
+      "meaning": "Follower value 4 or 6, separate from the body word at this offset.",
+      "refs": [
+        "03D551",
+        "03D5C0"
+      ]
+    },
+    {
+      "base": "Body D",
+      "offset": "+$12",
+      "size": 4,
+      "meaning": "Two reference words for the scroll calculation at $00:D228.",
+      "refs": [
+        "03D169",
+        "03D16E",
+        "03D25E"
+      ]
+    },
+    {
+      "base": "Body D",
+      "offset": "+$1A",
+      "size": 4,
+      "meaning": "Signed 8.8 velocities X and Y. Each motion call adds X and subtracts Y.",
+      "refs": [
+        "03D18D",
+        "03D18F",
+        "03D263",
+        "03D357"
+      ]
+    },
+    {
+      "base": "Gun D",
+      "offset": "+$1A",
+      "size": 2,
+      "meaning": "Saved integer X during a paired explosion request.",
+      "refs": [
+        "03D4E4",
+        "03D4F3",
+        "03D51B",
+        "03D52A"
+      ]
+    },
+    {
+      "base": "Gun D",
+      "offset": "+$1C",
+      "size": 1,
+      "meaning": "Last gun delay in eligible phase 6 calls.",
+      "refs": [
+        "03D48D",
+        "03D498"
+      ]
+    },
+    {
+      "base": "Actor D",
+      "offset": "+$20",
+      "size": 2,
+      "meaning": "Collision descriptor in DBR $06. The gun address is constructed from its ordinal.",
+      "refs": [
+        "03D164",
+        "03D29A",
+        "03D33D",
+        "03D368",
+        "03D3AB"
+      ]
+    },
+    {
+      "base": "Actor D",
+      "offset": "+$22",
+      "size": 4,
+      "meaning": "Previous X and Y words captured before dispatch for movement transfer.",
+      "refs": [
+        "00D215",
+        "00D219",
+        "03D2BE"
+      ]
+    },
+    {
+      "base": "Actor D",
+      "offset": "+$26",
+      "size": 1,
+      "meaning": "Player contact value 4 for the body and guns.",
+      "refs": [
+        "03D129",
+        "03D39E"
+      ]
+    },
+    {
+      "base": "Actor D",
+      "offset": "+$27",
+      "size": 1,
+      "meaning": "HP, with the low seven bits tested on gun hits.",
+      "refs": [
+        "03D125",
+        "03D39A",
+        "03D3E4",
+        "03D3E6"
+      ]
+    },
+    {
+      "base": "Actor D",
+      "offset": "+$28",
+      "size": 1,
+      "meaning": "Weapon response index, initially 0 on body and guns. Guns select $1D when activated.",
+      "refs": [
+        "03D12B",
+        "03D390",
+        "03D3B9"
+      ]
+    },
+    {
+      "base": "Body D",
+      "offset": "+$2C",
+      "size": 1,
+      "meaning": "Contact flags. The player transfer test ignores bit 7.",
+      "refs": [
+        "03D2A0",
+        "03D2B8",
+        "03D2BA",
+        "03D36E"
+      ]
+    },
+    {
+      "base": "Actor D",
+      "offset": "+$30",
+      "size": 1,
+      "meaning": "Nonzero suppresses the $08:D79A weapon scan.",
+      "refs": [
+        "03D12D",
+        "03D392",
+        "03D3DE"
+      ]
+    },
+    {
+      "base": "Actor D",
+      "offset": "+$33",
+      "size": 1,
+      "meaning": "Body movement timer or gun sweep timer. Also reused for the final loop.",
+      "refs": [
+        "03D31A",
+        "03D348",
+        "03D35B",
+        "03D480",
+        "03D4B7",
+        "03D504",
+        "03D50F"
+      ]
+    },
+    {
+      "base": "Body D",
+      "offset": "+$34",
+      "size": 1,
+      "meaning": "Shadow count from the low byte of the initial word 4.",
+      "refs": [
+        "03D188",
+        "03D2FC",
+        "03D34A"
+      ]
+    },
+    {
+      "base": "Body D",
+      "offset": "+$35",
+      "size": 2,
+      "meaning": "Entrance countdown overwrites the earlier high count byte.",
+      "refs": [
+        "03D22C",
+        "03D279"
+      ]
+    },
+    {
+      "base": "Gun or follower D",
+      "offset": "+$34",
+      "size": 2,
+      "meaning": "Parent direct-page address copied from TDC. These reads have no local lifetime check.",
+      "refs": [
+        "03D1DA",
+        "03D1FA",
+        "03D213",
+        "03D3C4",
+        "03D4AA",
+        "03D561"
+      ]
+    },
+    {
+      "base": "Gun D",
+      "offset": "+$36",
+      "size": 1,
+      "meaning": "Twice the gun ordinal. Double again to select four-byte records or halve for the map selector.",
+      "refs": [
+        "03D1D4",
+        "03D3A2",
+        "03D3BD",
+        "03D3F3",
+        "03D405",
+        "03D45C"
+      ]
+    },
+    {
+      "base": "WRAM",
+      "offset": "$1E5D",
+      "size": 2,
+      "meaning": "Camera X compared against the upper limit set by the body.",
+      "refs": [
+        "03D242",
+        "03D245",
+        "03D237"
+      ]
+    },
+    {
+      "base": "WRAM",
+      "offset": "$1F53",
+      "size": 2,
+      "meaning": "Initialized as a word. The count comparison and both gun decrements use only its low byte.",
+      "refs": [
+        "03D185",
+        "03D2FE",
+        "03D473",
+        "03D490",
+        "03D53A"
+      ]
+    },
+    {
+      "base": "WRAM $7F",
+      "offset": "$CD90",
+      "size": 4,
+      "meaning": "Body X and Y mirror words.",
+      "refs": [
+        "03D175",
+        "03D17E",
+        "03D26F",
+        "03D275",
+        "03D2D2",
+        "03D2D8",
+        "03D2EF"
+      ]
+    },
+    {
+      "base": "WRAM $7F",
+      "offset": "$CD94",
+      "size": 1,
+      "meaning": "Shared progression. Body writes 0, 1 and 3. Guns test nonzero.",
+      "refs": [
+        "03D13D",
+        "03D289",
+        "03D30E",
+        "03D3B1"
+      ]
+    },
+    {
+      "base": "WRAM $7F",
+      "offset": "$CD95",
+      "size": 1,
+      "meaning": "Requested gun ordinal from $63. Matching requests clear to $FF even on failure.",
+      "refs": [
+        "02CE8D",
+        "03D15B",
+        "03D3EE",
+        "03D426"
+      ]
+    },
+    {
+      "base": "WRAM $7F",
+      "offset": "$CD96",
+      "size": 1,
+      "meaning": "Shared state set to 4 on the zero-count path.",
+      "refs": [
+        "03D314"
+      ]
+    },
+    {
+      "base": "WRAM $7F",
+      "offset": "$CD97",
+      "size": 1,
+      "meaning": "Single gun-loss notification to $63. Additional writes before acknowledgment can coalesce.",
+      "refs": [
+        "03D141",
+        "03D465",
+        "02CD8F",
+        "02CDA9"
+      ]
+    },
+    {
+      "base": "WRAM $7F",
+      "offset": "$CD98",
+      "size": 4,
+      "meaning": "Four byte flags indexed by gun ordinal, set on break even before the last decrement.",
+      "refs": [
+        "03D145",
+        "03D149",
+        "03D14D",
+        "03D151",
+        "03D46F",
+        "02CE92"
+      ]
+    },
+    {
+      "base": "WRAM $7F",
+      "offset": "$CD9C",
+      "size": 1,
+      "meaning": "Zero at setup. Peer writes $0A. Any nonzero value changes the body phase and releases both followers.",
+      "refs": [
+        "03D155",
+        "02D0E3",
+        "03D2DE",
+        "03D590"
+      ]
+    }
+  ],
+  "pointers": [
+    {
+      "at": "80FC50",
+      "width": 2,
+      "bank": "80",
+      "target": "80FE36",
+      "use": "00D225",
+      "meaning": "ID $61. Same-bank word in the $80 mirror of $00:FC50."
+    },
+    {
+      "at": "80FE37",
+      "width": 3,
+      "bank": "03",
+      "target": "03D0CE",
+      "use": "80FE36",
+      "meaning": "Long operand of the $61 bridge."
+    },
+    {
+      "at": "03D0D4",
+      "width": 2,
+      "bank": "03",
+      "target": "03D0DC",
+      "use": "03D0D0",
+      "meaning": "Role 0. Body."
+    },
+    {
+      "at": "03D0D6",
+      "width": 2,
+      "bank": "03",
+      "target": "03D37D",
+      "use": "03D0D0",
+      "meaning": "Role 2. Gun."
+    },
+    {
+      "at": "03D0D8",
+      "width": 2,
+      "bank": "03",
+      "target": "03D542",
+      "use": "03D0D0",
+      "meaning": "Role 4. First follower."
+    },
+    {
+      "at": "03D0DA",
+      "width": 2,
+      "bank": "03",
+      "target": "03D5B1",
+      "use": "03D0D0",
+      "meaning": "Role 6. Second follower."
+    },
+    {
+      "at": "03D0E1",
+      "width": 2,
+      "bank": "03",
+      "target": "03D0E7",
+      "use": "03D0DE",
+      "meaning": "Body phase 0. Entrance."
+    },
+    {
+      "at": "03D0E3",
+      "width": 2,
+      "bank": "03",
+      "target": "03D28E",
+      "use": "03D0DE",
+      "meaning": "Body phase 2. Active."
+    },
+    {
+      "at": "03D0E5",
+      "width": 2,
+      "bank": "03",
+      "target": "03D363",
+      "use": "03D0DE",
+      "meaning": "Body phase 4. Solid body."
+    },
+    {
+      "at": "03D0EC",
+      "width": 2,
+      "bank": "03",
+      "target": "03D0F4",
+      "use": "03D0E9",
+      "meaning": "Entrance step 0. Request load."
+    },
+    {
+      "at": "03D0EE",
+      "width": 2,
+      "bank": "03",
+      "target": "03D114",
+      "use": "03D0E9",
+      "meaning": "Entrance step 2. Build encounter."
+    },
+    {
+      "at": "03D0F0",
+      "width": 2,
+      "bank": "03",
+      "target": "03D240",
+      "use": "03D0E9",
+      "meaning": "Entrance step 4. Camera wait."
+    },
+    {
+      "at": "03D0F2",
+      "width": 2,
+      "bank": "03",
+      "target": "03D263",
+      "use": "03D0E9",
+      "meaning": "Entrance step 6. Approach."
+    },
+    {
+      "at": "03D2F6",
+      "width": 2,
+      "bank": "03",
+      "target": "03D2FC",
+      "use": "03D2B5",
+      "meaning": "Movement step 0. Compare counts."
+    },
+    {
+      "at": "03D2F8",
+      "width": 2,
+      "bank": "03",
+      "target": "03D357",
+      "use": "03D2B5",
+      "meaning": "Movement step 2. Integrate."
+    },
+    {
+      "at": "03D2FA",
+      "width": 2,
+      "bank": "03",
+      "target": "03D362",
+      "use": "03D2B5",
+      "meaning": "Movement step 4. Hold."
+    },
+    {
+      "at": "03D382",
+      "width": 2,
+      "bank": "03",
+      "target": "03D38C",
+      "use": "03D37F",
+      "meaning": "Gun phase 0. Initialize."
+    },
+    {
+      "at": "03D384",
+      "width": 2,
+      "bank": "03",
+      "target": "03D3B1",
+      "use": "03D37F",
+      "meaning": "Gun phase 2. Track and fire."
+    },
+    {
+      "at": "03D386",
+      "width": 2,
+      "bank": "03",
+      "target": "03D42B",
+      "use": "03D37F",
+      "meaning": "Gun phase 4. Break."
+    },
+    {
+      "at": "03D388",
+      "width": 2,
+      "bank": "03",
+      "target": "03D498",
+      "use": "03D37F",
+      "meaning": "Gun phase 6. Delay."
+    },
+    {
+      "at": "03D38A",
+      "width": 2,
+      "bank": "03",
+      "target": "03D4A1",
+      "use": "03D37F",
+      "meaning": "Gun phase 8. Sweep."
+    },
+    {
+      "at": "03D547",
+      "width": 2,
+      "bank": "03",
+      "target": "03D54B",
+      "use": "03D544",
+      "meaning": "Role 4 phase 0. Initialize and follow."
+    },
+    {
+      "at": "03D549",
+      "width": 2,
+      "bank": "03",
+      "target": "03D55F",
+      "use": "03D544",
+      "meaning": "Role 4 phase 2. Follow."
+    },
+    {
+      "at": "03D5B6",
+      "width": 2,
+      "bank": "03",
+      "target": "03D5BA",
+      "use": "03D5B3",
+      "meaning": "Role 6 phase 0. Initialize."
+    },
+    {
+      "at": "03D5B8",
+      "width": 2,
+      "bank": "03",
+      "target": "03D55F",
+      "use": "03D5B3",
+      "meaning": "Role 6 phase 2. Follow."
+    },
+    {
+      "at": "04DF5C",
+      "width": 2,
+      "bank": "04",
+      "target": "04ED08",
+      "use": "2AA833",
+      "meaning": "Stage $0A map 0 for gun 0."
+    },
+    {
+      "at": "04DF5E",
+      "width": 2,
+      "bank": "04",
+      "target": "04ED2B",
+      "use": "2AA833",
+      "meaning": "Stage $0A map 1 for gun 1."
+    },
+    {
+      "at": "04DF60",
+      "width": 2,
+      "bank": "04",
+      "target": "04ED43",
+      "use": "2AA833",
+      "meaning": "Stage $0A map 2 for gun 2."
+    },
+    {
+      "at": "04DF62",
+      "width": 2,
+      "bank": "04",
+      "target": "04ED66",
+      "use": "2AA833",
+      "meaning": "Stage $0A map 3 for gun 3."
+    },
+    {
+      "at": "04DF64",
+      "width": 2,
+      "bank": "04",
+      "target": "04ED7E",
+      "use": "2AA833",
+      "meaning": "Stage $0A map 4 for the body change."
+    },
+    {
+      "at": "04DF66",
+      "width": 2,
+      "bank": "04",
+      "target": "04EDA9",
+      "use": "2AA833",
+      "meaning": "Stage $0A map 5 for the body change."
+    },
+    {
+      "at": "04DF68",
+      "width": 2,
+      "bank": "04",
+      "target": "04EDB6",
+      "use": "2AA833",
+      "meaning": "Stage $0A map 6 for the body change."
+    }
+  ],
+  "gaps": [
+    "The package preserves the original object and the native event. Live spawning, camera alignment, object order, update stalls and pool occupancy need a trace. Timings count eligible handler calls.",
+    "No route through the entire $63 controller or global stage exit is established here. Phase 4 keeps the body active. The visual identities of the followers and effects are unresolved."
+  ]
+}

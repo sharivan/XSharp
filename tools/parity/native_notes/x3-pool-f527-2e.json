@@ -1,0 +1,1306 @@
+{
+  "id": "x3-pool-f527-2e",
+  "game": "X3",
+  "title": "Vile Mk-II pulse and its two linked effects",
+  "summary": "X3 USA SHA-1 B226F7EC59283B05C1E276E2F433893F45027CAC. No static type 1 event $2E appears in the supplied streams. There is a dynamic path from Vile Mk-II's armor pulse, consistent with the type 3 ID $63 placement at stage $0E index 90. The shield marker requests projectile $2E subtype four in the eight-slot projectile pool. That projectile requests two type 1 effects, also ID $2E, through the independent forty-slot pool. Each stores a link to the projectile, which in turn holds the armor address. One free small slot yields only the even child. Allocation failure does not cause a retry. Each surviving effect moves horizontally with a four-pixel drift plus an independent oscillation. It uses the linked phase as its release signal. Replaying the integer recurrence for all eight valid launch indices shows that after 34 surviving updates the velocities and direction flags return to their seeds. Both integrated velocity sums are zero over the period. Only the separate drift accumulates, moving the child 136 pixels in its facing direction beyond its starting offset. At each exact endpoint the direction flips without an increment.",
+  "sources": [
+    "docs/bosses/encounters/X3-VileMkII.md",
+    "docs/parity/native-code/x3/x3-map-animation.md",
+    "docs/parity/native-code/x3/x3-proximity.md",
+    "XSharp.Bosses.X3/VileMkIIShot.cs",
+    "XSharp.Bosses.X3/Controllers/VileMkIIControl.cs",
+    "XSharp.Tests/VileMkIITests.cs"
+  ],
+  "blocks": [
+    {
+      "at": "80DB07",
+      "count": 19,
+      "m": 8,
+      "x": 8,
+      "role": "Ordinary type 1 scheduling walks forty $20-byte slots.",
+      "notes": {
+        "80DB09": "The first slot starts at $1818.",
+        "80DB0C": "Make each record the direct page.",
+        "80DB0D": "Use byte A and byte indexes for status and ID.",
+        "80DB11": "Skip empty slots.",
+        "80DB15": "Clear bit seven of +$0E.",
+        "80DB17": "Load the family-local ID.",
+        "80DB19": "Double $2E to $5C.",
+        "80DB1B": "Call the word at $80:F583 through the table at $80:F527.",
+        "80DB1E": "Widen A and clear carry.",
+        "80DB21": "Advance 32 bytes.",
+        "80DB24": "Stop at the exclusive upper bound $1D18.",
+        "80DB27": "Loop on unsigned lower."
+      }
+    },
+    {
+      "at": "80DB2C",
+      "count": 14,
+      "m": 8,
+      "x": 8,
+      "role": "Restricted type 1 scheduling requires status bit seven for full processing.",
+      "notes": {
+        "80DB2E": "Begin at the same first record.",
+        "80DB32": "Use byte A and indexes.",
+        "80DB36": "An empty slot simply advances.",
+        "80DB38": "A positive status branches to the submission-only test.",
+        "80DB3C": "Clear the transient bit for negative status.",
+        "80DB3E": "Use the same ID.",
+        "80DB40": "Double it.",
+        "80DB42": "Use the same bank-$80 bridge as ordinary mode.",
+        "80DB45": "Continue with the next record."
+      }
+    },
+    {
+      "at": "80DB47",
+      "count": 10,
+      "m": 8,
+      "x": 8,
+      "role": "When status is positive, the restricted pass skips the controller.",
+      "notes": {
+        "80DB47": "Read the submission flag byte.",
+        "80DB49": "Skip the service if bit seven is clear.",
+        "80DB4B": "Request submission without running the linked motion and owner test.",
+        "80DB52": "Use the same stride.",
+        "80DB55": "Stop before $1D18."
+      }
+    },
+    {
+      "at": "80F68B",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Same-bank bridge for both type 1 scheduling modes.",
+      "notes": {
+        "80F68B": "Call the controller at $01:FD2F with the type 1 slot as direct page.",
+        "80F68F": "Return from the indexed near call."
+      }
+    },
+    {
+      "at": "01FD2F",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "The controller jumps through a two-word phase table.",
+      "notes": {
+        "01FD2F": "Read +$01 as a byte offset.",
+        "01FD31": "Jump in program bank $01. The selected path must return to the long caller."
+      }
+    },
+    {
+      "at": "01FD38",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Phase zero performs a second indexed jump on subtype.",
+      "notes": {
+        "01FD38": "Read the subtype directly.",
+        "01FD3A": "The single word before the target routine covers subtype zero. No bounds check or scaling occurs here."
+      }
+    },
+    {
+      "at": "01FD3F",
+      "count": 15,
+      "m": 8,
+      "x": 8,
+      "role": "Read the parent's launch index twice, first for initial flags and then for a vertical velocity.",
+      "notes": {
+        "01FD3F": "Read the launch index from +$03.",
+        "01FD41": "Keep only parity.",
+        "01FD44": "Read $00 for even or $21 for odd from the two-byte table in DBR $06.",
+        "01FD47": "Store the entire flag byte. Later horizontal and vertical tests use separate bits.",
+        "01FD49": "Reload the complete index for the initial velocity, independently of parity.",
+        "01FD4B": "Double the byte to index a word table.",
+        "01FD4D": "Use word A, leaving X byte-sized.",
+        "01FD4F": "Begin with zero horizontal speed.",
+        "01FD51": "Read a signed velocity from $06:DBC1 plus X.",
+        "01FD54": "Install the vertical velocity without changing N.",
+        "01FD56": "BPL branches for nonnegative velocity.",
+        "01FD58": "Negative velocity selects an initial X adjustment of plus eight.",
+        "01FD5B": "Join the word addition."
+      }
+    },
+    {
+      "at": "01FD5D",
+      "count": 9,
+      "m": 16,
+      "x": 8,
+      "role": "Apply the initial offset, then fall through directly into phase two.",
+      "notes": {
+        "01FD5D": "Nonnegative velocity selects minus eight.",
+        "01FD61": "Add the signed displacement to the integer X coordinate.",
+        "01FD63": "Leave the fractional byte unchanged.",
+        "01FD65": "Return to byte A.",
+        "01FD69": "Set active phase two.",
+        "01FD6D": "Initialize state eight. There is no intervening return before the active controller."
+      }
+    },
+    {
+      "at": "01FD71",
+      "count": 6,
+      "m": 8,
+      "x": 8,
+      "role": "Every active pass adds a facing-dependent horizontal offset before checking the parent.",
+      "notes": {
+        "01FD71": "Widen A and both indexes.",
+        "01FD73": "Read a word beginning at the attribute byte.",
+        "01FD75": "Only bit six of the low byte selects the direction.",
+        "01FD78": "A clear bit uses minus four.",
+        "01FD7A": "A set bit uses plus four.",
+        "01FD7D": "Join the coordinate add."
+      }
+    },
+    {
+      "at": "01FD7F",
+      "count": 11,
+      "m": 16,
+      "x": 16,
+      "role": "Read only the linked phase byte. Phase four releases this effect immediately.",
+      "notes": {
+        "01FD7F": "Load minus four in word A.",
+        "01FD83": "Combine the facing drift with the current X.",
+        "01FD85": "Store integer X before testing the parent.",
+        "01FD87": "Use byte A while retaining word X.",
+        "01FD89": "Read a low WRAM address from +$1E.",
+        "01FD8B": "Fetch only the linked record's phase at +$01.",
+        "01FD8E": "Restore byte indexes.",
+        "01FD90": "Compare against exactly four.",
+        "01FD92": "All other phase values continue to integration.",
+        "01FD94": "Jump across banks to common release. The helper returns directly to the bridge."
+      }
+    },
+    {
+      "at": "01FD98",
+      "count": 10,
+      "m": 8,
+      "x": 8,
+      "role": "Integrate the old velocities before the horizontal adjustment.",
+      "notes": {
+        "01FD98": "Add signed X speed and subtract signed Y speed with fractional carry.",
+        "01FD9C": "Read the motion flags.",
+        "01FD9E": "Bit zero selects the next horizontal increment.",
+        "01FDA0": "Use word A without changing Z from BIT.",
+        "01FDA2": "Set selects the positive branch.",
+        "01FDA6": "Clear selects the negative limit $FF00.",
+        "01FDA9": "Only exact equality changes direction. There is no signed inequality clamp.",
+        "01FDAB": "Otherwise add minus 32 subpixels per update.",
+        "01FDAE": "Join the signed word addition."
+      }
+    },
+    {
+      "at": "01FDB0",
+      "count": 9,
+      "m": 16,
+      "x": 8,
+      "role": "Positive horizontal increment and shared addition.",
+      "notes": {
+        "01FDB2": "Compare with plus 256 subpixels per update.",
+        "01FDB5": "On equality clear bit zero and leave the speed alone.",
+        "01FDB7": "Otherwise add plus 32.",
+        "01FDBB": "Add the selected signed step to the previous velocity.",
+        "01FDBD": "Keep the low sixteen bits.",
+        "01FDBF": "Restore byte A.",
+        "01FDC1": "Proceed to the vertical test."
+      }
+    },
+    {
+      "at": "01FDC3",
+      "count": 4,
+      "m": 16,
+      "x": 8,
+      "role": "Negative horizontal endpoint.",
+      "notes": {
+        "01FDC3": "Restore byte A.",
+        "01FDC7": "Set bit zero without disturbing the other flags.",
+        "01FDC9": "Skip the velocity add for this visit."
+      }
+    },
+    {
+      "at": "02D78E",
+      "count": 26,
+      "m": 8,
+      "x": 8,
+      "role": "The shared integrator applies horizontal and vertical words with opposite signs to three-byte positions.",
+      "notes": {
+        "02D78E": "Save widths and flags.",
+        "02D78F": "Clear carry and widen A.",
+        "02D791": "Read X fraction plus low integer byte.",
+        "02D793": "Add the current horizontal velocity.",
+        "02D795": "Write the low sixteen bits of the position.",
+        "02D79B": "Test the high speed byte for sign extension.",
+        "02D79F": "A negative velocity supplies $FF.",
+        "02D7A0": "Add the high position byte with carry.",
+        "02D7A6": "Set carry for vertical subtraction.",
+        "02D7A7": "Read Y fraction plus low integer byte.",
+        "02D7A9": "Subtract the current vertical velocity. Positive values move upward.",
+        "02D7AB": "Store the result.",
+        "02D7B2": "Determine the sign extension of vertical speed.",
+        "02D7BB": "Propagate the borrow into the high Y byte.",
+        "02D7C0": "Restore flags before returning."
+      }
+    },
+    {
+      "at": "02D7C1",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Integration returns with the saved caller widths.",
+      "notes": {
+        "02D7C1": "Return to $01:FD9C."
+      }
+    },
+    {
+      "at": "02D928",
+      "count": 6,
+      "m": 8,
+      "x": 8,
+      "role": "The phase-four parent test transfers directly to common release.",
+      "notes": {
+        "02D928": "Clear in words.",
+        "02D92A": "Reset status and phase.",
+        "02D92C": "Reset flags and launch index.",
+        "02D92E": "Clear the word at +$0E. The link and fractional coordinates are untouched.",
+        "02D930": "Return to byte A.",
+        "02D932": "Return to the type 1 bridge."
+      }
+    },
+    {
+      "at": "01FDCB",
+      "count": 16,
+      "m": 16,
+      "x": 8,
+      "role": "Clear the horizontal direction bit at the positive endpoint, then choose a vertical pair.",
+      "notes": {
+        "01FDCB": "Narrow A only on the endpoint route.",
+        "01FDCF": "Clear bit zero at plus 256.",
+        "01FDD1": "All horizontal branches join at the launch index.",
+        "01FDD3": "Discard parity and bits five through seven.",
+        "01FDD5": "Double the masked byte to obtain offsets zero, four, eight or twelve for indices zero through seven.",
+        "01FDD9": "Bit one of +$02 selects the vertical direction.",
+        "01FDDB": "Widen A without changing the branch condition.",
+        "01FDDD": "A set bit requests the positive half of the table pair.",
+        "01FDE1": "Compare the current vertical speed to the negative endpoint.",
+        "01FDE4": "Exact equality flips the direction without adding.",
+        "01FDE6": "Otherwise read the signed negative step from $06:DBD1 plus X.",
+        "01FDE9": "Join the vertical update."
+      }
+    },
+    {
+      "at": "01FDEB",
+      "count": 9,
+      "m": 16,
+      "x": 8,
+      "role": "Positive vertical endpoint and shared velocity update.",
+      "notes": {
+        "01FDED": "Use the second word of the same endpoint pair.",
+        "01FDF0": "Equality clears bit one without adding.",
+        "01FDF2": "Read the positive step from the second word of the step pair.",
+        "01FDF6": "Add the selected signed step to current vertical speed.",
+        "01FDF8": "Store the word with wraparound.",
+        "01FDFA": "Narrow A.",
+        "01FDFC": "Go to the velocity sign test."
+      }
+    },
+    {
+      "at": "01FDFE",
+      "count": 4,
+      "m": 16,
+      "x": 8,
+      "role": "Negative vertical endpoint.",
+      "notes": {
+        "01FDFE": "Narrow A.",
+        "01FE02": "Set bit one without changing other flags.",
+        "01FE04": "Leave vertical speed at the endpoint."
+      }
+    },
+    {
+      "at": "01FE06",
+      "count": 7,
+      "m": 16,
+      "x": 8,
+      "role": "Positive vertical endpoint and common sign test.",
+      "notes": {
+        "01FE06": "Narrow A on the positive endpoint route.",
+        "01FE0A": "Clear bit one.",
+        "01FE0C": "Read the high byte of post-update vertical speed.",
+        "01FE0E": "Zero and positive speeds select eight.",
+        "01FE10": "Negative speeds select two.",
+        "01FE12": "Join the control write."
+      }
+    },
+    {
+      "at": "01FE14",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "Finish a surviving active visit.",
+      "notes": {
+        "01FE14": "Use eight on the nonnegative branch.",
+        "01FE16": "Install the control byte at +$12.",
+        "01FE18": "Submit the current position.",
+        "01FE1C": "Transfer to the common state advance without another local return."
+      }
+    },
+    {
+      "at": "05B72C",
+      "count": 12,
+      "m": 8,
+      "x": 8,
+      "role": "A parent action requests two distinct type 1 records.",
+      "notes": {
+        "05B72C": "Select action two for future visits.",
+        "05B72E": "Store the parent action before attempting either allocation.",
+        "05B730": "Read the parent variant.",
+        "05B733": "Add six to select the parent state.",
+        "05B735": "Initialize it.",
+        "05B739": "Set the parity argument to zero.",
+        "05B73C": "Attempt the even child first.",
+        "05B741": "Store one for the second attempt.",
+        "05B744": "Attempt the odd child regardless of the first return.",
+        "05B747": "There is no rollback of an earlier successful allocation."
+      }
+    },
+    {
+      "at": "05B748",
+      "count": 10,
+      "m": 8,
+      "x": 8,
+      "role": "On later visits the parent can enter phase four while still applying its final four-pixel drift.",
+      "notes": {
+        "05B748": "Read the parent's previous transient byte.",
+        "05B74A": "Nonzero bypasses the phase-four write.",
+        "05B74E": "Queue release on zero.",
+        "05B750": "Use word A for the integer coordinate adjustment.",
+        "05B754": "Read the same facing bit copied to each linked child.",
+        "05B757": "Clear selects a negative displacement.",
+        "05B759": "Set selects plus four.",
+        "05B75C": "Join the integer addition."
+      }
+    },
+    {
+      "at": "05B769",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Parent release uses the projectile service.",
+      "notes": {
+        "05B769": "Release the larger projectile slot independently of the small children."
+      }
+    },
+    {
+      "at": "05B76D",
+      "count": 27,
+      "m": 8,
+      "x": 8,
+      "role": "Allocate and initialize one linked effect. Allocation success returns byte A, word X and Z set.",
+      "notes": {
+        "05B76D": "Set word indexes for the allocator.",
+        "05B76F": "Search the forty-record type 1 pool.",
+        "05B773": "Z clear skips every child write.",
+        "05B775": "Increment the free status byte to one.",
+        "05B77A": "Assign type 1 ID $2E.",
+        "05B77F": "Copy parent attributes including bit six.",
+        "05B784": "Copy +$16.",
+        "05B789": "Copy +$18.",
+        "05B78C": "Read parent +$37.",
+        "05B78E": "Double the byte.",
+        "05B790": "Add parity zero or one from absolute low WRAM $0000.",
+        "05B793": "Store the combined launch index in child +$03.",
+        "05B796": "Clear subtype to select the one verified table entry.",
+        "05B799": "Use word A for integer coordinates and parent address.",
+        "05B79D": "Copy integer X without resetting the fractional byte.",
+        "05B7A2": "Copy integer Y.",
+        "05B7A5": "Get the parent's direct page base.",
+        "05B7A6": "Store its low WRAM address at child +$1E.",
+        "05B7A9": "Normalize both widths on either return path.",
+        "05B7AB": "Return to the caller without scheduling a retry."
+      }
+    },
+    {
+      "at": "02D859",
+      "count": 13,
+      "m": 8,
+      "x": 16,
+      "role": "Small-effect allocator checks the status and phase together.",
+      "notes": {
+        "02D859": "Widen both registers before scanning.",
+        "02D85B": "Start at $1818.",
+        "02D85E": "Read the first word.",
+        "02D861": "A zero word takes the success exit.",
+        "02D865": "Advance by one $20-byte record.",
+        "02D869": "Compare against $1D18.",
+        "02D86C": "Scan in ascending address order.",
+        "02D86E": "Narrow A only on exhaustion.",
+        "02D870": "Return one with Z clear.",
+        "02D872": "The caller has no available child record."
+      }
+    },
+    {
+      "at": "05B75E",
+      "count": 6,
+      "m": 16,
+      "x": 8,
+      "role": "Complete the parent's signed horizontal displacement.",
+      "notes": {
+        "05B75E": "Use minus four.",
+        "05B762": "Add to the integer coordinate.",
+        "05B764": "Store X.",
+        "05B766": "Narrow A only."
+      }
+    },
+    {
+      "at": "02D8C1",
+      "count": 2,
+      "m": 16,
+      "x": 16,
+      "role": "Allocator success preserves word X.",
+      "notes": {
+        "02D8C1": "Return byte A with the zero flag explicitly set.",
+        "02D8C3": "The caller must activate the free record."
+      }
+    },
+    {
+      "at": "80DCB9",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "The parent uses a different dispatch table even though its numeric ID is also $2E.",
+      "notes": {
+        "80DCB9": "Read the projectile ID.",
+        "80DCBB": "Double the selector.",
+        "80DCBD": "Use $80:F934 in the table at $80:F8D8."
+      }
+    },
+    {
+      "at": "80FA1F",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "The parent bridge targets the Vile Mk-II armor projectile controller.",
+      "notes": {
+        "80FA1F": "Call $05:B523 in the projectile slot context.",
+        "80FA23": "Return to the projectile scan."
+      }
+    },
+    {
+      "at": "05B523",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Projectile outer dispatch.",
+      "notes": {
+        "05B523": "Read the phase from the projectile.",
+        "05B525": "Select a bank-$05 word by byte offset."
+      }
+    },
+    {
+      "at": "05B54D",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "The parent subtype distinguishes this launch from two other projectile controllers.",
+      "notes": {
+        "05B54D": "Read +$0B directly.",
+        "05B54F": "Offset four selects the setup that uses +$37."
+      }
+    },
+    {
+      "at": "05B5B6",
+      "count": 19,
+      "m": 8,
+      "x": 8,
+      "role": "Initialize projectile subtype four before the launch update.",
+      "notes": {
+        "05B5B6": "Clear +$30.",
+        "05B5BA": "Set status bit six.",
+        "05B5BE": "Select receiver two.",
+        "05B5C0": "Read the parent variant.",
+        "05B5C2": "Use the variant for the byte table at $06:F353.",
+        "05B5C5": "Store the HP byte.",
+        "05B5C7": "Store the contact byte.",
+        "05B5CA": "Double the variant.",
+        "05B5CE": "Read the word bounds address at $06:F348 plus twice the variant.",
+        "05B5D1": "Install the bounds.",
+        "05B5D7": "Select active phase two.",
+        "05B5D9": "No child request yet."
+      }
+    },
+    {
+      "at": "05B5DA",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Projectile active dispatch.",
+      "notes": {
+        "05B5DA": "Read subtype four from the parent.",
+        "05B5DC": "Offset four reaches the linked pair's spawning action."
+      }
+    },
+    {
+      "at": "05B6F6",
+      "count": 5,
+      "m": 8,
+      "x": 8,
+      "role": "A global phase-four signal cancels the parent action.",
+      "notes": {
+        "05B6F6": "Read the global control byte.",
+        "05B6F9": "Compare with four.",
+        "05B6FB": "Other values run the active action.",
+        "05B6FD": "Publish phase four for the child guard.",
+        "05B6FF": "Return before the local action."
+      }
+    },
+    {
+      "at": "05B700",
+      "count": 8,
+      "m": 8,
+      "x": 8,
+      "role": "Select parent action before the variant-dependent collision path.",
+      "notes": {
+        "05B700": "Read the action offset.",
+        "05B702": "Offset zero requests both effects. Offset two drifts.",
+        "05B705": "Read the variant after the action.",
+        "05B709": "For the low variant numbers, two and above branch to the alternate path via N clear.",
+        "05B70B": "Lower variants process player contact.",
+        "05B70F": "Submit the parent.",
+        "05B713": "Advance the parent state."
+      }
+    },
+    {
+      "at": "05B717",
+      "count": 7,
+      "m": 8,
+      "x": 8,
+      "role": "Alternate parent retention path.",
+      "notes": {
+        "05B717": "Clear the transient byte.",
+        "05B719": "Run the wide camera check.",
+        "05B71D": "Carry set skips contact and leaves the byte at zero.",
+        "05B721": "Inside, set +$0E to $81.",
+        "05B723": "Process player contact on the projectile."
+      }
+    },
+    {
+      "at": "05AE18",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "The armor's shield sequence dispatches through its own substate.",
+      "notes": {
+        "05AE18": "Read the armor substate.",
+        "05AE1A": "Use a byte offset into the local shield table."
+      }
+    },
+    {
+      "at": "05AE27",
+      "count": 17,
+      "m": 8,
+      "x": 8,
+      "role": "Select a shield duration and corresponding projectile variant with a common two-bit index.",
+      "notes": {
+        "05AE27": "Update the facing before entering the shield hold.",
+        "05AE2D": "Select substate two.",
+        "05AE36": "Request the selection byte.",
+        "05AE3A": "Limit X to the four possible rows.",
+        "05AE3D": "Read the duration byte from $06:EDF6 plus X.",
+        "05AE40": "Store the hold timer.",
+        "05AE42": "Use the same index for $06:EDFA.",
+        "05AE45": "Save the parent variant in armor +$3A.",
+        "05AE4C": "Initialize the shield state."
+      }
+    },
+    {
+      "at": "05AE51",
+      "count": 15,
+      "m": 8,
+      "x": 8,
+      "role": "The shield timer must expire before the launch marker is read.",
+      "notes": {
+        "05AE54": "Decrement the hold byte.",
+        "05AE56": "Continue waiting if nonzero.",
+        "05AE5A": "Select launch substate four.",
+        "05AE64": "Change the armor receiver.",
+        "05AE6E": "Initialize the pulse state."
+      }
+    },
+    {
+      "at": "05AE73",
+      "count": 9,
+      "m": 8,
+      "x": 8,
+      "role": "Once marker bit six is set, request a projectile and advance even if no slot was free.",
+      "notes": {
+        "05AE75": "Read the launch bit from the marker byte.",
+        "05AE77": "With the bit clear, leave the substate unchanged.",
+        "05AE79": "Try the projectile allocator.",
+        "05AE7E": "Move to substate six without checking success.",
+        "05AE82": "Feedback is requested independently of allocation."
+      }
+    },
+    {
+      "at": "05B0E5",
+      "count": 9,
+      "m": 8,
+      "x": 8,
+      "role": "Allocate a projectile before the smaller effect pair exists.",
+      "notes": {
+        "05B0E5": "Use word X and Y.",
+        "05B0E7": "Search the eight projectile slots, distinct from the forty effect slots.",
+        "05B0EB": "Allocation failure skips the projectile setup.",
+        "05B0ED": "Activate the projectile and store its armor backlink.",
+        "05B0F0": "Read the selected shield variant.",
+        "05B0F2": "Copy to projectile +$37.",
+        "05B0F7": "Subtype four requests the paired-effect path.",
+        "05B0FA": "Return through the width restore."
+      }
+    },
+    {
+      "at": "05B112",
+      "count": 2,
+      "m": 8,
+      "x": 16,
+      "role": "Both projectile allocation outcomes restore both byte widths.",
+      "notes": {
+        "05B112": "Narrow A and indexes.",
+        "05B114": "No automatic retry."
+      }
+    },
+    {
+      "at": "05B127",
+      "count": 23,
+      "m": 8,
+      "x": 16,
+      "role": "Construct the projectile record and its armor link.",
+      "notes": {
+        "05B127": "Activate the selected projectile slot.",
+        "05B12C": "Write projectile ID $2E in this pool.",
+        "05B143": "Store the adjusted attributes.",
+        "05B146": "Use word A for coordinates and the owner pointer.",
+        "05B14A": "Copy armor X.",
+        "05B14F": "Copy armor Y.",
+        "05B152": "Read the armor's direct page base.",
+        "05B153": "Save it in projectile +$38. The effects will point to this projectile, one level down.",
+        "05B156": "Restore byte A and retain word X."
+      }
+    }
+  ],
+  "fields": [
+    {
+      "base": "Type 1 effect direct page",
+      "offset": "+$00",
+      "size": 1,
+      "meaning": "Status. The spawner increments a free byte to one. Restricted scheduling excludes this value from full updates.",
+      "refs": [
+        "05B775",
+        "80DB0F",
+        "80DB34",
+        "80DB38",
+        "02D92A"
+      ]
+    },
+    {
+      "base": "Type 1 effect direct page",
+      "offset": "+$01",
+      "size": 1,
+      "meaning": "Phase offset zero or two, independent of the linked projectile phase.",
+      "refs": [
+        "01FD2F",
+        "01FD69",
+        "02D92A"
+      ]
+    },
+    {
+      "base": "Type 1 effect direct page",
+      "offset": "+$02",
+      "size": 1,
+      "meaning": "Bit zero selects the positive horizontal step, bit one selects the positive vertical step. The odd seed also sets bit five, preserved by the bit operations.",
+      "refs": [
+        "01FD47",
+        "01FD9C",
+        "01FDC7",
+        "01FDCF",
+        "01FDD7",
+        "01FE02",
+        "01FE0A"
+      ]
+    },
+    {
+      "base": "Type 1 effect direct page",
+      "offset": "+$03",
+      "size": 1,
+      "meaning": "Launch index computed as twice the parent variant plus parity. The first velocity uses the whole byte doubled. Later updates use twice (index & $1E).",
+      "refs": [
+        "05B793",
+        "01FD3F",
+        "01FD49",
+        "01FDD1"
+      ]
+    },
+    {
+      "base": "Type 1 effect direct page",
+      "offset": "+$04",
+      "size": 3,
+      "meaning": "Fractional byte followed by integer X. Spawn copies only the integer word. Each pass adds facing drift and then integrates the signed horizontal speed.",
+      "refs": [
+        "05B79D",
+        "01FD63",
+        "01FD85",
+        "02D791",
+        "02D795",
+        "02D7A2"
+      ]
+    },
+    {
+      "base": "Type 1 effect direct page",
+      "offset": "+$07",
+      "size": 3,
+      "meaning": "Fractional byte followed by integer Y. Positive vertical speed decreases this coordinate.",
+      "refs": [
+        "05B7A2",
+        "02D7A7",
+        "02D7AB",
+        "02D7BE"
+      ]
+    },
+    {
+      "base": "Type 1 effect direct page",
+      "offset": "+$0A",
+      "size": 1,
+      "meaning": "Type 1 ID $2E, local to the $F527 directory.",
+      "refs": [
+        "05B77A",
+        "80DB17",
+        "80DB3E"
+      ]
+    },
+    {
+      "base": "Type 1 effect direct page",
+      "offset": "+$0B",
+      "size": 1,
+      "meaning": "Zero subtype is the verified local initializer index.",
+      "refs": [
+        "05B796",
+        "01FD38"
+      ]
+    },
+    {
+      "base": "Type 1 effect direct page",
+      "offset": "+$11",
+      "size": 1,
+      "meaning": "Parent attributes copied at launch. Bit six selects plus or minus four pixels of drift.",
+      "refs": [
+        "05B77F",
+        "01FD73",
+        "01FD75"
+      ]
+    },
+    {
+      "base": "Type 1 effect direct page",
+      "offset": "+$12",
+      "size": 1,
+      "meaning": "Control value two for a negative post-update vertical speed, eight otherwise.",
+      "refs": [
+        "01FE0C",
+        "01FE16"
+      ]
+    },
+    {
+      "base": "Type 1 effect direct page",
+      "offset": "+$1A",
+      "size": 2,
+      "meaning": "Signed horizontal speed in subpixels per update, initially zero. Step magnitude $20 and exact endpoints plus and minus $0100.",
+      "refs": [
+        "01FD4F",
+        "02D793",
+        "01FDA6",
+        "01FDB2",
+        "01FDBD"
+      ]
+    },
+    {
+      "base": "Type 1 effect direct page",
+      "offset": "+$1C",
+      "size": 2,
+      "meaning": "Signed vertical speed. Its endpoint and step magnitudes depend on the parent variant.",
+      "refs": [
+        "01FD54",
+        "02D7A9",
+        "01FDE1",
+        "01FDED",
+        "01FDF8"
+      ]
+    },
+    {
+      "base": "Type 1 effect direct page",
+      "offset": "+$1E",
+      "size": 2,
+      "meaning": "Low WRAM address of the parent projectile, written from the parent's direct page. Only its phase byte is tested.",
+      "refs": [
+        "05B7A5",
+        "05B7A6",
+        "01FD89",
+        "01FD8B"
+      ]
+    },
+    {
+      "base": "Parent projectile slot",
+      "offset": "+$01",
+      "size": 1,
+      "meaning": "Phase four causes children to retire if they encounter that value before the parent is cleared.",
+      "refs": [
+        "05B523",
+        "05B6FD",
+        "05B74E",
+        "01FD8B"
+      ]
+    },
+    {
+      "base": "Parent projectile slot",
+      "offset": "+$02",
+      "size": 1,
+      "meaning": "Action zero creates effects once. Action two drifts without retries.",
+      "refs": [
+        "05B700",
+        "05B72E"
+      ]
+    },
+    {
+      "base": "Parent projectile slot",
+      "offset": "+$37",
+      "size": 1,
+      "meaning": "Variant indexing parent parameters and the child pair. Each spawn receives the doubled variant plus one parity bit.",
+      "refs": [
+        "05B5C0",
+        "05B705",
+        "05B730",
+        "05B78C",
+        "05B0F2"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$0000",
+      "size": 1,
+      "meaning": "Parity argument, zero for the first attempt and one for the second.",
+      "refs": [
+        "05B739",
+        "05B741",
+        "05B790"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$1F54",
+      "size": 1,
+      "meaning": "Global release signal when equal to four.",
+      "refs": [
+        "05B6F6",
+        "05B6F9",
+        "05B6FD"
+      ]
+    },
+    {
+      "base": "Ordinary ROM data bank $06",
+      "offset": "$DBBF",
+      "size": 2,
+      "meaning": "Parity flag bytes $00 and $21.",
+      "refs": [
+        "01FD41",
+        "01FD44"
+      ]
+    },
+    {
+      "base": "Ordinary ROM data bank $06",
+      "offset": "$DBC1",
+      "size": 16,
+      "meaning": "Four adjacent signed word pairs with magnitudes $0600, $0500, $0400 and $0300. Each negative endpoint precedes its positive counterpart.",
+      "refs": [
+        "01FD51",
+        "01FDE1",
+        "01FDED"
+      ]
+    },
+    {
+      "base": "Ordinary ROM data bank $06",
+      "offset": "$DBD1",
+      "size": 16,
+      "meaning": "Signed step pairs with magnitudes $00C0, $00A0, $0080 and $0060. Each equals one eighth of the corresponding endpoint magnitude.",
+      "refs": [
+        "01FDE6",
+        "01FDF2"
+      ]
+    },
+    {
+      "base": "Vile armor slot",
+      "offset": "+$03",
+      "size": 1,
+      "meaning": "Shield substate. Launch is attempted at offset four, then six even on failure.",
+      "refs": [
+        "05AE18",
+        "05AE5A",
+        "05AE7E"
+      ]
+    },
+    {
+      "base": "Vile armor slot",
+      "offset": "+$39",
+      "size": 1,
+      "meaning": "Countdown selected from four duration bytes.",
+      "refs": [
+        "05AE40",
+        "05AE54"
+      ]
+    },
+    {
+      "base": "Vile armor slot",
+      "offset": "+$3A",
+      "size": 1,
+      "meaning": "Projectile variant copied from the companion table.",
+      "refs": [
+        "05AE42",
+        "05AE45",
+        "05B0F0"
+      ]
+    },
+    {
+      "base": "Parent projectile slot",
+      "offset": "+$0B",
+      "size": 1,
+      "meaning": "Subtype four enters the launch path distinct from zero and two.",
+      "refs": [
+        "05B0F7",
+        "05B54D",
+        "05B5DA"
+      ]
+    },
+    {
+      "base": "Parent projectile slot",
+      "offset": "+$38",
+      "size": 2,
+      "meaning": "Backlink to the armor. The child link instead uses child +$1E to address this projectile.",
+      "refs": [
+        "05B152",
+        "05B153"
+      ]
+    },
+    {
+      "base": "Ordinary ROM data bank $06",
+      "offset": "$EDF6",
+      "size": 4,
+      "meaning": "Shield hold counts 180, 140, 100 and 80 indexed by the low two bits of the random byte.",
+      "refs": [
+        "05AE3A",
+        "05AE3D",
+        "05AE40"
+      ]
+    },
+    {
+      "base": "Ordinary ROM data bank $06",
+      "offset": "$EDFA",
+      "size": 4,
+      "meaning": "Pulse indices zero through three. These bound the two children to indices zero through seven for this caller.",
+      "refs": [
+        "05AE42",
+        "05AE45",
+        "05B0F2",
+        "05B78C"
+      ]
+    },
+    {
+      "base": "Ordinary ROM data bank $06",
+      "offset": "$F353",
+      "size": 4,
+      "meaning": "Projectile contact and HP values 10, 8, 6 and 4 for the four indices.",
+      "refs": [
+        "05B5C2",
+        "05B5C5",
+        "05B5C7"
+      ]
+    }
+  ],
+  "pointers": [
+    {
+      "at": "80F583",
+      "width": 2,
+      "target": "80F68B",
+      "use": "80DB1B",
+      "meaning": "Ordinary pass uses the word at $F527 + 2 * $2E.",
+      "bank": "80"
+    },
+    {
+      "at": "80F583",
+      "width": 2,
+      "target": "80F68B",
+      "use": "80DB42",
+      "meaning": "Restricted pass uses the word at $F527 + 2 * $2E.",
+      "bank": "80"
+    },
+    {
+      "at": "01FD34",
+      "width": 2,
+      "target": "01FD38",
+      "use": "01FD31",
+      "meaning": "Phase zero selects the subtype table.",
+      "bank": "01"
+    },
+    {
+      "at": "01FD36",
+      "width": 2,
+      "target": "01FD71",
+      "use": "01FD31",
+      "meaning": "Phase two selects ongoing motion.",
+      "bank": "01"
+    },
+    {
+      "at": "01FD3D",
+      "width": 2,
+      "target": "01FD3F",
+      "use": "01FD3A",
+      "meaning": "Subtype zero selects the initialization routine.",
+      "bank": "01"
+    },
+    {
+      "at": "80F934",
+      "width": 2,
+      "target": "80FA1F",
+      "use": "80DCBD",
+      "meaning": "Projectile $2E resolves to its own bridge in bank $80.",
+      "bank": "80"
+    },
+    {
+      "at": "05B528",
+      "width": 2,
+      "target": "05B54D",
+      "use": "05B525",
+      "meaning": "Parent initialization dispatch.",
+      "bank": "05"
+    },
+    {
+      "at": "05B52A",
+      "width": 2,
+      "target": "05B5DA",
+      "use": "05B525",
+      "meaning": "Parent active dispatch.",
+      "bank": "05"
+    },
+    {
+      "at": "05B52C",
+      "width": 2,
+      "target": "05B769",
+      "use": "05B525",
+      "meaning": "Parent release dispatch.",
+      "bank": "05"
+    },
+    {
+      "at": "05B556",
+      "width": 2,
+      "target": "05B5B6",
+      "use": "05B54F",
+      "meaning": "Subtype four setup.",
+      "bank": "05"
+    },
+    {
+      "at": "05B5E3",
+      "width": 2,
+      "target": "05B6F6",
+      "use": "05B5DC",
+      "meaning": "Subtype four active path.",
+      "bank": "05"
+    },
+    {
+      "at": "05B728",
+      "width": 2,
+      "target": "05B72C",
+      "use": "05B702",
+      "meaning": "First action launches the pair.",
+      "bank": "05"
+    },
+    {
+      "at": "05B72A",
+      "width": 2,
+      "target": "05B748",
+      "use": "05B702",
+      "meaning": "Second action applies drift.",
+      "bank": "05"
+    },
+    {
+      "at": "05AE1D",
+      "width": 2,
+      "target": "05AE27",
+      "use": "05AE1A",
+      "meaning": "Shield selection.",
+      "bank": "05"
+    },
+    {
+      "at": "05AE1F",
+      "width": 2,
+      "target": "05AE51",
+      "use": "05AE1A",
+      "meaning": "Hold timer.",
+      "bank": "05"
+    },
+    {
+      "at": "05AE21",
+      "width": 2,
+      "target": "05AE73",
+      "use": "05AE1A",
+      "meaning": "Launch marker.",
+      "bank": "05"
+    },
+    {
+      "at": "05AE23",
+      "width": 2,
+      "target": "05AE87",
+      "use": "05AE1A",
+      "meaning": "Post-launch state.",
+      "bank": "05"
+    },
+    {
+      "at": "05AE25",
+      "width": 2,
+      "target": "05AE99",
+      "use": "05AE1A",
+      "meaning": "Return to the next action.",
+      "bank": "05"
+    },
+    {
+      "at": "06F348",
+      "width": 2,
+      "target": "06F32A",
+      "use": "05B5CE",
+      "meaning": "One of four pulse bounds words in data bank $06.",
+      "bank": "06"
+    },
+    {
+      "at": "06F34A",
+      "width": 2,
+      "target": "06F32E",
+      "use": "05B5CE",
+      "meaning": "One of four pulse bounds words in data bank $06.",
+      "bank": "06"
+    },
+    {
+      "at": "06F34C",
+      "width": 2,
+      "target": "06F332",
+      "use": "05B5CE",
+      "meaning": "One of four pulse bounds words in data bank $06.",
+      "bank": "06"
+    },
+    {
+      "at": "06F34E",
+      "width": 2,
+      "target": "06F336",
+      "use": "05B5CE",
+      "meaning": "One of four pulse bounds words in data bank $06.",
+      "bank": "06"
+    },
+    {
+      "at": "80F68C",
+      "width": 3,
+      "target": "01FD2F",
+      "use": "80F68B",
+      "meaning": "Type 1 ID $2E bridge operand explicitly specifies bank $01."
+    },
+    {
+      "at": "01FD6E",
+      "width": 3,
+      "target": "04B967",
+      "use": "01FD6D",
+      "meaning": "Shared state initialization."
+    },
+    {
+      "at": "01FD95",
+      "width": 3,
+      "target": "02D928",
+      "use": "01FD94",
+      "meaning": "Long tail transfer to release on linked phase four."
+    },
+    {
+      "at": "01FD99",
+      "width": 3,
+      "target": "02D78E",
+      "use": "01FD98",
+      "meaning": "Signed velocity integration before either adjustment."
+    },
+    {
+      "at": "01FE19",
+      "width": 3,
+      "target": "02D636",
+      "use": "01FE18",
+      "meaning": "Submission after the post-update velocity test."
+    },
+    {
+      "at": "01FE1D",
+      "width": 3,
+      "target": "04B94A",
+      "use": "01FE1C",
+      "meaning": "Tail call to advance the current state."
+    },
+    {
+      "at": "05B73D",
+      "width": 2,
+      "target": "05B76D",
+      "use": "05B73C",
+      "meaning": "First linked child with parity zero.",
+      "bank": "05"
+    },
+    {
+      "at": "05B745",
+      "width": 2,
+      "target": "05B76D",
+      "use": "05B744",
+      "meaning": "Second linked child with parity one.",
+      "bank": "05"
+    },
+    {
+      "at": "05B76A",
+      "width": 3,
+      "target": "02D933",
+      "use": "05B769",
+      "meaning": "The parent releases a projectile slot."
+    },
+    {
+      "at": "05B770",
+      "width": 3,
+      "target": "02D859",
+      "use": "05B76F",
+      "meaning": "The child allocator draws from the distinct small-effect pool."
+    },
+    {
+      "at": "80FA20",
+      "width": 3,
+      "target": "05B523",
+      "use": "80FA1F",
+      "meaning": "Cross-bank call for the parent projectile."
+    },
+    {
+      "at": "05AE7A",
+      "width": 2,
+      "target": "05B0E5",
+      "use": "05AE79",
+      "meaning": "Try to spawn the parent pulse.",
+      "bank": "05"
+    },
+    {
+      "at": "05B0E8",
+      "width": 3,
+      "target": "02D8DE",
+      "use": "05B0E7",
+      "meaning": "Projectile allocation uses the larger $40-byte pool."
+    },
+    {
+      "at": "05B0EE",
+      "width": 2,
+      "target": "05B127",
+      "use": "05B0ED",
+      "meaning": "Activate the projectile and link its owner.",
+      "bank": "05"
+    }
+  ],
+  "gaps": [
+    "VileMkIIControl uses the same four shield durations. VileMkIIShot implements the parent pulse with damage 10 minus twice the variant and four pixels of drift. The reviewed Fire, OnSpawn and Pulse update paths do not create the two small linked records. This leaves both motion and competition for effect slots to compare. The ROM children have no direct player contact call in this controller.",
+    "The parent guard compares only phase four. There is no status, ID or reciprocal-link validation, no local timeout, and no local camera release in the child. Skipped passes and recycled pointers require observation before inferring lifetime. The 34-update recurrence is a static arithmetic check with no early retirement, not a gameplay trace.",
+    "The table bounds here are established by the shield selector and the two explicit parity arguments. A different caller could supply other bytes. The assignment has no static type 1 placement and no independent live confirmation of allocation outcomes."
+  ]
+}

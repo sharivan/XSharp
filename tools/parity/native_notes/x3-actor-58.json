@@ -1,0 +1,2776 @@
+{
+  "id": "x3-actor-58",
+  "game": "X3",
+  "title": "Volt Catfish room gates, attack handshakes and defeat",
+  "summary": "X3 USA SHA-1 B226F7EC59283B05C1E276E2F433893F45027CAC. Type 3 selector $58 reaches $13:EA67 through the program-bank bridge at $80:FCBF. The five-byte metadata row at $06:E441 and the two ROM placements corroborate the existing Volt Catfish identification. Stage $05 record 150 at $3C:E4B7 is (3488,2928), and stage $0C record 71 at $3C:FA8E is (3200,1152). Both carry parameter zero and source flags 4. The rematch decision reads the stage. The body executes its selected action before checking weapons and publishing its state to children. Three distinct acknowledgement bits gate the volley. Charge attempts 24 pulse allocations over 328 body updates when uninterrupted. The normal already-cleared branch reaches the same progression writes as completed defeat.",
+  "sources": [
+    "docs/bosses/review/X3-VoltCatfish.md",
+    "docs/bosses/encounters/X3-VoltCatfish.md",
+    "docs/bosses/review/volt-catfish/Timing.md",
+    "docs/bosses/review/volt-catfish/Projectile.md",
+    "EnemyExtractor/RomImage.cs",
+    "MegaEDXCore/MegaEDX/MMXCore.cs",
+    "XSharp.Bosses.X3/Controllers/VoltCatfishControl.cs",
+    "XSharp.Bosses.X3/Controllers/VoltCatfishProjectileControl.cs",
+    "XSharp.Bosses.X3/VoltCatfish.cs"
+  ],
+  "blocks": [
+    {
+      "at": "13EA67",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Select a mode in bank $13.",
+      "notes": {
+        "13EA67": "Read the even mode byte as a table displacement.",
+        "13EA69": "Tail-dispatch through six words with the caller's byte indexes."
+      }
+    },
+    {
+      "at": "13EA78",
+      "count": 5,
+      "m": 8,
+      "x": 8,
+      "role": "Mode 6 can continue the encounter while its timer runs.",
+      "notes": {
+        "13EA7A": "Bit 7 of +$33 skips the countdown.",
+        "13EA7E": "A nonzero result resumes the active body.",
+        "13EA80": "Otherwise transfer to shared handling."
+      }
+    },
+    {
+      "at": "13EA84",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Mode 8 resumes the active body immediately.",
+      "notes": {
+        "13EA86": "Set mode 2.",
+        "13EA88": "Join the active path."
+      }
+    },
+    {
+      "at": "13EA8A",
+      "count": 5,
+      "m": 8,
+      "x": 8,
+      "role": "Mode $0A delegates before rechecking defeat.",
+      "notes": {
+        "13EA8A": "Process this special mode.",
+        "13EA92": "Any resulting mode except 4 rejoins the active body.",
+        "13EA94": "Run the defeat initializer."
+      }
+    },
+    {
+      "at": "13EA97",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Resume the active update.",
+      "notes": {
+        "13EA97": "Jump directly into the same turn's body work."
+      }
+    },
+    {
+      "at": "13EA9A",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Select an admission phase.",
+      "notes": {
+        "13EA9C": "Index by +$02 without further multiplication."
+      }
+    },
+    {
+      "at": "13EAA5",
+      "count": 5,
+      "m": 8,
+      "x": 8,
+      "role": "Separate rematch admission from ordinary clear handling.",
+      "notes": {
+        "13EAA5": "Compare the stage with $0C.",
+        "13EAA9": "Rematches test the player state instead of the normal clear bit.",
+        "13EAAB": "BIT takes V from ownership bit 6.",
+        "13EAAE": "V clear admits the normal placement.",
+        "13EAB0": "A cleared normal placement skips the fight and goes to the progression writer."
+      }
+    },
+    {
+      "at": "13EAB3",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Wait for player state zero in a rematch.",
+      "notes": {
+        "13EAB6": "Nonzero returns before changing the admission phase."
+      }
+    },
+    {
+      "at": "13EAB8",
+      "count": 18,
+      "m": 8,
+      "x": 8,
+      "role": "Begin the placed introduction.",
+      "notes": {
+        "13EAB8": "Request the player's wait action through its own eligibility checks.",
+        "13EABC": "Clear the published mode.",
+        "13EABF": "Clear the published action.",
+        "13EAC2": "Clear the published step.",
+        "13EAC7": "Wait for the separate transfer gate on a later dispatch.",
+        "13EACB": "Issue the common transition request.",
+        "13EAD3": "Skip an optional request when the flag is zero.",
+        "13EAD7": "Issue the optional command.",
+        "13EADB": "Recheck the stage after the calls.",
+        "13EADF": "Normal admission returns here.",
+        "13EAE3": "Select resource set 8 in a rematch.",
+        "13EAE6": "Start that resource request."
+      }
+    },
+    {
+      "at": "13EAEB",
+      "count": 16,
+      "m": 8,
+      "x": 8,
+      "role": "Wait for transfers, then initialize from the original placement.",
+      "notes": {
+        "13EAEE": "Nonzero $0040 yields without consuming the intro.",
+        "13EAF0": "Initialize common fields using the five-byte record for ID $58.",
+        "13EAF6": "Save the original receiver $16 globally.",
+        "13EAF9": "Clear the 32 HP default to begin the fill sequence.",
+        "13EAFB": "Clear local +$3B.",
+        "13EAFD": "Clear the receiver timer.",
+        "13EB01": "Replace metadata contact damage 1 with 2.",
+        "13EB05": "Use priority 6.",
+        "13EB09": "Write the base attributes.",
+        "13EB0B": "Retain the same byte for restoration.",
+        "13EB0D": "Face the player before relocating the body."
+      }
+    },
+    {
+      "at": "13EB11",
+      "count": 22,
+      "m": 8,
+      "x": 8,
+      "role": "Relocate only the integer coordinates.",
+      "notes": {
+        "13EB11": "Widen A and clear carry.",
+        "13EB19": "Store camera left plus 208 pixels.",
+        "13EB22": "Store camera top minus 32 pixels.",
+        "13EB27": "Set upward velocity to -768 subpixels per update.",
+        "13EB29": "Clear horizontal velocity.",
+        "13EB2E": "Store the near value $F5B0.",
+        "13EB33": "Bind the body descriptor at $06:ECF2.",
+        "13EB36": "Publish D as the active boss slot pointer.",
+        "13EB3D": "Enter admission phase 4.",
+        "13EB3F": "Start its first step.",
+        "13EB41": "Restore mode zero after common initialization."
+      }
+    },
+    {
+      "at": "13EB43",
+      "count": 5,
+      "m": 8,
+      "x": 8,
+      "role": "Dispatch the intro step and finish its presentation pass.",
+      "notes": {
+        "13EB45": "Select one of five steps using the even +$03 byte.",
+        "13EB48": "Submit the body.",
+        "13EB4C": "Advance the script even when selected this turn.",
+        "13EB50": "Tail-call the shared effects routine."
+      }
+    },
+    {
+      "at": "13EB5E",
+      "count": 5,
+      "m": 8,
+      "x": 8,
+      "role": "Select the entry script.",
+      "notes": {
+        "13EB60": "Start selector 4.",
+        "13EB66": "Advance to drop step 2."
+      }
+    },
+    {
+      "at": "13EB69",
+      "count": 18,
+      "m": 8,
+      "x": 8,
+      "role": "Move downward before testing terrain.",
+      "notes": {
+        "13EB69": "Integrate stored speed first.",
+        "13EB75": "Compare camera top plus 152 with integer body Y.",
+        "13EB79": "Equality still skips the terrain test. The branch reads the previous word comparison's N flag.",
+        "13EB7B": "Test terrain after crossing the threshold.",
+        "13EB83": "No floor bit means continued descent.",
+        "13EB87": "Set step 4.",
+        "13EB8B": "Load 20 updates.",
+        "13EB8F": "Start the landing script."
+      }
+    },
+    {
+      "at": "13EB94",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "Count down with a separate zero-entry update.",
+      "notes": {
+        "13EB96": "Branch only when already zero.",
+        "13EB98": "Decrement and return even when the result reaches zero."
+      }
+    },
+    {
+      "at": "13EB9B",
+      "count": 5,
+      "m": 8,
+      "x": 8,
+      "role": "Enter the intro pose.",
+      "notes": {
+        "13EB9D": "Start selector 2.",
+        "13EBA3": "Wait at step 6."
+      }
+    },
+    {
+      "at": "13EBA6",
+      "count": 7,
+      "m": 8,
+      "x": 8,
+      "role": "Wait for the animation end bit.",
+      "notes": {
+        "13EBA8": "Hold while bit 7 is clear.",
+        "13EBAC": "Enter fill step 8.",
+        "13EBB0": "Start a two-update interval."
+      }
+    },
+    {
+      "at": "13EBB3",
+      "count": 14,
+      "m": 8,
+      "x": 8,
+      "role": "Fill health every other update.",
+      "notes": {
+        "13EBB5": "Return while the decremented timer is nonzero.",
+        "13EBB9": "Reload 2 before checking HP.",
+        "13EBBD": "Ignore bit 7 of the HP byte.",
+        "13EBC1": "Transfer only when the low seven bits already equal 32.",
+        "13EBC6": "Store the incremented HP with bit 7 set.",
+        "13EBCA": "Issue the increment request."
+      }
+    },
+    {
+      "at": "13EBCF",
+      "count": 12,
+      "m": 8,
+      "x": 8,
+      "role": "Enter battle after one further interval at full health.",
+      "notes": {
+        "13EBD1": "Set mode 2.",
+        "13EBD3": "Start directly with action 2 rather than the idle decision.",
+        "13EBD5": "Reset the nested step.",
+        "13EBD9": "Store 30 without counting it down on this path.",
+        "13EBDB": "Request player release.",
+        "13EBE3": "Skip the optional command on a zero gate.",
+        "13EBE7": "Issue the gated command."
+      }
+    },
+    {
+      "at": "13EBEC",
+      "count": 15,
+      "m": 8,
+      "x": 8,
+      "role": "Advance the encounter before processing hits.",
+      "notes": {
+        "13EBEC": "Check the player's low seven health bits.",
+        "13EBF0": "Restore the saved receiver if the recovery countdown expires.",
+        "13EBF6": "Dispatch the current action by its even offset.",
+        "13EBF9": "Run the weapon pass after the action's own receiver changes.",
+        "13EBFD": "A negative result takes precedence and starts defeat.",
+        "13EBFF": "Overflow selects the deflection path.",
+        "13EC01": "Other nonzero results use the ordinary hit branch.",
+        "13EC05": "Zero HP also starts defeat.",
+        "13EC0C": "Player state $74 skips body contact.",
+        "13EC0E": "Check player contact on the no-hit path.",
+        "13EC12": "Join publication."
+      }
+    },
+    {
+      "at": "13EC14",
+      "count": 7,
+      "m": 8,
+      "x": 8,
+      "role": "Apply the special deflected-weakness rule.",
+      "notes": {
+        "13EC14": "Identify weapon IDs $0E and $17.",
+        "13EC17": "Other deflections skip reaction.",
+        "13EC19": "Remove one point.",
+        "13EC1B": "Stop immediately on zero.",
+        "13EC1D": "Remove the second point only from survivors.",
+        "13EC1F": "Zero now also starts defeat.",
+        "13EC21": "Otherwise enter weakness stun."
+      }
+    },
+    {
+      "at": "13EC23",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Classify an ordinary nonlethal hit.",
+      "notes": {
+        "13EC23": "Test the same weapon IDs.",
+        "13EC26": "A non-weak hit bypasses the stun setup."
+      }
+    },
+    {
+      "at": "13EC28",
+      "count": 7,
+      "m": 8,
+      "x": 8,
+      "role": "Install stun before general hit recovery.",
+      "notes": {
+        "13EC2A": "Store 60 in the action timer.",
+        "13EC2E": "Select action $0A.",
+        "13EC30": "Reset its step.",
+        "13EC34": "Start selector $10."
+      }
+    },
+    {
+      "at": "13EC38",
+      "count": 9,
+      "m": 8,
+      "x": 8,
+      "role": "Start the initial recovery window.",
+      "notes": {
+        "13EC3A": "Issue the nonlethal hit request.",
+        "13EC40": "Set recovery to 60.",
+        "13EC44": "Temporarily use receiver 1.",
+        "13EC48": "Clear attribute mask $0E.",
+        "13EC4A": "Join state publication."
+      }
+    },
+    {
+      "at": "13EC4C",
+      "count": 11,
+      "m": 8,
+      "x": 8,
+      "role": "Enter defeat before publishing the resulting state.",
+      "notes": {
+        "13EC4E": "Set mode 4.",
+        "13EC50": "Reset the action.",
+        "13EC52": "Reset its step.",
+        "13EC54": "Reuse +$3A as the defeat table offset, starting at zero.",
+        "13EC5C": "Restore base attributes while retaining facing.",
+        "13EC60": "Start selector $10."
+      }
+    },
+    {
+      "at": "13EC64",
+      "count": 9,
+      "m": 8,
+      "x": 8,
+      "role": "Publish the final state before updating the animation.",
+      "notes": {
+        "13EC66": "Mirror mode to $1F54.",
+        "13EC6B": "Mirror action to $1F55.",
+        "13EC70": "Mirror step to $1F56 for projectile coordination.",
+        "13EC73": "Submit the body.",
+        "13EC77": "Advance the animation after all decisions.",
+        "13EC7B": "Tail-call the shared effect pass."
+      }
+    },
+    {
+      "at": "13EC7F",
+      "count": 7,
+      "m": 8,
+      "x": 8,
+      "role": "Check the native weapon column.",
+      "notes": {
+        "13EC84": "Column $0E is weak.",
+        "13EC88": "Column $17 is weak too.",
+        "13EC8A": "Other columns return carry clear."
+      }
+    },
+    {
+      "at": "13EC8C",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Report a weakness.",
+      "notes": {
+        "13EC8C": "Set carry for either recognized column."
+      }
+    },
+    {
+      "at": "13EC9A",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Select one of two idle steps.",
+      "notes": {
+        "13EC9C": "Tail-dispatch using +$03."
+      }
+    },
+    {
+      "at": "13ECA3",
+      "count": 5,
+      "m": 8,
+      "x": 8,
+      "role": "Arm the idle timer.",
+      "notes": {
+        "13ECA5": "Set 60.",
+        "13ECA9": "Enter the countdown step."
+      }
+    },
+    {
+      "at": "13ECAC",
+      "count": 8,
+      "m": 8,
+      "x": 8,
+      "role": "Wait through zero and act on signed underflow.",
+      "notes": {
+        "13ECAE": "A nonnegative result still waits. The 61st decrement produces $FF.",
+        "13ECB5": "A player state other than $74 allows the decision.",
+        "13ECB7": "Otherwise restart idle.",
+        "13ECB9": "Clear the step so the timer reloads."
+      }
+    },
+    {
+      "at": "13ECBC",
+      "count": 8,
+      "m": 8,
+      "x": 8,
+      "role": "Choose by remaining health.",
+      "notes": {
+        "13ECBC": "Reset the step.",
+        "13ECBE": "Clear all prior child signals.",
+        "13ECC4": "In the normal health range, 16 or above chooses a regular jump.",
+        "13ECC8": "Below 16 choose charge action 8."
+      }
+    },
+    {
+      "at": "13ECCB",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Select a regular jump.",
+      "notes": {
+        "13ECCD": "Set action 2."
+      }
+    },
+    {
+      "at": "13ECD0",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Select one of four jump steps.",
+      "notes": {
+        "13ECD2": "Tail-dispatch through the jump table."
+      }
+    },
+    {
+      "at": "13ECDD",
+      "count": 22,
+      "m": 8,
+      "x": 8,
+      "role": "Aim and prepare two floor contacts.",
+      "notes": {
+        "13ECDD": "Face the player.",
+        "13ECE6": "Set upward speed to 6 pixels per update.",
+        "13ECEB": "Start with +2 pixels per update horizontally.",
+        "13ECF3": "Bit 6 keeps the rightward speed.",
+        "13ECF7": "Otherwise replace its high byte for -2 pixels per update.",
+        "13ECFB": "Set gravity to 64 subpixels per update squared.",
+        "13ECFF": "Enter windup step 2.",
+        "13ED01": "Seed +$3D with 2, so the later zero-only falling selector test is normally bypassed.",
+        "13ED05": "Set two landings.",
+        "13ED09": "Select the jump script."
+      }
+    },
+    {
+      "at": "13ED0E",
+      "count": 8,
+      "m": 8,
+      "x": 8,
+      "role": "Perform the first ordinary jump step on the end flag.",
+      "notes": {
+        "13ED10": "Hold while bit 7 is clear.",
+        "13ED12": "Apply gravity and move without a terrain probe.",
+        "13ED18": "Advance to step 4.",
+        "13ED1C": "Restart selector 4."
+      }
+    },
+    {
+      "at": "13ED21",
+      "count": 19,
+      "m": 8,
+      "x": 8,
+      "role": "Test contacts on subsequent jump steps.",
+      "notes": {
+        "13ED23": "Mark airborne.",
+        "13ED27": "A nonzero latch skips the descending script change.",
+        "13ED2B": "Also skip it for nonnegative stored upward speed.",
+        "13ED2D": "Consume the zero latch.",
+        "13ED31": "Select the falling script.",
+        "13ED35": "Apply gravity and move.",
+        "13ED39": "Resolve terrain.",
+        "13ED41": "No side or floor contact returns.",
+        "13ED45": "Floor wins over a simultaneous wall.",
+        "13ED47": "Wall alone clears horizontal speed low.",
+        "13ED49": "Clear its high byte."
+      }
+    },
+    {
+      "at": "13ED4C",
+      "count": 11,
+      "m": 8,
+      "x": 8,
+      "role": "Rebound on the first floor contact.",
+      "notes": {
+        "13ED4C": "Attempt effects in both directions.",
+        "13ED4F": "Count down the remaining contacts.",
+        "13ED51": "Zero selects final landing.",
+        "13ED55": "Write +3 pixels per update vertically.",
+        "13ED57": "Clear the fractional velocity byte.",
+        "13ED5B": "Reuse airborne step 4.",
+        "13ED5F": "Select the rebound script."
+      }
+    },
+    {
+      "at": "13ED64",
+      "count": 6,
+      "m": 8,
+      "x": 8,
+      "role": "Finish the second landing.",
+      "notes": {
+        "13ED66": "Set step 6.",
+        "13ED68": "Clear the airborne flag.",
+        "13ED6C": "Select the landing script."
+      }
+    },
+    {
+      "at": "13ED71",
+      "count": 14,
+      "m": 8,
+      "x": 8,
+      "role": "Draw one attack bit on the landing end flag.",
+      "notes": {
+        "13ED73": "Wait for bit 7.",
+        "13ED77": "Refresh facing.",
+        "13ED7D": "Start selector zero.",
+        "13ED81": "Advance RNG once.",
+        "13ED85": "Keep its low bit.",
+        "13ED8B": "Store 4 for a single shot or 6 for a volley.",
+        "13ED8D": "Reset step zero."
+      }
+    },
+    {
+      "at": "13ED90",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Select the single-shot step.",
+      "notes": {
+        "13ED92": "Dispatch through three program-bank words."
+      }
+    },
+    {
+      "at": "13ED9B",
+      "count": 7,
+      "m": 8,
+      "x": 8,
+      "role": "Start a single shot.",
+      "notes": {
+        "13ED9D": "Store 60. The release condition below reads a script flag.",
+        "13EDA1": "Set step 2.",
+        "13EDA5": "Select script 8."
+      }
+    },
+    {
+      "at": "13EDAA",
+      "count": 7,
+      "m": 8,
+      "x": 8,
+      "role": "Consume the first release indication.",
+      "notes": {
+        "13EDAE": "Wait while bit 6 is clear.",
+        "13EDB0": "Attempt one child allocation.",
+        "13EDB5": "Advance to recovery even on allocation failure."
+      }
+    },
+    {
+      "at": "13EDB8",
+      "count": 7,
+      "m": 8,
+      "x": 8,
+      "role": "Wait for the single-shot end flag.",
+      "notes": {
+        "13EDBA": "A clear bit 7 holds this step.",
+        "13EDBC": "Reset step.",
+        "13EDBE": "Return to idle.",
+        "13EDC2": "Select script zero."
+      }
+    },
+    {
+      "at": "13EDC7",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Select a volley step.",
+      "notes": {
+        "13EDC9": "Dispatch through seven near words."
+      }
+    },
+    {
+      "at": "13EDDA",
+      "count": 7,
+      "m": 8,
+      "x": 8,
+      "role": "Test whether the chosen facing is suitable for the volley.",
+      "notes": {
+        "13EDDA": "Face the player.",
+        "13EDE2": "Facing left uses the opposite low-byte test.",
+        "13EDE6": "Facing right accepts X low byte below 128.",
+        "13EDE8": "Otherwise restart the jump."
+      }
+    },
+    {
+      "at": "13EDEA",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Test left-facing eligibility.",
+      "notes": {
+        "13EDEC": "A left-facing body with X low byte below 128 also restarts the jump."
+      }
+    },
+    {
+      "at": "13EDEE",
+      "count": 7,
+      "m": 8,
+      "x": 8,
+      "role": "Arm the first volley.",
+      "notes": {
+        "13EDF0": "Select step 2.",
+        "13EDF2": "Clear the release latch.",
+        "13EDF4": "Clear child acknowledgements.",
+        "13EDF8": "Select script 9."
+      }
+    },
+    {
+      "at": "13EDFD",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "Fall back to another jump.",
+      "notes": {
+        "13EDFF": "Set action 2.",
+        "13EE01": "Reset nested step."
+      }
+    },
+    {
+      "at": "13EE04",
+      "count": 17,
+      "m": 8,
+      "x": 8,
+      "role": "Attempt up to three outbound children once.",
+      "notes": {
+        "13EE06": "If latched, test only for the animation end.",
+        "13EE0C": "Wait for bit 6 before any request.",
+        "13EE10": "Issue the request before allocation.",
+        "13EE14": "Latch even if no slots remain.",
+        "13EE16": "Attempt form 2 indices 2, 1, 0.",
+        "13EE1B": "Hold until bit 7 is set.",
+        "13EE1F": "Select wait step 4.",
+        "13EE21": "Reset the release latch.",
+        "13EE25": "Select script zero."
+      }
+    },
+    {
+      "at": "13EE2A",
+      "count": 8,
+      "m": 8,
+      "x": 8,
+      "role": "Wait for the first child signal.",
+      "notes": {
+        "13EE2E": "Bit 0 clear leaves this step unchanged.",
+        "13EE32": "Select second-volley step 6.",
+        "13EE36": "Start selector 8."
+      }
+    },
+    {
+      "at": "13EE3B",
+      "count": 17,
+      "m": 8,
+      "x": 8,
+      "role": "Attempt up to three children for the second volley.",
+      "notes": {
+        "13EE3D": "A previous release skips the request.",
+        "13EE43": "Wait for bit 6.",
+        "13EE47": "Issue the request before allocation.",
+        "13EE4B": "Latch this release.",
+        "13EE4D": "Attempt form 4 indices 2, 1, 0.",
+        "13EE52": "Hold until bit 7 is set.",
+        "13EE56": "Wait at step 8.",
+        "13EE58": "Clear the latch.",
+        "13EE5C": "Select script zero."
+      }
+    },
+    {
+      "at": "13EE61",
+      "count": 8,
+      "m": 8,
+      "x": 8,
+      "role": "Wait for the second acknowledgement.",
+      "notes": {
+        "13EE65": "Bit 1 clear holds this step.",
+        "13EE69": "Enter pull step $0A. Its publication permits the first volley to reverse.",
+        "13EE6D": "Select script $0A."
+      }
+    },
+    {
+      "at": "13EE72",
+      "count": 11,
+      "m": 8,
+      "x": 8,
+      "role": "Check completion before moving the player.",
+      "notes": {
+        "13EE76": "Bit 2 clear permits the pull attempt.",
+        "13EE7A": "Otherwise enter step $0C.",
+        "13EE7E": "Issue the request before allocation.",
+        "13EE82": "Attempt form 6 indices 1 and 0.",
+        "13EE87": "Select the finishing script."
+      }
+    },
+    {
+      "at": "13EE8C",
+      "count": 11,
+      "m": 8,
+      "x": 8,
+      "role": "Apply the right-facing pull to a single byte.",
+      "notes": {
+        "13EE91": "Either low movement flag blocks the write.",
+        "13EE97": "Bit 6 clear selects the left-facing comparison.",
+        "13EE9E": "Unsigned player X low below body X low suppresses the decrement.",
+        "13EEA0": "Equality is included. Decrement only $09DD, with no high-byte borrow.",
+        "13EEA3": "Finish the step."
+      }
+    },
+    {
+      "at": "13EEA5",
+      "count": 5,
+      "m": 8,
+      "x": 8,
+      "role": "Apply the left-facing pull.",
+      "notes": {
+        "13EEAA": "Equality or a greater player X low suppresses the increment.",
+        "13EEAC": "Increment only $09DD for a smaller low byte."
+      }
+    },
+    {
+      "at": "13EEB0",
+      "count": 7,
+      "m": 8,
+      "x": 8,
+      "role": "End the volley.",
+      "notes": {
+        "13EEB2": "Wait while bit 7 is clear.",
+        "13EEB4": "Return to idle.",
+        "13EEB6": "Reset the step.",
+        "13EEBA": "Select script zero."
+      }
+    },
+    {
+      "at": "13EEBF",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Select one of nine charge steps.",
+      "notes": {
+        "13EEC1": "Tail-dispatch through the charge table."
+      }
+    },
+    {
+      "at": "13EED6",
+      "count": 5,
+      "m": 8,
+      "x": 8,
+      "role": "Choose charge facing from bit 7 of integer X low.",
+      "notes": {
+        "13EED8": "A low byte of 128 or more takes the left-facing branch.",
+        "13EEDC": "Set the facing bit.",
+        "13EEDE": "Join velocity calculation."
+      }
+    },
+    {
+      "at": "13EEE0",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Set left-facing charge orientation.",
+      "notes": {
+        "13EEE2": "Clear bit 6."
+      }
+    },
+    {
+      "at": "13EEE4",
+      "count": 21,
+      "m": 8,
+      "x": 8,
+      "role": "Aim at camera left plus 128 pixels.",
+      "notes": {
+        "13EEED": "Compute the signed integer pixel difference to the horizontal target.",
+        "13EEEF": "Save the difference in scratch.",
+        "13EEF5": "Add it to four times itself in 16-bit arithmetic.",
+        "13EEF8": "Store five horizontal subpixels per pixel of distance.",
+        "13EEFD": "Set upward velocity to 7 pixels per update.",
+        "13EF03": "Set gravity to one quarter pixel per update squared.",
+        "13EF07": "Select windup step 2.",
+        "13EF0B": "Select script 3."
+      }
+    },
+    {
+      "at": "13EF10",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Wait for windup completion.",
+      "notes": {
+        "13EF12": "Bit 7 set enters the first charge movement on this dispatch."
+      }
+    },
+    {
+      "at": "13EF15",
+      "count": 5,
+      "m": 8,
+      "x": 8,
+      "role": "Begin the charge jump.",
+      "notes": {
+        "13EF15": "Clear the falling selector latch, unlike the regular jump.",
+        "13EF19": "Set step 4.",
+        "13EF1D": "Select script 4 and fall through to movement."
+      }
+    },
+    {
+      "at": "13EF21",
+      "count": 24,
+      "m": 8,
+      "x": 8,
+      "role": "Probe terrain even on the first charge displacement.",
+      "notes": {
+        "13EF23": "Set the airborne byte.",
+        "13EF27": "A prior selector change skips duplicate changes.",
+        "13EF2B": "Check stored vertical speed before acceleration. A nonnegative word skips the change.",
+        "13EF2D": "Latch the switch.",
+        "13EF31": "Select the falling script.",
+        "13EF35": "Apply gravity and move.",
+        "13EF39": "Probe terrain immediately.",
+        "13EF41": "Only the floor bit lands the charge.",
+        "13EF49": "Request ten shake ticks.",
+        "13EF4F": "Enter landing step 6.",
+        "13EF51": "Clear the action latch.",
+        "13EF55": "Select the landing script."
+      }
+    },
+    {
+      "at": "13EF5A",
+      "count": 12,
+      "m": 8,
+      "x": 8,
+      "role": "Start the charge effect on landing completion.",
+      "notes": {
+        "13EF5C": "Wait for bit 7.",
+        "13EF60": "Set step 8.",
+        "13EF62": "Attempt one small-effect slot.",
+        "13EF67": "Set 20 updates.",
+        "13EF6B": "Issue the transition request.",
+        "13EF71": "Select script $0C."
+      }
+    },
+    {
+      "at": "13EF76",
+      "count": 13,
+      "m": 8,
+      "x": 8,
+      "role": "Switch to the deflecting receiver after the first delay.",
+      "notes": {
+        "13EF78": "Wait for a zero decrement result.",
+        "13EF7C": "Issue the transition request.",
+        "13EF82": "Select step $0A.",
+        "13EF86": "Set receiver $0D.",
+        "13EF88": "Update its recovery copy in the same step.",
+        "13EF8B": "Clear the launch latch.",
+        "13EF8F": "Select script $0E."
+      }
+    },
+    {
+      "at": "13EF94",
+      "count": 10,
+      "m": 8,
+      "x": 8,
+      "role": "Attempt one charge pair.",
+      "notes": {
+        "13EF94": "Update attributes for the current tick.",
+        "13EF99": "A nonzero latch goes to the second countdown.",
+        "13EF9D": "Wait for bit 7.",
+        "13EFA1": "Load 20 ticks.",
+        "13EFA3": "Mark the pair as requested.",
+        "13EFA5": "Attempt up to two form-$0A projectiles."
+      }
+    },
+    {
+      "at": "13EFA9",
+      "count": 17,
+      "m": 8,
+      "x": 8,
+      "role": "Enter the repeated pulse phase.",
+      "notes": {
+        "13EFAB": "Return until the second counter reaches zero.",
+        "13EFAF": "Issue the transition request.",
+        "13EFB5": "Enter step $0C.",
+        "13EFB9": "Set eight groups.",
+        "13EFBD": "Seed the first group with 40.",
+        "13EFC5": "Request 40 shake ticks.",
+        "13EFCB": "Select script $0F."
+      }
+    },
+    {
+      "at": "13EFD0",
+      "count": 14,
+      "m": 8,
+      "x": 8,
+      "role": "Separate each zero-entry boundary from the previous decrement to zero.",
+      "notes": {
+        "13EFD0": "Refresh attributes.",
+        "13EFD5": "Positive count goes to the pulse test.",
+        "13EFD9": "Issue the boundary request even on the last group.",
+        "13EFDF": "Reload 40.",
+        "13EFE1": "Decrement the group count.",
+        "13EFE3": "Zero exits without requesting another shake.",
+        "13EFEB": "Restart the shake for a continuing group."
+      }
+    },
+    {
+      "at": "13EFF0",
+      "count": 6,
+      "m": 8,
+      "x": 8,
+      "role": "Attempt pulses at remaining counts 32, 16 and 0.",
+      "notes": {
+        "13EFF0": "Decrement before masking.",
+        "13EFF6": "A nonzero low nibble skips allocation.",
+        "13EFF8": "Request a single form-8 child. Each 40-step group has a separate 41st boundary dispatch."
+      }
+    },
+    {
+      "at": "13EFFC",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Prepare the dash.",
+      "notes": {
+        "13EFFE": "Set step $0E."
+      }
+    },
+    {
+      "at": "13F001",
+      "count": 7,
+      "m": 8,
+      "x": 8,
+      "role": "Face the player for a horizontal dash.",
+      "notes": {
+        "13F001": "Refresh attributes.",
+        "13F004": "Update facing.",
+        "13F00C": "Use negative speed for a clear facing bit.",
+        "13F010": "Join the velocity store with high byte 3."
+      }
+    },
+    {
+      "at": "13F012",
+      "count": 10,
+      "m": 8,
+      "x": 8,
+      "role": "Set the dash speed and contact damage.",
+      "notes": {
+        "13F012": "The left-facing high byte is $FD.",
+        "13F014": "Write the high velocity byte.",
+        "13F016": "Clear the low byte for exactly three pixels per update.",
+        "13F01A": "Enter step $10.",
+        "13F01E": "Raise contact damage to 6.",
+        "13F022": "Select script $11."
+      }
+    },
+    {
+      "at": "13F027",
+      "count": 20,
+      "m": 8,
+      "x": 8,
+      "role": "Dash until side contact.",
+      "notes": {
+        "13F027": "Refresh attributes.",
+        "13F02A": "Integrate only X.",
+        "13F02E": "Resolve terrain.",
+        "13F036": "No wall means continued dashing.",
+        "13F03E": "Restore base attributes and facing.",
+        "13F042": "Return contact damage to 2.",
+        "13F046": "Restore receiver $16 before the weapon pass.",
+        "13F048": "Update the saved receiver too.",
+        "13F04B": "Return to idle.",
+        "13F04D": "Reset the step.",
+        "13F051": "Select script zero."
+      }
+    },
+    {
+      "at": "13F056",
+      "count": 22,
+      "m": 8,
+      "x": 8,
+      "role": "Initialize weakness stun.",
+      "notes": {
+        "13F058": "A nonzero step enters the continuing handler.",
+        "13F05E": "Only a current receiver of $0D takes the attribute restore path.",
+        "13F066": "Restore base attributes while retaining facing.",
+        "13F06A": "A grounded start preserves the velocity words.",
+        "13F06C": "Airborne entry clears all four velocity bytes.",
+        "13F076": "Replace the 60-tick recovery with 180.",
+        "13F07A": "Set a separate 60-tick grounded countdown.",
+        "13F07E": "Set continuing step 2."
+      }
+    },
+    {
+      "at": "13F081",
+      "count": 5,
+      "m": 8,
+      "x": 8,
+      "role": "Separate airborne recovery from the grounded timer.",
+      "notes": {
+        "13F083": "Grounded updates decrement the timer.",
+        "13F085": "Otherwise accelerate and move.",
+        "13F089": "Resolve terrain without consuming a grounded countdown tick."
+      }
+    },
+    {
+      "at": "13F08E",
+      "count": 9,
+      "m": 8,
+      "x": 8,
+      "role": "Return to idle after 60 grounded countdown updates.",
+      "notes": {
+        "13F090": "Continue until the decrement produces zero.",
+        "13F094": "Reload 60.",
+        "13F096": "Select idle.",
+        "13F098": "Clear step.",
+        "13F09C": "Start selector zero."
+      }
+    },
+    {
+      "at": "13F0A1",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Select a defeat phase using the former group counter.",
+      "notes": {
+        "13F0A3": "Three near entries select startup, continuation or completion."
+      }
+    },
+    {
+      "at": "13F0AC",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Start the shared defeat sequence.",
+      "notes": {
+        "13F0AC": "Clear the placement parameter.",
+        "13F0AE": "Transfer to the common initializer with D still on this actor."
+      }
+    },
+    {
+      "at": "13F0B2",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Wait for the common defeat controller.",
+      "notes": {
+        "13F0B2": "The shared service advances +$3A on completion."
+      }
+    },
+    {
+      "at": "13F0B6",
+      "count": 6,
+      "m": 8,
+      "x": 8,
+      "role": "Separate normal progression from the rematch.",
+      "notes": {
+        "13F0B6": "Compare the stage again, including on the already-cleared shortcut.",
+        "13F0BA": "Stage $0C uses the rematch path.",
+        "13F0BE": "Store the entire byte $FF, not just bit 6.",
+        "13F0C1": "Increment the global progression byte.",
+        "13F0C4": "Join local retirement."
+      }
+    },
+    {
+      "at": "13F0C6",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "Complete a rematch.",
+      "notes": {
+        "13F0C6": "Invoke the shared rematch completion helper.",
+        "13F0CC": "Set only bit 4 of $1FDA.",
+        "13F0CF": "Clear the local record without a source marker write."
+      }
+    },
+    {
+      "at": "13F0D3",
+      "count": 17,
+      "m": 8,
+      "x": 8,
+      "role": "Request paired effects around a regular jump landing.",
+      "notes": {
+        "13F0D8": "Set the first offset word to 24.",
+        "13F0DB": "Set the second offset word to 24.",
+        "13F0DE": "Clear the first velocity argument.",
+        "13F0E4": "Store the second velocity argument $00C0.",
+        "13F0E9": "Make the first attempt.",
+        "13F0F1": "Toggle facing for the second attempt.",
+        "13F0F3": "Request the opposite side independently.",
+        "13F0FB": "Toggle back regardless of allocation."
+      }
+    },
+    {
+      "at": "13F0FE",
+      "count": 13,
+      "m": 8,
+      "x": 8,
+      "role": "Rebuild the charge attributes from counter bit 1.",
+      "notes": {
+        "13F101": "Retain only bit 1 of $09CC.",
+        "13F109": "The temporary result is $2D or $2F.",
+        "13F10E": "Preserve only facing from the previous attribute byte.",
+        "13F114": "Store the combined value."
+      }
+    },
+    {
+      "at": "13F117",
+      "count": 15,
+      "m": 8,
+      "x": 8,
+      "role": "Allocate the two charge columns in ascending order.",
+      "notes": {
+        "13F119": "Request a projectile slot with 16-bit X.",
+        "13F11D": "Failure skips both children.",
+        "13F11F": "Initialize common projectile fields.",
+        "13F124": "Set form $0A.",
+        "13F127": "Set index zero.",
+        "13F12A": "Search for a separate slot.",
+        "13F12E": "A full pool retains the first column.",
+        "13F130": "Initialize the second child.",
+        "13F135": "Set the same form.",
+        "13F13A": "Set index one.",
+        "13F13D": "Join the width restore."
+      }
+    },
+    {
+      "at": "13F13F",
+      "count": 7,
+      "m": 8,
+      "x": 8,
+      "role": "Attempt one pulse allocation.",
+      "notes": {
+        "13F141": "Search the projectile pool.",
+        "13F145": "Failure ends this attempt.",
+        "13F147": "Initialize the child.",
+        "13F14C": "Set form 8.",
+        "13F14F": "Return through the common width restore."
+      }
+    },
+    {
+      "at": "13F151",
+      "count": 13,
+      "m": 8,
+      "x": 8,
+      "role": "Allocate two finishers in descending order.",
+      "notes": {
+        "13F155": "Set initial index 1.",
+        "13F157": "Search for each child independently.",
+        "13F15B": "On exhaustion stop without decrementing the failed index.",
+        "13F15D": "Initialize the common fields.",
+        "13F162": "Set form 6.",
+        "13F167": "Copy the current index.",
+        "13F16A": "Decrement after successful assignment.",
+        "13F16C": "Repeat while the result is nonnegative.",
+        "13F16E": "Restore widths on completion."
+      }
+    },
+    {
+      "at": "13F170",
+      "count": 5,
+      "m": 8,
+      "x": 8,
+      "role": "Attempt a single shot.",
+      "notes": {
+        "13F172": "Search the same projectile pool.",
+        "13F176": "A failed attempt leaves no child.",
+        "13F178": "Initialize a successful child.",
+        "13F17B": "Form zero identifies the single shot."
+      }
+    },
+    {
+      "at": "13F17E",
+      "count": 2,
+      "m": 8,
+      "x": 16,
+      "role": "Return from the projectile request helpers.",
+      "notes": {
+        "13F17E": "Normalize both widths to 8 bits regardless of success."
+      }
+    },
+    {
+      "at": "13F181",
+      "count": 13,
+      "m": 8,
+      "x": 8,
+      "role": "Allocate first-volley indices 2 through 0.",
+      "notes": {
+        "13F185": "Seed the descending counter.",
+        "13F187": "Request a projectile slot.",
+        "13F18B": "Failure returns before writing the index.",
+        "13F18D": "Initialize the common fields.",
+        "13F192": "Set form 2.",
+        "13F197": "Copy the counter into child +$3A.",
+        "13F19A": "Decrement after success.",
+        "13F19C": "Exit when the byte becomes $FF.",
+        "13F19E": "Otherwise repeat."
+      }
+    },
+    {
+      "at": "13F1A0",
+      "count": 13,
+      "m": 8,
+      "x": 8,
+      "role": "Allocate second-volley indices 2 through 0.",
+      "notes": {
+        "13F1A4": "Seed the descending counter.",
+        "13F1A6": "Request the next slot.",
+        "13F1AA": "Failure preserves the already allocated children.",
+        "13F1AC": "Initialize the selected child.",
+        "13F1B1": "Set form 4.",
+        "13F1B6": "Store its index.",
+        "13F1B9": "Decrement after success.",
+        "13F1BB": "A negative result finishes this volley.",
+        "13F1BD": "Otherwise repeat."
+      }
+    },
+    {
+      "at": "13F1BF",
+      "count": 26,
+      "m": 8,
+      "x": 16,
+      "role": "Initialize an ID $27 projectile with a 16-bit slot index.",
+      "notes": {
+        "13F1C1": "Increment the free slot's activity byte.",
+        "13F1C6": "Set projectile ID $27.",
+        "13F1C9": "Clear mode.",
+        "13F1CE": "Replace the allocator default with receiver $16.",
+        "13F1D3": "Copy the owner's +$18 byte.",
+        "13F1D9": "Use owner +$16 plus one.",
+        "13F1E3": "Combine current and saved attributes and add two.",
+        "13F1EA": "Copy integer X only.",
+        "13F1EF": "Copy integer Y only.",
+        "13F1F3": "Store the owner D in child +$3E.",
+        "13F1F6": "Return with M=8, X=16."
+      }
+    },
+    {
+      "at": "13F1F9",
+      "count": 7,
+      "m": 8,
+      "x": 8,
+      "role": "Use a different pool for the charge effect.",
+      "notes": {
+        "13F1FB": "Request a 32-byte small-effect slot.",
+        "13F1FF": "On failure skip the initializer.",
+        "13F201": "Initialize the effect.",
+        "13F204": "Clear its parameter.",
+        "13F207": "Restore byte indexes."
+      }
+    },
+    {
+      "at": "13F20A",
+      "count": 22,
+      "m": 8,
+      "x": 16,
+      "role": "Initialize a small effect with a shorter parent-link offset.",
+      "notes": {
+        "13F20E": "Set activity 1.",
+        "13F213": "Use effect ID $0D.",
+        "13F21D": "Write the combined attributes plus two.",
+        "13F223": "Store owner +$16 plus one.",
+        "13F22A": "Copy integer X.",
+        "13F22F": "Copy integer Y.",
+        "13F233": "Store D at +$1E instead of the projectile's +$3E.",
+        "13F236": "Retain 16-bit X until the caller restores it."
+      }
+    },
+    {
+      "at": "80DD10",
+      "count": 12,
+      "m": 8,
+      "x": 8,
+      "role": "Select an enemy by its ID after preserving integer coordinates.",
+      "notes": {
+        "80DD14": "Save pre-update X.",
+        "80DD18": "Save pre-update Y.",
+        "80DD1A": "Use byte A with the enemy pass's byte indexes.",
+        "80DD1E": "Clear the prior submission bit.",
+        "80DD20": "Read $58 for these placements.",
+        "80DD24": "Index the bank-$80 table by $B0 bytes."
+      }
+    },
+    {
+      "at": "80FCBF",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Bridge from the type 3 table to the boss controller.",
+      "notes": {
+        "80FCBF": "Call bank $13 with the slot direct page intact.",
+        "80FCC3": "Resume the enemy pass."
+      }
+    },
+    {
+      "at": "04D8CF",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Classify the encounter by stage.",
+      "notes": {
+        "04D8CF": "Read the current stage byte.",
+        "04D8D2": "Equality with $0C sets Z for rematch branches."
+      }
+    },
+    {
+      "at": "04D8D5",
+      "count": 6,
+      "m": 8,
+      "x": 8,
+      "role": "Check the player's health before the action.",
+      "notes": {
+        "04D8D8": "Ignore the high bit.",
+        "04D8DA": "Positive health skips the write.",
+        "04D8DE": "Zero health stores 1 in the actor's +$30."
+      }
+    },
+    {
+      "at": "02DF64",
+      "count": 5,
+      "m": 8,
+      "x": 8,
+      "role": "The common recovery helper runs before the body action.",
+      "notes": {
+        "02DF66": "A nonzero timer takes the timed path.",
+        "02DF6A": "Otherwise OR the base attributes into the current byte."
+      }
+    },
+    {
+      "at": "02DF6D",
+      "count": 15,
+      "m": 8,
+      "x": 8,
+      "role": "Restore the saved receiver on the update the countdown reaches zero.",
+      "notes": {
+        "02DF6F": "Clear the low attribute mask.",
+        "02DF76": "Counter bit 1 controls whether the base bits are reinstated.",
+        "02DF7A": "Merge saved attributes.",
+        "02DF7C": "Decrement the timer.",
+        "02DF7E": "Return early while it remains nonzero.",
+        "02DF82": "Restore base bits.",
+        "02DF84": "Read the saved global receiver.",
+        "02DF87": "Restore it to +$28."
+      }
+    },
+    {
+      "at": "02D8DE",
+      "count": 13,
+      "m": 8,
+      "x": 16,
+      "role": "Find a free projectile record.",
+      "notes": {
+        "02D8E0": "Begin at $1318.",
+        "02D8E6": "A zero first word selects this record.",
+        "02D8EA": "Step by $40 bytes.",
+        "02D8F1": "Repeat below $1518 for eight slots.",
+        "02D8F5": "Return one on exhaustion with X still 16-bit."
+      }
+    },
+    {
+      "at": "02D8F8",
+      "count": 5,
+      "m": 16,
+      "x": 16,
+      "role": "Set the initial projectile receiver.",
+      "notes": {
+        "02D8FC": "Store receiver 3 before the boss overwrites it.",
+        "02D8FF": "Set Z and narrow A, returning the slot in 16-bit X."
+      }
+    },
+    {
+      "at": "02E0BA",
+      "count": 17,
+      "m": 8,
+      "x": 8,
+      "role": "Start the shared defeat delay.",
+      "notes": {
+        "02E0C5": "Clear the completion byte.",
+        "02E0C7": "Two increments move +$3A to step 2.",
+        "02E0CD": "Load 60.",
+        "02E0CF": "Clear the published boss slot low byte.",
+        "02E0D2": "Clear its high byte.",
+        "02E0D5": "Request a player wait.",
+        "02E0DB": "Set the global mask to $7F.",
+        "02E0E0": "Merge saved attributes.",
+        "02E0E2": "Submit and return to the outer caller."
+      }
+    },
+    {
+      "at": "02E0E6",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "Wait an extra update after the final decrement.",
+      "notes": {
+        "02E0E8": "Only an already zero delay reaches the shared effect.",
+        "02E0EA": "Decrement the delay.",
+        "02E0EC": "Continue to submission."
+      }
+    },
+    {
+      "at": "02E0EE",
+      "count": 6,
+      "m": 8,
+      "x": 8,
+      "role": "Test the completion flag after the common effect.",
+      "notes": {
+        "02E0EE": "Process the shared defeat effect.",
+        "02E0F4": "Wait until +$34 bit 7 is set.",
+        "02E0F6": "Increment +$3A twice to select completion step 4."
+      }
+    },
+    {
+      "at": "08B03B",
+      "count": 9,
+      "m": 8,
+      "x": 8,
+      "role": "Outbound volley contact distinguishes a wall from a floor.",
+      "notes": {
+        "08B03B": "Move the child.",
+        "08B03F": "Test terrain.",
+        "08B047": "No contact takes the separate counter path.",
+        "08B04B": "Either wall bit reaches the signal write.",
+        "08B04D": "Floor alone clears the vertical speed high byte."
+      }
+    },
+    {
+      "at": "08B050",
+      "count": 9,
+      "m": 8,
+      "x": 8,
+      "role": "Publish the first signal on side contact.",
+      "notes": {
+        "08B052": "Read the 16-bit owner slot.",
+        "08B059": "OR bit 0 into the owner's +$3C.",
+        "08B060": "Move this child into its wall step."
+      }
+    },
+    {
+      "at": "08B063",
+      "count": 6,
+      "m": 8,
+      "x": 8,
+      "role": "Handle outbound flight without contact.",
+      "notes": {
+        "08B065": "A zero timer has no action.",
+        "08B069": "A still positive count keeps the current speed.",
+        "08B06B": "Clear the speed high byte when the countdown expires."
+      }
+    },
+    {
+      "at": "08B06E",
+      "count": 17,
+      "m": 8,
+      "x": 8,
+      "role": "Wait for the published pull step before reversing.",
+      "notes": {
+        "08B073": "Only $1F56 equal to $0A enables reversal.",
+        "08B07D": "Store the two's-complement horizontal speed.",
+        "08B083": "Set the return delay to ten.",
+        "08B087": "Set projectile step 4.",
+        "08B08B": "Select the returning script."
+      }
+    },
+    {
+      "at": "08B092",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "Delay the return without movement.",
+      "notes": {
+        "08B094": "The zero-entry update starts return motion.",
+        "08B096": "A nonzero entry decrements and returns."
+      }
+    },
+    {
+      "at": "08B099",
+      "count": 12,
+      "m": 8,
+      "x": 8,
+      "role": "Publish completion once the horizontal test succeeds.",
+      "notes": {
+        "08B099": "Integrate only X.",
+        "08B09F": "Select the owner.",
+        "08B0A1": "Adjust Y if needed and test X.",
+        "08B0A5": "Carry set delays completion.",
+        "08B0AC": "OR bit 2 into owner +$3C.",
+        "08B0B1": "Select projectile retirement."
+      }
+    },
+    {
+      "at": "08B0B6",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "The second volley reuses the outbound handler.",
+      "notes": {
+        "08B0B8": "Step 2 instead selects the second acknowledgement."
+      }
+    },
+    {
+      "at": "08B0BF",
+      "count": 8,
+      "m": 8,
+      "x": 8,
+      "role": "Publish the second signal after reaching the wall.",
+      "notes": {
+        "08B0C1": "Select the owner.",
+        "08B0C8": "OR bit 1 into owner +$3C.",
+        "08B0CD": "Schedule projectile retirement. This near return leaves X at 16 bits."
+      }
+    },
+    {
+      "at": "08B170",
+      "count": 14,
+      "m": 8,
+      "x": 16,
+      "role": "Correct the returning projectile's Y using only low integer bytes.",
+      "notes": {
+        "08B175": "Subtract owner Y low from projectile Y low.",
+        "08B179": "Borrow determines whether to negate the byte for the distance comparison.",
+        "08B180": "Magnitude below four skips vertical correction.",
+        "08B183": "Use the sign of the original byte difference to choose a direction.",
+        "08B185": "Increment the low Y byte for a negative result.",
+        "08B187": "Always reach the horizontal test."
+      }
+    },
+    {
+      "at": "08B189",
+      "count": 9,
+      "m": 8,
+      "x": 16,
+      "role": "Only horizontal proximity gates the finish signal.",
+      "notes": {
+        "08B189": "Decrement Y low for a nonnegative difference needing correction.",
+        "08B18E": "Subtract the owner's low X byte.",
+        "08B191": "Skip negation if there was no borrow.",
+        "08B196": "Return carry clear for absolute low-byte difference below eight, independent of Y."
+      }
+    }
+  ],
+  "fields": [
+    {
+      "base": "Boss direct page",
+      "offset": "+$01",
+      "size": 1,
+      "meaning": "Outer mode. Even values 0 through $0A are byte displacements, including active 2 and defeat 4.",
+      "refs": [
+        "13EA67",
+        "13EBD1",
+        "13EC4E"
+      ]
+    },
+    {
+      "base": "Boss direct page",
+      "offset": "+$02",
+      "size": 1,
+      "meaning": "Even admission or battle action. Battle offsets select idle, jump, shot, volley, charge or stun.",
+      "refs": [
+        "13EA9A",
+        "13EB3D",
+        "13EBF4",
+        "13EC2E",
+        "13EC69"
+      ]
+    },
+    {
+      "base": "Boss direct page",
+      "offset": "+$03",
+      "size": 1,
+      "meaning": "Even step within the current action. Pull is $0A in action 6.",
+      "refs": [
+        "13EB43",
+        "13EE69",
+        "13EC6E"
+      ]
+    },
+    {
+      "base": "Boss direct page",
+      "offset": "+$05",
+      "size": 2,
+      "meaning": "Integer X in pixels. Relocation and child copies leave the preceding fractional byte unchanged.",
+      "refs": [
+        "13EB19",
+        "13EEED",
+        "13F1E8",
+        "13F1EA"
+      ]
+    },
+    {
+      "base": "Boss direct page",
+      "offset": "+$08",
+      "size": 2,
+      "meaning": "Integer Y in pixels. Camera-relative spawn uses top minus 32.",
+      "refs": [
+        "13EB22",
+        "13EB75",
+        "13F1ED",
+        "13F1EF"
+      ]
+    },
+    {
+      "base": "Boss direct page",
+      "offset": "+$0F",
+      "size": 1,
+      "meaning": "Animation flags. Bit 6 permits release and bit 7 ends the current animation step.",
+      "refs": [
+        "13EBA6",
+        "13ED0E",
+        "13EDAC",
+        "13EE0A",
+        "13EE41"
+      ]
+    },
+    {
+      "base": "Boss direct page",
+      "offset": "+$11",
+      "size": 1,
+      "meaning": "Facing bit 6 is preserved when base attributes or flashing values replace other bits.",
+      "refs": [
+        "13EB09",
+        "13EC58",
+        "13EDE0",
+        "13F10E",
+        "13F114"
+      ]
+    },
+    {
+      "base": "Boss direct page",
+      "offset": "+$1A",
+      "size": 2,
+      "meaning": "Signed horizontal velocity in units of one pixel divided by 256 per update. Dash changes only this axis.",
+      "refs": [
+        "13ECEB",
+        "13EEF8",
+        "13F014",
+        "13F016"
+      ]
+    },
+    {
+      "base": "Boss direct page",
+      "offset": "+$1C",
+      "size": 2,
+      "meaning": "Signed upward velocity in units of one pixel divided by 256 per update. A negative word moves down.",
+      "refs": [
+        "13EB27",
+        "13ECE6",
+        "13ED55",
+        "13ED57",
+        "13EEFD"
+      ]
+    },
+    {
+      "base": "Boss direct page",
+      "offset": "+$1E",
+      "size": 1,
+      "meaning": "Gravity magnitude in subpixels per update squared, 64 on both jump paths.",
+      "refs": [
+        "13ECFB",
+        "13EF03"
+      ]
+    },
+    {
+      "base": "Boss direct page",
+      "offset": "+$20",
+      "size": 2,
+      "meaning": "Near collision pointer $ECF2 under DB $06. The descriptor gives centered half extents of 24 pixels.",
+      "refs": [
+        "13EB30",
+        "13EB33"
+      ]
+    },
+    {
+      "base": "Boss direct page",
+      "offset": "+$26",
+      "size": 1,
+      "meaning": "Contact damage changes from 2 to 6 on dash start and returns to 2 at its wall contact.",
+      "refs": [
+        "13EB01",
+        "13F01E",
+        "13F042"
+      ]
+    },
+    {
+      "base": "Boss direct page",
+      "offset": "+$27",
+      "size": 1,
+      "meaning": "Low seven bits carry HP. The fill path also sets bit 7. A deflected weakness decrements one point at a time.",
+      "refs": [
+        "13EAF9",
+        "13EBBD",
+        "13EBC6",
+        "13EC19",
+        "13EC1D"
+      ]
+    },
+    {
+      "base": "Boss direct page",
+      "offset": "+$28",
+      "size": 1,
+      "meaning": "Current damage receiver. The temporary hit value is 1, the ordinary value $16 and the charge value $0D.",
+      "refs": [
+        "13EAF4",
+        "13EC44",
+        "13EF86",
+        "13F046",
+        "02DF87"
+      ]
+    },
+    {
+      "base": "Boss direct page",
+      "offset": "+$2F",
+      "size": 1,
+      "meaning": "Airborne flag consulted during stun. Shared terrain resolution can affect it.",
+      "refs": [
+        "13ED23",
+        "13ED68",
+        "13EF23",
+        "13F068",
+        "13F081"
+      ]
+    },
+    {
+      "base": "Boss direct page",
+      "offset": "+$34",
+      "size": 1,
+      "meaning": "Defeat effect completion is signalled through bit 7.",
+      "refs": [
+        "02E0C5",
+        "02E0F2",
+        "02E0F4"
+      ]
+    },
+    {
+      "base": "Boss direct page",
+      "offset": "+$37",
+      "size": 1,
+      "meaning": "Unsigned recovery counter. The hit path stores 60 and stun initialization replaces that with 180.",
+      "refs": [
+        "13EC40",
+        "13F076",
+        "02DF7C"
+      ]
+    },
+    {
+      "base": "Boss direct page",
+      "offset": "+$38",
+      "size": 1,
+      "meaning": "Saved base attribute byte $29. Combined with the current flags for children and restored after effects.",
+      "refs": [
+        "13EB0B",
+        "13F03C",
+        "13F1DE",
+        "13F218"
+      ]
+    },
+    {
+      "base": "Boss direct page",
+      "offset": "+$39",
+      "size": 1,
+      "meaning": "Action-local timer or descending projectile index. Its zero test is phase specific.",
+      "refs": [
+        "13EB8B",
+        "13ECAC",
+        "13EFD3",
+        "13EFF0",
+        "13F197",
+        "13F19A"
+      ]
+    },
+    {
+      "base": "Boss direct page",
+      "offset": "+$3A",
+      "size": 1,
+      "meaning": "Remaining landings, remaining pulse groups or even defeat step, depending on state.",
+      "refs": [
+        "13ED05",
+        "13ED4F",
+        "13EFB9",
+        "13EFE1",
+        "13EC54",
+        "13F0A1"
+      ]
+    },
+    {
+      "base": "Boss direct page",
+      "offset": "+$3C",
+      "size": 1,
+      "meaning": "Child acknowledgement bits 0, 1 and 2. Clear on volley setup. The waits test separate masks without consuming them.",
+      "refs": [
+        "13EDF4",
+        "13EE2A",
+        "13EE63",
+        "13EE74",
+        "08B059",
+        "08B0C8",
+        "08B0AC"
+      ]
+    },
+    {
+      "base": "Boss direct page",
+      "offset": "+$3D",
+      "size": 1,
+      "meaning": "Per-action latch. Nonzero skips a second volley attempt or a repeated falling-script selection.",
+      "refs": [
+        "13ED01",
+        "13ED27",
+        "13EE14",
+        "13EE4B",
+        "13EF15",
+        "13EFA3"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$0040",
+      "size": 1,
+      "meaning": "Transfer-busy byte before common actor initialization.",
+      "refs": [
+        "13EAEB",
+        "13EAEE"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$09DA",
+      "size": 1,
+      "meaning": "Rematch requires player state 0. State $74 suppresses contact and restarts idle after timer underflow.",
+      "refs": [
+        "13EAB3",
+        "13EC07",
+        "13ECB0"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$09DD",
+      "size": 1,
+      "meaning": "Only the low byte of integer player X is changed by pull. The write can wrap without updating the high byte.",
+      "refs": [
+        "13EE99",
+        "13EEA0",
+        "13EEA5",
+        "13EEAC"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$0A03",
+      "size": 1,
+      "meaning": "Low two movement flags block the pull when either is set.",
+      "refs": [
+        "13EE8C",
+        "13EE8F"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$1F1F",
+      "size": 2,
+      "meaning": "Published boss slot address. Defeat initialization clears its two bytes.",
+      "refs": [
+        "13EB36",
+        "02E0CF",
+        "02E0D2"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$1F2F",
+      "size": 1,
+      "meaning": "Weapon column. Values $0E and $17 qualify for weakness reaction.",
+      "refs": [
+        "13EC7F",
+        "13EC82",
+        "13EC86"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$1F54",
+      "size": 3,
+      "meaning": "Consecutive published mode, action and step. Returning first-volley children read the third byte.",
+      "refs": [
+        "13EABC",
+        "13EC66",
+        "13EC6B",
+        "13EC70",
+        "08B06E"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$1F57",
+      "size": 1,
+      "meaning": "Saved receiver for recovery expiry. The dash wall overwrites it before hit testing.",
+      "refs": [
+        "13EAF6",
+        "13EF88",
+        "13F048",
+        "02DF84"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$1FAE",
+      "size": 1,
+      "meaning": "Stage $0C chooses the rematch admission and completion paths.",
+      "refs": [
+        "04D8CF",
+        "04D8D2",
+        "13EAA5",
+        "13F0B6"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$1FC0",
+      "size": 1,
+      "meaning": "Normal admission tests bit 6. Normal completion replaces the full byte with $FF.",
+      "refs": [
+        "13EAAB",
+        "13EAAE",
+        "13F0BE"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$1FDA",
+      "size": 1,
+      "meaning": "Bit 4 records rematch completion on this path.",
+      "refs": [
+        "13F0CA",
+        "13F0CC"
+      ]
+    },
+    {
+      "base": "Projectile slot",
+      "offset": "+$0B",
+      "size": 1,
+      "meaning": "Even form offset. Values 0, 2, 4, 6, 8 and $0A select the six projectile variants.",
+      "refs": [
+        "13F17B",
+        "13F192",
+        "13F1B1",
+        "13F162",
+        "13F14C",
+        "13F124"
+      ]
+    },
+    {
+      "base": "Projectile slot",
+      "offset": "+$3A",
+      "size": 1,
+      "meaning": "Descending index for volleys or finishers. The charge pair writes zero then one.",
+      "refs": [
+        "13F197",
+        "13F1B6",
+        "13F167",
+        "13F127",
+        "13F13A"
+      ]
+    },
+    {
+      "base": "Projectile slot",
+      "offset": "+$3E",
+      "size": 2,
+      "meaning": "Low RAM owner slot pointer for the 64-byte projectile records at $1318 through $1517.",
+      "refs": [
+        "13F1F3",
+        "08B052",
+        "08B09F",
+        "08B0C1"
+      ]
+    },
+    {
+      "base": "Small-effect slot",
+      "offset": "+$1E",
+      "size": 2,
+      "meaning": "Small-effect parent link in the separate 32-byte record, independent of the projectile pool.",
+      "refs": [
+        "13F1FB",
+        "13F232",
+        "13F233"
+      ]
+    }
+  ],
+  "pointers": [
+    {
+      "at": "80FADF",
+      "width": 2,
+      "bank": "80",
+      "target": "80FCBF",
+      "use": "80DD24",
+      "meaning": "ID $58 gives byte displacement $B0 from $80:FA2F."
+    },
+    {
+      "at": "80FCC0",
+      "width": 3,
+      "bank": "13",
+      "target": "13EA67",
+      "use": "80FCBF",
+      "meaning": "Long-call operand for the Volt Catfish body."
+    },
+    {
+      "at": "13EA6C",
+      "width": 2,
+      "bank": "13",
+      "target": "13EA9A",
+      "use": "13EA69",
+      "meaning": "Offset $00. Select an admission phase."
+    },
+    {
+      "at": "13EA6E",
+      "width": 2,
+      "bank": "13",
+      "target": "13EBEC",
+      "use": "13EA69",
+      "meaning": "Offset $02. Advance the encounter before processing hits."
+    },
+    {
+      "at": "13EA70",
+      "width": 2,
+      "bank": "13",
+      "target": "13F0A1",
+      "use": "13EA69",
+      "meaning": "Offset $04. Select a defeat phase using the former group counter."
+    },
+    {
+      "at": "13EA72",
+      "width": 2,
+      "bank": "13",
+      "target": "13EA78",
+      "use": "13EA69",
+      "meaning": "Offset $06. Mode 6 can continue the encounter while its timer runs."
+    },
+    {
+      "at": "13EA74",
+      "width": 2,
+      "bank": "13",
+      "target": "13EA84",
+      "use": "13EA69",
+      "meaning": "Offset $08. Mode 8 resumes the active body immediately."
+    },
+    {
+      "at": "13EA76",
+      "width": 2,
+      "bank": "13",
+      "target": "13EA8A",
+      "use": "13EA69",
+      "meaning": "Offset $0A. Mode $0A delegates before rechecking defeat."
+    },
+    {
+      "at": "13EA9F",
+      "width": 2,
+      "bank": "13",
+      "target": "13EAA5",
+      "use": "13EA9C",
+      "meaning": "Offset $00. Separate rematch admission from ordinary clear handling."
+    },
+    {
+      "at": "13EAA1",
+      "width": 2,
+      "bank": "13",
+      "target": "13EAEB",
+      "use": "13EA9C",
+      "meaning": "Offset $02. Wait for transfers, then initialize from the original placement."
+    },
+    {
+      "at": "13EAA3",
+      "width": 2,
+      "bank": "13",
+      "target": "13EB43",
+      "use": "13EA9C",
+      "meaning": "Offset $04. Dispatch the intro step and finish its presentation pass."
+    },
+    {
+      "at": "13EB54",
+      "width": 2,
+      "bank": "13",
+      "target": "13EB5E",
+      "use": "13EB45",
+      "meaning": "Offset $00. Select the entry script."
+    },
+    {
+      "at": "13EB56",
+      "width": 2,
+      "bank": "13",
+      "target": "13EB69",
+      "use": "13EB45",
+      "meaning": "Offset $02. Move downward before testing terrain."
+    },
+    {
+      "at": "13EB58",
+      "width": 2,
+      "bank": "13",
+      "target": "13EB94",
+      "use": "13EB45",
+      "meaning": "Offset $04. Count down with a separate zero-entry update."
+    },
+    {
+      "at": "13EB5A",
+      "width": 2,
+      "bank": "13",
+      "target": "13EBA6",
+      "use": "13EB45",
+      "meaning": "Offset $06. Wait for the animation end bit."
+    },
+    {
+      "at": "13EB5C",
+      "width": 2,
+      "bank": "13",
+      "target": "13EBB3",
+      "use": "13EB45",
+      "meaning": "Offset $08. Fill health every other update."
+    },
+    {
+      "at": "13EC8E",
+      "width": 2,
+      "bank": "13",
+      "target": "13EC9A",
+      "use": "13EBF6",
+      "meaning": "Offset $00. Select one of two idle steps."
+    },
+    {
+      "at": "13EC90",
+      "width": 2,
+      "bank": "13",
+      "target": "13ECD0",
+      "use": "13EBF6",
+      "meaning": "Offset $02. Select one of four jump steps."
+    },
+    {
+      "at": "13EC92",
+      "width": 2,
+      "bank": "13",
+      "target": "13ED90",
+      "use": "13EBF6",
+      "meaning": "Offset $04. Select the single-shot step."
+    },
+    {
+      "at": "13EC94",
+      "width": 2,
+      "bank": "13",
+      "target": "13EDC7",
+      "use": "13EBF6",
+      "meaning": "Offset $06. Select a volley step."
+    },
+    {
+      "at": "13EC96",
+      "width": 2,
+      "bank": "13",
+      "target": "13EEBF",
+      "use": "13EBF6",
+      "meaning": "Offset $08. Select one of nine charge steps."
+    },
+    {
+      "at": "13EC98",
+      "width": 2,
+      "bank": "13",
+      "target": "13F056",
+      "use": "13EBF6",
+      "meaning": "Offset $0A. Initialize weakness stun."
+    },
+    {
+      "at": "13EC9F",
+      "width": 2,
+      "bank": "13",
+      "target": "13ECA3",
+      "use": "13EC9C",
+      "meaning": "Offset $00. Arm the idle timer."
+    },
+    {
+      "at": "13ECA1",
+      "width": 2,
+      "bank": "13",
+      "target": "13ECAC",
+      "use": "13EC9C",
+      "meaning": "Offset $02. Wait through zero and act on signed underflow."
+    },
+    {
+      "at": "13ECD5",
+      "width": 2,
+      "bank": "13",
+      "target": "13ECDD",
+      "use": "13ECD2",
+      "meaning": "Offset $00. Aim and prepare two floor contacts."
+    },
+    {
+      "at": "13ECD7",
+      "width": 2,
+      "bank": "13",
+      "target": "13ED0E",
+      "use": "13ECD2",
+      "meaning": "Offset $02. Perform the first ordinary jump step on the end flag."
+    },
+    {
+      "at": "13ECD9",
+      "width": 2,
+      "bank": "13",
+      "target": "13ED21",
+      "use": "13ECD2",
+      "meaning": "Offset $04. Test contacts on subsequent jump steps."
+    },
+    {
+      "at": "13ECDB",
+      "width": 2,
+      "bank": "13",
+      "target": "13ED71",
+      "use": "13ECD2",
+      "meaning": "Offset $06. Draw one attack bit on the landing end flag."
+    },
+    {
+      "at": "13ED95",
+      "width": 2,
+      "bank": "13",
+      "target": "13ED9B",
+      "use": "13ED92",
+      "meaning": "Offset $00. Start a single shot."
+    },
+    {
+      "at": "13ED97",
+      "width": 2,
+      "bank": "13",
+      "target": "13EDAA",
+      "use": "13ED92",
+      "meaning": "Offset $02. Consume the first release indication."
+    },
+    {
+      "at": "13ED99",
+      "width": 2,
+      "bank": "13",
+      "target": "13EDB8",
+      "use": "13ED92",
+      "meaning": "Offset $04. Wait for the single-shot end flag."
+    },
+    {
+      "at": "13EDCC",
+      "width": 2,
+      "bank": "13",
+      "target": "13EDDA",
+      "use": "13EDC9",
+      "meaning": "Offset $00. Test whether the chosen facing is suitable for the volley."
+    },
+    {
+      "at": "13EDCE",
+      "width": 2,
+      "bank": "13",
+      "target": "13EE04",
+      "use": "13EDC9",
+      "meaning": "Offset $02. Attempt up to three outbound children once."
+    },
+    {
+      "at": "13EDD0",
+      "width": 2,
+      "bank": "13",
+      "target": "13EE2A",
+      "use": "13EDC9",
+      "meaning": "Offset $04. Wait for the first child signal."
+    },
+    {
+      "at": "13EDD2",
+      "width": 2,
+      "bank": "13",
+      "target": "13EE3B",
+      "use": "13EDC9",
+      "meaning": "Offset $06. Attempt up to three children for the second volley."
+    },
+    {
+      "at": "13EDD4",
+      "width": 2,
+      "bank": "13",
+      "target": "13EE61",
+      "use": "13EDC9",
+      "meaning": "Offset $08. Wait for the second acknowledgement."
+    },
+    {
+      "at": "13EDD6",
+      "width": 2,
+      "bank": "13",
+      "target": "13EE72",
+      "use": "13EDC9",
+      "meaning": "Offset $0A. Check completion before moving the player."
+    },
+    {
+      "at": "13EDD8",
+      "width": 2,
+      "bank": "13",
+      "target": "13EEB0",
+      "use": "13EDC9",
+      "meaning": "Offset $0C. End the volley."
+    },
+    {
+      "at": "13EEC4",
+      "width": 2,
+      "bank": "13",
+      "target": "13EED6",
+      "use": "13EEC1",
+      "meaning": "Offset $00. Choose charge facing from bit 7 of integer X low."
+    },
+    {
+      "at": "13EEC6",
+      "width": 2,
+      "bank": "13",
+      "target": "13EF10",
+      "use": "13EEC1",
+      "meaning": "Offset $02. Wait for windup completion."
+    },
+    {
+      "at": "13EEC8",
+      "width": 2,
+      "bank": "13",
+      "target": "13EF21",
+      "use": "13EEC1",
+      "meaning": "Offset $04. Probe terrain even on the first charge displacement."
+    },
+    {
+      "at": "13EECA",
+      "width": 2,
+      "bank": "13",
+      "target": "13EF5A",
+      "use": "13EEC1",
+      "meaning": "Offset $06. Start the charge effect on landing completion."
+    },
+    {
+      "at": "13EECC",
+      "width": 2,
+      "bank": "13",
+      "target": "13EF76",
+      "use": "13EEC1",
+      "meaning": "Offset $08. Switch to the deflecting receiver after the first delay."
+    },
+    {
+      "at": "13EECE",
+      "width": 2,
+      "bank": "13",
+      "target": "13EF94",
+      "use": "13EEC1",
+      "meaning": "Offset $0A. Attempt one charge pair."
+    },
+    {
+      "at": "13EED0",
+      "width": 2,
+      "bank": "13",
+      "target": "13EFD0",
+      "use": "13EEC1",
+      "meaning": "Offset $0C. Separate each zero-entry boundary from the previous decrement to zero."
+    },
+    {
+      "at": "13EED2",
+      "width": 2,
+      "bank": "13",
+      "target": "13F001",
+      "use": "13EEC1",
+      "meaning": "Offset $0E. Face the player for a horizontal dash."
+    },
+    {
+      "at": "13EED4",
+      "width": 2,
+      "bank": "13",
+      "target": "13F027",
+      "use": "13EEC1",
+      "meaning": "Offset $10. Dash until side contact."
+    },
+    {
+      "at": "13F0A6",
+      "width": 2,
+      "bank": "13",
+      "target": "13F0AC",
+      "use": "13F0A3",
+      "meaning": "Offset $00. Start the shared defeat sequence."
+    },
+    {
+      "at": "13F0A8",
+      "width": 2,
+      "bank": "13",
+      "target": "13F0B2",
+      "use": "13F0A3",
+      "meaning": "Offset $02. Wait for the common defeat controller."
+    },
+    {
+      "at": "13F0AA",
+      "width": 2,
+      "bank": "13",
+      "target": "13F0B6",
+      "use": "13F0A3",
+      "meaning": "Offset $04. Separate normal progression from the rematch."
+    },
+    {
+      "at": "08B0A2",
+      "width": 3,
+      "bank": "08",
+      "target": "08B170",
+      "use": "08B0A1",
+      "meaning": "Adjust Y if needed and test X."
+    },
+    {
+      "at": "13EA95",
+      "width": 2,
+      "bank": "13",
+      "target": "13EC4C",
+      "use": "13EA94",
+      "meaning": "Run the defeat initializer."
+    },
+    {
+      "at": "13EA98",
+      "width": 2,
+      "bank": "13",
+      "target": "13EBEC",
+      "use": "13EA97",
+      "meaning": "Jump directly into the same turn's body work."
+    },
+    {
+      "at": "13EAA6",
+      "width": 3,
+      "bank": "04",
+      "target": "04D8CF",
+      "use": "13EAA5",
+      "meaning": "Compare the stage with $0C."
+    },
+    {
+      "at": "13EAB1",
+      "width": 2,
+      "bank": "13",
+      "target": "13F0B6",
+      "use": "13EAB0",
+      "meaning": "A cleared normal placement skips the fight and goes to the progression writer."
+    },
+    {
+      "at": "13EADC",
+      "width": 3,
+      "bank": "04",
+      "target": "04D8CF",
+      "use": "13EADB",
+      "meaning": "Recheck the stage after the calls."
+    },
+    {
+      "at": "13EBED",
+      "width": 3,
+      "bank": "04",
+      "target": "04D8D5",
+      "use": "13EBEC",
+      "meaning": "Check the player's low seven health bits."
+    },
+    {
+      "at": "13EBF1",
+      "width": 3,
+      "bank": "02",
+      "target": "02DF64",
+      "use": "13EBF0",
+      "meaning": "Restore the saved receiver if the recovery countdown expires."
+    },
+    {
+      "at": "13EC15",
+      "width": 2,
+      "bank": "13",
+      "target": "13EC7F",
+      "use": "13EC14",
+      "meaning": "Identify weapon IDs $0E and $17."
+    },
+    {
+      "at": "13EC24",
+      "width": 2,
+      "bank": "13",
+      "target": "13EC7F",
+      "use": "13EC23",
+      "meaning": "Test the same weapon IDs."
+    },
+    {
+      "at": "13ED4D",
+      "width": 2,
+      "bank": "13",
+      "target": "13F0D3",
+      "use": "13ED4C",
+      "meaning": "Attempt effects in both directions."
+    },
+    {
+      "at": "13EDB1",
+      "width": 2,
+      "bank": "13",
+      "target": "13F170",
+      "use": "13EDB0",
+      "meaning": "Attempt one child allocation."
+    },
+    {
+      "at": "13EE17",
+      "width": 2,
+      "bank": "13",
+      "target": "13F181",
+      "use": "13EE16",
+      "meaning": "Attempt form 2 indices 2, 1, 0."
+    },
+    {
+      "at": "13EE4E",
+      "width": 2,
+      "bank": "13",
+      "target": "13F1A0",
+      "use": "13EE4D",
+      "meaning": "Attempt form 4 indices 2, 1, 0."
+    },
+    {
+      "at": "13EE83",
+      "width": 2,
+      "bank": "13",
+      "target": "13F151",
+      "use": "13EE82",
+      "meaning": "Attempt form 6 indices 1 and 0."
+    },
+    {
+      "at": "13EF63",
+      "width": 2,
+      "bank": "13",
+      "target": "13F1F9",
+      "use": "13EF62",
+      "meaning": "Attempt one small-effect slot."
+    },
+    {
+      "at": "13EF95",
+      "width": 2,
+      "bank": "13",
+      "target": "13F0FE",
+      "use": "13EF94",
+      "meaning": "Update attributes for the current tick."
+    },
+    {
+      "at": "13EFA6",
+      "width": 2,
+      "bank": "13",
+      "target": "13F117",
+      "use": "13EFA5",
+      "meaning": "Attempt up to two form-$0A projectiles."
+    },
+    {
+      "at": "13EFD1",
+      "width": 2,
+      "bank": "13",
+      "target": "13F0FE",
+      "use": "13EFD0",
+      "meaning": "Refresh attributes."
+    },
+    {
+      "at": "13EFF9",
+      "width": 2,
+      "bank": "13",
+      "target": "13F13F",
+      "use": "13EFF8",
+      "meaning": "Request a single form-8 child. Each 40-step group has a separate 41st boundary dispatch."
+    },
+    {
+      "at": "13F002",
+      "width": 2,
+      "bank": "13",
+      "target": "13F0FE",
+      "use": "13F001",
+      "meaning": "Refresh attributes."
+    },
+    {
+      "at": "13F028",
+      "width": 2,
+      "bank": "13",
+      "target": "13F0FE",
+      "use": "13F027",
+      "meaning": "Refresh attributes."
+    },
+    {
+      "at": "13F0AF",
+      "width": 3,
+      "bank": "02",
+      "target": "02E0BA",
+      "use": "13F0AE",
+      "meaning": "Transfer to the common initializer with D still on this actor."
+    },
+    {
+      "at": "13F0B3",
+      "width": 3,
+      "bank": "02",
+      "target": "02E0E6",
+      "use": "13F0B2",
+      "meaning": "The shared service advances +$3A on completion."
+    },
+    {
+      "at": "13F0B7",
+      "width": 3,
+      "bank": "04",
+      "target": "04D8CF",
+      "use": "13F0B6",
+      "meaning": "Compare the stage again, including on the already-cleared shortcut."
+    },
+    {
+      "at": "13F11A",
+      "width": 3,
+      "bank": "02",
+      "target": "02D8DE",
+      "use": "13F119",
+      "meaning": "Request a projectile slot with 16-bit X."
+    },
+    {
+      "at": "13F120",
+      "width": 2,
+      "bank": "13",
+      "target": "13F1BF",
+      "use": "13F11F",
+      "meaning": "Initialize common projectile fields."
+    },
+    {
+      "at": "13F12B",
+      "width": 3,
+      "bank": "02",
+      "target": "02D8DE",
+      "use": "13F12A",
+      "meaning": "Search for a separate slot."
+    },
+    {
+      "at": "13F131",
+      "width": 2,
+      "bank": "13",
+      "target": "13F1BF",
+      "use": "13F130",
+      "meaning": "Initialize the second child."
+    },
+    {
+      "at": "13F142",
+      "width": 3,
+      "bank": "02",
+      "target": "02D8DE",
+      "use": "13F141",
+      "meaning": "Search the projectile pool."
+    },
+    {
+      "at": "13F148",
+      "width": 2,
+      "bank": "13",
+      "target": "13F1BF",
+      "use": "13F147",
+      "meaning": "Initialize the child."
+    },
+    {
+      "at": "13F158",
+      "width": 3,
+      "bank": "02",
+      "target": "02D8DE",
+      "use": "13F157",
+      "meaning": "Search for each child independently."
+    },
+    {
+      "at": "13F15E",
+      "width": 2,
+      "bank": "13",
+      "target": "13F1BF",
+      "use": "13F15D",
+      "meaning": "Initialize the common fields."
+    },
+    {
+      "at": "13F173",
+      "width": 3,
+      "bank": "02",
+      "target": "02D8DE",
+      "use": "13F172",
+      "meaning": "Search the same projectile pool."
+    },
+    {
+      "at": "13F179",
+      "width": 2,
+      "bank": "13",
+      "target": "13F1BF",
+      "use": "13F178",
+      "meaning": "Initialize a successful child."
+    },
+    {
+      "at": "13F188",
+      "width": 3,
+      "bank": "02",
+      "target": "02D8DE",
+      "use": "13F187",
+      "meaning": "Request a projectile slot."
+    },
+    {
+      "at": "13F18E",
+      "width": 2,
+      "bank": "13",
+      "target": "13F1BF",
+      "use": "13F18D",
+      "meaning": "Initialize the common fields."
+    },
+    {
+      "at": "13F1A7",
+      "width": 3,
+      "bank": "02",
+      "target": "02D8DE",
+      "use": "13F1A6",
+      "meaning": "Request the next slot."
+    },
+    {
+      "at": "13F1AD",
+      "width": 2,
+      "bank": "13",
+      "target": "13F1BF",
+      "use": "13F1AC",
+      "meaning": "Initialize the selected child."
+    },
+    {
+      "at": "13F202",
+      "width": 2,
+      "bank": "13",
+      "target": "13F20A",
+      "use": "13F201",
+      "meaning": "Initialize the effect."
+    },
+    {
+      "at": "08B0BB",
+      "width": 2,
+      "bank": "08",
+      "target": "08B03B",
+      "use": "08B0B8",
+      "meaning": "Second-volley child step $00. Outbound volley contact distinguishes a wall from a floor."
+    },
+    {
+      "at": "08B0BD",
+      "width": 2,
+      "bank": "08",
+      "target": "08B0BF",
+      "use": "08B0B8",
+      "meaning": "Second-volley child step $02. Publish the second signal after reaching the wall."
+    }
+  ],
+  "gaps": [
+    "Static ROM and source comparison only. The placements do not establish live room admission, actor scheduling, collision correction, marker timing, available slots, encounter completion or whole-scene parity.",
+    "VoltCatfishControl accepts Rematch and PlayerState. The inspected VoltCatfish.OnThink input initializer leaves both at their defaults and models TransitionBusy with the player's landing state. The native gates read stage $1FAE, player state $09DA and transfer byte $0040 separately. No claim about a separate rematch host follows from this comparison.",
+    "The host's skipped branch ends the introduction, notifies defeat and schedules removal. The ROM's normal skip also writes $FF to $1FC0 and increments $1F36. Equivalence of persistence and callbacks outside the inspected code remains open.",
+    "The native volley consumes a release latch before trying to allocate. The C# model uses the first tick of the flag. The reviewed path supplies no timeout to replace missing acknowledgements. Which partial-allocation cases recover in gameplay was not tested.",
+    "Absolute metadata and body pointers assume the usual data bank $06. Control tables use the program bank. Shared services are summarized at their callers, with the receiver return flags interpreted using the existing contact review. The shared defeat effect's completion time and secondary mode entry conditions were not traced."
+  ]
+}

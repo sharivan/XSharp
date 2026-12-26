@@ -1,0 +1,659 @@
+{
+  "id": "x3-pool-f527-3a",
+  "game": "X3",
+  "title": "Doppler III rematch hub, completed pad map updates",
+  "summary": "Seven type 1 IDs $3A..$40 share one controller. Only $40 is statically placed, stage $0C index 21 at $3C:F917, parameter zero, (896,1088). It iterates all eight rematch bits once, applies patch 0 at each completed pad and retires. The coordinate pairs exactly match the eight independent type 0 ID $0D records ordered by subtype. Each matching bit requests three vertical five-cell runs. Reuse should model a shared completion byte, up to eight map updates per activation and the separate pad contact checks.",
+  "sources": [
+    "docs/parity/native-code/x3/x3-additional-checkpoints-12.md",
+    "docs/parity/native-code/x3/x3-event-dispatch.md",
+    "docs/parity/native-code/x3/x3-fortress-boss.md",
+    "docs/parity/native-code/x3/x3-actor-hanging-rock.md",
+    "EnemyExtractor/RomImage.cs"
+  ],
+  "blocks": [
+    {
+      "at": "80DB17",
+      "m": 8,
+      "x": 8,
+      "count": 4,
+      "role": "Slot dispatch",
+      "notes": {
+        "80DB1B": "Double +0A and select the program-bank word."
+      }
+    },
+    {
+      "at": "80DB3E",
+      "m": 8,
+      "x": 8,
+      "count": 4,
+      "role": "Slot dispatch",
+      "notes": {
+        "80DB42": "Double +0A and select the program-bank word."
+      }
+    },
+    {
+      "at": "80F6C2",
+      "m": 8,
+      "x": 8,
+      "count": 2,
+      "role": "Bank $80 veneer",
+      "notes": {
+        "80F6C2": "Return from a long call before the local RTS."
+      }
+    },
+    {
+      "at": "80DA16",
+      "m": 8,
+      "x": 8,
+      "count": 4,
+      "role": "Choose restricted sweep",
+      "notes": {
+        "80DA19": "If $1F29 is zero use normal sweep, otherwise dispatch only negative activity bytes."
+      }
+    },
+    {
+      "at": "80DA20",
+      "m": 8,
+      "x": 8,
+      "count": 1,
+      "role": "Choose normal sweep",
+      "notes": {
+        "80DA20": "Use all occupied slots."
+      }
+    },
+    {
+      "at": "80DF2B",
+      "m": 16,
+      "x": 16,
+      "count": 11,
+      "role": "Stage event admission",
+      "notes": {
+        "80DF31": "Switch to stage data bank $3C.",
+        "80DF36": "The low header nibble selects a pool. Type 1 gives offset 2.",
+        "80DF3B": "Call allocator with wide indexes. It returns narrow A."
+      }
+    },
+    {
+      "at": "80DF3F",
+      "m": 8,
+      "x": 16,
+      "count": 32,
+      "role": "On allocation success",
+      "notes": {
+        "80DF3F": "Nonzero skips the marker and all payload stores.",
+        "80DF4A": "Mark source row before populating the slot.",
+        "80DF5F": "Copy ID from source +3.",
+        "80DF70": "Keep the low 13 coordinate bits.",
+        "80DF75": "Make +00 equal 1. This does not qualify for the restricted sweep."
+      }
+    },
+    {
+      "at": "02D859",
+      "m": 16,
+      "x": 16,
+      "count": 13,
+      "role": "Scan short slots",
+      "notes": {
+        "02D85E": "Require an entire zero leading word.",
+        "02D869": "Step by $20 through $1818..$1CF8.",
+        "02D870": "Return A=1 when full."
+      }
+    },
+    {
+      "at": "80DB07",
+      "m": 8,
+      "x": 8,
+      "count": 8,
+      "role": "Normal 32-byte slot sweep",
+      "notes": {
+        "80DB09": "Set D to $1818 for first of 40 slots.",
+        "80DB11": "Skip inactive slots.",
+        "80DB15": "Clear bit 7 in +0E before dispatch."
+      }
+    },
+    {
+      "at": "80DB1E",
+      "m": 8,
+      "x": 8,
+      "count": 7,
+      "role": "Advance normal sweep",
+      "notes": {
+        "80DB24": "Stop before $1D18, restoring both registers to byte width."
+      }
+    },
+    {
+      "at": "80DB2C",
+      "m": 8,
+      "x": 8,
+      "count": 9,
+      "role": "Alternate sweep",
+      "notes": {
+        "80DB38": "Here only negative +00 runs the controller. Other nonzero slots take the +0E test instead."
+      }
+    },
+    {
+      "at": "80DB45",
+      "m": 8,
+      "x": 8,
+      "count": 1,
+      "role": "Skip alternate fallback",
+      "notes": {
+        "80DB45": "Dispatched slots advance directly."
+      }
+    },
+    {
+      "at": "80DB47",
+      "m": 8,
+      "x": 8,
+      "count": 10,
+      "role": "Alternate fallback and advance",
+      "notes": {
+        "80DB49": "If +0E is negative, submit through $02:D636.",
+        "80DB55": "Use the same exclusive limit and stride."
+      }
+    },
+    {
+      "at": "01ED50",
+      "m": 8,
+      "x": 8,
+      "count": 23,
+      "role": "Apply a patch at each completed rematch pad",
+      "notes": {
+        "01ED52": "Load the next one-hot mask from $06:D84A.",
+        "01ED55": "Test $1FDA without changing it.",
+        "01ED5A": "Preserve byte loop index while selecting a four-byte coordinate pair.",
+        "01ED64": "Set absolute origin X, then Y at $002E.",
+        "01ED71": "Pass patch selector 0. The callee restores processor status, so PLX pops one byte.",
+        "01ED77": "Visit all eight bits independently.",
+        "01ED7D": "Retire unconditionally even when the mask was zero."
+      }
+    },
+    {
+      "at": "02D928",
+      "m": 8,
+      "x": 8,
+      "count": 6,
+      "role": "Free short slot",
+      "notes": {
+        "02D92A": "Clear three words starting at +00, +02 and +0E, leaving the old ID and coordinates."
+      }
+    },
+    {
+      "at": "01EBF8",
+      "m": 8,
+      "x": 8,
+      "count": 3,
+      "role": "Related type 0 pad initialization",
+      "notes": {
+        "01EBFB": "A completed pad takes the removal path. The type 1 patcher tests the same byte."
+      }
+    },
+    {
+      "at": "01EC10",
+      "m": 8,
+      "x": 8,
+      "count": 25,
+      "role": "Related pad contact",
+      "notes": {
+        "01EC13": "Completed pads skip activation before the player overlap test.",
+        "01EC1F": "Compare against player slot $09D8 using a wide index.",
+        "01EC3D": "For an admitted pad, copy pad position to player X and Y."
+      }
+    },
+    {
+      "at": "02C411",
+      "m": 8,
+      "x": 8,
+      "count": 32,
+      "role": "Map command lookup",
+      "notes": {
+        "02C418": "Double the selector in byte mode.",
+        "02C41F": "Install DBR $05 and clear direct page for scratch access.",
+        "02C42F": "Add stage directory offset to twice the selector.",
+        "02C433": "Load a same-bank command pointer.",
+        "02C44B": "A zero initial word exits."
+      }
+    },
+    {
+      "at": "02C44E",
+      "m": 16,
+      "x": 16,
+      "count": 51,
+      "role": "Decode patch runs",
+      "notes": {
+        "02C44F": "The first command byte is odd for this stage and selector, retaining the first layer.",
+        "02C475": "Zero in the low seven bits ends the list.",
+        "02C47A": "Bit zero selects the axis. Remaining six bits give length.",
+        "02C496": "Add run-relative X to origin and likewise for Y.",
+        "02C4A8": "Source displacement is relative to the command start.",
+        "02C4B3": "Resolve a cell location for the first layer."
+      }
+    },
+    {
+      "at": "02C4B9",
+      "m": 16,
+      "x": 16,
+      "count": 23,
+      "role": "Apply map changes",
+      "notes": {
+        "02C4B9": "Second-layer address resolver, bypassed by this record.",
+        "02C4C4": "Write one word to the map at the computed byte index.",
+        "02C4D6": "Increment the selected axis by 16.",
+        "02C4DE": "Loop to compute the next cell while count remains.",
+        "02C4E8": "Continue to next descriptor."
+      }
+    },
+    {
+      "at": "02C4EB",
+      "m": 16,
+      "x": 16,
+      "count": 3,
+      "role": "Restore context",
+      "notes": {
+        "02C4ED": "Restore saved flags after restoring DBR and direct page."
+      }
+    },
+    {
+      "at": "02C4EE",
+      "m": 8,
+      "x": 8,
+      "count": 1,
+      "role": "Return to loop",
+      "notes": {
+        "02C4EE": "The $01:ED71 caller entered with byte A and X."
+      }
+    }
+  ],
+  "fields": [
+    {
+      "base": "Type 1 slot at D",
+      "offset": "+$00",
+      "size": 1,
+      "refs": [
+        "80DB0F",
+        "80DB34",
+        "02D92A"
+      ],
+      "meaning": "Active byte. The alternate pass requires bit 7 for a full update."
+    },
+    {
+      "base": "Type 1 slot at D",
+      "offset": "+$01",
+      "size": 1,
+      "refs": [
+        "02D92A"
+      ],
+      "meaning": "State byte cleared on release. The patcher has no state dispatch."
+    },
+    {
+      "base": "Type 1 slot at D",
+      "offset": "+$02",
+      "size": 2,
+      "refs": [
+        "02D92C"
+      ],
+      "meaning": "Local state word cleared on release."
+    },
+    {
+      "base": "Type 1 slot at D",
+      "offset": "+$0A",
+      "size": 1,
+      "refs": [
+        "80DB17",
+        "80DB3E"
+      ],
+      "meaning": "Selector doubled as a byte. IDs $3A through $40 share the same bridge."
+    },
+    {
+      "base": "Type 1 slot at D",
+      "offset": "+$0E",
+      "size": 2,
+      "refs": [
+        "80DB15",
+        "80DB47",
+        "02D92E"
+      ],
+      "meaning": "Dispatch clears bit 7. Retirement clears this word."
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "+$1FDA",
+      "size": 1,
+      "refs": [
+        "01ED55",
+        "01EBF8",
+        "01EC10"
+      ],
+      "meaning": "Completion bits for one-based pad subtypes 1 to 8. The patch loop reads each bit independently."
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "+$002C",
+      "size": 2,
+      "refs": [
+        "01ED64",
+        "02C496"
+      ],
+      "meaning": "Absolute X origin. The interpreter installs D=0 before reading this."
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "+$002E",
+      "size": 2,
+      "refs": [
+        "01ED6A",
+        "02C49F"
+      ],
+      "meaning": "Absolute Y origin for all three runs."
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "+$1FAE",
+      "size": 1,
+      "refs": [
+        "02C426",
+        "02C429"
+      ],
+      "meaning": "Stage index isolated from the neighboring byte for directory lookup."
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "+$0020",
+      "size": 2,
+      "refs": [
+        "02C436",
+        "02C4A8"
+      ],
+      "meaning": "Command address in bank $05. Source displacements use this base."
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "+$0024",
+      "size": 2,
+      "refs": [
+        "02C4AA",
+        "02C4C2"
+      ],
+      "meaning": "Current bank $05 map-word source."
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "+$000A",
+      "size": 2,
+      "refs": [
+        "02C488",
+        "02C4DC"
+      ],
+      "meaning": "Remaining cells in a run."
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "+$1FEA",
+      "size": 2,
+      "refs": [
+        "02C470",
+        "02C480",
+        "02C4D0"
+      ],
+      "meaning": "Axis offset into the coordinate pair at $0000. Value 2 advances Y."
+    },
+    {
+      "base": "ROM bank $06",
+      "offset": "+$D84A",
+      "size": 8,
+      "refs": [
+        "01ED52"
+      ],
+      "meaning": "One-hot masks in ascending bit order, from $01 through $80."
+    },
+    {
+      "base": "ROM bank $06",
+      "offset": "+$D882",
+      "size": 32,
+      "refs": [
+        "01ED61",
+        "01ED67"
+      ],
+      "meaning": "Eight X,Y word pairs in pad subtype order. Decimal coordinates are (584,1186), (744,1138), (1032,1138), (1192,1186), (664,1298), (808,1330), (968,1330), (1112,1298)."
+    },
+    {
+      "base": "ROM bank $05",
+      "offset": "+$E751",
+      "size": 2,
+      "refs": [
+        "02C42F"
+      ],
+      "meaning": "Stage $0C directory displacement $00AA. Selector zero uses $E7E3."
+    },
+    {
+      "base": "ROM bank $05",
+      "offset": "+$F062",
+      "size": 23,
+      "refs": [
+        "02C473",
+        "02C496",
+        "02C49F",
+        "02C4A8"
+      ],
+      "meaning": "Header 1, three seven-byte runs then zero. Each $8B describes five vertical cells starting at Y-32 and X-16, X, X+16 respectively. Relative source offsets $27, $31 and $3B."
+    },
+    {
+      "base": "Type 1 slot at X",
+      "offset": "+$05",
+      "size": 2,
+      "refs": [
+        "80DF6B",
+        "80DF72"
+      ],
+      "meaning": "Source X, 13 bits. The patch loop does not use this coordinate."
+    },
+    {
+      "base": "Type 1 slot at X",
+      "offset": "+$08",
+      "size": 2,
+      "refs": [
+        "80DF53",
+        "80DF59"
+      ],
+      "meaning": "Source Y, copied intact and likewise ignored by the loop."
+    },
+    {
+      "base": "Type 1 slot at X",
+      "offset": "+$0B",
+      "size": 1,
+      "refs": [
+        "80DF65"
+      ],
+      "meaning": "Raw parameter copied from source +4, zero for the verified placement."
+    },
+    {
+      "base": "Type 1 slot at X",
+      "offset": "+$0C",
+      "size": 2,
+      "refs": [
+        "80DF7C"
+      ],
+      "meaning": "Source marker offset in bank $7E. The short release leaves it untouched."
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "+$1F29",
+      "size": 1,
+      "refs": [
+        "80DA16"
+      ],
+      "meaning": "Normal sweep for zero, restricted for nonzero."
+    }
+  ],
+  "pointers": [
+    {
+      "at": "80F59B",
+      "width": 2,
+      "bank": "80",
+      "use": "80DB1B",
+      "target": "80F6C2",
+      "meaning": "Word at byte displacement $74. Selector $3A."
+    },
+    {
+      "at": "80F59B",
+      "width": 2,
+      "bank": "80",
+      "use": "80DB42",
+      "target": "80F6C2",
+      "meaning": "Word at byte displacement $74. Selector $3A."
+    },
+    {
+      "at": "80F6C3",
+      "width": 3,
+      "target": "01ED50",
+      "use": "80F6C2",
+      "meaning": "Far transfer to the assigned controller"
+    },
+    {
+      "at": "80F59D",
+      "width": 2,
+      "bank": "80",
+      "use": "80DB1B",
+      "target": "80F6C2",
+      "meaning": "Word at byte displacement $76. Selector $3B."
+    },
+    {
+      "at": "80F59D",
+      "width": 2,
+      "bank": "80",
+      "use": "80DB42",
+      "target": "80F6C2",
+      "meaning": "Word at byte displacement $76. Selector $3B."
+    },
+    {
+      "at": "80F59F",
+      "width": 2,
+      "bank": "80",
+      "use": "80DB1B",
+      "target": "80F6C2",
+      "meaning": "Word at byte displacement $78. Selector $3C."
+    },
+    {
+      "at": "80F59F",
+      "width": 2,
+      "bank": "80",
+      "use": "80DB42",
+      "target": "80F6C2",
+      "meaning": "Word at byte displacement $78. Selector $3C."
+    },
+    {
+      "at": "80F5A1",
+      "width": 2,
+      "bank": "80",
+      "use": "80DB1B",
+      "target": "80F6C2",
+      "meaning": "Word at byte displacement $7A. Selector $3D."
+    },
+    {
+      "at": "80F5A1",
+      "width": 2,
+      "bank": "80",
+      "use": "80DB42",
+      "target": "80F6C2",
+      "meaning": "Word at byte displacement $7A. Selector $3D."
+    },
+    {
+      "at": "80F5A3",
+      "width": 2,
+      "bank": "80",
+      "use": "80DB1B",
+      "target": "80F6C2",
+      "meaning": "Word at byte displacement $7C. Selector $3E."
+    },
+    {
+      "at": "80F5A3",
+      "width": 2,
+      "bank": "80",
+      "use": "80DB42",
+      "target": "80F6C2",
+      "meaning": "Word at byte displacement $7C. Selector $3E."
+    },
+    {
+      "at": "80F5A5",
+      "width": 2,
+      "bank": "80",
+      "use": "80DB1B",
+      "target": "80F6C2",
+      "meaning": "Word at byte displacement $7E. Selector $3F."
+    },
+    {
+      "at": "80F5A5",
+      "width": 2,
+      "bank": "80",
+      "use": "80DB42",
+      "target": "80F6C2",
+      "meaning": "Word at byte displacement $7E. Selector $3F."
+    },
+    {
+      "at": "80F5A7",
+      "width": 2,
+      "bank": "80",
+      "use": "80DB1B",
+      "target": "80F6C2",
+      "meaning": "Word at byte displacement $80. Selector $40."
+    },
+    {
+      "at": "80F5A7",
+      "width": 2,
+      "bank": "80",
+      "use": "80DB42",
+      "target": "80F6C2",
+      "meaning": "Word at byte displacement $80. Selector $40."
+    },
+    {
+      "at": "05E7E3",
+      "width": 2,
+      "bank": "05",
+      "use": "02C433",
+      "target": "05F062",
+      "meaning": "Word at byte displacement $AA. Stage $0C selector zero. The displacement at $05:E751 is $00AA from $05:E739."
+    },
+    {
+      "at": "01ED72",
+      "width": 3,
+      "target": "02C411",
+      "use": "01ED71",
+      "meaning": "Invoke the patch interpreter once per selected bit"
+    },
+    {
+      "at": "01ED7E",
+      "width": 3,
+      "target": "02D928",
+      "use": "01ED7D",
+      "meaning": "Release this short slot without a second action"
+    },
+    {
+      "at": "80DA1C",
+      "width": 2,
+      "target": "80DB2C",
+      "use": "80DA1B",
+      "meaning": "Restricted sweep of 40 short slots",
+      "bank": "80"
+    },
+    {
+      "at": "80DA21",
+      "width": 2,
+      "target": "80DB07",
+      "use": "80DA20",
+      "meaning": "Normal sweep of 40 short slots",
+      "bank": "80"
+    },
+    {
+      "at": "80DF3C",
+      "width": 3,
+      "target": "02D832",
+      "use": "80DF3B",
+      "meaning": "Allocate according to the doubled type"
+    }
+  ],
+  "gaps": [
+    "The patch ID comes from the constant at $01:ED6F. The helper assumes DBR $06 for origin and mask tables. The interpreter explicitly switches to bank $05 and restores the caller context.",
+    "No static placements of $3A..$3F were found. Their shared words alone do not establish runtime use or a dynamic producer. On other stages patch 0 could select different data.",
+    "The captured evidence is static. Source admission, live hub reload order, overlaps, downstream display and collision effects and full managed parity have not been demonstrated."
+  ]
+}

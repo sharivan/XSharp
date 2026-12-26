@@ -1,0 +1,1240 @@
+{
+  "id": "x2-pool-f653-18",
+  "game": "X2",
+  "title": "Type 1 selector $18 watches the player and samples collision code $0E",
+  "summary": "X2 USA. Both small-object passes select $01:EE51 through the same bank $80 word and bridge. The thirteen stage event streams contain no direct type 1 selector $18 rows. An allocated instance first checks for a competing record with the same selector. A sole instance initializes and waits until its next dispatch before testing the map. It copies player X, rounds player Y to the nearest multiple of 16 with ties upward in numeric value, then samples eight pixels below that anchor. Exact collision code $0E enables the response. Three player states share one active branch. A continued match attempts an effect every fourth global tick. The stationary branch distinguishes entry, continuation and the end of a transition. Changes are detected from the last recorded player state, even when the previous map test failed. No stage-placement or player-action label is needed to reproduce these conditions. The child is type 1 $0C with parameter $83. It starts moving on its first dispatch with upward speed $00C0 and checks code $0D or $0E three pixels above its new position before consulting the dynamic line. A newly allocated lower slot must wait until the next normal sweep. A higher slot can run later in the same sweep. No parent address is stored. The raw stage tuple counts agree with the thirteen source-matched X2 packages.",
+  "sources": [
+    "EnemyExtractor/RomImage.cs",
+    "docs/physics-small-object-phase.md",
+    "XSharpShared/Engine/Parity/X2SceneMemory.cs",
+    "docs/parity/x2-item-tracer/README.md",
+    "docs/parity/x2-bubble-splash/README.md",
+    "MegaEDXCore/Research/mmx2-usa-runtime.json",
+    "tools/parity/extract_native_event_handlers.py",
+    "docs/physics.md"
+  ],
+  "blocks": [
+    {
+      "at": "80CF2F",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "Choose the small-object pass.",
+      "notes": {
+        "80CF2F": "Read the type 1 mode selector in byte index mode.",
+        "80CF32": "Zero selects normal iteration.",
+        "80CF34": "Nonzero selects the restricted loop.",
+        "80CF37": "Rejoin scheduling after the type 1 phase."
+      }
+    },
+    {
+      "at": "80CF39",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Use the normal type 1 pass.",
+      "notes": {
+        "80CF39": "The main schedule reaches this call after camera processing and larger objects."
+      }
+    },
+    {
+      "at": "80D008",
+      "count": 12,
+      "m": 8,
+      "x": 8,
+      "role": "Select a small object in the normal pass.",
+      "notes": {
+        "80D008": "Use a word to install direct page.",
+        "80D00A": "First record starts at $1818.",
+        "80D00E": "Each iteration reestablishes M8/X8.",
+        "80D012": "An unallocated slot skips dispatch.",
+        "80D016": "Clear bit 7 of the previous camera flags.",
+        "80D018": "Read the selector in this pool.",
+        "80D01A": "Scale a byte ID by two for a program-bank word.",
+        "80D01C": "ID $18 selects $80:F683. The indexed call returns to $80:D01F."
+      }
+    },
+    {
+      "at": "80D01F",
+      "count": 7,
+      "m": 8,
+      "x": 8,
+      "role": "Advance through the normal pool.",
+      "notes": {
+        "80D01F": "Widen A and clear carry before reading the current direct page.",
+        "80D022": "Advance by $20 bytes.",
+        "80D028": "Stop at the exclusive upper bound $1D18 after forty records.",
+        "80D02A": "Normalize both widths at the loop exit."
+      }
+    },
+    {
+      "at": "80D02D",
+      "count": 13,
+      "m": 8,
+      "x": 8,
+      "role": "Run the restricted selection on the same slots.",
+      "notes": {
+        "80D02F": "The restricted pass also starts at $1818.",
+        "80D033": "Set byte A and indexes on each iteration.",
+        "80D037": "Skip empty slots.",
+        "80D039": "A positive status bypasses the handler. Only bit 7 set admits dispatch here.",
+        "80D03D": "Clear the high camera flag as on the normal path.",
+        "80D03F": "Read the same byte ID.",
+        "80D043": "Use the same $80:F683 word for selector $18 and return to $80:D046."
+      }
+    },
+    {
+      "at": "80D046",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Skip the camera-only fallback after dispatch.",
+      "notes": {
+        "80D046": "Proceed to the restricted stride calculation."
+      }
+    },
+    {
+      "at": "80D048",
+      "count": 10,
+      "m": 8,
+      "x": 8,
+      "role": "Keep only qualifying camera submissions when the controller is restricted.",
+      "notes": {
+        "80D048": "Read bit 7 of the existing camera flag.",
+        "80D04A": "A clear bit skips this pass entirely.",
+        "80D04C": "Use the type 1 camera service without running the handler.",
+        "80D050": "Widen A for the stride. No index register is used by this calculation.",
+        "80D053": "Advance by $20, matching the normal pass.",
+        "80D059": "Loop below the same exclusive bound.",
+        "80D05B": "Restore both widths to byte mode."
+      }
+    },
+    {
+      "at": "80F74F",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Call the selector $18 handler in bank 01.",
+      "notes": {
+        "80F74F": "Both pool calls establish M8/X8 and direct page at the current record.",
+        "80F753": "Bridge the long return to either short return address in the scheduler."
+      }
+    },
+    {
+      "at": "01EE51",
+      "count": 6,
+      "m": 8,
+      "x": 8,
+      "role": "Reject a duplicate at initialization.",
+      "notes": {
+        "01EE51": "Use +$01 as a zero versus nonzero latch.",
+        "01EE53": "Any nonzero value bypasses enumeration.",
+        "01EE55": "Collect active records with matching ID, excluding this direct page from the returned byte count.",
+        "01EE59": "Y is twice the number of other matching slots, at most 78.",
+        "01EE5A": "Proceed only if no other record matched.",
+        "01EE5C": "Tail-call $00:DB5C to clear the current slot. This path leaves the placement marker untouched."
+      }
+    },
+    {
+      "at": "01EE60",
+      "count": 11,
+      "m": 8,
+      "x": 8,
+      "role": "Initialize a unique instance.",
+      "notes": {
+        "01EE60": "Set the latch to one.",
+        "01EE66": "Use the resource byte at $7F:8229.",
+        "01EE68": "Select priority offset zero.",
+        "01EE6C": "Seed previous player state with $FF to force a transition on the first supported state.",
+        "01EE70": "Set program group $2B.",
+        "01EE74": "Start sequence three. The service restores DB and status at $08:C6D8..C6DA.",
+        "01EE78": "Return without position sampling or camera submission on this pass."
+      }
+    },
+    {
+      "at": "01EE79",
+      "count": 16,
+      "m": 8,
+      "x": 8,
+      "role": "Sample the map while borrowing two bytes beyond the current slot.",
+      "notes": {
+        "01EE79": "Set word A and clear carry. X remains eight bits.",
+        "01EE7E": "Copy the player integer X word, leaving the slot fraction untouched.",
+        "01EE83": "Add eight with the carry cleared at entry.",
+        "01EE86": "Round down this biased Y to a multiple of sixteen.",
+        "01EE89": "Save that integer Y as the local anchor.",
+        "01EE8B": "Read the word at D+$29. The slot stride is only $20.",
+        "01EE8D": "Keep the original neighboring bytes on the stack.",
+        "01EE91": "Supply signed offsets X=0 and Y=+8 in consecutive bytes.",
+        "01EE93": "The collision reader preserves M16/X8 and direct page. It returns a zero-extended map attribute.",
+        "01EE97": "Save the low result in byte X.",
+        "01EE99": "Restore both borrowed bytes before branching on the map result.",
+        "01EE9B": "Restore byte A for the player-state comparisons."
+      }
+    },
+    {
+      "at": "01EE9D",
+      "count": 8,
+      "m": 8,
+      "x": 8,
+      "role": "Require code $0E and detect state $04.",
+      "notes": {
+        "01EE9D": "Compare the entire byte. There is no six-bit mask.",
+        "01EE9F": "A different value bypasses program updates and submission, but still records player state.",
+        "01EEA6": "Try the second supported state.",
+        "01EEAA": "An unchanged state takes the repeated branch.",
+        "01EEAC": "A transition restarts sequence three."
+      }
+    },
+    {
+      "at": "01EEAE",
+      "count": 6,
+      "m": 8,
+      "x": 8,
+      "role": "Detect state $02.",
+      "notes": {
+        "01EEB3": "Try the third state when unequal.",
+        "01EEB7": "Continue only when the cached byte is also $02.",
+        "01EEB9": "Changing between supported states is still a transition."
+      }
+    },
+    {
+      "at": "01EEBB",
+      "count": 6,
+      "m": 8,
+      "x": 8,
+      "role": "Detect state $14.",
+      "notes": {
+        "01EEC0": "The remaining supported case is zero.",
+        "01EEC4": "An unchanged $14 can emit a child.",
+        "01EEC6": "Otherwise start sequence three without emitting."
+      }
+    },
+    {
+      "at": "01EEC8",
+      "count": 10,
+      "m": 8,
+      "x": 8,
+      "role": "Separate stationary transitions from unsupported player states.",
+      "notes": {
+        "01EECB": "Any remaining nonzero player state skips camera and program processing.",
+        "01EECF": "A transition to zero starts sequence five.",
+        "01EED5": "Repeated zero checks the transition marker if the local phase is four.",
+        "01EED9": "Other phases with nonzero +$03 only advance the program.",
+        "01EEDB": "A cleared +$03 starts sequence four."
+      }
+    },
+    {
+      "at": "01EEDD",
+      "count": 9,
+      "m": 8,
+      "x": 8,
+      "role": "Synchronize facing, conditionally submit and always update history.",
+      "notes": {
+        "01EEDF": "Read player attribute bit 6 into the overflow flag.",
+        "01EEE2": "Keep $25 when clear.",
+        "01EEE6": "Use $65 when set. No other player bits are copied.",
+        "01EEE8": "Run the type 1 camera test. Its accepted and rejected paths return in byte mode here.",
+        "01EEEC": "Map misses and unsupported states jump directly here.",
+        "01EEEF": "Commit the current player state even after a skipped update."
+      }
+    },
+    {
+      "at": "01EEF2",
+      "count": 5,
+      "m": 8,
+      "x": 8,
+      "role": "Begin the stationary continuation.",
+      "notes": {
+        "01EEF2": "Set the local phase to zero.",
+        "01EEF4": "Increment the activity byte.",
+        "01EEF8": "Initialize sequence four.",
+        "01EEFC": "Join the facing and camera path."
+      }
+    },
+    {
+      "at": "01EEFE",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Advance an existing stationary continuation.",
+      "notes": {
+        "01EEFE": "Advance the program through its timer. Status and data bank are preserved.",
+        "01EF02": "Join facing and camera processing."
+      }
+    },
+    {
+      "at": "01EF04",
+      "count": 6,
+      "m": 8,
+      "x": 8,
+      "role": "Enter any of the three active player states.",
+      "notes": {
+        "01EF06": "Set local phase two.",
+        "01EF08": "Increment the activity byte without normalizing or saturating it.",
+        "01EF0C": "Restart sequence three. This path never attempts a child.",
+        "01EF10": "Join facing and camera processing."
+      }
+    },
+    {
+      "at": "01EF12",
+      "count": 6,
+      "m": 8,
+      "x": 8,
+      "role": "Continue an unchanged active player state.",
+      "notes": {
+        "01EF12": "Use global tick timing, independent of the program timer.",
+        "01EF17": "Nonzero low two bits skip only the child attempt.",
+        "01EF19": "Try a small effect even when the main object is outside the camera rectangle.",
+        "01EF1C": "Advance the parent program whether or not allocation succeeded.",
+        "01EF20": "Apply facing and camera processing last."
+      }
+    },
+    {
+      "at": "01EF22",
+      "count": 6,
+      "m": 8,
+      "x": 8,
+      "role": "Enter player state zero.",
+      "notes": {
+        "01EF24": "Local phase four watches the current transition.",
+        "01EF26": "Count another transition.",
+        "01EF2A": "Initialize sequence five.",
+        "01EF2E": "Rejoin the common tail."
+      }
+    },
+    {
+      "at": "01EF30",
+      "count": 6,
+      "m": 8,
+      "x": 8,
+      "role": "Test the transition marker before advancing.",
+      "notes": {
+        "01EF32": "A clear high bit keeps phase four.",
+        "01EF34": "A set high bit clears phase.",
+        "01EF36": "Reset the activity byte. A subsequent stationary pass can start sequence four.",
+        "01EF38": "Advance even if the marker reset the phase.",
+        "01EF3C": "Return through the normal submission path."
+      }
+    },
+    {
+      "at": "01EF3E",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Claim a child slot.",
+      "notes": {
+        "01EF3E": "$00:DA97 searches for a free word from $1818 in $20-byte steps and returns M8/X16 on both outcomes."
+      }
+    },
+    {
+      "at": "01EF42",
+      "count": 7,
+      "m": 8,
+      "x": 16,
+      "role": "Check allocation before any writes or random draw.",
+      "notes": {
+        "01EF42": "Failure leaves the pool and generator untouched and restores byte X.",
+        "01EF44": "A found slot has an all-zero first word. Increment only its low status byte.",
+        "01EF49": "Choose selector $0C in the same type 1 pool.",
+        "01EF4E": "Pass the full parameter byte $83.",
+        "01EF51": "Set word A and clear carry for the Y offset."
+      }
+    },
+    {
+      "at": "01EF53",
+      "count": 13,
+      "m": 16,
+      "x": 16,
+      "role": "Place the child at a fixed vertical and randomized horizontal offset.",
+      "notes": {
+        "01EF55": "Add sixteen to the rounded anchor.",
+        "01EF58": "Write the whole child Y, leaving its fractional byte untouched.",
+        "01EF5B": "The random service at $08:CB42 restores M16/X16 and does not replace the slot address in X.",
+        "01EF5F": "Take the four low result bits.",
+        "01EF62": "Save the draw in the absolute scratch word at $0000.",
+        "01EF68": "Subtract eight from the parent X.",
+        "01EF6C": "Add zero through fifteen with cleared carry.",
+        "01EF6F": "Write whole X in the range parent X minus eight through parent X plus seven.",
+        "01EF72": "Restore byte A on success."
+      }
+    },
+    {
+      "at": "01EF74",
+      "count": 2,
+      "m": 8,
+      "x": 16,
+      "role": "Rejoin the active branch after the effect attempt.",
+      "notes": {
+        "01EF74": "Both success and failure have M8/X16 here. Restore byte X before RTS."
+      }
+    },
+    {
+      "at": "08DEB4",
+      "count": 26,
+      "m": 8,
+      "x": 8,
+      "role": "Count other live records with the same ID.",
+      "notes": {
+        "08DEB4": "Use word A and both word indexes for the scan.",
+        "08DEB6": "Y is a result-list byte offset.",
+        "08DEBC": "Check the entire first word, unlike the dispatch which tests only the status byte.",
+        "08DEBF": "Skip free records.",
+        "08DEC3": "Read the candidate ID in byte mode.",
+        "08DEC6": "Compare to +$0A at the current direct page.",
+        "08DECA": "REP widened A without overwriting the equality result.",
+        "08DECD": "Write the candidate address to the scratch list before checking for self.",
+        "08DED1": "Keep the current direct-page address in absolute scratch $002C.",
+        "08DED7": "The current slot does not increment the returned length.",
+        "08DED9": "Add two bytes per other matching address.",
+        "08DEDD": "Advance to the next small-object slot.",
+        "08DEE4": "Continue below $1D18.",
+        "08DEE6": "Discard high index bytes and return the length in byte Y."
+      }
+    },
+    {
+      "at": "08CB5C",
+      "count": 2,
+      "m": 16,
+      "x": 8,
+      "role": "Bridge the local tile query.",
+      "notes": {
+        "08CB5C": "The caller has M16/X8, direct page is the small-object address.",
+        "08CB5F": "Return long with the zero-extended collision code in A."
+      }
+    },
+    {
+      "at": "08CB60",
+      "count": 10,
+      "m": 16,
+      "x": 8,
+      "role": "Convert the slot address to a word index.",
+      "notes": {
+        "08CB60": "Preserve direct page, caller X and status before changing widths.",
+        "08CB66": "Keep the old direct page in X.",
+        "08CB6A": "Use page zero for scratch.",
+        "08CB6D": "Enter the common offset reader with M8/X16."
+      }
+    },
+    {
+      "at": "08CB76",
+      "count": 32,
+      "m": 8,
+      "x": 16,
+      "role": "Build the signed-offset sample point.",
+      "notes": {
+        "08CB78": "Take the signed byte at original D+$29 for the X adjustment.",
+        "08CB7C": "Sign extend a negative X offset.",
+        "08CB7F": "Add the offset to integer X starting from the low byte.",
+        "08CB87": "Complete X with carry and sign extension.",
+        "08CB8B": "Use the next byte as signed Y offset.",
+        "08CB92": "Add it to integer Y.",
+        "08CB9E": "Finish the high Y byte.",
+        "08CBA7": "Cache the one-based X coordinate within the tile.",
+        "08CBAE": "Cache the corresponding Y coordinate.",
+        "08CBB0": "Set both registers to word mode for the map address."
+      }
+    },
+    {
+      "at": "08CBB2",
+      "count": 10,
+      "m": 16,
+      "x": 16,
+      "role": "Read the collision byte for that map word.",
+      "notes": {
+        "08CBB2": "Compute a byte index into $7E:2800.",
+        "08CBB5": "Load the two-byte map entry.",
+        "08CBB9": "Use that value directly as Y for the attribute lookup.",
+        "08CBBD": "Save the low address word from $09C2.",
+        "08CBC2": "The low byte of this second word supplies the bank from $09C4.",
+        "08CBC4": "Indirect long indexed access through scratch $10.",
+        "08CBC6": "Keep exactly one byte.",
+        "08CBC9": "Restore M16/X8 on this path."
+      }
+    },
+    {
+      "at": "08CBCA",
+      "count": 3,
+      "m": 16,
+      "x": 8,
+      "role": "Restore the saved slot context.",
+      "notes": {
+        "08CBCA": "Pop the byte X saved before widening.",
+        "08CBCB": "Restore the small-object direct page.",
+        "08CBCC": "Return through $08:CB5F."
+      }
+    },
+    {
+      "at": "08CC3C",
+      "count": 38,
+      "m": 16,
+      "x": 16,
+      "role": "Resolve the stage map offset for the sampled pixel.",
+      "notes": {
+        "08CC3F": "Build a long pointer to the $7E:E800 screen directory.",
+        "08CC48": "Select the Y tile row inside the screen.",
+        "08CC4C": "Scale by 32 bytes per row.",
+        "08CC56": "Convert X inside the screen to the even byte offset of a tile.",
+        "08CC5C": "Keep the combined intra-screen byte offset.",
+        "08CC61": "Take the low five bits of the screen X index.",
+        "08CC68": "Select the low five screen Y bits before scaling by 32.",
+        "08CC72": "Read the screen number from the directory.",
+        "08CC74": "Keep the low byte.",
+        "08CC79": "The preceding byte swap and this shift form 512 bytes per screen.",
+        "08CC7B": "Add the row and column byte offset.",
+        "08CC7D": "Return the final offset in word X."
+      }
+    },
+    {
+      "at": "00D859",
+      "count": 18,
+      "m": 8,
+      "x": 8,
+      "role": "Perform type 1 camera rejection.",
+      "notes": {
+        "00D85E": "Compute anchor X relative to camera left.",
+        "00D868": "Horizontal range is -32 to 287 in ordinary signed coordinates.",
+        "00D86D": "Compute rounded anchor Y relative to camera top.",
+        "00D877": "Vertical range is -16 to 239. The accepted path still has word A.",
+        "00D87B": "Write zero on rejection. There is no slot retirement in this routine."
+      }
+    },
+    {
+      "at": "00D87E",
+      "count": 8,
+      "m": 16,
+      "x": 8,
+      "role": "Mark and submit accepted records.",
+      "notes": {
+        "00D87E": "The preceding branch enters with M16/X8.",
+        "00D882": "Set camera flags $81 before the capacity test.",
+        "00D886": "Load the byte priority offset.",
+        "00D88C": "The assigned controller selects zero. Other priority offsets belong to shared service paths."
+      }
+    },
+    {
+      "at": "00D8B0",
+      "count": 11,
+      "m": 8,
+      "x": 8,
+      "role": "Append the direct-page word for priority zero.",
+      "notes": {
+        "00D8B0": "Queue length in slots.",
+        "00D8B5": "A full queue of 32 suppresses only the append.",
+        "00D8BC": "Store current direct page at $0740 plus twice the count.",
+        "00D8C1": "Increase count only on success.",
+        "00D8C4": "Return with M8/X8 in both cases."
+      }
+    },
+    {
+      "at": "80F717",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Route the emitted child by its own selector.",
+      "notes": {
+        "80F717": "ID $0C in the same type 1 pool calls $01:EB6A.",
+        "80F71B": "Return to the type 1 iterator."
+      }
+    },
+    {
+      "at": "01EB6A",
+      "count": 20,
+      "m": 8,
+      "x": 8,
+      "role": "Decode the parameter bits supplied to the child.",
+      "notes": {
+        "01EB6C": "A nonzero initialization latch goes straight to the program update.",
+        "01EB6E": "Mark initialized.",
+        "01EB74": "Store the first mapping byte.",
+        "01EB7A": "Store the paired attribute byte.",
+        "01EB7E": "Use group $1A.",
+        "01EB82": "For parameter $83 the seven low bits select sequence three.",
+        "01EB84": "Initialize the program with that sequence.",
+        "01EB88": "Use priority zero.",
+        "01EB8E": "Bit 1 set selects the moving branch.",
+        "01EB90": "Clear the two private bytes.",
+        "01EB96": "Bit 7 set bypasses the alternate speed choices for nonnegative parameters."
+      }
+    },
+    {
+      "at": "01EB98",
+      "count": 5,
+      "m": 8,
+      "x": 8,
+      "role": "Alternate speed for an odd nonnegative parameter.",
+      "notes": {
+        "01EB98": "Move the low bit into carry.",
+        "01EB9B": "A clear bit selects the faster alternative.",
+        "01EB9D": "Otherwise choose $0140.",
+        "01EBA0": "Join the shared speed store."
+      }
+    },
+    {
+      "at": "01EBA2",
+      "count": 2,
+      "m": 16,
+      "x": 8,
+      "role": "Alternate speed for an even nonnegative parameter.",
+      "notes": {
+        "01EBA2": "Use $0200.",
+        "01EBA5": "Join the shared speed store."
+      }
+    },
+    {
+      "at": "01EBA7",
+      "count": 6,
+      "m": 8,
+      "x": 8,
+      "role": "Arm a moving child with the supplied $83 parameter.",
+      "notes": {
+        "01EBA9": "Bit 7 gives the slower positive Y speed $00C0.",
+        "01EBAC": "Store the selected word for all three paths.",
+        "01EBAE": "Clear X speed.",
+        "01EBB2": "Start motion during the initialization pass."
+      }
+    },
+    {
+      "at": "01EBB4",
+      "count": 13,
+      "m": 8,
+      "x": 8,
+      "role": "Advance the child program and separate the nonmoving alternative.",
+      "notes": {
+        "01EBB4": "Advance the program on subsequent updates.",
+        "01EBBC": "Bit 1 of $83 selects motion.",
+        "01EBC3": "For the nonmoving alternative only, a nonzero shared line replaces Y.",
+        "01EBCB": "A clear high program bit continues to camera submission.",
+        "01EBCF": "Otherwise clear the child slot."
+      }
+    },
+    {
+      "at": "01EBD3",
+      "count": 14,
+      "m": 8,
+      "x": 8,
+      "role": "Move the emitted child and check whether it can persist.",
+      "notes": {
+        "01EBD3": "Subtract signed Y speed from fixed-point Y. The program-initialization branch enters here on the first call.",
+        "01EBD7": "Sample the collision code three pixels above the new integer origin.",
+        "01EBDC": "Code $0D permits the child to continue.",
+        "01EBE0": "Code $0E also permits it.",
+        "01EBE7": "Other codes require a nonzero shared line at $1F40.",
+        "01EBE9": "Compare that line against child Y as unsigned words.",
+        "01EBED": "An absent line or exact equality releases the slot.",
+        "01EBEF": "Only child Y strictly greater than the line passes this fallback.",
+        "01EBF1": "Clear the child slot without releasing a placement marker."
+      }
+    },
+    {
+      "at": "01EBF5",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "Require child camera acceptance.",
+      "notes": {
+        "01EBF5": "Run the type 1 camera test.",
+        "01EBFB": "A zero result removes the child immediately, unlike the parent.",
+        "01EBFD": "Keep an accepted child alive."
+      }
+    },
+    {
+      "at": "01EBFE",
+      "count": 23,
+      "m": 8,
+      "x": 8,
+      "role": "Probe the moving child at Y minus three.",
+      "notes": {
+        "01EC02": "Store whole X in absolute scratch.",
+        "01EC08": "Sample three pixels above whole Y.",
+        "01EC12": "Select zero direct page temporarily.",
+        "01EC13": "Resolve the stage map byte offset.",
+        "01EC17": "Fetch the map word using word X.",
+        "01EC29": "Read its collision attribute through the shared long pointer.",
+        "01EC2E": "Restore byte A and indexes.",
+        "01EC30": "Restore the child direct page before returning."
+      }
+    }
+  ],
+  "fields": [
+    {
+      "base": "Current slot direct page",
+      "offset": "+$00",
+      "size": 1,
+      "meaning": "Normal iteration accepts nonzero status. Restricted iteration requires bit 7 for the controller to run.",
+      "refs": [
+        "80D010",
+        "80D035"
+      ]
+    },
+    {
+      "base": "Current slot direct page",
+      "offset": "+$01",
+      "size": 1,
+      "meaning": "Initialization latch. Zero triggers the duplicate check and any nonzero value enters the active pass.",
+      "refs": [
+        "01EE51",
+        "01EE60"
+      ]
+    },
+    {
+      "base": "Current slot direct page",
+      "offset": "+$02",
+      "size": 1,
+      "meaning": "Phase. Values zero, two and four encode the continuation, active and transition paths respectively.",
+      "refs": [
+        "01EED1",
+        "01EEF2",
+        "01EF06",
+        "01EF24",
+        "01EF34"
+      ]
+    },
+    {
+      "base": "Current slot direct page",
+      "offset": "+$03",
+      "size": 1,
+      "meaning": "Wrapping activity count. Incremented on sequence initialization paths during active updates and cleared on a transition marker.",
+      "refs": [
+        "01EED7",
+        "01EEF4",
+        "01EF08",
+        "01EF26",
+        "01EF36"
+      ]
+    },
+    {
+      "base": "Current slot direct page",
+      "offset": "+$05",
+      "size": 2,
+      "meaning": "Whole X copied from player X before probing.",
+      "refs": [
+        "01EE7E",
+        "01EF65"
+      ]
+    },
+    {
+      "base": "Current slot direct page",
+      "offset": "+$08",
+      "size": 2,
+      "meaning": "Whole Y set to (player Y + 8) AND $FFF0 before the probe and child placement.",
+      "refs": [
+        "01EE89",
+        "01EF53"
+      ]
+    },
+    {
+      "base": "Current slot direct page",
+      "offset": "+$0A",
+      "size": 1,
+      "meaning": "Selector $18, also the key for the competing-record check.",
+      "refs": [
+        "80D018",
+        "80D03F",
+        "08DEC6"
+      ]
+    },
+    {
+      "base": "Current slot direct page",
+      "offset": "+$0E",
+      "size": 1,
+      "meaning": "Previous bit 7 cleared before a dispatched update. Camera submission writes zero or $81 only when invoked.",
+      "refs": [
+        "80D016",
+        "80D03D",
+        "00D87B",
+        "00D882"
+      ]
+    },
+    {
+      "base": "Current slot direct page",
+      "offset": "+$0F",
+      "size": 1,
+      "meaning": "Program marker. In phase four a negative byte clears both state bytes before the next program step.",
+      "refs": [
+        "01EF30"
+      ]
+    },
+    {
+      "base": "Current slot direct page",
+      "offset": "+$11",
+      "size": 1,
+      "meaning": "Attributes $25 or $65 selected by player facing bit 6.",
+      "refs": [
+        "01EEE6"
+      ]
+    },
+    {
+      "base": "Current slot direct page",
+      "offset": "+$12",
+      "size": 1,
+      "meaning": "Priority table byte offset zero.",
+      "refs": [
+        "01EE68",
+        "00D886"
+      ]
+    },
+    {
+      "base": "Current slot direct page",
+      "offset": "+$16",
+      "size": 1,
+      "meaning": "Program group $2B. Sequences three, four and five use this group.",
+      "refs": [
+        "01EE70",
+        "01EE74"
+      ]
+    },
+    {
+      "base": "Current slot direct page",
+      "offset": "+$18",
+      "size": 1,
+      "meaning": "Resource map byte copied from $7F:8229.",
+      "refs": [
+        "01EE62",
+        "01EE66"
+      ]
+    },
+    {
+      "base": "Current slot direct page",
+      "offset": "+$1F",
+      "size": 1,
+      "meaning": "Previous player state initialized to $FF. Updated even when the sampled code or current player state rejects processing.",
+      "refs": [
+        "01EE6C",
+        "01EEA8",
+        "01EEB5",
+        "01EEC2",
+        "01EECD",
+        "01EEEF"
+      ]
+    },
+    {
+      "base": "Borrowed bytes beyond the 32-byte record",
+      "offset": "D+$29",
+      "size": 2,
+      "meaning": "Temporarily set to bytes 0 and 8. This aliases the following record at +$09 and +$0A, including its ID. In the final slot it reaches $1D21 and $1D22 in the adjacent pool. Saved and restored as one word around the synchronous query.",
+      "refs": [
+        "01EE8B",
+        "01EE91",
+        "01EE99",
+        "08CB78",
+        "08CB8B"
+      ]
+    },
+    {
+      "base": "Shared low WRAM",
+      "offset": "$09DA",
+      "size": 1,
+      "meaning": "Player state byte. Handled cases are $04, $02, $14 and zero.",
+      "refs": [
+        "01EEA3",
+        "01EEB0",
+        "01EEBD",
+        "01EEC8",
+        "01EEEC"
+      ]
+    },
+    {
+      "base": "Shared low WRAM",
+      "offset": "$09DD",
+      "size": 2,
+      "meaning": "Player whole X word.",
+      "refs": [
+        "01EE7B"
+      ]
+    },
+    {
+      "base": "Shared low WRAM",
+      "offset": "$09E0",
+      "size": 2,
+      "meaning": "Player whole Y word.",
+      "refs": [
+        "01EE80"
+      ]
+    },
+    {
+      "base": "Shared low WRAM",
+      "offset": "$09E9",
+      "size": 1,
+      "meaning": "Facing flags. Bit 6 set selects $65.",
+      "refs": [
+        "01EEDF"
+      ]
+    },
+    {
+      "base": "Shared low WRAM",
+      "offset": "$09CC",
+      "size": 1,
+      "meaning": "Global tick. Only low bits zero admit the periodic effect.",
+      "refs": [
+        "01EF12"
+      ]
+    },
+    {
+      "base": "Shared low WRAM",
+      "offset": "$09C2",
+      "size": 3,
+      "meaning": "Runtime long pointer to collision attributes. The lookup indexes by the map word.",
+      "refs": [
+        "08CBBA",
+        "08CBBF",
+        "08CBC4"
+      ]
+    },
+    {
+      "base": "Shared low WRAM",
+      "offset": "$1F29",
+      "size": 1,
+      "meaning": "Selects restricted versus normal type 1 scheduling.",
+      "refs": [
+        "80CF2F"
+      ]
+    },
+    {
+      "base": "Allocated type 1 child at X",
+      "offset": "+$00",
+      "size": 1,
+      "meaning": "Activated only after successful allocation.",
+      "refs": [
+        "01EF44"
+      ]
+    },
+    {
+      "base": "Allocated type 1 child at X",
+      "offset": "+$05",
+      "size": 2,
+      "meaning": "Integer X equals parent X plus a random signed displacement from -8 to 7.",
+      "refs": [
+        "01EF6F"
+      ]
+    },
+    {
+      "base": "Allocated type 1 child at X",
+      "offset": "+$08",
+      "size": 2,
+      "meaning": "Integer Y equals rounded parent Y plus sixteen.",
+      "refs": [
+        "01EF58"
+      ]
+    },
+    {
+      "base": "Allocated type 1 child at X",
+      "offset": "+$0A",
+      "size": 1,
+      "meaning": "Child selector $0C in the same pool.",
+      "refs": [
+        "01EF49"
+      ]
+    },
+    {
+      "base": "Allocated type 1 child at X",
+      "offset": "+$0B",
+      "size": 1,
+      "meaning": "Full parameter byte $83. No parent link is written by this allocation path.",
+      "refs": [
+        "01EF4E"
+      ]
+    },
+    {
+      "base": "Allocated type 1 child at X",
+      "offset": "+$01",
+      "size": 1,
+      "meaning": "Initial zero comes from the free word test. Set once at child initialization.",
+      "refs": [
+        "01EB6A",
+        "01EB6E"
+      ]
+    },
+    {
+      "base": "Allocated type 1 child at X",
+      "offset": "+$1A",
+      "size": 2,
+      "meaning": "Set horizontal speed to zero for a moving child.",
+      "refs": [
+        "01EBAE"
+      ]
+    },
+    {
+      "base": "Allocated type 1 child at X",
+      "offset": "+$1C",
+      "size": 2,
+      "meaning": "Vertical 8.8 speed $00C0 for parameter $83, so subtract three quarters of a pixel per step.",
+      "refs": [
+        "01EBAC"
+      ]
+    },
+    {
+      "base": "Shared low WRAM",
+      "offset": "$1F40",
+      "size": 2,
+      "meaning": "Dynamic line used by the child as a fallback when the collision code differs from $0D and $0E.",
+      "refs": [
+        "01EBE4",
+        "01EBE9"
+      ]
+    }
+  ],
+  "pointers": [
+    {
+      "at": "80CF35",
+      "width": 2,
+      "bank": "80",
+      "target": "80D02D",
+      "use": "80CF34",
+      "meaning": "Choose the restricted pass."
+    },
+    {
+      "at": "80CF3A",
+      "width": 2,
+      "bank": "80",
+      "target": "80D008",
+      "use": "80CF39",
+      "meaning": "Choose the normal pass."
+    },
+    {
+      "at": "80D04D",
+      "width": 3,
+      "bank": "00",
+      "target": "00D859",
+      "use": "80D04C",
+      "meaning": "Camera-only processing on the restricted path."
+    },
+    {
+      "at": "00D88F",
+      "width": 2,
+      "bank": "00",
+      "target": "00D8B0",
+      "use": "00D88C",
+      "meaning": "Priority offset zero indexes the first word in the program-bank submission table."
+    },
+    {
+      "at": "01EE56",
+      "width": 3,
+      "bank": "08",
+      "target": "08DEB4",
+      "use": "01EE55",
+      "meaning": "Count competing slots."
+    },
+    {
+      "at": "01EE5D",
+      "width": 3,
+      "bank": "00",
+      "target": "00DB5C",
+      "use": "01EE5C",
+      "meaning": "Clear a duplicate without touching the event marker."
+    },
+    {
+      "at": "01EE75",
+      "width": 3,
+      "bank": "08",
+      "target": "08C690",
+      "use": "01EE74",
+      "meaning": "Initialize sequence three."
+    },
+    {
+      "at": "01EE94",
+      "width": 3,
+      "bank": "08",
+      "target": "08CB5C",
+      "use": "01EE93",
+      "meaning": "Probe the map at the borrowed signed offsets."
+    },
+    {
+      "at": "01EEE9",
+      "width": 3,
+      "bank": "00",
+      "target": "00D859",
+      "use": "01EEE8",
+      "meaning": "Apply the type 1 camera check."
+    },
+    {
+      "at": "01EEF9",
+      "width": 3,
+      "bank": "08",
+      "target": "08C690",
+      "use": "01EEF8",
+      "meaning": "Select stationary continuation."
+    },
+    {
+      "at": "01EEFF",
+      "width": 3,
+      "bank": "08",
+      "target": "08C673",
+      "use": "01EEFE",
+      "meaning": "Advance the existing continuation."
+    },
+    {
+      "at": "01EF0D",
+      "width": 3,
+      "bank": "08",
+      "target": "08C690",
+      "use": "01EF0C",
+      "meaning": "Reset the active sequence."
+    },
+    {
+      "at": "01EF1A",
+      "width": 2,
+      "bank": "01",
+      "target": "01EF3E",
+      "use": "01EF19",
+      "meaning": "Request the periodic effect."
+    },
+    {
+      "at": "01EF1D",
+      "width": 3,
+      "bank": "08",
+      "target": "08C673",
+      "use": "01EF1C",
+      "meaning": "Advance the repeated active sequence."
+    },
+    {
+      "at": "01EF2B",
+      "width": 3,
+      "bank": "08",
+      "target": "08C690",
+      "use": "01EF2A",
+      "meaning": "Start the transition into state zero."
+    },
+    {
+      "at": "01EF39",
+      "width": 3,
+      "bank": "08",
+      "target": "08C673",
+      "use": "01EF38",
+      "meaning": "Advance the transition."
+    },
+    {
+      "at": "01EF3F",
+      "width": 3,
+      "bank": "00",
+      "target": "00DA97",
+      "use": "01EF3E",
+      "meaning": "Allocate a type 1 slot."
+    },
+    {
+      "at": "01EF5C",
+      "width": 3,
+      "bank": "08",
+      "target": "08CB42",
+      "use": "01EF5B",
+      "meaning": "Generate a child offset."
+    },
+    {
+      "at": "08CB5D",
+      "width": 2,
+      "bank": "08",
+      "target": "08CB60",
+      "use": "08CB5C",
+      "meaning": "Probe the tile with the current direct page."
+    },
+    {
+      "at": "08CBB3",
+      "width": 2,
+      "bank": "08",
+      "target": "08CC3C",
+      "use": "08CBB2",
+      "meaning": "Resolve the tile map byte offset."
+    },
+    {
+      "at": "80F66B",
+      "width": 2,
+      "bank": "80",
+      "target": "80F717",
+      "use": "80D01C",
+      "meaning": "The type 1 child ID $0C chooses the word at $F653 plus $18. This is a separate selector from its parent."
+    },
+    {
+      "at": "80F718",
+      "width": 3,
+      "bank": "01",
+      "target": "01EB6A",
+      "use": "80F717",
+      "meaning": "Long call to the emitted child controller."
+    },
+    {
+      "at": "01EB85",
+      "width": 3,
+      "bank": "08",
+      "target": "08C690",
+      "use": "01EB84",
+      "meaning": "Select the program for child ID $0C."
+    },
+    {
+      "at": "01EBB5",
+      "width": 3,
+      "bank": "08",
+      "target": "08C673",
+      "use": "01EBB4",
+      "meaning": "Advance the child program."
+    },
+    {
+      "at": "01EBD0",
+      "width": 3,
+      "bank": "00",
+      "target": "00DB5C",
+      "use": "01EBCF",
+      "meaning": "Release a nonmoving child."
+    },
+    {
+      "at": "01EBD4",
+      "width": 3,
+      "bank": "00",
+      "target": "00D9AF",
+      "use": "01EBD3",
+      "meaning": "Apply child motion."
+    },
+    {
+      "at": "01EBD8",
+      "width": 2,
+      "bank": "01",
+      "target": "01EBFE",
+      "use": "01EBD7",
+      "meaning": "Sample the child position."
+    },
+    {
+      "at": "01EBF2",
+      "width": 3,
+      "bank": "00",
+      "target": "00DB5C",
+      "use": "01EBF1",
+      "meaning": "Release a rejected child."
+    },
+    {
+      "at": "01EBF6",
+      "width": 3,
+      "bank": "00",
+      "target": "00D859",
+      "use": "01EBF5",
+      "meaning": "Submit a surviving child."
+    },
+    {
+      "at": "01EC14",
+      "width": 3,
+      "bank": "08",
+      "target": "08CC28",
+      "use": "01EC13",
+      "meaning": "Resolve the map coordinate."
+    },
+    {
+      "at": "80F683",
+      "width": 2,
+      "bank": "80",
+      "target": "80F74F",
+      "use": "80D01C",
+      "meaning": "Two-byte entry for selector $18 at $F653 plus twice the ID. The target is in program bank $80. Both reviewed dispatches read the same word."
+    },
+    {
+      "at": "80F750",
+      "width": 3,
+      "bank": "01",
+      "target": "01EE51",
+      "use": "80F74F",
+      "meaning": "The bridge uses a 24-bit program address. The local RTS consumes the caller return after the handler returns long."
+    }
+  ],
+  "gaps": [
+    "Static review only. A missing direct placement does not establish whether a scripted constructor reaches the controller during play. No stage, gameplay name or exact visual appearance is asserted.",
+    "Program advancement is documented by its control fields and service behavior. Program contents and external player state transitions are outside this review.",
+    "A focused search found two apparent immediate selector $18 stores at $04:BD41 and $07:A71B. Their allocators are $00:DB1C and $00:DAE5 respectively, so neither establishes a type 1 parent. A computed or table-driven source remains unresolved."
+  ]
+}

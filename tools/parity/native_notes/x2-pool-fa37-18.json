@@ -1,0 +1,1272 @@
+{
+  "id": "x2-pool-fa37-18",
+  "game": "X2",
+  "title": "Agile projectile launch heights and marker-controlled flight",
+  "summary": "X2 USA uses $18 in the $FA37 hostile projectile table. No stage event category directly selects this pool. The type 3 $36 controller has seven placements in stages $01,$02,$04,$05,$06,$07,$08. The roaming selection may keep Agile in the parent slot. Its phase two, action four, nested step two issues a single projectile request when the parent marker becomes negative. Owner Y minus 32 compared with player Y selects a high or low origin. Facing controls both the 42-pixel horizontal offset and the four-pixel signed speed. A separate projectile marker controls the transition into flight. Both interaction services run even on ticks that skip the visibility refresh. This control path distinguishes the Agile shot from the unrelated type 3 $18 creation at $07:A71B using the actor allocator $00DAE5.",
+  "sources": [
+    "EnemyExtractor/RomImage.cs",
+    "docs/bosses/X2.md",
+    "docs/parity/native-code/x2/x2-fortress-boss.md",
+    "docs/parity/native-code/x2/x2-overdrive-ostrich.md",
+    "docs/parity/native-code/x2/x2-actor-garakuta-robot.md",
+    "docs/parity/native-code/x2/x2-actor-sole-solar.md"
+  ],
+  "gaps": [
+    "The seven placements are candidates for the shared Hunter selector. They do not establish where Agile is selected in a live run. The projectile has no independent placement count.",
+    "The reviewed CPU paths establish the marker tests and order, with no measured animation duration, hit outcome or pool occupancy. Other code may change activity or the slot between calls.",
+    "The low nibble permits sixteen displacement values. No claim is made that every value is generated or that all following records belong exclusively to this controller. The descriptor addresses assume ordinary data bank $06 as initialized at $00:8038."
+  ],
+  "blocks": [
+    {
+      "at": "80D1BA",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "Resolve the local ID in the active slot.",
+      "notes": {
+        "80D1BE": "The word at $FA37 plus twice the projectile ID selects the bank $80 bridge."
+      }
+    },
+    {
+      "at": "80FB10",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Cross the bank boundary and return to the local caller.",
+      "notes": {
+        "80FB10": "Call the selected handler with the active direct page."
+      }
+    },
+    {
+      "at": "80D1AA",
+      "count": 8,
+      "m": 8,
+      "x": 8,
+      "role": "Snapshot coordinates before a regular projectile call.",
+      "notes": {
+        "80D1AE": "Save integer X and then Y to the previous-position words.",
+        "80D1B8": "Clear activity bit 7 before reading the ID."
+      }
+    },
+    {
+      "at": "04D591",
+      "count": 43,
+      "m": 8,
+      "x": 8,
+      "role": "Initialize the spawned projectile once.",
+      "notes": {
+        "04D593": "Any nonzero lifecycle goes directly to the update gate.",
+        "04D597": "Select lifecycle two.",
+        "04D59F": "Set health $7F, receiver zero and contact value one.",
+        "04D5AB": "Copy record byte from $7F:825A.",
+        "04D5B5": "OR inherited flags with (($7F:835A AND $F1) OR $0A), preserving existing set bits.",
+        "04D5BE": "Subtype zero uses -94, other values -55.",
+        "04D5C6": "Add that signed word to integer Y.",
+        "04D5CB": "In M16, BIT at +$10 places +$11 bit 6 into V.",
+        "04D5D5": "Apply horizontal offset +42 if set, -42 otherwise.",
+        "04D5E1": "Likewise set horizontal velocity to +4 or -4 in 8.8 format.",
+        "04D5EB": "Group $45 takes the subtype as its sequence selector.",
+        "04D5EF": "Tail-call the common finish before the first active check."
+      }
+    },
+    {
+      "at": "04D5F3",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Require activity on each later visit.",
+      "notes": {
+        "04D5F5": "Nonzero enters the update path.",
+        "04D5F7": "Zero releases the slot via the common routine."
+      }
+    },
+    {
+      "at": "04D5FB",
+      "count": 9,
+      "m": 8,
+      "x": 8,
+      "role": "Run the action, local helper and two collision services before the parity gate.",
+      "notes": {
+        "04D5FD": "Use +$02 directly as the byte offset of the action word.",
+        "04D600": "The local helper runs for either action.",
+        "04D603": "Probe eligible player shots.",
+        "04D607": "Then check contact against the player or alternate body.",
+        "04D60F": "Low clock bit clear bypasses only the final call.",
+        "04D611": "On odd ticks tail-call the same finish used at setup."
+      }
+    },
+    {
+      "at": "04D615",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Return on an even tick.",
+      "notes": {
+        "04D615": "The action and both interaction services already ran."
+      }
+    },
+    {
+      "at": "00DB1C",
+      "count": 13,
+      "m": 8,
+      "x": 8,
+      "role": "Reserve one of eight projectile slots.",
+      "notes": {
+        "00DB1E": "Start at $1318 with word registers.",
+        "00DB24": "A zero header returns through $00DAFF.",
+        "00DB28": "Each record occupies $40 bytes.",
+        "00DB2C": "Stop at $1518 exclusive.",
+        "00DB33": "Exhaustion reports one and Z clear with X16."
+      }
+    },
+    {
+      "at": "00DAFF",
+      "count": 2,
+      "m": 16,
+      "x": 16,
+      "role": "Successful allocation.",
+      "notes": {
+        "00DAFF": "Set M8 and Z while preserving the wide slot index."
+      }
+    },
+    {
+      "at": "04D61A",
+      "count": 6,
+      "m": 8,
+      "x": 8,
+      "role": "Test the current animation marker and advance the sequence.",
+      "notes": {
+        "04D61C": "A clear sign bit leaves the action unchanged.",
+        "04D620": "A negative marker queues action two.",
+        "04D622": "Still tick the sequence after selecting the next action. There is no movement on this transition visit."
+      }
+    },
+    {
+      "at": "04D627",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Apply horizontal movement in the second action.",
+      "notes": {
+        "04D627": "Use the stored signed 8.8 horizontal speed. No local animation step is performed here."
+      }
+    },
+    {
+      "at": "04D62C",
+      "count": 10,
+      "m": 8,
+      "x": 8,
+      "role": "Select the collision descriptor after either action.",
+      "notes": {
+        "04D62E": "The word contains +$0F and +$10.",
+        "04D630": "Retain only the marker's low nibble.",
+        "04D634": "Multiply by four for the byte displacement.",
+        "04D639": "Store $E0CC plus the displacement into the current slot, immediately before collision processing."
+      }
+    },
+    {
+      "at": "04BD32",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Request an enemy projectile from the attack code.",
+      "notes": {
+        "04BD32": "Allocator returns M8 and X16. The next branch consumes Z."
+      }
+    },
+    {
+      "at": "04BD36",
+      "count": 23,
+      "m": 8,
+      "x": 16,
+      "role": "Create a slot only on allocation success.",
+      "notes": {
+        "04BD36": "Failure jumps directly to width restoration and return.",
+        "04BD3E": "Activate the returned slot after issuing the service request.",
+        "04BD43": "Write projectile ID $18.",
+        "04BD4B": "The copy of parent +$34 to the subtype is temporary. It is retained as child flags.",
+        "04BD4E": "Clear carry and use word arithmetic.",
+        "04BD5B": "Unsigned owner Y minus 32 at least player Y preserves subtype zero. Otherwise select one.",
+        "04BD63": "Overwrite the temporary subtype byte.",
+        "04BD68": "Copy the owner's two integer coordinates with M16 and X16.",
+        "04BD6C": "Restore both register widths."
+      }
+    },
+    {
+      "at": "08E2D4",
+      "count": 5,
+      "m": 16,
+      "x": 16,
+      "role": "Initialize the projectile origin from its creator.",
+      "notes": {
+        "08E2D6": "Copy the integer X word only.",
+        "08E2DB": "Copy integer Y before the projectile applies its own offsets."
+      }
+    },
+    {
+      "at": "00D834",
+      "count": 18,
+      "m": 8,
+      "x": 8,
+      "role": "Use the wide camera-relative activity test.",
+      "notes": {
+        "00D843": "Require unsigned X minus camera X plus 96 to be below 448.",
+        "00D852": "Also require unsigned Y minus camera Y plus 80 to be below 384.",
+        "00D856": "Outside either interval set activity zero. Release occurs on the subsequent handler call."
+      }
+    },
+    {
+      "at": "00D87E",
+      "count": 8,
+      "m": 16,
+      "x": 8,
+      "role": "Complete the in-range path.",
+      "notes": {
+        "00D882": "Set activity $81. Clearing its top bit in the scheduler still leaves one.",
+        "00D886": "Read the local finish index, initialized to four here."
+      }
+    },
+    {
+      "at": "00DB67",
+      "count": 7,
+      "m": 8,
+      "x": 8,
+      "role": "Clear the projectile slot header and transient fields.",
+      "notes": {
+        "00DB69": "Reset occupancy and lifecycle.",
+        "00DB6B": "Reset nested states.",
+        "00DB6D": "Clear activity and marker.",
+        "00DB6F": "Also clear the word at +$2C."
+      }
+    },
+    {
+      "at": "08D79A",
+      "count": 18,
+      "m": 8,
+      "x": 8,
+      "role": "Primary projectile interaction.",
+      "notes": {
+        "08D7A0": "Normalize health to seven bits.",
+        "08D7A6": "Skip the scan with +$30 nonzero or zero activity.",
+        "08D7AC": "Start at $10D8.",
+        "08D7B9": "Only occupied and eligible targets reach the overlap test.",
+        "08D7C1": "Carry set transfers to hit resolution."
+      }
+    },
+    {
+      "at": "08D7C4",
+      "count": 9,
+      "m": 8,
+      "x": 16,
+      "role": "Step through the player shot pool.",
+      "notes": {
+        "08D7C7": "Advance $40.",
+        "08D7CB": "Exclude $1318, the first hostile projectile slot.",
+        "08D7D0": "Normalize the return widths on a miss."
+      }
+    },
+    {
+      "at": "08D752",
+      "count": 15,
+      "m": 8,
+      "x": 8,
+      "role": "Check player contact after the shot probe.",
+      "notes": {
+        "08D756": "Skip if health has fallen to zero.",
+        "08D75F": "The global contact gate must be clear.",
+        "08D769": "A nonzero player mode byte selects the alternate target.",
+        "08D76B": "Ordinary contact uses player slot $09D8.",
+        "08D774": "Transfer on overlap."
+      }
+    },
+    {
+      "at": "08D777",
+      "count": 10,
+      "m": 8,
+      "x": 16,
+      "role": "Test the alternate body when selected.",
+      "notes": {
+        "08D77A": "Skip if inactive.",
+        "08D781": "Use slot $0CC8 when eligible.",
+        "08D78D": "Its selector determines the contact path."
+      }
+    },
+    {
+      "at": "08D792",
+      "count": 1,
+      "m": 8,
+      "x": 16,
+      "role": "Alternate contact with selector zero.",
+      "notes": {
+        "08D792": "Transfer to the local resolution routine."
+      }
+    },
+    {
+      "at": "08D795",
+      "count": 3,
+      "m": 8,
+      "x": 16,
+      "role": "Return from a missed or suppressed interaction.",
+      "notes": {
+        "08D795": "Restore byte indices."
+      }
+    },
+    {
+      "at": "80D15A",
+      "count": 16,
+      "m": 8,
+      "x": 8,
+      "role": "Iterate hostile projectile candidates.",
+      "notes": {
+        "80D15F": "Point D at the slot and force both registers to byte size.",
+        "80D166": "Call the snapshot and dispatch path if occupied.",
+        "80D16C": "Check the global pass flag after each slot.",
+        "80D171": "Step by $40 up to $1518 exclusive."
+      }
+    },
+    {
+      "at": "80D17C",
+      "count": 9,
+      "m": 8,
+      "x": 8,
+      "role": "Restrict calls while the scheduler flag is raised.",
+      "notes": {
+        "80D188": "Only negative occupied records still run their action.",
+        "80D18A": "Skip the position snapshot for this path."
+      }
+    },
+    {
+      "at": "80D18F",
+      "count": 12,
+      "m": 8,
+      "x": 8,
+      "role": "Handle the remaining restricted candidates.",
+      "notes": {
+        "80D191": "Require activity bit 7 for the alternate finish.",
+        "80D193": "Use the narrower camera test without calling the handler.",
+        "80D19A": "The scheduler may resume ordinary mode mid-scan."
+      }
+    },
+    {
+      "at": "00D9E3",
+      "count": 12,
+      "m": 8,
+      "x": 8,
+      "role": "Integrate the signed velocity across the fractional and integer X bytes.",
+      "notes": {
+        "00D9E8": "Add speed to the fractional and low integer bytes together.",
+        "00D9F0": "Check the high byte's sign without disturbing carry.",
+        "00D9F4": "For positive motion add only the carry.",
+        "00D9F8": "Restore caller status."
+      }
+    },
+    {
+      "at": "00D9F9",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Finish nonnegative movement.",
+      "notes": {
+        "00D9F9": "Return after restoring widths."
+      }
+    },
+    {
+      "at": "00D9FA",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "Propagate negative speed to high X.",
+      "notes": {
+        "00D9FC": "Add $FF and carry to sign-extend the velocity.",
+        "00DA00": "Restore status."
+      }
+    },
+    {
+      "at": "00DA01",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Finish negative movement.",
+      "notes": {
+        "00DA01": "Return to the flight action."
+      }
+    },
+    {
+      "at": "80D221",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "Resolve the separate type 3 creator.",
+      "notes": {
+        "80D225": "Local actor $36 indexes $FB8E at byte offset $6C."
+      }
+    },
+    {
+      "at": "80FD68",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Call the roaming Hunter selector.",
+      "notes": {
+        "80FD68": "Enter the shared $36 handler."
+      }
+    },
+    {
+      "at": "04B793",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Separate the creator's nonzero role.",
+      "notes": {
+        "04B795": "Only parameter zero enters the primary phase table.",
+        "04B797": "The secondary role branches elsewhere."
+      }
+    },
+    {
+      "at": "04B79A",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Select a parent lifecycle.",
+      "notes": {
+        "04B79C": "Phase two enters the combat dispatcher."
+      }
+    },
+    {
+      "at": "04B9D8",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Dispatch the producing action.",
+      "notes": {
+        "04B9DA": "The first two word entries prepare and test the launch marker."
+      }
+    },
+    {
+      "at": "04B9E7",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "Prepare launch.",
+      "notes": {
+        "04B9E9": "Advance to the marker check.",
+        "04B9ED": "Request parent sequence three."
+      }
+    },
+    {
+      "at": "04B9F0",
+      "count": 12,
+      "m": 8,
+      "x": 8,
+      "role": "Set the owner's movement and issue the projectile request.",
+      "notes": {
+        "04B9F2": "A clear marker sign bit skips the transition and spawn.",
+        "04B9F6": "Queue the next parent step before requesting a slot.",
+        "04B9FA": "Seed the following delay with fifteen.",
+        "04BA05": "The owner has already advanced if the pool is full.",
+        "04BA08": "Continue with the same parent sequence tail after the attempt."
+      }
+    },
+    {
+      "at": "04B906",
+      "count": 5,
+      "m": 8,
+      "x": 8,
+      "role": "Select the primary combat action.",
+      "notes": {
+        "04B910": "Load the current owner's action byte.",
+        "04B912": "Offset four reaches the firing sequence."
+      }
+    },
+    {
+      "at": "04BC2D",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Initialize the selected owner sequence.",
+      "notes": {
+        "04BC2D": "Pass the requested selector to the common script initializer."
+      }
+    },
+    {
+      "at": "04BC32",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Advance the owner sequence.",
+      "notes": {
+        "04BC32": "The caller returns to the common combat tail after this tick."
+      }
+    },
+    {
+      "at": "04BCBA",
+      "count": 12,
+      "m": 8,
+      "x": 8,
+      "role": "Set the creator facing bit.",
+      "notes": {
+        "04BCBC": "Clear bit 6 only.",
+        "04BCC7": "If player X is unsigned less than owner X keep it cleared.",
+        "04BCCE": "Otherwise set bit 6 in +$34. This is the flag copied by the projectile factory."
+      }
+    },
+    {
+      "at": "80CECA",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "Select the projectile scheduler mode.",
+      "notes": {
+        "80CECD": "Zero runs the normal loop.",
+        "80CECF": "Otherwise enter the restricted pass."
+      }
+    },
+    {
+      "at": "80CED4",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Enter the regular projectile pass.",
+      "notes": {
+        "80CED4": "Scan all occupied candidates."
+      }
+    },
+    {
+      "at": "08D865",
+      "count": 6,
+      "m": 8,
+      "x": 16,
+      "role": "Check that the acting slot has a collision pointer.",
+      "notes": {
+        "08D866": "Use the +$20 word as a data-bank address.",
+        "08D86B": "A zero pointer yields no overlap."
+      }
+    },
+    {
+      "at": "08D86D",
+      "count": 5,
+      "m": 8,
+      "x": 16,
+      "role": "Require a target descriptor too.",
+      "notes": {
+        "08D86D": "Check the selected slot at X.",
+        "08D873": "No target descriptor means carry clear."
+      }
+    },
+    {
+      "at": "08D875",
+      "count": 30,
+      "m": 8,
+      "x": 16,
+      "role": "Prepare the collision boxes used by both interaction calls.",
+      "notes": {
+        "08D884": "Copy the projectile's integer X and Y to scratch after the target coordinates.",
+        "08D89E": "X becomes the projectile descriptor pointer.",
+        "08D8A5": "Add byte two of both records to form the horizontal extent sum.",
+        "08D8B0": "Byte three supplies the vertical extents."
+      }
+    },
+    {
+      "at": "08C673",
+      "count": 16,
+      "m": 8,
+      "x": 8,
+      "role": "Update the sequence timer and calculate the next record address.",
+      "notes": {
+        "08C677": "Decrement +$13 before choosing whether to advance.",
+        "08C679": "A nonzero timer bypasses all marker replacement.",
+        "08C683": "Advance by three bytes on expiry.",
+        "08C688": "The old marker sign controls whether to apply the additional relative offset."
+      }
+    },
+    {
+      "at": "08C690",
+      "count": 38,
+      "m": 8,
+      "x": 8,
+      "role": "Set the initial sequence or accept the next record pointer.",
+      "notes": {
+        "08C69C": "Isolate the group byte at +$16.",
+        "08C6BB": "Double the requested selector to locate its relative word.",
+        "08C6C1": "Save the new sequence pointer.",
+        "08C6C9": "Set the timer from the new record.",
+        "08C6CD": "Update the marker read by $04:D61A and $04:D62C.",
+        "08C6D9": "Restore caller widths after restoring the data bank."
+      }
+    },
+    {
+      "at": "08C6DA",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "End the common sequence service.",
+      "notes": {
+        "08C6DA": "Return to the projectile controller."
+      }
+    }
+  ],
+  "fields": [
+    {
+      "base": "Hostile projectile, stride $40",
+      "offset": "+$00",
+      "size": 1,
+      "meaning": "Nonzero indicates occupancy. Negative permits an update in restricted mode. The normal constructor increments a zero byte to one.",
+      "refs": [
+        "80D162",
+        "80D184",
+        "80D188",
+        "00DB69"
+      ]
+    },
+    {
+      "base": "Hostile projectile, stride $40",
+      "offset": "+$01",
+      "size": 1,
+      "meaning": "Lifecycle, zero for initialization and any nonzero for active dispatch. This handler writes two.",
+      "refs": [
+        "04D591",
+        "04D597",
+        "00DB69"
+      ]
+    },
+    {
+      "base": "Hostile projectile, stride $40",
+      "offset": "+$02",
+      "size": 1,
+      "meaning": "Raw action offset. Zero waits for a marker and two moves. The launcher relies on the cleared state from slot release rather than explicitly resetting this byte.",
+      "refs": [
+        "04D5FB",
+        "04D620",
+        "00DB6B"
+      ]
+    },
+    {
+      "base": "Hostile projectile, stride $40",
+      "offset": "+$04",
+      "size": 3,
+      "meaning": "Fractional X then the two integer bytes. Add the spawn offset to the integer word and move with signed fixed-point addition.",
+      "refs": [
+        "00D9E6",
+        "00D9EA",
+        "00D9F6",
+        "00D9FE",
+        "04D5D5"
+      ]
+    },
+    {
+      "base": "Hostile projectile, stride $40",
+      "offset": "+$08",
+      "size": 2,
+      "meaning": "Integer Y. Initial offset depends on subtype. The flight action does not adjust vertical position.",
+      "refs": [
+        "04D5C4",
+        "04D5C6",
+        "80D1B0"
+      ]
+    },
+    {
+      "base": "Hostile projectile, stride $40",
+      "offset": "+$0A",
+      "size": 1,
+      "meaning": "Hostile projectile table selector $18.",
+      "refs": [
+        "80D1BA"
+      ]
+    },
+    {
+      "base": "Hostile projectile, stride $40",
+      "offset": "+$0B",
+      "size": 1,
+      "meaning": "Height and sequence selector, zero for Y minus 94 and one for Y minus 55. The offset test treats any nonzero as the second case.",
+      "refs": [
+        "04D5BC",
+        "04D5E9"
+      ]
+    },
+    {
+      "base": "Hostile projectile, stride $40",
+      "offset": "+$0E",
+      "size": 1,
+      "meaning": "Activity byte. Common finish writes $81 in range or zero outside. Scheduler clears only bit 7. Zero on active entry releases.",
+      "refs": [
+        "80D1B8",
+        "04D5F3",
+        "00D856",
+        "00D882"
+      ]
+    },
+    {
+      "base": "Hostile projectile, stride $40",
+      "offset": "+$0F",
+      "size": 1,
+      "meaning": "Marker. The incoming high bit changes action before the script tick. The post-tick low nibble determines collision shape.",
+      "refs": [
+        "04D61A",
+        "04D62E",
+        "00DB6D"
+      ]
+    },
+    {
+      "base": "Hostile projectile, stride $40",
+      "offset": "+$11",
+      "size": 1,
+      "meaning": "Inherited flags ORed with the masked record. M16 BIT at +$10 tests bit 6 of +$11 via overflow.",
+      "refs": [
+        "04D5B5",
+        "04D5CB",
+        "04D5DA"
+      ]
+    },
+    {
+      "base": "Hostile projectile, stride $40",
+      "offset": "+$12",
+      "size": 1,
+      "meaning": "Finish selector four, feeding the program-bank table at $00:D88F.",
+      "refs": [
+        "04D59B",
+        "00D886"
+      ]
+    },
+    {
+      "base": "Hostile projectile, stride $40",
+      "offset": "+$16",
+      "size": 1,
+      "meaning": "Sequence group $45.",
+      "refs": [
+        "04D5E7"
+      ]
+    },
+    {
+      "base": "Hostile projectile, stride $40",
+      "offset": "+$18",
+      "size": 1,
+      "meaning": "Byte copied from record $5A of the $7F:8200 runtime table.",
+      "refs": [
+        "04D5AB"
+      ]
+    },
+    {
+      "base": "Hostile projectile, stride $40",
+      "offset": "+$1A",
+      "size": 2,
+      "meaning": "Signed 8.8 horizontal speed. $0400 for bit 6 set, $FC00 for clear.",
+      "refs": [
+        "04D5E1",
+        "00D9E8"
+      ]
+    },
+    {
+      "base": "Hostile projectile, stride $40",
+      "offset": "+$20",
+      "size": 2,
+      "meaning": "Effective data-bank collision pointer $E0CC plus four times the marker low nibble.",
+      "refs": [
+        "04D639",
+        "08D866",
+        "08D89E"
+      ]
+    },
+    {
+      "base": "Hostile projectile, stride $40",
+      "offset": "+$22",
+      "size": 4,
+      "meaning": "Two previous integer position words saved by the regular pass.",
+      "refs": [
+        "80D1AE",
+        "80D1B2"
+      ]
+    },
+    {
+      "base": "Hostile projectile, stride $40",
+      "offset": "+$26",
+      "size": 1,
+      "meaning": "Contact parameter initialized to one.",
+      "refs": [
+        "04D5A5"
+      ]
+    },
+    {
+      "base": "Hostile projectile, stride $40",
+      "offset": "+$27",
+      "size": 1,
+      "meaning": "Health initialized to $7F. The primary service clears bit 7 before it tests for zero.",
+      "refs": [
+        "04D59F",
+        "08D79C",
+        "08D7A0",
+        "08D754"
+      ]
+    },
+    {
+      "base": "Hostile projectile, stride $40",
+      "offset": "+$28",
+      "size": 1,
+      "meaning": "Receiver index reset to zero.",
+      "refs": [
+        "04D5A1"
+      ]
+    },
+    {
+      "base": "Hostile projectile, stride $40",
+      "offset": "+$2C",
+      "size": 2,
+      "meaning": "Interaction state word cleared at release.",
+      "refs": [
+        "00DB6F"
+      ]
+    },
+    {
+      "base": "Hostile projectile, stride $40",
+      "offset": "+$30",
+      "size": 1,
+      "meaning": "A nonzero value suppresses the player-shot scan.",
+      "refs": [
+        "08D7A4"
+      ]
+    },
+    {
+      "base": "Created projectile at X",
+      "offset": "+$00",
+      "size": 1,
+      "meaning": "Activation byte incremented once after a successful allocator return.",
+      "refs": [
+        "04BD3E"
+      ]
+    },
+    {
+      "base": "Created projectile at X",
+      "offset": "+$0A",
+      "size": 1,
+      "meaning": "Local ID byte written as $18.",
+      "refs": [
+        "04BD43"
+      ]
+    },
+    {
+      "base": "Created projectile at X",
+      "offset": "+$0B",
+      "size": 1,
+      "meaning": "Temporary copy of the owner's flags replaced by the height selector before dispatch.",
+      "refs": [
+        "04BD4B",
+        "04BD63"
+      ]
+    },
+    {
+      "base": "Created projectile at X",
+      "offset": "+$11",
+      "size": 1,
+      "meaning": "Copy of the owner's +$34 direction mask.",
+      "refs": [
+        "04BD48"
+      ]
+    },
+    {
+      "base": "Created projectile at X",
+      "offset": "+$05",
+      "size": 2,
+      "meaning": "Initial owner X coordinate.",
+      "refs": [
+        "08E2D6"
+      ]
+    },
+    {
+      "base": "Created projectile at X",
+      "offset": "+$08",
+      "size": 2,
+      "meaning": "Initial owner Y coordinate.",
+      "refs": [
+        "08E2DB"
+      ]
+    },
+    {
+      "base": "Roaming owner direct page",
+      "offset": "+$02",
+      "size": 1,
+      "meaning": "Parent combat action offset. Four selects the sequence that can create $18.",
+      "refs": [
+        "04B910"
+      ]
+    },
+    {
+      "base": "Roaming owner direct page",
+      "offset": "+$03",
+      "size": 1,
+      "meaning": "Nested action. Changes from two to four before the allocation attempt.",
+      "refs": [
+        "04B9D8",
+        "04B9E9",
+        "04B9F6"
+      ]
+    },
+    {
+      "base": "Roaming owner direct page",
+      "offset": "+$08",
+      "size": 2,
+      "meaning": "Creator Y in pixels. The comparison uses the word minus 32. The copy uses the unmodified word.",
+      "refs": [
+        "04BD53",
+        "08E2D9"
+      ]
+    },
+    {
+      "base": "Roaming owner direct page",
+      "offset": "+$0F",
+      "size": 1,
+      "meaning": "Negative creator marker fires once on this action path.",
+      "refs": [
+        "04B9F0"
+      ]
+    },
+    {
+      "base": "Roaming owner direct page",
+      "offset": "+$33",
+      "size": 1,
+      "meaning": "Follow-up delay set to fifteen before the request.",
+      "refs": [
+        "04B9FA"
+      ]
+    },
+    {
+      "base": "Roaming owner direct page",
+      "offset": "+$34",
+      "size": 1,
+      "meaning": "Direction mask with bit 6 set when player X is at least the owner's X.",
+      "refs": [
+        "04BCBC",
+        "04BCCE",
+        "04BD46"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$09CC",
+      "size": 1,
+      "meaning": "Only odd ticks run the wide finish after active collision checks.",
+      "refs": [
+        "04D60B"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$09DD",
+      "size": 2,
+      "meaning": "Player X for the creator's facing service.",
+      "refs": [
+        "04BCC2"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$09E0",
+      "size": 2,
+      "meaning": "Player Y in pixels for the launch height comparison.",
+      "refs": [
+        "04BD58"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$1E5D",
+      "size": 2,
+      "meaning": "Camera X used by the horizontal activity window.",
+      "refs": [
+        "00D839"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$1E60",
+      "size": 2,
+      "meaning": "Camera Y used by the vertical activity window.",
+      "refs": [
+        "00D848"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$1F1D",
+      "size": 1,
+      "meaning": "Nonzero suppresses the secondary contact probe.",
+      "refs": [
+        "08D75C"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$1F26",
+      "size": 1,
+      "meaning": "Select the restricted scheduler when nonzero. Rechecked between candidates.",
+      "refs": [
+        "80CECA",
+        "80D169",
+        "80D197"
+      ]
+    },
+    {
+      "base": "Data bank $06",
+      "offset": "$E0CC",
+      "size": 4,
+      "meaning": "Base descriptor, stride four. Offsets two and three supply the horizontal and vertical extents. The arithmetic can address starts through $E108.",
+      "refs": [
+        "04D636",
+        "08D8A5",
+        "08D8B0"
+      ]
+    },
+    {
+      "base": "Hostile projectile, stride $40",
+      "offset": "+$13",
+      "size": 1,
+      "meaning": "Sequence timer. The update service decrements it before choosing whether to replace the marker.",
+      "refs": [
+        "08C677",
+        "08C6C9"
+      ]
+    },
+    {
+      "base": "Hostile projectile, stride $40",
+      "offset": "+$14",
+      "size": 2,
+      "meaning": "Local sequence pointer advanced when the timer expires.",
+      "refs": [
+        "08C681",
+        "08C6C1"
+      ]
+    }
+  ],
+  "pointers": [
+    {
+      "at": "80FA67",
+      "width": 2,
+      "bank": "80",
+      "target": "80FB10",
+      "use": "80D1BE",
+      "meaning": "Word at $FA37 plus twice selector $18 points inside bank $80."
+    },
+    {
+      "at": "80FB11",
+      "width": 3,
+      "bank": "04",
+      "target": "04D591",
+      "use": "80FB10",
+      "meaning": "Long operand linking this bridge to its handler."
+    },
+    {
+      "at": "04D5EC",
+      "width": 3,
+      "bank": "08",
+      "target": "08C690",
+      "use": "04D5EB",
+      "meaning": "Long selector call for the first animation record."
+    },
+    {
+      "at": "04D5F0",
+      "width": 3,
+      "bank": "00",
+      "target": "00D834",
+      "use": "04D5EF",
+      "meaning": "Finish after initialization."
+    },
+    {
+      "at": "04D5F8",
+      "width": 3,
+      "bank": "00",
+      "target": "00DB67",
+      "use": "04D5F7",
+      "meaning": "Release a projectile with zero activity."
+    },
+    {
+      "at": "04D601",
+      "width": 2,
+      "bank": "04",
+      "target": "04D62C",
+      "use": "04D600",
+      "meaning": "Bank $04 helper called immediately after the selected action."
+    },
+    {
+      "at": "04D604",
+      "width": 3,
+      "bank": "08",
+      "target": "08D79A",
+      "use": "04D603",
+      "meaning": "First common interaction call."
+    },
+    {
+      "at": "04D608",
+      "width": 3,
+      "bank": "08",
+      "target": "08D752",
+      "use": "04D607",
+      "meaning": "Second common interaction call."
+    },
+    {
+      "at": "04D612",
+      "width": 3,
+      "bank": "00",
+      "target": "00D834",
+      "use": "04D611",
+      "meaning": "Odd-tick finish."
+    },
+    {
+      "at": "04D616",
+      "width": 2,
+      "bank": "04",
+      "target": "04D61A",
+      "use": "04D5FD",
+      "meaning": "Offset $00 selects animation windup."
+    },
+    {
+      "at": "04D618",
+      "width": 2,
+      "bank": "04",
+      "target": "04D627",
+      "use": "04D5FD",
+      "meaning": "Offset $02 selects horizontal flight."
+    },
+    {
+      "at": "04D623",
+      "width": 3,
+      "bank": "08",
+      "target": "08C673",
+      "use": "04D622",
+      "meaning": "Tick the sequence even when the old marker starts flight."
+    },
+    {
+      "at": "04D628",
+      "width": 3,
+      "bank": "00",
+      "target": "00D9E3",
+      "use": "04D627",
+      "meaning": "Horizontal integrator."
+    },
+    {
+      "at": "04BD33",
+      "width": 3,
+      "bank": "00",
+      "target": "00DB1C",
+      "use": "04BD32",
+      "meaning": "Projectile allocation call with a checked failure branch."
+    },
+    {
+      "at": "04BD69",
+      "width": 3,
+      "bank": "08",
+      "target": "08E2D4",
+      "use": "04BD68",
+      "meaning": "Position copy with word accumulator and wide indices."
+    },
+    {
+      "at": "80FBFA",
+      "width": 2,
+      "bank": "80",
+      "target": "80FD68",
+      "use": "80D225",
+      "meaning": "Roaming Hunter selector $36 in the separate type 3 table."
+    },
+    {
+      "at": "80FD69",
+      "width": 3,
+      "bank": "04",
+      "target": "04B793",
+      "use": "80FD68",
+      "meaning": "Long operand entering the shared parent."
+    },
+    {
+      "at": "04B7A1",
+      "width": 2,
+      "bank": "04",
+      "target": "04B906",
+      "use": "04B79C",
+      "meaning": "Parent phase two reaches the combat path."
+    },
+    {
+      "at": "04B9DD",
+      "width": 2,
+      "bank": "04",
+      "target": "04B9E7",
+      "use": "04B9DA",
+      "meaning": "Offset zero sets up the launch pose."
+    },
+    {
+      "at": "04B9DF",
+      "width": 2,
+      "bank": "04",
+      "target": "04B9F0",
+      "use": "04B9DA",
+      "meaning": "Offset two waits for the projectile marker."
+    },
+    {
+      "at": "04BA06",
+      "width": 2,
+      "bank": "04",
+      "target": "04BD32",
+      "use": "04BA05",
+      "meaning": "The parent makes one bank-local call to request projectile $18."
+    },
+    {
+      "at": "04B960",
+      "width": 2,
+      "bank": "04",
+      "target": "04B9D8",
+      "use": "04B912",
+      "meaning": "Action offset four branches into the parent firing sequence."
+    },
+    {
+      "at": "04B9EE",
+      "width": 2,
+      "bank": "04",
+      "target": "04BC2D",
+      "use": "04B9ED",
+      "meaning": "Begin the attack by setting parent sequence three."
+    },
+    {
+      "at": "04BA09",
+      "width": 2,
+      "bank": "04",
+      "target": "04BC32",
+      "use": "04BA08",
+      "meaning": "Tick the parent sequence after either spawn outcome."
+    },
+    {
+      "at": "80CED0",
+      "width": 2,
+      "bank": "80",
+      "target": "80D17C",
+      "use": "80CECF",
+      "meaning": "Restricted update loop."
+    },
+    {
+      "at": "80CED5",
+      "width": 2,
+      "bank": "80",
+      "target": "80D15A",
+      "use": "80CED4",
+      "meaning": "Regular update loop."
+    },
+    {
+      "at": "08D7BC",
+      "width": 3,
+      "bank": "08",
+      "target": "08D865",
+      "use": "08D7BB",
+      "meaning": "Overlap probe against one eligible player shot."
+    },
+    {
+      "at": "08D76F",
+      "width": 3,
+      "bank": "08",
+      "target": "08D865",
+      "use": "08D76E",
+      "meaning": "Overlap probe against the ordinary player slot."
+    },
+    {
+      "at": "08D785",
+      "width": 3,
+      "bank": "08",
+      "target": "08D865",
+      "use": "08D784",
+      "meaning": "Overlap probe against the alternate body."
+    }
+  ]
+}

@@ -1,0 +1,1240 @@
+{
+  "id": "x3-actor-26",
+  "game": "X3",
+  "title": "Type 3 $26 vertical lift and its linked $1E motor",
+  "summary": "X3 USA selects the vertical lift at $80:FA7B via $80:FBC5. The five recorded events agree with BaseEngine.AddVerticalLift and X3VerticalLiftControl. Stage $01 event 58 uses argument $03 at (3472,1992). Stage $05 events 26, 30, 46 and 61 use $02 at (1224,1464), $84 at (1224,2736), $01 at (1480,1944) and $00 at (1736,2745). Event indexes and coordinates are decimal. In route order 0 through 4 the signed words at $06:C1DC give home minus target Y of 640, 624, 656, 528 and -280 pixels. The first four lifts rise initially. Route $84 descends once if the progress checks pass. Boarding chooses the direction and requests one optional motor. Later updates move at 240/256 pixel per tick, test integer Y before integrating and retain overshoot. Two static differences from VerticalLift.AdvanceDeck deserve traces. The restricted lift can decrement an already zero timer at the bottom. The native descent also writes both passenger positions when either top contact qualifies.",
+  "sources": [
+    "EnemyExtractor/RomImage.cs",
+    "docs/parity/x23-movies/README.md",
+    "docs/parity/native-code/x3/x3-doppler-route.md",
+    "XSharp/Engine/BaseEngine.cs",
+    "XSharp/Engine/StageProgress.cs",
+    "XSharpShared/Engine/Parity/X3VerticalLiftControl.cs",
+    "XSharp/Engine/Entities/Objects/VerticalLift.cs",
+    "XSharp/Engine/Entities/Effects/VerticalLiftMotor.cs",
+    "XSharp/Engine/Demos/X3LiftStart.cs",
+    "XSharp.Tests/X3LiftImportTests.cs",
+    "XSharp.Tests/X3LiftVehicleTests.cs",
+    "XSharp.Tests/X3VerticalLiftTests.cs",
+    "XSharp.Tests/X3LiftMotorTests.cs"
+  ],
+  "blocks": [
+    {
+      "at": "80DD10",
+      "count": 12,
+      "m": 8,
+      "x": 8,
+      "role": "Save integer positions on normal type 3 dispatch, then index the bank $80 word table with byte registers.",
+      "notes": {
+        "80DD10": "D selects the current $40-byte actor. Widen A for two coordinate copies.",
+        "80DD14": "Old integer X for the passenger helpers.",
+        "80DD18": "Old integer Y for the passenger helpers.",
+        "80DD1A": "Return to M8. The alternate header path can join here with X8.",
+        "80DD1E": "Clear bit 7 before invoking the object.",
+        "80DD22": "ID $26 becomes byte displacement $4C.",
+        "80DD24": "The word at $80:FA7B selects the same-bank bridge."
+      }
+    },
+    {
+      "at": "80FBC5",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Enter the lift in bank $07 and return through the bank $80 dispatcher.",
+      "notes": {
+        "80FBC5": "JSL carries the bank explicitly. D still points at the deck.",
+        "80FBC9": "The deck returns with RTL. This RTS unwinds the earlier near call."
+      }
+    },
+    {
+      "at": "07E3DE",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Dispatch by the primary mode with M8 and X8 from the type 3 caller.",
+      "notes": {
+        "07E3DE": "The mode is already an even byte displacement.",
+        "07E3E0": "Six bank $07 words precede the first routine. No additional shift.",
+        "07E3E3": "Return across the bridge."
+      }
+    },
+    {
+      "at": "07E3F0",
+      "count": 16,
+      "m": 8,
+      "x": 8,
+      "role": "Initialize a waiting deck and select the narrow contact box only on stage $01.",
+      "notes": {
+        "07E3F0": "Shared setup uses 5 * (ID - 1) at DB $06, here $06:E347. It writes +$26 through +$28 as 1, 1, 0 and leaves M8/X8.",
+        "07E3F6": "Set local priority to 6.",
+        "07E3FA": "Select the active mode.",
+        "07E3FE": "Start in the waiting action.",
+        "07E400": "Widen A for both velocity words and the collision pointer.",
+        "07E402": "Set native vertical speed to zero.",
+        "07E404": "No horizontal drive.",
+        "07E409": "Only the low byte of the current level participates.",
+        "07E40F": "Other stages take the wide descriptor.",
+        "07E411": "Both five-byte records at $06:C1D2 have half-extents 18 by 8.",
+        "07E414": "Join the common pointer store with M16."
+      }
+    },
+    {
+      "at": "07E416",
+      "count": 14,
+      "m": 16,
+      "x": 8,
+      "role": "Install the collision pointer and home Y, then choose the initial direction from the event argument.",
+      "notes": {
+        "07E416": "Both records at $06:C1C8 have half-extents 32 by 8.",
+        "07E419": "Store a 16-bit address in the collision data bank $06.",
+        "07E41D": "Remember the spawn integer Y without its fractional byte.",
+        "07E41F": "Restore byte operations.",
+        "07E425": "Boarding can start without an initial pause.",
+        "07E429": "A negative argument selects the downward first trip.",
+        "07E42B": "Clear the departure flag for an initial rise.",
+        "07E42F": "Select idle state 0. The selector service restores P."
+      }
+    },
+    {
+      "at": "07E434",
+      "count": 5,
+      "m": 8,
+      "x": 8,
+      "role": "Set up the initially descending variant.",
+      "notes": {
+        "07E436": "Set the downward departure flag for $84.",
+        "07E43A": "Use idle selector 1."
+      }
+    },
+    {
+      "at": "07E43F",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Recover from primary mode $06.",
+      "notes": {
+        "07E43F": "Restore primary mode 2.",
+        "07E443": "Run the active phase immediately."
+      }
+    },
+    {
+      "at": "07E445",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Recover from primary mode $08.",
+      "notes": {
+        "07E445": "Restore primary mode 2.",
+        "07E449": "Run the same active handler on this update."
+      }
+    },
+    {
+      "at": "07E44B",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Forward primary mode $0A to the common actor service.",
+      "notes": {
+        "07E44B": "The shared damage handler writes zero to $7F:CFE0 before joining $02:DE04. Its common return restores M8/X8. There is no local follow-up except RTS."
+      }
+    },
+    {
+      "at": "07E450",
+      "count": 6,
+      "m": 8,
+      "x": 8,
+      "role": "Check the camera windows before dispatching an active deck.",
+      "notes": {
+        "07E450": "Refresh the tighter visibility test in the shared service.",
+        "07E454": "Carry indicates outside the larger active window, relative X in [-64,320) and Y in [-64,288) for an inside result.",
+        "07E458": "An outside result skips contact and motion.",
+        "07E45A": "The action is already a byte offset.",
+        "07E45C": "Use the three words at $07:E46E. Skip their bytes when decoding."
+      }
+    },
+    {
+      "at": "07E460",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "Schedule release without freeing the slot this tick.",
+      "notes": {
+        "07E460": "Use value 4 for both dispatch fields.",
+        "07E462": "Primary mode 4 will release on the next dispatch.",
+        "07E464": "Replace the old action as well."
+      }
+    },
+    {
+      "at": "07E474",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "Retire the deck and signal the motor before rearming its event.",
+      "notes": {
+        "07E476": "Zero displacement. Both outcomes continue at the same store.",
+        "07E478": "M8 clears only the low byte of the link. That suffices for the motor tests.",
+        "07E47A": "A nonzero +$0C points to a marker cleared in bank $7E. Common release clears three words at +$00, +$02 and +$0E and returns M8/X16."
+      }
+    },
+    {
+      "at": "07E47E",
+      "count": 1,
+      "m": 8,
+      "x": 16,
+      "role": "Return from event release with 16-bit indexes.",
+      "notes": {
+        "07E47E": "No further indexing before the controller RTL."
+      }
+    },
+    {
+      "at": "07E47F",
+      "count": 8,
+      "m": 8,
+      "x": 8,
+      "role": "Probe the player first on a stationary deck.",
+      "notes": {
+        "07E481": "Begin with $80 and no top bit.",
+        "07E483": "$04:BFAE skips for $0CD3 bit 6, nonzero $0A3C or zero low seven HP bits at $09FF. Otherwise it probes $09D8 and restores P.",
+        "07E489": "Save the player result before the second probe.",
+        "07E48D": "Clear only bit zero in the live byte for the vehicle.",
+        "07E48F": "$04:BF72 requires a live $0CC8 slot with HP at $0CEF. It temporarily adds five to that slot's box pointer at $0CE8 and restores it and P."
+      }
+    },
+    {
+      "at": "07E493",
+      "count": 14,
+      "m": 8,
+      "x": 8,
+      "role": "Apply the one-way route and progress checks ahead of the timer.",
+      "notes": {
+        "07E495": "Mask out the initial direction bit.",
+        "07E499": "Routes 0 through 3 bypass all progress checks.",
+        "07E49D": "Route 4 with the direction flag clear goes straight to DEC, even at timer zero.",
+        "07E49F": "Count bit 6 across the eight acquisition bytes.",
+        "07E4A4": "A count of 0 or 1 returns without decrementing.",
+        "07E4A8": "All eight acquired also bypass the timer and departure.",
+        "07E4AD": "Test the Vile outcome flags together.",
+        "07E4AF": "Either flag blocks this downward departure without consuming a delay tick."
+      }
+    },
+    {
+      "at": "07E4B1",
+      "count": 8,
+      "m": 8,
+      "x": 8,
+      "role": "Require zero delay and top contact to depart.",
+      "notes": {
+        "07E4B3": "Consume one nonzero delay tick and return.",
+        "07E4B8": "An armor top contact suffices.",
+        "07E4BD": "When the saved player top bit is also clear, skip starting but still call both transfer helpers."
+      }
+    },
+    {
+      "at": "07E4BF",
+      "count": 25,
+      "m": 8,
+      "x": 8,
+      "role": "Select motion, request one motor and transfer the current integer delta.",
+      "notes": {
+        "07E4BF": "Default to action 0, rising.",
+        "07E4C6": "Set native vertical velocity to +$00F0. The integrator subtracts it from Y.",
+        "07E4CC": "Preserve the rising selector in the hidden accumulator byte.",
+        "07E4CF": "Direction zero skips the negation.",
+        "07E4D3": "Use action 2 on descent.",
+        "07E4DD": "Store -$00F0 after a 16-bit two's complement.",
+        "07E4E3": "Stash selector 3 on the descending path.",
+        "07E4E4": "Recover 2 or 3 in the low byte.",
+        "07E4E5": "Change the deck selector before requesting the child.",
+        "07E4E9": "Allocation failure leaves motion armed. This path has no retry loop.",
+        "07E4EC": "Apply integer displacement to the player. There is no integration on the start tick.",
+        "07E4F0": "Apply it to the vehicle and run its follow-up even if the displacement is zero."
+      }
+    },
+    {
+      "at": "07E4F5",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Consume a byte of delay, or return directly at $E4F7.",
+      "notes": {
+        "07E4F5": "Decrement modulo 256. The route 4 bottom path repeatedly takes this branch without a zero test.",
+        "07E4F7": "Entry here leaves the timer unchanged."
+      }
+    },
+    {
+      "at": "07E4F8",
+      "count": 14,
+      "m": 8,
+      "x": 8,
+      "role": "Check an ordinary rising trip against its signed travel word.",
+      "notes": {
+        "07E4FA": "An initially descending argument instead tests a return past home.",
+        "07E4FE": "Multiply the lower seven bits by two for the word displacement.",
+        "07E505": "Compute home minus current integer Y.",
+        "07E508": "With DB $06 subtract the route word independently of the preceding borrow.",
+        "07E50D": "N clear means Y at or above the target for the recorded ranges. The stop retains both integer and fractional overshoot.",
+        "07E50F": "Join the rising contact path with M8/X8."
+      }
+    },
+    {
+      "at": "07E511",
+      "count": 22,
+      "m": 8,
+      "x": 8,
+      "role": "Probe occupants and transfer displacement before integrating the rise.",
+      "notes": {
+        "07E51A": "For a reversed route the return would require integer Y strictly less than home.",
+        "07E51E": "Start a fresh contact byte.",
+        "07E520": "Moving decks probe the vehicle first.",
+        "07E526": "Save its flags. There is no equivalent of the waiting path's TRB here.",
+        "07E528": "Run the player probe next.",
+        "07E52F": "A live top bit selects the pair of transfer calls.",
+        "07E534": "If neither top bit qualifies, integrate immediately.",
+        "07E536": "Transfer to player before moving. A normal type 3 position snapshot usually yields zero here.",
+        "07E53A": "Transfer to the vehicle as well.",
+        "07E53E": "$02:D78E adds VX and subtracts VY from the 24-bit positions. It restores P."
+      }
+    },
+    {
+      "at": "07E543",
+      "count": 26,
+      "m": 8,
+      "x": 8,
+      "role": "Handle the upper endpoint without another integration or position clamp.",
+      "notes": {
+        "07E547": "Vehicle probe still runs on the stop tick.",
+        "07E54D": "Retain its contact result.",
+        "07E54F": "Player probe runs second.",
+        "07E556": "Use the same pair of transfers if a top bit is set.",
+        "07E55B": "Otherwise skip directly to reversal.",
+        "07E55D": "Apply the integer delta to the player.",
+        "07E561": "Apply the same delta to the vehicle.",
+        "07E567": "Next departure goes down.",
+        "07E56B": "Load $90 waiting updates.",
+        "07E56F": "Select idle state 1.",
+        "07E575": "Enter action 4.",
+        "07E579": "Clear the entire motor link with M16. No write here zeroes +$1C."
+      }
+    },
+    {
+      "at": "07E57E",
+      "count": 9,
+      "m": 8,
+      "x": 8,
+      "role": "Check the downward return to the original home.",
+      "notes": {
+        "07E580": "Argument bit 7 selects the outbound descending trip instead.",
+        "07E587": "Subtract home from integer Y.",
+        "07E58B": "N clear stops at or below home in screen coordinates.",
+        "07E58D": "Otherwise continue into the common descending path."
+      }
+    },
+    {
+      "at": "07E58F",
+      "count": 28,
+      "m": 8,
+      "x": 8,
+      "role": "Check the outbound descending trip and transfer the integer displacement after integration.",
+      "notes": {
+        "07E593": "Index the same signed table as the rising path.",
+        "07E59A": "Form home minus current Y.",
+        "07E59D": "Subtract the signed route word. For $84 this adds 280.",
+        "07E5A2": "Stop only when integer Y exceeds home + 280. Equality moves once more.",
+        "07E5A6": "Reset the contact byte.",
+        "07E5A8": "Probe armor before moving.",
+        "07E5AE": "Retain the armor contact flags.",
+        "07E5B0": "Probe the player before moving.",
+        "07E5B4": "Integrate first on descent, preserving the previous integer Y at +$24.",
+        "07E5BB": "The live top bit selects both transfers.",
+        "07E5C0": "Only skip the pair when the saved bit is clear too.",
+        "07E5C2": "The player's integer coordinates receive the deck delta even if armor alone supplied the bit.",
+        "07E5C6": "The vehicle receives the same delta. No independent contact gate intervenes."
+      }
+    },
+    {
+      "at": "07E5CB",
+      "count": 21,
+      "m": 8,
+      "x": 8,
+      "role": "Handle the lower endpoint with another pair of probes and no integration.",
+      "notes": {
+        "07E5CF": "Run the vehicle probe.",
+        "07E5D5": "Save the first result.",
+        "07E5D7": "Run the player probe.",
+        "07E5DE": "If supported, enter both transfers.",
+        "07E5E3": "Otherwise proceed to the direction change.",
+        "07E5E5": "Transfer to the player.",
+        "07E5E9": "Transfer to the vehicle.",
+        "07E5ED": "Clear the departure flag. For route 4 this permanently selects the timer-only path while this deck remains active.",
+        "07E5F1": "Store $90, including on the restricted route.",
+        "07E5F5": "Preserve idle selector 1 for an initially descending argument.",
+        "07E5F9": "Ordinary return to home uses selector 0."
+      }
+    },
+    {
+      "at": "07E5FB",
+      "count": 8,
+      "m": 8,
+      "x": 8,
+      "role": "Finish lower-end waiting setup and unlink the child.",
+      "notes": {
+        "07E5FB": "Load selector 1 for $84.",
+        "07E5FD": "Apply the idle selector common to both paths.",
+        "07E603": "Wait for another eligible contact.",
+        "07E607": "M16 clears both link bytes. The position and previous velocity survive."
+      }
+    },
+    {
+      "at": "07E60C",
+      "count": 29,
+      "m": 8,
+      "x": 8,
+      "role": "Reserve an optional $20-byte motor in the small effect pool.",
+      "notes": {
+        "07E60C": "Widen indexes to hold a full slot address.",
+        "07E60E": "$02:D859 searches for a zero header word from $1818 to below $1D18 in steps of $20. Zero flag set returns the slot in X with M8/X16.",
+        "07E612": "On exhaustion normalize widths and return directly.",
+        "07E614": "Activate the free slot by incrementing its header.",
+        "07E619": "Child ID $1E indexes the small effect table.",
+        "07E61E": "Copy +$18.",
+        "07E623": "Copy +$11.",
+        "07E628": "Copy +$16.",
+        "07E62D": "Use child priority 4.",
+        "07E632": "Convert motion action 0 or 2 to 0 or 1.",
+        "07E636": "Temporary child selector 4 or 5.",
+        "07E63D": "Copy only integer X.",
+        "07E642": "Copy only integer Y.",
+        "07E645": "Read the deck's direct page into the 16-bit accumulator.",
+        "07E646": "Child +$1B receives the owner address.",
+        "07E649": "Deck +$3E receives the 16-bit child address.",
+        "07E64B": "Normalize M8/X8 on success and failure."
+      }
+    },
+    {
+      "at": "07E64E",
+      "count": 9,
+      "m": 8,
+      "x": 8,
+      "role": "Count acquired weapons, reading one byte every two addresses.",
+      "notes": {
+        "07E650": "Start at $1FCA.",
+        "07E652": "BIT copies the selected byte's bit 6 to V.",
+        "07E655": "Only a set bit contributes.",
+        "07E657": "Increment the byte count.",
+        "07E65A": "Repeat through $1FBC, returning A between 0 and 8."
+      }
+    },
+    {
+      "at": "04C07F",
+      "count": 16,
+      "m": 8,
+      "x": 8,
+      "role": "Trace the actual raw player writes made by the paired lift transfers.",
+      "notes": {
+        "04C07F": "D remains the deck throughout. Save P for the M8/X8 caller.",
+        "04C085": "Subtract the deck's previous integer X.",
+        "04C08B": "Write the displaced player X with no contact test in this routine.",
+        "04C091": "Current deck Y minus the integer snapshot.",
+        "04C097": "Add that signed delta to player integer Y, leaving $09DF untouched.",
+        "04C09C": "Restore caller widths."
+      }
+    },
+    {
+      "at": "04C09D",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Return after restoring the lift status.",
+      "notes": {
+        "04C09D": "Long return to the deck."
+      }
+    },
+    {
+      "at": "04C0BD",
+      "count": 21,
+      "m": 8,
+      "x": 8,
+      "role": "Trace the corresponding vehicle writes and the following vehicle service.",
+      "notes": {
+        "04C0C3": "Measure integer X displacement again.",
+        "04C0C9": "Apply X to the vehicle slot.",
+        "04C0CF": "The deck's Y snapshot is still the basis.",
+        "04C0D5": "Update vehicle integer Y unconditionally, preserving $0CCF.",
+        "04C0D8": "Save the deck direct page.",
+        "04C0DC": "Switch D to the fixed $0CC8 vehicle slot.",
+        "04C0DD": "Run the terrain follow-up only after writing both vehicle coordinates.",
+        "04C0E1": "Restore the deck direct page.",
+        "04C0E4": "Restore the caller's P."
+      }
+    },
+    {
+      "at": "04C0E5",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Return after vehicle processing.",
+      "notes": {
+        "04C0E5": "Resume with D restored."
+      }
+    },
+    {
+      "at": "80DB0F",
+      "count": 8,
+      "m": 8,
+      "x": 8,
+      "role": "Resolve the spawned motor through the ordinary small effect loop.",
+      "notes": {
+        "80DB0F": "The preceding SEP #$30 selected M8/X8. D points at a $20-byte slot.",
+        "80DB11": "Skip an inactive slot.",
+        "80DB15": "Clear flag bit 7.",
+        "80DB17": "The motor supplies ID $1E.",
+        "80DB19": "Double for the word table.",
+        "80DB1B": "Displacement $3C selects $80:F563 in bank $80."
+      }
+    },
+    {
+      "at": "80F640",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Bridge the motor into bank $02.",
+      "notes": {
+        "80F640": "Long call to the child controller.",
+        "80F644": "Return to the small effect loop."
+      }
+    },
+    {
+      "at": "02F730",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Dispatch the motor by its own primary mode.",
+      "notes": {
+        "02F730": "M8/X8, D now selects the child.",
+        "02F732": "Offset 0 initializes, 2 runs, 4 removes.",
+        "02F735": "Return to $80:F644."
+      }
+    },
+    {
+      "at": "02F73C",
+      "count": 18,
+      "m": 8,
+      "x": 8,
+      "role": "Validate the initial owner reference and repurpose the selector bytes.",
+      "notes": {
+        "02F740": "Read the full owner D from child +$1B.",
+        "02F745": "An inactive owner schedules removal with X still wide.",
+        "02F747": "Read only the low byte of owner +$3E.",
+        "02F74C": "Zero schedules removal with X already narrow.",
+        "02F750": "Select the running mode.",
+        "02F752": "Start attached.",
+        "02F754": "Read the temporary selector before overwriting it.",
+        "02F756": "Initialize the motor sequence.",
+        "02F75E": "Reuse +$1E and +$1F for the 16-bit owner address."
+      }
+    },
+    {
+      "at": "02F763",
+      "count": 12,
+      "m": 8,
+      "x": 8,
+      "role": "Check the owner, then update the motor before following the deck.",
+      "notes": {
+        "02F765": "The owner address now comes from +$1E.",
+        "02F76A": "Stop on owner inactivity.",
+        "02F76C": "Check the low link byte only. There is no pointer equality check against this motor.",
+        "02F771": "A cleared link retires the child.",
+        "02F773": "Refresh visibility at the child's current position.",
+        "02F777": "Advance the active sequence before copying the owner coordinates.",
+        "02F77D": "Dispatch by action 0 or 2."
+      }
+    },
+    {
+      "at": "02F781",
+      "count": 4,
+      "m": 8,
+      "x": 16,
+      "role": "Normalize either index width on the child removal path.",
+      "notes": {
+        "02F781": "An inactive owner branches here with X16. A zero link arrives with X8. Both leave X8.",
+        "02F785": "Schedule mode 4 for the next child dispatch."
+      }
+    },
+    {
+      "at": "02F78C",
+      "count": 15,
+      "m": 8,
+      "x": 8,
+      "role": "Follow only the integer deck coordinates unless the low link byte is exactly one.",
+      "notes": {
+        "02F78E": "Reload owner D in X.",
+        "02F790": "Read the word, then test only its low byte.",
+        "02F799": "The special value 1 selects independent motion. Normal $20-stride slot addresses starting at $1818 cannot yield that value.",
+        "02F79E": "Copy the owner's X word without the fractional byte.",
+        "02F7A3": "Copy the owner's Y word without the fractional byte.",
+        "02F7AA": "Refresh the shared attribute byte.",
+        "02F7AC": "Leave M8/X8."
+      }
+    },
+    {
+      "at": "02F7AF",
+      "count": 7,
+      "m": 16,
+      "x": 16,
+      "role": "Select detached upward motion with both registers still wide at entry.",
+      "notes": {
+        "02F7B2": "Positive native speed $0300 subtracts three pixels from Y per integration.",
+        "02F7B4": "No horizontal speed.",
+        "02F7BA": "Action 2 first integrates on a subsequent running dispatch."
+      }
+    },
+    {
+      "at": "02F7BD",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Integrate detached motion while the ownership gates continue to pass.",
+      "notes": {
+        "02F7BD": "Use the same fixed-point integrator as the deck."
+      }
+    },
+    {
+      "at": "02F7C2",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Free a small slot directly.",
+      "notes": {
+        "02F7C2": "Clear header, mode/action and flags via $02:D928. No event marker is rearmed."
+      }
+    }
+  ],
+  "fields": [
+    {
+      "base": "Lift direct page",
+      "offset": "+$01",
+      "size": 1,
+      "meaning": "Primary byte offset into six words in bank $07. The ordinary path goes 0 to 2 to 4. Modes 6 and 8 rejoin 2. Mode $0A delegates.",
+      "refs": [
+        "07E3DE",
+        "07E3FA",
+        "07E441",
+        "07E447",
+        "07E462"
+      ]
+    },
+    {
+      "base": "Lift direct page",
+      "offset": "+$02",
+      "size": 1,
+      "meaning": "Active action offset. Zero rises, 2 descends and 4 waits. Also seeds the motor selector.",
+      "refs": [
+        "07E3FE",
+        "07E45A",
+        "07E4BF",
+        "07E4D3",
+        "07E575",
+        "07E603",
+        "07E630"
+      ]
+    },
+    {
+      "base": "Lift direct page",
+      "offset": "+$04",
+      "size": 3,
+      "meaning": "X in units of 1/256 pixel. The low fractional byte is omitted from the previous-coordinate and child copies.",
+      "refs": [
+        "80DD12",
+        "07E63B",
+        "04C082"
+      ]
+    },
+    {
+      "base": "Lift direct page",
+      "offset": "+$07",
+      "size": 3,
+      "meaning": "Y in units of 1/256 pixel. The 16-bit endpoint tests read only the integer portion at +$08.",
+      "refs": [
+        "07E41B",
+        "07E505",
+        "07E59A",
+        "07E5B4",
+        "04C08E"
+      ]
+    },
+    {
+      "base": "Lift direct page",
+      "offset": "+$0A",
+      "size": 1,
+      "meaning": "Type 3 ID $26. ID times two selects a bank $80 word. The shared initializer uses ID minus one for its five-byte record.",
+      "refs": [
+        "80DD20",
+        "07E3F0"
+      ]
+    },
+    {
+      "base": "Lift direct page",
+      "offset": "+$0B",
+      "size": 1,
+      "meaning": "Event argument. Bits 0 to 6 select a signed word at $06:C1DC. Bit 7 reverses the first trip. The low value 4 also gates boarding.",
+      "refs": [
+        "07E427",
+        "07E493",
+        "07E4F8",
+        "07E57E",
+        "07E58F",
+        "07E5F3"
+      ]
+    },
+    {
+      "base": "Lift direct page",
+      "offset": "+$0C",
+      "size": 2,
+      "meaning": "Optional low address of the event marker in $7E, consumed by the lift release service.",
+      "refs": [
+        "07E47A"
+      ]
+    },
+    {
+      "base": "Lift direct page",
+      "offset": "+$1A",
+      "size": 2,
+      "meaning": "Signed X speed in 1/256 pixel units, cleared on initialization.",
+      "refs": [
+        "07E404",
+        "07E53E"
+      ]
+    },
+    {
+      "base": "Lift direct page",
+      "offset": "+$1C",
+      "size": 2,
+      "meaning": "Signed speed subtracted from Y. The start writes +$00F0 for rising, -$00F0 for descending. Waiting bypasses integration.",
+      "refs": [
+        "07E402",
+        "07E4C6",
+        "07E4DD",
+        "07E53E",
+        "07E5B4"
+      ]
+    },
+    {
+      "base": "Lift direct page",
+      "offset": "+$20",
+      "size": 2,
+      "meaning": "Collision descriptor address in bank $06. $C1D2 on stage 1, otherwise $C1C8. Each pair consists of two five-byte records.",
+      "refs": [
+        "07E411",
+        "07E416",
+        "07E419"
+      ]
+    },
+    {
+      "base": "Lift direct page",
+      "offset": "+$22",
+      "size": 2,
+      "meaning": "Integer X saved by normal dispatch, used in both passenger delta calculations.",
+      "refs": [
+        "80DD14",
+        "04C085",
+        "04C0C3"
+      ]
+    },
+    {
+      "base": "Lift direct page",
+      "offset": "+$24",
+      "size": 2,
+      "meaning": "Integer Y saved by normal dispatch, used to transfer motion without subpixel drift.",
+      "refs": [
+        "80DD18",
+        "04C091",
+        "04C0CF"
+      ]
+    },
+    {
+      "base": "Lift direct page",
+      "offset": "+$2C",
+      "size": 1,
+      "meaning": "Contact byte seeded with $80. Bit 0 indicates a top contact. Only the waiting path explicitly removes this bit between probes.",
+      "refs": [
+        "07E481",
+        "07E48D",
+        "07E4B5",
+        "07E51E",
+        "07E5B8"
+      ]
+    },
+    {
+      "base": "Lift direct page",
+      "offset": "+$35",
+      "size": 1,
+      "meaning": "Nonzero selects downward departure. Set when initialized with bit 7 or at the upper stop. Clear after descent. Route 4 cannot leave again while clear.",
+      "refs": [
+        "07E42B",
+        "07E436",
+        "07E49B",
+        "07E4CD",
+        "07E567",
+        "07E5ED"
+      ]
+    },
+    {
+      "base": "Lift direct page",
+      "offset": "+$36",
+      "size": 1,
+      "meaning": "Byte delay initialized to zero and set to $90 at both endpoints. The route 4 lower stop can decrement through zero.",
+      "refs": [
+        "07E425",
+        "07E4B1",
+        "07E4F5",
+        "07E56B",
+        "07E5F1"
+      ]
+    },
+    {
+      "base": "Lift direct page",
+      "offset": "+$37",
+      "size": 2,
+      "meaning": "Home integer Y copied at spawn and retained for all endpoint comparisons.",
+      "refs": [
+        "07E41D",
+        "07E502",
+        "07E516",
+        "07E587",
+        "07E597"
+      ]
+    },
+    {
+      "base": "Lift direct page",
+      "offset": "+$39",
+      "size": 1,
+      "meaning": "First probe flags. Holds the player result while waiting and the armor result during motion and on both stop ticks.",
+      "refs": [
+        "07E489",
+        "07E4BA",
+        "07E526",
+        "07E54D",
+        "07E5AE",
+        "07E5BD",
+        "07E5D5"
+      ]
+    },
+    {
+      "base": "Lift direct page",
+      "offset": "+$3E",
+      "size": 2,
+      "meaning": "Child slot address. Endpoints clear the word. Offscreen retirement clears the low byte, which is sufficient for both child liveness checks.",
+      "refs": [
+        "07E649",
+        "07E579",
+        "07E607",
+        "07E478",
+        "02F747",
+        "02F76C",
+        "02F790"
+      ]
+    },
+    {
+      "base": "WRAM",
+      "offset": "$1FBC",
+      "size": 1,
+      "meaning": "First of eight acquisition bytes at stride 2 through $1FCA. Only bit 6 of each is counted.",
+      "refs": [
+        "07E650",
+        "07E652",
+        "07E657",
+        "07E65A"
+      ]
+    },
+    {
+      "base": "WRAM",
+      "offset": "$1FD8",
+      "size": 1,
+      "meaning": "Either Vile outcome flag (bits 4 and 5) blocks route 4. With both clear the acquisition count still has to be 2 through 7.",
+      "refs": [
+        "07E4AA",
+        "07E4AD",
+        "07E4AF"
+      ]
+    },
+    {
+      "base": "Motor direct page",
+      "offset": "+$01",
+      "size": 1,
+      "meaning": "Primary byte offset 0 for initialization, 2 for running, 4 for release.",
+      "refs": [
+        "02F730",
+        "02F750",
+        "02F785"
+      ]
+    },
+    {
+      "base": "Motor direct page",
+      "offset": "+$02",
+      "size": 1,
+      "meaning": "Action offset 0 follows the owner and 2 uses independent upward movement.",
+      "refs": [
+        "02F752",
+        "02F77B",
+        "02F7BA"
+      ]
+    },
+    {
+      "base": "Motor direct page",
+      "offset": "+$0A",
+      "size": 1,
+      "meaning": "Effect ID $1E. The motor uses a different word table from the deck.",
+      "refs": [
+        "07E619",
+        "80DB17",
+        "80DB1B"
+      ]
+    },
+    {
+      "base": "Motor direct page",
+      "offset": "+$1B",
+      "size": 2,
+      "meaning": "Initial 16-bit deck direct page address. It overlaps the future speed fields, so the motor copies it to +$1E before using those fields.",
+      "refs": [
+        "07E646",
+        "02F740",
+        "02F75C",
+        "02F7B2",
+        "02F7B4"
+      ]
+    },
+    {
+      "base": "Motor direct page",
+      "offset": "+$1E",
+      "size": 2,
+      "meaning": "Initially a one-byte sequence selector 4 or 5. After setup the same space holds the full owner pointer.",
+      "refs": [
+        "07E636",
+        "02F754",
+        "02F75E",
+        "02F765",
+        "02F78E"
+      ]
+    },
+    {
+      "base": "Player slot",
+      "offset": "+$08",
+      "size": 2,
+      "meaning": "Integer Y at $09E0. The transfer writes this word regardless of which top bit admitted the pair of calls.",
+      "refs": [
+        "07E5C2",
+        "04C094",
+        "04C097"
+      ]
+    },
+    {
+      "base": "Vehicle slot",
+      "offset": "+$08",
+      "size": 2,
+      "meaning": "Integer Y at $0CD0. The transfer writes before changing D for the vehicle service.",
+      "refs": [
+        "07E5C6",
+        "04C0D2",
+        "04C0D5",
+        "04C0DD"
+      ]
+    }
+  ],
+  "pointers": [
+    {
+      "at": "80FA7B",
+      "width": 2,
+      "bank": "80",
+      "target": "80FBC5",
+      "use": "80DD24",
+      "meaning": "Type 3 entry $26 at $FA2F + 2 * $26 in program bank $80."
+    },
+    {
+      "at": "80FBC6",
+      "width": 3,
+      "bank": "07",
+      "target": "07E3DE",
+      "use": "80FBC5",
+      "meaning": "The full three-byte bridge operand selects the vertical lift."
+    },
+    {
+      "at": "07E3E4",
+      "width": 2,
+      "bank": "07",
+      "target": "07E3F0",
+      "use": "07E3E0",
+      "meaning": "Deck mode $00 initialize. Byte displacement in a six-word near table."
+    },
+    {
+      "at": "07E3E6",
+      "width": 2,
+      "bank": "07",
+      "target": "07E450",
+      "use": "07E3E0",
+      "meaning": "Deck mode $02 active. Byte displacement in a six-word near table."
+    },
+    {
+      "at": "07E3E8",
+      "width": 2,
+      "bank": "07",
+      "target": "07E474",
+      "use": "07E3E0",
+      "meaning": "Deck mode $04 release. Byte displacement in a six-word near table."
+    },
+    {
+      "at": "07E3EA",
+      "width": 2,
+      "bank": "07",
+      "target": "07E43F",
+      "use": "07E3E0",
+      "meaning": "Deck mode $06 restore active. Byte displacement in a six-word near table."
+    },
+    {
+      "at": "07E3EC",
+      "width": 2,
+      "bank": "07",
+      "target": "07E445",
+      "use": "07E3E0",
+      "meaning": "Deck mode $08 restore active. Byte displacement in a six-word near table."
+    },
+    {
+      "at": "07E3EE",
+      "width": 2,
+      "bank": "07",
+      "target": "07E44B",
+      "use": "07E3E0",
+      "meaning": "Deck mode $0A shared actor service. Byte displacement in a six-word near table."
+    },
+    {
+      "at": "07E46E",
+      "width": 2,
+      "bank": "07",
+      "target": "07E4F8",
+      "use": "07E45C",
+      "meaning": "Deck action $00 rise. Three word entries in bank $07."
+    },
+    {
+      "at": "07E470",
+      "width": 2,
+      "bank": "07",
+      "target": "07E57E",
+      "use": "07E45C",
+      "meaning": "Deck action $02 descend. Three word entries in bank $07."
+    },
+    {
+      "at": "07E472",
+      "width": 2,
+      "bank": "07",
+      "target": "07E47F",
+      "use": "07E45C",
+      "meaning": "Deck action $04 wait. Three word entries in bank $07."
+    },
+    {
+      "at": "07E3F1",
+      "width": 3,
+      "bank": "02",
+      "target": "02E15C",
+      "use": "07E3F0",
+      "meaning": "Initialize the type 3 object record."
+    },
+    {
+      "at": "07E430",
+      "width": 3,
+      "bank": "04",
+      "target": "04B967",
+      "use": "07E42F",
+      "meaning": "Set the initial deck selector."
+    },
+    {
+      "at": "07E44C",
+      "width": 3,
+      "bank": "02",
+      "target": "02DDF6",
+      "use": "07E44B",
+      "meaning": "Common actor handler for primary mode $0A."
+    },
+    {
+      "at": "07E451",
+      "width": 3,
+      "bank": "02",
+      "target": "02D636",
+      "use": "07E450",
+      "meaning": "Update visibility for the relative window [-32,288) by [-32,256)."
+    },
+    {
+      "at": "07E455",
+      "width": 3,
+      "bank": "02",
+      "target": "02D58A",
+      "use": "07E454",
+      "meaning": "Compute the separate retirement window and return carry."
+    },
+    {
+      "at": "07E47B",
+      "width": 3,
+      "bank": "02",
+      "target": "02D917",
+      "use": "07E47A",
+      "meaning": "Clear an optional event marker before releasing the deck."
+    },
+    {
+      "at": "07E484",
+      "width": 3,
+      "bank": "04",
+      "target": "04BFAE",
+      "use": "07E483",
+      "meaning": "Probe player contact while waiting."
+    },
+    {
+      "at": "07E490",
+      "width": 3,
+      "bank": "04",
+      "target": "04BF72",
+      "use": "07E48F",
+      "meaning": "Probe the fixed vehicle slot while waiting."
+    },
+    {
+      "at": "07E4A0",
+      "width": 2,
+      "bank": "07",
+      "target": "07E64E",
+      "use": "07E49F",
+      "meaning": "Count acquired weapon flags, returning A in 0 through 8."
+    },
+    {
+      "at": "07E4EA",
+      "width": 2,
+      "bank": "07",
+      "target": "07E60C",
+      "use": "07E4E9",
+      "meaning": "Reserve one motor on a successful departure."
+    },
+    {
+      "at": "07E53F",
+      "width": 3,
+      "bank": "02",
+      "target": "02D78E",
+      "use": "07E53E",
+      "meaning": "Integrate upward movement after transfers."
+    },
+    {
+      "at": "07E5B5",
+      "width": 3,
+      "bank": "02",
+      "target": "02D78E",
+      "use": "07E5B4",
+      "meaning": "Integrate downward movement before transfers."
+    },
+    {
+      "at": "07E5C3",
+      "width": 3,
+      "bank": "04",
+      "target": "04C07F",
+      "use": "07E5C2",
+      "meaning": "Apply the deck delta to the player."
+    },
+    {
+      "at": "07E5C7",
+      "width": 3,
+      "bank": "04",
+      "target": "04C0BD",
+      "use": "07E5C6",
+      "meaning": "Apply the deck delta to the vehicle."
+    },
+    {
+      "at": "07E60F",
+      "width": 3,
+      "bank": "02",
+      "target": "02D859",
+      "use": "07E60E",
+      "meaning": "Search the small effect pool with X16."
+    },
+    {
+      "at": "04C0DE",
+      "width": 3,
+      "bank": "04",
+      "target": "04C0F7",
+      "use": "04C0DD",
+      "meaning": "Process the vehicle with D set to $0CC8."
+    },
+    {
+      "at": "80F563",
+      "width": 2,
+      "bank": "80",
+      "target": "80F640",
+      "use": "80DB1B",
+      "meaning": "Effect $1E at $F527 + 2 * $1E. Word in program bank $80."
+    },
+    {
+      "at": "80F641",
+      "width": 3,
+      "bank": "02",
+      "target": "02F730",
+      "use": "80F640",
+      "meaning": "Three-byte JSL operand selects the motor controller."
+    },
+    {
+      "at": "02F736",
+      "width": 2,
+      "bank": "02",
+      "target": "02F73C",
+      "use": "02F732",
+      "meaning": "Motor mode $00 initialize in the three-word table."
+    },
+    {
+      "at": "02F738",
+      "width": 2,
+      "bank": "02",
+      "target": "02F763",
+      "use": "02F732",
+      "meaning": "Motor mode $02 run in the three-word table."
+    },
+    {
+      "at": "02F73A",
+      "width": 2,
+      "bank": "02",
+      "target": "02F7C2",
+      "use": "02F732",
+      "meaning": "Motor mode $04 release in the three-word table."
+    },
+    {
+      "at": "02F788",
+      "width": 2,
+      "bank": "02",
+      "target": "02F78C",
+      "use": "02F77D",
+      "meaning": "Motor action $00 follow the owner in the two-word table."
+    },
+    {
+      "at": "02F78A",
+      "width": 2,
+      "bank": "02",
+      "target": "02F7BD",
+      "use": "02F77D",
+      "meaning": "Motor action $02 integrate independently in the two-word table."
+    },
+    {
+      "at": "02F778",
+      "width": 3,
+      "bank": "04",
+      "target": "04B94A",
+      "use": "02F777",
+      "meaning": "Advance the child sequence before its action."
+    },
+    {
+      "at": "02F7C3",
+      "width": 3,
+      "bank": "02",
+      "target": "02D928",
+      "use": "02F7C2",
+      "meaning": "Direct long call to release without an event marker."
+    }
+  ],
+  "gaps": [
+    "This is a static review of the supplied image and source. The five placements and prior Catfish samples support identification. They do not demonstrate every route, gate, motor allocation failure, simultaneous contact or later correction in a complete frame.",
+    "Trace $07:E5C2 and $07:E5C6 with an empty descending vehicle on the deck and an unmounted player elsewhere. The raw stores move both slots. X3LiftVehicleCanBoardAndKeepItsFractions expects the distant player to stay put. Establish whether later physics cancels a write and whether this arrangement occurs on the recorded routes.",
+    "After the $84 stop with +$35 zero, count 145 active waiting dispatches. The byte at +$36 decrements from $90 to zero over 144 and then wraps to $FF. XSharp clamps at zero. Both paths prevent a return trip. The imported nonzero delay case alone cannot expose that difference.",
+    "No assigned placement establishes a route 4 with bit 7 clear, a reversed route 0 through 3, a motor link of $01, or the external paths into deck modes $06, $08 and $0A. No range check is apparent before the travel lookup. Do not extend the table beyond the five verified routes.",
+    "Effects of external damage handling, vehicle terrain correction, event rearming and the relative schedule of the two object pools on the last visible update have not been measured here."
+  ]
+}

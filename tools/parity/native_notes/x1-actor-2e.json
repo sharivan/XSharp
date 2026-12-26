@@ -1,0 +1,1023 @@
+{
+  "id": "x1-actor-2e",
+  "game": "X1",
+  "title": "Metall C-15 chase gate and aimed shot",
+  "summary": "X1 USA 1.0, SHA-1 449A00631208FBCC8D58209E66D0D488674B7FB1. ID $2E maps to Metall C-15 in both the local catalog and the X1 branch of BaseEngine. The ROM gives pursuit priority when the vertical separation, two forward terrain samples and facing test all pass. Otherwise the hidden timer counts down toward a strict rectangular shooting gate. The chase and shooting paths use separate animation-driven substates. A single shot attempt allocates from the $1428 bank and selects a quantized direction. The projectile moves immediately on its own first dispatch. The 20 type 3 source records below all use ID 46, subtype 0 and match 0. Each tuple lists decimal source index, X, Y and flags. Stage numbers are hexadecimal. Stage 03 has (61, 3003, 922, 4), (67, 3310, 954, 0), (76, 3760, 954, 0), (95, 4373, 987, 4), (98, 4501, 1097, 0), (117, 5273, 1194, 4), (120, 5488, 1162, 4). Stage 04 has (27, 3244, 570, 4), (29, 3363, 570, 4). Stage 05 has (74, 3913, 90, 4), (78, 4091, 90, 4), (79, 4143, 186, 4), (82, 4248, 186, 4). Stage 09 has (97, 4656, 395, 4), (98, 4730, 363, 4), (100, 4940, 411, 4), (102, 4970, 395, 4), (104, 5004, 379, 4), (106, 5172, 443, 4), (111, 5342, 427, 4).",
+  "sources": [
+    "EnemyExtractor/RomImage.cs",
+    "EnemyExtractor/Data/catalog.json",
+    "docs/enemies/common-enemy-inventory.json",
+    "XSharp/Engine/BaseEngine.cs",
+    "XSharp/Engine/Entities/Enemies/MetallC15/MetallC15.cs",
+    "XSharp/Engine/Entities/Enemies/MetallC15/MetallC15Shot.cs",
+    "XSharp.Tests/X1EnemyCombatTests.cs",
+    "XSharp.LevelSandbox/Assets/Levels/X1/03.xlevel",
+    "XSharp.LevelSandbox/Assets/Levels/X1/04.xlevel",
+    "XSharp.LevelSandbox/Assets/Levels/X1/05.xlevel",
+    "XSharp.LevelSandbox/Assets/Levels/X1/09.xlevel"
+  ],
+  "blocks": [
+    {
+      "at": "80801B",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Establish the data-bank convention.",
+      "notes": {
+        "80801B": "Load the literal $86 with byte A.",
+        "80801E": "PLB consumes the pushed byte. The absolute indexed data reads below use this bank convention."
+      }
+    },
+    {
+      "at": "80D500",
+      "count": 14,
+      "m": 8,
+      "x": 8,
+      "role": "The normal enemy pass binds a record as direct page.",
+      "notes": {
+        "80D502": "Begin at $0E68.",
+        "80D505": "Make the selected enemy record the current direct page.",
+        "80D506": "Force byte A and indexes for each visit.",
+        "80D50A": "Skip an inactive leading byte.",
+        "80D50C": "The normal dispatch saves previous coordinates before entering the ID lookup.",
+        "80D512": "Advance by $40 bytes regardless of the called state.",
+        "80D518": "Stop below the exclusive $1228 limit. This gives 15 records."
+      }
+    },
+    {
+      "at": "80D550",
+      "count": 7,
+      "m": 8,
+      "x": 8,
+      "role": "Use the enemy ID as a word-table index.",
+      "notes": {
+        "80D550": "Select byte A. X is already a byte in the normal loop.",
+        "80D554": "Clear the high activity bit on the selected record.",
+        "80D558": "Double ID $2E to byte offset $5C.",
+        "80D55A": "Read $80:F94F in the program bank, reaching the $80:FAAD bridge."
+      }
+    },
+    {
+      "at": "80FAAD",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Bridge from the bank $80 enemy table to the body.",
+      "notes": {
+        "80FAAD": "JSL uses the full bank $83 destination while retaining the current D.",
+        "80FAB1": "After the selected long return, RTS goes back to the enemy pass. No operand depends on the returned register widths."
+      }
+    },
+    {
+      "at": "83C387",
+      "count": 19,
+      "m": 8,
+      "x": 8,
+      "role": "Run a state, select the contact descriptor and handle combat results.",
+      "notes": {
+        "83C389": "Restore saved flag bits with OR semantics before dispatch.",
+        "83C38D": "The four-word table starts at $C3C7. +$01 is already an even byte offset.",
+        "83C394": "Keep only the low nibble of the current animation flags.",
+        "83C398": "Add that nibble as a byte offset to DB:$CF23. There is no multiply here.",
+        "83C39B": "Store the computed two-byte descriptor pointer.",
+        "83C39F": "Run player contact with the current shape.",
+        "83C3A3": "Run the shared weapon check. Its return flags select the three branches below.",
+        "83C3A7": "Z set skips both defeat and flag clearing.",
+        "83C3A9": "A nonzero, nonnegative result clears mask $0E at +$11.",
+        "83C3AB": "A negative result calls the effect service.",
+        "83C3B1": "Pass argument one to the second service before release.",
+        "83C3B5": "Tail release is also used by the lifetime rejection path."
+      }
+    },
+    {
+      "at": "83C3B9",
+      "count": 5,
+      "m": 8,
+      "x": 8,
+      "role": "Apply transient flag changes and test camera lifetime.",
+      "notes": {
+        "83C3BB": "Clear only bits 1 through 3. The next entry uses the saved copy in +$33.",
+        "83C3BD": "Test the wider camera-relative lifetime window.",
+        "83C3C1": "Set carry joins the release tail without running the two defeat calls.",
+        "83C3C3": "A retained actor tail-calls the visibility service."
+      }
+    },
+    {
+      "at": "83C3CF",
+      "count": 14,
+      "m": 8,
+      "x": 8,
+      "role": "Initialize health, contact damage, hidden selector and timer.",
+      "notes": {
+        "83C3CF": "The common initializer sets main state $02 and default +$28=$03.",
+        "83C3D7": "Preserve original flag mask $0E for the next body entry.",
+        "83C3DB": "Health starts at two.",
+        "83C3DF": "Contact damage is two.",
+        "83C3E1": "Clear actor byte +$2F.",
+        "83C3E5": "Request selector zero.",
+        "83C3EB": "Begin with 120 wait ticks. No proximity check runs in this initializer."
+      }
+    },
+    {
+      "at": "83C3EE",
+      "count": 13,
+      "m": 8,
+      "x": 8,
+      "role": "Hidden state gives pursuit precedence over the shot countdown.",
+      "notes": {
+        "83C3F0": "Skip one-time preparation when the hidden latch is nonzero.",
+        "83C3F2": "The hidden latch becomes one. It is not a table offset in this state.",
+        "83C3F6": "Select the hidden animation.",
+        "83C3FA": "Set combat selector zero during hiding.",
+        "83C3FC": "Refresh facing toward the player before the two probes.",
+        "83C400": "The local test returns zero only for qualifying terrain and matching facing.",
+        "83C403": "A failed pursuit test reaches the only decrement of +$34.",
+        "83C407": "On success request main state four immediately.",
+        "83C409": "Reset its substate. The timer remains untouched."
+      }
+    },
+    {
+      "at": "83C40C",
+      "count": 26,
+      "m": 8,
+      "x": 8,
+      "role": "Count eligible hidden visits, then test the firing rectangle.",
+      "notes": {
+        "83C40E": "If the count remains nonzero, skip the range gates.",
+        "83C410": "Restore an expired count to one so an unsuccessful range test retries on the next eligible visit.",
+        "83C417": "Subtract integer player X. A borrow triggers word negation.",
+        "83C41A": "Use carry to obtain ordinary unsigned coordinate distance.",
+        "83C423": "Reject X separation 80 or above.",
+        "83C42B": "Apply the same magnitude rule to Y.",
+        "83C434": "Reject Y separation 32 or above.",
+        "83C43A": "Select the firing path only after both strict tests pass.",
+        "83C43C": "Reset the firing substate.",
+        "83C43E": "All exits normalize A to a byte."
+      }
+    },
+    {
+      "at": "83C441",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Refresh facing and select one of four chase substates.",
+      "notes": {
+        "83C441": "Run the facing helper even during opening and closing.",
+        "83C447": "The chase table has words for offsets zero, two, four and six."
+      }
+    },
+    {
+      "at": "83C452",
+      "count": 14,
+      "m": 8,
+      "x": 8,
+      "role": "Start opening and immediately advance the chase animation.",
+      "notes": {
+        "83C454": "Next visit enters the shared advance path at $C460.",
+        "83C458": "Request selector one.",
+        "83C45E": "Use combat selector three while exposed.",
+        "83C460": "The initializer falls through here on this visit.",
+        "83C466": "Wait for bit 7 of +$0F.",
+        "83C46A": "Select active chase for the next visit.",
+        "83C46E": "Request selector two."
+      }
+    },
+    {
+      "at": "83C473",
+      "count": 16,
+      "m": 8,
+      "x": 8,
+      "role": "Compute chase velocity and recheck the gates before moving.",
+      "notes": {
+        "83C476": "The second byte shift puts facing bit 6 into carry.",
+        "83C47C": "Keep +448 when facing right, otherwise use -448.",
+        "83C481": "Write signed VX, 1.75 pixels per active movement.",
+        "83C485": "Test current height, forward terrain and player orientation again.",
+        "83C488": "A zero result admits integration.",
+        "83C48C": "Otherwise request closing selector three without moving.",
+        "83C492": "Substate six waits for closing completion."
+      }
+    },
+    {
+      "at": "83C495",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "Integrate chase movement only after the gates pass.",
+      "notes": {
+        "83C495": "Add signed VX to fractional and integer X.",
+        "83C499": "Advance animation before resolving terrain.",
+        "83C49D": "Call the common terrain solver with the descriptor already installed on entry."
+      }
+    },
+    {
+      "at": "83C4A2",
+      "count": 7,
+      "m": 8,
+      "x": 8,
+      "role": "Finish the chase without reloading the shooting clock.",
+      "notes": {
+        "83C4A2": "Advance the closing animation.",
+        "83C4A8": "Remain here while bit 7 is clear.",
+        "83C4AC": "Return to hidden state two.",
+        "83C4AE": "Reset the hidden latch. No write to +$34 occurs here."
+      }
+    },
+    {
+      "at": "83C4B1",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Refresh facing and select one of three firing substates.",
+      "notes": {
+        "83C4B1": "Face the current player before resolving aim.",
+        "83C4B7": "The firing table accepts observed offsets zero, two and four."
+      }
+    },
+    {
+      "at": "83C4C0",
+      "count": 22,
+      "m": 8,
+      "x": 8,
+      "role": "Open for firing and obtain the aim code on the animation event.",
+      "notes": {
+        "83C4C2": "Store substate two before requesting selector one.",
+        "83C4C6": "Select the same opening as chase.",
+        "83C4CC": "Set combat selector three.",
+        "83C4CE": "Advance even on the initialization visit.",
+        "83C4D4": "Return while bit 7 is clear. No allocation has occurred yet.",
+        "83C4D8": "Commit to substate four before attempting to allocate. Failure cannot repeat this release automatically.",
+        "83C4DC": "Start the closing animation before the shot attempt.",
+        "83C4E0": "Obtain a direction code from integer actor and player coordinates.",
+        "83C4E9": "Bit 6 set selects the rightward interval.",
+        "83C4ED": "For left, keep values below 27 for the lower-bound check.",
+        "83C4EF": "Clamp larger values to 26."
+      }
+    },
+    {
+      "at": "83C4F3",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "Apply the lower bound for a leftward shot.",
+      "notes": {
+        "83C4F5": "Keep codes 22 through 26.",
+        "83C4F7": "Raise smaller values to 22."
+      }
+    },
+    {
+      "at": "83C4FB",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "Apply the rightward upper bound.",
+      "notes": {
+        "83C4FD": "Values below 11 still need a lower bound.",
+        "83C4FF": "Clamp larger values to ten."
+      }
+    },
+    {
+      "at": "83C503",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "Finish rightward clamping and attempt a single allocation.",
+      "notes": {
+        "83C505": "Keep codes six through ten.",
+        "83C507": "Clamp smaller values to six.",
+        "83C509": "Both arcs join the same eight-slot allocator. The saved code in byte Y remains available after it widens the indexes."
+      }
+    },
+    {
+      "at": "83C50D",
+      "count": 27,
+      "m": 8,
+      "x": 16,
+      "role": "Populate the selected child record, or skip all writes on exhaustion.",
+      "notes": {
+        "83C50D": "The allocator returns M=8 and X=16. Z clear jumps to width normalization.",
+        "83C50F": "Claim the low byte of the free leading word. The adjacent phase byte stays zero.",
+        "83C514": "Set projectile ID $10 in this separate bank.",
+        "83C519": "Copy actor +$18.",
+        "83C51E": "Copy actor +$16.",
+        "83C522": "Write the clamped direction byte to child +$0B.",
+        "83C527": "Copy current flags to the projectile.",
+        "83C52B": "Shift the copied facing bit into carry.",
+        "83C531": "Set carry retains +3. Clear carry selects -3.",
+        "83C539": "Write integer actor X plus the signed muzzle offset.",
+        "83C542": "Write integer actor Y plus one. Neither fractional coordinate nor an owner pointer is assigned here.",
+        "83C545": "Normalize byte widths on success or failure."
+      }
+    },
+    {
+      "at": "83C548",
+      "count": 9,
+      "m": 8,
+      "x": 8,
+      "role": "Finish the shot cycle independently of allocation success.",
+      "notes": {
+        "83C548": "Advance the closing animation.",
+        "83C54E": "Wait for bit 7.",
+        "83C552": "Return to hidden state and clear its latch.",
+        "83C558": "Reload the full 120-count gate. The chase exit does not do this."
+      }
+    },
+    {
+      "at": "83C55B",
+      "count": 36,
+      "m": 8,
+      "x": 8,
+      "role": "Require a nearby player, a clear forward cell, support below and equal facing.",
+      "notes": {
+        "83C560": "Compare integer Y coordinates.",
+        "83C563": "Use the subtraction carry to form the unsigned magnitude.",
+        "83C56C": "Reject vertical separation at least 48. This test has no horizontal player distance limit.",
+        "83C576": "Facing bit 6 selects +11 or -11 pixels.",
+        "83C57A": "Keep this X displacement for both samples.",
+        "83C57C": "Start at the actor Y coordinate.",
+        "83C57E": "Read a terrain code. The comparisons here use the byte without an AND #$3F.",
+        "83C584": "A first sample at least $34 blocks movement.",
+        "83C588": "Move the second point eleven pixels lower.",
+        "83C58A": "Read the lower terrain code.",
+        "83C590": "Accept codes $34 and above as support.",
+        "83C594": "Also accept $13.",
+        "83C598": "Reject the other codes from $0D through $33.",
+        "83C59C": "Reject zero. The remaining accepted interval is $01 through $0C.",
+        "83C5A0": "XOR actor flags with the player flags.",
+        "83C5A3": "Return zero for matching bit 6 and $40 otherwise. Both callers test Z."
+      }
+    },
+    {
+      "at": "83C5A6",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Return a nonzero failure for a rejected terrain or height test.",
+      "notes": {
+        "83C5A6": "Narrow A even if the rejection came from a word height comparison.",
+        "83C5A8": "Return one, distinct from the orientation failure $40."
+      }
+    },
+    {
+      "at": "84AC9B",
+      "count": 14,
+      "m": 8,
+      "x": 8,
+      "role": "Convert unsigned player-versus-actor X order to facing bit 6.",
+      "notes": {
+        "84AC9B": "Preserve entry widths.",
+        "84ACA0": "Clear the old facing bit.",
+        "84ACA8": "Subtract actor X from player X with carry set. Equal coordinates produce carry set.",
+        "84ACAE": "Rotate the carry into bit 7 of a cleared byte, then shift it to bit 6.",
+        "84ACB0": "Merge the selected facing, preserving the other bits.",
+        "84ACB2": "Restore caller status."
+      }
+    },
+    {
+      "at": "84ACB3",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Return with the original byte widths.",
+      "notes": {
+        "84ACB3": "Only the facing flag in the actor record was updated."
+      }
+    },
+    {
+      "at": "84A07C",
+      "count": 11,
+      "m": 8,
+      "x": 8,
+      "role": "Build the aiming inputs from the actor origin, before applying muzzle offsets.",
+      "notes": {
+        "84A07C": "Save the incoming status.",
+        "84A081": "Source X is the integer actor origin.",
+        "84A086": "Source Y is also the actor origin.",
+        "84A08C": "Copy player integer X as target X.",
+        "84A092": "Copy player integer Y as target Y.",
+        "84A095": "Skip the alternate entry and use the shared direction calculation."
+      }
+    },
+    {
+      "at": "84A09A",
+      "count": 64,
+      "m": 16,
+      "x": 8,
+      "role": "Select a direction from a quadrant, a dominant axis and at most four increments.",
+      "notes": {
+        "84A09A": "Use byte indexes while keeping the accumulator wide.",
+        "84A0A0": "Set D to zero for the scratch coordinate words.",
+        "84A0A8": "Store target X minus source X.",
+        "84A0AA": "A negative X delta adds $20 to the table index and is negated.",
+        "84A0BD": "Store source Y minus target Y, so positive is upward.",
+        "84A0BF": "A negative vertical delta adds $10 and is negated.",
+        "84A0D1": "If absolute Y is smaller, exchange the magnitudes and add eight. Equal components keep the vertical group.",
+        "84A0E6": "Store eight times the smaller magnitude using word arithmetic.",
+        "84A0EB": "Store twice the larger component as the step.",
+        "84A0ED": "At most four iterations.",
+        "84A0F3": "Finish when the odd multiple of the larger magnitude is at least eight times the smaller.",
+        "84A0FA": "Advance to the next odd multiple.",
+        "84A0FC": "Increment the within-group index.",
+        "84A0FE": "The eight possible base offsets are multiples of eight from zero through $38. Only offsets zero through four inside each group are selected.",
+        "84A100": "Restore actor D.",
+        "84A103": "Load one code from DB:$BB5A plus the bounded index.",
+        "84A106": "Restore the caller widths. The shot path copies A into Y."
+      }
+    },
+    {
+      "at": "84A107",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Return a byte direction code.",
+      "notes": {
+        "84A107": "The actor clamps this result before allocating."
+      }
+    },
+    {
+      "at": "828358",
+      "count": 13,
+      "m": 8,
+      "x": 8,
+      "role": "Find a free projectile record without changing the selected Y code.",
+      "notes": {
+        "828358": "Expand A and indexes.",
+        "82835A": "Start the eight-slot search at $1428.",
+        "828360": "A zero leading word branches to the shared Z-set exit.",
+        "828364": "Advance by $40 bytes.",
+        "82836B": "Stop at $1628 exclusive.",
+        "82836F": "A=1 with Z clear signals exhaustion. Return with byte A and word X."
+      }
+    },
+    {
+      "at": "82833B",
+      "count": 2,
+      "m": 16,
+      "x": 16,
+      "role": "Report an available record in X.",
+      "notes": {
+        "82833B": "Set M and Z. X stays wide and no record byte has yet changed."
+      }
+    },
+    {
+      "at": "80D4A3",
+      "count": 14,
+      "m": 8,
+      "x": 8,
+      "role": "The normal projectile pass scans the same bank.",
+      "notes": {
+        "80D4A5": "Start at the first allocator address.",
+        "80D4A9": "Byte registers select occupied slots.",
+        "80D4AD": "Skip zero activity.",
+        "80D4AF": "Call the projectile dispatcher.",
+        "80D4B5": "Match the $40-byte allocation stride.",
+        "80D4BB": "Stop before $1628."
+      }
+    },
+    {
+      "at": "80D4E9",
+      "count": 12,
+      "m": 8,
+      "x": 8,
+      "role": "Use the projectile ID in its own bank $80 word table.",
+      "notes": {
+        "80D4ED": "Store previous integer X.",
+        "80D4F1": "Store previous integer Y.",
+        "80D4F7": "Clear activity bit 7.",
+        "80D4FB": "Double projectile ID $10.",
+        "80D4FD": "Entry at $80:F793+$20 points to $80:F844. The parent uses a different directory."
+      }
+    },
+    {
+      "at": "80F844",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Enter the child through its own long-call bridge.",
+      "notes": {
+        "80F844": "Reach $83:A605 with the child as direct page.",
+        "80F848": "Return to the projectile loop after the long return."
+      }
+    },
+    {
+      "at": "83A605",
+      "count": 33,
+      "m": 8,
+      "x": 8,
+      "role": "Load the selected velocity once and move on the first child visit.",
+      "notes": {
+        "83A607": "A nonzero child phase bypasses all initialization.",
+        "83A609": "Set phase one on first dispatch.",
+        "83A60D": "Set combat selector one.",
+        "83A612": "Multiply the direction code by four with two byte shifts.",
+        "83A616": "Load signed horizontal velocity from DB:$EE37 plus the byte offset.",
+        "83A61B": "Load signed upward velocity two bytes later.",
+        "83A623": "Set descriptor $C2AF, center (0,0) and half extents (3,3) in DB=$86.",
+        "83A629": "Initialize health and damage to one.",
+        "83A62F": "Request selector four.",
+        "83A635": "Initialize a 128-visit lifetime.",
+        "83A637": "Integrate both signed velocities immediately. The common helper adds VX and subtracts upward VY.",
+        "83A63B": "Check player contact at the new position.",
+        "83A63F": "A nonzero result retires the shot.",
+        "83A641": "Update the visibility flag.",
+        "83A647": "A zero activity result also retires it.",
+        "83A649": "Consume one lifetime count on this same visit.",
+        "83A64B": "Expire when the decrement reaches zero."
+      }
+    },
+    {
+      "at": "83A64E",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Release the projectile record.",
+      "notes": {
+        "83A64E": "Tail-call the shared clearing service. The reviewed path contains no notification back to a parent."
+      }
+    }
+  ],
+  "fields": [
+    {
+      "base": "Enemy D=$0E68 + $40 * i, 0 <= i < 15",
+      "offset": "+$01",
+      "size": 1,
+      "meaning": "Even main state. Zero initializes, two hides, four chases and six shoots.",
+      "refs": [
+        "83C38B",
+        "83C407",
+        "83C43A",
+        "83C4AC",
+        "83C552"
+      ]
+    },
+    {
+      "base": "Enemy D=$0E68 + $40 * i, 0 <= i < 15",
+      "offset": "+$02",
+      "size": 1,
+      "meaning": "One-time latch while hidden, even byte offset in chase and shot states.",
+      "refs": [
+        "83C3EE",
+        "83C3F2",
+        "83C445",
+        "83C4B5",
+        "83C4D8",
+        "83C554"
+      ]
+    },
+    {
+      "base": "Enemy D=$0E68 + $40 * i, 0 <= i < 15",
+      "offset": "+$05",
+      "size": 2,
+      "meaning": "Integer actor X used for firing distance, facing and muzzle offset.",
+      "refs": [
+        "83C414",
+        "84ACA8",
+        "83C537"
+      ]
+    },
+    {
+      "base": "Enemy D=$0E68 + $40 * i, 0 <= i < 15",
+      "offset": "+$08",
+      "size": 2,
+      "meaning": "Integer actor Y for both strict vertical gates and the child origin.",
+      "refs": [
+        "83C425",
+        "83C55D",
+        "83C540"
+      ]
+    },
+    {
+      "base": "Enemy D=$0E68 + $40 * i, 0 <= i < 15",
+      "offset": "+$0F",
+      "size": 1,
+      "meaning": "Bit 7 gates animation transitions. The low nibble indexes descriptor bytes.",
+      "refs": [
+        "83C392",
+        "83C394",
+        "83C464",
+        "83C4A6",
+        "83C4D2",
+        "83C54C"
+      ]
+    },
+    {
+      "base": "Enemy D=$0E68 + $40 * i, 0 <= i < 15",
+      "offset": "+$11",
+      "size": 1,
+      "meaning": "Bit 6 indicates the rightward branch when set. Bits 1 through 3 are restored from +$33 each dispatch.",
+      "refs": [
+        "83C389",
+        "83C3BB",
+        "84ACB0",
+        "83C473",
+        "83C4E5",
+        "83C59E"
+      ]
+    },
+    {
+      "base": "Enemy D=$0E68 + $40 * i, 0 <= i < 15",
+      "offset": "+$1A",
+      "size": 2,
+      "meaning": "Signed chase VX in units of 1/256 pixel, either +448 or -448.",
+      "refs": [
+        "83C481"
+      ]
+    },
+    {
+      "base": "Enemy D=$0E68 + $40 * i, 0 <= i < 15",
+      "offset": "+$20",
+      "size": 2,
+      "meaning": "Descriptor pointer relative to DB=$86. The computed byte offset is 0 through 15. The set of actual animation flag values was not enumerated.",
+      "refs": [
+        "83C398",
+        "83C39B"
+      ]
+    },
+    {
+      "base": "Enemy D=$0E68 + $40 * i, 0 <= i < 15",
+      "offset": "+$26",
+      "size": 2,
+      "meaning": "Two separate bytes of contact damage and health, each initialized to two.",
+      "refs": [
+        "83C3DB",
+        "83C3DF"
+      ]
+    },
+    {
+      "base": "Enemy D=$0E68 + $40 * i, 0 <= i < 15",
+      "offset": "+$28",
+      "size": 1,
+      "meaning": "Combat selector. Hidden preparation writes zero and both opening states write three.",
+      "refs": [
+        "83C3FA",
+        "83C45E",
+        "83C4CC"
+      ]
+    },
+    {
+      "base": "Enemy D=$0E68 + $40 * i, 0 <= i < 15",
+      "offset": "+$29",
+      "size": 2,
+      "meaning": "Signed pixel displacements of the two terrain samples. X is -11 or +11. Y changes from zero to +11.",
+      "refs": [
+        "83C57A",
+        "83C57C",
+        "83C588"
+      ]
+    },
+    {
+      "base": "Enemy D=$0E68 + $40 * i, 0 <= i < 15",
+      "offset": "+$33",
+      "size": 1,
+      "meaning": "Saved flag mask $0E for the next entry.",
+      "refs": [
+        "83C387",
+        "83C3D7"
+      ]
+    },
+    {
+      "base": "Enemy D=$0E68 + $40 * i, 0 <= i < 15",
+      "offset": "+$34",
+      "size": 1,
+      "meaning": "Eligible hidden-visit countdown. Initialized and reloaded after shooting at 120, then held at one when out of range.",
+      "refs": [
+        "83C3EB",
+        "83C40C",
+        "83C410",
+        "83C558"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$0BB9",
+      "size": 1,
+      "meaning": "Player facing at player D=$0BA8 plus $11. Equal bit 6 permits the chase if terrain tests pass.",
+      "refs": [
+        "83C5A0",
+        "83C5A3"
+      ]
+    },
+    {
+      "base": "Projectile D=$1428 + $40 * i, 0 <= i < 8",
+      "offset": "+$00",
+      "size": 2,
+      "meaning": "A zero leading word admits the slot. Claim writes the low byte and first child dispatch increments its own phase byte.",
+      "refs": [
+        "82835D",
+        "83C50F",
+        "83A605",
+        "83A609"
+      ]
+    },
+    {
+      "base": "Projectile D=$1428 + $40 * i, 0 <= i < 8",
+      "offset": "+$05",
+      "size": 2,
+      "meaning": "Integer muzzle X displaced by three pixels in the facing direction.",
+      "refs": [
+        "83C539"
+      ]
+    },
+    {
+      "base": "Projectile D=$1428 + $40 * i, 0 <= i < 8",
+      "offset": "+$08",
+      "size": 2,
+      "meaning": "Integer muzzle Y one pixel below the actor origin.",
+      "refs": [
+        "83C542"
+      ]
+    },
+    {
+      "base": "Projectile D=$1428 + $40 * i, 0 <= i < 8",
+      "offset": "+$0A",
+      "size": 2,
+      "meaning": "ID $10 and direction byte, either 6..10 or 22..26. The shot dispatcher uses the ID, and the velocity lookup uses the second byte.",
+      "refs": [
+        "83C514",
+        "83C522",
+        "80D4F9",
+        "83A60F"
+      ]
+    },
+    {
+      "base": "Projectile D=$1428 + $40 * i, 0 <= i < 8",
+      "offset": "+$1A",
+      "size": 4,
+      "meaning": "Signed VX and upward VY in units of 1/256 pixel. No normalization is performed by the child.",
+      "refs": [
+        "83A619",
+        "83A61E",
+        "83A637"
+      ]
+    },
+    {
+      "base": "Projectile D=$1428 + $40 * i, 0 <= i < 8",
+      "offset": "+$37",
+      "size": 1,
+      "meaning": "Lifetime set to 128, decremented on the first successful movement and visibility check.",
+      "refs": [
+        "83A635",
+        "83A649"
+      ]
+    },
+    {
+      "base": "DB:$EE37 + 4 * direction, DB=$86",
+      "offset": "+$00",
+      "size": 4,
+      "meaning": "One velocity pair per direction, little-endian words. Codes 6..10 select (457,228), (496,124), (512,0), (496,-124), (457,-228). Codes 22..26 negate both components of those five pairs in order.",
+      "refs": [
+        "83A616",
+        "83A61B"
+      ]
+    }
+  ],
+  "pointers": [
+    {
+      "at": "80F94F",
+      "width": 2,
+      "bank": "80",
+      "target": "80FAAD",
+      "use": "80D55A",
+      "meaning": "Enemy ID $2E indexes the program-bank directory at $F8F3 using byte offset $5C."
+    },
+    {
+      "at": "80FAAE",
+      "width": 3,
+      "bank": "83",
+      "target": "83C387",
+      "use": "80FAAD",
+      "meaning": "Three-byte JSL operand linking the enemy bridge to the Metall body."
+    },
+    {
+      "at": "83C3C7",
+      "width": 2,
+      "bank": "83",
+      "target": "83C3CF",
+      "use": "83C38D",
+      "meaning": "Bank $83 table at 83C3C7, byte offset 0 of 8 bytes. Selects the initialize path."
+    },
+    {
+      "at": "83C3C9",
+      "width": 2,
+      "bank": "83",
+      "target": "83C3EE",
+      "use": "83C38D",
+      "meaning": "Bank $83 table at 83C3C7, byte offset 2 of 8 bytes. Selects the hidden path."
+    },
+    {
+      "at": "83C3CB",
+      "width": 2,
+      "bank": "83",
+      "target": "83C441",
+      "use": "83C38D",
+      "meaning": "Bank $83 table at 83C3C7, byte offset 4 of 8 bytes. Selects the chase path."
+    },
+    {
+      "at": "83C3CD",
+      "width": 2,
+      "bank": "83",
+      "target": "83C4B1",
+      "use": "83C38D",
+      "meaning": "Bank $83 table at 83C3C7, byte offset 6 of 8 bytes. Selects the shoot path."
+    },
+    {
+      "at": "83C44A",
+      "width": 2,
+      "bank": "83",
+      "target": "83C452",
+      "use": "83C447",
+      "meaning": "Bank $83 table at 83C44A, byte offset 0 of 8 bytes. Selects the open for chase path."
+    },
+    {
+      "at": "83C44C",
+      "width": 2,
+      "bank": "83",
+      "target": "83C460",
+      "use": "83C447",
+      "meaning": "Bank $83 table at 83C44A, byte offset 2 of 8 bytes. Selects the wait for opening path."
+    },
+    {
+      "at": "83C44E",
+      "width": 2,
+      "bank": "83",
+      "target": "83C473",
+      "use": "83C447",
+      "meaning": "Bank $83 table at 83C44A, byte offset 4 of 8 bytes. Selects the check and move path."
+    },
+    {
+      "at": "83C450",
+      "width": 2,
+      "bank": "83",
+      "target": "83C4A2",
+      "use": "83C447",
+      "meaning": "Bank $83 table at 83C44A, byte offset 6 of 8 bytes. Selects the finish chase path."
+    },
+    {
+      "at": "83C4BA",
+      "width": 2,
+      "bank": "83",
+      "target": "83C4C0",
+      "use": "83C4B7",
+      "meaning": "Bank $83 table at 83C4BA, byte offset 0 of 6 bytes. Selects the open for shot path."
+    },
+    {
+      "at": "83C4BC",
+      "width": 2,
+      "bank": "83",
+      "target": "83C4CE",
+      "use": "83C4B7",
+      "meaning": "Bank $83 table at 83C4BA, byte offset 2 of 6 bytes. Selects the wait and attempt shot path."
+    },
+    {
+      "at": "83C4BE",
+      "width": 2,
+      "bank": "83",
+      "target": "83C548",
+      "use": "83C4B7",
+      "meaning": "Bank $83 table at 83C4BA, byte offset 4 of 6 bytes. Selects the finish shooting path."
+    },
+    {
+      "at": "83C3D0",
+      "width": 3,
+      "bank": "82",
+      "target": "82827D",
+      "use": "83C3CF",
+      "meaning": "Shared enemy initialization selects state two."
+    },
+    {
+      "at": "83C3FD",
+      "width": 3,
+      "bank": "84",
+      "target": "84AC9B",
+      "use": "83C3FC",
+      "meaning": "Facing refresh during hiding."
+    },
+    {
+      "at": "83C401",
+      "width": 2,
+      "bank": "83",
+      "target": "83C55B",
+      "use": "83C400",
+      "meaning": "Hidden pursuit gate."
+    },
+    {
+      "at": "83C486",
+      "width": 2,
+      "bank": "83",
+      "target": "83C55B",
+      "use": "83C485",
+      "meaning": "Active chase continuation uses the identical gate."
+    },
+    {
+      "at": "83C57F",
+      "width": 3,
+      "bank": "84",
+      "target": "8490A0",
+      "use": "83C57E",
+      "meaning": "Forward sample at origin height."
+    },
+    {
+      "at": "83C58B",
+      "width": 3,
+      "bank": "84",
+      "target": "8490A0",
+      "use": "83C58A",
+      "meaning": "Lower supporting sample."
+    },
+    {
+      "at": "83C4E1",
+      "width": 3,
+      "bank": "84",
+      "target": "84A07C",
+      "use": "83C4E0",
+      "meaning": "Compute the aim index from the two integer origins."
+    },
+    {
+      "at": "83C50A",
+      "width": 3,
+      "bank": "82",
+      "target": "828358",
+      "use": "83C509",
+      "meaning": "Ask for a free child slot in the $1428 bank."
+    },
+    {
+      "at": "80F7B3",
+      "width": 2,
+      "bank": "80",
+      "target": "80F844",
+      "use": "80D4FD",
+      "meaning": "Child ID $10 uses the $F793 table at byte offset $20."
+    },
+    {
+      "at": "80F845",
+      "width": 3,
+      "bank": "83",
+      "target": "83A605",
+      "use": "80F844",
+      "meaning": "Child bridge resolves the projectile controller."
+    },
+    {
+      "at": "83A638",
+      "width": 3,
+      "bank": "82",
+      "target": "82820A",
+      "use": "83A637",
+      "meaning": "Integrate signed horizontal and vertical velocity."
+    },
+    {
+      "at": "83A64F",
+      "width": 3,
+      "bank": "82",
+      "target": "8283A3",
+      "use": "83A64E",
+      "meaning": "Projectiles use their own release tail."
+    },
+    {
+      "at": "83C399",
+      "width": 2,
+      "bank": "86",
+      "target": "86CF23",
+      "use": "83C398",
+      "meaning": "Immediate descriptor base. Add the nibble in A before storing the DB-relative pointer at +$20."
+    },
+    {
+      "at": "84A104",
+      "width": 2,
+      "bank": "86",
+      "target": "86BB5A",
+      "use": "84A103",
+      "meaning": "Aim table base in DB=$86. Index is one of eight group offsets plus zero to four."
+    },
+    {
+      "at": "83A617",
+      "width": 2,
+      "bank": "86",
+      "target": "86EE37",
+      "use": "83A616",
+      "meaning": "Horizontal velocity column of the 4-byte record in DB=$86."
+    },
+    {
+      "at": "83A61C",
+      "width": 2,
+      "bank": "86",
+      "target": "86EE39",
+      "use": "83A61B",
+      "meaning": "Upward velocity column of the same record, two bytes after VX."
+    },
+    {
+      "at": "83A621",
+      "width": 2,
+      "bank": "86",
+      "target": "86C2AF",
+      "use": "83A620",
+      "meaning": "Immediate projectile descriptor stored into +$20 in DB=$86."
+    }
+  ],
+  "gaps": [
+    "Static review only. Packaged source rows have matching original_object records and the host resolves ID $2E, but placement does not prove admission, persistence on screen, or parity at any movie frame. No emulator or managed tests were run.",
+    "The legacy OnHidden method waits for a frame counter of at least four when directions match. Its alternative uses a live-shot flag, a 120-frame counter and maximum-axis distance <= 80. Native pursuit can be requested on the first wait visit. The native firing gate uses |dx| < 80 and |dy| < 32 after a failed pursuit test. It can also run for equal directions if the forward probes fail.",
+    "The legacy OnChasing and OnShooting use fixed frame thresholds, including a shot at counter 25. Here transitions depend on +$0F bit 7 after animation updates. Animation resources, exact frame durations and exceptional weapon outcomes are outside this pass.",
+    "The managed Shoot method normalizes a delta from the muzzle. The native aim service starts at the actor origin, then limits the table index before offsetting the child. The host links Shooter and NotifyShotDeath. No owner link or live-shot guard appears in this native producer. The pool can independently reject an attempt. These source differences are not measured trajectory errors.",
+    "DB=$86 is supported by the boot bank load and the local data layout. The enemy and projectile dispatchers enter with byte indexes and byte A, and local REP/SEP instructions control word operations. The two shared combat calls are interpreted by their caller branches. No full audit of every exceptional service return is claimed."
+  ]
+}

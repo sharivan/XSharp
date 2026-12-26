@@ -1,0 +1,1778 @@
+{
+  "id": "x3-actor-27",
+  "game": "X3",
+  "title": "Worm Seeker-R head, trail and paired shots",
+  "summary": "X3 USA SHA-1 B226F7EC59283B05C1E276E2F433893F45027CAC. The only direct type 3 ID $27 placement is stage $08 event #49, subtype zero at (2768,880), between doors #43 and #50. The seven-byte record at $3C:EE02 in stream $3C:EC8D agrees with events/native.json in 08.xlevel. The catalog identifies Worm Seeker-R. The reviewed X3 registries have no explicit $27 entry. The head keeps 64 HP while a distinct byte receives 32. It generates a trail every movement update. Up to five separately allocated segments read the trail and share the head pointer. Paired bouncing shots use a different slot pool. A port needs separate path, trail and defeat clocks, plus the room load and player gates.",
+  "sources": [
+    "EnemyExtractor/Data/catalog.json",
+    "docs/bosses/X3.md",
+    "docs/bosses/review/x3-room-doors/Rooms.md",
+    "XSharp.LevelSandbox/Assets/Levels/X3/08.xlevel",
+    "XSharp.Bosses.X3/Module.cs",
+    "XSharp.Enemies.X3/Roster.cs",
+    "docs/enemies/native/x3-weapon-scan.md",
+    "docs/enemies/native/review/X3-HellCrusher.md",
+    "docs/enemies/native/review/X3-Hotareeca.md",
+    "docs/bosses/review/x3-room-doors/Timing.md"
+  ],
+  "gaps": [
+    "Static analysis only. No gameplay, replay, rendering or timing validation. Initial placement is camera relative and later paths replace low bytes. Check room scroll, door timing and load completion in a live comparison.",
+    "The half-HP store at $7F:CFFC has no direct reader in this controller. A HUD consumer or proportional update remains unverified. Weapon outcomes depend on visibility, active columns and the first eligible overlap.",
+    "A failed allocation shortens the chain. Slot order and reuse can affect delay and motion. The shot tests a word spanning +$0B and +$0C and does not initialize +$1F here. Verify these bytes before assuming two fixed trajectories.",
+    "The isolated RTS at $39:9351 has no demonstrated caller in these tables. The segment alternative for ordinal 6 has no local creator. External spawns, service scheduling, item outcome and terrain correction remain open."
+  ],
+  "blocks": [
+    {
+      "at": "80DD10",
+      "count": 12,
+      "m": 8,
+      "x": 8,
+      "role": "Resolve the type 3 selector in the mirrored bank $80 dispatch.",
+      "notes": {
+        "80DD14": "Save integer X and Y at +$22 and +$24. Entry $DD1A skips this snapshot.",
+        "80DD1E": "Clear only submission bit 7.",
+        "80DD24": "With byte indexes, twice ID $27 selects word $FA7D."
+      }
+    },
+    {
+      "at": "80FBCA",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Cross into bank $39.",
+      "notes": {
+        "80FBCA": "Long-call the controller, then return to the local dispatcher."
+      }
+    },
+    {
+      "at": "399225",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "Dispatch the six outer modes.",
+      "notes": {
+        "399225": "Force byte accumulator and indexes.",
+        "399229": "Program bank $39 supplies the table and targets."
+      }
+    },
+    {
+      "at": "399239",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Select staged head setup or immediate follower setup.",
+      "notes": {
+        "39923B": "The linked child creator seeds step $06."
+      }
+    },
+    {
+      "at": "399247",
+      "count": 8,
+      "m": 8,
+      "x": 8,
+      "role": "Request the room wait and arm a 60-update count.",
+      "notes": {
+        "399249": "Set bit 0 while preserving the other room flags.",
+        "399250": "The player service gates its wait request on player status.",
+        "399256": "Store 60 as a byte. First decrement on the following dispatch."
+      }
+    },
+    {
+      "at": "399259",
+      "count": 8,
+      "m": 8,
+      "x": 8,
+      "role": "Issue the deferred load once.",
+      "notes": {
+        "39925B": "Stay at step $02 until the count reaches zero.",
+        "39925F": "Write selector 3.",
+        "399266": "Step 4 is active when $00:B1E0 sets $0040 to $10 and schedules $B1FC."
+      }
+    },
+    {
+      "at": "39926B",
+      "count": 58,
+      "m": 8,
+      "x": 8,
+      "role": "Initialize the head once the load gate clears.",
+      "notes": {
+        "39926E": "Nonzero $0040 returns without another request.",
+        "399270": "$02:E15C reads five bytes at $06:E28E + 5 * ($27 - 1) = $06:E34C. Assembly $49, resource $4E, contact 4, HP 64 and receiver $21. Returns M8/X8.",
+        "399277": "Only the long mirror receives 32. The slot keeps 64 HP.",
+        "39927B": "Apply the player-facing test before replacing the event position.",
+        "399281": "Preserve attributes for hit feedback.",
+        "399285": "Save the receiver for restoration at flash expiry.",
+        "399288": "Clear carry and widen A.",
+        "399290": "X becomes camera left plus $E0.",
+        "399299": "Y becomes camera top plus $10. Clear both speeds.",
+        "3992A2": "Centered radii 12 by 15 at $06:C1E6.",
+        "3992AA": "Head link points to this direct page. Clear three words.",
+        "3992B6": "Keep the Y page in shared WRAM.",
+        "3992BC": "Enter active action zero.",
+        "3992C6": "First path call advances.",
+        "3992CE": "Head submission selector is 4.",
+        "3992D2": "Reset the turn index, offset and ordinal.",
+        "3992DC": "Choose sequence 2 and refresh.",
+        "3992E4": "Release the player wait if applicable.",
+        "3992EC": "Nonzero $1F39 rewrites the already cleared phase word."
+      }
+    },
+    {
+      "at": "3992F8",
+      "count": 25,
+      "m": 8,
+      "x": 8,
+      "role": "Initialize a linked segment.",
+      "notes": {
+        "3992F8": "The same stats service selects active mode.",
+        "3992FE": "Action and submission selector are both 6.",
+        "399304": "Override receiver with $22.",
+        "39930C": "Read the trail from slot zero.",
+        "399316": "Centered 12 by 11 pair at $06:C1F0.",
+        "39931C": "Seed the X band cache with $E0.",
+        "399324": "Ordinal 1 has a dedicated selector.",
+        "399328": "Ordinal 6 would take selector 4. The local chain stops at 5.",
+        "39932C": "Others start with selector 3."
+      }
+    },
+    {
+      "at": "39932E",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Select the first link.",
+      "notes": {
+        "39932E": "Ordinal 1 starts on $0D."
+      }
+    },
+    {
+      "at": "399332",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "Apply the chosen sequence.",
+      "notes": {
+        "399332": "Only ordinal 6 executes this load.",
+        "399334": "Join all three paths and refresh."
+      }
+    },
+    {
+      "at": "39933D",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Restore active control from mode 6.",
+      "notes": {
+        "39933F": "Continue through active dispatch this update."
+      }
+    },
+    {
+      "at": "399343",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Restore active control from mode 8.",
+      "notes": {
+        "399345": "Set mode 2 without changing action."
+      }
+    },
+    {
+      "at": "399349",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "Recheck mode $0A.",
+      "notes": {
+        "39934B": "Zero HP enters defeat.",
+        "39934D": "Otherwise clear scan inhibition and keep +$01."
+      }
+    },
+    {
+      "at": "399352",
+      "count": 19,
+      "m": 8,
+      "x": 8,
+      "role": "Run one action before collision checks.",
+      "notes": {
+        "399354": "Merge cached attributes.",
+        "399358": "Segments bypass both head services.",
+        "39935A": "$02:DF64 decrements the flash timer and restores $1F57 to +$28 on expiry.",
+        "39935E": "Set +$30 if player HP low seven bits are zero.",
+        "399364": "Dispatch the current action.",
+        "399369": "A removed actor skips submission and both collision paths.",
+        "39936B": "Check low Y before weapons.",
+        "399372": "Action 8 skips collisions after the submission helper.",
+        "399374": "$04:CB74 masks HP to seven bits and gates the first-overlap scan on +$30 and +$0E.",
+        "399378": "Negative selects defeat.",
+        "39937A": "Positive selects feedback.",
+        "39937C": "Only zero proceeds to player or occupied vehicle contact."
+      }
+    },
+    {
+      "at": "399381",
+      "count": 7,
+      "m": 8,
+      "x": 8,
+      "role": "Start hit feedback.",
+      "notes": {
+        "399389": "Load a 96-count timer. Only subtype zero calls the local countdown service.",
+        "39938D": "Clear bits 1 through 3."
+      }
+    },
+    {
+      "at": "399390",
+      "count": 10,
+      "m": 8,
+      "x": 8,
+      "role": "Switch to defeat.",
+      "notes": {
+        "399395": "Write $7F to both room bytes.",
+        "39939A": "Select mode 4 and clear action and scratch.",
+        "3993A0": "Clear only the low phase byte and reset the ordinal for defeat dispatch."
+      }
+    },
+    {
+      "at": "3993AF",
+      "count": 11,
+      "m": 8,
+      "x": 8,
+      "role": "Advance the path and test the upper route.",
+      "notes": {
+        "3993AF": "Update low coordinates and record the trail before changing route.",
+        "3993B2": "Check one turn threshold.",
+        "3993BC": "Nonzero offset takes the lower route.",
+        "3993C0": "Offset zero permits a draw at phase 0 or $C0.",
+        "3993C7": "Other points keep winding."
+      }
+    },
+    {
+      "at": "3993C9",
+      "count": 6,
+      "m": 16,
+      "x": 8,
+      "role": "Test the lower route.",
+      "notes": {
+        "3993CE": "Only phases $60 and $120 can branch here."
+      }
+    },
+    {
+      "at": "3993D7",
+      "count": 13,
+      "m": 16,
+      "x": 8,
+      "role": "Consider the increasing vertical run.",
+      "notes": {
+        "3993D9": "Advance the shared generator. A repeated phase can draw twice if the first test fails.",
+        "3993E2": "Stay winding if both low bits of $09D7 are clear.",
+        "3993E6": "Otherwise select action 4 and clear attribute bit 7.",
+        "3993F1": "Start at index 3. Next call reads index 4."
+      }
+    },
+    {
+      "at": "3993F5",
+      "count": 15,
+      "m": 16,
+      "x": 8,
+      "role": "Consider the decreasing vertical run.",
+      "notes": {
+        "399400": "Stay winding when $09D7 bit 0 is clear.",
+        "399404": "Select action 2.",
+        "399408": "Draw again. $09D6 bit 0 chooses the exit side.",
+        "399415": "Clear selects turn $0C."
+      }
+    },
+    {
+      "at": "39941B",
+      "count": 5,
+      "m": 8,
+      "x": 8,
+      "role": "Choose the other turn and initialize the reverse index.",
+      "notes": {
+        "39941D": "Set selects turn 4.",
+        "399426": "Both cases start at $7A. Next call reads $79."
+      }
+    },
+    {
+      "at": "399428",
+      "count": 2,
+      "m": 16,
+      "x": 8,
+      "role": "Normalize accumulator width.",
+      "notes": {
+        "399428": "Branches arrive with either width. Return M8/X8."
+      }
+    },
+    {
+      "at": "39942B",
+      "count": 13,
+      "m": 8,
+      "x": 8,
+      "role": "Run the decreasing vertical index.",
+      "notes": {
+        "39942B": "Decrement first, update Y and record the sample.",
+        "399435": "End on index 6.",
+        "39943C": "Only index $30 launches a pair at Y low $56.",
+        "399440": "Try subtype 0, then independently try subtype 1."
+      }
+    },
+    {
+      "at": "399449",
+      "count": 8,
+      "m": 16,
+      "x": 8,
+      "role": "Choose upper reentry.",
+      "notes": {
+        "399449": "Narrow A to read the selector byte.",
+        "399453": "Widen and branch if selector differs from $0C.",
+        "399458": "For $0C set phase $121."
+      }
+    },
+    {
+      "at": "39945C",
+      "count": 6,
+      "m": 16,
+      "x": 8,
+      "role": "Rejoin the upper path.",
+      "notes": {
+        "39945F": "The other phase is $61.",
+        "399463": "Both reentries clear offset and action and preserve the half-rate toggle."
+      }
+    },
+    {
+      "at": "399468",
+      "count": 13,
+      "m": 8,
+      "x": 8,
+      "role": "Run the increasing vertical index.",
+      "notes": {
+        "399468": "Increment first, update Y and record.",
+        "399472": "End on index $78.",
+        "399479": "The same independent attempts occur at $30."
+      }
+    },
+    {
+      "at": "399486",
+      "count": 26,
+      "m": 16,
+      "x": 8,
+      "role": "Rejoin the offset path.",
+      "notes": {
+        "399493": "Snap Y to camera top plus $C0 after recording the last vertical sample.",
+        "39949B": "Select offset $B0, phase and turn zero.",
+        "3994AD": "X low $E0 retains both defaults.",
+        "3994B2": "Otherwise resume at phase $C0 with turn 8.",
+        "3994BE": "Return to action zero."
+      }
+    },
+    {
+      "at": "3994C1",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Dispatch defeat on the former ordinal.",
+      "notes": {
+        "3994C3": "Use the three even offsets in $94C7."
+      }
+    },
+    {
+      "at": "3994CD",
+      "count": 13,
+      "m": 8,
+      "x": 8,
+      "role": "Prepare the head for removal.",
+      "notes": {
+        "3994CD": "Clear $00CB through $00CD.",
+        "3994D8": "Advance to step 2.",
+        "3994DC": "Repurpose subtype for the shared service.",
+        "3994E0": "Arm another 30 updates.",
+        "3994E6": "Submit the actor on entry and during the count."
+      }
+    },
+    {
+      "at": "3994EB",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "Wait for the shared sequence.",
+      "notes": {
+        "3994ED": "Call the service only on entry with zero count.",
+        "3994F1": "Even the last decrement returns through submission."
+      }
+    },
+    {
+      "at": "3994F3",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "Monitor the room service.",
+      "notes": {
+        "3994F3": "$3F:E1C9 uses +$02/03 and +$35. Two 60-count holds surround asynchronous tests for $0058 equal to 5 and then bit 7 set.",
+        "3994F9": "+$34 = 1 at $3F:E23D releases followers. The later $FF at $3F:E28B completes this path."
+      }
+    },
+    {
+      "at": "3994FC",
+      "count": 14,
+      "m": 8,
+      "x": 8,
+      "role": "Finalize on completion.",
+      "notes": {
+        "3994FE": "Set step 4 before cleanup.",
+        "399502": "Roll the row 1 drop table at $06:B47B.",
+        "39950C": "Request release of player wait.",
+        "399512": "Use word indexes for this service, then restore byte indexes.",
+        "399520": "Clear $1F2C and fall through."
+      }
+    },
+    {
+      "at": "399523",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "Clear room bits and free the actor.",
+      "notes": {
+        "399525": "Clear bits 0 and 7.",
+        "399528": "The slot service clears words +$00, +$02 and +$0E."
+      }
+    },
+    {
+      "at": "39952D",
+      "count": 9,
+      "m": 8,
+      "x": 8,
+      "role": "Choose following or delayed removal.",
+      "notes": {
+        "39952F": "The word link points directly to the head for every link.",
+        "399536": "Test head mode 4 without checking ID or occupancy.",
+        "39953A": "Replay before selecting orientation."
+      }
+    },
+    {
+      "at": "399541",
+      "count": 6,
+      "m": 8,
+      "x": 16,
+      "role": "Stop following on head defeat.",
+      "notes": {
+        "399545": "Wait 40 updates, then poll the head.",
+        "399549": "Action 8 suppresses both collision calls."
+      }
+    },
+    {
+      "at": "39954C",
+      "count": 20,
+      "m": 8,
+      "x": 8,
+      "role": "Poll the head during segment defeat.",
+      "notes": {
+        "39954E": "Skip effects while the count remains positive.",
+        "399550": "Rearm at one for repeated polls.",
+        "39956A": "The effect call takes zero offsets, $10 masks and a $1F timing mask.",
+        "399572": "Any nonzero head +$34 low byte permits removal.",
+        "399579": "$9369 then prevents submission."
+      }
+    },
+    {
+      "at": "39957E",
+      "count": 9,
+      "m": 8,
+      "x": 8,
+      "role": "Advance winding every other call.",
+      "notes": {
+        "399584": "The word read also fetches the adjacent turn byte. Only bit 0 survives.",
+        "399587": "Skip increment on the holding half.",
+        "399590": "Reset on reaching 384."
+      }
+    },
+    {
+      "at": "399594",
+      "count": 22,
+      "m": 16,
+      "x": 16,
+      "role": "Sample the winding path.",
+      "notes": {
+        "399597": "Wrap to zero. Other paths enter at $9599.",
+        "3995A1": "Toggle every winding update.",
+        "3995AB": "Restore the saved Y page.",
+        "3995AF": "The 384 X bytes span $27 through $E0. Keep the X page.",
+        "3995B5": "Signed Y values span -25 to 67.",
+        "3995BC": "Add offset modulo 256. With $B0 the result spans 151 to 243.",
+        "3995C6": "Borrow a page only with offset zero and a negative low byte.",
+        "3995C8": "The writer returns M8/X8."
+      }
+    },
+    {
+      "at": "3995CB",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "Finish winding.",
+      "notes": {
+        "3995CD": "Check firing first.",
+        "3995D0": "Try the first link at phase 8."
+      }
+    },
+    {
+      "at": "3995D4",
+      "count": 14,
+      "m": 8,
+      "x": 16,
+      "role": "Append a position to the head trail.",
+      "notes": {
+        "3995D4": "Force word indexes for winding and vertical callers.",
+        "3995DA": "Store only integer low bytes.",
+        "3995E6": "Advance every call including held samples.",
+        "3995EF": "Reset after slot 287.",
+        "3995F1": "Restore both widths."
+      }
+    },
+    {
+      "at": "3995F4",
+      "count": 6,
+      "m": 8,
+      "x": 8,
+      "role": "Choose vertical direction.",
+      "notes": {
+        "3995FB": "Nonzero offset decrements.",
+        "3995FD": "Zero offset increments once per call."
+      }
+    },
+    {
+      "at": "399601",
+      "count": 9,
+      "m": 16,
+      "x": 8,
+      "role": "Update only Y low and append.",
+      "notes": {
+        "399601": "Action 2 enters here with nonzero offset.",
+        "399609": "Normal runs visit 4 through $78 or $79 down to 6.",
+        "399611": "Store new Y and unchanged X."
+      }
+    },
+    {
+      "at": "399615",
+      "count": 5,
+      "m": 8,
+      "x": 8,
+      "role": "Wrap the follower cursor before reading.",
+      "notes": {
+        "399619": "Compare against 288. A reader may finish an update at 288."
+      }
+    },
+    {
+      "at": "399620",
+      "count": 22,
+      "m": 16,
+      "x": 16,
+      "role": "Read one delayed position and advance the chain.",
+      "notes": {
+        "399620": "Only wrap resets the cursor.",
+        "39962C": "Copy both trail bytes.",
+        "39963A": "Y page depends on current head offset and action. No stored page in the trail.",
+        "399648": "Decrement page only if both head fields are zero and sample negative.",
+        "39964C": "Increment the word before testing for the next link."
+      }
+    },
+    {
+      "at": "399654",
+      "count": 17,
+      "m": 8,
+      "x": 8,
+      "role": "Try to extend the chain at reader position 13.",
+      "notes": {
+        "399654": "Test only the low predecessor byte. Slots end in $18, $58, $98 or $D8.",
+        "39965D": "Require cursor minus 5 equal to 8.",
+        "39966B": "Ordinal 5 stops here. No local attempt creates ordinal 6.",
+        "39966D": "Attempt one allocation.",
+        "399672": "Consume the predecessor word even on failure."
+      }
+    },
+    {
+      "at": "399677",
+      "count": 28,
+      "m": 8,
+      "x": 8,
+      "role": "Match one of sixteen turn thresholds.",
+      "notes": {
+        "399677": "Double the turn index only for the word comparison.",
+        "399681": "In bank $06 the first quartet has phases $13, $26, $39, $4C. Add $60 per successive quartet.",
+        "399684": "Mismatch leaves selector unchanged.",
+        "39968F": "Clear top bits before merging the mask.",
+        "399691": "$40 for indexes 8 to 10 and 12 to 14, zero elsewhere.",
+        "399696": "Sequence 2 at each quartet end, zero elsewhere.",
+        "3996A6": "Advance once after refresh.",
+        "3996B0": "Wrap 16 to zero."
+      }
+    },
+    {
+      "at": "3996B7",
+      "count": 7,
+      "m": 8,
+      "x": 8,
+      "role": "Attempt the first follower once.",
+      "notes": {
+        "3996BB": "Nonzero word blocks creation.",
+        "3996C2": "Require index 8.",
+        "3996C4": "M16 here. The wrapper returns M8/X8."
+      }
+    },
+    {
+      "at": "3996C7",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Consume the first opportunity.",
+      "notes": {
+        "3996C7": "Byte increment after the call even on failure.",
+        "3996C9": "Skips can arrive M16. Normalize A."
+      }
+    },
+    {
+      "at": "3996CC",
+      "count": 2,
+      "m": 16,
+      "x": 8,
+      "role": "Find an enemy slot.",
+      "notes": {
+        "3996CC": "M16 from head or M8 from follower. Neither instruction depends on A width.",
+        "3996CE": "Scan $0D18 through $1098 by $40 for a zero first word. Success sets Z and both exits return M8/X16."
+      }
+    },
+    {
+      "at": "3996D2",
+      "count": 27,
+      "m": 8,
+      "x": 16,
+      "role": "Seed the linked actor.",
+      "notes": {
+        "3996D2": "Full pool skips writes.",
+        "3996D9": "Use the same ID $27.",
+        "3996DE": "Step 6 bypasses the room request.",
+        "3996E4": "Ordinal is predecessor plus one.",
+        "3996E9": "Subtype 1 skips head services.",
+        "3996FA": "Propagate the head link.",
+        "3996FE": "Save the immediate predecessor separately.",
+        "399703": "After copying integer coordinates replace only low bytes with trail slot zero.",
+        "399711": "Restore widths on both exits."
+      }
+    },
+    {
+      "at": "399714",
+      "count": 18,
+      "m": 8,
+      "x": 8,
+      "role": "Gate paired winding shots.",
+      "notes": {
+        "39971B": "Nonzero offset suppresses these shots.",
+        "399722": "Phases $33 and $EF give low coordinates ($B0,$43) and ($51,$43).",
+        "39972F": "Use the already toggled byte. Fire only on the held sample.",
+        "399733": "Two independent attempts use Y inputs 0 and 1."
+      }
+    },
+    {
+      "at": "39973E",
+      "count": 38,
+      "m": 8,
+      "x": 8,
+      "role": "Launch one ID $11 projectile.",
+      "notes": {
+        "399740": "Scan eight slots from $1318 to $14D8 by $40. Success returns M8/X16 and sets Z.",
+        "399744": "Failure skips all projectile writes.",
+        "39974B": "ID $11 selects the projectile dispatch.",
+        "399759": "Y becomes shot subtype.",
+        "39975C": "Build a temporary in the firing actor.",
+        "399762": "Set bit 0 when byte subtraction X minus $77 has N set.",
+        "39976C": "Set bit 1 when Y minus $67 has N set. Use the subtraction sign.",
+        "399774": "Copy the flags then clear the firing scratch byte.",
+        "39977E": "Copy cached attributes and integer coordinates.",
+        "39978E": "Save the firing direct page as owner."
+      }
+    },
+    {
+      "at": "399794",
+      "count": 13,
+      "m": 8,
+      "x": 8,
+      "role": "Select central crossing orientation.",
+      "notes": {
+        "39979A": "X low $80 to $8F and Y low $60 take this test. The decreasing run at X $84 passes Y $60 at index $37.",
+        "3997A8": "Turn $0C sets bit 6. Others clear it.",
+        "3997AE": "Continue to the band check."
+      }
+    },
+    {
+      "at": "3997B0",
+      "count": 14,
+      "m": 8,
+      "x": 8,
+      "role": "React only to a changed X band after the special test.",
+      "notes": {
+        "3997B2": "Clear center orientation.",
+        "3997BA": "Unchanged high nibble skips sequence selection.",
+        "3997BC": "Cache new band.",
+        "3997C6": "At X low $2F invert bit 6 on a band change."
+      }
+    },
+    {
+      "at": "3997CC",
+      "count": 20,
+      "m": 8,
+      "x": 8,
+      "role": "Derive a column and choose a segment table.",
+      "notes": {
+        "3997D2": "X low $E0 also flips on band change.",
+        "3997DE": "Column = (X low >> 4) - 2. Path bounds give 0 to 12.",
+        "3997E3": "Ordinal 1 gets the lead table.",
+        "3997E7": "Ordinals other than 1 and 5 get the middle table.",
+        "3997E9": "Ordinal 5 gets the last-link table."
+      }
+    },
+    {
+      "at": "3997EE",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Fetch the leading link sequence.",
+      "notes": {
+        "3997EE": "Use bank $06 and the same column."
+      }
+    },
+    {
+      "at": "3997F3",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "Apply a changed band.",
+      "notes": {
+        "3997F3": "Middle links use $06:C248.",
+        "3997F6": "Refresh the chosen sequence for all three classes."
+      }
+    },
+    {
+      "at": "3997FF",
+      "count": 6,
+      "m": 8,
+      "x": 8,
+      "role": "Check the effect band on Y low.",
+      "notes": {
+        "399803": "Outside [$20,$C0) check the shake timer.",
+        "399809": "Otherwise check submission directly."
+      }
+    },
+    {
+      "at": "39980B",
+      "count": 13,
+      "m": 8,
+      "x": 8,
+      "role": "Handle shake independently of visibility.",
+      "notes": {
+        "39980E": "Leave active shake untouched.",
+        "399816": "$04:D580 writes duration $10 with X=Y=1.",
+        "399822": "Only [$18,$C8) calls the submission service.",
+        "399824": "$02:D636 refreshes +$0E using camera bounds. Skipping it leaves the current byte here."
+      }
+    },
+    {
+      "at": "80DCB9",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "Resolve the projectile selector.",
+      "notes": {
+        "80DCBD": "ID $11 at offset $22 selects the second veneer."
+      }
+    },
+    {
+      "at": "80F98E",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Call the linked-shot controller.",
+      "notes": {
+        "80F98E": "Return by RTL followed by local RTS."
+      }
+    },
+    {
+      "at": "07FE55",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Dispatch by shot mode.",
+      "notes": {
+        "07FE57": "Use the byte mode as an even offset in bank $07."
+      }
+    },
+    {
+      "at": "07FE67",
+      "count": 20,
+      "m": 8,
+      "x": 8,
+      "role": "Initialize the bouncing shot.",
+      "notes": {
+        "07FE6F": "Replace receiver 3 with 2.",
+        "07FE73": "Ten HP and contact damage 2.",
+        "07FE81": "Exclude column $12.",
+        "07FE89": "Only bit 0 is tested here. Clear gives -224/256 pixels per update."
+      }
+    },
+    {
+      "at": "07FE90",
+      "count": 17,
+      "m": 16,
+      "x": 8,
+      "role": "Set speed, gravity and bounce budget.",
+      "notes": {
+        "07FE90": "Bit 0 set chooses +224/256 horizontal speed.",
+        "07FE98": "Initial upward speed is 128/256.",
+        "07FEA2": "Both halves of $06:D2C7 have centered radii 5 by 5.",
+        "07FEA8": "Upward speed loses 64/256 per update.",
+        "07FEAC": "Begin with eight responses.",
+        "07FEB0": "Select sequence 1 and refresh."
+      }
+    },
+    {
+      "at": "07FEB9",
+      "count": 6,
+      "m": 8,
+      "x": 8,
+      "role": "Handle shot mode 6.",
+      "notes": {
+        "07FEBB": "Negative +$33 bypasses the delay.",
+        "07FEBF": "Otherwise a nonzero decremented +$30 still runs flight.",
+        "07FEC1": "Call the shared selector on expiry or negative byte."
+      }
+    },
+    {
+      "at": "07FEC6",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Resume flight in mode 8.",
+      "notes": {
+        "07FEC8": "Reset mode and immediately run flight."
+      }
+    },
+    {
+      "at": "07FECC",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Handle shot mode $0A.",
+      "notes": {
+        "07FECC": "Delegate to the shared response service."
+      }
+    },
+    {
+      "at": "07FED1",
+      "count": 5,
+      "m": 8,
+      "x": 8,
+      "role": "Remove the projectile.",
+      "notes": {
+        "07FED3": "Nonzero +$02 suppresses the effect.",
+        "07FED9": "Release slot and clear +$2C."
+      }
+    },
+    {
+      "at": "07FEDE",
+      "count": 28,
+      "m": 8,
+      "x": 8,
+      "role": "Submit and move before owner and collision tests.",
+      "notes": {
+        "07FEE4": "Reassert the column exclusion.",
+        "07FEE6": "Submit before motion.",
+        "07FEEA": "Subtract signed +$1E and +$1F from VY and VX, then add VX to X and subtract VY from Y.",
+        "07FEF5": "Inactive owner ends the shot.",
+        "07FEFC": "Owner mode 4 also ends it. No ID check.",
+        "07FF04": "Accepted player contact preempts weapons.",
+        "07FF0A": "Negative weapon result ends flight.",
+        "07FF10": "Positive clears bits 1 through 3 then continues.",
+        "07FF12": "Refresh +$2B.",
+        "07FF1A": "Check low bits first.",
+        "07FF20": "No matching terrain bits means no response spent."
+      }
+    },
+    {
+      "at": "07FF22",
+      "count": 20,
+      "m": 8,
+      "x": 8,
+      "role": "Reflect vertical speed on terrain bit 2.",
+      "notes": {
+        "07FF2A": "Negate VY.",
+        "07FF34": "After a previous response skip the first-response variation.",
+        "07FF38": "The word at +$0B spans subtype and +$0C. Zero also negates VX.",
+        "07FF47": "For nonzero add logical shifts VY >> 1 and VY >> 2 modulo 65536."
+      }
+    },
+    {
+      "at": "07FF4B",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Resolve combined terrain flags.",
+      "notes": {
+        "07FF4D": "Bit 2 takes the vertical branch even with a low bit set."
+      }
+    },
+    {
+      "at": "07FF51",
+      "count": 8,
+      "m": 16,
+      "x": 8,
+      "role": "Spend one response.",
+      "notes": {
+        "07FF57": "Low-bit-only contact negates VX. A first vertical response with zero subtype word also enters here.",
+        "07FF5B": "All response paths spend one count.",
+        "07FF5D": "The eighth enters removal."
+      }
+    },
+    {
+      "at": "07FF61",
+      "count": 5,
+      "m": 8,
+      "x": 16,
+      "role": "Queue removal.",
+      "notes": {
+        "07FF61": "Owner checks enter X16, later checks X8. Normalize index width.",
+        "07FF65": "Select mode 4 and enable the effect."
+      }
+    }
+  ],
+  "pointers": [
+    {
+      "at": "80FA7D",
+      "target": "80FBCA",
+      "use": "80DD24",
+      "meaning": "Type 3 ID $27 at offset $4E in the word table at $80:FA2F.",
+      "width": 2,
+      "bank": "80"
+    },
+    {
+      "at": "80FBCB",
+      "target": "399225",
+      "use": "80FBCA",
+      "meaning": "Worm Seeker-R controller for both event and linked segments.",
+      "width": 3
+    },
+    {
+      "at": "39922D",
+      "target": "399239",
+      "use": "399229",
+      "meaning": "Even offset $00 selects initialization.",
+      "width": 2,
+      "bank": "39"
+    },
+    {
+      "at": "39922F",
+      "target": "399352",
+      "use": "399229",
+      "meaning": "Even offset $02 selects active control.",
+      "width": 2,
+      "bank": "39"
+    },
+    {
+      "at": "399231",
+      "target": "3994C1",
+      "use": "399229",
+      "meaning": "Even offset $04 selects defeat.",
+      "width": 2,
+      "bank": "39"
+    },
+    {
+      "at": "399233",
+      "target": "39933D",
+      "use": "399229",
+      "meaning": "Even offset $06 selects active reset A.",
+      "width": 2,
+      "bank": "39"
+    },
+    {
+      "at": "399235",
+      "target": "399343",
+      "use": "399229",
+      "meaning": "Even offset $08 selects active reset B.",
+      "width": 2,
+      "bank": "39"
+    },
+    {
+      "at": "399237",
+      "target": "399349",
+      "use": "399229",
+      "meaning": "Even offset $0A selects the HP test and scan reset.",
+      "width": 2,
+      "bank": "39"
+    },
+    {
+      "at": "39923F",
+      "target": "399247",
+      "use": "39923B",
+      "meaning": "Even offset $00 selects the room request.",
+      "width": 2,
+      "bank": "39"
+    },
+    {
+      "at": "399241",
+      "target": "399259",
+      "use": "39923B",
+      "meaning": "Even offset $02 selects the countdown.",
+      "width": 2,
+      "bank": "39"
+    },
+    {
+      "at": "399243",
+      "target": "39926B",
+      "use": "39923B",
+      "meaning": "Even offset $04 selects the load gate and head setup.",
+      "width": 2,
+      "bank": "39"
+    },
+    {
+      "at": "399245",
+      "target": "3992F8",
+      "use": "39923B",
+      "meaning": "Even offset $06 selects segment setup.",
+      "width": 2,
+      "bank": "39"
+    },
+    {
+      "at": "3993A5",
+      "target": "3993AF",
+      "use": "399364",
+      "meaning": "Even offset $00 selects winding.",
+      "width": 2,
+      "bank": "39"
+    },
+    {
+      "at": "3993A7",
+      "target": "39942B",
+      "use": "399364",
+      "meaning": "Even offset $02 selects decreasing vertical index.",
+      "width": 2,
+      "bank": "39"
+    },
+    {
+      "at": "3993A9",
+      "target": "399468",
+      "use": "399364",
+      "meaning": "Even offset $04 selects increasing vertical index.",
+      "width": 2,
+      "bank": "39"
+    },
+    {
+      "at": "3993AB",
+      "target": "39952D",
+      "use": "399364",
+      "meaning": "Even offset $06 selects trail replay.",
+      "width": 2,
+      "bank": "39"
+    },
+    {
+      "at": "3993AD",
+      "target": "39954C",
+      "use": "399364",
+      "meaning": "Even offset $08 selects segment removal.",
+      "width": 2,
+      "bank": "39"
+    },
+    {
+      "at": "3994C7",
+      "target": "3994CD",
+      "use": "3994C3",
+      "meaning": "Even offset $00 selects the delay.",
+      "width": 2,
+      "bank": "39"
+    },
+    {
+      "at": "3994C9",
+      "target": "3994EB",
+      "use": "3994C3",
+      "meaning": "Even offset $02 selects room defeat processing.",
+      "width": 2,
+      "bank": "39"
+    },
+    {
+      "at": "3994CB",
+      "target": "399523",
+      "use": "3994C3",
+      "meaning": "Even offset $04 selects release and removal.",
+      "width": 2,
+      "bank": "39"
+    },
+    {
+      "at": "80F8FA",
+      "target": "80F98E",
+      "use": "80DCBD",
+      "meaning": "Projectile $11 in word table $80:F8D8.",
+      "width": 2,
+      "bank": "80"
+    },
+    {
+      "at": "80F98F",
+      "target": "07FE55",
+      "use": "80F98E",
+      "meaning": "Shot entry for both subtypes.",
+      "width": 3
+    },
+    {
+      "at": "07FE5B",
+      "target": "07FE67",
+      "use": "07FE57",
+      "meaning": "Even offset $00 selects setup.",
+      "width": 2,
+      "bank": "07"
+    },
+    {
+      "at": "07FE5D",
+      "target": "07FEDE",
+      "use": "07FE57",
+      "meaning": "Even offset $02 selects flight.",
+      "width": 2,
+      "bank": "07"
+    },
+    {
+      "at": "07FE5F",
+      "target": "07FED1",
+      "use": "07FE57",
+      "meaning": "Even offset $04 selects effect and removal.",
+      "width": 2,
+      "bank": "07"
+    },
+    {
+      "at": "07FE61",
+      "target": "07FEB9",
+      "use": "07FE57",
+      "meaning": "Even offset $06 selects response timer.",
+      "width": 2,
+      "bank": "07"
+    },
+    {
+      "at": "07FE63",
+      "target": "07FEC6",
+      "use": "07FE57",
+      "meaning": "Even offset $08 selects return to flight.",
+      "width": 2,
+      "bank": "07"
+    },
+    {
+      "at": "07FE65",
+      "target": "07FECC",
+      "use": "07FE57",
+      "meaning": "Even offset $0A selects alternate response.",
+      "width": 2,
+      "bank": "07"
+    },
+    {
+      "at": "399251",
+      "target": "04D1CA",
+      "use": "399250",
+      "meaning": "Request player wait.",
+      "width": 3
+    },
+    {
+      "at": "399267",
+      "target": "00B1DC",
+      "use": "399266",
+      "meaning": "Schedule the object load.",
+      "width": 3
+    },
+    {
+      "at": "399271",
+      "target": "02E15C",
+      "use": "399270",
+      "meaning": "Read actor descriptor in data bank $06.",
+      "width": 3
+    },
+    {
+      "at": "3992E5",
+      "target": "04D1EF",
+      "use": "3992E4",
+      "meaning": "Release player wait.",
+      "width": 3
+    },
+    {
+      "at": "39935B",
+      "target": "02DF64",
+      "use": "39935A",
+      "meaning": "Head feedback and receiver restoration.",
+      "width": 3
+    },
+    {
+      "at": "399375",
+      "target": "04CB74",
+      "use": "399374",
+      "meaning": "Check weapons against this actor.",
+      "width": 3
+    },
+    {
+      "at": "39937D",
+      "target": "04CB31",
+      "use": "39937C",
+      "meaning": "Player or vehicle contact.",
+      "width": 3
+    },
+    {
+      "at": "3993DA",
+      "target": "04BE35",
+      "use": "3993D9",
+      "meaning": "Advance the two-byte generator.",
+      "width": 3
+    },
+    {
+      "at": "3994F4",
+      "target": "3FE1C9",
+      "use": "3994F3",
+      "meaning": "Room defeat sequence.",
+      "width": 3
+    },
+    {
+      "at": "3996CF",
+      "target": "02D8A7",
+      "use": "3996CE",
+      "meaning": "Find a free type 3 slot.",
+      "width": 3
+    },
+    {
+      "at": "399741",
+      "target": "02D8DE",
+      "use": "399740",
+      "meaning": "Find a free projectile slot.",
+      "width": 3
+    },
+    {
+      "at": "07FEEB",
+      "target": "02D7C2",
+      "use": "07FEEA",
+      "meaning": "Integrate acceleration and movement.",
+      "width": 3
+    },
+    {
+      "at": "07FF13",
+      "target": "04C0E6",
+      "use": "07FF12",
+      "meaning": "Refresh terrain flags.",
+      "width": 3
+    },
+    {
+      "at": "3993B0",
+      "target": "39957E",
+      "use": "3993AF",
+      "meaning": "Advance the winding path.",
+      "width": 2,
+      "bank": "39"
+    },
+    {
+      "at": "3993B3",
+      "target": "399677",
+      "use": "3993B2",
+      "meaning": "Check turn threshold.",
+      "width": 2,
+      "bank": "39"
+    },
+    {
+      "at": "39942C",
+      "target": "3995F4",
+      "use": "39942B",
+      "meaning": "Step vertically.",
+      "width": 2,
+      "bank": "39"
+    },
+    {
+      "at": "39953B",
+      "target": "399615",
+      "use": "39953A",
+      "meaning": "Read a delayed sample.",
+      "width": 2,
+      "bank": "39"
+    },
+    {
+      "at": "39966E",
+      "target": "3996CC",
+      "use": "39966D",
+      "meaning": "Create a later segment.",
+      "width": 2,
+      "bank": "39"
+    },
+    {
+      "at": "399734",
+      "target": "39973E",
+      "use": "399733",
+      "meaning": "Try subtype zero.",
+      "width": 2,
+      "bank": "39"
+    }
+  ],
+  "fields": [
+    {
+      "base": "Worm Seeker-R direct page",
+      "offset": "+$00",
+      "size": 1,
+      "meaning": "Occupancy. A cleared slot skips post-action work.",
+      "refs": [
+        "399367",
+        "399579"
+      ]
+    },
+    {
+      "base": "Worm Seeker-R direct page",
+      "offset": "+$01",
+      "size": 1,
+      "meaning": "Even mode. Setup 0, active 2, defeat 4, reentry 6 or 8 and HP check $0A.",
+      "refs": [
+        "399227",
+        "3992BC",
+        "39933F",
+        "39939A"
+      ]
+    },
+    {
+      "base": "Worm Seeker-R direct page",
+      "offset": "+$02",
+      "size": 1,
+      "meaning": "Even setup or active offset. During defeat the room service takes ownership.",
+      "refs": [
+        "399239",
+        "3992FE",
+        "399362",
+        "3993E6",
+        "399404",
+        "399549"
+      ]
+    },
+    {
+      "base": "Worm Seeker-R direct page",
+      "offset": "+$03",
+      "size": 1,
+      "meaning": "Launch mask staged here, copied to the shot and cleared. Later a defeat substep.",
+      "refs": [
+        "39939E",
+        "39975C",
+        "399766",
+        "399770",
+        "399777"
+      ]
+    },
+    {
+      "base": "Worm Seeker-R direct page",
+      "offset": "+$05",
+      "size": 2,
+      "meaning": "Integer X. Winding preserves the high byte.",
+      "refs": [
+        "399290",
+        "3995B3",
+        "399630"
+      ]
+    },
+    {
+      "base": "Worm Seeker-R direct page",
+      "offset": "+$08",
+      "size": 2,
+      "meaning": "Integer Y. Restore a page on winding and replay, overwrite only the low byte on vertical runs.",
+      "refs": [
+        "399299",
+        "399493",
+        "3995AB",
+        "3995BC",
+        "39960D",
+        "399628"
+      ]
+    },
+    {
+      "base": "Worm Seeker-R direct page",
+      "offset": "+$0B",
+      "size": 1,
+      "meaning": "Zero identifies the placed head for the flash and player HP checks. Followers and the defeat service use 1.",
+      "refs": [
+        "399356",
+        "3994DC",
+        "3996E9"
+      ]
+    },
+    {
+      "base": "Worm Seeker-R direct page",
+      "offset": "+$0E",
+      "size": 1,
+      "meaning": "Submission status. The dispatcher clears bit 7. $02:D636 can write $81 or zero. Both collision services gate on this field.",
+      "refs": [
+        "80DD1E",
+        "399824",
+        "399374",
+        "39937C"
+      ]
+    },
+    {
+      "base": "Worm Seeker-R direct page",
+      "offset": "+$11",
+      "size": 1,
+      "meaning": "Attributes. Turns replace bits 6 and 7. Feedback clears bits 1 through 3.",
+      "refs": [
+        "399354",
+        "39938D",
+        "39968F",
+        "399694",
+        "3997C8"
+      ]
+    },
+    {
+      "base": "Worm Seeker-R direct page",
+      "offset": "+$12",
+      "size": 1,
+      "meaning": "Submission selector 4 on the head and 6 on links.",
+      "refs": [
+        "3992CE",
+        "399300"
+      ]
+    },
+    {
+      "base": "Worm Seeker-R direct page",
+      "offset": "+$20",
+      "size": 2,
+      "meaning": "Bank $06 pointer to two five-byte collision records. Head and links have different vertical extents.",
+      "refs": [
+        "3992A2",
+        "399316"
+      ]
+    },
+    {
+      "base": "Worm Seeker-R direct page",
+      "offset": "+$26",
+      "size": 1,
+      "meaning": "Contact damage 4 from the ID $27 row via $02:E15C.",
+      "refs": [
+        "399270",
+        "3992F8",
+        "39937C"
+      ]
+    },
+    {
+      "base": "Worm Seeker-R direct page",
+      "offset": "+$27",
+      "size": 1,
+      "meaning": "Slot HP starts at $40. $04:CB74 masks bit 7 and $04:CF3D subtracts direct damage. The head writes a separate right-shifted copy.",
+      "refs": [
+        "399270",
+        "399274",
+        "399277",
+        "399349",
+        "399374"
+      ]
+    },
+    {
+      "base": "Worm Seeker-R direct page",
+      "offset": "+$28",
+      "size": 1,
+      "meaning": "Receiver. $06:E4A5 plus the word indexed by twice the receiver selects $06:E68D for $21 or $06:E9F7 for $22. The first three head columns deal 3, 5 and 30. All 38 segment entries are zero or $80. The $80 handler at $04:CFEC changes weapon mode without subtracting segment HP.",
+      "refs": [
+        "399283",
+        "399285",
+        "399304",
+        "399374"
+      ]
+    },
+    {
+      "base": "Worm Seeker-R direct page",
+      "offset": "+$2F",
+      "size": 1,
+      "meaning": "Head and links clear the column $12 exclusion flag.",
+      "refs": [
+        "3992CA",
+        "39931E"
+      ]
+    },
+    {
+      "base": "Worm Seeker-R direct page",
+      "offset": "+$30",
+      "size": 1,
+      "meaning": "Weapon scan inhibition set by $04:D8D5 for a fallen player and cleared in the surviving mode $0A path.",
+      "refs": [
+        "39934D",
+        "39935E",
+        "399374"
+      ]
+    },
+    {
+      "base": "Worm Seeker-R direct page",
+      "offset": "+$31",
+      "size": 2,
+      "meaning": "Relative table base $F2E1 for actors and shots. $04:BCB3 loads DB $05 and $04:BCCF uses (+$31),Y.",
+      "refs": [
+        "3992A7",
+        "399311",
+        "07FE9D"
+      ]
+    },
+    {
+      "base": "Worm Seeker-R direct page",
+      "offset": "+$34",
+      "size": 2,
+      "meaning": "Winding phase modulo 384 or vertical index. On defeat only the low byte is cleared and reused as the progress signal. High byte becomes a shared delay.",
+      "refs": [
+        "3992AE",
+        "3993A0",
+        "399426",
+        "3994F7",
+        "399572",
+        "399589",
+        "399601"
+      ]
+    },
+    {
+      "base": "Worm Seeker-R direct page",
+      "offset": "+$36",
+      "size": 1,
+      "meaning": "Head offset 0 or $B0. Followers cache the prior upper X nibble here.",
+      "refs": [
+        "3992D6",
+        "39931C",
+        "39949B",
+        "3995BA",
+        "3997BC"
+      ]
+    },
+    {
+      "base": "Worm Seeker-R direct page",
+      "offset": "+$37",
+      "size": 1,
+      "meaning": "Hit feedback countdown loaded with $60. Head uses $02:DF64 on later updates.",
+      "refs": [
+        "3992C2",
+        "39935A",
+        "399389"
+      ]
+    },
+    {
+      "base": "Worm Seeker-R direct page",
+      "offset": "+$38",
+      "size": 1,
+      "meaning": "Cached attributes used during active control and copied to shots.",
+      "refs": [
+        "399281",
+        "399308",
+        "399352",
+        "39977C"
+      ]
+    },
+    {
+      "base": "Worm Seeker-R direct page",
+      "offset": "+$39",
+      "size": 2,
+      "meaning": "Head writer or follower reader index for 288 entries. Low byte also serves as a 60, 30 or 40 count during setup and defeat.",
+      "refs": [
+        "399256",
+        "3992AC",
+        "3994E0",
+        "399545",
+        "3995D6",
+        "39962A",
+        "39964C"
+      ]
+    },
+    {
+      "base": "Worm Seeker-R direct page",
+      "offset": "+$3B",
+      "size": 1,
+      "meaning": "Ordinal zero at head, then 1 through 5. Reused as an even defeat offset.",
+      "refs": [
+        "3992D8",
+        "399320",
+        "3994C1",
+        "399667",
+        "3997DF"
+      ]
+    },
+    {
+      "base": "Worm Seeker-R direct page",
+      "offset": "+$3C",
+      "size": 2,
+      "meaning": "Head direct page propagated unchanged from predecessor to successor.",
+      "refs": [
+        "3992AA",
+        "39952F",
+        "399570",
+        "399638",
+        "3996F8"
+      ]
+    },
+    {
+      "base": "Worm Seeker-R direct page",
+      "offset": "+$3E",
+      "size": 2,
+      "meaning": "First-link latch tested as a word and incremented as a byte. Followers test predecessor low byte then clear the word after attempting allocation.",
+      "refs": [
+        "3992B0",
+        "399654",
+        "399672",
+        "3996B9",
+        "3996C7"
+      ]
+    },
+    {
+      "base": "New follower at X",
+      "offset": "+$3E",
+      "size": 2,
+      "meaning": "Immediate predecessor direct page captured from D at creation.",
+      "refs": [
+        "3996FD",
+        "3996FE"
+      ]
+    },
+    {
+      "base": "WRAM bank $7F",
+      "offset": "$CD90",
+      "size": 288,
+      "meaning": "Circular X trail. Each follower starts at entry zero.",
+      "refs": [
+        "3995DA",
+        "39962C",
+        "399703"
+      ]
+    },
+    {
+      "base": "WRAM bank $7F",
+      "offset": "$CEB0",
+      "size": 288,
+      "meaning": "Circular Y trail aligned with X.",
+      "refs": [
+        "3995E0",
+        "399632",
+        "39970A"
+      ]
+    },
+    {
+      "base": "WRAM bank $7F",
+      "offset": "$CFFC",
+      "size": 1,
+      "meaning": "One-time half-HP mirror written during head setup.",
+      "refs": [
+        "399277"
+      ]
+    },
+    {
+      "base": "WRAM bank $7F",
+      "offset": "$CFFD",
+      "size": 1,
+      "meaning": "Winding half-rate toggle. Vertical steps preserve this byte.",
+      "refs": [
+        "3992C6",
+        "399580",
+        "3995A1",
+        "39972B"
+      ]
+    },
+    {
+      "base": "WRAM bank $7F",
+      "offset": "$CFFE",
+      "size": 1,
+      "meaning": "Turn index 0 through 15. Vertical transitions seed 0, 4, 8 or 12.",
+      "refs": [
+        "3992D2",
+        "399415",
+        "39941D",
+        "39949F",
+        "3994B8",
+        "399677",
+        "3996A6",
+        "3997A2"
+      ]
+    },
+    {
+      "base": "WRAM bank $7F",
+      "offset": "$CFFF",
+      "size": 1,
+      "meaning": "Saved high Y byte shared by head and segments.",
+      "refs": [
+        "3992B6",
+        "3995A7",
+        "399624"
+      ]
+    },
+    {
+      "base": "ID $11 projectile direct page",
+      "offset": "+$03",
+      "size": 1,
+      "meaning": "Launch mask. Bit 0 determines horizontal sign. Both normal firing routes have Y below $67 and set bit 1. Its later use is unconfirmed.",
+      "refs": [
+        "399774",
+        "07FE83",
+        "07FE85"
+      ]
+    },
+    {
+      "base": "ID $11 projectile direct page",
+      "offset": "+$0B",
+      "size": 2,
+      "meaning": "Subtype 0 or 1 from Y. First vertical response tests a word including the next byte.",
+      "refs": [
+        "399759",
+        "07FF36"
+      ]
+    },
+    {
+      "base": "ID $11 projectile direct page",
+      "offset": "+$1A",
+      "size": 2,
+      "meaning": "Signed horizontal speed in 1/256 pixel units.",
+      "refs": [
+        "07FE93",
+        "07FF57"
+      ]
+    },
+    {
+      "base": "ID $11 projectile direct page",
+      "offset": "+$1C",
+      "size": 2,
+      "meaning": "Signed upward speed. Negated on bit 2 and conditionally reduced with two logical shifts.",
+      "refs": [
+        "07FE98",
+        "07FF2A",
+        "07FF47"
+      ]
+    },
+    {
+      "base": "ID $11 projectile direct page",
+      "offset": "+$1E",
+      "size": 1,
+      "meaning": "Vertical acceleration byte $40 subtracted before motion.",
+      "refs": [
+        "07FEA8",
+        "07FEEA"
+      ]
+    },
+    {
+      "base": "ID $11 projectile direct page",
+      "offset": "+$2B",
+      "size": 1,
+      "meaning": "Terrain flags. Either low bit selects horizontal reversal unless bit 2 selects vertical handling.",
+      "refs": [
+        "07FF16",
+        "07FF18",
+        "07FF1C",
+        "07FF4B"
+      ]
+    },
+    {
+      "base": "ID $11 projectile direct page",
+      "offset": "+$36",
+      "size": 1,
+      "meaning": "Starts at 8. The first response can use the subtype word. At zero request removal.",
+      "refs": [
+        "07FEAC",
+        "07FF2C",
+        "07FF5B"
+      ]
+    },
+    {
+      "base": "ID $11 projectile direct page",
+      "offset": "+$3E",
+      "size": 2,
+      "meaning": "Firing actor pointer. Flight checks occupancy and mode 4 after moving.",
+      "refs": [
+        "39978E",
+        "07FEF0",
+        "07FEF2",
+        "07FEF7"
+      ]
+    }
+  ]
+}

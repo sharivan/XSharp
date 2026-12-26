@@ -1,0 +1,2065 @@
+{
+  "id": "x1-shared-80c2ff",
+  "game": "X1",
+  "title": "Stage Select HDMA address updates and the four channel records",
+  "summary": "Four same-bank JSR sites reach $80:C2FF. In addition to the three indexed calls, $80:BDBC installs step seven during setup before the scheduler yields. The service writes fourteen copies of each computed address, leaving the count bytes and terminators intact. Three indirect channels use the first list for vertical scroll registers $210E, $2110 and $2112. A fourth uses the second list for $2100. Each $90 count describes 16 successive lines with a transfer on each line, for 224 lines per list. With only the companion already active the four records map to channels 6, 5, 4 and 3. The descending path removes them on its eighth timer expiry, while the ascending path advances the major state on its eighth expiry.",
+  "sources": [
+    "EnemyExtractor/RomImage.cs",
+    "docs/parity/native-code/x1/x1-stage-route.md",
+    "docs/parity/native-code/x1/x1-interrupts.md",
+    "docs/parity/native-code/x1/x1-boot-scheduler.md",
+    "XSharp/Engine/Games/GameManager.cs",
+    "XSharp/Engine/Demos/X1StageOpening.cs",
+    "XSharp.Tests/NativeStageExitTests.cs"
+  ],
+  "blocks": [
+    {
+      "at": "80C2FF",
+      "count": 28,
+      "m": 8,
+      "x": 8,
+      "role": "Write the first set of fourteen repeated address words.",
+      "notes": {
+        "80C2FF": "Enter from a near call with byte A and byte indexes. Only A is widened here.",
+        "80C301": "Save the caller data bank.",
+        "80C302": "X must be eight bits here, both for the immediate operand and for the one-byte bank transfer.",
+        "80C305": "Select WRAM bank $7F. Program bank stays unchanged.",
+        "80C306": "Save word A for the second calculation.",
+        "80C307": "Only its low byte k contributes. The former hidden B byte cannot change either result.",
+        "80C30E": "The fifth shift produces 32k and clears carry for every byte input.",
+        "80C30F": "Compute $9EA2 + 32k. There is no clamp to the eight normal steps.",
+        "80C312": "Write the first word at $7F:D001. The byte at $D000 is not changed.",
+        "80C339": "The fourteenth word at $D028 ends at $D029. All intervening stores are three bytes apart.",
+        "80C33C": "Recover the original word for the independent second calculation."
+      }
+    },
+    {
+      "at": "80C33D",
+      "count": 23,
+      "m": 16,
+      "x": 8,
+      "role": "Write the second set and restore the caller data bank.",
+      "notes": {
+        "80C33D": "Mask off the high byte again.",
+        "80C343": "The fourth shift produces 16k and clears carry.",
+        "80C344": "Compute $9FA2 + 16k. In binary mode both C and V clear for any byte k and stay clear on return.",
+        "80C347": "Begin at $7F:D101 with the same three-byte record layout.",
+        "80C36E": "End with the word at $D128. No record count or terminator is written by this service.",
+        "80C371": "PLB restores DB and sets N and Z from that bank byte.",
+        "80C372": "Return with byte accumulator and indexes. X is $7F, Y is unchanged. The visible A is the low byte of the second result.",
+        "80C374": "Near return. No direct-page offsets were touched."
+      }
+    },
+    {
+      "at": "80BE16",
+      "count": 11,
+      "m": 8,
+      "x": 8,
+      "role": "Step downward every third update.",
+      "notes": {
+        "80BE16": "Refresh the associated records first.",
+        "80BE19": "Decrement the byte timer before testing for zero.",
+        "80BE1B": "Nonzero skips the entire step.",
+        "80BE1F": "Reload three even when the current index is zero.",
+        "80BE23": "An index already at zero enters cleanup.",
+        "80BE25": "Subtract one from the current index in byte A.",
+        "80BE26": "Save it in the controller before calling the service.",
+        "80BE28": "Patch both tables with the new index. The next instruction returns without reading any result registers."
+      }
+    },
+    {
+      "at": "80BE2C",
+      "count": 13,
+      "m": 8,
+      "x": 8,
+      "role": "Leave the completed downward transition.",
+      "notes": {
+        "80BE2E": "Select phase 4. The final write for step zero was three controller updates earlier.",
+        "80BE32": "Set the display control byte to $17.",
+        "80BE35": "Each saved byte is a record displacement in multiples of seven.",
+        "80BE37": "Deactivate the first record.",
+        "80BE3C": "Deactivate the second record.",
+        "80BE41": "Deactivate the third record.",
+        "80BE46": "Deactivate the fourth record. Payloads and the tables remain in memory."
+      }
+    },
+    {
+      "at": "80BF1F",
+      "count": 12,
+      "m": 8,
+      "x": 8,
+      "role": "Step upward every third update.",
+      "notes": {
+        "80BF1F": "Refresh the associated records before the countdown.",
+        "80BF24": "On nonzero skip all changes to the index.",
+        "80BF28": "Reload three.",
+        "80BF2E": "Treat every unsigned index at least seven as complete.",
+        "80BF31": "Store the incremented byte.",
+        "80BF33": "Pass the new value in A. The near return ignores all output registers."
+      }
+    },
+    {
+      "at": "80BF37",
+      "count": 8,
+      "m": 8,
+      "x": 8,
+      "role": "Finish the upward path after the final three-update hold.",
+      "notes": {
+        "80BF37": "Advance the outer selector twice for a net increase of two.",
+        "80BF3D": "Clear its next two selectors.",
+        "80BF45": "Restore display control $17.",
+        "80BF48": "Clear the adjacent display state. This branch does not repeat the four deactivation writes from the downward path."
+      }
+    },
+    {
+      "at": "80C375",
+      "count": 11,
+      "m": 8,
+      "x": 8,
+      "role": "Preserve flags and DB, then search for a vacant seven-byte record.",
+      "notes": {
+        "80C377": "Use byte A and X for the initial search.",
+        "80C37E": "A zero status selects the current displacement.",
+        "80C382": "Step seven. There is no explicit capacity or failure test here.",
+        "80C385": "Retry with the new byte offset."
+      }
+    },
+    {
+      "at": "80C387",
+      "count": 20,
+      "m": 8,
+      "x": 8,
+      "role": "Set up record one and search again from zero.",
+      "notes": {
+        "80C387": "Remember the first offset.",
+        "80C389": "Raise the status from zero to one.",
+        "80C393": "Destination is $00:0AA2 plus the record displacement.",
+        "80C395": "First descriptor starts at $86:A022.",
+        "80C39B": "MVN uses source $86 and destination $00. Starting A = 5 copies six bytes. DB becomes $00.",
+        "80C3A5": "Take the next free status.",
+        "80C3AC": "Advance by seven while occupied."
+      }
+    },
+    {
+      "at": "80C3AE",
+      "count": 20,
+      "m": 8,
+      "x": 8,
+      "role": "Set up record two and scan for record three.",
+      "notes": {
+        "80C3AE": "Save the second offset.",
+        "80C3B0": "Mark the record active.",
+        "80C3C2": "Copy six bytes from $86:A028.",
+        "80C3CC": "Select the third empty status."
+      }
+    },
+    {
+      "at": "80C3D5",
+      "count": 20,
+      "m": 8,
+      "x": 8,
+      "role": "Set up record three and scan for record four.",
+      "notes": {
+        "80C3D5": "Save the third offset.",
+        "80C3D7": "Mark the record active.",
+        "80C3E9": "Copy six bytes from $86:A02E.",
+        "80C3F3": "Select the fourth empty status."
+      }
+    },
+    {
+      "at": "80C3FC",
+      "count": 27,
+      "m": 8,
+      "x": 8,
+      "role": "Set up record four and initialize the two WRAM lists.",
+      "notes": {
+        "80C3FC": "Save the fourth offset.",
+        "80C3FE": "Mark the record active.",
+        "80C410": "Copy six bytes from $86:A034.",
+        "80C418": "Select DB $7F for table initialization.",
+        "80C41B": "Begin at offset $27, the fourteenth record.",
+        "80C41D": "Set count $90 in the first list. Bit 7 requests data on every scanline of this 16-line region.",
+        "80C420": "The second list receives the same control byte.",
+        "80C426": "Step backward three bytes until the index wraps negative.",
+        "80C428": "Terminate the first list with zero.",
+        "80C42B": "Terminate the second list with zero.",
+        "80C42E": "Restore the old data bank.",
+        "80C42F": "Restore the incoming widths and flags."
+      }
+    },
+    {
+      "at": "80C430",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Return from list construction.",
+      "notes": {
+        "80C430": "The two observed callers entered with eight-bit A and index registers."
+      }
+    },
+    {
+      "at": "80BD98",
+      "count": 57,
+      "m": 8,
+      "x": 8,
+      "role": "Install the opening lists at step seven.",
+      "notes": {
+        "80BD98": "Restore the selector direct page.",
+        "80BDB4": "Refresh the separate six-record list.",
+        "80BDB7": "Claim four channel records and initialize the two indirect lists.",
+        "80BDBA": "Use step seven immediately.",
+        "80BDBC": "This fourth direct call writes $9F82 and $A012 into all fourteen address fields of their respective lists.",
+        "80BDBF": "The next service takes over without using the step result.",
+        "80BDC2": "Update the selector modifier.",
+        "80BDC7": "Only the fortress case requests extra setup.",
+        "80BDDC": "Use four times row plus column for the next request.",
+        "80BDED": "Bit 6 of $1F90 can substitute a different request.",
+        "80BE09": "Set display byte $00B3 to $0F.",
+        "80BE0E": "Use display mask $07 during the transition.",
+        "80BE13": "The opening step timer starts at three."
+      }
+    },
+    {
+      "at": "80BE68",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Select the exit substate.",
+      "notes": {
+        "80BE68": "Run the preceding selector service on every exit update.",
+        "80BE6E": "The eleven word offsets repeatedly select the same two pulse routines."
+      }
+    },
+    {
+      "at": "80BE87",
+      "count": 9,
+      "m": 8,
+      "x": 8,
+      "role": "Start the delay before rebuilding the lists.",
+      "notes": {
+        "80BE89": "Choose exit offset 2.",
+        "80BE8D": "Issue the selection command.",
+        "80BE93": "Invoke the shared request with Y = 4.",
+        "80BE98": "Set the initial delay to four visits."
+      }
+    },
+    {
+      "at": "80BE9B",
+      "count": 23,
+      "m": 8,
+      "x": 8,
+      "role": "Back up the work buffer on each pulse.",
+      "notes": {
+        "80BE9D": "Wait until the countdown expires.",
+        "80BEA1": "Advance to the paired restore routine.",
+        "80BEA5": "Set a one-update delay.",
+        "80BEB3": "Copy 512 bytes from $00:0300 to $7F:E000.",
+        "80BEB9": "Seed the work buffer with $FFFF.",
+        "80BEC6": "The overlapping forward copy propagates $FF across the remaining bytes.",
+        "80BECE": "Signal the buffer change."
+      }
+    },
+    {
+      "at": "80BED2",
+      "count": 22,
+      "m": 8,
+      "x": 8,
+      "role": "Restore the work buffer and set the next delay.",
+      "notes": {
+        "80BED4": "Wait one update after the backup.",
+        "80BED8": "Advance to the next even offset.",
+        "80BEDC": "The default delay between pulses is four visits.",
+        "80BEEA": "Restore 512 bytes from $7F:E000 to $00:0300.",
+        "80BEF2": "Signal the restored buffer.",
+        "80BEF9": "After the fourth restore the new substate is $12.",
+        "80BEFD": "Replace four with 24 for the final pause."
+      }
+    },
+    {
+      "at": "80BF00",
+      "count": 14,
+      "m": 8,
+      "x": 8,
+      "role": "Install the closing lists at step zero.",
+      "notes": {
+        "80BF00": "Refresh the separate list on every visit.",
+        "80BF05": "Wait 24 visits after the last buffer restore.",
+        "80BF07": "Clear the cursor used by the upward path.",
+        "80BF09": "Rebuild the lists and save the four new offsets.",
+        "80BF0C": "Pass zero in byte A.",
+        "80BF0E": "Write $9EA2 and $9FA2 to the two sets of indirect address fields.",
+        "80BF11": "Discard A from the call.",
+        "80BF13": "Select display mask $07.",
+        "80BF18": "Arm the three-visit cadence.",
+        "80BF1C": "Advance to exit offset $14."
+      }
+    },
+    {
+      "at": "80C18D",
+      "count": 50,
+      "m": 8,
+      "x": 8,
+      "role": "Differentiate the companion list from the two patched lists.",
+      "notes": {
+        "80C191": "Start at $0B22 with count $10.",
+        "80C197": "The first and last regions share word $9BA3.",
+        "80C1A9": "Bits 0 and 1 of the completion mask select a four-byte offset from $9BA7.",
+        "80C1BF": "Bits 2 and 3 combine with the modifier byte before adding $9BB7.",
+        "80C1D7": "Bits 4 and 5 are shifted to the same positions for the next region.",
+        "80C1EB": "Bits 6 and 7 select the final variable word from $9BA7.",
+        "80C1F0": "The four interior counts are $30. Each outer count is $10.",
+        "80C1F9": "Write a zero word after six triplets. The low-byte counts sum to 224.",
+        "80C1FC": "Return with A and X at byte width."
+      }
+    },
+    {
+      "at": "80BCD1",
+      "count": 14,
+      "m": 8,
+      "x": 8,
+      "role": "Establish the Stage Select direct page and dispatch phase.",
+      "notes": {
+        "80BCD2": "Set D to $1E48 for the local offsets.",
+        "80BCD8": "Preserve column.",
+        "80BCDC": "Preserve row.",
+        "80BCE0": "Index four bank $80 words by an even phase byte.",
+        "80BCE6": "Restore the original direct page before the trailing global updates."
+      }
+    },
+    {
+      "at": "80BCF7",
+      "count": 68,
+      "m": 8,
+      "x": 8,
+      "role": "Set up the selector state before the first table patch.",
+      "notes": {
+        "80BCF9": "Next phase is 2.",
+        "80BD09": "Set local step seven. The immediate at $80:BDBA passes the same value.",
+        "80BD0F": "Prepare the completion mask and first channel.",
+        "80BD12": "Initialize display controls.",
+        "80BD1C": "Use stage one if the current stage is zero.",
+        "80BD23": "A full completion mask selects destination nine.",
+        "80BD25": "Store the one-based destination.",
+        "80BD31": "Use destination-indexed coordinates.",
+        "80BD55": "Save the selector page.",
+        "80BD5A": "Temporarily change D to zero for the global setup sequence.",
+        "80BD66": "Submit the mode-dependent request.",
+        "80BD95": "The following PLD restores D before channel allocation."
+      }
+    },
+    {
+      "at": "80BE4A",
+      "count": 12,
+      "m": 8,
+      "x": 8,
+      "role": "Link confirmation to the exit dispatch.",
+      "notes": {
+        "80BE4C": "Update the cursor.",
+        "80BE5D": "Run the confirmation handler on the accepted button path."
+      }
+    },
+    {
+      "at": "80C13C",
+      "count": 20,
+      "m": 8,
+      "x": 8,
+      "role": "Establish the separate channel at record zero.",
+      "notes": {
+        "80C140": "Collect bit 6 from the eight weapon high bytes.",
+        "80C14D": "Build a permuted mask.",
+        "80C153": "Set X to zero.",
+        "80C15E": "This branch retries with the same X. There is no TAX after the addition. Setup depends on the first header already being zero."
+      }
+    },
+    {
+      "at": "80C160",
+      "count": 19,
+      "m": 8,
+      "x": 8,
+      "role": "Set the companion channel registers.",
+      "notes": {
+        "80C160": "Activate the first record.",
+        "80C165": "Use indirect mode 4.",
+        "80C16A": "Start at B-bus offset $26.",
+        "80C174": "The table address is $0AD2.",
+        "80C179": "Use bank $00 for the table.",
+        "80C17E": "Use bank $86 for the indirect data.",
+        "80C181": "Clear the first staging count.",
+        "80C18A": "Eight completed flags set the fortress latch."
+      }
+    },
+    {
+      "at": "80C1FF",
+      "count": 19,
+      "m": 8,
+      "x": 8,
+      "role": "Set the Stage Select display controls.",
+      "notes": {
+        "80C201": "The base mask $17 is temporarily replaced by $07 during both step sequences.",
+        "80C207": "Reset the window selection registers and their shadow bytes.",
+        "80C215": "Write the object and color window selection.",
+        "80C218": "Keep its shadow byte.",
+        "80C22D": "Finish initializing the three fixed-color components."
+      }
+    },
+    {
+      "at": "80C231",
+      "count": 13,
+      "m": 8,
+      "x": 8,
+      "role": "Select the companion-list modifier.",
+      "notes": {
+        "80C231": "Start with zero.",
+        "80C235": "Any nonzero page leaves the modifier clear.",
+        "80C23B": "Destination nine also leaves it clear.",
+        "80C243": "Only a matching completion bit sets the modifier.",
+        "80C247": "Add bit 4 to the two interior record offsets on the next refresh."
+      }
+    },
+    {
+      "at": "8081E3",
+      "count": 70,
+      "m": 8,
+      "x": 8,
+      "role": "Begin the display transfer and scan the high HDMA channel first.",
+      "notes": {
+        "808204": "Run the first channel-zero transfer.",
+        "808209": "A clear request skips the palette transfer.",
+        "808216": "Use the work buffer changed by the exit pulse.",
+        "808224": "Clear the serviced request.",
+        "808228": "Publish the paired scroll bytes before HDMA setup.",
+        "808264": "Update color control from shadow bytes.",
+        "808281": "Restore byte A and indexes for channel scanning.",
+        "808283": "Clear the outgoing mask.",
+        "808287": "Begin at channel seven, with its register block at $4370.",
+        "8081E3": "Widen indexes for setup. The display handler has D zero.",
+        "80821C": "The length is 512 bytes.",
+        "80828C": "A nonzero status enters descriptor programming.",
+        "80828E": "An inactive channel contributes a zero bit."
+      }
+    },
+    {
+      "at": "808291",
+      "count": 26,
+      "m": 8,
+      "x": 8,
+      "role": "Program channel registers and form the enable mask.",
+      "notes": {
+        "808294": "Payload byte one is DMAP.",
+        "80829A": "Byte two selects the destination on the B bus.",
+        "8082A0": "Bytes three and four form the table address.",
+        "8082AC": "Byte five selects the table bank.",
+        "8082B2": "Byte six selects the indirect data bank.",
+        "8082B5": "An active record contributes a one bit.",
+        "8082B6": "Shift the incoming carry into the channel mask.",
+        "8082BA": "Advance seven bytes through WRAM.",
+        "8082BF": "Hardware channel numbers descend while WRAM offsets increase.",
+        "8082C2": "Stop after channel one.",
+        "8082C5": "Shift in zero for channel zero. With the first five records active and the rest empty the result is $F8."
+      }
+    },
+    {
+      "at": "8083FC",
+      "count": 17,
+      "m": 8,
+      "x": 8,
+      "role": "Commit the channel mask and copy the companion staging area.",
+      "notes": {
+        "808402": "If $0B9D or $0BA0 is nonzero this path skips transfer setup, HDMA enable and the staging copy.",
+        "808404": "Populate the channel registers and $C3 mask.",
+        "808407": "Run the second transfer service.",
+        "808423": "Write the shadow brightness and blanking control to $2100.",
+        "80840C": "Write $C3 to HDMAEN.",
+        "80840F": "A zero mask skips the copy.",
+        "80841C": "Move 80 bytes from $00:0B22 to $00:0AD2. This publishes the companion list. The two WRAM lists in bank $7F are already live at their separate addresses."
+      }
+    },
+    {
+      "at": "80953F",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Locate Stage Select in the major dispatch.",
+      "notes": {
+        "809541": "Use it as an even word displacement.",
+        "80953F": "Read the major byte from global direct page zero."
+      }
+    },
+    {
+      "at": "809550",
+      "count": 16,
+      "m": 8,
+      "x": 8,
+      "role": "Honor the first-visit gate.",
+      "notes": {
+        "809552": "Later visits directly re-enter the selector.",
+        "809565": "Nonzero permits selection.",
+        "80956F": "A first visit with a zero gate bypasses the entire transition."
+      }
+    },
+    {
+      "at": "809576",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Enter the selector in the same program bank.",
+      "notes": {
+        "809576": "Tail-jump to the direct-page setup."
+      }
+    },
+    {
+      "at": "80844D",
+      "count": 5,
+      "m": 8,
+      "x": 8,
+      "role": "Publish the main-screen and sub-screen masks.",
+      "notes": {
+        "808454": "Write the neighboring byte to $212D.",
+        "80844D": "Read $C0 from global direct page zero.",
+        "80844F": "The $07 to $17 transition toggles the object-enable bit at $212C."
+      }
+    },
+    {
+      "at": "8083D9",
+      "count": 7,
+      "m": 8,
+      "x": 8,
+      "role": "Locate the NMI route that consumes the seven records.",
+      "notes": {
+        "8083DE": "A nonzero override bypasses the normal state lookup.",
+        "8083E5": "Read the even NMI offset.",
+        "8083E8": "Select a same-bank handler."
+      }
+    },
+    {
+      "at": "8083F1",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "Begin the normal channel update.",
+      "notes": {
+        "8083F1": "Clear $0BA2 before the display gate.",
+        "8083F9": "The transfer check follows the timer writes."
+      }
+    },
+    {
+      "at": "80BFE8",
+      "count": 8,
+      "m": 8,
+      "x": 8,
+      "role": "Select a confirmation handler.",
+      "notes": {
+        "80BFED": "Form 4 times row plus column.",
+        "80BFEF": "Double the cell index for sixteen program-bank words.",
+        "80BFF1": "Only an accepted destination reaches the phase-6 store."
+      }
+    },
+    {
+      "at": "80C039",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Confirm stage 1.",
+      "notes": {
+        "80C03B": "Pass the selected stage in byte A to the shared commit."
+      }
+    },
+    {
+      "at": "80C03D",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Confirm stage 8.",
+      "notes": {
+        "80C03F": "Pass the selected stage in byte A to the shared commit."
+      }
+    },
+    {
+      "at": "80C041",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Confirm stage 3.",
+      "notes": {
+        "80C043": "Pass the selected stage in byte A to the shared commit."
+      }
+    },
+    {
+      "at": "80C045",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Confirm stage 4.",
+      "notes": {
+        "80C047": "Pass the selected stage in byte A to the shared commit."
+      }
+    },
+    {
+      "at": "80C049",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Confirm stage 5.",
+      "notes": {
+        "80C04B": "Pass the selected stage in byte A to the shared commit."
+      }
+    },
+    {
+      "at": "80C04D",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Confirm stage 7.",
+      "notes": {
+        "80C04F": "Pass the selected stage in byte A to the shared commit."
+      }
+    },
+    {
+      "at": "80C051",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Confirm stage 6.",
+      "notes": {
+        "80C053": "Pass the selected stage in byte A to the shared commit."
+      }
+    },
+    {
+      "at": "80C055",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Confirm stage 2.",
+      "notes": {
+        "80C057": "Pass the selected stage in byte A to the shared commit."
+      }
+    },
+    {
+      "at": "80C059",
+      "count": 6,
+      "m": 8,
+      "x": 8,
+      "role": "Commit the destination before starting the pulses.",
+      "notes": {
+        "80C059": "Set the stage ID now.",
+        "80C05E": "Two increments take the selector from 4 to 6.",
+        "80C060": "Reset the exit offset to zero. The next exit dispatch arms the four-update countdown.",
+        "80C062": "Increment the confirmation marker."
+      }
+    },
+    {
+      "at": "80C014",
+      "count": 15,
+      "m": 8,
+      "x": 8,
+      "role": "Change to page zero without starting the exit timer.",
+      "notes": {
+        "80C018": "Return immediately when already on that page.",
+        "80C01A": "Issue the paired page requests.",
+        "80C034": "Seed destination one for future center-cell confirmation."
+      }
+    },
+    {
+      "at": "80C065",
+      "count": 15,
+      "m": 8,
+      "x": 8,
+      "role": "Change to page two.",
+      "notes": {
+        "80C069": "An unchanged page takes no transition.",
+        "80C06B": "Update page state.",
+        "80C079": "A word Y argument here is local to the page request.",
+        "80C080": "Restore byte indexes before returning."
+      }
+    },
+    {
+      "at": "80C08B",
+      "count": 6,
+      "m": 8,
+      "x": 8,
+      "role": "Use the cached destination on the four center cells.",
+      "notes": {
+        "80C08D": "A nonzero page bypasses stage commit.",
+        "80C093": "Destination nine still needs fortress permission.",
+        "80C095": "Other cached values take the common commit."
+      }
+    },
+    {
+      "at": "80C097",
+      "count": 5,
+      "m": 8,
+      "x": 8,
+      "role": "Return without committing a destination.",
+      "notes": {
+        "80C09B": "Even the special page-six case returns without incrementing phase."
+      }
+    },
+    {
+      "at": "80C0A0",
+      "count": 11,
+      "m": 8,
+      "x": 8,
+      "role": "Change to page four.",
+      "notes": {
+        "80C0A4": "Ignore a repeated page selection.",
+        "80C0A6": "Update page state without touching the step."
+      }
+    },
+    {
+      "at": "80C0BB",
+      "count": 6,
+      "m": 8,
+      "x": 8,
+      "role": "Gate fortress confirmation.",
+      "notes": {
+        "80C0BD": "A clear latch returns in the input phase.",
+        "80C0C3": "Add nine to the fortress index.",
+        "80C0C5": "Commit the sum and enter exit phase 6."
+      }
+    },
+    {
+      "at": "80C0C8",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Reject the locked fortress.",
+      "notes": {
+        "80C0C8": "No change to the step or countdown."
+      }
+    },
+    {
+      "at": "80C24A",
+      "count": 14,
+      "m": 8,
+      "x": 8,
+      "role": "Publish a page change independently of the transition index.",
+      "notes": {
+        "80C24D": "Preserve the previous page.",
+        "80C252": "Request the previous-page update.",
+        "80C257": "Store the incoming page.",
+        "80C25B": "Request the incoming-page update."
+      }
+    },
+    {
+      "at": "808168",
+      "count": 17,
+      "m": 8,
+      "x": 8,
+      "role": "Confirm the direct page and bank at display dispatch.",
+      "notes": {
+        "808168": "Normalize both widths and clear decimal mode before saving registers. The interrupted widths are immaterial to REP.",
+        "808172": "Set D to zero.",
+        "808174": "Use program bank $80 as DB for low WRAM and hardware registers.",
+        "808175": "Set byte widths.",
+        "808185": "Enter the display handler that consumes the shadow records."
+      }
+    },
+    {
+      "at": "808100",
+      "count": 7,
+      "m": 8,
+      "x": 8,
+      "role": "Identify the scheduler yield after the extra opening call.",
+      "notes": {
+        "808100": "Save the caller indexes and status.",
+        "808107": "The fixed scheduling word $0102 replaces A from the HDMA patch.",
+        "80810A": "Skip the alternate request constructor."
+      }
+    },
+    {
+      "at": "808116",
+      "count": 6,
+      "m": 16,
+      "x": 8,
+      "role": "Publish the task request.",
+      "notes": {
+        "808118": "Store the scheduling word.",
+        "80811B": "Save the stack pointer for resumption.",
+        "80811F": "Continue in the common task scheduler. The patched addresses persist in WRAM across the yield."
+      }
+    },
+    {
+      "at": "8080B9",
+      "count": 5,
+      "m": 8,
+      "x": 8,
+      "role": "Rejoin the scheduler after yielding.",
+      "notes": {
+        "8080B9": "Advance by one task record.",
+        "8080BE": "Check the special task boundary."
+      }
+    }
+  ],
+  "fields": [
+    {
+      "base": "Stage Select D=$1E48",
+      "offset": "+$01",
+      "size": 1,
+      "meaning": "Even phase. Setup selects 2, the completed opening selects 4, and accepted confirmation selects 6.",
+      "refs": [
+        "80BCDE",
+        "80BCF9",
+        "80BE2E",
+        "80C05C",
+        "80C05E"
+      ]
+    },
+    {
+      "base": "Stage Select D=$1E48",
+      "offset": "+$02",
+      "size": 1,
+      "meaning": "Secondary byte on exit. Offsets $02 through $10 alternate the two pulse routines. $12 arms the closing lists and $14 counts upward.",
+      "refs": [
+        "80BE6C",
+        "80BE89",
+        "80BEA1",
+        "80BED8",
+        "80BF1C",
+        "80C060"
+      ]
+    },
+    {
+      "base": "Stage Select D=$1E48",
+      "offset": "+$0C",
+      "size": 1,
+      "meaning": "Unsigned countdown. All expiry tests follow a decrement. An unexpected initial zero wraps to $FF.",
+      "refs": [
+        "80BE13",
+        "80BE19",
+        "80BE1F",
+        "80BE98",
+        "80BEA5",
+        "80BEDC",
+        "80BEFD",
+        "80BF03",
+        "80BF18",
+        "80BF22",
+        "80BF28"
+      ]
+    },
+    {
+      "base": "Stage Select D=$1E48",
+      "offset": "+$0D",
+      "size": 1,
+      "meaning": "Permuted completion mask. Two-bit groups select the four interior region addresses of the companion list.",
+      "refs": [
+        "80C14D",
+        "80C19F",
+        "80C1B1",
+        "80C1C7",
+        "80C1DF",
+        "80C241"
+      ]
+    },
+    {
+      "base": "Stage Select D=$1E48",
+      "offset": "+$0E",
+      "size": 1,
+      "meaning": "Either zero or $10, modifying the central two regions.",
+      "refs": [
+        "80C231",
+        "80C247",
+        "80C1B6",
+        "80C1CE"
+      ]
+    },
+    {
+      "base": "Stage Select D=$1E48",
+      "offset": "+$0F",
+      "size": 1,
+      "meaning": "Transition index k. The caller maintains it separately from the address service.",
+      "refs": [
+        "80BD09",
+        "80BE21",
+        "80BE26",
+        "80BF07",
+        "80BF2A",
+        "80BF31"
+      ]
+    },
+    {
+      "base": "Stage Select D=$1E48",
+      "offset": "+$10",
+      "size": 4,
+      "meaning": "Four individual byte offsets, one per dynamic channel. With only the companion initially occupied these are $07, $0E, $15 and $1C.",
+      "refs": [
+        "80C387",
+        "80C3AE",
+        "80C3D5",
+        "80C3FC",
+        "80BE35",
+        "80BE3A",
+        "80BE3F",
+        "80BE44"
+      ]
+    },
+    {
+      "base": "Stage Select D=$1E48",
+      "offset": "+$1E",
+      "size": 1,
+      "meaning": "Fortress latch. Its initial value controls an extra request, not the number of HDMA steps.",
+      "refs": [
+        "80BCFD",
+        "80C18A",
+        "80BD1F",
+        "80BDC5"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$00A1",
+      "size": 1,
+      "meaning": "Palette transfer request set on pulse fill and restoration.",
+      "refs": [
+        "80BECE",
+        "80BEF2",
+        "808207",
+        "808224"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$00B3",
+      "size": 1,
+      "meaning": "Brightness and blanking shadow byte. Set to $0F during setup and zero at major handoff.",
+      "refs": [
+        "80BE09",
+        "80BF48",
+        "808421",
+        "808423"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$00C0",
+      "size": 1,
+      "meaning": "Main display mask. Bit 4 differs between $17 and $07.",
+      "refs": [
+        "80C201",
+        "80BE0E",
+        "80BE32",
+        "80BF13",
+        "80BF45"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$00C3",
+      "size": 1,
+      "meaning": "Channel enable mask formed in descending channel order. Channel zero stays clear.",
+      "refs": [
+        "808283",
+        "8082B6",
+        "8082C5",
+        "80840A",
+        "80840C"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$00D2",
+      "size": 1,
+      "meaning": "Major state. The final paired increments switch the ordinary selector route from zero to two.",
+      "refs": [
+        "80953F",
+        "80BF37",
+        "80BF3A"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$00D3",
+      "size": 2,
+      "meaning": "Neighboring state bytes cleared before the next major state.",
+      "refs": [
+        "80BF3D",
+        "80BF40"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$0AA1",
+      "size": 49,
+      "meaning": "Seven seven-byte HDMA records. Each has a one-byte status and six register values. The consumer visits only offsets 0, 7, 14, 21, 28, 35 and 42.",
+      "refs": [
+        "80C155",
+        "80C160",
+        "80C389",
+        "808289",
+        "808291",
+        "8082AF",
+        "8082BA",
+        "8082C2"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$0AD2",
+      "size": 80,
+      "meaning": "Active area for the separate companion table. The display routine copies this only under a nonempty mask on its transfer path.",
+      "refs": [
+        "80C16F",
+        "80C174",
+        "80C179",
+        "808416",
+        "80841C"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$0B22",
+      "size": 80,
+      "meaning": "Staging area. Its first 18 bytes contain six count-and-address triplets. A zero word follows.",
+      "refs": [
+        "80C191",
+        "80C197",
+        "80C1BF",
+        "80C1D7",
+        "80C1F6",
+        "80C1F9",
+        "808413"
+      ]
+    },
+    {
+      "base": "WRAM bank $7F",
+      "offset": "$D000",
+      "size": 43,
+      "meaning": "Fourteen triplets. Each contains count $90 and a little-endian indirect address $9EA2 + 32k. The terminator is at $D02A. The first three dynamic channels share this table.",
+      "refs": [
+        "80C41D",
+        "80C428",
+        "80C30F",
+        "80C312",
+        "80C339"
+      ]
+    },
+    {
+      "base": "WRAM bank $7F",
+      "offset": "$D100",
+      "size": 43,
+      "meaning": "Another fourteen triplets ending in a zero at $D12A. Each indirect address is $9FA2 + 16k. This table belongs to the fourth dynamic channel.",
+      "refs": [
+        "80C420",
+        "80C42B",
+        "80C344",
+        "80C347",
+        "80C36E"
+      ]
+    },
+    {
+      "base": "WRAM bank $7F",
+      "offset": "$E000",
+      "size": 512,
+      "meaning": "Temporary backup during each of the four exit pulses. No overlap with either live list.",
+      "refs": [
+        "80BEB0",
+        "80BEB3",
+        "80BEE4",
+        "80BEEA"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$0300",
+      "size": 512,
+      "meaning": "Work buffer transferred by the display handler when $00A1 is set.",
+      "refs": [
+        "80BEAD",
+        "80BEB9",
+        "80BEC6",
+        "80BEE7",
+        "808213",
+        "808216",
+        "80821C"
+      ]
+    },
+    {
+      "base": "ROM bank $86",
+      "offset": "$A022",
+      "size": 24,
+      "meaning": "Four consecutive six-byte payloads. The first three set indirect mode 2, B-bus offsets $0E, $10, $12, table $7F:D000 and indirect bank $86. The fourth sets indirect mode 0, offset $00, table $7F:D100 and indirect bank $86.",
+      "refs": [
+        "80C395",
+        "80C39B",
+        "80C3BC",
+        "80C3C2",
+        "80C3E3",
+        "80C3E9",
+        "80C40A",
+        "80C410"
+      ]
+    },
+    {
+      "base": "ROM bank $86",
+      "offset": "$9EA2",
+      "size": 256,
+      "meaning": "Eight adjacent 32-byte ranges selected by the first computed word. Control metadata only. Step 7 starts at $9F82.",
+      "refs": [
+        "80C30A",
+        "80C30E",
+        "80C30F",
+        "80C312",
+        "8082B2"
+      ]
+    },
+    {
+      "base": "ROM bank $86",
+      "offset": "$9FA2",
+      "size": 128,
+      "meaning": "Eight 16-byte ranges. The last starts at $A012 and ends immediately before the payloads at $A022.",
+      "refs": [
+        "80C340",
+        "80C343",
+        "80C344",
+        "80C347",
+        "8082B2"
+      ]
+    },
+    {
+      "base": "CPU I/O",
+      "offset": "$420C",
+      "size": 1,
+      "meaning": "HDMA channel enable register. With no other active records, record zero alone gives $80 and adding the four selector channels gives $F8.",
+      "refs": [
+        "8082B6",
+        "8082C5",
+        "80840A",
+        "80840C"
+      ]
+    },
+    {
+      "base": "PPU I/O",
+      "offset": "$212C",
+      "size": 1,
+      "meaning": "Main-screen enable register. $07 enables backgrounds one through three and $17 adds objects.",
+      "refs": [
+        "80BE0E",
+        "80BE32",
+        "80BF13",
+        "80BF45",
+        "80844F"
+      ]
+    },
+    {
+      "base": "Stage Select D=$1E48",
+      "offset": "+$03",
+      "size": 1,
+      "meaning": "Current page. Only page zero lets a center cell commit a cached stage.",
+      "refs": [
+        "80BD0B",
+        "80C08B",
+        "80C257"
+      ]
+    },
+    {
+      "base": "Stage Select D=$1E48",
+      "offset": "+$1D",
+      "size": 1,
+      "meaning": "One-based cached selection for center cells.",
+      "refs": [
+        "80BD25",
+        "80C034",
+        "80C08F",
+        "80C237"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$1F7A",
+      "size": 1,
+      "meaning": "Committed stage ID. Updated before the exit pulses, well before the major state change.",
+      "refs": [
+        "80BD15",
+        "80BD1C",
+        "80C059"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$00AC",
+      "size": 1,
+      "meaning": "Button edge high byte. Bits 6 and 7 can invoke the same confirmation routine.",
+      "refs": [
+        "80BE4F",
+        "80BE56",
+        "80BE5D"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$0B9D",
+      "size": 1,
+      "meaning": "The normal NMI route skips channel updates if this or $0BA0 is nonzero.",
+      "refs": [
+        "8083FC",
+        "8083FF",
+        "808402"
+      ]
+    }
+  ],
+  "pointers": [
+    {
+      "at": "80BE71",
+      "width": 2,
+      "bank": "80",
+      "target": "80BE87",
+      "use": "80BE6E",
+      "meaning": "Offset $00 arms the exit countdown."
+    },
+    {
+      "at": "80BE73",
+      "width": 2,
+      "bank": "80",
+      "target": "80BE9B",
+      "use": "80BE6E",
+      "meaning": "Offset $02 starts pulse one."
+    },
+    {
+      "at": "80BE75",
+      "width": 2,
+      "bank": "80",
+      "target": "80BED2",
+      "use": "80BE6E",
+      "meaning": "Offset $04 restores the buffer after pulse one."
+    },
+    {
+      "at": "80BE77",
+      "width": 2,
+      "bank": "80",
+      "target": "80BE9B",
+      "use": "80BE6E",
+      "meaning": "Offset $06 starts pulse two."
+    },
+    {
+      "at": "80BE79",
+      "width": 2,
+      "bank": "80",
+      "target": "80BED2",
+      "use": "80BE6E",
+      "meaning": "Offset $08 restores the buffer after pulse two."
+    },
+    {
+      "at": "80BE7B",
+      "width": 2,
+      "bank": "80",
+      "target": "80BE9B",
+      "use": "80BE6E",
+      "meaning": "Offset $0A starts pulse three."
+    },
+    {
+      "at": "80BE7D",
+      "width": 2,
+      "bank": "80",
+      "target": "80BED2",
+      "use": "80BE6E",
+      "meaning": "Offset $0C restores the buffer after pulse three."
+    },
+    {
+      "at": "80BE7F",
+      "width": 2,
+      "bank": "80",
+      "target": "80BE9B",
+      "use": "80BE6E",
+      "meaning": "Offset $0E starts pulse four."
+    },
+    {
+      "at": "80BE81",
+      "width": 2,
+      "bank": "80",
+      "target": "80BED2",
+      "use": "80BE6E",
+      "meaning": "Offset $10 restores the buffer and arms the final pause."
+    },
+    {
+      "at": "80BE83",
+      "width": 2,
+      "bank": "80",
+      "target": "80BF00",
+      "use": "80BE6E",
+      "meaning": "Offset $12 installs the upward transition."
+    },
+    {
+      "at": "80BE85",
+      "width": 2,
+      "bank": "80",
+      "target": "80BF1F",
+      "use": "80BE6E",
+      "meaning": "Offset $14 advances the upward step."
+    },
+    {
+      "at": "80BCEF",
+      "width": 2,
+      "bank": "80",
+      "target": "80BCF7",
+      "use": "80BCE0",
+      "meaning": "Offset $00 prepares step seven."
+    },
+    {
+      "at": "80BCF1",
+      "width": 2,
+      "bank": "80",
+      "target": "80BE16",
+      "use": "80BCE0",
+      "meaning": "Offset $02 counts down to step zero and then removes the four channels."
+    },
+    {
+      "at": "80BCF3",
+      "width": 2,
+      "bank": "80",
+      "target": "80BE4A",
+      "use": "80BCE0",
+      "meaning": "Offset $04 accepts input."
+    },
+    {
+      "at": "80BCF5",
+      "width": 2,
+      "bank": "80",
+      "target": "80BE68",
+      "use": "80BCE0",
+      "meaning": "Offset $06 controls the exit pulses and upward count."
+    },
+    {
+      "at": "809544",
+      "width": 2,
+      "bank": "80",
+      "target": "809550",
+      "use": "809541",
+      "meaning": "Offset $00 enters the first-visit selector gate."
+    },
+    {
+      "at": "809546",
+      "width": 2,
+      "bank": "80",
+      "target": "809579",
+      "use": "809541",
+      "meaning": "Offset $02 takes over after the closing transition."
+    },
+    {
+      "at": "8083EB",
+      "width": 2,
+      "bank": "80",
+      "target": "8083F1",
+      "use": "8083E8",
+      "meaning": "NMI offset zero runs the channel programming and staging path when eligible."
+    },
+    {
+      "at": "80BFF4",
+      "width": 2,
+      "bank": "80",
+      "target": "80C014",
+      "use": "80BFF1",
+      "meaning": "Offset $00 requests page zero."
+    },
+    {
+      "at": "80BFF6",
+      "width": 2,
+      "bank": "80",
+      "target": "80C039",
+      "use": "80BFF1",
+      "meaning": "Offset $02 selects stage one."
+    },
+    {
+      "at": "80BFF8",
+      "width": 2,
+      "bank": "80",
+      "target": "80C03D",
+      "use": "80BFF1",
+      "meaning": "Offset $04 selects stage eight."
+    },
+    {
+      "at": "80BFFA",
+      "width": 2,
+      "bank": "80",
+      "target": "80C065",
+      "use": "80BFF1",
+      "meaning": "Offset $06 requests page two."
+    },
+    {
+      "at": "80BFFC",
+      "width": 2,
+      "bank": "80",
+      "target": "80C041",
+      "use": "80BFF1",
+      "meaning": "Offset $08 selects stage three."
+    },
+    {
+      "at": "80BFFE",
+      "width": 2,
+      "bank": "80",
+      "target": "80C08B",
+      "use": "80BFF1",
+      "meaning": "Offset $0A uses the center route."
+    },
+    {
+      "at": "80C000",
+      "width": 2,
+      "bank": "80",
+      "target": "80C08B",
+      "use": "80BFF1",
+      "meaning": "Offset $0C uses the center route."
+    },
+    {
+      "at": "80C002",
+      "width": 2,
+      "bank": "80",
+      "target": "80C045",
+      "use": "80BFF1",
+      "meaning": "Offset $0E selects stage four."
+    },
+    {
+      "at": "80C004",
+      "width": 2,
+      "bank": "80",
+      "target": "80C049",
+      "use": "80BFF1",
+      "meaning": "Offset $10 selects stage five."
+    },
+    {
+      "at": "80C006",
+      "width": 2,
+      "bank": "80",
+      "target": "80C08B",
+      "use": "80BFF1",
+      "meaning": "Offset $12 uses the center route."
+    },
+    {
+      "at": "80C008",
+      "width": 2,
+      "bank": "80",
+      "target": "80C08B",
+      "use": "80BFF1",
+      "meaning": "Offset $14 uses the center route."
+    },
+    {
+      "at": "80C00A",
+      "width": 2,
+      "bank": "80",
+      "target": "80C04D",
+      "use": "80BFF1",
+      "meaning": "Offset $16 selects stage seven."
+    },
+    {
+      "at": "80C00C",
+      "width": 2,
+      "bank": "80",
+      "target": "80C0A0",
+      "use": "80BFF1",
+      "meaning": "Offset $18 requests page four."
+    },
+    {
+      "at": "80C00E",
+      "width": 2,
+      "bank": "80",
+      "target": "80C051",
+      "use": "80BFF1",
+      "meaning": "Offset $1A selects stage six."
+    },
+    {
+      "at": "80C010",
+      "width": 2,
+      "bank": "80",
+      "target": "80C055",
+      "use": "80BFF1",
+      "meaning": "Offset $1C selects stage two."
+    },
+    {
+      "at": "80C012",
+      "width": 2,
+      "bank": "80",
+      "target": "80C0BB",
+      "use": "80BFF1",
+      "meaning": "Offset $1E checks the fortress gate."
+    },
+    {
+      "at": "80BE17",
+      "use": "80BE16",
+      "width": 2,
+      "bank": "80",
+      "target": "80C18D",
+      "meaning": "Refresh the associated records first."
+    },
+    {
+      "at": "80BE29",
+      "use": "80BE28",
+      "width": 2,
+      "bank": "80",
+      "target": "80C2FF",
+      "meaning": "Patch both tables with the new index. The next instruction returns without reading any result registers."
+    },
+    {
+      "at": "80BF20",
+      "use": "80BF1F",
+      "width": 2,
+      "bank": "80",
+      "target": "80C18D",
+      "meaning": "Refresh the associated records before the countdown."
+    },
+    {
+      "at": "80BF34",
+      "use": "80BF33",
+      "width": 2,
+      "bank": "80",
+      "target": "80C2FF",
+      "meaning": "Pass the new value in A. The near return ignores all output registers."
+    },
+    {
+      "at": "80BD9C",
+      "use": "80BD9B",
+      "width": 3,
+      "bank": "82",
+      "target": "828011",
+      "meaning": "Install the opening lists at step seven."
+    },
+    {
+      "at": "80BDA2",
+      "use": "80BDA1",
+      "width": 3,
+      "bank": "80",
+      "target": "808BE4",
+      "meaning": "Install the opening lists at step seven."
+    },
+    {
+      "at": "80BDA8",
+      "use": "80BDA7",
+      "width": 3,
+      "bank": "80",
+      "target": "808BE4",
+      "meaning": "Install the opening lists at step seven."
+    },
+    {
+      "at": "80BDAC",
+      "use": "80BDAB",
+      "width": 2,
+      "bank": "80",
+      "target": "808100",
+      "meaning": "Install the opening lists at step seven."
+    },
+    {
+      "at": "80BDB1",
+      "use": "80BDB0",
+      "width": 3,
+      "bank": "80",
+      "target": "808BE4",
+      "meaning": "Install the opening lists at step seven."
+    },
+    {
+      "at": "80BDB5",
+      "use": "80BDB4",
+      "width": 2,
+      "bank": "80",
+      "target": "80C18D",
+      "meaning": "Refresh the separate six-record list."
+    },
+    {
+      "at": "80BDB8",
+      "use": "80BDB7",
+      "width": 2,
+      "bank": "80",
+      "target": "80C375",
+      "meaning": "Claim four channel records and initialize the two indirect lists."
+    },
+    {
+      "at": "80BDBD",
+      "use": "80BDBC",
+      "width": 2,
+      "bank": "80",
+      "target": "80C2FF",
+      "meaning": "This fourth direct call writes $9F82 and $A012 into all fourteen address fields of their respective lists."
+    },
+    {
+      "at": "80BDC0",
+      "use": "80BDBF",
+      "width": 2,
+      "bank": "80",
+      "target": "808100",
+      "meaning": "The next service takes over without using the step result."
+    },
+    {
+      "at": "80BDC3",
+      "use": "80BDC2",
+      "width": 2,
+      "bank": "80",
+      "target": "80C231",
+      "meaning": "Update the selector modifier."
+    },
+    {
+      "at": "80BDCC",
+      "use": "80BDCB",
+      "width": 3,
+      "bank": "82",
+      "target": "828011",
+      "meaning": "Install the opening lists at step seven."
+    },
+    {
+      "at": "80BDD2",
+      "use": "80BDD1",
+      "width": 3,
+      "bank": "80",
+      "target": "808BE4",
+      "meaning": "Install the opening lists at step seven."
+    },
+    {
+      "at": "80BDD6",
+      "use": "80BDD5",
+      "width": 2,
+      "bank": "80",
+      "target": "808100",
+      "meaning": "Install the opening lists at step seven."
+    },
+    {
+      "at": "80BDF4",
+      "use": "80BDF3",
+      "width": 3,
+      "bank": "80",
+      "target": "808BE4",
+      "meaning": "Install the opening lists at step seven."
+    },
+    {
+      "at": "80BE04",
+      "use": "80BE03",
+      "width": 3,
+      "bank": "82",
+      "target": "828011",
+      "meaning": "Install the opening lists at step seven."
+    },
+    {
+      "at": "80BE69",
+      "use": "80BE68",
+      "width": 3,
+      "bank": "81",
+      "target": "818000",
+      "meaning": "Run the preceding selector service on every exit update."
+    },
+    {
+      "at": "80BE8E",
+      "use": "80BE8D",
+      "width": 3,
+      "bank": "80",
+      "target": "8088CD",
+      "meaning": "Issue the selection command."
+    },
+    {
+      "at": "80BE94",
+      "use": "80BE93",
+      "width": 2,
+      "bank": "80",
+      "target": "808873",
+      "meaning": "Invoke the shared request with Y = 4."
+    },
+    {
+      "at": "80BF01",
+      "use": "80BF00",
+      "width": 2,
+      "bank": "80",
+      "target": "80C18D",
+      "meaning": "Refresh the separate list on every visit."
+    },
+    {
+      "at": "80BF0A",
+      "use": "80BF09",
+      "width": 2,
+      "bank": "80",
+      "target": "80C375",
+      "meaning": "Rebuild the lists and save the four new offsets."
+    },
+    {
+      "at": "80BF0F",
+      "use": "80BF0E",
+      "width": 2,
+      "bank": "80",
+      "target": "80C2FF",
+      "meaning": "Write $9EA2 and $9FA2 to the two sets of indirect address fields."
+    },
+    {
+      "at": "80BCE4",
+      "use": "80BCE3",
+      "width": 2,
+      "bank": "80",
+      "target": "80C262",
+      "meaning": "Establish the Stage Select direct page and dispatch phase."
+    },
+    {
+      "at": "80BCE8",
+      "use": "80BCE7",
+      "width": 3,
+      "bank": "81",
+      "target": "81808F",
+      "meaning": "Establish the Stage Select direct page and dispatch phase."
+    },
+    {
+      "at": "80BCEC",
+      "use": "80BCEB",
+      "width": 2,
+      "bank": "80",
+      "target": "80D585",
+      "meaning": "Establish the Stage Select direct page and dispatch phase."
+    },
+    {
+      "at": "80BD10",
+      "use": "80BD0F",
+      "width": 2,
+      "bank": "80",
+      "target": "80C13C",
+      "meaning": "Prepare the completion mask and first channel."
+    },
+    {
+      "at": "80BD13",
+      "use": "80BD12",
+      "width": 2,
+      "bank": "80",
+      "target": "80C1FF",
+      "meaning": "Initialize display controls."
+    },
+    {
+      "at": "80BD38",
+      "use": "80BD37",
+      "width": 3,
+      "bank": "82",
+      "target": "828000",
+      "meaning": "Set up the selector state before the first table patch."
+    },
+    {
+      "at": "80BD3E",
+      "use": "80BD3D",
+      "width": 3,
+      "bank": "82",
+      "target": "828011",
+      "meaning": "Set up the selector state before the first table patch."
+    },
+    {
+      "at": "80BD67",
+      "use": "80BD66",
+      "width": 3,
+      "bank": "80",
+      "target": "8087A2",
+      "meaning": "Submit the mode-dependent request."
+    },
+    {
+      "at": "80BD6D",
+      "use": "80BD6C",
+      "width": 2,
+      "bank": "80",
+      "target": "80B301",
+      "meaning": "Set up the selector state before the first table patch."
+    },
+    {
+      "at": "80BD70",
+      "use": "80BD6F",
+      "width": 2,
+      "bank": "80",
+      "target": "808100",
+      "meaning": "Set up the selector state before the first table patch."
+    },
+    {
+      "at": "80BD75",
+      "use": "80BD74",
+      "width": 2,
+      "bank": "80",
+      "target": "80B301",
+      "meaning": "Set up the selector state before the first table patch."
+    },
+    {
+      "at": "80BD78",
+      "use": "80BD77",
+      "width": 2,
+      "bank": "80",
+      "target": "808100",
+      "meaning": "Set up the selector state before the first table patch."
+    },
+    {
+      "at": "80BD7D",
+      "use": "80BD7C",
+      "width": 2,
+      "bank": "80",
+      "target": "80B301",
+      "meaning": "Set up the selector state before the first table patch."
+    },
+    {
+      "at": "80BD80",
+      "use": "80BD7F",
+      "width": 2,
+      "bank": "80",
+      "target": "808100",
+      "meaning": "Set up the selector state before the first table patch."
+    },
+    {
+      "at": "80BD85",
+      "use": "80BD84",
+      "width": 2,
+      "bank": "80",
+      "target": "80B301",
+      "meaning": "Set up the selector state before the first table patch."
+    },
+    {
+      "at": "80BD88",
+      "use": "80BD87",
+      "width": 2,
+      "bank": "80",
+      "target": "808100",
+      "meaning": "Set up the selector state before the first table patch."
+    },
+    {
+      "at": "80BD8D",
+      "use": "80BD8C",
+      "width": 2,
+      "bank": "80",
+      "target": "80B301",
+      "meaning": "Set up the selector state before the first table patch."
+    },
+    {
+      "at": "80BD92",
+      "use": "80BD91",
+      "width": 3,
+      "bank": "80",
+      "target": "808A7B",
+      "meaning": "Set up the selector state before the first table patch."
+    },
+    {
+      "at": "80BD96",
+      "use": "80BD95",
+      "width": 2,
+      "bank": "80",
+      "target": "808100",
+      "meaning": "The following PLD restores D before channel allocation."
+    },
+    {
+      "at": "80BE4D",
+      "use": "80BE4C",
+      "width": 2,
+      "bank": "80",
+      "target": "80BF4C",
+      "meaning": "Update the cursor."
+    },
+    {
+      "at": "80BE5E",
+      "use": "80BE5D",
+      "width": 2,
+      "bank": "80",
+      "target": "80BFE8",
+      "meaning": "Run the confirmation handler on the accepted button path."
+    },
+    {
+      "at": "80BE61",
+      "use": "80BE60",
+      "width": 2,
+      "bank": "80",
+      "target": "80C0C9",
+      "meaning": "Link confirmation to the exit dispatch."
+    },
+    {
+      "at": "80BE64",
+      "use": "80BE63",
+      "width": 3,
+      "bank": "81",
+      "target": "818000",
+      "meaning": "Link confirmation to the exit dispatch."
+    },
+    {
+      "at": "808405",
+      "use": "808404",
+      "width": 2,
+      "bank": "80",
+      "target": "8081E3",
+      "meaning": "Populate the channel registers and $C3 mask."
+    },
+    {
+      "at": "808408",
+      "use": "808407",
+      "width": 2,
+      "bank": "80",
+      "target": "8082C8",
+      "meaning": "Run the second transfer service."
+    },
+    {
+      "at": "809557",
+      "use": "809556",
+      "width": 2,
+      "bank": "80",
+      "target": "80891B",
+      "meaning": "Honor the first-visit gate."
+    },
+    {
+      "at": "80955A",
+      "use": "809559",
+      "width": 2,
+      "bank": "80",
+      "target": "80DB55",
+      "meaning": "Honor the first-visit gate."
+    },
+    {
+      "at": "80955D",
+      "use": "80955C",
+      "width": 2,
+      "bank": "80",
+      "target": "808BCB",
+      "meaning": "Honor the first-visit gate."
+    },
+    {
+      "at": "809560",
+      "use": "80955F",
+      "width": 2,
+      "bank": "80",
+      "target": "808A45",
+      "meaning": "Honor the first-visit gate."
+    },
+    {
+      "at": "809577",
+      "use": "809576",
+      "width": 2,
+      "bank": "80",
+      "target": "80BCD1",
+      "meaning": "Tail-jump to the direct-page setup."
+    },
+    {
+      "at": "80C01B",
+      "use": "80C01A",
+      "width": 2,
+      "bank": "80",
+      "target": "80C24A",
+      "meaning": "Issue the paired page requests."
+    },
+    {
+      "at": "80C01E",
+      "use": "80C01D",
+      "width": 2,
+      "bank": "80",
+      "target": "808100",
+      "meaning": "Change to page zero without starting the exit timer."
+    },
+    {
+      "at": "80C023",
+      "use": "80C022",
+      "width": 3,
+      "bank": "80",
+      "target": "808BE4",
+      "meaning": "Change to page zero without starting the exit timer."
+    },
+    {
+      "at": "80C029",
+      "use": "80C028",
+      "width": 3,
+      "bank": "82",
+      "target": "828011",
+      "meaning": "Change to page zero without starting the exit timer."
+    },
+    {
+      "at": "80C02F",
+      "use": "80C02E",
+      "width": 3,
+      "bank": "80",
+      "target": "8088CD",
+      "meaning": "Change to page zero without starting the exit timer."
+    },
+    {
+      "at": "80C06C",
+      "use": "80C06B",
+      "width": 2,
+      "bank": "80",
+      "target": "80C24A",
+      "meaning": "Update page state."
+    },
+    {
+      "at": "80C06F",
+      "use": "80C06E",
+      "width": 2,
+      "bank": "80",
+      "target": "808100",
+      "meaning": "Change to page two."
+    },
+    {
+      "at": "80C074",
+      "use": "80C073",
+      "width": 3,
+      "bank": "80",
+      "target": "808BE4",
+      "meaning": "Change to page two."
+    },
+    {
+      "at": "80C07D",
+      "use": "80C07C",
+      "width": 3,
+      "bank": "82",
+      "target": "828011",
+      "meaning": "Change to page two."
+    },
+    {
+      "at": "80C085",
+      "use": "80C084",
+      "width": 3,
+      "bank": "80",
+      "target": "8088CD",
+      "meaning": "Change to page two."
+    },
+    {
+      "at": "80C0A7",
+      "use": "80C0A6",
+      "width": 2,
+      "bank": "80",
+      "target": "80C24A",
+      "meaning": "Update page state without touching the step."
+    },
+    {
+      "at": "80C0AA",
+      "use": "80C0A9",
+      "width": 2,
+      "bank": "80",
+      "target": "808100",
+      "meaning": "Change to page four."
+    },
+    {
+      "at": "80C0AF",
+      "use": "80C0AE",
+      "width": 3,
+      "bank": "80",
+      "target": "808BE4",
+      "meaning": "Change to page four."
+    },
+    {
+      "at": "80C0B5",
+      "use": "80C0B4",
+      "width": 3,
+      "bank": "80",
+      "target": "8088CD",
+      "meaning": "Change to page four."
+    },
+    {
+      "at": "80C0C6",
+      "use": "80C0C5",
+      "width": 2,
+      "bank": "80",
+      "target": "80C059",
+      "meaning": "Commit the sum and enter exit phase 6."
+    },
+    {
+      "at": "80C253",
+      "use": "80C252",
+      "width": 3,
+      "bank": "80",
+      "target": "808BE4",
+      "meaning": "Request the previous-page update."
+    },
+    {
+      "at": "80C25C",
+      "use": "80C25B",
+      "width": 3,
+      "bank": "80",
+      "target": "808BE4",
+      "meaning": "Request the incoming-page update."
+    },
+    {
+      "at": "808186",
+      "use": "808185",
+      "width": 2,
+      "bank": "80",
+      "target": "8083D9",
+      "meaning": "Enter the display handler that consumes the shadow records."
+    }
+  ],
+  "gaps": [
+    "Static analysis of X1 USA 1.0 SHA-1 449A00631208FBCC8D58209E66D0D488674B7FB1. The branches and data writes were inspected without emulation or visual output.",
+    "Timing is expressed in selector visits. After initial step seven, visits 3 through 21 in multiples of three install steps six through zero. Visit 24 removes the four records. Counting from the exit initialization, four pulse pairs take 20 further visits, the pause takes 24, and the upward sequence takes 24 more. The commit changes the destination earlier. Scheduler yields and display gating preclude inferring wall time from these counts.",
+    "The address calculation assumes binary arithmetic. For k = 0 through 7 the first set of words is $9EA2, $9EC2, $9EE2, $9F02, $9F22, $9F42, $9F62, $9F82. The second set is $9FA2, $9FB2, $9FC2, $9FD2, $9FE2, $9FF2, $A002, $A012. No indirect payload was reconstructed.",
+    "The constructor provides no explicit full-queue return. Its byte search can reach offset $31 beyond the seven records consumed by the normal hardware route. The reviewed initialization expects cleared slots. No runtime saturation or stale channel state was established.",
+    "CampaignGameManager.OnNativePauseMenuExit directly loads a configured StageSelectionLevelId. X1StageOpening handles pre-game setup. Neither reviewed method demonstrates this selector-specific countdown, four-channel lifecycle or mask timing. NativeStageExitTests cover stage exit policy. There was no live comparison with a managed selector."
+  ]
+}

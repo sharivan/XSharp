@@ -1,0 +1,1174 @@
+{
+  "id": "x1-actor-68",
+  "game": "X1",
+  "title": "Stage 12 periodic source and falling patrol",
+  "summary": "X1 USA 1.0, SHA-1 449A00631208FBCC8D58209E66D0D488674B7FB1. Two regular $68 placements in stage $0C use parameters $40 and $00. Each active source counts down 100 scheduled updates after initialization, counts occupied $6A slots across all 15 regular records, and attempts one child only below three. The same timer reload follows success, a full pool or the population cap. The source checks camera retention after its state call. A child inherits flags and integer position without an owner link. Its five steps cover initialization, a sequence marker, vertical descent, accelerated motion and horizontal patrol. The C# roster currently aliases $68 to MadPecker.Data. The native $1E and $68 directory words, code entries, population tests and child protocols differ. This review uses numeric IDs because the alias does not establish an original character name.",
+  "sources": [
+    "EnemyExtractor/RomImage.cs",
+    "XSharp.LevelSandbox/Assets/Levels/X1/12.xlevel",
+    "ROMExporter/MegaEDX/MMXCoreLoader.cs",
+    "XSharp/Engine/IO/LevelEntityLoader.cs",
+    "XSharp/Engine/StageProgress.cs",
+    "XSharp/Engine/BaseEngine.cs",
+    "XSharp/Engine/Content/EnemyContentRegistry.cs",
+    "XSharp.Enemies.Common/ContentEnemyRegistration.cs",
+    "XSharp.Enemies.X1/Roster.cs",
+    "XSharp.Enemies.X1/Enemies/Functional/MadPecker.cs",
+    "XSharp.Enemies.X1/Enemies/Functional/MadPeckerControl.cs",
+    "docs/parity/native-code/x1/x1-actor-mad-pecker.md",
+    "docs/parity/native-code/x1/x1-actor-creeper.md",
+    "docs/parity/native-code/x1/x1-proximity.md",
+    "docs/parity/native-code/x1/x1-drop-motion.md",
+    "docs/parity/native-code/x1/x1-actor-missile.md"
+  ],
+  "blocks": [
+    {
+      "at": "80D506",
+      "count": 4,
+      "m": 16,
+      "x": 8,
+      "role": "Reach a nonempty regular slot.",
+      "notes": {
+        "80D506": "The regular loop has already loaded D from $0E68 or a subsequent $40-byte slot. SEP selects byte A and indexes before dispatch.",
+        "80D50A": "Skip inactive bytes.",
+        "80D50C": "Save the previous coordinates before dispatch."
+      }
+    },
+    {
+      "at": "80D550",
+      "count": 7,
+      "m": 16,
+      "x": 8,
+      "role": "Index the regular word directory.",
+      "notes": {
+        "80D550": "Ordinary entry through $80:D546 selects A16 for previous coordinates. A direct alternate pass can enter here with A8.",
+        "80D554": "Clear bit 7 of the visibility byte.",
+        "80D556": "Read the regular ID.",
+        "80D558": "Double it for a program-bank word offset.",
+        "80D55A": "Directory $80:F8F3 selects byte offset $D0 for the source and $D4 for its child."
+      }
+    },
+    {
+      "at": "80FBCF",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Enter the stage source.",
+      "notes": {
+        "80FBCF": "Long-call the $68 source with A8/X8 and D at its regular slot.",
+        "80FBD3": "Return to the regular slot loop."
+      }
+    },
+    {
+      "at": "88D8A2",
+      "count": 5,
+      "m": 8,
+      "x": 8,
+      "role": "Perform the source state before camera retirement.",
+      "notes": {
+        "88D8A2": "Phase is already an even byte offset.",
+        "88D8A4": "Select setup or periodic emission from the two words at $88:D8B5.",
+        "88D8A7": "The retention service compares (X minus camera left plus 64) against 384 and (Y minus camera top plus 64) against 352 as unsigned words. This runs after a possible request.",
+        "88D8AB": "Carry clear retains the source.",
+        "88D8AD": "On rejection tail-call placement rearming and clear the source slot. There is no child scan in this exit."
+      }
+    },
+    {
+      "at": "88D8B1",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Refresh the retained source.",
+      "notes": {
+        "88D8B1": "The display test uses X relative to camera left from -32 through 287 and Y relative to camera top from -16 through 239. Outside this smaller rectangle the source can remain active."
+      }
+    },
+    {
+      "at": "88D8B9",
+      "count": 16,
+      "m": 8,
+      "x": 8,
+      "role": "Apply the placement parameter and set the first period.",
+      "notes": {
+        "88D8B9": "The common setup selects type metadata and clears motion. For $68 the bank-$86 pair at $A6B2 is $2C and $2A.",
+        "88D8BF": "Initialize HP to 1.",
+        "88D8C1": "Store 1 in the receiver suppression byte.",
+        "88D8C5": "Set display dispatch offset 6.",
+        "88D8C7": "Clear the response row.",
+        "88D8C9": "Read the entire placement parameter.",
+        "88D8CB": "OR the byte into the existing flags. The first placement sets bit 6. The second preserves the existing bits.",
+        "88D8CF": "Enter phase 2.",
+        "88D8D3": "Store 100. Setup does not decrement on this call.",
+        "88D8D7": "Start sequence 6. The periodic state makes no sequence advance call."
+      }
+    },
+    {
+      "at": "88D8DC",
+      "count": 23,
+      "m": 8,
+      "x": 8,
+      "role": "Count matching occupants globally on a zero crossing.",
+      "notes": {
+        "88D8DC": "Decrement the period once per source invocation.",
+        "88D8DE": "Nonzero returns directly without scanning or reloading.",
+        "88D8E0": "Use word indexes and a word accumulator for occupancy.",
+        "88D8E2": "Clear the 16-bit match count.",
+        "88D8E5": "Begin at the first regular slot.",
+        "88D8EB": "Skip a zero activity and phase word.",
+        "88D8F2": "Compare only the ID byte with $6A.",
+        "88D8F6": "REP changed the accumulator width but preserved the compare result. Skip nonmatches.",
+        "88D8F8": "Increment Y once per match, independent of proximity and origin.",
+        "88D8FB": "Step by $40 bytes.",
+        "88D902": "Stop at $1228 exclusive after 15 slots.",
+        "88D906": "Compare the full count with three.",
+        "88D909": "At least three skips allocation but still reloads the timer.",
+        "88D90B": "Call the first-free regular allocator. Z set returns the slot in 16-bit X with byte A."
+      }
+    },
+    {
+      "at": "88D90F",
+      "count": 19,
+      "m": 8,
+      "x": 16,
+      "role": "Copy an independent child and reset the period on every due path.",
+      "notes": {
+        "88D90F": "Allocation failure takes the same reload as the population cap.",
+        "88D911": "Increment the low activity byte of a free zero word. Phase stays zero. A slot above the current D may run later in this regular pass, while an earlier slot has already been scanned.",
+        "88D916": "Assign regular ID $6A.",
+        "88D91B": "Copy source +$18.",
+        "88D920": "Inherit the sequence set instead of looking up a new one by $6A.",
+        "88D925": "Copy live flags, including facing bit 6. No subtype or owner is assigned.",
+        "88D92C": "Copy integer X without the fraction at +$04.",
+        "88D931": "Copy integer Y without the fraction at +$07.",
+        "88D934": "Success arrives A16/X16. A capped or full pool arrives A8/X16. Restore both widths to eight.",
+        "88D938": "Reload decimal 100 even if no child was created.",
+        "88D93A": "Earlier nonzero countdowns branch directly here."
+      }
+    },
+    {
+      "at": "80FBD9",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Dispatch the independent child.",
+      "notes": {
+        "80FBD9": "Call the $6A controller with the new regular slot in D.",
+        "80FBDD": "Return to the enemy loop."
+      }
+    },
+    {
+      "at": "88D93B",
+      "count": 20,
+      "m": 8,
+      "x": 8,
+      "role": "Run child state and inspect weapon results.",
+      "notes": {
+        "88D93D": "Five bank-local words select the motion handler.",
+        "88D942": "Restore saved attribute bits before processing weapons.",
+        "88D944": "Run the common weapon receiver. Its result distinguishes no hit, a positive response and a negative result.",
+        "88D948": "Zero goes straight to player contact.",
+        "88D94A": "A positive response clears the low attribute mask before contact.",
+        "88D94C": "On a negative result request the common destruction effect at the unadjusted position.",
+        "88D954": "Bit 6 set selects positive X for the drop correction.",
+        "88D958": "Test the auxiliary byte at +$02, distinct from the motion step.",
+        "88D95C": "At least 2 uses six pixels. REP retained comparison carry.",
+        "88D964": "For clear facing and +$02 below 2 subtract ten pixels.",
+        "88D966": "Join the drop request."
+      }
+    },
+    {
+      "at": "88D968",
+      "count": 5,
+      "m": 16,
+      "x": 8,
+      "role": "Use the shorter negative drop offset.",
+      "notes": {
+        "88D96E": "Subtract six integer pixels.",
+        "88D970": "Join the drop request."
+      }
+    },
+    {
+      "at": "88D972",
+      "count": 9,
+      "m": 8,
+      "x": 8,
+      "role": "Choose the positive drop offset.",
+      "notes": {
+        "88D978": "A value at least 2 takes the short offset.",
+        "88D980": "Otherwise add ten pixels.",
+        "88D982": "Join the common request."
+      }
+    },
+    {
+      "at": "88D984",
+      "count": 8,
+      "m": 16,
+      "x": 8,
+      "role": "Select drop row 5 and retire the child.",
+      "notes": {
+        "88D98A": "Add six pixels in the short positive case.",
+        "88D98C": "Restore byte A on all four paths.",
+        "88D990": "Call the indexed drop service with row 5. This use of RNG is separate from source spawning.",
+        "88D994": "Release the slot without touching placement state. Camera rejection also jumps directly here."
+      }
+    },
+    {
+      "at": "88D998",
+      "count": 6,
+      "m": 8,
+      "x": 8,
+      "role": "Process surviving contact and culling.",
+      "notes": {
+        "88D99A": "A positive hit result clears flag mask $0E.",
+        "88D99C": "Request player contact after the state handler.",
+        "88D9A0": "Test the same wide retirement bounds as the source.",
+        "88D9A4": "Out of range skips drop and placement rearming.",
+        "88D9A6": "Refresh display status for a retained child."
+      }
+    },
+    {
+      "at": "88D9B4",
+      "count": 22,
+      "m": 8,
+      "x": 8,
+      "role": "Initialize the child without the common type-setup call.",
+      "notes": {
+        "88D9B8": "Save inherited flag mask $0E.",
+        "88D9BC": "Set HP to 2.",
+        "88D9BE": "Set contact damage to 2.",
+        "88D9C2": "Select response row 3, relative displacement $00A0 at $86:EF3D from base $86:EF37.",
+        "88D9C6": "Choose display offset 4.",
+        "88D9C8": "Enable the weapon check by clearing +$30.",
+        "88D9CE": "Save integer starting Y for both distance tests.",
+        "88D9D3": "Install the first contact descriptor.",
+        "88D9D9": "Select phase 2.",
+        "88D9DD": "Start sequence 7, using the inherited sequence set."
+      }
+    },
+    {
+      "at": "88D9E2",
+      "count": 12,
+      "m": 8,
+      "x": 8,
+      "role": "Wait for the marker and shift four pixels left if bit 6 is clear.",
+      "notes": {
+        "88D9E2": "Advance before testing the marker.",
+        "88D9E8": "Nonnegative markers wait another call.",
+        "88D9EE": "Isolate bit 6 after widening the accumulator.",
+        "88D9F1": "A set bit selects the rightward shift.",
+        "88D9F9": "Subtract four from integer X.",
+        "88D9FB": "Join the descent setup."
+      }
+    },
+    {
+      "at": "88D9FD",
+      "count": 14,
+      "m": 16,
+      "x": 8,
+      "role": "Shift right or begin vertical descent.",
+      "notes": {
+        "88DA03": "Add four pixels when bit 6 is set.",
+        "88DA08": "Store upward velocity -192 subpixels. Subtraction increases Y by 0.75 pixel per update.",
+        "88DA0D": "Switch the descriptor to $D80C.",
+        "88DA13": "Enter phase 4.",
+        "88DA17": "Select sequence 5. Vertical motion begins on a later dispatch."
+      }
+    },
+    {
+      "at": "88DA1C",
+      "count": 15,
+      "m": 8,
+      "x": 8,
+      "role": "Descend to the first unsigned displacement threshold.",
+      "notes": {
+        "88DA1C": "Apply upward-positive vertical velocity only.",
+        "88DA20": "Advance the active sequence.",
+        "88DA29": "Subtract the stored integer starting Y with word wrap.",
+        "88DA30": "Values below 128 continue. No terrain test runs in this phase.",
+        "88DA34": "Test facing bit 6.",
+        "88DA38": "REP preserves Z. A set bit chooses +256.",
+        "88DA3A": "Clear selects signed -256 for X velocity.",
+        "88DA3D": "Join the common transition."
+      }
+    },
+    {
+      "at": "88DA3F",
+      "count": 12,
+      "m": 16,
+      "x": 8,
+      "role": "Begin accelerated motion.",
+      "notes": {
+        "88DA42": "Write signed horizontal velocity of one pixel per update in the selected direction.",
+        "88DA47": "Return to the original descriptor at $D802.",
+        "88DA4D": "Set the vertical speed decrement to 64. This branch does not initialize the adjacent X decrement.",
+        "88DA51": "Enter phase 6.",
+        "88DA55": "Select sequence 3."
+      }
+    },
+    {
+      "at": "88DA5A",
+      "count": 20,
+      "m": 8,
+      "x": 8,
+      "role": "Require both the second threshold and floor contact.",
+      "notes": {
+        "88DA5A": "Subtract the low byte at +$1E from upward speed and the byte at +$1F from horizontal speed before integrating.",
+        "88DA5E": "Correct terrain after both axes move.",
+        "88DA62": "Advance the sequence.",
+        "88DA6B": "Compute unsigned Y minus initial integer Y after correction.",
+        "88DA72": "Values below 192 keep the child airborne even if the floor bit is set.",
+        "88DA78": "Distance alone is insufficient. Require contact bit 2 as well.",
+        "88DA80": "Bit 6 selects the positive patrol speed.",
+        "88DA85": "Otherwise store horizontal velocity -192 subpixels.",
+        "88DA87": "Join the patrol setup."
+      }
+    },
+    {
+      "at": "88DA89",
+      "count": 10,
+      "m": 16,
+      "x": 8,
+      "role": "Enter horizontal patrol.",
+      "notes": {
+        "88DA8C": "Store +192 subpixels for right-facing motion.",
+        "88DA91": "Switch to $D816 with different contact and terrain radii.",
+        "88DA97": "Enter phase 8.",
+        "88DA9B": "Start sequence 4."
+      }
+    },
+    {
+      "at": "88DAA0",
+      "count": 9,
+      "m": 8,
+      "x": 8,
+      "role": "Move horizontally before testing wall bits.",
+      "notes": {
+        "88DAA0": "Integrate X alone.",
+        "88DAA4": "Refresh collision flags at the new position.",
+        "88DAA8": "Advance the sequence before testing flags.",
+        "88DAB0": "Bit 1 has priority and selects rightward travel, even if bit 0 is also set.",
+        "88DAB4": "Bit 0 alone selects leftward travel.",
+        "88DAB6": "Neither wall bit leaves both direction and phase unchanged."
+      }
+    },
+    {
+      "at": "88DAB7",
+      "count": 7,
+      "m": 8,
+      "x": 8,
+      "role": "Turn right.",
+      "notes": {
+        "88DAB9": "Set bit 6 without replacing the other flags.",
+        "88DAC0": "Set the next X velocity to +192 subpixels."
+      }
+    },
+    {
+      "at": "88DAC5",
+      "count": 7,
+      "m": 8,
+      "x": 8,
+      "role": "Turn left.",
+      "notes": {
+        "88DAC7": "Clear bit 6.",
+        "88DACE": "Set the next X velocity to -192 subpixels."
+      }
+    },
+    {
+      "at": "828174",
+      "count": 17,
+      "m": 8,
+      "x": 8,
+      "role": "Resolve the two acceleration bytes used in phase 6.",
+      "notes": {
+        "828174": "Preserve the caller status across word arithmetic and integration.",
+        "82817A": "Discard the high byte of the first load.",
+        "828183": "Store old upward speed minus unsigned +$1E.",
+        "828188": "Isolate +$1F independently of the adjacent descriptor byte.",
+        "828191": "Store old horizontal speed minus unsigned +$1F.",
+        "828193": "The shared integrator adds X velocity and subtracts upward Y velocity, then restores the saved status."
+      }
+    },
+    {
+      "at": "84A37F",
+      "count": 15,
+      "m": 8,
+      "x": 8,
+      "role": "Decode row 5 of the shared drop selector.",
+      "notes": {
+        "84A37F": "Three shifts convert index 5 into byte offset $28.",
+        "84A382": "Start one byte before the row because INX precedes subtraction.",
+        "84A384": "Read one random byte for drop selection.",
+        "84A38A": "Subtract successive weights at $86:BBC7 onward under the usual data bank.",
+        "84A38D": "Keep subtracting while the roll covers the full current weight.",
+        "84A390": "Keep the low three bits of the first index that borrowed.",
+        "84A394": "Use twice the chosen index in the bank-$84 word table. Only choices 1 through 5 have positive weight in row 5."
+      }
+    }
+  ],
+  "fields": [
+    {
+      "base": "Regular slot",
+      "offset": "+$00",
+      "size": 2,
+      "meaning": "Activity at +$00 and phase at +$01. The population test uses the full word. Activation increments the low byte of a free zero word, preserving phase zero.",
+      "refs": [
+        "80D508",
+        "88D8E8",
+        "88D911"
+      ]
+    },
+    {
+      "base": "Regular slot",
+      "offset": "+$0A",
+      "size": 1,
+      "meaning": "Type ID. Read with byte A for the population test. The directory dispatch doubles it for a two-byte word.",
+      "refs": [
+        "80D556",
+        "88D8EF",
+        "88D916"
+      ]
+    },
+    {
+      "base": "Source $68 at D",
+      "offset": "+$01",
+      "size": 1,
+      "meaning": "Even phase offset 0 or 2 for setup and periodic requests.",
+      "refs": [
+        "88D8A2",
+        "88D8CF"
+      ]
+    },
+    {
+      "base": "Source $68 at D",
+      "offset": "+$0B",
+      "size": 1,
+      "meaning": "Placement parameter $40 at (94,1064) or $00 at (162,1384). Source records begin at $85:A56E and $85:A58C, indices 0 and 4 in stage 12.",
+      "refs": [
+        "88D8C9",
+        "88D8CB"
+      ]
+    },
+    {
+      "base": "Source $68 at D",
+      "offset": "+$11",
+      "size": 1,
+      "meaning": "Flags from common setup OR the full parameter. This operation can set facing bit 6 and cannot clear it. Copied to the child.",
+      "refs": [
+        "88D8CB",
+        "88D923",
+        "88D925"
+      ]
+    },
+    {
+      "base": "Source $68 at D",
+      "offset": "+$16",
+      "size": 1,
+      "meaning": "Sequence set populated by common setup. The default type table entry at $86:A6B2 begins with $2C. The child inherits this field.",
+      "refs": [
+        "88D8B9",
+        "88D91E",
+        "88D920"
+      ]
+    },
+    {
+      "base": "Source $68 at D",
+      "offset": "+$18",
+      "size": 1,
+      "meaning": "Additional shared attribute copied to each fresh child.",
+      "refs": [
+        "88D919",
+        "88D91B"
+      ]
+    },
+    {
+      "base": "Source $68 at D",
+      "offset": "+$27",
+      "size": 1,
+      "meaning": "Initial source health 1. No local weapon or player contact pass follows the source state call.",
+      "refs": [
+        "88D8BF"
+      ]
+    },
+    {
+      "base": "Source $68 at D",
+      "offset": "+$30",
+      "size": 1,
+      "meaning": "Set to 1 in setup. The child separately clears its own corresponding receiver gate.",
+      "refs": [
+        "88D8C1"
+      ]
+    },
+    {
+      "base": "Source $68 at D",
+      "offset": "+$33",
+      "size": 1,
+      "meaning": "Unsigned countdown. Initialization and all due paths reload 100. It takes 100 phase-2 calls to reach the first attempt, irrespective of the number of existing children.",
+      "refs": [
+        "88D8D3",
+        "88D8DC",
+        "88D938"
+      ]
+    },
+    {
+      "base": "Child $6A at D",
+      "offset": "+$01",
+      "size": 1,
+      "meaning": "Even step byte, 0 setup, 2 marker, 4 vertical, 6 accelerated, 8 patrol. No owner acknowledgment or return-to-source state was found.",
+      "refs": [
+        "88D93B",
+        "88D9D9",
+        "88DA13",
+        "88DA51",
+        "88DA97"
+      ]
+    },
+    {
+      "base": "Child $6A at D",
+      "offset": "+$02",
+      "size": 1,
+      "meaning": "Auxiliary byte used to choose ten versus six pixels for a drop on the negative weapon result. No local state writes it. Common slot release clears this byte.",
+      "refs": [
+        "88D956",
+        "88D972"
+      ]
+    },
+    {
+      "base": "Child $6A at D",
+      "offset": "+$05",
+      "size": 2,
+      "meaning": "Integer X. Birth writes two bytes only, preserving the fraction at +$04. Marker completion shifts the integer by four. A destruction branch later adjusts the drop origin separately.",
+      "refs": [
+        "88D92C",
+        "88D9F9",
+        "88DA03",
+        "88D964",
+        "88D96E",
+        "88D980",
+        "88D98A"
+      ]
+    },
+    {
+      "base": "Child $6A at D",
+      "offset": "+$08",
+      "size": 2,
+      "meaning": "Integer Y. Birth preserves the old fractional byte at +$07. With a starting fraction 0 through 127, phase 4 reaches the 128-pixel threshold on move 171. Fractions 128 through 255 reach it on move 170, assuming uninterrupted vertical updates.",
+      "refs": [
+        "88D931",
+        "88D9CC",
+        "88DA26",
+        "88DA68"
+      ]
+    },
+    {
+      "base": "Child $6A at D",
+      "offset": "+$0F",
+      "size": 1,
+      "meaning": "The sequence reader provides a signed marker. Phase 2 advances before testing bit 7.",
+      "refs": [
+        "88D9E2",
+        "88D9E6",
+        "88D9E8"
+      ]
+    },
+    {
+      "base": "Child $6A at D",
+      "offset": "+$11",
+      "size": 1,
+      "meaning": "Inherited flags. Bit 6 controls horizontal direction and drop adjustment. Wall turns set or clear it. Weapon response can clear the smaller $0E mask.",
+      "refs": [
+        "88D925",
+        "88D942",
+        "88D950",
+        "88D99A",
+        "88D9EA",
+        "88DA32",
+        "88DA7A",
+        "88DAB9",
+        "88DAC7"
+      ]
+    },
+    {
+      "base": "Child $6A at D",
+      "offset": "+$1A",
+      "size": 2,
+      "meaning": "Signed 8.8 horizontal speed. Initial accelerated motion uses plus or minus 256 subpixels per call. Patrol sets plus or minus 192.",
+      "refs": [
+        "88DA42",
+        "88DA85",
+        "88DA8C",
+        "88DAC0",
+        "88DACE",
+        "828191"
+      ]
+    },
+    {
+      "base": "Child $6A at D",
+      "offset": "+$1C",
+      "size": 2,
+      "meaning": "Upward-positive signed 8.8 speed. $FF40 yields a downward displacement of 192 subpixels per vertical call. Subsequent acceleration further reduces the upward value.",
+      "refs": [
+        "88DA08",
+        "88DA1C",
+        "828183"
+      ]
+    },
+    {
+      "base": "Child $6A at D",
+      "offset": "+$1E",
+      "size": 1,
+      "meaning": "Unsigned vertical speed decrement 64 applied on each phase-6 call.",
+      "refs": [
+        "88DA4D",
+        "828178",
+        "82817A"
+      ]
+    },
+    {
+      "base": "Child $6A at D",
+      "offset": "+$1F",
+      "size": 1,
+      "meaning": "Unsigned horizontal speed decrement for the same helper. A zero value gives constant horizontal velocity before terrain correction. Its value is not established by this emitter.",
+      "refs": [
+        "828186",
+        "828188",
+        "828191"
+      ]
+    },
+    {
+      "base": "Child $6A at D",
+      "offset": "+$20",
+      "size": 2,
+      "meaning": "Descriptor address in data bank $86. Switches from $D802 to $D80C, back to $D802, then to $D816.",
+      "refs": [
+        "88D9D3",
+        "88DA0D",
+        "88DA47",
+        "88DA91"
+      ]
+    },
+    {
+      "base": "Child $6A at D",
+      "offset": "+$26",
+      "size": 1,
+      "meaning": "Contact damage 2. Player contact is processed after state and weapon response on surviving branches.",
+      "refs": [
+        "88D9BE",
+        "88D99C"
+      ]
+    },
+    {
+      "base": "Child $6A at D",
+      "offset": "+$27",
+      "size": 1,
+      "meaning": "Initial child health 2. A negative result from the weapon service enters the destruction branch.",
+      "refs": [
+        "88D9BC",
+        "88D944",
+        "88D94A"
+      ]
+    },
+    {
+      "base": "Child $6A at D",
+      "offset": "+$28",
+      "size": 1,
+      "meaning": "Weapon response row 3. Relative word $00A0 from $86:EF37 resolves to $86:EFD7 before adding the weapon column.",
+      "refs": [
+        "88D9C2"
+      ]
+    },
+    {
+      "base": "Child $6A at D",
+      "offset": "+$2B",
+      "size": 1,
+      "meaning": "Collision result. Bit 2 is required for entering patrol. Bit 1 forces rightward movement before bit 0 can force leftward movement.",
+      "refs": [
+        "88DA74",
+        "88DA76",
+        "88DAAC",
+        "88DAAE",
+        "88DAB2"
+      ]
+    },
+    {
+      "base": "Child $6A at D",
+      "offset": "+$30",
+      "size": 1,
+      "meaning": "Receiver gate cleared by child setup. The common scanner skips a nonzero value.",
+      "refs": [
+        "88D9C8",
+        "88D944"
+      ]
+    },
+    {
+      "base": "Child $6A at D",
+      "offset": "+$34",
+      "size": 1,
+      "meaning": "Backup of inherited flag bits 1 through 3, applied with TSB before each child weapon pass.",
+      "refs": [
+        "88D9B8",
+        "88D940",
+        "88D942"
+      ]
+    },
+    {
+      "base": "Child $6A at D",
+      "offset": "+$35",
+      "size": 2,
+      "meaning": "Initial integer Y in pixels. Both travel tests use unsigned 16-bit subtraction, first against 128 and then against 192 after terrain resolution.",
+      "refs": [
+        "88D9CE",
+        "88DA29",
+        "88DA2B",
+        "88DA6B",
+        "88DA6D"
+      ]
+    },
+    {
+      "base": "Data bank $86",
+      "offset": "$D802",
+      "size": 10,
+      "meaning": "Two five-byte descriptors, both centered with half extents 6 by 6. The second is used by terrain resolution.",
+      "refs": [
+        "88D9D3",
+        "88DA47"
+      ]
+    },
+    {
+      "base": "Data bank $86",
+      "offset": "$D80C",
+      "size": 10,
+      "meaning": "Two centered descriptors with half extents 5 by 9 during the vertical state. This state does not invoke terrain correction.",
+      "refs": [
+        "88DA0D"
+      ]
+    },
+    {
+      "base": "Data bank $86",
+      "offset": "$D816",
+      "size": 10,
+      "meaning": "Ground descriptors have contact half extents 9 by 5 and terrain half extents 7 by 6. Both have zero center offsets.",
+      "refs": [
+        "88DA91"
+      ]
+    },
+    {
+      "base": "Data bank $86",
+      "offset": "$BBC7",
+      "size": 8,
+      "meaning": "Row 5 starts at $BB9F plus 40 bytes. Weights in index order are 0,60,60,60,60,16,0,0. Their sum is 256. Item creation still depends on free slots.",
+      "refs": [
+        "84A38A",
+        "84A38D"
+      ]
+    }
+  ],
+  "pointers": [
+    {
+      "at": "80D50D",
+      "width": 2,
+      "bank": "80",
+      "target": "80D546",
+      "use": "80D50C",
+      "meaning": "Save the previous coordinates before dispatch."
+    },
+    {
+      "at": "80F9C3",
+      "width": 2,
+      "bank": "80",
+      "target": "80FBCF",
+      "use": "80D55A",
+      "meaning": "Selector $68 resolves to $80:FBCF."
+    },
+    {
+      "at": "80F9C7",
+      "width": 2,
+      "bank": "80",
+      "target": "80FBD9",
+      "use": "80D55A",
+      "meaning": "Selector $6A resolves to $80:FBD9."
+    },
+    {
+      "at": "80F92F",
+      "width": 2,
+      "bank": "80",
+      "target": "80FA5D",
+      "use": "80D55A",
+      "meaning": "For comparison $1E takes the separate Mad Pecker wrapper at $80:FA5D."
+    },
+    {
+      "at": "80F931",
+      "width": 2,
+      "bank": "80",
+      "target": "80FA62",
+      "use": "80D55A",
+      "meaning": "The documented Creeper selector $1F also has a different wrapper."
+    },
+    {
+      "at": "80FBD0",
+      "width": 3,
+      "bank": "88",
+      "target": "88D8A2",
+      "use": "80FBCF",
+      "meaning": "Long-call the $68 source with A8/X8 and D at its regular slot."
+    },
+    {
+      "at": "88D8A8",
+      "width": 3,
+      "bank": "82",
+      "target": "82806E",
+      "use": "88D8A7",
+      "meaning": "Test integer X and Y against the wide camera bounds after the state call."
+    },
+    {
+      "at": "88D8AE",
+      "width": 3,
+      "bank": "82",
+      "target": "828387",
+      "use": "88D8AD",
+      "meaning": "On rejection tail-call placement rearming and clear the source slot. There is no child scan in this exit."
+    },
+    {
+      "at": "88D8B2",
+      "width": 3,
+      "bank": "82",
+      "target": "8280B4",
+      "use": "88D8B1",
+      "meaning": "The common display service uses narrower bounds than the lifetime check. It returns through the outer long call."
+    },
+    {
+      "at": "88D8B5",
+      "width": 2,
+      "bank": "88",
+      "target": "88D8B9",
+      "use": "88D8A4",
+      "meaning": "Offset 0 initializes the source."
+    },
+    {
+      "at": "88D8B7",
+      "width": 2,
+      "bank": "88",
+      "target": "88D8DC",
+      "use": "88D8A4",
+      "meaning": "Offset 2 decrements the emission timer."
+    },
+    {
+      "at": "88D8BA",
+      "width": 3,
+      "bank": "82",
+      "target": "82827D",
+      "use": "88D8B9",
+      "meaning": "The common setup selects type metadata and clears motion. For $68 the bank-$86 pair at $A6B2 is $2C and $2A."
+    },
+    {
+      "at": "88D8D8",
+      "width": 3,
+      "bank": "84",
+      "target": "848F07",
+      "use": "88D8D7",
+      "meaning": "Start sequence 6. The periodic state makes no sequence advance call."
+    },
+    {
+      "at": "88D90C",
+      "width": 3,
+      "bank": "82",
+      "target": "828321",
+      "use": "88D90B",
+      "meaning": "Call the first-free regular allocator. Z set returns the slot in 16-bit X with byte A."
+    },
+    {
+      "at": "80FBDA",
+      "width": 3,
+      "bank": "88",
+      "target": "88D93B",
+      "use": "80FBD9",
+      "meaning": "Call the $6A controller with the new regular slot in D."
+    },
+    {
+      "at": "88D945",
+      "width": 3,
+      "bank": "84",
+      "target": "849B43",
+      "use": "88D944",
+      "meaning": "Run the common weapon receiver. Its result distinguishes no hit, a positive response and a negative result."
+    },
+    {
+      "at": "88D94D",
+      "width": 3,
+      "bank": "84",
+      "target": "84A4AB",
+      "use": "88D94C",
+      "meaning": "On a negative result request the common destruction effect at the unadjusted position."
+    },
+    {
+      "at": "88D9AA",
+      "width": 2,
+      "bank": "88",
+      "target": "88D9B4",
+      "use": "88D93D",
+      "meaning": "Step 0 initializes the child directly."
+    },
+    {
+      "at": "88D9AC",
+      "width": 2,
+      "bank": "88",
+      "target": "88D9E2",
+      "use": "88D93D",
+      "meaning": "Step 2 waits for a negative marker."
+    },
+    {
+      "at": "88D9AE",
+      "width": 2,
+      "bank": "88",
+      "target": "88DA1C",
+      "use": "88D93D",
+      "meaning": "Step 4 moves vertically until 128 pixels below the start."
+    },
+    {
+      "at": "88D9B0",
+      "width": 2,
+      "bank": "88",
+      "target": "88DA5A",
+      "use": "88D93D",
+      "meaning": "Step 6 applies acceleration and checks descent plus floor contact."
+    },
+    {
+      "at": "88D9B2",
+      "width": 2,
+      "bank": "88",
+      "target": "88DAA0",
+      "use": "88D93D",
+      "meaning": "Step 8 patrols horizontally."
+    },
+    {
+      "at": "88D991",
+      "width": 3,
+      "bank": "84",
+      "target": "84A37F",
+      "use": "88D990",
+      "meaning": "Call the indexed drop service with row 5. This use of RNG is separate from source spawning."
+    },
+    {
+      "at": "88D995",
+      "width": 3,
+      "bank": "82",
+      "target": "828398",
+      "use": "88D994",
+      "meaning": "Release the slot without touching placement state. Camera rejection also jumps directly here."
+    },
+    {
+      "at": "88D99D",
+      "width": 3,
+      "bank": "84",
+      "target": "849B03",
+      "use": "88D99C",
+      "meaning": "Request player contact after the state handler."
+    },
+    {
+      "at": "88D9A1",
+      "width": 3,
+      "bank": "82",
+      "target": "82806E",
+      "use": "88D9A0",
+      "meaning": "Test the same wide retirement bounds as the source."
+    },
+    {
+      "at": "88D9A7",
+      "width": 3,
+      "bank": "82",
+      "target": "8280B4",
+      "use": "88D9A6",
+      "meaning": "Refresh display status for a retained child."
+    },
+    {
+      "at": "88D9DE",
+      "width": 3,
+      "bank": "84",
+      "target": "848F07",
+      "use": "88D9DD",
+      "meaning": "Start sequence 7, using the inherited sequence set."
+    },
+    {
+      "at": "88D9E3",
+      "width": 3,
+      "bank": "84",
+      "target": "848EEA",
+      "use": "88D9E2",
+      "meaning": "Advance before testing the marker."
+    },
+    {
+      "at": "88DA18",
+      "width": 3,
+      "bank": "84",
+      "target": "848F07",
+      "use": "88DA17",
+      "meaning": "Select sequence 5. Vertical motion begins on a later dispatch."
+    },
+    {
+      "at": "88DA1D",
+      "width": 3,
+      "bank": "82",
+      "target": "82825D",
+      "use": "88DA1C",
+      "meaning": "Apply upward-positive vertical velocity only."
+    },
+    {
+      "at": "88DA21",
+      "width": 3,
+      "bank": "84",
+      "target": "848EEA",
+      "use": "88DA20",
+      "meaning": "Advance the active sequence."
+    },
+    {
+      "at": "88DA56",
+      "width": 3,
+      "bank": "84",
+      "target": "848F07",
+      "use": "88DA55",
+      "meaning": "Select sequence 3."
+    },
+    {
+      "at": "88DA5B",
+      "width": 3,
+      "bank": "82",
+      "target": "828174",
+      "use": "88DA5A",
+      "meaning": "Subtract the low byte at +$1E from upward speed and the byte at +$1F from horizontal speed before integrating."
+    },
+    {
+      "at": "88DA5F",
+      "width": 3,
+      "bank": "84",
+      "target": "8491BE",
+      "use": "88DA5E",
+      "meaning": "Correct terrain after both axes move."
+    },
+    {
+      "at": "88DA63",
+      "width": 3,
+      "bank": "84",
+      "target": "848EEA",
+      "use": "88DA62",
+      "meaning": "Advance the sequence."
+    },
+    {
+      "at": "88DA9C",
+      "width": 3,
+      "bank": "84",
+      "target": "848F07",
+      "use": "88DA9B",
+      "meaning": "Start sequence 4."
+    },
+    {
+      "at": "88DAA1",
+      "width": 3,
+      "bank": "82",
+      "target": "82823E",
+      "use": "88DAA0",
+      "meaning": "Integrate X alone."
+    },
+    {
+      "at": "88DAA5",
+      "width": 3,
+      "bank": "84",
+      "target": "8491BE",
+      "use": "88DAA4",
+      "meaning": "Refresh collision flags at the new position."
+    },
+    {
+      "at": "88DAA9",
+      "width": 3,
+      "bank": "84",
+      "target": "848EEA",
+      "use": "88DAA8",
+      "meaning": "Advance the sequence before testing flags."
+    },
+    {
+      "at": "84A385",
+      "width": 3,
+      "bank": "84",
+      "target": "849086",
+      "use": "84A384",
+      "meaning": "Read one random byte for drop selection."
+    },
+    {
+      "at": "84A399",
+      "width": 2,
+      "bank": "84",
+      "target": "84A3B4",
+      "use": "84A394",
+      "meaning": "Choice 1, roll 0 through 59. Request item type 2 with subtype 2."
+    },
+    {
+      "at": "84A39B",
+      "width": 2,
+      "bank": "84",
+      "target": "84A3B0",
+      "use": "84A394",
+      "meaning": "Choice 2, roll 60 through 119. Request item type 2 with subtype 0."
+    },
+    {
+      "at": "84A39D",
+      "width": 2,
+      "bank": "84",
+      "target": "84A3AB",
+      "use": "84A394",
+      "meaning": "Choice 3, roll 120 through 179. Request item type 1 with subtype 1."
+    },
+    {
+      "at": "84A39F",
+      "width": 2,
+      "bank": "84",
+      "target": "84A3A7",
+      "use": "84A394",
+      "meaning": "Choice 4, roll 180 through 239. Request item type 1 with subtype 0."
+    },
+    {
+      "at": "84A3A1",
+      "width": 2,
+      "bank": "84",
+      "target": "84A3B9",
+      "use": "84A394",
+      "meaning": "Choice 5, roll 240 through 255. Request item type 4."
+    },
+    {
+      "at": "88D9D1",
+      "width": 2,
+      "bank": "86",
+      "target": "86D802",
+      "use": "88D9D0",
+      "meaning": "Initial and accelerated motion descriptor. Immediate word installed at +$20 under DBR $86."
+    },
+    {
+      "at": "88DA0B",
+      "width": 2,
+      "bank": "86",
+      "target": "86D80C",
+      "use": "88DA0A",
+      "meaning": "Vertical descent descriptor. Immediate word installed at +$20 under DBR $86."
+    },
+    {
+      "at": "88DA45",
+      "width": 2,
+      "bank": "86",
+      "target": "86D802",
+      "use": "88DA44",
+      "meaning": "Restore the first descriptor after the 128-pixel threshold. Immediate word installed at +$20 under DBR $86."
+    },
+    {
+      "at": "88DA8F",
+      "width": 2,
+      "bank": "86",
+      "target": "86D816",
+      "use": "88DA8E",
+      "meaning": "Ground patrol descriptor. Immediate word installed at +$20 under DBR $86."
+    }
+  ],
+  "gaps": [
+    "Static checks of all thirteen default type 3 streams found two $68 records and no $6A placement. No live run established camera admission, simultaneous occupancy, exact sequence timing, collision outcomes or resource availability in another route.",
+    "The two original_object records in stage 12 use decimal ID 104. The loader calls AddObjectEvent. With enemies enabled the registry prefers a subtype-specific factory, then the X1 roster alias to MadPecker.Data. There is no $68 fallback in the inspected BaseEngine switch. Alternative registrations and runtime switches were not exercised.",
+    "MadPecker.OnSpawn faces the player and shifts X by 14 pixels. Its managed controller uses a front-facing distance below 64, a six-child limit, an 18-update attack delay, a retained Creeper and an RNG-based retry. The reviewed $68 handler leaves the source position unchanged, ORs its parameter into the initial flags, uses a 100-count period, and creates an unlinked $6A. No equivalent source-side player range or random gate appears here.",
+    "Neither the spawn writes nor the child setup explicitly clear child +$1F, used by the accelerated motion helper. The effects of previously occupied slots on this byte and on fractional position require a runtime test. The exact flag byte inherited from the shared lookup may already include bit 6. Parameter zero does not force that bit clear.",
+    "The camera tests and child limit are independent. With a fixed camera top from 1097 through 1128 inclusive, both source Y values satisfy the retention test. This geometric overlap does not establish that the two records are admitted on one pass."
+  ]
+}

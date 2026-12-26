@@ -1,0 +1,2732 @@
+{
+  "id": "x3-pool-f8d8-2c",
+  "game": "X3",
+  "title": "Sigma projectile subtypes, splitting and steering",
+  "summary": "X3 USA projectile $2C is allocated dynamically from eight 64-byte records. Stage 13 index 30 places actor $5E at (1984,2576). Its producer paths request subtypes 0, 2 and 4. After conversion to $5F, the second set requests 6 and 8. Each subtype has a distinct setup and active update. Pattern 1 of subtype 4 makes two independent allocation attempts on the rising collision branch and retires the source even if neither succeeds. Subtype 8 uses a two-update steering divider and a signed 60 countdown, with early alignment accelerating the transition. XSharp should preserve separate initialization, allocation-dependent counters and the actor state mirrors when comparing a future controller.",
+  "sources": [
+    "docs/bosses/X3.md",
+    "docs/parity/native-code/x3/x3-event-20.md",
+    "docs/parity/native-code/x3/x3-gravity-beetle.md",
+    "docs/parity/native-code/x3/x3-crush-crawfish.md",
+    "EnemyExtractor/PlayerWeaponExtractor.TornadoFang.cs"
+  ],
+  "blocks": [
+    {
+      "at": "80DC59",
+      "count": 16,
+      "m": 8,
+      "x": 8,
+      "role": "Process active projectiles.",
+      "notes": {
+        "80DC5B": "Start at $1318.",
+        "80DC5F": "Read slot bytes with 8-bit registers.",
+        "80DC65": "Capture previous coordinates and dispatch.",
+        "80DC6B": "Switch loop tails if $1F26 changes.",
+        "80DC70": "Step by 64 bytes.",
+        "80DC73": "Eight entries below $1518."
+      }
+    },
+    {
+      "at": "80DC7B",
+      "count": 9,
+      "m": 8,
+      "x": 8,
+      "role": "Check the alternate pass.",
+      "notes": {
+        "80DC87": "Nonnegative active entries take the display path only.",
+        "80DC89": "Negative activity calls the controller without updating the position snapshot."
+      }
+    },
+    {
+      "at": "80DC8E",
+      "count": 12,
+      "m": 8,
+      "x": 8,
+      "role": "Check the alternate pass.",
+      "notes": {
+        "80DC90": "Require bit 7 for a display-only call.",
+        "80DC92": "Update display bounds.",
+        "80DC99": "Return to the ordinary pass if $1F26 clears."
+      }
+    },
+    {
+      "at": "80DCA9",
+      "count": 12,
+      "m": 8,
+      "x": 8,
+      "role": "Capture the previous position and dispatch.",
+      "notes": {
+        "80DCAD": "Save integer X.",
+        "80DCB1": "Save integer Y.",
+        "80DCB3": "Alternate entry starts here.",
+        "80DCB7": "Clear display bit 7.",
+        "80DCBB": "Double the slot selector.",
+        "80DCBD": "Index program-bank words by the doubled byte."
+      }
+    },
+    {
+      "at": "80FA15",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Call the bank-$04 controller.",
+      "notes": {
+        "80FA15": "Enter with byte registers and the projectile base in D."
+      }
+    },
+    {
+      "at": "04E3B3",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Dispatch by main state.",
+      "notes": {
+        "04E3B5": "Six words indexed by even offset, without doubling or a bounds check."
+      }
+    },
+    {
+      "at": "04E3C4",
+      "count": 5,
+      "m": 8,
+      "x": 8,
+      "role": "Resolve shared reaction states.",
+      "notes": {
+        "04E3C6": "Negative +$33 bypasses the countdown.",
+        "04E3C8": "Decrement before testing. Zero initially wraps to $FF.",
+        "04E3CC": "Delegate on negative flags or countdown expiry."
+      }
+    },
+    {
+      "at": "04E3D0",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Resolve shared reaction states.",
+      "notes": {
+        "04E3D2": "Restore main state 2."
+      }
+    },
+    {
+      "at": "04E3D6",
+      "count": 5,
+      "m": 8,
+      "x": 8,
+      "role": "Resolve shared reaction states.",
+      "notes": {
+        "04E3D6": "Process a shared reaction.",
+        "04E3DE": "Trigger the extra effect only if the returned state is 4."
+      }
+    },
+    {
+      "at": "04E3E1",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Resolve shared reaction states.",
+      "notes": {
+        "04E3E1": "Continue through the active subtype dispatch."
+      }
+    },
+    {
+      "at": "04E3E4",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Resolve shared reaction states.",
+      "notes": {
+        "04E3E4": "Request the common impact effect."
+      }
+    },
+    {
+      "at": "04E3E8",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Select subtype setup.",
+      "notes": {
+        "04E3EA": "Use +$0B as a raw byte offset, with five observed entries."
+      }
+    },
+    {
+      "at": "04E55F",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Select subtype update.",
+      "notes": {
+        "04E561": "The five offsets match the initialization table."
+      }
+    },
+    {
+      "at": "04E9A9",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Release in main state 4.",
+      "notes": {
+        "04E9A9": "Clear slot status through the common release service."
+      }
+    },
+    {
+      "at": "02D933",
+      "count": 7,
+      "m": 8,
+      "x": 8,
+      "role": "Clear four words during release.",
+      "notes": {
+        "02D935": "Clear activity and main state.",
+        "02D937": "Clear substate and its neighbor.",
+        "02D939": "Clear display status and flags.",
+        "02D93B": "Clear two more bytes at +$2C."
+      }
+    },
+    {
+      "at": "02D8DE",
+      "count": 13,
+      "m": 8,
+      "x": 16,
+      "role": "Scan the eight projectile records.",
+      "notes": {
+        "02D8E3": "Test the first word for zero.",
+        "02D8E6": "Branch to success with X holding the record address.",
+        "02D8EA": "Use 64-byte spacing.",
+        "02D8F5": "Return nonzero on failure."
+      }
+    },
+    {
+      "at": "02D8F8",
+      "count": 5,
+      "m": 16,
+      "x": 16,
+      "role": "Return a free record.",
+      "notes": {
+        "02D8FC": "Seed +$28 with 3.",
+        "02D8FF": "Set Z and return with A8, X16."
+      }
+    },
+    {
+      "at": "04E3F7",
+      "count": 19,
+      "m": 8,
+      "x": 8,
+      "role": "Prepare the attached part.",
+      "notes": {
+        "04E3F9": "Set activity bit 6.",
+        "04E405": "Form $F0DF from bytes.",
+        "04E40F": "Set +$28 to $0D.",
+        "04E411": "Clear the path cursor and both variant bytes.",
+        "04E419": "Select sequence $0F and return."
+      }
+    },
+    {
+      "at": "04E41E",
+      "count": 6,
+      "m": 8,
+      "x": 8,
+      "role": "Prepare horizontal flight.",
+      "notes": {
+        "04E422": "Widen A without changing the bit test.",
+        "04E426": "Use +36 when bit 6 is set."
+      }
+    },
+    {
+      "at": "04E42B",
+      "count": 22,
+      "m": 16,
+      "x": 8,
+      "role": "Prepare horizontal flight.",
+      "notes": {
+        "04E42B": "Otherwise use -36.",
+        "04E433": "Apply -8 vertically.",
+        "04E451": "Form $F0E3.",
+        "04E455": "Select sequence $0A."
+      }
+    },
+    {
+      "at": "04E459",
+      "count": 43,
+      "m": 8,
+      "x": 8,
+      "role": "Prepare rising flight.",
+      "notes": {
+        "04E45D": "Read the owner pattern through a word pointer.",
+        "04E462": "Derive 2 * (pattern - 1).",
+        "04E46F": "Add six for facing bit 6.",
+        "04E474": "Add a signed word from the X table.",
+        "04E47C": "Add the matching Y word.",
+        "04E49C": "Pattern 1 selects $F0F7 and sequence $0B."
+      }
+    },
+    {
+      "at": "04E4AA",
+      "count": 12,
+      "m": 8,
+      "x": 8,
+      "role": "Prepare rising flight.",
+      "notes": {
+        "04E4AA": "Others select $F101 and sequence $0C.",
+        "04E4BA": "Flip bit 6 for pattern 3.",
+        "04E4C0": "Enter sequence selection."
+      }
+    },
+    {
+      "at": "04E4C4",
+      "count": 22,
+      "m": 8,
+      "x": 8,
+      "role": "Prepare a projectile that redirects once.",
+      "notes": {
+        "04E4C6": "Index byte pairs by twice the producer index.",
+        "04E4CE": "Add X to the low byte only.",
+        "04E4D6": "Add Y without page carry.",
+        "04E4DD": "Assign $F115."
+      }
+    },
+    {
+      "at": "04E4EF",
+      "count": 15,
+      "m": 8,
+      "x": 8,
+      "role": "Prepare a projectile that redirects once.",
+      "notes": {
+        "04E4F1": "Set the high X velocity byte to +2 for bit 1 set or -2 otherwise.",
+        "04E4F5": "Allow one redirect.",
+        "04E50B": "Select sequence $11."
+      }
+    },
+    {
+      "at": "04E50F",
+      "count": 40,
+      "m": 8,
+      "x": 8,
+      "role": "Prepare a steering projectile.",
+      "notes": {
+        "04E513": "Read a different low-byte displacement pair.",
+        "04E526": "Use the unscaled producer index to select a heading.",
+        "04E52B": "Multiply heading by four.",
+        "04E530": "Read two consecutive velocity words.",
+        "04E53D": "Assign $F115.",
+        "04E543": "Initialize the signed countdown to 60.",
+        "04E549": "Enter active state.",
+        "04E55B": "Select sequence $12."
+      }
+    },
+    {
+      "at": "04E56E",
+      "count": 5,
+      "m": 8,
+      "x": 8,
+      "role": "Run the attached part.",
+      "notes": {
+        "04E575": "Store the retirement state on the owner end signal."
+      }
+    },
+    {
+      "at": "04E578",
+      "count": 10,
+      "m": 8,
+      "x": 8,
+      "role": "Run the attached part.",
+      "notes": {
+        "04E578": "Refresh both bytes to eight and clear the reaction timer.",
+        "04E582": "Choose linked or scripted movement.",
+        "04E585": "Update display bounds.",
+        "04E589": "Check common contact status.",
+        "04E58D": "Check the second contact status.",
+        "04E591": "Advance the sequence."
+      }
+    },
+    {
+      "at": "04E599",
+      "count": 38,
+      "m": 8,
+      "x": 8,
+      "role": "Follow the owner or begin the scripted path.",
+      "notes": {
+        "04E59B": "Load the owner pointer.",
+        "04E5A0": "Save the two owner low coordinate bytes in shared RAM, copying high bytes locally.",
+        "04E5B3": "Derive attached offsets from owner flags.",
+        "04E5B9": "Require action 6.",
+        "04E5C0": "Also require owner flag $40.",
+        "04E5C6": "Mark the scripted path active.",
+        "04E5D3": "Change to path substate 2.",
+        "04E5D7": "Keep any existing variant latch.",
+        "04E5DC": "Latch variant one if the byte subtraction by eight is negative.",
+        "04E5EB": "Select $11 plus the variant.",
+        "04E5EF": "Return with byte indexes."
+      }
+    },
+    {
+      "at": "04E5F2",
+      "count": 9,
+      "m": 8,
+      "x": 8,
+      "role": "Advance or end the scripted path.",
+      "notes": {
+        "04E5F8": "Variant zero reads X at $F19B and Y at $F1D0."
+      }
+    },
+    {
+      "at": "04E608",
+      "count": 8,
+      "m": 8,
+      "x": 8,
+      "role": "Advance or end the scripted path.",
+      "notes": {
+        "04E608": "Variant one uses $F205 and $F276.",
+        "04E617": "Advance the cursor only for a nonzero X entry."
+      }
+    },
+    {
+      "at": "04E61B",
+      "count": 9,
+      "m": 8,
+      "x": 8,
+      "role": "Advance or end the scripted path.",
+      "notes": {
+        "04E61D": "Clear path-active memory on the X terminator.",
+        "04E62A": "Select $0F plus the variant.",
+        "04E62E": "Re-enter owner tracking on this update."
+      }
+    },
+    {
+      "at": "04E631",
+      "count": 16,
+      "m": 8,
+      "x": 8,
+      "role": "Advance or end the scripted path.",
+      "notes": {
+        "04E63A": "Negate horizontal displacement when bit 6 is set.",
+        "04E647": "Add offsets to the saved bytes without propagating page carry."
+      }
+    },
+    {
+      "at": "04E653",
+      "count": 33,
+      "m": 8,
+      "x": 16,
+      "role": "Derive attached offsets.",
+      "notes": {
+        "04E65B": "Mask the owner marker to six bits.",
+        "04E663": "Select the per-marker attribute.",
+        "04E668": "Double the index for displacement pairs.",
+        "04E67F": "Copy owner flags plus two.",
+        "04E688": "Conditionally negate the X displacement.",
+        "04E695": "Write position low bytes."
+      }
+    },
+    {
+      "at": "04E6A1",
+      "count": 5,
+      "m": 8,
+      "x": 8,
+      "role": "Run horizontal flight.",
+      "notes": {
+        "04E6A8": "Retire on global state 4."
+      }
+    },
+    {
+      "at": "04E6AB",
+      "count": 5,
+      "m": 8,
+      "x": 8,
+      "role": "Run horizontal flight.",
+      "notes": {
+        "04E6AD": "Index four subroutines by +$02.",
+        "04E6B0": "Test contact.",
+        "04E6B4": "Refresh display status.",
+        "04E6B8": "Advance the sequence."
+      }
+    },
+    {
+      "at": "04E6C4",
+      "count": 6,
+      "m": 8,
+      "x": 8,
+      "role": "Move horizontally with an optional vertical diversion.",
+      "notes": {
+        "04E6C4": "Move horizontally with an optional vertical diversion."
+      }
+    },
+    {
+      "at": "04E6D1",
+      "count": 11,
+      "m": 16,
+      "x": 8,
+      "role": "Move horizontally with an optional vertical diversion.",
+      "notes": {
+        "04E6D4": "Store horizontal velocity +4 or -4 in 8.8 units.",
+        "04E6DA": "Save both launch coordinates."
+      }
+    },
+    {
+      "at": "04E6E7",
+      "count": 10,
+      "m": 8,
+      "x": 8,
+      "role": "Move horizontally with an optional vertical diversion.",
+      "notes": {
+        "04E6E7": "Move along X.",
+        "04E6EB": "Test terrain.",
+        "04E6F3": "Only the low two contact bits start the falling route."
+      }
+    },
+    {
+      "at": "04E700",
+      "count": 13,
+      "m": 8,
+      "x": 8,
+      "role": "Move horizontally with an optional vertical diversion.",
+      "notes": {
+        "04E705": "Set downward velocity and descriptor $F0ED.",
+        "04E715": "Select falling sequence $0E."
+      }
+    },
+    {
+      "at": "04E71E",
+      "count": 26,
+      "m": 8,
+      "x": 8,
+      "role": "Move horizontally with an optional vertical diversion.",
+      "notes": {
+        "04E720": "Patterns zero and three stay horizontal.",
+        "04E738": "Defer until the absolute X difference reaches 16 in the normal signed range.",
+        "04E744": "Index a Y velocity word by twice the pattern."
+      }
+    },
+    {
+      "at": "04E750",
+      "count": 18,
+      "m": 8,
+      "x": 8,
+      "role": "Move horizontally with an optional vertical diversion.",
+      "notes": {
+        "04E750": "Integrate both axes.",
+        "04E766": "Continue until the absolute Y difference reaches 24.",
+        "04E768": "Clear the pattern to prevent another diversion."
+      }
+    },
+    {
+      "at": "04E775",
+      "count": 6,
+      "m": 8,
+      "x": 8,
+      "role": "Move horizontally with an optional vertical diversion.",
+      "notes": {
+        "04E775": "Advance Y only.",
+        "04E779": "Test display status before the shared refresh."
+      }
+    },
+    {
+      "at": "04E782",
+      "count": 6,
+      "m": 8,
+      "x": 8,
+      "role": "Run rising flight.",
+      "notes": {
+        "04E78B": "Retire on global state 4."
+      }
+    },
+    {
+      "at": "04E78E",
+      "count": 5,
+      "m": 8,
+      "x": 8,
+      "role": "Run rising flight.",
+      "notes": {
+        "04E790": "Index six subroutines.",
+        "04E793": "Test contact.",
+        "04E797": "Refresh display status.",
+        "04E79B": "Advance the sequence."
+      }
+    },
+    {
+      "at": "04E7AB",
+      "count": 16,
+      "m": 8,
+      "x": 8,
+      "role": "Rise and handle the first collision.",
+      "notes": {
+        "04E7B0": "Set Y velocity to -4.",
+        "04E7BA": "Pattern 1 rises vertically. Others also move by four horizontally."
+      }
+    },
+    {
+      "at": "04E7CD",
+      "count": 7,
+      "m": 8,
+      "x": 8,
+      "role": "Rise and handle the first collision.",
+      "notes": {
+        "04E7CD": "Rise and handle the first collision."
+      }
+    },
+    {
+      "at": "04E7DB",
+      "count": 9,
+      "m": 8,
+      "x": 8,
+      "role": "Rise and handle the first collision.",
+      "notes": {
+        "04E7DD": "Integrate both axes.",
+        "04E7E1": "Test terrain.",
+        "04E7E9": "Side bits take precedence over bit 2."
+      }
+    },
+    {
+      "at": "04E7F1",
+      "count": 5,
+      "m": 8,
+      "x": 8,
+      "role": "Rise and handle the first collision.",
+      "notes": {
+        "04E7F1": "Rise and handle the first collision."
+      }
+    },
+    {
+      "at": "04E7FC",
+      "count": 5,
+      "m": 8,
+      "x": 8,
+      "role": "Rise and handle the first collision.",
+      "notes": {
+        "04E801": "Side contact selects substate 8."
+      }
+    },
+    {
+      "at": "04E806",
+      "count": 9,
+      "m": 8,
+      "x": 8,
+      "role": "Rise and handle the first collision.",
+      "notes": {
+        "04E80A": "Pattern 1 takes the split branch when bit 2 is set."
+      }
+    },
+    {
+      "at": "04E819",
+      "count": 7,
+      "m": 16,
+      "x": 8,
+      "role": "Rise and handle the first collision.",
+      "notes": {
+        "04E81C": "Other patterns prepare horizontal velocity and stop rising."
+      }
+    },
+    {
+      "at": "04E827",
+      "count": 24,
+      "m": 8,
+      "x": 8,
+      "role": "Rise and handle the first collision.",
+      "notes": {
+        "04E83C": "Attempt a right-moving copy.",
+        "04E852": "Attempt a left-moving copy even if the first attempt failed.",
+        "04E857": "Mark the original for release regardless of allocation success."
+      }
+    },
+    {
+      "at": "04E85A",
+      "count": 13,
+      "m": 8,
+      "x": 8,
+      "role": "Slide and then fall.",
+      "notes": {
+        "04E85F": "Assign $F10B.",
+        "04E866": "Clamp the Y low byte.",
+        "04E872": "Select $0D for horizontal movement."
+      }
+    },
+    {
+      "at": "04E877",
+      "count": 11,
+      "m": 8,
+      "x": 8,
+      "role": "Slide and then fall.",
+      "notes": {
+        "04E879": "Integrate X.",
+        "04E87D": "Test terrain.",
+        "04E885": "Continue sliding with no side contact."
+      }
+    },
+    {
+      "at": "04E892",
+      "count": 5,
+      "m": 8,
+      "x": 8,
+      "role": "Slide and then fall.",
+      "notes": {
+        "04E899": "Advance to fall setup."
+      }
+    },
+    {
+      "at": "04E89C",
+      "count": 12,
+      "m": 8,
+      "x": 8,
+      "role": "Slide and then fall.",
+      "notes": {
+        "04E8A1": "Set Y velocity to +4 and zero X velocity.",
+        "04E8B2": "Select $0E."
+      }
+    },
+    {
+      "at": "04E8B7",
+      "count": 7,
+      "m": 8,
+      "x": 8,
+      "role": "Slide and then fall.",
+      "notes": {
+        "04E8B9": "Integrate Y.",
+        "04E8BD": "Sample the prior display result before the caller refreshes it."
+      }
+    },
+    {
+      "at": "04E9C8",
+      "count": 31,
+      "m": 8,
+      "x": 8,
+      "role": "Try to duplicate the rising projectile.",
+      "notes": {
+        "04E9CA": "Request one of eight projectile records.",
+        "04E9CE": "On failure skip the whole copy and restore widths.",
+        "04E9D5": "Keep the same projectile ID.",
+        "04E9E9": "Inherit subtype.",
+        "04E9EE": "Bypass initialization.",
+        "04E9F3": "Begin at horizontal slide preparation.",
+        "04E9FA": "Copy position and both velocity words.",
+        "04EA0D": "The backlink points at the splitting projectile itself.",
+        "04EA10": "Restore byte widths on both outcomes."
+      }
+    },
+    {
+      "at": "04E8C6",
+      "count": 7,
+      "m": 8,
+      "x": 8,
+      "role": "Integrate and redirect once.",
+      "notes": {
+        "04E8CD": "Request the common impact effect.",
+        "04E8D3": "Mark for release."
+      }
+    },
+    {
+      "at": "04E8D6",
+      "count": 12,
+      "m": 8,
+      "x": 8,
+      "role": "Integrate and redirect once.",
+      "notes": {
+        "04E8D8": "Run the motion step directly.",
+        "04E8DB": "Refresh display status.",
+        "04E8E1": "Zero display bypasses impact.",
+        "04E8E3": "Check the low-byte interval.",
+        "04E8E8": "Contact with negative result requests impact.",
+        "04E8EE": "A nonzero second result also requests impact.",
+        "04E8F4": "Advance the sequence on continuation."
+      }
+    },
+    {
+      "at": "04E8F8",
+      "count": 19,
+      "m": 8,
+      "x": 8,
+      "role": "Integrate and redirect once.",
+      "notes": {
+        "04E8FA": "Move both coordinates first.",
+        "04E900": "A depleted redirect count skips terrain.",
+        "04E902": "Test terrain.",
+        "04E90A": "Decrement on any nonzero contact.",
+        "04E90C": "Aim from this position toward the player.",
+        "04E915": "Load the new velocity pair for later movement."
+      }
+    },
+    {
+      "at": "04E922",
+      "count": 7,
+      "m": 8,
+      "x": 8,
+      "role": "Run steering or terminal flight.",
+      "notes": {
+        "04E929": "Request the impact effect on global state 4 or contact."
+      }
+    },
+    {
+      "at": "04E932",
+      "count": 10,
+      "m": 8,
+      "x": 8,
+      "role": "Run steering or terminal flight.",
+      "notes": {
+        "04E934": "Select one of two steps.",
+        "04E937": "Refresh display status without the explicit zero check used by subtype 6.",
+        "04E93B": "Test the low-byte interval.",
+        "04E93E": "Carry takes the other subtype impact branch.",
+        "04E940": "Test contact and branch on negative.",
+        "04E946": "Test the second result and branch on nonzero.",
+        "04E94C": "Advance the sequence."
+      }
+    },
+    {
+      "at": "04E954",
+      "count": 7,
+      "m": 8,
+      "x": 8,
+      "role": "Update steering and terminal motion.",
+      "notes": {
+        "04E956": "Integrate both axes before changing heading.",
+        "04E95A": "Decrement the counter from 60 and leave on negative, normally call 61.",
+        "04E960": "Switch to final flight for the next call."
+      }
+    },
+    {
+      "at": "04E963",
+      "count": 10,
+      "m": 8,
+      "x": 8,
+      "role": "Update steering and terminal motion.",
+      "notes": {
+        "04E963": "Count toward the two-call steering interval.",
+        "04E96B": "Compute a target heading from player position.",
+        "04E973": "On exact alignment load double velocity.",
+        "04E976": "Force expiry on the next decrement."
+      }
+    },
+    {
+      "at": "04E97A",
+      "count": 8,
+      "m": 8,
+      "x": 8,
+      "role": "Update steering and terminal motion.",
+      "notes": {
+        "04E982": "Turn one heading step modulo 32.",
+        "04E988": "Load ordinary velocity after turning.",
+        "04E98B": "Refresh orientation and sequence."
+      }
+    },
+    {
+      "at": "04E98F",
+      "count": 10,
+      "m": 8,
+      "x": 8,
+      "role": "Update steering and terminal motion.",
+      "notes": {
+        "04E991": "Reload doubled velocity before each terminal move.",
+        "04E994": "Integrate both axes.",
+        "04E998": "Check terrain.",
+        "04E9A0": "On terrain contact request impact and mark for release. The caller still runs its post-step checks."
+      }
+    },
+    {
+      "at": "04E9AD",
+      "count": 11,
+      "m": 8,
+      "x": 8,
+      "role": "Test a per-row interval.",
+      "notes": {
+        "04E9B0": "Zero disables this test.",
+        "04E9B2": "Use the low Y byte as a row index.",
+        "04E9BA": "Require X strictly above the first byte.",
+        "04E9C2": "Require X at or below the second byte.",
+        "04E9C4": "Return carry set only inside the interval."
+      }
+    },
+    {
+      "at": "04E9C6",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Test a per-row interval.",
+      "notes": {
+        "04E9C6": "Test a per-row interval."
+      }
+    },
+    {
+      "at": "04EA13",
+      "count": 11,
+      "m": 8,
+      "x": 8,
+      "role": "Derive velocities and facing from the heading.",
+      "notes": {
+        "04EA15": "Compute the vector index.",
+        "04EA1D": "Double each velocity component."
+      }
+    },
+    {
+      "at": "04EA29",
+      "count": 9,
+      "m": 8,
+      "x": 8,
+      "role": "Derive velocities and facing from the heading.",
+      "notes": {
+        "04EA2B": "Use the same index without doubling the values."
+      }
+    },
+    {
+      "at": "04EA3D",
+      "count": 6,
+      "m": 8,
+      "x": 8,
+      "role": "Derive velocities and facing from the heading.",
+      "notes": {
+        "04EA43": "Multiply the heading by four in the byte index."
+      }
+    },
+    {
+      "at": "04EA45",
+      "count": 15,
+      "m": 8,
+      "x": 8,
+      "role": "Derive velocities and facing from the heading.",
+      "notes": {
+        "04EA49": "Clear orientation bits before testing the even heading."
+      }
+    },
+    {
+      "at": "04EA63",
+      "count": 7,
+      "m": 8,
+      "x": 8,
+      "role": "Derive velocities and facing from the heading.",
+      "notes": {
+        "04EA63": "Derive velocities and facing from the heading."
+      }
+    },
+    {
+      "at": "04EA71",
+      "count": 10,
+      "m": 8,
+      "x": 8,
+      "role": "Derive velocities and facing from the heading.",
+      "notes": {
+        "04EA7D": "Use bits 1 through 3 to choose one of eight selectors.",
+        "04EA80": "Select the new sequence."
+      }
+    },
+    {
+      "at": "80DD20",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "Identify the separate producer directory.",
+      "notes": {
+        "80DD24": "Use twice the type 3 ID to resolve a bank-$80 word."
+      }
+    },
+    {
+      "at": "80FCDD",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Follow the two actor bridges.",
+      "notes": {
+        "80FCDD": "Enter Sigma at $05:939E."
+      }
+    },
+    {
+      "at": "80FCE2",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Follow the two actor bridges.",
+      "notes": {
+        "80FCE2": "Enter the converted actor at $05:9904."
+      }
+    },
+    {
+      "at": "0597EF",
+      "count": 7,
+      "m": 8,
+      "x": 8,
+      "role": "Change the producer identity.",
+      "notes": {
+        "0597F1": "Rewrite the same actor to $5F.",
+        "0597F3": "Reset the lifecycle, action, substate and display byte."
+      }
+    },
+    {
+      "at": "059579",
+      "count": 7,
+      "m": 8,
+      "x": 8,
+      "role": "Publish first actor state.",
+      "notes": {
+        "05957B": "Copy the main state.",
+        "059580": "Publish the action tested by subtype zero.",
+        "059588": "Advance the actor sequence."
+      }
+    },
+    {
+      "at": "059BA3",
+      "count": 7,
+      "m": 8,
+      "x": 8,
+      "role": "Publish second actor state.",
+      "notes": {
+        "059BA5": "Update the shared main state.",
+        "059BB2": "Advance the actor sequence."
+      }
+    },
+    {
+      "at": "0594A4",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Request the attached part.",
+      "notes": {
+        "0594A4": "Try subtype zero."
+      }
+    },
+    {
+      "at": "0595E9",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Request a horizontal shot.",
+      "notes": {
+        "0595E9": "Try subtype 2."
+      }
+    },
+    {
+      "at": "0596A4",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Request a rising shot.",
+      "notes": {
+        "0596A4": "Tail jump to the subtype 4 allocator."
+      }
+    },
+    {
+      "at": "05985D",
+      "count": 6,
+      "m": 8,
+      "x": 8,
+      "role": "Try subtype zero.",
+      "notes": {
+        "05985F": "Search for a projectile record.",
+        "059865": "Initialize common fields on success.",
+        "059868": "Clear the subtype."
+      }
+    },
+    {
+      "at": "05986D",
+      "count": 7,
+      "m": 8,
+      "x": 8,
+      "role": "Try subtype 4.",
+      "notes": {
+        "05986F": "Search for a projectile record.",
+        "059875": "Set common fields only on success.",
+        "05987A": "Select the rising subtype."
+      }
+    },
+    {
+      "at": "05987F",
+      "count": 11,
+      "m": 8,
+      "x": 8,
+      "role": "Try subtype 2.",
+      "notes": {
+        "059881": "Search for a projectile record.",
+        "059885": "Skip the spawn and decrement on failure.",
+        "059887": "Initialize common fields.",
+        "059891": "Copy the launch pattern.",
+        "059894": "Consume the pattern only on success.",
+        "059896": "Restore both widths."
+      }
+    },
+    {
+      "at": "059899",
+      "count": 22,
+      "m": 8,
+      "x": 16,
+      "role": "Initialize the first three subtypes.",
+      "notes": {
+        "05989B": "Activate the slot.",
+        "0598A0": "Give the projectile ID $2C.",
+        "0598AA": "Combine owner +$11 and +$38, then add two.",
+        "0598BB": "Copy both position words.",
+        "0598C4": "Store the owner direct page at projectile +$38."
+      }
+    },
+    {
+      "at": "059B5A",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Check for the periodic shot.",
+      "notes": {
+        "059B5A": "Invoke the subtype 6 gate."
+      }
+    },
+    {
+      "at": "059D13",
+      "count": 11,
+      "m": 8,
+      "x": 8,
+      "role": "Compare simultaneous and staggered requests.",
+      "notes": {
+        "059D13": "Try subtype 8.",
+        "059D16": "Consume an index even on failure.",
+        "059D18": "Try the next index.",
+        "059D1D": "Make the third attempt.",
+        "059D22": "Make the fourth attempt."
+      }
+    },
+    {
+      "at": "059D2C",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "Compare simultaneous and staggered requests.",
+      "notes": {
+        "059D2C": "The alternate path waits for a countdown of zero."
+      }
+    },
+    {
+      "at": "059D33",
+      "count": 8,
+      "m": 8,
+      "x": 8,
+      "role": "Compare simultaneous and staggered requests.",
+      "notes": {
+        "059D33": "Try one shot.",
+        "059D38": "Reload 20 waiting updates.",
+        "059D3A": "Consume one index even on failure."
+      }
+    },
+    {
+      "at": "059EF9",
+      "count": 9,
+      "m": 8,
+      "x": 8,
+      "role": "Try subtype 8.",
+      "notes": {
+        "059EFB": "Search for a projectile record.",
+        "059F01": "Initialize on success.",
+        "059F0B": "Transfer the owner index."
+      }
+    },
+    {
+      "at": "059F10",
+      "count": 16,
+      "m": 8,
+      "x": 8,
+      "role": "Try subtype 6.",
+      "notes": {
+        "059F13": "Require all seven low clock bits clear.",
+        "059F19": "Search for a projectile record.",
+        "059F1F": "Set common fields on success.",
+        "059F29": "Copy the current launch index.",
+        "059F2F": "Advance modulo four only on success."
+      }
+    },
+    {
+      "at": "059F34",
+      "count": 20,
+      "m": 8,
+      "x": 16,
+      "role": "Initialize the last two subtypes.",
+      "notes": {
+        "059F3B": "Use the same projectile ID.",
+        "059F49": "Combine the two owner flag bytes and force $30.",
+        "059F4C": "Clear local +$18.",
+        "059F5C": "Store the owner direct page."
+      }
+    }
+  ],
+  "fields": [
+    {
+      "base": "Projectile at D",
+      "offset": "+$00",
+      "size": 1,
+      "meaning": "Activity byte. Nonzero admits the ordinary pass. The alternate controller test requires bit 7. Subtype zero sets bit 6.",
+      "refs": [
+        "80DC61",
+        "80DC83",
+        "04E3F9",
+        "02D935"
+      ]
+    },
+    {
+      "base": "Projectile at D",
+      "offset": "+$01",
+      "size": 1,
+      "meaning": "Main byte offset. 0 initializes, 2 runs, 4 releases and 6, 8 or 10 handle reactions.",
+      "refs": [
+        "04E3B3",
+        "04E3D2",
+        "04E3FD",
+        "04E857",
+        "04E9EE"
+      ]
+    },
+    {
+      "base": "Projectile at D",
+      "offset": "+$02",
+      "size": 1,
+      "meaning": "Even byte offset into a subtype-specific subroutine table. The split copies start at 4, skipping the rise.",
+      "refs": [
+        "04E580",
+        "04E6AB",
+        "04E78E",
+        "04E932",
+        "04E9F3"
+      ]
+    },
+    {
+      "base": "Projectile at D",
+      "offset": "+$05",
+      "size": 2,
+      "meaning": "Integer X. Some states only change the low byte.",
+      "refs": [
+        "80DCAB",
+        "04E431",
+        "04E4CE",
+        "04E647",
+        "04E9FA"
+      ]
+    },
+    {
+      "base": "Projectile at D",
+      "offset": "+$08",
+      "size": 2,
+      "meaning": "Integer Y. Its low byte indexes the interval test.",
+      "refs": [
+        "80DCAF",
+        "04E439",
+        "04E4D6",
+        "04E9B2"
+      ]
+    },
+    {
+      "base": "Projectile at D",
+      "offset": "+$0A",
+      "size": 1,
+      "meaning": "Pool-local projectile ID $2C shared by the two actor producers and split copies.",
+      "refs": [
+        "80DCB9",
+        "0598A0",
+        "059F3B",
+        "04E9D5"
+      ]
+    },
+    {
+      "base": "Projectile at D",
+      "offset": "+$0B",
+      "size": 1,
+      "meaning": "Subtype 0, 2, 4, 6 or 8, already scaled to address pairs of bytes.",
+      "refs": [
+        "04E3E8",
+        "04E55F",
+        "059868",
+        "05988C",
+        "05987A",
+        "059F24",
+        "059F06"
+      ]
+    },
+    {
+      "base": "Projectile at D",
+      "offset": "+$0E",
+      "size": 1,
+      "meaning": "Display status tested before refresh for falling shots and after refresh for the redirect subtype.",
+      "refs": [
+        "80DCB7",
+        "04E779",
+        "04E8BD",
+        "04E8DF"
+      ]
+    },
+    {
+      "base": "Projectile at D",
+      "offset": "+$11",
+      "size": 1,
+      "meaning": "Flag byte. Bit 6 chooses horizontal direction and facing. Steering reconstructs the top two bits.",
+      "refs": [
+        "04E41E",
+        "04E4BC",
+        "04E83A",
+        "04EA49",
+        "04EA4D"
+      ]
+    },
+    {
+      "base": "Projectile at D",
+      "offset": "+$12",
+      "size": 1,
+      "meaning": "Local attribute selected by owner marker when attached. Rising setup writes four.",
+      "refs": [
+        "04E48C",
+        "04E666"
+      ]
+    },
+    {
+      "base": "Projectile at D",
+      "offset": "+$16",
+      "size": 1,
+      "meaning": "Sequence family byte inherited from either producer, also copied on split.",
+      "refs": [
+        "0598B4",
+        "059F40",
+        "04E9DF"
+      ]
+    },
+    {
+      "base": "Projectile at D",
+      "offset": "+$18",
+      "size": 1,
+      "meaning": "Byte inherited from the first producer, cleared by the second and inherited on split.",
+      "refs": [
+        "0598AF",
+        "059F4C",
+        "04E9E4"
+      ]
+    },
+    {
+      "base": "Projectile at D",
+      "offset": "+$1A",
+      "size": 2,
+      "meaning": "Signed 8.8 X velocity. Horizontal flight starts at plus or minus four pixels per update.",
+      "refs": [
+        "04E6D4",
+        "04E81C",
+        "04EA1E"
+      ]
+    },
+    {
+      "base": "Projectile at D",
+      "offset": "+$1C",
+      "size": 2,
+      "meaning": "Signed 8.8 Y velocity. Rising flight starts at -4 and falling starts at +4.",
+      "refs": [
+        "04E7B0",
+        "04E8A1",
+        "04EA24"
+      ]
+    },
+    {
+      "base": "Projectile at D",
+      "offset": "+$20",
+      "size": 2,
+      "meaning": "Collision descriptor offset. Assumed data bank $06. Updated on slide and fall.",
+      "refs": [
+        "04E401",
+        "04E405",
+        "04E4DD",
+        "04E85F",
+        "04E8A8"
+      ]
+    },
+    {
+      "base": "Projectile at D",
+      "offset": "+$22",
+      "size": 4,
+      "meaning": "Previous integer X and Y words saved only on the ordinary dispatcher path.",
+      "refs": [
+        "80DCAD",
+        "80DCB1"
+      ]
+    },
+    {
+      "base": "Projectile at D",
+      "offset": "+$26",
+      "size": 1,
+      "meaning": "Subtype-dependent byte initialized alongside health. The attached part refreshes it to eight.",
+      "refs": [
+        "04E409",
+        "04E503",
+        "04E555",
+        "04E57A"
+      ]
+    },
+    {
+      "base": "Projectile at D",
+      "offset": "+$27",
+      "size": 1,
+      "meaning": "Health byte. Initial values in subtype order are 8, 8, 1, 1, 14.",
+      "refs": [
+        "04E40B",
+        "04E445",
+        "04E492",
+        "04E507",
+        "04E557"
+      ]
+    },
+    {
+      "base": "Projectile at D",
+      "offset": "+$28",
+      "size": 1,
+      "meaning": "The allocator seeds three. Setup replaces it with $0D for the attached part or two for the other subtypes.",
+      "refs": [
+        "02D8FC",
+        "04E40F",
+        "04E449",
+        "04E496",
+        "04E4FD",
+        "04E54F"
+      ]
+    },
+    {
+      "base": "Projectile at D",
+      "offset": "+$2B",
+      "size": 1,
+      "meaning": "Terrain result. Side mask 3 takes precedence over mask 4 in the rising step.",
+      "refs": [
+        "04E6EF",
+        "04E7E5",
+        "04E7EB",
+        "04E906"
+      ]
+    },
+    {
+      "base": "Projectile at D",
+      "offset": "+$30",
+      "size": 1,
+      "meaning": "Reaction countdown decremented in main state 6 when +$33 is nonnegative.",
+      "refs": [
+        "04E3C8",
+        "04E4FF",
+        "04E551",
+        "04E57E"
+      ]
+    },
+    {
+      "base": "Projectile at D",
+      "offset": "+$33",
+      "size": 1,
+      "meaning": "Negative bypasses the reaction countdown.",
+      "refs": [
+        "04E3C4"
+      ]
+    },
+    {
+      "base": "Projectile at D",
+      "offset": "+$34",
+      "size": 2,
+      "meaning": "Subtype zero uses the low byte as a latched path variant. Horizontal flight stores launch X as a word.",
+      "refs": [
+        "04E415",
+        "04E5E2",
+        "04E6DA",
+        "04E728"
+      ]
+    },
+    {
+      "base": "Projectile at D",
+      "offset": "+$36",
+      "size": 1,
+      "meaning": "Attached path index or steering countdown. The latter starts at 60 and expires on a negative decrement.",
+      "refs": [
+        "04E411",
+        "04E543",
+        "04E617",
+        "04E95A",
+        "04E976"
+      ]
+    },
+    {
+      "base": "Projectile at D",
+      "offset": "+$37",
+      "size": 1,
+      "meaning": "Producer index. Selects launch offsets, initial heading or horizontal diversion.",
+      "refs": [
+        "059891",
+        "059F0B",
+        "059F29",
+        "04E4C4",
+        "04E523",
+        "04E71E"
+      ]
+    },
+    {
+      "base": "Projectile at D",
+      "offset": "+$38",
+      "size": 2,
+      "meaning": "Low-memory backlink to the spawning direct page. Split copies point to the splitting shot.",
+      "refs": [
+        "0598C4",
+        "059F5C",
+        "04E45B",
+        "04E59B",
+        "04EA0D"
+      ]
+    },
+    {
+      "base": "Projectile at D",
+      "offset": "+$3A",
+      "size": 1,
+      "meaning": "Current heading for steering, multiplied by four for velocity vectors.",
+      "refs": [
+        "04E529",
+        "04E96F",
+        "04E986",
+        "04EA3F"
+      ]
+    },
+    {
+      "base": "Projectile at D",
+      "offset": "+$3C",
+      "size": 1,
+      "meaning": "Launch pattern copied from the owner. Pattern one permits splitting on contact bit 2.",
+      "refs": [
+        "04E460",
+        "04E498",
+        "04E806"
+      ]
+    },
+    {
+      "base": "Projectile at D",
+      "offset": "+$3D",
+      "size": 1,
+      "meaning": "One redirect remaining for subtype 6 or a two-update steering divider for subtype 8.",
+      "refs": [
+        "04E4F5",
+        "04E547",
+        "04E90A",
+        "04E963",
+        "04E969"
+      ]
+    },
+    {
+      "base": "Projectile at D",
+      "offset": "+$3E",
+      "size": 2,
+      "meaning": "Saved Y used to measure the vertical diversion distance.",
+      "refs": [
+        "04E6DE",
+        "04E74B",
+        "04E756"
+      ]
+    },
+    {
+      "base": "Linked slot addressed through +$38",
+      "offset": "+$0F",
+      "size": 1,
+      "meaning": "Low six bits select attachment offsets. Bit 6 is required for the scripted path.",
+      "refs": [
+        "04E5BD",
+        "04E658"
+      ]
+    },
+    {
+      "base": "Linked slot addressed through +$38",
+      "offset": "+$27",
+      "size": 1,
+      "meaning": "The linked owner health byte participates in path selection.",
+      "refs": [
+        "04E5D9"
+      ]
+    },
+    {
+      "base": "Linked slot addressed through +$38",
+      "offset": "+$3C",
+      "size": 1,
+      "meaning": "Owner launch pattern sampled once by the rising subtype.",
+      "refs": [
+        "04E45D"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$1F54",
+      "size": 1,
+      "meaning": "Actor lifecycle mirror. Value 4 requests projectile retirement.",
+      "refs": [
+        "05957B",
+        "059BA5",
+        "04E56E",
+        "04E6A1",
+        "04E784",
+        "04E8C6",
+        "04E922"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$1F55",
+      "size": 1,
+      "meaning": "Actor action mirror. Value 6 permits scripted motion.",
+      "refs": [
+        "059580",
+        "059BAA",
+        "04E5B6"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$1F58",
+      "size": 2,
+      "meaning": "Attached update caches owner X and Y low bytes here. The interval test separately gates on the first byte.",
+      "refs": [
+        "04E5A0",
+        "04E5AB",
+        "04E644",
+        "04E64D",
+        "04E9AD"
+      ]
+    },
+    {
+      "base": "Long WRAM",
+      "offset": "$7FCD91",
+      "size": 1,
+      "meaning": "Set on scripted motion entry and cleared on the path terminator.",
+      "refs": [
+        "04E5C6",
+        "04E61D"
+      ]
+    }
+  ],
+  "pointers": [
+    {
+      "at": "80DC66",
+      "width": 2,
+      "bank": "80",
+      "target": "80DCA9",
+      "use": "80DC65",
+      "meaning": "Capture previous coordinates and dispatch."
+    },
+    {
+      "at": "80DC8A",
+      "width": 2,
+      "bank": "80",
+      "target": "80DCB3",
+      "use": "80DC89",
+      "meaning": "Negative activity calls the controller without updating the position snapshot."
+    },
+    {
+      "at": "80DC93",
+      "width": 3,
+      "bank": "02",
+      "target": "02D636",
+      "use": "80DC92",
+      "meaning": "Update display bounds."
+    },
+    {
+      "at": "80F930",
+      "width": 2,
+      "bank": "80",
+      "target": "80FA15",
+      "use": "80DCBD",
+      "meaning": "Projectile word in bank $80 at $F8D8 + 2 * $2C. No stage placement family applies."
+    },
+    {
+      "at": "80FA16",
+      "width": 3,
+      "bank": "04",
+      "target": "04E3B3",
+      "use": "80FA15",
+      "meaning": "Enter with byte registers and the projectile base in D."
+    },
+    {
+      "at": "04E3B8",
+      "width": 2,
+      "bank": "04",
+      "target": "04E3E8",
+      "use": "04E3B5",
+      "meaning": "Initialize."
+    },
+    {
+      "at": "04E3BA",
+      "width": 2,
+      "bank": "04",
+      "target": "04E55F",
+      "use": "04E3B5",
+      "meaning": "Run subtype."
+    },
+    {
+      "at": "04E3BC",
+      "width": 2,
+      "bank": "04",
+      "target": "04E9A9",
+      "use": "04E3B5",
+      "meaning": "Release."
+    },
+    {
+      "at": "04E3BE",
+      "width": 2,
+      "bank": "04",
+      "target": "04E3C4",
+      "use": "04E3B5",
+      "meaning": "Conditional reaction."
+    },
+    {
+      "at": "04E3C0",
+      "width": 2,
+      "bank": "04",
+      "target": "04E3D0",
+      "use": "04E3B5",
+      "meaning": "Resume subtype."
+    },
+    {
+      "at": "04E3C2",
+      "width": 2,
+      "bank": "04",
+      "target": "04E3D6",
+      "use": "04E3B5",
+      "meaning": "Resolve reaction."
+    },
+    {
+      "at": "04E3CD",
+      "width": 3,
+      "bank": "02",
+      "target": "02DB3F",
+      "use": "04E3CC",
+      "meaning": "Delegate on negative flags or countdown expiry."
+    },
+    {
+      "at": "04E3D7",
+      "width": 3,
+      "bank": "02",
+      "target": "02DDF6",
+      "use": "04E3D6",
+      "meaning": "Process a shared reaction."
+    },
+    {
+      "at": "04E3E5",
+      "width": 3,
+      "bank": "04",
+      "target": "04D6E0",
+      "use": "04E3E4",
+      "meaning": "Request the common impact effect."
+    },
+    {
+      "at": "04E3E2",
+      "width": 2,
+      "bank": "04",
+      "target": "04E55F",
+      "use": "04E3E1",
+      "meaning": "Jump to active dispatch in program bank $04."
+    },
+    {
+      "at": "04E3ED",
+      "width": 2,
+      "bank": "04",
+      "target": "04E3F7",
+      "use": "04E3EA",
+      "meaning": "Attached part."
+    },
+    {
+      "at": "04E3EF",
+      "width": 2,
+      "bank": "04",
+      "target": "04E41E",
+      "use": "04E3EA",
+      "meaning": "Horizontal launch."
+    },
+    {
+      "at": "04E3F1",
+      "width": 2,
+      "bank": "04",
+      "target": "04E459",
+      "use": "04E3EA",
+      "meaning": "Rising launch."
+    },
+    {
+      "at": "04E3F3",
+      "width": 2,
+      "bank": "04",
+      "target": "04E4C4",
+      "use": "04E3EA",
+      "meaning": "Single redirect."
+    },
+    {
+      "at": "04E3F5",
+      "width": 2,
+      "bank": "04",
+      "target": "04E50F",
+      "use": "04E3EA",
+      "meaning": "Steering launch."
+    },
+    {
+      "at": "04E564",
+      "width": 2,
+      "bank": "04",
+      "target": "04E56E",
+      "use": "04E561",
+      "meaning": "Attached part."
+    },
+    {
+      "at": "04E566",
+      "width": 2,
+      "bank": "04",
+      "target": "04E6A1",
+      "use": "04E561",
+      "meaning": "Horizontal flight."
+    },
+    {
+      "at": "04E568",
+      "width": 2,
+      "bank": "04",
+      "target": "04E782",
+      "use": "04E561",
+      "meaning": "Rising flight and split."
+    },
+    {
+      "at": "04E56A",
+      "width": 2,
+      "bank": "04",
+      "target": "04E8C6",
+      "use": "04E561",
+      "meaning": "Single redirect."
+    },
+    {
+      "at": "04E56C",
+      "width": 2,
+      "bank": "04",
+      "target": "04E922",
+      "use": "04E561",
+      "meaning": "Steering and final flight."
+    },
+    {
+      "at": "04E9AA",
+      "width": 3,
+      "bank": "02",
+      "target": "02D933",
+      "use": "04E9A9",
+      "meaning": "Clear slot status through the common release service."
+    },
+    {
+      "at": "04E41A",
+      "width": 3,
+      "bank": "04",
+      "target": "04B967",
+      "use": "04E419",
+      "meaning": "Select sequence $0F and return."
+    },
+    {
+      "at": "04E456",
+      "width": 3,
+      "bank": "04",
+      "target": "04B967",
+      "use": "04E455",
+      "meaning": "Select sequence $0A."
+    },
+    {
+      "at": "04E4C1",
+      "width": 3,
+      "bank": "04",
+      "target": "04B967",
+      "use": "04E4C0",
+      "meaning": "Enter sequence selection."
+    },
+    {
+      "at": "04E50C",
+      "width": 3,
+      "bank": "04",
+      "target": "04B967",
+      "use": "04E50B",
+      "meaning": "Select sequence $11."
+    },
+    {
+      "at": "04E55C",
+      "width": 3,
+      "bank": "04",
+      "target": "04B967",
+      "use": "04E55B",
+      "meaning": "Select sequence $12."
+    },
+    {
+      "at": "04E586",
+      "width": 3,
+      "bank": "02",
+      "target": "02D636",
+      "use": "04E585",
+      "meaning": "Update display bounds."
+    },
+    {
+      "at": "04E58A",
+      "width": 3,
+      "bank": "04",
+      "target": "04CB74",
+      "use": "04E589",
+      "meaning": "Check common contact status."
+    },
+    {
+      "at": "04E58E",
+      "width": 3,
+      "bank": "04",
+      "target": "04CB31",
+      "use": "04E58D",
+      "meaning": "Check the second contact status."
+    },
+    {
+      "at": "04E592",
+      "width": 3,
+      "bank": "04",
+      "target": "04B94A",
+      "use": "04E591",
+      "meaning": "Advance the sequence."
+    },
+    {
+      "at": "04E595",
+      "width": 2,
+      "bank": "04",
+      "target": "04E599",
+      "use": "04E582",
+      "meaning": "Follow owner markers."
+    },
+    {
+      "at": "04E597",
+      "width": 2,
+      "bank": "04",
+      "target": "04E5F2",
+      "use": "04E582",
+      "meaning": "Read paired path bytes."
+    },
+    {
+      "at": "04E5B4",
+      "width": 2,
+      "bank": "04",
+      "target": "04E653",
+      "use": "04E5B3",
+      "meaning": "Derive attached offsets from owner flags."
+    },
+    {
+      "at": "04E5EC",
+      "width": 3,
+      "bank": "04",
+      "target": "04B967",
+      "use": "04E5EB",
+      "meaning": "Select $11 plus the variant."
+    },
+    {
+      "at": "04E62B",
+      "width": 3,
+      "bank": "04",
+      "target": "04B967",
+      "use": "04E62A",
+      "meaning": "Select $0F plus the variant."
+    },
+    {
+      "at": "04E62F",
+      "width": 2,
+      "bank": "04",
+      "target": "04E599",
+      "use": "04E62E",
+      "meaning": "Tail jump to the attached update when the path ends."
+    },
+    {
+      "at": "04E6B1",
+      "width": 3,
+      "bank": "04",
+      "target": "04CB31",
+      "use": "04E6B0",
+      "meaning": "Test contact."
+    },
+    {
+      "at": "04E6B5",
+      "width": 3,
+      "bank": "02",
+      "target": "02D636",
+      "use": "04E6B4",
+      "meaning": "Refresh display status."
+    },
+    {
+      "at": "04E6B9",
+      "width": 3,
+      "bank": "04",
+      "target": "04B94A",
+      "use": "04E6B8",
+      "meaning": "Advance the sequence."
+    },
+    {
+      "at": "04E6BC",
+      "width": 2,
+      "bank": "04",
+      "target": "04E6C4",
+      "use": "04E6AD",
+      "meaning": "Prepare."
+    },
+    {
+      "at": "04E6BE",
+      "width": 2,
+      "bank": "04",
+      "target": "04E6E7",
+      "use": "04E6AD",
+      "meaning": "Horizontal motion."
+    },
+    {
+      "at": "04E6C0",
+      "width": 2,
+      "bank": "04",
+      "target": "04E750",
+      "use": "04E6AD",
+      "meaning": "Vertical diversion."
+    },
+    {
+      "at": "04E6C2",
+      "width": 2,
+      "bank": "04",
+      "target": "04E775",
+      "use": "04E6AD",
+      "meaning": "Fall."
+    },
+    {
+      "at": "04E6E8",
+      "width": 3,
+      "bank": "02",
+      "target": "02D7F3",
+      "use": "04E6E7",
+      "meaning": "Move along X."
+    },
+    {
+      "at": "04E6EC",
+      "width": 3,
+      "bank": "04",
+      "target": "04C0F7",
+      "use": "04E6EB",
+      "meaning": "Test terrain."
+    },
+    {
+      "at": "04E716",
+      "width": 3,
+      "bank": "04",
+      "target": "04B967",
+      "use": "04E715",
+      "meaning": "Select falling sequence $0E."
+    },
+    {
+      "at": "04E751",
+      "width": 3,
+      "bank": "02",
+      "target": "02D78E",
+      "use": "04E750",
+      "meaning": "Integrate both axes."
+    },
+    {
+      "at": "04E776",
+      "width": 3,
+      "bank": "02",
+      "target": "02D812",
+      "use": "04E775",
+      "meaning": "Advance Y only."
+    },
+    {
+      "at": "04E794",
+      "width": 3,
+      "bank": "04",
+      "target": "04CB31",
+      "use": "04E793",
+      "meaning": "Test contact."
+    },
+    {
+      "at": "04E798",
+      "width": 3,
+      "bank": "02",
+      "target": "02D636",
+      "use": "04E797",
+      "meaning": "Refresh display status."
+    },
+    {
+      "at": "04E79C",
+      "width": 3,
+      "bank": "04",
+      "target": "04B94A",
+      "use": "04E79B",
+      "meaning": "Advance the sequence."
+    },
+    {
+      "at": "04E79F",
+      "width": 2,
+      "bank": "04",
+      "target": "04E7AB",
+      "use": "04E790",
+      "meaning": "Launch."
+    },
+    {
+      "at": "04E7A1",
+      "width": 2,
+      "bank": "04",
+      "target": "04E7DB",
+      "use": "04E790",
+      "meaning": "Rise."
+    },
+    {
+      "at": "04E7A3",
+      "width": 2,
+      "bank": "04",
+      "target": "04E85A",
+      "use": "04E790",
+      "meaning": "Prepare horizontal slide."
+    },
+    {
+      "at": "04E7A5",
+      "width": 2,
+      "bank": "04",
+      "target": "04E877",
+      "use": "04E790",
+      "meaning": "Slide."
+    },
+    {
+      "at": "04E7A7",
+      "width": 2,
+      "bank": "04",
+      "target": "04E89C",
+      "use": "04E790",
+      "meaning": "Prepare fall."
+    },
+    {
+      "at": "04E7A9",
+      "width": 2,
+      "bank": "04",
+      "target": "04E8B7",
+      "use": "04E790",
+      "meaning": "Fall."
+    },
+    {
+      "at": "04E7DE",
+      "width": 3,
+      "bank": "02",
+      "target": "02D78E",
+      "use": "04E7DD",
+      "meaning": "Integrate both axes."
+    },
+    {
+      "at": "04E7E2",
+      "width": 3,
+      "bank": "04",
+      "target": "04C0F7",
+      "use": "04E7E1",
+      "meaning": "Test terrain."
+    },
+    {
+      "at": "04E83D",
+      "width": 2,
+      "bank": "04",
+      "target": "04E9C8",
+      "use": "04E83C",
+      "meaning": "Attempt a right-moving copy."
+    },
+    {
+      "at": "04E853",
+      "width": 2,
+      "bank": "04",
+      "target": "04E9C8",
+      "use": "04E852",
+      "meaning": "Attempt a left-moving copy even if the first attempt failed."
+    },
+    {
+      "at": "04E873",
+      "width": 3,
+      "bank": "04",
+      "target": "04B967",
+      "use": "04E872",
+      "meaning": "Select $0D for horizontal movement."
+    },
+    {
+      "at": "04E87A",
+      "width": 3,
+      "bank": "02",
+      "target": "02D7F3",
+      "use": "04E879",
+      "meaning": "Integrate X."
+    },
+    {
+      "at": "04E87E",
+      "width": 3,
+      "bank": "04",
+      "target": "04C0F7",
+      "use": "04E87D",
+      "meaning": "Test terrain."
+    },
+    {
+      "at": "04E8B3",
+      "width": 3,
+      "bank": "04",
+      "target": "04B967",
+      "use": "04E8B2",
+      "meaning": "Select $0E."
+    },
+    {
+      "at": "04E8BA",
+      "width": 3,
+      "bank": "02",
+      "target": "02D812",
+      "use": "04E8B9",
+      "meaning": "Integrate Y."
+    },
+    {
+      "at": "04E9CB",
+      "width": 3,
+      "bank": "02",
+      "target": "02D8DE",
+      "use": "04E9CA",
+      "meaning": "Request one of eight projectile records."
+    },
+    {
+      "at": "04E8CE",
+      "width": 3,
+      "bank": "04",
+      "target": "04D6E0",
+      "use": "04E8CD",
+      "meaning": "Request the common impact effect."
+    },
+    {
+      "at": "04E8D9",
+      "width": 2,
+      "bank": "04",
+      "target": "04E8F8",
+      "use": "04E8D8",
+      "meaning": "Run the motion step directly."
+    },
+    {
+      "at": "04E8DC",
+      "width": 3,
+      "bank": "02",
+      "target": "02D636",
+      "use": "04E8DB",
+      "meaning": "Refresh display status."
+    },
+    {
+      "at": "04E8E4",
+      "width": 2,
+      "bank": "04",
+      "target": "04E9AD",
+      "use": "04E8E3",
+      "meaning": "Check the low-byte interval."
+    },
+    {
+      "at": "04E8E9",
+      "width": 3,
+      "bank": "04",
+      "target": "04CB74",
+      "use": "04E8E8",
+      "meaning": "Contact with negative result requests impact."
+    },
+    {
+      "at": "04E8EF",
+      "width": 3,
+      "bank": "04",
+      "target": "04CB31",
+      "use": "04E8EE",
+      "meaning": "A nonzero second result also requests impact."
+    },
+    {
+      "at": "04E8F5",
+      "width": 3,
+      "bank": "04",
+      "target": "04B94A",
+      "use": "04E8F4",
+      "meaning": "Advance the sequence on continuation."
+    },
+    {
+      "at": "04E8FB",
+      "width": 3,
+      "bank": "02",
+      "target": "02D78E",
+      "use": "04E8FA",
+      "meaning": "Move both coordinates first."
+    },
+    {
+      "at": "04E903",
+      "width": 3,
+      "bank": "04",
+      "target": "04C0F7",
+      "use": "04E902",
+      "meaning": "Test terrain."
+    },
+    {
+      "at": "04E90D",
+      "width": 3,
+      "bank": "04",
+      "target": "04D308",
+      "use": "04E90C",
+      "meaning": "Aim from this position toward the player."
+    },
+    {
+      "at": "04E92A",
+      "width": 3,
+      "bank": "04",
+      "target": "04D6E0",
+      "use": "04E929",
+      "meaning": "Request the impact effect on global state 4 or contact."
+    },
+    {
+      "at": "04E938",
+      "width": 3,
+      "bank": "02",
+      "target": "02D636",
+      "use": "04E937",
+      "meaning": "Refresh display status without the explicit zero check used by subtype 6."
+    },
+    {
+      "at": "04E93C",
+      "width": 2,
+      "bank": "04",
+      "target": "04E9AD",
+      "use": "04E93B",
+      "meaning": "Test the low-byte interval."
+    },
+    {
+      "at": "04E941",
+      "width": 3,
+      "bank": "04",
+      "target": "04CB74",
+      "use": "04E940",
+      "meaning": "Test contact and branch on negative."
+    },
+    {
+      "at": "04E947",
+      "width": 3,
+      "bank": "04",
+      "target": "04CB31",
+      "use": "04E946",
+      "meaning": "Test the second result and branch on nonzero."
+    },
+    {
+      "at": "04E94D",
+      "width": 3,
+      "bank": "04",
+      "target": "04B94A",
+      "use": "04E94C",
+      "meaning": "Advance the sequence."
+    },
+    {
+      "at": "04E950",
+      "width": 2,
+      "bank": "04",
+      "target": "04E954",
+      "use": "04E934",
+      "meaning": "Steer."
+    },
+    {
+      "at": "04E952",
+      "width": 2,
+      "bank": "04",
+      "target": "04E98F",
+      "use": "04E934",
+      "meaning": "Move twice as fast and test terrain."
+    },
+    {
+      "at": "04E957",
+      "width": 3,
+      "bank": "02",
+      "target": "02D78E",
+      "use": "04E956",
+      "meaning": "Integrate both axes before changing heading."
+    },
+    {
+      "at": "04E96C",
+      "width": 3,
+      "bank": "04",
+      "target": "04D308",
+      "use": "04E96B",
+      "meaning": "Compute a target heading from player position."
+    },
+    {
+      "at": "04E974",
+      "width": 2,
+      "bank": "04",
+      "target": "04EA13",
+      "use": "04E973",
+      "meaning": "On exact alignment load double velocity."
+    },
+    {
+      "at": "04E983",
+      "width": 3,
+      "bank": "02",
+      "target": "02E11F",
+      "use": "04E982",
+      "meaning": "Turn one heading step modulo 32."
+    },
+    {
+      "at": "04E989",
+      "width": 2,
+      "bank": "04",
+      "target": "04EA29",
+      "use": "04E988",
+      "meaning": "Load ordinary velocity after turning."
+    },
+    {
+      "at": "04E98C",
+      "width": 2,
+      "bank": "04",
+      "target": "04EA45",
+      "use": "04E98B",
+      "meaning": "Refresh orientation and sequence."
+    },
+    {
+      "at": "04E992",
+      "width": 2,
+      "bank": "04",
+      "target": "04EA13",
+      "use": "04E991",
+      "meaning": "Reload doubled velocity before each terminal move."
+    },
+    {
+      "at": "04E995",
+      "width": 3,
+      "bank": "02",
+      "target": "02D78E",
+      "use": "04E994",
+      "meaning": "Integrate both axes."
+    },
+    {
+      "at": "04E999",
+      "width": 3,
+      "bank": "04",
+      "target": "04C0F7",
+      "use": "04E998",
+      "meaning": "Check terrain."
+    },
+    {
+      "at": "04E9A1",
+      "width": 3,
+      "bank": "04",
+      "target": "04D6E0",
+      "use": "04E9A0",
+      "meaning": "On terrain contact request impact and mark for release. The caller still runs its post-step checks."
+    },
+    {
+      "at": "04EA16",
+      "width": 2,
+      "bank": "04",
+      "target": "04EA3D",
+      "use": "04EA15",
+      "meaning": "Compute the vector index."
+    },
+    {
+      "at": "04EA2C",
+      "width": 2,
+      "bank": "04",
+      "target": "04EA3D",
+      "use": "04EA2B",
+      "meaning": "Use the same index without doubling the values."
+    },
+    {
+      "at": "04EA81",
+      "width": 3,
+      "bank": "04",
+      "target": "04B967",
+      "use": "04EA80",
+      "meaning": "Select the new sequence."
+    },
+    {
+      "at": "80FAEB",
+      "width": 2,
+      "bank": "80",
+      "target": "80FCDD",
+      "use": "80DD24",
+      "meaning": "Actor $5E in the type 3 directory at $FA2F + $BC."
+    },
+    {
+      "at": "80FAED",
+      "width": 2,
+      "bank": "80",
+      "target": "80FCE2",
+      "use": "80DD24",
+      "meaning": "Actor $5F after the in-place transition."
+    },
+    {
+      "at": "80FCDE",
+      "width": 3,
+      "bank": "05",
+      "target": "05939E",
+      "use": "80FCDD",
+      "meaning": "Enter Sigma at $05:939E."
+    },
+    {
+      "at": "80FCE3",
+      "width": 3,
+      "bank": "05",
+      "target": "059904",
+      "use": "80FCE2",
+      "meaning": "Enter the converted actor at $05:9904."
+    },
+    {
+      "at": "059589",
+      "width": 3,
+      "bank": "04",
+      "target": "04B94A",
+      "use": "059588",
+      "meaning": "Advance the actor sequence."
+    },
+    {
+      "at": "059BB3",
+      "width": 3,
+      "bank": "04",
+      "target": "04B94A",
+      "use": "059BB2",
+      "meaning": "Advance the actor sequence."
+    },
+    {
+      "at": "0594A5",
+      "width": 2,
+      "bank": "05",
+      "target": "05985D",
+      "use": "0594A4",
+      "meaning": "Try subtype zero."
+    },
+    {
+      "at": "0595EA",
+      "width": 2,
+      "bank": "05",
+      "target": "05987F",
+      "use": "0595E9",
+      "meaning": "Try subtype 2."
+    },
+    {
+      "at": "0596A5",
+      "width": 2,
+      "bank": "05",
+      "target": "05986D",
+      "use": "0596A4",
+      "meaning": "Direct jump within the producer bank."
+    },
+    {
+      "at": "059860",
+      "width": 3,
+      "bank": "02",
+      "target": "02D8DE",
+      "use": "05985F",
+      "meaning": "Search for a projectile record."
+    },
+    {
+      "at": "059866",
+      "width": 2,
+      "bank": "05",
+      "target": "059899",
+      "use": "059865",
+      "meaning": "Initialize common fields on success."
+    },
+    {
+      "at": "059870",
+      "width": 3,
+      "bank": "02",
+      "target": "02D8DE",
+      "use": "05986F",
+      "meaning": "Search for a projectile record."
+    },
+    {
+      "at": "059876",
+      "width": 2,
+      "bank": "05",
+      "target": "059899",
+      "use": "059875",
+      "meaning": "Set common fields only on success."
+    },
+    {
+      "at": "059882",
+      "width": 3,
+      "bank": "02",
+      "target": "02D8DE",
+      "use": "059881",
+      "meaning": "Search for a projectile record."
+    },
+    {
+      "at": "059888",
+      "width": 2,
+      "bank": "05",
+      "target": "059899",
+      "use": "059887",
+      "meaning": "Initialize common fields."
+    },
+    {
+      "at": "059B5B",
+      "width": 2,
+      "bank": "05",
+      "target": "059F10",
+      "use": "059B5A",
+      "meaning": "Invoke the subtype 6 gate."
+    },
+    {
+      "at": "059D14",
+      "width": 2,
+      "bank": "05",
+      "target": "059EF9",
+      "use": "059D13",
+      "meaning": "Try subtype 8."
+    },
+    {
+      "at": "059D19",
+      "width": 2,
+      "bank": "05",
+      "target": "059EF9",
+      "use": "059D18",
+      "meaning": "Try the next index."
+    },
+    {
+      "at": "059D1E",
+      "width": 2,
+      "bank": "05",
+      "target": "059EF9",
+      "use": "059D1D",
+      "meaning": "Make the third attempt."
+    },
+    {
+      "at": "059D23",
+      "width": 2,
+      "bank": "05",
+      "target": "059EF9",
+      "use": "059D22",
+      "meaning": "Make the fourth attempt."
+    },
+    {
+      "at": "059D34",
+      "width": 2,
+      "bank": "05",
+      "target": "059EF9",
+      "use": "059D33",
+      "meaning": "Try one shot."
+    },
+    {
+      "at": "059EFC",
+      "width": 3,
+      "bank": "02",
+      "target": "02D8DE",
+      "use": "059EFB",
+      "meaning": "Search for a projectile record."
+    },
+    {
+      "at": "059F02",
+      "width": 2,
+      "bank": "05",
+      "target": "059F34",
+      "use": "059F01",
+      "meaning": "Initialize on success."
+    },
+    {
+      "at": "059F1A",
+      "width": 3,
+      "bank": "02",
+      "target": "02D8DE",
+      "use": "059F19",
+      "meaning": "Search for a projectile record."
+    },
+    {
+      "at": "059F20",
+      "width": 2,
+      "bank": "05",
+      "target": "059F34",
+      "use": "059F1F",
+      "meaning": "Set common fields on success."
+    },
+    {
+      "at": "04E4DB",
+      "width": 2,
+      "bank": "06",
+      "target": "06F115",
+      "use": "04E4DA",
+      "meaning": "Common redirect descriptor. Bank $06 inferred from shared layout."
+    },
+    {
+      "at": "04E53B",
+      "width": 2,
+      "bank": "06",
+      "target": "06F115",
+      "use": "04E53A",
+      "meaning": "Steering descriptor. Bank $06 inferred from shared layout."
+    },
+    {
+      "at": "04E70D",
+      "width": 2,
+      "bank": "06",
+      "target": "06F0ED",
+      "use": "04E70C",
+      "meaning": "Falling descriptor. Bank $06 inferred from shared layout."
+    },
+    {
+      "at": "04E85D",
+      "width": 2,
+      "bank": "06",
+      "target": "06F10B",
+      "use": "04E85C",
+      "meaning": "Sliding descriptor. Bank $06 inferred from shared layout."
+    },
+    {
+      "at": "04E8A6",
+      "width": 2,
+      "bank": "06",
+      "target": "06F0ED",
+      "use": "04E8A5",
+      "meaning": "Falling descriptor after a slide. Bank $06 inferred from shared layout."
+    },
+    {
+      "at": "04E475",
+      "width": 2,
+      "bank": "06",
+      "target": "06F12B",
+      "use": "04E474",
+      "meaning": "Six X words indexed by pattern and facing. Bank $06 inferred from shared layout."
+    },
+    {
+      "at": "04E47D",
+      "width": 2,
+      "bank": "06",
+      "target": "06F137",
+      "use": "04E47C",
+      "meaning": "Six corresponding Y words. Bank $06 inferred from shared layout."
+    },
+    {
+      "at": "04E4C9",
+      "width": 2,
+      "bank": "06",
+      "target": "06F143",
+      "use": "04E4C8",
+      "meaning": "Four X and Y byte pairs with stride two. Bank $06 inferred from shared layout."
+    },
+    {
+      "at": "04E514",
+      "width": 2,
+      "bank": "06",
+      "target": "06F14B",
+      "use": "04E513",
+      "meaning": "Four steering spawn displacement pairs. Bank $06 inferred from shared layout."
+    },
+    {
+      "at": "04E527",
+      "width": 2,
+      "bank": "06",
+      "target": "06F153",
+      "use": "04E526",
+      "meaning": "Heading bytes 1, 2, 1, 2. Bank $06 inferred from shared layout."
+    },
+    {
+      "at": "04E531",
+      "width": 2,
+      "bank": "06",
+      "target": "06E18E",
+      "use": "04E530",
+      "meaning": "Velocity X at stride four. The Y word follows at +2. Bank $06 inferred from shared layout."
+    },
+    {
+      "at": "04E5F9",
+      "width": 2,
+      "bank": "06",
+      "target": "06F19B",
+      "use": "04E5F8",
+      "meaning": "Variant zero X stream with 52 entries before zero. Bank $06 inferred from shared layout."
+    },
+    {
+      "at": "04E609",
+      "width": 2,
+      "bank": "06",
+      "target": "06F205",
+      "use": "04E608",
+      "meaning": "Variant one X stream with 112 entries before zero. Bank $06 inferred from shared layout."
+    },
+    {
+      "at": "04E745",
+      "width": 2,
+      "bank": "06",
+      "target": "06F11F",
+      "use": "04E744",
+      "meaning": "Vertical diversion velocity words indexed by twice the launch pattern. Bank $06 inferred from shared layout."
+    },
+    {
+      "at": "04EA7E",
+      "width": 2,
+      "bank": "06",
+      "target": "06F157",
+      "use": "04EA7D",
+      "meaning": "Eight selector bytes indexed by heading bits 1 to 3. Bank $06 inferred from shared layout."
+    }
+  ],
+  "gaps": [
+    "Absolute data references use the inferred $06 data bank based on the shared X3 descriptor and vector layout and the supplied table contents. The complete DBR setup chain was not traced.",
+    "Only the actor dispatch, selected producers and shared state writes are shown. Full actor path reachability, shared reaction handlers, collision outcomes and clock alignment require more work.",
+    "No runtime replay verified slot pressure, update order of newly created copies or actual visibility. No direct stage placement is assigned to this projectile pool."
+  ]
+}

@@ -1,0 +1,1844 @@
+{
+  "id": "x3-actor-0a",
+  "game": "X3",
+  "title": "Carry Arm transport, attachment and projectile handoff in the $FA2F actor pool",
+  "summary": "The X3 type 3 dispatch selects ID $0A at $80FA43. Across 1,637 placement tuples there are zero direct matches. The 54 occurrences of ID $0A in type 0 belong to another dispatch. Stage $01 event 76 at (5008,1408) has type 3 ID $0F parameter 0. Its timed handler can seed type 3 ID $0A parameter 0. That carrier allocates another type 3 ID $0A with parameter 2, then small object $04 and projectile $0C. Its attachment coordinates release by setting a bit in the carrier. The projectile reads that shared byte independently. This adds three allocation gates and a pre-release collision call path to check in XSharp where the payload models linked parts together.",
+  "sources": [
+    "docs/enemies/native/review/X3-CarryArm.md",
+    "XSharp.Enemies.X3/Enemies/Functional/CarryArm.cs",
+    "XSharp.Enemies.X3/Enemies/Functional/CarryArmArena.cs",
+    "XSharp.Enemies.X3/Enemies/Functional/CarryArmPayload.cs",
+    "XSharp.Tests/X3CarryArmReviewTests.cs",
+    "EnemyExtractor/RomImage.cs"
+  ],
+  "gaps": [
+    "$079EFC can branch to $079F4B after REP #$30 with M16. The annotated immediate at $079F4B applies to the two later M8 failures only. Whether exhaustion of the first allocation is reachable and what happens on that width-sensitive path need a trace. Neither later branch explicitly undoes prior reservations here.",
+    "The pre-release projectile reaches both collision helpers. Actual response depends on their gates and other slot state. Compare with XSharp contact suppression and HitResponse before concluding that a player or projectile can register damage.",
+    "No dynamic evidence for update order across pools, active-slot reuse, helper clobbers outside the observed width contracts, exact movement rounding, marker timing, effect children or the full cleanup chain. The slot scan establishes a caller without proving all possible callers."
+  ],
+  "pointers": [
+    {
+      "at": "04F800",
+      "use": "04F7FF",
+      "width": 3,
+      "bank": "04",
+      "target": "04B967",
+      "meaning": "Start sequence 2."
+    },
+    {
+      "at": "04F869",
+      "use": "04F868",
+      "width": 3,
+      "bank": "04",
+      "target": "04CB31",
+      "meaning": "Player contact pass even from the no-signal branch."
+    },
+    {
+      "at": "04F86D",
+      "use": "04F86C",
+      "width": 3,
+      "bank": "04",
+      "target": "04CB74",
+      "meaning": "Weapon pass."
+    },
+    {
+      "at": "04F8DB",
+      "use": "04F8DA",
+      "width": 3,
+      "bank": "02",
+      "target": "02D933",
+      "meaning": "Projectile cleanup."
+    },
+    {
+      "at": "079ED1",
+      "use": "079ED0",
+      "width": 3,
+      "bank": "02",
+      "target": "02E15C",
+      "meaning": "Read the normal actor record. ID $0A selects $06E2BB with contact 2 and HP 18."
+    },
+    {
+      "at": "079EE7",
+      "use": "079EE6",
+      "width": 3,
+      "bank": "04",
+      "target": "04B967",
+      "meaning": "Initialize sequence 1."
+    },
+    {
+      "at": "079EEB",
+      "use": "079EEA",
+      "width": 2,
+      "bank": "07",
+      "target": "079FA4",
+      "meaning": "Pick target and motion before pool requests."
+    },
+    {
+      "at": "079EF7",
+      "use": "079EF6",
+      "width": 3,
+      "bank": "02",
+      "target": "02D8A7",
+      "meaning": "Request a second normal actor. Returns M8 X16."
+    },
+    {
+      "at": "079F19",
+      "use": "079F18",
+      "width": 2,
+      "bank": "07",
+      "target": "079F6B",
+      "meaning": "Clone the actor ID into the linked slot."
+    },
+    {
+      "at": "079F1C",
+      "use": "079F1B",
+      "width": 3,
+      "bank": "02",
+      "target": "02D859",
+      "meaning": "Search $1818 to $1D18 exclusive by $20. Returns M8 X16."
+    },
+    {
+      "at": "079F26",
+      "use": "079F25",
+      "width": 2,
+      "bank": "07",
+      "target": "079F6B",
+      "meaning": "Initialize small slot with ID 4."
+    },
+    {
+      "at": "079F29",
+      "use": "079F28",
+      "width": 3,
+      "bank": "02",
+      "target": "02D8DE",
+      "meaning": "Search eight projectile records at $1318 with stride $40. Returns M8 X16."
+    },
+    {
+      "at": "079F3B",
+      "use": "079F3A",
+      "width": 2,
+      "bank": "07",
+      "target": "079F6B",
+      "meaning": "Initialize projectile $0C."
+    },
+    {
+      "at": "079F59",
+      "use": "079F58",
+      "width": 3,
+      "bank": "04",
+      "target": "04B967",
+      "meaning": "Initialize sequence 8."
+    },
+    {
+      "at": "079FC5",
+      "use": "079FC4",
+      "width": 3,
+      "bank": "04",
+      "target": "04BE35",
+      "meaning": "Draw random value before allocation. Low byte offsets camera X."
+    },
+    {
+      "at": "079FE1",
+      "use": "079FE0",
+      "width": 3,
+      "bank": "04",
+      "target": "04D323",
+      "meaning": "Compute direction from source and target scratch words."
+    },
+    {
+      "at": "07A00A",
+      "use": "07A009",
+      "width": 3,
+      "bank": "02",
+      "target": "02DB3F",
+      "meaning": "Negative +$33 or expired +$30 takes the external transition."
+    },
+    {
+      "at": "07A01A",
+      "use": "07A019",
+      "width": 3,
+      "bank": "02",
+      "target": "02DDF6",
+      "meaning": "Parameter zero takes the external handler."
+    },
+    {
+      "at": "07A040",
+      "use": "07A03F",
+      "width": 3,
+      "bank": "02",
+      "target": "02D78E",
+      "meaning": "Integrate motion."
+    },
+    {
+      "at": "07A044",
+      "use": "07A043",
+      "width": 3,
+      "bank": "04",
+      "target": "04B94A",
+      "meaning": "Advance sequence."
+    },
+    {
+      "at": "07A048",
+      "use": "07A047",
+      "width": 2,
+      "bank": "07",
+      "target": "07A1EF",
+      "meaning": "Test combat before height."
+    },
+    {
+      "at": "07A055",
+      "use": "07A054",
+      "width": 2,
+      "bank": "07",
+      "target": "07A100",
+      "meaning": "Stay in approach while Y minus threshold has its sign bit set."
+    },
+    {
+      "at": "07A08A",
+      "use": "07A089",
+      "width": 3,
+      "bank": "04",
+      "target": "04B94A",
+      "meaning": "Advance sequence. Reached with M16 on mismatch or M8 after the state increment."
+    },
+    {
+      "at": "07A0A1",
+      "use": "07A0A0",
+      "width": 3,
+      "bank": "04",
+      "target": "04B94A",
+      "meaning": "Advance sequence on both comparison outcomes. M width may differ on match."
+    },
+    {
+      "at": "07A0A8",
+      "use": "07A0A7",
+      "width": 3,
+      "bank": "04",
+      "target": "04B94A",
+      "meaning": "Advance sequence before combat and the countdown."
+    },
+    {
+      "at": "07A0E5",
+      "use": "07A0E4",
+      "width": 3,
+      "bank": "04",
+      "target": "04B94A",
+      "meaning": "Advance sequence and return to the common draw."
+    },
+    {
+      "at": "07A0EB",
+      "use": "07A0EA",
+      "width": 3,
+      "bank": "02",
+      "target": "02D78E",
+      "meaning": "Integrate reversed velocity and test bounds before combat."
+    },
+    {
+      "at": "07A0EF",
+      "use": "07A0EE",
+      "width": 3,
+      "bank": "02",
+      "target": "02D58A",
+      "meaning": "Carry set takes the departure cleanup."
+    },
+    {
+      "at": "07A0F9",
+      "use": "07A0F8",
+      "width": 2,
+      "bank": "07",
+      "target": "07A1EF",
+      "meaning": "Onscreen combat, carry set takes $A064."
+    },
+    {
+      "at": "07A103",
+      "use": "07A102",
+      "width": 3,
+      "bank": "02",
+      "target": "02D636",
+      "meaning": "Tail to the shared submission routine after normalizing widths."
+    },
+    {
+      "at": "07A15D",
+      "use": "07A15C",
+      "width": 2,
+      "bank": "07",
+      "target": "07A1EF",
+      "meaning": "Test combat before checking the carrier request."
+    },
+    {
+      "at": "07A174",
+      "use": "07A173",
+      "width": 3,
+      "bank": "04",
+      "target": "04B94A",
+      "meaning": "Advance sequence on the transition."
+    },
+    {
+      "at": "07A178",
+      "use": "07A177",
+      "width": 2,
+      "bank": "07",
+      "target": "07A20C",
+      "meaning": "Update payload position unless disconnected. Returns M8 X8."
+    },
+    {
+      "at": "07A17B",
+      "use": "07A17A",
+      "width": 3,
+      "bank": "02",
+      "target": "02D636",
+      "meaning": "Draw attachment."
+    },
+    {
+      "at": "07A191",
+      "use": "07A190",
+      "width": 3,
+      "bank": "04",
+      "target": "04B967",
+      "meaning": "Initialize sequence 2."
+    },
+    {
+      "at": "07A19A",
+      "use": "07A199",
+      "width": 3,
+      "bank": "02",
+      "target": "02DED5",
+      "meaning": "First paired effect request."
+    },
+    {
+      "at": "07A1A1",
+      "use": "07A1A0",
+      "width": 3,
+      "bank": "02",
+      "target": "02DED5",
+      "meaning": "Second paired effect request."
+    },
+    {
+      "at": "07A1A7",
+      "use": "07A1A6",
+      "width": 2,
+      "bank": "07",
+      "target": "07A254",
+      "meaning": "Local fragment helper."
+    },
+    {
+      "at": "07A1AB",
+      "use": "07A1AA",
+      "width": 2,
+      "bank": "07",
+      "target": "07A20C",
+      "meaning": "Recheck payload connection."
+    },
+    {
+      "at": "07A1AE",
+      "use": "07A1AD",
+      "width": 2,
+      "bank": "07",
+      "target": "07A1EF",
+      "meaning": "Process combat before testing the marker."
+    },
+    {
+      "at": "07A1C7",
+      "use": "07A1C6",
+      "width": 2,
+      "bank": "07",
+      "target": "07A1EF",
+      "meaning": "Combat can still reach the destruction path."
+    },
+    {
+      "at": "07A1E4",
+      "use": "07A1E3",
+      "width": 3,
+      "bank": "04",
+      "target": "04B94A",
+      "meaning": "Advance sequence before drawing."
+    },
+    {
+      "at": "07A1EC",
+      "use": "07A1EB",
+      "width": 3,
+      "bank": "02",
+      "target": "02D636",
+      "meaning": "Submit without a new combat call."
+    },
+    {
+      "at": "07A1F3",
+      "use": "07A1F2",
+      "width": 3,
+      "bank": "04",
+      "target": "04CB31",
+      "meaning": "Player contact pass."
+    },
+    {
+      "at": "07A1F7",
+      "use": "07A1F6",
+      "width": 3,
+      "bank": "04",
+      "target": "04CB74",
+      "meaning": "Weapon pass."
+    },
+    {
+      "at": "07A291",
+      "use": "07A290",
+      "width": 2,
+      "bank": "07",
+      "target": "07A275",
+      "meaning": "First effect for parameter zero."
+    },
+    {
+      "at": "07A294",
+      "use": "07A293",
+      "width": 2,
+      "bank": "07",
+      "target": "07A22D",
+      "meaning": "Second effect."
+    },
+    {
+      "at": "07A2A0",
+      "use": "07A29F",
+      "width": 3,
+      "bank": "02",
+      "target": "02D928",
+      "meaning": "Exit via the shared cleanup routine."
+    },
+    {
+      "at": "07B18A",
+      "use": "07B189",
+      "width": 2,
+      "bank": "07",
+      "target": "07B417",
+      "meaning": "Separate projectile check."
+    },
+    {
+      "at": "07B1AA",
+      "use": "07B1A9",
+      "width": 2,
+      "bank": "07",
+      "target": "07B3EE",
+      "meaning": "Mask 3 selects the other object."
+    },
+    {
+      "at": "07B1B9",
+      "use": "07B1B8",
+      "width": 2,
+      "bank": "07",
+      "target": "07B399",
+      "meaning": "Mask 0, 1 or 2 attempts a carrier."
+    },
+    {
+      "at": "07B39A",
+      "use": "07B399",
+      "width": 3,
+      "bank": "02",
+      "target": "02D8A7",
+      "meaning": "Search 15 slots at $0D18 up to $10D8 exclusive, stride $40. Result M8 X16."
+    },
+    {
+      "at": "80FB3A",
+      "use": "80FB39",
+      "width": 3,
+      "bank": "07",
+      "target": "079EB6",
+      "meaning": "Long call to the shared carrier and attachment controller."
+    },
+    {
+      "at": "80FB53",
+      "use": "80FB52",
+      "width": 3,
+      "bank": "07",
+      "target": "07B030",
+      "meaning": "Arena entry from the same table."
+    },
+    {
+      "at": "80FA43",
+      "use": "80DD24",
+      "width": 2,
+      "bank": "80",
+      "target": "80FB39",
+      "meaning": "Type 3 ID $0A, base $FA2F plus twice the ID."
+    },
+    {
+      "at": "80FA4D",
+      "use": "80DD24",
+      "width": 2,
+      "bank": "80",
+      "target": "80FB52",
+      "meaning": "Type 3 ID $0F, the arena controller."
+    },
+    {
+      "at": "07B037",
+      "use": "07B032",
+      "width": 2,
+      "bank": "07",
+      "target": "07B081",
+      "meaning": "Arena phase 2."
+    },
+    {
+      "at": "07B092",
+      "use": "07B083",
+      "width": 2,
+      "bank": "07",
+      "target": "07B17D",
+      "meaning": "Timed arena state $0C."
+    },
+    {
+      "at": "079EBB",
+      "use": "079EB8",
+      "width": 2,
+      "bank": "07",
+      "target": "079EC7",
+      "meaning": "Phase $00, Initialization by parameter"
+    },
+    {
+      "at": "079EBD",
+      "use": "079EB8",
+      "width": 2,
+      "bank": "07",
+      "target": "07A021",
+      "meaning": "Phase $02, Active role dispatch"
+    },
+    {
+      "at": "079EBF",
+      "use": "079EB8",
+      "width": 2,
+      "bank": "07",
+      "target": "07A288",
+      "meaning": "Phase $04, First retirement tick"
+    },
+    {
+      "at": "079EC1",
+      "use": "079EB8",
+      "width": 2,
+      "bank": "07",
+      "target": "079FFB",
+      "meaning": "Phase $06, Parameter-sensitive phase 6"
+    },
+    {
+      "at": "079EC3",
+      "use": "079EB8",
+      "width": 2,
+      "bank": "07",
+      "target": "07A00D",
+      "meaning": "Phase $08, Resume active phase"
+    },
+    {
+      "at": "079EC5",
+      "use": "079EB8",
+      "width": 2,
+      "bank": "07",
+      "target": "07A015",
+      "meaning": "Phase $0A, Phase $0A routing"
+    },
+    {
+      "at": "079ECC",
+      "use": "079EC9",
+      "width": 2,
+      "bank": "07",
+      "target": "079ED0",
+      "meaning": "Parameter $00, Carrier initialization"
+    },
+    {
+      "at": "079ECE",
+      "use": "079EC9",
+      "width": 2,
+      "bank": "07",
+      "target": "079F52",
+      "meaning": "Parameter $02, Attachment initialization"
+    },
+    {
+      "at": "07A026",
+      "use": "07A023",
+      "width": 2,
+      "bank": "07",
+      "target": "07A02A",
+      "meaning": "Role $00, Carrier step selection"
+    },
+    {
+      "at": "07A028",
+      "use": "07A023",
+      "width": 2,
+      "bank": "07",
+      "target": "07A113",
+      "meaning": "Role $02, Attachment tracking"
+    },
+    {
+      "at": "07A033",
+      "use": "07A030",
+      "width": 2,
+      "bank": "07",
+      "target": "07A03F",
+      "meaning": "Carrier step $00, Approach"
+    },
+    {
+      "at": "07A035",
+      "use": "07A030",
+      "width": 2,
+      "bank": "07",
+      "target": "07A06F",
+      "meaning": "Carrier step $02, Center horizontally"
+    },
+    {
+      "at": "07A037",
+      "use": "07A030",
+      "width": 2,
+      "bank": "07",
+      "target": "07A090",
+      "meaning": "Carrier step $04, Lower toward bay"
+    },
+    {
+      "at": "07A039",
+      "use": "07A030",
+      "width": 2,
+      "bank": "07",
+      "target": "07A0A7",
+      "meaning": "Carrier step $06, Hold in bay"
+    },
+    {
+      "at": "07A03B",
+      "use": "07A030",
+      "width": 2,
+      "bank": "07",
+      "target": "07A0C4",
+      "meaning": "Carrier step $08, Lift and reverse"
+    },
+    {
+      "at": "07A03D",
+      "use": "07A030",
+      "width": 2,
+      "bank": "07",
+      "target": "07A0EA",
+      "meaning": "Carrier step $0A, Depart"
+    },
+    {
+      "at": "07A150",
+      "use": "07A144",
+      "width": 2,
+      "bank": "07",
+      "target": "07A15A",
+      "meaning": "Attachment step $00, Wait for release"
+    },
+    {
+      "at": "07A152",
+      "use": "07A144",
+      "width": 2,
+      "bank": "07",
+      "target": "07A1AA",
+      "meaning": "Attachment step $02, Release transition"
+    },
+    {
+      "at": "07A154",
+      "use": "07A144",
+      "width": 2,
+      "bank": "07",
+      "target": "07A1C6",
+      "meaning": "Attachment step $04, After release"
+    },
+    {
+      "at": "07A156",
+      "use": "07A144",
+      "width": 2,
+      "bank": "07",
+      "target": "07A1CF",
+      "meaning": "Attachment step $06, Destruction marker"
+    },
+    {
+      "at": "07A158",
+      "use": "07A144",
+      "width": 2,
+      "bank": "07",
+      "target": "07A1EB",
+      "meaning": "Attachment step $08, Terminal attachment step"
+    }
+  ],
+  "fields": [
+    {
+      "base": "Arena direct page",
+      "offset": "+$36",
+      "size": 1,
+      "meaning": "Byte cadence. Spawn at zero, then increment every timed tick, including failed attempts.",
+      "refs": [
+        "07B198",
+        "07B1B0",
+        "07B1BB"
+      ]
+    },
+    {
+      "base": "Arena direct page",
+      "offset": "+$38",
+      "size": 2,
+      "meaning": "Remaining timed window in ticks, checked before decrement.",
+      "refs": [
+        "07B17F",
+        "07B183"
+      ]
+    },
+    {
+      "base": "Actor direct page",
+      "offset": "+$01",
+      "size": 1,
+      "meaning": "Phase byte, used directly as a byte offset into the six-word table.",
+      "refs": [
+        "079EB6",
+        "079F60",
+        "07A10C"
+      ]
+    },
+    {
+      "base": "Actor direct page",
+      "offset": "+$02",
+      "size": 1,
+      "meaning": "Live role 0 or 2, reused for cleanup progress.",
+      "refs": [
+        "079F46",
+        "079F66",
+        "07A021",
+        "07A110",
+        "07A296"
+      ]
+    },
+    {
+      "base": "Actor direct page",
+      "offset": "+$03",
+      "size": 1,
+      "meaning": "Even byte offset into the role-specific step table.",
+      "refs": [
+        "079F48",
+        "07A059",
+        "07A085",
+        "07A09C",
+        "07A0BE",
+        "07A0CE",
+        "07A16F",
+        "07A18C"
+      ]
+    },
+    {
+      "base": "Actor direct page",
+      "offset": "+$05",
+      "size": 2,
+      "meaning": "Integer X. Center by one unit per step. Copy to the attachment and projectile.",
+      "refs": [
+        "079FCF",
+        "07A077",
+        "07A07B",
+        "07A11F",
+        "07A21C"
+      ]
+    },
+    {
+      "base": "Actor direct page",
+      "offset": "+$08",
+      "size": 2,
+      "meaning": "Integer Y. Attachment adds 24 and projectile adds 42 more.",
+      "refs": [
+        "079FDB",
+        "07A092",
+        "07A0C6",
+        "07A128",
+        "07A221"
+      ]
+    },
+    {
+      "base": "Actor direct page",
+      "offset": "+$0A",
+      "size": 1,
+      "meaning": "Type 3 ID, used by both roles.",
+      "refs": [
+        "80DD20",
+        "079F13"
+      ]
+    },
+    {
+      "base": "Actor direct page",
+      "offset": "+$0B",
+      "size": 1,
+      "meaning": "Even initialization parameter, distinct from the mutable role byte.",
+      "refs": [
+        "079F44",
+        "079F64",
+        "079F73",
+        "07A015",
+        "07A28C"
+      ]
+    },
+    {
+      "base": "Actor direct page",
+      "offset": "+$0F",
+      "size": 1,
+      "meaning": "Sign bit tested during attachment sequence transitions.",
+      "refs": [
+        "07A1B2",
+        "07A1CF"
+      ]
+    },
+    {
+      "base": "Actor direct page",
+      "offset": "+$11",
+      "size": 1,
+      "meaning": "Flags inherited by children. Bits $0E can be cleared after combat.",
+      "refs": [
+        "079ED6",
+        "079F7E",
+        "07A12F",
+        "07A202"
+      ]
+    },
+    {
+      "base": "Actor direct page",
+      "offset": "+$20",
+      "size": 2,
+      "meaning": "Hitbox offset, $BD0B on carrier and $BD0F on attachment.",
+      "refs": [
+        "079EF2",
+        "07A118"
+      ]
+    },
+    {
+      "base": "Actor direct page",
+      "offset": "+$26",
+      "size": 1,
+      "meaning": "Contact copied to attachment and projectile.",
+      "refs": [
+        "079F0E",
+        "079F33"
+      ]
+    },
+    {
+      "base": "Actor direct page",
+      "offset": "+$27",
+      "size": 1,
+      "meaning": "HP copied into both combat records.",
+      "refs": [
+        "079F09",
+        "079F2E"
+      ]
+    },
+    {
+      "base": "Actor direct page",
+      "offset": "+$28",
+      "size": 1,
+      "meaning": "Additional combat byte copied to attachment then cleared in its initialization.",
+      "refs": [
+        "079F01",
+        "079F54"
+      ]
+    },
+    {
+      "base": "Carrier direct page",
+      "offset": "+$1A",
+      "size": 2,
+      "meaning": "Horizontal velocity word, negated on departure.",
+      "refs": [
+        "079FEB",
+        "07A0D4",
+        "07A0DA"
+      ]
+    },
+    {
+      "base": "Carrier direct page",
+      "offset": "+$1C",
+      "size": 2,
+      "meaning": "Vertical velocity word, also negated.",
+      "refs": [
+        "079FF1",
+        "07A0DC",
+        "07A0E2"
+      ]
+    },
+    {
+      "base": "Carrier direct page",
+      "offset": "+$1F",
+      "size": 1,
+      "meaning": "Reservation bit 1 or 2, mirrored by the projectile.",
+      "refs": [
+        "079FAD",
+        "04F80F"
+      ]
+    },
+    {
+      "base": "Carrier direct page",
+      "offset": "+$34",
+      "size": 1,
+      "meaning": "Dwell 60 ticks then lift 16 ticks, both predecremented.",
+      "refs": [
+        "07A05F",
+        "07A0B0",
+        "07A0BC",
+        "07A0CA"
+      ]
+    },
+    {
+      "base": "Carrier direct page",
+      "offset": "+$35",
+      "size": 1,
+      "meaning": "Shared signals. Bit $01 departure, $10 release request, $20 acknowledged, $40 attachment destruction, $80 carrier destruction. Mask $28 stops position copying.",
+      "refs": [
+        "079EE2",
+        "07A0B8",
+        "07A108",
+        "07A163",
+        "07A16C",
+        "07A187",
+        "07A210",
+        "04F845"
+      ]
+    },
+    {
+      "base": "Carrier direct page",
+      "offset": "+$36",
+      "size": 2,
+      "meaning": "Attachment slot address, stored on successful allocation.",
+      "refs": [
+        "079EFF"
+      ]
+    },
+    {
+      "base": "Carrier direct page",
+      "offset": "+$38",
+      "size": 2,
+      "meaning": "Projectile slot address. Read through the carrier link when copying position.",
+      "refs": [
+        "079F40",
+        "07A217"
+      ]
+    },
+    {
+      "base": "Carrier direct page",
+      "offset": "+$3A",
+      "size": 2,
+      "meaning": "Bay X word from two-entry table.",
+      "refs": [
+        "079FB7",
+        "07A073",
+        "07A07F"
+      ]
+    },
+    {
+      "base": "Carrier direct page",
+      "offset": "+$3C",
+      "size": 2,
+      "meaning": "Bay Y word $0546.",
+      "refs": [
+        "079FBF",
+        "07A096"
+      ]
+    },
+    {
+      "base": "Carrier direct page",
+      "offset": "+$3E",
+      "size": 2,
+      "meaning": "Approach Y threshold $0510.",
+      "refs": [
+        "079FF6",
+        "07A050"
+      ]
+    },
+    {
+      "base": "Allocated child slot",
+      "offset": "+$00",
+      "size": 1,
+      "meaning": "Activation byte incremented after writing ID and parameter.",
+      "refs": [
+        "079F7B"
+      ]
+    },
+    {
+      "base": "Allocated child slot",
+      "offset": "+$0A",
+      "size": 1,
+      "meaning": "Pool-specific ID. Actor $0A, small object $04 or projectile $0C.",
+      "refs": [
+        "079F70"
+      ]
+    },
+    {
+      "base": "Allocated child slot",
+      "offset": "+$0B",
+      "size": 1,
+      "meaning": "Inherited parameter plus two.",
+      "refs": [
+        "079F78"
+      ]
+    },
+    {
+      "base": "Allocated child slot",
+      "offset": "+$1A",
+      "size": 2,
+      "meaning": "Parent direct page saved from TDC. This field replaces velocity in the attachment role.",
+      "refs": [
+        "079F9F",
+        "07A11A",
+        "07A20E",
+        "04F80D"
+      ]
+    },
+    {
+      "base": "Projectile direct page",
+      "offset": "+$1F",
+      "size": 1,
+      "meaning": "Bay mask retained through retirement for TRB.",
+      "refs": [
+        "04F812",
+        "04F8D5"
+      ]
+    },
+    {
+      "base": "Projectile direct page",
+      "offset": "+$28",
+      "size": 1,
+      "meaning": "Allocator sets 3. Initialization saves it and clears this byte.",
+      "refs": [
+        "02D8FC",
+        "04F7F3",
+        "04F7F7"
+      ]
+    },
+    {
+      "base": "Projectile direct page",
+      "offset": "+$37",
+      "size": 1,
+      "meaning": "Saved initial +$28.",
+      "refs": [
+        "04F7F5"
+      ]
+    },
+    {
+      "base": "WRAM",
+      "offset": "+$1F54",
+      "size": 1,
+      "meaning": "Shared reservation byte. Low two bits track bays and bit 2 gates other arena work.",
+      "refs": [
+        "07B19C",
+        "079FA6",
+        "04F814",
+        "04F8D7"
+      ]
+    }
+  ],
+  "blocks": [
+    {
+      "at": "02D8F8",
+      "count": 5,
+      "m": 16,
+      "x": 16,
+      "role": "Projectile allocation success",
+      "notes": {
+        "02D8FC": "Seed +$28 with 3.",
+        "02D8FF": "Return M8 X16 with Z set."
+      }
+    },
+    {
+      "at": "04F7F3",
+      "count": 11,
+      "m": 8,
+      "x": 8,
+      "role": "Projectile field initialization",
+      "notes": {
+        "04F7F5": "Cache +$28 at +$37.",
+        "04F7F7": "Clear +$28. The contact byte at +$26 is distinct.",
+        "04F7FF": "Start sequence 2."
+      }
+    },
+    {
+      "at": "04F80B",
+      "count": 6,
+      "m": 8,
+      "x": 8,
+      "role": "Projectile reservation",
+      "notes": {
+        "04F80D": "Obtain carrier link.",
+        "04F812": "Cache the bay bit and set it in the shared occupancy mask."
+      }
+    },
+    {
+      "at": "04F841",
+      "count": 11,
+      "m": 8,
+      "x": 8,
+      "role": "Projectile signal priority",
+      "notes": {
+        "04F845": "Read carrier signals.",
+        "04F84A": "Acknowledgement $20 wins over $C0 destruction and bit 0 departure.",
+        "04F852": "Zero signals still route to collision.",
+        "04F854": "Departure selects role 1 for cleanup."
+      }
+    },
+    {
+      "at": "04F858",
+      "count": 4,
+      "m": 8,
+      "x": 16,
+      "role": "Projectile retirement",
+      "notes": {
+        "04F858": "Clear role on the $C0 path.",
+        "04F85C": "Phase 4 on departure or destruction."
+      }
+    },
+    {
+      "at": "04F85F",
+      "count": 3,
+      "m": 8,
+      "x": 16,
+      "role": "Projectile release",
+      "notes": {
+        "04F85F": "Increment twice before the combat jump."
+      }
+    },
+    {
+      "at": "04F866",
+      "count": 9,
+      "m": 8,
+      "x": 16,
+      "role": "Projectile combat",
+      "notes": {
+        "04F868": "Player contact pass even from the no-signal branch.",
+        "04F86C": "Weapon pass.",
+        "04F870": "Zero bypasses destruction. Overflow or a negative result takes the other path."
+      }
+    },
+    {
+      "at": "04F8D5",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Free the bay",
+      "notes": {
+        "04F8D7": "Clear the cached reservation bits.",
+        "04F8DA": "Projectile cleanup."
+      }
+    },
+    {
+      "at": "079EB6",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Shared phase dispatch",
+      "notes": {
+        "079EB6": "Phase already counts bytes.",
+        "079EB8": "Six program-bank words, no local range guard."
+      }
+    },
+    {
+      "at": "079EC7",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Initialization by parameter",
+      "notes": {
+        "079EC9": "Two words at $9ECC for 0 and 2."
+      }
+    },
+    {
+      "at": "079ED0",
+      "count": 17,
+      "m": 8,
+      "x": 8,
+      "role": "Carrier initialization",
+      "notes": {
+        "079ED0": "Read the normal actor record. ID $0A selects $06E2BB with contact 2 and HP 18.",
+        "079ED6": "Set bits $30 and cache the result twice.",
+        "079EE2": "Reset carrier signals.",
+        "079EE6": "Initialize sequence 1.",
+        "079EEA": "Pick target and motion before pool requests.",
+        "079EF2": "Install $BD0B hitbox offset.",
+        "079EF6": "Request a second normal actor. Returns M8 X16."
+      }
+    },
+    {
+      "at": "079EFA",
+      "count": 15,
+      "m": 8,
+      "x": 16,
+      "role": "Attachment reservation",
+      "notes": {
+        "079EFC": "Z clear reaches the common address with M16. See width caveat.",
+        "079EFF": "Save actor slot address.",
+        "079F06": "Zero-extend the byte at +$28 before overlapping word copies of +$27 and +$26.",
+        "079F18": "Clone the actor ID into the linked slot.",
+        "079F1B": "Search $1818 to $1D18 exclusive by $20. Returns M8 X16."
+      }
+    },
+    {
+      "at": "079F1F",
+      "count": 20,
+      "m": 8,
+      "x": 16,
+      "role": "Small object and projectile setup",
+      "notes": {
+        "079F1F": "No small slot enters M8 failure.",
+        "079F25": "Initialize small slot with ID 4.",
+        "079F28": "Search eight projectile records at $1318 with stride $40. Returns M8 X16.",
+        "079F2C": "No projectile enters M8 failure.",
+        "079F30": "Copy HP.",
+        "079F35": "Copy contact byte.",
+        "079F3A": "Initialize projectile $0C.",
+        "079F40": "Save its address for indirect attachment access.",
+        "079F48": "Begin step zero."
+      }
+    },
+    {
+      "at": "079F4B",
+      "count": 4,
+      "m": 8,
+      "x": 16,
+      "role": "Later allocation failures",
+      "notes": {
+        "079F4B": "M8 paths choose phase 4 and increment the role byte. No rollback here."
+      }
+    },
+    {
+      "at": "079F52",
+      "count": 12,
+      "m": 8,
+      "x": 8,
+      "role": "Attachment initialization",
+      "notes": {
+        "079F54": "Clear child +$28.",
+        "079F58": "Initialize sequence 8.",
+        "079F60": "Enter phase 2.",
+        "079F66": "Parameter 2 becomes the live role."
+      }
+    },
+    {
+      "at": "079F6B",
+      "count": 25,
+      "m": 16,
+      "x": 16,
+      "role": "Shared child setup",
+      "notes": {
+        "079F6B": "Save caller widths. First call M16 X16, later calls M8 X16.",
+        "079F70": "Byte ID is local to the selected pool.",
+        "079F76": "Child parameter is carrier parameter plus 2.",
+        "079F7B": "Activate after assigning identity.",
+        "079F80": "Copy display state and three related attributes.",
+        "079F96": "Copy integer X and Y only.",
+        "079F9F": "Save the carrier direct page as a word backlink."
+      }
+    },
+    {
+      "at": "079FA3",
+      "count": 1,
+      "m": 16,
+      "x": 16,
+      "role": "Restore caller",
+      "notes": {
+        "079FA3": "First call returns wide, later callers get M8 X16."
+      }
+    },
+    {
+      "at": "079FA4",
+      "count": 37,
+      "m": 8,
+      "x": 8,
+      "role": "Bay and vector",
+      "notes": {
+        "079FA6": "If bit 0 is clear choose 1, else 2.",
+        "079FB4": "Assuming DBR $06, offsets 0 and 2 read $14B0 or $14E8.",
+        "079FBF": "Both bays use Y $0546.",
+        "079FC4": "Draw random value before allocation. Low byte offsets camera X.",
+        "079FD8": "Start 96 above camera Y.",
+        "079FE0": "Compute direction from source and target scratch words.",
+        "079FE7": "Four-byte stride selects a pair of velocity words.",
+        "079FF6": "Approach threshold $0510."
+      }
+    },
+    {
+      "at": "079FFB",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Parameter-sensitive phase 6",
+      "notes": {
+        "079FFB": "Test role parameter before timer handling."
+      }
+    },
+    {
+      "at": "07A001",
+      "count": 5,
+      "m": 8,
+      "x": 8,
+      "role": "Phase 6 timer",
+      "notes": {
+        "07A001": "Check signed flag and countdown before returning to activity.",
+        "07A009": "Negative +$33 or expired +$30 takes the external transition."
+      }
+    },
+    {
+      "at": "07A00D",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "Resume active phase",
+      "notes": {
+        "07A00D": "Return to phase 2 and clear timer."
+      }
+    },
+    {
+      "at": "07A015",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Phase $0A routing",
+      "notes": {
+        "07A019": "Parameter zero takes the external handler."
+      }
+    },
+    {
+      "at": "07A01D",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Restore attachment role",
+      "notes": {
+        "07A01D": "Parameter nonzero sets role 2."
+      }
+    },
+    {
+      "at": "07A021",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Active role dispatch",
+      "notes": {
+        "07A023": "Two words separate transport from attachment."
+      }
+    },
+    {
+      "at": "07A02A",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "Carrier step selection",
+      "notes": {
+        "07A030": "Six program-bank words indexed by the step byte."
+      }
+    },
+    {
+      "at": "07A03F",
+      "count": 9,
+      "m": 8,
+      "x": 8,
+      "role": "Approach",
+      "notes": {
+        "07A03F": "Integrate motion.",
+        "07A043": "Advance sequence.",
+        "07A047": "Test combat before height.",
+        "07A054": "Stay in approach while Y minus threshold has its sign bit set."
+      }
+    },
+    {
+      "at": "07A057",
+      "count": 6,
+      "m": 16,
+      "x": 8,
+      "role": "Arm the dwell",
+      "notes": {
+        "07A057": "Advance to horizontal centering and seed the timer for the later hold.",
+        "07A05F": "Load 60 ticks."
+      }
+    },
+    {
+      "at": "07A064",
+      "count": 6,
+      "m": 8,
+      "x": 8,
+      "role": "Lethal path",
+      "notes": {
+        "07A064": "Replace status with $80 and enter phase 4 with role 0."
+      }
+    },
+    {
+      "at": "07A06F",
+      "count": 6,
+      "m": 8,
+      "x": 8,
+      "role": "Center horizontally",
+      "notes": {
+        "07A06F": "Use a word comparison. Equality on entry takes the decrement side."
+      }
+    },
+    {
+      "at": "07A07B",
+      "count": 7,
+      "m": 16,
+      "x": 8,
+      "role": "Centering check",
+      "notes": {
+        "07A07B": "Decrement integer X.",
+        "07A07D": "Compare after the one-pixel adjustment and advance on equality."
+      }
+    },
+    {
+      "at": "07A089",
+      "count": 2,
+      "m": 16,
+      "x": 8,
+      "role": "Centering tail",
+      "notes": {
+        "07A089": "Advance sequence. Reached with M16 on mismatch or M8 after the state increment."
+      }
+    },
+    {
+      "at": "07A090",
+      "count": 8,
+      "m": 8,
+      "x": 8,
+      "role": "Lower toward bay",
+      "notes": {
+        "07A090": "Increment integer Y before testing for an exact match."
+      }
+    },
+    {
+      "at": "07A0A0",
+      "count": 2,
+      "m": 16,
+      "x": 8,
+      "role": "Lowering tail",
+      "notes": {
+        "07A0A0": "Advance sequence on both comparison outcomes. M width may differ on match."
+      }
+    },
+    {
+      "at": "07A0A7",
+      "count": 6,
+      "m": 8,
+      "x": 8,
+      "role": "Hold in bay",
+      "notes": {
+        "07A0A7": "Advance sequence before combat and the countdown.",
+        "07A0B0": "Decrement only after surviving the combat pass. Zero triggers release."
+      }
+    },
+    {
+      "at": "07A0B6",
+      "count": 7,
+      "m": 8,
+      "x": 8,
+      "role": "Release request",
+      "notes": {
+        "07A0B6": "Raise status bit $10 and reuse this value as a 16-tick lift timer."
+      }
+    },
+    {
+      "at": "07A0C4",
+      "count": 16,
+      "m": 8,
+      "x": 8,
+      "role": "Lift and reverse",
+      "notes": {
+        "07A0C4": "Decrement integer Y by one. Negate both velocity words on the final tick."
+      }
+    },
+    {
+      "at": "07A0E4",
+      "count": 2,
+      "m": 16,
+      "x": 8,
+      "role": "Lift tail",
+      "notes": {
+        "07A0E4": "Advance sequence and return to the common draw.",
+        "07A0E8": "Nonterminal lifts arrive M8, terminal lift M16. Both normalize at $A100."
+      }
+    },
+    {
+      "at": "07A0EA",
+      "count": 7,
+      "m": 8,
+      "x": 8,
+      "role": "Depart",
+      "notes": {
+        "07A0EA": "Integrate reversed velocity and test bounds before combat.",
+        "07A0EE": "Carry set takes the departure cleanup.",
+        "07A0F8": "Onscreen combat, carry set takes $A064."
+      }
+    },
+    {
+      "at": "07A100",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Common draw",
+      "notes": {
+        "07A102": "Tail to the shared submission routine after normalizing widths."
+      }
+    },
+    {
+      "at": "07A106",
+      "count": 7,
+      "m": 8,
+      "x": 8,
+      "role": "Departure outside bounds",
+      "notes": {
+        "07A106": "Set bit 0 in shared status and select phase 4 with role 1."
+      }
+    },
+    {
+      "at": "07A113",
+      "count": 19,
+      "m": 8,
+      "x": 8,
+      "role": "Attachment tracking",
+      "notes": {
+        "07A118": "Install $BD0F hitbox offset.",
+        "07A11A": "Load carrier pointer, then copy integer coordinates.",
+        "07A125": "Attachment Y is carrier Y plus 24.",
+        "07A136": "Carrier in phase 4 requests removal.",
+        "07A13A": "Only phase 2 invokes the attachment steps."
+      }
+    },
+    {
+      "at": "07A140",
+      "count": 3,
+      "m": 8,
+      "x": 16,
+      "role": "Attachment step dispatch",
+      "notes": {
+        "07A144": "Five words indexed after narrowing X."
+      }
+    },
+    {
+      "at": "07A147",
+      "count": 5,
+      "m": 8,
+      "x": 16,
+      "role": "Retire attachment",
+      "notes": {
+        "07A147": "Select phase 4 and role 1."
+      }
+    },
+    {
+      "at": "07A15A",
+      "count": 13,
+      "m": 8,
+      "x": 8,
+      "role": "Wait for release",
+      "notes": {
+        "07A15C": "Test combat before checking the carrier request.",
+        "07A168": "Without bit $10 skip the state change.",
+        "07A16C": "Set carrier bit $20 to acknowledge.",
+        "07A173": "Advance sequence on the transition.",
+        "07A177": "Update payload position unless disconnected. Returns M8 X8."
+      }
+    },
+    {
+      "at": "07A17A",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Waiting tail",
+      "notes": {
+        "07A17A": "Draw attachment."
+      }
+    },
+    {
+      "at": "07A17E",
+      "count": 17,
+      "m": 8,
+      "x": 8,
+      "role": "Attachment destroyed",
+      "notes": {
+        "07A17E": "Set carrier bit $40, enter step 6, initialize sequence 2 and emit effects.",
+        "07A190": "Initialize sequence 2.",
+        "07A199": "First paired effect request.",
+        "07A1A0": "Second paired effect request.",
+        "07A1A6": "Local fragment helper."
+      }
+    },
+    {
+      "at": "07A1AA",
+      "count": 7,
+      "m": 8,
+      "x": 8,
+      "role": "Release transition",
+      "notes": {
+        "07A1AA": "Recheck payload connection.",
+        "07A1AD": "Process combat before testing the marker.",
+        "07A1B4": "Negative marker advances to the next step."
+      }
+    },
+    {
+      "at": "07A1BE",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Release marker",
+      "notes": {
+        "07A1BE": "Advance by one word index."
+      }
+    },
+    {
+      "at": "07A1C6",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "After release",
+      "notes": {
+        "07A1C6": "Combat can still reach the destruction path."
+      }
+    },
+    {
+      "at": "07A1CF",
+      "count": 10,
+      "m": 8,
+      "x": 8,
+      "role": "Destruction marker",
+      "notes": {
+        "07A1CF": "Check marker sign and frame before changing the attribute and step.",
+        "07A1DB": "Write $0E only for a nonnegative marker and frame 1."
+      }
+    },
+    {
+      "at": "07A1E3",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Advance destruction",
+      "notes": {
+        "07A1E3": "Advance sequence before drawing."
+      }
+    },
+    {
+      "at": "07A1EB",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Terminal attachment step",
+      "notes": {
+        "07A1EB": "Submit without a new combat call."
+      }
+    },
+    {
+      "at": "07A1EF",
+      "count": 10,
+      "m": 8,
+      "x": 8,
+      "role": "Common combat",
+      "notes": {
+        "07A1EF": "Save caller flags. Widths vary by caller.",
+        "07A1F2": "Player contact pass.",
+        "07A1F6": "Weapon pass.",
+        "07A1FA": "Zero or overflow clears the carry result.",
+        "07A1FE": "A remaining negative result selects carry set.",
+        "07A202": "Clear bits $0E on the other path."
+      }
+    },
+    {
+      "at": "07A206",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Restore before fatal result",
+      "notes": {
+        "07A206": "Restore saved status before overriding carry."
+      }
+    },
+    {
+      "at": "07A207",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Fatal return",
+      "notes": {
+        "07A207": "Set carry."
+      }
+    },
+    {
+      "at": "07A209",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Restore before nonfatal result",
+      "notes": {
+        "07A209": "Restore original widths."
+      }
+    },
+    {
+      "at": "07A20A",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Nonfatal return",
+      "notes": {
+        "07A20A": "Clear carry."
+      }
+    },
+    {
+      "at": "07A20C",
+      "count": 15,
+      "m": 8,
+      "x": 8,
+      "role": "Position held projectile",
+      "notes": {
+        "07A20E": "Indirect through the carrier.",
+        "07A213": "Either bit in $28 inhibits the copy.",
+        "07A217": "Read the stored projectile pointer.",
+        "07A224": "Integer Y adds 42, totaling 66 below the carrier.",
+        "07A22A": "Restore byte registers even on skipped copy."
+      }
+    },
+    {
+      "at": "07A288",
+      "count": 8,
+      "m": 8,
+      "x": 8,
+      "role": "First retirement tick",
+      "notes": {
+        "07A28A": "Nonzero roles bypass both carrier effects.",
+        "07A290": "First effect for parameter zero.",
+        "07A293": "Second effect.",
+        "07A296": "Increment role once."
+      }
+    },
+    {
+      "at": "07A299",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "Retirement delay",
+      "notes": {
+        "07A299": "Role 1 increments to 2 before removal."
+      }
+    },
+    {
+      "at": "07A29F",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Slot removal",
+      "notes": {
+        "07A29F": "Exit via the shared cleanup routine."
+      }
+    },
+    {
+      "at": "07B030",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Arena phase",
+      "notes": {
+        "07B032": "Direct phase offset into bank $07."
+      }
+    },
+    {
+      "at": "07B081",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Arena substate",
+      "notes": {
+        "07B083": "Operand $B086 plus $0C selects the timed window."
+      }
+    },
+    {
+      "at": "07B17D",
+      "count": 5,
+      "m": 8,
+      "x": 8,
+      "role": "Arena window",
+      "notes": {
+        "07B181": "Zero before the decrement closes spawning.",
+        "07B183": "A tick starting at 1 still reaches the cadence gate."
+      }
+    },
+    {
+      "at": "07B187",
+      "count": 6,
+      "m": 16,
+      "x": 8,
+      "role": "Window elapsed",
+      "notes": {
+        "07B189": "Separate projectile check.",
+        "07B191": "Zero occupancy and carry clear permit exit."
+      }
+    },
+    {
+      "at": "07B196",
+      "count": 11,
+      "m": 16,
+      "x": 8,
+      "role": "Spawn selection",
+      "notes": {
+        "07B19A": "Nonzero cadence skips attempts.",
+        "07B19F": "Low three bits represent two bays and a separate reservation.",
+        "07B1A9": "Mask 3 selects the other object."
+      }
+    },
+    {
+      "at": "07B1AE",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Occupancy delay",
+      "notes": {
+        "07B1B0": "Common increment immediately changes $C4 to $C5."
+      }
+    },
+    {
+      "at": "07B1B4",
+      "count": 5,
+      "m": 8,
+      "x": 8,
+      "role": "Carrier attempt",
+      "notes": {
+        "07B1B6": "Bit 2 set selects the delay.",
+        "07B1B8": "Mask 0, 1 or 2 attempts a carrier.",
+        "07B1BB": "Increment even after failure. Byte wrap reopens the gate."
+      }
+    },
+    {
+      "at": "07B399",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Reserve a normal actor",
+      "notes": {
+        "07B399": "Search 15 slots at $0D18 up to $10D8 exclusive, stride $40. Result M8 X16."
+      }
+    },
+    {
+      "at": "07B39D",
+      "count": 7,
+      "m": 8,
+      "x": 16,
+      "role": "Seed carrier",
+      "notes": {
+        "07B39D": "Nonzero result bypasses all stores.",
+        "07B39F": "Mark slot active.",
+        "07B3A4": "Assign $0A in the actor pool.",
+        "07B3A7": "Parameter zero selects the carrier."
+      }
+    },
+    {
+      "at": "80DD20",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "Actor selection",
+      "notes": {
+        "80DD20": "Actor ID from direct page.",
+        "80DD24": "Bank $80 word table, byte index is twice the ID."
+      }
+    },
+    {
+      "at": "80FB39",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Actor ID $0A bridge",
+      "notes": {
+        "80FB39": "Long call to the shared carrier and attachment controller.",
+        "80FB3D": "Return to the pool walker."
+      }
+    },
+    {
+      "at": "80FB52",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Actor ID $0F bridge",
+      "notes": {
+        "80FB52": "Arena entry from the same table."
+      }
+    }
+  ]
+}

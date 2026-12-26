@@ -1,0 +1,1275 @@
+{
+  "id": "x1-actor-0e",
+  "game": "X1",
+  "title": "Flame Mammoth trunk admission, attachment and release",
+  "summary": "X1 USA v1.0 type 3 ID $0E resolves through $80:F90F and $80:FA0D to the 229-byte FlameMammoth.Trunk span at $82:959D. Its hash matches the local catalog. The 13 stage lists at $85:82C2 contain no direct type 3 $0E. Body $0C instead appears at $85:91A0 (stage 4, event 94, parameter 0, X 7935, Y 672) and $85:A535 (stage 11, event 82, parameter 0, X 3839, Y 672), matching both packages. At $87:91E4 the body selects ID $0E for a newly reserved regular slot and links it back to D. Preserve a runtime child distinct from a stage event in an importer. A cut reaching zero strength still permits one last integer snap and script advance. Falling starts on the following child dispatch. An attached child entering a defeat handler instead frees itself at nested step $14.",
+  "sources": [
+    "MegaEDXCore/Research/mmx1-flame-mammoth.json",
+    "docs/bosses/encounters/X1-FlameMammoth.md",
+    "docs/bosses/review/X1-FlameMammoth.md",
+    "XSharp.Bosses.X1/Controllers/FlameMammothControl.cs",
+    "XSharp.Bosses.X1/Mammoth.cs",
+    "XSharp.Bosses.X1/MammothShot.cs",
+    "XSharp.Tests/X1FlameMammothControlTests.cs",
+    "XSharp/Engine/BaseEngine.cs",
+    "EnemyExtractor/RomImage.cs"
+  ],
+  "blocks": [
+    {
+      "at": "80D500",
+      "count": 14,
+      "m": 8,
+      "x": 8,
+      "role": "Visit fifteen regular actors in ascending slot order.",
+      "notes": {
+        "80D502": "Start at $0E68. A zero activation byte skips the call at $80:D50C.",
+        "80D506": "Select byte registers on every visit, including after a failed reservation.",
+        "80D50F": "Clear carry and widen A for the stride. Even a failure returning X16 can use this path because no index is consumed before the next SEP.",
+        "80D515": "The exclusive limit is $1228. Newly allocated higher slots can run this pass. Earlier slots wait."
+      }
+    },
+    {
+      "at": "80D546",
+      "count": 12,
+      "m": 8,
+      "x": 8,
+      "role": "Dispatch by the regular actor ID.",
+      "notes": {
+        "80D54A": "Save old integer X and Y at +$22 and +$24 before the update.",
+        "80D554": "Clear bit 7 of the submission marker.",
+        "80D558": "Doubling the ID yields $1C for the trunk and $18 for the body.",
+        "80D55A": "The word comes from the program bank. The selected bridge returns directly to the scanner."
+      }
+    },
+    {
+      "at": "80FA0D",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Regular actor $0E calls the trunk controller.",
+      "notes": {
+        "80FA0D": "Keep D on the trunk record for the long call.",
+        "80FA11": "Finish the local call from $80:D50C."
+      }
+    },
+    {
+      "at": "80FA03",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Regular actor $0C calls the body controller.",
+      "notes": {
+        "80FA03": "Keep D on the body record for the long call.",
+        "80FA07": "Finish the local call from $80:D50C."
+      }
+    },
+    {
+      "at": "8791A7",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "Reset the command before dispatching the body.",
+      "notes": {
+        "8791A9": "Set +$37 to $FF each body visit. A later action may override it.",
+        "8791AD": "Body +$01 indexes bank-$87 words by byte offset."
+      }
+    },
+    {
+      "at": "8791BA",
+      "count": 5,
+      "m": 8,
+      "x": 8,
+      "role": "Admit a fresh encounter if the stage test permits it.",
+      "notes": {
+        "8791BC": "An admitted body skips the stage test and the allocation.",
+        "8791BE": "For stage <9, bit $40 at $1F86 + 2*stage suppresses admission when set. Later stages bypass that test.",
+        "8791C4": "A nonzero result removes the body before any child reservation."
+      }
+    },
+    {
+      "at": "8791C8",
+      "count": 10,
+      "m": 8,
+      "x": 8,
+      "role": "Seed the body fields and request a trunk.",
+      "notes": {
+        "8791CA": "Reset the delay to 60 on each attempt.",
+        "8791CE": "Set strength to three.",
+        "8791DA": "The allocator returns M8 X16 on both paths."
+      }
+    },
+    {
+      "at": "828321",
+      "count": 13,
+      "m": 8,
+      "x": 8,
+      "role": "Find the first free regular actor.",
+      "notes": {
+        "828326": "Test the first word, activation and phase together.",
+        "828329": "A zero word branches with M16 X16 to the common success exit.",
+        "828331": "Use stride $40 up to $1228 exclusive.",
+        "828338": "Exhaustion returns 1 with Z clear."
+      }
+    },
+    {
+      "at": "82833B",
+      "count": 2,
+      "m": 16,
+      "x": 16,
+      "role": "Return the free offset.",
+      "notes": {
+        "82833B": "Set M and Z while preserving the full index in X."
+      }
+    },
+    {
+      "at": "8791DE",
+      "count": 2,
+      "m": 8,
+      "x": 16,
+      "role": "Stop before committing on exhaustion.",
+      "notes": {
+        "8791DE": "Z set selects the free slot at $87:91E1.",
+        "8791E0": "The step is still zero. The next eligible body visit retries before either delay advances."
+      }
+    },
+    {
+      "at": "8791E1",
+      "count": 16,
+      "m": 8,
+      "x": 16,
+      "role": "Activate ID $0E and write the body address.",
+      "notes": {
+        "8791E1": "Set child activation from zero to one.",
+        "8791E6": "Store the ID in this regular actor slot.",
+        "8791EC": "TDC gives the parent offset. This path writes no coordinates or child parameter.",
+        "8791EF": "Restore byte registers.",
+        "8791F1": "Mark admission complete.",
+        "8791FA": "Zero skips the optional driver request.",
+        "879202": "Consume the first of 60 body counts on the successful allocation visit.",
+        "879204": "Zero enters the common actor initializer. The child keeps its own independent delay."
+      }
+    },
+    {
+      "at": "879207",
+      "count": 16,
+      "m": 8,
+      "x": 8,
+      "role": "Promote the body to its introduction.",
+      "notes": {
+        "879207": "The same initializer is called by the trunk.",
+        "879222": "Reset body step before the introduction."
+      }
+    },
+    {
+      "at": "879229",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Dispatch the body introduction.",
+      "notes": {
+        "87922B": "Index by the body step cleared at $87:9222."
+      }
+    },
+    {
+      "at": "87923C",
+      "count": 23,
+      "m": 8,
+      "x": 8,
+      "role": "Send the first selector and shift the body.",
+      "notes": {
+        "879248": "Body +$37 carries selector $06 until the next body entry.",
+        "87925E": "Increase body X by 64 pixels before the next child snap."
+      }
+    },
+    {
+      "at": "879303",
+      "count": 32,
+      "m": 8,
+      "x": 8,
+      "role": "Distinguish an accepted nonfatal hit from defeat.",
+      "notes": {
+        "879309": "Update the current action before the hurt test.",
+        "87931A": "Zero skips both hurt paths.",
+        "87931C": "A positive result enters the guarded cut test.",
+        "879320": "The negative path sets phase $06 and clears both steps.",
+        "879343": "Send selector $15 to an attached trunk. Defeat bypasses the cut decrement."
+      }
+    },
+    {
+      "at": "879350",
+      "count": 30,
+      "m": 8,
+      "x": 8,
+      "role": "Apply at most one cut through the unguarded nonfatal path.",
+      "notes": {
+        "879352": "An active guard prevents strength loss.",
+        "879356": "Seed 60. The shared tail consumes one count immediately.",
+        "87935E": "Read the weapon column. Either $0D or $16 qualifies.",
+        "879367": "Other columns skip the strength test.",
+        "87936B": "Strength saturates at zero.",
+        "87936D": "The third qualifying cut leaves zero for the next observing trunk visit.",
+        "879374": "Write the decremented guard counter.",
+        "87937C": "Clear flag bits $0E on these guard ticks. Attached trunks copy this entire byte.",
+        "879390": "Check the body position for submission."
+      }
+    },
+    {
+      "at": "879639",
+      "count": 11,
+      "m": 8,
+      "x": 8,
+      "role": "Advance the body defeat sequence.",
+      "notes": {
+        "879639": "The shared service dispatches on body +$03.",
+        "87963D": "A nonnegative return selects the comparison with $14.",
+        "879644": "Stages below nine skip the extra driver requests.",
+        "879654": "On service completion release the body itself."
+      }
+    },
+    {
+      "at": "879658",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "Test the body presentation cutoff.",
+      "notes": {
+        "87965C": "Body +$03 >= $14 skips submission. The linked trunk frees its own slot at that threshold."
+      }
+    },
+    {
+      "at": "879662",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Keep the body after hiding it.",
+      "notes": {
+        "879662": "Return without releasing the body while the service continues."
+      }
+    },
+    {
+      "at": "84A66D",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Interpret the defeat step as a byte offset.",
+      "notes": {
+        "84A66F": "The threshold $14 indexes bank-$84 words. It measures progress through a state table, independent of elapsed ticks."
+      }
+    },
+    {
+      "at": "82959D",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Dispatch on the saved trunk phase.",
+      "notes": {
+        "82959D": "Use the old child phase as a byte offset. Parent reads occur inside the selected handler.",
+        "82959F": "Resolve the word in program bank $82. Six even offsets precede the first handler. No bounds check appears here."
+      }
+    },
+    {
+      "at": "8295AE",
+      "count": 8,
+      "m": 8,
+      "x": 8,
+      "role": "Count 60 eligible trunk visits, including the first.",
+      "notes": {
+        "8295B0": "A nonzero step skips the seed and joins the decrement.",
+        "8295B2": "Mark the first visit.",
+        "8295B8": "Initial $3C becomes $3B immediately. From a clean step byte the branch to activation is taken on visit 60.",
+        "8295BC": "Return without reading the parent."
+      }
+    },
+    {
+      "at": "8295BD",
+      "count": 7,
+      "m": 8,
+      "x": 8,
+      "role": "Initialize without following yet.",
+      "notes": {
+        "8295BD": "The common initializer sets phase $02, selects the ID row and zeros the motion words.",
+        "8295C3": "Select submission queue offset $04.",
+        "8295C5": "Reset the step.",
+        "8295C9": "Install selector $06 without ticking the script or copying coordinates.",
+        "8295CD": "The first possible follow from a fresh slot is child visit 61."
+      }
+    },
+    {
+      "at": "8295CE",
+      "count": 5,
+      "m": 8,
+      "x": 8,
+      "role": "Process incoming phase $02.",
+      "notes": {
+        "8295CE": "Apply any nonnegative body command first.",
+        "8295D1": "Copy state if strength remains, else prepare phase $0A.",
+        "8295D4": "Snap integer coordinates even when strength just reached zero.",
+        "8295D7": "Advance the script once, including after a selector change.",
+        "8295DB": "Tail-call the position check."
+      }
+    },
+    {
+      "at": "8295DF",
+      "count": 5,
+      "m": 8,
+      "x": 8,
+      "role": "Process incoming phase $04.",
+      "notes": {
+        "8295DF": "Apply any nonnegative body command first.",
+        "8295E2": "Copy state if strength remains, else prepare phase $0A.",
+        "8295E5": "Snap integer coordinates even when strength just reached zero.",
+        "8295E8": "Advance the script once, including after a selector change.",
+        "8295EC": "Tail-call the position check."
+      }
+    },
+    {
+      "at": "8295F0",
+      "count": 8,
+      "m": 8,
+      "x": 8,
+      "role": "Process incoming phase $06 or $08.",
+      "notes": {
+        "8295F0": "Apply any nonnegative body command first.",
+        "8295F3": "Copy state if strength remains, else prepare phase $0A.",
+        "8295F6": "Snap integer coordinates even when strength just reached zero.",
+        "8295F9": "Advance the script once, including after a selector change.",
+        "829603": "Tail-call the position check.",
+        "8295FD": "Test +$03 after synchronization. Zero strength leaves the previous child step here.",
+        "829601": "Unsigned values at least $14 skip submission and release the child."
+      }
+    },
+    {
+      "at": "829607",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Release at the defeat threshold.",
+      "notes": {
+        "829607": "Free this child record independently of the body."
+      }
+    },
+    {
+      "at": "82960B",
+      "count": 20,
+      "m": 8,
+      "x": 8,
+      "role": "Move each visit and check bounds on odd ticks.",
+      "notes": {
+        "82960D": "Once initialized, jump directly to movement. Detached code never reads the parent.",
+        "82960F": "Mark entry complete.",
+        "829613": "Zero the horizontal speed word.",
+        "829618": "Set upward speed to -256 subpixels per visit.",
+        "82961E": "Gravity uses only the low byte, $10.",
+        "829622": "Install selector $12 once. This path has no script tick.",
+        "829626": "Gravity acts before motion on this very visit. Downward deltas start at 272 and 288 subpixels.",
+        "82962E": "Even $0B9C skips both submission and removal after motion.",
+        "829630": "On odd ticks test both camera-relative axes.",
+        "829636": "Keep the slot on a nonzero marker even if the queue was full.",
+        "829638": "An out-of-bounds trunk is released on this odd tick."
+      }
+    },
+    {
+      "at": "82963C",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Keep the detached slot.",
+      "notes": {
+        "82963C": "Return on even ticks and after a successful odd-tick window test."
+      }
+    },
+    {
+      "at": "82963D",
+      "count": 9,
+      "m": 8,
+      "x": 8,
+      "role": "Read strength through the body link.",
+      "notes": {
+        "82963F": "Load the full linked offset with A still eight bits wide.",
+        "829644": "Any nonzero strength selects the copy path with X16. No owner ID or activity test precedes the read.",
+        "829648": "At zero strength schedule phase $0A without overwriting +$03 or +$11.",
+        "82964A": "Clear the step to seed detached motion on the next dispatch.",
+        "82964E": "Return to the integer snap, script tick and any cutoff chosen on entry."
+      }
+    },
+    {
+      "at": "82964F",
+      "count": 10,
+      "m": 8,
+      "x": 16,
+      "role": "Mirror the live body state and attribute byte.",
+      "notes": {
+        "829652": "Set the phase for the next dispatch. This visit stays in its incoming handler.",
+        "829657": "Mirror the action step.",
+        "82965C": "Copy the nested step tested immediately by incoming phases $06 and $08.",
+        "829661": "Copy all bits of +$11.",
+        "829663": "Restore byte registers."
+      }
+    },
+    {
+      "at": "829666",
+      "count": 8,
+      "m": 8,
+      "x": 8,
+      "role": "Copy the body position in whole pixels.",
+      "notes": {
+        "829668": "Load the same 16-bit low-memory offset.",
+        "82966D": "Write integer X, leaving child fractional byte +$04 untouched.",
+        "829672": "Write integer Y, leaving child fractional byte +$07 untouched."
+      }
+    },
+    {
+      "at": "829677",
+      "count": 5,
+      "m": 8,
+      "x": 8,
+      "role": "Consume an optional body command.",
+      "notes": {
+        "829679": "Read the byte at the parent offset plus $37 using the current data bank.",
+        "82967B": "Every negative byte, including $FF, skips the setter. Zero is a valid command.",
+        "82967D": "Install this selector before testing strength and advancing the script.",
+        "829681": "Return without clearing the parent command."
+      }
+    },
+    {
+      "at": "80801B",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Establish the startup data bank.",
+      "notes": {
+        "80801B": "The startup code loads $86, which both supplies actor metadata and mirrors the low WRAM addresses.",
+        "80801E": "PLB sets DBR. Indexed control tables still use the program bank."
+      }
+    },
+    {
+      "at": "82827D",
+      "count": 23,
+      "m": 8,
+      "x": 8,
+      "role": "Initialize a regular actor by ID.",
+      "notes": {
+        "82827F": "Promote phase to $02.",
+        "828289": "For the trunk X=2*($0E-1)=$1A.",
+        "82828A": "With DBR $86 the row at $86:A5FE supplies $06 then $01.",
+        "828293": "Use the second byte for both long-addressed runtime arrays.",
+        "82829D": "Seed flags later overwritten by the body copy.",
+        "8282A3": "Clear the two speed words and the word containing gravity."
+      }
+    },
+    {
+      "at": "8281E8",
+      "count": 10,
+      "m": 8,
+      "x": 8,
+      "role": "Apply gravity before motion.",
+      "notes": {
+        "8281E8": "Save the byte-width caller status.",
+        "8281EE": "Only the low byte of gravity contributes.",
+        "8281F7": "Negating gravity minus speed gives prior upward speed minus gravity modulo 65536.",
+        "8281F9": "Join the common integrator with M16 X8."
+      }
+    },
+    {
+      "at": "82820B",
+      "count": 25,
+      "m": 16,
+      "x": 8,
+      "role": "Apply signed speeds to fixed-point position.",
+      "notes": {
+        "828211": "Write fractional X and low integer X after addition.",
+        "82821C": "Propagate the horizontal sign and carry.",
+        "828225": "Subtract upward speed. Negative values increase screen Y.",
+        "828237": "Propagate the sign and borrow to high Y.",
+        "82823C": "Restore saved status."
+      }
+    },
+    {
+      "at": "82823D",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Return to the detached caller.",
+      "notes": {
+        "82823D": "Resume at $82:962A with byte registers."
+      }
+    },
+    {
+      "at": "8280B4",
+      "count": 18,
+      "m": 8,
+      "x": 8,
+      "role": "Test the submission window in whole pixels.",
+      "notes": {
+        "8280C3": "The unsigned biased X comparison accepts relative X from -32 through 287.",
+        "8280D2": "The Y interval is -16 through 239. A pass reaches $82:80D9 in M16.",
+        "8280D6": "Clear the marker on either failure. Only the detached path immediately uses zero to free the slot."
+      }
+    },
+    {
+      "at": "8280D9",
+      "count": 8,
+      "m": 16,
+      "x": 8,
+      "role": "Mark a passing actor before checking capacity.",
+      "notes": {
+        "8280DD": "Write $81 before the queue handler.",
+        "8280E3": "The trunk uses positive offset $04 and skips the fallback.",
+        "8280E7": "Read $82:80EA + $04 in the program bank."
+      }
+    },
+    {
+      "at": "828135",
+      "count": 11,
+      "m": 8,
+      "x": 8,
+      "role": "Append to the offset-$04 queue if space remains.",
+      "notes": {
+        "82813A": "At 32 entries return without appending. The marker remains $81.",
+        "828141": "Store the 16-bit direct-page offset at $09E0 + 2*count.",
+        "828146": "Count a successful append."
+      }
+    },
+    {
+      "at": "828398",
+      "count": 6,
+      "m": 8,
+      "x": 8,
+      "role": "Free only the selected record.",
+      "notes": {
+        "82839A": "Clear status and phase together.",
+        "82839C": "Clear both substeps.",
+        "82839E": "Clear the marker word. The old +$0C link and fractional bytes survive this routine."
+      }
+    }
+  ],
+  "fields": [
+    {
+      "base": "Trunk D = $0E68 + $40*n, n from 0 to 14",
+      "offset": "+$00",
+      "size": 1,
+      "meaning": "Activation. Allocation tests the first word but movement scanning tests only this byte.",
+      "refs": [
+        "828326",
+        "8791E1",
+        "80D508",
+        "82839A"
+      ]
+    },
+    {
+      "base": "Trunk D = $0E68 + $40*n, n from 0 to 14",
+      "offset": "+$01",
+      "size": 1,
+      "meaning": "Even phase byte. Zero waits, $02 and $04 follow, $06 and $08 also test the defeat cutoff, $0A falls.",
+      "refs": [
+        "82959D",
+        "82827F",
+        "829648",
+        "829652"
+      ]
+    },
+    {
+      "base": "Trunk D = $0E68 + $40*n, n from 0 to 14",
+      "offset": "+$02",
+      "size": 1,
+      "meaning": "First-visit latch during the delay and detached entry. During attachment this mirrors the body action step.",
+      "refs": [
+        "8295AE",
+        "8295B2",
+        "8295C5",
+        "829657",
+        "82964A",
+        "82960B",
+        "82960F"
+      ]
+    },
+    {
+      "base": "Trunk D = $0E68 + $40*n, n from 0 to 14",
+      "offset": "+$03",
+      "size": 1,
+      "meaning": "Nested step copied only with nonzero strength. Incoming defeat handlers compare it unsigned against $14.",
+      "refs": [
+        "82965C",
+        "8295FD",
+        "8295FF"
+      ]
+    },
+    {
+      "base": "Trunk D = $0E68 + $40*n, n from 0 to 14",
+      "offset": "+$04",
+      "size": 3,
+      "meaning": "X in 1/256 pixel units. Only +$05 and +$06 receive the parent integer.",
+      "refs": [
+        "82966D",
+        "82820D",
+        "828211",
+        "82821E",
+        "8280B7"
+      ]
+    },
+    {
+      "base": "Trunk D = $0E68 + $40*n, n from 0 to 14",
+      "offset": "+$07",
+      "size": 3,
+      "meaning": "Y in 1/256 pixel units. Snaps retain +$07. Falling subtracts signed upward velocity.",
+      "refs": [
+        "829672",
+        "828223",
+        "828227",
+        "82823A",
+        "8280C6"
+      ]
+    },
+    {
+      "base": "Trunk D = $0E68 + $40*n, n from 0 to 14",
+      "offset": "+$0A",
+      "size": 1,
+      "meaning": "Regular ID $0E. The dispatch and metadata use different index origins.",
+      "refs": [
+        "8791E6",
+        "80D556",
+        "828285"
+      ]
+    },
+    {
+      "base": "Trunk D = $0E68 + $40*n, n from 0 to 14",
+      "offset": "+$0C",
+      "size": 2,
+      "meaning": "Body direct-page offset, little-endian. Used as an absolute low WRAM index and as an indirect address for the command byte. No generation test is visible.",
+      "refs": [
+        "8791EC",
+        "82963F",
+        "829668",
+        "829679"
+      ]
+    },
+    {
+      "base": "Trunk D = $0E68 + $40*n, n from 0 to 14",
+      "offset": "+$0E",
+      "size": 1,
+      "meaning": "Window marker. A passing check sets $81 before the queue capacity check. A failing check clears it.",
+      "refs": [
+        "80D554",
+        "8280D6",
+        "8280DD",
+        "829634"
+      ]
+    },
+    {
+      "base": "Trunk D = $0E68 + $40*n, n from 0 to 14",
+      "offset": "+$11",
+      "size": 1,
+      "meaning": "Full body attribute copy while attached. The zero-strength branch leaves it unchanged.",
+      "refs": [
+        "82829D",
+        "829661"
+      ]
+    },
+    {
+      "base": "Trunk D = $0E68 + $40*n, n from 0 to 14",
+      "offset": "+$12",
+      "size": 1,
+      "meaning": "Queue table offset $04. The record pointer is enqueued only if fewer than 32 entries are present.",
+      "refs": [
+        "8295C3",
+        "8280E1",
+        "82813A",
+        "828141"
+      ]
+    },
+    {
+      "base": "Trunk D = $0E68 + $40*n, n from 0 to 14",
+      "offset": "+$16",
+      "size": 1,
+      "meaning": "Actor metadata byte $06 from the ID row, read with DBR assumed $86.",
+      "refs": [
+        "82828A",
+        "82828D"
+      ]
+    },
+    {
+      "base": "Trunk D = $0E68 + $40*n, n from 0 to 14",
+      "offset": "+$1A",
+      "size": 2,
+      "meaning": "Signed horizontal speed. Set to zero on separation.",
+      "refs": [
+        "829613",
+        "82820F"
+      ]
+    },
+    {
+      "base": "Trunk D = $0E68 + $40*n, n from 0 to 14",
+      "offset": "+$1C",
+      "size": 2,
+      "meaning": "Signed upward velocity in 1/256 pixel per update. Starts at $FF00 before the first gravity step.",
+      "refs": [
+        "829618",
+        "8281F1",
+        "8281F7",
+        "828225"
+      ]
+    },
+    {
+      "base": "Trunk D = $0E68 + $40*n, n from 0 to 14",
+      "offset": "+$1E",
+      "size": 1,
+      "meaning": "Unsigned gravity. Subtract 16 per update before integration.",
+      "refs": [
+        "82961E",
+        "8281EC",
+        "8281EE"
+      ]
+    },
+    {
+      "base": "Trunk D = $0E68 + $40*n, n from 0 to 14",
+      "offset": "+$33",
+      "size": 1,
+      "meaning": "Independent 60-visit countdown including the seed visit.",
+      "refs": [
+        "8295B6",
+        "8295B8"
+      ]
+    },
+    {
+      "base": "Body slot addressed by trunk +$0C",
+      "offset": "+$01",
+      "size": 1,
+      "meaning": "Primary body phase read by the attached trunk.",
+      "refs": [
+        "8791AB",
+        "879320",
+        "82964F"
+      ]
+    },
+    {
+      "base": "Body slot addressed by trunk +$0C",
+      "offset": "+$02",
+      "size": 1,
+      "meaning": "Admission and current action step. A failed reservation leaves the initial zero unchanged.",
+      "refs": [
+        "8791BA",
+        "8791F1",
+        "879222",
+        "829654"
+      ]
+    },
+    {
+      "base": "Body slot addressed by trunk +$0C",
+      "offset": "+$03",
+      "size": 1,
+      "meaning": "Nested step including the defeat byte offset. Both participants test $14.",
+      "refs": [
+        "879324",
+        "879658",
+        "84A66D",
+        "829659"
+      ]
+    },
+    {
+      "base": "Body slot addressed by trunk +$0C",
+      "offset": "+$05",
+      "size": 2,
+      "meaning": "Integer body X copied after any action motion.",
+      "refs": [
+        "87925E",
+        "82966A"
+      ]
+    },
+    {
+      "base": "Body slot addressed by trunk +$0C",
+      "offset": "+$08",
+      "size": 2,
+      "meaning": "Integer body Y, read even on the last attached update.",
+      "refs": [
+        "82966F"
+      ]
+    },
+    {
+      "base": "Body slot addressed by trunk +$0C",
+      "offset": "+$11",
+      "size": 1,
+      "meaning": "Body attribute byte with guard-related changes to bits $0E.",
+      "refs": [
+        "87937C",
+        "82965E"
+      ]
+    },
+    {
+      "base": "Body slot addressed by trunk +$0C",
+      "offset": "+$34",
+      "size": 1,
+      "meaning": "Independent 60-visit body countdown. Starts on successful reservation.",
+      "refs": [
+        "8791CA",
+        "879202"
+      ]
+    },
+    {
+      "base": "Body slot addressed by trunk +$0C",
+      "offset": "+$36",
+      "size": 1,
+      "meaning": "Strength from three down to zero. Zero schedules detached state on observation.",
+      "refs": [
+        "8791CE",
+        "879369",
+        "87936D",
+        "829641"
+      ]
+    },
+    {
+      "base": "Body slot addressed by trunk +$0C",
+      "offset": "+$37",
+      "size": 1,
+      "meaning": "Optional command, reset to $FF every body visit. Bit 7 suppresses selection.",
+      "refs": [
+        "8791A9",
+        "879248",
+        "879343",
+        "829677",
+        "829679"
+      ]
+    },
+    {
+      "base": "Body slot addressed by trunk +$0C",
+      "offset": "+$39",
+      "size": 1,
+      "meaning": "Hit guard countdown suppresses repeated qualifying cuts.",
+      "refs": [
+        "879350",
+        "879356",
+        "879374"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$0B9C",
+      "size": 1,
+      "meaning": "Bit zero gates only detached submission and release, independently of integration.",
+      "refs": [
+        "82962A",
+        "82962D",
+        "82962E"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$1F1D",
+      "size": 1,
+      "meaning": "Weapon column. Either $0D or $16 can reduce strength on an accepted nonfatal hit.",
+      "refs": [
+        "87935E",
+        "879361",
+        "879365"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$00EA",
+      "size": 1,
+      "meaning": "Queue count used to index the word array at $09E0.",
+      "refs": [
+        "828135",
+        "828146"
+      ]
+    }
+  ],
+  "pointers": [
+    {
+      "at": "80D50D",
+      "width": 2,
+      "bank": "80",
+      "target": "80D546",
+      "use": "80D50C",
+      "meaning": "Process an active record."
+    },
+    {
+      "at": "80F90F",
+      "width": 2,
+      "bank": "80",
+      "target": "80FA0D",
+      "use": "80D55A",
+      "meaning": "Type 3 ID $0E uses $80:F8F3 + 2*ID in the program bank."
+    },
+    {
+      "at": "80FA0E",
+      "width": 3,
+      "bank": "82",
+      "target": "82959D",
+      "use": "80FA0D",
+      "meaning": "Long operand selects the trunk routine in bank $82."
+    },
+    {
+      "at": "80F90B",
+      "width": 2,
+      "bank": "80",
+      "target": "80FA03",
+      "use": "80D55A",
+      "meaning": "Type 3 ID $0C uses $80:F8F3 + 2*ID in the program bank."
+    },
+    {
+      "at": "80FA04",
+      "width": 3,
+      "bank": "87",
+      "target": "8791A7",
+      "use": "80FA03",
+      "meaning": "Long operand selects the body routine in bank $87."
+    },
+    {
+      "at": "8791B0",
+      "width": 2,
+      "bank": "87",
+      "target": "8791BA",
+      "use": "8791AD",
+      "meaning": "Body admission at the indicated even byte offset."
+    },
+    {
+      "at": "8791B2",
+      "width": 2,
+      "bank": "87",
+      "target": "879229",
+      "use": "8791AD",
+      "meaning": "Body introduction at the indicated even byte offset."
+    },
+    {
+      "at": "8791B4",
+      "width": 2,
+      "bank": "87",
+      "target": "879303",
+      "use": "8791AD",
+      "meaning": "Body combat at the indicated even byte offset."
+    },
+    {
+      "at": "8791B6",
+      "width": 2,
+      "bank": "87",
+      "target": "879639",
+      "use": "8791AD",
+      "meaning": "Body defeat at the indicated even byte offset."
+    },
+    {
+      "at": "8791B8",
+      "width": 2,
+      "bank": "87",
+      "target": "879639",
+      "use": "8791AD",
+      "meaning": "Body same defeat handler at the indicated even byte offset."
+    },
+    {
+      "at": "879232",
+      "width": 2,
+      "bank": "87",
+      "target": "87923C",
+      "use": "87922B",
+      "meaning": "First step of the body introduction."
+    },
+    {
+      "at": "84A686",
+      "width": 2,
+      "bank": "84",
+      "target": "84A95D",
+      "use": "84A66F",
+      "meaning": "Defeat handler at the cutoff index $14."
+    },
+    {
+      "at": "8791BF",
+      "width": 3,
+      "bank": "84",
+      "target": "84AAD3",
+      "use": "8791BE",
+      "meaning": "Check stage clearance."
+    },
+    {
+      "at": "8791C5",
+      "width": 3,
+      "bank": "82",
+      "target": "828398",
+      "use": "8791C4",
+      "meaning": "Release a suppressed body."
+    },
+    {
+      "at": "8791DB",
+      "width": 3,
+      "bank": "82",
+      "target": "828321",
+      "use": "8791DA",
+      "meaning": "Request a regular slot for the trunk."
+    },
+    {
+      "at": "879208",
+      "width": 3,
+      "bank": "82",
+      "target": "82827D",
+      "use": "879207",
+      "meaning": "Activate the body."
+    },
+    {
+      "at": "879317",
+      "width": 3,
+      "bank": "84",
+      "target": "849B43",
+      "use": "879316",
+      "meaning": "Resolve the hit before testing columns."
+    },
+    {
+      "at": "87963A",
+      "width": 3,
+      "bank": "84",
+      "target": "84A66D",
+      "use": "879639",
+      "meaning": "Update the defeat step."
+    },
+    {
+      "at": "879655",
+      "width": 3,
+      "bank": "82",
+      "target": "828398",
+      "use": "879654",
+      "meaning": "Release the body on completion."
+    },
+    {
+      "at": "8295A2",
+      "width": 2,
+      "bank": "82",
+      "target": "8295AE",
+      "use": "82959F",
+      "meaning": "Trunk phase $00. Count child visits."
+    },
+    {
+      "at": "8295A4",
+      "width": 2,
+      "bank": "82",
+      "target": "8295CE",
+      "use": "82959F",
+      "meaning": "Trunk phase $02. Follow during introduction."
+    },
+    {
+      "at": "8295A6",
+      "width": 2,
+      "bank": "82",
+      "target": "8295DF",
+      "use": "82959F",
+      "meaning": "Trunk phase $04. Follow during combat."
+    },
+    {
+      "at": "8295A8",
+      "width": 2,
+      "bank": "82",
+      "target": "8295F0",
+      "use": "82959F",
+      "meaning": "Trunk phase $06. Follow and test the defeat step."
+    },
+    {
+      "at": "8295AA",
+      "width": 2,
+      "bank": "82",
+      "target": "8295F0",
+      "use": "82959F",
+      "meaning": "Trunk phase $08. Alias of phase $06."
+    },
+    {
+      "at": "8295AC",
+      "width": 2,
+      "bank": "82",
+      "target": "82960B",
+      "use": "82959F",
+      "meaning": "Trunk phase $0A. Move independently after separation."
+    },
+    {
+      "at": "8295CF",
+      "width": 2,
+      "bank": "82",
+      "target": "829677",
+      "use": "8295CE",
+      "meaning": "Read the body command."
+    },
+    {
+      "at": "8295D2",
+      "width": 2,
+      "bank": "82",
+      "target": "82963D",
+      "use": "8295D1",
+      "meaning": "Resolve linked state."
+    },
+    {
+      "at": "8295D5",
+      "width": 2,
+      "bank": "82",
+      "target": "829666",
+      "use": "8295D4",
+      "meaning": "Copy position."
+    },
+    {
+      "at": "8295D8",
+      "width": 3,
+      "bank": "84",
+      "target": "848EEA",
+      "use": "8295D7",
+      "meaning": "Tick the script."
+    },
+    {
+      "at": "8295DC",
+      "width": 3,
+      "bank": "82",
+      "target": "8280B4",
+      "use": "8295DB",
+      "meaning": "Check the submission window."
+    },
+    {
+      "at": "8295E0",
+      "width": 2,
+      "bank": "82",
+      "target": "829677",
+      "use": "8295DF",
+      "meaning": "Read the body command."
+    },
+    {
+      "at": "8295E3",
+      "width": 2,
+      "bank": "82",
+      "target": "82963D",
+      "use": "8295E2",
+      "meaning": "Resolve linked state."
+    },
+    {
+      "at": "8295E6",
+      "width": 2,
+      "bank": "82",
+      "target": "829666",
+      "use": "8295E5",
+      "meaning": "Copy position."
+    },
+    {
+      "at": "8295E9",
+      "width": 3,
+      "bank": "84",
+      "target": "848EEA",
+      "use": "8295E8",
+      "meaning": "Tick the script."
+    },
+    {
+      "at": "8295ED",
+      "width": 3,
+      "bank": "82",
+      "target": "8280B4",
+      "use": "8295EC",
+      "meaning": "Check the submission window."
+    },
+    {
+      "at": "8295F1",
+      "width": 2,
+      "bank": "82",
+      "target": "829677",
+      "use": "8295F0",
+      "meaning": "Read the body command."
+    },
+    {
+      "at": "8295F4",
+      "width": 2,
+      "bank": "82",
+      "target": "82963D",
+      "use": "8295F3",
+      "meaning": "Resolve linked state."
+    },
+    {
+      "at": "8295F7",
+      "width": 2,
+      "bank": "82",
+      "target": "829666",
+      "use": "8295F6",
+      "meaning": "Copy position."
+    },
+    {
+      "at": "8295FA",
+      "width": 3,
+      "bank": "84",
+      "target": "848EEA",
+      "use": "8295F9",
+      "meaning": "Tick the script."
+    },
+    {
+      "at": "829604",
+      "width": 3,
+      "bank": "82",
+      "target": "8280B4",
+      "use": "829603",
+      "meaning": "Check the submission window."
+    },
+    {
+      "at": "8295BE",
+      "width": 3,
+      "bank": "82",
+      "target": "82827D",
+      "use": "8295BD",
+      "meaning": "Initialize the trunk."
+    },
+    {
+      "at": "8295CA",
+      "width": 3,
+      "bank": "84",
+      "target": "848F07",
+      "use": "8295C9",
+      "meaning": "Set the initial selector."
+    },
+    {
+      "at": "829608",
+      "width": 3,
+      "bank": "82",
+      "target": "828398",
+      "use": "829607",
+      "meaning": "Release at the cutoff."
+    },
+    {
+      "at": "829623",
+      "width": 3,
+      "bank": "84",
+      "target": "848F07",
+      "use": "829622",
+      "meaning": "Set detached selector."
+    },
+    {
+      "at": "829627",
+      "width": 3,
+      "bank": "82",
+      "target": "8281E8",
+      "use": "829626",
+      "meaning": "Apply gravity and integrate."
+    },
+    {
+      "at": "829631",
+      "width": 3,
+      "bank": "82",
+      "target": "8280B4",
+      "use": "829630",
+      "meaning": "Check both axes on odd ticks."
+    },
+    {
+      "at": "829639",
+      "width": 3,
+      "bank": "82",
+      "target": "828398",
+      "use": "829638",
+      "meaning": "Release outside the window."
+    },
+    {
+      "at": "82967E",
+      "width": 3,
+      "bank": "84",
+      "target": "848F07",
+      "use": "82967D",
+      "meaning": "Install the body command."
+    },
+    {
+      "at": "8280EE",
+      "width": 2,
+      "bank": "82",
+      "target": "828135",
+      "use": "8280E7",
+      "meaning": "The offset $04 selects the third word in the submission table."
+    }
+  ],
+  "gaps": [
+    "The exact LDA #$0E then STA $000A,X scan found six sites. Only $87:91E4 follows allocation from $0E68. The sites at $81:8AE1, $81:FAE4, $82:DB2D, $82:DB55 and $83:9939 use pools starting at $1928, $1628, $1428, $1428 and $1228 respectively. The direct-page ID write at $82:903B belongs to the $80:F793 dispatcher via $80:F83A. The bridge is the sole exact JSL to this entry. Computed routes remain possible.",
+    "The startup DBR load supports the bank-$86 metadata and low WRAM interpretation. Live register traces, slot reuse, relative actor order and phase $08 reachability remain unverified. Activation timing assumes an initially cleared step byte.",
+    "MammothTrunk.Follow in MammothShot.cs takes the detach branch immediately and skips its ordinary snap. OnThink uses owner lifetime and a camera Y check beyond 256. The ROM defers falling and tests both axes on odd ticks, already rejecting relative Y 240. Compare a moving parent on the third cut, both slot orders, odd and even ticks, and a full queue before claiming parity."
+  ]
+}

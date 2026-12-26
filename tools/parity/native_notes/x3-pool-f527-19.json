@@ -1,0 +1,1177 @@
+{
+  "id": "x3-pool-f527-19",
+  "game": "X3",
+  "title": "Stage 00 dialogue sequencing and linked window requests",
+  "summary": "X3 USA SHA-1 B226F7EC59283B05C1E276E2F433893F45027CAC. A single type 1 ID $19 placement occurs at stage $00 event 99, subtype zero, (7104,685), flags four and match zero in 00.xlevel. This object pairs a player wait request with one or several calls to the dialogue factory. From a cleared record, $00D2 equal to $10 selects $53 alone, otherwise $3D precedes the bank $06 selector list. A latched high bit marks the last selector while only the low seven bits reach the factory. The parent follows the global busy and animation signals and does not retry window allocation or store a child pointer. The final player request is $B4 and the controller keeps the common update tail. The $08:D6EC..D7C8 code and tables have SHA-256 190a4b5aebf5aa79dde7715f7f915518212a2ce5ccddeb0d136bea597575caf3. The $2A child releases busy before freeing its own slot. While $1F5F bit two is set the child bypasses its pair of countdowns and can signal continuation with bit three.",
+  "sources": [
+    "XSharp.LevelSandbox/Assets/Levels/X3/00.xlevel",
+    "docs/parity/x3-player-wait.md",
+    "XSharp.Tests/X3CapsuleDialogueNativeTaskTests.cs",
+    "XSharp/Engine/Entities/SnesObjectPoolController.cs"
+  ],
+  "blocks": [
+    {
+      "at": "80DB07",
+      "count": 19,
+      "role": "Full scan of 40 records in low WRAM.",
+      "m": 8,
+      "x": 8,
+      "notes": {
+        "80DB09": "Start at $1818.",
+        "80DB0C": "Install the slot direct page.",
+        "80DB11": "Skip empty records.",
+        "80DB15": "Clear the old +$0E high bit.",
+        "80DB17": "Double the byte ID as an eight-bit index.",
+        "80DB1B": "Read the little endian word from the bank $80 code table.",
+        "80DB21": "Advance 32 bytes.",
+        "80DB27": "Stop before $1D18."
+      }
+    },
+    {
+      "at": "80DB2C",
+      "count": 14,
+      "role": "Restricted scan of the same records.",
+      "m": 8,
+      "x": 8,
+      "notes": {
+        "80DB31": "Install this direct page.",
+        "80DB36": "Skip empty records.",
+        "80DB38": "Positive states bypass the controller.",
+        "80DB3C": "Clear the high bit only here for negative status.",
+        "80DB42": "Use the same table as $80:DB1B.",
+        "80DB45": "Join the stride calculation."
+      }
+    },
+    {
+      "at": "80DB47",
+      "count": 10,
+      "role": "Handle positive statuses and step the restricted scan.",
+      "m": 8,
+      "x": 8,
+      "notes": {
+        "80DB49": "Skip service for a clear high bit.",
+        "80DB4B": "Refresh without invoking the ID controller.",
+        "80DB52": "Move to the next record.",
+        "80DB58": "Repeat while below the exclusive limit."
+      }
+    },
+    {
+      "at": "80F62C",
+      "count": 2,
+      "role": "Run the selected controller on its slot direct page.",
+      "m": 8,
+      "x": 8,
+      "notes": {
+        "80F62C": "Enter with byte registers.",
+        "80F630": "Return to the scan."
+      }
+    },
+    {
+      "at": "02D859",
+      "count": 13,
+      "role": "Look for a zero status and mode word in this pool.",
+      "m": 8,
+      "x": 8,
+      "notes": {
+        "02D859": "Widen A and indexes.",
+        "02D85E": "Read both status and mode.",
+        "02D861": "Return the first free address in X.",
+        "02D865": "Walk in $20-byte units.",
+        "02D869": "Test the exclusive end.",
+        "02D86E": "Revert to byte A for failure.",
+        "02D870": "Return nonzero with Z clear."
+      }
+    },
+    {
+      "at": "02D8C1",
+      "count": 2,
+      "role": "Allocator success convention.",
+      "m": 16,
+      "x": 16,
+      "notes": {
+        "02D8C1": "Force Z set and byte A while retaining wide X."
+      }
+    },
+    {
+      "at": "08D6EC",
+      "count": 2,
+      "role": "Dispatch on the record mode.",
+      "m": 8,
+      "x": 8,
+      "notes": {
+        "08D6EC": "Load a byte offset, already doubled.",
+        "08D6EE": "Jump by bank $08 word without checking range."
+      }
+    },
+    {
+      "at": "08D6F7",
+      "count": 23,
+      "role": "Initialize and select the extended sequence.",
+      "m": 8,
+      "x": 8,
+      "notes": {
+        "08D6F9": "Mode two on the following call.",
+        "08D6FB": "Clear +$18.",
+        "08D6FF": "Store $39.",
+        "08D703": "Set the script family to $9F.",
+        "08D707": "Start script zero.",
+        "08D70B": "Start at follow-up byte zero.",
+        "08D70D": "Decrement the shared byte even if it was zero.",
+        "08D712": "Write one.",
+        "08D715": "Clear the neighboring field.",
+        "08D71D": "For $10 skip the local increment and flag set.",
+        "08D71F": "Increment the branch latch.",
+        "08D723": "Set global bit two.",
+        "08D728": "Pair selector $3D with $0A.",
+        "08D72A": "Join the stores."
+      }
+    },
+    {
+      "at": "08D72C",
+      "count": 5,
+      "role": "Choose the short sequence or commit either pair.",
+      "m": 8,
+      "x": 8,
+      "notes": {
+        "08D72C": "Select $08 and $53.",
+        "08D730": "Write the shared component.",
+        "08D733": "Keep the selector in the slot.",
+        "08D735": "Tail-call the position check."
+      }
+    },
+    {
+      "at": "08D739",
+      "count": 6,
+      "role": "Run one direct-page step before the common tail.",
+      "m": 8,
+      "x": 8,
+      "notes": {
+        "08D739": "Load a byte offset.",
+        "08D73B": "Use four bank $08 words.",
+        "08D741": "A nonzero global suppresses script ticking.",
+        "08D743": "Tick the script once.",
+        "08D747": "Refresh position eligibility even for an idle substep."
+      }
+    },
+    {
+      "at": "08D753",
+      "count": 8,
+      "role": "Start the opening request.",
+      "m": 8,
+      "x": 8,
+      "notes": {
+        "08D756": "A nonzero $09DA leaves step zero intact.",
+        "08D75A": "Commit step two before either service.",
+        "08D75C": "Request a player wait conditionally.",
+        "08D760": "Load the saved opening selector.",
+        "08D762": "Ask for a window regardless of the player service outcome."
+      }
+    },
+    {
+      "at": "08D767",
+      "count": 12,
+      "role": "Poll for completion and handle a short sequence.",
+      "m": 8,
+      "x": 8,
+      "notes": {
+        "08D769": "Positive or zero selector skips clearing bit two.",
+        "08D76D": "A marked selector clears the shared bit before the busy test.",
+        "08D773": "While busy, check only the script signal.",
+        "08D777": "A nonzero latch can continue the list.",
+        "08D77B": "Select the idle step.",
+        "08D77D": "Queue player request $B4."
+      }
+    },
+    {
+      "at": "08D782",
+      "count": 8,
+      "role": "Check the terminator and select a follow-up list.",
+      "m": 8,
+      "x": 8,
+      "notes": {
+        "08D784": "Exit on a previously consumed marked selector.",
+        "08D786": "Use the raw byte cursor.",
+        "08D78D": "If bit six is clear read from $D9F0.",
+        "08D78F": "Otherwise use $D9F3 plus the same cursor.",
+        "08D792": "Share the cache store."
+      }
+    },
+    {
+      "at": "08D794",
+      "count": 13,
+      "role": "Issue a follow-up and respond to the script signal.",
+      "m": 8,
+      "x": 8,
+      "notes": {
+        "08D794": "Load from the longer list.",
+        "08D797": "Keep the end marker in the local copy.",
+        "08D799": "Strip the high bit for the request.",
+        "08D79B": "The factory can fail.",
+        "08D79F": "Advance unconditionally.",
+        "08D7A1": "This is also the busy path.",
+        "08D7A6": "Only value three changes the step.",
+        "08D7AA": "Switch to step four.",
+        "08D7AE": "Select script one."
+      }
+    },
+    {
+      "at": "08D7B3",
+      "count": 8,
+      "role": "Hold script one or revert to zero.",
+      "m": 8,
+      "x": 8,
+      "notes": {
+        "08D7B8": "While three, use the same RTS as step six.",
+        "08D7BC": "Otherwise resume polling on the next call.",
+        "08D7C0": "Reset to script zero.",
+        "08D7C4": "Return to the shared tail."
+      }
+    },
+    {
+      "at": "08D7C5",
+      "count": 1,
+      "role": "Release on mode four.",
+      "m": 8,
+      "x": 8,
+      "notes": {
+        "08D7C5": "This controller does not locally select this mode."
+      }
+    },
+    {
+      "at": "02D928",
+      "count": 6,
+      "role": "Clear three record words.",
+      "m": 8,
+      "x": 8,
+      "notes": {
+        "02D92A": "Reset status and mode together.",
+        "02D92C": "Reset substep and latch together.",
+        "02D92E": "Clear the eligibility word without erasing the full record."
+      }
+    },
+    {
+      "at": "04D1CA",
+      "count": 13,
+      "role": "Resolve a conditional player wait request.",
+      "m": 8,
+      "x": 8,
+      "notes": {
+        "04D1CF": "No low seven bits means no write here.",
+        "04D1D6": "Existing bit four selects an alternate signal.",
+        "04D1DA": "Queue pending action $9E.",
+        "04D1DF": "Clear bit seven.",
+        "04D1E2": "Write $80 to $0A46.",
+        "04D1E5": "Clear $0A08."
+      }
+    },
+    {
+      "at": "04D1E9",
+      "count": 3,
+      "role": "Alternate player wait signal.",
+      "m": 8,
+      "x": 8,
+      "notes": {
+        "04D1EB": "Set bit five in place.",
+        "04D1EE": "Also serves the early exit."
+      }
+    },
+    {
+      "at": "04D2D6",
+      "count": 5,
+      "role": "Queue the finishing action.",
+      "m": 8,
+      "x": 8,
+      "notes": {
+        "04D2D8": "Request $B4.",
+        "04D2DD": "Clear bit seven in the player flags."
+      }
+    },
+    {
+      "at": "02FCB1",
+      "count": 10,
+      "role": "Prepare four defaults and a selector for the dialogue window.",
+      "m": 8,
+      "x": 8,
+      "notes": {
+        "02FCB1": "Save the selector in shared scratch.",
+        "02FCB6": "Supply $80.",
+        "02FCBB": "Supply $50.",
+        "02FCC0": "Supply $58.",
+        "02FCC5": "Supply $30.",
+        "02FCC8": "Return from allocation with byte A and wide X."
+      }
+    },
+    {
+      "at": "02FCCC",
+      "count": 25,
+      "role": "Allocate and signal an F527 child on success.",
+      "m": 8,
+      "x": 16,
+      "notes": {
+        "02FCCC": "If no room, skip all child writes.",
+        "02FCCE": "Activate the slot pointed to by X.",
+        "02FCD3": "Write local ID $2A.",
+        "02FCD6": "Increment the shared counter.",
+        "02FCDC": "Save $00C1 outside low WRAM.",
+        "02FCE2": "Clear its bit two.",
+        "02FCE7": "Assert busy bit seven.",
+        "02FCED": "Write +$04 and +$05 from the first pair.",
+        "02FCF9": "Write +$07 and +$08 from the next pair.",
+        "02FD05": "Deliver the requested selector in +$06.",
+        "02FD08": "Restore byte indexes on either outcome.",
+        "02FD0C": "Always clear bit zero."
+      }
+    },
+    {
+      "at": "02D636",
+      "count": 18,
+      "role": "Test coarse screen eligibility with unsigned word comparisons.",
+      "m": 8,
+      "x": 8,
+      "notes": {
+        "02D639": "Read integer X.",
+        "02D63B": "Subtract the horizontal origin then add 32.",
+        "02D645": "Reject adjusted X at or above 320.",
+        "02D648": "Read integer Y.",
+        "02D64A": "Subtract the vertical origin then add 32.",
+        "02D654": "Accept adjusted Y below 288.",
+        "02D658": "Either rejection clears +$0E."
+      }
+    },
+    {
+      "at": "02D65B",
+      "count": 8,
+      "role": "Enter the priority service for an eligible record.",
+      "m": 8,
+      "x": 8,
+      "notes": {
+        "02D65F": "Mark +$0E as $81.",
+        "02D663": "Load priority.",
+        "02D665": "A negative byte selects fallback offset ten.",
+        "02D669": "Continue through a bank $02 word."
+      }
+    },
+    {
+      "at": "008036",
+      "count": 4,
+      "role": "Reference data-bank setup at startup.",
+      "m": 8,
+      "x": 8,
+      "notes": {
+        "008036": "Set byte widths.",
+        "008038": "Push $06 into the data bank register.",
+        "00803B": "Adopt $06. Later bank changes must be considered separately."
+      }
+    },
+    {
+      "at": "80F677",
+      "count": 2,
+      "role": "Verification of the second record type.",
+      "m": 8,
+      "x": 8,
+      "notes": {
+        "80F677": "Call the distinct $2A window controller.",
+        "80F67B": "Return from that slot update."
+      }
+    },
+    {
+      "at": "02F9E3",
+      "count": 3,
+      "role": "Distinguish the child startup and active tables.",
+      "m": 8,
+      "x": 8,
+      "notes": {
+        "02F9E5": "Zero mode uses the startup branch.",
+        "02F9E7": "A nonzero mode jumps to the active table."
+      }
+    },
+    {
+      "at": "02F9EA",
+      "count": 2,
+      "role": "Dispatch startup by offset.",
+      "m": 8,
+      "x": 8,
+      "notes": {
+        "02F9EA": "Load the child substep.",
+        "02F9EC": "Read a bank $02 word."
+      }
+    },
+    {
+      "at": "02FAE3",
+      "count": 2,
+      "role": "Dispatch with active child mode.",
+      "m": 8,
+      "x": 8,
+      "notes": {
+        "02FAE3": "The child has its own step byte.",
+        "02FAE5": "Read a bank $02 word."
+      }
+    },
+    {
+      "at": "00E90F",
+      "count": 4,
+      "role": "Shared task writes the script selection signal.",
+      "m": 8,
+      "x": 8,
+      "notes": {
+        "00E90F": "Request a value.",
+        "00E912": "Store it at the same address polled by the parent.",
+        "00E918": "Return to the task loop."
+      }
+    },
+    {
+      "at": "02FD10",
+      "count": 4,
+      "role": "Read the extended sequence bit in the child.",
+      "m": 8,
+      "x": 8,
+      "notes": {
+        "02FD13": "Invert bit two for the flag test.",
+        "02FD15": "Z set when original bit two was set."
+      }
+    },
+    {
+      "at": "02FB26",
+      "count": 46,
+      "role": "Check child completion and release the global busy latch.",
+      "m": 8,
+      "x": 8,
+      "notes": {
+        "02FB29": "Original bit two set skips the two countdowns.",
+        "02FB30": "Ignore an already clear first counter.",
+        "02FB35": "Decrement the active one.",
+        "02FB39": "Ignore an already clear second counter.",
+        "02FB3E": "Decrement the active one.",
+        "02FB45": "Only exactly one initially active counter admits the following test here.",
+        "02FB4A": "Hold while the shared resource byte is nonzero.",
+        "02FB4E": "Switch child to six.",
+        "02FB52": "Clear busy before later child teardown.",
+        "02FB57": "Write the display mode.",
+        "02FB62": "Original bit two set skips further display resets.",
+        "02FB84": "Clear two display state bytes.",
+        "02FB90": "When neither flag applies, omit the decrements on this path.",
+        "02FB92": "Decrement both global bytes."
+      }
+    },
+    {
+      "at": "02FB99",
+      "count": 2,
+      "role": "Continue the child update when the count differs from one.",
+      "m": 8,
+      "x": 8,
+      "notes": {
+        "02FB99": "Call the window service.",
+        "02FB9C": "Also returns when the shared resource byte blocks progress."
+      }
+    },
+    {
+      "at": "02FB9D",
+      "count": 22,
+      "role": "Distinguish final and intermediate window teardown.",
+      "m": 8,
+      "x": 8,
+      "notes": {
+        "02FBA0": "Bit two set skips the transfer.",
+        "02FBA4": "Clear bit two at $00C1.",
+        "02FBB6": "Transfer 32 bytes with both registers wide.",
+        "02FBBC": "Increment a shared signal.",
+        "02FBC6": "If still linked, signal the next window.",
+        "02FBCF": "Otherwise clear bits two and three.",
+        "02FBD2": "Join release."
+      }
+    },
+    {
+      "at": "02FBD4",
+      "count": 3,
+      "role": "Finish the child, optionally signaling continuation.",
+      "m": 8,
+      "x": 8,
+      "notes": {
+        "02FBD6": "Set bit three only on the linked path.",
+        "02FBD9": "Release this slot."
+      }
+    }
+  ],
+  "fields": [
+    {
+      "base": "F527 record at direct page",
+      "offset": "+$00",
+      "size": 1,
+      "meaning": "Nonzero selects full updates. Only negative values select the restricted update. The allocator checks this byte together with +$01.",
+      "refs": [
+        "80DB0F",
+        "80DB34",
+        "80DB38",
+        "02D85E"
+      ]
+    },
+    {
+      "base": "F527 record at direct page",
+      "offset": "+$0A",
+      "size": 1,
+      "meaning": "ID $19 selects the bank $80 bridge via its doubled byte.",
+      "refs": [
+        "80DB17",
+        "80DB1B",
+        "80DB3E",
+        "80DB42"
+      ]
+    },
+    {
+      "base": "F527 record at direct page",
+      "offset": "+$0E",
+      "size": 1,
+      "meaning": "High bit cleared before dispatch and used as an eligibility test on the positive-status bypass.",
+      "refs": [
+        "80DB15",
+        "80DB3C",
+        "80DB47"
+      ]
+    },
+    {
+      "base": "F527 record at direct page",
+      "offset": "+$01",
+      "size": 1,
+      "meaning": "Byte offsets zero, two and four for setup, update and release.",
+      "refs": [
+        "08D6EC",
+        "08D6F9",
+        "02D92A"
+      ]
+    },
+    {
+      "base": "F527 record at direct page",
+      "offset": "+$02",
+      "size": 1,
+      "meaning": "Byte offsets zero, two, four and six. Six still returns to the shared tail.",
+      "refs": [
+        "08D739",
+        "08D75A",
+        "08D77B",
+        "08D7AA",
+        "08D7BC"
+      ]
+    },
+    {
+      "base": "F527 record at direct page",
+      "offset": "+$03",
+      "size": 1,
+      "meaning": "A nonzero result enables the follow-up list. Only the extended branch increments this byte.",
+      "refs": [
+        "08D71F",
+        "08D775",
+        "02D92C"
+      ]
+    },
+    {
+      "base": "F527 record at direct page",
+      "offset": "+$11",
+      "size": 1,
+      "meaning": "Initializer writes $39.",
+      "refs": [
+        "08D6FF"
+      ]
+    },
+    {
+      "base": "F527 record at direct page",
+      "offset": "+$16",
+      "size": 1,
+      "meaning": "Script family $9F.",
+      "refs": [
+        "08D703",
+        "08D707"
+      ]
+    },
+    {
+      "base": "F527 record at direct page",
+      "offset": "+$18",
+      "size": 1,
+      "meaning": "Cleared at entry. Later interpretation unresolved.",
+      "refs": [
+        "08D6FB"
+      ]
+    },
+    {
+      "base": "F527 record at direct page",
+      "offset": "+$1E",
+      "size": 1,
+      "meaning": "Zero-based follow-up byte index. Incremented even if no record is free.",
+      "refs": [
+        "08D70B",
+        "08D786",
+        "08D79F"
+      ]
+    },
+    {
+      "base": "F527 record at direct page",
+      "offset": "+$1F",
+      "size": 1,
+      "meaning": "Opening $53 or $3D, then a raw selector with bit seven marking the final request.",
+      "refs": [
+        "08D733",
+        "08D760",
+        "08D767",
+        "08D782",
+        "08D797"
+      ]
+    },
+    {
+      "base": "ROM under DBR $06",
+      "offset": "$D9F0 + i",
+      "size": 1,
+      "meaning": "With bit six clear, raw $15,$16,$97 give follow-ups $15,$16,$17.",
+      "refs": [
+        "08D78D",
+        "08D794",
+        "08D799"
+      ]
+    },
+    {
+      "base": "ROM under DBR $06",
+      "offset": "$D9F3 + i",
+      "size": 1,
+      "meaning": "With bit six set from the first choice, raw $96 gives one follow-up $16.",
+      "refs": [
+        "08D78F",
+        "08D797",
+        "08D799"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$00D2",
+      "size": 1,
+      "meaning": "Only $10 selects the short opening.",
+      "refs": [
+        "08D718",
+        "08D71D"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$09DA",
+      "size": 1,
+      "meaning": "A nonzero value holds the opening step.",
+      "refs": [
+        "08D753",
+        "08D756"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$0A7B",
+      "size": 1,
+      "meaning": "Pending action byte $9E on the ordinary wait path and $B4 at termination.",
+      "refs": [
+        "04D1DA",
+        "04D2D8"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$0A7D",
+      "size": 1,
+      "meaning": "Bit four selects alternate bit-five signaling. The two ordinary action writes each clear bit seven.",
+      "refs": [
+        "04D1D1",
+        "04D1DF",
+        "04D1EB",
+        "04D2DD"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$0CC8",
+      "size": 3,
+      "meaning": "Decrement low byte, set next byte to $08 or $0A, clear last byte.",
+      "refs": [
+        "08D70D",
+        "08D730",
+        "08D715"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$0CD2",
+      "size": 1,
+      "meaning": "Set to one before choosing an opening.",
+      "refs": [
+        "08D712"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$1F3F",
+      "size": 1,
+      "meaning": "High bit means busy. The factory sets it only on success and always clears bit zero.",
+      "refs": [
+        "08D770",
+        "08D773",
+        "02FCE7",
+        "02FD0C",
+        "02FB52"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$1F4F",
+      "size": 1,
+      "meaning": "Incremented only on child allocation.",
+      "refs": [
+        "02FCD6"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$1F50",
+      "size": 1,
+      "meaning": "Three selects script one until a different value restores script zero.",
+      "refs": [
+        "08D7A1",
+        "08D7A6",
+        "08D7B3",
+        "08D7B8"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$1F51",
+      "size": 1,
+      "meaning": "Nonzero inhibits the ordinary script tick only.",
+      "refs": [
+        "08D73E",
+        "08D741"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$1F5F",
+      "size": 1,
+      "meaning": "Bit two bracket for the extended list, cleared on a poll with a marked selector even while busy.",
+      "refs": [
+        "08D723",
+        "08D76D"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$1FB2",
+      "size": 1,
+      "meaning": "Bit six selects the follow-up base afresh for each request.",
+      "refs": [
+        "08D788",
+        "08D78B"
+      ]
+    },
+    {
+      "base": "New $2A child indexed by X",
+      "offset": "+$04",
+      "size": 5,
+      "meaning": "Initial bytes $80,$50,selector,$58,$30.",
+      "refs": [
+        "02FCED",
+        "02FCF3",
+        "02FD05",
+        "02FCF9",
+        "02FCFF"
+      ]
+    },
+    {
+      "base": "New $2A child indexed by X",
+      "offset": "+$0A",
+      "size": 1,
+      "meaning": "New F527 ID, independent from the requesting $19.",
+      "refs": [
+        "02FCD3"
+      ]
+    },
+    {
+      "base": "F527 record at direct page",
+      "offset": "+$05",
+      "size": 2,
+      "meaning": "Integer X used in screen-relative checks.",
+      "refs": [
+        "02D639",
+        "02D63B"
+      ]
+    },
+    {
+      "base": "F527 record at direct page",
+      "offset": "+$08",
+      "size": 2,
+      "meaning": "Integer Y used in screen-relative checks.",
+      "refs": [
+        "02D648",
+        "02D64A"
+      ]
+    },
+    {
+      "base": "F527 record at direct page",
+      "offset": "+$12",
+      "size": 1,
+      "meaning": "Priority offset with a fallback of ten when negative.",
+      "refs": [
+        "02D663",
+        "02D665"
+      ]
+    },
+    {
+      "base": "Child direct page",
+      "offset": "+$1A",
+      "size": 2,
+      "meaning": "Two independent byte countdowns when $1F5F bit two is clear. The branch counts how many were nonzero before decrement.",
+      "refs": [
+        "02FB2E",
+        "02FB35",
+        "02FB37",
+        "02FB3E",
+        "02FB45"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$1F38",
+      "size": 1,
+      "meaning": "Child release waits for zero.",
+      "refs": [
+        "02FB47",
+        "02FB4A"
+      ]
+    }
+  ],
+  "pointers": [
+    {
+      "at": "80F559",
+      "width": 2,
+      "bank": "80",
+      "target": "80F62C",
+      "use": "80DB1B",
+      "meaning": "F527 word at offset $32 for ID $19. Both scans use this slot in bank $80."
+    },
+    {
+      "at": "80F62D",
+      "width": 3,
+      "bank": "08",
+      "target": "08D6EC",
+      "use": "80F62C",
+      "meaning": "Long operand for F527 controller $19."
+    },
+    {
+      "at": "08D6F1",
+      "width": 2,
+      "bank": "08",
+      "target": "08D6F7",
+      "use": "08D6EE",
+      "meaning": "Initialize."
+    },
+    {
+      "at": "08D6F3",
+      "width": 2,
+      "bank": "08",
+      "target": "08D739",
+      "use": "08D6EE",
+      "meaning": "Run substep then update."
+    },
+    {
+      "at": "08D6F5",
+      "width": 2,
+      "bank": "08",
+      "target": "08D7C5",
+      "use": "08D6EE",
+      "meaning": "Clear the slot."
+    },
+    {
+      "at": "08D74B",
+      "width": 2,
+      "bank": "08",
+      "target": "08D753",
+      "use": "08D73B",
+      "meaning": "Wait for $09DA to clear."
+    },
+    {
+      "at": "08D74D",
+      "width": 2,
+      "bank": "08",
+      "target": "08D767",
+      "use": "08D73B",
+      "meaning": "Poll busy and select the next request."
+    },
+    {
+      "at": "08D74F",
+      "width": 2,
+      "bank": "08",
+      "target": "08D7B3",
+      "use": "08D73B",
+      "meaning": "Hold the second script."
+    },
+    {
+      "at": "08D751",
+      "width": 2,
+      "bank": "08",
+      "target": "08D7C4",
+      "use": "08D73B",
+      "meaning": "Do nothing in the substep."
+    },
+    {
+      "at": "08D708",
+      "width": 3,
+      "bank": "04",
+      "target": "04B967",
+      "use": "08D707",
+      "meaning": "Initial script."
+    },
+    {
+      "at": "08D736",
+      "width": 3,
+      "bank": "02",
+      "target": "02D636",
+      "use": "08D735",
+      "meaning": "Initial eligibility."
+    },
+    {
+      "at": "08D744",
+      "width": 3,
+      "bank": "04",
+      "target": "04B94A",
+      "use": "08D743",
+      "meaning": "Script tick."
+    },
+    {
+      "at": "08D748",
+      "width": 3,
+      "bank": "02",
+      "target": "02D636",
+      "use": "08D747",
+      "meaning": "Continuing eligibility."
+    },
+    {
+      "at": "08D75D",
+      "width": 3,
+      "bank": "04",
+      "target": "04D1CA",
+      "use": "08D75C",
+      "meaning": "Conditional wait."
+    },
+    {
+      "at": "08D763",
+      "width": 3,
+      "bank": "02",
+      "target": "02FCB1",
+      "use": "08D762",
+      "meaning": "Open the first window."
+    },
+    {
+      "at": "08D77E",
+      "width": 3,
+      "bank": "04",
+      "target": "04D2D6",
+      "use": "08D77D",
+      "meaning": "Queue $B4."
+    },
+    {
+      "at": "08D79C",
+      "width": 3,
+      "bank": "02",
+      "target": "02FCB1",
+      "use": "08D79B",
+      "meaning": "Follow-up request."
+    },
+    {
+      "at": "08D7AF",
+      "width": 3,
+      "bank": "04",
+      "target": "04B967",
+      "use": "08D7AE",
+      "meaning": "Enter script one."
+    },
+    {
+      "at": "08D7C1",
+      "width": 3,
+      "bank": "04",
+      "target": "04B967",
+      "use": "08D7C0",
+      "meaning": "Return to script zero."
+    },
+    {
+      "at": "08D7C6",
+      "width": 3,
+      "bank": "02",
+      "target": "02D928",
+      "use": "08D7C5",
+      "meaning": "Release the record."
+    },
+    {
+      "at": "02FCC9",
+      "width": 3,
+      "bank": "02",
+      "target": "02D859",
+      "use": "02FCC8",
+      "meaning": "Allocate a child from the same pool."
+    },
+    {
+      "at": "80F57B",
+      "width": 2,
+      "bank": "80",
+      "target": "80F677",
+      "use": "80DB1B",
+      "meaning": "F527 word $54 bytes from base for child $2A."
+    },
+    {
+      "at": "80F678",
+      "width": 3,
+      "bank": "02",
+      "target": "02F9E3",
+      "use": "80F677",
+      "meaning": "Child entry on its own direct page."
+    },
+    {
+      "at": "02F9EF",
+      "width": 2,
+      "bank": "02",
+      "target": "02F9F5",
+      "use": "02F9EC",
+      "meaning": "First child startup step."
+    },
+    {
+      "at": "02F9F1",
+      "width": 2,
+      "bank": "02",
+      "target": "02FA0D",
+      "use": "02F9EC",
+      "meaning": "Second child startup step."
+    },
+    {
+      "at": "02F9F3",
+      "width": 2,
+      "bank": "02",
+      "target": "02FA2E",
+      "use": "02F9EC",
+      "meaning": "Advance the child mode."
+    },
+    {
+      "at": "02FAE8",
+      "width": 2,
+      "bank": "02",
+      "target": "02FAF0",
+      "use": "02FAE5",
+      "meaning": "First active step."
+    },
+    {
+      "at": "02FAEA",
+      "width": 2,
+      "bank": "02",
+      "target": "02FB1C",
+      "use": "02FAE5",
+      "meaning": "Second active step."
+    },
+    {
+      "at": "02FAEC",
+      "width": 2,
+      "bank": "02",
+      "target": "02FB26",
+      "use": "02FAE5",
+      "meaning": "Release polling."
+    },
+    {
+      "at": "02FAEE",
+      "width": 2,
+      "bank": "02",
+      "target": "02FB9D",
+      "use": "02FAE5",
+      "meaning": "After busy release."
+    },
+    {
+      "at": "02D66C",
+      "width": 2,
+      "bank": "02",
+      "target": "02D68F",
+      "use": "02D669",
+      "meaning": "Bank $02 priority service word for offset $00."
+    },
+    {
+      "at": "02D66E",
+      "width": 2,
+      "bank": "02",
+      "target": "02D6A4",
+      "use": "02D669",
+      "meaning": "Bank $02 priority service word for offset $02."
+    },
+    {
+      "at": "02D670",
+      "width": 2,
+      "bank": "02",
+      "target": "02D6B9",
+      "use": "02D669",
+      "meaning": "Bank $02 priority service word for offset $04."
+    },
+    {
+      "at": "02D672",
+      "width": 2,
+      "bank": "02",
+      "target": "02D6CE",
+      "use": "02D669",
+      "meaning": "Bank $02 priority service word for offset $06."
+    },
+    {
+      "at": "02D674",
+      "width": 2,
+      "bank": "02",
+      "target": "02D6E3",
+      "use": "02D669",
+      "meaning": "Bank $02 priority service word for offset $08."
+    },
+    {
+      "at": "02D676",
+      "width": 2,
+      "bank": "02",
+      "target": "02D67A",
+      "use": "02D669",
+      "meaning": "Bank $02 priority service word for offset $0A."
+    },
+    {
+      "at": "02FB27",
+      "width": 2,
+      "bank": "02",
+      "target": "02FD10",
+      "use": "02FB26",
+      "meaning": "Test $1F5F bit two using the inverted condition."
+    },
+    {
+      "at": "02FB60",
+      "width": 2,
+      "bank": "02",
+      "target": "02FD10",
+      "use": "02FB5F",
+      "meaning": "Test $1F5F bit two using the inverted condition."
+    },
+    {
+      "at": "02FB9E",
+      "width": 2,
+      "bank": "02",
+      "target": "02FD10",
+      "use": "02FB9D",
+      "meaning": "Test $1F5F bit two using the inverted condition."
+    },
+    {
+      "at": "02FBC4",
+      "width": 2,
+      "bank": "02",
+      "target": "02FD10",
+      "use": "02FBC3",
+      "meaning": "Test $1F5F bit two using the inverted condition."
+    },
+    {
+      "at": "02FBDA",
+      "width": 3,
+      "bank": "02",
+      "target": "02D928",
+      "use": "02FBD9",
+      "meaning": "Release only the child record."
+    }
+  ],
+  "gaps": [
+    "The title describes behavior only. Character identity, scene meaning, stage admission and the external path to deletion are unresolved. The capsule test and wait documentation provide context for shared services. They do not exercise this placement.",
+    "The short path relies on a zero +$03. The other path increments that byte. The listed selector sequences assume a stable $1FB2 bit six and data bank $06. There is no range check for a changed choice or damaged cursor.",
+    "The animation and dialogue services are followed through key controls only. Text, graphics and audio content are excluded. This is static review, with no live timing or managed parity claim."
+  ]
+}

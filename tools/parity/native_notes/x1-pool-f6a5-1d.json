@@ -1,0 +1,2066 @@
+{
+  "id": "x1-pool-f6a5-1d",
+  "game": "X1",
+  "title": "Upgraded Buster muzzle, repeated contact and the separate $1D selectors",
+  "summary": "X1 USA 1.0, SHA-1 449A00631208FBCC8D58209E66D0D488674B7FB1. Player weapon $1D has no direct placement family. Once Buster $02 owns an active slot, either firing path can reserve one more slot for the muzzle without incrementing the player counter again. The muzzle captures direction once and follows integer player coordinates on every active call. Its first update already selects collision offset four. Eleven active updates precede release on the twelfth. State two skips the local hit-byte clear. States four, six and eight clear the byte without changing state or restarting the clock. The archived point-blank trajectory shows state eight on all eleven recorded ticks, including five ticks after the final muzzle contact.",
+  "sources": [
+    "docs/parity/x1-gunvolt/README.md",
+    "docs/parity/x1-gunvolt/gunvolt-frames.csv",
+    "docs/parity/x1-gunvolt/gunvolt-weapons.csv",
+    "docs/parity/x1-gunvolt/gunvolt-hits.csv",
+    "docs/parity/native-code/x1/x1-buster-charge.md",
+    "docs/parity/native-code/x1/x1-service-81942b.md",
+    "docs/parity/native-code/x1/x1-service-80d2c1.md",
+    "XSharpShared/Engine/Players/X1/X1ArmMuzzleControl.cs",
+    "XSharpShared/Engine/Players/X1/X1ArmBusterData.g.cs",
+    "XSharp/Engine/Entities/Weapons/X1ArmMuzzleWeapon.cs",
+    "XSharp/Engine/PlayerX1ArmBuster.cs",
+    "XSharp.Tests/X1ArmMuzzleTests.cs",
+    "XSharp/Engine/Entities/Enemies/GunVolt/GunVolt.cs",
+    "XSharpShared/Engine/Players/X2/X2BusterControl.cs"
+  ],
+  "blocks": [
+    {
+      "at": "80801B",
+      "m": 8,
+      "x": 8,
+      "role": "Establish the regular data bank.",
+      "notes": {
+        "80801E": "The early bank setup and the archived collision records agree on $86."
+      },
+      "count": 3
+    },
+    {
+      "at": "80D22C",
+      "m": 8,
+      "x": 8,
+      "role": "Choose a player weapon pass after the player controller.",
+      "notes": {
+        "80D230": "Clear the separate player byte at $0BD4.",
+        "80D236": "Zero selects the normal pass.",
+        "80D238": "Nonzero calls the restricted pass."
+      },
+      "count": 5
+    },
+    {
+      "at": "80D23B",
+      "m": 8,
+      "x": 8,
+      "role": "Skip the normal pass after the restricted one.",
+      "notes": {
+        "80D23B": "Both paths continue with a separate record class."
+      },
+      "count": 1
+    },
+    {
+      "at": "80D23D",
+      "m": 8,
+      "x": 8,
+      "role": "Call the normal pass and test the next class.",
+      "notes": {
+        "80D23D": "The first eight weapons use the same range as the muzzle allocator.",
+        "80D243": "The following class uses a different stride and directory."
+      },
+      "count": 4
+    },
+    {
+      "at": "80D248",
+      "m": 8,
+      "x": 8,
+      "role": "Continue after the other restricted class.",
+      "notes": {
+        "80D248": "The following gate uses $1F14."
+      },
+      "count": 1
+    },
+    {
+      "at": "80D24A",
+      "m": 8,
+      "x": 8,
+      "role": "Disambiguate the following weapon selector.",
+      "notes": {
+        "80D250": "Zero selects the separate normal projectile sweep.",
+        "80D252": "The restricted version spans both ranges."
+      },
+      "count": 5
+    },
+    {
+      "at": "80D257",
+      "m": 8,
+      "x": 8,
+      "role": "The ordinary second weapon sweep starts at $1428.",
+      "notes": {
+        "80D257": "Its separate dispatch cannot supply the normal muzzle path.",
+        "80D25A": "Next class follows."
+      },
+      "count": 2
+    },
+    {
+      "at": "80D25D",
+      "m": 8,
+      "x": 8,
+      "role": "Choose the intervening pass.",
+      "notes": {
+        "80D25D": "Both paths continue toward the regular enemy sweep."
+      },
+      "count": 3
+    },
+    {
+      "at": "80D264",
+      "m": 8,
+      "x": 8,
+      "role": "Choose which regular enemy pass follows the weapon passes.",
+      "notes": {
+        "80D26A": "Zero allows the ordinary receiver sweep.",
+        "80D26F": "Other mode skips the ordinary sweep."
+      },
+      "count": 5
+    },
+    {
+      "at": "80D271",
+      "m": 8,
+      "x": 8,
+      "role": "Visit regular enemies later in the ordinary update.",
+      "notes": {
+        "80D271": "Gun Volt can see the weapon positions already updated in this pass.",
+        "80D274": "Later processing follows the regular sweep."
+      },
+      "count": 2
+    },
+    {
+      "at": "80D3F3",
+      "m": 8,
+      "x": 8,
+      "role": "Run eight player weapon slots in ascending order.",
+      "notes": {
+        "80D3F9": "Narrow both accumulator and indices after installing D.",
+        "80D3FD": "A zero activity byte bypasses the record.",
+        "80D3FF": "Save the pre-update coordinates on this path.",
+        "80D408": "The upper bound $1428 is exclusive."
+      },
+      "count": 14
+    },
+    {
+      "at": "80D410",
+      "m": 8,
+      "x": 8,
+      "role": "Only a negative status dispatches during the restricted sweep.",
+      "notes": {
+        "80D41C": "A fresh muzzle starts positive and bypasses motion here.",
+        "80D41E": "A negative record enters after the normal position saves."
+      },
+      "count": 9
+    },
+    {
+      "at": "80D423",
+      "m": 8,
+      "x": 8,
+      "role": "Conditionally submit an existing record without advancing it.",
+      "notes": {
+        "80D425": "Only a previously negative +$0E takes this call.",
+        "80D431": "Use the same eight records."
+      },
+      "count": 10
+    },
+    {
+      "at": "80D439",
+      "m": 8,
+      "x": 8,
+      "role": "Save both integer coordinates.",
+      "notes": {
+        "80D43D": "The muzzle will replace X and Y from the player.",
+        "80D441": "Continue with the shared ID lookup."
+      },
+      "count": 5
+    },
+    {
+      "at": "80D443",
+      "m": 8,
+      "x": 8,
+      "role": "Jump through the player weapon directory.",
+      "notes": {
+        "80D447": "Clear bit seven before the controller runs.",
+        "80D44B": "Double local ID $1D to byte offset $3A.",
+        "80D44D": "The program bank supplies both the pointer word and bridge."
+      },
+      "count": 7
+    },
+    {
+      "at": "80D4A3",
+      "m": 8,
+      "x": 8,
+      "role": "The other normal pass uses this higher pool.",
+      "notes": {
+        "80D4AF": "Normal snapshots go to the second dispatcher.",
+        "80D4B8": "Matches the second allocator."
+      },
+      "count": 14
+    },
+    {
+      "at": "80D4C0",
+      "m": 8,
+      "x": 8,
+      "role": "Restricted second pass overlaps the player range.",
+      "notes": {
+        "80D4C2": "This time the lower bound is $1228.",
+        "80D4CC": "A positive ordinary muzzle bypasses this second dispatch.",
+        "80D4CE": "Negative entries use the other directory even in the lower range."
+      },
+      "count": 9
+    },
+    {
+      "at": "80D4D3",
+      "m": 8,
+      "x": 8,
+      "role": "Advance the wider restricted sweep.",
+      "notes": {
+        "80D4D5": "Only the sign of the previous visibility byte admits the shared queue call.",
+        "80D4E1": "The full restricted sweep spans sixteen slots."
+      },
+      "count": 10
+    },
+    {
+      "at": "80D4E9",
+      "m": 8,
+      "x": 8,
+      "role": "Other directory and its snapshot bypass.",
+      "notes": {
+        "80D4F3": "Restricted dispatch enters here.",
+        "80D4FD": "Local ID $1D now indexes $F7CD."
+      },
+      "count": 12
+    },
+    {
+      "at": "80D500",
+      "m": 8,
+      "x": 8,
+      "role": "Run regular records from $0E68 through $11E8.",
+      "notes": {
+        "80D50C": "Use the regular dispatch only for occupied slots.",
+        "80D515": "The exclusive upper bound is the weapon pool start."
+      },
+      "count": 14
+    },
+    {
+      "at": "80D546",
+      "m": 8,
+      "x": 8,
+      "role": "Enter the regular actor directory.",
+      "notes": {
+        "80D554": "Clear only bit seven of +$0E before checking the surviving low bits.",
+        "80D55A": "Regular ID $29 selects Gun Volt."
+      },
+      "count": 12
+    },
+    {
+      "at": "80F772",
+      "m": 8,
+      "x": 8,
+      "role": "Far call to the muzzle followed by the sweep return.",
+      "notes": {
+        "80F772": "The full operand is $83:A59B.",
+        "80F776": "The eventual RTL reaches this RTS."
+      },
+      "count": 2
+    },
+    {
+      "at": "80F885",
+      "m": 8,
+      "x": 8,
+      "role": "The non-player $1D bridge goes to bank $87.",
+      "notes": {
+        "80F885": "This is a different entry from the muzzle."
+      },
+      "count": 2
+    },
+    {
+      "at": "80FA94",
+      "m": 8,
+      "x": 8,
+      "role": "Gun Volt bridge.",
+      "notes": {
+        "80FA94": "The full address includes bank $82."
+      },
+      "count": 2
+    },
+    {
+      "at": "8193A8",
+      "m": 8,
+      "x": 8,
+      "role": "First player firing path checks the current limit and pending selector.",
+      "notes": {
+        "8193AF": "A full shot count rejects the primary before any scan.",
+        "8193B4": "A nonzero pending byte blocks this attempt.",
+        "8193C0": "The primary lookup returns a wide slot in X."
+      },
+      "count": 12
+    },
+    {
+      "at": "8193C4",
+      "m": 8,
+      "x": 16,
+      "role": "Activate the primary only after selecting it.",
+      "notes": {
+        "8193C4": "Nonzero means the primary pool is full.",
+        "8193C9": "Z set means failure. A mapped ID of zero is valid when TYX cleared Z.",
+        "8193CC": "The pending field stores one more than the selected ID.",
+        "8193E4": "The pending selector alone does not prove activation.",
+        "8193E6": "One player count increment for this pair.",
+        "8193EE": "The primary is occupied before the independent request."
+      },
+      "count": 19
+    },
+    {
+      "at": "8193F1",
+      "m": 8,
+      "x": 16,
+      "role": "Finish primary pose handling with the original slot restored.",
+      "notes": {
+        "819407": "Save X across sequence setup.",
+        "8193FA": "Zero metadata skips this phase.",
+        "81941E": "The offset belongs to the primary slot only."
+      },
+      "count": 26
+    },
+    {
+      "at": "819428",
+      "m": 8,
+      "x": 8,
+      "role": "End the first firing path.",
+      "notes": {
+        "819428": "Clear the charge selection after success or early exit."
+      },
+      "count": 2
+    },
+    {
+      "at": "81943D",
+      "m": 8,
+      "x": 8,
+      "role": "Second firing path has equivalent capacity and selector gates.",
+      "notes": {
+        "819441": "The count comparison precedes the scan.",
+        "819452": "The second entry uses the same allocator."
+      },
+      "count": 11
+    },
+    {
+      "at": "819456",
+      "m": 8,
+      "x": 16,
+      "role": "Second path also passes an occupied primary to the optional helper.",
+      "notes": {
+        "819476": "Count the primary once.",
+        "81945B": "Mapping failure skips activation.",
+        "81947E": "No additional player counter increment in this helper."
+      },
+      "count": 18
+    },
+    {
+      "at": "819481",
+      "m": 8,
+      "x": 16,
+      "role": "The second path computes the pose offset directly.",
+      "notes": {
+        "819496": "X again identifies the primary even if a secondary could not be reserved.",
+        "81948A": "A zero row skips the pose stores."
+      },
+      "count": 14
+    },
+    {
+      "at": "8194A2",
+      "m": 8,
+      "x": 8,
+      "role": "Return with byte indices.",
+      "notes": {
+        "8194A2": "Both paths clear the same player selector."
+      },
+      "count": 2
+    },
+    {
+      "at": "8194A5",
+      "m": 8,
+      "x": 16,
+      "role": "Guard a charged selection.",
+      "notes": {
+        "8194A9": "Values zero and one bypass the gate.",
+        "8194B1": "Reject a blocked charged attempt with zero."
+      },
+      "count": 8
+    },
+    {
+      "at": "8194B4",
+      "m": 8,
+      "x": 16,
+      "role": "Select the candidate in Y and retain the Buster mapping when player +$33 is zero.",
+      "notes": {
+        "8194B7": "Use the selector divided by two.",
+        "8194B9": "The verified $86:BA76 row has value two at indices two and three.",
+        "8194BF": "Only candidate zero can take the substitution.",
+        "8194D0": "Buster goes straight to the result."
+      },
+      "count": 15
+    },
+    {
+      "at": "8194D2",
+      "m": 8,
+      "x": 16,
+      "role": "Other selections debit weapon energy.",
+      "notes": {
+        "819504": "Selection four also subtracts the secondary cost.",
+        "819515": "Record the variant offset nine.",
+        "8194DC": "A zero energy mask bypasses the write.",
+        "8194EA": "Mark the clamped result."
+      },
+      "count": 28
+    },
+    {
+      "at": "81951A",
+      "m": 8,
+      "x": 16,
+      "role": "Return the chosen ID with the primary slot in X.",
+      "notes": {
+        "819524": "Non-Buster choices are derived separately.",
+        "819532": "TYX sets N and Z from the nonzero slot address.",
+        "81952F": "The ID is in A, but the transfer that follows supplies Z."
+      },
+      "count": 15
+    },
+    {
+      "at": "819D3D",
+      "m": 8,
+      "x": 16,
+      "role": "Request a second player record only for an upgraded Buster root.",
+      "notes": {
+        "819D3F": "Reject any other player weapon family.",
+        "819D46": "A primary other than $02 never reaches the extra search.",
+        "819D48": "Save the word X identifying the active primary.",
+        "819D4D": "On exhaustion restore X and leave the primary intact.",
+        "819D4F": "Increment the low status byte of the vacant word.",
+        "819D54": "Write only the new ID after activation. No owner pointer or reset of velocity is performed here.",
+        "819D57": "Both outcomes recover the primary index."
+      },
+      "count": 13
+    },
+    {
+      "at": "81C71D",
+      "m": 8,
+      "x": 8,
+      "role": "A separate producer has the same literal $1D.",
+      "notes": {
+        "81C71D": "Its allocator starts at $1428."
+      },
+      "count": 1
+    },
+    {
+      "at": "81C721",
+      "m": 8,
+      "x": 16,
+      "role": "Distinguish the other producer by its allocation and construction.",
+      "notes": {
+        "81C721": "Failure bypasses the child writes.",
+        "81C728": "The shared literal does not imply the player controller.",
+        "81C73A": "Here a parent word is explicitly supplied at +$0C."
+      },
+      "count": 13
+    },
+    {
+      "at": "81C73F",
+      "m": 8,
+      "x": 8,
+      "role": "Return to the other producer.",
+      "notes": {
+        "81C73F": "Both widths restored to eight."
+      },
+      "count": 1
+    },
+    {
+      "at": "8280B4",
+      "m": 8,
+      "x": 8,
+      "role": "Classify the current integer position against the padded viewport.",
+      "notes": {
+        "8280C3": "Unsigned comparison accepts X minus camera in [-32,288).",
+        "8280D2": "Y minus camera must be in [-16,240).",
+        "8280D6": "Clear the visibility byte without releasing the weapon."
+      },
+      "count": 18
+    },
+    {
+      "at": "8280D9",
+      "m": 16,
+      "x": 8,
+      "role": "Set the visibility byte before attempting queue insertion.",
+      "notes": {
+        "8280DD": "Even a full queue retains $81.",
+        "8280E1": "Use the priority byte directly. A negative value maps to displacement ten.",
+        "8280E7": "Six word pointers index separate queues."
+      },
+      "count": 8
+    },
+    {
+      "at": "8280F6",
+      "m": 8,
+      "x": 8,
+      "role": "Submit D to list $0920 if space remains.",
+      "notes": {
+        "828102": "Store a word direct-page address. Increment only on success.",
+        "8280FB": "Reject an existing count of 32 or greater."
+      },
+      "count": 11
+    },
+    {
+      "at": "82810B",
+      "m": 8,
+      "x": 8,
+      "role": "Submit D to list $0960 if space remains.",
+      "notes": {
+        "828110": "Reject an existing count of 32 or greater.",
+        "828117": "Store a word direct-page address. Increment only on success."
+      },
+      "count": 11
+    },
+    {
+      "at": "828120",
+      "m": 8,
+      "x": 8,
+      "role": "Submit D to list $09A0 if space remains.",
+      "notes": {
+        "828125": "Reject an existing count of 32 or greater.",
+        "82812C": "Store a word direct-page address. Increment only on success."
+      },
+      "count": 11
+    },
+    {
+      "at": "828135",
+      "m": 8,
+      "x": 8,
+      "role": "Submit D to list $09E0 if space remains.",
+      "notes": {
+        "828141": "Store a word direct-page address. Increment only on success.",
+        "82813A": "Reject an existing count of 32 or greater."
+      },
+      "count": 11
+    },
+    {
+      "at": "82814A",
+      "m": 8,
+      "x": 8,
+      "role": "Submit D to list $0A20 if space remains.",
+      "notes": {
+        "828156": "Store a word direct-page address. Increment only on success.",
+        "82814F": "Reject an existing count of 32 or greater."
+      },
+      "count": 11
+    },
+    {
+      "at": "82815F",
+      "m": 8,
+      "x": 8,
+      "role": "Submit D to list $0A60 if space remains.",
+      "notes": {
+        "828164": "Reject an existing count of 32 or greater.",
+        "82816B": "Store a word direct-page address. Increment only on success."
+      },
+      "count": 11
+    },
+    {
+      "at": "82827D",
+      "m": 8,
+      "x": 8,
+      "role": "Common regular actor initializer.",
+      "notes": {
+        "828283": "Store three at +$28. The dedicated Gun Volt path leaves it intact.",
+        "828288": "The byte offset is 2 times (ID minus 1).",
+        "82829F": "Clear the receiver hit byte.",
+        "8282A3": "The regular initializer clears velocity, unlike the separate muzzle constructor."
+      },
+      "count": 23
+    },
+    {
+      "at": "82833B",
+      "m": 16,
+      "x": 16,
+      "role": "Free record result.",
+      "notes": {
+        "82833B": "Set Z explicitly, narrow A and retain wide X."
+      },
+      "count": 2
+    },
+    {
+      "at": "82833E",
+      "m": 8,
+      "x": 16,
+      "role": "Scan exactly eight record headers.",
+      "notes": {
+        "828343": "The activity and phase bytes must both be zero.",
+        "828351": "Loop until X reaches the exclusive $1428 bound.",
+        "82834D": "Stride $40. The last candidate is $13E8."
+      },
+      "count": 11
+    },
+    {
+      "at": "828355",
+      "m": 8,
+      "x": 16,
+      "role": "Exhaustion result.",
+      "notes": {
+        "828355": "One in A clears Z without narrowing X."
+      },
+      "count": 2
+    },
+    {
+      "at": "828358",
+      "m": 8,
+      "x": 8,
+      "role": "Second pool with the same stride.",
+      "notes": {
+        "828360": "Use the same free-word return.",
+        "828368": "The exclusive upper bound is now $1628.",
+        "82835A": "Eight records begin at $1428."
+      },
+      "count": 13
+    },
+    {
+      "at": "8283A3",
+      "m": 8,
+      "x": 8,
+      "role": "Release by clearing four words.",
+      "notes": {
+        "8283A5": "Both activity and state must be clear for future allocation.",
+        "8283A9": "Clear +$0E and the terminal flag byte.",
+        "8283AB": "The last word cleared is +$2C. No general clear of inherited position fractions, velocity or queue selector."
+      },
+      "count": 7
+    },
+    {
+      "at": "82D9E8",
+      "m": 8,
+      "x": 8,
+      "role": "Process the receiver action before the two contact checks.",
+      "notes": {
+        "82D9EE": "The action can return to the following contact calls.",
+        "82D9F5": "Scan the player weapons before refreshing this receiver visibility.",
+        "82D9F9": "A zero result skips this response.",
+        "82D9FF": "Nonzero low HP selects the nonlethal path.",
+        "82DA0B": "Retire this actor on defeat."
+      },
+      "count": 14
+    },
+    {
+      "at": "82DA0F",
+      "m": 8,
+      "x": 8,
+      "role": "Check actor retention after damage.",
+      "notes": {
+        "82DA11": "Clear the low attribute mask on survival.",
+        "82DA15": "A negative variant bypasses retention testing.",
+        "82DA1D": "This is where the next visibility byte is produced."
+      },
+      "count": 7
+    },
+    {
+      "at": "82DA21",
+      "m": 8,
+      "x": 8,
+      "role": "Other retirement path.",
+      "notes": {
+        "82DA21": "Ordinary out-of-range removal."
+      },
+      "count": 1
+    },
+    {
+      "at": "82DA2D",
+      "m": 8,
+      "x": 8,
+      "role": "Gun Volt initialization sets a collision record and health.",
+      "notes": {
+        "82DA2D": "Common code supplies receiver three.",
+        "82DA43": "Initial low health is sixteen.",
+        "82DA54": "Collision pointer $CDF2 uses the ordinary data bank."
+      },
+      "count": 19
+    },
+    {
+      "at": "82DA58",
+      "m": 8,
+      "x": 8,
+      "role": "Check the initial placement side.",
+      "notes": {
+        "82DA5A": "A negative variant is exempt.",
+        "82DA63": "Actor X below player X leaves the short action by discarding its return."
+      },
+      "count": 8
+    },
+    {
+      "at": "82DA68",
+      "m": 16,
+      "x": 8,
+      "role": "Abandon the short action and remove the receiver.",
+      "notes": {
+        "82DA68": "PLA is a word here. The following long jump returns to the bridge."
+      },
+      "count": 2
+    },
+    {
+      "at": "83A59B",
+      "m": 8,
+      "x": 8,
+      "role": "Select an already scaled phase.",
+      "notes": {
+        "83A59B": "The byte at +$01 is used directly. No local bounds guard."
+      },
+      "count": 2
+    },
+    {
+      "at": "83A5AA",
+      "m": 8,
+      "x": 8,
+      "role": "Initialize once and latch player attributes.",
+      "notes": {
+        "83A5AC": "Set normal state two.",
+        "83A5B6": "Clear the hit byte here and again by fall-through.",
+        "83A5B8": "The loaded index does not index the next player read.",
+        "83A5BE": "Keep bits four through six, including direction.",
+        "83A5C2": "Force bits one and two in the saved byte.",
+        "83A5C6": "The adjacent constants form $AB50 in little-endian order.",
+        "83A5CE": "Group $54 supplies the timing stream.",
+        "83A5D2": "Start sequence zero. The same call consumes the first duration."
+      },
+      "count": 20
+    },
+    {
+      "at": "83A5D6",
+      "m": 8,
+      "x": 8,
+      "role": "Clear the hit byte for three alternate selectors.",
+      "notes": {
+        "83A5D6": "There is no write back to state two. State two enters after this instruction."
+      },
+      "count": 1
+    },
+    {
+      "at": "83A5D8",
+      "m": 8,
+      "x": 8,
+      "role": "Follow integer player X and Y before advancing the timer.",
+      "notes": {
+        "83A5DA": "No gun-offset table or speed is used here.",
+        "83A5E2": "The fractional bytes at +$04 and +$07 stay untouched.",
+        "83A5E4": "The helper preserves M16 and X8 for this caller."
+      },
+      "count": 6
+    },
+    {
+      "at": "83A5E8",
+      "m": 16,
+      "x": 8,
+      "role": "Derive a collision row from the new low seven flag bits.",
+      "notes": {
+        "83A5EA": "The word read also spans +$10, discarded by the mask.",
+        "83A5EE": "Flags encode byte displacements into four-byte boxes. No second scaling.",
+        "83A5F1": "Write a pointer even for the terminal marker."
+      },
+      "count": 6
+    },
+    {
+      "at": "83A5F5",
+      "m": 8,
+      "x": 8,
+      "role": "Retire immediately on a negative sequence flag.",
+      "notes": {
+        "83A5F7": "The terminal $98 shares the previous collider displacement but never reaches the next submission.",
+        "83A5F9": "Release does not wait for an extra state-four visit."
+      },
+      "count": 3
+    },
+    {
+      "at": "83A5FD",
+      "m": 8,
+      "x": 8,
+      "role": "Continue to the shared live-weapon services.",
+      "notes": {
+        "83A5FD": "Only the nonterminal path calls this service.",
+        "83A601": "The visibility tail returns to the player weapon bridge."
+      },
+      "count": 2
+    },
+    {
+      "at": "848EEA",
+      "m": 16,
+      "x": 8,
+      "role": "Consume one timer unit with byte arithmetic.",
+      "notes": {
+        "848EEC": "Preserve caller status and data bank before narrowing.",
+        "848EEE": "An initial one expires immediately. Zero would wrap to $FF.",
+        "848EF0": "Nonzero retains the same flags and collision pointer offset.",
+        "848EF4": "Select bank $AF for the next entry.",
+        "848EFA": "Advance by three bytes per control entry.",
+        "848EFF": "The old flags are nonnegative on every advancing muzzle call.",
+        "848F03": "A negative old flag would use a relative link, but the muzzle retires before that call."
+      },
+      "count": 16
+    },
+    {
+      "at": "848F07",
+      "m": 8,
+      "x": 8,
+      "role": "Resolve the first group and sequence pointer.",
+      "notes": {
+        "848F10": "Keep group $54 only.",
+        "848F18": "Form a three-byte directory offset $FC by tripling the group.",
+        "848F1C": "The word and later bank byte at $AF:A0FC select $AF:C93F.",
+        "848F29": "Install the bank for the indirect word read.",
+        "848F32": "Double the masked sequence ID. Sequence zero selects the first word and clears carry.",
+        "848F36": "Add the relative value two to the base. The first entry is $AF:C941."
+      },
+      "count": 25
+    },
+    {
+      "at": "848F3A",
+      "m": 16,
+      "x": 16,
+      "role": "Load duration and control flags, then restore the caller.",
+      "notes": {
+        "848F3E": "Store the byte timer from offset zero.",
+        "848F44": "Offset one supplies the collision offset and terminal bit.",
+        "848F4F": "Also reached with no advance.",
+        "848F50": "PLP restores the original M and X. The shared tail can run with either word or byte indices before SEP."
+      },
+      "count": 13
+    },
+    {
+      "at": "848F51",
+      "m": 8,
+      "x": 8,
+      "role": "Return to both muzzle call sites.",
+      "notes": {
+        "848F51": "Shown for sequence initialization. The timing call instead resumes with a word accumulator."
+      },
+      "count": 1
+    },
+    {
+      "at": "849B43",
+      "m": 8,
+      "x": 8,
+      "role": "Gate the receiver and stop at the first eligible overlap.",
+      "notes": {
+        "849B49": "Strip the previous response bit.",
+        "849B4F": "Reject a blocked receiver.",
+        "849B53": "Check the remaining prior visibility byte.",
+        "849B55": "Search the player pool in ascending order.",
+        "849B5F": "Read the hit byte in the weapon record. Routine eight is not itself a rejection.",
+        "849B64": "The geometry result is in carry.",
+        "849B6A": "A jump exits the search immediately."
+      },
+      "count": 18
+    },
+    {
+      "at": "849B6D",
+      "m": 8,
+      "x": 16,
+      "role": "Try the next player weapon.",
+      "notes": {
+        "849B74": "The upper bound is exclusive.",
+        "849B79": "All misses restore narrow registers."
+      },
+      "count": 7
+    },
+    {
+      "at": "849B7B",
+      "m": 8,
+      "x": 8,
+      "role": "No eligible hit.",
+      "notes": {
+        "849B7B": "A zero result sets Z for Gun Volt."
+      },
+      "count": 2
+    },
+    {
+      "at": "849C0E",
+      "m": 8,
+      "x": 16,
+      "role": "Reject a missing receiver collision pointer.",
+      "notes": {
+        "849C0F": "A word pointer is required at +$20.",
+        "849C14": "Clear carry on failure."
+      },
+      "count": 6
+    },
+    {
+      "at": "849C16",
+      "m": 8,
+      "x": 16,
+      "role": "Reject a missing weapon collision pointer.",
+      "notes": {
+        "849C16": "For an active muzzle this points at one of the six noninitial boxes."
+      },
+      "count": 5
+    },
+    {
+      "at": "849C1E",
+      "m": 8,
+      "x": 16,
+      "role": "Prepare integer centers and facing bytes.",
+      "notes": {
+        "849C21": "The position read starts at +$05, ignoring fractions.",
+        "849C32": "Save receiver Y in absolute scratch.",
+        "849C3C": "Save weapon flags at $08.",
+        "849C41": "Save receiver flags at $09.",
+        "849C47": "X now indexes the receiver box and Y indexes the weapon box.",
+        "849C4D": "Switch D to zero until the overlap test returns."
+      },
+      "count": 20
+    },
+    {
+      "at": "849C4E",
+      "m": 8,
+      "x": 16,
+      "role": "Add positive half-extents as bytes.",
+      "notes": {
+        "849C52": "Add horizontal extents at offset two.",
+        "849C5D": "Add vertical extents at offset three.",
+        "849C64": "Clear carry and widen A. Each sum has already been narrowed to a byte."
+      },
+      "count": 11
+    },
+    {
+      "at": "849C66",
+      "m": 16,
+      "x": 16,
+      "role": "Sign-extend offsets, mirror each by its own facing, and compare X.",
+      "notes": {
+        "849C71": "Sign-extend the eight-bit weapon offset.",
+        "849C74": "Word BIT at $07 takes V from bit six of $08, the weapon flags.",
+        "849C7B": "Negate the offset for the right-facing case.",
+        "849C8E": "Word BIT at $08 now samples bit six of $09, the receiver flags.",
+        "849C96": "Carry is still clear from $9C64.",
+        "849C9C": "Subtract the mirrored weapon offset from the center difference.",
+        "849CA0": "Mark the negative sign and form the magnitude.",
+        "849CAB": "Carry set includes equality. Increment and sign restoration leave it unchanged.",
+        "849CB8": "Store signed inclusive overlap in the first word."
+      },
+      "count": 40
+    },
+    {
+      "at": "849CBA",
+      "m": 16,
+      "x": 16,
+      "role": "Skip Y after an X miss. Otherwise compare the vertical centers.",
+      "notes": {
+        "849CBA": "Carry clear skips all Y work.",
+        "849CBC": "Vertical offsets also sign-extend but are never mirrored.",
+        "849CE3": "Subtract the weapon offset last.",
+        "849CF2": "Equality still counts as contact.",
+        "849CFF": "The stored sign serves the later contact-point calculation."
+      },
+      "count": 34
+    },
+    {
+      "at": "849D01",
+      "m": 16,
+      "x": 16,
+      "role": "Restore the receiver and index registers without disturbing carry.",
+      "notes": {
+        "849D03": "Restore D before the caller consumes carry.",
+        "849D06": "A horizontal miss returns clear. Otherwise carry is the Y result."
+      },
+      "count": 5
+    },
+    {
+      "at": "849E10",
+      "m": 8,
+      "x": 16,
+      "role": "Select a resistance row and add the full weapon ID.",
+      "notes": {
+        "849E12": "Preserve the winning weapon address.",
+        "849E1B": "Mask to an unsigned one-byte ID and save it as a word.",
+        "849E23": "Double the receiver selector for a relative word.",
+        "849E25": "Receiver three reads $00A0 at $86:EF3D.",
+        "849E29": "Adding $1D gives $00BD. Both lookup and subtraction then use $86:EFF4."
+      },
+      "count": 14
+    },
+    {
+      "at": "849E2F",
+      "m": 8,
+      "x": 16,
+      "role": "Read a response byte and separate any special handler.",
+      "notes": {
+        "849E35": "Publish the winning ID to $1F1D.",
+        "849E40": "Gun Volt reads one for the muzzle and four at $86:EFD9 for primary $02.",
+        "849E43": "Both use the nonnegative path.",
+        "849E4B": "Only negative table entries invoke this separate dispatcher."
+      },
+      "count": 15
+    },
+    {
+      "at": "849E53",
+      "m": 8,
+      "x": 16,
+      "role": "Subtract ordinary damage and preserve repeat eligibility for the muzzle.",
+      "notes": {
+        "849E55": "Zero damage clears the response byte.",
+        "849E61": "The muzzle bypasses the two exceptional selectors.",
+        "849E6E": "Subtract the value from the same row, excluding the previous response bit.",
+        "849E75": "This is the HP store. A hook on its opcode still observes the previous value.",
+        "849E7F": "A surviving target selects weapon phase eight.",
+        "849E85": "Clear secondary states.",
+        "849E8D": "Only $1D skips the following hit-byte increment.",
+        "849E8F": "Other ordinary nonlethal hits increment +$30."
+      },
+      "count": 27
+    },
+    {
+      "at": "849E94",
+      "m": 8,
+      "x": 16,
+      "role": "Handle lethal damage and set the common response bit.",
+      "notes": {
+        "849E94": "Zero HP for a lethal or negative subtraction.",
+        "849E9D": "Write phase six to the weapon on lethal damage.",
+        "849EA2": "Both ordinary paths set bit seven on the receiver."
+      },
+      "count": 7
+    },
+    {
+      "at": "849EA4",
+      "m": 8,
+      "x": 16,
+      "role": "Select the reaction side using the weapon speed first.",
+      "notes": {
+        "849EA9": "Z selects the integer X fallback. The muzzle does not set this word.",
+        "849EAE": "A positive speed leaves zero.",
+        "849EB2": "Negative selects $40."
+      },
+      "count": 8
+    },
+    {
+      "at": "849EB7",
+      "m": 8,
+      "x": 16,
+      "role": "Fall back to integer X for a stationary weapon.",
+      "notes": {
+        "849EBA": "Equal or greater weapon X selects $40.",
+        "849EBC": "A weapon to the left leaves zero."
+      },
+      "count": 4
+    },
+    {
+      "at": "849EC0",
+      "m": 8,
+      "x": 16,
+      "role": "Publish a contact point in the weapon.",
+      "notes": {
+        "849EC9": "Compute coordinates from the overlap scratch.",
+        "849ED3": "Write integer contact X at +$33.",
+        "849ED9": "Contact Y follows at +$35."
+      },
+      "count": 13
+    },
+    {
+      "at": "849EDE",
+      "m": 8,
+      "x": 8,
+      "role": "Return the response code.",
+      "notes": {
+        "849EDF": "A zero extra byte skips the explicit overflow flag set.",
+        "849EE3": "The primary result is now in A and determines Z."
+      },
+      "count": 5
+    }
+  ],
+  "fields": [
+    {
+      "base": "Player direct page",
+      "offset": "+$33",
+      "size": 1,
+      "meaning": "Weapon family. Zero is necessary for the secondary attempt.",
+      "refs": [
+        "8194CE",
+        "819D3D"
+      ]
+    },
+    {
+      "base": "Player direct page",
+      "offset": "+$35",
+      "size": 1,
+      "meaning": "Count of primary shots. Both activation paths increment once before calling the helper.",
+      "refs": [
+        "8193AB",
+        "8193E6",
+        "81943D",
+        "819476"
+      ]
+    },
+    {
+      "base": "Player direct page",
+      "offset": "+$59",
+      "size": 1,
+      "meaning": "Selector used to choose the primary. Cleared when the firing path returns.",
+      "refs": [
+        "8194A5",
+        "8194B5",
+        "819428",
+        "8194A2"
+      ]
+    },
+    {
+      "base": "Low WRAM scratch",
+      "offset": "+$04",
+      "size": 2,
+      "meaning": "Weapon integer X followed by its absolute center separation.",
+      "refs": [
+        "849C24",
+        "849C99",
+        "849CA6"
+      ]
+    },
+    {
+      "base": "Low WRAM scratch",
+      "offset": "+$06",
+      "size": 2,
+      "meaning": "Weapon integer Y followed by its absolute center separation.",
+      "refs": [
+        "849C2A",
+        "849CE0",
+        "849CED"
+      ]
+    },
+    {
+      "base": "Low WRAM scratch",
+      "offset": "+$08",
+      "size": 2,
+      "meaning": "Weapon and receiver flags consumed via overlapping word BIT tests.",
+      "refs": [
+        "849C3C",
+        "849C41",
+        "849C74",
+        "849C8E"
+      ]
+    },
+    {
+      "base": "Low WRAM scratch",
+      "offset": "+$00",
+      "size": 2,
+      "meaning": "Horizontal extent sum, then signed inclusive overlap, later repurposed by the response.",
+      "refs": [
+        "849C55",
+        "849C57",
+        "849CAB",
+        "849CB8",
+        "849E1B"
+      ]
+    },
+    {
+      "base": "Low WRAM scratch",
+      "offset": "+$02",
+      "size": 2,
+      "meaning": "Vertical extent sum and signed inclusive overlap.",
+      "refs": [
+        "849C60",
+        "849C62",
+        "849CF2",
+        "849CFF"
+      ]
+    },
+    {
+      "base": "Muzzle direct page or indexed player weapon record",
+      "offset": "+$00",
+      "size": 1,
+      "meaning": "Activity. Allocation tests both this byte and +$01 but the sweep tests this byte alone. The secondary increments zero to one.",
+      "refs": [
+        "828343",
+        "819D4F",
+        "80D3FB",
+        "80D41C",
+        "8283A5"
+      ]
+    },
+    {
+      "base": "Muzzle direct page or indexed player weapon record",
+      "offset": "+$01",
+      "size": 1,
+      "meaning": "Unscaled byte index into five words. Zero initializes, two follows, four through eight clear the hit byte and then follow. No automatic reset to two.",
+      "refs": [
+        "83A59B",
+        "83A5AC",
+        "849E7F",
+        "849E9D",
+        "8283A5"
+      ]
+    },
+    {
+      "base": "Muzzle direct page or indexed player weapon record",
+      "offset": "+$02",
+      "size": 2,
+      "meaning": "Secondary states cleared on a nonlethal hit and on retirement. Neither changes the muzzle phase lookup.",
+      "refs": [
+        "849E82",
+        "849E85",
+        "8283A7"
+      ]
+    },
+    {
+      "base": "Muzzle direct page or indexed player weapon record",
+      "offset": "+$04",
+      "size": 3,
+      "meaning": "X fraction then integer word. Only the integer follows the player and only that word enters the contact calculation.",
+      "refs": [
+        "83A5DD",
+        "849C21",
+        "80D43B"
+      ]
+    },
+    {
+      "base": "Muzzle direct page or indexed player weapon record",
+      "offset": "+$07",
+      "size": 3,
+      "meaning": "Y fraction then integer word. Both the initializer and subsequent ticks share this store.",
+      "refs": [
+        "83A5E2",
+        "849C27",
+        "80D43F"
+      ]
+    },
+    {
+      "base": "Muzzle direct page or indexed player weapon record",
+      "offset": "+$0A",
+      "size": 1,
+      "meaning": "Player table ID. $02 is the primary and $1D is the muzzle. The receiver also uses this same byte as an unscaled damage column.",
+      "refs": [
+        "819D41",
+        "819D54",
+        "80D449",
+        "849E15",
+        "849E88"
+      ]
+    },
+    {
+      "base": "Muzzle direct page or indexed player weapon record",
+      "offset": "+$0E",
+      "size": 1,
+      "meaning": "The visibility test writes zero or $81 before the capacity check. The standard weapon search checks activity and +$30 instead.",
+      "refs": [
+        "80D447",
+        "8280D6",
+        "8280DD",
+        "849B5A",
+        "849B5F"
+      ]
+    },
+    {
+      "base": "Muzzle direct page or indexed player weapon record",
+      "offset": "+$0F",
+      "size": 1,
+      "meaning": "Bits zero through six give a collider byte displacement. Bit seven terminates this weapon immediately after writing the last pointer.",
+      "refs": [
+        "848F44",
+        "83A5E8",
+        "83A5F5",
+        "8283A9"
+      ]
+    },
+    {
+      "base": "Muzzle direct page or indexed player weapon record",
+      "offset": "+$10",
+      "size": 1,
+      "meaning": "Set to $FF. The word mask after reading +$0F removes this adjacent byte from the pointer calculation.",
+      "refs": [
+        "83A5B0",
+        "83A5E8",
+        "83A5EA"
+      ]
+    },
+    {
+      "base": "Muzzle direct page or indexed player weapon record",
+      "offset": "+$11",
+      "size": 1,
+      "meaning": "Direction is bit six. Initialization saves the player bits $70 with bits $06 forced. The receiver uses the saved weapon direction even if the player turns.",
+      "refs": [
+        "83A5BB",
+        "83A5BE",
+        "83A5C2",
+        "849C39",
+        "849C74"
+      ]
+    },
+    {
+      "base": "Muzzle direct page or indexed player weapon record",
+      "offset": "+$12",
+      "size": 1,
+      "meaning": "Unscaled queue offset, read only after visibility succeeds. The muzzle initializer does not set it.",
+      "refs": [
+        "8280E1",
+        "8280E7"
+      ]
+    },
+    {
+      "base": "Muzzle direct page or indexed player weapon record",
+      "offset": "+$13",
+      "size": 1,
+      "meaning": "Unsigned remaining calls in a control entry. Predecrement on every active tick includes the first call.",
+      "refs": [
+        "848F3E",
+        "848EEE",
+        "848EF0"
+      ]
+    },
+    {
+      "base": "Muzzle direct page or indexed player weapon record",
+      "offset": "+$14",
+      "size": 2,
+      "meaning": "In-bank control pointer. Group $54 selects $AF:C93F. The relative word two selects $AF:C941. Timing advances by three bytes.",
+      "refs": [
+        "848F20",
+        "848F34",
+        "848F38",
+        "848EF8",
+        "848EFA"
+      ]
+    },
+    {
+      "base": "Muzzle direct page or indexed player weapon record",
+      "offset": "+$16",
+      "size": 1,
+      "meaning": "Group number multiplied by three to index a far-pointer directory.",
+      "refs": [
+        "83A5CE",
+        "848F0E",
+        "848F18"
+      ]
+    },
+    {
+      "base": "Muzzle direct page or indexed player weapon record",
+      "offset": "+$18",
+      "size": 1,
+      "meaning": "Constant eight installed once. No local transition depends on this value.",
+      "refs": [
+        "83A5B4"
+      ]
+    },
+    {
+      "base": "Muzzle direct page or indexed player weapon record",
+      "offset": "+$1A",
+      "size": 2,
+      "meaning": "Signed speed word considered for receiver reaction side, even though this muzzle follows player X directly. All 55 archived muzzle rows have zero horizontal velocity.",
+      "refs": [
+        "849EA9",
+        "849EAC",
+        "849EB7"
+      ]
+    },
+    {
+      "base": "Muzzle direct page or indexed player weapon record",
+      "offset": "+$20",
+      "size": 2,
+      "meaning": "Pointer in bank $86. Base $C04E plus offsets $04, $08, $0C, $10, $14 or $18 selects a four-byte collision record.",
+      "refs": [
+        "83A5EE",
+        "83A5F1",
+        "849C16",
+        "849C44"
+      ]
+    },
+    {
+      "base": "Muzzle direct page or indexed player weapon record",
+      "offset": "+$22",
+      "size": 4,
+      "meaning": "Prior integer coordinates at +$22 and +$24 on normal player weapon traversal. The follow code ignores them.",
+      "refs": [
+        "80D43D",
+        "80D441",
+        "83A5DA",
+        "83A5DF"
+      ]
+    },
+    {
+      "base": "Muzzle direct page or indexed player weapon record",
+      "offset": "+$30",
+      "size": 1,
+      "meaning": "Nonzero excludes a weapon from the scan. State two bypasses the local clear. ID $1D is the exception to the ordinary nonlethal increment.",
+      "refs": [
+        "83A5B6",
+        "83A5D6",
+        "849B5F",
+        "849E8D",
+        "849E8F"
+      ]
+    },
+    {
+      "base": "Muzzle direct page or indexed player weapon record",
+      "offset": "+$31",
+      "size": 2,
+      "meaning": "Constant $AB50 stored low byte first. No interpretation as a pointer is required for this controller.",
+      "refs": [
+        "83A5C6",
+        "83A5CA"
+      ]
+    },
+    {
+      "base": "Muzzle direct page or indexed player weapon record",
+      "offset": "+$33",
+      "size": 4,
+      "meaning": "Shared damage tail writes contact X and Y words, independent of the player coordinates copied on the next tick.",
+      "refs": [
+        "849ED3",
+        "849ED9"
+      ]
+    },
+    {
+      "base": "Gun Volt receiver in D",
+      "offset": "+$0E",
+      "size": 1,
+      "meaning": "Prior visibility survives the high-bit clear as a low bit. Zero suppresses the weapon scan before the current visibility is refreshed.",
+      "refs": [
+        "80D554",
+        "849B51",
+        "82DA1D"
+      ]
+    },
+    {
+      "base": "Gun Volt receiver in D",
+      "offset": "+$20",
+      "size": 2,
+      "meaning": "Gun Volt sets $CDF2. Its center offset is (0,1) and extents are (16,29), confirmed against the managed hitbox.",
+      "refs": [
+        "82DA54",
+        "849C0F",
+        "849C47"
+      ]
+    },
+    {
+      "base": "Gun Volt receiver in D",
+      "offset": "+$27",
+      "size": 1,
+      "meaning": "Initial health sixteen. The previous response flag is stripped before the scan and restored on an ordinary hit.",
+      "refs": [
+        "82DA43",
+        "849B49",
+        "849E75",
+        "849EA2",
+        "82D9FD"
+      ]
+    },
+    {
+      "base": "Gun Volt receiver in D",
+      "offset": "+$28",
+      "size": 1,
+      "meaning": "Index three points to a relative word $00A0, making the row base $86:EFD7.",
+      "refs": [
+        "828283",
+        "849E1E",
+        "849E25"
+      ]
+    },
+    {
+      "base": "Gun Volt receiver in D",
+      "offset": "+$30",
+      "size": 1,
+      "meaning": "Independent receiver gate. A nonzero value suppresses the whole weapon scan.",
+      "refs": [
+        "82829F",
+        "849B4D",
+        "849B4F"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$0BAD",
+      "size": 2,
+      "meaning": "Player X integer. Copied each dispatch including the terminal tick.",
+      "refs": [
+        "83A5DA",
+        "83A5DD"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$0BB0",
+      "size": 2,
+      "meaning": "Player Y integer. Neither velocity nor launch offset is added.",
+      "refs": [
+        "83A5DF",
+        "83A5E2"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$0BB9",
+      "size": 1,
+      "meaning": "Player attributes sampled only on initialization.",
+      "refs": [
+        "83A5BB",
+        "83A5C2"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$1F0D",
+      "size": 1,
+      "meaning": "Pending shot selector. Primary ID plus one, independent of the secondary request.",
+      "refs": [
+        "8193B1",
+        "8193CC",
+        "81945E"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$1F13",
+      "size": 1,
+      "meaning": "Choose the player sweep. Nonzero can skip positive-status muzzle updates.",
+      "refs": [
+        "80D233",
+        "80D236"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$1F14",
+      "size": 1,
+      "meaning": "Choose the second sweep independently. Its restricted range overlaps this weapon pool.",
+      "refs": [
+        "80D24D",
+        "80D250"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$1F1B",
+      "size": 1,
+      "meaning": "Reaction side zero or $40 from weapon speed, then X comparison when the speed is zero.",
+      "refs": [
+        "849EA6",
+        "849EB2",
+        "849EBA"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$1F1D",
+      "size": 1,
+      "meaning": "Selected unscaled weapon ID during ordinary damage handling.",
+      "refs": [
+        "849E35",
+        "849E58"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$1F1E",
+      "size": 2,
+      "meaning": "Address of the first qualifying player weapon.",
+      "refs": [
+        "849E12"
+      ]
+    },
+    {
+      "base": "Collision box at DBR $86, X receiver or Y weapon",
+      "offset": "+$00",
+      "size": 1,
+      "meaning": "Signed center X offset mirrored if the corresponding bit six is set.",
+      "refs": [
+        "849C66",
+        "849C74",
+        "849C80",
+        "849C8E"
+      ]
+    },
+    {
+      "base": "Collision box at DBR $86, X receiver or Y weapon",
+      "offset": "+$01",
+      "size": 1,
+      "meaning": "Signed Y offset used directly.",
+      "refs": [
+        "849CBC",
+        "849CCE"
+      ]
+    },
+    {
+      "base": "Collision box at DBR $86, X receiver or Y weapon",
+      "offset": "+$02",
+      "size": 1,
+      "meaning": "Unsigned horizontal extent.",
+      "refs": [
+        "849C4E",
+        "849C52"
+      ]
+    },
+    {
+      "base": "Collision box at DBR $86, X receiver or Y weapon",
+      "offset": "+$03",
+      "size": 1,
+      "meaning": "Unsigned vertical extent.",
+      "refs": [
+        "849C59",
+        "849C5D"
+      ]
+    }
+  ],
+  "pointers": [
+    {
+      "at": "80D239",
+      "width": 2,
+      "bank": "80",
+      "target": "80D410",
+      "use": "80D238",
+      "meaning": "Restricted player weapon sweep."
+    },
+    {
+      "at": "80D23E",
+      "width": 2,
+      "bank": "80",
+      "target": "80D3F3",
+      "use": "80D23D",
+      "meaning": "Ordinary player weapon sweep."
+    },
+    {
+      "at": "80D253",
+      "width": 2,
+      "bank": "80",
+      "target": "80D4C0",
+      "use": "80D252",
+      "meaning": "Restricted projectile sweep."
+    },
+    {
+      "at": "80D258",
+      "width": 2,
+      "bank": "80",
+      "target": "80D4A3",
+      "use": "80D257",
+      "meaning": "Ordinary projectile sweep."
+    },
+    {
+      "at": "80D400",
+      "width": 2,
+      "bank": "80",
+      "target": "80D439",
+      "use": "80D3FF",
+      "meaning": "Normal snapshots and dispatch."
+    },
+    {
+      "at": "80D41F",
+      "width": 2,
+      "bank": "80",
+      "target": "80D443",
+      "use": "80D41E",
+      "meaning": "Restricted dispatch without snapshots."
+    },
+    {
+      "at": "80D428",
+      "width": 3,
+      "bank": "82",
+      "target": "8280B4",
+      "use": "80D427",
+      "meaning": "Visibility and queue check on previously submitted positive records."
+    },
+    {
+      "at": "80F6DF",
+      "width": 2,
+      "bank": "80",
+      "target": "80F772",
+      "use": "80D44D",
+      "meaning": "Last word before the first bridge at $F6E1, local $1D."
+    },
+    {
+      "at": "80F773",
+      "width": 3,
+      "bank": "83",
+      "target": "83A59B",
+      "use": "80F772",
+      "meaning": "Player muzzle controller."
+    },
+    {
+      "at": "83A5A0",
+      "width": 2,
+      "bank": "83",
+      "target": "83A5AA",
+      "use": "83A59D",
+      "meaning": "00 initializes and advances."
+    },
+    {
+      "at": "83A5A2",
+      "width": 2,
+      "bank": "83",
+      "target": "83A5D8",
+      "use": "83A59D",
+      "meaning": "02 follows without clearing +$30 here."
+    },
+    {
+      "at": "83A5A4",
+      "width": 2,
+      "bank": "83",
+      "target": "83A5D6",
+      "use": "83A59D",
+      "meaning": "04 clears +$30 first. Its producer is outside this review."
+    },
+    {
+      "at": "83A5A6",
+      "width": 2,
+      "bank": "83",
+      "target": "83A5D6",
+      "use": "83A59D",
+      "meaning": "06 uses the same clear after lethal damage."
+    },
+    {
+      "at": "83A5A8",
+      "width": 2,
+      "bank": "83",
+      "target": "83A5D6",
+      "use": "83A59D",
+      "meaning": "08 uses the same clear after nonlethal damage."
+    },
+    {
+      "at": "83A5D3",
+      "width": 3,
+      "bank": "84",
+      "target": "848F07",
+      "use": "83A5D2",
+      "meaning": "Choose a control sequence."
+    },
+    {
+      "at": "83A5E5",
+      "width": 3,
+      "bank": "84",
+      "target": "848EEA",
+      "use": "83A5E4",
+      "meaning": "Decrement the selected control timer."
+    },
+    {
+      "at": "83A5EF",
+      "width": 2,
+      "bank": "86",
+      "target": "86C04E",
+      "use": "83A5EE",
+      "meaning": "Base operand for the collision pointer. The collision reader uses the ordinary data bank $86."
+    },
+    {
+      "at": "83A5FA",
+      "width": 3,
+      "bank": "82",
+      "target": "8283A3",
+      "use": "83A5F9",
+      "meaning": "Clear this weapon record."
+    },
+    {
+      "at": "83A5FE",
+      "width": 3,
+      "bank": "84",
+      "target": "848FCA",
+      "use": "83A5FD",
+      "meaning": "Shared live-weapon call, outside the clock analysis."
+    },
+    {
+      "at": "83A602",
+      "width": 3,
+      "bank": "82",
+      "target": "8280B4",
+      "use": "83A601",
+      "meaning": "Visibility test and queue dispatch."
+    },
+    {
+      "at": "8193C1",
+      "width": 3,
+      "bank": "82",
+      "target": "82833E",
+      "use": "8193C0",
+      "meaning": "Initial free-word search."
+    },
+    {
+      "at": "819453",
+      "width": 3,
+      "bank": "82",
+      "target": "82833E",
+      "use": "819452",
+      "meaning": "Initial free-word search."
+    },
+    {
+      "at": "8193C7",
+      "width": 2,
+      "bank": "81",
+      "target": "8194A5",
+      "use": "8193C6",
+      "meaning": "Map the charge selection to an ID."
+    },
+    {
+      "at": "819459",
+      "width": 2,
+      "bank": "81",
+      "target": "8194A5",
+      "use": "819458",
+      "meaning": "Map the charge selection to an ID."
+    },
+    {
+      "at": "8193EF",
+      "width": 2,
+      "bank": "81",
+      "target": "819D3D",
+      "use": "8193EE",
+      "meaning": "Conditionally reserve the additional muzzle."
+    },
+    {
+      "at": "81947F",
+      "width": 2,
+      "bank": "81",
+      "target": "819D3D",
+      "use": "81947E",
+      "meaning": "Conditionally reserve the additional muzzle."
+    },
+    {
+      "at": "819D4A",
+      "width": 3,
+      "bank": "82",
+      "target": "82833E",
+      "use": "819D49",
+      "meaning": "Rescan the player records after occupying the primary."
+    },
+    {
+      "at": "81C71E",
+      "width": 3,
+      "bank": "82",
+      "target": "828358",
+      "use": "81C71D",
+      "meaning": "Separate projectile scan."
+    },
+    {
+      "at": "80D4B0",
+      "width": 2,
+      "bank": "80",
+      "target": "80D4E9",
+      "use": "80D4AF",
+      "meaning": "Normal second dispatch."
+    },
+    {
+      "at": "80D4CF",
+      "width": 2,
+      "bank": "80",
+      "target": "80D4F3",
+      "use": "80D4CE",
+      "meaning": "Restricted second dispatch."
+    },
+    {
+      "at": "80F7CD",
+      "width": 2,
+      "bank": "80",
+      "target": "80F885",
+      "use": "80D4FD",
+      "meaning": "Other $1D word at $F793 plus $3A."
+    },
+    {
+      "at": "80F886",
+      "width": 3,
+      "bank": "87",
+      "target": "8783FF",
+      "use": "80F885",
+      "meaning": "Independent projectile handler."
+    },
+    {
+      "at": "AFA0FC",
+      "width": 3,
+      "bank": "AF",
+      "target": "AFC93F",
+      "use": "848F1C",
+      "meaning": "Group $54 directory record. The low word is read here and the bank separately at $84:8F24."
+    },
+    {
+      "at": "80D272",
+      "width": 2,
+      "bank": "80",
+      "target": "80D500",
+      "use": "80D271",
+      "meaning": "Regular receiver scan."
+    },
+    {
+      "at": "80D50D",
+      "width": 2,
+      "bank": "80",
+      "target": "80D546",
+      "use": "80D50C",
+      "meaning": "Regular snapshots and dispatch."
+    },
+    {
+      "at": "80F945",
+      "width": 2,
+      "bank": "80",
+      "target": "80FA94",
+      "use": "80D55A",
+      "meaning": "Actor $29 at $F8F3 plus $52."
+    },
+    {
+      "at": "80FA95",
+      "width": 3,
+      "bank": "82",
+      "target": "82D9E8",
+      "use": "80FA94",
+      "meaning": "Gun Volt receiver."
+    },
+    {
+      "at": "82D9F6",
+      "width": 3,
+      "bank": "84",
+      "target": "849B43",
+      "use": "82D9F5",
+      "meaning": "First eligible overlapping player weapon wins."
+    },
+    {
+      "at": "82DA1E",
+      "width": 3,
+      "bank": "82",
+      "target": "8280B4",
+      "use": "82DA1D",
+      "meaning": "Refresh the receiver visibility byte after collision."
+    },
+    {
+      "at": "82DA25",
+      "width": 2,
+      "bank": "82",
+      "target": "82DA2D",
+      "use": "82D9EE",
+      "meaning": "Initialize the receiver."
+    },
+    {
+      "at": "82DA27",
+      "width": 2,
+      "bank": "82",
+      "target": "82DA6D",
+      "use": "82D9EE",
+      "meaning": "Live action two."
+    },
+    {
+      "at": "82DA29",
+      "width": 2,
+      "bank": "82",
+      "target": "82DAA6",
+      "use": "82D9EE",
+      "meaning": "Live action four."
+    },
+    {
+      "at": "82DA2B",
+      "width": 2,
+      "bank": "82",
+      "target": "82DAD8",
+      "use": "82D9EE",
+      "meaning": "Live action six."
+    },
+    {
+      "at": "82DA2E",
+      "width": 3,
+      "bank": "82",
+      "target": "82827D",
+      "use": "82DA2D",
+      "meaning": "Set the common receiver row."
+    },
+    {
+      "at": "82DA52",
+      "width": 2,
+      "bank": "86",
+      "target": "86CDF2",
+      "use": "82DA51",
+      "meaning": "Gun Volt collision record with center offset (0,1) and extents (16,29)."
+    },
+    {
+      "at": "849B65",
+      "width": 3,
+      "bank": "84",
+      "target": "849C0E",
+      "use": "849B64",
+      "meaning": "Inclusive box test."
+    },
+    {
+      "at": "849B6B",
+      "width": 2,
+      "bank": "84",
+      "target": "849E10",
+      "use": "849B6A",
+      "meaning": "Resolve the first overlap."
+    },
+    {
+      "at": "849E26",
+      "width": 2,
+      "bank": "86",
+      "target": "86EF37",
+      "use": "849E25",
+      "meaning": "Base of the relative receiver table in the normal data bank."
+    },
+    {
+      "at": "849E41",
+      "width": 2,
+      "bank": "86",
+      "target": "86EF37",
+      "use": "849E40",
+      "meaning": "The same base plus the selected row offset and ID."
+    },
+    {
+      "at": "849E6F",
+      "width": 2,
+      "bank": "86",
+      "target": "86EF37",
+      "use": "849E6E",
+      "meaning": "Reread the same byte during subtraction."
+    },
+    {
+      "at": "849ECA",
+      "width": 3,
+      "bank": "84",
+      "target": "84A544",
+      "use": "849EC9",
+      "meaning": "Common contact coordinate helper."
+    },
+    {
+      "at": "8280EA",
+      "width": 2,
+      "bank": "82",
+      "target": "82810B",
+      "use": "8280E7",
+      "meaning": "Displacement 0 uses counter $E8 and list $0960."
+    },
+    {
+      "at": "8280EC",
+      "width": 2,
+      "bank": "82",
+      "target": "828120",
+      "use": "8280E7",
+      "meaning": "Displacement 2 uses counter $E9 and list $09A0."
+    },
+    {
+      "at": "8280EE",
+      "width": 2,
+      "bank": "82",
+      "target": "828135",
+      "use": "8280E7",
+      "meaning": "Displacement 4 uses counter $EA and list $09E0."
+    },
+    {
+      "at": "8280F0",
+      "width": 2,
+      "bank": "82",
+      "target": "82814A",
+      "use": "8280E7",
+      "meaning": "Displacement 6 uses counter $EB and list $0A20."
+    },
+    {
+      "at": "8280F2",
+      "width": 2,
+      "bank": "82",
+      "target": "82815F",
+      "use": "8280E7",
+      "meaning": "Displacement 8 uses counter $EC and list $0A60."
+    },
+    {
+      "at": "8280F4",
+      "width": 2,
+      "bank": "82",
+      "target": "8280F6",
+      "use": "8280E7",
+      "meaning": "Displacement 10 uses counter $E7 and list $0920."
+    }
+  ],
+  "gaps": [
+    "A static recomputation used the five archived trajectories in docs/parity/x1-gunvolt. It matched all 55 integer coordinate pairs, flags, countdowns and collider words. For right-facing offsets the inclusive overlap test selected exactly the six recorded $84:9E10 muzzle contacts. No emulator or build ran in this review.",
+    "In the archived point-blank case the horizontal extent sum minus center separation is 30, 25, 25, 16, 16, 16 and then -1 on step six. Steps seven and eight also miss by one pixel. On step six the primary at $1228 is checked before the muzzle at $1268. On steps seven and eight, later slots $12A8 and $12E8 supply the hits despite the earlier muzzle slot. The geometry already excludes the muzzle in all three cases.",
+    "The $84:9E75 hook precedes the store. The archived post-update HP values are 15 through 10 on steps zero through five, then 6, 2 and 0 from the three wave contacts (variants zero, four, two). All muzzle rows from the four other trajectories retain state two. The earlier summary saying that the muzzle clears its hit byte every update needs qualification for state two.",
+    "X1ArmMuzzleControl.Step and X1ArmMuzzleWeapon.OnSpawn advance the first tick immediately. BaseEngine.FireX1ArmShot also keeps the primary on secondary failure. Managed admission counts weapon objects when original slots are enabled. Native admission tests each two-byte header. A partially cleared header can therefore distinguish the policies.",
+    "The native release and secondary constructor leave several fields untouched. A retained +$1A can select a reaction side despite stationary following. X1ArmMuzzleWeapon.Sync explicitly zeros velocity. Nonzero stale speeds, full queues, the source of state four, mixed restricted sweeps and multiple simultaneous targets are outside the archived cases.",
+    "The ordinary game data bank is inferred from the early $86 load and the matching collision and damage tables. The timing reader temporarily selects $AF and restores DBR. This does not prove bank preservation across every possible caller. No rendering data or driver contents are required."
+  ]
+}

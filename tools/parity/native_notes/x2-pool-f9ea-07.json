@@ -1,0 +1,1654 @@
+{
+  "id": "x2-pool-f9ea-07",
+  "game": "X2",
+  "title": "Spin Wheel dust allocation, commands and release",
+  "summary": "X2 USA SHA-1 637079014421563283cded6aeaa0604597b2e33c. This is Spin Wheel dust, created by the ordinary player weapon $0A. There is no stage placement family for the twelve $0B48 records. A successful landing creates class $07 with a nonzero gate at Y+8. The weapon updates the integer position to Y+10 during the thirty-visit hold and later rolling phases. The helper owns its clock, while the weapon controls position, facing, selector requests, visibility and retirement. The weapon pass precedes the auxiliary pass when $1F35 is nonzero and $1F25 stays zero.",
+  "sources": [
+    "EnemyExtractor/RomImage.cs",
+    "MegaEDXCore/Research/mmx2-usa-runtime.json",
+    "docs/parity/native-code/x2/x2-service-08c690.md",
+    "docs/parity/native-code/x2/x2-actor-scrambler.md",
+    "docs/parity/native-code/x2/x2-actor-sole-solar.md",
+    "docs/parity/native-code/x2/x2-spin-wheel.md",
+    "docs/parity/native-code/x2/x2-actor-mecha-arm.md",
+    "XSharp/Engine/Entities/Weapons/X2SpinWheelWeapon.cs",
+    "XSharpShared/Engine/Players/X2/X2SpinWheelControl.cs",
+    "XSharpShared/Engine/Players/X2/X2SpinWheelDustControl.cs",
+    "XSharp/Engine/Entities/Effects/X2SpinWheelDust.cs",
+    "XSharp.Tests/X2SpinWheelTests.cs",
+    "docs/parity/x2-spin-wheel/README.md"
+  ],
+  "blocks": [
+    {
+      "at": "80D107",
+      "count": 14,
+      "m": 8,
+      "x": 8,
+      "role": "Ordinary auxiliary pool pass.",
+      "notes": {
+        "80D109": "Start D at the first record, $0B48.",
+        "80D10D": "Normalize each visit to byte registers.",
+        "80D111": "A zero activation byte skips the slot.",
+        "80D113": "Call the indexed dispatcher. The bridge RTS returns here.",
+        "80D119": "Records are $20 bytes apart.",
+        "80D11C": "Stop before $0CC8. Twelve records fit."
+      }
+    },
+    {
+      "at": "80D124",
+      "count": 9,
+      "m": 8,
+      "x": 8,
+      "role": "Restricted auxiliary pass.",
+      "notes": {
+        "80D12E": "Skip inactive records.",
+        "80D130": "A positive activation bypasses controller execution.",
+        "80D132": "Negative activation admits the ordinary dispatcher."
+      }
+    },
+    {
+      "at": "80D137",
+      "count": 10,
+      "m": 8,
+      "x": 8,
+      "role": "Restricted resubmission and iteration.",
+      "notes": {
+        "80D139": "A positive slot with clear submission bit skips this work.",
+        "80D13B": "Repeat the visibility check on a previously submitted slot.",
+        "80D13F": "Advance to the next slot."
+      }
+    },
+    {
+      "at": "80D14D",
+      "count": 7,
+      "m": 8,
+      "x": 8,
+      "role": "Dispatch one active auxiliary record.",
+      "notes": {
+        "80D14D": "A is byte width. X is already byte width at both call sites.",
+        "80D151": "Clear the previous submission bit before any normal controller work.",
+        "80D157": "Class seven selects $F9EA + $0E. Read the word in the current program bank."
+      }
+    },
+    {
+      "at": "80FA23",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Long-call bridge.",
+      "notes": {
+        "80FA23": "D names the auxiliary slot. The call enters bank $01 with M8 X8.",
+        "80FA27": "Return to the pool iteration."
+      }
+    },
+    {
+      "at": "018589",
+      "count": 8,
+      "m": 8,
+      "x": 8,
+      "role": "Initialize without checking the request or submission gate.",
+      "notes": {
+        "018593": "Choose group $46.",
+        "018597": "Start selector five. No acknowledgement, clock advance or submission on this visit.",
+        "01858B": "Any nonzero initialization byte selects the active path.",
+        "01858D": "Increment zero only once.",
+        "01858F": "Select the default submission index."
+      }
+    },
+    {
+      "at": "01859B",
+      "count": 6,
+      "m": 8,
+      "x": 8,
+      "role": "Consume a nonzero pending request.",
+      "notes": {
+        "01859D": "A literal zero takes the clock path.",
+        "01859F": "Mask the high bit only after testing for zero. $80 therefore requests selector zero.",
+        "0185A1": "Initialize the requested selector, preserving M8 X8.",
+        "0185A5": "Clear the request after the call.",
+        "0185A7": "Bypass ordinary clock advancement on a request visit."
+      }
+    },
+    {
+      "at": "0185A9",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "Clock and submission gate.",
+      "notes": {
+        "0185A9": "Advance the current record if no request is pending.",
+        "0185AD": "The two active paths share this gate. A hidden record still consumes requests and advances.",
+        "0185B1": "A zero gate returns with the slot still active."
+      }
+    },
+    {
+      "at": "0185B2",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Submit a visible auxiliary record.",
+      "notes": {
+        "0185B2": "The tail service performs visibility and queue checks. The controller has no independent release path."
+      }
+    },
+    {
+      "at": "00DAB1",
+      "count": 13,
+      "m": 8,
+      "x": 8,
+      "role": "First-free auxiliary allocator.",
+      "notes": {
+        "00DAB1": "Widen A and indices.",
+        "00DAB6": "Test the combined activation and initialization word.",
+        "00DAB9": "The common success tail at $00:DAFF returns X16 and sets Z.",
+        "00DAC1": "The same exclusive bound as both iteration paths.",
+        "00DAC6": "Failure returns byte one with Z clear and X16."
+      }
+    },
+    {
+      "at": "00DAFF",
+      "count": 2,
+      "m": 16,
+      "x": 16,
+      "role": "Allocator success.",
+      "notes": {
+        "00DAFF": "SEP #$22 narrows A and sets Z, preserving the 16-bit slot address in X."
+      }
+    },
+    {
+      "at": "0785C1",
+      "count": 1,
+      "m": 8,
+      "x": 16,
+      "role": "Attempt a Spin Wheel auxiliary allocation on landing.",
+      "notes": {
+        "0785C1": "$00:DAB1 receives M8 X16 after REP #$10. Success leaves the address in X and sets Z."
+      }
+    },
+    {
+      "at": "0785C5",
+      "count": 32,
+      "m": 8,
+      "x": 16,
+      "role": "Populate the auxiliary and enter the owner wait.",
+      "notes": {
+        "078605": "Load a thirty-visit countdown on the weapon.",
+        "078607": "Clear both bytes of vertical velocity.",
+        "0785C5": "If no slot is free skip all auxiliary writes and continue the owner transition.",
+        "0785C7": "Save the 16-bit slot address at owner +$3E.",
+        "0785C9": "Set activation one. This skips direct execution during the restricted pool pass.",
+        "0785CE": "Set class seven in the auxiliary directory.",
+        "0785D1": "No initial pending request.",
+        "0785D6": "Copy the weapon attributes.",
+        "0785DB": "Copy the resource offset.",
+        "0785E2": "Copy the integer weapon X.",
+        "0785EB": "Copy the integer Y plus eight.",
+        "0785F0": "Clear the initialization flag.",
+        "0785F5": "The setup writes $0C to +$02 and +$03. This handler reads only the latter.",
+        "0785FB": "Restore byte indices on both success and failure.",
+        "0785FF": "Send the same control request regardless of allocation result.",
+        "07860D": "Enter owner phase four."
+      }
+    },
+    {
+      "at": "00CF03",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "Choose which auxiliary traversal to run.",
+      "notes": {
+        "00CF06": "Zero $1F25 selects normal service. A nonzero value selects restricted service."
+      }
+    },
+    {
+      "at": "00CF0D",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Ordinary auxiliary traversal.",
+      "notes": {
+        "00CF0D": "This low-bank call executes the same physical bytes as $80:D107."
+      }
+    },
+    {
+      "at": "80D0FA",
+      "count": 7,
+      "m": 16,
+      "x": 8,
+      "role": "Identify the owner through the separate weapon directory.",
+      "notes": {
+        "80D104": "Ordinary Spin Wheel ID $0A doubles to $14 in the player weapon directory.",
+        "80D0FA": "A is wide after the normal snapshot, narrow on restricted entry. SEP forces byte A on both paths."
+      }
+    },
+    {
+      "at": "80F98B",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Ordinary Spin Wheel bridge.",
+      "notes": {
+        "80F98B": "Enter with D pointing to the weapon, distinct from the dust record."
+      }
+    },
+    {
+      "at": "07848D",
+      "count": 5,
+      "m": 8,
+      "x": 8,
+      "role": "Choose the owner state and run its own script and submission services.",
+      "notes": {
+        "078492": "The weapon has its own script clock.",
+        "07848F": "State byte selects a word from a five-entry table.",
+        "07849A": "Submit the weapon separately from its dust."
+      }
+    },
+    {
+      "at": "078599",
+      "count": 16,
+      "m": 8,
+      "x": 8,
+      "role": "Identify a landing before requesting dust.",
+      "notes": {
+        "078599": "Integrate and bound vertical velocity. Return M8 X8.",
+        "07859E": "Set the downward probe policy to one.",
+        "0785A0": "Resolve terrain contacts. The probe restores status.",
+        "0785A8": "Floor bit $04 immediately admits the request.",
+        "0785AF": "Without floor contact only stage $0E receives another test.",
+        "0785BA": "On that stage integer Y of at least $00A8 also admits the request.",
+        "0785BC": "Otherwise skip the allocation and remain in the same phase."
+      }
+    },
+    {
+      "at": "0785BD",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Prepare the allocation widths.",
+      "notes": {
+        "0785BF": "Keep byte A and widen both indices."
+      }
+    },
+    {
+      "at": "078610",
+      "count": 9,
+      "m": 8,
+      "x": 8,
+      "role": "Synchronize during the landing hold.",
+      "notes": {
+        "078615": "Skip the periodic control request unless the low four bits of $09CC are zero.",
+        "078622": "Only the thirtieth decrement advances the state.",
+        "07861D": "Follow the owner before decrementing the timer."
+      }
+    },
+    {
+      "at": "078625",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "End the hold.",
+      "notes": {
+        "078627": "Select movement state four.",
+        "078629": "Clear its substate."
+      }
+    },
+    {
+      "at": "07862C",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Run a rolling phase before synchronizing.",
+      "notes": {
+        "078631": "All paths return through the same synchronization tail.",
+        "07862E": "Call one of four local phases."
+      }
+    },
+    {
+      "at": "07872D",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Run the wall sequence before synchronizing.",
+      "notes": {
+        "078732": "All four return through the position helper.",
+        "07872F": "Index the four word targets by the even substate."
+      }
+    },
+    {
+      "at": "078832",
+      "count": 14,
+      "m": 8,
+      "x": 8,
+      "role": "Start owner retirement and directly clear the helper.",
+      "notes": {
+        "078834": "Use the saved 16-bit slot address.",
+        "078836": "An unallocated helper is skipped.",
+        "078838": "Clear activation and initialization together.",
+        "078848": "The weapon starts selector ten independently.",
+        "07883B": "Clear mode and gate together. Other bytes, including +$0E, are retained by this path.",
+        "07884E": "Advance the weapon retirement phase."
+      }
+    },
+    {
+      "at": "0788D3",
+      "count": 15,
+      "m": 8,
+      "x": 8,
+      "role": "Synchronize owner coordinates even without checking the saved pointer.",
+      "notes": {
+        "0788D6": "No zero test follows this 16-bit load.",
+        "0788DA": "Copy integer X.",
+        "0788E3": "Copy integer Y plus ten. This is two pixels below the allocation offset.",
+        "0788EA": "A zero direction byte takes the bit-set path.",
+        "0788EF": "Nonzero clears helper attribute bit six."
+      }
+    },
+    {
+      "at": "078937",
+      "count": 10,
+      "m": 8,
+      "x": 8,
+      "role": "Integrate and limit downward weapon speed.",
+      "notes": {
+        "078937": "Use the shared vertical integration service.",
+        "078944": "Negative velocity below -1024 is raised to -1024 after displacement.",
+        "07893F": "Positive velocity bypasses the cap.",
+        "07894B": "Return byte A."
+      }
+    },
+    {
+      "at": "00CEF1",
+      "count": 6,
+      "m": 8,
+      "x": 8,
+      "role": "Run the player weapon pool first when both pools are enabled.",
+      "notes": {
+        "00CEF4": "When $1F35 is zero, bypass both weapon and auxiliary traversals.",
+        "00CEF9": "A zero $1F25 selects the normal weapon pass. The flag is tested again before the auxiliary pass."
+      }
+    },
+    {
+      "at": "00CF00",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Call the ordinary weapon loop.",
+      "notes": {
+        "00CF00": "An ordinary landing can publish a helper before the later $CF0D traversal."
+      }
+    },
+    {
+      "at": "80D0F0",
+      "count": 5,
+      "m": 8,
+      "x": 8,
+      "role": "Snapshot weapon integer coordinates before dispatch.",
+      "notes": {
+        "80D0F4": "Save X.",
+        "80D0F8": "The ledge path uses this Y snapshot. The restricted entry skips these stores."
+      }
+    },
+    {
+      "at": "0784A8",
+      "count": 40,
+      "m": 8,
+      "x": 8,
+      "role": "Initialize the ordinary weapon and clear its pending link.",
+      "notes": {
+        "0784AA": "Outer state two runs ordinary movement.",
+        "0784BF": "Set attributes using player bits $70 and constant six.",
+        "0784C1": "Adjust initial weapon position.",
+        "0784CF": "Facing bit $40 selects the zero direction byte.",
+        "0784DF": "Install the terrain descriptor $06:B754.",
+        "0784E4": "The signed speed word starts at $0400. Its high byte selects a speed band.",
+        "0784E6": "A word clear sets the auxiliary pointer to zero before any allocation attempt.",
+        "0784EA": "Clear the saved movement state and phase.",
+        "0784F4": "Initialize the weapon script separately from the auxiliary."
+      }
+    },
+    {
+      "at": "0784FF",
+      "count": 19,
+      "m": 8,
+      "x": 8,
+      "role": "Dispatch movement and notice a change of speed band.",
+      "notes": {
+        "078503": "An offscreen result skips movement and schedules retirement.",
+        "078507": "Save the old speed high byte.",
+        "078511": "Call the movement routine with a byte offset into four words.",
+        "078516": "Save its state and phase again.",
+        "078522": "Skip the common refresh if the high byte did not change.",
+        "078524": "This late refresh can supersede a gate write made inside the phase.",
+        "07850B": "Restore the retained substate.",
+        "07850F": "Restore the retained movement state.",
+        "07851C": "Clear the transient movement byte."
+      }
+    },
+    {
+      "at": "078528",
+      "count": 8,
+      "m": 8,
+      "x": 8,
+      "role": "Select retirement on range failure.",
+      "notes": {
+        "078530": "Set outer state eight with phase zero. The next dispatch can clear the helper.",
+        "07852A": "Make the speed word negative."
+      }
+    },
+    {
+      "at": "07853F",
+      "count": 7,
+      "m": 8,
+      "x": 8,
+      "role": "Start the weapon.",
+      "notes": {
+        "078541": "A nonzero phase waits for a script flag.",
+        "07854B": "Increment the startup phase."
+      }
+    },
+    {
+      "at": "07854E",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Wait for the startup flag.",
+      "notes": {
+        "078550": "A negative control byte starts deployment."
+      }
+    },
+    {
+      "at": "078553",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "Begin deployment.",
+      "notes": {
+        "078555": "Select state two with substate zero."
+      }
+    },
+    {
+      "at": "07855A",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Dispatch the three landing phases.",
+      "notes": {
+        "07855C": "Raw offsets zero, two and four."
+      }
+    },
+    {
+      "at": "078565",
+      "count": 12,
+      "m": 8,
+      "x": 8,
+      "role": "Reject the initial material before any auxiliary exists.",
+      "notes": {
+        "078571": "Values below $33 proceed.",
+        "078575": "Otherwise set the negative speed high byte for retirement.",
+        "07856B": "Query the current point with zero probe displacement."
+      }
+    },
+    {
+      "at": "07857E",
+      "count": 13,
+      "m": 8,
+      "x": 8,
+      "role": "Prepare the first drop.",
+      "notes": {
+        "078580": "Zero both velocity words.",
+        "078588": "Set the gravity byte to 64.",
+        "078590": "Select weapon script one.",
+        "078596": "Choose the landing probe on the next movement visit."
+      }
+    },
+    {
+      "at": "07863C",
+      "count": 13,
+      "m": 8,
+      "x": 8,
+      "role": "Begin rolling and open the gate.",
+      "notes": {
+        "078654": "Stage $0E selects the special horizontal branch. Other stages select phase two.",
+        "07864C": "Show the dust if allocated."
+      }
+    },
+    {
+      "at": "07865A",
+      "count": 5,
+      "m": 8,
+      "x": 8,
+      "role": "Choose horizontal-only movement on stage $0E.",
+      "notes": {
+        "078660": "Shared phase store.",
+        "07865A": "Zero both bytes of vertical speed."
+      }
+    },
+    {
+      "at": "078663",
+      "count": 16,
+      "m": 8,
+      "x": 8,
+      "role": "Update the supported wheel.",
+      "notes": {
+        "078667": "Negative speed selects the wall state.",
+        "078669": "Adjust the speed by the slope class.",
+        "078672": "Use the extended floor probe.",
+        "078680": "Losing support hides the dust on the ledge path.",
+        "078682": "With floor contact stop vertical motion.",
+        "07867C": "Either side flag selects the wall state."
+      }
+    },
+    {
+      "at": "078687",
+      "count": 13,
+      "m": 8,
+      "x": 8,
+      "role": "Lose support and suppress submission.",
+      "notes": {
+        "078689": "Subtract current integer Y from the saved pre-step value.",
+        "078692": "Use the low byte of that difference as the new high velocity byte.",
+        "07869E": "Select phase four.",
+        "0786A0": "Clear the gate. A later speed-band change can set it again."
+      }
+    },
+    {
+      "at": "0786A3",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "Change from rolling to wall movement.",
+      "notes": {
+        "0786A5": "Set movement state six and clear its phase."
+      }
+    },
+    {
+      "at": "0786AA",
+      "count": 20,
+      "m": 8,
+      "x": 8,
+      "role": "During free fall, test the floor before the walls.",
+      "notes": {
+        "0786AE": "Negative speed takes the wall transition.",
+        "0786C2": "Test combined contacts separately on a floor hit.",
+        "0786C6": "A wall alone reverses direction.",
+        "0786D0": "Without either contact reduce the word by four.",
+        "0786D4": "Hide the dust pending any later band refresh."
+      }
+    },
+    {
+      "at": "0786D7",
+      "count": 16,
+      "m": 8,
+      "x": 8,
+      "role": "Request the current band again on a floor-only impact.",
+      "notes": {
+        "0786D9": "Simultaneous wall contact selects the wall transition.",
+        "0786DB": "This call is independent of a speed change, so the same selector can restart.",
+        "0786E7": "Store the logically halved negated vertical speed.",
+        "0786EE": "Below $0600 return to rolling.",
+        "0786F4": "Also return to rolling on material below $33."
+      }
+    },
+    {
+      "at": "0786F7",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Resume rolling.",
+      "notes": {
+        "0786F9": "Select phase two."
+      }
+    },
+    {
+      "at": "0786FC",
+      "count": 16,
+      "m": 8,
+      "x": 8,
+      "role": "Reverse at an isolated wall.",
+      "notes": {
+        "078700": "Complement the direction byte.",
+        "078716": "Subtract 16 from the speed word.",
+        "07870C": "Match bit six to the new direction."
+      }
+    },
+    {
+      "at": "07871B",
+      "count": 5,
+      "m": 8,
+      "x": 8,
+      "role": "Show the helper and enter the wall sequence.",
+      "notes": {
+        "078720": "Set movement state six.",
+        "07871B": "A missing link is checked by the gate helper."
+      }
+    },
+    {
+      "at": "078725",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Move horizontally on the special floor.",
+      "notes": {
+        "078728": "Integrate the stored velocity without acceleration."
+      }
+    },
+    {
+      "at": "07873D",
+      "count": 6,
+      "m": 8,
+      "x": 8,
+      "role": "Show dust during the wall wait.",
+      "notes": {
+        "078742": "Set thirty visits.",
+        "07873D": "Enable submission without posting a selector."
+      }
+    },
+    {
+      "at": "078749",
+      "count": 12,
+      "m": 8,
+      "x": 8,
+      "role": "Count down on a wall.",
+      "notes": {
+        "078751": "Only the terminal decrement skips subtraction.",
+        "07874D": "Negative speed takes the retirement route.",
+        "07875B": "Reduce the speed by eight."
+      }
+    },
+    {
+      "at": "078760",
+      "count": 8,
+      "m": 8,
+      "x": 8,
+      "role": "Leave the wall wait.",
+      "notes": {
+        "078764": "Copy speed to vertical velocity.",
+        "078768": "Hide the dust.",
+        "07876D": "Select phase four."
+      }
+    },
+    {
+      "at": "078770",
+      "count": 6,
+      "m": 8,
+      "x": 8,
+      "role": "Schedule retirement on depleted speed.",
+      "notes": {
+        "078774": "State eight will test the speed sign."
+      }
+    },
+    {
+      "at": "07877B",
+      "count": 15,
+      "m": 8,
+      "x": 8,
+      "role": "Track wall contact during vertical motion.",
+      "notes": {
+        "078788": "Replace the speed word with vertical velocity.",
+        "078798": "Return to rolling when neither side is blocked.",
+        "07877F": "Negative speed selects a final fall."
+      }
+    },
+    {
+      "at": "07879B",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "Set movement state four.",
+      "notes": {
+        "07879D": "Restart rolling at phase zero."
+      }
+    },
+    {
+      "at": "0787A2",
+      "count": 5,
+      "m": 8,
+      "x": 8,
+      "role": "Prepare the final fall.",
+      "notes": {
+        "0787A6": "Select phase six after clearing horizontal velocity.",
+        "0787AA": "Suppress submission."
+      }
+    },
+    {
+      "at": "0787B6",
+      "count": 9,
+      "m": 8,
+      "x": 8,
+      "role": "Wait for the floor in the final fall.",
+      "notes": {
+        "0787C7": "Floor bit four selects retirement."
+      }
+    },
+    {
+      "at": "0787CA",
+      "count": 5,
+      "m": 8,
+      "x": 8,
+      "role": "Request outer state eight.",
+      "notes": {
+        "0787CC": "Clear both phase bytes after scheduling the change."
+      }
+    },
+    {
+      "at": "0787D3",
+      "count": 9,
+      "m": 8,
+      "x": 8,
+      "role": "Use the same speed-band refresh in a temporary impact state.",
+      "notes": {
+        "0787D5": "Save the previous band.",
+        "0787D9": "Call impact setup or countdown.",
+        "0787E2": "A changed band can post dust even during impact."
+      }
+    },
+    {
+      "at": "0787EA",
+      "count": 9,
+      "m": 8,
+      "x": 8,
+      "role": "Set up impact recovery.",
+      "notes": {
+        "0787F4": "Set a ten-visit countdown and select phase two."
+      }
+    },
+    {
+      "at": "0787FB",
+      "count": 11,
+      "m": 8,
+      "x": 8,
+      "role": "Reduce speed before counting impact recovery.",
+      "notes": {
+        "078803": "Subtract eight per visit.",
+        "078807": "Test the preceding word result. Negative selects state eight."
+      }
+    },
+    {
+      "at": "078810",
+      "count": 10,
+      "m": 8,
+      "x": 8,
+      "role": "End recovery after ten decrements.",
+      "notes": {
+        "078816": "Wait until the countdown expires.",
+        "078820": "Return to outer state two."
+      }
+    },
+    {
+      "at": "078823",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "Enter cleanup only for a negative band.",
+      "notes": {
+        "078825": "A nonnegative band diverts into impact logic.",
+        "078829": "A negative band uses the retirement phase directory."
+      }
+    },
+    {
+      "at": "078851",
+      "count": 15,
+      "m": 8,
+      "x": 8,
+      "role": "Finish the owner after helper release.",
+      "notes": {
+        "078853": "A negative control ends the weapon.",
+        "078862": "Material at or above $33 cancels vertical speed.",
+        "07886C": "Otherwise check floor contact."
+      }
+    },
+    {
+      "at": "078873",
+      "count": 9,
+      "m": 8,
+      "x": 8,
+      "role": "Remove the weapon slot.",
+      "notes": {
+        "078876": "Avoid decrementing a zero player count.",
+        "078882": "Clear the weapon through the shared slot release."
+      }
+    },
+    {
+      "at": "078887",
+      "count": 7,
+      "m": 8,
+      "x": 8,
+      "role": "Apply nonnegative direction.",
+      "notes": {
+        "07888E": "Nonzero direction negates the speed."
+      }
+    },
+    {
+      "at": "078896",
+      "count": 6,
+      "m": 16,
+      "x": 8,
+      "role": "Apply opposite direction.",
+      "notes": {
+        "07889C": "Store the negated word and normalize widths."
+      }
+    },
+    {
+      "at": "0788A1",
+      "count": 15,
+      "m": 8,
+      "x": 8,
+      "role": "Adjust speed using the slope class.",
+      "notes": {
+        "0788A7": "Double the class to index the signed words at $06:B75E.",
+        "0788B9": "Values at or above $0400 preserve the old speed. A negative result is stored."
+      }
+    },
+    {
+      "at": "0788C0",
+      "count": 8,
+      "m": 8,
+      "x": 8,
+      "role": "Refresh both selectors for a changed speed band.",
+      "notes": {
+        "0788C4": "Skip both writes for a negative high byte.",
+        "0788C6": "The ordinary weapon uses $06:B76A.",
+        "0788CD": "The auxiliary uses a separate table and is shown if present."
+      }
+    },
+    {
+      "at": "0788F3",
+      "count": 4,
+      "m": 8,
+      "x": 16,
+      "role": "Finish the coordinate and facing sync.",
+      "notes": {
+        "0788F6": "Set bit six on the zero-direction path.",
+        "0788F8": "Merge both branches and store the attribute.",
+        "0788FB": "Restore status."
+      }
+    },
+    {
+      "at": "0788FC",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Return from synchronization.",
+      "notes": {
+        "0788FC": "Both movement tails entered with byte widths."
+      }
+    },
+    {
+      "at": "0788FD",
+      "count": 8,
+      "m": 8,
+      "x": 8,
+      "role": "Enable without restarting.",
+      "notes": {
+        "078904": "Skip a missing pointer.",
+        "078908": "Set the gate to one."
+      }
+    },
+    {
+      "at": "07890C",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Return from enable.",
+      "notes": {
+        "07890C": "Status restored to M8 X8."
+      }
+    },
+    {
+      "at": "07890D",
+      "count": 7,
+      "m": 8,
+      "x": 8,
+      "role": "Disable without stopping the clock.",
+      "notes": {
+        "078914": "Skip a missing pointer.",
+        "078916": "Clear the gate only."
+      }
+    },
+    {
+      "at": "07891A",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Return from disable.",
+      "notes": {
+        "07891A": "Status restored to M8 X8."
+      }
+    },
+    {
+      "at": "07891B",
+      "count": 14,
+      "m": 8,
+      "x": 8,
+      "role": "Post a selector and enable submission.",
+      "notes": {
+        "078922": "Skip a missing pointer.",
+        "078926": "Clear the hidden high accumulator byte before transferring to word Y.",
+        "078932": "Enable submission on the same visit.",
+        "07892A": "Index by the speed high byte. For bands zero to four the requests are 7, 7, 6, 6 and 5.",
+        "07892D": "A repeated nonzero value also requests a restart."
+      }
+    },
+    {
+      "at": "078936",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Return after posting.",
+      "notes": {
+        "078936": "Status restored to M8 X8."
+      }
+    },
+    {
+      "at": "08C6A5",
+      "count": 6,
+      "m": 16,
+      "x": 16,
+      "role": "Resolve the group pointer after the helper triples +$16.",
+      "notes": {
+        "08C6A5": "For $46, index $D2 selects the low word at $2F:A0D2.",
+        "08C6AD": "Read the bank at $2F:A0D4."
+      }
+    },
+    {
+      "at": "08C6C1",
+      "count": 7,
+      "m": 16,
+      "x": 16,
+      "role": "Store the selected control record.",
+      "notes": {
+        "08C6C1": "M16 X16 on selection. Clock entry has M16 X8. The following SEP normalizes both.",
+        "08C6C7": "Replace the duration."
+      }
+    }
+  ],
+  "fields": [
+    {
+      "base": "Auxiliary D = $0B48 + $20*n",
+      "offset": "+$00",
+      "size": 1,
+      "meaning": "Activation. Zero skips dispatch, positive can be resubmitted, negative can run in either pass.",
+      "refs": [
+        "0785C9",
+        "80D10F",
+        "80D12C",
+        "80D130",
+        "078838"
+      ]
+    },
+    {
+      "base": "Auxiliary D = $0B48 + $20*n",
+      "offset": "+$01",
+      "size": 1,
+      "meaning": "Zero initializes once. Nonzero processes requests or advances the script clock.",
+      "refs": [
+        "0785F0",
+        "018589",
+        "01858D"
+      ]
+    },
+    {
+      "base": "Auxiliary D = $0B48 + $20*n",
+      "offset": "+$03",
+      "size": 1,
+      "meaning": "Zero suppresses submission. A nonzero value enables the visibility check after command or clock work.",
+      "refs": [
+        "0785F8",
+        "0185AD",
+        "0185AF",
+        "07883B",
+        "078908",
+        "078916",
+        "078932"
+      ]
+    },
+    {
+      "base": "Auxiliary D = $0B48 + $20*n",
+      "offset": "+$0A",
+      "size": 1,
+      "meaning": "Pool-local ID. Double it to select the bank-local word.",
+      "refs": [
+        "0785CE",
+        "80D153",
+        "80D155"
+      ]
+    },
+    {
+      "base": "Auxiliary D = $0B48 + $20*n",
+      "offset": "+$0B",
+      "size": 1,
+      "meaning": "Zero advances the clock. Every nonzero value requests a restart using the low seven bits, then clears. No range check occurs in this handler.",
+      "refs": [
+        "0785D1",
+        "01859B",
+        "01859F",
+        "0185A1",
+        "0185A5",
+        "07892D"
+      ]
+    },
+    {
+      "base": "Auxiliary D = $0B48 + $20*n",
+      "offset": "+$0E",
+      "size": 1,
+      "meaning": "Submission status bit seven is cleared before the ordinary handler, retained for the restricted positive path.",
+      "refs": [
+        "80D137",
+        "80D151"
+      ]
+    },
+    {
+      "base": "Auxiliary D = $0B48 + $20*n",
+      "offset": "+$12",
+      "size": 1,
+      "meaning": "Submission queue byte set to zero on the first visit.",
+      "refs": [
+        "01858F"
+      ]
+    },
+    {
+      "base": "Auxiliary D = $0B48 + $20*n",
+      "offset": "+$16",
+      "size": 1,
+      "meaning": "Group $46 used for initial selector five and later restarts.",
+      "refs": [
+        "018593",
+        "018597",
+        "0185A1"
+      ]
+    },
+    {
+      "base": "Auxiliary D = $0B48 + $20*n",
+      "offset": "+$02",
+      "size": 1,
+      "meaning": "The creator writes $0C. No direct mode dispatch uses this field in the reviewed handler.",
+      "refs": [
+        "0785F5"
+      ]
+    },
+    {
+      "base": "Auxiliary D = $0B48 + $20*n",
+      "offset": "+$05",
+      "size": 2,
+      "meaning": "Integer owner X copied on allocation.",
+      "refs": [
+        "0785E2",
+        "0788DA"
+      ]
+    },
+    {
+      "base": "Auxiliary D = $0B48 + $20*n",
+      "offset": "+$08",
+      "size": 2,
+      "meaning": "Initial Y is owner integer Y plus eight.",
+      "refs": [
+        "0785EB",
+        "0788E3"
+      ]
+    },
+    {
+      "base": "Auxiliary D = $0B48 + $20*n",
+      "offset": "+$11",
+      "size": 1,
+      "meaning": "Initial attributes copied from the weapon.",
+      "refs": [
+        "0785D6",
+        "0788F8"
+      ]
+    },
+    {
+      "base": "Auxiliary D = $0B48 + $20*n",
+      "offset": "+$18",
+      "size": 1,
+      "meaning": "Resource offset copied from the weapon.",
+      "refs": [
+        "0785DB"
+      ]
+    },
+    {
+      "base": "Weapon D = $10D8 + $40*n",
+      "offset": "+$01",
+      "size": 1,
+      "meaning": "Outer state. Two runs motion, four and six share impact behavior, eight selects retirement when the speed is negative.",
+      "refs": [
+        "07848D",
+        "0784AA",
+        "078530",
+        "07880B",
+        "078820"
+      ]
+    },
+    {
+      "base": "Weapon D = $10D8 + $40*n",
+      "offset": "+$1F",
+      "size": 1,
+      "meaning": "Direction. Zero selects bit $40 in the auxiliary attribute. Nonzero clears it.",
+      "refs": [
+        "0784C7",
+        "0784CF",
+        "078700",
+        "0788E8"
+      ]
+    },
+    {
+      "base": "Weapon D = $10D8 + $40*n",
+      "offset": "+$37",
+      "size": 2,
+      "meaning": "Signed speed in 1/256 pixel units. Its high byte at +$38 selects both scripts when nonnegative.",
+      "refs": [
+        "0784E4",
+        "078505",
+        "07851E",
+        "0788C2",
+        "078927"
+      ]
+    },
+    {
+      "base": "Weapon D = $10D8 + $40*n",
+      "offset": "+$39",
+      "size": 1,
+      "meaning": "Previous speed high byte, compared after the movement or impact phase.",
+      "refs": [
+        "078507",
+        "078520",
+        "0787D5",
+        "0787DE"
+      ]
+    },
+    {
+      "base": "Weapon D = $10D8 + $40*n",
+      "offset": "+$3A",
+      "size": 2,
+      "meaning": "Saved movement and substate bytes. The controller restores them to +$02 and +$03 before the indirect call.",
+      "refs": [
+        "078509",
+        "07850D",
+        "078516",
+        "07851A"
+      ]
+    },
+    {
+      "base": "Weapon D = $10D8 + $40*n",
+      "offset": "+$3D",
+      "size": 1,
+      "meaning": "Countdown set to thirty on landing and again during wall setup.",
+      "refs": [
+        "078605",
+        "078620",
+        "078742",
+        "07874F"
+      ]
+    },
+    {
+      "base": "Weapon D = $10D8 + $40*n",
+      "offset": "+$3E",
+      "size": 2,
+      "meaning": "Raw auxiliary address, zero until allocation succeeds. Enable, disable, requests and release test it. Position synchronization does not.",
+      "refs": [
+        "0784E6",
+        "0785C7",
+        "078834",
+        "0788D6",
+        "078902",
+        "078912",
+        "078920"
+      ]
+    },
+    {
+      "base": "Auxiliary D = $0B48 + $20*n",
+      "offset": "+$13",
+      "size": 1,
+      "meaning": "Duration reloaded on each restart.",
+      "refs": [
+        "08C6C7"
+      ]
+    },
+    {
+      "base": "Auxiliary D = $0B48 + $20*n",
+      "offset": "+$14",
+      "size": 2,
+      "meaning": "Bank-local directory base replaced by the selected record address.",
+      "refs": [
+        "08C6A9",
+        "08C6C1"
+      ]
+    }
+  ],
+  "pointers": [
+    {
+      "use": "80D113",
+      "at": "80D114",
+      "width": 2,
+      "target": "80D14D",
+      "meaning": "Ordinary dispatch.",
+      "bank": "80"
+    },
+    {
+      "use": "80D132",
+      "at": "80D133",
+      "width": 2,
+      "target": "80D14D",
+      "meaning": "Restricted dispatch for negative activation.",
+      "bank": "80"
+    },
+    {
+      "use": "80D13B",
+      "at": "80D13C",
+      "width": 3,
+      "target": "00D859",
+      "meaning": "Repeat submission only."
+    },
+    {
+      "use": "80D157",
+      "at": "80F9F8",
+      "width": 2,
+      "target": "80FA23",
+      "meaning": "Local class $07 in the $F9EA directory. The low-bank mirror uses the same physical word.",
+      "bank": "80"
+    },
+    {
+      "use": "80FA23",
+      "at": "80FA24",
+      "width": 3,
+      "target": "018589",
+      "meaning": "Enter the reviewed routine through the three-byte operand."
+    },
+    {
+      "use": "018597",
+      "at": "018598",
+      "width": 3,
+      "target": "08C690",
+      "meaning": "Initialize group $46 selector five with status restoration."
+    },
+    {
+      "use": "0185A1",
+      "at": "0185A2",
+      "width": 3,
+      "target": "08C690",
+      "meaning": "Restart a requested selector from its low seven bits."
+    },
+    {
+      "use": "0185A9",
+      "at": "0185AA",
+      "width": 3,
+      "target": "08C673",
+      "meaning": "Advance the current script once."
+    },
+    {
+      "use": "0185B2",
+      "at": "0185B3",
+      "width": 3,
+      "target": "00D859",
+      "meaning": "Submit using the slot coordinates."
+    },
+    {
+      "use": "0785C1",
+      "at": "0785C2",
+      "width": 3,
+      "target": "00DAB1",
+      "meaning": "Allocate in the same twelve-slot auxiliary pool."
+    },
+    {
+      "use": "00CF08",
+      "at": "00CF09",
+      "width": 2,
+      "target": "00D124",
+      "meaning": "Restricted pass.",
+      "bank": "00"
+    },
+    {
+      "use": "00CF0D",
+      "at": "00CF0E",
+      "width": 2,
+      "target": "00D107",
+      "meaning": "Normal pass.",
+      "bank": "00"
+    },
+    {
+      "use": "80D104",
+      "at": "80F921",
+      "width": 2,
+      "target": "80F98B",
+      "meaning": "Weapon ID $0A selects the ordinary wheel.",
+      "bank": "80"
+    },
+    {
+      "use": "80F98B",
+      "at": "80F98C",
+      "width": 3,
+      "target": "07848D",
+      "meaning": "Ordinary Spin Wheel controller."
+    },
+    {
+      "use": "07848F",
+      "at": "07849E",
+      "width": 2,
+      "target": "0784A8",
+      "meaning": "Initialize the weapon.",
+      "bank": "07"
+    },
+    {
+      "use": "07848F",
+      "at": "0784A0",
+      "width": 2,
+      "target": "0784FF",
+      "meaning": "Run ordinary movement.",
+      "bank": "07"
+    },
+    {
+      "use": "07848F",
+      "at": "0784A2",
+      "width": 2,
+      "target": "0787D3",
+      "meaning": "Temporarily suspend movement.",
+      "bank": "07"
+    },
+    {
+      "use": "07848F",
+      "at": "0784A4",
+      "width": 2,
+      "target": "0787D3",
+      "meaning": "Second entry into the same suspension logic.",
+      "bank": "07"
+    },
+    {
+      "use": "07848F",
+      "at": "0784A6",
+      "width": 2,
+      "target": "078823",
+      "meaning": "Release and finish the weapon.",
+      "bank": "07"
+    },
+    {
+      "use": "078599",
+      "at": "07859A",
+      "width": 2,
+      "target": "078937",
+      "meaning": "Integrate and cap vertical speed.",
+      "bank": "07"
+    },
+    {
+      "use": "0785A0",
+      "at": "0785A1",
+      "width": 3,
+      "target": "08CD5E",
+      "meaning": "Terrain resolver."
+    },
+    {
+      "use": "07861D",
+      "at": "07861E",
+      "width": 2,
+      "target": "0788D3",
+      "meaning": "Unconditional coordinate and facing synchronization.",
+      "bank": "07"
+    },
+    {
+      "use": "07862E",
+      "at": "078634",
+      "width": 2,
+      "target": "07863C",
+      "meaning": "Start moving.",
+      "bank": "07"
+    },
+    {
+      "use": "07862E",
+      "at": "078636",
+      "width": 2,
+      "target": "078663",
+      "meaning": "Roll on the ground.",
+      "bank": "07"
+    },
+    {
+      "use": "07862E",
+      "at": "078638",
+      "width": 2,
+      "target": "0786AA",
+      "meaning": "Fall and bounce.",
+      "bank": "07"
+    },
+    {
+      "use": "07862E",
+      "at": "07863A",
+      "width": 2,
+      "target": "078725",
+      "meaning": "Special horizontal movement.",
+      "bank": "07"
+    },
+    {
+      "use": "078631",
+      "at": "078632",
+      "width": 2,
+      "target": "0788D3",
+      "meaning": "Synchronize after rolling behavior.",
+      "bank": "07"
+    },
+    {
+      "use": "07872F",
+      "at": "078735",
+      "width": 2,
+      "target": "07873D",
+      "meaning": "Start the wall phase.",
+      "bank": "07"
+    },
+    {
+      "use": "07872F",
+      "at": "078737",
+      "width": 2,
+      "target": "078749",
+      "meaning": "Count down.",
+      "bank": "07"
+    },
+    {
+      "use": "07872F",
+      "at": "078739",
+      "width": 2,
+      "target": "07877B",
+      "meaning": "Transition on contact.",
+      "bank": "07"
+    },
+    {
+      "use": "07872F",
+      "at": "07873B",
+      "width": 2,
+      "target": "0787B6",
+      "meaning": "Final fall.",
+      "bank": "07"
+    },
+    {
+      "use": "078732",
+      "at": "078733",
+      "width": 2,
+      "target": "0788D3",
+      "meaning": "Synchronize after wall behavior.",
+      "bank": "07"
+    },
+    {
+      "use": "078937",
+      "at": "078938",
+      "width": 3,
+      "target": "00D98D",
+      "meaning": "Vertical step."
+    },
+    {
+      "use": "078511",
+      "at": "078537",
+      "width": 2,
+      "target": "07853F",
+      "meaning": "Startup.",
+      "bank": "07"
+    },
+    {
+      "use": "078511",
+      "at": "078539",
+      "width": 2,
+      "target": "07855A",
+      "meaning": "Landing sequence.",
+      "bank": "07"
+    },
+    {
+      "use": "078511",
+      "at": "07853B",
+      "width": 2,
+      "target": "07862C",
+      "meaning": "Roll and bounce.",
+      "bank": "07"
+    },
+    {
+      "use": "078511",
+      "at": "07853D",
+      "width": 2,
+      "target": "07872D",
+      "meaning": "Wall movement.",
+      "bank": "07"
+    },
+    {
+      "use": "078524",
+      "at": "078525",
+      "width": 2,
+      "target": "0788C0",
+      "meaning": "Refresh weapon and helper after a band change.",
+      "bank": "07"
+    },
+    {
+      "use": "07855C",
+      "at": "07855F",
+      "width": 2,
+      "target": "078565",
+      "meaning": "Check initial material.",
+      "bank": "07"
+    },
+    {
+      "use": "07855C",
+      "at": "078561",
+      "width": 2,
+      "target": "078599",
+      "meaning": "Move to the floor.",
+      "bank": "07"
+    },
+    {
+      "use": "07855C",
+      "at": "078563",
+      "width": 2,
+      "target": "078610",
+      "meaning": "Hold for thirty visits.",
+      "bank": "07"
+    },
+    {
+      "use": "0787D9",
+      "at": "0787E6",
+      "width": 2,
+      "target": "0787EA",
+      "meaning": "Start impact.",
+      "bank": "07"
+    },
+    {
+      "use": "0787D9",
+      "at": "0787E8",
+      "width": 2,
+      "target": "0787FB",
+      "meaning": "Step impact.",
+      "bank": "07"
+    },
+    {
+      "use": "0787E2",
+      "at": "0787E3",
+      "width": 2,
+      "target": "0788C0",
+      "meaning": "Impact band refresh.",
+      "bank": "07"
+    },
+    {
+      "use": "078829",
+      "at": "07882C",
+      "width": 2,
+      "target": "078832",
+      "meaning": "Release helper.",
+      "bank": "07"
+    },
+    {
+      "use": "078829",
+      "at": "07882E",
+      "width": 2,
+      "target": "078851",
+      "meaning": "Wait for terminal control.",
+      "bank": "07"
+    },
+    {
+      "use": "078829",
+      "at": "078830",
+      "width": 2,
+      "target": "078873",
+      "meaning": "Release weapon.",
+      "bank": "07"
+    },
+    {
+      "use": "078882",
+      "at": "078883",
+      "width": 3,
+      "target": "00DB67",
+      "meaning": "Release the weapon separately from the helper."
+    },
+    {
+      "use": "07864C",
+      "at": "07864D",
+      "width": 2,
+      "target": "0788FD",
+      "meaning": "Open the submission gate.",
+      "bank": "07"
+    },
+    {
+      "use": "0786A0",
+      "at": "0786A1",
+      "width": 2,
+      "target": "07890D",
+      "meaning": "Hide on loss of support.",
+      "bank": "07"
+    },
+    {
+      "use": "0786D4",
+      "at": "0786D5",
+      "width": 2,
+      "target": "07890D",
+      "meaning": "Hide while falling.",
+      "bank": "07"
+    },
+    {
+      "use": "0786DB",
+      "at": "0786DC",
+      "width": 2,
+      "target": "07891B",
+      "meaning": "Restart on floor-only impact.",
+      "bank": "07"
+    },
+    {
+      "use": "0788CD",
+      "at": "0788CE",
+      "width": 2,
+      "target": "07891B",
+      "meaning": "Restart on band change.",
+      "bank": "07"
+    },
+    {
+      "use": "078768",
+      "at": "078769",
+      "width": 2,
+      "target": "07890D",
+      "meaning": "Hide on hop.",
+      "bank": "07"
+    },
+    {
+      "use": "08C6A5",
+      "at": "2FA0D2",
+      "width": 3,
+      "target": "2FEDD2",
+      "meaning": "Split word and bank loads for group $46."
+    }
+  ],
+  "gaps": [
+    "Two static differences deserve tests. First, the native gate starts at $0C and stays nonzero on an uninterrupted hold. X2SpinWheelControl.Begin sets GroundEffectVisible false. Fall never enables it on ordinary landing or during the hold. UpdateDust copies that flag. LandingSpawnsDustAtEightPixelsAndThenFollowsAtTenForThirtyUpdates checks the offsets and visibility after rolling starts. Check visibility on hold visits one through thirty as well.",
+    "Second, the floor-only bounce at $07:86DB posts a fresh request even if the speed band stayed constant. The equivalent Roll branch sets visibility but Step posts a request only when the band changes. Compare the next script address and countdown with a partially elapsed selector. The ROM group $46 directory at $2F:EDD2 resolves selectors 5, 6 and 7 to five-record loops of 5, 10 and 15 advances respectively. The managed dust controller restarts correctly when explicitly requested.",
+    "The host guards a missing dust target. In the ROM, exhaustion can leave owner +$3E zero at the unconditional sync, giving low WRAM destinations $0005, $0008 and $0011. Whether the writes survive later scratch use is unresolved. The host also passes the default false specialFloor argument despite the separate stage $0E branch.",
+    "Pool IDs are local. The $07 allocated at $07:8BC1 uses the $0D18 pool. Projectile $07 and player weapon $07 have different directories. Static code and host tests were read only. HunterBaseStudio exposes the same USA runtime catalog. No live timing, visibility, pool-pressure outcome or Studio execution was verified.",
+    "The unreferenced span $07:87AD through $07:87B5 was excluded. No incoming edge was established from these owner phases."
+  ]
+}

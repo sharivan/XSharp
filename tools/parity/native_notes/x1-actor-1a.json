@@ -1,0 +1,1636 @@
+{
+  "id": "x1-actor-1a",
+  "game": "X1",
+  "title": "Intro carrier activation, vehicle drops and passenger return",
+  "summary": "X1 USA 1.0. No direct type 3 $1A row appears among 1,147 default event tuples. Intro tuple (stage 0, index 87, type 2, ID $0E, parameter 0, X 6848, Y 384) allocates this controller dynamically after separate player and camera checks. The carrier owns one enemy slot through page setup, ordinary flight and a thirteen-step passenger sequence. The terminal phase retains that slot. A linked vehicle count and a separate scan of all active vehicles control different transitions.",
+  "sources": [
+    "docs/parity/x1-intro/carrier-slot.md",
+    "docs/parity/x1-intro/event-reservations.md",
+    "XSharp.Enemies.X1/Enemies/Functional/RoadAttackerCarrier.cs",
+    "XSharp.Tests/X1CarrierEngineTimerTests.cs",
+    "EnemyExtractor/RomImage.cs",
+    "MegaEDXCore/MegaEDX/MMXCore.cs"
+  ],
+  "blocks": [
+    {
+      "at": "80D3BD",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "Wait for the Intro event to be dispatched.",
+      "notes": {
+        "80D3BD": "The ordinary event pass sets byte registers and D to a 16-byte record in the pool at $1D08.",
+        "80D3C1": "ID $0E selects word $F5CC in the type 2 directory."
+      }
+    },
+    {
+      "at": "80F63C",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Enter the reservation controller.",
+      "notes": {
+        "80F63C": "Call the event with byte registers. The width-independent RTS also accepts the wide return paths."
+      }
+    },
+    {
+      "at": "82FB2F",
+      "count": 14,
+      "m": 8,
+      "x": 8,
+      "role": "Set camera and checkpoint before reserving the carrier.",
+      "notes": {
+        "82FB31": "A nonzero event phase skips the player test.",
+        "82FB3B": "Wait for integer player X at least $1B60 (7008).",
+        "82FB40": "Minimum camera origin becomes $1B40.",
+        "82FB46": "Maximum camera origin becomes $1D00.",
+        "82FB4B": "Store checkpoint 2 as one byte.",
+        "82FB4E": "Increment the word at +$01 after the word comparison. Return before trying allocation.",
+        "82FB50": "The waiting path returns here with word A. Camera and pool failures instead arrive with byte A and word indexes."
+      }
+    },
+    {
+      "at": "82FB51",
+      "count": 10,
+      "m": 8,
+      "x": 8,
+      "role": "Retry the enemy reservation until successful.",
+      "notes": {
+        "82FB59": "Require camera X at least $1AE0 (6880).",
+        "82FB5B": "Scan 15 enemy headers, $0E68 through $11E8 with stride $40. X16 returns the free slot when Z is set.",
+        "82FB5F": "A full pool retains the event for retry.",
+        "82FB61": "Activate the first empty slot.",
+        "82FB66": "Install enemy ID $1A. No marker coordinate or counter is copied here.",
+        "82FB69": "Release the event without rearming it."
+      }
+    },
+    {
+      "at": "80D556",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "Select the ordinary enemy controller.",
+      "notes": {
+        "80D556": "The normal pass sets both widths to 8 before reading +$0A.",
+        "80D55A": "Double the ID and jump through the bank $80 directory."
+      }
+    },
+    {
+      "at": "80FA49",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Enter the carrier.",
+      "notes": {
+        "80FA49": "Long-call the carrier in bank $88. The following RTS accepts a word or byte return mode."
+      }
+    },
+    {
+      "at": "8893A4",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Dispatch by carrier phase.",
+      "notes": {
+        "8893A6": "The byte at +$01 already contains an even offset. The target returns to the veneer directly."
+      }
+    },
+    {
+      "at": "8893AF",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Dispatch the setup sequence.",
+      "notes": {
+        "8893B1": "Index the second program-bank table with +$02."
+      }
+    },
+    {
+      "at": "8893BA",
+      "count": 27,
+      "m": 8,
+      "x": 8,
+      "role": "Prepare the hidden first page and the carrier origin.",
+      "notes": {
+        "8893BC": "Select the next setup step immediately.",
+        "8893C0": "Initialize the shared transition request using the accumulator argument.",
+        "8893C6": "Submit the approach command.",
+        "8893CC": "Set screen mask $11.",
+        "8893CF": "Clear the vehicle retirement counter.",
+        "8893D3": "Initialize the periodic countdown to 30.",
+        "8893D7": "Clear both fractional position bytes.",
+        "8893DE": "Initial signed bob delta is -1.",
+        "8893E3": "Initialize X to 7040.",
+        "8893E8": "Initialize Y to 256.",
+        "8893ED": "Horizontal scroll pivot is $0B20.",
+        "8893F2": "Vertical pivot is 336.",
+        "8893F5": "Publish this slot address for the background scroll calculation.",
+        "8893F8": "Tail-call the shared page request. The service sets $1F27 while the page is pending."
+      }
+    },
+    {
+      "at": "8893FC",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Wait for the first page.",
+      "notes": {
+        "8893FF": "Only zero in $1F27 advances the setup phase."
+      }
+    },
+    {
+      "at": "889402",
+      "count": 7,
+      "m": 8,
+      "x": 8,
+      "role": "Queue the adjacent page.",
+      "notes": {
+        "889404": "Select the second wait state.",
+        "889411": "Request another page and leave the carrier dispatch.",
+        "88940E": "Increase the background X origin by 256 using cleared carry."
+      }
+    },
+    {
+      "at": "889415",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Wait for the second page.",
+      "notes": {
+        "889418": "Continue only once the request byte is clear."
+      }
+    },
+    {
+      "at": "88941B",
+      "count": 12,
+      "m": 8,
+      "x": 8,
+      "role": "Restore the background origin and activate flight.",
+      "notes": {
+        "889429": "Subtract 256 from the temporary background X origin.",
+        "889431": "The hold service clears $1E88 and sets $1E89 to $0C. Its PLP restores word A.",
+        "889435": "Increment the word at $1E88 after that service. Flight starts on a later dispatch.",
+        "88941D": "Select active outer phase 2.",
+        "88941F": "Reset the secondary state for its flight table.",
+        "88942E": "Restore screen mask $13 using byte X."
+      }
+    },
+    {
+      "at": "889439",
+      "count": 44,
+      "m": 8,
+      "x": 8,
+      "role": "Run the periodic gate and selected update before bob and scroll handoff.",
+      "notes": {
+        "889454": "Dispatch one active state. Some movement paths return word A, so SEP follows.",
+        "889463": "Continue ordinary flight for a retired count of zero or one.",
+        "889467": "Two or more select the passenger phase after the current flight operation.",
+        "889471": "Clamp the integer X unless the encounter override is active.",
+        "889478": "Odd stage ticks skip both the integer adjustment and sign change.",
+        "889486": "Negate the delta for the next eligible tick.",
+        "889491": "Preserve the previous vertical scroll.",
+        "889495": "Publish the slot for the scroll consumer even on the dispatch selecting terminal phase 4.",
+        "88943B": "Decrement before any motion. A nonzero counter skips the command.",
+        "88943F": "Reload 30 even when too high to submit the request.",
+        "88944A": "Skip if incoming integer Y is below 256.",
+        "88944E": "Submit the periodic command only for an eligible height.",
+        "88945D": "An established passenger phase bypasses the retirement trigger.",
+        "88946D": "Clear +$03 and both bytes of the passenger link.",
+        "88947E": "Carry is clear from the even tick test. Add the signed delta only to integer Y.",
+        "88948B": "Preserve the previous horizontal scroll."
+      }
+    },
+    {
+      "at": "8894A5",
+      "count": 7,
+      "m": 8,
+      "x": 8,
+      "role": "Set vertical motion without moving yet.",
+      "notes": {
+        "8894A7": "Advance to descent state 2.",
+        "8894AB": "Clear X velocity.",
+        "8894B0": "Set upward velocity to -128 in 1/256 pixel units. Subtracting it moves down half a pixel."
+      }
+    },
+    {
+      "at": "8894B3",
+      "count": 11,
+      "m": 8,
+      "x": 8,
+      "role": "Descend until the first flight threshold.",
+      "notes": {
+        "8894B3": "Subtract the vertical word from the fractional coordinate before testing Y.",
+        "8894BE": "Remain here below integer 320.",
+        "8894C2": "Select direction choice.",
+        "8894C7": "Store 120 in the word drop countdown."
+      }
+    },
+    {
+      "at": "8894CC",
+      "count": 18,
+      "m": 8,
+      "x": 8,
+      "role": "Choose signed 11/8 pixel motion and a turn duration.",
+      "notes": {
+        "8894D3": "Compute integer carrier X minus 96.",
+        "8894D9": "If this value is strictly below player X keep +352. Equality picks -352.",
+        "8894DE": "Store the signed X velocity.",
+        "8894E0": "Draw the shared random value. PHP and PLP preserve word mode.",
+        "8894E4": "Mask bits 1 and 2 for the four even offsets.",
+        "8894E8": "Fetch a duration word from DB=$86.",
+        "8894EB": "Load the turn countdown.",
+        "8894F1": "Continue in timed flight.",
+        "8894F3": "Integrate X once on the choice dispatch."
+      }
+    },
+    {
+      "at": "8894F8",
+      "count": 6,
+      "m": 8,
+      "x": 8,
+      "role": "Give the turn timer priority.",
+      "notes": {
+        "889500": "Request another direction choice.",
+        "8894FC": "Decrement the turn word first. A zero result skips both the drop decrement and motion."
+      }
+    },
+    {
+      "at": "889503",
+      "count": 5,
+      "m": 16,
+      "x": 8,
+      "role": "Advance the drop countdown only between turns.",
+      "notes": {
+        "889505": "Only a nonzero result moves the carrier this update.",
+        "889509": "Select the drop attempt for the next dispatch."
+      }
+    },
+    {
+      "at": "88950C",
+      "count": 2,
+      "m": 16,
+      "x": 8,
+      "role": "Continue horizontal flight.",
+      "notes": {
+        "88950C": "Apply signed X velocity while both timers remain nonzero."
+      }
+    },
+    {
+      "at": "889511",
+      "count": 8,
+      "m": 8,
+      "x": 8,
+      "role": "Count active enemy $11 records before a drop.",
+      "notes": {
+        "889513": "Temporarily use the vehicle selector for the shared search.",
+        "889515": "The helper scans occupied enemy slots, excludes D from the count and returns twice the number of other matches in byte Y.",
+        "889521": "Even a suppressed drop resets the timer.",
+        "88951B": "Restore the carrier ID.",
+        "88951F": "Only exactly two matches skip allocation. This is an equality test, not an unsigned upper bound."
+      }
+    },
+    {
+      "at": "889524",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Request the first free enemy record.",
+      "notes": {
+        "889524": "Allocation returns byte A and word X with Z set on success."
+      }
+    },
+    {
+      "at": "889528",
+      "count": 16,
+      "m": 8,
+      "x": 16,
+      "role": "Link a newly allocated vehicle to the carrier.",
+      "notes": {
+        "889528": "A full pool skips creation but still resets the timer.",
+        "889534": "Set vehicle parameter $80.",
+        "889548": "Set integer Y 48 pixels above the carrier.",
+        "88952A": "Activate the vacant record.",
+        "88952F": "Assign enemy ID $11.",
+        "88953A": "Store the carrier slot address in the vehicle at +$0C.",
+        "88953F": "Copy integer X."
+      }
+    },
+    {
+      "at": "88954D",
+      "count": 6,
+      "m": 8,
+      "x": 16,
+      "role": "Return to timed flight after every drop outcome.",
+      "notes": {
+        "889551": "Reload the low byte with 240. The word countdown reached zero on the triggering step.",
+        "889555": "Return to timed flight without changing heading.",
+        "88954D": "Force byte indexes. The count shortcut already has byte indexes."
+      }
+    },
+    {
+      "at": "889558",
+      "count": 12,
+      "m": 8,
+      "x": 8,
+      "role": "Dispatch the encounter then optionally follow its linked actor.",
+      "notes": {
+        "889561": "Skip tracking if the pointer is zero.",
+        "889568": "Track the linked X only while integer Y is below 256.",
+        "88955A": "Select one of thirteen bank $88 handlers.",
+        "88956D": "Copy integer X while retaining the carrier fraction."
+      }
+    },
+    {
+      "at": "88958C",
+      "count": 11,
+      "m": 8,
+      "x": 8,
+      "role": "Wait for all active vehicle records to disappear.",
+      "notes": {
+        "889590": "Return twice the number of other occupied matching records.",
+        "889596": "Restore the carrier ID.",
+        "889599": "Any nonzero count blocks the handoff, independently of +$0E.",
+        "88958E": "Use ID $11 as the search key again.",
+        "88959B": "Discard the vertical fraction.",
+        "88959F": "Advance the encounter step to 2."
+      }
+    },
+    {
+      "at": "8895A2",
+      "count": 23,
+      "m": 8,
+      "x": 8,
+      "role": "Begin the encounter hold.",
+      "notes": {
+        "8895A4": "Advance to step 4.",
+        "8895A6": "Set +$3A to 4, disabling the ordinary X clamp.",
+        "8895AB": "Clear $0C00 and $0C03 before the request.",
+        "8895B0": "Submit the shared command.",
+        "8895C0": "Pass the low byte of $0BDB plus $0100 in word Y. The following SEP explicitly resets the widths.",
+        "8895C8": "Set $0C11 to $40.",
+        "8895CB": "Invoke the shared player-state helper.",
+        "8895D3": "Submit the control request with byte Y set to two.",
+        "8895D9": "Set the low byte of the former turn timer to 60."
+      }
+    },
+    {
+      "at": "8895DC",
+      "count": 23,
+      "m": 8,
+      "x": 8,
+      "role": "Choose approach speed and pin the camera for 60 updates.",
+      "notes": {
+        "889602": "Save half-pixel horizontal velocity without integrating here.",
+        "8895DE": "Decrement a byte here, despite the previous use as a word.",
+        "8895E2": "Select step 6 on expiration but still run alignment preparation.",
+        "8895E8": "Skip the extra request if the global gate is zero.",
+        "8895EC": "Send the gated control request.",
+        "8895FD": "Use the sign of carrier X minus 180 minus player X to select +128 or -128.",
+        "88960B": "Both horizontal bounds receive the current player X minus 32.",
+        "88960E": "The maximum request equals the minimum."
+      }
+    },
+    {
+      "at": "889614",
+      "count": 17,
+      "m": 8,
+      "x": 8,
+      "role": "Test alignment before applying the final X step.",
+      "notes": {
+        "889626": "The unsigned shifted difference must be below 16. This accepts carrier X minus 180 minus player X from -8 through +7.",
+        "889633": "Advance to the group wait.",
+        "889637": "Apply one horizontal step even on a successful alignment.",
+        "88962A": "Select object group 8.",
+        "88962D": "Register the group task in scheduler slot $40. Its wrapper restores the caller flags."
+      }
+    },
+    {
+      "at": "88963C",
+      "count": 11,
+      "m": 8,
+      "x": 8,
+      "role": "Wait for object data before creating the passenger.",
+      "notes": {
+        "889643": "Select step $0A before either allocation.",
+        "889650": "Request enemy $32 even if the effect allocation failed.",
+        "88963F": "Any nonzero main task status holds this state.",
+        "88964B": "Load the full timer with 232 by writing both bytes.",
+        "88964D": "Request an effect $2D and publish its slot in absolute scratch."
+      }
+    },
+    {
+      "at": "889654",
+      "count": 11,
+      "m": 8,
+      "x": 8,
+      "role": "Time the passenger delivery.",
+      "notes": {
+        "889658": "Decrement the full word.",
+        "889662": "Load a word countdown of 180.",
+        "889666": "Select step $0C, with no movement yet.",
+        "88965D": "On zero set upward speed to +128."
+      }
+    },
+    {
+      "at": "88966B",
+      "count": 6,
+      "m": 8,
+      "x": 8,
+      "role": "Rise for 180 updates.",
+      "notes": {
+        "889671": "Enter the recall wait on the final decrement.",
+        "889673": "Integrate upward by half a pixel even on that last update.",
+        "88966D": "Only the low countdown byte is decremented."
+      }
+    },
+    {
+      "at": "889678",
+      "count": 10,
+      "m": 8,
+      "x": 8,
+      "role": "Observe the passenger recall flag.",
+      "notes": {
+        "889681": "Wait while V is clear.",
+        "889689": "Step $10 begins with 180 more updates of waiting.",
+        "88967A": "Read the word link directly without a local zero check.",
+        "88967C": "Use byte BIT on passenger +$10 to copy its bit 6 into V."
+      }
+    },
+    {
+      "at": "88968C",
+      "count": 13,
+      "m": 8,
+      "x": 8,
+      "role": "Prepare the return descent.",
+      "notes": {
+        "889692": "Advance to step $12.",
+        "88968E": "Wait for the byte timer to expire.",
+        "88969A": "Set the vertical velocity word to -256.",
+        "88969E": "Submit the approach command.",
+        "8896A4": "Load a 90-update descent."
+      }
+    },
+    {
+      "at": "8896A7",
+      "count": 12,
+      "m": 8,
+      "x": 8,
+      "role": "Replace the passenger clamp at the end of the descent.",
+      "notes": {
+        "8896A9": "Continue moving until the countdown reaches zero.",
+        "8896AD": "Select the boarding wait.",
+        "8896AF": "Attempt a new effect $2D.",
+        "8896B9": "Replace passenger +$0C with absolute scratch $0000. The caller does not check allocation success here.",
+        "8896BE": "Apply one pixel downward, including on the transfer update."
+      }
+    },
+    {
+      "at": "8896C3",
+      "count": 15,
+      "m": 8,
+      "x": 8,
+      "role": "Wait for the linked passenger to board.",
+      "notes": {
+        "8896C7": "Read the linked record at +$10.",
+        "8896CE": "Bit 1 clear leaves the carrier waiting.",
+        "8896D2": "Advance to step $16.",
+        "8896D9": "Set upward speed to half a pixel.",
+        "8896DE": "Set the full timer to 180."
+      }
+    },
+    {
+      "at": "8896E3",
+      "count": 15,
+      "m": 8,
+      "x": 8,
+      "role": "Count departure and prepare the dialogue window.",
+      "notes": {
+        "889702": "Attempt window allocation. The helper sets the global busy bit on success.",
+        "889706": "Tail-jump to the two speaker allocations.",
+        "8896E5": "Move only on nonzero countdown results. Starting at 180 produces 179 vertical integrations on this path.",
+        "8896E9": "Select step $18 on expiration.",
+        "8896FF": "Complete the five byte arguments at absolute scratch offsets 0, 2, 4, 6 and 8."
+      }
+    },
+    {
+      "at": "889709",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Integrate departure before its last update.",
+      "notes": {
+        "889709": "Subtract +$0080 from vertical position."
+      }
+    },
+    {
+      "at": "88970E",
+      "count": 5,
+      "m": 8,
+      "x": 8,
+      "role": "Enter the retained phase after the dialogue gate clears.",
+      "notes": {
+        "889711": "A negative status keeps waiting.",
+        "889715": "Select outer phase 4. This dispatch still returns through the tracking and scroll tail."
+      }
+    },
+    {
+      "at": "889718",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Retain the carrier slot.",
+      "notes": {
+        "889718": "No work, release or rearming occurs in the terminal phase."
+      }
+    },
+    {
+      "at": "889719",
+      "count": 16,
+      "m": 16,
+      "x": 8,
+      "role": "Apply the high horizontal limit unless overridden.",
+      "notes": {
+        "889724": "Save $1E58 plus 256.",
+        "889730": "If integer X minus 64 is below this reference, check the lower limit.",
+        "889735": "Carry remains set after CMP, so subtracting $FFC1 adds 63.",
+        "889738": "Cap X at $1E58 plus 319 and leave its fractional byte intact.",
+        "88971B": "Nonzero +$3A skips both limits.",
+        "88973A": "Stop horizontal motion."
+      }
+    },
+    {
+      "at": "88973D",
+      "count": 9,
+      "m": 16,
+      "x": 8,
+      "role": "Apply the low limit.",
+      "notes": {
+        "889746": "Within ordinary flight coordinates, accept X at least $1B80.",
+        "88974B": "Snap only integer X to 7040.",
+        "88974D": "Zero horizontal speed."
+      }
+    },
+    {
+      "at": "889750",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Find an effect slot for the passenger clamp.",
+      "notes": {
+        "889750": "Scan 31 records of 32 bytes at $1928 through $1CE8. The allocator returns word X and byte A."
+      }
+    },
+    {
+      "at": "889754",
+      "count": 13,
+      "m": 8,
+      "x": 16,
+      "role": "Create the clamp in the effect pool.",
+      "notes": {
+        "889754": "A full pool skips all writes, including publication to scratch.",
+        "889768": "Its integer Y is carrier Y minus 32.",
+        "889770": "Restore byte registers on either path.",
+        "88975B": "Install effect ID $2D.",
+        "88975E": "Publish the allocated address as a word at absolute $0000.",
+        "88976D": "Copy carrier X."
+      }
+    },
+    {
+      "at": "889773",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Find an enemy slot for the passenger.",
+      "notes": {
+        "889773": "The allocator widens both registers then returns byte A and word X."
+      }
+    },
+    {
+      "at": "889777",
+      "count": 15,
+      "m": 8,
+      "x": 16,
+      "role": "Create the linked passenger.",
+      "notes": {
+        "889777": "Failure skips creation and leaves +$3B unchanged.",
+        "889781": "Keep its slot address in the carrier.",
+        "889795": "Link passenger +$0C to the clamp address in absolute scratch.",
+        "889798": "Narrow both registers even after failure.",
+        "88977E": "Install enemy $32.",
+        "88978A": "Its initial integer Y is carrier Y minus 64.",
+        "88978F": "Copy integer X."
+      }
+    },
+    {
+      "at": "88979B",
+      "count": 13,
+      "m": 8,
+      "x": 8,
+      "role": "Request two speaker actors in reverse variant-table order.",
+      "notes": {
+        "88979D": "Initialize word Y to 1.",
+        "8897A0": "Look for a free enemy slot.",
+        "8897A4": "Stop on the first failure. A previous allocation is retained.",
+        "8897AB": "Install ID $3C.",
+        "8897AE": "Read variant 2 and then 0 at $86:CB0E indexed by Y.",
+        "8897B1": "Store that variant at child +$0B.",
+        "8897B5": "Repeat once while decremented Y is nonnegative.",
+        "8897B7": "Restore byte indexes and return to the encounter caller."
+      }
+    },
+    {
+      "at": "80D55D",
+      "count": 17,
+      "m": 8,
+      "x": 8,
+      "role": "Consume the published scroll anchor.",
+      "notes": {
+        "80D55F": "Read the slot address with word indexes. REP also cleared carry.",
+        "80D562": "A zero pointer leaves the background unchanged.",
+        "80D56E": "Background X becomes the slot pivot plus camera left minus carrier integer X.",
+        "80D57C": "Background Y becomes its vertical pivot plus camera top minus carrier integer Y.",
+        "80D57F": "Clear the global pointer after use. The carrier must publish it again."
+      }
+    },
+    {
+      "at": "80FA1C",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Enter the linked vehicle controller.",
+      "notes": {
+        "80FA1C": "Dispatch an ID $11 record using the enemy directory."
+      }
+    },
+    {
+      "at": "81D541",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "Select the linked vehicle phase.",
+      "notes": {
+        "81D543": "Merge saved flag bits before the local call.",
+        "81D547": "Use the even phase offset from +$01. Phase 8 performs the retirement callback."
+      }
+    },
+    {
+      "at": "81DA17",
+      "count": 38,
+      "m": 8,
+      "x": 8,
+      "role": "Resolve the vehicle destruction phase.",
+      "notes": {
+        "81DA19": "On subsequent visits skip the initial setup.",
+        "81DA1F": "Install the destruction state.",
+        "81DA23": "Request the initial effect.",
+        "81DA2D": "Set three intervals of five updates, counting the first decrement immediately.",
+        "81DA31": "Nothing more until this interval ends.",
+        "81DA37": "Reload the five-dispatch counter.",
+        "81DA45": "Use the remaining interval index times two to select a signed X adjustment.",
+        "81DA55": "Request a position-based effect.",
+        "81DA5B": "Submit the corresponding command.",
+        "81DA61": "Return until the final interval ends.",
+        "81DA65": "Run the shared drop selector.",
+        "81DA6B": "The carrier supplied parameter $80. Its sign bypasses normal placement rearm.",
+        "81DA6D": "Rearm the ordinary nonlinked placement."
+      }
+    },
+    {
+      "at": "81DA71",
+      "count": 2,
+      "m": 8,
+      "x": 16,
+      "role": "Return from ordinary vehicle removal.",
+      "notes": {
+        "81DA71": "Restore byte indexes after the rearm call."
+      }
+    },
+    {
+      "at": "81DA74",
+      "count": 8,
+      "m": 8,
+      "x": 8,
+      "role": "Signal a linked retirement conditionally.",
+      "notes": {
+        "81DA74": "Release the vehicle directly, leaving its +$0C and +$32 available.",
+        "81DA7A": "If +$32 is zero then no carrier notification occurs here.",
+        "81DA7E": "Reload the raw parent pointer.",
+        "81DA80": "Increment the carrier retirement byte using byte A and a 16-bit address.",
+        "81DA83": "Both initial and repeated destruction updates restore byte indexes here."
+      }
+    }
+  ],
+  "fields": [
+    {
+      "base": "Type 2 event at $1D08 + 16 * slot",
+      "offset": "+$01",
+      "size": 1,
+      "meaning": "Pending phase observed as a byte. The transition uses word INC at +1, so the adjacent high byte participates if the low byte wraps. The Intro row begins at $85:858B.",
+      "refs": [
+        "82FB2F",
+        "82FB4E",
+        "82FB69"
+      ]
+    },
+    {
+      "base": "Carrier enemy slot",
+      "offset": "+$01",
+      "size": 1,
+      "meaning": "Even-byte index for setup, active and retained phases. The parent event initially supplies only ID and active status.",
+      "refs": [
+        "8893A4",
+        "88941D",
+        "889715"
+      ]
+    },
+    {
+      "base": "Carrier enemy slot",
+      "offset": "+$02",
+      "size": 1,
+      "meaning": "Even offset, reused between the three-entry page table and the six-entry active table. The encounter locks it to $0A.",
+      "refs": [
+        "8893AF",
+        "8893BC",
+        "889404",
+        "88941F",
+        "889452",
+        "889467"
+      ]
+    },
+    {
+      "base": "Carrier enemy slot",
+      "offset": "+$03",
+      "size": 1,
+      "meaning": "Encounter step, an even offset from 0 through $18. Zeroed when starting the encounter.",
+      "refs": [
+        "889469",
+        "889558",
+        "88959F",
+        "8896E9"
+      ]
+    },
+    {
+      "base": "Carrier enemy slot",
+      "offset": "+$04",
+      "size": 3,
+      "meaning": "World X with one low fractional byte and a little-endian integer at +5. Clamps and passenger tracking change only the integer part.",
+      "refs": [
+        "8893D5",
+        "8893E3",
+        "8894F3",
+        "88956D",
+        "889738",
+        "88974B"
+      ]
+    },
+    {
+      "base": "Carrier enemy slot",
+      "offset": "+$07",
+      "size": 3,
+      "meaning": "World Y with one low fractional byte and an integer at +8. The even-tick bob changes only the integer.",
+      "refs": [
+        "8893D7",
+        "8893E8",
+        "88947E",
+        "8894B3",
+        "88959B"
+      ]
+    },
+    {
+      "base": "Carrier enemy slot",
+      "offset": "+$0A",
+      "size": 1,
+      "meaning": "Enemy ID $1A. Two searches temporarily substitute $11. Each restores $1A before proceeding.",
+      "refs": [
+        "82FB66",
+        "889513",
+        "88951B",
+        "88958E",
+        "889596"
+      ]
+    },
+    {
+      "base": "Carrier enemy slot",
+      "offset": "+$0E",
+      "size": 1,
+      "meaning": "Linked retirement counter, not a live count. The carrier enters the encounter when the byte exceeds one after an ordinary flight update.",
+      "refs": [
+        "8893CF",
+        "889461",
+        "889463",
+        "889467",
+        "81DA80"
+      ]
+    },
+    {
+      "base": "Carrier enemy slot",
+      "offset": "+$12",
+      "size": 2,
+      "meaning": "Horizontal pivot used for the global scroll calculation.",
+      "refs": [
+        "8893ED",
+        "80D564",
+        "80D56E"
+      ]
+    },
+    {
+      "base": "Carrier enemy slot",
+      "offset": "+$14",
+      "size": 2,
+      "meaning": "Vertical pivot used for the global scroll calculation.",
+      "refs": [
+        "8893F2",
+        "80D571",
+        "80D57C"
+      ]
+    },
+    {
+      "base": "Carrier enemy slot",
+      "offset": "+$1A",
+      "size": 2,
+      "meaning": "X velocity in signed 1/256 pixel units. Ordinary choices are +352 and -352, alignment uses +128 and -128.",
+      "refs": [
+        "8894AB",
+        "8894DE",
+        "889602",
+        "88973A"
+      ]
+    },
+    {
+      "base": "Carrier enemy slot",
+      "offset": "+$1C",
+      "size": 2,
+      "meaning": "Signed vertical velocity subtracted from Y. Negative values descend.",
+      "refs": [
+        "8894B0",
+        "88965D",
+        "889696",
+        "88969A",
+        "8896D9"
+      ]
+    },
+    {
+      "base": "Carrier enemy slot",
+      "offset": "+$33",
+      "size": 2,
+      "meaning": "Ordinary turn timer, later shared by encounter waits. Step 4 uses a low-byte decrement, step $0A decrements the whole word.",
+      "refs": [
+        "8894EB",
+        "8894FA",
+        "8895D9",
+        "8895DC",
+        "88964B",
+        "889656",
+        "88966B",
+        "8896E3"
+      ]
+    },
+    {
+      "base": "Carrier enemy slot",
+      "offset": "+$35",
+      "size": 2,
+      "meaning": "Vehicle drop timer. Loaded with 120 as a word. The zero countdown later reloads the low byte with 240 regardless of allocation outcome.",
+      "refs": [
+        "8894C7",
+        "889503",
+        "889551"
+      ]
+    },
+    {
+      "base": "Carrier enemy slot",
+      "offset": "+$37",
+      "size": 2,
+      "meaning": "Signed integer bob amount. Starts at -1 and negates after each eligible even tick.",
+      "refs": [
+        "8893DE",
+        "88947C",
+        "889486"
+      ]
+    },
+    {
+      "base": "Carrier enemy slot",
+      "offset": "+$39",
+      "size": 1,
+      "meaning": "Periodic countdown. The number of eligible requests depends on incoming height, while reloading always occurs at zero.",
+      "refs": [
+        "8893D3",
+        "889439",
+        "88943F",
+        "88944A"
+      ]
+    },
+    {
+      "base": "Carrier enemy slot",
+      "offset": "+$3A",
+      "size": 1,
+      "meaning": "Nonzero disables the ordinary horizontal limit check. Set to 4 at encounter step 2. Initialization of this byte was not located here.",
+      "refs": [
+        "8895A6",
+        "889719",
+        "88971B"
+      ]
+    },
+    {
+      "base": "Carrier enemy slot",
+      "offset": "+$3B",
+      "size": 2,
+      "meaning": "Encounter actor address. Cleared on entering phase $0A, populated by passenger allocation and read for tracking, recall, clamp replacement and boarding.",
+      "refs": [
+        "88946B",
+        "88946D",
+        "88955F",
+        "88967A",
+        "8896B4",
+        "8896C5",
+        "889781"
+      ]
+    },
+    {
+      "base": "Other enemy slot",
+      "offset": "+$0C",
+      "size": 2,
+      "meaning": "Vehicle $11 receives the carrier address. Passenger $32 receives an effect address here on its first delivery and again during pickup.",
+      "refs": [
+        "88953A",
+        "889795",
+        "8896B9"
+      ]
+    },
+    {
+      "base": "Linked passenger slot",
+      "offset": "+$10",
+      "size": 1,
+      "meaning": "Bit 6 requests recall, bit 1 signals boarding. The respective handlers wait for set bits.",
+      "refs": [
+        "88967C",
+        "889681",
+        "8896C7",
+        "8896CA"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$1F2E",
+      "size": 2,
+      "meaning": "Current background anchor slot address. The consumer reads this pointer and zeros it after calculating both scroll words.",
+      "refs": [
+        "8893F5",
+        "889495",
+        "80D55F",
+        "80D57F"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$1F27",
+      "size": 1,
+      "meaning": "Page request busy byte. Setup waits separately for the two transfers.",
+      "refs": [
+        "8893F8",
+        "8893FC",
+        "889411",
+        "889415"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$0040",
+      "size": 1,
+      "meaning": "Object group task status. Step 8 waits until zero.",
+      "refs": [
+        "88962D",
+        "88963C"
+      ]
+    },
+    {
+      "base": "Bank $86 flight data",
+      "offset": "$CB06 + (random word AND 6)",
+      "size": 2,
+      "meaning": "Four little-endian durations in order, 200, 30, 100 and 60. Only bits 1 and 2 select a word.",
+      "refs": [
+        "8894E4",
+        "8894E8",
+        "8894EB"
+      ]
+    },
+    {
+      "base": "Vehicle enemy slot",
+      "offset": "+$32",
+      "size": 1,
+      "meaning": "An additional gate on the retirement callback after direct removal. The origin of the gate was not resolved.",
+      "refs": [
+        "81DA78",
+        "81DA7A",
+        "81DA80"
+      ]
+    }
+  ],
+  "pointers": [
+    {
+      "at": "80F5CC",
+      "width": 2,
+      "bank": "80",
+      "target": "80F63C",
+      "use": "80D3C1",
+      "meaning": "Type 2 event $0E starts the carrier reservation logic."
+    },
+    {
+      "at": "80F927",
+      "width": 2,
+      "bank": "80",
+      "target": "80FA49",
+      "use": "80D55A",
+      "meaning": "Enemy $1A uses the word at $F8F3 + $34."
+    },
+    {
+      "at": "8893A9",
+      "width": 2,
+      "bank": "88",
+      "target": "8893AF",
+      "use": "8893A6",
+      "meaning": "Offset $00 dispatches page setup."
+    },
+    {
+      "at": "8893AB",
+      "width": 2,
+      "bank": "88",
+      "target": "889439",
+      "use": "8893A6",
+      "meaning": "Offset $02 updates flight and passenger control."
+    },
+    {
+      "at": "8893AD",
+      "width": 2,
+      "bank": "88",
+      "target": "889718",
+      "use": "8893A6",
+      "meaning": "Offset $04 returns without freeing the actor."
+    },
+    {
+      "at": "8893B4",
+      "width": 2,
+      "bank": "88",
+      "target": "8893BA",
+      "use": "8893B1",
+      "meaning": "Offset $00 starts the first page."
+    },
+    {
+      "at": "8893B6",
+      "width": 2,
+      "bank": "88",
+      "target": "8893FC",
+      "use": "8893B1",
+      "meaning": "Offset $02 waits and requests the second page."
+    },
+    {
+      "at": "8893B8",
+      "width": 2,
+      "bank": "88",
+      "target": "889415",
+      "use": "8893B1",
+      "meaning": "Offset $04 waits and enables flight."
+    },
+    {
+      "at": "889499",
+      "width": 2,
+      "bank": "88",
+      "target": "8894A5",
+      "use": "889454",
+      "meaning": "Offset $00 sets descent speed."
+    },
+    {
+      "at": "88949B",
+      "width": 2,
+      "bank": "88",
+      "target": "8894B3",
+      "use": "889454",
+      "meaning": "Offset $02 descends until Y reaches 320."
+    },
+    {
+      "at": "88949D",
+      "width": 2,
+      "bank": "88",
+      "target": "8894CC",
+      "use": "889454",
+      "meaning": "Offset $04 chooses heading and duration."
+    },
+    {
+      "at": "88949F",
+      "width": 2,
+      "bank": "88",
+      "target": "8894F8",
+      "use": "889454",
+      "meaning": "Offset $06 advances flight counters."
+    },
+    {
+      "at": "8894A1",
+      "width": 2,
+      "bank": "88",
+      "target": "889511",
+      "use": "889454",
+      "meaning": "Offset $08 attempts a vehicle drop."
+    },
+    {
+      "at": "8894A3",
+      "width": 2,
+      "bank": "88",
+      "target": "889558",
+      "use": "889454",
+      "meaning": "Offset $0A runs the passenger sequence."
+    },
+    {
+      "at": "889572",
+      "width": 2,
+      "bank": "88",
+      "target": "88958C",
+      "use": "88955A",
+      "meaning": "Offset $00 waits for the last vehicle."
+    },
+    {
+      "at": "889574",
+      "width": 2,
+      "bank": "88",
+      "target": "8895A2",
+      "use": "88955A",
+      "meaning": "Offset $02 sets the encounter overrides."
+    },
+    {
+      "at": "889576",
+      "width": 2,
+      "bank": "88",
+      "target": "8895DC",
+      "use": "88955A",
+      "meaning": "Offset $04 holds the camera."
+    },
+    {
+      "at": "889578",
+      "width": 2,
+      "bank": "88",
+      "target": "889614",
+      "use": "88955A",
+      "meaning": "Offset $06 aligns and requests resources."
+    },
+    {
+      "at": "88957A",
+      "width": 2,
+      "bank": "88",
+      "target": "88963C",
+      "use": "88955A",
+      "meaning": "Offset $08 waits for the group task."
+    },
+    {
+      "at": "88957C",
+      "width": 2,
+      "bank": "88",
+      "target": "889654",
+      "use": "88955A",
+      "meaning": "Offset $0A times the delivery."
+    },
+    {
+      "at": "88957E",
+      "width": 2,
+      "bank": "88",
+      "target": "88966B",
+      "use": "88955A",
+      "meaning": "Offset $0C ascends."
+    },
+    {
+      "at": "889580",
+      "width": 2,
+      "bank": "88",
+      "target": "889678",
+      "use": "88955A",
+      "meaning": "Offset $0E waits for recall."
+    },
+    {
+      "at": "889582",
+      "width": 2,
+      "bank": "88",
+      "target": "88968C",
+      "use": "88955A",
+      "meaning": "Offset $10 delays descent."
+    },
+    {
+      "at": "889584",
+      "width": 2,
+      "bank": "88",
+      "target": "8896A7",
+      "use": "88955A",
+      "meaning": "Offset $12 descends and assigns another clamp."
+    },
+    {
+      "at": "889586",
+      "width": 2,
+      "bank": "88",
+      "target": "8896C3",
+      "use": "88955A",
+      "meaning": "Offset $14 waits for boarding."
+    },
+    {
+      "at": "889588",
+      "width": 2,
+      "bank": "88",
+      "target": "8896E3",
+      "use": "88955A",
+      "meaning": "Offset $16 departs and requests dialogue."
+    },
+    {
+      "at": "88958A",
+      "width": 2,
+      "bank": "88",
+      "target": "88970E",
+      "use": "88955A",
+      "meaning": "Offset $18 waits for dialogue completion."
+    },
+    {
+      "at": "80F915",
+      "width": 2,
+      "bank": "80",
+      "target": "80FA1C",
+      "use": "80D55A",
+      "meaning": "Enemy ID $11 for the vehicle created by the carrier."
+    },
+    {
+      "at": "81D5C9",
+      "width": 2,
+      "bank": "81",
+      "target": "81DA17",
+      "use": "81D547",
+      "meaning": "Vehicle phase 8 selects the timed destruction and retirement logic."
+    },
+    {
+      "at": "80F63D",
+      "use": "80F63C",
+      "width": 3,
+      "bank": "82",
+      "target": "82FB2F",
+      "meaning": "Call the event with byte registers. The width-independent RTS also accepts the wide return paths."
+    },
+    {
+      "at": "82FB5C",
+      "use": "82FB5B",
+      "width": 3,
+      "bank": "82",
+      "target": "828321",
+      "meaning": "Scan 15 enemy headers, $0E68 through $11E8 with stride $40. X16 returns the free slot when Z is set."
+    },
+    {
+      "at": "82FB6A",
+      "use": "82FB69",
+      "width": 3,
+      "bank": "82",
+      "target": "828398",
+      "meaning": "Release the event without rearming it."
+    },
+    {
+      "at": "80FA4A",
+      "use": "80FA49",
+      "width": 3,
+      "bank": "88",
+      "target": "8893A4",
+      "meaning": "Long-call the carrier in bank $88. The following RTS accepts a word or byte return mode."
+    },
+    {
+      "at": "8893C1",
+      "use": "8893C0",
+      "width": 3,
+      "bank": "84",
+      "target": "84A311",
+      "meaning": "Initialize the shared transition request using the accumulator argument."
+    },
+    {
+      "at": "8893C7",
+      "use": "8893C6",
+      "width": 3,
+      "bank": "80",
+      "target": "8088A2",
+      "meaning": "Submit the approach command."
+    },
+    {
+      "at": "8893F9",
+      "use": "8893F8",
+      "width": 3,
+      "bank": "80",
+      "target": "80E02E",
+      "meaning": "Tail-call the shared page request. The service sets $1F27 while the page is pending."
+    },
+    {
+      "at": "889412",
+      "use": "889411",
+      "width": 3,
+      "bank": "80",
+      "target": "80E02E",
+      "meaning": "Request another page and leave the carrier dispatch."
+    },
+    {
+      "at": "889432",
+      "use": "889431",
+      "width": 3,
+      "bank": "80",
+      "target": "80E01E",
+      "meaning": "The hold service clears $1E88 and sets $1E89 to $0C. Its PLP restores word A."
+    },
+    {
+      "at": "88944F",
+      "use": "88944E",
+      "width": 3,
+      "bank": "80",
+      "target": "8088A2",
+      "meaning": "Submit the periodic command only for an eligible height."
+    },
+    {
+      "at": "889472",
+      "use": "889471",
+      "width": 2,
+      "bank": "88",
+      "target": "889719",
+      "meaning": "Clamp the integer X unless the encounter override is active."
+    },
+    {
+      "at": "8894B4",
+      "use": "8894B3",
+      "width": 3,
+      "bank": "82",
+      "target": "82825D",
+      "meaning": "Subtract the vertical word from the fractional coordinate before testing Y."
+    },
+    {
+      "at": "8894E1",
+      "use": "8894E0",
+      "width": 3,
+      "bank": "84",
+      "target": "849086",
+      "meaning": "Draw the shared random value. PHP and PLP preserve word mode."
+    },
+    {
+      "at": "8894F4",
+      "use": "8894F3",
+      "width": 3,
+      "bank": "82",
+      "target": "82823E",
+      "meaning": "Integrate X once on the choice dispatch."
+    },
+    {
+      "at": "88950D",
+      "use": "88950C",
+      "width": 3,
+      "bank": "82",
+      "target": "82823E",
+      "meaning": "Apply signed X velocity while both timers remain nonzero."
+    },
+    {
+      "at": "889516",
+      "use": "889515",
+      "width": 3,
+      "bank": "84",
+      "target": "84A1D0",
+      "meaning": "The helper scans occupied enemy slots, excludes D from the count and returns twice the number of other matches in byte Y."
+    },
+    {
+      "at": "889522",
+      "use": "889521",
+      "width": 2,
+      "bank": "88",
+      "target": "88954D",
+      "meaning": "Even a suppressed drop resets the timer."
+    },
+    {
+      "at": "889525",
+      "use": "889524",
+      "width": 3,
+      "bank": "82",
+      "target": "828321",
+      "meaning": "Allocation returns byte A and word X with Z set on success."
+    },
+    {
+      "at": "889591",
+      "use": "889590",
+      "width": 3,
+      "bank": "84",
+      "target": "84A1D0",
+      "meaning": "Return twice the number of other occupied matching records."
+    },
+    {
+      "at": "8895B1",
+      "use": "8895B0",
+      "width": 3,
+      "bank": "80",
+      "target": "8088CD",
+      "meaning": "Submit the shared command."
+    },
+    {
+      "at": "8895C1",
+      "use": "8895C0",
+      "width": 3,
+      "bank": "82",
+      "target": "828011",
+      "meaning": "Pass the low byte of $0BDB plus $0100 in word Y. The following SEP explicitly resets the widths."
+    },
+    {
+      "at": "8895CC",
+      "use": "8895CB",
+      "width": 3,
+      "bank": "84",
+      "target": "849FE6",
+      "meaning": "Invoke the shared player-state helper."
+    },
+    {
+      "at": "8895D4",
+      "use": "8895D3",
+      "width": 3,
+      "bank": "80",
+      "target": "80887F",
+      "meaning": "Submit the control request with byte Y set to two."
+    },
+    {
+      "at": "8895ED",
+      "use": "8895EC",
+      "width": 3,
+      "bank": "80",
+      "target": "8087A2",
+      "meaning": "Send the gated control request."
+    },
+    {
+      "at": "88962E",
+      "use": "88962D",
+      "width": 3,
+      "bank": "80",
+      "target": "80B087",
+      "meaning": "Register the group task in scheduler slot $40. Its wrapper restores the caller flags."
+    },
+    {
+      "at": "889638",
+      "use": "889637",
+      "width": 3,
+      "bank": "82",
+      "target": "82823E",
+      "meaning": "Apply one horizontal step even on a successful alignment."
+    },
+    {
+      "at": "88964E",
+      "use": "88964D",
+      "width": 2,
+      "bank": "88",
+      "target": "889750",
+      "meaning": "Request an effect $2D and publish its slot in absolute scratch."
+    },
+    {
+      "at": "889651",
+      "use": "889650",
+      "width": 2,
+      "bank": "88",
+      "target": "889773",
+      "meaning": "Request enemy $32 even if the effect allocation failed."
+    },
+    {
+      "at": "889674",
+      "use": "889673",
+      "width": 3,
+      "bank": "82",
+      "target": "82825D",
+      "meaning": "Integrate upward by half a pixel even on that last update."
+    },
+    {
+      "at": "88969F",
+      "use": "88969E",
+      "width": 3,
+      "bank": "80",
+      "target": "8088A2",
+      "meaning": "Submit the approach command."
+    },
+    {
+      "at": "8896B0",
+      "use": "8896AF",
+      "width": 2,
+      "bank": "88",
+      "target": "889750",
+      "meaning": "Attempt a new effect $2D."
+    },
+    {
+      "at": "8896BF",
+      "use": "8896BE",
+      "width": 3,
+      "bank": "82",
+      "target": "82825D",
+      "meaning": "Apply one pixel downward, including on the transfer update."
+    },
+    {
+      "at": "889703",
+      "use": "889702",
+      "width": 3,
+      "bank": "83",
+      "target": "83F74A",
+      "meaning": "Attempt window allocation. The helper sets the global busy bit on success."
+    },
+    {
+      "at": "889707",
+      "use": "889706",
+      "width": 2,
+      "bank": "88",
+      "target": "88979B",
+      "meaning": "Tail-jump to the two speaker allocations."
+    },
+    {
+      "at": "88970A",
+      "use": "889709",
+      "width": 3,
+      "bank": "82",
+      "target": "82825D",
+      "meaning": "Subtract +$0080 from vertical position."
+    },
+    {
+      "at": "889751",
+      "use": "889750",
+      "width": 3,
+      "bank": "82",
+      "target": "8282D3",
+      "meaning": "Scan 31 records of 32 bytes at $1928 through $1CE8. The allocator returns word X and byte A."
+    },
+    {
+      "at": "889774",
+      "use": "889773",
+      "width": 3,
+      "bank": "82",
+      "target": "828321",
+      "meaning": "The allocator widens both registers then returns byte A and word X."
+    },
+    {
+      "at": "8897A1",
+      "use": "8897A0",
+      "width": 3,
+      "bank": "82",
+      "target": "828321",
+      "meaning": "Look for a free enemy slot."
+    },
+    {
+      "at": "80FA1D",
+      "use": "80FA1C",
+      "width": 3,
+      "bank": "81",
+      "target": "81D541",
+      "meaning": "Dispatch an ID $11 record using the enemy directory."
+    },
+    {
+      "at": "81DA20",
+      "use": "81DA1F",
+      "width": 3,
+      "bank": "84",
+      "target": "848F07",
+      "meaning": "Install the destruction state."
+    },
+    {
+      "at": "81DA24",
+      "use": "81DA23",
+      "width": 3,
+      "bank": "84",
+      "target": "84A4AB",
+      "meaning": "Request the initial effect."
+    },
+    {
+      "at": "81DA56",
+      "use": "81DA55",
+      "width": 3,
+      "bank": "84",
+      "target": "84A462",
+      "meaning": "Request a position-based effect."
+    },
+    {
+      "at": "81DA5C",
+      "use": "81DA5B",
+      "width": 3,
+      "bank": "80",
+      "target": "8088A2",
+      "meaning": "Submit the corresponding command."
+    },
+    {
+      "at": "81DA66",
+      "use": "81DA65",
+      "width": 3,
+      "bank": "84",
+      "target": "84A37F",
+      "meaning": "Run the shared drop selector."
+    },
+    {
+      "at": "81DA6E",
+      "use": "81DA6D",
+      "width": 3,
+      "bank": "82",
+      "target": "828387",
+      "meaning": "Rearm the ordinary nonlinked placement."
+    },
+    {
+      "at": "81DA75",
+      "use": "81DA74",
+      "width": 3,
+      "bank": "82",
+      "target": "828398",
+      "meaning": "Release the vehicle directly, leaving its +$0C and +$32 available."
+    }
+  ],
+  "gaps": [
+    "Static X1 USA 1.0, SHA-1 449A00631208FBCC8D58209E66D0D488674B7FB1. The Rev 1 Intro reports supply context. Their sample counts and addresses are not a runtime validation of this image. No emulator or tests were run.",
+    "RoadCarrierMotion models group 8 with a transfer duration and tracks a latched camera origin. Here the CPU polls the live task byte and recomputes both bounds from the current player X during the hold. Their equivalence depends on the actual player lock and scheduler.",
+    "The passenger and clamp allocations have no local retry. Later steps use the saved pointer or shared scratch without proving allocation success. Full-pool outcomes and execution order with retired or reused slots were not tested. Sound and dialogue calls are recorded only as CPU control transfers.",
+    "The linked vehicle phase 8 callback is confirmed, including the nonzero +$32 requirement. No exhaustive survey of every vehicle termination path or every writer of +$32 was performed."
+  ]
+}

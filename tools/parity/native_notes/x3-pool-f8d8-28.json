@@ -1,0 +1,3543 @@
+{
+  "id": "x3-pool-f8d8-28",
+  "game": "X3",
+  "title": "Pool $F8D8 ID $28 return, timed hazards and restraint",
+  "summary": "Eight records at $1318 use the $F8D8 directory. ID $28 is created dynamically. An even mode byte at +$37 chooses the behavior independently of +$01. The parent produces a returning object or one of three timed controllers. The $06 controller itself allocates up to four mode $08 children on each of two countdown boundaries. These children start active, bypassing a setup table that has no $08 entry. A grounded child can retain two player coordinates and release them when the input or timeout condition succeeds. The only type 3 ID $5B placement is stage $0B, index 40 decimal, parameter zero, X $0AC0 and Y $0780. Its controller at $08:91F2 has the creation paths and publishes the abort state. The $28 pool has no direct placement family.",
+  "sources": [
+    "EnemyExtractor/RomImage.cs",
+    "docs/parity/native-dispatch/x3.md",
+    "docs/bosses/X3.md",
+    "XSharp.Enemies.X3/Enemies/Functional/X3EnemyContact.cs",
+    "docs/parity/native-code/x3/x3-actor-hamma-hamma.md"
+  ],
+  "blocks": [
+    {
+      "at": "80DC59",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Ordinary traversal.",
+      "notes": {
+        "80DC59": "Widen A for a direct-page address."
+      }
+    },
+    {
+      "at": "80DC5B",
+      "count": 3,
+      "m": 16,
+      "x": 8,
+      "role": "Enter each pool record.",
+      "notes": {
+        "80DC5B": "Begin at $1318 and loop back to TCD."
+      }
+    },
+    {
+      "at": "80DC61",
+      "count": 6,
+      "m": 8,
+      "x": 8,
+      "role": "Process every nonzero header.",
+      "notes": {
+        "80DC65": "Snapshot coordinates before selecting the handler.",
+        "80DC6B": "A nonzero pass flag switches to the restricted traversal."
+      }
+    },
+    {
+      "at": "80DC6F",
+      "count": 5,
+      "m": 16,
+      "x": 8,
+      "role": "Next ordinary record.",
+      "notes": {
+        "80DC76": "Advance by $40 and stop before $1518."
+      }
+    },
+    {
+      "at": "80DC7A",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Return from the normal traversal.",
+      "notes": {
+        "80DC7A": "Eight slots in total."
+      }
+    },
+    {
+      "at": "80DC7B",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Restricted traversal.",
+      "notes": {
+        "80DC7B": "Start from the same direct page."
+      }
+    },
+    {
+      "at": "80DC7D",
+      "count": 3,
+      "m": 16,
+      "x": 8,
+      "role": "Install a record in the restricted pass.",
+      "notes": {
+        "80DC80": "The stride loop returns here."
+      }
+    },
+    {
+      "at": "80DC83",
+      "count": 5,
+      "m": 8,
+      "x": 8,
+      "role": "Dispatch only negative headers.",
+      "notes": {
+        "80DC85": "Skip zero.",
+        "80DC87": "Positive headers can refresh but do not update their state.",
+        "80DC89": "Negative headers enter after the snapshot."
+      }
+    },
+    {
+      "at": "80DC8E",
+      "count": 6,
+      "m": 8,
+      "x": 8,
+      "role": "Positive header and pass control.",
+      "notes": {
+        "80DC90": "Skip refresh unless bit 7 is set.",
+        "80DC99": "Switch back when $1F26 is zero."
+      }
+    },
+    {
+      "at": "80DC9D",
+      "count": 5,
+      "m": 16,
+      "x": 8,
+      "role": "Next restricted record.",
+      "notes": {
+        "80DCA4": "Same stride and bound."
+      }
+    },
+    {
+      "at": "80DCA8",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Return from restricted traversal.",
+      "notes": {
+        "80DCA8": "Both widths restored to bytes."
+      }
+    },
+    {
+      "at": "80DCA9",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Ordinary snapshot.",
+      "notes": {
+        "80DCA9": "Widen only A."
+      }
+    },
+    {
+      "at": "80DCAB",
+      "count": 5,
+      "m": 16,
+      "x": 8,
+      "role": "Copy previous integer coordinates.",
+      "notes": {
+        "80DCAD": "Save X then Y at +$22 and +$24.",
+        "80DCB3": "Also entered with byte A from the restricted pass."
+      }
+    },
+    {
+      "at": "80DCB5",
+      "count": 6,
+      "m": 8,
+      "x": 8,
+      "role": "Common ID dispatch.",
+      "notes": {
+        "80DCB7": "Clear only bit 7 of +$0E.",
+        "80DCBD": "Double +$0A to select a bank $80 word."
+      }
+    },
+    {
+      "at": "80FA01",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Bridge for projectile ID $28.",
+      "notes": {
+        "80FA01": "Long call and near return. The bank is part of the operand."
+      }
+    },
+    {
+      "at": "02D8DE",
+      "count": 1,
+      "m": 8,
+      "x": 16,
+      "role": "Shared pool allocator.",
+      "notes": {
+        "02D8DE": "Each reviewed producer has already widened X."
+      }
+    },
+    {
+      "at": "02D8E0",
+      "count": 10,
+      "m": 16,
+      "x": 16,
+      "role": "Scan in ascending order.",
+      "notes": {
+        "02D8E3": "Test both +$00 and +$01 for zero.",
+        "02D8E6": "First zero word succeeds.",
+        "02D8F1": "The exclusive bound is the same as in the dispatcher."
+      }
+    },
+    {
+      "at": "02D8F5",
+      "count": 2,
+      "m": 8,
+      "x": 16,
+      "role": "No available record.",
+      "notes": {
+        "02D8F5": "Set A = 1, clearing Z. No child writes follow on failure."
+      }
+    },
+    {
+      "at": "02D8F8",
+      "count": 1,
+      "m": 16,
+      "x": 16,
+      "role": "Prepare a free record.",
+      "notes": {
+        "02D8F8": "Restore byte A while retaining the word slot address in X."
+      }
+    },
+    {
+      "at": "02D8FA",
+      "count": 4,
+      "m": 8,
+      "x": 16,
+      "role": "Seed the receiver field.",
+      "notes": {
+        "02D8FC": "Write +$28 = 3. The producer must still claim the header.",
+        "02D8FF": "Explicitly set Z for success."
+      }
+    },
+    {
+      "at": "08997F",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Parent requests mode zero.",
+      "notes": {
+        "08997F": "Widen X before the long allocation call."
+      }
+    },
+    {
+      "at": "089981",
+      "count": 18,
+      "m": 8,
+      "x": 16,
+      "role": "Claim a returning child.",
+      "notes": {
+        "089985": "On failure restore widths and return.",
+        "08998C": "Set ID $28.",
+        "089999": "Clear +$37 for the returning mode.",
+        "0899A3": "Child attributes combine parent +$11 and +$38. Bit 6 selects one of two word offsets."
+      }
+    },
+    {
+      "at": "0899AF",
+      "count": 10,
+      "m": 16,
+      "x": 16,
+      "role": "Initialize position and reverse link.",
+      "notes": {
+        "0899B1": "Use DB:$ED69 or DB:$ED6B for X, and DB:$ED6D for Y.",
+        "0899C1": "Save the parent direct page as a word in child +$38.",
+        "0899C4": "Allocation failure also arrives here with byte A."
+      }
+    },
+    {
+      "at": "0899C6",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Return from mode-zero creation.",
+      "notes": {
+        "0899C6": "Byte widths on both outcomes."
+      }
+    },
+    {
+      "at": "0899C7",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Request mode 2.",
+      "notes": {
+        "0899C7": "Use a word slot index."
+      }
+    },
+    {
+      "at": "0899DA",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Request mode 4.",
+      "notes": {
+        "0899DA": "Use a word slot index."
+      }
+    },
+    {
+      "at": "0899EC",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Request mode 6.",
+      "notes": {
+        "0899EC": "Use a word slot index."
+      }
+    },
+    {
+      "at": "0899C9",
+      "count": 6,
+      "m": 8,
+      "x": 16,
+      "role": "Claim mode two.",
+      "notes": {
+        "0899CD": "Failure skips initialization. The other two modes share this exit.",
+        "0899D4": "Write +$37 only after the common child setup."
+      }
+    },
+    {
+      "at": "0899D9",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Shared return.",
+      "notes": {
+        "0899D9": "Restore byte widths on success and failure."
+      }
+    },
+    {
+      "at": "0899DC",
+      "count": 6,
+      "m": 8,
+      "x": 16,
+      "role": "Claim mode four.",
+      "notes": {
+        "0899E0": "Restore widths on failure.",
+        "0899E7": "Choose the three-stage controller."
+      }
+    },
+    {
+      "at": "0899EE",
+      "count": 6,
+      "m": 8,
+      "x": 16,
+      "role": "Claim mode six.",
+      "notes": {
+        "0899F2": "Failure takes the same short exit.",
+        "0899F9": "Choose the controller that spawns additional children."
+      }
+    },
+    {
+      "at": "0899FE",
+      "count": 14,
+      "m": 8,
+      "x": 16,
+      "role": "Initialize the common properties of modes two through six.",
+      "notes": {
+        "089A00": "Claim a free header.",
+        "089A05": "Assign ID $28.",
+        "089A10": "Use parent +$16 plus one.",
+        "089A17": "Copy the shared position index into child +$0B."
+      }
+    },
+    {
+      "at": "089A21",
+      "count": 3,
+      "m": 16,
+      "x": 16,
+      "role": "Retain a parent address.",
+      "notes": {
+        "089A22": "Copy D to +$38 even for the timed modes."
+      }
+    },
+    {
+      "at": "089A27",
+      "count": 1,
+      "m": 8,
+      "x": 16,
+      "role": "Return to the mode writer.",
+      "notes": {
+        "089A27": "X still holds the allocated address."
+      }
+    },
+    {
+      "at": "08B199",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Controller primary dispatch.",
+      "notes": {
+        "08B19B": "Use +$01 as an unscaled even offset into six words in bank $08."
+      }
+    },
+    {
+      "at": "08B1AA",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Select one of four initialization paths.",
+      "notes": {
+        "08B1AC": "Setup accepts modes zero, two, four and six. Mode eight must start elsewhere."
+      }
+    },
+    {
+      "at": "08B1B7",
+      "count": 12,
+      "m": 8,
+      "x": 8,
+      "role": "Mode zero takes a shared interval and selects facing.",
+      "notes": {
+        "08B1BD": "Only exactly two bypasses decrement. The parent seeds eight, so successive initializations use seven down to two and hold there.",
+        "08B1C4": "Copy the result to both the initial delay and its reload byte.",
+        "08B1CC": "Bit 6 set selects direction $0C, clear selects $14."
+      }
+    },
+    {
+      "at": "08B1D2",
+      "count": 6,
+      "m": 8,
+      "x": 8,
+      "role": "Multiply the selected direction by four.",
+      "notes": {
+        "08B1D4": "Store the heading and prepare a four-byte vector offset."
+      }
+    },
+    {
+      "at": "08B1DB",
+      "count": 9,
+      "m": 16,
+      "x": 8,
+      "role": "Initialize the two velocity words.",
+      "notes": {
+        "08B1DE": "Set the hitbox word to $F037.",
+        "08B1E0": "Double both signed components read at DB:$E18E + 4 times the direction."
+      }
+    },
+    {
+      "at": "08B1EE",
+      "count": 12,
+      "m": 8,
+      "x": 8,
+      "role": "Enter mode-zero flight.",
+      "notes": {
+        "08B1F0": "Set header bit 6 without discarding existing bits.",
+        "08B1F8": "Set both contact bytes to eight.",
+        "08B200": "The first predecrement will wrap zero to $FF.",
+        "08B204": "Select control eight and return via the shared service."
+      }
+    },
+    {
+      "at": "08B208",
+      "count": 5,
+      "m": 8,
+      "x": 8,
+      "role": "Mode two setup.",
+      "notes": {
+        "08B208": "Initialize a shared column and set both contact bytes to four."
+      }
+    },
+    {
+      "at": "08B212",
+      "count": 5,
+      "m": 8,
+      "x": 8,
+      "role": "Mode four setup.",
+      "notes": {
+        "08B212": "The repeated setup is a separate table target."
+      }
+    },
+    {
+      "at": "08B21C",
+      "count": 7,
+      "m": 8,
+      "x": 8,
+      "role": "Mode six setup.",
+      "notes": {
+        "08B221": "Replace just the low Y byte. The resulting word is $07B2."
+      }
+    },
+    {
+      "at": "08B22A",
+      "count": 9,
+      "m": 8,
+      "x": 8,
+      "role": "Reserve a column for the timed modes.",
+      "notes": {
+        "08B22E": "Save the parent selection. Mode four later reuses this byte as a latch.",
+        "08B234": "Clear the selected shared column before any timed processing.",
+        "08B23A": "Double the raw child parameter for the position word."
+      }
+    },
+    {
+      "at": "08B23E",
+      "count": 7,
+      "m": 16,
+      "x": 8,
+      "role": "Install position and default hitbox.",
+      "notes": {
+        "08B23E": "Read a 16-bit X from DB:$F079 + 2 times the index.",
+        "08B246": "Default integer Y = $07B0."
+      }
+    },
+    {
+      "at": "08B24F",
+      "count": 11,
+      "m": 8,
+      "x": 8,
+      "role": "Common active entry for modes two through six.",
+      "notes": {
+        "08B251": "Set bit 6 of the existing header.",
+        "08B259": "Initial byte delay 30.",
+        "08B25D": "Initialize the repeat count to ten. Mode six overwrites the pair as one word."
+      }
+    },
+    {
+      "at": "08B264",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Five active modes.",
+      "notes": {
+        "08B266": "The active table adds a mode-eight entry not present at initialization."
+      }
+    },
+    {
+      "at": "08B273",
+      "count": 5,
+      "m": 8,
+      "x": 8,
+      "role": "Mode zero global abort.",
+      "notes": {
+        "08B278": "Unless $1F54 equals four, continue to the flight phase.",
+        "08B27C": "On abort schedule release and tail-call the centered effect request."
+      }
+    },
+    {
+      "at": "08B280",
+      "count": 5,
+      "m": 8,
+      "x": 8,
+      "role": "Mode zero phase dispatch and shared work.",
+      "notes": {
+        "08B282": "Select outward or return from +$03.",
+        "08B285": "Run contact, refresh and control advancement in that order, including after a return overlap."
+      }
+    },
+    {
+      "at": "08B295",
+      "count": 14,
+      "m": 8,
+      "x": 8,
+      "role": "Outward motion and return triggers.",
+      "notes": {
+        "08B297": "After setup zero wraps to $FF. The 256th predecrement selects return before moving if no earlier trigger intervenes.",
+        "08B2A3": "Any nonzero contact byte selects return.",
+        "08B2A5": "The preceding terrain helper restores byte indexes but does not establish a full linked address here. Treat carry as a trigger only.",
+        "08B2A9": "Carry clear reaches steering.",
+        "08B2B4": "Reselect the vector now and enter return phase with a delay of eight."
+      }
+    },
+    {
+      "at": "08B2B7",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "Steering countdown.",
+      "notes": {
+        "08B2B9": "Only the call reaching zero adjusts heading."
+      }
+    },
+    {
+      "at": "08B2BF",
+      "count": 7,
+      "m": 8,
+      "x": 8,
+      "role": "Return phase, refresh the vector every eight calls.",
+      "notes": {
+        "08B2C1": "Movement runs even when no new heading is needed.",
+        "08B2CE": "Explicitly widen X for the parent overlap."
+      }
+    },
+    {
+      "at": "08B2D0",
+      "count": 9,
+      "m": 8,
+      "x": 16,
+      "role": "Signal the parent after a successful return overlap.",
+      "notes": {
+        "08B2D0": "Use the stored owner word. No occupancy check precedes this read.",
+        "08B2D6": "Carry clear leaves both records unchanged after movement.",
+        "08B2DD": "Set bit 7 of owner +$36 before scheduling child release."
+      }
+    },
+    {
+      "at": "08B2E6",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Return to contact processing.",
+      "notes": {
+        "08B2E6": "X is a byte again."
+      }
+    },
+    {
+      "at": "08B2E7",
+      "count": 5,
+      "m": 8,
+      "x": 8,
+      "role": "Mode two global abort.",
+      "notes": {
+        "08B2EC": "Equality schedules state four and returns without restoring the shared column."
+      }
+    },
+    {
+      "at": "08B2F1",
+      "count": 7,
+      "m": 8,
+      "x": 8,
+      "role": "Mode two delay.",
+      "notes": {
+        "08B2F3": "Any nonzero +$02 selects the active interval.",
+        "08B2F7": "On the 30th decrement, increment +$02 to one and select control zero."
+      }
+    },
+    {
+      "at": "08B301",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Still waiting.",
+      "notes": {
+        "08B301": "Skip contact and refresh during the delay."
+      }
+    },
+    {
+      "at": "08B302",
+      "count": 10,
+      "m": 8,
+      "x": 8,
+      "role": "Mode two counts terminal flags.",
+      "notes": {
+        "08B304": "Test the current sign before advancing the control.",
+        "08B308": "If this is the tenth terminal, restore the column directly.",
+        "08B30E": "Otherwise reload the delay but finish the present refresh, contact and advancement."
+      }
+    },
+    {
+      "at": "08B31C",
+      "count": 6,
+      "m": 8,
+      "x": 8,
+      "role": "Mode two completion.",
+      "notes": {
+        "08B320": "Write the saved byte to this column before selecting primary state four."
+      }
+    },
+    {
+      "at": "08B329",
+      "count": 14,
+      "m": 8,
+      "x": 8,
+      "role": "Mode four abort, secondary dispatch and low-nibble gate.",
+      "notes": {
+        "08B32E": "The abort path installs state four and zero repeats but still dispatches the existing substate.",
+        "08B33C": "Offsets zero, two and four select three handlers.",
+        "08B343": "Zero low nibble skips the hitbox read and contact."
+      }
+    },
+    {
+      "at": "08B348",
+      "count": 3,
+      "m": 16,
+      "x": 8,
+      "role": "Update the mode-four hitbox.",
+      "notes": {
+        "08B348": "Use the low nibble directly as a byte displacement into DB:$F069. There is no ASL here."
+      }
+    },
+    {
+      "at": "08B34F",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Mode four contact tail.",
+      "notes": {
+        "08B34F": "Only a nonzero nibble reaches this call."
+      }
+    },
+    {
+      "at": "08B35A",
+      "count": 10,
+      "m": 8,
+      "x": 8,
+      "role": "Wait for mode four.",
+      "notes": {
+        "08B35C": "Return from this phase while the delay remains positive.",
+        "08B364": "Set $78 for 120 later decrements.",
+        "08B366": "Clear the byte previously copied from $7F:CD95."
+      }
+    },
+    {
+      "at": "08B36F",
+      "count": 8,
+      "m": 8,
+      "x": 8,
+      "role": "Mode four first terminal.",
+      "notes": {
+        "08B371": "A nonzero latch selects the sustained countdown.",
+        "08B375": "Before a negative control byte, only refresh and advance.",
+        "08B377": "The first terminal sets the latch to one and selects control seven without consuming a timer tick."
+      }
+    },
+    {
+      "at": "08B381",
+      "count": 10,
+      "m": 8,
+      "x": 8,
+      "role": "Sustained mode four countdown.",
+      "notes": {
+        "08B383": "Expire after 120 decrements.",
+        "08B385": "Consume one repeat and enter phase four with control eight.",
+        "08B391": "Refresh and advance every call."
+      }
+    },
+    {
+      "at": "08B39A",
+      "count": 8,
+      "m": 8,
+      "x": 8,
+      "role": "Wait for the end marker.",
+      "notes": {
+        "08B39C": "A nonnegative control still advances.",
+        "08B3A0": "Zero repeats selects completion. Otherwise reset the phase and arm another 30 calls."
+      }
+    },
+    {
+      "at": "08B3A9",
+      "count": 8,
+      "m": 8,
+      "x": 8,
+      "role": "Mode four final write and advancement.",
+      "notes": {
+        "08B3AD": "Write the current latch rather than an independently preserved column value.",
+        "08B3B5": "Refresh and advance even when completion just selected state four."
+      }
+    },
+    {
+      "at": "08B3BE",
+      "count": 11,
+      "m": 8,
+      "x": 8,
+      "role": "Mode six active update.",
+      "notes": {
+        "08B3C3": "On equality set cleanup state and select control four, but still call the current secondary handler.",
+        "08B3CF": "Dispatch through three words, then perform contact, refresh and advancement."
+      }
+    },
+    {
+      "at": "08B3E4",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Mode six starts with a word timer.",
+      "notes": {
+        "08B3E4": "Use a 16-bit accumulator."
+      }
+    },
+    {
+      "at": "08B3E6",
+      "count": 5,
+      "m": 16,
+      "x": 8,
+      "role": "Set the 400-call interval.",
+      "notes": {
+        "08B3E9": "Replace both +$3A and +$3B with $0190.",
+        "08B3EE": "Install hitbox $F055."
+      }
+    },
+    {
+      "at": "08B3F2",
+      "count": 5,
+      "m": 8,
+      "x": 8,
+      "role": "Arm the decrement phase.",
+      "notes": {
+        "08B3F4": "The first decrement occurs on the next admitted call."
+      }
+    },
+    {
+      "at": "08B3FD",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Widen for the countdown.",
+      "notes": {
+        "08B3FD": "Decrement the entire timer."
+      }
+    },
+    {
+      "at": "08B3FF",
+      "count": 2,
+      "m": 16,
+      "x": 8,
+      "role": "Subtract one from the timer.",
+      "notes": {
+        "08B3FF": "Restore byte A before testing its low byte."
+      }
+    },
+    {
+      "at": "08B403",
+      "count": 13,
+      "m": 8,
+      "x": 8,
+      "role": "Two groups of child attempts.",
+      "notes": {
+        "08B405": "A zero low byte occurs at $0100 and $0000, decrements 144 and 400.",
+        "08B40B": "Attempt indices 3, 2, 1 and 0 before testing the full word.",
+        "08B412": "Only full zero advances to phase four and selects control four."
+      }
+    },
+    {
+      "at": "08B41F",
+      "count": 8,
+      "m": 8,
+      "x": 8,
+      "role": "Mode six end marker.",
+      "notes": {
+        "08B421": "A negative flag restores the saved column and schedules cleanup."
+      }
+    },
+    {
+      "at": "08B430",
+      "count": 5,
+      "m": 8,
+      "x": 8,
+      "role": "Mode eight global abort.",
+      "notes": {
+        "08B435": "If equal, select primary state four and skip the remaining services."
+      }
+    },
+    {
+      "at": "08B43A",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "Mode eight secondary dispatcher.",
+      "notes": {
+        "08B43C": "Five secondary offsets. All return to refresh and control advancement."
+      }
+    },
+    {
+      "at": "08B451",
+      "count": 19,
+      "m": 8,
+      "x": 8,
+      "role": "Initialize a mode-eight child.",
+      "notes": {
+        "08B453": "The parameter is a byte index into two separate four-byte tables supplying the high velocity bytes.",
+        "08B465": "Copy the same random low byte into both velocities.",
+        "08B469": "Set the low acceleration byte to $40.",
+        "08B471": "Assign two to both contact bytes."
+      }
+    },
+    {
+      "at": "08B47C",
+      "count": 30,
+      "m": 8,
+      "x": 8,
+      "role": "Move until contact bit 2 is reported.",
+      "notes": {
+        "08B488": "Either low side bit zeros the horizontal step.",
+        "08B490": "Without bit 2 continue directly to contact.",
+        "08B4A3": "Add eight to the low Y byte only.",
+        "08B4A7": "Set lifetime to 180 and window to 30.",
+        "08B4AF": "Clear +$26 before the contact call.",
+        "08B4B9": "This call is also reached from the next phase after a failed condition."
+      }
+    },
+    {
+      "at": "08B4BE",
+      "count": 10,
+      "m": 8,
+      "x": 8,
+      "role": "Test for restraint before the lifetime ends.",
+      "notes": {
+        "08B4C0": "Expiry selects exit before contact.",
+        "08B4C6": "A zero result makes a second contact call at $B4B9.",
+        "08B4CD": "The same fallback applies unless $0A03 bit 2 is set.",
+        "08B4D1": "Enter substate six without resetting the remaining lifetime."
+      }
+    },
+    {
+      "at": "08B4D5",
+      "count": 5,
+      "m": 16,
+      "x": 8,
+      "role": "Snapshot player coordinates once.",
+      "notes": {
+        "08B4D8": "These backup words are global to the encounter, not private to this child."
+      }
+    },
+    {
+      "at": "08B4E5",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Return after capture.",
+      "notes": {
+        "08B4E5": "No coordinate restoration until the next retained call."
+      }
+    },
+    {
+      "at": "08B4E6",
+      "count": 5,
+      "m": 8,
+      "x": 8,
+      "role": "Release into control six.",
+      "notes": {
+        "08B4E8": "Set secondary state eight before returning to the shared tail."
+      }
+    },
+    {
+      "at": "08B4F1",
+      "count": 5,
+      "m": 8,
+      "x": 8,
+      "role": "Restraint checks.",
+      "notes": {
+        "08B4F3": "Timeout takes priority over input.",
+        "08B4F8": "Carry set ends restraint before any player-position write."
+      }
+    },
+    {
+      "at": "08B4FC",
+      "count": 5,
+      "m": 16,
+      "x": 8,
+      "role": "Hold the saved position.",
+      "notes": {
+        "08B500": "Write the two integer words only. Fractions remain untouched."
+      }
+    },
+    {
+      "at": "08B50C",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Continue restraint.",
+      "notes": {
+        "08B50C": "Return to shared refresh."
+      }
+    },
+    {
+      "at": "08B50D",
+      "count": 5,
+      "m": 8,
+      "x": 8,
+      "role": "Mode eight terminal.",
+      "notes": {
+        "08B50F": "Only a negative flag selects primary state four."
+      }
+    },
+    {
+      "at": "08B516",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Release on the next primary dispatch.",
+      "notes": {
+        "08B516": "Tail-call the four-word clear service."
+      }
+    },
+    {
+      "at": "08B51A",
+      "count": 9,
+      "m": 8,
+      "x": 8,
+      "role": "Turn toward the player at the end of a steering interval.",
+      "notes": {
+        "08B51E": "Use current projectile coordinates and the player words.",
+        "08B524": "If the heading already agrees, double the reload and leave velocity alone."
+      }
+    },
+    {
+      "at": "08B52D",
+      "count": 9,
+      "m": 8,
+      "x": 8,
+      "role": "Take a single direction step.",
+      "notes": {
+        "08B535": "Use the target in absolute $0000 and the old heading in $0002. The helper returns a five-bit result.",
+        "08B539": "Save the updated heading, then multiply by four."
+      }
+    },
+    {
+      "at": "08B540",
+      "count": 7,
+      "m": 16,
+      "x": 8,
+      "role": "Install a new signed velocity pair.",
+      "notes": {
+        "08B544": "Double the first vector word for X.",
+        "08B54A": "Double the second for Y."
+      }
+    },
+    {
+      "at": "08B54E",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Return to flight.",
+      "notes": {
+        "08B54E": "Either the heading or the reload changed."
+      }
+    },
+    {
+      "at": "08B54F",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Aim at the stored owner.",
+      "notes": {
+        "08B54F": "Widen both registers."
+      }
+    },
+    {
+      "at": "08B551",
+      "count": 11,
+      "m": 16,
+      "x": 16,
+      "role": "Compute the owner direction from four words.",
+      "notes": {
+        "08B555": "Place child X and Y in scratch $0000 and $0002.",
+        "08B560": "Use linked X and Y for $0004 and $0006.",
+        "08B569": "The direction helper restores the input widths. Keep the low byte after SEP."
+      }
+    },
+    {
+      "at": "08B56F",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "Scale the owner direction.",
+      "notes": {
+        "08B56F": "Two shifts form the four-byte vector index."
+      }
+    },
+    {
+      "at": "08B574",
+      "count": 7,
+      "m": 16,
+      "x": 8,
+      "role": "Apply the return vector.",
+      "notes": {
+        "08B578": "Write both doubled components. This path leaves +$3C untouched."
+      }
+    },
+    {
+      "at": "08B582",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Return after updating velocity.",
+      "notes": {
+        "08B582": "Both widths are bytes."
+      }
+    },
+    {
+      "at": "08B583",
+      "count": 14,
+      "m": 8,
+      "x": 8,
+      "role": "Test input activity in discrete windows.",
+      "notes": {
+        "08B588": "Any low nibble bit in $00AD contributes exactly one, independent of the number of set bits.",
+        "08B58E": "Only test the sample count after the thirtieth decrement.",
+        "08B594": "BPL after CMP accepts counts eight through thirty on this bounded path. A shortfall clears the count and restarts the window.",
+        "08B59C": "Carry clear keeps the position lock."
+      }
+    },
+    {
+      "at": "08B59E",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Input threshold met.",
+      "notes": {
+        "08B59E": "Carry set releases immediately on the window boundary."
+      }
+    },
+    {
+      "at": "08B5A0",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Attempt one of four child allocations.",
+      "notes": {
+        "08B5A0": "Also reached on repeats with X already wide."
+      }
+    },
+    {
+      "at": "08B5A2",
+      "count": 20,
+      "m": 8,
+      "x": 16,
+      "role": "Create another ID $28 without re-entering setup.",
+      "notes": {
+        "08B5A6": "Failure skips writes but consumes this index.",
+        "08B5B2": "Write primary state two immediately.",
+        "08B5BC": "Select mode eight, absent from the initialization table.",
+        "08B5D0": "Copy the current descending index to child +$0B."
+      }
+    },
+    {
+      "at": "08B5D5",
+      "count": 9,
+      "m": 16,
+      "x": 16,
+      "role": "Position the mode-eight child.",
+      "notes": {
+        "08B5D7": "Inherit integer X only.",
+        "08B5E0": "Place it ten units above the producer.",
+        "08B5E6": "Install hitbox $F05A."
+      }
+    },
+    {
+      "at": "08B5EB",
+      "count": 3,
+      "m": 8,
+      "x": 16,
+      "role": "Consume an attempt regardless of success.",
+      "notes": {
+        "08B5ED": "Loop for remaining indices down through zero. Stop at $FF."
+      }
+    },
+    {
+      "at": "08B5F1",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Finish the batch.",
+      "notes": {
+        "08B5F1": "No deferred retry for exhausted slots."
+      }
+    },
+    {
+      "at": "02E11F",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Circular direction adjustment.",
+      "notes": {
+        "02E11F": "Save input widths and flags."
+      }
+    },
+    {
+      "at": "02E122",
+      "count": 10,
+      "m": 8,
+      "x": 8,
+      "role": "Choose a one-step decrement.",
+      "notes": {
+        "02E12B": "A zero low nibble, including an exact half turn, chooses increment.",
+        "02E12F": "Otherwise decrement only if difference bit 4 is set."
+      }
+    },
+    {
+      "at": "02E137",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "Wrap the adjusted heading.",
+      "notes": {
+        "02E13B": "Keep five bits after increment or decrement.",
+        "02E13D": "Restore caller status."
+      }
+    },
+    {
+      "at": "02E13E",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Return the heading.",
+      "notes": {
+        "02E13E": "The value is in byte A."
+      }
+    },
+    {
+      "at": "02D6F8",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Mode-eight acceleration.",
+      "notes": {
+        "02D6F9": "Use word velocities and byte magnitudes."
+      }
+    },
+    {
+      "at": "02D6FB",
+      "count": 15,
+      "m": 16,
+      "x": 8,
+      "role": "Subtract independent acceleration bytes.",
+      "notes": {
+        "02D707": "Vertical velocity loses unsigned +$1E before movement.",
+        "02D715": "Horizontal velocity loses +$1F, which is not initialized by this child setup.",
+        "02D717": "Jump past the second PHP to use a single saved status."
+      }
+    },
+    {
+      "at": "02D78E",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Unaccelerated integration.",
+      "notes": {
+        "02D78F": "Clear carry and select word A. Accelerated entry reaches this instruction with word A already selected."
+      }
+    },
+    {
+      "at": "02D791",
+      "count": 4,
+      "m": 16,
+      "x": 8,
+      "role": "Advance horizontal low word.",
+      "notes": {
+        "02D793": "Add velocity to the fraction and low integer byte."
+      }
+    },
+    {
+      "at": "02D799",
+      "count": 7,
+      "m": 8,
+      "x": 8,
+      "role": "Sign-extend the horizontal addition.",
+      "notes": {
+        "02D79D": "Use zero or $FF plus the carried bit from the low word.",
+        "02D7A2": "Write the high integer byte."
+      }
+    },
+    {
+      "at": "02D7A6",
+      "count": 5,
+      "m": 16,
+      "x": 8,
+      "role": "Advance vertical low word.",
+      "notes": {
+        "02D7A9": "Subtract the signed step, so a positive value moves upward."
+      }
+    },
+    {
+      "at": "02D7AF",
+      "count": 8,
+      "m": 8,
+      "x": 8,
+      "role": "Sign-extend the vertical subtraction.",
+      "notes": {
+        "02D7B4": "Select a high byte of zero or $FF without changing carry.",
+        "02D7BB": "Propagate the low subtraction borrow."
+      }
+    },
+    {
+      "at": "02D7C1",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Complete movement.",
+      "notes": {
+        "02D7C1": "Status restored by PLP for both entries."
+      }
+    },
+    {
+      "at": "02D933",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Free an ID $28 record.",
+      "notes": {
+        "02D933": "Widen A for four word stores."
+      }
+    },
+    {
+      "at": "02D935",
+      "count": 5,
+      "m": 16,
+      "x": 8,
+      "role": "Clear only the lifecycle fields.",
+      "notes": {
+        "02D935": "Zero +$00 through +$03.",
+        "02D939": "Also clear +$0E and +$0F.",
+        "02D93B": "Clear +$2C and +$2D. This does not initialize every field for the next owner."
+      }
+    },
+    {
+      "at": "02D93F",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Return through the bridge.",
+      "notes": {
+        "02D93F": "A is a byte again."
+      }
+    },
+    {
+      "at": "80DD20",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "Separate type-three caller table.",
+      "notes": {
+        "80DD24": "The placed actor has ID $5B in $FA2F. Only its children use $F8D8 here."
+      }
+    },
+    {
+      "at": "80FCCE",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Parent bridge.",
+      "notes": {
+        "80FCCE": "The parent has its own controller in bank $08."
+      }
+    },
+    {
+      "at": "0891F2",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Parent primary states.",
+      "notes": {
+        "0891F4": "Only setup and the ordinary active state are needed for the child routes."
+      }
+    },
+    {
+      "at": "089226",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Parent initialization selector.",
+      "notes": {
+        "089228": "The first word reaches shared-state initialization."
+      }
+    },
+    {
+      "at": "089231",
+      "count": 17,
+      "m": 8,
+      "x": 8,
+      "role": "Initialize the shared columns and steering reload.",
+      "notes": {
+        "089234": "Wait for $0040 to clear.",
+        "08923F": "Copy 15 consecutive bytes from DB:$ED5A into $7F:CDA0 through $7F:CDAE.",
+        "08924D": "Initial interval eight, decremented at flight creation."
+      }
+    },
+    {
+      "at": "0892FE",
+      "count": 9,
+      "m": 8,
+      "x": 8,
+      "role": "Parent active table and receiver check.",
+      "notes": {
+        "089300": "Separate the parent +$02 action from the child +$37 mode.",
+        "089307": "Negative result or zero HP requests parent state four.",
+        "089309": "A nonzero nonnegative result takes the hurt continuation."
+      }
+    },
+    {
+      "at": "089315",
+      "count": 9,
+      "m": 8,
+      "x": 8,
+      "role": "Hurt continuation.",
+      "notes": {
+        "089317": "Issue control $21 before updating the actor fields.",
+        "089327": "Rejoin the global status write."
+      }
+    },
+    {
+      "at": "089329",
+      "count": 14,
+      "m": 8,
+      "x": 8,
+      "role": "Publish the parent state after processing.",
+      "notes": {
+        "08932B": "Set state four and clear both selectors.",
+        "089339": "The child abort test reads this copy of +$01.",
+        "089346": "Submit and advance after publishing the three state bytes."
+      }
+    },
+    {
+      "at": "0893B0",
+      "count": 9,
+      "m": 8,
+      "x": 8,
+      "role": "Column selection in parent action two.",
+      "notes": {
+        "0893B8": "Horizontal contact clears the lateral velocity.",
+        "0893C0": "Contact mask four selects the column calculation."
+      }
+    },
+    {
+      "at": "0893C4",
+      "count": 3,
+      "m": 16,
+      "x": 8,
+      "role": "No contact, check vertical threshold.",
+      "notes": {
+        "0893C6": "Unsigned threshold $07A0."
+      }
+    },
+    {
+      "at": "0893CB",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Defer or divert.",
+      "notes": {
+        "0893CB": "Below threshold return. Otherwise use the alternate action."
+      }
+    },
+    {
+      "at": "0893D3",
+      "count": 6,
+      "m": 8,
+      "x": 8,
+      "role": "Use the sampled column.",
+      "notes": {
+        "0893D6": "The column read leaves Z set if the value was zero.",
+        "0893DA": "A nonzero parent +$3D selects action $0E with the older sample retained."
+      }
+    },
+    {
+      "at": "0893E0",
+      "count": 8,
+      "m": 8,
+      "x": 8,
+      "role": "Store a first sample and advance.",
+      "notes": {
+        "0893E4": "Save the first nonzero column in parent +$3D.",
+        "0893E8": "The second sample path joins at this selector store."
+      }
+    },
+    {
+      "at": "0898C1",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Calculate the column index.",
+      "notes": {
+        "0898C1": "Use signed offsets with a 16-bit accumulator."
+      }
+    },
+    {
+      "at": "0898C3",
+      "count": 5,
+      "m": 16,
+      "x": 8,
+      "role": "Choose the positive offset.",
+      "notes": {
+        "0898C8": "Bit 6 of parent +$11 selects +16 when set."
+      }
+    },
+    {
+      "at": "0898CF",
+      "count": 11,
+      "m": 16,
+      "x": 8,
+      "role": "Divide the offset by 32.",
+      "notes": {
+        "0898D2": "The positive offset joins here.",
+        "0898D6": "Subtract $0A10 after adding the signed displacement to X. The five shifts are logical."
+      }
+    },
+    {
+      "at": "0898E0",
+      "count": 5,
+      "m": 8,
+      "x": 8,
+      "role": "Publish the index and read its shared byte.",
+      "notes": {
+        "0898E4": "Only the low byte is used. There is no local range check.",
+        "0898E9": "STA preserves the zero flag set by the column read."
+      }
+    },
+    {
+      "at": "089483",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Parent flight action.",
+      "notes": {
+        "089485": "Parent substate two attempts creation, four waits for the signal."
+      }
+    },
+    {
+      "at": "0894B5",
+      "count": 6,
+      "m": 8,
+      "x": 8,
+      "role": "Prepare the launch marker.",
+      "notes": {
+        "0894B9": "Clear parent +$36.",
+        "0894BD": "Select control four."
+      }
+    },
+    {
+      "at": "0894C2",
+      "count": 8,
+      "m": 8,
+      "x": 8,
+      "role": "Attempt a launch once on bit 6.",
+      "notes": {
+        "0894C4": "An existing latch skips the allocation attempt.",
+        "0894CA": "Wait for control bit 6.",
+        "0894CF": "Increment the latch even if no free record was found."
+      }
+    },
+    {
+      "at": "0894D3",
+      "count": 7,
+      "m": 8,
+      "x": 8,
+      "role": "Enter the wait phase on a negative control byte.",
+      "notes": {
+        "0894D9": "Select substate four."
+      }
+    },
+    {
+      "at": "0894E2",
+      "count": 8,
+      "m": 8,
+      "x": 8,
+      "role": "Receive the returning child signal.",
+      "notes": {
+        "0894E4": "A nonnegative latch keeps waiting.",
+        "0894EA": "On sign set advance the parent phase to six and clear the latch."
+      }
+    },
+    {
+      "at": "08953C",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Shared parent wait return.",
+      "notes": {
+        "08953C": "No new child while the control sign is clear."
+      }
+    },
+    {
+      "at": "089565",
+      "count": 9,
+      "m": 8,
+      "x": 8,
+      "role": "Parent timed-mode selection.",
+      "notes": {
+        "089567": "A nonzero substate selects the four-call poll.",
+        "08956B": "Wait for negative control flags.",
+        "089573": "Initialize the poll countdown to four."
+      }
+    },
+    {
+      "at": "089577",
+      "count": 8,
+      "m": 16,
+      "x": 8,
+      "role": "Prepare the shared transition.",
+      "notes": {
+        "08957D": "Copy sixteen words into the parent working area, stepping by two."
+      }
+    },
+    {
+      "at": "089589",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Select parent control $0D.",
+      "notes": {
+        "08958B": "The poll begins on a later call."
+      }
+    },
+    {
+      "at": "089590",
+      "count": 5,
+      "m": 8,
+      "x": 8,
+      "role": "Poll the transition every four calls.",
+      "notes": {
+        "089592": "A positive remaining count skips the test.",
+        "089596": "Rearm before calling the transition service."
+      }
+    },
+    {
+      "at": "08959A",
+      "count": 5,
+      "m": 16,
+      "x": 16,
+      "role": "Request the transition step.",
+      "notes": {
+        "0895A3": "Carry survives SEP #$30. Set means the transition has not finished."
+      }
+    },
+    {
+      "at": "0895A9",
+      "count": 12,
+      "m": 8,
+      "x": 8,
+      "role": "Compare the two sampled values.",
+      "notes": {
+        "0895A9": "Only carry clear admits mode selection.",
+        "0895B1": "Equal values skip allocation.",
+        "0895B8": "Unequal sum three selects mode two.",
+        "0895BC": "Sum four selects mode four. The remaining case selects mode six."
+      }
+    },
+    {
+      "at": "0895C3",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Select mode two.",
+      "notes": {
+        "0895C3": "Call its own wrapper."
+      }
+    },
+    {
+      "at": "0895C8",
+      "count": 8,
+      "m": 8,
+      "x": 8,
+      "role": "Mode four call and common continuation.",
+      "notes": {
+        "0895C8": "Mode four falls through.",
+        "0895CB": "Regardless of allocation result, switch parent action to six and reset the sample."
+      }
+    },
+    {
+      "at": "0895DA",
+      "count": 5,
+      "m": 8,
+      "x": 8,
+      "role": "Alternate parent action shares the selector.",
+      "notes": {
+        "0895DA": "Action $10 reuses the action $0E routine.",
+        "0895DF": "Call the extra service only once the sample is zero."
+      }
+    },
+    {
+      "at": "02E0AC",
+      "count": 4,
+      "m": 8,
+      "x": 16,
+      "role": "Carry result used by the four-call poll.",
+      "notes": {
+        "02E0B2": "If the compared low counts are equal, take the carry-clear exit.",
+        "02E0B4": "Restore the word-width caller before setting carry."
+      }
+    },
+    {
+      "at": "02E0B5",
+      "count": 2,
+      "m": 16,
+      "x": 16,
+      "role": "Pending transition.",
+      "notes": {
+        "02E0B5": "Set carry after status restoration."
+      }
+    },
+    {
+      "at": "02E0B7",
+      "count": 1,
+      "m": 8,
+      "x": 16,
+      "role": "Transition complete.",
+      "notes": {
+        "02E0B7": "Restore caller status."
+      }
+    },
+    {
+      "at": "02E0B8",
+      "count": 2,
+      "m": 16,
+      "x": 16,
+      "role": "Permit the comparison.",
+      "notes": {
+        "02E0B8": "Clear carry after restoring status."
+      }
+    },
+    {
+      "at": "0892F6",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Parent active entry.",
+      "notes": {
+        "0892F6": "Call two preparation services before using the action selector."
+      }
+    },
+    {
+      "at": "089393",
+      "count": 7,
+      "m": 8,
+      "x": 8,
+      "role": "Parent approach before column sampling.",
+      "notes": {
+        "08939C": "The action and flag tests may skip the player rectangle comparison."
+      }
+    },
+    {
+      "at": "0893A5",
+      "count": 3,
+      "m": 8,
+      "x": 16,
+      "role": "Explicit player rectangle check.",
+      "notes": {
+        "0893A8": "The parent supplies $09D8 in word X here."
+      }
+    },
+    {
+      "at": "0893AE",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Contact diversion.",
+      "notes": {
+        "0893AE": "Set carry bypasses the sample."
+      }
+    },
+    {
+      "at": "0893D0",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Alternate action.",
+      "notes": {
+        "0893D0": "Leave the sampling path."
+      }
+    },
+    {
+      "at": "089490",
+      "count": 14,
+      "m": 8,
+      "x": 8,
+      "role": "Parent approach to launch.",
+      "notes": {
+        "08949A": "Carry selects movement directly.",
+        "0894A0": "Carry clear from the second test prepares control four.",
+        "0894AC": "Without terrain contact return. Otherwise choose phase six."
+      }
+    },
+    {
+      "at": "04CB31",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Common contact test.",
+      "notes": {
+        "04CB31": "Widen X before reading a possible player address."
+      }
+    },
+    {
+      "at": "04CB33",
+      "count": 3,
+      "m": 8,
+      "x": 16,
+      "role": "Check contact enable.",
+      "notes": {
+        "04CB35": "A nonzero +$27 permits further checks."
+      }
+    },
+    {
+      "at": "04CB3A",
+      "count": 12,
+      "m": 8,
+      "x": 16,
+      "role": "Primary contact gates.",
+      "notes": {
+        "04CB3C": "Skip if submission is zero.",
+        "04CB41": "Skip when the global gate is nonzero.",
+        "04CB4D": "The primary comparison explicitly loads the player address.",
+        "04CB54": "Clear carry returns zero."
+      }
+    },
+    {
+      "at": "04CB59",
+      "count": 8,
+      "m": 8,
+      "x": 16,
+      "role": "Alternate record at $0CC8.",
+      "notes": {
+        "04CB5C": "Require an occupied record and a zero alternate gate.",
+        "04CB6A": "A successful overlap uses a separate response."
+      }
+    },
+    {
+      "at": "04CB6F",
+      "count": 1,
+      "m": 8,
+      "x": 16,
+      "role": "No overlap.",
+      "notes": {
+        "04CB6F": "Restore byte indexes."
+      }
+    },
+    {
+      "at": "04CB71",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Return zero.",
+      "notes": {
+        "04CB71": "Z is set."
+      }
+    },
+    {
+      "at": "04CBBF",
+      "count": 1,
+      "m": 8,
+      "x": 16,
+      "role": "Contact disabled.",
+      "notes": {
+        "04CBBF": "Restore byte widths before returning zero."
+      }
+    },
+    {
+      "at": "04CBC1",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Zero gate result.",
+      "notes": {
+        "04CBC1": "Set Z with A = 0."
+      }
+    },
+    {
+      "at": "04CD65",
+      "count": 1,
+      "m": 8,
+      "x": 16,
+      "role": "Non-damaging player overlap.",
+      "notes": {
+        "04CD65": "Restore byte indexes."
+      }
+    },
+    {
+      "at": "04CD67",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Return nonzero.",
+      "notes": {
+        "04CD67": "A = 1 clears Z, allowing the mode-eight restraint test."
+      }
+    },
+    {
+      "at": "04CD6A",
+      "count": 5,
+      "m": 8,
+      "x": 16,
+      "role": "Primary response input.",
+      "notes": {
+        "04CD70": "Zero +$26 still reports overlap. This is the grounded child path.",
+        "04CD72": "A negative amount uses the same return. Positive amounts continue into the shared damage service."
+      }
+    }
+  ],
+  "fields": [
+    {
+      "base": "ID $28 direct page, stride $40",
+      "offset": "+$00",
+      "size": 1,
+      "meaning": "Claimed by incrementing a free header. Setup modes through six also set bit 6. Mode eight starts active, skipping that bit set.",
+      "refs": [
+        "089987",
+        "089A00",
+        "08B1F0",
+        "08B251",
+        "08B5A8",
+        "80DC61"
+      ]
+    },
+    {
+      "base": "ID $28 direct page, stride $40",
+      "offset": "+$01",
+      "size": 1,
+      "meaning": "Primary state. Zero initializes, two runs, four releases. Offsets six, eight and ten also route to active processing.",
+      "refs": [
+        "08B199",
+        "08B1FE",
+        "08B261",
+        "08B5B2",
+        "08B513"
+      ]
+    },
+    {
+      "base": "ID $28 direct page, stride $40",
+      "offset": "+$02",
+      "size": 1,
+      "meaning": "Timed mode substate, distinct from the mode itself. Mode two uses a nonzero test. Modes four, six and eight use byte displacements.",
+      "refs": [
+        "08B2F1",
+        "08B2F9",
+        "08B33A",
+        "08B3CD",
+        "08B43A"
+      ]
+    },
+    {
+      "base": "ID $28 direct page, stride $40",
+      "offset": "+$03",
+      "size": 1,
+      "meaning": "Flight substate. Zero is outward and two is the return phase.",
+      "refs": [
+        "08B280",
+        "08B2B4"
+      ]
+    },
+    {
+      "base": "ID $28 direct page, stride $40",
+      "offset": "+$04",
+      "size": 3,
+      "meaning": "Horizontal position, fraction first. Producers set only the integer at +$05.",
+      "refs": [
+        "0899B4",
+        "08B241",
+        "08B5D7",
+        "02D791",
+        "02D795",
+        "02D7A2"
+      ]
+    },
+    {
+      "base": "ID $28 direct page, stride $40",
+      "offset": "+$07",
+      "size": 3,
+      "meaning": "Vertical position, fraction first. Setup six and ground contact override the low integer byte alone.",
+      "refs": [
+        "0899BD",
+        "08B246",
+        "08B221",
+        "08B4A3",
+        "02D7AB",
+        "02D7BE"
+      ]
+    },
+    {
+      "base": "ID $28 direct page, stride $40",
+      "offset": "+$0A",
+      "size": 1,
+      "meaning": "Pool ID $28 at all three claim sites.",
+      "refs": [
+        "08998C",
+        "089A05",
+        "08B5AD",
+        "80DCB9"
+      ]
+    },
+    {
+      "base": "ID $28 direct page, stride $40",
+      "offset": "+$0B",
+      "size": 1,
+      "meaning": "Column index in modes two through six. Mode eight receives one of the four descending velocity indices.",
+      "refs": [
+        "089A17",
+        "08B230",
+        "08B238",
+        "08B5D0",
+        "08B451"
+      ]
+    },
+    {
+      "base": "ID $28 direct page, stride $40",
+      "offset": "+$0E",
+      "size": 1,
+      "meaning": "Submission flags masked before dispatch, refreshed at different points relative to contact by each mode.",
+      "refs": [
+        "80DCB7",
+        "80DC8E",
+        "02D939",
+        "04CB3A"
+      ]
+    },
+    {
+      "base": "ID $28 direct page, stride $40",
+      "offset": "+$0F",
+      "size": 1,
+      "meaning": "Sign marks an interval boundary. Mode four also uses the low nibble directly for a descriptor lookup.",
+      "refs": [
+        "08B302",
+        "08B33F",
+        "08B373",
+        "08B39A",
+        "08B41F",
+        "08B50D"
+      ]
+    },
+    {
+      "base": "ID $28 direct page, stride $40",
+      "offset": "+$11",
+      "size": 1,
+      "meaning": "Child orientation and attributes. Flight heading uses bit 6.",
+      "refs": [
+        "0899A3",
+        "089A1C",
+        "08B1C8",
+        "08B5CB"
+      ]
+    },
+    {
+      "base": "ID $28 direct page, stride $40",
+      "offset": "+$12",
+      "size": 1,
+      "meaning": "Submission selector six for flight, two for the timed modes, four for a mode-eight child.",
+      "refs": [
+        "08B1F4",
+        "08B255",
+        "08B5B7"
+      ]
+    },
+    {
+      "base": "ID $28 direct page, stride $40",
+      "offset": "+$16",
+      "size": 1,
+      "meaning": "Directory copied from the owner in flight. Timed modes add one, and spawned children copy that result.",
+      "refs": [
+        "089996",
+        "089A10",
+        "08B5C6"
+      ]
+    },
+    {
+      "base": "ID $28 direct page, stride $40",
+      "offset": "+$18",
+      "size": 1,
+      "meaning": "Copied from the parent or set to $70 by the shared timed initializer.",
+      "refs": [
+        "089991",
+        "089A0A",
+        "08B5C1"
+      ]
+    },
+    {
+      "base": "ID $28 direct page, stride $40",
+      "offset": "+$1A",
+      "size": 2,
+      "meaning": "Signed horizontal step. Mode eight sets the high byte by index and the low byte from the shared random draw.",
+      "refs": [
+        "08B1E4",
+        "08B456",
+        "08B463",
+        "08B48A",
+        "08B578",
+        "02D793"
+      ]
+    },
+    {
+      "base": "ID $28 direct page, stride $40",
+      "offset": "+$1C",
+      "size": 2,
+      "meaning": "Signed upward step subtracted from Y during integration.",
+      "refs": [
+        "08B1EA",
+        "08B45B",
+        "08B465",
+        "02D707",
+        "02D7A9"
+      ]
+    },
+    {
+      "base": "ID $28 direct page, stride $40",
+      "offset": "+$1E",
+      "size": 2,
+      "meaning": "Unsigned vertical and horizontal deceleration bytes, in that order. Mode eight writes only the first.",
+      "refs": [
+        "08B469",
+        "02D6FC",
+        "02D70A"
+      ]
+    },
+    {
+      "base": "ID $28 direct page, stride $40",
+      "offset": "+$20",
+      "size": 2,
+      "meaning": "Hitbox word. A timed mode may replace it by a table value. Child contact changes it from $F05A to $F064.",
+      "refs": [
+        "08B1DE",
+        "08B24B",
+        "08B34B",
+        "08B3EE",
+        "08B5E6",
+        "08B498",
+        "08B49C"
+      ]
+    },
+    {
+      "base": "ID $28 direct page, stride $40",
+      "offset": "+$22",
+      "size": 4,
+      "meaning": "Prior integer coordinates copied on the ordinary pass.",
+      "refs": [
+        "80DCAD",
+        "80DCB1"
+      ]
+    },
+    {
+      "base": "ID $28 direct page, stride $40",
+      "offset": "+$26",
+      "size": 1,
+      "meaning": "Contact amount cleared when the child lands. Its overlap can still return a nonzero result.",
+      "refs": [
+        "08B1F8",
+        "08B20D",
+        "08B471",
+        "08B4AF",
+        "04CD6E"
+      ]
+    },
+    {
+      "base": "ID $28 direct page, stride $40",
+      "offset": "+$27",
+      "size": 1,
+      "meaning": "Receiver or contact gate initialized to eight, four or two according to mode.",
+      "refs": [
+        "08B1FA",
+        "08B20F",
+        "08B219",
+        "08B227",
+        "08B473",
+        "04CB33"
+      ]
+    },
+    {
+      "base": "ID $28 direct page, stride $40",
+      "offset": "+$28",
+      "size": 1,
+      "meaning": "Allocator initializes this byte to three before returning success.",
+      "refs": [
+        "02D8FC"
+      ]
+    },
+    {
+      "base": "ID $28 direct page, stride $40",
+      "offset": "+$2B",
+      "size": 1,
+      "meaning": "Terrain contact. Any nonzero value redirects outward flight. In mode eight mask $03 stops horizontal motion and $04 starts the grounded interval.",
+      "refs": [
+        "08B2A1",
+        "08B484",
+        "08B486",
+        "08B48E"
+      ]
+    },
+    {
+      "base": "ID $28 direct page, stride $40",
+      "offset": "+$36",
+      "size": 1,
+      "meaning": "Zero-based wrapping outbound timer, saved column value in modes two and six, or a latch in mode four.",
+      "refs": [
+        "08B200",
+        "08B295",
+        "08B22E",
+        "08B366",
+        "08B377",
+        "08B3AB",
+        "08B425"
+      ]
+    },
+    {
+      "base": "ID $28 direct page, stride $40",
+      "offset": "+$37",
+      "size": 1,
+      "meaning": "Even behavior selector. Only the active table has an entry for eight.",
+      "refs": [
+        "089999",
+        "0899D4",
+        "0899E7",
+        "0899F9",
+        "08B5BC",
+        "08B1AA",
+        "08B264"
+      ]
+    },
+    {
+      "base": "ID $28 direct page, stride $40",
+      "offset": "+$38",
+      "size": 2,
+      "meaning": "Direct-page address of the producing actor for modes zero through six. The return path reads the linked coordinates and sets bit 7 in its +$36.",
+      "refs": [
+        "0899C1",
+        "089A22",
+        "08B551",
+        "08B2D0",
+        "08B2DD"
+      ]
+    },
+    {
+      "base": "ID $28 direct page, stride $40",
+      "offset": "+$3A",
+      "size": 1,
+      "meaning": "Flight countdown, timed-mode delay, or the 180-call grounded lifetime. The lifetime continues through restraint.",
+      "refs": [
+        "08B1C4",
+        "08B259",
+        "08B2B7",
+        "08B35A",
+        "08B4A7",
+        "08B4BE",
+        "08B4F1"
+      ]
+    },
+    {
+      "base": "ID $28 direct page, stride $40",
+      "offset": "+$3B",
+      "size": 1,
+      "meaning": "Flight reload or repeat count in modes two and four. Counts qualifying input samples in mode eight.",
+      "refs": [
+        "08B1C6",
+        "08B25D",
+        "08B306",
+        "08B385",
+        "08B4AD",
+        "08B58A",
+        "08B59A"
+      ]
+    },
+    {
+      "base": "ID $28 direct page, stride $40",
+      "offset": "+$3A",
+      "size": 2,
+      "meaning": "Mode six alone treats the byte pair as one 400-call countdown. Low-byte zero and full-word zero have separate effects.",
+      "refs": [
+        "08B3E9",
+        "08B3FF",
+        "08B403",
+        "08B410"
+      ]
+    },
+    {
+      "base": "ID $28 direct page, stride $40",
+      "offset": "+$3C",
+      "size": 1,
+      "meaning": "Direction, descending spawn index or 30-call input-window counter, according to mode.",
+      "refs": [
+        "08B1D4",
+        "08B539",
+        "08B409",
+        "08B5CE",
+        "08B5EB",
+        "08B4AB",
+        "08B58C"
+      ]
+    },
+    {
+      "base": "WRAM bank $7F",
+      "offset": "$CD90",
+      "size": 4,
+      "meaning": "Saved integer X and Y from $09DD and $09E0. All restrained children share this single pair.",
+      "refs": [
+        "08B4D8",
+        "08B4DF",
+        "08B4FC",
+        "08B503"
+      ]
+    },
+    {
+      "base": "WRAM bank $7F",
+      "offset": "$CD94",
+      "size": 1,
+      "meaning": "Shared initial steering interval. Decremented at mode-zero creation unless already two.",
+      "refs": [
+        "08B1B7",
+        "08B1C0"
+      ]
+    },
+    {
+      "base": "WRAM bank $7F",
+      "offset": "$CD95",
+      "size": 1,
+      "meaning": "Current column value sampled by the parent and copied by the common setup.",
+      "refs": [
+        "0898E9",
+        "08B22A"
+      ]
+    },
+    {
+      "base": "WRAM bank $7F",
+      "offset": "$CD96",
+      "size": 1,
+      "meaning": "Index derived from the parent horizontal position and supplied as the timed child parameter.",
+      "refs": [
+        "0898E0",
+        "089A13"
+      ]
+    },
+    {
+      "base": "WRAM bank $7F",
+      "offset": "$CDA0",
+      "size": 15,
+      "meaning": "Fifteen shared column bytes. A timed child clears its indexed value at creation and may write it back at completion.",
+      "refs": [
+        "08923F",
+        "0898E5",
+        "08B234",
+        "08B320",
+        "08B3AD",
+        "08B427"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$1F54",
+      "size": 1,
+      "meaning": "Parent primary state copied into a global byte. Four aborts all child modes, with different continuation behavior.",
+      "refs": [
+        "089339",
+        "08B273",
+        "08B2E7",
+        "08B329",
+        "08B3BE",
+        "08B430"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$00AD",
+      "size": 1,
+      "meaning": "Any low nibble bit contributes one sample. The same bit can qualify on consecutive reads if the source retains it.",
+      "refs": [
+        "08B583",
+        "08B586"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$0A03",
+      "size": 1,
+      "meaning": "Bit 2 required to enter the restraint phase after contact.",
+      "refs": [
+        "08B4C8",
+        "08B4CB"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$09DD",
+      "size": 2,
+      "meaning": "Player integer X used for the snapshot and later restoration.",
+      "refs": [
+        "08B4D5",
+        "08B500"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$09E0",
+      "size": 2,
+      "meaning": "Player integer Y, restored together with X only while restraint continues.",
+      "refs": [
+        "08B4DC",
+        "08B507"
+      ]
+    },
+    {
+      "base": "Parent direct page",
+      "offset": "+$36",
+      "size": 1,
+      "meaning": "Launch latch incremented without checking allocation success. A returning child sets its high bit.",
+      "refs": [
+        "0894B9",
+        "0894CF",
+        "0894E2",
+        "0894EA",
+        "08B2DD"
+      ]
+    },
+    {
+      "base": "Parent direct page",
+      "offset": "+$3D",
+      "size": 1,
+      "meaning": "First nonzero sample. The second is read from the shared column byte.",
+      "refs": [
+        "0893D8",
+        "0893E4",
+        "0895AF",
+        "0895B4",
+        "0895D1"
+      ]
+    },
+    {
+      "base": "Parent direct page",
+      "offset": "+$39",
+      "size": 1,
+      "meaning": "Four-call polling delay for the transition.",
+      "refs": [
+        "089573",
+        "089590",
+        "089596"
+      ]
+    }
+  ],
+  "pointers": [
+    {
+      "use": "80DC65",
+      "at": "80DC66",
+      "width": 2,
+      "bank": "80",
+      "target": "80DCA9",
+      "meaning": "Normal call with snapshot."
+    },
+    {
+      "use": "80DC89",
+      "at": "80DC8A",
+      "width": 2,
+      "bank": "80",
+      "target": "80DCB3",
+      "meaning": "Restricted call without snapshot."
+    },
+    {
+      "use": "80DCBD",
+      "at": "80F928",
+      "width": 2,
+      "bank": "80",
+      "target": "80FA01",
+      "meaning": "ID $28 uses the word at $F8D8 + $50."
+    },
+    {
+      "use": "80FA01",
+      "at": "80FA02",
+      "width": 3,
+      "bank": "08",
+      "target": "08B199",
+      "meaning": "Three-byte controller operand."
+    },
+    {
+      "use": "08B19B",
+      "at": "08B19E",
+      "width": 2,
+      "bank": "08",
+      "target": "08B1AA",
+      "meaning": "Primary + $00 selects setup."
+    },
+    {
+      "use": "08B19B",
+      "at": "08B1A0",
+      "width": 2,
+      "bank": "08",
+      "target": "08B264",
+      "meaning": "Primary + $02 selects active modes."
+    },
+    {
+      "use": "08B19B",
+      "at": "08B1A2",
+      "width": 2,
+      "bank": "08",
+      "target": "08B516",
+      "meaning": "Primary + $04 selects release."
+    },
+    {
+      "use": "08B19B",
+      "at": "08B1A4",
+      "width": 2,
+      "bank": "08",
+      "target": "08B264",
+      "meaning": "Primary + $06 selects active modes."
+    },
+    {
+      "use": "08B19B",
+      "at": "08B1A6",
+      "width": 2,
+      "bank": "08",
+      "target": "08B264",
+      "meaning": "Primary + $08 selects active modes."
+    },
+    {
+      "use": "08B19B",
+      "at": "08B1A8",
+      "width": 2,
+      "bank": "08",
+      "target": "08B264",
+      "meaning": "Primary + $0A selects active modes."
+    },
+    {
+      "use": "08B1AC",
+      "at": "08B1AF",
+      "width": 2,
+      "bank": "08",
+      "target": "08B1B7",
+      "meaning": "Setup mode + $00 selects flight."
+    },
+    {
+      "use": "08B1AC",
+      "at": "08B1B1",
+      "width": 2,
+      "bank": "08",
+      "target": "08B208",
+      "meaning": "Setup mode + $02 selects timed mode two."
+    },
+    {
+      "use": "08B1AC",
+      "at": "08B1B3",
+      "width": 2,
+      "bank": "08",
+      "target": "08B212",
+      "meaning": "Setup mode + $04 selects timed mode four."
+    },
+    {
+      "use": "08B1AC",
+      "at": "08B1B5",
+      "width": 2,
+      "bank": "08",
+      "target": "08B21C",
+      "meaning": "Setup mode + $06 selects timed mode six."
+    },
+    {
+      "use": "08B266",
+      "at": "08B269",
+      "width": 2,
+      "bank": "08",
+      "target": "08B273",
+      "meaning": "Active mode + $00 selects flight and return."
+    },
+    {
+      "use": "08B266",
+      "at": "08B26B",
+      "width": 2,
+      "bank": "08",
+      "target": "08B2E7",
+      "meaning": "Active mode + $02 selects repeated delay."
+    },
+    {
+      "use": "08B266",
+      "at": "08B26D",
+      "width": 2,
+      "bank": "08",
+      "target": "08B329",
+      "meaning": "Active mode + $04 selects latched interval."
+    },
+    {
+      "use": "08B266",
+      "at": "08B26F",
+      "width": 2,
+      "bank": "08",
+      "target": "08B3BE",
+      "meaning": "Active mode + $06 selects child producer."
+    },
+    {
+      "use": "08B266",
+      "at": "08B271",
+      "width": 2,
+      "bank": "08",
+      "target": "08B430",
+      "meaning": "Active mode + $08 selects restraint child."
+    },
+    {
+      "use": "08B282",
+      "at": "08B291",
+      "width": 2,
+      "bank": "08",
+      "target": "08B295",
+      "meaning": "Flight phase + $00 selects outward."
+    },
+    {
+      "use": "08B282",
+      "at": "08B293",
+      "width": 2,
+      "bank": "08",
+      "target": "08B2BF",
+      "meaning": "Flight phase + $02 selects return."
+    },
+    {
+      "use": "08B33C",
+      "at": "08B354",
+      "width": 2,
+      "bank": "08",
+      "target": "08B35A",
+      "meaning": "Mode four phase + $00 selects delay."
+    },
+    {
+      "use": "08B33C",
+      "at": "08B356",
+      "width": 2,
+      "bank": "08",
+      "target": "08B36F",
+      "meaning": "Mode four phase + $02 selects sustain."
+    },
+    {
+      "use": "08B33C",
+      "at": "08B358",
+      "width": 2,
+      "bank": "08",
+      "target": "08B39A",
+      "meaning": "Mode four phase + $04 selects end marker."
+    },
+    {
+      "use": "08B3CF",
+      "at": "08B3DE",
+      "width": 2,
+      "bank": "08",
+      "target": "08B3E4",
+      "meaning": "Mode six phase + $00 selects initial timer."
+    },
+    {
+      "use": "08B3CF",
+      "at": "08B3E0",
+      "width": 2,
+      "bank": "08",
+      "target": "08B3FD",
+      "meaning": "Mode six phase + $02 selects countdown."
+    },
+    {
+      "use": "08B3CF",
+      "at": "08B3E2",
+      "width": 2,
+      "bank": "08",
+      "target": "08B41F",
+      "meaning": "Mode six phase + $04 selects end marker."
+    },
+    {
+      "use": "08B43C",
+      "at": "08B447",
+      "width": 2,
+      "bank": "08",
+      "target": "08B451",
+      "meaning": "Mode eight phase + $00 selects setup."
+    },
+    {
+      "use": "08B43C",
+      "at": "08B449",
+      "width": 2,
+      "bank": "08",
+      "target": "08B47C",
+      "meaning": "Mode eight phase + $02 selects move."
+    },
+    {
+      "use": "08B43C",
+      "at": "08B44B",
+      "width": 2,
+      "bank": "08",
+      "target": "08B4BE",
+      "meaning": "Mode eight phase + $04 selects contact."
+    },
+    {
+      "use": "08B43C",
+      "at": "08B44D",
+      "width": 2,
+      "bank": "08",
+      "target": "08B4F1",
+      "meaning": "Mode eight phase + $06 selects restraint."
+    },
+    {
+      "use": "08B43C",
+      "at": "08B44F",
+      "width": 2,
+      "bank": "08",
+      "target": "08B50D",
+      "meaning": "Mode eight phase + $08 selects finish."
+    },
+    {
+      "use": "80DD24",
+      "at": "80FAE5",
+      "width": 2,
+      "bank": "80",
+      "target": "80FCCE",
+      "meaning": "Type 3 ID $5B parent slot, separate from the child pool."
+    },
+    {
+      "use": "0891F4",
+      "at": "0891F7",
+      "width": 2,
+      "bank": "08",
+      "target": "089226",
+      "meaning": "Parent setup offset zero."
+    },
+    {
+      "use": "0891F4",
+      "at": "0891F9",
+      "width": 2,
+      "bank": "08",
+      "target": "0892F6",
+      "meaning": "Active parent state two, child selector at $089300."
+    },
+    {
+      "use": "089228",
+      "at": "08922B",
+      "width": 2,
+      "bank": "08",
+      "target": "089231",
+      "meaning": "Setup offset zero."
+    },
+    {
+      "use": "089300",
+      "at": "089350",
+      "width": 2,
+      "bank": "08",
+      "target": "089393",
+      "meaning": "Parent action two includes column sampling."
+    },
+    {
+      "use": "089300",
+      "at": "089358",
+      "width": 2,
+      "bank": "08",
+      "target": "089483",
+      "meaning": "Parent action $0A attempts the returning mode."
+    },
+    {
+      "use": "089300",
+      "at": "08935C",
+      "width": 2,
+      "bank": "08",
+      "target": "089565",
+      "meaning": "Parent action $0E compares samples."
+    },
+    {
+      "use": "089300",
+      "at": "08935E",
+      "width": 2,
+      "bank": "08",
+      "target": "0895DA",
+      "meaning": "Action $10 reuses the selection path."
+    },
+    {
+      "use": "089485",
+      "at": "089488",
+      "width": 2,
+      "bank": "08",
+      "target": "089490",
+      "meaning": "Parent launch preparation reaches $94B5."
+    },
+    {
+      "use": "089485",
+      "at": "08948A",
+      "width": 2,
+      "bank": "08",
+      "target": "0894C2",
+      "meaning": "Parent offset two waits for the launch marker."
+    },
+    {
+      "use": "089485",
+      "at": "08948C",
+      "width": 2,
+      "bank": "08",
+      "target": "0894E2",
+      "meaning": "Parent offset four waits for return."
+    },
+    {
+      "use": "80DC92",
+      "at": "80DC93",
+      "bank": "02",
+      "target": "02D636",
+      "width": 3,
+      "meaning": "Refresh position submission."
+    },
+    {
+      "use": "089981",
+      "at": "089982",
+      "bank": "02",
+      "target": "02D8DE",
+      "width": 3,
+      "meaning": "Request an empty projectile record."
+    },
+    {
+      "use": "0899C9",
+      "at": "0899CA",
+      "bank": "02",
+      "target": "02D8DE",
+      "width": 3,
+      "meaning": "Request an empty projectile record."
+    },
+    {
+      "use": "0899CF",
+      "at": "0899D0",
+      "bank": "08",
+      "target": "0899FE",
+      "width": 2,
+      "meaning": "Initialize the timed child."
+    },
+    {
+      "use": "0899DC",
+      "at": "0899DD",
+      "bank": "02",
+      "target": "02D8DE",
+      "width": 3,
+      "meaning": "Request an empty projectile record."
+    },
+    {
+      "use": "0899E2",
+      "at": "0899E3",
+      "bank": "08",
+      "target": "0899FE",
+      "width": 2,
+      "meaning": "Initialize the timed child."
+    },
+    {
+      "use": "0899EE",
+      "at": "0899EF",
+      "bank": "02",
+      "target": "02D8DE",
+      "width": 3,
+      "meaning": "Request an empty projectile record."
+    },
+    {
+      "use": "0899F4",
+      "at": "0899F5",
+      "bank": "08",
+      "target": "0899FE",
+      "width": 2,
+      "meaning": "Initialize the timed child."
+    },
+    {
+      "use": "08B204",
+      "at": "08B205",
+      "bank": "04",
+      "target": "04B967",
+      "width": 3,
+      "meaning": "Select control eight and return via the shared service."
+    },
+    {
+      "use": "08B208",
+      "at": "08B209",
+      "bank": "08",
+      "target": "08B22A",
+      "width": 2,
+      "meaning": "Initialize a shared column and set both contact bytes to four."
+    },
+    {
+      "use": "08B212",
+      "at": "08B213",
+      "bank": "08",
+      "target": "08B22A",
+      "width": 2,
+      "meaning": "The repeated setup is a separate table target."
+    },
+    {
+      "use": "08B21C",
+      "at": "08B21D",
+      "bank": "08",
+      "target": "08B22A",
+      "width": 2,
+      "meaning": "JSR to 08B22A from 08B21C."
+    },
+    {
+      "use": "08B27C",
+      "at": "08B27D",
+      "bank": "04",
+      "target": "04D6E0",
+      "width": 3,
+      "meaning": "On abort schedule release and tail-call the centered effect request."
+    },
+    {
+      "use": "08B285",
+      "at": "08B286",
+      "bank": "04",
+      "target": "04CB31",
+      "width": 3,
+      "meaning": "Run contact, refresh and control advancement in that order, including after a return overlap."
+    },
+    {
+      "use": "08B289",
+      "at": "08B28A",
+      "bank": "02",
+      "target": "02D636",
+      "width": 3,
+      "meaning": "Refresh position submission."
+    },
+    {
+      "use": "08B28D",
+      "at": "08B28E",
+      "bank": "04",
+      "target": "04B94A",
+      "width": 3,
+      "meaning": "Advance the current control."
+    },
+    {
+      "use": "08B299",
+      "at": "08B29A",
+      "bank": "02",
+      "target": "02D78E",
+      "width": 3,
+      "meaning": "Integrate the two velocity words."
+    },
+    {
+      "use": "08B29D",
+      "at": "08B29E",
+      "bank": "04",
+      "target": "04C0F7",
+      "width": 3,
+      "meaning": "Resolve terrain flags."
+    },
+    {
+      "use": "08B2A5",
+      "at": "08B2A6",
+      "bank": "04",
+      "target": "04CC5C",
+      "width": 3,
+      "meaning": "The preceding terrain helper restores byte indexes but does not establish a full linked address here. Treat carry as a trigger only."
+    },
+    {
+      "use": "08B2AB",
+      "at": "08B2AC",
+      "bank": "08",
+      "target": "08B54F",
+      "width": 2,
+      "meaning": "JSR to 08B54F from 08B2AB."
+    },
+    {
+      "use": "08B2BB",
+      "at": "08B2BC",
+      "bank": "08",
+      "target": "08B51A",
+      "width": 2,
+      "meaning": "JSR to 08B51A from 08B2BB."
+    },
+    {
+      "use": "08B2C7",
+      "at": "08B2C8",
+      "bank": "08",
+      "target": "08B54F",
+      "width": 2,
+      "meaning": "JSR to 08B54F from 08B2C7."
+    },
+    {
+      "use": "08B2CA",
+      "at": "08B2CB",
+      "bank": "02",
+      "target": "02D78E",
+      "width": 3,
+      "meaning": "Integrate the two velocity words."
+    },
+    {
+      "use": "08B2D2",
+      "at": "08B2D3",
+      "bank": "04",
+      "target": "04CC5C",
+      "width": 3,
+      "meaning": "Compare rectangle descriptors."
+    },
+    {
+      "use": "08B2FD",
+      "at": "08B2FE",
+      "bank": "04",
+      "target": "04B967",
+      "width": 3,
+      "meaning": "Select a control by the byte in A."
+    },
+    {
+      "use": "08B310",
+      "at": "08B311",
+      "bank": "02",
+      "target": "02D636",
+      "width": 3,
+      "meaning": "Refresh position submission."
+    },
+    {
+      "use": "08B314",
+      "at": "08B315",
+      "bank": "04",
+      "target": "04CB31",
+      "width": 3,
+      "meaning": "Test current contact eligibility."
+    },
+    {
+      "use": "08B318",
+      "at": "08B319",
+      "bank": "04",
+      "target": "04B94A",
+      "width": 3,
+      "meaning": "Advance the current control."
+    },
+    {
+      "use": "08B336",
+      "at": "08B337",
+      "bank": "04",
+      "target": "04B967",
+      "width": 3,
+      "meaning": "Select a control by the byte in A."
+    },
+    {
+      "use": "08B34F",
+      "at": "08B350",
+      "bank": "04",
+      "target": "04CB31",
+      "width": 3,
+      "meaning": "Only a nonzero nibble reaches this call."
+    },
+    {
+      "use": "08B36A",
+      "at": "08B36B",
+      "bank": "04",
+      "target": "04B967",
+      "width": 3,
+      "meaning": "Select a control by the byte in A."
+    },
+    {
+      "use": "08B37B",
+      "at": "08B37C",
+      "bank": "04",
+      "target": "04B967",
+      "width": 3,
+      "meaning": "Select a control by the byte in A."
+    },
+    {
+      "use": "08B38D",
+      "at": "08B38E",
+      "bank": "04",
+      "target": "04B967",
+      "width": 3,
+      "meaning": "Select a control by the byte in A."
+    },
+    {
+      "use": "08B391",
+      "at": "08B392",
+      "bank": "02",
+      "target": "02D636",
+      "width": 3,
+      "meaning": "Refresh and advance every call."
+    },
+    {
+      "use": "08B395",
+      "at": "08B396",
+      "bank": "04",
+      "target": "04B94A",
+      "width": 3,
+      "meaning": "Advance the current control."
+    },
+    {
+      "use": "08B3B5",
+      "at": "08B3B6",
+      "bank": "02",
+      "target": "02D636",
+      "width": 3,
+      "meaning": "Refresh and advance even when completion just selected state four."
+    },
+    {
+      "use": "08B3B9",
+      "at": "08B3BA",
+      "bank": "04",
+      "target": "04B94A",
+      "width": 3,
+      "meaning": "Advance the current control."
+    },
+    {
+      "use": "08B3C9",
+      "at": "08B3CA",
+      "bank": "04",
+      "target": "04B967",
+      "width": 3,
+      "meaning": "Select a control by the byte in A."
+    },
+    {
+      "use": "08B3D2",
+      "at": "08B3D3",
+      "bank": "04",
+      "target": "04CB31",
+      "width": 3,
+      "meaning": "Test current contact eligibility."
+    },
+    {
+      "use": "08B3D6",
+      "at": "08B3D7",
+      "bank": "02",
+      "target": "02D636",
+      "width": 3,
+      "meaning": "Refresh position submission."
+    },
+    {
+      "use": "08B3DA",
+      "at": "08B3DB",
+      "bank": "04",
+      "target": "04B94A",
+      "width": 3,
+      "meaning": "Advance the current control."
+    },
+    {
+      "use": "08B3F8",
+      "at": "08B3F9",
+      "bank": "04",
+      "target": "04B967",
+      "width": 3,
+      "meaning": "Select a control by the byte in A."
+    },
+    {
+      "use": "08B40B",
+      "at": "08B40C",
+      "bank": "08",
+      "target": "08B5A0",
+      "width": 2,
+      "meaning": "Attempt indices 3, 2, 1 and 0 before testing the full word."
+    },
+    {
+      "use": "08B41A",
+      "at": "08B41B",
+      "bank": "04",
+      "target": "04B967",
+      "width": 3,
+      "meaning": "Select a control by the byte in A."
+    },
+    {
+      "use": "08B43F",
+      "at": "08B440",
+      "bank": "02",
+      "target": "02D636",
+      "width": 3,
+      "meaning": "Refresh position submission."
+    },
+    {
+      "use": "08B443",
+      "at": "08B444",
+      "bank": "04",
+      "target": "04B94A",
+      "width": 3,
+      "meaning": "Advance the current control."
+    },
+    {
+      "use": "08B45D",
+      "at": "08B45E",
+      "bank": "04",
+      "target": "04BE35",
+      "width": 3,
+      "meaning": "JSL to 04BE35 from 08B45D."
+    },
+    {
+      "use": "08B477",
+      "at": "08B478",
+      "bank": "04",
+      "target": "04B967",
+      "width": 3,
+      "meaning": "Select a control by the byte in A."
+    },
+    {
+      "use": "08B47C",
+      "at": "08B47D",
+      "bank": "02",
+      "target": "02D6F8",
+      "width": 3,
+      "meaning": "JSL to 02D6F8 from 08B47C."
+    },
+    {
+      "use": "08B480",
+      "at": "08B481",
+      "bank": "04",
+      "target": "04C0F7",
+      "width": 3,
+      "meaning": "Resolve terrain flags."
+    },
+    {
+      "use": "08B4B5",
+      "at": "08B4B6",
+      "bank": "04",
+      "target": "04B967",
+      "width": 3,
+      "meaning": "Select a control by the byte in A."
+    },
+    {
+      "use": "08B4B9",
+      "at": "08B4BA",
+      "bank": "04",
+      "target": "04CB31",
+      "width": 3,
+      "meaning": "This call is also reached from the next phase after a failed condition."
+    },
+    {
+      "use": "08B4C2",
+      "at": "08B4C3",
+      "bank": "04",
+      "target": "04CB31",
+      "width": 3,
+      "meaning": "Test current contact eligibility."
+    },
+    {
+      "use": "08B4EC",
+      "at": "08B4ED",
+      "bank": "04",
+      "target": "04B967",
+      "width": 3,
+      "meaning": "Select a control by the byte in A."
+    },
+    {
+      "use": "08B4F5",
+      "at": "08B4F6",
+      "bank": "08",
+      "target": "08B583",
+      "width": 2,
+      "meaning": "JSR to 08B583 from 08B4F5."
+    },
+    {
+      "use": "08B516",
+      "at": "08B517",
+      "bank": "02",
+      "target": "02D933",
+      "width": 3,
+      "meaning": "Tail-call the four-word clear service."
+    },
+    {
+      "use": "08B51E",
+      "at": "08B51F",
+      "bank": "04",
+      "target": "04D308",
+      "width": 3,
+      "meaning": "Use current projectile coordinates and the player words."
+    },
+    {
+      "use": "08B535",
+      "at": "08B536",
+      "bank": "02",
+      "target": "02E11F",
+      "width": 3,
+      "meaning": "Use the target in absolute $0000 and the old heading in $0002. The helper returns a five-bit result."
+    },
+    {
+      "use": "08B569",
+      "at": "08B56A",
+      "bank": "04",
+      "target": "04D323",
+      "width": 3,
+      "meaning": "The direction helper restores the input widths. Keep the low byte after SEP."
+    },
+    {
+      "use": "08B5A2",
+      "at": "08B5A3",
+      "bank": "02",
+      "target": "02D8DE",
+      "width": 3,
+      "meaning": "Request an empty projectile record."
+    },
+    {
+      "use": "80FCCE",
+      "at": "80FCCF",
+      "bank": "08",
+      "target": "0891F2",
+      "width": 3,
+      "meaning": "The parent has its own controller in bank $08."
+    },
+    {
+      "use": "089255",
+      "at": "089256",
+      "bank": "04",
+      "target": "04D1CA",
+      "width": 3,
+      "meaning": "JSL to 04D1CA from 089255."
+    },
+    {
+      "use": "089303",
+      "at": "089304",
+      "bank": "04",
+      "target": "04CB74",
+      "width": 3,
+      "meaning": "JSL to 04CB74 from 089303."
+    },
+    {
+      "use": "08930F",
+      "at": "089310",
+      "bank": "04",
+      "target": "04CB31",
+      "width": 3,
+      "meaning": "Test current contact eligibility."
+    },
+    {
+      "use": "089317",
+      "at": "089318",
+      "bank": "01",
+      "target": "018000",
+      "width": 3,
+      "meaning": "Issue control $21 before updating the actor fields."
+    },
+    {
+      "use": "089333",
+      "at": "089334",
+      "bank": "04",
+      "target": "04D1CA",
+      "width": 3,
+      "meaning": "JSL to 04D1CA from 089333."
+    },
+    {
+      "use": "089346",
+      "at": "089347",
+      "bank": "02",
+      "target": "02D636",
+      "width": 3,
+      "meaning": "Submit and advance after publishing the three state bytes."
+    },
+    {
+      "use": "08934A",
+      "at": "08934B",
+      "bank": "04",
+      "target": "04B94A",
+      "width": 3,
+      "meaning": "Advance the current control."
+    },
+    {
+      "use": "0893B0",
+      "at": "0893B1",
+      "bank": "04",
+      "target": "04C0F7",
+      "width": 3,
+      "meaning": "Resolve terrain flags."
+    },
+    {
+      "use": "0893CD",
+      "at": "0893CE",
+      "bank": "08",
+      "target": "089930",
+      "width": 2,
+      "meaning": "JMP to 089930 from 0893CD."
+    },
+    {
+      "use": "0893D3",
+      "at": "0893D4",
+      "bank": "08",
+      "target": "0898C1",
+      "width": 2,
+      "meaning": "JSR to 0898C1 from 0893D3."
+    },
+    {
+      "use": "0893EA",
+      "at": "0893EB",
+      "bank": "08",
+      "target": "0898EE",
+      "width": 2,
+      "meaning": "JSR to 0898EE from 0893EA."
+    },
+    {
+      "use": "0893EF",
+      "at": "0893F0",
+      "bank": "04",
+      "target": "04B967",
+      "width": 3,
+      "meaning": "Select a control by the byte in A."
+    },
+    {
+      "use": "0894BD",
+      "at": "0894BE",
+      "bank": "04",
+      "target": "04B967",
+      "width": 3,
+      "meaning": "Select control four."
+    },
+    {
+      "use": "0894CC",
+      "at": "0894CD",
+      "bank": "08",
+      "target": "08997F",
+      "width": 2,
+      "meaning": "JSR to 08997F from 0894CC."
+    },
+    {
+      "use": "0894DD",
+      "at": "0894DE",
+      "bank": "04",
+      "target": "04B967",
+      "width": 3,
+      "meaning": "Select a control by the byte in A."
+    },
+    {
+      "use": "0894EE",
+      "at": "0894EF",
+      "bank": "04",
+      "target": "04B967",
+      "width": 3,
+      "meaning": "Select a control by the byte in A."
+    },
+    {
+      "use": "08958B",
+      "at": "08958C",
+      "bank": "04",
+      "target": "04B967",
+      "width": 3,
+      "meaning": "The poll begins on a later call."
+    },
+    {
+      "use": "0895A3",
+      "at": "0895A4",
+      "bank": "02",
+      "target": "02E016",
+      "width": 3,
+      "meaning": "Carry survives SEP #$30. Set means the transition has not finished."
+    },
+    {
+      "use": "0895BE",
+      "at": "0895BF",
+      "bank": "08",
+      "target": "0899EC",
+      "width": 2,
+      "meaning": "JSR to 0899EC from 0895BE."
+    },
+    {
+      "use": "0895C3",
+      "at": "0895C4",
+      "bank": "08",
+      "target": "0899C7",
+      "width": 2,
+      "meaning": "Call its own wrapper."
+    },
+    {
+      "use": "0895C8",
+      "at": "0895C9",
+      "bank": "08",
+      "target": "0899DA",
+      "width": 2,
+      "meaning": "Mode four falls through."
+    },
+    {
+      "use": "0895D5",
+      "at": "0895D6",
+      "bank": "04",
+      "target": "04B967",
+      "width": 3,
+      "meaning": "Select a control by the byte in A."
+    },
+    {
+      "use": "0895DA",
+      "at": "0895DB",
+      "bank": "08",
+      "target": "089565",
+      "width": 2,
+      "meaning": "Action $10 reuses the action $0E routine."
+    },
+    {
+      "use": "0895E1",
+      "at": "0895E2",
+      "bank": "04",
+      "target": "04D0C0",
+      "width": 3,
+      "meaning": "JSL to 04D0C0 from 0895E1."
+    },
+    {
+      "use": "0892F6",
+      "at": "0892F7",
+      "bank": "04",
+      "target": "04D8D5",
+      "width": 3,
+      "meaning": "Call two preparation services before using the action selector."
+    },
+    {
+      "use": "0892FA",
+      "at": "0892FB",
+      "bank": "02",
+      "target": "02DF64",
+      "width": 3,
+      "meaning": "Second parent preparation service."
+    },
+    {
+      "use": "089393",
+      "at": "089394",
+      "bank": "02",
+      "target": "02D78E",
+      "width": 3,
+      "meaning": "Integrate the two velocity words."
+    },
+    {
+      "use": "0893A8",
+      "at": "0893A9",
+      "bank": "04",
+      "target": "04CC5C",
+      "width": 3,
+      "meaning": "The parent supplies $09D8 in word X here."
+    },
+    {
+      "use": "0893D0",
+      "at": "0893D1",
+      "bank": "08",
+      "target": "08987F",
+      "width": 2,
+      "meaning": "Leave the sampling path."
+    },
+    {
+      "use": "089490",
+      "at": "089491",
+      "bank": "02",
+      "target": "02E13F",
+      "width": 3,
+      "meaning": "JSL to 02E13F from 089490."
+    },
+    {
+      "use": "089496",
+      "at": "089497",
+      "bank": "02",
+      "target": "02DA99",
+      "width": 3,
+      "meaning": "JSL to 02DA99 from 089496."
+    },
+    {
+      "use": "08949C",
+      "at": "08949D",
+      "bank": "02",
+      "target": "02DAB8",
+      "width": 3,
+      "meaning": "JSL to 02DAB8 from 08949C."
+    },
+    {
+      "use": "0894A2",
+      "at": "0894A3",
+      "bank": "02",
+      "target": "02D78E",
+      "width": 3,
+      "meaning": "Integrate the two velocity words."
+    },
+    {
+      "use": "0894A6",
+      "at": "0894A7",
+      "bank": "04",
+      "target": "04C0F7",
+      "width": 3,
+      "meaning": "Resolve terrain flags."
+    },
+    {
+      "use": "04CB37",
+      "at": "04CB38",
+      "bank": "04",
+      "target": "04CBBF",
+      "width": 2,
+      "meaning": "JMP to 04CBBF from 04CB37."
+    },
+    {
+      "use": "04CB50",
+      "at": "04CB51",
+      "bank": "04",
+      "target": "04CC5C",
+      "width": 3,
+      "meaning": "Compare rectangle descriptors."
+    },
+    {
+      "use": "04CB56",
+      "at": "04CB57",
+      "bank": "04",
+      "target": "04CD6A",
+      "width": 2,
+      "meaning": "JMP to 04CD6A from 04CB56."
+    },
+    {
+      "use": "04CB66",
+      "at": "04CB67",
+      "bank": "04",
+      "target": "04CC5C",
+      "width": 3,
+      "meaning": "Compare rectangle descriptors."
+    },
+    {
+      "use": "04CB6C",
+      "at": "04CB6D",
+      "bank": "04",
+      "target": "04CE8F",
+      "width": 2,
+      "meaning": "JMP to 04CE8F from 04CB6C."
+    }
+  ],
+  "gaps": [
+    "The XSharp boss index marks the $5B identity as a candidate. Keep the measured table mapping separate from that name. A failed mode-zero allocation still advances the parent latch, but the complete parent recovery path was not established.",
+    "Bounds on table indices, competing slot use, changes to shared coordinates and external receiver overrides require runtime evidence. Durations below count admitted updates.",
+    "DB-relative interpretations assume the X3 actor data bank $06. There the fifteen initial values cycle through 1, 2, 3. The X positions run from $0A20 through $0BE0 in steps of 32. Runtime DB is independent of the $08 program bank.",
+    "At $08:B2A5 no wide linked address is explicitly loaded for the rectangle helper. The outbound carry trigger is established, its counterpart is unresolved. The later return comparison at $08:B2D2 explicitly loads the parent word."
+  ]
+}

@@ -1,0 +1,1523 @@
+{
+  "id": "x3-pool-f49b-06",
+  "game": "X3",
+  "title": "Horizontal hatch, vertical travel and stage-dependent release",
+  "summary": "The USA X3 type zero ID $06 reaches $01:DCC7 through $80:F4E6. Two native placements use this route. Stage $01 index 124 at $3C:D508, position (8135,2040) uses parameter $00, while stage $0D index 17 at $3C:FB6D, position (1911,2760) uses $82. Contact clears multiple pools, including the active item itself. The controller immediately reconstructs its own header as $FF,$04. It then survives the restricted scan with the saved velocity, original Y and sequence cursor intact. On stage $01 the same six opening cells are written twice, once on contact and again at the sequence marker. The player then descends toward camera target 2048. Stage $0D bypasses both writes and the opening wait, ascends toward camera target 2560 and closes only three cells. The movement step precedes each camera equality test, even if the camera was already at its target. The final animation marker releases six gates and restores Y speed before the optional stage $0D wait on player bit 2.",
+  "sources": [
+    "MegaEDXCore/MegaEDX/BossDoorMaps.cs",
+    "XSharp/Engine/Entities/Objects/BossDoor.cs",
+    "tools/levels/test_native_boss_doors.py",
+    "docs/parity/native-code/x3/x3-boss-door.md",
+    "docs/parity/native-code/x3/x3-service-04b6d0.md",
+    "docs/parity/native-code/x3/x3-service-04d4c9.md",
+    "docs/parity/native-code/x3/x3-service-01802b.md",
+    "MegaEDXCore/Research/mmx3-room-doors.json",
+    "XSharp.LevelSandbox/Assets/Levels/X3/01.xlevel",
+    "XSharp.LevelSandbox/Assets/Levels/X3/13.xlevel"
+  ],
+  "gaps": [
+    "The USA image, both native event lists and the two package entity lists were inspected statically. Neither package contains a boss_door entity at the corresponding hatch origin. The stage $01 native record also has flag value 4. Actual activation, camera timing and player state at entry still require a trace.",
+    "BossDoorMaps.ReadBossDoorMaps recognizes the X2 ID $06 hatch and X3 ID $11 room doors. BossDoor.FloorPanel is specific to X2 stage zero. The horizontal hatch regression covers X2. The X3 room-door symbol catalog also registered in HunterBaseStudio covers the 25 ID $11 doors. These paths do not establish coverage for the two X3 ID $06 hatches.",
+    "DBR $06 follows startup and the checked descriptor and patch records. This review does not prove every intermediate bank restore. The program bank independently selects the two indexed dispatch tables. The table bases in ADC immediates are part of calculated addresses.",
+    "There is no local timeout for contact, either marker, camera equality or the final player bit. This review does not measure rendered timing, prove the gates are eventually satisfied, decode driver data or identify every downstream player-state effect."
+  ],
+  "blocks": [
+    {
+      "at": "80DAF0",
+      "count": 12,
+      "m": 8,
+      "x": 8,
+      "role": "Cache the normal coordinates and dispatch under the item program bank.",
+      "notes": {
+        "80DAF4": "Snapshot the X word only on the normal call.",
+        "80DAF8": "Save the Y word at +$24.",
+        "80DAFA": "The restricted scan joins here and leaves both snapshots unchanged.",
+        "80DAFE": "Clear bit 7 before calling this controller.",
+        "80DB02": "Scale the family-local selector by two as a byte.",
+        "80DB04": "Program bank $80 supplies the indexed word and its target."
+      }
+    },
+    {
+      "at": "80F4E6",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Short bridge for type zero ID $06.",
+      "notes": {
+        "80F4E6": "Enter the six-way controller in bank $01 with the slot still in D.",
+        "80F4EA": "Return to the scanner after the long return at $01:DCCC."
+      }
+    },
+    {
+      "at": "01DCC7",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Use the state directly as a byte offset.",
+      "notes": {
+        "01DCC7": "No selector bounds check or doubling here.",
+        "01DCC9": "A local handler returns by RTS to the common RTL."
+      }
+    },
+    {
+      "at": "01DCD9",
+      "count": 20,
+      "m": 8,
+      "x": 8,
+      "role": "Set up an contact trigger at the placed Y coordinate.",
+      "notes": {
+        "01DCDB": "Schedule contact testing on the next dispatch.",
+        "01DCDD": "Read the runtime entry at resource index $38.",
+        "01DCE7": "Force attribute bit 5 alongside the paired runtime flags.",
+        "01DCED": "Write four to the companion attribute byte.",
+        "01DCF3": "Keep the initial world Y even when the controller later changes +$08.",
+        "01DCF8": "Keep a 16-bit contact descriptor address.",
+        "01DCFE": "Select group $1B.",
+        "01DD02": "Initialize sequence two once. The contact wait below does not step it."
+      }
+    },
+    {
+      "at": "01DD07",
+      "count": 10,
+      "m": 8,
+      "x": 8,
+      "role": "Reject the player-state exception before testing contact.",
+      "notes": {
+        "01DD0A": "Zero at $0A08 is sufficient for the overlap call.",
+        "01DD0F": "Nonzero at $0A08 with zero at $0A43 skips the trigger.",
+        "01DD13": "Use 16-bit X for the player direct page.",
+        "01DD16": "Test this slot against the player at $09D8.",
+        "01DD1C": "Only carry set enters the transition."
+      }
+    },
+    {
+      "at": "01DD1F",
+      "count": 36,
+      "m": 8,
+      "x": 8,
+      "role": "Seize the transition and choose the first visible branch.",
+      "notes": {
+        "01DD1F": "Enter the shared player preparation path before taking the velocity snapshot.",
+        "01DD28": "Store the player vertical velocity word.",
+        "01DD2C": "Refresh the player palette with both registers wide.",
+        "01DD34": "Set player +$0E bit zero without clobbering the other bits.",
+        "01DD37": "Write one to six consecutive global gates through $1F2A.",
+        "01DD40": "Restrict this controller's own scan.",
+        "01DD49": "Clear the fifteen enemy slot headers and associated status words.",
+        "01DD4D": "Clear eight enemy projectile headers and flags.",
+        "01DD51": "Clear all sixteen item headers, including this one. The anchor and contact descriptor survive.",
+        "01DD55": "Run the additional selective reset, including the nine $10D8 records.",
+        "01DD5B": "Negative activation ensures execution on the restricted pass.",
+        "01DD5F": "Arm the opening test.",
+        "01DD66": "Stage $0D skips both the initial patch and the visibility call.",
+        "01DD68": "Apply the first map change.",
+        "01DD6B": "Refresh visibility without advancing the sequence.",
+        "01DD73": "Send the first driver command.",
+        "01DD79": "Send the second driver command.",
+        "01DD7F": "Issue the common transition request and return."
+      }
+    },
+    {
+      "at": "01DD84",
+      "count": 8,
+      "m": 8,
+      "x": 8,
+      "role": "Await the opening marker on stages other than $0D.",
+      "notes": {
+        "01DD89": "Stage $0D bypasses this animation gate.",
+        "01DD8B": "Advance first, then check +$0F in this same update.",
+        "01DD91": "Bit 7 set skips the visibility refresh.",
+        "01DD93": "Refresh until the marker is present."
+      }
+    },
+    {
+      "at": "01DD98",
+      "count": 13,
+      "m": 8,
+      "x": 8,
+      "role": "Start downward travel.",
+      "notes": {
+        "01DD98": "Change the map a second time before the move.",
+        "01DD9D": "Select state six.",
+        "01DDA4": "Set player Y velocity to -$00C0 in Q8 units. The integrator subtracts it.",
+        "01DDAA": "Add eight pixels to the saved Y.",
+        "01DDAD": "Write the same camera Y target to both limits.",
+        "01DDB5": "Defer the first integration until state six."
+      }
+    },
+    {
+      "at": "01DDB7",
+      "count": 10,
+      "m": 8,
+      "x": 8,
+      "role": "Stage $0D starts upward travel.",
+      "notes": {
+        "01DDB9": "Enter the same motion state immediately.",
+        "01DDC0": "Use +$00C0 for the opposite vertical direction.",
+        "01DDC6": "Both limits become the fixed coordinate $0A00."
+      }
+    },
+    {
+      "at": "01DDCF",
+      "count": 24,
+      "m": 8,
+      "x": 8,
+      "role": "Move first, then compare the exact camera Y coordinate.",
+      "notes": {
+        "01DDD3": "Switch D to the player for just one call.",
+        "01DDD4": "Integrate the player's Y displacement.",
+        "01DDD8": "Restore the event slot before reading its saved position.",
+        "01DDDE": "Compare whole coordinates. A crossing alone does not satisfy this test.",
+        "01DDE3": "Unequal skips all sequence changes.",
+        "01DDE7": "Start sequence three.",
+        "01DDED": "Arm the closing wait.",
+        "01DDF4": "Narrow the stage word to its low byte.",
+        "01DDFA": "The special branch keeps the original Y.",
+        "01DDFF": "Add sixteen to the original event Y on the normal path.",
+        "01DE04": "Keep the 16-bit accumulator until the join."
+      }
+    },
+    {
+      "at": "01DE06",
+      "count": 2,
+      "m": 16,
+      "x": 8,
+      "role": "Restore the placed Y on stage $0D.",
+      "notes": {
+        "01DE08": "The upward path does not apply the sixteen-pixel shift."
+      }
+    },
+    {
+      "at": "01DE0A",
+      "count": 6,
+      "m": 16,
+      "x": 8,
+      "role": "Select a request from the sign of the original parameter.",
+      "notes": {
+        "01DE0E": "A clear top bit selects the alternative at $01:DE17.",
+        "01DE12": "Dispatch request $37 only for a negative parameter.",
+        "01DE16": "Also serves as the return when the target comparison failed."
+      }
+    },
+    {
+      "at": "01DE17",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Handle a nonnegative parameter.",
+      "notes": {
+        "01DE19": "Dispatch request $36."
+      }
+    },
+    {
+      "at": "01DE1E",
+      "count": 5,
+      "m": 8,
+      "x": 8,
+      "role": "Wait for the closing marker.",
+      "notes": {
+        "01DE1E": "Step the current sequence.",
+        "01DE24": "Branch on the new sign bit before calling the visibility service.",
+        "01DE26": "Refresh only while the marker is absent."
+      }
+    },
+    {
+      "at": "01DE2B",
+      "count": 5,
+      "m": 8,
+      "x": 8,
+      "role": "Select the normal restoration path.",
+      "notes": {
+        "01DE30": "Stage $0D uses a separate patch sequence.",
+        "01DE32": "Apply the stage-indexed map changes."
+      }
+    },
+    {
+      "at": "01DE37",
+      "count": 18,
+      "m": 8,
+      "x": 8,
+      "role": "Restore player motion and release the global gates.",
+      "notes": {
+        "01DE37": "Stage $0D uses the alternate restoration path.",
+        "01DE3A": "Reconfigure the player before unlocking the pools.",
+        "01DE3E": "Run the second release service.",
+        "01DE42": "Clear six consecutive gate bytes without restoring their old values.",
+        "01DE4B": "Re-enable ordinary family-zero scans.",
+        "01DE58": "Restore the entire saved vertical speed.",
+        "01DE62": "Stage $0D retains the slot.",
+        "01DE64": "Otherwise clear the slot header and flag words."
+      }
+    },
+    {
+      "at": "01DE69",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Set the extra wait for stage $0D.",
+      "notes": {
+        "01DE6B": "Arm state $0A after the shared gates are already clear."
+      }
+    },
+    {
+      "at": "01DE6E",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "Check player contact bit 2.",
+      "notes": {
+        "01DE73": "Keep waiting until $0A03 has bit 2 set."
+      }
+    },
+    {
+      "at": "01DE76",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Finish the special branch.",
+      "notes": {
+        "01DE76": "Invoke the deferred player service.",
+        "01DE7A": "Clear the event slot only after the extra gate."
+      }
+    },
+    {
+      "at": "80DAA0",
+      "count": 16,
+      "m": 8,
+      "x": 8,
+      "role": "Normal scan of sixteen $30-byte items.",
+      "notes": {
+        "80DAA2": "Begin at $1518.",
+        "80DAA6": "Both operand classes are byte wide for the item dispatch.",
+        "80DAAC": "Save both position snapshots before calling the controller.",
+        "80DAB2": "A gate set inside this call switches to restricted progression immediately.",
+        "80DAB7": "Move to the next slot without revisiting the current one.",
+        "80DABA": "End at exclusive $1818."
+      }
+    },
+    {
+      "at": "80DAC2",
+      "count": 9,
+      "m": 8,
+      "x": 8,
+      "role": "Restricted item scan.",
+      "notes": {
+        "80DACE": "Positive activity never reaches this controller here.",
+        "80DAD0": "Bypass the snapshots and enter the common dispatch."
+      }
+    },
+    {
+      "at": "80DAD5",
+      "count": 12,
+      "m": 8,
+      "x": 8,
+      "role": "Check the restricted draw flag and sample the gate again.",
+      "notes": {
+        "80DAD7": "A positive item with clear visibility receives no call.",
+        "80DAD9": "Refresh the restricted display path.",
+        "80DAE0": "The release in state eight switches back to ordinary progression here."
+      }
+    },
+    {
+      "at": "04D487",
+      "count": 13,
+      "m": 8,
+      "x": 8,
+      "role": "Clear the item pool, including this trigger.",
+      "notes": {
+        "04D489": "First of sixteen item slots.",
+        "04D48C": "Erase activity and state together.",
+        "04D48F": "Erase the next two bytes.",
+        "04D492": "Erase the visibility and sequence flags, preserving the countdown and cursor.",
+        "04D497": "Advance by one $30-byte record.",
+        "04D49B": "No effect slots are included."
+      }
+    },
+    {
+      "at": "02D812",
+      "count": 13,
+      "m": 8,
+      "x": 8,
+      "role": "Integrate the low word of player Y and the positive-speed borrow.",
+      "notes": {
+        "02D815": "The fraction precedes the integer Y word.",
+        "02D818": "Subtract the signed Q8 velocity from the fraction and low Y.",
+        "02D820": "Negative speed uses $FF as the extension instead.",
+        "02D824": "Propagate the borrow into the top byte."
+      }
+    },
+    {
+      "at": "02D829",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Return after restoring status.",
+      "notes": {
+        "02D829": "Long return on the nonnegative path."
+      }
+    },
+    {
+      "at": "02D82A",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "Sign extend a negative velocity.",
+      "notes": {
+        "02D82C": "Subtract $FF and the outstanding borrow."
+      }
+    },
+    {
+      "at": "02D831",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Return after restoring status.",
+      "notes": {
+        "02D831": "Long return on the negative path."
+      }
+    },
+    {
+      "at": "01DE7F",
+      "count": 62,
+      "m": 8,
+      "x": 8,
+      "role": "Select three stage words and repeat each across the two rows of its own column.",
+      "notes": {
+        "01DE84": "Mask off the adjacent global byte.",
+        "01DE8B": "Add twice the stage to four times the stage. The shifts on this bounded value leave carry clear.",
+        "01DE8E": "Form $D519 + 6 * stage with the data bank inherited from the caller.",
+        "01DE93": "Read the left word.",
+        "01DE9B": "World X minus sixteen.",
+        "01DEA3": "Use saved Y, independently of the display Y adjustment.",
+        "01DEA6": "Write the map word.",
+        "01DEAA": "Offer that coordinate to the refresh service.",
+        "01DEB1": "Repeat the word sixteen pixels lower.",
+        "01DEC1": "Second increment advances the pointer one word.",
+        "01DECD": "Read the middle word for X.",
+        "01DEDD": "Repeat at saved Y plus sixteen.",
+        "01DEED": "Advance one more word.",
+        "01DEF2": "Last column is X plus sixteen.",
+        "01DEFD": "Read the right word.",
+        "01DF0D": "Last write at saved Y plus sixteen.",
+        "01DF17": "Refresh the sixth coordinate."
+      }
+    },
+    {
+      "at": "01DF1E",
+      "count": 73,
+      "m": 8,
+      "x": 8,
+      "role": "Select six independent words for the two opening calls.",
+      "notes": {
+        "01DF22": "Only the six low bits of the parameter select a record.",
+        "01DF2B": "Form twelve times the index. The masked shifts leave carry clear.",
+        "01DF2F": "Add the table base without embedding a bank byte.",
+        "01DF34": "Read the top left word.",
+        "01DF3C": "X minus sixteen.",
+        "01DF47": "Write with the saved Y in $0002.",
+        "01DF4B": "Follow each map write with the same refresh service.",
+        "01DF53": "Top center word.",
+        "01DF69": "Top right word.",
+        "01DF83": "Lower left word.",
+        "01DF94": "Move down by sixteen pixels.",
+        "01DFA6": "Lower center word.",
+        "01DFBC": "Lower right word.",
+        "01DFCE": "Final refresh after the sixth map write."
+      }
+    },
+    {
+      "at": "01DFD5",
+      "count": 40,
+      "m": 8,
+      "x": 8,
+      "role": "Apply only one row on stage $0D.",
+      "notes": {
+        "01DFE1": "Scale the stage by six again.",
+        "01DFE4": "Same table base as the ordinary closing routine.",
+        "01DFE9": "Left word.",
+        "01DFF9": "Preserve the saved Y for all three writes.",
+        "01DFFC": "Write the left cell.",
+        "01E000": "Refresh the left coordinate.",
+        "01E00D": "Center word.",
+        "01E027": "Right word.",
+        "01E030": "No second row follows."
+      }
+    },
+    {
+      "at": "04BEC0",
+      "count": 2,
+      "m": 16,
+      "x": 8,
+      "role": "Enter the map service from the patch loops.",
+      "notes": {
+        "04BEC0": "Long-to-near wrapper."
+      }
+    },
+    {
+      "at": "04BEC4",
+      "count": 10,
+      "m": 16,
+      "x": 8,
+      "role": "Resolve a coordinate pair under D zero.",
+      "notes": {
+        "04BECB": "Use the global scratch page.",
+        "04BECC": "Derive an even runtime map offset.",
+        "04BECF": "Read the requested map word.",
+        "04BED1": "Store in the work map before the caller requests a refresh.",
+        "04BED6": "Recover the caller's width flags."
+      }
+    },
+    {
+      "at": "04BED7",
+      "count": 1,
+      "m": 16,
+      "x": 8,
+      "role": "Return to the map wrapper.",
+      "notes": {
+        "04BED7": "Resume with the event direct page restored."
+      }
+    },
+    {
+      "at": "00BB6C",
+      "count": 2,
+      "m": 16,
+      "x": 8,
+      "role": "Enter the separate refresh path.",
+      "notes": {
+        "00BB6C": "Call the refresh worker after the WRAM write has already taken effect."
+      }
+    },
+    {
+      "at": "00BB70",
+      "count": 14,
+      "m": 16,
+      "x": 8,
+      "role": "Check the first horizontal refresh limit.",
+      "notes": {
+        "00BB79": "Prepare the coordinate data before the tests.",
+        "00BB7F": "Subtract the horizontal reference.",
+        "00BB86": "Reject a negative difference after the sixteen-pixel margin."
+      }
+    },
+    {
+      "at": "00BB8B",
+      "count": 3,
+      "m": 16,
+      "x": 16,
+      "role": "Check the opposite horizontal limit.",
+      "notes": {
+        "00BB8E": "Continue only if the compare leaves the negative flag set."
+      }
+    },
+    {
+      "at": "00BB93",
+      "count": 7,
+      "m": 16,
+      "x": 16,
+      "role": "Check the vertical margin.",
+      "notes": {
+        "00BB96": "Subtract the vertical reference.",
+        "00BB9D": "A negative adjusted difference rejects this update."
+      }
+    },
+    {
+      "at": "808038",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Establish the ordinary X3 data bank.",
+      "notes": {
+        "808038": "Push bank six through the accumulator.",
+        "80803B": "The short data addresses below assume this bank has been restored by other routines."
+      }
+    },
+    {
+      "at": "04CC5C",
+      "count": 6,
+      "m": 8,
+      "x": 16,
+      "role": "Test for a contact descriptor on the current item.",
+      "notes": {
+        "04CC5D": "Both index registers are 16-bit. Reject a null descriptor.",
+        "04CC62": "No descriptor returns carry clear."
+      }
+    },
+    {
+      "at": "04CC64",
+      "count": 5,
+      "m": 8,
+      "x": 16,
+      "role": "Test the player descriptor.",
+      "notes": {
+        "04CC64": "Resolve the other object's short descriptor through X.",
+        "04CC6A": "No player descriptor also fails."
+      }
+    },
+    {
+      "at": "04CC6C",
+      "count": 118,
+      "m": 8,
+      "x": 16,
+      "role": "Compare absolute center separations with the sums of the two half extents.",
+      "notes": {
+        "04CC6F": "Capture the player coordinates.",
+        "04CC7B": "Capture the item coordinates independently.",
+        "04CC87": "Fetch the player's orientation byte.",
+        "04CC8D": "Fetch the item orientation.",
+        "04CC92": "Y receives the player descriptor.",
+        "04CC95": "X receives $D515 on this item path.",
+        "04CC9B": "Switch to D zero for globals.",
+        "04CC9C": "Add the half widths as bytes.",
+        "04CCA7": "Do the same for half heights.",
+        "04CCB4": "Sign extend the player's X displacement.",
+        "04CCC2": "Bit 6 of the player's orientation reverses the horizontal offset.",
+        "04CCCE": "Fetch the item's horizontal displacement, zero for this event.",
+        "04CCE4": "Add the world X to the local offset.",
+        "04CCEA": "Complete the horizontal center difference.",
+        "04CCEE": "Record a negative difference and take its magnitude.",
+        "04CCF9": "Carry means the separation is no larger than the sum. Equality passes.",
+        "04CCFB": "Adjust the overlap result without changing carry.",
+        "04CD08": "Reject a horizontal miss before the Y calculation.",
+        "04CD0A": "Load the player Y offset.",
+        "04CD18": "Use bit 7 for a vertical flip.",
+        "04CD24": "Load the item's Y offset.",
+        "04CD41": "Complete the vertical center difference.",
+        "04CD50": "This subtraction supplies the carry returned to the trigger when X passed.",
+        "04CD61": "Restore D and both index registers."
+      }
+    },
+    {
+      "at": "04D1EF",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "Stage $0D invokes a conditional player release.",
+      "notes": {
+        "04D1F2": "Only player state $1E receives an additional change."
+      }
+    },
+    {
+      "at": "04D1F7",
+      "count": 11,
+      "m": 8,
+      "x": 8,
+      "role": "Check the alternate release bit.",
+      "notes": {
+        "04D1FC": "Bit 4 defers to the other branch.",
+        "04D200": "Otherwise request $80.",
+        "04D208": "Clear $0A46 and then bit 5 of $0A7D."
+      }
+    },
+    {
+      "at": "04D211",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Use the alternate player latch.",
+      "notes": {
+        "04D213": "Set bit 6 of $0A84."
+      }
+    },
+    {
+      "at": "04B94A",
+      "count": 16,
+      "m": 8,
+      "x": 8,
+      "role": "Advance the sequence only on countdown expiry.",
+      "notes": {
+        "04B94E": "Decrement first. A zero initial count would wrap.",
+        "04B950": "A nonzero result leaves the current marker intact.",
+        "04B95A": "Move the cursor three bytes.",
+        "04B95F": "A nonnegative old marker continues to the new entry.",
+        "04B963": "A negative marker redirects through an additional word."
+      }
+    },
+    {
+      "at": "04B998",
+      "count": 14,
+      "m": 16,
+      "x": 16,
+      "role": "Read one sequence entry after initialization or a step.",
+      "notes": {
+        "04B998": "Save the selected short cursor. The sequential path can enter with eight-bit indices, which are normalized immediately.",
+        "04B99E": "Copy the first byte to the countdown.",
+        "04B9A4": "Copy the second byte to the flags that govern the waits.",
+        "04B9AD": "Mark the new selector pending.",
+        "04B9B0": "Restore the service caller's widths."
+      }
+    },
+    {
+      "at": "04B9B1",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Return from the sequence service.",
+      "notes": {
+        "04B9B1": "Both hatch callers entered with byte widths."
+      }
+    },
+    {
+      "at": "04BF2F",
+      "count": 38,
+      "m": 16,
+      "x": 16,
+      "role": "Combine the scene byte and the local cell coordinates.",
+      "notes": {
+        "04BF32": "Seed the low word of $7E:E800.",
+        "04BF37": "Store the bank and a zero high scratch byte.",
+        "04BF3B": "Use Y bits 4 through 7 for the local row.",
+        "04BF49": "Turn X bits 4 through 7 into a word offset.",
+        "04BF4F": "Save the local row plus column offset.",
+        "04BF54": "Use the low five bits of the high X byte as the scene column.",
+        "04BF5B": "Scale the scene row by 32 after the shifts.",
+        "04BF65": "Read the scene number from the runtime directory.",
+        "04BF67": "Keep a single byte.",
+        "04BF6C": "Multiply the scene number by $200 modulo $10000.",
+        "04BF6E": "Add the local cell offset before returning X."
+      }
+    }
+  ],
+  "fields": [
+    {
+      "base": "Item direct page",
+      "offset": "+$13",
+      "size": 1,
+      "meaning": "Countdown decremented on each step. Nonzero after decrement means the old marker remains available for testing.",
+      "refs": [
+        "04B94E",
+        "04B950",
+        "04B99E"
+      ]
+    },
+    {
+      "base": "Item direct page",
+      "offset": "+$14",
+      "size": 2,
+      "meaning": "Sequence cursor. Advanced by three on expiry. This word and the countdown survive $04:D487.",
+      "refs": [
+        "04B958",
+        "04B961",
+        "04B998"
+      ]
+    },
+    {
+      "base": "Global scratch page",
+      "offset": "$0010",
+      "size": 3,
+      "meaning": "Work pointer constructed from two immediate words. The scene byte index is 32 * (Yhigh & 31) + (Xhigh & 31).",
+      "refs": [
+        "04BF32",
+        "04BF37",
+        "04BF65"
+      ]
+    },
+    {
+      "base": "Item direct page",
+      "offset": "+$00",
+      "size": 1,
+      "meaning": "Activity. A zero slot is skipped. $FF reactivates this slot after the item-wide clear and keeps it running on restricted scans.",
+      "refs": [
+        "80DAA8",
+        "80DACA",
+        "04D48C",
+        "01DD5B"
+      ]
+    },
+    {
+      "base": "Item direct page",
+      "offset": "+$01",
+      "size": 1,
+      "meaning": "Even byte offset, $00 through $0A, into the six bank-$01 handler words. A new state generally starts on the next call.",
+      "refs": [
+        "01DCC7",
+        "01DCDB",
+        "01DD5F",
+        "01DD9D",
+        "01DDB9",
+        "01DDED",
+        "01DE6B"
+      ]
+    },
+    {
+      "base": "Item direct page",
+      "offset": "+$05",
+      "size": 2,
+      "meaning": "Integer world X. The map writers choose X minus 16, X and X plus 16.",
+      "refs": [
+        "80DAF2",
+        "01DE98",
+        "01DF39",
+        "01DFEE"
+      ]
+    },
+    {
+      "base": "Item direct page",
+      "offset": "+$08",
+      "size": 2,
+      "meaning": "Integer world Y. Repositioned for the closing phase independently of the saved map reference.",
+      "refs": [
+        "80DAF6",
+        "01DCF1",
+        "01DE02",
+        "01DE08"
+      ]
+    },
+    {
+      "base": "Item direct page",
+      "offset": "+$0A",
+      "size": 1,
+      "meaning": "Type zero selector six before the table index is doubled.",
+      "refs": [
+        "80DB00",
+        "80DB02"
+      ]
+    },
+    {
+      "base": "Item direct page",
+      "offset": "+$0B",
+      "size": 1,
+      "meaning": "Bits 0 through 5 select the normal opening row pair. Bit 7 chooses the second request after the camera wait. Stage $0D bypasses both opening writes. Bit 6 has no independent test in this controller.",
+      "refs": [
+        "01DE0C",
+        "01DF20",
+        "01DF22"
+      ]
+    },
+    {
+      "base": "Item direct page",
+      "offset": "+$0E",
+      "size": 1,
+      "meaning": "Visibility bit 7 is cleared on each dispatched call and the entire byte is reset during cleanup.",
+      "refs": [
+        "80DAD5",
+        "80DAFE",
+        "04D492"
+      ]
+    },
+    {
+      "base": "Item direct page",
+      "offset": "+$0F",
+      "size": 1,
+      "meaning": "Sequence marker. Bit 7 ends each animated wait after the update. The item-wide clear resets this byte on contact.",
+      "refs": [
+        "04D492",
+        "01DD8F",
+        "01DE22"
+      ]
+    },
+    {
+      "base": "Item direct page",
+      "offset": "+$11",
+      "size": 1,
+      "meaning": "Runtime attribute from the resource entry with bit 5 forced on. The overlap helper also uses this byte for direction.",
+      "refs": [
+        "01DCE9",
+        "04CC8D"
+      ]
+    },
+    {
+      "base": "Item direct page",
+      "offset": "+$12",
+      "size": 1,
+      "meaning": "Companion attribute initialized to four.",
+      "refs": [
+        "01DCED"
+      ]
+    },
+    {
+      "base": "Item direct page",
+      "offset": "+$16",
+      "size": 1,
+      "meaning": "Group $1B selected once. Opening sequence two and closing sequence three use the same group.",
+      "refs": [
+        "01DCFE",
+        "01DD02",
+        "01DDE7"
+      ]
+    },
+    {
+      "base": "Item direct page",
+      "offset": "+$18",
+      "size": 1,
+      "meaning": "Cached runtime byte from $7F:8238.",
+      "refs": [
+        "01DCDD",
+        "01DCE1"
+      ]
+    },
+    {
+      "base": "Item direct page",
+      "offset": "+$1A",
+      "size": 2,
+      "meaning": "Saved placement Y. The ordinary camera target uses Y plus eight and patch rows use Y and Y plus sixteen.",
+      "refs": [
+        "01DCF3",
+        "01DDA7",
+        "01DDFC",
+        "01DE06",
+        "01DEA1",
+        "01DF42",
+        "01DFF7"
+      ]
+    },
+    {
+      "base": "Item direct page",
+      "offset": "+$1C",
+      "size": 2,
+      "meaning": "Player vertical speed saved after player preparation and restored on both closing paths before the extra wait.",
+      "refs": [
+        "01DD28",
+        "01DE56"
+      ]
+    },
+    {
+      "base": "Item direct page",
+      "offset": "+$20",
+      "size": 2,
+      "meaning": "Short contact descriptor address in DBR $06. Both this and the player descriptor must be nonzero.",
+      "refs": [
+        "01DCF8",
+        "04CC5D",
+        "04CC95"
+      ]
+    },
+    {
+      "base": "Item direct page",
+      "offset": "+$22",
+      "size": 4,
+      "meaning": "Ordinary snapshot of two integer coordinate words. The restricted dispatch enters after these stores.",
+      "refs": [
+        "80DAF4",
+        "80DAF8",
+        "80DAD0"
+      ]
+    },
+    {
+      "base": "Item direct page",
+      "offset": "+$27",
+      "size": 2,
+      "meaning": "Scratch word for scaling, then indirect data pointer. Closing strides by six per stage. Opening strides by twelve per parameter. Two increments advance to each following word.",
+      "refs": [
+        "01DE88",
+        "01DE91",
+        "01DE93",
+        "01DEC1",
+        "01DF32",
+        "01DF34",
+        "01DFE7"
+      ]
+    },
+    {
+      "base": "Low RAM mirror",
+      "offset": "$0000",
+      "size": 2,
+      "meaning": "World X argument for a map update.",
+      "refs": [
+        "01DE9E",
+        "01DF3F",
+        "01DFF4",
+        "00BB7C"
+      ]
+    },
+    {
+      "base": "Low RAM mirror",
+      "offset": "$0002",
+      "size": 2,
+      "meaning": "World Y argument shared by the map and refresh calls.",
+      "refs": [
+        "01DEA3",
+        "01DF44",
+        "01DFF9",
+        "00BB93"
+      ]
+    },
+    {
+      "base": "Low RAM mirror",
+      "offset": "$0008",
+      "size": 2,
+      "meaning": "Requested map word consumed with D zero.",
+      "refs": [
+        "01DE95",
+        "01DF36",
+        "01DFEB",
+        "04BECF"
+      ]
+    },
+    {
+      "base": "Low RAM mirror",
+      "offset": "$09DF",
+      "size": 3,
+      "meaning": "Player Y with an eight-bit fraction in the lowest byte. Movement is Y minus the signed Q8 velocity.",
+      "refs": [
+        "01DDD3",
+        "02D815",
+        "02D81A",
+        "02D826",
+        "02D82E"
+      ]
+    },
+    {
+      "base": "Low RAM mirror",
+      "offset": "$09E6",
+      "size": 1,
+      "meaning": "Player flag byte. Contact sets bit zero.",
+      "refs": [
+        "01DD34"
+      ]
+    },
+    {
+      "base": "Low RAM mirror",
+      "offset": "$09F4",
+      "size": 2,
+      "meaning": "Signed player Y velocity. Normal $FF40 moves down by 0.75 pixel per integration. Special $00C0 moves up by 0.75 pixel.",
+      "refs": [
+        "01DD25",
+        "01DDA4",
+        "01DDC0",
+        "02D818",
+        "01DE58"
+      ]
+    },
+    {
+      "base": "Low RAM mirror",
+      "offset": "$0A03",
+      "size": 1,
+      "meaning": "Player flag byte. Stage $0D waits specifically for bit 2 after the six pool gates are clear.",
+      "refs": [
+        "01DE6E",
+        "01DE71"
+      ]
+    },
+    {
+      "base": "Low RAM mirror",
+      "offset": "$0A08",
+      "size": 1,
+      "meaning": "Nonzero requests an additional check at $0A43 before contact.",
+      "refs": [
+        "01DD07",
+        "01DD0A"
+      ]
+    },
+    {
+      "base": "Low RAM mirror",
+      "offset": "$0A43",
+      "size": 1,
+      "meaning": "Zero denies a test when $0A08 is nonzero.",
+      "refs": [
+        "01DD0C",
+        "01DD0F"
+      ]
+    },
+    {
+      "base": "Low RAM mirror",
+      "offset": "$1E60",
+      "size": 2,
+      "meaning": "Current camera Y. Equality with the first target ends the movement state. There is no timeout here.",
+      "refs": [
+        "01DDDB",
+        "01DDDE"
+      ]
+    },
+    {
+      "base": "Low RAM mirror",
+      "offset": "$1E78",
+      "size": 2,
+      "meaning": "First Y bound and exact comparison target.",
+      "refs": [
+        "01DDAD",
+        "01DDC6",
+        "01DDDE"
+      ]
+    },
+    {
+      "base": "Low RAM mirror",
+      "offset": "$1E7E",
+      "size": 2,
+      "meaning": "Second Y bound forced equal to the first.",
+      "refs": [
+        "01DDB0",
+        "01DDC9"
+      ]
+    },
+    {
+      "base": "Low RAM mirror",
+      "offset": "$1F25",
+      "size": 6,
+      "meaning": "Six individual bytes written to one and later zero. The fourth is sampled after every item slot and can change the remaining scan mid-pass.",
+      "refs": [
+        "01DD37",
+        "01DD3A",
+        "01DD3D",
+        "01DD40",
+        "01DD43",
+        "01DD46",
+        "80DAAF",
+        "80DADD",
+        "01DE42",
+        "01DE51"
+      ]
+    },
+    {
+      "base": "Low RAM mirror",
+      "offset": "$1FAE",
+      "size": 1,
+      "meaning": "Stage ID controls patch count, direction, target and retirement independently of the parameter.",
+      "refs": [
+        "01DD61",
+        "01DD84",
+        "01DDF1",
+        "01DE2B",
+        "01DE5D",
+        "01DE81",
+        "01DFD7"
+      ]
+    },
+    {
+      "base": "ROM data bank $06",
+      "offset": "$D515",
+      "size": 4,
+      "meaning": "Zero center offsets and half extents 12 and 13 for contact with the player's current descriptor.",
+      "refs": [
+        "01DCF5",
+        "04CC9C",
+        "04CCA7"
+      ]
+    },
+    {
+      "base": "ROM data bank $06",
+      "offset": "$D51F",
+      "size": 6,
+      "meaning": "Three closing map words for stage one, $0380, $0381 and $0382. The same word serves both rows of each column.",
+      "refs": [
+        "01DE8E",
+        "01DE93",
+        "01DECD",
+        "01DEFD"
+      ]
+    },
+    {
+      "base": "ROM data bank $06",
+      "offset": "$D567",
+      "size": 6,
+      "meaning": "Three closing map words for stage $0D, one through three in order, applied to one row.",
+      "refs": [
+        "01DFE4",
+        "01DFE9",
+        "01E00D",
+        "01E027"
+      ]
+    },
+    {
+      "base": "ROM data bank $06",
+      "offset": "$D573",
+      "size": 12,
+      "meaning": "Opening record zero contains $021B, $021B, $0139 twice in row order. It is applied both on contact and on the first animation marker.",
+      "refs": [
+        "01DD68",
+        "01DD98",
+        "01DF2F",
+        "01DF34",
+        "01DF83",
+        "01DFBC"
+      ]
+    }
+  ],
+  "pointers": [
+    {
+      "at": "80F4A7",
+      "use": "80DB04",
+      "target": "80F4E6",
+      "width": 2,
+      "meaning": "Type zero ID six indexes bank $80 table $F49B at byte offset $0C.",
+      "bank": "80"
+    },
+    {
+      "at": "01DCCD",
+      "use": "01DCC9",
+      "target": "01DCD9",
+      "width": 2,
+      "meaning": "State zero caches the anchor and initializes the first sequence.",
+      "bank": "01"
+    },
+    {
+      "at": "01DCCF",
+      "use": "01DCC9",
+      "target": "01DD07",
+      "width": 2,
+      "meaning": "State two waits for player contact.",
+      "bank": "01"
+    },
+    {
+      "at": "01DCD1",
+      "use": "01DCC9",
+      "target": "01DD84",
+      "width": 2,
+      "meaning": "State four selects the upward or downward branch.",
+      "bank": "01"
+    },
+    {
+      "at": "01DCD3",
+      "use": "01DCC9",
+      "target": "01DDCF",
+      "width": 2,
+      "meaning": "State six moves the player and waits for camera equality.",
+      "bank": "01"
+    },
+    {
+      "at": "01DCD5",
+      "use": "01DCC9",
+      "target": "01DE1E",
+      "width": 2,
+      "meaning": "State eight restores the map and shared state.",
+      "bank": "01"
+    },
+    {
+      "at": "01DCD7",
+      "use": "01DCC9",
+      "target": "01DE6E",
+      "width": 2,
+      "meaning": "State $0A waits on the player flag after stage $0D restoration.",
+      "bank": "01"
+    },
+    {
+      "at": "01DCF6",
+      "use": "01DCF5",
+      "target": "06D515",
+      "width": 2,
+      "meaning": "Contact descriptor word stored at +$20. The overlap helper reads this through DBR $06.",
+      "bank": "06"
+    },
+    {
+      "at": "80F4E7",
+      "use": "80F4E6",
+      "target": "01DCC7",
+      "width": 3,
+      "meaning": "Enter the six-way controller in bank $01 with the slot still in D."
+    },
+    {
+      "at": "01DD03",
+      "use": "01DD02",
+      "target": "04B967",
+      "width": 3,
+      "meaning": "Initialize sequence two once. The contact wait below does not step it."
+    },
+    {
+      "at": "01DD17",
+      "use": "01DD16",
+      "target": "04CC5C",
+      "width": 3,
+      "meaning": "Test this slot against the player at $09D8."
+    },
+    {
+      "at": "01DD20",
+      "use": "01DD1F",
+      "target": "04D0E8",
+      "width": 3,
+      "meaning": "Enter the shared player preparation path before taking the velocity snapshot."
+    },
+    {
+      "at": "01DD2D",
+      "use": "01DD2C",
+      "target": "04B6D0",
+      "width": 3,
+      "meaning": "Refresh the player palette with both registers wide."
+    },
+    {
+      "at": "01DD4A",
+      "use": "01DD49",
+      "target": "04D394",
+      "width": 3,
+      "meaning": "Clear the fifteen enemy slot headers and associated status words."
+    },
+    {
+      "at": "01DD4E",
+      "use": "01DD4D",
+      "target": "04D4A3",
+      "width": 3,
+      "meaning": "Clear eight enemy projectile headers and flags."
+    },
+    {
+      "at": "01DD52",
+      "use": "01DD51",
+      "target": "04D487",
+      "width": 3,
+      "meaning": "Clear all sixteen item headers, including this one. The anchor and contact descriptor survive."
+    },
+    {
+      "at": "01DD56",
+      "use": "01DD55",
+      "target": "04D4C9",
+      "width": 3,
+      "meaning": "Run the additional selective reset, including the nine $10D8 records."
+    },
+    {
+      "at": "01DD69",
+      "use": "01DD68",
+      "target": "01DF1E",
+      "width": 2,
+      "meaning": "Apply the first map change.",
+      "bank": "01"
+    },
+    {
+      "at": "01DD6C",
+      "use": "01DD6B",
+      "target": "02D636",
+      "width": 3,
+      "meaning": "Refresh visibility without advancing the sequence."
+    },
+    {
+      "at": "01DD74",
+      "use": "01DD73",
+      "target": "00856D",
+      "width": 3,
+      "meaning": "Send the first driver command."
+    },
+    {
+      "at": "01DD7A",
+      "use": "01DD79",
+      "target": "00856D",
+      "width": 3,
+      "meaning": "Send the second driver command."
+    },
+    {
+      "at": "01DD80",
+      "use": "01DD7F",
+      "target": "01802B",
+      "width": 3,
+      "meaning": "Issue the common transition request and return."
+    },
+    {
+      "at": "01DD8C",
+      "use": "01DD8B",
+      "target": "04B94A",
+      "width": 3,
+      "meaning": "Advance first, then check +$0F in this same update."
+    },
+    {
+      "at": "01DD94",
+      "use": "01DD93",
+      "target": "02D636",
+      "width": 3,
+      "meaning": "Refresh until the marker is present."
+    },
+    {
+      "at": "01DD99",
+      "use": "01DD98",
+      "target": "01DF1E",
+      "width": 2,
+      "meaning": "Change the map a second time before the move.",
+      "bank": "01"
+    },
+    {
+      "at": "01DDD5",
+      "use": "01DDD4",
+      "target": "02D812",
+      "width": 3,
+      "meaning": "Integrate the player's Y displacement."
+    },
+    {
+      "at": "01DDE8",
+      "use": "01DDE7",
+      "target": "04B967",
+      "width": 3,
+      "meaning": "Start sequence three."
+    },
+    {
+      "at": "01DE13",
+      "use": "01DE12",
+      "target": "01802B",
+      "width": 3,
+      "meaning": "Dispatch request $37 only for a negative parameter."
+    },
+    {
+      "at": "01DE1A",
+      "use": "01DE19",
+      "target": "01802B",
+      "width": 3,
+      "meaning": "Dispatch request $36."
+    },
+    {
+      "at": "01DE1F",
+      "use": "01DE1E",
+      "target": "04B94A",
+      "width": 3,
+      "meaning": "Step the current sequence."
+    },
+    {
+      "at": "01DE27",
+      "use": "01DE26",
+      "target": "02D636",
+      "width": 3,
+      "meaning": "Refresh only while the marker is absent."
+    },
+    {
+      "at": "01DE33",
+      "use": "01DE32",
+      "target": "01DE7F",
+      "width": 2,
+      "meaning": "Apply the stage-indexed map changes.",
+      "bank": "01"
+    },
+    {
+      "at": "01DE38",
+      "use": "01DE37",
+      "target": "01DFD5",
+      "width": 2,
+      "meaning": "Stage $0D uses the alternate restoration path.",
+      "bank": "01"
+    },
+    {
+      "at": "01DE3B",
+      "use": "01DE3A",
+      "target": "04D130",
+      "width": 3,
+      "meaning": "Reconfigure the player before unlocking the pools."
+    },
+    {
+      "at": "01DE3F",
+      "use": "01DE3E",
+      "target": "04D1CA",
+      "width": 3,
+      "meaning": "Run the second release service."
+    },
+    {
+      "at": "01DE65",
+      "use": "01DE64",
+      "target": "02D928",
+      "width": 3,
+      "meaning": "Otherwise clear the slot header and flag words."
+    },
+    {
+      "at": "01DE77",
+      "use": "01DE76",
+      "target": "04D1EF",
+      "width": 3,
+      "meaning": "Invoke the deferred player service."
+    },
+    {
+      "at": "01DE7B",
+      "use": "01DE7A",
+      "target": "02D928",
+      "width": 3,
+      "meaning": "Clear the event slot only after the extra gate."
+    },
+    {
+      "at": "80DAAD",
+      "use": "80DAAC",
+      "target": "80DAF0",
+      "width": 2,
+      "meaning": "Save both position snapshots before calling the controller.",
+      "bank": "80"
+    },
+    {
+      "at": "80DAD1",
+      "use": "80DAD0",
+      "target": "80DAFA",
+      "width": 2,
+      "meaning": "Bypass the snapshots and enter the common dispatch.",
+      "bank": "80"
+    },
+    {
+      "at": "80DADA",
+      "use": "80DAD9",
+      "target": "02D611",
+      "width": 3,
+      "meaning": "Refresh the restricted display path."
+    },
+    {
+      "at": "01DEA7",
+      "use": "01DEA6",
+      "target": "04BEC0",
+      "width": 3,
+      "meaning": "Write the map word."
+    },
+    {
+      "at": "01DEAB",
+      "use": "01DEAA",
+      "target": "00BB6C",
+      "width": 3,
+      "meaning": "Offer that coordinate to the refresh service."
+    },
+    {
+      "at": "01DF18",
+      "use": "01DF17",
+      "target": "00BB6C",
+      "width": 3,
+      "meaning": "Refresh the sixth coordinate."
+    },
+    {
+      "at": "01DF48",
+      "use": "01DF47",
+      "target": "04BEC0",
+      "width": 3,
+      "meaning": "Write with the saved Y in $0002."
+    },
+    {
+      "at": "01DF4C",
+      "use": "01DF4B",
+      "target": "00BB6C",
+      "width": 3,
+      "meaning": "Follow each map write with the same refresh service."
+    },
+    {
+      "at": "01DFCF",
+      "use": "01DFCE",
+      "target": "00BB6C",
+      "width": 3,
+      "meaning": "Final refresh after the sixth map write."
+    },
+    {
+      "at": "01DFFD",
+      "use": "01DFFC",
+      "target": "04BEC0",
+      "width": 3,
+      "meaning": "Write the left cell."
+    },
+    {
+      "at": "01E001",
+      "use": "01E000",
+      "target": "00BB6C",
+      "width": 3,
+      "meaning": "Refresh the left coordinate."
+    },
+    {
+      "at": "01E031",
+      "use": "01E030",
+      "target": "00BB6C",
+      "width": 3,
+      "meaning": "No second row follows."
+    },
+    {
+      "at": "04BEC1",
+      "use": "04BEC0",
+      "target": "04BEC4",
+      "width": 2,
+      "meaning": "Long-to-near wrapper.",
+      "bank": "04"
+    },
+    {
+      "at": "04BECD",
+      "use": "04BECC",
+      "target": "04BF2F",
+      "width": 2,
+      "meaning": "Derive an even runtime map offset.",
+      "bank": "04"
+    },
+    {
+      "at": "00BB6D",
+      "use": "00BB6C",
+      "target": "00BB70",
+      "width": 2,
+      "meaning": "Call the refresh worker after the WRAM write has already taken effect.",
+      "bank": "00"
+    },
+    {
+      "at": "00BB7A",
+      "use": "00BB79",
+      "target": "00BC9E",
+      "width": 2,
+      "meaning": "Prepare the coordinate data before the tests.",
+      "bank": "00"
+    }
+  ]
+}

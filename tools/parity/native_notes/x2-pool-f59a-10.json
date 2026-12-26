@@ -1,0 +1,821 @@
+{
+  "id": "x2-pool-f59a-10",
+  "game": "X2",
+  "title": "Stage 03 waterline descent and camera hold",
+  "summary": "X2 USA SHA-1 637079014421563283CDED6AEAA0604597B2E33C. Family zero selector $10 has one placement in the 13 source streams. Stage $03 record 117 at $29:E16E has parameter zero and coordinates (3104,1384). An initial player X at or beyond the marker retires the event without rearming it. On an earlier approach the active code requires integer X at least 3105, using a fixed immediate rather than rereading the marker. Entering the sequence sets both requested horizontal limits to 2976, seeds the waterline from current camera Y and fixes its target 224 pixels lower. Ordinarily 224 later admitted updates advance the line by one each. The final increment restores only the saved requested maximum and calls the player release service. The next normal slot visit retires it. The vertical shake runs on its own 240-visit timer, with no cancellation in the local completion path. X and Y use byte indices for the slot dispatch. Word A is selected explicitly for positions, thresholds and bounds.",
+  "sources": [
+    "docs/levels/native-boss-doors.md",
+    "MegaEDXCore/Research/mmx2-usa-runtime.json",
+    "XSharp/Engine/Entities/NativeCameraBoundsControl.cs",
+    "XSharp/Engine/Entities/PlayerWaterEffects.cs",
+    "docs/bosses/review/bubble-crab/Terrain.md"
+  ],
+  "blocks": [
+    {
+      "at": "80DB94",
+      "count": 10,
+      "m": 16,
+      "x": 8,
+      "role": "Select the source stream by stage.",
+      "notes": {
+        "80DB94": "Force byte indices and byte A.",
+        "80DB99": "Select bank $29.",
+        "80DB9A": "Stage three selects byte offset six after doubling.",
+        "80DBA1": "Read the stream word from the directory.",
+        "80DBA4": "Save the source cursor."
+      }
+    },
+    {
+      "at": "80DD4A",
+      "count": 5,
+      "m": 16,
+      "x": 16,
+      "role": "Route a camera-admitted placement by category.",
+      "notes": {
+        "80DD4A": "Read the bank $29 source header as a word.",
+        "80DD4C": "Mask to the low nibble. The recorded marker has type zero.",
+        "80DD4F": "Double for the allocator table.",
+        "80DD51": "Call with X equal to zero for this record."
+      }
+    },
+    {
+      "at": "00DA70",
+      "count": 2,
+      "m": 16,
+      "x": 16,
+      "role": "Resolve the family allocator.",
+      "notes": {
+        "00DA72": "Word offset zero selects the first of four entries."
+      }
+    },
+    {
+      "at": "00DA7D",
+      "count": 13,
+      "m": 16,
+      "x": 16,
+      "role": "Find a free family zero slot.",
+      "notes": {
+        "00DA7D": "Force word A and indices.",
+        "00DA7F": "Begin at $1518.",
+        "00DA82": "Read the full slot header.",
+        "00DA85": "Zero branches to the common success exit, returning Z set and word X.",
+        "00DA89": "Advance by $30 bytes.",
+        "00DA8D": "The exclusive end $1818 gives sixteen slots.",
+        "00DA90": "Continue while below that bound.",
+        "00DA94": "Return A=1 with Z clear on exhaustion."
+      }
+    },
+    {
+      "at": "80CFA1",
+      "count": 9,
+      "m": 8,
+      "x": 8,
+      "role": "Ordinary family zero scan.",
+      "notes": {
+        "80CFA3": "Select the first family zero record.",
+        "80CFA6": "Set D to the slot base.",
+        "80CFA7": "Normalize both widths to eight bits.",
+        "80CFAB": "Skip a zero active byte.",
+        "80CFAD": "Call the ordinary path, including the previous-position snapshot.",
+        "80CFB3": "A nonzero family gate changes the loop continuation."
+      }
+    },
+    {
+      "at": "80CFC3",
+      "count": 9,
+      "m": 8,
+      "x": 8,
+      "role": "Restricted scan admits only a negative active byte.",
+      "notes": {
+        "80CFC9": "Restore byte widths before the sign test.",
+        "80CFCD": "Skip inactive records.",
+        "80CFCF": "Positive records bypass the controller call.",
+        "80CFD1": "A negative header enters after the position copy.",
+        "80CFD4": "Continue with the family gate."
+      }
+    },
+    {
+      "at": "80CFF1",
+      "count": 12,
+      "m": 8,
+      "x": 8,
+      "role": "Dispatch selector $10 from the family zero directory.",
+      "notes": {
+        "80CFF5": "Snapshot integer X.",
+        "80CFF9": "Snapshot integer Y.",
+        "80CFFB": "Force byte A on both entry paths.",
+        "80CFFF": "Clear the high latch bit.",
+        "80D001": "Read the ID byte.",
+        "80D003": "Double it to get $20.",
+        "80D005": "Jump through the program-bank word at $F5BA."
+      }
+    },
+    {
+      "at": "80F61C",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Bridge to the stage descent controller.",
+      "notes": {
+        "80F61C": "Call the bank $2A entry with the slot as direct page.",
+        "80F620": "Return locally to the family pass."
+      }
+    },
+    {
+      "at": "2AF533",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Dispatch main state by byte offset.",
+      "notes": {
+        "2AF533": "Read the local main state.",
+        "2AF535": "Jump through three bank $2A words at offsets zero, two and four."
+      }
+    },
+    {
+      "at": "2AF53E",
+      "count": 10,
+      "m": 8,
+      "x": 8,
+      "role": "Save the previous maximum and test the approach side.",
+      "notes": {
+        "2AF540": "Select main state two before the player test.",
+        "2AF544": "Read the current requested camera maximum X.",
+        "2AF547": "Retain it in the slot until normal completion.",
+        "2AF549": "Read integer player X.",
+        "2AF54C": "Compare the full word against the placed marker X.",
+        "2AF550": "The carry survives SEP. Only unsigned X below the marker continues into the active path.",
+        "2AF552": "Equality or greater releases the slot without clearing the placement marker."
+      }
+    },
+    {
+      "at": "2AF556",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Check the event origin on every active visit.",
+      "notes": {
+        "2AF556": "Compare both origin words against the expanded camera rectangle.",
+        "2AF55A": "Carry clear admits the substate.",
+        "2AF55C": "An out-of-range origin rearms its placement and immediately retires the slot."
+      }
+    },
+    {
+      "at": "2AF560",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Select the waiting or descent handler.",
+      "notes": {
+        "2AF560": "Read the unscaled local substate.",
+        "2AF562": "Use a two-word program-bank table."
+      }
+    },
+    {
+      "at": "2AF569",
+      "count": 20,
+      "m": 8,
+      "x": 8,
+      "role": "Trigger a fixed horizontal request and start the waterline.",
+      "notes": {
+        "2AF56B": "Read player X as a word.",
+        "2AF56E": "Compare against the fixed 3105 threshold, one pixel beyond the supplied marker.",
+        "2AF571": "Keep waiting for unsigned X below 3105.",
+        "2AF576": "Set requested minimum X to $0BA0.",
+        "2AF579": "Set requested maximum X to the same 2976 pixels.",
+        "2AF57C": "Read the current integer camera top.",
+        "2AF57F": "Set the shared waterline to that value now.",
+        "2AF583": "Add 224 with cleared carry.",
+        "2AF586": "Save the fixed target in the event slot.",
+        "2AF58C": "Select descent on the next visit.",
+        "2AF58E": "Pass amplitude two in X.",
+        "2AF590": "Pass period two in Y.",
+        "2AF592": "Supply duration 240 in A.",
+        "2AF594": "Start the vertical shake independently of the local descent timer.",
+        "2AF598": "Tail-call the player control service."
+      }
+    },
+    {
+      "at": "2AF59C",
+      "count": 2,
+      "m": 16,
+      "x": 8,
+      "role": "Return while waiting or descending.",
+      "notes": {
+        "2AF59C": "Restore byte A before the long return."
+      }
+    },
+    {
+      "at": "2AF59F",
+      "count": 12,
+      "m": 8,
+      "x": 8,
+      "role": "Move the boundary by one per admitted descent visit.",
+      "notes": {
+        "2AF59F": "Force word A and clear carry.",
+        "2AF5A1": "Read the live shared line. The target remains local.",
+        "2AF5A4": "Advance one pixel downward.",
+        "2AF5A7": "Publish the new line before testing completion.",
+        "2AF5AC": "Unsigned values below the saved target continue. Equality finishes.",
+        "2AF5AE": "Load the saved maximum.",
+        "2AF5B0": "Restore requested maximum X only. There is no corresponding minimum write.",
+        "2AF5B7": "Enter main state four for the next visit.",
+        "2AF5B9": "Tail-call the player release service."
+      }
+    },
+    {
+      "at": "2AF5BD",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Retire after the completed sequence.",
+      "notes": {
+        "2AF5BD": "Clear the local slot header without rearming the original placement."
+      }
+    },
+    {
+      "at": "00D813",
+      "count": 16,
+      "m": 8,
+      "x": 8,
+      "role": "Determine whether the origin is outside the camera envelope.",
+      "notes": {
+        "00D818": "Subtract integer camera X.",
+        "00D81C": "Bias the result by 64 pixels.",
+        "00D822": "Reject X outside the half-open range from minus 64 to 320.",
+        "00D827": "Subtract integer camera Y.",
+        "00D82E": "With the same bias, the accepted Y interval runs from minus 64 to 288 exclusive.",
+        "00D831": "Restore byte A while preserving carry."
+      }
+    },
+    {
+      "at": "00DB4B",
+      "count": 10,
+      "m": 8,
+      "x": 8,
+      "role": "Clear a linked placement before retirement.",
+      "notes": {
+        "00DB4D": "Select word X for the link.",
+        "00DB4F": "Fetch the placement pointer.",
+        "00DB51": "A zero link bypasses the external store.",
+        "00DB57": "Select bank $7E.",
+        "00DB58": "Clear the first byte of the linked record.",
+        "00DB5B": "Restore the data bank."
+      }
+    },
+    {
+      "at": "00DB5C",
+      "count": 6,
+      "m": 8,
+      "x": 8,
+      "role": "Release the slot with or without a link reset.",
+      "notes": {
+        "00DB5C": "Select word stores. This code has no index-dependent instructions and can also arrive with word X.",
+        "00DB5E": "Clear the header and main state.",
+        "00DB60": "Clear the two subsequent state bytes.",
+        "00DB62": "Clear the latch word.",
+        "00DB64": "Restore byte A."
+      }
+    },
+    {
+      "at": "08DCDD",
+      "count": 13,
+      "m": 8,
+      "x": 8,
+      "role": "First player control route with health and mode gates.",
+      "notes": {
+        "08DCE0": "Mask out the high HP flag.",
+        "08DCE2": "Zero HP skips both setup paths.",
+        "08DCE9": "Bit four set selects the alternate flag-only path.",
+        "08DCED": "Store $9E in the normal control field.",
+        "08DCF2": "Clear mode bit seven.",
+        "08DCF5": "Write $80 to $0A46.",
+        "08DCF8": "Clear $0A08."
+      }
+    },
+    {
+      "at": "08DCFC",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Select the alternate player flag.",
+      "notes": {
+        "08DCFE": "Set mode bit five without replacing the other fields.",
+        "08DD01": "Return from the alternate route or zero-HP bypass."
+      }
+    },
+    {
+      "at": "08DD02",
+      "count": 8,
+      "m": 8,
+      "x": 8,
+      "role": "Release at the normal destination.",
+      "notes": {
+        "08DD04": "Set the control byte to $80.",
+        "08DD09": "Clear mode bit seven.",
+        "08DD0C": "Clear $0A46.",
+        "08DD11": "Clear the alternate path bit five."
+      }
+    },
+    {
+      "at": "08DFB2",
+      "count": 10,
+      "m": 8,
+      "x": 8,
+      "role": "Initialize the vertical shake request.",
+      "notes": {
+        "08DFB2": "Preserve status and use byte inputs.",
+        "08DFB5": "Set duration from A.",
+        "08DFB8": "Set amplitude from X.",
+        "08DFBB": "Save the period from Y.",
+        "08DFBE": "Initialize the period countdown to that same value.",
+        "08DFC1": "Start in the clear phase.",
+        "08DFC6": "Set bit one without replacing the horizontal request.",
+        "08DFC9": "Restore status."
+      }
+    },
+    {
+      "at": "08DFCA",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Return after shake setup.",
+      "notes": {
+        "08DFCA": "The event caller resumes with byte A and indices."
+      }
+    },
+    {
+      "at": "00DDDC",
+      "count": 16,
+      "m": 8,
+      "x": 8,
+      "role": "Read the shake request with camera direct page $1E58.",
+      "notes": {
+        "00DDE3": "Select the camera as direct page.",
+        "00DDE6": "Dispatch the camera state before shake processing.",
+        "00DDEE": "Bit zero gates the independent horizontal branch.",
+        "00DDF3": "Reread the request word.",
+        "00DDF8": "Bit one clear skips the vertical effect.",
+        "00DDFA": "Process vertical amplitude and expiry.",
+        "00DDFD": "Continue to the requested-bounds service."
+      }
+    },
+    {
+      "at": "00E135",
+      "count": 20,
+      "m": 16,
+      "x": 8,
+      "role": "Decrement duration first and apply a positive displacement on the clear phase.",
+      "notes": {
+        "00E135": "Narrow A to a byte.",
+        "00E137": "Consume one duration visit.",
+        "00E139": "A zero result immediately clears the request.",
+        "00E13B": "Decrement the period only if duration remains.",
+        "00E13D": "A nonzero remainder keeps the phase.",
+        "00E143": "Toggle the sign bit when the period expires.",
+        "00E147": "Reload the saved period.",
+        "00E14B": "A negative phase skips addition entirely.",
+        "00E14F": "Load the amplitude into absolute scratch.",
+        "00E152": "Zero-extend it to a word.",
+        "00E15C": "Add the unsigned amplitude to integer camera Y."
+      }
+    },
+    {
+      "at": "00E15F",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "Clear the vertical request at expiration.",
+      "notes": {
+        "00E161": "Clear bit one only.",
+        "00E163": "Restore word A on expiry and on a skipped phase."
+      }
+    },
+    {
+      "at": "08C029",
+      "count": 12,
+      "m": 8,
+      "x": 8,
+      "role": "Player crossing check against the same live waterline.",
+      "notes": {
+        "08C02B": "Read the shared line as a word.",
+        "08C02E": "A zero line disables the crossing test.",
+        "08C032": "Current Y at or above the waterline takes the other direction check.",
+        "08C036": "With current Y below the line on screen, skip if previous Y was also below.",
+        "08C03C": "Store a 32-visit counter for the entry path.",
+        "08C040": "Pass selector zero to the common effect request."
+      }
+    },
+    {
+      "at": "08C043",
+      "count": 5,
+      "m": 16,
+      "x": 8,
+      "role": "Test for a crossing out of the water.",
+      "notes": {
+        "08C045": "A previous position at or above the line is not a crossing.",
+        "08C04B": "Pass selector one to the common effect request."
+      }
+    },
+    {
+      "at": "08C04E",
+      "count": 2,
+      "m": 16,
+      "x": 8,
+      "role": "No crossing.",
+      "notes": {
+        "08C04E": "Restore byte A and return."
+      }
+    }
+  ],
+  "fields": [
+    {
+      "base": "Slot direct page",
+      "offset": "+$01",
+      "size": 1,
+      "meaning": "Main offset zero for initial approach, two for active updates and four for retirement.",
+      "refs": [
+        "2AF533",
+        "2AF540",
+        "2AF5B7"
+      ]
+    },
+    {
+      "base": "Slot direct page",
+      "offset": "+$02",
+      "size": 1,
+      "meaning": "Zero waits and two advances the shared waterline.",
+      "refs": [
+        "2AF560",
+        "2AF58C"
+      ]
+    },
+    {
+      "base": "Slot direct page",
+      "offset": "+$05",
+      "size": 2,
+      "meaning": "Placed integer X. The initial approach compares this word, but the crossing test later uses a constant.",
+      "refs": [
+        "2AF54C",
+        "00D816"
+      ]
+    },
+    {
+      "base": "Slot direct page",
+      "offset": "+$08",
+      "size": 2,
+      "meaning": "Integer marker Y used for culling. It does not set the waterline target.",
+      "refs": [
+        "00D825"
+      ]
+    },
+    {
+      "base": "Slot direct page",
+      "offset": "+$0A",
+      "size": 1,
+      "meaning": "Family-local ID doubled in byte A before directory lookup.",
+      "refs": [
+        "80D001",
+        "80D003"
+      ]
+    },
+    {
+      "base": "Slot direct page",
+      "offset": "+$0C",
+      "size": 2,
+      "meaning": "Optional pointer to the placement in bank $7E. Only the offscreen path clears its marker.",
+      "refs": [
+        "00DB4F",
+        "00DB58"
+      ]
+    },
+    {
+      "base": "Slot direct page",
+      "offset": "+$27",
+      "size": 2,
+      "meaning": "Fixed waterline target equal to camera top at activation plus 224, modulo 65536.",
+      "refs": [
+        "2AF586",
+        "2AF5AA"
+      ]
+    },
+    {
+      "base": "Slot direct page",
+      "offset": "+$29",
+      "size": 2,
+      "meaning": "Requested maximum X saved before the initial side test.",
+      "refs": [
+        "2AF547",
+        "2AF5AE"
+      ]
+    },
+    {
+      "base": "Absolute WRAM",
+      "offset": "$09DD",
+      "size": 2,
+      "meaning": "Integer player X in pixels. Both decisions use unsigned word comparisons.",
+      "refs": [
+        "2AF549",
+        "2AF56B"
+      ]
+    },
+    {
+      "base": "Absolute WRAM",
+      "offset": "$1E6E",
+      "size": 2,
+      "meaning": "Requested camera minimum X. This controller sets it to 2976 and leaves it there.",
+      "refs": [
+        "2AF576"
+      ]
+    },
+    {
+      "base": "Absolute WRAM",
+      "offset": "$1E70",
+      "size": 2,
+      "meaning": "Requested camera maximum X, saved at initial admission and restored on reaching the water target.",
+      "refs": [
+        "2AF544",
+        "2AF579",
+        "2AF5B0"
+      ]
+    },
+    {
+      "base": "Absolute WRAM",
+      "offset": "$1F40",
+      "size": 2,
+      "meaning": "Integer waterline shared with the player crossing check. Increasing Y lowers the boundary.",
+      "refs": [
+        "2AF57F",
+        "2AF5A1",
+        "2AF5A7",
+        "08C02B"
+      ]
+    },
+    {
+      "base": "Absolute WRAM",
+      "offset": "$0A7D",
+      "size": 1,
+      "meaning": "Player mode flags. Bit four selects an alternate setup that sets bit five. Normal completion clears bits five and seven.",
+      "refs": [
+        "08DCE4",
+        "08DCFE",
+        "08DD09",
+        "08DD11"
+      ]
+    },
+    {
+      "base": "Absolute WRAM",
+      "offset": "$1E88",
+      "size": 1,
+      "meaning": "Request flags. Bit one enables the vertical shake.",
+      "refs": [
+        "08DFC6",
+        "00DDF3",
+        "00E161"
+      ]
+    },
+    {
+      "base": "Absolute WRAM",
+      "offset": "$1E8A",
+      "size": 1,
+      "meaning": "Duration countdown. Expiry bypasses amplitude application.",
+      "refs": [
+        "08DFB5",
+        "00E137"
+      ]
+    },
+    {
+      "base": "Absolute WRAM",
+      "offset": "$1E8F",
+      "size": 1,
+      "meaning": "Reload period of two camera visits.",
+      "refs": [
+        "08DFBB",
+        "00E145"
+      ]
+    },
+    {
+      "base": "Absolute WRAM",
+      "offset": "$1E91",
+      "size": 1,
+      "meaning": "Current phase countdown.",
+      "refs": [
+        "08DFBE",
+        "00E13B",
+        "00E147"
+      ]
+    },
+    {
+      "base": "Absolute WRAM",
+      "offset": "$1E93",
+      "size": 1,
+      "meaning": "Unsigned amplitude of two pixels.",
+      "refs": [
+        "08DFB8",
+        "00E14D"
+      ]
+    },
+    {
+      "base": "Absolute WRAM",
+      "offset": "$1E95",
+      "size": 1,
+      "meaning": "Toggle bit seven. Set suppresses the addition.",
+      "refs": [
+        "08DFC1",
+        "00E143",
+        "00E149"
+      ]
+    }
+  ],
+  "pointers": [
+    {
+      "at": "2AF538",
+      "width": 2,
+      "bank": "2A",
+      "target": "2AF53E",
+      "use": "2AF535",
+      "meaning": "Bank 2A word at byte offset 0 selects approach test."
+    },
+    {
+      "at": "2AF53A",
+      "width": 2,
+      "bank": "2A",
+      "target": "2AF556",
+      "use": "2AF535",
+      "meaning": "Bank 2A word at byte offset 2 selects camera gate and substate dispatch."
+    },
+    {
+      "at": "2AF53C",
+      "width": 2,
+      "bank": "2A",
+      "target": "2AF5BD",
+      "use": "2AF535",
+      "meaning": "Bank 2A word at byte offset 4 selects retirement."
+    },
+    {
+      "at": "2AF565",
+      "width": 2,
+      "bank": "2A",
+      "target": "2AF569",
+      "use": "2AF562",
+      "meaning": "Bank 2A word at byte offset 0 selects fixed X threshold."
+    },
+    {
+      "at": "2AF567",
+      "width": 2,
+      "bank": "2A",
+      "target": "2AF59F",
+      "use": "2AF562",
+      "meaning": "Bank 2A word at byte offset 2 selects waterline advance."
+    },
+    {
+      "at": "29D3D7",
+      "width": 2,
+      "bank": "29",
+      "target": "29DE05",
+      "use": "80DBA1",
+      "meaning": "Stage three stream address under DB $29 at directory offset six."
+    },
+    {
+      "at": "00DA75",
+      "width": 2,
+      "bank": "00",
+      "target": "00DA7D",
+      "use": "00DA72",
+      "meaning": "The first word in the four-entry allocator directory selects family zero."
+    },
+    {
+      "at": "80DD52",
+      "width": 3,
+      "bank": "00",
+      "target": "00DA70",
+      "use": "80DD51",
+      "meaning": "Call with X equal to zero for this record."
+    },
+    {
+      "at": "80CFAE",
+      "width": 2,
+      "bank": "80",
+      "target": "80CFF1",
+      "use": "80CFAD",
+      "meaning": "Call the ordinary path, including the previous-position snapshot."
+    },
+    {
+      "at": "80CFD2",
+      "width": 2,
+      "bank": "80",
+      "target": "80CFFB",
+      "use": "80CFD1",
+      "meaning": "A negative header enters after the position copy."
+    },
+    {
+      "at": "80F61D",
+      "width": 3,
+      "bank": "2A",
+      "target": "2AF533",
+      "use": "80F61C",
+      "meaning": "Call the bank $2A entry with the slot as direct page."
+    },
+    {
+      "at": "2AF553",
+      "width": 3,
+      "bank": "00",
+      "target": "00DB5C",
+      "use": "2AF552",
+      "meaning": "Equality or greater releases the slot without clearing the placement marker."
+    },
+    {
+      "at": "2AF557",
+      "width": 3,
+      "bank": "00",
+      "target": "00D813",
+      "use": "2AF556",
+      "meaning": "Compare both origin words against the expanded camera rectangle."
+    },
+    {
+      "at": "2AF55D",
+      "width": 3,
+      "bank": "00",
+      "target": "00DB4B",
+      "use": "2AF55C",
+      "meaning": "An out-of-range origin rearms its placement and immediately retires the slot."
+    },
+    {
+      "at": "2AF595",
+      "width": 3,
+      "bank": "08",
+      "target": "08DFB2",
+      "use": "2AF594",
+      "meaning": "Start the vertical shake independently of the local descent timer."
+    },
+    {
+      "at": "2AF599",
+      "width": 3,
+      "bank": "08",
+      "target": "08DCDD",
+      "use": "2AF598",
+      "meaning": "Tail-call the player control service."
+    },
+    {
+      "at": "2AF5BA",
+      "width": 3,
+      "bank": "08",
+      "target": "08DD02",
+      "use": "2AF5B9",
+      "meaning": "Tail-call the player release service."
+    },
+    {
+      "at": "2AF5BE",
+      "width": 3,
+      "bank": "00",
+      "target": "00DB5C",
+      "use": "2AF5BD",
+      "meaning": "Clear the local slot header without rearming the original placement."
+    },
+    {
+      "at": "00DDFB",
+      "width": 2,
+      "bank": "00",
+      "target": "00E135",
+      "use": "00DDFA",
+      "meaning": "Process vertical amplitude and expiry."
+    },
+    {
+      "at": "00DDFE",
+      "width": 2,
+      "bank": "00",
+      "target": "00E166",
+      "use": "00DDFD",
+      "meaning": "Continue to the requested-bounds service."
+    },
+    {
+      "at": "08C041",
+      "width": 2,
+      "bank": "08",
+      "target": "08C0B2",
+      "use": "08C040",
+      "meaning": "Pass selector zero to the common effect request."
+    },
+    {
+      "at": "08C04C",
+      "width": 2,
+      "bank": "08",
+      "target": "08C0B2",
+      "use": "08C04B",
+      "meaning": "Pass selector one to the common effect request."
+    },
+    {
+      "at": "80F5BA",
+      "width": 2,
+      "bank": "80",
+      "target": "80F61C",
+      "use": "80D005",
+      "meaning": "Selector $10 at twice its ID in the bank $80 directory based at $F59A."
+    }
+  ],
+  "gaps": [
+    "Static analysis only. A level trace is needed to measure actual player control, camera motion and vertical shake timing, including any other actor writing the same globals. Requested camera limits can differ from the effective limits during convergence.",
+    "The active root reruns the visibility-bound test before every substate. A rejection after starting the descent would bypass local restoration and rearm the placement. Whether that happens in ordinary play was not established. The 224-increment count assumes no wrap, no outside waterline write and continuous admission.",
+    "The managed water-effect code consumes a dynamic line and checks the same crossing rule. The Bubble Crab room uses a separate varying-water controller. This review does not establish a dedicated managed implementation of this earlier fixed descent."
+  ]
+}

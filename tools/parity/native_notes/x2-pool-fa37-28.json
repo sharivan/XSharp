@@ -1,0 +1,2139 @@
+{
+  "id": "x2-pool-fa37-28",
+  "game": "X2",
+  "blocks": [
+    {
+      "at": "80FB60",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Bank-local bridge to the common controller.",
+      "notes": {
+        "80FB60": "Call the handler in bank $29 with the active slot as direct page.",
+        "80FB64": "Return from the local bridge after the long call."
+      }
+    },
+    {
+      "at": "80D15A",
+      "count": 16,
+      "m": 8,
+      "x": 8,
+      "role": "Normal eight-slot pass, ascending direct page.",
+      "notes": {
+        "80D15C": "First projectile header at $1318.",
+        "80D15F": "Use the header address as D for this slot.",
+        "80D166": "Any nonzero status runs the ordinary path, including status $01.",
+        "80D16C": "If $1F26 changed during the call, finish through the restricted pass.",
+        "80D171": "Advance one $40-byte record.",
+        "80D174": "$1518 is exclusive."
+      }
+    },
+    {
+      "at": "80D17C",
+      "count": 9,
+      "m": 8,
+      "x": 8,
+      "role": "Restricted pass with the same base and limit.",
+      "notes": {
+        "80D188": "Nonnegative occupied slots skip their controller.",
+        "80D18A": "Status bit 7 permits dispatch, omitting the ordinary coordinate snapshots."
+      }
+    },
+    {
+      "at": "80D18F",
+      "count": 12,
+      "m": 8,
+      "x": 8,
+      "role": "Update visibility selectively and test the pass mode again.",
+      "notes": {
+        "80D193": "Refresh a nonnegative record only if +$0E bit 7 was already set.",
+        "80D19A": "If the gate cleared, join normal iteration before advancing."
+      }
+    },
+    {
+      "at": "80D1AA",
+      "count": 12,
+      "m": 8,
+      "x": 8,
+      "role": "Snapshot integer coordinates and dispatch the slot-local ID.",
+      "notes": {
+        "80D1AE": "Pre-update X.",
+        "80D1B2": "Pre-update Y.",
+        "80D1B4": "Also entered from the restricted pass.",
+        "80D1B8": "Clear only bit 7, so the controller still sees the low seven bits.",
+        "80D1BE": "An eight-bit X holds twice +$0A. The bridge table uses words in the program bank."
+      }
+    },
+    {
+      "at": "80CECA",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "Choose the projectile pass before type 3.",
+      "notes": {
+        "80CECD": "Zero selects the ordinary pass.",
+        "80CECF": "Run the restricted pass for a nonzero $1F26."
+      }
+    },
+    {
+      "at": "80CED4",
+      "count": 5,
+      "m": 8,
+      "x": 8,
+      "role": "Advance projectiles and test the intervening group.",
+      "notes": {
+        "80CED4": "A projectile made later in the type 3 pass misses this scan.",
+        "80CEDC": "Intervening restricted group."
+      }
+    },
+    {
+      "at": "80CEE1",
+      "count": 5,
+      "m": 8,
+      "x": 8,
+      "role": "Choose type 3 independently.",
+      "notes": {
+        "80CEE1": "Intervening normal group.",
+        "80CEE9": "Restricted type 3 pass."
+      }
+    },
+    {
+      "at": "80CEEE",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Normal parent scan.",
+      "notes": {
+        "80CEEE": "Visit type 3 slots after the projectile pass."
+      }
+    },
+    {
+      "at": "80D1C1",
+      "count": 16,
+      "m": 8,
+      "x": 8,
+      "role": "Type 3 uses a distinct fifteen-slot pool.",
+      "notes": {
+        "80D1C3": "First parent slot is $0D18.",
+        "80D1CD": "Call via the local type 3 word table.",
+        "80D1DB": "Exclusive upper bound $10D8."
+      }
+    },
+    {
+      "at": "80D211",
+      "count": 12,
+      "m": 8,
+      "x": 8,
+      "role": "Parent type 3 dispatcher.",
+      "notes": {
+        "80D225": "Twice ID $5A addresses $FC42 in this table."
+      }
+    },
+    {
+      "at": "80FE1C",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Parent bridge.",
+      "notes": {
+        "80FE1C": "Enter Violen with D set to the type 3 record."
+      }
+    },
+    {
+      "at": "29A295",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Separate parent and attached records.",
+      "notes": {
+        "29A297": "Parameter zero selects the body.",
+        "29A299": "Nonzero parameters enter a separate component path."
+      }
+    },
+    {
+      "at": "29A29C",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Body state lookup.",
+      "notes": {
+        "29A29E": "Use +$01 directly as a byte offset. Combat uses $02."
+      }
+    },
+    {
+      "at": "29A3AF",
+      "count": 5,
+      "m": 8,
+      "x": 8,
+      "role": "Combat action lookup.",
+      "notes": {
+        "29A3AF": "Common pre-action call.",
+        "29A3BB": "Dispatch by the even byte offset in +$02. State $06 and state $08 can both enter $ACAD."
+      }
+    },
+    {
+      "at": "29A413",
+      "count": 7,
+      "m": 8,
+      "x": 8,
+      "role": "Bypass the action sample on the zero test.",
+      "notes": {
+        "29A418": "Only a nonzero masked value reaches the table.",
+        "29A41C": "Otherwise enter action $0E with a cleared substate."
+      }
+    },
+    {
+      "at": "29A421",
+      "count": 15,
+      "m": 8,
+      "x": 8,
+      "role": "Choose one of two sixteen-byte action rows.",
+      "notes": {
+        "29A428": "Use the second row only on stage $09.",
+        "29A42F": "Sample the shared random byte without changing X.",
+        "29A433": "Use its low nibble as the column.",
+        "29A43A": "DBR $06. Row zero has action $06 at columns 4 and 9. Row one has none. Neither row contains $08.",
+        "29A43F": "Enter the selected action at substate zero."
+      }
+    },
+    {
+      "at": "29A442",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Action $02 subdispatcher.",
+      "notes": {
+        "29A444": "Direct substate offsets $00, $02 and $04."
+      }
+    },
+    {
+      "at": "29A44D",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "Set up action $02.",
+      "notes": {
+        "29A453": "Select two on the linked body path."
+      }
+    },
+    {
+      "at": "29A456",
+      "count": 24,
+      "m": 8,
+      "x": 8,
+      "role": "Orient and launch on a negative marker.",
+      "notes": {
+        "29A458": "If the marker is clear, continue the existing sequence.",
+        "29A45E": "Face the player and retain that direction for the aerial sequence.",
+        "29A470": "Keep the low byte of the absolute X difference before doubling.",
+        "29A476": "Use the same +$34 bit 6 convention as the projectile.",
+        "29A481": "Start upward at $0860.",
+        "29A487": "Select three and leave substate $04 pending."
+      }
+    },
+    {
+      "at": "29A48A",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Continue waiting.",
+      "notes": {
+        "29A48A": "Tick until the marker is set."
+      }
+    },
+    {
+      "at": "29A48D",
+      "count": 14,
+      "m": 8,
+      "x": 8,
+      "role": "The jump can lead to the ten-attempt action in either stage row.",
+      "notes": {
+        "29A491": "Bit 3 goes directly to the branch sample.",
+        "29A493": "Otherwise run the gravity step before checking vertical velocity.",
+        "29A499": "Wait while the high byte is nonnegative.",
+        "29A49D": "The sampler preserves X=$04.",
+        "29A4A3": "Odd retains $04. Even chooses $08.",
+        "29A4A7": "Install the next action at substate zero."
+      }
+    },
+    {
+      "at": "29A4F1",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Action $06 subdispatcher.",
+      "notes": {
+        "29A4F3": "Select a bank-local word by +$03."
+      }
+    },
+    {
+      "at": "29A4FC",
+      "count": 7,
+      "m": 8,
+      "x": 8,
+      "role": "Start the five-attempt sequence.",
+      "notes": {
+        "29A502": "Load the thirty-call delay.",
+        "29A504": "Set or clear direction bit 6 against player X.",
+        "29A50A": "Set selector six for this body and its link."
+      }
+    },
+    {
+      "at": "29A50D",
+      "count": 7,
+      "m": 8,
+      "x": 8,
+      "role": "Countdown without a sequence tick.",
+      "notes": {
+        "29A50F": "No action on nonzero.",
+        "29A517": "Arm five attempts starting on a future dispatch."
+      }
+    },
+    {
+      "at": "29A51A",
+      "count": 10,
+      "m": 8,
+      "x": 8,
+      "role": "Action $06 emits subtypes $04 down to $00.",
+      "notes": {
+        "29A51C": "Nonnegative markers only tick the sequence.",
+        "29A520": "Pass remaining attempts minus one in A.",
+        "29A521": "Try to allocate the projectile.",
+        "29A524": "Consume the attempt even if the pool was full.",
+        "29A528": "Return to the action picker after the fifth attempt."
+      }
+    },
+    {
+      "at": "29A52D",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "More attempts remain.",
+      "notes": {
+        "29A52F": "Restart sequence six."
+      }
+    },
+    {
+      "at": "29A532",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "No marker yet.",
+      "notes": {
+        "29A532": "Advance the current sequence."
+      }
+    },
+    {
+      "at": "29A535",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Action $08 subdispatcher.",
+      "notes": {
+        "29A537": "Select a bank-local word by +$03."
+      }
+    },
+    {
+      "at": "29A540",
+      "count": 6,
+      "m": 8,
+      "x": 8,
+      "role": "Start the ten-attempt sequence.",
+      "notes": {
+        "29A546": "Load ten ticks.",
+        "29A54A": "Set selector four."
+      }
+    },
+    {
+      "at": "29A54D",
+      "count": 8,
+      "m": 8,
+      "x": 8,
+      "role": "Arm the longer volley.",
+      "notes": {
+        "29A54F": "Branch away until the delay reaches zero.",
+        "29A557": "Set ten attempts.",
+        "29A55B": "Switch to selector five."
+      }
+    },
+    {
+      "at": "29A55E",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Delay still running.",
+      "notes": {
+        "29A55E": "Separate conditional request through $00DA97, outside the $1318 pool.",
+        "29A561": "Tick the selector."
+      }
+    },
+    {
+      "at": "29A564",
+      "count": 13,
+      "m": 8,
+      "x": 8,
+      "role": "Action $08 emits subtypes $0E down to $05.",
+      "notes": {
+        "29A566": "Wait for bit 7 of the current marker.",
+        "29A56B": "Add four to the remaining count before the attempt.",
+        "29A56D": "Use the same allocator as action $06.",
+        "29A570": "Pool exhaustion also consumes an attempt here.",
+        "29A576": "After attempt ten enter action $04.",
+        "29A57C": "Select three."
+      }
+    },
+    {
+      "at": "29A57F",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "More attempts remain.",
+      "notes": {
+        "29A581": "Restart sequence five."
+      }
+    },
+    {
+      "at": "29A584",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "No marker yet.",
+      "notes": {
+        "29A584": "Advance the current sequence."
+      }
+    },
+    {
+      "at": "29AC40",
+      "count": 6,
+      "m": 8,
+      "x": 8,
+      "role": "Parent-only prefix to the selector service.",
+      "notes": {
+        "29AC42": "Read a word link from the parent.",
+        "29AC44": "Pass the selector to linked +$34 and clear its two state bytes.",
+        "29AC4D": "Fall into $AC4F. Projectile selector calls enter there directly, bypassing link access."
+      }
+    },
+    {
+      "at": "04BCBA",
+      "count": 12,
+      "m": 8,
+      "x": 8,
+      "role": "Resolve the direction used by the launch snapshots.",
+      "notes": {
+        "04BCBC": "Clear only bit 6.",
+        "04BCC7": "Unsigned player X below the body leaves the bit clear.",
+        "04BCCE": "Set bit 6 for player X greater than or equal to body X."
+      }
+    },
+    {
+      "at": "08CB42",
+      "count": 13,
+      "m": 8,
+      "x": 8,
+      "role": "Sample the shared random word without altering X.",
+      "notes": {
+        "08CB48": "Form three times the old word modulo 65536.",
+        "08CB50": "Replace the high byte with the high byte of the product.",
+        "08CB57": "Return the low byte of that new high byte plus the old low byte.",
+        "08CB5A": "Restore flags. The callers each mask A explicitly."
+      }
+    },
+    {
+      "at": "08CB5B",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Return to the action sampler.",
+      "notes": {
+        "08CB5B": "Both shown calls arrive in byte mode."
+      }
+    },
+    {
+      "at": "29AAA6",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "First call versus all later calls.",
+      "notes": {
+        "29AAA6": "Only the zero/nonzero distinction matters for +$01.",
+        "29AAAA": "Jump to the prior visibility test on a later call."
+      }
+    },
+    {
+      "at": "29AAAD",
+      "count": 61,
+      "m": 8,
+      "x": 8,
+      "role": "Resolve the two subtype tables and start selector zero. No integration yet.",
+      "notes": {
+        "29AAAD": "Reserve nonzero +$01 until common cleanup.",
+        "29AAAF": "Copy the current runtime resource byte.",
+        "29AAB5": "Copy the separate flag byte.",
+        "29AABB": "Clear +$30.",
+        "29AABF": "Write two into three independent bytes.",
+        "29AAC7": "The index is still eight bits after REP #$20.",
+        "29AAC9": "Under DBR $06 the heading table has one byte per subtype. The word read also fetches its neighbor.",
+        "29AACE": "TAX keeps only the low eight bits of four times that word. Thus only six heading bits affect X.",
+        "29AACF": "Read horizontal 8.8 speed from row X / 4 and double it.",
+        "29AAD3": "M16 BIT takes V from bit 6 of +$34, the high byte of this unaligned word.",
+        "29AAD5": "Keep doubled VX for a set bit. Otherwise take its two's complement.",
+        "29AADD": "Vertical motion uses the other component, doubled without reflection.",
+        "29AAE5": "Remove the overread of +$0C before scaling the subtype by two.",
+        "29AAEA": "Read a signed X pixel delta and discard its neighbor.",
+        "29AAF5": "Sign-extend the low byte.",
+        "29AAFA": "Reflect X displacement on a set direction bit, opposite to the velocity negation condition.",
+        "29AB03": "Move the integer origin without rewriting the fraction.",
+        "29AB05": "Second byte of the displacement pair. Again only the low byte survives.",
+        "29AB10": "Sign-extend Y independently.",
+        "29AB16": "Positive displacement is downward.",
+        "29AB1B": "Install the short contact descriptor in the normal data bank.",
+        "29AB21": "Thirty later admitted calls until selector one.",
+        "29AB23": "Also seed the visibility byte. Subsequent camera checks replace this value.",
+        "29AB27": "Set control sequence family $7A.",
+        "29AB2B": "Initialize selector zero through the local wrapper.",
+        "29AB2E": "This exit bypasses integration, contact and the camera check."
+      }
+    },
+    {
+      "at": "29AB2F",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Retire before motion if the preceding visibility result has no low bits.",
+      "notes": {
+        "29AB31": "The dispatcher has already cleared bit 7.",
+        "29AB33": "Tail-call the four-word header cleanup."
+      }
+    },
+    {
+      "at": "29AB37",
+      "count": 8,
+      "m": 8,
+      "x": 8,
+      "role": "Advance active shot in countdown, control, motion, contact and camera order.",
+      "notes": {
+        "29AB37": "Byte predecrement. There is no reload here.",
+        "29AB3D": "Select one only on zero. This does not change the velocity.",
+        "29AB40": "Tick even on the selector-change call.",
+        "29AB43": "Add signed VX to the 16.8 X position and subtract VY from Y.",
+        "29AB47": "Apply the contact gate after moving and before testing the new camera bounds.",
+        "29AB4B": "Tail-call the camera service. A zero result is consumed on a later dispatch."
+      }
+    },
+    {
+      "at": "29AC4F",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Local selector entry shared by parent and child.",
+      "notes": {
+        "29AC4F": "Pass A and +$16 to the long selector service."
+      }
+    },
+    {
+      "at": "29AC54",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Local progress entry.",
+      "notes": {
+        "29AC54": "Run the shared sequence tick on D."
+      }
+    },
+    {
+      "at": "29ACAD",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Violen body requests a free $1318-pool slot.",
+      "notes": {
+        "29ACAD": "Save the caller's subtype as absolute scratch, distinct from D+$00 of the body.",
+        "29ACB0": "Search $40-byte headers in ascending order. The allocator returns with M8 and X16."
+      }
+    },
+    {
+      "at": "29ACB4",
+      "count": 12,
+      "m": 8,
+      "x": 16,
+      "role": "Populate the allocated slot only on success.",
+      "notes": {
+        "29ACB4": "No free record returns A=1, Z clear. Skip all writes to the child and the request.",
+        "29ACB8": "Issue request $71 while D still names the parent and X holds the child address.",
+        "29ACBC": "Increment the low status byte of the free word, producing $01.",
+        "29ACC1": "ID $28 is local to table $FA37.",
+        "29ACC7": "Write the staged subtype before reusing absolute scratch.",
+        "29ACCC": "Snapshot the parent's direction. No follow-up owner lookup is required here.",
+        "29ACD1": "Copy just the two integer position words under M16 and X16."
+      }
+    },
+    {
+      "at": "29ACD5",
+      "count": 2,
+      "m": 16,
+      "x": 16,
+      "role": "Restore both byte widths on either result.",
+      "notes": {
+        "29ACD5": "Successful entry has M16. Failure has M8 and executes the same SEP."
+      }
+    },
+    {
+      "at": "00DB1C",
+      "count": 13,
+      "m": 8,
+      "x": 8,
+      "role": "Allocate by testing a whole header word.",
+      "notes": {
+        "00DB1E": "Use the first of eight $40-byte projectile slots.",
+        "00DB21": "Both status and state must be zero.",
+        "00DB24": "The match rejoins a shared successful return with X still pointing to the record.",
+        "00DB2C": "Stop before $1518.",
+        "00DB33": "Nonzero indicates exhaustion. Do not dereference X."
+      }
+    },
+    {
+      "at": "00DAFF",
+      "count": 2,
+      "m": 16,
+      "x": 16,
+      "role": "Successful allocator return.",
+      "notes": {
+        "00DAFF": "Set M and Z while preserving sixteen-bit indexes."
+      }
+    },
+    {
+      "at": "08E2D4",
+      "count": 5,
+      "m": 16,
+      "x": 16,
+      "role": "Copy integer origin from D to the allocated address.",
+      "notes": {
+        "08E2D6": "X pixel word only. Fraction +$04 is untouched.",
+        "08E2DB": "Y pixel word only. Fraction +$07 is untouched."
+      }
+    },
+    {
+      "at": "00DB67",
+      "count": 7,
+      "m": 8,
+      "x": 8,
+      "role": "Release the slot with four word clears.",
+      "notes": {
+        "00DB69": "Make status and state reusable.",
+        "00DB6D": "Remove visibility and current sequence flags.",
+        "00DB6F": "Clear +$2C and +$2D. No position reset occurs here."
+      }
+    },
+    {
+      "at": "00D9AF",
+      "count": 26,
+      "m": 8,
+      "x": 8,
+      "role": "Signed velocity integration with independent carries.",
+      "notes": {
+        "00D9B0": "Select a word accumulator and clear carry.",
+        "00D9B4": "Add VX at the fraction byte, eight fraction bits per pixel.",
+        "00D9C1": "Propagate both the sign extension and carry to the high X byte.",
+        "00D9CA": "Subtract VY, making positive vertical values move up.",
+        "00D9D7": "Negative VY extends to $FF in absolute scratch.",
+        "00D9DC": "Apply sign and borrow to the high Y byte.",
+        "00D9E1": "Restore incoming status."
+      }
+    },
+    {
+      "at": "00D9E2",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Return with caller widths.",
+      "notes": {
+        "00D9E2": "This call originated in byte mode."
+      }
+    },
+    {
+      "at": "00D859",
+      "count": 18,
+      "m": 8,
+      "x": 8,
+      "role": "Check current integer coordinates against the camera.",
+      "notes": {
+        "00D868": "Reject if unsigned (x - cameraX + 32) modulo 65536 is at least 320.",
+        "00D877": "Keep if unsigned (y - cameraY + 16) modulo 65536 is below 256.",
+        "00D87B": "Clear visibility without releasing the slot here."
+      }
+    },
+    {
+      "at": "00D87E",
+      "count": 8,
+      "m": 16,
+      "x": 8,
+      "role": "Admit the visible slot and choose its queue.",
+      "notes": {
+        "00D882": "The next dispatch leaves $01 after clearing bit 7.",
+        "00D888": "A negative queue selector becomes $0A.",
+        "00D88C": "Dispatch by even byte offset without another scale."
+      }
+    },
+    {
+      "at": "08D752",
+      "count": 15,
+      "m": 8,
+      "x": 8,
+      "role": "Check contact eligibility and select the player when both alternative flags are clear.",
+      "notes": {
+        "08D756": "Zero +$27 skips contact.",
+        "08D75A": "This reads the prior visibility result, before the new position is tested.",
+        "08D75F": "A nonzero global gate bypasses the candidate lookup.",
+        "08D764": "Use the alternate candidate when either $0A62 or $0A60 is nonzero.",
+        "08D76E": "Test the player at $09D8 with word indexes.",
+        "08D772": "Carry clear means no overlap.",
+        "08D774": "Forward overlap to the player response path."
+      }
+    },
+    {
+      "at": "08D777",
+      "count": 10,
+      "m": 8,
+      "x": 16,
+      "role": "Check the alternative $0CC8 record.",
+      "notes": {
+        "08D77A": "A missing alternative does not fall back to the player here.",
+        "08D77F": "Reject this candidate if $0CF8 is nonzero.",
+        "08D784": "Call the same overlap service with a different X.",
+        "08D788": "Skip response if clear.",
+        "08D78D": "Route by $0CD2 only on overlap.",
+        "08D78F": "Nonzero alternative response."
+      }
+    },
+    {
+      "at": "08D792",
+      "count": 1,
+      "m": 8,
+      "x": 16,
+      "role": "Alternative zero branch.",
+      "notes": {
+        "08D792": "Use the $0CD2 zero response."
+      }
+    },
+    {
+      "at": "08D795",
+      "count": 3,
+      "m": 8,
+      "x": 16,
+      "role": "No accepted candidate.",
+      "notes": {
+        "08D795": "Narrow indexes and return zero in byte A."
+      }
+    },
+    {
+      "at": "08D7D0",
+      "count": 3,
+      "m": 8,
+      "x": 16,
+      "role": "No contact field.",
+      "notes": {
+        "08D7D0": "Force both widths to eight bits and return zero."
+      }
+    },
+    {
+      "at": "008036",
+      "count": 4,
+      "m": 16,
+      "x": 16,
+      "role": "Baseline data bank for subsequent absolute reads.",
+      "notes": {
+        "008036": "Install byte widths before pushing a bank byte.",
+        "00803B": "DBR becomes $06."
+      }
+    },
+    {
+      "at": "00DB94",
+      "count": 10,
+      "m": 16,
+      "x": 8,
+      "role": "Select the parent placement stream in a different bank.",
+      "notes": {
+        "00DB99": "Temporarily use bank $29 for stage data.",
+        "00DB9D": "Double the zero-based stage number, not the actor ID.",
+        "00DBA1": "Read the little-endian stream address.",
+        "00DBA4": "Save the address at direct page zero."
+      }
+    },
+    {
+      "at": "29A2AD",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Body initialization subdispatcher.",
+      "notes": {
+        "29A2AF": "Offset zero enters setup."
+      }
+    },
+    {
+      "at": "29A2E9",
+      "count": 9,
+      "m": 8,
+      "x": 8,
+      "role": "Body setup constructs its link before selecting the first sequence.",
+      "notes": {
+        "29A2EE": "Store the body descriptor separately from the projectile's.",
+        "29A2F0": "Use the stage-indexed coordinate reset. The placement coordinates alone do not give the launch origin.",
+        "29A2F6": "Try to allocate the linked $5A record.",
+        "29A2F9": "Request a separate component group via the $00DA97 pool.",
+        "29A2FE": "Selector three enters the parent-only prefix."
+      }
+    },
+    {
+      "at": "29AC59",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Parent link constructor.",
+      "notes": {
+        "29AC59": "Request a distinct type 3 slot."
+      }
+    },
+    {
+      "at": "29AC5D",
+      "count": 11,
+      "m": 8,
+      "x": 16,
+      "role": "On success initialize the attached role.",
+      "notes": {
+        "29AC5D": "Failure skips role and link stores.",
+        "29AC64": "Use the same parent ID.",
+        "29AC69": "Parameter two chooses the component branch at $29:A299.",
+        "29AC6E": "Copy integer origin.",
+        "29AC73": "Store the body address in the component.",
+        "29AC76": "Store the component address in the body."
+      }
+    },
+    {
+      "at": "29AC78",
+      "count": 2,
+      "m": 16,
+      "x": 16,
+      "role": "Restore byte widths on both allocation outcomes.",
+      "notes": {
+        "29AC78": "The failure edge already has byte A."
+      }
+    },
+    {
+      "at": "04BE0B",
+      "count": 17,
+      "m": 16,
+      "x": 8,
+      "role": "Reset the body coordinates using stage records.",
+      "notes": {
+        "04BE0C": "Record the current direct page.",
+        "04BE17": "Four-byte stride per stage.",
+        "04BE25": "Place the body $D0 pixels beyond the stage anchor.",
+        "04BE30": "Use the stage Y word directly."
+      }
+    },
+    {
+      "at": "08D963",
+      "count": 12,
+      "m": 8,
+      "x": 16,
+      "role": "Initial player response to accepted overlap.",
+      "notes": {
+        "08D965": "Skip the positive-response path on zero.",
+        "08D967": "Also skip it on a negative contact byte.",
+        "08D96C": "Increment one of the gate bytes used by the next contact test.",
+        "08D97B": "Stage the original contact byte in absolute scratch before conditional adjustments."
+      }
+    },
+    {
+      "at": "08D95E",
+      "count": 3,
+      "m": 8,
+      "x": 16,
+      "role": "Skipped positive response.",
+      "notes": {
+        "08D95E": "Restore byte indexes and return one."
+      }
+    }
+  ],
+  "fields": [
+    {
+      "base": "Projectile $1318 + $40*i, i=0..7",
+      "offset": "+$00",
+      "size": 1,
+      "meaning": "Status byte. Allocator tests a word but initialization only increments its low byte.",
+      "refs": [
+        "00DB21",
+        "29ACBC",
+        "80D162",
+        "00DB69"
+      ]
+    },
+    {
+      "base": "Projectile $1318 + $40*i, i=0..7",
+      "offset": "+$01",
+      "size": 1,
+      "meaning": "Zero routes to initialization, then one to the active cycle.",
+      "refs": [
+        "29AAA6",
+        "29AAAD",
+        "00DB69"
+      ]
+    },
+    {
+      "base": "Projectile $1318 + $40*i, i=0..7",
+      "offset": "+$04",
+      "size": 3,
+      "meaning": "16.8 X with integer word at +$05. Construction copies and offsets only the word. For subtype 0 facing right, VX is +722 in 8.8 units. The first integer step is +2 for a retained fraction below 46 and +3 otherwise.",
+      "refs": [
+        "08E2D6",
+        "29AB03",
+        "00D9B6",
+        "00D9C3"
+      ]
+    },
+    {
+      "base": "Projectile $1318 + $40*i, i=0..7",
+      "offset": "+$07",
+      "size": 3,
+      "meaning": "16.8 Y with integer word at +$08. Positive VY is subtracted.",
+      "refs": [
+        "08E2DB",
+        "29AB16",
+        "00D9CC",
+        "00D9DF"
+      ]
+    },
+    {
+      "base": "Projectile $1318 + $40*i, i=0..7",
+      "offset": "+$0A",
+      "size": 1,
+      "meaning": "Local ID $28.",
+      "refs": [
+        "29ACC1",
+        "80D1BA"
+      ]
+    },
+    {
+      "base": "Projectile $1318 + $40*i, i=0..7",
+      "offset": "+$0B",
+      "size": 1,
+      "meaning": "Subtype $00..$0E across the two traced producers.",
+      "refs": [
+        "29ACC7",
+        "29AAC7",
+        "29AAE3"
+      ]
+    },
+    {
+      "base": "Projectile $1318 + $40*i, i=0..7",
+      "offset": "+$0E",
+      "size": 1,
+      "meaning": "Initial $1E is nonzero. In bounds becomes $81, then $01 at dispatch. Out of bounds becomes zero.",
+      "refs": [
+        "29AB23",
+        "29AB2F",
+        "80D1B8",
+        "00D87B",
+        "00D882"
+      ]
+    },
+    {
+      "base": "Projectile $1318 + $40*i, i=0..7",
+      "offset": "+$11",
+      "size": 1,
+      "meaning": "Flags read from $7F837C, distinct from the copied launch direction.",
+      "refs": [
+        "29AAB9"
+      ]
+    },
+    {
+      "base": "Projectile $1318 + $40*i, i=0..7",
+      "offset": "+$12",
+      "size": 1,
+      "meaning": "Queue selector. This constructor does not assign it.",
+      "refs": [
+        "00D886"
+      ]
+    },
+    {
+      "base": "Projectile $1318 + $40*i, i=0..7",
+      "offset": "+$16",
+      "size": 1,
+      "meaning": "Control family $7A. Selector zero at launch, one at countdown zero.",
+      "refs": [
+        "29AB27",
+        "29AB2B",
+        "29AB3D"
+      ]
+    },
+    {
+      "base": "Projectile $1318 + $40*i, i=0..7",
+      "offset": "+$18",
+      "size": 1,
+      "meaning": "Byte from $7F827C.",
+      "refs": [
+        "29AAB3"
+      ]
+    },
+    {
+      "base": "Projectile $1318 + $40*i, i=0..7",
+      "offset": "+$1A",
+      "size": 2,
+      "meaning": "Signed horizontal 8.8 component.",
+      "refs": [
+        "29AADB",
+        "00D9B4"
+      ]
+    },
+    {
+      "base": "Projectile $1318 + $40*i, i=0..7",
+      "offset": "+$1C",
+      "size": 2,
+      "meaning": "Signed vertical 8.8 component.",
+      "refs": [
+        "29AAE1",
+        "00D9CA"
+      ]
+    },
+    {
+      "base": "Projectile $1318 + $40*i, i=0..7",
+      "offset": "+$20",
+      "size": 2,
+      "meaning": "Short descriptor offset $DA39.",
+      "refs": [
+        "29AB1B"
+      ]
+    },
+    {
+      "base": "Projectile $1318 + $40*i, i=0..7",
+      "offset": "+$22",
+      "size": 4,
+      "meaning": "Previous integer X then Y, word snapshots on ordinary dispatch.",
+      "refs": [
+        "80D1AE",
+        "80D1B2"
+      ]
+    },
+    {
+      "base": "Projectile $1318 + $40*i, i=0..7",
+      "offset": "+$26",
+      "size": 1,
+      "meaning": "Contact value initialized to two. Final player response depends on downstream conditions.",
+      "refs": [
+        "29AABF"
+      ]
+    },
+    {
+      "base": "Projectile $1318 + $40*i, i=0..7",
+      "offset": "+$27",
+      "size": 1,
+      "meaning": "Contact gate initialized to two, zero skips both candidates.",
+      "refs": [
+        "29AAC3",
+        "08D754"
+      ]
+    },
+    {
+      "base": "Projectile $1318 + $40*i, i=0..7",
+      "offset": "+$28",
+      "size": 1,
+      "meaning": "Neighbor byte set to two, no downstream use assigned in this trace.",
+      "refs": [
+        "29AAC1"
+      ]
+    },
+    {
+      "base": "Projectile $1318 + $40*i, i=0..7",
+      "offset": "+$30",
+      "size": 1,
+      "meaning": "Cleared during setup.",
+      "refs": [
+        "29AABB"
+      ]
+    },
+    {
+      "base": "Projectile $1318 + $40*i, i=0..7",
+      "offset": "+$33",
+      "size": 1,
+      "meaning": "Selector delay in admitted calls, independent of lifetime. After zero this wraps to $FF if still admitted.",
+      "refs": [
+        "29AB21",
+        "29AB37"
+      ]
+    },
+    {
+      "base": "Projectile $1318 + $40*i, i=0..7",
+      "offset": "+$34",
+      "size": 1,
+      "meaning": "Captured parent direction. Bit 6 controls both unaligned word BIT operations.",
+      "refs": [
+        "29ACCC",
+        "29AAD3",
+        "29AAF8"
+      ]
+    },
+    {
+      "base": "Type 3 body $0D18 + $40*i, i=0..14",
+      "offset": "+$01",
+      "size": 1,
+      "meaning": "Outer body state, $02 selects combat.",
+      "refs": [
+        "29A29C"
+      ]
+    },
+    {
+      "base": "Type 3 body $0D18 + $40*i, i=0..14",
+      "offset": "+$02",
+      "size": 1,
+      "meaning": "Action offset. $06 enters the five-attempt routine, $08 enters the ten-attempt routine.",
+      "refs": [
+        "29A3B9",
+        "29A43D",
+        "29A4A7",
+        "29A576"
+      ]
+    },
+    {
+      "base": "Type 3 body $0D18 + $40*i, i=0..14",
+      "offset": "+$03",
+      "size": 1,
+      "meaning": "Substate byte offset $00, $02 or $04.",
+      "refs": [
+        "29A4F1",
+        "29A535",
+        "29A513",
+        "29A553"
+      ]
+    },
+    {
+      "base": "Type 3 body $0D18 + $40*i, i=0..14",
+      "offset": "+$0B",
+      "size": 1,
+      "meaning": "Zero identifies the body in the $5A controller.",
+      "refs": [
+        "29A295"
+      ]
+    },
+    {
+      "base": "Type 3 body $0D18 + $40*i, i=0..14",
+      "offset": "+$0C",
+      "size": 2,
+      "meaning": "Link to a separate $5A component used for parent sequence changes. The projectile emitter has no corresponding pointer store.",
+      "refs": [
+        "29AC42",
+        "29AC44"
+      ]
+    },
+    {
+      "base": "Type 3 body $0D18 + $40*i, i=0..14",
+      "offset": "+$0F",
+      "size": 1,
+      "meaning": "Marker bit 7 permits one attempt.",
+      "refs": [
+        "29A51A",
+        "29A564"
+      ]
+    },
+    {
+      "base": "Type 3 body $0D18 + $40*i, i=0..14",
+      "offset": "+$33",
+      "size": 1,
+      "meaning": "Action delay, $1E or $0A.",
+      "refs": [
+        "29A502",
+        "29A50D",
+        "29A546",
+        "29A54D"
+      ]
+    },
+    {
+      "base": "Type 3 body $0D18 + $40*i, i=0..14",
+      "offset": "+$34",
+      "size": 1,
+      "meaning": "Bit 6 set if player X is at or to the right of the body at the facing test.",
+      "refs": [
+        "04BCCE",
+        "29ACCA"
+      ]
+    },
+    {
+      "base": "Type 3 body $0D18 + $40*i, i=0..14",
+      "offset": "+$37",
+      "size": 1,
+      "meaning": "Attempts remaining, decremented unconditionally after a marker-triggered request.",
+      "refs": [
+        "29A517",
+        "29A524",
+        "29A557",
+        "29A570"
+      ]
+    },
+    {
+      "base": "Low WRAM mirror",
+      "offset": "$0000",
+      "size": 1,
+      "meaning": "Absolute scratch carries subtype through allocation. Reused separately for vertical sign extension.",
+      "refs": [
+        "29ACAD",
+        "29ACC4",
+        "00D9D0"
+      ]
+    },
+    {
+      "base": "Low WRAM mirror",
+      "offset": "$1F26",
+      "size": 1,
+      "meaning": "Projectile pass gate sampled before and during the scan.",
+      "refs": [
+        "80CECA",
+        "80D169",
+        "80D197"
+      ]
+    },
+    {
+      "base": "Low WRAM mirror",
+      "offset": "$1F27",
+      "size": 1,
+      "meaning": "Separate type 3 pass gate.",
+      "refs": [
+        "80CEE4",
+        "80D1D0"
+      ]
+    },
+    {
+      "base": "Low WRAM mirror",
+      "offset": "$1FAD",
+      "size": 1,
+      "meaning": "Only stage $09 selects the second action row.",
+      "refs": [
+        "29A423"
+      ]
+    },
+    {
+      "base": "Low WRAM mirror",
+      "offset": "$1E5D",
+      "size": 2,
+      "meaning": "Camera X.",
+      "refs": [
+        "00D85E"
+      ]
+    },
+    {
+      "base": "Low WRAM mirror",
+      "offset": "$1E60",
+      "size": 2,
+      "meaning": "Camera Y.",
+      "refs": [
+        "00D86D"
+      ]
+    },
+    {
+      "base": "ROM bank $06",
+      "offset": "$DA19",
+      "size": 32,
+      "meaning": "Two sixteen-byte action rows. Action $02 appears in eight and three columns respectively. Column frequencies are not measured gameplay probabilities.",
+      "refs": [
+        "29A43A"
+      ]
+    },
+    {
+      "base": "ROM bank $06",
+      "offset": "$DA39",
+      "size": 4,
+      "meaning": "Collision descriptor. Signed center offsets both zero and half extents two on both axes.",
+      "refs": [
+        "29AB18"
+      ]
+    },
+    {
+      "base": "ROM bank $06",
+      "offset": "$DA3D",
+      "size": 15,
+      "meaning": "Heading bytes for ascending subtypes in decimal, 4, 6, 7, 8, 9, 20, 18, 16, 14, 12, 12, 14, 16, 18, 20.",
+      "refs": [
+        "29AAC9"
+      ]
+    },
+    {
+      "base": "ROM bank $06",
+      "offset": "$DA4C",
+      "size": 30,
+      "meaning": "Fifteen signed X/Y pixel pairs. Subtypes 9 and 10 both use heading 12 but start at (-21,41) and (2,40) before reflection.",
+      "refs": [
+        "29AAEA",
+        "29AB05"
+      ]
+    },
+    {
+      "base": "ROM bank $06",
+      "offset": "$F324",
+      "size": 4,
+      "meaning": "One direction row. Two signed 8.8 words, each doubled. Subtype 3 gives horizontal speed of four pixels per call and zero vertical speed. With bit 6 set, subtype 3 starts at body delta (+36,-5) and moves (+4,0) each call. With the bit clear the start is (-36,-5) and the step is (-4,0).",
+      "refs": [
+        "29AACF",
+        "29AADD"
+      ]
+    },
+    {
+      "base": "ROM bank $29",
+      "offset": "$F807",
+      "size": 7,
+      "meaning": "Packed row 103. Type 3, Y $0010, ID $5A, parameter zero and X word $8AD0. The sign bit closes the group and X is $0AD0.",
+      "refs": [
+        "00DBA1"
+      ]
+    },
+    {
+      "base": "ROM bank $06",
+      "offset": "$CF95",
+      "size": 4,
+      "meaning": "Stage $09 anchors (2560,0). Initial reset writes (2768,0) before intro movement.",
+      "refs": [
+        "04BE18",
+        "04BE27"
+      ]
+    }
+  ],
+  "pointers": [
+    {
+      "at": "80FA87",
+      "width": 2,
+      "target": "80FB60",
+      "use": "80D1BE",
+      "meaning": "Local ID $28 selects this bridge word through the $FA37 table. The $80 bank mirrors $00.",
+      "bank": "80"
+    },
+    {
+      "at": "80FB61",
+      "width": 3,
+      "target": "29AAA6",
+      "use": "80FB60",
+      "meaning": "Call the handler in bank $29 with the active slot as direct page."
+    },
+    {
+      "at": "80D167",
+      "width": 2,
+      "target": "80D1AA",
+      "use": "80D166",
+      "meaning": "Any nonzero status runs the ordinary path, including status $01.",
+      "bank": "80"
+    },
+    {
+      "at": "80D18B",
+      "width": 2,
+      "target": "80D1B4",
+      "use": "80D18A",
+      "meaning": "Status bit 7 permits dispatch, omitting the ordinary coordinate snapshots.",
+      "bank": "80"
+    },
+    {
+      "at": "80D194",
+      "width": 3,
+      "target": "00D859",
+      "use": "80D193",
+      "meaning": "Refresh a nonnegative record only if +$0E bit 7 was already set."
+    },
+    {
+      "at": "80CED0",
+      "width": 2,
+      "target": "80D17C",
+      "use": "80CECF",
+      "meaning": "Run the restricted pass for a nonzero $1F26.",
+      "bank": "80"
+    },
+    {
+      "at": "80CED5",
+      "width": 2,
+      "target": "80D15A",
+      "use": "80CED4",
+      "meaning": "A projectile made later in the type 3 pass misses this scan.",
+      "bank": "80"
+    },
+    {
+      "at": "80CEDD",
+      "width": 2,
+      "target": "80CFC3",
+      "use": "80CEDC",
+      "meaning": "Intervening restricted group.",
+      "bank": "80"
+    },
+    {
+      "at": "80CEE2",
+      "width": 2,
+      "target": "80CFA1",
+      "use": "80CEE1",
+      "meaning": "Intervening normal group.",
+      "bank": "80"
+    },
+    {
+      "at": "80CEEA",
+      "width": 2,
+      "target": "80D1E3",
+      "use": "80CEE9",
+      "meaning": "Restricted type 3 pass.",
+      "bank": "80"
+    },
+    {
+      "at": "80CEEF",
+      "width": 2,
+      "target": "80D1C1",
+      "use": "80CEEE",
+      "meaning": "Visit type 3 slots after the projectile pass.",
+      "bank": "80"
+    },
+    {
+      "at": "80D1CE",
+      "width": 2,
+      "target": "80D211",
+      "use": "80D1CD",
+      "meaning": "Call via the local type 3 word table.",
+      "bank": "80"
+    },
+    {
+      "at": "80FC42",
+      "width": 2,
+      "target": "80FE1C",
+      "use": "80D225",
+      "meaning": "Type 3 $5A maps to the Violen controller bridge.",
+      "bank": "80"
+    },
+    {
+      "at": "80FE1D",
+      "width": 3,
+      "target": "29A295",
+      "use": "80FE1C",
+      "meaning": "Enter Violen with D set to the type 3 record."
+    },
+    {
+      "at": "29A29A",
+      "width": 2,
+      "target": "29A89C",
+      "use": "29A299",
+      "meaning": "Nonzero parameters enter a separate component path.",
+      "bank": "29"
+    },
+    {
+      "at": "29A2A1",
+      "width": 2,
+      "target": "29A2AD",
+      "use": "29A29E",
+      "meaning": "Bank $29 word at byte offset $00. Initialization subdispatcher.",
+      "bank": "29"
+    },
+    {
+      "at": "29A2A3",
+      "width": 2,
+      "target": "29A3AF",
+      "use": "29A29E",
+      "meaning": "Bank $29 word at byte offset $02. Combat.",
+      "bank": "29"
+    },
+    {
+      "at": "29A2A5",
+      "width": 2,
+      "target": "29A73D",
+      "use": "29A29E",
+      "meaning": "Bank $29 word at byte offset $04. Other body state.",
+      "bank": "29"
+    },
+    {
+      "at": "29A2A7",
+      "width": 2,
+      "target": "29A83A",
+      "use": "29A29E",
+      "meaning": "Bank $29 word at byte offset $06. Other body state.",
+      "bank": "29"
+    },
+    {
+      "at": "29A2A9",
+      "width": 2,
+      "target": "29A83E",
+      "use": "29A29E",
+      "meaning": "Bank $29 word at byte offset $08. Other body state.",
+      "bank": "29"
+    },
+    {
+      "at": "29A2AB",
+      "width": 2,
+      "target": "29A852",
+      "use": "29A29E",
+      "meaning": "Bank $29 word at byte offset $0A. Other body state.",
+      "bank": "29"
+    },
+    {
+      "at": "29A3B0",
+      "width": 3,
+      "target": "08E2E5",
+      "use": "29A3AF",
+      "meaning": "Common pre-action call."
+    },
+    {
+      "at": "29A401",
+      "width": 2,
+      "target": "29A413",
+      "use": "29A3BB",
+      "meaning": "Bank $29 word at byte offset $00. Pick an action.",
+      "bank": "29"
+    },
+    {
+      "at": "29A403",
+      "width": 2,
+      "target": "29A442",
+      "use": "29A3BB",
+      "meaning": "Bank $29 word at byte offset $02. Jump leading to the ten-attempt action or state $04.",
+      "bank": "29"
+    },
+    {
+      "at": "29A405",
+      "width": 2,
+      "target": "29A4AC",
+      "use": "29A3BB",
+      "meaning": "Bank $29 word at byte offset $04. Post-jump branch.",
+      "bank": "29"
+    },
+    {
+      "at": "29A407",
+      "width": 2,
+      "target": "29A4F1",
+      "use": "29A3BB",
+      "meaning": "Bank $29 word at byte offset $06. Five-attempt action.",
+      "bank": "29"
+    },
+    {
+      "at": "29A409",
+      "width": 2,
+      "target": "29A535",
+      "use": "29A3BB",
+      "meaning": "Bank $29 word at byte offset $08. Ten-attempt action.",
+      "bank": "29"
+    },
+    {
+      "at": "29A40B",
+      "width": 2,
+      "target": "29A587",
+      "use": "29A3BB",
+      "meaning": "Bank $29 word at byte offset $0A. Separate action.",
+      "bank": "29"
+    },
+    {
+      "at": "29A40D",
+      "width": 2,
+      "target": "29A5F7",
+      "use": "29A3BB",
+      "meaning": "Bank $29 word at byte offset $0C. Separate action.",
+      "bank": "29"
+    },
+    {
+      "at": "29A40F",
+      "width": 2,
+      "target": "29A66B",
+      "use": "29A3BB",
+      "meaning": "Bank $29 word at byte offset $0E. Path selected for $09FF & $7F equal to zero.",
+      "bank": "29"
+    },
+    {
+      "at": "29A411",
+      "width": 2,
+      "target": "29A679",
+      "use": "29A3BB",
+      "meaning": "Bank $29 word at byte offset $10. Stage $09 table alternative.",
+      "bank": "29"
+    },
+    {
+      "at": "29A430",
+      "width": 3,
+      "target": "08CB42",
+      "use": "29A42F",
+      "meaning": "Sample the shared random byte without changing X."
+    },
+    {
+      "at": "29A43B",
+      "width": 2,
+      "target": "06DA19",
+      "use": "29A43A",
+      "meaning": "Two consecutive rows under DBR $06. The stage comparison determines the base.",
+      "bank": "06"
+    },
+    {
+      "at": "29A447",
+      "width": 2,
+      "target": "29A44D",
+      "use": "29A444",
+      "meaning": "Bank $29 word at byte offset $00. Begin jump action.",
+      "bank": "29"
+    },
+    {
+      "at": "29A449",
+      "width": 2,
+      "target": "29A456",
+      "use": "29A444",
+      "meaning": "Bank $29 word at byte offset $02. Wait for the sequence marker.",
+      "bank": "29"
+    },
+    {
+      "at": "29A44B",
+      "width": 2,
+      "target": "29A48D",
+      "use": "29A444",
+      "meaning": "Bank $29 word at byte offset $04. Branch from jump to volley or descent.",
+      "bank": "29"
+    },
+    {
+      "at": "29A454",
+      "width": 2,
+      "target": "29AC40",
+      "use": "29A453",
+      "meaning": "Select two on the linked body path.",
+      "bank": "29"
+    },
+    {
+      "at": "29A45F",
+      "width": 3,
+      "target": "04BCBA",
+      "use": "29A45E",
+      "meaning": "Face the player and retain that direction for the aerial sequence."
+    },
+    {
+      "at": "29A488",
+      "width": 2,
+      "target": "29AC40",
+      "use": "29A487",
+      "meaning": "Select three and leave substate $04 pending.",
+      "bank": "29"
+    },
+    {
+      "at": "29A48B",
+      "width": 2,
+      "target": "29AC54",
+      "use": "29A48A",
+      "meaning": "Tick until the marker is set.",
+      "bank": "29"
+    },
+    {
+      "at": "29A494",
+      "width": 3,
+      "target": "00D919",
+      "use": "29A493",
+      "meaning": "Otherwise run the gravity step before checking vertical velocity."
+    },
+    {
+      "at": "29A49E",
+      "width": 3,
+      "target": "08CB42",
+      "use": "29A49D",
+      "meaning": "The sampler preserves X=$04."
+    },
+    {
+      "at": "29A4F6",
+      "width": 2,
+      "target": "29A4FC",
+      "use": "29A4F3",
+      "meaning": "Bank $29 word at byte offset $00. Face and begin delay.",
+      "bank": "29"
+    },
+    {
+      "at": "29A4F8",
+      "width": 2,
+      "target": "29A50D",
+      "use": "29A4F3",
+      "meaning": "Bank $29 word at byte offset $02. Count thirty updates.",
+      "bank": "29"
+    },
+    {
+      "at": "29A4FA",
+      "width": 2,
+      "target": "29A51A",
+      "use": "29A4F3",
+      "meaning": "Bank $29 word at byte offset $04. Wait for each of five markers.",
+      "bank": "29"
+    },
+    {
+      "at": "29A505",
+      "width": 3,
+      "target": "04BCBA",
+      "use": "29A504",
+      "meaning": "Set or clear direction bit 6 against player X."
+    },
+    {
+      "at": "29A50B",
+      "width": 2,
+      "target": "29AC40",
+      "use": "29A50A",
+      "meaning": "Set selector six for this body and its link.",
+      "bank": "29"
+    },
+    {
+      "at": "29A522",
+      "width": 2,
+      "target": "29ACAD",
+      "use": "29A521",
+      "meaning": "Try to allocate the projectile.",
+      "bank": "29"
+    },
+    {
+      "at": "29A530",
+      "width": 2,
+      "target": "29AC40",
+      "use": "29A52F",
+      "meaning": "Restart sequence six.",
+      "bank": "29"
+    },
+    {
+      "at": "29A533",
+      "width": 2,
+      "target": "29AC54",
+      "use": "29A532",
+      "meaning": "Advance the current sequence.",
+      "bank": "29"
+    },
+    {
+      "at": "29A53A",
+      "width": 2,
+      "target": "29A540",
+      "use": "29A537",
+      "meaning": "Bank $29 word at byte offset $00. Start delay.",
+      "bank": "29"
+    },
+    {
+      "at": "29A53C",
+      "width": 2,
+      "target": "29A54D",
+      "use": "29A537",
+      "meaning": "Bank $29 word at byte offset $02. Count ten updates.",
+      "bank": "29"
+    },
+    {
+      "at": "29A53E",
+      "width": 2,
+      "target": "29A564",
+      "use": "29A537",
+      "meaning": "Bank $29 word at byte offset $04. Wait for each of ten markers.",
+      "bank": "29"
+    },
+    {
+      "at": "29A54B",
+      "width": 2,
+      "target": "29AC40",
+      "use": "29A54A",
+      "meaning": "Set selector four.",
+      "bank": "29"
+    },
+    {
+      "at": "29A55C",
+      "width": 2,
+      "target": "29AC40",
+      "use": "29A55B",
+      "meaning": "Switch to selector five.",
+      "bank": "29"
+    },
+    {
+      "at": "29A55F",
+      "width": 2,
+      "target": "29AE23",
+      "use": "29A55E",
+      "meaning": "Separate conditional request through $00DA97, outside the $1318 pool.",
+      "bank": "29"
+    },
+    {
+      "at": "29A562",
+      "width": 2,
+      "target": "29AC54",
+      "use": "29A561",
+      "meaning": "Tick the selector.",
+      "bank": "29"
+    },
+    {
+      "at": "29A56E",
+      "width": 2,
+      "target": "29ACAD",
+      "use": "29A56D",
+      "meaning": "Use the same allocator as action $06.",
+      "bank": "29"
+    },
+    {
+      "at": "29A57D",
+      "width": 2,
+      "target": "29AC40",
+      "use": "29A57C",
+      "meaning": "Select three.",
+      "bank": "29"
+    },
+    {
+      "at": "29A582",
+      "width": 2,
+      "target": "29AC40",
+      "use": "29A581",
+      "meaning": "Restart sequence five.",
+      "bank": "29"
+    },
+    {
+      "at": "29A585",
+      "width": 2,
+      "target": "29AC54",
+      "use": "29A584",
+      "meaning": "Advance the current sequence.",
+      "bank": "29"
+    },
+    {
+      "at": "29AAAB",
+      "width": 2,
+      "target": "29AB2F",
+      "use": "29AAAA",
+      "meaning": "Jump to the prior visibility test on a later call.",
+      "bank": "29"
+    },
+    {
+      "at": "29AB2C",
+      "width": 2,
+      "target": "29AC4F",
+      "use": "29AB2B",
+      "meaning": "Initialize selector zero through the local wrapper.",
+      "bank": "29"
+    },
+    {
+      "at": "29AB34",
+      "width": 3,
+      "target": "00DB67",
+      "use": "29AB33",
+      "meaning": "Tail-call the four-word header cleanup."
+    },
+    {
+      "at": "29AB3E",
+      "width": 2,
+      "target": "29AC4F",
+      "use": "29AB3D",
+      "meaning": "Select one only on zero. This does not change the velocity.",
+      "bank": "29"
+    },
+    {
+      "at": "29AB41",
+      "width": 2,
+      "target": "29AC54",
+      "use": "29AB40",
+      "meaning": "Tick even on the selector-change call.",
+      "bank": "29"
+    },
+    {
+      "at": "29AB44",
+      "width": 3,
+      "target": "00D9AF",
+      "use": "29AB43",
+      "meaning": "Add signed VX to the 16.8 X position and subtract VY from Y."
+    },
+    {
+      "at": "29AB48",
+      "width": 3,
+      "target": "08D752",
+      "use": "29AB47",
+      "meaning": "Apply the contact gate after moving and before testing the new camera bounds."
+    },
+    {
+      "at": "29AB4C",
+      "width": 3,
+      "target": "00D859",
+      "use": "29AB4B",
+      "meaning": "Tail-call the camera service. A zero result is consumed on a later dispatch."
+    },
+    {
+      "at": "29AC50",
+      "width": 3,
+      "target": "08C690",
+      "use": "29AC4F",
+      "meaning": "Pass A and +$16 to the long selector service."
+    },
+    {
+      "at": "29AC55",
+      "width": 3,
+      "target": "08C673",
+      "use": "29AC54",
+      "meaning": "Run the shared sequence tick on D."
+    },
+    {
+      "at": "29AACA",
+      "width": 2,
+      "target": "06DA3D",
+      "use": "29AAC9",
+      "meaning": "Heading bytes under normal DBR $06.",
+      "bank": "06"
+    },
+    {
+      "at": "29AAD0",
+      "width": 2,
+      "target": "06F324",
+      "use": "29AACF",
+      "meaning": "Direction rows in bank $06, four bytes per row.",
+      "bank": "06"
+    },
+    {
+      "at": "29AADE",
+      "width": 2,
+      "target": "06F326",
+      "use": "29AADD",
+      "meaning": "Second word of each direction row.",
+      "bank": "06"
+    },
+    {
+      "at": "29AAEB",
+      "width": 2,
+      "target": "06DA4C",
+      "use": "29AAEA",
+      "meaning": "Interleaved signed displacement bytes.",
+      "bank": "06"
+    },
+    {
+      "at": "29AB06",
+      "width": 2,
+      "target": "06DA4D",
+      "use": "29AB05",
+      "meaning": "Y displacement byte within the pair.",
+      "bank": "06"
+    },
+    {
+      "at": "29AB19",
+      "width": 2,
+      "target": "06DA39",
+      "use": "29AB18",
+      "meaning": "Immediate short pointer copied to +$20, consumed under DBR $06.",
+      "bank": "06"
+    },
+    {
+      "at": "29ACB1",
+      "width": 3,
+      "target": "00DB1C",
+      "use": "29ACB0",
+      "meaning": "Search $40-byte headers in ascending order. The allocator returns with M8 and X16."
+    },
+    {
+      "at": "29ACB9",
+      "width": 3,
+      "target": "00851E",
+      "use": "29ACB8",
+      "meaning": "Issue request $71 while D still names the parent and X holds the child address."
+    },
+    {
+      "at": "29ACD2",
+      "width": 3,
+      "target": "08E2D4",
+      "use": "29ACD1",
+      "meaning": "Copy just the two integer position words under M16 and X16."
+    },
+    {
+      "at": "00D88F",
+      "width": 2,
+      "target": "00D8B0",
+      "use": "00D88C",
+      "meaning": "Bank $00 word at byte offset $00. Queue selector $00.",
+      "bank": "00"
+    },
+    {
+      "at": "00D891",
+      "width": 2,
+      "target": "00D8C5",
+      "use": "00D88C",
+      "meaning": "Bank $00 word at byte offset $02. Queue selector $02.",
+      "bank": "00"
+    },
+    {
+      "at": "00D893",
+      "width": 2,
+      "target": "00D8DA",
+      "use": "00D88C",
+      "meaning": "Bank $00 word at byte offset $04. Queue selector $04.",
+      "bank": "00"
+    },
+    {
+      "at": "00D895",
+      "width": 2,
+      "target": "00D8EF",
+      "use": "00D88C",
+      "meaning": "Bank $00 word at byte offset $06. Queue selector $06.",
+      "bank": "00"
+    },
+    {
+      "at": "00D897",
+      "width": 2,
+      "target": "00D904",
+      "use": "00D88C",
+      "meaning": "Bank $00 word at byte offset $08. Queue selector $08.",
+      "bank": "00"
+    },
+    {
+      "at": "00D899",
+      "width": 2,
+      "target": "00D89B",
+      "use": "00D88C",
+      "meaning": "Bank $00 word at byte offset $0A. Negative-selector fallback or explicit $0A.",
+      "bank": "00"
+    },
+    {
+      "at": "08D76F",
+      "width": 3,
+      "target": "08D865",
+      "use": "08D76E",
+      "meaning": "Test the player at $09D8 with word indexes."
+    },
+    {
+      "at": "08D775",
+      "width": 2,
+      "target": "08D963",
+      "use": "08D774",
+      "meaning": "Forward overlap to the player response path.",
+      "bank": "08"
+    },
+    {
+      "at": "08D785",
+      "width": 3,
+      "target": "08D865",
+      "use": "08D784",
+      "meaning": "Call the same overlap service with a different X."
+    },
+    {
+      "at": "08D790",
+      "width": 2,
+      "target": "08DA72",
+      "use": "08D78F",
+      "meaning": "Nonzero alternative response.",
+      "bank": "08"
+    },
+    {
+      "at": "08D793",
+      "width": 2,
+      "target": "08DA28",
+      "use": "08D792",
+      "meaning": "Use the $0CD2 zero response.",
+      "bank": "08"
+    },
+    {
+      "at": "29D3E3",
+      "width": 2,
+      "target": "29F50C",
+      "use": "00DBA1",
+      "meaning": "Stage $09 source stream. Record 103 at $29:F807 identifies the parent.",
+      "bank": "29"
+    },
+    {
+      "at": "29A2B2",
+      "width": 2,
+      "target": "29A2BE",
+      "use": "29A2AF",
+      "meaning": "Bank $29 word at byte offset $00. Setup.",
+      "bank": "29"
+    },
+    {
+      "at": "29A2B4",
+      "width": 2,
+      "target": "29A316",
+      "use": "29A2AF",
+      "meaning": "Bank $29 word at byte offset $02. Intro movement.",
+      "bank": "29"
+    },
+    {
+      "at": "29A2B6",
+      "width": 2,
+      "target": "29A33F",
+      "use": "29A2AF",
+      "meaning": "Bank $29 word at byte offset $04. Intro marker.",
+      "bank": "29"
+    },
+    {
+      "at": "29A2B8",
+      "width": 2,
+      "target": "29A370",
+      "use": "29A2AF",
+      "meaning": "Bank $29 word at byte offset $06. Intro wait.",
+      "bank": "29"
+    },
+    {
+      "at": "29A2BA",
+      "width": 2,
+      "target": "29A382",
+      "use": "29A2AF",
+      "meaning": "Bank $29 word at byte offset $08. Intro progression.",
+      "bank": "29"
+    },
+    {
+      "at": "29A2BC",
+      "width": 2,
+      "target": "29A395",
+      "use": "29A2AF",
+      "meaning": "Bank $29 word at byte offset $0A. Final intro branch.",
+      "bank": "29"
+    },
+    {
+      "at": "29A2F1",
+      "width": 3,
+      "target": "04BE0B",
+      "use": "29A2F0",
+      "meaning": "Use the stage-indexed coordinate reset. The placement coordinates alone do not give the launch origin."
+    },
+    {
+      "at": "29A2F7",
+      "width": 2,
+      "target": "29AC59",
+      "use": "29A2F6",
+      "meaning": "Try to allocate the linked $5A record.",
+      "bank": "29"
+    },
+    {
+      "at": "29A2FA",
+      "width": 2,
+      "target": "29AC7B",
+      "use": "29A2F9",
+      "meaning": "Request a separate component group via the $00DA97 pool.",
+      "bank": "29"
+    },
+    {
+      "at": "29A2FF",
+      "width": 2,
+      "target": "29AC40",
+      "use": "29A2FE",
+      "meaning": "Selector three enters the parent-only prefix.",
+      "bank": "29"
+    },
+    {
+      "at": "29AC5A",
+      "width": 3,
+      "target": "00DAE5",
+      "use": "29AC59",
+      "meaning": "Request a distinct type 3 slot."
+    },
+    {
+      "at": "29AC6F",
+      "width": 3,
+      "target": "08E2D4",
+      "use": "29AC6E",
+      "meaning": "Copy integer origin."
+    },
+    {
+      "at": "04BE19",
+      "width": 2,
+      "target": "06CF71",
+      "use": "04BE18",
+      "meaning": "Stage X anchor under DBR $06.",
+      "bank": "06"
+    },
+    {
+      "at": "04BE28",
+      "width": 2,
+      "target": "06CF73",
+      "use": "04BE27",
+      "meaning": "Stage Y anchor under DBR $06.",
+      "bank": "06"
+    }
+  ],
+  "gaps": [
+    "Static analysis only. The jump branch and the two row counts constrain possible choices. Timing, random history, camera paths, simultaneous vacancies and actual successful shot counts still need observation.",
+    "The shown stores leave position fractions and queue selector untouched. Prior contents and any external clearing remain open. The linked component failure branch skips pointer initialization and later link access needs runtime confirmation.",
+    "No claim of complete boss coverage, final contact damage or exhaustive indirect producers. Dispatcher addresses in bank $80 mirror bank $00. Absolute table interpretations assume the ordinary $06 data bank. The apparent ID match at $08:AB11 follows $00:DA97 and belongs to a different pool."
+  ],
+  "title": "Violen projectile volleys and the eight-slot allocation limit",
+  "summary": "X2 USA. The $FA37 table's local ID $28 comes from Violen, type 3 ID $5A. Both traced call sites consume attempts even on allocation failure. Action $06 emits subtypes 4 through 0. The jumping route to $08 emits 14 through 5. These counts describe attempts across successive markers. Only eight projectile records can coexist in this pool. The stage $09 action row omits $06 but still permits $02, which can branch to $08. In the ordinary pass a new shot waits for the next scan, spends its first call initializing, then moves on later calls. Thirty admitted updates change its selector. A separate visibility test governs removal. A host implementation should preserve the existing fraction bytes and apply the opposite reflection conditions for X displacement and X velocity.",
+  "sources": [
+    "docs/bosses/X2.md",
+    "docs/parity/native-code/x2/x2-fortress-boss.md",
+    "docs/parity/native-code/x2/x2-service-00da22.md",
+    "docs/parity/native-code/x2/x2-service-08d865.md",
+    "XSharp.Enemies.X2/X2ActorDispatcher.cs"
+  ]
+}

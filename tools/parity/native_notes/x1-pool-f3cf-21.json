@@ -1,0 +1,701 @@
+{
+  "id": "x1-pool-f3cf-21",
+  "game": "X1",
+  "title": "Highway traffic admission, speed and exhaust order",
+  "summary": "X1 USA 1.0, SHA-1 449a00631208fbcc8d58209e66d0d488674b7fb1. Type 1 selector $21 is a passing highway car. The first visit admits only cars with integer X strictly greater than player X, then runs the ordinary moving path immediately. A damaged car requests smoke on each global eight-tick boundary, including a qualifying first update or its final out-of-range step. Allocation precedes two random draws and movement. The order matters to the shared effect pool and the next actor consuming RNG. The four stage-zero records are 1 at $8582EB with $11 and (319,360), 2 at $8582F3 with $05 and (383,368), 3 at $8582FB with $11 and (479,360), 5 at $85830A with $27 and (511,363).",
+  "sources": [
+    "docs/parity/x1-intro/highway-cars.md",
+    "docs/parity/x1-intro/README.md",
+    "XSharp.Enemies.X1/Enemies/Functional/HighwayCar.cs",
+    "XSharp/Engine/Entities/Effects/X1BossSmoke.cs",
+    "XSharp/Engine/Entities/Player.cs",
+    "XSharp.Tests/RoadAttackerSpawnTests.cs",
+    "MegaEDXCore/MegaEDX/MMXCore.cs"
+  ],
+  "blocks": [
+    {
+      "at": "80D293",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "Gate the small-effect pass.",
+      "notes": {
+        "80D293": "Read the small-effect pass selector.",
+        "80D296": "Zero chooses the ordinary visitor.",
+        "80D298": "The alternate pass updates only negative activity bytes.",
+        "80D29B": "Skip the ordinary visit."
+      }
+    },
+    {
+      "at": "80D29D",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Run the ordinary visitor.",
+      "notes": {
+        "80D29D": "Dispatch all nonzero activity bytes in pool order."
+      }
+    },
+    {
+      "at": "80D35B",
+      "count": 19,
+      "m": 8,
+      "x": 8,
+      "role": "Ordinary small-effect slots.",
+      "notes": {
+        "80D35D": "Begin at $1928.",
+        "80D360": "D addresses the current record.",
+        "80D361": "Force byte A and byte indexes for each dispatch.",
+        "80D365": "Skip inactive records.",
+        "80D369": "Clear status bit seven before running the effect.",
+        "80D36B": "Read the effect ID, local to this pool.",
+        "80D36F": "The doubled ID indexes two-byte words in program bank $80.",
+        "80D372": "Clear carry for the slot increment.",
+        "80D375": "Advance 32 bytes.",
+        "80D37B": "The exclusive end $1D08 yields 31 slots."
+      }
+    },
+    {
+      "at": "80D380",
+      "count": 14,
+      "m": 8,
+      "x": 8,
+      "role": "Alternate small-effect visitor.",
+      "notes": {
+        "80D385": "Install D for this record.",
+        "80D386": "Force M8/X8.",
+        "80D38A": "A zero header skips the record.",
+        "80D38C": "Positive activity skips the controller, retaining a presentation-only path.",
+        "80D390": "Clear bit seven before dispatching a negative header.",
+        "80D396": "Negative activity uses the same bank $80 table.",
+        "80D399": "Skip the presentation-only path."
+      }
+    },
+    {
+      "at": "80D39B",
+      "count": 10,
+      "m": 8,
+      "x": 8,
+      "role": "Optional presentation for positive activity.",
+      "notes": {
+        "80D39D": "Only a negative status byte reaches the presentation call.",
+        "80D39F": "Present without running the controller.",
+        "80D3A6": "Advance 32 bytes.",
+        "80D3AC": "Visit the same 31 records as the ordinary pass."
+      }
+    },
+    {
+      "at": "80F4F0",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Highway traffic bridge.",
+      "notes": {
+        "80F4F0": "Dispatch selector $21 to the bank $82 car routine.",
+        "80F4F4": "Return to the small-effect loop."
+      }
+    },
+    {
+      "at": "82F54D",
+      "count": 8,
+      "m": 8,
+      "x": 8,
+      "role": "Admit traffic once, before decoding the model.",
+      "notes": {
+        "82F54D": "Load a byte phase with X8.",
+        "82F54F": "Any nonzero phase bypasses the player test and initialization.",
+        "82F551": "Widen A only.",
+        "82F556": "Unsigned comparison of player integer X against the car's integer X.",
+        "82F55A": "Preserve carry across SEP. Borrow admits the car.",
+        "82F55C": "Equality and a player farther right both immediately release the slot."
+      }
+    },
+    {
+      "at": "82F560",
+      "count": 33,
+      "m": 8,
+      "x": 8,
+      "role": "Initialize model-independent motion and the two-bit model.",
+      "notes": {
+        "82F560": "Increment phase from zero to one.",
+        "82F564": "Extract index i = parameter AND 7.",
+        "82F567": "Read one of eight byte values in bank $86.",
+        "82F56A": "Set the display ordering byte.",
+        "82F56E": "Twice i selects a little-endian velocity word.",
+        "82F571": "Read signed 8.8 velocity.",
+        "82F574": "Install X speed without resetting the stored coordinate fraction.",
+        "82F57A": "Keep bits four and five, independently of i.",
+        "82F580": "After four shifts cache the two-bit model number.",
+        "82F584": "Lookup the model's resource key. The observed indices are zero through two.",
+        "82F587": "Use that byte as an index in both runtime tables.",
+        "82F58C": "Install the first lookup byte.",
+        "82F592": "Install the status byte from the parallel lookup.",
+        "82F59A": "Assign group $3A plus the model number.",
+        "82F59E": "Start selector zero. Initialization falls through to movement."
+      }
+    },
+    {
+      "at": "82F5A2",
+      "count": 10,
+      "m": 8,
+      "x": 8,
+      "role": "Emit before moving and decide retirement after moving.",
+      "notes": {
+        "82F5A4": "Ignore group bit seven.",
+        "82F5A8": "Only masked group $3C runs the exhaust test.",
+        "82F5AA": "Attempt smoke at the old integer position.",
+        "82F5AD": "Integrate signed horizontal speed into the 16.8 position.",
+        "82F5B1": "Test the moved car against the expanded camera rectangle.",
+        "82F5B7": "Nonzero presentation status permits animation.",
+        "82F5B9": "Release on a zero result even if smoke was just created."
+      }
+    },
+    {
+      "at": "82F5BD",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Animation continuation.",
+      "notes": {
+        "82F5BD": "Tail-call the animation clock only on a surviving update."
+      }
+    },
+    {
+      "at": "82F5C1",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "Gate smoke by the shared clock.",
+      "notes": {
+        "82F5C4": "Keep the low three clock bits.",
+        "82F5C6": "Return with no draw or allocation on the other seven residues.",
+        "82F5C8": "Find the first free 32-byte slot. The service returns M8/X16 and Z set on success."
+      }
+    },
+    {
+      "at": "82F5CC",
+      "count": 27,
+      "m": 8,
+      "x": 16,
+      "role": "Commit a smoke child before consuming any random values.",
+      "notes": {
+        "82F5CC": "Failure skips both random calls and every child write.",
+        "82F5CE": "Activate the first free record.",
+        "82F5D3": "Select small-effect ID nine.",
+        "82F5D8": "Set the parameter to $80.",
+        "82F5DB": "Clear only the byte at +$0C. Offset $0D is not part of this store.",
+        "82F5DE": "Use word A for masking and position writes.",
+        "82F5E0": "First draw. PHP and PLP in the generator preserve the caller's word widths.",
+        "82F5E4": "Discard everything except the low nibble.",
+        "82F5E7": "Store the X variation.",
+        "82F5EA": "Make a separate draw for Y.",
+        "82F5F1": "Save the second low nibble.",
+        "82F5F7": "Add 17 pixels to the car's old integer X.",
+        "82F5FE": "Set child integer X from car X + 17..32, preserving the old fraction.",
+        "82F604": "Add signed -19 pixels to old integer Y.",
+        "82F60B": "Store child integer Y from car Y minus 4..19, leaving its fraction untouched.",
+        "82F60E": "Restore M8/X8 on allocation failure or success."
+      }
+    },
+    {
+      "at": "82F610",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Return to car motion.",
+      "notes": {
+        "82F610": "The clock skip arrives here already in byte mode."
+      }
+    },
+    {
+      "at": "82808F",
+      "count": 18,
+      "m": 8,
+      "x": 8,
+      "role": "Expanded camera test used by traffic.",
+      "notes": {
+        "828094": "Subtract camera left in word arithmetic.",
+        "82809B": "Compare wrapped X plus 96 against 448.",
+        "82809E": "Reject equality and larger values before considering Y.",
+        "8280A3": "Subtract camera top.",
+        "8280AA": "Compare wrapped Y plus 80 against 384.",
+        "8280AD": "Strictly smaller values take the presentation path.",
+        "8280B1": "Clear the full visibility byte on either rejection."
+      }
+    },
+    {
+      "at": "8280D9",
+      "count": 8,
+      "m": 16,
+      "x": 8,
+      "role": "Admitted display path.",
+      "notes": {
+        "8280DD": "Start with status $81.",
+        "8280DF": "Force byte widths before the priority switch.",
+        "8280E3": "Use a nonnegative ordering byte directly.",
+        "8280E5": "Replace any negative byte, including $FE, with $0A.",
+        "8280E7": "Continue through the shared presentation table."
+      }
+    },
+    {
+      "at": "82823E",
+      "count": 12,
+      "m": 8,
+      "x": 8,
+      "role": "Integrate the fractional byte and low integer byte together.",
+      "notes": {
+        "82823E": "Preserve entry status.",
+        "82823F": "Widen A and clear carry.",
+        "828243": "Add the signed 8.8 word to the lower 16 position bits.",
+        "828245": "Commit both bytes while retaining carry.",
+        "82824B": "Negative speeds take the sign-extension branch.",
+        "828251": "Store the upper byte for nonnegative speeds.",
+        "828253": "Restore incoming flags."
+      }
+    },
+    {
+      "at": "828254",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Nonnegative return.",
+      "notes": {
+        "828254": "This path is not selected by any of the eight car velocities."
+      }
+    },
+    {
+      "at": "828255",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "Negative X velocity extension.",
+      "notes": {
+        "828257": "Add $FF plus the lower-word carry to the highest coordinate byte.",
+        "828259": "Commit the integer X high byte.",
+        "82825B": "Restore entry status."
+      }
+    },
+    {
+      "at": "82825C",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Car movement return.",
+      "notes": {
+        "82825C": "Return at M8/X8 for the car."
+      }
+    },
+    {
+      "at": "8282D3",
+      "count": 13,
+      "m": 8,
+      "x": 8,
+      "role": "Find the first free small-effect record.",
+      "notes": {
+        "8282D3": "Select word widths.",
+        "8282D5": "Scan from $1928 regardless of the car slot.",
+        "8282DB": "A zero initial word goes to the shared success exit.",
+        "8282DF": "Advance by 32 bytes.",
+        "8282E6": "Test through $1CE8 inclusive.",
+        "8282EA": "Nonzero A on failure leaves Z clear, with the index still a word."
+      }
+    },
+    {
+      "at": "82833B",
+      "count": 2,
+      "m": 16,
+      "x": 16,
+      "role": "Allocation success.",
+      "notes": {
+        "82833B": "SEP #$22 sets M and Z, preserving the word index in X."
+      }
+    },
+    {
+      "at": "80F484",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Child ID nine bridge.",
+      "notes": {
+        "80F484": "Long-call the small-effect smoke handler."
+      }
+    },
+    {
+      "at": "81EFF1",
+      "count": 17,
+      "m": 8,
+      "x": 8,
+      "role": "Initial smoke parameter use.",
+      "notes": {
+        "81EFF3": "A running child skips setup.",
+        "81EFF5": "Advance its phase.",
+        "81EFF7": "Reset resource byte.",
+        "81F000": "Install status based on player flags.",
+        "81F004": "Set child group.",
+        "81F008": "Use negative display order.",
+        "81F00C": "Set the child motion parameter.",
+        "81F010": "Mask off parameter bit seven. The car's $80 selects script zero.",
+        "81F012": "Initialize the selected script."
+      }
+    },
+    {
+      "at": "828398",
+      "count": 6,
+      "m": 8,
+      "x": 8,
+      "role": "Release a skipped or culled car.",
+      "notes": {
+        "82839A": "Clear activity and phase as a word.",
+        "82839C": "Clear the next two bytes.",
+        "82839E": "Reset status and marker. Neither position word nor coordinate fraction is cleared.",
+        "8283A0": "Restore byte A."
+      }
+    }
+  ],
+  "fields": [
+    {
+      "base": "Small-effect direct page",
+      "offset": "+$00",
+      "size": 1,
+      "meaning": "Activity. Nonzero for normal dispatch, bit seven required for alternate dispatch.",
+      "refs": [
+        "80D363",
+        "80D388",
+        "80D38C"
+      ]
+    },
+    {
+      "base": "Small-effect direct page",
+      "offset": "+$0A",
+      "size": 1,
+      "meaning": "Effect selector. Doubled as an eight-bit table displacement.",
+      "refs": [
+        "80D36B",
+        "80D36D",
+        "80D392"
+      ]
+    },
+    {
+      "base": "Car direct page",
+      "offset": "+$01",
+      "size": 1,
+      "meaning": "Zero means pending initial admission. Every later visit skips the player comparison.",
+      "refs": [
+        "82F54D",
+        "82F54F",
+        "82F560"
+      ]
+    },
+    {
+      "base": "Car direct page",
+      "offset": "+$04",
+      "size": 3,
+      "meaning": "16.8 X coordinate in little-endian byte order. The player test and child origin use only the upper two bytes.",
+      "refs": [
+        "82F556",
+        "82F5F4",
+        "828245",
+        "828259"
+      ]
+    },
+    {
+      "base": "Car direct page",
+      "offset": "+$08",
+      "size": 2,
+      "meaning": "Integer Y used for the camera and smoke offset.",
+      "refs": [
+        "82F601",
+        "8280A1"
+      ]
+    },
+    {
+      "base": "Car direct page",
+      "offset": "+$0B",
+      "size": 1,
+      "meaning": "Bits 0..2 choose priority and speed. Bits 4..5 select the model. Bits 3, 6 and 7 are not read by the two masks.",
+      "refs": [
+        "82F562",
+        "82F564",
+        "82F578",
+        "82F57A"
+      ]
+    },
+    {
+      "base": "Car direct page",
+      "offset": "+$0E",
+      "size": 1,
+      "meaning": "Zero after the expanded visibility check retires the effect.",
+      "refs": [
+        "82F5B5",
+        "8280B1",
+        "8280DD"
+      ]
+    },
+    {
+      "base": "Car direct page",
+      "offset": "+$12",
+      "size": 1,
+      "meaning": "Display selector $04 or $FE. A negative selector takes the alternate shared presentation group.",
+      "refs": [
+        "82F56A",
+        "8280E1",
+        "8280E5"
+      ]
+    },
+    {
+      "base": "Car direct page",
+      "offset": "+$16",
+      "size": 1,
+      "meaning": "Group $3A, $3B or $3C for the three observed models. Only masked $3C emits.",
+      "refs": [
+        "82F59A",
+        "82F5A2",
+        "82F5A4"
+      ]
+    },
+    {
+      "base": "Car direct page",
+      "offset": "+$1A",
+      "size": 2,
+      "meaning": "Signed 8.8 horizontal velocity. All eight table entries move left.",
+      "refs": [
+        "82F574",
+        "828243"
+      ]
+    },
+    {
+      "base": "ROM bank $86",
+      "offset": "$DE9B",
+      "size": 3,
+      "meaning": "Observed model keys $39, $3A and $3B. The mask admits index three, whose address coincides with the next table's first byte. No placed car here uses it.",
+      "refs": [
+        "82F584",
+        "82F567"
+      ]
+    },
+    {
+      "base": "ROM bank $86",
+      "offset": "$DE9E",
+      "size": 8,
+      "meaning": "One display byte per speed index. Indices 0..3 yield $04, 4..7 yield $FE.",
+      "refs": [
+        "82F567",
+        "82F56A"
+      ]
+    },
+    {
+      "base": "ROM bank $86",
+      "offset": "$DEA6",
+      "size": 16,
+      "meaning": "Signed words in subpixels per update, stride two. In index order they are -576, -512, -640, -768, -464, -512, -640 and -896.",
+      "refs": [
+        "82F56D",
+        "82F571"
+      ]
+    },
+    {
+      "base": "Low WRAM mirror",
+      "offset": "$0B9C",
+      "size": 1,
+      "meaning": "Clock byte, tested modulo eight rather than against car age.",
+      "refs": [
+        "82F5C1",
+        "82F5C4"
+      ]
+    },
+    {
+      "base": "Smoke record indexed by X",
+      "offset": "+$0B",
+      "size": 1,
+      "meaning": "Value $80. Its low seven bits select script zero.",
+      "refs": [
+        "82F5D8",
+        "81F00E",
+        "81F010"
+      ]
+    },
+    {
+      "base": "Smoke record indexed by X",
+      "offset": "+$0C",
+      "size": 1,
+      "meaning": "Cleared as a byte. No parent address is written in the emission routine.",
+      "refs": [
+        "82F5DB"
+      ]
+    },
+    {
+      "base": "Smoke record indexed by X",
+      "offset": "+$05",
+      "size": 2,
+      "meaning": "Integer X from the pre-move car, 17 through 32 pixels to the right.",
+      "refs": [
+        "82F5F4",
+        "82F5FB",
+        "82F5FE"
+      ]
+    },
+    {
+      "base": "Smoke record indexed by X",
+      "offset": "+$08",
+      "size": 2,
+      "meaning": "Integer Y four through nineteen pixels above the pre-move car.",
+      "refs": [
+        "82F601",
+        "82F604",
+        "82F608",
+        "82F60B"
+      ]
+    }
+  ],
+  "pointers": [
+    {
+      "at": "80F411",
+      "width": 2,
+      "bank": "80",
+      "target": "80F4F0",
+      "use": "80D36F",
+      "meaning": "ID $21 uses a word in $80:F3CF. The alternate indexed call at $80:D396 reads this same slot."
+    },
+    {
+      "at": "80F3E1",
+      "width": 2,
+      "bank": "80",
+      "target": "80F484",
+      "use": "80D36F",
+      "meaning": "Small-effect ID nine dispatches through the same bank $80 pool table as the emitting car."
+    },
+    {
+      "at": "80D299",
+      "width": 2,
+      "bank": "80",
+      "target": "80D380",
+      "use": "80D298",
+      "meaning": "The alternate pass updates only negative activity bytes."
+    },
+    {
+      "at": "80D29E",
+      "width": 2,
+      "bank": "80",
+      "target": "80D35B",
+      "use": "80D29D",
+      "meaning": "Dispatch all nonzero activity bytes in pool order."
+    },
+    {
+      "at": "80D3A0",
+      "width": 3,
+      "bank": "82",
+      "target": "8280B4",
+      "use": "80D39F",
+      "meaning": "Present without running the controller."
+    },
+    {
+      "at": "80F4F1",
+      "width": 3,
+      "bank": "82",
+      "target": "82F54D",
+      "use": "80F4F0",
+      "meaning": "Dispatch selector $21 to the bank $82 car routine."
+    },
+    {
+      "at": "82F55D",
+      "width": 3,
+      "bank": "82",
+      "target": "828398",
+      "use": "82F55C",
+      "meaning": "Equality and a player farther right both immediately release the slot."
+    },
+    {
+      "at": "82F59F",
+      "width": 3,
+      "bank": "84",
+      "target": "848F07",
+      "use": "82F59E",
+      "meaning": "Start selector zero. Initialization falls through to movement."
+    },
+    {
+      "at": "82F5AB",
+      "width": 2,
+      "bank": "82",
+      "target": "82F5C1",
+      "use": "82F5AA",
+      "meaning": "Attempt smoke at the old integer position."
+    },
+    {
+      "at": "82F5AE",
+      "width": 3,
+      "bank": "82",
+      "target": "82823E",
+      "use": "82F5AD",
+      "meaning": "Integrate signed horizontal speed into the 16.8 position."
+    },
+    {
+      "at": "82F5B2",
+      "width": 3,
+      "bank": "82",
+      "target": "82808F",
+      "use": "82F5B1",
+      "meaning": "Test the moved car against the expanded camera rectangle."
+    },
+    {
+      "at": "82F5BA",
+      "width": 3,
+      "bank": "82",
+      "target": "828398",
+      "use": "82F5B9",
+      "meaning": "Release on a zero result even if smoke was just created."
+    },
+    {
+      "at": "82F5BE",
+      "width": 3,
+      "bank": "84",
+      "target": "848EEA",
+      "use": "82F5BD",
+      "meaning": "Tail-call the animation clock only on a surviving update."
+    },
+    {
+      "at": "82F5C9",
+      "width": 3,
+      "bank": "82",
+      "target": "8282D3",
+      "use": "82F5C8",
+      "meaning": "Find the first free 32-byte slot. The service returns M8/X16 and Z set on success."
+    },
+    {
+      "at": "82F5E1",
+      "width": 3,
+      "bank": "84",
+      "target": "849086",
+      "use": "82F5E0",
+      "meaning": "First draw. PHP and PLP in the generator preserve the caller's word widths."
+    },
+    {
+      "at": "82F5EB",
+      "width": 3,
+      "bank": "84",
+      "target": "849086",
+      "use": "82F5EA",
+      "meaning": "Make a separate draw for Y."
+    },
+    {
+      "at": "80F485",
+      "width": 3,
+      "bank": "81",
+      "target": "81EFF1",
+      "use": "80F484",
+      "meaning": "Long-call the small-effect smoke handler."
+    },
+    {
+      "at": "81F013",
+      "width": 3,
+      "bank": "84",
+      "target": "848F07",
+      "use": "81F012",
+      "meaning": "Initialize the selected script."
+    }
+  ],
+  "gaps": [
+    "These four type 1 records were decoded from the stage streams, not from an executed movie. Their model and speed combinations are compact at -2 pixels per update, standard at -2 and damaged at -3.5. No unplaced model is inferred from the two-bit mask.",
+    "HighwayCar.OnThink and X1BossSmoke.EmitExhaust follow the first-update test, pre-move offsets and allocation-before-RNG order. The managed camera uses configurable dimensions while the ROM uses fixed bounds with 16-bit wrap. Negative or wrapped positions and a missing player could distinguish them.",
+    "The ordinary pass scans ascending addresses. A later child slot can be visited during the same pass while an earlier one has already been skipped. Exact host scheduling, pool exhaustion and RNG state were not replayed. Script internals and rendering are outside the reviewed path. Absolute table reads assume DBR $86."
+  ]
+}

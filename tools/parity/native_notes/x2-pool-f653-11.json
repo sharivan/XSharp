@@ -1,0 +1,702 @@
+{
+  "id": "x2-pool-f653-11",
+  "game": "X2",
+  "blocks": [
+    {
+      "at": "80F730",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Bank-local bridge to the common controller.",
+      "notes": {
+        "80F730": "Call the handler in bank $01 with the active slot as direct page.",
+        "80F734": "Return from the local bridge after the long call."
+      }
+    },
+    {
+      "at": "80D008",
+      "count": 19,
+      "m": 8,
+      "x": 8,
+      "role": "Normal type 1 pass. The direct page follows the slot base.",
+      "notes": {
+        "80D00A": "First slot is $1818.",
+        "80D00E": "Reset A and both indexes to byte sizes.",
+        "80D012": "Ignore empty records.",
+        "80D016": "Clear bit 7 of the previous camera result.",
+        "80D01A": "Double the current ID.",
+        "80D01C": "ID $11 indexes byte offset $22 at $80:F675.",
+        "80D022": "Advance by $20.",
+        "80D028": "Stop before $1D18 after forty slots."
+      }
+    },
+    {
+      "at": "80D02D",
+      "count": 13,
+      "m": 8,
+      "x": 8,
+      "role": "Restricted pass dispatches only negative activity bytes.",
+      "notes": {
+        "80D035": "Read the same occupancy byte.",
+        "80D037": "Skip an empty slot.",
+        "80D039": "A positive slot bypasses its controller in this pass.",
+        "80D03D": "Clear the old admission high bit before full dispatch.",
+        "80D043": "Reuse the same table and bridge as the ordinary pass."
+      }
+    },
+    {
+      "at": "01ED44",
+      "count": 5,
+      "m": 8,
+      "x": 8,
+      "role": "Select the current phase, then check occupancy before narrower camera processing.",
+      "notes": {
+        "01ED44": "Use the unscaled phase byte as a word displacement.",
+        "01ED46": "Near call in bank $01. The phase table follows the common RTL.",
+        "01ED49": "Read the header again after the phase has returned.",
+        "01ED4B": "Retired slots bypass the queue.",
+        "01ED4D": "Active slots tail into the narrow camera and queue service."
+      }
+    },
+    {
+      "at": "01ED51",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Inactive return.",
+      "notes": {
+        "01ED51": "Return to the JSL bridge."
+      }
+    },
+    {
+      "at": "80D046",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Skip restricted resubmission after a full dispatch.",
+      "notes": {
+        "80D046": "Advance the slot base."
+      }
+    },
+    {
+      "at": "80D048",
+      "count": 10,
+      "m": 8,
+      "x": 8,
+      "role": "Positive slots can be resubmitted without advancing motion.",
+      "notes": {
+        "80D04A": "The previous admission flag must have bit 7 set.",
+        "80D04C": "Recheck the inner bounds without calling the randomizer or integrator.",
+        "80D053": "Use the same 32-byte stride as the ordinary pass."
+      }
+    },
+    {
+      "at": "01ED56",
+      "count": 7,
+      "m": 8,
+      "x": 8,
+      "role": "Choose the attribute bit independently of the inherited byte.",
+      "notes": {
+        "01ED58": "Store vertical decrement 48 in byte +$1E. The following byte is not initialized.",
+        "01ED5C": "Clear only bit 6.",
+        "01ED5E": "First draw, consumed with byte A.",
+        "01ED62": "Isolate bit 6.",
+        "01ED64": "Set the chosen bit while preserving the other seven."
+      }
+    },
+    {
+      "at": "01ED66",
+      "count": 18,
+      "m": 8,
+      "x": 8,
+      "role": "Derive the initial velocities from two more random returns.",
+      "notes": {
+        "01ED66": "Widen only A. The hidden byte matters for the next masks.",
+        "01ED68": "Second draw returns the low product byte above the new seed's low byte.",
+        "01ED6C": "Keep ten bits for initial upward speed 0..1023.",
+        "01ED6F": "Store the 16-bit vertical speed before gravity.",
+        "01ED71": "Third draw supplies the horizontal speed.",
+        "01ED75": "Keep nine bits.",
+        "01ED79": "Subtract 256 with no borrow to get signed -256..255.",
+        "01ED7C": "Store the signed X velocity.",
+        "01ED82": "Select queue offset 2.",
+        "01ED86": "Use the entire parameter byte as sequence family.",
+        "01ED8A": "Request selector $12 for that family.",
+        "01ED90": "Select phase 2. Fall through into the first movement update immediately."
+      }
+    },
+    {
+      "at": "01ED92",
+      "count": 5,
+      "m": 8,
+      "x": 8,
+      "role": "Integrate before the retention test on every full dispatch including initialization.",
+      "notes": {
+        "01ED92": "Subtract the low gravity byte and integrate both position triples.",
+        "01ED96": "Advance the sequence even if the new position will retire.",
+        "01ED9A": "Carry set means outside the larger rectangle.",
+        "01ED9E": "Rejecting this origin clears the header before the shared postcheck."
+      }
+    },
+    {
+      "at": "01EDA1",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Release the slot locally.",
+      "notes": {
+        "01EDA1": "Clear words +$00, +$02 and +$0E. No event marker is dereferenced.",
+        "01EDA5": "The outer occupancy check now returns directly to the bridge."
+      }
+    },
+    {
+      "at": "08CB42",
+      "count": 13,
+      "m": 8,
+      "x": 8,
+      "role": "Derive both the next seed and a distinct word return.",
+      "notes": {
+        "08CB42": "Save the caller's accumulator and index width flags.",
+        "08CB45": "Read the 16-bit seed.",
+        "08CB49": "Discard carry from the left shift.",
+        "08CB4A": "A equals three times the incoming seed, modulo 65536.",
+        "08CB4D": "Exchange halves. The low product byte becomes the hidden high byte.",
+        "08CB50": "Save the high product byte as the new seed high.",
+        "08CB54": "Add the old seed low in byte mode.",
+        "08CB57": "Write the low sum to the state. This does not change hidden B.",
+        "08CB5A": "Restore M8 for the first call and M16 for the two movement calls."
+      }
+    },
+    {
+      "at": "08CB5B",
+      "count": 1,
+      "m": 16,
+      "x": 8,
+      "role": "Same return opcode with either accumulator width.",
+      "notes": {
+        "08CB5B": "Shown for the velocity draws. The byte caller uses just the low half."
+      }
+    },
+    {
+      "at": "00D98D",
+      "count": 10,
+      "m": 8,
+      "x": 8,
+      "role": "Update only upward velocity before the shared integrator.",
+      "notes": {
+        "00D98D": "Save flags once.",
+        "00D993": "Mask the adjacent +$1F byte out of the word read.",
+        "00D996": "Compute 48 minus prior upward velocity.",
+        "00D99B": "Negate by complement and increment.",
+        "00D99C": "Store previous VY minus 48 modulo 65536.",
+        "00D99E": "Enter after the standalone PHP at $D9AF with A still wide."
+      }
+    },
+    {
+      "at": "00D9B0",
+      "count": 25,
+      "m": 16,
+      "x": 8,
+      "role": "Integrate fixed-point X and Y, preserving the low-byte carries and borrows.",
+      "notes": {
+        "00D9B0": "Clear carry for X addition.",
+        "00D9B6": "Write the X fraction and low integer byte.",
+        "00D9C0": "A negative velocity contributes $FF to the top byte.",
+        "00D9C1": "Use the original addition carry and sign extension.",
+        "00D9CA": "Subtract upward speed from Y.",
+        "00D9CC": "Commit the low word.",
+        "00D9D7": "Sign-extend a negative vertical velocity in scratch.",
+        "00D9DC": "Include the original borrow in Y high.",
+        "00D9E1": "Restore M8/X8 for the following call."
+      }
+    },
+    {
+      "at": "00D9E2",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Return from integration.",
+      "notes": {
+        "00D9E2": "Resume at the sequence advance."
+      }
+    },
+    {
+      "at": "00D813",
+      "count": 16,
+      "m": 8,
+      "x": 8,
+      "role": "Large camera window controls slot lifetime.",
+      "notes": {
+        "00D818": "Subtract camera X from integer X.",
+        "00D822": "Reject when the biased word is at least 384. Accept X in [-64,320) at ordinary stage coordinates.",
+        "00D827": "Subtract camera Y.",
+        "00D82E": "Bias 64 and limit 352 accept Y in [-64,288).",
+        "00D831": "Return byte A with carry still holding the comparison."
+      }
+    },
+    {
+      "at": "00D859",
+      "count": 18,
+      "m": 8,
+      "x": 8,
+      "role": "The smaller camera window controls admission, independent of retirement.",
+      "notes": {
+        "00D865": "Bias 32 and compare to 320 for X in [-32,288).",
+        "00D874": "Bias 16 and compare to 256 for Y in [-16,240).",
+        "00D877": "Both coordinates must pass to enter the queue service.",
+        "00D87B": "An inner miss clears this byte without touching the activity word."
+      }
+    },
+    {
+      "at": "00D87E",
+      "count": 8,
+      "m": 16,
+      "x": 8,
+      "role": "Latch admission before the queue capacity test.",
+      "notes": {
+        "00D882": "Set +$0E to $81 even if the destination queue is full.",
+        "00D886": "Read the even queue offset, two in this controller.",
+        "00D88C": "Select a near target in bank $00."
+      }
+    },
+    {
+      "at": "00D8C5",
+      "count": 11,
+      "m": 8,
+      "x": 8,
+      "role": "Admit at most 32 pointers into queue 2.",
+      "notes": {
+        "00D8CA": "No append at or above 32. The admission high bit is not rolled back.",
+        "00D8CC": "Convert the count to a two-byte displacement.",
+        "00D8D0": "Copy the current slot address from D.",
+        "00D8D1": "Store that address as a word under $0780.",
+        "00D8D6": "Increment the byte count only on a successful append."
+      }
+    },
+    {
+      "at": "08C690",
+      "count": 24,
+      "m": 8,
+      "x": 8,
+      "role": "Locate the runtime sequence record without assuming a particular family.",
+      "notes": {
+        "08C694": "Save the input selector. Its low byte is $12 in this controller.",
+        "08C699": "Mask the family's neighbor out of the word load.",
+        "08C6A1": "Use triple the family for the long-pointer lookup.",
+        "08C6A5": "Read the pointer low word at $2F:A000 plus the computed displacement.",
+        "08C6AD": "Read the bank byte from that same entry.",
+        "08C6B2": "Use the resolved data bank for the relative lookup.",
+        "08C6BB": "Selector $12 gives byte offset $24, clearing carry.",
+        "08C6BD": "Read a relative word rather than an absolute near pointer.",
+        "08C6BF": "Add the table base to resolve the starting address."
+      }
+    },
+    {
+      "at": "08C6C1",
+      "count": 7,
+      "m": 16,
+      "x": 16,
+      "role": "Read sequence timing and flags.",
+      "notes": {
+        "08C6C1": "Store the word cursor.",
+        "08C6C7": "Load the timer byte from the first byte of the record.",
+        "08C6CD": "Load its companion flags from record offset one."
+      }
+    },
+    {
+      "at": "08C673",
+      "count": 16,
+      "m": 8,
+      "x": 8,
+      "role": "Advance the newly selected timer in the same update.",
+      "notes": {
+        "08C677": "Decrement the timer. Zero initially would wrap to 255.",
+        "08C679": "A nonzero result returns through the common status restoration.",
+        "08C67E": "For timer expiry switch DB to $2F.",
+        "08C683": "Advance by a three-byte record.",
+        "08C688": "Nonnegative flags accept the next record directly.",
+        "08C68C": "For negative flags add the stored relative displacement to the advanced pointer.",
+        "08C68E": "Join the shared timing read."
+      }
+    }
+  ],
+  "fields": [
+    {
+      "base": "Current slot direct page",
+      "offset": "+$00",
+      "size": 1,
+      "meaning": "Activity. Negative slots still run the full routine in the restricted pass. Positive slots can only be resubmitted then.",
+      "refs": [
+        "80D010",
+        "80D035",
+        "80D039",
+        "01ED49"
+      ]
+    },
+    {
+      "base": "Current slot direct page",
+      "offset": "+$01",
+      "size": 1,
+      "meaning": "Phase 0 initializes and immediately falls into phase 2. Later full passes start directly with the gravity call.",
+      "refs": [
+        "01ED44",
+        "01ED90"
+      ]
+    },
+    {
+      "base": "Current slot direct page",
+      "offset": "+$04",
+      "size": 3,
+      "meaning": "Fixed-point X with fractional byte before the two integer bytes. VX is added with sign extension.",
+      "refs": [
+        "00D9B2",
+        "00D9B6",
+        "00D9C3"
+      ]
+    },
+    {
+      "base": "Current slot direct page",
+      "offset": "+$07",
+      "size": 3,
+      "meaning": "Fixed-point Y with the same byte order. Positive VY is subtracted from Y.",
+      "refs": [
+        "00D9C8",
+        "00D9CC",
+        "00D9DF"
+      ]
+    },
+    {
+      "base": "Current slot direct page",
+      "offset": "+$0A",
+      "size": 1,
+      "meaning": "ID $11 selects the word at $80:F675 through either pass.",
+      "refs": [
+        "80D018",
+        "80D03F",
+        "80D043"
+      ]
+    },
+    {
+      "base": "Current slot direct page",
+      "offset": "+$0B",
+      "size": 1,
+      "meaning": "Caller-supplied sequence family. Copied unmasked.",
+      "refs": [
+        "01ED84",
+        "01ED86"
+      ]
+    },
+    {
+      "base": "Current slot direct page",
+      "offset": "+$0E",
+      "size": 1,
+      "meaning": "Camera flag. Admission writes $81, narrower rejection writes zero. A full dispatch clears bit 7 before handling.",
+      "refs": [
+        "80D016",
+        "80D03D",
+        "80D048",
+        "00D87B",
+        "00D882"
+      ]
+    },
+    {
+      "base": "Current slot direct page",
+      "offset": "+$11",
+      "size": 1,
+      "meaning": "Replace only bit 6 with bit 6 from the first random byte, irrespective of the old bit.",
+      "refs": [
+        "01ED5C",
+        "01ED62",
+        "01ED64"
+      ]
+    },
+    {
+      "base": "Current slot direct page",
+      "offset": "+$12",
+      "size": 1,
+      "meaning": "Queue byte offset two. The second pointer is used after admission.",
+      "refs": [
+        "01ED82",
+        "00D886"
+      ]
+    },
+    {
+      "base": "Current slot direct page",
+      "offset": "+$16",
+      "size": 1,
+      "meaning": "Sequence family copied from the parameter before selector $12 is initialized.",
+      "refs": [
+        "01ED86",
+        "01ED8A"
+      ]
+    },
+    {
+      "base": "Current slot direct page",
+      "offset": "+$1A",
+      "size": 2,
+      "meaning": "Signed constant X velocity -256 through 255 in 1/256 pixel units. The vertical acceleration path leaves it unchanged.",
+      "refs": [
+        "01ED75",
+        "01ED79",
+        "01ED7C",
+        "00D9B4"
+      ]
+    },
+    {
+      "base": "Current slot direct page",
+      "offset": "+$1C",
+      "size": 2,
+      "meaning": "Upward speed starts at 0..1023 and immediately becomes -48..975. Subsequent calls subtract another 48 each.",
+      "refs": [
+        "01ED6C",
+        "01ED6F",
+        "00D99C",
+        "00D9CA"
+      ]
+    },
+    {
+      "base": "Current slot direct page",
+      "offset": "+$1E",
+      "size": 1,
+      "meaning": "Unsigned gravity 48, or 3/16 pixel per update squared. The high byte of the word read is masked out.",
+      "refs": [
+        "01ED58",
+        "00D991",
+        "00D993"
+      ]
+    },
+    {
+      "base": "Low WRAM mirror",
+      "offset": "$09D6",
+      "size": 2,
+      "meaning": "Shared random state. The word return keeps a different high byte than the saved seed.",
+      "refs": [
+        "08CB45",
+        "08CB4D",
+        "08CB50",
+        "08CB54",
+        "08CB57"
+      ]
+    },
+    {
+      "base": "Low WRAM mirror",
+      "offset": "$1E5D",
+      "size": 2,
+      "meaning": "Camera integer X for both windows.",
+      "refs": [
+        "00D818",
+        "00D85E"
+      ]
+    },
+    {
+      "base": "Low WRAM mirror",
+      "offset": "$1E60",
+      "size": 2,
+      "meaning": "Camera integer Y for both windows.",
+      "refs": [
+        "00D827",
+        "00D86D"
+      ]
+    },
+    {
+      "base": "Low WRAM mirror",
+      "offset": "$1818",
+      "size": 1280,
+      "meaning": "Forty slots of 32 bytes in the type 1 walk. The upper bound $1D18 is exclusive.",
+      "refs": [
+        "80D00A",
+        "80D022",
+        "80D025"
+      ]
+    },
+    {
+      "base": "Low WRAM mirror",
+      "offset": "$00EA",
+      "size": 1,
+      "meaning": "Number of occupied queue-2 entries, capped at 32 by this append path.",
+      "refs": [
+        "00D8C5",
+        "00D8CA",
+        "00D8D6"
+      ]
+    },
+    {
+      "base": "Low WRAM mirror",
+      "offset": "$0780",
+      "size": 64,
+      "meaning": "Up to 32 two-byte direct-page addresses, appended in visitation order.",
+      "refs": [
+        "00D8D0",
+        "00D8D1"
+      ]
+    },
+    {
+      "base": "Current slot direct page",
+      "offset": "+$13",
+      "size": 1,
+      "meaning": "Record timer. The first decrement occurs on the same dispatch as selection.",
+      "refs": [
+        "08C6C7",
+        "08C677",
+        "01ED96"
+      ]
+    },
+    {
+      "base": "Current slot direct page",
+      "offset": "+$14",
+      "size": 2,
+      "meaning": "Near cursor resolved from a family long pointer and a selector-relative word. Later expiry processing uses DB $2F.",
+      "refs": [
+        "08C6A9",
+        "08C6BF",
+        "08C6C1",
+        "08C681"
+      ]
+    },
+    {
+      "base": "Current slot direct page",
+      "offset": "+$0F",
+      "size": 1,
+      "meaning": "Bit 7 selects the extra relative addition at sequence expiry.",
+      "refs": [
+        "08C6CD",
+        "08C686",
+        "08C688"
+      ]
+    },
+    {
+      "base": "ROM bank $2F",
+      "offset": "$A000",
+      "size": 3,
+      "meaning": "Entry stride for the runtime family directory. Read the low word and bank separately using three times +$16.",
+      "refs": [
+        "08C6A5",
+        "08C6AD"
+      ]
+    }
+  ],
+  "pointers": [
+    {
+      "at": "80F675",
+      "width": 2,
+      "target": "80F730",
+      "use": "80D01C",
+      "meaning": "Local ID $11 selects this bridge word through the $F653 table. The $80 bank mirrors $00.",
+      "bank": "80"
+    },
+    {
+      "at": "80F731",
+      "width": 3,
+      "target": "01ED44",
+      "use": "80F730",
+      "meaning": "Call the handler in bank $01 with the active slot as direct page."
+    },
+    {
+      "at": "01ED4E",
+      "width": 3,
+      "target": "00D859",
+      "use": "01ED4D",
+      "meaning": "Active slots tail into the narrow camera and queue service."
+    },
+    {
+      "at": "01ED52",
+      "width": 2,
+      "target": "01ED56",
+      "use": "01ED46",
+      "meaning": "Bank $01 word at byte offset $00. Initialize and fall into movement.",
+      "bank": "01"
+    },
+    {
+      "at": "01ED54",
+      "width": 2,
+      "target": "01ED92",
+      "use": "01ED46",
+      "meaning": "Bank $01 word at byte offset $02. Integrate, advance and check for retirement.",
+      "bank": "01"
+    },
+    {
+      "at": "80D04D",
+      "width": 3,
+      "target": "00D859",
+      "use": "80D04C",
+      "meaning": "Recheck the inner bounds without calling the randomizer or integrator."
+    },
+    {
+      "at": "01ED5F",
+      "width": 3,
+      "target": "08CB42",
+      "use": "01ED5E",
+      "meaning": "First draw, consumed with byte A."
+    },
+    {
+      "at": "01ED69",
+      "width": 3,
+      "target": "08CB42",
+      "use": "01ED68",
+      "meaning": "Second draw returns the low product byte above the new seed's low byte."
+    },
+    {
+      "at": "01ED72",
+      "width": 3,
+      "target": "08CB42",
+      "use": "01ED71",
+      "meaning": "Third draw supplies the horizontal speed."
+    },
+    {
+      "at": "01ED8B",
+      "width": 3,
+      "target": "08C690",
+      "use": "01ED8A",
+      "meaning": "Request selector $12 for that family."
+    },
+    {
+      "at": "01ED93",
+      "width": 3,
+      "target": "00D98D",
+      "use": "01ED92",
+      "meaning": "Subtract the low gravity byte and integrate both position triples."
+    },
+    {
+      "at": "01ED97",
+      "width": 3,
+      "target": "08C673",
+      "use": "01ED96",
+      "meaning": "Advance the sequence even if the new position will retire."
+    },
+    {
+      "at": "01ED9B",
+      "width": 3,
+      "target": "00D813",
+      "use": "01ED9A",
+      "meaning": "Carry set means outside the larger rectangle."
+    },
+    {
+      "at": "01EDA2",
+      "width": 3,
+      "target": "00DB5C",
+      "use": "01EDA1",
+      "meaning": "Clear words +$00, +$02 and +$0E. No event marker is dereferenced."
+    },
+    {
+      "at": "00D891",
+      "width": 2,
+      "target": "00D8C5",
+      "use": "00D88C",
+      "meaning": "Queue offset two reads the second word of $00:D88F.",
+      "bank": "00"
+    }
+  ],
+  "gaps": [
+    "No family 1 ID $11 occurs in the thirteen primary stage streams. The bridge establishes a valid dispatch target. A specific live producer and the normal sequence family still need confirmation.",
+    "Other pools also write local ID $11. In particular, $01:9F8C follows the $00:DB02 allocator and $07:E05D follows $00:DB1C. Neither allocation establishes this type 1 effect.",
+    "Seed calculations enumerate arithmetic inputs. They do not establish which seeds occur during gameplay, whether the call chain can be interrupted, or whether a managed actor reproduces this controller.",
+    "Slot reuse, lifetime, queue contention and exact sequence duration have no live trace in this review."
+  ],
+  "title": "Type 1 ID $11, three random draws and two camera windows",
+  "summary": "This unplaced type 1 slot uses three successive draws. For seed S, let T be 3S modulo 65536 and L be the low byte of S plus the high byte of T, modulo 256. The next seed is high(T) followed by L, but a word caller receives low(T) followed by L. Draw one replaces attribute bit 6. Draw two gives upward speed masked to ten bits. Draw three gives VX masked to nine bits minus 256. The first motion step already subtracts 48 from upward speed. Starting with $1234, the three returned words are $9C6A, $3E0D and $27F6. VX is 246 and the first updated VY is 477. At uninterrupted execution, the 65536 possible initial seed words produce 65536 distinct velocity pairs. Using the updated seed itself instead of the returned accumulator for each mask changes at least one velocity for 57344 seeds. The ordinary scheduler advances every occupied slot. A restricted pass only advances negative activity bytes. Motion precedes retirement. A slot can survive beyond the queue rectangle.",
+  "sources": [
+    "docs/parity/native-code/x2/x2-proximity.md",
+    "MegaEDXCore/Research/mmx2-usa-runtime.json",
+    "XSharp.Enemies.X2/X2ActorDispatcher.cs"
+  ]
+}

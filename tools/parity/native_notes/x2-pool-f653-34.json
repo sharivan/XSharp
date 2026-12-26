@@ -1,0 +1,1303 @@
+{
+  "id": "x2-pool-f653-34",
+  "game": "X2",
+  "title": "Violen family 1 ID $34 and the seven links between body and weapon",
+  "summary": "X2 USA SHA1 637079014421563283CDED6AEAA0604597B2E33C. None of the 1,427 supplied X2 placements names family 1 ID $34. Type 3 ID $5A identifies Violen in the XSharp boss inventory. Stage $09 event 103 places this body at (2768,16) with parameter zero. Its dynamic creation loop in bank $29 requests seven small slots in descending order. The controller computes all seven coordinate pairs independently in every active slot, then uses its parameter to select one pair. Integer addition wraps before each logical right shift. The Y calculation offsets the first endpoint by minus 12. A state test on the first endpoint controls retirement. Preserve the sequence of rounded half-sums. With X endpoints 100 and 103 the third pair has X 100, whereas direct three-eighths interpolation would yield 101 after truncation. Each successful small allocation captures the body and its separately requested subtype-2 attachment. A partial allocation keeps the high indexes, corresponding to positions nearest the attachment. When the weapon copies the body position, both X values coincide and the adjusted Y values still span 12 pixels between the endpoints.",
+  "sources": [
+    "docs/parity/native-code/x2/x2-actor-sea-canthller.md",
+    "docs/parity/native-code/x2/x2-event-09.md",
+    "docs/bosses/X2.md",
+    "docs/parity/native-code/x2/x2-service-00da22.md",
+    "docs/parity/native-code/x2/x2-fortress-boss.md",
+    "docs/parity/native-code/x2/x2-service-008457.md"
+  ],
+  "blocks": [
+    {
+      "at": "80D008",
+      "m": 8,
+      "x": 8,
+      "role": "Identify the ordinary family 1 scan and its directory.",
+      "notes": {
+        "80D00A": "Begin at $1818.",
+        "80D00D": "Select the slot in D.",
+        "80D012": "Inactive slots bypass dispatch.",
+        "80D016": "Clear status bit 7.",
+        "80D018": "Read the family selector.",
+        "80D01A": "Double the ID as a byte offset into a word table.",
+        "80D01C": "ID $34 selects $80:F6BB.",
+        "80D022": "Advance $20 bytes.",
+        "80D025": "Stop at $1D18 exclusive after 40 slots."
+      },
+      "count": 19
+    },
+    {
+      "at": "80D02D",
+      "m": 8,
+      "x": 8,
+      "role": "Dispatch only negative active flags in the alternate scan.",
+      "notes": {
+        "80D02F": "Use the same slot base.",
+        "80D037": "Bypass inactive slots.",
+        "80D039": "A positive active byte takes the presentation-only path.",
+        "80D03D": "Clear bit 7 of +$0E before an update.",
+        "80D043": "Call the same bank $80 table.",
+        "80D046": "Continue at the next slot."
+      },
+      "count": 14
+    },
+    {
+      "at": "80D048",
+      "m": 8,
+      "x": 8,
+      "role": "Skip updates for positive active flags in this alternate path.",
+      "notes": {
+        "80D04A": "Bypass presentation too when status bit 7 is clear.",
+        "80D04C": "Present the stored coordinates without recalculating the endpoint pairs.",
+        "80D053": "Advance by one slot.",
+        "80D056": "The limit matches the ordinary scan."
+      },
+      "count": 10
+    },
+    {
+      "at": "80F7DB",
+      "m": 8,
+      "x": 8,
+      "role": "Bridge family 1 ID $34 to bank $29.",
+      "notes": {
+        "80F7DB": "Call the controller with the small effect slot in D.",
+        "80F7DF": "Return to the caller of the indexed JSR."
+      },
+      "count": 2
+    },
+    {
+      "at": "29AB4F",
+      "m": 8,
+      "x": 8,
+      "role": "Initialize presentation settings once per record.",
+      "notes": {
+        "29AB4F": "Read the local state byte.",
+        "29AB51": "Any nonzero value bypasses setup.",
+        "29AB53": "Advance zero to one. No state table is indexed here.",
+        "29AB57": "Clear attribute bits 1 through 3.",
+        "29AB59": "Set the field to mask $0A.",
+        "29AB5B": "Preserve all other attribute bits.",
+        "29AB5F": "Set the presentation selector to 6.",
+        "29AB63": "Set group $72.",
+        "29AB67": "Request sequence $19. The first update continues immediately into the endpoint test."
+      },
+      "count": 13
+    },
+    {
+      "at": "29AB6B",
+      "m": 8,
+      "x": 8,
+      "role": "Check the state of the first linked record.",
+      "notes": {
+        "29AB6B": "Widen A and both indexes.",
+        "29AB6D": "Load endpoint A from the pointer at +$0C.",
+        "29AB6F": "Read a word beginning at endpoint A +$01.",
+        "29AB72": "Keep only its low byte.",
+        "29AB75": "Compare the unsigned primary state to six.",
+        "29AB78": "Continue for states 0 through 5.",
+        "29AB7A": "States 6 and above release this small slot before any second endpoint access."
+      },
+      "count": 7
+    },
+    {
+      "at": "29AB7E",
+      "m": 16,
+      "x": 16,
+      "role": "Build seven X coordinates in interleaved low RAM scratch words.",
+      "notes": {
+        "29AB7E": "Load endpoint B into Y from this effect record, independently of the endpoint A pointer in X.",
+        "29AB80": "Begin with A integer X.",
+        "29AB84": "Add B integer X after clearing carry.",
+        "29AB87": "Shift the 16-bit sum right logically. Any carry out of the addition is lost.",
+        "29AB88": "Store the central pair at index 3.",
+        "29AB8C": "Average the center with A.",
+        "29AB90": "Save the quarter position at index 1.",
+        "29AB94": "Average that rounded quarter with A.",
+        "29AB98": "Store index 0 closest to A.",
+        "29AB9F": "Average index 1 with index 3.",
+        "29ABA3": "Store index 2.",
+        "29ABAA": "Average the center with B.",
+        "29ABAE": "Store index 5.",
+        "29ABB2": "Average index 5 with B.",
+        "29ABB6": "Store index 6 closest to B.",
+        "29ABBD": "Average index 3 with index 5.",
+        "29ABC1": "Store index 4. The byte offsets are four times the pair index."
+      },
+      "count": 33
+    },
+    {
+      "at": "29ABC4",
+      "m": 16,
+      "x": 16,
+      "role": "Build the seven Y words at odd word positions of the same scratch array.",
+      "notes": {
+        "29ABC4": "Read integer Y from the body.",
+        "29ABC8": "Add $FFF4, equivalent to subtracting 12 modulo $10000.",
+        "29ABCB": "Discard carry before adding the unadjusted second endpoint.",
+        "29ABCF": "Take the logical half.",
+        "29ABD0": "Store center Y at absolute $000E.",
+        "29ABD4": "Add the unadjusted body height again.",
+        "29ABD8": "Subtract 12 before halving to recover the quarter Y.",
+        "29ABDC": "Store index 1.",
+        "29ABE4": "Apply the same body offset for the final average toward A.",
+        "29ABE8": "Store index 0.",
+        "29ABEF": "Average index 1 with the center.",
+        "29ABF3": "Store index 2.",
+        "29ABFA": "Average the center with endpoint B without applying the offset to B.",
+        "29ABFE": "Store index 5.",
+        "29AC02": "Add B again before halving.",
+        "29AC06": "Store index 6.",
+        "29AC0D": "Average the center with index 5.",
+        "29AC11": "Store index 4. This finishes all 28 scratch bytes."
+      },
+      "count": 38
+    },
+    {
+      "at": "29AC14",
+      "m": 16,
+      "x": 16,
+      "role": "Select one pair using the local parameter and then present this record.",
+      "notes": {
+        "29AC14": "Read a word beginning at +$0B. Its high byte overlaps the link pointer.",
+        "29AC16": "Mask off the high byte.",
+        "29AC19": "Multiply by two.",
+        "29AC1A": "Multiply by two again for a four-byte stride.",
+        "29AC1B": "Replace the body pointer in X with the scratch byte index.",
+        "29AC1C": "Read absolute scratch X.",
+        "29AC1F": "Write integer X only.",
+        "29AC21": "Fetch Y from the second word of this pair.",
+        "29AC24": "Write integer Y only.",
+        "29AC26": "Restore short A and indexes.",
+        "29AC28": "Present at the selected integer position."
+      },
+      "count": 11
+    },
+    {
+      "at": "00DB5C",
+      "m": 16,
+      "x": 16,
+      "role": "Release only the current small record when the body is leaving.",
+      "notes": {
+        "00DB5E": "Clear activation and primary state.",
+        "00DB60": "Clear the next state word.",
+        "00DB62": "Clear status and the adjacent byte.",
+        "00DB64": "Return with byte A. This routine does not erase the two endpoint pointers."
+      },
+      "count": 6
+    },
+    {
+      "at": "00DA97",
+      "m": 8,
+      "x": 16,
+      "role": "Check how a shortage of family 1 slots is signaled.",
+      "notes": {
+        "00DA99": "Begin at $1818.",
+        "00DA9C": "Test the first word in each slot.",
+        "00DA9F": "A zero word branches to the shared success exit.",
+        "00DAA3": "Advance $20 bytes.",
+        "00DAA7": "Stop before $1D18.",
+        "00DAAE": "Failure sets byte A to 1 and clears Z."
+      },
+      "count": 13
+    },
+    {
+      "at": "00DAFF",
+      "m": 16,
+      "x": 16,
+      "role": "Shared allocator success exit.",
+      "notes": {
+        "00DAFF": "Select byte A and set Z. Index registers remain wide.",
+        "00DB01": "Return with the slot address in X."
+      },
+      "count": 2
+    },
+    {
+      "at": "08E2C9",
+      "m": 8,
+      "x": 16,
+      "role": "Verify the two copied parameter bytes.",
+      "notes": {
+        "08E2C9": "Read the body attribute byte.",
+        "08E2CB": "Copy to the new small slot.",
+        "08E2CE": "Read the second parameter.",
+        "08E2D0": "Copy to the same slot."
+      },
+      "count": 5
+    },
+    {
+      "at": "08E2D4",
+      "m": 16,
+      "x": 16,
+      "role": "Verify the two copied integer coordinates.",
+      "notes": {
+        "08E2D4": "Read body integer X.",
+        "08E2D6": "Store at child +$05.",
+        "08E2D9": "Read body integer Y.",
+        "08E2DB": "Store at child +$08, leaving both fractions untouched."
+      },
+      "count": 5
+    },
+    {
+      "at": "29AC59",
+      "m": 8,
+      "x": 8,
+      "role": "Request the second endpoint in the type 3 pool.",
+      "notes": {
+        "29AC59": "$00:DAE5 scans $40-byte records in $0D18 through $1098 and returns wide indexes."
+      },
+      "count": 1
+    },
+    {
+      "at": "29AC5D",
+      "m": 8,
+      "x": 16,
+      "role": "Connect the body and attached actor on successful allocation.",
+      "notes": {
+        "29AC5D": "A failed request skips both pointer stores.",
+        "29AC5F": "Activate the new body slot.",
+        "29AC64": "Store ID $5A, the same directory entry as the original body.",
+        "29AC69": "Give the attachment subtype 2.",
+        "29AC6E": "Copy the initial integer position.",
+        "29AC72": "Read the current body address from D.",
+        "29AC73": "Save it in the new attachment at +$0C.",
+        "29AC76": "Save the new body address in the original at +$0C.",
+        "29AC78": "Both paths restore byte registers."
+      },
+      "count": 13
+    },
+    {
+      "at": "80D211",
+      "m": 8,
+      "x": 8,
+      "role": "Verify the separate type 3 directory used by both endpoints.",
+      "notes": {
+        "80D215": "Snapshot X.",
+        "80D219": "Snapshot Y.",
+        "80D21F": "Clear the high status bit.",
+        "80D221": "Read type 3 ID $5A.",
+        "80D223": "Double this ID for the body directory.",
+        "80D225": "Select bank $80 word $FC42."
+      },
+      "count": 12
+    },
+    {
+      "at": "80FE1C",
+      "m": 8,
+      "x": 8,
+      "role": "Bridge both endpoints to the same type 3 entry.",
+      "notes": {
+        "80FE1C": "Call the shared body and attachment entry.",
+        "80FE20": "Return to the body loop."
+      },
+      "count": 2
+    },
+    {
+      "at": "29A295",
+      "m": 8,
+      "x": 8,
+      "role": "Distinguish the two endpoint roles by subtype.",
+      "notes": {
+        "29A295": "Read the type 3 subtype.",
+        "29A297": "Zero selects the main body.",
+        "29A299": "Nonzero, including the newly assigned 2, goes to the attached controller."
+      },
+      "count": 3
+    },
+    {
+      "at": "29A29C",
+      "m": 8,
+      "x": 8,
+      "role": "Resolve Violen primary state zero to the setup controller.",
+      "notes": {
+        "29A29C": "Main body state is an even byte offset.",
+        "29A29E": "Jump through six program-bank words. The effect reads this same state byte through its own endpoint pointer."
+      },
+      "count": 2
+    },
+    {
+      "at": "29A2AD",
+      "m": 8,
+      "x": 8,
+      "role": "Select the introduction substate.",
+      "notes": {
+        "29A2AD": "Read the introduction action.",
+        "29A2AF": "Offset zero leads to both endpoint allocation and small-slot creation."
+      },
+      "count": 2
+    },
+    {
+      "at": "29A2BE",
+      "m": 8,
+      "x": 8,
+      "role": "Violen setup connects a weapon and then requests its seven links.",
+      "notes": {
+        "29A2BE": "Call the shared type 3 initializer.",
+        "29A2C2": "Invoke the player-side service.",
+        "29A2C6": "Set the body primary state back to zero.",
+        "29A2CA": "Select the next introduction action before allocating.",
+        "29A2D0": "Clear +$27.",
+        "29A2D6": "Clear the local contact byte.",
+        "29A2DA": "Set +$3C to $FF.",
+        "29A2DC": "Call the local setup helper.",
+        "29A2E3": "Set +$26 to 3.",
+        "29A2E7": "Seed +$33 with 30.",
+        "29A2EE": "Write the body descriptor word $DA05.",
+        "29A2F0": "Invoke the stage service with A wide.",
+        "29A2F6": "Request the attached type 3 actor.",
+        "29A2F9": "Regardless of that result, request the seven family 1 records.",
+        "29A2FE": "Pass 3 to the attachment update and body sequence helper without checking either request.",
+        "29A30C": "The stage comparison occurs after all three calls.",
+        "29A312": "Issue the selected stage-dependent command through the common service."
+      },
+      "count": 36
+    },
+    {
+      "at": "29AC7B",
+      "m": 8,
+      "x": 8,
+      "role": "Request family 1 ID $34 in descending parameter order.",
+      "notes": {
+        "29AC7B": "Keep indexes wide throughout the loop.",
+        "29AC7D": "Start at index 6.",
+        "29AC80": "Request a slot with Y still holding the index.",
+        "29AC84": "Stop at the first failure, retaining earlier successes.",
+        "29AC86": "Activate the slot.",
+        "29AC8B": "Write family 1 selector $34.",
+        "29AC8E": "Transfer low Y to A.",
+        "29AC8F": "Store the index, from 6 down to 0.",
+        "29AC92": "Copy parent +$11 and +$18.",
+        "29AC98": "Copy the original integer X and Y.",
+        "29AC9C": "Read the original body address from D.",
+        "29AC9D": "Save endpoint A at +$0C in this slot.",
+        "29ACA0": "Read the attachment pointer from the original body.",
+        "29ACA2": "Save endpoint B at +$1A in this slot.",
+        "29ACA7": "Decrement 16-bit Y.",
+        "29ACA8": "Index zero is included. Finish after Y becomes $FFFF.",
+        "29ACAA": "Restore short indexes without retrying."
+      },
+      "count": 21
+    },
+    {
+      "at": "29AC40",
+      "m": 8,
+      "x": 8,
+      "role": "Initialize the attachment through the pointer in the main body.",
+      "notes": {
+        "29AC42": "Load the attachment address from the body.",
+        "29AC44": "Write the supplied value 3 to attachment +$34 for the introduction.",
+        "29AC47": "Clear the attachment action.",
+        "29AC4A": "Clear its phase.",
+        "29AC4D": "Restore byte indexes.",
+        "29AC4F": "Use the same A as a sequence argument with D still pointing to the main body."
+      },
+      "count": 8
+    },
+    {
+      "at": "29A89C",
+      "m": 8,
+      "x": 8,
+      "role": "Resolve the nonzero subtype controller used by endpoint B.",
+      "notes": {
+        "29A89C": "Read the attached actor primary state.",
+        "29A89E": "Jump through the attachment table. State zero selects its setup."
+      },
+      "count": 2
+    },
+    {
+      "at": "29A83A",
+      "m": 8,
+      "x": 8,
+      "role": "A release state shared by the body and its attachment.",
+      "notes": {
+        "29A83A": "Clear the current body record through the same short release service used by the links."
+      },
+      "count": 1
+    },
+    {
+      "at": "04BE0B",
+      "m": 16,
+      "x": 8,
+      "role": "Confirm why the original event coordinates are not sufficient for an endpoint prediction.",
+      "notes": {
+        "04BE0C": "Publish the main actor address.",
+        "04BE12": "Keep the stage byte and scale it by four.",
+        "04BE18": "Load the first stage word from DB:$CF71 plus the scaled index.",
+        "04BE22": "Add $00D0 after saving the first word twice.",
+        "04BE25": "Replace the main body integer X.",
+        "04BE27": "Read the companion stage word.",
+        "04BE30": "Replace the body integer Y before the link requests.",
+        "04BE32": "Clear X speed.",
+        "04BE34": "Clear Y speed.",
+        "04BE39": "Set acceleration to $0040."
+      },
+      "count": 22
+    },
+    {
+      "at": "29A8A9",
+      "m": 8,
+      "x": 8,
+      "role": "Initialize endpoint B under subtype 2.",
+      "notes": {
+        "29A8A9": "The type 3 initializer sets primary state 2.",
+        "29A8AF": "Clear attribute bits 1 through 3.",
+        "29A8B1": "Force mask $0A.",
+        "29A8B7": "Set +$12 to 4.",
+        "29A8B9": "Copy 4 to +$27.",
+        "29A8BB": "Clear +$28.",
+        "29A8BD": "Clear +$30.",
+        "29A8C4": "Compare the stage with 9.",
+        "29A8CA": "Assign 6 in stage 9 and 5 elsewhere.",
+        "29A8D1": "Set the word at +$20 to $DA0F.",
+        "29A8D3": "Restore byte A and continue directly into the local action."
+      },
+      "count": 20
+    },
+    {
+      "at": "29A8D5",
+      "m": 8,
+      "x": 8,
+      "role": "Dispatch endpoint B by its own action byte.",
+      "notes": {
+        "29A8D5": "Read the attachment action selected by the body.",
+        "29A8D7": "The initial action zero takes the attached path.",
+        "29A8DA": "Present after the selected action returns."
+      },
+      "count": 3
+    },
+    {
+      "at": "29A8F0",
+      "m": 8,
+      "x": 8,
+      "role": "While attached, endpoint B can coincide with the body.",
+      "notes": {
+        "29A8F2": "A nonzero phase bypasses sequence setup.",
+        "29A8F4": "Mark the action initialized.",
+        "29A8F6": "Read the command from +$34.",
+        "29A8F9": "Add $0C, so command 3 gives sequence $0F.",
+        "29A8FB": "Select this sequence on the attachment.",
+        "29A8FE": "Copy both integer coordinates from the main body on every such update.",
+        "29A901": "Tail-jump to the sequence advance wrapper."
+      },
+      "count": 9
+    },
+    {
+      "at": "29AC54",
+      "m": 8,
+      "x": 8,
+      "role": "Local advance wrapper for the attachment.",
+      "notes": {
+        "29AC54": "Advance the attachment sequence.",
+        "29AC58": "Return through the local action dispatch."
+      },
+      "count": 2
+    },
+    {
+      "at": "29ACD8",
+      "m": 8,
+      "x": 8,
+      "role": "Copy the attached pose through the reverse pointer.",
+      "notes": {
+        "29ACDA": "The attachment reads its +$0C back-pointer to the main body.",
+        "29ACDF": "Replace its own X integer.",
+        "29ACE4": "Replace its own Y integer.",
+        "29ACE8": "Read the body attributes.",
+        "29ACEF": "Force bits 1 through 3 to $0A and retain the other bits."
+      },
+      "count": 13
+    },
+    {
+      "at": "29A73D",
+      "m": 8,
+      "x": 8,
+      "role": "Follow one body exit path that makes the links eligible for release.",
+      "notes": {
+        "29A73D": "Read the state-4 action.",
+        "29A73F": "Offset $0A selects the status check at $A81F.",
+        "29A744": "Keep the low six attribute bits.",
+        "29A746": "Merge +$34 before presentation.",
+        "29A74A": "Present the main body."
+      },
+      "count": 7
+    },
+    {
+      "at": "29A81F",
+      "m": 8,
+      "x": 8,
+      "role": "On zero body status select the respective release states.",
+      "notes": {
+        "29A821": "Nonzero +$0E skips the two state writes.",
+        "29A825": "Set the body state to 6, meeting the link retirement threshold.",
+        "29A827": "Clear the shared byte $1F1D.",
+        "29A82C": "Load the attachment pointer.",
+        "29A830": "Select state 4 on that record. Its primary table directs this to the same short release as body state 6.",
+        "29A835": "Continue through $00:D957."
+      },
+      "count": 12
+    },
+    {
+      "at": "29A852",
+      "m": 8,
+      "x": 8,
+      "role": "Follow the separate body state $0A attachment command.",
+      "notes": {
+        "29A852": "Read the action at or above the link cutoff.",
+        "29A854": "Index the local state-$0A table."
+      },
+      "count": 2
+    },
+    {
+      "at": "29A85D",
+      "m": 8,
+      "x": 8,
+      "role": "Select independent movement for the attached actor.",
+      "notes": {
+        "29A85F": "Advance the body action to 2.",
+        "29A863": "Load the attachment address.",
+        "29A867": "Select attachment state 6.",
+        "29A86A": "Clear its action to allow initialization.",
+        "29A86D": "Restore 8-bit indexes."
+      },
+      "count": 8
+    },
+    {
+      "at": "29AA6F",
+      "m": 8,
+      "x": 8,
+      "role": "Inspect the detached endpoint branch independently of family 1 retirement.",
+      "notes": {
+        "29AA71": "Nonzero action skips the velocity setup.",
+        "29AA73": "Mark initialization complete.",
+        "29AA7A": "Write horizontal speed $0200.",
+        "29AA7F": "Write vertical speed $0500.",
+        "29AA84": "Set acceleration word $0040.",
+        "29AA8A": "Request sequence $13.",
+        "29AA91": "A clear carry bypasses the immediate release.",
+        "29AA93": "Set carry takes the tail release."
+      },
+      "count": 16
+    },
+    {
+      "at": "80CF2F",
+      "m": 8,
+      "x": 8,
+      "role": "Select the family 1 update mode from the scheduler.",
+      "notes": {
+        "80CF2F": "Read $1F29.",
+        "80CF32": "Zero selects the ordinary path.",
+        "80CF34": "Nonzero requests the alternate pass.",
+        "80CF37": "Bypass the ordinary call after returning."
+      },
+      "count": 4
+    },
+    {
+      "at": "80CF39",
+      "m": 8,
+      "x": 8,
+      "role": "Execute the ordinary family 1 pass.",
+      "notes": {
+        "80CF39": "Run all active family 1 controllers through the ordinary directory scan."
+      },
+      "count": 1
+    }
+  ],
+  "fields": [
+    {
+      "base": "Family 1 slot in D",
+      "offset": "+$00",
+      "size": 1,
+      "meaning": "Ordinary processing requires any nonzero flag. The alternate scan runs the full controller only for negative flags.",
+      "refs": [
+        "80D010",
+        "80D035",
+        "80D039"
+      ]
+    },
+    {
+      "base": "Family 1 slot in D",
+      "offset": "+$01",
+      "size": 1,
+      "meaning": "One-time setup latch. The first update increments zero to one. All other values bypass initialization.",
+      "refs": [
+        "29AB4F",
+        "29AB51",
+        "29AB53"
+      ]
+    },
+    {
+      "base": "Family 1 slot in D",
+      "offset": "+$0A",
+      "size": 1,
+      "meaning": "Family-local ID $34 doubled for the $F653 table. The same literal in a different slot pool uses a different directory.",
+      "refs": [
+        "80D018",
+        "80D01A",
+        "80D03F",
+        "80D041"
+      ]
+    },
+    {
+      "base": "Family 1 slot in D",
+      "offset": "+$0E",
+      "size": 1,
+      "meaning": "The dispatcher clears bit 7 before each full update. The alternate scan checks that bit to present a positive active record without updating it.",
+      "refs": [
+        "80D016",
+        "80D03D",
+        "80D048"
+      ]
+    },
+    {
+      "base": "Family 1 slot in D",
+      "offset": "+$11",
+      "size": 1,
+      "meaning": "The effective assignment is (old & $F1) | $0A.",
+      "refs": [
+        "29AB55",
+        "29AB57",
+        "29AB59",
+        "29AB5B"
+      ]
+    },
+    {
+      "base": "Family 1 slot in D",
+      "offset": "+$12",
+      "size": 1,
+      "meaning": "Presentation selector initialized to 6.",
+      "refs": [
+        "29AB5F"
+      ]
+    },
+    {
+      "base": "Family 1 slot in D",
+      "offset": "+$16",
+      "size": 1,
+      "meaning": "Group $72 used with sequence $19. The local update after setup contains no separate animation advance.",
+      "refs": [
+        "29AB63",
+        "29AB67"
+      ]
+    },
+    {
+      "base": "Endpoint A in X",
+      "offset": "+$01",
+      "size": 1,
+      "meaning": "The low byte of this word read governs retirement, independent of the second endpoint.",
+      "refs": [
+        "29AB6F",
+        "29AB72",
+        "29AB75",
+        "29AB78"
+      ]
+    },
+    {
+      "base": "Family 1 slot in D",
+      "offset": "+$05",
+      "size": 2,
+      "meaning": "Integer X from the selected scratch pair. Fraction +$04 remains unchanged.",
+      "refs": [
+        "29AC1C",
+        "29AC1F"
+      ]
+    },
+    {
+      "base": "Family 1 slot in D",
+      "offset": "+$08",
+      "size": 2,
+      "meaning": "Integer Y from the selected scratch pair. Fraction +$07 remains unchanged.",
+      "refs": [
+        "29AC21",
+        "29AC24"
+      ]
+    },
+    {
+      "base": "Absolute low RAM",
+      "offset": "$0000",
+      "size": 28,
+      "meaning": "Seven scratch pairs of two little-endian words each. Pair X is at 4*i and Y at 4*i+2, computed in order 3, 1, 0, 2, 5, 6, 4. Absolute $000C here is scratch X for index 3, distinct from direct-page +$0C.",
+      "refs": [
+        "29AB88",
+        "29AB90",
+        "29AB98",
+        "29ABA3",
+        "29ABAE",
+        "29ABB6",
+        "29ABC1",
+        "29ABD0",
+        "29AC11",
+        "29AC1C",
+        "29AC21"
+      ]
+    },
+    {
+      "base": "Endpoint A in X",
+      "offset": "+$05",
+      "size": 2,
+      "meaning": "Integer X contributes repeatedly to the three closest samples and the midpoint.",
+      "refs": [
+        "29AB80",
+        "29AB8C",
+        "29AB94"
+      ]
+    },
+    {
+      "base": "Endpoint A in X",
+      "offset": "+$08",
+      "size": 2,
+      "meaning": "Body integer Y is shifted up 12 each time it enters a half-sum.",
+      "refs": [
+        "29ABC4",
+        "29ABC8",
+        "29ABD4",
+        "29ABD8",
+        "29ABE0",
+        "29ABE4"
+      ]
+    },
+    {
+      "base": "Endpoint B in Y",
+      "offset": "+$05",
+      "size": 2,
+      "meaning": "Attached object integer X, used without any offset.",
+      "refs": [
+        "29AB84",
+        "29ABAA",
+        "29ABB2"
+      ]
+    },
+    {
+      "base": "Endpoint B in Y",
+      "offset": "+$08",
+      "size": 2,
+      "meaning": "Attached object integer Y, used without the body offset.",
+      "refs": [
+        "29ABCC",
+        "29ABFA",
+        "29AC02"
+      ]
+    },
+    {
+      "base": "Type 3 body in D",
+      "offset": "+$0C",
+      "size": 2,
+      "meaning": "On success the body stores B here. On failure the routine leaves the prior value in place.",
+      "refs": [
+        "29AC5D",
+        "29AC76"
+      ]
+    },
+    {
+      "base": "Type 3 attachment in X",
+      "offset": "+$0C",
+      "size": 2,
+      "meaning": "On success the second endpoint receives the address of the originating type 3 body.",
+      "refs": [
+        "29AC72",
+        "29AC73"
+      ]
+    },
+    {
+      "base": "Family 1 slot in D",
+      "offset": "+$0B",
+      "size": 1,
+      "meaning": "Byte index 6 through 0 written from Y by the creator. The consumer masks to a byte and multiplies by 4. Values above 6 would read past the scratch pairs.",
+      "refs": [
+        "29AC8F",
+        "29AC14",
+        "29AC16",
+        "29AC19",
+        "29AC1A"
+      ]
+    },
+    {
+      "base": "Family 1 slot in D",
+      "offset": "+$0C",
+      "size": 2,
+      "meaning": "Endpoint A address copied from the direct page of the body using TDC. It becomes the wide X index on every full effect update.",
+      "refs": [
+        "29AC9C",
+        "29AC9D",
+        "29AB6D"
+      ]
+    },
+    {
+      "base": "Family 1 slot in D",
+      "offset": "+$1A",
+      "size": 2,
+      "meaning": "Endpoint B address copied from body +$0C. The link treats these two bytes as a record address in Y.",
+      "refs": [
+        "29ACA0",
+        "29ACA2",
+        "29AB7E"
+      ]
+    },
+    {
+      "base": "Type 3 body in D",
+      "offset": "+$01",
+      "size": 1,
+      "meaning": "Primary body state. Values 0, 2 and 4 are below the link cutoff. Values 6, 8 and $0A are at or above it.",
+      "refs": [
+        "29A29C",
+        "29A29E",
+        "29A2C6",
+        "29AB75"
+      ]
+    },
+    {
+      "base": "Type 3 body in D",
+      "offset": "+$02",
+      "size": 1,
+      "meaning": "Introduction action. The body selects action 2 before attempting any allocations. This path includes no immediate retry.",
+      "refs": [
+        "29A2AD",
+        "29A2AF",
+        "29A2CA"
+      ]
+    },
+    {
+      "base": "Type 3 body in D",
+      "offset": "+$33",
+      "size": 1,
+      "meaning": "Seeded to 30 during the introduction before the requests. The seven effects hold no separate timer.",
+      "refs": [
+        "29A2E7"
+      ]
+    },
+    {
+      "base": "Type 3 attachment in X",
+      "offset": "+$0B",
+      "size": 1,
+      "meaning": "Assigned 2 so that the common ID $5A takes the nonzero subtype branch.",
+      "refs": [
+        "29AC69",
+        "29A295",
+        "29A299"
+      ]
+    },
+    {
+      "base": "Type 3 attachment in X",
+      "offset": "+$02",
+      "size": 2,
+      "meaning": "Attachment action and phase are cleared as separate byte stores on the original body setup path.",
+      "refs": [
+        "29AC47",
+        "29AC4A"
+      ]
+    },
+    {
+      "base": "Type 3 attachment in X",
+      "offset": "+$34",
+      "size": 1,
+      "meaning": "The original body issues 3 here when starting the attachment.",
+      "refs": [
+        "29A2FC",
+        "29A2FE",
+        "29AC44"
+      ]
+    },
+    {
+      "base": "Low RAM",
+      "offset": "$1FAD",
+      "size": 1,
+      "meaning": "Stage ID used for stage-relative coordinates before allocation and again when configuring the subtype-2 actor.",
+      "refs": [
+        "04BE0F",
+        "04BE12",
+        "29A309",
+        "29A8C1"
+      ]
+    },
+    {
+      "base": "Type 3 attachment in D",
+      "offset": "+$03",
+      "size": 1,
+      "meaning": "One-time setup latch in action zero. The body resets it through the endpoint pointer.",
+      "refs": [
+        "29AC4A",
+        "29A8F0",
+        "29A8F4"
+      ]
+    },
+    {
+      "base": "Type 3 attachment in D",
+      "offset": "+$0C",
+      "size": 2,
+      "meaning": "Back-pointer used to copy body coordinates on attached updates.",
+      "refs": [
+        "29ACDA",
+        "29ACDC",
+        "29ACE1"
+      ]
+    },
+    {
+      "base": "Type 3 attachment in D",
+      "offset": "+$26",
+      "size": 1,
+      "meaning": "Set to 6 in stage $09 or 5 elsewhere.",
+      "refs": [
+        "29A8BF",
+        "29A8C8",
+        "29A8CA"
+      ]
+    },
+    {
+      "base": "Type 3 attachment in D",
+      "offset": "+$34",
+      "size": 1,
+      "meaning": "Command plus $0C chooses the first sequence while attached.",
+      "refs": [
+        "29A8F6",
+        "29A8F9",
+        "29A8FB"
+      ]
+    },
+    {
+      "base": "Low RAM",
+      "offset": "$1F29",
+      "size": 1,
+      "meaning": "Chooses the ordinary pass on zero or the restricted pass otherwise. The creator increments an initially zero active byte to one, so the restricted pass initially bypasses the link controller.",
+      "refs": [
+        "80CF2F",
+        "80CF32",
+        "80CF34",
+        "80CF39",
+        "29AC86"
+      ]
+    }
+  ],
+  "pointers": [
+    {
+      "at": "80F6BB",
+      "width": 2,
+      "target": "80F7DB",
+      "use": "80D01C",
+      "meaning": "Family 1 ID $34 selects byte offset $68 in program bank $80. The alternate scan uses the same word.",
+      "bank": "80"
+    },
+    {
+      "at": "80F7DC",
+      "width": 3,
+      "target": "29AB4F",
+      "use": "80F7DB",
+      "meaning": "Family 1 bridge long call."
+    },
+    {
+      "at": "29AB68",
+      "width": 3,
+      "target": "08C690",
+      "use": "29AB67",
+      "meaning": "Set the initial sequence."
+    },
+    {
+      "at": "29AB7B",
+      "width": 3,
+      "target": "00DB5C",
+      "use": "29AB7A",
+      "meaning": "Release the small record on state 6 or greater."
+    },
+    {
+      "at": "29AC29",
+      "width": 3,
+      "target": "00D859",
+      "use": "29AC28",
+      "meaning": "Regular camera-relative presentation."
+    },
+    {
+      "at": "29AC5A",
+      "width": 3,
+      "target": "00DAE5",
+      "use": "29AC59",
+      "meaning": "Main body allocator."
+    },
+    {
+      "at": "29AC6F",
+      "width": 3,
+      "target": "08E2D4",
+      "use": "29AC6E",
+      "meaning": "Copy integer coordinates into the attachment."
+    },
+    {
+      "at": "80FC42",
+      "width": 2,
+      "target": "80FE1C",
+      "use": "80D225",
+      "meaning": "Type 3 selector $5A uses $FB8E + $B4.",
+      "bank": "80"
+    },
+    {
+      "at": "80FE1D",
+      "width": 3,
+      "target": "29A295",
+      "use": "80FE1C",
+      "meaning": "Long call for Violen and the attachment."
+    },
+    {
+      "at": "29A29A",
+      "width": 2,
+      "target": "29A89C",
+      "use": "29A299",
+      "meaning": "Nonzero subtype route.",
+      "bank": "29"
+    },
+    {
+      "at": "29A2A1",
+      "width": 2,
+      "target": "29A2AD",
+      "use": "29A29E",
+      "meaning": "Body introduction.",
+      "bank": "29"
+    },
+    {
+      "at": "29A2A3",
+      "width": 2,
+      "target": "29A3AF",
+      "use": "29A29E",
+      "meaning": "Body state 2.",
+      "bank": "29"
+    },
+    {
+      "at": "29A2A5",
+      "width": 2,
+      "target": "29A73D",
+      "use": "29A29E",
+      "meaning": "Body state 4.",
+      "bank": "29"
+    },
+    {
+      "at": "29A2A7",
+      "width": 2,
+      "target": "29A83A",
+      "use": "29A29E",
+      "meaning": "Body state 6 releases the record.",
+      "bank": "29"
+    },
+    {
+      "at": "29A2A9",
+      "width": 2,
+      "target": "29A83E",
+      "use": "29A29E",
+      "meaning": "Body state 8.",
+      "bank": "29"
+    },
+    {
+      "at": "29A2AB",
+      "width": 2,
+      "target": "29A852",
+      "use": "29A29E",
+      "meaning": "Body state $0A.",
+      "bank": "29"
+    },
+    {
+      "at": "29A2B2",
+      "width": 2,
+      "target": "29A2BE",
+      "use": "29A2AF",
+      "meaning": "Introduction action 0.",
+      "bank": "29"
+    },
+    {
+      "at": "29A2B4",
+      "width": 2,
+      "target": "29A316",
+      "use": "29A2AF",
+      "meaning": "Introduction action 2.",
+      "bank": "29"
+    },
+    {
+      "at": "29A2B6",
+      "width": 2,
+      "target": "29A33F",
+      "use": "29A2AF",
+      "meaning": "Introduction action 4.",
+      "bank": "29"
+    },
+    {
+      "at": "29A2B8",
+      "width": 2,
+      "target": "29A370",
+      "use": "29A2AF",
+      "meaning": "Introduction action 6.",
+      "bank": "29"
+    },
+    {
+      "at": "29A2BA",
+      "width": 2,
+      "target": "29A382",
+      "use": "29A2AF",
+      "meaning": "Introduction action 8.",
+      "bank": "29"
+    },
+    {
+      "at": "29A2BC",
+      "width": 2,
+      "target": "29A395",
+      "use": "29A2AF",
+      "meaning": "Introduction action 10.",
+      "bank": "29"
+    },
+    {
+      "at": "29A2BF",
+      "width": 3,
+      "target": "00DA22",
+      "use": "29A2BE",
+      "meaning": "Common body initializer."
+    },
+    {
+      "at": "29A2F7",
+      "width": 2,
+      "target": "29AC59",
+      "use": "29A2F6",
+      "meaning": "First request an attached type 3 actor.",
+      "bank": "29"
+    },
+    {
+      "at": "29A2FA",
+      "width": 2,
+      "target": "29AC7B",
+      "use": "29A2F9",
+      "meaning": "Then request seven links.",
+      "bank": "29"
+    },
+    {
+      "at": "29A2FF",
+      "width": 2,
+      "target": "29AC40",
+      "use": "29A2FE",
+      "meaning": "Write command 3 to the attached actor and start a body sequence.",
+      "bank": "29"
+    },
+    {
+      "at": "29AC81",
+      "width": 3,
+      "target": "00DA97",
+      "use": "29AC80",
+      "meaning": "Allocate a family 1 slot."
+    },
+    {
+      "at": "29AC93",
+      "width": 3,
+      "target": "08E2C9",
+      "use": "29AC92",
+      "meaning": "Copy two parameters with byte A and wide indexes."
+    },
+    {
+      "at": "29AC99",
+      "width": 3,
+      "target": "08E2D4",
+      "use": "29AC98",
+      "meaning": "Copy two integer coordinates with word A and wide indexes."
+    },
+    {
+      "at": "29A8A1",
+      "width": 2,
+      "target": "29A8A9",
+      "use": "29A89E",
+      "meaning": "Attachment state 0.",
+      "bank": "29"
+    },
+    {
+      "at": "29A8A3",
+      "width": 2,
+      "target": "29A8D5",
+      "use": "29A89E",
+      "meaning": "Attachment state 2.",
+      "bank": "29"
+    },
+    {
+      "at": "29A8A5",
+      "width": 2,
+      "target": "29A83A",
+      "use": "29A89E",
+      "meaning": "Attachment state 4.",
+      "bank": "29"
+    },
+    {
+      "at": "29A8A7",
+      "width": 2,
+      "target": "29AA6F",
+      "use": "29A89E",
+      "meaning": "Attachment state 6.",
+      "bank": "29"
+    },
+    {
+      "at": "29A2F1",
+      "width": 3,
+      "target": "04BE0B",
+      "use": "29A2F0",
+      "meaning": "Overwrite placement coordinates through a stage-indexed setup before creating the links."
+    },
+    {
+      "at": "29A8DE",
+      "width": 2,
+      "target": "29A8F0",
+      "use": "29A8D7",
+      "meaning": "Attachment action zero copies the body pose.",
+      "bank": "29"
+    },
+    {
+      "at": "29A8FC",
+      "width": 2,
+      "target": "29AC4F",
+      "use": "29A8FB",
+      "meaning": "Local sequence wrapper.",
+      "bank": "29"
+    },
+    {
+      "at": "29A8FF",
+      "width": 2,
+      "target": "29ACD8",
+      "use": "29A8FE",
+      "meaning": "Follow the reverse link to copy the body pose.",
+      "bank": "29"
+    },
+    {
+      "at": "29A902",
+      "width": 2,
+      "target": "29AC54",
+      "use": "29A901",
+      "meaning": "Advance the attachment sequence.",
+      "bank": "29"
+    },
+    {
+      "at": "29A758",
+      "width": 2,
+      "target": "29A81F",
+      "use": "29A73F",
+      "meaning": "State 4 action $0A checks the body status.",
+      "bank": "29"
+    },
+    {
+      "at": "29A857",
+      "width": 2,
+      "target": "29A85D",
+      "use": "29A854",
+      "meaning": "State $0A action zero issues an independent motion command.",
+      "bank": "29"
+    },
+    {
+      "at": "80CF35",
+      "width": 2,
+      "target": "80D02D",
+      "use": "80CF34",
+      "meaning": "Restricted scan.",
+      "bank": "80"
+    },
+    {
+      "at": "80CF3A",
+      "width": 2,
+      "target": "80D008",
+      "use": "80CF39",
+      "meaning": "Ordinary scan.",
+      "bank": "80"
+    }
+  ],
+  "gaps": [
+    "The stage list describes direct placements only. The loop proves a dynamic request path in the image. Successful allocations, updates and screen presence have not been observed in a running game.",
+    "The two endpoint words are read as low RAM addresses. The handler checks the first record state but does not check either record identity, active flag, generation or the parameter range. Stale addresses and out-of-range indexes are unverified cases.",
+    "On attachment allocation failure the main body leaves +$0C as it was, then still calls both the link allocator and the helper that indexes this address. Neither helper validates it. Whether the main pool can actually fill during this introduction remains unverified.",
+    "The effect tests an observed state value, not the fact that a release once occurred. A reused or cleared body slot can have a low state byte again. The full interleaving of every scene mode and later weapon actions is outside this listing."
+  ]
+}

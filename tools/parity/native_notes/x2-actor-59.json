@@ -1,0 +1,2541 @@
+{
+  "id": "x2-actor-59",
+  "game": "X2",
+  "title": "Agile Flyer and its two linked side actors",
+  "summary": "The X2 USA type-3 $59 word at $80:FC40 reaches $80:FE17 and $15:F000. The bank-$29 stage $0B stream and package 11 agree on one placement, event 104, parameter 0, at (3200,3200). This matches the documented Agile Flyer assignment. Its same-ID left and right actors exchange commands with the parent. Separately, the sixth projectile of a six-shot volley transfers its position and speed to a waiting $5D actor. Both the linked pair and this relay assume successful allocations in places where the native allocators can return an out-of-pool index. Static analysis does not establish pool pressure during play.",
+  "sources": [
+    "docs/bosses/X2.md",
+    "XSharp.LevelSandbox/Assets/Levels/X2/11.xlevel",
+    "docs/parity/native-code/x2/x2-proximity.md",
+    "docs/parity/native-code/x2/x2-fortress-boss.md",
+    "docs/parity/native-code/x2/x2-service-00d98d.md",
+    "docs/parity/native-code/x2/x2-boss-damage.md",
+    "docs/parity/native-code/x2/x2-camera-scroll.md"
+  ],
+  "gaps": [
+    "Actor naming follows the XSharp boss inventory and matching entry, placement and group. No live encounter, rendering, completion route or C# runtime mapping was verified. The roaming $36 selector is a separate controller.",
+    "Check full pools independently. If side allocation fails, X=$10D8 is saved and later used by $15:F567. If the sixth volley allocation fails, X=$1518 passes the zero test at $15:F465 and its +$37 write addresses $154F. There may be no tagged projectile to clear $1F57. These are conditional paths, not observed failures.",
+    "Peer command 8, landing command 0, or asynchronous retirement can depend on scheduler order. The parent waits on mixed descent replies and accepts the first negative shutdown byte. No simultaneous completion is assumed.",
+    "The 160-shift calculation assumes unchanged camera limits between attacks. Other writers, the final +$33 sign transition in the exit service and the complete internal behavior of $5D remain outside this review."
+  ],
+  "blocks": [
+    {
+      "at": "00DB94",
+      "count": 10,
+      "m": 16,
+      "x": 8,
+      "role": "Stage directory lookup.",
+      "notes": {
+        "00DB99": "DBR becomes $29.",
+        "00DBA1": "Read word at $D3D1 + twice stage $0B. The last seven-byte event starts at $29:FD28."
+      }
+    },
+    {
+      "at": "80D211",
+      "count": 12,
+      "m": 8,
+      "x": 8,
+      "role": "Enemy dispatch in the assigned LoROM mirror.",
+      "notes": {
+        "80D21F": "Clear presentation bit 7.",
+        "80D225": "Byte X holds twice ID $59, selecting $FB8E+$B2."
+      }
+    },
+    {
+      "at": "80FE17",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Type-3 $59 bridge.",
+      "notes": {
+        "80FE17": "Enter bank $15 with the actor direct page and byte A/X, then return to the scheduler."
+      }
+    },
+    {
+      "at": "15F000",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Route by parameter.",
+      "notes": {
+        "15F002": "Parameter 0 owns the fight. Even offsets 2 and 4 share the side controller."
+      }
+    },
+    {
+      "at": "15F00B",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Parent lifetime.",
+      "notes": {
+        "15F00D": "Four program-bank words indexed by +$01."
+      }
+    },
+    {
+      "at": "15F018",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Introduction.",
+      "notes": {
+        "15F01A": "Six offsets from 0 to $0A."
+      }
+    },
+    {
+      "at": "15F029",
+      "count": 21,
+      "m": 8,
+      "x": 8,
+      "role": "Room lock setup.",
+      "notes": {
+        "15F037": "Set both X limits and both Y limits to $0C00.",
+        "15F05E": "Continue at offset 2 before the service tail."
+      }
+    },
+    {
+      "at": "15F064",
+      "count": 39,
+      "m": 8,
+      "x": 8,
+      "role": "Wait for $0040 to clear.",
+      "notes": {
+        "15F067": "Nonzero returns without advancing.",
+        "15F06D": "Undo the generic initializer's lifetime change.",
+        "15F074": "Begin with empty health.",
+        "15F0AD": "Set the initial staging position to ($0C78,$0B40)."
+      }
+    },
+    {
+      "at": "15F0C3",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Busy return.",
+      "notes": {
+        "15F0C3": "Preserve the current introduction step."
+      }
+    },
+    {
+      "at": "15F0C4",
+      "count": 17,
+      "m": 8,
+      "x": 8,
+      "role": "Establish the fight coordinates.",
+      "notes": {
+        "15F0CE": "Restart Y at $0BE8.",
+        "15F0D9": "Install the $D97F contact pointer.",
+        "15F0DC": "Publish the parent slot.",
+        "15F0E9": "Request role 2. The allocator returns word X."
+      }
+    },
+    {
+      "at": "15F0EC",
+      "count": 10,
+      "m": 8,
+      "x": 16,
+      "role": "Save both side links.",
+      "notes": {
+        "15F0EC": "Store the first returned X without testing success.",
+        "15F0F3": "Same unchecked word store for role 4.",
+        "15F0F5": "Restore byte indexes before resetting the commands."
+      }
+    },
+    {
+      "at": "15F102",
+      "count": 10,
+      "m": 8,
+      "x": 8,
+      "role": "Entrance drop.",
+      "notes": {
+        "15F10B": "Exact target $0C28 after 32 additions of 2."
+      }
+    },
+    {
+      "at": "15F11A",
+      "count": 14,
+      "m": 8,
+      "x": 8,
+      "role": "Lower the three equal counters.",
+      "notes": {
+        "15F11E": "Only odd global frames subtract 1 from the initial 31.",
+        "15F131": "Prime the two-update health cadence at zero."
+      }
+    },
+    {
+      "at": "15F13B",
+      "count": 13,
+      "m": 8,
+      "x": 8,
+      "role": "Health fill.",
+      "notes": {
+        "15F147": "Test the low seven bits before incrementing. Starting at zero takes 32 increments and one further comparison.",
+        "15F14E": "Set bit 7 alongside each increment."
+      }
+    },
+    {
+      "at": "15F156",
+      "count": 10,
+      "m": 8,
+      "x": 8,
+      "role": "Complete introduction.",
+      "notes": {
+        "15F168": "Enter active lifetime 2 with zeroed action and substate."
+      }
+    },
+    {
+      "at": "15F172",
+      "count": 26,
+      "m": 8,
+      "x": 8,
+      "role": "Active parent update.",
+      "notes": {
+        "15F17B": "Set exclusion when the player's low seven health bits are zero.",
+        "15F19F": "If boss Y minus player Y is nonnegative and at least 128, set player Y to boss Y minus 128.",
+        "15F1A6": "Call an action before player contact and the weapon scan."
+      }
+    },
+    {
+      "at": "15F1BE",
+      "count": 11,
+      "m": 8,
+      "x": 8,
+      "role": "Drift budget.",
+      "notes": {
+        "15F1C9": "Random low three bits choose one of eight counts from 8 through 23.",
+        "15F1D0": "First countdown starts at 1."
+      }
+    },
+    {
+      "at": "15F1D5",
+      "count": 8,
+      "m": 8,
+      "x": 8,
+      "role": "End a drift segment.",
+      "notes": {
+        "15F1DB": "Only a nonfinal segment resamples speed.",
+        "15F1DF": "Next action selects an attack."
+      }
+    },
+    {
+      "at": "15F1E4",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Resample then move.",
+      "notes": {
+        "15F1E7": "The ordinary branch can enter here directly to keep velocity."
+      }
+    },
+    {
+      "at": "15F1EC",
+      "count": 11,
+      "m": 8,
+      "x": 8,
+      "role": "Initial phase attack thresholds.",
+      "notes": {
+        "15F1F6": "Unsigned roll $00..$6B selects action 4.",
+        "15F1FC": "$6C..$A9 selects $0A. The remaining values select $0C."
+      }
+    },
+    {
+      "at": "15F204",
+      "count": 8,
+      "m": 8,
+      "x": 8,
+      "role": "Reduced action set and shared commit.",
+      "notes": {
+        "15F20A": "With +$38 set, values below $30 select $0A, others $0C.",
+        "15F210": "Both phases store the chosen even offset."
+      }
+    },
+    {
+      "at": "15F215",
+      "count": 7,
+      "m": 8,
+      "x": 8,
+      "role": "Deploy the pair.",
+      "notes": {
+        "15F21E": "Set both commands to 2.",
+        "15F223": "Position linked slots once on entry."
+      }
+    },
+    {
+      "at": "15F226",
+      "count": 9,
+      "m": 8,
+      "x": 8,
+      "role": "Wait for deployment.",
+      "notes": {
+        "15F22D": "Require both command bytes to equal 4."
+      }
+    },
+    {
+      "at": "15F239",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "One-update handoff.",
+      "notes": {
+        "15F23B": "Advance from action 6 to action 8."
+      }
+    },
+    {
+      "at": "15F240",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Side attack substates.",
+      "notes": {
+        "15F242": "Dispatch four steps through +$03."
+      }
+    },
+    {
+      "at": "15F24D",
+      "count": 10,
+      "m": 8,
+      "x": 8,
+      "role": "Second drift budget.",
+      "notes": {
+        "15F254": "Choose among eight counts from 4 through 13."
+      }
+    },
+    {
+      "at": "15F262",
+      "count": 10,
+      "m": 8,
+      "x": 8,
+      "role": "Count segments and issue descent.",
+      "notes": {
+        "15F26C": "Set both commands to 6 at expiry."
+      }
+    },
+    {
+      "at": "15F277",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Short drift motion.",
+      "notes": {
+        "15F27A": "Apply the selected velocity unless expiry already changed the commands."
+      }
+    },
+    {
+      "at": "15F27F",
+      "count": 8,
+      "m": 8,
+      "x": 8,
+      "role": "Both sides report 8.",
+      "notes": {
+        "15F28B": "Return to drift without moving the arena."
+      }
+    },
+    {
+      "at": "15F290",
+      "count": 18,
+      "m": 8,
+      "x": 8,
+      "role": "Check for two zero responses.",
+      "notes": {
+        "15F296": "Mixed responses keep waiting.",
+        "15F2AE": "Invoke $2A:A811 with selector 8 before beginning the shift."
+      }
+    },
+    {
+      "at": "15F2BB",
+      "count": 42,
+      "m": 8,
+      "x": 8,
+      "role": "Raise the arena.",
+      "notes": {
+        "15F2BD": "Subtract 2 from parent Y and the shared Y reference each update.",
+        "15F2CE": "Move both vertical limits in lockstep for eight updates.",
+        "15F2F9": "This is direct page +$2C, unlike absolute $002C at $F2DF.",
+        "15F312": "Only exact $0200 increments +$38. From $0C00 this would require 160 uninterrupted 16-pixel shifts."
+      }
+    },
+    {
+      "at": "15F320",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Horizontal charge substates.",
+      "notes": {
+        "15F322": "Five entries cover startup, ramp, travel, return and recovery."
+      }
+    },
+    {
+      "at": "15F32F",
+      "count": 21,
+      "m": 8,
+      "x": 8,
+      "role": "Choose the initial direction.",
+      "notes": {
+        "15F337": "Player X below $0C80 selects signed $FE00. Otherwise use $0200.",
+        "15F358": "Set +$28 to zero and preserve the ramp via +$37."
+      }
+    },
+    {
+      "at": "15F35F",
+      "count": 10,
+      "m": 8,
+      "x": 8,
+      "role": "Ramp up.",
+      "notes": {
+        "15F367": "Advance by two until 32, then leave 31."
+      }
+    },
+    {
+      "at": "15F373",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "Outbound negative velocity.",
+      "notes": {
+        "15F377": "Use the negative acceleration variant."
+      }
+    },
+    {
+      "at": "15F37D",
+      "count": 26,
+      "m": 8,
+      "x": 8,
+      "role": "Outbound positive velocity and impact.",
+      "notes": {
+        "15F386": "At magnitude $0400 or above clear acceleration.",
+        "15F395": "Either horizontal collision bit reverses the word velocity.",
+        "15F3B7": "Enter return step 6."
+      }
+    },
+    {
+      "at": "15F3BA",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "Return with negative velocity.",
+      "notes": {
+        "15F3BE": "Select the opposite acceleration variant."
+      }
+    },
+    {
+      "at": "15F3C4",
+      "count": 23,
+      "m": 8,
+      "x": 8,
+      "role": "Return with positive velocity and common target test.",
+      "notes": {
+        "15F3CD": "Stop acceleration below magnitude $0200.",
+        "15F3E2": "Snap to $0C78 only at absolute distance below four pixels."
+      }
+    },
+    {
+      "at": "15F3F7",
+      "count": 16,
+      "m": 8,
+      "x": 8,
+      "role": "Recover from the charge.",
+      "notes": {
+        "15F404": "Clear the ramp latch after the counter goes negative.",
+        "15F412": "Select paired deployment when +$38 is zero, otherwise drift."
+      }
+    },
+    {
+      "at": "15F417",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Separate hazard attack.",
+      "notes": {
+        "15F419": "Three offsets for request, volley and wait."
+      }
+    },
+    {
+      "at": "15F422",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Request a separate actor.",
+      "notes": {
+        "15F422": "Reset the handshake then call the enemy allocator."
+      }
+    },
+    {
+      "at": "15F429",
+      "count": 8,
+      "m": 8,
+      "x": 16,
+      "role": "Admission result.",
+      "notes": {
+        "15F429": "Allocation failure takes the reset branch.",
+        "15F430": "Assign ID $5D on success."
+      }
+    },
+    {
+      "at": "15F43A",
+      "count": 2,
+      "m": 8,
+      "x": 16,
+      "role": "Declined admission.",
+      "notes": {
+        "15F43C": "Return to action zero through $F4A2."
+      }
+    },
+    {
+      "at": "15F43E",
+      "count": 40,
+      "m": 8,
+      "x": 8,
+      "role": "Six projectile requests.",
+      "notes": {
+        "15F441": "Wait for $1F57 nonzero.",
+        "15F44F": "Multiply a three-bit draw by six to choose a row.",
+        "15F465": "The guard tests X against zero. Exhaustion instead leaves $1518.",
+        "15F470": "Write one pattern byte at +$37, then consume the row in order.",
+        "15F478": "Repeat for all six columns."
+      }
+    },
+    {
+      "at": "15F499",
+      "count": 7,
+      "m": 8,
+      "x": 8,
+      "role": "Poll completion between drift segments.",
+      "notes": {
+        "15F4A0": "A negative $1F57 ends this action."
+      }
+    },
+    {
+      "at": "15F4A7",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Resume drift pending completion.",
+      "notes": {
+        "15F4AA": "Keep moving between polls."
+      }
+    },
+    {
+      "at": "15F4AF",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Parent defeat sequence.",
+      "notes": {
+        "15F4B1": "Four indexed calls share the common presentation tail."
+      }
+    },
+    {
+      "at": "15F4C0",
+      "count": 6,
+      "m": 8,
+      "x": 8,
+      "role": "Begin defeat.",
+      "notes": {
+        "15F4C6": "Wait 30 updates."
+      }
+    },
+    {
+      "at": "15F4CD",
+      "count": 8,
+      "m": 8,
+      "x": 8,
+      "role": "Defeat service calls.",
+      "notes": {
+        "15F4D7": "Pass $38 to the second service, then poll $1F3F."
+      }
+    },
+    {
+      "at": "15F4E0",
+      "count": 7,
+      "m": 8,
+      "x": 8,
+      "role": "Request side retirement.",
+      "notes": {
+        "15F4E3": "Wait for bit 7 clear.",
+        "15F4E7": "Set $1F5E to 1."
+      }
+    },
+    {
+      "at": "15F4EF",
+      "count": 8,
+      "m": 8,
+      "x": 8,
+      "role": "Wait for an acknowledgement.",
+      "notes": {
+        "15F4F2": "One negative reply advances the parent. Both sides share this byte."
+      }
+    },
+    {
+      "at": "15F4FF",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Poll final sequence.",
+      "notes": {
+        "15F501": "A negative +$33 bypasses the service."
+      }
+    },
+    {
+      "at": "15F507",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "Release parent.",
+      "notes": {
+        "15F50C": "Write checkpoint 3 before clearing the slot."
+      }
+    },
+    {
+      "at": "15F513",
+      "count": 22,
+      "m": 8,
+      "x": 8,
+      "role": "Eight-update velocity picker.",
+      "notes": {
+        "15F52C": "Values 0..5 request +$0200 except at $0CA8.",
+        "15F53D": "Values 6..11 request -$0200 except at $0C58. Higher values stop."
+      }
+    },
+    {
+      "at": "15F547",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Allocate a linked actor.",
+      "notes": {
+        "15F54A": "The first call enters with byte X, the second with word X. The allocator returns word X on both paths."
+      }
+    },
+    {
+      "at": "15F54E",
+      "count": 11,
+      "m": 8,
+      "x": 16,
+      "role": "Initialize a successful child.",
+      "notes": {
+        "15F54E": "A failed search skips the child writes, still returning X.",
+        "15F555": "Reuse ID $59.",
+        "15F561": "Copy the parent's direct-page address into child +$3D."
+      }
+    },
+    {
+      "at": "15F567",
+      "count": 17,
+      "m": 8,
+      "x": 8,
+      "role": "Position both slots by stored addresses.",
+      "notes": {
+        "15F573": "Left X is parent X minus 32.",
+        "15F57A": "Right X is parent X plus 32.",
+        "15F586": "Both Y values equal parent Y plus 3."
+      }
+    },
+    {
+      "at": "15F58C",
+      "count": 24,
+      "m": 8,
+      "x": 8,
+      "role": "Weapon hit response.",
+      "notes": {
+        "15F592": "A negative result routes to defeat. A positive result selects receiver 5.",
+        "15F5A6": "Count down from 60 including the current update.",
+        "15F5AC": "Restore receiver $1E at zero."
+      }
+    },
+    {
+      "at": "15F5C4",
+      "count": 15,
+      "m": 8,
+      "x": 8,
+      "role": "Lethal branch.",
+      "notes": {
+        "15F5CC": "Set the shared combat lock.",
+        "15F5E2": "Enter lifetime 4 and reset both action bytes."
+      }
+    },
+    {
+      "at": "15F5E9",
+      "count": 5,
+      "m": 16,
+      "x": 8,
+      "role": "Magnitude of X velocity.",
+      "notes": {
+        "15F5ED": "Negate only negative words."
+      }
+    },
+    {
+      "at": "15F5F2",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Shared side actor lifetime.",
+      "notes": {
+        "15F5F4": "Three program-bank targets."
+      }
+    },
+    {
+      "at": "15F5FD",
+      "count": 27,
+      "m": 8,
+      "x": 8,
+      "role": "Side setup.",
+      "notes": {
+        "15F610": "Role 4 contributes bit 6 to the flags.",
+        "15F624": "Initialize the selector to negative for a hidden side."
+      }
+    },
+    {
+      "at": "15F62F",
+      "count": 8,
+      "m": 8,
+      "x": 8,
+      "role": "Route each side by command.",
+      "notes": {
+        "15F632": "Nonzero $1F5E overrides normal activity.",
+        "15F63D": "Role 4 uses $1F54. Role 2 retains $1F53."
+      }
+    },
+    {
+      "at": "15F643",
+      "count": 6,
+      "m": 8,
+      "x": 8,
+      "role": "Start side retirement.",
+      "notes": {
+        "15F645": "Select lifetime 4 for the next update."
+      }
+    },
+    {
+      "at": "15F65B",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Inactive or interrupted.",
+      "notes": {
+        "15F65D": "Either command 0 or 8 sets selector $FF."
+      }
+    },
+    {
+      "at": "15F660",
+      "count": 5,
+      "m": 8,
+      "x": 8,
+      "role": "Deployment call.",
+      "notes": {
+        "15F665": "Run the motion step then disable the special interrupt test."
+      }
+    },
+    {
+      "at": "15F671",
+      "count": 17,
+      "m": 8,
+      "x": 8,
+      "role": "Launch outwards.",
+      "notes": {
+        "15F687": "Role 2 moves at -4 pixels per update and role 4 at +4.",
+        "15F68F": "Test progress in groups of four updates."
+      }
+    },
+    {
+      "at": "15F696",
+      "count": 18,
+      "m": 8,
+      "x": 8,
+      "role": "Advance toward the wall.",
+      "notes": {
+        "15F6B0": "Compare exact X against $0C18 or $0CE8 every fourth update.",
+        "15F6B6": "Advance selector while short of the target."
+      }
+    },
+    {
+      "at": "15F6BF",
+      "count": 14,
+      "m": 8,
+      "x": 8,
+      "role": "Reached target.",
+      "notes": {
+        "15F6C1": "Request projectile $2A subtype 0.",
+        "15F6DC": "Role 4 reports command 4."
+      }
+    },
+    {
+      "at": "15F6E0",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Other deployment return.",
+      "notes": {
+        "15F6E0": "Role 2 reports command 4."
+      }
+    },
+    {
+      "at": "15F6E4",
+      "count": 6,
+      "m": 8,
+      "x": 8,
+      "role": "Hold position.",
+      "notes": {
+        "15F6E6": "Both sides use selector 6 until commanded to descend."
+      }
+    },
+    {
+      "at": "15F6F4",
+      "count": 6,
+      "m": 8,
+      "x": 8,
+      "role": "Side descent.",
+      "notes": {
+        "15F6FE": "Enable special overlap handling after the step."
+      }
+    },
+    {
+      "at": "15F709",
+      "count": 15,
+      "m": 8,
+      "x": 8,
+      "role": "Begin descent.",
+      "notes": {
+        "15F70D": "Save Y before jitter.",
+        "15F714": "Load signed velocity $FDC0.",
+        "15F720": "Start a 30-update predecrement timer."
+      }
+    },
+    {
+      "at": "15F729",
+      "count": 9,
+      "m": 8,
+      "x": 8,
+      "role": "End jitter.",
+      "notes": {
+        "15F731": "Restore exact Y on expiry and enter the fall."
+      }
+    },
+    {
+      "at": "15F73A",
+      "count": 18,
+      "m": 8,
+      "x": 8,
+      "role": "Jitter loop.",
+      "notes": {
+        "15F73F": "Sign-extend an eight-entry offset from bank $06.",
+        "15F752": "Add to saved Y on each sample."
+      }
+    },
+    {
+      "at": "15F760",
+      "count": 8,
+      "m": 8,
+      "x": 8,
+      "role": "Peer interruption.",
+      "notes": {
+        "15F76C": "A peer already at command 8 propagates that state."
+      }
+    },
+    {
+      "at": "15F773",
+      "count": 18,
+      "m": 8,
+      "x": 8,
+      "role": "Fall and test terrain.",
+      "notes": {
+        "15F773": "Apply downward acceleration through the common integrator.",
+        "15F780": "Contact bit 2 selects landing.",
+        "15F79D": "Clear the right command on landing."
+      }
+    },
+    {
+      "at": "15F7A1",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Left landing return.",
+      "notes": {
+        "15F7A1": "Clear the left command."
+      }
+    },
+    {
+      "at": "15F7A5",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Side retirement substates.",
+      "notes": {
+        "15F7A7": "Commands no longer select the path."
+      }
+    },
+    {
+      "at": "15F7B0",
+      "count": 11,
+      "m": 8,
+      "x": 8,
+      "role": "Optional delay before release.",
+      "notes": {
+        "15F7B6": "A negative selector skips the delay.",
+        "15F7C0": "Otherwise load 30."
+      }
+    },
+    {
+      "at": "15F7C7",
+      "count": 5,
+      "m": 8,
+      "x": 8,
+      "role": "Retirement timer.",
+      "notes": {
+        "15F7CD": "Advance to the release step."
+      }
+    },
+    {
+      "at": "15F7D0",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Acknowledge and free.",
+      "notes": {
+        "15F7D2": "Write $FF for the parent and tail-call slot release."
+      }
+    },
+    {
+      "at": "15F7D9",
+      "count": 19,
+      "m": 8,
+      "x": 8,
+      "role": "Choose side length from parent X.",
+      "notes": {
+        "15F7DD": "Read the parent through the back-link.",
+        "15F7EB": "Index from (parent X minus $0C58) shifted right four times. Six adjacent columns cover $0C58..$0CA8.",
+        "15F7F4": "The right side uses the reversed row."
+      }
+    },
+    {
+      "at": "15F7FE",
+      "count": 15,
+      "m": 8,
+      "x": 8,
+      "role": "Right landing coordinate.",
+      "notes": {
+        "15F816": "Subtract sixteen times the selector from $0CE0."
+      }
+    },
+    {
+      "at": "15F81B",
+      "count": 8,
+      "m": 16,
+      "x": 8,
+      "role": "Left coordinate and common landing call.",
+      "notes": {
+        "15F81B": "Left uses fixed X $0C10.",
+        "15F824": "Both sides use $1F55 as Y."
+      }
+    },
+    {
+      "at": "15F830",
+      "count": 2,
+      "m": 8,
+      "x": 16,
+      "role": "Spawn a projectile.",
+      "notes": {
+        "15F833": "The volley enters with word X and a side enters with byte X. The allocator overrides X width."
+      }
+    },
+    {
+      "at": "15F837",
+      "count": 21,
+      "m": 8,
+      "x": 16,
+      "role": "Projectile initialization.",
+      "notes": {
+        "15F837": "On failure, return the allocator's X unchanged.",
+        "15F83E": "ID $2A receives the caller's parameter and position.",
+        "15F861": "Last coordinate copy on success."
+      }
+    },
+    {
+      "at": "15F867",
+      "count": 8,
+      "m": 8,
+      "x": 8,
+      "role": "Side terrain prepass.",
+      "notes": {
+        "15F86D": "Skip when the selector is negative."
+      }
+    },
+    {
+      "at": "15F87B",
+      "count": 14,
+      "m": 8,
+      "x": 8,
+      "role": "Terrain descriptor.",
+      "notes": {
+        "15F88D": "Add ten times selector to $D92F."
+      }
+    },
+    {
+      "at": "15F895",
+      "count": 31,
+      "m": 8,
+      "x": 8,
+      "role": "Side contact descriptor and interrupt.",
+      "notes": {
+        "15F8AA": "Use a distinct five-byte stride at $D989.",
+        "15F8B7": "Only descent enables the extra test.",
+        "15F8BD": "Skip if already grounded.",
+        "15F8CC": "Overlap with the player takes the interruption path."
+      }
+    },
+    {
+      "at": "15F8DD",
+      "count": 8,
+      "m": 8,
+      "x": 8,
+      "role": "Mark side interrupted.",
+      "notes": {
+        "15F8EA": "Right command becomes 8."
+      }
+    },
+    {
+      "at": "15F8EE",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Mark left interrupted.",
+      "notes": {
+        "15F8EE": "Left command becomes 8."
+      }
+    },
+    {
+      "at": "15F8F2",
+      "count": 31,
+      "m": 8,
+      "x": 8,
+      "role": "Emit side-relative service requests.",
+      "notes": {
+        "15F902": "Odd indices 1, 3 and onward give 16*i minus 8 pixels.",
+        "15F910": "Apply the sign selected by role and add the side origin.",
+        "15F927": "Continue while the odd index is below +$35."
+      }
+    },
+    {
+      "at": "008036",
+      "count": 4,
+      "m": 16,
+      "x": 16,
+      "role": "Default data bank.",
+      "notes": {
+        "00803B": "Normal setup selects $06 for local, non-long table loads."
+      }
+    },
+    {
+      "at": "00DAE5",
+      "count": 13,
+      "m": 8,
+      "x": 8,
+      "role": "Type-3 allocation limits.",
+      "notes": {
+        "00DAF5": "Scan from $0D18 by $40. On exhaustion X remains $10D8."
+      }
+    },
+    {
+      "at": "00DAFF",
+      "count": 2,
+      "m": 16,
+      "x": 16,
+      "role": "Free-slot return.",
+      "notes": {
+        "00DAFF": "Force Z and byte A while preserving word X."
+      }
+    },
+    {
+      "at": "00DB1C",
+      "count": 13,
+      "m": 8,
+      "x": 8,
+      "role": "Projectile allocation limits.",
+      "notes": {
+        "00DB2C": "Scan from $1318 by $40. On exhaustion X remains $1518."
+      }
+    },
+    {
+      "at": "80FE2B",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Actor $5D bridge.",
+      "notes": {
+        "80FE2B": "Enter its bank-$29 lifetime table."
+      }
+    },
+    {
+      "at": "29B5A3",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Actor $5D lifetime.",
+      "notes": {
+        "29B5A5": "Three indexed words cover setup, action and release."
+      }
+    },
+    {
+      "at": "29B5AE",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "Actor $5D initialization.",
+      "notes": {
+        "29B5B0": "Dispatch before the local service."
+      }
+    },
+    {
+      "at": "29B5F7",
+      "count": 8,
+      "m": 8,
+      "x": 8,
+      "role": "Ready signal.",
+      "notes": {
+        "29B5FD": "When +$33 is zero, acknowledge the request and enter active state."
+      }
+    },
+    {
+      "at": "29B607",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Actor $5D active selection.",
+      "notes": {
+        "29B609": "Dispatch by +$02."
+      }
+    },
+    {
+      "at": "29B612",
+      "count": 22,
+      "m": 8,
+      "x": 8,
+      "role": "Consume the projectile handoff.",
+      "notes": {
+        "29B615": "While $1F57 is nonzero, wait.",
+        "29B628": "Add eight or subtract eight pixels based on the velocity sign.",
+        "29B631": "Copy the published Y."
+      }
+    },
+    {
+      "at": "29B6C9",
+      "count": 6,
+      "m": 8,
+      "x": 8,
+      "role": "Actor $5D retirement timer.",
+      "notes": {
+        "29B6D2": "Select release at zero."
+      }
+    },
+    {
+      "at": "29B6D5",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Signal completion.",
+      "notes": {
+        "29B6D7": "Write $FF before clearing this slot."
+      }
+    },
+    {
+      "at": "80D1AA",
+      "count": 12,
+      "m": 8,
+      "x": 8,
+      "role": "Projectile dispatch.",
+      "notes": {
+        "80D1BE": "Double ID $2A to select offset $54."
+      }
+    },
+    {
+      "at": "80FB6A",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Projectile $2A bridge.",
+      "notes": {
+        "80FB6A": "Enter the bank-$29 parameter dispatch."
+      }
+    },
+    {
+      "at": "29CCD6",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Projectile parameter dispatch.",
+      "notes": {
+        "29CCD8": "Subtypes 0 and 6 follow separate paths."
+      }
+    },
+    {
+      "at": "29CCE3",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Projectile subtype 0.",
+      "notes": {
+        "29CCE5": "Select the active routine at lifetime 2."
+      }
+    },
+    {
+      "at": "29CD18",
+      "count": 10,
+      "m": 8,
+      "x": 8,
+      "role": "Deployment projectile split.",
+      "notes": {
+        "29CD1E": "The terminal marker triggers two further $2A attempts with subtypes 2 and 4."
+      }
+    },
+    {
+      "at": "29CE33",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Projectile subtype 6.",
+      "notes": {
+        "29CE35": "Indexed lifetime controls movement and handoff."
+      }
+    },
+    {
+      "at": "29B642",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "Actor $5D action.",
+      "notes": {
+        "29B644": "Four substeps use +$03 for the action after the handoff."
+      }
+    },
+    {
+      "at": "29B6B7",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "Late active step.",
+      "notes": {
+        "29B6BB": "Out-of-range carry selects retirement."
+      }
+    },
+    {
+      "at": "29B6C4",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Direct retirement path.",
+      "notes": {
+        "29B6C6": "Select lifetime 4 for the $FF notification."
+      }
+    },
+    {
+      "at": "29CE3E",
+      "count": 41,
+      "m": 8,
+      "x": 8,
+      "role": "Projectile row interpretation.",
+      "notes": {
+        "29CE54": "The low seven bits select an eight-byte row.",
+        "29CE67": "Y equals $1F55 minus the second word.",
+        "29CE73": "Store signed X speed.",
+        "29CE78": "Cache the exact handoff X."
+      }
+    },
+    {
+      "at": "29CE8E",
+      "count": 7,
+      "m": 8,
+      "x": 8,
+      "role": "Ordinary projectile movement.",
+      "notes": {
+        "29CE90": "The final column alone carries bit 7. Other shots take the retention check."
+      }
+    },
+    {
+      "at": "29CEA2",
+      "count": 19,
+      "m": 8,
+      "x": 8,
+      "role": "Tagged projectile handoff.",
+      "notes": {
+        "29CEAE": "Require exact X after movement. The eight rows yield 20, 22, 20, 22, 22, 24, 22 and 24 movement calls respectively at four pixels per call.",
+        "29CEB4": "Clear the gate and publish three words for $5D.",
+        "29CECC": "Then retire the projectile."
+      }
+    },
+    {
+      "at": "00DA22",
+      "count": 11,
+      "m": 8,
+      "x": 8,
+      "role": "Common ID metadata.",
+      "notes": {
+        "00DA2F": "ID $59 indexes the byte pair $81 and $8D at $06:A3FD, consistent with the boss inventory."
+      }
+    }
+  ],
+  "pointers": [
+    {
+      "at": "29D3E7",
+      "bank": "29",
+      "width": 2,
+      "target": "29FA21",
+      "use": "00DBA1",
+      "meaning": "Stage $0B stream in the stage reader's bank $29. The next word is $FD30."
+    },
+    {
+      "at": "80FC40",
+      "bank": "80",
+      "width": 2,
+      "target": "80FE17",
+      "use": "80D225",
+      "meaning": "Parameter-independent $59 word in the bank-$80 mirror."
+    },
+    {
+      "at": "80FE18",
+      "bank": "15",
+      "width": 3,
+      "target": "15F000",
+      "use": "80FE17",
+      "meaning": "Controller bank is encoded in the long call."
+    },
+    {
+      "at": "15F005",
+      "bank": "15",
+      "width": 2,
+      "target": "15F00B",
+      "use": "15F002",
+      "meaning": "Offset $00. Placed parent."
+    },
+    {
+      "at": "15F007",
+      "bank": "15",
+      "width": 2,
+      "target": "15F5F2",
+      "use": "15F002",
+      "meaning": "Offset $02. Left actor."
+    },
+    {
+      "at": "15F009",
+      "bank": "15",
+      "width": 2,
+      "target": "15F5F2",
+      "use": "15F002",
+      "meaning": "Offset $04. Right actor."
+    },
+    {
+      "at": "15F010",
+      "bank": "15",
+      "width": 2,
+      "target": "15F018",
+      "use": "15F00D",
+      "meaning": "Offset $00. Intro."
+    },
+    {
+      "at": "15F012",
+      "bank": "15",
+      "width": 2,
+      "target": "15F172",
+      "use": "15F00D",
+      "meaning": "Offset $02. Active."
+    },
+    {
+      "at": "15F014",
+      "bank": "15",
+      "width": 2,
+      "target": "15F4AF",
+      "use": "15F00D",
+      "meaning": "Offset $04. Defeat."
+    },
+    {
+      "at": "15F016",
+      "bank": "15",
+      "width": 2,
+      "target": "15F4FF",
+      "use": "15F00D",
+      "meaning": "Offset $06. Exit."
+    },
+    {
+      "at": "15F01D",
+      "bank": "15",
+      "width": 2,
+      "target": "15F029",
+      "use": "15F01A",
+      "meaning": "Offset $00. Room setup."
+    },
+    {
+      "at": "15F01F",
+      "bank": "15",
+      "width": 2,
+      "target": "15F064",
+      "use": "15F01A",
+      "meaning": "Offset $02. Wait."
+    },
+    {
+      "at": "15F021",
+      "bank": "15",
+      "width": 2,
+      "target": "15F0C4",
+      "use": "15F01A",
+      "meaning": "Offset $04. Allocate sides."
+    },
+    {
+      "at": "15F023",
+      "bank": "15",
+      "width": 2,
+      "target": "15F102",
+      "use": "15F01A",
+      "meaning": "Offset $06. Drop."
+    },
+    {
+      "at": "15F025",
+      "bank": "15",
+      "width": 2,
+      "target": "15F11A",
+      "use": "15F01A",
+      "meaning": "Offset $08. Decrement."
+    },
+    {
+      "at": "15F027",
+      "bank": "15",
+      "width": 2,
+      "target": "15F13B",
+      "use": "15F01A",
+      "meaning": "Offset $0A. Fill health."
+    },
+    {
+      "at": "15F1B0",
+      "bank": "15",
+      "width": 2,
+      "target": "15F1BE",
+      "use": "15F1A6",
+      "meaning": "Offset $00. Drift."
+    },
+    {
+      "at": "15F1B2",
+      "bank": "15",
+      "width": 2,
+      "target": "15F1EC",
+      "use": "15F1A6",
+      "meaning": "Offset $02. Select."
+    },
+    {
+      "at": "15F1B4",
+      "bank": "15",
+      "width": 2,
+      "target": "15F215",
+      "use": "15F1A6",
+      "meaning": "Offset $04. Deploy."
+    },
+    {
+      "at": "15F1B6",
+      "bank": "15",
+      "width": 2,
+      "target": "15F239",
+      "use": "15F1A6",
+      "meaning": "Offset $06. Pause."
+    },
+    {
+      "at": "15F1B8",
+      "bank": "15",
+      "width": 2,
+      "target": "15F240",
+      "use": "15F1A6",
+      "meaning": "Offset $08. Paired descent."
+    },
+    {
+      "at": "15F1BA",
+      "bank": "15",
+      "width": 2,
+      "target": "15F320",
+      "use": "15F1A6",
+      "meaning": "Offset $0A. Charge."
+    },
+    {
+      "at": "15F1BC",
+      "bank": "15",
+      "width": 2,
+      "target": "15F417",
+      "use": "15F1A6",
+      "meaning": "Offset $0C. Volley."
+    },
+    {
+      "at": "15F245",
+      "bank": "15",
+      "width": 2,
+      "target": "15F24D",
+      "use": "15F242",
+      "meaning": "Offset $00. Budget."
+    },
+    {
+      "at": "15F247",
+      "bank": "15",
+      "width": 2,
+      "target": "15F262",
+      "use": "15F242",
+      "meaning": "Offset $02. Issue descent."
+    },
+    {
+      "at": "15F249",
+      "bank": "15",
+      "width": 2,
+      "target": "15F27F",
+      "use": "15F242",
+      "meaning": "Offset $04. Compare replies."
+    },
+    {
+      "at": "15F24B",
+      "bank": "15",
+      "width": 2,
+      "target": "15F2BB",
+      "use": "15F242",
+      "meaning": "Offset $06. Move arena."
+    },
+    {
+      "at": "15F325",
+      "bank": "15",
+      "width": 2,
+      "target": "15F32F",
+      "use": "15F322",
+      "meaning": "Offset $00. Initialize."
+    },
+    {
+      "at": "15F327",
+      "bank": "15",
+      "width": 2,
+      "target": "15F35F",
+      "use": "15F322",
+      "meaning": "Offset $02. Ramp."
+    },
+    {
+      "at": "15F329",
+      "bank": "15",
+      "width": 2,
+      "target": "15F373",
+      "use": "15F322",
+      "meaning": "Offset $04. Charge."
+    },
+    {
+      "at": "15F32B",
+      "bank": "15",
+      "width": 2,
+      "target": "15F3BA",
+      "use": "15F322",
+      "meaning": "Offset $06. Return."
+    },
+    {
+      "at": "15F32D",
+      "bank": "15",
+      "width": 2,
+      "target": "15F3F7",
+      "use": "15F322",
+      "meaning": "Offset $08. Recover."
+    },
+    {
+      "at": "15F41C",
+      "bank": "15",
+      "width": 2,
+      "target": "15F422",
+      "use": "15F419",
+      "meaning": "Offset $00. Actor request."
+    },
+    {
+      "at": "15F41E",
+      "bank": "15",
+      "width": 2,
+      "target": "15F43E",
+      "use": "15F419",
+      "meaning": "Offset $02. Volley."
+    },
+    {
+      "at": "15F420",
+      "bank": "15",
+      "width": 2,
+      "target": "15F499",
+      "use": "15F419",
+      "meaning": "Offset $04. Wait."
+    },
+    {
+      "at": "15F4B8",
+      "bank": "15",
+      "width": 2,
+      "target": "15F4C0",
+      "use": "15F4B1",
+      "meaning": "Offset $00. Delay."
+    },
+    {
+      "at": "15F4BA",
+      "bank": "15",
+      "width": 2,
+      "target": "15F4CD",
+      "use": "15F4B1",
+      "meaning": "Offset $02. Trigger."
+    },
+    {
+      "at": "15F4BC",
+      "bank": "15",
+      "width": 2,
+      "target": "15F4E0",
+      "use": "15F4B1",
+      "meaning": "Offset $04. Notify sides."
+    },
+    {
+      "at": "15F4BE",
+      "bank": "15",
+      "width": 2,
+      "target": "15F4EF",
+      "use": "15F4B1",
+      "meaning": "Offset $06. Wait."
+    },
+    {
+      "at": "15F5F7",
+      "bank": "15",
+      "width": 2,
+      "target": "15F5FD",
+      "use": "15F5F4",
+      "meaning": "Offset $00. Initialize."
+    },
+    {
+      "at": "15F5F9",
+      "bank": "15",
+      "width": 2,
+      "target": "15F62F",
+      "use": "15F5F4",
+      "meaning": "Offset $02. Read command."
+    },
+    {
+      "at": "15F5FB",
+      "bank": "15",
+      "width": 2,
+      "target": "15F7A5",
+      "use": "15F5F4",
+      "meaning": "Offset $04. Retire."
+    },
+    {
+      "at": "15F651",
+      "bank": "15",
+      "width": 2,
+      "target": "15F65B",
+      "use": "15F640",
+      "meaning": "Offset $00. Inactive."
+    },
+    {
+      "at": "15F653",
+      "bank": "15",
+      "width": 2,
+      "target": "15F660",
+      "use": "15F640",
+      "meaning": "Offset $02. Move outward."
+    },
+    {
+      "at": "15F655",
+      "bank": "15",
+      "width": 2,
+      "target": "15F6E4",
+      "use": "15F640",
+      "meaning": "Offset $04. Hold."
+    },
+    {
+      "at": "15F657",
+      "bank": "15",
+      "width": 2,
+      "target": "15F6F4",
+      "use": "15F640",
+      "meaning": "Offset $06. Descend."
+    },
+    {
+      "at": "15F659",
+      "bank": "15",
+      "width": 2,
+      "target": "15F65B",
+      "use": "15F640",
+      "meaning": "Offset $08. Interrupt."
+    },
+    {
+      "at": "15F66D",
+      "bank": "15",
+      "width": 2,
+      "target": "15F671",
+      "use": "15F665",
+      "meaning": "Offset $00. Start."
+    },
+    {
+      "at": "15F66F",
+      "bank": "15",
+      "width": 2,
+      "target": "15F696",
+      "use": "15F665",
+      "meaning": "Offset $02. Move."
+    },
+    {
+      "at": "15F703",
+      "bank": "15",
+      "width": 2,
+      "target": "15F709",
+      "use": "15F6F9",
+      "meaning": "Offset $00. Prepare."
+    },
+    {
+      "at": "15F705",
+      "bank": "15",
+      "width": 2,
+      "target": "15F729",
+      "use": "15F6F9",
+      "meaning": "Offset $02. Jitter."
+    },
+    {
+      "at": "15F707",
+      "bank": "15",
+      "width": 2,
+      "target": "15F760",
+      "use": "15F6F9",
+      "meaning": "Offset $04. Fall."
+    },
+    {
+      "at": "15F7AA",
+      "bank": "15",
+      "width": 2,
+      "target": "15F7B0",
+      "use": "15F7A7",
+      "meaning": "Offset $00. Test selector."
+    },
+    {
+      "at": "15F7AC",
+      "bank": "15",
+      "width": 2,
+      "target": "15F7C7",
+      "use": "15F7A7",
+      "meaning": "Offset $02. Wait."
+    },
+    {
+      "at": "15F7AE",
+      "bank": "15",
+      "width": 2,
+      "target": "15F7D0",
+      "use": "15F7A7",
+      "meaning": "Offset $04. Acknowledge."
+    },
+    {
+      "at": "15F0D7",
+      "bank": "06",
+      "width": 2,
+      "target": "06D97F",
+      "use": "15F0D6",
+      "meaning": "Parent descriptor."
+    },
+    {
+      "at": "15F1CA",
+      "bank": "06",
+      "width": 2,
+      "target": "06D9B1",
+      "use": "15F1C9",
+      "meaning": "Eight initial drift counts."
+    },
+    {
+      "at": "15F255",
+      "bank": "06",
+      "width": 2,
+      "target": "06D9B9",
+      "use": "15F254",
+      "meaning": "Eight paired drift counts."
+    },
+    {
+      "at": "15F7EC",
+      "bank": "06",
+      "width": 2,
+      "target": "06D9C1",
+      "use": "15F7EB",
+      "meaning": "Left selector row."
+    },
+    {
+      "at": "15F7F5",
+      "bank": "06",
+      "width": 2,
+      "target": "06D9C7",
+      "use": "15F7F4",
+      "meaning": "Right selector row."
+    },
+    {
+      "at": "15F46E",
+      "bank": "06",
+      "width": 2,
+      "target": "06D9CD",
+      "use": "15F46D",
+      "meaning": "Eight volley rows of six bytes."
+    },
+    {
+      "at": "15F740",
+      "bank": "06",
+      "width": 2,
+      "target": "06D9FD",
+      "use": "15F73F",
+      "meaning": "Eight signed Y offsets."
+    },
+    {
+      "at": "15F88E",
+      "bank": "06",
+      "width": 2,
+      "target": "06D92F",
+      "use": "15F88D",
+      "meaning": "Side terrain records."
+    },
+    {
+      "at": "15F8AB",
+      "bank": "06",
+      "width": 2,
+      "target": "06D989",
+      "use": "15F8AA",
+      "meaning": "Side contact records."
+    },
+    {
+      "at": "15F0EA",
+      "bank": "15",
+      "width": 2,
+      "target": "15F547",
+      "use": "15F0E9",
+      "meaning": "First side request."
+    },
+    {
+      "at": "15F0F1",
+      "bank": "15",
+      "width": 2,
+      "target": "15F547",
+      "use": "15F0F0",
+      "meaning": "Second side request."
+    },
+    {
+      "at": "15F463",
+      "bank": "15",
+      "width": 2,
+      "target": "15F830",
+      "use": "15F462",
+      "meaning": "Volley projectile helper."
+    },
+    {
+      "at": "15F6C2",
+      "bank": "15",
+      "width": 2,
+      "target": "15F830",
+      "use": "15F6C1",
+      "meaning": "Deployment projectile helper."
+    },
+    {
+      "at": "80FC48",
+      "bank": "80",
+      "width": 2,
+      "target": "80FE2B",
+      "use": "80D225",
+      "meaning": "Separate type-3 $5D actor."
+    },
+    {
+      "at": "80FE2C",
+      "bank": "29",
+      "width": 3,
+      "target": "29B5A3",
+      "use": "80FE2B",
+      "meaning": "Hazard controller."
+    },
+    {
+      "at": "29B5A8",
+      "bank": "29",
+      "width": 2,
+      "target": "29B5AE",
+      "use": "29B5A5",
+      "meaning": "Offset $00. Initialize."
+    },
+    {
+      "at": "29B5AA",
+      "bank": "29",
+      "width": 2,
+      "target": "29B607",
+      "use": "29B5A5",
+      "meaning": "Offset $02. Run."
+    },
+    {
+      "at": "29B5AC",
+      "bank": "29",
+      "width": 2,
+      "target": "29B6D5",
+      "use": "29B5A5",
+      "meaning": "Offset $04. Release."
+    },
+    {
+      "at": "29B5B9",
+      "bank": "29",
+      "width": 2,
+      "target": "29B5F7",
+      "use": "29B5B0",
+      "meaning": "Raise the ready byte."
+    },
+    {
+      "at": "29B60C",
+      "bank": "29",
+      "width": 2,
+      "target": "29B612",
+      "use": "29B609",
+      "meaning": "Offset $00. Receive."
+    },
+    {
+      "at": "29B60E",
+      "bank": "29",
+      "width": 2,
+      "target": "29B642",
+      "use": "29B609",
+      "meaning": "Offset $02. Act."
+    },
+    {
+      "at": "29B610",
+      "bank": "29",
+      "width": 2,
+      "target": "29B6C9",
+      "use": "29B609",
+      "meaning": "Offset $04. Countdown."
+    },
+    {
+      "at": "80FA8B",
+      "bank": "80",
+      "width": 2,
+      "target": "80FB6A",
+      "use": "80D1BE",
+      "meaning": "Projectile $2A uses its own table."
+    },
+    {
+      "at": "80FB6B",
+      "bank": "29",
+      "width": 3,
+      "target": "29CCD6",
+      "use": "80FB6A",
+      "meaning": "Enter the parameter router."
+    },
+    {
+      "at": "29CCDB",
+      "bank": "29",
+      "width": 2,
+      "target": "29CCE3",
+      "use": "29CCD8",
+      "meaning": "Offset $00. Deploy."
+    },
+    {
+      "at": "29CCDD",
+      "bank": "29",
+      "width": 2,
+      "target": "29CD6B",
+      "use": "29CCD8",
+      "meaning": "Offset $02. Secondary 2."
+    },
+    {
+      "at": "29CCDF",
+      "bank": "29",
+      "width": 2,
+      "target": "29CD6B",
+      "use": "29CCD8",
+      "meaning": "Offset $04. Secondary 4."
+    },
+    {
+      "at": "29CCE1",
+      "bank": "29",
+      "width": 2,
+      "target": "29CE33",
+      "use": "29CCD8",
+      "meaning": "Offset $06. Volley."
+    },
+    {
+      "at": "29CCEA",
+      "bank": "29",
+      "width": 2,
+      "target": "29CD18",
+      "use": "29CCE5",
+      "meaning": "Active deployment projectile."
+    },
+    {
+      "at": "29CE38",
+      "bank": "29",
+      "width": 2,
+      "target": "29CE3E",
+      "use": "29CE35",
+      "meaning": "Offset $00. Setup."
+    },
+    {
+      "at": "29CE3A",
+      "bank": "29",
+      "width": 2,
+      "target": "29CE8E",
+      "use": "29CE35",
+      "meaning": "Offset $02. Move."
+    },
+    {
+      "at": "29CE3C",
+      "bank": "29",
+      "width": 2,
+      "target": "29CD32",
+      "use": "29CE35",
+      "meaning": "Offset $04. Retire."
+    },
+    {
+      "at": "29CE5F",
+      "bank": "06",
+      "width": 2,
+      "target": "06E197",
+      "use": "29CE5E",
+      "meaning": "Eight four-word projectile records."
+    },
+    {
+      "at": "29B64E",
+      "bank": "29",
+      "width": 2,
+      "target": "29B656",
+      "use": "29B644",
+      "meaning": "Offset $00. Start."
+    },
+    {
+      "at": "29B650",
+      "bank": "29",
+      "width": 2,
+      "target": "29B674",
+      "use": "29B644",
+      "meaning": "Offset $02. Transition."
+    },
+    {
+      "at": "29B652",
+      "bank": "29",
+      "width": 2,
+      "target": "29B697",
+      "use": "29B644",
+      "meaning": "Offset $04. Travel."
+    },
+    {
+      "at": "29B654",
+      "bank": "29",
+      "width": 2,
+      "target": "29B6B7",
+      "use": "29B644",
+      "meaning": "Offset $06. Range check."
+    },
+    {
+      "at": "15F426",
+      "bank": "00",
+      "width": 3,
+      "target": "00DAE5",
+      "use": "15F425",
+      "meaning": "Arena actor allocation."
+    },
+    {
+      "at": "15F834",
+      "bank": "00",
+      "width": 3,
+      "target": "00DB1C",
+      "use": "15F833",
+      "meaning": "Projectile pool allocation."
+    },
+    {
+      "at": "15F54B",
+      "bank": "00",
+      "width": 3,
+      "target": "00DAE5",
+      "use": "15F54A",
+      "meaning": "Side allocation."
+    },
+    {
+      "at": "15F1AE",
+      "bank": "15",
+      "width": 2,
+      "target": "15F58C",
+      "use": "15F1AD",
+      "meaning": "Shared weapon response after each parent action."
+    },
+    {
+      "at": "15F8CD",
+      "bank": "15",
+      "width": 2,
+      "target": "15F8DD",
+      "use": "15F8CC",
+      "meaning": "Interrupt on player overlap."
+    },
+    {
+      "at": "15F224",
+      "bank": "15",
+      "width": 2,
+      "target": "15F567",
+      "use": "15F223",
+      "meaning": "Command both side positions."
+    },
+    {
+      "at": "15F0C0",
+      "bank": "00",
+      "width": 3,
+      "target": "00E26D",
+      "use": "15F0BF",
+      "meaning": "Common parent presentation path."
+    }
+  ],
+  "fields": [
+    {
+      "base": "Actor slot",
+      "offset": "+$0A",
+      "size": 1,
+      "meaning": "Actor ID, doubled for the bridge. Role 0 creates two further $59 slots and can separately request $5D.",
+      "refs": [
+        "80D221",
+        "15F555",
+        "15F430"
+      ]
+    },
+    {
+      "base": "Actor slot",
+      "offset": "+$0B",
+      "size": 1,
+      "meaning": "Parameter is already an even byte offset. Placement selects owner 0. The initializer explicitly passes 2 and 4 to the side allocator.",
+      "refs": [
+        "15F000",
+        "15F0E7",
+        "15F0EE",
+        "15F55B"
+      ]
+    },
+    {
+      "base": "Actor slot",
+      "offset": "+$01",
+      "size": 1,
+      "meaning": "Lifetime index. Parent values 0, 2, 4 and 6 cover intro through exit. Linked actors stop at 4.",
+      "refs": [
+        "15F00B",
+        "15F168",
+        "15F5E2",
+        "15F4F8",
+        "15F5F2",
+        "15F645"
+      ]
+    },
+    {
+      "base": "Parent slot",
+      "offset": "+$02",
+      "size": 1,
+      "meaning": "Even index reused for introduction, action and defeat dispatch. Active actions span 0 through $0C.",
+      "refs": [
+        "15F018",
+        "15F1A4",
+        "15F210",
+        "15F4AF"
+      ]
+    },
+    {
+      "base": "Parent slot",
+      "offset": "+$03",
+      "size": 1,
+      "meaning": "Action substate. A few branches use a one-byte boolean, others use an even jump index.",
+      "refs": [
+        "15F1BE",
+        "15F1D2",
+        "15F240",
+        "15F320",
+        "15F417"
+      ]
+    },
+    {
+      "base": "Parent slot",
+      "offset": "+$05",
+      "size": 2,
+      "meaning": "Integer X. Setup uses $0C78. The drift picker tests $0C58 and $0CA8 before choosing direction.",
+      "refs": [
+        "15F0C9",
+        "15F51F",
+        "15F524",
+        "15F533"
+      ]
+    },
+    {
+      "base": "Parent slot",
+      "offset": "+$08",
+      "size": 2,
+      "meaning": "Integer Y. Entrance runs from $0BE8 to $0C28. Each completed arena shift subtracts 16.",
+      "refs": [
+        "15F0CE",
+        "15F109",
+        "15F2BD"
+      ]
+    },
+    {
+      "base": "Parent slot",
+      "offset": "+$1A",
+      "size": 2,
+      "meaning": "Signed horizontal speed in 1/256 pixel units. The charge reverses its word at side contact.",
+      "refs": [
+        "15F542",
+        "15F33F",
+        "15F3AD"
+      ]
+    },
+    {
+      "base": "Parent slot",
+      "offset": "+$1F",
+      "size": 1,
+      "meaning": "Unsigned acceleration magnitude. Charge starts with $20 and disables it at speed thresholds.",
+      "refs": [
+        "15F347",
+        "15F38D",
+        "15F3D4"
+      ]
+    },
+    {
+      "base": "Parent slot",
+      "offset": "+$20",
+      "size": 2,
+      "meaning": "Bank-$06 contact descriptor pointer, initialized to $D97F.",
+      "refs": [
+        "15F0D9"
+      ]
+    },
+    {
+      "base": "Parent slot",
+      "offset": "+$27",
+      "size": 1,
+      "meaning": "Low seven bits fill to 32. Bit 7 marks updates and is masked before comparison.",
+      "refs": [
+        "15F074",
+        "15F143",
+        "15F14E"
+      ]
+    },
+    {
+      "base": "Parent slot",
+      "offset": "+$28",
+      "size": 1,
+      "meaning": "Weapon receiver selector. Normally $1E, cleared during charge setup and temporarily 5 after a positive hit.",
+      "refs": [
+        "15F07C",
+        "15F358",
+        "15F5A0",
+        "15F5AC"
+      ]
+    },
+    {
+      "base": "Parent slot",
+      "offset": "+$30",
+      "size": 1,
+      "meaning": "Nonzero blocks the shared weapon scan after the player health check.",
+      "refs": [
+        "15F17B",
+        "15F58C"
+      ]
+    },
+    {
+      "base": "Parent slot",
+      "offset": "+$33",
+      "size": 1,
+      "meaning": "Reusable countdown for fill, drift and defeat. The final service also tests its sign.",
+      "refs": [
+        "15F141",
+        "15F515",
+        "15F4C6",
+        "15F501"
+      ]
+    },
+    {
+      "base": "Parent slot",
+      "offset": "+$34",
+      "size": 1,
+      "meaning": "Random drift segment count, later the eight-update arena shift counter.",
+      "refs": [
+        "15F1CC",
+        "15F257",
+        "15F2B4",
+        "15F2D6"
+      ]
+    },
+    {
+      "base": "Parent slot",
+      "offset": "+$36",
+      "size": 1,
+      "meaning": "Hit response countdown initially 60, decremented in the same update.",
+      "refs": [
+        "15F59C",
+        "15F5A6"
+      ]
+    },
+    {
+      "base": "Parent slot",
+      "offset": "+$37",
+      "size": 1,
+      "meaning": "Suppresses clearing $00CB..$00CD during the charge.",
+      "refs": [
+        "15F17D",
+        "15F354",
+        "15F404"
+      ]
+    },
+    {
+      "base": "Parent slot",
+      "offset": "+$38",
+      "size": 1,
+      "meaning": "Nonzero changes attack thresholds and the post-charge action. Set by the Y-limit equality test.",
+      "refs": [
+        "15F06F",
+        "15F1EC",
+        "15F319",
+        "15F40C"
+      ]
+    },
+    {
+      "base": "Parent slot",
+      "offset": "+$39",
+      "size": 2,
+      "meaning": "Returned left actor slot, subsequently used for indexed position writes.",
+      "refs": [
+        "15F0EC",
+        "15F569",
+        "15F573"
+      ]
+    },
+    {
+      "base": "Parent slot",
+      "offset": "+$3B",
+      "size": 2,
+      "meaning": "Returned right actor slot.",
+      "refs": [
+        "15F0F3",
+        "15F56B",
+        "15F57A"
+      ]
+    },
+    {
+      "base": "Side actor slot",
+      "offset": "+$3D",
+      "size": 2,
+      "meaning": "Parent direct page copied on successful creation. Side length uses the parent's integer X.",
+      "refs": [
+        "15F561",
+        "15F7DB",
+        "15F7DD"
+      ]
+    },
+    {
+      "base": "Side actor slot",
+      "offset": "+$35",
+      "size": 1,
+      "meaning": "Negative hides the side. Otherwise a selector for geometry and extent, including 6 during hold.",
+      "refs": [
+        "15F624",
+        "15F6E6",
+        "15F7F7",
+        "15F895"
+      ]
+    },
+    {
+      "base": "Side actor slot",
+      "offset": "+$20",
+      "size": 2,
+      "meaning": "Temporary terrain pointer $D92F + 10*i or contact pointer $D989 + 5*i, in bank $06.",
+      "refs": [
+        "15F890",
+        "15F8AD"
+      ]
+    },
+    {
+      "base": "Side actor slot",
+      "offset": "+$39",
+      "size": 2,
+      "meaning": "Y reference for the eight-offset jitter sequence.",
+      "refs": [
+        "15F70D",
+        "15F72F",
+        "15F750"
+      ]
+    },
+    {
+      "base": "Side actor slot",
+      "offset": "+$3B",
+      "size": 1,
+      "meaning": "Offset index wrapping at eight.",
+      "refs": [
+        "15F71C",
+        "15F73A",
+        "15F75D"
+      ]
+    },
+    {
+      "base": "Side actor slot",
+      "offset": "+$3C",
+      "size": 1,
+      "meaning": "Countdown of 30. There are 29 jitter writes before the restore.",
+      "refs": [
+        "15F720",
+        "15F729"
+      ]
+    },
+    {
+      "base": "Side actor slot",
+      "offset": "+$3F",
+      "size": 1,
+      "meaning": "Allow a nongrounded descent to be interrupted by player overlap.",
+      "refs": [
+        "15F668",
+        "15F6FE",
+        "15F8B5"
+      ]
+    },
+    {
+      "base": "WRAM",
+      "offset": "$1F53",
+      "size": 1,
+      "meaning": "Role 2 command and response. 2 deploy, 4 hold, 6 descend, 0 landed or inactive, 8 interrupted.",
+      "refs": [
+        "15F21B",
+        "15F634",
+        "15F6E0",
+        "15F26C",
+        "15F7A1",
+        "15F8EE"
+      ]
+    },
+    {
+      "base": "WRAM",
+      "offset": "$1F54",
+      "size": 1,
+      "meaning": "Role 4 command and response. During descent each actor also tests its peer for interruption.",
+      "refs": [
+        "15F21E",
+        "15F63D",
+        "15F6DC",
+        "15F26F",
+        "15F760",
+        "15F769",
+        "15F79D",
+        "15F8EA"
+      ]
+    },
+    {
+      "base": "WRAM",
+      "offset": "$1F55",
+      "size": 2,
+      "meaning": "Arena Y reference beginning at $0CB0. Used by landings and volley spawn geometry.",
+      "refs": [
+        "15F0D3",
+        "15F2C1",
+        "15F821",
+        "29CE63"
+      ]
+    },
+    {
+      "base": "WRAM",
+      "offset": "$1E78",
+      "size": 2,
+      "meaning": "Requested camera minimum Y. Initially $0C00 and decreased with the maximum.",
+      "refs": [
+        "15F03D",
+        "15F2CE",
+        "15F30F"
+      ]
+    },
+    {
+      "base": "WRAM",
+      "offset": "$1E7E",
+      "size": 2,
+      "meaning": "Requested camera maximum Y. Mirrored from the minimum on each shift step.",
+      "refs": [
+        "15F040",
+        "15F2D1"
+      ]
+    },
+    {
+      "base": "WRAM",
+      "offset": "$1F5E",
+      "size": 1,
+      "meaning": "Side retirement handshake. Parent requests 1, each side acknowledges with $FF.",
+      "refs": [
+        "15F071",
+        "15F4E7",
+        "15F62F",
+        "15F7D2",
+        "15F4EF"
+      ]
+    },
+    {
+      "base": "Projectile slot",
+      "offset": "+$0B",
+      "size": 1,
+      "meaning": "Projectile parameter. The side requests 0, the six-shot attack requests 6. The subtype-0 split uses 2 and 4.",
+      "refs": [
+        "15F460",
+        "15F6BF",
+        "15F844",
+        "29CCD6",
+        "29CD20",
+        "29CD25"
+      ]
+    },
+    {
+      "base": "Projectile slot",
+      "offset": "+$37",
+      "size": 1,
+      "meaning": "One of eight rows of six launch codes. Last byte is $80 OR row index. Its high bit selects the handoff route.",
+      "refs": [
+        "15F46D",
+        "15F470",
+        "29CE52",
+        "29CE90"
+      ]
+    },
+    {
+      "base": "Projectile slot",
+      "offset": "+$38",
+      "size": 2,
+      "meaning": "Exact X target from the last word in an eight-byte movement record.",
+      "refs": [
+        "29CE78",
+        "29CEAE"
+      ]
+    },
+    {
+      "base": "WRAM",
+      "offset": "$1F57",
+      "size": 1,
+      "meaning": "Volley handshake. $59 resets it, $5D sets 1 when ready, the tagged projectile clears it at target X and $5D writes $FF on release.",
+      "refs": [
+        "15F422",
+        "29B5FD",
+        "15F43E",
+        "29CEB4",
+        "29B615",
+        "29B6D7",
+        "15F49D"
+      ]
+    },
+    {
+      "base": "WRAM",
+      "offset": "$1F58",
+      "size": 2,
+      "meaning": "Projectile X transferred to $5D, which offsets it eight pixels in the direction of travel.",
+      "refs": [
+        "29CEBB",
+        "29B625"
+      ]
+    },
+    {
+      "base": "WRAM",
+      "offset": "$1F5A",
+      "size": 2,
+      "meaning": "Projectile Y transferred unchanged to $5D.",
+      "refs": [
+        "29CEC0",
+        "29B62E"
+      ]
+    },
+    {
+      "base": "WRAM",
+      "offset": "$1F5C",
+      "size": 2,
+      "meaning": "Signed horizontal speed copied from the projectile to $5D.",
+      "refs": [
+        "29CEC5",
+        "29B61C",
+        "29B62A"
+      ]
+    },
+    {
+      "base": "WRAM",
+      "offset": "$1FAE",
+      "size": 1,
+      "meaning": "Checkpoint byte set to 3 on final release.",
+      "refs": [
+        "15F50C"
+      ]
+    }
+  ]
+}

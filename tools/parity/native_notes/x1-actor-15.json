@@ -1,0 +1,1417 @@
+{
+  "id": "x1-actor-15",
+  "game": "X1",
+  "title": "Spiky shell, slope recovery and exposed-wheel countdown",
+  "summary": "X1 USA 1.0, SHA-1 449A00631208FBCC8D58209E66D0D488674B7FB1. Type 3 ID $15 resolves through $80:F91D and $80:FA30 to $82:9BCB. The complete actor body agrees with the Spiky source receipt. All 20 parameter-zero tuples in the 13 primary streams match the corresponding package events and original_object placements. BaseEngine routes this ID to AddSpiky with camera-column activation. The ordinary root runs the current state, then weapon handling, optional terrain grading, player contact, visibility, retirement and finally a hazard test. A completed destruction bypasses that tail. A pending three-update countdown does not, so a subsequent hit or $3F probe can shorten it. The stage pointer entries list the decimal event index and (X,Y) for each placement.",
+  "sources": [
+    "docs/enemies/native/spiky-controller.md",
+    "docs/enemies/native/spiky-source.json",
+    "docs/parity/x1-intro/spiky.md",
+    "XSharpShared/Engine/Enemies/X1/X1SpikyControl.cs",
+    "XSharp/Engine/Entities/Enemies/Spiky.cs",
+    "XSharp/Engine/BaseEngine.cs",
+    "XSharp.Tests/X1SpikyControlTests.cs",
+    "XSharp.Tests/SpikyNativeTests.cs",
+    "docs/levels/entity-proximity-activation.md",
+    "XSharp.LevelSandbox/Assets/Levels/X1/00.xlevel",
+    "XSharp.LevelSandbox/Assets/Levels/X1/03.xlevel",
+    "XSharp.LevelSandbox/Assets/Levels/X1/08.xlevel",
+    "XSharp.LevelSandbox/Assets/Levels/X1/09.xlevel",
+    "XSharp.LevelSandbox/Assets/Levels/X1/10.xlevel"
+  ],
+  "blocks": [
+    {
+      "at": "80801B",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Identify the ordinary data bank.",
+      "notes": {
+        "80801B": "Load $86 in byte mode.",
+        "80801E": "Install it in DB. The actor code uses absolute data addresses while indexed control transfers use the program bank."
+      }
+    },
+    {
+      "at": "80DB92",
+      "count": 9,
+      "m": 8,
+      "x": 8,
+      "role": "Resolve the stage stream directory.",
+      "notes": {
+        "80DB95": "The level builder temporarily selects DB=$85.",
+        "80DB99": "Double the stage number before indexing the table.",
+        "80DB9D": "Read a little-endian word from $85:82C2 plus that offset.",
+        "80DBA0": "Save the stream cursor."
+      }
+    },
+    {
+      "at": "80DD78",
+      "count": 23,
+      "m": 8,
+      "x": 16,
+      "role": "Initialize the placement fields of a reserved enemy slot.",
+      "notes": {
+        "80DD78": "Byte A and word X/Y follow the successful allocator path. Y starts at source +1.",
+        "80DD7E": "Write integer Y low.",
+        "80DD84": "Write integer Y high.",
+        "80DD8A": "Copy actor ID $15.",
+        "80DD90": "All twenty records copy parameter zero.",
+        "80DD96": "Set integer X low.",
+        "80DD9B": "Discard the three packed source flags.",
+        "80DD9D": "Set integer X high.",
+        "80DDA0": "Activate the record.",
+        "80DDA7": "Attach the 16-bit placement link in bank $7E. No fractional position is written here."
+      }
+    },
+    {
+      "at": "80D500",
+      "count": 14,
+      "m": 8,
+      "x": 8,
+      "role": "Visit ordinary enemy slots.",
+      "notes": {
+        "80D502": "First record at $0E68.",
+        "80D505": "Use the current slot as D.",
+        "80D506": "Select byte widths for dispatch.",
+        "80D50A": "Bypass inactive slots.",
+        "80D50C": "Dispatch an active enemy.",
+        "80D512": "Advance 64 bytes.",
+        "80D518": "Continue below $1228, giving fifteen slots.",
+        "80D51A": "Restore byte widths."
+      }
+    },
+    {
+      "at": "80D546",
+      "count": 12,
+      "m": 8,
+      "x": 8,
+      "role": "Capture pre-update coordinates and select the actor.",
+      "notes": {
+        "80D54A": "Snapshot integer X.",
+        "80D54E": "Snapshot integer Y before either possible exposed movement call.",
+        "80D554": "Clear bit 7 in the visibility byte.",
+        "80D556": "Load actor ID $15.",
+        "80D558": "Double to byte offset $2A.",
+        "80D55A": "Lookup in the current program bank at $80:F91D."
+      }
+    },
+    {
+      "at": "80FA30",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Enter the Spiky controller.",
+      "notes": {
+        "80FA30": "Long call with D still at the selected enemy slot.",
+        "80FA34": "Return to the slot walk."
+      }
+    },
+    {
+      "at": "829BCB",
+      "count": 5,
+      "m": 8,
+      "x": 8,
+      "role": "Run the state first and stop after completed destruction.",
+      "notes": {
+        "829BCB": "Read the even state offset.",
+        "829BCD": "Select initialization, shell or bare wheel through the three-word table at $9C63.",
+        "829BD2": "Zero in the post-destruction latch permits the rest of the update.",
+        "829BD4": "Otherwise return without another contact or terrain query."
+      }
+    },
+    {
+      "at": "829BD7",
+      "count": 31,
+      "m": 8,
+      "x": 8,
+      "role": "Resolve weapon damage, shell loss and the fatal marker.",
+      "notes": {
+        "829BD9": "Zero raw HP bypasses weapon testing and grading.",
+        "829BDB": "Check weapons after the state handler and before retirement.",
+        "829BDF": "Zero result restores saved attribute bits.",
+        "829BE5": "Nonzero low seven bits after a hit select surviving-hit feedback.",
+        "829BEB": "State four leaves the raw depleted byte intact.",
+        "829BEF": "A depleted shell receives one HP before the marker test.",
+        "829BF5": "Only the exact remaining byte $80 arms the fatal timer here.",
+        "829BF9": "Set one countdown update.",
+        "829BFB": "Increment the pending-destruction byte.",
+        "829C02": "Install the bare collision descriptor even if destruction was just armed.",
+        "829C0A": "Already bare skips phase reset and script selection.",
+        "829C0C": "Clear the shell subphase.",
+        "829C10": "Select script two for the newly exposed wheel.",
+        "829C16": "Enter bare state four.",
+        "829C18": "Skip grade calculation and join player contact."
+      }
+    },
+    {
+      "at": "829C1A",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "Handle a nonlethal hit.",
+      "notes": {
+        "829C1E": "Remove attribute bits one through three.",
+        "829C20": "Join terrain grading."
+      }
+    },
+    {
+      "at": "829C22",
+      "count": 16,
+      "m": 8,
+      "x": 8,
+      "role": "Grade terrain, try player contact and decide retirement before testing the hazard.",
+      "notes": {
+        "829C26": "Merge saved attribute bits on the no-hit branch.",
+        "829C28": "Read the directional terrain grade after the state update.",
+        "829C2C": "Cache it for slope setup.",
+        "829C30": "Grades four and five bypass slope entry.",
+        "829C34": "An active slope phase preserves the current subphase.",
+        "829C38": "Set subphase two. This store has no explicit bare-state exclusion.",
+        "829C3A": "Check player contact.",
+        "829C3E": "Refresh presentation eligibility.",
+        "829C42": "Compare against the larger live rectangle.",
+        "829C46": "Carry clear keeps the object and admits the terrain probe.",
+        "829C48": "Release the linked placement and return without sampling $3F."
+      }
+    },
+    {
+      "at": "829C4C",
+      "count": 11,
+      "m": 8,
+      "x": 8,
+      "role": "Apply the hazard after the in-range test.",
+      "notes": {
+        "829C4C": "Sample the current corrected origin plus the retained signed terrain offsets.",
+        "829C52": "Return unless raw code equals $3F.",
+        "829C56": "Force bare state without selecting a new script here.",
+        "829C5A": "Set the pending latch to one.",
+        "829C5E": "Replace any longer countdown with one.",
+        "829C60": "Suppress the item request on expiration.",
+        "829C62": "Long return to the bridge."
+      }
+    },
+    {
+      "at": "829C69",
+      "count": 29,
+      "m": 8,
+      "x": 8,
+      "role": "Initialize the armored wheel and choose horizontal motion.",
+      "notes": {
+        "829C69": "Clear the post-destruction latch on slot reuse.",
+        "829C6B": "Common enemy setup selects state two and clears both speed and acceleration words.",
+        "829C73": "Save attribute bits $0E.",
+        "829C77": "Set shell HP two.",
+        "829C7B": "Set resistance row three.",
+        "829C7F": "Set contact damage two.",
+        "829C83": "Set presentation value four.",
+        "829C87": "Use ordinary rolling mode six.",
+        "829C8B": "Set +$35 to one. Its consumer is outside this body.",
+        "829C8D": "Reset pending destruction. The timer itself need not be cleared.",
+        "829C8F": "Permit ordinary drops.",
+        "829C96": "Cache positive speed $0180.",
+        "829C9A": "Compare player and wheel integer X.",
+        "829C9D": "Player left selects negative VX.",
+        "829CA4": "Otherwise use +384 subpixels per update.",
+        "829CA6": "Join the vertical setup."
+      }
+    },
+    {
+      "at": "829CA9",
+      "count": 14,
+      "m": 8,
+      "x": 8,
+      "role": "Set falling velocity, terrain state and script zero.",
+      "notes": {
+        "829CAE": "Set VX to -384 subpixels on the left branch.",
+        "829CB3": "Store -1024 in the upward-positive velocity word.",
+        "829CB8": "Select the shell descriptor in DB=$86.",
+        "829CBE": "Seed the terrain control byte with $FF.",
+        "829CC0": "Resolve initial contact before the first horizontal move.",
+        "829CC6": "Request script zero. The root continues with weapon checks and may also reach the hazard probe."
+      }
+    },
+    {
+      "at": "829CCB",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "Dispatch the armored subphase.",
+      "notes": {
+        "829CCD": "The three words at $9CD5 select ordinary rolling, slope control or the wall hop.",
+        "829CD0": "Advance once after every armored handler, including the slope wrapper that already advances once."
+      }
+    },
+    {
+      "at": "829CDB",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Test the retained slope mode.",
+      "notes": {
+        "829CDD": "Check the other modes when nonzero.",
+        "829CDF": "Mode zero eases back toward rolling speed."
+      }
+    },
+    {
+      "at": "829CE1",
+      "count": 9,
+      "m": 8,
+      "x": 8,
+      "role": "Select recovery or plain leftward motion.",
+      "notes": {
+        "829CE3": "Mode two also uses recovery.",
+        "829CE9": "Right-facing wheels take the positive path.",
+        "829CF0": "Force signed $FE80 for ordinary left motion.",
+        "829CF2": "Join position integration."
+      }
+    },
+    {
+      "at": "829CF5",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "Select ordinary rightward speed.",
+      "notes": {
+        "829CFA": "Store $0180.",
+        "829CFC": "Join position integration."
+      }
+    },
+    {
+      "at": "829CFF",
+      "count": 16,
+      "m": 8,
+      "x": 8,
+      "role": "Ease a left-facing wheel out of slope motion.",
+      "notes": {
+        "829D03": "Right-facing recovery has the opposite arithmetic.",
+        "829D0D": "Add four subpixels to signed VX.",
+        "829D12": "Keep easing while the subtraction result against $FE80 is negative.",
+        "829D17": "At equality or beyond, word store $0006 changes mode and clears adjacent +$3A.",
+        "829D1C": "Restore exactly -384.",
+        "829D20": "Continue to movement."
+      }
+    },
+    {
+      "at": "829D22",
+      "count": 21,
+      "m": 8,
+      "x": 8,
+      "role": "Ease the rightward branch, move and check side contact.",
+      "notes": {
+        "829D2A": "Subtract four subpixels from VX.",
+        "829D2F": "Equality to +384 still bypasses the mode reset on this side.",
+        "829D34": "A negative comparison result writes $0006 across +$39 and +$3A.",
+        "829D39": "Restore +384.",
+        "829D3D": "Integrate current VX and VY without a gravity step.",
+        "829D43": "Set the terrain control byte to $FF.",
+        "829D45": "Resolve terrain.",
+        "829D49": "Reset slope phase.",
+        "829D4F": "Either side flag branches to the wall handler."
+      }
+    },
+    {
+      "at": "829D52",
+      "count": 13,
+      "m": 8,
+      "x": 8,
+      "role": "Distinguish a side-only collision from a supported wall.",
+      "notes": {
+        "829D56": "Support bit $04 starts the stationary hop request.",
+        "829D5C": "Otherwise toggle facing.",
+        "829D66": "Negate the cached speed, which can differ from the current one.",
+        "829D6A": "Return without a hop."
+      }
+    },
+    {
+      "at": "829D6C",
+      "count": 14,
+      "m": 8,
+      "x": 8,
+      "role": "Queue a vertical hop for the next update.",
+      "notes": {
+        "829D6E": "Choose subphase four.",
+        "829D72": "Select script one.",
+        "829D7B": "Seed VY at $0600 upward.",
+        "829D7F": "Remember the entering horizontal speed.",
+        "829D81": "Stop horizontal motion.",
+        "829D87": "Store $C0 gravity. The first hop displacement will use $0540 upward."
+      }
+    },
+    {
+      "at": "829D8A",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "Dispatch slope setup or movement.",
+      "notes": {
+        "829D8C": "Use byte offsets zero and two in a second table.",
+        "829D8F": "First script advance. The parent at $9CD0 advances it again."
+      }
+    },
+    {
+      "at": "829D98",
+      "count": 14,
+      "m": 8,
+      "x": 8,
+      "role": "Enter slope mode for grade zero.",
+      "notes": {
+        "829D98": "Disable vertical acceleration.",
+        "829D9C": "Store the roll-recovery mode.",
+        "829D9E": "Remember the entry grade separately.",
+        "829DA0": "Test grades one through three on nonzero.",
+        "829DA4": "Use acceleration four.",
+        "829DA8": "Arm moving phase two.",
+        "829DAE": "Right facing selects positive acceleration.",
+        "829DB0": "Left facing selects negative acceleration.",
+        "829DB2": "Join script three."
+      }
+    },
+    {
+      "at": "829DB4",
+      "count": 5,
+      "m": 8,
+      "x": 8,
+      "role": "Finish grade-zero setup.",
+      "notes": {
+        "829DB6": "Set acceleration direction to positive.",
+        "829DBA": "Choose script three.",
+        "829DBE": "Return without integrating."
+      }
+    },
+    {
+      "at": "829DC1",
+      "count": 12,
+      "m": 8,
+      "x": 8,
+      "role": "Set up grade one.",
+      "notes": {
+        "829DC2": "The decremented grade must now be zero.",
+        "829DC6": "Use acceleration four.",
+        "829DCA": "Select moving phase.",
+        "829DD0": "Right facing selects negative acceleration.",
+        "829DD4": "Left facing selects positive acceleration.",
+        "829DD6": "Join script six."
+      }
+    },
+    {
+      "at": "829DD8",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "Finish grade-one setup.",
+      "notes": {
+        "829DD8": "Clear the direction byte for negative acceleration.",
+        "829DDC": "Choose script six.",
+        "829DE0": "Finish setup without moving."
+      }
+    },
+    {
+      "at": "829DE3",
+      "count": 11,
+      "m": 8,
+      "x": 8,
+      "role": "Set up grade two.",
+      "notes": {
+        "829DE4": "Continue testing if the original grade was not two.",
+        "829DE8": "Reduce acceleration to three.",
+        "829DEC": "Arm moving phase.",
+        "829DF2": "Right facing selects positive acceleration.",
+        "829DF4": "Left facing selects negative acceleration.",
+        "829DF6": "Join script three."
+      }
+    },
+    {
+      "at": "829DF8",
+      "count": 5,
+      "m": 8,
+      "x": 8,
+      "role": "Finish grade-two setup.",
+      "notes": {
+        "829DFA": "Select positive acceleration.",
+        "829DFE": "Choose script three.",
+        "829E02": "Finish setup without moving."
+      }
+    },
+    {
+      "at": "829E05",
+      "count": 12,
+      "m": 8,
+      "x": 8,
+      "role": "Set up grade three.",
+      "notes": {
+        "829E06": "An unrecognized grade returns without arming the moving phase.",
+        "829E0A": "Use acceleration three.",
+        "829E0E": "Set phase two.",
+        "829E14": "Right facing selects negative acceleration.",
+        "829E18": "Left facing selects positive acceleration.",
+        "829E1A": "Join script six."
+      }
+    },
+    {
+      "at": "829E1C",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "Finish slope setup.",
+      "notes": {
+        "829E1C": "Clear the direction byte for negative acceleration.",
+        "829E20": "Choose script six.",
+        "829E24": "Shared setup return."
+      }
+    },
+    {
+      "at": "829E25",
+      "count": 17,
+      "m": 8,
+      "x": 8,
+      "role": "Apply the slope high-byte guard and optional direction flip.",
+      "notes": {
+        "829E29": "Only VX high byte $04 skips acceleration. Values $0400 through $04FF qualify, but $0500 and negative velocities do not.",
+        "829E2F": "A nonzero full speed preserves facing.",
+        "829E37": "Exactly zero toggles bit 6.",
+        "829E3B": "Restart script three on the zero crossing.",
+        "829E3F": "Normalize A to byte width after either path.",
+        "829E43": "Positive acceleration uses the alternate helper.",
+        "829E45": "Subtract +$1F from VX and +$1E from VY, then move.",
+        "829E49": "Join the pre-probe grade check."
+      }
+    },
+    {
+      "at": "829E4B",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Accelerate in the positive direction.",
+      "notes": {
+        "829E4B": "Add +$1F to VX, subtract +$1E from VY and move.",
+        "829E4F": "Rejoin the grade check."
+      }
+    },
+    {
+      "at": "829E51",
+      "count": 5,
+      "m": 8,
+      "x": 8,
+      "role": "Reclassify before this update obtains new terrain.",
+      "notes": {
+        "829E51": "Integrate the unchanged velocity on the high-byte guard branch.",
+        "829E55": "Use the previous below code with the updated velocity.",
+        "829E5B": "A grade of four or five ends slope rolling.",
+        "829E5D": "Compare the other grades with the cached entry value."
+      }
+    },
+    {
+      "at": "829E5F",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "Return to ordinary rolling.",
+      "notes": {
+        "829E61": "Clear subphase.",
+        "829E63": "Restart script zero.",
+        "829E67": "Join terrain resolution."
+      }
+    },
+    {
+      "at": "829E69",
+      "count": 12,
+      "m": 8,
+      "x": 8,
+      "role": "Reinitialize changed slopes and process side impacts.",
+      "notes": {
+        "829E6A": "Subtract the slope entry grade.",
+        "829E6C": "Preserve the phase if unchanged.",
+        "829E6E": "A change clears only the slope phase so the next dispatch reinitializes.",
+        "829E72": "Set terrain byte $FF.",
+        "829E74": "Now acquire this update's terrain result.",
+        "829E7C": "Skip the wall handler without a side bit.",
+        "829E7E": "Reuse the same supported versus unsupported wall decision."
+      }
+    },
+    {
+      "at": "829E82",
+      "count": 23,
+      "m": 8,
+      "x": 8,
+      "role": "Move the wall hop and reverse when supported.",
+      "notes": {
+        "829E82": "Apply gravity before integrating positions.",
+        "829E88": "Set terrain byte $FF.",
+        "829E8A": "Test the moved body.",
+        "829E92": "Without floor contact stay in the hop.",
+        "829E96": "Reset the subphase.",
+        "829E98": "Reset slope phase.",
+        "829E9A": "Request script zero.",
+        "829EA2": "Toggle facing.",
+        "829EAC": "Negate the entering speed saved at +$36.",
+        "829EB1": "Reset stored VY to -1024 for ordinary rolling."
+      }
+    },
+    {
+      "at": "829EB6",
+      "count": 17,
+      "m": 8,
+      "x": 8,
+      "role": "Gate exposed motion or schedule destruction.",
+      "notes": {
+        "829EB8": "Any nonzero latch enters countdown processing first.",
+        "829EBC": "No contact starts the ordinary delay.",
+        "829EC2": "Exact flag $80 also starts the delay.",
+        "829EC6": "Any other flag except $01 advances the script without movement.",
+        "829ECE": "A floor bit skips the first displacement.",
+        "829ED2": "Nonfloor contact sets gravity to $C0.",
+        "829ED4": "Subtract gravity from VY and integrate once.",
+        "829ED8": "Keep gravity nonzero for the second movement."
+      }
+    },
+    {
+      "at": "829EDB",
+      "count": 11,
+      "m": 8,
+      "x": 8,
+      "role": "Apply floor or right-facing exposed motion.",
+      "notes": {
+        "829EDB": "Floor contact clears gravity before the sole movement.",
+        "829EE1": "Bit 6 clear selects the left-facing branch.",
+        "829EE5": "Set the horizontal step to five.",
+        "829EE7": "Add gravity to VY and subtract five from VX, then move. In the nonfloor case this restores the original VY.",
+        "829EED": "Set terrain byte one.",
+        "829EEF": "Resolve terrain only after the final movement.",
+        "829EF3": "Join the script advance."
+      }
+    },
+    {
+      "at": "829EF6",
+      "count": 8,
+      "m": 8,
+      "x": 8,
+      "role": "Apply left-facing exposed motion and advance the script.",
+      "notes": {
+        "829EF8": "Store step five.",
+        "829EFA": "Subtract gravity from VY and add five to VX. With nonfloor contact this is the second subtraction.",
+        "829F00": "Set terrain byte one.",
+        "829F02": "Resolve terrain after movement.",
+        "829F06": "Advance the exposed script.",
+        "829F0A": "Skip the ordinary delay initializer."
+      }
+    },
+    {
+      "at": "829F0C",
+      "count": 5,
+      "m": 8,
+      "x": 8,
+      "role": "Start the three-update delay.",
+      "notes": {
+        "829F0C": "Increment the previously zero pending byte.",
+        "829F10": "Store three, without decrementing it during this call.",
+        "829F12": "Ensure byte indices before returning.",
+        "829F14": "Return to the root, which can still accept damage or a hazard."
+      }
+    },
+    {
+      "at": "829F15",
+      "count": 6,
+      "m": 8,
+      "x": 8,
+      "role": "Count down and release the actor on expiration.",
+      "notes": {
+        "829F15": "Decrement one byte.",
+        "829F17": "A remaining count returns to the root with the exit latch clear.",
+        "829F1B": "Mark destruction complete before the effect call.",
+        "829F1D": "Request the common destruction effect.",
+        "829F21": "Release the linked placement. The service clears +$00..03 and +$0E..0F, preserving +$3D and +$3E, and leaves 16-bit X."
+      }
+    },
+    {
+      "at": "829F25",
+      "count": 6,
+      "m": 8,
+      "x": 16,
+      "role": "Honor the hazard suppression byte after release.",
+      "notes": {
+        "829F25": "Narrow indices again.",
+        "829F29": "A nonzero +$3E skips the item request.",
+        "829F2D": "Otherwise request native drop row one.",
+        "829F31": "The root sees +$3D set on expiration and exits."
+      }
+    },
+    {
+      "at": "829F32",
+      "count": 7,
+      "m": 8,
+      "x": 8,
+      "role": "Select initial horizontal motion by integer X.",
+      "notes": {
+        "829F34": "Read the integer player X word.",
+        "829F38": "Subtract the actor X.",
+        "829F3A": "No borrow includes equality and takes the rightward path.",
+        "829F3C": "Return zero without clearing the existing facing bit.",
+        "829F3F": "Join the width reset."
+      }
+    },
+    {
+      "at": "829F41",
+      "count": 5,
+      "m": 16,
+      "x": 8,
+      "role": "Set facing on the rightward branch.",
+      "notes": {
+        "829F43": "Set bit 6 of the low byte, preserving the adjacent high byte.",
+        "829F46": "The nonzero result supplies Z clear to the caller.",
+        "829F48": "Restore byte A without changing Z."
+      }
+    },
+    {
+      "at": "849AAB",
+      "count": 5,
+      "m": 8,
+      "x": 8,
+      "role": "Classify the raw surface byte.",
+      "notes": {
+        "849AAD": "Load the byte below the wheel.",
+        "849AAF": "Test nonzero codes against successive thresholds.",
+        "849AB1": "Zero maps directly to nonslope grade four."
+      }
+    },
+    {
+      "at": "849AB4",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Test the first class boundary.",
+      "notes": {
+        "849AB6": "BPL tests bit 7 of the byte difference, not unsigned carry. Codes $83 through $FF also return grade zero."
+      }
+    },
+    {
+      "at": "849AB9",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "Test the second boundary.",
+      "notes": {
+        "849AB9": "Raise grade to one.",
+        "849ABC": "Continue if the low-byte difference against five is nonnegative."
+      }
+    },
+    {
+      "at": "849ABF",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "Test the third boundary.",
+      "notes": {
+        "849ABF": "Grade two applies through code eight.",
+        "849AC2": "Continue at code nine."
+      }
+    },
+    {
+      "at": "849AC5",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "Test the last slope boundary.",
+      "notes": {
+        "849AC5": "Grade three covers nine through twelve.",
+        "849AC8": "Continue to grade four for the remaining admitted range."
+      }
+    },
+    {
+      "at": "849ACB",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Finish the raw nonslope category.",
+      "notes": {
+        "849ACB": "Return four for raw codes $0D through $82."
+      }
+    },
+    {
+      "at": "849ACD",
+      "count": 10,
+      "m": 8,
+      "x": 8,
+      "role": "Orient the raw grade by velocity.",
+      "notes": {
+        "849AD1": "A zero word uses facing instead of velocity sign.",
+        "849AD3": "Classify +$2E.",
+        "849AD9": "Invert slope grades separately.",
+        "849ADD": "A nonnegative velocity keeps nonslope grade four.",
+        "849ADF": "Negative motion yields five."
+      }
+    },
+    {
+      "at": "849AE2",
+      "count": 5,
+      "m": 8,
+      "x": 8,
+      "role": "Remap moving slope grades.",
+      "notes": {
+        "849AE4": "Negative VX preserves the raw category.",
+        "849AE7": "Nonnegative moving VX indexes $86:BB9A with the raw grade, exchanging zero with one and two with three."
+      }
+    },
+    {
+      "at": "849AEB",
+      "count": 7,
+      "m": 8,
+      "x": 8,
+      "role": "Handle zero horizontal velocity.",
+      "notes": {
+        "849AEB": "Classify before reading facing.",
+        "849AF1": "Slopes use the four-entry lookup path.",
+        "849AF5": "A set facing bit preserves four.",
+        "849AF7": "Otherwise return five."
+      }
+    },
+    {
+      "at": "849AFA",
+      "count": 5,
+      "m": 8,
+      "x": 8,
+      "role": "Remap stationary slope grades.",
+      "notes": {
+        "849AFC": "Bit 6 clear leaves the category unchanged.",
+        "849AFF": "Bit 6 set reads the same reversal table."
+      }
+    }
+  ],
+  "fields": [
+    {
+      "base": "Spiky slot at D",
+      "offset": "+$00",
+      "size": 1,
+      "meaning": "Active byte in the fifteen-slot pool at $0E68 + 64*n.",
+      "refs": [
+        "80DDA0",
+        "80D508"
+      ]
+    },
+    {
+      "base": "Spiky slot at D",
+      "offset": "+$01",
+      "size": 1,
+      "meaning": "Main action byte, an even offset. Zero initializes, two runs armor and four runs the exposed wheel.",
+      "refs": [
+        "829BCB",
+        "829BE7",
+        "829C16",
+        "829C56"
+      ]
+    },
+    {
+      "base": "Spiky slot at D",
+      "offset": "+$02",
+      "size": 1,
+      "meaning": "Armored subphase offset. Zero rolls, two handles slopes and four hops. The exposed handler does not dispatch this field.",
+      "refs": [
+        "829C0C",
+        "829C38",
+        "829CCB",
+        "829D6E",
+        "829E61",
+        "829E96"
+      ]
+    },
+    {
+      "base": "Spiky slot at D",
+      "offset": "+$03",
+      "size": 1,
+      "meaning": "Slope phase. Zero initializes a grade, two moves. Rolling, grade changes and hop landing can clear it.",
+      "refs": [
+        "829C32",
+        "829D49",
+        "829D8A",
+        "829DA8",
+        "829E6E",
+        "829E98"
+      ]
+    },
+    {
+      "base": "Spiky slot at D",
+      "offset": "+$05",
+      "size": 2,
+      "meaning": "Integer X. Movement also uses the fraction at +$04. Initial direction compares the integer word only.",
+      "refs": [
+        "80DD96",
+        "80DD9D",
+        "80D548",
+        "829F38"
+      ]
+    },
+    {
+      "base": "Spiky slot at D",
+      "offset": "+$08",
+      "size": 2,
+      "meaning": "Integer Y above the fractional byte at +$07. The stage scanner writes the integer part only.",
+      "refs": [
+        "80DD7E",
+        "80DD84",
+        "80D54C"
+      ]
+    },
+    {
+      "base": "Spiky slot at D",
+      "offset": "+$0A",
+      "size": 1,
+      "meaning": "Type 3 ID $15. Twice this byte is the dispatch offset $2A.",
+      "refs": [
+        "80DD8A",
+        "80D556"
+      ]
+    },
+    {
+      "base": "Spiky slot at D",
+      "offset": "+$0B",
+      "size": 1,
+      "meaning": "Subtype zero for every verified record. No subtype read occurs in the actor body.",
+      "refs": [
+        "80DD90"
+      ]
+    },
+    {
+      "base": "Spiky slot at D",
+      "offset": "+$0C",
+      "size": 2,
+      "meaning": "Placement link in bank $7E. Both offscreen retirement and destruction use the rearming service.",
+      "refs": [
+        "80DDA7",
+        "829C48",
+        "829F21"
+      ]
+    },
+    {
+      "base": "Spiky slot at D",
+      "offset": "+$0F",
+      "size": 1,
+      "meaning": "Script flag byte. Only exactly $01 admits exposed friction. Exactly $80 starts the ordinary countdown.",
+      "refs": [
+        "829EBE",
+        "829EC0",
+        "829EC4"
+      ]
+    },
+    {
+      "base": "Spiky slot at D",
+      "offset": "+$11",
+      "size": 1,
+      "meaning": "Bit 6 is facing. Bits 1 through 3 are saved and restored by the hit feedback path.",
+      "refs": [
+        "829C1E",
+        "829C26",
+        "829D5C",
+        "829E37",
+        "829EDD",
+        "829F46"
+      ]
+    },
+    {
+      "base": "Spiky slot at D",
+      "offset": "+$1A",
+      "size": 2,
+      "meaning": "Signed 8.8 VX. The moving slope guard reads only the high byte at +$1B.",
+      "refs": [
+        "829CA4",
+        "829CAE",
+        "829D0D",
+        "829D2A",
+        "829D81",
+        "829E25",
+        "829E2D"
+      ]
+    },
+    {
+      "base": "Spiky slot at D",
+      "offset": "+$1C",
+      "size": 2,
+      "meaning": "Signed upward-positive 8.8 VY. Rolling uses $FC00 and a fresh hop stores $0600.",
+      "refs": [
+        "829CB3",
+        "829D7B",
+        "829EB1"
+      ]
+    },
+    {
+      "base": "Spiky slot at D",
+      "offset": "+$1E",
+      "size": 1,
+      "meaning": "Gravity, in 1/256 pixel per update squared. $C0 on a hop or unsupported exposed move, zero on slope setup or a supported exposed move.",
+      "refs": [
+        "829D87",
+        "829D98",
+        "829ED2",
+        "829EDB"
+      ]
+    },
+    {
+      "base": "Spiky slot at D",
+      "offset": "+$1F",
+      "size": 1,
+      "meaning": "Horizontal acceleration magnitude. Four or three on slopes, five during exposed movement.",
+      "refs": [
+        "829DA4",
+        "829DC6",
+        "829DE8",
+        "829E0A",
+        "829EE5",
+        "829EF8"
+      ]
+    },
+    {
+      "base": "Spiky slot at D",
+      "offset": "+$20",
+      "size": 2,
+      "meaning": "Bank $86 descriptor pointer. $CA2B and $CA35 are ten bytes apart. Combat center and extents change from (0,0,12,13) to (0,9,13,11). Both terrain records end with (0,3,13,16,13).",
+      "refs": [
+        "829C02",
+        "829CB8"
+      ]
+    },
+    {
+      "base": "Spiky slot at D",
+      "offset": "+$22",
+      "size": 4,
+      "meaning": "Two saved integer words, X then Y. The exposed double move has no intervening dispatcher snapshot.",
+      "refs": [
+        "80D54A",
+        "80D54E"
+      ]
+    },
+    {
+      "base": "Spiky slot at D",
+      "offset": "+$26",
+      "size": 1,
+      "meaning": "Contact damage initialized to two.",
+      "refs": [
+        "829C7F"
+      ]
+    },
+    {
+      "base": "Spiky slot at D",
+      "offset": "+$27",
+      "size": 1,
+      "meaning": "Two shell HP, one fresh bare HP. Low seven bits test depletion. Only the preserved raw $80 byte on the bare path arms fatal delay.",
+      "refs": [
+        "829C77",
+        "829BE1",
+        "829BEF",
+        "829BF1"
+      ]
+    },
+    {
+      "base": "Spiky slot at D",
+      "offset": "+$28",
+      "size": 1,
+      "meaning": "Resistance selector three for the ordinary enemy weapon service.",
+      "refs": [
+        "829C7B"
+      ]
+    },
+    {
+      "base": "Spiky slot at D",
+      "offset": "+$2B",
+      "size": 1,
+      "meaning": "Contact flags. Low two bits indicate sides, bit 2 indicates floor, and an entirely clear byte schedules exposed destruction.",
+      "refs": [
+        "829D4B",
+        "829D52",
+        "829E78",
+        "829E8E",
+        "829EBA",
+        "829EC8"
+      ]
+    },
+    {
+      "base": "Spiky slot at D",
+      "offset": "+$2E",
+      "size": 1,
+      "meaning": "Previous raw below code consumed by the terrain grader. The slope mover calls it before resolving new contact.",
+      "refs": [
+        "849AAD",
+        "829E55"
+      ]
+    },
+    {
+      "base": "Spiky slot at D",
+      "offset": "+$2F",
+      "size": 1,
+      "meaning": "Terrain input $FF for armor and one for exposed motion.",
+      "refs": [
+        "829CBE",
+        "829D43",
+        "829E72",
+        "829E88",
+        "829EED",
+        "829F00"
+      ]
+    },
+    {
+      "base": "Spiky slot at D",
+      "offset": "+$33",
+      "size": 1,
+      "meaning": "Saved attribute mask $0E for the no-hit path.",
+      "refs": [
+        "829C73",
+        "829C22"
+      ]
+    },
+    {
+      "base": "Spiky slot at D",
+      "offset": "+$34",
+      "size": 1,
+      "meaning": "Pending delay count. Three for no contact or script termination, one for fatal damage or hazard. Decremented only on a pending dispatch.",
+      "refs": [
+        "829BF9",
+        "829C5E",
+        "829F10",
+        "829F15"
+      ]
+    },
+    {
+      "base": "Spiky slot at D",
+      "offset": "+$36",
+      "size": 2,
+      "meaning": "Cached signed VX starts at $0180 and is replaced on a supported wall hit. An unsupported side hit negates the cache.",
+      "refs": [
+        "829C96",
+        "829D60",
+        "829D7F",
+        "829EA6"
+      ]
+    },
+    {
+      "base": "Spiky slot at D",
+      "offset": "+$38",
+      "size": 1,
+      "meaning": "Directional grade saved by the root. Values zero through three denote slopes and four or five denote nonslope categories.",
+      "refs": [
+        "829C2C",
+        "829D9A"
+      ]
+    },
+    {
+      "base": "Spiky slot at D",
+      "offset": "+$39",
+      "size": 1,
+      "meaning": "Remembered rolling mode, initially six. Zero and two trigger four-subpixel recovery. Word stores also zero adjacent +$3A.",
+      "refs": [
+        "829C87",
+        "829CDB",
+        "829D17",
+        "829D34",
+        "829D9C"
+      ]
+    },
+    {
+      "base": "Spiky slot at D",
+      "offset": "+$3A",
+      "size": 1,
+      "meaning": "Direction of slope acceleration, zero subtracts and one adds. Set according to grade parity and facing.",
+      "refs": [
+        "829DB0",
+        "829DB6",
+        "829DD4",
+        "829DD8",
+        "829E41"
+      ]
+    },
+    {
+      "base": "Spiky slot at D",
+      "offset": "+$3B",
+      "size": 1,
+      "meaning": "Pending destruction latch, separate from the remaining delay and from the completion latch.",
+      "refs": [
+        "829C8D",
+        "829BFB",
+        "829C5A",
+        "829EB6",
+        "829F0C"
+      ]
+    },
+    {
+      "base": "Spiky slot at D",
+      "offset": "+$3C",
+      "size": 1,
+      "meaning": "Slope entry grade for detecting changes after movement.",
+      "refs": [
+        "829D9E",
+        "829E6A"
+      ]
+    },
+    {
+      "base": "Spiky slot at D",
+      "offset": "+$3D",
+      "size": 1,
+      "meaning": "Completed destruction. A nonzero value suppresses all post-state processing. Initialization clears it for reuse.",
+      "refs": [
+        "829C69",
+        "829BD0",
+        "829F1B"
+      ]
+    },
+    {
+      "base": "Spiky slot at D",
+      "offset": "+$3E",
+      "size": 1,
+      "meaning": "Drop suppression. Set by a $3F terrain sample, survives release and is checked before the reward request.",
+      "refs": [
+        "829C8F",
+        "829C60",
+        "829F27"
+      ]
+    },
+    {
+      "base": "Default ROM data bank",
+      "offset": "$86:BB9A",
+      "size": 4,
+      "meaning": "One byte per raw grade 0..3. Positive horizontal motion or right-facing rest reverses each pair via 1,0,3,2.",
+      "refs": [
+        "80801E",
+        "849AE7",
+        "849AFF"
+      ]
+    }
+  ],
+  "pointers": [
+    {
+      "at": "8582C2",
+      "width": 2,
+      "bank": "85",
+      "target": "8582E2",
+      "use": "80DB9D",
+      "meaning": "Stage $00. 7 (624,368), 54 (3936,342)."
+    },
+    {
+      "at": "8582C8",
+      "width": 2,
+      "bank": "85",
+      "target": "858A0B",
+      "use": "80DB9D",
+      "meaning": "Stage $03. 107 (4838,1168), 112 (4976,1148), 116 (5200,1168), 119 (5472,1146)."
+    },
+    {
+      "at": "8582D2",
+      "width": 2,
+      "bank": "85",
+      "target": "859A16",
+      "use": "80DB9D",
+      "meaning": "Stage $08. 25 (2365,869), 26 (2357,1150), 28 (2448,1415), 29 (2517,1081), 31 (2541,1385), 32 (2614,1201), 34 (2637,1020), 38 (2664,1369)."
+    },
+    {
+      "at": "8582D4",
+      "width": 2,
+      "bank": "85",
+      "target": "859CE8",
+      "use": "80DB9D",
+      "meaning": "Stage $09. 101 (4970,373), 103 (5014,367), 110 (5314,415)."
+    },
+    {
+      "at": "8582D6",
+      "width": 2,
+      "bank": "85",
+      "target": "85A067",
+      "use": "80DB9D",
+      "meaning": "Stage $0A. 60 (4688,240), 68 (4819,112), 70 (4811,368)."
+    },
+    {
+      "at": "80D50D",
+      "width": 2,
+      "bank": "80",
+      "target": "80D546",
+      "use": "80D50C",
+      "meaning": "Active enemy dispatcher."
+    },
+    {
+      "at": "80F91D",
+      "width": 2,
+      "bank": "80",
+      "target": "80FA30",
+      "use": "80D55A",
+      "meaning": "ID $15 selects $F8F3 + $2A in the program bank."
+    },
+    {
+      "at": "80FA31",
+      "width": 3,
+      "bank": "82",
+      "target": "829BCB",
+      "use": "80FA30",
+      "meaning": "Long operand of the Spiky bridge."
+    },
+    {
+      "at": "829C63",
+      "width": 2,
+      "bank": "82",
+      "target": "829C69",
+      "use": "829BCD",
+      "meaning": "Initialize at state zero."
+    },
+    {
+      "at": "829C65",
+      "width": 2,
+      "bank": "82",
+      "target": "829CCB",
+      "use": "829BCD",
+      "meaning": "Armored state two."
+    },
+    {
+      "at": "829C67",
+      "width": 2,
+      "bank": "82",
+      "target": "829EB6",
+      "use": "829BCD",
+      "meaning": "Exposed state four."
+    },
+    {
+      "at": "829C9B",
+      "width": 2,
+      "bank": "82",
+      "target": "829F32",
+      "use": "829C9A",
+      "meaning": "Direction helper using the player X word."
+    },
+    {
+      "at": "829CD5",
+      "width": 2,
+      "bank": "82",
+      "target": "829CDB",
+      "use": "829CCD",
+      "meaning": "Rolling subphase zero."
+    },
+    {
+      "at": "829CD7",
+      "width": 2,
+      "bank": "82",
+      "target": "829D8A",
+      "use": "829CCD",
+      "meaning": "Slope subphase two."
+    },
+    {
+      "at": "829CD9",
+      "width": 2,
+      "bank": "82",
+      "target": "829E82",
+      "use": "829CCD",
+      "meaning": "Wall-hop subphase four."
+    },
+    {
+      "at": "829D94",
+      "width": 2,
+      "bank": "82",
+      "target": "829D98",
+      "use": "829D8C",
+      "meaning": "Slope setup at offset zero."
+    },
+    {
+      "at": "829D96",
+      "width": 2,
+      "bank": "82",
+      "target": "829E25",
+      "use": "829D8C",
+      "meaning": "Slope movement at offset two."
+    },
+    {
+      "at": "829E7F",
+      "width": 2,
+      "bank": "82",
+      "target": "829D52",
+      "use": "829E7E",
+      "meaning": "Shared wall reaction."
+    },
+    {
+      "at": "829C29",
+      "width": 3,
+      "bank": "84",
+      "target": "849ACD",
+      "use": "829C28",
+      "meaning": "Root grade calculation."
+    },
+    {
+      "at": "829E56",
+      "width": 3,
+      "bank": "84",
+      "target": "849ACD",
+      "use": "829E55",
+      "meaning": "Pre-probe grade inside slope motion."
+    },
+    {
+      "at": "829E83",
+      "width": 3,
+      "bank": "82",
+      "target": "8281E8",
+      "use": "829E82",
+      "meaning": "Gravity first, then displacement."
+    },
+    {
+      "at": "829ED5",
+      "width": 3,
+      "bank": "82",
+      "target": "8281E8",
+      "use": "829ED4",
+      "meaning": "Additional nonfloor movement before friction."
+    },
+    {
+      "at": "829EE8",
+      "width": 3,
+      "bank": "82",
+      "target": "8281B2",
+      "use": "829EE7",
+      "meaning": "Right-facing signed acceleration path."
+    },
+    {
+      "at": "829EFB",
+      "width": 3,
+      "bank": "82",
+      "target": "828195",
+      "use": "829EFA",
+      "meaning": "Left-facing signed acceleration path."
+    },
+    {
+      "at": "829C49",
+      "width": 3,
+      "bank": "82",
+      "target": "828387",
+      "use": "829C48",
+      "meaning": "Out-of-range exit through common release."
+    },
+    {
+      "at": "829C4D",
+      "width": 3,
+      "bank": "84",
+      "target": "8490A0",
+      "use": "829C4C",
+      "meaning": "Query at the retained relative probe offsets."
+    },
+    {
+      "at": "829F1E",
+      "width": 3,
+      "bank": "84",
+      "target": "84A4AB",
+      "use": "829F1D",
+      "meaning": "Shared effect on countdown completion."
+    },
+    {
+      "at": "829F22",
+      "width": 3,
+      "bank": "82",
+      "target": "828387",
+      "use": "829F21",
+      "meaning": "Release before inspecting +$3E."
+    },
+    {
+      "at": "829F2E",
+      "width": 3,
+      "bank": "84",
+      "target": "84A37F",
+      "use": "829F2D",
+      "meaning": "Ordinary row-one reward request."
+    }
+  ],
+  "gaps": [
+    "The Intro comparison used USA Rev 1 at $82:9BD2. This listing checks USA 1.0 at $82:9BCB. No live capture, C# replay or timing comparison was run. Static placements do not prove camera admission or a free slot.",
+    "Native grading can write +$02 on a bare wheel, while X1SpikyControl.UpdateSlope guards the write with !Bare. The native bare handler ignores +$02, so this is a state-byte discrepancy without a demonstrated motion difference.",
+    "Native first dispatch can reach the $3F probe after initial terrain resolution. X1SpikyControl.Initialize grades the surface without that probe. Advance performs it before the host checks the viewport and weapons. The native weapon pass runs before retirement and the probe runs after it. Test simultaneous hazard, weapon and boundary cases, including an initial hazard. The existing hazard fixture first calls Advance.",
+    "For an exposed $01 update with contact but no floor, let u and v be incoming VX and upward VY in subpixels. Before collision and wrap, the two integrations give rightward-facing displacement (2u-5, -2v+192) or leftward-facing displacement (2u+5, -2v+576) in screen axes. Both use the same pre-update collision snapshot. Actual terrain can subsequently correct either position.",
+    "The retained speed recovery is asymmetric at equality. Reaching -384 on the left resets mode immediately, while reaching +384 on the right keeps recovery until a later undershoot. The word reset also clears +$3A. X1SpikyControl.Roll models the threshold asymmetry but does not explicitly clear its direction field there. New slope setup normally replaces the field.",
+    "The body calls the shared destruction service and requests drop row one only when permitted. No separate projectile or attached child is allocated by these instructions. The collision helpers, effect lifetime and drop success are outside this review."
+  ]
+}

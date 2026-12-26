@@ -1,0 +1,2737 @@
+{
+  "title": "Press Disposer projectile $1B and its four variants",
+  "summary": "Stage $0A record 128 places type 3 $5A, parameter 0, at (5856,1600). Its Press Disposer controllers request nozzle shots, cargo and the flood. Armed cargo requests a turret shot. These runtime slots use the $F8D8 pool, independent of stage ID $1B. The dispatch code uses bank $80, mirrored at $00. Absolute data offsets assume DBR $06 from $008036. Both slot passes enter the bridge with M8 X8. The main state, variant and action tables consume even byte offsets directly. Active control checks the core through $7FCD98, including for variants which store a different link at +$3E. For angle rows $18 to $1B the signed X,Y word pairs at $06:E1EE are (-512,0), (-496,124), (-457,228), (-409,307). Turret motion triples each component. Cargo applies $02D7C2 after its local action, including on that action scheduling release. The RNG path for unarmed cargo consumes two draws, the armed path one. The presence check at $13CFAD repeats the bit 0 test with unchanged A, so the path shown cannot select $7FCD94.",
+  "sources": [
+    "docs/bosses/X3.md",
+    "docs/bosses/encounters/X3-PressDisposer.md",
+    "XSharp.Bosses.X3/PressDisposerShot.cs",
+    "XSharp.Bosses.X3/PressDisposer.cs",
+    "XSharp.Bosses.X3/Controllers/PressDisposerControl.cs"
+  ],
+  "gaps": [
+    "Static analysis cannot establish exact runtime scheduling, pool occupancy or stale links. Compare full-pool flood failure, landing, a script marker held across updates and cargo during flooding with a trace.",
+    "XSharp PressDisposer.cs calls FinishFlood when allocation fails. The reviewed ROM path writes step $0A even on failure and polls $7FCD97 at $13C967. No recovery path has been verified. PressDisposerShot.cs consumes script events and kills flooded cargo directly, while $08D19E tests the live status byte and $08D409 increments Y when flooded.",
+    "PressDisposerShot.cs samples the generator once when choosing cargo. The unarmed ROM branch at $08D3C9 advances it again. Verify downstream random state and compare the $13CEE4 cargo check with no live cargo reference before treating either behavior as equivalent."
+  ],
+  "blocks": [
+    {
+      "at": "80DC59",
+      "count": 16,
+      "role": "Full pass.",
+      "m": 8,
+      "x": 8,
+      "notes": {
+        "80DC5B": "Eight slots from $1318.",
+        "80DC63": "Skip zero activity.",
+        "80DC65": "Snapshot and dispatch.",
+        "80DC6B": "Mode switch.",
+        "80DC70": "Advance by $40.",
+        "80DC76": "Stop before $1518."
+      }
+    },
+    {
+      "at": "80DC7B",
+      "count": 9,
+      "role": "Selective pass.",
+      "m": 8,
+      "x": 8,
+      "notes": {
+        "80DC85": "Skip empty.",
+        "80DC87": "Positive tests prior submission.",
+        "80DC89": "Negative skips snapshot."
+      }
+    },
+    {
+      "at": "80DC8E",
+      "count": 12,
+      "role": "Selective continuation.",
+      "m": 8,
+      "x": 8,
+      "notes": {
+        "80DC90": "Skip unless bit 7.",
+        "80DC92": "Resubmit.",
+        "80DC99": "Return to full pass on zero.",
+        "80DCA4": "Next slot."
+      }
+    },
+    {
+      "at": "80DCA9",
+      "count": 12,
+      "role": "Snapshot and dispatch.",
+      "m": 8,
+      "x": 8,
+      "notes": {
+        "80DCAD": "Save X.",
+        "80DCB1": "Save Y.",
+        "80DCB7": "Clear submission bit.",
+        "80DCBB": "Double ID.",
+        "80DCBD": "$1B selects offset $36."
+      }
+    },
+    {
+      "at": "80F9C0",
+      "count": 2,
+      "role": "Projectile bridge.",
+      "m": 8,
+      "x": 8,
+      "notes": {
+        "80F9C0": "Enter M8 X8.",
+        "80F9C4": "Return to slot loop."
+      }
+    },
+    {
+      "at": "08CEFD",
+      "count": 3,
+      "role": "Projectile entry.",
+      "m": 8,
+      "x": 8,
+      "notes": {
+        "08CEFD": "Read state.",
+        "08CEFF": "Six words with no local bounds check."
+      }
+    },
+    {
+      "at": "08CF0F",
+      "count": 11,
+      "role": "Common setup.",
+      "m": 8,
+      "x": 8,
+      "notes": {
+        "08CF11": "Activate.",
+        "08CF13": "Reset action.",
+        "08CF17": "Default selector 6.",
+        "08CF1B": "Preserve flags.",
+        "08CF1D": "Clear +$3B.",
+        "08CF21": "Select initializer by variant."
+      }
+    },
+    {
+      "at": "08CF2D",
+      "count": 16,
+      "role": "Nozzle setup.",
+      "m": 8,
+      "x": 8,
+      "notes": {
+        "08CF2F": "Damage 2.",
+        "08CF33": "Health 1.",
+        "08CF35": "Clear cooldown.",
+        "08CF39": "Receiver 1.",
+        "08CF40": "Store $D469.",
+        "08CF44": "Calculate speed.",
+        "08CF49": "Script 11.",
+        "08CF4D": "Select nozzle."
+      }
+    },
+    {
+      "at": "08CF50",
+      "count": 21,
+      "role": "Cargo setup.",
+      "m": 8,
+      "x": 8,
+      "notes": {
+        "08CF52": "Damage 4.",
+        "08CF56": "Health 16.",
+        "08CF5C": "Set bit 6.",
+        "08CF60": "Receiver 3.",
+        "08CF64": "Zero both speeds.",
+        "08CF6C": "Gravity $40.",
+        "08CF70": "Reset forced removal.",
+        "08CF72": "Pick variant.",
+        "08CF77": "Select cargo."
+      }
+    },
+    {
+      "at": "08CF7A",
+      "count": 26,
+      "role": "Flood setup.",
+      "m": 8,
+      "x": 8,
+      "notes": {
+        "08CF7E": "Damage and health 3.",
+        "08CF82": "Selector 4.",
+        "08CF86": "Set bit 6.",
+        "08CF8A": "Receiver 1.",
+        "08CF8E": "Seed two control bytes.",
+        "08CF9B": "Start at $0138.",
+        "08CF9F": "Mirror it.",
+        "08CFA5": "Descriptor $D47D.",
+        "08CFAB": "Script 15.",
+        "08CFAF": "Request linked effect.",
+        "08CFB4": "Select flood."
+      }
+    },
+    {
+      "at": "08CFB7",
+      "count": 34,
+      "role": "Turret shot setup.",
+      "m": 8,
+      "x": 8,
+      "notes": {
+        "08CFB9": "Damage 4.",
+        "08CFBF": "Health and cooldown 1.",
+        "08CFC3": "Selector 4.",
+        "08CFC7": "Receiver 1.",
+        "08CFC9": "Choose direction to player.",
+        "08CFCF": "Restrict to $18 through $1B.",
+        "08CFD3": "Four-byte stride.",
+        "08CFDE": "Triple table X component.",
+        "08CFE8": "Triple table Y component.",
+        "08CFED": "Descriptor $D491.",
+        "08CFF3": "Script 14.",
+        "08CFF9": "Select turret."
+      }
+    },
+    {
+      "at": "08CFFC",
+      "count": 12,
+      "role": "Timed response.",
+      "m": 8,
+      "x": 8,
+      "notes": {
+        "08CFFE": "Restore flag bits.",
+        "08D002": "Negative bypasses countdown.",
+        "08D004": "Zero wraps to $FF.",
+        "08D006": "While nonzero run active logic.",
+        "08D008": "Check extended camera bounds.",
+        "08D00C": "Carry set skips write.",
+        "08D010": "Force status 1 when inside.",
+        "08D012": "Shared response."
+      }
+    },
+    {
+      "at": "08D017",
+      "count": 5,
+      "role": "Resume.",
+      "m": 8,
+      "x": 8,
+      "notes": {
+        "08D019": "Restore bits.",
+        "08D01D": "Restore state 2.",
+        "08D01F": "Run it now."
+      }
+    },
+    {
+      "at": "08D021",
+      "count": 4,
+      "role": "Other response.",
+      "m": 8,
+      "x": 8,
+      "notes": {
+        "08D023": "Restore bits.",
+        "08D025": "Call shared handler."
+      }
+    },
+    {
+      "at": "08D02A",
+      "count": 16,
+      "role": "Check core and dispatch.",
+      "m": 8,
+      "x": 8,
+      "notes": {
+        "08D02C": "OR saved flags.",
+        "08D030": "Read global core slot.",
+        "08D03A": "Empty retires.",
+        "08D041": "Core state 4 retires.",
+        "08D043": "Narrow X.",
+        "08D045": "Submit before movement.",
+        "08D04B": "Run variant logic."
+      }
+    },
+    {
+      "at": "08D04F",
+      "count": 5,
+      "role": "Invalid core.",
+      "m": 8,
+      "x": 16,
+      "notes": {
+        "08D04F": "Narrow X.",
+        "08D053": "Schedule state 4.",
+        "08D055": "Clear substate for retirement."
+      }
+    },
+    {
+      "at": "08D060",
+      "count": 9,
+      "role": "Retirement with zero substate.",
+      "m": 8,
+      "x": 8,
+      "notes": {
+        "08D066": "Nonzero takes alternate path.",
+        "08D06C": "Only cargo runs special cleanup.",
+        "08D06E": "Clear cargo and request effects.",
+        "08D071": "Join slot clear."
+      }
+    },
+    {
+      "at": "08D073",
+      "count": 7,
+      "role": "Other retirement and common release.",
+      "m": 8,
+      "x": 8,
+      "notes": {
+        "08D077": "Only cargo resets the shared flag.",
+        "08D07B": "Clear it.",
+        "08D07F": "Clear slot words including +$2C."
+      }
+    },
+    {
+      "at": "08D084",
+      "count": 5,
+      "role": "Nozzle.",
+      "m": 8,
+      "x": 8,
+      "notes": {
+        "08D086": "Two actions.",
+        "08D089": "Advance script.",
+        "08D08D": "Test player even after scheduling removal."
+      }
+    },
+    {
+      "at": "08D096",
+      "count": 11,
+      "role": "In flight.",
+      "m": 8,
+      "x": 8,
+      "notes": {
+        "08D096": "Check terrain.",
+        "08D09E": "Bit 2 takes priority.",
+        "08D0A2": "Bit 1 clear keeps X speed.",
+        "08D0A6": "Stop X.",
+        "08D0AA": "Apply acceleration and move."
+      }
+    },
+    {
+      "at": "08D0AF",
+      "count": 5,
+      "role": "Floor hit.",
+      "m": 8,
+      "x": 8,
+      "notes": {
+        "08D0B1": "Hold for 120 updates.",
+        "08D0B5": "Switch to residue."
+      }
+    },
+    {
+      "at": "08D0B8",
+      "count": 7,
+      "role": "Residue.",
+      "m": 8,
+      "x": 8,
+      "notes": {
+        "08D0B8": "Update terrain.",
+        "08D0BC": "Count down.",
+        "08D0BE": "Nonzero may emit effects.",
+        "08D0C2": "Schedule removal.",
+        "08D0C4": "Use ordinary release."
+      }
+    },
+    {
+      "at": "08D0C7",
+      "count": 10,
+      "role": "Residue effects.",
+      "m": 8,
+      "x": 8,
+      "notes": {
+        "08D0CC": "Every sixteenth $09CC value.",
+        "08D0D3": "Use mask 7.",
+        "08D0D6": "Three independent requests."
+      }
+    },
+    {
+      "at": "08D0E0",
+      "count": 15,
+      "role": "Cargo.",
+      "m": 8,
+      "x": 8,
+      "notes": {
+        "08D0E6": "Failed submission retires.",
+        "08D0EA": "Forced removal byte bypasses motion.",
+        "08D0EE": "Run action.",
+        "08D0F1": "Accelerate and move even after action cleanup.",
+        "08D0F5": "Then scan weapons.",
+        "08D0F9": "Negative triggers cleanup.",
+        "08D0FB": "Zero returns.",
+        "08D0FF": "Positive clears flag bits 1 through 3."
+      }
+    },
+    {
+      "at": "08D102",
+      "count": 2,
+      "role": "Cargo removal request.",
+      "m": 8,
+      "x": 8,
+      "notes": {
+        "08D102": "Clear flag and issue effects."
+      }
+    },
+    {
+      "at": "08D106",
+      "count": 6,
+      "role": "Offscreen cargo.",
+      "m": 8,
+      "x": 8,
+      "notes": {
+        "08D108": "Set state 4.",
+        "08D10A": "Set substate 4.",
+        "08D10E": "Mark +$3B."
+      }
+    },
+    {
+      "at": "08D117",
+      "count": 20,
+      "role": "Falling cargo.",
+      "m": 8,
+      "x": 8,
+      "notes": {
+        "08D117": "Check vertical speed.",
+        "08D11A": "Check flood signal.",
+        "08D11D": "Terrain test.",
+        "08D125": "No floor skips transition.",
+        "08D129": "Stop vertical movement.",
+        "08D12D": "Disable gravity.",
+        "08D131": "Default to action 2.",
+        "08D135": "Positive or zero stays there.",
+        "08D139": "Armed waits 60.",
+        "08D13D": "Armed uses action 4.",
+        "08D13F": "Player contact."
+      }
+    },
+    {
+      "at": "08D144",
+      "count": 14,
+      "role": "Unarmed cargo.",
+      "m": 8,
+      "x": 8,
+      "notes": {
+        "08D152": "Test terrain before flooding.",
+        "08D146": "Seed flags.",
+        "08D148": "Check overlap.",
+        "08D150": "Flood skips terrain.",
+        "08D156": "Compare to camera plus 232.",
+        "08D159": "At or beyond limit request removal.",
+        "08D15B": "Flood adjustment.",
+        "08D162": "Bit 0 gates service.",
+        "08D164": "Conditional service."
+      }
+    },
+    {
+      "at": "08D169",
+      "count": 2,
+      "role": "Unarmed limit.",
+      "m": 8,
+      "x": 8,
+      "notes": {
+        "08D169": "Request cleanup."
+      }
+    },
+    {
+      "at": "08D16D",
+      "count": 16,
+      "role": "Armed cargo.",
+      "m": 8,
+      "x": 8,
+      "notes": {
+        "08D176": "Test terrain before flooding.",
+        "08D16D": "Flood adjustment first.",
+        "08D174": "Flood skips boundary and firing checks.",
+        "08D17A": "Test horizontal limit.",
+        "08D17D": "At or beyond limit request removal.",
+        "08D183": "Low seven bits zero count down.",
+        "08D187": "One inspects firing marker.",
+        "08D18B": "Otherwise clear low bits.",
+        "08D18F": "Reload 60 and return early."
+      }
+    },
+    {
+      "at": "08D192",
+      "count": 5,
+      "role": "Cooldown.",
+      "m": 8,
+      "x": 8,
+      "notes": {
+        "08D194": "Nonzero still updates contact and script.",
+        "08D198": "Select script 5.",
+        "08D19C": "Increment phase."
+      }
+    },
+    {
+      "at": "08D19E",
+      "count": 6,
+      "role": "Firing.",
+      "m": 8,
+      "x": 8,
+      "notes": {
+        "08D1A0": "Negative ends cycle.",
+        "08D1A4": "Only value 1 requests a shot.",
+        "08D1A6": "No local one-shot latch.",
+        "08D1A9": "Continue regardless of success."
+      }
+    },
+    {
+      "at": "08D1AB",
+      "count": 6,
+      "role": "End firing and common tail.",
+      "m": 8,
+      "x": 8,
+      "notes": {
+        "08D1AD": "Restore script 4.",
+        "08D1B1": "Increment phase.",
+        "08D1B3": "Contact.",
+        "08D1B7": "Advance."
+      }
+    },
+    {
+      "at": "08D1BC",
+      "count": 2,
+      "role": "Armed limit.",
+      "m": 8,
+      "x": 8,
+      "notes": {
+        "08D1BC": "Request cleanup."
+      }
+    },
+    {
+      "at": "08D1C0",
+      "count": 5,
+      "role": "Flood.",
+      "m": 8,
+      "x": 8,
+      "notes": {
+        "08D1C2": "Four actions.",
+        "08D1C5": "Contact precedes animation.",
+        "08D1C9": "Advance even in stationary phase."
+      }
+    },
+    {
+      "at": "08D1D6",
+      "count": 17,
+      "role": "Wait for script 15.",
+      "m": 8,
+      "x": 8,
+      "notes": {
+        "08D1D8": "Nonnegative waits.",
+        "08D1DC": "Start script 16.",
+        "08D1E2": "Load 96.",
+        "08D1E6": "Set both control bytes.",
+        "08D1EE": "Enter pour.",
+        "08D1F9": "Request effect variant 1."
+      }
+    },
+    {
+      "at": "08D1FD",
+      "count": 10,
+      "role": "Pour.",
+      "m": 8,
+      "x": 8,
+      "notes": {
+        "08D1FD": "Update scroll.",
+        "08D202": "Request cue.",
+        "08D206": "Count down.",
+        "08D208": "Nonzero keeps pouring.",
+        "08D20C": "Start script 17.",
+        "08D212": "Enter finish wait."
+      }
+    },
+    {
+      "at": "08D215",
+      "count": 23,
+      "role": "Finish.",
+      "m": 8,
+      "x": 8,
+      "notes": {
+        "08D217": "Nonnegative waits.",
+        "08D21B": "Publish flood completion.",
+        "08D221": "Selector $0C.",
+        "08D22C": "Camera X plus 128.",
+        "08D235": "Camera Y plus 184.",
+        "08D23A": "Wide descriptor $D49B.",
+        "08D240": "Set marker.",
+        "08D244": "Enter stationary action."
+      }
+    },
+    {
+      "at": "08D247",
+      "count": 1,
+      "role": "Stationary flood.",
+      "m": 8,
+      "x": 8,
+      "notes": {
+        "08D247": "Return to common tail."
+      }
+    },
+    {
+      "at": "08D248",
+      "count": 6,
+      "role": "Turret shot.",
+      "m": 8,
+      "x": 8,
+      "notes": {
+        "08D248": "Move first.",
+        "08D24E": "Test earlier submission status.",
+        "08D250": "Check player.",
+        "08D254": "Submit new position."
+      }
+    },
+    {
+      "at": "08D259",
+      "count": 6,
+      "role": "Turret exit.",
+      "m": 8,
+      "x": 8,
+      "notes": {
+        "08D25B": "Schedule removal.",
+        "08D25D": "Use ordinary path.",
+        "08D261": "Set marker."
+      }
+    },
+    {
+      "at": "08D264",
+      "count": 18,
+      "role": "Nozzle speed.",
+      "m": 8,
+      "x": 8,
+      "notes": {
+        "08D266": "Set gravity $40.",
+        "08D271": "Subtract player X.",
+        "08D276": "Multiply word by eight.",
+        "08D277": "Keep negative values.",
+        "08D27C": "Negate nonnegative values.",
+        "08D27D": "Store speed.",
+        "08D27F": "Reset Y speed."
+      }
+    },
+    {
+      "at": "08D284",
+      "count": 10,
+      "role": "Cargo speed check.",
+      "m": 8,
+      "x": 8,
+      "notes": {
+        "08D28B": "Negative subtraction result skips change.",
+        "08D290": "At threshold write $FD00.",
+        "08D294": "Stop gravity.",
+        "08D296": "Taken branch enters with M16, fallthrough M8."
+      }
+    },
+    {
+      "at": "08D3AD",
+      "count": 9,
+      "role": "Cargo cleanup.",
+      "m": 8,
+      "x": 8,
+      "notes": {
+        "08D3AF": "Clear cargo flag.",
+        "08D3B5": "Set state 4.",
+        "08D3B7": "Ordinary release.",
+        "08D3BB": "Set marker.",
+        "08D3BD": "Request effects."
+      }
+    },
+    {
+      "at": "08D3C1",
+      "count": 14,
+      "role": "Random cargo choice.",
+      "m": 8,
+      "x": 8,
+      "notes": {
+        "08D3C1": "Sample once.",
+        "08D3C7": "Low bit zero arms cargo.",
+        "08D3C9": "Other case consumes another sample.",
+        "08D3CF": "OR two high bits into flags.",
+        "08D3D1": "Unarmed.",
+        "08D3D5": "Script 6.",
+        "08D3DE": "Descriptor $D473."
+      }
+    },
+    {
+      "at": "08D3E3",
+      "count": 11,
+      "role": "Armed choice.",
+      "m": 8,
+      "x": 8,
+      "notes": {
+        "08D3E5": "Clear bit 6.",
+        "08D3E9": "Arm high bit.",
+        "08D3ED": "Script 4.",
+        "08D3F6": "Descriptor $D487."
+      }
+    },
+    {
+      "at": "08D3FB",
+      "count": 7,
+      "role": "Horizontal check.",
+      "m": 8,
+      "x": 8,
+      "notes": {
+        "08D400": "Subtract camera X.",
+        "08D403": "Return N from comparison with $E8."
+      }
+    },
+    {
+      "at": "08D409",
+      "count": 14,
+      "role": "Flood adjustment.",
+      "m": 8,
+      "x": 8,
+      "notes": {
+        "08D40D": "No flood skips it.",
+        "08D411": "Increment integer Y.",
+        "08D416": "Use mask 15.",
+        "08D420": "Every sixteenth $09CB value.",
+        "08D422": "Three effect requests."
+      }
+    },
+    {
+      "at": "08D42C",
+      "count": 9,
+      "role": "Flood scroll.",
+      "m": 8,
+      "x": 8,
+      "notes": {
+        "08D432": "Compare to $0150.",
+        "08D435": "Stop increasing at limit.",
+        "08D438": "Increment for first 24 of 96 updates.",
+        "08D43C": "Mirror new value."
+      }
+    },
+    {
+      "at": "08D442",
+      "count": 16,
+      "role": "Flood effect condition.",
+      "m": 8,
+      "x": 8,
+      "notes": {
+        "08D446": "Require flood.",
+        "08D450": "Add eight to Y low byte in word mode.",
+        "08D458": "Below $B0 skips request.",
+        "08D463": "Request variant 0."
+      }
+    },
+    {
+      "at": "08D34B",
+      "count": 26,
+      "role": "Request turret shot from cargo.",
+      "m": 8,
+      "x": 8,
+      "notes": {
+        "08D34D": "Allocate in same pool.",
+        "08D351": "Full skips shot and cue.",
+        "08D358": "ID $1B.",
+        "08D367": "Use saved flags.",
+        "08D36C": "Variant 6.",
+        "08D377": "X minus eight.",
+        "08D37C": "Same Y.",
+        "08D383": "Cue on success.",
+        "08D387": "Failure enters X16, success X8."
+      }
+    },
+    {
+      "at": "08D38A",
+      "count": 13,
+      "role": "Cargo effect requests.",
+      "m": 8,
+      "x": 8,
+      "notes": {
+        "08D38C": "Selector 2.",
+        "08D396": "Request $2B subcode 7.",
+        "08D39C": "Request 8.",
+        "08D3A2": "Request 9.",
+        "08D3A8": "Request 10. Failures unchecked."
+      }
+    },
+    {
+      "at": "08D299",
+      "count": 39,
+      "role": "Small effects.",
+      "m": 8,
+      "x": 8,
+      "notes": {
+        "08D299": "Save entry width.",
+        "08D29C": "Allocate in $1818 pool.",
+        "08D2A0": "Failure goes to PLP with X16.",
+        "08D2A7": "ID $10.",
+        "08D2C9": "Advance generator.",
+        "08D2D2": "Mask low byte.",
+        "08D2D8": "Offset X.",
+        "08D2E3": "Set upward speed.",
+        "08D2EB": "Temporarily select effect direct page.",
+        "08D2F0": "Start script 0.",
+        "08D2F4": "Restore caller direct page.",
+        "08D2F5": "Restore widths."
+      }
+    },
+    {
+      "at": "08D2F6",
+      "count": 1,
+      "role": "After PLP.",
+      "m": 8,
+      "x": 8,
+      "notes": {
+        "08D2F6": "Return."
+      }
+    },
+    {
+      "at": "08D2F7",
+      "count": 36,
+      "role": "Flood effect.",
+      "m": 8,
+      "x": 8,
+      "notes": {
+        "08D2F9": "Allocate in $1818 pool.",
+        "08D2FD": "Full skips cue.",
+        "08D304": "ID $2F.",
+        "08D317": "Copy Y argument.",
+        "08D31A": "Per-variant byte.",
+        "08D326": "Double index for X offsets.",
+        "08D32B": "Subtract word.",
+        "08D339": "Camera Y plus 176.",
+        "08D33D": "Parent link.",
+        "08D344": "Cue on success.",
+        "08D348": "Failure enters X16, success X8."
+      }
+    },
+    {
+      "at": "08D467",
+      "count": 25,
+      "role": "Flood setup effect.",
+      "m": 8,
+      "x": 8,
+      "notes": {
+        "08D469": "Allocate in $1818 pool.",
+        "08D46D": "Failure joins SEP with M8. Success arrives with M16.",
+        "08D474": "ID $16.",
+        "08D488": "Subcode $14.",
+        "08D498": "Y plus 58.",
+        "08D49C": "Parent link."
+      }
+    },
+    {
+      "at": "02D8DE",
+      "count": 13,
+      "role": "Projectile allocator.",
+      "m": 8,
+      "x": 8,
+      "notes": {
+        "02D8E0": "First slot.",
+        "02D8E6": "Zero activity and state word qualifies.",
+        "02D8EA": "Advance $40.",
+        "02D8F1": "Search eight slots.",
+        "02D8F5": "Full returns A 1 with Z clear and X16."
+      }
+    },
+    {
+      "at": "02D8F8",
+      "count": 5,
+      "role": "Allocator success.",
+      "m": 16,
+      "x": 16,
+      "notes": {
+        "02D8FA": "Default receiver.",
+        "02D8FF": "Return M8 X16 and set Z."
+      }
+    },
+    {
+      "at": "80DD20",
+      "count": 4,
+      "role": "Enemy dispatcher.",
+      "m": 8,
+      "x": 8,
+      "notes": {
+        "80DD24": "ID $5A selects parent."
+      }
+    },
+    {
+      "at": "80FCC9",
+      "count": 2,
+      "role": "Core bridge.",
+      "m": 8,
+      "x": 8,
+      "notes": {
+        "80FCC9": "Enter Press Disposer."
+      }
+    },
+    {
+      "at": "13C5FD",
+      "count": 3,
+      "role": "Owner state.",
+      "m": 8,
+      "x": 8,
+      "notes": {
+        "13C5FF": "State 0 initializes and 2 updates."
+      }
+    },
+    {
+      "at": "13C60F",
+      "count": 3,
+      "role": "Owner setup.",
+      "m": 8,
+      "x": 8,
+      "notes": {
+        "13C611": "Offset 2 publishes core."
+      }
+    },
+    {
+      "at": "13C65B",
+      "count": 36,
+      "role": "Core reference.",
+      "m": 8,
+      "x": 8,
+      "notes": {
+        "13C65F": "Clear health.",
+        "13C674": "Word A and clear carry.",
+        "13C67C": "Position at camera X plus 208.",
+        "13C685": "Camera Y plus 64.",
+        "13C693": "Capture direct page.",
+        "13C697": "Publish to all projectiles.",
+        "13C69B": "Resume byte A.",
+        "13C6A3": "Initialize cargo byte.",
+        "13C6A9": "Start 30 ticks."
+      }
+    },
+    {
+      "at": "13C7C5",
+      "count": 3,
+      "role": "Owner action.",
+      "m": 8,
+      "x": 8,
+      "notes": {
+        "13C7C7": "Core, nozzle and dispenser have separate paths."
+      }
+    },
+    {
+      "at": "13C7D5",
+      "count": 5,
+      "role": "Core step.",
+      "m": 8,
+      "x": 8,
+      "notes": {
+        "13C7D9": "Restore or mask owner flags.",
+        "13C7D5": "Common setup.",
+        "13C7DD": "Core control helper.",
+        "13C7E2": "Step 4 handles descent."
+      }
+    },
+    {
+      "at": "13C8DC",
+      "count": 27,
+      "role": "Descent.",
+      "m": 8,
+      "x": 8,
+      "notes": {
+        "13C8E8": "Request cue.",
+        "13C8EE": "Request shake.",
+        "13C8DF": "Check cargo overlap condition.",
+        "13C8E4": "Nonzero continues movement.",
+        "13C8F7": "Publish position.",
+        "13C905": "Set Y.",
+        "13C90D": "Already flooded skips request.",
+        "13C913": "Nonzero destruction flag requests flood.",
+        "13C91B": "Otherwise wait 120."
+      }
+    },
+    {
+      "at": "13C91E",
+      "count": 2,
+      "role": "Still descending.",
+      "m": 8,
+      "x": 8,
+      "notes": {
+        "13C91E": "Move."
+      }
+    },
+    {
+      "at": "13C922",
+      "count": 4,
+      "role": "Request flood.",
+      "m": 8,
+      "x": 8,
+      "notes": {
+        "13C922": "Attempt allocation.",
+        "13C927": "Enter wait even on failure."
+      }
+    },
+    {
+      "at": "13C967",
+      "count": 9,
+      "role": "Wait for flood.",
+      "m": 8,
+      "x": 8,
+      "notes": {
+        "13C96B": "Zero keeps waiting.",
+        "13C96F": "Reload 50.",
+        "13C973": "Issue control request.",
+        "13C978": "Advance."
+      }
+    },
+    {
+      "at": "13C994",
+      "count": 9,
+      "role": "Nozzle step.",
+      "m": 8,
+      "x": 8,
+      "notes": {
+        "13C996": "Step 4 fires.",
+        "13C999": "Submit, possibly with X16 after a full pool.",
+        "13C99D": "Scan weapons.",
+        "13C9A1": "Negative schedules a break.",
+        "13C9A3": "Zero returns.",
+        "13C9A7": "Positive clears flag bits."
+      }
+    },
+    {
+      "at": "13CA25",
+      "count": 7,
+      "role": "Fire gate.",
+      "m": 8,
+      "x": 8,
+      "notes": {
+        "13CA25": "Move.",
+        "13CA2B": "Wait for expiry.",
+        "13CA2D": "Attempt nozzle shot.",
+        "13CA32": "Advance even on failure."
+      }
+    },
+    {
+      "at": "13CC65",
+      "count": 5,
+      "role": "Dispenser step.",
+      "m": 8,
+      "x": 16,
+      "notes": {
+        "13CC6C": "Submit with X16 on an allocation miss or X8 on ordinary paths.",
+        "13CC65": "Narrow index.",
+        "13CC69": "Step 2 checks cargo."
+      }
+    },
+    {
+      "at": "13CC8E",
+      "count": 11,
+      "role": "Drop gate.",
+      "m": 8,
+      "x": 8,
+      "notes": {
+        "13CC90": "Wait for expiry.",
+        "13CC94": "Prior drop skips request.",
+        "13CC96": "Test availability.",
+        "13CC99": "Busy skips request.",
+        "13CC9B": "Try cargo.",
+        "13CCA0": "Reload 30 even on failure.",
+        "13CCA2": "Mark attempt."
+      }
+    },
+    {
+      "at": "13CCA5",
+      "count": 4,
+      "role": "Skip drop.",
+      "m": 8,
+      "x": 8,
+      "notes": {
+        "13CCA7": "Wait 120.",
+        "13CCA9": "Restart."
+      }
+    },
+    {
+      "at": "13CCAC",
+      "count": 6,
+      "role": "Dispenser waiting.",
+      "m": 8,
+      "x": 8,
+      "notes": {
+        "13CCAC": "Timer still running.",
+        "13CCB3": "Toggle low X bit."
+      }
+    },
+    {
+      "at": "13CD51",
+      "count": 4,
+      "role": "Cargo precondition.",
+      "m": 8,
+      "x": 8,
+      "notes": {
+        "13CD55": "Clear permits request.",
+        "13CD5B": "Destroyed nozzle without flood suppresses it."
+      }
+    },
+    {
+      "at": "13CD5D",
+      "count": 1,
+      "role": "Cargo allocator call.",
+      "m": 8,
+      "x": 8,
+      "notes": {
+        "13CD5D": "Returns M8 X16."
+      }
+    },
+    {
+      "at": "13CD61",
+      "count": 36,
+      "role": "Cargo creation.",
+      "m": 8,
+      "x": 16,
+      "notes": {
+        "13CD61": "Full skips all writes.",
+        "13CD6A": "Install $1B.",
+        "13CD7D": "Combine flags and clear bit 4.",
+        "13CD82": "Variant 2.",
+        "13CD89": "Copy X.",
+        "13CD8E": "Copy Y.",
+        "13CD92": "Store dispenser link.",
+        "13CD9E": "Set cargo bit 0.",
+        "13CDA7": "Set marker 1.",
+        "13CDAD": "Publish slot address."
+      }
+    },
+    {
+      "at": "13CDCF",
+      "count": 1,
+      "role": "Shared cargo failure return.",
+      "m": 8,
+      "x": 16,
+      "notes": {
+        "13CDCF": "Early gate may enter X8, allocator failure X16."
+      }
+    },
+    {
+      "at": "13CDD0",
+      "count": 1,
+      "role": "Nozzle allocator call.",
+      "m": 8,
+      "x": 8,
+      "notes": {
+        "13CDD0": "Returns M8 X16."
+      }
+    },
+    {
+      "at": "13CDD4",
+      "count": 27,
+      "role": "Nozzle creation.",
+      "m": 8,
+      "x": 16,
+      "notes": {
+        "13CDD4": "Failure reaches RTS with X16.",
+        "13CDDD": "ID $1B.",
+        "13CDEE": "Flags plus two.",
+        "13CDF1": "Variant 0.",
+        "13CDFC": "X minus eight.",
+        "13CE05": "Store nozzle link.",
+        "13CE0C": "Cue on success."
+      }
+    },
+    {
+      "at": "13CE11",
+      "count": 1,
+      "role": "Flood allocator call.",
+      "m": 8,
+      "x": 8,
+      "notes": {
+        "13CE11": "Returns M8 X16."
+      }
+    },
+    {
+      "at": "13CE15",
+      "count": 25,
+      "role": "Flood creation.",
+      "m": 8,
+      "x": 16,
+      "notes": {
+        "13CE15": "Failure reaches RTS with X16.",
+        "13CE1E": "ID $1B.",
+        "13CE36": "Variant 4.",
+        "13CE3E": "X 5813.",
+        "13CE44": "Y 1684.",
+        "13CE48": "Store owner."
+      }
+    },
+    {
+      "at": "13D13B",
+      "count": 17,
+      "role": "Core signals cargo removal.",
+      "m": 8,
+      "x": 8,
+      "notes": {
+        "13D13F": "Zero skips check.",
+        "13D14B": "Require core Y low at least 112.",
+        "13D14F": "Read published cargo slot.",
+        "13D15D": "Require cargo X low at least 200.",
+        "13D15F": "Increment word starting at +$37.",
+        "13D162": "Restore bytes for all entries."
+      }
+    },
+    {
+      "at": "13C6DF",
+      "count": 3,
+      "role": "Release initial lock.",
+      "m": 8,
+      "x": 8,
+      "notes": {
+        "13C6E1": "Clear cargo flag."
+      }
+    },
+    {
+      "at": "13C70A",
+      "count": 4,
+      "role": "Reset flood gates.",
+      "m": 8,
+      "x": 8,
+      "notes": {
+        "13C70C": "Clear nozzle destruction.",
+        "13C710": "Clear flood completion."
+      }
+    },
+    {
+      "at": "13C97B",
+      "count": 11,
+      "role": "Nozzle tests owner.",
+      "m": 8,
+      "x": 8,
+      "notes": {
+        "13C97F": "Apply owner vertical delta.",
+        "13C984": "Read core link.",
+        "13C989": "Inactive retires.",
+        "13C990": "State 4 retires.",
+        "13C992": "Narrow index."
+      }
+    },
+    {
+      "at": "13C9AA",
+      "count": 3,
+      "role": "Nozzle owner gone.",
+      "m": 8,
+      "x": 16,
+      "notes": {
+        "13C9AA": "Narrow X.",
+        "13C9AC": "Schedule release."
+      }
+    },
+    {
+      "at": "13C9B0",
+      "count": 5,
+      "role": "Nozzle destruction timer.",
+      "m": 8,
+      "x": 8,
+      "notes": {
+        "13C9B2": "Set 32.",
+        "13C9B6": "Select breaking."
+      }
+    },
+    {
+      "at": "13CC4F",
+      "count": 10,
+      "role": "Dispenser owner check.",
+      "m": 8,
+      "x": 8,
+      "notes": {
+        "13CC51": "Read core link.",
+        "13CC56": "Inactive retires.",
+        "13CC5D": "Continue if state differs from 4.",
+        "13CC61": "Schedule release."
+      }
+    },
+    {
+      "at": "13CEB7",
+      "count": 7,
+      "role": "Attachment release.",
+      "m": 8,
+      "x": 8,
+      "notes": {
+        "13CEB9": "Set state 4.",
+        "13CEBB": "Reset substate.",
+        "13CEC1": "Select release step."
+      }
+    },
+    {
+      "at": "13CFAD",
+      "count": 10,
+      "role": "Cargo admission result.",
+      "m": 8,
+      "x": 8,
+      "notes": {
+        "13CFB1": "Empty allows creation.",
+        "13CFB5": "Bit 0 blocks creation.",
+        "13CFB7": "Repeat same test.",
+        "13CFBB": "REP changes widths but preserves Z, so this edge is dead from $13CFAD.",
+        "13CFBD": "Read slot through $7FCD92.",
+        "13CFC2": "Compare distance."
+      }
+    },
+    {
+      "at": "13CFC4",
+      "count": 14,
+      "role": "Alternate slot word and shared comparison.",
+      "m": 16,
+      "x": 16,
+      "notes": {
+        "13CFC4": "Alternate word on the untaken branch.",
+        "13CFC9": "Read cargo X.",
+        "13CFCF": "Subtract dispenser X.",
+        "13CFD1": "Nonnegative is already absolute.",
+        "13CFD7": "Check distance 36.",
+        "13CFDA": "Below threshold blocks creation.",
+        "13CFDC": "Early zero entry M8 or ordinary fallthrough M16.",
+        "13CFDE": "A zero permits a drop."
+      }
+    },
+    {
+      "at": "13CFE1",
+      "count": 3,
+      "role": "Reject.",
+      "m": 16,
+      "x": 8,
+      "notes": {
+        "13CFE1": "Early status branch arrives with M8.",
+        "13CFE3": "A one suppresses a drop."
+      }
+    },
+    {
+      "at": "13CECA",
+      "count": 11,
+      "role": "Nozzle signal.",
+      "m": 8,
+      "x": 8,
+      "notes": {
+        "13CED2": "Modes 5 and 6 bypass this path.",
+        "13CEDA": "Only mode 3 sets it.",
+        "13CEDE": "Mark destruction."
+      }
+    },
+    {
+      "at": "13CEE4",
+      "count": 14,
+      "role": "Check core trigger.",
+      "m": 8,
+      "x": 8,
+      "notes": {
+        "13CEE8": "Destruction signal selects request 4.",
+        "13CEF2": "At X $16D0 check player Y.",
+        "13CEF6": "Otherwise load cargo slot without testing the presence byte here.",
+        "13CF03": "Cargo X at least $16C0 passes.",
+        "13CF05": "Otherwise reject."
+      }
+    },
+    {
+      "at": "13CF07",
+      "count": 4,
+      "role": "Player trigger.",
+      "m": 16,
+      "x": 8,
+      "notes": {
+        "13CF0D": "Require Y at least $0680."
+      }
+    },
+    {
+      "at": "13CF11",
+      "count": 17,
+      "role": "Resolve current mode.",
+      "m": 16,
+      "x": 8,
+      "notes": {
+        "13CF11": "Narrow A.",
+        "13CF19": "Mode 1 requests 6.",
+        "13CF1D": "Mode 6 returns zero.",
+        "13CF23": "Completed flood skips second mode test.",
+        "13CF2B": "Mode 2 requests 5.",
+        "13CF2F": "Mode 5 returns zero.",
+        "13CF33": "Set mode 4.",
+        "13CF37": "Return one."
+      }
+    },
+    {
+      "at": "13CF3A",
+      "count": 3,
+      "role": "Request mode 6.",
+      "m": 8,
+      "x": 8,
+      "notes": {
+        "13CF3C": "Set shared mode."
+      }
+    },
+    {
+      "at": "13CF42",
+      "count": 5,
+      "role": "Request mode 5 or return zero.",
+      "m": 8,
+      "x": 8,
+      "notes": {
+        "13CF44": "Set shared mode.",
+        "13CF48": "Both M16 and M8 paths converge at SEP.",
+        "13CF4A": "Zero rejects."
+      }
+    }
+  ],
+  "fields": [
+    {
+      "base": "Projectile",
+      "offset": "+$00",
+      "size": 1,
+      "meaning": "Activity. Cargo and flood set bit 6.",
+      "refs": [
+        "80DC61",
+        "80DC83",
+        "08CF5C",
+        "08CF86"
+      ]
+    },
+    {
+      "base": "Projectile",
+      "offset": "+$01",
+      "size": 1,
+      "meaning": "Even main state including 4 for deferred removal.",
+      "refs": [
+        "08CEFD",
+        "08CF11",
+        "08D053"
+      ]
+    },
+    {
+      "base": "Projectile",
+      "offset": "+$02",
+      "size": 1,
+      "meaning": "Variant handler offset during activity. Zero on owner loss selects special retirement.",
+      "refs": [
+        "08CF4D",
+        "08CF77",
+        "08CFB4",
+        "08CFF9",
+        "08D049",
+        "08D055",
+        "08D064"
+      ]
+    },
+    {
+      "base": "Projectile",
+      "offset": "+$03",
+      "size": 1,
+      "meaning": "Action offset local to the selected handler.",
+      "refs": [
+        "08CF13",
+        "08D084",
+        "08D0EC",
+        "08D1C0"
+      ]
+    },
+    {
+      "base": "Projectile",
+      "offset": "+$0A",
+      "size": 1,
+      "meaning": "Pool ID doubled by dispatcher.",
+      "refs": [
+        "80DCB9",
+        "08D358",
+        "13CD6A",
+        "13CDDD",
+        "13CE1E"
+      ]
+    },
+    {
+      "base": "Projectile",
+      "offset": "+$0B",
+      "size": 1,
+      "meaning": "Unscaled creation variant retained through retirement.",
+      "refs": [
+        "08CF1F",
+        "08D068",
+        "08D073",
+        "08D36C",
+        "13CD82",
+        "13CDF1",
+        "13CE36"
+      ]
+    },
+    {
+      "base": "Projectile",
+      "offset": "+$0E",
+      "size": 1,
+      "meaning": "Submission status with previous bit 7 used by the selective pass.",
+      "refs": [
+        "80DC8E",
+        "80DCB7",
+        "08D010"
+      ]
+    },
+    {
+      "base": "Projectile",
+      "offset": "+$10",
+      "size": 1,
+      "meaning": "Saved flag mask ORed into +$11.",
+      "refs": [
+        "08CF1B",
+        "08CFFC",
+        "08D02A"
+      ]
+    },
+    {
+      "base": "Projectile",
+      "offset": "+$11",
+      "size": 1,
+      "meaning": "Current flags inherited at creation.",
+      "refs": [
+        "08CF19",
+        "08D02C"
+      ]
+    },
+    {
+      "base": "Projectile",
+      "offset": "+$12",
+      "size": 1,
+      "meaning": "Submission selector 6 or 4 initially.",
+      "refs": [
+        "08CF17",
+        "08CF82",
+        "08CFC3",
+        "08D221"
+      ]
+    },
+    {
+      "base": "Projectile",
+      "offset": "+$20",
+      "size": 2,
+      "meaning": "Collision descriptor offset in assumed bank $06.",
+      "refs": [
+        "08CF40",
+        "08CFA5",
+        "08CFED",
+        "08D3DE",
+        "08D3F6",
+        "08D23A"
+      ]
+    },
+    {
+      "base": "Projectile",
+      "offset": "+$22",
+      "size": 4,
+      "meaning": "Two old integer position words updated only on normal dispatch.",
+      "refs": [
+        "80DCAD",
+        "80DCB1"
+      ]
+    },
+    {
+      "base": "Projectile",
+      "offset": "+$26",
+      "size": 1,
+      "meaning": "Contact damage 2, 4, 3 or 4 by variant.",
+      "refs": [
+        "08CF2F",
+        "08CF52",
+        "08CF7C",
+        "08CFB9"
+      ]
+    },
+    {
+      "base": "Projectile",
+      "offset": "+$27",
+      "size": 1,
+      "meaning": "Initial health 1, 16, 3 or 1.",
+      "refs": [
+        "08CF33",
+        "08CF56",
+        "08CF7E",
+        "08CFBD"
+      ]
+    },
+    {
+      "base": "Projectile",
+      "offset": "+$28",
+      "size": 1,
+      "meaning": "Receiver selector 1 except cargo 3.",
+      "refs": [
+        "08CF39",
+        "08CF60",
+        "08CF8A",
+        "08CFC7"
+      ]
+    },
+    {
+      "base": "Projectile",
+      "offset": "+$30",
+      "size": 1,
+      "meaning": "Cooldown also decremented in state 6.",
+      "refs": [
+        "08CF35",
+        "08CF58",
+        "08CFBF",
+        "08D004"
+      ]
+    },
+    {
+      "base": "Projectile",
+      "offset": "+$33",
+      "size": 1,
+      "meaning": "Negative bypasses state 6 countdown.",
+      "refs": [
+        "08D000"
+      ]
+    },
+    {
+      "base": "WRAM",
+      "offset": "$7FCD98",
+      "size": 2,
+      "meaning": "Core direct page used to test activity and state.",
+      "refs": [
+        "08D030",
+        "08D037",
+        "08D03C",
+        "13C697"
+      ]
+    },
+    {
+      "base": "Projectile",
+      "offset": "+$0F",
+      "size": 1,
+      "meaning": "Script status. Negative completes a phase. Armed cargo tests exact value 1.",
+      "refs": [
+        "08D19E",
+        "08D1D6",
+        "08D215"
+      ]
+    },
+    {
+      "base": "Projectile",
+      "offset": "+$1A",
+      "size": 2,
+      "meaning": "Signed 8.8 X speed. Nozzle aims left by eight subpixels per pixel of distance within the room.",
+      "refs": [
+        "08D27D",
+        "08D0A6",
+        "08CFDE"
+      ]
+    },
+    {
+      "base": "Projectile",
+      "offset": "+$1C",
+      "size": 2,
+      "meaning": "Signed vertical speed. Falling cargo can replace it with $FD00.",
+      "refs": [
+        "08D27F",
+        "08D290",
+        "08CFE8"
+      ]
+    },
+    {
+      "base": "Projectile",
+      "offset": "+$1E",
+      "size": 2,
+      "meaning": "Vertical and horizontal acceleration bytes.",
+      "refs": [
+        "08D266",
+        "08D268",
+        "08CF6C",
+        "08CF6E"
+      ]
+    },
+    {
+      "base": "Projectile",
+      "offset": "+$2B",
+      "size": 1,
+      "meaning": "Terrain flags. Bit 2 indicates floor and bit 1 stops nozzle X.",
+      "refs": [
+        "08D09A",
+        "08D121"
+      ]
+    },
+    {
+      "base": "Projectile",
+      "offset": "+$34",
+      "size": 1,
+      "meaning": "Countdown reused for residue 120, armed reload 60 and pour 96.",
+      "refs": [
+        "08D0B1",
+        "08D139",
+        "08D1E2"
+      ]
+    },
+    {
+      "base": "Projectile",
+      "offset": "+$36",
+      "size": 1,
+      "meaning": "Bit 7 marks armed cargo. Low seven bits sequence wait, fire and reload.",
+      "refs": [
+        "08D3D1",
+        "08D3E9",
+        "08D17F",
+        "08D1B1"
+      ]
+    },
+    {
+      "base": "Projectile",
+      "offset": "+$37",
+      "size": 1,
+      "meaning": "Nonzero forces cargo cleanup before motion.",
+      "refs": [
+        "08CF70",
+        "08D0E8",
+        "13D15F"
+      ]
+    },
+    {
+      "base": "Projectile",
+      "offset": "+$3B",
+      "size": 1,
+      "meaning": "Marker set to 2 for selected exits and final flood.",
+      "refs": [
+        "08CF1D",
+        "08D10E",
+        "08D240",
+        "08D261"
+      ]
+    },
+    {
+      "base": "WRAM",
+      "offset": "$7FCD91",
+      "size": 1,
+      "meaning": "Cargo presence flag cleared by cleanup.",
+      "refs": [
+        "08D07B",
+        "08D3AF",
+        "13CD9E",
+        "13C6A3",
+        "13C6E1",
+        "13CFAD"
+      ]
+    },
+    {
+      "base": "WRAM",
+      "offset": "$7FCD97",
+      "size": 1,
+      "meaning": "Flood completion changes cargo handling.",
+      "refs": [
+        "08D21B",
+        "08D170",
+        "08D409",
+        "13CD57",
+        "13C909",
+        "13C967",
+        "13C710"
+      ]
+    },
+    {
+      "base": "WRAM",
+      "offset": "$7FCD9A",
+      "size": 2,
+      "meaning": "Flood scroll mirrored to $00BF.",
+      "refs": [
+        "08CF9B",
+        "08D42E",
+        "08D438",
+        "08D43C"
+      ]
+    },
+    {
+      "base": "Projectile",
+      "offset": "+$05",
+      "size": 2,
+      "meaning": "Integer X. Turret and nozzle start eight left of the emitter.",
+      "refs": [
+        "08D377",
+        "13CDFC",
+        "13CE3E"
+      ]
+    },
+    {
+      "base": "Projectile",
+      "offset": "+$08",
+      "size": 2,
+      "meaning": "Integer Y. Flood starts at $0694.",
+      "refs": [
+        "08D37C",
+        "13CE44"
+      ]
+    },
+    {
+      "base": "Projectile",
+      "offset": "+$3E",
+      "size": 2,
+      "meaning": "Immediate creator for cargo, nozzle and flood. Turret initialization does not set it.",
+      "refs": [
+        "13CD92",
+        "13CE05",
+        "13CE48"
+      ]
+    },
+    {
+      "base": "Projectile",
+      "offset": "+$35",
+      "size": 1,
+      "meaning": "Cargo marker set to 1.",
+      "refs": [
+        "13CDA7"
+      ]
+    },
+    {
+      "base": "WRAM",
+      "offset": "$7FCD92",
+      "size": 2,
+      "meaning": "Published cargo slot. Core can increment its +$37 word.",
+      "refs": [
+        "13CDAD",
+        "13D14F",
+        "13D15F",
+        "13CFBD",
+        "13CEF6"
+      ]
+    },
+    {
+      "base": "WRAM",
+      "offset": "$7FCD96",
+      "size": 1,
+      "meaning": "Nozzle destruction gate used for cargo and flood.",
+      "refs": [
+        "13CD51",
+        "13C90F",
+        "13C70C",
+        "13CEDE"
+      ]
+    },
+    {
+      "base": "Owner",
+      "offset": "+$39",
+      "size": 1,
+      "meaning": "Per-part countdown with separate reloads for nozzle, core and dispenser.",
+      "refs": [
+        "13C8E2",
+        "13CA29",
+        "13CC8E",
+        "13CCA0"
+      ]
+    },
+    {
+      "base": "Owner",
+      "offset": "+$3A",
+      "size": 1,
+      "meaning": "Dispenser tracks an attempted drop.",
+      "refs": [
+        "13CC92",
+        "13CCA2"
+      ]
+    },
+    {
+      "base": "Low RAM",
+      "offset": "$1F26",
+      "size": 1,
+      "meaning": "Chooses the loop continuation after a projectile slot.",
+      "refs": [
+        "80DC68",
+        "80DC96"
+      ]
+    },
+    {
+      "base": "Owner",
+      "offset": "+$3E",
+      "size": 2,
+      "meaning": "Slot link to core on nozzle and dispenser. Separate from projectile +$3E.",
+      "refs": [
+        "13C984",
+        "13CC51"
+      ]
+    },
+    {
+      "base": "WRAM",
+      "offset": "$7FCD90",
+      "size": 1,
+      "meaning": "Mode 3 sets the destruction signal at $13CEDE. Other paths request modes 4 through 6.",
+      "refs": [
+        "13CECA",
+        "13CEDE",
+        "13CF33",
+        "13CF3C",
+        "13CF44"
+      ]
+    },
+    {
+      "base": "Low RAM",
+      "offset": "$00BF",
+      "size": 2,
+      "meaning": "Scroll mirror advanced during flood setup and pour.",
+      "refs": [
+        "08CF9F",
+        "08D43C"
+      ]
+    },
+    {
+      "base": "Low RAM",
+      "offset": "$00C1",
+      "size": 2,
+      "meaning": "Flood setup writes $17 and $13 individually.",
+      "refs": [
+        "08CF8E",
+        "08CF93"
+      ]
+    }
+  ],
+  "pointers": [
+    {
+      "at": "80F90E",
+      "width": 2,
+      "bank": "80",
+      "target": "80F9C0",
+      "use": "80DCBD",
+      "meaning": "Projectile $1B."
+    },
+    {
+      "at": "80F9C1",
+      "width": 3,
+      "bank": "08",
+      "target": "08CEFD",
+      "use": "80F9C0",
+      "meaning": "Press Disposer projectile."
+    },
+    {
+      "at": "08CF03",
+      "width": 2,
+      "bank": "08",
+      "target": "08CF0F",
+      "use": "08CEFF",
+      "meaning": "Initialize."
+    },
+    {
+      "at": "08CF05",
+      "width": 2,
+      "bank": "08",
+      "target": "08D02A",
+      "use": "08CEFF",
+      "meaning": "Active."
+    },
+    {
+      "at": "08CF07",
+      "width": 2,
+      "bank": "08",
+      "target": "08D060",
+      "use": "08CEFF",
+      "meaning": "Retire."
+    },
+    {
+      "at": "08CF09",
+      "width": 2,
+      "bank": "08",
+      "target": "08CFFC",
+      "use": "08CEFF",
+      "meaning": "Timed response."
+    },
+    {
+      "at": "08CF0B",
+      "width": 2,
+      "bank": "08",
+      "target": "08D017",
+      "use": "08CEFF",
+      "meaning": "Resume."
+    },
+    {
+      "at": "08CF0D",
+      "width": 2,
+      "bank": "08",
+      "target": "08D021",
+      "use": "08CEFF",
+      "meaning": "Shared response."
+    },
+    {
+      "at": "08CF25",
+      "width": 2,
+      "bank": "08",
+      "target": "08CF2D",
+      "use": "08CF21",
+      "meaning": "Set up nozzle."
+    },
+    {
+      "at": "08CF27",
+      "width": 2,
+      "bank": "08",
+      "target": "08CF50",
+      "use": "08CF21",
+      "meaning": "Set up cargo."
+    },
+    {
+      "at": "08CF29",
+      "width": 2,
+      "bank": "08",
+      "target": "08CF7A",
+      "use": "08CF21",
+      "meaning": "Set up flood."
+    },
+    {
+      "at": "08CF2B",
+      "width": 2,
+      "bank": "08",
+      "target": "08CFB7",
+      "use": "08CF21",
+      "meaning": "Set up turret."
+    },
+    {
+      "at": "08D058",
+      "width": 2,
+      "bank": "08",
+      "target": "08D084",
+      "use": "08D04B",
+      "meaning": "Run nozzle."
+    },
+    {
+      "at": "08D05A",
+      "width": 2,
+      "bank": "08",
+      "target": "08D0E0",
+      "use": "08D04B",
+      "meaning": "Run cargo."
+    },
+    {
+      "at": "08D05C",
+      "width": 2,
+      "bank": "08",
+      "target": "08D1C0",
+      "use": "08D04B",
+      "meaning": "Run flood."
+    },
+    {
+      "at": "08D05E",
+      "width": 2,
+      "bank": "08",
+      "target": "08D248",
+      "use": "08D04B",
+      "meaning": "Run turret."
+    },
+    {
+      "at": "08D092",
+      "width": 2,
+      "bank": "08",
+      "target": "08D096",
+      "use": "08D086",
+      "meaning": "Nozzle flight."
+    },
+    {
+      "at": "08D094",
+      "width": 2,
+      "bank": "08",
+      "target": "08D0B8",
+      "use": "08D086",
+      "meaning": "Residue."
+    },
+    {
+      "at": "08D111",
+      "width": 2,
+      "bank": "08",
+      "target": "08D117",
+      "use": "08D0EE",
+      "meaning": "Cargo falls."
+    },
+    {
+      "at": "08D113",
+      "width": 2,
+      "bank": "08",
+      "target": "08D144",
+      "use": "08D0EE",
+      "meaning": "Unarmed."
+    },
+    {
+      "at": "08D115",
+      "width": 2,
+      "bank": "08",
+      "target": "08D16D",
+      "use": "08D0EE",
+      "meaning": "Armed."
+    },
+    {
+      "at": "08D1CE",
+      "width": 2,
+      "bank": "08",
+      "target": "08D1D6",
+      "use": "08D1C2",
+      "meaning": "Flood startup."
+    },
+    {
+      "at": "08D1D0",
+      "width": 2,
+      "bank": "08",
+      "target": "08D1FD",
+      "use": "08D1C2",
+      "meaning": "Pour."
+    },
+    {
+      "at": "08D1D2",
+      "width": 2,
+      "bank": "08",
+      "target": "08D215",
+      "use": "08D1C2",
+      "meaning": "Finish wait."
+    },
+    {
+      "at": "08D1D4",
+      "width": 2,
+      "bank": "08",
+      "target": "08D247",
+      "use": "08D1C2",
+      "meaning": "Stationary."
+    },
+    {
+      "at": "80FAE3",
+      "width": 2,
+      "bank": "80",
+      "target": "80FCC9",
+      "use": "80DD24",
+      "meaning": "Enemy ID $5A."
+    },
+    {
+      "at": "80FCCA",
+      "width": 3,
+      "bank": "13",
+      "target": "13C5FD",
+      "use": "80FCC9",
+      "meaning": "Owner."
+    },
+    {
+      "at": "13C603",
+      "width": 2,
+      "bank": "13",
+      "target": "13C60F",
+      "use": "13C5FF",
+      "meaning": "Owner initialization."
+    },
+    {
+      "at": "13C617",
+      "width": 2,
+      "bank": "13",
+      "target": "13C65B",
+      "use": "13C611",
+      "meaning": "Core setup publishes D at $13C697."
+    },
+    {
+      "at": "13C605",
+      "width": 2,
+      "bank": "13",
+      "target": "13C7C5",
+      "use": "13C5FF",
+      "meaning": "Owner active."
+    },
+    {
+      "at": "13C7CB",
+      "width": 2,
+      "bank": "13",
+      "target": "13C7D5",
+      "use": "13C7C7",
+      "meaning": "Core."
+    },
+    {
+      "at": "13C7CD",
+      "width": 2,
+      "bank": "13",
+      "target": "13C97B",
+      "use": "13C7C7",
+      "meaning": "Nozzle."
+    },
+    {
+      "at": "13C7D3",
+      "width": 2,
+      "bank": "13",
+      "target": "13CC4F",
+      "use": "13C7C7",
+      "meaning": "Dispenser."
+    },
+    {
+      "at": "13C867",
+      "width": 2,
+      "bank": "13",
+      "target": "13C8DC",
+      "use": "13C7E2",
+      "meaning": "Descent."
+    },
+    {
+      "at": "13C86D",
+      "width": 2,
+      "bank": "13",
+      "target": "13C967",
+      "use": "13C7E2",
+      "meaning": "Flood wait."
+    },
+    {
+      "at": "13C9BD",
+      "width": 2,
+      "bank": "13",
+      "target": "13CA25",
+      "use": "13C996",
+      "meaning": "Nozzle fire."
+    },
+    {
+      "at": "13CC73",
+      "width": 2,
+      "bank": "13",
+      "target": "13CC8E",
+      "use": "13CC69",
+      "meaning": "Cargo check."
+    },
+    {
+      "at": "13C923",
+      "width": 2,
+      "bank": "13",
+      "target": "13CE11",
+      "use": "13C922",
+      "meaning": "Allocate flood."
+    },
+    {
+      "at": "13CA2E",
+      "width": 2,
+      "bank": "13",
+      "target": "13CDD0",
+      "use": "13CA2D",
+      "meaning": "Allocate nozzle."
+    },
+    {
+      "at": "13CC9C",
+      "width": 2,
+      "bank": "13",
+      "target": "13CD51",
+      "use": "13CC9B",
+      "meaning": "Allocate cargo."
+    },
+    {
+      "at": "08D1A7",
+      "width": 2,
+      "bank": "08",
+      "target": "08D34B",
+      "use": "08D1A6",
+      "meaning": "Allocate turret."
+    },
+    {
+      "at": "13CC97",
+      "width": 2,
+      "bank": "13",
+      "target": "13CFAD",
+      "use": "13CC96",
+      "meaning": "Cargo admission."
+    },
+    {
+      "at": "13C8E0",
+      "width": 2,
+      "bank": "13",
+      "target": "13D13B",
+      "use": "13C8DF",
+      "meaning": "Cargo removal signal."
+    },
+    {
+      "at": "08CF45",
+      "width": 2,
+      "bank": "08",
+      "target": "08D264",
+      "use": "08CF44",
+      "meaning": "Nozzle velocity."
+    },
+    {
+      "at": "08CF73",
+      "width": 2,
+      "bank": "08",
+      "target": "08D3C1",
+      "use": "08CF72",
+      "meaning": "Cargo random selection."
+    },
+    {
+      "at": "08CFB0",
+      "width": 2,
+      "bank": "08",
+      "target": "08D467",
+      "use": "08CFAF",
+      "meaning": "Flood setup effect."
+    },
+    {
+      "at": "80DC93",
+      "width": 3,
+      "bank": "02",
+      "target": "02D636",
+      "use": "80DC92",
+      "meaning": "Resubmit."
+    },
+    {
+      "at": "08CF4A",
+      "width": 3,
+      "bank": "04",
+      "target": "04B967",
+      "use": "08CF49",
+      "meaning": "Script 11."
+    },
+    {
+      "at": "08CFAC",
+      "width": 3,
+      "bank": "04",
+      "target": "04B967",
+      "use": "08CFAB",
+      "meaning": "Script 15."
+    },
+    {
+      "at": "08CFCA",
+      "width": 3,
+      "bank": "04",
+      "target": "04D308",
+      "use": "08CFC9",
+      "meaning": "Choose direction to player."
+    },
+    {
+      "at": "08CFF4",
+      "width": 3,
+      "bank": "04",
+      "target": "04B967",
+      "use": "08CFF3",
+      "meaning": "Script 14."
+    },
+    {
+      "at": "08D009",
+      "width": 3,
+      "bank": "02",
+      "target": "02D58A",
+      "use": "08D008",
+      "meaning": "Check extended camera bounds."
+    },
+    {
+      "at": "08D013",
+      "width": 3,
+      "bank": "02",
+      "target": "02DB3F",
+      "use": "08D012",
+      "meaning": "Shared response."
+    },
+    {
+      "at": "08D026",
+      "width": 3,
+      "bank": "02",
+      "target": "02DDF6",
+      "use": "08D025",
+      "meaning": "Call shared handler."
+    },
+    {
+      "at": "08D046",
+      "width": 3,
+      "bank": "02",
+      "target": "02D636",
+      "use": "08D045",
+      "meaning": "Submit before movement."
+    },
+    {
+      "at": "08D080",
+      "width": 3,
+      "bank": "02",
+      "target": "02D933",
+      "use": "08D07F",
+      "meaning": "Clear slot words including +$2C."
+    },
+    {
+      "at": "08D08A",
+      "width": 3,
+      "bank": "04",
+      "target": "04B94A",
+      "use": "08D089",
+      "meaning": "Advance script."
+    },
+    {
+      "at": "08D08E",
+      "width": 3,
+      "bank": "04",
+      "target": "04CB31",
+      "use": "08D08D",
+      "meaning": "Test player even after scheduling removal."
+    },
+    {
+      "at": "08D097",
+      "width": 3,
+      "bank": "04",
+      "target": "04C0F7",
+      "use": "08D096",
+      "meaning": "Check terrain."
+    },
+    {
+      "at": "08D0AB",
+      "width": 3,
+      "bank": "02",
+      "target": "02D7C2",
+      "use": "08D0AA",
+      "meaning": "Apply acceleration and move."
+    },
+    {
+      "at": "08D0B9",
+      "width": 3,
+      "bank": "04",
+      "target": "04C0F7",
+      "use": "08D0B8",
+      "meaning": "Update terrain."
+    },
+    {
+      "at": "08D0F2",
+      "width": 3,
+      "bank": "02",
+      "target": "02D7C2",
+      "use": "08D0F1",
+      "meaning": "Accelerate and move even after action cleanup."
+    },
+    {
+      "at": "08D0F6",
+      "width": 3,
+      "bank": "04",
+      "target": "04CB74",
+      "use": "08D0F5",
+      "meaning": "Then scan weapons."
+    },
+    {
+      "at": "08D11E",
+      "width": 3,
+      "bank": "04",
+      "target": "04C0F7",
+      "use": "08D11D",
+      "meaning": "Terrain test."
+    },
+    {
+      "at": "08D140",
+      "width": 3,
+      "bank": "04",
+      "target": "04CB31",
+      "use": "08D13F",
+      "meaning": "Player contact."
+    },
+    {
+      "at": "08D149",
+      "width": 3,
+      "bank": "04",
+      "target": "04BFAE",
+      "use": "08D148",
+      "meaning": "Check overlap."
+    },
+    {
+      "at": "08D153",
+      "width": 3,
+      "bank": "04",
+      "target": "04C0F7",
+      "use": "08D152",
+      "meaning": "Test terrain before flooding."
+    },
+    {
+      "at": "08D165",
+      "width": 3,
+      "bank": "04",
+      "target": "04C07F",
+      "use": "08D164",
+      "meaning": "Conditional service."
+    },
+    {
+      "at": "08D177",
+      "width": 3,
+      "bank": "04",
+      "target": "04C0F7",
+      "use": "08D176",
+      "meaning": "Test terrain before flooding."
+    },
+    {
+      "at": "08D199",
+      "width": 3,
+      "bank": "04",
+      "target": "04B967",
+      "use": "08D198",
+      "meaning": "Select script 5."
+    },
+    {
+      "at": "08D1AE",
+      "width": 3,
+      "bank": "04",
+      "target": "04B967",
+      "use": "08D1AD",
+      "meaning": "Restore script 4."
+    },
+    {
+      "at": "08D1B4",
+      "width": 3,
+      "bank": "04",
+      "target": "04CB31",
+      "use": "08D1B3",
+      "meaning": "Contact."
+    },
+    {
+      "at": "08D1B8",
+      "width": 3,
+      "bank": "04",
+      "target": "04B94A",
+      "use": "08D1B7",
+      "meaning": "Advance."
+    },
+    {
+      "at": "08D1C6",
+      "width": 3,
+      "bank": "04",
+      "target": "04CB31",
+      "use": "08D1C5",
+      "meaning": "Contact precedes animation."
+    },
+    {
+      "at": "08D1CA",
+      "width": 3,
+      "bank": "04",
+      "target": "04B94A",
+      "use": "08D1C9",
+      "meaning": "Advance even in stationary phase."
+    },
+    {
+      "at": "08D1DD",
+      "width": 3,
+      "bank": "04",
+      "target": "04B967",
+      "use": "08D1DC",
+      "meaning": "Start script 16."
+    },
+    {
+      "at": "08D203",
+      "width": 3,
+      "bank": "01",
+      "target": "01802B",
+      "use": "08D202",
+      "meaning": "Request cue."
+    },
+    {
+      "at": "08D20D",
+      "width": 3,
+      "bank": "04",
+      "target": "04B967",
+      "use": "08D20C",
+      "meaning": "Start script 17."
+    },
+    {
+      "at": "08D249",
+      "width": 3,
+      "bank": "02",
+      "target": "02D78E",
+      "use": "08D248",
+      "meaning": "Move first."
+    },
+    {
+      "at": "08D251",
+      "width": 3,
+      "bank": "04",
+      "target": "04CB31",
+      "use": "08D250",
+      "meaning": "Check player."
+    },
+    {
+      "at": "08D255",
+      "width": 3,
+      "bank": "02",
+      "target": "02D636",
+      "use": "08D254",
+      "meaning": "Submit new position."
+    },
+    {
+      "at": "08D3C2",
+      "width": 3,
+      "bank": "04",
+      "target": "04BE35",
+      "use": "08D3C1",
+      "meaning": "Sample once."
+    },
+    {
+      "at": "08D3CA",
+      "width": 3,
+      "bank": "04",
+      "target": "04BE35",
+      "use": "08D3C9",
+      "meaning": "Other case consumes another sample."
+    },
+    {
+      "at": "08D3D6",
+      "width": 3,
+      "bank": "04",
+      "target": "04B967",
+      "use": "08D3D5",
+      "meaning": "Script 6."
+    },
+    {
+      "at": "08D3EE",
+      "width": 3,
+      "bank": "04",
+      "target": "04B967",
+      "use": "08D3ED",
+      "meaning": "Script 4."
+    },
+    {
+      "at": "08D34E",
+      "width": 3,
+      "bank": "02",
+      "target": "02D8DE",
+      "use": "08D34D",
+      "meaning": "Allocate in same pool."
+    },
+    {
+      "at": "08D384",
+      "width": 3,
+      "bank": "01",
+      "target": "01802B",
+      "use": "08D383",
+      "meaning": "Cue on success."
+    },
+    {
+      "at": "08D397",
+      "width": 3,
+      "bank": "02",
+      "target": "02D9C0",
+      "use": "08D396",
+      "meaning": "Request $2B subcode 7."
+    },
+    {
+      "at": "08D39D",
+      "width": 3,
+      "bank": "02",
+      "target": "02D9C0",
+      "use": "08D39C",
+      "meaning": "Request 8."
+    },
+    {
+      "at": "08D3A3",
+      "width": 3,
+      "bank": "02",
+      "target": "02D9C0",
+      "use": "08D3A2",
+      "meaning": "Request 9."
+    },
+    {
+      "at": "08D3A9",
+      "width": 3,
+      "bank": "02",
+      "target": "02D9C0",
+      "use": "08D3A8",
+      "meaning": "Request 10. Failures unchecked."
+    },
+    {
+      "at": "08D29D",
+      "width": 3,
+      "bank": "02",
+      "target": "02D859",
+      "use": "08D29C",
+      "meaning": "Allocate in $1818 pool."
+    },
+    {
+      "at": "08D2CA",
+      "width": 3,
+      "bank": "04",
+      "target": "04BE35",
+      "use": "08D2C9",
+      "meaning": "Advance generator."
+    },
+    {
+      "at": "08D2F1",
+      "width": 3,
+      "bank": "04",
+      "target": "04B967",
+      "use": "08D2F0",
+      "meaning": "Start script 0."
+    },
+    {
+      "at": "08D2FA",
+      "width": 3,
+      "bank": "02",
+      "target": "02D859",
+      "use": "08D2F9",
+      "meaning": "Allocate in $1818 pool."
+    },
+    {
+      "at": "08D345",
+      "width": 3,
+      "bank": "01",
+      "target": "01802B",
+      "use": "08D344",
+      "meaning": "Cue on success."
+    },
+    {
+      "at": "08D46A",
+      "width": 3,
+      "bank": "02",
+      "target": "02D859",
+      "use": "08D469",
+      "meaning": "Allocate in $1818 pool."
+    },
+    {
+      "at": "13C7D6",
+      "width": 3,
+      "bank": "04",
+      "target": "04D8D5",
+      "use": "13C7D5",
+      "meaning": "Common setup."
+    },
+    {
+      "at": "13C7DA",
+      "width": 3,
+      "bank": "02",
+      "target": "02DF64",
+      "use": "13C7D9",
+      "meaning": "Restore or mask owner flags."
+    },
+    {
+      "at": "13C8E9",
+      "width": 3,
+      "bank": "01",
+      "target": "01802B",
+      "use": "13C8E8",
+      "meaning": "Request cue."
+    },
+    {
+      "at": "13C8EF",
+      "width": 3,
+      "bank": "04",
+      "target": "04D599",
+      "use": "13C8EE",
+      "meaning": "Request shake."
+    },
+    {
+      "at": "13C99A",
+      "width": 3,
+      "bank": "02",
+      "target": "02D636",
+      "use": "13C999",
+      "meaning": "Submit, possibly with X16 after a full pool."
+    },
+    {
+      "at": "13C99E",
+      "width": 3,
+      "bank": "04",
+      "target": "04CB74",
+      "use": "13C99D",
+      "meaning": "Scan weapons."
+    },
+    {
+      "at": "13CA26",
+      "width": 3,
+      "bank": "02",
+      "target": "02D78E",
+      "use": "13CA25",
+      "meaning": "Move."
+    },
+    {
+      "at": "13CC6D",
+      "width": 3,
+      "bank": "02",
+      "target": "02D636",
+      "use": "13CC6C",
+      "meaning": "Submit with X16 on an allocation miss or X8 on ordinary paths."
+    },
+    {
+      "at": "13CD5E",
+      "width": 3,
+      "bank": "02",
+      "target": "02D8DE",
+      "use": "13CD5D",
+      "meaning": "Returns M8 X16."
+    },
+    {
+      "at": "13CDD1",
+      "width": 3,
+      "bank": "02",
+      "target": "02D8DE",
+      "use": "13CDD0",
+      "meaning": "Returns M8 X16."
+    },
+    {
+      "at": "13CE0D",
+      "width": 3,
+      "bank": "01",
+      "target": "01802B",
+      "use": "13CE0C",
+      "meaning": "Cue on success."
+    },
+    {
+      "at": "13CE12",
+      "width": 3,
+      "bank": "02",
+      "target": "02D8DE",
+      "use": "13CE11",
+      "meaning": "Returns M8 X16."
+    }
+  ],
+  "id": "x3-pool-f8d8-1b",
+  "game": "X3"
+}

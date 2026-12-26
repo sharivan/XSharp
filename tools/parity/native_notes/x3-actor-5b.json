@@ -1,0 +1,2733 @@
+{
+  "id": "x3-actor-5b",
+  "game": "X3",
+  "title": "Actor $5B in Doppler II, capture and paired floor hazards",
+  "summary": "One type 3 ID $5B placement occurs in stage $0B index 40 at $3C:F6EE, subtype 0 and (2752,1920), between ID 7 doors at X 2552 and 3064. The actor waits for scene release, flies in, patrols, then dives or sends a returning child. A dive can hold the player or pick up a floor type. Distinct pairs produce one of three hazards. Zero has an extra pursuit before shared defeat. The later $4A at (4384,384) is the separately registered Volt Kurageil.",
+  "sources": [
+    "EnemyExtractor/Data/catalog.json",
+    "EnemyExtractor/RomImage.cs",
+    "docs/bosses/X3.md",
+    "docs/levels/native-stage-variants.md",
+    "docs/parity/native-code/x3/x3-fortress-boss.md",
+    "docs/parity/native-code/x3/x3-service-04b6d6.md",
+    "docs/parity/native-code/x3/x3-interrupts.md",
+    "docs/bosses/encounters/X3-VoltKurageil.md",
+    "XSharp.Bosses.X3/Module.cs",
+    "XSharp.Bosses.X3/Controllers/VoltKurageilControl.cs",
+    "XSharp.Enemies.X3/Roster.cs",
+    "XSharp.LevelSandbox/Assets/Levels/X3/11.xlevel"
+  ],
+  "blocks": [
+    {
+      "at": "80DD20",
+      "m": 8,
+      "x": 8,
+      "count": 4,
+      "role": "Slot dispatch",
+      "notes": {
+        "80DD24": "Double +0A and select the program-bank word."
+      }
+    },
+    {
+      "at": "80FCCE",
+      "m": 8,
+      "x": 8,
+      "count": 2,
+      "role": "Bank $80 veneer",
+      "notes": {
+        "80FCCE": "Return from a long call before the local RTS."
+      }
+    },
+    {
+      "at": "00C4E2",
+      "m": 8,
+      "x": 8,
+      "count": 8,
+      "role": "Select stage data",
+      "notes": {
+        "00C4EC": "Bit $10 set keeps $0B. Clear selects $0E."
+      }
+    },
+    {
+      "at": "0891F2",
+      "m": 8,
+      "x": 8,
+      "count": 2,
+      "role": "Main mode",
+      "notes": {
+        "0891F4": "Use +01 directly as a byte offset into six words."
+      }
+    },
+    {
+      "at": "089203",
+      "m": 8,
+      "x": 8,
+      "count": 5,
+      "role": "Mode 6",
+      "notes": {
+        "089207": "Negative +33 bypasses the decrement and goes to the common handler."
+      }
+    },
+    {
+      "at": "08920F",
+      "m": 8,
+      "x": 8,
+      "count": 3,
+      "role": "Resume",
+      "notes": {
+        "089211": "Set mode 2."
+      }
+    },
+    {
+      "at": "089215",
+      "m": 8,
+      "x": 8,
+      "count": 5,
+      "role": "Alternate update",
+      "notes": {
+        "08921B": "Resulting mode 4 jumps to local defeat setup."
+      }
+    },
+    {
+      "at": "089222",
+      "m": 8,
+      "x": 8,
+      "count": 1,
+      "role": "Resume active logic",
+      "notes": {
+        "089222": "Rejoin mode 2."
+      }
+    },
+    {
+      "at": "089226",
+      "m": 8,
+      "x": 8,
+      "count": 2,
+      "role": "Entry phases",
+      "notes": {
+        "089228": "Use +02 for wait, initialization or approach."
+      }
+    },
+    {
+      "at": "089231",
+      "m": 8,
+      "x": 8,
+      "count": 17,
+      "role": "Seed arena",
+      "notes": {
+        "089234": "Wait while $0040 is set.",
+        "08923F": "Copy 15 cells in reverse index order from $06:ED5A. The row is 1,2,3 repeated five times.",
+        "08924D": "Seed shared steering period at 8.",
+        "089253": "Begin 30-update wait."
+      }
+    },
+    {
+      "at": "08925A",
+      "m": 8,
+      "x": 8,
+      "count": 4,
+      "role": "Delay",
+      "notes": {
+        "08925C": "Test for zero before decrement."
+      }
+    },
+    {
+      "at": "089261",
+      "m": 8,
+      "x": 8,
+      "count": 27,
+      "role": "Install stats and place actor",
+      "notes": {
+        "089267": "Save receiver in $1F57.",
+        "08926C": "Replace record contact 1 with 8 and set HP to 32.",
+        "089286": "Set position at camera (+320,+64), then speed X to -$0300.",
+        "089299": "Select the $06:ED48 records.",
+        "08929D": "Follower creation returns with wide indexes."
+      }
+    },
+    {
+      "at": "0892A0",
+      "m": 8,
+      "x": 16,
+      "count": 7,
+      "role": "Enable approach",
+      "notes": {
+        "0892A2": "Advance +02 to 4 and clear mode and substep."
+      }
+    },
+    {
+      "at": "0892B2",
+      "m": 8,
+      "x": 8,
+      "count": 3,
+      "role": "Approach update",
+      "notes": {
+        "0892B2": "Move before animation and visibility."
+      }
+    },
+    {
+      "at": "0892BD",
+      "m": 8,
+      "x": 8,
+      "count": 24,
+      "role": "Cross entrance threshold",
+      "notes": {
+        "0892CB": "While X exceeds camera X + 192, skip activation.",
+        "0892D6": "Copy 16 words from $0480 to saved and working buffers.",
+        "0892E4": "Enter mode 2 with no stored type.",
+        "0892F0": "Initialize patrol."
+      }
+    },
+    {
+      "at": "0892F6",
+      "m": 8,
+      "x": 8,
+      "count": 11,
+      "role": "Main update",
+      "notes": {
+        "089300": "Call one of nine actions.",
+        "089307": "Negative result from $04:CB74 leads to defeat. Zero falls through to the HP check.",
+        "08930F": "Run passive contact on survival."
+      }
+    },
+    {
+      "at": "089315",
+      "m": 8,
+      "x": 8,
+      "count": 9,
+      "role": "Positive hit result",
+      "notes": {
+        "08931D": "Set flash timer to 60.",
+        "089325": "Clear attribute mask $0E."
+      }
+    },
+    {
+      "at": "089329",
+      "m": 8,
+      "x": 8,
+      "count": 14,
+      "role": "Defeat setup and shared tail",
+      "notes": {
+        "08932B": "Enter mode 4 and clear action, substep and defeat step.",
+        "089339": "Mirror mode, action and substep to $1F54..56 before animation and visibility."
+      }
+    },
+    {
+      "at": "089360",
+      "m": 8,
+      "x": 8,
+      "count": 8,
+      "role": "Patrol timer",
+      "notes": {
+        "089364": "Steer after moving.",
+        "08936D": "Decrement +39 as a word. Decisions resume on a later invocation."
+      }
+    },
+    {
+      "at": "089373",
+      "m": 8,
+      "x": 8,
+      "count": 6,
+      "role": "Player height",
+      "notes": {
+        "08937E": "A player above the actor selects the aimed launch approach."
+      }
+    },
+    {
+      "at": "089381",
+      "m": 8,
+      "x": 8,
+      "count": 5,
+      "role": "Capture corridor",
+      "notes": {
+        "089383": "Test -48 <= player X minus actor X < 48.",
+        "08938D": "Face the player and check the allowed dive angles."
+      }
+    },
+    {
+      "at": "089390",
+      "m": 16,
+      "x": 8,
+      "count": 2,
+      "role": "Patrol exit",
+      "notes": {
+        "089390": "Normalize accumulator width for either incoming path."
+      }
+    },
+    {
+      "at": "089393",
+      "m": 8,
+      "x": 8,
+      "count": 25,
+      "role": "Dive collision priority",
+      "notes": {
+        "08939C": "Player state $74 or nonzero $0A43 skips capture.",
+        "0893A8": "Test contact with player slot $09D8 before terrain.",
+        "0893BA": "Stop at sides.",
+        "0893CD": "Without a floor hit, Y >= $07A0 forces ascent."
+      }
+    },
+    {
+      "at": "0893D0",
+      "m": 8,
+      "x": 8,
+      "count": 1,
+      "role": "Begin capture",
+      "notes": {
+        "0893D0": "Transfer to hold setup."
+      }
+    },
+    {
+      "at": "0893D3",
+      "m": 8,
+      "x": 8,
+      "count": 6,
+      "role": "Read floor",
+      "notes": {
+        "0893D6": "Empty cells lead to ascent.",
+        "0893DA": "Occupied +3D selects action $0E."
+      }
+    },
+    {
+      "at": "0893E0",
+      "m": 8,
+      "x": 8,
+      "count": 8,
+      "role": "Remember type",
+      "notes": {
+        "0893E4": "Save first type and select action $0C.",
+        "0893EA": "Update working buffer from the stored type."
+      }
+    },
+    {
+      "at": "0893F4",
+      "m": 8,
+      "x": 8,
+      "count": 11,
+      "role": "First hold marker",
+      "notes": {
+        "0893FA": "Wait for negative marker.",
+        "089400": "Reload hold timer to 60 and select script $0D if a type is stored."
+      }
+    },
+    {
+      "at": "08940A",
+      "m": 8,
+      "x": 8,
+      "count": 4,
+      "role": "Subsequent markers",
+      "notes": {
+        "08940A": "Test the marker before script $0C."
+      }
+    },
+    {
+      "at": "089412",
+      "m": 8,
+      "x": 8,
+      "count": 13,
+      "role": "Attach player",
+      "notes": {
+        "08941A": "Copy body X and saved Y to player coordinates.",
+        "08942C": "A stored type redirects to combined hold and pair action $10."
+      }
+    },
+    {
+      "at": "089432",
+      "m": 8,
+      "x": 8,
+      "count": 19,
+      "role": "Drain or escape",
+      "notes": {
+        "089438": "Reload 90 on expiry.",
+        "08943C": "Release on the last count before applying another damage pulse.",
+        "08944B": "Also release on zero low-seven-bit HP.",
+        "08944D": "Test newly pressed samples.",
+        "089452": "Release and enter action 6."
+      }
+    },
+    {
+      "at": "089461",
+      "m": 8,
+      "x": 8,
+      "count": 5,
+      "role": "Finish hold",
+      "notes": {
+        "089463": "Wait for bit 7 before returning upward."
+      }
+    },
+    {
+      "at": "08946E",
+      "m": 8,
+      "x": 8,
+      "count": 8,
+      "role": "Rise",
+      "notes": {
+        "08947B": "Continue while Y >= $0740."
+      }
+    },
+    {
+      "at": "089482",
+      "m": 8,
+      "x": 8,
+      "count": 1,
+      "role": "Continue ascent",
+      "notes": {
+        "089482": "Leave action intact until next update."
+      }
+    },
+    {
+      "at": "089483",
+      "m": 8,
+      "x": 8,
+      "count": 2,
+      "role": "Launch dispatch",
+      "notes": {
+        "089485": "Select one of four substeps."
+      }
+    },
+    {
+      "at": "089490",
+      "m": 8,
+      "x": 8,
+      "count": 14,
+      "role": "Approach",
+      "notes": {
+        "089496": "Test both axes at radius $A0.",
+        "0894B0": "Terrain can skip launch and enter recovery with +36 nonzero."
+      }
+    },
+    {
+      "at": "0894B5",
+      "m": 8,
+      "x": 8,
+      "count": 6,
+      "role": "Prepare launch",
+      "notes": {
+        "0894B5": "Set substep 2, clear latch and start script 4."
+      }
+    },
+    {
+      "at": "0894C2",
+      "m": 8,
+      "x": 8,
+      "count": 8,
+      "role": "Send returning child",
+      "notes": {
+        "0894CA": "Check bit 6.",
+        "0894CC": "Attempt to allocate $28.",
+        "0894CF": "Advance +36 even on allocation failure."
+      }
+    },
+    {
+      "at": "0894D3",
+      "m": 8,
+      "x": 8,
+      "count": 7,
+      "role": "Enter wait",
+      "notes": {
+        "0894D3": "Bit 7 gates entry to substep 4 and script 5."
+      }
+    },
+    {
+      "at": "0894E2",
+      "m": 8,
+      "x": 8,
+      "count": 8,
+      "role": "Await return",
+      "notes": {
+        "0894E4": "The child sets bit 7 of parent +36 on contact.",
+        "0894E8": "Enter recovery and clear latch."
+      }
+    },
+    {
+      "at": "0894F3",
+      "m": 8,
+      "x": 8,
+      "count": 9,
+      "role": "Start recovery",
+      "notes": {
+        "0894FB": "Latch script 0 on the first negative marker with +36 clear."
+      }
+    },
+    {
+      "at": "089506",
+      "m": 8,
+      "x": 8,
+      "count": 7,
+      "role": "Descend",
+      "notes": {
+        "08950D": "At Y <= $0740 increment twice, including equality."
+      }
+    },
+    {
+      "at": "089515",
+      "m": 16,
+      "x": 8,
+      "count": 8,
+      "role": "Clamp",
+      "notes": {
+        "089515": "Set Y=$0740. Only resume patrol when +36 is set."
+      }
+    },
+    {
+      "at": "089526",
+      "m": 8,
+      "x": 8,
+      "count": 11,
+      "role": "First type",
+      "notes": {
+        "08952C": "Wait for marker before substep 2 and timer 4."
+      }
+    },
+    {
+      "at": "08953D",
+      "m": 8,
+      "x": 8,
+      "count": 17,
+      "role": "Poll first buffer change",
+      "notes": {
+        "089550": "Call $02:E016 every four updates with X=$0180 and $0008=16.",
+        "089556": "Carry set waits. Clear starts script 3 and action 6 retaining +3D."
+      }
+    },
+    {
+      "at": "089565",
+      "m": 8,
+      "x": 8,
+      "count": 20,
+      "role": "Pair transition",
+      "notes": {
+        "08956B": "Wait for marker.",
+        "08957D": "Restore 16 saved words to the working buffer."
+      }
+    },
+    {
+      "at": "089590",
+      "m": 8,
+      "x": 8,
+      "count": 22,
+      "role": "Classify pair",
+      "notes": {
+        "0895A3": "Poll the same service every four updates.",
+        "0895B1": "Equal types skip the child. Otherwise add them.",
+        "0895BE": "Sum 5 produces subtype 6."
+      }
+    },
+    {
+      "at": "0895C3",
+      "m": 8,
+      "x": 8,
+      "count": 2,
+      "role": "First combination",
+      "notes": {
+        "0895C3": "Sum 3 produces subtype 2."
+      }
+    },
+    {
+      "at": "0895C8",
+      "m": 8,
+      "x": 8,
+      "count": 8,
+      "role": "Second combination and shared finish",
+      "notes": {
+        "0895C8": "Sum 4 produces subtype 4.",
+        "0895CD": "Every branch returns to action 6 and discards the stored type."
+      }
+    },
+    {
+      "at": "0895DA",
+      "m": 8,
+      "x": 8,
+      "count": 5,
+      "role": "Pair while holding",
+      "notes": {
+        "0895E1": "Release only once +3D clears."
+      }
+    },
+    {
+      "at": "0895E6",
+      "m": 8,
+      "x": 8,
+      "count": 2,
+      "role": "Defeat dispatch",
+      "notes": {
+        "0895E8": "Use +3B for six defeat steps."
+      }
+    },
+    {
+      "at": "0895F7",
+      "m": 8,
+      "x": 8,
+      "count": 7,
+      "role": "Select route",
+      "notes": {
+        "0895FE": "Nonzero $0A8E selects step 8 for Zero."
+      }
+    },
+    {
+      "at": "089608",
+      "m": 8,
+      "x": 8,
+      "count": 11,
+      "role": "Common defeat",
+      "notes": {
+        "089613": "Set step 2 and +0B to 2 then wait 30.",
+        "08961D": "Merge saved attributes before animation."
+      }
+    },
+    {
+      "at": "089623",
+      "m": 8,
+      "x": 8,
+      "count": 4,
+      "role": "Defeat delay",
+      "notes": {
+        "089625": "Test for zero before decrement."
+      }
+    },
+    {
+      "at": "08962B",
+      "m": 8,
+      "x": 8,
+      "count": 4,
+      "role": "Poll effect",
+      "notes": {
+        "089631": "Wait for negative +34 after $3F:E1C9."
+      }
+    },
+    {
+      "at": "089634",
+      "m": 8,
+      "x": 8,
+      "count": 5,
+      "role": "Second delay",
+      "notes": {
+        "089636": "Enter step 4 for 60 updates."
+      }
+    },
+    {
+      "at": "08963D",
+      "m": 8,
+      "x": 8,
+      "count": 15,
+      "role": "Finalization",
+      "notes": {
+        "089649": "Pass wide indexes to $01:804A.",
+        "089655": "Clear bit 7 of $1F5F.",
+        "08965E": "X receives an extra release."
+      }
+    },
+    {
+      "at": "089662",
+      "m": 8,
+      "x": 8,
+      "count": 6,
+      "role": "Release and remove",
+      "notes": {
+        "089668": "Clear $81 of $1F5F.",
+        "089671": "Shared retirement."
+      }
+    },
+    {
+      "at": "089675",
+      "m": 8,
+      "x": 8,
+      "count": 10,
+      "role": "Zero alignment",
+      "notes": {
+        "08967F": "For Y >= $0742 choose 0 to -3. For Y below $073E choose 0 to +3."
+      }
+    },
+    {
+      "at": "08968F",
+      "m": 16,
+      "x": 8,
+      "count": 9,
+      "role": "Correct overshoot",
+      "notes": {
+        "08968F": "Negate a random two-bit value and add to Y."
+      }
+    },
+    {
+      "at": "0896A3",
+      "m": 16,
+      "x": 8,
+      "count": 7,
+      "role": "Begin pursuit",
+      "notes": {
+        "0896A3": "In band, face and aim then enter the shared visual tail."
+      }
+    },
+    {
+      "at": "0896B8",
+      "m": 8,
+      "x": 8,
+      "count": 14,
+      "role": "Pursuit update",
+      "notes": {
+        "0896C5": "Only every fourth old counter value permits retargeting.",
+        "0896D7": "Random direction when the draw has low two bits clear."
+      }
+    },
+    {
+      "at": "0896DC",
+      "m": 8,
+      "x": 8,
+      "count": 16,
+      "role": "Pursuit ground contact",
+      "notes": {
+        "0896EB": "Clear X speed on sides.",
+        "0896F7": "Set player HP to 1 on floor contact.",
+        "0896FC": "Invoke $04:DC97 with $0E then jump to common defeat setup."
+      }
+    },
+    {
+      "at": "089703",
+      "m": 8,
+      "x": 8,
+      "count": 1,
+      "role": "Pursuit continues",
+      "notes": {
+        "089703": "Keep pursuing until floor contact."
+      }
+    },
+    {
+      "at": "089706",
+      "m": 8,
+      "x": 8,
+      "count": 10,
+      "role": "Select vector",
+      "notes": {
+        "08970A": "Direction times four selects a vector.",
+        "089712": "Preserve sign of negative components by rotating right with carry."
+      }
+    },
+    {
+      "at": "089718",
+      "m": 16,
+      "x": 8,
+      "count": 7,
+      "role": "Halve components",
+      "notes": {
+        "089718": "Logical shift for nonnegative X."
+      }
+    },
+    {
+      "at": "089724",
+      "m": 16,
+      "x": 8,
+      "count": 4,
+      "role": "Vertical component",
+      "notes": {
+        "089725": "Store halved Y and restore byte width."
+      }
+    },
+    {
+      "at": "08972E",
+      "m": 8,
+      "x": 8,
+      "count": 32,
+      "role": "Defeat effect",
+      "notes": {
+        "089735": "Issue on counter wrap modulo four.",
+        "08977C": "Pass randomized signed offsets to $02:DF8A."
+      }
+    },
+    {
+      "at": "089781",
+      "m": 8,
+      "x": 8,
+      "count": 6,
+      "role": "Select heading",
+      "notes": {
+        "089789": "Choose signed step by facing."
+      }
+    },
+    {
+      "at": "08978F",
+      "m": 8,
+      "x": 8,
+      "count": 16,
+      "role": "Reset patrol",
+      "notes": {
+        "089799": "Choose one word at $06:ED52, giving 30, 60, 90 or 120 updates."
+      }
+    },
+    {
+      "at": "0897AF",
+      "m": 8,
+      "x": 8,
+      "count": 20,
+      "role": "Vertical oscillation",
+      "notes": {
+        "0897C0": "At speed magnitude >= $0100, XOR $C0 to switch between +32 and -32.",
+        "0897D9": "Dispatch phase +35 with wide accumulator."
+      }
+    },
+    {
+      "at": "0897E2",
+      "m": 16,
+      "x": 8,
+      "count": 16,
+      "role": "Accelerate",
+      "notes": {
+        "0897ED": "Switch to coasting at magnitude $0200. Otherwise add the signed step."
+      }
+    },
+    {
+      "at": "089804",
+      "m": 16,
+      "x": 8,
+      "count": 4,
+      "role": "Coast",
+      "notes": {
+        "089808": "Set phase 2."
+      }
+    },
+    {
+      "at": "08980B",
+      "m": 16,
+      "x": 8,
+      "count": 7,
+      "role": "Left bound",
+      "notes": {
+        "089811": "A leftward patrol turns below X $0A40."
+      }
+    },
+    {
+      "at": "08981A",
+      "m": 16,
+      "x": 8,
+      "count": 10,
+      "role": "Right bound",
+      "notes": {
+        "089823": "A rightward patrol turns at X $0BC0. XOR $80 to reverse the step."
+      }
+    },
+    {
+      "at": "08982F",
+      "m": 16,
+      "x": 8,
+      "count": 2,
+      "role": "Continue coasting",
+      "notes": {
+        "08982F": "Return in byte mode."
+      }
+    },
+    {
+      "at": "089832",
+      "m": 16,
+      "x": 8,
+      "count": 13,
+      "role": "Brake",
+      "notes": {
+        "089832": "Add reversed step until horizontal speed reaches zero."
+      }
+    },
+    {
+      "at": "08984D",
+      "m": 16,
+      "x": 8,
+      "count": 6,
+      "role": "Change heading",
+      "notes": {
+        "08984D": "Flip facing and resume phase zero."
+      }
+    },
+    {
+      "at": "089858",
+      "m": 8,
+      "x": 8,
+      "count": 22,
+      "role": "Dive vector",
+      "notes": {
+        "089864": "Reject if bit 4 is clear after rotating by eight modulo 32.",
+        "08987C": "Use doubled components for action 2."
+      }
+    },
+    {
+      "at": "08987F",
+      "m": 8,
+      "x": 8,
+      "count": 28,
+      "role": "Hold initialization",
+      "notes": {
+        "089881": "Enter action 4 with initial timer 30, pulse count 8 and damage 4.",
+        "089897": "Reserve player and save offset X and original Y."
+      }
+    },
+    {
+      "at": "0898C1",
+      "m": 8,
+      "x": 8,
+      "count": 6,
+      "role": "Right probe",
+      "notes": {
+        "0898CA": "Offset X by +16."
+      }
+    },
+    {
+      "at": "0898CF",
+      "m": 16,
+      "x": 8,
+      "count": 16,
+      "role": "Left probe and shared lookup",
+      "notes": {
+        "0898CF": "Offset X by -16.",
+        "0898D6": "Subtract $0A10 then divide by 32 with logical shifts.",
+        "0898E0": "Save byte index without bounds check.",
+        "0898E5": "Return zero flag from cell read."
+      }
+    },
+    {
+      "at": "0898EE",
+      "m": 8,
+      "x": 8,
+      "count": 19,
+      "role": "Apply stored type",
+      "notes": {
+        "0898F8": "Use ((type - 1) AND 3) times two to select a bank $06 pointer.",
+        "089902": "Copy four words to working offsets 6 through 12."
+      }
+    },
+    {
+      "at": "089912",
+      "m": 8,
+      "x": 8,
+      "count": 14,
+      "role": "Escape input",
+      "notes": {
+        "089912": "OR both new-press bytes. Any nonzero sample counts once.",
+        "089924": "Require eight samples when 30 updates expire. Reset on miss."
+      }
+    },
+    {
+      "at": "08992E",
+      "m": 8,
+      "x": 8,
+      "count": 2,
+      "role": "Escape accepted",
+      "notes": {
+        "08992E": "Set carry."
+      }
+    },
+    {
+      "at": "089930",
+      "m": 8,
+      "x": 8,
+      "count": 9,
+      "role": "Begin ascent",
+      "notes": {
+        "089930": "Action 8 clears horizontal speed and sets upward speed $0200."
+      }
+    },
+    {
+      "at": "089942",
+      "m": 8,
+      "x": 8,
+      "count": 14,
+      "role": "Start approach",
+      "notes": {
+        "089942": "Copy aim vector and select action $0A, substep zero."
+      }
+    },
+    {
+      "at": "08995E",
+      "m": 8,
+      "x": 8,
+      "count": 14,
+      "role": "Allocate follower",
+      "notes": {
+        "089960": "Request small slot with wide indexes.",
+        "08996B": "Set ID $26.",
+        "089979": "Set child +1A to parent direct page. Indexes remain wide."
+      }
+    },
+    {
+      "at": "08997F",
+      "m": 8,
+      "x": 8,
+      "count": 30,
+      "role": "Allocate returning child",
+      "notes": {
+        "089985": "Skip on failure.",
+        "08998C": "Set ID $28 with +37 zero.",
+        "0899B1": "Apply facing offset +24 or -24 and Y+4.",
+        "0899C1": "Set child +38 to parent direct page."
+      }
+    },
+    {
+      "at": "0899C7",
+      "m": 8,
+      "x": 8,
+      "count": 8,
+      "role": "Pair subtype 2",
+      "notes": {
+        "0899C9": "Request slot for types 1 and 2."
+      }
+    },
+    {
+      "at": "0899DA",
+      "m": 8,
+      "x": 8,
+      "count": 7,
+      "role": "Pair subtype 4",
+      "notes": {
+        "0899DC": "Request slot for types 1 and 3."
+      }
+    },
+    {
+      "at": "0899EC",
+      "m": 8,
+      "x": 8,
+      "count": 7,
+      "role": "Pair subtype 6",
+      "notes": {
+        "0899EE": "Request slot for types 2 and 3."
+      }
+    },
+    {
+      "at": "0899FE",
+      "m": 8,
+      "x": 16,
+      "count": 18,
+      "role": "Shared hazard setup",
+      "notes": {
+        "089A17": "Pass last floor index as +0B.",
+        "089A22": "Set child +38 to parent direct page."
+      }
+    },
+    {
+      "at": "80DB17",
+      "m": 8,
+      "x": 8,
+      "count": 4,
+      "role": "Auxiliary dispatch",
+      "notes": {
+        "80DB1B": "Index small slot table by twice the ID."
+      }
+    },
+    {
+      "at": "80F668",
+      "m": 8,
+      "x": 8,
+      "count": 2,
+      "role": "Auxiliary bridge",
+      "notes": {
+        "80F668": "ID $26 calls $01:FAAF."
+      }
+    },
+    {
+      "at": "01FAAF",
+      "m": 8,
+      "x": 8,
+      "count": 2,
+      "role": "Auxiliary modes",
+      "notes": {
+        "01FAB1": "Select setup, follow or defeat."
+      }
+    },
+    {
+      "at": "01FABA",
+      "m": 8,
+      "x": 8,
+      "count": 4,
+      "role": "Follower startup",
+      "notes": {
+        "01FABA": "Begin mode 2 and script 7."
+      }
+    },
+    {
+      "at": "01FAC4",
+      "m": 8,
+      "x": 8,
+      "count": 16,
+      "role": "Follow",
+      "notes": {
+        "01FAC4": "Use +1A to follow parent position and attributes and recognize defeat."
+      }
+    },
+    {
+      "at": "01FAEC",
+      "m": 8,
+      "x": 8,
+      "count": 16,
+      "role": "Follow during defeat",
+      "notes": {
+        "01FB0C": "Negative parent +34 retires the auxiliary."
+      }
+    },
+    {
+      "at": "01FB11",
+      "m": 8,
+      "x": 8,
+      "count": 5,
+      "role": "Defeat animation",
+      "notes": {
+        "01FB14": "Parent step >= 8 also calls the visibility service."
+      }
+    },
+    {
+      "at": "01FB20",
+      "m": 8,
+      "x": 8,
+      "count": 1,
+      "role": "End auxiliary",
+      "notes": {
+        "01FB20": "Transfer to shared removal."
+      }
+    },
+    {
+      "at": "80DCB9",
+      "m": 8,
+      "x": 8,
+      "count": 4,
+      "role": "Hostile dispatch",
+      "notes": {
+        "80DCBD": "Index by twice the projectile ID."
+      }
+    },
+    {
+      "at": "80FA01",
+      "m": 8,
+      "x": 8,
+      "count": 2,
+      "role": "Hostile bridge",
+      "notes": {
+        "80FA01": "ID $28 calls $08:B199."
+      }
+    },
+    {
+      "at": "08B199",
+      "m": 8,
+      "x": 8,
+      "count": 2,
+      "role": "Projectile modes",
+      "notes": {
+        "08B19B": "Modes 2, 6, 8 and $0A share one handler."
+      }
+    },
+    {
+      "at": "08B1AA",
+      "m": 8,
+      "x": 8,
+      "count": 2,
+      "role": "Projectile setup dispatch",
+      "notes": {
+        "08B1AC": "Four initial +37 values. Secondary shots skip this dispatch."
+      }
+    },
+    {
+      "at": "08B1B7",
+      "m": 8,
+      "x": 8,
+      "count": 12,
+      "role": "Returning shot",
+      "notes": {
+        "08B1C0": "Decrease shared steering period toward 2."
+      }
+    },
+    {
+      "at": "08B1D2",
+      "m": 8,
+      "x": 8,
+      "count": 27,
+      "role": "Initial shot velocity",
+      "notes": {
+        "08B1D2": "Double the direction vector, set contact and HP to 8 and clear +36."
+      }
+    },
+    {
+      "at": "08B208",
+      "m": 8,
+      "x": 8,
+      "count": 5,
+      "role": "Sum 3",
+      "notes": {
+        "08B208": "Initialize from consumed cell."
+      }
+    },
+    {
+      "at": "08B212",
+      "m": 8,
+      "x": 8,
+      "count": 5,
+      "role": "Sum 4",
+      "notes": {
+        "08B212": "Use the same floor setup."
+      }
+    },
+    {
+      "at": "08B21C",
+      "m": 8,
+      "x": 8,
+      "count": 7,
+      "role": "Sum 5",
+      "notes": {
+        "08B21C": "Initialize the emitter."
+      }
+    },
+    {
+      "at": "08B22A",
+      "m": 8,
+      "x": 8,
+      "count": 27,
+      "role": "Occupy floor",
+      "notes": {
+        "08B234": "Zero the cell selected by +0B.",
+        "08B23E": "Position X at $0A20 plus 32 times index and Y at $07B0.",
+        "08B259": "Start delay 30 and cycle count 10."
+      }
+    },
+    {
+      "at": "08B264",
+      "m": 8,
+      "x": 8,
+      "count": 2,
+      "role": "Active dispatch",
+      "notes": {
+        "08B266": "Five handlers include secondary subtype 8."
+      }
+    },
+    {
+      "at": "08B273",
+      "m": 8,
+      "x": 8,
+      "count": 5,
+      "role": "Check parent",
+      "notes": {
+        "08B273": "Parent mode 4 ends the returning shot."
+      }
+    },
+    {
+      "at": "08B280",
+      "m": 8,
+      "x": 8,
+      "count": 5,
+      "role": "Returning shot dispatch",
+      "notes": {
+        "08B282": "Select outbound or inbound by +03."
+      }
+    },
+    {
+      "at": "08B295",
+      "m": 8,
+      "x": 8,
+      "count": 14,
+      "role": "Outbound",
+      "notes": {
+        "08B2AB": "Terrain or overlap leads to return and aiming for the parent."
+      }
+    },
+    {
+      "at": "08B2B7",
+      "m": 8,
+      "x": 8,
+      "count": 4,
+      "role": "Continue outbound",
+      "notes": {
+        "08B2BB": "Update steering on expiry."
+      }
+    },
+    {
+      "at": "08B2BF",
+      "m": 8,
+      "x": 8,
+      "count": 17,
+      "role": "Return and signal",
+      "notes": {
+        "08B2C7": "Reaim every eight updates.",
+        "08B2D0": "Load parent through +38.",
+        "08B2DD": "Set bit 7 of parent +36 on return to unblock $08:94E4."
+      }
+    },
+    {
+      "at": "08B2E7",
+      "m": 8,
+      "x": 8,
+      "count": 5,
+      "role": "First variant parent check",
+      "notes": {
+        "08B2EE": "Retire on mirrored mode 4."
+      }
+    },
+    {
+      "at": "08B2F1",
+      "m": 8,
+      "x": 8,
+      "count": 7,
+      "role": "Wait to surface",
+      "notes": {
+        "08B2F5": "Advance to script zero on expiry."
+      }
+    },
+    {
+      "at": "08B301",
+      "m": 8,
+      "x": 8,
+      "count": 1,
+      "role": "Waiting frame",
+      "notes": {
+        "08B301": "Skip active contact."
+      }
+    },
+    {
+      "at": "08B302",
+      "m": 8,
+      "x": 8,
+      "count": 10,
+      "role": "First hazard cycles",
+      "notes": {
+        "08B306": "Count down +3B on markers and reload 30 between cycles."
+      }
+    },
+    {
+      "at": "08B31C",
+      "m": 8,
+      "x": 8,
+      "count": 6,
+      "role": "First completion",
+      "notes": {
+        "08B31C": "Return +36 to indexed cell."
+      }
+    },
+    {
+      "at": "08B329",
+      "m": 8,
+      "x": 8,
+      "count": 19,
+      "role": "Second hazard dispatch",
+      "notes": {
+        "08B33C": "Dispatch by +02. Mask marker low bits for contact data."
+      }
+    },
+    {
+      "at": "08B35A",
+      "m": 8,
+      "x": 8,
+      "count": 10,
+      "role": "Latch reset",
+      "notes": {
+        "08B366": "Clear +36, previously the cell byte."
+      }
+    },
+    {
+      "at": "08B36F",
+      "m": 8,
+      "x": 8,
+      "count": 8,
+      "role": "Marker",
+      "notes": {
+        "08B377": "Increment the reused +36 latch."
+      }
+    },
+    {
+      "at": "08B381",
+      "m": 8,
+      "x": 8,
+      "count": 10,
+      "role": "Pulse ends",
+      "notes": {
+        "08B385": "Consume one cycle before advancing to step 4."
+      }
+    },
+    {
+      "at": "08B39A",
+      "m": 8,
+      "x": 8,
+      "count": 8,
+      "role": "Restart",
+      "notes": {
+        "08B3A0": "Restore the cell only once cycles expire."
+      }
+    },
+    {
+      "at": "08B3A9",
+      "m": 8,
+      "x": 8,
+      "count": 8,
+      "role": "Second completion",
+      "notes": {
+        "08B3A9": "Return current +36. It can differ from the consumed byte."
+      }
+    },
+    {
+      "at": "08B3BE",
+      "m": 8,
+      "x": 8,
+      "count": 11,
+      "role": "Third dispatch",
+      "notes": {
+        "08B3CF": "Call step by +02 before processing contact."
+      }
+    },
+    {
+      "at": "08B3E4",
+      "m": 8,
+      "x": 8,
+      "count": 11,
+      "role": "Emitter timer",
+      "notes": {
+        "08B3E9": "Seed a 400-count word."
+      }
+    },
+    {
+      "at": "08B3FD",
+      "m": 8,
+      "x": 8,
+      "count": 16,
+      "role": "Bursts",
+      "notes": {
+        "08B405": "Trigger at low-byte zero, including 256 and 0. Counter 3 requests four shots."
+      }
+    },
+    {
+      "at": "08B41F",
+      "m": 8,
+      "x": 8,
+      "count": 8,
+      "role": "Third completion",
+      "notes": {
+        "08B427": "Write back the saved cell."
+      }
+    },
+    {
+      "at": "08B430",
+      "m": 8,
+      "x": 8,
+      "count": 5,
+      "role": "Secondary parent check",
+      "notes": {
+        "08B437": "Retire on parent defeat."
+      }
+    },
+    {
+      "at": "08B43A",
+      "m": 8,
+      "x": 8,
+      "count": 4,
+      "role": "Secondary dispatch",
+      "notes": {
+        "08B43C": "Use +02 for five trap steps."
+      }
+    },
+    {
+      "at": "08B451",
+      "m": 8,
+      "x": 8,
+      "count": 19,
+      "role": "Scatter",
+      "notes": {
+        "08B453": "Index velocity high bytes by ordinal and share a random low byte."
+      }
+    },
+    {
+      "at": "08B47C",
+      "m": 8,
+      "x": 8,
+      "count": 30,
+      "role": "Land",
+      "notes": {
+        "08B494": "Switch to step 4 on floor contact.",
+        "08B4A7": "Budget 180 shared between waiting and holding.",
+        "08B4AF": "Clear contact damage."
+      }
+    },
+    {
+      "at": "08B4BE",
+      "m": 8,
+      "x": 8,
+      "count": 16,
+      "role": "Trap",
+      "notes": {
+        "08B4CB": "Check player grounded before saving coordinates."
+      }
+    },
+    {
+      "at": "08B4E6",
+      "m": 8,
+      "x": 8,
+      "count": 5,
+      "role": "End trap",
+      "notes": {
+        "08B4E8": "Step 8 uses script 6."
+      }
+    },
+    {
+      "at": "08B4F1",
+      "m": 8,
+      "x": 8,
+      "count": 11,
+      "role": "Trap release test",
+      "notes": {
+        "08B4F5": "Test directional escape before enforcing saved position."
+      }
+    },
+    {
+      "at": "08B50D",
+      "m": 8,
+      "x": 8,
+      "count": 5,
+      "role": "Final marker",
+      "notes": {
+        "08B513": "Select removal mode."
+      }
+    },
+    {
+      "at": "08B516",
+      "m": 8,
+      "x": 8,
+      "count": 1,
+      "role": "Retirement",
+      "notes": {
+        "08B516": "Transfer to shared removal."
+      }
+    },
+    {
+      "at": "08B51A",
+      "m": 8,
+      "x": 8,
+      "count": 9,
+      "role": "Compare aim",
+      "notes": {
+        "08B529": "Wait twice as long when already aligned."
+      }
+    },
+    {
+      "at": "08B52D",
+      "m": 8,
+      "x": 8,
+      "count": 17,
+      "role": "Correct heading",
+      "notes": {
+        "08B535": "Select a new direction with doubled components."
+      }
+    },
+    {
+      "at": "08B54F",
+      "m": 8,
+      "x": 8,
+      "count": 24,
+      "role": "Home toward parent",
+      "notes": {
+        "08B551": "Aim for parent coordinates and use doubled vector."
+      }
+    },
+    {
+      "at": "08B583",
+      "m": 8,
+      "x": 8,
+      "count": 14,
+      "role": "Directional escape",
+      "notes": {
+        "08B586": "Only low nibble of $00AD counts. Require eight samples over 30 updates."
+      }
+    },
+    {
+      "at": "08B59E",
+      "m": 8,
+      "x": 8,
+      "count": 2,
+      "role": "Trap escape accepted",
+      "notes": {
+        "08B59E": "Set carry."
+      }
+    },
+    {
+      "at": "08B5A0",
+      "m": 8,
+      "x": 8,
+      "count": 34,
+      "role": "Secondary allocation",
+      "notes": {
+        "08B5B2": "Mode 2 bypasses initialization.",
+        "08B5BC": "Set +37 to 8.",
+        "08B5EB": "Count down from 3 through 0 even on allocation failure."
+      }
+    }
+  ],
+  "fields": [
+    {
+      "base": "Actor $5B direct page",
+      "offset": "+$01",
+      "size": 1,
+      "refs": [
+        "0891F2",
+        "0892E4",
+        "08932B"
+      ],
+      "meaning": "Main mode, even offset 0 through $0A."
+    },
+    {
+      "base": "Actor $5B direct page",
+      "offset": "+$02",
+      "size": 1,
+      "refs": [
+        "089226",
+        "0892FE",
+        "0893E8",
+        "089881"
+      ],
+      "meaning": "Entry or combat action. Combat uses even values through $10."
+    },
+    {
+      "base": "Actor $5B direct page",
+      "offset": "+$03",
+      "size": 1,
+      "refs": [
+        "089483",
+        "089526"
+      ],
+      "meaning": "Launch substep 0, 2, 4 or 6. Floor transition uses 0 and 2."
+    },
+    {
+      "base": "Actor $5B direct page",
+      "offset": "+$05",
+      "size": 2,
+      "refs": [
+        "089286",
+        "0892C9",
+        "0898D3"
+      ],
+      "meaning": "Integer X, offset for the floor probe."
+    },
+    {
+      "base": "Actor $5B direct page",
+      "offset": "+$08",
+      "size": 2,
+      "refs": [
+        "08928F",
+        "089378",
+        "089515"
+      ],
+      "meaning": "World Y used in patrol and pursuit."
+    },
+    {
+      "base": "Actor $5B direct page",
+      "offset": "+$0B",
+      "size": 1,
+      "refs": [
+        "089615"
+      ],
+      "meaning": "Set to 2 on common defeat."
+    },
+    {
+      "base": "Actor $5B direct page",
+      "offset": "+$0F",
+      "size": 1,
+      "refs": [
+        "08940A",
+        "0894D3",
+        "08952A"
+      ],
+      "meaning": "Animation marker. Bit 6 triggers shot and bit 7 advances sequences."
+    },
+    {
+      "base": "Actor $5B direct page",
+      "offset": "+$11",
+      "size": 1,
+      "refs": [
+        "08927C",
+        "089325",
+        "08961D",
+        "089785"
+      ],
+      "meaning": "Mask $40 indicates facing and $0E clears on hit."
+    },
+    {
+      "base": "Actor $5B direct page",
+      "offset": "+$1A",
+      "size": 2,
+      "refs": [
+        "089294",
+        "0893BA",
+        "0897FF"
+      ],
+      "meaning": "Signed 8.8 horizontal velocity."
+    },
+    {
+      "base": "Actor $5B direct page",
+      "offset": "+$1C",
+      "size": 2,
+      "refs": [
+        "0897D5",
+        "089939",
+        "089953"
+      ],
+      "meaning": "Signed 8.8 vertical velocity, subtracted during ascent."
+    },
+    {
+      "base": "Actor $5B direct page",
+      "offset": "+$1E",
+      "size": 1,
+      "refs": [
+        "089795",
+        "0897C3"
+      ],
+      "meaning": "Signed vertical speed increment. Word XOR preserves adjacent +1F."
+    },
+    {
+      "base": "Actor $5B direct page",
+      "offset": "+$1F",
+      "size": 1,
+      "refs": [
+        "089791",
+        "0897EF"
+      ],
+      "meaning": "Signed horizontal increment of 64 or -64."
+    },
+    {
+      "base": "Actor $5B direct page",
+      "offset": "+$20",
+      "size": 2,
+      "refs": [
+        "089299"
+      ],
+      "meaning": "Local record address $ED48 in bank $06."
+    },
+    {
+      "base": "Actor $5B direct page",
+      "offset": "+$26",
+      "size": 1,
+      "refs": [
+        "08926C",
+        "08988D"
+      ],
+      "meaning": "Contact 8 changes to 4 at capture."
+    },
+    {
+      "base": "Actor $5B direct page",
+      "offset": "+$27",
+      "size": 1,
+      "refs": [
+        "089270",
+        "08930B"
+      ],
+      "meaning": "HP starts at 32. Zero triggers defeat on the no-hit path."
+    },
+    {
+      "base": "Actor $5B direct page",
+      "offset": "+$28",
+      "size": 1,
+      "refs": [
+        "089265",
+        "089321"
+      ],
+      "meaning": "Receiver saved at $1F57 and changed to 1 on hit."
+    },
+    {
+      "base": "Actor $5B direct page",
+      "offset": "+$2B",
+      "size": 1,
+      "refs": [
+        "0893B4",
+        "0896E3"
+      ],
+      "meaning": "Terrain bits 0 and 1 indicate sides, bit 2 floor."
+    },
+    {
+      "base": "Actor $5B direct page",
+      "offset": "+$30",
+      "size": 1,
+      "refs": [
+        "089207"
+      ],
+      "meaning": "Mode 6 countdown."
+    },
+    {
+      "base": "Actor $5B direct page",
+      "offset": "+$33",
+      "size": 1,
+      "refs": [
+        "089203"
+      ],
+      "meaning": "Sign bit bypasses the mode 6 countdown."
+    },
+    {
+      "base": "Actor $5B direct page",
+      "offset": "+$34",
+      "size": 1,
+      "refs": [
+        "08962F",
+        "01FB07"
+      ],
+      "meaning": "Negative advances defeat and ends auxiliary tracking."
+    },
+    {
+      "base": "Actor $5B direct page",
+      "offset": "+$35",
+      "size": 1,
+      "refs": [
+        "089797",
+        "0897D7",
+        "089808"
+      ],
+      "meaning": "Patrol phase 0, 2 or 4."
+    },
+    {
+      "base": "Actor $5B direct page",
+      "offset": "+$36",
+      "size": 1,
+      "refs": [
+        "0893FC",
+        "0894CF",
+        "0894E2",
+        "08B2DD"
+      ],
+      "meaning": "Animation latch. Child sets $80 on return."
+    },
+    {
+      "base": "Actor $5B direct page",
+      "offset": "+$37",
+      "size": 1,
+      "refs": [
+        "089272",
+        "08931D"
+      ],
+      "meaning": "Hit timer cleared on setup and set to 60 on hit."
+    },
+    {
+      "base": "Actor $5B direct page",
+      "offset": "+$38",
+      "size": 1,
+      "refs": [
+        "08927A",
+        "08961B"
+      ],
+      "meaning": "Saved attribute mask $29."
+    },
+    {
+      "base": "Actor $5B direct page",
+      "offset": "+$39",
+      "size": 2,
+      "refs": [
+        "0897A6",
+        "08936F",
+        "089885",
+        "089889"
+      ],
+      "meaning": "Patrol countdown word. Capture reuses bytes as timer and pulse count. Defeat reuses both as counters."
+    },
+    {
+      "base": "Actor $5B direct page",
+      "offset": "+$3B",
+      "size": 1,
+      "refs": [
+        "08991A",
+        "0895E6",
+        "089331"
+      ],
+      "meaning": "Escape sample count cleared on defeat then used for defeat step."
+    },
+    {
+      "base": "Actor $5B direct page",
+      "offset": "+$3C",
+      "size": 1,
+      "refs": [
+        "089891",
+        "08991C",
+        "089928"
+      ],
+      "meaning": "Escape window of 30 updates."
+    },
+    {
+      "base": "Actor $5B direct page",
+      "offset": "+$3D",
+      "size": 1,
+      "refs": [
+        "0892EA",
+        "0893E4",
+        "0895AF",
+        "0895D1"
+      ],
+      "meaning": "Stored type 1 to 3, zero if empty. Cleared after pairing."
+    },
+    {
+      "base": "WRAM bank $7F",
+      "offset": "+$CD90",
+      "size": 4,
+      "refs": [
+        "0898AD",
+        "0898B4",
+        "089421",
+        "08B4D8",
+        "08B4DF"
+      ],
+      "meaning": "Saved player X and Y words. Capture offsets X. Trap stores the original pair."
+    },
+    {
+      "base": "WRAM bank $7F",
+      "offset": "+$CD94",
+      "size": 1,
+      "refs": [
+        "08924D",
+        "08B1B7"
+      ],
+      "meaning": "Shared steering period."
+    },
+    {
+      "base": "WRAM bank $7F",
+      "offset": "+$CD95",
+      "size": 1,
+      "refs": [
+        "0898E9",
+        "0895AB"
+      ],
+      "meaning": "Latest sampled type, independent of retained +3D."
+    },
+    {
+      "base": "WRAM bank $7F",
+      "offset": "+$CD96",
+      "size": 1,
+      "refs": [
+        "0898E0",
+        "089A13"
+      ],
+      "meaning": "Last probe index forwarded to hazard."
+    },
+    {
+      "base": "WRAM bank $7F",
+      "offset": "+$CDA0",
+      "size": 15,
+      "refs": [
+        "08923F",
+        "0898E5",
+        "08B234",
+        "08B427"
+      ],
+      "meaning": "Mutable floor cells. Zero means empty."
+    },
+    {
+      "base": "WRAM bank $7F",
+      "offset": "+$CDC0",
+      "size": 32,
+      "refs": [
+        "0892D2",
+        "089579"
+      ],
+      "meaning": "Saved 16-word buffer."
+    },
+    {
+      "base": "WRAM bank $7F",
+      "offset": "+$CAC0",
+      "size": 32,
+      "refs": [
+        "0892D6",
+        "089902",
+        "08957D"
+      ],
+      "meaning": "Working buffer restored during pair handling."
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "+$00AC",
+      "size": 2,
+      "refs": [
+        "089912",
+        "089915",
+        "08B583"
+      ],
+      "meaning": "Newly pressed samples. Body combines both bytes. Trap masks only directions."
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "+$09FF",
+      "size": 1,
+      "refs": [
+        "0896F7"
+      ],
+      "meaning": "Player HP set to 1 on pursuit floor contact."
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "+$0A8E",
+      "size": 1,
+      "refs": [
+        "0895F7",
+        "08965B"
+      ],
+      "meaning": "Nonzero selects Zero pursuit and skips X release."
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "+$1F54",
+      "size": 3,
+      "refs": [
+        "089339",
+        "08933E",
+        "089343",
+        "08B273",
+        "08B329"
+      ],
+      "meaning": "Mode, action and substep mirrors. Children detect defeat here."
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "+$1F5F",
+      "size": 1,
+      "refs": [
+        "089248",
+        "089655",
+        "089668"
+      ],
+      "meaning": "Set bit 0 on entry. Clear bit 7 on defeat and mask $81 on X route."
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "+$1FAE",
+      "size": 1,
+      "refs": [
+        "00C4E2",
+        "00C4F2"
+      ],
+      "meaning": "Stage data index subject to Vile-dependent substitution."
+    },
+    {
+      "base": "Auxiliary $26 direct page",
+      "offset": "+$1A",
+      "size": 2,
+      "refs": [
+        "089979",
+        "01FAEE"
+      ],
+      "meaning": "Parent direct page used as a wide index."
+    },
+    {
+      "base": "Projectile $28 direct page",
+      "offset": "+$0B",
+      "size": 1,
+      "refs": [
+        "089A17",
+        "08B423",
+        "08B5D0"
+      ],
+      "meaning": "Floor cell index or shot ordinal 3 through 0."
+    },
+    {
+      "base": "Projectile $28 direct page",
+      "offset": "+$36",
+      "size": 1,
+      "refs": [
+        "08B22E",
+        "08B366",
+        "08B377",
+        "08B425"
+      ],
+      "meaning": "Saved floor byte reused as a latch in subtype 4."
+    },
+    {
+      "base": "Projectile $28 direct page",
+      "offset": "+$37",
+      "size": 1,
+      "refs": [
+        "089999",
+        "0899D4",
+        "0899E7",
+        "0899F9",
+        "08B5BC"
+      ],
+      "meaning": "Even subtype. Value 8 enters mode 2 directly."
+    },
+    {
+      "base": "Projectile $28 direct page",
+      "offset": "+$38",
+      "size": 2,
+      "refs": [
+        "0899C1",
+        "089A22",
+        "08B551"
+      ],
+      "meaning": "Parent direct page for aimed return."
+    },
+    {
+      "base": "Projectile $28 direct page",
+      "offset": "+$3A",
+      "size": 2,
+      "refs": [
+        "08B3FF",
+        "08B40E",
+        "08B4A7",
+        "08B58A"
+      ],
+      "meaning": "Third hazard countdown word. Secondary shots reuse bytes as lifetime and escape count."
+    },
+    {
+      "base": "Projectile $28 direct page",
+      "offset": "+$3C",
+      "size": 1,
+      "refs": [
+        "08B409",
+        "08B5EB",
+        "08B58C"
+      ],
+      "meaning": "Burst ordinal on emitter and escape window on secondary shots."
+    }
+  ],
+  "pointers": [
+    {
+      "at": "80FAE5",
+      "width": 2,
+      "bank": "80",
+      "use": "80DD24",
+      "target": "80FCCE",
+      "meaning": "Word at byte displacement $B6. Selector $5B."
+    },
+    {
+      "at": "80FCCF",
+      "width": 3,
+      "target": "0891F2",
+      "use": "80FCCE",
+      "meaning": "Far transfer to the assigned controller"
+    },
+    {
+      "at": "0891F7",
+      "width": 2,
+      "bank": "08",
+      "use": "0891F4",
+      "target": "089226",
+      "meaning": "Word at byte displacement $00. Entry."
+    },
+    {
+      "at": "0891F9",
+      "width": 2,
+      "bank": "08",
+      "use": "0891F4",
+      "target": "0892F6",
+      "meaning": "Word at byte displacement $02. Active."
+    },
+    {
+      "at": "0891FB",
+      "width": 2,
+      "bank": "08",
+      "use": "0891F4",
+      "target": "0895E6",
+      "meaning": "Word at byte displacement $04. Defeat."
+    },
+    {
+      "at": "0891FD",
+      "width": 2,
+      "bank": "08",
+      "use": "0891F4",
+      "target": "089203",
+      "meaning": "Word at byte displacement $06. Common countdown."
+    },
+    {
+      "at": "0891FF",
+      "width": 2,
+      "bank": "08",
+      "use": "0891F4",
+      "target": "08920F",
+      "meaning": "Word at byte displacement $08. Resume."
+    },
+    {
+      "at": "089201",
+      "width": 2,
+      "bank": "08",
+      "use": "0891F4",
+      "target": "089215",
+      "meaning": "Word at byte displacement $0A. Alternate update."
+    },
+    {
+      "at": "08922B",
+      "width": 2,
+      "bank": "08",
+      "use": "089228",
+      "target": "089231",
+      "meaning": "Word at byte displacement $00. Wait."
+    },
+    {
+      "at": "08922D",
+      "width": 2,
+      "bank": "08",
+      "use": "089228",
+      "target": "08925A",
+      "meaning": "Word at byte displacement $02. Delay and initialize."
+    },
+    {
+      "at": "08922F",
+      "width": 2,
+      "bank": "08",
+      "use": "089228",
+      "target": "0892B2",
+      "meaning": "Word at byte displacement $04. Approach."
+    },
+    {
+      "at": "08934E",
+      "width": 2,
+      "bank": "08",
+      "use": "089300",
+      "target": "089360",
+      "meaning": "Word at byte displacement $00. Patrol."
+    },
+    {
+      "at": "089350",
+      "width": 2,
+      "bank": "08",
+      "use": "089300",
+      "target": "089393",
+      "meaning": "Word at byte displacement $02. Dive."
+    },
+    {
+      "at": "089352",
+      "width": 2,
+      "bank": "08",
+      "use": "089300",
+      "target": "0893F4",
+      "meaning": "Word at byte displacement $04. Hold."
+    },
+    {
+      "at": "089354",
+      "width": 2,
+      "bank": "08",
+      "use": "089300",
+      "target": "089461",
+      "meaning": "Word at byte displacement $06. Release."
+    },
+    {
+      "at": "089356",
+      "width": 2,
+      "bank": "08",
+      "use": "089300",
+      "target": "08946E",
+      "meaning": "Word at byte displacement $08. Rise."
+    },
+    {
+      "at": "089358",
+      "width": 2,
+      "bank": "08",
+      "use": "089300",
+      "target": "089483",
+      "meaning": "Word at byte displacement $0A. Launch."
+    },
+    {
+      "at": "08935A",
+      "width": 2,
+      "bank": "08",
+      "use": "089300",
+      "target": "089526",
+      "meaning": "Word at byte displacement $0C. First type."
+    },
+    {
+      "at": "08935C",
+      "width": 2,
+      "bank": "08",
+      "use": "089300",
+      "target": "089565",
+      "meaning": "Word at byte displacement $0E. Paired types."
+    },
+    {
+      "at": "08935E",
+      "width": 2,
+      "bank": "08",
+      "use": "089300",
+      "target": "0895DA",
+      "meaning": "Word at byte displacement $10. Pair while holding."
+    },
+    {
+      "at": "089488",
+      "width": 2,
+      "bank": "08",
+      "use": "089485",
+      "target": "089490",
+      "meaning": "Word at byte displacement $00. Approach."
+    },
+    {
+      "at": "08948A",
+      "width": 2,
+      "bank": "08",
+      "use": "089485",
+      "target": "0894C2",
+      "meaning": "Word at byte displacement $02. Issue shot."
+    },
+    {
+      "at": "08948C",
+      "width": 2,
+      "bank": "08",
+      "use": "089485",
+      "target": "0894E2",
+      "meaning": "Word at byte displacement $04. Wait for return."
+    },
+    {
+      "at": "08948E",
+      "width": 2,
+      "bank": "08",
+      "use": "089485",
+      "target": "0894F3",
+      "meaning": "Word at byte displacement $06. Recover."
+    },
+    {
+      "at": "0895EB",
+      "width": 2,
+      "bank": "08",
+      "use": "0895E8",
+      "target": "0895F7",
+      "meaning": "Word at byte displacement $00. Check player."
+    },
+    {
+      "at": "0895ED",
+      "width": 2,
+      "bank": "08",
+      "use": "0895E8",
+      "target": "089623",
+      "meaning": "Word at byte displacement $02. Delay."
+    },
+    {
+      "at": "0895EF",
+      "width": 2,
+      "bank": "08",
+      "use": "0895E8",
+      "target": "08963D",
+      "meaning": "Word at byte displacement $04. Finish."
+    },
+    {
+      "at": "0895F1",
+      "width": 2,
+      "bank": "08",
+      "use": "0895E8",
+      "target": "089671",
+      "meaning": "Word at byte displacement $06. Remove."
+    },
+    {
+      "at": "0895F3",
+      "width": 2,
+      "bank": "08",
+      "use": "0895E8",
+      "target": "089675",
+      "meaning": "Word at byte displacement $08. Zero alignment."
+    },
+    {
+      "at": "0895F5",
+      "width": 2,
+      "bank": "08",
+      "use": "0895E8",
+      "target": "0896B8",
+      "meaning": "Word at byte displacement $0A. Zero pursuit."
+    },
+    {
+      "at": "0897DC",
+      "width": 2,
+      "bank": "08",
+      "use": "0897D9",
+      "target": "0897E2",
+      "meaning": "Word at byte displacement $00. Accelerate."
+    },
+    {
+      "at": "0897DE",
+      "width": 2,
+      "bank": "08",
+      "use": "0897D9",
+      "target": "08980B",
+      "meaning": "Word at byte displacement $02. Coast."
+    },
+    {
+      "at": "0897E0",
+      "width": 2,
+      "bank": "08",
+      "use": "0897D9",
+      "target": "089832",
+      "meaning": "Word at byte displacement $04. Brake."
+    },
+    {
+      "at": "80F573",
+      "width": 2,
+      "bank": "80",
+      "use": "80DB1B",
+      "target": "80F668",
+      "meaning": "Word at byte displacement $4C. Auxiliary $26."
+    },
+    {
+      "at": "01FAB4",
+      "width": 2,
+      "bank": "01",
+      "use": "01FAB1",
+      "target": "01FABA",
+      "meaning": "Word at byte displacement $00. Initialize."
+    },
+    {
+      "at": "01FAB6",
+      "width": 2,
+      "bank": "01",
+      "use": "01FAB1",
+      "target": "01FAC4",
+      "meaning": "Word at byte displacement $02. Follow."
+    },
+    {
+      "at": "01FAB8",
+      "width": 2,
+      "bank": "01",
+      "use": "01FAB1",
+      "target": "01FAEC",
+      "meaning": "Word at byte displacement $04. Defeat."
+    },
+    {
+      "at": "80F928",
+      "width": 2,
+      "bank": "80",
+      "use": "80DCBD",
+      "target": "80FA01",
+      "meaning": "Word at byte displacement $50. Hostile $28."
+    },
+    {
+      "at": "08B19E",
+      "width": 2,
+      "bank": "08",
+      "use": "08B19B",
+      "target": "08B1AA",
+      "meaning": "Word at byte displacement $00. Initialize."
+    },
+    {
+      "at": "08B1A0",
+      "width": 2,
+      "bank": "08",
+      "use": "08B19B",
+      "target": "08B264",
+      "meaning": "Word at byte displacement $02. Active."
+    },
+    {
+      "at": "08B1A2",
+      "width": 2,
+      "bank": "08",
+      "use": "08B19B",
+      "target": "08B516",
+      "meaning": "Word at byte displacement $04. Remove."
+    },
+    {
+      "at": "08B1A4",
+      "width": 2,
+      "bank": "08",
+      "use": "08B19B",
+      "target": "08B264",
+      "meaning": "Word at byte displacement $06. Active."
+    },
+    {
+      "at": "08B1A6",
+      "width": 2,
+      "bank": "08",
+      "use": "08B19B",
+      "target": "08B264",
+      "meaning": "Word at byte displacement $08. Active."
+    },
+    {
+      "at": "08B1A8",
+      "width": 2,
+      "bank": "08",
+      "use": "08B19B",
+      "target": "08B264",
+      "meaning": "Word at byte displacement $0A. Active."
+    },
+    {
+      "at": "08B1AF",
+      "width": 2,
+      "bank": "08",
+      "use": "08B1AC",
+      "target": "08B1B7",
+      "meaning": "Word at byte displacement $00. Returning shot."
+    },
+    {
+      "at": "08B1B1",
+      "width": 2,
+      "bank": "08",
+      "use": "08B1AC",
+      "target": "08B208",
+      "meaning": "Word at byte displacement $02. Sum 3."
+    },
+    {
+      "at": "08B1B3",
+      "width": 2,
+      "bank": "08",
+      "use": "08B1AC",
+      "target": "08B212",
+      "meaning": "Word at byte displacement $04. Sum 4."
+    },
+    {
+      "at": "08B1B5",
+      "width": 2,
+      "bank": "08",
+      "use": "08B1AC",
+      "target": "08B21C",
+      "meaning": "Word at byte displacement $06. Sum 5."
+    },
+    {
+      "at": "08B269",
+      "width": 2,
+      "bank": "08",
+      "use": "08B266",
+      "target": "08B273",
+      "meaning": "Word at byte displacement $00. Returning shot."
+    },
+    {
+      "at": "08B26B",
+      "width": 2,
+      "bank": "08",
+      "use": "08B266",
+      "target": "08B2E7",
+      "meaning": "Word at byte displacement $02. Sum 3."
+    },
+    {
+      "at": "08B26D",
+      "width": 2,
+      "bank": "08",
+      "use": "08B266",
+      "target": "08B329",
+      "meaning": "Word at byte displacement $04. Sum 4."
+    },
+    {
+      "at": "08B26F",
+      "width": 2,
+      "bank": "08",
+      "use": "08B266",
+      "target": "08B3BE",
+      "meaning": "Word at byte displacement $06. Sum 5."
+    },
+    {
+      "at": "08B271",
+      "width": 2,
+      "bank": "08",
+      "use": "08B266",
+      "target": "08B430",
+      "meaning": "Word at byte displacement $08. Secondary trap."
+    },
+    {
+      "at": "08B291",
+      "width": 2,
+      "bank": "08",
+      "use": "08B282",
+      "target": "08B295",
+      "meaning": "Word at byte displacement $00. Outbound."
+    },
+    {
+      "at": "08B293",
+      "width": 2,
+      "bank": "08",
+      "use": "08B282",
+      "target": "08B2BF",
+      "meaning": "Word at byte displacement $02. Returning."
+    },
+    {
+      "at": "06ED73",
+      "width": 2,
+      "bank": "06",
+      "use": "0898F8",
+      "target": "06ED79",
+      "meaning": "Word at byte displacement $00. Type 1."
+    },
+    {
+      "at": "06ED75",
+      "width": 2,
+      "bank": "06",
+      "use": "0898F8",
+      "target": "06ED81",
+      "meaning": "Word at byte displacement $02. Type 2."
+    },
+    {
+      "at": "06ED77",
+      "width": 2,
+      "bank": "06",
+      "use": "0898F8",
+      "target": "06ED89",
+      "meaning": "Word at byte displacement $04. Type 3."
+    },
+    {
+      "at": "08B354",
+      "width": 2,
+      "bank": "08",
+      "use": "08B33C",
+      "target": "08B35A",
+      "meaning": "Word at byte displacement $00. Delay."
+    },
+    {
+      "at": "08B356",
+      "width": 2,
+      "bank": "08",
+      "use": "08B33C",
+      "target": "08B36F",
+      "meaning": "Word at byte displacement $02. Pulse."
+    },
+    {
+      "at": "08B358",
+      "width": 2,
+      "bank": "08",
+      "use": "08B33C",
+      "target": "08B39A",
+      "meaning": "Word at byte displacement $04. Recovery."
+    },
+    {
+      "at": "08B3DE",
+      "width": 2,
+      "bank": "08",
+      "use": "08B3CF",
+      "target": "08B3E4",
+      "meaning": "Word at byte displacement $00. Delay."
+    },
+    {
+      "at": "08B3E0",
+      "width": 2,
+      "bank": "08",
+      "use": "08B3CF",
+      "target": "08B3FD",
+      "meaning": "Word at byte displacement $02. Burst."
+    },
+    {
+      "at": "08B3E2",
+      "width": 2,
+      "bank": "08",
+      "use": "08B3CF",
+      "target": "08B41F",
+      "meaning": "Word at byte displacement $04. Release."
+    },
+    {
+      "at": "08B447",
+      "width": 2,
+      "bank": "08",
+      "use": "08B43C",
+      "target": "08B451",
+      "meaning": "Word at byte displacement $00. Scatter."
+    },
+    {
+      "at": "08B449",
+      "width": 2,
+      "bank": "08",
+      "use": "08B43C",
+      "target": "08B47C",
+      "meaning": "Word at byte displacement $02. Fly."
+    },
+    {
+      "at": "08B44B",
+      "width": 2,
+      "bank": "08",
+      "use": "08B43C",
+      "target": "08B4BE",
+      "meaning": "Word at byte displacement $04. Wait."
+    },
+    {
+      "at": "08B44D",
+      "width": 2,
+      "bank": "08",
+      "use": "08B43C",
+      "target": "08B4F1",
+      "meaning": "Word at byte displacement $06. Hold."
+    },
+    {
+      "at": "08B44F",
+      "width": 2,
+      "bank": "08",
+      "use": "08B43C",
+      "target": "08B50D",
+      "meaning": "Word at byte displacement $08. Retire."
+    },
+    {
+      "at": "80F669",
+      "width": 3,
+      "target": "01FAAF",
+      "use": "80F668",
+      "meaning": "Auxiliary $26 bridge"
+    },
+    {
+      "at": "80FA02",
+      "width": 3,
+      "target": "08B199",
+      "use": "80FA01",
+      "meaning": "Hostile $28 bridge"
+    },
+    {
+      "at": "08929E",
+      "width": 2,
+      "target": "08995E",
+      "use": "08929D",
+      "meaning": "Allocate follower",
+      "bank": "08"
+    },
+    {
+      "at": "0894CD",
+      "width": 2,
+      "target": "08997F",
+      "use": "0894CC",
+      "meaning": "Attempt a returning projectile",
+      "bank": "08"
+    },
+    {
+      "at": "08944E",
+      "width": 2,
+      "target": "089912",
+      "use": "08944D",
+      "meaning": "Check escape window",
+      "bank": "08"
+    },
+    {
+      "at": "0893D4",
+      "width": 2,
+      "target": "0898C1",
+      "use": "0893D3",
+      "meaning": "Read floor cell",
+      "bank": "08"
+    },
+    {
+      "at": "0895BF",
+      "width": 2,
+      "target": "0899EC",
+      "use": "0895BE",
+      "meaning": "Pair 2 and 3",
+      "bank": "08"
+    },
+    {
+      "at": "0895C4",
+      "width": 2,
+      "target": "0899C7",
+      "use": "0895C3",
+      "meaning": "Pair 1 and 2",
+      "bank": "08"
+    },
+    {
+      "at": "0895C9",
+      "width": 2,
+      "target": "0899DA",
+      "use": "0895C8",
+      "meaning": "Pair 1 and 3",
+      "bank": "08"
+    },
+    {
+      "at": "0896FD",
+      "width": 3,
+      "target": "04DC97",
+      "use": "0896FC",
+      "meaning": "Zero pursuit event"
+    },
+    {
+      "at": "089961",
+      "width": 3,
+      "target": "02D859",
+      "use": "089960",
+      "meaning": "Request small actor, X wide"
+    },
+    {
+      "at": "089982",
+      "width": 3,
+      "target": "02D8DE",
+      "use": "089981",
+      "meaning": "Request hostile actor, X wide"
+    },
+    {
+      "at": "08B40C",
+      "width": 2,
+      "target": "08B5A0",
+      "use": "08B40B",
+      "meaning": "Allocate a burst",
+      "bank": "08"
+    },
+    {
+      "at": "08B4F6",
+      "width": 2,
+      "target": "08B583",
+      "use": "08B4F5",
+      "meaning": "Check directional escape",
+      "bank": "08"
+    }
+  ],
+  "gaps": [
+    "The catalog suggests Mosquitus but marks it unclassified. The boss index also treats this name as a candidate. Checked registrations do not establish a named $5B equivalent.",
+    "The $3C:CE4B table selects streams $3C:F5BE and $3C:FBD2 respectively for stages $0B and $0E. The Vile-alive replacement at $00:C4F2 has no $5B in its 91 records, versus one in the 92-record default. Placement alone does not prove a player reached it.",
+    "The $06:E450 stat record gives contact 1, HP 32 and receiver $10 before overrides. Bank $06 for absolute reads follows the actor calling convention. Floor indexing presumes room bounds. A fourth masked type would exceed the three normal pointers.",
+    "Failed allocation still advances the launch latch. Waiting requires negative +36. No live test establishes a stall, simultaneous child ordering or recovery through shared logic.",
+    "Static review only. Updates may differ from video frames. The Zero path sets player HP and calls an event service. Later story effects, rewards, recovery and complete managed parity remain untested."
+  ]
+}

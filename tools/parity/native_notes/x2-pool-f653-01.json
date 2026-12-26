@@ -1,0 +1,1962 @@
+{
+  "id": "x2-pool-f653-01",
+  "game": "X2",
+  "title": "CF-0 linked type 1 $01 records, defeat pulses and release order",
+  "summary": "Neither of the $F653 scans needs a stage row for type 1 $01. A separate stage record selects the type 3 $0E encounter. Its role groups create the small records. They stay attached during ordinary processing, latch the first observed nonzero $1F5A and wait independently for bit 6. A busy $0040 blocks release after two coordinate writes and one random draw. Successful release consumes a shared selector and two more draws, repurposes the attribute backup as acceleration, then moves only when $00CB is zero. The first strict overshoot of world Y $05B0 changes velocity and starts a second, unbounded trajectory whose lifetime depends on retained output status.",
+  "gaps": [
+    "Stage $00 row 72 at (7296,864) selects type 3 $0E subtype zero. The reviewed placement tuples have no type 1 $01 row. The group chain explains an indirect activation for CF-0, without excluding other callers.",
+    "A tested XSharp parity claim needs the actual slot order and pulses. With all requests succeeding, A through F excluding the separate target issue 3, 3, 4, 4 and 2 small requests. A full pool or link vector rolls back only one group. The role state already advanced and later propagation uses fixed counts. A test with forced exhaustion should check stale links without assuming they are reached in an ordinary encounter.",
+    "The release ordinal describes scan order, not permanent role identity. Other writers, skipped visits and $0040 timing can change how many requests precede a given child. The observed 24-byte run is bounded by the next map, not by a runtime check. The saved attributes and motion fields are intentionally reused.",
+    "Camera acceptance sets the marker before any queue capacity test. A surviving marker is not evidence of visible output. Timings count eligible visits only. These are static control and arithmetic results. Live trajectories, the meaning of $0040 and parity in either host remain unverified."
+  ],
+  "sources": [
+    "docs/bosses/X2.md",
+    "XSharp.Bosses.X2/Module.cs",
+    "XSharp.Enemies.X2/X2ActorDispatcher.cs",
+    "XSharp.LevelSandbox/Assets/Levels/X2/00.xlevel",
+    "EnemyExtractor/RomImage.cs",
+    "docs/parity/native-code/x2/x2-service-00d834.md",
+    "docs/parity/native-code/x2/x2-service-08c690.md"
+  ],
+  "blocks": [
+    {
+      "at": "80CF2F",
+      "m": 8,
+      "x": 8,
+      "role": "Choose the small-slot scan.",
+      "notes": {
+        "80CF2F": "Read the small-pool restriction byte.",
+        "80CF34": "A nonzero restriction selects the gated scan."
+      },
+      "count": 4
+    },
+    {
+      "at": "80CF39",
+      "m": 8,
+      "x": 8,
+      "role": "Ordinary scan call.",
+      "notes": {
+        "80CF39": "Walk all forty potential records."
+      },
+      "count": 1
+    },
+    {
+      "at": "80D008",
+      "m": 8,
+      "x": 8,
+      "role": "Ordinary type 1 dispatch and stride.",
+      "notes": {
+        "80D00A": "First record at $1818.",
+        "80D010": "Skip free slots.",
+        "80D016": "Reset only the high bit of the output marker.",
+        "80D018": "Double the local ID for a same-bank word index.",
+        "80D01C": "Indirect short call through $F653.",
+        "80D022": "Advance by 32 bytes.",
+        "80D025": "Stop at $1D18 exclusive."
+      },
+      "count": 19
+    },
+    {
+      "at": "80D02D",
+      "m": 8,
+      "x": 8,
+      "role": "Gated scan of the same records.",
+      "notes": {
+        "80D035": "Free slots advance immediately.",
+        "80D039": "Positive occupied slots take the output-only path.",
+        "80D03D": "Clear bit 7 before dispatch.",
+        "80D043": "Occupied records with negative status use the same $F653 table."
+      },
+      "count": 14
+    },
+    {
+      "at": "80D048",
+      "m": 8,
+      "x": 8,
+      "role": "Restricted output and loop back.",
+      "notes": {
+        "80D048": "Test the marker retained by a nonrunning slot.",
+        "80D04C": "Forward only negative markers to the range gate.",
+        "80D056": "End at the same exclusive limit."
+      },
+      "count": 10
+    },
+    {
+      "at": "80F6E0",
+      "m": 8,
+      "x": 8,
+      "role": "Bridge the table call to bank $01.",
+      "notes": {
+        "80F6E0": "Invoke the linked small record.",
+        "80F6E4": "Return to the selected scan."
+      },
+      "count": 2
+    },
+    {
+      "at": "01E560",
+      "m": 8,
+      "x": 8,
+      "role": "Read a byte offset into the lifecycle table.",
+      "notes": {
+        "01E560": "Use +$01 without scaling or a bounds check.",
+        "01E562": "Resolve the lifecycle in program bank $01."
+      },
+      "count": 2
+    },
+    {
+      "at": "01E56B",
+      "m": 8,
+      "x": 8,
+      "role": "Prepare the linked object.",
+      "notes": {
+        "01E56D": "Next ordinary visit uses offset 2.",
+        "01E571": "Clear both initial velocity words.",
+        "01E579": "Select family $09.",
+        "01E57B": "The group supplies the subtype.",
+        "01E57D": "Index the byte map in data bank $06.",
+        "01E580": "Start the selected sequence and return through the common service."
+      },
+      "count": 11
+    },
+    {
+      "at": "01E584",
+      "m": 8,
+      "x": 8,
+      "role": "Latch the first nonzero defeat byte.",
+      "notes": {
+        "01E584": "A zero value keeps the record in ordinary follow mode.",
+        "01E58B": "A pulse alone is enough to commit to state 4.",
+        "01E58D": "Begin the inner phase at zero.",
+        "01E591": "Keep a byte copy of the current attributes. This visit issues no output request."
+      },
+      "count": 8
+    },
+    {
+      "at": "01E594",
+      "m": 8,
+      "x": 8,
+      "role": "Ordinary output with optional displacement.",
+      "notes": {
+        "01E596": "A zero countdown skips integration.",
+        "01E598": "A one still buys a final displacement.",
+        "01E59A": "Integrate without acceleration.",
+        "01E59E": "Test the resulting position for output."
+      },
+      "count": 5
+    },
+    {
+      "at": "01E5A2",
+      "m": 8,
+      "x": 8,
+      "role": "Dispatch the latched release phase.",
+      "notes": {
+        "01E5A2": "The second offset is also unscaled.",
+        "01E5A4": "Use a distinct three-word table."
+      },
+      "count": 2
+    },
+    {
+      "at": "01E5AD",
+      "m": 8,
+      "x": 8,
+      "role": "Prepare release position before checking availability.",
+      "notes": {
+        "01E5AD": "BIT transfers bit 6 to V.",
+        "01E5B0": "With bit 6 clear, restore the saved attributes immediately.",
+        "01E5B4": "Consume one draw even on a later busy failure.",
+        "01E5BC": "Add the low eight bits to camera X.",
+        "01E5C5": "Put integer Y 32 units above the camera. Both fractional bytes survive.",
+        "01E5CF": "A busy flag now takes the restore path without advancing +$02.",
+        "01E5D3": "Commit the first flight phase.",
+        "01E5D5": "Fetch two bytes from fixed WRAM entries at index 5.",
+        "01E5E3": "Change sequence family to $2A.",
+        "01E5E5": "Read the shared ordinal as an eight-bit index.",
+        "01E5EC": "The first map selects a second byte to OR into the attributes.",
+        "01E5F3": "Consume one more draw for attribute bits 6 and 7.",
+        "01E5F9": "TSB keeps bits already set.",
+        "01E5FE": "Read the mapped selector again for sequence setup.",
+        "01E601": "Install the sequence before consuming its ordinal.",
+        "01E605": "One increment per successful release.",
+        "01E60A": "Zero the horizontal velocity word.",
+        "01E60C": "The third draw supplies the starting upward speed.",
+        "01E615": "Add eight after placing the low nibble in the integer byte.",
+        "01E61D": "Write $0040 across +$1E and +$1F, overwriting the attribute backup.",
+        "01E621": "No movement or output on successful setup."
+      },
+      "count": 48
+    },
+    {
+      "at": "01E622",
+      "m": 8,
+      "x": 8,
+      "role": "Restore or mask the linked attributes.",
+      "notes": {
+        "01E622": "Start from the saved byte on every retry.",
+        "01E629": "A clear sign bit leaves the restore intact.",
+        "01E62D": "Clear bits 1 through 3 on negative pulses.",
+        "01E62F": "Attempt output, including after a busy retry at relative Y minus 32."
+      },
+      "count": 7
+    },
+    {
+      "at": "01E633",
+      "m": 8,
+      "x": 8,
+      "role": "Integrate, apply the one-sided velocity cap and test the floor.",
+      "notes": {
+        "01E636": "Nonzero $00CB bypasses both movement and collision.",
+        "01E638": "Apply acceleration before displacement.",
+        "01E63E": "Test N from $F8 minus the high speed byte.",
+        "01E642": "Limit that byte only, retaining the low fraction after the move.",
+        "01E649": "Compare the unsigned integer height against $05B0.",
+        "01E64B": "Equality still skips the bounce.",
+        "01E64D": "Replace the integer coordinate only.",
+        "01E64F": "A fresh draw supplies a two-bit horizontal choice.",
+        "01E658": "Form one of $FE00, $FF00, $0000 and $0100.",
+        "01E660": "Reset vertical speed to +5.",
+        "01E666": "Commit the final phase before the control calls.",
+        "01E66A": "Request a shake with magnitude $10.",
+        "01E670": "Issue the control request with A equal to $34.",
+        "01E674": "Normalize accumulator width for all exits from the floor test.",
+        "01E67A": "Even ticks skip the output request.",
+        "01E67C": "On odd ticks run the narrow range gate."
+      },
+      "count": 32
+    },
+    {
+      "at": "01E680",
+      "m": 8,
+      "x": 8,
+      "role": "Even tick return.",
+      "notes": {
+        "01E680": "Leave the low output bits alone."
+      },
+      "count": 1
+    },
+    {
+      "at": "01E681",
+      "m": 8,
+      "x": 8,
+      "role": "Post-bounce retirement test.",
+      "notes": {
+        "01E681": "Use the previous marker before moving.",
+        "01E685": "Zero retires the record through the common clear service."
+      },
+      "count": 3
+    },
+    {
+      "at": "01E689",
+      "m": 8,
+      "x": 8,
+      "role": "Continue free motion.",
+      "notes": {
+        "01E689": "Integrate even when $00CB is nonzero.",
+        "01E68D": "Reuse the parity gate without repeating the cap or floor check."
+      },
+      "count": 2
+    },
+    {
+      "at": "80D221",
+      "m": 8,
+      "x": 8,
+      "role": "Parent pool dispatch.",
+      "notes": {
+        "80D221": "This local ID belongs to the type 3 scan.",
+        "80D225": "Index table $FB8E in bank $80."
+      },
+      "count": 4
+    },
+    {
+      "at": "80FCA4",
+      "m": 8,
+      "x": 8,
+      "role": "Encounter bridge.",
+      "notes": {
+        "80FCA4": "Run the role dispatch.",
+        "80FCA8": "Resume the parent scan."
+      },
+      "count": 2
+    },
+    {
+      "at": "079329",
+      "m": 8,
+      "x": 8,
+      "role": "Type 3 $0E role dispatch.",
+      "notes": {
+        "079329": "Use an unscaled subtype offset.",
+        "07932B": "The owner and its six roles share this table."
+      },
+      "count": 2
+    },
+    {
+      "at": "0793EA",
+      "m": 8,
+      "x": 8,
+      "role": "Owner allocation loop and trigger reset.",
+      "notes": {
+        "0793F0": "Set the initial owner action.",
+        "0793F5": "Request six roles in descending order.",
+        "0793F8": "Find a free enemy slot.",
+        "0793FC": "On exhaustion skip all remaining roles without undoing earlier ones.",
+        "079403": "Give the new role the same type 3 ID.",
+        "079408": "Save twice the remaining count in +$0B.",
+        "079418": "Store the owner's direct page address.",
+        "07941B": "Copy the owner's position.",
+        "079429": "Reset the pulse and release byte even after an allocation failure."
+      },
+      "count": 41
+    },
+    {
+      "at": "079A73",
+      "m": 8,
+      "x": 8,
+      "role": "Initialize role A from group family zero.",
+      "notes": {
+        "079A7B": "Load the selector for role A.",
+        "079A7D": "Construct the linked group."
+      },
+      "count": 6
+    },
+    {
+      "at": "079B98",
+      "m": 8,
+      "x": 8,
+      "role": "Initialize role B from group family zero.",
+      "notes": {
+        "079BA2": "Load the selector for role B.",
+        "079BA4": "Construct the linked group."
+      },
+      "count": 7
+    },
+    {
+      "at": "079CC0",
+      "m": 8,
+      "x": 8,
+      "role": "Initialize role C from group family zero.",
+      "notes": {
+        "079CC8": "Load the selector for role C.",
+        "079CCA": "Construct the linked group."
+      },
+      "count": 6
+    },
+    {
+      "at": "079E0C",
+      "m": 8,
+      "x": 8,
+      "role": "Initialize role D from group family zero.",
+      "notes": {
+        "079E16": "Load the selector for role D.",
+        "079E18": "Construct the linked group."
+      },
+      "count": 7
+    },
+    {
+      "at": "07A219",
+      "m": 8,
+      "x": 8,
+      "role": "Initialize role F from group family zero.",
+      "notes": {
+        "07A223": "Load the selector for role F.",
+        "07A225": "Construct the linked group."
+      },
+      "count": 7
+    },
+    {
+      "at": "08C7B1",
+      "m": 8,
+      "x": 8,
+      "role": "Resolve relative group offsets and select a pool.",
+      "notes": {
+        "08C7B2": "Supply bank $06 for table reads.",
+        "08C7BB": "Double the role selector.",
+        "08C7C6": "Read the family offset relative to $A15D.",
+        "08C7CE": "Resolve the offset of this group's count byte.",
+        "08C7D2": "Extract the byte count from the word read.",
+        "08C7E1": "Preserve the starting link cursor on the role.",
+        "08C7E5": "First byte of the nine-byte row selects the allocator by word offset.",
+        "08C7ED": "Call the common allocator dispatch."
+      },
+      "count": 30
+    },
+    {
+      "at": "08C7F1",
+      "m": 8,
+      "x": 16,
+      "role": "Initialize one child and append its raw address.",
+      "notes": {
+        "08C7F1": "Allocation failure unwinds the current group.",
+        "08C7F8": "Refuse a new link if the byte cursor is at least $40.",
+        "08C7FA": "Claim the free slot.",
+        "08C806": "Copy the local ID.",
+        "08C80D": "Copy the subtype, distinct from the role's own offset.",
+        "08C814": "Combine the row mask with the role attributes.",
+        "08C81D": "Store the output selector.",
+        "08C828": "Add the signed horizontal offset to the parent's integer coordinate.",
+        "08C833": "Apply the vertical offset separately.",
+        "08C841": "Advance the shared cursor by two bytes.",
+        "08C84B": "Save the child address in the link vector.",
+        "08C852": "Repeat from the next row while the count is nonzero.",
+        "08C855": "Recover the caller's flags."
+      },
+      "count": 45
+    },
+    {
+      "at": "08C856",
+      "m": 8,
+      "x": 8,
+      "role": "Group setup return.",
+      "notes": {
+        "08C856": "The role state was already advanced before this call."
+      },
+      "count": 1
+    },
+    {
+      "at": "08C857",
+      "m": 8,
+      "x": 16,
+      "role": "Current group rollback call.",
+      "notes": {
+        "08C857": "Release the child slots appended since the saved offset."
+      },
+      "count": 1
+    },
+    {
+      "at": "08C85A",
+      "m": 8,
+      "x": 8,
+      "role": "Restore group cursor.",
+      "notes": {
+        "08C85C": "Undo just this group's cursor increment.",
+        "08C85F": "Rejoin the normal epilogue."
+      },
+      "count": 3
+    },
+    {
+      "at": "08C8D1",
+      "m": 8,
+      "x": 16,
+      "role": "Unwind the link vector.",
+      "notes": {
+        "08C8D3": "Mask the saved cursor to a byte.",
+        "08C8DE": "Compare against the current word cursor.",
+        "08C8E3": "Fetch the raw child slot address.",
+        "08C8E8": "Clear its first word without wiping the saved vector entry.",
+        "08C8F1": "Continue by words."
+      },
+      "count": 13
+    },
+    {
+      "at": "08C8F3",
+      "m": 16,
+      "x": 16,
+      "role": "Rollback return.",
+      "notes": {
+        "08C8F3": "Narrow both registers."
+      },
+      "count": 2
+    },
+    {
+      "at": "08C8F6",
+      "m": 8,
+      "x": 8,
+      "role": "Propagate the role's integer motion to linked records.",
+      "notes": {
+        "08C8FC": "Save the supplied link count.",
+        "08C905": "Fetch a raw slot with no generation check.",
+        "08C90D": "Current X minus the saved X.",
+        "08C913": "Add that delta to the child integer X.",
+        "08C919": "Repeat with the saved Y.",
+        "08C91F": "No fractional coordinate is changed.",
+        "08C927": "Count down to zero.",
+        "08C929": "Restore the caller's flags."
+      },
+      "count": 26
+    },
+    {
+      "at": "08C92A",
+      "m": 8,
+      "x": 8,
+      "role": "Return to the advancing role.",
+      "notes": {
+        "08C92A": "Return after the requested number of links."
+      },
+      "count": 1
+    },
+    {
+      "at": "00DA97",
+      "m": 16,
+      "x": 16,
+      "role": "Type 1 free-slot search.",
+      "notes": {
+        "00DA99": "Begin with the lowest small slot.",
+        "00DA9C": "Both status and phase must be zero.",
+        "00DAA3": "Advance one $20-byte record.",
+        "00DAA7": "Stop before $1D18.",
+        "00DAAE": "Signal failure to the caller.",
+        "00DA97": "This path arrives through $00:DA70 and $00:DA72 with M16 and X16 already selected. REP also admits differently sized direct callers."
+      },
+      "count": 13
+    },
+    {
+      "at": "00DAFF",
+      "m": 16,
+      "x": 16,
+      "role": "Allocator success.",
+      "notes": {
+        "00DAFF": "Set Z, return A8 and retain X16."
+      },
+      "count": 2
+    },
+    {
+      "at": "079927",
+      "m": 8,
+      "x": 8,
+      "role": "Owner pulse countdown.",
+      "notes": {
+        "079929": "Clear bit 7 independently of the lower bits.",
+        "079930": "Decrement before testing for another pulse.",
+        "07993A": "Set bit 7 on a countdown expiry.",
+        "079946": "Shorten the next interval."
+      },
+      "count": 19
+    },
+    {
+      "at": "079953",
+      "m": 8,
+      "x": 8,
+      "role": "Later owner pulse series.",
+      "notes": {
+        "079955": "Begin each visit by clearing the previous pulse.",
+        "079960": "Skip the pulse on an even tick.",
+        "079964": "Reassert bit 7 on odd ticks.",
+        "079987": "Clear the byte that will gate free movement.",
+        "0799A5": "Remember the horizontal expansion origin."
+      },
+      "count": 41
+    },
+    {
+      "at": "0799F0",
+      "m": 8,
+      "x": 8,
+      "role": "Transition from role acknowledgements to a release ordinal.",
+      "notes": {
+        "0799F0": "Clear the shared byte before it is reused as a selector index.",
+        "0799FA": "Set the small-record release bit.",
+        "0799FF": "Start the owner's next interval.",
+        "079A24": "Read the byte tested in the first flight phase.",
+        "079A30": "Write the incremented value capped at $1F."
+      },
+      "count": 33
+    },
+    {
+      "at": "00D859",
+      "m": 8,
+      "x": 8,
+      "role": "Narrow range test with a clear-on-rejection marker.",
+      "notes": {
+        "00D865": "Accept relative integer X from -32 through 287.",
+        "00D874": "Accept relative integer Y from -16 through 239.",
+        "00D87B": "Clear the marker on rejection."
+      },
+      "count": 18
+    },
+    {
+      "at": "00D87E",
+      "m": 16,
+      "x": 8,
+      "role": "Accepted output marker.",
+      "notes": {
+        "00D882": "Store $81 before dispatch.",
+        "00D888": "A negative selector is remapped.",
+        "00D88C": "Dispatch by the resulting byte offset."
+      },
+      "count": 8
+    },
+    {
+      "at": "00D919",
+      "m": 8,
+      "x": 8,
+      "role": "Apply unsigned acceleration bytes to two signed speeds.",
+      "notes": {
+        "00D922": "Compute acceleration minus vertical velocity and negate.",
+        "00D928": "New vertical speed is old speed minus +$1E.",
+        "00D930": "Repeat for horizontal speed using +$1F.",
+        "00D938": "Continue directly to displacement after preserving the incoming flags."
+      },
+      "count": 17
+    },
+    {
+      "at": "00D9AF",
+      "m": 8,
+      "x": 8,
+      "role": "Integrate signed 8.8 speeds into 16.8 coordinates.",
+      "notes": {
+        "00D9AF": "The ordinary movement path saves flags here.",
+        "00D9B4": "Add horizontal speed to the low coordinate word.",
+        "00D9C1": "Include sign and carry in the high coordinate byte.",
+        "00D9CA": "Subtract upward velocity from Y.",
+        "00D9DC": "Include sign and borrow in high Y.",
+        "00D9E1": "Restore the caller's width."
+      },
+      "count": 26
+    },
+    {
+      "at": "00DB5C",
+      "m": 8,
+      "x": 8,
+      "role": "Retire only the slot header and marker pair.",
+      "notes": {
+        "00DB5E": "Clear +$00 through +$03 in words.",
+        "00DB62": "Clear +$0E and +$0F. Other payload bytes survive."
+      },
+      "count": 6
+    },
+    {
+      "at": "08CB42",
+      "m": 8,
+      "x": 8,
+      "role": "Shared random-state update.",
+      "notes": {
+        "08CB45": "Read the seed word.",
+        "08CB4A": "Add the original to twice its value.",
+        "08CB50": "Feed the high product byte back into the seed.",
+        "08CB57": "Update its low byte.",
+        "08CB5A": "Restore caller width."
+      },
+      "count": 13
+    },
+    {
+      "at": "08DFA9",
+      "m": 8,
+      "x": 8,
+      "role": "Bounce control setup.",
+      "notes": {
+        "08DFAC": "Load the secondary control values.",
+        "08DFB0": "Enter the common shake writer."
+      },
+      "count": 5
+    },
+    {
+      "at": "08DFB5",
+      "m": 8,
+      "x": 8,
+      "role": "Publish shake control values.",
+      "notes": {
+        "08DFB5": "Store the supplied magnitude.",
+        "08DFC6": "Set the request bit."
+      },
+      "count": 8
+    },
+    {
+      "at": "00DA70",
+      "m": 16,
+      "x": 16,
+      "role": "Pool selection by byte offset.",
+      "notes": {
+        "00DA72": "Offset two dispatches to the small pool and six reaches the enemy pool."
+      },
+      "count": 2
+    },
+    {
+      "at": "00D9E2",
+      "m": 8,
+      "x": 8,
+      "role": "Integration service return.",
+      "notes": {
+        "00D9E2": "Return after restoring the saved width."
+      },
+      "count": 1
+    },
+    {
+      "at": "08C690",
+      "m": 8,
+      "x": 8,
+      "role": "Sequence address construction and first control record.",
+      "notes": {
+        "08C694": "Save selector in low WRAM, distinct from slot +$0E.",
+        "08C69F": "Triple the family byte for the long header table.",
+        "08C6A5": "Load the base word.",
+        "08C6AD": "Read its bank.",
+        "08C6BD": "Fetch a little-endian offset at twice the selector.",
+        "08C6BF": "Add it to the family base.",
+        "08C6C7": "Load the duration and status bytes from the sequence control record.",
+        "08C6D8": "Restore the caller's data bank."
+      },
+      "count": 38
+    },
+    {
+      "at": "0799B7",
+      "m": 8,
+      "x": 8,
+      "role": "Only a two-sided expansion releases the whole group.",
+      "notes": {
+        "0799C1": "The left boundary must go below zero to increment the count.",
+        "0799D8": "The right boundary must reach or exceed $00FF.",
+        "0799E8": "Test for both conditions.",
+        "0799EA": "A missing boundary skips the reset and release operations.",
+        "0799EE": "Begin the owner hold."
+      },
+      "count": 25
+    },
+    {
+      "at": "079A3A",
+      "m": 8,
+      "x": 8,
+      "role": "Owner hold before lowering the flight gate.",
+      "notes": {
+        "079A3A": "Count down the $78 visits.",
+        "079A44": "Select the decay phase after reaching zero."
+      },
+      "count": 7
+    },
+    {
+      "at": "079A47",
+      "m": 8,
+      "x": 8,
+      "role": "Release the first-flight hold.",
+      "notes": {
+        "079A47": "Lower all three control bytes.",
+        "079A50": "Repeat until the last is zero.",
+        "079A58": "Set up the next delay."
+      },
+      "count": 9
+    },
+    {
+      "at": "079A8C",
+      "m": 8,
+      "x": 8,
+      "role": "Role A supplies a concrete propagation caller.",
+      "notes": {
+        "079A93": "Install the requested action.",
+        "079A9D": "Dispatch the current role action.",
+        "079AA5": "Apply the owner delta if enabled.",
+        "079AA8": "Include the leading enemy and the three small children.",
+        "079AAA": "Propagate integer changes to all four links."
+      },
+      "count": 13
+    },
+    {
+      "at": "079A68",
+      "m": 8,
+      "x": 8,
+      "role": "Select a role lifecycle by its own byte offset.",
+      "notes": {
+        "079A68": "Read +$01 after the role table has used +$0B.",
+        "079A6A": "Read one of three lifecycle words."
+      },
+      "count": 2
+    },
+    {
+      "at": "079B8D",
+      "m": 8,
+      "x": 8,
+      "role": "Select a role lifecycle by its own byte offset.",
+      "notes": {
+        "079B8D": "Read +$01 after the role table has used +$0B.",
+        "079B8F": "Read one of three lifecycle words."
+      },
+      "count": 2
+    },
+    {
+      "at": "079CB5",
+      "m": 8,
+      "x": 8,
+      "role": "Select a role lifecycle by its own byte offset.",
+      "notes": {
+        "079CB5": "Read +$01 after the role table has used +$0B.",
+        "079CB7": "Read one of three lifecycle words."
+      },
+      "count": 2
+    },
+    {
+      "at": "079E01",
+      "m": 8,
+      "x": 8,
+      "role": "Select a role lifecycle by its own byte offset.",
+      "notes": {
+        "079E01": "Read +$01 after the role table has used +$0B.",
+        "079E03": "Read one of three lifecycle words."
+      },
+      "count": 2
+    },
+    {
+      "at": "07A20E",
+      "m": 8,
+      "x": 8,
+      "role": "Select a role lifecycle by its own byte offset.",
+      "notes": {
+        "07A20E": "Read +$01 after the role table has used +$0B.",
+        "07A210": "Read one of three lifecycle words."
+      },
+      "count": 2
+    },
+    {
+      "at": "079A81",
+      "m": 8,
+      "x": 8,
+      "role": "Role A defeat latch.",
+      "notes": {
+        "079A81": "A nonzero pulse selects the last lifecycle entry.",
+        "079A8A": "Rejoin propagation immediately."
+      },
+      "count": 5
+    },
+    {
+      "at": "079B84",
+      "m": 8,
+      "x": 8,
+      "role": "Defeated role A still follows its owner.",
+      "notes": {
+        "079B84": "Update from the raw owner pointer.",
+        "079B89": "Pass a fixed count of 4 to the link walker, even in this phase."
+      },
+      "count": 3
+    },
+    {
+      "at": "079CAC",
+      "m": 8,
+      "x": 8,
+      "role": "Defeated role B still follows its owner.",
+      "notes": {
+        "079CAC": "Update from the raw owner pointer.",
+        "079CB1": "Pass a fixed count of 4 to the link walker, even in this phase."
+      },
+      "count": 3
+    },
+    {
+      "at": "079DF8",
+      "m": 8,
+      "x": 8,
+      "role": "Defeated role C still follows its owner.",
+      "notes": {
+        "079DF8": "Update from the raw owner pointer.",
+        "079DFD": "Pass a fixed count of 5 to the link walker, even in this phase."
+      },
+      "count": 3
+    },
+    {
+      "at": "079F3E",
+      "m": 8,
+      "x": 8,
+      "role": "Defeated role D still follows its owner.",
+      "notes": {
+        "079F3E": "Update from the raw owner pointer.",
+        "079F43": "Pass a fixed count of 5 to the link walker, even in this phase."
+      },
+      "count": 3
+    },
+    {
+      "at": "07A2CA",
+      "m": 8,
+      "x": 8,
+      "role": "Defeated role F still follows its owner.",
+      "notes": {
+        "07A2CA": "Update from the raw owner pointer.",
+        "07A2CF": "Pass a fixed count of 2 to the link walker, even in this phase."
+      },
+      "count": 3
+    }
+  ],
+  "fields": [
+    {
+      "base": "Type 1 $01, stride $20",
+      "offset": "+$00",
+      "size": 1,
+      "meaning": "Nonzero claims a slot. The role increments a free byte to one, so the restricted scan normally skips its handler.",
+      "refs": [
+        "08C7FA",
+        "80D010",
+        "80D035",
+        "00DB5E"
+      ]
+    },
+    {
+      "base": "Type 1 $01, stride $20",
+      "offset": "+$01",
+      "size": 1,
+      "meaning": "Outer offsets 0, 2 and 4. The pulse transition consumes a whole visit.",
+      "refs": [
+        "01E560",
+        "01E56D",
+        "01E58B"
+      ]
+    },
+    {
+      "base": "Type 1 $01, stride $20",
+      "offset": "+$02",
+      "size": 1,
+      "meaning": "Private offsets 0 wait, 2 first flight and 4 post-bounce.",
+      "refs": [
+        "01E58D",
+        "01E5A2",
+        "01E5D3",
+        "01E666"
+      ]
+    },
+    {
+      "base": "Type 1 $01, stride $20",
+      "offset": "+$04",
+      "size": 3,
+      "meaning": "Fraction first, integer at +$05. The group writer, propagation and release replace only the integer portion.",
+      "refs": [
+        "08C82A",
+        "08C913",
+        "01E5BF",
+        "00D9B6",
+        "00D9C3"
+      ]
+    },
+    {
+      "base": "Type 1 $01, stride $20",
+      "offset": "+$07",
+      "size": 3,
+      "meaning": "Fraction first, integer at +$08. Positive vertical speed is subtracted. A floor clamp preserves the fraction.",
+      "refs": [
+        "08C835",
+        "08C91F",
+        "01E5C8",
+        "01E64D",
+        "00D9CC",
+        "00D9DF"
+      ]
+    },
+    {
+      "base": "Type 1 $01, stride $20",
+      "offset": "+$0A",
+      "size": 1,
+      "meaning": "ID used by both $F653 lookups. Group rows pass $01 through this byte.",
+      "refs": [
+        "08C806",
+        "80D018",
+        "80D03F"
+      ]
+    },
+    {
+      "base": "Type 1 $01, stride $20",
+      "offset": "+$0B",
+      "size": 1,
+      "meaning": "The 16 small rows contain four zeroes, ten ones and two twos. These are initial sequence selectors through an extra map.",
+      "refs": [
+        "08C80D",
+        "01E57B"
+      ]
+    },
+    {
+      "base": "Type 1 $01, stride $20",
+      "offset": "+$0E",
+      "size": 1,
+      "meaning": "Range result $81 on acceptance, zero on rejection. The ordinary scanner removes bit 7 only. A skipped even tick can retain low bit 1 until another test.",
+      "refs": [
+        "80D016",
+        "00D87B",
+        "00D882",
+        "01E681"
+      ]
+    },
+    {
+      "base": "Type 1 $01, stride $20",
+      "offset": "+$10",
+      "size": 1,
+      "meaning": "Optional ordinary motion countdown. Neither this constructor nor small initialization explicitly zeros it. The role's own +$10 is a separate field.",
+      "refs": [
+        "01E594",
+        "01E598"
+      ]
+    },
+    {
+      "base": "Type 1 $01, stride $20",
+      "offset": "+$11",
+      "size": 1,
+      "meaning": "Inherited attributes plus a row OR mask. On pulse, clear mask $0E from the backup copy. Successful release uses a different base and two more OR operations.",
+      "refs": [
+        "08C816",
+        "01E58F",
+        "01E5DF",
+        "01E5F1",
+        "01E5F9",
+        "01E62D"
+      ]
+    },
+    {
+      "base": "Type 1 $01, stride $20",
+      "offset": "+$12",
+      "size": 1,
+      "meaning": "Output selector inherited directly from the row. The observed small rows write 0 or 4.",
+      "refs": [
+        "08C81D",
+        "00D886"
+      ]
+    },
+    {
+      "base": "Type 1 $01, stride $20",
+      "offset": "+$14",
+      "size": 2,
+      "meaning": "Family base is replaced by a sequence address after adding a relative word. The corresponding bank is temporary in DB.",
+      "refs": [
+        "08C6A9",
+        "08C6BD",
+        "08C6C1"
+      ]
+    },
+    {
+      "base": "Type 1 $01, stride $20",
+      "offset": "+$16",
+      "size": 1,
+      "meaning": "Sequence family $09 while attached, then $2A.",
+      "refs": [
+        "01E579",
+        "01E5E3",
+        "08C697"
+      ]
+    },
+    {
+      "base": "Type 1 $01, stride $20",
+      "offset": "+$18",
+      "size": 1,
+      "meaning": "Copied from the role and replaced from WRAM $7F:8205 on release.",
+      "refs": [
+        "08C7FF",
+        "01E5D9"
+      ]
+    },
+    {
+      "base": "Type 1 $01, stride $20",
+      "offset": "+$1A",
+      "size": 2,
+      "meaning": "Signed 8.8 horizontal speed. Zero initially and on release, then one of -2, -1, 0 or +1 at the bounce.",
+      "refs": [
+        "01E571",
+        "01E60A",
+        "01E65B",
+        "00D9B4"
+      ]
+    },
+    {
+      "base": "Type 1 $01, stride $20",
+      "offset": "+$1C",
+      "size": 2,
+      "meaning": "Upward 8.8 speed. Starts at an integer 8 to 23. The $F8 high-byte cap preserves the fraction. With the observed quarter-step, the next displacement can therefore reach -8.25 before the cap is reapplied.",
+      "refs": [
+        "01E573",
+        "01E618",
+        "00D928",
+        "01E642",
+        "01E660"
+      ]
+    },
+    {
+      "base": "Type 1 $01, stride $20",
+      "offset": "+$1E",
+      "size": 2,
+      "meaning": "One saved attribute byte in the wait phase. The release word $0040 sets Y decrement to one quarter and X decrement to zero.",
+      "refs": [
+        "01E591",
+        "01E622",
+        "01E61D",
+        "00D91D",
+        "00D92B"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$1F29",
+      "size": 1,
+      "meaning": "Selects the ordinary or restricted small scan.",
+      "refs": [
+        "80CF2F"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$1F5A",
+      "size": 1,
+      "meaning": "Pulse and release. Any nonzero value latches state 4. Bit 6 permits repositioning, bit 7 controls the temporary mask.",
+      "refs": [
+        "079429",
+        "07993A",
+        "079964",
+        "0799FA",
+        "01E584",
+        "01E5AD",
+        "01E626"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$1F53",
+      "size": 1,
+      "meaning": "Role acknowledgements are reset for a shared, unbounded ordinal. Sixteen successful $01 releases alone would consume indices 0 through 15 in actual scan order.",
+      "refs": [
+        "0799F0",
+        "01E5E5",
+        "01E5FB",
+        "01E605"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$1F65",
+      "size": 2,
+      "meaning": "Group link byte cursor. Low byte checked against $40, word incremented twice and compared as a word on rollback.",
+      "refs": [
+        "08C7DE",
+        "08C7F3",
+        "08C841",
+        "08C844",
+        "08C8DE"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$1E5D",
+      "size": 2,
+      "meaning": "Camera X used to seed horizontal position and to check range.",
+      "refs": [
+        "01E5BC",
+        "00D85E"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$1E60",
+      "size": 2,
+      "meaning": "Camera Y. A busy placement at minus 32 fails the narrow range test if unchanged.",
+      "refs": [
+        "01E5C1",
+        "00D86D"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$0040",
+      "size": 1,
+      "meaning": "Nonzero postpones sequence and velocity setup after random placement. Repeated failures consume repeated draws.",
+      "refs": [
+        "01E5CC"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$00CB",
+      "size": 1,
+      "meaning": "A nonzero value holds first-flight motion only. Output parity and final-phase motion do not use it.",
+      "refs": [
+        "079987",
+        "079A30",
+        "01E633"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$09CC",
+      "size": 1,
+      "meaning": "Low bit gates both owner pulse timing in the later phase and child output attempts in both flights.",
+      "refs": [
+        "07995C",
+        "01E676"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$09D6",
+      "size": 2,
+      "meaning": "Shared state. A pending release consumes one draw per busy retry, three on success, and another on the first overshoot.",
+      "refs": [
+        "08CB45",
+        "08CB50",
+        "08CB57",
+        "01E5B4",
+        "01E5F3",
+        "01E60C",
+        "01E64F"
+      ]
+    },
+    {
+      "base": "Type 3 linked role",
+      "offset": "+$10",
+      "size": 1,
+      "meaning": "Byte offset into the link vector, independent of the small child's motion timer.",
+      "refs": [
+        "08C7E1",
+        "08C85A",
+        "08C8D3",
+        "08C8FF"
+      ]
+    },
+    {
+      "base": "WRAM bank $7F",
+      "offset": "$BE00",
+      "size": 64,
+      "meaning": "32 little-endian child slot addresses. Twenty entries are requested across five groups. The vector includes four enemy entries alongside sixteen small entries.",
+      "refs": [
+        "08C84B",
+        "08C8E3",
+        "08C905"
+      ]
+    },
+    {
+      "base": "WRAM bank $7F",
+      "offset": "$8305",
+      "size": 1,
+      "meaning": "Base for the released record's attributes before table and random masks.",
+      "refs": [
+        "01E5DB"
+      ]
+    },
+    {
+      "base": "Bank $06",
+      "offset": "$A15D",
+      "size": 2,
+      "meaning": "Family zero returns relative offset 2. The selector words at $A15F resolve relative to $A15D, not to the individual word.",
+      "refs": [
+        "08C7C6",
+        "08C7CE"
+      ]
+    },
+    {
+      "base": "Bank $06",
+      "offset": "$A16F",
+      "size": 37,
+      "meaning": "Selector 0, count 4. Small subtypes with signed offsets in row order are 1 at (+48,+198), 1 at (+40,+174), 1 at (+32,+150). A type 3 $0F row precedes these.",
+      "refs": [
+        "08C7CE",
+        "08C7D2",
+        "08C7E5",
+        "08C806",
+        "08C80D",
+        "08C822",
+        "08C82D"
+      ]
+    },
+    {
+      "base": "Bank $06",
+      "offset": "$A194",
+      "size": 37,
+      "meaning": "Selector 1, count 4. Small subtypes with signed offsets in row order are 1 at (-48,+198), 1 at (-40,+174), 1 at (-32,+150). A type 3 $0F row precedes these.",
+      "refs": [
+        "08C7CE",
+        "08C7D2",
+        "08C7E5",
+        "08C806",
+        "08C80D",
+        "08C822",
+        "08C82D"
+      ]
+    },
+    {
+      "base": "Bank $06",
+      "offset": "$A1B9",
+      "size": 46,
+      "meaning": "Selector 2, count 5. Small subtypes with signed offsets in row order are 0 at (+102,+17), 1 at (+94,-15), 1 at (+86,-39), 0 at (+70,-71). A type 3 $0F row precedes these.",
+      "refs": [
+        "08C7CE",
+        "08C7D2",
+        "08C7E5",
+        "08C806",
+        "08C80D",
+        "08C822",
+        "08C82D"
+      ]
+    },
+    {
+      "base": "Bank $06",
+      "offset": "$A1E7",
+      "size": 46,
+      "meaning": "Selector 3, count 5. Small subtypes with signed offsets in row order are 0 at (-102,+17), 1 at (-94,-15), 1 at (-86,-39), 0 at (-70,-71). A type 3 $0F row precedes these.",
+      "refs": [
+        "08C7CE",
+        "08C7D2",
+        "08C7E5",
+        "08C806",
+        "08C80D",
+        "08C822",
+        "08C82D"
+      ]
+    },
+    {
+      "base": "Bank $06",
+      "offset": "$A215",
+      "size": 19,
+      "meaning": "Selector 4, count 2. Small subtypes with signed offsets in row order are 2 at (+32,-55), 2 at (-32,-55). Both rows request small slots.",
+      "refs": [
+        "08C7CE",
+        "08C7D2",
+        "08C7E5",
+        "08C806",
+        "08C80D",
+        "08C822",
+        "08C82D"
+      ]
+    },
+    {
+      "base": "Group row, stride 9",
+      "offset": "+$00",
+      "size": 3,
+      "meaning": "Allocator byte offset, local ID and subtype.",
+      "refs": [
+        "08C7E5",
+        "08C802",
+        "08C809"
+      ]
+    },
+    {
+      "base": "Group row, stride 9",
+      "offset": "+$03",
+      "size": 2,
+      "meaning": "Attribute mask followed by the output selector.",
+      "refs": [
+        "08C810",
+        "08C819"
+      ]
+    },
+    {
+      "base": "Group row, stride 9",
+      "offset": "+$05",
+      "size": 4,
+      "meaning": "Signed X and Y word offsets in that order.",
+      "refs": [
+        "08C822",
+        "08C82D"
+      ]
+    },
+    {
+      "base": "Bank $06",
+      "offset": "$E732",
+      "size": 3,
+      "meaning": "Observed subtypes 0, 1 and 2 select sequences 0, 1 and 3.",
+      "refs": [
+        "01E57D"
+      ]
+    },
+    {
+      "base": "Bank $06",
+      "offset": "$E735",
+      "size": 24,
+      "meaning": "Bytes preceding $E74D. For first ordinals 0 through 15 the sequence numbers are 3, 7, 4, 3, 4, 7, 4, 6, 4, 7, 7, 3, 5, 4, 4 and 4. No upper bound is enforced here.",
+      "refs": [
+        "01E5E8",
+        "01E5FE"
+      ]
+    },
+    {
+      "base": "Bank $06",
+      "offset": "$E74D",
+      "size": 8,
+      "meaning": "Indexed by the previous map, not by the ordinal. In the observed range 3 through 7 only selector 4 adds mask $02.",
+      "refs": [
+        "01E5EC"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$1E8A",
+      "size": 1,
+      "meaning": "Magnitude supplied to the shake request on the first overshoot.",
+      "refs": [
+        "01E668",
+        "08DFB5"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$1E88",
+      "size": 1,
+      "meaning": "Bit 1 is ORed into the request flags.",
+      "refs": [
+        "08DFC6"
+      ]
+    }
+  ],
+  "pointers": [
+    {
+      "use": "80D01C",
+      "at": "80F655",
+      "width": 2,
+      "meaning": "Type 1 ID $01 occupies the second word of $F653.",
+      "bank": "80",
+      "target": "80F6E0"
+    },
+    {
+      "use": "80D043",
+      "at": "80F655",
+      "width": 2,
+      "meaning": "Type 1 ID $01 occupies the second word of $F653.",
+      "bank": "80",
+      "target": "80F6E0"
+    },
+    {
+      "use": "01E562",
+      "at": "01E565",
+      "width": 2,
+      "meaning": "Offset $00. Initialize the record.",
+      "bank": "01",
+      "target": "01E56B"
+    },
+    {
+      "use": "01E562",
+      "at": "01E567",
+      "width": 2,
+      "meaning": "Offset $02. Wait for a defeat pulse.",
+      "bank": "01",
+      "target": "01E584"
+    },
+    {
+      "use": "01E562",
+      "at": "01E569",
+      "width": 2,
+      "meaning": "Offset $04. Dispatch the release phase.",
+      "bank": "01",
+      "target": "01E5A2"
+    },
+    {
+      "use": "01E5A4",
+      "at": "01E5A7",
+      "width": 2,
+      "meaning": "Offset $00. Wait for bit 6 and the busy gate.",
+      "bank": "01",
+      "target": "01E5AD"
+    },
+    {
+      "use": "01E5A4",
+      "at": "01E5A9",
+      "width": 2,
+      "meaning": "Offset $02. Accelerate until a strict overshoot.",
+      "bank": "01",
+      "target": "01E633"
+    },
+    {
+      "use": "01E5A4",
+      "at": "01E5AB",
+      "width": 2,
+      "meaning": "Offset $04. Retest output status and continue without a second floor.",
+      "bank": "01",
+      "target": "01E681"
+    },
+    {
+      "use": "80D225",
+      "at": "80FBAA",
+      "width": 2,
+      "meaning": "Type 3 $0E encounter bridge.",
+      "bank": "80",
+      "target": "80FCA4"
+    },
+    {
+      "use": "07932B",
+      "at": "07932E",
+      "width": 2,
+      "meaning": "Offset $00. Owner.",
+      "bank": "07",
+      "target": "07933C"
+    },
+    {
+      "use": "07932B",
+      "at": "079330",
+      "width": 2,
+      "meaning": "Offset $02. A, selector 0.",
+      "bank": "07",
+      "target": "079A68"
+    },
+    {
+      "use": "07932B",
+      "at": "079332",
+      "width": 2,
+      "meaning": "Offset $04. B, selector 1.",
+      "bank": "07",
+      "target": "079B8D"
+    },
+    {
+      "use": "07932B",
+      "at": "079334",
+      "width": 2,
+      "meaning": "Offset $06. C, selector 2.",
+      "bank": "07",
+      "target": "079CB5"
+    },
+    {
+      "use": "07932B",
+      "at": "079336",
+      "width": 2,
+      "meaning": "Offset $08. D, selector 3.",
+      "bank": "07",
+      "target": "079E01"
+    },
+    {
+      "use": "07932B",
+      "at": "079338",
+      "width": 2,
+      "meaning": "Offset $0A. Separate target, outside the five groups.",
+      "bank": "07",
+      "target": "079F47"
+    },
+    {
+      "use": "07932B",
+      "at": "07933A",
+      "width": 2,
+      "meaning": "Offset $0C. F, selector 4.",
+      "bank": "07",
+      "target": "07A20E"
+    },
+    {
+      "use": "00DA72",
+      "at": "00DA77",
+      "width": 2,
+      "meaning": "Offset two selects forty small slots.",
+      "bank": "00",
+      "target": "00DA97"
+    },
+    {
+      "use": "00DA72",
+      "at": "00DA7B",
+      "width": 2,
+      "meaning": "Offset six selects the enemy pool for each of the first four leading rows.",
+      "bank": "00",
+      "target": "00DAE5"
+    },
+    {
+      "use": "08C6A5",
+      "at": "2FA01B",
+      "width": 3,
+      "meaning": "Family $09. The word read is combined with the bank read at $08:C6AD.",
+      "target": "2FA9A2"
+    },
+    {
+      "use": "08C6A5",
+      "at": "2FA07E",
+      "width": 3,
+      "meaning": "Family $2A. The word read is combined with the bank read at $08:C6AD.",
+      "target": "2FB6D1"
+    },
+    {
+      "use": "079A6A",
+      "at": "079A6D",
+      "width": 2,
+      "meaning": "Offset $00. Construct the group.",
+      "bank": "07",
+      "target": "079A73"
+    },
+    {
+      "use": "079A6A",
+      "at": "079A6F",
+      "width": 2,
+      "meaning": "Offset $02. Check for defeat before active logic.",
+      "bank": "07",
+      "target": "079A81"
+    },
+    {
+      "use": "079A6A",
+      "at": "079A71",
+      "width": 2,
+      "meaning": "Offset $04. Follow the defeat transition.",
+      "bank": "07",
+      "target": "079B84"
+    },
+    {
+      "use": "079B8F",
+      "at": "079B92",
+      "width": 2,
+      "meaning": "Offset $00. Construct the group.",
+      "bank": "07",
+      "target": "079B98"
+    },
+    {
+      "use": "079B8F",
+      "at": "079B94",
+      "width": 2,
+      "meaning": "Offset $02. Check for defeat before active logic.",
+      "bank": "07",
+      "target": "079BA8"
+    },
+    {
+      "use": "079B8F",
+      "at": "079B96",
+      "width": 2,
+      "meaning": "Offset $04. Follow the defeat transition.",
+      "bank": "07",
+      "target": "079CAC"
+    },
+    {
+      "use": "079CB7",
+      "at": "079CBA",
+      "width": 2,
+      "meaning": "Offset $00. Construct the group.",
+      "bank": "07",
+      "target": "079CC0"
+    },
+    {
+      "use": "079CB7",
+      "at": "079CBC",
+      "width": 2,
+      "meaning": "Offset $02. Check for defeat before active logic.",
+      "bank": "07",
+      "target": "079CCE"
+    },
+    {
+      "use": "079CB7",
+      "at": "079CBE",
+      "width": 2,
+      "meaning": "Offset $04. Follow the defeat transition.",
+      "bank": "07",
+      "target": "079DF8"
+    },
+    {
+      "use": "079E03",
+      "at": "079E06",
+      "width": 2,
+      "meaning": "Offset $00. Construct the group.",
+      "bank": "07",
+      "target": "079E0C"
+    },
+    {
+      "use": "079E03",
+      "at": "079E08",
+      "width": 2,
+      "meaning": "Offset $02. Check for defeat before active logic.",
+      "bank": "07",
+      "target": "079E1C"
+    },
+    {
+      "use": "079E03",
+      "at": "079E0A",
+      "width": 2,
+      "meaning": "Offset $04. Follow the defeat transition.",
+      "bank": "07",
+      "target": "079F3E"
+    },
+    {
+      "use": "07A210",
+      "at": "07A213",
+      "width": 2,
+      "meaning": "Offset $00. Construct the group.",
+      "bank": "07",
+      "target": "07A219"
+    },
+    {
+      "use": "07A210",
+      "at": "07A215",
+      "width": 2,
+      "meaning": "Offset $02. Check for defeat before active logic.",
+      "bank": "07",
+      "target": "07A229"
+    },
+    {
+      "use": "07A210",
+      "at": "07A217",
+      "width": 2,
+      "meaning": "Offset $04. Follow the defeat transition.",
+      "bank": "07",
+      "target": "07A2CA"
+    },
+    {
+      "use": "80CF34",
+      "at": "80CF35",
+      "width": 2,
+      "meaning": "A nonzero restriction selects the gated scan.",
+      "bank": "80",
+      "target": "80D02D"
+    },
+    {
+      "use": "80CF39",
+      "at": "80CF3A",
+      "width": 2,
+      "meaning": "Walk all forty potential records.",
+      "bank": "80",
+      "target": "80D008"
+    },
+    {
+      "use": "80D04C",
+      "at": "80D04D",
+      "width": 3,
+      "meaning": "Forward only negative markers to the range gate.",
+      "target": "00D859"
+    },
+    {
+      "use": "80F6E0",
+      "at": "80F6E1",
+      "width": 3,
+      "meaning": "Invoke the linked small record.",
+      "target": "01E560"
+    },
+    {
+      "use": "01E580",
+      "at": "01E581",
+      "width": 3,
+      "meaning": "Start the selected sequence and return through the common service.",
+      "target": "08C690"
+    },
+    {
+      "use": "01E59A",
+      "at": "01E59B",
+      "width": 3,
+      "meaning": "Integrate without acceleration.",
+      "target": "00D9AF"
+    },
+    {
+      "use": "01E59E",
+      "at": "01E59F",
+      "width": 3,
+      "meaning": "Test the resulting position for output.",
+      "target": "00D859"
+    },
+    {
+      "use": "01E5B4",
+      "at": "01E5B5",
+      "width": 3,
+      "meaning": "Consume one draw even on a later busy failure.",
+      "target": "08CB42"
+    },
+    {
+      "use": "01E5F3",
+      "at": "01E5F4",
+      "width": 3,
+      "meaning": "Consume one more draw for attribute bits 6 and 7.",
+      "target": "08CB42"
+    },
+    {
+      "use": "01E601",
+      "at": "01E602",
+      "width": 3,
+      "meaning": "Install the sequence before consuming its ordinal.",
+      "target": "08C690"
+    },
+    {
+      "use": "01E60C",
+      "at": "01E60D",
+      "width": 3,
+      "meaning": "The third draw supplies the starting upward speed.",
+      "target": "08CB42"
+    },
+    {
+      "use": "01E62F",
+      "at": "01E630",
+      "width": 3,
+      "meaning": "Attempt output, including after a busy retry at relative Y minus 32.",
+      "target": "00D859"
+    },
+    {
+      "use": "01E638",
+      "at": "01E639",
+      "width": 3,
+      "meaning": "Apply acceleration before displacement.",
+      "target": "00D919"
+    },
+    {
+      "use": "01E64F",
+      "at": "01E650",
+      "width": 3,
+      "meaning": "A fresh draw supplies a two-bit horizontal choice.",
+      "target": "08CB42"
+    },
+    {
+      "use": "01E66A",
+      "at": "01E66B",
+      "width": 3,
+      "meaning": "Request a shake with magnitude $10.",
+      "target": "08DFA9"
+    },
+    {
+      "use": "01E670",
+      "at": "01E671",
+      "width": 3,
+      "meaning": "Issue the control request with A equal to $34.",
+      "target": "00851E"
+    },
+    {
+      "use": "01E67C",
+      "at": "01E67D",
+      "width": 3,
+      "meaning": "On odd ticks run the narrow range gate.",
+      "target": "00D859"
+    },
+    {
+      "use": "01E685",
+      "at": "01E686",
+      "width": 3,
+      "meaning": "Zero retires the record through the common clear service.",
+      "target": "00DB5C"
+    },
+    {
+      "use": "01E689",
+      "at": "01E68A",
+      "width": 3,
+      "meaning": "Integrate even when $00CB is nonzero.",
+      "target": "00D919"
+    },
+    {
+      "use": "80FCA4",
+      "at": "80FCA5",
+      "width": 3,
+      "meaning": "Run the role dispatch.",
+      "target": "079329"
+    },
+    {
+      "use": "0793F0",
+      "at": "0793F1",
+      "width": 2,
+      "meaning": "Set the initial owner action.",
+      "bank": "07",
+      "target": "07A2D3"
+    },
+    {
+      "use": "0793F8",
+      "at": "0793F9",
+      "width": 3,
+      "meaning": "Find a free enemy slot.",
+      "target": "00DAE5"
+    },
+    {
+      "use": "07941B",
+      "at": "07941C",
+      "width": 3,
+      "meaning": "Copy the owner's position.",
+      "target": "08E2D4"
+    },
+    {
+      "use": "079A7D",
+      "at": "079A7E",
+      "width": 3,
+      "meaning": "Construct the linked group.",
+      "target": "08C7B1"
+    },
+    {
+      "use": "079BA4",
+      "at": "079BA5",
+      "width": 3,
+      "meaning": "Construct the linked group.",
+      "target": "08C7B1"
+    },
+    {
+      "use": "079CCA",
+      "at": "079CCB",
+      "width": 3,
+      "meaning": "Construct the linked group.",
+      "target": "08C7B1"
+    },
+    {
+      "use": "079E18",
+      "at": "079E19",
+      "width": 3,
+      "meaning": "Construct the linked group.",
+      "target": "08C7B1"
+    },
+    {
+      "use": "07A225",
+      "at": "07A226",
+      "width": 3,
+      "meaning": "Construct the linked group.",
+      "target": "08C7B1"
+    },
+    {
+      "use": "08C7ED",
+      "at": "08C7EE",
+      "width": 3,
+      "meaning": "Call the common allocator dispatch.",
+      "target": "00DA70"
+    },
+    {
+      "use": "08C857",
+      "at": "08C858",
+      "width": 2,
+      "meaning": "Release the child slots appended since the saved offset.",
+      "bank": "08",
+      "target": "08C8D1"
+    },
+    {
+      "use": "079A93",
+      "at": "079A94",
+      "width": 2,
+      "meaning": "Install the requested action.",
+      "bank": "07",
+      "target": "07A2D3"
+    },
+    {
+      "use": "079AA5",
+      "at": "079AA6",
+      "width": 2,
+      "meaning": "Apply the owner delta if enabled.",
+      "bank": "07",
+      "target": "07A2D8"
+    },
+    {
+      "use": "079AAA",
+      "at": "079AAB",
+      "width": 3,
+      "meaning": "Propagate integer changes to all four links.",
+      "target": "08C8F6"
+    },
+    {
+      "use": "079B84",
+      "at": "079B85",
+      "width": 2,
+      "meaning": "Update from the raw owner pointer.",
+      "bank": "07",
+      "target": "07A2D8"
+    },
+    {
+      "use": "079B89",
+      "at": "079B8A",
+      "width": 3,
+      "meaning": "Pass a fixed count of 4 to the link walker, even in this phase.",
+      "target": "08C8F6"
+    },
+    {
+      "use": "079CAC",
+      "at": "079CAD",
+      "width": 2,
+      "meaning": "Update from the raw owner pointer.",
+      "bank": "07",
+      "target": "07A2D8"
+    },
+    {
+      "use": "079CB1",
+      "at": "079CB2",
+      "width": 3,
+      "meaning": "Pass a fixed count of 4 to the link walker, even in this phase.",
+      "target": "08C8F6"
+    },
+    {
+      "use": "079DF8",
+      "at": "079DF9",
+      "width": 2,
+      "meaning": "Update from the raw owner pointer.",
+      "bank": "07",
+      "target": "07A2D8"
+    },
+    {
+      "use": "079DFD",
+      "at": "079DFE",
+      "width": 3,
+      "meaning": "Pass a fixed count of 5 to the link walker, even in this phase.",
+      "target": "08C8F6"
+    },
+    {
+      "use": "079F3E",
+      "at": "079F3F",
+      "width": 2,
+      "meaning": "Update from the raw owner pointer.",
+      "bank": "07",
+      "target": "07A2D8"
+    },
+    {
+      "use": "079F43",
+      "at": "079F44",
+      "width": 3,
+      "meaning": "Pass a fixed count of 5 to the link walker, even in this phase.",
+      "target": "08C8F6"
+    },
+    {
+      "use": "07A2CA",
+      "at": "07A2CB",
+      "width": 2,
+      "meaning": "Update from the raw owner pointer.",
+      "bank": "07",
+      "target": "07A2D8"
+    },
+    {
+      "use": "07A2CF",
+      "at": "07A2D0",
+      "width": 3,
+      "meaning": "Pass a fixed count of 2 to the link walker, even in this phase.",
+      "target": "08C8F6"
+    }
+  ]
+}

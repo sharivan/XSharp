@@ -1,0 +1,992 @@
+{
+  "id": "x2-pool-f653-1c",
+  "game": "X2",
+  "title": "Bubble Crab creates small-slot ID $1C for a moving level and two transient variants",
+  "summary": "X2 USA SHA-1 637079014421563283CDED6AEAA0604597B2E33C. No direct type 1 event has ID $1C. Bubble Crab allocates it from the $1818 pool in three distinct ways. Offsets $00 and $02 share a sequence-driven effect. Offset $04 controls the height in $1F40 through a 16-row schedule. It waits after reaching each target and tests the sign of $7FCD91 only while moving. The summon command value $01 therefore does not retire this controller, whereas $FF can. Placement, dispatch and creation are static evidence, with no claim of observed execution.",
+  "sources": [
+    "docs/parity/native-code/x2/x2-bubble-crab.md",
+    "docs/parity/native-code/x2/x2-service-04b2eb.md",
+    "docs/parity/native-code/x2/x2-event-09.md",
+    "docs/parity/native-code/x2/x2-service-08ba64.md"
+  ],
+  "blocks": [
+    {
+      "at": "80D008",
+      "count": 19,
+      "role": "Normal scan of forty $20-byte records.",
+      "m": 8,
+      "x": 8,
+      "notes": {
+        "80D00D": "Use the slot address as the direct page.",
+        "80D00E": "Byte accumulator and indexes for the handler.",
+        "80D012": "Skip an empty header.",
+        "80D016": "Clear the presentation request bit.",
+        "80D018": "Double the type 1 ID.",
+        "80D01C": "Use a bank-$80 word and return to the scan.",
+        "80D025": "Exclusive upper bound $1D18."
+      }
+    },
+    {
+      "at": "80D02D",
+      "count": 14,
+      "role": "Restricted scan requires a negative header for an update.",
+      "m": 8,
+      "x": 8,
+      "notes": {
+        "80D037": "Skip empty slots.",
+        "80D039": "Positive activation by Bubble Crab bypasses the update here.",
+        "80D043": "A negative header dispatches through the same table."
+      }
+    },
+    {
+      "at": "80D048",
+      "count": 10,
+      "role": "Restricted presentation and loop progression.",
+      "m": 8,
+      "x": 8,
+      "notes": {
+        "80D04A": "Skip if +$0E lacks the presentation bit.",
+        "80D04C": "Present without advancing the state.",
+        "80D053": "Next record.",
+        "80D059": "Repeat up to the exclusive bound."
+      }
+    },
+    {
+      "at": "80F763",
+      "count": 2,
+      "role": "Program-bank bridge for ID $1C.",
+      "m": 8,
+      "x": 8,
+      "notes": {
+        "80F763": "Enter the assigned controller by long call with its record in D.",
+        "80F767": "Return to the slot loop."
+      }
+    },
+    {
+      "at": "04D924",
+      "count": 2,
+      "role": "Three variant words in the program bank.",
+      "m": 8,
+      "x": 8,
+      "notes": {
+        "04D924": "Use the variant directly as a byte offset.",
+        "04D926": "Offsets zero and two alias. Four has its own state machine."
+      }
+    },
+    {
+      "at": "04D92F",
+      "count": 2,
+      "role": "Two-state transient selector.",
+      "m": 8,
+      "x": 8,
+      "notes": {
+        "04D92F": "Read routine as a byte.",
+        "04D931": "Index a local word by the routine offset."
+      }
+    },
+    {
+      "at": "04D938",
+      "count": 19,
+      "role": "Initialize either transient and tail-call the sequence selector.",
+      "m": 8,
+      "x": 8,
+      "notes": {
+        "04D93A": "Next call tests the terminal flag.",
+        "04D940": "Cache the shared index.",
+        "04D946": "Combine twice the producer-supplied +$03 byte with the shared base.",
+        "04D94C": "Force attribute bit 4.",
+        "04D954": "Select group $33.",
+        "04D958": "Convert variant offsets zero and two into indices zero and one.",
+        "04D95A": "DBR $06 gives respective selectors $15 and $16.",
+        "04D95D": "Tail call returns directly to the bridge."
+      }
+    },
+    {
+      "at": "04D961",
+      "count": 3,
+      "role": "Retire on a preexisting terminal marker.",
+      "m": 8,
+      "x": 8,
+      "notes": {
+        "04D963": "Nonterminal frames enter the step path.",
+        "04D965": "Clear this slot before any further presentation."
+      }
+    },
+    {
+      "at": "04D969",
+      "count": 2,
+      "role": "Step and present a transient.",
+      "m": 8,
+      "x": 8,
+      "notes": {
+        "04D969": "A terminal marker produced here is checked on the next admitted update.",
+        "04D96D": "Present the stepped state."
+      }
+    },
+    {
+      "at": "04D971",
+      "count": 2,
+      "role": "State selector for the height schedule.",
+      "m": 8,
+      "x": 8,
+      "notes": {
+        "04D971": "Use the independent routine byte.",
+        "04D973": "Three words correspond to offsets zero, two and four."
+      }
+    },
+    {
+      "at": "04D97C",
+      "count": 20,
+      "role": "Initialize a private coordinate and fall straight into the wait.",
+      "m": 8,
+      "x": 8,
+      "notes": {
+        "04D97E": "Select the wait state.",
+        "04D980": "Start at row zero.",
+        "04D984": "Clear the shared command byte.",
+        "04D98D": "Initialize the word countdown to one.",
+        "04D98F": "First speed offset is read with an 8-bit Y register.",
+        "04D999": "The provisional negated speed is overwritten by the first wait expiry.",
+        "04D99B": "Zero the fractional byte and low integer byte.",
+        "04D9A4": "Initialize integer Y to $1E60 plus 240 without yet writing $1F40.",
+        "04D9A8": "Previous height index starts at zero."
+      }
+    },
+    {
+      "at": "04D9AA",
+      "count": 24,
+      "role": "Decrement the wait and arm one row when it expires.",
+      "m": 8,
+      "x": 8,
+      "notes": {
+        "04D9AC": "Predecrement a 16-bit countdown. Initial entry reaches zero immediately.",
+        "04D9B0": "SEP leaves Z unchanged. A nonzero count returns without testing the command byte.",
+        "04D9B4": "Schedule movement for the following update.",
+        "04D9B8": "Wrap the row number to 0 through 15 and multiply by four.",
+        "04D9BF": "Fetch the delay to use after this target is reached.",
+        "04D9C4": "Read the byte offset into the speed words.",
+        "04D9C7": "Fetch an unsigned magnitude.",
+        "04D9CD": "Compare the new target index with the last one using byte Y.",
+        "04D9CF": "Keep the positive magnitude when the new index is at least the previous one in this range.",
+        "04D9D1": "Otherwise negate the magnitude. The movement path subtracts this word.",
+        "04D9D5": "Save the signed velocity operand."
+      }
+    },
+    {
+      "at": "04D9DA",
+      "count": 3,
+      "role": "Command check is specific to the moving state.",
+      "m": 8,
+      "x": 8,
+      "notes": {
+        "04D9DE": "Bit 7 clear includes $01. Continue normally.",
+        "04D9E0": "Bit 7 set retires without restoring the prior height."
+      }
+    },
+    {
+      "at": "04D9E4",
+      "count": 20,
+      "role": "Compare the shared relative coordinate before moving.",
+      "m": 8,
+      "x": 8,
+      "notes": {
+        "04D9E6": "Read the published coordinate rather than the private one.",
+        "04D9EF": "Retain only the low byte after subtracting camera Y.",
+        "04D9F4": "Look up the same row as in the wait handler.",
+        "04D9F9": "Byte zero gives the target index.",
+        "04D9FC": "Fetch the screen-relative target from ten bytes.",
+        "04DA02": "Only exact low-byte equality completes the row. Crossing a target is insufficient.",
+        "04DA04": "Advance the byte counter. Only its low nibble selects rows.",
+        "04DA06": "Remember the target index just reached.",
+        "04DA0A": "Return to waiting with the existing countdown and no coordinate write."
+      }
+    },
+    {
+      "at": "04DA0D",
+      "count": 18,
+      "role": "Subtract a signed 8.8 operand from a 24-bit private coordinate.",
+      "m": 8,
+      "x": 8,
+      "notes": {
+        "04DA12": "Subtract from fraction and low integer byte.",
+        "04DA18": "Prepare a zero extension while preserving the borrow.",
+        "04DA1D": "Negative velocity requires an extension of $FF.",
+        "04DA24": "Apply extension and borrow to the high byte.",
+        "04DA2D": "Publish the new integer coordinate for the boss and next comparison."
+      }
+    },
+    {
+      "at": "00DB5C",
+      "count": 6,
+      "role": "Release without clearing the entire slot.",
+      "m": 8,
+      "x": 8,
+      "notes": {
+        "00DB5E": "Clear occupancy and state.",
+        "00DB60": "Clear auxiliary bytes.",
+        "00DB62": "Clear presentation and terminal flags."
+      }
+    },
+    {
+      "at": "00DA97",
+      "count": 13,
+      "role": "Find the first free type 1 slot.",
+      "m": 8,
+      "x": 8,
+      "notes": {
+        "00DA99": "Start at $1818.",
+        "00DA9F": "Require the full header word to be zero.",
+        "00DAA3": "Advance by 32 bytes.",
+        "00DAAA": "Stop before $1D18.",
+        "00DAAE": "Return A equal to one with Z clear on exhaustion. X stays wide."
+      }
+    },
+    {
+      "at": "00DAFF",
+      "count": 2,
+      "role": "Allocation success leaves the slot unclaimed.",
+      "m": 16,
+      "x": 16,
+      "notes": {
+        "00DAFF": "Force byte A and set Z, preserving 16-bit X for the caller."
+      }
+    },
+    {
+      "at": "80CF2F",
+      "count": 4,
+      "role": "Scheduler chooses the restricted path when $1F29 is nonzero.",
+      "m": 8,
+      "x": 8,
+      "notes": {
+        "80CF2F": "Read the type 1 hold.",
+        "80CF32": "Zero selects the normal pass.",
+        "80CF34": "Call the restricted pass."
+      }
+    },
+    {
+      "at": "80CF39",
+      "count": 1,
+      "role": "Normal update path.",
+      "m": 8,
+      "x": 8,
+      "notes": {
+        "80CF39": "Call the normal scan."
+      }
+    },
+    {
+      "at": "07C09D",
+      "count": 4,
+      "role": "Bubble Crab role dispatch.",
+      "m": 8,
+      "x": 8,
+      "notes": {
+        "07C09F": "Remove bit 7 before choosing the role.",
+        "07C0A2": "Follow the body word for role zero."
+      }
+    },
+    {
+      "at": "07C0A9",
+      "count": 2,
+      "role": "Body lifetime dispatch.",
+      "m": 8,
+      "x": 8,
+      "notes": {
+        "07C0AB": "Follow the entry phase for lifetime offset zero."
+      }
+    },
+    {
+      "at": "07C0B4",
+      "count": 2,
+      "role": "Body entry phase dispatch.",
+      "m": 8,
+      "x": 8,
+      "notes": {
+        "07C0B6": "Offset two creates the height slot. Offset four runs the entry sequence."
+      }
+    },
+    {
+      "at": "07C0FB",
+      "count": 1,
+      "role": "Busy return.",
+      "m": 8,
+      "x": 8,
+      "notes": {
+        "07C0FB": "Skip initialization while $0040 is nonzero."
+      }
+    },
+    {
+      "at": "07C0FC",
+      "count": 7,
+      "role": "Start of the body initialization path.",
+      "m": 8,
+      "x": 8,
+      "notes": {
+        "07C0FF": "Busy returns before the spawn.",
+        "07C101": "Initialize the body through a shared routine.",
+        "07C109": "Advance to phase four before attempting the small-slot allocation.",
+        "07C10B": "Start its substate at zero."
+      }
+    },
+    {
+      "at": "07C183",
+      "count": 1,
+      "role": "An earlier allocation uses a distinct actor pool.",
+      "m": 8,
+      "x": 8,
+      "notes": {
+        "07C183": "Return with byte A and word X for the preceding linked actor."
+      }
+    },
+    {
+      "at": "07C187",
+      "count": 18,
+      "role": "Direct creation of ID $1C variant $04.",
+      "m": 8,
+      "x": 16,
+      "notes": {
+        "07C18C": "ID $1E belongs to the other allocation.",
+        "07C19D": "Only the preceding actor address is retained in +$31.",
+        "07C19F": "Request an independent small slot.",
+        "07C1A3": "Failure skips initialization and still enters the body substate dispatcher.",
+        "07C1A5": "Increment a zero header to one.",
+        "07C1AA": "Write the type 1 ID.",
+        "07C1AF": "Select the height controller. No coordinates are copied here.",
+        "07C1B2": "Restore byte indexing."
+      }
+    },
+    {
+      "at": "07C1B4",
+      "count": 3,
+      "role": "Body entry substate call.",
+      "m": 8,
+      "x": 8,
+      "notes": {
+        "07C1B6": "Substate six reaches the direct transient request.",
+        "07C1B9": "Normal continuation presents the body."
+      }
+    },
+    {
+      "at": "07C210",
+      "count": 9,
+      "role": "Request the zero variant after a body sequence finishes.",
+      "m": 8,
+      "x": 8,
+      "notes": {
+        "07C212": "Without a terminal marker, just step the body.",
+        "07C216": "Advance the substate before allocation.",
+        "07C21A": "Load the following body delay.",
+        "07C222": "Allocator returns X at 16 bits."
+      }
+    },
+    {
+      "at": "07C226",
+      "count": 11,
+      "role": "Conditional transient initialization.",
+      "m": 8,
+      "x": 16,
+      "notes": {
+        "07C226": "Failure converges at the width reset without retrying the request here.",
+        "07C228": "Mark the record live.",
+        "07C22D": "Use ID $1C.",
+        "07C230": "Variant zero.",
+        "07C233": "Clear child +$02. This byte store does not initialize +$03.",
+        "07C23A": "Copy body X.",
+        "07C23F": "Copy body Y."
+      }
+    },
+    {
+      "at": "07C242",
+      "count": 3,
+      "role": "Continue after either allocation outcome.",
+      "m": 16,
+      "x": 16,
+      "notes": {
+        "07C242": "Normalize widths on both branches.",
+        "07C244": "Advance the body sequence."
+      }
+    },
+    {
+      "at": "07C8FF",
+      "count": 13,
+      "role": "An additional producer prepares variant two at an offset.",
+      "m": 8,
+      "x": 8,
+      "notes": {
+        "07C902": "Only a zero low nibble of $09CC reaches this request.",
+        "07C908": "Use variant two and the same value for the auxiliary byte.",
+        "07C910": "Prepare signed X displacement -4.",
+        "07C916": "Prepare signed Y displacement -16.",
+        "07C91E": "Try to spawn the offset transient."
+      }
+    },
+    {
+      "at": "07CA94",
+      "count": 1,
+      "role": "Offset transient allocation.",
+      "m": 8,
+      "x": 8,
+      "notes": {
+        "07CA94": "Obtain a small slot in 16-bit X."
+      }
+    },
+    {
+      "at": "07CA98",
+      "count": 20,
+      "role": "Initialize variant two from scratch after a successful request.",
+      "m": 8,
+      "x": 16,
+      "notes": {
+        "07CA98": "Failure skips every child write.",
+        "07CA9F": "Write the shared ID.",
+        "07CAA5": "Variant from absolute $0000.",
+        "07CAB2": "Add the supplied X displacement.",
+        "07CABB": "Add the supplied Y displacement.",
+        "07CAC3": "Copy absolute $0006 to the auxiliary byte used at $04D942.",
+        "07CAC6": "Restore byte X on both outcomes."
+      }
+    },
+    {
+      "at": "07C2A8",
+      "count": 7,
+      "role": "Body reads the shared height after the combat substate returns.",
+      "m": 8,
+      "x": 8,
+      "notes": {
+        "07C2AA": "Default to $60.",
+        "07C2AC": "Read the same integer word published by the child.",
+        "07C2B1": "Keep $60 if the comparison result has bit 15 clear.",
+        "07C2B5": "Otherwise the value written to the body is $30."
+      }
+    },
+    {
+      "at": "07C350",
+      "count": 2,
+      "role": "One body path sets the sign bit.",
+      "m": 8,
+      "x": 8,
+      "notes": {
+        "07C352": "Write $FF. A moving variant four can now retire."
+      }
+    },
+    {
+      "at": "07C970",
+      "count": 6,
+      "role": "Summon setup writes a different command.",
+      "m": 8,
+      "x": 8,
+      "notes": {
+        "07C97A": "Command one has a clear sign bit.",
+        "07C97C": "This value alone cannot take the height controller release branch."
+      }
+    }
+  ],
+  "fields": [
+    {
+      "base": "Type 1 record at $1818 + $20 * slot",
+      "offset": "+$00",
+      "size": 1,
+      "meaning": "Positive header set to one by all three producers. Only the ordinary scan executes these positive records.",
+      "refs": [
+        "07C1A5",
+        "07C228",
+        "07CA9A",
+        "80D039",
+        "00DB5E"
+      ]
+    },
+    {
+      "base": "Type 1 record at $1818 + $20 * slot",
+      "offset": "+$01",
+      "size": 1,
+      "meaning": "Even program-bank table offset local to the selected variant. Four denotes movement only for variant four.",
+      "refs": [
+        "04D92F",
+        "04D93A",
+        "04D971",
+        "04D97E",
+        "04D9B4",
+        "04DA0A"
+      ]
+    },
+    {
+      "base": "Type 1 record at $1818 + $20 * slot",
+      "offset": "+$03",
+      "size": 1,
+      "meaning": "Doubled and added to $7F8331 before setting bit 4 of +$11. Offset transient explicitly writes two. The variant zero producer leaves the byte unchanged.",
+      "refs": [
+        "04D942",
+        "04D946",
+        "07CAC3",
+        "07C233"
+      ]
+    },
+    {
+      "base": "Type 1 record at $1818 + $20 * slot",
+      "offset": "+$07",
+      "size": 3,
+      "meaning": "Variant four fixed-point Y with the fraction at +$07. The integer portion is published only on a movement step.",
+      "refs": [
+        "04D99B",
+        "04D9A4",
+        "04DA14",
+        "04DA27",
+        "04DA2B"
+      ]
+    },
+    {
+      "base": "Type 1 record at $1818 + $20 * slot",
+      "offset": "+$0A",
+      "size": 1,
+      "meaning": "ID $1C in the $F653 pool. Other pool selectors with the same numeric value have independent behavior.",
+      "refs": [
+        "80D018",
+        "07C1AA",
+        "07C22D",
+        "07CA9F"
+      ]
+    },
+    {
+      "base": "Type 1 record at $1818 + $20 * slot",
+      "offset": "+$0B",
+      "size": 1,
+      "meaning": "Unscaled even byte offset $00, $02 or $04. The first two alias but use distinct selectors under DBR $06.",
+      "refs": [
+        "04D924",
+        "04D956",
+        "07C1AF",
+        "07C230",
+        "07CAA5"
+      ]
+    },
+    {
+      "base": "Type 1 record at $1818 + $20 * slot",
+      "offset": "+$0F",
+      "size": 1,
+      "meaning": "Bit 7 retires transient variants when already set at update entry.",
+      "refs": [
+        "04D961",
+        "04D963",
+        "04D965"
+      ]
+    },
+    {
+      "base": "Type 1 record at $1818 + $20 * slot",
+      "offset": "+$1A",
+      "size": 2,
+      "meaning": "Predecrement wait. Starts at one and is consumed on initialization. Each row reloads the wait before movement and preserves it until the target matches.",
+      "refs": [
+        "04D98D",
+        "04D9AC",
+        "04D9C2"
+      ]
+    },
+    {
+      "base": "Type 1 record at $1818 + $20 * slot",
+      "offset": "+$1C",
+      "size": 2,
+      "meaning": "Signed 8.8 operand subtracted on each mismatch. Positive moves to smaller coordinates.",
+      "refs": [
+        "04D999",
+        "04D9D5",
+        "04DA12",
+        "04DA1B"
+      ]
+    },
+    {
+      "base": "Type 1 record at $1818 + $20 * slot",
+      "offset": "+$1E",
+      "size": 1,
+      "meaning": "Row counter. Only the low four bits index the 16 rows. Incremented after exact equality.",
+      "refs": [
+        "04D980",
+        "04D9B6",
+        "04D9F2",
+        "04DA04"
+      ]
+    },
+    {
+      "base": "Type 1 record at $1818 + $20 * slot",
+      "offset": "+$1F",
+      "size": 1,
+      "meaning": "Last reached target index. Initialized to zero and used to determine velocity sign.",
+      "refs": [
+        "04D9A8",
+        "04D9CD",
+        "04DA06"
+      ]
+    },
+    {
+      "base": "Absolute low WRAM",
+      "offset": "$1F29",
+      "size": 1,
+      "meaning": "Selects normal scanning when zero and the restricted scan otherwise.",
+      "refs": [
+        "80CF2F",
+        "80CF34",
+        "80CF39"
+      ]
+    },
+    {
+      "base": "Absolute low WRAM",
+      "offset": "$1E60",
+      "size": 2,
+      "meaning": "Camera Y. The initial private height starts 240 pixels below this coordinate.",
+      "refs": [
+        "04D99D",
+        "04D9A1",
+        "04D9EA"
+      ]
+    },
+    {
+      "base": "Absolute low WRAM",
+      "offset": "$1F40",
+      "size": 2,
+      "meaning": "Shared integer height. Compare only the low byte of height minus camera Y against the current target. The body compares the full height against body Y.",
+      "refs": [
+        "04D9E6",
+        "04D9EF",
+        "04DA2D",
+        "07C2AC",
+        "07C2AF"
+      ]
+    },
+    {
+      "base": "Bank $7F",
+      "offset": "$CD91",
+      "size": 1,
+      "meaning": "Shared command cleared on height initialization. A negative value matters only in movement state. $01 from the summon path does not qualify.",
+      "refs": [
+        "04D984",
+        "04D9DA",
+        "04D9DE",
+        "07C352",
+        "07C97C"
+      ]
+    },
+    {
+      "base": "Data bank $06",
+      "offset": "$EA09",
+      "size": 64,
+      "meaning": "Sixteen four-byte rows containing target byte index, speed byte offset and little-endian post-arrival delay. Row zero selects index 3, offset 2 and delay 180. Delays range from 50 to 480 admitted wait calls.",
+      "refs": [
+        "04D9BF",
+        "04D9C4",
+        "04D9CA",
+        "04D9F9"
+      ]
+    },
+    {
+      "base": "Data bank $06",
+      "offset": "$EA49",
+      "size": 10,
+      "meaning": "Target offsets in pixels are 160, 144, 128, 112, 96, 88, 80, 72, 64 and 48. Row zero targets 112 pixels below camera Y.",
+      "refs": [
+        "04D9FC"
+      ]
+    },
+    {
+      "base": "Data bank $06",
+      "offset": "$EA53",
+      "size": 6,
+      "meaning": "Three magnitude words $0200, $0100 and $0040, giving 2, 1 and 0.25 pixels per movement call respectively.",
+      "refs": [
+        "04D992",
+        "04D9C7"
+      ]
+    }
+  ],
+  "pointers": [
+    {
+      "at": "80F764",
+      "use": "80F763",
+      "width": 3,
+      "target": "04D924",
+      "meaning": "Controller for ID $1C."
+    },
+    {
+      "at": "80F68B",
+      "use": "80D01C",
+      "width": 2,
+      "bank": "80",
+      "target": "80F763",
+      "meaning": "Offset $38. ID $1C in the program-bank word table."
+    },
+    {
+      "at": "80F68B",
+      "use": "80D043",
+      "width": 2,
+      "bank": "80",
+      "target": "80F763",
+      "meaning": "Offset $38. ID $1C in the program-bank word table."
+    },
+    {
+      "at": "04D929",
+      "use": "04D926",
+      "width": 2,
+      "bank": "04",
+      "target": "04D92F",
+      "meaning": "Offset $00. Transient variant zero."
+    },
+    {
+      "at": "04D92B",
+      "use": "04D926",
+      "width": 2,
+      "bank": "04",
+      "target": "04D92F",
+      "meaning": "Offset $02. Transient variant two."
+    },
+    {
+      "at": "04D92D",
+      "use": "04D926",
+      "width": 2,
+      "bank": "04",
+      "target": "04D971",
+      "meaning": "Offset $04. Height schedule."
+    },
+    {
+      "at": "04D934",
+      "use": "04D931",
+      "width": 2,
+      "bank": "04",
+      "target": "04D938",
+      "meaning": "Offset $00. Initialize transient."
+    },
+    {
+      "at": "04D936",
+      "use": "04D931",
+      "width": 2,
+      "bank": "04",
+      "target": "04D961",
+      "meaning": "Offset $02. Check termination before stepping."
+    },
+    {
+      "at": "04D976",
+      "use": "04D973",
+      "width": 2,
+      "bank": "04",
+      "target": "04D97C",
+      "meaning": "Offset $00. Initialize with a one-call countdown."
+    },
+    {
+      "at": "04D978",
+      "use": "04D973",
+      "width": 2,
+      "bank": "04",
+      "target": "04D9AA",
+      "meaning": "Offset $02. Decrement and arm the current row."
+    },
+    {
+      "at": "04D97A",
+      "use": "04D973",
+      "width": 2,
+      "bank": "04",
+      "target": "04D9DA",
+      "meaning": "Offset $04. Compare and adjust the shared height."
+    },
+    {
+      "at": "07C0A5",
+      "use": "07C0A2",
+      "width": 2,
+      "bank": "07",
+      "target": "07C0A9",
+      "meaning": "Offset $00. Body code contains the three type 1 ID $1C requests."
+    },
+    {
+      "at": "07C0AE",
+      "use": "07C0AB",
+      "width": 2,
+      "bank": "07",
+      "target": "07C0B4",
+      "meaning": "Offset $00. Initial phase."
+    },
+    {
+      "at": "07C0B0",
+      "use": "07C0AB",
+      "width": 2,
+      "bank": "07",
+      "target": "07C29F",
+      "meaning": "Offset $02. Active combat consumes the height."
+    },
+    {
+      "at": "07C0BB",
+      "use": "07C0B6",
+      "width": 2,
+      "bank": "07",
+      "target": "07C0FC",
+      "meaning": "Offset $02. Wait for readiness and initialize."
+    },
+    {
+      "at": "07C0BD",
+      "use": "07C0B6",
+      "width": 2,
+      "bank": "07",
+      "target": "07C1B4",
+      "meaning": "Offset $04. Run the entry substates."
+    },
+    {
+      "at": "07C1C3",
+      "use": "07C1B6",
+      "width": 2,
+      "bank": "07",
+      "target": "07C210",
+      "meaning": "Offset $06. Transient at the body position."
+    },
+    {
+      "at": "80CF35",
+      "use": "80CF34",
+      "width": 2,
+      "target": "80D02D",
+      "meaning": "Restricted scan.",
+      "bank": "80"
+    },
+    {
+      "at": "80CF3A",
+      "use": "80CF39",
+      "width": 2,
+      "target": "80D008",
+      "meaning": "Normal scan.",
+      "bank": "80"
+    },
+    {
+      "at": "04D95E",
+      "use": "04D95D",
+      "width": 3,
+      "target": "08C690",
+      "meaning": "Initialize sequence."
+    },
+    {
+      "at": "04D966",
+      "use": "04D965",
+      "width": 3,
+      "target": "00DB5C",
+      "meaning": "Release transient."
+    },
+    {
+      "at": "04D96A",
+      "use": "04D969",
+      "width": 3,
+      "target": "08C673",
+      "meaning": "Step transient."
+    },
+    {
+      "at": "04D96E",
+      "use": "04D96D",
+      "width": 3,
+      "target": "00D859",
+      "meaning": "Present transient."
+    },
+    {
+      "at": "04D9E1",
+      "use": "04D9E0",
+      "width": 3,
+      "target": "00DB5C",
+      "meaning": "Release height controller on a negative command."
+    },
+    {
+      "at": "07C1A0",
+      "use": "07C19F",
+      "width": 3,
+      "target": "00DA97",
+      "meaning": "Height slot allocation."
+    },
+    {
+      "at": "07C223",
+      "use": "07C222",
+      "width": 3,
+      "target": "00DA97",
+      "meaning": "Variant zero allocation."
+    },
+    {
+      "at": "07C91F",
+      "use": "07C91E",
+      "width": 2,
+      "target": "07CA94",
+      "meaning": "Offset transient helper.",
+      "bank": "07"
+    },
+    {
+      "at": "07CA95",
+      "use": "07CA94",
+      "width": 3,
+      "target": "00DA97",
+      "meaning": "Variant two allocation."
+    },
+    {
+      "at": "04D95B",
+      "use": "04D95A",
+      "width": 2,
+      "bank": "06",
+      "target": "06EA05",
+      "meaning": "Two selector bytes for variants zero and two."
+    },
+    {
+      "at": "04D990",
+      "use": "04D98F",
+      "width": 2,
+      "bank": "06",
+      "target": "06EA0A",
+      "meaning": "Initial speed offset."
+    },
+    {
+      "at": "04D993",
+      "use": "04D992",
+      "width": 2,
+      "bank": "06",
+      "target": "06EA53",
+      "meaning": "Initial magnitude selected by Y."
+    },
+    {
+      "at": "04D9C0",
+      "use": "04D9BF",
+      "width": 2,
+      "bank": "06",
+      "target": "06EA0B",
+      "meaning": "Delay word at offset two of each four-byte row."
+    },
+    {
+      "at": "04D9C5",
+      "use": "04D9C4",
+      "width": 2,
+      "bank": "06",
+      "target": "06EA0A",
+      "meaning": "Byte displacement into speed table."
+    },
+    {
+      "at": "04D9C8",
+      "use": "04D9C7",
+      "width": 2,
+      "bank": "06",
+      "target": "06EA53",
+      "meaning": "Three 8.8 magnitudes at byte offsets 0, 2 and 4."
+    },
+    {
+      "at": "04D9CB",
+      "use": "04D9CA",
+      "width": 2,
+      "bank": "06",
+      "target": "06EA09",
+      "meaning": "Target index for direction selection."
+    },
+    {
+      "at": "04D9FA",
+      "use": "04D9F9",
+      "width": 2,
+      "bank": "06",
+      "target": "06EA09",
+      "meaning": "Target index for the active comparison."
+    },
+    {
+      "at": "04D9FD",
+      "use": "04D9FC",
+      "width": 2,
+      "bank": "06",
+      "target": "06EA49",
+      "meaning": "Ten target bytes indexed by the first row byte."
+    }
+  ],
+  "gaps": [
+    "The table values use DBR $06 as in the local X2 catalog. A bank setup exists at $008038, but the complete register history from startup to each call was not traced. The two jump tables and the role table use the program bank independently.",
+    "The data flow suggests a water height for Bubble Crab. Exact environmental behavior, active-frame duration, command timing, alternate creators and live gameplay were not traced. Equality uses the published low relative byte, so camera changes or external writers can change when a row completes.",
+    "The earlier actor allocation at $07C183 is a separate pool with no visible failure check before actor writes. No conclusion about runtime exhaustion of that pool follows from the checked small-slot failure branches."
+  ]
+}

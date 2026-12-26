@@ -1,0 +1,1211 @@
+{
+  "id": "x2-shared-008619",
+  "game": "X2",
+  "title": "Brightness descent, forced blank and task resumption",
+  "summary": "X2 USA SHA-1 637079014421563283CDED6AEAA0604597B2E33C. The ten supplied calls all encode the near target $8619 in program bank $00. Nine use JSR and $00:A545 uses JMP. Entry $8619 chooses X=2 scheduler counts per step and Y=1 level, while $861F accepts caller parameters. A nonzero low nibble triggers a full-byte subtraction with a negative-result clamp. After publishing each new value to $B4 the current task sleeps, including after it writes zero. A later test converts a zero low nibble to $80 and sleeps once more before returning. From brightness 15 this takes 31 ordinary slot visits after entry, assuming binary arithmetic, no competing writes and uninterrupted scheduling. Pause return with X=1 and Y=2 requires 9 instead. The opening's polling code can distinguish the intermediate zero from $80. XSharp should preserve both states, the final delay and the independent interrupt-side register update. X and Y return holding the chosen delay and step. Restoring X determines N and Z. Carry and overflow reflect the last subtraction, or retain their entry values if no subtraction ran. In particular, the faster route from 15 borrows on the last step while the standard route does not.",
+  "sources": [
+    "docs/parity/native-code/x2/x2-boot-scheduler.md",
+    "docs/parity/native-code/x2/x2-interrupts.md",
+    "docs/parity/native-code/x2/x2-additional-checkpoints-00.md",
+    "docs/parity/native-code/x2/x2-additional-checkpoints-06.md",
+    "docs/parity/native-code/x2/x2-additional-checkpoints-07.md",
+    "docs/parity/native-code/x2/x2-boss-victory.md",
+    "docs/parity/native-code/x2/x2-life-cycle.md",
+    "docs/parity/native-code/x2/x2-pause-open.md",
+    "docs/parity/native-code/x2/x2-pause-return.md",
+    "docs/parity/native-code/x2/x2-stage-route.md"
+  ],
+  "blocks": [
+    {
+      "at": "008619",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Standard near entry in program bank $00.",
+      "notes": {
+        "008619": "Set index widths to eight. The supplied sites enter with byte A and byte indices.",
+        "00861B": "X supplies the repeat delay, two visits to an ordinary sleeping slot.",
+        "00861D": "Y supplies the decrement, one brightness level."
+      }
+    },
+    {
+      "at": "00861F",
+      "count": 14,
+      "m": 8,
+      "x": 8,
+      "role": "Parameterized entry and post-suspension loop.",
+      "notes": {
+        "00861F": "Normalize both widths on every visit. Byte X and Y carry the parameters.",
+        "008621": "Read the system shadow anew after resumption.",
+        "008623": "Mask only for the zero test.",
+        "008625": "A low nibble of zero selects the terminal path even for an initial $80.",
+        "008627": "Save one byte of Y to scratch. Another task may use this byte while suspended.",
+        "008629": "Reload the full byte before arithmetic.",
+        "00862B": "Force a fresh subtraction without a carry-in dependency.",
+        "00862C": "Binary difference modulo 256. Carry records absence of borrow.",
+        "00862E": "Branch on sign, not on carry. $81 minus one is $80 and takes the clamp despite no borrow.",
+        "008630": "A negative difference becomes zero. LDA leaves carry and overflow intact.",
+        "008632": "Publish before waiting. Zero is an observable intermediate state.",
+        "008634": "Pass the X delay in low A.",
+        "008635": "Suspend the current slot. Resume with X and Y restored to the loop parameters.",
+        "008638": "Step again only after checking the current shadow."
+      }
+    },
+    {
+      "at": "00863A",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Terminal forced-blank transition.",
+      "notes": {
+        "00863A": "Replace the whole byte with $80, even if it was already $80.",
+        "00863C": "The service writes the shadow only.",
+        "00863E": "Use the single-count suspension as a tail call. The resumed RTS consumes the original caller's return."
+      }
+    },
+    {
+      "at": "00815F",
+      "count": 7,
+      "m": 8,
+      "x": 8,
+      "role": "Pack a one-count suspension.",
+      "notes": {
+        "00815F": "Save X, Y and P in that order.",
+        "008166": "Little-endian bytes 02 and 01 select the waiting state and count one.",
+        "008169": "Enter the shared save with M16/X8."
+      }
+    },
+    {
+      "at": "00816B",
+      "count": 7,
+      "m": 8,
+      "x": 8,
+      "role": "Pack a variable-count suspension.",
+      "notes": {
+        "00816B": "Save byte X and Y on the caller's task stack.",
+        "00816D": "Save P before changing the widths.",
+        "008170": "Move the low delay byte to the high accumulator byte.",
+        "008171": "Place state two in the low byte.",
+        "008173": "Widen A to expose the packed word."
+      }
+    },
+    {
+      "at": "008175",
+      "count": 6,
+      "m": 16,
+      "x": 8,
+      "role": "Commit either packed state and pass control to the next slot.",
+      "notes": {
+        "008175": "X now becomes the current task offset.",
+        "008177": "Write state and delay together. The default step writes $0202 and the terminal step writes $0102.",
+        "00817A": "Save S after the parameter and status pushes.",
+        "00817E": "Continue scanning after this slot instead of returning immediately."
+      }
+    },
+    {
+      "at": "0080B0",
+      "count": 6,
+      "m": 8,
+      "x": 8,
+      "role": "Reset reaches the scheduler in bank zero.",
+      "notes": {
+        "0080B2": "Initial shadow is $80. An immediate $8619 call from this state needs only the final suspension.",
+        "0080BB": "The reset path enters the scheduler without changing program banks."
+      }
+    },
+    {
+      "at": "0080F8",
+      "count": 25,
+      "m": 8,
+      "x": 8,
+      "role": "Ordinary slot scan and continuation from a yield.",
+      "notes": {
+        "0080FD": "Reset the scheduler stack. Suspended task stacks have separate saved locations.",
+        "008100": "Wait for a nonzero post.",
+        "008105": "Count one admitted scheduler pass.",
+        "00810A": "Read the current state at $30 plus a $10-byte displacement.",
+        "00810E": "State one starts a fresh task.",
+        "008112": "Only state two uses the delay counter.",
+        "008114": "Decrement one byte before testing. An initial zero delay wraps to 255 and needs 256 visits.",
+        "008116": "Restore the suspended stack only when the new count is zero.",
+        "008118": "The suspension routine rejoins here with X equal to the yielding offset.",
+        "00811A": "Advance by one record.",
+        "00811F": "Offset $60 has distinct rules.",
+        "008123": "The ordinary records use offsets $00 through $50.",
+        "008125": "Acknowledge after passing the final record."
+      }
+    },
+    {
+      "at": "00812B",
+      "count": 6,
+      "m": 8,
+      "x": 8,
+      "role": "Last slot has a separate resume rule.",
+      "notes": {
+        "00812B": "Acknowledge before testing offset $60.",
+        "008132": "State one starts normally.",
+        "008134": "For states above one, including sleeping state two, resume without decrementing $31,X.",
+        "008136": "An empty final slot returns to the scheduler poll."
+      }
+    },
+    {
+      "at": "008139",
+      "count": 8,
+      "m": 8,
+      "x": 8,
+      "role": "Start a fresh task through a writable word.",
+      "notes": {
+        "008139": "Publish the current byte offset.",
+        "00813D": "Mark this slot running.",
+        "00813F": "Assemble the initial stack pointer from high and low bytes.",
+        "008144": "Install the stack without needing a 16-bit immediate.",
+        "008145": "Fetch the current entry from program bank $00 at $0032+X. Slot offset $40 uses $0072."
+      }
+    },
+    {
+      "at": "008148",
+      "count": 7,
+      "m": 8,
+      "x": 8,
+      "role": "Resume an existing task.",
+      "notes": {
+        "008148": "Reestablish the active displacement.",
+        "00814C": "Mark this slot running before loading S.",
+        "008150": "The accumulator receives the saved S word, so the caller cannot use A as a brightness result.",
+        "008152": "Select that saved task stack.",
+        "008153": "Restore saved P, including carry, overflow and the register widths."
+      }
+    },
+    {
+      "at": "008154",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Continuation after PLP for the two brightness waits.",
+      "notes": {
+        "008154": "Restore decrement Y as a byte.",
+        "008155": "Restore delay X as a byte. This sets N and Z from X, while C and V survive.",
+        "008156": "For a step, return to $8638. For the tail wait, return to the original caller."
+      }
+    },
+    {
+      "at": "008157",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "Retire a completed asynchronous task.",
+      "notes": {
+        "008159": "Reacquire the current slot offset.",
+        "00815B": "Clear only its state byte.",
+        "00815D": "Continue the scheduler after this slot."
+      }
+    },
+    {
+      "at": "008653",
+      "count": 6,
+      "m": 8,
+      "x": 8,
+      "role": "Post a separate task in slot offset $40.",
+      "notes": {
+        "008655": "Slot base is $0070.",
+        "008659": "Move $86 to high A.",
+        "00865A": "Combine the separated immediates to form $865F.",
+        "00865C": "Tail-register the new task. The caller can continue before the descent runs."
+      }
+    },
+    {
+      "at": "0081A0",
+      "count": 6,
+      "m": 8,
+      "x": 8,
+      "role": "Store a writable scheduler entry.",
+      "notes": {
+        "0081A1": "Recover the word formed in the previous block.",
+        "0081A3": "For X=$40, write $865F to $72..73.",
+        "0081A8": "Set state one and the adjacent byte to one.",
+        "0081AA": "The posting route restores byte widths."
+      }
+    },
+    {
+      "at": "0081AB",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Near return to the poster.",
+      "notes": {
+        "0081AB": "The posted task is started separately at $8145."
+      }
+    },
+    {
+      "at": "00865F",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Registered task body.",
+      "notes": {
+        "00865F": "Issue the standard near call on the task's own stack.",
+        "008662": "After the final one-count wait, clear the task state."
+      }
+    },
+    {
+      "at": "0088C4",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Opening controller uses a separate phase table.",
+      "notes": {
+        "0088C4": "Read the even scene offset.",
+        "0088C6": "Each of four groups includes a task poster and a subsequent poll."
+      }
+    },
+    {
+      "at": "0088EB",
+      "count": 6,
+      "m": 8,
+      "x": 8,
+      "role": "Opening first phase.",
+      "notes": {
+        "0088EB": "Suspend here until the final $80 write and one more task admission.",
+        "0088F0": "Set scene offset two after returning.",
+        "0088F5": "Reset stage selection after setup."
+      }
+    },
+    {
+      "at": "00897E",
+      "count": 9,
+      "m": 8,
+      "x": 8,
+      "role": "Post the transition only on a negative status.",
+      "notes": {
+        "008987": "Read the status after the preceding updates.",
+        "00898A": "Bit 7 clear returns immediately.",
+        "00898C": "Register the separate slot $40 task, then advance the foreground offset by two."
+      }
+    },
+    {
+      "at": "008994",
+      "count": 6,
+      "m": 8,
+      "x": 8,
+      "role": "Opening polls the full shadow.",
+      "notes": {
+        "008994": "This is an exact byte check. Neither $80 nor a nonzero brightness advances the scene.",
+        "008996": "Continue the updates even if the phase stays put.",
+        "008998": "A zero observed during the last step's sleep advances the scene by two.",
+        "00899F": "Keep the foreground update path active while polling."
+      }
+    },
+    {
+      "at": "0091E5",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Alternate foreground task gate.",
+      "notes": {
+        "0091E7": "After the initial substate, switch to watching the task state."
+      }
+    },
+    {
+      "at": "0091EB",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Post and leave.",
+      "notes": {
+        "0091ED": "Post the same $865F task after incrementing the substate."
+      }
+    },
+    {
+      "at": "0091F0",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Poll the task record itself.",
+      "notes": {
+        "0091F0": "$70 is the state byte for task offset $40.",
+        "0091F2": "Advance only after the task exits. The intermediate brightness zero is insufficient here."
+      }
+    },
+    {
+      "at": "008C1C",
+      "count": 6,
+      "m": 8,
+      "x": 8,
+      "role": "Next opening phase setup.",
+      "notes": {
+        "008C1E": "Commit offset six before transitioning.",
+        "008C22": "This control helper selects byte widths.",
+        "008C25": "Suspend using the standard parameters.",
+        "008C28": "Load a new global byte on return."
+      }
+    },
+    {
+      "at": "0099AA",
+      "count": 13,
+      "m": 8,
+      "x": 8,
+      "role": "Remaining-count branch in the life cycle.",
+      "notes": {
+        "0099AD": "Zero takes the alternate route without this transition.",
+        "0099AF": "Consume one remaining count first.",
+        "0099BA": "Wait after setting $D1 and clearing $D2 and $D3.",
+        "0099BD": "Test the current stage after resumption.",
+        "0099C6": "Stage $0C selects one at $1FB4."
+      }
+    },
+    {
+      "at": "009A47",
+      "count": 10,
+      "m": 8,
+      "x": 8,
+      "role": "Timed completion branch.",
+      "notes": {
+        "009A49": "Nonzero after decrement goes back to an RTS.",
+        "009A51": "Seed a separate sixty-count delay before suspension.",
+        "009A53": "The task cannot execute the subsequent clear until its terminal wait returns.",
+        "009A56": "Clear $09D1 before additional setup."
+      }
+    },
+    {
+      "at": "009BC8",
+      "count": 9,
+      "m": 8,
+      "x": 8,
+      "role": "Conditional completion transition.",
+      "notes": {
+        "009BCB": "If bit 7 is clear, skip this path.",
+        "009BD2": "Only the negative case reaches the standard service.",
+        "009BD5": "Clear $09D1 after return.",
+        "009BDC": "Compare the reloaded substate to $10."
+      }
+    },
+    {
+      "at": "009C0B",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Select a completion phase.",
+      "notes": {
+        "009C0D": "Word at offset zero selects $9C16."
+      }
+    },
+    {
+      "at": "009C16",
+      "count": 7,
+      "m": 8,
+      "x": 8,
+      "role": "Completion phase zero.",
+      "notes": {
+        "009C18": "Advance the substate before waiting.",
+        "009C1A": "Complete the descent before issuing follow-up requests.",
+        "009C1D": "Load an independent argument. The ramp's A value is unused.",
+        "009C24": "Apply task mask $20 after return."
+      }
+    },
+    {
+      "at": "009D1A",
+      "count": 6,
+      "m": 8,
+      "x": 8,
+      "role": "Life-cycle transition before clearing three flags.",
+      "notes": {
+        "009D1A": "The first instruction of this path suspends immediately.",
+        "009D1D": "The three global clears follow the terminal wait.",
+        "009D28": "Store $17 in the global control byte."
+      }
+    },
+    {
+      "at": "00A533",
+      "count": 9,
+      "m": 8,
+      "x": 8,
+      "role": "Tail path guarded by a task byte.",
+      "notes": {
+        "00A533": "$0060 is the state byte for task offset $30.",
+        "00A536": "Return through $A532 while that task remains active.",
+        "00A53A": "Select phase four and clear the nested state bytes.",
+        "00A545": "JMP adds no new return address. The final wait returns through this handler's existing near frame."
+      }
+    },
+    {
+      "at": "00ABA6",
+      "count": 11,
+      "m": 8,
+      "x": 8,
+      "role": "Boss route accesses the system task page.",
+      "notes": {
+        "00ABAE": "Set D to zero before invoking $8619.",
+        "00ABAF": "The service reads the global brightness and active task there.",
+        "00ABB5": "Establish zero D again for a later task mask.",
+        "00ABBE": "Switch back to the primary $0D18 record after the mask operation."
+      }
+    },
+    {
+      "at": "00C339",
+      "count": 8,
+      "m": 8,
+      "x": 8,
+      "role": "Pause exit marker set.",
+      "notes": {
+        "00C339": "Read the menu-local marker before saving the current D.",
+        "00C33B": "Zero selects the alternate parameters.",
+        "00C341": "D becomes zero for system processing.",
+        "00C342": "Nonzero marker uses the standard two-count, one-level entry.",
+        "00C345": "Restore the saved menu page after returning.",
+        "00C346": "Rejoin the same close path."
+      }
+    },
+    {
+      "at": "00C348",
+      "count": 7,
+      "m": 8,
+      "x": 8,
+      "role": "Pause exit marker clear.",
+      "notes": {
+        "00C34C": "Select the same system page.",
+        "00C34D": "Use one scheduler count per step.",
+        "00C34F": "Subtract two levels each time.",
+        "00C351": "For initial 15 the eighth subtraction borrows and clamps to zero. The ninth ordinary visit completes the $80 wait.",
+        "00C354": "Restore menu D independently on this branch."
+      }
+    },
+    {
+      "at": "009F7D",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "Pause opening uses the faster parameters too.",
+      "notes": {
+        "009F81": "Bypass the standard X and Y loads.",
+        "009F84": "An extra one-count suspension follows the ramp's own terminal wait."
+      }
+    },
+    {
+      "at": "00801A",
+      "count": 15,
+      "m": 8,
+      "x": 8,
+      "role": "Reset copies the interrupt code used for register publication.",
+      "notes": {
+        "00801D": "Set DBR to $08. Program execution stays in bank $00.",
+        "008027": "Compute the last even offset $05DC.",
+        "00802B": "Read words from $08:8000 through $08:85DD.",
+        "00802E": "Install them at $7E:2000 through $7E:25DD. This copy does not relocate bank-zero $8619.",
+        "008034": "Walk downward by two."
+      }
+    },
+    {
+      "at": "088329",
+      "count": 4,
+      "m": 16,
+      "x": 16,
+      "role": "Interrupt-side shadow publication at runtime $7E:2329.",
+      "notes": {
+        "088329": "Shown on the wide fallthrough path. Both paths select byte widths.",
+        "08832B": "With D zero read the same global shadow.",
+        "08832D": "Write the byte to INIDISP through the I/O mirror. The transition helper itself does not issue this store."
+      }
+    },
+    {
+      "at": "088489",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "Another publication path at runtime $7E:2489.",
+      "notes": {
+        "088489": "This path reads the absolute mirror of $00B4 with DBR $06.",
+        "08848C": "Publish the same byte to $2100.",
+        "08848F": "Post a scheduler event on this route."
+      }
+    },
+    {
+      "at": "008213",
+      "count": 6,
+      "m": 8,
+      "x": 8,
+      "role": "An explicit hold before the standard descent.",
+      "notes": {
+        "008213": "Invoke the opposite ramp first.",
+        "008218": "Request an independent $78-count hold.",
+        "00821B": "Run the descent only after resumption.",
+        "008221": "A further fixed wait follows the next service."
+      }
+    },
+    {
+      "at": "008267",
+      "count": 7,
+      "m": 8,
+      "x": 8,
+      "role": "Global flag setup before transition.",
+      "notes": {
+        "008271": "Begin the standard descent after both long writes.",
+        "008279": "The later thirty-count wait is separate from each step."
+      }
+    },
+    {
+      "at": "009034",
+      "count": 6,
+      "m": 8,
+      "x": 8,
+      "role": "Clear two task records before a tail descent.",
+      "notes": {
+        "009038": "Clear the task at displacement $30.",
+        "00903D": "Also clear displacement $40, the slot used by the asynchronous transition.",
+        "009040": "Tail-call the standard entry on the current task."
+      }
+    },
+    {
+      "at": "00904E",
+      "count": 9,
+      "m": 8,
+      "x": 8,
+      "role": "Phase selection and cleanup mask.",
+      "notes": {
+        "009056": "Clear the selected task records first.",
+        "009059": "Start the descent.",
+        "009061": "Clear $09D1 after the next service."
+      }
+    },
+    {
+      "at": "0091A5",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Countdown to a different tail transfer.",
+      "notes": {
+        "0091A7": "Only zero reaches the following reset sequence."
+      }
+    },
+    {
+      "at": "0091AA",
+      "count": 8,
+      "m": 8,
+      "x": 8,
+      "role": "Clear scene bytes and tail-call.",
+      "notes": {
+        "0091AA": "Clear $38 through $3C.",
+        "0091B9": "The inherited return address is consumed by the terminal wait."
+      }
+    },
+    {
+      "at": "009B4B",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "Timed descent followed by a control transfer.",
+      "notes": {
+        "009B4D": "Wait until the countdown reaches zero.",
+        "009B4F": "Suspend the task through the ramp.",
+        "009B52": "Continue at $8815 after the final wait."
+      }
+    },
+    {
+      "at": "009B55",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Countdown still running.",
+      "notes": {
+        "009B55": "Return without entering the ramp."
+      }
+    },
+    {
+      "at": "00BC40",
+      "count": 9,
+      "m": 8,
+      "x": 8,
+      "role": "Stage transfer using an object page.",
+      "notes": {
+        "00BC48": "Choose D zero for the service.",
+        "00BC49": "Suspend in the system page.",
+        "00BC4F": "Restore the object page explicitly.",
+        "00BC53": "Stage selection is updated after resumption."
+      }
+    },
+    {
+      "at": "00EF1E",
+      "count": 11,
+      "m": 8,
+      "x": 8,
+      "role": "First stage-route caller.",
+      "notes": {
+        "00EF27": "Run the service with D zero.",
+        "00EF28": "The saved object page remains on the task stack.",
+        "00EF2D": "Set three bits after the terminal suspension.",
+        "00EF33": "Restore the object page after another wait."
+      }
+    },
+    {
+      "at": "00EFF4",
+      "count": 13,
+      "m": 8,
+      "x": 8,
+      "role": "Second stage-route caller.",
+      "notes": {
+        "00EFFD": "Install the system direct page.",
+        "00EFFE": "Use the same standard transition.",
+        "00F006": "Issue a separate wait before restoring D.",
+        "00F00A": "Clear state on the original page."
+      }
+    },
+    {
+      "at": "00923A",
+      "count": 7,
+      "m": 8,
+      "x": 8,
+      "role": "Caller that reaches the $EC60 tail jump.",
+      "notes": {
+        "00923A": "Save the continuation at $923D by calling the page wrapper.",
+        "00923D": "The exit path resumes here after $8619 and its tail suspension."
+      }
+    },
+    {
+      "at": "00EA36",
+      "count": 6,
+      "m": 8,
+      "x": 8,
+      "role": "Status and page saved for the later tail path.",
+      "notes": {
+        "00EA36": "Save caller P before changing widths.",
+        "00EA39": "Also save D.",
+        "00EA3D": "Use the system page during the intervening controller.",
+        "00EA3E": "Force byte A and indexes."
+      }
+    },
+    {
+      "at": "00EC48",
+      "count": 12,
+      "m": 8,
+      "x": 8,
+      "role": "Restore saved page and status before entering the tail path.",
+      "notes": {
+        "00EC4C": "Either selected bit jumps to the exit setup.",
+        "00EC52": "With no exit request the routine waits and loops.",
+        "00EC5E": "Restore caller D. The descent depends on it still addressing the system page.",
+        "00EC5F": "Restore saved P before the near transfer."
+      }
+    },
+    {
+      "at": "00EC60",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Tail transfer from the wrapper.",
+      "notes": {
+        "00EC60": "Shown with the byte-mode caller. The jump length is independent of the restored widths. $8619 sets index width immediately."
+      }
+    },
+    {
+      "at": "00CE63",
+      "count": 5,
+      "m": 8,
+      "x": 8,
+      "role": "Another parameterized route.",
+      "notes": {
+        "00CE63": "Select one-count delay.",
+        "00CE65": "Copy X to Y, selecting a one-level decrement.",
+        "00CE66": "Call the common loop with X=Y=1.",
+        "00CE6C": "A later fixed wait consumes the inherited return."
+      }
+    }
+  ],
+  "fields": [
+    {
+      "base": "System direct page",
+      "offset": "+$B4",
+      "size": 1,
+      "meaning": "Display shadow for INIDISP. Test bits 0 through 3, subtract from the full byte, write zero if negative, and eventually force bit 7 as the sole set bit.",
+      "refs": [
+        "008621",
+        "008629",
+        "008632",
+        "00863C",
+        "08832B",
+        "088489"
+      ]
+    },
+    {
+      "base": "System direct page",
+      "offset": "+$00",
+      "size": 1,
+      "meaning": "Temporary decrement from Y, rewritten immediately before each subtraction. The loop does not depend on it surviving a suspension.",
+      "refs": [
+        "008627",
+        "00862C"
+      ]
+    },
+    {
+      "base": "System direct page",
+      "offset": "+$A0",
+      "size": 1,
+      "meaning": "Byte displacement of the running task. Values $00 to $60 in increments of $10 index the records at $30.",
+      "refs": [
+        "008139",
+        "008148",
+        "008175",
+        "008159"
+      ]
+    },
+    {
+      "base": "Task record at $0030 + $10 * i",
+      "offset": "+$00",
+      "size": 1,
+      "meaning": "Zero inactive, one starts from the writable entry word, two suspended, three running. The final slot treats states above one specially.",
+      "refs": [
+        "00810A",
+        "008110",
+        "008134",
+        "00813D",
+        "00814C",
+        "00815B",
+        "008177",
+        "0081A8"
+      ]
+    },
+    {
+      "base": "Task record at $0030 + $10 * i",
+      "offset": "+$01",
+      "size": 1,
+      "meaning": "Countdown decremented once per ordinary state-two visit. The suspension word stores it as the high byte.",
+      "refs": [
+        "008114",
+        "008166",
+        "008170",
+        "008177"
+      ]
+    },
+    {
+      "base": "Task record at $0030 + $10 * i",
+      "offset": "+$02",
+      "size": 2,
+      "meaning": "Mutable near entry in bank $00. X=$40 selects $0072, written with $865F constructed from split immediates.",
+      "refs": [
+        "008145",
+        "0081A3",
+        "008655",
+        "008657",
+        "00865A"
+      ]
+    },
+    {
+      "base": "Task record at $0030 + $10 * i",
+      "offset": "+$04",
+      "size": 2,
+      "meaning": "Stack pointer after PHX, PHY and PHP. The continuation and caller's near return are on the task stack.",
+      "refs": [
+        "008150",
+        "008152",
+        "00817A"
+      ]
+    },
+    {
+      "base": "Task record at $0030 + $10 * i",
+      "offset": "+$06",
+      "size": 2,
+      "meaning": "Initial stack top for state one. Loaded as high then low bytes around XBA.",
+      "refs": [
+        "00813F",
+        "008142",
+        "008144"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$09CB",
+      "size": 1,
+      "meaning": "Counter incremented per admitted scheduler pass.",
+      "refs": [
+        "008105"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$09CE",
+      "size": 1,
+      "meaning": "Nonzero admits a scheduler scan. Cleared before the last slot, with a separate clear at the end.",
+      "refs": [
+        "008100",
+        "008125",
+        "00812B",
+        "08848F"
+      ]
+    },
+    {
+      "base": "System direct page",
+      "offset": "+$3A",
+      "size": 1,
+      "meaning": "Even scene displacement in the opening. The foreground poll advances on exact zero in $B4.",
+      "refs": [
+        "0088C4",
+        "00898F",
+        "008994",
+        "008998"
+      ]
+    },
+    {
+      "base": "Menu page $1ED8",
+      "offset": "+$27",
+      "size": 1,
+      "meaning": "Nonzero uses the standard descent. Zero uses X=1 and Y=2 at the parameterized entry.",
+      "refs": [
+        "00C339",
+        "00C33B",
+        "00C342",
+        "00C351"
+      ]
+    },
+    {
+      "base": "I/O mirror",
+      "offset": "$2100",
+      "size": 1,
+      "meaning": "INIDISP receives the shadow in interrupt-side code copied to $7E:232D and $7E:248C.",
+      "refs": [
+        "08832D",
+        "08848C"
+      ]
+    }
+  ],
+  "pointers": [
+    {
+      "at": "008636",
+      "width": 2,
+      "bank": "00",
+      "target": "00816B",
+      "use": "008635",
+      "meaning": "Variable-count wait after every subtraction."
+    },
+    {
+      "at": "00863F",
+      "width": 2,
+      "bank": "00",
+      "target": "00815F",
+      "use": "00863E",
+      "meaning": "Final one-count wait with the existing near return address."
+    },
+    {
+      "at": "0080BC",
+      "width": 2,
+      "bank": "00",
+      "target": "0080F8",
+      "use": "0080BB",
+      "meaning": "Program-bank near jump into the task scheduler."
+    },
+    {
+      "at": "00865D",
+      "width": 2,
+      "bank": "00",
+      "target": "0081A0",
+      "use": "00865C",
+      "meaning": "Register the constructed entry word."
+    },
+    {
+      "at": "008663",
+      "width": 2,
+      "bank": "00",
+      "target": "008157",
+      "use": "008662",
+      "meaning": "Release the registered task."
+    },
+    {
+      "at": "0088C9",
+      "width": 2,
+      "bank": "00",
+      "target": "0088EB",
+      "use": "0088C6",
+      "meaning": "First scene table word, offset zero."
+    },
+    {
+      "at": "0088CD",
+      "width": 2,
+      "bank": "00",
+      "target": "00897E",
+      "use": "0088C6",
+      "meaning": "Group 1 posts the transition."
+    },
+    {
+      "at": "0088CF",
+      "width": 2,
+      "bank": "00",
+      "target": "008994",
+      "use": "0088C6",
+      "meaning": "Group 1 polls the full shadow."
+    },
+    {
+      "at": "0088D5",
+      "width": 2,
+      "bank": "00",
+      "target": "00897E",
+      "use": "0088C6",
+      "meaning": "Group 2 posts the transition."
+    },
+    {
+      "at": "0088D7",
+      "width": 2,
+      "bank": "00",
+      "target": "008994",
+      "use": "0088C6",
+      "meaning": "Group 2 polls the full shadow."
+    },
+    {
+      "at": "0088DD",
+      "width": 2,
+      "bank": "00",
+      "target": "00897E",
+      "use": "0088C6",
+      "meaning": "Group 3 posts the transition."
+    },
+    {
+      "at": "0088DF",
+      "width": 2,
+      "bank": "00",
+      "target": "008994",
+      "use": "0088C6",
+      "meaning": "Group 3 polls the full shadow."
+    },
+    {
+      "at": "0088E5",
+      "width": 2,
+      "bank": "00",
+      "target": "00897E",
+      "use": "0088C6",
+      "meaning": "Group 4 posts the transition."
+    },
+    {
+      "at": "0088E7",
+      "width": 2,
+      "bank": "00",
+      "target": "008994",
+      "use": "0088C6",
+      "meaning": "Group 4 polls the full shadow."
+    },
+    {
+      "at": "00898D",
+      "width": 2,
+      "bank": "00",
+      "target": "008653",
+      "use": "00898C",
+      "meaning": "Asynchronous posting call."
+    },
+    {
+      "at": "0091EE",
+      "width": 2,
+      "bank": "00",
+      "target": "008653",
+      "use": "0091ED",
+      "meaning": "Asynchronous posting tail."
+    },
+    {
+      "at": "009C10",
+      "width": 2,
+      "bank": "00",
+      "target": "009C16",
+      "use": "009C0D",
+      "meaning": "Initial completion phase."
+    },
+    {
+      "at": "00C352",
+      "width": 2,
+      "bank": "00",
+      "target": "00861F",
+      "use": "00C351",
+      "meaning": "Parameterized near entry for a zero marker."
+    },
+    {
+      "at": "009F82",
+      "width": 2,
+      "bank": "00",
+      "target": "00861F",
+      "use": "009F81",
+      "meaning": "Parameterized near entry on opening."
+    },
+    {
+      "at": "00923B",
+      "width": 2,
+      "bank": "00",
+      "target": "00EA36",
+      "use": "00923A",
+      "meaning": "Near call establishing the eventual return address."
+    },
+    {
+      "at": "00CE67",
+      "width": 2,
+      "bank": "00",
+      "target": "00861F",
+      "use": "00CE66",
+      "meaning": "Parameterized call with unit delay and step."
+    },
+    {
+      "at": "00821C",
+      "width": 2,
+      "bank": "00",
+      "target": "008619",
+      "use": "00821B",
+      "meaning": "Near JSR to the standard descent in program bank $00."
+    },
+    {
+      "at": "008272",
+      "width": 2,
+      "bank": "00",
+      "target": "008619",
+      "use": "008271",
+      "meaning": "Near JSR to the standard descent in program bank $00."
+    },
+    {
+      "at": "008660",
+      "width": 2,
+      "bank": "00",
+      "target": "008619",
+      "use": "00865F",
+      "meaning": "Near JSR to the standard descent in program bank $00."
+    },
+    {
+      "at": "0088EC",
+      "width": 2,
+      "bank": "00",
+      "target": "008619",
+      "use": "0088EB",
+      "meaning": "Near JSR to the standard descent in program bank $00."
+    },
+    {
+      "at": "008C26",
+      "width": 2,
+      "bank": "00",
+      "target": "008619",
+      "use": "008C25",
+      "meaning": "Near JSR to the standard descent in program bank $00."
+    },
+    {
+      "at": "009041",
+      "width": 2,
+      "bank": "00",
+      "target": "008619",
+      "use": "009040",
+      "meaning": "JMP through the existing near return, using program bank $00."
+    },
+    {
+      "at": "00905A",
+      "width": 2,
+      "bank": "00",
+      "target": "008619",
+      "use": "009059",
+      "meaning": "Near JSR to the standard descent in program bank $00."
+    },
+    {
+      "at": "0091BA",
+      "width": 2,
+      "bank": "00",
+      "target": "008619",
+      "use": "0091B9",
+      "meaning": "JMP through the existing near return, using program bank $00."
+    },
+    {
+      "at": "0099BB",
+      "width": 2,
+      "bank": "00",
+      "target": "008619",
+      "use": "0099BA",
+      "meaning": "Near JSR to the standard descent in program bank $00."
+    },
+    {
+      "at": "009A54",
+      "width": 2,
+      "bank": "00",
+      "target": "008619",
+      "use": "009A53",
+      "meaning": "Near JSR to the standard descent in program bank $00."
+    },
+    {
+      "at": "009B50",
+      "width": 2,
+      "bank": "00",
+      "target": "008619",
+      "use": "009B4F",
+      "meaning": "Near JSR to the standard descent in program bank $00."
+    },
+    {
+      "at": "009BD3",
+      "width": 2,
+      "bank": "00",
+      "target": "008619",
+      "use": "009BD2",
+      "meaning": "Near JSR to the standard descent in program bank $00."
+    },
+    {
+      "at": "009C1B",
+      "width": 2,
+      "bank": "00",
+      "target": "008619",
+      "use": "009C1A",
+      "meaning": "Near JSR to the standard descent in program bank $00."
+    },
+    {
+      "at": "009D1B",
+      "width": 2,
+      "bank": "00",
+      "target": "008619",
+      "use": "009D1A",
+      "meaning": "Near JSR to the standard descent in program bank $00."
+    },
+    {
+      "at": "00A546",
+      "width": 2,
+      "bank": "00",
+      "target": "008619",
+      "use": "00A545",
+      "meaning": "JMP through the existing near return, using program bank $00."
+    },
+    {
+      "at": "00ABB0",
+      "width": 2,
+      "bank": "00",
+      "target": "008619",
+      "use": "00ABAF",
+      "meaning": "Near JSR to the standard descent in program bank $00."
+    },
+    {
+      "at": "00BC4A",
+      "width": 2,
+      "bank": "00",
+      "target": "008619",
+      "use": "00BC49",
+      "meaning": "Near JSR to the standard descent in program bank $00."
+    },
+    {
+      "at": "00C343",
+      "width": 2,
+      "bank": "00",
+      "target": "008619",
+      "use": "00C342",
+      "meaning": "Near JSR to the standard descent in program bank $00."
+    },
+    {
+      "at": "00EC61",
+      "width": 2,
+      "bank": "00",
+      "target": "008619",
+      "use": "00EC60",
+      "meaning": "JMP through the existing near return, using program bank $00."
+    },
+    {
+      "at": "00EF29",
+      "width": 2,
+      "bank": "00",
+      "target": "008619",
+      "use": "00EF28",
+      "meaning": "Near JSR to the standard descent in program bank $00."
+    },
+    {
+      "at": "00EFFF",
+      "width": 2,
+      "bank": "00",
+      "target": "008619",
+      "use": "00EFFE",
+      "meaning": "Near JSR to the standard descent in program bank $00."
+    }
+  ],
+  "gaps": [
+    "Counts measure admissions of the sleeping task, with state and stack intact. They do not guarantee wall time, one visible image per write, or that every interrupted transition reaches its terminal write.",
+    "The callers use the system direct page. The service neither establishes D nor saves DBR. Normal scheduling assumes D=0 and a data bank mirroring low WRAM. Trace-specific timing, competing writers and task cancellation remain untested.",
+    "The bank-zero opcode scan found seventeen JSR and four JMP sites for $8619, with three JSR sites for $861F. These include additional static callers beyond the supplied list. This count excludes indirect and computed calls and makes no assertion about execution frequency."
+  ]
+}

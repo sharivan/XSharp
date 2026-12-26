@@ -1,0 +1,1872 @@
+{
+  "id": "x3-shared-13f7d6",
+  "game": "X3",
+  "title": "Shared 15-word rotation and the separate completion poll",
+  "summary": "X3 USA SHA-1 B226F7EC59283B05C1E276E2F433893F45027CAC. The four Tunnel Rhino rush callbacks call $13:F7D6 through full 24-bit operands. Gravity Beetle calls its body $13:F7DA directly at three dash substates. Each visit cyclically shifts live words 1 through 15 by one position, leaves word zero untouched and sets the full update request to one. Carry is preserved. Only the adjacent $13:F7FC or its local $13:F800 body polls for convergence of all 16 words. The 60 ordinary rush hold visits contribute exactly four complete rotations when uninterrupted. The total phase still depends on setup, windup, travel and other writers.",
+  "sources": [
+    "docs/parity/native-code/x3/x3-service-3feb94.md",
+    "docs/parity/native-code/x3/x3-service-02e016.md",
+    "docs/parity/native-code/x3/x3-service-7e2043.md",
+    "docs/parity/native-dispatch/x3.md",
+    "XSharp.Bosses.X3/X3RushPalette.cs",
+    "XSharp.Bosses.X3/TunnelRhinoPalette.cs",
+    "XSharp.Bosses.X3/TunnelRhino.cs",
+    "XSharp.Bosses.X3/Controllers/TunnelRhinoControl.cs",
+    "XSharp.Bosses.X3/Controllers/GravityBeetlePalette.cs",
+    "XSharp.Bosses.X3/GravityBeetle.cs",
+    "XSharp.Bosses.X3/Controllers/GravityBeetleControl.cs",
+    "XSharp.Tests/X3TunnelRhinoControlTests.cs",
+    "XSharp.Tests/X3GravityBeetlePaletteTests.cs"
+  ],
+  "blocks": [
+    {
+      "at": "13F7D6",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Long entry for the four cross-bank calls.",
+      "notes": {
+        "13F7D6": "JSR uses bank $13. The body returns with RTS. No count, pointer or actor argument is passed.",
+        "13F7D9": "RTL consumes the original long return, preserving the body's status."
+      }
+    },
+    {
+      "at": "13F7DA",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Rotate words 1 through 15 in place.",
+      "notes": {
+        "13F7DA": "Widen only A. All seven reviewed callers enter M8 X8. X8 is required because the following LDX immediate has one operand byte."
+      }
+    },
+    {
+      "at": "13F7DC",
+      "count": 11,
+      "m": 16,
+      "x": 8,
+      "role": "Rotate words 1 through 15 in place.",
+      "notes": {
+        "13F7DC": "Read the last live word at $049E before the descending copy overwrites it.",
+        "13F7DF": "Absolute scratch $0000 and $0001 receive that word, independent of actor D.",
+        "13F7E2": "X starts at $1A, the byte offset of source word 14 from $0482.",
+        "13F7E4": "Read word 14 first, then 13 down to 1. Fourteen source addresses descend from $049C to $0482.",
+        "13F7E7": "Store two bytes farther forward, descending from $049E to $0484. Reading high to low prevents overwriting a later source.",
+        "13F7EA": "First decrement.",
+        "13F7EB": "Second decrement sets N for the loop. Neither decrement changes carry.",
+        "13F7EC": "Continue with X = $18 through $00. After the copy with X zero the two decrements leave $FE and terminate.",
+        "13F7EE": "Recover the displaced final word from scratch.",
+        "13F7F1": "Wrap old slot 15 to slot 1. Word zero at $0480 is outside all reads and writes.",
+        "13F7F4": "Return A to byte width. The hidden high byte retains the saved word's upper byte."
+      }
+    },
+    {
+      "at": "13F7F6",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Rotate words 1 through 15 in place.",
+      "notes": {
+        "13F7F6": "A low = one, N = zero, Z = zero. No instruction in this body changes C or V.",
+        "13F7F8": "Overwrite the request with one even if the words were already identical. Repeated calls still rotate.",
+        "13F7FB": "X = $FE. Y, direct page and data bank are unchanged. Return to either a local caller or the wrapper."
+      }
+    },
+    {
+      "at": "80DD20",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "Body dispatch context.",
+      "notes": {
+        "80DD20": "Read an actor byte and double it.",
+        "80DD24": "The two family three roots use words at $80:FAD9 and $80:FAE1."
+      }
+    },
+    {
+      "at": "80FCB0",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Family three ID $55.",
+      "notes": {
+        "80FCB0": "Call the Tunnel Rhino body in bank $3F."
+      }
+    },
+    {
+      "at": "3FE5E4",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "First actor routine.",
+      "notes": {
+        "3FE5E6": "The routine byte at +01 indexes a program-bank word without further scaling."
+      }
+    },
+    {
+      "at": "3FE793",
+      "count": 11,
+      "m": 8,
+      "x": 8,
+      "role": "First actor active callback.",
+      "notes": {
+        "3FE79B": "Load action byte. +03 is a separate substate byte.",
+        "3FE79D": "Action two selects rush, ten selects interrupted restoration. The action returns to the contact path.",
+        "3FE7A7": "Receiver processing follows the action. A change of action here does not cancel an already completed rotation.",
+        "3FE7AF": "Dispatch the reaction for a nonzero, nonnegative result."
+      }
+    },
+    {
+      "at": "3FE802",
+      "count": 8,
+      "m": 8,
+      "x": 8,
+      "role": "Choose a timed or rush-specific response.",
+      "notes": {
+        "3FE804": "Store thirty before identifying the current action.",
+        "3FE80A": "Action two gets the special branch.",
+        "3FE80E": "Other actions choose eight."
+      }
+    },
+    {
+      "at": "3FE812",
+      "count": 6,
+      "m": 8,
+      "x": 8,
+      "role": "Select interrupted restoration.",
+      "notes": {
+        "3FE814": "Action ten later enters $3F:EAAA and checks the poll directly, without decrementing +39 here.",
+        "3FE81C": "Set carry on the reaction return."
+      }
+    },
+    {
+      "at": "3FE926",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Five rush substates.",
+      "notes": {
+        "3FE928": "Raw even +03 indexes five words. Offsets zero through six each start by rotating. Offset eight polls restoration instead."
+      }
+    },
+    {
+      "at": "3FE935",
+      "count": 7,
+      "m": 8,
+      "x": 8,
+      "role": "Rush setup rotates once.",
+      "notes": {
+        "3FE935": "Call the rotation wrapper before determining facing.",
+        "3FE939": "Recompute facing from the player. The returned rotation value is not a branch input.",
+        "3FE941": "Bit six clear selects a negative speed."
+      }
+    },
+    {
+      "at": "3FE947",
+      "count": 16,
+      "m": 8,
+      "x": 8,
+      "role": "Commit the setup state.",
+      "notes": {
+        "3FE949": "Store the signed integer speed, plus or minus five.",
+        "3FE94B": "Zero fractional speed.",
+        "3FE94F": "Initial thirty is later overwritten by sixty at a wall.",
+        "3FE953": "Enter windup.",
+        "3FE955": "Record the same value in the decision latch.",
+        "3FE959": "Contact damage becomes five.",
+        "3FE95D": "Use receiver $0D and mirror it.",
+        "3FE964": "Start script one."
+      }
+    },
+    {
+      "at": "3FE969",
+      "count": 8,
+      "m": 8,
+      "x": 8,
+      "role": "Windup rotates before examining the marker.",
+      "notes": {
+        "3FE969": "This includes the last windup callback.",
+        "3FE96F": "Branch on N from the +0F load, independent of the rotation's exit flags.",
+        "3FE973": "A negative marker selects travel for the next visit.",
+        "3FE977": "Select script three."
+      }
+    },
+    {
+      "at": "3FE97C",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "Every travel visit rotates, including the impact visit.",
+      "notes": {
+        "3FE97C": "Rotate before moving.",
+        "3FE980": "Move horizontally.",
+        "3FE984": "Local travel helper.",
+        "3FE987": "Widen indices only after the rotation."
+      }
+    },
+    {
+      "at": "3FE989",
+      "count": 3,
+      "m": 8,
+      "x": 16,
+      "role": "Every travel visit rotates, including the impact visit.",
+      "notes": {
+        "3FE98C": "Test against player slot $09D8."
+      }
+    },
+    {
+      "at": "3FE992",
+      "count": 17,
+      "m": 8,
+      "x": 8,
+      "role": "Every travel visit rotates, including the impact visit.",
+      "notes": {
+        "3FE992": "This is carry from the overlap service. SEP changed X only.",
+        "3FE997": "Run terrain processing.",
+        "3FE99F": "Neither low wall bit set keeps travel.",
+        "3FE9A3": "Load the new hold counter with sixty. No decrement occurs here.",
+        "3FE9AB": "Request the timed response.",
+        "3FE9B1": "Request a separate event.",
+        "3FE9B7": "Enter hold."
+      }
+    },
+    {
+      "at": "3FE9BA",
+      "count": 13,
+      "m": 8,
+      "x": 8,
+      "role": "Hold rotates once per visit, before decrement.",
+      "notes": {
+        "3FE9BA": "The expiry visit also rotates. Sixty rotations restore the phase at hold entry if no other writer intervenes.",
+        "3FE9BE": "Pre-decrement the byte counter. The normal first visit leaves 59.",
+        "3FE9C0": "Test Z from DEC, not the service. A zero initial byte would wrap to 255.",
+        "3FE9C4": "No pending restraint skips the release call.",
+        "3FE9CC": "Both expiry paths clear the ownership flag.",
+        "3FE9D0": "Advance to the first nonrotating substate.",
+        "3FE9D4": "Select script four."
+      }
+    },
+    {
+      "at": "3FE9D9",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Wait continuation.",
+      "notes": {
+        "3FE9D9": "Tail-call the restraint service from an unexpired hold or an incomplete finish."
+      }
+    },
+    {
+      "at": "3FE9DC",
+      "count": 10,
+      "m": 8,
+      "x": 8,
+      "role": "Normal rush completion.",
+      "notes": {
+        "3FE9DC": "The different operand $13:F7FC requests a convergence poll.",
+        "3FE9E0": "Carry set keeps waiting without reading the marker.",
+        "3FE9E4": "Clear carry also requires a negative +0F. A later visit polls again if the marker is absent.",
+        "3FE9E8": "Restore damage three.",
+        "3FE9EC": "Restore receiver $18 and mirror it.",
+        "3FE9F1": "Enter ordinary recovery."
+      }
+    },
+    {
+      "at": "3FEAA9",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Shared immediate return.",
+      "notes": {
+        "3FEAA9": "Interrupted restoration branches back to this RTS while busy."
+      }
+    },
+    {
+      "at": "3FEAAA",
+      "count": 8,
+      "m": 8,
+      "x": 8,
+      "role": "Interrupted rush completion.",
+      "notes": {
+        "3FEAAA": "Use the same restore poll.",
+        "3FEAAE": "Wait only on carry. No marker gate.",
+        "3FEAB4": "Restore receiver $18 after damage three.",
+        "3FEABB": "Go directly to the decision."
+      }
+    },
+    {
+      "at": "3FEB66",
+      "count": 8,
+      "m": 8,
+      "x": 8,
+      "role": "Existing restraint during a wait.",
+      "notes": {
+        "3FEB68": "Check acquisition instead if no restraint is held.",
+        "3FEB6F": "Wait unless the player condition is present.",
+        "3FEB71": "Clear ownership before releasing."
+      }
+    },
+    {
+      "at": "3FEB78",
+      "count": 7,
+      "m": 8,
+      "x": 8,
+      "role": "Acquire restraint if eligible.",
+      "notes": {
+        "3FEB7D": "Only player state $12 reaches acquisition.",
+        "3FEB81": "Set the local latch."
+      }
+    },
+    {
+      "at": "3FEB94",
+      "count": 6,
+      "m": 8,
+      "x": 8,
+      "role": "Ordinary recovery after the two gates.",
+      "notes": {
+        "3FEB96": "Select action twelve.",
+        "3FEB98": "Clear its substate.",
+        "3FEB9C": "Select script zero."
+      }
+    },
+    {
+      "at": "80FCC4",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Family three ID $59.",
+      "notes": {
+        "80FCC4": "Call the Gravity Beetle body in bank $13."
+      }
+    },
+    {
+      "at": "13F239",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Second actor routine.",
+      "notes": {
+        "13F239": "Explicitly select byte A and byte indices.",
+        "13F23D": "Routine two selects active dispatch. Routine four selects the terminal table."
+      }
+    },
+    {
+      "at": "13F3EA",
+      "count": 5,
+      "m": 8,
+      "x": 8,
+      "role": "Second actor active callback.",
+      "notes": {
+        "13F3F2": "Read the byte action.",
+        "13F3F4": "Action two dispatches to the local dash table. Action twelve copies the saved row immediately.",
+        "13F3F7": "Check contact after the action."
+      }
+    },
+    {
+      "at": "13F5CB",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Four local dash substates.",
+      "notes": {
+        "13F5CD": "Use even +03 directly. The first three states call the short entry and the last polls."
+      }
+    },
+    {
+      "at": "13F5D8",
+      "count": 10,
+      "m": 8,
+      "x": 8,
+      "role": "Windup calls the same rotation body without the long wrapper.",
+      "notes": {
+        "13F5D8": "JSR $F7DA uses PBR $13. Its RTS returns directly to the marker load.",
+        "13F5DD": "A clear sign bit ends this visit after rotation.",
+        "13F5E1": "Negative marker switches to travel.",
+        "13F5E5": "Set contact damage to six."
+      }
+    },
+    {
+      "at": "13F5EF",
+      "count": 6,
+      "m": 16,
+      "x": 8,
+      "role": "Windup calls the same rotation body without the long wrapper.",
+      "notes": {
+        "13F5F2": "Install the dash box.",
+        "13F5F7": "Start at positive four pixels per step."
+      }
+    },
+    {
+      "at": "13F5FD",
+      "count": 6,
+      "m": 8,
+      "x": 8,
+      "role": "Windup calls the same rotation body without the long wrapper.",
+      "notes": {
+        "13F601": "Bit six keeps positive speed, otherwise negate by replacing the high byte."
+      }
+    },
+    {
+      "at": "13F608",
+      "count": 12,
+      "m": 8,
+      "x": 8,
+      "role": "Dash travel.",
+      "notes": {
+        "13F608": "Rotate before movement on every moving visit.",
+        "13F60B": "Integrate signed motion.",
+        "13F617": "Global phase gates an event independently of the rotation.",
+        "13F623": "Select one of two local helpers from a long-addressed flag."
+      }
+    },
+    {
+      "at": "13F62A",
+      "count": 6,
+      "m": 8,
+      "x": 8,
+      "role": "Select a stop on wall or overlap.",
+      "notes": {
+        "13F62D": "Movement helper paths rejoin at the terrain check.",
+        "13F635": "Either low wall bit selects the stop directly.",
+        "13F637": "Widen indices for the contact box and player slot."
+      }
+    },
+    {
+      "at": "13F639",
+      "count": 7,
+      "m": 8,
+      "x": 16,
+      "role": "Select a stop on wall or overlap.",
+      "notes": {
+        "13F641": "The overlap helper supplies carry."
+      }
+    },
+    {
+      "at": "13F64C",
+      "count": 7,
+      "m": 8,
+      "x": 8,
+      "role": "Select a stop on wall or overlap.",
+      "notes": {
+        "13F64C": "The intervening LDX, STX and SEP preserve this carry. No overlap ends travel processing for this visit.",
+        "13F653": "An overlap changes the substate to four."
+      }
+    },
+    {
+      "at": "13F65D",
+      "count": 5,
+      "m": 8,
+      "x": 8,
+      "role": "Wall stop.",
+      "notes": {
+        "13F65F": "Set substate four.",
+        "13F663": "Select script ten."
+      }
+    },
+    {
+      "at": "13F668",
+      "count": 8,
+      "m": 8,
+      "x": 8,
+      "role": "Dash stop.",
+      "notes": {
+        "13F668": "The last rotation occurs before reading the stop marker.",
+        "13F66D": "No marker yet keeps the stop.",
+        "13F671": "Negative marker selects restoration on the next dispatch."
+      }
+    },
+    {
+      "at": "13F67A",
+      "count": 11,
+      "m": 8,
+      "x": 8,
+      "role": "Dash restoration.",
+      "notes": {
+        "13F67A": "JSR directly to $13:F800. The body supplies the same carry as the second long wrapper.",
+        "13F67D": "Carry set inhibits recovery.",
+        "13F67F": "Clear carry enters the readiness helper without a marker test.",
+        "13F684": "Restore receiver $14 and mirror.",
+        "13F68F": "Complete box offset $ED06."
+      }
+    },
+    {
+      "at": "13F75D",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Immediate restoration on the interrupted path.",
+      "notes": {
+        "13F75D": "Select 16-bit accumulator and 8-bit indices."
+      }
+    },
+    {
+      "at": "13F75F",
+      "count": 7,
+      "m": 16,
+      "x": 8,
+      "role": "Immediate restoration on the interrupted path.",
+      "notes": {
+        "13F75F": "Count down from byte offset 30 by two with byte indices and word A.",
+        "13F761": "Read the saved row in bank $7F.",
+        "13F765": "Copy all sixteen words, including word zero.",
+        "13F76A": "Stop after X underflows to $FE."
+      }
+    },
+    {
+      "at": "13F76E",
+      "count": 12,
+      "m": 8,
+      "x": 8,
+      "role": "Immediate restoration on the interrupted path.",
+      "notes": {
+        "13F770": "Raise the same full request.",
+        "13F786": "No gradual poll here."
+      }
+    },
+    {
+      "at": "13F78A",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Terminal dispatch.",
+      "notes": {
+        "13F78C": "Offset zero chooses an immediate byte copy."
+      }
+    },
+    {
+      "at": "13F795",
+      "count": 7,
+      "m": 8,
+      "x": 8,
+      "role": "Terminal copy.",
+      "notes": {
+        "13F795": "Here both A and X are bytes.",
+        "13F79B": "Copy all 32 bytes of the saved row.",
+        "13F79F": "Stop after X underflows to $FF.",
+        "13F7A3": "Request a full update before the remaining terminal logic."
+      }
+    },
+    {
+      "at": "13F7FC",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Nearby long entry polls instead of rotating.",
+      "notes": {
+        "13F7FC": "Call the 16-word setup.",
+        "13F7FF": "Carry comes through unchanged from that setup."
+      }
+    },
+    {
+      "at": "13F800",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Set up the shared convergence service.",
+      "notes": {
+        "13F800": "Widen A, X and Y."
+      }
+    },
+    {
+      "at": "13F802",
+      "count": 5,
+      "m": 16,
+      "x": 16,
+      "role": "Set up the shared convergence service.",
+      "notes": {
+        "13F805": "Write sixteen words to absolute scratch $0008.",
+        "13F808": "Byte offset $0180 yields live $0480 and saved $7F:CAC0.",
+        "13F80B": "The helper restores P then returns carry according to the pre-step match count.",
+        "13F80F": "Narrow A and indices without changing C. X $01A0 becomes $A0 and Y is zero."
+      }
+    },
+    {
+      "at": "13F811",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Set up the shared convergence service.",
+      "notes": {
+        "13F811": "Return to the poll wrapper or the local dash path."
+      }
+    },
+    {
+      "at": "02E016",
+      "count": 10,
+      "m": 16,
+      "x": 16,
+      "role": "Count full-word matches before adjustment.",
+      "notes": {
+        "02E016": "Preserve entry status. This path enters M16 X16.",
+        "02E01C": "Word count supplied by the caller.",
+        "02E022": "Read the saved word at bank $7F and the current byte displacement.",
+        "02E026": "Compare all sixteen bits before changing any component.",
+        "02E029": "Different words take the adjustment path, skipping the match increment.",
+        "02E02B": "Increment the count only for an already equal word."
+      }
+    },
+    {
+      "at": "02E031",
+      "count": 11,
+      "m": 16,
+      "x": 16,
+      "role": "First five-bit field.",
+      "notes": {
+        "02E031": "Save the reference word.",
+        "02E03D": "Save the live word.",
+        "02E046": "Equal low fields stay unchanged.",
+        "02E048": "Lower live field increments. Higher decrements."
+      }
+    },
+    {
+      "at": "02E04D",
+      "count": 13,
+      "m": 16,
+      "x": 16,
+      "role": "Second five-bit field.",
+      "notes": {
+        "02E04E": "Keep the adjusted low bits.",
+        "02E063": "Middle fields equal need no change.",
+        "02E065": "Lower field adds $20. Higher subtracts $20."
+      }
+    },
+    {
+      "at": "02E06D",
+      "count": 15,
+      "m": 16,
+      "x": 16,
+      "role": "Third five-bit field.",
+      "notes": {
+        "02E071": "Combine low and middle bits.",
+        "02E083": "The high mask excludes bit fifteen.",
+        "02E089": "Equal top fields keep their low fifteen-bit representation.",
+        "02E08B": "Lower high field adds $0400. Higher subtracts $0400."
+      }
+    },
+    {
+      "at": "02E093",
+      "count": 9,
+      "m": 16,
+      "x": 16,
+      "role": "Write the rebuilt word and advance.",
+      "notes": {
+        "02E09A": "Only mismatched words reach this store. The three masks leave bit fifteen clear.",
+        "02E09D": "Two increments per word.",
+        "02E09F": "One decrement per word.",
+        "02E0A0": "Finish after sixteen comparisons for these callers."
+      }
+    },
+    {
+      "at": "02E0A5",
+      "count": 1,
+      "m": 16,
+      "x": 16,
+      "role": "Publish and test matches.",
+      "notes": {
+        "02E0A5": "Select 8-bit accumulator and 16-bit indices."
+      }
+    },
+    {
+      "at": "02E0A7",
+      "count": 6,
+      "m": 8,
+      "x": 16,
+      "role": "Publish and test matches.",
+      "notes": {
+        "02E0A9": "Raise the request even on an already equal pass.",
+        "02E0AF": "Compare only low count bytes. The requested count is sixteen on both boss paths.",
+        "02E0B2": "Equal selects the clear carry return.",
+        "02E0B4": "Restore the wide entry status."
+      }
+    },
+    {
+      "at": "02E0B5",
+      "count": 2,
+      "m": 16,
+      "x": 16,
+      "role": "Still busy.",
+      "notes": {
+        "02E0B5": "Any word that differed on entry keeps carry set even when this step finishes the adjustment."
+      }
+    },
+    {
+      "at": "02E0B7",
+      "count": 1,
+      "m": 8,
+      "x": 16,
+      "role": "All matched before adjustment.",
+      "notes": {
+        "02E0B7": "Restore entry status."
+      }
+    },
+    {
+      "at": "02E0B8",
+      "count": 2,
+      "m": 16,
+      "x": 16,
+      "role": "Poll completed.",
+      "notes": {
+        "02E0B8": "For stable 15-bit inputs, completion is poll one plus the maximum component distance, at most poll 32."
+      }
+    },
+    {
+      "at": "088076",
+      "count": 14,
+      "m": 8,
+      "x": 16,
+      "role": "Full-request consumer in the interrupt copy.",
+      "notes": {
+        "088076": "ROM $08:8076 corresponds to $7E:2076. The established NMI path uses D zero, DB $06 and M8 X16 here. Reset DMA channel zero's source bank.",
+        "088079": "Read direct page $A1, aliasing the absolute $00A1 request written by both helpers.",
+        "08807B": "If zero, skip to the separate partial-request test.",
+        "088082": "Select B-bus $22.",
+        "088088": "Source offset $0300 in bank zero.",
+        "08808E": "Request $0200 bytes through $04FF, including this row.",
+        "088093": "Start channel zero.",
+        "088096": "Consume the full request.",
+        "088098": "Also clear the partial request on this path."
+      }
+    }
+  ],
+  "fields": [
+    {
+      "base": "Low WRAM through absolute DB mirror",
+      "offset": "$0000",
+      "size": 2,
+      "meaning": "Old slot fifteen during rotation. The poll instead uses this as the intermediate packed result.",
+      "refs": [
+        "13F7DF",
+        "13F7EE",
+        "02E01F",
+        "02E04E",
+        "02E074"
+      ]
+    },
+    {
+      "base": "Low WRAM through absolute DB mirror",
+      "offset": "$0002",
+      "size": 2,
+      "meaning": "Reference word for one mismatch.",
+      "refs": [
+        "02E031",
+        "02E051",
+        "02E077"
+      ]
+    },
+    {
+      "base": "Low WRAM through absolute DB mirror",
+      "offset": "$0004",
+      "size": 2,
+      "meaning": "Reference field under the active mask.",
+      "refs": [
+        "02E037",
+        "02E057",
+        "02E07D"
+      ]
+    },
+    {
+      "base": "Low WRAM through absolute DB mirror",
+      "offset": "$0006",
+      "size": 2,
+      "meaning": "Original live word on the mismatch branch.",
+      "refs": [
+        "02E03D",
+        "02E05A",
+        "02E080"
+      ]
+    },
+    {
+      "base": "Low WRAM through absolute DB mirror",
+      "offset": "$0008",
+      "size": 2,
+      "meaning": "Requested poll length in words, sixteen on this wrapper.",
+      "refs": [
+        "13F805",
+        "02E01C",
+        "02E0AC"
+      ]
+    },
+    {
+      "base": "Low WRAM through absolute DB mirror",
+      "offset": "$000A",
+      "size": 2,
+      "meaning": "Pre-adjustment matches. The final comparison reads its low byte.",
+      "refs": [
+        "02E019",
+        "02E02B",
+        "02E0AF"
+      ]
+    },
+    {
+      "base": "Low WRAM through absolute DB mirror",
+      "offset": "$00A1",
+      "size": 1,
+      "meaning": "Full transfer request, assigned one on every rotation, poll and immediate copy. Not an increment.",
+      "refs": [
+        "13F7F8",
+        "02E0A9",
+        "13F770",
+        "13F7A3",
+        "088079",
+        "088096"
+      ]
+    },
+    {
+      "base": "Low WRAM through absolute DB mirror",
+      "offset": "$00A2",
+      "size": 1,
+      "meaning": "Partial transfer request also cleared after the full transfer in this handler.",
+      "refs": [
+        "088098"
+      ]
+    },
+    {
+      "base": "Low WRAM through absolute DB mirror",
+      "offset": "$0480",
+      "size": 2,
+      "meaning": "Word zero is excluded from rotation. The 16-word restore begins here at offset $0180.",
+      "refs": [
+        "13F808",
+        "02E026",
+        "13F765",
+        "13F79B"
+      ]
+    },
+    {
+      "base": "Low WRAM through absolute DB mirror",
+      "offset": "$0482",
+      "size": 30,
+      "meaning": "Fifteen words in order from $0482 to $049E inclusive. The last wraps to the first, while the other fourteen move forward two bytes.",
+      "refs": [
+        "13F7DC",
+        "13F7E4",
+        "13F7E7",
+        "13F7F1"
+      ]
+    },
+    {
+      "base": "Low WRAM through absolute DB mirror",
+      "offset": "$1F57",
+      "size": 1,
+      "meaning": "Global receiver mirror updated with character-specific values after the wait.",
+      "refs": [
+        "3FE95F",
+        "3FE9EE",
+        "3FEAB8",
+        "13F686",
+        "13F77B"
+      ]
+    },
+    {
+      "base": "WRAM bank $7F",
+      "offset": "$CAC0",
+      "size": 32,
+      "meaning": "Saved row at $C940 + $0180. Immediate copies address this range directly.",
+      "refs": [
+        "13F808",
+        "02E022",
+        "13F761",
+        "13F797"
+      ]
+    },
+    {
+      "base": "Tunnel Rhino actor at D",
+      "offset": "+$01",
+      "size": 1,
+      "meaning": "Routine, with two selecting the active body.",
+      "refs": [
+        "3FE5E4"
+      ]
+    },
+    {
+      "base": "Tunnel Rhino actor at D",
+      "offset": "+$02",
+      "size": 1,
+      "meaning": "Even action displacement. Two selects rush, ten interruption and twelve recovery.",
+      "refs": [
+        "3FE79B",
+        "3FE806",
+        "3FE814",
+        "3FEB96"
+      ]
+    },
+    {
+      "base": "Tunnel Rhino actor at D",
+      "offset": "+$03",
+      "size": 1,
+      "meaning": "Rush substate, 0, 2, 4, 6 or 8, already expressed as a table byte offset.",
+      "refs": [
+        "3FE926",
+        "3FE953",
+        "3FE973",
+        "3FE9B7",
+        "3FE9D0"
+      ]
+    },
+    {
+      "base": "Tunnel Rhino actor at D",
+      "offset": "+$0F",
+      "size": 1,
+      "meaning": "Sign bit signals the windup marker or the marker required in addition to completed restoration.",
+      "refs": [
+        "3FE96D",
+        "3FE9E2"
+      ]
+    },
+    {
+      "base": "Tunnel Rhino actor at D",
+      "offset": "+$11",
+      "size": 1,
+      "meaning": "Bit six determines the integer speed sign after facing is updated.",
+      "refs": [
+        "3FE93D",
+        "3FE93F"
+      ]
+    },
+    {
+      "base": "Tunnel Rhino actor at D",
+      "offset": "+$1A",
+      "size": 2,
+      "meaning": "Signed 8.8 speed set to plus or minus five pixels per step.",
+      "refs": [
+        "3FE949",
+        "3FE94B"
+      ]
+    },
+    {
+      "base": "Tunnel Rhino actor at D",
+      "offset": "+$26",
+      "size": 1,
+      "meaning": "Damage becomes five on entry and three after restoration.",
+      "refs": [
+        "3FE959",
+        "3FE9E8",
+        "3FEAB2"
+      ]
+    },
+    {
+      "base": "Tunnel Rhino actor at D",
+      "offset": "+$28",
+      "size": 1,
+      "meaning": "Receiver $0D in rush, $18 after completion.",
+      "refs": [
+        "3FE95D",
+        "3FE9EC",
+        "3FEAB6"
+      ]
+    },
+    {
+      "base": "Tunnel Rhino actor at D",
+      "offset": "+$2B",
+      "size": 1,
+      "meaning": "Either low wall bit terminates travel after this visit's rotation.",
+      "refs": [
+        "3FE99B",
+        "3FE99D"
+      ]
+    },
+    {
+      "base": "Tunnel Rhino actor at D",
+      "offset": "+$36",
+      "size": 1,
+      "meaning": "Restraint latch used during the timed hold and the subsequent wait.",
+      "refs": [
+        "3FE9C2",
+        "3FE9CC",
+        "3FEB66",
+        "3FEB81"
+      ]
+    },
+    {
+      "base": "Tunnel Rhino actor at D",
+      "offset": "+$39",
+      "size": 1,
+      "meaning": "Shared timer. Impact writes sixty, each hold visit rotates then decrements.",
+      "refs": [
+        "3FE94F",
+        "3FE9A3",
+        "3FE9BE"
+      ]
+    },
+    {
+      "base": "Tunnel Rhino actor at D",
+      "offset": "+$3B",
+      "size": 1,
+      "meaning": "Decision latch set to two during rush setup.",
+      "refs": [
+        "3FE955"
+      ]
+    },
+    {
+      "base": "Gravity Beetle actor at D",
+      "offset": "+$01",
+      "size": 1,
+      "meaning": "Routine byte. Two runs actions and four selects terminal behavior.",
+      "refs": [
+        "13F23B"
+      ]
+    },
+    {
+      "base": "Gravity Beetle actor at D",
+      "offset": "+$02",
+      "size": 1,
+      "meaning": "Even action selector. Two enters the dash table, twelve uses immediate restoration.",
+      "refs": [
+        "13F3F2"
+      ]
+    },
+    {
+      "base": "Gravity Beetle actor at D",
+      "offset": "+$03",
+      "size": 1,
+      "meaning": "Dash substate. Offsets zero, two and four rotate. Offset six polls.",
+      "refs": [
+        "13F5CB",
+        "13F5E1",
+        "13F653",
+        "13F65F",
+        "13F671"
+      ]
+    },
+    {
+      "base": "Gravity Beetle actor at D",
+      "offset": "+$0F",
+      "size": 1,
+      "meaning": "Windup and stop both inspect bit seven after a rotation.",
+      "refs": [
+        "13F5DB",
+        "13F66B"
+      ]
+    },
+    {
+      "base": "Gravity Beetle actor at D",
+      "offset": "+$26",
+      "size": 1,
+      "meaning": "Dash contact damage written during the windup transition.",
+      "refs": [
+        "13F5E5",
+        "13F775"
+      ]
+    },
+    {
+      "base": "Gravity Beetle actor at D",
+      "offset": "+$28",
+      "size": 1,
+      "meaning": "Receiver returned to $14 at dash recovery.",
+      "refs": [
+        "13F684",
+        "13F779"
+      ]
+    },
+    {
+      "base": "Gravity Beetle actor at D",
+      "offset": "+$2B",
+      "size": 1,
+      "meaning": "Low two bits choose the wall stop before the overlap test.",
+      "refs": [
+        "13F631",
+        "13F633"
+      ]
+    },
+    {
+      "base": "Gravity Beetle actor at D",
+      "offset": "+$3A",
+      "size": 1,
+      "meaning": "Terminal substate. Zero admits a complete byte copy.",
+      "refs": [
+        "13F78A"
+      ]
+    }
+  ],
+  "pointers": [
+    {
+      "at": "80FAD9",
+      "width": 2,
+      "bank": "80",
+      "target": "80FCB0",
+      "use": "80DD24",
+      "meaning": "Family three word $55."
+    },
+    {
+      "at": "80FAE1",
+      "width": 2,
+      "bank": "80",
+      "target": "80FCC4",
+      "use": "80DD24",
+      "meaning": "Family three word $59."
+    },
+    {
+      "at": "3FE5E9",
+      "width": 2,
+      "bank": "3F",
+      "target": "3FE617",
+      "use": "3FE5E6",
+      "meaning": "Raw byte offset $00."
+    },
+    {
+      "at": "3FE5EB",
+      "width": 2,
+      "bank": "3F",
+      "target": "3FE793",
+      "use": "3FE5E6",
+      "meaning": "Raw byte offset $02."
+    },
+    {
+      "at": "3FE5ED",
+      "width": 2,
+      "bank": "3F",
+      "target": "3FEAE4",
+      "use": "3FE5E6",
+      "meaning": "Raw byte offset $04."
+    },
+    {
+      "at": "3FE5EF",
+      "width": 2,
+      "bank": "3F",
+      "target": "3FE5F5",
+      "use": "3FE5E6",
+      "meaning": "Raw byte offset $06."
+    },
+    {
+      "at": "3FE5F1",
+      "width": 2,
+      "bank": "3F",
+      "target": "3FE601",
+      "use": "3FE5E6",
+      "meaning": "Raw byte offset $08."
+    },
+    {
+      "at": "3FE5F3",
+      "width": 2,
+      "bank": "3F",
+      "target": "3FE607",
+      "use": "3FE5E6",
+      "meaning": "Raw byte offset $0A."
+    },
+    {
+      "at": "3FE84F",
+      "width": 2,
+      "bank": "3F",
+      "target": "3FE85D",
+      "use": "3FE79D",
+      "meaning": "Raw byte offset $00."
+    },
+    {
+      "at": "3FE851",
+      "width": 2,
+      "bank": "3F",
+      "target": "3FE926",
+      "use": "3FE79D",
+      "meaning": "Raw byte offset $02."
+    },
+    {
+      "at": "3FE853",
+      "width": 2,
+      "bank": "3F",
+      "target": "3FE9F4",
+      "use": "3FE79D",
+      "meaning": "Raw byte offset $04."
+    },
+    {
+      "at": "3FE855",
+      "width": 2,
+      "bank": "3F",
+      "target": "3FEA62",
+      "use": "3FE79D",
+      "meaning": "Raw byte offset $06."
+    },
+    {
+      "at": "3FE857",
+      "width": 2,
+      "bank": "3F",
+      "target": "3FEA9A",
+      "use": "3FE79D",
+      "meaning": "Raw byte offset $08."
+    },
+    {
+      "at": "3FE859",
+      "width": 2,
+      "bank": "3F",
+      "target": "3FEAAA",
+      "use": "3FE79D",
+      "meaning": "Raw byte offset $0A."
+    },
+    {
+      "at": "3FE85B",
+      "width": 2,
+      "bank": "3F",
+      "target": "3FEABE",
+      "use": "3FE79D",
+      "meaning": "Raw byte offset $0C."
+    },
+    {
+      "at": "3FE92B",
+      "width": 2,
+      "bank": "3F",
+      "target": "3FE935",
+      "use": "3FE928",
+      "meaning": "Raw byte offset $00."
+    },
+    {
+      "at": "3FE92D",
+      "width": 2,
+      "bank": "3F",
+      "target": "3FE969",
+      "use": "3FE928",
+      "meaning": "Raw byte offset $02."
+    },
+    {
+      "at": "3FE92F",
+      "width": 2,
+      "bank": "3F",
+      "target": "3FE97C",
+      "use": "3FE928",
+      "meaning": "Raw byte offset $04."
+    },
+    {
+      "at": "3FE931",
+      "width": 2,
+      "bank": "3F",
+      "target": "3FE9BA",
+      "use": "3FE928",
+      "meaning": "Raw byte offset $06."
+    },
+    {
+      "at": "3FE933",
+      "width": 2,
+      "bank": "3F",
+      "target": "3FE9DC",
+      "use": "3FE928",
+      "meaning": "Raw byte offset $08."
+    },
+    {
+      "at": "13F240",
+      "width": 2,
+      "bank": "13",
+      "target": "13F26E",
+      "use": "13F23D",
+      "meaning": "Raw byte offset $00."
+    },
+    {
+      "at": "13F242",
+      "width": 2,
+      "bank": "13",
+      "target": "13F3EA",
+      "use": "13F23D",
+      "meaning": "Raw byte offset $02."
+    },
+    {
+      "at": "13F244",
+      "width": 2,
+      "bank": "13",
+      "target": "13F78A",
+      "use": "13F23D",
+      "meaning": "Raw byte offset $04."
+    },
+    {
+      "at": "13F246",
+      "width": 2,
+      "bank": "13",
+      "target": "13F24C",
+      "use": "13F23D",
+      "meaning": "Raw byte offset $06."
+    },
+    {
+      "at": "13F248",
+      "width": 2,
+      "bank": "13",
+      "target": "13F258",
+      "use": "13F23D",
+      "meaning": "Raw byte offset $08."
+    },
+    {
+      "at": "13F24A",
+      "width": 2,
+      "bank": "13",
+      "target": "13F25E",
+      "use": "13F23D",
+      "meaning": "Raw byte offset $0A."
+    },
+    {
+      "at": "13F495",
+      "width": 2,
+      "bank": "13",
+      "target": "13F4A3",
+      "use": "13F3F4",
+      "meaning": "Raw byte offset $00."
+    },
+    {
+      "at": "13F497",
+      "width": 2,
+      "bank": "13",
+      "target": "13F5CB",
+      "use": "13F3F4",
+      "meaning": "Raw byte offset $02."
+    },
+    {
+      "at": "13F499",
+      "width": 2,
+      "bank": "13",
+      "target": "13F692",
+      "use": "13F3F4",
+      "meaning": "Raw byte offset $04."
+    },
+    {
+      "at": "13F49B",
+      "width": 2,
+      "bank": "13",
+      "target": "13F6C4",
+      "use": "13F3F4",
+      "meaning": "Raw byte offset $06."
+    },
+    {
+      "at": "13F49D",
+      "width": 2,
+      "bank": "13",
+      "target": "13F70F",
+      "use": "13F3F4",
+      "meaning": "Raw byte offset $08."
+    },
+    {
+      "at": "13F49F",
+      "width": 2,
+      "bank": "13",
+      "target": "13F744",
+      "use": "13F3F4",
+      "meaning": "Raw byte offset $0A."
+    },
+    {
+      "at": "13F4A1",
+      "width": 2,
+      "bank": "13",
+      "target": "13F75D",
+      "use": "13F3F4",
+      "meaning": "Raw byte offset $0C."
+    },
+    {
+      "at": "13F5D0",
+      "width": 2,
+      "bank": "13",
+      "target": "13F5D8",
+      "use": "13F5CD",
+      "meaning": "Raw byte offset $00."
+    },
+    {
+      "at": "13F5D2",
+      "width": 2,
+      "bank": "13",
+      "target": "13F608",
+      "use": "13F5CD",
+      "meaning": "Raw byte offset $02."
+    },
+    {
+      "at": "13F5D4",
+      "width": 2,
+      "bank": "13",
+      "target": "13F668",
+      "use": "13F5CD",
+      "meaning": "Raw byte offset $04."
+    },
+    {
+      "at": "13F5D6",
+      "width": 2,
+      "bank": "13",
+      "target": "13F67A",
+      "use": "13F5CD",
+      "meaning": "Raw byte offset $06."
+    },
+    {
+      "at": "13F78F",
+      "width": 2,
+      "bank": "13",
+      "target": "13F795",
+      "use": "13F78C",
+      "meaning": "Raw byte offset $00."
+    },
+    {
+      "at": "13F791",
+      "width": 2,
+      "bank": "13",
+      "target": "13F7B0",
+      "use": "13F78C",
+      "meaning": "Raw byte offset $02."
+    },
+    {
+      "at": "13F793",
+      "width": 2,
+      "bank": "13",
+      "target": "13F7B4",
+      "use": "13F78C",
+      "meaning": "Raw byte offset $04."
+    },
+    {
+      "at": "13F7D7",
+      "width": 2,
+      "bank": "13",
+      "target": "13F7DA",
+      "use": "13F7D6",
+      "meaning": "Local rotation body."
+    },
+    {
+      "at": "80FCB1",
+      "width": 3,
+      "bank": "3F",
+      "target": "3FE5E4",
+      "use": "80FCB0",
+      "meaning": "Family three ID $55. JSL to $3FE5E4."
+    },
+    {
+      "at": "3FE794",
+      "width": 3,
+      "bank": "04",
+      "target": "04D8D5",
+      "use": "3FE793",
+      "meaning": "First actor active callback. JSL to $04D8D5."
+    },
+    {
+      "at": "3FE798",
+      "width": 3,
+      "bank": "02",
+      "target": "02DF64",
+      "use": "3FE797",
+      "meaning": "First actor active callback. JSL to $02DF64."
+    },
+    {
+      "at": "3FE7A5",
+      "width": 2,
+      "bank": "3F",
+      "target": "3FEB88",
+      "use": "3FE7A4",
+      "meaning": "First actor active callback. JSR to $3FEB88."
+    },
+    {
+      "at": "3FE7A8",
+      "width": 3,
+      "bank": "04",
+      "target": "04CB74",
+      "use": "3FE7A7",
+      "meaning": "Receiver scan."
+    },
+    {
+      "at": "3FE7B0",
+      "width": 2,
+      "bank": "3F",
+      "target": "3FE7EF",
+      "use": "3FE7AF",
+      "meaning": "First actor active callback. JSR to $3FE7EF."
+    },
+    {
+      "at": "3FE819",
+      "width": 3,
+      "bank": "04",
+      "target": "04B967",
+      "use": "3FE818",
+      "meaning": "Select a control script."
+    },
+    {
+      "at": "3FE936",
+      "width": 3,
+      "bank": "13",
+      "target": "13F7D6",
+      "use": "3FE935",
+      "meaning": "Long entry for the rotation."
+    },
+    {
+      "at": "3FE93A",
+      "width": 3,
+      "bank": "02",
+      "target": "02E13F",
+      "use": "3FE939",
+      "meaning": "Resolve facing."
+    },
+    {
+      "at": "3FE965",
+      "width": 3,
+      "bank": "04",
+      "target": "04B967",
+      "use": "3FE964",
+      "meaning": "Select a control script."
+    },
+    {
+      "at": "3FE96A",
+      "width": 3,
+      "bank": "13",
+      "target": "13F7D6",
+      "use": "3FE969",
+      "meaning": "Long entry for the rotation."
+    },
+    {
+      "at": "3FE978",
+      "width": 3,
+      "bank": "04",
+      "target": "04B967",
+      "use": "3FE977",
+      "meaning": "Select a control script."
+    },
+    {
+      "at": "3FE97D",
+      "width": 3,
+      "bank": "13",
+      "target": "13F7D6",
+      "use": "3FE97C",
+      "meaning": "Long entry for the rotation."
+    },
+    {
+      "at": "3FE981",
+      "width": 3,
+      "bank": "02",
+      "target": "02D7F3",
+      "use": "3FE980",
+      "meaning": "Every travel visit rotates, including the impact visit. JSL to $02D7F3."
+    },
+    {
+      "at": "3FE985",
+      "width": 2,
+      "bank": "3F",
+      "target": "3FEC7D",
+      "use": "3FE984",
+      "meaning": "Every travel visit rotates, including the impact visit. JSR to $3FEC7D."
+    },
+    {
+      "at": "3FE98D",
+      "width": 3,
+      "bank": "04",
+      "target": "04CC5C",
+      "use": "3FE98C",
+      "meaning": "Overlap check."
+    },
+    {
+      "at": "3FE995",
+      "width": 2,
+      "bank": "3F",
+      "target": "3FEBE1",
+      "use": "3FE994",
+      "meaning": "Every travel visit rotates, including the impact visit. JSR to $3FEBE1."
+    },
+    {
+      "at": "3FE998",
+      "width": 3,
+      "bank": "04",
+      "target": "04C0F7",
+      "use": "3FE997",
+      "meaning": "Every travel visit rotates, including the impact visit. JSL to $04C0F7."
+    },
+    {
+      "at": "3FE9AC",
+      "width": 3,
+      "bank": "04",
+      "target": "04D580",
+      "use": "3FE9AB",
+      "meaning": "Every travel visit rotates, including the impact visit. JSL to $04D580."
+    },
+    {
+      "at": "3FE9B2",
+      "width": 3,
+      "bank": "01",
+      "target": "01802B",
+      "use": "3FE9B1",
+      "meaning": "Event request."
+    },
+    {
+      "at": "3FE9BB",
+      "width": 3,
+      "bank": "13",
+      "target": "13F7D6",
+      "use": "3FE9BA",
+      "meaning": "Long entry for the rotation."
+    },
+    {
+      "at": "3FE9C9",
+      "width": 3,
+      "bank": "04",
+      "target": "04D1EF",
+      "use": "3FE9C8",
+      "meaning": "Hold rotates once per visit, before decrement. JSL to $04D1EF."
+    },
+    {
+      "at": "3FE9D5",
+      "width": 3,
+      "bank": "04",
+      "target": "04B967",
+      "use": "3FE9D4",
+      "meaning": "Select a control script."
+    },
+    {
+      "at": "3FE9DA",
+      "width": 2,
+      "bank": "3F",
+      "target": "3FEB66",
+      "use": "3FE9D9",
+      "meaning": "Wait continuation. JMP to $3FEB66."
+    },
+    {
+      "at": "3FE9DD",
+      "width": 3,
+      "bank": "13",
+      "target": "13F7FC",
+      "use": "3FE9DC",
+      "meaning": "Cross-bank restoration poll."
+    },
+    {
+      "at": "3FE9F2",
+      "width": 2,
+      "bank": "3F",
+      "target": "3FEB94",
+      "use": "3FE9F1",
+      "meaning": "Normal rush completion. JMP to $3FEB94."
+    },
+    {
+      "at": "3FEAAB",
+      "width": 3,
+      "bank": "13",
+      "target": "13F7FC",
+      "use": "3FEAAA",
+      "meaning": "Cross-bank restoration poll."
+    },
+    {
+      "at": "3FEABC",
+      "width": 2,
+      "bank": "3F",
+      "target": "3FEBA1",
+      "use": "3FEABB",
+      "meaning": "Interrupted rush completion. JMP to $3FEBA1."
+    },
+    {
+      "at": "3FEB74",
+      "width": 3,
+      "bank": "04",
+      "target": "04D1EF",
+      "use": "3FEB73",
+      "meaning": "Existing restraint during a wait. JSL to $04D1EF."
+    },
+    {
+      "at": "3FEB84",
+      "width": 3,
+      "bank": "04",
+      "target": "04D1CA",
+      "use": "3FEB83",
+      "meaning": "Acquire restraint if eligible. JSL to $04D1CA."
+    },
+    {
+      "at": "3FEB9D",
+      "width": 3,
+      "bank": "04",
+      "target": "04B967",
+      "use": "3FEB9C",
+      "meaning": "Select a control script."
+    },
+    {
+      "at": "80FCC5",
+      "width": 3,
+      "bank": "13",
+      "target": "13F239",
+      "use": "80FCC4",
+      "meaning": "Family three ID $59. JSL to $13F239."
+    },
+    {
+      "at": "13F3EB",
+      "width": 3,
+      "bank": "04",
+      "target": "04D8D5",
+      "use": "13F3EA",
+      "meaning": "Second actor active callback. JSL to $04D8D5."
+    },
+    {
+      "at": "13F3EF",
+      "width": 3,
+      "bank": "02",
+      "target": "02DF64",
+      "use": "13F3EE",
+      "meaning": "Second actor active callback. JSL to $02DF64."
+    },
+    {
+      "at": "13F3F8",
+      "width": 3,
+      "bank": "04",
+      "target": "04CB74",
+      "use": "13F3F7",
+      "meaning": "Receiver scan."
+    },
+    {
+      "at": "13F5D9",
+      "width": 2,
+      "bank": "13",
+      "target": "13F7DA",
+      "use": "13F5D8",
+      "meaning": "Local rotation body."
+    },
+    {
+      "at": "13F5EA",
+      "width": 3,
+      "bank": "04",
+      "target": "04B967",
+      "use": "13F5E9",
+      "meaning": "Select a control script."
+    },
+    {
+      "at": "13F609",
+      "width": 2,
+      "bank": "13",
+      "target": "13F7DA",
+      "use": "13F608",
+      "meaning": "Local rotation body."
+    },
+    {
+      "at": "13F60C",
+      "width": 3,
+      "bank": "02",
+      "target": "02D78E",
+      "use": "13F60B",
+      "meaning": "Dash travel. JSL to $02D78E."
+    },
+    {
+      "at": "13F610",
+      "width": 2,
+      "bank": "13",
+      "target": "13F812",
+      "use": "13F60F",
+      "meaning": "Dash travel. JSR to $13F812."
+    },
+    {
+      "at": "13F61C",
+      "width": 3,
+      "bank": "01",
+      "target": "018000",
+      "use": "13F61B",
+      "meaning": "Event request."
+    },
+    {
+      "at": "13F626",
+      "width": 2,
+      "bank": "13",
+      "target": "13F979",
+      "use": "13F625",
+      "meaning": "Dash travel. JSR to $13F979."
+    },
+    {
+      "at": "13F62B",
+      "width": 2,
+      "bank": "13",
+      "target": "13F9A0",
+      "use": "13F62A",
+      "meaning": "Select a stop on wall or overlap. JSR to $13F9A0."
+    },
+    {
+      "at": "13F62E",
+      "width": 3,
+      "bank": "04",
+      "target": "04C0F7",
+      "use": "13F62D",
+      "meaning": "Select a stop on wall or overlap. JSL to $04C0F7."
+    },
+    {
+      "at": "13F642",
+      "width": 3,
+      "bank": "04",
+      "target": "04CC5C",
+      "use": "13F641",
+      "meaning": "Overlap check."
+    },
+    {
+      "at": "13F64F",
+      "width": 2,
+      "bank": "13",
+      "target": "13F87C",
+      "use": "13F64E",
+      "meaning": "Select a stop on wall or overlap. JSR to $13F87C."
+    },
+    {
+      "at": "13F658",
+      "width": 3,
+      "bank": "04",
+      "target": "04B967",
+      "use": "13F657",
+      "meaning": "Select a control script."
+    },
+    {
+      "at": "13F664",
+      "width": 3,
+      "bank": "04",
+      "target": "04B967",
+      "use": "13F663",
+      "meaning": "Select a control script."
+    },
+    {
+      "at": "13F669",
+      "width": 2,
+      "bank": "13",
+      "target": "13F7DA",
+      "use": "13F668",
+      "meaning": "Local rotation body."
+    },
+    {
+      "at": "13F676",
+      "width": 3,
+      "bank": "04",
+      "target": "04B967",
+      "use": "13F675",
+      "meaning": "Select a control script."
+    },
+    {
+      "at": "13F67B",
+      "width": 2,
+      "bank": "13",
+      "target": "13F800",
+      "use": "13F67A",
+      "meaning": "Local restoration setup."
+    },
+    {
+      "at": "13F680",
+      "width": 2,
+      "bank": "13",
+      "target": "13F868",
+      "use": "13F67F",
+      "meaning": "Dash restoration. JSR to $13F868."
+    },
+    {
+      "at": "13F787",
+      "width": 2,
+      "bank": "13",
+      "target": "13F868",
+      "use": "13F786",
+      "meaning": "Immediate restoration on the interrupted path. JMP to $13F868."
+    },
+    {
+      "at": "13F7FD",
+      "width": 2,
+      "bank": "13",
+      "target": "13F800",
+      "use": "13F7FC",
+      "meaning": "Local restoration setup."
+    },
+    {
+      "at": "13F80C",
+      "width": 3,
+      "bank": "02",
+      "target": "02E016",
+      "use": "13F80B",
+      "meaning": "Compare and adjust."
+    },
+    {
+      "at": "02E02F",
+      "width": 2,
+      "bank": "02",
+      "target": "02E09D",
+      "use": "02E02E",
+      "meaning": "Count full-word matches before adjustment. JMP to $02E09D."
+    },
+    {
+      "at": "02E0A3",
+      "width": 2,
+      "bank": "02",
+      "target": "02E01F",
+      "use": "02E0A2",
+      "meaning": "Write the rebuilt word and advance. JMP to $02E01F."
+    }
+  ],
+  "gaps": [
+    "Static comparison finds the same permutation in X3RushPalette.Rotate. TunnelRhino.OnThink passes the prior phase to TunnelRhinoPalette.Advance, which negates the restore match for PaletteBusy. GravityBeetle.OnThink supplies GravityBeetlePalette.Tick's positive match as PaletteRestored. The controls check these opposite conventions before leaving the wait. The matching branches and tests were read only. No live update schedule, rendered result or test run is claimed.",
+    "X3RushPalette.Restore agrees for the intended 15-bit inputs. On a mismatched word the native helper rebuilds only bits 0 through 14, while managed code adjusts three components in the original word, retaining bit 15. A synthetic source $8000 and goal zero would therefore finish on native poll two and remain mismatched in the managed loop. No reviewed caller was shown to supply such a value. This is an input-domain difference, not an observed gameplay fault.",
+    "The rotation assumes a low-WRAM data-bank mirror, byte indices and exclusive use of absolute scratch $0000 during the call. No local serialization prevents simultaneous users of this shared row. A service visit and a hardware transfer need not correspond one to one. The consumer evidence uses the ROM source range of the bank $7E interrupt copy identified by the existing relocation review."
+  ]
+}

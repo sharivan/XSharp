@@ -1,0 +1,2227 @@
+{
+  "id": "x2-pool-fa37-25",
+  "title": "Serges floor hazard and five-position reservation mask",
+  "game": "X2",
+  "summary": "X2 USA. Type 3 $36 can allocate Serges $56. His combat offset $04 selects a floor hazard in the separate $1318 pool. The owner reserves one of five screen-relative positions, then attempts ID $25. The child checks terrain before gravity, runs two landed sequences, and queues even on its last active dispatch. Owner state four or a nonzero collision result schedules retirement. The next dispatch requests an effect, clears one owner bit and releases the record.",
+  "sources": [
+    "docs/bosses/X2.md",
+    "docs/parity/native-code/x2/x2-fortress-boss.md",
+    "docs/parity/native-code/x2/x2-proximity.md",
+    "docs/parity/native-code/x2/x2-service-08d865.md",
+    "EnemyExtractor/RomImage.cs",
+    "XSharp.Bosses.X2/Module.cs",
+    "XSharp.Enemies.X2/Roster.cs",
+    "docs/parity/native-code/x2/x2-boss-damage.md"
+  ],
+  "gaps": [
+    "The $FA37 pool has no stage placement family. Stage type 3 $36 parameter zero appears at stage/index 01/116, 02/69, 04/54, 05/96, 06/44, 07/28 and 08/95 in decimal. The $1FD7 condition controls whether any actually produces Serges. Only the relevant owner actions are followed.",
+    "Group $7C sequence four starts at $2F:BF2D. Its bit-six record lasts one advance after 51 advances. The owner sets +$39 before the allocation. On failure this attempt has no rollback or immediate retry. A reserved bit could persist until a later owner reset. This was not exercised under pool pressure.",
+    "From first landed advance, sequence ten reaches bit seven on advance 20. Advance 21 sees that flag, selects eleven and immediately consumes its first count. Eleven loops every 24 advances. There is no local lifetime or offscreen expiry in this path. Contacts and scheduling may truncate it.",
+    "The owner pointer is dereferenced directly. The child checks only state four, with no type or generation check on this path. Cleanup assumes the same slot remains valid. The floor result depends on a tile routine outside this review.",
+    "The XSharp boss catalog distinguishes roaming Serges from the tank. The X2 module, enemy roster and HunterBaseStudio MMX2 profile and symbol catalogs inspected did not establish a matching hazard controller. Runtime timing and host parity remain unverified."
+  ],
+  "blocks": [
+    {
+      "at": "00D859",
+      "count": 18,
+      "role": "Check the tighter draw window.",
+      "m": 8,
+      "x": 8,
+      "notes": {
+        "00D85E": "Subtract camera X.",
+        "00D868": "Outside -32 through 287 horizontally skips the queue.",
+        "00D86D": "Subtract camera Y.",
+        "00D877": "Within -16 through 239 vertically continues.",
+        "00D87B": "Clear visibility only. The controller remains allocated."
+      }
+    },
+    {
+      "at": "00D87E",
+      "count": 8,
+      "role": "Select a queue from the record.",
+      "m": 16,
+      "x": 8,
+      "notes": {
+        "00D882": "Set visibility flags $81 before the capacity check.",
+        "00D886": "Use +$12 as a byte offset.",
+        "00D888": "Negative selectors fall back to $0A.",
+        "00D88C": "Indirect jump using the program bank."
+      }
+    },
+    {
+      "at": "00D8DA",
+      "count": 11,
+      "role": "Queue offset $04.",
+      "m": 8,
+      "x": 8,
+      "notes": {
+        "00D8DF": "Ignore requests when the count reaches $20.",
+        "00D8E6": "Append the direct page address at $07C0 plus twice the old count.",
+        "00D8EB": "Advance the queue count."
+      }
+    },
+    {
+      "at": "00D919",
+      "count": 17,
+      "role": "Negative horizontal acceleration.",
+      "m": 8,
+      "x": 8,
+      "notes": {
+        "00D919": "Save widths.",
+        "00D91F": "Use unsigned vertical magnitude.",
+        "00D928": "VY becomes old VY minus +$1E.",
+        "00D936": "VX becomes old VX minus +$1F.",
+        "00D938": "Continue into the common integration tail."
+      }
+    },
+    {
+      "at": "00D9B0",
+      "count": 25,
+      "role": "Apply signed speeds to 24-bit positions.",
+      "m": 16,
+      "x": 8,
+      "notes": {
+        "00D9B4": "Add VX to X fraction and low integer byte.",
+        "00D9C1": "Include carry and sign extension.",
+        "00D9CA": "Subtract VY from Y fraction and low integer byte.",
+        "00D9DC": "Include borrow and sign extension.",
+        "00D9E1": "Restore the entry status saved by the acceleration helper."
+      }
+    },
+    {
+      "at": "00D9E2",
+      "count": 1,
+      "role": "Return from the motion helper.",
+      "m": 8,
+      "x": 8,
+      "notes": {
+        "00D9E2": "Byte-width return on the hazard path."
+      }
+    },
+    {
+      "at": "00DA22",
+      "count": 23,
+      "role": "Resolve owner defaults.",
+      "m": 8,
+      "x": 8,
+      "notes": {
+        "00DA2A": "Use owner ID $56.",
+        "00DA2D": "Double after subtracting one.",
+        "00DA2F": "$06:A3F7 supplies group $7C.",
+        "00DA32": "Store group.",
+        "00DA34": "$06:A3F8 supplies index $7E.",
+        "00DA42": "Set flags.",
+        "00DA44": "Clear suppression.",
+        "00DA4E": "Restore byte A."
+      }
+    },
+    {
+      "at": "00DA97",
+      "count": 13,
+      "role": "Probe the effect pool.",
+      "m": 8,
+      "x": 8,
+      "notes": {
+        "00DA99": "Forty $20-byte records start at $1818.",
+        "00DA9F": "Zero header returns success.",
+        "00DAAA": "Repeat to exclusive end $1D18.",
+        "00DAAE": "A8 one on failure, X16."
+      }
+    },
+    {
+      "at": "00DAE5",
+      "count": 13,
+      "role": "Probe the type 3 pool.",
+      "m": 8,
+      "x": 8,
+      "notes": {
+        "00DAE7": "Begin at $0D18.",
+        "00DAED": "Zero header selects the shared success return.",
+        "00DAF1": "Advance by $40.",
+        "00DAF8": "Exclusive end $10D8.",
+        "00DAFC": "A8 one on failure, X16."
+      }
+    },
+    {
+      "at": "00DAFF",
+      "count": 2,
+      "role": "Common allocation success.",
+      "m": 16,
+      "x": 16,
+      "notes": {
+        "00DAFF": "Set M and Z, retaining a word index X."
+      }
+    },
+    {
+      "at": "00DB1C",
+      "count": 13,
+      "role": "Find a hazard slot.",
+      "m": 8,
+      "x": 8,
+      "notes": {
+        "00DB1E": "Start at $1318.",
+        "00DB21": "Read two-byte header.",
+        "00DB24": "A zero word goes to the common success return.",
+        "00DB28": "Next $40-byte slot.",
+        "00DB2F": "End before $1518.",
+        "00DB33": "Nonzero A8 on failure, X16."
+      }
+    },
+    {
+      "at": "00DB67",
+      "count": 7,
+      "role": "Extended release from the hazard.",
+      "m": 8,
+      "x": 16,
+      "notes": {
+        "00DB69": "Clear active and main state.",
+        "00DB6B": "Clear +$02 and +$03 for reuse.",
+        "00DB6D": "Clear both flag bytes.",
+        "00DB6F": "Clear +$2C and +$2D.",
+        "00DB71": "A16 to A8, leaving indexes wide."
+      }
+    },
+    {
+      "at": "04B793",
+      "count": 3,
+      "role": "Check selector parameter.",
+      "m": 8,
+      "x": 8,
+      "notes": {
+        "04B795": "The seven placements have zero here.",
+        "04B797": "Nonzero takes a different path."
+      }
+    },
+    {
+      "at": "04B79A",
+      "count": 2,
+      "role": "Select roaming actor main state.",
+      "m": 8,
+      "x": 8,
+      "notes": {
+        "04B79C": "State zero selects stage setup."
+      }
+    },
+    {
+      "at": "04B7A9",
+      "count": 2,
+      "role": "Roaming setup phase.",
+      "m": 8,
+      "x": 8,
+      "notes": {
+        "04B7AB": "Offsets zero and two enter the two selection passes."
+      }
+    },
+    {
+      "at": "04B7C0",
+      "count": 9,
+      "role": "Start initial selection.",
+      "m": 8,
+      "x": 8,
+      "notes": {
+        "04B7C2": "Advance to phase two.",
+        "04B7CD": "Find the first matching stage nibble.",
+        "04B7D4": "Nonnegative result continues setup.",
+        "04B7D6": "No match releases the stage actor."
+      }
+    },
+    {
+      "at": "04B7DA",
+      "count": 6,
+      "role": "Request shared setup.",
+      "m": 8,
+      "x": 8,
+      "notes": {
+        "04B7E1": "Add the match index to the stage base.",
+        "04B7E7": "Transfer to shared loader."
+      }
+    },
+    {
+      "at": "04B7EB",
+      "count": 6,
+      "role": "Wait and resolve selector again.",
+      "m": 8,
+      "x": 8,
+      "notes": {
+        "04B7EE": "Return while busy.",
+        "04B7F0": "Recheck stage assignment.",
+        "04B7F4": "Double the selector.",
+        "04B7F6": "The second match reaches the $56 request."
+      }
+    },
+    {
+      "at": "04B804",
+      "count": 3,
+      "role": "Request Serges.",
+      "m": 8,
+      "x": 8,
+      "notes": {
+        "04B804": "Stage selector one supplies ID $56.",
+        "04B809": "Use the shared type 3 allocation branch."
+      }
+    },
+    {
+      "at": "04B810",
+      "count": 1,
+      "role": "Find space for the owner.",
+      "m": 8,
+      "x": 8,
+      "notes": {
+        "04B810": "$0D18 pool. Returns A8 X16."
+      }
+    },
+    {
+      "at": "04B814",
+      "count": 10,
+      "role": "Commit a type 3 owner.",
+      "m": 8,
+      "x": 16,
+      "notes": {
+        "04B814": "Failure preserves the selector phase for another attempt.",
+        "04B816": "Activate a slot.",
+        "04B81C": "Write type 3 ID.",
+        "04B81F": "Set role zero.",
+        "04B822": "Save the child address in selector +$38.",
+        "04B826": "Enter polling state eight.",
+        "04B828": "Restore byte indexes."
+      }
+    },
+    {
+      "at": "04BE69",
+      "count": 18,
+      "role": "First matching low nibble wins.",
+      "m": 8,
+      "x": 8,
+      "notes": {
+        "04BE73": "A match at $1FD6 takes priority.",
+        "04BE7E": "Serges requires $1FD7 low nibble equal to $1FAD after the first miss.",
+        "04BE89": "Check $1FD8 last.",
+        "04BE8B": "Return $FF when all miss.",
+        "04BE8D": "Return selected byte in A."
+      }
+    },
+    {
+      "at": "08C673",
+      "count": 16,
+      "role": "Decrement and advance sequence.",
+      "m": 8,
+      "x": 8,
+      "notes": {
+        "08C673": "Preserve caller widths.",
+        "08C677": "Decrement the duration once.",
+        "08C679": "Return early if it remains nonzero.",
+        "08C67E": "Select DB $2F.",
+        "08C683": "Advance by a three-byte record.",
+        "08C688": "A clear sign bit advances linearly.",
+        "08C68C": "A set sign bit adds a relative word after the record.",
+        "08C68E": "Continue in the common record loader."
+      }
+    },
+    {
+      "at": "08C690",
+      "count": 38,
+      "role": "Resolve a group and sequence and load one record.",
+      "m": 8,
+      "x": 8,
+      "notes": {
+        "08C690": "Save caller widths.",
+        "08C694": "Save requested selector. Only its low byte is used.",
+        "08C69C": "Save group as a zero-extended byte.",
+        "08C6A1": "Group times three.",
+        "08C6A5": "Load low word of a long group pointer.",
+        "08C6AD": "Read the bank from the same three-byte entry.",
+        "08C6B2": "Install the bank temporarily.",
+        "08C6BB": "Use twice the sequence selector.",
+        "08C6BD": "DB $2F. Group $7C relative words at $BED5, $BEE1 and $BEE3 give offsets $0060, $00D8 and $00E6 for sequences four, ten and eleven.",
+        "08C6BF": "Add the group base.",
+        "08C6C1": "Set the script cursor.",
+        "08C6C7": "Install duration.",
+        "08C6CD": "Install flags.",
+        "08C6D2": "Install the third byte.",
+        "08C6D6": "Set its high bit.",
+        "08C6D8": "Restore caller data bank.",
+        "08C6D9": "Restore original widths."
+      }
+    },
+    {
+      "at": "08C6DA",
+      "count": 1,
+      "role": "Return to byte-width callers.",
+      "m": 8,
+      "x": 8,
+      "notes": {
+        "08C6DA": "Long return."
+      }
+    },
+    {
+      "at": "08CD5E",
+      "count": 17,
+      "role": "Terrain prepass.",
+      "m": 8,
+      "x": 8,
+      "notes": {
+        "08CD64": "Skip a missing descriptor.",
+        "08CD73": "Clear the low contact byte.",
+        "08CD75": "Run horizontal pass.",
+        "08CD78": "Run vertical pass.",
+        "08CD7C": "Restore caller widths."
+      }
+    },
+    {
+      "at": "08CD7D",
+      "count": 1,
+      "role": "Terrain return.",
+      "m": 8,
+      "x": 8,
+      "notes": {
+        "08CD7D": "Return with A8 X8 for this actor."
+      }
+    },
+    {
+      "at": "08D170",
+      "count": 25,
+      "role": "Floor result from the vertical probe.",
+      "m": 8,
+      "x": 16,
+      "notes": {
+        "08D176": "Clear floor bit.",
+        "08D18E": "Call the selected tile routine with actor index saved in scratch. The word shown is the class zero example.",
+        "08D191": "Zero skips contact.",
+        "08D199": "Set bit $04 in actor +$2B on success."
+      }
+    },
+    {
+      "at": "08D1A4",
+      "count": 3,
+      "role": "Miss tail.",
+      "m": 8,
+      "x": 16,
+      "notes": {
+        "08D1A4": "Recover actor index.",
+        "08D1A6": "Finish the probe."
+      }
+    },
+    {
+      "at": "08D79A",
+      "count": 18,
+      "role": "Test weapons first.",
+      "m": 8,
+      "x": 8,
+      "notes": {
+        "08D7A2": "No masked HP skips the scan.",
+        "08D7A6": "Check collision suppression.",
+        "08D7AA": "Require visibility.",
+        "08D7AC": "Scan nine weapon slots.",
+        "08D7B9": "Skip a suppressed weapon.",
+        "08D7BB": "Test overlap.",
+        "08D7C1": "Use only the first overlap."
+      }
+    },
+    {
+      "at": "08D7C4",
+      "count": 9,
+      "role": "Advance or return zero.",
+      "m": 8,
+      "x": 16,
+      "notes": {
+        "08D7C7": "Stride $40.",
+        "08D7CE": "Continue below $1318.",
+        "08D7D0": "Full scan reaches SEP with A16 X16. Early misses enter A8 X16.",
+        "08D7D2": "Zero permits player contact."
+      }
+    },
+    {
+      "at": "08DA9B",
+      "count": 33,
+      "role": "Read receiver row and weapon column.",
+      "m": 8,
+      "x": 16,
+      "notes": {
+        "08DAA6": "Store the weapon ID.",
+        "08DAB2": "Read row three.",
+        "08DAB9": "Relative word $0124 at $06:F3AA.",
+        "08DABD": "Add the weapon ID.",
+        "08DACE": "Default response one.",
+        "08DAD4": "$06:F4C8 plus the ID selects a byte.",
+        "08DAD7": "Only column seven in row three is negative.",
+        "08DADF": "Control $80 uses offset zero.",
+        "08DAE5": "Skip numeric HP subtraction."
+      }
+    },
+    {
+      "at": "08DAE7",
+      "count": 27,
+      "role": "Numeric damage path.",
+      "m": 8,
+      "x": 16,
+      "notes": {
+        "08DAE9": "A zero numeric response would clear the result. Row three contains none.",
+        "08DB02": "Subtract from masked HP.",
+        "08DB07": "Nonpositive enters lethal handling.",
+        "08DB13": "On survival set the weapon state to eight.",
+        "08DB26": "Response remains one."
+      }
+    },
+    {
+      "at": "08DB28",
+      "count": 15,
+      "role": "Lethal and common response.",
+      "m": 8,
+      "x": 16,
+      "notes": {
+        "08DB2C": "Use $FF on depletion.",
+        "08DB36": "Set receiver HP marker.",
+        "08DB38": "Common continuation includes the special control case.",
+        "08DB49": "Join result handling."
+      }
+    },
+    {
+      "at": "08DB4B",
+      "count": 4,
+      "role": "Choose reaction direction.",
+      "m": 8,
+      "x": 16,
+      "notes": {
+        "08DB50": "Use relative integer X when velocity is zero."
+      }
+    },
+    {
+      "at": "08DB54",
+      "count": 18,
+      "role": "Return the status byte.",
+      "m": 8,
+      "x": 16,
+      "notes": {
+        "08DB57": "Save response through the secondary effect.",
+        "08DB70": "Restore byte registers.",
+        "08DB77": "Last pull sets N and Z for the caller."
+      }
+    },
+    {
+      "at": "08DB7D",
+      "count": 15,
+      "role": "Column seven special response.",
+      "m": 8,
+      "x": 16,
+      "notes": {
+        "08DB82": "Weapon enters state four.",
+        "08DB93": "Suppress this weapon.",
+        "08DB96": "Clear the result, allowing the hazard to check player contact.",
+        "08DB99": "Set secondary response."
+      }
+    },
+    {
+      "at": "08E0BF",
+      "count": 3,
+      "role": "Request an effect slot.",
+      "m": 16,
+      "x": 8,
+      "notes": {
+        "08E0C1": "Return to byte A.",
+        "08E0C3": "Probe forty slots in the $1818 pool."
+      }
+    },
+    {
+      "at": "08E0C7",
+      "count": 15,
+      "role": "Effect setup or failure.",
+      "m": 8,
+      "x": 16,
+      "notes": {
+        "08E0C7": "Failure skips all writes, then restores caller status.",
+        "08E0C9": "Activate a free record.",
+        "08E0CE": "ID two in this distinct pool.",
+        "08E0D4": "Copy context eight.",
+        "08E0DA": "Copy subtype five.",
+        "08E0E5": "Copy integer X.",
+        "08E0EB": "Copy integer Y.",
+        "08E0EE": "PLP restores A8 and X8 for the hazard."
+      }
+    },
+    {
+      "at": "08E0EF",
+      "count": 1,
+      "role": "Effect tail.",
+      "m": 8,
+      "x": 8,
+      "notes": {
+        "08E0EF": "Both paths return and allow owner cleanup."
+      }
+    },
+    {
+      "at": "08E0F0",
+      "count": 11,
+      "role": "Retirement effect arguments.",
+      "m": 8,
+      "x": 8,
+      "notes": {
+        "08E0F0": "Save caller widths.",
+        "08E0F3": "Issue a shared command independent of allocation.",
+        "08E0FB": "Stage integer X.",
+        "08E100": "Stage integer Y.",
+        "08E106": "Pass context eight and subtype five.",
+        "08E109": "Reach allocator setup with word A and byte indexes."
+      }
+    },
+    {
+      "at": "08E2C9",
+      "count": 5,
+      "role": "Copy two context bytes.",
+      "m": 8,
+      "x": 16,
+      "notes": {
+        "08E2CB": "Copy owner flags before local adjustment.",
+        "08E2D0": "Copy +$18."
+      }
+    },
+    {
+      "at": "08E2D4",
+      "count": 5,
+      "role": "Copy two position words.",
+      "m": 16,
+      "x": 16,
+      "notes": {
+        "08E2D6": "Integer X.",
+        "08E2DB": "Integer Y. Both fraction bytes survive slot reuse."
+      }
+    },
+    {
+      "at": "299ADB",
+      "count": 2,
+      "role": "Serges role.",
+      "m": 8,
+      "x": 8,
+      "notes": {
+        "299ADD": "The selector created role zero."
+      }
+    },
+    {
+      "at": "299AE6",
+      "count": 2,
+      "role": "Main owner state.",
+      "m": 8,
+      "x": 8,
+      "notes": {
+        "299AE8": "State zero is setup. Two is combat. Four enters the ending observed by the hazard."
+      }
+    },
+    {
+      "at": "299AF3",
+      "count": 2,
+      "role": "Owner setup dispatch.",
+      "m": 8,
+      "x": 8,
+      "notes": {
+        "299AF5": "Initial phase zero clears reservations."
+      }
+    },
+    {
+      "at": "299B04",
+      "count": 32,
+      "role": "Initialize the owner.",
+      "m": 8,
+      "x": 8,
+      "notes": {
+        "299B04": "Shared type 3 defaults select group $7C.",
+        "299B08": "Restore setup state zero.",
+        "299B1C": "Clear the five reservation bits.",
+        "299B20": "Initialize control flags.",
+        "299B26": "Widen A.",
+        "299B32": "Set stage coordinates with word A and byte indexes.",
+        "299B39": "Set initial vertical speed.",
+        "299B3B": "Return to byte A.",
+        "299B3D": "Request a separate type 3 role.",
+        "299B42": "Initialize sequence zero.",
+        "299B4D": "Tail transfer to the shared command service."
+      }
+    },
+    {
+      "at": "299BE5",
+      "count": 17,
+      "role": "Owner action and receiver order.",
+      "m": 8,
+      "x": 8,
+      "notes": {
+        "299BED": "Select motion or placement by +$02.",
+        "299BF4": "Solve terrain after the action.",
+        "299BFE": "Weapon response follows the action.",
+        "299C02": "No response continues through the player gate.",
+        "299C04": "Positive response skips the state-four write.",
+        "299C08": "Negative response sets the state watched by the hazard.",
+        "299C11": "Leave through the command service."
+      }
+    },
+    {
+      "at": "299C15",
+      "count": 27,
+      "role": "Possible interruption of the owner action.",
+      "m": 8,
+      "x": 8,
+      "notes": {
+        "299C1F": "Preserve action ten on positive response.",
+        "299C23": "Otherwise select six.",
+        "299C36": "Action four and above bypass the low-action diversion.",
+        "299C41": "Set action eight if the player flag was present.",
+        "299C44": "Shared contact check.",
+        "299C50": "Queue owner."
+      }
+    },
+    {
+      "at": "299C69",
+      "count": 10,
+      "role": "Select owner action.",
+      "m": 8,
+      "x": 8,
+      "notes": {
+        "299C6B": "Sample a draw.",
+        "299C71": "Nonzero low two bits retain action two.",
+        "299C73": "Zero selects ten.",
+        "299C75": "Write action.",
+        "299C77": "Restart nested phase."
+      }
+    },
+    {
+      "at": "299C7E",
+      "count": 20,
+      "role": "Start horizontal travel.",
+      "m": 8,
+      "x": 8,
+      "notes": {
+        "299C80": "An initialized travel phase goes directly to motion.",
+        "299C84": "Set orientation from player position.",
+        "299C8D": "Word BIT reads bit six of +$34.",
+        "299C94": "Store VX of plus or minus one pixel per update.",
+        "299C98": "Draw the travel count.",
+        "299CA1": "Set 16 through 79.",
+        "299CA9": "Initialize sequence three."
+      }
+    },
+    {
+      "at": "299CAC",
+      "count": 6,
+      "role": "Travel and test positions.",
+      "m": 8,
+      "x": 8,
+      "notes": {
+        "299CAC": "Decrement first.",
+        "299CB0": "On expiry clear action.",
+        "299CB4": "Still integrate X on expiry.",
+        "299CB8": "Test the five positions after motion."
+      }
+    },
+    {
+      "at": "299CBB",
+      "count": 7,
+      "role": "Start placement sequence.",
+      "m": 8,
+      "x": 8,
+      "notes": {
+        "299CBD": "An initialized action checks its existing flags.",
+        "299CBF": "Set nested phase one.",
+        "299CC3": "Set owner bit seven.",
+        "299CC7": "Initialize group $7C sequence four."
+      }
+    },
+    {
+      "at": "299CCA",
+      "count": 15,
+      "role": "Reserve before attempting to spawn.",
+      "m": 8,
+      "x": 8,
+      "notes": {
+        "299CCC": "Clear transient bit seven.",
+        "299CCE": "Test old sequence flags.",
+        "299CD0": "Bit six clear skips reservation.",
+        "299CD4": "Select mask $01, $02, $04, $08 or $10.",
+        "299CD7": "Reserve this position before allocation.",
+        "299CD9": "Request the $25 hazard.",
+        "299CDE": "Old bit seven clear keeps placement active.",
+        "299CE2": "On the end flag select travel again.",
+        "299CE9": "Advance the owner sequence after testing both flag bits."
+      }
+    },
+    {
+      "at": "299E7B",
+      "count": 16,
+      "role": "Scan offsets from last to first.",
+      "m": 8,
+      "x": 8,
+      "notes": {
+        "299E7D": "Start with byte offset eight.",
+        "299E7F": "Five words $0020, $0050, $0080, $00B0 and $00E0 in DB $06.",
+        "299E83": "Add current camera X.",
+        "299E87": "Subtract owner integer X.",
+        "299E90": "Unsigned test (target minus owner X plus four) below eight. Owner X lies in target -3 through +4.",
+        "299E94": "Decrement by a word and retry while nonnegative.",
+        "299E96": "Restore byte A on miss."
+      }
+    },
+    {
+      "at": "299E99",
+      "count": 10,
+      "role": "Select a free position.",
+      "m": 16,
+      "x": 8,
+      "notes": {
+        "299E99": "Widened A returns to byte mode.",
+        "299E9C": "Divide byte offset by two.",
+        "299E9D": "Save index zero through four.",
+        "299EA0": "Load the corresponding single-bit mask.",
+        "299EA5": "Occupied position returns without selecting placement.",
+        "299EA9": "Request action four and clear the nested step."
+      }
+    },
+    {
+      "at": "299EAC",
+      "count": 1,
+      "role": "Occupied position.",
+      "m": 8,
+      "x": 8,
+      "notes": {
+        "299EAC": "Return to the main combat tail."
+      }
+    },
+    {
+      "at": "299EAD",
+      "count": 3,
+      "role": "Alternate shared helper input.",
+      "m": 8,
+      "x": 8,
+      "notes": {
+        "299EAD": "The separate $27 path uses the same copier.",
+        "299EB2": "Skip the $25 constant."
+      }
+    },
+    {
+      "at": "299EB4",
+      "count": 3,
+      "role": "Supply hazard ID and allocate.",
+      "m": 8,
+      "x": 8,
+      "notes": {
+        "299EB4": "Load $25.",
+        "299EB6": "Keep requested ID in scratch.",
+        "299EB9": "Try the $1318 pool. Returns A8 X16."
+      }
+    },
+    {
+      "at": "299EBD",
+      "count": 13,
+      "role": "Commit position and owner address.",
+      "m": 8,
+      "x": 16,
+      "notes": {
+        "299EBD": "Failure restores widths without undoing owner +$39.",
+        "299EBF": "Mark active.",
+        "299EC5": "Store ID in +$0A.",
+        "299ECA": "Copy the position index.",
+        "299ECD": "Copy +$11 and +$18.",
+        "299ED3": "Read the owner direct page as a word.",
+        "299ED4": "Write the owner pointer at child +$0C.",
+        "299ED7": "Copy integer X and Y only.",
+        "299EDB": "Success A16 X16 and failure A8 X16 both normalize to bytes."
+      }
+    },
+    {
+      "at": "299EDE",
+      "count": 5,
+      "role": "Adjust the copied flag byte.",
+      "m": 8,
+      "x": 8,
+      "notes": {
+        "299EE0": "Preserve bits seven through four and bit zero.",
+        "299EE2": "Set $0A within the cleared mask.",
+        "299EE4": "Commit +$11."
+      }
+    },
+    {
+      "at": "299FF4",
+      "count": 2,
+      "role": "Main selector.",
+      "m": 8,
+      "x": 8,
+      "notes": {
+        "299FF4": "Read the even byte offset at +$01.",
+        "299FF6": "Three program-bank words."
+      }
+    },
+    {
+      "at": "299FFF",
+      "count": 36,
+      "role": "Initialize the dropped hazard.",
+      "m": 8,
+      "x": 8,
+      "notes": {
+        "29A001": "Choose active state two.",
+        "29A003": "Adjust inherited flags.",
+        "29A008": "Queue offset four.",
+        "29A00C": "Response row three.",
+        "29A010": "Contact damage four.",
+        "29A014": "Initial HP $7F.",
+        "29A016": "Enable collision.",
+        "29A018": "Widen A and clear carry. Index width stays eight.",
+        "29A01F": "Move the inherited integer Y down sixteen.",
+        "29A023": "Discard the neighboring byte.",
+        "29A026": "Double the position index.",
+        "29A028": "Read a word at $06:D8F1 plus twice the index.",
+        "29A02F": "Store camera X plus the selected offset.",
+        "29A031": "Clear VX.",
+        "29A033": "Clear VY.",
+        "29A038": "Vertical acceleration $40, horizontal zero.",
+        "29A03D": "Set near contact and terrain descriptor $D8DF.",
+        "29A03F": "Return to byte A.",
+        "29A043": "Group $7C.",
+        "29A047": "Initialize sequence ten.",
+        "29A04A": "No draw or motion on this dispatch."
+      }
+    },
+    {
+      "at": "29A04B",
+      "count": 15,
+      "role": "Owner gate, phase, contact and queue.",
+      "m": 8,
+      "x": 8,
+      "notes": {
+        "29A04D": "Read the full owner address with X16.",
+        "29A052": "Compare owner +$01 against exactly four.",
+        "29A054": "Narrow indexes while preserving comparison Z.",
+        "29A056": "If equal bypass the phase and both collision checks.",
+        "29A05A": "Select by local +$02.",
+        "29A05D": "Run shared weapon scan after the phase.",
+        "29A061": "Any nonzero result skips player contact and schedules release.",
+        "29A063": "Otherwise check player or ride contact.",
+        "29A067": "Zero keeps the current state.",
+        "29A06B": "Set main state four for next dispatch.",
+        "29A06D": "Queue even when release was just scheduled."
+      }
+    },
+    {
+      "at": "29A077",
+      "count": 7,
+      "role": "Falling collision test precedes acceleration.",
+      "m": 8,
+      "x": 8,
+      "notes": {
+        "29A077": "Refresh terrain flags.",
+        "29A07D": "Test floor bit two.",
+        "29A07F": "Clear advances motion.",
+        "29A083": "Set advances to the landed phase without integrating this tick."
+      }
+    },
+    {
+      "at": "29A086",
+      "count": 2,
+      "role": "Apply gravity until grounded.",
+      "m": 8,
+      "x": 8,
+      "notes": {
+        "29A086": "VY decreases by $40 and Y subtracts VY. Sequence ten remains at its initial record during flight."
+      }
+    },
+    {
+      "at": "29A08B",
+      "count": 7,
+      "role": "Landed transition and sustained phase.",
+      "m": 8,
+      "x": 8,
+      "notes": {
+        "29A08D": "Check old sequence bit seven before advancing.",
+        "29A091": "Advance to phase four on the first already-negative flag.",
+        "29A095": "Initialize sequence eleven.",
+        "29A098": "All landed routes advance once. Phase four enters here directly."
+      }
+    },
+    {
+      "at": "29A09B",
+      "count": 14,
+      "role": "Emit final effect, return the position and release.",
+      "m": 8,
+      "x": 8,
+      "notes": {
+        "29A09B": "Try an effect before touching the owner. This helper restores byte widths.",
+        "29A09F": "Use word indexes for owner and mask access.",
+        "29A0A3": "Load owner +$39 through +$0C.",
+        "29A0A6": "Save the mask in scratch after the effect helper.",
+        "29A0AB": "Put zero into the hidden high byte of A.",
+        "29A0AE": "Transfer the zero-extended local position into Y16.",
+        "29A0AF": "Read one bit at $06:D8FB plus the position.",
+        "29A0B2": "Clear that bit only.",
+        "29A0B8": "Write the updated owner mask.",
+        "29A0BB": "Tail-call extended release with A8 X16."
+      }
+    },
+    {
+      "at": "29A286",
+      "count": 2,
+      "role": "Initialize a selected sequence.",
+      "m": 8,
+      "x": 8,
+      "notes": {
+        "29A286": "Call the group resolver and preserve caller widths."
+      }
+    },
+    {
+      "at": "29A28B",
+      "count": 2,
+      "role": "Advance one sequence step.",
+      "m": 8,
+      "x": 8,
+      "notes": {
+        "29A28B": "Shared duration and flag update."
+      }
+    },
+    {
+      "at": "29A290",
+      "count": 3,
+      "role": "Owner action setter.",
+      "m": 8,
+      "x": 8,
+      "notes": {
+        "29A290": "Write +$02.",
+        "29A292": "Restart nested phase."
+      }
+    },
+    {
+      "at": "80D15A",
+      "count": 16,
+      "role": "Ordinary $1318 scan.",
+      "m": 8,
+      "x": 8,
+      "notes": {
+        "80D15C": "Begin with the first of eight records.",
+        "80D15F": "Install the direct page.",
+        "80D160": "A16 enters SEP. Normalize both widths to eight, including after an X16 release.",
+        "80D164": "Inactive skips dispatch.",
+        "80D166": "Call with byte registers.",
+        "80D16C": "A nonzero pass gate switches modes.",
+        "80D171": "Stride $40.",
+        "80D177": "Exclusive end $1518."
+      }
+    },
+    {
+      "at": "80D17C",
+      "count": 9,
+      "role": "Restricted scan.",
+      "m": 8,
+      "x": 8,
+      "notes": {
+        "80D182": "Normalize register widths after TCD.",
+        "80D186": "Skip inactive.",
+        "80D188": "Positive records can only refresh visibility.",
+        "80D18A": "Negative active bytes go directly to $D1B4 with A8 X8.",
+        "80D18D": "Recheck pass gate."
+      }
+    },
+    {
+      "at": "80D18F",
+      "count": 12,
+      "role": "Restricted visibility and next slot.",
+      "m": 8,
+      "x": 8,
+      "notes": {
+        "80D191": "Only previously visible records queue again.",
+        "80D193": "Refresh without running the controller.",
+        "80D19A": "Return to normal scan if the gate cleared.",
+        "80D1A5": "Otherwise scan restricted records."
+      }
+    },
+    {
+      "at": "80D1AA",
+      "count": 12,
+      "role": "Dispatch a pool-local ID.",
+      "m": 8,
+      "x": 8,
+      "notes": {
+        "80D1AE": "Regular scan saves previous integer X.",
+        "80D1B2": "Save previous Y before the terrain step.",
+        "80D1B4": "Regular A16 and restricted A8 meet at SEP. Both continue with byte A and indexes.",
+        "80D1B8": "Clear visibility bit seven.",
+        "80D1BA": "Load +$0A.",
+        "80D1BC": "Double the selector.",
+        "80D1BE": "Index bank $80 words starting at $FA37."
+      }
+    },
+    {
+      "at": "80D1C1",
+      "count": 16,
+      "role": "Regular type 3 pass.",
+      "m": 8,
+      "x": 8,
+      "notes": {
+        "80D1C3": "Pool base $0D18.",
+        "80D1C7": "Force byte A and indexes.",
+        "80D1CB": "Skip inactive slots.",
+        "80D1CD": "Dispatch with D at this slot.",
+        "80D1D3": "Shared pass gate can change scan handling.",
+        "80D1D8": "Move to the next $40-byte record.",
+        "80D1DE": "Exclusive end $10D8 gives fifteen records."
+      }
+    },
+    {
+      "at": "80D211",
+      "count": 12,
+      "role": "Resolve the stage selector and Serges through the type 3 table.",
+      "m": 8,
+      "x": 8,
+      "notes": {
+        "80D215": "Save previous integer X.",
+        "80D219": "Save previous Y.",
+        "80D21F": "Clear bit seven of +$0E.",
+        "80D221": "Read +$0A.",
+        "80D223": "Double the selector.",
+        "80D225": "Index the table at $FB8E. Bank $80 mirrors the $00 listing."
+      }
+    },
+    {
+      "at": "80FB51",
+      "count": 2,
+      "role": "Bridge for $25.",
+      "m": 8,
+      "x": 8,
+      "notes": {
+        "80FB51": "Full long operand $29:9FF4.",
+        "80FB55": "RTS after RTL. The release route can retain word indexes until the scan normalizes them."
+      }
+    },
+    {
+      "at": "80FD68",
+      "count": 2,
+      "role": "Stage actor bridge.",
+      "m": 8,
+      "x": 8,
+      "notes": {
+        "80FD68": "Call the roaming selector for type 3 ID $36."
+      }
+    },
+    {
+      "at": "80FE08",
+      "count": 2,
+      "role": "Serges bridge.",
+      "m": 8,
+      "x": 8,
+      "notes": {
+        "80FE08": "Type 3 ID $56 reaches the owner."
+      }
+    }
+  ],
+  "fields": [
+    {
+      "base": "Hazard $25, D at $1318 + $40 times slot",
+      "offset": "+$00",
+      "size": 1,
+      "meaning": "Active byte set through the allocated X pointer.",
+      "refs": [
+        "299EBF",
+        "80D162",
+        "00DB69"
+      ]
+    },
+    {
+      "base": "Hazard $25, D at $1318 + $40 times slot",
+      "offset": "+$01",
+      "size": 1,
+      "meaning": "Even offset zero initializes, two updates and four retires.",
+      "refs": [
+        "299FF4",
+        "29A001",
+        "29A06B",
+        "00DB69"
+      ]
+    },
+    {
+      "base": "Hazard $25, D at $1318 + $40 times slot",
+      "offset": "+$02",
+      "size": 1,
+      "meaning": "Phase zero falls, two waits for a marker and four advances continuously. Cleared on release.",
+      "refs": [
+        "29A058",
+        "29A083",
+        "29A091",
+        "00DB6B"
+      ]
+    },
+    {
+      "base": "Hazard $25, D at $1318 + $40 times slot",
+      "offset": "+$05",
+      "size": 2,
+      "meaning": "Integer X initialized from the current camera and saved position index, replacing the copied owner X.",
+      "refs": [
+        "08E2D6",
+        "29A02C",
+        "29A02F"
+      ]
+    },
+    {
+      "base": "Hazard $25, D at $1318 + $40 times slot",
+      "offset": "+$08",
+      "size": 2,
+      "meaning": "Integer Y copied from owner, then shifted down sixteen. Fractions are retained.",
+      "refs": [
+        "08E2DB",
+        "29A01F"
+      ]
+    },
+    {
+      "base": "Hazard $25, D at $1318 + $40 times slot",
+      "offset": "+$0A",
+      "size": 1,
+      "meaning": "Pool ID $25 staged in scratch and copied on allocation.",
+      "refs": [
+        "299EB4",
+        "299EC5",
+        "80D1BA"
+      ]
+    },
+    {
+      "base": "Hazard $25, D at $1318 + $40 times slot",
+      "offset": "+$0C",
+      "size": 2,
+      "meaning": "Low RAM owner address copied from TDC, used directly for state and mask.",
+      "refs": [
+        "299ED4",
+        "29A04D",
+        "29A0A1"
+      ]
+    },
+    {
+      "base": "Hazard $25, D at $1318 + $40 times slot",
+      "offset": "+$0E",
+      "size": 1,
+      "meaning": "Visibility flags used by the weapon scan and updated by the queue.",
+      "refs": [
+        "08D7A8",
+        "00D87B",
+        "00D882"
+      ]
+    },
+    {
+      "base": "Hazard $25, D at $1318 + $40 times slot",
+      "offset": "+$0F",
+      "size": 1,
+      "meaning": "Old sequence flag bit seven is tested in phase two.",
+      "refs": [
+        "08C6CD",
+        "29A08B",
+        "29A08D"
+      ]
+    },
+    {
+      "base": "Hazard $25, D at $1318 + $40 times slot",
+      "offset": "+$11",
+      "size": 1,
+      "meaning": "Flags copied then changed to (flags AND $F1) OR $0A.",
+      "refs": [
+        "08E2CB",
+        "299EE4"
+      ]
+    },
+    {
+      "base": "Hazard $25, D at $1318 + $40 times slot",
+      "offset": "+$12",
+      "size": 1,
+      "meaning": "Queue offset four.",
+      "refs": [
+        "29A008",
+        "00D886"
+      ]
+    },
+    {
+      "base": "Hazard $25, D at $1318 + $40 times slot",
+      "offset": "+$13",
+      "size": 1,
+      "meaning": "Duration decremented on landed updates. No sequence advance during falling.",
+      "refs": [
+        "08C6C7",
+        "08C677",
+        "29A098"
+      ]
+    },
+    {
+      "base": "Hazard $25, D at $1318 + $40 times slot",
+      "offset": "+$14",
+      "size": 2,
+      "meaning": "Sequence cursor for group $7C. Ten starts at $2F:BFA5 and eleven at $2F:BFB3.",
+      "refs": [
+        "29A047",
+        "29A095",
+        "08C6C1"
+      ]
+    },
+    {
+      "base": "Hazard $25, D at $1318 + $40 times slot",
+      "offset": "+$16",
+      "size": 1,
+      "meaning": "Group $7C shared with the owner placement action.",
+      "refs": [
+        "29A043",
+        "08C697"
+      ]
+    },
+    {
+      "base": "Hazard $25, D at $1318 + $40 times slot",
+      "offset": "+$1A",
+      "size": 2,
+      "meaning": "VX starts at zero.",
+      "refs": [
+        "29A031",
+        "00D936"
+      ]
+    },
+    {
+      "base": "Hazard $25, D at $1318 + $40 times slot",
+      "offset": "+$1C",
+      "size": 2,
+      "meaning": "VY starts at zero. Gravity subtracts 64 subpixels per motion update.",
+      "refs": [
+        "29A033",
+        "00D928",
+        "00D9CA"
+      ]
+    },
+    {
+      "base": "Hazard $25, D at $1318 + $40 times slot",
+      "offset": "+$1E",
+      "size": 2,
+      "meaning": "Vertical and horizontal magnitudes $40 and zero.",
+      "refs": [
+        "29A038",
+        "00D91D",
+        "00D92B"
+      ]
+    },
+    {
+      "base": "Hazard $25, D at $1318 + $40 times slot",
+      "offset": "+$20",
+      "size": 2,
+      "meaning": "Near descriptor $06:D8DF. Contact center offsets zero, radii six and four.",
+      "refs": [
+        "29A03D",
+        "08CD62",
+        "08D7BB"
+      ]
+    },
+    {
+      "base": "Hazard $25, D at $1318 + $40 times slot",
+      "offset": "+$26",
+      "size": 1,
+      "meaning": "Player contact damage four before modifiers.",
+      "refs": [
+        "29A010",
+        "29A063"
+      ]
+    },
+    {
+      "base": "Hazard $25, D at $1318 + $40 times slot",
+      "offset": "+$27",
+      "size": 1,
+      "meaning": "Starts at 127. Even a nonlethal weapon response of one schedules release.",
+      "refs": [
+        "29A014",
+        "08DB09",
+        "29A061"
+      ]
+    },
+    {
+      "base": "Hazard $25, D at $1318 + $40 times slot",
+      "offset": "+$28",
+      "size": 1,
+      "meaning": "Row three at $06:F4C8. Of 38 columns, 37 are positive numeric values and one is control $80.",
+      "refs": [
+        "29A00C",
+        "08DAB2",
+        "08DAB9",
+        "08DAD4"
+      ]
+    },
+    {
+      "base": "Hazard $25, D at $1318 + $40 times slot",
+      "offset": "+$2B",
+      "size": 1,
+      "meaning": "Floor mask $04 ends falling before the next integration.",
+      "refs": [
+        "08D199",
+        "29A07B",
+        "29A07D"
+      ]
+    },
+    {
+      "base": "Hazard $25, D at $1318 + $40 times slot",
+      "offset": "+$30",
+      "size": 1,
+      "meaning": "Zero enables interaction.",
+      "refs": [
+        "29A016",
+        "08D7A4"
+      ]
+    },
+    {
+      "base": "Hazard $25, D at $1318 + $40 times slot",
+      "offset": "+$38",
+      "size": 1,
+      "meaning": "Position 0..4 indexes a word offset table and a byte mask table.",
+      "refs": [
+        "299ECA",
+        "29A021",
+        "29A0AC"
+      ]
+    },
+    {
+      "base": "Serges $56 role zero, D",
+      "offset": "+$01",
+      "size": 1,
+      "meaning": "State four is the exact child exit gate.",
+      "refs": [
+        "299C08",
+        "29A04F",
+        "29A052"
+      ]
+    },
+    {
+      "base": "Serges $56 role zero, D",
+      "offset": "+$02",
+      "size": 1,
+      "meaning": "Combat action two travels. Four attempts a reservation.",
+      "refs": [
+        "299BEB",
+        "299EA7",
+        "29A290"
+      ]
+    },
+    {
+      "base": "Serges $56 role zero, D",
+      "offset": "+$33",
+      "size": 1,
+      "meaning": "Travel countdown 16..79.",
+      "refs": [
+        "299CA1",
+        "299CAC"
+      ]
+    },
+    {
+      "base": "Serges $56 role zero, D",
+      "offset": "+$38",
+      "size": 1,
+      "meaning": "Selected position. Copied to the child.",
+      "refs": [
+        "299E9D",
+        "299CD2",
+        "299EC8"
+      ]
+    },
+    {
+      "base": "Serges $56 role zero, D",
+      "offset": "+$39",
+      "size": 1,
+      "meaning": "Five occupied bits. Reset on setup, reserved before allocation and cleared by the matching child.",
+      "refs": [
+        "299B1C",
+        "299EA3",
+        "299CD7",
+        "29A0A3",
+        "29A0B8"
+      ]
+    }
+  ],
+  "pointers": [
+    {
+      "at": "00D893",
+      "use": "00D88C",
+      "width": 2,
+      "target": "00D8DA",
+      "bank": "00",
+      "meaning": "Queue offset four. Up to 32 record addresses."
+    },
+    {
+      "at": "04B798",
+      "use": "04B797",
+      "width": 2,
+      "target": "04BBE8",
+      "bank": "04",
+      "meaning": "Nonzero takes a different path."
+    },
+    {
+      "at": "04B79F",
+      "use": "04B79C",
+      "width": 2,
+      "target": "04B7A9",
+      "bank": "04",
+      "meaning": "Main state zero of stage selector."
+    },
+    {
+      "at": "04B7AE",
+      "use": "04B7AB",
+      "width": 2,
+      "target": "04B7C0",
+      "bank": "04",
+      "meaning": "Initial match."
+    },
+    {
+      "at": "04B7B0",
+      "use": "04B7AB",
+      "width": 2,
+      "target": "04B7EB",
+      "bank": "04",
+      "meaning": "Recheck when ready."
+    },
+    {
+      "at": "04B7C5",
+      "use": "04B7C4",
+      "width": 3,
+      "target": "08DCDD",
+      "bank": "08",
+      "meaning": "Start initial selection."
+    },
+    {
+      "at": "04B7CE",
+      "use": "04B7CD",
+      "width": 3,
+      "target": "04BE69",
+      "bank": "04",
+      "meaning": "Find the first matching stage nibble."
+    },
+    {
+      "at": "04B7D7",
+      "use": "04B7D6",
+      "width": 3,
+      "target": "00DB5C",
+      "bank": "00",
+      "meaning": "No match releases the stage actor."
+    },
+    {
+      "at": "04B7E8",
+      "use": "04B7E7",
+      "width": 3,
+      "target": "00AD18",
+      "bank": "00",
+      "meaning": "Transfer to shared loader."
+    },
+    {
+      "at": "04B7F1",
+      "use": "04B7F0",
+      "width": 3,
+      "target": "04BE69",
+      "bank": "04",
+      "meaning": "Recheck stage assignment."
+    },
+    {
+      "at": "04B7FB",
+      "use": "04B7F6",
+      "width": 2,
+      "target": "04B804",
+      "bank": "04",
+      "meaning": "Doubled index two for the second matching slot."
+    },
+    {
+      "at": "04B811",
+      "use": "04B810",
+      "width": 3,
+      "target": "00DAE5",
+      "bank": "00",
+      "meaning": "$0D18 pool. Returns A8 X16."
+    },
+    {
+      "at": "08CD76",
+      "use": "08CD75",
+      "width": 2,
+      "target": "08CE4C",
+      "bank": "08",
+      "meaning": "Run horizontal pass."
+    },
+    {
+      "at": "08CD79",
+      "use": "08CD78",
+      "width": 2,
+      "target": "08CD8D",
+      "bank": "08",
+      "meaning": "Run vertical pass."
+    },
+    {
+      "at": "08D19C",
+      "use": "08D19B",
+      "width": 2,
+      "target": "08D5A9",
+      "bank": "08",
+      "meaning": "Floor result from the vertical probe."
+    },
+    {
+      "at": "08D19F",
+      "use": "08D19E",
+      "width": 2,
+      "target": "08CEA8",
+      "bank": "08",
+      "meaning": "Floor result from the vertical probe."
+    },
+    {
+      "at": "08D1A7",
+      "use": "08D1A6",
+      "width": 2,
+      "target": "08CEA8",
+      "bank": "08",
+      "meaning": "Finish the probe."
+    },
+    {
+      "at": "08D1AA",
+      "use": "08D18E",
+      "width": 2,
+      "target": "08D22A",
+      "bank": "08",
+      "meaning": "Example vertical dispatch word for tile class zero. Other terrain classes vary."
+    },
+    {
+      "at": "08D7BC",
+      "use": "08D7BB",
+      "width": 3,
+      "target": "08D865",
+      "bank": "08",
+      "meaning": "Test overlap."
+    },
+    {
+      "at": "08D7C2",
+      "use": "08D7C1",
+      "width": 2,
+      "target": "08DA9B",
+      "bank": "08",
+      "meaning": "Use only the first overlap."
+    },
+    {
+      "at": "08DAFA",
+      "use": "08DAF9",
+      "width": 3,
+      "target": "00851E",
+      "bank": "00",
+      "meaning": "Numeric damage path."
+    },
+    {
+      "at": "08DB0E",
+      "use": "08DB0D",
+      "width": 3,
+      "target": "00851E",
+      "bank": "00",
+      "meaning": "Numeric damage path."
+    },
+    {
+      "at": "08DB5E",
+      "use": "08DB5D",
+      "width": 3,
+      "target": "08E191",
+      "bank": "08",
+      "meaning": "Return the status byte."
+    },
+    {
+      "at": "08DB79",
+      "use": "08DADF",
+      "width": 2,
+      "target": "08DB7D",
+      "bank": "08",
+      "meaning": "Control $80 has masked index zero."
+    },
+    {
+      "at": "08DB9F",
+      "use": "08DB9E",
+      "width": 3,
+      "target": "00851E",
+      "bank": "00",
+      "meaning": "Column seven special response."
+    },
+    {
+      "at": "08E0C4",
+      "use": "08E0C3",
+      "width": 3,
+      "target": "00DA97",
+      "bank": "00",
+      "meaning": "Probe forty slots in the $1818 pool."
+    },
+    {
+      "at": "08E0F4",
+      "use": "08E0F3",
+      "width": 3,
+      "target": "00851E",
+      "bank": "00",
+      "meaning": "Issue a shared command independent of allocation."
+    },
+    {
+      "at": "299AE0",
+      "use": "299ADD",
+      "width": 2,
+      "target": "299AE6",
+      "bank": "29",
+      "meaning": "Serges role zero."
+    },
+    {
+      "at": "299AEB",
+      "use": "299AE8",
+      "width": 2,
+      "target": "299AF3",
+      "bank": "29",
+      "meaning": "Owner initialization."
+    },
+    {
+      "at": "299AED",
+      "use": "299AE8",
+      "width": 2,
+      "target": "299BE5",
+      "bank": "29",
+      "meaning": "Owner combat."
+    },
+    {
+      "at": "299AEF",
+      "use": "299AE8",
+      "width": 2,
+      "target": "299D7F",
+      "bank": "29",
+      "meaning": "Owner ending. This index gates the hazard."
+    },
+    {
+      "at": "299AF8",
+      "use": "299AF5",
+      "width": 2,
+      "target": "299B04",
+      "bank": "29",
+      "meaning": "Initial owner setup."
+    },
+    {
+      "at": "299B05",
+      "use": "299B04",
+      "width": 3,
+      "target": "00DA22",
+      "bank": "00",
+      "meaning": "Shared type 3 defaults select group $7C."
+    },
+    {
+      "at": "299B33",
+      "use": "299B32",
+      "width": 3,
+      "target": "04BE0B",
+      "bank": "04",
+      "meaning": "Set stage coordinates with word A and byte indexes."
+    },
+    {
+      "at": "299B3E",
+      "use": "299B3D",
+      "width": 2,
+      "target": "299E54",
+      "bank": "29",
+      "meaning": "Request a separate type 3 role."
+    },
+    {
+      "at": "299B43",
+      "use": "299B42",
+      "width": 2,
+      "target": "29A286",
+      "bank": "29",
+      "meaning": "Initialize sequence zero."
+    },
+    {
+      "at": "299B48",
+      "use": "299B47",
+      "width": 3,
+      "target": "00849D",
+      "bank": "00",
+      "meaning": "Initialize the owner."
+    },
+    {
+      "at": "299B4E",
+      "use": "299B4D",
+      "width": 3,
+      "target": "008457",
+      "bank": "00",
+      "meaning": "Tail transfer to the shared command service."
+    },
+    {
+      "at": "299BF1",
+      "use": "299BF0",
+      "width": 3,
+      "target": "08E2E5",
+      "bank": "08",
+      "meaning": "Owner action and receiver order."
+    },
+    {
+      "at": "299BF5",
+      "use": "299BF4",
+      "width": 3,
+      "target": "08CD5E",
+      "bank": "08",
+      "meaning": "Solve terrain after the action."
+    },
+    {
+      "at": "299BFB",
+      "use": "299BFA",
+      "width": 3,
+      "target": "04BCD1",
+      "bank": "04",
+      "meaning": "Owner action and receiver order."
+    },
+    {
+      "at": "299BFF",
+      "use": "299BFE",
+      "width": 3,
+      "target": "08D79A",
+      "bank": "08",
+      "meaning": "Weapon response follows the action."
+    },
+    {
+      "at": "299C12",
+      "use": "299C11",
+      "width": 3,
+      "target": "00851E",
+      "bank": "00",
+      "meaning": "Leave through the command service."
+    },
+    {
+      "at": "299C18",
+      "use": "299C17",
+      "width": 3,
+      "target": "00851E",
+      "bank": "00",
+      "meaning": "Possible interruption of the owner action."
+    },
+    {
+      "at": "299C24",
+      "use": "299C23",
+      "width": 2,
+      "target": "29A290",
+      "bank": "29",
+      "meaning": "Otherwise select six."
+    },
+    {
+      "at": "299C42",
+      "use": "299C41",
+      "width": 2,
+      "target": "29A290",
+      "bank": "29",
+      "meaning": "Set action eight if the player flag was present."
+    },
+    {
+      "at": "299C45",
+      "use": "299C44",
+      "width": 3,
+      "target": "08D752",
+      "bank": "08",
+      "meaning": "Shared contact check."
+    },
+    {
+      "at": "299C51",
+      "use": "299C50",
+      "width": 3,
+      "target": "00D859",
+      "bank": "00",
+      "meaning": "Queue owner."
+    },
+    {
+      "at": "299C54",
+      "use": "299BED",
+      "width": 2,
+      "target": "299C69",
+      "bank": "29",
+      "meaning": "Owner combat action +$00, program-bank word."
+    },
+    {
+      "at": "299C56",
+      "use": "299BED",
+      "width": 2,
+      "target": "299C7E",
+      "bank": "29",
+      "meaning": "Owner combat action +$02, program-bank word."
+    },
+    {
+      "at": "299C58",
+      "use": "299BED",
+      "width": 2,
+      "target": "299CBB",
+      "bank": "29",
+      "meaning": "Owner combat action +$04, program-bank word."
+    },
+    {
+      "at": "299C5A",
+      "use": "299BED",
+      "width": 2,
+      "target": "299CEC",
+      "bank": "29",
+      "meaning": "Owner combat action +$06, program-bank word."
+    },
+    {
+      "at": "299C5C",
+      "use": "299BED",
+      "width": 2,
+      "target": "299D07",
+      "bank": "29",
+      "meaning": "Owner combat action +$08, program-bank word."
+    },
+    {
+      "at": "299C5E",
+      "use": "299BED",
+      "width": 2,
+      "target": "299D25",
+      "bank": "29",
+      "meaning": "Owner combat action +$0A, program-bank word."
+    },
+    {
+      "at": "299C60",
+      "use": "299BED",
+      "width": 2,
+      "target": "299C62",
+      "bank": "29",
+      "meaning": "Owner combat action +$0C, program-bank word."
+    },
+    {
+      "at": "299C6C",
+      "use": "299C6B",
+      "width": 3,
+      "target": "08CB42",
+      "bank": "08",
+      "meaning": "Sample a draw."
+    },
+    {
+      "at": "299C85",
+      "use": "299C84",
+      "width": 3,
+      "target": "04BCBA",
+      "bank": "04",
+      "meaning": "Set orientation from player position."
+    },
+    {
+      "at": "299C99",
+      "use": "299C98",
+      "width": 3,
+      "target": "08CB42",
+      "bank": "08",
+      "meaning": "Draw the travel count."
+    },
+    {
+      "at": "299CAA",
+      "use": "299CA9",
+      "width": 2,
+      "target": "29A286",
+      "bank": "29",
+      "meaning": "Initialize sequence three."
+    },
+    {
+      "at": "299CB5",
+      "use": "299CB4",
+      "width": 3,
+      "target": "00D9E3",
+      "bank": "00",
+      "meaning": "Still integrate X on expiry."
+    },
+    {
+      "at": "299CB9",
+      "use": "299CB8",
+      "width": 2,
+      "target": "299E7B",
+      "bank": "29",
+      "meaning": "Test the five positions after motion."
+    },
+    {
+      "at": "299CC8",
+      "use": "299CC7",
+      "width": 2,
+      "target": "29A286",
+      "bank": "29",
+      "meaning": "Initialize group $7C sequence four."
+    },
+    {
+      "at": "299CDA",
+      "use": "299CD9",
+      "width": 2,
+      "target": "299EB4",
+      "bank": "29",
+      "meaning": "Request the $25 hazard."
+    },
+    {
+      "at": "299CE3",
+      "use": "299CE2",
+      "width": 2,
+      "target": "29A290",
+      "bank": "29",
+      "meaning": "On the end flag select travel again."
+    },
+    {
+      "at": "299CEA",
+      "use": "299CE9",
+      "width": 2,
+      "target": "29A28B",
+      "bank": "29",
+      "meaning": "Advance the owner sequence after testing both flag bits."
+    },
+    {
+      "at": "299EAA",
+      "use": "299EA9",
+      "width": 2,
+      "target": "29A290",
+      "bank": "29",
+      "meaning": "Request action four and clear the nested step."
+    },
+    {
+      "at": "299EBA",
+      "use": "299EB9",
+      "width": 3,
+      "target": "00DB1C",
+      "bank": "00",
+      "meaning": "Try the $1318 pool. Returns A8 X16."
+    },
+    {
+      "at": "299ECE",
+      "use": "299ECD",
+      "width": 3,
+      "target": "08E2C9",
+      "bank": "08",
+      "meaning": "Copy +$11 and +$18."
+    },
+    {
+      "at": "299ED8",
+      "use": "299ED7",
+      "width": 3,
+      "target": "08E2D4",
+      "bank": "08",
+      "meaning": "Copy integer X and Y only."
+    },
+    {
+      "at": "299FF9",
+      "use": "299FF6",
+      "width": 2,
+      "target": "299FFF",
+      "bank": "29",
+      "meaning": "Hazard state +$00, program-bank word."
+    },
+    {
+      "at": "299FFB",
+      "use": "299FF6",
+      "width": 2,
+      "target": "29A04B",
+      "bank": "29",
+      "meaning": "Hazard state +$02, program-bank word."
+    },
+    {
+      "at": "299FFD",
+      "use": "299FF6",
+      "width": 2,
+      "target": "29A09B",
+      "bank": "29",
+      "meaning": "Hazard state +$04, program-bank word."
+    },
+    {
+      "at": "29A004",
+      "use": "29A003",
+      "width": 2,
+      "target": "299EDE",
+      "bank": "29",
+      "meaning": "Adjust inherited flags."
+    },
+    {
+      "at": "29A03B",
+      "use": "29A03A",
+      "width": 2,
+      "target": "06D8DF",
+      "bank": "06",
+      "meaning": "Near descriptor word stored at +$20. DB $06 supplies contact and floor-test fields."
+    },
+    {
+      "at": "29A048",
+      "use": "29A047",
+      "width": 2,
+      "target": "29A286",
+      "bank": "29",
+      "meaning": "Initialize sequence ten."
+    },
+    {
+      "at": "29A05E",
+      "use": "29A05D",
+      "width": 3,
+      "target": "08D79A",
+      "bank": "08",
+      "meaning": "Run shared weapon scan after the phase."
+    },
+    {
+      "at": "29A064",
+      "use": "29A063",
+      "width": 3,
+      "target": "08D752",
+      "bank": "08",
+      "meaning": "Otherwise check player or ride contact."
+    },
+    {
+      "at": "29A06E",
+      "use": "29A06D",
+      "width": 3,
+      "target": "00D859",
+      "bank": "00",
+      "meaning": "Queue even when release was just scheduled."
+    },
+    {
+      "at": "29A071",
+      "use": "29A05A",
+      "width": 2,
+      "target": "29A077",
+      "bank": "29",
+      "meaning": "Active phase +$00, program-bank word."
+    },
+    {
+      "at": "29A073",
+      "use": "29A05A",
+      "width": 2,
+      "target": "29A08B",
+      "bank": "29",
+      "meaning": "Active phase +$02, program-bank word."
+    },
+    {
+      "at": "29A075",
+      "use": "29A05A",
+      "width": 2,
+      "target": "29A098",
+      "bank": "29",
+      "meaning": "Active phase +$04, program-bank word."
+    },
+    {
+      "at": "29A078",
+      "use": "29A077",
+      "width": 3,
+      "target": "08CD5E",
+      "bank": "08",
+      "meaning": "Refresh terrain flags."
+    },
+    {
+      "at": "29A087",
+      "use": "29A086",
+      "width": 3,
+      "target": "00D919",
+      "bank": "00",
+      "meaning": "VY decreases by $40 and Y subtracts VY. Sequence ten remains at its initial record during flight."
+    },
+    {
+      "at": "29A096",
+      "use": "29A095",
+      "width": 2,
+      "target": "29A286",
+      "bank": "29",
+      "meaning": "Initialize sequence eleven."
+    },
+    {
+      "at": "29A099",
+      "use": "29A098",
+      "width": 2,
+      "target": "29A28B",
+      "bank": "29",
+      "meaning": "All landed routes advance once. Phase four enters here directly."
+    },
+    {
+      "at": "29A09C",
+      "use": "29A09B",
+      "width": 3,
+      "target": "08E0F0",
+      "bank": "08",
+      "meaning": "Try an effect before touching the owner. This helper restores byte widths."
+    },
+    {
+      "at": "29A0BC",
+      "use": "29A0BB",
+      "width": 3,
+      "target": "00DB67",
+      "bank": "00",
+      "meaning": "Tail-call extended release with A8 X16."
+    },
+    {
+      "at": "29A287",
+      "use": "29A286",
+      "width": 3,
+      "target": "08C690",
+      "bank": "08",
+      "meaning": "Call the group resolver and preserve caller widths."
+    },
+    {
+      "at": "29A28C",
+      "use": "29A28B",
+      "width": 3,
+      "target": "08C673",
+      "bank": "08",
+      "meaning": "Shared duration and flag update."
+    },
+    {
+      "at": "2FA174",
+      "use": "08C6A5",
+      "width": 3,
+      "target": "2FBECD",
+      "bank": "2F",
+      "meaning": "Group $7C. A three-byte directory entry read as word then bank byte."
+    },
+    {
+      "at": "80D167",
+      "use": "80D166",
+      "width": 2,
+      "target": "80D1AA",
+      "bank": "80",
+      "meaning": "Call with byte registers."
+    },
+    {
+      "at": "80D18B",
+      "use": "80D18A",
+      "width": 2,
+      "target": "80D1B4",
+      "bank": "80",
+      "meaning": "Negative active bytes go directly to $D1B4 with A8 X8."
+    },
+    {
+      "at": "80D194",
+      "use": "80D193",
+      "width": 3,
+      "target": "00D859",
+      "bank": "00",
+      "meaning": "Refresh without running the controller."
+    },
+    {
+      "at": "80D1CE",
+      "use": "80D1CD",
+      "width": 2,
+      "target": "80D211",
+      "bank": "80",
+      "meaning": "Dispatch with D at this slot."
+    },
+    {
+      "at": "80FA81",
+      "use": "80D1BE",
+      "width": 2,
+      "target": "80FB51",
+      "bank": "80",
+      "meaning": "ID $25 doubled gives offset $4A at bank $80 table $FA37."
+    },
+    {
+      "at": "80FB52",
+      "use": "80FB51",
+      "width": 3,
+      "target": "299FF4",
+      "bank": "29",
+      "meaning": "Full long operand $29:9FF4."
+    },
+    {
+      "at": "80FBFA",
+      "use": "80D225",
+      "width": 2,
+      "target": "80FD68",
+      "bank": "80",
+      "meaning": "Stage type 3 ID $36 uses the roaming selector."
+    },
+    {
+      "at": "80FC3A",
+      "use": "80D225",
+      "width": 2,
+      "target": "80FE08",
+      "bank": "80",
+      "meaning": "Type 3 ID $56 uses the owner bridge."
+    },
+    {
+      "at": "80FD69",
+      "use": "80FD68",
+      "width": 3,
+      "target": "04B793",
+      "bank": "04",
+      "meaning": "Call the roaming selector for type 3 ID $36."
+    },
+    {
+      "at": "80FE09",
+      "use": "80FE08",
+      "width": 3,
+      "target": "299ADB",
+      "bank": "29",
+      "meaning": "Type 3 ID $56 reaches the owner."
+    }
+  ]
+}

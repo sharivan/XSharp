@@ -1,0 +1,1894 @@
+{
+  "id": "x3-pool-f7a8-22",
+  "game": "X3",
+  "title": "Ride Armor weapon $22 pairs two timed routines around the $0CC8 record",
+  "summary": "X3 USA, SHA-1 B226F7EC59283B05C1E276E2F433893F45027CAC. Ride Armor action $1A substates four and $0A can request weapon selector $22 through $03:9EE9. No stage event family directly indexes $F7A8. A zero variant tries once to allocate a second record, copies the selector, increments the new variant and starts its own update even if no slot is available. Both recalculate position from the same absolute coordinates. The two routes have separate counters, hold periods and bounds checks. With clean initial state and uninterrupted dispatch, primary release occurs on call 44 and secondary release on call 43, counting initialization as call one.",
+  "sources": [
+    "EnemyExtractor/RomImage.cs",
+    "docs/parity/native-dispatch/x3.md",
+    "docs/parity/native-code/x3/x3-service-018ca4.md",
+    "docs/parity/native-code/x3/x3-service-04a407.md",
+    "docs/parity/native-code/x3/x3-ride-dock.md",
+    "docs/parity/native-code/x3/x3-actor-hangerter.md"
+  ],
+  "blocks": [
+    {
+      "at": "018CA4",
+      "m": 16,
+      "x": 8,
+      "role": "Sign the offset using the orientation bit.",
+      "notes": {
+        "018CA4": "Save the caller flags.",
+        "018CA7": "A word test at +$10 uses +$11 bit six for V.",
+        "018CA9": "Clear V preserves the input word.",
+        "018CAB": "Complement and increment to negate.",
+        "018CAF": "Restore the saved status."
+      },
+      "count": 7
+    },
+    {
+      "at": "018CB0",
+      "m": 16,
+      "x": 8,
+      "role": "Negated return.",
+      "notes": {
+        "018CB0": "The caller entered with word A and byte X."
+      },
+      "count": 1
+    },
+    {
+      "at": "018CB1",
+      "m": 16,
+      "x": 8,
+      "role": "Unchanged sign.",
+      "notes": {
+        "018CB1": "Restore the original status without changing A."
+      },
+      "count": 1
+    },
+    {
+      "at": "018CB2",
+      "m": 16,
+      "x": 8,
+      "role": "Unchanged return.",
+      "notes": {
+        "018CB2": "Return the input word."
+      },
+      "count": 1
+    },
+    {
+      "at": "01C763",
+      "m": 8,
+      "x": 8,
+      "role": "Primary state jump.",
+      "notes": {
+        "01C763": "Load +$01 directly as a byte offset.",
+        "01C765": "This local jump does not double or mask the state."
+      },
+      "count": 2
+    },
+    {
+      "at": "01C772",
+      "m": 8,
+      "x": 8,
+      "role": "Set common parameters and request a partner only for variant zero.",
+      "notes": {
+        "01C774": "Use active primary state two next time.",
+        "01C778": "Set +$16 to $3D for both paths.",
+        "01C77D": "Copy the source parameter at $0CE0.",
+        "01C782": "Copy the source byte at $0CDA.",
+        "01C786": "A nonzero variant skips the allocation path.",
+        "01C78A": "Initialize sequence one for the primary variant.",
+        "01C78E": "Seed the extension counter to zero.",
+        "01C790": "Clear +$30 for this route.",
+        "01C792": "The shared allocator returns with word X on either outcome."
+      },
+      "count": 15
+    },
+    {
+      "at": "01C796",
+      "m": 8,
+      "x": 16,
+      "role": "Test the allocation result and normalize indices.",
+      "notes": {
+        "01C796": "Failure skips all writes to the candidate. There is no retry in the active state.",
+        "01C798": "Set the free status byte to one by increment.",
+        "01C79D": "Copy the current selector, here $22.",
+        "01C7A0": "Increment the destination variant, without first clearing it or assigning literal one.",
+        "01C7A3": "Use byte indices after either result."
+      },
+      "count": 6
+    },
+    {
+      "at": "01C7A5",
+      "m": 8,
+      "x": 8,
+      "role": "Start the primary path immediately.",
+      "notes": {
+        "01C7A5": "Dispatch the current +$02 on this same call."
+      },
+      "count": 1
+    },
+    {
+      "at": "01C7A7",
+      "m": 8,
+      "x": 8,
+      "role": "Initialize the nonzero variant.",
+      "notes": {
+        "01C7A9": "Choose secondary offset six.",
+        "01C7AB": "Increment +$30 in place.",
+        "01C7AF": "Initialize the second path counter at nine.",
+        "01C7B1": "Enter active processing without delay."
+      },
+      "count": 6
+    },
+    {
+      "at": "01C7B3",
+      "m": 8,
+      "x": 8,
+      "role": "Primary states four, six and eight share a restore path.",
+      "notes": {
+        "01C7B5": "Return to active primary state two.",
+        "01C7B9": "Restore +$02 from +$38.",
+        "01C7BB": "Clear +$30 before falling through."
+      },
+      "count": 5
+    },
+    {
+      "at": "01C7BD",
+      "m": 8,
+      "x": 8,
+      "role": "Refresh the orientation byte and dispatch the substate.",
+      "notes": {
+        "01C7C0": "Refresh +$11 from $0CD9 every active call.",
+        "01C7C4": "Use +$02 as a raw byte offset into the six local words."
+      },
+      "count": 4
+    },
+    {
+      "at": "01C7D3",
+      "m": 8,
+      "x": 8,
+      "role": "Extend the primary offset one step per call.",
+      "notes": {
+        "01C7D7": "Use the sign of +$39 minus seven. Starting at zero, the first seven calls increment.",
+        "01C7D9": "Each unit represents eight horizontal pixels.",
+        "01C7DB": "Skip timer setup when an increment was taken."
+      },
+      "count": 5
+    },
+    {
+      "at": "01C7DD",
+      "m": 8,
+      "x": 8,
+      "role": "Enter the primary hold and run the shared update.",
+      "notes": {
+        "01C7DD": "Advance +$02 twice to select offset two.",
+        "01C7E3": "Set $1C on the eighth call, without decrementing it here.",
+        "01C7E5": "Step the active sequence.",
+        "01C7E9": "Read the current vehicle coordinates and save the current substate.",
+        "01C7EC": "Use the narrower bounds test."
+      },
+      "count": 7
+    },
+    {
+      "at": "01C7F0",
+      "m": 8,
+      "x": 8,
+      "role": "Hold the primary extension for 28 eligible calls.",
+      "notes": {
+        "01C7F2": "A nonzero result keeps offset two.",
+        "01C7F4": "When zero is reached advance twice to offset four.",
+        "01C7F8": "Step the sequence even on the zero tick.",
+        "01C7FC": "Refresh coordinates and save the resulting substate.",
+        "01C7FF": "Tail to the ordinary bounds test."
+      },
+      "count": 7
+    },
+    {
+      "at": "01C803",
+      "m": 8,
+      "x": 8,
+      "role": "Check the primary counter before decrementing.",
+      "notes": {
+        "01C805": "A nonzero count permits another update.",
+        "01C807": "Zero at entry releases the slot without another update."
+      },
+      "count": 3
+    },
+    {
+      "at": "01C80B",
+      "m": 8,
+      "x": 8,
+      "role": "Retract and process even when the counter reaches zero.",
+      "notes": {
+        "01C80B": "Subtract one before computing position.",
+        "01C80D": "Step the sequence.",
+        "01C811": "A zero result produces the base offset on this last live update.",
+        "01C814": "The release test is on the next call."
+      },
+      "count": 4
+    },
+    {
+      "at": "01C818",
+      "m": 8,
+      "x": 8,
+      "role": "Raise the secondary counter from nine through fifteen.",
+      "notes": {
+        "01C81A": "Mask bit seven for the test only.",
+        "01C81D": "Normalize relative to nine.",
+        "01C821": "Use the sign of the comparison to six to select the hold transition.",
+        "01C823": "Increment the unmasked stored byte.",
+        "01C825": "Skip timer setup on this path."
+      },
+      "count": 8
+    },
+    {
+      "at": "01C827",
+      "m": 8,
+      "x": 8,
+      "role": "Start the secondary hold.",
+      "notes": {
+        "01C827": "Advance +$02 twice from six to eight.",
+        "01C82D": "Set the timer to $1E after the six increments.",
+        "01C82F": "Refresh the fixed offset.",
+        "01C832": "Use the wider bounds check."
+      },
+      "count": 6
+    },
+    {
+      "at": "01C836",
+      "m": 8,
+      "x": 8,
+      "role": "Hold the secondary counter for 30 eligible calls.",
+      "notes": {
+        "01C838": "Keep offset eight while the decremented result is nonzero.",
+        "01C83A": "Advance twice to $0A on the zero tick.",
+        "01C83E": "Sample the vehicle on every hold tick.",
+        "01C841": "Use the secondary bounds path."
+      },
+      "count": 6
+    },
+    {
+      "at": "01C845",
+      "m": 8,
+      "x": 8,
+      "role": "Lower the unmasked counter and test before positioning.",
+      "notes": {
+        "01C845": "Subtract one first.",
+        "01C84B": "Release immediately at nine.",
+        "01C84D": "A negative comparison result also releases.",
+        "01C84F": "Only the continuing path refreshes position.",
+        "01C852": "Use the secondary bounds path."
+      },
+      "count": 7
+    },
+    {
+      "at": "01C856",
+      "m": 8,
+      "x": 8,
+      "role": "Secondary release.",
+      "notes": {
+        "01C856": "Unlike the primary check, release occurs on the decrement reaching the threshold."
+      },
+      "count": 1
+    },
+    {
+      "at": "01C85A",
+      "m": 8,
+      "x": 8,
+      "role": "Compute the primary position with word A.",
+      "notes": {
+        "01C85A": "Widen A while keeping byte indices."
+      },
+      "count": 1
+    },
+    {
+      "at": "01C85C",
+      "m": 16,
+      "x": 8,
+      "role": "Apply the facing sign to the base and the extension.",
+      "notes": {
+        "01C85E": "Mask out the adjacent byte and multiply +$39 by eight.",
+        "01C864": "BIT on word +$10 copies bit six of +$11 into V.",
+        "01C866": "Set V keeps the extension positive. Clear V negates it.",
+        "01C86C": "Keep the signed extension in absolute scratch.",
+        "01C86F": "Begin with minus 44 pixels.",
+        "01C874": "Clear V keeps minus 44. Set V negates it.",
+        "01C87B": "Add the vehicle X coordinate.",
+        "01C87F": "Add the signed extension separately.",
+        "01C882": "The resulting X is source X plus or minus 44 plus eight times the count, with a common sign.",
+        "01C88B": "Y is source Y plus five.",
+        "01C88D": "Return to byte A."
+      },
+      "count": 25
+    },
+    {
+      "at": "01C88F",
+      "m": 8,
+      "x": 8,
+      "role": "Save the current primary substate.",
+      "notes": {
+        "01C891": "The restore states use this copy. The secondary helper does not write it."
+      },
+      "count": 3
+    },
+    {
+      "at": "01C894",
+      "m": 8,
+      "x": 8,
+      "role": "Compute the secondary position with word A.",
+      "notes": {
+        "01C894": "Widen A."
+      },
+      "count": 1
+    },
+    {
+      "at": "01C896",
+      "m": 16,
+      "x": 8,
+      "role": "Apply a fixed offset to the same source coordinates.",
+      "notes": {
+        "01C896": "Begin with minus 108.",
+        "01C899": "Negate if +$11 bit six is set.",
+        "01C8A1": "Store source X plus or minus 108.",
+        "01C8AA": "Store source Y plus six.",
+        "01C8AC": "Restore byte A."
+      },
+      "count": 10
+    },
+    {
+      "at": "01C8AE",
+      "m": 8,
+      "x": 8,
+      "role": "Secondary position return.",
+      "notes": {
+        "01C8AE": "No snapshot of +$02 is taken here."
+      },
+      "count": 1
+    },
+    {
+      "at": "02D611",
+      "m": 8,
+      "x": 8,
+      "role": "Secondary bounds entry.",
+      "notes": {
+        "02D611": "Use word coordinate arithmetic."
+      },
+      "count": 1
+    },
+    {
+      "at": "02D613",
+      "m": 16,
+      "x": 8,
+      "role": "Apply the wider unsigned bounds.",
+      "notes": {
+        "02D61A": "Bias the X difference by $60.",
+        "02D620": "Reject when the wrapped result is at least $01C0.",
+        "02D629": "Bias the Y difference by $50.",
+        "02D62F": "Accept values below $0180.",
+        "02D631": "On rejection switch to byte A."
+      },
+      "count": 15
+    },
+    {
+      "at": "02D633",
+      "m": 8,
+      "x": 8,
+      "role": "Secondary rejection.",
+      "notes": {
+        "02D633": "Clear only the flags byte. This path does not release the record."
+      },
+      "count": 2
+    },
+    {
+      "at": "02D636",
+      "m": 8,
+      "x": 8,
+      "role": "Primary bounds entry.",
+      "notes": {
+        "02D636": "Use word coordinate arithmetic."
+      },
+      "count": 1
+    },
+    {
+      "at": "02D638",
+      "m": 16,
+      "x": 8,
+      "role": "Apply the narrower unsigned bounds.",
+      "notes": {
+        "02D63F": "Bias the X difference by $20.",
+        "02D645": "Reject if the wrapped result is at least $0140.",
+        "02D64E": "Bias the Y difference by $20.",
+        "02D654": "Accept values below $0120.",
+        "02D656": "On rejection switch to byte A."
+      },
+      "count": 15
+    },
+    {
+      "at": "02D658",
+      "m": 8,
+      "x": 8,
+      "role": "Primary rejection.",
+      "notes": {
+        "02D658": "Clear only the flags byte before returning."
+      },
+      "count": 2
+    },
+    {
+      "at": "02D65B",
+      "m": 16,
+      "x": 8,
+      "role": "Bounds accepted.",
+      "notes": {
+        "02D65B": "Normalize A to a byte before flag writes."
+      },
+      "count": 1
+    },
+    {
+      "at": "02D65D",
+      "m": 8,
+      "x": 8,
+      "role": "Set flags and select the shared list handler.",
+      "notes": {
+        "02D65F": "Set +$0E to $81.",
+        "02D663": "Read the control byte inherited from $0CDA.",
+        "02D665": "Use a nonnegative byte as the raw table offset.",
+        "02D667": "A negative byte selects offset $0A.",
+        "02D669": "Both bounds paths use the same list dispatch."
+      },
+      "count": 7
+    },
+    {
+      "at": "02D67A",
+      "m": 8,
+      "x": 8,
+      "role": "Representative list handler for offset $0A or a negative control byte.",
+      "notes": {
+        "02D67F": "A full list of 32 entries suppresses insertion.",
+        "02D681": "Double the count for a word index.",
+        "02D683": "Use word A to save the slot address."
+      },
+      "count": 6
+    },
+    {
+      "at": "02D685",
+      "m": 16,
+      "x": 8,
+      "role": "Append the current direct page address.",
+      "notes": {
+        "02D686": "Store the record address in the list at $0700.",
+        "02D689": "Switch back to byte A."
+      },
+      "count": 3
+    },
+    {
+      "at": "02D68B",
+      "m": 8,
+      "x": 8,
+      "role": "Increment only after a successful append.",
+      "notes": {
+        "02D68B": "Increment the list count.",
+        "02D68E": "The direct return selector and full list condition meet here."
+      },
+      "count": 2
+    },
+    {
+      "at": "02D8C1",
+      "m": 16,
+      "x": 16,
+      "role": "Report a free weapon record.",
+      "notes": {
+        "02D8C1": "Set Z and byte A. X retains its word address."
+      },
+      "count": 1
+    },
+    {
+      "at": "02D8C3",
+      "m": 8,
+      "x": 16,
+      "role": "Slot search success return.",
+      "notes": {
+        "02D8C3": "The allocator does not clear the rest of the record."
+      },
+      "count": 1
+    },
+    {
+      "at": "02D8C4",
+      "m": 8,
+      "x": 8,
+      "role": "Start the weapon slot search.",
+      "notes": {
+        "02D8C4": "Widen both registers."
+      },
+      "count": 1
+    },
+    {
+      "at": "02D8C6",
+      "m": 16,
+      "x": 16,
+      "role": "Find a record whose first word is zero.",
+      "notes": {
+        "02D8C6": "Scan from $10D8.",
+        "02D8C9": "Read the status and the primary state together.",
+        "02D8CC": "If the word is zero, signal success with X preserved.",
+        "02D8D0": "Move by $40.",
+        "02D8D7": "Search through $12D8, stopping before $1318.",
+        "02D8D9": "On failure return to byte A only."
+      },
+      "count": 10
+    },
+    {
+      "at": "02D8DB",
+      "m": 8,
+      "x": 16,
+      "role": "Report an exhausted pool.",
+      "notes": {
+        "02D8DB": "Return one, clearing Z. X is still a word."
+      },
+      "count": 2
+    },
+    {
+      "at": "02D933",
+      "m": 8,
+      "x": 8,
+      "role": "Prepare slot release.",
+      "notes": {
+        "02D933": "Use four word clears."
+      },
+      "count": 1
+    },
+    {
+      "at": "02D935",
+      "m": 16,
+      "x": 8,
+      "role": "Release both variants through the same four writes.",
+      "notes": {
+        "02D935": "Clear status and primary state.",
+        "02D937": "Clear the substate and adjacent byte.",
+        "02D939": "Clear both flag bytes.",
+        "02D93B": "Clear the word at +$2C. Neither +$0B nor +$30 is cleared here.",
+        "02D93D": "Restore byte A."
+      },
+      "count": 5
+    },
+    {
+      "at": "02D93F",
+      "m": 8,
+      "x": 8,
+      "role": "Release return.",
+      "notes": {
+        "02D93F": "Return directly to the far bridge."
+      },
+      "count": 1
+    },
+    {
+      "at": "0393ED",
+      "m": 8,
+      "x": 8,
+      "role": "Vehicle snapshots.",
+      "notes": {
+        "0393ED": "Use word A."
+      },
+      "count": 1
+    },
+    {
+      "at": "0393EF",
+      "m": 16,
+      "x": 8,
+      "role": "Save inputs and prior position.",
+      "notes": {
+        "0393FB": "Snapshot vehicle X.",
+        "0393FF": "Snapshot vehicle Y.",
+        "039401": "Switch to byte A."
+      },
+      "count": 9
+    },
+    {
+      "at": "039403",
+      "m": 8,
+      "x": 8,
+      "role": "Vehicle primary dispatch.",
+      "notes": {
+        "039405": "Offset two selects the active controller.",
+        "039412": "Replace the top bits with the value merged from +$33 after the handler."
+      },
+      "count": 9
+    },
+    {
+      "at": "0394E8",
+      "m": 8,
+      "x": 8,
+      "role": "Vehicle action dispatch inside the active path.",
+      "notes": {
+        "0394EA": "Offset $1A of the word table reaches the producer subtable."
+      },
+      "count": 2
+    },
+    {
+      "at": "039E48",
+      "m": 8,
+      "x": 8,
+      "role": "Ride Armor substate dispatch.",
+      "notes": {
+        "039E48": "Use the current vehicle +$03 as a byte offset.",
+        "039E4A": "Offsets four and $0A enter the same weapon producer."
+      },
+      "count": 2
+    },
+    {
+      "at": "039EBF",
+      "m": 8,
+      "x": 8,
+      "role": "Prepare vehicle phase $04.",
+      "notes": {
+        "039EC1": "A nonzero +$49 bypasses setup.",
+        "039EC5": "Set phase $04.",
+        "039ECA": "Pass two for the timer lookup.",
+        "039ED8": "Step the active sequence."
+      },
+      "count": 12
+    },
+    {
+      "at": "039EDD",
+      "m": 8,
+      "x": 8,
+      "role": "Issue the request and advance the vehicle countdown under separate gates.",
+      "notes": {
+        "039EE1": "Vehicle +$0B bit one bypasses both allocation and countdown.",
+        "039EE5": "Vehicle +$0F bit six bypasses only the allocation.",
+        "039EE7": "Pass literal weapon ID $22 to the producer.",
+        "039EE9": "The helper writes a primary variant zero when a free slot exists.",
+        "039EEC": "Decrement +$4F even if the request failed or bit six skipped it.",
+        "039EEE": "A nonzero result skips the transition.",
+        "039EF2": "On zero set vehicle +$03 to six.",
+        "039EF6": "Conditionally propagate control. A remains $0E.",
+        "039EF9": "Start the selected sequence.",
+        "039EFD": "Step the sequence on all paths."
+      },
+      "count": 16
+    },
+    {
+      "at": "039F50",
+      "m": 8,
+      "x": 8,
+      "role": "Prepare vehicle phase $0A.",
+      "notes": {
+        "039F52": "A nonzero +$49 bypasses setup.",
+        "039F56": "Set phase $0A.",
+        "039F5B": "Pass two for the timer lookup.",
+        "039F69": "Step the active sequence."
+      },
+      "count": 12
+    },
+    {
+      "at": "03A267",
+      "m": 8,
+      "x": 8,
+      "role": "Optional propagation of vehicle control.",
+      "notes": {
+        "03A269": "If +$3E is nonzero, return with A unchanged.",
+        "03A26B": "Copy A to $0A53 without changing it.",
+        "03A26E": "Reset $09DB."
+      },
+      "count": 5
+    },
+    {
+      "at": "03A5D4",
+      "m": 8,
+      "x": 8,
+      "role": "Vehicle helper requests a weapon slot for the supplied ID.",
+      "notes": {
+        "03A5D4": "Save the byte selector in absolute scratch across the search.",
+        "03A5D7": "Request a free weapon record with a word X result."
+      },
+      "count": 2
+    },
+    {
+      "at": "03A5DB",
+      "m": 8,
+      "x": 16,
+      "role": "Create a primary weapon on success.",
+      "notes": {
+        "03A5DB": "Failure skips all candidate writes.",
+        "03A5DD": "Increment the free status.",
+        "03A5E3": "Restore the saved ID into weapon +$0A.",
+        "03A5E6": "Force variant zero for this first record.",
+        "03A5E9": "Restore byte X on either outcome."
+      },
+      "count": 6
+    },
+    {
+      "at": "03A5EB",
+      "m": 8,
+      "x": 8,
+      "role": "Vehicle helper return.",
+      "notes": {
+        "03A5EB": "Return to the vehicle command."
+      },
+      "count": 1
+    },
+    {
+      "at": "03A78E",
+      "m": 8,
+      "x": 8,
+      "role": "Movement and delay setup.",
+      "notes": {
+        "03A78E": "Use word A."
+      },
+      "count": 1
+    },
+    {
+      "at": "03A790",
+      "m": 16,
+      "x": 8,
+      "role": "Set signed vehicle movement.",
+      "notes": {
+        "03A790": "For Y equal to two the word at $06:B541 is $0600.",
+        "03A797": "Keep positive if V is set, else negate.",
+        "03A79D": "Write signed speed.",
+        "03A79F": "Resume byte A."
+      },
+      "count": 8
+    },
+    {
+      "at": "03A7A1",
+      "m": 8,
+      "x": 8,
+      "role": "Set the vehicle countdown.",
+      "notes": {
+        "03A7A4": "Halve Y from two to one.",
+        "03A7A6": "With DBR $06 read $30 from $06:B544.",
+        "03A7A9": "Seed +$4F for 48 eligible decrements."
+      },
+      "count": 6
+    },
+    {
+      "at": "80DA3B",
+      "m": 8,
+      "x": 8,
+      "role": "Select the fixed vehicle record.",
+      "notes": {
+        "80DA3E": "Ignore an inactive record.",
+        "80DA43": "Install $0CC8 as direct page.",
+        "80DA48": "Double the type byte. Type zero is the Ride Armor path."
+      },
+      "count": 9
+    },
+    {
+      "at": "80DA4D",
+      "m": 8,
+      "x": 8,
+      "role": "Fixed record return.",
+      "notes": {
+        "80DA4D": "Return to the caller."
+      },
+      "count": 1
+    },
+    {
+      "at": "80DA75",
+      "m": 8,
+      "x": 8,
+      "role": "Ride Armor bridge.",
+      "notes": {
+        "80DA75": "The same D base supplies the absolute references used in the weapon."
+      },
+      "count": 2
+    },
+    {
+      "at": "80DB9F",
+      "m": 8,
+      "x": 8,
+      "role": "Begin the ordinary weapon sweep.",
+      "notes": {
+        "80DB9F": "Use word A to install the initial base."
+      },
+      "count": 1
+    },
+    {
+      "at": "80DBA1",
+      "m": 16,
+      "x": 8,
+      "role": "Select the next record and normalize widths.",
+      "notes": {
+        "80DBA1": "The first record starts at $10D8.",
+        "80DBA4": "Reenter with the next base in A.",
+        "80DBA5": "Process records with byte registers."
+      },
+      "count": 3
+    },
+    {
+      "at": "80DBA7",
+      "m": 8,
+      "x": 8,
+      "role": "Run any nonzero status in the ordinary sweep.",
+      "notes": {
+        "80DBA9": "Skip dispatch for an empty record.",
+        "80DBAB": "The ordinary path snapshots coordinates before selecting the command.",
+        "80DBB1": "If $1F25 becomes nonzero, transfer to the other loop check.",
+        "80DBB3": "Clear carry before stepping the address."
+      },
+      "count": 6
+    },
+    {
+      "at": "80DBB5",
+      "m": 16,
+      "x": 8,
+      "role": "Advance an ordinary record.",
+      "notes": {
+        "80DBB6": "Use a $40-byte stride.",
+        "80DBBC": "Continue below $1318, nine possible records.",
+        "80DBBE": "Restore byte A and X."
+      },
+      "count": 5
+    },
+    {
+      "at": "80DBC0",
+      "m": 8,
+      "x": 8,
+      "role": "Ordinary sweep return.",
+      "notes": {
+        "80DBC0": "Return after the last slot."
+      },
+      "count": 1
+    },
+    {
+      "at": "80DBC1",
+      "m": 8,
+      "x": 8,
+      "role": "Begin the restricted sweep.",
+      "notes": {
+        "80DBC1": "Widen the accumulator to choose the base."
+      },
+      "count": 1
+    },
+    {
+      "at": "80DBC3",
+      "m": 16,
+      "x": 8,
+      "role": "Select a record in the same pool.",
+      "notes": {
+        "80DBC3": "Start at $10D8.",
+        "80DBC7": "Use byte registers for status tests."
+      },
+      "count": 3
+    },
+    {
+      "at": "80DBC9",
+      "m": 8,
+      "x": 8,
+      "role": "Limit full dispatch to negative statuses.",
+      "notes": {
+        "80DBCB": "Zero skips the record.",
+        "80DBCD": "Positive statuses go to the flags test.",
+        "80DBCF": "Enter after the ordinary coordinate snapshots.",
+        "80DBD2": "Skip the alternate processing path."
+      },
+      "count": 5
+    },
+    {
+      "at": "80DBD4",
+      "m": 8,
+      "x": 8,
+      "role": "Handle positive statuses and test the sweep flag.",
+      "notes": {
+        "80DBD6": "Skip the alternate call unless +$0E bit seven is set.",
+        "80DBD8": "Update bounds without running the command.",
+        "80DBDF": "A zero $1F25 transfers to the ordinary continuation.",
+        "80DBE1": "Clear carry and set word A."
+      },
+      "count": 6
+    },
+    {
+      "at": "80DBE3",
+      "m": 16,
+      "x": 8,
+      "role": "Advance in the restricted sweep.",
+      "notes": {
+        "80DBE4": "Add $40 to the current D.",
+        "80DBEA": "Continue until the base reaches $1318.",
+        "80DBEC": "Restore byte widths."
+      },
+      "count": 5
+    },
+    {
+      "at": "80DBEE",
+      "m": 8,
+      "x": 8,
+      "role": "Restricted sweep return.",
+      "notes": {
+        "80DBEE": "Return after the final record."
+      },
+      "count": 1
+    },
+    {
+      "at": "80DBEF",
+      "m": 8,
+      "x": 8,
+      "role": "Begin ordinary coordinate snapshots.",
+      "notes": {
+        "80DBEF": "Use word reads and writes."
+      },
+      "count": 1
+    },
+    {
+      "at": "80DBF1",
+      "m": 16,
+      "x": 8,
+      "role": "Save the previous position.",
+      "notes": {
+        "80DBF3": "Copy +$05 into +$22.",
+        "80DBF7": "Copy +$08 into +$24."
+      },
+      "count": 4
+    },
+    {
+      "at": "80DBF9",
+      "m": 16,
+      "x": 8,
+      "role": "Join the two dispatch paths.",
+      "notes": {
+        "80DBF9": "Both word A after snapshots and byte A from the restricted path become byte A here."
+      },
+      "count": 1
+    },
+    {
+      "at": "80DBFB",
+      "m": 8,
+      "x": 8,
+      "role": "Dispatch by local weapon ID.",
+      "notes": {
+        "80DBFD": "Clear bit seven in +$0E.",
+        "80DC01": "Double +$0A to obtain a two-byte table offset.",
+        "80DC03": "Selector $22 reads $80:F7EC. Because this is JMP the bridge RTS returns to the sweep."
+      },
+      "count": 6
+    },
+    {
+      "at": "80F894",
+      "m": 8,
+      "x": 8,
+      "role": "Weapon selector $22 bridge.",
+      "notes": {
+        "80F894": "Call the far command with the active record in D.",
+        "80F898": "Return to the sweep."
+      },
+      "count": 2
+    }
+  ],
+  "fields": [
+    {
+      "base": "Weapon record",
+      "offset": "+$00",
+      "size": 1,
+      "meaning": "Status. A successful allocation increments zero to one. Positive status is skipped by the restricted command path.",
+      "refs": [
+        "80DBA7",
+        "80DBC9",
+        "01C798",
+        "02D935",
+        "03A5DD"
+      ]
+    },
+    {
+      "base": "Weapon record",
+      "offset": "+$01",
+      "size": 1,
+      "meaning": "Primary byte offset. Zero initializes, two runs, four through eight at even intervals restore.",
+      "refs": [
+        "01C763",
+        "01C774",
+        "01C7B5",
+        "02D935"
+      ]
+    },
+    {
+      "base": "Weapon record",
+      "offset": "+$02",
+      "size": 1,
+      "meaning": "Substate offset. The primary path uses zero, two, four. The secondary path uses six, eight, ten.",
+      "refs": [
+        "01C7A9",
+        "01C7B9",
+        "01C7C2",
+        "01C7DD",
+        "01C7F4",
+        "01C827",
+        "01C83A",
+        "02D937"
+      ]
+    },
+    {
+      "base": "Weapon record",
+      "offset": "+$05",
+      "size": 2,
+      "meaning": "Current X recalculated from $0CCD each live update.",
+      "refs": [
+        "80DBF1",
+        "01C882",
+        "01C8A1",
+        "02D614",
+        "02D639"
+      ]
+    },
+    {
+      "base": "Weapon record",
+      "offset": "+$08",
+      "size": 2,
+      "meaning": "Current Y recalculated from $0CD0, adding five on the primary path and six on the secondary path.",
+      "refs": [
+        "80DBF5",
+        "01C88B",
+        "01C8AA",
+        "02D623",
+        "02D648"
+      ]
+    },
+    {
+      "base": "Weapon record",
+      "offset": "+$0A",
+      "size": 1,
+      "meaning": "Local ID. The primary passes its own $22 to the allocated slot.",
+      "refs": [
+        "80DBFF",
+        "01C79B",
+        "01C79D",
+        "03A5E3"
+      ]
+    },
+    {
+      "base": "Weapon record",
+      "offset": "+$0B",
+      "size": 1,
+      "meaning": "Variant. Zero requests a partner, any other value chooses the secondary path. Allocation increments the prior byte.",
+      "refs": [
+        "01C784",
+        "01C7A0",
+        "03A5E6"
+      ]
+    },
+    {
+      "base": "Weapon record",
+      "offset": "+$0E",
+      "size": 1,
+      "meaning": "Flags cleared when out of bounds and set to $81 on acceptance. The sweep also examines and clears bit seven.",
+      "refs": [
+        "80DBD4",
+        "80DBFD",
+        "02D633",
+        "02D658",
+        "02D65F"
+      ]
+    },
+    {
+      "base": "Weapon record",
+      "offset": "+$11",
+      "size": 1,
+      "meaning": "Current orientation. Bit six sets V on a 16-bit BIT at +$10 and chooses positive X offsets.",
+      "refs": [
+        "01C7C0",
+        "01C864",
+        "01C872",
+        "018CA7"
+      ]
+    },
+    {
+      "base": "Weapon record",
+      "offset": "+$12",
+      "size": 1,
+      "meaning": "List selector copied during initialization. Negative values select the $0A entry.",
+      "refs": [
+        "01C782",
+        "02D663",
+        "02D667"
+      ]
+    },
+    {
+      "base": "Weapon record",
+      "offset": "+$16",
+      "size": 1,
+      "meaning": "Initialization parameter set to $3D.",
+      "refs": [
+        "01C778"
+      ]
+    },
+    {
+      "base": "Weapon record",
+      "offset": "+$17",
+      "size": 1,
+      "meaning": "Secondary counter seeded at nine. Its ascending comparison masks bit seven, while descent tests the raw decremented byte.",
+      "refs": [
+        "01C7AF",
+        "01C818",
+        "01C823",
+        "01C845",
+        "01C847"
+      ]
+    },
+    {
+      "base": "Weapon record",
+      "offset": "+$18",
+      "size": 1,
+      "meaning": "Parameter copied from the fixed record at initialization.",
+      "refs": [
+        "01C77D"
+      ]
+    },
+    {
+      "base": "Weapon record",
+      "offset": "+$22",
+      "size": 2,
+      "meaning": "Previous X copied on ordinary command dispatch.",
+      "refs": [
+        "80DBF3"
+      ]
+    },
+    {
+      "base": "Weapon record",
+      "offset": "+$24",
+      "size": 2,
+      "meaning": "Previous Y copied on ordinary command dispatch.",
+      "refs": [
+        "80DBF7"
+      ]
+    },
+    {
+      "base": "Weapon record",
+      "offset": "+$2C",
+      "size": 2,
+      "meaning": "Additional word cleared on release.",
+      "refs": [
+        "02D93B"
+      ]
+    },
+    {
+      "base": "Weapon record",
+      "offset": "+$30",
+      "size": 1,
+      "meaning": "Zeroed by primary initialization and restore, incremented by secondary initialization.",
+      "refs": [
+        "01C790",
+        "01C7AB",
+        "01C7BB"
+      ]
+    },
+    {
+      "base": "Weapon record",
+      "offset": "+$37",
+      "size": 1,
+      "meaning": "Hold counter. The primary interval is $1C eligible calls, the secondary interval $1E.",
+      "refs": [
+        "01C7E3",
+        "01C7F0",
+        "01C82D",
+        "01C836"
+      ]
+    },
+    {
+      "base": "Weapon record",
+      "offset": "+$38",
+      "size": 1,
+      "meaning": "Saved primary substate restored by primary offsets four, six or eight.",
+      "refs": [
+        "01C7B7",
+        "01C891"
+      ]
+    },
+    {
+      "base": "Weapon record",
+      "offset": "+$39",
+      "size": 1,
+      "meaning": "Unsigned primary extension count, normally zero through seven.",
+      "refs": [
+        "01C78E",
+        "01C7D3",
+        "01C7D9",
+        "01C803",
+        "01C80B",
+        "01C85C"
+      ]
+    },
+    {
+      "base": "Vehicle at $0CC8",
+      "offset": "+$05",
+      "size": 2,
+      "meaning": "Absolute $0CCD supplies X for both variants.",
+      "refs": [
+        "01C87B",
+        "01C89E"
+      ]
+    },
+    {
+      "base": "Vehicle at $0CC8",
+      "offset": "+$08",
+      "size": 2,
+      "meaning": "Absolute $0CD0 supplies Y for both variants.",
+      "refs": [
+        "01C888",
+        "01C8A7"
+      ]
+    },
+    {
+      "base": "Vehicle at $0CC8",
+      "offset": "+$11",
+      "size": 1,
+      "meaning": "Absolute $0CD9 supplies the orientation on every active call.",
+      "refs": [
+        "01C7BD"
+      ]
+    },
+    {
+      "base": "Vehicle at $0CC8",
+      "offset": "+$12",
+      "size": 1,
+      "meaning": "Absolute $0CDA supplies the initial list selector.",
+      "refs": [
+        "01C77F"
+      ]
+    },
+    {
+      "base": "Vehicle at $0CC8",
+      "offset": "+$18",
+      "size": 1,
+      "meaning": "Absolute $0CE0 supplies the initial parameter.",
+      "refs": [
+        "01C77A"
+      ]
+    },
+    {
+      "base": "Absolute",
+      "offset": "$0000",
+      "size": 2,
+      "meaning": "Signed extension scratch in the primary positioning path.",
+      "refs": [
+        "01C86C",
+        "01C87F"
+      ]
+    },
+    {
+      "base": "Absolute",
+      "offset": "$1F25",
+      "size": 1,
+      "meaning": "A nonzero value selects the restricted sweep continuation for the next record.",
+      "refs": [
+        "80DBAE",
+        "80DBDC"
+      ]
+    },
+    {
+      "base": "Absolute",
+      "offset": "$0000",
+      "size": 1,
+      "meaning": "Separate use by the vehicle helper to preserve ID $22 during the initial slot search.",
+      "refs": [
+        "03A5D4",
+        "03A5E0"
+      ]
+    },
+    {
+      "base": "Vehicle at $0CC8",
+      "offset": "+$03",
+      "size": 1,
+      "meaning": "Vehicle substate four and $0A share the weapon producer. Countdown expiry sets six.",
+      "refs": [
+        "039E48",
+        "039EF2"
+      ]
+    },
+    {
+      "base": "Vehicle at $0CC8",
+      "offset": "+$0B",
+      "size": 1,
+      "meaning": "Bit one gates both weapon allocation and the countdown.",
+      "refs": [
+        "039EDD",
+        "039EDF",
+        "039EE1"
+      ]
+    },
+    {
+      "base": "Vehicle at $0CC8",
+      "offset": "+$0F",
+      "size": 1,
+      "meaning": "Bit six suppresses the request but still permits the countdown.",
+      "refs": [
+        "039EE3",
+        "039EE5"
+      ]
+    },
+    {
+      "base": "Vehicle at $0CC8",
+      "offset": "+$4F",
+      "size": 1,
+      "meaning": "Producer countdown. Zero after decrement advances the substate.",
+      "refs": [
+        "039EEC",
+        "039EEE",
+        "03A7A9"
+      ]
+    },
+    {
+      "base": "Vehicle at $0CC8",
+      "offset": "+$02",
+      "size": 1,
+      "meaning": "Action offset $1A reaches the producer subtable.",
+      "refs": [
+        "0394E8",
+        "0394EA"
+      ]
+    },
+    {
+      "base": "Vehicle at $0CC8",
+      "offset": "+$49",
+      "size": 1,
+      "meaning": "Zero admits the setup for either producer substate.",
+      "refs": [
+        "039EBF",
+        "039F50"
+      ]
+    },
+    {
+      "base": "ROM bank $06",
+      "offset": "$B544",
+      "size": 1,
+      "meaning": "With Y initially two, the timer lookup uses index one for both producer phases.",
+      "refs": [
+        "039ECA",
+        "039F5B",
+        "03A7A6"
+      ]
+    }
+  ],
+  "pointers": [
+    {
+      "at": "01C768",
+      "width": 2,
+      "bank": "01",
+      "target": "01C772",
+      "use": "01C765",
+      "meaning": "Zero initializes the variant."
+    },
+    {
+      "at": "01C76A",
+      "width": 2,
+      "bank": "01",
+      "target": "01C7BD",
+      "use": "01C765",
+      "meaning": "Two dispatches active behavior."
+    },
+    {
+      "at": "01C76C",
+      "width": 2,
+      "bank": "01",
+      "target": "01C7B3",
+      "use": "01C765",
+      "meaning": "Four restores the saved substate."
+    },
+    {
+      "at": "01C76E",
+      "width": 2,
+      "bank": "01",
+      "target": "01C7B3",
+      "use": "01C765",
+      "meaning": "Six aliases the restore entry."
+    },
+    {
+      "at": "01C770",
+      "width": 2,
+      "bank": "01",
+      "target": "01C7B3",
+      "use": "01C765",
+      "meaning": "Eight also aliases the restore entry."
+    },
+    {
+      "at": "01C78B",
+      "width": 3,
+      "bank": "04",
+      "target": "04B967",
+      "use": "01C78A",
+      "meaning": "Prepare the initial sequence of the zero variant."
+    },
+    {
+      "at": "01C793",
+      "width": 3,
+      "bank": "02",
+      "target": "02D8C4",
+      "use": "01C792",
+      "meaning": "Request another record in the same weapon pool."
+    },
+    {
+      "at": "01C7C7",
+      "width": 2,
+      "bank": "01",
+      "target": "01C7D3",
+      "use": "01C7C4",
+      "meaning": "Zero extends the primary offset."
+    },
+    {
+      "at": "01C7C9",
+      "width": 2,
+      "bank": "01",
+      "target": "01C7F0",
+      "use": "01C7C4",
+      "meaning": "Two holds the primary offset."
+    },
+    {
+      "at": "01C7CB",
+      "width": 2,
+      "bank": "01",
+      "target": "01C803",
+      "use": "01C7C4",
+      "meaning": "Four retracts the primary offset."
+    },
+    {
+      "at": "01C7CD",
+      "width": 2,
+      "bank": "01",
+      "target": "01C818",
+      "use": "01C7C4",
+      "meaning": "Six raises the secondary counter."
+    },
+    {
+      "at": "01C7CF",
+      "width": 2,
+      "bank": "01",
+      "target": "01C836",
+      "use": "01C7C4",
+      "meaning": "Eight holds the secondary counter."
+    },
+    {
+      "at": "01C7D1",
+      "width": 2,
+      "bank": "01",
+      "target": "01C845",
+      "use": "01C7C4",
+      "meaning": "$0A lowers the secondary counter."
+    },
+    {
+      "at": "01C7E6",
+      "width": 3,
+      "bank": "04",
+      "target": "04B94A",
+      "use": "01C7E5",
+      "meaning": "Step the primary sequence."
+    },
+    {
+      "at": "01C7EA",
+      "width": 2,
+      "bank": "01",
+      "target": "01C85A",
+      "use": "01C7E9",
+      "meaning": "Compute primary position and snapshot the substate."
+    },
+    {
+      "at": "01C7ED",
+      "width": 3,
+      "bank": "02",
+      "target": "02D636",
+      "use": "01C7EC",
+      "meaning": "Check primary bounds."
+    },
+    {
+      "at": "01C7F9",
+      "width": 3,
+      "bank": "04",
+      "target": "04B94A",
+      "use": "01C7F8",
+      "meaning": "Step the primary sequence."
+    },
+    {
+      "at": "01C7FD",
+      "width": 2,
+      "bank": "01",
+      "target": "01C85A",
+      "use": "01C7FC",
+      "meaning": "Compute primary position and snapshot the substate."
+    },
+    {
+      "at": "01C800",
+      "width": 3,
+      "bank": "02",
+      "target": "02D636",
+      "use": "01C7FF",
+      "meaning": "Check primary bounds."
+    },
+    {
+      "at": "01C808",
+      "width": 3,
+      "bank": "02",
+      "target": "02D933",
+      "use": "01C807",
+      "meaning": "Release after retraction."
+    },
+    {
+      "at": "01C80E",
+      "width": 3,
+      "bank": "04",
+      "target": "04B94A",
+      "use": "01C80D",
+      "meaning": "Step the primary sequence."
+    },
+    {
+      "at": "01C812",
+      "width": 2,
+      "bank": "01",
+      "target": "01C85A",
+      "use": "01C811",
+      "meaning": "Compute primary position and snapshot the substate."
+    },
+    {
+      "at": "01C815",
+      "width": 3,
+      "bank": "02",
+      "target": "02D636",
+      "use": "01C814",
+      "meaning": "Check primary bounds."
+    },
+    {
+      "at": "01C830",
+      "width": 2,
+      "bank": "01",
+      "target": "01C894",
+      "use": "01C82F",
+      "meaning": "Compute fixed secondary position."
+    },
+    {
+      "at": "01C833",
+      "width": 3,
+      "bank": "02",
+      "target": "02D611",
+      "use": "01C832",
+      "meaning": "Check the wider secondary bounds."
+    },
+    {
+      "at": "01C83F",
+      "width": 2,
+      "bank": "01",
+      "target": "01C894",
+      "use": "01C83E",
+      "meaning": "Compute fixed secondary position."
+    },
+    {
+      "at": "01C842",
+      "width": 3,
+      "bank": "02",
+      "target": "02D611",
+      "use": "01C841",
+      "meaning": "Check the wider secondary bounds."
+    },
+    {
+      "at": "01C850",
+      "width": 2,
+      "bank": "01",
+      "target": "01C894",
+      "use": "01C84F",
+      "meaning": "Compute fixed secondary position."
+    },
+    {
+      "at": "01C853",
+      "width": 3,
+      "bank": "02",
+      "target": "02D611",
+      "use": "01C852",
+      "meaning": "Check the wider secondary bounds."
+    },
+    {
+      "at": "01C857",
+      "width": 3,
+      "bank": "02",
+      "target": "02D933",
+      "use": "01C856",
+      "meaning": "Release the secondary slot."
+    },
+    {
+      "at": "01C89A",
+      "width": 3,
+      "bank": "01",
+      "target": "018CA4",
+      "use": "01C899",
+      "meaning": "Conditional sign change for the secondary X offset."
+    },
+    {
+      "at": "02D66C",
+      "width": 2,
+      "bank": "02",
+      "target": "02D68F",
+      "use": "02D669",
+      "meaning": "Offset zero uses counter $00E9 and list $0740."
+    },
+    {
+      "at": "02D66E",
+      "width": 2,
+      "bank": "02",
+      "target": "02D6A4",
+      "use": "02D669",
+      "meaning": "Offset two uses counter $00EA and list $0780."
+    },
+    {
+      "at": "02D670",
+      "width": 2,
+      "bank": "02",
+      "target": "02D6B9",
+      "use": "02D669",
+      "meaning": "Offset four uses counter $00EB and list $07C0."
+    },
+    {
+      "at": "02D672",
+      "width": 2,
+      "bank": "02",
+      "target": "02D6CE",
+      "use": "02D669",
+      "meaning": "Offset six uses counter $00EC and list $0800."
+    },
+    {
+      "at": "02D674",
+      "width": 2,
+      "bank": "02",
+      "target": "02D6E3",
+      "use": "02D669",
+      "meaning": "Offset eight uses counter $00ED and list $0840."
+    },
+    {
+      "at": "02D676",
+      "width": 2,
+      "bank": "02",
+      "target": "02D67A",
+      "use": "02D669",
+      "meaning": "Offset $0A and negative inputs use counter $00E8 and list $0700."
+    },
+    {
+      "at": "02D678",
+      "width": 2,
+      "bank": "02",
+      "target": "02D68E",
+      "use": "02D669",
+      "meaning": "Offset $0C returns directly."
+    },
+    {
+      "at": "039417",
+      "width": 2,
+      "bank": "03",
+      "target": "03946F",
+      "use": "039405",
+      "meaning": "Active controller containing the action call at $03:94EA."
+    },
+    {
+      "at": "039530",
+      "width": 2,
+      "bank": "03",
+      "target": "039E48",
+      "use": "0394EA",
+      "meaning": "Active vehicle action $1A."
+    },
+    {
+      "at": "039E4D",
+      "width": 2,
+      "bank": "03",
+      "target": "039E59",
+      "use": "039E4A",
+      "meaning": "Offset zero."
+    },
+    {
+      "at": "039E4F",
+      "width": 2,
+      "bank": "03",
+      "target": "039E6F",
+      "use": "039E4A",
+      "meaning": "Offset two."
+    },
+    {
+      "at": "039E51",
+      "width": 2,
+      "bank": "03",
+      "target": "039EDD",
+      "use": "039E4A",
+      "meaning": "Offset four requests weapon $22."
+    },
+    {
+      "at": "039E53",
+      "width": 2,
+      "bank": "03",
+      "target": "039F02",
+      "use": "039E4A",
+      "meaning": "Offset six follows the countdown."
+    },
+    {
+      "at": "039E55",
+      "width": 2,
+      "bank": "03",
+      "target": "039F10",
+      "use": "039E4A",
+      "meaning": "Offset eight."
+    },
+    {
+      "at": "039E57",
+      "width": 2,
+      "bank": "03",
+      "target": "039EDD",
+      "use": "039E4A",
+      "meaning": "Offset $0A aliases the producer."
+    },
+    {
+      "at": "039EC8",
+      "width": 2,
+      "bank": "03",
+      "target": "03A67C",
+      "use": "039EC7",
+      "meaning": "Prepare the vehicle."
+    },
+    {
+      "at": "039ECD",
+      "width": 2,
+      "bank": "03",
+      "target": "03A78E",
+      "use": "039ECC",
+      "meaning": "Seed the countdown."
+    },
+    {
+      "at": "039ED2",
+      "width": 2,
+      "bank": "03",
+      "target": "03A267",
+      "use": "039ED1",
+      "meaning": "Apply vehicle control."
+    },
+    {
+      "at": "039ED5",
+      "width": 3,
+      "bank": "04",
+      "target": "04B967",
+      "use": "039ED4",
+      "meaning": "Set sequence $0D."
+    },
+    {
+      "at": "039ED9",
+      "width": 3,
+      "bank": "04",
+      "target": "04B94A",
+      "use": "039ED8",
+      "meaning": "Step vehicle sequence."
+    },
+    {
+      "at": "039EEA",
+      "width": 2,
+      "bank": "03",
+      "target": "03A5D4",
+      "use": "039EE9",
+      "meaning": "Request a primary weapon $22 with zero variant."
+    },
+    {
+      "at": "039EF7",
+      "width": 2,
+      "bank": "03",
+      "target": "03A267",
+      "use": "039EF6",
+      "meaning": "Vehicle sequence selection."
+    },
+    {
+      "at": "039EFA",
+      "width": 3,
+      "bank": "04",
+      "target": "04B967",
+      "use": "039EF9",
+      "meaning": "Vehicle sequence start."
+    },
+    {
+      "at": "039EFE",
+      "width": 3,
+      "bank": "04",
+      "target": "04B94A",
+      "use": "039EFD",
+      "meaning": "Vehicle sequence update."
+    },
+    {
+      "at": "039F59",
+      "width": 2,
+      "bank": "03",
+      "target": "03A67C",
+      "use": "039F58",
+      "meaning": "Prepare the vehicle."
+    },
+    {
+      "at": "039F5E",
+      "width": 2,
+      "bank": "03",
+      "target": "03A78E",
+      "use": "039F5D",
+      "meaning": "Seed the countdown."
+    },
+    {
+      "at": "039F63",
+      "width": 2,
+      "bank": "03",
+      "target": "03A267",
+      "use": "039F62",
+      "meaning": "Apply vehicle control."
+    },
+    {
+      "at": "039F66",
+      "width": 3,
+      "bank": "04",
+      "target": "04B967",
+      "use": "039F65",
+      "meaning": "Set sequence $0D."
+    },
+    {
+      "at": "039F6A",
+      "width": 3,
+      "bank": "04",
+      "target": "04B94A",
+      "use": "039F69",
+      "meaning": "Step vehicle sequence."
+    },
+    {
+      "at": "03A5D8",
+      "width": 3,
+      "bank": "02",
+      "target": "02D8C4",
+      "use": "03A5D7",
+      "meaning": "Same allocator as the partner request."
+    },
+    {
+      "at": "80DA71",
+      "width": 2,
+      "bank": "80",
+      "target": "80DA75",
+      "use": "80DA48",
+      "meaning": "Type zero enters Ride Armor."
+    },
+    {
+      "at": "80DA76",
+      "width": 3,
+      "bank": "03",
+      "target": "0393ED",
+      "use": "80DA75",
+      "meaning": "Ride Armor controller entry."
+    },
+    {
+      "at": "80DBAC",
+      "width": 2,
+      "bank": "80",
+      "target": "80DBEF",
+      "use": "80DBAB",
+      "meaning": "Ordinary path enters before the snapshots."
+    },
+    {
+      "at": "80DBD0",
+      "width": 2,
+      "bank": "80",
+      "target": "80DBF9",
+      "use": "80DBCF",
+      "meaning": "Restricted full dispatch bypasses the coordinate snapshot."
+    },
+    {
+      "at": "80DBD9",
+      "width": 3,
+      "bank": "02",
+      "target": "02D636",
+      "use": "80DBD8",
+      "meaning": "Conditional ordinary bounds processing without command execution."
+    },
+    {
+      "at": "80F7EC",
+      "width": 2,
+      "bank": "80",
+      "target": "80F894",
+      "use": "80DC03",
+      "meaning": "Word at $F7A8 + $44 selects the weapon bridge."
+    },
+    {
+      "at": "80F895",
+      "width": 3,
+      "bank": "01",
+      "target": "01C763",
+      "use": "80F894",
+      "meaning": "Three-byte entry operand."
+    }
+  ],
+  "gaps": [
+    "Timing assumes normal starting bytes with no outside state writes, no restore dispatches and one eligible update per count. A partner in a later slot may run in the same sweep, while an earlier slot has already been visited. The allocation test and release helper do not guarantee a zero partner variant before the increment.",
+    "The code treats primary and secondary states as raw offsets without local bounds checks. The reviewed list selectors apply to the seven demonstrated entries. The source of each possible restore request and the full set of inherited vehicle parameters are outside this trace.",
+    "These are static control paths. Neither a live encounter nor parity with a managed implementation is established.",
+    "Only the vehicle path to the producer is included. The complete input sequence reaching action $1A and the timing of its flag gates are unverified. Vehicle lookup values assume the usual data bank $06."
+  ]
+}

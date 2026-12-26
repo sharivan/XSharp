@@ -1,0 +1,1315 @@
+{
+  "id": "x3-pool-f7a8-23",
+  "game": "X3",
+  "title": "Hawk Ride Armor missile pair and termination effects",
+  "summary": "X3 USA, SHA-1 b226f7ec59283b05c1e276e2f433893f45027cac. This weapon directory has no direct stage-placement family. The $0CC8 vehicle record supplies a dynamic producer. Model two selects Hawk ID $23 from $06:B545, while model three selects Frog ID $24. The ordinary and negative restricted paths converge at $80:DBF9. The word at $80:F7EE selects $80:F899, whose long call enters $01:C8AF. Program bank $01 supplies five phase words. Short data reads assume DBR $06, consistent with $80:8038. The six-shot gate tests the existing count once. With five counted shots and two available slots the emitter can reach seven. One free slot admits only parameter one. Failure after admission still leaves the vehicle action selected. An unused slot is a zero word, not simply a zero first byte. The direction bit is copied at allocation. Integer launch coordinates come from the vehicle when the weapon first dispatches. Facing bit six clear produces offsets -6 then -48 and velocity -6 pixels per movement call. Setting the bit gives +6 then +48 and velocity +6. Both begin at vehicle Y plus two. The separate launch effect starts eight pixels behind the shot. Creation leaves the shot's packed fraction bytes intact. Flight tests the previous visibility before integrating X, so crossing outside camera-relative X [-32,288) or Y [-32,256) publishes a zero flag and the next eligible call retires the shot. Queue saturation alone does not clear the visible flag. No local lifetime countdown or Y integrator was found. The offscreen exit, phase-four effect at the current position and phase-six/eight contact effect at saved coordinates all debit the shared counter once. The latter two still debit on failed effect allocation. XSharp's Hawk branch agrees on ID, launch order and offsets, constant horizontal velocity, the one-time count gate, box and launch effect displacement. Its launcher counts active entities associated with the chassis. This is a different representation from the native vehicle byte.",
+  "blocks": [
+    {
+      "at": "80F899",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Call the controller through its bank $80 bridge.",
+      "notes": {
+        "80F899": "The long operand selects $01:C8AF with D pointing at the selected slot.",
+        "80F89D": "Return to the pool sweep."
+      }
+    },
+    {
+      "at": "01C8AF",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Dispatch by an existing primary state offset.",
+      "notes": {
+        "01C8AF": "Read the byte at +$01. The dispatcher does not double or clamp the state here.",
+        "01C8B1": "The five words are local to program bank $01. The final two share a destination."
+      }
+    },
+    {
+      "at": "01C8BE",
+      "count": 33,
+      "m": 8,
+      "x": 8,
+      "role": "Initialize from the vehicle and the producer's parameter.",
+      "notes": {
+        "01C8C0": "Set phase two for the next eligible update.",
+        "01C8C4": "Set the presentation group to $3D.",
+        "01C8C9": "Copy vehicle +$18.",
+        "01C8CB": "Select presentation queue offset zero.",
+        "01C8CF": "Initialize sequence three.",
+        "01C8D3": "Clear +$30 before publishing the collision record.",
+        "01C8DA": "Install the word $BBEA.",
+        "01C8E3": "Set integer Y to vehicle Y plus two pixels.",
+        "01C8E7": "Use only the low byte at +$0B. The adjacent byte is discarded.",
+        "01C8EB": "X8 truncates the doubled parameter to a byte.",
+        "01C8EC": "Read a horizontal offset from the adjacent word table.",
+        "01C8EF": "Transform the offset using the facing helper.",
+        "01C8F7": "Write integer X relative to the vehicle.",
+        "01C8FC": "Apply the same transform to the constant $FA00.",
+        "01C900": "Write the resulting horizontal velocity word.",
+        "01C902": "Zero both bytes at +$1E.",
+        "01C907": "Issue request $51 before the allocation attempt.",
+        "01C90B": "Restore byte A."
+      }
+    },
+    {
+      "at": "01C90D",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Attempt to create a separate effect without blocking the shot.",
+      "notes": {
+        "01C90D": "Search the $1818 small-record pool. This returns X16, independent of the current weapon direct page."
+      }
+    },
+    {
+      "at": "01C911",
+      "count": 25,
+      "m": 8,
+      "x": 16,
+      "role": "Receive the wide-index allocation result and place the launch effect.",
+      "notes": {
+        "01C911": "Failure skips all effect stores and still takes the shot's presentation tail.",
+        "01C913": "A successful empty slot becomes active.",
+        "01C918": "Write ID $10 into the separate effect namespace.",
+        "01C91D": "Write parameter $0D.",
+        "01C922": "Set its secondary field to $10. No primary phase is written here.",
+        "01C927": "Pass only parent bits four, five and six.",
+        "01C92C": "Clear the effect attribute byte.",
+        "01C934": "Transform eight using the current weapon facing.",
+        "01C93B": "The effect begins at shot X plus the signed offset.",
+        "01C940": "Copy the shot's integer Y.",
+        "01C943": "Set the effect's horizontal velocity to zero.",
+        "01C949": "Set the effect's vertical velocity word to $0100.",
+        "01C94C": "Restore M8, also on allocation failure.",
+        "01C94E": "The first shot update ends with presentation. The position step occurs only on a later eligible call."
+      }
+    },
+    {
+      "at": "01C952",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "Consume the previous visibility result before advancing.",
+      "notes": {
+        "01C952": "Read the presentation byte after the scheduler's high-bit clear.",
+        "01C954": "Any remaining bit allows the active path.",
+        "01C956": "A zero result decrements the shared shot count as a byte.",
+        "01C959": "Direct retirement without either extra termination helper."
+      }
+    },
+    {
+      "at": "01C95D",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Advance a surviving shot and publish the next visibility result.",
+      "notes": {
+        "01C95D": "Call the common position helper.",
+        "01C961": "Advance the current sequence.",
+        "01C965": "Run presentation after the position update."
+      }
+    },
+    {
+      "at": "01C969",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Apply the phase-four termination helper.",
+      "notes": {
+        "01C969": "This branch differs from the two other explicit termination states.",
+        "01C96D": "Jump to the single shared decrement."
+      }
+    },
+    {
+      "at": "01C96F",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Apply the common phase-six or phase-eight helper and retire.",
+      "notes": {
+        "01C96F": "Both table entries enter this call.",
+        "01C973": "Debit one shot. The phase-four branch joins here.",
+        "01C976": "Clear the weapon record and return through the bridge."
+      }
+    },
+    {
+      "at": "80DB9F",
+      "count": 16,
+      "m": 8,
+      "x": 8,
+      "role": "Sweep nine 64-byte weapon records and save positions on the ordinary path.",
+      "notes": {
+        "80DBA1": "Begin at $10D8.",
+        "80DBA4": "Set D from the current slot address.",
+        "80DBA5": "Establish M8 and X8 for the activity test and dispatch.",
+        "80DBA9": "Skip records with a zero first byte.",
+        "80DBAB": "Call the snapshot path before weapon lookup.",
+        "80DBAE": "Recheck the pool mode after this slot.",
+        "80DBB1": "A changed flag can switch the remaining loop to restricted processing.",
+        "80DBB6": "Advance by $40.",
+        "80DBBC": "Stop before $1318."
+      }
+    },
+    {
+      "at": "80DBC1",
+      "count": 9,
+      "m": 8,
+      "x": 8,
+      "role": "Restricted pass admits only active records with bit seven set.",
+      "notes": {
+        "80DBC7": "Process each record in byte widths.",
+        "80DBCB": "Skip inactive records.",
+        "80DBCD": "Positive activity bypasses the state machine.",
+        "80DBCF": "Negative activity skips the normal position snapshot.",
+        "80DBD2": "Continue at the mode check."
+      }
+    },
+    {
+      "at": "80DBD4",
+      "count": 12,
+      "m": 8,
+      "x": 8,
+      "role": "Present positive restricted records conditionally and recheck the sweep mode.",
+      "notes": {
+        "80DBD6": "Without bit seven of +$0E skip the presentation call.",
+        "80DBD8": "The record can receive visibility work without a motion step.",
+        "80DBDF": "A cleared mode flag returns to the ordinary stride path.",
+        "80DBE4": "Advance within the same pool."
+      }
+    },
+    {
+      "at": "80DBEF",
+      "count": 12,
+      "m": 8,
+      "x": 8,
+      "role": "Snapshot the previous position and use the bank $80 weapon directory.",
+      "notes": {
+        "80DBF3": "Save the integer X before the controller runs.",
+        "80DBF7": "Save the integer Y.",
+        "80DBF9": "The negative restricted path joins at the width change.",
+        "80DBFD": "Clear bit seven without erasing the lower seven bits used by the phase-two check.",
+        "80DBFF": "Read the weapon ID.",
+        "80DC01": "Double $23 to byte offset $46.",
+        "80DC03": "Jump via $80:F7A8 + $46. The bridge's RTS consumes the sweep's JSR."
+      }
+    },
+    {
+      "at": "018CA4",
+      "count": 7,
+      "m": 16,
+      "x": 8,
+      "role": "Transform a signed 16-bit value by the facing flag.",
+      "notes": {
+        "018CA4": "Save status, including the current index width.",
+        "018CA7": "M16 makes V reflect bit six of +$11 through the word at +$10.",
+        "018CA9": "If clear return the original word.",
+        "018CAB": "If set complement and increment for a 16-bit negation.",
+        "018CAF": "Restore the caller's flags. No X register is modified."
+      }
+    },
+    {
+      "at": "02D7F3",
+      "count": 12,
+      "m": 8,
+      "x": 8,
+      "role": "Integrate horizontal speed alone, carrying across the packed coordinate.",
+      "notes": {
+        "02D7F4": "M16 and carry clear.",
+        "02D7F8": "Add signed 8.8 velocity to the fraction and the low integer byte.",
+        "02D800": "Negative speed requires sign extension. The carry from the low sum survives the sign check.",
+        "02D804": "For nonnegative speed add only the carry to the high integer byte.",
+        "02D808": "Restore status."
+      }
+    },
+    {
+      "at": "02D80A",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "Negative velocity path.",
+      "notes": {
+        "02D80C": "Include $FF plus carry for a signed high-byte extension.",
+        "02D80E": "Commit the high X byte."
+      }
+    },
+    {
+      "at": "02D933",
+      "count": 7,
+      "m": 8,
+      "x": 8,
+      "role": "Retire a weapon without indirect marker access.",
+      "notes": {
+        "02D935": "Zero activity and primary phase in a single word store.",
+        "02D937": "Clear the two nested state bytes.",
+        "02D939": "Clear presentation and sequence flags.",
+        "02D93B": "Also clear the word at +$2C. The shot-count debit precedes entry."
+      }
+    },
+    {
+      "at": "04D6E0",
+      "count": 11,
+      "m": 8,
+      "x": 8,
+      "role": "Prepare the phase-four effect using current shot coordinates.",
+      "notes": {
+        "04D6E3": "Issue a request numbered $23, separate from the weapon ID.",
+        "04D6EB": "Store shot integer X in absolute scratch.",
+        "04D6F0": "Store shot integer Y.",
+        "04D6F6": "Store the packed value $0508 before entering shared effect production.",
+        "04D6F9": "The following branch reuses the saved status."
+      }
+    },
+    {
+      "at": "04D757",
+      "count": 18,
+      "m": 8,
+      "x": 8,
+      "role": "Attempt a contact effect using saved coordinates and a link back to the retiring weapon.",
+      "notes": {
+        "04D75C": "Search the type 1 pool.",
+        "04D760": "A full pool skips all child writes and restores status.",
+        "04D762": "Set the activity byte to one.",
+        "04D767": "Use effect ID nine.",
+        "04D76C": "Supply parameter one.",
+        "04D771": "Read the contact X from weapon +$33.",
+        "04D776": "Read the contact Y from weapon +$35.",
+        "04D77B": "D is still the weapon's base address.",
+        "04D77C": "Store this raw address in effect +$1A just before the parent is cleared.",
+        "04D77F": "Restore the caller's flags on both paths."
+      }
+    },
+    {
+      "at": "03A2F7",
+      "count": 5,
+      "m": 8,
+      "x": 8,
+      "role": "Test the shared vehicle shot count once before a paired request.",
+      "notes": {
+        "03A2F7": "Read vehicle +$4D at $0D15.",
+        "03A2FB": "BMI tests bit seven of count minus six. For ordinary counts zero through five it takes the accept branch.",
+        "03A2FD": "Otherwise signal refusal with carry set."
+      }
+    },
+    {
+      "at": "03A2FF",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Permit the paired attempt.",
+      "notes": {
+        "03A2FF": "Carry clear allows the firing path."
+      }
+    },
+    {
+      "at": "03A301",
+      "count": 26,
+      "m": 8,
+      "x": 8,
+      "role": "Resolve the weapon ID from the vehicle model and allocate parameter one before parameter zero.",
+      "notes": {
+        "03A301": "Use a word index for the returned weapon address.",
+        "03A305": "Clear the high accumulator byte before forming the model index.",
+        "03A309": "Vehicle model two selects the first byte. Model three selects a distinct weapon.",
+        "03A30C": "DBR $06 supplies the byte table $B545. Its first two entries are $23 and $24.",
+        "03A30F": "Keep the weapon ID in absolute scratch across allocations.",
+        "03A312": "The first attempt uses parameter one.",
+        "03A315": "Search for a free weapon slot.",
+        "03A319": "Failure stops the pair without removing any first success.",
+        "03A31B": "Only a successful allocation increases vehicle +$4D.",
+        "03A31D": "Increment the zero activity byte to one.",
+        "03A323": "Write the table-selected ID.",
+        "03A327": "Store the low byte of Y as +$0B.",
+        "03A32C": "OR the vehicle flags with $29, preserving the facing bit.",
+        "03A331": "The second pass uses zero.",
+        "03A332": "Only pool availability is checked again. There is no second comparison against six.",
+        "03A334": "Restore both byte widths.",
+        "03A336": "Return carry clear even when no record was found."
+      }
+    },
+    {
+      "at": "02D8C4",
+      "count": 13,
+      "m": 8,
+      "x": 16,
+      "role": "Search nine weapon slots by their first word.",
+      "notes": {
+        "02D8C6": "First address $10D8.",
+        "02D8C9": "Both activity and phase must be zero.",
+        "02D8CC": "Return with Z set when the word is zero.",
+        "02D8D0": "Move by $40.",
+        "02D8D4": "The first excluded address is $1318.",
+        "02D8DB": "A full pool returns one with Z clear."
+      }
+    },
+    {
+      "at": "02D8C1",
+      "count": 2,
+      "m": 16,
+      "x": 16,
+      "role": "Common allocation success return.",
+      "notes": {
+        "02D8C1": "Set M8 and the zero flag, leaving X16 and Y16."
+      }
+    },
+    {
+      "at": "02D859",
+      "count": 13,
+      "m": 8,
+      "x": 8,
+      "role": "Launch and termination effects use a second pool.",
+      "notes": {
+        "02D85B": "Start at $1818, separate from the weapon records.",
+        "02D861": "A free first word takes the same success return.",
+        "02D865": "Use a $20 stride.",
+        "02D869": "There are forty small slots before $1D18.",
+        "02D870": "Return a failure if all are busy."
+      }
+    },
+    {
+      "at": "04D6AF",
+      "count": 18,
+      "m": 16,
+      "x": 8,
+      "role": "Convert the phase-four scratch packet into a separate type 1 effect.",
+      "notes": {
+        "04D6B3": "The branch from $04:D6F9 has already saved status.",
+        "04D6B7": "No effect is created on failure. The weapon is still released.",
+        "04D6BE": "Select effect two.",
+        "04D6C4": "The low byte eight goes to +$16.",
+        "04D6CA": "The high byte five goes to +$0B.",
+        "04D6CD": "Clear its attribute.",
+        "04D6D5": "Use the parent's current integer X.",
+        "04D6DB": "Use the parent's current integer Y.",
+        "04D6DE": "Restore the original status."
+      }
+    },
+    {
+      "at": "02D636",
+      "count": 18,
+      "m": 8,
+      "x": 8,
+      "role": "Compute visibility on the current integer position.",
+      "notes": {
+        "02D63B": "Subtract camera X. The initial call can have X16 while later calls have X8. Neither index is used until SEP at $02:D661.",
+        "02D642": "Require unsigned relative X plus 32 below 320.",
+        "02D645": "If outside, skip the Y calculation.",
+        "02D64A": "Subtract camera Y.",
+        "02D651": "Require unsigned relative Y plus 32 below 288.",
+        "02D654": "Both coordinates passed.",
+        "02D658": "Set visibility to zero. The next active call observes it."
+      }
+    },
+    {
+      "at": "02D65B",
+      "count": 8,
+      "m": 16,
+      "x": 8,
+      "role": "Publish visible status and dispatch the queue selector.",
+      "notes": {
+        "02D65F": "Write $81. The next ordinary sweep clears bit seven, leaving value one.",
+        "02D663": "Weapon $23 initialized this byte to zero.",
+        "02D669": "Use a bank $02 word at $D66C."
+      }
+    },
+    {
+      "at": "018CB1",
+      "count": 1,
+      "m": 16,
+      "x": 8,
+      "role": "Return the unmodified facing value.",
+      "notes": {
+        "018CB1": "Recover flags while retaining the original signed word."
+      }
+    },
+    {
+      "at": "018CB2",
+      "count": 1,
+      "m": 16,
+      "x": 8,
+      "role": "Exit with the unmodified offset.",
+      "notes": {
+        "018CB2": "X16 survives on the effect placement path as well."
+      }
+    },
+    {
+      "at": "04D6DF",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Return after the phase-four attempt.",
+      "notes": {
+        "04D6DF": "The weapon's next operation is a counter decrement."
+      }
+    },
+    {
+      "at": "04D780",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Return after the phase-six or phase-eight attempt.",
+      "notes": {
+        "04D780": "No failure indication gates the shared decrement."
+      }
+    },
+    {
+      "at": "03A29B",
+      "count": 7,
+      "m": 8,
+      "x": 8,
+      "role": "First model gate before a possible shot.",
+      "notes": {
+        "03A29D": "Check vehicle model bit one.",
+        "03A29F": "When set, use the count gate. The other path sets action six."
+      }
+    },
+    {
+      "at": "03A2A8",
+      "count": 6,
+      "m": 8,
+      "x": 8,
+      "role": "The first firing route sets the action before allocation.",
+      "notes": {
+        "03A2A8": "Check the count once for this request.",
+        "03A2AB": "A refusal returns immediately.",
+        "03A2AF": "Select action $1C and clear its substate.",
+        "03A2B3": "Tail-jump to the paired attempt."
+      }
+    },
+    {
+      "at": "03A2B6",
+      "count": 7,
+      "m": 8,
+      "x": 8,
+      "role": "Second model gate.",
+      "notes": {
+        "03A2BA": "For a launcher model use the same count gate. The other path sets action $0C."
+      }
+    },
+    {
+      "at": "03A2C3",
+      "count": 8,
+      "m": 8,
+      "x": 8,
+      "role": "The second firing route changes the vehicle flags first.",
+      "notes": {
+        "03A2C6": "When the count check fails, return.",
+        "03A2CA": "Set bit six of vehicle +$4C.",
+        "03A2D1": "Initialize the vehicle sequence selected by the preceding helper.",
+        "03A2D5": "Attempt the pair after the state change."
+      }
+    },
+    {
+      "at": "03A2D7",
+      "count": 8,
+      "m": 8,
+      "x": 8,
+      "role": "Third model gate.",
+      "notes": {
+        "03A2DB": "Launcher models take the count check. The alternative sets action $12 and carry."
+      }
+    },
+    {
+      "at": "03A2E5",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "Third firing route returns carry clear on refusal.",
+      "notes": {
+        "03A2E8": "A permitted count branches to sequence selection.",
+        "03A2EA": "Blocked count clears carry."
+      }
+    },
+    {
+      "at": "03A2EC",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "Prepare the vehicle sequence and use the same allocation loop.",
+      "notes": {
+        "03A2EC": "Start with selector $12.",
+        "03A2F5": "Enter the pair loop without a second count test."
+      }
+    },
+    {
+      "at": "80D992",
+      "count": 6,
+      "m": 8,
+      "x": 8,
+      "role": "Check the early weapon scheduling point.",
+      "notes": {
+        "80D992": "A nonzero $1F35 skips the early sweep.",
+        "80D997": "$1F25 determines restricted versus full processing here.",
+        "80D99C": "Nonzero selects the restricted sweep."
+      }
+    },
+    {
+      "at": "80D9A1",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Early ordinary weapon path.",
+      "notes": {
+        "80D9A1": "Both scheduling flags were zero."
+      }
+    },
+    {
+      "at": "80D9D8",
+      "count": 6,
+      "m": 8,
+      "x": 8,
+      "role": "Check the later weapon scheduling point.",
+      "notes": {
+        "80D9DB": "Skip the late sweep when $1F35 is zero.",
+        "80D9DD": "Recheck the restriction flag.",
+        "80D9E2": "A nonzero restriction flag selects the restricted sweep."
+      }
+    },
+    {
+      "at": "80D9E7",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Late ordinary weapon path.",
+      "notes": {
+        "80D9E7": "Schedule the ordinary sweep here if $1F35 is nonzero and $1F25 zero."
+      }
+    },
+    {
+      "at": "02D68F",
+      "count": 11,
+      "m": 8,
+      "x": 8,
+      "role": "Queue the visible shot if capacity permits.",
+      "notes": {
+        "02D692": "Compare the queue count with 32.",
+        "02D694": "A full queue skips insertion. The earlier $81 is still present.",
+        "02D69B": "Store the current D as a two-byte slot address.",
+        "02D6A0": "Advance the queue count."
+      }
+    },
+    {
+      "at": "80DB17",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "The later type 1 pass uses its own effect table.",
+      "notes": {
+        "80DB17": "Read the small slot's ID.",
+        "80DB19": "Double the byte before lookup.",
+        "80DB1B": "Use $80:F527, separate from the weapon directory."
+      }
+    },
+    {
+      "at": "80F5B9",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Phase-four effect bridge.",
+      "notes": {
+        "80F5B9": "Call the type 1 controller for selector $02.",
+        "80F5BD": "Return to the effect sweep."
+      }
+    },
+    {
+      "at": "80F5DC",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Phase-six and phase-eight effect bridge.",
+      "notes": {
+        "80F5DC": "Call the type 1 controller for selector $09.",
+        "80F5E0": "Return to the effect sweep."
+      }
+    },
+    {
+      "at": "80F5FF",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Launch effect bridge.",
+      "notes": {
+        "80F5FF": "Call the type 1 controller for selector $10.",
+        "80F603": "Return to the effect sweep."
+      }
+    }
+  ],
+  "fields": [
+    {
+      "base": "Weapon record at $10D8 + $40*i, i = 0 through 8",
+      "offset": "+$00",
+      "size": 1,
+      "meaning": "Activity. Creation increments a previously zero byte to one. The restricted loop does not advance a positive record.",
+      "refs": [
+        "03A31D",
+        "80DBA7",
+        "80DBCD",
+        "02D935"
+      ]
+    },
+    {
+      "base": "Weapon record at $10D8 + $40*i, i = 0 through 8",
+      "offset": "+$01",
+      "size": 1,
+      "meaning": "Even primary offset. Zero initializes, two flies, four takes the current-position exit, six and eight share a contact exit.",
+      "refs": [
+        "01C8AF",
+        "01C8C0",
+        "02D935"
+      ]
+    },
+    {
+      "base": "Weapon record at $10D8 + $40*i, i = 0 through 8",
+      "offset": "+$04",
+      "size": 3,
+      "meaning": "Packed X in 16.8 units. The initial word store leaves the fractional byte untouched. The active path adds signed speed with full carry.",
+      "refs": [
+        "01C8F7",
+        "02D7F6",
+        "02D7FA",
+        "02D806",
+        "02D80E"
+      ]
+    },
+    {
+      "base": "Weapon record at $10D8 + $40*i, i = 0 through 8",
+      "offset": "+$07",
+      "size": 3,
+      "meaning": "Packed Y. Initial integer Y is vehicle Y plus two, with no vertical motion in this controller.",
+      "refs": [
+        "01C8E3",
+        "01C93E",
+        "04D6EE"
+      ]
+    },
+    {
+      "base": "Weapon record at $10D8 + $40*i, i = 0 through 8",
+      "offset": "+$0A",
+      "size": 1,
+      "meaning": "Weapon selector $23 for Hawk. The vehicle model chooses it before allocation.",
+      "refs": [
+        "03A323",
+        "80DBFF"
+      ]
+    },
+    {
+      "base": "Weapon record at $10D8 + $40*i, i = 0 through 8",
+      "offset": "+$0B",
+      "size": 1,
+      "meaning": "Launch parameter one first and zero second. The offset lookup uses twice the byte modulo 256.",
+      "refs": [
+        "03A327",
+        "01C8E5",
+        "01C8E7",
+        "01C8EB"
+      ]
+    },
+    {
+      "base": "Weapon record at $10D8 + $40*i, i = 0 through 8",
+      "offset": "+$0E",
+      "size": 1,
+      "meaning": "Previous visibility. A visible slot has $81 and dispatch clears only bit seven, leaving a nonzero flight test.",
+      "refs": [
+        "80DBFD",
+        "01C952",
+        "02D658",
+        "02D65F"
+      ]
+    },
+    {
+      "base": "Weapon record at $10D8 + $40*i, i = 0 through 8",
+      "offset": "+$11",
+      "size": 1,
+      "meaning": "Vehicle flags OR $29. Bit six negates both spawn offsets and speed via BIT at +$10 in M16.",
+      "refs": [
+        "03A32E",
+        "01C925",
+        "018CA7"
+      ]
+    },
+    {
+      "base": "Weapon record at $10D8 + $40*i, i = 0 through 8",
+      "offset": "+$12",
+      "size": 1,
+      "meaning": "Presentation selector zero.",
+      "refs": [
+        "01C8CB",
+        "02D663"
+      ]
+    },
+    {
+      "base": "Weapon record at $10D8 + $40*i, i = 0 through 8",
+      "offset": "+$16",
+      "size": 1,
+      "meaning": "Group byte $3D.",
+      "refs": [
+        "01C8C4"
+      ]
+    },
+    {
+      "base": "Weapon record at $10D8 + $40*i, i = 0 through 8",
+      "offset": "+$18",
+      "size": 1,
+      "meaning": "Inherited vehicle +$18.",
+      "refs": [
+        "01C8C6",
+        "01C8C9"
+      ]
+    },
+    {
+      "base": "Weapon record at $10D8 + $40*i, i = 0 through 8",
+      "offset": "+$1A",
+      "size": 2,
+      "meaning": "Signed 8.8 horizontal speed, $FA00 for negative six pixels or $0600 for positive six.",
+      "refs": [
+        "01C8F9",
+        "01C900",
+        "02D7F8"
+      ]
+    },
+    {
+      "base": "Weapon record at $10D8 + $40*i, i = 0 through 8",
+      "offset": "+$1E",
+      "size": 2,
+      "meaning": "Word zeroed on launch. The flight path calls horizontal integration only.",
+      "refs": [
+        "01C902",
+        "01C95D"
+      ]
+    },
+    {
+      "base": "Weapon record at $10D8 + $40*i, i = 0 through 8",
+      "offset": "+$20",
+      "size": 2,
+      "meaning": "Short collision descriptor pointer $BBEA in DBR $06. The four bytes decode as zero center offsets and half-extents nine and five.",
+      "refs": [
+        "01C8DA"
+      ]
+    },
+    {
+      "base": "Weapon record at $10D8 + $40*i, i = 0 through 8",
+      "offset": "+$22",
+      "size": 2,
+      "meaning": "Prior integer X saved only on the ordinary path.",
+      "refs": [
+        "80DBF3"
+      ]
+    },
+    {
+      "base": "Weapon record at $10D8 + $40*i, i = 0 through 8",
+      "offset": "+$24",
+      "size": 2,
+      "meaning": "Prior integer Y saved only on the ordinary path.",
+      "refs": [
+        "80DBF7"
+      ]
+    },
+    {
+      "base": "Weapon record at $10D8 + $40*i, i = 0 through 8",
+      "offset": "+$2C",
+      "size": 2,
+      "meaning": "Additional status word cleared with the weapon on retirement.",
+      "refs": [
+        "02D93B"
+      ]
+    },
+    {
+      "base": "Weapon record at $10D8 + $40*i, i = 0 through 8",
+      "offset": "+$30",
+      "size": 1,
+      "meaning": "A byte cleared during launch. No local consumer determines further semantics.",
+      "refs": [
+        "01C8D3"
+      ]
+    },
+    {
+      "base": "Weapon record at $10D8 + $40*i, i = 0 through 8",
+      "offset": "+$33",
+      "size": 2,
+      "meaning": "X supplied to the contact effect, distinct from current X.",
+      "refs": [
+        "04D771"
+      ]
+    },
+    {
+      "base": "Weapon record at $10D8 + $40*i, i = 0 through 8",
+      "offset": "+$35",
+      "size": 2,
+      "meaning": "Y supplied to the contact effect.",
+      "refs": [
+        "04D776"
+      ]
+    },
+    {
+      "base": "WRAM mirror",
+      "offset": "$0CCD",
+      "size": 2,
+      "meaning": "Vehicle integer X at base $0CC8 plus five.",
+      "refs": [
+        "01C8F4"
+      ]
+    },
+    {
+      "base": "WRAM mirror",
+      "offset": "$0CD0",
+      "size": 2,
+      "meaning": "Vehicle integer Y.",
+      "refs": [
+        "01C8DC"
+      ]
+    },
+    {
+      "base": "WRAM mirror",
+      "offset": "$0CE0",
+      "size": 1,
+      "meaning": "Vehicle attribute copied on initialization.",
+      "refs": [
+        "01C8C6"
+      ]
+    },
+    {
+      "base": "WRAM mirror",
+      "offset": "$0D13",
+      "size": 1,
+      "meaning": "Vehicle +$4B. Subtract two to index the weapon selection table.",
+      "refs": [
+        "03A29B",
+        "03A306"
+      ]
+    },
+    {
+      "base": "WRAM mirror",
+      "offset": "$0D15",
+      "size": 1,
+      "meaning": "Vehicle +$4D. Compare with six once per request, add one per successful weapon allocation and subtract one per weapon exit.",
+      "refs": [
+        "03A2F7",
+        "03A31B",
+        "01C956",
+        "01C973"
+      ]
+    },
+    {
+      "base": "WRAM mirror",
+      "offset": "$1F25",
+      "size": 1,
+      "meaning": "Restriction flag checked before each weapon sweep and after each slot.",
+      "refs": [
+        "80D997",
+        "80D9DD",
+        "80DBAE",
+        "80DBDC"
+      ]
+    },
+    {
+      "base": "WRAM mirror",
+      "offset": "$1F35",
+      "size": 1,
+      "meaning": "Schedules an early sweep when zero and a later sweep when nonzero, each using its observed value.",
+      "refs": [
+        "80D992",
+        "80D9D8"
+      ]
+    },
+    {
+      "base": "WRAM mirror",
+      "offset": "$1E5D",
+      "size": 2,
+      "meaning": "Integer camera X for visibility.",
+      "refs": [
+        "02D63B"
+      ]
+    },
+    {
+      "base": "WRAM mirror",
+      "offset": "$1E60",
+      "size": 2,
+      "meaning": "Integer camera Y for visibility.",
+      "refs": [
+        "02D64A"
+      ]
+    },
+    {
+      "base": "ROM bank $06",
+      "offset": "$B545",
+      "size": 2,
+      "meaning": "Launcher IDs in model order, model two uses $23 and model three uses $24.",
+      "refs": [
+        "03A30C"
+      ]
+    },
+    {
+      "base": "ROM bank $06",
+      "offset": "$BBEE",
+      "size": 4,
+      "meaning": "Parameter zero reads signed -48, one reads -6, before the facing transform.",
+      "refs": [
+        "01C8EC"
+      ]
+    },
+    {
+      "base": "Small effect slot",
+      "offset": "+$0A",
+      "size": 2,
+      "meaning": "ID and parameter. Launch uses $10 and $0D, phase four uses $02 and $05, and phases six or eight use $09 and $01.",
+      "refs": [
+        "01C918",
+        "01C91D",
+        "04D6BE",
+        "04D6CA",
+        "04D767",
+        "04D76C"
+      ]
+    },
+    {
+      "base": "Small effect slot",
+      "offset": "+$1A",
+      "size": 2,
+      "meaning": "Launch effect receives zero horizontal speed here. The contact effect receives the retiring weapon address instead.",
+      "refs": [
+        "01C943",
+        "04D77C"
+      ]
+    }
+  ],
+  "pointers": [
+    {
+      "at": "80F7EE",
+      "width": 2,
+      "target": "80F899",
+      "use": "80DC03",
+      "meaning": "Selector $23 doubled to $46 chooses this bank $80 word in table $F7A8.",
+      "bank": "80"
+    },
+    {
+      "at": "80F89A",
+      "width": 3,
+      "target": "01C8AF",
+      "use": "80F899",
+      "meaning": "The three-byte JSL operand contains the controller address, including its program bank."
+    },
+    {
+      "at": "01C8B4",
+      "width": 2,
+      "target": "01C8BE",
+      "use": "01C8B1",
+      "meaning": "Offset zero initializes the shot and attempts one effect.",
+      "bank": "01"
+    },
+    {
+      "at": "01C8B6",
+      "width": 2,
+      "target": "01C952",
+      "use": "01C8B1",
+      "meaning": "Offset two checks visibility and advances motion.",
+      "bank": "01"
+    },
+    {
+      "at": "01C8B8",
+      "width": 2,
+      "target": "01C969",
+      "use": "01C8B1",
+      "meaning": "Offset four uses the first termination helper.",
+      "bank": "01"
+    },
+    {
+      "at": "01C8BA",
+      "width": 2,
+      "target": "01C96F",
+      "use": "01C8B1",
+      "meaning": "Offset six uses the second termination helper.",
+      "bank": "01"
+    },
+    {
+      "at": "01C8BC",
+      "width": 2,
+      "target": "01C96F",
+      "use": "01C8B1",
+      "meaning": "Offset eight aliases offset six.",
+      "bank": "01"
+    },
+    {
+      "at": "01C8D0",
+      "width": 3,
+      "target": "04B967",
+      "use": "01C8CF",
+      "meaning": "Sequence initialization."
+    },
+    {
+      "at": "01C8F0",
+      "width": 3,
+      "target": "018CA4",
+      "use": "01C8EF",
+      "meaning": "Transform the spawn offset."
+    },
+    {
+      "at": "01C8FD",
+      "width": 3,
+      "target": "018CA4",
+      "use": "01C8FC",
+      "meaning": "Transform the initial horizontal velocity."
+    },
+    {
+      "at": "01C908",
+      "width": 3,
+      "target": "01802B",
+      "use": "01C907",
+      "meaning": "Issue a single request at startup."
+    },
+    {
+      "at": "01C90E",
+      "width": 3,
+      "target": "02D859",
+      "use": "01C90D",
+      "meaning": "Try to allocate a separate small record."
+    },
+    {
+      "at": "01C935",
+      "width": 3,
+      "target": "018CA4",
+      "use": "01C934",
+      "meaning": "Sign the secondary offset while preserving the allocated X16 address."
+    },
+    {
+      "at": "01C94F",
+      "width": 3,
+      "target": "02D636",
+      "use": "01C94E",
+      "meaning": "Publish the initial visibility decision."
+    },
+    {
+      "at": "01C95A",
+      "width": 3,
+      "target": "02D933",
+      "use": "01C959",
+      "meaning": "Release a shot on the visibility exit."
+    },
+    {
+      "at": "01C95E",
+      "width": 3,
+      "target": "02D7F3",
+      "use": "01C95D",
+      "meaning": "Shared position update."
+    },
+    {
+      "at": "01C962",
+      "width": 3,
+      "target": "04B94A",
+      "use": "01C961",
+      "meaning": "Advance the presentation sequence."
+    },
+    {
+      "at": "01C966",
+      "width": 3,
+      "target": "02D636",
+      "use": "01C965",
+      "meaning": "Refresh presentation after movement."
+    },
+    {
+      "at": "01C96A",
+      "width": 3,
+      "target": "04D6E0",
+      "use": "01C969",
+      "meaning": "Phase-four exit helper."
+    },
+    {
+      "at": "01C970",
+      "width": 3,
+      "target": "04D757",
+      "use": "01C96F",
+      "meaning": "Phase-six and phase-eight exit helper."
+    },
+    {
+      "at": "01C977",
+      "width": 3,
+      "target": "02D933",
+      "use": "01C976",
+      "meaning": "Retire after the shared count update."
+    },
+    {
+      "at": "80DBAC",
+      "width": 2,
+      "target": "80DBEF",
+      "use": "80DBAB",
+      "meaning": "Ordinary weapon call with position snapshots.",
+      "bank": "80"
+    },
+    {
+      "at": "80DBD0",
+      "width": 2,
+      "target": "80DBF9",
+      "use": "80DBCF",
+      "meaning": "Restricted weapon call without snapshots.",
+      "bank": "80"
+    },
+    {
+      "at": "80DBD9",
+      "width": 3,
+      "target": "02D636",
+      "use": "80DBD8",
+      "meaning": "Conditional visibility path."
+    },
+    {
+      "at": "04D6E4",
+      "width": 3,
+      "target": "018000",
+      "use": "04D6E3",
+      "meaning": "Phase-four request."
+    },
+    {
+      "at": "04D75D",
+      "width": 3,
+      "target": "02D859",
+      "use": "04D75C",
+      "meaning": "Allocate a contact effect on phase six or eight."
+    },
+    {
+      "at": "03A316",
+      "width": 3,
+      "target": "02D8C4",
+      "use": "03A315",
+      "meaning": "Allocate from the weapon pool."
+    },
+    {
+      "at": "04D6B4",
+      "width": 3,
+      "target": "02D859",
+      "use": "04D6B3",
+      "meaning": "Effect allocation for phase four."
+    },
+    {
+      "at": "02D66C",
+      "width": 2,
+      "target": "02D68F",
+      "use": "02D669",
+      "meaning": "Visibility selector zero resolves to this presentation path.",
+      "bank": "02"
+    },
+    {
+      "at": "03A2A9",
+      "width": 2,
+      "target": "03A2F7",
+      "use": "03A2A8",
+      "meaning": "Shared pre-volley count gate.",
+      "bank": "03"
+    },
+    {
+      "at": "03A2C4",
+      "width": 2,
+      "target": "03A2F7",
+      "use": "03A2C3",
+      "meaning": "Shared pre-volley count gate.",
+      "bank": "03"
+    },
+    {
+      "at": "03A2E6",
+      "width": 2,
+      "target": "03A2F7",
+      "use": "03A2E5",
+      "meaning": "Shared pre-volley count gate.",
+      "bank": "03"
+    },
+    {
+      "at": "03A2B4",
+      "width": 2,
+      "target": "03A301",
+      "use": "03A2B3",
+      "meaning": "Enter the same allocation path as the other vehicle firing routes.",
+      "bank": "03"
+    },
+    {
+      "at": "80D99D",
+      "width": 2,
+      "target": "80DBC1",
+      "use": "80D99C",
+      "meaning": "Restricted weapon sweep.",
+      "bank": "80"
+    },
+    {
+      "at": "80D9E3",
+      "width": 2,
+      "target": "80DBC1",
+      "use": "80D9E2",
+      "meaning": "Restricted weapon sweep.",
+      "bank": "80"
+    },
+    {
+      "at": "80D9A2",
+      "width": 2,
+      "target": "80DB9F",
+      "use": "80D9A1",
+      "meaning": "Ordinary weapon sweep.",
+      "bank": "80"
+    },
+    {
+      "at": "80D9E8",
+      "width": 2,
+      "target": "80DB9F",
+      "use": "80D9E7",
+      "meaning": "Ordinary weapon sweep.",
+      "bank": "80"
+    },
+    {
+      "at": "80F52B",
+      "width": 2,
+      "target": "80F5B9",
+      "use": "80DB1B",
+      "meaning": "Phase-four effect uses a two-byte slot in bank $80.",
+      "bank": "80"
+    },
+    {
+      "at": "80F5BA",
+      "width": 3,
+      "target": "01F31C",
+      "use": "80F5B9",
+      "meaning": "Phase-four effect reaches its own long entry, independent of the weapon state table."
+    },
+    {
+      "at": "80F539",
+      "width": 2,
+      "target": "80F5DC",
+      "use": "80DB1B",
+      "meaning": "Phase-six and phase-eight effect uses a two-byte slot in bank $80.",
+      "bank": "80"
+    },
+    {
+      "at": "80F5DD",
+      "width": 3,
+      "target": "01F4DE",
+      "use": "80F5DC",
+      "meaning": "Phase-six and phase-eight effect reaches its own long entry, independent of the weapon state table."
+    },
+    {
+      "at": "80F547",
+      "width": 2,
+      "target": "80F5FF",
+      "use": "80DB1B",
+      "meaning": "Launch effect uses a two-byte slot in bank $80.",
+      "bank": "80"
+    },
+    {
+      "at": "80F600",
+      "width": 3,
+      "target": "02F263",
+      "use": "80F5FF",
+      "meaning": "Launch effect reaches its own long entry, independent of the weapon state table."
+    }
+  ],
+  "sources": [
+    "docs/parity/native-code/x3/x3-ride-dock.md",
+    "docs/parity/native-code/x3/x3-triad-thunder.md",
+    "docs/parity/native-code/x3/x3-service-018ca4.md",
+    "XSharp/Engine/Entities/Objects/ChimeraRideArmor.cs",
+    "XSharp/Engine/Entities/Weapons/X3RideArmorShot.cs",
+    "XSharp/Engine/Entities/Weapons/X3RideArmorShotControl.cs",
+    "XSharp.Tests/X3RideArmorShotTests.cs",
+    "XSharp.Tests/X3RideArmorSlotTests.cs"
+  ],
+  "gaps": [
+    "These branches consume an externally set primary phase and, for six or eight, external +$33 and +$35 coordinates. The precise collision producers, distinction between six and eight, and contact record lifetime after slot reuse were not established here.",
+    "The native count decrement is unconditional and byte-wide. The admission gate uses BMI after subtracting six. Counts $86 through $FF would also pass this signed-result test, unlike a conventional nonnegative count below six. No valid gameplay path to such a count was demonstrated.",
+    "Partial pairs, capacity competition, mount changes and scheduler reordering could affect ownership or timing. The C# tests were inspected as source only. No runtime comparison, rendering, controller replay or pool-pressure test was performed.",
+    "The three small-record bridges are identified to separate their namespaces. Their complete independent lifetimes and any later use of the contact's raw address require separate analysis."
+  ]
+}

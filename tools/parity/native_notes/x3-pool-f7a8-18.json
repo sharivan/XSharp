@@ -1,0 +1,1697 @@
+{
+  "id": "x3-pool-f7a8-18",
+  "game": "X3",
+  "title": "Acid Burst impact droplets, allocation and delayed contact",
+  "summary": "X3 USA, SHA-1 B226F7EC59283B05C1E276E2F433893F45027CAC. Weapon directory $F7A8 selector $18 is a child of normal Acid Burst ($07). Both use $40-byte records. The directory has no placement family. A positive splash flag on the parent, an unset latch and zero variant request up to four children. The first failed search ends the batch. The same latch is set even after complete exhaustion, so this site does not retry on the next visit. The search returns the lowest free address, and the dispatcher scans in ascending order. When uninterrupted, a new record above the parent can initialize on that sweep, whereas a reused lower address waits. The slot count increases on each success. The droplet does not inherit the parent reservation mask and its own cleanup bypasses mask release. Three groups of four rows provide offsets and speeds. Horizontal speed reflects with facing, while X offset stays literal. The two independent ten-count clocks start together. The droplet moves before contact testing. Its first ten motion visits bypass the material and terrain calls. Starting on visit eleven, materials $0D and $0E end flight on either parity. Other terrain is tested only on odd global ticks. X3AcidBurstWeapon.Fragment matches the four signed tables after vertical sign conversion. The host uses age <= 10, the same frame parity and the same high-byte clamp after integration. The managed test example starting at 1504 downward subpixels gives 1552 for displacement and 1296 for the next speed. The native signed speed after acceleration is $F9F0. Replacing just its high byte produces $FAF0. The original positive nonzero splash predicate is wider than a test for bit zero in the host. No divergent live flag sequence is established. A separate timing difference is visible at impact. The parent calls $01:965B before the script tick. The droplet goes straight to $01:92B2 and skips this helper. XSharp AdvanceImpact can request up to three vapor records every sixteenth tick even for a droplet in Hit. The native parent helper also attempts three, but continues its loop after a failed reservation while the host breaks on failure. Native draws for rise speed occur only on success.",
+  "sources": [
+    "docs/parity/x3-acid-burst/README.md",
+    "XSharp/Engine/Entities/Weapons/X3AcidBurstWeapon.cs",
+    "XSharp/Engine/NativeAcidBurst.cs",
+    "XSharp.Tests/AcidBurstTests.cs",
+    "EnemyExtractor/RomImage.cs"
+  ],
+  "blocks": [
+    {
+      "at": "80DB9F",
+      "count": 16,
+      "m": 8,
+      "x": 8,
+      "role": "Nine-record ordinary weapon sweep.",
+      "notes": {
+        "80DBA1": "Start at $10D8.",
+        "80DBA4": "Change the direct page before each visit.",
+        "80DBA7": "Test the low activity byte.",
+        "80DBAB": "Process this occupied weapon in place.",
+        "80DBAE": "Read the exit gate after the visit, including skipped records.",
+        "80DBB6": "Add 64 with carry pre-cleared.",
+        "80DBB9": "The last candidate is $12D8. $1318 is the end address.",
+        "80DBBE": "Normalize widths before returning."
+      }
+    },
+    {
+      "at": "80DBEF",
+      "count": 12,
+      "m": 8,
+      "x": 8,
+      "role": "Cache the current location before dispatch.",
+      "notes": {
+        "80DBF3": "Save the X integer.",
+        "80DBF7": "Save the Y integer.",
+        "80DBFD": "Clear bit 7 in the previous submission byte.",
+        "80DBFF": "Read the pool-local selector.",
+        "80DC01": "Double $18 into byte index $30.",
+        "80DC03": "Jump to a bridge in program bank $80."
+      }
+    },
+    {
+      "at": "80F86C",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Weapon $18 bridge.",
+      "notes": {
+        "80F86C": "Call the droplet handler in bank $01.",
+        "80F870": "Return to the weapon scheduler."
+      }
+    },
+    {
+      "at": "80F817",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Weapon $07 bridge.",
+      "notes": {
+        "80F817": "Call the normal Acid Burst handler in bank $01.",
+        "80F81B": "Return to the same scheduler."
+      }
+    },
+    {
+      "at": "019143",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Normal shot mode dispatch.",
+      "notes": {
+        "019143": "Use raw mode offsets.",
+        "019145": "Mode two selects the active parent."
+      }
+    },
+    {
+      "at": "0191F1",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Normal shot phase dispatch.",
+      "notes": {
+        "0191F1": "Select the normal shot phase.",
+        "0191F3": "Phase two leads to the one-shot fragment latch."
+      }
+    },
+    {
+      "at": "019219",
+      "count": 6,
+      "m": 8,
+      "x": 8,
+      "role": "The collision bits choose a four-row group for the later split.",
+      "notes": {
+        "019219": "Check ordinary terrain after ruling out the special material.",
+        "01921D": "Load contact bits.",
+        "019221": "Continue the main script on no contact.",
+        "019229": "Submit this moving parent."
+      }
+    },
+    {
+      "at": "01922C",
+      "count": 9,
+      "m": 8,
+      "x": 8,
+      "role": "Test either horizontal contact bit first.",
+      "notes": {
+        "01922C": "Test either horizontal contact bit first.",
+        "019233": "Bit two with no wall bits selects the floor.",
+        "019235": "Otherwise use group one, ceiling.",
+        "019239": "Continue with script ten."
+      }
+    },
+    {
+      "at": "01923B",
+      "count": 8,
+      "m": 8,
+      "x": 8,
+      "role": "Wall contact selects script eleven.",
+      "notes": {
+        "01923B": "Wall contact selects script eleven.",
+        "019240": "Reverse the facing bit before any children inherit it.",
+        "019245": "Group zero corresponds to wall contact."
+      }
+    },
+    {
+      "at": "019249",
+      "count": 14,
+      "m": 8,
+      "x": 8,
+      "role": "Floor contact or a special material uses group two.",
+      "notes": {
+        "019249": "Floor contact or a special material uses group two.",
+        "01924D": "Store the byte group.",
+        "01924F": "Clear the adjacent high byte of the group word.",
+        "019251": "Select the splash script.",
+        "019259": "Set a one-count field on the parent.",
+        "01925B": "Arm the fragment gate with a nonnegative value.",
+        "01925F": "Request the impact trigger.",
+        "019263": "Advance phase by two.",
+        "019267": "Submit after the phase change."
+      }
+    },
+    {
+      "at": "01929A",
+      "count": 20,
+      "m": 8,
+      "x": 8,
+      "role": "A positive splash marker can spend the single split attempt.",
+      "notes": {
+        "01929A": "The negative latch blocks a second batch.",
+        "01929E": "Consult the script marker before advancing it.",
+        "0192A0": "Zero waits.",
+        "0192A2": "A negative marker also skips spawning.",
+        "0192A4": "Only variant zero calls the batch producer.",
+        "0192A8": "Attempt up to four children.",
+        "0192AB": "Even an unsuccessful attempt is consumed.",
+        "0192AD": "Mark the latch negative on return.",
+        "0192AF": "The parent visits a separate side-effect helper.",
+        "0192B2": "Children that have entered the finishing phase rejoin here, bypassing the parent helper.",
+        "0192B8": "Nonnegative script flags leave the current mode unchanged.",
+        "0192BC": "A negative marker also requires the auxiliary byte to equal one.",
+        "0192C2": "Schedule mode $0A.",
+        "0192C4": "Submit before returning."
+      }
+    },
+    {
+      "at": "0192C7",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "The normal parent clears its reservation in the global mask.",
+      "notes": {
+        "0192C7": "The normal parent clears its reservation in the global mask.",
+        "0192CC": "The droplet cleanup enters here and only decrements the common count.",
+        "0192CF": "Tail-call the shared weapon record cleanup."
+      }
+    },
+    {
+      "at": "0192D3",
+      "count": 49,
+      "m": 8,
+      "x": 8,
+      "role": "Create children in ascending table order. Restore the group value on every exit.",
+      "notes": {
+        "0192D3": "Preserve caller flags.",
+        "0192D6": "Use word-sized pool pointers.",
+        "0192DA": "Four attempts at most.",
+        "0192DE": "Read the zero-extended group from two adjacent bytes.",
+        "0192E0": "Save the group before multiplying by eight.",
+        "0192E4": "Replace the group temporarily with a byte displacement.",
+        "0192E8": "Find a free weapon slot.",
+        "0192EC": "Failure restores the original group without rolling back siblings.",
+        "0192EE": "Increment the shared count only for a successful search.",
+        "0192F1": "Keep the new record address in Y.",
+        "0192F4": "Activate the child.",
+        "0192F9": "Assign weapon ID $18.",
+        "0192FE": "Set the first clock to ten.",
+        "019301": "Set a separate contact delay to ten.",
+        "019306": "Copy the current flags, including any wall reversal.",
+        "01930B": "Load the byte offset into the four parallel word arrays.",
+        "019310": "Add the signed X offset literally, even when facing left.",
+        "019314": "Write integer X only.",
+        "01931A": "Add the signed Y offset.",
+        "01931E": "Write integer Y only.",
+        "019321": "Load the horizontal launch speed before any reflection.",
+        "019325": "Write the full horizontal speed.",
+        "019328": "Load the native vertical speed, positive upward.",
+        "01932C": "Write the full vertical speed.",
+        "01932F": "Advance the byte displacement by two.",
+        "019335": "Decrement the attempt count after each success.",
+        "019339": "Both exhaustion and normal completion use this exit.",
+        "01933C": "Restore the original group word from the stack.",
+        "01933E": "Restore caller flags."
+      }
+    },
+    {
+      "at": "01933F",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Return to the parent splash latch.",
+      "notes": {
+        "01933F": "Return even when no child was created."
+      }
+    },
+    {
+      "at": "02D8C4",
+      "count": 13,
+      "m": 8,
+      "x": 16,
+      "role": "Search the weapon pool independently for each child.",
+      "notes": {
+        "02D8C6": "First candidate $10D8.",
+        "02D8C9": "Both the activity byte and the mode must be zero.",
+        "02D8CC": "The first free word exits through the common success path.",
+        "02D8D0": "Advance by $40 bytes.",
+        "02D8D4": "Stop before $1318.",
+        "02D8DB": "A nonzero result tells the caller to stop."
+      }
+    },
+    {
+      "at": "02D8C1",
+      "count": 2,
+      "m": 16,
+      "x": 16,
+      "role": "Allocation success.",
+      "notes": {
+        "02D8C1": "Force the zero flag, leaving X wide and A narrow."
+      }
+    },
+    {
+      "at": "0191FC",
+      "count": 10,
+      "m": 8,
+      "x": 8,
+      "role": "Normal shot tests the material before terrain.",
+      "notes": {
+        "0191FC": "Advance the parent.",
+        "019206": "Replace the upper speed byte when the downward limit is reached.",
+        "019208": "Clear the Y probe offset on the parent path.",
+        "01920A": "Sample the material.",
+        "019210": "Anything except $0E continues to ordinary terrain contact.",
+        "019212": "Snap Y before using the floor branch. This helper returns with word A."
+      }
+    },
+    {
+      "at": "019215",
+      "count": 2,
+      "m": 16,
+      "x": 8,
+      "role": "Parent special-material exit.",
+      "notes": {
+        "019215": "Normalize A.",
+        "019217": "Select the floor group."
+      }
+    },
+    {
+      "at": "019340",
+      "count": 12,
+      "m": 8,
+      "x": 8,
+      "role": "Parent Y adjustment on material $0E.",
+      "notes": {
+        "019342": "Read a word, then use only its low byte.",
+        "019348": "Save the bias.",
+        "01934E": "Add the bias to the parent Y.",
+        "019351": "Round down to a multiple of sixteen pixels.",
+        "019355": "Remove the bias before storing.",
+        "01935A": "Return with word A."
+      }
+    },
+    {
+      "at": "0193AC",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Droplet primary modes.",
+      "notes": {
+        "0193AC": "Use the low mode byte directly as a byte displacement.",
+        "0193AE": "Six word entries include three equal destinations."
+      }
+    },
+    {
+      "at": "0193BD",
+      "count": 26,
+      "m": 8,
+      "x": 8,
+      "role": "Set up a child or dispatch its active phase.",
+      "notes": {
+        "0193BF": "Initialize mode two without taking a motion step here.",
+        "0193C3": "Set the low half of the flags pair to $FF.",
+        "0193C5": "Clear the resource index.",
+        "0193C7": "Clear the auxiliary byte.",
+        "0193CB": "Word BIT takes overflow from bit six of the high byte, the copied parent flags.",
+        "0193CD": "Keep the original X speed if that bit is set.",
+        "0193D1": "Otherwise form the twos complement of the entire X speed.",
+        "0193D5": "Store the reflected speed without reflecting the spawn offset.",
+        "0193DA": "Set vertical acceleration to 48 and horizontal acceleration to zero together.",
+        "0193DF": "Store the word $B8A3 used by the host weapon record.",
+        "0193E4": "Store a second resource word, $DE72.",
+        "0193EA": "Initialize the script set byte to five.",
+        "0193EE": "Select pose four.",
+        "0193F2": "Finish the ordinary update before submission.",
+        "0193F6": "Submit and check visibility."
+      }
+    },
+    {
+      "at": "0193F9",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "On subsequent visits load the raw phase byte.",
+      "notes": {
+        "0193F9": "On subsequent visits load the raw phase byte.",
+        "0193FB": "Zero enters flight and two enters the finishing tail."
+      }
+    },
+    {
+      "at": "019402",
+      "count": 12,
+      "m": 8,
+      "x": 8,
+      "role": "Delayed contact, hit tail and conditional cleanup.",
+      "notes": {
+        "019402": "Read the first independent countdown.",
+        "019406": "Saturate at zero.",
+        "019408": "Integrate acceleration and then position before testing the speed cap.",
+        "01940C": "Compare $FA with the signed upper byte of the native Y speed.",
+        "019410": "A negative subtraction result keeps the current upper byte.",
+        "019412": "Replace the upper byte alone. Position already used the unclipped speed.",
+        "019414": "Read the separate terrain delay.",
+        "019418": "The tenth decrement to zero still bypasses all material tests.",
+        "01941A": "Go straight to the normal update."
+      }
+    },
+    {
+      "at": "01941C",
+      "count": 14,
+      "m": 8,
+      "x": 8,
+      "role": "Starting on the eleventh flight visit, sample the biased material.",
+      "notes": {
+        "01941C": "Starting on the eleventh flight visit, sample the biased material.",
+        "019422": "Material $0E takes the impact path before parity gating.",
+        "019426": "Material $0D also takes that path.",
+        "019428": "Only the remaining materials consult the global frame byte.",
+        "01942D": "Even ticks bypass the terrain check.",
+        "01942F": "Ask for ordinary contact on odd ticks.",
+        "019435": "Any nonzero contact byte is sufficient.",
+        "019437": "Advance the script only on the continuing-flight branch here.",
+        "01943B": "Perform the shared update.",
+        "01943F": "Submit the moving record."
+      }
+    },
+    {
+      "at": "019442",
+      "count": 7,
+      "m": 8,
+      "x": 8,
+      "role": "Add two to the low phase so the next active visit uses the finishing tail.",
+      "notes": {
+        "019442": "Add two to the low phase so the next active visit uses the finishing tail.",
+        "019448": "Reset the first clock to one.",
+        "01944C": "Select pose five for droplet impact.",
+        "019450": "Submit immediately, bypassing the flight script tick this visit."
+      }
+    },
+    {
+      "at": "019453",
+      "count": 6,
+      "m": 8,
+      "x": 8,
+      "role": "Modes four, six and eight share this separate entry.",
+      "notes": {
+        "019453": "Modes four, six and eight share this separate entry.",
+        "019455": "Store phase four, then proceed directly to the finishing path.",
+        "019459": "In these modes install group two and clear the adjacent high byte.",
+        "01945D": "The ordinary phase-two path enters here and skips both group writes and the parent effect helper."
+      }
+    },
+    {
+      "at": "019460",
+      "count": 6,
+      "m": 8,
+      "x": 8,
+      "role": "Call the common submission routine.",
+      "notes": {
+        "019460": "Call the common submission routine.",
+        "019464": "Read the entire result byte rather than a single flag.",
+        "019466": "A nonzero byte retains the current mode.",
+        "01946A": "A zero result schedules mode $0A for the next visit.",
+        "01946C": "Return without freeing a slot on this path."
+      }
+    },
+    {
+      "at": "02D6F8",
+      "count": 17,
+      "m": 8,
+      "x": 8,
+      "role": "Subtract the two unsigned acceleration bytes from signed speed words.",
+      "notes": {
+        "02D6F8": "Preserve caller flags for restoration after movement.",
+        "02D6FE": "Use only the vertical acceleration byte.",
+        "02D701": "Subtract old speed from acceleration and then negate.",
+        "02D707": "Store new native Y speed, old speed minus 48 in this case.",
+        "02D70C": "Isolate the horizontal acceleration byte.",
+        "02D715": "Store the unchanged horizontal speed for this droplet.",
+        "02D717": "Continue with the shared position integrator."
+      }
+    },
+    {
+      "at": "02D78F",
+      "count": 25,
+      "m": 16,
+      "x": 8,
+      "role": "Move in units of 1/256 pixel with signed carry into the upper position bytes.",
+      "notes": {
+        "02D78F": "Clear carry for 16-bit X addition.",
+        "02D793": "Add the updated horizontal speed across fraction and integer low byte.",
+        "02D79B": "Check the sign of the horizontal speed.",
+        "02D7A0": "Add carry and sign extension into the high X byte.",
+        "02D7A9": "Subtract the native vertical speed from screen Y.",
+        "02D7AB": "Store fractional and low integer Y before the later cap.",
+        "02D7B2": "Determine the sign extension for subtraction.",
+        "02D7BB": "Apply borrow and sign extension to the high Y byte.",
+        "02D7C0": "Restore prior caller widths and flags."
+      }
+    },
+    {
+      "at": "02D7C1",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Motion returns.",
+      "notes": {
+        "02D7C1": "The caller now applies its own speed cap."
+      }
+    },
+    {
+      "at": "02D933",
+      "count": 7,
+      "m": 8,
+      "x": 8,
+      "role": "Shared weapon slot release clears selected pairs.",
+      "notes": {
+        "02D935": "Clear activity and mode together.",
+        "02D937": "Clear phase and the next byte.",
+        "02D939": "Clear submission and script flags.",
+        "02D93B": "Clear the word at +$2C. The probe offsets are outside all four pairs.",
+        "02D93F": "Return with byte A."
+      }
+    },
+    {
+      "at": "04BE4F",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Material probe wrapper and direct-page relocation.",
+      "notes": {
+        "04BE4F": "Call the local probe with the current object selected.",
+        "04BE52": "Return the material result."
+      }
+    },
+    {
+      "at": "04BE53",
+      "count": 10,
+      "m": 8,
+      "x": 8,
+      "role": "Save the object direct page.",
+      "notes": {
+        "04BE53": "Save the object direct page.",
+        "04BE59": "Use its address as a word index.",
+        "04BE5D": "Set the direct page to zero for scratch coordinates.",
+        "04BE60": "Skip the alternate entry, retaining word-sized X."
+      }
+    },
+    {
+      "at": "04BE69",
+      "count": 33,
+      "m": 8,
+      "x": 16,
+      "role": "Form signed-offset sample coordinates before the map lookup.",
+      "notes": {
+        "04BE6B": "Read the object X offset.",
+        "04BE6F": "Sign extend to the next scratch byte if necessary.",
+        "04BE72": "Add to the current X integer low byte.",
+        "04BE78": "Include carry and sign in X high.",
+        "04BE7E": "Read the object Y offset.",
+        "04BE82": "Sign extend a negative Y offset.",
+        "04BE85": "Add to the current Y integer low byte.",
+        "04BE8F": "Include carry and sign in Y high.",
+        "04BE97": "Isolate the X position within a sixteen-pixel cell.",
+        "04BE9E": "Isolate the Y position within a sixteen-pixel cell.",
+        "04BEA5": "Map the probe coordinates to an index."
+      }
+    },
+    {
+      "at": "019154",
+      "count": 7,
+      "m": 8,
+      "x": 8,
+      "role": "The normal weapon reserves a bit and tests the launch location.",
+      "notes": {
+        "019156": "Set the parent mode to active.",
+        "019158": "Allocate the parent mask independently of the child record search.",
+        "01915B": "Save the bit for the parent cleanup.",
+        "01915F": "Use the first resource choice on the zero result.",
+        "019161": "Continue to flag setup."
+      }
+    },
+    {
+      "at": "019163",
+      "count": 26,
+      "m": 8,
+      "x": 8,
+      "role": "The other case selects the second resource choice.",
+      "notes": {
+        "019163": "The other case selects the second resource choice.",
+        "01916F": "Start with an unset latch.",
+        "01917A": "Write facing and flags before the later splash.",
+        "019183": "Classify launch Y before selecting the ordinary path.",
+        "019189": "Carry clear continues with launch speeds, outside this block.",
+        "01918D": "Carry set uses phase four instead of either ordinary phase.",
+        "019197": "Install a 60-visit countdown.",
+        "019199": "Dispatch immediately into the alternate phase."
+      }
+    },
+    {
+      "at": "01A331",
+      "count": 9,
+      "m": 8,
+      "x": 8,
+      "role": "Select the first clear bit of the eight-bit parent reservation mask.",
+      "notes": {
+        "01A331": "Begin with a candidate value of one.",
+        "01A338": "Shift a copy of the current mask until carry clears.",
+        "01A33E": "Shift the candidate once for every occupied low bit.",
+        "01A342": "If all eight bits were occupied, the byte candidate has already become zero."
+      }
+    },
+    {
+      "at": "01A344",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Select the first clear bit of the eight-bit parent reservation mask.",
+      "notes": {
+        "01A347": "Set the selected bit, returning the candidate in A.",
+        "01A34A": "The caller stores that value for eventual removal."
+      }
+    },
+    {
+      "at": "01965B",
+      "count": 32,
+      "m": 8,
+      "x": 8,
+      "role": "Parent splash side effects depend on the low four timer bits.",
+      "notes": {
+        "01965B": "Preserve caller flags.",
+        "019660": "Read the global frame byte.",
+        "019665": "Skip the entire batch except on ticks divisible by sixteen.",
+        "019669": "Start three attempts on an eligible tick.",
+        "01966F": "Save the group word while forming a byte index.",
+        "019676": "Replace it temporarily with the group times eight.",
+        "01967C": "Read a signed X offset from a table distinct from the four droplets.",
+        "019683": "Reuse the signed Y offset table.",
+        "01968A": "Try one small-effect record. A failure does not exit this outer loop.",
+        "01968D": "Advance to the next word.",
+        "019693": "Decrement attempts without a success test.",
+        "01969A": "Restore the saved group.",
+        "01969C": "Both paths restore caller flags."
+      }
+    },
+    {
+      "at": "01969D",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Return to the parent finishing script.",
+      "notes": {
+        "01969D": "This helper precedes the script advance on the parent path only."
+      }
+    },
+    {
+      "at": "01969E",
+      "count": 31,
+      "m": 16,
+      "x": 16,
+      "role": "Attempt an independent $20-byte small effect.",
+      "notes": {
+        "01969E": "Preserve the caller widths.",
+        "0196A1": "Look for a free small-effect record.",
+        "0196A5": "Failure skips the random draw as well as the writes.",
+        "0196A7": "Activate the returned record.",
+        "0196AC": "Set small-effect selector $10.",
+        "0196B1": "Store parameter $0D.",
+        "0196B6": "Set the next state byte to $10.",
+        "0196BD": "Copy three owner flag bits.",
+        "0196CB": "Write the horizontally displaced integer position.",
+        "0196D4": "Write the vertically displaced integer position.",
+        "0196D7": "Zero X speed.",
+        "0196DA": "Draw the vertical-speed increment only after a successful search.",
+        "0196E2": "The result is between 256 and 511.",
+        "0196E5": "Store positive native Y speed.",
+        "0196E8": "Restore prior flags, including the caller's word A."
+      }
+    },
+    {
+      "at": "0196E9",
+      "count": 1,
+      "m": 16,
+      "x": 16,
+      "role": "Return for later small-effect attempts.",
+      "notes": {
+        "0196E9": "Both success and exhaustion return here."
+      }
+    },
+    {
+      "at": "04BEA8",
+      "count": 9,
+      "m": 16,
+      "x": 16,
+      "role": "Use the indexed map result and a runtime long pointer.",
+      "notes": {
+        "04BEA8": "Read a word from the WRAM map using the computed index.",
+        "04BEAC": "Keep this displacement in Y.",
+        "04BEB0": "Copy the low address word from $09C2.",
+        "04BEB5": "Copy the next word including the bank byte.",
+        "04BEB7": "Read the long indirect result at base plus Y.",
+        "04BEB9": "Return only the low material byte.",
+        "04BEBC": "Restore caller flags."
+      }
+    },
+    {
+      "at": "04BEBD",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Return to the material wrapper.",
+      "notes": {
+        "04BEBD": "Restore the original X.",
+        "04BEBE": "Restore the weapon direct page.",
+        "04BEBF": "Return to the wrapper."
+      }
+    },
+    {
+      "at": "04C0F7",
+      "count": 15,
+      "m": 8,
+      "x": 8,
+      "role": "Request both terrain axes for a nonzero collision profile.",
+      "notes": {
+        "04C0FB": "Load the two-byte collision profile from the weapon.",
+        "04C0FD": "Skip contact if the address is zero.",
+        "04C100": "Retain the object address in X.",
+        "04C104": "Use the low scratch page for the probes.",
+        "04C109": "Preserve the byte after the contact flags.",
+        "04C10C": "Clear previous contact flags.",
+        "04C10E": "Check horizontal displacement first.",
+        "04C111": "Continue with the vertical check."
+      }
+    },
+    {
+      "at": "04C1E5",
+      "count": 18,
+      "m": 16,
+      "x": 16,
+      "role": "An earlier horizontal probe can leave offsets for later sampling.",
+      "notes": {
+        "04C1E7": "Read the current X integer.",
+        "04C1EA": "Subtract the saved X from the start of the visit.",
+        "04C1F0": "Zero displacement branches away from this probe.",
+        "04C1F2": "Load the object collision profile as a 16-bit address.",
+        "04C1F4": "Use its horizontal origin byte.",
+        "04C1F7": "Check the current facing.",
+        "04C203": "Subtract the extent for a negative low displacement.",
+        "04C206": "Continue to offset storage."
+      }
+    },
+    {
+      "at": "04C208",
+      "count": 6,
+      "m": 8,
+      "x": 16,
+      "role": "An earlier horizontal probe can leave offsets for later sampling.",
+      "notes": {
+        "04C209": "Otherwise add the extent.",
+        "04C20C": "Install the X probe offset.",
+        "04C211": "Install the Y probe offset.",
+        "04C213": "Probe at those coordinates."
+      }
+    }
+  ],
+  "fields": [
+    {
+      "base": "Weapon slot, direct page $10D8 + index * $40",
+      "offset": "+$00",
+      "size": 1,
+      "refs": [
+        "80DBA7",
+        "0192F4"
+      ],
+      "meaning": "Activity byte written as one on successful allocation."
+    },
+    {
+      "base": "Weapon slot, direct page $10D8 + index * $40",
+      "offset": "+$00",
+      "size": 2,
+      "refs": [
+        "02D8C9",
+        "02D935"
+      ],
+      "meaning": "Activity and primary mode, tested together for a vacant slot and cleared together."
+    },
+    {
+      "base": "Weapon slot, direct page $10D8 + index * $40",
+      "offset": "+$01",
+      "size": 1,
+      "refs": [
+        "0193AC",
+        "0193BF",
+        "01946A"
+      ],
+      "meaning": "Primary mode. Direct byte offset, active at two and cleanup at ten."
+    },
+    {
+      "base": "Weapon slot, direct page $10D8 + index * $40",
+      "offset": "+$02",
+      "size": 1,
+      "refs": [
+        "0193F9",
+        "019442",
+        "019444",
+        "019455"
+      ],
+      "meaning": "Raw phase. The active table has only offsets zero and two."
+    },
+    {
+      "base": "Weapon slot, direct page $10D8 + index * $40",
+      "offset": "+$04",
+      "size": 2,
+      "refs": [
+        "02D791",
+        "02D795"
+      ],
+      "meaning": "X fraction and low integer byte for fixed-point addition."
+    },
+    {
+      "base": "Weapon slot, direct page $10D8 + index * $40",
+      "offset": "+$05",
+      "size": 2,
+      "refs": [
+        "019314",
+        "80DBF1",
+        "04C1E7"
+      ],
+      "meaning": "Integer X written by the parent, later used for the terrain displacement."
+    },
+    {
+      "base": "Weapon slot, direct page $10D8 + index * $40",
+      "offset": "+$06",
+      "size": 1,
+      "refs": [
+        "02D7A0",
+        "02D7A2"
+      ],
+      "meaning": "High X byte propagated with signed carry."
+    },
+    {
+      "base": "Weapon slot, direct page $10D8 + index * $40",
+      "offset": "+$07",
+      "size": 2,
+      "refs": [
+        "02D7A7",
+        "02D7AB"
+      ],
+      "meaning": "Y fraction and low integer byte for fixed-point subtraction."
+    },
+    {
+      "base": "Weapon slot, direct page $10D8 + index * $40",
+      "offset": "+$08",
+      "size": 2,
+      "refs": [
+        "01931E",
+        "80DBF5"
+      ],
+      "meaning": "Integer Y written by the parent and saved on subsequent visits."
+    },
+    {
+      "base": "Weapon slot, direct page $10D8 + index * $40",
+      "offset": "+$09",
+      "size": 1,
+      "refs": [
+        "02D7B9",
+        "02D7BE"
+      ],
+      "meaning": "High Y byte propagated with signed borrow."
+    },
+    {
+      "base": "Weapon slot, direct page $10D8 + index * $40",
+      "offset": "+$0A",
+      "size": 1,
+      "refs": [
+        "0192F9",
+        "80DBFF"
+      ],
+      "meaning": "Local weapon directory selector $18."
+    },
+    {
+      "base": "Weapon slot, direct page $10D8 + index * $40",
+      "offset": "+$0E",
+      "size": 1,
+      "refs": [
+        "80DBFD",
+        "019464"
+      ],
+      "meaning": "Submission result. The epilogue compares the full byte with zero."
+    },
+    {
+      "base": "Weapon slot, direct page $10D8 + index * $40",
+      "offset": "+$0F",
+      "size": 1,
+      "refs": [
+        "0192B6"
+      ],
+      "meaning": "Script marker, sign tested after script advancement."
+    },
+    {
+      "base": "Weapon slot, direct page $10D8 + index * $40",
+      "offset": "+$10",
+      "size": 2,
+      "refs": [
+        "0193CB"
+      ],
+      "meaning": "Flags pair. In word mode overflow reflects bit six at +$11."
+    },
+    {
+      "base": "Weapon slot, direct page $10D8 + index * $40",
+      "offset": "+$11",
+      "size": 1,
+      "refs": [
+        "019306",
+        "04C1F7"
+      ],
+      "meaning": "Child copy of the parent flags, including facing."
+    },
+    {
+      "base": "Weapon slot, direct page $10D8 + index * $40",
+      "offset": "+$13",
+      "size": 1,
+      "refs": [
+        "0192BA"
+      ],
+      "meaning": "Auxiliary byte checked for one after a negative marker."
+    },
+    {
+      "base": "Weapon slot, direct page $10D8 + index * $40",
+      "offset": "+$16",
+      "size": 1,
+      "refs": [
+        "0193EA"
+      ],
+      "meaning": "Script set five."
+    },
+    {
+      "base": "Weapon slot, direct page $10D8 + index * $40",
+      "offset": "+$1A",
+      "size": 2,
+      "refs": [
+        "019325",
+        "0193D5",
+        "02D715",
+        "02D793"
+      ],
+      "meaning": "Signed X speed in subpixels per visit."
+    },
+    {
+      "base": "Weapon slot, direct page $10D8 + index * $40",
+      "offset": "+$1C",
+      "size": 2,
+      "refs": [
+        "01932C",
+        "02D707",
+        "02D7A9"
+      ],
+      "meaning": "Signed upward speed integrated before clamping."
+    },
+    {
+      "base": "Weapon slot, direct page $10D8 + index * $40",
+      "offset": "+$1D",
+      "size": 1,
+      "refs": [
+        "01940E",
+        "019412"
+      ],
+      "meaning": "High byte of Y speed. Low byte is preserved at the cap."
+    },
+    {
+      "base": "Weapon slot, direct page $10D8 + index * $40",
+      "offset": "+$1E",
+      "size": 2,
+      "refs": [
+        "0193DA",
+        "02D6FC"
+      ],
+      "meaning": "Vertical and horizontal acceleration bytes set together to $0030."
+    },
+    {
+      "base": "Weapon slot, direct page $10D8 + index * $40",
+      "offset": "+$20",
+      "size": 2,
+      "refs": [
+        "0193DF",
+        "04C0FB",
+        "04C1F2"
+      ],
+      "meaning": "Collision profile address in the data bank, $B8A3."
+    },
+    {
+      "base": "Weapon slot, direct page $10D8 + index * $40",
+      "offset": "+$22",
+      "size": 2,
+      "refs": [
+        "80DBF3",
+        "04C1EA"
+      ],
+      "meaning": "Cached integer X for displacement."
+    },
+    {
+      "base": "Weapon slot, direct page $10D8 + index * $40",
+      "offset": "+$24",
+      "size": 2,
+      "refs": [
+        "80DBF7"
+      ],
+      "meaning": "Cached integer Y."
+    },
+    {
+      "base": "Weapon slot, direct page $10D8 + index * $40",
+      "offset": "+$29",
+      "size": 1,
+      "refs": [
+        "04BE6B",
+        "04C20C"
+      ],
+      "meaning": "Signed horizontal material probe offset."
+    },
+    {
+      "base": "Weapon slot, direct page $10D8 + index * $40",
+      "offset": "+$2A",
+      "size": 1,
+      "refs": [
+        "04BE7E",
+        "04C211"
+      ],
+      "meaning": "Signed vertical material probe offset."
+    },
+    {
+      "base": "Weapon slot, direct page $10D8 + index * $40",
+      "offset": "+$2B",
+      "size": 1,
+      "refs": [
+        "019433"
+      ],
+      "meaning": "Nonzero contact ends flight on the terrain branch."
+    },
+    {
+      "base": "Weapon slot, direct page $10D8 + index * $40",
+      "offset": "+$30",
+      "size": 1,
+      "refs": [
+        "0192FE",
+        "019406",
+        "019448"
+      ],
+      "meaning": "First ten-count timer, set to one on ordinary droplet impact."
+    },
+    {
+      "base": "Weapon slot, direct page $10D8 + index * $40",
+      "offset": "+$31",
+      "size": 2,
+      "refs": [
+        "0193E4"
+      ],
+      "meaning": "Group metadata word $DE72."
+    },
+    {
+      "base": "Weapon slot, direct page $10D8 + index * $40",
+      "offset": "+$39",
+      "size": 1,
+      "refs": [
+        "019301",
+        "019414",
+        "019418"
+      ],
+      "meaning": "Independent ten-count delay before contact checks."
+    },
+    {
+      "base": "Normal Acid Burst, weapon selector $07",
+      "offset": "+$0B",
+      "size": 1,
+      "refs": [
+        "0192A4"
+      ],
+      "meaning": "Nonzero variants consume the latch without attempting to split."
+    },
+    {
+      "base": "Normal Acid Burst, weapon selector $07",
+      "offset": "+$0F",
+      "size": 1,
+      "refs": [
+        "01929E"
+      ],
+      "meaning": "A positive nonzero byte permits the split before script advancement."
+    },
+    {
+      "base": "Normal Acid Burst, weapon selector $07",
+      "offset": "+$11",
+      "size": 1,
+      "refs": [
+        "019242",
+        "019304"
+      ],
+      "meaning": "Parent flags toggled on a wall before copying."
+    },
+    {
+      "base": "Normal Acid Burst, weapon selector $07",
+      "offset": "+$2B",
+      "size": 1,
+      "refs": [
+        "01921D"
+      ],
+      "meaning": "Contact bits prioritize walls over floor."
+    },
+    {
+      "base": "Normal Acid Burst, weapon selector $07",
+      "offset": "+$37",
+      "size": 1,
+      "refs": [
+        "01925B",
+        "01929A",
+        "0192AD"
+      ],
+      "meaning": "Nonnegative on splash entry, negative after the split opportunity."
+    },
+    {
+      "base": "Normal Acid Burst, weapon selector $07",
+      "offset": "+$3A",
+      "size": 2,
+      "refs": [
+        "0192DE",
+        "0192E4",
+        "01930B",
+        "01933C"
+      ],
+      "meaning": "Group word temporarily replaced with a byte displacement, restored even on allocation failure."
+    },
+    {
+      "base": "Normal Acid Burst, weapon selector $07",
+      "offset": "+$3C",
+      "size": 1,
+      "refs": [
+        "01915B",
+        "0192C7"
+      ],
+      "meaning": "Parent reservation mask, unused by droplet cleanup."
+    },
+    {
+      "base": "Normal Acid Burst, weapon selector $07",
+      "offset": "+$3D",
+      "size": 1,
+      "refs": [
+        "0192DA",
+        "019335",
+        "019669"
+      ],
+      "meaning": "Attempt counter reused for the four children and the separate three-effect batch."
+    },
+    {
+      "base": "Low RAM",
+      "offset": "$09CC",
+      "size": 1,
+      "refs": [
+        "019428",
+        "019660"
+      ],
+      "meaning": "Global tick, tested with masks one and fifteen."
+    },
+    {
+      "base": "Low RAM",
+      "offset": "$09C2",
+      "size": 3,
+      "refs": [
+        "04BEAD",
+        "04BEB2",
+        "04BEB7"
+      ],
+      "meaning": "Material mapping base copied by two word reads. The long-indirect lookup uses only three bytes."
+    },
+    {
+      "base": "Low RAM",
+      "offset": "$0A0D",
+      "size": 1,
+      "refs": [
+        "0192EE",
+        "0192CC"
+      ],
+      "meaning": "Shared weapon counter, incremented per successful child and decremented on release."
+    },
+    {
+      "base": "Low RAM",
+      "offset": "$1F64",
+      "size": 1,
+      "refs": [
+        "01A338",
+        "01A347",
+        "0192C9"
+      ],
+      "meaning": "Parent reservation bitmap."
+    },
+    {
+      "base": "ROM data bank $06, signed little-endian words",
+      "offset": "$B8AD",
+      "size": 24,
+      "refs": [
+        "019310"
+      ],
+      "meaning": "Integer X offsets. Wall rows 0, -6, -10, -12, all other rows zero."
+    },
+    {
+      "base": "ROM data bank $06, signed little-endian words",
+      "offset": "$B8C5",
+      "size": 24,
+      "refs": [
+        "01931A",
+        "019683"
+      ],
+      "meaning": "Integer Y offsets. Wall rows -8, -6, -4, 0, all other rows zero."
+    },
+    {
+      "base": "ROM data bank $06, signed little-endian words",
+      "offset": "$B8DD",
+      "size": 24,
+      "refs": [
+        "019321"
+      ],
+      "meaning": "Horizontal speeds. Wall 64, 128, 256, 448. Ceiling 512, 192, -192, -512. Floor 576, 256, -256, -576."
+    },
+    {
+      "base": "ROM data bank $06, signed little-endian words",
+      "offset": "$B8F5",
+      "size": 24,
+      "refs": [
+        "019328"
+      ],
+      "meaning": "Upward speeds. Wall 768, 512, 384, 256. Ceiling -64 for all four. Floor 512, 768, 576, 384."
+    },
+    {
+      "base": "ROM data bank $06, signed little-endian words",
+      "offset": "$B90D",
+      "size": 24,
+      "refs": [
+        "01967C"
+      ],
+      "meaning": "Side-effect X offsets. The parent uses only three of four words per group."
+    }
+  ],
+  "pointers": [
+    {
+      "at": "80F7D8",
+      "target": "80F86C",
+      "width": 2,
+      "use": "80DC03",
+      "meaning": "Weapon selector $18. Table base plus $30.",
+      "bank": "80"
+    },
+    {
+      "at": "80F7B6",
+      "target": "80F817",
+      "width": 2,
+      "use": "80DC03",
+      "meaning": "Normal Acid Burst selector $07. Table base plus $0E.",
+      "bank": "80"
+    },
+    {
+      "at": "019148",
+      "target": "019154",
+      "width": 2,
+      "use": "019145",
+      "meaning": "Parent mode zero. Reserve the mask bit.",
+      "bank": "01"
+    },
+    {
+      "at": "01914A",
+      "target": "0191F1",
+      "width": 2,
+      "use": "019145",
+      "meaning": "Parent mode two. Choose active phase.",
+      "bank": "01"
+    },
+    {
+      "at": "019152",
+      "target": "0192C7",
+      "width": 2,
+      "use": "019145",
+      "meaning": "Parent mode $0A enters before the mask clear.",
+      "bank": "01"
+    },
+    {
+      "at": "0191F6",
+      "target": "0191FC",
+      "width": 2,
+      "use": "0191F3",
+      "meaning": "Offset $00. Ordinary flight.",
+      "bank": "01"
+    },
+    {
+      "at": "0191F8",
+      "target": "01929A",
+      "width": 2,
+      "use": "0191F3",
+      "meaning": "Offset $02. Splash and split latch.",
+      "bank": "01"
+    },
+    {
+      "at": "0191FA",
+      "target": "01926A",
+      "width": 2,
+      "use": "0191F3",
+      "meaning": "Offset $04. Submerged countdown.",
+      "bank": "01"
+    },
+    {
+      "at": "0193B1",
+      "target": "0193BD",
+      "width": 2,
+      "use": "0193AE",
+      "meaning": "Offset $00. Initialize the droplet.",
+      "bank": "01"
+    },
+    {
+      "at": "0193B3",
+      "target": "0193F9",
+      "width": 2,
+      "use": "0193AE",
+      "meaning": "Offset $02. Choose active phase.",
+      "bank": "01"
+    },
+    {
+      "at": "0193B5",
+      "target": "019453",
+      "width": 2,
+      "use": "0193AE",
+      "meaning": "Offset $04. Auxiliary hit entry.",
+      "bank": "01"
+    },
+    {
+      "at": "0193B7",
+      "target": "019453",
+      "width": 2,
+      "use": "0193AE",
+      "meaning": "Offset $06. Same hit entry.",
+      "bank": "01"
+    },
+    {
+      "at": "0193B9",
+      "target": "019453",
+      "width": 2,
+      "use": "0193AE",
+      "meaning": "Offset $08. Same hit entry.",
+      "bank": "01"
+    },
+    {
+      "at": "0193BB",
+      "target": "0192CC",
+      "width": 2,
+      "use": "0193AE",
+      "meaning": "Offset $0A. Cleanup without clearing a mask bit.",
+      "bank": "01"
+    },
+    {
+      "at": "0193FE",
+      "target": "019402",
+      "width": 2,
+      "use": "0193FB",
+      "meaning": "Offset $00. Delayed-contact motion.",
+      "bank": "01"
+    },
+    {
+      "at": "019400",
+      "target": "01945D",
+      "width": 2,
+      "use": "0193FB",
+      "meaning": "Offset $02. Finishing script only.",
+      "bank": "01"
+    },
+    {
+      "at": "80DBAC",
+      "target": "80DBEF",
+      "width": 2,
+      "use": "80DBAB",
+      "meaning": "Process this occupied weapon in place.",
+      "bank": "80"
+    },
+    {
+      "at": "80F86D",
+      "target": "0193AC",
+      "width": 3,
+      "use": "80F86C",
+      "meaning": "Call the droplet handler in bank $01."
+    },
+    {
+      "at": "80F818",
+      "target": "019143",
+      "width": 3,
+      "use": "80F817",
+      "meaning": "Call the normal Acid Burst handler in bank $01."
+    },
+    {
+      "at": "019159",
+      "target": "01A331",
+      "width": 2,
+      "use": "019158",
+      "meaning": "Allocate the parent mask independently of the child record search.",
+      "bank": "01"
+    },
+    {
+      "at": "019184",
+      "target": "02DF16",
+      "width": 3,
+      "use": "019183",
+      "meaning": "Classify launch Y before selecting the ordinary path."
+    },
+    {
+      "at": "0191FD",
+      "target": "02D6F8",
+      "width": 3,
+      "use": "0191FC",
+      "meaning": "Advance the parent."
+    },
+    {
+      "at": "01920B",
+      "target": "04BE4F",
+      "width": 3,
+      "use": "01920A",
+      "meaning": "Sample the material."
+    },
+    {
+      "at": "019213",
+      "target": "019340",
+      "width": 2,
+      "use": "019212",
+      "meaning": "Snap Y before using the floor branch. This helper returns with word A.",
+      "bank": "01"
+    },
+    {
+      "at": "01921A",
+      "target": "04C0F7",
+      "width": 3,
+      "use": "019219",
+      "meaning": "Check ordinary terrain after ruling out the special material."
+    },
+    {
+      "at": "019222",
+      "target": "04B94A",
+      "width": 3,
+      "use": "019221",
+      "meaning": "Continue the main script on no contact."
+    },
+    {
+      "at": "01922A",
+      "target": "019460",
+      "width": 2,
+      "use": "019229",
+      "meaning": "Submit this moving parent.",
+      "bank": "01"
+    },
+    {
+      "at": "019252",
+      "target": "04B967",
+      "width": 3,
+      "use": "019251",
+      "meaning": "Select the splash script."
+    },
+    {
+      "at": "019268",
+      "target": "019460",
+      "width": 2,
+      "use": "019267",
+      "meaning": "Submit after the phase change.",
+      "bank": "01"
+    },
+    {
+      "at": "0192A9",
+      "target": "0192D3",
+      "width": 2,
+      "use": "0192A8",
+      "meaning": "Attempt up to four children.",
+      "bank": "01"
+    },
+    {
+      "at": "0192B0",
+      "target": "01965B",
+      "width": 2,
+      "use": "0192AF",
+      "meaning": "The parent visits a separate side-effect helper.",
+      "bank": "01"
+    },
+    {
+      "at": "0192C5",
+      "target": "019460",
+      "width": 2,
+      "use": "0192C4",
+      "meaning": "Submit before returning.",
+      "bank": "01"
+    },
+    {
+      "at": "0192D0",
+      "target": "02D933",
+      "width": 3,
+      "use": "0192CF",
+      "meaning": "Tail-call the shared weapon record cleanup."
+    },
+    {
+      "at": "0192E9",
+      "target": "02D8C4",
+      "width": 3,
+      "use": "0192E8",
+      "meaning": "Find a free weapon slot."
+    },
+    {
+      "at": "019311",
+      "target": "06B8AD",
+      "width": 3,
+      "use": "019310",
+      "meaning": "Add the signed X offset literally, even when facing left."
+    },
+    {
+      "at": "01931B",
+      "target": "06B8C5",
+      "width": 3,
+      "use": "01931A",
+      "meaning": "Add the signed Y offset."
+    },
+    {
+      "at": "019322",
+      "target": "06B8DD",
+      "width": 3,
+      "use": "019321",
+      "meaning": "Load the horizontal launch speed before any reflection."
+    },
+    {
+      "at": "019329",
+      "target": "06B8F5",
+      "width": 3,
+      "use": "019328",
+      "meaning": "Load the native vertical speed, positive upward."
+    },
+    {
+      "at": "0193EF",
+      "target": "04B967",
+      "width": 3,
+      "use": "0193EE",
+      "meaning": "Select pose four."
+    },
+    {
+      "at": "0193F3",
+      "target": "04BCA2",
+      "width": 3,
+      "use": "0193F2",
+      "meaning": "Finish the ordinary update before submission."
+    },
+    {
+      "at": "0193F7",
+      "target": "019460",
+      "width": 2,
+      "use": "0193F6",
+      "meaning": "Submit and check visibility.",
+      "bank": "01"
+    },
+    {
+      "at": "019409",
+      "target": "02D6F8",
+      "width": 3,
+      "use": "019408",
+      "meaning": "Integrate acceleration and then position before testing the speed cap."
+    },
+    {
+      "at": "01941D",
+      "target": "04BE4F",
+      "width": 3,
+      "use": "01941C",
+      "meaning": "Starting on the eleventh flight visit, sample the biased material."
+    },
+    {
+      "at": "019430",
+      "target": "04C0F7",
+      "width": 3,
+      "use": "01942F",
+      "meaning": "Ask for ordinary contact on odd ticks."
+    },
+    {
+      "at": "019438",
+      "target": "04B94A",
+      "width": 3,
+      "use": "019437",
+      "meaning": "Advance the script only on the continuing-flight branch here."
+    },
+    {
+      "at": "01943C",
+      "target": "04BCA2",
+      "width": 3,
+      "use": "01943B",
+      "meaning": "Perform the shared update."
+    },
+    {
+      "at": "019440",
+      "target": "019460",
+      "width": 2,
+      "use": "01943F",
+      "meaning": "Submit the moving record.",
+      "bank": "01"
+    },
+    {
+      "at": "01944D",
+      "target": "04B967",
+      "width": 3,
+      "use": "01944C",
+      "meaning": "Select pose five for droplet impact."
+    },
+    {
+      "at": "019451",
+      "target": "019460",
+      "width": 2,
+      "use": "019450",
+      "meaning": "Submit immediately, bypassing the flight script tick this visit.",
+      "bank": "01"
+    },
+    {
+      "at": "01945E",
+      "target": "0192B2",
+      "width": 2,
+      "use": "01945D",
+      "meaning": "The ordinary phase-two path enters here and skips both group writes and the parent effect helper.",
+      "bank": "01"
+    },
+    {
+      "at": "019461",
+      "target": "02D636",
+      "width": 3,
+      "use": "019460",
+      "meaning": "Call the common submission routine."
+    },
+    {
+      "at": "01967D",
+      "target": "06B90D",
+      "width": 3,
+      "use": "01967C",
+      "meaning": "Read a signed X offset from a table distinct from the four droplets."
+    },
+    {
+      "at": "019684",
+      "target": "06B8C5",
+      "width": 3,
+      "use": "019683",
+      "meaning": "Reuse the signed Y offset table."
+    },
+    {
+      "at": "01968B",
+      "target": "01969E",
+      "width": 2,
+      "use": "01968A",
+      "meaning": "Try one small-effect record. A failure does not exit this outer loop.",
+      "bank": "01"
+    },
+    {
+      "at": "0196A2",
+      "target": "02D859",
+      "width": 3,
+      "use": "0196A1",
+      "meaning": "Look for a free small-effect record."
+    },
+    {
+      "at": "0196DB",
+      "target": "04BE35",
+      "width": 3,
+      "use": "0196DA",
+      "meaning": "Draw the vertical-speed increment only after a successful search."
+    },
+    {
+      "at": "04BE50",
+      "target": "04BE53",
+      "width": 2,
+      "use": "04BE4F",
+      "meaning": "Call the local probe with the current object selected.",
+      "bank": "04"
+    },
+    {
+      "at": "04BEA6",
+      "target": "04BF2F",
+      "width": 2,
+      "use": "04BEA5",
+      "meaning": "Map the probe coordinates to an index.",
+      "bank": "04"
+    },
+    {
+      "at": "04BEA9",
+      "target": "7E2800",
+      "width": 3,
+      "use": "04BEA8",
+      "meaning": "Read a word from the WRAM map using the computed index."
+    },
+    {
+      "at": "019343",
+      "target": "06B887",
+      "width": 2,
+      "use": "019342",
+      "meaning": "The bias is a single byte at the parent table address plus eight.",
+      "bank": "06"
+    },
+    {
+      "at": "0193DD",
+      "target": "06B8A3",
+      "width": 2,
+      "use": "0193DC",
+      "meaning": "Collision profile word in the same data bank as the nearby launch tables.",
+      "bank": "06"
+    },
+    {
+      "at": "0193E2",
+      "target": "05DE72",
+      "width": 2,
+      "use": "0193E1",
+      "meaning": "Group-five transfer metadata address as documented in the local Acid Burst review. Only the word is set here.",
+      "bank": "05"
+    },
+    {
+      "at": "0192B3",
+      "target": "04B94A",
+      "width": 3,
+      "use": "0192B2",
+      "meaning": "Children that have entered the finishing phase rejoin here, bypassing the parent helper."
+    },
+    {
+      "at": "04C10F",
+      "target": "04C1E5",
+      "width": 2,
+      "use": "04C10E",
+      "meaning": "Check horizontal displacement first.",
+      "bank": "04"
+    },
+    {
+      "at": "04C112",
+      "target": "04C126",
+      "width": 2,
+      "use": "04C111",
+      "meaning": "Continue with the vertical check.",
+      "bank": "04"
+    },
+    {
+      "at": "04C214",
+      "target": "04C24E",
+      "width": 2,
+      "use": "04C213",
+      "meaning": "Probe at those coordinates.",
+      "bank": "04"
+    }
+  ],
+  "gaps": [
+    "Static X3 comparison only. No replay establishes exact first-visit scheduling, occupied-slot patterns, damage, script output, or underwater behavior.",
+    "The native probe adds signed bytes at +$29 and +$2A to the integer position. The reviewed allocator and cleanup do not establish those bytes on every path. The host samples the requested center cell. Equivalence at cell seams remains unverified.",
+    "The host vapor and impact code uses its own effect pool and animation clock. A native trail request, rendered result or timing match cannot be inferred from a shared pose or script number."
+  ]
+}

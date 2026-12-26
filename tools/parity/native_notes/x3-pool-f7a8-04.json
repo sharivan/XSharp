@@ -1,0 +1,1811 @@
+{
+  "id": "x3-pool-f7a8-04",
+  "game": "X3",
+  "title": "Saber wave $04 and linked follow-up $05",
+  "summary": "The X3 Saber blade can request a wave on a changed control byte with bit 6 set and $1FD1 bit 1 enabled. A failed attempt still consumes the change. The weapon pool has no stage-placement family. Its $04 and $05 bridges share one controller. For a surviving ordinary hit, the receiver sets weapon state $08, binds the target, and caches column $05 damage. State $08 increments ID $04 to $05 in place. From the first subsequent call, a 14-call wait precedes target checks. For directory $4F selector $10, the control pointer resolves through $3F:D432 to $3F:D4A1. Stepping only its duration and flag fields yields negative markers with bit 6 on calls 28, 43, 58 and 73 if the link survives. The fourth writes the request bit but clears the stored amount before the usual receiver update. This supports three damaging pulses on that path and a final submission before release.",
+  "sources": [
+    "docs/parity/native-dispatch/x3.md",
+    "docs/parity/secret-techniques.md",
+    "XSharp/Engine/Players/X3SaberMeleeControl.cs",
+    "XSharp/Engine/Entities/Weapons/X3SaberWeapon.cs",
+    "XSharp.Tests/X3SaberSlotTests.cs",
+    "tools/parity/extract_secret_techniques.py",
+    "XSharp/Engine/Players/X3SaberBeamControl.cs"
+  ],
+  "blocks": [
+    {
+      "at": "80DB9F",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Normal pool traversal.",
+      "notes": {
+        "80DB9F": "Widen A before installing D."
+      }
+    },
+    {
+      "at": "80DBA1",
+      "count": 3,
+      "m": 16,
+      "x": 8,
+      "role": "First or subsequent projectile slot.",
+      "notes": {
+        "80DBA1": "First direct page is $10D8.",
+        "80DBA4": "Both accumulator and indexes become bytes after setting D."
+      }
+    },
+    {
+      "at": "80DBA7",
+      "count": 6,
+      "m": 8,
+      "x": 8,
+      "role": "Call on a nonzero header.",
+      "notes": {
+        "80DBA9": "Skip an empty slot.",
+        "80DBAB": "Use the entry that snapshots integer coordinates.",
+        "80DBB1": "A nonzero $1F25 routes through the restricted loop control."
+      }
+    },
+    {
+      "at": "80DBB5",
+      "count": 5,
+      "m": 16,
+      "x": 8,
+      "role": "Advance the ordinary pass.",
+      "notes": {
+        "80DBB6": "The record stride is $40.",
+        "80DBBC": "Stop before $1318, yielding nine slots."
+      }
+    },
+    {
+      "at": "80DBC0",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Exit the ordinary pass.",
+      "notes": {
+        "80DBC0": "Return with byte widths."
+      }
+    },
+    {
+      "at": "80DBC1",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Restricted pool traversal.",
+      "notes": {
+        "80DBC1": "Start from the same address."
+      }
+    },
+    {
+      "at": "80DBC3",
+      "count": 3,
+      "m": 16,
+      "x": 8,
+      "role": "Select a record in the restricted pass.",
+      "notes": {
+        "80DBC6": "Return here for each slot."
+      }
+    },
+    {
+      "at": "80DBC9",
+      "count": 5,
+      "m": 8,
+      "x": 8,
+      "role": "Restrict updates by header sign.",
+      "notes": {
+        "80DBCB": "Skip empty slots.",
+        "80DBCD": "Positive headers may refresh without running the controller.",
+        "80DBCF": "Negative headers skip the snapshot at $DBEF."
+      }
+    },
+    {
+      "at": "80DBD4",
+      "count": 6,
+      "m": 8,
+      "x": 8,
+      "role": "Positive-header refresh and pass selection.",
+      "notes": {
+        "80DBD6": "Only refresh if +$0E still has bit 7 set.",
+        "80DBDF": "Zero $1F25 selects the ordinary advance path."
+      }
+    },
+    {
+      "at": "80DBE3",
+      "count": 5,
+      "m": 16,
+      "x": 8,
+      "role": "Advance the restricted pass.",
+      "notes": {
+        "80DBEA": "Same stride and exclusive bound."
+      }
+    },
+    {
+      "at": "80DBEE",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Return from the restricted pass.",
+      "notes": {
+        "80DBEE": "Both passes have the same pool extent."
+      }
+    },
+    {
+      "at": "80DBEF",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Save position on ordinary updates.",
+      "notes": {
+        "80DBEF": "The restricted pass bypasses this REP."
+      }
+    },
+    {
+      "at": "80DBF1",
+      "count": 5,
+      "m": 16,
+      "x": 8,
+      "role": "Snapshot integer X and Y.",
+      "notes": {
+        "80DBF3": "Write the pre-update position into +$22 and +$24.",
+        "80DBF9": "Restricted calls can arrive here with A already a byte."
+      }
+    },
+    {
+      "at": "80DBFB",
+      "count": 6,
+      "m": 8,
+      "x": 8,
+      "role": "Common ID dispatch.",
+      "notes": {
+        "80DBFD": "Clear bit 7 without clearing the low seven visibility bits.",
+        "80DC03": "Double the ID for a program-bank word. This pool is independent of placement families."
+      }
+    },
+    {
+      "at": "80F808",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "ID $04 bridge.",
+      "notes": {
+        "80F808": "The first of two consecutive calls to the same handler."
+      }
+    },
+    {
+      "at": "80F80D",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "ID $05 bridge.",
+      "notes": {
+        "80F80D": "The distinct table word resolves to this second copy."
+      }
+    },
+    {
+      "at": "018E3A",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Primary state table.",
+      "notes": {
+        "018E3C": "Use the even byte displacement at +$01 directly. Six words follow."
+      }
+    },
+    {
+      "at": "018E4B",
+      "count": 11,
+      "m": 8,
+      "x": 8,
+      "role": "Initialize the record.",
+      "notes": {
+        "018E4D": "Install primary state $02 without clearing +$02 here. The ordinary release path had cleared it.",
+        "018E51": "Increment the two shared byte counters once.",
+        "018E59": "Only the low byte of +$10 is overwritten. Direction still comes from +$11 bit 6."
+      }
+    },
+    {
+      "at": "018E63",
+      "count": 10,
+      "m": 16,
+      "x": 8,
+      "role": "Set the horizontal step and constants.",
+      "notes": {
+        "018E66": "Place $E5EE at +$31.",
+        "018E6B": "The sign helper returns $F800 or $0800, a signed 8.8 step of minus or plus eight.",
+        "018E78": "X3SaberSlotTests checks this hitbox word, retained through the release tail."
+      }
+    },
+    {
+      "at": "018E7C",
+      "count": 6,
+      "m": 8,
+      "x": 8,
+      "role": "Initialize control state and refresh.",
+      "notes": {
+        "018E82": "Use selector $0E and directory $4F.",
+        "018E86": "Consume any pending change before the position service."
+      }
+    },
+    {
+      "at": "018E8E",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "State $06 falls into the ordinary secondary dispatch.",
+      "notes": {
+        "018E8E": "This alternate entry clears +$30 first.",
+        "018E92": "Both primary entries index three words by +$02. Values outside 0, 2 and 4 are unchecked."
+      }
+    },
+    {
+      "at": "018E9B",
+      "count": 6,
+      "m": 8,
+      "x": 8,
+      "role": "Unlinked update, visibility gate.",
+      "notes": {
+        "018E9D": "Surviving low bits permit motion. Otherwise set primary state $0A, reset +$02 and return."
+      }
+    },
+    {
+      "at": "018EA6",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "Advance the free projectile.",
+      "notes": {
+        "018EA6": "Update fixed-point X only.",
+        "018EAA": "Step the control cursor, then process changes.",
+        "018EB2": "Refresh visibility after movement."
+      }
+    },
+    {
+      "at": "018EB6",
+      "count": 7,
+      "m": 8,
+      "x": 8,
+      "role": "Delay before following the linked record.",
+      "notes": {
+        "018EB6": "Predecrement. From $0E the 14th admitted call changes +$02 from two to four.",
+        "018EC0": "Set +$37 to four but defer the first link check to the next call."
+      }
+    },
+    {
+      "at": "018EC3",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Widen the link index.",
+      "notes": {
+        "018EC3": "The linked address occupies two bytes."
+      }
+    },
+    {
+      "at": "018EC5",
+      "count": 7,
+      "m": 8,
+      "x": 16,
+      "role": "Require three live link fields.",
+      "notes": {
+        "018ECA": "A zero header fails.",
+        "018ECF": "A zero +$27 fails even when the header is active.",
+        "018ED4": "Require nonzero linked +$0E too."
+      }
+    },
+    {
+      "at": "018ED6",
+      "count": 4,
+      "m": 8,
+      "x": 16,
+      "role": "Schedule cleanup on a failed link.",
+      "notes": {
+        "018ED8": "Install state $0A without clearing the linked +$33. X remains wide on this return."
+      }
+    },
+    {
+      "at": "018EDD",
+      "count": 8,
+      "m": 8,
+      "x": 16,
+      "role": "Check the current control flags after the update.",
+      "notes": {
+        "018EDD": "PHP and PLP in the two helpers preserve the incoming word index width while advancing the control cursor.",
+        "018EE7": "Reload the 16-bit linked pointer.",
+        "018EED": "Skip the conditional link write when bit 6 is clear."
+      }
+    },
+    {
+      "at": "018EF1",
+      "count": 10,
+      "m": 8,
+      "x": 16,
+      "role": "Optional write through the link.",
+      "notes": {
+        "018EF6": "An empty linked header redirects to the failed-link exit.",
+        "018EFD": "Only a linked state of $0A receives the bit.",
+        "018F04": "OR bit 6 into linked +$27 without disturbing other bits."
+      }
+    },
+    {
+      "at": "018F09",
+      "count": 5,
+      "m": 16,
+      "x": 16,
+      "role": "Follow the linked position.",
+      "notes": {
+        "018F0C": "Copy integer X only.",
+        "018F11": "Copy integer Y only."
+      }
+    },
+    {
+      "at": "018F15",
+      "count": 9,
+      "m": 8,
+      "x": 16,
+      "role": "Count negative control bytes.",
+      "notes": {
+        "018F17": "A clear sign bit skips the countdown and refreshes directly.",
+        "018F1B": "Continue the attribute changes while the counter remains nonzero.",
+        "018F23": "The last negative marker may already have set target +$27 bit 6. Clear target +$33 before the next ordinary receiver call, then still refresh."
+      }
+    },
+    {
+      "at": "018F28",
+      "count": 7,
+      "m": 8,
+      "x": 16,
+      "role": "Compare the remaining count with one.",
+      "notes": {
+        "018F2B": "A value of one takes the plain bit-6 toggle. Other values take a second comparison.",
+        "018F2F": "Toggle local +$11 bit 6."
+      }
+    },
+    {
+      "at": "018F35",
+      "count": 7,
+      "m": 8,
+      "x": 16,
+      "role": "Special case for two and shared refresh.",
+      "notes": {
+        "018F36": "Values other than two rejoin the plain toggle.",
+        "018F3C": "For two also force bit 7.",
+        "018F40": "The linked path enters the common service with a word index."
+      }
+    },
+    {
+      "at": "018F44",
+      "count": 11,
+      "m": 8,
+      "x": 8,
+      "role": "Primary state $08 changes the dispatch ID.",
+      "notes": {
+        "018F44": "ID $04 becomes $05. The code increments unconditionally without checking the incoming ID.",
+        "018F4A": "Return to primary state 2 and delayed substate 2.",
+        "018F4E": "Arm fourteen calls.",
+        "018F54": "Use selector $10 with the current directory $4F. The shared helper reads the packed pointer at $3F:80ED then a relative word at $3F:D452."
+      }
+    },
+    {
+      "at": "018F5E",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Primary state $04 also attempts an effect.",
+      "notes": {
+        "018F60": "Unlike the increment path this installs primary state $0A before allocation."
+      }
+    },
+    {
+      "at": "018F64",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Allocate in the separate small-effect pool.",
+      "notes": {
+        "018F64": "The service returns with byte A and word X on either outcome."
+      }
+    },
+    {
+      "at": "018F68",
+      "count": 11,
+      "m": 8,
+      "x": 16,
+      "role": "Only a successful allocation creates a small effect.",
+      "notes": {
+        "018F68": "Failure skips all child writes and the later request. Prior state changes survive.",
+        "018F6C": "Write a negative header $88.",
+        "018F71": "ID $10 is local to the $1818 pool.",
+        "018F76": "Set child parameter two."
+      }
+    },
+    {
+      "at": "018F83",
+      "count": 5,
+      "m": 16,
+      "x": 16,
+      "role": "Initialize child coordinates.",
+      "notes": {
+        "018F85": "Use +$33 and +$35 as word sources, independently of the current projectile coordinates."
+      }
+    },
+    {
+      "at": "018F8F",
+      "count": 2,
+      "m": 16,
+      "x": 8,
+      "role": "Issue an additional request only after success.",
+      "notes": {
+        "018F91": "Y = $24. This callee restores byte widths."
+      }
+    },
+    {
+      "at": "018F95",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Return after the optional effect.",
+      "notes": {
+        "018F95": "On allocation failure X remains wide. On success the request path returns with byte indexes."
+      }
+    },
+    {
+      "at": "018F98",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Primary state $0A balances the counters and frees the record.",
+      "notes": {
+        "018F98": "Decrement each counter once on this state.",
+        "018F9E": "Clear the local header and additional words via the long tail."
+      }
+    },
+    {
+      "at": "018D54",
+      "count": 12,
+      "m": 8,
+      "x": 8,
+      "role": "Saber producer tests an edge before allocation.",
+      "notes": {
+        "018D58": "Save the current control byte without changing the CMP result.",
+        "018D5A": "Identical bytes do not trigger an attempt.",
+        "018D5E": "Require bit 6 of the new byte. A change to any bit can satisfy the earlier comparison.",
+        "018D65": "Also require bit 1 in $1FD1.",
+        "018D6A": "Increment the parent attempt count even after a failed allocation."
+      }
+    },
+    {
+      "at": "018E07",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Allocate from the same projectile pool.",
+      "notes": {
+        "018E07": "The allocator forces word registers internally and returns byte A with word X."
+      }
+    },
+    {
+      "at": "018E0B",
+      "count": 9,
+      "m": 8,
+      "x": 16,
+      "role": "Initialize a child only when Z is set.",
+      "notes": {
+        "018E0B": "Failure skips every child write.",
+        "018E0D": "A successful zero header becomes one.",
+        "018E12": "Child ID $04 selects $80:F808.",
+        "018E17": "Inherit attributes and the list selector."
+      }
+    },
+    {
+      "at": "018E21",
+      "count": 11,
+      "m": 16,
+      "x": 16,
+      "role": "Offset the parent position before returning.",
+      "notes": {
+        "018E26": "BIT on the +$10 word tests bit 6 of +$11 via V. If clear keep -32, else negate it to +32.",
+        "018E2D": "Use the existing parent integer X, before the later position copy.",
+        "018E34": "Integer Y is inherited without a displacement.",
+        "018E37": "Failure also arrives here with byte A. Both paths restore byte widths."
+      }
+    },
+    {
+      "at": "018E39",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Return to the producer.",
+      "notes": {
+        "018E39": "The producer increments +$3A regardless of Z."
+      }
+    },
+    {
+      "at": "02D8C4",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Allocate a weapon record.",
+      "notes": {
+        "02D8C4": "Force both widths to words."
+      }
+    },
+    {
+      "at": "02D8C6",
+      "count": 10,
+      "m": 16,
+      "x": 16,
+      "role": "Scan the nine records in ascending order.",
+      "notes": {
+        "02D8C9": "Read a header word, including +$01.",
+        "02D8CC": "The first zero word succeeds, leaving X on this slot.",
+        "02D8D7": "Stride $40, stop before $1318."
+      }
+    },
+    {
+      "at": "02D8DB",
+      "count": 2,
+      "m": 8,
+      "x": 16,
+      "role": "No weapon slot available.",
+      "notes": {
+        "02D8DB": "Set A to one and clear Z."
+      }
+    },
+    {
+      "at": "02D8C1",
+      "count": 1,
+      "m": 16,
+      "x": 16,
+      "role": "Shared success return.",
+      "notes": {
+        "02D8C1": "Set byte A and Z together. Neither allocator claims the record itself."
+      }
+    },
+    {
+      "at": "02D8C3",
+      "count": 1,
+      "m": 8,
+      "x": 16,
+      "role": "Return a word address.",
+      "notes": {
+        "02D8C3": "X is still 16 bits."
+      }
+    },
+    {
+      "at": "02D859",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Allocate the separate effect.",
+      "notes": {
+        "02D859": "Called from +$01 states 4 and 8."
+      }
+    },
+    {
+      "at": "02D85B",
+      "count": 10,
+      "m": 16,
+      "x": 16,
+      "role": "Search forty small records.",
+      "notes": {
+        "02D861": "A free header jumps to the same Z-set return.",
+        "02D86C": "This pool starts at $1818 with stride $20 and ends before $1D18."
+      }
+    },
+    {
+      "at": "02D870",
+      "count": 2,
+      "m": 8,
+      "x": 16,
+      "role": "No small slot available.",
+      "notes": {
+        "02D870": "A = 1, Z clear. The projectile state has already changed."
+      }
+    },
+    {
+      "at": "018CA4",
+      "count": 2,
+      "m": 16,
+      "x": 8,
+      "role": "Preserve caller status for the sign adjustment.",
+      "notes": {
+        "018CA5": "Use word A even if called with different widths."
+      }
+    },
+    {
+      "at": "018CA7",
+      "count": 5,
+      "m": 16,
+      "x": 8,
+      "role": "Select a signed horizontal step.",
+      "notes": {
+        "018CA9": "When +$11 bit 6 is clear, retain the input word. Otherwise use two’s complement.",
+        "018CAF": "Restore widths before RTL."
+      }
+    },
+    {
+      "at": "018CB0",
+      "count": 1,
+      "m": 16,
+      "x": 8,
+      "role": "Negated return.",
+      "notes": {
+        "018CB0": "The wave caller receives $0800."
+      }
+    },
+    {
+      "at": "018CB1",
+      "count": 1,
+      "m": 16,
+      "x": 8,
+      "role": "Unchanged return path.",
+      "notes": {
+        "018CB1": "Preserve the original $F800."
+      }
+    },
+    {
+      "at": "018CB2",
+      "count": 1,
+      "m": 16,
+      "x": 8,
+      "role": "Unchanged long return.",
+      "notes": {
+        "018CB2": "Return to the word store."
+      }
+    },
+    {
+      "at": "02D7F3",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Preserve status for sign-extended fixed-point motion.",
+      "notes": {
+        "02D7F4": "Clear carry and widen A."
+      }
+    },
+    {
+      "at": "02D7F6",
+      "count": 4,
+      "m": 16,
+      "x": 8,
+      "role": "Add the low 16 bits of position and step.",
+      "notes": {
+        "02D7F8": "The low word begins with the fraction at +$04. Keep carry into the high byte."
+      }
+    },
+    {
+      "at": "02D7FE",
+      "count": 6,
+      "m": 8,
+      "x": 8,
+      "role": "Nonnegative extension.",
+      "notes": {
+        "02D800": "Test the high step byte without clobbering carry.",
+        "02D804": "Add only the carry to the high position byte."
+      }
+    },
+    {
+      "at": "02D809",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Return after adding a nonnegative step.",
+      "notes": {
+        "02D809": "The entry status has been restored."
+      }
+    },
+    {
+      "at": "02D80A",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "Negative extension.",
+      "notes": {
+        "02D80C": "Add $FF plus carry to the high position byte."
+      }
+    },
+    {
+      "at": "02D811",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Return after adding a negative step.",
+      "notes": {
+        "02D811": "No Y displacement is applied by this helper."
+      }
+    },
+    {
+      "at": "02D933",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Release the weapon record.",
+      "notes": {
+        "02D933": "Widen A for word clears."
+      }
+    },
+    {
+      "at": "02D935",
+      "count": 5,
+      "m": 16,
+      "x": 8,
+      "role": "Clear the header and three additional words.",
+      "notes": {
+        "02D935": "Clear +$00 and +$01.",
+        "02D937": "Reset the secondary state with +$03.",
+        "02D93B": "Also clear +$2C and +$2D before returning."
+      }
+    },
+    {
+      "at": "02D93F",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Return through the bridge.",
+      "notes": {
+        "02D93F": "The long return resumes at the bridge RTS."
+      }
+    },
+    {
+      "at": "80F7FE",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Blade bridge preceding the wave IDs.",
+      "notes": {
+        "80F7FE": "ID $02 reaches the producing blade, separate from the two wave bridges."
+      }
+    },
+    {
+      "at": "018CC2",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Blade primary dispatch.",
+      "notes": {
+        "018CC4": "Active state two enters the gate for the wave request."
+      }
+    },
+    {
+      "at": "018D30",
+      "count": 17,
+      "m": 8,
+      "x": 8,
+      "role": "Check the blade owner and old terminal before attempting the wave.",
+      "notes": {
+        "018D32": "Negative +$0B bypasses the player action check.",
+        "018D3D": "Otherwise require $5C or $5E. The $5E path then refreshes facing.",
+        "018D52": "A negative control with only one tick left retires the blade before the wave test."
+      }
+    },
+    {
+      "at": "018D6E",
+      "count": 14,
+      "m": 8,
+      "x": 8,
+      "role": "Advance the blade after the attempt.",
+      "notes": {
+        "018D6E": "Negative parameter bypasses the selector comparison.",
+        "018D75": "No change jumps straight to the cursor update.",
+        "018D8C": "Update the parent contact state after advancing."
+      }
+    },
+    {
+      "at": "018D91",
+      "count": 4,
+      "m": 16,
+      "x": 16,
+      "role": "Select the first owner.",
+      "notes": {
+        "018D93": "Word sign is the high bit of +$0B. This selects the alternate owner when set."
+      }
+    },
+    {
+      "at": "018D9A",
+      "count": 6,
+      "m": 16,
+      "x": 16,
+      "role": "Refresh the parent position after wave allocation.",
+      "notes": {
+        "018D9D": "Both owners converge on the integer position copy.",
+        "018DA0": "The wave already used the previous X.",
+        "018DA5": "Only the integer Y word is replaced."
+      }
+    },
+    {
+      "at": "018DA9",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Refresh the blade.",
+      "notes": {
+        "018DA9": "The new parent position becomes available after this call."
+      }
+    },
+    {
+      "at": "018DAD",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "Reject an expired blade.",
+      "notes": {
+        "018DAF": "Select cleanup, skipping the wave gate."
+      }
+    },
+    {
+      "at": "04CEDC",
+      "count": 2,
+      "m": 8,
+      "x": 16,
+      "role": "Common receiver path with D on the target and X on the weapon.",
+      "notes": {
+        "04CEDC": "Clear target +$33 before interpreting resistance."
+      }
+    },
+    {
+      "at": "04CEE0",
+      "count": 13,
+      "m": 16,
+      "x": 16,
+      "role": "Use a row offset plus the weapon column.",
+      "notes": {
+        "04CEE3": "Mask the weapon index to one byte.",
+        "04CEF1": "Double the target +$28 row index.",
+        "04CEF3": "Read a relative word at DB:$E4A5 and add the weapon column to obtain Y."
+      }
+    },
+    {
+      "at": "04CEFD",
+      "count": 15,
+      "m": 8,
+      "x": 16,
+      "role": "Handle high-bit response codes separately.",
+      "notes": {
+        "04CF0E": "The response byte is read at DB:$E4A5 plus Y.",
+        "04CF11": "A nonnegative entry goes to ordinary subtraction.",
+        "04CF19": "Mask off bit 7 and index words directly. $80 selects the first handler.",
+        "04CF1F": "Rejoin the position path without subtracting ordinary damage."
+      }
+    },
+    {
+      "at": "04CF22",
+      "count": 9,
+      "m": 8,
+      "x": 16,
+      "role": "Ordinary response prelude.",
+      "notes": {
+        "04CF24": "A zero response clears the scratch result before continuing.",
+        "04CF30": "Wave $04 bypasses the request reserved for $19 and $1A."
+      }
+    },
+    {
+      "at": "04CF38",
+      "count": 15,
+      "m": 8,
+      "x": 16,
+      "role": "Ordinary hit on a surviving target.",
+      "notes": {
+        "04CF40": "Negative or zero remaining HP branches to the lethal path.",
+        "04CF4E": "Assign weapon state eight, then reset both substate bytes.",
+        "04CF57": "Increment the weapon contact byte here, before the wave state also increments it."
+      }
+    },
+    {
+      "at": "04CF5C",
+      "count": 6,
+      "m": 8,
+      "x": 16,
+      "role": "Lethal response.",
+      "notes": {
+        "04CF60": "Weapon state six returns to secondary dispatch after clearing its local contact byte. This branch skips target binding."
+      }
+    },
+    {
+      "at": "04CF6A",
+      "count": 8,
+      "m": 8,
+      "x": 16,
+      "role": "Check the current weapon ID.",
+      "notes": {
+        "04CF6F": "A surviving hit by $04 has a dedicated continuation.",
+        "04CF77": "Other columns outside $17 and $0E bypass these links."
+      }
+    },
+    {
+      "at": "04CF7B",
+      "count": 7,
+      "m": 8,
+      "x": 16,
+      "role": "Initialize the stored damage for the attachment.",
+      "notes": {
+        "04CF7D": "From column four move to the adjoining column five in the same row.",
+        "04CF81": "Store its byte on the receiver, separate from the weapon contact point.",
+        "04CF85": "Set the receiver timer to $44."
+      }
+    },
+    {
+      "at": "04CF89",
+      "count": 8,
+      "m": 8,
+      "x": 16,
+      "role": "Join the receiver-state transition.",
+      "notes": {
+        "04CF8D": "The $17 and $0E paths default a zero timer to $10. The wave jumps straight to $CF93.",
+        "04CF95": "Set the target state to $0A."
+      }
+    },
+    {
+      "at": "04CF99",
+      "count": 3,
+      "m": 16,
+      "x": 16,
+      "role": "Bind the target.",
+      "notes": {
+        "04CF9A": "D is the receiver address. Store that word in weapon +$38 for the later linked update."
+      }
+    },
+    {
+      "at": "04CF9F",
+      "count": 10,
+      "m": 8,
+      "x": 16,
+      "role": "Mark the receiver and choose an orientation.",
+      "notes": {
+        "04CFA1": "Set bit 7 of receiver +$27.",
+        "04CFAB": "Zero weapon velocity uses a position comparison.",
+        "04CFAD": "A positive velocity retains zero, a negative velocity selects $40."
+      }
+    },
+    {
+      "at": "04CFB6",
+      "count": 4,
+      "m": 8,
+      "x": 16,
+      "role": "Position fallback.",
+      "notes": {
+        "04CFBB": "An unsigned weapon X below receiver X keeps zero. Otherwise set $40."
+      }
+    },
+    {
+      "at": "04CFBF",
+      "count": 8,
+      "m": 8,
+      "x": 16,
+      "role": "Compute a contact point while protecting X.",
+      "notes": {
+        "04CFC8": "The contact helper returns its words in scratch $0000 and $0002.",
+        "04CFCC": "Restore the weapon address before storing through it."
+      }
+    },
+    {
+      "at": "04CFCF",
+      "count": 5,
+      "m": 16,
+      "x": 16,
+      "role": "Copy the coordinates later used by the optional effect.",
+      "notes": {
+        "04CFD2": "Write weapon +$33.",
+        "04CFD8": "Write weapon +$35."
+      }
+    },
+    {
+      "at": "04CFDD",
+      "count": 5,
+      "m": 8,
+      "x": 8,
+      "role": "Return the contact result.",
+      "notes": {
+        "04CFDE": "A nonzero stacked flag sets overflow before returning."
+      }
+    },
+    {
+      "at": "04CFEC",
+      "count": 13,
+      "m": 8,
+      "x": 16,
+      "role": "Response $80 selects the reflection path.",
+      "notes": {
+        "04CFF1": "Set weapon state $04, which requests an effect and cleanup.",
+        "04CFFC": "ID $12 skips the increment and request. The $04 wave takes both.",
+        "04D00A": "Increment the scratch flag later returned via overflow."
+      }
+    },
+    {
+      "at": "02DE04",
+      "count": 11,
+      "m": 8,
+      "x": 8,
+      "role": "Common hurt path, with D on the linked receiver.",
+      "notes": {
+        "02DE0C": "Separate $0A0B modes $10 and $04 bypass this pulse test.",
+        "02DE14": "Bit 6 of +$27 goes directly to subtraction without first decrementing the hurt timer.",
+        "02DE18": "With no pulse, an underflow leaves hurt state."
+      }
+    },
+    {
+      "at": "02DE1C",
+      "count": 10,
+      "m": 8,
+      "x": 8,
+      "role": "Consume one stored pulse.",
+      "notes": {
+        "02DE1E": "Mask to six HP bits, dropping the request and upper flags.",
+        "02DE21": "Subtract receiver +$33. A cleared amount causes no further damage.",
+        "02DE25": "A zero or negative result selects death.",
+        "02DE2B": "Otherwise reset the timer to $20."
+      }
+    },
+    {
+      "at": "02DE2F",
+      "count": 6,
+      "m": 8,
+      "x": 8,
+      "role": "Return to ordinary receiver state.",
+      "notes": {
+        "02DE31": "Clear the pulse bit and zero the timer.",
+        "02DE37": "Set state two."
+      }
+    },
+    {
+      "at": "02DE3B",
+      "count": 7,
+      "m": 8,
+      "x": 8,
+      "role": "Separate mode $10 countdown.",
+      "notes": {
+        "02DE3D": "The alternate mode checks the timer before making another contact call.",
+        "02DE41": "At expiry choose death if HP is zero."
+      }
+    },
+    {
+      "at": "02DE49",
+      "count": 7,
+      "m": 8,
+      "x": 8,
+      "role": "Mode-specific contact and common survivor exit.",
+      "notes": {
+        "02DE51": "Negative results enter death.",
+        "02DE55": "Ordinary pulse survivors arrive through $DE53 and clear the attribute mask $0E."
+      }
+    },
+    {
+      "at": "02DE59",
+      "count": 5,
+      "m": 8,
+      "x": 8,
+      "role": "Receiver death and common exit.",
+      "notes": {
+        "02DE5D": "Install primary state four and reset the substate."
+      }
+    },
+    {
+      "at": "02DE63",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Alternate mode $04 is separate from the wave ID.",
+      "notes": {
+        "02DE65": "Zero goes to the ordinary release of hurt state. A nonzero value begins a separate pointer path outside this review."
+      }
+    },
+    {
+      "at": "02DE88",
+      "count": 11,
+      "m": 8,
+      "x": 8,
+      "role": "Receiver refresh and lifetime gate.",
+      "notes": {
+        "02DE8E": "The bank $7F flag can skip both calls.",
+        "02DE90": "Refresh the receiver submission used by the following linked check.",
+        "02DE98": "Carry clear avoids the transition to state four."
+      }
+    }
+  ],
+  "fields": [
+    {
+      "base": "Projectile direct page, stride $40",
+      "offset": "+$00",
+      "size": 1,
+      "meaning": "A successful allocation writes one. Positive header values run in the ordinary pass.",
+      "refs": [
+        "018E0D",
+        "80DBA7",
+        "80DBC9",
+        "02D935"
+      ]
+    },
+    {
+      "base": "Projectile direct page, stride $40",
+      "offset": "+$01",
+      "size": 1,
+      "meaning": "Even primary displacement. Offset $0A releases on the following dispatch.",
+      "refs": [
+        "018E3A",
+        "018E4D",
+        "018EA1",
+        "018ED8",
+        "018F1F",
+        "018F48",
+        "018F60",
+        "04CF4E",
+        "04CF60",
+        "04CFF1"
+      ]
+    },
+    {
+      "base": "Projectile direct page, stride $40",
+      "offset": "+$02",
+      "size": 1,
+      "meaning": "Secondary displacement. Zero moves, two delays and four follows a target.",
+      "refs": [
+        "018E90",
+        "018EA3",
+        "018EBA",
+        "018EBC",
+        "018F4A",
+        "018F62"
+      ]
+    },
+    {
+      "base": "Projectile direct page, stride $40",
+      "offset": "+$04",
+      "size": 3,
+      "meaning": "X fraction then integer word. Only free motion integrates the fraction. Creation and following replace just the integer.",
+      "refs": [
+        "018E2F",
+        "02D7F6",
+        "02D7FA",
+        "02D806",
+        "02D80E",
+        "018F0C"
+      ]
+    },
+    {
+      "base": "Projectile direct page, stride $40",
+      "offset": "+$07",
+      "size": 3,
+      "meaning": "Y fraction then integer word. Parent and target supply only the integer.",
+      "refs": [
+        "018E34",
+        "018F11"
+      ]
+    },
+    {
+      "base": "Projectile direct page, stride $40",
+      "offset": "+$0A",
+      "size": 1,
+      "meaning": "Weapon ID $04, incremented to $05 on the attachment path. Both IDs select the same handler.",
+      "refs": [
+        "018E12",
+        "80DBFF",
+        "018F44"
+      ]
+    },
+    {
+      "base": "Projectile direct page, stride $40",
+      "offset": "+$0E",
+      "size": 1,
+      "meaning": "Previous submission. The weapon pass removes bit 7 before the free-flight check. Linked motion checks the target separately.",
+      "refs": [
+        "80DBFD",
+        "018E9B",
+        "02D939"
+      ]
+    },
+    {
+      "base": "Projectile direct page, stride $40",
+      "offset": "+$0F",
+      "size": 1,
+      "meaning": "Control flags. In linked mode bit 6 gates a target write. Bit 7 advances the four-event terminal countdown.",
+      "refs": [
+        "018EE9",
+        "018F15"
+      ]
+    },
+    {
+      "base": "Projectile direct page, stride $40",
+      "offset": "+$11",
+      "size": 1,
+      "meaning": "Inherited attributes. Bit 6 controls the initial sign. Linked terminal calls toggle it, setting bit 7 when two remain.",
+      "refs": [
+        "018E17",
+        "018CA7",
+        "018F31",
+        "018F3E"
+      ]
+    },
+    {
+      "base": "Projectile direct page, stride $40",
+      "offset": "+$12",
+      "size": 1,
+      "meaning": "Inherited submission selector.",
+      "refs": [
+        "018E1C"
+      ]
+    },
+    {
+      "base": "Projectile direct page, stride $40",
+      "offset": "+$16",
+      "size": 1,
+      "meaning": "Control directory $4F for setup.",
+      "refs": [
+        "018E7E"
+      ]
+    },
+    {
+      "base": "Projectile direct page, stride $40",
+      "offset": "+$1A",
+      "size": 2,
+      "meaning": "Signed 8.8 horizontal velocity, magnitude $0800.",
+      "refs": [
+        "018E6F",
+        "02D7F8",
+        "02D7FE"
+      ]
+    },
+    {
+      "base": "Projectile direct page, stride $40",
+      "offset": "+$20",
+      "size": 2,
+      "meaning": "Hitbox word initialized to $B85F. The release tail leaves it intact.",
+      "refs": [
+        "018E78"
+      ]
+    },
+    {
+      "base": "Projectile direct page, stride $40",
+      "offset": "+$22",
+      "size": 4,
+      "meaning": "Previous integer X and Y saved before ordinary dispatch.",
+      "refs": [
+        "80DBF3",
+        "80DBF7"
+      ]
+    },
+    {
+      "base": "Projectile direct page, stride $40",
+      "offset": "+$30",
+      "size": 1,
+      "meaning": "Local contact state reset on setup and state six, incremented on attachment.",
+      "refs": [
+        "018E4F",
+        "018E8E",
+        "018F50",
+        "04CF57"
+      ]
+    },
+    {
+      "base": "Projectile direct page, stride $40",
+      "offset": "+$31",
+      "size": 2,
+      "meaning": "Literal $E5EE placed during setup.",
+      "refs": [
+        "018E66"
+      ]
+    },
+    {
+      "base": "Projectile direct page, stride $40",
+      "offset": "+$33",
+      "size": 4,
+      "meaning": "Two words supplying optional child-effect coordinates. Distinct from target +$33.",
+      "refs": [
+        "018F83",
+        "018F88",
+        "04CFD2",
+        "04CFD8"
+      ]
+    },
+    {
+      "base": "Projectile direct page, stride $40",
+      "offset": "+$37",
+      "size": 1,
+      "meaning": "Delay from fourteen to zero, then remaining negative-marker count initialized to four.",
+      "refs": [
+        "018E5D",
+        "018EB6",
+        "018EC0",
+        "018F19",
+        "018F4E"
+      ]
+    },
+    {
+      "base": "Projectile direct page, stride $40",
+      "offset": "+$38",
+      "size": 2,
+      "meaning": "Address of the linked target. Reloaded around calls before indexed access.",
+      "refs": [
+        "018EC5",
+        "018EE7",
+        "018EF1",
+        "04CF9A"
+      ]
+    },
+    {
+      "base": "Projectile direct page, stride $40",
+      "offset": "+$3A",
+      "size": 1,
+      "meaning": "Wave-local byte reset even when a reused slot retained an old value.",
+      "refs": [
+        "018E5F"
+      ]
+    },
+    {
+      "base": "Saber blade",
+      "offset": "+$3A",
+      "size": 1,
+      "meaning": "Attempt count, incremented even on allocation failure.",
+      "refs": [
+        "018D6A"
+      ]
+    },
+    {
+      "base": "Saber blade",
+      "offset": "+$3B",
+      "size": 1,
+      "meaning": "Previous control byte compared and then replaced before checking the arm bit.",
+      "refs": [
+        "018D56",
+        "018D58"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$1FD1",
+      "size": 1,
+      "meaning": "Arm upgrade gate, mask $02.",
+      "refs": [
+        "018D60",
+        "018D63"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$0A0D",
+      "size": 1,
+      "meaning": "Shared count incremented once by initialization and decremented on release.",
+      "refs": [
+        "018E51",
+        "018F98"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$0A55",
+      "size": 1,
+      "meaning": "Second shared count, with the same lifetime.",
+      "refs": [
+        "018E54",
+        "018F9B"
+      ]
+    },
+    {
+      "base": "Linked target",
+      "offset": "+$00",
+      "size": 1,
+      "meaning": "Require an occupied target. Recheck before the optional bit-6 write.",
+      "refs": [
+        "018EC7",
+        "018EF3"
+      ]
+    },
+    {
+      "base": "Linked target",
+      "offset": "+$0E",
+      "size": 1,
+      "meaning": "Last submitted state. Failure ends the attack before following or marking damage.",
+      "refs": [
+        "018ED1"
+      ]
+    },
+    {
+      "base": "Linked target",
+      "offset": "+$27",
+      "size": 1,
+      "meaning": "Require a nonzero value. Set bit 6 for a pulse only while the target state is $0A.",
+      "refs": [
+        "018ECC",
+        "018EFF",
+        "018F04",
+        "04CF44",
+        "02DE12",
+        "02DE23"
+      ]
+    },
+    {
+      "base": "Linked target",
+      "offset": "+$33",
+      "size": 1,
+      "meaning": "Clear the stored amount when the terminal count reaches zero. The earlier link failure omits this write.",
+      "refs": [
+        "018F23",
+        "04CF81",
+        "02DE21"
+      ]
+    },
+    {
+      "base": "Linked target",
+      "offset": "+$28",
+      "size": 1,
+      "meaning": "Receiver damage-row index. A word offset into DB:$E4A5 precedes column selection.",
+      "refs": [
+        "04CEEC",
+        "04CEF1",
+        "04CEF3"
+      ]
+    },
+    {
+      "base": "Linked target",
+      "offset": "+$30",
+      "size": 1,
+      "meaning": "Hurt countdown loaded with $44 on binding and reset to $20 after a surviving pulse.",
+      "refs": [
+        "04CF85",
+        "02DE16",
+        "02DE2B"
+      ]
+    },
+    {
+      "base": "Linked target",
+      "offset": "+$01",
+      "size": 1,
+      "meaning": "Hurt state $0A gates the bit-6 write. The receiver may instead enter state four on death.",
+      "refs": [
+        "04CF95",
+        "018EF8",
+        "02DE5D"
+      ]
+    }
+  ],
+  "pointers": [
+    {
+      "use": "80DBAB",
+      "at": "80DBAC",
+      "width": 2,
+      "bank": "80",
+      "target": "80DBEF",
+      "meaning": "Normal entry with snapshot."
+    },
+    {
+      "use": "80DBCF",
+      "at": "80DBD0",
+      "width": 2,
+      "bank": "80",
+      "target": "80DBF9",
+      "meaning": "Restricted entry without snapshot."
+    },
+    {
+      "use": "80DC03",
+      "at": "80F7B0",
+      "width": 2,
+      "bank": "80",
+      "target": "80F808",
+      "meaning": "Even byte index $08 selects ID $04."
+    },
+    {
+      "use": "80DC03",
+      "at": "80F7B2",
+      "width": 2,
+      "bank": "80",
+      "target": "80F80D",
+      "meaning": "Even byte index $0A selects ID $05."
+    },
+    {
+      "use": "80F808",
+      "at": "80F809",
+      "width": 3,
+      "bank": "01",
+      "target": "018E3A",
+      "meaning": "Long bridge for $04."
+    },
+    {
+      "use": "80F80D",
+      "at": "80F80E",
+      "width": 3,
+      "bank": "01",
+      "target": "018E3A",
+      "meaning": "Long bridge for $05."
+    },
+    {
+      "use": "018E3C",
+      "at": "018E3F",
+      "width": 2,
+      "bank": "01",
+      "target": "018E4B",
+      "meaning": "Primary offset $00 selects setup."
+    },
+    {
+      "use": "018E3C",
+      "at": "018E41",
+      "width": 2,
+      "bank": "01",
+      "target": "018E90",
+      "meaning": "Primary offset $02 selects secondary dispatch."
+    },
+    {
+      "use": "018E3C",
+      "at": "018E43",
+      "width": 2,
+      "bank": "01",
+      "target": "018F5E",
+      "meaning": "Primary offset $04 selects retirement with effect."
+    },
+    {
+      "use": "018E3C",
+      "at": "018E45",
+      "width": 2,
+      "bank": "01",
+      "target": "018E8E",
+      "meaning": "Primary offset $06 selects reset and secondary dispatch."
+    },
+    {
+      "use": "018E3C",
+      "at": "018E47",
+      "width": 2,
+      "bank": "01",
+      "target": "018F44",
+      "meaning": "Primary offset $08 selects ID increment and delay."
+    },
+    {
+      "use": "018E3C",
+      "at": "018E49",
+      "width": 2,
+      "bank": "01",
+      "target": "018F98",
+      "meaning": "Primary offset $0A selects counter release."
+    },
+    {
+      "use": "018E92",
+      "at": "018E95",
+      "width": 2,
+      "bank": "01",
+      "target": "018E9B",
+      "meaning": "Secondary offset 0 selects free motion."
+    },
+    {
+      "use": "018E92",
+      "at": "018E97",
+      "width": 2,
+      "bank": "01",
+      "target": "018EB6",
+      "meaning": "Secondary offset 2 selects delay."
+    },
+    {
+      "use": "018E92",
+      "at": "018E99",
+      "width": 2,
+      "bank": "01",
+      "target": "018EC3",
+      "meaning": "Secondary offset 4 selects linked updates."
+    },
+    {
+      "use": "018E6B",
+      "at": "018E6C",
+      "width": 3,
+      "bank": "01",
+      "target": "018CA4",
+      "meaning": "Conditionally negate the step."
+    },
+    {
+      "use": "018E82",
+      "at": "018E83",
+      "width": 3,
+      "bank": "04",
+      "target": "04B967",
+      "meaning": "Initialize selector $0E."
+    },
+    {
+      "use": "018E86",
+      "at": "018E87",
+      "width": 3,
+      "bank": "04",
+      "target": "04BCA2",
+      "meaning": "Process any pending change."
+    },
+    {
+      "use": "018E8A",
+      "at": "018E8B",
+      "width": 3,
+      "bank": "02",
+      "target": "02D636",
+      "meaning": "Initial refresh."
+    },
+    {
+      "use": "018EA6",
+      "at": "018EA7",
+      "width": 3,
+      "bank": "02",
+      "target": "02D7F3",
+      "meaning": "Horizontal fixed-point step."
+    },
+    {
+      "use": "018EAA",
+      "at": "018EAB",
+      "width": 3,
+      "bank": "04",
+      "target": "04B94A",
+      "meaning": "Step before refresh."
+    },
+    {
+      "use": "018EAE",
+      "at": "018EAF",
+      "width": 3,
+      "bank": "04",
+      "target": "04BCA2",
+      "meaning": "Apply changes."
+    },
+    {
+      "use": "018EB2",
+      "at": "018EB3",
+      "width": 3,
+      "bank": "02",
+      "target": "02D636",
+      "meaning": "Refresh after free motion."
+    },
+    {
+      "use": "018EDD",
+      "at": "018EDE",
+      "width": 3,
+      "bank": "04",
+      "target": "04B94A",
+      "meaning": "Advance in linked mode."
+    },
+    {
+      "use": "018EE1",
+      "at": "018EE2",
+      "width": 3,
+      "bank": "04",
+      "target": "04BCA2",
+      "meaning": "Apply changes before checking the link flags."
+    },
+    {
+      "use": "018F40",
+      "at": "018F41",
+      "width": 3,
+      "bank": "02",
+      "target": "02D636",
+      "meaning": "Refresh while linked."
+    },
+    {
+      "use": "018F54",
+      "at": "018F55",
+      "width": 3,
+      "bank": "04",
+      "target": "04B967",
+      "meaning": "Initialize selector $10."
+    },
+    {
+      "use": "018F58",
+      "at": "018F59",
+      "width": 3,
+      "bank": "04",
+      "target": "04BCA2",
+      "meaning": "Apply change before allocation."
+    },
+    {
+      "use": "018F64",
+      "at": "018F65",
+      "width": 3,
+      "bank": "02",
+      "target": "02D859",
+      "meaning": "Different pool for the optional effect."
+    },
+    {
+      "use": "018F91",
+      "at": "018F92",
+      "width": 3,
+      "bank": "00",
+      "target": "00872F",
+      "meaning": "Request on successful allocation."
+    },
+    {
+      "use": "018F9E",
+      "at": "018F9F",
+      "width": 3,
+      "bank": "02",
+      "target": "02D933",
+      "meaning": "Long release tail."
+    },
+    {
+      "use": "018D67",
+      "at": "018D68",
+      "width": 2,
+      "bank": "01",
+      "target": "018E07",
+      "meaning": "Attempt the wave on a qualifying control change."
+    },
+    {
+      "use": "018E07",
+      "at": "018E08",
+      "width": 3,
+      "bank": "02",
+      "target": "02D8C4",
+      "meaning": "Allocate a second weapon record."
+    },
+    {
+      "use": "80DC03",
+      "at": "80F7AC",
+      "width": 2,
+      "bank": "80",
+      "target": "80F7FE",
+      "meaning": "Blade ID $02, the wave producer."
+    },
+    {
+      "use": "80F7FE",
+      "at": "80F7FF",
+      "width": 3,
+      "bank": "01",
+      "target": "018CC2",
+      "meaning": "Blade entry through the same dispatch mechanism."
+    },
+    {
+      "use": "018CC4",
+      "at": "018CC9",
+      "width": 2,
+      "bank": "01",
+      "target": "018D30",
+      "meaning": "Primary blade state two."
+    },
+    {
+      "use": "04CF19",
+      "at": "04CFE4",
+      "width": 2,
+      "bank": "04",
+      "target": "04CFEC",
+      "meaning": "Special response $80 masks to offset zero."
+    },
+    {
+      "use": "04CF1F",
+      "at": "04CF20",
+      "width": 2,
+      "bank": "04",
+      "target": "04CFA3",
+      "meaning": "Special handler rejoin in the contact path."
+    },
+    {
+      "use": "04CFC8",
+      "at": "04CFC9",
+      "width": 3,
+      "bank": "04",
+      "target": "04D781",
+      "meaning": "Compute the contact coordinates."
+    },
+    {
+      "use": "02DE90",
+      "at": "02DE91",
+      "width": 3,
+      "bank": "02",
+      "target": "02D636",
+      "meaning": "Receiver submission refresh."
+    },
+    {
+      "use": "04CF19",
+      "at": "04CFE6",
+      "width": 2,
+      "bank": "04",
+      "target": "04D00E",
+      "meaning": "Masked special response $82. No wave-specific assignment is assumed."
+    },
+    {
+      "use": "04CF19",
+      "at": "04CFE8",
+      "width": 2,
+      "bank": "04",
+      "target": "04D00E",
+      "meaning": "Special response $84 uses the same alternate handler."
+    },
+    {
+      "use": "04CF19",
+      "at": "04CFEA",
+      "width": 2,
+      "bank": "04",
+      "target": "04D00E",
+      "meaning": "Special response $86 also shares the alternate handler."
+    }
+  ],
+  "gaps": [
+    "The common receiver path explains the attachment, lethal hit and $80 response. Other special responses, specific damage rows, receiver overrides and the exact contact-point calculation are outside this trace.",
+    "The two roots alias one handler. A direct ID $05 spawn, the complete list of dynamic producers and the visible identity of either path have not been established. No elapsed-frame timing or gameplay parity is claimed.",
+    "Timing counts admitted weapon calls starting after state $08. It assumes continued visibility of the target, unmodified control state, and the ordinary receiver path. The XSharp sources and tests were inspected as references without running a game or test process."
+  ]
+}

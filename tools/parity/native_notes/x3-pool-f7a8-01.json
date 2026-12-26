@@ -1,0 +1,1036 @@
+{
+  "title": "Semi-charged shot anchor, flight and two response paths",
+  "summary": "X3 selector $01 belongs to the $F7A8 weapon pool. The $40-byte slots occupy $10D8 through $1317. This selector is local to runtime allocations. Stage event IDs cannot establish its absence or presence. DBR $06 follows $008036. The weapon ID $01 also selects the common launch helper with scratch $0004 = $FF. The zero-direct-page 16-bit BIT at $018BF6 tests that high byte to skip replacing integer Y while recomputing X. The caller writes Y on initialization and applies an extra offset on pose $55 when $0A8E is nonzero. Index 1 of $06:B3FC produces the semi-charged shot on the second stored release. The first table at $06:B3F4 can also yield 1 at index 5. Both tables contain byte selectors. For +$B6 zero the $8C threshold seeds two indices of 1 when armor bit 1 is set. The first request then yields $1D. Ground and air callers of $049C86 are $049452 and $0499A5. The contact writer indexes slots above $10D7 using X16. The caller at $04CFC7 preserves the weapon index on the stack before recovering it for both coordinate stores.",
+  "sources": [
+    "EnemyExtractor/RomImage.cs",
+    "docs/parity/x3-basic-buster-source.json",
+    "MegaEDXCore/Research/mmx3-weapon-scan.json"
+  ],
+  "gaps": [
+    "The state map is static. Runtime slot order under contention, frame timing and complete interactions with every target remain unverified.",
+    "The generic collision writers establish the meanings of states 4, 6 and 8. Target-specific reachability and any first-table index 5 producer remain unproven. A zero pose map entry returns carry set. The caller still reads scratch Y, whose validity in that case is unknown."
+  ],
+  "blocks": [
+    {
+      "at": "80F7F9",
+      "count": 2,
+      "role": "Weapon bridge.",
+      "m": 8,
+      "x": 8,
+      "notes": {
+        "80F7F9": "Long call with byte A and indexes.",
+        "80F7FD": "Return to slot loop."
+      }
+    },
+    {
+      "at": "018974",
+      "count": 4,
+      "role": "Main controller.",
+      "m": 8,
+      "x": 8,
+      "notes": {
+        "018974": "Read unscaled state.",
+        "018976": "Call one of five local word targets.",
+        "018979": "Enter common service after the local return."
+      }
+    },
+    {
+      "at": "80DBEF",
+      "count": 12,
+      "role": "Save previous position before dispatch.",
+      "m": 8,
+      "x": 8,
+      "notes": {
+        "80DBF3": "Snapshot integer X.",
+        "80DBF7": "Snapshot integer Y.",
+        "80DBFD": "Clear submission bit 7.",
+        "80DC01": "Double weapon ID.",
+        "80DC03": "Use bank $80 word."
+      }
+    },
+    {
+      "at": "018988",
+      "count": 26,
+      "role": "Initialize the weapon.",
+      "m": 8,
+      "x": 8,
+      "notes": {
+        "018988": "Set up common shot and offsets.",
+        "01898B": "Increment $0A55.",
+        "018990": "Store $FF below flags.",
+        "018992": "Word A, carry clear.",
+        "01899A": "Set Y from player plus offset.",
+        "01899F": "Word BIT tests bit 6 of +$11 via V.",
+        "0189A1": "Set selects positive six.",
+        "0189A6": "Store signed 8.8 X speed.",
+        "0189A8": "Zero Y speed.",
+        "0189AC": "Reset interaction byte.",
+        "0189AE": "Submit before choosing the script.",
+        "0189B4": "Zero takes alternate setup.",
+        "0189BC": "Complete $DD84.",
+        "0189C0": "Selector $4D.",
+        "0189C2": "Join startup script."
+      }
+    },
+    {
+      "at": "0189D7",
+      "count": 2,
+      "role": "State 6.",
+      "m": 8,
+      "x": 8,
+      "notes": {
+        "0189D9": "Switch to 2 and fall through."
+      }
+    },
+    {
+      "at": "0189DB",
+      "count": 11,
+      "role": "State 2 flight.",
+      "m": 8,
+      "x": 8,
+      "notes": {
+        "0189DD": "Call by even substate.",
+        "0189E0": "Submit updated slot.",
+        "0189E6": "Nonzero returns.",
+        "0189EA": "Failed submission switches to 8.",
+        "0189EE": "Select retirement substate 4.",
+        "0189F0": "Set +$30 to 4."
+      }
+    },
+    {
+      "at": "018A6C",
+      "count": 4,
+      "role": "State 4.",
+      "m": 8,
+      "x": 8,
+      "notes": {
+        "018A6E": "Run response substate.",
+        "018A71": "Submit afterwards."
+      }
+    },
+    {
+      "at": "018AA5",
+      "count": 2,
+      "role": "State 8.",
+      "m": 8,
+      "x": 8,
+      "notes": {
+        "018AA7": "Tail-jump to substate."
+      }
+    },
+    {
+      "at": "018B6B",
+      "count": 20,
+      "role": "Common shot setup.",
+      "m": 8,
+      "x": 8,
+      "notes": {
+        "018B6D": "Set state 2.",
+        "018B75": "Other IDs default to 4.",
+        "018B79": "ID 1 uses 6.",
+        "018B87": "Combine with player flag bits 4 through 6.",
+        "018B89": "Clear interaction byte.",
+        "018B8B": "Reset scratch.",
+        "018B94": "ID 1 changes scratch to $FF.",
+        "018B97": "Continue setup."
+      }
+    },
+    {
+      "at": "80DB9F",
+      "count": 16,
+      "role": "Normal slot pass.",
+      "m": 8,
+      "x": 8,
+      "notes": {
+        "80DBA1": "First of nine slots.",
+        "80DBA9": "Skip zero activity.",
+        "80DBAB": "Update with position backup.",
+        "80DBB1": "A mode change switches loop continuation.",
+        "80DBB6": "Advance by $40.",
+        "80DBBC": "Stop before $1318."
+      }
+    },
+    {
+      "at": "0189C4",
+      "count": 9,
+      "role": "Zero variant and common script.",
+      "m": 8,
+      "x": 8,
+      "notes": {
+        "0189CA": "Complete $DC19.",
+        "0189CE": "Selector $0E.",
+        "0189D2": "Start script 0."
+      }
+    },
+    {
+      "at": "0189F7",
+      "count": 31,
+      "role": "Launch pose.",
+      "m": 8,
+      "x": 8,
+      "notes": {
+        "0189F9": "Latch skips script setup.",
+        "0189FB": "Mark started.",
+        "0189FF": "Restart script 0.",
+        "018A05": "Until bit 7 is set stay in launch.",
+        "018A09": "Select flight for next dispatch.",
+        "018A0B": "Clear latch.",
+        "018A0D": "Reset interaction.",
+        "018A16": "Use bit 6 of flags to choose sign.",
+        "018A1B": "Restore X speed.",
+        "018A1F": "Advance script before anchoring.",
+        "018A23": "Refresh offsets even after switching to flight.",
+        "018A29": "Zero skips extra adjustment.",
+        "018A32": "Only pose $55 gets it.",
+        "018A3C": "Add the Y offset again."
+      }
+    },
+    {
+      "at": "018A4E",
+      "count": 12,
+      "role": "Moving shot.",
+      "m": 8,
+      "x": 8,
+      "notes": {
+        "018A50": "Nonzero skips setup.",
+        "018A52": "Set latch.",
+        "018A59": "Install $B80F.",
+        "018A5F": "Select script 1.",
+        "018A63": "Move.",
+        "018A67": "Advance animation."
+      }
+    },
+    {
+      "at": "018A7A",
+      "count": 12,
+      "role": "State 4 start.",
+      "m": 8,
+      "x": 8,
+      "notes": {
+        "018A7E": "Copy contact X.",
+        "018A82": "Copy contact Y.",
+        "018A88": "Next substate 2.",
+        "018A8A": "Increment interaction byte.",
+        "018A8E": "Start script 3."
+      }
+    },
+    {
+      "at": "018A93",
+      "count": 7,
+      "role": "Wait in state 4.",
+      "m": 8,
+      "x": 8,
+      "notes": {
+        "018A95": "Nonnegative advances script.",
+        "018A99": "Negative selects 8.",
+        "018A9D": "Go directly to removal on next dispatch."
+      }
+    },
+    {
+      "at": "018AB0",
+      "count": 13,
+      "role": "State 8 impact.",
+      "m": 8,
+      "x": 8,
+      "notes": {
+        "018AB4": "Copy contact X.",
+        "018AB8": "Copy contact Y.",
+        "018ABC": "Increment interaction byte.",
+        "018AC0": "Enter wait.",
+        "018AC2": "Submit.",
+        "018AC8": "Select script 2."
+      }
+    },
+    {
+      "at": "018ACD",
+      "count": 7,
+      "role": "State 8 wait.",
+      "m": 8,
+      "x": 8,
+      "notes": {
+        "018ACF": "Check end flag before advancing.",
+        "018AD3": "Schedule removal.",
+        "018AD5": "Still submit.",
+        "018AD9": "Still advance."
+      }
+    },
+    {
+      "at": "018ADE",
+      "count": 4,
+      "role": "State 8 removal.",
+      "m": 8,
+      "x": 8,
+      "notes": {
+        "018ADE": "Decrement shot counters.",
+        "018AE1": "Balance setup.",
+        "018AE4": "Clear slot."
+      }
+    },
+    {
+      "at": "80DBC1",
+      "count": 9,
+      "role": "Selective slot pass.",
+      "m": 8,
+      "x": 8,
+      "notes": {
+        "80DBCB": "Skip inactive.",
+        "80DBCD": "Positive bypasses the update.",
+        "80DBCF": "Negative jumps into setup after the position backup.",
+        "80DBD2": "Check mode."
+      }
+    },
+    {
+      "at": "80DBD4",
+      "count": 12,
+      "role": "Positive slot and loop continuation.",
+      "m": 8,
+      "x": 8,
+      "notes": {
+        "80DBD6": "Skip when submission bit clear.",
+        "80DBD8": "Resubmit only.",
+        "80DBDF": "Zero mode switches continuation.",
+        "80DBEA": "Advance by $40 as long as in range."
+      }
+    },
+    {
+      "at": "018A3E",
+      "count": 8,
+      "role": "Launch descriptor.",
+      "m": 16,
+      "x": 8,
+      "notes": {
+        "018A3E": "M8 when arriving by branch and M16 after extra Y.",
+        "018A42": "Mask script status.",
+        "018A49": "Byte offset from $B7FF with no scaling or bounds check."
+      }
+    },
+    {
+      "at": "018AA0",
+      "count": 2,
+      "role": "State 4 wait continuation.",
+      "m": 8,
+      "x": 8,
+      "notes": {
+        "018AA0": "Advance while unfinished."
+      }
+    },
+    {
+      "at": "018BA0",
+      "count": 17,
+      "role": "Shot position lookup.",
+      "m": 8,
+      "x": 8,
+      "notes": {
+        "018BA0": "Preserve weapon direct page.",
+        "018BA4": "Keep slot in X.",
+        "018BA8": "Set direct page to zero temporarily.",
+        "018BAF": "Zero selects alternate tables.",
+        "018BB6": "Bank $39 for both pointers.",
+        "018BBB": "Pose map $9161.",
+        "018BC0": "Offset pairs $91D9."
+      }
+    },
+    {
+      "at": "018BC4",
+      "count": 16,
+      "role": "Alternate maps and common index.",
+      "m": 16,
+      "x": 16,
+      "notes": {
+        "018BC9": "Both pointers in bank $39.",
+        "018BCE": "Pose map $9000.",
+        "018BD3": "Offset pairs $9064.",
+        "018BD8": "Mask player pose to seven bits.",
+        "018BDC": "Fetch byte index.",
+        "018BE2": "Nonzero permits lookup.",
+        "018BE5": "Zero exits with carry set."
+      }
+    },
+    {
+      "at": "049C86",
+      "count": 16,
+      "role": "First stored-shot table.",
+      "m": 8,
+      "x": 16,
+      "notes": {
+        "049C8D": "Double +$B6 and add +$8E.",
+        "049C90": "Read $06:B3F4,Y.",
+        "049C93": "Install ID in weapon slot.",
+        "049C97": "Publish ID plus one.",
+        "049C9A": "Clear only first stored shot.",
+        "049CA4": "Finish allocation."
+      }
+    },
+    {
+      "at": "018BE7",
+      "count": 28,
+      "role": "Signed pose offsets.",
+      "m": 16,
+      "x": 16,
+      "notes": {
+        "018BE7": "Read Y displacement.",
+        "018BF1": "Sign-extend negative.",
+        "018BF4": "Save offset.",
+        "018BF6": "Test word spanning scratch $03 and $04.",
+        "018BF8": "ID 1 skips Y replace.",
+        "018C02": "Read adjacent X displacement.",
+        "018C12": "Bit 6 clear preserves sign.",
+        "018C17": "Finish negation.",
+        "018C1C": "Replace integer X.",
+        "018C20": "Restore bytes.",
+        "018C22": "Restore weapon direct page."
+      }
+    },
+    {
+      "at": "049CA6",
+      "count": 18,
+      "role": "Second stored-shot table.",
+      "m": 8,
+      "x": 16,
+      "notes": {
+        "049CAD": "Submission selector 4.",
+        "049CB7": "Double +$B6 and add +$8F.",
+        "049CBC": "$06:B3FC,Y equals 1 for index 1.",
+        "049CBF": "Set weapon ID.",
+        "049CC3": "Publish ID plus one.",
+        "049CC6": "Clear second stored shot.",
+        "049CC8": "Preserve slot across helper."
+      }
+    },
+    {
+      "at": "049CCB",
+      "count": 7,
+      "role": "Finish stored-shot construction.",
+      "m": 8,
+      "x": 16,
+      "notes": {
+        "049CCD": "Pass player +$B6 to variant.",
+        "049CD2": "Request cue.",
+        "049CD6": "Activate slot.",
+        "049CD9": "Count shot."
+      }
+    },
+    {
+      "at": "0494C5",
+      "count": 3,
+      "role": "Ground marker.",
+      "m": 8,
+      "x": 8,
+      "notes": {
+        "0494C7": "No bit 6 skips allocation.",
+        "0494C9": "Search nine slots. Returns M8 X16."
+      }
+    },
+    {
+      "at": "0494CD",
+      "count": 6,
+      "role": "Ground result.",
+      "m": 8,
+      "x": 16,
+      "notes": {
+        "0494CD": "Failure skips the request with X16. The no-marker path reaches the same LDA at $0494DC with X8.",
+        "0494CF": "Create second shot.",
+        "0494D4": "Tag $6C.",
+        "0494DA": "Narrow X on success."
+      }
+    },
+    {
+      "at": "049AF0",
+      "count": 3,
+      "role": "Air marker.",
+      "m": 8,
+      "x": 8,
+      "notes": {
+        "049AF2": "No bit 6 skips allocation.",
+        "049AF4": "Request slot. Returns M8 X16."
+      }
+    },
+    {
+      "at": "049AF8",
+      "count": 8,
+      "role": "Air result.",
+      "m": 8,
+      "x": 16,
+      "notes": {
+        "049AF8": "Failure skips the request with X16. The no-marker path reaches the same LDA at $049B0B with X8.",
+        "049AFA": "Create second shot.",
+        "049AFF": "Set bit 3.",
+        "049B03": "Tag $92.",
+        "049B09": "Narrow X on success."
+      }
+    },
+    {
+      "at": "04AC92",
+      "count": 19,
+      "role": "Stored pair admission.",
+      "m": 8,
+      "x": 8,
+      "notes": {
+        "04AC94": "Below $8C leaves both slots alone.",
+        "04AC98": "Nonzero variant bypasses the armor test.",
+        "04AC9F": "Variant zero needs $1FD1 bit 1.",
+        "04ACA3": "Select charge stage 8.",
+        "04ACB1": "Store index 1.",
+        "04ACB3": "Store the same second index.",
+        "04ACB5": "Clear pending byte."
+      }
+    },
+    {
+      "at": "04CFBF",
+      "count": 13,
+      "role": "Shared contact location writer.",
+      "m": 8,
+      "x": 16,
+      "notes": {
+        "04CFC7": "Preserve weapon slot in X.",
+        "04CFC8": "Compute contact location.",
+        "04CFCD": "Widen A.",
+        "04CFD2": "Store contact X.",
+        "04CFD8": "Store contact Y.",
+        "04CFDB": "Restore byte widths."
+      }
+    },
+    {
+      "at": "04CF4C",
+      "count": 5,
+      "role": "Shared response writer.",
+      "m": 8,
+      "x": 16,
+      "notes": {
+        "04CF4E": "Select state 8.",
+        "04CF51": "Reset substate.",
+        "04CF54": "Reset step.",
+        "04CF57": "Increment interaction."
+      }
+    },
+    {
+      "at": "04CF5C",
+      "count": 3,
+      "role": "Shared continuation writer.",
+      "m": 8,
+      "x": 16,
+      "notes": {
+        "04CF5C": "Clear target health.",
+        "04CF60": "Set weapon state 6 without resetting substate here."
+      }
+    },
+    {
+      "at": "04CFEC",
+      "count": 4,
+      "role": "Shared response table handler.",
+      "m": 8,
+      "x": 16,
+      "notes": {
+        "04CFEC": "Restore weapon index.",
+        "04CFF1": "Set state 4.",
+        "04CFF4": "Reset substate."
+      }
+    }
+  ],
+  "fields": [
+    {
+      "base": "Weapon",
+      "offset": "+$01",
+      "size": 1,
+      "meaning": "Even byte offset into the local state table without a local bound check.",
+      "refs": [
+        "018974",
+        "04CF4E",
+        "04CF60",
+        "04CFF1"
+      ]
+    },
+    {
+      "base": "Weapon",
+      "offset": "+$0A",
+      "size": 1,
+      "meaning": "Slot ID is doubled for program-bank dispatch.",
+      "refs": [
+        "80DBFF",
+        "049C93",
+        "049CBF"
+      ]
+    },
+    {
+      "base": "Weapon",
+      "offset": "+$02",
+      "size": 1,
+      "meaning": "Substate selects a second word table according to +$01.",
+      "refs": [
+        "0189DB",
+        "018A6C",
+        "018AA5"
+      ]
+    },
+    {
+      "base": "Weapon",
+      "offset": "+$0B",
+      "size": 1,
+      "meaning": "Zero selects the alternate setup, any nonzero selects $4D.",
+      "refs": [
+        "0189B2",
+        "049CCD"
+      ]
+    },
+    {
+      "base": "Weapon",
+      "offset": "+$0E",
+      "size": 1,
+      "meaning": "Submission status. State 2 enters retirement when zero.",
+      "refs": [
+        "80DBFD",
+        "0189E4"
+      ]
+    },
+    {
+      "base": "Weapon",
+      "offset": "+$10",
+      "size": 1,
+      "meaning": "Set to $FF before first submission.",
+      "refs": [
+        "018990"
+      ]
+    },
+    {
+      "base": "Weapon",
+      "offset": "+$11",
+      "size": 1,
+      "meaning": "Flags include player bits $70 and constant 6. Bit 6 selects speed sign.",
+      "refs": [
+        "018B87",
+        "01899F"
+      ]
+    },
+    {
+      "base": "Weapon",
+      "offset": "+$1A",
+      "size": 2,
+      "meaning": "Signed X speed in 8.8 units, initially plus or minus six.",
+      "refs": [
+        "0189A6",
+        "018A1B"
+      ]
+    },
+    {
+      "base": "Weapon",
+      "offset": "+$1C",
+      "size": 2,
+      "meaning": "Vertical speed starts at zero.",
+      "refs": [
+        "0189A8"
+      ]
+    },
+    {
+      "base": "Weapon",
+      "offset": "+$22",
+      "size": 4,
+      "meaning": "Previous integer X and Y words, saved before ordinary updates.",
+      "refs": [
+        "80DBF3",
+        "80DBF7"
+      ]
+    },
+    {
+      "base": "Weapon",
+      "offset": "+$30",
+      "size": 1,
+      "meaning": "Interaction byte cleared at setup. Failed submission writes 4.",
+      "refs": [
+        "0189AC",
+        "0189F0",
+        "018A0D",
+        "018A8A",
+        "018ABC"
+      ]
+    },
+    {
+      "base": "Low RAM",
+      "offset": "$0A55",
+      "size": 1,
+      "meaning": "Incremented on initialization, decremented on removal.",
+      "refs": [
+        "01898B",
+        "018AE1"
+      ]
+    },
+    {
+      "base": "Weapon",
+      "offset": "+$03",
+      "size": 1,
+      "meaning": "One-shot initialization latch for launch and flight. Cleared at handoff.",
+      "refs": [
+        "0189F7",
+        "018A0B",
+        "018A52"
+      ]
+    },
+    {
+      "base": "Weapon",
+      "offset": "+$0F",
+      "size": 1,
+      "meaning": "Bit 7 advances launch and ends both impact scripts.",
+      "refs": [
+        "018A03",
+        "018A93",
+        "018ACD"
+      ]
+    },
+    {
+      "base": "Weapon",
+      "offset": "+$16",
+      "size": 1,
+      "meaning": "Variant selector $4D or $0E.",
+      "refs": [
+        "0189C0",
+        "0189CE"
+      ]
+    },
+    {
+      "base": "Weapon",
+      "offset": "+$20",
+      "size": 2,
+      "meaning": "Launch uses a variable descriptor. Flight uses $B80F.",
+      "refs": [
+        "018A59",
+        "018A49"
+      ]
+    },
+    {
+      "base": "Weapon",
+      "offset": "+$31",
+      "size": 2,
+      "meaning": "Two byte writes build a word offset for the shared service.",
+      "refs": [
+        "0189B8",
+        "0189BC",
+        "0189C6",
+        "0189CA"
+      ]
+    },
+    {
+      "base": "Weapon",
+      "offset": "+$33",
+      "size": 4,
+      "meaning": "Integer contact X and Y copied into the slot on response setup.",
+      "refs": [
+        "018A7C",
+        "018A80",
+        "018AB2",
+        "018AB6",
+        "04CFD2",
+        "04CFD8"
+      ]
+    },
+    {
+      "base": "Low RAM",
+      "offset": "$0A0D",
+      "size": 1,
+      "meaning": "Shared shot count decremented on removal.",
+      "refs": [
+        "018ADE",
+        "049CD9"
+      ]
+    },
+    {
+      "base": "Weapon",
+      "offset": "+$05",
+      "size": 2,
+      "meaning": "Integer X from the pose lookup or contact point.",
+      "refs": [
+        "018A7E",
+        "018AB4",
+        "018C1C"
+      ]
+    },
+    {
+      "base": "Weapon",
+      "offset": "+$08",
+      "size": 2,
+      "meaning": "Integer Y from player plus offset or contact point.",
+      "refs": [
+        "01899A",
+        "018A82",
+        "018AB8",
+        "018BFE"
+      ]
+    },
+    {
+      "base": "Low RAM",
+      "offset": "$1F25",
+      "size": 1,
+      "meaning": "Switches between ordinary and selective loop continuation after a slot.",
+      "refs": [
+        "80DBAE",
+        "80DBDC"
+      ]
+    },
+    {
+      "base": "Low RAM",
+      "offset": "$0A8E",
+      "size": 1,
+      "meaning": "Nonzero selects the alternate character maps and enables the pose $55 Y exception.",
+      "refs": [
+        "018A26",
+        "018BA9"
+      ]
+    },
+    {
+      "base": "Player",
+      "offset": "+$8E",
+      "size": 1,
+      "meaning": "First stored-shot index, cleared independently.",
+      "refs": [
+        "049C8D",
+        "049C9A",
+        "04ACB1"
+      ]
+    },
+    {
+      "base": "Player",
+      "offset": "+$8F",
+      "size": 1,
+      "meaning": "Second stored-shot index. Only the successful path consumes it here.",
+      "refs": [
+        "049CB7",
+        "049CC6",
+        "04ACB3"
+      ]
+    },
+    {
+      "base": "Player",
+      "offset": "+$B6",
+      "size": 1,
+      "meaning": "Table selector doubled before addition and passed unscaled as shot variant.",
+      "refs": [
+        "049C89",
+        "049CB3",
+        "049CCB"
+      ]
+    },
+    {
+      "base": "Weapon",
+      "offset": "+$3C",
+      "size": 1,
+      "meaning": "Second shot receives $6C or $92 by call site.",
+      "refs": [
+        "0494D4",
+        "049B03"
+      ]
+    },
+    {
+      "base": "Player",
+      "offset": "+$35",
+      "size": 1,
+      "meaning": "Parent alias of $0A0D at D=$09D8. Incremented on successful construction.",
+      "refs": [
+        "049CD9"
+      ]
+    },
+    {
+      "base": "Player",
+      "offset": "+$0F",
+      "size": 1,
+      "meaning": "Bit 6 gates the release markers.",
+      "refs": [
+        "0494C5",
+        "049AF0"
+      ]
+    }
+  ],
+  "pointers": [
+    {
+      "at": "80F7AA",
+      "width": 2,
+      "bank": "80",
+      "target": "80F7F9",
+      "use": "80DC03",
+      "meaning": "Weapon ID 1."
+    },
+    {
+      "at": "80F7FA",
+      "width": 3,
+      "bank": "01",
+      "target": "018974",
+      "use": "80F7F9",
+      "meaning": "Enter controller."
+    },
+    {
+      "at": "01897E",
+      "width": 2,
+      "bank": "01",
+      "target": "018988",
+      "use": "018976",
+      "meaning": "State zero."
+    },
+    {
+      "at": "018980",
+      "width": 2,
+      "bank": "01",
+      "target": "0189DB",
+      "use": "018976",
+      "meaning": "State 2."
+    },
+    {
+      "at": "018982",
+      "width": 2,
+      "bank": "01",
+      "target": "018A6C",
+      "use": "018976",
+      "meaning": "State 4."
+    },
+    {
+      "at": "018984",
+      "width": 2,
+      "bank": "01",
+      "target": "0189D7",
+      "use": "018976",
+      "meaning": "State 6."
+    },
+    {
+      "at": "018986",
+      "width": 2,
+      "bank": "01",
+      "target": "018AA5",
+      "use": "018976",
+      "meaning": "State 8."
+    },
+    {
+      "at": "018989",
+      "width": 2,
+      "bank": "01",
+      "target": "018B6B",
+      "use": "018988",
+      "meaning": "Common setup."
+    },
+    {
+      "at": "01897A",
+      "width": 3,
+      "bank": "04",
+      "target": "04BCA2",
+      "use": "018979",
+      "meaning": "Shared post-update service."
+    },
+    {
+      "at": "0189F3",
+      "width": 2,
+      "bank": "01",
+      "target": "0189F7",
+      "use": "0189DD",
+      "meaning": "Launch."
+    },
+    {
+      "at": "0189F5",
+      "width": 2,
+      "bank": "01",
+      "target": "018A4E",
+      "use": "0189DD",
+      "meaning": "Flight."
+    },
+    {
+      "at": "018A76",
+      "width": 2,
+      "bank": "01",
+      "target": "018A7A",
+      "use": "018A6E",
+      "meaning": "Response setup."
+    },
+    {
+      "at": "018A78",
+      "width": 2,
+      "bank": "01",
+      "target": "018A93",
+      "use": "018A6E",
+      "meaning": "Response wait."
+    },
+    {
+      "at": "018AAA",
+      "width": 2,
+      "bank": "01",
+      "target": "018AB0",
+      "use": "018AA7",
+      "meaning": "Impact setup."
+    },
+    {
+      "at": "018AAC",
+      "width": 2,
+      "bank": "01",
+      "target": "018ACD",
+      "use": "018AA7",
+      "meaning": "Impact wait."
+    },
+    {
+      "at": "018AAE",
+      "width": 2,
+      "bank": "01",
+      "target": "018ADE",
+      "use": "018AA7",
+      "meaning": "Remove."
+    },
+    {
+      "at": "80DBAC",
+      "width": 2,
+      "bank": "80",
+      "target": "80DBEF",
+      "use": "80DBAB",
+      "meaning": "Ordinary update."
+    },
+    {
+      "at": "80DBD0",
+      "width": 2,
+      "bank": "80",
+      "target": "80DBF9",
+      "use": "80DBCF",
+      "meaning": "Selective update."
+    },
+    {
+      "at": "018A24",
+      "width": 2,
+      "bank": "01",
+      "target": "018B8B",
+      "use": "018A23",
+      "meaning": "Recalculate gun offsets."
+    },
+    {
+      "at": "0494CA",
+      "width": 3,
+      "bank": "02",
+      "target": "02D8C4",
+      "use": "0494C9",
+      "meaning": "Ground allocation."
+    },
+    {
+      "at": "0494D0",
+      "width": 2,
+      "bank": "04",
+      "target": "049CA6",
+      "use": "0494CF",
+      "meaning": "Ground shot selection."
+    },
+    {
+      "at": "049AF5",
+      "width": 3,
+      "bank": "02",
+      "target": "02D8C4",
+      "use": "049AF4",
+      "meaning": "Air allocation."
+    },
+    {
+      "at": "049AFB",
+      "width": 2,
+      "bank": "04",
+      "target": "049CA6",
+      "use": "049AFA",
+      "meaning": "Air shot selection."
+    },
+    {
+      "at": "04CFC9",
+      "width": 3,
+      "bank": "04",
+      "target": "04D781",
+      "use": "04CFC8",
+      "meaning": "Contact location helper."
+    }
+  ],
+  "id": "x3-pool-f7a8-01",
+  "game": "X3"
+}

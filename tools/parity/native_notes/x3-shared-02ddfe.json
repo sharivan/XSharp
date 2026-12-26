@@ -1,0 +1,2139 @@
+{
+  "id": "x3-shared-02ddfe",
+  "game": "X3",
+  "title": "Shared boss and projectile reaction at $02:DDFE",
+  "summary": "X3 USA revision 00, SHA-1 b226f7ec59283b05c1e276e2f433893f45027cac. All ten supplied direct calls use byte A and indexes, entering from actor mode $0A. Thirty direct long-call sites were checked in the local image. The service sets $7F:CFE0 to skip the visibility handling used by $02:DDF6. It restores flags, reads the current weapon selector and updates the caller record. D below $1318 uses a wrapped eight-bit statistic index. Higher D copies +$10 to +$11. Selector $10 reaches the shared weapon scan only when the countdown is still nonzero, so the scan can mask HP but always takes its early zero return. Selector four can copy full coordinates, copy just low bytes or select mode four without zeroing HP. Most assigned callers branch on the stored mode. Volt Kurageil additionally checks parameter and HP. Projectile and attachment continuations show why callers must be treated separately.",
+  "sources": [
+    "EnemyExtractor/RomImage.cs",
+    "docs/bosses/X3.md",
+    "docs/parity/native-code/x3/x3-toxic-seahorse.md",
+    "docs/parity/native-code/x3/x3-actor-atareeter.md",
+    "docs/parity/native-code/x3/x3-boss-damage.md",
+    "docs/enemies/native/x3-weapon-scan.md",
+    "XSharp/Engine/Entities/Enemies/Enemy.cs",
+    "XSharp/Engine/Entities/Weapons/X3ParasiticBombWeapon.cs"
+  ],
+  "blocks": [
+    {
+      "at": "02DDF6",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Contrast the nearby entry that performs visibility handling.",
+      "notes": {
+        "02DDF8": "Clear the shared bypass byte.",
+        "02DDFC": "Join immediately before restoring the actor flags."
+      }
+    },
+    {
+      "at": "02DDFE",
+      "count": 13,
+      "m": 8,
+      "x": 8,
+      "role": "Set the visibility bypass and select a response from the current player weapon.",
+      "notes": {
+        "02DDFE": "Entry requires byte A for this immediate. The supplied callers also use byte indexes. D points at the affected record.",
+        "02DE00": "Store one so the common tail skips submission and the range check.",
+        "02DE04": "Refresh display flags and restore the input processor flags.",
+        "02DE07": "Read player +$33 at each visit, independent of the attacking weapon record.",
+        "02DE0C": "Selector $10 uses a zero-expiry timer.",
+        "02DE10": "Selector four interprets +$33 as a possible slot address.",
+        "02DE12": "Memory BIT puts HP bit six in V.",
+        "02DE14": "With that bit set, apply the pending subtraction.",
+        "02DE16": "Otherwise decrement the local timer as a byte.",
+        "02DE18": "BMI tests the wrapped result bit seven. Zero is still held.",
+        "02DE1A": "A nonnegative decrement returns through the bypass test."
+      }
+    },
+    {
+      "at": "02DE1C",
+      "count": 10,
+      "m": 8,
+      "x": 8,
+      "role": "Resolve a marked HP byte.",
+      "notes": {
+        "02DE1E": "Keep only the bottom six bits of HP.",
+        "02DE21": "Subtract the byte at +$33 with the initial carry set.",
+        "02DE23": "Write the wrapped byte before testing its flags.",
+        "02DE25": "Zero goes to defeat.",
+        "02DE27": "A set result bit seven also goes to defeat. Carry is ignored.",
+        "02DE2B": "For a surviving result seed 32. With the ordinary timer path, 33 further decrements reach $FF.",
+        "02DE2D": "Clear display mask $0E via the shared continuation."
+      }
+    },
+    {
+      "at": "02DE2F",
+      "count": 6,
+      "m": 8,
+      "x": 8,
+      "role": "Resume normal activity.",
+      "notes": {
+        "02DE31": "Clear only bit six of the HP byte.",
+        "02DE33": "Reset the timer.",
+        "02DE37": "Set mode two. Leave +$02 intact.",
+        "02DE39": "Join the common tail."
+      }
+    },
+    {
+      "at": "02DE3B",
+      "count": 7,
+      "m": 8,
+      "x": 8,
+      "role": "Handle selector $10.",
+      "notes": {
+        "02DE3B": "Decrement before testing. Input one expires now. Input zero wraps to $FF.",
+        "02DE3D": "Only a nonzero result calls the weapon scan.",
+        "02DE41": "At expiry, test the entire current HP byte. Zero takes the defeat path.",
+        "02DE45": "Otherwise return to mode two without clearing HP bit six here.",
+        "02DE47": "Join the common tail."
+      }
+    },
+    {
+      "at": "02DE49",
+      "count": 7,
+      "m": 8,
+      "x": 8,
+      "role": "Distinguish the coded result branches from the admitted scan path.",
+      "notes": {
+        "02DE49": "The timer is still nonzero. The scan masks off HP bit seven and returns zero before iterating over weapons.",
+        "02DE4D": "Z set therefore skips the other checks on the reviewed path.",
+        "02DE4F": "If a nonzero result were returned, V set would skip the sign test.",
+        "02DE51": "Otherwise a negative result would enter defeat.",
+        "02DE55": "Clear bits one to three of +$11. The marked-HP survivor branch above directly reaches this operation.",
+        "02DE57": "Join the return path."
+      }
+    },
+    {
+      "at": "02DE59",
+      "count": 5,
+      "m": 8,
+      "x": 8,
+      "role": "Record defeat and join the tail.",
+      "notes": {
+        "02DE59": "Clear HP.",
+        "02DE5D": "Write mode four.",
+        "02DE5F": "Clear action only. +$03 remains untouched.",
+        "02DE61": "This two-byte branch occupies $DE61 and $DE62. The linked path starts at $DE63."
+      }
+    },
+    {
+      "at": "02DE63",
+      "count": 7,
+      "m": 8,
+      "x": 8,
+      "role": "Test a linked weapon record.",
+      "notes": {
+        "02DE63": "Read only the low byte of the possible link.",
+        "02DE65": "A zero low byte takes the normal resume path.",
+        "02DE67": "Widen A and indexes.",
+        "02DE69": "Read the entire little-endian address from +$33.",
+        "02DE6B": "Load the first word at that address.",
+        "02DE6E": "Keep activity bit six only.",
+        "02DE71": "A set bit branches to the position copies with word A and bypasses the linked status test."
+      }
+    },
+    {
+      "at": "02DE73",
+      "count": 5,
+      "m": 16,
+      "x": 16,
+      "role": "Handle a clear link activity bit six.",
+      "notes": {
+        "02DE73": "Narrow only A, preserving word X.",
+        "02DE77": "XOR with zero reads the linked status byte unchanged.",
+        "02DE7A": "Copy the whole byte into actor action +$02.",
+        "02DE7C": "Zero selects mode four directly. HP stays intact and the submission tail is skipped. Nonzero falls into byte coordinate copies."
+      }
+    },
+    {
+      "at": "02DE7E",
+      "count": 4,
+      "m": 16,
+      "x": 16,
+      "role": "Copy the linked position using the inherited accumulator width.",
+      "notes": {
+        "02DE7E": "The listing shows the word branch from $DE71. The fallthrough from $DE7C executes the same operand lengths with byte A.",
+        "02DE81": "Copy integer X or its low byte only.",
+        "02DE86": "Copy integer Y with the same width. Fractional position bytes are never copied."
+      }
+    },
+    {
+      "at": "02DE88",
+      "count": 7,
+      "m": 8,
+      "x": 8,
+      "role": "Skip or perform the common submission and lifetime check.",
+      "notes": {
+        "02DE88": "Restore both byte widths. Also reached with word A or word indexes from the coordinate copies.",
+        "02DE8A": "Reload the shared bypass byte.",
+        "02DE8E": "The $DDFE entry normally branches straight to $DEA0.",
+        "02DE90": "Only a clear bypass byte reaches this submission.",
+        "02DE94": "Check camera-relative X in [-64,320) and Y in [-64,288).",
+        "02DE98": "Clear carry retains the result.",
+        "02DE9A": "The following mode-four store overwrites this increment."
+      }
+    },
+    {
+      "at": "02DE9C",
+      "count": 4,
+      "m": 8,
+      "x": 16,
+      "role": "Select direct removal or return with byte indexes.",
+      "notes": {
+        "02DE9C": "The linked zero-status branch arrives with byte A and word X. The range exit has byte indexes.",
+        "02DE9E": "Write mode four without clearing HP.",
+        "02DEA0": "Force byte indexes on all exits. No fixed carry or accumulator result is established.",
+        "02DEA2": "Callers inspect record state after this long return."
+      }
+    },
+    {
+      "at": "02DEA3",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Independent flag-only wrapper.",
+      "notes": {
+        "02DEA3": "Enter the local flag helper without writing the bypass byte."
+      }
+    },
+    {
+      "at": "02DEA7",
+      "count": 9,
+      "m": 8,
+      "x": 8,
+      "role": "Separate lower direct pages from projectile records.",
+      "notes": {
+        "02DEA7": "Preserve status across the helper.",
+        "02DEAA": "Move the 16-bit direct-page base into A.",
+        "02DEAE": "Unsigned D below $1318 uses an actor-table lookup.",
+        "02DEB2": "Otherwise read the saved byte at +$10.",
+        "02DEB4": "Replace +$11 in full.",
+        "02DEB6": "Finish through PLP."
+      }
+    },
+    {
+      "at": "02DEB8",
+      "count": 15,
+      "m": 16,
+      "x": 8,
+      "role": "Recover low display flags with a byte-sized table index.",
+      "notes": {
+        "02DEB8": "Force byte A and byte indexes.",
+        "02DEBC": "Subtract one from the slot ID.",
+        "02DEBD": "Use absolute scratch $0000 for the zero-based ID.",
+        "02DEC3": "Two shifts and this ADC compute five times the index modulo 256.",
+        "02DEC7": "Under DB $06 read $E28F + the wrapped offset. For ID $48, X=$63 and $06:E2F2 supplies $1E.",
+        "02DECB": "Use the result as a byte index into long WRAM.",
+        "02DECF": "Keep mask $0E.",
+        "02DED1": "OR the selected bits into existing flags.",
+        "02DED3": "Restore saved status, also reached from the upper direct-page branch."
+      }
+    },
+    {
+      "at": "02DED4",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Return to the shared caller.",
+      "notes": {
+        "02DED4": "Both direct callers reviewed here use byte widths."
+      }
+    },
+    {
+      "at": "04CB74",
+      "count": 7,
+      "m": 8,
+      "x": 8,
+      "role": "Prove the selector-$10 scan cannot reach weapon iteration with its nonzero timer.",
+      "notes": {
+        "04CB74": "Clear V and widen indexes, retaining byte A.",
+        "04CB78": "Mask HP to seven bits.",
+        "04CB7A": "Commit that masking before either early exit.",
+        "04CB7C": "Zero HP goes directly to the zero result.",
+        "04CB80": "The nonzero +$30 from $02:DE3D takes the same exit."
+      }
+    },
+    {
+      "at": "04CBBF",
+      "count": 3,
+      "m": 8,
+      "x": 16,
+      "role": "Return zero on either early exit.",
+      "notes": {
+        "04CBBF": "Both reviewed incoming branches have byte A and word indexes.",
+        "04CBC1": "Return A=0 with Z set, N and V clear.",
+        "04CBC3": "Carry has no documented meaning for this caller."
+      }
+    },
+    {
+      "at": "04CF6A",
+      "count": 8,
+      "m": 8,
+      "x": 16,
+      "role": "Identify two timer-producing weapon response paths.",
+      "notes": {
+        "04CF6A": "Use the colliding weapon ID at X + $0A. The later service instead reads the live player selector.",
+        "04CF6F": "ID four selects the next response-table byte.",
+        "04CF73": "ID $17 selects a timed hold.",
+        "04CF77": "Only $0E also selects the timed hold here.",
+        "04CF79": "Enter the common timer path."
+      }
+    },
+    {
+      "at": "04CF7B",
+      "count": 7,
+      "m": 8,
+      "x": 16,
+      "role": "Set up a byte-valued pending subtraction.",
+      "notes": {
+        "04CF7D": "Advance the response-table offset.",
+        "04CF81": "Save just one byte at actor +$33.",
+        "04CF85": "Set the initial hold to $44.",
+        "04CF87": "Join mode setup."
+      }
+    },
+    {
+      "at": "04CF89",
+      "count": 13,
+      "m": 8,
+      "x": 16,
+      "role": "Start a timed response and link back to its target.",
+      "notes": {
+        "04CF8D": "Retain an existing nonzero timer.",
+        "04CF91": "Otherwise seed 16.",
+        "04CF95": "Set actor mode $0A.",
+        "04CF9A": "Save the actor direct-page base at weapon +$38.",
+        "04CFA1": "Set HP bit seven without resetting the other bits."
+      }
+    },
+    {
+      "at": "04D00E",
+      "count": 18,
+      "m": 8,
+      "x": 16,
+      "role": "Construct the reciprocal link for a separate weapon response.",
+      "notes": {
+        "04D00F": "Reload the weapon address from absolute scratch.",
+        "04D014": "Assign weapon mode six.",
+        "04D019": "Write $FF to its action byte.",
+        "04D022": "Put the target in mode ten.",
+        "04D026": "The next word write immediately overwrites this value.",
+        "04D028": "Store the weapon slot address at actor +$33.",
+        "04D02B": "Store the actor address at weapon +$38.",
+        "04D030": "Clear the result scratch byte."
+      }
+    },
+    {
+      "at": "13E493",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Toxic Seahorse mode selection.",
+      "notes": {
+        "13E495": "Actor $57 uses mode $0A at $13E4A2. For this ID the byte flag lookup at $02:DEC7 reads $06:E33D = $43."
+      }
+    },
+    {
+      "at": "078F43",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Bit mode selection.",
+      "notes": {
+        "078F47": "Actor $46 uses mode $0A at $078F54. For this ID the byte flag lookup at $02:DEC7 reads $06:E2E8 = $2C.",
+        "078F43": "Narrow A and indexes before loading the mode."
+      }
+    },
+    {
+      "at": "3CC444",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Byte mode selection.",
+      "notes": {
+        "3CC448": "Actor $47 uses mode $0A at $3CC455. For this ID the byte flag lookup at $02:DEC7 reads $06:E2ED = $26.",
+        "3CC444": "Narrow A and indexes before loading the mode."
+      }
+    },
+    {
+      "at": "13D58A",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "Dr. Doppler mode selection.",
+      "notes": {
+        "13D590": "Actor $48 uses mode $0A at $13D59D. For this ID the byte flag lookup at $02:DEC7 reads $06:E2F2 = $1E.",
+        "13D58C": "Only parameter zero reaches this mode dispatch."
+      }
+    },
+    {
+      "at": "3CB5FD",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Volt Kurageil mode selection.",
+      "notes": {
+        "3CB5FF": "Actor $4A uses mode $0A at $3CB60D. For this ID the byte flag lookup at $02:DEC7 reads $06:E2FC = $27."
+      }
+    },
+    {
+      "at": "3CCA25",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "REX-2000 mode selection.",
+      "notes": {
+        "3CCA27": "Actor $51 uses mode $0A at $3CCA34. For this ID the byte flag lookup at $02:DEC7 reads $06:E31F = $28."
+      }
+    },
+    {
+      "at": "03D03D",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Crush Crawfish mode selection.",
+      "notes": {
+        "03D03F": "Actor $54 uses mode $0A at $03D04C. For this ID the byte flag lookup at $02:DEC7 reads $06:E32E = $44."
+      }
+    },
+    {
+      "at": "3FE5E4",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Tunnel Rhino mode selection.",
+      "notes": {
+        "3FE5E6": "Actor $55 uses mode $0A at $3FE5F3. For this ID the byte flag lookup at $02:DEC7 reads $06:E333 = $48."
+      }
+    },
+    {
+      "at": "13EA67",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Volt Catfish mode selection.",
+      "notes": {
+        "13EA69": "Actor $58 uses mode $0A at $13EA76. For this ID the byte flag lookup at $02:DEC7 reads $06:E342 = $40."
+      }
+    },
+    {
+      "at": "13F239",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Gravity Beetle mode selection.",
+      "notes": {
+        "13F23D": "Actor $59 uses mode $0A at $13F24A. For this ID the byte flag lookup at $02:DEC7 reads $06:E347 = $41.",
+        "13F239": "Narrow A and indexes before loading the mode."
+      }
+    },
+    {
+      "at": "13C5FD",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Press Disposer mode selection.",
+      "notes": {
+        "13C5FF": "Actor $5A uses mode $0A at $13C60D. For this ID the byte flag lookup at $02:DEC7 reads $06:E34C = $49."
+      }
+    },
+    {
+      "at": "13E4B6",
+      "count": 5,
+      "m": 8,
+      "x": 8,
+      "role": "Toxic Seahorse reaction.",
+      "notes": {
+        "13E4B6": "Call the shared bypass entry.",
+        "13E4BE": "Reloaded mode other than four selects the active branch.",
+        "13E4C0": "Mode four transfers to $13E699."
+      }
+    },
+    {
+      "at": "13E4C3",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Toxic Seahorse continuation.",
+      "notes": {
+        "13E4C3": "Resume at $13E641 without testing carry or the returned accumulator."
+      }
+    },
+    {
+      "at": "078F68",
+      "count": 5,
+      "m": 8,
+      "x": 8,
+      "role": "Bit reaction.",
+      "notes": {
+        "078F68": "Call the shared bypass entry.",
+        "078F70": "Reloaded mode other than four selects the active branch.",
+        "078F72": "Mode four transfers to $07914D."
+      }
+    },
+    {
+      "at": "078F75",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Bit continuation.",
+      "notes": {
+        "078F75": "Resume at $079116 without testing carry or the returned accumulator."
+      }
+    },
+    {
+      "at": "3CC469",
+      "count": 5,
+      "m": 8,
+      "x": 8,
+      "role": "Byte reaction.",
+      "notes": {
+        "3CC469": "Call the shared bypass entry.",
+        "3CC471": "Reloaded mode other than four selects the active branch.",
+        "3CC473": "Mode four transfers to $3CC66F."
+      }
+    },
+    {
+      "at": "3CC476",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Byte continuation.",
+      "notes": {
+        "3CC476": "Resume at $3CC636 without testing carry or the returned accumulator."
+      }
+    },
+    {
+      "at": "13D5F7",
+      "count": 5,
+      "m": 8,
+      "x": 8,
+      "role": "Dr. Doppler reaction.",
+      "notes": {
+        "13D5F7": "Call the shared bypass entry.",
+        "13D5FF": "Reloaded mode other than four selects the active branch.",
+        "13D601": "Mode four transfers to $13D799."
+      }
+    },
+    {
+      "at": "13D604",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Dr. Doppler continuation.",
+      "notes": {
+        "13D604": "Resume at $13D762 without testing carry or the returned accumulator."
+      }
+    },
+    {
+      "at": "03D066",
+      "count": 5,
+      "m": 8,
+      "x": 8,
+      "role": "Crush Crawfish reaction.",
+      "notes": {
+        "03D066": "Call the shared bypass entry.",
+        "03D06E": "Reloaded mode other than four selects the active branch.",
+        "03D070": "Mode four transfers to $03D244."
+      }
+    },
+    {
+      "at": "03D073",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Crush Crawfish continuation.",
+      "notes": {
+        "03D073": "Resume at $03D1E2 without testing carry or the returned accumulator."
+      }
+    },
+    {
+      "at": "3FE607",
+      "count": 5,
+      "m": 8,
+      "x": 8,
+      "role": "Tunnel Rhino reaction.",
+      "notes": {
+        "3FE607": "Call the shared bypass entry.",
+        "3FE60F": "Reloaded mode other than four selects the active branch.",
+        "3FE611": "Mode four transfers to $3FE7C8."
+      }
+    },
+    {
+      "at": "3FE614",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Tunnel Rhino continuation.",
+      "notes": {
+        "3FE614": "Resume at $3FE793 without testing carry or the returned accumulator."
+      }
+    },
+    {
+      "at": "13EA8A",
+      "count": 5,
+      "m": 8,
+      "x": 8,
+      "role": "Volt Catfish reaction.",
+      "notes": {
+        "13EA8A": "Call the shared bypass entry.",
+        "13EA92": "Reloaded mode other than four selects the active branch.",
+        "13EA94": "Mode four transfers to $13EC4C."
+      }
+    },
+    {
+      "at": "13EA97",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Volt Catfish continuation.",
+      "notes": {
+        "13EA97": "Resume at $13EBEC without testing carry or the returned accumulator."
+      }
+    },
+    {
+      "at": "13F25E",
+      "count": 5,
+      "m": 8,
+      "x": 8,
+      "role": "Gravity Beetle reaction.",
+      "notes": {
+        "13F25E": "Call the shared bypass entry.",
+        "13F266": "Reloaded mode other than four selects the active branch.",
+        "13F268": "Mode four transfers to $13F457."
+      }
+    },
+    {
+      "at": "13F26B",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Gravity Beetle continuation.",
+      "notes": {
+        "13F26B": "Resume at $13F3EA without testing carry or the returned accumulator."
+      }
+    },
+    {
+      "at": "03C886",
+      "count": 5,
+      "m": 8,
+      "x": 8,
+      "role": "Actor $52 reaction.",
+      "notes": {
+        "03C886": "Call the shared bypass entry.",
+        "03C88E": "Reloaded mode other than four selects the active branch.",
+        "03C890": "Mode four transfers to $03CA34."
+      }
+    },
+    {
+      "at": "03C893",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Actor $52 continuation.",
+      "notes": {
+        "03C893": "Resume at $03C9F7 without testing carry or the returned accumulator."
+      }
+    },
+    {
+      "at": "058E37",
+      "count": 5,
+      "m": 8,
+      "x": 8,
+      "role": "Actor $5D reaction.",
+      "notes": {
+        "058E37": "Call the shared bypass entry.",
+        "058E3F": "Reloaded mode other than four selects the active branch.",
+        "058E41": "Mode four transfers to $058FC5."
+      }
+    },
+    {
+      "at": "058E44",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Actor $5D continuation.",
+      "notes": {
+        "058E44": "Resume at $058F8E without testing carry or the returned accumulator."
+      }
+    },
+    {
+      "at": "0593C1",
+      "count": 5,
+      "m": 8,
+      "x": 8,
+      "role": "Actor $5E reaction.",
+      "notes": {
+        "0593C1": "Call the shared bypass entry.",
+        "0593C9": "Reloaded mode other than four selects the active branch.",
+        "0593CB": "Mode four transfers to $05954F."
+      }
+    },
+    {
+      "at": "0593CE",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Actor $5E continuation.",
+      "notes": {
+        "0593CE": "Resume at $059518 without testing carry or the returned accumulator."
+      }
+    },
+    {
+      "at": "059927",
+      "count": 5,
+      "m": 8,
+      "x": 8,
+      "role": "Actor $5F reaction.",
+      "notes": {
+        "059927": "Call the shared bypass entry.",
+        "05992F": "Reloaded mode other than four selects the active branch.",
+        "059931": "Mode four transfers to $059B83."
+      }
+    },
+    {
+      "at": "059934",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Actor $5F continuation.",
+      "notes": {
+        "059934": "Resume at $059B4D without testing carry or the returned accumulator."
+      }
+    },
+    {
+      "at": "05AB53",
+      "count": 5,
+      "m": 8,
+      "x": 8,
+      "role": "Actor $63 reaction.",
+      "notes": {
+        "05AB53": "Call the shared bypass entry.",
+        "05AB5B": "Reloaded mode other than four selects the active branch.",
+        "05AB5D": "Mode four transfers to $05AC9D."
+      }
+    },
+    {
+      "at": "05AB60",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Actor $63 continuation.",
+      "notes": {
+        "05AB60": "Resume at $05AC66 without testing carry or the returned accumulator."
+      }
+    },
+    {
+      "at": "079497",
+      "count": 5,
+      "m": 8,
+      "x": 8,
+      "role": "Actor $49 reaction.",
+      "notes": {
+        "079497": "Call the shared bypass entry.",
+        "07949F": "Reloaded mode other than four selects the active branch.",
+        "0794A1": "Mode four transfers to $0795EA."
+      }
+    },
+    {
+      "at": "0794A4",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Actor $49 continuation.",
+      "notes": {
+        "0794A4": "Resume at $0795B7 without testing carry or the returned accumulator."
+      }
+    },
+    {
+      "at": "089215",
+      "count": 5,
+      "m": 8,
+      "x": 8,
+      "role": "Actor $5B reaction.",
+      "notes": {
+        "089215": "Call the shared bypass entry.",
+        "08921D": "Reloaded mode other than four selects the active branch.",
+        "08921F": "Mode four transfers to $089329."
+      }
+    },
+    {
+      "at": "089222",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Actor $5B continuation.",
+      "notes": {
+        "089222": "Resume at $0892F6 without testing carry or the returned accumulator."
+      }
+    },
+    {
+      "at": "13DCC5",
+      "count": 5,
+      "m": 8,
+      "x": 8,
+      "role": "Actor $56 reaction.",
+      "notes": {
+        "13DCC5": "Call the shared bypass entry.",
+        "13DCCD": "Reloaded mode other than four selects the active branch.",
+        "13DCCF": "Mode four transfers to $13DE95."
+      }
+    },
+    {
+      "at": "13DCD2",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Actor $56 continuation.",
+      "notes": {
+        "13DCD2": "Resume at $13DE40 without testing carry or the returned accumulator."
+      }
+    },
+    {
+      "at": "399C64",
+      "count": 5,
+      "m": 8,
+      "x": 8,
+      "role": "Actor $53 reaction.",
+      "notes": {
+        "399C64": "Call the shared bypass entry.",
+        "399C6C": "Reloaded mode other than four selects the active branch.",
+        "399C6E": "Mode four transfers to $399E4D."
+      }
+    },
+    {
+      "at": "399C71",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Actor $53 continuation.",
+      "notes": {
+        "399C71": "Resume at $399DF6 without testing carry or the returned accumulator."
+      }
+    },
+    {
+      "at": "3CBEF1",
+      "count": 5,
+      "m": 8,
+      "x": 8,
+      "role": "Actor $4F reaction.",
+      "notes": {
+        "3CBEF1": "Call the shared bypass entry.",
+        "3CBEF9": "Reloaded mode other than four selects the active branch.",
+        "3CBEFB": "Mode four transfers to $3CBFED."
+      }
+    },
+    {
+      "at": "3CBEFE",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Actor $4F continuation.",
+      "notes": {
+        "3CBEFE": "Resume at $3CBFCB without testing carry or the returned accumulator."
+      }
+    },
+    {
+      "at": "3CCB14",
+      "count": 5,
+      "m": 8,
+      "x": 8,
+      "role": "REX-2000 mode test.",
+      "notes": {
+        "3CCB14": "Run the shared response.",
+        "3CCB1C": "A mode other than four continues inline.",
+        "3CCB1E": "Use the local mode-four path."
+      }
+    },
+    {
+      "at": "3CCB21",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "REX-2000 active continuation.",
+      "notes": {
+        "3CCB21": "Check player health.",
+        "3CCB25": "Advance the separate flash timer."
+      }
+    },
+    {
+      "at": "3CB8BE",
+      "count": 10,
+      "m": 8,
+      "x": 8,
+      "role": "Volt Kurageil checks mode, parameter and HP.",
+      "notes": {
+        "3CB8BE": "Call the shared response.",
+        "3CB8C6": "Mode four immediately enters defeat setup.",
+        "3CB8CA": "Nonzero parameter bypasses the local HP test.",
+        "3CB8CE": "For parameter zero, zero HP also enters setup.",
+        "3CB8D0": "A set sign bit in raw HP has the same effect.",
+        "3CB8D2": "Otherwise resume the parameter handler."
+      }
+    },
+    {
+      "at": "3CB8D4",
+      "count": 9,
+      "m": 8,
+      "x": 8,
+      "role": "Prepare Volt Kurageil defeat.",
+      "notes": {
+        "3CB8D6": "Store $7F in both shared bytes.",
+        "3CB8DE": "Select mode four.",
+        "3CB8E0": "Reset action, substate and +$3B."
+      }
+    },
+    {
+      "at": "13C79E",
+      "count": 7,
+      "m": 8,
+      "x": 8,
+      "role": "Press Disposer treats attachments separately.",
+      "notes": {
+        "13C79E": "Run the same response for owner and attachments.",
+        "13C7A4": "Only parameter zero checks the returned actor mode.",
+        "13C7A8": "An attachment with zero or negative HP enters its local delay.",
+        "13C7AC": "Positive HP resumes the part action."
+      }
+    },
+    {
+      "at": "13C7AE",
+      "count": 7,
+      "m": 8,
+      "x": 8,
+      "role": "Start the attachment delay.",
+      "notes": {
+        "13C7B0": "Restore mode two.",
+        "13C7B4": "Load 32.",
+        "13C7B8": "Set phase ten."
+      }
+    },
+    {
+      "at": "13C7BB",
+      "count": 5,
+      "m": 8,
+      "x": 8,
+      "role": "Interpret the owner mode.",
+      "notes": {
+        "13C7BF": "An owner outside mode four resumes normal processing.",
+        "13C7C1": "Otherwise force HP to zero.",
+        "13C7C3": "Enter the owner exit path."
+      }
+    },
+    {
+      "at": "05A300",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Owner-linked part reaction.",
+      "notes": {
+        "05A300": "Call the shared response.",
+        "05A304": "Copy the owner position and test owner mode at $05:A353."
+      }
+    },
+    {
+      "at": "05A46D",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Stage-dependent part reaction.",
+      "notes": {
+        "05A46D": "Call the shared response.",
+        "05A471": "Resume player health, flash and stage checks."
+      }
+    },
+    {
+      "at": "05B546",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Parameter-driven part reaction.",
+      "notes": {
+        "05B546": "Call the shared response.",
+        "05B54A": "Resume dispatch by +$0B."
+      }
+    },
+    {
+      "at": "078E2C",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Actor $44 reaction.",
+      "notes": {
+        "078E2C": "Call the shared response.",
+        "078E30": "Resume parameter processing and ordinary contact checks."
+      }
+    },
+    {
+      "at": "39A57C",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Dependent part reaction.",
+      "notes": {
+        "39A57C": "Call the shared response.",
+        "39A580": "Check the shared mode at $1F54."
+      }
+    },
+    {
+      "at": "08ABCB",
+      "count": 8,
+      "m": 8,
+      "x": 8,
+      "role": "Apply a shared owner mode after the reaction.",
+      "notes": {
+        "08ABCB": "Call the common response.",
+        "08ABCF": "Read $1F54 instead of local +$01.",
+        "08ABD4": "If it is not four, dispatch by +$3C.",
+        "08ABD6": "Otherwise copy four to the local mode.",
+        "08ABDA": "Select local action six.",
+        "08ABDC": "Continue at the local owner-exit path."
+      }
+    },
+    {
+      "at": "08AFBF",
+      "count": 15,
+      "m": 8,
+      "x": 8,
+      "role": "Check global mode and action after the reaction.",
+      "notes": {
+        "08AFBF": "Run the common response.",
+        "08AFC8": "Owner mode four schedules local mode four.",
+        "08AFCF": "Otherwise only global action ten enters the parameter tests.",
+        "08AFD3": "Parameter zero keeps updating.",
+        "08AFD7": "Other nonzero parameters except two skip the extra helper.",
+        "08AFDF": "Copy the exit mode."
+      }
+    },
+    {
+      "at": "32F3D8",
+      "count": 6,
+      "m": 8,
+      "x": 8,
+      "role": "Actor $43 follows the shared owner mode.",
+      "notes": {
+        "32F3D8": "Run the common response.",
+        "32F3E1": "Unless $1F54 is four, resume parameter dispatch.",
+        "32F3E3": "Otherwise store four into local mode."
+      }
+    },
+    {
+      "at": "80DCB9",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "Identify a caller from the projectile pool.",
+      "notes": {
+        "80DCBB": "Double the projectile selector $2B.",
+        "80DCBD": "Read the word at $F8D8 + $56."
+      }
+    },
+    {
+      "at": "80FA10",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Bridge projectile $2B into bank $39.",
+      "notes": {
+        "80FA10": "Use the projectile parameter dispatcher."
+      }
+    },
+    {
+      "at": "39AE36",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Distinguish projectile mode routing from the actor tables.",
+      "notes": {
+        "39AE38": "Parameter zero selects the mode table at $39:AE43."
+      }
+    },
+    {
+      "at": "39AE43",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Dispatch the projectile mode.",
+      "notes": {
+        "39AE45": "Mode eight reaches this service through the fifth word."
+      }
+    },
+    {
+      "at": "39AE6C",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Resume projectile processing directly.",
+      "notes": {
+        "39AE6C": "Call the reaction service with D in the projectile pool.",
+        "39AE70": "Go straight to parameter dispatch without reloading the local mode."
+      }
+    },
+    {
+      "at": "39AE67",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Re-enter the active projectile handler.",
+      "notes": {
+        "39AE69": "Index a four-word table by the parameter byte."
+      }
+    },
+    {
+      "at": "07DC4D",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Compare an ordinary actor using the other service entry.",
+      "notes": {
+        "07DC4D": "Atareeter selects the entry that clears the bypass byte."
+      }
+    }
+  ],
+  "fields": [
+    {
+      "base": "Affected actor or projectile, direct page D",
+      "offset": "+$01",
+      "size": 1,
+      "meaning": "Outer mode. Qualifying responses can select two or four, or leave the old mode unchanged. Actor mode ten is the dispatch source at the ten assigned sites. Projectile $2B also uses the entry at mode eight.",
+      "refs": [
+        "04CF95",
+        "04D022",
+        "02DE37",
+        "02DE45",
+        "02DE5D",
+        "02DE9E",
+        "39AE43",
+        "13E4BA"
+      ]
+    },
+    {
+      "base": "Affected actor or projectile, direct page D",
+      "offset": "+$02",
+      "size": 1,
+      "meaning": "Local action. Linked status can overwrite it even when HP stays unchanged. The ordinary defeat path clears it.",
+      "refs": [
+        "02DE7A",
+        "02DE5F"
+      ]
+    },
+    {
+      "base": "Affected actor or projectile, direct page D",
+      "offset": "+$05",
+      "size": 2,
+      "meaning": "Integer X. With link bit six clear and nonzero linked status, the high byte stays unchanged.",
+      "refs": [
+        "02DE81"
+      ]
+    },
+    {
+      "base": "Affected actor or projectile, direct page D",
+      "offset": "+$08",
+      "size": 2,
+      "meaning": "Integer Y, subject to the same conditional width.",
+      "refs": [
+        "02DE86"
+      ]
+    },
+    {
+      "base": "Affected actor or projectile, direct page D",
+      "offset": "+$0A",
+      "size": 1,
+      "meaning": "Actor ID for D below $1318. Multiply ID minus one by five using byte arithmetic.",
+      "refs": [
+        "02DEBA",
+        "02DEC3"
+      ]
+    },
+    {
+      "base": "Affected actor or projectile, direct page D",
+      "offset": "+$10",
+      "size": 1,
+      "meaning": "Source for the entire flags byte at D at least $1318.",
+      "refs": [
+        "02DEB2"
+      ]
+    },
+    {
+      "base": "Affected actor or projectile, direct page D",
+      "offset": "+$11",
+      "size": 1,
+      "meaning": "Display flags. Overwritten or merged according to D. A surviving subtraction clears bits one to three.",
+      "refs": [
+        "02DEB4",
+        "02DED1",
+        "02DE55"
+      ]
+    },
+    {
+      "base": "Affected actor or projectile, direct page D",
+      "offset": "+$27",
+      "size": 1,
+      "meaning": "HP and marker bits. Ordinary subtraction uses bit six as its trigger, masks to six bits first and tests zero and result bit seven. The scan strips bit seven even on early return.",
+      "refs": [
+        "02DE12",
+        "02DE1C",
+        "02DE23",
+        "02DE31",
+        "02DE3F",
+        "02DE59",
+        "04CB7A"
+      ]
+    },
+    {
+      "base": "Affected actor or projectile, direct page D",
+      "offset": "+$30",
+      "size": 1,
+      "meaning": "Countdown. From 16, uninterrupted ordinary decrements resume on visit 17 and selector $10 expires on visit 16. Starting at zero selects immediate ordinary release or a wrap to $FF for selector $10. Values $81 through $FF already yield a negative first result on the ordinary path.",
+      "refs": [
+        "04CF85",
+        "04CF91",
+        "02DE16",
+        "02DE2B",
+        "02DE33",
+        "02DE3B",
+        "04CB7E"
+      ]
+    },
+    {
+      "base": "Affected actor or projectile, direct page D",
+      "offset": "+$33",
+      "size": 2,
+      "meaning": "Overlaid storage. Some contacts write a subtraction byte and leave the adjacent byte alone. Reciprocal linking writes a whole weapon slot address. The selected service branch determines the interpretation.",
+      "refs": [
+        "04CF81",
+        "04D028",
+        "02DE21",
+        "02DE63",
+        "02DE69"
+      ]
+    },
+    {
+      "base": "Weapon record addressed by X",
+      "offset": "+$00",
+      "size": 1,
+      "meaning": "Bit six selects a full position copy independent of status. The linked path does not test the whole activity byte for zero.",
+      "refs": [
+        "02DE6B",
+        "02DE6E"
+      ]
+    },
+    {
+      "base": "Weapon record addressed by X",
+      "offset": "+$05",
+      "size": 2,
+      "meaning": "Integer X source read as a word or low byte.",
+      "refs": [
+        "02DE7E"
+      ]
+    },
+    {
+      "base": "Weapon record addressed by X",
+      "offset": "+$08",
+      "size": 2,
+      "meaning": "Integer Y source read as a word or low byte.",
+      "refs": [
+        "02DE83"
+      ]
+    },
+    {
+      "base": "Weapon record addressed by X",
+      "offset": "+$0A",
+      "size": 1,
+      "meaning": "Incoming weapon ID controlling response setup, distinct from the later live selector.",
+      "refs": [
+        "04CF6A"
+      ]
+    },
+    {
+      "base": "Weapon record addressed by X",
+      "offset": "+$0E",
+      "size": 1,
+      "meaning": "Full linked status copied into actor +$02 only on the bit-six-clear branch. A zero byte exits through $02:DE9C.",
+      "refs": [
+        "02DE77",
+        "02DE7A"
+      ]
+    },
+    {
+      "base": "Weapon record addressed by X",
+      "offset": "+$38",
+      "size": 2,
+      "meaning": "Address of the affected actor stored by both preparation paths.",
+      "refs": [
+        "04CF9A",
+        "04D02B"
+      ]
+    },
+    {
+      "base": "Shared low WRAM",
+      "offset": "$0A0B",
+      "size": 1,
+      "meaning": "Player +$33. Current selector $04 follows a link, $10 tests the timer for zero, other values use the HP marker or sign test.",
+      "refs": [
+        "02DE07",
+        "02DE0C",
+        "02DE10"
+      ]
+    },
+    {
+      "base": "Shared long WRAM",
+      "offset": "$7FCFE0",
+      "size": 1,
+      "meaning": "The long WRAM byte controls visibility handling across callers. $02:DDFE sets it to one to bypass that handling, and $02:DDF6 clears it.",
+      "refs": [
+        "02DDF8",
+        "02DE00",
+        "02DE8A"
+      ]
+    },
+    {
+      "base": "Scratch in low WRAM",
+      "offset": "$0000",
+      "size": 1,
+      "meaning": "Byte temporary for ID minus one in the flag helper.",
+      "refs": [
+        "02DEBD",
+        "02DEC3"
+      ]
+    },
+    {
+      "base": "ROM, normal DB $06",
+      "offset": "$E28F",
+      "size": 256,
+      "meaning": "Second byte of nominal five-byte records, accessed with an eight-bit offset. The reachable byte window ends at $E38E. ID $48 uses $E2F2 here and $E3F2 in the ordinary initializer.",
+      "refs": [
+        "02DEC7"
+      ]
+    },
+    {
+      "base": "Long WRAM",
+      "offset": "$7F8300",
+      "size": 256,
+      "meaning": "Flag lookup indexed by the byte loaded from the wrapped ROM window. Only bits one through three are merged.",
+      "refs": [
+        "02DECB",
+        "02DECF",
+        "02DED1"
+      ]
+    },
+    {
+      "base": "Shared low WRAM",
+      "offset": "$1F54",
+      "size": 1,
+      "meaning": "Some dependents consult the published owner mode after this service.",
+      "refs": [
+        "08ABCF",
+        "08AFC3",
+        "32F3DC"
+      ]
+    }
+  ],
+  "pointers": [
+    {
+      "at": "02DE05",
+      "width": 2,
+      "bank": "02",
+      "target": "02DEA7",
+      "use": "02DE04",
+      "meaning": "Program-bank flag restoration service."
+    },
+    {
+      "at": "02DE4A",
+      "width": 3,
+      "bank": "04",
+      "target": "04CB74",
+      "use": "02DE49",
+      "meaning": "Weapon scan, gated by the same +$30 countdown."
+    },
+    {
+      "at": "02DE91",
+      "width": 3,
+      "bank": "02",
+      "target": "02D636",
+      "use": "02DE90",
+      "meaning": "Submit for the $DDF6 entry."
+    },
+    {
+      "at": "02DE95",
+      "width": 3,
+      "bank": "02",
+      "target": "02D58A",
+      "use": "02DE94",
+      "meaning": "Range service returns carry set outside the admission window."
+    },
+    {
+      "at": "02DEA4",
+      "width": 2,
+      "bank": "02",
+      "target": "02DEA7",
+      "use": "02DEA3",
+      "meaning": "Program-bank word for the same flag helper."
+    },
+    {
+      "at": "13E4A2",
+      "width": 2,
+      "bank": "13",
+      "target": "13E4B6",
+      "use": "13E495",
+      "meaning": "Toxic Seahorse mode $0A word in the program bank."
+    },
+    {
+      "at": "078F54",
+      "width": 2,
+      "bank": "07",
+      "target": "078F68",
+      "use": "078F47",
+      "meaning": "Bit mode $0A word in the program bank."
+    },
+    {
+      "at": "3CC455",
+      "width": 2,
+      "bank": "3C",
+      "target": "3CC469",
+      "use": "3CC448",
+      "meaning": "Byte mode $0A word in the program bank."
+    },
+    {
+      "at": "13D59D",
+      "width": 2,
+      "bank": "13",
+      "target": "13D5F7",
+      "use": "13D590",
+      "meaning": "Dr. Doppler mode $0A word in the program bank."
+    },
+    {
+      "at": "3CB60D",
+      "width": 2,
+      "bank": "3C",
+      "target": "3CB8BE",
+      "use": "3CB5FF",
+      "meaning": "Volt Kurageil mode $0A word in the program bank."
+    },
+    {
+      "at": "3CCA34",
+      "width": 2,
+      "bank": "3C",
+      "target": "3CCB14",
+      "use": "3CCA27",
+      "meaning": "REX-2000 mode $0A word in the program bank."
+    },
+    {
+      "at": "03D04C",
+      "width": 2,
+      "bank": "03",
+      "target": "03D066",
+      "use": "03D03F",
+      "meaning": "Crush Crawfish mode $0A word in the program bank."
+    },
+    {
+      "at": "3FE5F3",
+      "width": 2,
+      "bank": "3F",
+      "target": "3FE607",
+      "use": "3FE5E6",
+      "meaning": "Tunnel Rhino mode $0A word in the program bank."
+    },
+    {
+      "at": "13EA76",
+      "width": 2,
+      "bank": "13",
+      "target": "13EA8A",
+      "use": "13EA69",
+      "meaning": "Volt Catfish mode $0A word in the program bank."
+    },
+    {
+      "at": "13F24A",
+      "width": 2,
+      "bank": "13",
+      "target": "13F25E",
+      "use": "13F23D",
+      "meaning": "Gravity Beetle mode $0A word in the program bank."
+    },
+    {
+      "at": "13C60D",
+      "width": 2,
+      "bank": "13",
+      "target": "13C79E",
+      "use": "13C5FF",
+      "meaning": "Press Disposer mode $0A word in the program bank."
+    },
+    {
+      "at": "13E4B7",
+      "width": 3,
+      "bank": "02",
+      "target": "02DDFE",
+      "use": "13E4B6",
+      "meaning": "Toxic Seahorse reaction service."
+    },
+    {
+      "at": "13E4C1",
+      "width": 2,
+      "bank": "13",
+      "target": "13E699",
+      "use": "13E4C0",
+      "meaning": "Mode-four target."
+    },
+    {
+      "at": "13E4C4",
+      "width": 2,
+      "bank": "13",
+      "target": "13E641",
+      "use": "13E4C3",
+      "meaning": "Active target."
+    },
+    {
+      "at": "078F69",
+      "width": 3,
+      "bank": "02",
+      "target": "02DDFE",
+      "use": "078F68",
+      "meaning": "Bit reaction service."
+    },
+    {
+      "at": "078F73",
+      "width": 2,
+      "bank": "07",
+      "target": "07914D",
+      "use": "078F72",
+      "meaning": "Mode-four target."
+    },
+    {
+      "at": "078F76",
+      "width": 2,
+      "bank": "07",
+      "target": "079116",
+      "use": "078F75",
+      "meaning": "Active target."
+    },
+    {
+      "at": "3CC46A",
+      "width": 3,
+      "bank": "02",
+      "target": "02DDFE",
+      "use": "3CC469",
+      "meaning": "Byte reaction service."
+    },
+    {
+      "at": "3CC474",
+      "width": 2,
+      "bank": "3C",
+      "target": "3CC66F",
+      "use": "3CC473",
+      "meaning": "Mode-four target."
+    },
+    {
+      "at": "3CC477",
+      "width": 2,
+      "bank": "3C",
+      "target": "3CC636",
+      "use": "3CC476",
+      "meaning": "Active target."
+    },
+    {
+      "at": "13D5F8",
+      "width": 3,
+      "bank": "02",
+      "target": "02DDFE",
+      "use": "13D5F7",
+      "meaning": "Dr. Doppler reaction service."
+    },
+    {
+      "at": "13D602",
+      "width": 2,
+      "bank": "13",
+      "target": "13D799",
+      "use": "13D601",
+      "meaning": "Mode-four target."
+    },
+    {
+      "at": "13D605",
+      "width": 2,
+      "bank": "13",
+      "target": "13D762",
+      "use": "13D604",
+      "meaning": "Active target."
+    },
+    {
+      "at": "03D067",
+      "width": 3,
+      "bank": "02",
+      "target": "02DDFE",
+      "use": "03D066",
+      "meaning": "Crush Crawfish reaction service."
+    },
+    {
+      "at": "03D071",
+      "width": 2,
+      "bank": "03",
+      "target": "03D244",
+      "use": "03D070",
+      "meaning": "Mode-four target."
+    },
+    {
+      "at": "03D074",
+      "width": 3,
+      "bank": "03",
+      "target": "03D1E2",
+      "use": "03D073",
+      "meaning": "Active target."
+    },
+    {
+      "at": "3FE608",
+      "width": 3,
+      "bank": "02",
+      "target": "02DDFE",
+      "use": "3FE607",
+      "meaning": "Tunnel Rhino reaction service."
+    },
+    {
+      "at": "3FE612",
+      "width": 2,
+      "bank": "3F",
+      "target": "3FE7C8",
+      "use": "3FE611",
+      "meaning": "Mode-four target."
+    },
+    {
+      "at": "3FE615",
+      "width": 2,
+      "bank": "3F",
+      "target": "3FE793",
+      "use": "3FE614",
+      "meaning": "Active target."
+    },
+    {
+      "at": "13EA8B",
+      "width": 3,
+      "bank": "02",
+      "target": "02DDFE",
+      "use": "13EA8A",
+      "meaning": "Volt Catfish reaction service."
+    },
+    {
+      "at": "13EA95",
+      "width": 2,
+      "bank": "13",
+      "target": "13EC4C",
+      "use": "13EA94",
+      "meaning": "Mode-four target."
+    },
+    {
+      "at": "13EA98",
+      "width": 2,
+      "bank": "13",
+      "target": "13EBEC",
+      "use": "13EA97",
+      "meaning": "Active target."
+    },
+    {
+      "at": "13F25F",
+      "width": 3,
+      "bank": "02",
+      "target": "02DDFE",
+      "use": "13F25E",
+      "meaning": "Gravity Beetle reaction service."
+    },
+    {
+      "at": "13F269",
+      "width": 2,
+      "bank": "13",
+      "target": "13F457",
+      "use": "13F268",
+      "meaning": "Mode-four target."
+    },
+    {
+      "at": "13F26C",
+      "width": 2,
+      "bank": "13",
+      "target": "13F3EA",
+      "use": "13F26B",
+      "meaning": "Active target."
+    },
+    {
+      "at": "03C887",
+      "width": 3,
+      "bank": "02",
+      "target": "02DDFE",
+      "use": "03C886",
+      "meaning": "Actor $52 reaction service."
+    },
+    {
+      "at": "03C891",
+      "width": 2,
+      "bank": "03",
+      "target": "03CA34",
+      "use": "03C890",
+      "meaning": "Mode-four target."
+    },
+    {
+      "at": "03C894",
+      "width": 2,
+      "bank": "03",
+      "target": "03C9F7",
+      "use": "03C893",
+      "meaning": "Active target."
+    },
+    {
+      "at": "058E38",
+      "width": 3,
+      "bank": "02",
+      "target": "02DDFE",
+      "use": "058E37",
+      "meaning": "Actor $5D reaction service."
+    },
+    {
+      "at": "058E42",
+      "width": 2,
+      "bank": "05",
+      "target": "058FC5",
+      "use": "058E41",
+      "meaning": "Mode-four target."
+    },
+    {
+      "at": "058E45",
+      "width": 2,
+      "bank": "05",
+      "target": "058F8E",
+      "use": "058E44",
+      "meaning": "Active target."
+    },
+    {
+      "at": "0593C2",
+      "width": 3,
+      "bank": "02",
+      "target": "02DDFE",
+      "use": "0593C1",
+      "meaning": "Actor $5E reaction service."
+    },
+    {
+      "at": "0593CC",
+      "width": 2,
+      "bank": "05",
+      "target": "05954F",
+      "use": "0593CB",
+      "meaning": "Mode-four target."
+    },
+    {
+      "at": "0593CF",
+      "width": 2,
+      "bank": "05",
+      "target": "059518",
+      "use": "0593CE",
+      "meaning": "Active target."
+    },
+    {
+      "at": "059928",
+      "width": 3,
+      "bank": "02",
+      "target": "02DDFE",
+      "use": "059927",
+      "meaning": "Actor $5F reaction service."
+    },
+    {
+      "at": "059932",
+      "width": 2,
+      "bank": "05",
+      "target": "059B83",
+      "use": "059931",
+      "meaning": "Mode-four target."
+    },
+    {
+      "at": "059935",
+      "width": 2,
+      "bank": "05",
+      "target": "059B4D",
+      "use": "059934",
+      "meaning": "Active target."
+    },
+    {
+      "at": "05AB54",
+      "width": 3,
+      "bank": "02",
+      "target": "02DDFE",
+      "use": "05AB53",
+      "meaning": "Actor $63 reaction service."
+    },
+    {
+      "at": "05AB5E",
+      "width": 2,
+      "bank": "05",
+      "target": "05AC9D",
+      "use": "05AB5D",
+      "meaning": "Mode-four target."
+    },
+    {
+      "at": "05AB61",
+      "width": 2,
+      "bank": "05",
+      "target": "05AC66",
+      "use": "05AB60",
+      "meaning": "Active target."
+    },
+    {
+      "at": "079498",
+      "width": 3,
+      "bank": "02",
+      "target": "02DDFE",
+      "use": "079497",
+      "meaning": "Actor $49 reaction service."
+    },
+    {
+      "at": "0794A2",
+      "width": 2,
+      "bank": "07",
+      "target": "0795EA",
+      "use": "0794A1",
+      "meaning": "Mode-four target."
+    },
+    {
+      "at": "0794A5",
+      "width": 2,
+      "bank": "07",
+      "target": "0795B7",
+      "use": "0794A4",
+      "meaning": "Active target."
+    },
+    {
+      "at": "089216",
+      "width": 3,
+      "bank": "02",
+      "target": "02DDFE",
+      "use": "089215",
+      "meaning": "Actor $5B reaction service."
+    },
+    {
+      "at": "089220",
+      "width": 2,
+      "bank": "08",
+      "target": "089329",
+      "use": "08921F",
+      "meaning": "Mode-four target."
+    },
+    {
+      "at": "089223",
+      "width": 3,
+      "bank": "08",
+      "target": "0892F6",
+      "use": "089222",
+      "meaning": "Active target."
+    },
+    {
+      "at": "13DCC6",
+      "width": 3,
+      "bank": "02",
+      "target": "02DDFE",
+      "use": "13DCC5",
+      "meaning": "Actor $56 reaction service."
+    },
+    {
+      "at": "13DCD0",
+      "width": 2,
+      "bank": "13",
+      "target": "13DE95",
+      "use": "13DCCF",
+      "meaning": "Mode-four target."
+    },
+    {
+      "at": "13DCD3",
+      "width": 2,
+      "bank": "13",
+      "target": "13DE40",
+      "use": "13DCD2",
+      "meaning": "Active target."
+    },
+    {
+      "at": "399C65",
+      "width": 3,
+      "bank": "02",
+      "target": "02DDFE",
+      "use": "399C64",
+      "meaning": "Actor $53 reaction service."
+    },
+    {
+      "at": "399C6F",
+      "width": 2,
+      "bank": "39",
+      "target": "399E4D",
+      "use": "399C6E",
+      "meaning": "Mode-four target."
+    },
+    {
+      "at": "399C72",
+      "width": 2,
+      "bank": "39",
+      "target": "399DF6",
+      "use": "399C71",
+      "meaning": "Active target."
+    },
+    {
+      "at": "3CBEF2",
+      "width": 3,
+      "bank": "02",
+      "target": "02DDFE",
+      "use": "3CBEF1",
+      "meaning": "Actor $4F reaction service."
+    },
+    {
+      "at": "3CBEFC",
+      "width": 2,
+      "bank": "3C",
+      "target": "3CBFED",
+      "use": "3CBEFB",
+      "meaning": "Mode-four target."
+    },
+    {
+      "at": "3CBEFF",
+      "width": 2,
+      "bank": "3C",
+      "target": "3CBFCB",
+      "use": "3CBEFE",
+      "meaning": "Active target."
+    },
+    {
+      "at": "3CCB15",
+      "width": 3,
+      "bank": "02",
+      "target": "02DDFE",
+      "use": "3CCB14",
+      "meaning": "REX-2000 reaction service."
+    },
+    {
+      "at": "3CCB1F",
+      "width": 2,
+      "bank": "3C",
+      "target": "3CCB74",
+      "use": "3CCB1E",
+      "meaning": "REX-2000 mode-four path."
+    },
+    {
+      "at": "3CCB22",
+      "width": 3,
+      "bank": "04",
+      "target": "04D8D5",
+      "use": "3CCB21",
+      "meaning": "Player health check."
+    },
+    {
+      "at": "3CCB26",
+      "width": 3,
+      "bank": "02",
+      "target": "02DF64",
+      "use": "3CCB25",
+      "meaning": "Separate boss flash service."
+    },
+    {
+      "at": "3CB8BF",
+      "width": 3,
+      "bank": "02",
+      "target": "02DDFE",
+      "use": "3CB8BE",
+      "meaning": "Volt Kurageil reaction service."
+    },
+    {
+      "at": "13C79F",
+      "width": 3,
+      "bank": "02",
+      "target": "02DDFE",
+      "use": "13C79E",
+      "meaning": "Press Disposer reaction service."
+    },
+    {
+      "at": "05A301",
+      "width": 3,
+      "bank": "02",
+      "target": "02DDFE",
+      "use": "05A300",
+      "meaning": "Owner-linked part reaction service."
+    },
+    {
+      "at": "05A305",
+      "width": 3,
+      "bank": "05",
+      "target": "05A336",
+      "use": "05A304",
+      "meaning": "Unconditional continuation."
+    },
+    {
+      "at": "05A46E",
+      "width": 3,
+      "bank": "02",
+      "target": "02DDFE",
+      "use": "05A46D",
+      "meaning": "Stage-dependent part reaction service."
+    },
+    {
+      "at": "05A472",
+      "width": 2,
+      "bank": "05",
+      "target": "05A512",
+      "use": "05A471",
+      "meaning": "Unconditional continuation."
+    },
+    {
+      "at": "05B547",
+      "width": 3,
+      "bank": "02",
+      "target": "02DDFE",
+      "use": "05B546",
+      "meaning": "Parameter-driven part reaction service."
+    },
+    {
+      "at": "05B54B",
+      "width": 2,
+      "bank": "05",
+      "target": "05B5DA",
+      "use": "05B54A",
+      "meaning": "Unconditional continuation."
+    },
+    {
+      "at": "078E2D",
+      "width": 3,
+      "bank": "02",
+      "target": "02DDFE",
+      "use": "078E2C",
+      "meaning": "Actor $44 reaction service."
+    },
+    {
+      "at": "078E31",
+      "width": 2,
+      "bank": "07",
+      "target": "078E8A",
+      "use": "078E30",
+      "meaning": "Unconditional continuation."
+    },
+    {
+      "at": "39A57D",
+      "width": 3,
+      "bank": "02",
+      "target": "02DDFE",
+      "use": "39A57C",
+      "meaning": "Dependent part reaction service."
+    },
+    {
+      "at": "39A581",
+      "width": 2,
+      "bank": "39",
+      "target": "39A61C",
+      "use": "39A580",
+      "meaning": "Unconditional continuation."
+    },
+    {
+      "at": "08ABCC",
+      "width": 3,
+      "bank": "02",
+      "target": "02DDFE",
+      "use": "08ABCB",
+      "meaning": "Shared-mode-dependent response."
+    },
+    {
+      "at": "08ABDD",
+      "width": 2,
+      "bank": "08",
+      "target": "08AE15",
+      "use": "08ABDC",
+      "meaning": "Owner exit."
+    },
+    {
+      "at": "08AFC0",
+      "width": 3,
+      "bank": "02",
+      "target": "02DDFE",
+      "use": "08AFBF",
+      "meaning": "Global action and parameter-dependent response."
+    },
+    {
+      "at": "32F3D9",
+      "width": 3,
+      "bank": "02",
+      "target": "02DDFE",
+      "use": "32F3D8",
+      "meaning": "Actor $43 reaction service."
+    },
+    {
+      "at": "80F92E",
+      "width": 2,
+      "bank": "80",
+      "target": "80FA10",
+      "use": "80DCBD",
+      "meaning": "Projectile selector $2B in the bank $80 mirror."
+    },
+    {
+      "at": "80FA11",
+      "width": 3,
+      "bank": "39",
+      "target": "39AE36",
+      "use": "80FA10",
+      "meaning": "Projectile controller."
+    },
+    {
+      "at": "39AE3B",
+      "width": 2,
+      "bank": "39",
+      "target": "39AE43",
+      "use": "39AE38",
+      "meaning": "First projectile parameter entry."
+    },
+    {
+      "at": "39AE50",
+      "width": 2,
+      "bank": "39",
+      "target": "39AE6C",
+      "use": "39AE45",
+      "meaning": "Projectile mode eight, unlike the actor mode-ten callers."
+    },
+    {
+      "at": "39AE6D",
+      "width": 3,
+      "bank": "02",
+      "target": "02DDFE",
+      "use": "39AE6C",
+      "meaning": "Projectile $2B reaction service."
+    },
+    {
+      "at": "39AE72",
+      "width": 2,
+      "bank": "39",
+      "target": "39AE97",
+      "use": "39AE69",
+      "meaning": "Active parameter zero."
+    },
+    {
+      "at": "39AE74",
+      "width": 2,
+      "bank": "39",
+      "target": "39AF5C",
+      "use": "39AE69",
+      "meaning": "Active parameter two."
+    },
+    {
+      "at": "39AE76",
+      "width": 2,
+      "bank": "39",
+      "target": "39B0FE",
+      "use": "39AE69",
+      "meaning": "Active parameter four."
+    },
+    {
+      "at": "39AE78",
+      "width": 2,
+      "bank": "39",
+      "target": "39B175",
+      "use": "39AE69",
+      "meaning": "Active parameter six."
+    },
+    {
+      "at": "07DC4E",
+      "width": 3,
+      "bank": "02",
+      "target": "02DDF6",
+      "use": "07DC4D",
+      "meaning": "Ordinary variant with visibility handling."
+    }
+  ],
+  "gaps": [
+    "This is a static call and data-flow review. No live selector changes or eligibility of every receiver were observed. Counts are admitted controller visits. The scan covers the direct JSL encoding and does not bound indirect or mirrored entry paths.",
+    "The two coordinate-copy widths share instruction addresses. The listing records the word variant at $02:DE7E, with the byte variant identified at the branch. The common tail normalizes widths. There is no single carry contract.",
+    "XSharp models Parasitic Bomb links with entity references. Its source comment cites $02:DE62, the operand of the previous branch. The opcode at $02:DE63 starts the link test. No managed behavior or parity tests were changed."
+  ]
+}

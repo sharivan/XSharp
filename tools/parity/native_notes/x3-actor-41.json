@@ -1,0 +1,688 @@
+{
+  "id": "x3-actor-41",
+  "game": "X3",
+  "title": "Actor $41 patches five vertical bands in Doppler I",
+  "summary": "X3 USA SHA-1 B226F7EC59283B05C1E276E2F433893F45027CAC. The sole indexed type 3 placement of $41 is stage $0A, event 33 at $3C:F2F2, subtype zero, X 2352, Y 1936, flags 4. The matching X3/10.xlevel record follows $38 at (2360,1727). Actor $41 checks the sign of player X minus 2352 and shared bit 0 at $1F53 on admission only. At room coordinates it proceeds when X is strictly left of 2352 and the bit is set. Either rejection goes directly to retirement on the next dispatch and preserves the latch. On acceptance, dispatches 1 through 5 after admission request alternating patches 5 and 6 at opposite ends of successive bands. Dispatch 6 resets the counters. Dispatches 7 through 46 request patch $0B across eight interior columns in each of five bands. Dispatch 47 clears the bit and dispatch 48 releases the slot. These 45 requests expand to 360 foreground map stores under the stage $0A scripts. The adjacent $38 controller can set the bit. XSharp stores the record as original_object and resolves that class through the level loader. An implementation should keep the fixed world anchors, the transition without a write and the source rearm distinct from the stage variant patches 7 and 8.",
+  "sources": [
+    "EnemyExtractor/RomImage.cs",
+    "XSharp/Engine/IO/LevelEntityLoader.cs",
+    "docs/levels/native-stage-variants.md",
+    "docs/parity/native-code/x3/x3-event-1b.md",
+    "docs/parity/native-code/x3/x3-proximity.md",
+    "docs/parity/native-code/x3/x3-actor-hotareeca.md"
+  ],
+  "blocks": [
+    {
+      "at": "80DD10",
+      "count": 12,
+      "m": 8,
+      "x": 8,
+      "role": "Select a type 3 handler with the slot direct page and byte indices from the actor loop.",
+      "notes": {
+        "80DD10": "Widen A to save both integer coordinates before dispatch.",
+        "80DD1A": "Restore byte A. X is already eight bits at the slot call.",
+        "80DD1E": "Clear bit 7 of the slot flags.",
+        "80DD20": "Read the ID at +$0A.",
+        "80DD22": "Double $41 to byte offset $82.",
+        "80DD24": "Fetch the bank $80 target at $FA2F plus X. The $41 word is at $FAB1."
+      }
+    },
+    {
+      "at": "80FC4C",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Cross from the ordinary actor table into bank $3C.",
+      "notes": {
+        "80FC4C": "Call the four-state terrain controller with the actor direct page intact.",
+        "80FC50": "Return to the slot loop. Its next slot setup restores byte indices even after release."
+      }
+    },
+    {
+      "at": "3CB52A",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Dispatch by the even state byte without another shift.",
+      "notes": {
+        "3CB52A": "Load X8 from +$01.",
+        "3CB52C": "Index four bank $3C words by 0, 2, 4 or 6. There is no bounds test.",
+        "3CB52F": "The selected local routine returns here before the long return to the bridge."
+      }
+    },
+    {
+      "at": "3CB539",
+      "count": 9,
+      "m": 8,
+      "x": 8,
+      "role": "Check the player boundary first and the shared latch second.",
+      "notes": {
+        "3CB53B": "Read the integer player X as a word.",
+        "3CB53F": "Compute a wrapping difference from $0930 with no incoming borrow.",
+        "3CB542": "Reject a clear sign bit, including equality. The branch arrives with A16.",
+        "3CB544": "On a negative difference switch to byte access.",
+        "3CB549": "Test only bit 0 of the absolute work byte.",
+        "3CB54B": "Admit when set. The clear path falls through with A8."
+      }
+    },
+    {
+      "at": "3CB54D",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "Reject this activation without consuming the shared bit.",
+      "notes": {
+        "3CB54D": "Both incoming widths normalize to A8 here. This listing follows the latch test.",
+        "3CB551": "State 6 will release the slot on its next update."
+      }
+    },
+    {
+      "at": "3CB554",
+      "count": 7,
+      "m": 8,
+      "x": 8,
+      "role": "Initialize both the countdown and the previous selector.",
+      "notes": {
+        "3CB556": "Preload five bands. The first active index will be four.",
+        "3CB55A": "Seed selector 6 so that the first request uses 5.",
+        "3CB55E": "Schedule state 2. Admission itself issues no patch."
+      }
+    },
+    {
+      "at": "3CB561",
+      "count": 21,
+      "m": 8,
+      "x": 8,
+      "role": "Walk the five staggered end columns with descending band indices.",
+      "notes": {
+        "3CB563": "Decrement the byte before using it.",
+        "3CB565": "Underflow skips all coordinate reads and enters the transition.",
+        "3CB569": "Scale index 4 through 0 to word offsets 8 through 0.",
+        "3CB571": "Add the bank $06 offset to X 2360. The ends alternate between 2360 and 2504.",
+        "3CB574": "Replace the slot integer X.",
+        "3CB57A": "Subtract the band displacement from Y 1727. Successive bands move upward by 128.",
+        "3CB57D": "Store the unadjusted band anchor.",
+        "3CB585": "A previous selector other than 5 produces 5.",
+        "3CB589": "A previous 5 produces 6 and skips the other immediate."
+      }
+    },
+    {
+      "at": "3CB58B",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "Apply one alternating end patch and return.",
+      "notes": {
+        "3CB58B": "Choose selector 5 for the first, third and fifth bands.",
+        "3CB58D": "Save the selected byte for the next comparison.",
+        "3CB58F": "Submit the current end column to the local coordinate adapter."
+      }
+    },
+    {
+      "at": "3CB593",
+      "count": 6,
+      "m": 8,
+      "x": 8,
+      "role": "Switch passes in an update with no map request.",
+      "notes": {
+        "3CB595": "State 4 walks the interior.",
+        "3CB599": "Reset the outer countdown to five.",
+        "3CB59B": "Zero makes the first column decrement wrap and immediately select band four."
+      }
+    },
+    {
+      "at": "3CB59E",
+      "count": 27,
+      "m": 8,
+      "x": 8,
+      "role": "Issue one interior request per invocation in row order from bottom to top.",
+      "notes": {
+        "3CB59E": "Force byte counters and indices before decrementing.",
+        "3CB5A0": "Decrement the column before use.",
+        "3CB5A2": "A nonnegative result keeps the same band.",
+        "3CB5A4": "The wrapped column advances the band countdown.",
+        "3CB5A6": "A negative band terminates before any table lookup.",
+        "3CB5AA": "Reload seven and use it immediately.",
+        "3CB5AF": "X holds twice the column index.",
+        "3CB5B3": "Y holds twice the band index.",
+        "3CB5BA": "Add the bank $06 displacement to 2376. Descending indices give X 2376 through 2488 by 16.",
+        "3CB5BD": "Store the interior X coordinate.",
+        "3CB5C3": "Reuse the same band table and base 1727.",
+        "3CB5C6": "Store the band anchor before adjustment.",
+        "3CB5CC": "Set selector $0B for all 40 interior requests.",
+        "3CB5CE": "Submit one interior column to the same coordinate adapter."
+      }
+    },
+    {
+      "at": "3CB5D2",
+      "count": 5,
+      "m": 8,
+      "x": 8,
+      "role": "Finish the grid without an extra write.",
+      "notes": {
+        "3CB5D4": "Schedule release for the following dispatch.",
+        "3CB5D8": "Clear only bit 0. The two active states do not recheck the latch before this operation."
+      }
+    },
+    {
+      "at": "3CB5DC",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Run the standard linked retirement service.",
+      "notes": {
+        "3CB5DC": "Clear the linked source marker if present and retire the slot. The service leaves X16."
+      }
+    },
+    {
+      "at": "3CB5E0",
+      "count": 1,
+      "m": 8,
+      "x": 16,
+      "role": "Return from state 6 with A8 and X16.",
+      "notes": {
+        "3CB5E0": "RTS and the subsequent RTL are independent of index width."
+      }
+    },
+    {
+      "at": "3CB5E1",
+      "count": 12,
+      "m": 8,
+      "x": 8,
+      "role": "Adapt integer slot coordinates to the stage patch service.",
+      "notes": {
+        "3CB5E5": "Copy the full X word to the absolute scratch address, independent of the slot direct page.",
+        "3CB5EB": "Subtract 56 pixels from the band anchor.",
+        "3CB5EE": "Write the full Y origin. The five values are 1671, 1543, 1415, 1287 and 1159.",
+        "3CB5F1": "This mask occurs after the word store and cannot truncate the saved origin.",
+        "3CB5F6": "Load the selector as a byte.",
+        "3CB5F8": "Call the patch interpreter with both offsets retained. Its saved status, data bank and direct page are restored on return."
+      }
+    },
+    {
+      "at": "05BCF7",
+      "count": 9,
+      "m": 8,
+      "x": 8,
+      "role": "Interacting $38 controller at the neighboring placement, conditional latch publication.",
+      "notes": {
+        "05BCF9": "This is the other slot's private +$35.",
+        "05BCFB": "A nonzero byte bypasses publication.",
+        "05BCFF": "Set bit 0 without disturbing the other seven bits of the shared byte.",
+        "05BD04": "Both paths schedule state 4 in the other slot.",
+        "05BD06": "Invoke the other controller's own patch adapter."
+      }
+    },
+    {
+      "at": "02C41A",
+      "count": 17,
+      "m": 8,
+      "x": 8,
+      "role": "Resolve the stage-specific script, entering with Y8 equal to twice the selector from $02:C418.",
+      "notes": {
+        "02C41A": "Preserve the caller's direct page and data bank.",
+        "02C41F": "Read absolute tables in bank $05.",
+        "02C423": "Use direct page zero for patch scratch.",
+        "02C424": "Widen both registers. The masked stage word also leaves carry clear after doubling.",
+        "02C426": "Read the stage, then retain only its low byte.",
+        "02C42F": "Add the relative stage offset at $05:E74D to twice the selector for stage $0A.",
+        "02C433": "Fetch a bank $05 script word at $E7BB plus twice the selector.",
+        "02C436": "Install the script pointer in zero-page scratch."
+      }
+    },
+    {
+      "at": "02C444",
+      "count": 4,
+      "m": 16,
+      "x": 16,
+      "role": "Start the layer selection with a foreground base of zero.",
+      "notes": {
+        "02C447": "Read the beginning of the script.",
+        "02C449": "Each of the three selected scripts is nonzero.",
+        "02C44B": "A zero word would skip processing."
+      }
+    },
+    {
+      "at": "02C44E",
+      "count": 2,
+      "m": 16,
+      "x": 16,
+      "role": "Check the foreground mask bit.",
+      "notes": {
+        "02C44E": "Shift the foreground bit into carry.",
+        "02C44F": "A set bit keeps the zero base and starts the command list at offset one."
+      }
+    },
+    {
+      "at": "02C473",
+      "count": 10,
+      "m": 16,
+      "x": 16,
+      "role": "Decode control $91 on the foreground path with Y equal to one.",
+      "notes": {
+        "02C475": "Mask bit 7 and retain $11.",
+        "02C478": "A zero low field ends the script after this run.",
+        "02C47A": "Split $11 into a count of eight and a set direction bit.",
+        "02C47B": "Carry set chooses vertical advancement.",
+        "02C483": "Two increments select scratch word $02 for movement.",
+        "02C488": "Save eight map writes for this command."
+      }
+    },
+    {
+      "at": "02C493",
+      "count": 23,
+      "m": 16,
+      "x": 16,
+      "role": "Read the three command words and select foreground lookup.",
+      "notes": {
+        "02C496": "The zero horizontal delta retains the supplied X.",
+        "02C49F": "The zero vertical delta retains the adjusted Y.",
+        "02C4A8": "Add a relative displacement to the script address in bank $05.",
+        "02C4AA": "Store the run data address separately from the script cursor.",
+        "02C4B1": "Each of these scripts starts with layer byte 1, which selects the foreground path with $28 zero.",
+        "02C4B3": "Resolve a scene and a word offset for the current world coordinates.",
+        "02C4B7": "Join the map writer with A holding the byte offset."
+      }
+    },
+    {
+      "at": "02C4BD",
+      "count": 18,
+      "m": 16,
+      "x": 16,
+      "role": "Commit the map word before the display-window test.",
+      "notes": {
+        "02C4C2": "Read a word from the patch data stream.",
+        "02C4C4": "Write the selected scene cell even if it is outside the camera.",
+        "02C4C8": "Test whether the write should also contribute to the display update.",
+        "02C4CD": "Advance the run pointer by one word.",
+        "02C4D0": "Select Y via the direction offset of two.",
+        "02C4D6": "Increase world Y by 16 pixels for the next cell.",
+        "02C4DE": "Repeat until all eight stores have run."
+      }
+    },
+    {
+      "at": "02D917",
+      "count": 16,
+      "m": 8,
+      "x": 8,
+      "role": "Release a linked type 3 slot and make its source eligible again.",
+      "notes": {
+        "02D919": "Use a 16-bit index for the link.",
+        "02D91D": "A null link skips the source byte clear.",
+        "02D924": "Clear one byte at $7E:0000 plus the saved link.",
+        "02D92A": "Clear occupancy and state together.",
+        "02D92C": "Clear the next pair of local bytes.",
+        "02D92E": "Clear the slot flag word.",
+        "02D932": "Return in A8 and X16."
+      }
+    }
+  ],
+  "fields": [
+    {
+      "base": "Actor $41 direct page",
+      "offset": "+$00",
+      "size": 1,
+      "meaning": "Slot occupancy. The release routine clears this and the state in a single word store.",
+      "refs": [
+        "02D92A"
+      ]
+    },
+    {
+      "base": "Actor $41 direct page",
+      "offset": "+$01",
+      "size": 1,
+      "meaning": "Byte offset into the local word table. Zero checks admission, two alternates ends, four fills the interior and six retires.",
+      "refs": [
+        "3CB52A",
+        "3CB551",
+        "3CB55E",
+        "3CB595",
+        "3CB5D4",
+        "02D92A"
+      ]
+    },
+    {
+      "base": "Actor $41 direct page",
+      "offset": "+$05",
+      "size": 2,
+      "meaning": "Integer world X in pixels. Both passes replace the placement coordinate with fixed room positions.",
+      "refs": [
+        "80DD12",
+        "3CB574",
+        "3CB5BD",
+        "3CB5E3"
+      ]
+    },
+    {
+      "base": "Actor $41 direct page",
+      "offset": "+$08",
+      "size": 2,
+      "meaning": "Integer world Y before the 56-pixel adjustment. The event Y of 1936 is not the first band anchor.",
+      "refs": [
+        "80DD16",
+        "3CB57D",
+        "3CB5C6",
+        "3CB5E9"
+      ]
+    },
+    {
+      "base": "Actor $41 direct page",
+      "offset": "+$0A",
+      "size": 1,
+      "meaning": "Ordinary object selector $41, doubled by the bank $80 dispatcher.",
+      "refs": [
+        "80DD20",
+        "80DD22"
+      ]
+    },
+    {
+      "base": "Actor $41 direct page",
+      "offset": "+$0C",
+      "size": 2,
+      "meaning": "Optional word offset of the source marker in bank $7E. Zero bypasses rearming.",
+      "refs": [
+        "02D91B",
+        "02D91D",
+        "02D924"
+      ]
+    },
+    {
+      "base": "Actor $41 direct page",
+      "offset": "+$34",
+      "size": 1,
+      "meaning": "Interior column counter. Values 7 down to 0 index eight words, then $FF advances the band.",
+      "refs": [
+        "3CB59B",
+        "3CB5A0",
+        "3CB5AA",
+        "3CB5AC"
+      ]
+    },
+    {
+      "base": "Actor $41 direct page",
+      "offset": "+$35",
+      "size": 1,
+      "meaning": "Band countdown in both passes. A seed of 5 yields five valid indices 4 down to 0. Negative ends the pass.",
+      "refs": [
+        "3CB556",
+        "3CB563",
+        "3CB599",
+        "3CB5A4",
+        "3CB5B0"
+      ]
+    },
+    {
+      "base": "Actor $41 direct page",
+      "offset": "+$3D",
+      "size": 1,
+      "meaning": "Previous and current script selector. Seed 6 produces 5, 6, 5, 6, 5 in the first pass. Every interior request uses $0B.",
+      "refs": [
+        "3CB55A",
+        "3CB581",
+        "3CB58D",
+        "3CB5CC",
+        "3CB5F6"
+      ]
+    },
+    {
+      "base": "Absolute work RAM",
+      "offset": "$09DD",
+      "size": 2,
+      "meaning": "Player integer X in pixels. The branch uses the sign bit of a 16-bit subtraction, so equality rejects activation.",
+      "refs": [
+        "3CB53B",
+        "3CB53F",
+        "3CB542"
+      ]
+    },
+    {
+      "base": "Absolute work RAM",
+      "offset": "$1F53",
+      "size": 1,
+      "meaning": "Bit 0 links controllers. Actor $38 can set it when its own countdown byte is zero. Actor $41 tests once on entry and clears only after the last band.",
+      "refs": [
+        "05BCFF",
+        "3CB546",
+        "3CB549",
+        "3CB5D8"
+      ]
+    },
+    {
+      "base": "Absolute work RAM",
+      "offset": "$002C",
+      "size": 2,
+      "meaning": "Absolute horizontal origin in pixels. The patch interpreter reads the same word with direct page zero.",
+      "refs": [
+        "3CB5E5",
+        "02C496"
+      ]
+    },
+    {
+      "base": "Absolute work RAM",
+      "offset": "$002E",
+      "size": 2,
+      "meaning": "Absolute vertical origin in pixels. The corresponding starting cell rows are 104, 96, 88, 80 and 72.",
+      "refs": [
+        "3CB5EE",
+        "02C49F"
+      ]
+    },
+    {
+      "base": "Absolute work RAM",
+      "offset": "$1FAE",
+      "size": 1,
+      "meaning": "Stage byte widened and doubled. Stage $0A selects the relative entry at $05:E74D.",
+      "refs": [
+        "02C426",
+        "02C429",
+        "02C42C",
+        "02C42F"
+      ]
+    },
+    {
+      "base": "World offsets in data bank $06",
+      "offset": "$06:C8B2",
+      "size": 10,
+      "meaning": "Five words in ascending storage order, 0, 144, 0, 144 and 0 pixels. Indexed backward from the base X of 2360.",
+      "refs": [
+        "3CB571"
+      ]
+    },
+    {
+      "base": "World offsets in data bank $06",
+      "offset": "$06:C8BC",
+      "size": 10,
+      "meaning": "Five word displacements 512, 384, 256, 128 and 0 pixels, subtracted from 1727 using descending indices.",
+      "refs": [
+        "3CB57A",
+        "3CB5C3"
+      ]
+    },
+    {
+      "base": "World offsets in data bank $06",
+      "offset": "$06:C8C6",
+      "size": 16,
+      "meaning": "Eight words decrease from 112 to 0 by 16 in storage order. Reverse indexing produces interior cell columns 148 through 155.",
+      "refs": [
+        "3CB5BA"
+      ]
+    },
+    {
+      "base": "Patch directory",
+      "offset": "$05:E74D",
+      "size": 2,
+      "meaning": "Relative word $0082 from $05:E739 locates $05:E7BB. The next stage offset $00AA leaves twenty words before its table. There is no local bounds test.",
+      "refs": [
+        "02C42F",
+        "02C433"
+      ]
+    },
+    {
+      "base": "Patch scratch at direct page zero",
+      "offset": "+$20",
+      "size": 2,
+      "meaning": "Selected script address in data bank $05. Three nine-byte scripts use foreground byte 1, control $91, two zero deltas, a relative run pointer and a zero terminator.",
+      "refs": [
+        "02C436",
+        "02C473",
+        "02C4A5",
+        "02C4A8"
+      ]
+    },
+    {
+      "base": "Patch scratch at direct page zero",
+      "offset": "+$24",
+      "size": 2,
+      "meaning": "Bank $05 word-stream pointer. It advances two bytes per foreground cell.",
+      "refs": [
+        "02C4AA",
+        "02C4C2",
+        "02C4CB",
+        "02C4CD"
+      ]
+    },
+    {
+      "base": "Patch scratch at direct page zero",
+      "offset": "+$0A",
+      "size": 2,
+      "meaning": "Remaining cell count. Control $91 requests eight cells, each one map word, with a vertical step of 16 pixels.",
+      "refs": [
+        "02C47A",
+        "02C488",
+        "02C4DC"
+      ]
+    }
+  ],
+  "pointers": [
+    {
+      "at": "80FAB1",
+      "width": 2,
+      "bank": "80",
+      "target": "80FC4C",
+      "use": "80DD24",
+      "meaning": "Type 3 ID $41 selects the long-call bridge using the doubled byte ID."
+    },
+    {
+      "at": "3CB530",
+      "width": 2,
+      "bank": "3C",
+      "target": "3CB539",
+      "use": "3CB52C",
+      "meaning": "Test player X and the shared bit."
+    },
+    {
+      "at": "3CB532",
+      "width": 2,
+      "bank": "3C",
+      "target": "3CB561",
+      "use": "3CB52C",
+      "meaning": "Issue alternating end patches."
+    },
+    {
+      "at": "3CB534",
+      "width": 2,
+      "bank": "3C",
+      "target": "3CB59E",
+      "use": "3CB52C",
+      "meaning": "Fill five bands of eight interior columns."
+    },
+    {
+      "at": "3CB536",
+      "width": 2,
+      "bank": "3C",
+      "target": "3CB5DC",
+      "use": "3CB52C",
+      "meaning": "Release the linked slot."
+    },
+    {
+      "at": "80FC4D",
+      "width": 3,
+      "target": "3CB52A",
+      "use": "80FC4C",
+      "meaning": "Call the four-state terrain controller with the actor direct page intact."
+    },
+    {
+      "at": "3CB590",
+      "width": 2,
+      "target": "3CB5E1",
+      "use": "3CB58F",
+      "meaning": "Submit the current end column to the local coordinate adapter.",
+      "bank": "3C"
+    },
+    {
+      "at": "3CB5CF",
+      "width": 2,
+      "target": "3CB5E1",
+      "use": "3CB5CE",
+      "meaning": "Submit one interior column to the same coordinate adapter.",
+      "bank": "3C"
+    },
+    {
+      "at": "3CB5DD",
+      "width": 3,
+      "target": "02D917",
+      "use": "3CB5DC",
+      "meaning": "Clear the linked source marker if present and retire the slot. The service leaves X16."
+    },
+    {
+      "at": "3CB5F9",
+      "width": 3,
+      "target": "02C411",
+      "use": "3CB5F8",
+      "meaning": "Call the patch interpreter with both offsets retained. Its saved status, data bank and direct page are restored on return."
+    },
+    {
+      "at": "05BD07",
+      "width": 2,
+      "target": "05BD31",
+      "use": "05BD06",
+      "meaning": "Invoke the other controller's own patch adapter.",
+      "bank": "05"
+    },
+    {
+      "at": "02C4B4",
+      "width": 3,
+      "target": "04BF1B",
+      "use": "02C4B3",
+      "meaning": "Resolve a scene and a word offset for the current world coordinates."
+    },
+    {
+      "at": "02C4C9",
+      "width": 2,
+      "target": "02C4EF",
+      "use": "02C4C8",
+      "meaning": "Test whether the write should also contribute to the display update.",
+      "bank": "02"
+    },
+    {
+      "at": "05E7C5",
+      "width": 2,
+      "bank": "05",
+      "target": "05EE32",
+      "use": "02C433",
+      "meaning": "Stage $0A selector 5 chooses one eight-cell vertical foreground run. The script-relative data address resolves to $05:EF24."
+    },
+    {
+      "at": "05E7C7",
+      "width": 2,
+      "bank": "05",
+      "target": "05EE3B",
+      "use": "02C433",
+      "meaning": "Stage $0A selector 6 chooses one eight-cell vertical foreground run. The script-relative data address resolves to $05:EF34."
+    },
+    {
+      "at": "05E7D1",
+      "width": 2,
+      "bank": "05",
+      "target": "05EE8B",
+      "use": "02C433",
+      "meaning": "Stage $0A selector 11 chooses one eight-cell vertical foreground run. The script-relative data address resolves to $05:EFD4."
+    }
+  ],
+  "gaps": [
+    "Static dispatch counts assume continuous processing of the same slot and an unchanged stage. Pause, event streaming, reactivation and exact elapsed frames remain untested.",
+    "The neighboring $38 row and the shared bit establish an interaction. Event order alone cannot establish when the bit is first set, all possible writers or the order of active updates.",
+    "The 360 distinct world cells may map through repeated scene numbers. Display updates have their own camera checks. No claim is made about distinct physical words changed, appearance or live collision outcomes.",
+    "No name was inferred from the placement. The reviewed paths use no subtype, combat descriptor or child allocation. The generic XSharp loader does not establish provider coverage or runtime parity."
+  ]
+}

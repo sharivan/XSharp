@@ -1,0 +1,1272 @@
+{
+  "id": "x2-pool-f90d-13",
+  "game": "X2",
+  "title": "Charged Spin Wheel root, burst allocation and fragment retirement",
+  "summary": "X2 USA SHA-1 637079014421563283CDED6AEAA0604597B2E33C. The weapon dispatcher uses ID $13 for both the charged root and the directional fragments. The supplied assignment has no stage family. A player selection of $08 and queued code $04 give row $0F at $06:AF61, which holds $13. Initialization saves a private role at +$39 and a step at +$3A. Each surviving update temporarily copies those two bytes to +$02 and +$03, calls the role handler, then saves both again. A root makes exactly eight allocation attempts in descending order once the sequence exposes a nonzero low part. Each child retains the fractions of its own slot and receives the root address at +$3B. The final root wait reads the player's shared active count, independently of those links.",
+  "sources": [
+    "docs/parity/native-dispatch/x2.md",
+    "docs/parity/x2-spin-wheel/README.md",
+    "docs/parity/native-code/x2/x2-weapon-slots.md",
+    "docs/parity/native-code/x2/x2-service-01892b.md",
+    "XSharpShared/Engine/Players/X2/X2ChargedSpinWheelControl.cs",
+    "XSharp.Tests/X2ChargedSpinWheelTests.cs",
+    "XSharp.Tests/X2SpecialWeaponSlotTests.cs"
+  ],
+  "blocks": [
+    {
+      "at": "08B711",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Ordinary player admission",
+      "notes": {
+        "08B711": "Search for a weapon slot before evaluating the selected request."
+      }
+    },
+    {
+      "at": "08B715",
+      "count": 31,
+      "m": 8,
+      "x": 16,
+      "role": "Allocate the root on the successful player path",
+      "notes": {
+        "08B715": "Z clear on exhaustion skips the selection helper.",
+        "08B717": "Resolve the candidate ID and resource cost.",
+        "08B71A": "Rejection skips the header write.",
+        "08B71D": "Publish the actor number plus one.",
+        "08B733": "A nonzero gate can still bypass activation.",
+        "08B735": "Player +$35 is the same byte as $0A0D for D = $09D8.",
+        "08B737": "Activate the candidate after the player count changes.",
+        "08B74D": "Spin Wheel selection $08 skips the special $0C parameter case.",
+        "08B75B": "Store zero to indicate the root role."
+      }
+    },
+    {
+      "at": "08B75E",
+      "count": 29,
+      "m": 8,
+      "x": 16,
+      "role": "Pose lookup and ordinary exit",
+      "notes": {
+        "08B767": "A zero pose entry bypasses the +$3C write.",
+        "08B78A": "Write the doubled offset used by the root placement helper.",
+        "08B797": "Consume the request on either exit."
+      }
+    },
+    {
+      "at": "08B837",
+      "count": 16,
+      "m": 8,
+      "x": 16,
+      "role": "Occupancy checks before selection",
+      "notes": {
+        "08B83D": "Low request codes bypass the advanced admission tests.",
+        "08B84D": "Selection eight with code four requires an empty active count.",
+        "08B851": "The +$7D gate must also be clear.",
+        "08B853": "Return Z set on rejection."
+      }
+    },
+    {
+      "at": "08B856",
+      "count": 24,
+      "m": 8,
+      "x": 16,
+      "role": "Save candidate and determine descriptor path",
+      "notes": {
+        "08B862": "Preserve the free record in Y.",
+        "08B86A": "The preliminary ID can be replaced on the special weapon path.",
+        "08B883": "A nonzero player selection enters the resource check."
+      }
+    },
+    {
+      "at": "08B888",
+      "count": 19,
+      "m": 8,
+      "x": 16,
+      "role": "Check the selected resource",
+      "notes": {
+        "08B88A": "Read the even weapon offset in a 16-bit index.",
+        "08B89D": "A matching upgrade condition halves the ordinary charge.",
+        "08B8A6": "Empty usable energy selects the early return.",
+        "08B8AE": "Selection eight bypasses the special $12 threshold."
+      }
+    },
+    {
+      "at": "08B8BA",
+      "count": 28,
+      "m": 16,
+      "x": 16,
+      "role": "Debit and choose the row",
+      "notes": {
+        "08B8C6": "Store the base debit with the upper status bits set.",
+        "08B8D4": "Only queued code four adds the second debit and row offset.",
+        "08B8E4": "Halve this extra debit under its own upgrade condition.",
+        "08B8F9": "Store the nonnegative remainder.",
+        "08B8FF": "Add eleven entries for the charged row."
+      }
+    },
+    {
+      "at": "08B904",
+      "count": 15,
+      "m": 8,
+      "x": 16,
+      "role": "Select a weapon ID from the two rows",
+      "notes": {
+        "08B906": "Divide the even selection by two.",
+        "08B908": "For selection eight and code four the index becomes four plus eleven.",
+        "08B90C": "The verified $06:AF70 byte is $13. The uncharged entry at $06:AF65 is $0A.",
+        "08B913": "ID $13 takes the normal actor write.",
+        "08B921": "The special $20 result uses a different return."
+      }
+    },
+    {
+      "at": "08B923",
+      "count": 6,
+      "m": 8,
+      "x": 16,
+      "role": "Replace the provisional ID and restore the candidate index",
+      "notes": {
+        "08B923": "Store $13 through Y on the charged Spin Wheel path.",
+        "08B926": "This store still uses X, the table index on the special weapon path. The candidate remains in Y.",
+        "08B92C": "Restore X from Y and set flags from the candidate address."
+      }
+    },
+    {
+      "at": "01892B",
+      "count": 24,
+      "m": 8,
+      "x": 8,
+      "role": "Derive the root integer position from the player",
+      "notes": {
+        "01892D": "The doubled placement index selects an offset pair.",
+        "018941": "Sign extend the Y offset in scratch.",
+        "01894B": "The direction bit chooses whether to negate the X offset.",
+        "018955": "Write only the integer X word to the weapon.",
+        "01895E": "The Y write likewise preserves the fraction."
+      }
+    },
+    {
+      "at": "80D0A0",
+      "count": 16,
+      "m": 8,
+      "x": 8,
+      "role": "Ordinary scan of the nine weapon records",
+      "notes": {
+        "80D0A2": "Set D to $10D8 and advance by $40 for each slot.",
+        "80D0AC": "Visit any active header, including a newly created positive one.",
+        "80D0B2": "A mode change rejoins the alternative advance logic for this slot.",
+        "80D0BA": "Stop before $1318."
+      }
+    },
+    {
+      "at": "80D0C2",
+      "count": 9,
+      "m": 8,
+      "x": 8,
+      "role": "Restricted scan of the same pool",
+      "notes": {
+        "80D0CE": "Positive activity skips the controller.",
+        "80D0D0": "Negative activity invokes the entry that omits coordinate snapshots.",
+        "80D0D3": "Recheck the global mode."
+      }
+    },
+    {
+      "at": "80D0D5",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Conditional display without controller advance",
+      "notes": {
+        "80D0D7": "Require the old request bit at +$0E.",
+        "80D0D9": "Use the narrow bounds helper."
+      }
+    },
+    {
+      "at": "80D0DD",
+      "count": 9,
+      "m": 8,
+      "x": 8,
+      "role": "Mode check and restricted advance",
+      "notes": {
+        "80D0E0": "Return to the ordinary advance when the mode byte clears.",
+        "80D0E8": "The bound and stride are unchanged."
+      }
+    },
+    {
+      "at": "80D0F0",
+      "count": 5,
+      "m": 8,
+      "x": 8,
+      "role": "Ordinary snapshot",
+      "notes": {
+        "80D0F4": "Preserve integer X and Y in adjacent words before any movement."
+      }
+    },
+    {
+      "at": "80D0FA",
+      "count": 7,
+      "m": 16,
+      "x": 8,
+      "role": "Weapon table dispatch",
+      "notes": {
+        "80D0FA": "Force byte A on both the ordinary and restricted entries.",
+        "80D0FE": "Clear the previous request bit.",
+        "80D104": "Double +$0A to select a bank-$80 word. ID $13 reads $F933."
+      }
+    },
+    {
+      "at": "80F9B8",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Charged Spin Wheel bridge",
+      "notes": {
+        "80F9B8": "Enter the charged root and fragment controller.",
+        "80F9BC": "Return to the appropriate scan after the long return."
+      }
+    },
+    {
+      "at": "07894E",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Main state table",
+      "notes": {
+        "078950": "+$01 indexes words directly. Offsets two and six share an update, four and eight share retirement."
+      }
+    },
+    {
+      "at": "07895D",
+      "count": 32,
+      "m": 8,
+      "x": 8,
+      "role": "Initialize the shared record and distinguish the root",
+      "notes": {
+        "078965": "Copy selected player flags and add the local low bits.",
+        "078970": "A nonzero direction marks a fragment, which already has coordinates.",
+        "078974": "Issue the root-only startup request.",
+        "078978": "Place the root relative to the player using the stored pose offset.",
+        "07897E": "Clear both high bits of +$11 after setup.",
+        "078982": "Block contact until the role-specific update clears +$30.",
+        "078989": "Store a shared control address.",
+        "07898E": "The root keeps this descriptor. A fragment replaces it below.",
+        "078992": "Clear the saved root step.",
+        "07899C": "Count the root separately from all weapon slots.",
+        "07899F": "Select the root subroutine.",
+        "0789A3": "Pass the initial root selector to common setup."
+      }
+    },
+    {
+      "at": "0789A5",
+      "count": 9,
+      "m": 8,
+      "x": 8,
+      "role": "Initialize a fragment",
+      "notes": {
+        "0789A7": "Replace the low byte of the descriptor.",
+        "0789AB": "Complete the address with the high byte.",
+        "0789AF": "Save role offset two.",
+        "0789B4": "Add $0B to the direction index without a local range check."
+      }
+    },
+    {
+      "at": "0789B6",
+      "count": 10,
+      "m": 8,
+      "x": 8,
+      "role": "Commit initialization",
+      "notes": {
+        "0789B6": "Initialize the sequence for the chosen role.",
+        "0789BE": "Set the update bit.",
+        "0789C4": "The root alone immediately services this request.",
+        "0789CA": "Both roles enter main offset two and return before motion."
+      }
+    },
+    {
+      "at": "0789CD",
+      "count": 12,
+      "m": 8,
+      "x": 8,
+      "role": "Cull first, then unpack and repack two private state bytes",
+      "notes": {
+        "0789CD": "Test the current integer point before applying any fragment velocity.",
+        "0789D1": "An outside result bypasses the role dispatch.",
+        "0789D5": "Restore the saved step to +$03.",
+        "0789D9": "Restore the saved role to +$02 and use X directly.",
+        "0789DB": "Select root or fragment by byte offset.",
+        "0789E0": "Persist the role and the possibly changed step after the handler.",
+        "0789E4": "Save +$03 even if the handler requested retirement."
+      }
+    },
+    {
+      "at": "0789E7",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Defer removal after a failed bounds test",
+      "notes": {
+        "0789E9": "Select offset eight. Counts and header are still live until the next dispatched call."
+      }
+    },
+    {
+      "at": "0789F0",
+      "count": 5,
+      "m": 8,
+      "x": 8,
+      "role": "Root step dispatcher",
+      "notes": {
+        "0789F2": "Use the current step as an even byte offset.",
+        "0789F5": "Advance the sequence only after the step inspected its prior flags.",
+        "0789F9": "Apply the shared update request before the outer state save."
+      }
+    },
+    {
+      "at": "078A06",
+      "count": 6,
+      "m": 8,
+      "x": 8,
+      "role": "Begin burst sequence",
+      "notes": {
+        "078A08": "Initialize the next root sequence.",
+        "078A0C": "Enable contact.",
+        "078A10": "Wait for a nonzero low seven bits on a subsequent update."
+      }
+    },
+    {
+      "at": "078A13",
+      "count": 7,
+      "m": 8,
+      "x": 8,
+      "role": "Start the eight allocation attempts",
+      "notes": {
+        "078A17": "The sign alone does not trigger a burst. A zero low part follows the ordinary display path.",
+        "078A1B": "Begin with direction eight.",
+        "078A1F": "Restart the first-free search on every attempt."
+      }
+    },
+    {
+      "at": "078A23",
+      "count": 8,
+      "m": 8,
+      "x": 16,
+      "role": "Set up one successful child",
+      "notes": {
+        "078A23": "A full pool skips all child stores and the count increment but consumes the attempt.",
+        "078A25": "The allocator found a zero header word. Increment only its low byte.",
+        "078A2A": "Reuse ID $13 in the same physical weapon pool.",
+        "078A2F": "The direction doubles as a nonzero role selector.",
+        "078A32": "The global count is incremented only on success.",
+        "078A35": "Switch A to word width while retaining 16-bit indices."
+      }
+    },
+    {
+      "at": "078A37",
+      "count": 22,
+      "m": 16,
+      "x": 16,
+      "role": "Copy the selected motion row and parent link",
+      "notes": {
+        "078A3A": "Keep the low byte after multiplying the direction by eight.",
+        "078A3E": "Subtract eight for zero-based rows, making direction eight read offset $38.",
+        "078A42": "Read the X displacement from the eight-byte rows at $06:B99D.",
+        "078A48": "Set the child integer X, preserving its existing +$04 fraction.",
+        "078A51": "The integer Y store likewise leaves +$07 unchanged.",
+        "078A57": "Install signed horizontal velocity.",
+        "078A5D": "Install signed upward velocity.",
+        "078A60": "Zero the scratch role and step together.",
+        "078A64": "Record the current direct page as a two-byte parent address."
+      }
+    },
+    {
+      "at": "078A67",
+      "count": 9,
+      "m": 16,
+      "x": 16,
+      "role": "Count attempts regardless of allocation outcome",
+      "notes": {
+        "078A67": "Both the word success and byte failure paths normalize widths here.",
+        "078A69": "Decrement once without testing whether a child was made.",
+        "078A6B": "Loop until attempts eight through one have all been consumed.",
+        "078A6F": "Reload eight even when fewer than eight children were made.",
+        "078A73": "Advance to step four unconditionally after the final attempt.",
+        "078A75": "This is also the waiting path when no burst cue is present."
+      }
+    },
+    {
+      "at": "078A7A",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "Wait for the sequence sign bit",
+      "notes": {
+        "078A7C": "A negative status selects the next step.",
+        "078A7E": "Keep serving the narrow bounds helper while waiting."
+      }
+    },
+    {
+      "at": "078A83",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Enter the count wait",
+      "notes": {
+        "078A85": "Defer the comparison to a later call."
+      }
+    },
+    {
+      "at": "078A88",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "Test the shared active count",
+      "notes": {
+        "078A8B": "The comparison is unsigned against two. No link traversal or per-burst count is used.",
+        "078A8F": "Any count of two or more leaves the root at step six."
+      }
+    },
+    {
+      "at": "078A90",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Queue the root for removal",
+      "notes": {
+        "078A92": "Write main offset eight without decrementing either count yet."
+      }
+    },
+    {
+      "at": "078A95",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "Fragment update",
+      "notes": {
+        "078A95": "Enable contact before movement.",
+        "078A97": "Apply signed X and upward Y velocities with fractional carry.",
+        "078A9B": "Evaluate display eligibility after motion."
+      }
+    },
+    {
+      "at": "078AA0",
+      "count": 5,
+      "m": 8,
+      "x": 8,
+      "role": "Shared root and fragment release",
+      "notes": {
+        "078AA0": "Remove one from the global active count on either role.",
+        "078AA5": "A nonzero direction bypasses the root-only decrement.",
+        "078AA7": "Balance the separate root count from initialization.",
+        "078AAA": "Tail-call the common weapon release routine."
+      }
+    },
+    {
+      "at": "00DB02",
+      "count": 13,
+      "m": 8,
+      "x": 16,
+      "role": "Find a free physical weapon record",
+      "notes": {
+        "00DB07": "Inspect activity and state as one word.",
+        "00DB0A": "A completely zero pair returns through the shared success tail.",
+        "00DB12": "Probe nine slots starting at $10D8 with stride $40.",
+        "00DB19": "Return one with Z clear after exhausting the pool."
+      }
+    },
+    {
+      "at": "00DAFF",
+      "count": 2,
+      "m": 16,
+      "x": 16,
+      "role": "Report success",
+      "notes": {
+        "00DAFF": "Set M and Z while retaining the candidate in 16-bit X."
+      }
+    },
+    {
+      "at": "00DB67",
+      "count": 7,
+      "m": 8,
+      "x": 8,
+      "role": "Release selected words of the weapon record",
+      "notes": {
+        "00DB69": "Clear activity and the main state.",
+        "00DB6B": "Reset temporary role and step.",
+        "00DB6D": "Clear display and sequence flags.",
+        "00DB6F": "The last word reset is +$2C. Fractions and the backlink are outside these four stores."
+      }
+    },
+    {
+      "at": "00D813",
+      "count": 16,
+      "m": 8,
+      "x": 8,
+      "role": "Pre-motion retirement window",
+      "notes": {
+        "00D818": "Form X minus the horizontal camera word.",
+        "00D81F": "The unsigned biased comparison admits relative X from -64 through 319.",
+        "00D822": "Reject X before considering Y.",
+        "00D82E": "Relative Y from -64 through 287 clears carry.",
+        "00D831": "SEP changes accumulator width and preserves the comparison carry."
+      }
+    },
+    {
+      "at": "00D859",
+      "count": 18,
+      "m": 8,
+      "x": 8,
+      "role": "Narrow display test",
+      "notes": {
+        "00D865": "Admit relative X from -32 through 287.",
+        "00D874": "Relative Y from -16 through 239 passes.",
+        "00D87B": "A failed display test clears the request byte without changing the main state."
+      }
+    },
+    {
+      "at": "00D87E",
+      "count": 8,
+      "m": 16,
+      "x": 8,
+      "role": "Request display for an in-range point",
+      "notes": {
+        "00D882": "Set +$0E to $81 before the separate mode dispatch.",
+        "00D88C": "The following table belongs to the display service."
+      }
+    },
+    {
+      "at": "00D9AF",
+      "count": 26,
+      "m": 8,
+      "x": 8,
+      "role": "Fragment fixed-point update",
+      "notes": {
+        "00D9B4": "Add the signed X increment to the fraction and low coordinate byte.",
+        "00D9C1": "Carry and sign extension update the high X byte.",
+        "00D9CA": "Subtract the signed Y increment from the low part of the Y position.",
+        "00D9DC": "Propagate borrow and sign into high Y.",
+        "00D9E1": "Restore caller widths."
+      }
+    },
+    {
+      "at": "00D9E2",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Movement return",
+      "notes": {
+        "00D9E2": "Resume the fragment's post-motion display check."
+      }
+    }
+  ],
+  "fields": [
+    {
+      "base": "Weapon slot at D or candidate in X/Y",
+      "offset": "+$00",
+      "size": 1,
+      "refs": [
+        "80D0A8",
+        "80D0CA",
+        "00DB07",
+        "08B737",
+        "078A25",
+        "00DB69"
+      ],
+      "meaning": "Activity byte. A positive newly allocated record is admitted in the ordinary scan."
+    },
+    {
+      "base": "Weapon slot at D or candidate in X/Y",
+      "offset": "+$01",
+      "size": 1,
+      "refs": [
+        "07894E",
+        "0789CA",
+        "0789E9",
+        "078A92",
+        "00DB69"
+      ],
+      "meaning": "Main byte offset in the five-word table. Zero is initialization and eight queues removal."
+    },
+    {
+      "base": "Weapon slot at D or candidate in X/Y",
+      "offset": "+$02",
+      "size": 1,
+      "refs": [
+        "0789D9",
+        "0789DE",
+        "078A60",
+        "00DB6B"
+      ],
+      "meaning": "Temporary role restored from +$39 and saved after dispatch."
+    },
+    {
+      "base": "Weapon slot at D or candidate in X/Y",
+      "offset": "+$03",
+      "size": 1,
+      "refs": [
+        "0789D5",
+        "0789E2",
+        "0789F0",
+        "078A10",
+        "078A73",
+        "078A85"
+      ],
+      "meaning": "Temporary root step restored from +$3A."
+    },
+    {
+      "base": "Weapon slot at D or candidate in X/Y",
+      "offset": "+$04",
+      "size": 1,
+      "refs": [
+        "00D9B2",
+        "00D9B6"
+      ],
+      "meaning": "X fraction. Neither creation nor release resets it here."
+    },
+    {
+      "base": "Weapon slot at D or candidate in X/Y",
+      "offset": "+$05",
+      "size": 2,
+      "refs": [
+        "018955",
+        "80D0F2",
+        "078A46",
+        "078A48",
+        "00D816",
+        "00D9C3"
+      ],
+      "meaning": "Integer X. The movement helper propagates signed carry into its high byte."
+    },
+    {
+      "base": "Weapon slot at D or candidate in X/Y",
+      "offset": "+$07",
+      "size": 1,
+      "refs": [
+        "00D9C8",
+        "00D9CC"
+      ],
+      "meaning": "Y fraction retained across physical slot reuse."
+    },
+    {
+      "base": "Weapon slot at D or candidate in X/Y",
+      "offset": "+$08",
+      "size": 2,
+      "refs": [
+        "01895E",
+        "80D0F6",
+        "078A4F",
+        "078A51",
+        "00D825",
+        "00D9DF"
+      ],
+      "meaning": "Integer Y. Upward velocity is subtracted from this axis."
+    },
+    {
+      "base": "Weapon slot at D or candidate in X/Y",
+      "offset": "+$0A",
+      "size": 1,
+      "refs": [
+        "08B923",
+        "078A2A",
+        "80D100"
+      ],
+      "meaning": "Local weapon ID. Both roles use $13."
+    },
+    {
+      "base": "Weapon slot at D or candidate in X/Y",
+      "offset": "+$0B",
+      "size": 1,
+      "refs": [
+        "08B75B",
+        "07896E",
+        "078998",
+        "078A2F",
+        "078AA3"
+      ],
+      "meaning": "Zero selects the parent. Values one through eight select direction and fragment initialization."
+    },
+    {
+      "base": "Weapon slot at D or candidate in X/Y",
+      "offset": "+$0E",
+      "size": 1,
+      "refs": [
+        "80D0FE",
+        "80D0D5",
+        "00D87B",
+        "00D882",
+        "00DB6D"
+      ],
+      "meaning": "Display request and restricted-scan eligibility bit."
+    },
+    {
+      "base": "Weapon slot at D or candidate in X/Y",
+      "offset": "+$0F",
+      "size": 1,
+      "refs": [
+        "078A13",
+        "078A7A",
+        "00DB6D"
+      ],
+      "meaning": "Low seven bits gate the burst. Bit 7 releases the later wait."
+    },
+    {
+      "base": "Weapon slot at D or candidate in X/Y",
+      "offset": "+$10",
+      "size": 1,
+      "refs": [
+        "07895F",
+        "018949"
+      ],
+      "meaning": "Direction bit 6 affects root placement."
+    },
+    {
+      "base": "Weapon slot at D or candidate in X/Y",
+      "offset": "+$11",
+      "size": 1,
+      "refs": [
+        "07896C",
+        "07897E"
+      ],
+      "meaning": "Derived player flags with both high bits cleared."
+    },
+    {
+      "base": "Weapon slot at D or candidate in X/Y",
+      "offset": "+$16",
+      "size": 1,
+      "refs": [
+        "078996"
+      ],
+      "meaning": "Shared sequence family."
+    },
+    {
+      "base": "Weapon slot at D or candidate in X/Y",
+      "offset": "+$17",
+      "size": 1,
+      "refs": [
+        "0789BA",
+        "0789BE"
+      ],
+      "meaning": "Bit 7 requests an update."
+    },
+    {
+      "base": "Weapon slot at D or candidate in X/Y",
+      "offset": "+$1A",
+      "size": 2,
+      "refs": [
+        "078A57",
+        "00D9B4",
+        "00D9BC"
+      ],
+      "meaning": "Signed X increment in units of 1/256 pixel."
+    },
+    {
+      "base": "Weapon slot at D or candidate in X/Y",
+      "offset": "+$1C",
+      "size": 2,
+      "refs": [
+        "078A5D",
+        "00D9CA",
+        "00D9D3"
+      ],
+      "meaning": "Signed upward increment in units of 1/256 pixel."
+    },
+    {
+      "base": "Weapon slot at D or candidate in X/Y",
+      "offset": "+$20",
+      "size": 2,
+      "refs": [
+        "07898E",
+        "0789A7",
+        "0789AB"
+      ],
+      "meaning": "Descriptor address $B9DD on the root or $B9E7 on a fragment."
+    },
+    {
+      "base": "Weapon slot at D or candidate in X/Y",
+      "offset": "+$22",
+      "size": 2,
+      "refs": [
+        "80D0F4"
+      ],
+      "meaning": "Ordinary scan snapshot of X before movement."
+    },
+    {
+      "base": "Weapon slot at D or candidate in X/Y",
+      "offset": "+$24",
+      "size": 2,
+      "refs": [
+        "80D0F8"
+      ],
+      "meaning": "Ordinary scan snapshot of Y before movement."
+    },
+    {
+      "base": "Weapon slot at D or candidate in X/Y",
+      "offset": "+$30",
+      "size": 1,
+      "refs": [
+        "078982",
+        "078A0C",
+        "078A95"
+      ],
+      "meaning": "Contact inhibition cleared on the first role update."
+    },
+    {
+      "base": "Weapon slot at D or candidate in X/Y",
+      "offset": "+$31",
+      "size": 2,
+      "refs": [
+        "078989"
+      ],
+      "meaning": "Shared control address installed during initialization."
+    },
+    {
+      "base": "Weapon slot at D or candidate in X/Y",
+      "offset": "+$38",
+      "size": 1,
+      "refs": [
+        "078A1B",
+        "078A2D",
+        "078A69",
+        "078A6F"
+      ],
+      "meaning": "Descending attempt counter reloaded with eight after the burst."
+    },
+    {
+      "base": "Weapon slot at D or candidate in X/Y",
+      "offset": "+$39",
+      "size": 1,
+      "refs": [
+        "07899F",
+        "0789AF",
+        "0789D7",
+        "0789E0"
+      ],
+      "meaning": "Saved role offset, zero for a root and two for a fragment."
+    },
+    {
+      "base": "Weapon slot at D or candidate in X/Y",
+      "offset": "+$3A",
+      "size": 1,
+      "refs": [
+        "078992",
+        "0789D3",
+        "0789E4"
+      ],
+      "meaning": "Saved root step. Values zero, two, four and six select setup, burst, sign wait and count wait."
+    },
+    {
+      "base": "Weapon slot at D or candidate in X/Y",
+      "offset": "+$3B",
+      "size": 2,
+      "refs": [
+        "078A64"
+      ],
+      "meaning": "Fragment backlink to the root's direct page. No dereference occurs in the reviewed fragment update."
+    },
+    {
+      "base": "Weapon slot at D or candidate in X/Y",
+      "offset": "+$3C",
+      "size": 1,
+      "refs": [
+        "08B78A",
+        "01892B"
+      ],
+      "meaning": "Root pose offset consumed before any child reuses the same byte for the backlink high byte."
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$0A0D",
+      "size": 1,
+      "refs": [
+        "078A32",
+        "078A88",
+        "078AA0"
+      ],
+      "meaning": "Shared weapon count. Successful fragment creation increments it and each release decrements it."
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$0A55",
+      "size": 1,
+      "refs": [
+        "07899C",
+        "078AA7"
+      ],
+      "meaning": "Separate count changed only by the root in this controller."
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$1E5D",
+      "size": 2,
+      "refs": [
+        "00D818",
+        "00D85E"
+      ],
+      "meaning": "Horizontal camera reference for the two biased bounds tests."
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$1E60",
+      "size": 2,
+      "refs": [
+        "00D827",
+        "00D86D"
+      ],
+      "meaning": "Vertical camera reference."
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$1F25",
+      "size": 1,
+      "refs": [
+        "80D0AF",
+        "80D0DD"
+      ],
+      "meaning": "Scan mode checked after every visited record."
+    },
+    {
+      "base": "Player at $09D8",
+      "offset": "+$33",
+      "size": 1,
+      "refs": [
+        "08B749",
+        "08B83F",
+        "08B881",
+        "08B904"
+      ],
+      "meaning": "Even weapon selection. Eight selects Spin Wheel under the documented layout."
+    },
+    {
+      "base": "Player at $09D8",
+      "offset": "+$35",
+      "size": 1,
+      "refs": [
+        "08B735",
+        "08B84B"
+      ],
+      "meaning": "Active count aliased at $0A0D."
+    },
+    {
+      "base": "Player at $09D8",
+      "offset": "+$59",
+      "size": 1,
+      "refs": [
+        "08B797",
+        "08B837",
+        "08B8CC"
+      ],
+      "meaning": "Queued code four selects the charged row."
+    },
+    {
+      "base": "Motion row at $06:B99D + 8 * (direction - 1)",
+      "offset": "+$00",
+      "size": 2,
+      "refs": [
+        "078A42"
+      ],
+      "meaning": "Signed integer X displacement."
+    },
+    {
+      "base": "Motion row at $06:B99D + 8 * (direction - 1)",
+      "offset": "+$02",
+      "size": 2,
+      "refs": [
+        "078A4B"
+      ],
+      "meaning": "Signed integer Y displacement."
+    },
+    {
+      "base": "Motion row at $06:B99D + 8 * (direction - 1)",
+      "offset": "+$04",
+      "size": 2,
+      "refs": [
+        "078A54"
+      ],
+      "meaning": "Horizontal velocity. The diagonal magnitude is 724 and the cardinal magnitude is 1024."
+    },
+    {
+      "base": "Motion row at $06:B99D + 8 * (direction - 1)",
+      "offset": "+$06",
+      "size": 2,
+      "refs": [
+        "078A5A"
+      ],
+      "meaning": "Upward velocity. The first attempted row is direction eight with displacement (-6,6) and velocity (-724,-724)."
+    }
+  ],
+  "pointers": [
+    {
+      "at": "80F933",
+      "width": 2,
+      "target": "80F9B8",
+      "use": "80D104",
+      "meaning": "Bank-$80 weapon directory word at $F90D plus twice $13.",
+      "bank": "80"
+    },
+    {
+      "at": "078953",
+      "width": 2,
+      "target": "07895D",
+      "use": "078950",
+      "meaning": "Main offset zero initializes either role.",
+      "bank": "07"
+    },
+    {
+      "at": "078955",
+      "width": 2,
+      "target": "0789CD",
+      "use": "078950",
+      "meaning": "Main offset two dispatches a surviving record.",
+      "bank": "07"
+    },
+    {
+      "at": "078957",
+      "width": 2,
+      "target": "078AA0",
+      "use": "078950",
+      "meaning": "Main offset four releases the record.",
+      "bank": "07"
+    },
+    {
+      "at": "078959",
+      "width": 2,
+      "target": "0789CD",
+      "use": "078950",
+      "meaning": "Main offset six aliases offset two.",
+      "bank": "07"
+    },
+    {
+      "at": "07895B",
+      "width": 2,
+      "target": "078AA0",
+      "use": "078950",
+      "meaning": "Main offset eight aliases offset four.",
+      "bank": "07"
+    },
+    {
+      "at": "0789EC",
+      "width": 2,
+      "target": "0789F0",
+      "use": "0789DB",
+      "meaning": "Role offset zero invokes the root step table.",
+      "bank": "07"
+    },
+    {
+      "at": "0789EE",
+      "width": 2,
+      "target": "078A95",
+      "use": "0789DB",
+      "meaning": "Role offset two performs fragment motion.",
+      "bank": "07"
+    },
+    {
+      "at": "0789FE",
+      "width": 2,
+      "target": "078A06",
+      "use": "0789F2",
+      "meaning": "Step zero enables contact.",
+      "bank": "07"
+    },
+    {
+      "at": "078A00",
+      "width": 2,
+      "target": "078A13",
+      "use": "0789F2",
+      "meaning": "Step two watches for the burst event.",
+      "bank": "07"
+    },
+    {
+      "at": "078A02",
+      "width": 2,
+      "target": "078A7A",
+      "use": "0789F2",
+      "meaning": "Step four tests the current sign bit.",
+      "bank": "07"
+    },
+    {
+      "at": "078A04",
+      "width": 2,
+      "target": "078A88",
+      "use": "0789F2",
+      "meaning": "Step six tests the global count.",
+      "bank": "07"
+    },
+    {
+      "at": "80D0AD",
+      "width": 2,
+      "target": "80D0F0",
+      "use": "80D0AC",
+      "meaning": "Visit any active header, including a newly created positive one.",
+      "bank": "80"
+    },
+    {
+      "at": "80D0D1",
+      "width": 2,
+      "target": "80D0FA",
+      "use": "80D0D0",
+      "meaning": "Negative activity invokes the entry that omits coordinate snapshots.",
+      "bank": "80"
+    },
+    {
+      "at": "80D0DA",
+      "width": 3,
+      "target": "00D859",
+      "use": "80D0D9",
+      "meaning": "Use the narrow bounds helper."
+    },
+    {
+      "at": "80F9B9",
+      "width": 3,
+      "target": "07894E",
+      "use": "80F9B8",
+      "meaning": "Enter the charged root and fragment controller."
+    },
+    {
+      "at": "08B712",
+      "width": 3,
+      "target": "00DB02",
+      "use": "08B711",
+      "meaning": "Search for a weapon slot before evaluating the selected request."
+    },
+    {
+      "at": "08B718",
+      "width": 2,
+      "target": "08B837",
+      "use": "08B717",
+      "meaning": "Resolve the candidate ID and resource cost.",
+      "bank": "08"
+    },
+    {
+      "at": "08B721",
+      "width": 2,
+      "target": "08C4E9",
+      "use": "08B720",
+      "meaning": "Direct JSR to $08C4E9.",
+      "bank": "08"
+    },
+    {
+      "at": "08B72E",
+      "width": 3,
+      "target": "008549",
+      "use": "08B72D",
+      "meaning": "Direct JSL to $008549."
+    },
+    {
+      "at": "08B77E",
+      "width": 2,
+      "target": "08C65A",
+      "use": "08B77D",
+      "meaning": "Direct JSR to $08C65A.",
+      "bank": "08"
+    },
+    {
+      "at": "08B886",
+      "width": 2,
+      "target": "08B926",
+      "use": "08B885",
+      "meaning": "Direct JMP to $08B926.",
+      "bank": "08"
+    },
+    {
+      "at": "078975",
+      "width": 3,
+      "target": "00851E",
+      "use": "078974",
+      "meaning": "Issue the root-only startup request."
+    },
+    {
+      "at": "078979",
+      "width": 3,
+      "target": "01892B",
+      "use": "078978",
+      "meaning": "Place the root relative to the player using the stored pose offset."
+    },
+    {
+      "at": "0789B7",
+      "width": 3,
+      "target": "08C690",
+      "use": "0789B6",
+      "meaning": "Initialize the sequence for the chosen role."
+    },
+    {
+      "at": "0789C5",
+      "width": 3,
+      "target": "08C9B8",
+      "use": "0789C4",
+      "meaning": "The root alone immediately services this request."
+    },
+    {
+      "at": "0789CE",
+      "width": 3,
+      "target": "00D813",
+      "use": "0789CD",
+      "meaning": "Test the current integer point before applying any fragment velocity."
+    },
+    {
+      "at": "0789F6",
+      "width": 3,
+      "target": "08C673",
+      "use": "0789F5",
+      "meaning": "Advance the sequence only after the step inspected its prior flags."
+    },
+    {
+      "at": "0789FA",
+      "width": 3,
+      "target": "08C9B8",
+      "use": "0789F9",
+      "meaning": "Apply the shared update request before the outer state save."
+    },
+    {
+      "at": "078A09",
+      "width": 3,
+      "target": "08C690",
+      "use": "078A08",
+      "meaning": "Initialize the next root sequence."
+    },
+    {
+      "at": "078A20",
+      "width": 3,
+      "target": "00DB02",
+      "use": "078A1F",
+      "meaning": "Restart the first-free search on every attempt."
+    },
+    {
+      "at": "078A76",
+      "width": 3,
+      "target": "00D859",
+      "use": "078A75",
+      "meaning": "This is also the waiting path when no burst cue is present."
+    },
+    {
+      "at": "078A7F",
+      "width": 3,
+      "target": "00D859",
+      "use": "078A7E",
+      "meaning": "Keep serving the narrow bounds helper while waiting."
+    },
+    {
+      "at": "078A98",
+      "width": 3,
+      "target": "00D9AF",
+      "use": "078A97",
+      "meaning": "Apply signed X and upward Y velocities with fractional carry."
+    },
+    {
+      "at": "078A9C",
+      "width": 3,
+      "target": "00D859",
+      "use": "078A9B",
+      "meaning": "Evaluate display eligibility after motion."
+    },
+    {
+      "at": "078AAB",
+      "width": 3,
+      "target": "00DB67",
+      "use": "078AAA",
+      "meaning": "Tail-call the common weapon release routine."
+    }
+  ],
+  "gaps": [
+    "The managed control accepts routines 2, 4 and 8 on restore. The native table also maps offset 6 to the normal update. The reviewed controller does not write 6 to +$01, so this alone does not establish a reachable difference. Step 6 in +$03 is a separate value.",
+    "With an uninterrupted ordinary scan, a newly allocated later slot can reach initialization before that scan ends. A slot already visited must wait for another scan. The portable control raises BurstRequested and leaves allocation and scheduling to its host. The host and native traces were not run.",
+    "Bank $06 for descriptor and motion reads follows the documented data-bank convention and verified local table contents. The entry itself does not set DB. This review stops at sequence flags and the contact gate. External hit-state writers, the initial live player pose and all event timing remain outside this check."
+  ]
+}

@@ -1,0 +1,853 @@
+{
+  "id": "x2-pool-f653-0b",
+  "game": "X2",
+  "title": "Player-linked effect $0B, ground and air dash sparks in the small-slot pool",
+  "summary": "X2 USA 637079014421563283cded6aeaa0604597b2e33c. No type 1 ID $0B placement occurs in the stage inventory. The two bank $80 loops can run the same controller, with different eligibility checks. The first invocation snapshots the player position, sets the high bit of its own active byte and chooses a script from an unscaled parameter. The player producer accepts 0 for state $0E, 1 for ground dash $14 and 2 for air dash $54. Only the first tracks player movement. The latter two share a stationary script, but changing dash state retires either one. XSharp and HunterBaseStudio both have the player action byte in their mmx2-usa-runtime.json research. The child takes its action directly from global WRAM rather than storing an owner pointer. The delay bytes preceding a negative marker total 16 active advances for selector 0 and 14 for selectors 1 or 2. The next update retires before submission if the player state has not changed earlier. The display queue contains a DP address and is filled before the script tick, so the timing of the rendered pose cannot be deduced solely from that order.",
+  "sources": [
+    "EnemyExtractor/RomImage.cs",
+    "docs/parity/native-code/x2/x2-player-states.md",
+    "docs/parity/native-code/x2/x2-air-dash.md",
+    "docs/parity/native-code/x2/x2-actor-jelly-seeker.md",
+    "MegaEDXCore/Research/mmx2-usa-runtime.json",
+    "XSharp.Gameplay.X2/NativeDashEffects.cs",
+    "XSharp.Gameplay.X2/NativeWallSlideDust.cs",
+    "XSharp.Gameplay.X2/X2DashEffectControl.cs",
+    "XSharp.Tests/X2DashEffectTests.cs",
+    "XSharp.Gameplay.X2/PlayerWeaponController.cs"
+  ],
+  "blocks": [
+    {
+      "at": "80D008",
+      "count": 19,
+      "m": 8,
+      "x": 8,
+      "role": "Normal small-slot pass",
+      "notes": {
+        "80D00A": "Load the first slot address in word A.",
+        "80D00D": "Set D to the current record.",
+        "80D00E": "Reassert M8/X8.",
+        "80D012": "Skip empty records.",
+        "80D016": "Clear prior submission bit.",
+        "80D018": "Read ID from this slot and double it.",
+        "80D01C": "Indexed near call in program bank $80.",
+        "80D01F": "Widen A and clear carry.",
+        "80D022": "Add 32 bytes.",
+        "80D025": "Stop before $1D18, giving 40 slots."
+      }
+    },
+    {
+      "at": "80D02D",
+      "count": 14,
+      "m": 8,
+      "x": 8,
+      "role": "Selective small-slot pass",
+      "notes": {
+        "80D02F": "Same initial slot and stride as the normal pass.",
+        "80D033": "Force M8/X8 for tests.",
+        "80D037": "Skip empty records.",
+        "80D039": "Only negative active bytes reach dispatch.",
+        "80D03D": "Clear prior submission bit.",
+        "80D03F": "Same doubled selector.",
+        "80D043": "Call through the identical $F653 table.",
+        "80D046": "Continue to the increment."
+      }
+    },
+    {
+      "at": "80D048",
+      "count": 10,
+      "m": 8,
+      "x": 8,
+      "role": "Selective unticked case and stride",
+      "notes": {
+        "80D04A": "Nonnegative +$0E skips presentation.",
+        "80D04C": "Submit an already marked record without calling its handler.",
+        "80D050": "Restore word A with carry clear.",
+        "80D056": "Stop before $1D18.",
+        "80D05B": "Leave both widths at eight bits."
+      }
+    },
+    {
+      "at": "01EB0D",
+      "count": 23,
+      "m": 8,
+      "x": 8,
+      "role": "First call for $0B",
+      "notes": {
+        "01EB0F": "A nonzero phase selects later updates.",
+        "01EB11": "Change zero to one.",
+        "01EB15": "Set active bit 7 without losing other bits, admitting this slot to the selective pass.",
+        "01EB17": "Clear +$18.",
+        "01EB1B": "Write 2 to +$12.",
+        "01EB23": "Keep bits 4 through 6 and set bit 1.",
+        "01EB25": "Only widen A.",
+        "01EB2A": "Copy player integer X.",
+        "01EB2F": "Copy player integer Y.",
+        "01EB31": "Restore M8.",
+        "01EB35": "Select group $60.",
+        "01EB37": "Load raw parameter into byte X.",
+        "01EB39": "Fetch one script selector byte per parameter.",
+        "01EB3C": "Tail-call the initializer, bypassing later update work."
+      }
+    },
+    {
+      "at": "01EB40",
+      "count": 14,
+      "m": 8,
+      "x": 8,
+      "role": "Follow or retain, then retire",
+      "notes": {
+        "01EB40": "Parameter reloaded on every tick.",
+        "01EB42": "Nonzero retains spawn coordinates.",
+        "01EB49": "Parameter zero overwrites integer X and Y from player again.",
+        "01EB52": "Read current player state.",
+        "01EB55": "Compare with the parallel expected-state table indexed by raw parameter.",
+        "01EB58": "A mismatch immediately releases the effect.",
+        "01EB5C": "A negative script flag also ends it before submission.",
+        "01EB5E": "Tail-call release with byte registers."
+      }
+    },
+    {
+      "at": "01EB62",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Ongoing effect",
+      "notes": {
+        "01EB62": "Submit position before the script clock changes.",
+        "01EB66": "Tail-call the tick even if the screen test rejected the coordinates."
+      }
+    },
+    {
+      "at": "08C232",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Producer in player bank",
+      "notes": {
+        "08C232": "Save the input parameter to scratch before allocation.",
+        "08C235": "Request a small slot. Returns M8/X16."
+      }
+    },
+    {
+      "at": "08C239",
+      "count": 11,
+      "m": 8,
+      "x": 16,
+      "role": "Player allocation result",
+      "notes": {
+        "08C239": "Failure skips all stores to X.",
+        "08C23B": "Increment an empty header.",
+        "08C240": "Type $0B in this pool.",
+        "08C247": "Inherit flags from the OR of +$A2 and +$69.",
+        "08C24D": "Copy the saved parameter.",
+        "08C250": "Return to byte X."
+      }
+    },
+    {
+      "at": "00DA97",
+      "count": 13,
+      "m": 8,
+      "x": 8,
+      "role": "Small-record search",
+      "notes": {
+        "00DA99": "First DP $1818.",
+        "00DA9C": "A zero word header makes a record free.",
+        "00DA9F": "Success returns X16 and Z set.",
+        "00DAA3": "Add $20.",
+        "00DAA7": "End exclusive $1D18.",
+        "00DAAE": "No slot gives A=1 with Z clear."
+      }
+    },
+    {
+      "at": "00DAFF",
+      "count": 2,
+      "m": 16,
+      "x": 16,
+      "role": "Found a free record",
+      "notes": {
+        "00DAFF": "Set M8 and Z, keeping X16."
+      }
+    },
+    {
+      "at": "00DB5C",
+      "count": 6,
+      "m": 8,
+      "x": 8,
+      "role": "Release",
+      "notes": {
+        "00DB5E": "Clear the two header words at offsets zero and two.",
+        "00DB62": "Clear visibility and script flags together.",
+        "00DB64": "Restore byte A."
+      }
+    },
+    {
+      "at": "00D859",
+      "count": 18,
+      "m": 8,
+      "x": 8,
+      "role": "Screen range test",
+      "notes": {
+        "00D868": "Unsigned X minus camera X plus 32 must be below 320.",
+        "00D877": "Unsigned Y minus camera Y plus 16 must be below 256.",
+        "00D87B": "Out of range clears +$0E without releasing the slot."
+      }
+    },
+    {
+      "at": "08C690",
+      "count": 24,
+      "m": 8,
+      "x": 8,
+      "role": "Initial script selection",
+      "notes": {
+        "08C690": "Save widths and DB.",
+        "08C694": "Temporary selector word, later masked to the low byte.",
+        "08C69C": "Save group $60.",
+        "08C6A1": "Compute three times the group.",
+        "08C6A5": "Fetch group address word via $2F:A000 plus $120.",
+        "08C6AD": "Fetch its bank byte.",
+        "08C6B2": "Set DB for the indexed word lookup.",
+        "08C6BB": "Double masked script selector.",
+        "08C6BD": "Read a relative word via the group base.",
+        "08C6BF": "Add the group base to the relative word."
+      }
+    },
+    {
+      "at": "08C673",
+      "count": 16,
+      "m": 8,
+      "x": 8,
+      "role": "Script countdown",
+      "notes": {
+        "08C677": "Decrement delay before testing.",
+        "08C679": "Keep the same record until zero.",
+        "08C67E": "Use bank $2F.",
+        "08C683": "Advance by three bytes.",
+        "08C688": "Normally select the next record. This effect checks the previous sign before calling.",
+        "08C68C": "The signed-marker route adds an indirect displacement."
+      }
+    },
+    {
+      "at": "80CF2F",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "Scheduler selection",
+      "notes": {
+        "80CF2F": "Global $1F29 distinguishes ordinary from selective scheduling.",
+        "80CF32": "Zero selects the ordinary pass.",
+        "80CF34": "Nonzero runs the selective pass only."
+      }
+    },
+    {
+      "at": "80CF39",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Ordinary scheduler branch",
+      "notes": {
+        "80CF39": "Call the normal scan once."
+      }
+    },
+    {
+      "at": "08C6C1",
+      "count": 14,
+      "m": 16,
+      "x": 16,
+      "role": "Install or advance script record",
+      "notes": {
+        "08C6C1": "Write the new record pointer. X16 on installation and X8 on advancement, both reset next.",
+        "08C6C7": "Record byte zero is the countdown.",
+        "08C6CD": "Record byte one supplies the flag tested by $01:EB5C.",
+        "08C6D2": "Record byte two is stored separately.",
+        "08C6D9": "Restore caller widths."
+      }
+    },
+    {
+      "at": "08C6DA",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Script helper return",
+      "notes": {
+        "08C6DA": "Both paths return via the original long call from $80:F712."
+      }
+    },
+    {
+      "at": "00D87E",
+      "count": 8,
+      "m": 16,
+      "x": 8,
+      "role": "Submission path",
+      "notes": {
+        "00D882": "Set marker $81.",
+        "00D886": "Use the local priority byte, here 2.",
+        "00D88C": "Program-bank dispatch by byte offset."
+      }
+    },
+    {
+      "at": "00D8C5",
+      "count": 11,
+      "m": 8,
+      "x": 8,
+      "role": "Priority-two queue",
+      "notes": {
+        "00D8CA": "Skip insertion when the list already has 32 entries.",
+        "00D8CC": "Double the count for a word index.",
+        "00D8D1": "Insert the effect DP, not the pose, at $0780+2*count.",
+        "00D8D6": "Increment only after insertion."
+      }
+    },
+    {
+      "at": "089CF6",
+      "count": 6,
+      "m": 8,
+      "x": 8,
+      "role": "Dash emission variant 1",
+      "notes": {
+        "089CF6": "Test player script flags.",
+        "089CF8": "V clear skips the request.",
+        "089CFA": "Pass selector 1.",
+        "089CFC": "Attempt a small slot once."
+      }
+    },
+    {
+      "at": "089D77",
+      "count": 6,
+      "m": 8,
+      "x": 8,
+      "role": "Dash emission variant 2",
+      "notes": {
+        "089D77": "Test player script flags.",
+        "089D79": "V clear skips the request.",
+        "089D7B": "Pass selector 2.",
+        "089D7D": "Attempt a small slot once."
+      }
+    },
+    {
+      "at": "08ACF1",
+      "count": 5,
+      "m": 8,
+      "x": 8,
+      "role": "Dash emission variant 1",
+      "notes": {
+        "08ACF1": "Test player script flags.",
+        "08ACF3": "V clear skips the request.",
+        "08ACF5": "Pass selector 1.",
+        "08ACF7": "Attempt a small slot once."
+      }
+    },
+    {
+      "at": "08AD53",
+      "count": 5,
+      "m": 8,
+      "x": 8,
+      "role": "Dash emission variant 2",
+      "notes": {
+        "08AD53": "Test player script flags.",
+        "08AD55": "V clear skips the request.",
+        "08AD57": "Pass selector 2.",
+        "08AD59": "Attempt a small slot once."
+      }
+    },
+    {
+      "at": "089A8B",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "No emission",
+      "notes": {
+        "089A8B": "Return without allocating."
+      }
+    },
+    {
+      "at": "08962F",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Player state dispatch",
+      "notes": {
+        "08962F": "+$02 addresses $09DA with D=$09D8.",
+        "089631": "Use an even offset directly."
+      }
+    },
+    {
+      "at": "0899CD",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Action $0E selector",
+      "notes": {
+        "0899CF": "Separate player substates from the small-slot parameter."
+      }
+    },
+    {
+      "at": "089A7A",
+      "count": 8,
+      "m": 8,
+      "x": 8,
+      "role": "Moving effect request",
+      "notes": {
+        "089A7D": "Require player script bit 0.",
+        "089A84": "Inhibit while global $1FD0 bit 2 is set.",
+        "089A86": "Pass selector zero.",
+        "089A88": "Tail-jump to the shared small allocator wrapper."
+      }
+    },
+    {
+      "at": "80F712",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Bank $80 trampoline",
+      "notes": {
+        "80F712": "Long call into bank $01.",
+        "80F716": "Return to the pool caller."
+      }
+    }
+  ],
+  "fields": [
+    {
+      "base": "Small effect direct page",
+      "offset": "+$00",
+      "size": 1,
+      "meaning": "Allocator checks a zero header word. Activation sets 1, then initialization ORs $80 for the selective pass.",
+      "refs": [
+        "00DA9C",
+        "08C23B",
+        "01EB15",
+        "80D035"
+      ]
+    },
+    {
+      "base": "Small effect direct page",
+      "offset": "+$01",
+      "size": 1,
+      "meaning": "Zero selects initialization, nonzero selects live behavior. Cleared as part of the header word on retirement.",
+      "refs": [
+        "01EB0D",
+        "01EB11",
+        "00DB5E"
+      ]
+    },
+    {
+      "base": "Small effect direct page",
+      "offset": "+$05",
+      "size": 2,
+      "meaning": "Integer X copied at initialization and refreshed only for parameter 0.",
+      "refs": [
+        "01EB2A",
+        "01EB49",
+        "00D85C"
+      ]
+    },
+    {
+      "base": "Small effect direct page",
+      "offset": "+$08",
+      "size": 2,
+      "meaning": "Integer Y copied at initialization and refreshed only for parameter 0.",
+      "refs": [
+        "01EB2F",
+        "01EB4E",
+        "00D86B"
+      ]
+    },
+    {
+      "base": "Small effect direct page",
+      "offset": "+$0A",
+      "size": 1,
+      "meaning": "Local identifier $0B for the $F653 table.",
+      "refs": [
+        "08C240",
+        "80D018",
+        "80D03F"
+      ]
+    },
+    {
+      "base": "Small effect direct page",
+      "offset": "+$0B",
+      "size": 1,
+      "meaning": "Raw unscaled selector for two parallel byte arrays. Re-read on live ticks.",
+      "refs": [
+        "08C24D",
+        "01EB37",
+        "01EB40"
+      ]
+    },
+    {
+      "base": "Small effect direct page",
+      "offset": "+$0E",
+      "size": 1,
+      "meaning": "Presentation marker cleared outside the bounds. Bit 7 also permits resubmission.",
+      "refs": [
+        "80D016",
+        "80D048",
+        "00D87B",
+        "00D882"
+      ]
+    },
+    {
+      "base": "Small effect direct page",
+      "offset": "+$0F",
+      "size": 1,
+      "meaning": "Script flag. High bit releases this effect before the next submission, independently of the remaining delay.",
+      "refs": [
+        "01EB5A",
+        "08C6CD",
+        "00DB62"
+      ]
+    },
+    {
+      "base": "Small effect direct page",
+      "offset": "+$11",
+      "size": 1,
+      "meaning": "Producer ORs two player bytes. Initialization preserves mask $70 then sets $02.",
+      "refs": [
+        "08C247",
+        "01EB1D",
+        "01EB23"
+      ]
+    },
+    {
+      "base": "Small effect direct page",
+      "offset": "+$12",
+      "size": 1,
+      "meaning": "Submission dispatch byte offset two.",
+      "refs": [
+        "01EB1B",
+        "00D886"
+      ]
+    },
+    {
+      "base": "Small effect direct page",
+      "offset": "+$13",
+      "size": 1,
+      "meaning": "Script countdown, decremented after submission.",
+      "refs": [
+        "08C677",
+        "08C6C7"
+      ]
+    },
+    {
+      "base": "Small effect direct page",
+      "offset": "+$14",
+      "size": 2,
+      "meaning": "Current record pointer under temporary DB. Group base initially, then advances by three per ordinary expiry.",
+      "refs": [
+        "08C6A9",
+        "08C6BD",
+        "08C6C1",
+        "08C681"
+      ]
+    },
+    {
+      "base": "Small effect direct page",
+      "offset": "+$16",
+      "size": 1,
+      "meaning": "Group $60 used to locate the script offsets.",
+      "refs": [
+        "01EB35",
+        "08C697"
+      ]
+    },
+    {
+      "base": "Small effect direct page",
+      "offset": "+$17",
+      "size": 1,
+      "meaning": "Current record byte two with bit 7 set.",
+      "refs": [
+        "08C6D2",
+        "08C6D6"
+      ]
+    },
+    {
+      "base": "Small effect direct page",
+      "offset": "+$18",
+      "size": 1,
+      "meaning": "Cleared during first invocation.",
+      "refs": [
+        "01EB17"
+      ]
+    },
+    {
+      "base": "Global WRAM",
+      "offset": "$1F29",
+      "size": 1,
+      "meaning": "Selects the pass over small slots. A fresh slot with active byte 1 cannot initialize under the selective pass.",
+      "refs": [
+        "80CF2F",
+        "80D039"
+      ]
+    },
+    {
+      "base": "Player direct page $09D8",
+      "offset": "+$02",
+      "size": 1,
+      "meaning": "Player action byte at $09DA. It must still match the expected action on every live update.",
+      "refs": [
+        "01EB52",
+        "01EB55"
+      ]
+    },
+    {
+      "base": "Player direct page $09D8",
+      "offset": "+$69",
+      "size": 1,
+      "meaning": "Part of the flag source passed to the small slot.",
+      "refs": [
+        "08C245"
+      ]
+    },
+    {
+      "base": "Player direct page $09D8",
+      "offset": "+$A2",
+      "size": 1,
+      "meaning": "Other flag source combined with +$69.",
+      "refs": [
+        "08C243"
+      ]
+    },
+    {
+      "base": "ROM under DB $06",
+      "offset": "$E7D9",
+      "size": 3,
+      "meaning": "Script selector bytes 0, 1 and 1. This is a byte array, not three addresses.",
+      "refs": [
+        "01EB39"
+      ]
+    },
+    {
+      "base": "ROM under DB $06",
+      "offset": "$E7DC",
+      "size": 3,
+      "meaning": "Expected player actions $0E, $14 and $54 in the same order.",
+      "refs": [
+        "01EB55"
+      ]
+    },
+    {
+      "base": "WRAM",
+      "offset": "$00EA",
+      "size": 1,
+      "meaning": "Number of priority-two entries. Full queue suppresses insertion but not advancement.",
+      "refs": [
+        "00D8C5",
+        "00D8D6"
+      ]
+    },
+    {
+      "base": "WRAM",
+      "offset": "$0780",
+      "size": 64,
+      "meaning": "Up to 32 direct page pointers indexed by twice the preceding count.",
+      "refs": [
+        "00D8D1"
+      ]
+    },
+    {
+      "base": "ROM under DB $2F",
+      "offset": "$D16A",
+      "size": 4,
+      "meaning": "Two little-endian group-relative offsets $0004 and $0015 resolve to $2F:D16E and $2F:D17F. They require addition, unlike an absolute address.",
+      "refs": [
+        "08C6BD",
+        "08C6BF"
+      ]
+    },
+    {
+      "base": "Player direct page $09D8",
+      "offset": "+$0F",
+      "size": 1,
+      "meaning": "Bit 6 is the spark request gate on the four dash paths.",
+      "refs": [
+        "089CF6",
+        "089D77",
+        "08ACF1",
+        "08AD53"
+      ]
+    }
+  ],
+  "pointers": [
+    {
+      "at": "80CF35",
+      "width": 2,
+      "bank": "80",
+      "target": "80D02D",
+      "use": "80CF34",
+      "meaning": "Selective pass near-call operand."
+    },
+    {
+      "at": "80CF3A",
+      "width": 2,
+      "bank": "80",
+      "target": "80D008",
+      "use": "80CF39",
+      "meaning": "Normal pass near-call operand."
+    },
+    {
+      "at": "2FA120",
+      "width": 3,
+      "bank": "2F",
+      "target": "2FD16A",
+      "use": "08C6A5",
+      "meaning": "Group $60 uses the $120-byte displacement from $2F:A000. Separate word and bank reads form this long base."
+    },
+    {
+      "at": "00D891",
+      "width": 2,
+      "bank": "00",
+      "target": "00D8C5",
+      "use": "00D88C",
+      "meaning": "Offset 2 selects the second priority queue."
+    },
+    {
+      "at": "089CFD",
+      "width": 2,
+      "bank": "08",
+      "target": "08C232",
+      "use": "089CFC",
+      "meaning": "Dash producer near call with parameter 1."
+    },
+    {
+      "at": "089D7E",
+      "width": 2,
+      "bank": "08",
+      "target": "08C232",
+      "use": "089D7D",
+      "meaning": "Dash producer near call with parameter 2."
+    },
+    {
+      "at": "08ACF8",
+      "width": 2,
+      "bank": "08",
+      "target": "08C232",
+      "use": "08ACF7",
+      "meaning": "Dash producer near call with parameter 1."
+    },
+    {
+      "at": "08AD5A",
+      "width": 2,
+      "bank": "08",
+      "target": "08C232",
+      "use": "08AD59",
+      "meaning": "Dash producer near call with parameter 2."
+    },
+    {
+      "at": "089A89",
+      "width": 2,
+      "bank": "08",
+      "target": "08C232",
+      "use": "089A88",
+      "meaning": "Variant zero is a tail jump into the shared producer."
+    },
+    {
+      "at": "089642",
+      "width": 2,
+      "bank": "08",
+      "target": "0899CD",
+      "use": "089631",
+      "meaning": "Player action $0E, distinct from both dash paths."
+    },
+    {
+      "at": "089648",
+      "width": 2,
+      "bank": "08",
+      "target": "089C70",
+      "use": "089631",
+      "meaning": "Player action $14, ground dash."
+    },
+    {
+      "at": "089688",
+      "width": 2,
+      "bank": "08",
+      "target": "089D04",
+      "use": "089631",
+      "meaning": "Player action $54, air dash."
+    },
+    {
+      "at": "0899D2",
+      "width": 2,
+      "bank": "08",
+      "target": "0899D6",
+      "use": "0899CF",
+      "meaning": "Action $0E substate byte index $00 in program bank."
+    },
+    {
+      "at": "0899D4",
+      "width": 2,
+      "bank": "08",
+      "target": "089A1A",
+      "use": "0899CF",
+      "meaning": "Action $0E substate byte index $02 in program bank."
+    },
+    {
+      "at": "80F669",
+      "width": 2,
+      "bank": "80",
+      "target": "80F712",
+      "use": "80D01C",
+      "meaning": "Indexed $F653 dispatch word for local ID $0B."
+    },
+    {
+      "at": "80F713",
+      "width": 3,
+      "bank": "01",
+      "target": "01EB0D",
+      "use": "80F712",
+      "meaning": "Complete 24-bit JSL operand of the bank $80 bridge."
+    },
+    {
+      "at": "80D04D",
+      "width": 3,
+      "bank": "00",
+      "target": "00D859",
+      "use": "80D04C",
+      "meaning": "Selective unticked case and stride / JSL operand."
+    },
+    {
+      "at": "01EB3D",
+      "width": 3,
+      "bank": "08",
+      "target": "08C690",
+      "use": "01EB3C",
+      "meaning": "First call for $0B / JML operand."
+    },
+    {
+      "at": "01EB5F",
+      "width": 3,
+      "bank": "00",
+      "target": "00DB5C",
+      "use": "01EB5E",
+      "meaning": "Follow or retain, then retire / JML operand."
+    },
+    {
+      "at": "01EB63",
+      "width": 3,
+      "bank": "00",
+      "target": "00D859",
+      "use": "01EB62",
+      "meaning": "Ongoing effect / JSL operand."
+    },
+    {
+      "at": "01EB67",
+      "width": 3,
+      "bank": "08",
+      "target": "08C673",
+      "use": "01EB66",
+      "meaning": "Ongoing effect / JML operand."
+    },
+    {
+      "at": "08C236",
+      "width": 3,
+      "bank": "00",
+      "target": "00DA97",
+      "use": "08C235",
+      "meaning": "Producer in player bank / JSL operand."
+    }
+  ],
+  "gaps": [
+    "X2DashEffectControl.Step requests a spark at age four while still dashing. The native trigger is player script bit 6 on four distinct paths, with a separate small-slot capacity check at $08:C239. A fixed age is not proof of equivalent timing when scripts or scheduling differ.",
+    "NativeDashSpark uses group 96, script 1 and a PlayerOwner.Dashing check. This describes the stationary effect but does not itself test the exact action $14 versus $54 or implement the moving parameter zero path. No assumption about all other host classes is required.",
+    "No emulator trace. The source tables use the normal DB $06 convention. No bounds check is visible for other parameter values. Slot pressure, dispatch order relative to a state change and screen queue consumption remain runtime checks.",
+    "PlayerWeaponController supplies current dashing qualified by !AirborneDash(player) to dashEffects.Step. Compare the native $08:9D7D and $08:AD59 variant-two calls against that path. Existing ground schedule fixtures alone do not settle the air case. NativeWallSlideDust already initializes without a tick and retires at a pre-advance marker."
+  ]
+}

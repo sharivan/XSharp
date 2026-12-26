@@ -1,0 +1,1080 @@
+{
+  "id": "x1-pool-f6a5-11",
+  "game": "X1",
+  "title": "Charged Chameleon Sting admission, protection and delayed release",
+  "summary": "Static X1 USA 1.0, SHA-1 449A00631208FBCC8D58209E66D0D488674B7FB1. The player weapon pool has no direct stage placement family. Selector $04 and request $04 map to weapon ID $11. A normal request for the same selector maps to $08. Only $11 among the 30 directory words reaches $83:9B7D. The child sets two protection bytes at setup, runs 480 active updates and frees its record on the next controller dispatch. The timer transitions at 360 and 120 remaining change the blink pair. On expiry both later helpers still run. Retirement clears $0C31 but leaves the combined gate $0C32 for the player to recompute.",
+  "sources": [
+    "docs/parity/native-code/x1/x1-buster-charge.md",
+    "docs/parity/native-code/x1/x1-player-states.md",
+    "docs/parity/native-code/x1/x1-wall-contact.md",
+    "docs/parity/native-code/x1/x1-service-849b03.md",
+    "docs/parity/native-code/x1/x1-map-animation.md",
+    "XSharp/Engine/NativeChameleonSting.cs",
+    "XSharp/Engine/Players/X1ChameleonStingControl.cs",
+    "XSharp/Engine/Players/X1ChameleonStingData.g.cs",
+    "XSharp/Engine/Entities/Weapons/X1ChameleonStingWeapon.cs",
+    "XSharp/Engine/Entities/PlayerCheats.cs",
+    "XSharp.Tests/ChameleonStingTests.cs",
+    "EnemyExtractor/RomImage.cs"
+  ],
+  "blocks": [
+    {
+      "at": "80D3F3",
+      "count": 14,
+      "m": 8,
+      "x": 8,
+      "role": "Walk the normal player weapon pool.",
+      "notes": {
+        "80D3F5": "The first direct page is $1228.",
+        "80D3FD": "Skip zero status even if the rest of the record contains old data.",
+        "80D3FF": "Back up integer coordinates and dispatch the weapon.",
+        "80D405": "Stride $40 gives eight candidates before $1428."
+      }
+    },
+    {
+      "at": "80D410",
+      "count": 9,
+      "m": 8,
+      "x": 8,
+      "role": "Only dispatch sign-set records in the restricted pass.",
+      "notes": {
+        "80D41C": "New status one takes the positive branch, so its duration does not advance here.",
+        "80D41E": "Negative records enter after coordinate backup.",
+        "80D421": "Skip the old-request check."
+      }
+    },
+    {
+      "at": "80D423",
+      "count": 10,
+      "m": 8,
+      "x": 8,
+      "role": "Check an existing request for positive status and advance.",
+      "notes": {
+        "80D425": "No request sign means no service.",
+        "80D427": "Check the previous request without calling the controller.",
+        "80D431": "Use the same eight records as the normal pass."
+      }
+    },
+    {
+      "at": "80D439",
+      "count": 5,
+      "m": 8,
+      "x": 8,
+      "role": "Back up the integer coordinate words for the normal pass.",
+      "notes": {
+        "80D43D": "Save X at +$22.",
+        "80D441": "Save Y at +$24."
+      }
+    },
+    {
+      "at": "80D443",
+      "count": 7,
+      "m": 8,
+      "x": 8,
+      "role": "Index the weapon directory from both passes.",
+      "notes": {
+        "80D447": "Clear the request sign before dispatch.",
+        "80D449": "ID $11 becomes a byte offset of $22.",
+        "80D44D": "The indexed jump uses a program-bank word. The caller supplied the return address."
+      }
+    },
+    {
+      "at": "80F736",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Bridge the local table to the long controller.",
+      "notes": {
+        "80F736": "Long call with D on the current slot. ID 11 selects the bank $80 word at 80F6C7.",
+        "80F73A": "Return to the slot sweep after the long return."
+      }
+    },
+    {
+      "at": "839B7D",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Dispatch three phases with an already doubled byte.",
+      "notes": {
+        "839B7D": "Read the raw phase offset from the current slot.",
+        "839B7F": "Use words in the current program bank. The phase table precedes the initializer."
+      }
+    },
+    {
+      "at": "839B88",
+      "count": 18,
+      "m": 8,
+      "x": 8,
+      "role": "Acquire protection and seed the timers without moving the weapon.",
+      "notes": {
+        "839B8A": "Set the next phase to two. Setup itself does not consume a duration tick.",
+        "839B8C": "Store two in the weapon record at +$30.",
+        "839B8E": "Publish two to player +$89.",
+        "839B91": "Write the combined gate immediately, before its next normal rebuild.",
+        "839B94": "Acquire one charged ownership count.",
+        "839B97": "Increment the player projectile quota while active.",
+        "839B9C": "The low and high bytes form the little-endian duration $01E0.",
+        "839BA2": "Start the periodic selector at offset zero.",
+        "839BA6": "The first periodic request comes six active calls later.",
+        "839BA8": "Start the blink index at zero with two updates until the first toggle."
+      }
+    },
+    {
+      "at": "839BAF",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "Run the duration, blink and periodic handlers in order.",
+      "notes": {
+        "839BAF": "The duration helper can select phase four. There is no phase recheck here.",
+        "839BB2": "The blink gate observes any newly selected pair on this same update.",
+        "839BB5": "The sixth-update service runs even on the update reaching zero."
+      }
+    },
+    {
+      "at": "839BB9",
+      "count": 13,
+      "m": 8,
+      "x": 8,
+      "role": "Drop ownership on a separate dispatch and reset the record.",
+      "notes": {
+        "839BB9": "Clear player +$89. The player recomputes +$8A independently.",
+        "839BBC": "Return the owner count acquired by player admission.",
+        "839BBF": "Release the charged ownership added by this initializer.",
+        "839BC2": "Undo the temporary quota increment.",
+        "839BC8": "Mask the upper health flag before checking for zero.",
+        "839BCE": "Write one to the entire request byte only for nonzero masked health.",
+        "839BD3": "Issue selector $0104 even on the zero-health path.",
+        "839BDA": "Tail transfer to the general projectile reset with X still wide."
+      }
+    },
+    {
+      "at": "839BDE",
+      "count": 7,
+      "m": 8,
+      "x": 8,
+      "role": "Predecrement the 16-bit duration and schedule release at zero.",
+      "notes": {
+        "839BE0": "Starting from 480, reach zero on active call 480.",
+        "839BE8": "Schedule phase four without freeing the record yet.",
+        "839BEA": "Return to the blink helper on this same update."
+      }
+    },
+    {
+      "at": "839BEB",
+      "count": 11,
+      "m": 16,
+      "x": 8,
+      "role": "Move to the next cadence pair at exact remaining durations.",
+      "notes": {
+        "839BED": "360 remaining occurs on active call 120.",
+        "839BF2": "Both INC operations use 16-bit A. They change the low index byte by two without resetting the adjacent countdown for valid indices.",
+        "839BF6": "120 remaining occurs on active call 360.",
+        "839BFB": "Advance to the final pair, preserving parity and current time to toggle."
+      }
+    },
+    {
+      "at": "839C02",
+      "count": 15,
+      "m": 8,
+      "x": 8,
+      "role": "Gate blinking on player health and alternate durations by index parity.",
+      "notes": {
+        "839C07": "Zero masked health freezes only this blink helper.",
+        "839C09": "Count eligible updates. A new pair does not force an immediate toggle.",
+        "839C0F": "Flip only bit zero, keeping the cadence pair selected by the duration.",
+        "839C14": "Read one of six bytes at DBR $86.",
+        "839C1C": "Toggle the low bit of the player request, preserving the upper bits."
+      }
+    },
+    {
+      "at": "839C22",
+      "count": 18,
+      "m": 8,
+      "x": 8,
+      "role": "Run the periodic selector every sixth active call.",
+      "notes": {
+        "839C24": "A nonzero divider returns without consulting the global gate.",
+        "839C28": "Reload before checking the gate, including on the fallback path.",
+        "839C2D": "A nonzero gate leaves the saved selector unchanged.",
+        "839C33": "Advance by two and wrap to even offsets zero through fourteen.",
+        "839C3C": "Add the offset to $01A0. The first ordinary request uses $01A2.",
+        "839C40": "With no holds there are eighty requests, the last at $01A0 on expiry."
+      }
+    },
+    {
+      "at": "839C47",
+      "count": 5,
+      "m": 8,
+      "x": 8,
+      "role": "Substitute a fixed request when the shared gate is set.",
+      "notes": {
+        "839C49": "Use the same selector as retirement without modifying +$39.",
+        "839C50": "Return to byte index width for subsequent dispatch."
+      }
+    },
+    {
+      "at": "8283A3",
+      "count": 7,
+      "m": 8,
+      "x": 16,
+      "role": "Clear four words and return directly to the bridge.",
+      "notes": {
+        "8283A5": "Clear the status and phase word tested by allocation.",
+        "8283A9": "Clear request and marker together.",
+        "8283AB": "Clear the word at +$2C. The old timers survive until setup overwrites them."
+      }
+    },
+    {
+      "at": "819A3F",
+      "count": 5,
+      "m": 8,
+      "x": 8,
+      "role": "Refresh projectile quota from the current weapon index.",
+      "notes": {
+        "819A41": "Halve the even selector for the one-byte entries.",
+        "819A43": "Selector four reads $86BABA, whose byte is one.",
+        "819A46": "The charged initializer later increments this byte."
+      }
+    },
+    {
+      "at": "8193A8",
+      "count": 12,
+      "m": 8,
+      "x": 8,
+      "role": "Check player admission before requesting the first free slot.",
+      "notes": {
+        "8193AB": "Compare total active player shots with the current quota.",
+        "8193B4": "Another nonzero firing marker prevents a second admission.",
+        "8193BA": "Sting uses selector four, bypassing the special selector-eight test.",
+        "8193C0": "The allocator returns with eight-bit A and a sixteen-bit slot address in X."
+      }
+    },
+    {
+      "at": "8193C4",
+      "count": 44,
+      "m": 8,
+      "x": 16,
+      "role": "Map and activate the main projectile after a successful allocation.",
+      "notes": {
+        "8193C4": "A full pool skips the mapper and therefore both ammunition debits.",
+        "8193C9": "A mapper rejection also skips activation.",
+        "8193CC": "Actor $11 plus one gives marker $12.",
+        "8193E4": "A late suppression byte can skip activation after charging the cost.",
+        "8193E6": "Acquire player ownership before the weapon controller begins.",
+        "8193E8": "Activate the zero record by incrementing its status byte.",
+        "8193EE": "The secondary allocator returns immediately for nonzero weapon selectors.",
+        "8193F7": "For marker $12 the table entry at $86BB31 is zero.",
+        "8193FA": "Sting bypasses the following pose-specific setup.",
+        "81941E": "Other marker values can store an offset here. Cloak setup writes its own timer."
+      }
+    },
+    {
+      "at": "819426",
+      "count": 3,
+      "m": 8,
+      "x": 16,
+      "role": "Consume the pending request on either outcome.",
+      "notes": {
+        "819426": "Restore byte index width on all exits.",
+        "819428": "Clear the request even if there was no available slot."
+      }
+    },
+    {
+      "at": "81943D",
+      "count": 11,
+      "m": 8,
+      "x": 8,
+      "role": "Use the same admission conditions from the alternate player action path.",
+      "notes": {
+        "819441": "A full player quota skips allocation.",
+        "819446": "Check the same one-based per-update marker.",
+        "819452": "Scan the same eight slots before mapping."
+      }
+    },
+    {
+      "at": "819456",
+      "count": 34,
+      "m": 8,
+      "x": 16,
+      "role": "Activate the alternate path using the same typed mapper.",
+      "notes": {
+        "819456": "Allocation failure skips mapping.",
+        "819458": "Selector four and request four map to ID $11 here too.",
+        "81945E": "Publish the one-based ID before the remaining gate.",
+        "819474": "The same late suppression test follows the cost debit.",
+        "819476": "Increment ownership before status activation.",
+        "81947E": "A selected special weapon skips the secondary allocation.",
+        "81948A": "Marker $12 bypasses the optional pose setup.",
+        "8194A2": "Consume the pending request on success or failure."
+      }
+    },
+    {
+      "at": "819D3D",
+      "count": 2,
+      "m": 8,
+      "x": 16,
+      "role": "Exclude special weapons from the optional secondary allocation.",
+      "notes": {
+        "819D3F": "Selector four returns immediately at $81:9D58."
+      }
+    },
+    {
+      "at": "819D58",
+      "count": 1,
+      "m": 8,
+      "x": 16,
+      "role": "Return without a secondary shot.",
+      "notes": {
+        "819D58": "Keep X on the main slot."
+      }
+    },
+    {
+      "at": "82833E",
+      "count": 13,
+      "m": 8,
+      "x": 8,
+      "role": "Find the first available weapon record.",
+      "notes": {
+        "828340": "The scan starts at $1228, the same base as the dispatch pass.",
+        "828343": "Test a word covering both the active byte and phase.",
+        "828346": "A zero word enters the shared success return.",
+        "82834E": "The last valid address is $13E8.",
+        "828355": "Exhaustion returns one with Z clear and X still sixteen bits."
+      }
+    },
+    {
+      "at": "82833B",
+      "count": 2,
+      "m": 16,
+      "x": 16,
+      "role": "Force the allocation success flag.",
+      "notes": {
+        "82833B": "Set Z and byte accumulator mode while keeping the wide slot pointer."
+      }
+    },
+    {
+      "at": "8194A5",
+      "count": 8,
+      "m": 8,
+      "x": 16,
+      "role": "Reject charged requests when a charged owner is present.",
+      "notes": {
+        "8194A7": "Zero and one bypass this specific gate.",
+        "8194AD": "Request four checks charged ownership before any debit.",
+        "8194B1": "Return zero with Z set when occupied."
+      }
+    },
+    {
+      "at": "8194B4",
+      "count": 58,
+      "m": 8,
+      "x": 16,
+      "role": "Map the special weapon and debit normal and extra costs before activation.",
+      "notes": {
+        "8194B4": "Preserve the allocated slot address in Y.",
+        "8194BC": "Write a provisional Buster result. For request four this first result is two.",
+        "8194D0": "Selector zero keeps the provisional mapping. A special weapon continues.",
+        "8194D4": "Use the wide selector as a byte offset into word tables.",
+        "8194D9": "Require a nonzero amount in bits 8 through 13. A fractional balance alone fails.",
+        "8194DC": "A failed energy test returns with Z set. The slot remains inactive.",
+        "8194E2": "For selector four subtract $0080 first. Underflow is clamped to zero.",
+        "8194EA": "Preserve the low amount and set both high flags.",
+        "8194F0": "Initialize the charged ID adjustment to zero.",
+        "8194F8": "Only request four selects the second debit and alternate ID range.",
+        "819504": "For Sting this extra debit is $0380. Saturation permits a charged use even below the total $0400 cost if the earlier gate passed.",
+        "819515": "Store a nine-ID adjustment for the charged variant.",
+        "819524": "Selector four becomes two after shifting.",
+        "819529": "Add the adjustment to the base result eight to produce $11.",
+        "81952C": "Replace the provisional actor ID in the free slot.",
+        "819532": "Restoring X from nonzero Y clears Z, signaling success to the admission caller."
+      }
+    },
+    {
+      "at": "818130",
+      "count": 12,
+      "m": 8,
+      "x": 8,
+      "role": "Rebuild combined protection at player entry.",
+      "notes": {
+        "818132": "The player direct page is $0BA8.",
+        "818142": "Begin with the global gate and OR in the player timer.",
+        "818147": "Include the cloak source byte at $0C31.",
+        "818149": "Overwrite $0C32. Other sources can keep this combined gate nonzero after cloak retirement."
+      }
+    },
+    {
+      "at": "849B03",
+      "count": 15,
+      "m": 8,
+      "x": 8,
+      "role": "Redirect ordinary contact checks away from the player when protected.",
+      "notes": {
+        "849B05": "A zero health byte on the attacking record skips the normal contact path.",
+        "849B10": "A nonzero global gate skips the target selection.",
+        "849B15": "A nonzero combined player gate branches to the vehicle check.",
+        "849B1C": "Only unblocked direct contact selects player address $0BA8.",
+        "849B23": "A failed overlap leaves this direct-damage path."
+      }
+    },
+    {
+      "at": "849B28",
+      "count": 8,
+      "m": 8,
+      "x": 16,
+      "role": "Check the vehicle candidate separately.",
+      "notes": {
+        "849B2B": "No active vehicle skips the alternate contact.",
+        "849B30": "A vehicle-specific gate also prevents the attempt.",
+        "849B32": "Select the vehicle at $0E18 in place of the protected player.",
+        "849B3B": "A successful vehicle overlap uses its own response."
+      }
+    },
+    {
+      "at": "819880",
+      "count": 21,
+      "m": 8,
+      "x": 8,
+      "role": "Turn a released charge level into a pending weapon request.",
+      "notes": {
+        "819884": "Held input bypasses this release path.",
+        "819893": "A failed release check skips request creation but still resets the charge state.",
+        "819897": "Without an existing charged owner the recorded level is retained.",
+        "81989B": "An existing charged owner instead forces level four, which maps to request one.",
+        "81989F": "A recorded level of one selects request four from the five-byte table.",
+        "8198A2": "The pending value is a player request. Actor mapping occurs later."
+      }
+    },
+    {
+      "at": "818425",
+      "count": 7,
+      "m": 8,
+      "x": 8,
+      "role": "Call the normal admission path from walk continuation.",
+      "notes": {
+        "818427": "A pending release can trigger admission without a new button edge.",
+        "818431": "The action supplies a pose argument. Mapping selects the actual weapon ID."
+      }
+    },
+    {
+      "at": "8183B5",
+      "count": 7,
+      "m": 8,
+      "x": 8,
+      "role": "Pass a pending release into the alternate firing routine.",
+      "notes": {
+        "8183B7": "A pending request bypasses the edge check.",
+        "8183C1": "The alternate admission checks begin at $81:943D within this routine."
+      }
+    },
+    {
+      "at": "849B3E",
+      "count": 3,
+      "m": 8,
+      "x": 16,
+      "role": "Return no accepted contact on rejected target paths.",
+      "notes": {
+        "849B40": "Return zero with byte index registers."
+      }
+    },
+    {
+      "at": "8188D6",
+      "count": 6,
+      "m": 8,
+      "x": 8,
+      "role": "Share the combined protection byte with wall-slide handling.",
+      "notes": {
+        "8188D8": "When protected, skip the two descriptor tests and resume at $81:88EB.",
+        "8188DD": "Otherwise compare the probe result with $3E.",
+        "8188E1": "A match takes a separate action path."
+      }
+    },
+    {
+      "at": "8188E4",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Test the second descriptor when unprotected.",
+      "notes": {
+        "8188E4": "A result of $3F takes the second special action.",
+        "8188E6": "Other results rejoin the same continuation as a protected player."
+      }
+    }
+  ],
+  "fields": [
+    {
+      "base": "Weapon at D",
+      "offset": "+$00",
+      "size": 1,
+      "meaning": "Active byte. The allocation scan tests this plus the phase as a single word.",
+      "refs": [
+        "828343",
+        "8193E8",
+        "819478",
+        "8283A5"
+      ]
+    },
+    {
+      "base": "Weapon at D",
+      "offset": "+$01",
+      "size": 1,
+      "meaning": "Even phase offset zero, two or four, independent of the actor ID.",
+      "refs": [
+        "839B7D",
+        "839B8A",
+        "839BE8"
+      ]
+    },
+    {
+      "base": "Weapon at D",
+      "offset": "+$0A",
+      "size": 1,
+      "meaning": "The mapper replaces the provisional result with the final weapon ID.",
+      "refs": [
+        "8194BC",
+        "81952C",
+        "80D449"
+      ]
+    },
+    {
+      "base": "Weapon at D",
+      "offset": "+$0E",
+      "size": 1,
+      "meaning": "Request sign cleared before dispatch. This controller toggles the separate player byte instead.",
+      "refs": [
+        "80D423",
+        "80D447",
+        "8283A9"
+      ]
+    },
+    {
+      "base": "Weapon at D",
+      "offset": "+$22",
+      "size": 4,
+      "meaning": "Integer position backup made only on the normal pass.",
+      "refs": [
+        "80D43D",
+        "80D441"
+      ]
+    },
+    {
+      "base": "Weapon at D",
+      "offset": "+$30",
+      "size": 1,
+      "meaning": "Set to two during setup. No local countdown reads it.",
+      "refs": [
+        "839B8C"
+      ]
+    },
+    {
+      "base": "Weapon at D",
+      "offset": "+$37",
+      "size": 2,
+      "meaning": "Little-endian remaining duration. This word counts down regardless of player health.",
+      "refs": [
+        "839B9C",
+        "839BA0",
+        "839BE0",
+        "839BEB"
+      ]
+    },
+    {
+      "base": "Weapon at D",
+      "offset": "+$39",
+      "size": 1,
+      "meaning": "Even request selector from zero through fourteen. Held updates leave the index unchanged.",
+      "refs": [
+        "839BA2",
+        "839C2F",
+        "839C35"
+      ]
+    },
+    {
+      "base": "Weapon at D",
+      "offset": "+$3A",
+      "size": 1,
+      "meaning": "Six-update divider for both normal and held requests.",
+      "refs": [
+        "839BA6",
+        "839C22",
+        "839C28"
+      ]
+    },
+    {
+      "base": "Weapon at D",
+      "offset": "+$3B",
+      "size": 1,
+      "meaning": "Blink index zero to five. Word increments at the two thresholds preserve the adjacent countdown for valid indices.",
+      "refs": [
+        "839BA8",
+        "839BF2",
+        "839BFB",
+        "839C11"
+      ]
+    },
+    {
+      "base": "Weapon at D",
+      "offset": "+$3C",
+      "size": 1,
+      "meaning": "Blink countdown. It only advances on nonzero masked health.",
+      "refs": [
+        "839BAC",
+        "839C09",
+        "839C17"
+      ]
+    },
+    {
+      "base": "Player at $0BA8",
+      "offset": "+$0E",
+      "size": 1,
+      "meaning": "Player request $0BB6. Bit zero is toggled during the cloak. Healthy retirement assigns one to the full byte.",
+      "refs": [
+        "839C19",
+        "839C1E",
+        "839BCE"
+      ]
+    },
+    {
+      "base": "Player at $0BA8",
+      "offset": "+$27",
+      "size": 1,
+      "meaning": "Player health at $0BCF. Mask out bit 7 before blink and retirement checks.",
+      "refs": [
+        "839BC5",
+        "839C02"
+      ]
+    },
+    {
+      "base": "Player at $0BA8",
+      "offset": "+$30",
+      "size": 1,
+      "meaning": "Additional source in the combined player gate, independent of the cloak.",
+      "refs": [
+        "818145"
+      ]
+    },
+    {
+      "base": "Player at $0BA8",
+      "offset": "+$33",
+      "size": 1,
+      "meaning": "Even weapon selector. Four indexes Sting. The energy code loads a word starting here.",
+      "refs": [
+        "819A3F",
+        "8194CE",
+        "8194D4",
+        "81951A"
+      ]
+    },
+    {
+      "base": "Player at $0BA8",
+      "offset": "+$35",
+      "size": 1,
+      "meaning": "Total player projectiles at $0BDD. Acquired before controller initialization and returned on retirement.",
+      "refs": [
+        "8193AB",
+        "8193E6",
+        "819476",
+        "839BBC"
+      ]
+    },
+    {
+      "base": "Player at $0BA8",
+      "offset": "+$3D",
+      "size": 1,
+      "meaning": "Late suppression byte. Both admission paths check it after spending energy.",
+      "refs": [
+        "8193E2",
+        "819472"
+      ]
+    },
+    {
+      "base": "Player at $0BA8",
+      "offset": "+$59",
+      "size": 1,
+      "meaning": "Pending request. Only value four adds the special charged surcharge and ID adjustment.",
+      "refs": [
+        "8198A2",
+        "8194A5",
+        "8194F3",
+        "819428"
+      ]
+    },
+    {
+      "base": "Player at $0BA8",
+      "offset": "+$5B",
+      "size": 1,
+      "meaning": "Release level indexing the request table.",
+      "refs": [
+        "81989B",
+        "81989D"
+      ]
+    },
+    {
+      "base": "Player at $0BA8",
+      "offset": "+$67",
+      "size": 1,
+      "meaning": "Player quota $0C0F. A table refresh supplies one for Sting, setup increments it and retirement decrements it.",
+      "refs": [
+        "819A46",
+        "8193AD",
+        "839B97",
+        "839BC2"
+      ]
+    },
+    {
+      "base": "Player at $0BA8",
+      "offset": "+$7D",
+      "size": 1,
+      "meaning": "Charged ownership at $0C25. Nonzero changes charge release and blocks the expensive mapper path.",
+      "refs": [
+        "819895",
+        "8194AD",
+        "839B94",
+        "839BBF"
+      ]
+    },
+    {
+      "base": "Player at $0BA8",
+      "offset": "+$89",
+      "size": 1,
+      "meaning": "Cloak source $0C31. Initialized to two and cleared on retirement.",
+      "refs": [
+        "839B8E",
+        "818147",
+        "839BB9"
+      ]
+    },
+    {
+      "base": "Player at $0BA8",
+      "offset": "+$8A",
+      "size": 1,
+      "meaning": "Combined gate $0C32. Recomputed from $1F0C, +$30 and +$89. Shared by contact selection and wall handling.",
+      "refs": [
+        "839B91",
+        "818149",
+        "849B12",
+        "8188D6"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$1F0D",
+      "size": 1,
+      "meaning": "One-based firing marker. ID $11 publishes $12 before the late activation test.",
+      "refs": [
+        "8193B1",
+        "8193CC",
+        "81945E"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$1F1A",
+      "size": 1,
+      "meaning": "Shared hold flag. Nonzero substitutes the default selector once every six updates.",
+      "refs": [
+        "839C2A",
+        "839C49"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$1F89",
+      "size": 2,
+      "meaning": "Sting energy word at $1F85 plus four. Bits 8 to 13 test availability. Arithmetic clamps both debits to zero and sets the high two flags.",
+      "refs": [
+        "8194D6",
+        "8194ED",
+        "8194FD",
+        "81950F"
+      ]
+    },
+    {
+      "base": "ROM bank $86",
+      "offset": "$BA71",
+      "size": 5,
+      "meaning": "Level to pending request. Entry one contains four.",
+      "refs": [
+        "81989F"
+      ]
+    },
+    {
+      "base": "ROM bank $86",
+      "offset": "$BA96",
+      "size": 2,
+      "meaning": "Sting ordinary cost $0080 at selector offset four.",
+      "refs": [
+        "8194E2"
+      ]
+    },
+    {
+      "base": "ROM bank $86",
+      "offset": "$BAA8",
+      "size": 2,
+      "meaning": "Charged extra cost $0380. The two debits sum to $0400 when sufficient energy is present.",
+      "refs": [
+        "819504"
+      ]
+    },
+    {
+      "base": "ROM bank $86",
+      "offset": "$BABA",
+      "size": 1,
+      "meaning": "Sting quota one, indexed by half the weapon selector.",
+      "refs": [
+        "819A43"
+      ]
+    },
+    {
+      "base": "ROM bank $86",
+      "offset": "$BB31",
+      "size": 1,
+      "meaning": "Zero at one-based marker $12 skips optional pose setup in both firing paths.",
+      "refs": [
+        "8193F7",
+        "819487"
+      ]
+    },
+    {
+      "base": "ROM bank $86",
+      "offset": "$BFA8",
+      "size": 6,
+      "meaning": "Blink countdown pairs (2,1), (1,1), (4,1). A healthy uninterrupted count gives 40, 120 and 24 hidden pre-update samples respectively.",
+      "refs": [
+        "839C14"
+      ]
+    }
+  ],
+  "pointers": [
+    {
+      "at": "80F6C7",
+      "width": 2,
+      "bank": "80",
+      "target": "80F736",
+      "use": "80D44D",
+      "meaning": "ID 11 selects the bank $80 word at 80F6C7."
+    },
+    {
+      "at": "80F737",
+      "width": 3,
+      "bank": "83",
+      "target": "839B7D",
+      "use": "80F736",
+      "meaning": "Three-byte controller address for ID 11 selects the bank $80 word at 80F6C7."
+    },
+    {
+      "at": "80D400",
+      "width": 2,
+      "bank": "80",
+      "target": "80D439",
+      "use": "80D3FF",
+      "meaning": "Normal entry with coordinate backup."
+    },
+    {
+      "at": "80D41F",
+      "width": 2,
+      "bank": "80",
+      "target": "80D443",
+      "use": "80D41E",
+      "meaning": "Restricted entry without backup."
+    },
+    {
+      "at": "80D428",
+      "width": 3,
+      "bank": "82",
+      "target": "8280B4",
+      "use": "80D427",
+      "meaning": "Service the previous request without advancing the slot."
+    },
+    {
+      "at": "839B82",
+      "width": 2,
+      "bank": "83",
+      "target": "839B88",
+      "use": "839B7F",
+      "meaning": "Cloak phase offset 00. Initialize protection."
+    },
+    {
+      "at": "839B84",
+      "width": 2,
+      "bank": "83",
+      "target": "839BAF",
+      "use": "839B7F",
+      "meaning": "Cloak phase offset 02. Run three ordered helpers."
+    },
+    {
+      "at": "839B86",
+      "width": 2,
+      "bank": "83",
+      "target": "839BB9",
+      "use": "839B7F",
+      "meaning": "Cloak phase offset 04. Release the player and slot."
+    },
+    {
+      "at": "839BB0",
+      "width": 2,
+      "bank": "83",
+      "target": "839BDE",
+      "use": "839BAF",
+      "meaning": "Check duration."
+    },
+    {
+      "at": "839BB3",
+      "width": 2,
+      "bank": "83",
+      "target": "839C02",
+      "use": "839BB2",
+      "meaning": "Advance blink."
+    },
+    {
+      "at": "839BB6",
+      "width": 2,
+      "bank": "83",
+      "target": "839C22",
+      "use": "839BB5",
+      "meaning": "Check six-update divider."
+    },
+    {
+      "at": "839BD7",
+      "width": 3,
+      "bank": "82",
+      "target": "828011",
+      "use": "839BD6",
+      "meaning": "Retirement selector."
+    },
+    {
+      "at": "839BDB",
+      "width": 3,
+      "bank": "82",
+      "target": "8283A3",
+      "use": "839BDA",
+      "meaning": "Release record."
+    },
+    {
+      "at": "839C41",
+      "width": 3,
+      "bank": "82",
+      "target": "828011",
+      "use": "839C40",
+      "meaning": "Ordinary periodic selector."
+    },
+    {
+      "at": "839C4D",
+      "width": 3,
+      "bank": "82",
+      "target": "828011",
+      "use": "839C4C",
+      "meaning": "Held periodic selector."
+    },
+    {
+      "at": "8193C1",
+      "width": 3,
+      "bank": "82",
+      "target": "82833E",
+      "use": "8193C0",
+      "meaning": "Main weapon slot search."
+    },
+    {
+      "at": "819453",
+      "width": 3,
+      "bank": "82",
+      "target": "82833E",
+      "use": "819452",
+      "meaning": "Alternate weapon slot search."
+    },
+    {
+      "at": "8193C7",
+      "width": 2,
+      "bank": "81",
+      "target": "8194A5",
+      "use": "8193C6",
+      "meaning": "Map main request."
+    },
+    {
+      "at": "819459",
+      "width": 2,
+      "bank": "81",
+      "target": "8194A5",
+      "use": "819458",
+      "meaning": "Map alternate request."
+    },
+    {
+      "at": "8193EF",
+      "width": 2,
+      "bank": "81",
+      "target": "819D3D",
+      "use": "8193EE",
+      "meaning": "Skip the secondary allocation for Sting."
+    },
+    {
+      "at": "81947F",
+      "width": 2,
+      "bank": "81",
+      "target": "819D3D",
+      "use": "81947E",
+      "meaning": "Same secondary guard on the alternate path."
+    },
+    {
+      "at": "849B20",
+      "width": 3,
+      "bank": "84",
+      "target": "849C0E",
+      "use": "849B1F",
+      "meaning": "Test direct player overlap."
+    },
+    {
+      "at": "849B36",
+      "width": 3,
+      "bank": "84",
+      "target": "849C0E",
+      "use": "849B35",
+      "meaning": "Test alternate vehicle overlap."
+    },
+    {
+      "at": "818432",
+      "width": 2,
+      "bank": "81",
+      "target": "8193A8",
+      "use": "818431",
+      "meaning": "Walk action calls normal player weapon admission."
+    },
+    {
+      "at": "8183C2",
+      "width": 2,
+      "bank": "81",
+      "target": "81942B",
+      "use": "8183C1",
+      "meaning": "Alternate firing action passes its own pose argument."
+    },
+    {
+      "at": "8188DB",
+      "width": 2,
+      "bank": "81",
+      "target": "819CD3",
+      "use": "8188DA",
+      "meaning": "Wall descriptor probe suppressed by the combined gate."
+    },
+    {
+      "at": "8188E2",
+      "width": 2,
+      "bank": "81",
+      "target": "81967C",
+      "use": "8188E1",
+      "meaning": "Wall descriptor $3E response."
+    },
+    {
+      "at": "8188E9",
+      "width": 2,
+      "bank": "81",
+      "target": "8196CB",
+      "use": "8188E8",
+      "meaning": "Wall descriptor $3F response."
+    }
+  ],
+  "gaps": [
+    "Static analysis only. No emulator or managed test run. The number of controller calls is known. Exact overlap with an enemy hit on the last protected frame depends on pass order.",
+    "X1ChameleonStingControl.Step marks Finished and returns when Remaining reaches zero. X1ChameleonStingWeapon then requests removal and PlayerCheats.Camouflaged requires a positive remaining time. The ROM instead runs the two remaining helpers on the zero update and needs another dispatch to release ownership. The subsequent player update reconstructs $0C32.",
+    "The managed weapon also checks that its owner is alive and not dying. The native child tests masked player health only in the blink and visibility restoration branches. A separate global cleanup could intervene.",
+    "Table calculations use the standard data bank $86 and a zero high byte for the wide weapon index. The $828011 service is traced only as a control transfer with a selector. No contents of its resources are needed."
+  ]
+}

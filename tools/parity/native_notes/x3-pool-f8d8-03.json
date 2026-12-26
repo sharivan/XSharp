@@ -1,0 +1,1753 @@
+{
+  "id": "x3-pool-f8d8-03",
+  "game": "X3",
+  "title": "Earth Commander rotor, prior submission and linked attack modes",
+  "summary": "X3 projectile selector $03 in the $80:F8D8 table reaches $04:EB26. Earth Commander creates this separate damage receiver through $07:9CB4. Type 3 ID $06 has fourteen placements with parameter zero across stages $00, $03, $04 and $05 (2, 6, 4 and 2). The projectile itself has no stage family. The parent copies integer coordinates and polls the child before its release. In mode $02 the rotor checks the wider window before a weapon scan gated by the previous submission. A lethal result takes priority over a new submission failure. The narrow window sets a flag before checking queue capacity, so a full queue can leave the rotor eligible for the next scan. In mode $0A the shared handler can change position or state before testing the wide window.",
+  "sources": [
+    "docs/enemies/native/review/X3-EarthCommander.md",
+    "docs/parity/native-code/x3/x3-actor-earth-commander.md",
+    "XSharp.Enemies.X3/Enemies/Functional/EarthCommanderParts.cs",
+    "XSharp.Enemies.X3/Enemies/Functional/EarthCommander.cs"
+  ],
+  "blocks": [
+    {
+      "at": "80DC59",
+      "count": 16,
+      "m": 8,
+      "x": 8,
+      "role": "Scan the eight projectile records in the ordinary scheduler. The caller uses byte registers at controller dispatch.",
+      "notes": {
+        "80DC59": "Widen A to install direct page.",
+        "80DC61": "A nonzero active byte allows dispatch.",
+        "80DC65": "Snapshot and dispatch one record.",
+        "80DC6B": "A nonzero global gate selects the alternate continuation.",
+        "80DC6D": "Clear carry and widen A for address arithmetic.",
+        "80DC73": "Exclusive end of eight $40-byte records."
+      }
+    },
+    {
+      "at": "80DC7B",
+      "count": 9,
+      "m": 8,
+      "x": 8,
+      "role": "Alternate pass through the same pool.",
+      "notes": {
+        "80DC83": "Skip a free record.",
+        "80DC87": "Positive active values bypass logic.",
+        "80DC89": "Negative records enter after the coordinate snapshots.",
+        "80DC8C": "Continue with the next slot."
+      }
+    },
+    {
+      "at": "80DC8E",
+      "count": 12,
+      "m": 8,
+      "x": 8,
+      "role": "Alternate positive records may resubmit without running their handler.",
+      "notes": {
+        "80DC90": "Require bit 7 of the existing submission byte.",
+        "80DC92": "Attempt resubmission only.",
+        "80DC99": "A cleared gate resumes ordinary stepping.",
+        "80DCA1": "Same exclusive end as the ordinary scan."
+      }
+    },
+    {
+      "at": "80DCA9",
+      "count": 12,
+      "m": 8,
+      "x": 8,
+      "role": "Snapshot ordinary coordinates, clear the high submission bit and route by doubled local ID.",
+      "notes": {
+        "80DCAD": "Save current integer X.",
+        "80DCB1": "Save current integer Y.",
+        "80DCB3": "Both controller paths enforce byte A.",
+        "80DCB7": "Preserve low status bits, including prior acceptance bit 0.",
+        "80DCB9": "Projectile ID, independent of the stage object family.",
+        "80DCBD": "Program-bank word indexed by twice the ID."
+      }
+    },
+    {
+      "at": "80F948",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Projectile $03 bridge.",
+      "notes": {
+        "80F948": "Long call into bank $04.",
+        "80F94C": "Return to the current pool loop."
+      }
+    },
+    {
+      "at": "07995D",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "Earth Commander dispatch in bank $07.",
+      "notes": {
+        "07995F": "Read the body mode as a byte offset.",
+        "079961": "Initialization at offset zero reaches the producer below."
+      }
+    },
+    {
+      "at": "079971",
+      "count": 29,
+      "m": 8,
+      "x": 8,
+      "role": "Body initialization attempts a rotor after setting its own state.",
+      "notes": {
+        "079971": "Initialize the body record.",
+        "07998F": "Cache the owner attributes later inherited by the child.",
+        "079997": "Widen A for speed, height and descriptor words.",
+        "0799A9": "Return to byte A.",
+        "0799AF": "Single rotor request on this initialization path."
+      }
+    },
+    {
+      "at": "079CB4",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Save the body flags across a call returning a wide slot index.",
+      "notes": {
+        "079CB4": "Save status before searching.",
+        "079CB5": "Return A8 and X16. Z denotes success."
+      }
+    },
+    {
+      "at": "079CB9",
+      "count": 23,
+      "m": 8,
+      "x": 16,
+      "role": "Initialize the child and link both records when allocation succeeds.",
+      "notes": {
+        "079CB9": "Failure jumps to status restore without clearing body +$3C.",
+        "079CBF": "Copy integer Y only.",
+        "079CC4": "Copy integer X only.",
+        "079CC8": "Child +$3E gets the parent direct page.",
+        "079CCB": "Link the rotor.",
+        "079CCD": "Keep X wide but switch to byte stores.",
+        "079CD1": "Local ID $03 selects this bridge.",
+        "079CD4": "Increment a free byte to one.",
+        "079CD7": "Start the rotor at mode zero.",
+        "079CE7": "Copy the live owner attributes.",
+        "079CEF": "Restore the caller widths."
+      }
+    },
+    {
+      "at": "079CF0",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Resume body initialization.",
+      "notes": {
+        "079CF0": "Both success and failure return here."
+      }
+    },
+    {
+      "at": "02D8DE",
+      "count": 13,
+      "m": 8,
+      "x": 8,
+      "role": "Search the same eight slots without claiming one.",
+      "notes": {
+        "02D8DE": "Both A and X become words.",
+        "02D8E3": "Test activity and mode together.",
+        "02D8E6": "Both bytes must be zero.",
+        "02D8ED": "Exclude $1518.",
+        "02D8F5": "Nonzero byte signals failure and X is still wide."
+      }
+    },
+    {
+      "at": "02D8F8",
+      "count": 5,
+      "m": 16,
+      "x": 16,
+      "role": "Return the first free projectile address with Z set.",
+      "notes": {
+        "02D8FC": "Seed +$28 with three.",
+        "02D8FF": "Force byte A and Z without narrowing X."
+      }
+    },
+    {
+      "at": "079A4D",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Hover endpoint.",
+      "notes": {
+        "079A4D": "Synchronize the rotor first.",
+        "079A50": "Then inspect its mode."
+      }
+    },
+    {
+      "at": "079AE0",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Sweep endpoint.",
+      "notes": {
+        "079AE0": "Synchronize the rotor first.",
+        "079AE3": "Poll the rotor after the copy."
+      }
+    },
+    {
+      "at": "0799C6",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "The body also copies position during its own mode $0A.",
+      "notes": {
+        "0799C6": "Synchronize even during the linked attack.",
+        "0799C9": "Run the shared attack service on the body."
+      }
+    },
+    {
+      "at": "079BE3",
+      "count": 8,
+      "m": 8,
+      "x": 8,
+      "role": "Follow the raw child link without checking its ID.",
+      "notes": {
+        "079BE6": "Load the full child slot pointer.",
+        "079BEA": "Overwrite integer Y, preserving fraction +$07.",
+        "079BEF": "Overwrite integer X, preserving fraction +$04."
+      }
+    },
+    {
+      "at": "079BF3",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Return to the owner.",
+      "notes": {
+        "079BF3": "Resume with the saved widths."
+      }
+    },
+    {
+      "at": "079C44",
+      "count": 25,
+      "m": 8,
+      "x": 8,
+      "role": "Body reaction to a rotor that has already entered mode four.",
+      "notes": {
+        "079C49": "Load the linked projectile address.",
+        "079C50": "Other modes skip the transition.",
+        "079C52": "Set body substate four.",
+        "079C54": "Increase body contact damage.",
+        "079C62": "Clear only the low byte of body horizontal speed.",
+        "079C68": "Request the rotating pair before the old rotor necessarily frees its slot.",
+        "079C6D": "Set body countdown to 80.",
+        "079C71": "Send the control request.",
+        "079C77": "Select body state presentation two."
+      }
+    },
+    {
+      "at": "079C7C",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Return after the body check.",
+      "notes": {
+        "079C7C": "The projectile remains independently scheduled."
+      }
+    },
+    {
+      "at": "04EB26",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "Projectile $03 selects one of six local routines by an unscaled byte offset.",
+      "notes": {
+        "04EB26": "Set both register widths to eight bits.",
+        "04EB28": "Even offsets zero through ten have entries.",
+        "04EB2A": "Indirect JSR uses bank $04 and does not validate the offset.",
+        "04EB2D": "Return to the short bridge."
+      }
+    },
+    {
+      "at": "04EB3A",
+      "count": 26,
+      "m": 8,
+      "x": 8,
+      "role": "Mode zero initializes a separate receiver and returns before submission.",
+      "notes": {
+        "04EB3C": "Queue selector six.",
+        "04EB40": "Independent HP starts at twelve.",
+        "04EB42": "Zero contact damage.",
+        "04EB46": "Damage row three.",
+        "04EB4A": "Suppress weapon ID $12.",
+        "04EB4E": "Cache inherited attributes.",
+        "04EB50": "Clear the receiver countdown.",
+        "04EB54": "Select control sequence one.",
+        "04EB58": "Word stores clear three motion fields.",
+        "04EB63": "Install descriptor $D14D.",
+        "04EB69": "Set mode two for the next pass.",
+        "04EB6B": "Clear both substate bytes separately."
+      }
+    },
+    {
+      "at": "04EB70",
+      "count": 6,
+      "m": 8,
+      "x": 8,
+      "role": "Mode six routes to ordinary processing or the special action service.",
+      "notes": {
+        "04EB72": "Bit 7 of +$33 bypasses the countdown.",
+        "04EB74": "Decrement the byte first. Zero wraps to $FF.",
+        "04EB76": "Any nonzero result runs the ordinary logic without first setting mode two.",
+        "04EB78": "Use the shared action service on expiry or a negative +$33."
+      }
+    },
+    {
+      "at": "04EB7D",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Mode eight resumes active processing immediately.",
+      "notes": {
+        "04EB7F": "Restore mode two.",
+        "04EB81": "Process the active path this same pass."
+      }
+    },
+    {
+      "at": "04EB83",
+      "count": 8,
+      "m": 8,
+      "x": 8,
+      "role": "Mode $0A checks the owner before the shared update.",
+      "notes": {
+        "04EB85": "Load the parent with a 16-bit index.",
+        "04EB87": "Read a single mode byte, without an active flag or ID check.",
+        "04EB8E": "Owner mode four queues release.",
+        "04EB90": "Enter the common service without an early position test."
+      }
+    },
+    {
+      "at": "04EB95",
+      "count": 19,
+      "m": 8,
+      "x": 8,
+      "role": "Active processing tests broad range and owner before previous-submission weapon contact.",
+      "notes": {
+        "04EB97": "Restore base attributes.",
+        "04EB99": "Advance the control sequence.",
+        "04EB9D": "Check the wider camera window.",
+        "04EBA1": "Carry set queues silent retirement before testing weapons.",
+        "04EBA5": "Read the owner word with wide X.",
+        "04EBAE": "Only an exact owner mode four takes this branch.",
+        "04EBB0": "Scan weapons while +$0E still describes the previous pass.",
+        "04EBB4": "Zero return goes straight to submission.",
+        "04EBB6": "Negative result wins over submission and selects destructive retirement.",
+        "04EBBA": "Positive result clears attribute bits 1 through 3.",
+        "04EBBC": "Evaluate current narrow-window submission.",
+        "04EBC2": "A nonzero status returns through $EBD1. Zero falls through."
+      }
+    },
+    {
+      "at": "04EBC4",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "Silent retirement.",
+      "notes": {
+        "04EBC6": "Queue mode four.",
+        "04EBC8": "A nonzero substate skips both fragments and blast."
+      }
+    },
+    {
+      "at": "04EBCB",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "Destructive retirement or shared active return.",
+      "notes": {
+        "04EBCD": "Queue mode four without freeing the slot.",
+        "04EBCF": "Zero selects effects on the first retirement update.",
+        "04EBD1": "Also the successful active exit."
+      }
+    },
+    {
+      "at": "04EBD2",
+      "count": 13,
+      "m": 8,
+      "x": 8,
+      "role": "The first destructive retirement pass retains the slot for one more dispatch.",
+      "notes": {
+        "04EBD4": "A nonzero substate skips to release.",
+        "04EBD6": "Mark effects already attempted.",
+        "04EBDA": "Set absolute scratch byte zero to two.",
+        "04EBDF": "Seed scratch byte one with $2B.",
+        "04EBE4": "Attempt fragment subtype eight.",
+        "04EBEA": "Attempt subtype nine independently of the first status.",
+        "04EBEE": "Request the blast even if both prior requests failed.",
+        "04EBF2": "Skip release this pass."
+      }
+    },
+    {
+      "at": "04EBF4",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Release a silent retirement or a completed destructive retirement.",
+      "notes": {
+        "04EBF4": "Clear the relevant slot words.",
+        "04EBF8": "Both retirement exits use this return."
+      }
+    },
+    {
+      "at": "02D933",
+      "count": 7,
+      "m": 8,
+      "x": 8,
+      "role": "Release by clearing four words.",
+      "notes": {
+        "02D935": "Clear active status and mode together.",
+        "02D937": "Clear both substate bytes.",
+        "02D939": "Clear submission and the following byte.",
+        "02D93B": "Clear +$2C and +$2D. The owner link remains untouched."
+      }
+    },
+    {
+      "at": "02D58A",
+      "count": 16,
+      "m": 8,
+      "x": 8,
+      "role": "Wide retention window using unsigned comparisons after adding 64.",
+      "notes": {
+        "02D58F": "Subtract the camera X word.",
+        "02D596": "Width $180 accepts X offsets from -64 through 319.",
+        "02D599": "Failure retains carry and skips Y.",
+        "02D59E": "Subtract the camera Y word.",
+        "02D5A5": "Height $160 accepts offsets from -64 through 287.",
+        "02D5A8": "Byte A on return preserves carry."
+      }
+    },
+    {
+      "at": "02D636",
+      "count": 18,
+      "m": 8,
+      "x": 8,
+      "role": "Narrow submission window and failure exit.",
+      "notes": {
+        "02D63B": "Subtract the camera X word.",
+        "02D642": "Adding 32 before comparison accepts X offsets from -32 through 287.",
+        "02D651": "Y offsets from -32 through 255 pass.",
+        "02D654": "Carry clear accepts the record.",
+        "02D658": "A failed test erases the entire submission byte."
+      }
+    },
+    {
+      "at": "02D65B",
+      "count": 8,
+      "m": 16,
+      "x": 8,
+      "role": "Flag current acceptance before attempting queue insertion.",
+      "notes": {
+        "02D65F": "Write $81 before looking at any queue count.",
+        "02D663": "Use the queue offset from +$12.",
+        "02D667": "Negative selectors use offset ten.",
+        "02D669": "Offset six selects $02:D6CE."
+      }
+    },
+    {
+      "at": "02D6CE",
+      "count": 11,
+      "m": 8,
+      "x": 8,
+      "role": "Queue selected by the rotor.",
+      "notes": {
+        "02D6CE": "Load the number of stored addresses.",
+        "02D6D3": "Skip insertion at 32 entries. No instruction here clears +$0E.",
+        "02D6D5": "Double the byte count for a word array.",
+        "02D6DA": "Append the direct-page address to $0800.",
+        "02D6DF": "Increment the count only on insertion."
+      }
+    },
+    {
+      "at": "04CB74",
+      "count": 21,
+      "m": 8,
+      "x": 8,
+      "role": "Weapon scan eligibility uses the previous submission and receiver flags.",
+      "notes": {
+        "04CB74": "Clear overflow and select wide indices. Keep byte A.",
+        "04CB7A": "Remove the high HP marker.",
+        "04CB7C": "Zero skips the scan.",
+        "04CB80": "Any nonzero countdown blocks ordinary contact.",
+        "04CB84": "A zero previous submission skips the scan.",
+        "04CB86": "First weapon slot.",
+        "04CB93": "Skip weapons with a nonzero +$30.",
+        "04CB9C": "The rotor sets this exclusion byte during setup.",
+        "04CB9E": "Skip weapon $12 when the byte is nonzero."
+      }
+    },
+    {
+      "at": "04CBA2",
+      "count": 7,
+      "m": 8,
+      "x": 16,
+      "role": "Weapon exclusions and first accepted overlap.",
+      "notes": {
+        "04CBA4": "ID $0C exits the entire scan.",
+        "04CBA8": "ID $15 does likewise.",
+        "04CBAA": "Test descriptors for this pair.",
+        "04CBAE": "Carry clear advances to the next record.",
+        "04CBB0": "First accepted pair enters damage resolution."
+      }
+    },
+    {
+      "at": "04CBB3",
+      "count": 6,
+      "m": 8,
+      "x": 16,
+      "role": "Step through the nine weapon records.",
+      "notes": {
+        "04CBB3": "Widen A and clear carry.",
+        "04CBB6": "Add one record.",
+        "04CBBA": "Exclude $1318, the beginning of the projectile pool.",
+        "04CBBD": "Loop through a byte-A reset."
+      }
+    },
+    {
+      "at": "04CBBF",
+      "count": 3,
+      "m": 8,
+      "x": 16,
+      "role": "No-hit result.",
+      "notes": {
+        "04CBBF": "Force both widths to eight. The exhausted scan can arrive with A16.",
+        "04CBC1": "Return zero and set Z."
+      }
+    },
+    {
+      "at": "04CC5C",
+      "count": 6,
+      "m": 8,
+      "x": 16,
+      "role": "A missing receiver descriptor prevents a hit.",
+      "notes": {
+        "04CC5D": "Fetch the descriptor word into wide Y.",
+        "04CC5F": "A nonzero receiver pointer continues to the weapon pointer check.",
+        "04CC62": "Otherwise return carry clear."
+      }
+    },
+    {
+      "at": "04CEDC",
+      "count": 30,
+      "m": 8,
+      "x": 16,
+      "role": "Compute the damage row and split numeric cells from high-bit response selectors.",
+      "notes": {
+        "04CEDC": "Clear the low byte of receiver scratch.",
+        "04CEE0": "Save the colliding weapon slot.",
+        "04CEE9": "Save a zero-extended weapon ID.",
+        "04CEF1": "Double the receiver ID for a relative word offset.",
+        "04CEF3": "Under the reviewed DB=$06 convention, receiver three reads $00DE at $06:E4AB.",
+        "04CEF7": "Add the weapon ID to the relative row displacement.",
+        "04CF08": "Default response is positive.",
+        "04CF0E": "Row three begins at $06:E583. Weapon $08 reads $82 at $06:E58B.",
+        "04CF11": "Nonnegative entries take the damage path.",
+        "04CF13": "Save the weapon address before replacing X.",
+        "04CF19": "A masked $02 is an unscaled word offset to $04:D00E.",
+        "04CF1F": "Rejoin the shared result builder."
+      }
+    },
+    {
+      "at": "04CF22",
+      "count": 24,
+      "m": 8,
+      "x": 16,
+      "role": "Ordinary damage path.",
+      "notes": {
+        "04CF24": "A zero damage entry clears the default return byte.",
+        "04CF34": "Issue the conditional control request.",
+        "04CF3D": "Subtract the row byte from the receiver value masked to seven bits.",
+        "04CF40": "Negative or zero selects lethal status.",
+        "04CF44": "Store the positive remainder.",
+        "04CF4E": "Set the weapon mode, not the rotor mode, to eight.",
+        "04CF57": "Increment the weapon-side counter.",
+        "04CF5A": "Check for a surviving linked attack."
+      }
+    },
+    {
+      "at": "04CF5C",
+      "count": 6,
+      "m": 8,
+      "x": 16,
+      "role": "Lethal ordinary damage.",
+      "notes": {
+        "04CF5C": "Zero receiver HP.",
+        "04CF60": "Set weapon mode six.",
+        "04CF65": "Save $FF for the negative result.",
+        "04CF68": "Continue to the receiver marker."
+      }
+    },
+    {
+      "at": "04CF6A",
+      "count": 8,
+      "m": 8,
+      "x": 16,
+      "role": "Surviving contact selects one of two paths into rotor mode $0A.",
+      "notes": {
+        "04CF6F": "Weapon ID four uses the following table cell.",
+        "04CF73": "Weapon $17 and $0E share the short timer path.",
+        "04CF77": "Other IDs proceed to mark HP.",
+        "04CF79": "ID $0E takes the same path as $17."
+      }
+    },
+    {
+      "at": "04CF7B",
+      "count": 7,
+      "m": 8,
+      "x": 16,
+      "role": "Weapon four sets the next-cell parameter and a separate counter.",
+      "notes": {
+        "04CF7D": "Advance one byte in the row.",
+        "04CF81": "Store the adjacent cell in +$33.",
+        "04CF85": "Start at $44.",
+        "04CF87": "Join the linked-mode assignment."
+      }
+    },
+    {
+      "at": "04CF89",
+      "count": 13,
+      "m": 8,
+      "x": 16,
+      "role": "Start the short counter when needed and retain a link in the weapon slot.",
+      "notes": {
+        "04CF8D": "Preserve an existing nonzero count.",
+        "04CF91": "Otherwise start at sixteen.",
+        "04CF95": "Set receiver mode $0A.",
+        "04CF9A": "Store the receiver direct page in the weapon record.",
+        "04CFA1": "Mark the high HP bit after ordinary resolution."
+      }
+    },
+    {
+      "at": "04D00E",
+      "count": 18,
+      "m": 8,
+      "x": 16,
+      "role": "Column eight special action for row three.",
+      "notes": {
+        "04D00E": "Save the masked selector in Y.",
+        "04D00F": "Restore the colliding weapon address from absolute scratch.",
+        "04D014": "Set weapon mode six.",
+        "04D019": "Set weapon substate $FF.",
+        "04D01D": "Store the low selector byte in the weapon.",
+        "04D022": "Enter receiver mode $0A without a numeric subtraction.",
+        "04D028": "Wide X overwrites the preceding temporary word with the weapon address.",
+        "04D02B": "Link the weapon back to this receiver.",
+        "04D030": "Return zero through absolute scratch."
+      }
+    },
+    {
+      "at": "04CFA3",
+      "count": 8,
+      "m": 8,
+      "x": 16,
+      "role": "Choose the contact side before publishing the result.",
+      "notes": {
+        "04CFA8": "Read signed horizontal weapon speed.",
+        "04CFAB": "A zero speed falls back to integer coordinates.",
+        "04CFB1": "Negative speed selects the $40 marker."
+      }
+    },
+    {
+      "at": "04CFB6",
+      "count": 4,
+      "m": 8,
+      "x": 16,
+      "role": "Coordinate fallback.",
+      "notes": {
+        "04CFB9": "Compare weapon X to target X.",
+        "04CFBD": "Greater or equal selects the $40 marker."
+      }
+    },
+    {
+      "at": "04CFBF",
+      "count": 18,
+      "m": 8,
+      "x": 16,
+      "role": "Return the saved result byte and flags to the receiver.",
+      "notes": {
+        "04CFC2": "Save the result across the contact helper.",
+        "04CFC6": "Save the auxiliary flag.",
+        "04CFCD": "Select word stores for weapon output fields.",
+        "04CFDB": "Return to byte widths before pulling the two bytes.",
+        "04CFE0": "A nonzero auxiliary result sets overflow.",
+        "04CFE2": "The final pull determines Z and N for the rotor branches."
+      }
+    },
+    {
+      "at": "02DDF6",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Mode $0A selects shared processing with submission enabled.",
+      "notes": {
+        "02DDF8": "Clear the long-address gate.",
+        "02DDFC": "Continue into the common service."
+      }
+    },
+    {
+      "at": "02DE04",
+      "count": 11,
+      "m": 8,
+      "x": 8,
+      "role": "Route the shared service by the global selector and HP flags.",
+      "notes": {
+        "02DE04": "Restore receiver attributes according to pool.",
+        "02DE0C": "Selector $10 uses zero as the terminal countdown result.",
+        "02DE10": "Selector four uses the +$33 link path.",
+        "02DE14": "HP bit six requests a further subtraction.",
+        "02DE16": "Decrement before testing the sign.",
+        "02DE18": "From sixteen, the ordinary path reaches $FF on decrement seventeen.",
+        "02DE1A": "Other results go to the submission tail."
+      }
+    },
+    {
+      "at": "02DEA7",
+      "count": 9,
+      "m": 8,
+      "x": 8,
+      "role": "The projectile range restores attributes directly.",
+      "notes": {
+        "02DEAB": "Compare the direct page with the start of the projectile pool.",
+        "02DEAE": "Lower addresses take a separate body path.",
+        "02DEB4": "Restore projectile attributes before countdown processing."
+      }
+    },
+    {
+      "at": "02DED3",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Restore flags saved by the attribute helper.",
+      "notes": {
+        "02DED3": "Restore the caller status."
+      }
+    },
+    {
+      "at": "02DED4",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Return to the common update.",
+      "notes": {
+        "02DED4": "Continue with byte A and X."
+      }
+    },
+    {
+      "at": "02DE1C",
+      "count": 10,
+      "m": 8,
+      "x": 8,
+      "role": "HP bit six secondary subtraction.",
+      "notes": {
+        "02DE1E": "Keep the lower six HP bits.",
+        "02DE21": "Subtract the byte at +$33.",
+        "02DE25": "Zero and negative results select destructive retirement.",
+        "02DE2B": "A positive remainder starts a new count of 32."
+      }
+    },
+    {
+      "at": "02DE2F",
+      "count": 6,
+      "m": 8,
+      "x": 8,
+      "role": "Ordinary recovery.",
+      "notes": {
+        "02DE31": "Clear the secondary subtraction flag.",
+        "02DE33": "Clear the countdown.",
+        "02DE37": "Resume mode two before the window checks."
+      }
+    },
+    {
+      "at": "02DE3B",
+      "count": 7,
+      "m": 8,
+      "x": 8,
+      "role": "Selector $10 counts to zero.",
+      "notes": {
+        "02DE3D": "While the count is nonzero, call the weapon service.",
+        "02DE41": "Zero HP on expiry selects destructive retirement.",
+        "02DE45": "Otherwise resume mode two on the sixteenth decrement from $10."
+      }
+    },
+    {
+      "at": "02DE49",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "Weapon response during selector $10 processing.",
+      "notes": {
+        "02DE49": "Reuse the guarded scan.",
+        "02DE4D": "Zero or overflow bypasses attribute modification.",
+        "02DE51": "Negative selects destructive retirement."
+      }
+    },
+    {
+      "at": "02DE53",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Nonlethal attribute change.",
+      "notes": {
+        "02DE55": "Clear bits 1 through 3.",
+        "02DE57": "Rejoin the shared exit."
+      }
+    },
+    {
+      "at": "02DE59",
+      "count": 5,
+      "m": 8,
+      "x": 8,
+      "role": "Retirement during the common service.",
+      "notes": {
+        "02DE59": "Clear HP.",
+        "02DE5D": "Select retirement.",
+        "02DE5F": "Queue the first effects pass.",
+        "02DE61": "Still enter the service tail."
+      }
+    },
+    {
+      "at": "02DE63",
+      "count": 12,
+      "m": 8,
+      "x": 8,
+      "role": "Selector four tests the linked weapon and its status.",
+      "notes": {
+        "02DE65": "A zero low link byte goes to ordinary recovery.",
+        "02DE69": "Use the full link after widening both registers.",
+        "02DE71": "A set bit six branches to the word-width coordinate copy.",
+        "02DE73": "Otherwise switch to byte A before reading the linked status.",
+        "02DE7A": "Store the status in the rotor substate.",
+        "02DE7C": "Zero branches directly to mode four. Nonzero falls into the copy with byte A."
+      }
+    },
+    {
+      "at": "02DE7E",
+      "count": 4,
+      "m": 16,
+      "x": 16,
+      "role": "Width-sensitive copy from the linked record.",
+      "notes": {
+        "02DE7E": "Shown with word A for the taken branch at $DE71. Fallthrough from $DE7C uses identical opcodes with byte A.",
+        "02DE81": "The byte path replaces only the low integer X byte.",
+        "02DE86": "Y follows the same width rule. Both paths preserve fractional bytes."
+      }
+    },
+    {
+      "at": "02DE88",
+      "count": 11,
+      "m": 8,
+      "x": 8,
+      "role": "Shared exit resets widths before checking submission and range.",
+      "notes": {
+        "02DE88": "Normalize the incoming widths.",
+        "02DE8E": "Nonzero long gate skips both tests.",
+        "02DE90": "Submit using the narrow window first.",
+        "02DE94": "Then evaluate the wider retention rectangle.",
+        "02DE98": "Success exits without testing +$0E here.",
+        "02DE9A": "The increment is overwritten by the following mode assignment.",
+        "02DE9E": "Set mode four without setting the substate to four. The existing +$02 determines effects."
+      }
+    },
+    {
+      "at": "02DB3F",
+      "count": 14,
+      "m": 8,
+      "x": 8,
+      "role": "Mode six special action dispatch.",
+      "notes": {
+        "02DB41": "Retain three low bits.",
+        "02DB43": "Convert a one-based selector by decrementing before doubling. Zero would produce offset $FE.",
+        "02DB48": "Bits 3 and 4 provide a second word-table offset after shifting twice.",
+        "02DB50": "Indexed JSR in bank $02. Five words precede the routine at $DB76.",
+        "02DB53": "Carry selects an optional submission.",
+        "02DB55": "Restore entry flags for the skip path."
+      }
+    },
+    {
+      "at": "02DB56",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Skip submission when the action returned carry clear.",
+      "notes": {
+        "02DB56": "Continue at the range check."
+      }
+    },
+    {
+      "at": "02DB58",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Alternate flag restore for a carry-set action.",
+      "notes": {
+        "02DB58": "Restore entry status."
+      }
+    },
+    {
+      "at": "02DB59",
+      "count": 8,
+      "m": 8,
+      "x": 8,
+      "role": "Conditional submission followed by the broad check.",
+      "notes": {
+        "02DB59": "The carry-set path submits first.",
+        "02DB5D": "Both paths check the broad range.",
+        "02DB65": "Outside selects retirement without resetting the substate here.",
+        "02DB69": "Clear bit six of action scratch."
+      }
+    },
+    {
+      "at": "02D9C0",
+      "count": 34,
+      "m": 8,
+      "x": 8,
+      "role": "Independent fragment attempt using the smaller effects pool.",
+      "notes": {
+        "02D9C5": "Save the requested subtype.",
+        "02D9CA": "Use effects ID $2B.",
+        "02D9D1": "Failure goes directly to the carry-set return.",
+        "02D9D5": "Claim the effects slot.",
+        "02D9E5": "Queue selector comes from absolute scratch byte zero.",
+        "02D9F1": "Subtype eight or nine for these calls.",
+        "02D9F7": "Only the high two bits of scratch byte one participate in the XOR.",
+        "02DA05": "Copy integer X.",
+        "02DA0A": "Copy integer Y.",
+        "02DA12": "Replace the scratch subtype with the allocated slot address.",
+        "02DA15": "Restore caller status."
+      }
+    },
+    {
+      "at": "02DA16",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Fragment success.",
+      "notes": {
+        "02DA16": "Return carry clear."
+      }
+    },
+    {
+      "at": "02DA18",
+      "count": 1,
+      "m": 8,
+      "x": 16,
+      "role": "Restore after fragment failure.",
+      "notes": {
+        "02DA18": "Restore caller widths."
+      }
+    },
+    {
+      "at": "02DA19",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Fragment failure.",
+      "notes": {
+        "02DA19": "Return carry set. The rotor ignores it."
+      }
+    },
+    {
+      "at": "04D6E0",
+      "count": 11,
+      "m": 8,
+      "x": 8,
+      "role": "Blast request has a control call before allocation.",
+      "notes": {
+        "04D6E3": "Issue the control request before any slot check.",
+        "04D6EB": "Save word X in absolute scratch.",
+        "04D6F0": "Save word Y.",
+        "04D6F6": "Store the parameter pair $08 and $05.",
+        "04D6F9": "Share the common effects allocator tail."
+      }
+    },
+    {
+      "at": "04D6AF",
+      "count": 18,
+      "m": 16,
+      "x": 8,
+      "role": "Separate blast attempt.",
+      "notes": {
+        "04D6B3": "Search the smaller effects slots.",
+        "04D6B7": "Skip all writes on failure.",
+        "04D6BE": "Effects ID two.",
+        "04D6CA": "Store subtype five.",
+        "04D6D5": "Copy the staged X word.",
+        "04D6DB": "Copy the staged Y word.",
+        "04D6DE": "Restore original status from either path."
+      }
+    },
+    {
+      "at": "04D6DF",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Return regardless of blast allocation.",
+      "notes": {
+        "04D6DF": "The rotor remains occupied until a later mode-four call."
+      }
+    },
+    {
+      "at": "02D859",
+      "count": 13,
+      "m": 8,
+      "x": 16,
+      "role": "Forty shared effects records, independent of the eight projectile slots.",
+      "notes": {
+        "02D85B": "Begin at $1818.",
+        "02D861": "The first zero word succeeds.",
+        "02D865": "Stride is $20 bytes.",
+        "02D869": "Stop before $1D18.",
+        "02D870": "Nonzero byte signals exhaustion."
+      }
+    },
+    {
+      "at": "02D8C1",
+      "count": 2,
+      "m": 16,
+      "x": 16,
+      "role": "Effect allocation success.",
+      "notes": {
+        "02D8C1": "Keep X wide, restore byte A and force Z."
+      }
+    }
+  ],
+  "fields": [
+    {
+      "base": "Rotor direct page",
+      "offset": "+$00",
+      "size": 1,
+      "meaning": "Active flag. A successful parent allocation increments zero to one. The alternate pass distinguishes positive from negative active bytes.",
+      "refs": [
+        "079CD4",
+        "80DC61",
+        "80DC83",
+        "02D935"
+      ]
+    },
+    {
+      "base": "Rotor direct page",
+      "offset": "+$01",
+      "size": 1,
+      "meaning": "Even byte offset into the six-word mode table. Modes $04 and $0A can also be assigned by shared attack services.",
+      "refs": [
+        "04EB28",
+        "04EB69",
+        "04EBC6",
+        "04EBCD",
+        "04CF95",
+        "04D022",
+        "02DE9E"
+      ]
+    },
+    {
+      "base": "Rotor direct page",
+      "offset": "+$02",
+      "size": 1,
+      "meaning": "Retirement subtype. Zero selects an effects pass and becomes one. Any nonzero value releases. A linked attack can copy its own status here.",
+      "refs": [
+        "04EB6B",
+        "04EBC8",
+        "04EBCF",
+        "04EBD4",
+        "04EBD6",
+        "02DE7A"
+      ]
+    },
+    {
+      "base": "Rotor direct page",
+      "offset": "+$03",
+      "size": 1,
+      "meaning": "Additional state byte cleared on allocation, initialization and release. No rotor-specific test was found.",
+      "refs": [
+        "079CDD",
+        "04EB6D",
+        "02D937"
+      ]
+    },
+    {
+      "base": "Rotor direct page",
+      "offset": "+$04",
+      "size": 3,
+      "meaning": "Fraction followed by a 16-bit integer X. Synchronization from the body preserves the fraction. The linked attack has an additional low-byte-only path.",
+      "refs": [
+        "079CC4",
+        "079BEF",
+        "02D58D",
+        "02DE81"
+      ]
+    },
+    {
+      "base": "Rotor direct page",
+      "offset": "+$07",
+      "size": 3,
+      "meaning": "Fraction followed by a 16-bit integer Y. The owner copies only the integer word.",
+      "refs": [
+        "079CBF",
+        "079BEA",
+        "02D59C",
+        "02DE86"
+      ]
+    },
+    {
+      "base": "Rotor direct page",
+      "offset": "+$0A",
+      "size": 1,
+      "meaning": "Local projectile selector $03. The scheduler doubles it for the $80:F8D8 word table.",
+      "refs": [
+        "079CD1",
+        "80DCB9",
+        "80DCBB"
+      ]
+    },
+    {
+      "base": "Rotor direct page",
+      "offset": "+$0E",
+      "size": 1,
+      "meaning": "Submission status. The scheduler clears bit 7 before logic. Prior bit 0 enables weapon testing. Current acceptance writes $81 even when the queue cannot append another address.",
+      "refs": [
+        "80DCB7",
+        "04CB82",
+        "02D658",
+        "02D65F",
+        "04EBC0"
+      ]
+    },
+    {
+      "base": "Rotor direct page",
+      "offset": "+$10",
+      "size": 1,
+      "meaning": "Baseline attributes saved on setup and restored during active and linked processing.",
+      "refs": [
+        "04EB4E",
+        "04EB95",
+        "02DEB2"
+      ]
+    },
+    {
+      "base": "Rotor direct page",
+      "offset": "+$11",
+      "size": 1,
+      "meaning": "Working attributes inherited from the body. Positive ordinary contact clears mask $0E.",
+      "refs": [
+        "079CE7",
+        "04EB97",
+        "04EBBA",
+        "02DE55"
+      ]
+    },
+    {
+      "base": "Rotor direct page",
+      "offset": "+$12",
+      "size": 1,
+      "meaning": "Queue word-table byte offset six. The corresponding queue stores direct-page addresses at $0800.",
+      "refs": [
+        "04EB3C",
+        "02D663",
+        "02D6DA"
+      ]
+    },
+    {
+      "base": "Rotor direct page",
+      "offset": "+$16",
+      "size": 1,
+      "meaning": "Selector copied from the owner and forwarded to allocated fragments.",
+      "refs": [
+        "079CE2",
+        "02D9D8"
+      ]
+    },
+    {
+      "base": "Rotor direct page",
+      "offset": "+$18",
+      "size": 1,
+      "meaning": "Additional inherited byte copied to fragments. Its full meaning is open.",
+      "refs": [
+        "079CEC",
+        "02D9DD"
+      ]
+    },
+    {
+      "base": "Rotor direct page",
+      "offset": "+$1A",
+      "size": 6,
+      "meaning": "Three motion words at +$1A, +$1C and +$1E cleared together during setup. Body synchronization supplies position.",
+      "refs": [
+        "04EB5A",
+        "04EB5C",
+        "04EB5E"
+      ]
+    },
+    {
+      "base": "Rotor direct page",
+      "offset": "+$20",
+      "size": 2,
+      "meaning": "Collision descriptor word $D14D. Under DB=$06 the leading four bytes correspond to offsets zero and -12 and half extents 12 and 4, consistent with the managed hitbox.",
+      "refs": [
+        "04EB60",
+        "04EB63",
+        "04CC5D"
+      ]
+    },
+    {
+      "base": "Rotor direct page",
+      "offset": "+$22",
+      "size": 4,
+      "meaning": "X and Y integer snapshots written on ordinary dispatch. The alternate controller path enters after these stores.",
+      "refs": [
+        "80DCAD",
+        "80DCB1",
+        "80DC89"
+      ]
+    },
+    {
+      "base": "Rotor direct page",
+      "offset": "+$26",
+      "size": 1,
+      "meaning": "Contact damage cleared on setup.",
+      "refs": [
+        "04EB42"
+      ]
+    },
+    {
+      "base": "Rotor direct page",
+      "offset": "+$27",
+      "size": 1,
+      "meaning": "Twelve starting HP. The ordinary resolver marks bit 7 and the next scan clears it. Shared attack handling can test bit 6 separately.",
+      "refs": [
+        "04EB40",
+        "04CB7A",
+        "04CF44",
+        "04CF5C",
+        "04CFA1",
+        "02DE12"
+      ]
+    },
+    {
+      "base": "Rotor direct page",
+      "offset": "+$28",
+      "size": 1,
+      "meaning": "Receiver row index three. The bank $06 word at $E4A5 + twice the index stores a relative displacement.",
+      "refs": [
+        "02D8FC",
+        "04EB46",
+        "04CEEC",
+        "04CEF3"
+      ]
+    },
+    {
+      "base": "Rotor direct page",
+      "offset": "+$2F",
+      "size": 1,
+      "meaning": "One suppresses weapon ID $12 without preventing a scan of later weapon slots.",
+      "refs": [
+        "04EB4A",
+        "04CB9C",
+        "04CB9E"
+      ]
+    },
+    {
+      "base": "Rotor direct page",
+      "offset": "+$30",
+      "size": 1,
+      "meaning": "Byte count. A nonzero value blocks ordinary weapon contact. Mode six and selector $10 use a predecrement zero test. The ordinary shared mode $0A path instead tests the sign.",
+      "refs": [
+        "04EB50",
+        "04EB74",
+        "04CB7E",
+        "04CF91",
+        "02DE16",
+        "02DE3B"
+      ]
+    },
+    {
+      "base": "Rotor direct page",
+      "offset": "+$33",
+      "size": 2,
+      "meaning": "Union. Mode six reads the low byte as action flags. The ordinary attack service may subtract a byte. The $82 response writes a full weapon address here.",
+      "refs": [
+        "04EB70",
+        "02DB3F",
+        "02DE21",
+        "04D028",
+        "02DE69"
+      ]
+    },
+    {
+      "base": "Rotor direct page",
+      "offset": "+$3E",
+      "size": 2,
+      "meaning": "Owner direct-page address. Both checks inspect only the linked +$01 byte for equality with four.",
+      "refs": [
+        "079CC8",
+        "04EB85",
+        "04EB87",
+        "04EBA5",
+        "04EBA7"
+      ]
+    },
+    {
+      "base": "Earth Commander direct page",
+      "offset": "+$3C",
+      "size": 2,
+      "meaning": "Projectile direct-page address. Parent allocation failure skips this store. Later body routines dereference the word without revalidating the occupant.",
+      "refs": [
+        "079CB9",
+        "079CCB",
+        "079BE6",
+        "079C49"
+      ]
+    },
+    {
+      "base": "Earth Commander direct page",
+      "offset": "+$02",
+      "size": 1,
+      "meaning": "On observed rotor mode four, body substate four begins the falling phase.",
+      "refs": [
+        "079C4B",
+        "079C52"
+      ]
+    },
+    {
+      "base": "Linked weapon record",
+      "offset": "+$38",
+      "size": 2,
+      "meaning": "Back-link to the damage receiver for ordinary linked hits and the high-bit response.",
+      "refs": [
+        "04CF9A",
+        "04D02B"
+      ]
+    },
+    {
+      "base": "Low memory",
+      "offset": "$00EC",
+      "size": 1,
+      "meaning": "Queue length compared against 32 before appending another word.",
+      "refs": [
+        "02D6CE",
+        "02D6D3",
+        "02D6DF"
+      ]
+    },
+    {
+      "base": "Low memory",
+      "offset": "$0800",
+      "size": 64,
+      "meaning": "Thirty-two direct-page words indexed by twice the count. A full queue bypasses this write.",
+      "refs": [
+        "02D6D5",
+        "02D6DA"
+      ]
+    },
+    {
+      "base": "Low memory",
+      "offset": "$0A0B",
+      "size": 1,
+      "meaning": "Current selector used by the linked service. Values $10 and $04 choose distinct processing branches.",
+      "refs": [
+        "02DE07",
+        "02DE0C",
+        "02DE10"
+      ]
+    },
+    {
+      "base": "Long WRAM",
+      "offset": "$7FCFE0",
+      "size": 1,
+      "meaning": "Shared gate cleared on this entry. A nonzero value bypasses submission and broad culling in the common tail.",
+      "refs": [
+        "02DDF8",
+        "02DE8A"
+      ]
+    }
+  ],
+  "pointers": [
+    {
+      "at": "80F8DE",
+      "width": 2,
+      "target": "80F948",
+      "use": "80DCBD",
+      "meaning": "Projectile ID $03 selects the fourth bank-$80 word in the $F8D8 table.",
+      "bank": "80"
+    },
+    {
+      "at": "079965",
+      "width": 2,
+      "target": "079971",
+      "use": "079961",
+      "meaning": "Body offset zero initializes the record and requests its rotor.",
+      "bank": "07"
+    },
+    {
+      "at": "07996F",
+      "width": 2,
+      "target": "0799C6",
+      "use": "079961",
+      "meaning": "Body offset ten still synchronizes the rotor.",
+      "bank": "07"
+    },
+    {
+      "at": "04EB2E",
+      "width": 2,
+      "target": "04EB3A",
+      "use": "04EB2A",
+      "meaning": "Offset $00. Initialize.",
+      "bank": "04"
+    },
+    {
+      "at": "04EB30",
+      "width": 2,
+      "target": "04EB95",
+      "use": "04EB2A",
+      "meaning": "Offset $02. Active update.",
+      "bank": "04"
+    },
+    {
+      "at": "04EB32",
+      "width": 2,
+      "target": "04EBD2",
+      "use": "04EB2A",
+      "meaning": "Offset $04. Retire, optionally with effects.",
+      "bank": "04"
+    },
+    {
+      "at": "04EB34",
+      "width": 2,
+      "target": "04EB70",
+      "use": "04EB2A",
+      "meaning": "Offset $06. Conditional special processing.",
+      "bank": "04"
+    },
+    {
+      "at": "04EB36",
+      "width": 2,
+      "target": "04EB7D",
+      "use": "04EB2A",
+      "meaning": "Offset $08. Resume ordinary processing.",
+      "bank": "04"
+    },
+    {
+      "at": "04EB38",
+      "width": 2,
+      "target": "04EB83",
+      "use": "04EB2A",
+      "meaning": "Offset $0A. Owner check and linked attack.",
+      "bank": "04"
+    },
+    {
+      "at": "02D672",
+      "width": 2,
+      "target": "02D6CE",
+      "use": "02D669",
+      "meaning": "Queue offset six selects the fourth entry in bank $02.",
+      "bank": "02"
+    },
+    {
+      "at": "04CFE6",
+      "width": 2,
+      "target": "04D00E",
+      "use": "04CF19",
+      "meaning": "Response $82 becomes offset $02 after removing the high bit. This selects the linked weapon action in bank $04.",
+      "bank": "04"
+    },
+    {
+      "at": "02DB6C",
+      "width": 2,
+      "target": "02DB76",
+      "use": "02DB50",
+      "meaning": "Offset $00. Action one uses a nested dispatch.",
+      "bank": "02"
+    },
+    {
+      "at": "02DB6E",
+      "width": 2,
+      "target": "02DC83",
+      "use": "02DB50",
+      "meaning": "Offset $02. Action two.",
+      "bank": "02"
+    },
+    {
+      "at": "02DB70",
+      "width": 2,
+      "target": "02DD0A",
+      "use": "02DB50",
+      "meaning": "Offset $04. Action three.",
+      "bank": "02"
+    },
+    {
+      "at": "02DB72",
+      "width": 2,
+      "target": "02DD20",
+      "use": "02DB50",
+      "meaning": "Offset $06. Action four.",
+      "bank": "02"
+    },
+    {
+      "at": "02DB74",
+      "width": 2,
+      "target": "02DD4F",
+      "use": "02DB50",
+      "meaning": "Offset $08. Action five.",
+      "bank": "02"
+    },
+    {
+      "at": "80DC66",
+      "width": 2,
+      "target": "80DCA9",
+      "use": "80DC65",
+      "meaning": "Ordinary projectile dispatch with snapshots.",
+      "bank": "80"
+    },
+    {
+      "at": "80DC8A",
+      "width": 2,
+      "target": "80DCB3",
+      "use": "80DC89",
+      "meaning": "Alternate entry bypasses the snapshots.",
+      "bank": "80"
+    },
+    {
+      "at": "80F949",
+      "width": 3,
+      "target": "04EB26",
+      "use": "80F948",
+      "meaning": "Enter the projectile $03 controller."
+    },
+    {
+      "at": "0799B0",
+      "width": 2,
+      "target": "079CB4",
+      "use": "0799AF",
+      "meaning": "Request a rotor from body setup.",
+      "bank": "07"
+    },
+    {
+      "at": "079CB6",
+      "width": 3,
+      "target": "02D8DE",
+      "use": "079CB5",
+      "meaning": "Allocate a projectile slot."
+    },
+    {
+      "at": "079A4E",
+      "width": 2,
+      "target": "079BE3",
+      "use": "079A4D",
+      "meaning": "Hover copy.",
+      "bank": "07"
+    },
+    {
+      "at": "079A51",
+      "width": 2,
+      "target": "079C44",
+      "use": "079A50",
+      "meaning": "Hover mode poll.",
+      "bank": "07"
+    },
+    {
+      "at": "079AE1",
+      "width": 2,
+      "target": "079BE3",
+      "use": "079AE0",
+      "meaning": "Sweep copy.",
+      "bank": "07"
+    },
+    {
+      "at": "079AE4",
+      "width": 2,
+      "target": "079C44",
+      "use": "079AE3",
+      "meaning": "Sweep mode poll.",
+      "bank": "07"
+    },
+    {
+      "at": "0799C7",
+      "width": 2,
+      "target": "079BE3",
+      "use": "0799C6",
+      "meaning": "Linked body copy.",
+      "bank": "07"
+    },
+    {
+      "at": "0799CA",
+      "width": 3,
+      "target": "02DDF6",
+      "use": "0799C9",
+      "meaning": "Body service."
+    },
+    {
+      "at": "079C69",
+      "width": 2,
+      "target": "079D04",
+      "use": "079C68",
+      "meaning": "Request rotating attacks after losing the rotor.",
+      "bank": "07"
+    },
+    {
+      "at": "04EB55",
+      "width": 3,
+      "target": "04B967",
+      "use": "04EB54",
+      "meaning": "Select the initial rotor control sequence."
+    },
+    {
+      "at": "04EB79",
+      "width": 3,
+      "target": "02DB3F",
+      "use": "04EB78",
+      "meaning": "Shared action dispatch."
+    },
+    {
+      "at": "04EB91",
+      "width": 3,
+      "target": "02DDF6",
+      "use": "04EB90",
+      "meaning": "Shared linked service."
+    },
+    {
+      "at": "04EB9A",
+      "width": 3,
+      "target": "04B94A",
+      "use": "04EB99",
+      "meaning": "Advance the control sequence."
+    },
+    {
+      "at": "04EB9E",
+      "width": 3,
+      "target": "02D58A",
+      "use": "04EB9D",
+      "meaning": "Check broad range."
+    },
+    {
+      "at": "04EBB1",
+      "width": 3,
+      "target": "04CB74",
+      "use": "04EBB0",
+      "meaning": "Scan weapons."
+    },
+    {
+      "at": "04EBBD",
+      "width": 3,
+      "target": "02D636",
+      "use": "04EBBC",
+      "meaning": "Attempt submission."
+    },
+    {
+      "at": "04EBE5",
+      "width": 3,
+      "target": "02D9C0",
+      "use": "04EBE4",
+      "meaning": "First fragment attempt."
+    },
+    {
+      "at": "04EBEB",
+      "width": 3,
+      "target": "02D9C0",
+      "use": "04EBEA",
+      "meaning": "Second fragment attempt."
+    },
+    {
+      "at": "04EBEF",
+      "width": 3,
+      "target": "04D6E0",
+      "use": "04EBEE",
+      "meaning": "Request the blast."
+    },
+    {
+      "at": "04EBF5",
+      "width": 3,
+      "target": "02D933",
+      "use": "04EBF4",
+      "meaning": "Release the projectile record."
+    },
+    {
+      "at": "04CBAB",
+      "width": 3,
+      "target": "04CC5C",
+      "use": "04CBAA",
+      "meaning": "Pairwise overlap service."
+    },
+    {
+      "at": "04CBB1",
+      "width": 2,
+      "target": "04CEDC",
+      "use": "04CBB0",
+      "meaning": "Resolve the first overlapping weapon.",
+      "bank": "04"
+    },
+    {
+      "at": "04CF20",
+      "width": 2,
+      "target": "04CFA3",
+      "use": "04CF1F",
+      "meaning": "Rejoin the contact result builder.",
+      "bank": "04"
+    },
+    {
+      "at": "02DE05",
+      "width": 2,
+      "target": "02DEA7",
+      "use": "02DE04",
+      "meaning": "Select attribute restoration by pool.",
+      "bank": "02"
+    },
+    {
+      "at": "02DE4A",
+      "width": 3,
+      "target": "04CB74",
+      "use": "02DE49",
+      "meaning": "Weapon check in selector $10."
+    },
+    {
+      "at": "02DE91",
+      "width": 3,
+      "target": "02D636",
+      "use": "02DE90",
+      "meaning": "Linked submission."
+    },
+    {
+      "at": "02DE95",
+      "width": 3,
+      "target": "02D58A",
+      "use": "02DE94",
+      "meaning": "Linked broad check."
+    },
+    {
+      "at": "02DB5A",
+      "width": 3,
+      "target": "02D636",
+      "use": "02DB59",
+      "meaning": "Optional action submission."
+    },
+    {
+      "at": "02DB5E",
+      "width": 3,
+      "target": "02D58A",
+      "use": "02DB5D",
+      "meaning": "Action range check."
+    },
+    {
+      "at": "02D9CE",
+      "width": 3,
+      "target": "02D859",
+      "use": "02D9CD",
+      "meaning": "Fragment allocation."
+    },
+    {
+      "at": "04D6B4",
+      "width": 3,
+      "target": "02D859",
+      "use": "04D6B3",
+      "meaning": "Blast allocation."
+    }
+  ],
+  "gaps": [
+    "C# checks owner lifetime and 64-pixel bounds before AdvanceStun. The ROM checks only the owner mode byte here and handles the wide window late in the shared service. The managed owner reference also avoids stale native slot links after allocation failure or reuse.",
+    "The managed drill countdown represents one recovery path. The receiver row also routes column $08 into a linked attack with no immediate HP subtraction. The external producers of modes $06 and $08, the individual $02:DB6C actions and the lifetime of linked attack slots remain open.",
+    "The queue count check is local. Whether the queue fills, how the two scheduler paths alternate in a particular room, which weapon records overlap and whether each allocation succeeds need runtime traces. No gameplay parity or full collision geometry proof is claimed."
+  ]
+}

@@ -1,0 +1,1658 @@
+{
+  "title": "Installer selector calls, lock countdown and the bank-$2A return paths",
+  "summary": "The bridge at $2A:CAEF selects a control sequence immediately via $08:C690. Its neighbor at $2A:CAF4 instead advances the current record via $08:C673. Four JSR sites and one JMP site target $CAEF. All five present byte A and indexes with D on the Installer record. Selector zero is used for setup and resets. Action $0C tail-jumps with selector one. The locking step checks the previous marker before advancing, so ten advance calls load the marked record and the eleventh follow-up consumes it. InstallerMotion implements this boundary explicitly. Selection returns low A=$80, X=$0E and Y=$02 for group $5A. A tick with time remaining preserves the three incoming byte registers. An expired tick returns A=$80 and Y=2 without using X. Both paths restore DB and the caller's flags.",
+  "sources": [
+    "docs/parity/native-code/x2/x2-actor-installer.md",
+    "docs/parity/native-code/x2/x2-service-08c690.md",
+    "docs/parity/native-code/x2/x2-boot-scheduler.md",
+    "XSharp.Enemies.X2/Enemies/Functional/Installer.cs",
+    "XSharp.Enemies.X2/Enemies/Functional/InstallerMotion.cs",
+    "XSharp.Tests/X2InstallerReviewTests.cs"
+  ],
+  "fields": [
+    {
+      "base": "Installer slot at D",
+      "offset": "+$01",
+      "size": 1,
+      "meaning": "Even lifetime offset. Two distinct dispatch tables select setup, active and terminal roles.",
+      "refs": [
+        "2AC80E",
+        "2AC9C3",
+        "00DA24",
+        "2ACABB"
+      ]
+    },
+    {
+      "base": "Installer slot at D",
+      "offset": "+$02",
+      "size": 1,
+      "meaning": "Unscaled even action. Positive route commands select movement. Completion internally sets $0A or $0C.",
+      "refs": [
+        "2AC894",
+        "2ACA35",
+        "2ACAE3",
+        "2ACAEA"
+      ]
+    },
+    {
+      "base": "Installer slot at D",
+      "offset": "+$03",
+      "size": 1,
+      "meaning": "Action step separates first-call selection from subsequent marker tests.",
+      "refs": [
+        "2AC99B",
+        "2AC99F",
+        "2ACAEC"
+      ]
+    },
+    {
+      "base": "Installer slot at D",
+      "offset": "+$0A",
+      "size": 1,
+      "meaning": "Type 3 ID $39. The initializer subtracts one before doubling for the group lookup.",
+      "refs": [
+        "00DA2A",
+        "00DA2C",
+        "00DA2D",
+        "2ACB04"
+      ]
+    },
+    {
+      "base": "Installer slot at D",
+      "offset": "+$0B",
+      "size": 1,
+      "meaning": "Bit 7 selects installed role, lower bits select the ordinary route for a moving body. This byte never becomes the control selector.",
+      "refs": [
+        "2AC807",
+        "2AC832",
+        "2AC8F0",
+        "2ACB09"
+      ]
+    },
+    {
+      "base": "Installer slot at D",
+      "offset": "+$0E",
+      "size": 1,
+      "meaning": "Previous camera status after dispatch clears bit 7. A zero skips the optional service while still selecting the lock sequence.",
+      "refs": [
+        "80D21F",
+        "2AC9A1",
+        "2AC9A3"
+      ]
+    },
+    {
+      "base": "Installer slot at D",
+      "offset": "+$0F",
+      "size": 1,
+      "meaning": "Complete control flags. Bit 7 is inspected before the next tick. It also selects relative continuation in the generic tick helper.",
+      "refs": [
+        "08C6CD",
+        "08C686",
+        "2AC903",
+        "2AC9B0"
+      ]
+    },
+    {
+      "base": "Installer slot at D",
+      "offset": "+$13",
+      "size": 1,
+      "meaning": "Remaining eligible advances until the next record. Eight for selector zero, two for each checked lock record.",
+      "refs": [
+        "08C6C7",
+        "08C677",
+        "08C679"
+      ]
+    },
+    {
+      "base": "Installer slot at D",
+      "offset": "+$14",
+      "size": 2,
+      "meaning": "Selector group base, then current three-byte record address in bank $2F. Temporarily holds a continuation word's address during a redirect.",
+      "refs": [
+        "08C6A9",
+        "08C6BD",
+        "08C6C1",
+        "08C681",
+        "08C68A",
+        "08C68C"
+      ]
+    },
+    {
+      "base": "Installer slot at D",
+      "offset": "+$16",
+      "size": 1,
+      "meaning": "Group $5A inherited from the common actor initializer on both roles. Indexed at three times the zero-extended byte.",
+      "refs": [
+        "00DA32",
+        "08C697",
+        "08C6A4"
+      ]
+    },
+    {
+      "base": "Installer slot at D",
+      "offset": "+$17",
+      "size": 1,
+      "meaning": "Output control byte with bit 7 forced. Its value does not determine when the lock ends.",
+      "refs": [
+        "08C6D2",
+        "08C6D6"
+      ]
+    },
+    {
+      "base": "Installer slot at D",
+      "offset": "+$27",
+      "size": 1,
+      "meaning": "Health initialized once for the body. A newly allocated receiver inherits the remaining value.",
+      "refs": [
+        "2AC825",
+        "2ACB10",
+        "2ACB12"
+      ]
+    },
+    {
+      "base": "Installer slot at D",
+      "offset": "+$33",
+      "size": 2,
+      "meaning": "Current movement target. Crossing directions differ on equality.",
+      "refs": [
+        "2ACA3E",
+        "2AC928",
+        "2AC94E",
+        "2AC976"
+      ]
+    },
+    {
+      "base": "Installer slot at D",
+      "offset": "+$35",
+      "size": 1,
+      "meaning": "Independent pause countdown, initialized to eight. The control timer is decremented separately.",
+      "refs": [
+        "2AC98E",
+        "2AC991",
+        "2AC993"
+      ]
+    },
+    {
+      "base": "Installer slot at D",
+      "offset": "+$36",
+      "size": 1,
+      "meaning": "Breakable flag controls receiver allocation when the lock marker is consumed.",
+      "refs": [
+        "2AC821",
+        "2AC848",
+        "2ACA4B",
+        "2ACAB2"
+      ]
+    },
+    {
+      "base": "Installer slot at D",
+      "offset": "+$37",
+      "size": 2,
+      "meaning": "Offset relative to $06:D182. The lock marker resumes the stream at the delimiter previously inspected by $2A:CAD8.",
+      "refs": [
+        "2AC85C",
+        "2ACAD6",
+        "2ACA2C",
+        "2ACA45",
+        "2ACAA7"
+      ]
+    },
+    {
+      "base": "Absolute scratch",
+      "offset": "$000C",
+      "size": 2,
+      "meaning": "Zero-extended group for the triple index.",
+      "refs": [
+        "08C69C",
+        "08C6A1"
+      ]
+    },
+    {
+      "base": "Absolute scratch",
+      "offset": "$000E",
+      "size": 2,
+      "meaning": "Temporary selector word. Its high byte is masked on reload.",
+      "refs": [
+        "08C694",
+        "08C6B5",
+        "08C6B8"
+      ]
+    },
+    {
+      "base": "ROM group directory",
+      "offset": "$2F:A10E",
+      "size": 3,
+      "meaning": "Group $5A points to $2F:CF4F. The word and bank byte are read separately.",
+      "refs": [
+        "08C6A5",
+        "08C6AD"
+      ]
+    },
+    {
+      "base": "Selector table",
+      "offset": "$2F:CF4F",
+      "size": 4,
+      "meaning": "First two 16-bit relative offsets, $000A and $000F, for the only two selectors used here.",
+      "refs": [
+        "08C6BD",
+        "08C6BF"
+      ]
+    },
+    {
+      "base": "Idle control",
+      "offset": "$2F:CF59",
+      "size": 5,
+      "meaning": "Single marked record followed by a relative displacement of -3 at $CF5C. An expiry reloads the same record.",
+      "refs": [
+        "08C686",
+        "08C68C",
+        "08C6C1"
+      ]
+    },
+    {
+      "base": "Lock control",
+      "offset": "$2F:CF5E",
+      "size": 20,
+      "meaning": "Five consecutive unmarked records, each duration two, then a marked record at $CF6D with its own -3 displacement at $CF70. Action $0C resets before the marked record expires.",
+      "refs": [
+        "08C677",
+        "08C683",
+        "08C6CD",
+        "2AC9B0",
+        "2AC9B6"
+      ]
+    }
+  ],
+  "gaps": [
+    "All ten native placements are stage 05 type 3 ID $39 with parameters 0..9. The 27 blocks contain 42 movement commands, all $02, $04 or $08. The extra $2A:C909 call is executable code behind action $0E, but no route command or local action write reviewed here selects $0E. Its execution during gameplay remains unconfirmed.",
+    "The StartLock branch in InstallerMotion initializes a managed counter. Locking advances through values 1..10 and hands off on 11, matching the marker boundary. X2InstallerReviewTests checks the first route's ten follow-ups and replacement call. This is source review and a static control-table walk. The tests were not run.",
+    "Installer.SyncBody disables automatic animation and exposes a phase-based frame. Its constant idle output does not establish matching raw countdowns or cursor words. The search in HunterBaseStudio's Mmx2Profile found no dedicated selector or Installer address symbol.",
+    "Installer.UpdateController creates host entities on replacement according to a general capacity check. The ROM only requests the additional actor for a breakable block and continues on pool exhaustion. Final installation uses host Installed state versus native moving-slot retirement. Timing under allocation pressure and offscreen transitions was not replayed."
+  ],
+  "id": "x2-shared-2acaef",
+  "game": "X2",
+  "pointers": [
+    {
+      "use": "80D225",
+      "at": "80FC00",
+      "width": 2,
+      "bank": "80",
+      "target": "80FD77",
+      "meaning": "Type 3 ID $39, word at $FB8E + $72."
+    },
+    {
+      "use": "2AC810",
+      "at": "2AC813",
+      "width": 2,
+      "bank": "2A",
+      "target": "2AC819",
+      "meaning": "Moving body lifetime zero."
+    },
+    {
+      "use": "2AC810",
+      "at": "2AC815",
+      "width": 2,
+      "bank": "2A",
+      "target": "2AC87B",
+      "meaning": "Moving body lifetime two."
+    },
+    {
+      "use": "2AC810",
+      "at": "2AC817",
+      "width": 2,
+      "bank": "2A",
+      "target": "2AC9BF",
+      "meaning": "Moving body retirement."
+    },
+    {
+      "use": "2AC9C5",
+      "at": "2AC9C8",
+      "width": 2,
+      "bank": "2A",
+      "target": "2AC9CE",
+      "meaning": "Receiver lifetime zero."
+    },
+    {
+      "use": "2AC9C5",
+      "at": "2AC9CA",
+      "width": 2,
+      "bank": "2A",
+      "target": "2AC9F0",
+      "meaning": "Receiver lifetime two."
+    },
+    {
+      "use": "2AC9C5",
+      "at": "2AC9CC",
+      "width": 2,
+      "bank": "2A",
+      "target": "2AC9BF",
+      "meaning": "Receiver retirement."
+    },
+    {
+      "use": "2AC896",
+      "at": "2AC8DC",
+      "width": 2,
+      "bank": "2A",
+      "target": "2AC8EC",
+      "meaning": "Action zero waits."
+    },
+    {
+      "use": "2AC896",
+      "at": "2AC8DE",
+      "width": 2,
+      "bank": "2A",
+      "target": "2AC912",
+      "meaning": "Action 2 moves right."
+    },
+    {
+      "use": "2AC896",
+      "at": "2AC8E0",
+      "width": 2,
+      "bank": "2A",
+      "target": "2AC938",
+      "meaning": "Action 4 moves left."
+    },
+    {
+      "use": "2AC896",
+      "at": "2AC8E2",
+      "width": 2,
+      "bank": "2A",
+      "target": "2AC95E",
+      "meaning": "Action 6 aliases the falling path."
+    },
+    {
+      "use": "2AC896",
+      "at": "2AC8E4",
+      "width": 2,
+      "bank": "2A",
+      "target": "2AC95E",
+      "meaning": "Action 8 falls."
+    },
+    {
+      "use": "2AC896",
+      "at": "2AC8E6",
+      "width": 2,
+      "bank": "2A",
+      "target": "2AC986",
+      "meaning": "Action $0A pauses."
+    },
+    {
+      "use": "2AC896",
+      "at": "2AC8E8",
+      "width": 2,
+      "bank": "2A",
+      "target": "2AC99B",
+      "meaning": "Action $0C locks."
+    },
+    {
+      "use": "2AC896",
+      "at": "2AC8EA",
+      "width": 2,
+      "bank": "2A",
+      "target": "2AC903",
+      "meaning": "Action $0E also checks the marker and can reset the selector."
+    },
+    {
+      "use": "00DA2F",
+      "at": "00DA30",
+      "width": 2,
+      "bank": "06",
+      "target": "06A34D",
+      "meaning": "Group table under DB=$06, stride two by ID minus one."
+    },
+    {
+      "use": "2AC837",
+      "at": "2AC838",
+      "width": 2,
+      "bank": "06",
+      "target": "06D182",
+      "meaning": "Route displacement table under DB=$06."
+    },
+    {
+      "use": "2AC8F5",
+      "at": "2AC8F6",
+      "width": 2,
+      "bank": "06",
+      "target": "06D16E",
+      "meaning": "Player X threshold table under DB=$06."
+    },
+    {
+      "use": "2ACA2E",
+      "at": "2ACA2F",
+      "width": 2,
+      "bank": "06",
+      "target": "06D182",
+      "meaning": "The current route control byte uses DB=$06."
+    },
+    {
+      "use": "2ACAD8",
+      "at": "2ACAD9",
+      "width": 2,
+      "bank": "06",
+      "target": "06D182",
+      "meaning": "Test the following command without consuming it."
+    },
+    {
+      "use": "2ACA3B",
+      "at": "2ACA3C",
+      "width": 2,
+      "bank": "06",
+      "target": "06D183",
+      "meaning": "Movement target follows its action byte."
+    },
+    {
+      "use": "2ACA88",
+      "at": "2ACA89",
+      "width": 2,
+      "bank": "06",
+      "target": "06D186",
+      "meaning": "First movement byte after the replacement coordinates."
+    },
+    {
+      "use": "2ACA9D",
+      "at": "2ACA9E",
+      "width": 2,
+      "bank": "06",
+      "target": "06D187",
+      "meaning": "First replacement target, two bytes."
+    },
+    {
+      "use": "2ACAEF",
+      "at": "2ACAF0",
+      "width": 3,
+      "bank": "08",
+      "target": "08C690",
+      "meaning": "JSL $08:C690 consumes the selector in low A and the group in D+$16. Its full operand is $90 $C6 $08."
+    },
+    {
+      "use": "2ACAF4",
+      "at": "2ACAF5",
+      "width": 3,
+      "bank": "08",
+      "target": "08C673",
+      "meaning": "JSL $08:C673 uses the existing duration, marker and cursor."
+    },
+    {
+      "use": "80D1CD",
+      "at": "80D1CE",
+      "width": 2,
+      "bank": "80",
+      "target": "80D211",
+      "meaning": "Only occupied slots reach the ordinary dispatcher."
+    },
+    {
+      "use": "80D1F1",
+      "at": "80D1F2",
+      "width": 2,
+      "bank": "80",
+      "target": "80D21B",
+      "meaning": "Enter the common ID path without the position copy."
+    },
+    {
+      "use": "80FD77",
+      "at": "80FD78",
+      "width": 3,
+      "bank": "2A",
+      "target": "2AC807",
+      "meaning": "Call the role selector with D at the current type 3 record."
+    },
+    {
+      "use": "2AC80B",
+      "at": "2AC80C",
+      "width": 2,
+      "bank": "2A",
+      "target": "2AC9C3",
+      "meaning": "Bit 7 selects the installed receiver. A successful receiver request stores $80."
+    },
+    {
+      "use": "2AC819",
+      "at": "2AC81A",
+      "width": 3,
+      "bank": "00",
+      "target": "00DA22",
+      "meaning": "Set active lifetime and group through the shared type 3 initializer."
+    },
+    {
+      "use": "2AC86E",
+      "at": "2AC86F",
+      "width": 3,
+      "bank": "2A",
+      "target": "2AA811",
+      "meaning": "Terrain service restores incoming D, DB and P."
+    },
+    {
+      "use": "2AC874",
+      "at": "2AC875",
+      "width": 2,
+      "bank": "2A",
+      "target": "2ACAEF",
+      "meaning": "A=0. The local JSR returns here to the next instruction after initializing the cursor."
+    },
+    {
+      "use": "2AC877",
+      "at": "2AC878",
+      "width": 3,
+      "bank": "00",
+      "target": "00D859",
+      "meaning": "Submit for the camera check without a tick."
+    },
+    {
+      "use": "2AC881",
+      "at": "2AC882",
+      "width": 2,
+      "bank": "2A",
+      "target": "2ACB5C",
+      "meaning": "Read carry from the integer X comparison."
+    },
+    {
+      "use": "2AC886",
+      "at": "2AC887",
+      "width": 3,
+      "bank": "00",
+      "target": "00DB5C",
+      "meaning": "At or beyond the exit, clear the slot."
+    },
+    {
+      "use": "2AC88C",
+      "at": "2AC88D",
+      "width": 3,
+      "bank": "08",
+      "target": "08CC7F",
+      "meaning": "An action JSR supplies the return frame for both local bridges."
+    },
+    {
+      "use": "2AC890",
+      "at": "2AC891",
+      "width": 3,
+      "bank": "08",
+      "target": "08D651",
+      "meaning": "Player contact precedes action selection."
+    },
+    {
+      "use": "2AC89D",
+      "at": "2AC89E",
+      "width": 3,
+      "bank": "08",
+      "target": "08D79A",
+      "meaning": "An action JSR supplies the return frame for both local bridges."
+    },
+    {
+      "use": "2AC8AB",
+      "at": "2AC8AC",
+      "width": 3,
+      "bank": "08",
+      "target": "08DFF5",
+      "meaning": "An action JSR supplies the return frame for both local bridges."
+    },
+    {
+      "use": "2AC8AF",
+      "at": "2AC8B0",
+      "width": 2,
+      "bank": "2A",
+      "target": "2ACB1E",
+      "meaning": "An action JSR supplies the return frame for both local bridges."
+    },
+    {
+      "use": "2AC8B2",
+      "at": "2AC8B3",
+      "width": 3,
+      "bank": "08",
+      "target": "08E0F0",
+      "meaning": "An action JSR supplies the return frame for both local bridges."
+    },
+    {
+      "use": "2AC8BB",
+      "at": "2AC8BC",
+      "width": 3,
+      "bank": "08",
+      "target": "08CD2E",
+      "meaning": "Normal continuation after action and weapon processing."
+    },
+    {
+      "use": "2AC8D4",
+      "at": "2AC8D5",
+      "width": 3,
+      "bank": "08",
+      "target": "08DBE4",
+      "meaning": "Normal continuation after action and weapon processing."
+    },
+    {
+      "use": "2AC8D8",
+      "at": "2AC8D9",
+      "width": 3,
+      "bank": "00",
+      "target": "00D859",
+      "meaning": "Camera handling is separate from the timer service."
+    },
+    {
+      "use": "2AC8FF",
+      "at": "2AC900",
+      "width": 2,
+      "bank": "2A",
+      "target": "2ACA2A",
+      "meaning": "Start the route only when player X is greater."
+    },
+    {
+      "use": "2AC909",
+      "at": "2AC90A",
+      "width": 2,
+      "bank": "2A",
+      "target": "2ACAEF",
+      "meaning": "A=0. JSR restores the initial sequence when the marker was already set."
+    },
+    {
+      "use": "2AC90C",
+      "at": "2AC90D",
+      "width": 2,
+      "bank": "2A",
+      "target": "2ACA2A",
+      "meaning": "After RTS, consume the next route control byte."
+    },
+    {
+      "use": "2AC90F",
+      "at": "2AC910",
+      "width": 2,
+      "bank": "2A",
+      "target": "2ACAF4",
+      "meaning": "JMP $CAF4, returning to $C899."
+    },
+    {
+      "use": "2AC9A7",
+      "at": "2AC9A8",
+      "width": 3,
+      "bank": "00",
+      "target": "00851E",
+      "meaning": "Action $0C first step."
+    },
+    {
+      "use": "2AC9AD",
+      "at": "2AC9AE",
+      "width": 2,
+      "bank": "2A",
+      "target": "2ACAEF",
+      "meaning": "Tail JMP $CAEF. There is no tick on this call. The final RTS resumes at $C899."
+    },
+    {
+      "use": "2AC9B6",
+      "at": "2AC9B7",
+      "width": 2,
+      "bank": "2A",
+      "target": "2ACAEF",
+      "meaning": "When negative, use A=0 to reset without advancing the marked record again."
+    },
+    {
+      "use": "2AC9B9",
+      "at": "2AC9BA",
+      "width": 2,
+      "bank": "2A",
+      "target": "2ACA2A",
+      "meaning": "Consume the delimiter on this same call, after the local RTS."
+    },
+    {
+      "use": "2AC9BC",
+      "at": "2AC9BD",
+      "width": 2,
+      "bank": "2A",
+      "target": "2ACAF4",
+      "meaning": "JMP $CAF4 advances only once and returns directly to $C899."
+    },
+    {
+      "use": "2AC9BF",
+      "at": "2AC9C0",
+      "width": 3,
+      "bank": "00",
+      "target": "00DB5C",
+      "meaning": "Clear both moving bodies and installed receivers through the same service."
+    },
+    {
+      "use": "2AC9CE",
+      "at": "2AC9CF",
+      "width": 3,
+      "bank": "00",
+      "target": "00DA22",
+      "meaning": "Set group $5A through the same common header."
+    },
+    {
+      "use": "2AC9E9",
+      "at": "2AC9EA",
+      "width": 2,
+      "bank": "2A",
+      "target": "2ACAEF",
+      "meaning": "Initialize selector zero and return to the following JML."
+    },
+    {
+      "use": "2AC9EC",
+      "at": "2AC9ED",
+      "width": 3,
+      "bank": "00",
+      "target": "00D859",
+      "meaning": "Perform the camera test. No countdown tick here."
+    },
+    {
+      "use": "2AC9F0",
+      "at": "2AC9F1",
+      "width": 2,
+      "bank": "2A",
+      "target": "2ACB5C",
+      "meaning": "Test player X without the moving role's ordinal exemption."
+    },
+    {
+      "use": "2AC9F5",
+      "at": "2AC9F6",
+      "width": 3,
+      "bank": "00",
+      "target": "00DB5C",
+      "meaning": "Release at or beyond $0E20."
+    },
+    {
+      "use": "2AC9F9",
+      "at": "2AC9FA",
+      "width": 3,
+      "bank": "08",
+      "target": "08D79A",
+      "meaning": "Check weapon contact."
+    },
+    {
+      "use": "2ACA15",
+      "at": "2ACA16",
+      "width": 3,
+      "bank": "2A",
+      "target": "2AA811",
+      "meaning": "Clear the installed terrain patch."
+    },
+    {
+      "use": "2ACA1B",
+      "at": "2ACA1C",
+      "width": 3,
+      "bank": "08",
+      "target": "08DFF5",
+      "meaning": "Receiver updates omit both control bridges."
+    },
+    {
+      "use": "2ACA1F",
+      "at": "2ACA20",
+      "width": 2,
+      "bank": "2A",
+      "target": "2ACB1E",
+      "meaning": "Receiver updates omit both control bridges."
+    },
+    {
+      "use": "2ACA22",
+      "at": "2ACA23",
+      "width": 3,
+      "bank": "08",
+      "target": "08E0F0",
+      "meaning": "Receiver updates omit both control bridges."
+    },
+    {
+      "use": "2ACA26",
+      "at": "2ACA27",
+      "width": 3,
+      "bank": "00",
+      "target": "00D859",
+      "meaning": "Go to the camera check without updating duration."
+    },
+    {
+      "use": "2AC922",
+      "at": "2AC923",
+      "width": 3,
+      "bank": "00",
+      "target": "00D9E3",
+      "meaning": "Integrate horizontal motion."
+    },
+    {
+      "use": "2AC930",
+      "at": "2AC931",
+      "width": 2,
+      "bank": "2A",
+      "target": "2ACAD2",
+      "meaning": "Overshoot clamps the integer coordinate and selects pause or lock without ticking."
+    },
+    {
+      "use": "2AC935",
+      "at": "2AC936",
+      "width": 2,
+      "bank": "2A",
+      "target": "2ACAF4",
+      "meaning": "Restore byte A and tail-jump to advance."
+    },
+    {
+      "use": "2AC948",
+      "at": "2AC949",
+      "width": 3,
+      "bank": "00",
+      "target": "00D9E3",
+      "meaning": "Leftward crossing."
+    },
+    {
+      "use": "2AC956",
+      "at": "2AC957",
+      "width": 2,
+      "bank": "2A",
+      "target": "2ACAD2",
+      "meaning": "Completion bypasses the tick."
+    },
+    {
+      "use": "2AC95B",
+      "at": "2AC95C",
+      "width": 2,
+      "bank": "2A",
+      "target": "2ACAF4",
+      "meaning": "Advance via the adjacent bridge."
+    },
+    {
+      "use": "2AC970",
+      "at": "2AC971",
+      "width": 3,
+      "bank": "00",
+      "target": "00D919",
+      "meaning": "Apply gravity, then advance position."
+    },
+    {
+      "use": "2AC97E",
+      "at": "2AC97F",
+      "width": 2,
+      "bank": "2A",
+      "target": "2ACAD2",
+      "meaning": "Overshoot clamps integer Y and bypasses the tick."
+    },
+    {
+      "use": "2AC983",
+      "at": "2AC984",
+      "width": 2,
+      "bank": "2A",
+      "target": "2ACAF4",
+      "meaning": "Advance once."
+    },
+    {
+      "use": "2AC995",
+      "at": "2AC996",
+      "width": 2,
+      "bank": "2A",
+      "target": "2ACA2A",
+      "meaning": "The eighth goes directly to the next command."
+    },
+    {
+      "use": "2AC998",
+      "at": "2AC999",
+      "width": 2,
+      "bank": "2A",
+      "target": "2ACAF4",
+      "meaning": "No change of selector."
+    },
+    {
+      "use": "2ACA50",
+      "at": "2ACA51",
+      "width": 2,
+      "bank": "2A",
+      "target": "2ACAF9",
+      "meaning": "The receiver call returns M8 X16 on both success and failure."
+    },
+    {
+      "use": "2ACA66",
+      "at": "2ACA67",
+      "width": 3,
+      "bank": "2A",
+      "target": "2AA811",
+      "meaning": "Issue the terrain operation even if allocation failed. PHP/PLP preserves M16 X16."
+    },
+    {
+      "use": "2ACAAD",
+      "at": "2ACAAE",
+      "width": 3,
+      "bank": "2A",
+      "target": "2AA811",
+      "meaning": "Run the next terrain operation. No extra tick or selection."
+    },
+    {
+      "use": "2ACAB6",
+      "at": "2ACAB7",
+      "width": 2,
+      "bank": "2A",
+      "target": "2ACAF9",
+      "meaning": "A full pool does not prevent retirement."
+    },
+    {
+      "use": "2ACACD",
+      "at": "2ACACE",
+      "width": 3,
+      "bank": "2A",
+      "target": "2AA811",
+      "meaning": "Run the final terrain operation."
+    },
+    {
+      "use": "2ACAF9",
+      "at": "2ACAFA",
+      "width": 3,
+      "bank": "00",
+      "target": "00DAE5",
+      "meaning": "Scan the type 3 pool. Both paths here use X16 before and after the allocation."
+    },
+    {
+      "use": "2ACB0C",
+      "at": "2ACB0D",
+      "width": 3,
+      "bank": "08",
+      "target": "08E2C9",
+      "meaning": "Create a separate breakable receiver."
+    },
+    {
+      "use": "2ACB17",
+      "at": "2ACB18",
+      "width": 3,
+      "bank": "08",
+      "target": "08E2D4",
+      "meaning": "Copy integer origin using M16 X16."
+    },
+    {
+      "use": "08C6A5",
+      "at": "2FA10E",
+      "width": 3,
+      "bank": "2F",
+      "target": "2FCF4F",
+      "meaning": "Three-byte group pointer. $08:C6A5 reads the word, $08:C6AD reads its bank."
+    },
+    {
+      "use": "08C6A5",
+      "at": "08C6A6",
+      "width": 3,
+      "bank": "2F",
+      "target": "2FA000",
+      "meaning": "Long indexed directory operand. X is three times the group."
+    },
+    {
+      "use": "08C6AD",
+      "at": "08C6AE",
+      "width": 3,
+      "bank": "2F",
+      "target": "2FA002",
+      "meaning": "Long indexed directory operand. X is three times the group."
+    }
+  ],
+  "blocks": [
+    {
+      "at": "2ACAEF",
+      "notes": {
+        "2ACAEF": "JSL $08:C690 consumes the selector in low A and the group in D+$16. Its full operand is $90 $C6 $08.",
+        "2ACAF3": "RTS after the inner RTL. JSR callers resume locally. The JMP caller reuses the action dispatcher's return to $2A:C899."
+      },
+      "m": 8,
+      "x": 8,
+      "role": "Shared bank-$2A selector bridge.",
+      "count": 2
+    },
+    {
+      "at": "2ACAF4",
+      "notes": {
+        "2ACAF4": "JSL $08:C673 uses the existing duration, marker and cursor.",
+        "2ACAF8": "RTS to the outstanding bank-local JSR. All six documented tick sites use JMP."
+      },
+      "m": 8,
+      "x": 8,
+      "role": "Adjacent one-tick bridge.",
+      "count": 2
+    },
+    {
+      "at": "08C690",
+      "notes": {
+        "08C690": "Save P, including carry and the M/X width bits.",
+        "08C691": "Save the original data bank.",
+        "08C694": "Write word A to absolute scratch. Only its low byte selects the sequence.",
+        "08C699": "Isolate the group from the adjacent byte.",
+        "08C69C": "Store a zero-extended copy for multiplication by three.",
+        "08C6A4": "Group $5A gives X=$010E, truncated to $0E by the loader.",
+        "08C6A5": "Read group base $CF4F from $2F:A10E.",
+        "08C6AD": "Read the same entry's bank byte at $2F:A110.",
+        "08C6B2": "Use DB=$2F for the indirect reads.",
+        "08C6B8": "Discard the hidden accumulator byte from entry.",
+        "08C6BB": "Double the selector. A zero-extended byte shifted once guarantees carry clear.",
+        "08C6BD": "Offsets $000A and $000F at $2F:CF4F and $2F:CF51 select records $CF59 and $CF5E.",
+        "08C6BF": "Add base modulo 65536. TAY and LDA preserve the clear carry."
+      },
+      "m": 8,
+      "x": 8,
+      "role": "Select a control record using the caller's D.",
+      "count": 24
+    },
+    {
+      "at": "08C673",
+      "notes": {
+        "08C673": "Save P and then DB.",
+        "08C677": "Decrement +$13 as a byte. An initial zero would wrap to $FF.",
+        "08C679": "Leave the record intact unless the decrement reached zero.",
+        "08C67E": "Expiry always uses bank $2F.",
+        "08C67F": "Set word A and clear carry for the three-byte stride.",
+        "08C683": "Advance past the current record.",
+        "08C686": "Load the old flags byte using Y8.",
+        "08C688": "A clear sign bit takes the next record directly.",
+        "08C68A": "For a marker, take the address of the following displacement word.",
+        "08C68C": "Add the displacement relative to its own address. Carry from +3 is clear for these paths.",
+        "08C68E": "Load the resulting record now."
+      },
+      "m": 8,
+      "x": 8,
+      "role": "Tick variant with the same return convention.",
+      "count": 16
+    },
+    {
+      "at": "08C6C1",
+      "notes": {
+        "08C6C1": "Record cursor in the active bank. The tick path arrives with X8 and selection with X16.",
+        "08C6C3": "Switch to byte A and indexes, truncating the high bytes of X and Y.",
+        "08C6C7": "Reload the duration at +$13.",
+        "08C6CD": "Copy the record flags to +$0F for tests on later calls.",
+        "08C6D2": "Copy the third control byte.",
+        "08C6D6": "Force its high bit. The original P is restored afterward.",
+        "08C6D8": "Restore DB, also the early exit for a nonexpired tick.",
+        "08C6D9": "Restore the caller's status including N, Z, V, C, M and X.",
+        "08C6D4": "Low A ends at $80, Y at two. TSB modifies the actor byte rather than A."
+      },
+      "m": 16,
+      "x": 16,
+      "role": "Common loader and status restoration.",
+      "count": 14
+    },
+    {
+      "at": "08C6DA",
+      "notes": {
+        "08C6DA": "Return to $2A:CAF3 or $2A:CAF8 in M8 X8. No contact or completion status is returned in carry."
+      },
+      "m": 8,
+      "x": 8,
+      "role": "Inner long return.",
+      "count": 1
+    },
+    {
+      "at": "80D1C1",
+      "notes": {
+        "80D1C3": "Start at $0D18.",
+        "80D1C7": "SEP #$30 ensures byte registers before ID dispatch.",
+        "80D1CD": "Only occupied slots reach the ordinary dispatcher.",
+        "80D1DB": "Fifteen slots spaced by $40, ending before $10D8."
+      },
+      "m": 8,
+      "x": 8,
+      "role": "Type 3 ordinary object traversal.",
+      "count": 16
+    },
+    {
+      "at": "80D1E3",
+      "notes": {
+        "80D1E9": "Use the same M8 X8 convention.",
+        "80D1EF": "Only negative occupancy can enter logic here.",
+        "80D1F1": "Enter the common ID path without the position copy."
+      },
+      "m": 8,
+      "x": 8,
+      "role": "Restricted traversal width evidence.",
+      "count": 9
+    },
+    {
+      "at": "80D211",
+      "notes": {
+        "80D21B": "Restore byte A after position copying. X remains byte.",
+        "80D21F": "Clear bit 7 of +$0E.",
+        "80D221": "ID $39 is doubled to $72.",
+        "80D225": "The table beginning at $80:FB8E is indexed in program bank $80."
+      },
+      "m": 8,
+      "x": 8,
+      "role": "Dispatch by actor ID.",
+      "count": 12
+    },
+    {
+      "at": "80FD77",
+      "notes": {
+        "80FD77": "Call the role selector with D at the current type 3 record.",
+        "80FD7B": "Return to the scan."
+      },
+      "m": 8,
+      "x": 8,
+      "role": "Actor bridge.",
+      "count": 2
+    },
+    {
+      "at": "2AC807",
+      "notes": {
+        "2AC809": "A nonnegative placement byte selects the moving body.",
+        "2AC80B": "Bit 7 selects the installed receiver. A successful receiver request stores $80."
+      },
+      "m": 8,
+      "x": 8,
+      "role": "Choose moving or installed role.",
+      "count": 3
+    },
+    {
+      "at": "2AC80E",
+      "notes": {
+        "2AC810": "Use unscaled even offsets 0, 2 and 4."
+      },
+      "m": 8,
+      "x": 8,
+      "role": "Moving role lifetime.",
+      "count": 2
+    },
+    {
+      "at": "2AC819",
+      "notes": {
+        "2AC819": "Set active lifetime and group through the shared type 3 initializer.",
+        "2AC825": "Start this route with 20 HP.",
+        "2AC832": "Low seven parameter bits are route ordinals.",
+        "2AC837": "Read a displacement from $06:D182 plus twice the ordinal.",
+        "2AC83B": "Reuse the base plus that displacement to obtain the starting coordinates.",
+        "2AC846": "A set Y sign bit marks the initial block breakable.",
+        "2AC85C": "Save the cursor after both coordinate words.",
+        "2AC85E": "Both widths now byte.",
+        "2AC862": "Only a breakable body changes the attribute bits here.",
+        "2AC86E": "Terrain service restores incoming D, DB and P.",
+        "2AC874": "A=0. The local JSR returns here to the next instruction after initializing the cursor.",
+        "2AC877": "Submit for the camera check without a tick."
+      },
+      "m": 8,
+      "x": 8,
+      "role": "Moving body's initial selector-zero call.",
+      "count": 43
+    },
+    {
+      "at": "00DA22",
+      "notes": {
+        "00DA24": "Set lifetime two.",
+        "00DA2D": "Byte X becomes twice (ID - 1). For $39 the offset is $70.",
+        "00DA2F": "Under normal stage DB=$06, $06:A3BD gives group $5A.",
+        "00DA32": "Save the group at +$16.",
+        "00DA37": "The next table byte indexes separate WRAM arrays.",
+        "00DA44": "Clear the local status field.",
+        "00DA48": "Clear motion words while leaving health at +$27 alone.",
+        "00DA4E": "Return with byte A. Indexes stayed byte."
+      },
+      "m": 8,
+      "x": 8,
+      "role": "Common type 3 initializer establishes the selector group.",
+      "count": 23
+    },
+    {
+      "at": "2AC87B",
+      "notes": {
+        "2AC87F": "Ordinals seven or greater bypass the early exit test.",
+        "2AC881": "Read carry from the integer X comparison.",
+        "2AC884": "Carry clear permits the action.",
+        "2AC886": "At or beyond the exit, clear the slot."
+      },
+      "m": 8,
+      "x": 8,
+      "role": "Moving role precondition before the action dispatcher.",
+      "count": 6
+    },
+    {
+      "at": "2AC88A",
+      "notes": {
+        "2AC890": "Player contact precedes action selection.",
+        "2AC896": "Dispatch even action offsets in byte X. A tail JMP inside an action still returns to $C899.",
+        "2AC899": "Read the post-action breakable flag. No branch depends on the selector helper's register results.",
+        "2AC89B": "Solid body skips weapon processing.",
+        "2AC8A3": "Only a negative hit result follows the destruction path.",
+        "2AC8A7": "Select retirement on a lethal result."
+      },
+      "m": 8,
+      "x": 8,
+      "role": "An action JSR supplies the return frame for both local bridges.",
+      "count": 16
+    },
+    {
+      "at": "2AC8B6",
+      "notes": {
+        "2AC8B9": "Conditional correction from contact bit zero.",
+        "2AC8C1": "Action zero skips the damage check.",
+        "2AC8CD": "Only a masked value of three triggers the player damage call.",
+        "2AC8D8": "Camera handling is separate from the timer service."
+      },
+      "m": 8,
+      "x": 8,
+      "role": "Normal continuation after action and weapon processing.",
+      "count": 15
+    },
+    {
+      "at": "2AC8EC",
+      "notes": {
+        "2AC8F5": "Load the threshold with the doubled seven-bit ordinal.",
+        "2AC8FD": "Equality keeps waiting. The intervening SEP preserves carry.",
+        "2AC8FF": "Start the route only when player X is greater."
+      },
+      "m": 8,
+      "x": 8,
+      "role": "Action zero waits for the ordinal threshold.",
+      "count": 10
+    },
+    {
+      "at": "2AC902",
+      "notes": {
+        "2AC902": "No countdown is advanced here."
+      },
+      "m": 8,
+      "x": 8,
+      "role": "Wait return.",
+      "count": 1
+    },
+    {
+      "at": "2AC903",
+      "notes": {
+        "2AC905": "When bit 7 of +$0F is clear, jump to the tick bridge.",
+        "2AC909": "A=0. JSR restores the initial sequence when the marker was already set.",
+        "2AC90C": "After RTS, consume the next route control byte."
+      },
+      "m": 8,
+      "x": 8,
+      "role": "Action $0E provides the fifth selector site.",
+      "count": 5
+    },
+    {
+      "at": "2AC90F",
+      "notes": {
+        "2AC90F": "JMP $CAF4, returning to $C899."
+      },
+      "m": 8,
+      "x": 8,
+      "role": "Action $0E tick path.",
+      "count": 1
+    },
+    {
+      "at": "2AC99B",
+      "notes": {
+        "2AC99D": "Nonzero step skips selection and tests the prior marker.",
+        "2AC99F": "Advance +$03 only once.",
+        "2AC9A3": "Zero admission skips an optional service, still entering the same selector path.",
+        "2AC9AB": "Load selector one regardless of the optional call.",
+        "2AC9AD": "Tail JMP $CAEF. There is no tick on this call. The final RTS resumes at $C899."
+      },
+      "m": 8,
+      "x": 8,
+      "role": "Action $0C first step.",
+      "count": 9
+    },
+    {
+      "at": "2AC9B0",
+      "notes": {
+        "2AC9B2": "Test the current marker before decrement. Ten consecutive nonnegative tests advance the five unmarked records.",
+        "2AC9B6": "When negative, use A=0 to reset without advancing the marked record again.",
+        "2AC9B9": "Consume the delimiter on this same call, after the local RTS."
+      },
+      "m": 8,
+      "x": 8,
+      "role": "Action $0C subsequent steps.",
+      "count": 5
+    },
+    {
+      "at": "2AC9BC",
+      "notes": {
+        "2AC9BC": "JMP $CAF4 advances only once and returns directly to $C899."
+      },
+      "m": 8,
+      "x": 8,
+      "role": "Lock tick path.",
+      "count": 1
+    },
+    {
+      "at": "2AC9BF",
+      "notes": {
+        "2AC9BF": "Clear both moving bodies and installed receivers through the same service."
+      },
+      "m": 8,
+      "x": 8,
+      "role": "Shared terminal lifetime.",
+      "count": 1
+    },
+    {
+      "at": "2AC9C3",
+      "notes": {
+        "2AC9C5": "Separate lifetime table, same even offsets."
+      },
+      "m": 8,
+      "x": 8,
+      "role": "Installed role dispatch.",
+      "count": 2
+    },
+    {
+      "at": "2AC9CE",
+      "notes": {
+        "2AC9CE": "Set group $5A through the same common header.",
+        "2AC9E5": "Restore byte A. X stayed byte.",
+        "2AC9E9": "Initialize selector zero and return to the following JML.",
+        "2AC9EC": "Perform the camera test. No countdown tick here."
+      },
+      "m": 8,
+      "x": 8,
+      "role": "Installed receiver's selector-zero call.",
+      "count": 14
+    },
+    {
+      "at": "2AC9F0",
+      "notes": {
+        "2AC9F0": "Test player X without the moving role's ordinal exemption.",
+        "2AC9F5": "Release at or beyond $0E20."
+      },
+      "m": 8,
+      "x": 8,
+      "role": "Receiver exit check.",
+      "count": 3
+    },
+    {
+      "at": "2AC9F9",
+      "notes": {
+        "2AC9F9": "Check weapon contact.",
+        "2AC9FF": "Negative result selects destruction. Zero and positive results just go to the camera helper.",
+        "2ACA03": "Mark lifetime four.",
+        "2ACA15": "Clear the installed terrain patch."
+      },
+      "m": 8,
+      "x": 8,
+      "role": "Receiver updates omit both control bridges.",
+      "count": 17
+    },
+    {
+      "at": "2ACA26",
+      "notes": {
+        "2ACA26": "Go to the camera check without updating duration."
+      },
+      "m": 8,
+      "x": 8,
+      "role": "Receiver survives.",
+      "count": 1
+    },
+    {
+      "at": "2ACB5C",
+      "notes": {
+        "2ACB61": "Carry set exactly when player X is at least $0E20.",
+        "2ACB64": "SEP #$20 preserves the comparison's carry."
+      },
+      "m": 8,
+      "x": 8,
+      "role": "Shared exit predicate.",
+      "count": 5
+    },
+    {
+      "at": "2AC912",
+      "notes": {
+        "2AC914": "Only an existing step integrates motion.",
+        "2AC91D": "Set +$0280 in 8.8 units. No tick on setup."
+      },
+      "m": 8,
+      "x": 8,
+      "role": "Rightward setup.",
+      "count": 8
+    },
+    {
+      "at": "2AC922",
+      "notes": {
+        "2AC922": "Integrate horizontal motion.",
+        "2AC92C": "While target >= integer X, including equality, proceed to an ordinary tick.",
+        "2AC930": "Overshoot clamps the integer coordinate and selects pause or lock without ticking."
+      },
+      "m": 8,
+      "x": 8,
+      "role": "Rightward crossing.",
+      "count": 7
+    },
+    {
+      "at": "2AC933",
+      "notes": {
+        "2AC935": "Restore byte A and tail-jump to advance."
+      },
+      "m": 16,
+      "x": 8,
+      "role": "Rightward continuation.",
+      "count": 2
+    },
+    {
+      "at": "2AC938",
+      "notes": {
+        "2AC93A": "An existing step branches to motion.",
+        "2AC943": "Signed velocity -$0280. No tick on setup."
+      },
+      "m": 8,
+      "x": 8,
+      "role": "Leftward setup.",
+      "count": 8
+    },
+    {
+      "at": "2AC948",
+      "notes": {
+        "2AC952": "Target < X continues motion. Reaching equality already completes the leg.",
+        "2AC956": "Completion bypasses the tick."
+      },
+      "m": 8,
+      "x": 8,
+      "role": "Leftward crossing.",
+      "count": 7
+    },
+    {
+      "at": "2AC959",
+      "notes": {
+        "2AC95B": "Advance via the adjacent bridge."
+      },
+      "m": 16,
+      "x": 8,
+      "role": "Leftward continuation.",
+      "count": 2
+    },
+    {
+      "at": "2AC95E",
+      "notes": {
+        "2AC960": "An existing step branches to the velocity helper.",
+        "2AC96B": "Initial native vy = -$0200. No tick on setup."
+      },
+      "m": 8,
+      "x": 8,
+      "role": "Shared vertical setup.",
+      "count": 9
+    },
+    {
+      "at": "2AC970",
+      "notes": {
+        "2AC970": "Apply gravity, then advance position.",
+        "2AC97A": "Target >= Y permits a tick including equality.",
+        "2AC97E": "Overshoot clamps integer Y and bypasses the tick."
+      },
+      "m": 8,
+      "x": 8,
+      "role": "Vertical crossing.",
+      "count": 7
+    },
+    {
+      "at": "2AC981",
+      "notes": {
+        "2AC983": "Advance once."
+      },
+      "m": 16,
+      "x": 8,
+      "role": "Vertical continuation.",
+      "count": 2
+    },
+    {
+      "at": "2AC986",
+      "notes": {
+        "2AC988": "Only a nonzero step decrements the pause.",
+        "2AC98E": "Set eight and return, without an advance."
+      },
+      "m": 8,
+      "x": 8,
+      "role": "Pause entry.",
+      "count": 6
+    },
+    {
+      "at": "2AC991",
+      "notes": {
+        "2AC993": "Seven nonzero decrements go to the tick bridge.",
+        "2AC995": "The eighth goes directly to the next command."
+      },
+      "m": 8,
+      "x": 8,
+      "role": "Pause continuation.",
+      "count": 3
+    },
+    {
+      "at": "2AC998",
+      "notes": {
+        "2AC998": "No change of selector."
+      },
+      "m": 8,
+      "x": 8,
+      "role": "Pause tick.",
+      "count": 1
+    },
+    {
+      "at": "2ACAD2",
+      "notes": {
+        "2ACAD2": "The three arrival branches enter with word A and byte indexes.",
+        "2ACAD8": "Read the next byte with the word cursor.",
+        "2ACADD": "High bit marks a terminal delimiter.",
+        "2ACADF": "Zero marks an intermediate delimiter. Both choose lock.",
+        "2ACAE3": "Positive commands choose pause before the next movement.",
+        "2ACAE5": "Clear the pause step."
+      },
+      "m": 16,
+      "x": 8,
+      "role": "Classify the next route byte on motion completion.",
+      "count": 11
+    },
+    {
+      "at": "2ACAE8",
+      "notes": {
+        "2ACAEA": "Install $0C and reset the step. The selector bridge runs on the next action call."
+      },
+      "m": 8,
+      "x": 8,
+      "role": "Schedule lock.",
+      "count": 4
+    },
+    {
+      "at": "2ACA2A",
+      "notes": {
+        "2ACA2C": "Use X16 for the route displacement.",
+        "2ACA31": "A negative byte terminates the route.",
+        "2ACA33": "Zero replaces the block.",
+        "2ACA35": "Otherwise install the new action and clear its step.",
+        "2ACA3E": "Read the target in word mode.",
+        "2ACA45": "Move forward by three.",
+        "2ACA47": "Return to byte widths."
+      },
+      "m": 8,
+      "x": 8,
+      "role": "Read the pending control after a gate, pause or marker.",
+      "count": 16
+    },
+    {
+      "at": "2ACA4A",
+      "notes": {
+        "2ACA4A": "Skip delimiter with X16.",
+        "2ACA4D": "Only breakable blocks request a receiver.",
+        "2ACA50": "The receiver call returns M8 X16 on both success and failure.",
+        "2ACA53": "Recover the saved route cursor.",
+        "2ACA66": "Issue the terrain operation even if allocation failed. PHP/PLP preserves M16 X16.",
+        "2ACA70": "Reset current and previous integer X.",
+        "2ACA81": "Likewise for Y.",
+        "2ACA8B": "Start the replacement's first action immediately.",
+        "2ACAA7": "Consume the next header and first command.",
+        "2ACAA9": "Resume byte widths.",
+        "2ACAAD": "Run the next terrain operation. No extra tick or selection.",
+        "2ACA7A": "The word increment sets the low flag byte. The overlapping cursor byte is rewritten at $CAA7."
+      },
+      "m": 8,
+      "x": 16,
+      "role": "Intermediate delimiter after selector zero is restored.",
+      "count": 48
+    },
+    {
+      "at": "2ACAB2",
+      "notes": {
+        "2ACAB4": "Solid blocks skip detached receiver creation.",
+        "2ACAB6": "A full pool does not prevent retirement.",
+        "2ACABB": "Select lifetime four.",
+        "2ACAC9": "Restore byte widths.",
+        "2ACACD": "Run the final terrain operation."
+      },
+      "m": 8,
+      "x": 16,
+      "role": "Terminal delimiter after selector zero is restored.",
+      "count": 14
+    },
+    {
+      "at": "2ACAF9",
+      "notes": {
+        "2ACAF9": "Scan the type 3 pool. Both paths here use X16 before and after the allocation.",
+        "2ACAFD": "Failure leaves the caller to finish its stage update.",
+        "2ACB04": "Reuse ID $39.",
+        "2ACB09": "Role $80 dispatches to $C9C3.",
+        "2ACB12": "Copy remaining health. The receiver initializes its own sequence when first dispatched.",
+        "2ACB17": "Copy integer origin using M16 X16."
+      },
+      "m": 8,
+      "x": 16,
+      "role": "Create a separate breakable receiver.",
+      "count": 12
+    },
+    {
+      "at": "2ACB1B",
+      "notes": {
+        "2ACB1B": "Success arrives M16, failure M8. The return is M8 X16."
+      },
+      "m": 16,
+      "x": 16,
+      "role": "Leave the allocation helper.",
+      "count": 2
+    },
+    {
+      "at": "00DAE5",
+      "notes": {
+        "00DAED": "The first zero activity and lifetime word returns with Z set.",
+        "00DAF5": "Search the same 15 slots by $40.",
+        "00DAFC": "Failure returns one with Z clear."
+      },
+      "m": 8,
+      "x": 16,
+      "role": "Type 3 allocation.",
+      "count": 13
+    },
+    {
+      "at": "00DAFF",
+      "notes": {
+        "00DAFF": "SEP #$22 sets byte A and Z without changing X16."
+      },
+      "m": 16,
+      "x": 16,
+      "role": "Successful slot return.",
+      "count": 2
+    },
+    {
+      "at": "2AA811",
+      "notes": {
+        "2AA811": "Save P before forcing byte widths.",
+        "2AA81A": "Preserve D and DB, then use DB=$04 and D=0."
+      },
+      "m": 8,
+      "x": 8,
+      "role": "Terrain helper entry, relevant to the widths seen by selector callers.",
+      "count": 14
+    },
+    {
+      "at": "2AA8EB",
+      "notes": {
+        "2AA8EB": "Restore DB and D.",
+        "2AA8ED": "Restore caller P at the common return."
+      },
+      "m": 16,
+      "x": 16,
+      "role": "Terrain helper width restoration.",
+      "count": 3
+    },
+    {
+      "at": "2AA8EE",
+      "notes": {
+        "2AA8EE": "At $2A:C872 the caller is M8 X8. The $2A:CA66 caller instead resumes in M16 X16."
+      },
+      "m": 8,
+      "x": 8,
+      "role": "Terrain return.",
+      "count": 1
+    }
+  ]
+}

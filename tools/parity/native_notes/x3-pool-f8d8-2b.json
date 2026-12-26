@@ -1,0 +1,2867 @@
+{
+  "id": "x3-pool-f8d8-2b",
+  "game": "X3",
+  "title": "Vile projectile $2B, four role tables and the five-way snare",
+  "summary": "X3 USA, SHA-1 B226F7EC59283B05C1E276E2F433893F45027CAC. The hostile projectile directory has no stage placement family. The stage 9 vehicle (event $49, index 31 at 2208,640) requests subtype zero. It can separately spawn pilot $61 with parameter zero. Stage $0E event $63 (index 90 at 5024,640) instead changes into $61 with parameter two in the same slot. The pilot requests fire, bullet and snare subtypes 2, 4 and 6. Each subtype selects its own mode table. Mode four is a shared reaction for the punch but the cleanup entry for the other three. The scan and allocator use eight $40-byte slots. The punch first probes material at a signed displacement of 60. The direct contact routine instead reads the first half of the $06:F2EA profile, with a signed horizontal center of -40 before reflection and half-width 20. The XSharp box is centered 60 pixels from the origin. Native tests player or vehicle contact before the weapon scan. The managed punch checks the weapon first. A material match with nonzero player contact bits also diverts the next native visit into a player-height wait. Ten countdown visits need not be ten successive updates. The flame changes to a horizontal speed of two pixels in stage 9 or four elsewhere. Equal X chooses right on the native path. A wall converts the magnitude of that speed to upward velocity. VileMkIIShot uses left on equality and a fixed four upward in either room. Native advances the trail anchor only after a successful small-effect reservation. The host advances its anchor after calling Leave even if creation failed. The snare has five consecutive child attempts at two-heading intervals. Failure consumes an attempt. Each successful child retains both the immediate source and the pilot address. Capture claims a shared latch only after contact. The escape test counts at most one input-bearing visit per tick and tests eight only at the end of a 30-count window. These are control-flow comparisons against the local host, without runtime parity claims. All 32 base vector pairs agree with the PressDisposerControl quarter wave before the managed doubling and screen-Y inversion. The seed takes the base scale while bullets and snare children double it.",
+  "sources": [
+    "docs/bosses/encounters/X3-VileMkII.md",
+    "docs/bosses/encounters/X3-VileFortress.md",
+    "docs/parity/native-dispatch/x3.md",
+    "XSharp.Bosses.X3/VileMkIIShot.cs",
+    "XSharp.Bosses.X3/VileMkII.cs",
+    "XSharp.Bosses.X3/X3BossProjectiles.cs",
+    "XSharp.Bosses.X3/Controllers/VileMkIIControl.cs",
+    "XSharp.Tests/VileMkIITests.cs",
+    "XSharp.Bosses.X3/Controllers/PressDisposerControl.cs"
+  ],
+  "blocks": [
+    {
+      "at": "008038",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Default data bank",
+      "notes": {
+        "00803B": "Install $06 for short data addresses."
+      }
+    },
+    {
+      "at": "80DC59",
+      "count": 16,
+      "m": 8,
+      "x": 8,
+      "role": "Projectile scans and dispatch",
+      "notes": {
+        "80DC5B": "First projectile direct page.",
+        "80DC65": "Active records enter through the coordinate cache.",
+        "80DC6B": "A scan gate can change the remaining traversal.",
+        "80DC70": "Advance $40 bytes.",
+        "80DC73": "Stop before $1518."
+      }
+    },
+    {
+      "at": "80DC7B",
+      "count": 9,
+      "m": 8,
+      "x": 8,
+      "role": "Alternate scan of the same pool.",
+      "notes": {
+        "80DC7B": "Alternate scan of the same pool.",
+        "80DC87": "Nonnegative activity skips controller execution on this pass.",
+        "80DC89": "Negative activity enters after the coordinate cache."
+      }
+    },
+    {
+      "at": "80DC8E",
+      "count": 12,
+      "m": 8,
+      "x": 8,
+      "role": "Only resubmit a positive slot with prior bit seven set.",
+      "notes": {
+        "80DC8E": "Only resubmit a positive slot with prior bit seven set.",
+        "80DC96": "Test whether to continue in this pass."
+      }
+    },
+    {
+      "at": "80DCA9",
+      "count": 12,
+      "m": 8,
+      "x": 8,
+      "role": "Save integer positions for ordinary terrain tests.",
+      "notes": {
+        "80DCA9": "Save integer positions for ordinary terrain tests.",
+        "80DCB7": "Clear bit seven before the controller.",
+        "80DCB9": "Read the local selector.",
+        "80DCBD": "Double $2B into offset $56 and jump through the bank-$80 word."
+      }
+    },
+    {
+      "at": "80FA10",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Projectile bridge",
+      "notes": {
+        "80FA10": "Invoke the role selector.",
+        "80FA14": "Return to the scan."
+      }
+    },
+    {
+      "at": "02D8DE",
+      "count": 13,
+      "m": 8,
+      "x": 16,
+      "role": "Eight-slot search",
+      "notes": {
+        "02D8E3": "Test activity and mode as one word.",
+        "02D8EA": "Advance by $40 on occupancy.",
+        "02D8F5": "Nonzero result on failure."
+      }
+    },
+    {
+      "at": "02D8F8",
+      "count": 5,
+      "m": 8,
+      "x": 16,
+      "role": "Eight-slot search",
+      "notes": {
+        "02D8FC": "Preload class three on success.",
+        "02D8FF": "Force Z, returning byte A and word X."
+      }
+    },
+    {
+      "at": "02D933",
+      "count": 7,
+      "m": 8,
+      "x": 8,
+      "role": "Release",
+      "notes": {
+        "02D935": "Clear four word pairs, leaving the link and profile words untouched."
+      }
+    },
+    {
+      "at": "80DD20",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "Actor directory",
+      "notes": {
+        "80DD24": "Vehicle, pilot and armor have their own type 3 words."
+      }
+    },
+    {
+      "at": "80FC74",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Vehicle bridge",
+      "notes": {
+        "80FC74": "Enter the stage 9 vehicle."
+      }
+    },
+    {
+      "at": "80FCEC",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Pilot bridge",
+      "notes": {
+        "80FCEC": "Enter the pilot."
+      }
+    },
+    {
+      "at": "80FCF6",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Armor bridge",
+      "notes": {
+        "80FCF6": "Enter the later armor."
+      }
+    },
+    {
+      "at": "079474",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Vehicle entry",
+      "notes": {
+        "079476": "Dispatch on mode."
+      }
+    },
+    {
+      "at": "05A2D2",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Pilot entry",
+      "notes": {
+        "05A2D4": "Parameter zero selects the vehicle-linked pilot, two the main fight."
+      }
+    },
+    {
+      "at": "05AB30",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Armor entry",
+      "notes": {
+        "05AB32": "Select by armor mode."
+      }
+    },
+    {
+      "at": "05B00E",
+      "count": 10,
+      "m": 8,
+      "x": 8,
+      "role": "Armor becomes pilot",
+      "notes": {
+        "05B010": "Replace the actor ID in place.",
+        "05B019": "Request pilot parameter two and reset both actions."
+      }
+    },
+    {
+      "at": "07975C",
+      "count": 12,
+      "m": 8,
+      "x": 8,
+      "role": "Vehicle constructors",
+      "notes": {
+        "07975E": "Attempt a distinct enemy slot.",
+        "079769": "Store pilot ID $61.",
+        "079772": "Link pilot to the current vehicle."
+      }
+    },
+    {
+      "at": "079778",
+      "count": 16,
+      "m": 8,
+      "x": 8,
+      "role": "Vehicle constructors",
+      "notes": {
+        "07977A": "Search for a projectile instead.",
+        "07977E": "Stop on failure.",
+        "079785": "Activate selector $2B.",
+        "079788": "Select the punch.",
+        "079794": "Copy current integer X and Y without an owner link."
+      }
+    },
+    {
+      "at": "079693",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "Vehicle punch request",
+      "notes": {
+        "079697": "Consume the attempt before the search.",
+        "079699": "Request the punch."
+      }
+    },
+    {
+      "at": "05A61A",
+      "count": 10,
+      "m": 8,
+      "x": 8,
+      "role": "Pilot jumping shot",
+      "notes": {
+        "05A61C": "Wait for a negative marker.",
+        "05A622": "Request fire after writing phase six."
+      }
+    },
+    {
+      "at": "05A6A7",
+      "count": 10,
+      "m": 8,
+      "x": 8,
+      "role": "Pilot burst",
+      "notes": {
+        "05A6AD": "Require bit six.",
+        "05A6B1": "Latch before the bullet request.",
+        "05A6B3": "Try an aimed bullet."
+      }
+    },
+    {
+      "at": "05A783",
+      "count": 9,
+      "m": 8,
+      "x": 8,
+      "role": "Pilot snare",
+      "notes": {
+        "05A789": "Require bit six.",
+        "05A78D": "Latch before the request.",
+        "05A78F": "Try a snare seed."
+      }
+    },
+    {
+      "at": "05AA77",
+      "count": 7,
+      "m": 8,
+      "x": 8,
+      "role": "Pilot constructors",
+      "notes": {
+        "05AA79": "Search once for fire.",
+        "05AA7F": "Apply the common setup before writing subtype two."
+      }
+    },
+    {
+      "at": "05AA89",
+      "count": 7,
+      "m": 8,
+      "x": 16,
+      "role": "Pilot constructors",
+      "notes": {
+        "05AA8B": "Search once for a bullet.",
+        "05AA91": "Apply the common setup before writing subtype four."
+      }
+    },
+    {
+      "at": "05AA9B",
+      "count": 6,
+      "m": 8,
+      "x": 16,
+      "role": "Pilot constructors",
+      "notes": {
+        "05AA9D": "Search once for a snare.",
+        "05AAA3": "Apply the common setup before writing subtype six."
+      }
+    },
+    {
+      "at": "05AAAB",
+      "count": 2,
+      "m": 8,
+      "x": 16,
+      "role": "Constructor exit and setup",
+      "notes": {
+        "05AAAB": "Normalize widths even when the search failed."
+      }
+    },
+    {
+      "at": "05AAAE",
+      "count": 17,
+      "m": 8,
+      "x": 16,
+      "role": "Common pilot setup",
+      "notes": {
+        "05AAAE": "Set up the reserved slot.",
+        "05AAB5": "Store ID $2B.",
+        "05AABB": "Copy the next script group.",
+        "05AAC5": "Combine the flags and add two.",
+        "05AACB": "Store the pilot direct page as the owner."
+      }
+    },
+    {
+      "at": "05A705",
+      "count": 9,
+      "m": 8,
+      "x": 8,
+      "role": "Pilot response",
+      "notes": {
+        "05A70A": "Stage nine bypasses the latch.",
+        "05A70C": "Read the snare capture latch.",
+        "05A714": "A nonzero result starts action eight."
+      }
+    },
+    {
+      "at": "05A71A",
+      "count": 9,
+      "m": 8,
+      "x": 8,
+      "role": "Pilot response",
+      "notes": {
+        "05A724": "The other branch sets a 30-count delay."
+      }
+    },
+    {
+      "at": "39AE36",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Subtype selection",
+      "notes": {
+        "39AE36": "Raw byte offsets 0, 2, 4 and 6.",
+        "39AE38": "Select a mode dispatcher."
+      }
+    },
+    {
+      "at": "39AE43",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Punch modes",
+      "notes": {
+        "39AE45": "Five entries. Only the other roles insert a cleanup word."
+      }
+    },
+    {
+      "at": "39AE52",
+      "count": 6,
+      "m": 8,
+      "x": 8,
+      "role": "Shared reactions",
+      "notes": {
+        "39AE54": "Negative status skips the timer.",
+        "39AE56": "Decrement before testing. Zero at entry wraps.",
+        "39AE5C": "A nonzero result resumes the role."
+      }
+    },
+    {
+      "at": "39AE5F",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Otherwise enter the reaction service.",
+      "notes": {
+        "39AE5F": "Otherwise enter the reaction service."
+      }
+    },
+    {
+      "at": "39AE63",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "Shared reactions",
+      "notes": {
+        "39AE65": "Restore mode two.",
+        "39AE69": "Resume the active role."
+      }
+    },
+    {
+      "at": "39AE6C",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Run status handling before resuming by subtype.",
+      "notes": {
+        "39AE6C": "Run status handling before resuming by subtype."
+      }
+    },
+    {
+      "at": "39AE7A",
+      "count": 15,
+      "m": 8,
+      "x": 8,
+      "role": "Punch initialization",
+      "notes": {
+        "39AE80": "Install the low byte of $F2EA.",
+        "39AE84": "Complete the contact profile.",
+        "39AE88": "Set both contact value and health to four.",
+        "39AE92": "Allow ten counted contacts."
+      }
+    },
+    {
+      "at": "39AE97",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Punch initialization",
+      "notes": {
+        "39AE99": "Three phase words select probe, wait or immediate contact."
+      }
+    },
+    {
+      "at": "39AEA2",
+      "count": 17,
+      "m": 8,
+      "x": 8,
+      "role": "Punch phases",
+      "notes": {
+        "39AEA2": "Default offset -60.",
+        "39AEAA": "Facing bit six selects +60.",
+        "39AEAC": "Write the material probe offset.",
+        "39AEB0": "Read material at the displaced point.",
+        "39AEB6": "Zero low bits go straight to contact.",
+        "39AEBD": "The player contact bits distinguish a wait from continuing contact.",
+        "39AEC1": "Phase two waits next visit.",
+        "39AEC3": "Request player capture."
+      }
+    },
+    {
+      "at": "39AEC9",
+      "count": 14,
+      "m": 8,
+      "x": 8,
+      "role": "Punch phases",
+      "notes": {
+        "39AECB": "Phase four skips future material tests.",
+        "39AED3": "Issue the common shake request on either material-hit route.",
+        "39AED9": "Force eligibility for both contact services.",
+        "39AEDB": "Check player or vehicle first.",
+        "39AEDF": "Then process a weapon.",
+        "39AEE3": "Clear the temporary submission byte.",
+        "39AEE5": "Decrement on the deciding visit as well."
+      }
+    },
+    {
+      "at": "39AEEA",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Release when this counter expires.",
+      "notes": {
+        "39AEEA": "Release when this counter expires."
+      }
+    },
+    {
+      "at": "39AEEE",
+      "count": 7,
+      "m": 8,
+      "x": 8,
+      "role": "Wait on player Y low byte without decrementing.",
+      "notes": {
+        "39AEEE": "Wait on player Y low byte without decrementing.",
+        "39AEF3": "Values below $90 keep waiting.",
+        "39AEF9": "Request release before retiring."
+      }
+    },
+    {
+      "at": "39AEFF",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Return in the waiting phase.",
+      "notes": {
+        "39AEFF": "Return in the waiting phase."
+      }
+    },
+    {
+      "at": "39AF00",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Flame modes",
+      "notes": {
+        "39AF02": "Six words include cleanup at offset four."
+      }
+    },
+    {
+      "at": "39AF11",
+      "count": 8,
+      "m": 8,
+      "x": 8,
+      "role": "Flame initialization and active wrapper",
+      "notes": {
+        "39AF13": "Read the pilot pointer.",
+        "39AF1D": "Facing set places the shot four pixels left of its owner."
+      }
+    },
+    {
+      "at": "39AF22",
+      "count": 26,
+      "m": 16,
+      "x": 16,
+      "role": "Otherwise add four.",
+      "notes": {
+        "39AF22": "Otherwise add four.",
+        "39AF26": "Add the signed offset to owner X.",
+        "39AF2F": "Add sixteen to owner Y.",
+        "39AF37": "Set profile $F2F4.",
+        "39AF3C": "Start three pixels downward per visit.",
+        "39AF54": "Select active mode.",
+        "39AF58": "Install script zero."
+      }
+    },
+    {
+      "at": "39AF5C",
+      "count": 5,
+      "m": 8,
+      "x": 8,
+      "role": "Read published boss mode.",
+      "notes": {
+        "39AF5C": "Read published boss mode.",
+        "39AF63": "Defeat requests cleanup immediately, before movement."
+      }
+    },
+    {
+      "at": "39AF66",
+      "count": 5,
+      "m": 8,
+      "x": 8,
+      "role": "Flame initialization and active wrapper",
+      "notes": {
+        "39AF68": "Invoke one of four phase bodies.",
+        "39AF6B": "Resolve contact after the selected phase.",
+        "39AF6F": "Submit before advancing the script."
+      }
+    },
+    {
+      "at": "39AF7F",
+      "count": 17,
+      "m": 8,
+      "x": 8,
+      "role": "Flame descent, launch and wall turn",
+      "notes": {
+        "39AF7F": "Move vertically.",
+        "39AF83": "Check actual terrain.",
+        "39AF89": "Bit two marks floor contact.",
+        "39AF8D": "Turn toward the player.",
+        "39AF91": "Clear vertical speed high.",
+        "39AF9B": "Subtract 18 from the resolved Y.",
+        "39AFA4": "Start the ground transition script."
+      }
+    },
+    {
+      "at": "39AFA9",
+      "count": 8,
+      "m": 8,
+      "x": 8,
+      "role": "Flame descent, launch and wall turn",
+      "notes": {
+        "39AFAB": "Wait for a negative marker.",
+        "39AFAD": "Select speed from the stage byte.",
+        "39AFB6": "Stage nine uses 512 subpixels."
+      }
+    },
+    {
+      "at": "39AFBB",
+      "count": 24,
+      "m": 16,
+      "x": 8,
+      "role": "Other stages use 1024.",
+      "notes": {
+        "39AFBB": "Other stages use 1024.",
+        "39AFC2": "Save initial trail X.",
+        "39AFC6": "Choose direction again at launch.",
+        "39AFD8": "Negate speed only for a clear facing bit.",
+        "39AFE2": "Change the profile to $F2FE.",
+        "39AFEA": "Start horizontal script two without moving here."
+      }
+    },
+    {
+      "at": "39AFEF",
+      "count": 20,
+      "m": 8,
+      "x": 8,
+      "role": "Move horizontally before wall and distance checks.",
+      "notes": {
+        "39AFEF": "Move horizontally before wall and distance checks.",
+        "39AFF9": "Either low contact bit suppresses trail creation this visit.",
+        "39AFFF": "Select upward script three.",
+        "39B005": "Phase six starts on the next dispatch.",
+        "39B00C": "Set vertical profile $F308.",
+        "39B016": "Use the magnitude of X speed as upward speed.",
+        "39B018": "Stop horizontal motion."
+      }
+    },
+    {
+      "at": "39B01D",
+      "count": 12,
+      "m": 8,
+      "x": 8,
+      "role": "Flame descent, launch and wall turn",
+      "notes": {
+        "39B022": "Subtract the last successful anchor X.",
+        "39B02A": "Compare absolute distance with 32 pixels.",
+        "39B031": "Attempt a trail at or beyond the threshold."
+      }
+    },
+    {
+      "at": "39B035",
+      "count": 31,
+      "m": 8,
+      "x": 8,
+      "role": "Trail allocation",
+      "notes": {
+        "39B038": "Request a small effect outside the eight-shot pool.",
+        "39B03C": "Failure skips anchor replacement.",
+        "39B043": "Store small-effect ID $10.",
+        "39B057": "Bypass its initialization phase.",
+        "39B061": "Use the previous anchor X.",
+        "39B066": "Pair it with current Y.",
+        "39B06B": "Update the anchor only after reservation.",
+        "39B06F": "Temporarily select the child as direct page.",
+        "39B074": "Select script four on that child.",
+        "39B079": "Restore flags on either path."
+      }
+    },
+    {
+      "at": "39B07A",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Trail return and upward flight",
+      "notes": {
+        "39B07A": "Return from the trail helper."
+      }
+    },
+    {
+      "at": "39B07B",
+      "count": 8,
+      "m": 8,
+      "x": 8,
+      "role": "Apply the saved upward speed.",
+      "notes": {
+        "39B07B": "Apply the saved upward speed.",
+        "39B085": "Test the ceiling flag.",
+        "39B08B": "Mark cleanup for a later dispatch."
+      }
+    },
+    {
+      "at": "39B08E",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Release the shot.",
+      "notes": {
+        "39B08E": "Release the shot."
+      }
+    },
+    {
+      "at": "39B092",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Bullet modes",
+      "notes": {
+        "39B094": "Dispatch by mode."
+      }
+    },
+    {
+      "at": "39B0A3",
+      "count": 8,
+      "m": 8,
+      "x": 8,
+      "role": "Bullet origin, launch vector and flight",
+      "notes": {
+        "39B0A5": "Read the owner pointer.",
+        "39B0AF": "Choose -8 when facing right."
+      }
+    },
+    {
+      "at": "39B0B4",
+      "count": 35,
+      "m": 16,
+      "x": 16,
+      "role": "Otherwise use +8.",
+      "notes": {
+        "39B0B4": "Otherwise use +8.",
+        "39B0BB": "Set X from the displaced owner.",
+        "39B0C1": "Place Y eight pixels above owner.",
+        "39B0C9": "Use the same initial profile as fire.",
+        "39B0E1": "Determine the player heading.",
+        "39B0E7": "Convert heading to a four-byte offset.",
+        "39B0EA": "Read base X, double it and store.",
+        "39B0F0": "Read base Y, double it and store.",
+        "39B0FA": "Select script nine."
+      }
+    },
+    {
+      "at": "39B0FE",
+      "count": 12,
+      "m": 8,
+      "x": 8,
+      "role": "Bullet origin, launch vector and flight",
+      "notes": {
+        "39B105": "Boss defeat schedules cleanup but still falls through.",
+        "39B107": "Move both coordinates.",
+        "39B10B": "Resolve contact before submission.",
+        "39B10F": "Test the new position for submission.",
+        "39B119": "A zero submission also schedules cleanup.",
+        "39B11B": "Advance the script in either case."
+      }
+    },
+    {
+      "at": "39B11F",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Snare modes",
+      "notes": {
+        "39B121": "Select by mode first."
+      }
+    },
+    {
+      "at": "39B130",
+      "count": 7,
+      "m": 8,
+      "x": 8,
+      "role": "Snare seed and common owner check",
+      "notes": {
+        "39B132": "Use the pilot address.",
+        "39B13A": "Add 14 horizontally and two vertically."
+      }
+    },
+    {
+      "at": "39B13F",
+      "count": 23,
+      "m": 8,
+      "x": 16,
+      "role": "Subtract 14 horizontally and add two vertically.",
+      "notes": {
+        "39B13F": "Subtract 14 horizontally and add two vertically.",
+        "39B144": "Write only the low byte of the profile word.",
+        "39B148": "Compute the initial heading.",
+        "39B14E": "Use undoubled components for the seed.",
+        "39B159": "Contact value zero.",
+        "39B15D": "Health four.",
+        "39B165": "Seed phase zero.",
+        "39B167": "Clear the low byte of the alternate link only.",
+        "39B16B": "Clear the global capture latch.",
+        "39B171": "Start seed script five."
+      }
+    },
+    {
+      "at": "39B175",
+      "count": 6,
+      "m": 8,
+      "x": 8,
+      "role": "Snare seed and common owner check",
+      "notes": {
+        "39B177": "Read the alternate link as a word.",
+        "39B17B": "A zero word selects the immediate owner."
+      }
+    },
+    {
+      "at": "39B182",
+      "count": 7,
+      "m": 16,
+      "x": 16,
+      "role": "A nonzero word selects the original pilot.",
+      "notes": {
+        "39B182": "A nonzero word selects the original pilot.",
+        "39B187": "Narrow A after the mode word read.",
+        "39B18D": "Owner mode four schedules cleanup without submission."
+      }
+    },
+    {
+      "at": "39B190",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Snare seed and common owner check",
+      "notes": {
+        "39B192": "Dispatch five phases by raw byte offset.",
+        "39B195": "Submit following the phase routine."
+      }
+    },
+    {
+      "at": "39B1A3",
+      "count": 16,
+      "m": 8,
+      "x": 8,
+      "role": "Snare flight, split, acquisition and attachment",
+      "notes": {
+        "39B1A3": "Advance script before moving the seed.",
+        "39B1A7": "Apply both velocity words.",
+        "39B1AF": "Wait for the terminal marker.",
+        "39B1B5": "Start the attempt counter at zero.",
+        "39B1B7": "Aim again from the current location.",
+        "39B1BC": "Subtract four and wrap negative results by 32."
+      }
+    },
+    {
+      "at": "39B1C6",
+      "count": 7,
+      "m": 8,
+      "x": 8,
+      "role": "Snare flight, split, acquisition and attachment",
+      "notes": {
+        "39B1C8": "Attempt zero uses that initial heading unchanged.",
+        "39B1CA": "After five attempts, the next visit marks cleanup."
+      }
+    },
+    {
+      "at": "39B1D3",
+      "count": 12,
+      "m": 8,
+      "x": 8,
+      "role": "Read the previous heading.",
+      "notes": {
+        "39B1D3": "Read the previous heading.",
+        "39B1D6": "Add two modulo 32 for later attempts.",
+        "39B1E1": "Compute doubled velocity before searching.",
+        "39B1E4": "Try one child.",
+        "39B1E7": "Consume this attempt even on exhaustion."
+      }
+    },
+    {
+      "at": "39B1EA",
+      "count": 16,
+      "m": 8,
+      "x": 8,
+      "role": "Snare flight, split, acquisition and attachment",
+      "notes": {
+        "39B1EF": "Child phase four installs the full profile $F31C.",
+        "39B1F5": "Select script six.",
+        "39B209": "Set phase six and return without flight."
+      }
+    },
+    {
+      "at": "39B20C",
+      "count": 5,
+      "m": 8,
+      "x": 8,
+      "role": "Check the previous submission result.",
+      "notes": {
+        "39B20C": "Check the previous submission result.",
+        "39B212": "Schedule removal if already outside."
+      }
+    },
+    {
+      "at": "39B215",
+      "count": 7,
+      "m": 8,
+      "x": 8,
+      "role": "Advance the child script.",
+      "notes": {
+        "39B215": "Advance the child script.",
+        "39B219": "Move before testing player contact.",
+        "39B224": "Boss mode four stops this check."
+      }
+    },
+    {
+      "at": "39B227",
+      "count": 20,
+      "m": 8,
+      "x": 8,
+      "role": "Snare flight, split, acquisition and attachment",
+      "notes": {
+        "39B22A": "Reject zero or negative player status.",
+        "39B231": "Require a clear additional player gate.",
+        "39B233": "Test player or vehicle contact.",
+        "39B239": "Consult the global claim after contact.",
+        "39B241": "Only the first eligible child sets the claim.",
+        "39B245": "Request capture.",
+        "39B24B": "Start a thirty-count window.",
+        "39B24D": "No input counted on acquisition.",
+        "39B251": "Phase eight follows the player.",
+        "39B255": "Begin the attached script."
+      }
+    },
+    {
+      "at": "39B25A",
+      "count": 21,
+      "m": 8,
+      "x": 8,
+      "role": "Snare flight, split, acquisition and attachment",
+      "notes": {
+        "39B25F": "Global defeat requests release.",
+        "39B264": "A failed player check skips the explicit release call.",
+        "39B272": "Copy player X.",
+        "39B277": "Copy player Y.",
+        "39B27F": "Check escape after the script step.",
+        "39B282": "Carry clear stays attached.",
+        "39B284": "Ask for player release.",
+        "39B28A": "Mark the child for later cleanup."
+      }
+    },
+    {
+      "at": "39B28D",
+      "count": 11,
+      "m": 8,
+      "x": 16,
+      "role": "Seed origin helpers",
+      "notes": {
+        "39B293": "Add 14 to pilot X.",
+        "39B29C": "Add two to pilot Y."
+      }
+    },
+    {
+      "at": "39B2A4",
+      "count": 11,
+      "m": 8,
+      "x": 16,
+      "role": "Seed origin helpers",
+      "notes": {
+        "39B2AA": "Add -14 to pilot X.",
+        "39B2B3": "Add two to pilot Y."
+      }
+    },
+    {
+      "at": "39B2BB",
+      "count": 11,
+      "m": 8,
+      "x": 8,
+      "role": "Velocity and splitting",
+      "notes": {
+        "39B2BF": "Multiply heading by four.",
+        "39B2C2": "Load unscaled seed X.",
+        "39B2C7": "Load unscaled seed Y."
+      }
+    },
+    {
+      "at": "39B2CF",
+      "count": 13,
+      "m": 8,
+      "x": 8,
+      "role": "Same heading layout for children.",
+      "notes": {
+        "39B2CF": "Same heading layout for children.",
+        "39B2D6": "Double child X.",
+        "39B2DC": "Double child Y."
+      }
+    },
+    {
+      "at": "39B2E5",
+      "count": 33,
+      "m": 8,
+      "x": 8,
+      "role": "Velocity and splitting",
+      "notes": {
+        "39B2E7": "Search the same pool containing the seed.",
+        "39B2EB": "Exhaustion skips normalization at $B332. INC direct page in the caller still uses byte A.",
+        "39B2ED": "Activate a free slot.",
+        "39B2F2": "Select $2B again.",
+        "39B301": "Enter mode two directly.",
+        "39B306": "Set phase four for the next child visit.",
+        "39B30B": "Preserve subtype six.",
+        "39B310": "Copy launch heading.",
+        "39B317": "Link to the original pilot.",
+        "39B31B": "Link to the immediate seed.",
+        "39B320": "Copy signed X velocity.",
+        "39B325": "Copy signed Y velocity.",
+        "39B32A": "Copy integer X.",
+        "39B32F": "Copy integer Y.",
+        "39B334": "Return with word X on failure, byte X on success."
+      }
+    },
+    {
+      "at": "39B335",
+      "count": 14,
+      "m": 8,
+      "x": 8,
+      "role": "Escape window",
+      "notes": {
+        "39B335": "Read the first input byte.",
+        "39B338": "OR the second byte, counting simultaneous bits only once.",
+        "39B33D": "Increment once for a nonzero sample.",
+        "39B33F": "Consume a tick even if input is zero.",
+        "39B345": "Compare the accumulated count with eight only at expiry.",
+        "39B34B": "Insufficient input restarts the window.",
+        "39B34F": "Carry clear retains capture."
+      }
+    },
+    {
+      "at": "39B351",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Carry set requests release.",
+      "notes": {
+        "39B351": "Carry set requests release."
+      }
+    },
+    {
+      "at": "02E13F",
+      "count": 10,
+      "m": 8,
+      "x": 8,
+      "role": "Launch facing",
+      "notes": {
+        "02E146": "Subtract current X from the player integer X.",
+        "02E14A": "A zero difference follows the positive path.",
+        "02E14E": "Clear bit six on negative difference."
+      }
+    },
+    {
+      "at": "02E152",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Launch facing",
+      "notes": {
+        "02E154": "Set it otherwise.",
+        "02E156": "Restore flags."
+      }
+    },
+    {
+      "at": "02E157",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Return",
+      "notes": {
+        "02E157": "Caller may now reflect speed."
+      }
+    },
+    {
+      "at": "02D812",
+      "count": 13,
+      "m": 8,
+      "x": 8,
+      "role": "Vertical movement",
+      "notes": {
+        "02D818": "Subtract signed speed across fraction and low integer Y.",
+        "02D820": "Negative speeds use sign extension.",
+        "02D824": "Propagate borrow into high Y."
+      }
+    },
+    {
+      "at": "02D829",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Return",
+      "notes": {
+        "02D829": "Return after nonnegative speed."
+      }
+    },
+    {
+      "at": "02D82A",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "Negative velocity",
+      "notes": {
+        "02D82C": "Subtract the sign byte and borrow."
+      }
+    },
+    {
+      "at": "02D831",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Return",
+      "notes": {
+        "02D831": "Return after upward movement."
+      }
+    },
+    {
+      "at": "04CB31",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "Player or vehicle check",
+      "notes": {
+        "04CB33": "Require nonzero health.",
+        "04CB37": "Leave through the shared exit."
+      }
+    },
+    {
+      "at": "04CB3A",
+      "count": 12,
+      "m": 8,
+      "x": 16,
+      "role": "Player or vehicle check",
+      "notes": {
+        "04CB3C": "Require submission.",
+        "04CB46": "A vehicle flag can divert the target.",
+        "04CB50": "Test the player profile."
+      }
+    },
+    {
+      "at": "04CB59",
+      "count": 8,
+      "m": 8,
+      "x": 16,
+      "role": "Vehicle path first checks its activity.",
+      "notes": {
+        "04CB59": "Vehicle path first checks its activity.",
+        "04CB66": "Test the vehicle profile."
+      }
+    },
+    {
+      "at": "04CB6F",
+      "count": 3,
+      "m": 8,
+      "x": 16,
+      "role": "Return zero for these misses.",
+      "notes": {
+        "04CB6F": "Return zero for these misses."
+      }
+    },
+    {
+      "at": "04CC5C",
+      "count": 6,
+      "m": 8,
+      "x": 16,
+      "role": "Center and extent tests",
+      "notes": {
+        "04CC5D": "Require current profile."
+      }
+    },
+    {
+      "at": "04CC64",
+      "count": 5,
+      "m": 8,
+      "x": 16,
+      "role": "Also require target profile.",
+      "notes": {
+        "04CC64": "Also require target profile."
+      }
+    },
+    {
+      "at": "04CC6C",
+      "count": 118,
+      "m": 8,
+      "x": 16,
+      "role": "Center and extent tests",
+      "notes": {
+        "04CC6F": "Save target position in scratch.",
+        "04CC7B": "Save the projectile position separately.",
+        "04CC8F": "Save current flags into the high byte tested later.",
+        "04CC95": "X points at the current profile.",
+        "04CC9C": "Add half-widths at offset two.",
+        "04CCA7": "Add half-heights at offset three.",
+        "04CCB2": "Clear carry before the center calculation.",
+        "04CCB4": "Use the target X displacement, sign extended.",
+        "04CCCE": "Read the projectile profile word, then isolate its first byte.",
+        "04CCD9": "Sign extend negative X offsets.",
+        "04CCDC": "Reflect using bit six of the saved high byte.",
+        "04CCE4": "Add to projectile integer X.",
+        "04CCEE": "Mark relative direction before taking magnitude.",
+        "04CCF9": "Compare absolute separation with combined widths.",
+        "04CD08": "Stop on horizontal miss.",
+        "04CD24": "Use profile byte one for vertical center.",
+        "04CD3B": "Add to projectile Y.",
+        "04CD50": "Test against combined heights.",
+        "04CD64": "Return the intersection in carry."
+      }
+    },
+    {
+      "at": "04BE4F",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Material wrapper",
+      "notes": {
+        "04BE4F": "Enter the direct-page probe."
+      }
+    },
+    {
+      "at": "04BE53",
+      "count": 10,
+      "m": 8,
+      "x": 8,
+      "role": "Material wrapper",
+      "notes": {
+        "04BE59": "Use the projectile base as a word index.",
+        "04BE60": "Jump into coordinate calculation."
+      }
+    },
+    {
+      "at": "04BE69",
+      "count": 22,
+      "m": 8,
+      "x": 16,
+      "role": "Probe coordinates",
+      "notes": {
+        "04BE6B": "Sign extend the probe displacement at +$29.",
+        "04BE72": "Add to the low X byte.",
+        "04BE78": "Include carry and sign in high X.",
+        "04BE7E": "Read the independent Y offset.",
+        "04BE85": "Add to projectile Y."
+      }
+    },
+    {
+      "at": "02D636",
+      "count": 18,
+      "m": 8,
+      "x": 8,
+      "role": "Submission window",
+      "notes": {
+        "02D63B": "Subtract camera X from current X.",
+        "02D642": "Biased X must be below 320.",
+        "02D651": "Biased Y must be below 288.",
+        "02D658": "Zero means outside the submission window."
+      }
+    },
+    {
+      "at": "02D65B",
+      "count": 8,
+      "m": 8,
+      "x": 8,
+      "role": "Submission window",
+      "notes": {
+        "02D65F": "Mark eligible before list indexing.",
+        "02D669": "Select by list offset."
+      }
+    },
+    {
+      "at": "04D308",
+      "count": 11,
+      "m": 8,
+      "x": 8,
+      "role": "Prepare heading",
+      "notes": {
+        "04D30D": "Copy the current object's integer position.",
+        "04D315": "Read player X.",
+        "04D31B": "Read player Y.",
+        "04D321": "Continue with word A."
+      }
+    },
+    {
+      "at": "04D326",
+      "count": 64,
+      "m": 16,
+      "x": 8,
+      "role": "Quantize heading",
+      "notes": {
+        "04D32C": "Use scratch direct page zero.",
+        "04D332": "Compute horizontal difference.",
+        "04D340": "Negative X adds 32 to a table index.",
+        "04D347": "Invert screen Y for the vertical difference.",
+        "04D355": "Negative signed Y adds 16.",
+        "04D369": "Swapping magnitudes adds eight.",
+        "04D36F": "Scale the smaller magnitude by eight.",
+        "04D379": "Allow up to four index increments.",
+        "04D38F": "Return the heading byte from the octant table.",
+        "04D392": "Restore caller widths."
+      }
+    },
+    {
+      "at": "04D393",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Heading return",
+      "notes": {
+        "04D393": "Return a heading, not a velocity."
+      }
+    }
+  ],
+  "fields": [
+    {
+      "base": "Projectile, direct page $1318 + index * $40",
+      "offset": "+$00",
+      "size": 2,
+      "refs": [
+        "02D8E3",
+        "02D935"
+      ],
+      "meaning": "Activity and mode must both be clear for allocation."
+    },
+    {
+      "base": "Projectile, direct page $1318 + index * $40",
+      "offset": "+$01",
+      "size": 1,
+      "refs": [
+        "39AE43",
+        "39AF00",
+        "39B092",
+        "39B11F"
+      ],
+      "meaning": "Mode indexed by two-byte offsets."
+    },
+    {
+      "base": "Projectile, direct page $1318 + index * $40",
+      "offset": "+$02",
+      "size": 1,
+      "refs": [
+        "39AE97",
+        "39AF66",
+        "39B190"
+      ],
+      "meaning": "Phase offset private to the selected role."
+    },
+    {
+      "base": "Projectile, direct page $1318 + index * $40",
+      "offset": "+$05",
+      "size": 2,
+      "refs": [
+        "079794",
+        "39AF29",
+        "39B272"
+      ],
+      "meaning": "Integer X from a source, an offset or the captured player."
+    },
+    {
+      "base": "Projectile, direct page $1318 + index * $40",
+      "offset": "+$08",
+      "size": 2,
+      "refs": [
+        "079799",
+        "39AF32",
+        "39B277"
+      ],
+      "meaning": "Integer Y."
+    },
+    {
+      "base": "Projectile, direct page $1318 + index * $40",
+      "offset": "+$0A",
+      "size": 1,
+      "refs": [
+        "80DCB9",
+        "079785",
+        "05AAB5",
+        "39B2F2"
+      ],
+      "meaning": "Selector $2B."
+    },
+    {
+      "base": "Projectile, direct page $1318 + index * $40",
+      "offset": "+$0B",
+      "size": 1,
+      "refs": [
+        "39AE36",
+        "079788",
+        "05AA84",
+        "05AA96",
+        "05AAA8",
+        "39B30B"
+      ],
+      "meaning": "Role 0, 2, 4 or 6."
+    },
+    {
+      "base": "Projectile, direct page $1318 + index * $40",
+      "offset": "+$0E",
+      "size": 1,
+      "refs": [
+        "39AED9",
+        "39AEE3",
+        "39B113",
+        "39B20C"
+      ],
+      "meaning": "Submission result or forced contact eligibility."
+    },
+    {
+      "base": "Projectile, direct page $1318 + index * $40",
+      "offset": "+$0F",
+      "size": 1,
+      "refs": [
+        "39AFA9",
+        "39B1AD"
+      ],
+      "meaning": "Script marker before launch or splitting."
+    },
+    {
+      "base": "Projectile, direct page $1318 + index * $40",
+      "offset": "+$11",
+      "size": 1,
+      "refs": [
+        "39AEA4",
+        "39AFCA",
+        "39B134"
+      ],
+      "meaning": "Facing bit six."
+    },
+    {
+      "base": "Projectile, direct page $1318 + index * $40",
+      "offset": "+$12",
+      "size": 1,
+      "refs": [
+        "39AF44",
+        "39B0CF",
+        "39B153",
+        "02D663"
+      ],
+      "meaning": "Submission list offset."
+    },
+    {
+      "base": "Projectile, direct page $1318 + index * $40",
+      "offset": "+$16",
+      "size": 1,
+      "refs": [
+        "05AABB",
+        "39B2F7"
+      ],
+      "meaning": "Script group inherited by the child."
+    },
+    {
+      "base": "Projectile, direct page $1318 + index * $40",
+      "offset": "+$1A",
+      "size": 2,
+      "refs": [
+        "39AFBE",
+        "39B0EE",
+        "39B2C5",
+        "39B2DA"
+      ],
+      "meaning": "Signed horizontal velocity."
+    },
+    {
+      "base": "Projectile, direct page $1318 + index * $40",
+      "offset": "+$1C",
+      "size": 2,
+      "refs": [
+        "39AF3C",
+        "39B016",
+        "39B0F4",
+        "39B2CA",
+        "39B2E0"
+      ],
+      "meaning": "Signed upward velocity."
+    },
+    {
+      "base": "Projectile, direct page $1318 + index * $40",
+      "offset": "+$20",
+      "size": 2,
+      "refs": [
+        "39AE80",
+        "39AE84",
+        "39AF37",
+        "39B00C",
+        "39B0C9",
+        "39B1EF",
+        "04CC95"
+      ],
+      "meaning": "Contact profile in data bank six."
+    },
+    {
+      "base": "Projectile, direct page $1318 + index * $40",
+      "offset": "+$20",
+      "size": 1,
+      "refs": [
+        "39B144"
+      ],
+      "meaning": "Seed sets only the low byte."
+    },
+    {
+      "base": "Projectile, direct page $1318 + index * $40",
+      "offset": "+$22",
+      "size": 2,
+      "refs": [
+        "80DCAD"
+      ],
+      "meaning": "Cached X before ordinary execution."
+    },
+    {
+      "base": "Projectile, direct page $1318 + index * $40",
+      "offset": "+$24",
+      "size": 2,
+      "refs": [
+        "80DCB1"
+      ],
+      "meaning": "Cached Y before ordinary execution."
+    },
+    {
+      "base": "Projectile, direct page $1318 + index * $40",
+      "offset": "+$26",
+      "size": 1,
+      "refs": [
+        "39AE88",
+        "39AF4C",
+        "39B0D7",
+        "39B159"
+      ],
+      "meaning": "Contact value, zero on the snare."
+    },
+    {
+      "base": "Projectile, direct page $1318 + index * $40",
+      "offset": "+$27",
+      "size": 1,
+      "refs": [
+        "39AE8A",
+        "39AF4E",
+        "39B0D9",
+        "39B15D",
+        "04CB33"
+      ],
+      "meaning": "Health checked before contact."
+    },
+    {
+      "base": "Projectile, direct page $1318 + index * $40",
+      "offset": "+$28",
+      "size": 1,
+      "refs": [
+        "02D8FC",
+        "39AE8E",
+        "39AF48",
+        "39B0D3",
+        "39B157"
+      ],
+      "meaning": "Class starts at three and is changed to two."
+    },
+    {
+      "base": "Projectile, direct page $1318 + index * $40",
+      "offset": "+$29",
+      "size": 1,
+      "refs": [
+        "39AEAC",
+        "04BE6B"
+      ],
+      "meaning": "Signed X material probe offset."
+    },
+    {
+      "base": "Projectile, direct page $1318 + index * $40",
+      "offset": "+$2A",
+      "size": 1,
+      "refs": [
+        "39AEAE",
+        "04BE7E"
+      ],
+      "meaning": "Signed Y material probe offset."
+    },
+    {
+      "base": "Projectile, direct page $1318 + index * $40",
+      "offset": "+$2B",
+      "size": 1,
+      "refs": [
+        "39AF87",
+        "39AFF7",
+        "39B083"
+      ],
+      "meaning": "Floor, wall and ceiling flags."
+    },
+    {
+      "base": "Projectile, direct page $1318 + index * $40",
+      "offset": "+$30",
+      "size": 1,
+      "refs": [
+        "39AE56"
+      ],
+      "meaning": "Reaction countdown."
+    },
+    {
+      "base": "Projectile, direct page $1318 + index * $40",
+      "offset": "+$33",
+      "size": 1,
+      "refs": [
+        "39AE52"
+      ],
+      "meaning": "Status sign gates the shared handler."
+    },
+    {
+      "base": "Projectile, direct page $1318 + index * $40",
+      "offset": "+$34",
+      "size": 2,
+      "refs": [
+        "39AFC2",
+        "39B022",
+        "39B06B"
+      ],
+      "meaning": "Last successful flame anchor X."
+    },
+    {
+      "base": "Projectile, direct page $1318 + index * $40",
+      "offset": "+$36",
+      "size": 1,
+      "refs": [
+        "39B1B5",
+        "39B1C6",
+        "39B1E7"
+      ],
+      "meaning": "Number of child attempts consumed."
+    },
+    {
+      "base": "Projectile, direct page $1318 + index * $40",
+      "offset": "+$37",
+      "size": 1,
+      "refs": [
+        "39B14C",
+        "39B1C3",
+        "39B1DF",
+        "39B310"
+      ],
+      "meaning": "Heading modulo 32."
+    },
+    {
+      "base": "Projectile, direct page $1318 + index * $40",
+      "offset": "+$38",
+      "size": 1,
+      "refs": [
+        "39B24D",
+        "39B33D",
+        "39B343"
+      ],
+      "meaning": "Input-bearing visits in the current window."
+    },
+    {
+      "base": "Projectile, direct page $1318 + index * $40",
+      "offset": "+$39",
+      "size": 1,
+      "refs": [
+        "39AE92",
+        "39AEE5"
+      ],
+      "meaning": "Remaining counted punch visits."
+    },
+    {
+      "base": "Projectile, direct page $1318 + index * $40",
+      "offset": "+$3A",
+      "size": 1,
+      "refs": [
+        "39B24B",
+        "39B33F",
+        "39B34B"
+      ],
+      "meaning": "Remaining snare window."
+    },
+    {
+      "base": "Projectile, direct page $1318 + index * $40",
+      "offset": "+$3C",
+      "size": 2,
+      "refs": [
+        "05AACB",
+        "39AF13",
+        "39B132",
+        "39B31B"
+      ],
+      "meaning": "Immediate source, pilot for a seed and seed for a child."
+    },
+    {
+      "base": "Projectile, direct page $1318 + index * $40",
+      "offset": "+$3E",
+      "size": 2,
+      "refs": [
+        "39B177",
+        "39B182",
+        "39B317"
+      ],
+      "meaning": "Original pilot on child records."
+    },
+    {
+      "base": "Projectile, direct page $1318 + index * $40",
+      "offset": "+$3E",
+      "size": 1,
+      "refs": [
+        "39B167"
+      ],
+      "meaning": "Seed clears only the low byte."
+    },
+    {
+      "base": "Low RAM",
+      "offset": "$00AC",
+      "size": 2,
+      "refs": [
+        "39B335",
+        "39B338"
+      ],
+      "meaning": "Input bytes read separately."
+    },
+    {
+      "base": "Low RAM",
+      "offset": "$09DD",
+      "size": 2,
+      "refs": [
+        "39B26F",
+        "02E142"
+      ],
+      "meaning": "Player X."
+    },
+    {
+      "base": "Low RAM",
+      "offset": "$09E0",
+      "size": 2,
+      "refs": [
+        "39B274",
+        "04D31B"
+      ],
+      "meaning": "Player Y."
+    },
+    {
+      "base": "Low RAM",
+      "offset": "$09FF",
+      "size": 1,
+      "refs": [
+        "39B227",
+        "39B261"
+      ],
+      "meaning": "Player status must be positive."
+    },
+    {
+      "base": "Low RAM",
+      "offset": "$0A08",
+      "size": 1,
+      "refs": [
+        "39B22E",
+        "39B268"
+      ],
+      "meaning": "Additional gate for capture."
+    },
+    {
+      "base": "Low RAM",
+      "offset": "$1F54",
+      "size": 1,
+      "refs": [
+        "39AF5C",
+        "39B0FE",
+        "39B21D",
+        "39B25A"
+      ],
+      "meaning": "Published boss mode, four denotes defeat."
+    },
+    {
+      "base": "Low RAM",
+      "offset": "$1FAE",
+      "size": 1,
+      "refs": [
+        "39AFAD",
+        "05A705"
+      ],
+      "meaning": "Stage identifier."
+    },
+    {
+      "base": "Extended RAM bank $7F",
+      "offset": "$CD91",
+      "size": 1,
+      "refs": [
+        "39B16B",
+        "39B239",
+        "39B241",
+        "05A70C"
+      ],
+      "meaning": "Shared capture claim read by the pilot."
+    },
+    {
+      "base": "Data bank $06",
+      "offset": "$F2EA",
+      "size": 10,
+      "refs": [
+        "39AE80",
+        "39AE84",
+        "04CCCE"
+      ],
+      "meaning": "Punch descriptor. First profile signed center (-40,4), half-extents (20,12)."
+    },
+    {
+      "base": "Data bank $06",
+      "offset": "$E18E",
+      "size": 128,
+      "refs": [
+        "39B0EA",
+        "39B0F0",
+        "39B2C2",
+        "39B2C7",
+        "39B2D6",
+        "39B2DC"
+      ],
+      "meaning": "32 pairs of signed X and upward Y speed words."
+    }
+  ],
+  "pointers": [
+    {
+      "at": "80F92E",
+      "target": "80FA10",
+      "width": 2,
+      "use": "80DCBD",
+      "meaning": "Hostile projectile $2B through the bank-$80 word directory.",
+      "bank": "80"
+    },
+    {
+      "at": "80FAC1",
+      "target": "80FC74",
+      "width": 2,
+      "use": "80DD24",
+      "meaning": "Type 3 actor ID $49.",
+      "bank": "80"
+    },
+    {
+      "at": "80FAF1",
+      "target": "80FCEC",
+      "width": 2,
+      "use": "80DD24",
+      "meaning": "Type 3 actor ID $61.",
+      "bank": "80"
+    },
+    {
+      "at": "80FAF5",
+      "target": "80FCF6",
+      "width": 2,
+      "use": "80DD24",
+      "meaning": "Type 3 actor ID $63.",
+      "bank": "80"
+    },
+    {
+      "at": "39AE3B",
+      "target": "39AE43",
+      "width": 2,
+      "use": "39AE38",
+      "meaning": "Offset $00. Punch.",
+      "bank": "39"
+    },
+    {
+      "at": "39AE3D",
+      "target": "39AF00",
+      "width": 2,
+      "use": "39AE38",
+      "meaning": "Offset $02. Flame.",
+      "bank": "39"
+    },
+    {
+      "at": "39AE3F",
+      "target": "39B092",
+      "width": 2,
+      "use": "39AE38",
+      "meaning": "Offset $04. Bullet.",
+      "bank": "39"
+    },
+    {
+      "at": "39AE41",
+      "target": "39B11F",
+      "width": 2,
+      "use": "39AE38",
+      "meaning": "Offset $06. Snare.",
+      "bank": "39"
+    },
+    {
+      "at": "39AE48",
+      "target": "39AE7A",
+      "width": 2,
+      "use": "39AE45",
+      "meaning": "Offset $00. Initialize.",
+      "bank": "39"
+    },
+    {
+      "at": "39AE4A",
+      "target": "39AE97",
+      "width": 2,
+      "use": "39AE45",
+      "meaning": "Offset $02. Active.",
+      "bank": "39"
+    },
+    {
+      "at": "39AE4C",
+      "target": "39AE52",
+      "width": 2,
+      "use": "39AE45",
+      "meaning": "Offset $04. Timed reaction.",
+      "bank": "39"
+    },
+    {
+      "at": "39AE4E",
+      "target": "39AE63",
+      "width": 2,
+      "use": "39AE45",
+      "meaning": "Offset $06. Resume.",
+      "bank": "39"
+    },
+    {
+      "at": "39AE50",
+      "target": "39AE6C",
+      "width": 2,
+      "use": "39AE45",
+      "meaning": "Offset $08. Status check.",
+      "bank": "39"
+    },
+    {
+      "at": "39AF05",
+      "target": "39AF11",
+      "width": 2,
+      "use": "39AF02",
+      "meaning": "Offset $00. Initialize.",
+      "bank": "39"
+    },
+    {
+      "at": "39AF07",
+      "target": "39AF5C",
+      "width": 2,
+      "use": "39AF02",
+      "meaning": "Offset $02. Active.",
+      "bank": "39"
+    },
+    {
+      "at": "39AF09",
+      "target": "39B08E",
+      "width": 2,
+      "use": "39AF02",
+      "meaning": "Offset $04. Release.",
+      "bank": "39"
+    },
+    {
+      "at": "39AF0B",
+      "target": "39AE52",
+      "width": 2,
+      "use": "39AF02",
+      "meaning": "Offset $06. Timed reaction.",
+      "bank": "39"
+    },
+    {
+      "at": "39AF0D",
+      "target": "39AE63",
+      "width": 2,
+      "use": "39AF02",
+      "meaning": "Offset $08. Resume.",
+      "bank": "39"
+    },
+    {
+      "at": "39AF0F",
+      "target": "39AE6C",
+      "width": 2,
+      "use": "39AF02",
+      "meaning": "Offset $0A. Status check.",
+      "bank": "39"
+    },
+    {
+      "at": "39B097",
+      "target": "39B0A3",
+      "width": 2,
+      "use": "39B094",
+      "meaning": "Offset $00. Initialize.",
+      "bank": "39"
+    },
+    {
+      "at": "39B099",
+      "target": "39B0FE",
+      "width": 2,
+      "use": "39B094",
+      "meaning": "Offset $02. Active.",
+      "bank": "39"
+    },
+    {
+      "at": "39B09B",
+      "target": "39B08E",
+      "width": 2,
+      "use": "39B094",
+      "meaning": "Offset $04. Release.",
+      "bank": "39"
+    },
+    {
+      "at": "39B09D",
+      "target": "39AE52",
+      "width": 2,
+      "use": "39B094",
+      "meaning": "Offset $06. Timed reaction.",
+      "bank": "39"
+    },
+    {
+      "at": "39B09F",
+      "target": "39AE63",
+      "width": 2,
+      "use": "39B094",
+      "meaning": "Offset $08. Resume.",
+      "bank": "39"
+    },
+    {
+      "at": "39B0A1",
+      "target": "39AE6C",
+      "width": 2,
+      "use": "39B094",
+      "meaning": "Offset $0A. Status check.",
+      "bank": "39"
+    },
+    {
+      "at": "39B124",
+      "target": "39B130",
+      "width": 2,
+      "use": "39B121",
+      "meaning": "Offset $00. Initialize.",
+      "bank": "39"
+    },
+    {
+      "at": "39B126",
+      "target": "39B175",
+      "width": 2,
+      "use": "39B121",
+      "meaning": "Offset $02. Active.",
+      "bank": "39"
+    },
+    {
+      "at": "39B128",
+      "target": "39B08E",
+      "width": 2,
+      "use": "39B121",
+      "meaning": "Offset $04. Release.",
+      "bank": "39"
+    },
+    {
+      "at": "39B12A",
+      "target": "39AE52",
+      "width": 2,
+      "use": "39B121",
+      "meaning": "Offset $06. Timed reaction.",
+      "bank": "39"
+    },
+    {
+      "at": "39B12C",
+      "target": "39AE63",
+      "width": 2,
+      "use": "39B121",
+      "meaning": "Offset $08. Resume.",
+      "bank": "39"
+    },
+    {
+      "at": "39B12E",
+      "target": "39AE6C",
+      "width": 2,
+      "use": "39B121",
+      "meaning": "Offset $0A. Status check.",
+      "bank": "39"
+    },
+    {
+      "at": "39AE72",
+      "target": "39AE97",
+      "width": 2,
+      "use": "39AE5C",
+      "meaning": "Offset $00. Punch active.",
+      "bank": "39"
+    },
+    {
+      "at": "39AE74",
+      "target": "39AF5C",
+      "width": 2,
+      "use": "39AE5C",
+      "meaning": "Offset $02. Flame active.",
+      "bank": "39"
+    },
+    {
+      "at": "39AE76",
+      "target": "39B0FE",
+      "width": 2,
+      "use": "39AE5C",
+      "meaning": "Offset $04. Bullet active.",
+      "bank": "39"
+    },
+    {
+      "at": "39AE78",
+      "target": "39B175",
+      "width": 2,
+      "use": "39AE5C",
+      "meaning": "Offset $06. Snare active.",
+      "bank": "39"
+    },
+    {
+      "at": "39AE72",
+      "target": "39AE97",
+      "width": 2,
+      "use": "39AE69",
+      "meaning": "Offset $00. Punch active.",
+      "bank": "39"
+    },
+    {
+      "at": "39AE74",
+      "target": "39AF5C",
+      "width": 2,
+      "use": "39AE69",
+      "meaning": "Offset $02. Flame active.",
+      "bank": "39"
+    },
+    {
+      "at": "39AE76",
+      "target": "39B0FE",
+      "width": 2,
+      "use": "39AE69",
+      "meaning": "Offset $04. Bullet active.",
+      "bank": "39"
+    },
+    {
+      "at": "39AE78",
+      "target": "39B175",
+      "width": 2,
+      "use": "39AE69",
+      "meaning": "Offset $06. Snare active.",
+      "bank": "39"
+    },
+    {
+      "at": "39AE9C",
+      "target": "39AEA2",
+      "width": 2,
+      "use": "39AE99",
+      "meaning": "Offset $00. Material probe.",
+      "bank": "39"
+    },
+    {
+      "at": "39AE9E",
+      "target": "39AEEE",
+      "width": 2,
+      "use": "39AE99",
+      "meaning": "Offset $02. Wait on Y.",
+      "bank": "39"
+    },
+    {
+      "at": "39AEA0",
+      "target": "39AED7",
+      "width": 2,
+      "use": "39AE99",
+      "meaning": "Offset $04. Direct contact.",
+      "bank": "39"
+    },
+    {
+      "at": "39AF77",
+      "target": "39AF7F",
+      "width": 2,
+      "use": "39AF68",
+      "meaning": "Offset $00. Descend.",
+      "bank": "39"
+    },
+    {
+      "at": "39AF79",
+      "target": "39AFA9",
+      "width": 2,
+      "use": "39AF68",
+      "meaning": "Offset $02. Wait for marker.",
+      "bank": "39"
+    },
+    {
+      "at": "39AF7B",
+      "target": "39AFEF",
+      "width": 2,
+      "use": "39AF68",
+      "meaning": "Offset $04. Move horizontally.",
+      "bank": "39"
+    },
+    {
+      "at": "39AF7D",
+      "target": "39B07B",
+      "width": 2,
+      "use": "39AF68",
+      "meaning": "Offset $06. Rise.",
+      "bank": "39"
+    },
+    {
+      "at": "39B199",
+      "target": "39B1A3",
+      "width": 2,
+      "use": "39B192",
+      "meaning": "Offset $00. Advance seed.",
+      "bank": "39"
+    },
+    {
+      "at": "39B19B",
+      "target": "39B1C6",
+      "width": 2,
+      "use": "39B192",
+      "meaning": "Offset $02. Split.",
+      "bank": "39"
+    },
+    {
+      "at": "39B19D",
+      "target": "39B1EA",
+      "width": 2,
+      "use": "39B192",
+      "meaning": "Offset $04. Initialize child.",
+      "bank": "39"
+    },
+    {
+      "at": "39B19F",
+      "target": "39B20C",
+      "width": 2,
+      "use": "39B192",
+      "meaning": "Offset $06. Search for contact.",
+      "bank": "39"
+    },
+    {
+      "at": "39B1A1",
+      "target": "39B25A",
+      "width": 2,
+      "use": "39B192",
+      "meaning": "Offset $08. Attached.",
+      "bank": "39"
+    },
+    {
+      "at": "05A2D7",
+      "target": "05A2DB",
+      "width": 2,
+      "use": "05A2D4",
+      "meaning": "Offset $00. Vehicle-linked pilot.",
+      "bank": "05"
+    },
+    {
+      "at": "05A2D9",
+      "target": "05A44C",
+      "width": 2,
+      "use": "05A2D4",
+      "meaning": "Offset $02. Independent pilot.",
+      "bank": "05"
+    },
+    {
+      "at": "04BE50",
+      "target": "04BE53",
+      "width": 2,
+      "use": "04BE4F",
+      "meaning": "Enter the direct-page probe.",
+      "bank": "04"
+    },
+    {
+      "at": "04CB38",
+      "target": "04CBBF",
+      "width": 2,
+      "use": "04CB37",
+      "meaning": "Leave through the shared exit.",
+      "bank": "04"
+    },
+    {
+      "at": "04CB51",
+      "target": "04CC5C",
+      "width": 3,
+      "use": "04CB50",
+      "meaning": "Test the player profile."
+    },
+    {
+      "at": "04CB67",
+      "target": "04CC5C",
+      "width": 3,
+      "use": "04CB66",
+      "meaning": "Test the vehicle profile."
+    },
+    {
+      "at": "05A623",
+      "target": "05AA77",
+      "width": 2,
+      "use": "05A622",
+      "meaning": "Request fire after writing phase six.",
+      "bank": "05"
+    },
+    {
+      "at": "05A6B4",
+      "target": "05AA89",
+      "width": 2,
+      "use": "05A6B3",
+      "meaning": "Try an aimed bullet.",
+      "bank": "05"
+    },
+    {
+      "at": "05A790",
+      "target": "05AA9B",
+      "width": 2,
+      "use": "05A78F",
+      "meaning": "Try a snare seed.",
+      "bank": "05"
+    },
+    {
+      "at": "05AA7A",
+      "target": "02D8DE",
+      "width": 3,
+      "use": "05AA79",
+      "meaning": "Search once for fire."
+    },
+    {
+      "at": "05AA80",
+      "target": "05AAAE",
+      "width": 2,
+      "use": "05AA7F",
+      "meaning": "Apply the common setup before writing subtype two.",
+      "bank": "05"
+    },
+    {
+      "at": "05AA8C",
+      "target": "02D8DE",
+      "width": 3,
+      "use": "05AA8B",
+      "meaning": "Search once for a bullet."
+    },
+    {
+      "at": "05AA92",
+      "target": "05AAAE",
+      "width": 2,
+      "use": "05AA91",
+      "meaning": "Apply the common setup before writing subtype four.",
+      "bank": "05"
+    },
+    {
+      "at": "05AA9E",
+      "target": "02D8DE",
+      "width": 3,
+      "use": "05AA9D",
+      "meaning": "Search once for a snare."
+    },
+    {
+      "at": "05AAA4",
+      "target": "05AAAE",
+      "width": 2,
+      "use": "05AAA3",
+      "meaning": "Apply the common setup before writing subtype six.",
+      "bank": "05"
+    },
+    {
+      "at": "07969A",
+      "target": "079778",
+      "width": 2,
+      "use": "079699",
+      "meaning": "Request the punch.",
+      "bank": "07"
+    },
+    {
+      "at": "07975F",
+      "target": "02D8A7",
+      "width": 3,
+      "use": "07975E",
+      "meaning": "Attempt a distinct enemy slot."
+    },
+    {
+      "at": "07977B",
+      "target": "02D8DE",
+      "width": 3,
+      "use": "07977A",
+      "meaning": "Search for a projectile instead."
+    },
+    {
+      "at": "39AE60",
+      "target": "02DB3F",
+      "width": 3,
+      "use": "39AE5F",
+      "meaning": "Otherwise enter the reaction service."
+    },
+    {
+      "at": "39AE6D",
+      "target": "02DDFE",
+      "width": 3,
+      "use": "39AE6C",
+      "meaning": "Run status handling before resuming by subtype."
+    },
+    {
+      "at": "39AEB1",
+      "target": "04BE4F",
+      "width": 3,
+      "use": "39AEB0",
+      "meaning": "Read material at the displaced point."
+    },
+    {
+      "at": "39AEC4",
+      "target": "04D1CA",
+      "width": 3,
+      "use": "39AEC3",
+      "meaning": "Request player capture."
+    },
+    {
+      "at": "39AED4",
+      "target": "04D577",
+      "width": 3,
+      "use": "39AED3",
+      "meaning": "Issue the common shake request on either material-hit route."
+    },
+    {
+      "at": "39AEDC",
+      "target": "04CB31",
+      "width": 3,
+      "use": "39AEDB",
+      "meaning": "Check player or vehicle first."
+    },
+    {
+      "at": "39AEE0",
+      "target": "04CB74",
+      "width": 3,
+      "use": "39AEDF",
+      "meaning": "Then process a weapon."
+    },
+    {
+      "at": "39AEEB",
+      "target": "02D933",
+      "width": 3,
+      "use": "39AEEA",
+      "meaning": "Release when this counter expires."
+    },
+    {
+      "at": "39AEFA",
+      "target": "04D1EF",
+      "width": 3,
+      "use": "39AEF9",
+      "meaning": "Request release before retiring."
+    },
+    {
+      "at": "39AF59",
+      "target": "04B967",
+      "width": 3,
+      "use": "39AF58",
+      "meaning": "Install script zero."
+    },
+    {
+      "at": "39AF6C",
+      "target": "04CB31",
+      "width": 3,
+      "use": "39AF6B",
+      "meaning": "Resolve contact after the selected phase."
+    },
+    {
+      "at": "39AF70",
+      "target": "02D636",
+      "width": 3,
+      "use": "39AF6F",
+      "meaning": "Submit before advancing the script."
+    },
+    {
+      "at": "39AF80",
+      "target": "02D812",
+      "width": 3,
+      "use": "39AF7F",
+      "meaning": "Move vertically."
+    },
+    {
+      "at": "39AF84",
+      "target": "04C0F7",
+      "width": 3,
+      "use": "39AF83",
+      "meaning": "Check actual terrain."
+    },
+    {
+      "at": "39AF8E",
+      "target": "02E13F",
+      "width": 3,
+      "use": "39AF8D",
+      "meaning": "Turn toward the player."
+    },
+    {
+      "at": "39AFA5",
+      "target": "04B967",
+      "width": 3,
+      "use": "39AFA4",
+      "meaning": "Start the ground transition script."
+    },
+    {
+      "at": "39AFC7",
+      "target": "02E13F",
+      "width": 3,
+      "use": "39AFC6",
+      "meaning": "Choose direction again at launch."
+    },
+    {
+      "at": "39AFEB",
+      "target": "04B967",
+      "width": 3,
+      "use": "39AFEA",
+      "meaning": "Start horizontal script two without moving here."
+    },
+    {
+      "at": "39AFF0",
+      "target": "02D7F3",
+      "width": 3,
+      "use": "39AFEF",
+      "meaning": "Move horizontally before wall and distance checks."
+    },
+    {
+      "at": "39B000",
+      "target": "04B967",
+      "width": 3,
+      "use": "39AFFF",
+      "meaning": "Select upward script three."
+    },
+    {
+      "at": "39B032",
+      "target": "39B035",
+      "width": 2,
+      "use": "39B031",
+      "meaning": "Attempt a trail at or beyond the threshold.",
+      "bank": "39"
+    },
+    {
+      "at": "39B039",
+      "target": "02D859",
+      "width": 3,
+      "use": "39B038",
+      "meaning": "Request a small effect outside the eight-shot pool."
+    },
+    {
+      "at": "39B075",
+      "target": "04B967",
+      "width": 3,
+      "use": "39B074",
+      "meaning": "Select script four on that child."
+    },
+    {
+      "at": "39B07C",
+      "target": "02D812",
+      "width": 3,
+      "use": "39B07B",
+      "meaning": "Apply the saved upward speed."
+    },
+    {
+      "at": "39B08F",
+      "target": "02D933",
+      "width": 3,
+      "use": "39B08E",
+      "meaning": "Release the shot."
+    },
+    {
+      "at": "39B0E2",
+      "target": "04D308",
+      "width": 3,
+      "use": "39B0E1",
+      "meaning": "Determine the player heading."
+    },
+    {
+      "at": "39B0FB",
+      "target": "04B967",
+      "width": 3,
+      "use": "39B0FA",
+      "meaning": "Select script nine."
+    },
+    {
+      "at": "39B108",
+      "target": "02D78E",
+      "width": 3,
+      "use": "39B107",
+      "meaning": "Move both coordinates."
+    },
+    {
+      "at": "39B10C",
+      "target": "04CB31",
+      "width": 3,
+      "use": "39B10B",
+      "meaning": "Resolve contact before submission."
+    },
+    {
+      "at": "39B110",
+      "target": "02D636",
+      "width": 3,
+      "use": "39B10F",
+      "meaning": "Test the new position for submission."
+    },
+    {
+      "at": "39B11C",
+      "target": "04B94A",
+      "width": 3,
+      "use": "39B11B",
+      "meaning": "Advance the script in either case."
+    },
+    {
+      "at": "39B13B",
+      "target": "39B28D",
+      "width": 2,
+      "use": "39B13A",
+      "meaning": "Add 14 horizontally and two vertically.",
+      "bank": "39"
+    },
+    {
+      "at": "39B140",
+      "target": "39B2A4",
+      "width": 2,
+      "use": "39B13F",
+      "meaning": "Subtract 14 horizontally and add two vertically.",
+      "bank": "39"
+    },
+    {
+      "at": "39B149",
+      "target": "04D308",
+      "width": 3,
+      "use": "39B148",
+      "meaning": "Compute the initial heading."
+    },
+    {
+      "at": "39B14F",
+      "target": "39B2BB",
+      "width": 2,
+      "use": "39B14E",
+      "meaning": "Use undoubled components for the seed.",
+      "bank": "39"
+    },
+    {
+      "at": "39B172",
+      "target": "04B967",
+      "width": 3,
+      "use": "39B171",
+      "meaning": "Start seed script five."
+    },
+    {
+      "at": "39B196",
+      "target": "02D636",
+      "width": 3,
+      "use": "39B195",
+      "meaning": "Submit following the phase routine."
+    },
+    {
+      "at": "39B1A4",
+      "target": "04B94A",
+      "width": 3,
+      "use": "39B1A3",
+      "meaning": "Advance script before moving the seed."
+    },
+    {
+      "at": "39B1A8",
+      "target": "02D78E",
+      "width": 3,
+      "use": "39B1A7",
+      "meaning": "Apply both velocity words."
+    },
+    {
+      "at": "39B1B8",
+      "target": "04D308",
+      "width": 3,
+      "use": "39B1B7",
+      "meaning": "Aim again from the current location."
+    },
+    {
+      "at": "39B1E2",
+      "target": "39B2CF",
+      "width": 2,
+      "use": "39B1E1",
+      "meaning": "Compute doubled velocity before searching.",
+      "bank": "39"
+    },
+    {
+      "at": "39B1E5",
+      "target": "39B2E5",
+      "width": 2,
+      "use": "39B1E4",
+      "meaning": "Try one child.",
+      "bank": "39"
+    },
+    {
+      "at": "39B1F6",
+      "target": "04B967",
+      "width": 3,
+      "use": "39B1F5",
+      "meaning": "Select script six."
+    },
+    {
+      "at": "39B216",
+      "target": "04B94A",
+      "width": 3,
+      "use": "39B215",
+      "meaning": "Advance the child script."
+    },
+    {
+      "at": "39B21A",
+      "target": "02D78E",
+      "width": 3,
+      "use": "39B219",
+      "meaning": "Move before testing player contact."
+    },
+    {
+      "at": "39B234",
+      "target": "04CB31",
+      "width": 3,
+      "use": "39B233",
+      "meaning": "Test player or vehicle contact."
+    },
+    {
+      "at": "39B246",
+      "target": "04D1CA",
+      "width": 3,
+      "use": "39B245",
+      "meaning": "Request capture."
+    },
+    {
+      "at": "39B256",
+      "target": "04B967",
+      "width": 3,
+      "use": "39B255",
+      "meaning": "Begin the attached script."
+    },
+    {
+      "at": "39B280",
+      "target": "39B335",
+      "width": 2,
+      "use": "39B27F",
+      "meaning": "Check escape after the script step.",
+      "bank": "39"
+    },
+    {
+      "at": "39B285",
+      "target": "04D1EF",
+      "width": 3,
+      "use": "39B284",
+      "meaning": "Ask for player release."
+    },
+    {
+      "at": "39B2E8",
+      "target": "02D8DE",
+      "width": 3,
+      "use": "39B2E7",
+      "meaning": "Search the same pool containing the seed."
+    },
+    {
+      "at": "80DC66",
+      "target": "80DCA9",
+      "width": 2,
+      "use": "80DC65",
+      "meaning": "Active records enter through the coordinate cache.",
+      "bank": "80"
+    },
+    {
+      "at": "80DC8A",
+      "target": "80DCB3",
+      "width": 2,
+      "use": "80DC89",
+      "meaning": "Negative activity enters after the coordinate cache.",
+      "bank": "80"
+    },
+    {
+      "at": "80FA11",
+      "target": "39AE36",
+      "width": 3,
+      "use": "80FA10",
+      "meaning": "Invoke the role selector."
+    },
+    {
+      "at": "80FC75",
+      "target": "079474",
+      "width": 3,
+      "use": "80FC74",
+      "meaning": "Enter the stage 9 vehicle."
+    },
+    {
+      "at": "80FCED",
+      "target": "05A2D2",
+      "width": 3,
+      "use": "80FCEC",
+      "meaning": "Enter the pilot."
+    },
+    {
+      "at": "80FCF7",
+      "target": "05AB30",
+      "width": 3,
+      "use": "80FCF6",
+      "meaning": "Enter the later armor."
+    },
+    {
+      "at": "39B0EB",
+      "target": "06E18E",
+      "width": 2,
+      "use": "39B0EA",
+      "meaning": "Read base X, double it and store.",
+      "bank": "06"
+    },
+    {
+      "at": "39B0F1",
+      "target": "06E190",
+      "width": 2,
+      "use": "39B0F0",
+      "meaning": "Read base Y, double it and store.",
+      "bank": "06"
+    },
+    {
+      "at": "39B2C3",
+      "target": "06E18E",
+      "width": 2,
+      "use": "39B2C2",
+      "meaning": "Load unscaled seed X.",
+      "bank": "06"
+    },
+    {
+      "at": "39B2C8",
+      "target": "06E190",
+      "width": 2,
+      "use": "39B2C7",
+      "meaning": "Load unscaled seed Y.",
+      "bank": "06"
+    },
+    {
+      "at": "39B2D7",
+      "target": "06E18E",
+      "width": 2,
+      "use": "39B2D6",
+      "meaning": "Double child X.",
+      "bank": "06"
+    },
+    {
+      "at": "39B2DD",
+      "target": "06E190",
+      "width": 2,
+      "use": "39B2DC",
+      "meaning": "Double child Y.",
+      "bank": "06"
+    },
+    {
+      "at": "04D390",
+      "target": "06B42C",
+      "width": 2,
+      "use": "04D38F",
+      "meaning": "Return the heading byte from the octant table.",
+      "bank": "06"
+    },
+    {
+      "at": "39AF35",
+      "target": "06F2F4",
+      "width": 2,
+      "use": "39AF34",
+      "meaning": "Initial flame collision profile in the default data bank.",
+      "bank": "06"
+    },
+    {
+      "at": "39B00A",
+      "target": "06F308",
+      "width": 2,
+      "use": "39B009",
+      "meaning": "Rising flame collision profile in the default data bank.",
+      "bank": "06"
+    },
+    {
+      "at": "39B0C7",
+      "target": "06F2F4",
+      "width": 2,
+      "use": "39B0C6",
+      "meaning": "Bullet collision profile in the default data bank.",
+      "bank": "06"
+    },
+    {
+      "at": "39B1ED",
+      "target": "06F31C",
+      "width": 2,
+      "use": "39B1EC",
+      "meaning": "Snare child collision profile in the default data bank.",
+      "bank": "06"
+    },
+    {
+      "at": "39B16C",
+      "target": "7FCD91",
+      "width": 3,
+      "use": "39B16B",
+      "meaning": "Clear the global capture latch."
+    },
+    {
+      "at": "39B23A",
+      "target": "7FCD91",
+      "width": 3,
+      "use": "39B239",
+      "meaning": "Consult the global claim after contact."
+    },
+    {
+      "at": "39B242",
+      "target": "7FCD91",
+      "width": 3,
+      "use": "39B241",
+      "meaning": "Only the first eligible child sets the claim."
+    },
+    {
+      "at": "05A70D",
+      "target": "7FCD91",
+      "width": 3,
+      "use": "05A70C",
+      "meaning": "Read the snare capture latch."
+    }
+  ],
+  "gaps": [
+    "Static evidence from the supplied USA image. The reviewed span beginning $39:AE36 matches the local test fingerprint for $51E bytes. The last byte of that fingerprint belongs to the following routine. No replay confirmed contact, actual stage transitions, reused slots, camera timing or the order of competing captures.",
+    "The original snare writes only the low bytes at +$20 and +$3E during initialization. A stale high byte can change the descriptor or the link used by the next visit. The allocator and cleanup shown here do not guarantee zero. A live stale pointer is unproven.",
+    "The material probe, first profile and host box describe different tests. A forensically exact collision comparison would also need the target profile and current flags. Terrain calls, general status handlers and the input producer remain separate services. The input counter tests $00AC OR $00AD without identifying individual keys."
+  ]
+}

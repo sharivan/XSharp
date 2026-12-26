@@ -1,0 +1,895 @@
+{
+  "id": "x2-pool-f653-1d",
+  "game": "X2",
+  "title": "Type 1 $1D and the CF-0 completion signal",
+  "summary": "The X2 USA placement tuples contain no direct type 1 ID $1D. A verified chain starts with the Gigantic Mechaniloid CF-0 event at stage 00 ordinal 72, type 3 ID $0E, argument 0, X=7296 and Y=864. Its second successful subordinate allocation supplies role $0A, whose initialization in turn requests one $20-byte type 1 slot for $1D. That slot points to the role, one link away from the primary. While waiting it copies integer position from the role without stepping its own animation. A nonzero $1F5C changes the next update to a stationary sequence that still mirrors the role attribute. Bit 7 of the current control byte causes the slot to post $1F5C=2 and change the role's +$12 from its initial 6 to 4. The animation step and camera test still run on this update. The next admission clears local state. Primary action $16 accepts exactly 2 and starts a two-count interval. This is static control-flow evidence. No proof of all successful allocations or a live timing trace is implied.",
+  "sources": [
+    "docs/bosses/X2.md",
+    "XSharp.Enemies.X2/X2ActorDispatcher.cs",
+    "docs/parity/native-code/x2/x2-service-08c690.md",
+    "docs/parity/native-code/x2/x2-service-00d834.md",
+    "docs/parity/native-code/x2/x2-service-00da22.md"
+  ],
+  "blocks": [
+    {
+      "at": "80D00E",
+      "count": 9,
+      "m": 16,
+      "x": 8,
+      "role": "Ordinary type 1 dispatch from the $80 LoROM mirror.",
+      "notes": {
+        "80D00E": "Select byte registers for this record. The loop starts at $1818 and advances by $20 to below $1D18.",
+        "80D012": "Skip a zero activity byte.",
+        "80D016": "Clear the old presentation bit before dispatch.",
+        "80D01C": "Use twice the byte ID as a word offset into $F653."
+      }
+    },
+    {
+      "at": "80D033",
+      "count": 11,
+      "m": 16,
+      "x": 8,
+      "role": "Restricted pass on the same forty slots.",
+      "notes": {
+        "80D033": "Reset both widths to eight for the current slot.",
+        "80D037": "Skip a zero entry.",
+        "80D039": "A positive entry bypasses controller execution. Only bit 7 admits the restricted call.",
+        "80D043": "The restricted pass uses the same ID and program-bank word.",
+        "80D046": "Rejoin the slot stride update."
+      }
+    },
+    {
+      "at": "80F768",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Type 1 ID $1D bridge.",
+      "notes": {
+        "80F768": "Long call switches the program bank and retains the source direct page.",
+        "80F76C": "The near return consumes no width-dependent operand."
+      }
+    },
+    {
+      "at": "02E309",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Primary type 1 phase table.",
+      "notes": {
+        "02E309": "Read the byte offset directly. The range 0, 2, 4 is established by local stores.",
+        "02E30B": "Bank $02 supplies the absolute jump words."
+      }
+    },
+    {
+      "at": "02E314",
+      "count": 8,
+      "m": 8,
+      "x": 8,
+      "role": "Initialize one companion.",
+      "notes": {
+        "02E316": "Enter phase 2. This path relies on zero action at acquisition.",
+        "02E31A": "Set the local +$12 parameter to four.",
+        "02E31E": "Use the same sheet index as the linked role.",
+        "02E322": "Tail-load selector 1. The first visit has no follow or presentation call."
+      }
+    },
+    {
+      "at": "02E326",
+      "count": 8,
+      "m": 8,
+      "x": 8,
+      "role": "All active visits mirror the role before action dispatch.",
+      "notes": {
+        "02E328": "Load the raw 16-bit linked address with A still eight bits.",
+        "02E32A": "No test of the linked activity byte, ID or subtype precedes this read.",
+        "02E32D": "Mirror one attribute byte independently of the position copies.",
+        "02E333": "The two byte offsets select near-returning actions.",
+        "02E336": "Tail-test presentation even on the visit which schedules retirement."
+      }
+    },
+    {
+      "at": "02E33E",
+      "count": 12,
+      "m": 8,
+      "x": 8,
+      "role": "Follow until the signal is nonzero.",
+      "notes": {
+        "02E342": "Read only the linked integer coordinates.",
+        "02E34A": "The transition visit still copies both positions.",
+        "02E34E": "Read a single command byte after restoring byte widths.",
+        "02E351": "Zero holds indefinitely within this action. There is no local decrement.",
+        "02E355": "Switch to action 2 for a later update. No animation step occurs here."
+      }
+    },
+    {
+      "at": "02E358",
+      "count": 19,
+      "m": 8,
+      "x": 8,
+      "role": "Consume the current control flags before advancing.",
+      "notes": {
+        "02E358": "BIT sends bit 6 of +$0F to V.",
+        "02E35C": "A bit 6 request also needs a nonzero byte at explicit bank $00.",
+        "02E364": "Issue request $74. The helper saves and restores status.",
+        "02E368": "Reload current flags after the optional call. The two tests can both succeed.",
+        "02E36A": "A clear high bit skips the completion writes only.",
+        "02E36E": "Schedule phase 4. Leave the slot active through the rest of this visit.",
+        "02E372": "Publish the exact byte required by CF-0 action $16.",
+        "02E37B": "Write four into +$12 of the linked type 3 role, using a wide index and byte A.",
+        "02E380": "Step even on completion. The flags loaded by this helper were not tested above.",
+        "02E384": "Return to the camera tail at $02:E336."
+      }
+    },
+    {
+      "at": "02E385",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Retire on a separate dispatch.",
+      "notes": {
+        "02E385": "Use the local clear, bypassing event back-reference processing."
+      }
+    },
+    {
+      "at": "00DB5C",
+      "count": 6,
+      "m": 8,
+      "x": 8,
+      "role": "Local clear reached with byte registers.",
+      "notes": {
+        "00DB5E": "Clear the activity and phase word.",
+        "00DB60": "Clear action and its neighbor.",
+        "00DB62": "Clear presentation and flags. The raw +$0C pointer storage survives.",
+        "00DB66": "Return M8/X8 to the bridge."
+      }
+    },
+    {
+      "at": "80D221",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "Separate type 3 directory for the spawning chain.",
+      "notes": {
+        "80D221": "Use type 3 object ID $0E, independent of the type 1 ID.",
+        "80D225": "Program bank $80 supplies the directory and near target."
+      }
+    },
+    {
+      "at": "80FCA4",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Type 3 ID $0E veneer.",
+      "notes": {
+        "80FCA4": "This entry is shared by the primary and its role slots.",
+        "80FCA8": "Near return to the type 3 caller."
+      }
+    },
+    {
+      "at": "079329",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Type 3 subtype selection.",
+      "notes": {
+        "079329": "The event uses role zero. Primary-generated records use even offsets.",
+        "07932B": "The immediate owner of the type 1 slot is role $0A."
+      }
+    },
+    {
+      "at": "07933C",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "CF-0 primary phase selection.",
+      "notes": {
+        "07933C": "The primary keeps its phase in +$01.",
+        "07933E": "Trace creation at offset 8 and the next phase at $0A."
+      }
+    },
+    {
+      "at": "0793EA",
+      "count": 41,
+      "m": 8,
+      "x": 8,
+      "role": "Generate the type 3 roles and enter active phase.",
+      "notes": {
+        "0793EC": "Set the primary phase to $0A before any allocation.",
+        "0793F0": "Select action 2 and clear its substate.",
+        "0793F5": "Six attempts at most, descending from Y=6.",
+        "0793F8": "First free word in $0D18 to below $10D8, stride $40. Returns M8/X16 and preserves Y.",
+        "0793FC": "On exhaustion abandon remaining requests and join normal setup.",
+        "079408": "Twice Y gives $0C, $0A, $08, $06, $04, $02. Role $0A requires two successes.",
+        "079418": "The type 3 role receives the primary DP address.",
+        "07941B": "Copy integer coordinates without changing Y.",
+        "079422": "Only successful allocations decrement the loop count.",
+        "079424": "Both exits return to byte index mode.",
+        "079426": "Clear $1F5B and $1F5A here. Neither store touches $1F5C."
+      }
+    },
+    {
+      "at": "079F47",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Role $0A phase selection.",
+      "notes": {
+        "079F47": "A fresh role reaches offset zero.",
+        "079F49": "Only initialization is needed for the child constructor."
+      }
+    },
+    {
+      "at": "079F52",
+      "count": 35,
+      "m": 8,
+      "x": 8,
+      "role": "Role $0A setup and its nested type 1 request.",
+      "notes": {
+        "079F52": "The generic initializer sets role phase 2 and returns in byte mode.",
+        "079F56": "Clear carry while selecting word A.",
+        "079F5A": "Subtract 103 from the inherited integer Y modulo 65536.",
+        "079F81": "Initialize role +$12 to six before asking for the companion.",
+        "079F89": "Remember the role attribute after clearing its low bit.",
+        "079F8B": "The following constructor copies this zero byte.",
+        "079F93": "Attempt a type 1 allocation once in the initialization path.",
+        "079F96": "Resume here after success or exhaustion, in byte mode.",
+        "079F9C": "Role uses sheet $0A selector zero."
+      }
+    },
+    {
+      "at": "07A1EE",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Nested type 1 slot request.",
+      "notes": {
+        "07A1EE": "The allocator returns byte A and word indices on both exits."
+      }
+    },
+    {
+      "at": "07A1F2",
+      "count": 12,
+      "m": 8,
+      "x": 16,
+      "role": "Seed the companion and restore widths on either exit.",
+      "notes": {
+        "07A1F2": "Nonzero skips every write into the requested slot.",
+        "07A1F4": "Increment a free slot byte to one.",
+        "07A1F9": "Write $1D, the type 1 ID.",
+        "07A1FE": "Inherit role +$18.",
+        "07A203": "D is the current role address, independent of its own +$0C.",
+        "07A204": "Store this address in the new companion.",
+        "07A207": "Copy role X and adjusted Y as words.",
+        "07A20B": "Restore M8/X8, including on failed allocation."
+      }
+    },
+    {
+      "at": "08E2D4",
+      "count": 5,
+      "m": 16,
+      "x": 16,
+      "role": "Shared coordinate copy contract.",
+      "notes": {
+        "08E2D6": "X indexes the new record and D identifies the source.",
+        "08E2DB": "Only the integer words are copied. No fraction or mode change."
+      }
+    },
+    {
+      "at": "079446",
+      "count": 8,
+      "m": 8,
+      "x": 8,
+      "role": "Primary active gate.",
+      "notes": {
+        "079449": "A zero $1F5A allows action dispatch. Nonzero selects phase $0C instead.",
+        "07944F": "Clear action and substate together on the alternate route."
+      }
+    },
+    {
+      "at": "079457",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Primary action table.",
+      "notes": {
+        "079459": "Trace the initial action 2 and the signaling action $16.",
+        "07945C": "The near action returns here."
+      }
+    },
+    {
+      "at": "0794E5",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Action 2 selects the current substate.",
+      "notes": {
+        "0794E7": "Offset 4 enters the two-bit check."
+      }
+    },
+    {
+      "at": "079AEB",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "One source of the required bits.",
+      "notes": {
+        "079AF0": "Set bit 2 of $1F53 while preserving the others."
+      }
+    },
+    {
+      "at": "079C12",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "Second source of the required bits.",
+      "notes": {
+        "079C17": "Set bit 3 of $1F53 while preserving the others."
+      }
+    },
+    {
+      "at": "079551",
+      "count": 11,
+      "m": 8,
+      "x": 8,
+      "role": "Signal the type 1 companion only from the zero state.",
+      "notes": {
+        "079553": "Update $1F5B independently.",
+        "07955B": "Require both bits 2 and 3, ignoring all other bits.",
+        "07955D": "Missing bits skip the request.",
+        "079562": "An existing nonzero value bypasses the increment.",
+        "079564": "Zero becomes one, enough for the companion to switch action.",
+        "079569": "Select action $16 with substate zero through a near tail transfer."
+      }
+    },
+    {
+      "at": "07A2D3",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Primary action reset.",
+      "notes": {
+        "07A2D3": "Store the action offset supplied by A.",
+        "07A2D5": "Force substate zero."
+      }
+    },
+    {
+      "at": "079478",
+      "count": 13,
+      "m": 8,
+      "x": 8,
+      "role": "Action $16 checks the exact completion value.",
+      "notes": {
+        "07947A": "After admission, later visits enter the countdown path.",
+        "07947F": "Only two releases this wait.",
+        "079481": "Any other value returns without progress.",
+        "079483": "Admit once.",
+        "079487": "Seed the two-count interval.",
+        "07948C": "Store primary D as a word."
+      }
+    },
+    {
+      "at": "00DA97",
+      "count": 13,
+      "m": 8,
+      "x": 8,
+      "role": "Type 1 allocation from role initialization.",
+      "notes": {
+        "00DA9C": "Check both activity and phase as a word. A zero activity byte alone does not suffice.",
+        "00DA9F": "A free word branches to the common success return.",
+        "00DAA3": "Advance by $20.",
+        "00DAA7": "Exclude $1D18.",
+        "00DAAE": "Exhaustion returns A=1 with wide indices."
+      }
+    },
+    {
+      "at": "00DAFF",
+      "count": 2,
+      "m": 16,
+      "x": 16,
+      "role": "Success return shared by both allocation services.",
+      "notes": {
+        "00DAFF": "Set the Z and M flags. X stays wide."
+      }
+    },
+    {
+      "at": "0794F0",
+      "count": 9,
+      "m": 8,
+      "x": 8,
+      "role": "Initialize action 2.",
+      "notes": {
+        "0794F2": "Enter substate 2.",
+        "0794F4": "Start a fresh acknowledgment mask."
+      }
+    },
+    {
+      "at": "079515",
+      "count": 12,
+      "m": 8,
+      "x": 8,
+      "role": "Advance the substate and send the paired commands.",
+      "notes": {
+        "079519": "No bit 2 means no transition this visit.",
+        "07951D": "The next action 2 dispatch reaches offset 4.",
+        "07952D": "Send $82 to the role clearing $1F57.",
+        "079530": "And to the one clearing $1F56."
+      }
+    }
+  ],
+  "fields": [
+    {
+      "base": "Type 1 direct page",
+      "offset": "+$00",
+      "size": 1,
+      "meaning": "Activity byte set to one by the role. The restricted pass tests bit 7.",
+      "refs": [
+        "07A1F4",
+        "80D039",
+        "00DB5E"
+      ]
+    },
+    {
+      "base": "Type 1 direct page",
+      "offset": "+$01",
+      "size": 1,
+      "meaning": "Even phase offset. Zero initializes, two updates, four retires.",
+      "refs": [
+        "02E309",
+        "02E316",
+        "02E36E",
+        "00DB5E"
+      ]
+    },
+    {
+      "base": "Type 1 direct page",
+      "offset": "+$02",
+      "size": 1,
+      "meaning": "Action offset. Zero follows. Two consumes control flags without updating position.",
+      "refs": [
+        "02E331",
+        "02E355",
+        "00DB60"
+      ]
+    },
+    {
+      "base": "Type 1 direct page",
+      "offset": "+$05",
+      "size": 2,
+      "meaning": "Integer X copied at creation and on each action zero visit.",
+      "refs": [
+        "08E2D6",
+        "02E345"
+      ]
+    },
+    {
+      "base": "Type 1 direct page",
+      "offset": "+$08",
+      "size": 2,
+      "meaning": "Integer Y copied from the role after its adjustment.",
+      "refs": [
+        "08E2DB",
+        "02E34A"
+      ]
+    },
+    {
+      "base": "Type 1 direct page",
+      "offset": "+$0A",
+      "size": 1,
+      "meaning": "ID $1D in the $F653 family.",
+      "refs": [
+        "07A1F9",
+        "80D018"
+      ]
+    },
+    {
+      "base": "Type 1 direct page",
+      "offset": "+$0C",
+      "size": 2,
+      "meaning": "Low WRAM address of the role, stored directly from its direct page. No lifetime check here.",
+      "refs": [
+        "07A204",
+        "02E328",
+        "02E340",
+        "02E377"
+      ]
+    },
+    {
+      "base": "Type 1 direct page",
+      "offset": "+$0E",
+      "size": 1,
+      "meaning": "Presentation byte. The wide gate can update this after both actions.",
+      "refs": [
+        "80D016",
+        "02E336",
+        "00DB62"
+      ]
+    },
+    {
+      "base": "Type 1 direct page",
+      "offset": "+$0F",
+      "size": 1,
+      "meaning": "Current animation flags. Bit 6 permits the optional request. Bit 7 commits completion.",
+      "refs": [
+        "02E358",
+        "02E368",
+        "02E380"
+      ]
+    },
+    {
+      "base": "Type 1 direct page",
+      "offset": "+$11",
+      "size": 1,
+      "meaning": "Mirror of the linked attribute during both actions.",
+      "refs": [
+        "02E32A",
+        "02E32D"
+      ]
+    },
+    {
+      "base": "Type 1 direct page",
+      "offset": "+$12",
+      "size": 1,
+      "meaning": "Byte set to four during initialization and consumed by the common presentation path.",
+      "refs": [
+        "02E31A",
+        "02E336"
+      ]
+    },
+    {
+      "base": "Type 1 direct page",
+      "offset": "+$16",
+      "size": 1,
+      "meaning": "Sheet index $0A for the initial selector 1.",
+      "refs": [
+        "02E31E",
+        "02E322"
+      ]
+    },
+    {
+      "base": "Type 1 direct page",
+      "offset": "+$18",
+      "size": 1,
+      "meaning": "Inherited from the freshly zeroed role field.",
+      "refs": [
+        "079F8B",
+        "07A1FC",
+        "07A1FE"
+      ]
+    },
+    {
+      "base": "Linked type 3 role",
+      "offset": "+$0B",
+      "size": 1,
+      "meaning": "Even role offset, $0A on the second successful iteration.",
+      "refs": [
+        "079408",
+        "079329"
+      ]
+    },
+    {
+      "base": "Linked type 3 role",
+      "offset": "+$0C",
+      "size": 2,
+      "meaning": "Distinct raw address of its own primary slot.",
+      "refs": [
+        "079418"
+      ]
+    },
+    {
+      "base": "Linked type 3 role",
+      "offset": "+$12",
+      "size": 1,
+      "meaning": "Starts at six. Companion completion writes four through the link.",
+      "refs": [
+        "079F81",
+        "02E37B"
+      ]
+    },
+    {
+      "base": "Primary type 3 record",
+      "offset": "+$02",
+      "size": 1,
+      "meaning": "Action byte used directly as a word offset. New actions also clear adjacent substate.",
+      "refs": [
+        "079457",
+        "07A2D3",
+        "07A2D5"
+      ]
+    },
+    {
+      "base": "Primary type 3 record",
+      "offset": "+$33",
+      "size": 1,
+      "meaning": "Countdown seeded to two after acknowledgment.",
+      "refs": [
+        "079487"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$1F53",
+      "size": 1,
+      "meaning": "Role acknowledgments. The traced command requires mask $0C.",
+      "refs": [
+        "079AF0",
+        "079C17",
+        "079556"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$1F5C",
+      "size": 1,
+      "meaning": "Primary publishes one. The child accepts any nonzero start, then publishes two for the exact primary test.",
+      "refs": [
+        "079564",
+        "02E34E",
+        "02E372",
+        "07947C"
+      ]
+    },
+    {
+      "base": "Bank $00",
+      "offset": "$1F39",
+      "size": 1,
+      "meaning": "Additional nonzero condition on the bit 6 request only.",
+      "refs": [
+        "02E35C"
+      ]
+    }
+  ],
+  "pointers": [
+    {
+      "at": "80F68D",
+      "width": 2,
+      "bank": "80",
+      "target": "80F768",
+      "use": "80D01C",
+      "meaning": "Type 1 word at $F653 + 2 * $1D. The same word is used by the restricted call at $80:D043."
+    },
+    {
+      "at": "80F769",
+      "width": 3,
+      "bank": "02",
+      "target": "02E309",
+      "use": "80F768",
+      "meaning": "Long operand of the type 1 bridge."
+    },
+    {
+      "at": "02E30E",
+      "width": 2,
+      "bank": "02",
+      "target": "02E314",
+      "use": "02E30B",
+      "meaning": "Offset 0 initializes."
+    },
+    {
+      "at": "02E310",
+      "width": 2,
+      "bank": "02",
+      "target": "02E326",
+      "use": "02E30B",
+      "meaning": "Offset 2 mirrors and runs the selected action."
+    },
+    {
+      "at": "02E312",
+      "width": 2,
+      "bank": "02",
+      "target": "02E385",
+      "use": "02E30B",
+      "meaning": "Offset 4 retires locally."
+    },
+    {
+      "at": "02E33A",
+      "width": 2,
+      "bank": "02",
+      "target": "02E33E",
+      "use": "02E333",
+      "meaning": "Action 0 copies position and samples the command."
+    },
+    {
+      "at": "02E33C",
+      "width": 2,
+      "bank": "02",
+      "target": "02E358",
+      "use": "02E333",
+      "meaning": "Action 2 steps without copying position."
+    },
+    {
+      "at": "02E323",
+      "width": 3,
+      "bank": "08",
+      "target": "08C690",
+      "use": "02E322",
+      "meaning": "Selector setup, tail return to the bridge."
+    },
+    {
+      "at": "02E337",
+      "width": 3,
+      "bank": "00",
+      "target": "00D834",
+      "use": "02E336",
+      "meaning": "Wide camera clipping service."
+    },
+    {
+      "at": "02E381",
+      "width": 3,
+      "bank": "08",
+      "target": "08C673",
+      "use": "02E380",
+      "meaning": "Advance the current animation record."
+    },
+    {
+      "at": "02E386",
+      "width": 3,
+      "bank": "00",
+      "target": "00DB5C",
+      "use": "02E385",
+      "meaning": "Local retirement target."
+    },
+    {
+      "at": "80FBAA",
+      "width": 2,
+      "bank": "80",
+      "target": "80FCA4",
+      "use": "80D225",
+      "meaning": "Type 3 $FB8E + 2 * $0E."
+    },
+    {
+      "at": "80FCA5",
+      "width": 3,
+      "bank": "07",
+      "target": "079329",
+      "use": "80FCA4",
+      "meaning": "Long control transfer to CF-0."
+    },
+    {
+      "at": "07A1EF",
+      "width": 3,
+      "bank": "00",
+      "target": "00DA97",
+      "use": "07A1EE",
+      "meaning": "Type 1 allocator."
+    },
+    {
+      "at": "07A208",
+      "width": 3,
+      "bank": "08",
+      "target": "08E2D4",
+      "use": "07A207",
+      "meaning": "Word-coordinate copy from role to companion."
+    },
+    {
+      "at": "0793F9",
+      "width": 3,
+      "bank": "00",
+      "target": "00DAE5",
+      "use": "0793F8",
+      "meaning": "Type 3 allocator."
+    },
+    {
+      "at": "07941C",
+      "width": 3,
+      "bank": "08",
+      "target": "08E2D4",
+      "use": "07941B",
+      "meaning": "Word-coordinate copy from primary to role."
+    },
+    {
+      "at": "07932E",
+      "width": 2,
+      "bank": "07",
+      "target": "07933C",
+      "use": "07932B",
+      "meaning": "Role zero is the primary."
+    },
+    {
+      "at": "079338",
+      "width": 2,
+      "bank": "07",
+      "target": "079F47",
+      "use": "07932B",
+      "meaning": "Role $0A creates the type 1 companion."
+    },
+    {
+      "at": "079349",
+      "width": 2,
+      "bank": "07",
+      "target": "0793EA",
+      "use": "07933E",
+      "meaning": "Phase 8 builds the roles."
+    },
+    {
+      "at": "07934B",
+      "width": 2,
+      "bank": "07",
+      "target": "079446",
+      "use": "07933E",
+      "meaning": "Phase $0A can dispatch a primary action."
+    },
+    {
+      "at": "079F4C",
+      "width": 2,
+      "bank": "07",
+      "target": "079F52",
+      "use": "079F49",
+      "meaning": "Role phase zero."
+    },
+    {
+      "at": "079F4E",
+      "width": 2,
+      "bank": "07",
+      "target": "079FA0",
+      "use": "079F49",
+      "meaning": "Role phase 2."
+    },
+    {
+      "at": "079F50",
+      "width": 2,
+      "bank": "07",
+      "target": "07A121",
+      "use": "079F49",
+      "meaning": "Role phase 4."
+    },
+    {
+      "at": "079F94",
+      "width": 2,
+      "bank": "07",
+      "target": "07A1EE",
+      "use": "079F93",
+      "meaning": "Near type 1 constructor."
+    },
+    {
+      "at": "079462",
+      "width": 2,
+      "bank": "07",
+      "target": "0794E5",
+      "use": "079459",
+      "meaning": "Primary action 2."
+    },
+    {
+      "at": "0794EE",
+      "width": 2,
+      "bank": "07",
+      "target": "079551",
+      "use": "0794E7",
+      "meaning": "Substate 4 of action 2."
+    },
+    {
+      "at": "079476",
+      "width": 2,
+      "bank": "07",
+      "target": "079478",
+      "use": "079459",
+      "meaning": "Primary action $16 waits for 2."
+    },
+    {
+      "at": "07956A",
+      "width": 2,
+      "bank": "07",
+      "target": "07A2D3",
+      "use": "079569",
+      "meaning": "Reset primary action and substate."
+    },
+    {
+      "at": "0794EA",
+      "width": 2,
+      "bank": "07",
+      "target": "0794F0",
+      "use": "0794E7",
+      "meaning": "Substate zero resets the mask."
+    },
+    {
+      "at": "0794EC",
+      "width": 2,
+      "bank": "07",
+      "target": "079503",
+      "use": "0794E7",
+      "meaning": "Substate two executes the bit 2 check at $07:9517."
+    }
+  ],
+  "gaps": [
+    "Other CF-0 roles, later boss actions and alternative writers of $1F5C are outside this trace. A missing type 1 slot bypasses this writer. The trace does not establish a permanent wait.",
+    "The active path trusts the raw linked address. Slot lifetime, reuse, live frame count, and execution under interruption remain untested. The meaning of +$12 beyond the observed constants is unresolved."
+  ]
+}

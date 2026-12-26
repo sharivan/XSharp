@@ -1,0 +1,834 @@
+{
+  "id": "x2-pool-f59a-04",
+  "game": "X2",
+  "title": "Placed and dropped extra lives",
+  "summary": "X2 USA SHA-1 637079014421563283CDED6AEAA0604597B2E33C. Type 0 selector $04 indexes a bank-$80 word and calls $01:D90E. All 19 matching records decoded from the thirteen stage streams at the $29:D3D1 directory have parameter $80. Stages $01, $02, $03, $04, $06, $07, $08, $09, $0A and $0B contribute 3, 1, 1, 3, 2, 1, 1, 2, 1 and 4 respectively. A separate item allocator can emit the same ID without setting the parameter. Bit 7 suppresses launch velocity and supported aging and selects event-aware cleanup outside the camera margin. Collection increments the life byte below nine and consumes the pickup even at the cap. It also repairs a value above nine. XSharp exports life_up and LifeUp.OnCollecting increments only below MAX_LIVES. The native over-cap store has no counterpart in that method.",
+  "sources": [
+    "ROMExporter/MegaEDX/MMXCoreLoader.cs",
+    "MegaEDXCore/MegaEDX/MMXCore.cs",
+    "XSharp/Engine/Entities/Items/LifeUp.cs",
+    "XSharp/Engine/Entities/Items/Item.cs",
+    "XSharp.LevelSandbox/Assets/Levels/X2/01.xlevel",
+    "XSharp.LevelSandbox/Assets/Levels/X2/11.xlevel"
+  ],
+  "blocks": [
+    {
+      "at": "80CFA7",
+      "role": "Step over sixteen $30-byte slots starting at $1518.",
+      "m": 16,
+      "x": 8,
+      "notes": {
+        "80CFA7": "The loop narrows both widths before each activity test.",
+        "80CFAB": "Skip an inactive slot.",
+        "80CFAD": "Save previous coordinates before dispatch.",
+        "80CFB3": "A changed gate can divert into the restricted loop.",
+        "80CFB8": "Move D forward by $30 bytes.",
+        "80CFBE": "Stop before $1818."
+      },
+      "count": 13
+    },
+    {
+      "at": "80CFC9",
+      "role": "Restricted loop through the same pool.",
+      "m": 16,
+      "x": 8,
+      "notes": {
+        "80CFC9": "Use byte registers again.",
+        "80CFCD": "Skip zero activity.",
+        "80CFCF": "Positive activity uses separate submission logic.",
+        "80CFD1": "A negative header dispatches without a new position snapshot.",
+        "80CFD4": "Continue the restricted loop."
+      },
+      "count": 6
+    },
+    {
+      "at": "80CFF1",
+      "role": "Index the family-zero table.",
+      "m": 8,
+      "x": 8,
+      "notes": {
+        "80CFF5": "Save integer X.",
+        "80CFF9": "Save integer Y.",
+        "80CFFB": "The two loops converge with X narrow.",
+        "80CFFF": "Clear bit 7 of the submission marker.",
+        "80D001": "Load the selector from +$0A.",
+        "80D003": "Double ID four to byte offset eight.",
+        "80D005": "Program-bank word $F5A2 points at the $F5E0 bridge."
+      },
+      "count": 12
+    },
+    {
+      "at": "80F5E0",
+      "role": "Call the extra-life controller.",
+      "m": 8,
+      "x": 8,
+      "notes": {
+        "80F5E0": "The long operand supplies bank $01. D still refers to the item.",
+        "80F5E4": "Return to the originating slot loop."
+      },
+      "count": 2
+    },
+    {
+      "at": "01D90E",
+      "role": "Dispatch lifetime, then select the descriptor after every state.",
+      "m": 8,
+      "x": 8,
+      "notes": {
+        "01D90E": "The lifetime is already a byte offset.",
+        "01D910": "Read a bank-$01 word at $D917 plus X.",
+        "01D913": "All state exits reach descriptor setup. The offscreen $00:DB4B path can return X=16 rather than the usual X=8. $DA89 forces word indexes before using them.",
+        "01D916": "The descriptor helper returns with both widths narrow."
+      },
+      "count": 4
+    },
+    {
+      "at": "01D91D",
+      "role": "Initialize the collectible.",
+      "m": 8,
+      "x": 8,
+      "notes": {
+        "01D91F": "Enter lifetime two for the following update.",
+        "01D921": "Use submission queue zero.",
+        "01D923": "Clear the per-item byte at +$18.",
+        "01D925": "Clear the alternate descriptor and support gate.",
+        "01D929": "Initialize the remaining lifetime byte to $FF.",
+        "01D932": "Keep player attribute bits 4 and 5 and set bit one.",
+        "01D934": "Keep the same value in +$2F until a floor contact.",
+        "01D936": "Call the narrow visibility and queue helper.",
+        "01D93C": "Set the animation resource selector to $11.",
+        "01D940": "Start sequence zero with processor status preserved."
+      },
+      "count": 18
+    },
+    {
+      "at": "01D945",
+      "role": "Check the wider camera retention margin.",
+      "m": 8,
+      "x": 8,
+      "notes": {
+        "01D945": "$00:D813 returns carry set for unsigned X relative to scroll plus 64 at least 384, or Y plus 64 at least 352.",
+        "01D949": "Stay active when both pass.",
+        "01D94D": "Nonnegative subtype schedules ordinary release.",
+        "01D94F": "Negative subtype uses the linked release, clearing $7E:[+$0C] when the link is nonzero. This service returns M=8 and X=16."
+      },
+      "count": 5
+    },
+    {
+      "at": "01D953",
+      "role": "Return after linked release.",
+      "m": 8,
+      "x": 16,
+      "notes": {
+        "01D953": "RTS goes back to the descriptor call even though the slot was cleared."
+      },
+      "count": 1
+    },
+    {
+      "at": "01D954",
+      "role": "Schedule unlinked release.",
+      "m": 8,
+      "x": 8,
+      "notes": {
+        "01D956": "Store state four and wait for another slot visit."
+      },
+      "count": 3
+    },
+    {
+      "at": "01D959",
+      "role": "Select launch, descent or support.",
+      "m": 8,
+      "x": 8,
+      "notes": {
+        "01D95B": "Use the even offset +$02 in a second three-word table."
+      },
+      "count": 2
+    },
+    {
+      "at": "01D964",
+      "role": "Initialize launch once.",
+      "m": 8,
+      "x": 8,
+      "notes": {
+        "01D966": "An initialized substep jumps directly to motion.",
+        "01D968": "Raise the setup marker.",
+        "01D96C": "Clear horizontal speed.",
+        "01D971": "Initialize upward speed to 757 subpixels per update.",
+        "01D973": "Y is an eight-bit index, so the sign test observes only the subtype.",
+        "01D975": "Keep launch speed when bit 7 is clear.",
+        "01D977": "Placed pickups start with zero upward velocity.",
+        "01D97D": "Set downward acceleration magnitude to 55 subpixels per update squared.",
+        "01D97F": "Zero horizontal acceleration. Setup returns before integrating."
+      },
+      "count": 15
+    },
+    {
+      "at": "01D982",
+      "role": "Advance launch or switch to descent.",
+      "m": 8,
+      "x": 8,
+      "notes": {
+        "01D986": "A previous ceiling bit bypasses integration and immediately selects descent.",
+        "01D988": "$00:D919 subtracts acceleration from stored speed before moving. It saves P and uses the common return at $00:D9E1.",
+        "01D98C": "Try narrow camera submission.",
+        "01D992": "Continue collision checks for nonnegative upward speed.",
+        "01D996": "Choose descent. A negative speed transitions before this update can run the player test.",
+        "01D998": "Zero the low speed byte.",
+        "01D99A": "Zero its high byte."
+      },
+      "count": 12
+    },
+    {
+      "at": "01D99D",
+      "role": "Check player overlap on the rising branch.",
+      "m": 8,
+      "x": 8,
+      "notes": {
+        "01D99D": "Refresh terrain contact unless +$28 disables this probe.",
+        "01D9A6": "Skip pickup when the low seven player health bits are zero.",
+        "01D9AA": "Select the player base with word indexes.",
+        "01D9AD": "Overlap uses byte A and word indexes. SEP after the call preserves carry.",
+        "01D9B3": "No contact leaves only animation.",
+        "01D9B5": "Transfer to the shared collection handler."
+      },
+      "count": 10
+    },
+    {
+      "at": "01D9B8",
+      "role": "Advance the uncollected rising pickup.",
+      "m": 8,
+      "x": 8,
+      "notes": {
+        "01D9B8": "Advance animation with caller status restored."
+      },
+      "count": 2
+    },
+    {
+      "at": "01D9BD",
+      "role": "Process floor latching, post-motion speed limiting and descent pickup.",
+      "m": 8,
+      "x": 8,
+      "notes": {
+        "01D9C1": "Without prior floor contact, skip landing setup.",
+        "01D9C3": "Clear the extra depth suppression byte.",
+        "01D9C7": "Select support for the next call. This update still integrates.",
+        "01D9CB": "Keep a remaining counter below $80.",
+        "01D9CF": "Otherwise initialize the supported timer to 240.",
+        "01D9D1": "Clear the blink counter.",
+        "01D9D3": "Integrate before checking the terminal speed.",
+        "01D9DE": "A nonnegative comparison result keeps the stored speed.",
+        "01D9E3": "Clamp stored upward speed at -1280 subpixels after this move.",
+        "01D9EB": "At least 60 ticks remaining bypasses the alternate-frame display check.",
+        "01D9F1": "Below 60, skip submission on even $09CC values.",
+        "01D9F3": "Submit if visible.",
+        "01D9F7": "Refresh terrain before the player test.",
+        "01DA00": "A zero low-seven-bit health value bypasses overlap.",
+        "01DA07": "Check the player with word indexes.",
+        "01DA0D": "Carry clear misses.",
+        "01DA0F": "Use the common pickup handler."
+      },
+      "count": 36
+    },
+    {
+      "at": "01DA12",
+      "role": "Advance descent animation.",
+      "m": 8,
+      "x": 8,
+      "notes": {
+        "01DA12": "The miss path still advances the animation."
+      },
+      "count": 2
+    },
+    {
+      "at": "01DA17",
+      "role": "Check support before aging.",
+      "m": 8,
+      "x": 8,
+      "notes": {
+        "01DA17": "Probe terrain first, subject to +$28.",
+        "01DA1F": "A set floor bit permits supported behavior.",
+        "01DA23": "Losing support selects descent.",
+        "01DA25": "Clear vertical speed and return without decrementing the lifetime or testing player contact.",
+        "01DA27": "Clear the other speed byte."
+      },
+      "count": 9
+    },
+    {
+      "at": "01DA2A",
+      "role": "Age only supported, unattached, nonnegative-subtype drops.",
+      "m": 8,
+      "x": 8,
+      "notes": {
+        "01DA2C": "Nonzero attachment gate skips both counters.",
+        "01DA30": "Bit 7 of the subtype bypasses expiration.",
+        "01DA36": "The pre-decrement remaining value must be below 60 to change the blink counter.",
+        "01DA38": "Decrement the blink counter modulo 256.",
+        "01DA3A": "Age the item on this qualifying call only.",
+        "01DA3C": "Nonzero remaining time reaches the display test.",
+        "01DA40": "At zero select release before testing the player."
+      },
+      "count": 13
+    },
+    {
+      "at": "01DA43",
+      "role": "Gate display independently of pickup.",
+      "m": 8,
+      "x": 8,
+      "notes": {
+        "01DA47": "Odd blink parity suppresses submission only.",
+        "01DA49": "Submit the visible item.",
+        "01DA52": "Skip the player test if health bits are clear.",
+        "01DA59": "Run the inclusive overlap check.",
+        "01DA5F": "On a miss advance animation.",
+        "01DA61": "On a hit grant the pickup even when the blink hid this update."
+      },
+      "count": 13
+    },
+    {
+      "at": "01DA63",
+      "role": "Advance support animation.",
+      "m": 8,
+      "x": 8,
+      "notes": {
+        "01DA63": "The supported miss path advances the animation."
+      },
+      "count": 2
+    },
+    {
+      "at": "01DA68",
+      "role": "Retire without clearing the linked marker.",
+      "m": 8,
+      "x": 8,
+      "notes": {
+        "01DA68": "$00:DB5C zeros words +$00, +$02 and +$0E. Unlike $00:DB4B this entry skips the link."
+      },
+      "count": 2
+    },
+    {
+      "at": "01DA6D",
+      "role": "Clamp or increment the life counter.",
+      "m": 8,
+      "x": 8,
+      "notes": {
+        "01DA6F": "Compare the immediate nine against the current count.",
+        "01DA72": "Equality consumes the pickup without increment.",
+        "01DA74": "After excluding equality, carry set means that lives are below nine.",
+        "01DA76": "Repair a count above nine by storing nine.",
+        "01DA79": "Bypass the below-cap request."
+      },
+      "count": 6
+    },
+    {
+      "at": "01DA7B",
+      "role": "Apply the below-cap branch and schedule removal.",
+      "m": 8,
+      "x": 8,
+      "notes": {
+        "01DA7D": "Send a one-shot request only on the below-cap path. This service preserves incoming widths.",
+        "01DA81": "Add one to the player life count.",
+        "01DA86": "Schedule removal on all three outcomes."
+      },
+      "count": 6
+    },
+    {
+      "at": "01DA89",
+      "role": "Install the alternate contact descriptor when attached.",
+      "m": 8,
+      "x": 8,
+      "notes": {
+        "01DA89": "Force 16-bit indexes including on the linked-release exit.",
+        "01DA8D": "Zero selects the ordinary descriptor.",
+        "01DA92": "Store $E282. With DBR=$06 the first four bytes give a centered 16 by 6 half-size.",
+        "01DA94": "Join the common index-width restore."
+      },
+      "count": 6
+    },
+    {
+      "at": "01DA96",
+      "role": "Install the ordinary descriptor and restore byte indexes.",
+      "m": 8,
+      "x": 16,
+      "notes": {
+        "01DA99": "Store $E34D. Assuming DBR=$06 the signed center bytes are +1 and -2 and half extents are 6 and 9.",
+        "01DA9B": "Return to byte indexes."
+      },
+      "count": 4
+    },
+    {
+      "at": "01D386",
+      "role": "Refresh item contact unless attachment bypasses it.",
+      "m": 8,
+      "x": 8,
+      "notes": {
+        "01D388": "If +$28 is nonzero, leave stored contact untouched.",
+        "01D38D": "Temporarily zero +$30.",
+        "01D38F": "Invoke terrain collision with the slot in D. The service restores D and P.",
+        "01D394": "Restore the saved byte."
+      },
+      "count": 9
+    },
+    {
+      "at": "08E060",
+      "role": "Request an additional item from the same pool.",
+      "m": 8,
+      "x": 8,
+      "notes": {
+        "08E060": "The allocator scans 16 rows of $30 bytes. It returns M=8 and X=16 on either exit."
+      },
+      "count": 1
+    },
+    {
+      "at": "08E064",
+      "role": "Initialize a dynamic ID four slot only on successful allocation.",
+      "m": 8,
+      "x": 16,
+      "notes": {
+        "08E064": "A full pool bypasses writes.",
+        "08E066": "Activate the zero-header slot.",
+        "08E06B": "Set type-local ID $04. There is no +$0B assignment in this path.",
+        "08E072": "Copy source integer X.",
+        "08E077": "Copy source integer Y.",
+        "08E07C": "Restore byte indexes even after failure."
+      },
+      "count": 12
+    }
+  ],
+  "fields": [
+    {
+      "base": "Item direct page",
+      "offset": "+$00",
+      "size": 1,
+      "meaning": "Activity byte. The restricted loop dispatches only negative slots.",
+      "refs": [
+        "80CFA9",
+        "80CFCB"
+      ]
+    },
+    {
+      "base": "Item direct page",
+      "offset": "+$01",
+      "size": 1,
+      "meaning": "Even lifetime offset, zero for setup, two for active behavior and four for release.",
+      "refs": [
+        "01D90E",
+        "01D91F",
+        "01D956",
+        "01DA40",
+        "01DA86"
+      ]
+    },
+    {
+      "base": "Item direct page",
+      "offset": "+$02",
+      "size": 1,
+      "meaning": "Even movement offset for launch, descent and support.",
+      "refs": [
+        "01D959",
+        "01D996",
+        "01D9C7",
+        "01DA23"
+      ]
+    },
+    {
+      "base": "Item direct page",
+      "offset": "+$03",
+      "size": 1,
+      "meaning": "One-time launch marker.",
+      "refs": [
+        "01D964",
+        "01D968"
+      ]
+    },
+    {
+      "base": "Item direct page",
+      "offset": "+$0A",
+      "size": 1,
+      "meaning": "Item ID doubled for the program-bank directory.",
+      "refs": [
+        "80D001",
+        "80D003"
+      ]
+    },
+    {
+      "base": "Item direct page",
+      "offset": "+$0B",
+      "size": 1,
+      "meaning": "Bit 7 suppresses the launch, prevents supported expiration and selects linked cleanup outside the wider camera margin.",
+      "refs": [
+        "01D94B",
+        "01D973",
+        "01DA2E"
+      ]
+    },
+    {
+      "base": "Item direct page",
+      "offset": "+$11",
+      "size": 1,
+      "meaning": "Player flags masked by $30, with bit one set.",
+      "refs": [
+        "01D932"
+      ]
+    },
+    {
+      "base": "Item direct page",
+      "offset": "+$1A",
+      "size": 2,
+      "meaning": "Horizontal speed word initialized to zero.",
+      "refs": [
+        "01D96C"
+      ]
+    },
+    {
+      "base": "Item direct page",
+      "offset": "+$1C",
+      "size": 2,
+      "meaning": "Signed upward speed in 1/256 pixels per update. Zeroed on entry to descent.",
+      "refs": [
+        "01D971",
+        "01D977",
+        "01D990",
+        "01D998",
+        "01D99A",
+        "01D9D9",
+        "01D9E3",
+        "01DA25",
+        "01DA27"
+      ]
+    },
+    {
+      "base": "Item direct page",
+      "offset": "+$1E",
+      "size": 2,
+      "meaning": "Separate byte acceleration magnitudes, 55 vertical and zero horizontal.",
+      "refs": [
+        "01D97D",
+        "01D97F"
+      ]
+    },
+    {
+      "base": "Item direct page",
+      "offset": "+$20",
+      "size": 2,
+      "meaning": "Data-bank descriptor word selected after lifetime dispatch, including after release.",
+      "refs": [
+        "01DA92",
+        "01DA99"
+      ]
+    },
+    {
+      "base": "Item direct page",
+      "offset": "+$22",
+      "size": 4,
+      "meaning": "Saved integer X and Y words for the ordinary pass.",
+      "refs": [
+        "80CFF5",
+        "80CFF9"
+      ]
+    },
+    {
+      "base": "Item direct page",
+      "offset": "+$26",
+      "size": 1,
+      "meaning": "Remaining lifetime in qualifying supported updates. Starts at $FF and normally becomes $F0 at landing.",
+      "refs": [
+        "01D929",
+        "01D9C9",
+        "01D9CF",
+        "01D9E7",
+        "01DA32",
+        "01DA3A"
+      ]
+    },
+    {
+      "base": "Item direct page",
+      "offset": "+$27",
+      "size": 1,
+      "meaning": "Blink parity counter reset on landing, decremented below the pre-decrement threshold of 60.",
+      "refs": [
+        "01D9D1",
+        "01DA38",
+        "01DA43"
+      ]
+    },
+    {
+      "base": "Item direct page",
+      "offset": "+$28",
+      "size": 1,
+      "meaning": "Nonzero selects a wider descriptor, skips the terrain refresh and bypasses supported aging.",
+      "refs": [
+        "01D925",
+        "01D386",
+        "01DA2A",
+        "01DA8B"
+      ]
+    },
+    {
+      "base": "Item direct page",
+      "offset": "+$2B",
+      "size": 1,
+      "meaning": "Terrain result byte. Bit 3 indicates a ceiling and bit 2 indicates floor support.",
+      "refs": [
+        "01D982",
+        "01D9BD",
+        "01DA1B"
+      ]
+    },
+    {
+      "base": "Item direct page",
+      "offset": "+$2F",
+      "size": 1,
+      "meaning": "Initial attribute copy affecting the terrain lookahead, cleared on landing.",
+      "refs": [
+        "01D934",
+        "01D9C3"
+      ]
+    },
+    {
+      "base": "Item direct page",
+      "offset": "+$30",
+      "size": 1,
+      "meaning": "Neighboring scratch byte saved across the item terrain call. This lies one byte beyond the nominal $30-byte row.",
+      "refs": [
+        "01D38A",
+        "01D38D",
+        "01D394"
+      ]
+    },
+    {
+      "base": "WRAM low mirror",
+      "offset": "$1FB3",
+      "size": 1,
+      "meaning": "Life count saturated to nine by collection.",
+      "refs": [
+        "01DA6F",
+        "01DA76",
+        "01DA81"
+      ]
+    },
+    {
+      "base": "WRAM low mirror",
+      "offset": "$09FF",
+      "size": 1,
+      "meaning": "The low seven bits of player health must be nonzero for collection.",
+      "refs": [
+        "01D9A1",
+        "01D9FB",
+        "01DA4D"
+      ]
+    }
+  ],
+  "pointers": [
+    {
+      "at": "80F5A2",
+      "width": 2,
+      "bank": "80",
+      "target": "80F5E0",
+      "use": "80D005",
+      "meaning": "Word at $F59A + 2*$04 in the executing bank."
+    },
+    {
+      "at": "80F5E1",
+      "width": 3,
+      "bank": "01",
+      "target": "01D90E",
+      "use": "80F5E0",
+      "meaning": "Long-call bridge for type zero ID four."
+    },
+    {
+      "at": "01D917",
+      "width": 2,
+      "bank": "01",
+      "target": "01D91D",
+      "use": "01D910",
+      "meaning": "Initialize."
+    },
+    {
+      "at": "01D919",
+      "width": 2,
+      "bank": "01",
+      "target": "01D945",
+      "use": "01D910",
+      "meaning": "Active camera and movement handling."
+    },
+    {
+      "at": "01D91B",
+      "width": 2,
+      "bank": "01",
+      "target": "01DA68",
+      "use": "01D910",
+      "meaning": "Delayed release."
+    },
+    {
+      "at": "01D95E",
+      "width": 2,
+      "bank": "01",
+      "target": "01D964",
+      "use": "01D95B",
+      "meaning": "Launch."
+    },
+    {
+      "at": "01D960",
+      "width": 2,
+      "bank": "01",
+      "target": "01D9BD",
+      "use": "01D95B",
+      "meaning": "Descent."
+    },
+    {
+      "at": "01D962",
+      "width": 2,
+      "bank": "01",
+      "target": "01DA17",
+      "use": "01D95B",
+      "meaning": "Supported pickup."
+    },
+    {
+      "at": "80CFAE",
+      "width": 2,
+      "bank": "80",
+      "target": "80CFF1",
+      "use": "80CFAD",
+      "meaning": "Save position and index."
+    },
+    {
+      "at": "80CFD2",
+      "width": 2,
+      "bank": "80",
+      "target": "80CFFB",
+      "use": "80CFD1",
+      "meaning": "Restricted entry."
+    },
+    {
+      "at": "01D914",
+      "width": 2,
+      "bank": "01",
+      "target": "01DA89",
+      "use": "01D913",
+      "meaning": "Descriptor postpass."
+    },
+    {
+      "at": "01D946",
+      "width": 3,
+      "bank": "00",
+      "target": "00D813",
+      "use": "01D945",
+      "meaning": "Wider retention test."
+    },
+    {
+      "at": "01D950",
+      "width": 3,
+      "bank": "00",
+      "target": "00DB4B",
+      "use": "01D94F",
+      "meaning": "Linked event-aware release."
+    },
+    {
+      "at": "01D989",
+      "width": 3,
+      "bank": "00",
+      "target": "00D919",
+      "use": "01D988",
+      "meaning": "Integrate launch motion."
+    },
+    {
+      "at": "01D99E",
+      "width": 3,
+      "bank": "01",
+      "target": "01D386",
+      "use": "01D99D",
+      "meaning": "Refresh terrain."
+    },
+    {
+      "at": "01D9AE",
+      "width": 3,
+      "bank": "08",
+      "target": "08D865",
+      "use": "01D9AD",
+      "meaning": "Player overlap."
+    },
+    {
+      "at": "01D9B6",
+      "width": 2,
+      "bank": "01",
+      "target": "01DA6D",
+      "use": "01D9B5",
+      "meaning": "Collect while rising."
+    },
+    {
+      "at": "01D9D4",
+      "width": 3,
+      "bank": "00",
+      "target": "00D919",
+      "use": "01D9D3",
+      "meaning": "Move before speed limiting."
+    },
+    {
+      "at": "01D9F8",
+      "width": 3,
+      "bank": "01",
+      "target": "01D386",
+      "use": "01D9F7",
+      "meaning": "Descent terrain."
+    },
+    {
+      "at": "01DA08",
+      "width": 3,
+      "bank": "08",
+      "target": "08D865",
+      "use": "01DA07",
+      "meaning": "Descent player test."
+    },
+    {
+      "at": "01DA10",
+      "width": 2,
+      "bank": "01",
+      "target": "01DA6D",
+      "use": "01DA0F",
+      "meaning": "Collect during descent."
+    },
+    {
+      "at": "01DA18",
+      "width": 3,
+      "bank": "01",
+      "target": "01D386",
+      "use": "01DA17",
+      "meaning": "Refresh support."
+    },
+    {
+      "at": "01DA5A",
+      "width": 3,
+      "bank": "08",
+      "target": "08D865",
+      "use": "01DA59",
+      "meaning": "Supported player test."
+    },
+    {
+      "at": "01DA69",
+      "width": 3,
+      "bank": "00",
+      "target": "00DB5C",
+      "use": "01DA68",
+      "meaning": "Unlinked release."
+    },
+    {
+      "at": "01D390",
+      "width": 3,
+      "bank": "08",
+      "target": "08CD5E",
+      "use": "01D38F",
+      "meaning": "Terrain service."
+    },
+    {
+      "at": "08E061",
+      "width": 3,
+      "bank": "00",
+      "target": "00DA7D",
+      "use": "08E060",
+      "meaning": "Allocate a dynamic item."
+    }
+  ],
+  "gaps": [
+    "The dynamic creator does not establish the initial subtype, launch marker or cleared state of every reused slot. The normal nonnegative path should be tested independently of the 19 placed records. The spatial admission schedule and actual drop rate are unverified.",
+    "The descriptor interpretation assumes data bank $06, normally installed at $00:8038..803B. The location of the external attachment writer and the exact contact bits retained during attachment require separate verification. Item.GetHitbox models the 16 by 6 attached half-size. Normal flight, age and collection cadence were not compared live.",
+    "At +$30 the helper temporarily writes the next row header for contiguous items. The observed save and restore do not establish a side effect on another controller. No emulator or gameplay was run."
+  ]
+}

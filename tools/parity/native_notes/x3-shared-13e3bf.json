@@ -1,0 +1,907 @@
+{
+  "title": "Neon Tiger charge and recoil update two palette ranges",
+  "summary": "Static X3 USA, SHA1 B226F7EC59283B05C1E276E2F433893F45027CAC. All three supplied short calls and a fourth at $13:E106 invoke $13:E3BF with the boss direct page. Charge buildup calls at levels 1, 2 and 3, then skips level 4. Recovery writes levels 3 through 0. Moving recoil refreshes on each ten-step expiry and on every update already at zero. Each call reads two selectors and makes two biased loader requests. Level zero writes 32 words at $0480 and 16 at $04C0. Levels 1 through 3 reverse the lengths. Row selection via +$11 runs separately. NeonTigerControl tracks the charge and recovery boundaries, while NeonTigerPalette.Body chooses a display name from the action, level and tick. The host test checks the visible pulse at levels 1 through 3. It does not verify these writes or repeated zero-level requests.",
+  "sources": [
+    "docs/parity/native-code/x3/x3-neon-tiger.md",
+    "docs/parity/native-code/x3/x3-service-02df64.md",
+    "docs/parity/native-code/x3/x3-service-04b6d6.md",
+    "docs/parity/native-code/x3/x3-boot-scheduler.md",
+    "docs/parity/native-code/x3/x3-interrupts.md",
+    "XSharp.Bosses.X3/Controllers/NeonTigerControl.cs",
+    "XSharp.Bosses.X3/NeonTigerPalette.cs",
+    "XSharp.Bosses.X3/NeonTiger.cs",
+    "XSharp.Tests/X3NeonTigerControlTests.cs"
+  ],
+  "gaps": [
+    "The paired requests are established from command headers, pointer words and CPU control flow using the ordinary data bank $06. No palette payload is included. Prior buffer contents and the ordering of other writers can affect what appears.",
+    "The ROM's pulse selector also runs during the initial level-zero interval. The host's positive-level test excludes that case. A visible difference would require checking the two slots in use then and aligning the host tick with $09CB. No runtime comparison was performed."
+  ],
+  "id": "x3-shared-13e3bf",
+  "game": "X3",
+  "blocks": [
+    {
+      "at": "13E3BF",
+      "count": 19,
+      "m": 8,
+      "x": 8,
+      "role": "Paired update. All four JSR sites enter at M8/X8.",
+      "notes": {
+        "13E3BF": "Force both widths to 16 before either table lookup.",
+        "13E3C1": "Read a word containing charge +$36 and the flash count +$37.",
+        "13E3C3": "Keep only the two low charge bits. The flash count has no effect here.",
+        "13E3C6": "Doubling gives offsets 0, 2, 4, 6 and clears carry.",
+        "13E3CB": "DB $06 table yields $0122, $0124, $0126, $0128 respectively. These are byte offsets into $8180.",
+        "13E3CF": "First long call with X = $00C0. The effective byte bias is $80.",
+        "13E3D3": "Re-read the boss word after the loader restores D and the wide status.",
+        "13E3DD": "Second table yields $0124, $0122, $0122, $0122.",
+        "13E3E1": "Second long call with X = $00E0 and byte bias $C0. The saved carry from ASL is zero.",
+        "13E3E5": "Return with M8/X8, low A = 1 and Y = 0. X truncates to $E0 for level zero or $00 for the other three levels.",
+        "13E3E7": "RTS returns with C clear on these inputs. No caller branches on the returned flags."
+      }
+    },
+    {
+      "at": "01804A",
+      "count": 8,
+      "m": 16,
+      "x": 16,
+      "role": "Biased loader entry used twice.",
+      "notes": {
+        "018050": "Save X as a word at absolute $0002.",
+        "018053": "Erase its high byte.",
+        "018056": "Double the low byte alone, losing the overflow bit. This produces $80 and $C0 from $C0 and $E0.",
+        "018059": "Bypass the adjacent zero-bias setup.",
+        "01804A": "Save P before forcing M8/X16. The entry also saves the actor's D."
+      }
+    },
+    {
+      "at": "01805B",
+      "count": 6,
+      "m": 8,
+      "x": 16,
+      "role": "Adjacent zero-bias entry.",
+      "notes": {
+        "018061": "Clear both bias bytes. Neither of the paired requests enters here.",
+        "01805B": "Alternative call convention shown with A8 and X16. Both entries preserve caller status."
+      }
+    },
+    {
+      "at": "018067",
+      "count": 9,
+      "m": 8,
+      "x": 16,
+      "role": "Resolve the command pointer.",
+      "notes": {
+        "018070": "Read its high byte. Y is already an even byte offset.",
+        "018077": "Fix the long source bank at $0C.",
+        "018079": "Zero the high count byte before record processing.",
+        "01806A": "Temporarily install D = zero.",
+        "01806B": "Read the low byte of the word at DB:$8180 + Y."
+      }
+    },
+    {
+      "at": "01807B",
+      "count": 30,
+      "m": 8,
+      "x": 16,
+      "role": "Process four-byte commands.",
+      "notes": {
+        "018086": "Widen both registers and clear carry.",
+        "018088": "Copy the source word to the low half of the long pointer.",
+        "018093": "Double the destination index $80 to $0100.",
+        "018095": "Add the zero-extended bias. This cannot overflow a word for byte inputs.",
+        "01807B": "Normalize to byte widths on every pass. The loop-back arrives with M16/X16.",
+        "01807F": "A zero count terminates the list. The four reviewed lists each have one nonzero record.",
+        "01808E": "Select only the low byte of the word beginning at command offset 3.",
+        "01809A": "Advance by four. Carry is still clear from the destination calculation.",
+        "0180A4": "Write to the low RAM mirror at $0300 + X. X and Y advance by two per word.",
+        "0180AB": "Decrement the word count until zero and fetch the next header."
+      }
+    },
+    {
+      "at": "0180B1",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "End marker.",
+      "notes": {
+        "0180B3": "Set the transfer request byte to 1 even if already set.",
+        "0180B5": "Restore the boss direct page.",
+        "0180B6": "Restore caller status, including M, X and carry. A, X and Y themselves are not saved."
+      }
+    },
+    {
+      "at": "0180B7",
+      "count": 1,
+      "m": 16,
+      "x": 16,
+      "role": "Long return to the paired updater.",
+      "notes": {
+        "0180B7": "For these two calls the restored status is M16/X16. Earlier SEP cleared the high bytes of X and Y."
+      }
+    },
+    {
+      "at": "088079",
+      "count": 13,
+      "m": 8,
+      "x": 16,
+      "role": "Later request consumption, ROM source executed at $7E:2079.",
+      "notes": {
+        "088085": "Use the $0300 staging block.",
+        "088096": "Clear the request after starting channel zero. Two writes to $A1 do not themselves encode a count.",
+        "08807B": "Skip the request when the byte is zero.",
+        "08808B": "The scheduled transfer covers $0200 bytes, encompassing both updated ranges."
+      }
+    },
+    {
+      "at": "008038",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Data bank convention.",
+      "notes": {
+        "00803B": "Boot installs DB $06, separate from the program banks of the paired updater and the loader."
+      }
+    },
+    {
+      "at": "13DCA0",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Boss lifecycle dispatch.",
+      "notes": {
+        "13DCA0": "Normalize to bytes before the first table.",
+        "13DCA4": "Program bank $13 provides the phase words."
+      }
+    },
+    {
+      "at": "13DD48",
+      "count": 10,
+      "m": 8,
+      "x": 8,
+      "role": "Initialize relevant boss bytes.",
+      "notes": {
+        "13DD4A": "Clear flash time and charge separately.",
+        "13DD58": "Store $29 as the initial attribute and its saved copy."
+      }
+    },
+    {
+      "at": "13DE40",
+      "count": 14,
+      "m": 8,
+      "x": 8,
+      "role": "Combat ordering.",
+      "notes": {
+        "13DE44": "Process the old flash counter first.",
+        "13DE4A": "Call a combat action using the even offset. The step dispatchers can return directly to $DE4D.",
+        "13DE4D": "Check the hit result after the action.",
+        "13DE51": "A negative result bypasses the surviving-hit path.",
+        "13DE53": "A positive result reaches the weapon selector check."
+      }
+    },
+    {
+      "at": "13DE66",
+      "count": 21,
+      "m": 8,
+      "x": 8,
+      "role": "Prepare recoil after a surviving hit.",
+      "notes": {
+        "13DE6B": "Attack $0A or $13 selects recoil.",
+        "13DE73": "Preset the shared interval to 30.",
+        "13DE77": "Action offset $0E and substep zero select recoil setup.",
+        "13DE89": "Seed 60 before the next combat update.",
+        "13DE91": "Clear attribute bits 1 through 3."
+      }
+    },
+    {
+      "at": "13DE95",
+      "count": 16,
+      "m": 8,
+      "x": 8,
+      "role": "Phase change and common combat tail.",
+      "notes": {
+        "13DE97": "Select phase four on the terminal path.",
+        "13DEA5": "Publish the phase, action and step after the hit logic.",
+        "13DEBC": "Continue to the common transfer helper."
+      }
+    },
+    {
+      "at": "02DF64",
+      "count": 5,
+      "m": 8,
+      "x": 8,
+      "role": "No flash remaining.",
+      "notes": {
+        "02DF6A": "Merge the saved attributes into the active byte."
+      }
+    },
+    {
+      "at": "02DF6D",
+      "count": 15,
+      "m": 8,
+      "x": 8,
+      "role": "Flash before combat dispatch.",
+      "notes": {
+        "02DF6F": "Clear bits 1 through 3.",
+        "02DF76": "Test the former bit 1 of $09CC, distinct from $09CB used by the charge pulse.",
+        "02DF7C": "Decrement the independent counter.",
+        "02DF87": "At expiry restore the saved receiver."
+      }
+    },
+    {
+      "at": "13E0BB",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Charge step dispatch.",
+      "notes": {
+        "13E0BD": "Use +$03 as a raw byte offset in the $13:E0C0 table."
+      }
+    },
+    {
+      "at": "13E0DA",
+      "count": 12,
+      "m": 8,
+      "x": 8,
+      "role": "Charge setup.",
+      "notes": {
+        "13E0E0": "Start ten updates at level zero.",
+        "13E0E6": "Select step two.",
+        "13E0EA": "Set receiver and its saved copy to 1."
+      }
+    },
+    {
+      "at": "13E0F6",
+      "count": 10,
+      "m": 8,
+      "x": 8,
+      "role": "Charge buildup and fourth direct caller.",
+      "notes": {
+        "13E0F8": "On unexpired steps continue to the pulse without updating the stored rows.",
+        "13E0FA": "Increase the level before choosing the paired selectors.",
+        "13E100": "Level 4 skips both the loader and the pulse.",
+        "13E106": "Additional bank-local call at levels 1, 2 and 3, on updates 10, 20 and 30 of step two.",
+        "13E109": "Tail jump changes the attribute independently of the paired updates."
+      }
+    },
+    {
+      "at": "13E10D",
+      "count": 10,
+      "m": 8,
+      "x": 8,
+      "role": "Fortieth charge update.",
+      "notes": {
+        "13E113": "Select attribute bits $08 unconditionally.",
+        "13E11D": "Test facing for the launch."
+      }
+    },
+    {
+      "at": "13E123",
+      "count": 10,
+      "m": 8,
+      "x": 8,
+      "role": "Continue from full charge.",
+      "notes": {
+        "13E125": "Store signed horizontal speed of plus or minus four in the high byte.",
+        "13E132": "Leave step two without an additional paired update."
+      }
+    },
+    {
+      "at": "13E3E8",
+      "count": 8,
+      "m": 8,
+      "x": 8,
+      "role": "Pulse on, reachable even before the first level increment.",
+      "notes": {
+        "13E3EB": "Test counter bit 1.",
+        "13E3F1": "Preserve all but bits 1 through 3.",
+        "13E3F3": "Select $0C, slot 6.",
+        "13E3F7": "Return to combat hit processing."
+      }
+    },
+    {
+      "at": "13E3F8",
+      "count": 5,
+      "m": 8,
+      "x": 8,
+      "role": "Pulse off.",
+      "notes": {
+        "13E3FC": "Select $08, slot 4.",
+        "13E400": "Both pulse exits return directly to the combat caller."
+      }
+    },
+    {
+      "at": "13E22C",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Shared return before landing.",
+      "notes": {
+        "13E22C": "A missed floor check returns here."
+      }
+    },
+    {
+      "at": "13E22D",
+      "count": 11,
+      "m": 8,
+      "x": 8,
+      "role": "Landing gate.",
+      "notes": {
+        "13E239": "No floor bit means no step change.",
+        "13E23D": "Set step $16 before starting the landing script."
+      }
+    },
+    {
+      "at": "13E24B",
+      "count": 9,
+      "m": 8,
+      "x": 8,
+      "role": "Wait for the terminal marker.",
+      "notes": {
+        "13E24D": "A clear high bit delays the recovery timer setup.",
+        "13E251": "Set step $18.",
+        "13E255": "Seed ten updates, without decrementing on this call."
+      }
+    },
+    {
+      "at": "13E25E",
+      "count": 8,
+      "m": 8,
+      "x": 8,
+      "role": "Recovery, nonfinal path.",
+      "notes": {
+        "13E260": "Only the decrement to zero spends a level.",
+        "13E264": "The new charge value decides which JSR path runs.",
+        "13E268": "Reload ten before selecting the next pair.",
+        "13E26A": "With an initial level of four, this site refreshes levels 3, 2 and 1 on updates 10, 20 and 30.",
+        "13E26D": "Branch straight to the shared RTS."
+      }
+    },
+    {
+      "at": "13E26F",
+      "count": 9,
+      "m": 8,
+      "x": 8,
+      "role": "Recovery, final path.",
+      "notes": {
+        "13E26F": "Refresh level zero on update 40. The final call does not reload +$39.",
+        "13E274": "Select script zero after the paired writes.",
+        "13E278": "Reset action and step.",
+        "13E27E": "Restore receiver $19 and its global copy.",
+        "13E283": "Return through the combat action stack frame."
+      }
+    },
+    {
+      "at": "13E32A",
+      "count": 13,
+      "m": 8,
+      "x": 8,
+      "role": "Recoil setup and early exits.",
+      "notes": {
+        "13E32C": "Any nonzero step goes to the moving path.",
+        "13E330": "Replace the already-decremented flash counter with 240.",
+        "13E334": "Leave the previous timer alone for zero charge.",
+        "13E338": "With positive charge replace 30 by ten.",
+        "13E342": "Facing bit set chooses negative horizontal speed."
+      }
+    },
+    {
+      "at": "13E344",
+      "count": 12,
+      "m": 8,
+      "x": 8,
+      "role": "Complete setup.",
+      "notes": {
+        "13E346": "Both directions join here. Clear the fraction and set initial upward speed to two.",
+        "13E358": "Enter step 4 and return without movement or palette request."
+      }
+    },
+    {
+      "at": "13E35B",
+      "count": 23,
+      "m": 8,
+      "x": 8,
+      "role": "Recoil update, including the third supplied caller.",
+      "notes": {
+        "13E35D": "Already at zero, skip both decrements but still invoke the pair every moving update.",
+        "13E361": "With charge remaining, a nonexpired timer skips the loader only.",
+        "13E365": "Reload ten before consuming a level, including the transition to zero.",
+        "13E369": "Refresh using the current level, then continue unconditionally.",
+        "13E36C": "Motion and terrain resolution run whether or not the loader ran.",
+        "13E378": "Side bits stop X speed.",
+        "13E380": "A floor can end recoil before all charge is spent.",
+        "13E384": "On landing set flash time 90, action 4 and step zero."
+      }
+    }
+  ],
+  "fields": [
+    {
+      "base": "Boss direct page",
+      "offset": "+$01",
+      "size": 1,
+      "meaning": "Primary phase byte. Offset 2 selects combat.",
+      "refs": [
+        "13DCA2",
+        "13DE97",
+        "13DEA5"
+      ]
+    },
+    {
+      "base": "Boss direct page",
+      "offset": "+$02",
+      "size": 1,
+      "meaning": "Even action offset. $0C is charge, $0E recoil, and recoil landing selects 4.",
+      "refs": [
+        "13DE48",
+        "13DE77",
+        "13E278",
+        "13E388"
+      ]
+    },
+    {
+      "base": "Boss direct page",
+      "offset": "+$03",
+      "size": 1,
+      "meaning": "Charge substep offset into the word table. Recoil instead distinguishes zero setup from a nonzero moving step.",
+      "refs": [
+        "13E0BB",
+        "13E0E6",
+        "13E251",
+        "13E32A",
+        "13E358",
+        "13E38A"
+      ]
+    },
+    {
+      "base": "Boss direct page",
+      "offset": "+$0F",
+      "size": 1,
+      "meaning": "Terminal high bit gates the start of cooldown.",
+      "refs": [
+        "13E24B",
+        "13E24D"
+      ]
+    },
+    {
+      "base": "Boss direct page",
+      "offset": "+$11",
+      "size": 1,
+      "meaning": "Active attributes. The charge pulse replaces bits 1 through 3 with $0C or $08 without changing bit 6, used for facing.",
+      "refs": [
+        "13DD58",
+        "13DE91",
+        "13E113",
+        "13E33A",
+        "13E3F5",
+        "13E3FE"
+      ]
+    },
+    {
+      "base": "Boss direct page",
+      "offset": "+$28",
+      "size": 1,
+      "meaning": "Receiver. Charge setup selects 1. Final cooldown selects $19.",
+      "refs": [
+        "13E0EA",
+        "13E27E",
+        "02DF87"
+      ]
+    },
+    {
+      "base": "Boss direct page",
+      "offset": "+$2B",
+      "size": 1,
+      "meaning": "Terrain result bits 0 and 1 stop horizontal motion in recoil. Bit 2 marks floor contact.",
+      "refs": [
+        "13E235",
+        "13E374",
+        "13E376",
+        "13E37E"
+      ]
+    },
+    {
+      "base": "Boss direct page",
+      "offset": "+$36",
+      "size": 1,
+      "meaning": "Charge level. Setup clears it and buildup increments to four. Both recovery paths decrement before invoking the service. The service indexes modulo four.",
+      "refs": [
+        "13E0E2",
+        "13E0FA",
+        "13E262",
+        "13E367",
+        "13E3C1",
+        "13E3C3",
+        "13E3D3"
+      ]
+    },
+    {
+      "base": "Boss direct page",
+      "offset": "+$37",
+      "size": 1,
+      "meaning": "Flash counter. It shares the word read by the updater but both masks discard it. It changes independently of +$39.",
+      "refs": [
+        "13DE89",
+        "02DF7C",
+        "13E330",
+        "13E384",
+        "13E3C1",
+        "13E3D5"
+      ]
+    },
+    {
+      "base": "Boss direct page",
+      "offset": "+$38",
+      "size": 1,
+      "meaning": "Saved attributes merged by the pre-action flash service. Separate from the charge pulse.",
+      "refs": [
+        "13DD5A",
+        "02DF68",
+        "02DF78",
+        "02DF80"
+      ]
+    },
+    {
+      "base": "Boss direct page",
+      "offset": "+$39",
+      "size": 1,
+      "meaning": "Reused interval. Positive charge uses ten body calls per step. Charge recovery leaves zero at completion. Recoil reloads ten even on the decrement to level zero and skips later countdowns at zero.",
+      "refs": [
+        "13DE73",
+        "13E0E0",
+        "13E0F6",
+        "13E255",
+        "13E25E",
+        "13E268",
+        "13E338",
+        "13E35F",
+        "13E365"
+      ]
+    },
+    {
+      "base": "Low RAM",
+      "offset": "$1F57",
+      "size": 1,
+      "meaning": "Saved receiver. Flash expiry reads the copy published by setup and final cooldown.",
+      "refs": [
+        "02DF84",
+        "13E0EC",
+        "13E280"
+      ]
+    },
+    {
+      "base": "Low RAM",
+      "offset": "$09CB",
+      "size": 1,
+      "meaning": "Bit 1 selects the pulse branch. The independent flash service samples the following counter byte.",
+      "refs": [
+        "13E3E8",
+        "13E3EB",
+        "02DF71"
+      ]
+    },
+    {
+      "base": "Data bank $06",
+      "offset": "$EC91",
+      "size": 8,
+      "meaning": "First selector array. Little-endian word at twice the masked charge, then an unscaled offset into the pointer directory.",
+      "refs": [
+        "13E3C6",
+        "13E3CB",
+        "13E3CE",
+        "01806B"
+      ]
+    },
+    {
+      "base": "Data bank $06",
+      "offset": "$EC99",
+      "size": 8,
+      "meaning": "Second selector array. Level zero uses $0124, the other levels all use $0122.",
+      "refs": [
+        "13E3D8",
+        "13E3DD",
+        "13E3E0",
+        "01806B"
+      ]
+    },
+    {
+      "base": "Data bank $06",
+      "offset": "$82A2",
+      "size": 8,
+      "meaning": "Four command pointers at $8180 plus offsets $0122 through $0128 in steps of two.",
+      "refs": [
+        "01806B",
+        "018070"
+      ]
+    },
+    {
+      "base": "Loader scratch D = $0000",
+      "offset": "+$00",
+      "size": 2,
+      "meaning": "Remaining transfer count in words. High byte starts zero. A zero header byte ends the list.",
+      "refs": [
+        "018079",
+        "01807F",
+        "018083",
+        "0180AB"
+      ]
+    },
+    {
+      "base": "Low RAM",
+      "offset": "$0002",
+      "size": 2,
+      "meaning": "Byte displacement. The loader doubles the original X low byte modulo 256 after zeroing the high byte.",
+      "refs": [
+        "018050",
+        "018053",
+        "018056",
+        "018095"
+      ]
+    },
+    {
+      "base": "Loader scratch D = $0000",
+      "offset": "+$10",
+      "size": 2,
+      "meaning": "Command pointer in DB $06. Nonzero records advance the word by four before the copy.",
+      "refs": [
+        "01806E",
+        "018073",
+        "01807F",
+        "01809D"
+      ]
+    },
+    {
+      "base": "Loader scratch D = $0000",
+      "offset": "+$14",
+      "size": 3,
+      "meaning": "The command supplies a low word and the loader supplies the bank. The long indirect read advances by two via Y.",
+      "refs": [
+        "018077",
+        "01808A",
+        "0180A2"
+      ]
+    },
+    {
+      "base": "Command record in DB $06",
+      "offset": "+$00",
+      "size": 1,
+      "meaning": "Word count, followed by a source word and a destination index. Zero terminates without reading further fields.",
+      "refs": [
+        "01807F",
+        "018081",
+        "018083"
+      ]
+    },
+    {
+      "base": "Command record in DB $06",
+      "offset": "+$03",
+      "size": 1,
+      "meaning": "Destination index $80 in all four cases. Hardware word load also fetches the next byte, which AND removes before doubling.",
+      "refs": [
+        "01808E",
+        "018090",
+        "018093"
+      ]
+    },
+    {
+      "base": "Low RAM",
+      "offset": "$0480",
+      "size": 64,
+      "meaning": "First possible write span. Level zero covers the full span. Positive levels 1 to 3 write only through $049F and leave $04A0..$04BF untouched.",
+      "refs": [
+        "13E3C8",
+        "13E3CF",
+        "018095",
+        "0180A4"
+      ]
+    },
+    {
+      "base": "Low RAM",
+      "offset": "$04C0",
+      "size": 64,
+      "meaning": "Second possible span. Level zero writes through $04DF and leaves $04E0..$04FF untouched. Levels 1 to 3 fill it.",
+      "refs": [
+        "13E3DA",
+        "13E3E1",
+        "018095",
+        "0180A4"
+      ]
+    },
+    {
+      "base": "Low RAM",
+      "offset": "$00A1",
+      "size": 1,
+      "meaning": "Pending transfer flag. Every descriptor terminator assigns 1. The later consumer clears it.",
+      "refs": [
+        "0180B3",
+        "088079",
+        "088096"
+      ]
+    }
+  ],
+  "pointers": [
+    {
+      "at": "13E3D0",
+      "width": 3,
+      "target": "01804A",
+      "use": "13E3CF",
+      "meaning": "Full long call for the first destination bias."
+    },
+    {
+      "at": "13E3E2",
+      "width": 3,
+      "target": "01804A",
+      "use": "13E3E1",
+      "meaning": "Full long call for the second destination bias."
+    },
+    {
+      "at": "0682A2",
+      "width": 2,
+      "target": "0685FF",
+      "use": "01806B",
+      "meaning": "DB $06 command pointer for selector $0122. Count 32 words, destination index $80 and a terminating zero.",
+      "bank": "06"
+    },
+    {
+      "at": "0682A4",
+      "width": 2,
+      "target": "068604",
+      "use": "01806B",
+      "meaning": "Selector $0124. Count 16 words at the same base index.",
+      "bank": "06"
+    },
+    {
+      "at": "0682A6",
+      "width": 2,
+      "target": "068609",
+      "use": "01806B",
+      "meaning": "Selector $0126. Count 16 words at the same base index.",
+      "bank": "06"
+    },
+    {
+      "at": "0682A8",
+      "width": 2,
+      "target": "06860E",
+      "use": "01806B",
+      "meaning": "Selector $0128. Count 16 words at the same base index.",
+      "bank": "06"
+    },
+    {
+      "at": "13DCA9",
+      "width": 2,
+      "target": "13DE40",
+      "use": "13DCA4",
+      "meaning": "Primary phase 2 in bank $13.",
+      "bank": "13"
+    },
+    {
+      "at": "13DECC",
+      "width": 2,
+      "target": "13E0BB",
+      "use": "13DE4A",
+      "meaning": "Charge action, byte offset $0C.",
+      "bank": "13"
+    },
+    {
+      "at": "13DECE",
+      "width": 2,
+      "target": "13E32A",
+      "use": "13DE4A",
+      "meaning": "Recoil action, byte offset $0E.",
+      "bank": "13"
+    },
+    {
+      "at": "13E0C0",
+      "width": 2,
+      "target": "13E0DA",
+      "use": "13E0BD",
+      "meaning": "Charge setup at offset zero.",
+      "bank": "13"
+    },
+    {
+      "at": "13E0C2",
+      "width": 2,
+      "target": "13E0F6",
+      "use": "13E0BD",
+      "meaning": "Buildup at offset two.",
+      "bank": "13"
+    },
+    {
+      "at": "13E0D4",
+      "width": 2,
+      "target": "13E22D",
+      "use": "13E0BD",
+      "meaning": "Floor search at offset $14.",
+      "bank": "13"
+    },
+    {
+      "at": "13E0D6",
+      "width": 2,
+      "target": "13E24B",
+      "use": "13E0BD",
+      "meaning": "Landing script gate at offset $16.",
+      "bank": "13"
+    },
+    {
+      "at": "13E0D8",
+      "width": 2,
+      "target": "13E25E",
+      "use": "13E0BD",
+      "meaning": "Recovery at offset $18.",
+      "bank": "13"
+    },
+    {
+      "at": "13DE45",
+      "width": 3,
+      "target": "02DF64",
+      "use": "13DE44",
+      "meaning": "Apply flash logic before dispatch."
+    },
+    {
+      "at": "13DE4E",
+      "width": 3,
+      "target": "04CB74",
+      "use": "13DE4D",
+      "meaning": "Resolve after the chosen action."
+    },
+    {
+      "at": "13E107",
+      "width": 2,
+      "target": "13E3BF",
+      "use": "13E106",
+      "meaning": "Buildup after increment to 1, 2 or 3.",
+      "bank": "13"
+    },
+    {
+      "at": "13E10A",
+      "width": 2,
+      "target": "13E3E8",
+      "use": "13E109",
+      "meaning": "Attribute pulse on unexpired buildup and nonterminal increments.",
+      "bank": "13"
+    },
+    {
+      "at": "13E26B",
+      "width": 2,
+      "target": "13E3BF",
+      "use": "13E26A",
+      "meaning": "Nonfinal ten-step recovery refresh.",
+      "bank": "13"
+    },
+    {
+      "at": "13E270",
+      "width": 2,
+      "target": "13E3BF",
+      "use": "13E26F",
+      "meaning": "Final refresh at level zero.",
+      "bank": "13"
+    },
+    {
+      "at": "13E275",
+      "width": 3,
+      "target": "04B967",
+      "use": "13E274",
+      "meaning": "Reset the script only after the final refresh."
+    },
+    {
+      "at": "13E36A",
+      "width": 2,
+      "target": "13E3BF",
+      "use": "13E369",
+      "meaning": "Recoil refresh on expiry or already-zero charge.",
+      "bank": "13"
+    },
+    {
+      "at": "13E36D",
+      "width": 3,
+      "target": "02D6F8",
+      "use": "13E36C",
+      "meaning": "Continue accelerated motion independently of the refresh."
+    },
+    {
+      "at": "13E371",
+      "width": 3,
+      "target": "04C0F7",
+      "use": "13E370",
+      "meaning": "Resolve terrain before testing the contact bits."
+    }
+  ]
+}

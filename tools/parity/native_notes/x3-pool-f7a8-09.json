@@ -1,0 +1,1752 @@
+{
+  "id": "x3-pool-f7a8-09",
+  "game": "X3",
+  "title": "Triad Thunder nodes, linked discharge and scatter",
+  "summary": "X3 USA revision 00, SHA-1 B226F7EC59283B05C1E276E2F433893F45027CAC. The uncharged Triad Thunder node is weapon pool $F7A8 selector $09. The leader requests two satellites, then each node requests $1B arcs. Three fixed link bits and the first slot phase coordinate discharge and up to three paid restarts. At $01:9BFD a released shot preserves both the sample count and any request. X3TriadNode.CheckShot clears both on release. The distinction matters for intermittent input and for a release after four samples before phase-four expiry.",
+  "sources": [
+    "docs/parity/native-code/x3/x3-triad-thunder.md",
+    "XSharp/Engine/Players/X3TriadNode.cs",
+    "XSharp/Engine/Players/X3TriadThunderData.g.cs",
+    "XSharp/Engine/Entities/Weapons/X3TriadThunderWeapon.cs",
+    "docs/levels/native-spatial-triggers.md",
+    "EnemyExtractor/PlayerWeaponExtractor.TriadThunder.cs",
+    "docs/parity/native-code/x3/x3-boot-scheduler.md",
+    "docs/parity/native-code/x3/x3-actor-wall-cancer.md"
+  ],
+  "blocks": [
+    {
+      "at": "80DB9F",
+      "m": 8,
+      "x": 8,
+      "count": 16,
+      "role": "Walk the player weapon pool with D as the slot base.",
+      "notes": {
+        "80DBA1": "Start at $10D8. The last admitted slot is $12D8.",
+        "80DBA7": "Only nonzero occupancy bytes dispatch.",
+        "80DBAB": "Call the pool selector for this slot.",
+        "80DBB1": "Nonzero $1F25 diverts to the alternate loop.",
+        "80DBB6": "Advance by $40 bytes with carry clear.",
+        "80DBBC": "Unsigned comparison against the one-past address."
+      }
+    },
+    {
+      "at": "80DBEF",
+      "m": 8,
+      "x": 8,
+      "count": 12,
+      "role": "Snapshot integer coordinates, clear bit 7 of the status and dispatch by local ID.",
+      "notes": {
+        "80DBF3": "Previous integer X.",
+        "80DBF7": "Previous integer Y.",
+        "80DBFD": "Clear only the top bit.",
+        "80DC01": "Twice $09 gives $12.",
+        "80DC03": "The table is in program bank $80. This pool has no stage-event family."
+      }
+    },
+    {
+      "at": "80F821",
+      "m": 8,
+      "x": 8,
+      "count": 2,
+      "role": "Long weapon call with a short return to the slot loop.",
+      "notes": {
+        "80F821": "Enter the Triad Thunder node controller, distinct from the $1B arc.",
+        "80F825": "The controller returns long to this RTS."
+      }
+    },
+    {
+      "at": "019A0B",
+      "m": 8,
+      "x": 8,
+      "count": 2,
+      "role": "Select the node routine from six program-bank words.",
+      "notes": {
+        "019A0B": "Routine is already a byte displacement.",
+        "019A0D": "No bounds check, with $04 and $08 sharing a target."
+      }
+    },
+    {
+      "at": "019A1C",
+      "m": 8,
+      "x": 8,
+      "count": 28,
+      "role": "Initialize the link and display flags, then fan out only for node zero.",
+      "notes": {
+        "019A1E": "Set routine $02. Phase +$02 is not explicitly reset here.",
+        "019A2A": "Increment the current byte before the first timed phase.",
+        "019A2E": "Set link bit 7 and clear the other bits.",
+        "019A3B": "Keep $09E9 bits 4 and 5, force low bits to $06.",
+        "019A3F": "Nodes one and two skip the entire fan-out.",
+        "019A43": "Absolute scratch byte receives this same weapon ID.",
+        "019A48": "Try to create node one.",
+        "019A4D": "Try node two independently of the previous carry.",
+        "019A52": "Send control value $3C once for the primary node.",
+        "019A58": "Primary-only service with Y = $38."
+      }
+    },
+    {
+      "at": "019A5C",
+      "m": 8,
+      "x": 8,
+      "count": 10,
+      "role": "Select assembly $0B, animation zero and eight initial ticks.",
+      "notes": {
+        "019A62": "Start the first node animation.",
+        "019A68": "Seed the expansion countdown.",
+        "019A6E": "The 8-bit node index is multiplied by four."
+      }
+    },
+    {
+      "at": "019A6F",
+      "m": 8,
+      "x": 8,
+      "count": 20,
+      "role": "Load two signed words, position at player Y minus eight and record the unshifted origin.",
+      "notes": {
+        "019A71": "Horizontal word at $B998 + 4 * node.",
+        "019A76": "Vertical word in the same four-byte record.",
+        "019A84": "Add negative eight in word precision.",
+        "019A91": "The follow anchor keeps full player Y.",
+        "019A96": "Store word $B93C.",
+        "019A9B": "Store word $E076.",
+        "019A9D": "Return via the common view test without running phase zero."
+      }
+    },
+    {
+      "at": "019AA1",
+      "m": 8,
+      "x": 8,
+      "count": 17,
+      "role": "Child creation helper, shown with 8-bit indexes on entry. Connecting arcs enter with 16-bit indexes.",
+      "notes": {
+        "019AA1": "Preserve the calling widths.",
+        "019AA6": "Absolute scratch holds the subtype.",
+        "019AA9": "Look for a zero slot word.",
+        "019AAD": "Nonzero result skips the count and all child writes.",
+        "019AAF": "Count the claim only on success.",
+        "019AB4": "Set occupancy $48.",
+        "019ABA": "Copy $09 for sibling nodes or $1B for arcs.",
+        "019ABF": "Copy display flags before child initialization.",
+        "019AC5": "Write node ordinal, optionally with bit 4.",
+        "019AC8": "Only routine +$01 is explicitly cleared here.",
+        "019ACB": "Restore entry flags and widths."
+      }
+    },
+    {
+      "at": "019ACC",
+      "m": 8,
+      "x": 8,
+      "count": 2,
+      "role": "Report allocation success.",
+      "notes": {
+        "019ACC": "Callers ignore carry clear."
+      }
+    },
+    {
+      "at": "019ACE",
+      "m": 8,
+      "x": 8,
+      "count": 1,
+      "role": "Failure restores status without writes to the candidate.",
+      "notes": {
+        "019ACE": "Restore the incoming index width."
+      }
+    },
+    {
+      "at": "019ACF",
+      "m": 8,
+      "x": 8,
+      "count": 2,
+      "role": "Report pool exhaustion.",
+      "notes": {
+        "019ACF": "Callers also continue on carry set."
+      }
+    },
+    {
+      "at": "019AD1",
+      "m": 8,
+      "x": 8,
+      "count": 6,
+      "role": "Abort before phase logic if the player is in state $2C.",
+      "notes": {
+        "019AD6": "Other states continue to the phase table.",
+        "019ADA": "Mark routine $0A and return. Retirement waits for another dispatch."
+      }
+    },
+    {
+      "at": "019ADD",
+      "m": 8,
+      "x": 8,
+      "count": 2,
+      "role": "Choose among four even node phases.",
+      "notes": {
+        "019ADD": "Load the raw phase displacement.",
+        "019ADF": "Bank $01 supplies the word table and targets."
+      }
+    },
+    {
+      "at": "019AEA",
+      "m": 8,
+      "x": 8,
+      "count": 6,
+      "role": "Expand for eight ticks initially or sixteen after a successful repeat.",
+      "notes": {
+        "019AEA": "Advance animation before moving.",
+        "019AEE": "Integrate signed 8.8 velocity, subtracting the vertical component.",
+        "019AF2": "Then add the player displacement.",
+        "019AF7": "The zero tick still moves and follows.",
+        "019AF9": "Return through the visibility service."
+      }
+    },
+    {
+      "at": "019AFD",
+      "m": 8,
+      "x": 8,
+      "count": 10,
+      "role": "Advance to the thirty-tick link delay.",
+      "notes": {
+        "019B03": "Back up phase $02 for reentry.",
+        "019B07": "Seed 30, with the first decrement on a later dispatch.",
+        "019B09": "Clear +$30 for the linked interval.",
+        "019B0D": "Switch to animation one.",
+        "019B11": "Refresh visibility."
+      }
+    },
+    {
+      "at": "019B15",
+      "m": 8,
+      "x": 8,
+      "count": 8,
+      "role": "Test input, follow, and verify all three nodes before counting down phase two.",
+      "notes": {
+        "019B15": "Poll the shot request even before the connection is made.",
+        "019B18": "Add integer player deltas.",
+        "019B1B": "Test three fixed link bytes.",
+        "019B1E": "A broken link preempts animation and countdown.",
+        "019B20": "Advance the animation.",
+        "019B26": "Only the zero tick creates a connecting arc.",
+        "019B28": "Refresh visibility."
+      }
+    },
+    {
+      "at": "019B2C",
+      "m": 8,
+      "x": 8,
+      "count": 14,
+      "role": "Move to phase four for 38 ticks and request a connecting arc.",
+      "notes": {
+        "019B32": "Back up phase $04.",
+        "019B36": "Set 38 ticks.",
+        "019B3A": "Clear request bit 6 but preserve +$37 and link bit 7.",
+        "019B40": "Absolute scratch receives weapon ID $1B.",
+        "019B45": "Pass the unmodified node number. Allocation failure has no retry here.",
+        "019B48": "Return through the common service with 16-bit indexes."
+      }
+    },
+    {
+      "at": "019B4C",
+      "m": 8,
+      "x": 8,
+      "count": 8,
+      "role": "Preserve link checking and input sampling throughout phase four.",
+      "notes": {
+        "019B4C": "Update the repeat request.",
+        "019B4F": "Follow player motion.",
+        "019B52": "Verify link bits even on the last tick.",
+        "019B55": "Failure clears the link before discharge.",
+        "019B57": "Advance animation only if linked.",
+        "019B5D": "At zero arbitrate restart versus discharge.",
+        "019B5F": "Refresh visibility."
+      }
+    },
+    {
+      "at": "019B63",
+      "m": 8,
+      "x": 8,
+      "count": 5,
+      "role": "Only node zero attempts the repeat debit.",
+      "notes": {
+        "019B65": "Other nodes consult the first slot instead.",
+        "019B67": "Check eligibility, request bit and budget, then restart on success.",
+        "019B6A": "Failure falls into discharge after the link clear instruction.",
+        "019B6C": "Leader has restarted. Refresh visibility."
+      }
+    },
+    {
+      "at": "019B70",
+      "m": 8,
+      "x": 8,
+      "count": 5,
+      "role": "Satellites sample the first slot phase without checking its identity.",
+      "notes": {
+        "019B70": "Absolute $10DA is +$02 of slot $10D8.",
+        "019B75": "Nonzero means discharge while retaining link status.",
+        "019B77": "Phase zero means follow the leader restart without a debit.",
+        "019B7A": "Refresh visibility."
+      }
+    },
+    {
+      "at": "019B7E",
+      "m": 8,
+      "x": 8,
+      "count": 1,
+      "role": "Interruption prelude shared by lost links and routines $04 and $08.",
+      "notes": {
+        "019B7E": "Only interrupted entries clear the entire flag byte."
+      }
+    },
+    {
+      "at": "019B80",
+      "m": 8,
+      "x": 8,
+      "count": 26,
+      "role": "Request an outgoing arc and prepare a delayed fall.",
+      "notes": {
+        "019B87": "The outgoing subtype sets bit 4 of the ordinal.",
+        "019B89": "Request $1B even on a broken link. Ignore allocation carry.",
+        "019B8E": "Ensure active routine $02 even when entered via $04 or $08.",
+        "019B94": "Back up phase six.",
+        "019B96": "Sample the random generator.",
+        "019B9F": "Use the low three bits plus ten for a delay of 10 through 17.",
+        "019BA5": "Set animation two.",
+        "019BAD": "Vertical acceleration word is $0020.",
+        "019BB5": "Both velocities are now zero.",
+        "019BB7": "Refresh visibility."
+      }
+    },
+    {
+      "at": "019BBB",
+      "m": 8,
+      "x": 8,
+      "count": 5,
+      "role": "Delay movement in phase six, following the player even on the last decrement.",
+      "notes": {
+        "019BBD": "Only a tick starting at zero tests visibility.",
+        "019BC1": "Follow during the delay.",
+        "019BC4": "Refresh visibility before the next tick."
+      }
+    },
+    {
+      "at": "019BC8",
+      "m": 8,
+      "x": 8,
+      "count": 9,
+      "role": "Use the existing status byte before applying acceleration.",
+      "notes": {
+        "019BCA": "Exactly zero schedules retirement without further movement.",
+        "019BD3": "Test the sign bit of the 16-bit difference $FC00 minus VY. For the reachable falling range, skip the store while VY is greater than -$0400.",
+        "019BD5": "Clamp the old velocity before applying acceleration.",
+        "019BD7": "Apply the falling update.",
+        "019BDB": "Recompute visibility after motion."
+      }
+    },
+    {
+      "at": "019BDF",
+      "m": 8,
+      "x": 8,
+      "count": 3,
+      "role": "Schedule retirement when the falling node has no remaining status.",
+      "notes": {
+        "019BE1": "Cleanup is deferred to the next dispatch."
+      }
+    },
+    {
+      "at": "019BE4",
+      "m": 8,
+      "x": 8,
+      "count": 21,
+      "role": "Accumulate a request on qualifying shot samples. A clear shot bit returns without clearing the counter.",
+      "notes": {
+        "019BEB": "Zero low seven bits of $09FF reset both counter and request.",
+        "019BF2": "Player state $1E resets them too.",
+        "019BF6": "Player state $18 has the same effect.",
+        "019BFD": "Bit 6 clear in $0A13 goes to RTS at $9C0F. It skips the reset at $9C10.",
+        "019C01": "A prior counter with bit 7 set stops accumulating.",
+        "019C09": "After increment compare against four using N. For $01 through $80 the request is set from four onward.",
+        "019C0D": "Latch bit 6 without disturbing link bit 7."
+      }
+    },
+    {
+      "at": "019C10",
+      "m": 8,
+      "x": 8,
+      "count": 4,
+      "role": "Ineligible player or zero status resets both parts of the repeat request.",
+      "notes": {
+        "019C10": "Zero the sample count.",
+        "019C14": "Remove only the request bit."
+      }
+    },
+    {
+      "at": "019C17",
+      "m": 8,
+      "x": 8,
+      "count": 25,
+      "role": "Handle expiration for node zero and attempt a repeat.",
+      "notes": {
+        "019C1F": "Low seven bits of $09FF must be nonzero.",
+        "019C26": "Reject $1E.",
+        "019C2A": "Reject $18.",
+        "019C2C": "Reset the counter for a fresh cycle.",
+        "019C32": "N clear after comparison against three blocks another restart for count three in its normal range.",
+        "019C3A": "At two prior repeats inhibit accumulation with $80 before testing the request.",
+        "019C3C": "BIT transfers bit 6 of +$3A to V.",
+        "019C3E": "V clear denies a restart.",
+        "019C42": "Ask the debit helper for mode zero.",
+        "019C46": "Carry set means no restart.",
+        "019C48": "Only the successful leader increments its repeat count.",
+        "019C4A": "Join the common restart with status already saved."
+      }
+    },
+    {
+      "at": "019C4C",
+      "m": 8,
+      "x": 8,
+      "count": 3,
+      "role": "Denied restart removes the request and restores status.",
+      "notes": {
+        "019C4E": "Do not clear link bit 7.",
+        "019C50": "Restore incoming widths."
+      }
+    },
+    {
+      "at": "019C51",
+      "m": 8,
+      "x": 8,
+      "count": 2,
+      "role": "Return a failed restart.",
+      "notes": {
+        "019C51": "Carry selects the regular discharge path."
+      }
+    },
+    {
+      "at": "019C53",
+      "m": 8,
+      "x": 8,
+      "count": 2,
+      "role": "Satellite entry to restart.",
+      "notes": {
+        "019C53": "Save status like the leader. No local increment of +$3F."
+      }
+    },
+    {
+      "at": "019C56",
+      "m": 8,
+      "x": 8,
+      "count": 10,
+      "role": "Relaunch all participating nodes with the opposite orientation.",
+      "notes": {
+        "019C58": "Toggle bit 7 of +$11.",
+        "019C60": "Write phase zero without updating backup +$39.",
+        "019C64": "Relaunch takes sixteen expansion ticks.",
+        "019C68": "Reset the animation to zero."
+      }
+    },
+    {
+      "at": "019C6C",
+      "m": 8,
+      "x": 8,
+      "count": 13,
+      "role": "Use the second set of node vectors and apply the flip to both components.",
+      "notes": {
+        "019C70": "Exclude the neighboring byte before scaling the ordinal by four.",
+        "019C76": "New horizontal word at $B9A4 + 4 * node.",
+        "019C79": "Negate conditionally on bit 15 of the word starting at +$10.",
+        "019C7F": "Vertical word is two bytes later.",
+        "019C82": "Apply the same conditional negation.",
+        "019C88": "Restore caller status."
+      }
+    },
+    {
+      "at": "019C89",
+      "m": 8,
+      "x": 8,
+      "count": 2,
+      "role": "Report a completed restart.",
+      "notes": {
+        "019C89": "The leader caller keeps the new cycle on carry clear."
+      }
+    },
+    {
+      "at": "019C8B",
+      "m": 8,
+      "x": 8,
+      "count": 9,
+      "role": "Check bit 7 at offset $3A of the first three $40-byte slots.",
+      "notes": {
+        "019C90": "Slot $10D8 fails if its bit is clear.",
+        "019C95": "Slot $1118 also has to pass.",
+        "019C9A": "Slot $1158 completes the test. No routine or ID comparison.",
+        "019C9C": "Report failure."
+      }
+    },
+    {
+      "at": "019C9E",
+      "m": 8,
+      "x": 8,
+      "count": 2,
+      "role": "Report all three link bits set.",
+      "notes": {
+        "019C9E": "Carry clear admits regular phase logic."
+      }
+    },
+    {
+      "at": "019CA0",
+      "m": 8,
+      "x": 8,
+      "count": 19,
+      "role": "Translate by integer player movement without modifying fractional bytes.",
+      "notes": {
+        "019CA6": "New player X minus the saved anchor.",
+        "019CAB": "Apply the delta to integer X.",
+        "019CB1": "Repeat for Y.",
+        "019CB6": "Apply the delta to integer Y.",
+        "019CBB": "Refresh X.",
+        "019CC0": "Refresh Y."
+      }
+    },
+    {
+      "at": "019CC5",
+      "m": 8,
+      "x": 8,
+      "count": 5,
+      "role": "Routine six immediately resumes the backed-up phase.",
+      "notes": {
+        "019CC7": "Return to active routine two.",
+        "019CCB": "Restore +$39 into the live phase.",
+        "019CCD": "Run the cancellation gate again in the same call."
+      }
+    },
+    {
+      "at": "019CD0",
+      "m": 8,
+      "x": 8,
+      "count": 1,
+      "role": "Routines four and eight share one target.",
+      "notes": {
+        "019CD0": "Enter the interrupted discharge, clearing the full link byte."
+      }
+    },
+    {
+      "at": "019F97",
+      "m": 8,
+      "x": 8,
+      "count": 3,
+      "role": "Routine $0A shares retirement with connecting and outgoing arcs.",
+      "notes": {
+        "019F97": "Clear the part index.",
+        "019F99": "Release one outstanding weapon count.",
+        "019F9C": "Tail-call the common record clear."
+      }
+    },
+    {
+      "at": "018CB3",
+      "m": 16,
+      "x": 16,
+      "count": 7,
+      "role": "Conditional word negation for either vector component.",
+      "notes": {
+        "018CB6": "In word mode the sign bit belongs to +$11.",
+        "018CB8": "A clear high bit skips negation.",
+        "018CBD": "Complete the negation by adding one."
+      }
+    },
+    {
+      "at": "018CBF",
+      "m": 16,
+      "x": 16,
+      "count": 1,
+      "role": "Return the negated component.",
+      "notes": {
+        "018CBF": "Return to the word store."
+      }
+    },
+    {
+      "at": "018CC0",
+      "m": 16,
+      "x": 16,
+      "count": 1,
+      "role": "Restore saved status on the non-flipped path.",
+      "notes": {
+        "018CC0": "Keep the original component."
+      }
+    },
+    {
+      "at": "018CC1",
+      "m": 16,
+      "x": 16,
+      "count": 1,
+      "role": "Return the unchanged component.",
+      "notes": {
+        "018CC1": "Same return widths on these calls."
+      }
+    },
+    {
+      "at": "02D8C4",
+      "m": 8,
+      "x": 16,
+      "count": 13,
+      "role": "Search all nine weapon slots in ascending address order.",
+      "notes": {
+        "02D8C9": "Test both occupancy and routine together as a word.",
+        "02D8CC": "Zero selects the free slot in X.",
+        "02D8D0": "Add $40.",
+        "02D8D7": "Stop before $1318.",
+        "02D8DB": "Nonzero failure result with index width still 16."
+      }
+    },
+    {
+      "at": "02D8C1",
+      "m": 16,
+      "x": 16,
+      "count": 2,
+      "role": "Allocator success.",
+      "notes": {
+        "02D8C1": "Set zero and narrow A while retaining the 16-bit slot index."
+      }
+    },
+    {
+      "at": "02D933",
+      "m": 8,
+      "x": 8,
+      "count": 7,
+      "role": "Release selected pairs of bytes in the current record.",
+      "notes": {
+        "02D935": "Clear occupancy and routine.",
+        "02D937": "Also clear the phase word. This is separate from allocation.",
+        "02D939": "Clear status and its neighbor.",
+        "02D93B": "Clear +$2C and +$2D. Most fields are left in place."
+      }
+    },
+    {
+      "at": "02D6F8",
+      "m": 16,
+      "x": 8,
+      "count": 17,
+      "role": "Apply per-axis decrements before integrating a falling node.",
+      "notes": {
+        "02D6FE": "Use only the low byte at +$1E.",
+        "02D707": "Result is old VY minus $20 in the node path. At terminal speed this writes $FBE0.",
+        "02D715": "Horizontal decrement is zero in the node path.",
+        "02D717": "Join after the integrator PHP with saved status available."
+      }
+    },
+    {
+      "at": "02D78E",
+      "m": 8,
+      "x": 8,
+      "count": 1,
+      "role": "Expansion enters the integrator directly.",
+      "notes": {
+        "02D78E": "Save incoming flags for restoration."
+      }
+    },
+    {
+      "at": "02D78F",
+      "m": 16,
+      "x": 8,
+      "count": 25,
+      "role": "Add signed horizontal speed and subtract signed vertical speed from 24-bit coordinates.",
+      "notes": {
+        "02D793": "Add the 8.8 word at the position fraction.",
+        "02D7A0": "Propagate carry with the signed high extension.",
+        "02D7A9": "Subtract the upward-positive velocity.",
+        "02D7BB": "Apply signed borrow to the high coordinate byte.",
+        "02D7C0": "Restore 8-bit A for expansion or 16-bit A for the falling caller."
+      }
+    },
+    {
+      "at": "02D7C1",
+      "m": 8,
+      "x": 8,
+      "count": 1,
+      "role": "Return from the shared integrator.",
+      "notes": {
+        "02D7C1": "Widths shown for expansion."
+      }
+    },
+    {
+      "at": "02D636",
+      "m": 8,
+      "x": 8,
+      "count": 18,
+      "role": "Bound the node using the camera, shown with the ordinary 8-bit phase caller.",
+      "notes": {
+        "02D642": "Unsigned X minus camera plus 32 must be below 320.",
+        "02D651": "Unsigned Y minus camera plus 32 must be below 288.",
+        "02D654": "The inside path refreshes the status.",
+        "02D658": "Outside clears the whole byte without immediate retirement."
+      }
+    },
+    {
+      "at": "02D65B",
+      "m": 16,
+      "x": 8,
+      "count": 8,
+      "role": "Inside the rectangle enter the shared display tables.",
+      "notes": {
+        "02D65F": "Set status to $81.",
+        "02D661": "Both widths become eight.",
+        "02D669": "Continue to the display layer selected by +$12."
+      }
+    },
+    {
+      "at": "008036",
+      "m": 16,
+      "x": 16,
+      "count": 4,
+      "role": "Boot evidence for the assumed data bank.",
+      "notes": {
+        "008036": "Narrow both widths.",
+        "00803B": "Install $06 as DBR. Weapon code uses absolute indexed data reads."
+      }
+    },
+    {
+      "at": "04A521",
+      "m": 8,
+      "x": 16,
+      "count": 26,
+      "role": "Producer on the ordinary weapon admission path with player D and slot Y.",
+      "notes": {
+        "04A523": "Zero selection skips the special map.",
+        "04A52B": "Player +$AC bit 3 bypasses the debit.",
+        "04A52F": "Use player +$59 as the debit mode.",
+        "04A532": "Carry set exits before installing a special ID.",
+        "04A538": "Selection $12 bypasses this remap.",
+        "04A53E": "Half the even player selection plus the result in scratch.",
+        "04A542": "For selection six and zero offset the byte at $06:B38E is $09.",
+        "04A545": "A negative map byte is rejected.",
+        "04A547": "Install the weapon selector in the reserved slot.",
+        "04A552": "Return the slot address in X."
+      }
+    },
+    {
+      "at": "04A556",
+      "m": 8,
+      "x": 8,
+      "count": 2,
+      "role": "Long-call entry used by the repeat path.",
+      "notes": {
+        "04A556": "Invoke the same debit service used by initial admission.",
+        "04A559": "Return its carry to the leader."
+      }
+    },
+    {
+      "at": "04A55A",
+      "m": 8,
+      "x": 8,
+      "count": 29,
+      "role": "Debit mode zero for the ordinary repeat, shown with 8-bit index entry.",
+      "notes": {
+        "04A563": "Save the incoming mode as a zero-extended word.",
+        "04A569": "No selection goes directly to success.",
+        "04A56B": "At index $06 the base cost word is $0100.",
+        "04A57A": "Halve only if both mask bits in $1FD1 are present.",
+        "04A585": "Zero low 14 bits means failure.",
+        "04A58B": "For the ordinary cost and range a negative difference saturates to zero. Positive balances below cost still succeed.",
+        "04A593": "Store the balance with both high bits set.",
+        "04A596": "Clear the actor-map adjustment.",
+        "04A5A2": "Mode zero skips the mode-four supplement and returns success."
+      }
+    },
+    {
+      "at": "04A5D0",
+      "m": 16,
+      "x": 8,
+      "count": 1,
+      "role": "Restore saved status on success.",
+      "notes": {
+        "04A5D0": "This restores the caller index width before PLY."
+      }
+    },
+    {
+      "at": "04A5D1",
+      "m": 8,
+      "x": 8,
+      "count": 3,
+      "role": "Return a successful debit.",
+      "notes": {
+        "04A5D2": "Carry clear allows a restart."
+      }
+    },
+    {
+      "at": "04A5D4",
+      "m": 16,
+      "x": 8,
+      "count": 1,
+      "role": "Restore saved status on an empty meter.",
+      "notes": {
+        "04A5D4": "No balance write."
+      }
+    },
+    {
+      "at": "04A5D5",
+      "m": 8,
+      "x": 8,
+      "count": 3,
+      "role": "Return an empty-meter result.",
+      "notes": {
+        "04A5D6": "Set carry and zero."
+      }
+    }
+  ],
+  "fields": [
+    {
+      "base": "Node D, $40 bytes",
+      "offset": "+$00",
+      "size": 1,
+      "meaning": "Active when nonzero. Child claim writes $48 into a slot with a free first word.",
+      "refs": [
+        "80DBA7",
+        "019AB4",
+        "02D8C9",
+        "02D935"
+      ]
+    },
+    {
+      "base": "Node D, $40 bytes",
+      "offset": "+$01",
+      "size": 1,
+      "meaning": "Even routine offset. Zero initializes, two dispatches, four or eight interrupt, six resumes and ten retires.",
+      "refs": [
+        "019A0B",
+        "019A1E",
+        "019ADA",
+        "019B8E",
+        "019BE1",
+        "019CC7"
+      ]
+    },
+    {
+      "base": "Node D, $40 bytes",
+      "offset": "+$02",
+      "size": 1,
+      "meaning": "Phase byte offset. Zero expands, two waits, four sustains the link, six delays then falls.",
+      "refs": [
+        "019ADD",
+        "019AFD",
+        "019B2C",
+        "019B92",
+        "019C60",
+        "019CCB"
+      ]
+    },
+    {
+      "base": "Node D, $40 bytes",
+      "offset": "+$04",
+      "size": 3,
+      "meaning": "X fraction then signed integer word at +$05. Initialization and following leave the fractional byte intact.",
+      "refs": [
+        "019A7E",
+        "019CAB",
+        "02D795",
+        "02D7A2"
+      ]
+    },
+    {
+      "base": "Node D, $40 bytes",
+      "offset": "+$07",
+      "size": 3,
+      "meaning": "Y fraction followed by integer Y at +$08. Starts eight pixels above the player.",
+      "refs": [
+        "019A87",
+        "019CB6",
+        "02D7AB",
+        "02D7BE"
+      ]
+    },
+    {
+      "base": "Node D, $40 bytes",
+      "offset": "+$0A",
+      "size": 1,
+      "meaning": "Weapon pool ID. $09 dispatches the node, while $1B dispatches the arc.",
+      "refs": [
+        "80DBFF",
+        "019A41",
+        "019ABA",
+        "019B40",
+        "019B82"
+      ]
+    },
+    {
+      "base": "Node D, $40 bytes",
+      "offset": "+$0B",
+      "size": 1,
+      "meaning": "Ordinal zero is the leader. Satellites have one or two. Outgoing arcs additionally carry bit 4.",
+      "refs": [
+        "019A3D",
+        "019A6A",
+        "019AC5",
+        "019B43",
+        "019B63",
+        "019B85",
+        "019C6E",
+        "019F97"
+      ]
+    },
+    {
+      "base": "Node D, $40 bytes",
+      "offset": "+$0E",
+      "size": 1,
+      "meaning": "View service writes $81 inside or zero outside. The caller removes bit 7 before the next update. The fall tests all remaining bits.",
+      "refs": [
+        "80DBFD",
+        "019BC8",
+        "02D658",
+        "02D65F"
+      ]
+    },
+    {
+      "base": "Node D, $40 bytes",
+      "offset": "+$11",
+      "size": 1,
+      "meaning": "Bits 4 and 5 come from player flags. Bit 7 toggles each repeat and negates both vector components when set.",
+      "refs": [
+        "019A3B",
+        "019ABF",
+        "019C5A",
+        "018CB6"
+      ]
+    },
+    {
+      "base": "Node D, $40 bytes",
+      "offset": "+$12",
+      "size": 1,
+      "meaning": "Display selector initially zero.",
+      "refs": [
+        "019A28",
+        "02D663"
+      ]
+    },
+    {
+      "base": "Node D, $40 bytes",
+      "offset": "+$16",
+      "size": 1,
+      "meaning": "Assembly selector $0B.",
+      "refs": [
+        "019A5E"
+      ]
+    },
+    {
+      "base": "Node D, $40 bytes",
+      "offset": "+$1A",
+      "size": 2,
+      "meaning": "Signed 8.8 horizontal velocity added to X.",
+      "refs": [
+        "019A74",
+        "019BAF",
+        "019C7D",
+        "02D793"
+      ]
+    },
+    {
+      "base": "Node D, $40 bytes",
+      "offset": "+$1C",
+      "size": 2,
+      "meaning": "Signed 8.8 upward velocity subtracted from Y. Falling subtracts another $20 after limiting the current value to at least $FC00 in the reachable range.",
+      "refs": [
+        "019A79",
+        "019BD5",
+        "019C86",
+        "02D707",
+        "02D7A9"
+      ]
+    },
+    {
+      "base": "Node D, $40 bytes",
+      "offset": "+$1E",
+      "size": 2,
+      "meaning": "Adjacent vertical and horizontal decrement bytes, $20 and zero for the fall.",
+      "refs": [
+        "019BA9",
+        "019BAD",
+        "02D6FC",
+        "02D70A"
+      ]
+    },
+    {
+      "base": "Node D, $40 bytes",
+      "offset": "+$20",
+      "size": 2,
+      "meaning": "Node record word $B93C, also published by X3TriadThunderWeapon.",
+      "refs": [
+        "019A96"
+      ]
+    },
+    {
+      "base": "Node D, $40 bytes",
+      "offset": "+$22",
+      "size": 4,
+      "meaning": "Saved integer X and Y before the controller runs, two words.",
+      "refs": [
+        "80DBF3",
+        "80DBF7"
+      ]
+    },
+    {
+      "base": "Node D, $40 bytes",
+      "offset": "+$30",
+      "size": 1,
+      "meaning": "Incremented at initialization, restart and discharge, cleared at entry to phase two.",
+      "refs": [
+        "019A2A",
+        "019B09",
+        "019BA1",
+        "019C5C"
+      ]
+    },
+    {
+      "base": "Node D, $40 bytes",
+      "offset": "+$31",
+      "size": 2,
+      "meaning": "Word $E076, consumer not established here.",
+      "refs": [
+        "019A9B"
+      ]
+    },
+    {
+      "base": "Node D, $40 bytes",
+      "offset": "+$37",
+      "size": 1,
+      "meaning": "Qualifying shot sample count. Bit 7 prevents further increments. A sample without bit 6 set at $0A13 preserves the count.",
+      "refs": [
+        "019A30",
+        "019BFF",
+        "019C03",
+        "019C10",
+        "019C2C",
+        "019C3A"
+      ]
+    },
+    {
+      "base": "Node D, $40 bytes",
+      "offset": "+$38",
+      "size": 1,
+      "meaning": "Ticks remaining. Decrement to zero transitions in phases zero through four. Phase six acts only when already zero at entry.",
+      "refs": [
+        "019A68",
+        "019AF5",
+        "019B07",
+        "019B24",
+        "019B36",
+        "019B5B",
+        "019B9F",
+        "019BBB",
+        "019C64"
+      ]
+    },
+    {
+      "base": "Node D, $40 bytes",
+      "offset": "+$39",
+      "size": 1,
+      "meaning": "Resume phase copied on entry to phases two, four and six. The repeat writes zero to the live phase only.",
+      "refs": [
+        "019B03",
+        "019B32",
+        "019B94",
+        "019CC9"
+      ]
+    },
+    {
+      "base": "Node D, $40 bytes",
+      "offset": "+$3A",
+      "size": 1,
+      "meaning": "Link valid in bit 7 and repeat latched in bit 6. Ordinary discharge skips the full clear used by interruption.",
+      "refs": [
+        "019A2E",
+        "019B3A",
+        "019B7E",
+        "019C0D",
+        "019C14",
+        "019C3C",
+        "019C4E"
+      ]
+    },
+    {
+      "base": "Node D, $40 bytes",
+      "offset": "+$3B",
+      "size": 4,
+      "meaning": "Two integer words store the player position at the most recent follow.",
+      "refs": [
+        "019A8C",
+        "019A91",
+        "019CA6",
+        "019CB1",
+        "019CBB",
+        "019CC0"
+      ]
+    },
+    {
+      "base": "Node D, $40 bytes",
+      "offset": "+$3F",
+      "size": 1,
+      "meaning": "Successful leader repeats. Starts at zero and stops at three on the ordinary path.",
+      "refs": [
+        "019A32",
+        "019C2E",
+        "019C48"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$0000",
+      "size": 2,
+      "meaning": "Absolute scratch bytes for child ID and subtype, separate from the direct-page slot.",
+      "refs": [
+        "019A43",
+        "019AA6",
+        "019AB7",
+        "019AC2",
+        "019B40",
+        "019B82"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$09DA",
+      "size": 1,
+      "meaning": "Player state $2C marks the node for retirement. States $1E and $18 inhibit repeat.",
+      "refs": [
+        "019AD1",
+        "019BED",
+        "019C21"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$09DD",
+      "size": 2,
+      "meaning": "Player integer X.",
+      "refs": [
+        "019A7B",
+        "019CA2"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$09E0",
+      "size": 2,
+      "meaning": "Player integer Y.",
+      "refs": [
+        "019A80",
+        "019CAD"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$09FF",
+      "size": 1,
+      "meaning": "At least one of the low seven bits is needed for repeat eligibility.",
+      "refs": [
+        "019BE6",
+        "019C1A"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$0A0D",
+      "size": 1,
+      "meaning": "Outstanding weapon count. Successful child allocations increment it and shared retirement decrements it.",
+      "refs": [
+        "019AAF",
+        "019F99"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$0A13",
+      "size": 1,
+      "meaning": "Input mask $40 samples the shot request.",
+      "refs": [
+        "019BF8",
+        "019BFB"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$10DA",
+      "size": 1,
+      "meaning": "First physical weapon slot phase, used directly by satellites after their phase-four timers expire.",
+      "refs": [
+        "019B70"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$1112",
+      "size": 1,
+      "meaning": "First of three fixed link bytes separated by $40. All three sign bits must be set.",
+      "refs": [
+        "019C8D",
+        "019C92",
+        "019C97"
+      ]
+    },
+    {
+      "base": "Data bank $06",
+      "offset": "$B998",
+      "size": 12,
+      "meaning": "Three pairs of signed 8.8 words, four bytes each. Initial X and upward Y are (0,4), (-4,-4), (4,-4) pixels per tick.",
+      "refs": [
+        "019A71",
+        "019A76"
+      ]
+    },
+    {
+      "base": "Data bank $06",
+      "offset": "$B9A4",
+      "size": 12,
+      "meaning": "Repeat pairs in the same units are (0,5), (-4,-3), (4,-3) before sign adjustment.",
+      "refs": [
+        "019C76",
+        "019C7F"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$0A0B",
+      "size": 1,
+      "meaning": "Even weapon selection, player +$33. Six indexes the ordinary Triad cost and produces map index three with zero adjustment.",
+      "refs": [
+        "04A53A",
+        "04A566"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$1FB9 + selection",
+      "size": 2,
+      "meaning": "Low fourteen bits of the indexed weapon meter determine availability. Repeat consumes at most the remaining balance.",
+      "refs": [
+        "04A57F",
+        "04A593"
+      ]
+    }
+  ],
+  "pointers": [
+    {
+      "at": "80F7BA",
+      "width": 2,
+      "bank": "80",
+      "target": "80F821",
+      "use": "80DC03",
+      "meaning": "Word at $F7A8 + 2 * $09 enters the node bridge."
+    },
+    {
+      "at": "019A10",
+      "width": 2,
+      "bank": "01",
+      "target": "019A1C",
+      "use": "019A0D",
+      "meaning": "Byte offset 0 selects initialization."
+    },
+    {
+      "at": "019A12",
+      "width": 2,
+      "bank": "01",
+      "target": "019AD1",
+      "use": "019A0D",
+      "meaning": "Byte offset 2 selects phase-dispatch."
+    },
+    {
+      "at": "019A14",
+      "width": 2,
+      "bank": "01",
+      "target": "019CD0",
+      "use": "019A0D",
+      "meaning": "Byte offset 4 selects interruption."
+    },
+    {
+      "at": "019A16",
+      "width": 2,
+      "bank": "01",
+      "target": "019CC5",
+      "use": "019A0D",
+      "meaning": "Byte offset 6 selects resume."
+    },
+    {
+      "at": "019A18",
+      "width": 2,
+      "bank": "01",
+      "target": "019CD0",
+      "use": "019A0D",
+      "meaning": "Byte offset 8 selects interruption."
+    },
+    {
+      "at": "019A1A",
+      "width": 2,
+      "bank": "01",
+      "target": "019F97",
+      "use": "019A0D",
+      "meaning": "Byte offset 10 selects retirement."
+    },
+    {
+      "at": "019AE2",
+      "width": 2,
+      "bank": "01",
+      "target": "019AEA",
+      "use": "019ADF",
+      "meaning": "Byte offset 0 selects expansion."
+    },
+    {
+      "at": "019AE4",
+      "width": 2,
+      "bank": "01",
+      "target": "019B15",
+      "use": "019ADF",
+      "meaning": "Byte offset 2 selects link-delay."
+    },
+    {
+      "at": "019AE6",
+      "width": 2,
+      "bank": "01",
+      "target": "019B4C",
+      "use": "019ADF",
+      "meaning": "Byte offset 4 selects connection."
+    },
+    {
+      "at": "019AE8",
+      "width": 2,
+      "bank": "01",
+      "target": "019BBB",
+      "use": "019ADF",
+      "meaning": "Byte offset 6 selects scatter."
+    },
+    {
+      "at": "04A543",
+      "width": 2,
+      "bank": "06",
+      "target": "06B38B",
+      "use": "04A542",
+      "meaning": "DBR-relative byte map, indexed by selection divided by two plus adjustment."
+    },
+    {
+      "at": "04A56C",
+      "width": 2,
+      "bank": "06",
+      "target": "06B352",
+      "use": "04A56B",
+      "meaning": "Cost table indexed by the even selection byte."
+    },
+    {
+      "at": "019A72",
+      "width": 2,
+      "bank": "06",
+      "target": "06B998",
+      "use": "019A71",
+      "meaning": "Initial X component base, inherited DBR $06."
+    },
+    {
+      "at": "019A77",
+      "width": 2,
+      "bank": "06",
+      "target": "06B99A",
+      "use": "019A76",
+      "meaning": "Initial upward component base."
+    },
+    {
+      "at": "019C77",
+      "width": 2,
+      "bank": "06",
+      "target": "06B9A4",
+      "use": "019C76",
+      "meaning": "Repeat X component base."
+    },
+    {
+      "at": "019C80",
+      "width": 2,
+      "bank": "06",
+      "target": "06B9A6",
+      "use": "019C7F",
+      "meaning": "Repeat upward component base."
+    },
+    {
+      "at": "80DBAC",
+      "target": "80DBEF",
+      "bank": "80",
+      "width": 2,
+      "use": "80DBAB",
+      "meaning": "Call the pool selector for this slot."
+    },
+    {
+      "at": "80F822",
+      "target": "019A0B",
+      "bank": "01",
+      "width": 3,
+      "use": "80F821",
+      "meaning": "Enter the Triad Thunder node controller, distinct from the $1B arc."
+    },
+    {
+      "at": "019A49",
+      "target": "019AA1",
+      "bank": "01",
+      "width": 2,
+      "use": "019A48",
+      "meaning": "Try to create node one."
+    },
+    {
+      "at": "019A4E",
+      "target": "019AA1",
+      "bank": "01",
+      "width": 2,
+      "use": "019A4D",
+      "meaning": "Try node two independently of the previous carry."
+    },
+    {
+      "at": "019A53",
+      "target": "01802B",
+      "bank": "01",
+      "width": 3,
+      "use": "019A52",
+      "meaning": "Send control value $3C once for the primary node."
+    },
+    {
+      "at": "019A59",
+      "target": "00872F",
+      "bank": "00",
+      "width": 3,
+      "use": "019A58",
+      "meaning": "Primary-only service with Y = $38."
+    },
+    {
+      "at": "019A63",
+      "target": "04B967",
+      "bank": "04",
+      "width": 3,
+      "use": "019A62",
+      "meaning": "Start the first node animation."
+    },
+    {
+      "at": "019A9E",
+      "target": "02D636",
+      "bank": "02",
+      "width": 3,
+      "use": "019A9D",
+      "meaning": "Return via the common view test without running phase zero."
+    },
+    {
+      "at": "019AAA",
+      "target": "02D8C4",
+      "bank": "02",
+      "width": 3,
+      "use": "019AA9",
+      "meaning": "Look for a zero slot word."
+    },
+    {
+      "at": "019AEB",
+      "target": "04B94A",
+      "bank": "04",
+      "width": 3,
+      "use": "019AEA",
+      "meaning": "Advance animation before moving."
+    },
+    {
+      "at": "019AEF",
+      "target": "02D78E",
+      "bank": "02",
+      "width": 3,
+      "use": "019AEE",
+      "meaning": "Integrate signed 8.8 velocity, subtracting the vertical component."
+    },
+    {
+      "at": "019AF3",
+      "target": "019CA0",
+      "bank": "01",
+      "width": 2,
+      "use": "019AF2",
+      "meaning": "Then add the player displacement."
+    },
+    {
+      "at": "019AFA",
+      "target": "02D636",
+      "bank": "02",
+      "width": 3,
+      "use": "019AF9",
+      "meaning": "Return through the visibility service."
+    },
+    {
+      "at": "019B0E",
+      "target": "04B967",
+      "bank": "04",
+      "width": 3,
+      "use": "019B0D",
+      "meaning": "Switch to animation one."
+    },
+    {
+      "at": "019B12",
+      "target": "02D636",
+      "bank": "02",
+      "width": 3,
+      "use": "019B11",
+      "meaning": "Refresh visibility."
+    },
+    {
+      "at": "019B16",
+      "target": "019BE4",
+      "bank": "01",
+      "width": 2,
+      "use": "019B15",
+      "meaning": "Poll the shot request even before the connection is made."
+    },
+    {
+      "at": "019B19",
+      "target": "019CA0",
+      "bank": "01",
+      "width": 2,
+      "use": "019B18",
+      "meaning": "Add integer player deltas."
+    },
+    {
+      "at": "019B1C",
+      "target": "019C8B",
+      "bank": "01",
+      "width": 2,
+      "use": "019B1B",
+      "meaning": "Test three fixed link bytes."
+    },
+    {
+      "at": "019B21",
+      "target": "04B94A",
+      "bank": "04",
+      "width": 3,
+      "use": "019B20",
+      "meaning": "Advance the animation."
+    },
+    {
+      "at": "019B29",
+      "target": "02D636",
+      "bank": "02",
+      "width": 3,
+      "use": "019B28",
+      "meaning": "Refresh visibility."
+    },
+    {
+      "at": "019B46",
+      "target": "019AA1",
+      "bank": "01",
+      "width": 2,
+      "use": "019B45",
+      "meaning": "Pass the unmodified node number. Allocation failure has no retry here."
+    },
+    {
+      "at": "019B49",
+      "target": "02D636",
+      "bank": "02",
+      "width": 3,
+      "use": "019B48",
+      "meaning": "Return through the common service with 16-bit indexes."
+    },
+    {
+      "at": "019B4D",
+      "target": "019BE4",
+      "bank": "01",
+      "width": 2,
+      "use": "019B4C",
+      "meaning": "Update the repeat request."
+    },
+    {
+      "at": "019B50",
+      "target": "019CA0",
+      "bank": "01",
+      "width": 2,
+      "use": "019B4F",
+      "meaning": "Follow player motion."
+    },
+    {
+      "at": "019B53",
+      "target": "019C8B",
+      "bank": "01",
+      "width": 2,
+      "use": "019B52",
+      "meaning": "Verify link bits even on the last tick."
+    },
+    {
+      "at": "019B58",
+      "target": "04B94A",
+      "bank": "04",
+      "width": 3,
+      "use": "019B57",
+      "meaning": "Advance animation only if linked."
+    },
+    {
+      "at": "019B60",
+      "target": "02D636",
+      "bank": "02",
+      "width": 3,
+      "use": "019B5F",
+      "meaning": "Refresh visibility."
+    },
+    {
+      "at": "019B68",
+      "target": "019C17",
+      "bank": "01",
+      "width": 2,
+      "use": "019B67",
+      "meaning": "Check eligibility, request bit and budget, then restart on success."
+    },
+    {
+      "at": "019B6D",
+      "target": "02D636",
+      "bank": "02",
+      "width": 3,
+      "use": "019B6C",
+      "meaning": "Leader has restarted. Refresh visibility."
+    },
+    {
+      "at": "019B78",
+      "target": "019C53",
+      "bank": "01",
+      "width": 2,
+      "use": "019B77",
+      "meaning": "Phase zero means follow the leader restart without a debit."
+    },
+    {
+      "at": "019B7B",
+      "target": "02D636",
+      "bank": "02",
+      "width": 3,
+      "use": "019B7A",
+      "meaning": "Refresh visibility."
+    },
+    {
+      "at": "019B8A",
+      "target": "019AA1",
+      "bank": "01",
+      "width": 2,
+      "use": "019B89",
+      "meaning": "Request $1B even on a broken link. Ignore allocation carry."
+    },
+    {
+      "at": "019B97",
+      "target": "04BE35",
+      "bank": "04",
+      "width": 3,
+      "use": "019B96",
+      "meaning": "Sample the random generator."
+    },
+    {
+      "at": "019BA6",
+      "target": "04B967",
+      "bank": "04",
+      "width": 3,
+      "use": "019BA5",
+      "meaning": "Set animation two."
+    },
+    {
+      "at": "019BB8",
+      "target": "02D636",
+      "bank": "02",
+      "width": 3,
+      "use": "019BB7",
+      "meaning": "Refresh visibility."
+    },
+    {
+      "at": "019BC2",
+      "target": "019CA0",
+      "bank": "01",
+      "width": 2,
+      "use": "019BC1",
+      "meaning": "Follow during the delay."
+    },
+    {
+      "at": "019BC5",
+      "target": "02D636",
+      "bank": "02",
+      "width": 3,
+      "use": "019BC4",
+      "meaning": "Refresh visibility before the next tick."
+    },
+    {
+      "at": "019BD8",
+      "target": "02D6F8",
+      "bank": "02",
+      "width": 3,
+      "use": "019BD7",
+      "meaning": "Apply the falling update."
+    },
+    {
+      "at": "019BDC",
+      "target": "02D636",
+      "bank": "02",
+      "width": 3,
+      "use": "019BDB",
+      "meaning": "Recompute visibility after motion."
+    },
+    {
+      "at": "019C43",
+      "target": "04A556",
+      "bank": "04",
+      "width": 3,
+      "use": "019C42",
+      "meaning": "Ask the debit helper for mode zero."
+    },
+    {
+      "at": "019C69",
+      "target": "04B967",
+      "bank": "04",
+      "width": 3,
+      "use": "019C68",
+      "meaning": "Reset the animation to zero."
+    },
+    {
+      "at": "019C7A",
+      "target": "018CB3",
+      "bank": "01",
+      "width": 3,
+      "use": "019C79",
+      "meaning": "Negate conditionally on bit 15 of the word starting at +$10."
+    },
+    {
+      "at": "019C83",
+      "target": "018CB3",
+      "bank": "01",
+      "width": 3,
+      "use": "019C82",
+      "meaning": "Apply the same conditional negation."
+    },
+    {
+      "at": "019CCE",
+      "target": "019AD1",
+      "bank": "01",
+      "width": 2,
+      "use": "019CCD",
+      "meaning": "Run the cancellation gate again in the same call."
+    },
+    {
+      "at": "019CD1",
+      "target": "019B7E",
+      "bank": "01",
+      "width": 2,
+      "use": "019CD0",
+      "meaning": "Enter the interrupted discharge, clearing the full link byte."
+    },
+    {
+      "at": "019F9D",
+      "target": "02D933",
+      "bank": "02",
+      "width": 3,
+      "use": "019F9C",
+      "meaning": "Tail-call the common record clear."
+    },
+    {
+      "at": "04A530",
+      "target": "04A55A",
+      "bank": "04",
+      "width": 2,
+      "use": "04A52F",
+      "meaning": "Use player +$59 as the debit mode."
+    },
+    {
+      "at": "04A557",
+      "target": "04A55A",
+      "bank": "04",
+      "width": 2,
+      "use": "04A556",
+      "meaning": "Invoke the same debit service used by initial admission."
+    }
+  ],
+  "gaps": [
+    "The inherited data bank $06 is consistent with boot, the extractor and verified vectors. These blocks do not prove the bank on every call path. The $1B arc body, charged form, additional debit mode and display list internals lie outside this node review.",
+    "Static comparison only. Check four nonconsecutive qualifying samples in phase four, then release before expiry. Also test depletion with less than one full debit and an occupied first slot. The managed wrapper passes object references for links, while native code uses fixed WRAM and tests no ID there. The sampled input and all state gates still need a paired trace."
+  ]
+}

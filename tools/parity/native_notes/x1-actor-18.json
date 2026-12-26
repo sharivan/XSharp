@@ -1,0 +1,1236 @@
+{
+  "id": "x1-actor-18",
+  "game": "X1",
+  "title": "Cave weapon scanner and falling rocks",
+  "summary": "X1 USA 1.0, SHA-1 449A00631208FBCC8D58209E66D0D488674B7FB1. Type 3 selector $18 has two stage 02 placements at $85:884F and $85:88AD, matching native indices 19 and 31 at (1472,608) and (3104,608). Both carry subtype one. The surviving controller probes a three-by-three grid for each eligible player weapon and replaces collision class $34 with foreground map $0226. Separate type zero records $0D at $85:8856 and $85:88B4, indices 20 and 32 at the same X and Y 616, correspond to a 48-byte producer that explicitly spawns regular $18 with subtype zero. Those actors search upward, fall and bounce, then either settle into map $0227 or break on contact. An actor $34 overlap is a Crag Man check, separate from the collision-class comparison. The package retains both regular entries as original_object records.",
+  "sources": [
+    "XSharp.LevelSandbox/Assets/Levels/X1/02.xlevel",
+    "ROMExporter/MegaEDX/MMXCoreLoader.cs",
+    "XSharp/Engine/IO/LevelEntityLoader.cs",
+    "XSharp/Engine/BaseEngine.cs",
+    "XSharp/Engine/StageProgress.cs",
+    "XSharp.Enemies.X1/Roster.cs",
+    "docs/parity/native-code/x1/x1-actor-crag-man.md",
+    "docs/parity/native-code/x1/x1-event-1d.md",
+    "docs/levels/x1-chameleon-arena.md"
+  ],
+  "blocks": [
+    {
+      "at": "80D550",
+      "count": 7,
+      "role": "Dispatch a regular type 3 actor by byte ID.",
+      "m": 16,
+      "x": 8,
+      "notes": {
+        "80D550": "Return A to byte width after saving positions. The normal pass sets byte indices at $80:D506.",
+        "80D554": "Clear display bit 7.",
+        "80D556": "Read the actor ID.",
+        "80D55A": "The doubled ID indexes program-bank words at $80:F8F3. Both stage placements use $18."
+      }
+    },
+    {
+      "at": "80FA3F",
+      "count": 2,
+      "role": "Bridge the regular slot into bank $83.",
+      "m": 8,
+      "x": 8,
+      "notes": {
+        "80FA3F": "Enter with byte A and X and D pointing to the 64-byte actor.",
+        "80FA43": "Short return to the original slot sweep."
+      }
+    },
+    {
+      "at": "83BBD2",
+      "count": 2,
+      "role": "Dispatch four even phase offsets.",
+      "m": 8,
+      "x": 8,
+      "notes": {
+        "83BBD2": "Read the phase, not the subtype.",
+        "83BBD4": "Four little-endian words in program bank $83 cover offsets $00 through $06. No explicit range check."
+      }
+    },
+    {
+      "at": "83BBDF",
+      "count": 19,
+      "role": "Keep one nonzero-subtype controller in the regular pool.",
+      "m": 8,
+      "x": 8,
+      "notes": {
+        "83BBDF": "Shared initializer selects phase two, clears velocities and initializes response row three. Returns byte A and X.",
+        "83BBE5": "Subtype zero skips the duplicate scan and initializes the falling actor.",
+        "83BBE7": "Use word indices for absolute WRAM record addresses.",
+        "83BBE9": "Start with the first regular record.",
+        "83BBEC": "Reassert byte A on each candidate.",
+        "83BBF1": "Skip inactive slots.",
+        "83BBF8": "Require the same ID $18.",
+        "83BBFD": "Subtype-zero falling actors do not suppress the controller.",
+        "83BC02": "Save current D in absolute scratch for comparison with X.",
+        "83BC08": "Ignore the current record itself.",
+        "83BC0A": "Any other occupied nonzero-subtype match retires this record through linked cleanup. No position comparison."
+      }
+    },
+    {
+      "at": "83BC0E",
+      "count": 12,
+      "role": "Finish the uniqueness scan and install the tile probe.",
+      "m": 8,
+      "x": 16,
+      "notes": {
+        "83BC0E": "Clear carry and normalize A after either byte tests or a word self-comparison.",
+        "83BC11": "Advance one 64-byte record.",
+        "83BC18": "Loop below $1228. The fifteen candidates end at $11E8.",
+        "83BC1D": "Store descriptor offset $CAA6. Its combat center is zero and its half extents are 8 by 8.",
+        "83BC1F": "Return to byte A and indices.",
+        "83BC23": "Enter scanner phase six. The next dispatch begins the weapon pass."
+      }
+    },
+    {
+      "at": "83BC26",
+      "count": 16,
+      "role": "Limit subtype zero to a narrower horizontal interval.",
+      "m": 8,
+      "x": 8,
+      "notes": {
+        "83BC28": "Store local parameter four.",
+        "83BC2C": "Set health to one.",
+        "83BC2E": "Set contact damage to one.",
+        "83BC32": "Select script zero.",
+        "83BC3B": "Install descriptor $CA9C, distinct from the controller probe.",
+        "83BC42": "Reject X at or beyond 3104.",
+        "83BC47": "Accept X at least 1504. Neither static subtype-one placement is inside this interval.",
+        "83BC49": "Free a rejected actor. This entry also receives byte A from a failed proximity draw."
+      }
+    },
+    {
+      "at": "83BC4D",
+      "count": 30,
+      "role": "Apply a close-range random gate and search upward for terrain.",
+      "m": 16,
+      "x": 8,
+      "notes": {
+        "83BC50": "Compute integer X separation from the player.",
+        "83BC53": "An unsigned borrow requires negation for the absolute distance.",
+        "83BC59": "Use all 16 bits before narrowing A.",
+        "83BC5E": "At least 24 pixels bypasses the random call.",
+        "83BC60": "Draw only at distances 0 through 23.",
+        "83BC68": "Low nibble 0 through 9 rejects. Values 10 through 15 continue.",
+        "83BC6C": "Issue the external request before terrain validation.",
+        "83BC72": "Request shake with argument 20.",
+        "83BC76": "Use zero horizontal displacement.",
+        "83BC7A": "Probe nine pixels above the candidate origin.",
+        "83BC7C": "The signed offset terrain helper returns the collision byte.",
+        "83BC82": "A byte at least $34 ends the search.",
+        "83BC8C": "Otherwise move the integer Y word up 16 pixels, leaving the fraction unchanged.",
+        "83BC90": "Repeat. There is no explicit iteration bound in this loop."
+      }
+    },
+    {
+      "at": "83BC92",
+      "count": 3,
+      "role": "Reject exactly collision class $34.",
+      "m": 8,
+      "x": 8,
+      "notes": {
+        "83BC94": "Because the prior test established at least $34, only a larger class reaches initialization.",
+        "83BC96": "Equality releases the actor."
+      }
+    },
+    {
+      "at": "83BC9A",
+      "count": 5,
+      "role": "Arm the falling actor.",
+      "m": 8,
+      "x": 8,
+      "notes": {
+        "83BC9C": "Set downward acceleration to 64 subpixels per update squared.",
+        "83BCA0": "Set airborne probe control to $FF.",
+        "83BCA2": "Exit through the display helper, still in inherited phase two."
+      }
+    },
+    {
+      "at": "83BCA6",
+      "count": 11,
+      "role": "Wait for a nonzero script marker.",
+      "m": 8,
+      "x": 8,
+      "notes": {
+        "83BCA6": "Advance the script before reading its marker.",
+        "83BCAC": "Zero still reaches the common player and weapon checks.",
+        "83BCB0": "Switch to phase four.",
+        "83BCB7": "Set signed upward speed to -512 subpixels, a downward initial motion.",
+        "83BCBB": "Clear the low bounce-count byte.",
+        "83BCBD": "Test contact now. Integration starts on a later dispatch."
+      }
+    },
+    {
+      "at": "83BCBF",
+      "count": 20,
+      "role": "Bounce once unconditionally on ground and settle on a later weak rebound.",
+      "m": 8,
+      "x": 8,
+      "notes": {
+        "83BCBF": "Advance animation.",
+        "83BCC3": "Apply gravity and motion.",
+        "83BCC7": "Refresh terrain before the ground check.",
+        "83BCCF": "No ground contact goes directly to the overlap checks.",
+        "83BCD8": "Negate the stored vertical word modulo 65536.",
+        "83BCDA": "Two logical shifts divide the resulting unsigned magnitude by four.",
+        "83BCDB": "X is still eight bits, so the test reads only +$36.",
+        "83BCDD": "A zero low counter forces the first rebound even when its calculated speed is below $0100.",
+        "83BCE2": "On later impacts only speeds strictly below 256 settle. Exactly 256 still bounces.",
+        "83BCE4": "Commit the upward rebound.",
+        "83BCE6": "A is wide. Increment the word at +$36 even though the test uses only its low byte.",
+        "83BCEA": "Contact follows the accepted rebound."
+      }
+    },
+    {
+      "at": "83BCEC",
+      "count": 11,
+      "role": "A settled actor writes foreground map $0227 and retires.",
+      "m": 16,
+      "x": 8,
+      "notes": {
+        "83BCF1": "Set the replacement map word in absolute scratch.",
+        "83BCF6": "Copy the actor integer X.",
+        "83BCFB": "Copy the actor integer Y.",
+        "83BD00": "Update the foreground map in WRAM.",
+        "83BD04": "Request the associated conditional map refresh.",
+        "83BD08": "Clear the slot before reaching the ordinary overlap path."
+      }
+    },
+    {
+      "at": "83BD0C",
+      "count": 20,
+      "role": "Prioritize player overlap over projectile and Crag Man checks.",
+      "m": 8,
+      "x": 8,
+      "notes": {
+        "83BD0E": "The player record starts at $0BA8.",
+        "83BD11": "Use the current descriptor and return the overlap in carry.",
+        "83BD17": "Only a miss proceeds to player weapons.",
+        "83BD1F": "Nonzero $0C32 or $1F0C skips damage but still breaks the actor.",
+        "83BD26": "Compare unsigned player Y against the falling actor Y.",
+        "83BD2A": "A player above the actor reaches damage without the equipment test.",
+        "83BD31": "At equal or greater Y, equipment bit zero suppresses damage but does not save the actor.",
+        "83BD35": "Store damage one.",
+        "83BD38": "Invoke the player damage routine.",
+        "83BD3C": "All overlapping cases converge on breakup."
+      }
+    },
+    {
+      "at": "83BD3E",
+      "count": 7,
+      "role": "Check other contacts and camera range when there was no player overlap.",
+      "m": 8,
+      "x": 8,
+      "notes": {
+        "83BD3E": "Run the weapon hit service.",
+        "83BD42": "Any reported hit breaks the actor.",
+        "83BD44": "If no weapon hit, try the first matching actor $34.",
+        "83BD47": "Its overlap also causes breakup.",
+        "83BD49": "Only after all misses test the usual camera margin.",
+        "83BD4D": "Carry set retires without a fragment batch.",
+        "83BD4F": "Otherwise display the live actor."
+      }
+    },
+    {
+      "at": "83BD53",
+      "count": 1,
+      "role": "Retire the out-of-range actor.",
+      "m": 8,
+      "x": 8,
+      "notes": {
+        "83BD53": "No map replacement or fragment call on this path."
+      }
+    },
+    {
+      "at": "83BD57",
+      "count": 7,
+      "role": "Break at the falling actor coordinates.",
+      "m": 8,
+      "x": 8,
+      "notes": {
+        "83BD5B": "Write integer X to scratch.",
+        "83BD60": "Write integer Y to scratch.",
+        "83BD63": "Run the same four-fragment batch used by the separate scanner.",
+        "83BD66": "Release the falling actor after the attempts."
+      }
+    },
+    {
+      "at": "83BD6A",
+      "count": 9,
+      "role": "Begin the nonzero-subtype weapon pass.",
+      "m": 8,
+      "x": 8,
+      "notes": {
+        "83BD6C": "First of eight player-weapon records, word X and byte A.",
+        "83BD72": "Require nonzero activity.",
+        "83BD77": "Require nonzero display byte.",
+        "83BD7C": "Only +$30 equal to zero allows the nine probes.",
+        "83BD7E": "Skip this record. There is no weapon-type comparison in the filter."
+      }
+    },
+    {
+      "at": "83BD81",
+      "count": 32,
+      "role": "Form the upper-left probe center from the weapon descriptor.",
+      "m": 8,
+      "x": 16,
+      "notes": {
+        "83BD83": "Read the descriptor word from the weapon, not the scanner.",
+        "83BD86": "Use that offset in Y with the active data bank.",
+        "83BD8D": "Two shifts of the word at weapon +$10 move bit 6 of +$11 into carry.",
+        "83BD8E": "Read the local horizontal center. The following mask keeps only the first byte.",
+        "83BD91": "Mirrored weapons negate the byte before sign extension.",
+        "83BD9D": "A clear bit 7 skips sign extension.",
+        "83BDA3": "Add weapon integer X to the signed center.",
+        "83BDA6": "Round down to a multiple of sixteen.",
+        "83BDAD": "Move the scanner to that multiple minus eight, the previous cell center.",
+        "83BDAF": "Read signed vertical center at descriptor +1.",
+        "83BDB8": "Sign-extend without a facing adjustment.",
+        "83BDBE": "Add the weapon integer Y.",
+        "83BDC8": "Compute the same aligned Y minus eight. The scanner overwrites its original placement coordinates."
+      }
+    },
+    {
+      "at": "83BDCA",
+      "count": 41,
+      "role": "Visit a three-by-three grid in alternating row order.",
+      "m": 16,
+      "x": 16,
+      "notes": {
+        "83BDCA": "Top left. Each call preserves the incoming widths and restores the weapon base to X.",
+        "83BDD3": "Advance one cell to the right.",
+        "83BDD5": "Top center.",
+        "83BDE0": "Top right.",
+        "83BDE9": "Move down one row.",
+        "83BDEB": "Middle right.",
+        "83BDF6": "Middle center.",
+        "83BE01": "Middle left.",
+        "83BE0A": "Move down to the bottom row.",
+        "83BE0C": "Bottom left.",
+        "83BE17": "Bottom center.",
+        "83BE22": "Bottom right. There is no break on success or repeat of the outer eligibility test inside these nine calls."
+      }
+    },
+    {
+      "at": "83BE25",
+      "count": 9,
+      "role": "Advance the weapon cursor.",
+      "m": 16,
+      "x": 16,
+      "notes": {
+        "83BE25": "REP normalizes byte A from an ineligible slot and word A from the completed grid.",
+        "83BE29": "Advance by $40.",
+        "83BE32": "Stop at $1428 after the last base $13E8.",
+        "83BE34": "Test the next record with byte A and word indices."
+      }
+    },
+    {
+      "at": "83BE37",
+      "count": 7,
+      "role": "Apply the scanner lifetime test after all eight weapon candidates.",
+      "m": 8,
+      "x": 16,
+      "notes": {
+        "83BE39": "Read camera X, independent of the temporary probe center.",
+        "83BE3F": "Retire below 1088.",
+        "83BE44": "Retire at or above 3232.",
+        "83BE46": "Return with word A and word indices inside the interval."
+      }
+    },
+    {
+      "at": "83BE47",
+      "count": 1,
+      "role": "Retire the scanner outside its camera interval.",
+      "m": 16,
+      "x": 16,
+      "notes": {
+        "83BE47": "Use the linked cleanup entry."
+      }
+    },
+    {
+      "at": "83BE4B",
+      "count": 47,
+      "role": "Replace only collision class $34 at an overlapping probe.",
+      "m": 16,
+      "x": 16,
+      "notes": {
+        "83BE4B": "Save status before changing operand widths.",
+        "83BE4E": "Preserve the 16-bit weapon address at scanner +$34.",
+        "83BE56": "Reject raw weapon X at or above 3152.",
+        "83BE5B": "Reject raw X below 1456.",
+        "83BE63": "Reject raw weapon Y at or above 752.",
+        "83BE68": "Reject raw Y below 592. These four limits use the weapon origin, not the adjusted center.",
+        "83BE6C": "Test the scanner rectangle against the weapon with word X.",
+        "83BE70": "No overlap means no map lookup.",
+        "83BE72": "The overlap service computes a contact point in absolute scratch words $0000 and $0002.",
+        "83BE7C": "Temporarily set D to zero, saving the scanner page on the stack.",
+        "83BE7D": "Compute a foreground map word offset from the contact point.",
+        "83BE81": "Read the current map number at $7E:2000 plus X, then use it as the Y index.",
+        "83BE89": "Copy the low word of the collision table base.",
+        "83BE8E": "Copy the bank byte from $0B94 and its neighbor. The long-indirect read needs only the three-byte pointer.",
+        "83BE90": "Read a word at the long base plus map number. Only the low byte is tested.",
+        "83BE94": "Restore scanner D before reading its saved weapon pointer.",
+        "83BE95": "Recover the weapon base after the map lookup.",
+        "83BE99": "Only class $34 qualifies, distinct from the actor ID $34 used by the falling path.",
+        "83BE9D": "Force weapon phase six.",
+        "83BEA5": "Save the contact X in weapon +$33.",
+        "83BEAB": "Save contact Y in weapon +$35.",
+        "83BEB1": "Stage replacement map $0226.",
+        "83BEB4": "Commit the new map before the next grid probe.",
+        "83BEB8": "Request a conditional display refresh.",
+        "83BEBC": "Attempt the debris batch, leaving the controller alive.",
+        "83BEBF": "Restore the word widths saved at the start of the grid probe."
+      }
+    },
+    {
+      "at": "83BEC0",
+      "count": 2,
+      "role": "Recover the weapon index after every grid call.",
+      "m": 16,
+      "x": 16,
+      "notes": {
+        "83BEC0": "Reload word X from scanner +$34, including allocation failure and missed overlaps."
+      }
+    },
+    {
+      "at": "83BEC3",
+      "count": 9,
+      "role": "Choose a four-fragment row before checking effect capacity.",
+      "m": 16,
+      "x": 16,
+      "notes": {
+        "83BEC3": "Save word A with either byte indices from a falling actor or word indices from the scanner.",
+        "83BEC4": "Normalize both widths before loading the loop count.",
+        "83BEC6": "Start at column three.",
+        "83BEC8": "Consume exactly one random sample even when no slot is free.",
+        "83BED0": "Four times the low two bits gives byte base 0, 4, 8 or 12.",
+        "83BED2": "The small-effect allocator widens both indices, returning Z set on a free word. Later loop calls already have word indices."
+      }
+    },
+    {
+      "at": "83BED6",
+      "count": 34,
+      "role": "Populate up to four independent type $2B effects.",
+      "m": 8,
+      "x": 16,
+      "notes": {
+        "83BED6": "A full pool abandons all remaining attempts.",
+        "83BED8": "Activate the free slot using word X.",
+        "83BEDD": "Set effect type $2B.",
+        "83BEE0": "Preserve the current word Y countdown.",
+        "83BEE5": "Form pattern base plus column. The successful allocator found a zero word before returning byte A.",
+        "83BEE6": "Read one of 16 subtype bytes, using DBR $86.",
+        "83BEE9": "Write the subtype.",
+        "83BEEE": "Copy source flags.",
+        "83BEF3": "Set downward acceleration to 64.",
+        "83BEF6": "Clear horizontal deceleration.",
+        "83BEFA": "Double the entry index to address word tables.",
+        "83BF01": "Write signed horizontal speed.",
+        "83BF07": "Write signed upward speed.",
+        "83BF0D": "Copy integer X from shared scratch.",
+        "83BF13": "Copy integer Y from shared scratch.",
+        "83BF16": "Explicitly clear the child link word.",
+        "83BF1B": "Restore the word loop column.",
+        "83BF1D": "Process columns 3, 2, 1, 0, ending when word Y becomes negative.",
+        "83BF1F": "Restore the caller status on either success or exhaustion."
+      }
+    },
+    {
+      "at": "83BF20",
+      "count": 1,
+      "role": "Return to either fragment caller.",
+      "m": 16,
+      "x": 16,
+      "notes": {
+        "83BF20": "RTS is independent of the restored index width."
+      }
+    },
+    {
+      "at": "83BF21",
+      "count": 14,
+      "role": "Test only the first returned regular actor of type $34.",
+      "m": 8,
+      "x": 8,
+      "notes": {
+        "83BF23": "Temporarily change this record to ID $34 so the generic same-type collector finds Crag Man records.",
+        "83BF25": "The collector excludes its own D address, writes word addresses from $0000, and returns byte Y as a byte count.",
+        "83BF2B": "Restore the real ID $18 before testing the list.",
+        "83BF2F": "No candidates means no contact.",
+        "83BF33": "Load only the first saved address. Additional matches are never tested here.",
+        "83BF36": "Use the falling actor descriptor against that first candidate.",
+        "83BF3C": "No overlap returns zero.",
+        "83BF3E": "Overlap returns one to request breakup."
+      }
+    },
+    {
+      "at": "83BF41",
+      "count": 2,
+      "role": "Return a negative result for the actor query.",
+      "m": 8,
+      "x": 8,
+      "notes": {
+        "83BF41": "Set A to zero on empty list or missed overlap."
+      }
+    },
+    {
+      "at": "80D34E",
+      "count": 7,
+      "role": "Resolve the associated 48-byte spawner independently of the regular ID.",
+      "m": 16,
+      "x": 8,
+      "notes": {
+        "80D34E": "Restore byte A before reading the 48-byte record type.",
+        "80D352": "Clear the display bit.",
+        "80D354": "Read type $0D for the associated producer.",
+        "80D358": "The separate directory at $80:F336 is indexed by twice this byte."
+      }
+    },
+    {
+      "at": "80F39D",
+      "count": 2,
+      "role": "Reach the camera-relative producer.",
+      "m": 8,
+      "x": 8,
+      "notes": {
+        "80F39D": "Enter with byte widths and the 48-byte producer as direct page."
+      }
+    },
+    {
+      "at": "83EF35",
+      "count": 18,
+      "role": "Gate production on the completion byte and camera coordinates.",
+      "m": 8,
+      "x": 8,
+      "notes": {
+        "83EF38": "Any nonzero $1F3F retires the producer. The stage 02 type 2 room event sets bit zero on its normal exit.",
+        "83EF42": "Camera X below $0440 triggers cleanup.",
+        "83EF47": "Camera X at or above $0CA0 also triggers cleanup.",
+        "83EF50": "Set producer integer X to (camera X AND $FFF0) + 136.",
+        "83EF58": "Camera Y below 320 prevents operation.",
+        "83EF5A": "Narrow A before reading the producer phase.",
+        "83EF5E": "Two words at $83:EF69 select initialization or the timed path."
+      }
+    },
+    {
+      "at": "83EF61",
+      "count": 1,
+      "role": "Retire the producer outside the camera window.",
+      "m": 16,
+      "x": 8,
+      "notes": {
+        "83EF61": "Use linked cleanup for camera rejection."
+      }
+    },
+    {
+      "at": "83EF65",
+      "count": 1,
+      "role": "Retire after the global completion test.",
+      "m": 8,
+      "x": 8,
+      "notes": {
+        "83EF65": "This rejection enters the direct record clear."
+      }
+    },
+    {
+      "at": "83EF6D",
+      "count": 20,
+      "role": "Initialize the producer and reject duplicates in its own pool.",
+      "m": 8,
+      "x": 8,
+      "notes": {
+        "83EF6F": "Set phase two.",
+        "83EF71": "Select an initial previous offset.",
+        "83EF77": "Remember only the high nibble.",
+        "83EF7B": "Load 30 controller visits.",
+        "83EF7F": "Scan the first 48-byte record.",
+        "83EF85": "Skip zero active bytes.",
+        "83EF8C": "Skip any type other than $0D.",
+        "83EF91": "Save the current producer address.",
+        "83EF97": "Ignore self.",
+        "83EF99": "A duplicate producer exits through linked cleanup."
+      }
+    },
+    {
+      "at": "83EF9D",
+      "count": 9,
+      "role": "Finish the sixteen-slot producer check.",
+      "m": 8,
+      "x": 16,
+      "notes": {
+        "83EF9D": "Widen A after byte slot tests or a word self-comparison.",
+        "83EFA1": "Advance $30 bytes.",
+        "83EFAA": "Continue below $1928.",
+        "83EFAC": "Restore byte indices and fall through to the first countdown decrement."
+      }
+    },
+    {
+      "at": "83EFAE",
+      "count": 16,
+      "role": "Choose a different horizontal offset every 30 eligible visits.",
+      "m": 8,
+      "x": 8,
+      "notes": {
+        "83EFB0": "Wait until the counter reaches zero.",
+        "83EFB4": "Reload before the random, terrain and pool checks. A rejected spawn still spends the interval.",
+        "83EFB6": "Draw the next high nibble.",
+        "83EFBE": "Reroll immediately while it repeats the previous value.",
+        "83EFC0": "Remember the new offset even if later checks fail.",
+        "83EFC2": "Use the byte as a signed X offset from -128 through 112 in steps of 16.",
+        "83EFC6": "Use a terrain probe 32 pixels below the producer.",
+        "83EFC8": "Read the collision class at that offset.",
+        "83EFCE": "A result at least $34 skips the regular actor request.",
+        "83EFD0": "Find a regular slot, returning byte A and word indices with Z set on success."
+      }
+    },
+    {
+      "at": "83EFD4",
+      "count": 17,
+      "role": "Publish the subtype-zero falling actor.",
+      "m": 8,
+      "x": 16,
+      "notes": {
+        "83EFD4": "Failure bypasses all slot writes.",
+        "83EFD6": "Activate the allocated record.",
+        "83EFDB": "Select $18 in the regular directory.",
+        "83EFDE": "Zero subtype selects the falling branch, unlike both static regular placements.",
+        "83EFE5": "Inherit integer producer Y, without applying the +32 probe displacement.",
+        "83EFF0": "Sign-extend the offset only when bit 7 is set.",
+        "83EFF8": "Store the camera-relative X plus that signed offset.",
+        "83EFFB": "Restore byte A and indices on both allocation paths."
+      }
+    },
+    {
+      "at": "83EFFD",
+      "count": 1,
+      "role": "End this producer visit.",
+      "m": 8,
+      "x": 8,
+      "notes": {
+        "83EFFD": "All wait and successful initialization paths return to the 48-byte pool."
+      }
+    }
+  ],
+  "fields": [
+    {
+      "base": "Regular actor $18 direct page",
+      "offset": "+$01",
+      "size": 1,
+      "meaning": "Even phase offset. Zero chooses the role, two waits for a marker, four falls and bounces, six scans the weapon pool.",
+      "refs": [
+        "83BBD2",
+        "83BC23",
+        "83BCB0"
+      ]
+    },
+    {
+      "base": "Regular actor $18 direct page",
+      "offset": "+$0A",
+      "size": 1,
+      "meaning": "Regular type $18. Temporarily changed to $34 during the matching actor query.",
+      "refs": [
+        "80D556",
+        "83BBF3",
+        "83BF23",
+        "83BF2B",
+        "83EFDB"
+      ]
+    },
+    {
+      "base": "Regular actor $18 direct page",
+      "offset": "+$0B",
+      "size": 1,
+      "meaning": "Nonzero means a single weapon scanner shared by the two placements. Zero means a moving actor created by the separate type $0D producer.",
+      "refs": [
+        "83BBE3",
+        "83BBFA",
+        "83EFDE"
+      ]
+    },
+    {
+      "base": "Regular actor $18 direct page",
+      "offset": "+$05",
+      "size": 2,
+      "meaning": "Integer world X. Falling actors are admitted only from 1504 through 3103. The scanner overwrites its initial X with grid centers.",
+      "refs": [
+        "83BC3D",
+        "83BDAD",
+        "83BDD3",
+        "83BE20",
+        "83EFF8"
+      ]
+    },
+    {
+      "base": "Regular actor $18 direct page",
+      "offset": "+$08",
+      "size": 2,
+      "meaning": "Integer world Y. Falling actors step upward by sixteen during the search. Scanner Y follows the grid.",
+      "refs": [
+        "83BC8C",
+        "83BDC8",
+        "83BDE9",
+        "83BE0A",
+        "83EFE5"
+      ]
+    },
+    {
+      "base": "Regular actor $18 direct page",
+      "offset": "+$1C",
+      "size": 2,
+      "meaning": "Signed upward speed in 1/256 pixels per update. The first downward value is -512. Rebound takes the quarter magnitude using two logical shifts.",
+      "refs": [
+        "83BCB7",
+        "83BCD3",
+        "83BCE4"
+      ]
+    },
+    {
+      "base": "Regular actor $18 direct page",
+      "offset": "+$20",
+      "size": 2,
+      "meaning": "DBR-relative descriptor, $CA9C for falling actors and $CAA6 for scanners.",
+      "refs": [
+        "83BC1D",
+        "83BC3B"
+      ]
+    },
+    {
+      "base": "Regular actor $18 direct page",
+      "offset": "+$29",
+      "size": 2,
+      "meaning": "Signed point-test displacements, X zero and Y minus nine during the ceiling search.",
+      "refs": [
+        "83BC76",
+        "83BC7A"
+      ]
+    },
+    {
+      "base": "Regular actor $18 direct page",
+      "offset": "+$33",
+      "size": 1,
+      "meaning": "Fragment group base 0, 4, 8 or 12. This is independent of the weapon contact coordinates.",
+      "refs": [
+        "83BED0",
+        "83BEE3"
+      ]
+    },
+    {
+      "base": "Regular actor $18 direct page",
+      "offset": "+$34",
+      "size": 2,
+      "meaning": "Saved weapon-slot address across map indexing and effect allocation. The helper reloads it on all exits.",
+      "refs": [
+        "83BE4E",
+        "83BE95",
+        "83BEC0"
+      ]
+    },
+    {
+      "base": "Regular actor $18 direct page",
+      "offset": "+$36",
+      "size": 2,
+      "meaning": "Only the low byte is cleared and tested. The rebound increments both bytes as one word.",
+      "refs": [
+        "83BCBB",
+        "83BCDB",
+        "83BCE6"
+      ]
+    },
+    {
+      "base": "Player weapon at $1228 + $40*n, n = 0..7",
+      "offset": "+$01",
+      "size": 1,
+      "meaning": "Weapon phase overwritten with six on a qualifying class $34 contact.",
+      "refs": [
+        "83BE9D"
+      ]
+    },
+    {
+      "base": "Player weapon record",
+      "offset": "+$20",
+      "size": 2,
+      "meaning": "Data-bank descriptor offset. Center X is negated if facing bit 6 is set. Both X and Y centers are signed bytes.",
+      "refs": [
+        "83BD83",
+        "83BD89",
+        "83BD8E",
+        "83BDAF"
+      ]
+    },
+    {
+      "base": "Player weapon record",
+      "offset": "+$33",
+      "size": 4,
+      "meaning": "Two integer contact words, X at +$33 and Y at +$35. Multiple successes can replace the saved point.",
+      "refs": [
+        "83BEA5",
+        "83BEAB"
+      ]
+    },
+    {
+      "base": "Low WRAM scratch",
+      "offset": "$0000",
+      "size": 4,
+      "meaning": "Contact point X and Y, or the falling actor origin on direct breakup. Also reused by the matching actor collector outside these calls.",
+      "refs": [
+        "83BD5B",
+        "83BD60",
+        "83BEA2",
+        "83BEA8",
+        "83BF0A",
+        "83BF10",
+        "83BF33"
+      ]
+    },
+    {
+      "base": "Low WRAM scratch",
+      "offset": "$0008",
+      "size": 2,
+      "meaning": "Foreground replacement ID. Settling uses $0227 and weapon removal uses $0226.",
+      "refs": [
+        "83BCF1",
+        "83BEB1"
+      ]
+    },
+    {
+      "base": "Low WRAM mirror",
+      "offset": "$0B92",
+      "size": 3,
+      "meaning": "Little-endian 24-bit collision-table base copied to scratch $10..$12, indexed by the current map number.",
+      "refs": [
+        "83BE86",
+        "83BE8B",
+        "83BE90"
+      ]
+    },
+    {
+      "base": "ROM data bank $86",
+      "offset": "$CA9C",
+      "size": 10,
+      "meaning": "Combat center (0,0) with half extents (9,8). The terrain group at +5 has center (0,0) and half extents (7,7).",
+      "refs": [
+        "83BC38",
+        "83BC3B"
+      ]
+    },
+    {
+      "base": "ROM data bank $86",
+      "offset": "$CAA6",
+      "size": 4,
+      "meaning": "Scanner overlap rectangle with center (0,0) and half extents (8,8).",
+      "refs": [
+        "83BC1A",
+        "83BC1D",
+        "83BE6C"
+      ]
+    },
+    {
+      "base": "ROM data bank $86",
+      "offset": "$CAAA",
+      "size": 32,
+      "meaning": "Sixteen signed X-speed words. Word index = four times the random row plus the descending column.",
+      "refs": [
+        "83BEFE",
+        "83BF01"
+      ]
+    },
+    {
+      "base": "ROM data bank $86",
+      "offset": "$CACA",
+      "size": 32,
+      "meaning": "Sixteen upward-speed words indexed in parallel with the X speeds.",
+      "refs": [
+        "83BF04",
+        "83BF07"
+      ]
+    },
+    {
+      "base": "ROM data bank $86",
+      "offset": "$CAEA",
+      "size": 16,
+      "meaning": "Four groups of four subtype bytes, each a rotation of values four through seven. Unlike speed offsets, the byte index is not doubled.",
+      "refs": [
+        "83BEE6",
+        "83BEE9"
+      ]
+    },
+    {
+      "base": "Producer type $0D in the 48-byte pool",
+      "offset": "+$1A",
+      "size": 1,
+      "meaning": "Countdown initialized and reloaded with 30. The initial visit decrements it to 29 after the uniqueness test.",
+      "refs": [
+        "83EF7B",
+        "83EFAE",
+        "83EFB4"
+      ]
+    },
+    {
+      "base": "Producer type $0D in the 48-byte pool",
+      "offset": "+$0B",
+      "size": 1,
+      "meaning": "Prior masked high nibble. A repeated offset is rejected before attempting terrain or allocation.",
+      "refs": [
+        "83EF77",
+        "83EFBC",
+        "83EFC0"
+      ]
+    },
+    {
+      "base": "Low WRAM mirror",
+      "offset": "$1F3F",
+      "size": 1,
+      "meaning": "Nonzero disables the producer. The scanner uses its independent camera lifetime test.",
+      "refs": [
+        "83EF35",
+        "83EF38"
+      ]
+    }
+  ],
+  "pointers": [
+    {
+      "at": "80F923",
+      "target": "80FA3F",
+      "use": "80D55A",
+      "meaning": "Regular actor $18 at $F8F3 + 2*$18.",
+      "width": 2,
+      "bank": "80"
+    },
+    {
+      "at": "80FA40",
+      "target": "83BBD2",
+      "use": "80FA3F",
+      "meaning": "Only assigned long-call bridge for selector $18.",
+      "width": 3,
+      "bank": "83"
+    },
+    {
+      "at": "83BBD7",
+      "target": "83BBDF",
+      "use": "83BBD4",
+      "meaning": "Phase $00. Subtype split.",
+      "width": 2,
+      "bank": "83"
+    },
+    {
+      "at": "83BBD9",
+      "target": "83BCA6",
+      "use": "83BBD4",
+      "meaning": "Phase $02. Wait for a marker.",
+      "width": 2,
+      "bank": "83"
+    },
+    {
+      "at": "83BBDB",
+      "target": "83BCBF",
+      "use": "83BBD4",
+      "meaning": "Phase $04. Falling and bouncing.",
+      "width": 2,
+      "bank": "83"
+    },
+    {
+      "at": "83BBDD",
+      "target": "83BD6A",
+      "use": "83BBD4",
+      "meaning": "Phase $06. Scan player weapons.",
+      "width": 2,
+      "bank": "83"
+    },
+    {
+      "at": "83BBE0",
+      "target": "82827D",
+      "use": "83BBDF",
+      "meaning": "Shared regular-object initializer.",
+      "width": 3,
+      "bank": "82"
+    },
+    {
+      "at": "83BC0B",
+      "target": "828387",
+      "use": "83BC0A",
+      "meaning": "Retire a duplicate, clearing the optional link first.",
+      "width": 3,
+      "bank": "82"
+    },
+    {
+      "at": "83BC61",
+      "target": "849086",
+      "use": "83BC60",
+      "meaning": "One close-range draw, independent of the source spawn draw.",
+      "width": 3,
+      "bank": "84"
+    },
+    {
+      "at": "83BC7D",
+      "target": "8490A0",
+      "use": "83BC7C",
+      "meaning": "Point collision at the actor position plus signed +$29 and +$2A.",
+      "width": 3,
+      "bank": "84"
+    },
+    {
+      "at": "83BD01",
+      "target": "849111",
+      "use": "83BD00",
+      "meaning": "Write $0227 on settling.",
+      "width": 3,
+      "bank": "84"
+    },
+    {
+      "at": "83BD05",
+      "target": "80B8D7",
+      "use": "83BD04",
+      "meaning": "Request the map refresh after the write.",
+      "width": 3,
+      "bank": "80"
+    },
+    {
+      "at": "83BD12",
+      "target": "849C0E",
+      "use": "83BD11",
+      "meaning": "Player overlap with word X and byte A.",
+      "width": 3,
+      "bank": "84"
+    },
+    {
+      "at": "83BD39",
+      "target": "849F2A",
+      "use": "83BD38",
+      "meaning": "Apply the one-point damage request.",
+      "width": 3,
+      "bank": "84"
+    },
+    {
+      "at": "83BD45",
+      "target": "83BF21",
+      "use": "83BD44",
+      "meaning": "The collision query temporarily substitutes regular ID $34.",
+      "width": 2,
+      "bank": "83"
+    },
+    {
+      "at": "83BD64",
+      "target": "83BEC3",
+      "use": "83BD63",
+      "meaning": "Direct actor breakup enters with word A and byte indices.",
+      "width": 2,
+      "bank": "83"
+    },
+    {
+      "at": "83BD7F",
+      "target": "83BE25",
+      "use": "83BD7E",
+      "meaning": "Advance the weapon record without testing terrain.",
+      "width": 2,
+      "bank": "83"
+    },
+    {
+      "at": "83BDCB",
+      "target": "83BE4B",
+      "use": "83BDCA",
+      "meaning": "Grid probe 1 of nine.",
+      "width": 2,
+      "bank": "83"
+    },
+    {
+      "at": "83BDD6",
+      "target": "83BE4B",
+      "use": "83BDD5",
+      "meaning": "Grid probe 2 of nine.",
+      "width": 2,
+      "bank": "83"
+    },
+    {
+      "at": "83BDE1",
+      "target": "83BE4B",
+      "use": "83BDE0",
+      "meaning": "Grid probe 3 of nine.",
+      "width": 2,
+      "bank": "83"
+    },
+    {
+      "at": "83BDEC",
+      "target": "83BE4B",
+      "use": "83BDEB",
+      "meaning": "Grid probe 4 of nine.",
+      "width": 2,
+      "bank": "83"
+    },
+    {
+      "at": "83BDF7",
+      "target": "83BE4B",
+      "use": "83BDF6",
+      "meaning": "Grid probe 5 of nine.",
+      "width": 2,
+      "bank": "83"
+    },
+    {
+      "at": "83BE02",
+      "target": "83BE4B",
+      "use": "83BE01",
+      "meaning": "Grid probe 6 of nine.",
+      "width": 2,
+      "bank": "83"
+    },
+    {
+      "at": "83BE0D",
+      "target": "83BE4B",
+      "use": "83BE0C",
+      "meaning": "Grid probe 7 of nine.",
+      "width": 2,
+      "bank": "83"
+    },
+    {
+      "at": "83BE18",
+      "target": "83BE4B",
+      "use": "83BE17",
+      "meaning": "Grid probe 8 of nine.",
+      "width": 2,
+      "bank": "83"
+    },
+    {
+      "at": "83BE23",
+      "target": "83BE4B",
+      "use": "83BE22",
+      "meaning": "Grid probe 9 of nine.",
+      "width": 2,
+      "bank": "83"
+    },
+    {
+      "at": "83BE35",
+      "target": "83BD6F",
+      "use": "83BE34",
+      "meaning": "Next candidate without reinitializing X.",
+      "width": 2,
+      "bank": "83"
+    },
+    {
+      "at": "83BE6D",
+      "target": "849C0E",
+      "use": "83BE6C",
+      "meaning": "Collision gate against the current weapon.",
+      "width": 3,
+      "bank": "84"
+    },
+    {
+      "at": "83BE73",
+      "target": "84A544",
+      "use": "83BE72",
+      "meaning": "Compute an overlap-dependent point.",
+      "width": 3,
+      "bank": "84"
+    },
+    {
+      "at": "83BE7E",
+      "target": "849156",
+      "use": "83BE7D",
+      "meaning": "Index into the foreground map in WRAM.",
+      "width": 3,
+      "bank": "84"
+    },
+    {
+      "at": "83BEB5",
+      "target": "849111",
+      "use": "83BEB4",
+      "meaning": "Write $0226 at the contact coordinates.",
+      "width": 3,
+      "bank": "84"
+    },
+    {
+      "at": "83BEB9",
+      "target": "80B8D7",
+      "use": "83BEB8",
+      "meaning": "Refresh the changed cell when eligible.",
+      "width": 3,
+      "bank": "80"
+    },
+    {
+      "at": "83BEBD",
+      "target": "83BEC3",
+      "use": "83BEBC",
+      "meaning": "Fragment helper entered from the weapon path with word indices.",
+      "width": 2,
+      "bank": "83"
+    },
+    {
+      "at": "83BEC9",
+      "target": "849086",
+      "use": "83BEC8",
+      "meaning": "One pattern draw for the whole batch.",
+      "width": 3,
+      "bank": "84"
+    },
+    {
+      "at": "83BED3",
+      "target": "8282D3",
+      "use": "83BED2",
+      "meaning": "Small effect pool from $1928 to below $1D08 in $20-byte strides.",
+      "width": 3,
+      "bank": "82"
+    },
+    {
+      "at": "83BF26",
+      "target": "84A1D0",
+      "use": "83BF25",
+      "meaning": "Matching-slot collector scans $0E68 through $11E8 in $40-byte strides.",
+      "width": 3,
+      "bank": "84"
+    },
+    {
+      "at": "83BF37",
+      "target": "849C0E",
+      "use": "83BF36",
+      "meaning": "Check the first collected type $34 record only.",
+      "width": 3,
+      "bank": "84"
+    },
+    {
+      "at": "80F350",
+      "target": "80F39D",
+      "use": "80D358",
+      "meaning": "Type $0D in the 48-byte pool. This differs from the type 3 selector $18.",
+      "width": 2,
+      "bank": "80"
+    },
+    {
+      "at": "80F39E",
+      "target": "83EF35",
+      "use": "80F39D",
+      "meaning": "Producer that creates regular $18 records with subtype zero.",
+      "width": 3,
+      "bank": "83"
+    },
+    {
+      "at": "83EF69",
+      "target": "83EF6D",
+      "use": "83EF5E",
+      "meaning": "Initial producer phase.",
+      "width": 2,
+      "bank": "83"
+    },
+    {
+      "at": "83EF6B",
+      "target": "83EFAE",
+      "use": "83EF5E",
+      "meaning": "Timed producer phase.",
+      "width": 2,
+      "bank": "83"
+    },
+    {
+      "at": "83EFD1",
+      "target": "828321",
+      "use": "83EFD0",
+      "meaning": "Regular allocation for the falling subtype.",
+      "width": 3,
+      "bank": "82"
+    }
+  ],
+  "gaps": [
+    "The reviewed LevelEntityLoader forwards these unqualified original_object entries to BaseEngine.AddObjectEvent. Its X1 switch has no $18 case, and the reviewed optional roster did not identify an $18 definition. The packaged records alone do not demonstrate a running controller. No runtime module trace was taken.",
+    "The two producer records and dispatch link are static evidence. Their exact streaming order, survival of simultaneous duplicate admissions, and gameplay timing relative to the RT-55J room completion flag were not replayed.",
+    "The shared collision helper supplies a contact point. A nine-call scan need not produce nine edits. Exact hit counts depend on live weapon descriptors, overlap geometry and the updated map. The vertical search has no local iteration cap. No specific search length is assumed.",
+    "Absolute descriptor and fragment reads rely on the startup data bank $86. The shared map refresh, terrain responses and post-contact weapon phase six are referenced through their interfaces. No graphical or frame parity claim is made."
+  ]
+}

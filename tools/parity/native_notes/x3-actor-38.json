@@ -1,0 +1,1169 @@
+{
+  "id": "x3-actor-38",
+  "game": "X3",
+  "title": "Alternating moving walls and vertical terrain updates",
+  "summary": "Static X3 USA analysis, SHA-1 B226F7EC59283B05C1E276E2F433893F45027CAC. The type 3 directory word for $38 points to $80:FC1F, which calls $05:BBE6. The only supplied placement is stage $0A, decimal package 10, record 32 at (2360,1727), subtype zero, match zero and flags zero. One source can generate a chain of up to five actors. Each successful successor starts 128 pixels higher, offset 144 horizontally from the saved origin, moving the other way. One allocation attempt is consumed even on failure. The controller requests vertical foreground runs during movement and uses separate final selectors. Only generation zero sets the shared completion bit on the normal finish. An early stop skips the final patch. This describes the logic, without assigning an unverified enemy name.",
+  "sources": [
+    "EnemyExtractor/RomImage.cs",
+    "XSharp.LevelSandbox/Assets/Levels/X3/10.xlevel",
+    "docs/levels/x3-event-review.md",
+    "docs/parity/native-code/x3/x3-actor-wall-shock.md",
+    "docs/parity/native-code/x3/x3-actor-escanail.md",
+    "docs/parity/native-code/x3/x3-service-04d06f.md",
+    "docs/parity/native-code/x3/x3-event-21.md",
+    "docs/parity/native-code/x3/x3-checkpoint-loader.md"
+  ],
+  "blocks": [
+    {
+      "at": "80DCC0",
+      "count": 16,
+      "m": 8,
+      "x": 8,
+      "role": "Scan the normal main-actor records in increasing address order.",
+      "notes": {
+        "80DCC2": "Start with the direct page at $0D18.",
+        "80DCC5": "Install the current slot.",
+        "80DCC6": "Force byte registers before its work.",
+        "80DCCA": "Skip a zero status byte.",
+        "80DCCC": "Run the snapshot and dispatch routine.",
+        "80DCD2": "A change to the shared gate switches to the alternate path.",
+        "80DCD7": "Add the $40-byte stride.",
+        "80DCDD": "Repeat below $10D8, giving fifteen possible slots.",
+        "80DCDF": "Restore byte widths."
+      }
+    },
+    {
+      "at": "80DD10",
+      "count": 12,
+      "m": 8,
+      "x": 8,
+      "role": "Save the integer position and select the actor ID.",
+      "notes": {
+        "80DD14": "Save X in +$22 for the later player displacement.",
+        "80DD18": "Save Y in +$24.",
+        "80DD1A": "The alternate entry starts here and skips the snapshot.",
+        "80DD1E": "Clear display bit 7.",
+        "80DD20": "Load the actor ID at +$0A.",
+        "80DD22": "Double $38 to byte offset $70.",
+        "80DD24": "Read the word in the current program bank at $80:FA9F."
+      }
+    },
+    {
+      "at": "80FC1F",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Bridge from bank $80 to the controller.",
+      "notes": {
+        "80FC1F": "Long call with the actor record as direct page.",
+        "80FC23": "Return through the near frame of the dispatcher."
+      }
+    },
+    {
+      "at": "05BBE6",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Dispatch the primary mode using byte indexes.",
+      "notes": {
+        "05BBE6": "Load an even byte offset from +$01.",
+        "05BBE8": "Use the three bank-five words at $BBEC through $BBF1."
+      }
+    },
+    {
+      "at": "05BBEB",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Return to the dispatch bridge.",
+      "notes": {
+        "05BBEB": "The ordinary path returns in byte mode. The cleanup helper leaves X16, which does not affect RTL."
+      }
+    },
+    {
+      "at": "05BBF2",
+      "count": 6,
+      "m": 8,
+      "x": 8,
+      "role": "Reject startup after the shared bit is set.",
+      "notes": {
+        "05BBF5": "Test bit zero only.",
+        "05BBF7": "Clear enters initialization.",
+        "05BBFB": "Set chooses mode four. Actual slot cleanup is deferred to the next primary dispatch."
+      }
+    },
+    {
+      "at": "05BBFE",
+      "count": 26,
+      "m": 8,
+      "x": 8,
+      "role": "Initialize a root or preserve an explicitly marked successor.",
+      "notes": {
+        "05BBFE": "The shared initializer uses a five-byte row, clears motion and returns A8 and X8.",
+        "05BC04": "Select display offset six.",
+        "05BC08": "Set the actor inhibit byte to one.",
+        "05BC0C": "Explicitly select active mode two.",
+        "05BC10": "A nonzero incoming +$02 preserves the supplied generation.",
+        "05BC12": "Otherwise set generation zero.",
+        "05BC14": "Consume the marker and start at phase zero.",
+        "05BC16": "Clear the one-attempt latch.",
+        "05BC1D": "Install the descriptor word $C5DE.",
+        "05BC21": "Save integer X as the immutable origin.",
+        "05BC23": "Initialize the last patch X to the same value.",
+        "05BC28": "Default to positive $0080 in 1/256-pixel units.",
+        "05BC2E": "Any nonzero subtype instead takes the negative branch.",
+        "05BC32": "Subtype zero sets facing bit 6.",
+        "05BC34": "Join selector setup."
+      }
+    },
+    {
+      "at": "05BC36",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "Install negative velocity for a nonzero subtype.",
+      "notes": {
+        "05BC3B": "Write $FF80, or minus half a pixel per movement call. This branch does not explicitly clear the facing bit."
+      }
+    },
+    {
+      "at": "05BC3F",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Set the initial script.",
+      "notes": {
+        "05BC41": "Request selector one. The helper preserves status."
+      }
+    },
+    {
+      "at": "05BC46",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "Submit the display before phase work.",
+      "notes": {
+        "05BC46": "Test camera margins and submit the actor when admitted. The return value is not a gate on physical motion.",
+        "05BC4A": "Read +$02 after the display call.",
+        "05BC4C": "Call the waiting, moving or final phase through a program-bank word."
+      }
+    },
+    {
+      "at": "05BC56",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Release the actor and its optional event link.",
+      "notes": {
+        "05BC56": "Cleanup clears a nonzero linked activation byte via bank $7E and zeros slot words at +$00, +$02 and +$0E. It returns with X16."
+      }
+    },
+    {
+      "at": "05BC5A",
+      "count": 1,
+      "m": 8,
+      "x": 16,
+      "role": "Finish the cleanup branch.",
+      "notes": {
+        "05BC5A": "Return to the primary RTL with A8 and X16."
+      }
+    },
+    {
+      "at": "05BC5B",
+      "count": 10,
+      "m": 8,
+      "x": 8,
+      "role": "Let successors bypass the root player-height gate.",
+      "notes": {
+        "05BC5D": "Nonzero generation always enters the timer setup.",
+        "05BC65": "Compute integer player Y minus actor Y.",
+        "05BC67": "Compare the wrapped word difference with 64.",
+        "05BC6A": "Narrow A without altering the preceding sign result.",
+        "05BC6C": "Enter when the difference minus 64 has its sign bit set. For the placed root at ordinary stage coordinates, Y below 1791 numerically admits the player. Equality waits."
+      }
+    },
+    {
+      "at": "05BC6F",
+      "count": 6,
+      "m": 8,
+      "x": 8,
+      "role": "Arm movement without consuming a timer count.",
+      "notes": {
+        "05BC73": "Load the byte timer with 60.",
+        "05BC77": "Select phase two for a later active call."
+      }
+    },
+    {
+      "at": "05BC7A",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Check for early termination before counting, patching or moving.",
+      "notes": {
+        "05BC7A": "Call the shared-bit and player-height test.",
+        "05BC7D": "Carry clear admits the movement work.",
+        "05BC7F": "Carry set returns directly. This path never requests a terminal patch."
+      }
+    },
+    {
+      "at": "05BDA2",
+      "count": 13,
+      "m": 8,
+      "x": 8,
+      "role": "Stop an active actor only when both conditions hold.",
+      "notes": {
+        "05BDA7": "Mask shared bit zero.",
+        "05BDA9": "Clear returns carry clear.",
+        "05BDAD": "Read player Y as an integer word.",
+        "05BDB0": "Compare with $06AF or 1711.",
+        "05BDB5": "A negative subtraction result permits movement. Equality takes the stop route.",
+        "05BDB9": "Select primary mode four directly.",
+        "05BDBB": "Set carry to bypass the remainder of the movement handler."
+      }
+    },
+    {
+      "at": "05BDBD",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Admit the movement update.",
+      "notes": {
+        "05BDBD": "Return clear when the shared bit or the height test does not admit early retirement."
+      }
+    },
+    {
+      "at": "05BC80",
+      "count": 10,
+      "m": 8,
+      "x": 8,
+      "role": "Attempt one successor on movement call sixty.",
+      "notes": {
+        "05BC84": "Equality to generation four skips the timer. The check is not an unsigned upper bound on malformed records.",
+        "05BC88": "A nonzero attempt latch skips all further countdowns.",
+        "05BC8A": "Decrement on the first movement call and each eligible call thereafter.",
+        "05BC8E": "Wait until zero without blocking motion.",
+        "05BC90": "Try to claim a main actor slot.",
+        "05BC93": "Increment the latch regardless of allocation success. There is no retry here."
+      }
+    },
+    {
+      "at": "05BD5F",
+      "count": 20,
+      "m": 8,
+      "x": 8,
+      "role": "Initialize a same-ID successor using an independent record.",
+      "notes": {
+        "05BD5F": "Widen indexes for the slot address.",
+        "05BD61": "Find a free main slot. Success returns Z set and X16.",
+        "05BD65": "Allocation failure skips all child writes.",
+        "05BD67": "Claim the slot by incrementing its status byte.",
+        "05BD6C": "Store event ID $38 again.",
+        "05BD72": "Store the parent generation plus one.",
+        "05BD77": "Set the temporary initialization marker to two so +$35 survives.",
+        "05BD7C": "Toggle subtype bit zero.",
+        "05BD7E": "Store the new subtype. STA and REP preserve Z from EOR.",
+        "05BD83": "Nonzero child subtype takes the positive origin offset.",
+        "05BD88": "A zero child subtype starts 144 pixels left of the saved origin.",
+        "05BD8B": "Join the child X write."
+      }
+    },
+    {
+      "at": "05BD8D",
+      "count": 8,
+      "m": 16,
+      "x": 16,
+      "role": "Position the successor relative to the saved X origin and current integer Y.",
+      "notes": {
+        "05BD90": "A nonzero child subtype starts 144 pixels to the right.",
+        "05BD93": "Store integer X only, leaving the fractional byte alone.",
+        "05BD96": "Read the current actor Y.",
+        "05BD99": "Subtract 128 pixels.",
+        "05BD9C": "Store child integer Y. No backlink or child address is stored here."
+      }
+    },
+    {
+      "at": "05BD9F",
+      "count": 2,
+      "m": 16,
+      "x": 16,
+      "role": "Normalize both widths after the allocation decision.",
+      "notes": {
+        "05BD9F": "Success arrives with A16 and failure with A8. Both retain X16 before this instruction."
+      }
+    },
+    {
+      "at": "02D8A7",
+      "count": 13,
+      "m": 8,
+      "x": 16,
+      "role": "Find the first main slot with a zero leading word.",
+      "notes": {
+        "02D8A7": "Force both widths to sixteen bits.",
+        "02D8A9": "Begin at $0D18, even if the parent is in a later slot.",
+        "02D8AF": "Both status and primary mode must be zero.",
+        "02D8B3": "Add 64 bytes.",
+        "02D8BA": "The limit $10D8 is exclusive.",
+        "02D8BC": "Narrow A and retain X16.",
+        "02D8BE": "On exhaustion return one with Z clear."
+      }
+    },
+    {
+      "at": "02D8C1",
+      "count": 2,
+      "m": 16,
+      "x": 16,
+      "role": "Return the free record in X.",
+      "notes": {
+        "02D8C1": "Set the byte accumulator and Z together without changing the wide index."
+      }
+    },
+    {
+      "at": "05BC95",
+      "count": 11,
+      "m": 8,
+      "x": 8,
+      "role": "Compare integer travel with the exact endpoint before motion.",
+      "notes": {
+        "05BC9A": "Subtract the stored origin from integer X.",
+        "05BC9C": "At zero travel request a patch unconditionally, even on successive calls at the same integer X.",
+        "05BC9E": "A nonnegative difference already has its magnitude.",
+        "05BCA3": "Finish negating a negative word.",
+        "05BCA4": "Compare the magnitude with 128 pixels.",
+        "05BCA9": "Only equality selects phase four. The endpoint call performs no additional half-pixel step."
+      }
+    },
+    {
+      "at": "05BCAB",
+      "count": 12,
+      "m": 8,
+      "x": 8,
+      "role": "Refresh the running terrain patch at 16-pixel intervals.",
+      "notes": {
+        "05BCB0": "Subtract the last requested X, not the initial X.",
+        "05BCB2": "Skip negation for a nonnegative difference.",
+        "05BCB8": "Compare the magnitude with sixteen.",
+        "05BCBB": "A negative comparison result skips the patch, normally distances below sixteen.",
+        "05BCBF": "Save the current integer X as the new patch origin.",
+        "05BCC1": "Call the patch builder with A16. It returns with byte A."
+      }
+    },
+    {
+      "at": "05BCC4",
+      "count": 18,
+      "m": 8,
+      "x": 8,
+      "role": "Move, resolve player contact, check for crushing and carry a rider.",
+      "notes": {
+        "05BCC4": "Normalize A on both the direct and post-patch paths.",
+        "05BCC6": "Add the signed half-pixel speed to the three-byte X position.",
+        "05BCCC": "A nonzero subtype skips the explicit facing write.",
+        "05BCD0": "Reassert bit 6 for subtype zero.",
+        "05BCD4": "Request selector one on every movement call.",
+        "05BCDA": "Overwrite the local response byte with $80, clearing its old bit zero.",
+        "05BCDC": "Resolve the first player overlap before the crush predicate.",
+        "05BCE0": "Inspect player state and contact flags for the damage request.",
+        "05BCE3": "Repeat the shared overlap test and update the player contact flags.",
+        "05BCEB": "Carry the player only if actor +$2C bit zero was set this update.",
+        "05BCED": "Transfer the integer actor displacement to the player."
+      }
+    },
+    {
+      "at": "05BCF2",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Defer normal completion until the next phase dispatch.",
+      "notes": {
+        "05BCF4": "Select phase four without setting the global bit yet."
+      }
+    },
+    {
+      "at": "05BCF7",
+      "count": 9,
+      "m": 8,
+      "x": 8,
+      "role": "Signal completion only for generation zero and apply the final terrain run.",
+      "notes": {
+        "05BCFB": "Any nonzero generation bypasses the global bit write.",
+        "05BCFF": "OR bit zero into $1F53 without disturbing other bits.",
+        "05BD04": "Select primary mode four before patch selection.",
+        "05BD06": "Request the subtype-specific terminal patch. The following primary call handles retirement."
+      }
+    },
+    {
+      "at": "05BD0A",
+      "count": 17,
+      "m": 8,
+      "x": 8,
+      "role": "Test two player conditions for the raw damage request.",
+      "notes": {
+        "05BD0F": "Compare the byte action with $24.",
+        "05BD11": "A negative subtraction result falls back to the previous flags.",
+        "05BD15": "A nonnegative subtraction against $2C also takes that fallback. For ordinary action IDs the special range is $24 through $2B.",
+        "05BD1A": "Inspect both low bits of the current player contact byte.",
+        "05BD1C": "Within the special range either bit suffices.",
+        "05BD21": "On the fallback path keep only the two low bits of $0A36.",
+        "05BD25": "This path requires both bits set.",
+        "05BD29": "Write $7F as the raw damage amount.",
+        "05BD2C": "Invoke the damage-only entry. It adjusts the amount before subtracting from masked HP."
+      }
+    },
+    {
+      "at": "05BD31",
+      "count": 14,
+      "m": 16,
+      "x": 8,
+      "role": "Construct a world-space patch origin before choosing the selector.",
+      "notes": {
+        "05BD31": "The ordinary patch can enter with A16 and completion with A8. Force word arithmetic.",
+        "05BD35": "Write absolute scratch X at $002C, separate from actor +$2C.",
+        "05BD3B": "Subtract 56 from the entire integer Y word.",
+        "05BD3E": "Store the resulting Y before the accumulator mask. The high byte is retained in scratch.",
+        "05BD4A": "Primary mode four chooses a final patch.",
+        "05BD4E": "Otherwise use running selector four."
+      }
+    },
+    {
+      "at": "05BD50",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "Select the positive-direction terminal patch.",
+      "notes": {
+        "05BD52": "A nonzero subtype branches to the other selector.",
+        "05BD56": "Subtype zero submits five."
+      }
+    },
+    {
+      "at": "05BD58",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Submit one of the three patch commands.",
+      "notes": {
+        "05BD58": "Nonzero subtype selects six.",
+        "05BD5A": "The interpreter receives A as a byte and uses the world-coordinate words at $002C and $002E."
+      }
+    },
+    {
+      "at": "02D7F3",
+      "count": 12,
+      "m": 8,
+      "x": 8,
+      "role": "Integrate X as a fractional byte followed by two integer bytes.",
+      "notes": {
+        "02D7F3": "Preserve the caller flags.",
+        "02D7F4": "Widen A and clear carry.",
+        "02D7FA": "Store the low word, including the fractional byte.",
+        "02D800": "The sign of the high velocity byte selects the sign extension.",
+        "02D806": "For a nonnegative speed add the carry to the high coordinate byte.",
+        "02D808": "Restore the caller byte widths."
+      }
+    },
+    {
+      "at": "02D809",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Return from the positive direction step.",
+      "notes": {
+        "02D809": "The controller called in byte mode."
+      }
+    },
+    {
+      "at": "02D80A",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "Sign-extend the negative half-pixel increment.",
+      "notes": {
+        "02D80C": "Add $FF and the low-word carry to the high position byte.",
+        "02D80E": "Store the corrected high byte.",
+        "02D810": "Restore the caller status."
+      }
+    },
+    {
+      "at": "02D811",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Return from the negative direction step.",
+      "notes": {
+        "02D811": "The caller resumes after the X update."
+      }
+    },
+    {
+      "at": "04DD5A",
+      "count": 10,
+      "m": 8,
+      "x": 8,
+      "role": "Check the live player and the primary overlap.",
+      "notes": {
+        "04DD5D": "Widen X to hold $09D8.",
+        "04DD64": "A zero low-seven-bit HP value bypasses the resolver.",
+        "04DD69": "Call the common descriptor overlap routine.",
+        "04DD6D": "Carry set continues into the contact path.",
+        "04DD6F": "Restore the caller on no overlap or zero HP."
+      }
+    },
+    {
+      "at": "04DD70",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Return without setting the ride bit.",
+      "notes": {
+        "04DD70": "Caller widths are A8 and X8."
+      }
+    },
+    {
+      "at": "04DD71",
+      "count": 9,
+      "m": 8,
+      "x": 16,
+      "role": "Identify the branch that sets the rider bit.",
+      "notes": {
+        "04DD76": "Compare horizontal overlap scratch with eight.",
+        "04DD79": "A smaller value skips the vertical contact path.",
+        "04DD7E": "Inspect the signed vertical overlap word.",
+        "04DD81": "A nonnegative result takes the alternate vertical branch.",
+        "04DD86": "OR bit zero into the actor word at +$2C. The controller tests that low bit after the second overlap call."
+      }
+    },
+    {
+      "at": "04C07F",
+      "count": 16,
+      "m": 8,
+      "x": 8,
+      "role": "Carry the player by the actor integer delta.",
+      "notes": {
+        "04C085": "Subtract the saved integer X from current X.",
+        "04C08B": "Add the delta to player X without altering player fractions.",
+        "04C091": "Subtract the saved integer Y from current Y.",
+        "04C097": "Add the result to player Y.",
+        "04C09C": "Restore caller flags."
+      }
+    },
+    {
+      "at": "04C09D",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Return after rider transfer.",
+      "notes": {
+        "04C09D": "The controller uses byte widths."
+      }
+    },
+    {
+      "at": "02C411",
+      "count": 24,
+      "m": 8,
+      "x": 8,
+      "role": "Resolve the three stage-specific patch descriptors.",
+      "notes": {
+        "02C411": "Save processor flags.",
+        "02C418": "Double the byte selector to obtain a word offset.",
+        "02C41A": "Save the actor direct page.",
+        "02C41B": "Save DBR.",
+        "02C41F": "Use bank five for the patch tables.",
+        "02C423": "Select direct page zero for the supplied world coordinates.",
+        "02C424": "Widen A and indexes and clear carry.",
+        "02C429": "Mask the stage selector to a byte.",
+        "02C42C": "Double the stage for the displacement directory.",
+        "02C42F": "Stage $0A contributes relative offset $0082 at $05:E74D. Add twice the patch selector.",
+        "02C433": "Read a bank-five destination word. Selectors four through six use $E7C3, $E7C5 and $E7C7.",
+        "02C436": "Save the descriptor pointer in scratch, separate from actor +$20."
+      }
+    },
+    {
+      "at": "02C462",
+      "count": 36,
+      "m": 16,
+      "x": 16,
+      "role": "Interpret the control fields of the three vertical foreground runs.",
+      "notes": {
+        "02C462": "Start at descriptor offset one after the layer byte.",
+        "02C467": "Clear the eligibility latch.",
+        "02C46A": "Reset the qualifying-cell count.",
+        "02C470": "Default the coordinate increment to X.",
+        "02C475": "Use the low seven control bits for count and direction.",
+        "02C478": "Zero terminates the command list.",
+        "02C47A": "For $91 the masked $11 becomes eight with carry set.",
+        "02C47B": "Carry set takes the vertical branch.",
+        "02C480": "Begin changing the displacement to the Y word.",
+        "02C483": "Complete the byte offset two.",
+        "02C486": "Save the vertical layout step.",
+        "02C488": "Save the eight-cell count.",
+        "02C48F": "Retain the high control bit and the vertical flag.",
+        "02C496": "Add the descriptor X offset to the supplied X word.",
+        "02C498": "Store working X.",
+        "02C49F": "Add the descriptor Y offset to the supplied Y word.",
+        "02C4A1": "Store working Y. Both descriptor offsets are zero for this trio.",
+        "02C4A8": "Resolve a relative source displacement against the descriptor base.",
+        "02C4AA": "Store the resulting word pointer. Payload content is outside this review."
+      }
+    },
+    {
+      "at": "02C4BD",
+      "count": 18,
+      "m": 16,
+      "x": 16,
+      "role": "Advance a vertical run after each map cell.",
+      "notes": {
+        "02C4BD": "Restore the command cursor.",
+        "02C4C4": "Write the current map word before the queue eligibility test.",
+        "02C4C8": "Call the eligibility helper.",
+        "02C4CB": "Increment the source pointer twice.",
+        "02C4CD": "Complete one word of source advance.",
+        "02C4D0": "Use byte displacement two for the vertical command.",
+        "02C4D6": "Add sixteen world pixels.",
+        "02C4D9": "Store the next Y coordinate.",
+        "02C4DC": "Decrement the cell count.",
+        "02C4DE": "Repeat until all eight cells have been processed."
+      }
+    }
+  ],
+  "fields": [
+    {
+      "base": "Main actor direct page",
+      "offset": "+$00",
+      "size": 1,
+      "meaning": "Nonzero selects a slot on the ordinary pass. The allocator tests the entire leading word and the child creator increments the low byte to claim a free record.",
+      "refs": [
+        "80DCC8",
+        "02D8AC",
+        "05BD67"
+      ]
+    },
+    {
+      "base": "Main actor direct page",
+      "offset": "+$01",
+      "size": 1,
+      "meaning": "Primary offset. Zero initializes, two runs active work and four retires. Setting four before patch selection distinguishes the normal finish from an early retirement.",
+      "refs": [
+        "05BBE6",
+        "05BBFB",
+        "05BC0C",
+        "05BD04",
+        "05BD46",
+        "05BDB9"
+      ]
+    },
+    {
+      "base": "Main actor direct page",
+      "offset": "+$02",
+      "size": 1,
+      "meaning": "An incoming nonzero marker preserves the child generation. Setup clears the byte for use as offsets zero, two and four in the active phase table.",
+      "refs": [
+        "05BC0E",
+        "05BC14",
+        "05BC4A",
+        "05BC77",
+        "05BCF4",
+        "05BD77"
+      ]
+    },
+    {
+      "base": "Main actor direct page",
+      "offset": "+$04",
+      "size": 3,
+      "meaning": "Fractional X followed by the integer word at +$05. The movement helper adds the signed half-pixel step using a low word and a high correction.",
+      "refs": [
+        "02D7F6",
+        "02D7FA",
+        "02D806",
+        "02D80E",
+        "05BC98"
+      ]
+    },
+    {
+      "base": "Main actor direct page",
+      "offset": "+$08",
+      "size": 2,
+      "meaning": "Integer Y. The successor starts 128 pixels above this Y. The terrain patch starts 56 pixels above it.",
+      "refs": [
+        "05BC65",
+        "05BD39",
+        "05BD3B",
+        "05BD96",
+        "05BD99"
+      ]
+    },
+    {
+      "base": "Main actor direct page",
+      "offset": "+$0A",
+      "size": 1,
+      "meaning": "ID $38 for both the root and every successful successor. The dispatch treats this as an index and doubles it.",
+      "refs": [
+        "80DD20",
+        "80DD22",
+        "05BD6C"
+      ]
+    },
+    {
+      "base": "Main actor direct page",
+      "offset": "+$0B",
+      "size": 1,
+      "meaning": "Subtype zero moves right. A nonzero value moves left. A child receives the source subtype XOR one, alternating zero and one on the supplied route.",
+      "refs": [
+        "05BC2C",
+        "05BCCA",
+        "05BD50",
+        "05BD7A",
+        "05BD7C",
+        "05BD7E"
+      ]
+    },
+    {
+      "base": "Main actor direct page",
+      "offset": "+$12",
+      "size": 1,
+      "meaning": "Display offset six. The in-margin path of $02:D611 indexes the program-bank word at $02:D672 and enters $02:D6CE.",
+      "refs": [
+        "05BC04",
+        "05BC46"
+      ]
+    },
+    {
+      "base": "Main actor direct page",
+      "offset": "+$1A",
+      "size": 2,
+      "meaning": "Signed horizontal step in 1/256-pixel units, +128 or -128. This path has no vertical integration call.",
+      "refs": [
+        "05BC28",
+        "05BC3B",
+        "02D7F8"
+      ]
+    },
+    {
+      "base": "Main actor direct page",
+      "offset": "+$20",
+      "size": 2,
+      "meaning": "Descriptor offset $C5DE in the inherited data bank. The first four bytes under DBR $06 are signed center offsets 54 and zero with half sizes 64 and 68.",
+      "refs": [
+        "05BC1A",
+        "05BC1D",
+        "05BCDC"
+      ]
+    },
+    {
+      "base": "Main actor direct page",
+      "offset": "+$22",
+      "size": 4,
+      "meaning": "Prior integer X and Y at +$22 and +$24. The rider transfer uses these exact words after movement.",
+      "refs": [
+        "80DD14",
+        "80DD18",
+        "04C085",
+        "04C091"
+      ]
+    },
+    {
+      "base": "Main actor direct page",
+      "offset": "+$2C",
+      "size": 1,
+      "meaning": "Reset to $80 before the first player test. Bit zero set by the vertical contact case enables the rider transfer. Distinct from absolute patch scratch $002C.",
+      "refs": [
+        "05BCDA",
+        "04DD86",
+        "05BCE7",
+        "05BCE9"
+      ]
+    },
+    {
+      "base": "Main actor direct page",
+      "offset": "+$34",
+      "size": 1,
+      "meaning": "Sixty eligible movement calls until one allocation attempt. Generation four does not decrement the timer.",
+      "refs": [
+        "05BC73",
+        "05BC84",
+        "05BC8A",
+        "05BC8E"
+      ]
+    },
+    {
+      "base": "Main actor direct page",
+      "offset": "+$35",
+      "size": 1,
+      "meaning": "Generation zero belongs to the ordinary root. Each allocation stores its predecessor plus one, giving a maximum of five members from an initialized zero. Only zero sets the shared bit on ordinary completion.",
+      "refs": [
+        "05BC12",
+        "05BC5B",
+        "05BC80",
+        "05BCF9",
+        "05BD6F",
+        "05BD72"
+      ]
+    },
+    {
+      "base": "Main actor direct page",
+      "offset": "+$36",
+      "size": 2,
+      "meaning": "Integer origin X captured before movement and used for both the endpoint and signed child placement. With the supplied root, ideal origins alternate between 2360 and 2504 at Y values 1727, 1599, 1471, 1343 and 1215.",
+      "refs": [
+        "05BC21",
+        "05BC9A",
+        "05BD85",
+        "05BD8D"
+      ]
+    },
+    {
+      "base": "Main actor direct page",
+      "offset": "+$38",
+      "size": 2,
+      "meaning": "Last running patch X. A difference of at least sixteen in ordinary coordinates refreshes it. Distance zero from the initial origin bypasses this interval check.",
+      "refs": [
+        "05BC23",
+        "05BC9C",
+        "05BCB0",
+        "05BCBF"
+      ]
+    },
+    {
+      "base": "Main actor direct page",
+      "offset": "+$3A",
+      "size": 1,
+      "meaning": "One-attempt latch. The increment is outside the allocator and runs even after failure.",
+      "refs": [
+        "05BC16",
+        "05BC86",
+        "05BC93"
+      ]
+    },
+    {
+      "base": "Low WRAM mirror",
+      "offset": "$1F53",
+      "size": 1,
+      "meaning": "Shared bit zero. It blocks initialization, permits early retirement at the fixed player-height threshold and is set by the ordinary generation-zero finish. No stage-independent name is assumed.",
+      "refs": [
+        "05BBF2",
+        "05BBF5",
+        "05BCFF",
+        "05BDA4"
+      ]
+    },
+    {
+      "base": "Low WRAM mirror",
+      "offset": "$09E0",
+      "size": 2,
+      "meaning": "Integer player Y for both the relative activation threshold and the fixed early-stop threshold. The latter is $06AF rather than an offset from each successor.",
+      "refs": [
+        "05BC61",
+        "05BDAD",
+        "05BDB0"
+      ]
+    },
+    {
+      "base": "Low WRAM mirror",
+      "offset": "$0A04",
+      "size": 1,
+      "meaning": "The low two current contact bits are tested only on the action-range branch of the damage check. Either can admit the request.",
+      "refs": [
+        "05BD17",
+        "05BD1A",
+        "05BD1C"
+      ]
+    },
+    {
+      "base": "Low WRAM mirror",
+      "offset": "$0A36",
+      "size": 1,
+      "meaning": "The fallback condition requires both low bits. It is evaluated outside the special action range and when the current-bit test fails.",
+      "refs": [
+        "05BD1E",
+        "05BD21",
+        "05BD23"
+      ]
+    },
+    {
+      "base": "Low WRAM mirror",
+      "offset": "$09FE",
+      "size": 1,
+      "meaning": "Raw damage $7F passed to the separate damage service, subject to its adjustments. No additional actor-local overlap condition appears inside the predicate.",
+      "refs": [
+        "05BD29",
+        "05BD2C"
+      ]
+    },
+    {
+      "base": "Low WRAM mirror",
+      "offset": "$002C",
+      "size": 4,
+      "meaning": "Patch origin X and Y in integer world coordinates. Vertical commands use Y minus 56 through Y plus 56 in sixteen-pixel increments.",
+      "refs": [
+        "05BD35",
+        "05BD3E",
+        "02C496",
+        "02C49F"
+      ]
+    },
+    {
+      "base": "Data bank $06",
+      "offset": "$E3A1",
+      "size": 5,
+      "meaning": "The common row at $E28E plus 5 times ($38 minus 1) supplies group $98, lookup key $BE, contact one, initial HP five and receiver $0E. The local $7F request is independent of this contact field.",
+      "refs": [
+        "05BBFE",
+        "05BD29"
+      ]
+    },
+    {
+      "base": "Patch directory in bank $05",
+      "offset": "$E74D",
+      "size": 2,
+      "meaning": "Stage $0A displacement $0082 relative to $E739. Its row begins at $E7BB. The following displacement $00AA provides room for twenty two-byte entries before the next row.",
+      "refs": [
+        "02C426",
+        "02C42F",
+        "02C433"
+      ]
+    },
+    {
+      "base": "Patch records in bank $05",
+      "offset": "$EE29",
+      "size": 27,
+      "meaning": "Three adjacent nine-byte descriptors at $EE29, $EE32 and $EE3B. Each has a foreground header, one $91 command for eight vertical cells, zero coordinate offsets, a relative source word and a terminator.",
+      "refs": [
+        "02C433",
+        "02C473",
+        "02C47A",
+        "02C496",
+        "02C49F",
+        "02C4A8"
+      ]
+    }
+  ],
+  "pointers": [
+    {
+      "at": "80FA9F",
+      "width": 2,
+      "bank": "80",
+      "target": "80FC1F",
+      "use": "80DD24",
+      "meaning": "ID $38 uses slot $80:FA9F, a same-bank bridge word at $FA2F plus $70."
+    },
+    {
+      "at": "80FC20",
+      "width": 3,
+      "bank": "05",
+      "target": "05BBE6",
+      "use": "80FC1F",
+      "meaning": "The bridge encodes a long call to $05:BBE6, then returns with RTS."
+    },
+    {
+      "at": "05BBEC",
+      "width": 2,
+      "bank": "05",
+      "target": "05BBF2",
+      "use": "05BBE8",
+      "meaning": "Offset $00 selects initialization or early refusal."
+    },
+    {
+      "at": "05BBEE",
+      "width": 2,
+      "bank": "05",
+      "target": "05BC46",
+      "use": "05BBE8",
+      "meaning": "Offset $02 selects display and active phase dispatch."
+    },
+    {
+      "at": "05BBF0",
+      "width": 2,
+      "bank": "05",
+      "target": "05BC56",
+      "use": "05BBE8",
+      "meaning": "Offset $04 selects record cleanup."
+    },
+    {
+      "at": "05BC50",
+      "width": 2,
+      "bank": "05",
+      "target": "05BC5B",
+      "use": "05BC4C",
+      "meaning": "Offset $00 selects player-height admission."
+    },
+    {
+      "at": "05BC52",
+      "width": 2,
+      "bank": "05",
+      "target": "05BC7A",
+      "use": "05BC4C",
+      "meaning": "Offset $02 selects movement and child scheduling."
+    },
+    {
+      "at": "05BC54",
+      "width": 2,
+      "bank": "05",
+      "target": "05BCF7",
+      "use": "05BC4C",
+      "meaning": "Offset $04 selects normal finish."
+    },
+    {
+      "at": "80DCCD",
+      "width": 2,
+      "bank": "80",
+      "target": "80DD10",
+      "use": "80DCCC",
+      "meaning": "Actor position snapshot."
+    },
+    {
+      "at": "05BBFF",
+      "width": 3,
+      "bank": "02",
+      "target": "02E15C",
+      "use": "05BBFE",
+      "meaning": "Common record setup."
+    },
+    {
+      "at": "05BC42",
+      "width": 3,
+      "bank": "04",
+      "target": "04B967",
+      "use": "05BC41",
+      "meaning": "Initial script selector."
+    },
+    {
+      "at": "05BC47",
+      "width": 3,
+      "bank": "02",
+      "target": "02D611",
+      "use": "05BC46",
+      "meaning": "Display submission."
+    },
+    {
+      "at": "05BC57",
+      "width": 3,
+      "bank": "02",
+      "target": "02D917",
+      "use": "05BC56",
+      "meaning": "Linked slot cleanup."
+    },
+    {
+      "at": "05BC7B",
+      "width": 2,
+      "bank": "05",
+      "target": "05BDA2",
+      "use": "05BC7A",
+      "meaning": "Fixed-height stop gate."
+    },
+    {
+      "at": "05BC91",
+      "width": 2,
+      "bank": "05",
+      "target": "05BD5F",
+      "use": "05BC90",
+      "meaning": "One successor attempt."
+    },
+    {
+      "at": "05BD62",
+      "width": 3,
+      "bank": "02",
+      "target": "02D8A7",
+      "use": "05BD61",
+      "meaning": "First-free main actor allocator."
+    },
+    {
+      "at": "05BCC2",
+      "width": 2,
+      "bank": "05",
+      "target": "05BD31",
+      "use": "05BCC1",
+      "meaning": "Running terrain request."
+    },
+    {
+      "at": "05BCC7",
+      "width": 3,
+      "bank": "02",
+      "target": "02D7F3",
+      "use": "05BCC6",
+      "meaning": "Fractional X step."
+    },
+    {
+      "at": "05BCDD",
+      "width": 3,
+      "bank": "04",
+      "target": "04DD5A",
+      "use": "05BCDC",
+      "meaning": "Vertical and horizontal contact response."
+    },
+    {
+      "at": "05BCE1",
+      "width": 2,
+      "bank": "05",
+      "target": "05BD0A",
+      "use": "05BCE0",
+      "meaning": "Local crush predicate."
+    },
+    {
+      "at": "05BCE4",
+      "width": 3,
+      "bank": "04",
+      "target": "04CA30",
+      "use": "05BCE3",
+      "meaning": "Secondary overlap flags."
+    },
+    {
+      "at": "05BCEE",
+      "width": 3,
+      "bank": "04",
+      "target": "04C07F",
+      "use": "05BCED",
+      "meaning": "Rider displacement."
+    },
+    {
+      "at": "05BD07",
+      "width": 2,
+      "bank": "05",
+      "target": "05BD31",
+      "use": "05BD06",
+      "meaning": "Terminal terrain request."
+    },
+    {
+      "at": "05BD2D",
+      "width": 3,
+      "bank": "04",
+      "target": "04D065",
+      "use": "05BD2C",
+      "meaning": "Player damage entry."
+    },
+    {
+      "at": "05BD5B",
+      "width": 3,
+      "bank": "02",
+      "target": "02C411",
+      "use": "05BD5A",
+      "meaning": "Stage patch interpreter."
+    },
+    {
+      "at": "05E7C3",
+      "width": 2,
+      "bank": "05",
+      "target": "05EE29",
+      "use": "02C433",
+      "meaning": "Stage $0A selector 4 addresses the running foreground command. DBR is set to $05 by the interpreter."
+    },
+    {
+      "at": "05E7C5",
+      "width": 2,
+      "bank": "05",
+      "target": "05EE32",
+      "use": "02C433",
+      "meaning": "Stage $0A selector 5 addresses the subtype-zero terminal foreground command. DBR is set to $05 by the interpreter."
+    },
+    {
+      "at": "05E7C7",
+      "width": 2,
+      "bank": "05",
+      "target": "05EE3B",
+      "use": "02C433",
+      "meaning": "Stage $0A selector 6 addresses the nonzero-subtype terminal foreground command. DBR is set to $05 by the interpreter."
+    }
+  ],
+  "gaps": [
+    "One matching packaged placement establishes a static root. Actual activation, prior $1F53 state, the initial contents of reused slots and the availability of child records were not observed. No direct controller name is established by the inspected X3 functional source. The neighboring Wall Shock controller and the shared damage entry do not identify this actor.",
+    "With initial fractional X zero and no early stop, the pre-move equality test selects the finish after 256 positive half-pixel steps or 255 negative steps. With fractional X $80 those counts exchange. The root-direction zero-fraction case requests its origin patch twice because integer X remains unchanged on the first step. These are arithmetic predictions, not measured frame counts.",
+    "The normal actor pass saves coordinates before movement. A newly allocated higher slot can be reached later in the same pass. The restricted pass, other slot users, camera scheduling, queued scene updates and precise collision outcomes were not replayed. This actor does not explicitly initialize the fractional X byte or store a parent pointer in the reviewed child creation path.",
+    "The collision branch requests raw damage $7F. The common adjustment service still runs, so the final health and action depend on player state. The map review follows the control records and row lengths only. No visual content, live stage behavior or game parity was assessed."
+  ]
+}

@@ -1,0 +1,1821 @@
+{
+  "id": "x3-shared-80aa6b",
+  "game": "X3",
+  "title": "Direct-page preserving yield during the optional stage weapon sequence",
+  "summary": "Static X3 USA SHA-1 B226F7EC59283B05C1E276E2F433893F45027CAC. All three supplied calls and a fourth at $80:A600 are short JSRs to $AA6B. The wrapper preserves D across the scheduler by temporarily selecting page zero. The saved stack restores X, Y, M/X and carry. The final PLD sets N and Z from D. A contains the saved stack word on the traced resume path. At $A958 the caller uses M16/X8 and subtracts four only after each resume. If $00B7 retains its $0100 seed and no other writer intervenes, there are 64 suspensions here plus two M8/X8 suspensions bracketing $AA7B. The outer input test and object passes do not run again between those 66 yields. At $A600 D is already zero and the next resume restarts the outer loop. For stages 1 through 8 the setup directory at $06:9C6D, ownership bits at $06:892C and offsets at $06:BCBA independently agree with XSharp NativeStageExitRules slots 2,7,6,1,3,4,8,5. FrameAdmission.cs distinguishes held updates from video samples. This static comparison establishes slot agreement only.",
+  "sources": [
+    "docs/parity/native-code/x3/x3-boot-scheduler.md",
+    "docs/parity/native-code/x3/x3-stage-route.md",
+    "XSharpShared/Engine/Menus/NativeStageExitRules.cs",
+    "XSharp/Engine/StageProgress.cs",
+    "XSharp/Engine/FrameAdmission.cs"
+  ],
+  "blocks": [
+    {
+      "at": "80AA6B",
+      "count": 6,
+      "m": 16,
+      "x": 8,
+      "role": "Suspend one ordinary task pass while retaining the caller's direct page.",
+      "notes": {
+        "80AA6B": "PHD saves the 16-bit D value. M16/X8 shown for $A958. The same bytes accept M8/X8 from $A600, $A96E and $A974.",
+        "80AA6C": "Push the literal word zero without touching A.",
+        "80AA6F": "PLD gives the scheduler D=0 and sets Z.",
+        "80AA70": "Enter the one-count path. Return occurs only after the task resumes.",
+        "80AA73": "Restore D from this task's stack. N and Z now reflect D, independent of the countdown.",
+        "80AA74": "Return with caller widths and carry restored. A is scratch."
+      }
+    },
+    {
+      "at": "808162",
+      "count": 7,
+      "m": 16,
+      "x": 8,
+      "role": "One-count yield selected by the direct-page wrapper.",
+      "notes": {
+        "808162": "Save X and Y using their incoming widths. All four reviewed calls use byte indexes.",
+        "808164": "Save the caller status, including the M bit.",
+        "808165": "Use a word for the wait descriptor regardless of incoming M.",
+        "808169": "$0102 stores status 02 then countdown 01.",
+        "80816C": "Skip the variable-delay entry."
+      }
+    },
+    {
+      "at": "80816E",
+      "count": 7,
+      "m": 8,
+      "x": 8,
+      "role": "Adjacent variable-delay entry for comparison.",
+      "notes": {
+        "80816E": "Same save order as $8162.",
+        "808173": "Move incoming low A to the high byte.",
+        "808174": "Set the low byte to waiting status 02.",
+        "808176": "Use the combined word. Initial zero takes 256 decrements in an ordinary slot."
+      }
+    },
+    {
+      "at": "808178",
+      "count": 6,
+      "m": 16,
+      "x": 8,
+      "role": "Commit the wait, preserving the task stack.",
+      "notes": {
+        "808178": "$A0 is the current descriptor offset relative to D=0.",
+        "80817A": "Save status and delay together.",
+        "80817C": "Read S after saving X, Y and P.",
+        "80817D": "Save the stack position, including the pending short returns and saved D.",
+        "808181": "Advance from this descriptor. No immediate RTS."
+      }
+    },
+    {
+      "at": "808183",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Long-call adapter to the variable path.",
+      "notes": {
+        "808183": "No direct-page setup here.",
+        "808186": "Long return after resumption."
+      }
+    },
+    {
+      "at": "808187",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "Conditional variant with a gate test.",
+      "notes": {
+        "808187": "Force byte A even on the immediate return.",
+        "80818C": "Only bit 7 set at $09CE takes the yield path.",
+        "80818E": "Return immediately if bit 7 is clear."
+      }
+    },
+    {
+      "at": "80818F",
+      "count": 11,
+      "m": 8,
+      "x": 8,
+      "role": "Conditional yield restarts the scheduler scan.",
+      "notes": {
+        "808198": "Same one-count descriptor.",
+        "80819E": "Same saved-stack offset.",
+        "8081A0": "Restart at $80FB instead of advancing to the next descriptor."
+      }
+    },
+    {
+      "at": "8080FB",
+      "count": 25,
+      "m": 8,
+      "x": 8,
+      "role": "Task admission, countdown and descriptor stride.",
+      "notes": {
+        "808100": "Reset the scheduler stack.",
+        "808106": "Poll until a pass is admitted. This is not a guaranteed video-frame duration.",
+        "808108": "Count one admitted pass.",
+        "808111": "Status 01 starts a new task.",
+        "808115": "Only status 02 decrements a normal countdown.",
+        "808119": "Resume on post-decrement zero.",
+        "80811D": "Advance by $10 bytes. The ordinary yield rejoins at $811B.",
+        "808122": "Offset $60 has its own admission rule.",
+        "808126": "Stop at exclusive offset $70.",
+        "808128": "Clear the pending byte."
+      }
+    },
+    {
+      "at": "80812E",
+      "count": 6,
+      "m": 8,
+      "x": 8,
+      "role": "Final descriptor at offset $60.",
+      "notes": {
+        "80812E": "Clear the pending byte before checking status.",
+        "808135": "One starts the task.",
+        "808137": "Unsigned higher values resume without the normal decrement."
+      }
+    },
+    {
+      "at": "80813C",
+      "count": 8,
+      "m": 8,
+      "x": 8,
+      "role": "Start a newly registered task.",
+      "notes": {
+        "80813C": "Publish its byte offset.",
+        "808140": "Set running status 03.",
+        "808147": "Install the initial stack from +06 and +07.",
+        "808148": "Read the live program-bank address at $0032+X. The word is populated at registration."
+      }
+    },
+    {
+      "at": "80814B",
+      "count": 7,
+      "m": 8,
+      "x": 8,
+      "role": "Resume a suspended task.",
+      "notes": {
+        "80814F": "Mark running before the stack switch.",
+        "808153": "Load the saved stack word into A. No saved A is pulled later.",
+        "808155": "Restore S.",
+        "808156": "Restore status before pulling the indexes."
+      }
+    },
+    {
+      "at": "808157",
+      "count": 3,
+      "m": 16,
+      "x": 8,
+      "role": "Finish resumption on the $A958 path.",
+      "notes": {
+        "808157": "M16/X8 shown. The byte callers resume M8/X8 with the same instruction sizes.",
+        "808159": "This short return reaches $AA73 for the wrapper's call."
+      }
+    },
+    {
+      "at": "809DC8",
+      "count": 6,
+      "m": 8,
+      "x": 8,
+      "role": "Stage completion gate in the assigned bank-$80 mirror.",
+      "notes": {
+        "809DCB": "Bypass the optional sequence when $1FD5 is set.",
+        "809DD0": "Stage zero also skips it.",
+        "809DD2": "Enter the script. The earlier stage-route review labels the same ROM bytes in bank $00.",
+        "809DD5": "Continue with common transition setup."
+      }
+    },
+    {
+      "at": "80A5C5",
+      "count": 14,
+      "m": 8,
+      "x": 8,
+      "role": "Outer script pass with D=$0D18.",
+      "notes": {
+        "80A5C5": "Only a fresh outer pass increments $09CC here.",
+        "80A5CB": "Set D to the script record.",
+        "80A5CE": "Offset 00 skips the input override.",
+        "80A5D2": "So does offset 0E.",
+        "80A5D7": "Otherwise test any $D0 bit in the absolute input byte.",
+        "80A5DD": "Force exit displacement 10 when set.",
+        "80A5E1": "Use the even primary byte directly. Return through the saved short call."
+      }
+    },
+    {
+      "at": "80A5E4",
+      "count": 13,
+      "m": 8,
+      "x": 8,
+      "role": "Common continuation after each primary state returns.",
+      "notes": {
+        "80A5E4": "Normalize A to byte width. The $A9AB return can arrive with M16.",
+        "80A5E8": "Bypass the passes and yield when +34 is nonzero.",
+        "80A5EA": "Run ordinary object passes only after control returns from the state.",
+        "80A5FC": "D=0 before the final service.",
+        "80A600": "Fourth verified call to $AA6B. Here it preserves a zero direct page.",
+        "80A603": "Only now re-enter the input check and primary dispatch."
+      }
+    },
+    {
+      "at": "80A605",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Return from the script.",
+      "notes": {
+        "80A608": "Restore D=0 for the stage route."
+      }
+    },
+    {
+      "at": "80DD59",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Last service before the outer yield.",
+      "notes": {
+        "80DD59": "The long call uses a bank-$03 helper with saved status."
+      }
+    },
+    {
+      "at": "80A61C",
+      "count": 10,
+      "m": 8,
+      "x": 8,
+      "role": "Initialize the script with a zero direct page for the clear helpers.",
+      "notes": {
+        "80A624": "Switch away from the script record.",
+        "80A625": "The clear region includes the script and player records.",
+        "80A633": "The common setup can yield before initialization continues."
+      }
+    },
+    {
+      "at": "80A69D",
+      "count": 10,
+      "m": 16,
+      "x": 16,
+      "role": "Preserve the stage and wait for setup.",
+      "notes": {
+        "80A69D": "Return to byte A and indexes.",
+        "80A6A2": "$0D4F is +37 in the script.",
+        "80A6A7": "Substitute stage $10.",
+        "80A6B0": "D is already zero, so call the scheduler directly.",
+        "80A6B6": "Repeat the wait while $0040 remains nonzero."
+      }
+    },
+    {
+      "at": "80A6CD",
+      "count": 12,
+      "m": 8,
+      "x": 8,
+      "role": "Seed both scroll words.",
+      "notes": {
+        "80A6D0": "Reinstall D=$0D18.",
+        "80A6D3": "Set M16.",
+        "80A6E2": "Write $0100 to $00B7.",
+        "80A6E5": "Write the same initial word to $00B9."
+      }
+    },
+    {
+      "at": "80A865",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "Select the preliminary sequence.",
+      "notes": {
+        "80A867": "Set primary offset $0A.",
+        "80A869": "Reset the substate."
+      }
+    },
+    {
+      "at": "80A86C",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Preliminary sequence dispatch.",
+      "notes": {
+        "80A86E": "Three words selected by +02."
+      }
+    },
+    {
+      "at": "80A889",
+      "count": 6,
+      "m": 8,
+      "x": 8,
+      "role": "Start the byte timer.",
+      "notes": {
+        "80A88D": "Set the count to 30.",
+        "80A891": "Advance to offset 04."
+      }
+    },
+    {
+      "at": "80A894",
+      "count": 6,
+      "m": 8,
+      "x": 8,
+      "role": "Enter the primary $0C handler on expiry.",
+      "notes": {
+        "80A896": "Wait for post-decrement zero.",
+        "80A89A": "Set primary $0C.",
+        "80A89C": "Begin the new directory at zero."
+      }
+    },
+    {
+      "at": "80A8A0",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Dispatch the sequence containing all three assigned calls.",
+      "notes": {
+        "80A8A2": "Use the even substate without doubling."
+      }
+    },
+    {
+      "at": "80A8B5",
+      "count": 13,
+      "m": 8,
+      "x": 8,
+      "role": "Initialize offset 00.",
+      "notes": {
+        "80A8B7": "Seed 31.",
+        "80A8D1": "Select offset 02."
+      }
+    },
+    {
+      "at": "80A8D4",
+      "count": 8,
+      "m": 8,
+      "x": 8,
+      "role": "Signed timer at offset 02.",
+      "notes": {
+        "80A8D6": "Negative goes to setup. Zero still takes one more decrement.",
+        "80A8E2": "The next pass after zero sees $FF."
+      }
+    },
+    {
+      "at": "80A8E5",
+      "count": 8,
+      "m": 8,
+      "x": 8,
+      "role": "Set up the first scroll.",
+      "notes": {
+        "80A8EF": "Seed 64 outer updates.",
+        "80A8F3": "Select offset 04."
+      }
+    },
+    {
+      "at": "80A8F6",
+      "count": 21,
+      "m": 8,
+      "x": 8,
+      "role": "Offset 04 advances $00B9 once per normal state call.",
+      "notes": {
+        "80A8FC": "Subtract four as a word with carry set.",
+        "80A906": "Return until the timer expires. This branch depends on DEC, not on the scroll.",
+        "80A90A": "Issue the external request.",
+        "80A910": "Reset the signed byte countdown to $1F.",
+        "80A925": "Select offset 06."
+      }
+    },
+    {
+      "at": "80A928",
+      "count": 7,
+      "m": 8,
+      "x": 8,
+      "role": "Offset 06 waits through zero.",
+      "notes": {
+        "80A92A": "Only a negative count reaches the readiness test.",
+        "80A935": "Starting at $1F, 32 nonnegative visits precede that first test."
+      }
+    },
+    {
+      "at": "80A938",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "Readiness test before entering the nested wait.",
+      "notes": {
+        "80A938": "The long-call helper temporarily selects D=$0D58.",
+        "80A93F": "Nonzero $08A7 enters setup.",
+        "80A941": "Otherwise return to the ordinary outer pass."
+      }
+    },
+    {
+      "at": "80A942",
+      "count": 10,
+      "m": 8,
+      "x": 8,
+      "role": "Set a request and launch another task before the first wait.",
+      "notes": {
+        "80A944": "Set bit 2 without clearing pending bits.",
+        "80A949": "Write request byte $20.",
+        "80A94C": "Save script D separately from the upcoming yield.",
+        "80A950": "Use page zero for the launch.",
+        "80A951": "Explicit bank $00, even when the calling code is labeled in the $80 mirror.",
+        "80A955": "Restore D=$0D18.",
+        "80A956": "Select word A for the next loop."
+      }
+    },
+    {
+      "at": "80A958",
+      "count": 7,
+      "m": 16,
+      "x": 8,
+      "role": "Wait before each four-unit subtraction.",
+      "notes": {
+        "80A958": "M16/X8. Suspend inside the state. The outer +01 input check is not revisited by this back edge.",
+        "80A95B": "Reload the entire scroll word after resumption.",
+        "80A95E": "Incoming carry is irrelevant.",
+        "80A95F": "Subtract four modulo 65536.",
+        "80A965": "STA does not change Z. Repeat until the full subtraction result is zero.",
+        "80A967": "Return to byte A before setting flags."
+      }
+    },
+    {
+      "at": "80A969",
+      "count": 10,
+      "m": 8,
+      "x": 8,
+      "role": "Two additional single waits surround player setup.",
+      "notes": {
+        "80A96B": "Set bit 1 of $1FE1.",
+        "80A96E": "First M8/X8 suspension.",
+        "80A971": "Configure the player and return D=$0D18.",
+        "80A974": "Second M8/X8 suspension.",
+        "80A977": "Overwrite scratch A after the wait.",
+        "80A979": "Start the next service with request $82.",
+        "80A97F": "Advance to substate 08 only after both suspensions.",
+        "80A981": "Now return to $A5E4, allowing the ordinary outer update."
+      }
+    },
+    {
+      "at": "80AA7B",
+      "count": 48,
+      "m": 8,
+      "x": 8,
+      "role": "Configure player data between the two byte-width suspensions.",
+      "notes": {
+        "80AA7D": "Read +37 while D=$0D18.",
+        "80AA7F": "Store it at +40, absolute $0D58, the previous helper's record base.",
+        "80AA83": "Use stage one temporarily.",
+        "80AA8C": "Select player D=$09D8.",
+        "80AA8D": "Clear three player state bytes.",
+        "80AA95": "Set bit 4.",
+        "80AA97": "Invoke the player controller.",
+        "80AA9E": "Restore player D explicitly.",
+        "80AAAD": "Load the saved stage from $0D58 into byte X.",
+        "80AAB0": "With DB=$06 read a byte from $9C6D plus stage.",
+        "80AAB5": "Two increments convert the table value to the even player selection.",
+        "80AABA": "Write $FF to $1FBA plus that selection. This is one byte.",
+        "80AAC3": "Pass selection plus $3E through Y.",
+        "80AACA": "Reinstall player D.",
+        "80AAD7": "Use selection plus $40 for this separate request.",
+        "80AADE": "Reinstall player D."
+      }
+    },
+    {
+      "at": "80AADF",
+      "count": 16,
+      "m": 8,
+      "x": 8,
+      "role": "Widen registers for the final player setup.",
+      "notes": {
+        "80AADF": "REP #$31 makes M and X word-sized and clears carry.",
+        "80AAE3": "Mask selection to its low byte.",
+        "80AAE6": "Compute $0100 plus selection.",
+        "80AAEA": "Send the 16-bit Y request.",
+        "80AAF5": "Player X=$0040.",
+        "80AAFA": "Player Y=0.",
+        "80AB00": "Three consecutive word clears.",
+        "80AB02": "Restore M8/X8 before returning to the script."
+      }
+    },
+    {
+      "at": "80AB04",
+      "count": 7,
+      "m": 8,
+      "x": 8,
+      "role": "Restore script context.",
+      "notes": {
+        "80AB0B": "D=$0D18 for the second byte-width suspension.",
+        "80AB0E": "Restore temporary stage $10."
+      }
+    },
+    {
+      "at": "80A982",
+      "count": 17,
+      "m": 8,
+      "x": 8,
+      "role": "First substate after the nested suspensions.",
+      "notes": {
+        "80A982": "Advance player and inspect weapon records.",
+        "80A98D": "BCS after $00A0 CMP player Y takes the direct return for unsigned Y at most $00A0.",
+        "80A98F": "Otherwise clamp Y.",
+        "80A9A1": "Set a 60-pass delay.",
+        "80A9A5": "Allow two iterations.",
+        "80A9A9": "Select offset 0A."
+      }
+    },
+    {
+      "at": "80A9AB",
+      "count": 1,
+      "m": 16,
+      "x": 8,
+      "role": "Return to the outer width normalization.",
+      "notes": {
+        "80A9AB": "M16 on the BCS path, M8 on ordinary fallthrough. The same RTS works for either."
+      }
+    },
+    {
+      "at": "80A9AC",
+      "count": 9,
+      "m": 8,
+      "x": 8,
+      "role": "Delay then pulse a player byte.",
+      "notes": {
+        "80A9AE": "While the timer is nonzero go straight to the player update.",
+        "80A9B2": "Write $40.",
+        "80A9B7": "Start a 150-visit timeout.",
+        "80A9BB": "Use the count-check phase next."
+      }
+    },
+    {
+      "at": "80A9C0",
+      "count": 14,
+      "m": 8,
+      "x": 8,
+      "role": "Wait for weapon count zero or expiry.",
+      "notes": {
+        "80A9C6": "Zero count skips the timer decrement.",
+        "80A9CA": "Nonzero count waits while the decremented timer remains nonzero.",
+        "80A9D4": "The first iteration starts a separate task.",
+        "80A9D8": "The second starts 120 passes.",
+        "80A9DC": "Select 0E."
+      }
+    },
+    {
+      "at": "80A9E0",
+      "count": 13,
+      "m": 8,
+      "x": 8,
+      "role": "Repeat the timed phase with a stage-dependent request.",
+      "notes": {
+        "80A9E3": "This second request uses $82 plus saved stage.",
+        "80A9E8": "Call with D zero.",
+        "80A9F0": "Restore D to the script record.",
+        "80A9F7": "Repeat offset 0A after loading 60."
+      }
+    },
+    {
+      "at": "80A9FC",
+      "count": 11,
+      "m": 8,
+      "x": 8,
+      "role": "Finish the inner sequence.",
+      "notes": {
+        "80A9FE": "Continue player updates until expiry.",
+        "80AA02": "Move primary offset to 0E.",
+        "80AA08": "Set bit 5 of the global flag.",
+        "80AA14": "Tail into the same player update."
+      }
+    },
+    {
+      "at": "80AA17",
+      "count": 13,
+      "m": 8,
+      "x": 8,
+      "role": "Later scroll terminates on a different condition.",
+      "notes": {
+        "80AA20": "Store the full word after subtracting four.",
+        "80AA23": "Mask to its low byte only.",
+        "80AA26": "A zero low byte exits without decrementing $00B9.",
+        "80AA2F": "Otherwise step the second word too.",
+        "80AA34": "Update the player. There is no nested $AA6B call here."
+      }
+    },
+    {
+      "at": "80AA37",
+      "count": 5,
+      "m": 16,
+      "x": 8,
+      "role": "Low-byte exit arm.",
+      "notes": {
+        "80AA37": "Arrive with word A.",
+        "80AA3B": "Two increments advance primary offset to 10.",
+        "80AA3F": "Update once more."
+      }
+    },
+    {
+      "at": "80AA42",
+      "count": 18,
+      "m": 8,
+      "x": 8,
+      "role": "Completion and input-override target.",
+      "notes": {
+        "80AA4A": "D=0 before the fade.",
+        "80AA54": "Clear task mask 08, selecting descriptor offset $30.",
+        "80AA5A": "Recover script D.",
+        "80AA5D": "Restore the saved stage.",
+        "80AA60": "Reset the checkpoint.",
+        "80AA68": "Set +34 so $A5E8 bypasses the outer yield."
+      }
+    },
+    {
+      "at": "80AB12",
+      "count": 14,
+      "m": 8,
+      "x": 8,
+      "role": "Common update outside the nested suspension loop.",
+      "notes": {
+        "80AB12": "Save script D.",
+        "80AB15": "Temporarily use stage 01.",
+        "80AB21": "Step the player.",
+        "80AB2C": "Restore stage $10.",
+        "80AB2F": "Restore script D before the weapon scan."
+      }
+    },
+    {
+      "at": "80AB34",
+      "count": 17,
+      "m": 8,
+      "x": 8,
+      "role": "Inspect active weapon records.",
+      "notes": {
+        "80AB36": "Start at $10D8.",
+        "80AB3E": "Skip inactive slots.",
+        "80AB44": "Also skip if script +1C is negative.",
+        "80AB4F": "Separate the ID $18 case.",
+        "80AB57": "BPL tests N clear after $00B0 minus Y, with no overflow correction.",
+        "80AB59": "Otherwise set Y to $00B0."
+      }
+    },
+    {
+      "at": "80AB5E",
+      "count": 8,
+      "m": 16,
+      "x": 16,
+      "role": "Apply the contact override.",
+      "notes": {
+        "80AB64": "Other IDs skip when the subtraction Y-$00A8 sets N.",
+        "80AB66": "Clear +20 as a word.",
+        "80AB70": "Set bit 2 in the contact byte."
+      }
+    },
+    {
+      "at": "80AB73",
+      "count": 8,
+      "m": 8,
+      "x": 16,
+      "role": "Next weapon record.",
+      "notes": {
+        "80AB73": "Normalize both M8 and M16 predecessors.",
+        "80AB77": "Stride $40.",
+        "80AB7D": "Stop at or beyond $1318."
+      }
+    },
+    {
+      "at": "80AB82",
+      "count": 2,
+      "m": 16,
+      "x": 16,
+      "role": "Return from the scan.",
+      "notes": {
+        "80AB82": "Restore byte widths."
+      }
+    },
+    {
+      "at": "809A4B",
+      "count": 8,
+      "m": 8,
+      "x": 8,
+      "role": "Stage-route bypass default.",
+      "notes": {
+        "809A51": "Nonzero stage tests the directory.",
+        "809A55": "Set the optional sequence bypass.",
+        "809A5A": "Move to the normal initialization path."
+      }
+    },
+    {
+      "at": "809A5D",
+      "count": 9,
+      "m": 8,
+      "x": 8,
+      "role": "Stage eligibility and ownership test.",
+      "notes": {
+        "809A60": "Zero table entry also sets the bypass.",
+        "809A62": "Build the eight-bit owned mask.",
+        "809A68": "Test the stage-specific bit.",
+        "809A6B": "Already owned skips the optional route.",
+        "809A6F": "Otherwise retain the cleared bypass."
+      }
+    },
+    {
+      "at": "80A49D",
+      "count": 15,
+      "m": 8,
+      "x": 8,
+      "role": "Pack weapon ownership bits across eight slots.",
+      "notes": {
+        "80A4A1": "Start from displacement 14.",
+        "80A4A5": "Test bit 6 of each high byte through V.",
+        "80A4A8": "Skip the set and count if bit 6 is clear.",
+        "80A4B1": "Step backwards by two.",
+        "80A4B6": "Return the mask and compare with all bits set."
+      }
+    },
+    {
+      "at": "07B440",
+      "count": 7,
+      "m": 8,
+      "x": 8,
+      "role": "Readiness helper dispatch.",
+      "notes": {
+        "07B442": "Save D before selecting the independent $0D58 record.",
+        "07B447": "Return to byte A.",
+        "07B44B": "Dispatch by the record's own primary state."
+      }
+    },
+    {
+      "at": "07B44E",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Return to the script after the selected helper.",
+      "notes": {
+        "07B44E": "Restore the incoming direct page."
+      }
+    },
+    {
+      "at": "07B5DF",
+      "count": 8,
+      "m": 8,
+      "x": 8,
+      "role": "Signal the waiting script.",
+      "notes": {
+        "07B5E8": "Increment the byte polled at $80:A93C.",
+        "07B5ED": "Clear the helper record's first word before its later reuse."
+      }
+    },
+    {
+      "at": "00B4FF",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "First launch bridge in the explicitly selected bank $00.",
+      "notes": {
+        "00B4FF": "Short call stays in bank zero."
+      }
+    },
+    {
+      "at": "00B503",
+      "count": 13,
+      "m": 8,
+      "x": 8,
+      "role": "Register the service preceding the scroll.",
+      "notes": {
+        "00B50E": "Direct page zero for descriptor writes.",
+        "00B50F": "Task entry word $B51C.",
+        "00B512": "Select offset $10.",
+        "00B517": "Restore D and status."
+      }
+    },
+    {
+      "at": "00B519",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Return to the first launch bridge.",
+      "notes": {
+        "00B519": "Pull the original byte indexes."
+      }
+    },
+    {
+      "at": "00E97B",
+      "count": 21,
+      "m": 8,
+      "x": 8,
+      "role": "Register a task after the last suspension.",
+      "notes": {
+        "00E981": "Store the caller's request byte at $1F46.",
+        "00E999": "Use D zero.",
+        "00E99A": "Descriptor displacement $30.",
+        "00E99C": "The following registration rewrites this status byte.",
+        "00E99F": "Use task entry $E624.",
+        "00E9A6": "Restore the saved flags."
+      }
+    },
+    {
+      "at": "00E9A7",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Return to the script.",
+      "notes": {
+        "00E9A9": "Long return leaves the selected task pending."
+      }
+    },
+    {
+      "at": "0081A3",
+      "count": 6,
+      "m": 16,
+      "x": 8,
+      "role": "Task registration used by both explicit bank-zero services.",
+      "notes": {
+        "0081A6": "Write the entry word to +02 in the selected descriptor.",
+        "0081AB": "Initialize status and countdown to one.",
+        "0081AD": "Restore caller widths."
+      }
+    },
+    {
+      "at": "0081AE",
+      "count": 1,
+      "m": 16,
+      "x": 8,
+      "role": "Return with the caller's original widths.",
+      "notes": {
+        "0081AE": "The two service callers use M16/X8."
+      }
+    },
+    {
+      "at": "8081C0",
+      "count": 15,
+      "m": 8,
+      "x": 8,
+      "role": "Retire tasks selected by low mask bits.",
+      "notes": {
+        "8081C3": "Start at descriptor zero.",
+        "8081C6": "Shift one selection bit into carry.",
+        "8081C9": "Clear both status and countdown only if set.",
+        "8081D3": "Scan seven descriptors.",
+        "8081D8": "Restore caller flags."
+      }
+    },
+    {
+      "at": "8081D9",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Return to the exit state.",
+      "notes": {
+        "8081D9": "Incoming registers are byte width."
+      }
+    }
+  ],
+  "fields": [
+    {
+      "base": "Task at $0030+X, stride $10",
+      "offset": "+$00",
+      "size": 1,
+      "meaning": "Status 01 starts, 02 waits and 03 runs. A selected retirement clears both this byte and its countdown.",
+      "refs": [
+        "80810D",
+        "808140",
+        "80814F",
+        "80817A",
+        "8081C9"
+      ]
+    },
+    {
+      "base": "Task at $0030+X, stride $10",
+      "offset": "+$01",
+      "size": 1,
+      "meaning": "Delay decremented only in an ordinary waiting slot. $0102 seeds a single pass. Offset $60 has a separate rule.",
+      "refs": [
+        "808117",
+        "808137",
+        "808169",
+        "80817A"
+      ]
+    },
+    {
+      "base": "Task at $0030+X, stride $10",
+      "offset": "+$02",
+      "size": 2,
+      "meaning": "Program-bank entry word installed during registration. Read only on the cold start path.",
+      "refs": [
+        "0081A6",
+        "808148"
+      ]
+    },
+    {
+      "base": "Task at $0030+X, stride $10",
+      "offset": "+$04",
+      "size": 2,
+      "meaning": "Suspended S. Restoring this stack recovers P, Y, X, the pending short returns and saved D.",
+      "refs": [
+        "80817C",
+        "80817D",
+        "808153",
+        "808155"
+      ]
+    },
+    {
+      "base": "Task at $0030+X, stride $10",
+      "offset": "+$06",
+      "size": 2,
+      "meaning": "Initial stack top, distinct from suspended S.",
+      "refs": [
+        "808142",
+        "808145",
+        "808147"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$00A0",
+      "size": 1,
+      "meaning": "Current descriptor displacement saved on start and resume. The wrapper selects D zero so the scheduler reads this byte.",
+      "refs": [
+        "80813C",
+        "80814B",
+        "808178"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$09CE",
+      "size": 1,
+      "meaning": "Nonzero admits a scheduler pass. The conditional variant at $8187 tests bit 7 instead.",
+      "refs": [
+        "808103",
+        "80812E",
+        "808189"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$09CB",
+      "size": 1,
+      "meaning": "Admitted scheduler passes, distinct from outer script visits.",
+      "refs": [
+        "808108"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$09CC",
+      "size": 1,
+      "meaning": "Incremented at the outer script head. The nested scroll resumes below this point.",
+      "refs": [
+        "80A5C5"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$00A9",
+      "size": 1,
+      "meaning": "Input override masked by $D0 on eligible primary states only.",
+      "refs": [
+        "80A5D4",
+        "80A5D7"
+      ]
+    },
+    {
+      "base": "Script D=$0D18",
+      "offset": "+$01",
+      "size": 1,
+      "meaning": "Even primary displacement into $A60A. Offset $0C contains the three assigned calls, $10 terminates.",
+      "refs": [
+        "80A5CC",
+        "80A5DD",
+        "80A89A",
+        "80AA02"
+      ]
+    },
+    {
+      "base": "Script D=$0D18",
+      "offset": "+$02",
+      "size": 1,
+      "meaning": "Inner word displacement. At 06 the state remains suspended until both player-setup waits finish. The next dispatch is 08.",
+      "refs": [
+        "80A8A0",
+        "80A925",
+        "80A97F"
+      ]
+    },
+    {
+      "base": "Script D=$0D18",
+      "offset": "+$1C",
+      "size": 2,
+      "meaning": "Sign bit of this script word can suppress weapon-record adjustments.",
+      "refs": [
+        "80AB42",
+        "80AB44"
+      ]
+    },
+    {
+      "base": "Script D=$0D18",
+      "offset": "+$34",
+      "size": 1,
+      "meaning": "Completion flag. Nonzero exits before the ordinary object work and fourth yield site.",
+      "refs": [
+        "80A5E6",
+        "80A5E8",
+        "80AA68"
+      ]
+    },
+    {
+      "base": "Script D=$0D18",
+      "offset": "+$35",
+      "size": 1,
+      "meaning": "Local timer. Signed pretest through zero at offsets 02 and 06 differs from the post-decrement zero tests at offsets 04, 0A and 0E.",
+      "refs": [
+        "80A8D6",
+        "80A904",
+        "80A92A",
+        "80A9AC",
+        "80A9FC"
+      ]
+    },
+    {
+      "base": "Script D=$0D18",
+      "offset": "+$36",
+      "size": 1,
+      "meaning": "Two-iteration counter after the player reaches the Y threshold.",
+      "refs": [
+        "80A9A5",
+        "80A9D2",
+        "80A9D4"
+      ]
+    },
+    {
+      "base": "Script D=$0D18",
+      "offset": "+$37",
+      "size": 1,
+      "meaning": "Saved stage at $0D4F. Restored at exit and used to select a subsequent request.",
+      "refs": [
+        "80A6A2",
+        "80AA7D",
+        "80A9E0",
+        "80AA5B"
+      ]
+    },
+    {
+      "base": "Script D=$0D18",
+      "offset": "+$40",
+      "size": 1,
+      "meaning": "$0D58 is the helper's base before readiness. Player setup reuses this byte as the stage lookup index.",
+      "refs": [
+        "07B443",
+        "07B5ED",
+        "80AA7F",
+        "80AAAD"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$08A7",
+      "size": 1,
+      "meaning": "Readiness byte incremented by the helper. Any nonzero result allows the inner wait to start.",
+      "refs": [
+        "07B5E8",
+        "80A93C",
+        "80A93F"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$00B7",
+      "size": 2,
+      "meaning": "Scroll word seeded to $0100. Nested loop subtracts four and tests the whole word. Exit scroll tests only its low byte.",
+      "refs": [
+        "80A6E2",
+        "80A95B",
+        "80A962",
+        "80A965",
+        "80AA23"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$00B9",
+      "size": 2,
+      "meaning": "Second scroll word. Phase 04 performs 64 decrements of four. The later exit arm conditionally steps it.",
+      "refs": [
+        "80A6E5",
+        "80A8FF",
+        "80AA2F"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$1FE1",
+      "size": 1,
+      "meaning": "Bit 1 is set before the first byte-width wait. Other bits are preserved.",
+      "refs": [
+        "80A96B"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$1FAE",
+      "size": 1,
+      "meaning": "Stage. Saved before $10 substitution, changed to 01 for player work and restored from script +37 at exit.",
+      "refs": [
+        "80A69F",
+        "80A6A7",
+        "80AA83",
+        "80AB0E",
+        "80AA5D"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$1FD5",
+      "size": 1,
+      "meaning": "Optional sequence bypass, set on stage zero, ineligible stages and already-owned slot masks.",
+      "refs": [
+        "809A4B",
+        "809A55",
+        "809A6B",
+        "809DC8"
+      ]
+    },
+    {
+      "base": "Player D=$09D8",
+      "offset": "+$33",
+      "size": 1,
+      "meaning": "Even selection from $06:9C6D[stage]+2. Used for the indexed high-byte store and separate service requests.",
+      "refs": [
+        "80AAB0",
+        "80AAB5",
+        "80AABD",
+        "80AAD1",
+        "80AAE1"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$1FBC",
+      "size": 1,
+      "meaning": "First high byte of eight weapon words, stride two. The stage selection writes $FF at $1FBA+selection. The ownership scan tests bit 6.",
+      "refs": [
+        "80AABA",
+        "80A4A5",
+        "80A4A8"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$1F46",
+      "size": 1,
+      "meaning": "Request saved before registering descriptor $30. The initial call uses $82 and the repeat uses $82 plus stage.",
+      "refs": [
+        "80A977",
+        "80A9E3",
+        "00E981"
+      ]
+    },
+    {
+      "base": "Weapon at X, stride $40",
+      "offset": "+$20",
+      "size": 2,
+      "meaning": "Word cleared on the admitted Y threshold branch in the script-specific scan.",
+      "refs": [
+        "80AB66"
+      ]
+    },
+    {
+      "base": "Weapon at X, stride $40",
+      "offset": "+$2B",
+      "size": 1,
+      "meaning": "Contact byte ORed with $04 on that same branch.",
+      "refs": [
+        "80AB6B",
+        "80AB6E",
+        "80AB70"
+      ]
+    }
+  ],
+  "pointers": [
+    {
+      "at": "80A60A",
+      "target": "80A61C",
+      "width": 2,
+      "use": "80A5E1",
+      "meaning": "Displacement $00. Initialize and save the stage.",
+      "bank": "80"
+    },
+    {
+      "at": "80A60C",
+      "target": "80A735",
+      "width": 2,
+      "use": "80A5E1",
+      "meaning": "Displacement $02. First counter.",
+      "bank": "80"
+    },
+    {
+      "at": "80A60E",
+      "target": "80A7AE",
+      "width": 2,
+      "use": "80A5E1",
+      "meaning": "Displacement $04. Transition.",
+      "bank": "80"
+    },
+    {
+      "at": "80A610",
+      "target": "80A84A",
+      "width": 2,
+      "use": "80A5E1",
+      "meaning": "Displacement $06. Signed countdown.",
+      "bank": "80"
+    },
+    {
+      "at": "80A612",
+      "target": "80A865",
+      "width": 2,
+      "use": "80A5E1",
+      "meaning": "Displacement $08. Set next routine.",
+      "bank": "80"
+    },
+    {
+      "at": "80A614",
+      "target": "80A86C",
+      "width": 2,
+      "use": "80A5E1",
+      "meaning": "Displacement $0A. Wait before the nested sequence.",
+      "bank": "80"
+    },
+    {
+      "at": "80A616",
+      "target": "80A8A0",
+      "width": 2,
+      "use": "80A5E1",
+      "meaning": "Displacement $0C. Dispatch the inner sequence.",
+      "bank": "80"
+    },
+    {
+      "at": "80A618",
+      "target": "80AA17",
+      "width": 2,
+      "use": "80A5E1",
+      "meaning": "Displacement $0E. Exit scroll.",
+      "bank": "80"
+    },
+    {
+      "at": "80A61A",
+      "target": "80AA42",
+      "width": 2,
+      "use": "80A5E1",
+      "meaning": "Displacement $10. Set the completion flag.",
+      "bank": "80"
+    },
+    {
+      "at": "80A871",
+      "target": "80A877",
+      "width": 2,
+      "use": "80A86E",
+      "meaning": "Displacement $00. First substate.",
+      "bank": "80"
+    },
+    {
+      "at": "80A873",
+      "target": "80A889",
+      "width": 2,
+      "use": "80A86E",
+      "meaning": "Displacement $02. Start the delay.",
+      "bank": "80"
+    },
+    {
+      "at": "80A875",
+      "target": "80A894",
+      "width": 2,
+      "use": "80A86E",
+      "meaning": "Displacement $04. Wait for expiry.",
+      "bank": "80"
+    },
+    {
+      "at": "80A8A5",
+      "target": "80A8B5",
+      "width": 2,
+      "use": "80A8A2",
+      "meaning": "Displacement $00. Initialize a countdown.",
+      "bank": "80"
+    },
+    {
+      "at": "80A8A7",
+      "target": "80A8D4",
+      "width": 2,
+      "use": "80A8A2",
+      "meaning": "Displacement $02. Wait for negative.",
+      "bank": "80"
+    },
+    {
+      "at": "80A8A9",
+      "target": "80A8F6",
+      "width": 2,
+      "use": "80A8A2",
+      "meaning": "Displacement $04. Step $00B9.",
+      "bank": "80"
+    },
+    {
+      "at": "80A8AB",
+      "target": "80A928",
+      "width": 2,
+      "use": "80A8A2",
+      "meaning": "Displacement $06. Check readiness and suspend inside this handler.",
+      "bank": "80"
+    },
+    {
+      "at": "80A8AD",
+      "target": "80A982",
+      "width": 2,
+      "use": "80A8A2",
+      "meaning": "Displacement $08. Advance the player.",
+      "bank": "80"
+    },
+    {
+      "at": "80A8AF",
+      "target": "80A9AC",
+      "width": 2,
+      "use": "80A8A2",
+      "meaning": "Displacement $0A. Timed flag.",
+      "bank": "80"
+    },
+    {
+      "at": "80A8B1",
+      "target": "80A9C0",
+      "width": 2,
+      "use": "80A8A2",
+      "meaning": "Displacement $0C. Check the count or timeout.",
+      "bank": "80"
+    },
+    {
+      "at": "80A8B3",
+      "target": "80A9FC",
+      "width": 2,
+      "use": "80A8A2",
+      "meaning": "Displacement $0E. Finish the sequence.",
+      "bank": "80"
+    },
+    {
+      "at": "80AAB1",
+      "target": "069C6D",
+      "width": 2,
+      "use": "80AAB0",
+      "meaning": "Stage-indexed byte offsets. Add two to obtain the player selection.",
+      "bank": "06"
+    },
+    {
+      "at": "809A5E",
+      "target": "06891D",
+      "width": 2,
+      "use": "809A5D",
+      "meaning": "Stage eligibility bytes.",
+      "bank": "06"
+    },
+    {
+      "at": "809A69",
+      "target": "06892C",
+      "width": 2,
+      "use": "809A68",
+      "meaning": "Per-stage bit in the packed ownership mask.",
+      "bank": "06"
+    },
+    {
+      "at": "07B450",
+      "target": "07B45F",
+      "width": 2,
+      "use": "07B44B",
+      "meaning": "Displacement $00. Initial phase.",
+      "bank": "07"
+    },
+    {
+      "at": "07B452",
+      "target": "07B51F",
+      "width": 2,
+      "use": "07B44B",
+      "meaning": "Displacement $02. Active phase.",
+      "bank": "07"
+    },
+    {
+      "at": "07B454",
+      "target": "07B5DF",
+      "width": 2,
+      "use": "07B44B",
+      "meaning": "Displacement $04. Signal readiness.",
+      "bank": "07"
+    },
+    {
+      "at": "07B456",
+      "target": "07B51F",
+      "width": 2,
+      "use": "07B44B",
+      "meaning": "Displacement $06. Active alias.",
+      "bank": "07"
+    },
+    {
+      "at": "07B458",
+      "target": "07B51F",
+      "width": 2,
+      "use": "07B44B",
+      "meaning": "Displacement $08. Active alias.",
+      "bank": "07"
+    },
+    {
+      "at": "07B45A",
+      "target": "07B51F",
+      "width": 2,
+      "use": "07B44B",
+      "meaning": "Displacement $0A. Active alias.",
+      "bank": "07"
+    },
+    {
+      "at": "00B510",
+      "target": "80B51C",
+      "width": 2,
+      "use": "808148",
+      "meaning": "Task word copied by $00:81A6 into $0042. Target shown using the assigned scheduler mirror.",
+      "bank": "80"
+    },
+    {
+      "at": "00E9A0",
+      "target": "80E624",
+      "width": 2,
+      "use": "808148",
+      "meaning": "Task word copied by $00:81A6 into $0062. Target shown using the assigned scheduler mirror.",
+      "bank": "80"
+    },
+    {
+      "at": "80AA71",
+      "target": "808162",
+      "width": 2,
+      "use": "80AA70",
+      "meaning": "Wait one ordinary scheduler pass.",
+      "bank": "80"
+    },
+    {
+      "at": "808184",
+      "target": "80816E",
+      "width": 2,
+      "use": "808183",
+      "meaning": "Program-bank call.",
+      "bank": "80"
+    },
+    {
+      "at": "8081A1",
+      "target": "8080FB",
+      "width": 2,
+      "use": "8081A0",
+      "meaning": "Program-bank tail transfer.",
+      "bank": "80"
+    },
+    {
+      "at": "80812C",
+      "target": "8080FB",
+      "width": 2,
+      "use": "80812B",
+      "meaning": "Program-bank tail transfer.",
+      "bank": "80"
+    },
+    {
+      "at": "80813A",
+      "target": "8080FB",
+      "width": 2,
+      "use": "808139",
+      "meaning": "Program-bank tail transfer.",
+      "bank": "80"
+    },
+    {
+      "at": "809DD3",
+      "target": "80A5C5",
+      "width": 2,
+      "use": "809DD2",
+      "meaning": "Program-bank call.",
+      "bank": "80"
+    },
+    {
+      "at": "809DD6",
+      "target": "80A52B",
+      "width": 2,
+      "use": "809DD5",
+      "meaning": "Program-bank call.",
+      "bank": "80"
+    },
+    {
+      "at": "80A5EB",
+      "target": "80DB9F",
+      "width": 2,
+      "use": "80A5EA",
+      "meaning": "Program-bank call.",
+      "bank": "80"
+    },
+    {
+      "at": "80A5EE",
+      "target": "80DB07",
+      "width": 2,
+      "use": "80A5ED",
+      "meaning": "Program-bank call.",
+      "bank": "80"
+    },
+    {
+      "at": "80A5F1",
+      "target": "80DA7F",
+      "width": 2,
+      "use": "80A5F0",
+      "meaning": "Program-bank call.",
+      "bank": "80"
+    },
+    {
+      "at": "80A5F4",
+      "target": "80DC06",
+      "width": 2,
+      "use": "80A5F3",
+      "meaning": "Program-bank call.",
+      "bank": "80"
+    },
+    {
+      "at": "80A5FE",
+      "target": "80DD59",
+      "width": 2,
+      "use": "80A5FD",
+      "meaning": "Program-bank call.",
+      "bank": "80"
+    },
+    {
+      "at": "80A601",
+      "target": "80AA6B",
+      "width": 2,
+      "use": "80A600",
+      "meaning": "Suspend the task with D preserved at M8/X8.",
+      "bank": "80"
+    },
+    {
+      "at": "80A626",
+      "target": "808841",
+      "width": 2,
+      "use": "80A625",
+      "meaning": "Program-bank call.",
+      "bank": "80"
+    },
+    {
+      "at": "80A631",
+      "target": "808824",
+      "width": 2,
+      "use": "80A630",
+      "meaning": "Program-bank call.",
+      "bank": "80"
+    },
+    {
+      "at": "80A634",
+      "target": "8086F5",
+      "width": 2,
+      "use": "80A633",
+      "meaning": "Program-bank call.",
+      "bank": "80"
+    },
+    {
+      "at": "80A6AE",
+      "target": "80B1E0",
+      "width": 2,
+      "use": "80A6AD",
+      "meaning": "Program-bank call.",
+      "bank": "80"
+    },
+    {
+      "at": "80A6B1",
+      "target": "808162",
+      "width": 2,
+      "use": "80A6B0",
+      "meaning": "Wait one ordinary scheduler pass.",
+      "bank": "80"
+    },
+    {
+      "at": "80A959",
+      "target": "80AA6B",
+      "width": 2,
+      "use": "80A958",
+      "meaning": "Suspend the task with D preserved at M16/X8.",
+      "bank": "80"
+    },
+    {
+      "at": "80A96F",
+      "target": "80AA6B",
+      "width": 2,
+      "use": "80A96E",
+      "meaning": "Suspend the task with D preserved at M8/X8.",
+      "bank": "80"
+    },
+    {
+      "at": "80A972",
+      "target": "80AA7B",
+      "width": 2,
+      "use": "80A971",
+      "meaning": "Configure the player between the two byte waits.",
+      "bank": "80"
+    },
+    {
+      "at": "80A975",
+      "target": "80AA6B",
+      "width": 2,
+      "use": "80A974",
+      "meaning": "Suspend the task with D preserved at M8/X8.",
+      "bank": "80"
+    },
+    {
+      "at": "80A983",
+      "target": "80AB12",
+      "width": 2,
+      "use": "80A982",
+      "meaning": "Advance the scripted player and inspect weapon records.",
+      "bank": "80"
+    },
+    {
+      "at": "80A9BE",
+      "target": "80AB12",
+      "width": 2,
+      "use": "80A9BD",
+      "meaning": "Advance the scripted player and inspect weapon records.",
+      "bank": "80"
+    },
+    {
+      "at": "80A9FA",
+      "target": "80AB12",
+      "width": 2,
+      "use": "80A9F9",
+      "meaning": "Advance the scripted player and inspect weapon records.",
+      "bank": "80"
+    },
+    {
+      "at": "80AA15",
+      "target": "80AB12",
+      "width": 2,
+      "use": "80AA14",
+      "meaning": "Advance the scripted player and inspect weapon records.",
+      "bank": "80"
+    },
+    {
+      "at": "80AA35",
+      "target": "80AB12",
+      "width": 2,
+      "use": "80AA34",
+      "meaning": "Advance the scripted player and inspect weapon records.",
+      "bank": "80"
+    },
+    {
+      "at": "80AA40",
+      "target": "80AB12",
+      "width": 2,
+      "use": "80AA3F",
+      "meaning": "Advance the scripted player and inspect weapon records.",
+      "bank": "80"
+    },
+    {
+      "at": "80AA45",
+      "target": "808561",
+      "width": 2,
+      "use": "80AA44",
+      "meaning": "Program-bank call.",
+      "bank": "80"
+    },
+    {
+      "at": "80AA4C",
+      "target": "808641",
+      "width": 2,
+      "use": "80AA4B",
+      "meaning": "Program-bank call.",
+      "bank": "80"
+    },
+    {
+      "at": "80AA55",
+      "target": "8081C0",
+      "width": 2,
+      "use": "80AA54",
+      "meaning": "Program-bank call.",
+      "bank": "80"
+    },
+    {
+      "at": "80AB31",
+      "target": "80AB34",
+      "width": 2,
+      "use": "80AB30",
+      "meaning": "Program-bank call.",
+      "bank": "80"
+    },
+    {
+      "at": "809A63",
+      "target": "80A49D",
+      "width": 2,
+      "use": "809A62",
+      "meaning": "Program-bank call.",
+      "bank": "80"
+    },
+    {
+      "at": "00B500",
+      "target": "00B503",
+      "width": 2,
+      "use": "00B4FF",
+      "meaning": "Program-bank call.",
+      "bank": "00"
+    },
+    {
+      "at": "00B515",
+      "target": "0081A3",
+      "width": 2,
+      "use": "00B514",
+      "meaning": "Register the selected task.",
+      "bank": "00"
+    },
+    {
+      "at": "00E9A3",
+      "target": "0081A3",
+      "width": 2,
+      "use": "00E9A2",
+      "meaning": "Register the selected task.",
+      "bank": "00"
+    },
+    {
+      "at": "80DD5A",
+      "target": "038DA0",
+      "width": 3,
+      "use": "80DD59",
+      "meaning": "Long call using the bank encoded in the instruction."
+    },
+    {
+      "at": "80A90B",
+      "target": "018000",
+      "width": 3,
+      "use": "80A90A",
+      "meaning": "Long call using the bank encoded in the instruction."
+    },
+    {
+      "at": "80A939",
+      "target": "07B440",
+      "width": 3,
+      "use": "80A938",
+      "meaning": "Long call using the bank encoded in the instruction."
+    },
+    {
+      "at": "80A952",
+      "target": "00B4FF",
+      "width": 3,
+      "use": "80A951",
+      "meaning": "Long call using the bank encoded in the instruction."
+    },
+    {
+      "at": "80A97A",
+      "target": "00E97B",
+      "width": 3,
+      "use": "80A979",
+      "meaning": "Long call using the bank encoded in the instruction."
+    },
+    {
+      "at": "80AA98",
+      "target": "048000",
+      "width": 3,
+      "use": "80AA97",
+      "meaning": "Long call using the bank encoded in the instruction."
+    },
+    {
+      "at": "80AAC4",
+      "target": "00872F",
+      "width": 3,
+      "use": "80AAC3",
+      "meaning": "Long call using the bank encoded in the instruction."
+    },
+    {
+      "at": "80AAD8",
+      "target": "01804A",
+      "width": 3,
+      "use": "80AAD7",
+      "meaning": "Long call using the bank encoded in the instruction."
+    },
+    {
+      "at": "80AAEB",
+      "target": "01805B",
+      "width": 3,
+      "use": "80AAEA",
+      "meaning": "Long call using the bank encoded in the instruction."
+    },
+    {
+      "at": "80A9EA",
+      "target": "00E97B",
+      "width": 3,
+      "use": "80A9E9",
+      "meaning": "Long call using the bank encoded in the instruction."
+    },
+    {
+      "at": "80AA11",
+      "target": "04D2D6",
+      "width": 3,
+      "use": "80AA10",
+      "meaning": "Long call using the bank encoded in the instruction."
+    },
+    {
+      "at": "80AB22",
+      "target": "048000",
+      "width": 3,
+      "use": "80AB21",
+      "meaning": "Long call using the bank encoded in the instruction."
+    },
+    {
+      "at": "07B5E0",
+      "target": "02DAE7",
+      "width": 3,
+      "use": "07B5DF",
+      "meaning": "Long call using the bank encoded in the instruction."
+    }
+  ],
+  "gaps": [
+    "The assigned $80 mirror and the $00 labels in the stage-route review share the same ROM bytes. Short transfers keep the current program bank. The assigned mirror is used for the script and scheduler listings. Both task-launch JSLs encode bank $00 explicitly. No live program-bank capture was taken.",
+    "The count assumes ordinary slot resumption, normal binary arithmetic and an unchanged seed. An initial word not divisible by four cannot reach zero by repeated four-unit decrements alone. No runtime timing, intervening write or equivalent managed continuation was verified.",
+    "The script setup uses DB=$06 for the checked directories. The external requests and display contents are outside the review."
+  ]
+}

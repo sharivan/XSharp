@@ -1,0 +1,1365 @@
+{
+  "id": "x2-pool-f653-3d",
+  "game": "X2",
+  "title": "Family 1 ID $3D and the three Hunter position flags",
+  "summary": "X2 USA has no family 1 placement for $3D. The constructor at $00:BECB calls the $1818 allocator, unlike the unrelated type 3 creation at $03:C417. The same three bytes used for Hunter stage selection at $04:BE69 also index this controller's coordinate table. ID $3D has two paths selected by parameter bit 7. A three-byte handshake at $1F54 synchronizes their progress with a caller in bank $00. This supports a map-marker interpretation. It does not establish visible output.",
+  "sources": [
+    "EnemyExtractor/RomImage.cs",
+    "docs/levels/native-spatial-triggers.md",
+    "docs/bosses/X2.md",
+    "docs/native-pause-menus.md"
+  ],
+  "blocks": [
+    {
+      "at": "80CF2F",
+      "role": "Select the family 1 pass.",
+      "notes": {
+        "80CF2F": "Read the byte at $1F29 after the preceding controller passes.",
+        "80CF32": "Zero selects the ordinary loop at $80:D008.",
+        "80CF34": "Nonzero selects the restricted loop. Both return with byte widths."
+      },
+      "m": 8,
+      "x": 8,
+      "count": 4
+    },
+    {
+      "at": "80CF39",
+      "role": "Ordinary pass call.",
+      "notes": {
+        "80CF39": "The two calls rejoin at $80:CF3C."
+      },
+      "m": 8,
+      "x": 8,
+      "count": 1
+    },
+    {
+      "at": "80D008",
+      "role": "Ordinary update for forty $20-byte slots.",
+      "notes": {
+        "80D00D": "Set D to the record, starting at $1818.",
+        "80D00E": "Normalize M and X before examining each slot.",
+        "80D012": "Skip a zero activity byte.",
+        "80D016": "Clear bit 7 of +$0E before dispatch.",
+        "80D01C": "Double the local ID in A8 and use that byte offset in the program-bank word table at $F653."
+      },
+      "m": 8,
+      "x": 8,
+      "count": 12
+    },
+    {
+      "at": "80D01F",
+      "role": "Advance the ordinary scan.",
+      "notes": {
+        "80D01F": "REP fixes A and carry before the next record even when a service changed the exit widths.",
+        "80D028": "Loop up to but excluding $1D18. The next slot normalizes both widths.",
+        "80D02A": "Leave M8/X8 on return."
+      },
+      "m": 8,
+      "x": 8,
+      "count": 7
+    },
+    {
+      "at": "80D02D",
+      "role": "Restricted update for the same pool.",
+      "notes": {
+        "80D033": "Use M8/X8 before each test.",
+        "80D037": "Zero bypasses this slot.",
+        "80D039": "A nonzero positive byte bypasses dispatch for the visibility test. Only negative activity dispatches.",
+        "80D043": "Clear bit 7 of +$0E first, then call the same program-bank word."
+      },
+      "m": 8,
+      "x": 8,
+      "count": 13
+    },
+    {
+      "at": "80D046",
+      "role": "Restricted dispatch return.",
+      "notes": {
+        "80D046": "Skip the visibility check after a full update."
+      },
+      "m": 8,
+      "x": 8,
+      "count": 1
+    },
+    {
+      "at": "80D048",
+      "role": "Restricted visibility path.",
+      "notes": {
+        "80D04A": "A positive activity byte only reaches $00:D859 when +$0E bit 7 is set.",
+        "80D04C": "Call the common screen-bounds service without running the local controller."
+      },
+      "m": 8,
+      "x": 8,
+      "count": 3
+    },
+    {
+      "at": "80D050",
+      "role": "Advance the restricted scan.",
+      "notes": {
+        "80D050": "Force A16 and clear carry regardless of the path.",
+        "80D059": "Use the same stride and exclusive limit as the ordinary scan.",
+        "80D05B": "Always restore M8/X8."
+      },
+      "m": 8,
+      "x": 8,
+      "count": 7
+    },
+    {
+      "at": "80F808",
+      "role": "Family 1 ID $3D long call.",
+      "notes": {
+        "80F808": "Enter bank $01 with D at the slot and M8/X8. The $80 addresses here mirror bank $00.",
+        "80F80C": "Both long return paths restore the M8/X8 contract."
+      },
+      "m": 8,
+      "x": 8,
+      "count": 2
+    },
+    {
+      "at": "01F25A",
+      "role": "Family 1 ID $3D phase dispatch.",
+      "notes": {
+        "01F25A": "Read the unscaled phase byte with X8.",
+        "01F25C": "Jump via a PB $01 word. The table has offsets 0, 2 and 4."
+      },
+      "m": 8,
+      "x": 8,
+      "count": 2
+    },
+    {
+      "at": "01F28F",
+      "role": "Dispatch the selected path and update animation.",
+      "notes": {
+        "01F28F": "Select one of two paths via +$02.",
+        "01F291": "Use the unscaled byte index. Each path returns with RTS.",
+        "01F294": "Tail-call the animation update. Its PLP/RTL at $08:C6D9 returns M8/X8 to the pool bridge, even if a step scheduled release."
+      },
+      "m": 8,
+      "x": 8,
+      "count": 3
+    },
+    {
+      "at": "01F29C",
+      "role": "Clear-bit parameter path.",
+      "notes": {
+        "01F29E": "Dispatch on +$03 using six bank $01 words."
+      },
+      "m": 8,
+      "x": 8,
+      "count": 2
+    },
+    {
+      "at": "01F265",
+      "role": "Initialize the slot and select the clear-bit path.",
+      "notes": {
+        "01F267": "Set +$18 to $30.",
+        "01F271": "Attribute byte = $20 + 2 * (parameter & $7F).",
+        "01F275": "Initialize +$16 to $91 and +$12 to 6.",
+        "01F27D": "Advance phase to 2.",
+        "01F281": "A set sign bit selects the second path.",
+        "01F283": "Otherwise clear both nested offsets and return without running the step."
+      },
+      "m": 8,
+      "x": 8,
+      "count": 19
+    },
+    {
+      "at": "01F288",
+      "role": "Select the set-bit path.",
+      "notes": {
+        "01F28A": "Use path offset 2 and clear its step."
+      },
+      "m": 8,
+      "x": 8,
+      "count": 4
+    },
+    {
+      "at": "01F2AD",
+      "role": "Clear-bit step 0 prepares a shared transfer.",
+      "notes": {
+        "01F2B1": "Set Y to $0150 with the accumulator still narrow.",
+        "01F2B4": "$01:F48B returns M8/X8 regardless of its input widths."
+      },
+      "m": 8,
+      "x": 8,
+      "count": 4
+    },
+    {
+      "at": "01F2B7",
+      "role": "Test the Hunter position byte.",
+      "notes": {
+        "01F2BB": "Select animation 4 before examining the position.",
+        "01F2BF": "The parameter already has bit 7 clear.",
+        "01F2C4": "Keep the sign bit and the low nibble.",
+        "01F2C8": "Only a positive nonzero masked value proceeds to the coordinate lookup.",
+        "01F2CC": "Write $FF to the indexed handshake for zero or negative input.",
+        "01F2D1": "Schedule phase 4 for the following call."
+      },
+      "m": 8,
+      "x": 8,
+      "count": 13
+    },
+    {
+      "at": "01F2F8",
+      "role": "Clear-bit step 2 moves downward.",
+      "notes": {
+        "01F2F8": "$00:DA02 subtracts signed 8.8 velocity from Y and restores P. Here $FC00 adds four pixels.",
+        "01F304": "Stay in step 2 while integer Y is below the target. Equality and overshoot both advance, without snapping.",
+        "01F308": "Select animation 5.",
+        "01F30E": "Advance to step 4.",
+        "01F310": "Call the common bounds service in either case."
+      },
+      "m": 8,
+      "x": 8,
+      "count": 12
+    },
+    {
+      "at": "01F315",
+      "role": "Clear-bit step 4 waits for animation status.",
+      "notes": {
+        "01F317": "Wait for bit 7 of +$0F.",
+        "01F31E": "Read the indexed selector at $06:F0C3, values 7, 6 and 8.",
+        "01F321": "Select that animation and advance to step 6.",
+        "01F329": "Run the bounds service while waiting and on the transition."
+      },
+      "m": 8,
+      "x": 8,
+      "count": 11
+    },
+    {
+      "at": "01F32E",
+      "role": "Clear-bit step 6 waits for a second status bit.",
+      "notes": {
+        "01F332": "When clear go straight to the bounds service.",
+        "01F33D": "Word lookup at $06:F0C9 indexed by twice the ordinal gives $005A, $0130 and $0120.",
+        "01F340": "Call the shared helper with both registers wide. It returns both narrow."
+      },
+      "m": 8,
+      "x": 8,
+      "count": 10
+    },
+    {
+      "at": "01F343",
+      "role": "Publish the clear-bit path's readiness.",
+      "notes": {
+        "01F34C": "Set the indexed handshake to 1.",
+        "01F34F": "Select from $06:F0C6, values 2, 1 and 3.",
+        "01F358": "Advance to step 8.",
+        "01F35A": "Both paths rejoin at the bounds check."
+      },
+      "m": 8,
+      "x": 8,
+      "count": 12
+    },
+    {
+      "at": "01F35F",
+      "role": "Clear-bit step 8 waits for global release.",
+      "notes": {
+        "01F362": "Stay here while $1F57 is zero.",
+        "01F366": "Override the ordinal-specific attribute with $2E.",
+        "01F370": "Request X = $70, Y = $0150. $01:8000 preserves P and D via $01:806B..6D.",
+        "01F378": "Select animation 0.",
+        "01F37C": "Restart the visibility counter and enter step $0A.",
+        "01F382": "Call the bounds service."
+      },
+      "m": 8,
+      "x": 8,
+      "count": 16
+    },
+    {
+      "at": "01F387",
+      "role": "Clear-bit step $0A alternates the bounds call for thirty updates.",
+      "notes": {
+        "01F38D": "Once the counter already holds 30 or more, call the bounds service every time.",
+        "01F390": "Increment only below 30.",
+        "01F394": "Odd post-increment counts call the bounds service. Even counts skip it, including 30.",
+        "01F396": "Return to the animation tail even on a skipped call."
+      },
+      "m": 8,
+      "x": 8,
+      "count": 9
+    },
+    {
+      "at": "01F397",
+      "role": "Run the clear-bit visibility check.",
+      "notes": {
+        "01F397": "Use the common screen bounds check without changing the phase."
+      },
+      "m": 8,
+      "x": 8,
+      "count": 2
+    },
+    {
+      "at": "01F39C",
+      "role": "Set-bit path dispatcher.",
+      "notes": {
+        "01F39E": "Call one of five substeps using an unscaled byte offset.",
+        "01F3A1": "Every substep returns through this check, including one that schedules retirement."
+      },
+      "m": 8,
+      "x": 8,
+      "count": 4
+    },
+    {
+      "at": "01F487",
+      "role": "Retire on the next phase dispatch.",
+      "notes": {
+        "01F487": "Tail-call $00:DB5C to clear local words at +$00, +$02 and +$0E. This exit ignores the event link and returns M8/X8."
+      },
+      "m": 8,
+      "x": 8,
+      "count": 1
+    },
+    {
+      "at": "01F48B",
+      "role": "Prepare the shared indexed service.",
+      "notes": {
+        "01F48B": "Normalize both registers to 16 bits. Callers can also enter M16/X16.",
+        "01F48F": "Keep the seven-bit ordinal and multiply by 16 for X.",
+        "01F497": "Forward Y from the caller.",
+        "01F49B": "Force M8/X8 before RTS."
+      },
+      "m": 8,
+      "x": 16,
+      "count": 11
+    },
+    {
+      "at": "01F2D4",
+      "role": "Place the descending marker above its selected destination.",
+      "notes": {
+        "01F2D4": "Use four times (stage - 1) as the byte offset.",
+        "01F2DA": "DBR $06 supplies X and Y at $F0CF + offset. The eight stage pairs are (176,118), (152,112), (224,128), (198,86), (131,86), (72,128), (36,100) and (104,128).",
+        "01F2DF": "Start at integer Y = 0.",
+        "01F2E4": "Keep the paired Y word in +$1A as a threshold.",
+        "01F2E9": "Set signed velocity to -$0400.",
+        "01F2F5": "Advance to step 2."
+      },
+      "m": 8,
+      "x": 8,
+      "count": 18
+    },
+    {
+      "at": "01F3B0",
+      "role": "Set-bit step 0 starts outside the visible area.",
+      "notes": {
+        "01F3B5": "Set integer X and Y to $01FF before testing the position flag.",
+        "01F3C0": "Load the ordinal-specific word from $06:F0C9.",
+        "01F3C4": "Enter the indexed helper with M16/X16 and return M8/X8."
+      },
+      "m": 8,
+      "x": 8,
+      "count": 11
+    },
+    {
+      "at": "01F3C7",
+      "role": "Test both high bits before applying an initial position.",
+      "notes": {
+        "01F3D1": "Select the ordinal-specific animation from $06:F0C6.",
+        "01F3DD": "Zero skips placement.",
+        "01F3DF": "Positive nonzero values place the marker.",
+        "01F3E4": "For a negative value, BIT takes V from bit 6. Clear skips placement, set allows it.",
+        "01F3E6": "The low nibble is a one-based stage. The guard did not separately test the nibble.",
+        "01F3EE": "Read both target words from $06:F0CF + 4 * (stage - 1).",
+        "01F3FB": "Set signed velocity +$0400 for upward motion.",
+        "01F407": "Even a skipped placement enters step 2."
+      },
+      "m": 8,
+      "x": 8,
+      "count": 32
+    },
+    {
+      "at": "01F40A",
+      "role": "Set-bit step 2 awaits the caller's signal.",
+      "notes": {
+        "01F40F": "Read the indexed byte at $1F54.",
+        "01F412": "Nonzero releases the wait. Zero returns to the common bounds service."
+      },
+      "m": 8,
+      "x": 8,
+      "count": 6
+    },
+    {
+      "at": "01F42E",
+      "role": "Set-bit step 4 waits on animation status.",
+      "notes": {
+        "01F430": "Only a negative +$0F begins the change."
+      },
+      "m": 8,
+      "x": 8,
+      "count": 3
+    },
+    {
+      "at": "01F433",
+      "role": "Prepare the ordinal service once.",
+      "notes": {
+        "01F438": "Y = $0150. The helper leaves X8 despite an X16 call."
+      },
+      "m": 8,
+      "x": 8,
+      "count": 3
+    },
+    {
+      "at": "01F43B",
+      "role": "Select animation 9.",
+      "notes": {
+        "01F43F": "Select animation 9 before entering step 6.",
+        "01F445": "The next animation gate runs on the following update."
+      },
+      "m": 8,
+      "x": 8,
+      "count": 6
+    },
+    {
+      "at": "01F448",
+      "role": "Set-bit step 6 has a second animation gate.",
+      "notes": {
+        "01F44A": "Wait for bit 7 of +$0F again."
+      },
+      "m": 8,
+      "x": 8,
+      "count": 3
+    },
+    {
+      "at": "01F44D",
+      "role": "Prepare departure.",
+      "notes": {
+        "01F44F": "Select animation 4.",
+        "01F45B": "Move Y upward by 8 pixels before integration begins.",
+        "01F460": "Set positive $0400 for the subtracting integrator.",
+        "01F466": "Select step 8."
+      },
+      "m": 8,
+      "x": 8,
+      "count": 13
+    },
+    {
+      "at": "01F469",
+      "role": "Set-bit step 8 rises and tests the top edge.",
+      "notes": {
+        "01F469": "$00:DA02 subtracts four pixels per eligible call.",
+        "01F472": "Add 32 to the current Y for the sign test without storing the sum.",
+        "01F477": "A negative 16-bit sum releases the wait. Y = -32 still waits, Y = -33 exits."
+      },
+      "m": 8,
+      "x": 8,
+      "count": 8
+    },
+    {
+      "at": "01F47A",
+      "role": "Notify completion and schedule release.",
+      "notes": {
+        "01F47A": "Mask the sign bit out of the ordinal.",
+        "01F47F": "Clear the corresponding byte of $1F54.",
+        "01F484": "Select phase 4. Bounds and animation still run this update."
+      },
+      "m": 8,
+      "x": 8,
+      "count": 7
+    },
+    {
+      "at": "00BECB",
+      "role": "Create a family 1 ID $3D slot.",
+      "notes": {
+        "00BECF": "Save the one-byte parameter on the stack.",
+        "00BED0": "$00:DA97 searches $1818 to below $1D18 in $20-byte steps. Both exits leave M8/X16.",
+        "00BED4": "Failure returns A = 1. Success via $00:DAFF sets Z.",
+        "00BED6": "Activate the free record, then clear three state bytes.",
+        "00BEE4": "Assign ID $3D.",
+        "00BEE8": "Use the restored parameter intact. No event status link is assigned.",
+        "00BEED": "Increment the caller's step twice on success only."
+      },
+      "m": 8,
+      "x": 8,
+      "count": 17
+    },
+    {
+      "at": "00BEF2",
+      "role": "Return after allocation failure.",
+      "notes": {
+        "00BEF2": "Restore byte indexes and pop the parameter. Leave the caller's +$02 unchanged."
+      },
+      "m": 8,
+      "x": 16,
+      "count": 3
+    },
+    {
+      "at": "00BE74",
+      "role": "Select a step for the clear-bit group.",
+      "notes": {
+        "00BE7A": "Use +$02 as an even offset in the four-word table."
+      },
+      "m": 8,
+      "x": 8,
+      "count": 3
+    },
+    {
+      "at": "00BE85",
+      "role": "Create a marker with a clear sign bit.",
+      "notes": {
+        "00BE85": "Use the current ordinal from caller +$27.",
+        "00BE87": "Jump to the common constructor. A full pool leaves this step available to retry."
+      },
+      "m": 8,
+      "x": 8,
+      "count": 2
+    },
+    {
+      "at": "00BE8A",
+      "role": "After each creation, test its readiness.",
+      "notes": {
+        "00BE8D": "The helper explicitly sets Z only when all three have reported.",
+        "00BE91": "Default delay is 30 updates.",
+        "00BE97": "Use a single update when +$2C is below 2.",
+        "00BE9F": "Enter countdown step 6."
+      },
+      "m": 8,
+      "x": 8,
+      "count": 13
+    },
+    {
+      "at": "00BEA4",
+      "role": "Release the group at timer expiry.",
+      "notes": {
+        "00BEA6": "Wait for the countdown to reach zero.",
+        "00BEAA": "Set $1F57 and $1F58 to 1.",
+        "00BEB2": "Advance the caller to phase $0A."
+      },
+      "m": 8,
+      "x": 8,
+      "count": 10
+    },
+    {
+      "at": "00BEB9",
+      "role": "Reset the three flags and ordinal.",
+      "notes": {
+        "00BEB9": "Reset the caller's ordinal.",
+        "00BEBD": "Clear all three handshake bytes in descending order.",
+        "00BEC3": "Reset the common release signal before advancing to step 2."
+      },
+      "m": 8,
+      "x": 8,
+      "count": 9
+    },
+    {
+      "at": "00BEF6",
+      "role": "Test a single readiness byte.",
+      "notes": {
+        "00BEFB": "Both $01 and $FF count as ready.",
+        "00BEFD": "Clear Z explicitly on a pending zero byte."
+      },
+      "m": 8,
+      "x": 8,
+      "count": 5
+    },
+    {
+      "at": "01F415",
+      "role": "Resolve the set-bit release request.",
+      "notes": {
+        "01F418": "For zero, BIT leaves V clear and the marker retires.",
+        "01F41A": "Positive values start the animated exit.",
+        "01F41F": "Negative values start it only with bit 6 set.",
+        "01F421": "Otherwise acknowledge immediately by writing zero.",
+        "01F426": "Schedule phase 4 without upward motion."
+      },
+      "m": 8,
+      "x": 8,
+      "count": 9
+    },
+    {
+      "at": "01F429",
+      "role": "Schedule the animated exit.",
+      "notes": {
+        "01F42B": "Wait at step 4 on the next update."
+      },
+      "m": 8,
+      "x": 8,
+      "count": 3
+    },
+    {
+      "at": "00BD4F",
+      "role": "Attempt three initial records with parameter bit 7 set.",
+      "notes": {
+        "00BD51": "The constructor restores A on both outcomes.",
+        "00BD54": "Advance the parameter even on allocation failure.",
+        "00BD57": "Attempt $80, $81 and $82 once each. The loop never retries a missed ordinal.",
+        "00BD5D": "Reset the caller's nested offsets after all attempts."
+      },
+      "m": 8,
+      "x": 8,
+      "count": 10
+    },
+    {
+      "at": "00BE25",
+      "role": "Select the next set-bit group operation.",
+      "notes": {
+        "00BE2B": "Use +$02 to dispatch initialization, request or wait."
+      },
+      "m": 8,
+      "x": 8,
+      "count": 3
+    },
+    {
+      "at": "00BE34",
+      "role": "Request exit for a single marker.",
+      "notes": {
+        "00BE38": "Write 1 to the handshake selected by +$27.",
+        "00BE3D": "Wait in caller step 4."
+      },
+      "m": 8,
+      "x": 8,
+      "count": 6
+    },
+    {
+      "at": "00BE40",
+      "role": "Wait for acknowledgment.",
+      "notes": {
+        "00BE45": "Only zero advances the caller. A missed allocation in the earlier batch leaves no matching local acknowledgment. This wait has no timeout."
+      },
+      "m": 8,
+      "x": 8,
+      "count": 4
+    },
+    {
+      "at": "00BE48",
+      "role": "Advance to the next ordinal.",
+      "notes": {
+        "00BE4D": "After three acknowledgments reset position flags.",
+        "00BE51": "Otherwise request the next marker."
+      },
+      "m": 8,
+      "x": 8,
+      "count": 7
+    },
+    {
+      "at": "00BE54",
+      "role": "Reduce the three position flags in reverse order.",
+      "notes": {
+        "00BE59": "Negative records take the $80 replacement branch.",
+        "00BE5B": "Keep the stage nibble for nonnegative records."
+      },
+      "m": 8,
+      "x": 8,
+      "count": 5
+    },
+    {
+      "at": "00BF00",
+      "role": "Continue constructing the clear-bit group.",
+      "notes": {
+        "00BF05": "Only the third acknowledgment reaches the Z-set return.",
+        "00BF09": "Select step 2 for the next creation and return Z clear."
+      },
+      "m": 8,
+      "x": 8,
+      "count": 8
+    },
+    {
+      "at": "00BF0E",
+      "role": "Report all three ready.",
+      "notes": {
+        "00BF0E": "Set Z explicitly for the caller's test."
+      },
+      "m": 8,
+      "x": 8,
+      "count": 2
+    },
+    {
+      "at": "808036",
+      "role": "Normal data bank.",
+      "notes": {
+        "80803B": "Install DBR $06 for the absolute table reads. Indirect jumps still use the program bank."
+      },
+      "m": 16,
+      "x": 16,
+      "count": 4
+    },
+    {
+      "at": "00BE5F",
+      "role": "Commit normalized Hunter flags.",
+      "notes": {
+        "00BE5F": "Replace negative values with $80.",
+        "00BE61": "Store the normalized value and process the previous ordinal.",
+        "00BE6D": "Select phase 8 and clear both nested offsets."
+      },
+      "m": 8,
+      "x": 8,
+      "count": 10
+    },
+    {
+      "at": "00BC6A",
+      "role": "Coordinate the phases before the ordinary pool update.",
+      "notes": {
+        "00BC6D": "Use $1E58 as the caller direct page.",
+        "00BC70": "Select a phase by +$01. Phases 6 and 8 coordinate the two groups.",
+        "00BC87": "Call the ordinary family 1 loop after the coordinator. Its slots can see requests written in this invocation."
+      },
+      "m": 8,
+      "x": 8,
+      "count": 16
+    }
+  ],
+  "fields": [
+    {
+      "base": "WRAM",
+      "offset": "$1F29",
+      "size": 1,
+      "meaning": "Nonzero selects the restricted update.",
+      "refs": [
+        "80CF2F",
+        "80CF32"
+      ]
+    },
+    {
+      "base": "Family 1 slot D",
+      "offset": "+$00",
+      "size": 1,
+      "meaning": "Nonzero dispatches normally. Only bit 7 enables restricted dispatch.",
+      "refs": [
+        "80D010",
+        "80D035",
+        "80D039",
+        "00BED6"
+      ]
+    },
+    {
+      "base": "Family 1 slot D",
+      "offset": "+$0A",
+      "size": 1,
+      "meaning": "Family-local selector doubled modulo 256 for the word lookup.",
+      "refs": [
+        "80D018",
+        "80D03F",
+        "00BEE4"
+      ]
+    },
+    {
+      "base": "Family 1 slot D",
+      "offset": "+$0E",
+      "size": 1,
+      "meaning": "Bit 7 clears before local dispatch and controls the restricted visibility-only path.",
+      "refs": [
+        "80D016",
+        "80D03D",
+        "80D048"
+      ]
+    },
+    {
+      "base": "Family 1 slot D",
+      "offset": "+$01",
+      "size": 1,
+      "meaning": "Phase 0 initializes, 2 runs the chosen path and 4 retires.",
+      "refs": [
+        "00BED9",
+        "01F25A",
+        "01F27D",
+        "01F2D1",
+        "01F426",
+        "01F484"
+      ]
+    },
+    {
+      "base": "Family 1 slot D",
+      "offset": "+$02",
+      "size": 1,
+      "meaning": "Path 0 descends. Path 2 departs.",
+      "refs": [
+        "01F283",
+        "01F28A",
+        "01F28F"
+      ]
+    },
+    {
+      "base": "Family 1 slot D",
+      "offset": "+$03",
+      "size": 1,
+      "meaning": "Step in the chosen path. All writes use even byte offsets.",
+      "refs": [
+        "01F285",
+        "01F28C",
+        "01F29C",
+        "01F2F5",
+        "01F39C",
+        "01F407"
+      ]
+    },
+    {
+      "base": "Family 1 slot D",
+      "offset": "+$05",
+      "size": 2,
+      "meaning": "Integer X from the stage-indexed coordinate table.",
+      "refs": [
+        "01F2DD",
+        "01F3B5",
+        "01F3F1"
+      ]
+    },
+    {
+      "base": "Family 1 slot D",
+      "offset": "+$08",
+      "size": 2,
+      "meaning": "Integer Y. Both paths integrate the fractional byte at +$07 through $00:DA02.",
+      "refs": [
+        "01F2DF",
+        "01F2FE",
+        "01F3F6",
+        "01F45B",
+        "01F46F"
+      ]
+    },
+    {
+      "base": "Family 1 slot D",
+      "offset": "+$0B",
+      "size": 1,
+      "meaning": "Bit 7 selects departure. The caller passes low ordinals 0, 1 and 2.",
+      "refs": [
+        "00BEE8",
+        "01F269",
+        "01F27F",
+        "01F281",
+        "01F3D5"
+      ]
+    },
+    {
+      "base": "Family 1 slot D",
+      "offset": "+$0F",
+      "size": 1,
+      "meaning": "Bit 7 gates animation transitions.",
+      "refs": [
+        "01F315",
+        "01F330",
+        "01F42E",
+        "01F448"
+      ]
+    },
+    {
+      "base": "Family 1 slot D",
+      "offset": "+$11",
+      "size": 1,
+      "meaning": "Attribute selected by ordinal, overwritten on common release.",
+      "refs": [
+        "01F271",
+        "01F366"
+      ]
+    },
+    {
+      "base": "Family 1 slot D",
+      "offset": "+$12",
+      "size": 1,
+      "meaning": "Bounds queue index 6. $00:D88C uses a word table, selecting $00:D8EF.",
+      "refs": [
+        "01F279",
+        "01F310"
+      ]
+    },
+    {
+      "base": "Family 1 slot D",
+      "offset": "+$16",
+      "size": 1,
+      "meaning": "Animation set $91.",
+      "refs": [
+        "01F275"
+      ]
+    },
+    {
+      "base": "Family 1 slot D",
+      "offset": "+$18",
+      "size": 1,
+      "meaning": "Initial value $30.",
+      "refs": [
+        "01F267"
+      ]
+    },
+    {
+      "base": "Family 1 slot D",
+      "offset": "+$1A",
+      "size": 2,
+      "meaning": "Descent Y threshold. No snap to a nonmultiple of four.",
+      "refs": [
+        "01F2E4",
+        "01F300"
+      ]
+    },
+    {
+      "base": "Family 1 slot D",
+      "offset": "+$1C",
+      "size": 2,
+      "meaning": "Signed 8.8 vertical velocity, subtracted from Y.",
+      "refs": [
+        "01F2E9",
+        "01F3FB",
+        "01F460",
+        "01F469"
+      ]
+    },
+    {
+      "base": "Family 1 slot D",
+      "offset": "+$1F",
+      "size": 1,
+      "meaning": "Counter capped at 30 on the final clear-bit path.",
+      "refs": [
+        "01F37C",
+        "01F389",
+        "01F390"
+      ]
+    },
+    {
+      "base": "Caller D",
+      "offset": "+$02",
+      "size": 1,
+      "meaning": "Caller step advanced twice by successful allocation. The first batch clears it explicitly.",
+      "refs": [
+        "00BEED",
+        "00BEEF",
+        "00BD5D",
+        "00BE7A"
+      ]
+    },
+    {
+      "base": "Caller D",
+      "offset": "+$26",
+      "size": 1,
+      "meaning": "Delay of 1 or 30 updates after the three readiness replies.",
+      "refs": [
+        "00BE91",
+        "00BE9B",
+        "00BEA4"
+      ]
+    },
+    {
+      "base": "Caller D",
+      "offset": "+$27",
+      "size": 1,
+      "meaning": "Index of the marker being requested or tested.",
+      "refs": [
+        "00BEB9",
+        "00BE34",
+        "00BE49",
+        "00BE85",
+        "00BEF6",
+        "00BF01"
+      ]
+    },
+    {
+      "base": "WRAM",
+      "offset": "$1F54",
+      "size": 3,
+      "meaning": "One byte per ordinal. Clear-bit path posts 1 or $FF. Set-bit path waits for 1 then clears the byte.",
+      "refs": [
+        "00BE38",
+        "00BE42",
+        "00BEF8",
+        "01F2CC",
+        "01F34C",
+        "01F40F",
+        "01F421",
+        "01F47F"
+      ]
+    },
+    {
+      "base": "WRAM",
+      "offset": "$1F57",
+      "size": 1,
+      "meaning": "Common release, cleared before processing the group.",
+      "refs": [
+        "00BEC3",
+        "00BEAA",
+        "01F35F"
+      ]
+    },
+    {
+      "base": "WRAM",
+      "offset": "$1FD6",
+      "size": 3,
+      "meaning": "The low nibbles also drive Hunter selection at $04:BE69. Ordinals 0, 1 and 2 correspond to Agile, Serges and Violen in the boss notes. The two marker paths handle bits 6 and 7 differently. The inventory maps bit 7 to a recovered part.",
+      "refs": [
+        "00BE56",
+        "01F2C1",
+        "01F3DA",
+        "01F3E1",
+        "01F415",
+        "01F41C"
+      ]
+    }
+  ],
+  "pointers": [
+    {
+      "at": "80F6CD",
+      "width": 2,
+      "bank": "80",
+      "target": "80F808",
+      "use": "80D01C",
+      "meaning": "Ordinary loop. ID $3D indexes $F653 + twice the ID."
+    },
+    {
+      "at": "80F6CD",
+      "width": 2,
+      "bank": "80",
+      "target": "80F808",
+      "use": "80D043",
+      "meaning": "Restricted loop. Same word, conditional dispatch."
+    },
+    {
+      "at": "80F809",
+      "width": 3,
+      "bank": "01",
+      "target": "01F25A",
+      "use": "80F808",
+      "meaning": "Long operand of the family 1 bridge."
+    },
+    {
+      "at": "80CF35",
+      "width": 2,
+      "bank": "80",
+      "target": "80D02D",
+      "use": "80CF34",
+      "meaning": "Restricted pass in the mirrored code bank."
+    },
+    {
+      "at": "80CF3A",
+      "width": 2,
+      "bank": "80",
+      "target": "80D008",
+      "use": "80CF39",
+      "meaning": "Ordinary pass in the mirrored code bank."
+    },
+    {
+      "at": "01F25F",
+      "width": 2,
+      "bank": "01",
+      "target": "01F265",
+      "use": "01F25C",
+      "meaning": "Initialize. Offset 0."
+    },
+    {
+      "at": "01F261",
+      "width": 2,
+      "bank": "01",
+      "target": "01F28F",
+      "use": "01F25C",
+      "meaning": "Active. Offset 2."
+    },
+    {
+      "at": "01F263",
+      "width": 2,
+      "bank": "01",
+      "target": "01F487",
+      "use": "01F25C",
+      "meaning": "Release. Offset 4."
+    },
+    {
+      "at": "01F298",
+      "width": 2,
+      "bank": "01",
+      "target": "01F29C",
+      "use": "01F291",
+      "meaning": "Arrival. Offset 0."
+    },
+    {
+      "at": "01F29A",
+      "width": 2,
+      "bank": "01",
+      "target": "01F39C",
+      "use": "01F291",
+      "meaning": "Departure. Offset 2."
+    },
+    {
+      "at": "01F2A1",
+      "width": 2,
+      "bank": "01",
+      "target": "01F2AD",
+      "use": "01F29E",
+      "meaning": "Choose target. Offset 0."
+    },
+    {
+      "at": "01F2A3",
+      "width": 2,
+      "bank": "01",
+      "target": "01F2F8",
+      "use": "01F29E",
+      "meaning": "Descend. Offset 2."
+    },
+    {
+      "at": "01F2A5",
+      "width": 2,
+      "bank": "01",
+      "target": "01F315",
+      "use": "01F29E",
+      "meaning": "Wait on animation. Offset 4."
+    },
+    {
+      "at": "01F2A7",
+      "width": 2,
+      "bank": "01",
+      "target": "01F32E",
+      "use": "01F29E",
+      "meaning": "Signal readiness. Offset 6."
+    },
+    {
+      "at": "01F2A9",
+      "width": 2,
+      "bank": "01",
+      "target": "01F35F",
+      "use": "01F29E",
+      "meaning": "Wait on release. Offset 8."
+    },
+    {
+      "at": "01F2AB",
+      "width": 2,
+      "bank": "01",
+      "target": "01F387",
+      "use": "01F29E",
+      "meaning": "Alternate bounds check. Offset 10."
+    },
+    {
+      "at": "01F295",
+      "width": 3,
+      "bank": "08",
+      "target": "08C673",
+      "use": "01F294",
+      "meaning": "Common animation update via tail transfer."
+    },
+    {
+      "at": "01F488",
+      "width": 3,
+      "bank": "00",
+      "target": "00DB5C",
+      "use": "01F487",
+      "meaning": "Final slot release."
+    },
+    {
+      "at": "01F2B5",
+      "width": 2,
+      "bank": "01",
+      "target": "01F48B",
+      "use": "01F2B4",
+      "meaning": "Prepare the shared ordinal-based service."
+    },
+    {
+      "at": "01F341",
+      "width": 2,
+      "bank": "01",
+      "target": "01F48B",
+      "use": "01F340",
+      "meaning": "Prepare the indexed second transfer."
+    },
+    {
+      "at": "01F498",
+      "width": 3,
+      "bank": "01",
+      "target": "018000",
+      "use": "01F497",
+      "meaning": "Call the common service."
+    },
+    {
+      "at": "01F3A6",
+      "width": 2,
+      "bank": "01",
+      "target": "01F3B0",
+      "use": "01F39E",
+      "meaning": "Set-bit path step 0."
+    },
+    {
+      "at": "01F3A8",
+      "width": 2,
+      "bank": "01",
+      "target": "01F40A",
+      "use": "01F39E",
+      "meaning": "Set-bit path step 2."
+    },
+    {
+      "at": "01F3AA",
+      "width": 2,
+      "bank": "01",
+      "target": "01F42E",
+      "use": "01F39E",
+      "meaning": "Set-bit path step 4."
+    },
+    {
+      "at": "01F3AC",
+      "width": 2,
+      "bank": "01",
+      "target": "01F448",
+      "use": "01F39E",
+      "meaning": "Set-bit path step 6."
+    },
+    {
+      "at": "01F3AE",
+      "width": 2,
+      "bank": "01",
+      "target": "01F469",
+      "use": "01F39E",
+      "meaning": "Set-bit path step 8."
+    },
+    {
+      "at": "01F3C5",
+      "width": 2,
+      "bank": "01",
+      "target": "01F48B",
+      "use": "01F3C4",
+      "meaning": "Set-bit ordinal service on entry."
+    },
+    {
+      "at": "01F439",
+      "width": 2,
+      "bank": "01",
+      "target": "01F48B",
+      "use": "01F438",
+      "meaning": "Set-bit service before animation 9."
+    },
+    {
+      "at": "00BED1",
+      "width": 3,
+      "bank": "00",
+      "target": "00DA97",
+      "use": "00BED0",
+      "meaning": "Family 1 allocation service."
+    },
+    {
+      "at": "00BE88",
+      "width": 2,
+      "bank": "00",
+      "target": "00BECB",
+      "use": "00BE87",
+      "meaning": "Shared constructor with clear parameter bit 7."
+    },
+    {
+      "at": "00BE8B",
+      "width": 2,
+      "bank": "00",
+      "target": "00BEF6",
+      "use": "00BE8A",
+      "meaning": "Readiness test."
+    },
+    {
+      "at": "00BE7D",
+      "width": 2,
+      "bank": "00",
+      "target": "00BEB9",
+      "use": "00BE7A",
+      "meaning": "Caller step 0."
+    },
+    {
+      "at": "00BE7F",
+      "width": 2,
+      "bank": "00",
+      "target": "00BE85",
+      "use": "00BE7A",
+      "meaning": "Caller step 2."
+    },
+    {
+      "at": "00BE81",
+      "width": 2,
+      "bank": "00",
+      "target": "00BE8A",
+      "use": "00BE7A",
+      "meaning": "Caller step 4."
+    },
+    {
+      "at": "00BE83",
+      "width": 2,
+      "bank": "00",
+      "target": "00BEA4",
+      "use": "00BE7A",
+      "meaning": "Caller step 6."
+    },
+    {
+      "at": "00BD52",
+      "width": 2,
+      "bank": "00",
+      "target": "00BECB",
+      "use": "00BD51",
+      "meaning": "Constructor call with sign bit set."
+    },
+    {
+      "at": "00BE2E",
+      "width": 2,
+      "bank": "00",
+      "target": "00BEB9",
+      "use": "00BE2B",
+      "meaning": "Set-bit caller step 0."
+    },
+    {
+      "at": "00BE30",
+      "width": 2,
+      "bank": "00",
+      "target": "00BE34",
+      "use": "00BE2B",
+      "meaning": "Set-bit caller step 2."
+    },
+    {
+      "at": "00BE32",
+      "width": 2,
+      "bank": "00",
+      "target": "00BE40",
+      "use": "00BE2B",
+      "meaning": "Set-bit caller step 4."
+    },
+    {
+      "at": "00BC8E",
+      "width": 2,
+      "bank": "00",
+      "target": "00BC9C",
+      "use": "00BC70",
+      "meaning": "Coordinator phase 0."
+    },
+    {
+      "at": "00BC90",
+      "width": 2,
+      "bank": "00",
+      "target": "00BD62",
+      "use": "00BC70",
+      "meaning": "Coordinator phase 2."
+    },
+    {
+      "at": "00BC92",
+      "width": 2,
+      "bank": "00",
+      "target": "00BDDE",
+      "use": "00BC70",
+      "meaning": "Coordinator phase 4."
+    },
+    {
+      "at": "00BC94",
+      "width": 2,
+      "bank": "00",
+      "target": "00BE25",
+      "use": "00BC70",
+      "meaning": "Coordinator phase 6."
+    },
+    {
+      "at": "00BC96",
+      "width": 2,
+      "bank": "00",
+      "target": "00BE74",
+      "use": "00BC70",
+      "meaning": "Coordinator phase 8."
+    },
+    {
+      "at": "00BC98",
+      "width": 2,
+      "bank": "00",
+      "target": "00BF11",
+      "use": "00BC70",
+      "meaning": "Coordinator phase 10."
+    },
+    {
+      "at": "00BC9A",
+      "width": 2,
+      "bank": "00",
+      "target": "00BFE4",
+      "use": "00BC70",
+      "meaning": "Coordinator phase 12."
+    },
+    {
+      "at": "00BC88",
+      "width": 2,
+      "bank": "00",
+      "target": "00D008",
+      "use": "00BC87",
+      "meaning": "Ordinary family 1 pass, mirrored at $80:D008."
+    }
+  ],
+  "gaps": [
+    "No playthrough, visible effect, exact role of every caller mode or full set of possible dynamic producers was established.",
+    "The parameter's low seven bits index three-element tables without a local bound check. Coordinate selection similarly relies on valid nonzero stage values in the caller's records. No data outside those observed ranges is interpreted here."
+  ]
+}

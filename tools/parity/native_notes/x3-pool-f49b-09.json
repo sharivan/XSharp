@@ -1,0 +1,684 @@
+{
+  "id": "x3-pool-f49b-09",
+  "game": "X3",
+  "title": "Intro dual-window controller in the type 0 pool",
+  "summary": "The two X3 type 0 ID $09 records share a single controller guarded by $1F56. Stage 00 uses $3C:CE4B -> $3C:CE6B. Records $3C:CEB8 and $3C:CED8 match native package indices 10 and 14, subtype 0, flags 4, positions (3072,1120) and (3296,1120). The handler takes a pair of coordinates from a separate subtype table, oscillates an angle, prepares two window boundaries using a WRAM call and alternates the destination buffers with clock parity. A change to $1F18 or a signed low-byte test against background Y terminate the effect.",
+  "sources": [
+    "docs/levels/x3-event-review.md",
+    "docs/levels/native-spatial-triggers.md",
+    "ROMExporter/MegaEDX/MMXCoreLoader.cs",
+    "XSharp.LevelSandbox/Assets/Levels/X3/00.xlevel"
+  ],
+  "blocks": [
+    {
+      "at": "80DB00",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "Dispatch through $F49B",
+      "notes": {
+        "80DB00": "Use +$0A from the active slot in direct page. Eight-bit A and index registers select a word by doubling the local ID.",
+        "80DB04": "Index bank $80 words with the doubled byte. These are type 0 stage objects."
+      }
+    },
+    {
+      "at": "80F4F5",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Veneer for local ID $09",
+      "notes": {
+        "80F4F5": "Long call preserving the slot direct page.",
+        "80F4F9": "The target returns long. Resume the pool caller with RTS."
+      }
+    },
+    {
+      "at": "80DAC2",
+      "count": 9,
+      "m": 8,
+      "x": 8,
+      "role": "Conditional stage-object update",
+      "notes": {
+        "80DAC4": "Start at $1518.",
+        "80DAC7": "D is the current slot.",
+        "80DACC": "Skip zero status.",
+        "80DACE": "Only a negative status takes this dispatch path.",
+        "80DAD0": "Enter after the previous-position stores."
+      }
+    },
+    {
+      "at": "80DAD5",
+      "count": 12,
+      "m": 8,
+      "x": 8,
+      "role": "Advance the alternate slot scan",
+      "notes": {
+        "80DAD7": "A nonnegative +$0E skips the submission helper.",
+        "80DAE0": "A clear $1F28 returns to the other scan tail.",
+        "80DAE5": "Advance by $30.",
+        "80DAE8": "Exclusive end $1818 gives sixteen slots."
+      }
+    },
+    {
+      "at": "80DAF0",
+      "count": 8,
+      "m": 8,
+      "x": 8,
+      "role": "Normal and alternate dispatch prologues",
+      "notes": {
+        "80DAF4": "Save integer X.",
+        "80DAF8": "Save integer Y.",
+        "80DAFA": "Alternate entry joins here.",
+        "80DAFE": "Clear bit 7 of +$0E before the ID lookup."
+      }
+    },
+    {
+      "at": "01E5D5",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Window controller state dispatch",
+      "notes": {
+        "01E5D5": "Use the raw even state as a byte offset.",
+        "01E5D7": "Jump through three bank $01 words."
+      }
+    },
+    {
+      "at": "01E5E0",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Singleton admission",
+      "notes": {
+        "01E5E0": "Read shared byte $1F56.",
+        "01E5E5": "Retire a duplicate via $02:D917 without tearing down another slot's state."
+      }
+    },
+    {
+      "at": "01E5E9",
+      "count": 40,
+      "m": 8,
+      "x": 8,
+      "role": "Initialize records and working storage",
+      "notes": {
+        "01E5EB": "Claim the shared flag.",
+        "01E5EE": "Reset delayed register setup.",
+        "01E5F2": "Preserve data bank $06 across MVN.",
+        "01E5FC": "A plus one copies fourteen bytes from $06:D7FB to $00:08ED. Two packed seven-byte records reference registers $26 and $27.",
+        "01E606": "Initialize $7F:E000 and $7F:E200 to $FF.",
+        "01E611": "Initialize $7F:E100 and $7F:E300 to zero.",
+        "01E61B": "128 word iterations cover 256 bytes per page.",
+        "01E61F": "Mask subtype to one byte, then multiply by four.",
+        "01E625": "Read tuple word 0 from bank $06. Subtype zero gives $0480.",
+        "01E62A": "Word 1 is $0460.",
+        "01E633": "Initial 16-bit extent equals word 1 minus $1EA0.",
+        "01E638": "Publish $4FDE at $0300.",
+        "01E640": "Snapshot $1F18 for later invalidation.",
+        "01E644": "Advance to mode 2."
+      }
+    },
+    {
+      "at": "01E647",
+      "count": 14,
+      "m": 8,
+      "x": 8,
+      "role": "Prime the window",
+      "notes": {
+        "01E647": "Clear both record heads.",
+        "01E64F": "Write $02 to main-screen window mask $212E and its shadow.",
+        "01E657": "Set left edge $FF and right edge zero.",
+        "01E65D": "Initial angle zero.",
+        "01E661": "Initial signed step -1.",
+        "01E665": "Next dispatch runs mode 4."
+      }
+    },
+    {
+      "at": "01E668",
+      "count": 18,
+      "m": 8,
+      "x": 8,
+      "role": "Check guards and prepare one update",
+      "notes": {
+        "01E66D": "Exit if $1F18 changed.",
+        "01E672": "8-bit A computes $60 minus the low byte of $1EA0.",
+        "01E677": "Bit 7 set on the wrapped difference exits.",
+        "01E679": "Advance oscillation only for nonzero player health bits.",
+        "01E67C": "Delay register setup by three active calls.",
+        "01E67F": "Build parameters and call the WRAM routine.",
+        "01E682": "Choose the destination pair by parity.",
+        "01E687": "Set each seven-byte record head to 1.",
+        "01E68F": "Store $80 to the full global byte."
+      }
+    },
+    {
+      "at": "01E693",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Owned retirement",
+      "notes": {
+        "01E693": "Release the shared claim.",
+        "01E696": "Reset masks and controller globals.",
+        "01E699": "Clear the event link and slot."
+      }
+    },
+    {
+      "at": "01E69D",
+      "count": 14,
+      "m": 8,
+      "x": 8,
+      "role": "Oscillate an eight-bit parameter",
+      "notes": {
+        "01E6A4": "Pause angle changes when the low seven bits of $09FF are zero. The other services still run.",
+        "01E6AD": "Save the signed wrapping sum before checking endpoints.",
+        "01E6B5": "Negative values below $A0 as unsigned bytes reverse the step. Starting from zero, this first happens at -97."
+      }
+    },
+    {
+      "at": "01E6B9",
+      "count": 7,
+      "m": 8,
+      "x": 8,
+      "role": "Positive endpoint and reversal",
+      "notes": {
+        "01E6BB": "Positive values below 96 keep the step.",
+        "01E6BF": "Two's-complement negation of +$27 switches direction."
+      }
+    },
+    {
+      "at": "01E6C9",
+      "count": 5,
+      "m": 8,
+      "x": 8,
+      "role": "Delayed register setup gate",
+      "notes": {
+        "01E6CD": "A count of three enters setup. It stays at three thereafter.",
+        "01E6CF": "First three calls only increment."
+      }
+    },
+    {
+      "at": "01E6D2",
+      "count": 12,
+      "m": 8,
+      "x": 8,
+      "role": "Repeated register shadow writes",
+      "notes": {
+        "01E6D4": "Set $00C5 = $20 and zero $00C6 and $00C8.",
+        "01E6E4": "Keep the two low bits of $00C9 and force $82.",
+        "01E6EC": "OR $23 into $00CA."
+      }
+    },
+    {
+      "at": "01E6F0",
+      "count": 14,
+      "m": 8,
+      "x": 8,
+      "role": "Build angle limits",
+      "notes": {
+        "01E6F0": "Save caller widths.",
+        "01E6F7": "Zero-extend the wrapping angle.",
+        "01E6FE": "Angle minus 16 to $7F8C.",
+        "01E705": "Angle plus 16 to $7F8F.",
+        "01E708": "Zero $7F92.",
+        "01E70E": "Restore caller status."
+      }
+    },
+    {
+      "at": "01E70F",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Return to the active update",
+      "notes": {
+        "01E70F": "Resume at $01:E682."
+      }
+    },
+    {
+      "at": "01E710",
+      "count": 21,
+      "m": 8,
+      "x": 8,
+      "role": "Pass seven three-byte parameters",
+      "notes": {
+        "01E717": "Background X and Y from $1E9D and $1EA0.",
+        "01E722": "Second pair comes from the subtype tuple.",
+        "01E72E": "Zero each third byte from $7F94 down to $7F82 at stride three.",
+        "01E73A": "Call WRAM with A = 2 and Y = $22."
+      }
+    },
+    {
+      "at": "01E73F",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "External cleanup veneer",
+      "notes": {
+        "01E73F": "Same reset reached by long call from $05:8CB7."
+      }
+    },
+    {
+      "at": "01E743",
+      "count": 19,
+      "m": 8,
+      "x": 8,
+      "role": "Reset shared window state",
+      "notes": {
+        "01E743": "Disable both records and clear three shadow bytes.",
+        "01E754": "Clear high nibble of $00C9.",
+        "01E75C": "Restore window edge pair $FF and 0.",
+        "01E761": "Set $212E and $1FA9 to $17.",
+        "01E769": "Set $212F and $1FAA to $13.",
+        "01E771": "Clear only bit 7 of $1F3F."
+      }
+    },
+    {
+      "at": "01E7D8",
+      "count": 25,
+      "m": 8,
+      "x": 8,
+      "role": "Even clock branch",
+      "notes": {
+        "01E7D9": "Preserve data bank for block move.",
+        "01E7E4": "Odd clock uses the other pair.",
+        "01E7EF": "Copy 14 bytes from $06:D809 to $00:095C. MVN leaves DBR zero.",
+        "01E7F6": "Y starts at twice the 8-bit extent.",
+        "01E7FD": "Write first stream into $7F:E000,X.",
+        "01E804": "Write second stream into $7F:E100,X.",
+        "01E80C": "Descending Y and ascending X. Extent zero requires a complete byte wrap."
+      }
+    },
+    {
+      "at": "01E810",
+      "count": 20,
+      "m": 16,
+      "x": 16,
+      "role": "Odd clock branch and common restore",
+      "notes": {
+        "01E81B": "The count is 7 here, copying only eight bytes from $06:D817 to $00:095C.",
+        "01E829": "First stream into $7F:E200,X.",
+        "01E830": "Second into $7F:E300,X.",
+        "01E838": "Same post-test on 8-bit X.",
+        "01E83A": "Both paths restore DBR then P."
+      }
+    },
+    {
+      "at": "01E83C",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Return from buffer update",
+      "notes": {
+        "01E83C": "Caller resumes with 8-bit registers."
+      }
+    },
+    {
+      "at": "02D917",
+      "count": 16,
+      "m": 8,
+      "x": 8,
+      "role": "Event-aware retirement",
+      "notes": {
+        "02D91B": "Read the 16-bit event link.",
+        "02D91D": "A null link skips external clearing.",
+        "02D924": "Clear one byte at $7E:X.",
+        "02D92A": "Clear the slot words at +$00, +$02 and +$0E.",
+        "02D930": "Return with 8-bit A and 16-bit index registers."
+      }
+    },
+    {
+      "at": "80DAA0",
+      "count": 16,
+      "m": 8,
+      "x": 8,
+      "role": "Normal scan of sixteen stage objects",
+      "notes": {
+        "80DAA2": "Scan from $1518.",
+        "80DAA5": "Set D to the current slot and restore 8-bit widths.",
+        "80DAAC": "Nonzero status dispatches after saving the integer coordinates.",
+        "80DAB2": "Switch to the alternate scan tail if $1F28 changes.",
+        "80DAB7": "Stride 48 bytes.",
+        "80DABA": "Stop at $1818."
+      }
+    },
+    {
+      "at": "058CB7",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Independent caller of the cleanup veneer",
+      "notes": {
+        "058CB7": "Cross-bank caller of the shared reset. This call does not clear $1F56.",
+        "058CBB": "Return through a different retirement service."
+      }
+    }
+  ],
+  "fields": [
+    {
+      "base": "Type 0 stage object direct page",
+      "offset": "+$00",
+      "size": 1,
+      "meaning": "Occupancy and alternate-update status. Bit 7 admits the alternate dispatch.",
+      "refs": [
+        "80DACA",
+        "80DACE",
+        "02D92A"
+      ]
+    },
+    {
+      "base": "Type 0 stage object direct page",
+      "offset": "+$01",
+      "size": 1,
+      "meaning": "State byte indexing three bank $01 words at offsets 0, 2, 4.",
+      "refs": [
+        "01E5D5",
+        "01E644",
+        "01E665"
+      ]
+    },
+    {
+      "base": "Type 0 stage object direct page",
+      "offset": "+$0A",
+      "size": 1,
+      "meaning": "Local ID $09 selects word $80:F4AD.",
+      "refs": [
+        "80DB00"
+      ]
+    },
+    {
+      "base": "Type 0 stage object direct page",
+      "offset": "+$0B",
+      "size": 1,
+      "meaning": "Subtype zero on both records. A mask keeps the low byte of a 16-bit read before shifting by two.",
+      "refs": [
+        "01E61D",
+        "01E61F"
+      ]
+    },
+    {
+      "base": "Type 0 stage object direct page",
+      "offset": "+$0C",
+      "size": 2,
+      "meaning": "Optional link to a byte in bank $7E cleared on event-aware retirement.",
+      "refs": [
+        "02D91B",
+        "02D924"
+      ]
+    },
+    {
+      "base": "Type 0 stage object direct page",
+      "offset": "+$0E",
+      "size": 1,
+      "meaning": "Bit 7 is cleared before dispatch. The alternate update path can instead submit an already flagged object.",
+      "refs": [
+        "80DAD5",
+        "80DAFE"
+      ]
+    },
+    {
+      "base": "Type 0 stage object direct page",
+      "offset": "+$26",
+      "size": 1,
+      "meaning": "Angle byte wrapping modulo 256, used as an unsigned value by the parameter builder.",
+      "refs": [
+        "01E65D",
+        "01E6AD",
+        "01E6F5"
+      ]
+    },
+    {
+      "base": "Type 0 stage object direct page",
+      "offset": "+$27",
+      "size": 1,
+      "meaning": "Signed direction byte. Starts at -1. Reverses at -97 and 96 when uninterrupted.",
+      "refs": [
+        "01E661",
+        "01E6A9",
+        "01E6C2"
+      ]
+    },
+    {
+      "base": "Type 0 stage object direct page",
+      "offset": "+$28",
+      "size": 2,
+      "meaning": "First tuple word, 1152 for subtype zero. Passed to $7F86.",
+      "refs": [
+        "01E628",
+        "01E720"
+      ]
+    },
+    {
+      "base": "Type 0 stage object direct page",
+      "offset": "+$2A",
+      "size": 2,
+      "meaning": "Second tuple word, 1120 for subtype zero. Passed to $7F89.",
+      "refs": [
+        "01E62D",
+        "01E725"
+      ]
+    },
+    {
+      "base": "Type 0 stage object direct page",
+      "offset": "+$2C",
+      "size": 1,
+      "meaning": "Snapshot of $1F18. Mismatch triggers owned retirement.",
+      "refs": [
+        "01E640",
+        "01E66B"
+      ]
+    },
+    {
+      "base": "Type 0 stage object direct page",
+      "offset": "+$2D",
+      "size": 2,
+      "meaning": "Initialized as a word difference. Active code rewrites and tests the low byte alone, using it as the loop bound.",
+      "refs": [
+        "01E633",
+        "01E675",
+        "01E7F4",
+        "01E80A",
+        "01E836"
+      ]
+    },
+    {
+      "base": "Type 0 stage object direct page",
+      "offset": "+$2F",
+      "size": 1,
+      "meaning": "Setup delay. Saturates at three, first applying the register writes on call four.",
+      "refs": [
+        "01E5EE",
+        "01E6C9",
+        "01E6CF"
+      ]
+    },
+    {
+      "base": "Shared low RAM",
+      "offset": "+$1F56",
+      "size": 1,
+      "meaning": "Nonzero rejects another type 0 ID $09. The admitted owner clears it on its own exit path.",
+      "refs": [
+        "01E5E0",
+        "01E5EB",
+        "01E693"
+      ]
+    },
+    {
+      "base": "Shared low RAM",
+      "offset": "+$8ED",
+      "size": 14,
+      "meaning": "Two seven-byte setup records. The heads at $08ED and $08F4 are cleared during setup and teardown, set during active updates.",
+      "refs": [
+        "01E5F6",
+        "01E5FC",
+        "01E647",
+        "01E64A",
+        "01E687",
+        "01E68A",
+        "01E743"
+      ]
+    },
+    {
+      "base": "Shared low RAM",
+      "offset": "+$95C",
+      "size": 14,
+      "meaning": "Parity-dependent descriptor destination. Odd branch overwrites only eight bytes of the fourteen-byte region.",
+      "refs": [
+        "01E7E9",
+        "01E7EF",
+        "01E815",
+        "01E81B"
+      ]
+    }
+  ],
+  "pointers": [
+    {
+      "at": "80F4AD",
+      "width": 2,
+      "bank": "80",
+      "target": "80F4F5",
+      "use": "80DB04",
+      "meaning": "Local ID $09 times two selects this veneer. The dispatch reads a 16-bit address in bank $80."
+    },
+    {
+      "at": "80F4F6",
+      "width": 3,
+      "bank": "01",
+      "target": "01E5D5",
+      "use": "80F4F5",
+      "meaning": "24-bit entry of the slot controller."
+    },
+    {
+      "at": "01E5DA",
+      "width": 2,
+      "bank": "01",
+      "target": "01E5E0",
+      "use": "01E5D7",
+      "meaning": "Byte offset $00 in the program-bank table at $E5DA. Claim and initialize."
+    },
+    {
+      "at": "01E5DC",
+      "width": 2,
+      "bank": "01",
+      "target": "01E647",
+      "use": "01E5D7",
+      "meaning": "Byte offset $02 in the program-bank table at $E5DA. Prime the hardware and counters."
+    },
+    {
+      "at": "01E5DE",
+      "width": 2,
+      "bank": "01",
+      "target": "01E668",
+      "use": "01E5D7",
+      "meaning": "Byte offset $04 in the program-bank table at $E5DA. Update or retire."
+    },
+    {
+      "at": "01E5E6",
+      "width": 3,
+      "bank": "02",
+      "target": "02D917",
+      "use": "01E5E5",
+      "meaning": "Duplicate cleanup."
+    },
+    {
+      "at": "01E69A",
+      "width": 3,
+      "bank": "02",
+      "target": "02D917",
+      "use": "01E699",
+      "meaning": "Owner cleanup."
+    },
+    {
+      "at": "01E73B",
+      "width": 3,
+      "bank": "7E",
+      "target": "7E26A3",
+      "use": "01E73A",
+      "meaning": "WRAM service entry."
+    },
+    {
+      "at": "01E67A",
+      "width": 2,
+      "bank": "01",
+      "target": "01E69D",
+      "use": "01E679",
+      "meaning": "Angle update."
+    },
+    {
+      "at": "01E67D",
+      "width": 2,
+      "bank": "01",
+      "target": "01E6C9",
+      "use": "01E67C",
+      "meaning": "Delayed setup."
+    },
+    {
+      "at": "01E680",
+      "width": 2,
+      "bank": "01",
+      "target": "01E6F0",
+      "use": "01E67F",
+      "meaning": "Parameter builder."
+    },
+    {
+      "at": "01E683",
+      "width": 2,
+      "bank": "01",
+      "target": "01E7D8",
+      "use": "01E682",
+      "meaning": "Alternate buffer pairs."
+    },
+    {
+      "at": "01E697",
+      "width": 2,
+      "bank": "01",
+      "target": "01E743",
+      "use": "01E696",
+      "meaning": "Common teardown."
+    },
+    {
+      "at": "01E70C",
+      "width": 2,
+      "bank": "01",
+      "target": "01E710",
+      "use": "01E70B",
+      "meaning": "WRAM parameter marshaling."
+    },
+    {
+      "at": "01E740",
+      "width": 2,
+      "bank": "01",
+      "target": "01E743",
+      "use": "01E73F",
+      "meaning": "External teardown."
+    },
+    {
+      "at": "058CB8",
+      "width": 3,
+      "bank": "01",
+      "target": "01E73F",
+      "use": "058CB7",
+      "meaning": "External call to the reset veneer."
+    },
+    {
+      "at": "80DAAD",
+      "width": 2,
+      "bank": "80",
+      "target": "80DAF0",
+      "use": "80DAAC",
+      "meaning": "Normal slot dispatch prologue."
+    },
+    {
+      "at": "80DAD1",
+      "width": 2,
+      "bank": "80",
+      "target": "80DAFA",
+      "use": "80DAD0",
+      "meaning": "Alternate dispatch without position backup."
+    }
+  ],
+  "gaps": [
+    "Static control-flow and record review only. Event placement does not establish the first accepted slot or lifetime. The second record can be discarded while $1F56 is nonzero. Other controllers also use this global. The local guard does not test ownership.",
+    "Both placements select the first four-byte tuple. No count or bounds check here establishes a larger valid subtype range. The active extent uses only low bytes, including after the initial 16-bit subtraction. Zero selects 256 passes in the post-tested loops. Actual scene, scroll and timer values were not traced.",
+    "MMXCoreLoader handles selector $09 for game Type 0, the X1 highway case. The X3 Type 2 branch at $08 is the separate Intro signal described in x3-event-review.md. Neither case implements this X3 $09 route. Both event rows remain in 00.xlevel events/native.json, but neither position appears in entities/entities.json. Runtime rendering and event parity remain unverified.",
+    "The call into $7E:26A3 is in writable memory. Registers, input offsets and subsequent buffer accesses are verified at the call site. The callee's runtime contents, hardware timing and final visual effect were not reconstructed."
+  ]
+}

@@ -1,0 +1,1198 @@
+{
+  "id": "x2-pool-f9ea-04",
+  "game": "X2",
+  "title": "Player effect $04 from the action-four weapon branch",
+  "summary": "The $F9EA dispatcher selects ID $04 from twelve $20-byte records beginning at $0B48. A weapon using $01:9181 can enter action four and emit after moving on ticks divisible by four. Successful allocation draws separate X and Y offsets. Initialization draws the downward speed and immediately decrements the 60-call lifetime. Without interference, 59 calls move the effect and only odd ticks request camera admission. Call 60 decrements the shared count and clears the slot.",
+  "sources": [
+    "docs/parity/native-code/x2/x2-weapon-slots.md",
+    "docs/parity/native-code/x2/x2-service-00d834.md",
+    "docs/parity/native-code/x2/x2-service-00d98d.md",
+    "docs/parity/native-code/x2/x2-service-08c690.md",
+    "docs/parity/native-code/x2/x2-crystal-snail.md",
+    "MegaEDXCore/Research/mmx2-crystal-snail.json",
+    "XSharp/Engine/Entities/Weapons/X2SpecialWeapon.cs",
+    "XSharp/Engine/Entities/Effects/X2SpinWheelDust.cs"
+  ],
+  "gaps": [
+    "The emitter has 19 movement opportunities before its normal countdown closes. With consecutive ticks and no interruption this gives four or five possible attempts. Contact, marker loss, restricted passes and pool pressure can reduce or reschedule them. A newly allocated effect can initialize on the same scheduler pass when ordinary processing reaches the effect group.",
+    "The slot allocator checks only the leading word. The integer position writes and cleanup preserve fractional bytes. Exact positions require the inherited fractions and the ordered RNG stream. A queue marker cannot establish rendered output.",
+    "The producer path is identified by dispatch aliases and state transitions. Other weapon branches and other indirect producers are untraced. The $F9EA pool has no direct stage-family key. Stage ID $04 in another pool cannot identify this effect.",
+    "The Crystal Snail metadata corroborates the restricted effect pass. X2SpecialWeapon describes separate weapon-slot handling, while X2SpinWheelDust identifies a different small actor at $01:8589. No equivalent ID $04 implementation or runtime parity was established in XSharp or HunterBaseStudio."
+  ],
+  "blocks": [
+    {
+      "at": "80D153",
+      "count": 4,
+      "role": "Bank $80 Player effect $04 dispatch",
+      "notes": {
+        "80D153": "Read the live slot ID from direct page, double into X and index the program-bank word table.",
+        "80D157": "ID $04 uses the word at $80F9F2."
+      },
+      "m": 8,
+      "x": 8
+    },
+    {
+      "at": "80FA14",
+      "count": 2,
+      "role": "Player effect $04 long-call bridge",
+      "notes": {
+        "80FA14": "Call the original controller, retaining the current direct page.",
+        "80FA18": "The controller uses RTL and this bridge returns locally."
+      },
+      "m": 8,
+      "x": 8
+    },
+    {
+      "at": "0184E7",
+      "count": 27,
+      "role": "Initialization falls through into the first timer decrement",
+      "notes": {
+        "0184E9": "Any nonzero +$01 skips setup.",
+        "0184EB": "The ordinary entry changes zero to one.",
+        "0184ED": "Increment the shared counter once on initialization.",
+        "0184F0": "Clear local +$18.",
+        "0184F4": "Use queue offset four.",
+        "0184F8": "Clear both bytes of horizontal velocity.",
+        "0184FA": "Draw a random value with M16. The subroutine restores P.",
+        "018502": "Add $0100 to the low random byte.",
+        "018509": "Negate the sum, giving upward velocity -256 through -511 in raw units.",
+        "01850F": "Set the lifetime to decimal 60.",
+        "018513": "Install sequence group $48.",
+        "018517": "Select sequence $11. Its first advance occurs on this same update.",
+        "01851B": "Predecrement on every execution, including initialization.",
+        "01851D": "Only a nonzero remainder moves or attempts admission.",
+        "01851F": "Balance the shared count on update 60.",
+        "018522": "Transfer directly to slot cleanup. Its RTL returns to the bridge."
+      },
+      "m": 8,
+      "x": 8
+    },
+    {
+      "at": "018526",
+      "count": 6,
+      "role": "Surviving effect update",
+      "notes": {
+        "018526": "Step the sequence first.",
+        "01852A": "Apply signed velocity with no acceleration. Negative upward velocity increases Y.",
+        "018531": "Move the global tick low bit into carry.",
+        "018532": "Even ticks return with no visibility call.",
+        "018534": "Odd ticks transfer to the common camera test after movement."
+      },
+      "m": 8,
+      "x": 8
+    },
+    {
+      "at": "018538",
+      "count": 1,
+      "role": "Surviving effect update",
+      "notes": {
+        "018538": "Return to the bridge."
+      },
+      "m": 8,
+      "x": 8
+    },
+    {
+      "at": "80CEAB",
+      "count": 6,
+      "role": "Early scheduler position",
+      "notes": {
+        "80CEAE": "A nonzero $1F35 skips this early pair of passes.",
+        "80CEB3": "Choose the normal or restricted weapon pass first."
+      },
+      "m": 8,
+      "x": 8
+    },
+    {
+      "at": "80CEBA",
+      "count": 5,
+      "role": "Early scheduler position",
+      "notes": {
+        "80CEC0": "Read $1F25 again before selecting the effect pass.",
+        "80CEC2": "Restricted effects."
+      },
+      "m": 8,
+      "x": 8
+    },
+    {
+      "at": "80CEC7",
+      "count": 1,
+      "role": "Early scheduler position",
+      "notes": {
+        "80CEC7": "Ordinary effects."
+      },
+      "m": 8,
+      "x": 8
+    },
+    {
+      "at": "80CEF1",
+      "count": 6,
+      "role": "Late scheduler position",
+      "notes": {
+        "80CEF4": "Read $1F35 again after the intervening groups. Zero skips the late pair.",
+        "80CEF9": "Schedule the weapon group before its effects."
+      },
+      "m": 8,
+      "x": 8
+    },
+    {
+      "at": "80CF00",
+      "count": 5,
+      "role": "Late scheduler position",
+      "notes": {
+        "80CF06": "Use the current $1F25 value for the second group.",
+        "80CF08": "Restricted effects."
+      },
+      "m": 8,
+      "x": 8
+    },
+    {
+      "at": "80CF0D",
+      "count": 1,
+      "role": "Late scheduler position",
+      "notes": {
+        "80CF0D": "Ordinary effects."
+      },
+      "m": 8,
+      "x": 8
+    },
+    {
+      "at": "80D107",
+      "count": 14,
+      "role": "Ordinary effect pool iteration",
+      "notes": {
+        "80D109": "Start at $0B48, selecting each address as direct page.",
+        "80D10D": "Restore byte A and indexes before every slot.",
+        "80D111": "Any nonzero status reaches the local dispatcher.",
+        "80D119": "Step by $20 bytes.",
+        "80D11C": "The exclusive limit $0CC8 yields twelve slots."
+      },
+      "m": 8,
+      "x": 8
+    },
+    {
+      "at": "80D124",
+      "count": 9,
+      "role": "Restricted effect iteration",
+      "notes": {
+        "80D12E": "Zero status skips the slot.",
+        "80D130": "Positive status bypasses the lifecycle. Negative status still executes."
+      },
+      "m": 8,
+      "x": 8
+    },
+    {
+      "at": "80D137",
+      "count": 10,
+      "role": "Restricted effect iteration",
+      "notes": {
+        "80D139": "Refresh positive slots only for a previously set admission bit.",
+        "80D13B": "This path can recheck visibility without decrementing the lifetime.",
+        "80D145": "Same exclusive end and stride."
+      },
+      "m": 8,
+      "x": 8
+    },
+    {
+      "at": "80D14D",
+      "count": 3,
+      "role": "Effect preamble",
+      "notes": {
+        "80D151": "Clear only the marker high bit before entering the controller."
+      },
+      "m": 8,
+      "x": 8
+    },
+    {
+      "at": "80DAB1",
+      "count": 13,
+      "role": "Effect allocation search",
+      "notes": {
+        "80DAB3": "Examine the same twelve slots in ascending order.",
+        "80DAB9": "A free slot has a zero leading word.",
+        "80DAC1": "Stop before $0CC8.",
+        "80DAC8": "Failure returns one, Z clear, M8 and X16."
+      },
+      "m": 8,
+      "x": 8
+    },
+    {
+      "at": "80DAFF",
+      "count": 2,
+      "role": "Effect allocation success",
+      "notes": {
+        "80DAFF": "Force M8 and Z set, retaining X16 as the free slot address."
+      },
+      "m": 16,
+      "x": 16
+    },
+    {
+      "at": "80DB5C",
+      "count": 6,
+      "role": "Effect expiry",
+      "notes": {
+        "80DB5E": "Clear activity and lifecycle.",
+        "80DB60": "Clear both action bytes.",
+        "80DB62": "Clear marker and sequence flags. Position and velocity survive slot cleanup.",
+        "80DB66": "RTL resumes the local RTS at $80:FA18."
+      },
+      "m": 8,
+      "x": 8
+    },
+    {
+      "at": "80D0A0",
+      "count": 16,
+      "role": "Ordinary weapon producer pool",
+      "notes": {
+        "80D0A2": "The producer uses the separate weapon pool at $10D8.",
+        "80D0AC": "Visit the live slot before scanning the effects.",
+        "80D0B2": "A change of $1F25 can switch passes during iteration.",
+        "80D0BA": "Nine slots at stride $40."
+      },
+      "m": 8,
+      "x": 8
+    },
+    {
+      "at": "80D0F0",
+      "count": 8,
+      "role": "Weapon preamble",
+      "notes": {
+        "80D0F4": "Save the integer origin for the active pass.",
+        "80D0FE": "Clear the marker high bit before weapon dispatch."
+      },
+      "m": 8,
+      "x": 8
+    },
+    {
+      "at": "80D100",
+      "count": 4,
+      "role": "Bank $80 Weapon producer dispatch",
+      "notes": {
+        "80D100": "Read the live slot ID from direct page, double into X and index the program-bank word table.",
+        "80D104": "ID $09 uses the word at $80F91F."
+      },
+      "m": 8,
+      "x": 8
+    },
+    {
+      "at": "80F986",
+      "count": 2,
+      "role": "Weapon producer long-call bridge",
+      "notes": {
+        "80F986": "Call the original controller, retaining the current direct page.",
+        "80F98A": "The controller uses RTL and this bridge returns locally."
+      },
+      "m": 8,
+      "x": 8
+    },
+    {
+      "at": "019181",
+      "count": 3,
+      "role": "Weapon producer branch",
+      "notes": {
+        "019183": "Parameter zero uses the lifecycle described here.",
+        "019185": "A nonzero parameter selects a different path."
+      },
+      "m": 8,
+      "x": 8
+    },
+    {
+      "at": "019188",
+      "count": 2,
+      "role": "Weapon producer branch",
+      "notes": {
+        "01918A": "Use the lifecycle byte as a word offset."
+      },
+      "m": 8,
+      "x": 8
+    },
+    {
+      "at": "019199",
+      "count": 14,
+      "role": "Producer early rejection",
+      "notes": {
+        "01919C": "Only a zero global byte continues initialization.",
+        "01919E": "Balance the shared count on this exit and on rejected stage selectors.",
+        "0191BC": "Use the larger record cleanup."
+      },
+      "m": 8,
+      "x": 8
+    },
+    {
+      "at": "0191C0",
+      "count": 72,
+      "role": "Weapon origin for the effect-emitting state",
+      "notes": {
+        "0191C2": "Set lifecycle two.",
+        "0191CC": "Request code $48 from the service.",
+        "0191D3": "Remember the stage selector.",
+        "0191D7": "Selectors five and six take the rejection path.",
+        "0191E1": "Read a stage-specific timer.",
+        "0191E8": "DB $06 table maps selectors zero through four to IDs $09,$18,$1B,$1C,$1E. Each uses $80:F986.",
+        "0191EE": "Clear the collision byte.",
+        "019209": "Install an initial signed horizontal velocity.",
+        "019220": "Draw one random bit for the sequence selector.",
+        "01922E": "Only stage selector three takes this action-four setup path.",
+        "019232": "Choose the later producer action.",
+        "019253": "If $1FAD equals $0E, overwrite the selected action with six.",
+        "019267": "Initial camera admission request."
+      },
+      "m": 8,
+      "x": 8
+    },
+    {
+      "at": "01926B",
+      "count": 5,
+      "role": "Weapon active action selection",
+      "notes": {
+        "01926D": "A zero remaining marker schedules lifecycle $0A."
+      },
+      "m": 8,
+      "x": 8
+    },
+    {
+      "at": "019274",
+      "count": 4,
+      "role": "Weapon active action selection",
+      "notes": {
+        "019276": "Select the current action by even byte offset.",
+        "019279": "The common continuation runs after the emission attempt.",
+        "01927D": "Then test the weapon for camera admission."
+      },
+      "m": 8,
+      "x": 8
+    },
+    {
+      "at": "019314",
+      "count": 2,
+      "role": "Action four subdispatch",
+      "notes": {
+        "019316": "Index by +$03, with emission in subaction two."
+      },
+      "m": 8,
+      "x": 8
+    },
+    {
+      "at": "01931F",
+      "count": 15,
+      "role": "Initialize the emission window",
+      "notes": {
+        "019321": "Next subaction two.",
+        "019325": "Load 20, with no decrement on this setup visit.",
+        "019333": "Facing determines initial X velocity of plus or minus $0500.",
+        "01933A": "Set vertical and horizontal acceleration magnitudes $20 and $40."
+      },
+      "m": 8,
+      "x": 8
+    },
+    {
+      "at": "01933F",
+      "count": 13,
+      "role": "Accelerate the weapon before checking eligibility",
+      "notes": {
+        "019341": "A nonzero collision byte immediately closes the window.",
+        "019345": "Only nonzero results after decrement reach movement. At most 19 eligible updates.",
+        "019349": "Enter subaction four and bypass emission."
+      },
+      "m": 8,
+      "x": 8
+    },
+    {
+      "at": "019359",
+      "count": 4,
+      "role": "Accelerate the weapon before checking eligibility",
+      "notes": {
+        "01935B": "Choose the sign of the horizontal acceleration from bit six.",
+        "01935D": "Increase X and upward velocity and move."
+      },
+      "m": 8,
+      "x": 8
+    },
+    {
+      "at": "019363",
+      "count": 6,
+      "role": "Accelerate the weapon before checking eligibility",
+      "notes": {
+        "019363": "Decrease X velocity, increase upward velocity and move.",
+        "01936B": "Use the N flag of the high-byte comparison to skip or apply the $03 store.",
+        "01936F": "Tail-call the emitter. Its RTS returns to $01:9279."
+      },
+      "m": 8,
+      "x": 8
+    },
+    {
+      "at": "019372",
+      "count": 8,
+      "role": "Producer leaves the window",
+      "notes": {
+        "019374": "A collision switches to action two.",
+        "01937C": "Otherwise remain here while the upward velocity high byte is nonnegative."
+      },
+      "m": 8,
+      "x": 8
+    },
+    {
+      "at": "0193C6",
+      "count": 2,
+      "role": "Separate weapon cleanup",
+      "notes": {
+        "0193C6": "The producer also uses the shared count. Its cleanup is independent of effect expiry."
+      },
+      "m": 8,
+      "x": 8
+    },
+    {
+      "at": "01952C",
+      "count": 4,
+      "role": "Eligibility and allocation",
+      "notes": {
+        "019531": "Require both low tick bits to be zero. A skipped visit consumes no random draws.",
+        "019533": "Allocate one $20-byte effect. Both outcomes return M8 and X16."
+      },
+      "m": 8,
+      "x": 8
+    },
+    {
+      "at": "019537",
+      "count": 19,
+      "role": "Initialize the new effect slot",
+      "notes": {
+        "019537": "No free slot skips creation and both random calls.",
+        "019539": "Activate an initially zero header. Lifecycle remains zero.",
+        "01953E": "Set ID $04 in the $0B48 pool.",
+        "019543": "Copy the weapon flags.",
+        "019548": "First random draw supplies low three bits for X.",
+        "019552": "Set integer X to the post-movement weapon X plus zero through seven.",
+        "019555": "Second draw supplies a separate displacement for Y.",
+        "01955F": "Set integer Y likewise. Fractional bytes are not written here.",
+        "019562": "Return A and indexes to byte width."
+      },
+      "m": 8,
+      "x": 16
+    },
+    {
+      "at": "08CB42",
+      "count": 13,
+      "role": "Random draw used by the producer and effect",
+      "notes": {
+        "08CB42": "Save caller status. The velocity draw enters with M16/X8 and coordinate draws with M16/X16.",
+        "08CB4A": "Form three times the seed word modulo 65536.",
+        "08CB50": "Write the high product byte into the high seed byte.",
+        "08CB57": "Update the low seed byte with its previous value plus that high product byte.",
+        "08CB5A": "Restore the caller widths. The drawn low byte is what both callers mask."
+      },
+      "m": 16,
+      "x": 8
+    },
+    {
+      "at": "08CB5B",
+      "count": 1,
+      "role": "Return to the effect velocity draw",
+      "notes": {
+        "08CB5B": "For the coordinate draws, this same return executes with X16."
+      },
+      "m": 16,
+      "x": 8
+    },
+    {
+      "at": "80D957",
+      "count": 15,
+      "role": "Producer motion with positive X acceleration",
+      "notes": {
+        "80D962": "Add unsigned +$1E to upward velocity.",
+        "80D970": "Add unsigned +$1F to horizontal velocity.",
+        "80D972": "Enter the common integrator with status saved."
+      },
+      "m": 8,
+      "x": 8
+    },
+    {
+      "at": "80D974",
+      "count": 13,
+      "role": "Producer motion with negative X acceleration",
+      "notes": {
+        "80D97F": "Same Y change for the opposite facing.",
+        "80D989": "Subtract unsigned +$1F from horizontal velocity.",
+        "80D98B": "Enter the shared integration path."
+      },
+      "m": 8,
+      "x": 8
+    },
+    {
+      "at": "80D9AF",
+      "count": 26,
+      "role": "Velocity-only integration used by the effect",
+      "notes": {
+        "80D9AF": "Save P once for this entry. The producer variants enter at the next instruction.",
+        "80D9B6": "Add X velocity at fractional precision.",
+        "80D9C1": "Propagate carry with a sign extension.",
+        "80D9CA": "Subtract the signed upward velocity from Y.",
+        "80D9D7": "Use $FF as the extension for negative upward velocity.",
+        "80D9DF": "Propagate the subtraction into the top coordinate byte.",
+        "80D9E1": "Restore the original widths."
+      },
+      "m": 8,
+      "x": 8
+    },
+    {
+      "at": "80D9E2",
+      "count": 1,
+      "role": "Motion return",
+      "notes": {
+        "80D9E2": "Both the active effect and producer call sites shown resume in byte widths."
+      },
+      "m": 8,
+      "x": 8
+    },
+    {
+      "at": "80D859",
+      "count": 18,
+      "role": "Odd-tick camera admission",
+      "notes": {
+        "80D865": "Unsigned comparison of X minus camera X plus 32 against 320.",
+        "80D874": "Unsigned comparison of Y minus camera Y plus 16 against 256.",
+        "80D87B": "Clear the marker on rejection. No retirement occurs here."
+      },
+      "m": 8,
+      "x": 8
+    },
+    {
+      "at": "80D87E",
+      "count": 8,
+      "role": "Odd-tick camera admission",
+      "notes": {
+        "80D882": "Set $81 before checking list capacity.",
+        "80D886": "The effect selected offset four.",
+        "80D88C": "Use the bank-local queue word."
+      },
+      "m": 8,
+      "x": 8
+    },
+    {
+      "at": "80D8DA",
+      "count": 11,
+      "role": "Queue selected by effect $04",
+      "notes": {
+        "80D8DF": "At or above 32 entries, return without appending. The marker stays set.",
+        "80D8E6": "Append the current direct page as a word at $07C0 plus twice the count.",
+        "80D8EB": "Increment only for a successful append."
+      },
+      "m": 8,
+      "x": 8
+    }
+  ],
+  "fields": [
+    {
+      "base": "Effect slot $0B48 + $20*i",
+      "offset": "+$00",
+      "size": 1,
+      "meaning": "Activity. Successful creation increments the low byte of a free leading word.",
+      "refs": [
+        "019539",
+        "80D10F",
+        "80D12C",
+        "80DB5E"
+      ]
+    },
+    {
+      "base": "Effect slot $0B48 + $20*i",
+      "offset": "+$01",
+      "size": 1,
+      "meaning": "Zero enters initialization. A nonzero value bypasses setup.",
+      "refs": [
+        "0184E7",
+        "0184EB"
+      ]
+    },
+    {
+      "base": "Effect slot $0B48 + $20*i",
+      "offset": "+$04",
+      "size": 3,
+      "meaning": "Fraction, X low and X high. The emitter writes only the two integer bytes.",
+      "refs": [
+        "019552",
+        "80D9B6",
+        "80D9C3"
+      ]
+    },
+    {
+      "base": "Effect slot $0B48 + $20*i",
+      "offset": "+$07",
+      "size": 3,
+      "meaning": "Fraction, Y low and Y high. Movement subtracts signed upward velocity.",
+      "refs": [
+        "01955F",
+        "80D9CC",
+        "80D9DF"
+      ]
+    },
+    {
+      "base": "Effect slot $0B48 + $20*i",
+      "offset": "+$0A",
+      "size": 1,
+      "meaning": "Pool-local ID four, doubled to byte offset eight.",
+      "refs": [
+        "01953E",
+        "80D153"
+      ]
+    },
+    {
+      "base": "Effect slot $0B48 + $20*i",
+      "offset": "+$0E",
+      "size": 1,
+      "meaning": "High admission bit cleared before dispatch. Rejection clears the whole byte.",
+      "refs": [
+        "80D151",
+        "80D137",
+        "80D87B",
+        "80D882"
+      ]
+    },
+    {
+      "base": "Effect slot $0B48 + $20*i",
+      "offset": "+$10",
+      "size": 1,
+      "meaning": "Lifetime loaded with 60 and decremented immediately.",
+      "refs": [
+        "01850F",
+        "01851B"
+      ]
+    },
+    {
+      "base": "Effect slot $0B48 + $20*i",
+      "offset": "+$11",
+      "size": 1,
+      "meaning": "Flags copied from the producer at allocation.",
+      "refs": [
+        "019543"
+      ]
+    },
+    {
+      "base": "Effect slot $0B48 + $20*i",
+      "offset": "+$12",
+      "size": 1,
+      "meaning": "Queue selector offset four.",
+      "refs": [
+        "0184F4",
+        "80D886"
+      ]
+    },
+    {
+      "base": "Effect slot $0B48 + $20*i",
+      "offset": "+$16",
+      "size": 1,
+      "meaning": "Sequence group $48, paired with selector $11.",
+      "refs": [
+        "018513",
+        "018517"
+      ]
+    },
+    {
+      "base": "Effect slot $0B48 + $20*i",
+      "offset": "+$18",
+      "size": 1,
+      "meaning": "Local byte explicitly cleared on initial entry.",
+      "refs": [
+        "0184F0"
+      ]
+    },
+    {
+      "base": "Effect slot $0B48 + $20*i",
+      "offset": "+$1A",
+      "size": 2,
+      "meaning": "Signed horizontal velocity remains zero under the local path.",
+      "refs": [
+        "0184F8",
+        "80D9B4"
+      ]
+    },
+    {
+      "base": "Effect slot $0B48 + $20*i",
+      "offset": "+$1C",
+      "size": 2,
+      "meaning": "Constant negative upward velocity. In 8.8 units Y increases by 1 through 511/256 pixels per movement call.",
+      "refs": [
+        "018509",
+        "80D9CA"
+      ]
+    },
+    {
+      "base": "Producer weapon slot $10D8 + $40*i",
+      "offset": "+$01",
+      "size": 1,
+      "meaning": "Lifecycle selected when the parameter is zero.",
+      "refs": [
+        "019188",
+        "0191C2",
+        "019271"
+      ]
+    },
+    {
+      "base": "Producer weapon slot $10D8 + $40*i",
+      "offset": "+$02",
+      "size": 1,
+      "meaning": "Stage selector three selects four unless the later global override replaces it with six.",
+      "refs": [
+        "019232",
+        "019257",
+        "019274"
+      ]
+    },
+    {
+      "base": "Producer weapon slot $10D8 + $40*i",
+      "offset": "+$03",
+      "size": 1,
+      "meaning": "Action four substate byte. Two is the active emission window.",
+      "refs": [
+        "019314",
+        "019321",
+        "019349"
+      ]
+    },
+    {
+      "base": "Producer weapon slot $10D8 + $40*i",
+      "offset": "+$0A",
+      "size": 1,
+      "meaning": "One of five aliases with a common bridge.",
+      "refs": [
+        "80D100",
+        "0191E8"
+      ]
+    },
+    {
+      "base": "Producer weapon slot $10D8 + $40*i",
+      "offset": "+$0B",
+      "size": 1,
+      "meaning": "Parameter zero is the branch traced to the emitter.",
+      "refs": [
+        "019181"
+      ]
+    },
+    {
+      "base": "Producer weapon slot $10D8 + $40*i",
+      "offset": "+$0E",
+      "size": 1,
+      "meaning": "Remaining admission bits gate the active action.",
+      "refs": [
+        "80D0FE",
+        "01926B"
+      ]
+    },
+    {
+      "base": "Producer weapon slot $10D8 + $40*i",
+      "offset": "+$11",
+      "size": 1,
+      "meaning": "Bit six chooses the acceleration branch. Copied into the effect.",
+      "refs": [
+        "019359",
+        "019541"
+      ]
+    },
+    {
+      "base": "Producer weapon slot $10D8 + $40*i",
+      "offset": "+$1E",
+      "size": 2,
+      "meaning": "Vertical and horizontal acceleration bytes $20 and $40.",
+      "refs": [
+        "01933A",
+        "80D95B",
+        "80D965"
+      ]
+    },
+    {
+      "base": "Producer weapon slot $10D8 + $40*i",
+      "offset": "+$2B",
+      "size": 1,
+      "meaning": "Nonzero contact byte cancels the emission window.",
+      "refs": [
+        "0191EE",
+        "01933F"
+      ]
+    },
+    {
+      "base": "Producer weapon slot $10D8 + $40*i",
+      "offset": "+$37",
+      "size": 1,
+      "meaning": "Window countdown set to 20 and tested after decrement.",
+      "refs": [
+        "019325",
+        "019343"
+      ]
+    },
+    {
+      "base": "Producer weapon slot $10D8 + $40*i",
+      "offset": "+$38",
+      "size": 1,
+      "meaning": "Stored stage selector used to index the alternate IDs.",
+      "refs": [
+        "0191D3",
+        "0191E3"
+      ]
+    },
+    {
+      "base": "Global WRAM",
+      "offset": "$09CC",
+      "size": 1,
+      "meaning": "Tick low bits gate creation every fourth tick and visibility on odd ticks.",
+      "refs": [
+        "01952C",
+        "01852E"
+      ]
+    },
+    {
+      "base": "Global WRAM",
+      "offset": "$09D6",
+      "size": 2,
+      "meaning": "Random state updated twice by successful emission and once at effect initialization.",
+      "refs": [
+        "08CB45",
+        "08CB50",
+        "08CB57"
+      ]
+    },
+    {
+      "base": "Global WRAM",
+      "offset": "$0A0D",
+      "size": 1,
+      "meaning": "Shared counter used by both the weapon and its effects. Effect creation increments it on initialization, expiry decrements it.",
+      "refs": [
+        "0184ED",
+        "01851F",
+        "0193C6"
+      ]
+    },
+    {
+      "base": "Global WRAM",
+      "offset": "$1F1B",
+      "size": 1,
+      "meaning": "Selector three reaches the action-four setup.",
+      "refs": [
+        "0191D0",
+        "019229"
+      ]
+    },
+    {
+      "base": "Global WRAM",
+      "offset": "$1FAD",
+      "size": 1,
+      "meaning": "Value $0E overrides the initial action with six.",
+      "refs": [
+        "01924E"
+      ]
+    },
+    {
+      "base": "Global WRAM",
+      "offset": "$1F25",
+      "size": 1,
+      "meaning": "Normal versus restricted pass selection, reread between producer and effect groups.",
+      "refs": [
+        "80CEB0",
+        "80CEBD",
+        "80CEF6",
+        "80CF03"
+      ]
+    },
+    {
+      "base": "Global WRAM",
+      "offset": "$1F35",
+      "size": 1,
+      "meaning": "Controls early or late scheduling of the pair.",
+      "refs": [
+        "80CEAB",
+        "80CEF1"
+      ]
+    },
+    {
+      "base": "Global WRAM",
+      "offset": "$00EB",
+      "size": 1,
+      "meaning": "Queue count used with selector offset four.",
+      "refs": [
+        "80D8DA",
+        "80D8EB"
+      ]
+    },
+    {
+      "base": "Global WRAM",
+      "offset": "$07C0",
+      "size": 64,
+      "meaning": "Up to 32 direct-page words in the selected queue.",
+      "refs": [
+        "80D8E6"
+      ]
+    }
+  ],
+  "pointers": [
+    {
+      "at": "80F9F2",
+      "width": 2,
+      "bank": "80",
+      "target": "80FA14",
+      "use": "80D157",
+      "meaning": "Player effect $04 dispatch word."
+    },
+    {
+      "at": "80FA15",
+      "width": 3,
+      "bank": "01",
+      "target": "0184E7",
+      "use": "80FA14",
+      "meaning": "Player effect $04 JSL operand including the target bank."
+    },
+    {
+      "at": "80F91F",
+      "width": 2,
+      "bank": "80",
+      "target": "80F986",
+      "use": "80D104",
+      "meaning": "Weapon producer dispatch word."
+    },
+    {
+      "at": "80F987",
+      "width": 3,
+      "bank": "01",
+      "target": "019181",
+      "use": "80F986",
+      "meaning": "Weapon producer JSL operand including the target bank."
+    },
+    {
+      "at": "80F93D",
+      "width": 2,
+      "bank": "80",
+      "target": "80F986",
+      "use": "80D104",
+      "meaning": "Weapon ID $18 shares the producer bridge."
+    },
+    {
+      "at": "80F943",
+      "width": 2,
+      "bank": "80",
+      "target": "80F986",
+      "use": "80D104",
+      "meaning": "Weapon ID $1B shares the producer bridge."
+    },
+    {
+      "at": "80F945",
+      "width": 2,
+      "bank": "80",
+      "target": "80F986",
+      "use": "80D104",
+      "meaning": "Weapon ID $1C shares the producer bridge."
+    },
+    {
+      "at": "80F949",
+      "width": 2,
+      "bank": "80",
+      "target": "80F986",
+      "use": "80D104",
+      "meaning": "Weapon ID $1E shares the producer bridge."
+    },
+    {
+      "at": "01918D",
+      "width": 2,
+      "bank": "01",
+      "target": "019199",
+      "use": "01918A",
+      "meaning": "Parameter zero weapon lifecycle $00."
+    },
+    {
+      "at": "01918F",
+      "width": 2,
+      "bank": "01",
+      "target": "01926B",
+      "use": "01918A",
+      "meaning": "Parameter zero weapon lifecycle $02."
+    },
+    {
+      "at": "019191",
+      "width": 2,
+      "bank": "01",
+      "target": "0193BC",
+      "use": "01918A",
+      "meaning": "Parameter zero weapon lifecycle $04."
+    },
+    {
+      "at": "019193",
+      "width": 2,
+      "bank": "01",
+      "target": "0193BC",
+      "use": "01918A",
+      "meaning": "Parameter zero weapon lifecycle $06."
+    },
+    {
+      "at": "019195",
+      "width": 2,
+      "bank": "01",
+      "target": "0193BC",
+      "use": "01918A",
+      "meaning": "Parameter zero weapon lifecycle $08."
+    },
+    {
+      "at": "019197",
+      "width": 2,
+      "bank": "01",
+      "target": "0193C6",
+      "use": "01918A",
+      "meaning": "Parameter zero weapon lifecycle $0A."
+    },
+    {
+      "at": "019281",
+      "width": 2,
+      "bank": "01",
+      "target": "019289",
+      "use": "019276",
+      "meaning": "Weapon action $00."
+    },
+    {
+      "at": "019283",
+      "width": 2,
+      "bank": "01",
+      "target": "0192D1",
+      "use": "019276",
+      "meaning": "Weapon action $02."
+    },
+    {
+      "at": "019285",
+      "width": 2,
+      "bank": "01",
+      "target": "019314",
+      "use": "019276",
+      "meaning": "Weapon action $04."
+    },
+    {
+      "at": "019287",
+      "width": 2,
+      "bank": "01",
+      "target": "019383",
+      "use": "019276",
+      "meaning": "Weapon action $06."
+    },
+    {
+      "at": "019319",
+      "width": 2,
+      "bank": "01",
+      "target": "01931F",
+      "use": "019316",
+      "meaning": "Action four subaction $00."
+    },
+    {
+      "at": "01931B",
+      "width": 2,
+      "bank": "01",
+      "target": "01933F",
+      "use": "019316",
+      "meaning": "Action four subaction $02."
+    },
+    {
+      "at": "01931D",
+      "width": 2,
+      "bank": "01",
+      "target": "019372",
+      "use": "019316",
+      "meaning": "Action four subaction $04."
+    },
+    {
+      "at": "80D893",
+      "width": 2,
+      "bank": "80",
+      "target": "80D8DA",
+      "use": "80D88C",
+      "meaning": "Queue word selected by the effect byte +$12 = $04."
+    },
+    {
+      "at": "0184FB",
+      "width": 3,
+      "bank": "08",
+      "target": "08CB42",
+      "use": "0184FA",
+      "meaning": "Velocity random draw including the encoded bank."
+    },
+    {
+      "at": "018518",
+      "width": 3,
+      "bank": "08",
+      "target": "08C690",
+      "use": "018517",
+      "meaning": "Initial sequence selection including the encoded bank."
+    },
+    {
+      "at": "018523",
+      "width": 3,
+      "bank": "00",
+      "target": "00DB5C",
+      "use": "018522",
+      "meaning": "Terminal cleanup tail transfer including the encoded bank."
+    },
+    {
+      "at": "018527",
+      "width": 3,
+      "bank": "08",
+      "target": "08C673",
+      "use": "018526",
+      "meaning": "Sequence step including the encoded bank."
+    },
+    {
+      "at": "01852B",
+      "width": 3,
+      "bank": "00",
+      "target": "00D9AF",
+      "use": "01852A",
+      "meaning": "Constant velocity integrator including the encoded bank."
+    },
+    {
+      "at": "018535",
+      "width": 3,
+      "bank": "00",
+      "target": "00D859",
+      "use": "018534",
+      "meaning": "Odd-tick visibility tail transfer including the encoded bank."
+    },
+    {
+      "at": "01935E",
+      "width": 3,
+      "bank": "00",
+      "target": "00D957",
+      "use": "01935D",
+      "meaning": "Positive horizontal acceleration including the encoded bank."
+    },
+    {
+      "at": "019364",
+      "width": 3,
+      "bank": "00",
+      "target": "00D974",
+      "use": "019363",
+      "meaning": "Negative horizontal acceleration including the encoded bank."
+    },
+    {
+      "at": "019534",
+      "width": 3,
+      "bank": "00",
+      "target": "00DAB1",
+      "use": "019533",
+      "meaning": "Effect slot request including the encoded bank."
+    },
+    {
+      "at": "019549",
+      "width": 3,
+      "bank": "08",
+      "target": "08CB42",
+      "use": "019548",
+      "meaning": "X displacement draw including the encoded bank."
+    },
+    {
+      "at": "019556",
+      "width": 3,
+      "bank": "08",
+      "target": "08CB42",
+      "use": "019555",
+      "meaning": "Y displacement draw including the encoded bank."
+    },
+    {
+      "at": "80D13C",
+      "width": 3,
+      "bank": "00",
+      "target": "00D859",
+      "use": "80D13B",
+      "meaning": "Alternate marker refresh including the encoded bank."
+    }
+  ]
+}

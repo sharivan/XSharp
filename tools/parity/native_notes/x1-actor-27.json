@@ -1,0 +1,1593 @@
+{
+  "id": "x1-actor-27",
+  "game": "X1",
+  "title": "Ball de Voux placement, release limit and movement timing",
+  "summary": "The X1 USA 1.0 entry, controller digest, 50-byte descriptor and movement region and both 30-byte response rows match the Ball de Voux source packet. All ten type 3 records for $27 have subtype $80 and start in rolling mode. Stage and zero-based event indices are 00 (43, 45), 05 (83, 85), 06 (85, 89) and 09 (32, 34, 36, 38). The separate Bee Blader $22 producer can instead create a falling actor with subtype zero. Its choice table selects the release phase for indices 21 through 31. It checks on visits 1 and 120. Each matching peer advances Y by two, so CPY #$03 rejects a third concurrent $27 before allocation. The two ordinary stage 00 placements count toward this limit when active. A nonzero argument also changes release behavior. The native rearm path clears the linked byte when +$0C is nonzero.",
+  "sources": [
+    "docs/enemies/native/ball-de-voux-source.json",
+    "docs/enemies/common-enemy-roster.md",
+    "XSharp.Enemies.X1/Enemies/Functional/BallDeVoux.cs",
+    "XSharp.Enemies.X1/Enemies/Functional/BallDeVouxMotion.cs",
+    "XSharp.Bosses.X1/BeeBlader.cs",
+    "XSharp.Bosses.X1/BeeBladerMotion.cs",
+    "XSharp.Tests/BallDeVouxPlacementTests.cs",
+    "XSharp.Tests/BallDeVouxMotionTests.cs",
+    "XSharp.Tests/BallDeVouxSourceTests.cs",
+    "XSharp.Tests/IntroBeeBladerTests.cs",
+    "tools/parity/audit_x1_lifetimes.py"
+  ],
+  "blocks": [
+    {
+      "at": "80D550",
+      "count": 7,
+      "m": 16,
+      "x": 8,
+      "role": "Normal enemy dispatch from a $40-byte slot",
+      "notes": {
+        "80D550": "The normal entry has saved +$05 and +$08 in +$22 and +$24. SEP restores byte A while X is already a byte.",
+        "80D554": "Clear only bit 7 of the previous visibility byte.",
+        "80D556": "ID $27 doubles to $4E.",
+        "80D55A": "Read the word at $80:F8F3 plus $4E, then transfer within bank $80."
+      }
+    },
+    {
+      "at": "80FA8A",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Bank $80 bridge for Ball de Voux",
+      "notes": {
+        "80FA8A": "The long call enters the bank $82 controller with byte A and indices.",
+        "80FA8E": "Normal display and direct removal return with byte indices. The linked release route can return with X16. RTS has the same encoding in both cases."
+      }
+    },
+    {
+      "at": "82D1DE",
+      "count": 18,
+      "m": 8,
+      "x": 8,
+      "role": "State first, contact second, weapon result before the destruction latch",
+      "notes": {
+        "82D1E0": "Merge the saved mask back into the flags before this visit.",
+        "82D1E2": "The primary state is an even byte offset in +$01.",
+        "82D1E4": "The four bank $82 targets all return to the same contact pass.",
+        "82D1E7": "The standard body can contact the player or ride after state logic.",
+        "82D1EB": "Check weapons against the current descriptor and prior visibility.",
+        "82D1EF": "A zero result bypasses the hit-specific path.",
+        "82D1F3": "Clear bits $0E on a nonzero weapon result.",
+        "82D1F7": "Ignore bit 7 when testing remaining HP.",
+        "82D1F9": "A nonlethal hit still permits a pending self-destruct.",
+        "82D1FD": "Only the lethal weapon path draws from drop group one.",
+        "82D201": "Both kinds of destruction request the centered effect.",
+        "82D207": "A nonzero subtype chooses linked release after the effect.",
+        "82D209": "Subtype zero bypasses the linked-byte clear."
+      }
+    },
+    {
+      "at": "82D20D",
+      "count": 5,
+      "m": 8,
+      "x": 8,
+      "role": "No lethal weapon result, then self-destruct or distance checks",
+      "notes": {
+        "82D20F": "An embedded actor branches to the common effect, skipping the drop attempt.",
+        "82D211": "The wide check retains camera-relative X in [-64,319] and Y in [-64,287]. Outside that rectangle carry is set.",
+        "82D215": "Offscreen retirement skips the destruction effect.",
+        "82D217": "The submission test accepts X in [-32,287] and Y in [-16,239]. These ranges assume ordinary camera-relative displacements."
+      }
+    },
+    {
+      "at": "82D21B",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Offscreen and destruction releases share the subtype rule",
+      "notes": {
+        "82D21D": "Subtype zero clears the slot alone.",
+        "82D21F": "A nonzero subtype uses the +$0C word to clear a linked byte when present."
+      }
+    },
+    {
+      "at": "82D22B",
+      "count": 23,
+      "m": 8,
+      "x": 8,
+      "role": "Initialize the fall state before subtype-specific overrides",
+      "notes": {
+        "82D22B": "Common setup establishes mode 2, response row 3 and zero velocity.",
+        "82D233": "Save only bits $0E from the initialized flags.",
+        "82D237": "Select submission queue offset six.",
+        "82D239": "Clear the self-destruct latch.",
+        "82D23D": "Set contact damage to one.",
+        "82D241": "Start with four HP.",
+        "82D245": "Select sequence two before testing the subtype.",
+        "82D24B": "Begin airborne with $FF.",
+        "82D252": "Install the ordinary descriptor at $86:CD48.",
+        "82D258": "Downward acceleration is $30 subpixels per update.",
+        "82D25C": "Zero leaves the resource facing unchanged. The next visit enters the fall table."
+      }
+    },
+    {
+      "at": "82D25E",
+      "count": 23,
+      "m": 8,
+      "x": 8,
+      "role": "Face the player for a nonzero argument and choose rolling on bit 7",
+      "notes": {
+        "82D264": "Subtract actor X from player X as unsigned words. Equality sets carry.",
+        "82D26A": "Move carry to bit 7 then bit 6.",
+        "82D26C": "OR that bit into the existing flags. This operation alone cannot clear a preset right-facing bit.",
+        "82D270": "A positive nonzero subtype stays in fall mode.",
+        "82D274": "Bit 7 chooses sequence zero. Keep its entry marker for the first roll update.",
+        "82D27A": "Select mode six without calling the rolling routine on this visit.",
+        "82D27C": "Ground the initial rolling entry.",
+        "82D280": "Rolling uses weapon response row one.",
+        "82D287": "Replace the collision descriptor with $86:CD52.",
+        "82D28B": "All three entry classes return to the common contact pass."
+      }
+    },
+    {
+      "at": "82D28C",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Fall and deceleration table",
+      "notes": {
+        "82D28C": "Use +$02 as an even byte offset, distinct from the mode at +$01.",
+        "82D28E": "The two-word table ends immediately before $D295."
+      }
+    },
+    {
+      "at": "82D295",
+      "count": 25,
+      "m": 8,
+      "x": 8,
+      "role": "Falling physics, literal comparison and bounce",
+      "notes": {
+        "82D295": "Advance the sequence before applying gravity.",
+        "82D299": "Subtract +$1E from signed upward velocity then integrate both axes.",
+        "82D29F": "The immediate word is $001C. This instruction never reads the upward velocity.",
+        "82D2A5": "The comparison computes $051C with N clear, so the store at $D2AA is skipped.",
+        "82D2AE": "Refresh contact bits with the ordinary descriptor.",
+        "82D2B6": "Only contact bit 2 permits the landing test.",
+        "82D2B8": "Sample at the origin and latch self-destruction if embedded.",
+        "82D2BD": "Tentatively enter the deceleration phase.",
+        "82D2C1": "Now read the actual upward word.",
+        "82D2C6": "Test bit 15 of (upward minus $FD80) modulo 65536. Equality takes the ground path.",
+        "82D2CB": "A negative comparison result replaces the upward speed with $0200.",
+        "82D2CF": "Resume fall phase zero after the bounce."
+      }
+    },
+    {
+      "at": "82D2D2",
+      "count": 16,
+      "m": 16,
+      "x": 8,
+      "role": "Begin a supported slowdown or return directly without floor contact",
+      "notes": {
+        "82D2D2": "The branch from $D2C6 arrives with a word accumulator.",
+        "82D2D4": "Clear airborne state.",
+        "82D2D9": "Shift facing bit 6 into carry.",
+        "82D2DF": "Keep +384 when facing right, otherwise use -384.",
+        "82D2E6": "Clear the upward word.",
+        "82D2EA": "Zero the gravity byte, then set drag separately.",
+        "82D2EE": "Six subpixels per visit exhaust the initial speed after 64 uninterrupted updates.",
+        "82D2F0": "The missing-floor branch from $D2B6 also returns here."
+      }
+    },
+    {
+      "at": "82D2F1",
+      "count": 5,
+      "m": 8,
+      "x": 8,
+      "role": "Choose the drag helper by facing",
+      "notes": {
+        "82D2F5": "A clear bit 6 selects the left-facing helper.",
+        "82D2F7": "The right-facing helper subtracts drag before moving.",
+        "82D2FB": "Join at terrain resolution."
+      }
+    },
+    {
+      "at": "82D2FD",
+      "count": 30,
+      "m": 8,
+      "x": 8,
+      "role": "Slide, reflect at either side and switch to unfolding at rest",
+      "notes": {
+        "82D2FD": "The left-facing helper adds drag before moving.",
+        "82D301": "Resolve terrain after movement.",
+        "82D309": "Either low contact bit requests reflection.",
+        "82D313": "Negate the entire velocity word.",
+        "82D31B": "Toggle facing in the same visit.",
+        "82D321": "Loss of floor contact interrupts deceleration.",
+        "82D325": "Read the entire speed word. The following SEP preserves Z.",
+        "82D329": "Keep animating if motion remains.",
+        "82D32D": "At zero speed, switch to mode four.",
+        "82D333": "Select sequence one.",
+        "82D339": "Consume its initial entry marker before the ordinary advance.",
+        "82D33B": "Advance even on the visit that selected unfolding."
+      }
+    },
+    {
+      "at": "82D340",
+      "count": 6,
+      "m": 8,
+      "x": 8,
+      "role": "Resume falling when the deceleration path loses support",
+      "notes": {
+        "82D340": "Clear the low and high upward bytes separately. Preserve horizontal speed.",
+        "82D346": "Restore $30 acceleration.",
+        "82D348": "Return to subphase zero without changing the primary mode."
+      }
+    },
+    {
+      "at": "82D34B",
+      "count": 32,
+      "m": 8,
+      "x": 8,
+      "role": "One-time facing test before the unfolding sequence",
+      "notes": {
+        "82D34D": "Skip the two opening probes once +$02 is nonzero.",
+        "82D34F": "The substate is a boolean here, not a table displacement.",
+        "82D358": "Use X offset +9 for bit 6 set, otherwise -9.",
+        "82D362": "The first Y offset is 12.",
+        "82D36A": "Material below $34 reverses facing immediately.",
+        "82D370": "If the first probe was solid, test X offset +40 or -40.",
+        "82D37D": "The second Y offset is 18.",
+        "82D385": "Keep the current facing only if both samples are at least $34.",
+        "82D38B": "A single failed sample toggles bit 6 once."
+      }
+    },
+    {
+      "at": "82D38D",
+      "count": 24,
+      "m": 8,
+      "x": 8,
+      "role": "Consume an entry marker and perform a discrete unfold step",
+      "notes": {
+        "82D38D": "Advance before looking at the entry bit.",
+        "82D393": "A held step still checks support but skips movement and extended contact.",
+        "82D397": "Acknowledge the marker before processing the low nibble.",
+        "82D39B": "Extract the step number independently of bits 6 and 7.",
+        "82D39D": "Step zero bypasses the movement lookup and embedded check.",
+        "82D3A4": "Index from one. The first X byte is at $86:CD60. Positive step sizes are mirrored when bit 6 is clear.",
+        "82D3AC": "The signed step becomes the high byte of horizontal speed.",
+        "82D3AE": "The first upward byte is at $86:CD66. For indices 1 through 6 the pairs are (3,5), (8,10), (5,10), (17,6), (10,0), (0,0). Before collision adjustment this totals 43 horizontal and 31 upward pixels.",
+        "82D3B3": "Clear both fractional speed bytes for whole-pixel steps.",
+        "82D3B7": "Integrate both axes once, without adding gravity.",
+        "82D3BB": "Resolve terrain before sampling the resulting origin.",
+        "82D3BF": "Latch self-destruction on a blocked center. The state can still process its other flags."
+      }
+    },
+    {
+      "at": "82D3C2",
+      "count": 28,
+      "m": 8,
+      "x": 8,
+      "role": "Brief extended contact followed by the terminal flag test",
+      "notes": {
+        "82D3C4": "Bit 6 requests a contact check. For uninterrupted sequence one the seven pulses are on advances 20, 24, 28, 32, 36, 40 and 44, counting $D33B as advance one.",
+        "82D3CD": "Use the four-byte extended descriptor for this call only.",
+        "82D3D1": "Check player or ride contact. No weapon receiver runs inside this override.",
+        "82D3DA": "Restore the ordinary body descriptor before testing bit 7.",
+        "82D3E0": "A clear terminal bit continues to the support probe.",
+        "82D3E4": "Uninterrupted sequence one reaches its terminal flag on advance 92 and selects rolling for the common contact pass.",
+        "82D3ED": "Install the rolling descriptor.",
+        "82D3F3": "Select sequence zero.",
+        "82D3F9": "Suppress its first movement marker here, unlike a direct rolling placement.",
+        "82D3FD": "Use response row one before returning."
+      }
+    },
+    {
+      "at": "82D400",
+      "count": 32,
+      "m": 8,
+      "x": 8,
+      "role": "Per-visit support probe for nonterminal unfolding",
+      "notes": {
+        "82D402": "The same low nibble selects support offsets, including index zero.",
+        "82D409": "For indices zero through six the X magnitudes are 9, 40, 32, 28, 10, 0 and 0.",
+        "82D413": "The corresponding Y offsets are 12, 18, 28, 38, 44, 45 and 45.",
+        "82D41E": "Material zero starts a fall.",
+        "82D422": "Values at least $34 retain support.",
+        "82D426": "Values $01 through $0C also retain support. Values $0D through $33 fall.",
+        "82D42A": "Resume mode two and clear the subphase.",
+        "82D430": "Zero both velocity words.",
+        "82D438": "Restore gravity. This route does not explicitly write +$2F.",
+        "82D43C": "Use sequence two, unlike a fall from rolling."
+      }
+    },
+    {
+      "at": "82D441",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Rolling table",
+      "notes": {
+        "82D441": "Use the even subphase from +$02.",
+        "82D443": "Three bank-local words select travel, turn setup or turn progress."
+      }
+    },
+    {
+      "at": "82D44C",
+      "count": 37,
+      "m": 8,
+      "x": 8,
+      "role": "Roll only on a new entry, but check support every visit",
+      "notes": {
+        "82D44C": "Advance sequence zero. A direct placement consumes a seven-pixel step on its first rolling visit. A transition that cleared the marker waits until advance 12 for a six-pixel step.",
+        "82D452": "A nonnegative marker skips the X update only.",
+        "82D456": "Consume bit 7 exactly once.",
+        "82D45E": "The low seven flag bits give an unsigned whole-pixel step before facing.",
+        "82D460": "Carry still holds original facing bit 6.",
+        "82D465": "Store the signed step in the high byte.",
+        "82D469": "Integrate X only.",
+        "82D46D": "Refresh terrain even on a held entry.",
+        "82D475": "Loss of floor bit 2 takes priority over the side test.",
+        "82D479": "Either side bit skips the forward probe and enters the obstacle test.",
+        "82D47D": "Probe 56 pixels below the origin.",
+        "82D489": "The X offset is 16 pixels in the facing direction.",
+        "82D491": "Zero initiates an obstacle check.",
+        "82D495": "Only $0E does the same among nonzero materials. This differs from the unfolding support rule."
+      }
+    },
+    {
+      "at": "82D498",
+      "count": 14,
+      "m": 8,
+      "x": 8,
+      "role": "Distinguish a turn from a blocked body",
+      "notes": {
+        "82D498": "Use the actor X coordinate for both probes.",
+        "82D49E": "Sample 16 pixels below the actor.",
+        "82D4A4": "A solid first sample skips the second read.",
+        "82D4AA": "Otherwise sample 32 pixels below.",
+        "82D4B0": "Two samples below $34 schedule a turn.",
+        "82D4B4": "Either solid probe latches self-destruction before the common contact and weapon checks."
+      }
+    },
+    {
+      "at": "82D4B7",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Defer the turn by one dispatch",
+      "notes": {
+        "82D4B9": "Select subphase two. The turn sequence has not started yet."
+      }
+    },
+    {
+      "at": "82D4BC",
+      "count": 18,
+      "m": 8,
+      "x": 8,
+      "role": "Falling transition specific to lost rolling support",
+      "notes": {
+        "82D4BE": "Switch to mode two, subphase zero.",
+        "82D4C4": "Restore weapon response row three in this visit.",
+        "82D4C8": "Clear both motion words.",
+        "82D4CF": "Restore the ordinary descriptor.",
+        "82D4D5": "Restore $30 gravity.",
+        "82D4D9": "Write $FF to the airborne byte.",
+        "82D4DD": "Start sequence four. Its 48-tick run links into sequence two."
+      }
+    },
+    {
+      "at": "82D4E2",
+      "count": 5,
+      "m": 8,
+      "x": 8,
+      "role": "Start a turn without moving",
+      "notes": {
+        "82D4E4": "Select sequence three.",
+        "82D4EA": "Use subphase four on the next dispatch."
+      }
+    },
+    {
+      "at": "82D4ED",
+      "count": 12,
+      "m": 8,
+      "x": 8,
+      "role": "Wait for the turn terminator before reversing",
+      "notes": {
+        "82D4ED": "Advance the turn without calling terrain movement.",
+        "82D4F3": "A nonterminal flag preserves facing and phase. Sequence three first sets the terminal bit on its twelfth advance.",
+        "82D4F9": "Toggle horizontal facing at the terminal flag.",
+        "82D4FB": "Resume rolling phase zero.",
+        "82D505": "Suppress the first entry marker after restarting sequence zero."
+      }
+    },
+    {
+      "at": "82D508",
+      "count": 8,
+      "m": 8,
+      "x": 8,
+      "role": "Shared center test after a landing or unfold displacement",
+      "notes": {
+        "82D508": "Clear both signed offsets so the origin itself is sampled.",
+        "82D512": "The unsigned threshold is $34.",
+        "82D516": "Request destruction after the ordinary contact checks."
+      }
+    },
+    {
+      "at": "82B88F",
+      "count": 6,
+      "m": 8,
+      "x": 8,
+      "role": "Dynamic source of subtype zero in the introductory stage",
+      "notes": {
+        "82B893": "The separate actor $22 reaches its state table inside the active bounds.",
+        "82B899": "Its primary mode is also a byte displacement.",
+        "82B89B": "Offset $0C selects the child release window at $BA48."
+      }
+    },
+    {
+      "at": "82BA48",
+      "count": 13,
+      "m": 8,
+      "x": 8,
+      "role": "Actor $22 checks for an immediate child on entry",
+      "notes": {
+        "82BA4A": "Later visits bypass the first request.",
+        "82BA4C": "Use the parent subphase as an entry gate.",
+        "82BA50": "Load 120 visits before the second check.",
+        "82BA54": "Temporarily substitute ID $27 in the parent for the counting service.",
+        "82BA56": "Y returns twice the number of other occupied slots matching $27.",
+        "82BA5C": "Restore parent ID $22 before deciding to spawn.",
+        "82BA5E": "The count is even. Values zero and two permit an attempt and four already fails.",
+        "82BA62": "Request a new ordinary enemy only when fewer than two others match."
+      }
+    },
+    {
+      "at": "82BA65",
+      "count": 10,
+      "m": 8,
+      "x": 8,
+      "role": "Countdown and independent final request",
+      "notes": {
+        "82BA65": "Decrement even on the initializing visit, leaving 119. The allocator returns X16 on the request path. The skip path has X8 and this decrement is width independent.",
+        "82BA67": "Intermediate updates do not retry an initially rejected request.",
+        "82BA6B": "Temporarily select $27 again at expiry.",
+        "82BA6D": "Count again. This service normalizes both return widths to bytes.",
+        "82BA73": "Restore $22 before the second threshold test.",
+        "82BA77": "The identical limit applies even if the first attempt failed.",
+        "82BA79": "Second and last allocation opportunity during this window."
+      }
+    },
+    {
+      "at": "82BA7C",
+      "count": 5,
+      "m": 8,
+      "x": 8,
+      "role": "Leave the release window unconditionally",
+      "notes": {
+        "82BA7E": "Return the parent to phase six whether the last attempt succeeded, failed or was skipped.",
+        "82BA80": "Clear the one-time gate.",
+        "82BA84": "Reuse the parent counter for 60 visits. These stores are independent of the returned index width."
+      }
+    },
+    {
+      "at": "82BC22",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Reserve a regular enemy slot",
+      "notes": {
+        "82BC22": "The common allocator scans fifteen $40-byte records at $0E68 through $11E8 and returns a byte result with X16."
+      }
+    },
+    {
+      "at": "82BC26",
+      "count": 16,
+      "m": 8,
+      "x": 16,
+      "role": "Initialize an independent falling actor in the returned slot",
+      "notes": {
+        "82BC26": "On failure skip every child write.",
+        "82BC28": "Claim the free status byte.",
+        "82BC2D": "The new record selects actor $27 in the regular enemy directory.",
+        "82BC30": "Subtype zero selects the falling path and direct removal.",
+        "82BC3B": "Copy the parent integer X plus 29.",
+        "82BC44": "Copy the parent integer Y plus 27. This helper stores no parent link and copies no fractional coordinate.",
+        "82BC47": "Only M is normalized. X stays wide across the local return."
+      }
+    },
+    {
+      "at": "84A1D0",
+      "count": 26,
+      "m": 8,
+      "x": 8,
+      "role": "Interpret the parent limit as a list length in bytes",
+      "notes": {
+        "84A1D0": "Force both widths to sixteen before initializing the counters.",
+        "84A1D2": "Y is a byte displacement into a word list.",
+        "84A1DB": "Skip a zero header word.",
+        "84A1E2": "Compare each ID against the substituted +$0A.",
+        "84A1E9": "Write a candidate slot address before checking for self.",
+        "84A1F3": "Self does not advance Y, so its temporary write is outside the counted prefix.",
+        "84A1F5": "Two increments per accepted match make Y even.",
+        "84A1FD": "Stop before $1228.",
+        "84A202": "Return with byte registers for the caller comparison."
+      }
+    },
+    {
+      "at": "80FA71",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Source of the separate $22 dispatch",
+      "notes": {
+        "80FA71": "Two stage 00 records select this controller. Its release state requests actor $27.",
+        "80FA75": "Return to the normal slot loop. RTS is independent of the index width on exit."
+      }
+    },
+    {
+      "at": "82B9A5",
+      "count": 8,
+      "m": 8,
+      "x": 8,
+      "role": "Direct selection of the release state among producer actions",
+      "notes": {
+        "82B9A7": "The decision waits for the parent countdown to expire.",
+        "82B9AD": "The low five random bits select one of 32 bytes.",
+        "82B9B0": "The table at $86:CBF8 contains the literal mode displacement $0C.",
+        "82B9B5": "Clear the entry gate for the selected mode."
+      }
+    },
+    {
+      "at": "828387",
+      "count": 16,
+      "m": 8,
+      "x": 8,
+      "role": "Optional placement rearm and slot release",
+      "notes": {
+        "82838B": "For a nonzero +$0B, read the linked offset as a word.",
+        "82838D": "Zero skips the indirect write.",
+        "828394": "Clear one byte at $7E:0000 plus the linked offset.",
+        "828398": "The direct release path enters here with byte indices. Linked release has X16.",
+        "82839A": "Clear two header words and the visibility word. This leaves +$0C itself unchanged.",
+        "8283A0": "Restore only byte A. X remains wide on the linked route."
+      }
+    },
+    {
+      "at": "8280D9",
+      "count": 8,
+      "m": 16,
+      "x": 8,
+      "role": "Successful visibility test selects a pointer queue",
+      "notes": {
+        "8280DD": "Set +$0E to $81 before checking queue capacity.",
+        "8280E1": "The setup value is six.",
+        "8280E7": "Select the fourth word in the bank-local queue directory."
+      }
+    },
+    {
+      "at": "82814A",
+      "count": 11,
+      "m": 8,
+      "x": 8,
+      "role": "Capacity check for the queue used by $27",
+      "notes": {
+        "82814F": "At 32 queued addresses the slot remains visible but no pointer is appended.",
+        "828156": "Store the direct-page address at $0A20 plus twice the count.",
+        "82815B": "Increment the byte counter at $00EB."
+      }
+    },
+    {
+      "at": "849E10",
+      "count": 22,
+      "m": 8,
+      "x": 16,
+      "role": "How the selected response row becomes a weapon lookup",
+      "notes": {
+        "849E15": "Read the attacking record ID, keeping only the low byte.",
+        "849E1E": "Read +$28 and mask out the adjacent probe byte.",
+        "849E23": "Double the row selector to index a word directory.",
+        "849E25": "Directory words are relative offsets. Rows one and three contain $0046 and $00A0.",
+        "849E29": "Add the weapon ID to the relative offset.",
+        "849E40": "Read one byte from the same base. The two effective rows start at $86:EF7D and $86:EFD7."
+      }
+    }
+  ],
+  "fields": [
+    {
+      "base": "Producer $22 direct page",
+      "offset": "+$02",
+      "size": 1,
+      "meaning": "One-time gate for the initial request.",
+      "refs": [
+        "82BA48",
+        "82BA4C",
+        "82BA80"
+      ]
+    },
+    {
+      "base": "Producer $22 direct page",
+      "offset": "+$0A",
+      "size": 1,
+      "meaning": "Parent ID $22, temporarily replaced by $27 only for the count service.",
+      "refs": [
+        "82BA54",
+        "82BA5C",
+        "82BA6B",
+        "82BA73"
+      ]
+    },
+    {
+      "base": "Producer $22 direct page",
+      "offset": "+$34",
+      "size": 1,
+      "meaning": "Visit countdown for the release phase.",
+      "refs": [
+        "82BA50",
+        "82BA65",
+        "82BA84"
+      ]
+    },
+    {
+      "base": "New regular slot at X",
+      "offset": "+$00",
+      "size": 1,
+      "meaning": "Status claimed on allocation.",
+      "refs": [
+        "82BC28"
+      ]
+    },
+    {
+      "base": "New regular slot at X",
+      "offset": "+$0A",
+      "size": 1,
+      "meaning": "Type 3 ID $27.",
+      "refs": [
+        "82BC2D"
+      ]
+    },
+    {
+      "base": "New regular slot at X",
+      "offset": "+$0B",
+      "size": 1,
+      "meaning": "Zero argument selects falling.",
+      "refs": [
+        "82BC30"
+      ]
+    },
+    {
+      "base": "New regular slot at X",
+      "offset": "+$05",
+      "size": 2,
+      "meaning": "Producer X plus 29.",
+      "refs": [
+        "82BC3B"
+      ]
+    },
+    {
+      "base": "New regular slot at X",
+      "offset": "+$08",
+      "size": 2,
+      "meaning": "Producer Y plus 27.",
+      "refs": [
+        "82BC44"
+      ]
+    },
+    {
+      "base": "Actor $27 direct page",
+      "offset": "+$0C",
+      "size": 2,
+      "meaning": "Optional linked-byte offset for the rearm path. The helper selects WRAM bank $7E.",
+      "refs": [
+        "82838B",
+        "828394"
+      ]
+    },
+    {
+      "base": "Actor $27 direct page",
+      "offset": "+$0E",
+      "size": 1,
+      "meaning": "Previous visibility gates contact before the new submission. The dispatcher clears bit 7 separately.",
+      "refs": [
+        "80D554",
+        "8280DD"
+      ]
+    },
+    {
+      "base": "WRAM mirror",
+      "offset": "$00EB",
+      "size": 1,
+      "meaning": "Length of the pointer queue used by this actor.",
+      "refs": [
+        "82814A",
+        "82815B"
+      ]
+    },
+    {
+      "base": "WRAM mirror",
+      "offset": "$0A20",
+      "size": 64,
+      "meaning": "Thirty-two direct-page words. A full queue rejects further appends.",
+      "refs": [
+        "828156"
+      ]
+    },
+    {
+      "base": "Actor $27 direct page",
+      "offset": "+$01",
+      "size": 1,
+      "meaning": "Primary table displacement. The valid modes in this controller are setup 0, fall 2, unfold 4 and roll 6.",
+      "refs": [
+        "82D1E2",
+        "82D27A",
+        "82D32D",
+        "82D3E4",
+        "82D42A",
+        "82D4BE"
+      ]
+    },
+    {
+      "base": "Actor $27 direct page",
+      "offset": "+$02",
+      "size": 1,
+      "meaning": "Even displacement for the fall and roll subtables, a one-shot gate in mode four.",
+      "refs": [
+        "82D28C",
+        "82D2BD",
+        "82D34F",
+        "82D441",
+        "82D4B9",
+        "82D4EA"
+      ]
+    },
+    {
+      "base": "Actor $27 direct page",
+      "offset": "+$05",
+      "size": 2,
+      "meaning": "Actor integer X compared against player X.",
+      "refs": [
+        "82D264"
+      ]
+    },
+    {
+      "base": "Actor $27 direct page",
+      "offset": "+$0A",
+      "size": 1,
+      "meaning": "Type 3 actor ID. The $27 entry uses byte index $4E.",
+      "refs": [
+        "80D556"
+      ]
+    },
+    {
+      "base": "Actor $27 direct page",
+      "offset": "+$0B",
+      "size": 1,
+      "meaning": "Subtype. Zero preserves resource facing, nonzero invokes the facing comparison and bit 7 enables direct rolling. Nonzero also selects linked release.",
+      "refs": [
+        "82D205",
+        "82D21B",
+        "82D25A",
+        "82D26E"
+      ]
+    },
+    {
+      "base": "Actor $27 direct page",
+      "offset": "+$0F",
+      "size": 1,
+      "meaning": "Sequence flags. The low nibble selects an unfolding step. Bits 6 and 7 gate extended contact and exit. Rolling interprets the low seven bits as step size.",
+      "refs": [
+        "82D399",
+        "82D3C2",
+        "82D3DE",
+        "82D400",
+        "82D45C",
+        "82D4F1"
+      ]
+    },
+    {
+      "base": "Actor $27 direct page",
+      "offset": "+$11",
+      "size": 1,
+      "meaning": "Resource flags and facing bit $40. Mirroring tests bit 6 via two shifts.",
+      "refs": [
+        "82D1E0",
+        "82D22F",
+        "82D26C",
+        "82D2F1",
+        "82D31B",
+        "82D38B",
+        "82D4F9"
+      ]
+    },
+    {
+      "base": "Actor $27 direct page",
+      "offset": "+$12",
+      "size": 1,
+      "meaning": "Submission queue selector six.",
+      "refs": [
+        "82D237"
+      ]
+    },
+    {
+      "base": "Actor $27 direct page",
+      "offset": "+$17",
+      "size": 1,
+      "meaning": "Bit 7 marks a new sequence entry. It is independent of the terminal bit at +$0F.",
+      "refs": [
+        "82D339",
+        "82D391",
+        "82D397",
+        "82D3F9",
+        "82D450",
+        "82D456",
+        "82D505"
+      ]
+    },
+    {
+      "base": "Actor $27 direct page",
+      "offset": "+$1A",
+      "size": 2,
+      "meaning": "Horizontal speed in 1/256 pixel units. Discrete movement writes the high byte and clears the low one.",
+      "refs": [
+        "82D2E4",
+        "82D313",
+        "82D325",
+        "82D3AC",
+        "82D3B3",
+        "82D465",
+        "82D467"
+      ]
+    },
+    {
+      "base": "Actor $27 direct page",
+      "offset": "+$1C",
+      "size": 2,
+      "meaning": "Signed upward speed. A bounce replaces it with $0200.",
+      "refs": [
+        "82D2C1",
+        "82D2CB",
+        "82D2E6",
+        "82D3B1",
+        "82D3B5",
+        "82D4CA"
+      ]
+    },
+    {
+      "base": "Actor $27 direct page",
+      "offset": "+$1E",
+      "size": 1,
+      "meaning": "Gravity byte. Set to 48 in a fall and cleared for sliding.",
+      "refs": [
+        "82D258",
+        "82D2EA",
+        "82D346",
+        "82D438",
+        "82D4D5"
+      ]
+    },
+    {
+      "base": "Actor $27 direct page",
+      "offset": "+$1F",
+      "size": 1,
+      "meaning": "Horizontal drag magnitude, six subpixels per supported slowdown step.",
+      "refs": [
+        "82D2EE"
+      ]
+    },
+    {
+      "base": "Actor $27 direct page",
+      "offset": "+$20",
+      "size": 2,
+      "meaning": "Body or temporary contact descriptor offset relative to data bank $86.",
+      "refs": [
+        "82D252",
+        "82D287",
+        "82D3CD",
+        "82D3DA",
+        "82D3ED",
+        "82D4CF"
+      ]
+    },
+    {
+      "base": "Actor $27 direct page",
+      "offset": "+$26",
+      "size": 1,
+      "meaning": "Contact damage of one.",
+      "refs": [
+        "82D23D"
+      ]
+    },
+    {
+      "base": "Actor $27 direct page",
+      "offset": "+$27",
+      "size": 1,
+      "meaning": "Four initial HP, with the low seven bits tested after a weapon result.",
+      "refs": [
+        "82D241",
+        "82D1F5"
+      ]
+    },
+    {
+      "base": "Actor $27 direct page",
+      "offset": "+$28",
+      "size": 1,
+      "meaning": "Weapon response selector. The common default is three and rolling sets one.",
+      "refs": [
+        "82D280",
+        "82D3FD",
+        "82D4C4"
+      ]
+    },
+    {
+      "base": "Actor $27 direct page",
+      "offset": "+$29",
+      "size": 1,
+      "meaning": "Signed X probe offset.",
+      "refs": [
+        "82D35D",
+        "82D378",
+        "82D411",
+        "82D489",
+        "82D498",
+        "82D508"
+      ]
+    },
+    {
+      "base": "Actor $27 direct page",
+      "offset": "+$2A",
+      "size": 1,
+      "meaning": "Signed Y probe offset.",
+      "refs": [
+        "82D362",
+        "82D37D",
+        "82D416",
+        "82D47D",
+        "82D49C",
+        "82D4A8",
+        "82D50A"
+      ]
+    },
+    {
+      "base": "Actor $27 direct page",
+      "offset": "+$2B",
+      "size": 1,
+      "meaning": "Contact output. Bits 0 and 1 denote sides, bit 2 denotes support.",
+      "refs": [
+        "82D2B2",
+        "82D305",
+        "82D31D",
+        "82D471"
+      ]
+    },
+    {
+      "base": "Actor $27 direct page",
+      "offset": "+$2F",
+      "size": 1,
+      "meaning": "Airborne state. Setup and a fall from rolling write $FF. Ground entry clears it.",
+      "refs": [
+        "82D24B",
+        "82D27C",
+        "82D2D4",
+        "82D4D9"
+      ]
+    },
+    {
+      "base": "Actor $27 direct page",
+      "offset": "+$33",
+      "size": 1,
+      "meaning": "Saved mask from initial flags, restored before state dispatch.",
+      "refs": [
+        "82D1DE",
+        "82D233"
+      ]
+    },
+    {
+      "base": "Actor $27 direct page",
+      "offset": "+$34",
+      "size": 1,
+      "meaning": "Destruction request. Reset at initialization and set by either embedded check.",
+      "refs": [
+        "82D20D",
+        "82D239",
+        "82D4B4",
+        "82D516"
+      ]
+    }
+  ],
+  "pointers": [
+    {
+      "at": "80F941",
+      "width": 2,
+      "bank": "80",
+      "target": "80FA8A",
+      "use": "80D55A",
+      "meaning": "Type 3 ID $27. The bank-local word selects the bridge, not the controller itself."
+    },
+    {
+      "at": "80FA8B",
+      "width": 3,
+      "bank": "82",
+      "target": "82D1DE",
+      "use": "80FA8A",
+      "meaning": "Long call through the $27 bridge to the controller."
+    },
+    {
+      "at": "82B8D8",
+      "width": 2,
+      "bank": "82",
+      "target": "82BA48",
+      "use": "82B89B",
+      "meaning": "Primary offset $0C of actor $22 selects the release state."
+    },
+    {
+      "at": "82BA57",
+      "width": 3,
+      "bank": "84",
+      "target": "84A1D0",
+      "use": "82BA56",
+      "meaning": "Measure active $27 peers on entry."
+    },
+    {
+      "at": "82BA63",
+      "width": 2,
+      "bank": "82",
+      "target": "82BC22",
+      "use": "82BA62",
+      "meaning": "Initial allocation opportunity."
+    },
+    {
+      "at": "82BA6E",
+      "width": 3,
+      "bank": "84",
+      "target": "84A1D0",
+      "use": "82BA6D",
+      "meaning": "Repeat the count on expiry."
+    },
+    {
+      "at": "82BA7A",
+      "width": 2,
+      "bank": "82",
+      "target": "82BC22",
+      "use": "82BA79",
+      "meaning": "Final allocation opportunity."
+    },
+    {
+      "at": "82BC23",
+      "width": 3,
+      "bank": "82",
+      "target": "828321",
+      "use": "82BC22",
+      "meaning": "Claim a regular enemy slot."
+    },
+    {
+      "at": "80F937",
+      "width": 2,
+      "bank": "80",
+      "target": "80FA71",
+      "use": "80D55A",
+      "meaning": "Producer $22 has its own word in the same normal enemy table."
+    },
+    {
+      "at": "80FA72",
+      "width": 3,
+      "bank": "82",
+      "target": "82B88F",
+      "use": "80FA71",
+      "meaning": "Bridge to the producer that checks the number of $27 actors."
+    },
+    {
+      "at": "82B9B1",
+      "width": 2,
+      "bank": "86",
+      "target": "86CBF8",
+      "use": "82B9B0",
+      "meaning": "Bank $86 lookup of 32 parent mode offsets. No multiplication follows the mask."
+    },
+    {
+      "at": "8280F0",
+      "width": 2,
+      "bank": "82",
+      "target": "82814A",
+      "use": "8280E7",
+      "meaning": "Queue offset six selects the 32-word list at $0A20."
+    },
+    {
+      "at": "82D223",
+      "width": 2,
+      "bank": "82",
+      "target": "82D22B",
+      "use": "82D1E4",
+      "meaning": "Setup at byte offset $00 in this bank-local word table."
+    },
+    {
+      "at": "82D225",
+      "width": 2,
+      "bank": "82",
+      "target": "82D28C",
+      "use": "82D1E4",
+      "meaning": "Falling or sliding at byte offset $02 in this bank-local word table."
+    },
+    {
+      "at": "82D227",
+      "width": 2,
+      "bank": "82",
+      "target": "82D34B",
+      "use": "82D1E4",
+      "meaning": "Unfolding at byte offset $04 in this bank-local word table."
+    },
+    {
+      "at": "82D229",
+      "width": 2,
+      "bank": "82",
+      "target": "82D441",
+      "use": "82D1E4",
+      "meaning": "Rolling at byte offset $06 in this bank-local word table."
+    },
+    {
+      "at": "82D291",
+      "width": 2,
+      "bank": "82",
+      "target": "82D295",
+      "use": "82D28E",
+      "meaning": "Falling at byte offset $00 in this bank-local word table."
+    },
+    {
+      "at": "82D293",
+      "width": 2,
+      "bank": "82",
+      "target": "82D2F1",
+      "use": "82D28E",
+      "meaning": "Deceleration at byte offset $02 in this bank-local word table."
+    },
+    {
+      "at": "82D446",
+      "width": 2,
+      "bank": "82",
+      "target": "82D44C",
+      "use": "82D443",
+      "meaning": "Roll travel at byte offset $00 in this bank-local word table."
+    },
+    {
+      "at": "82D448",
+      "width": 2,
+      "bank": "82",
+      "target": "82D4E2",
+      "use": "82D443",
+      "meaning": "Start turn at byte offset $02 in this bank-local word table."
+    },
+    {
+      "at": "82D44A",
+      "width": 2,
+      "bank": "82",
+      "target": "82D4ED",
+      "use": "82D443",
+      "meaning": "Advance turn at byte offset $04 in this bank-local word table."
+    },
+    {
+      "at": "82D1E8",
+      "width": 3,
+      "bank": "84",
+      "target": "849B03",
+      "use": "82D1E7",
+      "meaning": "Ordinary contact after state update."
+    },
+    {
+      "at": "82D1EC",
+      "width": 3,
+      "bank": "84",
+      "target": "849B43",
+      "use": "82D1EB",
+      "meaning": "Weapon receiver after ordinary contact."
+    },
+    {
+      "at": "82D1FE",
+      "width": 3,
+      "bank": "84",
+      "target": "84A37F",
+      "use": "82D1FD",
+      "meaning": "Roll for a group-one item."
+    },
+    {
+      "at": "82D202",
+      "width": 3,
+      "bank": "84",
+      "target": "84A4AB",
+      "use": "82D201",
+      "meaning": "Request the centered destruction effect."
+    },
+    {
+      "at": "82D20A",
+      "width": 3,
+      "bank": "82",
+      "target": "828398",
+      "use": "82D209",
+      "meaning": "Clear the slot directly."
+    },
+    {
+      "at": "82D212",
+      "width": 3,
+      "bank": "82",
+      "target": "82806E",
+      "use": "82D211",
+      "meaning": "Wide retirement bounds."
+    },
+    {
+      "at": "82D218",
+      "width": 3,
+      "bank": "82",
+      "target": "8280B4",
+      "use": "82D217",
+      "meaning": "Narrow submission bounds."
+    },
+    {
+      "at": "82D220",
+      "width": 3,
+      "bank": "82",
+      "target": "828387",
+      "use": "82D21F",
+      "meaning": "Clear the optional linked byte before slot release."
+    },
+    {
+      "at": "82D22C",
+      "width": 3,
+      "bank": "82",
+      "target": "82827D",
+      "use": "82D22B",
+      "meaning": "Common initialization."
+    },
+    {
+      "at": "82D246",
+      "width": 3,
+      "bank": "84",
+      "target": "848F07",
+      "use": "82D245",
+      "meaning": "Initial fall sequence."
+    },
+    {
+      "at": "82D275",
+      "width": 3,
+      "bank": "84",
+      "target": "848F07",
+      "use": "82D274",
+      "meaning": "Direct rolling sequence."
+    },
+    {
+      "at": "82D296",
+      "width": 3,
+      "bank": "84",
+      "target": "848EEA",
+      "use": "82D295",
+      "meaning": "Advance the falling sequence."
+    },
+    {
+      "at": "82D29A",
+      "width": 3,
+      "bank": "82",
+      "target": "8281E8",
+      "use": "82D299",
+      "meaning": "Apply gravity and integrate both axes."
+    },
+    {
+      "at": "82D2AF",
+      "width": 3,
+      "bank": "84",
+      "target": "8491BE",
+      "use": "82D2AE",
+      "meaning": "Refresh falling terrain."
+    },
+    {
+      "at": "82D2B9",
+      "width": 2,
+      "bank": "82",
+      "target": "82D508",
+      "use": "82D2B8",
+      "meaning": "Test origin on landing."
+    },
+    {
+      "at": "82D2F8",
+      "width": 3,
+      "bank": "82",
+      "target": "828174",
+      "use": "82D2F7",
+      "meaning": "Subtract drag and integrate."
+    },
+    {
+      "at": "82D2FE",
+      "width": 3,
+      "bank": "82",
+      "target": "828195",
+      "use": "82D2FD",
+      "meaning": "Add drag and integrate."
+    },
+    {
+      "at": "82D302",
+      "width": 3,
+      "bank": "84",
+      "target": "8491BE",
+      "use": "82D301",
+      "meaning": "Refresh sliding terrain."
+    },
+    {
+      "at": "82D334",
+      "width": 3,
+      "bank": "84",
+      "target": "848F07",
+      "use": "82D333",
+      "meaning": "Select the unfolding sequence."
+    },
+    {
+      "at": "82D33C",
+      "width": 3,
+      "bank": "84",
+      "target": "848EEA",
+      "use": "82D33B",
+      "meaning": "Advance it on the same visit."
+    },
+    {
+      "at": "82D365",
+      "width": 3,
+      "bank": "84",
+      "target": "8490A0",
+      "use": "82D364",
+      "meaning": "First opening probe."
+    },
+    {
+      "at": "82D380",
+      "width": 3,
+      "bank": "84",
+      "target": "8490A0",
+      "use": "82D37F",
+      "meaning": "Second opening probe."
+    },
+    {
+      "at": "82D38E",
+      "width": 3,
+      "bank": "84",
+      "target": "848EEA",
+      "use": "82D38D",
+      "meaning": "Advance unfolding before the entry test."
+    },
+    {
+      "at": "82D3B8",
+      "width": 3,
+      "bank": "82",
+      "target": "82820A",
+      "use": "82D3B7",
+      "meaning": "Integrate both step words."
+    },
+    {
+      "at": "82D3BC",
+      "width": 3,
+      "bank": "84",
+      "target": "8491BE",
+      "use": "82D3BB",
+      "meaning": "Resolve step terrain."
+    },
+    {
+      "at": "82D3C0",
+      "width": 2,
+      "bank": "82",
+      "target": "82D508",
+      "use": "82D3BF",
+      "meaning": "Test the post-step center."
+    },
+    {
+      "at": "82D3D2",
+      "width": 3,
+      "bank": "84",
+      "target": "849B03",
+      "use": "82D3D1",
+      "meaning": "Temporary attack contact."
+    },
+    {
+      "at": "82D3F4",
+      "width": 3,
+      "bank": "84",
+      "target": "848F07",
+      "use": "82D3F3",
+      "meaning": "Roll after unfolding."
+    },
+    {
+      "at": "82D419",
+      "width": 3,
+      "bank": "84",
+      "target": "8490A0",
+      "use": "82D418",
+      "meaning": "Unfolding support probe."
+    },
+    {
+      "at": "82D43D",
+      "width": 3,
+      "bank": "84",
+      "target": "848F07",
+      "use": "82D43C",
+      "meaning": "Enter ordinary falling."
+    },
+    {
+      "at": "82D44D",
+      "width": 3,
+      "bank": "84",
+      "target": "848EEA",
+      "use": "82D44C",
+      "meaning": "Advance the rolling sequence."
+    },
+    {
+      "at": "82D46A",
+      "width": 3,
+      "bank": "82",
+      "target": "82823E",
+      "use": "82D469",
+      "meaning": "Move horizontally only."
+    },
+    {
+      "at": "82D46E",
+      "width": 3,
+      "bank": "84",
+      "target": "8491BE",
+      "use": "82D46D",
+      "meaning": "Refresh rolling terrain."
+    },
+    {
+      "at": "82D48C",
+      "width": 3,
+      "bank": "84",
+      "target": "8490A0",
+      "use": "82D48B",
+      "meaning": "Forward support probe."
+    },
+    {
+      "at": "82D49F",
+      "width": 3,
+      "bank": "84",
+      "target": "8490A0",
+      "use": "82D49E",
+      "meaning": "First vertical obstacle probe."
+    },
+    {
+      "at": "82D4AB",
+      "width": 3,
+      "bank": "84",
+      "target": "8490A0",
+      "use": "82D4AA",
+      "meaning": "Second vertical obstacle probe."
+    },
+    {
+      "at": "82D4DE",
+      "width": 3,
+      "bank": "84",
+      "target": "848F07",
+      "use": "82D4DD",
+      "meaning": "Fall after rolling."
+    },
+    {
+      "at": "82D4E5",
+      "width": 3,
+      "bank": "84",
+      "target": "848F07",
+      "use": "82D4E4",
+      "meaning": "Begin turning."
+    },
+    {
+      "at": "82D4EE",
+      "width": 3,
+      "bank": "84",
+      "target": "848EEA",
+      "use": "82D4ED",
+      "meaning": "Advance turning."
+    },
+    {
+      "at": "82D500",
+      "width": 3,
+      "bank": "84",
+      "target": "848F07",
+      "use": "82D4FF",
+      "meaning": "Resume travel after turning."
+    },
+    {
+      "at": "82D50D",
+      "width": 3,
+      "bank": "84",
+      "target": "8490A0",
+      "use": "82D50C",
+      "meaning": "Sample the origin."
+    },
+    {
+      "at": "82D250",
+      "width": 2,
+      "bank": "86",
+      "target": "86CD48",
+      "use": "82D24F",
+      "meaning": "Falling and unfolding descriptor. The word assumes the normal data bank $86."
+    },
+    {
+      "at": "82D285",
+      "width": 2,
+      "bank": "86",
+      "target": "86CD52",
+      "use": "82D284",
+      "meaning": "Direct rolling descriptor. The word assumes the normal data bank $86."
+    },
+    {
+      "at": "82D3CB",
+      "width": 2,
+      "bank": "86",
+      "target": "86CD5C",
+      "use": "82D3CA",
+      "meaning": "Temporary attack descriptor. The word assumes the normal data bank $86."
+    },
+    {
+      "at": "82D3D8",
+      "width": 2,
+      "bank": "86",
+      "target": "86CD48",
+      "use": "82D3D7",
+      "meaning": "Restore the ordinary descriptor after extended contact. The word assumes the normal data bank $86."
+    },
+    {
+      "at": "82D3EB",
+      "width": 2,
+      "bank": "86",
+      "target": "86CD52",
+      "use": "82D3EA",
+      "meaning": "Use rolling collision following unfolding. The word assumes the normal data bank $86."
+    },
+    {
+      "at": "82D4CD",
+      "width": 2,
+      "bank": "86",
+      "target": "86CD48",
+      "use": "82D4CC",
+      "meaning": "Fall from rolling with ordinary collision. The word assumes the normal data bank $86."
+    },
+    {
+      "at": "82D3A5",
+      "width": 2,
+      "bank": "86",
+      "target": "86CD5F",
+      "use": "82D3A4",
+      "meaning": "Horizontal step base. Index one starts one byte beyond this operand. The word assumes the normal data bank $86."
+    },
+    {
+      "at": "82D3AF",
+      "width": 2,
+      "bank": "86",
+      "target": "86CD65",
+      "use": "82D3AE",
+      "meaning": "Upward step base. Index one starts one byte beyond this operand. The word assumes the normal data bank $86."
+    },
+    {
+      "at": "82D40A",
+      "width": 2,
+      "bank": "86",
+      "target": "86CD6C",
+      "use": "82D409",
+      "meaning": "Horizontal support offsets, indexed from zero. The word assumes the normal data bank $86."
+    },
+    {
+      "at": "82D414",
+      "width": 2,
+      "bank": "86",
+      "target": "86CD73",
+      "use": "82D413",
+      "meaning": "Vertical support offsets, indexed from zero. The word assumes the normal data bank $86."
+    },
+    {
+      "at": "849E26",
+      "width": 2,
+      "bank": "86",
+      "target": "86EF37",
+      "use": "849E25",
+      "meaning": "Absolute indexed operand for the shared response directory and its row bytes in DBR $86."
+    },
+    {
+      "at": "849E41",
+      "width": 2,
+      "bank": "86",
+      "target": "86EF37",
+      "use": "849E40",
+      "meaning": "Absolute indexed operand for the shared response directory and its row bytes in DBR $86."
+    }
+  ],
+  "gaps": [
+    "BeeBlader.cs counts live content enemies. BeeBladerMotion.Attack compares that count directly with three. With exactly two matches the managed path allows an attempt, while the ROM count is already four and suppresses the attempt. The managed global capacity check also differs from a fifteen-slot search. IntroBeeBladerTests.DeploymentRechecksPopulationAndAnIntactDeckEndsTheFallEarly explicitly expects deployment with two on the final visit. Actual contention has not been measured.",
+    "The lethal weapon path reaches the drop request even when the self-destruct latch was just set. BallDeVoux.OnExplode skips its drop whenever Motion.SelfDestruct is true. Simultaneous lethal contact and embedding have not been demonstrated in play.",
+    "The sign-only landing branch differs from a signed less-than comparison for raw upward words $7D80 through $7FFF. This is a numerical edge case. Reaching those positive velocities on contact has not been established.",
+    "All ten placements select direct rolling. The producer explains the zero-subtype path. No positive nonzero falling subtype is established by these records. Normal reset DBR $86 is assumed. The placement tests also cite a different ROM revision. No test, gameplay trace or cross-revision equivalence is claimed."
+  ]
+}

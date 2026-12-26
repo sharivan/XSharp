@@ -1,0 +1,1215 @@
+{
+  "id": "x2-pool-f9ea-01",
+  "game": "X2",
+  "title": "Charge particle allocation, phase gates and exact counter transitions",
+  "summary": "The player schedules effect ID $01 on entry to charge phase four at 20 counted increments when +$87 bit zero is clear. The $0B48 pool creator decrements a free status to $FF, so the particle runs even in the restricted pass. It follows fixed player coordinates and checks the counter for exactly 80 and, with arms, 140. Both changes retain the existing sequence clock. Loss of health or a phase below four clears the player flag and retires the slot. The 119-byte controller and its hash match the X2 source receipt.",
+  "sources": [
+    "docs/parity/native-dispatch/x2.md",
+    "docs/parity/native-code/x2/x2-player-states.md",
+    "docs/parity/native-code/x2/x2-weapon-slots.md",
+    "docs/parity/native-code/x2/x2-buster-storage.md",
+    "docs/parity/native-code/x2/x2-service-00d834.md",
+    "docs/parity/native-code/x2/x2-service-08c690.md",
+    "docs/parity/native-code/x2/x2-service-008549.md",
+    "MegaEDXCore/Research/mmx2-crystal-snail.json",
+    "docs/parity/armor-poses/x2-charge-particles.json",
+    "XSharp.Tests/Fixtures/Armor/x2-charge-particles.csv",
+    "XSharp/Engine/Players/NativeChargeParticles.cs",
+    "XSharp/Engine/Players/SnesBusterChargeControl.cs",
+    "XSharp/Engine/Entities/Effects/ChargingEffect.cs",
+    "XSharp.Tests/NativeChargeParticleTests.cs"
+  ],
+  "gaps": [
+    "The retained 205-row X2 charge fixture matches the receipt hash. The counter-based group and the stage rule in NativeChargeParticles agree for all rows of this uninterrupted capture. Changes occur at source frames 322, 382 and 442 for counts 20, 80 and 140. Count 200 at frame 502 changes phase without another group change. The armed path is inferred from phase eight in this trace.",
+    "The ROM tests equality and keeps local state. NativeChargeParticles.Stage derives a minimum stage from phase and retains the higher previous stage. A skipped equality or a restored mid-charge state could separate those rules. The fixture does not establish such a divergence in play.",
+    "Allocation failure skips the slot write after player +$A5 bit zero was set. This path has no immediate retry or flag rollback. Other player resets may clear the bit. Full-pool, suppression, death and interrupted scheduler paths were not exercised.",
+    "The bridge is unique among the eleven $F9EA words. This effect pool has no stage placement family. The separate $08:DFD0 use of ID one targets the $00:DA7D pool. Other indirect creators have not been excluded.",
+    "The matching HunterBaseStudio Crystal Snail metadata supports the restricted-pass identification. This is a static comparison with an existing numeric fixture. No new emulator, compiled test or live runtime parity result is claimed."
+  ],
+  "blocks": [
+    {
+      "at": "80D153",
+      "count": 4,
+      "role": "Bank $80 Player charge particle $01 dispatch",
+      "notes": {
+        "80D153": "Read the live slot ID from direct page, double into X and index the program-bank word table.",
+        "80D157": "ID $01 uses the word at $80F9EC."
+      },
+      "m": 8,
+      "x": 8
+    },
+    {
+      "at": "80FA05",
+      "count": 2,
+      "role": "Player charge particle $01 long-call bridge",
+      "notes": {
+        "80FA05": "Call the original controller, retaining the current direct page.",
+        "80FA09": "The controller uses RTL and this bridge returns locally."
+      },
+      "m": 8,
+      "x": 8
+    },
+    {
+      "at": "2AC16B",
+      "count": 21,
+      "role": "Particle initialization and continued eligibility",
+      "notes": {
+        "2AC16B": "X8 from the effect pass reads only the lifecycle byte.",
+        "2AC16D": "Any nonzero value skips setup. No dispatch table for this byte.",
+        "2AC16F": "Initialize once by advancing zero to one.",
+        "2AC175": "Use queue offset two.",
+        "2AC179": "Select initial group $6F.",
+        "2AC17D": "Start with clear accumulated flags.",
+        "2AC181": "Select sequence zero once. The first eligibility test follows in this update.",
+        "2AC18A": "Zero in the low seven player health bits retires immediately.",
+        "2AC191": "Unsigned charge phase four or above continues.",
+        "2AC195": "Clear just bit zero of the player flags at +$A5.",
+        "2AC198": "Retire through a long jump. The service returns directly to the RTS bridge."
+      },
+      "m": 8,
+      "x": 8
+    },
+    {
+      "at": "2AC19C",
+      "count": 15,
+      "role": "Charge counter equality tests",
+      "notes": {
+        "2AC19C": "Prepare group $70 in byte X.",
+        "2AC1A3": "Only exact counter $50 takes this branch, independent of arm bit.",
+        "2AC1AA": "Without the arm upgrade, leave group and accumulated flags unchanged.",
+        "2AC1AC": "Prepare group $71.",
+        "2AC1B3": "Require an exact counter of $8C for this promotion.",
+        "2AC1B5": "Change the group byte without selecting a new sequence.",
+        "2AC1B9": "OR $06 into the local flag accumulator."
+      },
+      "m": 8,
+      "x": 8
+    },
+    {
+      "at": "2AC1BD",
+      "count": 3,
+      "role": "Charge counter equality tests",
+      "notes": {
+        "2AC1BD": "The $50 branch writes $70.",
+        "2AC1C1": "OR $04 into the flag accumulator."
+      },
+      "m": 8,
+      "x": 8
+    },
+    {
+      "at": "2AC1C3",
+      "count": 12,
+      "role": "Follow the player and present the effect",
+      "notes": {
+        "2AC1C8": "Copy the integer X word from player +$05.",
+        "2AC1CD": "Copy player integer Y. The fractional bytes are untouched.",
+        "2AC1CF": "Return A to byte width before combining flags.",
+        "2AC1D4": "Preserve only player bits four through six.",
+        "2AC1D8": "Combine those bits with the latched flags at +$10.",
+        "2AC1DA": "Advance the existing sequence on every surviving visit, including setup and both promotions.",
+        "2AC1DE": "Transfer to the camera test. No retirement on camera rejection."
+      },
+      "m": 8,
+      "x": 8
+    },
+    {
+      "at": "80CE9F",
+      "count": 10,
+      "role": "Player and early effect scheduling",
+      "notes": {
+        "80CEA2": "Nonzero $1F24 bypasses this player update without skipping the later effect passes.",
+        "80CEA4": "The player can claim a particle before effect iteration.",
+        "80CEAE": "Nonzero $1F35 defers this pair of passes.",
+        "80CEB3": "Weapons are visited first."
+      },
+      "m": 8,
+      "x": 8
+    },
+    {
+      "at": "80CEBA",
+      "count": 5,
+      "role": "Player and early effect scheduling",
+      "notes": {
+        "80CEC0": "Sample $1F25 again for the effect pass.",
+        "80CEC2": "Restricted effect pass."
+      },
+      "m": 8,
+      "x": 8
+    },
+    {
+      "at": "80CEC7",
+      "count": 1,
+      "role": "Player and early effect scheduling",
+      "notes": {
+        "80CEC7": "Ordinary effect pass."
+      },
+      "m": 8,
+      "x": 8
+    },
+    {
+      "at": "80CEF1",
+      "count": 6,
+      "role": "Later effect scheduling",
+      "notes": {
+        "80CEF4": "A fresh read of $1F35 gates the later pair.",
+        "80CEF9": "Select the weapon pass."
+      },
+      "m": 8,
+      "x": 8
+    },
+    {
+      "at": "80CF00",
+      "count": 5,
+      "role": "Later effect scheduling",
+      "notes": {
+        "80CF06": "Use the current $1F25 to select the effect pass.",
+        "80CF08": "Restricted pass still executes negative status $FF."
+      },
+      "m": 8,
+      "x": 8
+    },
+    {
+      "at": "80CF0D",
+      "count": 1,
+      "role": "Later effect scheduling",
+      "notes": {
+        "80CF0D": "Ordinary pass."
+      },
+      "m": 8,
+      "x": 8
+    },
+    {
+      "at": "80D107",
+      "count": 14,
+      "role": "Scan active effect slots",
+      "notes": {
+        "80D109": "Begin at the first small player effect record.",
+        "80D10C": "Install the slot direct page.",
+        "80D10D": "M8/X8 before every active status check and call.",
+        "80D111": "Skip a zero status.",
+        "80D113": "JSR creates the local return consumed by the bridge RTS.",
+        "80D119": "Add $20 to direct page.",
+        "80D11C": "End before $0CC8, after twelve slots."
+      },
+      "m": 8,
+      "x": 8
+    },
+    {
+      "at": "80D124",
+      "count": 9,
+      "role": "Restricted effect scan",
+      "notes": {
+        "80D12A": "Force byte widths after changing the direct page.",
+        "80D12E": "Skip free slots.",
+        "80D130": "Positive statuses take the marker path. The producer writes negative $FF.",
+        "80D132": "The charge particle still updates in this pass."
+      },
+      "m": 8,
+      "x": 8
+    },
+    {
+      "at": "80D137",
+      "count": 10,
+      "role": "Restricted effect scan",
+      "notes": {
+        "80D139": "Check the old admission bit for a positive status.",
+        "80D13B": "This route only refreshes visibility.",
+        "80D145": "Same bounds and stride."
+      },
+      "m": 8,
+      "x": 8
+    },
+    {
+      "at": "80D14D",
+      "count": 3,
+      "role": "Common effect preamble",
+      "notes": {
+        "80D14D": "SEP sets M8 explicitly. X8 is inherited from either scan.",
+        "80D151": "Clear only +$0E bit seven before the ID lookup."
+      },
+      "m": 8,
+      "x": 8
+    },
+    {
+      "at": "089428",
+      "count": 5,
+      "role": "Player entry establishes direct page",
+      "notes": {
+        "08942A": "Force byte A and indexes.",
+        "08942F": "Install player base $09D8. Its +$57 and +$58 are the globals $0A2F and $0A30 read by the particle."
+      },
+      "m": 8,
+      "x": 8
+    },
+    {
+      "at": "089479",
+      "count": 2,
+      "role": "Outer player phase",
+      "notes": {
+        "08947B": "The byte at +$01 supplies an unscaled word-table offset."
+      },
+      "m": 8,
+      "x": 8
+    },
+    {
+      "at": "0895CB",
+      "count": 9,
+      "role": "Active player reaches the charge update",
+      "notes": {
+        "0895CE": "A zero mode byte enters the regular path.",
+        "0895D0": "Negative mode also enters this path.",
+        "0895DC": "This state-dependent diversion bypasses the common charge call."
+      },
+      "m": 8,
+      "x": 8
+    },
+    {
+      "at": "0895DF",
+      "count": 18,
+      "role": "Active player reaches the charge update",
+      "notes": {
+        "0895E1": "Skip the blink logic when the timer is zero.",
+        "0895EF": "Decrement the blink timer outside state $18.",
+        "089602": "Update charge before the later player-state dispatch."
+      },
+      "m": 8,
+      "x": 8
+    },
+    {
+      "at": "08BBD0",
+      "count": 1,
+      "role": "Charge input gates",
+      "notes": {
+        "08BBD0": "Early return used by both hold gates."
+      },
+      "m": 8,
+      "x": 8
+    },
+    {
+      "at": "08BBD1",
+      "count": 23,
+      "role": "Charge input gates",
+      "notes": {
+        "08BBD1": "Process stored-shot input first.",
+        "08BBD4": "Advance palette state before checking charge eligibility.",
+        "08BBD9": "A nonzero +$7D leaves the phase unchanged here.",
+        "08BBE0": "Arm bit two permits the selected weapon path.",
+        "08BBE4": "Without arms, a nonzero weapon selection clears charge.",
+        "08BBE8": "A nonzero +$7C also resets the phase.",
+        "08BBED": "A zero global mode passes to the remaining gate.",
+        "08BBF1": "Bit six controls the optional request.",
+        "08BBFD": "Clear phase, level and palette timer."
+      },
+      "m": 8,
+      "x": 8
+    },
+    {
+      "at": "08BC04",
+      "count": 4,
+      "role": "Charge input gates",
+      "notes": {
+        "08BC06": "Nonzero +$6E returns without dispatch.",
+        "08BC0A": "The phase is an even byte offset into six bank $08 words."
+      },
+      "m": 8,
+      "x": 8
+    },
+    {
+      "at": "08BC19",
+      "count": 7,
+      "role": "Arm, count and make a single allocation attempt",
+      "notes": {
+        "08BC1D": "Held Shot bit $40 starts charging.",
+        "08BC1F": "Reset the counter and enter phase two. This visit does not increment."
+      },
+      "m": 8,
+      "x": 8
+    },
+    {
+      "at": "08BC26",
+      "count": 5,
+      "role": "Arm, count and make a single allocation attempt",
+      "notes": {
+        "08BC2C": "Release before threshold cancels the phase."
+      },
+      "m": 8,
+      "x": 8
+    },
+    {
+      "at": "08BC2F",
+      "count": 20,
+      "role": "Arm, count and make a single allocation attempt",
+      "notes": {
+        "08BC2F": "Increment the byte counter before testing.",
+        "08BC35": "Return while below decimal 20.",
+        "08BC39": "A stored second shot skips the palette setup only.",
+        "08BC45": "Commit phase four before testing the allocation gate.",
+        "08BC4A": "If bit zero of +$87 is set, return without setting the particle flag or allocating.",
+        "08BC4E": "Submit request two. The service restores caller widths.",
+        "08BC54": "Set player +$A5 bit zero before testing capacity. The old bit is not used as a branch condition.",
+        "08BC56": "Jump to the allocator wrapper. Its RTS returns to $08:9605."
+      },
+      "m": 8,
+      "x": 8
+    },
+    {
+      "at": "08BC59",
+      "count": 1,
+      "role": "Arm, count and make a single allocation attempt",
+      "notes": {
+        "08BC59": "No retry is scheduled here."
+      },
+      "m": 8,
+      "x": 8
+    },
+    {
+      "at": "08C3EF",
+      "count": 1,
+      "role": "Charge effect allocation",
+      "notes": {
+        "08C3EF": "Call the small player effect allocator, returning A8 and X16."
+      },
+      "m": 8,
+      "x": 8
+    },
+    {
+      "at": "08C3F3",
+      "count": 6,
+      "role": "Claim a particle slot",
+      "notes": {
+        "08C3F3": "Failure leaves player +$A5 bit zero set on this path and writes no slot.",
+        "08C3F5": "Decrement zero as a byte to $FF. Lifecycle +$01 stays zero.",
+        "08C3FA": "Write ID $01. There is no parameter, origin or owner pointer write.",
+        "08C3FD": "Both outcomes restore byte indexes before returning."
+      },
+      "m": 8,
+      "x": 16
+    },
+    {
+      "at": "80DAB1",
+      "count": 13,
+      "role": "First free player effect slot",
+      "notes": {
+        "80DAB3": "Scan from $0B48 using X16.",
+        "80DAB6": "Read the full status and lifecycle word.",
+        "80DAB9": "A zero word transfers to the success exit.",
+        "80DAC1": "After twelve $20-byte records the first excluded address is $0CC8.",
+        "80DAC8": "A full pool returns one with Z clear. X stays wide."
+      },
+      "m": 8,
+      "x": 8
+    },
+    {
+      "at": "80DAFF",
+      "count": 2,
+      "role": "Slot found",
+      "notes": {
+        "80DAFF": "Set Z and M8 while keeping X16 for the slot address."
+      },
+      "m": 16,
+      "x": 16
+    },
+    {
+      "at": "08BC5A",
+      "count": 15,
+      "role": "Phase four advances the counter or releases",
+      "notes": {
+        "08BC5E": "Continue on held Shot.",
+        "08BC60": "Run release preparation.",
+        "08BC65": "A stored shot bypasses the palette reset.",
+        "08BC6E": "The firing filter can skip a request, but the phase still resets.",
+        "08BC76": "Set phase zero, observed by the later particle pass."
+      },
+      "m": 8,
+      "x": 8
+    },
+    {
+      "at": "08BC79",
+      "count": 10,
+      "role": "Phase four advances the counter or releases",
+      "notes": {
+        "08BC79": "Increment before comparison.",
+        "08BC7F": "A counter below $50 stays in phase four.",
+        "08BC89": "The player uses a threshold for phase six. The particle checks equality independently."
+      },
+      "m": 8,
+      "x": 8
+    },
+    {
+      "at": "08BC8C",
+      "count": 15,
+      "role": "Phase six requires arm parts to advance",
+      "notes": {
+        "08BC90": "Held input continues counting.",
+        "08BC97": "Bypass the palette clear if the stored byte is set.",
+        "08BCA0": "A blocked request still reaches the phase reset.",
+        "08BCA8": "End charging."
+      },
+      "m": 8,
+      "x": 8
+    },
+    {
+      "at": "08BCAB",
+      "count": 18,
+      "role": "Phase six requires arm parts to advance",
+      "notes": {
+        "08BCAB": "Byte increment can wrap on prolonged unarmored holds.",
+        "08BCB1": "Wait for at least $8C.",
+        "08BCB8": "Without arm bit $02, remain in phase six.",
+        "08BCBC": "Enter phase eight.",
+        "08BCCA": "Set both stored-shot bytes to one."
+      },
+      "m": 8,
+      "x": 8
+    },
+    {
+      "at": "08BCCF",
+      "count": 13,
+      "role": "Phase eight and the final counter increment",
+      "notes": {
+        "08BCD3": "Holding goes to the counter branch.",
+        "08BCDB": "Special release may consume this path after resetting the phase.",
+        "08BCE0": "Use the ordinary release state checks otherwise."
+      },
+      "m": 8,
+      "x": 8
+    },
+    {
+      "at": "08BCEC",
+      "count": 2,
+      "role": "Phase eight and the final counter increment",
+      "notes": {
+        "08BCEC": "One ordinary release route rejoins the phase clear."
+      },
+      "m": 8,
+      "x": 8
+    },
+    {
+      "at": "08BCF1",
+      "count": 4,
+      "role": "Phase eight and the final counter increment",
+      "notes": {
+        "08BCF1": "Another route tests the stored-shot condition."
+      },
+      "m": 8,
+      "x": 8
+    },
+    {
+      "at": "08BCFB",
+      "count": 3,
+      "role": "Phase eight and the final counter increment",
+      "notes": {
+        "08BCFD": "Clearing the phase allows the particle to retire."
+      },
+      "m": 8,
+      "x": 8
+    },
+    {
+      "at": "08BD00",
+      "count": 10,
+      "role": "Phase eight and the final counter increment",
+      "notes": {
+        "08BD06": "Stay in phase eight until the counter reaches $C8.",
+        "08BD0A": "Enter phase $0A. No third particle promotion occurs at this value."
+      },
+      "m": 8,
+      "x": 8
+    },
+    {
+      "at": "08BD13",
+      "count": 13,
+      "role": "Phase ten holds the count",
+      "notes": {
+        "08BD17": "Held Shot returns without incrementing the counter.",
+        "08BD1F": "The special branch can finish release here.",
+        "08BD24": "Ordinary release consults state and status flags."
+      },
+      "m": 8,
+      "x": 8
+    },
+    {
+      "at": "08BD30",
+      "count": 2,
+      "role": "Phase ten holds the count",
+      "notes": {
+        "08BD30": "Rejoin the phase clear after the ordinary action."
+      },
+      "m": 8,
+      "x": 8
+    },
+    {
+      "at": "08BD35",
+      "count": 4,
+      "role": "Phase ten holds the count",
+      "notes": {
+        "08BD35": "Test the alternate stored-shot path."
+      },
+      "m": 8,
+      "x": 8
+    },
+    {
+      "at": "08BD3F",
+      "count": 3,
+      "role": "Phase ten holds the count",
+      "notes": {
+        "08BD41": "Reset phase on release."
+      },
+      "m": 8,
+      "x": 8
+    },
+    {
+      "at": "08BD5D",
+      "count": 14,
+      "role": "Late special release distinction",
+      "notes": {
+        "08BD5F": "Zero selection returns zero to continue ordinary handling.",
+        "08BD6A": "The state test gates the firing request only.",
+        "08BD74": "Clear the charge phase even if the request was skipped.",
+        "08BD76": "Return nonzero to finish this release path."
+      },
+      "m": 8,
+      "x": 8
+    },
+    {
+      "at": "08C673",
+      "count": 16,
+      "role": "Advance the existing sequence",
+      "notes": {
+        "08C675": "Narrow registers after saving status and DB.",
+        "08C679": "Only an expired duration advances the record.",
+        "08C67E": "Use the common bank $2F.",
+        "08C683": "Advance the current pointer by three.",
+        "08C688": "Nonnegative flags commit the next record directly.",
+        "08C68C": "Negative flags use the relative displacement instead. There is no group lookup on this entry."
+      },
+      "m": 8,
+      "x": 8
+    },
+    {
+      "at": "08C690",
+      "count": 24,
+      "role": "Select the initial sequence",
+      "notes": {
+        "08C694": "Save the selector for a later low-byte read.",
+        "08C699": "Use only the group byte.",
+        "08C6A1": "Three bytes per group directory entry.",
+        "08C6A9": "Store the local word of the group base.",
+        "08C6B2": "Install the corresponding bank.",
+        "08C6BB": "Double the masked selector into a word offset.",
+        "08C6BF": "Form the initial record address relative to the group base."
+      },
+      "m": 8,
+      "x": 8
+    },
+    {
+      "at": "08C6C1",
+      "count": 14,
+      "role": "Commit the sequence and restore status",
+      "notes": {
+        "08C6C1": "M16 on both paths. X16 from selection or X8 from advancement is normalized immediately afterward.",
+        "08C6C7": "Reload the local duration.",
+        "08C6CD": "Save flags for the next advance.",
+        "08C6D6": "Set the pending bit in +$17.",
+        "08C6D9": "Restore the calling particle widths."
+      },
+      "m": 16,
+      "x": 16
+    },
+    {
+      "at": "08C6DA",
+      "count": 1,
+      "role": "Return from the sequence service",
+      "notes": {
+        "08C6DA": "Both particle calls return M8/X8."
+      },
+      "m": 8,
+      "x": 8
+    },
+    {
+      "at": "80D859",
+      "count": 18,
+      "role": "Camera admission after particle motion",
+      "notes": {
+        "80D865": "Require unsigned X relative to camera plus 32 below 320.",
+        "80D874": "Require unsigned Y relative to camera plus 16 below 256.",
+        "80D87B": "Clear the marker only on rejection. The effect remains live."
+      },
+      "m": 8,
+      "x": 8
+    },
+    {
+      "at": "80D87E",
+      "count": 8,
+      "role": "Camera admission after particle motion",
+      "notes": {
+        "80D882": "Mark $81 before queue capacity is tested.",
+        "80D886": "Read offset two set during particle initialization.",
+        "80D88C": "Select the queue by an unscaled byte offset."
+      },
+      "m": 8,
+      "x": 8
+    },
+    {
+      "at": "80D8C5",
+      "count": 11,
+      "role": "Queue admission for offset two",
+      "notes": {
+        "80D8CA": "A full list drops the append without clearing $81.",
+        "80D8D1": "Append the effect direct page as a word at twice the old count.",
+        "80D8D6": "Increment the count only on successful insertion."
+      },
+      "m": 8,
+      "x": 8
+    },
+    {
+      "at": "80DB5C",
+      "count": 6,
+      "role": "Particle retirement",
+      "notes": {
+        "80DB5E": "Clear the leading word, including status and lifecycle.",
+        "80DB60": "Reset the two action bytes.",
+        "80DB62": "Clear admission and sequence flags. ID and origin are left in memory.",
+        "80DB66": "Return through the bridge at $80:FA09."
+      },
+      "m": 8,
+      "x": 8
+    }
+  ],
+  "fields": [
+    {
+      "base": "Player effect $0B48 + $20*i",
+      "offset": "+$00",
+      "size": 1,
+      "meaning": "Allocated as $FF. Both normal and restricted scans execute this status.",
+      "refs": [
+        "08C3F5",
+        "80D10F",
+        "80D12C",
+        "80DB5E"
+      ]
+    },
+    {
+      "base": "Player effect $0B48 + $20*i",
+      "offset": "+$01",
+      "size": 1,
+      "meaning": "Initial zero becomes one on the first controller call. Any nonzero value bypasses setup.",
+      "refs": [
+        "2AC16B",
+        "2AC16F",
+        "80DB5E"
+      ]
+    },
+    {
+      "base": "Player effect $0B48 + $20*i",
+      "offset": "+$05",
+      "size": 2,
+      "meaning": "Integer X follows the fixed player address.",
+      "refs": [
+        "2AC1C8",
+        "80D85C"
+      ]
+    },
+    {
+      "base": "Player effect $0B48 + $20*i",
+      "offset": "+$08",
+      "size": 2,
+      "meaning": "Integer Y follows the same player.",
+      "refs": [
+        "2AC1CD",
+        "80D86B"
+      ]
+    },
+    {
+      "base": "Player effect $0B48 + $20*i",
+      "offset": "+$0A",
+      "size": 1,
+      "meaning": "Small effect ID one is doubled at dispatch.",
+      "refs": [
+        "08C3FA",
+        "80D153"
+      ]
+    },
+    {
+      "base": "Player effect $0B48 + $20*i",
+      "offset": "+$0E",
+      "size": 1,
+      "meaning": "Admission marker. A high bit is cleared before execution.",
+      "refs": [
+        "80D151",
+        "80D87B",
+        "80D882"
+      ]
+    },
+    {
+      "base": "Player effect $0B48 + $20*i",
+      "offset": "+$0F",
+      "size": 1,
+      "meaning": "Sequence record flags. Bit seven selects relative advance.",
+      "refs": [
+        "08C686",
+        "08C6CD",
+        "80DB62"
+      ]
+    },
+    {
+      "base": "Player effect $0B48 + $20*i",
+      "offset": "+$10",
+      "size": 1,
+      "meaning": "Accumulated mask, initially zero. OR in $04 at 80, then $06 at 140 with arms.",
+      "refs": [
+        "2AC17D",
+        "2AC1C1",
+        "2AC1B9",
+        "2AC1D6"
+      ]
+    },
+    {
+      "base": "Player effect $0B48 + $20*i",
+      "offset": "+$11",
+      "size": 1,
+      "meaning": "Visible flags recomputed as player flags AND $70, OR local +$10.",
+      "refs": [
+        "2AC17B",
+        "2AC1D8"
+      ]
+    },
+    {
+      "base": "Player effect $0B48 + $20*i",
+      "offset": "+$12",
+      "size": 1,
+      "meaning": "Queue selector two.",
+      "refs": [
+        "2AC175",
+        "80D886"
+      ]
+    },
+    {
+      "base": "Player effect $0B48 + $20*i",
+      "offset": "+$13",
+      "size": 1,
+      "meaning": "Sequence duration decremented once per surviving visit.",
+      "refs": [
+        "08C677",
+        "08C6C7"
+      ]
+    },
+    {
+      "base": "Player effect $0B48 + $20*i",
+      "offset": "+$14",
+      "size": 2,
+      "meaning": "Sequence pointer initialized via the original group and retained across later group changes.",
+      "refs": [
+        "08C6A9",
+        "08C681",
+        "08C6C1"
+      ]
+    },
+    {
+      "base": "Player effect $0B48 + $20*i",
+      "offset": "+$16",
+      "size": 1,
+      "meaning": "Group $6F on initialization, $70 at counter $50 and $71 at $8C with arms.",
+      "refs": [
+        "2AC179",
+        "2AC1BD",
+        "2AC1B5"
+      ]
+    },
+    {
+      "base": "Player effect $0B48 + $20*i",
+      "offset": "+$17",
+      "size": 1,
+      "meaning": "Current record index with a pending high bit.",
+      "refs": [
+        "08C6D2",
+        "08C6D6"
+      ]
+    },
+    {
+      "base": "Player effect $0B48 + $20*i",
+      "offset": "+$18",
+      "size": 1,
+      "meaning": "Explicitly zeroed on initialization.",
+      "refs": [
+        "2AC171"
+      ]
+    },
+    {
+      "base": "Player direct page $09D8",
+      "offset": "+$01",
+      "size": 1,
+      "meaning": "Outer phase two enters the active route.",
+      "refs": [
+        "089479"
+      ]
+    },
+    {
+      "base": "Player direct page $09D8",
+      "offset": "+$11",
+      "size": 1,
+      "meaning": "Player flags at $09E9 supply bits four through six.",
+      "refs": [
+        "2AC1D1"
+      ]
+    },
+    {
+      "base": "Player direct page $09D8",
+      "offset": "+$27",
+      "size": 1,
+      "meaning": "Player health byte at $09FF. Low seven bits must be nonzero.",
+      "refs": [
+        "0895D8",
+        "2AC185"
+      ]
+    },
+    {
+      "base": "Player direct page $09D8",
+      "offset": "+$33",
+      "size": 1,
+      "meaning": "Nonzero weapon selection requires arms for continued charging.",
+      "refs": [
+        "08BBE2",
+        "08BD5D"
+      ]
+    },
+    {
+      "base": "Player direct page $09D8",
+      "offset": "+$37",
+      "size": 1,
+      "meaning": "Held Shot mask $40.",
+      "refs": [
+        "08BC1B",
+        "08BC26",
+        "08BC5A",
+        "08BC8C",
+        "08BCCF",
+        "08BD13"
+      ]
+    },
+    {
+      "base": "Player direct page $09D8",
+      "offset": "+$57",
+      "size": 1,
+      "meaning": "Counter at $0A2F. Player thresholds and particle equality checks are separate.",
+      "refs": [
+        "08BC1F",
+        "08BC2F",
+        "08BC79",
+        "08BCAB",
+        "08BD00",
+        "2AC19E",
+        "2AC1AE"
+      ]
+    },
+    {
+      "base": "Player direct page $09D8",
+      "offset": "+$58",
+      "size": 1,
+      "meaning": "Charge phase at $0A30. The particle survives for unsigned values at least four.",
+      "refs": [
+        "08BC08",
+        "08BC45",
+        "08BC89",
+        "08BCBC",
+        "08BD0A",
+        "2AC18C"
+      ]
+    },
+    {
+      "base": "Player direct page $09D8",
+      "offset": "+$6E",
+      "size": 1,
+      "meaning": "Nonzero bypasses phase dispatch.",
+      "refs": [
+        "08BC04"
+      ]
+    },
+    {
+      "base": "Player direct page $09D8",
+      "offset": "+$7D",
+      "size": 1,
+      "meaning": "Nonzero returns before the ordinary charge gate.",
+      "refs": [
+        "08BBD7"
+      ]
+    },
+    {
+      "base": "Player direct page $09D8",
+      "offset": "+$87",
+      "size": 1,
+      "meaning": "Bit zero suppresses the initial particle request after committing phase four.",
+      "refs": [
+        "08BC47",
+        "08BC4A"
+      ]
+    },
+    {
+      "base": "Player direct page $09D8",
+      "offset": "+$8F",
+      "size": 1,
+      "meaning": "A nonzero second stored shot skips parts of the palette update.",
+      "refs": [
+        "08BC37",
+        "08BC63",
+        "08BCCC"
+      ]
+    },
+    {
+      "base": "Player direct page $09D8",
+      "offset": "+$A5",
+      "size": 1,
+      "meaning": "Flag at $0A7D. Set bit zero before allocation and clear it when this particle retires.",
+      "refs": [
+        "08BC54",
+        "2AC195"
+      ]
+    },
+    {
+      "base": "Player direct page $09D8",
+      "offset": "+$05",
+      "size": 2,
+      "meaning": "Integer X at $09DD.",
+      "refs": [
+        "2AC1C5"
+      ]
+    },
+    {
+      "base": "Player direct page $09D8",
+      "offset": "+$08",
+      "size": 2,
+      "meaning": "Integer Y at $09E0.",
+      "refs": [
+        "2AC1CA"
+      ]
+    },
+    {
+      "base": "Global WRAM",
+      "offset": "$1FD0",
+      "size": 1,
+      "meaning": "Arm bit $02 controls the later player phase and the independent particle promotion.",
+      "refs": [
+        "08BBDB",
+        "08BCB3",
+        "2AC1A5"
+      ]
+    },
+    {
+      "base": "Global WRAM",
+      "offset": "$1F24",
+      "size": 1,
+      "meaning": "Nonzero bypasses the selected player call in this scheduler.",
+      "refs": [
+        "80CE9F"
+      ]
+    },
+    {
+      "base": "Global WRAM",
+      "offset": "$1F25",
+      "size": 1,
+      "meaning": "Selects ordinary or restricted scan.",
+      "refs": [
+        "80CEBD",
+        "80CF03"
+      ]
+    },
+    {
+      "base": "Global WRAM",
+      "offset": "$1F35",
+      "size": 1,
+      "meaning": "Selects early or late weapon and effect scheduling.",
+      "refs": [
+        "80CEAB",
+        "80CEF1"
+      ]
+    },
+    {
+      "base": "Global WRAM",
+      "offset": "$00EA",
+      "size": 1,
+      "meaning": "Selected queue count capped at 32.",
+      "refs": [
+        "80D8C5",
+        "80D8D6"
+      ]
+    },
+    {
+      "base": "Global WRAM",
+      "offset": "$0780",
+      "size": 64,
+      "meaning": "Selected list of direct-page words.",
+      "refs": [
+        "80D8D1"
+      ]
+    }
+  ],
+  "pointers": [
+    {
+      "at": "80F9EC",
+      "width": 2,
+      "bank": "80",
+      "target": "80FA05",
+      "use": "80D157",
+      "meaning": "Player charge particle $01 dispatch word."
+    },
+    {
+      "at": "80FA06",
+      "width": 3,
+      "bank": "2A",
+      "target": "2AC16B",
+      "use": "80FA05",
+      "meaning": "Player charge particle $01 JSL operand including the target bank."
+    },
+    {
+      "at": "0894C6",
+      "width": 2,
+      "bank": "08",
+      "target": "0894CA",
+      "use": "08947B",
+      "meaning": "Player outer phase $00."
+    },
+    {
+      "at": "0894C8",
+      "width": 2,
+      "bank": "08",
+      "target": "0895CB",
+      "use": "08947B",
+      "meaning": "Player outer phase $02."
+    },
+    {
+      "at": "08BC0D",
+      "width": 2,
+      "bank": "08",
+      "target": "08BC19",
+      "use": "08BC0A",
+      "meaning": "Charge phase $00."
+    },
+    {
+      "at": "08BC0F",
+      "width": 2,
+      "bank": "08",
+      "target": "08BC26",
+      "use": "08BC0A",
+      "meaning": "Charge phase $02."
+    },
+    {
+      "at": "08BC11",
+      "width": 2,
+      "bank": "08",
+      "target": "08BC5A",
+      "use": "08BC0A",
+      "meaning": "Charge phase $04."
+    },
+    {
+      "at": "08BC13",
+      "width": 2,
+      "bank": "08",
+      "target": "08BC8C",
+      "use": "08BC0A",
+      "meaning": "Charge phase $06."
+    },
+    {
+      "at": "08BC15",
+      "width": 2,
+      "bank": "08",
+      "target": "08BCCF",
+      "use": "08BC0A",
+      "meaning": "Charge phase $08."
+    },
+    {
+      "at": "08BC17",
+      "width": 2,
+      "bank": "08",
+      "target": "08BD13",
+      "use": "08BC0A",
+      "meaning": "Charge phase $0A."
+    },
+    {
+      "at": "80D891",
+      "width": 2,
+      "bank": "80",
+      "target": "80D8C5",
+      "use": "80D88C",
+      "meaning": "The program-bank word at offset two selects the $0780 queue."
+    },
+    {
+      "at": "80CEA5",
+      "width": 3,
+      "bank": "08",
+      "target": "089428",
+      "use": "80CEA4",
+      "meaning": "Player driver with the encoded target bank."
+    },
+    {
+      "at": "08C3F0",
+      "width": 3,
+      "bank": "00",
+      "target": "00DAB1",
+      "use": "08C3EF",
+      "meaning": "Small player effect allocator with the encoded target bank."
+    },
+    {
+      "at": "2AC182",
+      "width": 3,
+      "bank": "08",
+      "target": "08C690",
+      "use": "2AC181",
+      "meaning": "Initial sequence selection with the encoded target bank."
+    },
+    {
+      "at": "2AC199",
+      "width": 3,
+      "bank": "00",
+      "target": "00DB5C",
+      "use": "2AC198",
+      "meaning": "Retirement tail transfer with the encoded target bank."
+    },
+    {
+      "at": "2AC1DB",
+      "width": 3,
+      "bank": "08",
+      "target": "08C673",
+      "use": "2AC1DA",
+      "meaning": "Sequence advance with the encoded target bank."
+    },
+    {
+      "at": "2AC1DF",
+      "width": 3,
+      "bank": "00",
+      "target": "00D859",
+      "use": "2AC1DE",
+      "meaning": "Camera admission tail transfer with the encoded target bank."
+    },
+    {
+      "at": "089603",
+      "width": 2,
+      "bank": "08",
+      "target": "08BBD1",
+      "use": "089602",
+      "meaning": "Active player call into the charge helper."
+    },
+    {
+      "at": "08BC57",
+      "width": 2,
+      "bank": "08",
+      "target": "08C3EF",
+      "use": "08BC56",
+      "meaning": "Local tail jump into the effect creator."
+    },
+    {
+      "at": "80D114",
+      "width": 2,
+      "bank": "80",
+      "target": "80D14D",
+      "use": "80D113",
+      "meaning": "Normal pass enters the effect dispatcher."
+    },
+    {
+      "at": "80D133",
+      "width": 2,
+      "bank": "80",
+      "target": "80D14D",
+      "use": "80D132",
+      "meaning": "Restricted pass uses the same entry."
+    }
+  ]
+}

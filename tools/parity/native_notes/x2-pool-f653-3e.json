@@ -1,0 +1,508 @@
+{
+  "id": "x2-pool-f653-3e",
+  "game": "X2",
+  "title": "Family 1 ID $3E controls half-speed BG3 scrolling",
+  "summary": "The X2 USA image and stage $04 package agree on the only two placements. Native #27 at (912,1696) and #36 at (1248,1536) both have type 1, ID $3E and parameter 0. The stage pointer at $29:D3D9 leads to $29:E28E, with their records at $29:E35C and $29:E39F. Each new slot tests for another occupied record with the same ID. A surviving slot writes both unsigned camera coordinates divided by two to the BG3 shadows unless bit 7 of $1F3F inhibits writes. Its own position never enters that calculation. The host should preserve slot ordering and the previous shadows while this controller is gated.",
+  "sources": [
+    "EnemyExtractor/RomImage.cs",
+    "docs/levels/native-spatial-triggers.md",
+    "XSharp.LevelSandbox/Assets/Levels/X2/04.xlevel"
+  ],
+  "blocks": [
+    {
+      "at": "80CF2F",
+      "role": "Select the family 1 pass.",
+      "notes": {
+        "80CF2F": "Read the byte at $1F29 after the preceding controller passes.",
+        "80CF32": "Zero selects the ordinary loop at $80:D008.",
+        "80CF34": "Nonzero selects the restricted loop. Both return with byte widths."
+      },
+      "m": 8,
+      "x": 8,
+      "count": 4
+    },
+    {
+      "at": "80CF39",
+      "role": "Ordinary pass call.",
+      "notes": {
+        "80CF39": "The two calls rejoin at $80:CF3C."
+      },
+      "m": 8,
+      "x": 8,
+      "count": 1
+    },
+    {
+      "at": "80D008",
+      "role": "Ordinary update for forty $20-byte slots.",
+      "notes": {
+        "80D00D": "Set D to the record, starting at $1818.",
+        "80D00E": "Normalize M and X before examining each slot.",
+        "80D012": "Skip a zero activity byte.",
+        "80D016": "Clear bit 7 of +$0E before dispatch.",
+        "80D01C": "Double the local ID in A8 and use that byte offset in the program-bank word table at $F653."
+      },
+      "m": 8,
+      "x": 8,
+      "count": 12
+    },
+    {
+      "at": "80D01F",
+      "role": "Advance the ordinary scan.",
+      "notes": {
+        "80D01F": "The live handler returns M16/X8, retirement M8/X16. REP fixes A and carry for either path.",
+        "80D028": "Loop up to but excluding $1D18. The next slot normalizes both widths.",
+        "80D02A": "Leave M8/X8 on return."
+      },
+      "m": 16,
+      "x": 8,
+      "count": 7
+    },
+    {
+      "at": "80D02D",
+      "role": "Restricted update for the same pool.",
+      "notes": {
+        "80D033": "Use M8/X8 before each test.",
+        "80D037": "Zero bypasses this slot.",
+        "80D039": "A nonzero positive byte bypasses dispatch for the visibility test. Only negative activity dispatches.",
+        "80D043": "Clear bit 7 of +$0E first, then call the same program-bank word."
+      },
+      "m": 8,
+      "x": 8,
+      "count": 13
+    },
+    {
+      "at": "80D046",
+      "role": "Restricted dispatch return.",
+      "notes": {
+        "80D046": "The live M16/X8 and release M8/X16 paths both skip the visibility check."
+      },
+      "m": 16,
+      "x": 8,
+      "count": 1
+    },
+    {
+      "at": "80D048",
+      "role": "Restricted visibility path.",
+      "notes": {
+        "80D04A": "A positive activity byte only reaches $00:D859 when +$0E bit 7 is set.",
+        "80D04C": "Call the common screen-bounds service without running the local controller."
+      },
+      "m": 8,
+      "x": 8,
+      "count": 3
+    },
+    {
+      "at": "80D050",
+      "role": "Advance the restricted scan.",
+      "notes": {
+        "80D050": "Force A16 and clear carry regardless of the path.",
+        "80D059": "Use the same stride and exclusive limit as the ordinary scan.",
+        "80D05B": "Always restore M8/X8."
+      },
+      "m": 8,
+      "x": 8,
+      "count": 7
+    },
+    {
+      "at": "80F80D",
+      "role": "Family 1 ID $3E long call.",
+      "notes": {
+        "80F80D": "Enter bank $01 with D at the slot and M8/X8. The $80 addresses here mirror bank $00."
+      },
+      "m": 8,
+      "x": 8,
+      "count": 1
+    },
+    {
+      "at": "80F811",
+      "role": "Short return to the selected pool loop.",
+      "notes": {
+        "80F811": "RTL arrives with M16/X8 when resident or M8/X16 on release. RTS is independent of widths."
+      },
+      "m": 16,
+      "x": 8,
+      "count": 1
+    },
+    {
+      "at": "018AA0",
+      "role": "Check for another slot on first entry.",
+      "notes": {
+        "018AA0": "Use +$01 as a zero versus initialized latch.",
+        "018AA2": "Any nonzero value skips the scan.",
+        "018AA4": "The scan preserves D and returns with byte registers.",
+        "018AA8": "Test the low byte of twice the number of other matches. The maximum is 78.",
+        "018AA9": "No other match permits initialization.",
+        "018AAB": "Tail-call release so its RTL goes to the bridge. This slot never writes scroll on the duplicate path."
+      },
+      "m": 8,
+      "x": 8,
+      "count": 6
+    },
+    {
+      "at": "018AAF",
+      "role": "Initialize once and refresh the BG3 shadows.",
+      "notes": {
+        "018AAF": "Increment +$01 from zero to one and run immediately.",
+        "018AB1": "Select A16 with X still 8 bits.",
+        "018AB3": "Only the byte at $1F3F is tested.",
+        "018AB6": "Bit 7 set skips both stores and retains the initialized state.",
+        "018ABB": "Logical right shift rounds odd camera X down.",
+        "018ABC": "Publish the full X word.",
+        "018AC2": "Use the same unsigned division for Y.",
+        "018AC3": "Publish the full Y word.",
+        "018AC6": "Return with M16/X8. The caller normalizes widths before the next slot."
+      },
+      "m": 8,
+      "x": 8,
+      "count": 11
+    },
+    {
+      "at": "08DEB4",
+      "role": "Count same-ID records other than the caller.",
+      "notes": {
+        "08DEB6": "Start Y at zero as a byte offset for a scratch list of words.",
+        "08DEBF": "Skip a zero word at +$00..01. The ordinary dispatcher tests only +$00.",
+        "08DEC6": "Compare ID bytes without consulting parameters or position.",
+        "08DECD": "Write the matching slot address before checking for self.",
+        "08DED1": "Keep the caller's D in scratch $002C for CPX.",
+        "08DED7": "A self-match does not advance Y. The next match can overwrite this scratch entry.",
+        "08DED9": "Two increments account for one other match.",
+        "08DEE4": "Scan all forty slots in ascending address order.",
+        "08DEE6": "Restore M8/X8 before the long return."
+      },
+      "m": 8,
+      "x": 8,
+      "count": 26
+    },
+    {
+      "at": "00DB4B",
+      "role": "Retire this duplicate and unlink the admission flag.",
+      "notes": {
+        "00DB4D": "Widen X to read the status pointer.",
+        "00DB51": "A null pointer skips the bank change.",
+        "00DB57": "Temporarily select DBR $7E.",
+        "00DB58": "Clear one status byte at the linked address and restore DBR.",
+        "00DB5E": "Clear words at +$00, +$02 and +$0E.",
+        "00DB66": "Return through the original bridge with M8/X16."
+      },
+      "m": 8,
+      "x": 8,
+      "count": 16
+    },
+    {
+      "at": "00DD34",
+      "role": "Select the stage-admission pool by event type.",
+      "notes": {
+        "00DD39": "A nonzero status byte skips this record.",
+        "00DD3F": "Save the packed record pointer at scratch $18.",
+        "00DD47": "Switch DBR to $29 for the event stream.",
+        "00DD4C": "The low nibble selects the family. Doubling type 1 gives byte offset 2.",
+        "00DD51": "Call the allocator dispatch with M16/X16."
+      },
+      "m": 16,
+      "x": 16,
+      "count": 18
+    },
+    {
+      "at": "00DA70",
+      "role": "Dispatch an admission request.",
+      "notes": {
+        "00DA72": "Use a PB $00 word at $DA75 + X. Type 1 reads $DA77."
+      },
+      "m": 16,
+      "x": 16,
+      "count": 2
+    },
+    {
+      "at": "00DA97",
+      "role": "Find a free family 1 slot.",
+      "notes": {
+        "00DA9F": "A zero word at slot start is free.",
+        "00DAAA": "Try subsequent $20-byte slots up to $1CF8.",
+        "00DAAE": "All forty occupied returns A = 1, Z clear, X = $1D18."
+      },
+      "m": 16,
+      "x": 16,
+      "count": 13
+    },
+    {
+      "at": "00DAFF",
+      "role": "Report allocation success.",
+      "notes": {
+        "00DAFF": "Set Z and M while retaining X16 and the free slot address."
+      },
+      "m": 16,
+      "x": 16,
+      "count": 2
+    },
+    {
+      "at": "00DD55",
+      "role": "Install a stage record in the selected slot.",
+      "notes": {
+        "00DD55": "On failure skip every status and slot store. The join at $00:DD95 restores M16.",
+        "00DD60": "Write 1 to the linked status in bank $7E and restore DBR $29.",
+        "00DD69": "Copy the two Y bytes first.",
+        "00DD75": "Assign ID $3E for the two stage $04 records.",
+        "00DD7B": "Copy the parameter unmasked. Both records use zero.",
+        "00DD86": "Mask off the top three bits of packed X high. Raw words $0390 and $84E0 give X = 912 and 1248.",
+        "00DD8B": "Increment the activity byte from zero.",
+        "00DD92": "Preserve the bank $7E status pointer for release."
+      },
+      "m": 8,
+      "x": 16,
+      "count": 34
+    },
+    {
+      "at": "0880E6",
+      "role": "Consumption of BG3 shadows in the D = 0 transfer path.",
+      "notes": {
+        "0880E6": "The service sets D to zero at $08:800A. Read the two horizontal bytes from $BD and $BE.",
+        "0880ED": "The second write to $2111 completes the horizontal pair.",
+        "0880F0": "Read vertical low and high bytes at $BF and $C0.",
+        "0880F7": "The second write to $2112 completes the vertical pair."
+      },
+      "m": 8,
+      "x": 16,
+      "count": 8
+    }
+  ],
+  "fields": [
+    {
+      "base": "WRAM",
+      "offset": "$1F29",
+      "size": 1,
+      "meaning": "Nonzero selects the restricted update.",
+      "refs": [
+        "80CF2F",
+        "80CF32"
+      ]
+    },
+    {
+      "base": "Family 1 slot D",
+      "offset": "+$00",
+      "size": 1,
+      "meaning": "Nonzero dispatches normally. Only bit 7 enables restricted dispatch.",
+      "refs": [
+        "80D010",
+        "80D035",
+        "80D039",
+        "00DD8B"
+      ]
+    },
+    {
+      "base": "Family 1 slot D",
+      "offset": "+$0A",
+      "size": 1,
+      "meaning": "Family-local selector doubled modulo 256 for the word lookup.",
+      "refs": [
+        "80D018",
+        "80D03F",
+        "00DD75"
+      ]
+    },
+    {
+      "base": "Family 1 slot D",
+      "offset": "+$0E",
+      "size": 1,
+      "meaning": "Bit 7 clears before local dispatch and controls the restricted visibility-only path.",
+      "refs": [
+        "80D016",
+        "80D03D",
+        "80D048"
+      ]
+    },
+    {
+      "base": "Family 1 slot D",
+      "offset": "+$01",
+      "size": 1,
+      "meaning": "Initialized latch. The scanner reads this as part of its occupancy word.",
+      "refs": [
+        "018AA0",
+        "018AAF",
+        "08DEBC"
+      ]
+    },
+    {
+      "base": "Family 1 slot D",
+      "offset": "+$0C",
+      "size": 2,
+      "meaning": "Linked event status address in bank $7E. A zero link suppresses the status clear.",
+      "refs": [
+        "00DB4F",
+        "00DB51",
+        "00DB58",
+        "00DD92"
+      ]
+    },
+    {
+      "base": "WRAM",
+      "offset": "$1F3F",
+      "size": 1,
+      "meaning": "Bit 7 suspends both shadow writes. Lower bits cannot suspend this path.",
+      "refs": [
+        "018AB3",
+        "018AB6"
+      ]
+    },
+    {
+      "base": "WRAM",
+      "offset": "$1E5D",
+      "size": 2,
+      "meaning": "Current camera X in pixels.",
+      "refs": [
+        "018AB8",
+        "018ABB"
+      ]
+    },
+    {
+      "base": "WRAM",
+      "offset": "$1E60",
+      "size": 2,
+      "meaning": "Current camera Y in pixels.",
+      "refs": [
+        "018ABF",
+        "018AC2"
+      ]
+    },
+    {
+      "base": "WRAM",
+      "offset": "$002C",
+      "size": 2,
+      "meaning": "Scratch copy of D used only for self exclusion in the scan.",
+      "refs": [
+        "08DED1",
+        "08DED4"
+      ]
+    },
+    {
+      "base": "WRAM",
+      "offset": "$00BD",
+      "size": 2,
+      "meaning": "BG3 horizontal scroll shadow, low then high to $2111.",
+      "refs": [
+        "018ABC",
+        "0880E6",
+        "0880ED"
+      ]
+    },
+    {
+      "base": "WRAM",
+      "offset": "$00BF",
+      "size": 2,
+      "meaning": "BG3 vertical scroll shadow, low then high to $2112.",
+      "refs": [
+        "018AC3",
+        "0880F0",
+        "0880F7"
+      ]
+    },
+    {
+      "base": "Family 1 slot D",
+      "offset": "+$05",
+      "size": 2,
+      "meaning": "Marker X from the low 13 bits of packed X.",
+      "refs": [
+        "00DD81",
+        "00DD86",
+        "00DD88"
+      ]
+    },
+    {
+      "base": "Family 1 slot D",
+      "offset": "+$08",
+      "size": 2,
+      "meaning": "Marker Y from the packed event.",
+      "refs": [
+        "00DD69",
+        "00DD6F"
+      ]
+    },
+    {
+      "base": "Family 1 slot D",
+      "offset": "+$0B",
+      "size": 1,
+      "meaning": "Unmasked admission parameter. The $3E handler does not read it.",
+      "refs": [
+        "00DD7B"
+      ]
+    }
+  ],
+  "pointers": [
+    {
+      "at": "80F6CF",
+      "width": 2,
+      "bank": "80",
+      "target": "80F80D",
+      "use": "80D01C",
+      "meaning": "Ordinary loop. ID $3E indexes $F653 + twice the ID."
+    },
+    {
+      "at": "80F6CF",
+      "width": 2,
+      "bank": "80",
+      "target": "80F80D",
+      "use": "80D043",
+      "meaning": "Restricted loop. Same word, conditional dispatch."
+    },
+    {
+      "at": "80F80E",
+      "width": 3,
+      "bank": "01",
+      "target": "018AA0",
+      "use": "80F80D",
+      "meaning": "Long operand of the family 1 bridge."
+    },
+    {
+      "at": "80CF35",
+      "width": 2,
+      "bank": "80",
+      "target": "80D02D",
+      "use": "80CF34",
+      "meaning": "Restricted pass in the mirrored code bank."
+    },
+    {
+      "at": "80CF3A",
+      "width": 2,
+      "bank": "80",
+      "target": "80D008",
+      "use": "80CF39",
+      "meaning": "Ordinary pass in the mirrored code bank."
+    },
+    {
+      "at": "018AA5",
+      "width": 3,
+      "bank": "08",
+      "target": "08DEB4",
+      "use": "018AA4",
+      "meaning": "Scan the $1818 pool for other instances."
+    },
+    {
+      "at": "018AAC",
+      "width": 3,
+      "bank": "00",
+      "target": "00DB4B",
+      "use": "018AAB",
+      "meaning": "Duplicate release tail target."
+    },
+    {
+      "at": "00DD52",
+      "width": 3,
+      "bank": "00",
+      "target": "00DA70",
+      "use": "00DD51",
+      "meaning": "Stage-event allocator dispatcher."
+    },
+    {
+      "at": "00DA77",
+      "width": 2,
+      "bank": "00",
+      "target": "00DA97",
+      "use": "00DA72",
+      "meaning": "Type 1 allocator word."
+    }
+  ],
+  "gaps": [
+    "Static admission and update code do not establish which marker enters first, the runtime values of $1F29 or $1F3F, other writers in the same frame or visible output.",
+    "The live handler contains no direct lifetime check after initialization. The complete set of external releases and gate owners remains untraced."
+  ]
+}

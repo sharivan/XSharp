@@ -1,0 +1,1159 @@
+{
+  "id": "x1-pool-f3cf-2e",
+  "game": "X1",
+  "title": "Stage 05 two-channel window controller",
+  "summary": "X1 USA 1.0, SHA-1 449a00631208fbcc8d58209e66d0d488674b7fb1. The type 1 directory at $80:F3CF selects $80:F531 through $80:F42B and reaches $87:F110. Both raw stage $05 records have parameter zero. Event 36 at $85:92B7 is (1264,640), and event 47 at $85:930C is (1904,640). Both have packed flags four. Their five-byte markers begin at $7E:FAB6 and $7E:FAED. The packaged events match. Neither coordinate appears as an explicit entity origin in the package's entity list. Its separate type 3 rows numbered $2E belong to another dispatch table. Both type 1 markers select the same fixed region with top and bottom Y 562 and 651 and X edges 1408 and 1919. Neither marker position controls these edges. A peer with the same ID and parameter causes the currently initializing slot to drop out. Two simultaneous new duplicates can therefore leave the later slot alive in ascending scan order. The first accepted update selects a channel and immediately computes the region. The second publishes layer settings, then the third and subsequent calls require player X in [1232,2080). No local countdown gates these phases. With a negative parameter the controller instead observes Y only while player X is below 1024. Y bands [1008,1200), [1264,1456) and [1520,65536) attempt to allocate child parameters four, six and eight on entry. The intervening bands and Y below 1008 write phase six to the current link. Failed allocation preserves the link and does not retry until a band change. A child at a later slot can run in this sweep. An earlier slot has already passed. The normal absolute tables use DBR $86, consistent with startup at $80:801B. The two MVN instructions restore DBR after their copies. Control dispatch uses M8/X8, while a retained phase-four call can return M16. The next REP normalizes the projection path.",
+  "blocks": [
+    {
+      "at": "80F531",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Call the controller through its bank $80 bridge.",
+      "notes": {
+        "80F531": "The long operand selects $87:F110 with D pointing at the selected slot.",
+        "80F535": "Return to the pool sweep."
+      }
+    },
+    {
+      "at": "80D293",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "Choose the small-slot sweep.",
+      "notes": {
+        "80D293": "Check $1F17. Zero selects the usual loop.",
+        "80D298": "Nonzero selects the restricted loop.",
+        "80D29B": "The ordinary pass is skipped on that route."
+      }
+    },
+    {
+      "at": "80D29D",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Run the normal sweep.",
+      "notes": {
+        "80D29D": "Visit all active small records in ascending order."
+      }
+    },
+    {
+      "at": "80D35B",
+      "count": 19,
+      "m": 8,
+      "x": 8,
+      "role": "Dispatch the 31 small records in the regular pass.",
+      "notes": {
+        "80D35D": "The first direct page is $1928.",
+        "80D361": "Force both byte widths on each iteration.",
+        "80D365": "Skip zero activity.",
+        "80D369": "Clear the presentation bit before dispatch.",
+        "80D36B": "Read the family-local selector.",
+        "80D36D": "Multiply the ID by two in byte mode.",
+        "80D36F": "The word at $80:F42B is used for ID $2E.",
+        "80D372": "Set M16 and clear carry. A handler can already have returned with M16.",
+        "80D375": "Step $20 bytes.",
+        "80D37B": "Stop at $1D08 exclusive."
+      }
+    },
+    {
+      "at": "80D380",
+      "count": 14,
+      "m": 8,
+      "x": 8,
+      "role": "Restricted pass dispatches negative activity through the same table.",
+      "notes": {
+        "80D386": "Start in byte mode even if the previous record returned with wide indexes.",
+        "80D38A": "Empty slot.",
+        "80D38C": "Positive activity bypasses the controller.",
+        "80D394": "Double the same local selector.",
+        "80D396": "The bridge and long-call target are unchanged.",
+        "80D399": "Continue with the next slot."
+      }
+    },
+    {
+      "at": "80D39B",
+      "count": 10,
+      "m": 8,
+      "x": 8,
+      "role": "Restricted positive records can still receive the presentation call.",
+      "notes": {
+        "80D39D": "Nonnegative +$0E bypasses the shared call.",
+        "80D39F": "No controller state is dispatched on this path.",
+        "80D3A6": "Use the same stride and endpoint."
+      }
+    },
+    {
+      "at": "87F110",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Choose a body from the parameter sign before any state lookup.",
+      "notes": {
+        "87F110": "Load the signed parameter byte.",
+        "87F112": "Values below $80 use the region controller.",
+        "87F114": "Bit seven selects a linked supervisor. It has its own state and exits."
+      }
+    },
+    {
+      "at": "87F117",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "Call a region phase and recheck activity before producing any output.",
+      "notes": {
+        "87F117": "The phase byte is already an offset.",
+        "87F119": "Use the bank $87 word at $F140 plus phase. This listing follows an M8 return, including retirement.",
+        "87F11C": "The live phase-four path instead returns with M16. This load then reads +$00 and +$01 together and the following branch is still the same length.",
+        "87F11E": "Retirement clears both bytes. The duplicate-rejection path can leave X16 here and still takes the early exit."
+      }
+    },
+    {
+      "at": "87F120",
+      "count": 12,
+      "m": 8,
+      "x": 8,
+      "role": "Stage four parameter-indexed world limits in absolute scratch.",
+      "notes": {
+        "87F120": "The surviving paths have X8. Force M16 before loading the four words.",
+        "87F122": "Use the parameter directly, without doubling or checking the offset.",
+        "87F124": "Top Y word, DBR $86.",
+        "87F12A": "Bottom Y word.",
+        "87F130": "Left X word.",
+        "87F136": "Right X word.",
+        "87F13C": "Compute the camera-relative bounds on the same update as admission or phase advancement.",
+        "87F13F": "Return also serves retired records."
+      }
+    },
+    {
+      "at": "87F148",
+      "count": 14,
+      "m": 8,
+      "x": 8,
+      "role": "Reject a second region with the same parameter.",
+      "notes": {
+        "87F148": "Collect other occupied ID $2E slot addresses as packed words.",
+        "87F14C": "Y is the byte length of the list, excluding this record.",
+        "87F14D": "No peers permits setup.",
+        "87F151": "Walk back by two bytes per candidate.",
+        "87F153": "After the first word is exhausted continue to initialization.",
+        "87F158": "Read the peer's parameter with M8 and X16.",
+        "87F15D": "Continue on a parameter mismatch.",
+        "87F161": "A match retires this slot and releases its marker. The shared helper leaves X16.",
+        "87F165": "The outer activity test suppresses further work."
+      }
+    },
+    {
+      "at": "87F166",
+      "count": 15,
+      "m": 8,
+      "x": 8,
+      "role": "Advance to phase 2 and choose the first channel when bit six is free.",
+      "notes": {
+        "87F166": "Normalize index width for either exit from the peer scan.",
+        "87F16A": "Advance before setting up the channel.",
+        "87F16F": "BIT tests V, so bit six alone routes to the second channel.",
+        "87F171": "The block move uses wide X, Y and A.",
+        "87F17A": "MVN copies A plus one bytes.",
+        "87F17D": "Copy 14 control bytes from $86:E1F5 to $00:0AA1. The instruction's destination byte is $00.",
+        "87F180": "Restore the prior DBR after the move.",
+        "87F183": "Select occupancy mask $40.",
+        "87F185": "Join common setup."
+      }
+    },
+    {
+      "at": "87F187",
+      "count": 25,
+      "m": 8,
+      "x": 8,
+      "role": "Initialize the alternative channel and combine the selected masks.",
+      "notes": {
+        "87F187": "There is no independent test for an occupied second channel here.",
+        "87F193": "Copy 14 control bytes from $86:E203 to $00:0AAF.",
+        "87F196": "Restore DBR.",
+        "87F199": "Select mask $80.",
+        "87F19B": "Keep the selected bit in the slot.",
+        "87F19D": "Set that bit in shared $1F2C without clearing its neighbors.",
+        "87F1A0": "Clear $2123 and $2124 and both corresponding shadows.",
+        "87F1AE": "Bit six of the channel byte retains A = $80.",
+        "87F1B2": "Otherwise choose $20.",
+        "87F1B4": "Merge the mask with existing shadow bits.",
+        "87F1BA": "Publish the combined value.",
+        "87F1BD": "Clear both window logic registers."
+      }
+    },
+    {
+      "at": "87F1C4",
+      "count": 11,
+      "m": 8,
+      "x": 8,
+      "role": "Publish layer and color-control shadows one eligible call after setup.",
+      "notes": {
+        "87F1C6": "Change to phase four. This update still builds the region.",
+        "87F1CA": "Write $13, $10, $12 and $41 to $00C0, $00C1, $00C9 and $00CA respectively.",
+        "87F1D9": "The player range check begins on the next eligible call."
+      }
+    },
+    {
+      "at": "87F1DD",
+      "count": 12,
+      "m": 8,
+      "x": 8,
+      "role": "Keep a phase-four region only inside its half-open player X range.",
+      "notes": {
+        "87F1DF": "Use the same raw region offset as for the projection.",
+        "87F1E4": "Compare unsigned integer player X to the inclusive lower bound.",
+        "87F1E7": "Below it, release the channel and retire.",
+        "87F1EC": "Strictly below the upper bound survives. Equality retires. The surviving path returns with M16.",
+        "87F1F0": "Relinquish this channel.",
+        "87F1F3": "Release the marker if present and clear the record.",
+        "87F1F7": "Restore X8 after the shared retirement helper."
+      }
+    },
+    {
+      "at": "87F1FA",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Handle a supervisor-requested release.",
+      "notes": {
+        "87F1FA": "Release the channel.",
+        "87F1FD": "Clear this record without following +$0C as a placement pointer."
+      }
+    },
+    {
+      "at": "87F202",
+      "count": 6,
+      "m": 8,
+      "x": 8,
+      "role": "Gate the signed-parameter supervisor by integer player X.",
+      "notes": {
+        "87F207": "Compare unsigned X with 1024.",
+        "87F20C": "Below 1024, proceed to the band comparison.",
+        "87F20E": "At or above 1024, keep all current fields unchanged and return."
+      }
+    },
+    {
+      "at": "87F20F",
+      "count": 12,
+      "m": 8,
+      "x": 8,
+      "role": "Trigger an action only on an observed band change.",
+      "notes": {
+        "87F211": "A nonzero initialization byte skips the sentinel.",
+        "87F213": "Increment the supervisor state once.",
+        "87F217": "Write $FF to ensure the first comparison is unequal.",
+        "87F21B": "Retain the previous band in +$05.",
+        "87F21D": "Find the current band and commit it to +$04 before any allocation attempt.",
+        "87F222": "Unchanged band suppresses all work, including a retry after allocation failure.",
+        "87F224": "Use the even offset paired with this Y band."
+      }
+    },
+    {
+      "at": "87F234",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Spawn a region for the selected band.",
+      "notes": {
+        "87F234": "Use region parameter 4.",
+        "87F236": "Tail-jump to the common slot search."
+      }
+    },
+    {
+      "at": "87F239",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Spawn a region for the selected band.",
+      "notes": {
+        "87F239": "Use region parameter 6.",
+        "87F23B": "Tail-jump to the common slot search."
+      }
+    },
+    {
+      "at": "87F23E",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Spawn a region for the selected band.",
+      "notes": {
+        "87F23E": "Use region parameter 8.",
+        "87F240": "Tail-jump to the common slot search."
+      }
+    },
+    {
+      "at": "87F243",
+      "count": 6,
+      "m": 8,
+      "x": 8,
+      "role": "Tell the referenced record to enter phase six.",
+      "notes": {
+        "87F245": "Read the raw 16-bit linked slot address.",
+        "87F249": "Write phase six to its +$01. No null, type, activity or ownership test occurs here.",
+        "87F24C": "Restore X8."
+      }
+    },
+    {
+      "at": "87F24F",
+      "count": 15,
+      "m": 16,
+      "x": 8,
+      "role": "Select two output cursors and clip the left edge.",
+      "notes": {
+        "87F251": "The first channel starts at offsets zero and eleven.",
+        "87F255": "M16 makes the V flag sample bit six of +$10 via the word starting at +$0F.",
+        "87F259": "The other channel starts at offsets 22 and 33.",
+        "87F261": "Subtract camera X from the region's left edge.",
+        "87F266": "Clamp a negative result to zero.",
+        "87F26C": "Below 256 the horizontal interval can be visible.",
+        "87F26E": "Otherwise terminate both lists immediately."
+      }
+    },
+    {
+      "at": "87F271",
+      "count": 6,
+      "m": 16,
+      "x": 8,
+      "role": "Reject a right edge left of the camera.",
+      "notes": {
+        "87F271": "Save the clipped left edge.",
+        "87F278": "Subtract camera X from the right edge.",
+        "87F27D": "Negative means an empty horizontal intersection."
+      }
+    },
+    {
+      "at": "87F280",
+      "count": 101,
+      "m": 16,
+      "x": 8,
+      "role": "Build the leading, active and trailing control runs.",
+      "notes": {
+        "87F285": "Clamp the right edge to 255.",
+        "87F28F": "Subtract camera Y in word width.",
+        "87F292": "Return to M8. The following branch uses the sign from the preceding 16-bit subtraction.",
+        "87F296": "A negative start becomes one. A start of exactly zero remains zero.",
+        "87F298": "Only the low byte is retained for later length comparisons.",
+        "87F29D": "Below 127 emit the leading run directly.",
+        "87F2A3": "Cap the split calculation at 224.",
+        "87F2AB": "Duplicate the initial count of 127 for the paired lists.",
+        "87F2B3": "The inactive edge pair is 255 and zero.",
+        "87F2C0": "Use the whole count or the remainder. At exactly 127 the remainder is zero.",
+        "87F2D9": "Stop when the saved starting byte is at least 224.",
+        "87F2E1": "Subtract camera Y from the lower world edge.",
+        "87F2E6": "Negative 16-bit result ends the lists.",
+        "87F2EC": "Clamp the nonnegative low byte to 224.",
+        "87F2EF": "Subtract the start to get the active run length.",
+        "87F2F5": "Both lists receive the same run count.",
+        "87F2FC": "Keep the ending row for the trailing count.",
+        "87F302": "The active edge pair uses the clipped horizontal interval.",
+        "87F314": "If the end reaches 224, no trailing run is needed.",
+        "87F319": "The remaining rows are outside the interval.",
+        "87F31E": "As with the leading run, split counts at 127.",
+        "87F33B": "Emit the remaining inactive count.",
+        "87F34E": "Advance to the terminator."
+      }
+    },
+    {
+      "at": "87F34F",
+      "count": 5,
+      "m": 8,
+      "x": 8,
+      "role": "Terminate both lists.",
+      "notes": {
+        "87F34F": "Normalize A. Early horizontal exits arrive with M16, vertical exits with M8.",
+        "87F351": "Write a zero count at each current cursor.",
+        "87F356": "The two list bases are eleven bytes apart."
+      }
+    },
+    {
+      "at": "87F35A",
+      "count": 12,
+      "m": 8,
+      "x": 8,
+      "role": "Select the Y band by five ascending unsigned comparisons.",
+      "notes": {
+        "87F35E": "Load integer player Y.",
+        "87F361": "The table has five little-endian words in DBR $86.",
+        "87F364": "Stop at the first threshold greater than Y. Equality advances.",
+        "87F368": "Offset ten is the catch-all band.",
+        "87F36E": "Commit only the byte index even if the later allocation fails."
+      }
+    },
+    {
+      "at": "87F371",
+      "count": 11,
+      "m": 8,
+      "x": 8,
+      "role": "Attempt one allocation and remember its slot address on success.",
+      "notes": {
+        "87F371": "Preserve the requested parameter in absolute scratch.",
+        "87F374": "The pool allocator returns a wide X and Z set for success.",
+        "87F378": "On failure leave the previous link unchanged.",
+        "87F37A": "Mark the new record active.",
+        "87F37F": "The child uses this same table and selector.",
+        "87F385": "All three child parameters are nonnegative, so the region body runs next.",
+        "87F388": "Store the full slot address in the supervisor.",
+        "87F38A": "Restore byte indexes."
+      }
+    },
+    {
+      "at": "87F38D",
+      "count": 11,
+      "m": 8,
+      "x": 8,
+      "role": "Restore common shadows and disable the first channel when bit six is set.",
+      "notes": {
+        "87F38F": "Write $17 to $00C0 and clear $00C1, $00C9 and $00CA regardless of peer occupancy.",
+        "87F39D": "V clear chooses the second channel.",
+        "87F39F": "Clear the first byte of each seven-byte descriptor in the first pair.",
+        "87F3A5": "Use $40 for the subsequent TRB.",
+        "87F3A7": "Join the common cleanup."
+      }
+    },
+    {
+      "at": "87F3A9",
+      "count": 9,
+      "m": 8,
+      "x": 8,
+      "role": "Disable the second descriptor pair or finish a first-channel release.",
+      "notes": {
+        "87F3A9": "Clear the first bytes at $0AAF and $0AB6.",
+        "87F3AF": "Use $80 for the second channel.",
+        "87F3B1": "Clear the channel bit in $00C8. The masks used here ($40 or $80) differ from the bits originally set ($80 or $20).",
+        "87F3B7": "Publish the result to $2125.",
+        "87F3BC": "Clear this record's bit in $1F2C without testing for other owners."
+      }
+    },
+    {
+      "at": "84A23A",
+      "count": 26,
+      "m": 8,
+      "x": 8,
+      "role": "Collect the other small slots carrying the same ID.",
+      "notes": {
+        "84A242": "Unlike dispatch the scan tests the whole first word for occupancy.",
+        "84A24C": "Compare just the ID byte, leaving the parameter comparison to the caller.",
+        "84A253": "Save a candidate address into the list at absolute zero.",
+        "84A25D": "Do not advance the output cursor for the current direct page.",
+        "84A25F": "Each other match advances Y twice.",
+        "84A263": "Step $20 bytes.",
+        "84A26C": "Return byte widths and Y between zero and 60."
+      }
+    },
+    {
+      "at": "8282AC",
+      "count": 2,
+      "m": 16,
+      "x": 16,
+      "role": "Route family one into the 32-byte pool.",
+      "notes": {
+        "8282AE": "X = 2 chooses $82:82B3 in the allocator directory."
+      }
+    },
+    {
+      "at": "8282D3",
+      "count": 13,
+      "m": 8,
+      "x": 8,
+      "role": "Allocate the first empty small record.",
+      "notes": {
+        "8282D8": "The first word must be zero.",
+        "8282DB": "Success branches to the common wide-X return.",
+        "8282DF": "Walk by $20.",
+        "8282E3": "The first excluded address is $1D08.",
+        "8282EA": "Failure returns A equal to one and Z clear."
+      }
+    },
+    {
+      "at": "82833B",
+      "count": 2,
+      "m": 16,
+      "x": 16,
+      "role": "Return a free address in X.",
+      "notes": {
+        "82833B": "Set M8 and the zero flag, leaving X16."
+      }
+    },
+    {
+      "at": "828387",
+      "count": 16,
+      "m": 8,
+      "x": 8,
+      "role": "Distinguish marker release from direct retirement.",
+      "notes": {
+        "82838B": "Read the placement pointer as a word.",
+        "82838D": "A zero pointer skips the marker write.",
+        "828394": "Clear the marker's first byte in bank $7E.",
+        "828398": "Direct retirement starts here. This listing assumes the X16 fall-through. The phase-six call enters with X8 and preserves it.",
+        "82839A": "Clear activity and phase together.",
+        "82839C": "Clear +$02 and +$03.",
+        "82839E": "Clear +$0E and +$0F. Neither +$0C nor +$10 is reset by this routine."
+      }
+    },
+    {
+      "at": "80DB90",
+      "count": 14,
+      "m": 16,
+      "x": 8,
+      "role": "Find the stage stream and placement pool.",
+      "notes": {
+        "80DB95": "Use data bank $85.",
+        "80DB99": "Double the stage in byte mode.",
+        "80DB9D": "Stage $05 selects $85:82CC.",
+        "80DBAA": "The five-byte placement array starts at $7E:FA02."
+      }
+    },
+    {
+      "at": "80DD5D",
+      "count": 38,
+      "m": 8,
+      "x": 16,
+      "role": "Allocate by family and copy an admitted placement.",
+      "notes": {
+        "80DD61": "Type one uses the low nibble, distinct from a type-three enemy of the same numeric ID.",
+        "80DD66": "Call the allocator directory with X equal to two.",
+        "80DD6A": "On failure bypass all publication.",
+        "80DD75": "Mark the five-byte WRAM record occupied.",
+        "80DD7E": "Write the placed Y low byte.",
+        "80DD8A": "Publish $2E.",
+        "80DD90": "Both stage $05 records pass parameter zero.",
+        "80DD9B": "Mask the packed X flags.",
+        "80DDA0": "Make activity positive.",
+        "80DDA7": "Retain the marker address for release."
+      }
+    }
+  ],
+  "fields": [
+    {
+      "base": "Type 1 slot at $1928 + $20*i, i = 0 through 30",
+      "offset": "+$00",
+      "size": 1,
+      "meaning": "Slot activity. Freshly admitted markers and linked regions become positive and require the ordinary sweep.",
+      "refs": [
+        "80DDA0",
+        "80D363",
+        "80D38C",
+        "87F11C",
+        "87F37A"
+      ]
+    },
+    {
+      "base": "Type 1 slot at $1928 + $20*i, i = 0 through 30",
+      "offset": "+$01",
+      "size": 1,
+      "meaning": "Ordinary region uses even offsets 0, 2, 4 and 6. A supervisor uses zero for first entry and one afterwards.",
+      "refs": [
+        "87F117",
+        "87F16A",
+        "87F1C6",
+        "87F20F",
+        "87F213",
+        "87F249"
+      ]
+    },
+    {
+      "base": "Type 1 slot at $1928 + $20*i, i = 0 through 30",
+      "offset": "+$04",
+      "size": 1,
+      "meaning": "Supervisor's current even Y-band index or the first-call sentinel $FF.",
+      "refs": [
+        "87F217",
+        "87F219",
+        "87F36E"
+      ]
+    },
+    {
+      "base": "Type 1 slot at $1928 + $20*i, i = 0 through 30",
+      "offset": "+$05",
+      "size": 2,
+      "meaning": "Placement X. A supervisor reuses the low byte for the previous band. A region uses its table for geometry.",
+      "refs": [
+        "80DD96",
+        "80DD9D",
+        "87F21B",
+        "87F220"
+      ]
+    },
+    {
+      "base": "Type 1 slot at $1928 + $20*i, i = 0 through 30",
+      "offset": "+$08",
+      "size": 2,
+      "meaning": "Placement Y, unused in the region's table-based projection.",
+      "refs": [
+        "80DD7E",
+        "80DD84"
+      ]
+    },
+    {
+      "base": "Type 1 slot at $1928 + $20*i, i = 0 through 30",
+      "offset": "+$0A",
+      "size": 1,
+      "meaning": "ID $2E doubles to $5C in the $F3CF directory. Peer search uses this ID before comparing the parameter.",
+      "refs": [
+        "80DD8A",
+        "80D36B",
+        "80D392",
+        "84A24C",
+        "87F37F"
+      ]
+    },
+    {
+      "base": "Type 1 slot at $1928 + $20*i, i = 0 through 30",
+      "offset": "+$0B",
+      "size": 1,
+      "meaning": "Bit seven selects the supervisor. Otherwise the full byte is a raw offset into six word arrays. Offsets zero, four, six and eight have verified producers here.",
+      "refs": [
+        "80DD90",
+        "87F110",
+        "87F122",
+        "87F15B",
+        "87F1DF",
+        "87F385"
+      ]
+    },
+    {
+      "base": "Type 1 slot at $1928 + $20*i, i = 0 through 30",
+      "offset": "+$0C",
+      "size": 2,
+      "meaning": "Placed region holds the bank $7E marker offset. Supervisor stores a child slot address only on successful allocation. Phase six bypasses marker release.",
+      "refs": [
+        "80DDA7",
+        "82838B",
+        "87F245",
+        "87F388",
+        "87F1FD"
+      ]
+    },
+    {
+      "base": "Type 1 slot at $1928 + $20*i, i = 0 through 30",
+      "offset": "+$0E",
+      "size": 1,
+      "meaning": "Sweep clears the high presentation bit on dispatch. Positive records can take a separate presentation path in a restricted sweep.",
+      "refs": [
+        "80D369",
+        "80D39B"
+      ]
+    },
+    {
+      "base": "Type 1 slot at $1928 + $20*i, i = 0 through 30",
+      "offset": "+$10",
+      "size": 1,
+      "meaning": "Channel mask $40 or $80. The word BIT at +$0F inspects bit six of this byte through V.",
+      "refs": [
+        "87F19B",
+        "87F1AE",
+        "87F255",
+        "87F39B",
+        "87F3BA"
+      ]
+    },
+    {
+      "base": "WRAM mirror",
+      "offset": "$0000",
+      "size": 8,
+      "meaning": "Four absolute scratch words for top, bottom, left and right. The peer search uses the same address as a variable-size pointer list, and allocation preserves a parameter byte there.",
+      "refs": [
+        "87F127",
+        "87F12D",
+        "87F133",
+        "87F139",
+        "84A253",
+        "87F371"
+      ]
+    },
+    {
+      "base": "WRAM mirror",
+      "offset": "$000A",
+      "size": 1,
+      "meaning": "Current starting or ending row, reduced to a byte after subtracting the 16-bit camera Y.",
+      "refs": [
+        "87F298",
+        "87F2EF",
+        "87F2FC"
+      ]
+    },
+    {
+      "base": "WRAM mirror",
+      "offset": "$000C",
+      "size": 4,
+      "meaning": "Right then left clipped edge, both stored as words. These are absolute addresses, distinct from the record's +$0C.",
+      "refs": [
+        "87F271",
+        "87F288",
+        "87F2FF",
+        "87F305"
+      ]
+    },
+    {
+      "base": "WRAM mirror",
+      "offset": "$00C0",
+      "size": 2,
+      "meaning": "Layer-control shadows set to $13 and $10 and restored to $17 and zero on either release.",
+      "refs": [
+        "87F1CA",
+        "87F1CF",
+        "87F38F",
+        "87F392"
+      ]
+    },
+    {
+      "base": "WRAM mirror",
+      "offset": "$00C6",
+      "size": 2,
+      "meaning": "Window-selection shadows cleared during channel setup.",
+      "refs": [
+        "87F1A3",
+        "87F1A9"
+      ]
+    },
+    {
+      "base": "WRAM mirror",
+      "offset": "$00C8",
+      "size": 1,
+      "meaning": "Selection shadow mirrored to $2125. The per-channel OR and clear masks are asymmetric.",
+      "refs": [
+        "87F1B4",
+        "87F1BA",
+        "87F3B1",
+        "87F3B7"
+      ]
+    },
+    {
+      "base": "WRAM mirror",
+      "offset": "$00C9",
+      "size": 2,
+      "meaning": "Control shadows $12 and $41 during phase two, both cleared at release.",
+      "refs": [
+        "87F1D4",
+        "87F1D9",
+        "87F395",
+        "87F398"
+      ]
+    },
+    {
+      "base": "WRAM mirror",
+      "offset": "$0AA1",
+      "size": 28,
+      "meaning": "Two 14-byte control pairs. Each pair is copied together and deactivated by zeroing the start of each seven-byte entry.",
+      "refs": [
+        "87F17D",
+        "87F193",
+        "87F39F",
+        "87F3A2",
+        "87F3A9",
+        "87F3AC"
+      ]
+    },
+    {
+      "base": "WRAM mirror",
+      "offset": "$0B22",
+      "size": 44,
+      "meaning": "Two pairs of eleven-byte run lists. Each pair advances by two bytes per run, count followed by edge. A zero count ends each list.",
+      "refs": [
+        "87F251",
+        "87F253",
+        "87F259",
+        "87F25B",
+        "87F2F2",
+        "87F302",
+        "87F351",
+        "87F356"
+      ]
+    },
+    {
+      "base": "WRAM mirror",
+      "offset": "$0BAD",
+      "size": 2,
+      "meaning": "Unsigned player X for the region lifetime and the separate supervisor gate.",
+      "refs": [
+        "87F1E1",
+        "87F204"
+      ]
+    },
+    {
+      "base": "WRAM mirror",
+      "offset": "$0BB0",
+      "size": 2,
+      "meaning": "Integer player Y selects one of six supervisor bands.",
+      "refs": [
+        "87F35E"
+      ]
+    },
+    {
+      "base": "WRAM mirror",
+      "offset": "$1E4D",
+      "size": 2,
+      "meaning": "Current camera X, subtracted from both horizontal bounds.",
+      "refs": [
+        "87F261",
+        "87F278"
+      ]
+    },
+    {
+      "base": "WRAM mirror",
+      "offset": "$1E50",
+      "size": 2,
+      "meaning": "Current camera Y, subtracted from both vertical bounds.",
+      "refs": [
+        "87F28F",
+        "87F2E1"
+      ]
+    },
+    {
+      "base": "WRAM mirror",
+      "offset": "$1F17",
+      "size": 1,
+      "meaning": "Nonzero selects the restricted small-record sweep.",
+      "refs": [
+        "80D293",
+        "80D296"
+      ]
+    },
+    {
+      "base": "WRAM mirror",
+      "offset": "$1F2C",
+      "size": 1,
+      "meaning": "Channel occupancy bits six and seven. Only bit six is tested at acquisition.",
+      "refs": [
+        "87F16C",
+        "87F19D",
+        "87F3BC"
+      ]
+    },
+    {
+      "base": "Assumed DBR $86",
+      "offset": "$E211",
+      "size": 12,
+      "meaning": "Top Y in words. Values in increasing offset order are $0232, $0382, $0442, $0542, $0642, $0442.",
+      "refs": [
+        "87F124"
+      ]
+    },
+    {
+      "base": "Assumed DBR $86",
+      "offset": "$E21D",
+      "size": 12,
+      "meaning": "Bottom Y in words. Values in increasing offset order are $028B, $03BB, $047B, $057B, $067B, $047B.",
+      "refs": [
+        "87F12A"
+      ]
+    },
+    {
+      "base": "Assumed DBR $86",
+      "offset": "$E229",
+      "size": 12,
+      "meaning": "Left X in words. Values in increasing offset order are $0580, $0C94, $0334, $0334, $0334, $0394.",
+      "refs": [
+        "87F130"
+      ]
+    },
+    {
+      "base": "Assumed DBR $86",
+      "offset": "$E235",
+      "size": 12,
+      "meaning": "Right X in words. Values in increasing offset order are $077F, $0DDE, $037E, $037E, $037E, $03DE.",
+      "refs": [
+        "87F136"
+      ]
+    },
+    {
+      "base": "Assumed DBR $86",
+      "offset": "$E241",
+      "size": 12,
+      "meaning": "Inclusive player X minimum in words. Values in increasing offset order are $04D0, $0BC0, $0001, $0001, $0001, $0180.",
+      "refs": [
+        "87F1E4"
+      ]
+    },
+    {
+      "base": "Assumed DBR $86",
+      "offset": "$E24D",
+      "size": 12,
+      "meaning": "Exclusive player X maximum in words. Values in increasing offset order are $0820, $0E20, $1F00, $1F00, $1F00, $0410.",
+      "refs": [
+        "87F1E9"
+      ]
+    },
+    {
+      "base": "Assumed DBR $86",
+      "offset": "$E259",
+      "size": 10,
+      "meaning": "Supervisor Y thresholds in words. Values in increasing offset order are $03F0, $04B0, $04F0, $05B0, $05F0.",
+      "refs": [
+        "87F361"
+      ]
+    }
+  ],
+  "pointers": [
+    {
+      "at": "80F42B",
+      "width": 2,
+      "target": "80F531",
+      "use": "80D36F",
+      "meaning": "Selector $2E doubled to $5C chooses this bank $80 word in table $F3CF.",
+      "bank": "80"
+    },
+    {
+      "at": "80F42B",
+      "width": 2,
+      "target": "80F531",
+      "use": "80D396",
+      "meaning": "Selector $2E doubled to $5C chooses this bank $80 word in table $F3CF.",
+      "bank": "80"
+    },
+    {
+      "at": "80F532",
+      "width": 3,
+      "target": "87F110",
+      "use": "80F531",
+      "meaning": "The three-byte JSL operand contains the controller address, including its program bank."
+    },
+    {
+      "at": "80D299",
+      "width": 2,
+      "target": "80D380",
+      "use": "80D298",
+      "meaning": "Restricted small-slot loop.",
+      "bank": "80"
+    },
+    {
+      "at": "80D29E",
+      "width": 2,
+      "target": "80D35B",
+      "use": "80D29D",
+      "meaning": "Ordinary small-slot loop.",
+      "bank": "80"
+    },
+    {
+      "at": "87F115",
+      "width": 2,
+      "target": "87F202",
+      "use": "87F114",
+      "meaning": "Signed parameter selects the supervisor in bank $87.",
+      "bank": "87"
+    },
+    {
+      "at": "87F140",
+      "width": 2,
+      "target": "87F148",
+      "use": "87F119",
+      "meaning": "Phase 0 checks for duplicates and chooses a channel.",
+      "bank": "87"
+    },
+    {
+      "at": "87F142",
+      "width": 2,
+      "target": "87F1C4",
+      "use": "87F119",
+      "meaning": "Phase 2 publishes the display settings.",
+      "bank": "87"
+    },
+    {
+      "at": "87F144",
+      "width": 2,
+      "target": "87F1DD",
+      "use": "87F119",
+      "meaning": "Phase 4 checks the player's X range.",
+      "bank": "87"
+    },
+    {
+      "at": "87F146",
+      "width": 2,
+      "target": "87F1FA",
+      "use": "87F119",
+      "meaning": "Phase 6 is the linked release route.",
+      "bank": "87"
+    },
+    {
+      "at": "87F13D",
+      "width": 2,
+      "target": "87F24F",
+      "use": "87F13C",
+      "meaning": "Construct screen-relative control runs.",
+      "bank": "87"
+    },
+    {
+      "at": "87F149",
+      "width": 3,
+      "target": "84A23A",
+      "use": "87F148",
+      "meaning": "Collect records in this pool with a matching ID."
+    },
+    {
+      "at": "87F162",
+      "width": 3,
+      "target": "828387",
+      "use": "87F161",
+      "meaning": "Reject the duplicate and reopen its marker."
+    },
+    {
+      "at": "87F1F1",
+      "width": 2,
+      "target": "87F38D",
+      "use": "87F1F0",
+      "meaning": "Release the channel on an out-of-range update.",
+      "bank": "87"
+    },
+    {
+      "at": "87F1F4",
+      "width": 3,
+      "target": "828387",
+      "use": "87F1F3",
+      "meaning": "Retire with placement release."
+    },
+    {
+      "at": "87F1FB",
+      "width": 2,
+      "target": "87F38D",
+      "use": "87F1FA",
+      "meaning": "Release the channel on an explicit phase-six update.",
+      "bank": "87"
+    },
+    {
+      "at": "87F1FE",
+      "width": 3,
+      "target": "828398",
+      "use": "87F1FD",
+      "meaning": "Retire without touching the marker."
+    },
+    {
+      "at": "87F21E",
+      "width": 2,
+      "target": "87F35A",
+      "use": "87F21D",
+      "meaning": "Find the first greater Y threshold.",
+      "bank": "87"
+    },
+    {
+      "at": "87F228",
+      "width": 2,
+      "target": "87F243",
+      "use": "87F224",
+      "meaning": "Band 0 requests release.",
+      "bank": "87"
+    },
+    {
+      "at": "87F22A",
+      "width": 2,
+      "target": "87F234",
+      "use": "87F224",
+      "meaning": "Band 2 requests parameter 4.",
+      "bank": "87"
+    },
+    {
+      "at": "87F22C",
+      "width": 2,
+      "target": "87F243",
+      "use": "87F224",
+      "meaning": "Band 4 requests release.",
+      "bank": "87"
+    },
+    {
+      "at": "87F22E",
+      "width": 2,
+      "target": "87F239",
+      "use": "87F224",
+      "meaning": "Band 6 requests parameter 6.",
+      "bank": "87"
+    },
+    {
+      "at": "87F230",
+      "width": 2,
+      "target": "87F243",
+      "use": "87F224",
+      "meaning": "Band 8 requests release.",
+      "bank": "87"
+    },
+    {
+      "at": "87F232",
+      "width": 2,
+      "target": "87F23E",
+      "use": "87F224",
+      "meaning": "Band 10 requests parameter 8.",
+      "bank": "87"
+    },
+    {
+      "at": "87F237",
+      "width": 2,
+      "target": "87F371",
+      "use": "87F236",
+      "meaning": "Attempt to create a region with parameter 4.",
+      "bank": "87"
+    },
+    {
+      "at": "87F23C",
+      "width": 2,
+      "target": "87F371",
+      "use": "87F23B",
+      "meaning": "Attempt to create a region with parameter 6.",
+      "bank": "87"
+    },
+    {
+      "at": "87F241",
+      "width": 2,
+      "target": "87F371",
+      "use": "87F240",
+      "meaning": "Attempt to create a region with parameter 8.",
+      "bank": "87"
+    },
+    {
+      "at": "87F26F",
+      "width": 2,
+      "target": "87F34F",
+      "use": "87F26E",
+      "meaning": "Terminate after horizontal rejection on the right.",
+      "bank": "87"
+    },
+    {
+      "at": "87F27E",
+      "width": 2,
+      "target": "87F34F",
+      "use": "87F27D",
+      "meaning": "Terminate after horizontal rejection on the left.",
+      "bank": "87"
+    },
+    {
+      "at": "87F375",
+      "width": 3,
+      "target": "8282D3",
+      "use": "87F374",
+      "meaning": "Find a free 32-byte slot, requiring a zero first word."
+    },
+    {
+      "at": "8282B3",
+      "width": 2,
+      "target": "8282D3",
+      "use": "8282AE",
+      "meaning": "Family one uses the same free-slot search as the linked supervisor.",
+      "bank": "82"
+    },
+    {
+      "at": "8582CC",
+      "width": 2,
+      "target": "8591A8",
+      "use": "80DB9D",
+      "meaning": "Stage $05 begins at $85:91A8. Its 106 records end before stage $06 at $85:94D4.",
+      "bank": "85"
+    },
+    {
+      "at": "80DD67",
+      "width": 3,
+      "target": "8282AC",
+      "use": "80DD66",
+      "meaning": "Type-specific free-slot selection."
+    }
+  ],
+  "sources": [
+    "XSharp.LevelSandbox/Assets/Levels/X1/05.xlevel",
+    "docs/parity/native-code/x1/x1-event-dispatch.md",
+    "docs/parity/native-code/x1/x1-actor-amenhopper.md",
+    "EnemyExtractor/RomImage.cs"
+  ],
+  "gaps": [
+    "No signed-parameter producer is established here. The two stage rows alone cannot exercise the supervisor, offsets two or ten, or the possible stale link on a first release or failed allocation. No local validation protects +$0C on a release request. Directly spawned children do not initialize their own +$0C in this helper.",
+    "Rows use the raw byte offset. Odd and out-of-range parameters have no local guard. The vertical projection checks the word sign and then the low byte, so negative and zero starts differ. Equality at 127 can create an internal zero count. The effects of unusual camera ranges are unmeasured.",
+    "Both channel releases overwrite shared control shadows. Setup sets $80 or $20 in $00C8, but release clears $40 or $80 respectively. The occupancy check also does not reject a busy second channel. This is static register behavior. It does not establish a visible defect, simultaneous use or any renderer result.",
+    "Only static source and package evidence was checked. The XSharp package and HunterBaseStudio's event metadata conventions preserve the category distinction. Admission timing, any additional host handling of these markers and end-to-end behavior remain unverified."
+  ]
+}

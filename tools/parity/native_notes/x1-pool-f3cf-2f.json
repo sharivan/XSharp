@@ -1,0 +1,986 @@
+{
+  "id": "x1-pool-f3cf-2f",
+  "game": "X1",
+  "title": "Stage 05 rotating background scroll and camera crossing",
+  "summary": "X1 USA 1.0, SHA-1 449A00631208FBCC8D58209E66D0D488674B7FB1. Type 1 ID $2F has three parameter-zero placements in stage 05. Records $85:91FB, $85:9342 and $85:94BD match package indices 11, 54 and 103 at (576,1024), (3440,128) and (6800,128). One surviving controller updates 32 accumulated row offsets, alternates two indirect buffers, and selects signed rates using a 1280-update command cycle. Base scroll and the row output precede changes to the rates. Crossing from X <= 5712 to X > 5712 can change the camera bound and begin acceleration. The normal and restricted dispatchers share the same directory word.",
+  "sources": [
+    "XSharp.LevelSandbox/Assets/Levels/X1/05.xlevel",
+    "XSharp/Engine/Entities/Logical/BackgroundFollow.cs",
+    "XSharp.Bosses.X1/EagleRoom.cs",
+    "docs/parity/native-code/x1/x1-checkpoint-loader.md",
+    "docs/parity/native-code/x1/x1-actor-hotarion.md"
+  ],
+  "blocks": [
+    {
+      "at": "80D293",
+      "count": 4,
+      "role": "Select the small-object pass.",
+      "m": 8,
+      "x": 8,
+      "notes": {
+        "80D293": "Check the restricted-pass flag in byte X.",
+        "80D296": "Zero selects the ordinary loop.",
+        "80D298": "Otherwise step only records with the active sign bit set.",
+        "80D29B": "Skip the ordinary loop after the alternate pass."
+      }
+    },
+    {
+      "at": "80D29D",
+      "count": 1,
+      "role": "Normal small-object pass.",
+      "m": 8,
+      "x": 8,
+      "notes": {
+        "80D29D": "Call the ordinary pool loop."
+      }
+    },
+    {
+      "at": "80D35B",
+      "count": 19,
+      "role": "Dispatch from the 31-record small-object pool.",
+      "m": 8,
+      "x": 8,
+      "notes": {
+        "80D35D": "The first record begins at $1928.",
+        "80D360": "Set the current record as direct page.",
+        "80D361": "Force byte accumulator and index widths on each dispatch.",
+        "80D365": "Skip zero activity.",
+        "80D369": "Clear bit 7 of +$0E before calling the controller.",
+        "80D36B": "Load the type-1 ID from this record.",
+        "80D36F": "The doubled byte indexes little-endian words in program bank $80.",
+        "80D372": "Clear carry and widen A for the next address.",
+        "80D375": "Add a 32-byte stride.",
+        "80D37B": "Loop below $1D08. Last base $1CE8."
+      }
+    },
+    {
+      "at": "80D380",
+      "count": 14,
+      "role": "The alternate pass shares the same directory.",
+      "m": 8,
+      "x": 8,
+      "notes": {
+        "80D385": "Use the same slot base as the ordinary loop.",
+        "80D386": "Restore byte widths on each record.",
+        "80D38A": "Zero skips the slot.",
+        "80D38C": "Nonzero values with bit 7 clear take the display-only path.",
+        "80D390": "Clear the display flag before dispatch.",
+        "80D396": "Only a negative active byte reaches this indexed JSR.",
+        "80D399": "Continue with the stride calculation."
+      }
+    },
+    {
+      "at": "80D39B",
+      "count": 10,
+      "role": "Handle the display-only path and advance.",
+      "m": 8,
+      "x": 8,
+      "notes": {
+        "80D39D": "Skip a positive slot whose display bit is clear.",
+        "80D39F": "Request the common display update without calling the assigned handler.",
+        "80D3A3": "Normalize A and clear carry.",
+        "80D3AC": "Use the same $20 stride and $1D08 limit."
+      }
+    },
+    {
+      "at": "80F536",
+      "count": 2,
+      "role": "Bridge the bank $80 table to the controller.",
+      "m": 8,
+      "x": 8,
+      "notes": {
+        "80F536": "Enter with byte A and indices and D pointing at the current small object."
+      }
+    },
+    {
+      "at": "83FACF",
+      "count": 6,
+      "role": "Admit one controller of this type.",
+      "m": 8,
+      "x": 8,
+      "notes": {
+        "83FACF": "Read the byte initialization latch.",
+        "83FAD1": "Any nonzero value resumes at the player-position gate.",
+        "83FAD3": "The same-ID collector inspects the 32-byte pool, excluding D from its final count. It restores byte indices and returns twice the match count in Y.",
+        "83FAD8": "Only a zero count permits initialization.",
+        "83FADA": "A second matching actor retires through linked cleanup."
+      }
+    },
+    {
+      "at": "83FADE",
+      "count": 20,
+      "role": "Install the indirect background transfer and initialize scroll accumulators.",
+      "m": 8,
+      "x": 8,
+      "notes": {
+        "83FADE": "Advance the latch to one.",
+        "83FAE0": "Start with buffer selector bit 6 clear.",
+        "83FAE2": "Clear the two-byte command index low byte.",
+        "83FAE4": "Reset the selected program operation.",
+        "83FAE6": "Use word A and indices for block transfer and setup.",
+        "83FAE8": "Save the incoming DBR.",
+        "83FAE9": "Source offset $E263 in bank $86.",
+        "83FAEC": "Destination $00:0ABD.",
+        "83FAF2": "MVN operand bytes $00,$86 select destination bank zero and source bank $86. A = 6 transfers seven bytes, including list pointer $00:0B02 and indirect bank $7F.",
+        "83FAF5": "Restore DBR, assumed $86 for the following absolute ROM reads.",
+        "83FAF6": "Zero the row accumulator storage.",
+        "83FAF9": "Load the initial signed rate table.",
+        "83FAFF": "Seed a word countdown of 128, decremented on this same visit.",
+        "83FB04": "Set the horizontal increment to $0100.",
+        "83FB09": "Set the vertical increment to $0080.",
+        "83FB0B": "Clear only +$07 and +$08. The high byte at +$09 is not cleared here."
+      }
+    },
+    {
+      "at": "83FB0D",
+      "count": 9,
+      "role": "Test the lower-left retirement region on every visit.",
+      "m": 8,
+      "x": 8,
+      "notes": {
+        "83FB0D": "Force word A and indices on both the initialization fallthrough and the byte-width resume branch.",
+        "83FB15": "Player X of 800 or more always continues.",
+        "83FB1D": "For X below 800, only player Y at least 1183 retires the record.",
+        "83FB1F": "Clear the first two bytes of the channel descriptor at $0ABD before retiring.",
+        "83FB22": "Use linked cleanup."
+      }
+    },
+    {
+      "at": "83FB26",
+      "count": 13,
+      "role": "Publish this tick before changing future rates.",
+      "m": 16,
+      "x": 16,
+      "notes": {
+        "83FB26": "Compute base background scroll and advance the private vertical accumulator.",
+        "83FB29": "Produce 32 horizontal offsets for the selected bank $7F buffer.",
+        "83FB2C": "Build the working transfer list for this buffer.",
+        "83FB2F": "Only now step the rate countdown. New rates apply to future row integration.",
+        "83FB32": "Test the rightward player crossing.",
+        "83FB35": "Run the current acceleration mode, including a newly selected crossing mode.",
+        "83FB38": "Read the optional late-stage flags.",
+        "83FB3B": "Restore byte A and indices.",
+        "83FB3D": "A nonzero $1F42 installs the deceleration mode for a later visit.",
+        "83FB44": "Toggle bit 6 after all output has been generated."
+      }
+    },
+    {
+      "at": "83FB47",
+      "count": 9,
+      "role": "Clear a 99-byte area with overlapping word stores.",
+      "m": 16,
+      "x": 16,
+      "notes": {
+        "83FB47": "The initial index is 96, not 93.",
+        "83FB4D": "Clear the upper two bytes of one triplet.",
+        "83FB51": "Clear the low two bytes of that same triplet.",
+        "83FB58": "Step down by three through zero, covering $7F:D084..D0E6. Only 32 of these 33 triplets enter the ring."
+      }
+    },
+    {
+      "at": "83FB5B",
+      "count": 7,
+      "role": "Load 32 signed rate words in descending address order.",
+      "m": 16,
+      "x": 16,
+      "notes": {
+        "83FB5E": "Use the assumed data bank $86 and even offsets 62 through zero.",
+        "83FB61": "Store each word in the active rate array.",
+        "83FB67": "Loop after subtracting two while X is nonnegative."
+      }
+    },
+    {
+      "at": "83FB6A",
+      "count": 7,
+      "role": "Clear all row rates while preserving accumulated offsets.",
+      "m": 16,
+      "x": 16,
+      "notes": {
+        "83FB70": "Write zero to the selected word in the active rate array.",
+        "83FB76": "Stop after processing offset zero."
+      }
+    },
+    {
+      "at": "83FB79",
+      "count": 28,
+      "role": "Select the alternating output buffer and accumulate one row.",
+      "m": 16,
+      "x": 16,
+      "notes": {
+        "83FB7D": "Store $7F00 at +$05 so +$06 forms bank $7F. The next store replaces +$05.",
+        "83FB82": "Word BIT reads V from bit 6 of +$0F, independently of the cursor at +$0E.",
+        "83FB84": "Clear selects $D000, set selects $D042.",
+        "83FB89": "The mixed stores form the little-endian long pointer +$04..+$06.",
+        "83FB91": "Let n be the low five bits of the new background Y.",
+        "83FB95": "Y = 2*n indexes rate words.",
+        "83FB9A": "X = 3*n indexes 24-bit accumulators.",
+        "83FB9E": "Set the remaining count to 32.",
+        "83FBA1": "Clear the output byte cursor.",
+        "83FBA3": "Push literal $867F. The first PLB selects $7F and the later PLB selects $86.",
+        "83FBA7": "Clear the sign extension scratch at bank $7F.",
+        "83FBAD": "Nonnegative rate keeps a zero extension.",
+        "83FBAF": "Negative rate needs $FF in the extension byte.",
+        "83FBB6": "Add the signed rate to the low 16 bits, retaining carry."
+      }
+    },
+    {
+      "at": "83FBB9",
+      "count": 31,
+      "role": "Complete the 24-bit addition and rotate both array cursors.",
+      "m": 16,
+      "x": 16,
+      "notes": {
+        "83FBB9": "Narrow A without altering carry from the low-word addition.",
+        "83FBBE": "Add sign extension and carry to the high byte.",
+        "83FBC1": "Commit high byte modulo 256.",
+        "83FBC4": "Widen A and clear carry for the output calculation.",
+        "83FBC6": "Select data bank $86 from the other byte pushed above.",
+        "83FBC7": "Read the high 16 bits of the updated accumulator, discarding the fractional byte for display.",
+        "83FBCB": "Add base background X.",
+        "83FBD1": "Store one word through the assembled long pointer at even output offset Y.",
+        "83FBD5": "Advance the output cursor by two.",
+        "83FBDF": "Keep triplet index below 96.",
+        "83FBE2": "Wrap by subtracting 96.",
+        "83FBE9": "Advance the rate word offset modulo 64.",
+        "83FBF0": "Exactly 32 iterations visit every row once. The start follows background Y."
+      }
+    },
+    {
+      "at": "83FBF3",
+      "count": 27,
+      "role": "Build the indirect channel list in the working page.",
+      "m": 16,
+      "x": 16,
+      "notes": {
+        "83FBF8": "The same bit 6 selects offset zero or $42.",
+        "83FBFD": "Save the selected displacement.",
+        "83FC00": "Begin at $0B22 + $30 = $0B52.",
+        "83FC03": "Repeat seven times.",
+        "83FC09": "Write a word with low byte $A0. The pointer write replaces its high byte.",
+        "83FC13": "Every three-byte record references $D000 or $D042 in the configured indirect bank $7F.",
+        "83FC1A": "Seven records each describe 32 lines, with the same source address repeated.",
+        "83FC1F": "Append a one-line record.",
+        "83FC25": "This final pointer is always $D040, even when the other records use $D042.",
+        "83FC2B": "Write a zero word at $0B6A to terminate the working list."
+      }
+    },
+    {
+      "at": "83FC2F",
+      "count": 11,
+      "role": "Handle a cyclic command cursor and low-byte sentinel.",
+      "m": 16,
+      "x": 16,
+      "notes": {
+        "83FC2F": "Predecrement the word timer.",
+        "83FC31": "Nonzero returns via the preceding RTS at $FC2E.",
+        "83FC33": "Use byte indices and byte A for the first command read.",
+        "83FC35": "Read a byte offset from +$0E.",
+        "83FC39": "Advance it by two before testing the current word.",
+        "83FC3B": "Inspect only the low byte at $86:E2AA + X.",
+        "83FC40": "A value other than $FF selects a command.",
+        "83FC42": "The first sentinel is at $86:E2C2, after twelve words.",
+        "83FC44": "Restart immediately on the same update."
+      }
+    },
+    {
+      "at": "83FC46",
+      "count": 10,
+      "role": "Decode packed command timing and mode.",
+      "m": 8,
+      "x": 8,
+      "notes": {
+        "83FC48": "Store the low nibble as an even byte offset, not a word ordinal.",
+        "83FC4A": "Widen A and indices to reload the full word from the same position.",
+        "83FC52": "Timer is command AND $FFF0, in controller updates. The twelve durations total 1280.",
+        "83FC56": "Discard the unrelated high byte from the local selector read.",
+        "83FC5A": "Bank $83 three-word dispatch. Verified low nibbles are 0, 2 and 4."
+      }
+    },
+    {
+      "at": "83FC63",
+      "count": 2,
+      "role": "Apply the original positive rates.",
+      "m": 16,
+      "x": 16,
+      "notes": {
+        "83FC63": "Reset the horizontal base increment.",
+        "83FC66": "Tail jump into the initialization copy loop."
+      }
+    },
+    {
+      "at": "83FC69",
+      "count": 10,
+      "role": "Apply the opposite rates.",
+      "m": 16,
+      "x": 16,
+      "notes": {
+        "83FC69": "Use the same base increment.",
+        "83FC6F": "Read each original rate, independent of the current working rates.",
+        "83FC75": "Complement and increment to negate the word.",
+        "83FC76": "Store the negated rate.",
+        "83FC7C": "Process all 32 words."
+      }
+    },
+    {
+      "at": "83FC7F",
+      "count": 3,
+      "role": "Freeze row drift only.",
+      "m": 16,
+      "x": 16,
+      "notes": {
+        "83FC82": "Maintain the $0100 base increment.",
+        "83FC84": "Tail jump to the rate-clearing loop."
+      }
+    },
+    {
+      "at": "83FC87",
+      "count": 33,
+      "role": "Compute the shared scroll and update a separate vertical accumulator.",
+      "m": 16,
+      "x": 16,
+      "notes": {
+        "83FC8D": "Add +$1A to the fraction and low integer byte of background X.",
+        "83FC97": "Propagate only carry to the high byte.",
+        "83FCA0": "Subtract $1E6A from current camera X.",
+        "83FCA7": "Add that difference to the updated background integer X.",
+        "83FCAA": "Mirror the integer X at $00B8.",
+        "83FCB1": "Take unsigned camera Y divided by four.",
+        "83FCB3": "Subtract the pre-update integer Y word at D+$08.",
+        "83FCB5": "This result seeds the row rotation.",
+        "83FCB8": "Mirror the word at $00BA.",
+        "83FCC0": "Advance the overlapping +$07 word by the raw +$1C increment.",
+        "83FCC6": "Only carry is added to +$09. The code does not sign-extend $F000 into this high byte.",
+        "83FCC8": "Store the new high byte for a future update."
+      }
+    },
+    {
+      "at": "83FCCD",
+      "count": 3,
+      "role": "Reset horizontal drift.",
+      "m": 16,
+      "x": 16,
+      "notes": {
+        "83FCD0": "Set +$1A to $0100, one integer unit per update."
+      }
+    },
+    {
+      "at": "83FCD3",
+      "count": 19,
+      "role": "Trigger the first rightward crossing of X 5712.",
+      "m": 16,
+      "x": 16,
+      "notes": {
+        "83FCD9": "A = 5712. Current player X must be strictly greater.",
+        "83FCDE": "Skip when previous player X was already above 5712.",
+        "83FCE5": "Do nothing if the global latch is nonzero.",
+        "83FCE9": "Install mode two before the current mode dispatch.",
+        "83FCEB": "Write two to the global latch.",
+        "83FCF0": "Call the shared shake parameter helper with duration byte $FF.",
+        "83FCF6": "Write low camera limit byte $D0.",
+        "83FCFB": "High byte $15 makes the requested left bound 5584."
+      }
+    },
+    {
+      "at": "83FD01",
+      "count": 4,
+      "role": "Dispatch the current vertical rate mode.",
+      "m": 16,
+      "x": 16,
+      "notes": {
+        "83FD03": "Use the low byte of the local word only.",
+        "83FD07": "Offsets 0, 2 and 4 address the no-op, increasing and decreasing handlers in bank $83."
+      }
+    },
+    {
+      "at": "83FD10",
+      "count": 20,
+      "role": "Increase the vertical increment and gate random shake requests.",
+      "m": 16,
+      "x": 16,
+      "notes": {
+        "83FD13": "Add four before the cap comparison.",
+        "83FD19": "An unsigned result below $0800 goes straight to the store, with no draw.",
+        "83FD1B": "At or above the cap consume a draw with word A.",
+        "83FD22": "A nonzero low seven-bit result skips the second draw.",
+        "83FD2A": "Require equality of $1E58 and $1E60 as well.",
+        "83FD32": "Take a second sample only after both tests pass.",
+        "83FD3A": "Form an argument in 30..157.",
+        "83FD3D": "Call the parameterized shake helper with X one and Y two.",
+        "83FD41": "Every capped path stores $0800.",
+        "83FD44": "Commit the increment for the next scroll update."
+      }
+    },
+    {
+      "at": "83FD46",
+      "count": 1,
+      "role": "Return without a rate change or after mode two.",
+      "m": 16,
+      "x": 16,
+      "notes": {
+        "83FD46": "This RTS is also the table entry for zero."
+      }
+    },
+    {
+      "at": "83FD47",
+      "count": 8,
+      "role": "Decrease using the sign of a word comparison.",
+      "m": 16,
+      "x": 16,
+      "notes": {
+        "83FD4A": "Subtract eight modulo 65536.",
+        "83FD50": "BPL tests the sign of result minus $F000, not an unsigned greater-than comparison.",
+        "83FD52": "In the normal rate range clamp at signed -4096.",
+        "83FD55": "Write the resulting bit pattern to the same increment word."
+      }
+    },
+    {
+      "at": "83FD58",
+      "count": 5,
+      "role": "Apply the next mode after the current one has run.",
+      "m": 8,
+      "x": 8,
+      "notes": {
+        "83FD5B": "Zero leaves the mode unchanged.",
+        "83FD5F": "Nonzero sets mode four. It first executes on a later visit."
+      }
+    },
+    {
+      "at": "83FD62",
+      "count": 11,
+      "role": "Late checks read state without writing a command.",
+      "m": 16,
+      "x": 16,
+      "notes": {
+        "83FD68": "Skip reads below X 5712.",
+        "83FD6F": "A zero shake state omits the counter read.",
+        "83FD76": "This branch has displacement zero. Both outcomes reach the same REP.",
+        "83FD78": "Restore word A. This helper performs no persistent store."
+      }
+    },
+    {
+      "at": "80840C",
+      "count": 8,
+      "role": "Connect the working list to the pointer installed on admission.",
+      "m": 8,
+      "x": 8,
+      "notes": {
+        "80840C": "Write the channel mask to $420C.",
+        "80840F": "A zero mask skips the copy.",
+        "808413": "Source $00:0B22.",
+        "808416": "Destination $00:0AD2.",
+        "80841C": "MVN copies 80 bytes. The list at source offset $30 reaches $00:0B02, matching the descriptor.",
+        "80841F": "Restore byte widths."
+      }
+    }
+  ],
+  "fields": [
+    {
+      "base": "X1 type 1 record at D",
+      "offset": "+$00",
+      "size": 1,
+      "meaning": "Occupancy byte. The alternate dispatch additionally requires the sign bit.",
+      "refs": [
+        "80D363",
+        "80D388"
+      ]
+    },
+    {
+      "base": "X1 type 1 record at D",
+      "offset": "+$0A",
+      "size": 1,
+      "meaning": "Local ID $2F indexes the small-object directory. IDs in other pools are independent.",
+      "refs": [
+        "80D36B",
+        "80D392"
+      ]
+    },
+    {
+      "base": "X1 type 1 record at D",
+      "offset": "+$01",
+      "size": 1,
+      "meaning": "Zero requests initialization and same-ID exclusion. Nonzero runs the regular update.",
+      "refs": [
+        "83FACF",
+        "83FADE"
+      ]
+    },
+    {
+      "base": "X1 type 1 record at D",
+      "offset": "+$03",
+      "size": 1,
+      "meaning": "Vertical mode offset 0, 2 or 4. A rightward crossing sets two and a later nonzero $1F42 assigns four.",
+      "refs": [
+        "83FCE9",
+        "83FD01",
+        "83FD5F"
+      ]
+    },
+    {
+      "base": "X1 type 1 record at D",
+      "offset": "+$04",
+      "size": 3,
+      "meaning": "Runtime long output pointer. Overlapping word stores assemble $7F:D000 or $7F:D042. The output loop writes 32 words through it.",
+      "refs": [
+        "83FB7D",
+        "83FB89",
+        "83FBD1"
+      ]
+    },
+    {
+      "base": "X1 type 1 record at D",
+      "offset": "+$07",
+      "size": 3,
+      "meaning": "Private vertical accumulator with the fractional byte first. The integer word +$08 is sampled before advancing the low word and adding carry to +$09.",
+      "refs": [
+        "83FB0B",
+        "83FCB3",
+        "83FCC0",
+        "83FCC8"
+      ]
+    },
+    {
+      "base": "X1 type 1 record at D",
+      "offset": "+$0B",
+      "size": 1,
+      "meaning": "Packed operation low nibble extracted from the rate command.",
+      "refs": [
+        "83FAE4",
+        "83FC48",
+        "83FC54"
+      ]
+    },
+    {
+      "base": "X1 type 1 record at D",
+      "offset": "+$0E",
+      "size": 1,
+      "meaning": "Even command byte cursor from 0 through 24, reset on sentinel. The outer sweep clears bit 7 before dispatch.",
+      "refs": [
+        "80D369",
+        "80D390",
+        "83FAE2",
+        "83FC35",
+        "83FC39",
+        "83FC42"
+      ]
+    },
+    {
+      "base": "X1 type 1 record at D",
+      "offset": "+$0F",
+      "size": 1,
+      "meaning": "Bit 6 toggles after publication. Word BIT on +$0E tests this high byte through V.",
+      "refs": [
+        "83FAE0",
+        "83FB82",
+        "83FBF6",
+        "83FB44"
+      ]
+    },
+    {
+      "base": "X1 type 1 record at D",
+      "offset": "+$11",
+      "size": 2,
+      "meaning": "Predecremented command countdown, initial 128 updates including entry.",
+      "refs": [
+        "83FAFF",
+        "83FC2F",
+        "83FC52"
+      ]
+    },
+    {
+      "base": "X1 type 1 record at D",
+      "offset": "+$16",
+      "size": 2,
+      "meaning": "Sequential output byte displacement, incremented twice per row.",
+      "refs": [
+        "83FBA1",
+        "83FBCF",
+        "83FBD3",
+        "83FBD5"
+      ]
+    },
+    {
+      "base": "X1 type 1 record at D",
+      "offset": "+$1A",
+      "size": 2,
+      "meaning": "Base horizontal increment, $0100 across all three operations.",
+      "refs": [
+        "83FB04",
+        "83FC82",
+        "83FC8B",
+        "83FCD0"
+      ]
+    },
+    {
+      "base": "X1 type 1 record at D",
+      "offset": "+$1C",
+      "size": 2,
+      "meaning": "Vertical increment, initially $0080. Updated after integration by the mode dispatch.",
+      "refs": [
+        "83FB09",
+        "83FCBE",
+        "83FD10",
+        "83FD44",
+        "83FD47",
+        "83FD55"
+      ]
+    },
+    {
+      "base": "ROM bank $86",
+      "offset": "$E263",
+      "size": 7,
+      "meaning": "Initialization block copied to $00:0ABD. The indirect table address is $00:0B02 and indirect source bank is $7F.",
+      "refs": [
+        "83FAE9",
+        "83FAEC",
+        "83FAF2"
+      ]
+    },
+    {
+      "base": "ROM data bank $86",
+      "offset": "$E26A",
+      "size": 64,
+      "meaning": "32 source rate words at stride two. Copied as-is or negated into $7F:D0E7.",
+      "refs": [
+        "83FB5E",
+        "83FC6F"
+      ]
+    },
+    {
+      "base": "ROM data bank $86",
+      "offset": "$E2AA",
+      "size": 25,
+      "meaning": "Twelve little-endian commands at stride two followed by the tested sentinel byte at $E2C2. Operations 0, 4, 2, 4, 2, 4, 2, 4, 0, 4, 0, 4 have durations 96, 128, 96, 128, 64, 144, 64, 144, 64, 160, 64, 128.",
+      "refs": [
+        "83FC3B",
+        "83FC4C",
+        "83FC52"
+      ]
+    },
+    {
+      "base": "WRAM bank $7F",
+      "offset": "$D084",
+      "size": 99,
+      "meaning": "33 cleared triplets. The rotating loop uses only the first 32, in 1/256 units with sign-extended rate and carry.",
+      "refs": [
+        "83FB4D",
+        "83FB51",
+        "83FBB3",
+        "83FBB6",
+        "83FBC1",
+        "83FBC7"
+      ]
+    },
+    {
+      "base": "WRAM bank $7F",
+      "offset": "$D0E7",
+      "size": 64,
+      "meaning": "32 signed working rate words, indexed by the same logical row as the triplets.",
+      "refs": [
+        "83FB61",
+        "83FB70",
+        "83FBAA",
+        "83FC76"
+      ]
+    },
+    {
+      "base": "Low WRAM mirror",
+      "offset": "$0B52",
+      "size": 26,
+      "meaning": "Seven indirect records at stride three, one final three-byte record and a zero word. The 80-byte copy moves this subrange into $0B02.",
+      "refs": [
+        "83FC09",
+        "83FC13",
+        "83FC1F",
+        "83FC25",
+        "83FC2B",
+        "80841C"
+      ]
+    },
+    {
+      "base": "Low WRAM mirror",
+      "offset": "$1E8C",
+      "size": 3,
+      "meaning": "Background horizontal accumulator with integer word at $1E8D. Camera difference is added after local drift.",
+      "refs": [
+        "83FC8D",
+        "83FC97",
+        "83FCA4",
+        "83FCA7"
+      ]
+    },
+    {
+      "base": "Low WRAM mirror",
+      "offset": "$1E90",
+      "size": 2,
+      "meaning": "Background Y = floor(camera Y / 4) minus the old local integer Y modulo 65536. Low five bits rotate the output.",
+      "refs": [
+        "83FB8B",
+        "83FCB5"
+      ]
+    },
+    {
+      "base": "Low WRAM mirror",
+      "offset": "$1F45",
+      "size": 1,
+      "meaning": "A nonzero byte suppresses the crossing request. On entry it receives two.",
+      "refs": [
+        "83FCE2",
+        "83FCEB"
+      ]
+    }
+  ],
+  "pointers": [
+    {
+      "at": "80D299",
+      "target": "80D380",
+      "use": "80D298",
+      "meaning": "Restricted loop.",
+      "width": 2,
+      "bank": "80"
+    },
+    {
+      "at": "80D29E",
+      "target": "80D35B",
+      "use": "80D29D",
+      "meaning": "Normal loop.",
+      "width": 2,
+      "bank": "80"
+    },
+    {
+      "at": "80F42D",
+      "target": "80F536",
+      "use": "80D36F",
+      "meaning": "ID $2F selects $F3CF plus twice its byte index. $80:D396 also reads this word.",
+      "width": 2,
+      "bank": "80"
+    },
+    {
+      "at": "80F537",
+      "target": "83FACF",
+      "use": "80F536",
+      "meaning": "Long-call operand for type 1 ID $2F.",
+      "width": 3,
+      "bank": "83"
+    },
+    {
+      "at": "83FAD4",
+      "target": "84A23A",
+      "use": "83FAD3",
+      "meaning": "Pool-specific duplicate collector.",
+      "width": 3,
+      "bank": "84"
+    },
+    {
+      "at": "83FADB",
+      "target": "828387",
+      "use": "83FADA",
+      "meaning": "Cleanup for a duplicate.",
+      "width": 3,
+      "bank": "82"
+    },
+    {
+      "at": "83FAF7",
+      "target": "83FB47",
+      "use": "83FAF6",
+      "meaning": "Initialize 24-bit row storage.",
+      "width": 2,
+      "bank": "83"
+    },
+    {
+      "at": "83FAFA",
+      "target": "83FB5B",
+      "use": "83FAF9",
+      "meaning": "Initialize 32 rate words.",
+      "width": 2,
+      "bank": "83"
+    },
+    {
+      "at": "83FB23",
+      "target": "828387",
+      "use": "83FB22",
+      "meaning": "Retirement after disabling the descriptor.",
+      "width": 3,
+      "bank": "82"
+    },
+    {
+      "at": "83FB27",
+      "target": "83FC87",
+      "use": "83FB26",
+      "meaning": "Scroll calculation.",
+      "width": 2,
+      "bank": "83"
+    },
+    {
+      "at": "83FB2A",
+      "target": "83FB79",
+      "use": "83FB29",
+      "meaning": "Row integration.",
+      "width": 2,
+      "bank": "83"
+    },
+    {
+      "at": "83FB2D",
+      "target": "83FBF3",
+      "use": "83FB2C",
+      "meaning": "Prepare the indirect list.",
+      "width": 2,
+      "bank": "83"
+    },
+    {
+      "at": "83FB30",
+      "target": "83FC2F",
+      "use": "83FB2F",
+      "meaning": "Advance the command timer.",
+      "width": 2,
+      "bank": "83"
+    },
+    {
+      "at": "83FB33",
+      "target": "83FCD3",
+      "use": "83FB32",
+      "meaning": "Boundary event.",
+      "width": 2,
+      "bank": "83"
+    },
+    {
+      "at": "83FB36",
+      "target": "83FD01",
+      "use": "83FB35",
+      "meaning": "Acceleration dispatch.",
+      "width": 2,
+      "bank": "83"
+    },
+    {
+      "at": "83FB39",
+      "target": "83FD62",
+      "use": "83FB38",
+      "meaning": "Late state reads.",
+      "width": 2,
+      "bank": "83"
+    },
+    {
+      "at": "83FB3E",
+      "target": "83FD58",
+      "use": "83FB3D",
+      "meaning": "Possible mode change.",
+      "width": 2,
+      "bank": "83"
+    },
+    {
+      "at": "83FC5D",
+      "target": "83FC63",
+      "use": "83FC5A",
+      "meaning": "Reload the row rates, command offset 0.",
+      "width": 2,
+      "bank": "83"
+    },
+    {
+      "at": "83FC5F",
+      "target": "83FC69",
+      "use": "83FC5A",
+      "meaning": "Negate the row rates, command offset 2.",
+      "width": 2,
+      "bank": "83"
+    },
+    {
+      "at": "83FC61",
+      "target": "83FC7F",
+      "use": "83FC5A",
+      "meaning": "Zero the row rates, command offset 4.",
+      "width": 2,
+      "bank": "83"
+    },
+    {
+      "at": "83FC64",
+      "target": "83FCCD",
+      "use": "83FC63",
+      "meaning": "Reset horizontal base increment.",
+      "width": 2,
+      "bank": "83"
+    },
+    {
+      "at": "83FC67",
+      "target": "83FB5B",
+      "use": "83FC66",
+      "meaning": "Restore source rates.",
+      "width": 2,
+      "bank": "83"
+    },
+    {
+      "at": "83FC6A",
+      "target": "83FCCD",
+      "use": "83FC69",
+      "meaning": "Identical base increment for negative rates.",
+      "width": 2,
+      "bank": "83"
+    },
+    {
+      "at": "83FC85",
+      "target": "83FB6A",
+      "use": "83FC84",
+      "meaning": "Clear rate words.",
+      "width": 2,
+      "bank": "83"
+    },
+    {
+      "at": "83FCF1",
+      "target": "84A311",
+      "use": "83FCF0",
+      "meaning": "The helper selects X three and Y one before the shared field writes.",
+      "width": 3,
+      "bank": "84"
+    },
+    {
+      "at": "83FD0A",
+      "target": "83FD46",
+      "use": "83FD07",
+      "meaning": "Return on mode 0.",
+      "width": 2,
+      "bank": "83"
+    },
+    {
+      "at": "83FD0C",
+      "target": "83FD10",
+      "use": "83FD07",
+      "meaning": "Increase on mode 2.",
+      "width": 2,
+      "bank": "83"
+    },
+    {
+      "at": "83FD0E",
+      "target": "83FD47",
+      "use": "83FD07",
+      "meaning": "Decrease on mode 4.",
+      "width": 2,
+      "bank": "83"
+    },
+    {
+      "at": "83FD1C",
+      "target": "849086",
+      "use": "83FD1B",
+      "meaning": "First capped draw.",
+      "width": 3,
+      "bank": "84"
+    },
+    {
+      "at": "83FD33",
+      "target": "849086",
+      "use": "83FD32",
+      "meaning": "Conditional second draw.",
+      "width": 3,
+      "bank": "84"
+    },
+    {
+      "at": "83FD3E",
+      "target": "84A31A",
+      "use": "83FD3D",
+      "meaning": "Parameterized shake entry.",
+      "width": 3,
+      "bank": "84"
+    }
+  ],
+  "gaps": [
+    "The package declares env_background_follow with HalfX,Hold. BackgroundFollow.Advance handles a single vector. The reviewed method does not implement the rotating 32-row routine. A separate host path was not ruled out. The type 2 EagleRoom is independent of this type 1 entry.",
+    "The exact active channel schedule, visible raster output, interruption by other transfer users, initial high byte at +$09 and sources of $1F42 and $1F45 were not traced live. The code assumes the caller data bank is $86. Only static control and descriptor semantics were checked."
+  ]
+}

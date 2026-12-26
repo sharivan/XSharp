@@ -1,0 +1,2424 @@
+{
+  "id": "x3-actor-5a",
+  "game": "X3",
+  "title": "Press Disposer request arbitration, linked parts and flood completion",
+  "summary": "X3 USA B226F7EC59283B05C1E276E2F433893F45027CAC. The only source placement of type 3 ID $5A is stage $0A index 128, subtype zero, (5856,1600) in column 183 at $3C:F5B6. The preceding $45 placement at $3C:F5AE belongs to the lower room. The package matches all 129 source events. Module.cs registers $5A only for stage ten, variant zero. Upstream corridor changes govern access. This actor does not repeat the Bit and Byte outcome test in its initialization. At the expected scroll (5632,1536) the core moves to (5840,1600). Four successful actor requests create independent same-ID children with subtypes one through four. A shared request byte coordinates the nozzle, tether and press. Nozzle destruction first requests cancellation of the tether before a new warning can start. The flood completion byte is written by projectile $1B parameter four after its own marker wait. Defeat advances fortress progression only on the core exit. The slot accesses and immediate operands normally require byte A and byte indexes. REP and SEP delimit word operations. Program-bank tables use raw even byte offsets. Absolute data tables assume the established X3 data bank $06.",
+  "sources": [
+    "docs/bosses/encounters/X3-PressDisposer.md",
+    "docs/levels/native-stage-variants.md",
+    "docs/parity/native-code/x3/x3-proximity.md",
+    "XSharp.Bosses.X3/Module.cs",
+    "XSharp.Bosses.X3/PressDisposer.cs",
+    "XSharp.Bosses.X3/PressDisposerPart.cs",
+    "XSharp.Bosses.X3/PressDisposerShot.cs",
+    "XSharp.Bosses.X3/Controllers/PressDisposerControl.cs",
+    "XSharp.Tests/PressDisposerTests.cs",
+    "XSharp.LevelSandbox/Assets/Levels/X3/10.xlevel"
+  ],
+  "blocks": [
+    {
+      "at": "00DD80",
+      "m": 8,
+      "x": 8,
+      "count": 8,
+      "role": "Select the stage event stream.",
+      "notes": {
+        "00DD83": "Install DB=$3C.",
+        "00DD87": "Double stage ten.",
+        "00DD8B": "The word at $3C:CE5F selects the source stream."
+      }
+    },
+    {
+      "at": "80DD20",
+      "m": 8,
+      "x": 8,
+      "count": 4,
+      "role": "Dispatch by type 3 event ID.",
+      "notes": {
+        "80DD22": "Double $5A to offset $B4.",
+        "80DD24": "Program-bank word at $80:FAE3 selects the veneer."
+      }
+    },
+    {
+      "at": "80FCC9",
+      "m": 8,
+      "x": 8,
+      "count": 2,
+      "role": "Enter the controller.",
+      "notes": {
+        "80FCC9": "Call bank $13 with the actor direct page.",
+        "80FCCD": "Return to the near dispatcher."
+      }
+    },
+    {
+      "at": "13C5FD",
+      "m": 8,
+      "x": 8,
+      "count": 3,
+      "role": "Select the actor lifecycle.",
+      "notes": {
+        "13C5FD": "Read an even routine byte.",
+        "13C5FF": "Six same-bank words lead to the lifecycle routines."
+      }
+    },
+    {
+      "at": "13C60F",
+      "m": 8,
+      "x": 8,
+      "count": 3,
+      "role": "Choose the body or part initializer.",
+      "notes": {
+        "13C611": "The core uses offsets zero through four. The children enter at six through twelve."
+      }
+    },
+    {
+      "at": "13C623",
+      "m": 8,
+      "x": 8,
+      "count": 22,
+      "role": "Set up the upper-room encounter.",
+      "notes": {
+        "13C62B": "Initialize from the common five-byte event definition.",
+        "13C631": "Advance the introduction while keeping routine zero.",
+        "13C633": "Undo the common active-routine write for the core.",
+        "13C639": "Request player restraint.",
+        "13C63F": "Clear the request byte.",
+        "13C643": "Prepare the stage effect.",
+        "13C648": "Request nozzle subtype one.",
+        "13C64D": "Request tether subtype two.",
+        "13C652": "Request roller subtype three.",
+        "13C657": "Request dispenser subtype four."
+      }
+    },
+    {
+      "at": "13C65B",
+      "m": 8,
+      "x": 8,
+      "count": 36,
+      "role": "Position the core and publish its address.",
+      "notes": {
+        "13C65D": "Override contact damage to six.",
+        "13C65F": "Clear HP for the fill.",
+        "13C671": "Publish receiver $1B.",
+        "13C674": "Widen A and clear carry.",
+        "13C67C": "Use camera X plus 208, independent of placement X.",
+        "13C685": "Use camera Y plus 64.",
+        "13C68A": "Select core descriptor $CE57.",
+        "13C68F": "Store signed word $FD00.",
+        "13C694": "Publish D at $1F1F.",
+        "13C697": "Keep a second word link for projectiles.",
+        "13C69F": "Enter the fill phase.",
+        "13C6A3": "Set the cargo gate during fill.",
+        "13C6A9": "Seed 30 updates."
+      }
+    },
+    {
+      "at": "13C6AC",
+      "m": 8,
+      "x": 8,
+      "count": 14,
+      "role": "Apply one HP increment on expiry.",
+      "notes": {
+        "13C6AE": "Return until the timer expires.",
+        "13C6B2": "Reload two before checking the current HP.",
+        "13C6BA": "Already at 32 selects release. The final increment itself does not release.",
+        "13C6BF": "Write the incremented value with bit 7 set."
+      }
+    },
+    {
+      "at": "13C6C8",
+      "m": 8,
+      "x": 8,
+      "count": 12,
+      "role": "Begin combat after the separate full-HP check.",
+      "notes": {
+        "13C6CA": "Set routine two and clear action and substate.",
+        "13C6D2": "Request map program twelve.",
+        "13C6D5": "Request release.",
+        "13C6E1": "Clear the cargo gate. The first idle countdown inherits two ticks."
+      }
+    },
+    {
+      "at": "13C6E6",
+      "m": 8,
+      "x": 8,
+      "count": 19,
+      "role": "Initialize the nozzle.",
+      "notes": {
+        "13C6F2": "Resolve the subtype position.",
+        "13C6FE": "Set descriptor $CE61.",
+        "13C704": "Select active action two.",
+        "13C70C": "Clear the broken latch.",
+        "13C710": "Clear flood completion."
+      }
+    },
+    {
+      "at": "13C715",
+      "m": 8,
+      "x": 8,
+      "count": 17,
+      "role": "Initialize the tether.",
+      "notes": {
+        "13C721": "Set the local protection byte.",
+        "13C723": "Position using subtype two.",
+        "13C728": "Override receiver to $0D.",
+        "13C733": "Select $CE6B.",
+        "13C739": "Use action four."
+      }
+    },
+    {
+      "at": "13C73C",
+      "m": 8,
+      "x": 8,
+      "count": 17,
+      "role": "Initialize the roller.",
+      "notes": {
+        "13C74A": "Position using subtype three.",
+        "13C74F": "Set contact damage to 32.",
+        "13C75A": "Select $CE75.",
+        "13C760": "Use action six."
+      }
+    },
+    {
+      "at": "13C763",
+      "m": 8,
+      "x": 8,
+      "count": 17,
+      "role": "Initialize the dispenser.",
+      "notes": {
+        "13C771": "Position using subtype four.",
+        "13C77D": "Select $CE7F.",
+        "13C782": "Set X speed to 128 subpixels per update.",
+        "13C788": "Use action eight."
+      }
+    },
+    {
+      "at": "13C78B",
+      "m": 8,
+      "x": 8,
+      "count": 6,
+      "role": "Dispatch a shared reaction.",
+      "notes": {
+        "13C78D": "Bit 7 bypasses the countdown.",
+        "13C791": "Nonzero after the decrement continues the action.",
+        "13C793": "Transfer the expired case to the shared response."
+      }
+    },
+    {
+      "at": "13C798",
+      "m": 8,
+      "x": 8,
+      "count": 3,
+      "role": "Resume action two.",
+      "notes": {
+        "13C79A": "Set the nozzle action before jumping to the active dispatcher."
+      }
+    },
+    {
+      "at": "13C79E",
+      "m": 8,
+      "x": 8,
+      "count": 7,
+      "role": "Separate core and part recovery.",
+      "notes": {
+        "13C79E": "Call the shared reaction update.",
+        "13C7A4": "Zero subtype follows the core test.",
+        "13C7A8": "Zero or negative HP enters the part transition.",
+        "13C7AC": "Positive HP resumes the active path."
+      }
+    },
+    {
+      "at": "13C7AE",
+      "m": 8,
+      "x": 8,
+      "count": 7,
+      "role": "Arm the part destruction phase.",
+      "notes": {
+        "13C7B0": "Restore routine two.",
+        "13C7B4": "Seed 32 ticks.",
+        "13C7B8": "Select local offset ten."
+      }
+    },
+    {
+      "at": "13C7BB",
+      "m": 8,
+      "x": 8,
+      "count": 5,
+      "role": "Test core removal after the shared recovery.",
+      "notes": {
+        "13C7BF": "Continue if the routine is not four.",
+        "13C7C1": "Otherwise clear HP and join core defeat."
+      }
+    },
+    {
+      "at": "13C7C5",
+      "m": 8,
+      "x": 8,
+      "count": 3,
+      "role": "Dispatch the active actor role.",
+      "notes": {
+        "13C7C7": "Five words distinguish the core and four same-ID parts."
+      }
+    },
+    {
+      "at": "13C7D5",
+      "m": 8,
+      "x": 8,
+      "count": 27,
+      "role": "Process movement, player contact and weapon passes in order.",
+      "notes": {
+        "13C7D9": "Run flash and receiver maintenance.",
+        "13C7DD": "Update the display flag.",
+        "13C7E2": "Call the current press state before checking contacts.",
+        "13C7E9": "Check player contact first.",
+        "13C7ED": "Test the primary receiver.",
+        "13C7F1": "Negative enters defeat.",
+        "13C7F3": "A nonzero surviving result takes the hit path.",
+        "13C7F7": "Preserve the receiver byte on a zero result.",
+        "13C7FA": "Use receiver $0D for the guard.",
+        "13C801": "Switch to descriptor $CE93.",
+        "13C809": "Check the guard after its player contact.",
+        "13C812": "Restore $CE57.",
+        "13C817": "Restore the saved receiver."
+      }
+    },
+    {
+      "at": "13C81A",
+      "m": 8,
+      "x": 8,
+      "count": 20,
+      "role": "Enter core defeat.",
+      "notes": {
+        "13C824": "Select routine four.",
+        "13C82A": "Reset the defeat phase.",
+        "13C830": "Clear bit 2 in both encounter flags.",
+        "13C838": "Clear the corresponding display bits.",
+        "13C846": "Request player restraint."
+      }
+    },
+    {
+      "at": "13C84B",
+      "m": 8,
+      "x": 8,
+      "count": 11,
+      "role": "Start a surviving-hit reaction.",
+      "notes": {
+        "13C853": "Set a 60-count flash.",
+        "13C857": "Set temporary receiver one.",
+        "13C85B": "Clear bit 1.",
+        "13C860": "Clear bits one through three of the actor flags."
+      }
+    },
+    {
+      "at": "13C86F",
+      "m": 8,
+      "x": 8,
+      "count": 7,
+      "role": "Evaluate the press trigger.",
+      "notes": {
+        "13C86F": "Test the shared request and positions.",
+        "13C872": "Zero continues to idle scheduling.",
+        "13C876": "Nonzero chooses warning.",
+        "13C87A": "Load 48 updates."
+      }
+    },
+    {
+      "at": "13C87D",
+      "m": 8,
+      "x": 8,
+      "count": 11,
+      "role": "Schedule the next independent attack.",
+      "notes": {
+        "13C881": "Return immediately for any outstanding request without touching the countdown.",
+        "13C887": "A completed flood takes the tether-only path.",
+        "13C88B": "Wait for a zero result after decrement.",
+        "13C88F": "Request the nozzle.",
+        "13C895": "Reload 60."
+      }
+    },
+    {
+      "at": "13C898",
+      "m": 8,
+      "x": 8,
+      "count": 7,
+      "role": "Schedule a tether after flooding.",
+      "notes": {
+        "13C89A": "Wait until the countdown expires.",
+        "13C89E": "Request one instead of two.",
+        "13C8A4": "Reload 60."
+      }
+    },
+    {
+      "at": "13C8A7",
+      "m": 8,
+      "x": 8,
+      "count": 15,
+      "role": "Finish the warning.",
+      "notes": {
+        "13C8A9": "Nonfinal updates toggle position.",
+        "13C8B0": "Restore the baseline parameter.",
+        "13C8BA": "Reset core Y to camera plus 64.",
+        "13C8C0": "Select descent.",
+        "13C8C4": "Set the 20-count timer."
+      }
+    },
+    {
+      "at": "13C8C7",
+      "m": 8,
+      "x": 8,
+      "count": 9,
+      "role": "Alternate a two-pixel warning displacement.",
+      "notes": {
+        "13C8CC": "Toggle bit one in the background parameter.",
+        "13C8D4": "Toggle the same bit in integer body Y."
+      }
+    },
+    {
+      "at": "13C8DC",
+      "m": 8,
+      "x": 8,
+      "count": 27,
+      "role": "Run crush checks before advancing the descent.",
+      "notes": {
+        "13C8DC": "Apply the temporary crush contact descriptor.",
+        "13C8DF": "Check a tracked load before moving.",
+        "13C8E4": "Nonfinal steps use the signed movement table.",
+        "13C8EE": "Request 60 ticks of shake.",
+        "13C905": "Snap Y to camera plus 144 on the twentieth dispatch.",
+        "13C90D": "An already flooded room skips the flood launch.",
+        "13C913": "A broken nozzle otherwise selects the flood branch.",
+        "13C917": "Enter the down state.",
+        "13C91B": "Hold for 120 ticks."
+      }
+    },
+    {
+      "at": "13C91E",
+      "m": 8,
+      "x": 8,
+      "count": 2,
+      "role": "Move on an intermediate descent update.",
+      "notes": {
+        "13C91E": "Add four pixels using the indexed step table."
+      }
+    },
+    {
+      "at": "13C922",
+      "m": 8,
+      "x": 8,
+      "count": 4,
+      "role": "Enter the flood wait regardless of allocation result.",
+      "notes": {
+        "13C922": "Request projectile $1B mode four.",
+        "13C927": "Write offset ten without testing a return flag."
+      }
+    },
+    {
+      "at": "13C92A",
+      "m": 8,
+      "x": 8,
+      "count": 7,
+      "role": "Count the down interval.",
+      "notes": {
+        "13C92C": "Wait for zero.",
+        "13C930": "Seed 80 rising ticks.",
+        "13C934": "Select rise."
+      }
+    },
+    {
+      "at": "13C937",
+      "m": 8,
+      "x": 8,
+      "count": 19,
+      "role": "Finish retraction.",
+      "notes": {
+        "13C939": "Intermediate steps use the negative table word.",
+        "13C94A": "Restore camera Y plus 64.",
+        "13C950": "Reload 60.",
+        "13C958": "Preserve a pending broken-nozzle request three.",
+        "13C95C": "Otherwise request tether one.",
+        "13C960": "Return to idle."
+      }
+    },
+    {
+      "at": "13C963",
+      "m": 8,
+      "x": 8,
+      "count": 2,
+      "role": "Move on a rising update.",
+      "notes": {
+        "13C963": "Use the signed minus-one step."
+      }
+    },
+    {
+      "at": "13C967",
+      "m": 8,
+      "x": 8,
+      "count": 9,
+      "role": "Wait for the flood actor to acknowledge completion.",
+      "notes": {
+        "13C96B": "No local timeout or retry on zero.",
+        "13C96F": "Load a shorter hold of 50.",
+        "13C973": "Request restoration program thirteen.",
+        "13C978": "Reuse the down timer."
+      }
+    },
+    {
+      "at": "13C97B",
+      "m": 8,
+      "x": 8,
+      "count": 20,
+      "role": "Check the nozzle owner and process the independent receiver.",
+      "notes": {
+        "13C97F": "Follow the core vertical displacement.",
+        "13C984": "Read the saved owner address.",
+        "13C989": "Inactive owner retires the nozzle.",
+        "13C990": "So does owner routine four.",
+        "13C996": "Call the nozzle state.",
+        "13C99D": "Test its own receiver.",
+        "13C9A1": "Negative starts a 32-tick destruction.",
+        "13C9A7": "A surviving hit clears flag bits."
+      }
+    },
+    {
+      "at": "13C9AA",
+      "m": 8,
+      "x": 16,
+      "count": 3,
+      "role": "Retire a detached nozzle.",
+      "notes": {
+        "13C9AA": "Restore byte indexes.",
+        "13C9AC": "Mark the child for disposal."
+      }
+    },
+    {
+      "at": "13C9B0",
+      "m": 8,
+      "x": 8,
+      "count": 5,
+      "role": "Delay the broken-nozzle request.",
+      "notes": {
+        "13C9B2": "Store 32 ticks.",
+        "13C9B6": "Select the breaking handler."
+      }
+    },
+    {
+      "at": "13C9C5",
+      "m": 8,
+      "x": 8,
+      "count": 26,
+      "role": "Start a four-shot nozzle cycle.",
+      "notes": {
+        "13C9CB": "Only request two enters.",
+        "13C9CF": "Two groups.",
+        "13C9D3": "Two shots per group.",
+        "13C9D7": "Request attachments numbered zero, one and two.",
+        "13C9E6": "Set four motion steps.",
+        "13C9ED": "X speed is +512 subpixels.",
+        "13C9F2": "Positive-up Y speed is also +512.",
+        "13C9F8": "Enter outward motion."
+      }
+    },
+    {
+      "at": "13CA00",
+      "m": 8,
+      "x": 8,
+      "count": 18,
+      "role": "Reverse the nozzle after four moves.",
+      "notes": {
+        "13CA00": "Integrate before decrementing.",
+        "13CA06": "Hold direction until zero.",
+        "13CA14": "Complement and increment X for exact negation.",
+        "13CA1C": "Do the same for Y.",
+        "13CA22": "Enter inward motion."
+      }
+    },
+    {
+      "at": "13CA25",
+      "m": 8,
+      "x": 8,
+      "count": 7,
+      "role": "Fire at the end of the return stroke.",
+      "notes": {
+        "13CA2B": "Wait for all four moves.",
+        "13CA2D": "Attempt a shot.",
+        "13CA32": "Enter the between-shots state."
+      }
+    },
+    {
+      "at": "13CA35",
+      "m": 8,
+      "x": 8,
+      "count": 20,
+      "role": "Decide whether to repeat the recoil.",
+      "notes": {
+        "13CA3B": "Request five cancels between shots.",
+        "13CA3F": "Continue the current pair if nonzero.",
+        "13CA43": "The second completed pair enters cooldown.",
+        "13CA47": "Reset the inner count.",
+        "13CA4B": "Reload four.",
+        "13CA5D": "Resume outward motion."
+      }
+    },
+    {
+      "at": "13CA60",
+      "m": 8,
+      "x": 8,
+      "count": 6,
+      "role": "Acknowledge nozzle cancellation.",
+      "notes": {
+        "13CA67": "Clear the shared request.",
+        "13CA6B": "Return to idle."
+      }
+    },
+    {
+      "at": "13CA6E",
+      "m": 8,
+      "x": 8,
+      "count": 7,
+      "role": "Begin nozzle cooldown.",
+      "notes": {
+        "13CA75": "Wait sixty updates.",
+        "13CA79": "Select offset eight."
+      }
+    },
+    {
+      "at": "13CA7C",
+      "m": 8,
+      "x": 8,
+      "count": 6,
+      "role": "Finish nozzle cooldown.",
+      "notes": {
+        "13CA7E": "Wait for zero.",
+        "13CA82": "Request the tether.",
+        "13CA86": "Return to idle."
+      }
+    },
+    {
+      "at": "13CA89",
+      "m": 8,
+      "x": 8,
+      "count": 9,
+      "role": "Complete nozzle destruction.",
+      "notes": {
+        "13CA8B": "Nonfinal ticks use the effect path.",
+        "13CA8F": "Publish request three only on expiry.",
+        "13CA98": "Request debris.",
+        "13CA9B": "Retire this child."
+      }
+    },
+    {
+      "at": "13CA9F",
+      "m": 8,
+      "x": 8,
+      "count": 12,
+      "role": "Handle intermediate destruction ticks.",
+      "notes": {
+        "13CAA4": "Set effect scratch values.",
+        "13CABA": "Invoke the effect service without changing the request."
+      }
+    },
+    {
+      "at": "13CABF",
+      "m": 8,
+      "x": 8,
+      "count": 16,
+      "role": "Validate the tether owner.",
+      "notes": {
+        "13CAC1": "Use the saved owner word.",
+        "13CAC6": "Inactive or retiring owners take the removal path.",
+        "13CAD3": "Run the tether substate.",
+        "13CAD6": "Apply the owner Y change after the substate.",
+        "13CADF": "Hidden state skips submission."
+      }
+    },
+    {
+      "at": "13CAE6",
+      "m": 8,
+      "x": 16,
+      "count": 3,
+      "role": "Dispose of an orphaned tether.",
+      "notes": {
+        "13CAE8": "Use shared child retirement."
+      }
+    },
+    {
+      "at": "13CAF6",
+      "m": 8,
+      "x": 8,
+      "count": 15,
+      "role": "Start tether opening.",
+      "notes": {
+        "13CAFC": "Request six is acknowledged without opening.",
+        "13CB00": "Only one opens the tether.",
+        "13CB09": "Set offset two.",
+        "13CB0B": "Clear the local protection byte.",
+        "13CB0F": "Initialize the closing count to one."
+      }
+    },
+    {
+      "at": "13CB18",
+      "m": 8,
+      "x": 8,
+      "count": 3,
+      "role": "Acknowledge an idle cancellation.",
+      "notes": {
+        "13CB1A": "Clear the request, allowing the core to resume."
+      }
+    },
+    {
+      "at": "13CB1F",
+      "m": 8,
+      "x": 8,
+      "count": 27,
+      "role": "Aim and request four links after the opening marker.",
+      "notes": {
+        "13CB25": "Cancel on six.",
+        "13CB29": "A nonnegative marker waits.",
+        "13CB31": "Read the direction selector.",
+        "13CB39": "Clamp a low selector to 17.",
+        "13CB3B": "Double the table components.",
+        "13CB40": "Create the anchor first using index three.",
+        "13CB45": "Then request indices zero, one and two.",
+        "13CB5A": "Begin extension.",
+        "13CB5C": "Clear the capture latch."
+      }
+    },
+    {
+      "at": "13CB63",
+      "m": 8,
+      "x": 8,
+      "count": 6,
+      "role": "Cancel while opening.",
+      "notes": {
+        "13CB63": "Hide the tip.",
+        "13CB6C": "Clear request six."
+      }
+    },
+    {
+      "at": "13CB71",
+      "m": 8,
+      "x": 8,
+      "count": 13,
+      "role": "Extend the tether.",
+      "notes": {
+        "13CB71": "Integrate first.",
+        "13CB7B": "Terrain flags reverse without checking player contact.",
+        "13CB81": "No contact continues extension.",
+        "13CB85": "Mark a capture attempt before the player service.",
+        "13CB8B": "Complement the component words.",
+        "13CB90": "Begin retraction."
+      }
+    },
+    {
+      "at": "13CB93",
+      "m": 8,
+      "x": 8,
+      "count": 15,
+      "role": "Retract and place a captured player.",
+      "notes": {
+        "13CB99": "Without the latch skip player writes.",
+        "13CB9B": "Check the player column before copying tip coordinates.",
+        "13CB9E": "Nonzero indicates release.",
+        "13CBA0": "Copy integer tip position.",
+        "13CBA3": "Test and clamp the return column.",
+        "13CBA6": "Keep retracting while nonzero.",
+        "13CBB0": "Set 60 for closing.",
+        "13CBB4": "Select offset eight."
+      }
+    },
+    {
+      "at": "13CBB7",
+      "m": 8,
+      "x": 8,
+      "count": 20,
+      "role": "Close or cancel the tether.",
+      "notes": {
+        "13CBBD": "Six cancels immediately here.",
+        "13CBC1": "Wait for the marker before changing selector.",
+        "13CBCB": "Keep closing while the timer remains nonzero.",
+        "13CBCF": "Nonzero remaining count reopens.",
+        "13CBD3": "Otherwise clear the request.",
+        "13CBDB": "Restore protection."
+      }
+    },
+    {
+      "at": "13CBE7",
+      "m": 8,
+      "x": 8,
+      "count": 5,
+      "role": "Repeat opening when requested by the local count.",
+      "notes": {
+        "13CBEF": "Set offset two."
+      }
+    },
+    {
+      "at": "13CBF2",
+      "m": 8,
+      "x": 8,
+      "count": 6,
+      "role": "Cancel during closing.",
+      "notes": {
+        "13CBF2": "Hide the tip.",
+        "13CBFB": "Clear the shared request."
+      }
+    },
+    {
+      "at": "13CC00",
+      "m": 8,
+      "x": 8,
+      "count": 10,
+      "role": "Retire a roller whose owner is gone.",
+      "notes": {
+        "13CC07": "Inactive owners lead here.",
+        "13CC0E": "Active owners outside routine four continue."
+      }
+    },
+    {
+      "at": "13CC16",
+      "m": 8,
+      "x": 16,
+      "count": 5,
+      "role": "Select the roller action and submit it.",
+      "notes": {
+        "13CC1A": "Three local states."
+      }
+    },
+    {
+      "at": "13CC28",
+      "m": 8,
+      "x": 8,
+      "count": 7,
+      "role": "Run roller contact and animation.",
+      "notes": {
+        "13CC30": "Read the flood flag.",
+        "13CC38": "On completion stop both calls next update."
+      }
+    },
+    {
+      "at": "13CC3B",
+      "m": 8,
+      "x": 8,
+      "count": 9,
+      "role": "Handle a second roller transition.",
+      "notes": {
+        "13CC3D": "Wait for a nonzero byte.",
+        "13CC41": "Set damage to five.",
+        "13CC4B": "Select the empty state."
+      }
+    },
+    {
+      "at": "13CC4E",
+      "m": 8,
+      "x": 8,
+      "count": 1,
+      "role": "Idle roller.",
+      "notes": {
+        "13CC4E": "Return to the submission call."
+      }
+    },
+    {
+      "at": "13CC4F",
+      "m": 8,
+      "x": 8,
+      "count": 10,
+      "role": "Retire a dispenser whose owner is gone.",
+      "notes": {
+        "13CC56": "Inactive owner.",
+        "13CC5D": "Defeated owners fall through."
+      }
+    },
+    {
+      "at": "13CC65",
+      "m": 8,
+      "x": 16,
+      "count": 5,
+      "role": "Choose the dispenser action.",
+      "notes": {
+        "13CC69": "Three local states."
+      }
+    },
+    {
+      "at": "13CC77",
+      "m": 8,
+      "x": 8,
+      "count": 9,
+      "role": "Advance the dispenser timer even after a boundary reversal.",
+      "notes": {
+        "13CC77": "Check for reversal and possible shake.",
+        "13CC7A": "Decrement even on the newly armed 30 count.",
+        "13CC84": "Reload 30 at expiry."
+      }
+    },
+    {
+      "at": "13CC89",
+      "m": 8,
+      "x": 8,
+      "count": 2,
+      "role": "Continue motion on a nonzero count.",
+      "notes": {
+        "13CC89": "Applies even after a boundary started shaking."
+      }
+    },
+    {
+      "at": "13CC8E",
+      "m": 8,
+      "x": 8,
+      "count": 11,
+      "role": "Check the load spacing on the first shake expiry.",
+      "notes": {
+        "13CC94": "A second expiry goes straight to travel.",
+        "13CC96": "Check for a nearby or pending load.",
+        "13CC9B": "Attempt to dispense.",
+        "13CCA2": "Count the attempt even if allocation fails."
+      }
+    },
+    {
+      "at": "13CCA5",
+      "m": 8,
+      "x": 8,
+      "count": 4,
+      "role": "Reset travel.",
+      "notes": {
+        "13CCA7": "Reload 120."
+      }
+    },
+    {
+      "at": "13CCAC",
+      "m": 8,
+      "x": 8,
+      "count": 6,
+      "role": "Toggle the low bit of dispenser X.",
+      "notes": {
+        "13CCB3": "Alternate one pixel while shaking."
+      }
+    },
+    {
+      "at": "13CCB8",
+      "m": 8,
+      "x": 8,
+      "count": 1,
+      "role": "Idle dispenser.",
+      "notes": {
+        "13CCB8": "Skip motion and shake."
+      }
+    },
+    {
+      "at": "13CCB9",
+      "m": 8,
+      "x": 8,
+      "count": 3,
+      "role": "Choose a retirement phase.",
+      "notes": {
+        "13CCBB": "Offset four also serves detached parts."
+      }
+    },
+    {
+      "at": "13CCC5",
+      "m": 8,
+      "x": 8,
+      "count": 20,
+      "role": "Release encounter links.",
+      "notes": {
+        "13CCC7": "Request program thirteen.",
+        "13CCD3": "Clear the shared actor pointer.",
+        "13CCDB": "Advance phase.",
+        "13CCDF": "Seed 30 ticks.",
+        "13CCE6": "Flip the horizontal shake bit.",
+        "13CCEE": "Flip the vertical bit."
+      }
+    },
+    {
+      "at": "13CCF8",
+      "m": 8,
+      "x": 8,
+      "count": 4,
+      "role": "Delay the exit sequence.",
+      "notes": {
+        "13CCFA": "Only an already zero timer reaches the exit service."
+      }
+    },
+    {
+      "at": "13CD00",
+      "m": 8,
+      "x": 8,
+      "count": 6,
+      "role": "Advance shared defeat processing.",
+      "notes": {
+        "13CD06": "Negative status arms the last phase.",
+        "13CD0A": "Write offset four."
+      }
+    },
+    {
+      "at": "13CD0D",
+      "m": 8,
+      "x": 8,
+      "count": 7,
+      "role": "Handle intermediate defeat status.",
+      "notes": {
+        "13CD11": "Only status one stops toggling.",
+        "13CD15": "Clear the shake bit."
+      }
+    },
+    {
+      "at": "13CD1C",
+      "m": 8,
+      "x": 8,
+      "count": 7,
+      "role": "Separate core progression from child disposal.",
+      "notes": {
+        "13CD1E": "Nonzero subtype skips both writes.",
+        "13CD22": "Set the stage latch.",
+        "13CD25": "Advance fortress progress.",
+        "13CD28": "Dispose."
+      }
+    },
+    {
+      "at": "13CD2D",
+      "m": 8,
+      "x": 8,
+      "count": 1,
+      "role": "Request an actor slot.",
+      "notes": {
+        "13CD2D": "Returns Z on a free entry with a word index."
+      }
+    },
+    {
+      "at": "13CD31",
+      "m": 8,
+      "x": 16,
+      "count": 16,
+      "role": "Fill the linked actor record.",
+      "notes": {
+        "13CD31": "Exhaustion skips the restore at CD4E.",
+        "13CD3A": "Reuse ID $5A.",
+        "13CD3E": "Store Y as subtype.",
+        "13CD45": "Write twice subtype plus four.",
+        "13CD4B": "Write the caller direct page as owner."
+      }
+    },
+    {
+      "at": "13CD51",
+      "m": 8,
+      "x": 8,
+      "count": 5,
+      "role": "Gate a cargo request.",
+      "notes": {
+        "13CD55": "Intact nozzle allows a request.",
+        "13CD5B": "Broken nozzle blocks dispensing until flood completion.",
+        "13CD5D": "Ask for one of eight projectile entries."
+      }
+    },
+    {
+      "at": "13CD61",
+      "m": 8,
+      "x": 16,
+      "count": 36,
+      "role": "Publish the cargo.",
+      "notes": {
+        "13CD61": "Failure returns before changing the occupancy byte.",
+        "13CD6A": "ID $1B.",
+        "13CD82": "Parameter two.",
+        "13CD92": "Link dispenser as owner.",
+        "13CD9E": "Set bit zero.",
+        "13CDAD": "Publish the word slot address."
+      }
+    },
+    {
+      "at": "13CDCF",
+      "m": 8,
+      "x": 8,
+      "count": 1,
+      "role": "Return without a load.",
+      "notes": {
+        "13CDCF": "Used for broken nozzle and pool exhaustion."
+      }
+    },
+    {
+      "at": "13CDD0",
+      "m": 8,
+      "x": 8,
+      "count": 1,
+      "role": "Request a nozzle shot.",
+      "notes": {
+        "13CDD0": "Request a free projectile slot."
+      }
+    },
+    {
+      "at": "13CDD4",
+      "m": 8,
+      "x": 16,
+      "count": 27,
+      "role": "Populate a nozzle shot.",
+      "notes": {
+        "13CDD4": "Full pool skips the writes.",
+        "13CDDD": "ID $1B.",
+        "13CDF1": "Parameter zero.",
+        "13CDF9": "Bias nozzle X by minus eight.",
+        "13CE05": "Link the nozzle."
+      }
+    },
+    {
+      "at": "13CE11",
+      "m": 8,
+      "x": 8,
+      "count": 1,
+      "role": "Request a flood actor.",
+      "notes": {
+        "13CE11": "Request a free projectile slot."
+      }
+    },
+    {
+      "at": "13CE15",
+      "m": 8,
+      "x": 16,
+      "count": 25,
+      "role": "Populate the flood actor.",
+      "notes": {
+        "13CE15": "Exhaustion skips creation.",
+        "13CE1E": "ID $1B.",
+        "13CE36": "Parameter four.",
+        "13CE3E": "Fixed X 5813.",
+        "13CE44": "Fixed Y 1684.",
+        "13CE48": "Link the core."
+      }
+    },
+    {
+      "at": "13CE4E",
+      "m": 8,
+      "x": 8,
+      "count": 18,
+      "role": "Position a part by subtype.",
+      "notes": {
+        "13CE56": "Four bytes per record.",
+        "13CE5F": "Relative X comes from the first word.",
+        "13CE68": "Relative Y comes from the second."
+      }
+    },
+    {
+      "at": "13CE70",
+      "m": 8,
+      "x": 8,
+      "count": 8,
+      "role": "Test the dispenser column.",
+      "notes": {
+        "13CE77": "Lower threshold 40.",
+        "13CE7C": "Upper threshold 128."
+      }
+    },
+    {
+      "at": "13CE83",
+      "m": 16,
+      "x": 8,
+      "count": 6,
+      "role": "Clamp the left edge.",
+      "notes": {
+        "13CE8C": "Keep the screen page."
+      }
+    },
+    {
+      "at": "13CE90",
+      "m": 16,
+      "x": 8,
+      "count": 19,
+      "role": "Reverse the dispenser.",
+      "notes": {
+        "13CE99": "Clamp the upper edge.",
+        "13CEA1": "Negate velocity at both ends.",
+        "13CEA5": "Test spacing.",
+        "13CEB0": "Arm 30 if clear."
+      }
+    },
+    {
+      "at": "13CEB7",
+      "m": 8,
+      "x": 8,
+      "count": 7,
+      "role": "Mark a detached child for final disposal.",
+      "notes": {
+        "13CEC1": "Skip the core delay and stage cleanup."
+      }
+    },
+    {
+      "at": "13CEC4",
+      "m": 8,
+      "x": 8,
+      "count": 13,
+      "role": "Arbitrate a press request before position checks.",
+      "notes": {
+        "13CEC8": "A completed flood inhibits a new press.",
+        "13CED2": "Five and six already await cancellation.",
+        "13CEDA": "Three denotes nozzle destruction.",
+        "13CEDE": "Set the broken latch and ask for tether cancellation."
+      }
+    },
+    {
+      "at": "13CEE4",
+      "m": 8,
+      "x": 8,
+      "count": 14,
+      "role": "Check the left side of the trigger.",
+      "notes": {
+        "13CEE8": "Broken latch takes priority.",
+        "13CEEF": "Branch at player X 5840.",
+        "13CEF6": "Below 5840 fetch the tracked slot without checking the occupancy byte.",
+        "13CF00": "Compare its X with 5824."
+      }
+    },
+    {
+      "at": "13CF07",
+      "m": 16,
+      "x": 8,
+      "count": 4,
+      "role": "Check the right side of the trigger.",
+      "notes": {
+        "13CF0A": "At or right of 5840 only player Y at least 1664 qualifies."
+      }
+    },
+    {
+      "at": "13CF11",
+      "m": 16,
+      "x": 8,
+      "count": 17,
+      "role": "Resolve an eligible position.",
+      "notes": {
+        "13CF19": "Tether request one becomes six.",
+        "13CF2B": "Nozzle request two becomes five.",
+        "13CF33": "Otherwise commit request four.",
+        "13CF37": "Return one to enter warning."
+      }
+    },
+    {
+      "at": "13CF3A",
+      "m": 8,
+      "x": 8,
+      "count": 3,
+      "role": "Request tether cancellation.",
+      "notes": {
+        "13CF3C": "Publish request six."
+      }
+    },
+    {
+      "at": "13CF42",
+      "m": 8,
+      "x": 8,
+      "count": 5,
+      "role": "Request nozzle cancellation or decline a press.",
+      "notes": {
+        "13CF44": "Store five.",
+        "13CF4A": "Return zero on all declined paths."
+      }
+    },
+    {
+      "at": "13CF4D",
+      "m": 8,
+      "x": 8,
+      "count": 16,
+      "role": "Move press and background oppositely.",
+      "notes": {
+        "13CF51": "Map descent and rise to offsets zero and two.",
+        "13CF5A": "Subtract the step from the background.",
+        "13CF63": "Add it to body Y."
+      }
+    },
+    {
+      "at": "13CF6B",
+      "m": 8,
+      "x": 8,
+      "count": 14,
+      "role": "Set the effect interval.",
+      "notes": {
+        "13CF74": "Camera plus 24.",
+        "13CF7E": "Camera plus 200.",
+        "13CF87": "Pass the program from Y."
+      }
+    },
+    {
+      "at": "13CF8C",
+      "m": 8,
+      "x": 8,
+      "count": 16,
+      "role": "Use the crush receiver temporarily.",
+      "notes": {
+        "13CF91": "Damage becomes 32.",
+        "13CF98": "Use $CE89.",
+        "13CF9C": "Test contact.",
+        "13CFA1": "Restore damage.",
+        "13CFA8": "Restore $CE57."
+      }
+    },
+    {
+      "at": "13CFAD",
+      "m": 8,
+      "x": 8,
+      "count": 10,
+      "role": "Test spacing between dispenser and cargo.",
+      "notes": {
+        "13CFB1": "No occupancy allows dispensing.",
+        "13CFB5": "Bit zero forbids it.",
+        "13CFB7": "Repeating the same bit test leaves the alternate pointer branch untaken after REP.",
+        "13CFBD": "Use the first cargo slot."
+      }
+    },
+    {
+      "at": "13CFC4",
+      "m": 16,
+      "x": 16,
+      "count": 14,
+      "role": "Compare absolute separation.",
+      "notes": {
+        "13CFC4": "Alternate pointer operand exists. Its use is unconfirmed.",
+        "13CFD7": "Distances under 36 inhibit the request.",
+        "13CFDE": "Return zero."
+      }
+    },
+    {
+      "at": "13CFE1",
+      "m": 16,
+      "x": 8,
+      "count": 3,
+      "role": "Reject the request.",
+      "notes": {
+        "13CFE3": "Return one for occupied or too close."
+      }
+    },
+    {
+      "at": "13D01B",
+      "m": 8,
+      "x": 8,
+      "count": 9,
+      "role": "Reverse the tether.",
+      "notes": {
+        "13D01F": "Complement Y.",
+        "13D026": "Complement X without adding one."
+      }
+    },
+    {
+      "at": "13D02E",
+      "m": 8,
+      "x": 8,
+      "count": 12,
+      "role": "Expand a direction vector.",
+      "notes": {
+        "13D033": "Read the first component.",
+        "13D036": "Double it.",
+        "13D039": "Read the other component."
+      }
+    },
+    {
+      "at": "13D042",
+      "m": 8,
+      "x": 8,
+      "count": 10,
+      "role": "Release a carried player.",
+      "notes": {
+        "13D04A": "Check player low X against 200.",
+        "13D051": "Request release.",
+        "13D055": "Clear capture."
+      }
+    },
+    {
+      "at": "13D05A",
+      "m": 8,
+      "x": 8,
+      "count": 2,
+      "role": "Continue carrying.",
+      "notes": {
+        "13D05A": "Return zero to enable a coordinate copy."
+      }
+    },
+    {
+      "at": "13D05D",
+      "m": 8,
+      "x": 8,
+      "count": 7,
+      "role": "Copy tip position to the player.",
+      "notes": {
+        "13D061": "Integer X.",
+        "13D066": "Integer Y."
+      }
+    },
+    {
+      "at": "13D06C",
+      "m": 8,
+      "x": 8,
+      "count": 16,
+      "role": "Finish return at local column 216.",
+      "notes": {
+        "13D073": "Compare the low byte of X.",
+        "13D07F": "Snap to camera X plus 216.",
+        "13D088": "Snap to camera Y plus 43."
+      }
+    },
+    {
+      "at": "13D08F",
+      "m": 16,
+      "x": 8,
+      "count": 3,
+      "role": "Continue retraction.",
+      "notes": {
+        "13D091": "Return one to keep retracting."
+      }
+    },
+    {
+      "at": "13D094",
+      "m": 8,
+      "x": 8,
+      "count": 24,
+      "role": "Request a tether link.",
+      "notes": {
+        "13D09A": "Failure skips the link.",
+        "13D0A1": "ID $67.",
+        "13D0B6": "Compute speed by link number.",
+        "13D0C6": "Store the tip address."
+      }
+    },
+    {
+      "at": "13D0CE",
+      "m": 8,
+      "x": 16,
+      "count": 12,
+      "role": "Determine link speed.",
+      "notes": {
+        "13D0D4": "Zero selects quarter speed.",
+        "13D0D9": "One selects half.",
+        "13D0DE": "Two selects the sum.",
+        "13D0E0": "Index three is stationary."
+      }
+    },
+    {
+      "at": "13D0E9",
+      "m": 16,
+      "x": 16,
+      "count": 17,
+      "role": "Set quarter speed using directed shifts.",
+      "notes": {
+        "13D0EF": "Write the quarter-speed X component."
+      }
+    },
+    {
+      "at": "13D103",
+      "m": 16,
+      "x": 16,
+      "count": 11,
+      "role": "Set half speed using directed shifts.",
+      "notes": {
+        "13D107": "Write the half-speed X component."
+      }
+    },
+    {
+      "at": "13D116",
+      "m": 16,
+      "x": 16,
+      "count": 24,
+      "role": "Combine the separately shifted components.",
+      "notes": {
+        "13D121": "Write X.",
+        "13D135": "Write Y."
+      }
+    },
+    {
+      "at": "13D13B",
+      "m": 8,
+      "x": 8,
+      "count": 17,
+      "role": "Mark cargo during descent.",
+      "notes": {
+        "13D148": "Require local press Y at least 112.",
+        "13D14F": "Follow the first tracked slot.",
+        "13D15A": "Require cargo low X at least 200.",
+        "13D15F": "Increment the linked word."
+      }
+    },
+    {
+      "at": "13D165",
+      "m": 8,
+      "x": 8,
+      "count": 12,
+      "role": "Apply core displacement to a child.",
+      "notes": {
+        "13D167": "Load owner.",
+        "13D16D": "Subtract the reference word.",
+        "13D179": "Update child Y."
+      }
+    },
+    {
+      "at": "13D197",
+      "m": 8,
+      "x": 8,
+      "count": 1,
+      "role": "Request a nozzle attachment.",
+      "notes": {
+        "13D197": "Ask for an actor slot, with Z set for success."
+      }
+    },
+    {
+      "at": "13D19B",
+      "m": 8,
+      "x": 16,
+      "count": 23,
+      "role": "Create a pipe section.",
+      "notes": {
+        "13D1A4": "ID $68.",
+        "13D1B8": "Start in action four.",
+        "13D1BC": "Store section index.",
+        "13D1C0": "Compute position.",
+        "13D1C7": "Store the nozzle address."
+      }
+    },
+    {
+      "at": "13D1CD",
+      "m": 8,
+      "x": 16,
+      "count": 17,
+      "role": "Place a section relative to the nozzle.",
+      "notes": {
+        "13D1DA": "Add the X offset.",
+        "13D1E3": "Add the Y offset."
+      }
+    },
+    {
+      "at": "13D1EC",
+      "m": 8,
+      "x": 16,
+      "count": 1,
+      "role": "Return to attachment setup.",
+      "notes": {
+        "13D1EC": "Resume with the caller index width restored."
+      }
+    },
+    {
+      "at": "80DCB9",
+      "m": 8,
+      "x": 8,
+      "count": 4,
+      "role": "Dispatch projectile $1B.",
+      "notes": {
+        "80DCBD": "Select offset $36."
+      }
+    },
+    {
+      "at": "80F9C0",
+      "m": 8,
+      "x": 8,
+      "count": 2,
+      "role": "Enter the projectile controller.",
+      "notes": {
+        "80F9C0": "Long call to bank eight."
+      }
+    },
+    {
+      "at": "08CEFD",
+      "m": 8,
+      "x": 8,
+      "count": 3,
+      "role": "Choose the projectile lifecycle.",
+      "notes": {
+        "08CEFF": "Dispatch by even routine offset."
+      }
+    },
+    {
+      "at": "08CF0F",
+      "m": 8,
+      "x": 8,
+      "count": 11,
+      "role": "Initialize by parameter.",
+      "notes": {
+        "08CF11": "Set routine two.",
+        "08CF21": "Parameter four selects the flood initializer."
+      }
+    },
+    {
+      "at": "08CF7A",
+      "m": 8,
+      "x": 8,
+      "count": 26,
+      "role": "Start the flood.",
+      "notes": {
+        "08CF9B": "Store initial word $0138.",
+        "08CFB4": "Select active offset four."
+      }
+    },
+    {
+      "at": "08D02A",
+      "m": 8,
+      "x": 8,
+      "count": 16,
+      "role": "Verify the linked core.",
+      "notes": {
+        "08D030": "Read the room owner pointer.",
+        "08D04B": "Select by action."
+      }
+    },
+    {
+      "at": "08D04F",
+      "m": 8,
+      "x": 16,
+      "count": 5,
+      "role": "Begin projectile retirement.",
+      "notes": {
+        "08D053": "Select routine four."
+      }
+    },
+    {
+      "at": "08D1C0",
+      "m": 8,
+      "x": 8,
+      "count": 5,
+      "role": "Dispatch the flood sequence.",
+      "notes": {
+        "08D1C2": "Select one of four local phases."
+      }
+    },
+    {
+      "at": "08D1D6",
+      "m": 8,
+      "x": 8,
+      "count": 17,
+      "role": "Wait for the initial animation marker.",
+      "notes": {
+        "08D1D8": "Nonnegative waits.",
+        "08D1E2": "Seed 96.",
+        "08D1EE": "Advance to timed movement."
+      }
+    },
+    {
+      "at": "08D1FD",
+      "m": 8,
+      "x": 8,
+      "count": 10,
+      "role": "Run timed movement.",
+      "notes": {
+        "08D1FD": "Apply movement.",
+        "08D206": "Count down.",
+        "08D212": "Advance to the final marker wait."
+      }
+    },
+    {
+      "at": "08D215",
+      "m": 8,
+      "x": 8,
+      "count": 23,
+      "role": "Complete flooding.",
+      "notes": {
+        "08D217": "Wait for a negative marker.",
+        "08D21B": "Acknowledge the core.",
+        "08D22C": "Move to camera plus 128.",
+        "08D235": "Set Y to camera plus 184.",
+        "08D244": "Enter the inert local state."
+      }
+    },
+    {
+      "at": "08D247",
+      "m": 8,
+      "x": 8,
+      "count": 1,
+      "role": "Remain in the last state.",
+      "notes": {
+        "08D247": "No further marker changes here."
+      }
+    }
+  ],
+  "fields": [
+    {
+      "base": "Actor direct page",
+      "offset": "+$01",
+      "size": 1,
+      "meaning": "Routine byte. Zero initializes, two runs and four retires. Higher offsets handle reactions.",
+      "refs": [
+        "13C5FD",
+        "13C6CA",
+        "13CEB9"
+      ]
+    },
+    {
+      "base": "Actor direct page",
+      "offset": "+$02",
+      "size": 1,
+      "meaning": "Even phase during setup and active role after setup. Children begin at 4+2*subtype.",
+      "refs": [
+        "13C60F",
+        "13CD45",
+        "13C7C5",
+        "13CEBB"
+      ]
+    },
+    {
+      "base": "Actor direct page",
+      "offset": "+$03",
+      "size": 1,
+      "meaning": "Local state, an even index into the active role table.",
+      "refs": [
+        "13CC18",
+        "13CC67",
+        "13CEBD",
+        "13CF4D"
+      ]
+    },
+    {
+      "base": "Actor direct page",
+      "offset": "+$05",
+      "size": 2,
+      "meaning": "Integer X. Dispenser comparisons mask the low byte.",
+      "refs": [
+        "13C67C",
+        "13CE62",
+        "13CCB3",
+        "13CE72"
+      ]
+    },
+    {
+      "base": "Actor direct page",
+      "offset": "+$08",
+      "size": 2,
+      "meaning": "Integer Y. Children add the delta of owner Y.",
+      "refs": [
+        "13C685",
+        "13CE6B",
+        "13CF66",
+        "13D179"
+      ]
+    },
+    {
+      "base": "Actor direct page",
+      "offset": "+$0A",
+      "size": 1,
+      "meaning": "ID copied into allocated actor slots. $5A for parts, $67 for links, $68 for pipes.",
+      "refs": [
+        "13CD3A",
+        "13D0A1",
+        "13D1A4"
+      ]
+    },
+    {
+      "base": "Actor direct page",
+      "offset": "+$0B",
+      "size": 1,
+      "meaning": "Zero core, one nozzle, two tether, three roller, four dispenser.",
+      "refs": [
+        "13CD3E",
+        "13CE54",
+        "13CD1C"
+      ]
+    },
+    {
+      "base": "Actor direct page",
+      "offset": "+$1A",
+      "size": 2,
+      "meaning": "Signed horizontal velocity in units of 1/256 pixel.",
+      "refs": [
+        "13C782",
+        "13CEA1",
+        "13D029",
+        "13D037"
+      ]
+    },
+    {
+      "base": "Actor direct page",
+      "offset": "+$1C",
+      "size": 2,
+      "meaning": "Signed vertical velocity, positive up.",
+      "refs": [
+        "13C9F2",
+        "13D022",
+        "13D03D"
+      ]
+    },
+    {
+      "base": "Actor direct page",
+      "offset": "+$20",
+      "size": 2,
+      "meaning": "Current collision descriptor in bank $06. Contact pass temporarily installs the crush record.",
+      "refs": [
+        "13CF98",
+        "13CFA8"
+      ]
+    },
+    {
+      "base": "Actor direct page",
+      "offset": "+$26",
+      "size": 1,
+      "meaning": "Contact damage. Core six during ordinary contact and 32 for the crush pass.",
+      "refs": [
+        "13C65D",
+        "13CF91",
+        "13CFA1"
+      ]
+    },
+    {
+      "base": "Actor direct page",
+      "offset": "+$35",
+      "size": 1,
+      "meaning": "Tether capture latch, cleared when player is released.",
+      "refs": [
+        "13CB5C",
+        "13CB85",
+        "13D055"
+      ]
+    },
+    {
+      "base": "Actor direct page",
+      "offset": "+$39",
+      "size": 1,
+      "meaning": "Countdown reused for HP fill, warning, press intervals and part timers.",
+      "refs": [
+        "13C6A9",
+        "13CC7A",
+        "13CC84",
+        "13CC8E",
+        "13CCA0",
+        "13CCDF"
+      ]
+    },
+    {
+      "base": "Actor direct page",
+      "offset": "+$3A",
+      "size": 1,
+      "meaning": "Dispenser has already attempted its one request in the current shake cycle.",
+      "refs": [
+        "13CC86",
+        "13CC92",
+        "13CCA2"
+      ]
+    },
+    {
+      "base": "Actor direct page",
+      "offset": "+$3B",
+      "size": 1,
+      "meaning": "Retirement phase. Children can jump directly to four.",
+      "refs": [
+        "13CCB9",
+        "13CCDB",
+        "13CD0A",
+        "13CEC1"
+      ]
+    },
+    {
+      "base": "Actor direct page",
+      "offset": "+$3E",
+      "size": 2,
+      "meaning": "Owner slot address. Created using TDC and read through a word index.",
+      "refs": [
+        "13CD4B",
+        "13CC02",
+        "13CC51",
+        "13D167",
+        "13D0C6",
+        "13D1C7"
+      ]
+    },
+    {
+      "base": "WRAM bank $7F",
+      "offset": "+$CD90",
+      "size": 1,
+      "meaning": "Room request. Zero idle, one tether, two nozzle, three broken, four warning, five cancel nozzle, six cancel tether.",
+      "refs": [
+        "13C63F",
+        "13CA8F",
+        "13CECA",
+        "13CF33",
+        "13CF3C",
+        "13CF44"
+      ]
+    },
+    {
+      "base": "WRAM bank $7F",
+      "offset": "+$CD91",
+      "size": 1,
+      "meaning": "Cargo occupancy. Bit zero is set on successful allocation and prevents new loads.",
+      "refs": [
+        "13CD98",
+        "13CD9E",
+        "13CFAD",
+        "13D13B"
+      ]
+    },
+    {
+      "base": "WRAM bank $7F",
+      "offset": "+$CD92",
+      "size": 2,
+      "meaning": "First cargo slot address. Left-side trigger reads its integer X.",
+      "refs": [
+        "13CDAD",
+        "13CEF6",
+        "13CFBD",
+        "13D14F"
+      ]
+    },
+    {
+      "base": "WRAM bank $7F",
+      "offset": "+$CD96",
+      "size": 1,
+      "meaning": "Broken nozzle latch. Inhibits new cargo until the flood completes.",
+      "refs": [
+        "13CD51",
+        "13CEDE",
+        "13CEE4"
+      ]
+    },
+    {
+      "base": "WRAM bank $7F",
+      "offset": "+$CD97",
+      "size": 1,
+      "meaning": "Flood acknowledgement. Gates roller, dispenser and future presses.",
+      "refs": [
+        "13CC30",
+        "13CD57",
+        "13CEC4",
+        "08D21B"
+      ]
+    },
+    {
+      "base": "WRAM bank $7F",
+      "offset": "+$CD98",
+      "size": 2,
+      "meaning": "Core address consulted by projectile update.",
+      "refs": [
+        "13C697",
+        "08D030"
+      ]
+    },
+    {
+      "base": "Flood projectile direct page",
+      "offset": "+$34",
+      "size": 1,
+      "meaning": "Movement timer between two marker waits.",
+      "refs": [
+        "08D1E2",
+        "08D206"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "+$1F1F",
+      "size": 2,
+      "meaning": "Core address published during setup. Defeat clears both bytes.",
+      "refs": [
+        "13C694",
+        "13CCD3",
+        "13CCD6"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "+$1F36",
+      "size": 1,
+      "meaning": "Incremented during core disposal. Parts bypass this write.",
+      "refs": [
+        "13CD25"
+      ]
+    }
+  ],
+  "pointers": [
+    {
+      "at": "3CCE5F",
+      "use": "00DD8B",
+      "target": "3CF1F3",
+      "bank": "3C",
+      "width": 2,
+      "meaning": "Stage $0A stream. Final type 3 record at $3C:F5B6."
+    },
+    {
+      "at": "80FAE3",
+      "use": "80DD24",
+      "target": "80FCC9",
+      "bank": "80",
+      "width": 2,
+      "meaning": "Type 3 ID $5A, word at $FA2F plus $B4."
+    },
+    {
+      "at": "80FCCA",
+      "use": "80FCC9",
+      "target": "13C5FD",
+      "bank": "13",
+      "width": 3,
+      "meaning": "Press Disposer actor controller."
+    },
+    {
+      "at": "13C603",
+      "use": "13C5FF",
+      "target": "13C60F",
+      "bank": "13",
+      "width": 2,
+      "meaning": "Offset $00 selects setup."
+    },
+    {
+      "at": "13C605",
+      "use": "13C5FF",
+      "target": "13C7C5",
+      "bank": "13",
+      "width": 2,
+      "meaning": "Offset $02 selects active control."
+    },
+    {
+      "at": "13C607",
+      "use": "13C5FF",
+      "target": "13CCB9",
+      "bank": "13",
+      "width": 2,
+      "meaning": "Offset $04 selects retirement."
+    },
+    {
+      "at": "13C609",
+      "use": "13C5FF",
+      "target": "13C78B",
+      "bank": "13",
+      "width": 2,
+      "meaning": "Offset $06 selects reaction."
+    },
+    {
+      "at": "13C60B",
+      "use": "13C5FF",
+      "target": "13C798",
+      "bank": "13",
+      "width": 2,
+      "meaning": "Offset $08 selects force action two."
+    },
+    {
+      "at": "13C60D",
+      "use": "13C5FF",
+      "target": "13C79E",
+      "bank": "13",
+      "width": 2,
+      "meaning": "Offset $0A selects shared recovery."
+    },
+    {
+      "at": "13C615",
+      "use": "13C611",
+      "target": "13C623",
+      "bank": "13",
+      "width": 2,
+      "meaning": "Offset $00 selects core setup."
+    },
+    {
+      "at": "13C617",
+      "use": "13C611",
+      "target": "13C65B",
+      "bank": "13",
+      "width": 2,
+      "meaning": "Offset $02 selects position."
+    },
+    {
+      "at": "13C619",
+      "use": "13C611",
+      "target": "13C6AC",
+      "bank": "13",
+      "width": 2,
+      "meaning": "Offset $04 selects HP fill."
+    },
+    {
+      "at": "13C61B",
+      "use": "13C611",
+      "target": "13C6E6",
+      "bank": "13",
+      "width": 2,
+      "meaning": "Offset $06 selects nozzle setup."
+    },
+    {
+      "at": "13C61D",
+      "use": "13C611",
+      "target": "13C715",
+      "bank": "13",
+      "width": 2,
+      "meaning": "Offset $08 selects tether setup."
+    },
+    {
+      "at": "13C61F",
+      "use": "13C611",
+      "target": "13C73C",
+      "bank": "13",
+      "width": 2,
+      "meaning": "Offset $0A selects roller setup."
+    },
+    {
+      "at": "13C621",
+      "use": "13C611",
+      "target": "13C763",
+      "bank": "13",
+      "width": 2,
+      "meaning": "Offset $0C selects dispenser setup."
+    },
+    {
+      "at": "13C7CB",
+      "use": "13C7C7",
+      "target": "13C7D5",
+      "bank": "13",
+      "width": 2,
+      "meaning": "Offset $00 selects core."
+    },
+    {
+      "at": "13C7CD",
+      "use": "13C7C7",
+      "target": "13C97B",
+      "bank": "13",
+      "width": 2,
+      "meaning": "Offset $02 selects nozzle."
+    },
+    {
+      "at": "13C7CF",
+      "use": "13C7C7",
+      "target": "13CABF",
+      "bank": "13",
+      "width": 2,
+      "meaning": "Offset $04 selects tether."
+    },
+    {
+      "at": "13C7D1",
+      "use": "13C7C7",
+      "target": "13CC00",
+      "bank": "13",
+      "width": 2,
+      "meaning": "Offset $06 selects roller."
+    },
+    {
+      "at": "13C7D3",
+      "use": "13C7C7",
+      "target": "13CC4F",
+      "bank": "13",
+      "width": 2,
+      "meaning": "Offset $08 selects dispenser."
+    },
+    {
+      "at": "13C863",
+      "use": "13C7E2",
+      "target": "13C86F",
+      "bank": "13",
+      "width": 2,
+      "meaning": "Offset $00 selects idle."
+    },
+    {
+      "at": "13C865",
+      "use": "13C7E2",
+      "target": "13C8A7",
+      "bank": "13",
+      "width": 2,
+      "meaning": "Offset $02 selects warning."
+    },
+    {
+      "at": "13C867",
+      "use": "13C7E2",
+      "target": "13C8DC",
+      "bank": "13",
+      "width": 2,
+      "meaning": "Offset $04 selects descent."
+    },
+    {
+      "at": "13C869",
+      "use": "13C7E2",
+      "target": "13C92A",
+      "bank": "13",
+      "width": 2,
+      "meaning": "Offset $06 selects hold."
+    },
+    {
+      "at": "13C86B",
+      "use": "13C7E2",
+      "target": "13C937",
+      "bank": "13",
+      "width": 2,
+      "meaning": "Offset $08 selects retraction."
+    },
+    {
+      "at": "13C86D",
+      "use": "13C7E2",
+      "target": "13C967",
+      "bank": "13",
+      "width": 2,
+      "meaning": "Offset $0A selects flood wait."
+    },
+    {
+      "at": "13C9B9",
+      "use": "13C996",
+      "target": "13C9C5",
+      "bank": "13",
+      "width": 2,
+      "meaning": "Offset $00 selects nozzle idle."
+    },
+    {
+      "at": "13C9BB",
+      "use": "13C996",
+      "target": "13CA00",
+      "bank": "13",
+      "width": 2,
+      "meaning": "Offset $02 selects outward."
+    },
+    {
+      "at": "13C9BD",
+      "use": "13C996",
+      "target": "13CA25",
+      "bank": "13",
+      "width": 2,
+      "meaning": "Offset $04 selects inward."
+    },
+    {
+      "at": "13C9BF",
+      "use": "13C996",
+      "target": "13CA35",
+      "bank": "13",
+      "width": 2,
+      "meaning": "Offset $06 selects between shots."
+    },
+    {
+      "at": "13C9C1",
+      "use": "13C996",
+      "target": "13CA7C",
+      "bank": "13",
+      "width": 2,
+      "meaning": "Offset $08 selects cooldown."
+    },
+    {
+      "at": "13C9C3",
+      "use": "13C996",
+      "target": "13CA89",
+      "bank": "13",
+      "width": 2,
+      "meaning": "Offset $0A selects destruction."
+    },
+    {
+      "at": "13CAEC",
+      "use": "13CAD3",
+      "target": "13CAF6",
+      "bank": "13",
+      "width": 2,
+      "meaning": "Offset $00 selects hidden."
+    },
+    {
+      "at": "13CAEE",
+      "use": "13CAD3",
+      "target": "13CB1F",
+      "bank": "13",
+      "width": 2,
+      "meaning": "Offset $02 selects opening."
+    },
+    {
+      "at": "13CAF0",
+      "use": "13CAD3",
+      "target": "13CB71",
+      "bank": "13",
+      "width": 2,
+      "meaning": "Offset $04 selects extension."
+    },
+    {
+      "at": "13CAF2",
+      "use": "13CAD3",
+      "target": "13CB93",
+      "bank": "13",
+      "width": 2,
+      "meaning": "Offset $06 selects return."
+    },
+    {
+      "at": "13CAF4",
+      "use": "13CAD3",
+      "target": "13CBB7",
+      "bank": "13",
+      "width": 2,
+      "meaning": "Offset $08 selects closing."
+    },
+    {
+      "at": "13CC22",
+      "use": "13CC1A",
+      "target": "13CC28",
+      "bank": "13",
+      "width": 2,
+      "meaning": "Offset $00 selects roller."
+    },
+    {
+      "at": "13CC24",
+      "use": "13CC1A",
+      "target": "13CC3B",
+      "bank": "13",
+      "width": 2,
+      "meaning": "Offset $02 selects roller transition."
+    },
+    {
+      "at": "13CC26",
+      "use": "13CC1A",
+      "target": "13CC4E",
+      "bank": "13",
+      "width": 2,
+      "meaning": "Offset $04 selects idle."
+    },
+    {
+      "at": "13CC71",
+      "use": "13CC69",
+      "target": "13CC77",
+      "bank": "13",
+      "width": 2,
+      "meaning": "Offset $00 selects travel."
+    },
+    {
+      "at": "13CC73",
+      "use": "13CC69",
+      "target": "13CC8E",
+      "bank": "13",
+      "width": 2,
+      "meaning": "Offset $02 selects shake."
+    },
+    {
+      "at": "13CC75",
+      "use": "13CC69",
+      "target": "13CCB8",
+      "bank": "13",
+      "width": 2,
+      "meaning": "Offset $04 selects idle."
+    },
+    {
+      "at": "13CCBF",
+      "use": "13CCBB",
+      "target": "13CCC5",
+      "bank": "13",
+      "width": 2,
+      "meaning": "Offset $00 selects initial retirement."
+    },
+    {
+      "at": "13CCC1",
+      "use": "13CCBB",
+      "target": "13CCF8",
+      "bank": "13",
+      "width": 2,
+      "meaning": "Offset $02 selects delayed exit."
+    },
+    {
+      "at": "13CCC3",
+      "use": "13CCBB",
+      "target": "13CD1C",
+      "bank": "13",
+      "width": 2,
+      "meaning": "Offset $04 selects final cleanup."
+    },
+    {
+      "at": "80F90E",
+      "use": "80DCBD",
+      "target": "80F9C0",
+      "bank": "80",
+      "width": 2,
+      "meaning": "Projectile ID $1B bridge."
+    },
+    {
+      "at": "80F9C1",
+      "use": "80F9C0",
+      "target": "08CEFD",
+      "bank": "08",
+      "width": 3,
+      "meaning": "Projectile family used by all three requests."
+    },
+    {
+      "at": "08CF03",
+      "use": "08CEFF",
+      "target": "08CF0F",
+      "bank": "08",
+      "width": 2,
+      "meaning": "Offset $00 selects projectile setup."
+    },
+    {
+      "at": "08CF05",
+      "use": "08CEFF",
+      "target": "08D02A",
+      "bank": "08",
+      "width": 2,
+      "meaning": "Offset $02 selects projectile update."
+    },
+    {
+      "at": "08CF29",
+      "use": "08CF21",
+      "target": "08CF7A",
+      "bank": "08",
+      "width": 2,
+      "meaning": "Projectile parameter four at $CF25+4 initializes flooding."
+    },
+    {
+      "at": "08D05C",
+      "use": "08D04B",
+      "target": "08D1C0",
+      "bank": "08",
+      "width": 2,
+      "meaning": "Action four at $D058+4 updates flooding."
+    },
+    {
+      "at": "08D1CE",
+      "use": "08D1C2",
+      "target": "08D1D6",
+      "bank": "08",
+      "width": 2,
+      "meaning": "Offset $00 selects first marker."
+    },
+    {
+      "at": "08D1D0",
+      "use": "08D1C2",
+      "target": "08D1FD",
+      "bank": "08",
+      "width": 2,
+      "meaning": "Offset $02 selects movement."
+    },
+    {
+      "at": "08D1D2",
+      "use": "08D1C2",
+      "target": "08D215",
+      "bank": "08",
+      "width": 2,
+      "meaning": "Offset $04 selects final marker."
+    },
+    {
+      "at": "08D1D4",
+      "use": "08D1C2",
+      "target": "08D247",
+      "bank": "08",
+      "width": 2,
+      "meaning": "Offset $06 selects inert."
+    },
+    {
+      "at": "13CE60",
+      "use": "13CE5F",
+      "target": "06CE9D",
+      "bank": "06",
+      "width": 2,
+      "meaning": "DB-relative camera offsets, five pairs of words. Core reference (208,64), nozzle (162,57), tether (221,43), roller (248,168), dispenser (136,8)."
+    },
+    {
+      "at": "13CF5B",
+      "use": "13CF5A",
+      "target": "06CEB1",
+      "bank": "06",
+      "width": 2,
+      "meaning": "DB-relative word steps, +4 descending and -1 rising."
+    },
+    {
+      "at": "13D1DB",
+      "use": "13D1DA",
+      "target": "06CEB5",
+      "bank": "06",
+      "width": 2,
+      "meaning": "Three relative word pairs (14,-1), (21,-1), (28,-1)."
+    },
+    {
+      "at": "13CD2E",
+      "use": "13CD2D",
+      "target": "02D8A7",
+      "bank": "02",
+      "width": 3,
+      "meaning": "Scan 15 actor entries at $0D18 through $1098 in $40-byte strides. X holds the slot address. Z is set for success."
+    },
+    {
+      "at": "13CD5E",
+      "use": "13CD5D",
+      "target": "02D8DE",
+      "bank": "02",
+      "width": 3,
+      "meaning": "Projectile allocator returns a word index and clears Z on exhaustion."
+    },
+    {
+      "at": "13C62C",
+      "use": "13C62B",
+      "target": "02E15C",
+      "bank": "02",
+      "width": 3,
+      "meaning": "Load common defaults. The five-byte record for $5A starts at $06:E44B."
+    }
+  ],
+  "gaps": [
+    "PressDisposerControl.Advance allows cargo to satisfy its OR condition even when player X is at least 208 and player Y is below 128. The native code only reads the cargo pointer on the X-below-208 branch. At local (208,127) and cargo X=192 with no pending action, the C# expression starts warning and the native position test fails. This is a branch comparison, not evidence that this tuple occurs in a live encounter.",
+    "The native idle timer stops whenever the request byte is nonzero. The C# Waiting branch decrements its timer while still waiting. A native request of three writes the broken latch and requests six first. The C# switch can move directly from three to warning. Actual relative child scheduling has not been measured.",
+    "Native tether reversal complements each signed velocity word without adding one. For example -512 becomes +511 subpixels per update. The C# control negates the vector exactly. Native link slots receive their own rounded velocities while PressDisposerPart interpolates the current displacement.",
+    "PressDisposer.OnThink calls FinishFlood when no flood shot can be created. The native caller enters its completion wait without testing the allocation result. No substitute completion store was found on that failure path. Whether the pool can be full at that moment is unresolved.",
+    "Successful body and attachment allocations restore byte indexes. The allocator returns word X on exhaustion and some failure exits bypass the local SEP. Immediate-width decoding at subsequent calls follows the successful path. Failure scheduling, actual player input, camera admission and full encounter parity are untested. Static source and ROM review only."
+  ]
+}

@@ -1,0 +1,1093 @@
+{
+  "id": "x1-actor-04",
+  "game": "X1",
+  "title": "Flammingle head, flame feedback and crossed death offsets",
+  "summary": "The X1 USA 1.0 image (SHA-1 449A00631208FBCC8D58209E66D0D488674B7FB1) links type 3 ID $04 to $81:C02A. The local Flammingle source receipt independently pairs this entry with projectile $03 at $81:AB24. The body waits 120 countdown decrements, tests overlap and spawns a flame on an animation flag. Child feedback can replace the wait with two reaction cycles. A static difference affects the secondary death positions. Let i and j be the low two bits of the first and second offset draws. The native requests use (x+dx[i], y-dy[j]) and (x+dx[j], y+dy[i]). The pushes and pulls exchange the two indices. For the existing test origin (100,100) and draws 2,3 the first request is (92,76), the second (96,120). X1FlammingleControl.DeathEffects and its test expect (92,124) for the second. Twelve of the sixteen ordered index pairs differ. These are requested integer positions before any effect allocation failure. All 17 packaged placements have ID $04, subtype zero. With stages in hex and tuples (row,x,y) in decimal, stage $03 has (16,1158,636), (27,1904,667), (32,2136,667), (39,2383,588). Stage $06 has (26,1703,604), (27,1872,636), (29,2303,620), (32,2652,604), (37,2959,636). Stage $08 has (44,3341,603), (49,3538,667), (50,3704,731), (53,3991,891). Stage $0A has (3,360,1676), (7,944,1628), (13,1225,1676), (21,1445,1372). Flags are $04 except for row 37 in stage $06, which has zero. These rows do not prove activation.",
+  "sources": [
+    "EnemyExtractor/RomImage.cs",
+    "docs/enemies/native/flammingle-controller.md",
+    "docs/enemies/native/flammingle-source.json",
+    "tools/parity/extract_x1_flammingle_source.py",
+    "XSharpShared/Engine/Enemies/X1/X1FlammingleControl.cs",
+    "XSharp/Engine/Entities/Enemies/Flammingle/Flammingle.cs",
+    "XSharp.Tests/X1FlammingleControlTests.cs",
+    "XSharp.LevelSandbox/Assets/Levels/X1/03.xlevel",
+    "XSharp.LevelSandbox/Assets/Levels/X1/06.xlevel",
+    "XSharp.LevelSandbox/Assets/Levels/X1/08.xlevel",
+    "XSharp.LevelSandbox/Assets/Levels/X1/10.xlevel"
+  ],
+  "blocks": [
+    {
+      "at": "80D500",
+      "count": 14,
+      "m": 8,
+      "x": 8,
+      "role": "Visit the ordinary enemy pool in increasing direct-page order.",
+      "notes": {
+        "80D502": "Start with $0E68.",
+        "80D506": "Set byte A and indexes for the activity check and call.",
+        "80D50A": "Skip inactive records.",
+        "80D50C": "The ordinary wrapper snapshots coordinates before entering $D550.",
+        "80D512": "Use a $40-byte stride.",
+        "80D518": "Fifteen records end immediately before $1228."
+      }
+    },
+    {
+      "at": "80D550",
+      "count": 7,
+      "m": 8,
+      "x": 8,
+      "role": "Dispatch a type 3 actor by its doubled ID.",
+      "notes": {
+        "80D554": "Clear the high display flag.",
+        "80D556": "Load the actor ID from this record.",
+        "80D558": "ID $04 produces byte offset eight.",
+        "80D55A": "The two-byte entry at $80:F8FB points into program bank $80."
+      }
+    },
+    {
+      "at": "80F9DB",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Type 3 ID $04 bridge.",
+      "notes": {
+        "80F9DB": "Enter bank $81 with the body slot in D and byte registers.",
+        "80F9DF": "Return to the pool wrapper."
+      }
+    },
+    {
+      "at": "81C02A",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Choose body initialization, active processing or destruction.",
+      "notes": {
+        "81C02A": "Read an even byte offset, not a word index.",
+        "81C02C": "Select one of three program-bank words at $81:C030.",
+        "81C02F": "The destruction path returns X16. This RTL needs no index operand."
+      }
+    },
+    {
+      "at": "81C036",
+      "count": 15,
+      "m": 8,
+      "x": 8,
+      "role": "Initialize a stationary body.",
+      "notes": {
+        "81C036": "Shared setup assigns main state $02 and the default damage class.",
+        "81C03C": "Set eight HP.",
+        "81C040": "Set contact value three.",
+        "81C044": "Set display selector $02.",
+        "81C048": "Clear pending child feedback.",
+        "81C04E": "Use the runtime attribute byte at $7F:8302.",
+        "81C054": "Only A was widened. STX clears one facing byte at +$33.",
+        "81C056": "Call the common visibility routine. It narrows A before returning."
+      }
+    },
+    {
+      "at": "81C05A",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "Start the idle program without advancing it.",
+      "notes": {
+        "81C05E": "Select program one and return. The idle substate sets its delay on a later call."
+      }
+    },
+    {
+      "at": "81C063",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Run the behavior before constructing contact boxes.",
+      "notes": {
+        "81C065": "Raw offsets $00, $02, $04 and $06 select four word entries. Some idle paths return X16."
+      }
+    },
+    {
+      "at": "81C068",
+      "count": 18,
+      "m": 8,
+      "x": 8,
+      "role": "Refresh display and test the pose-dependent head.",
+      "notes": {
+        "81C068": "X8 is shown. The idle countdown and feedback paths can arrive X16. The code up to the contact call has no index-dependent operands.",
+        "81C070": "Restore the runtime attribute byte.",
+        "81C078": "Retain the low six bits and merge the stored facing mask.",
+        "81C07E": "Read only the low six flag bits despite the word load.",
+        "81C083": "Descriptor address is $C559+2*(flags AND $3F). The nine recorded four-byte head boxes correspond to even values 0..16.",
+        "81C086": "Install the moving descriptor in +$20.",
+        "81C08A": "Check player or vehicle contact for this head pose.",
+        "81C08E": "Clear the exclusion byte before scanning for projectile hits.",
+        "81C090": "First projectile scan uses the moving descriptor."
+      }
+    },
+    {
+      "at": "81C094",
+      "count": 24,
+      "m": 8,
+      "x": 8,
+      "role": "Resolve head and base hits separately, then defer destruction.",
+      "notes": {
+        "81C094": "Z set skips the head response.",
+        "81C098": "Remove attribute bits $0E on a hit.",
+        "81C09A": "Store $0E in +$30. The second projectile scan checks this byte before looking for overlaps.",
+        "81C0A0": "A surviving head hit still proceeds to the base descriptor.",
+        "81C0A4": "Zero effective HP requests state $04 on a later dispatch.",
+        "81C0AB": "Install the fixed $C555 descriptor regardless of the first result.",
+        "81C0AF": "Check weapons again. A nonzero +$30 blocks a second hit in the common scan.",
+        "81C0B3": "A zero result reaches the base contact call.",
+        "81C0BD": "Keep the active state for nonzero effective HP.",
+        "81C0C1": "Otherwise request death on the next main dispatch.",
+        "81C0C3": "Test player or vehicle contact at the base."
+      }
+    },
+    {
+      "at": "81C0D0",
+      "count": 8,
+      "m": 8,
+      "x": 8,
+      "role": "Start the idle wait.",
+      "notes": {
+        "81C0D2": "An existing idle state bypasses setup.",
+        "81C0D8": "Store $78 (120). The first decrement comes on another call.",
+        "81C0DC": "Select program one again on idle entry."
+      }
+    },
+    {
+      "at": "81C0E1",
+      "count": 8,
+      "m": 8,
+      "x": 8,
+      "role": "An unconditional branch bypasses the local turn request.",
+      "notes": {
+        "81C0E5": "X16 receives integer player X.",
+        "81C0EA": "Prepare zero for a player on the left or $40 otherwise.",
+        "81C0EE": "Compare that candidate to the stored facing.",
+        "81C0F0": "BRA ignores the comparison and always skips $C0F2..$C0F8. X stays 16-bit."
+      }
+    },
+    {
+      "at": "81C0F2",
+      "count": 4,
+      "m": 8,
+      "x": 16,
+      "role": "Skipped code that would select turning.",
+      "notes": {
+        "81C0F4": "Would select phase $04 and reset its entry marker. Not reached from the preceding BRA."
+      }
+    },
+    {
+      "at": "81C0F9",
+      "count": 9,
+      "m": 8,
+      "x": 16,
+      "role": "Pending feedback interrupts a nonzero wait only.",
+      "notes": {
+        "81C0FB": "At zero go directly to the overlap test, leaving any feedback untouched.",
+        "81C0FF": "Without feedback decrement the delay.",
+        "81C101": "Collapse all pending feedback to one reaction.",
+        "81C105": "Request phase $06 without decrementing the timer.",
+        "81C109": "Return with X16 and no animation advance on this path."
+      }
+    },
+    {
+      "at": "81C10A",
+      "count": 2,
+      "m": 8,
+      "x": 16,
+      "role": "Decrement the delay before advancing animation.",
+      "notes": {
+        "81C10C": "Jump past the X8 restoration. Even the decrement to zero does not test overlap on this visit."
+      }
+    },
+    {
+      "at": "81C10E",
+      "count": 13,
+      "m": 8,
+      "x": 16,
+      "role": "Temporarily replace the contact descriptor with the activation region.",
+      "notes": {
+        "81C110": "Save the old pointer as a word.",
+        "81C114": "Use $86:C551. The signed center is (-51,-12), with half extents 46 and 40 pixels before facing reflection.",
+        "81C119": "Compare the descriptor with player $0BA8 using X16.",
+        "81C11D": "Carry clear leaves idle active.",
+        "81C121": "Overlap requests attack phase $02.",
+        "81C126": "Restore the previous descriptor on either outcome.",
+        "81C128": "Only this route restores X8 before the advance."
+      }
+    },
+    {
+      "at": "81C12A",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Advance after the countdown or activation test.",
+      "notes": {
+        "81C12A": "Overlap path enters X8. Countdown path enters X16. The advance routine saves and restores status around its byte work."
+      }
+    },
+    {
+      "at": "81C12F",
+      "count": 6,
+      "m": 8,
+      "x": 8,
+      "role": "Start the attack program.",
+      "notes": {
+        "81C131": "Skip entry setup on subsequent updates.",
+        "81C137": "Select program two. The emission test begins on later visits."
+      }
+    },
+    {
+      "at": "81C13C",
+      "count": 9,
+      "m": 8,
+      "x": 8,
+      "role": "Test the previous frame flags before advancing.",
+      "notes": {
+        "81C13E": "Bit six clear suppresses emission.",
+        "81C140": "Attempt to allocate one projectile, even when bit seven is also set.",
+        "81C145": "Only bit seven ends the attack.",
+        "81C149": "Reset both phase bytes to idle.",
+        "81C14B": "Advance after the emission and end tests."
+      }
+    },
+    {
+      "at": "81C150",
+      "count": 6,
+      "m": 8,
+      "x": 8,
+      "role": "Turning is a distinct addressable phase.",
+      "notes": {
+        "81C152": "Active turn updates skip initialization.",
+        "81C158": "Select program three."
+      }
+    },
+    {
+      "at": "81C15D",
+      "count": 9,
+      "m": 8,
+      "x": 8,
+      "role": "Finish the turn on bit seven.",
+      "notes": {
+        "81C15F": "Wait for the program's end flag.",
+        "81C165": "Toggle bit six in the persistent facing mask.",
+        "81C169": "Return both phase bytes to zero.",
+        "81C16B": "Advance after the test."
+      }
+    },
+    {
+      "at": "81C170",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Reaction subdispatch.",
+      "notes": {
+        "81C172": "Three program-bank words indexed by +$03 at byte offsets 0, 2 and 4."
+      }
+    },
+    {
+      "at": "81C17B",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "Start the first feedback cycle.",
+      "notes": {
+        "81C17D": "The same A=$02 selects the next substate and program two.",
+        "81C17F": "This phase never calls the projectile helper."
+      }
+    },
+    {
+      "at": "81C184",
+      "count": 8,
+      "m": 8,
+      "x": 8,
+      "role": "Restart program two when its first cycle ends.",
+      "notes": {
+        "81C186": "Without bit seven, advance the current cycle.",
+        "81C18A": "Move to reaction substate $04.",
+        "81C18E": "Restart selector two.",
+        "81C192": "Advance even on the restart visit."
+      }
+    },
+    {
+      "at": "81C197",
+      "count": 6,
+      "m": 8,
+      "x": 8,
+      "role": "Finish the second reaction cycle.",
+      "notes": {
+        "81C199": "Wait for bit seven.",
+        "81C19D": "Return to idle without emitting on bit six.",
+        "81C19F": "Advance before the common contact checks."
+      }
+    },
+    {
+      "at": "81C1A4",
+      "count": 37,
+      "m": 8,
+      "x": 8,
+      "role": "Exchange the two random indices between the upper and lower effect requests.",
+      "notes": {
+        "81C1A6": "Request drop row zero before drawing either offset.",
+        "81C1AA": "Request the main effect at the body origin.",
+        "81C1AE": "Set M16 and clear carry while retaining X8.",
+        "81C1B0": "First offset draw. The random helper preserves caller status.",
+        "81C1B8": "X=2*i for i equal to the low two bits of this draw.",
+        "81C1B9": "Second offset draw. No further offset draws follow.",
+        "81C1C1": "Y=2*j. The preceding shift of 0..3 also clears carry for the first ADC.",
+        "81C1C4": "Upper X adds dx[i] to the body integer X.",
+        "81C1CD": "Upper Y subtracts dy[j] from the integer Y.",
+        "81C1D6": "Write the two-byte effect parameters to scratch.",
+        "81C1D9": "Push the first byte index X=2*i.",
+        "81C1DA": "Push Y=2*j on top of the saved X.",
+        "81C1DB": "The effect helper restores the caller's M16/X8, including on exhaustion.",
+        "81C1DF": "PLX takes the last byte pushed, so X becomes 2*j.",
+        "81C1E0": "PLY takes the original X, so Y becomes 2*i.",
+        "81C1E4": "The lower X therefore adds dx[j].",
+        "81C1ED": "The lower Y adds dy[i].",
+        "81C1F3": "Request the second effect with the swapped indices. Success depends on the separate effect pool.",
+        "81C1F9": "Clear the body and its optional placement link. The cleanup helper leaves X16."
+      }
+    },
+    {
+      "at": "81C1FD",
+      "count": 2,
+      "m": 8,
+      "x": 16,
+      "role": "Finish the body after cleanup.",
+      "notes": {
+        "81C1FD": "Clear the projectile exclusion byte even after the linked slot cleanup."
+      }
+    },
+    {
+      "at": "84A462",
+      "count": 5,
+      "m": 16,
+      "x": 8,
+      "role": "Verify the saved widths at the effect helper boundary.",
+      "notes": {
+        "84A462": "Push the caller status before changing either width.",
+        "84A467": "Seek one $20-byte record in the separate pool from $1928 to below $1D08.",
+        "84A46B": "A full pool branches to the same PLP at $A4A9. The caller still swaps its saved index bytes."
+      }
+    },
+    {
+      "at": "84A49B",
+      "count": 6,
+      "m": 8,
+      "x": 16,
+      "role": "Copy the two scratch coordinates on a successful effect allocation.",
+      "notes": {
+        "84A4A0": "Copy the requested integer X into the new effect.",
+        "84A4A6": "Copy the requested integer Y.",
+        "84A4A9": "Restore caller status on both paths. Success enters M16/X16 and failure M8/X16. Both secondary callers saved M16/X8."
+      }
+    },
+    {
+      "at": "84A4AA",
+      "count": 1,
+      "m": 16,
+      "x": 8,
+      "role": "Return to the offset caller.",
+      "notes": {
+        "84A4AA": "RTL has no width-dependent operands. M16/X8 shown for the two secondary calls."
+      }
+    },
+    {
+      "at": "81C200",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Attempt an enemy projectile allocation.",
+      "notes": {
+        "81C200": "$82:8358 searches $1428..$15E8 in $40-byte steps and returns M8/X16 with Z set on success."
+      }
+    },
+    {
+      "at": "81C204",
+      "count": 26,
+      "m": 8,
+      "x": 16,
+      "role": "Initialize a flame and preserve a raw back-reference.",
+      "notes": {
+        "81C204": "Z clear skips all projectile writes. Both paths restore X8.",
+        "81C206": "Activate a zero slot without touching the stored position fractions.",
+        "81C20B": "Set projectile ID $03, distinct from the main enemy directory.",
+        "81C210": "Copy the parent resource byte.",
+        "81C21B": "Merge the parent's high attribute nibble with the runtime default.",
+        "81C21E": "Widen A and clear carry before constructing the launch origin.",
+        "81C223": "BIT at +$10 in word mode gets V from bit six of +$11.",
+        "81C225": "Keep +16 pixels for right or replace with -16 for left.",
+        "81C22C": "Store integer X only.",
+        "81C235": "Store body Y minus 16 pixels.",
+        "81C238": "TDC reads the full parent slot address.",
+        "81C239": "Store that address at projectile +$3A without a generation tag.",
+        "81C23E": "Return the indexes to byte width."
+      }
+    },
+    {
+      "at": "80D4F3",
+      "count": 7,
+      "m": 8,
+      "x": 8,
+      "role": "Dispatch enemy projectiles separately from bodies.",
+      "notes": {
+        "80D4F7": "Clear the previous high display flag.",
+        "80D4FB": "Double projectile ID $03 to offset six.",
+        "80D4FD": "The program-bank directory begins at $F793. Its entry $F799 is the flame bridge."
+      }
+    },
+    {
+      "at": "80F803",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Projectile $03 bridge.",
+      "notes": {
+        "80F803": "Enter the companion handler in bank $81 with a projectile direct page."
+      }
+    },
+    {
+      "at": "81AB24",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Run the flame's own main state.",
+      "notes": {
+        "81AB26": "Offsets $00, $02 and $04 select the three near handlers."
+      }
+    },
+    {
+      "at": "81AB30",
+      "count": 21,
+      "m": 8,
+      "x": 8,
+      "role": "Initialize a damageable flame.",
+      "notes": {
+        "81AB32": "Enter active state $02.",
+        "81AB36": "Set four HP.",
+        "81AB3A": "Set contact value two.",
+        "81AB3E": "Select damage class three.",
+        "81AB42": "Save starting attributes for later updates.",
+        "81AB4B": "Install the projectile descriptor at $86:C06E using X16.",
+        "81AB4F": "Check visibility before starting the program.",
+        "81AB59": "Initialize selector zero without moving the projectile."
+      }
+    },
+    {
+      "at": "81AB5E",
+      "count": 19,
+      "m": 8,
+      "x": 8,
+      "role": "Run movement before testing horizontal separation.",
+      "notes": {
+        "81AB60": "Restore saved attributes each active visit.",
+        "81AB64": "Substate zero selects aim and motion. Substate two reuses the velocity.",
+        "81AB69": "Read the parent's absolute address.",
+        "81AB6F": "Subtract integer projectile X from current parent X.",
+        "81AB71": "Interpret the wrapped word as signed and take its magnitude.",
+        "81AB77": "Compare against $0120 (288 pixels).",
+        "81AB7C": "Strictly below 288 continues to contact tests.",
+        "81AB80": "Greater or equal schedules retirement without feedback.",
+        "81AB84": "Return before any contact call at this distance."
+      }
+    },
+    {
+      "at": "81AB85",
+      "count": 11,
+      "m": 8,
+      "x": 8,
+      "role": "Accepted player contact notifies the owner and retires the shot.",
+      "notes": {
+        "81AB85": "Refresh display state.",
+        "81AB89": "Check the target contact.",
+        "81AB8D": "Zero result tries projectile damage instead.",
+        "81AB91": "Use the stored parent address without checking what now occupies that record.",
+        "81AB93": "Increment the parent's feedback byte in M8, wrapping at 256.",
+        "81AB9A": "Schedule cleanup on the next projectile dispatch."
+      }
+    },
+    {
+      "at": "81AB9F",
+      "count": 5,
+      "m": 8,
+      "x": 8,
+      "role": "Differentiate a fatal incoming hit from a surviving one.",
+      "notes": {
+        "81AB9F": "Read the weapon response.",
+        "81ABA3": "A zero result returns unchanged.",
+        "81ABA5": "A nonzero positive result changes attributes only.",
+        "81ABA7": "A negative result requests the death effect.",
+        "81ABAB": "Share the same parent notification and retirement branch as accepted contact."
+      }
+    },
+    {
+      "at": "81ABAD",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "A surviving hit does not notify the owner.",
+      "notes": {
+        "81ABAF": "Clear the indicated attribute mask and keep moving."
+      }
+    },
+    {
+      "at": "81ABB6",
+      "count": 21,
+      "m": 8,
+      "x": 8,
+      "role": "Choose velocity only once.",
+      "notes": {
+        "81ABB8": "Set +$02 to two before aiming.",
+        "81ABBA": "Compute the player-relative 32-sector angle. The helper reads the player integer origin.",
+        "81ABC5": "The right-facing half adds $20 to the raw angle.",
+        "81ABCE": "Read $86:C072..C0B1. The two halves restrict angles to $16..$1A and $06..$0A respectively.",
+        "81ABD3": "Multiply the selected sector by four to index a pair of signed little-endian words.",
+        "81ABD9": "Store horizontal speed. The outer sectors have magnitude 472 and the central sector 512 subpixels per update.",
+        "81ABDE": "Store positive-up vertical speed. Magnitudes are 0, 99 or 195 subpixels per update.",
+        "81ABE0": "Fall through to the same motion step used by later updates."
+      }
+    },
+    {
+      "at": "81ABE2",
+      "count": 8,
+      "m": 8,
+      "x": 8,
+      "role": "Move, test the wide camera window and advance animation.",
+      "notes": {
+        "81ABE2": "Integrate both axes at the chosen constant velocity.",
+        "81ABE6": "Carry set means outside the 64-pixel camera margin.",
+        "81ABEA": "Inside the margin, skip retirement.",
+        "81ABEE": "Schedule cleanup instead of immediately clearing the slot.",
+        "81ABF2": "Advance before the parent's distance check, even when removal was requested."
+      }
+    },
+    {
+      "at": "81ABF7",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Retire the projectile on its next main dispatch.",
+      "notes": {
+        "81ABF7": "The projectile cleanup clears words +$00, +$02, +$0E and +$2C. It does not notify the parent."
+      }
+    }
+  ],
+  "fields": [
+    {
+      "base": "Body D=$0E68+$40*i, 0<=i<15",
+      "offset": "+$01",
+      "size": 1,
+      "meaning": "Main state offset, $00 initialization, $02 active, $04 destruction.",
+      "refs": [
+        "81C02A",
+        "81C0A4",
+        "81C0C1"
+      ]
+    },
+    {
+      "base": "Body D=$0E68+$40*i, 0<=i<15",
+      "offset": "+$02",
+      "size": 1,
+      "meaning": "Active phase offset, $00 idle, $02 attack, $04 turn, $06 feedback.",
+      "refs": [
+        "81C063",
+        "81C0F4",
+        "81C105",
+        "81C121"
+      ]
+    },
+    {
+      "base": "Body D=$0E68+$40*i, 0<=i<15",
+      "offset": "+$03",
+      "size": 1,
+      "meaning": "Entry marker, also an even substate offset 0, 2 or 4 during feedback.",
+      "refs": [
+        "81C0D0",
+        "81C170",
+        "81C17D",
+        "81C18A"
+      ]
+    },
+    {
+      "base": "Body D=$0E68+$40*i, 0<=i<15",
+      "offset": "+$0F",
+      "size": 1,
+      "meaning": "Frame flags. Bits 0..5 select a head descriptor via a doubled offset, bit six requests emission in the attack phase and bit seven marks the end.",
+      "refs": [
+        "81C07C",
+        "81C13C",
+        "81C143",
+        "81C184"
+      ]
+    },
+    {
+      "base": "Body D=$0E68+$40*i, 0<=i<15",
+      "offset": "+$11",
+      "size": 1,
+      "meaning": "Body attributes. Bit six supplies facing through a 16-bit BIT starting one byte earlier.",
+      "refs": [
+        "81C078",
+        "81C223"
+      ]
+    },
+    {
+      "base": "Body D=$0E68+$40*i, 0<=i<15",
+      "offset": "+$20",
+      "size": 2,
+      "meaning": "Current descriptor low word. Temporarily $C551 for activation, pose-dependent for the head, then $C555 for the base.",
+      "refs": [
+        "81C086",
+        "81C0AB",
+        "81C114",
+        "81C126"
+      ]
+    },
+    {
+      "base": "Body D=$0E68+$40*i, 0<=i<15",
+      "offset": "+$26",
+      "size": 1,
+      "meaning": "Contact value three.",
+      "refs": [
+        "81C040"
+      ]
+    },
+    {
+      "base": "Body D=$0E68+$40*i, 0<=i<15",
+      "offset": "+$27",
+      "size": 1,
+      "meaning": "Eight initial HP. Both damage paths mask to seven bits before deciding on death.",
+      "refs": [
+        "81C03C",
+        "81C09C",
+        "81C0B9"
+      ]
+    },
+    {
+      "base": "Body D=$0E68+$40*i, 0<=i<15",
+      "offset": "+$30",
+      "size": 1,
+      "meaning": "Projectile scan exclusion. Cleared before head hits and set to $0E if the first scan reported a hit.",
+      "refs": [
+        "81C08E",
+        "81C09A",
+        "81C1FD"
+      ]
+    },
+    {
+      "base": "Body D=$0E68+$40*i, 0<=i<15",
+      "offset": "+$33",
+      "size": 1,
+      "meaning": "Facing mask. Zero initially, toggled by $40 when a turn finishes.",
+      "refs": [
+        "81C054",
+        "81C076",
+        "81C165"
+      ]
+    },
+    {
+      "base": "Body D=$0E68+$40*i, 0<=i<15",
+      "offset": "+$34",
+      "size": 1,
+      "meaning": "Countdown in eligible idle updates. Starts at $78. The activation test occurs after an update that decrements it to zero.",
+      "refs": [
+        "81C0D8",
+        "81C0F9",
+        "81C10A"
+      ]
+    },
+    {
+      "base": "Body D=$0E68+$40*i, 0<=i<15",
+      "offset": "+$35",
+      "size": 1,
+      "meaning": "Wrapping feedback count. Consumed only when the idle countdown is still nonzero. Multiple reports merge into a single reaction.",
+      "refs": [
+        "81C048",
+        "81C0FD",
+        "81C101",
+        "81AB93"
+      ]
+    },
+    {
+      "base": "Flame D=$1428+$40*i, 0<=i<8",
+      "offset": "+$01",
+      "size": 1,
+      "meaning": "Main state offset. $04 retires on a later dispatch.",
+      "refs": [
+        "81AB24",
+        "81AB32",
+        "81AB80",
+        "81AB9A",
+        "81ABEE"
+      ]
+    },
+    {
+      "base": "Flame D=$1428+$40*i, 0<=i<8",
+      "offset": "+$02",
+      "size": 1,
+      "meaning": "Zero aims once. Two keeps moving without further aiming.",
+      "refs": [
+        "81AB62",
+        "81ABB8"
+      ]
+    },
+    {
+      "base": "Flame D=$1428+$40*i, 0<=i<8",
+      "offset": "+$1A",
+      "size": 2,
+      "meaning": "Signed horizontal velocity in 1/256 pixel units per update.",
+      "refs": [
+        "81ABD9"
+      ]
+    },
+    {
+      "base": "Flame D=$1428+$40*i, 0<=i<8",
+      "offset": "+$1C",
+      "size": 2,
+      "meaning": "Signed vertical velocity, positive upward, in 1/256 pixel units per update.",
+      "refs": [
+        "81ABDE"
+      ]
+    },
+    {
+      "base": "Flame D=$1428+$40*i, 0<=i<8",
+      "offset": "+$3A",
+      "size": 2,
+      "meaning": "Absolute low WRAM address of the parent, used for horizontal range and feedback.",
+      "refs": [
+        "81C239",
+        "81AB69",
+        "81AB91"
+      ]
+    },
+    {
+      "base": "Flame D=$1428+$40*i, 0<=i<8",
+      "offset": "+$3C",
+      "size": 1,
+      "meaning": "Cached launch attributes, restored before motion.",
+      "refs": [
+        "81AB42",
+        "81AB5E"
+      ]
+    },
+    {
+      "base": "DBR $86",
+      "offset": "$C551",
+      "size": 4,
+      "meaning": "Activation descriptor in pixels. Signed X and Y offsets followed by unsigned half-width and half-height.",
+      "refs": [
+        "81C111",
+        "81C114"
+      ]
+    },
+    {
+      "base": "DBR $86",
+      "offset": "$C555",
+      "size": 4,
+      "meaning": "Base descriptor with signed center (1,14) and half-size (5,22). Nine recorded head descriptors start at $C559. The code does not clamp its six-bit selector to that data span.",
+      "refs": [
+        "81C083",
+        "81C0A8"
+      ]
+    },
+    {
+      "base": "DBR $86",
+      "offset": "$C57D",
+      "size": 8,
+      "meaning": "Four signed X offsets at stride two, 0, 4, -8, -4 pixels. X indexes the first draw for the upper request and the second draw for the lower request.",
+      "refs": [
+        "81C1C4",
+        "81C1E4"
+      ]
+    },
+    {
+      "base": "DBR $86",
+      "offset": "$C585",
+      "size": 8,
+      "meaning": "Four signed Y magnitudes at stride two, 16, 10, 20, 24 pixels. Subtract using the second draw, add using the first.",
+      "refs": [
+        "81C1CD",
+        "81C1ED"
+      ]
+    },
+    {
+      "base": "WRAM scratch",
+      "offset": "$0000",
+      "size": 4,
+      "meaning": "Two little-endian integer coordinates, X then Y. Each secondary call supplies a fresh pair.",
+      "refs": [
+        "81C1C7",
+        "81C1D0",
+        "81C1E7",
+        "81C1F0",
+        "84A49D",
+        "84A4A3"
+      ]
+    }
+  ],
+  "pointers": [
+    {
+      "at": "80F8FB",
+      "width": 2,
+      "bank": "80",
+      "target": "80F9DB",
+      "use": "80D55A",
+      "meaning": "Type 3 ID $04 at $F8F3+2*$04 in program bank $80."
+    },
+    {
+      "at": "80F9DC",
+      "width": 3,
+      "bank": "81",
+      "target": "81C02A",
+      "use": "80F9DB",
+      "meaning": "Body JSL operand followed by the bridge RTS."
+    },
+    {
+      "at": "80F799",
+      "width": 2,
+      "bank": "80",
+      "target": "80F803",
+      "use": "80D4FD",
+      "meaning": "Enemy projectile $03 at $F793+2*$03 in the separate projectile directory."
+    },
+    {
+      "at": "80F804",
+      "width": 3,
+      "bank": "81",
+      "target": "81AB24",
+      "use": "80F803",
+      "meaning": "Projectile JSL operand followed by the bridge RTS."
+    },
+    {
+      "at": "81C030",
+      "width": 2,
+      "bank": "81",
+      "target": "81C036",
+      "use": "81C02C",
+      "meaning": "Initialize body. Offset 0 in the 3-word bank $81 table at $C030."
+    },
+    {
+      "at": "81C032",
+      "width": 2,
+      "bank": "81",
+      "target": "81C063",
+      "use": "81C02C",
+      "meaning": "Update active body. Offset 2 in the 3-word bank $81 table at $C030."
+    },
+    {
+      "at": "81C034",
+      "width": 2,
+      "bank": "81",
+      "target": "81C1A4",
+      "use": "81C02C",
+      "meaning": "Destroy body. Offset 4 in the 3-word bank $81 table at $C030."
+    },
+    {
+      "at": "81C0C8",
+      "width": 2,
+      "bank": "81",
+      "target": "81C0D0",
+      "use": "81C065",
+      "meaning": "Idle. Offset 0 in the 4-word bank $81 table at $C0C8."
+    },
+    {
+      "at": "81C0CA",
+      "width": 2,
+      "bank": "81",
+      "target": "81C12F",
+      "use": "81C065",
+      "meaning": "Attack. Offset 2 in the 4-word bank $81 table at $C0C8."
+    },
+    {
+      "at": "81C0CC",
+      "width": 2,
+      "bank": "81",
+      "target": "81C150",
+      "use": "81C065",
+      "meaning": "Turn. Offset 4 in the 4-word bank $81 table at $C0C8."
+    },
+    {
+      "at": "81C0CE",
+      "width": 2,
+      "bank": "81",
+      "target": "81C170",
+      "use": "81C065",
+      "meaning": "Feedback. Offset 6 in the 4-word bank $81 table at $C0C8."
+    },
+    {
+      "at": "81C175",
+      "width": 2,
+      "bank": "81",
+      "target": "81C17B",
+      "use": "81C172",
+      "meaning": "Start reaction. Offset 0 in the 3-word bank $81 table at $C175."
+    },
+    {
+      "at": "81C177",
+      "width": 2,
+      "bank": "81",
+      "target": "81C184",
+      "use": "81C172",
+      "meaning": "First reaction cycle. Offset 2 in the 3-word bank $81 table at $C175."
+    },
+    {
+      "at": "81C179",
+      "width": 2,
+      "bank": "81",
+      "target": "81C197",
+      "use": "81C172",
+      "meaning": "Second reaction cycle. Offset 4 in the 3-word bank $81 table at $C175."
+    },
+    {
+      "at": "81AB2A",
+      "width": 2,
+      "bank": "81",
+      "target": "81AB30",
+      "use": "81AB26",
+      "meaning": "Initialize flame. Offset 0 in the 3-word bank $81 table at $AB2A."
+    },
+    {
+      "at": "81AB2C",
+      "width": 2,
+      "bank": "81",
+      "target": "81AB5E",
+      "use": "81AB26",
+      "meaning": "Active flame. Offset 2 in the 3-word bank $81 table at $AB2A."
+    },
+    {
+      "at": "81AB2E",
+      "width": 2,
+      "bank": "81",
+      "target": "81ABF7",
+      "use": "81AB26",
+      "meaning": "Retire flame. Offset 4 in the 3-word bank $81 table at $AB2A."
+    },
+    {
+      "at": "81ABB2",
+      "width": 2,
+      "bank": "81",
+      "target": "81ABB6",
+      "use": "81AB64",
+      "meaning": "Aim then move. Offset 0 in the 2-word bank $81 table at $ABB2."
+    },
+    {
+      "at": "81ABB4",
+      "width": 2,
+      "bank": "81",
+      "target": "81ABE2",
+      "use": "81AB64",
+      "meaning": "Move only. Offset 2 in the 2-word bank $81 table at $ABB2."
+    },
+    {
+      "at": "81C141",
+      "width": 2,
+      "bank": "81",
+      "target": "81C200",
+      "use": "81C140",
+      "meaning": "Near call to the allocation helper on bit six."
+    },
+    {
+      "at": "81C201",
+      "width": 3,
+      "bank": "82",
+      "target": "828358",
+      "use": "81C200",
+      "meaning": "Search the eight enemy projectile slots."
+    },
+    {
+      "at": "81C11A",
+      "width": 3,
+      "bank": "84",
+      "target": "849C0E",
+      "use": "81C119",
+      "meaning": "Activation overlap test against the player."
+    },
+    {
+      "at": "81C091",
+      "width": 3,
+      "bank": "84",
+      "target": "849B43",
+      "use": "81C090",
+      "meaning": "Head hit scan."
+    },
+    {
+      "at": "81C0B0",
+      "width": 3,
+      "bank": "84",
+      "target": "849B43",
+      "use": "81C0AF",
+      "meaning": "Fixed base hit scan."
+    },
+    {
+      "at": "81C1A7",
+      "width": 3,
+      "bank": "84",
+      "target": "84A37F",
+      "use": "81C1A6",
+      "meaning": "Attempt an ordinary drop using row zero."
+    },
+    {
+      "at": "81C1B1",
+      "width": 3,
+      "bank": "84",
+      "target": "849086",
+      "use": "81C1B0",
+      "meaning": "First offset draw."
+    },
+    {
+      "at": "81C1BA",
+      "width": 3,
+      "bank": "84",
+      "target": "849086",
+      "use": "81C1B9",
+      "meaning": "Second offset draw."
+    },
+    {
+      "at": "81C1DC",
+      "width": 3,
+      "bank": "84",
+      "target": "84A462",
+      "use": "81C1DB",
+      "meaning": "Upper effect, before the register exchange."
+    },
+    {
+      "at": "81C1F4",
+      "width": 3,
+      "bank": "84",
+      "target": "84A462",
+      "use": "81C1F3",
+      "meaning": "Lower effect, after the register exchange."
+    },
+    {
+      "at": "81C1FA",
+      "width": 3,
+      "bank": "82",
+      "target": "828387",
+      "use": "81C1F9",
+      "meaning": "Clear the optional external activity byte and the body slot."
+    },
+    {
+      "at": "81ABBB",
+      "width": 3,
+      "bank": "84",
+      "target": "84A07C",
+      "use": "81ABBA",
+      "meaning": "Compute the initial direction toward the player."
+    },
+    {
+      "at": "81ABF8",
+      "width": 3,
+      "bank": "82",
+      "target": "8283A3",
+      "use": "81ABF7",
+      "meaning": "Separate projectile retirement."
+    }
+  ],
+  "gaps": [
+    "The equal-offset description in the earlier controller note and extraction script agrees with the current C# but misses the stack exchange at $81:C1D9..C1E0. The comparison uses the local ROM bytes and static arithmetic. No C# source, test or receipt was changed. No emulator, rendered comparison or test run was performed.",
+    "The flame stores a raw slot address. No identity or generation check precedes its parent coordinate read or feedback write here. Parent slot reuse, precise active-update timing, display order and the outcome of slot contention were not measured.",
+    "Data reads follow normal DBR $86. The indexed dispatch sites use program bank $80 or $81 instead. No live DBR trace or exhaustive account of all external writes to the body phase and frame flags was collected. The turn path is present but ordinary idle skips its local selector write."
+  ]
+}

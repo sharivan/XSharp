@@ -1,0 +1,2645 @@
+{
+  "id": "x2-shared-08c861",
+  "game": "X2",
+  "title": "Gigantic Mechaniloid CF-0 refreshes existing child records",
+  "summary": "For X2 USA, all 25 direct $08:C861 call sites are in linked roles of Gigantic Mechaniloid CF-0. The only placed type 3 ID $0E is stage 00 event #72 at (7296,864), argument zero, confirmed at $29:D616. Roles $02, $04, $06, $08 and $0C use existing vectors of 4, 4, 5, 5 and 2 slots. Every selected layout has exactly that role's original count, including the alternatives 5, 6 and 7. The service rewrites each child's integer position and attribute. The next call to $08:C705 writes its own attributes for the slots it visits, so the earlier OR result can be transient. The X2 boss module has no explicit registration for $0E.",
+  "sources": [
+    "docs/bosses/X2.md",
+    "EnemyExtractor/Data/catalog.json",
+    "EnemyExtractor/RomImage.cs",
+    "XSharp.Bosses.X2/Module.cs"
+  ],
+  "blocks": [
+    {
+      "at": "08C861",
+      "role": "Reapply a selected group layout to existing child slots.",
+      "notes": {
+        "08C861": "All 25 verified direct callers enter with M8/X8 and D at a linked role of type 3 actor $0E. Save P including incoming carry.",
+        "08C862": "Push two literal $06 bytes. The two PLB instructions consume one each. The previous DBR was never pushed.",
+        "08C865": "Install DBR $06 for the group directory and low WRAM mirrors.",
+        "08C866": "Use 16-bit A, X and Y for offsets and addresses.",
+        "08C868": "Discard the hidden high accumulator byte. Double the low selector for a word lookup.",
+        "08C86C": "Store the selector displacement in absolute scratch $000E.",
+        "08C871": "Read only the low byte of parent +$16, even though the word load also fetched +$17.",
+        "08C876": "With B = $06:A15D and g = parent +$16, read the relative list base L = word[B + 2*g].",
+        "08C87A": "Add twice the selector after CLC to locate the second directory word.",
+        "08C87E": "Read the relative group offset F = word[B + L + 2*selector].",
+        "08C882": "The low byte at B + F is the count. The following byte is discarded by AND.",
+        "08C885": "Advance by one byte to row 0, leaving Y relative to B.",
+        "08C889": "Store a zero-extended 16-bit countdown. There is no pre-loop zero test.",
+        "08C88E": "Zero-extend the parent's byte at +$10 to get a byte offset into the link vector.",
+        "08C894": "Reload the vector cursor for each row.",
+        "08C897": "Long indexed read from $7F:BE00 + cursor yields an existing 16-bit slot address.",
+        "08C89B": "Use X for that child's base in mirrored WRAM.",
+        "08C89C": "Skip row bytes 0, 1 and 2. This path does not allocate, activate or change the child ID.",
+        "08C8A1": "Read the byte mask at row +3 with M8/X16.",
+        "08C8A5": "Combine the mask with the parent's +$11, ignoring the old child attribute.",
+        "08C8A7": "Replace the child's +$11.",
+        "08C8AC": "Skip row +4. Restore M16 before reading the two coordinate displacements.",
+        "08C8AD": "Read a little-endian X displacement at row +5.",
+        "08C8B3": "Add the parent integer X with a fresh carry clear.",
+        "08C8B5": "Overwrite child X as a word. Its fractional byte is untouched.",
+        "08C8B8": "Read Y displacement at row +7. Two increments reach the next nine-byte row.",
+        "08C8BE": "A separate CLC prevents carry from X reaching Y.",
+        "08C8C0": "Overwrite the child integer Y word. Both sums wrap modulo 65536 in normal binary mode.",
+        "08C8C3": "Two increments advance exactly one link word.",
+        "08C8C9": "Decrement the word counter after writing this child.",
+        "08C8CC": "Repeat until zero. No validity, count or allocation-limit check occurs here.",
+        "08C8CE": "Pop the second literal $06 into DBR, even for a caller originally in another data bank.",
+        "08C8CF": "Restore P including M, X, C, N, Z and V. Returning to X8 discards the upper index bytes."
+      },
+      "m": 8,
+      "x": 8,
+      "count": 55
+    },
+    {
+      "at": "08C8D0",
+      "role": "Return to the action initializer.",
+      "notes": {
+        "08C8D0": "RTL returns with byte widths in these callers. A contains the low byte of the last Y sum, X the last slot low byte and Y the low byte of F + 1 + 9*count. The callers reload A."
+      },
+      "m": 8,
+      "x": 8,
+      "count": 1
+    },
+    {
+      "at": "08C7B1",
+      "role": "Establish the child-vector start and allocate each initial row.",
+      "notes": {
+        "08C7B2": "The same two literal bank bytes install $06 and leave $06 on exit.",
+        "08C7C6": "Use the same relative layout directory as $08:C861.",
+        "08C7CE": "Read the selected group's relative offset.",
+        "08C7D9": "Save the low count byte as a word.",
+        "08C7E1": "Capture the initial link-vector byte offset from $1F65 before appending the group.",
+        "08C7E5": "Row byte 0 is an allocator table offset, already scaled.",
+        "08C7ED": "Call $00:DA70 with M16/X16. The observed $02 and $06 paths return M8/X16."
+      },
+      "m": 8,
+      "x": 8,
+      "count": 30
+    },
+    {
+      "at": "08C7F1",
+      "role": "Populate a new record and append its address.",
+      "notes": {
+        "08C7F1": "An unavailable slot enters group cleanup.",
+        "08C7F8": "The cursor must also be below $40 before activating the slot.",
+        "08C7FA": "Increment the activity byte.",
+        "08C806": "Row bytes 1 and 2 supply child ID and argument.",
+        "08C816": "Use the same parent attribute OR mask as the later refresh.",
+        "08C81D": "Row byte 4 initializes child +$12. The refresh skips it.",
+        "08C82A": "X and Y are relative to the linked role, the same calculation used by $08:C861.",
+        "08C841": "Advance the shared word cursor by two bytes.",
+        "08C84B": "Append the allocated slot base via long address $7F:BE00 plus the old cursor.",
+        "08C852": "The next iteration starts at row +9. Success and cleanup converge at PLB.",
+        "08C855": "Restore caller P before the long return."
+      },
+      "m": 8,
+      "x": 16,
+      "count": 45
+    },
+    {
+      "at": "08C856",
+      "role": "Return after creation or cleanup.",
+      "notes": {
+        "08C856": "Both outcomes return the saved P. Incoming carry is preserved."
+      },
+      "m": 8,
+      "x": 8,
+      "count": 1
+    },
+    {
+      "at": "08C857",
+      "role": "Clean up a partial group.",
+      "notes": {
+        "08C857": "Clear the slots appended since this linked role's start. The helper forces M8/X8."
+      },
+      "m": 8,
+      "x": 16,
+      "count": 1
+    },
+    {
+      "at": "08C85A",
+      "role": "Rewind the vector cursor.",
+      "notes": {
+        "08C85C": "Restore the low byte of $1F65 from +$10.",
+        "08C85F": "Use the normal DBR and status epilogue."
+      },
+      "m": 8,
+      "x": 8,
+      "count": 3
+    },
+    {
+      "at": "08C8D1",
+      "role": "Release only the slot words for this partial group.",
+      "notes": {
+        "08C8D8": "Begin with the zero-extended +$10 offset.",
+        "08C8E1": "Stop when the cursor equals the global end.",
+        "08C8E8": "Clear each linked slot's activity and phase as one word. The vector entries themselves remain.",
+        "08C8F1": "Loop in two-byte steps."
+      },
+      "m": 8,
+      "x": 16,
+      "count": 13
+    },
+    {
+      "at": "08C8F3",
+      "role": "Return from partial-group cleanup.",
+      "notes": {
+        "08C8F3": "Normalize both widths."
+      },
+      "m": 16,
+      "x": 16,
+      "count": 2
+    },
+    {
+      "at": "00DA70",
+      "role": "Allocation table dispatch.",
+      "notes": {
+        "00DA72": "X is a program-bank word offset. The reviewed layouts use $02 and $06."
+      },
+      "m": 16,
+      "x": 16,
+      "count": 2
+    },
+    {
+      "at": "08C705",
+      "role": "The immediate follow-up uses a separate control stream.",
+      "notes": {
+        "08C706": "This routine saves DBR explicitly.",
+        "08C70C": "A16 saves the new low selector and the high byte left by the prior coordinate sum.",
+        "08C714": "Reload the role's +$10 vector start independently of the refresh cursor.",
+        "08C71E": "Select the bank $08 control directory by the same zero-extended +$16.",
+        "08C72F": "Mask off the stale high byte before doubling the new selector.",
+        "08C738": "Record the resulting relative stream address at +$14.",
+        "08C73E": "Set the role's +$13 countdown.",
+        "08C746": "Use this header's child count in scratch $0000.",
+        "08C74E": "Save the comparison byte at +$19.",
+        "08C75B": "Fetch an existing child pointer through the same vector.",
+        "08C764": "Propagate +$19 to the child.",
+        "08C773": "Skip the +$17 write when the value is $FF.",
+        "08C77E": "Apply the role's +$12 adjustment.",
+        "08C784": "Directly replace child +$11 on each visited record. The earlier position writes are untouched here.",
+        "08C797": "Set child +$1A and +$1C from two words. Child rows in this service consume eight bytes.",
+        "08C7AC": "Continue according to this control step's count.",
+        "08C7AF": "Restore P after restoring DBR."
+      },
+      "m": 8,
+      "x": 8,
+      "count": 80
+    },
+    {
+      "at": "08C7B0",
+      "role": "End of the follow-up service.",
+      "notes": {
+        "08C7B0": "RTL returns to the action's RTS with M8/X8 and DBR $06."
+      },
+      "m": 8,
+      "x": 8,
+      "count": 1
+    },
+    {
+      "at": "08C6DB",
+      "role": "Subsequent calls advance the countdown.",
+      "notes": {
+        "08C6E1": "Pre-decrement +$13 as a byte. Zero on entry wraps to $FF.",
+        "08C6E3": "A nonzero result uses the common status restore at $08:C6D8.",
+        "08C6F3": "A nonzero next control byte jumps to the shared $08:C73A loader.",
+        "08C6FD": "A zero relative link returns. Otherwise apply it and enter the loader."
+      },
+      "m": 8,
+      "x": 8,
+      "count": 22
+    },
+    {
+      "at": "08C8F6",
+      "role": "Apply the role's displacement to the same child list.",
+      "notes": {
+        "08C8F9": "Here A supplies a count directly, unlike the layout selector at $08:C861.",
+        "08C905": "Read a slot address starting at the role's vector offset.",
+        "08C90D": "Compute current role X minus its saved previous X.",
+        "08C913": "Add the delta to the child's current X.",
+        "08C91F": "Do the same for Y.",
+        "08C927": "Advance two bytes per link and continue to zero.",
+        "08C929": "Restore the incoming P before RTL."
+      },
+      "m": 8,
+      "x": 8,
+      "count": 26
+    },
+    {
+      "at": "08C92A",
+      "role": "Return to the type 3 bridge.",
+      "notes": {
+        "08C92A": "The role's jump into $08:C8F6 is a tail transfer."
+      },
+      "m": 8,
+      "x": 8,
+      "count": 1
+    },
+    {
+      "at": "07A2D3",
+      "role": "Begin a command.",
+      "notes": {
+        "07A2D3": "Install the low seven command bits as the action offset.",
+        "07A2D5": "Clear the nested step so that an initial layout can run."
+      },
+      "m": 8,
+      "x": 8,
+      "count": 3
+    },
+    {
+      "at": "07A2D8",
+      "role": "Follow the owner's position change after action processing.",
+      "notes": {
+        "07A2DB": "Read the owner's WRAM base from role +$0C.",
+        "07A2E7": "Add owner X minus its previous X to role X.",
+        "07A2F3": "Update role Y by the same rule before child displacement.",
+        "07A2F5": "Restore byte widths."
+      },
+      "m": 8,
+      "x": 8,
+      "count": 16
+    },
+    {
+      "at": "07A2F6",
+      "role": "Return from parent follow.",
+      "notes": {
+        "07A2F6": "The role can now propagate its position delta."
+      },
+      "m": 8,
+      "x": 8,
+      "count": 1
+    },
+    {
+      "at": "079329",
+      "role": "Type 3 actor $0E role dispatch.",
+      "notes": {
+        "07932B": "The seven role words use the even byte in +$0B. The static marker starts the owner, which creates linked roles."
+      },
+      "m": 8,
+      "x": 8,
+      "count": 2
+    },
+    {
+      "at": "80D221",
+      "role": "Active type 3 ID lookup.",
+      "notes": {
+        "80D225": "In M8/X8, $0E doubles to $1C, selecting $FBAA in PB $00, mirrored here at $80."
+      },
+      "m": 8,
+      "x": 8,
+      "count": 4
+    },
+    {
+      "at": "80FCA4",
+      "role": "CF-0 bridge.",
+      "notes": {
+        "80FCA4": "Call bank $07 with D at the selected record.",
+        "80FCA8": "The five refreshing roles return via RTL to this short return."
+      },
+      "m": 8,
+      "x": 8,
+      "count": 2
+    },
+    {
+      "at": "079A73",
+      "role": "Initialize role $02.",
+      "notes": {
+        "079A79": "Select first-level directory zero.",
+        "079A7D": "Construct layout 0 with 4 links and return via the group helper."
+      },
+      "m": 8,
+      "x": 8,
+      "count": 6
+    },
+    {
+      "at": "079A8C",
+      "role": "Active role $02 command path.",
+      "notes": {
+        "079A8C": "Bit 7 requests a new action. Consume that bit after resetting the step.",
+        "079A9D": "Dispatch with +$02 as an even byte offset.",
+        "079AA5": "Follow the owner unless $1F5B bit 7 is set.",
+        "079AAA": "Propagate role motion to 4 children after the action."
+      },
+      "m": 8,
+      "x": 8,
+      "count": 13
+    },
+    {
+      "at": "079B98",
+      "role": "Initialize role $04.",
+      "notes": {
+        "079BA0": "Select first-level directory zero.",
+        "079BA4": "Construct layout 1 with 4 links and return via the group helper."
+      },
+      "m": 8,
+      "x": 8,
+      "count": 7
+    },
+    {
+      "at": "079BB3",
+      "role": "Active role $04 command path.",
+      "notes": {
+        "079BB3": "Bit 7 requests a new action. Consume that bit after resetting the step.",
+        "079BC4": "Dispatch with +$02 as an even byte offset.",
+        "079BCC": "Follow the owner unless $1F5B bit 7 is set.",
+        "079BD1": "Propagate role motion to 4 children after the action."
+      },
+      "m": 8,
+      "x": 8,
+      "count": 13
+    },
+    {
+      "at": "079CC0",
+      "role": "Initialize role $06.",
+      "notes": {
+        "079CC6": "Select first-level directory zero.",
+        "079CCA": "Construct layout 2 with 5 links and return via the group helper."
+      },
+      "m": 8,
+      "x": 8,
+      "count": 6
+    },
+    {
+      "at": "079CD9",
+      "role": "Active role $06 command path.",
+      "notes": {
+        "079CD9": "Bit 7 requests a new action. Consume that bit after resetting the step.",
+        "079CEA": "Dispatch with +$02 as an even byte offset.",
+        "079CED": "Apply the owner's delta.",
+        "079CF2": "Propagate role motion to 5 children after the action."
+      },
+      "m": 8,
+      "x": 8,
+      "count": 11
+    },
+    {
+      "at": "079E0C",
+      "role": "Initialize role $08.",
+      "notes": {
+        "079E14": "Select first-level directory zero.",
+        "079E18": "Construct layout 3 with 5 links and return via the group helper."
+      },
+      "m": 8,
+      "x": 8,
+      "count": 7
+    },
+    {
+      "at": "079E27",
+      "role": "Active role $08 command path.",
+      "notes": {
+        "079E27": "Bit 7 requests a new action. Consume that bit after resetting the step.",
+        "079E38": "Dispatch with +$02 as an even byte offset.",
+        "079E3B": "Apply the owner's delta.",
+        "079E40": "Propagate role motion to 5 children after the action."
+      },
+      "m": 8,
+      "x": 8,
+      "count": 11
+    },
+    {
+      "at": "07A219",
+      "role": "Initialize role $0C.",
+      "notes": {
+        "07A221": "Select first-level directory zero.",
+        "07A225": "Construct layout 4 with 2 links and return via the group helper."
+      },
+      "m": 8,
+      "x": 8,
+      "count": 7
+    },
+    {
+      "at": "07A234",
+      "role": "Active role $0C command path.",
+      "notes": {
+        "07A234": "Bit 7 requests a new action. Consume that bit after resetting the step.",
+        "07A245": "Dispatch with +$02 as an even byte offset.",
+        "07A248": "Apply the owner's delta.",
+        "07A24D": "Propagate role motion to 2 children after the action."
+      },
+      "m": 8,
+      "x": 8,
+      "count": 11
+    },
+    {
+      "at": "079ADD",
+      "role": "Example completion test for role $02.",
+      "notes": {
+        "079ADD": "Advance the countdown.",
+        "079AE5": "Wait until +$13 equals +$19.",
+        "079AE7": "Clear the action, step and command.",
+        "079AF0": "Set bit 2 in $1F53."
+      },
+      "m": 8,
+      "x": 8,
+      "count": 10
+    },
+    {
+      "at": "079ED7",
+      "role": "Alternate role $08 completion test.",
+      "notes": {
+        "079ED7": "Advance the same countdown.",
+        "079EDD": "Only use the low nibble of +$19 for this comparison.",
+        "079EE1": "Wait for a match before clearing the action and setting mask $02 at $1F53."
+      },
+      "m": 8,
+      "x": 8,
+      "count": 11
+    },
+    {
+      "at": "079E71",
+      "role": "Full-byte role $08 completion test.",
+      "notes": {
+        "079E77": "Compare all eight bits of +$19 with the countdown.",
+        "079E84": "Both comparisons acknowledge the same role bit."
+      },
+      "m": 8,
+      "x": 8,
+      "count": 10
+    },
+    {
+      "at": "079C04",
+      "role": "Role $04 completion.",
+      "notes": {
+        "079C0C": "Keep waiting until the countdown reaches +$19.",
+        "079C17": "Set acknowledgment mask $08."
+      },
+      "m": 8,
+      "x": 8,
+      "count": 10
+    },
+    {
+      "at": "079D23",
+      "role": "Role $06 completion.",
+      "notes": {
+        "079D2B": "Compare the full +$19 byte with the countdown.",
+        "079D36": "Set acknowledgment mask $01."
+      },
+      "m": 8,
+      "x": 8,
+      "count": 10
+    },
+    {
+      "at": "07A285",
+      "role": "Role $0C completion.",
+      "notes": {
+        "07A28D": "Keep waiting while the countdown differs from +$19.",
+        "07A298": "Set acknowledgment mask $20."
+      },
+      "m": 8,
+      "x": 8,
+      "count": 10
+    },
+    {
+      "at": "08C6D8",
+      "role": "Early return from countdown processing.",
+      "notes": {
+        "08C6D8": "The nonzero countdown arrives M8/X16 and a zero relative link arrives M16/X16. Restore the saved DBR and P."
+      },
+      "m": 8,
+      "x": 16,
+      "count": 2
+    },
+    {
+      "at": "08C6DA",
+      "role": "Return from the countdown check.",
+      "notes": {
+        "08C6DA": "The command handlers resume in M8/X8."
+      },
+      "m": 8,
+      "x": 8,
+      "count": 1
+    },
+    {
+      "at": "079AF4",
+      "role": "Role $02 step dispatch.",
+      "notes": {
+        "079AF6": "Index by +$03. Offset zero refreshes the layout, 2 advances the control step."
+      },
+      "m": 8,
+      "x": 8,
+      "count": 2
+    },
+    {
+      "at": "079B22",
+      "role": "Role $02 step dispatch.",
+      "notes": {
+        "079B24": "Index by +$03. Offset zero refreshes the layout, 2 advances the control step."
+      },
+      "m": 8,
+      "x": 8,
+      "count": 2
+    },
+    {
+      "at": "079B6A",
+      "role": "Role $02 step dispatch.",
+      "notes": {
+        "079B6C": "Index by +$03. Offset zero refreshes the layout, 2 advances the control step."
+      },
+      "m": 8,
+      "x": 8,
+      "count": 2
+    },
+    {
+      "at": "079B3C",
+      "role": "Role $02 step dispatch.",
+      "notes": {
+        "079B3E": "Index by +$03. Offset zero refreshes the layout, 2 advances the control step."
+      },
+      "m": 8,
+      "x": 8,
+      "count": 2
+    },
+    {
+      "at": "079AC3",
+      "role": "Role $02 step dispatch.",
+      "notes": {
+        "079AC5": "Index by +$03. Offset zero refreshes the layout, 2 advances the control step."
+      },
+      "m": 8,
+      "x": 8,
+      "count": 2
+    },
+    {
+      "at": "079C1B",
+      "role": "Role $04 step dispatch.",
+      "notes": {
+        "079C1D": "Index by +$03. Offset zero refreshes the layout, 2 advances the control step."
+      },
+      "m": 8,
+      "x": 8,
+      "count": 2
+    },
+    {
+      "at": "079C49",
+      "role": "Role $04 step dispatch.",
+      "notes": {
+        "079C4B": "Index by +$03. Offset zero refreshes the layout, 2 advances the control step."
+      },
+      "m": 8,
+      "x": 8,
+      "count": 2
+    },
+    {
+      "at": "079C91",
+      "role": "Role $04 step dispatch.",
+      "notes": {
+        "079C93": "Index by +$03. Offset zero refreshes the layout, 2 advances the control step."
+      },
+      "m": 8,
+      "x": 8,
+      "count": 2
+    },
+    {
+      "at": "079C63",
+      "role": "Role $04 step dispatch.",
+      "notes": {
+        "079C65": "Index by +$03. Offset zero refreshes the layout, 2 advances the control step."
+      },
+      "m": 8,
+      "x": 8,
+      "count": 2
+    },
+    {
+      "at": "079BEA",
+      "role": "Role $04 step dispatch.",
+      "notes": {
+        "079BEC": "Index by +$03. Offset zero refreshes the layout, 2 advances the control step."
+      },
+      "m": 8,
+      "x": 8,
+      "count": 2
+    },
+    {
+      "at": "079DC4",
+      "role": "Role $06 step dispatch.",
+      "notes": {
+        "079DC6": "Index by +$03. Offset zero refreshes the layout, 2 advances the control step."
+      },
+      "m": 8,
+      "x": 8,
+      "count": 2
+    },
+    {
+      "at": "079D3A",
+      "role": "Role $06 step dispatch.",
+      "notes": {
+        "079D3C": "Index by +$03. Offset zero refreshes the layout, 2 advances the control step."
+      },
+      "m": 8,
+      "x": 8,
+      "count": 2
+    },
+    {
+      "at": "079DDE",
+      "role": "Role $06 step dispatch.",
+      "notes": {
+        "079DE0": "Index by +$03. Offset zero refreshes the layout, 2 advances the control step."
+      },
+      "m": 8,
+      "x": 8,
+      "count": 2
+    },
+    {
+      "at": "079DAA",
+      "role": "Role $06 step dispatch.",
+      "notes": {
+        "079DAC": "Index by +$03. Offset zero refreshes the layout, 2 advances the control step."
+      },
+      "m": 8,
+      "x": 8,
+      "count": 2
+    },
+    {
+      "at": "079D90",
+      "role": "Role $06 step dispatch.",
+      "notes": {
+        "079D92": "Index by +$03. Offset zero refreshes the layout, 2 advances the control step."
+      },
+      "m": 8,
+      "x": 8,
+      "count": 2
+    },
+    {
+      "at": "079D76",
+      "role": "Role $06 step dispatch.",
+      "notes": {
+        "079D78": "Index by +$03. Offset zero refreshes the layout, 2 advances the control step."
+      },
+      "m": 8,
+      "x": 8,
+      "count": 2
+    },
+    {
+      "at": "079D54",
+      "role": "Role $06 step dispatch.",
+      "notes": {
+        "079D56": "Index by +$03. Offset zero refreshes the layout, 2 advances the control step."
+      },
+      "m": 8,
+      "x": 8,
+      "count": 2
+    },
+    {
+      "at": "079F0A",
+      "role": "Role $08 step dispatch.",
+      "notes": {
+        "079F0C": "Index by +$03. Offset zero refreshes the layout, 2 advances the control step."
+      },
+      "m": 8,
+      "x": 8,
+      "count": 2
+    },
+    {
+      "at": "079E88",
+      "role": "Role $08 step dispatch.",
+      "notes": {
+        "079E8A": "Index by +$03. Offset zero refreshes the layout, 2 advances the control step."
+      },
+      "m": 8,
+      "x": 8,
+      "count": 2
+    },
+    {
+      "at": "079F24",
+      "role": "Role $08 step dispatch.",
+      "notes": {
+        "079F26": "Index by +$03. Offset zero refreshes the layout, 2 advances the control step."
+      },
+      "m": 8,
+      "x": 8,
+      "count": 2
+    },
+    {
+      "at": "079EF0",
+      "role": "Role $08 step dispatch.",
+      "notes": {
+        "079EF2": "Index by +$03. Offset zero refreshes the layout, 2 advances the control step."
+      },
+      "m": 8,
+      "x": 8,
+      "count": 2
+    },
+    {
+      "at": "079EA2",
+      "role": "Role $08 step dispatch.",
+      "notes": {
+        "079EA4": "Index by +$03. Offset zero refreshes the layout, 2 advances the control step."
+      },
+      "m": 8,
+      "x": 8,
+      "count": 2
+    },
+    {
+      "at": "07A2B0",
+      "role": "Role $0C step dispatch.",
+      "notes": {
+        "07A2B2": "Index by +$03. Offset zero refreshes the layout, 2 advances the control step."
+      },
+      "m": 8,
+      "x": 8,
+      "count": 2
+    },
+    {
+      "at": "079ACC",
+      "role": "Role $02, action $0C.",
+      "notes": {
+        "079AD2": "Selector 5 refreshes 4 existing slots.",
+        "079AD8": "Load follow-up $18. Position writes remain in place."
+      },
+      "m": 8,
+      "x": 8,
+      "count": 7
+    },
+    {
+      "at": "079AFD",
+      "role": "Role $02, action $02.",
+      "notes": {
+        "079B03": "Selector 0 refreshes 4 existing slots.",
+        "079B09": "Load follow-up $00. Position writes remain in place."
+      },
+      "m": 8,
+      "x": 8,
+      "count": 7
+    },
+    {
+      "at": "079B2B",
+      "role": "Role $02, action $04.",
+      "notes": {
+        "079B31": "Selector 0 refreshes 4 existing slots.",
+        "079B37": "Load follow-up $02. Position writes remain in place."
+      },
+      "m": 8,
+      "x": 8,
+      "count": 7
+    },
+    {
+      "at": "079B45",
+      "role": "Role $02, action $0A.",
+      "notes": {
+        "079B4B": "Selector 1 refreshes 4 existing slots.",
+        "079B51": "Load follow-up $06. Position writes remain in place."
+      },
+      "m": 8,
+      "x": 8,
+      "count": 7
+    },
+    {
+      "at": "079B73",
+      "role": "Role $02, action $08.",
+      "notes": {
+        "079B79": "Selector 0 refreshes 4 existing slots.",
+        "079B7F": "Load follow-up $0A. Position writes remain in place."
+      },
+      "m": 8,
+      "x": 8,
+      "count": 7
+    },
+    {
+      "at": "079BF3",
+      "role": "Role $04, action $0C.",
+      "notes": {
+        "079BF9": "Selector 1 refreshes 4 existing slots.",
+        "079BFF": "Load follow-up $17. Position writes remain in place."
+      },
+      "m": 8,
+      "x": 8,
+      "count": 7
+    },
+    {
+      "at": "079C24",
+      "role": "Role $04, action $02.",
+      "notes": {
+        "079C2A": "Selector 1 refreshes 4 existing slots.",
+        "079C30": "Load follow-up $01. Position writes remain in place."
+      },
+      "m": 8,
+      "x": 8,
+      "count": 7
+    },
+    {
+      "at": "079C52",
+      "role": "Role $04, action $04.",
+      "notes": {
+        "079C58": "Selector 1 refreshes 4 existing slots.",
+        "079C5E": "Load follow-up $03. Position writes remain in place."
+      },
+      "m": 8,
+      "x": 8,
+      "count": 7
+    },
+    {
+      "at": "079C6C",
+      "role": "Role $04, action $0A.",
+      "notes": {
+        "079C72": "Selector 0 refreshes 4 existing slots.",
+        "079C78": "Load follow-up $07. Position writes remain in place."
+      },
+      "m": 8,
+      "x": 8,
+      "count": 7
+    },
+    {
+      "at": "079C9A",
+      "role": "Role $04, action $08.",
+      "notes": {
+        "079CA0": "Selector 1 refreshes 4 existing slots.",
+        "079CA6": "Load follow-up $09. Position writes remain in place."
+      },
+      "m": 8,
+      "x": 8,
+      "count": 7
+    },
+    {
+      "at": "079D43",
+      "role": "Role $06, action $08.",
+      "notes": {
+        "079D49": "Selector 2 refreshes 5 existing slots.",
+        "079D4F": "Load follow-up $24. Position writes remain in place."
+      },
+      "m": 8,
+      "x": 8,
+      "count": 7
+    },
+    {
+      "at": "079D5D",
+      "role": "Role $06, action $14 or $16.",
+      "notes": {
+        "079D63": "Selector 2 refreshes 5 existing slots.",
+        "079D71": "Run the selected follow-up on the same vector.",
+        "079D6D": "Action $14 uses $1C. The other action uses $1E."
+      },
+      "m": 8,
+      "x": 8,
+      "count": 11
+    },
+    {
+      "at": "079D7F",
+      "role": "Role $06, action $12.",
+      "notes": {
+        "079D85": "Selector 2 refreshes 5 existing slots.",
+        "079D8B": "Load follow-up $1B. Position writes remain in place."
+      },
+      "m": 8,
+      "x": 8,
+      "count": 7
+    },
+    {
+      "at": "079D99",
+      "role": "Role $06, action $10.",
+      "notes": {
+        "079D9F": "Selector 7 refreshes 5 existing slots.",
+        "079DA5": "Load follow-up $19. Position writes remain in place."
+      },
+      "m": 8,
+      "x": 8,
+      "count": 7
+    },
+    {
+      "at": "079DB3",
+      "role": "Role $06, action $0C.",
+      "notes": {
+        "079DB9": "Selector 7 refreshes 5 existing slots.",
+        "079DBF": "Load follow-up $14. Position writes remain in place."
+      },
+      "m": 8,
+      "x": 8,
+      "count": 7
+    },
+    {
+      "at": "079DCD",
+      "role": "Role $06, action $04.",
+      "notes": {
+        "079DD3": "Selector 2 refreshes 5 existing slots.",
+        "079DD9": "Load follow-up $0D. Position writes remain in place."
+      },
+      "m": 8,
+      "x": 8,
+      "count": 7
+    },
+    {
+      "at": "079DE7",
+      "role": "Role $06, action $0A.",
+      "notes": {
+        "079DED": "Selector 6 refreshes 5 existing slots.",
+        "079DF3": "Load follow-up $0F. Position writes remain in place."
+      },
+      "m": 8,
+      "x": 8,
+      "count": 7
+    },
+    {
+      "at": "079E91",
+      "role": "Role $08, action $08.",
+      "notes": {
+        "079E97": "Selector 3 refreshes 5 existing slots.",
+        "079E9D": "Load follow-up $22. Position writes remain in place."
+      },
+      "m": 8,
+      "x": 8,
+      "count": 7
+    },
+    {
+      "at": "079EAB",
+      "role": "Role $08, action $14 or $16.",
+      "notes": {
+        "079EB1": "Selector 3 refreshes 5 existing slots.",
+        "079EBF": "Run the selected follow-up on the same vector.",
+        "079EBB": "Action $14 uses $1D. The other action uses $1F."
+      },
+      "m": 8,
+      "x": 8,
+      "count": 11
+    },
+    {
+      "at": "079EC4",
+      "role": "Role $08, action $10.",
+      "notes": {
+        "079ECC": "Selector 6 refreshes 5 existing slots.",
+        "079ED2": "Load follow-up $1A. Position writes remain in place.",
+        "079EC6": "Only the zero latch reaches this pair of calls."
+      },
+      "m": 8,
+      "x": 8,
+      "count": 8
+    },
+    {
+      "at": "079EF9",
+      "role": "Role $08, action $0C.",
+      "notes": {
+        "079EFF": "Selector 6 refreshes 5 existing slots.",
+        "079F05": "Load follow-up $15. Position writes remain in place."
+      },
+      "m": 8,
+      "x": 8,
+      "count": 7
+    },
+    {
+      "at": "079F13",
+      "role": "Role $08, action $04.",
+      "notes": {
+        "079F19": "Selector 3 refreshes 5 existing slots.",
+        "079F1F": "Load follow-up $0E. Position writes remain in place."
+      },
+      "m": 8,
+      "x": 8,
+      "count": 7
+    },
+    {
+      "at": "079F2D",
+      "role": "Role $08, action $0A.",
+      "notes": {
+        "079F33": "Selector 7 refreshes 5 existing slots.",
+        "079F39": "Load follow-up $12. Position writes remain in place."
+      },
+      "m": 8,
+      "x": 8,
+      "count": 7
+    },
+    {
+      "at": "07A26A",
+      "role": "Role $0C, action $14 or $16.",
+      "notes": {
+        "07A272": "Selector 4 refreshes 2 existing slots.",
+        "07A280": "Run the selected follow-up on the same vector.",
+        "07A27C": "Action $14 uses $20. The other action uses $21.",
+        "07A26C": "Only the zero latch reaches this pair of calls."
+      },
+      "m": 8,
+      "x": 8,
+      "count": 12
+    },
+    {
+      "at": "07A2B9",
+      "role": "Role $0C, action $04.",
+      "notes": {
+        "07A2BF": "Selector 4 refreshes 2 existing slots.",
+        "07A2C5": "Load follow-up $13. Position writes remain in place."
+      },
+      "m": 8,
+      "x": 8,
+      "count": 7
+    }
+  ],
+  "fields": [
+    {
+      "base": "Linked role at D",
+      "offset": "+$05",
+      "size": 2,
+      "meaning": "Parent integer X, added to every row's X displacement.",
+      "refs": [
+        "08C8B3"
+      ]
+    },
+    {
+      "base": "Linked role at D",
+      "offset": "+$08",
+      "size": 2,
+      "meaning": "Parent integer Y, added to each Y displacement.",
+      "refs": [
+        "08C8BE"
+      ]
+    },
+    {
+      "base": "Linked role at D",
+      "offset": "+$10",
+      "size": 1,
+      "meaning": "Byte offset of the first child pointer in the shared vector. No multiplication by two here.",
+      "refs": [
+        "08C88C",
+        "08C88E",
+        "08C891",
+        "08C7E1",
+        "08C70F",
+        "08C8FF"
+      ]
+    },
+    {
+      "base": "Linked role at D",
+      "offset": "+$11",
+      "size": 1,
+      "meaning": "Inherited attribute ORed with each mask.",
+      "refs": [
+        "08C8A5"
+      ]
+    },
+    {
+      "base": "Linked role at D",
+      "offset": "+$16",
+      "size": 1,
+      "meaning": "First-level group directory selector. The relevant role initializers store zero.",
+      "refs": [
+        "08C86F",
+        "08C871",
+        "08C876",
+        "079A79",
+        "079BA0",
+        "079CC6",
+        "079E14",
+        "07A221"
+      ]
+    },
+    {
+      "base": "Absolute scratch",
+      "offset": "$0000",
+      "size": 2,
+      "meaning": "Number of children still to process. Zero on normal return.",
+      "refs": [
+        "08C889",
+        "08C8C9",
+        "08C8CC"
+      ]
+    },
+    {
+      "base": "Absolute scratch",
+      "offset": "$0002",
+      "size": 2,
+      "meaning": "Vector byte cursor, initialized from +$10 and incremented by two per link.",
+      "refs": [
+        "08C891",
+        "08C894",
+        "08C8C3",
+        "08C8C6"
+      ]
+    },
+    {
+      "base": "Absolute scratch",
+      "offset": "$000E",
+      "size": 2,
+      "meaning": "Temporary doubled A selector. Distinct from direct page +$0E.",
+      "refs": [
+        "08C86C",
+        "08C87A"
+      ]
+    },
+    {
+      "base": "WRAM $7F",
+      "offset": "$BE00",
+      "size": 64,
+      "meaning": "List of 16-bit WRAM slot bases with 32 word positions in the constructor's normal $40-byte budget.",
+      "refs": [
+        "08C897",
+        "08C84B",
+        "08C75B",
+        "08C8E3",
+        "08C905"
+      ]
+    },
+    {
+      "base": "Row at B + F + 1 + 9*i",
+      "offset": "+$03",
+      "size": 1,
+      "meaning": "Attribute mask. Rows are nine bytes, with a single count byte before row zero.",
+      "refs": [
+        "08C8A1",
+        "08C8A5"
+      ]
+    },
+    {
+      "base": "Row at B + F + 1 + 9*i",
+      "offset": "+$05",
+      "size": 2,
+      "meaning": "Relative integer X. Addition wraps at 16 bits.",
+      "refs": [
+        "08C8AD",
+        "08C8B3"
+      ]
+    },
+    {
+      "base": "Row at B + F + 1 + 9*i",
+      "offset": "+$07",
+      "size": 2,
+      "meaning": "Relative integer Y, independent of the X carry.",
+      "refs": [
+        "08C8B8",
+        "08C8BE"
+      ]
+    },
+    {
+      "base": "Child slot at X",
+      "offset": "+$05",
+      "size": 2,
+      "meaning": "Replacement integer X. No accumulation of previous child movement.",
+      "refs": [
+        "08C8B5"
+      ]
+    },
+    {
+      "base": "Child slot at X",
+      "offset": "+$08",
+      "size": 2,
+      "meaning": "Replacement integer Y. Fraction remains unchanged.",
+      "refs": [
+        "08C8C0"
+      ]
+    },
+    {
+      "base": "Child slot at X",
+      "offset": "+$11",
+      "size": 1,
+      "meaning": "Replace the previous attribute with the parent byte OR mask. The follow-up service can overwrite it again.",
+      "refs": [
+        "08C8A5",
+        "08C8A7",
+        "08C816",
+        "08C784"
+      ]
+    },
+    {
+      "base": "Linked role at D",
+      "offset": "+$02",
+      "size": 1,
+      "meaning": "Action offset chosen from the command latch. Independent of the layout and follow-up selectors.",
+      "refs": [
+        "07A2D3",
+        "079A9B",
+        "079BC2",
+        "079CE8",
+        "079E36",
+        "07A243"
+      ]
+    },
+    {
+      "base": "Linked role at D",
+      "offset": "+$03",
+      "size": 1,
+      "meaning": "Nested step reset at command start. Most refresh paths set 2, while two test a zero latch and increment it to 1.",
+      "refs": [
+        "07A2D5",
+        "079ACE",
+        "079EC8",
+        "07A26E"
+      ]
+    },
+    {
+      "base": "Linked role at D",
+      "offset": "+$0B",
+      "size": 1,
+      "meaning": "Role byte selected through $07:932E. Only five of the seven roles call the refresh directly.",
+      "refs": [
+        "079329",
+        "07932B"
+      ]
+    },
+    {
+      "base": "Linked role at D",
+      "offset": "+$0C",
+      "size": 2,
+      "meaning": "Owner slot address used during the position update after action dispatch.",
+      "refs": [
+        "07A2DB",
+        "07A2DD",
+        "07A2E1"
+      ]
+    },
+    {
+      "base": "Linked role at D",
+      "offset": "+$12",
+      "size": 1,
+      "meaning": "Role-specific adjustment to a later per-child control byte.",
+      "refs": [
+        "079A77",
+        "079B9E",
+        "079CC4",
+        "079E12",
+        "07A21F",
+        "08C77C"
+      ]
+    },
+    {
+      "base": "Linked role at D",
+      "offset": "+$13",
+      "size": 1,
+      "meaning": "Countdown maintained by the follow-up service. Read after advancement by the command completion test.",
+      "refs": [
+        "08C73E",
+        "08C6E1",
+        "079AE1",
+        "079E77",
+        "079EDF"
+      ]
+    },
+    {
+      "base": "Linked role at D",
+      "offset": "+$14",
+      "size": 2,
+      "meaning": "Bank $08 control cursor advanced by the follow-up service.",
+      "refs": [
+        "08C722",
+        "08C738",
+        "08C752",
+        "08C6FB"
+      ]
+    },
+    {
+      "base": "Linked role at D",
+      "offset": "+$19",
+      "size": 1,
+      "meaning": "Step comparison byte also copied to linked slots. Some role $08 actions compare only the low nibble.",
+      "refs": [
+        "08C74E",
+        "08C764",
+        "079AE3",
+        "079E75",
+        "079EDB"
+      ]
+    },
+    {
+      "base": "Linked role at D",
+      "offset": "+$22",
+      "size": 4,
+      "meaning": "Previous X and Y words used to propagate role displacement.",
+      "refs": [
+        "08C90D",
+        "08C919"
+      ]
+    },
+    {
+      "base": "WRAM",
+      "offset": "$1F65",
+      "size": 2,
+      "meaning": "Shared vector end in bytes. Constructor saves the low byte into +$10, checks it against $40, then increments the word twice. Cleanup rewinds its low byte.",
+      "refs": [
+        "08C7DE",
+        "08C7E1",
+        "08C7F6",
+        "08C841",
+        "08C844",
+        "08C85C",
+        "08C8DE"
+      ]
+    },
+    {
+      "base": "Layout directory $06:A15D",
+      "offset": "+$00",
+      "size": 2,
+      "meaning": "First relative displacement is $0002 for group directory zero. The selector word list therefore begins at $06:A15F.",
+      "refs": [
+        "08C876",
+        "08C7C6"
+      ]
+    },
+    {
+      "base": "Layout directory $06:A15D",
+      "offset": "+$02",
+      "size": 16,
+      "meaning": "Eight 16-bit displacements relative to $06:A15D. They point to count bytes at $06:A16F, A194, A1B9, A1E7, A215, A228, A24D and A27B. The counts in selector order are 4, 4, 5, 5, 2, 4, 5 and 5.",
+      "refs": [
+        "08C87E",
+        "08C882",
+        "08C7CE",
+        "08C7D2"
+      ]
+    },
+    {
+      "base": "Row at B + F + 1 + 9*i",
+      "offset": "+$00",
+      "size": 3,
+      "meaning": "Constructor-only allocator offset, ID and parameter. All groups except selector 4 begin with allocator offset 6 and ID $0F. The other children use offset 2 and ID 1.",
+      "refs": [
+        "08C7E5",
+        "08C7ED",
+        "08C806",
+        "08C80D",
+        "08C89C"
+      ]
+    },
+    {
+      "base": "Row at B + F + 1 + 9*i",
+      "offset": "+$04",
+      "size": 1,
+      "meaning": "Initialization value for child +$12, skipped by the refresh.",
+      "refs": [
+        "08C819",
+        "08C81D",
+        "08C8AC"
+      ]
+    },
+    {
+      "base": "WRAM",
+      "offset": "$1F53",
+      "size": 1,
+      "meaning": "The five groups observed here acknowledge completion with masks $04, $08, $01, $02 and $20 in role order. The refresh service itself never signals completion.",
+      "refs": [
+        "079AF0",
+        "079C17",
+        "079D36",
+        "079E84",
+        "079EEC",
+        "07A298"
+      ]
+    }
+  ],
+  "pointers": [
+    {
+      "at": "08C7EE",
+      "width": 3,
+      "bank": "00",
+      "target": "00DA70",
+      "use": "08C7ED",
+      "meaning": "Shared constructor allocator."
+    },
+    {
+      "at": "08C858",
+      "width": 2,
+      "bank": "08",
+      "target": "08C8D1",
+      "use": "08C857",
+      "meaning": "Partial group cleanup."
+    },
+    {
+      "at": "00DA77",
+      "width": 2,
+      "bank": "00",
+      "target": "00DA97",
+      "use": "00DA72",
+      "meaning": "Offset 2 selects the $1818 pool, stride $20."
+    },
+    {
+      "at": "00DA7B",
+      "width": 2,
+      "bank": "00",
+      "target": "00DAE5",
+      "use": "00DA72",
+      "meaning": "Offset 6 selects the $0D18 pool, stride $40."
+    },
+    {
+      "at": "07932E",
+      "width": 2,
+      "bank": "07",
+      "target": "07933C",
+      "use": "07932B",
+      "meaning": "Owner."
+    },
+    {
+      "at": "079330",
+      "width": 2,
+      "bank": "07",
+      "target": "079A68",
+      "use": "07932B",
+      "meaning": "Linked role $02."
+    },
+    {
+      "at": "079332",
+      "width": 2,
+      "bank": "07",
+      "target": "079B8D",
+      "use": "07932B",
+      "meaning": "Linked role $04."
+    },
+    {
+      "at": "079334",
+      "width": 2,
+      "bank": "07",
+      "target": "079CB5",
+      "use": "07932B",
+      "meaning": "Linked role $06."
+    },
+    {
+      "at": "079336",
+      "width": 2,
+      "bank": "07",
+      "target": "079E01",
+      "use": "07932B",
+      "meaning": "Linked role $08."
+    },
+    {
+      "at": "079338",
+      "width": 2,
+      "bank": "07",
+      "target": "079F47",
+      "use": "07932B",
+      "meaning": "Separate role without a direct layout refresh."
+    },
+    {
+      "at": "07933A",
+      "width": 2,
+      "bank": "07",
+      "target": "07A20E",
+      "use": "07932B",
+      "meaning": "Linked role $0C."
+    },
+    {
+      "at": "80FBAA",
+      "width": 2,
+      "bank": "80",
+      "target": "80FCA4",
+      "use": "80D225",
+      "meaning": "Type 3 ID $0E word."
+    },
+    {
+      "at": "80FCA5",
+      "width": 3,
+      "bank": "07",
+      "target": "079329",
+      "use": "80FCA4",
+      "meaning": "Enter the role dispatcher."
+    },
+    {
+      "at": "079A7E",
+      "width": 3,
+      "bank": "08",
+      "target": "08C7B1",
+      "use": "079A7D",
+      "meaning": "Group creation."
+    },
+    {
+      "at": "079AAB",
+      "width": 3,
+      "bank": "08",
+      "target": "08C8F6",
+      "use": "079AAA",
+      "meaning": "Displacement propagation."
+    },
+    {
+      "at": "079BA5",
+      "width": 3,
+      "bank": "08",
+      "target": "08C7B1",
+      "use": "079BA4",
+      "meaning": "Group creation."
+    },
+    {
+      "at": "079BD2",
+      "width": 3,
+      "bank": "08",
+      "target": "08C8F6",
+      "use": "079BD1",
+      "meaning": "Displacement propagation."
+    },
+    {
+      "at": "079CCB",
+      "width": 3,
+      "bank": "08",
+      "target": "08C7B1",
+      "use": "079CCA",
+      "meaning": "Group creation."
+    },
+    {
+      "at": "079CF3",
+      "width": 3,
+      "bank": "08",
+      "target": "08C8F6",
+      "use": "079CF2",
+      "meaning": "Displacement propagation."
+    },
+    {
+      "at": "079E19",
+      "width": 3,
+      "bank": "08",
+      "target": "08C7B1",
+      "use": "079E18",
+      "meaning": "Group creation."
+    },
+    {
+      "at": "079E41",
+      "width": 3,
+      "bank": "08",
+      "target": "08C8F6",
+      "use": "079E40",
+      "meaning": "Displacement propagation."
+    },
+    {
+      "at": "07A226",
+      "width": 3,
+      "bank": "08",
+      "target": "08C7B1",
+      "use": "07A225",
+      "meaning": "Group creation."
+    },
+    {
+      "at": "07A24E",
+      "width": 3,
+      "bank": "08",
+      "target": "08C8F6",
+      "use": "07A24D",
+      "meaning": "Displacement propagation."
+    },
+    {
+      "at": "079ADE",
+      "width": 3,
+      "bank": "08",
+      "target": "08C6DB",
+      "use": "079ADD",
+      "meaning": "Advance the current control step."
+    },
+    {
+      "at": "079ED8",
+      "width": 3,
+      "bank": "08",
+      "target": "08C6DB",
+      "use": "079ED7",
+      "meaning": "Advance the current control step."
+    },
+    {
+      "at": "079E72",
+      "width": 3,
+      "bank": "08",
+      "target": "08C6DB",
+      "use": "079E71",
+      "meaning": "Advance the current control step."
+    },
+    {
+      "at": "079C05",
+      "width": 3,
+      "bank": "08",
+      "target": "08C6DB",
+      "use": "079C04",
+      "meaning": "Advance the control step."
+    },
+    {
+      "at": "079D24",
+      "width": 3,
+      "bank": "08",
+      "target": "08C6DB",
+      "use": "079D23",
+      "meaning": "Advance the control step."
+    },
+    {
+      "at": "07A286",
+      "width": 3,
+      "bank": "08",
+      "target": "08C6DB",
+      "use": "07A285",
+      "meaning": "Advance the control step."
+    },
+    {
+      "at": "079A94",
+      "width": 2,
+      "bank": "07",
+      "target": "07A2D3",
+      "use": "079A93",
+      "meaning": "Set the next action and clear its nested step."
+    },
+    {
+      "at": "079BBB",
+      "width": 2,
+      "bank": "07",
+      "target": "07A2D3",
+      "use": "079BBA",
+      "meaning": "Set the next action and clear its nested step."
+    },
+    {
+      "at": "079CE1",
+      "width": 2,
+      "bank": "07",
+      "target": "07A2D3",
+      "use": "079CE0",
+      "meaning": "Set the next action and clear its nested step."
+    },
+    {
+      "at": "079E2F",
+      "width": 2,
+      "bank": "07",
+      "target": "07A2D3",
+      "use": "079E2E",
+      "meaning": "Set the next action and clear its nested step."
+    },
+    {
+      "at": "07A23C",
+      "width": 2,
+      "bank": "07",
+      "target": "07A2D3",
+      "use": "07A23B",
+      "meaning": "Set the next action and clear its nested step."
+    },
+    {
+      "at": "079AB0",
+      "width": 2,
+      "bank": "07",
+      "target": "079AF4",
+      "use": "079A9D",
+      "meaning": "Role $02 action $02 leads to a layout refresh."
+    },
+    {
+      "at": "079AF9",
+      "width": 2,
+      "bank": "07",
+      "target": "079AFD",
+      "use": "079AF6",
+      "meaning": "Start the action."
+    },
+    {
+      "at": "079AFB",
+      "width": 2,
+      "bank": "07",
+      "target": "079ADD",
+      "use": "079AF6",
+      "meaning": "Advance the control step."
+    },
+    {
+      "at": "079AB2",
+      "width": 2,
+      "bank": "07",
+      "target": "079B22",
+      "use": "079A9D",
+      "meaning": "Role $02 action $04 leads to a layout refresh."
+    },
+    {
+      "at": "079B27",
+      "width": 2,
+      "bank": "07",
+      "target": "079B2B",
+      "use": "079B24",
+      "meaning": "Start the action."
+    },
+    {
+      "at": "079B29",
+      "width": 2,
+      "bank": "07",
+      "target": "079ADD",
+      "use": "079B24",
+      "meaning": "Advance the control step."
+    },
+    {
+      "at": "079AB6",
+      "width": 2,
+      "bank": "07",
+      "target": "079B6A",
+      "use": "079A9D",
+      "meaning": "Role $02 action $08 leads to a layout refresh."
+    },
+    {
+      "at": "079B6F",
+      "width": 2,
+      "bank": "07",
+      "target": "079B73",
+      "use": "079B6C",
+      "meaning": "Start the action."
+    },
+    {
+      "at": "079B71",
+      "width": 2,
+      "bank": "07",
+      "target": "079ADD",
+      "use": "079B6C",
+      "meaning": "Advance the control step."
+    },
+    {
+      "at": "079AB8",
+      "width": 2,
+      "bank": "07",
+      "target": "079B3C",
+      "use": "079A9D",
+      "meaning": "Role $02 action $0A leads to a layout refresh."
+    },
+    {
+      "at": "079B41",
+      "width": 2,
+      "bank": "07",
+      "target": "079B45",
+      "use": "079B3E",
+      "meaning": "Start the action."
+    },
+    {
+      "at": "079B43",
+      "width": 2,
+      "bank": "07",
+      "target": "079ADD",
+      "use": "079B3E",
+      "meaning": "Advance the control step."
+    },
+    {
+      "at": "079ABA",
+      "width": 2,
+      "bank": "07",
+      "target": "079AC3",
+      "use": "079A9D",
+      "meaning": "Role $02 action $0C leads to a layout refresh."
+    },
+    {
+      "at": "079AC8",
+      "width": 2,
+      "bank": "07",
+      "target": "079ACC",
+      "use": "079AC5",
+      "meaning": "Start the action."
+    },
+    {
+      "at": "079ACA",
+      "width": 2,
+      "bank": "07",
+      "target": "079ADD",
+      "use": "079AC5",
+      "meaning": "Advance the control step."
+    },
+    {
+      "at": "079BD7",
+      "width": 2,
+      "bank": "07",
+      "target": "079C1B",
+      "use": "079BC4",
+      "meaning": "Role $04 action $02 leads to a layout refresh."
+    },
+    {
+      "at": "079C20",
+      "width": 2,
+      "bank": "07",
+      "target": "079C24",
+      "use": "079C1D",
+      "meaning": "Start the action."
+    },
+    {
+      "at": "079C22",
+      "width": 2,
+      "bank": "07",
+      "target": "079C04",
+      "use": "079C1D",
+      "meaning": "Advance the control step."
+    },
+    {
+      "at": "079BD9",
+      "width": 2,
+      "bank": "07",
+      "target": "079C49",
+      "use": "079BC4",
+      "meaning": "Role $04 action $04 leads to a layout refresh."
+    },
+    {
+      "at": "079C4E",
+      "width": 2,
+      "bank": "07",
+      "target": "079C52",
+      "use": "079C4B",
+      "meaning": "Start the action."
+    },
+    {
+      "at": "079C50",
+      "width": 2,
+      "bank": "07",
+      "target": "079C04",
+      "use": "079C4B",
+      "meaning": "Advance the control step."
+    },
+    {
+      "at": "079BDD",
+      "width": 2,
+      "bank": "07",
+      "target": "079C91",
+      "use": "079BC4",
+      "meaning": "Role $04 action $08 leads to a layout refresh."
+    },
+    {
+      "at": "079C96",
+      "width": 2,
+      "bank": "07",
+      "target": "079C9A",
+      "use": "079C93",
+      "meaning": "Start the action."
+    },
+    {
+      "at": "079C98",
+      "width": 2,
+      "bank": "07",
+      "target": "079C04",
+      "use": "079C93",
+      "meaning": "Advance the control step."
+    },
+    {
+      "at": "079BDF",
+      "width": 2,
+      "bank": "07",
+      "target": "079C63",
+      "use": "079BC4",
+      "meaning": "Role $04 action $0A leads to a layout refresh."
+    },
+    {
+      "at": "079C68",
+      "width": 2,
+      "bank": "07",
+      "target": "079C6C",
+      "use": "079C65",
+      "meaning": "Start the action."
+    },
+    {
+      "at": "079C6A",
+      "width": 2,
+      "bank": "07",
+      "target": "079C04",
+      "use": "079C65",
+      "meaning": "Advance the control step."
+    },
+    {
+      "at": "079BE1",
+      "width": 2,
+      "bank": "07",
+      "target": "079BEA",
+      "use": "079BC4",
+      "meaning": "Role $04 action $0C leads to a layout refresh."
+    },
+    {
+      "at": "079BEF",
+      "width": 2,
+      "bank": "07",
+      "target": "079BF3",
+      "use": "079BEC",
+      "meaning": "Start the action."
+    },
+    {
+      "at": "079BF1",
+      "width": 2,
+      "bank": "07",
+      "target": "079C04",
+      "use": "079BEC",
+      "meaning": "Advance the control step."
+    },
+    {
+      "at": "079CFA",
+      "width": 2,
+      "bank": "07",
+      "target": "079DC4",
+      "use": "079CEA",
+      "meaning": "Role $06 action $04 leads to a layout refresh."
+    },
+    {
+      "at": "079DC9",
+      "width": 2,
+      "bank": "07",
+      "target": "079DCD",
+      "use": "079DC6",
+      "meaning": "Start the action."
+    },
+    {
+      "at": "079DCB",
+      "width": 2,
+      "bank": "07",
+      "target": "079D23",
+      "use": "079DC6",
+      "meaning": "Advance the control step."
+    },
+    {
+      "at": "079CFE",
+      "width": 2,
+      "bank": "07",
+      "target": "079D3A",
+      "use": "079CEA",
+      "meaning": "Role $06 action $08 leads to a layout refresh."
+    },
+    {
+      "at": "079D3F",
+      "width": 2,
+      "bank": "07",
+      "target": "079D43",
+      "use": "079D3C",
+      "meaning": "Start the action."
+    },
+    {
+      "at": "079D41",
+      "width": 2,
+      "bank": "07",
+      "target": "079D23",
+      "use": "079D3C",
+      "meaning": "Advance the control step."
+    },
+    {
+      "at": "079D00",
+      "width": 2,
+      "bank": "07",
+      "target": "079DDE",
+      "use": "079CEA",
+      "meaning": "Role $06 action $0A leads to a layout refresh."
+    },
+    {
+      "at": "079DE3",
+      "width": 2,
+      "bank": "07",
+      "target": "079DE7",
+      "use": "079DE0",
+      "meaning": "Start the action."
+    },
+    {
+      "at": "079DE5",
+      "width": 2,
+      "bank": "07",
+      "target": "079D23",
+      "use": "079DE0",
+      "meaning": "Advance the control step."
+    },
+    {
+      "at": "079D02",
+      "width": 2,
+      "bank": "07",
+      "target": "079DAA",
+      "use": "079CEA",
+      "meaning": "Role $06 action $0C leads to a layout refresh."
+    },
+    {
+      "at": "079DAF",
+      "width": 2,
+      "bank": "07",
+      "target": "079DB3",
+      "use": "079DAC",
+      "meaning": "Start the action."
+    },
+    {
+      "at": "079DB1",
+      "width": 2,
+      "bank": "07",
+      "target": "079D23",
+      "use": "079DAC",
+      "meaning": "Advance the control step."
+    },
+    {
+      "at": "079D06",
+      "width": 2,
+      "bank": "07",
+      "target": "079D90",
+      "use": "079CEA",
+      "meaning": "Role $06 action $10 leads to a layout refresh."
+    },
+    {
+      "at": "079D95",
+      "width": 2,
+      "bank": "07",
+      "target": "079D99",
+      "use": "079D92",
+      "meaning": "Start the action."
+    },
+    {
+      "at": "079D97",
+      "width": 2,
+      "bank": "07",
+      "target": "079D23",
+      "use": "079D92",
+      "meaning": "Advance the control step."
+    },
+    {
+      "at": "079D08",
+      "width": 2,
+      "bank": "07",
+      "target": "079D76",
+      "use": "079CEA",
+      "meaning": "Role $06 action $12 leads to a layout refresh."
+    },
+    {
+      "at": "079D7B",
+      "width": 2,
+      "bank": "07",
+      "target": "079D7F",
+      "use": "079D78",
+      "meaning": "Start the action."
+    },
+    {
+      "at": "079D7D",
+      "width": 2,
+      "bank": "07",
+      "target": "079D23",
+      "use": "079D78",
+      "meaning": "Advance the control step."
+    },
+    {
+      "at": "079D0A",
+      "width": 2,
+      "bank": "07",
+      "target": "079D54",
+      "use": "079CEA",
+      "meaning": "Role $06 action $14 leads to a layout refresh."
+    },
+    {
+      "at": "079D59",
+      "width": 2,
+      "bank": "07",
+      "target": "079D5D",
+      "use": "079D56",
+      "meaning": "Start the action."
+    },
+    {
+      "at": "079D5B",
+      "width": 2,
+      "bank": "07",
+      "target": "079D23",
+      "use": "079D56",
+      "meaning": "Advance the control step."
+    },
+    {
+      "at": "079D0C",
+      "width": 2,
+      "bank": "07",
+      "target": "079D54",
+      "use": "079CEA",
+      "meaning": "Role $06 action $16 leads to a layout refresh."
+    },
+    {
+      "at": "079E48",
+      "width": 2,
+      "bank": "07",
+      "target": "079F0A",
+      "use": "079E38",
+      "meaning": "Role $08 action $04 leads to a layout refresh."
+    },
+    {
+      "at": "079F0F",
+      "width": 2,
+      "bank": "07",
+      "target": "079F13",
+      "use": "079F0C",
+      "meaning": "Start the action."
+    },
+    {
+      "at": "079F11",
+      "width": 2,
+      "bank": "07",
+      "target": "079E71",
+      "use": "079F0C",
+      "meaning": "Advance the control step."
+    },
+    {
+      "at": "079E4C",
+      "width": 2,
+      "bank": "07",
+      "target": "079E88",
+      "use": "079E38",
+      "meaning": "Role $08 action $08 leads to a layout refresh."
+    },
+    {
+      "at": "079E8D",
+      "width": 2,
+      "bank": "07",
+      "target": "079E91",
+      "use": "079E8A",
+      "meaning": "Start the action."
+    },
+    {
+      "at": "079E8F",
+      "width": 2,
+      "bank": "07",
+      "target": "079E71",
+      "use": "079E8A",
+      "meaning": "Advance the control step."
+    },
+    {
+      "at": "079E4E",
+      "width": 2,
+      "bank": "07",
+      "target": "079F24",
+      "use": "079E38",
+      "meaning": "Role $08 action $0A leads to a layout refresh."
+    },
+    {
+      "at": "079F29",
+      "width": 2,
+      "bank": "07",
+      "target": "079F2D",
+      "use": "079F26",
+      "meaning": "Start the action."
+    },
+    {
+      "at": "079F2B",
+      "width": 2,
+      "bank": "07",
+      "target": "079ED7",
+      "use": "079F26",
+      "meaning": "Advance the control step."
+    },
+    {
+      "at": "079E50",
+      "width": 2,
+      "bank": "07",
+      "target": "079EF0",
+      "use": "079E38",
+      "meaning": "Role $08 action $0C leads to a layout refresh."
+    },
+    {
+      "at": "079EF5",
+      "width": 2,
+      "bank": "07",
+      "target": "079EF9",
+      "use": "079EF2",
+      "meaning": "Start the action."
+    },
+    {
+      "at": "079EF7",
+      "width": 2,
+      "bank": "07",
+      "target": "079ED7",
+      "use": "079EF2",
+      "meaning": "Advance the control step."
+    },
+    {
+      "at": "079E54",
+      "width": 2,
+      "bank": "07",
+      "target": "079EC4",
+      "use": "079E38",
+      "meaning": "Role $08 action $10 leads to a layout refresh."
+    },
+    {
+      "at": "079E58",
+      "width": 2,
+      "bank": "07",
+      "target": "079EA2",
+      "use": "079E38",
+      "meaning": "Role $08 action $14 leads to a layout refresh."
+    },
+    {
+      "at": "079EA7",
+      "width": 2,
+      "bank": "07",
+      "target": "079EAB",
+      "use": "079EA4",
+      "meaning": "Start the action."
+    },
+    {
+      "at": "079EA9",
+      "width": 2,
+      "bank": "07",
+      "target": "079E71",
+      "use": "079EA4",
+      "meaning": "Advance the control step."
+    },
+    {
+      "at": "079E5A",
+      "width": 2,
+      "bank": "07",
+      "target": "079EA2",
+      "use": "079E38",
+      "meaning": "Role $08 action $16 leads to a layout refresh."
+    },
+    {
+      "at": "07A255",
+      "width": 2,
+      "bank": "07",
+      "target": "07A2B0",
+      "use": "07A245",
+      "meaning": "Role $0C action $04 leads to a layout refresh."
+    },
+    {
+      "at": "07A2B5",
+      "width": 2,
+      "bank": "07",
+      "target": "07A2B9",
+      "use": "07A2B2",
+      "meaning": "Start the action."
+    },
+    {
+      "at": "07A2B7",
+      "width": 2,
+      "bank": "07",
+      "target": "07A285",
+      "use": "07A2B2",
+      "meaning": "Advance the control step."
+    },
+    {
+      "at": "07A265",
+      "width": 2,
+      "bank": "07",
+      "target": "07A26A",
+      "use": "07A245",
+      "meaning": "Role $0C action $14 leads to a layout refresh."
+    },
+    {
+      "at": "07A267",
+      "width": 2,
+      "bank": "07",
+      "target": "07A26A",
+      "use": "07A245",
+      "meaning": "Role $0C action $16 leads to a layout refresh."
+    },
+    {
+      "at": "079AD3",
+      "width": 3,
+      "bank": "08",
+      "target": "08C861",
+      "use": "079AD2",
+      "meaning": "Layout 5 for role $02."
+    },
+    {
+      "at": "079AD9",
+      "width": 3,
+      "bank": "08",
+      "target": "08C705",
+      "use": "079AD8",
+      "meaning": "Apply the next control step to the linked slots."
+    },
+    {
+      "at": "079B04",
+      "width": 3,
+      "bank": "08",
+      "target": "08C861",
+      "use": "079B03",
+      "meaning": "Layout 0 for role $02."
+    },
+    {
+      "at": "079B0A",
+      "width": 3,
+      "bank": "08",
+      "target": "08C705",
+      "use": "079B09",
+      "meaning": "Apply the next control step to the linked slots."
+    },
+    {
+      "at": "079B32",
+      "width": 3,
+      "bank": "08",
+      "target": "08C861",
+      "use": "079B31",
+      "meaning": "Layout 0 for role $02."
+    },
+    {
+      "at": "079B38",
+      "width": 3,
+      "bank": "08",
+      "target": "08C705",
+      "use": "079B37",
+      "meaning": "Apply the next control step to the linked slots."
+    },
+    {
+      "at": "079B4C",
+      "width": 3,
+      "bank": "08",
+      "target": "08C861",
+      "use": "079B4B",
+      "meaning": "Layout 1 for role $02."
+    },
+    {
+      "at": "079B52",
+      "width": 3,
+      "bank": "08",
+      "target": "08C705",
+      "use": "079B51",
+      "meaning": "Apply the next control step to the linked slots."
+    },
+    {
+      "at": "079B7A",
+      "width": 3,
+      "bank": "08",
+      "target": "08C861",
+      "use": "079B79",
+      "meaning": "Layout 0 for role $02."
+    },
+    {
+      "at": "079B80",
+      "width": 3,
+      "bank": "08",
+      "target": "08C705",
+      "use": "079B7F",
+      "meaning": "Apply the next control step to the linked slots."
+    },
+    {
+      "at": "079BFA",
+      "width": 3,
+      "bank": "08",
+      "target": "08C861",
+      "use": "079BF9",
+      "meaning": "Layout 1 for role $04."
+    },
+    {
+      "at": "079C00",
+      "width": 3,
+      "bank": "08",
+      "target": "08C705",
+      "use": "079BFF",
+      "meaning": "Apply the next control step to the linked slots."
+    },
+    {
+      "at": "079C2B",
+      "width": 3,
+      "bank": "08",
+      "target": "08C861",
+      "use": "079C2A",
+      "meaning": "Layout 1 for role $04."
+    },
+    {
+      "at": "079C31",
+      "width": 3,
+      "bank": "08",
+      "target": "08C705",
+      "use": "079C30",
+      "meaning": "Apply the next control step to the linked slots."
+    },
+    {
+      "at": "079C59",
+      "width": 3,
+      "bank": "08",
+      "target": "08C861",
+      "use": "079C58",
+      "meaning": "Layout 1 for role $04."
+    },
+    {
+      "at": "079C5F",
+      "width": 3,
+      "bank": "08",
+      "target": "08C705",
+      "use": "079C5E",
+      "meaning": "Apply the next control step to the linked slots."
+    },
+    {
+      "at": "079C73",
+      "width": 3,
+      "bank": "08",
+      "target": "08C861",
+      "use": "079C72",
+      "meaning": "Layout 0 for role $04."
+    },
+    {
+      "at": "079C79",
+      "width": 3,
+      "bank": "08",
+      "target": "08C705",
+      "use": "079C78",
+      "meaning": "Apply the next control step to the linked slots."
+    },
+    {
+      "at": "079CA1",
+      "width": 3,
+      "bank": "08",
+      "target": "08C861",
+      "use": "079CA0",
+      "meaning": "Layout 1 for role $04."
+    },
+    {
+      "at": "079CA7",
+      "width": 3,
+      "bank": "08",
+      "target": "08C705",
+      "use": "079CA6",
+      "meaning": "Apply the next control step to the linked slots."
+    },
+    {
+      "at": "079D4A",
+      "width": 3,
+      "bank": "08",
+      "target": "08C861",
+      "use": "079D49",
+      "meaning": "Layout 2 for role $06."
+    },
+    {
+      "at": "079D50",
+      "width": 3,
+      "bank": "08",
+      "target": "08C705",
+      "use": "079D4F",
+      "meaning": "Apply the next control step to the linked slots."
+    },
+    {
+      "at": "079D64",
+      "width": 3,
+      "bank": "08",
+      "target": "08C861",
+      "use": "079D63",
+      "meaning": "Layout 2 for role $06."
+    },
+    {
+      "at": "079D72",
+      "width": 3,
+      "bank": "08",
+      "target": "08C705",
+      "use": "079D71",
+      "meaning": "Apply the next control step to the linked slots."
+    },
+    {
+      "at": "079D86",
+      "width": 3,
+      "bank": "08",
+      "target": "08C861",
+      "use": "079D85",
+      "meaning": "Layout 2 for role $06."
+    },
+    {
+      "at": "079D8C",
+      "width": 3,
+      "bank": "08",
+      "target": "08C705",
+      "use": "079D8B",
+      "meaning": "Apply the next control step to the linked slots."
+    },
+    {
+      "at": "079DA0",
+      "width": 3,
+      "bank": "08",
+      "target": "08C861",
+      "use": "079D9F",
+      "meaning": "Layout 7 for role $06."
+    },
+    {
+      "at": "079DA6",
+      "width": 3,
+      "bank": "08",
+      "target": "08C705",
+      "use": "079DA5",
+      "meaning": "Apply the next control step to the linked slots."
+    },
+    {
+      "at": "079DBA",
+      "width": 3,
+      "bank": "08",
+      "target": "08C861",
+      "use": "079DB9",
+      "meaning": "Layout 7 for role $06."
+    },
+    {
+      "at": "079DC0",
+      "width": 3,
+      "bank": "08",
+      "target": "08C705",
+      "use": "079DBF",
+      "meaning": "Apply the next control step to the linked slots."
+    },
+    {
+      "at": "079DD4",
+      "width": 3,
+      "bank": "08",
+      "target": "08C861",
+      "use": "079DD3",
+      "meaning": "Layout 2 for role $06."
+    },
+    {
+      "at": "079DDA",
+      "width": 3,
+      "bank": "08",
+      "target": "08C705",
+      "use": "079DD9",
+      "meaning": "Apply the next control step to the linked slots."
+    },
+    {
+      "at": "079DEE",
+      "width": 3,
+      "bank": "08",
+      "target": "08C861",
+      "use": "079DED",
+      "meaning": "Layout 6 for role $06."
+    },
+    {
+      "at": "079DF4",
+      "width": 3,
+      "bank": "08",
+      "target": "08C705",
+      "use": "079DF3",
+      "meaning": "Apply the next control step to the linked slots."
+    },
+    {
+      "at": "079E98",
+      "width": 3,
+      "bank": "08",
+      "target": "08C861",
+      "use": "079E97",
+      "meaning": "Layout 3 for role $08."
+    },
+    {
+      "at": "079E9E",
+      "width": 3,
+      "bank": "08",
+      "target": "08C705",
+      "use": "079E9D",
+      "meaning": "Apply the next control step to the linked slots."
+    },
+    {
+      "at": "079EB2",
+      "width": 3,
+      "bank": "08",
+      "target": "08C861",
+      "use": "079EB1",
+      "meaning": "Layout 3 for role $08."
+    },
+    {
+      "at": "079EC0",
+      "width": 3,
+      "bank": "08",
+      "target": "08C705",
+      "use": "079EBF",
+      "meaning": "Apply the next control step to the linked slots."
+    },
+    {
+      "at": "079ECD",
+      "width": 3,
+      "bank": "08",
+      "target": "08C861",
+      "use": "079ECC",
+      "meaning": "Layout 6 for role $08."
+    },
+    {
+      "at": "079ED3",
+      "width": 3,
+      "bank": "08",
+      "target": "08C705",
+      "use": "079ED2",
+      "meaning": "Apply the next control step to the linked slots."
+    },
+    {
+      "at": "079F00",
+      "width": 3,
+      "bank": "08",
+      "target": "08C861",
+      "use": "079EFF",
+      "meaning": "Layout 6 for role $08."
+    },
+    {
+      "at": "079F06",
+      "width": 3,
+      "bank": "08",
+      "target": "08C705",
+      "use": "079F05",
+      "meaning": "Apply the next control step to the linked slots."
+    },
+    {
+      "at": "079F1A",
+      "width": 3,
+      "bank": "08",
+      "target": "08C861",
+      "use": "079F19",
+      "meaning": "Layout 3 for role $08."
+    },
+    {
+      "at": "079F20",
+      "width": 3,
+      "bank": "08",
+      "target": "08C705",
+      "use": "079F1F",
+      "meaning": "Apply the next control step to the linked slots."
+    },
+    {
+      "at": "079F34",
+      "width": 3,
+      "bank": "08",
+      "target": "08C861",
+      "use": "079F33",
+      "meaning": "Layout 7 for role $08."
+    },
+    {
+      "at": "079F3A",
+      "width": 3,
+      "bank": "08",
+      "target": "08C705",
+      "use": "079F39",
+      "meaning": "Apply the next control step to the linked slots."
+    },
+    {
+      "at": "07A273",
+      "width": 3,
+      "bank": "08",
+      "target": "08C861",
+      "use": "07A272",
+      "meaning": "Layout 4 for role $0C."
+    },
+    {
+      "at": "07A281",
+      "width": 3,
+      "bank": "08",
+      "target": "08C705",
+      "use": "07A280",
+      "meaning": "Apply the next control step to the linked slots."
+    },
+    {
+      "at": "07A2C0",
+      "width": 3,
+      "bank": "08",
+      "target": "08C861",
+      "use": "07A2BF",
+      "meaning": "Layout 4 for role $0C."
+    },
+    {
+      "at": "07A2C6",
+      "width": 3,
+      "bank": "08",
+      "target": "08C705",
+      "use": "07A2C5",
+      "meaning": "Apply the next control step to the linked slots."
+    }
+  ],
+  "gaps": [
+    "All observations are static. Matching row counts do not establish successful allocation, valid live slot addresses, action reachability or exact update timing. No host gameplay or emulation was tested.",
+    "Only control flow and record structure are covered. The follow-up service reads its own count. Its script contents, visible output and child-specific later movement were not analyzed.",
+    "The fixed bank on exit assumes the normal $06 data bank convention. Scratch addresses and child slots must be distinct. The reviewed groups all have positive counts, and the service has no empty-group guard."
+  ]
+}

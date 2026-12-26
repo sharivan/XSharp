@@ -1,0 +1,1153 @@
+{
+  "id": "x1-shared-87c6b1",
+  "game": "X1",
+  "title": "Sky Claw player placement, facing and final release",
+  "summary": "The four bank $87 jumps belong to regular actor $49. Each reaches the same short return through the carry table. As long as the low seven player HP bits are nonzero, the service sets integer Y to body Y + 16, sets integer X to body X + 6 for $0BB9 bit six clear or body X - 6 for bit six set, then copies the low script bit to $0BC1. Both player fractions survive. The release visit after a blast clears the capture bits first and still calls placement. Recovery after a successful struggle leaves the coordinates alone for all 30 visits. The caller continues with weapon and contact tests regardless of the returned flags.",
+  "sources": [
+    "docs/parity/native-code/x1/x1-actor-sky-claw.md",
+    "docs/parity/native-code/x1/x1-player-states.md",
+    "docs/parity/native-code/x1/x1-rolling-shield.md",
+    "docs/enemies/native/sky-claw-controller.md",
+    "docs/player-capture.md",
+    "XSharpShared/Engine/Enemies/X1/X1SkyClawControl.cs",
+    "XSharp.Enemies.X1/Enemies/Functional/SkyClaw.cs",
+    "XSharp.Tests/X1SkyClawControlTests.cs"
+  ],
+  "blocks": [
+    {
+      "at": "87C6B1",
+      "m": 8,
+      "x": 8,
+      "role": "Place a live player and publish the low script bit",
+      "notes": {
+        "87C6B1": "D still names Sky Claw. Read player health through the low RAM mirror.",
+        "87C6B4": "Mask off bit seven. Both $00 and $80 give zero.",
+        "87C6B6": "Return directly without writing Y, X or the script byte. A is zero and C is unchanged.",
+        "87C6B8": "Widen A and clear carry. X and Y stay in byte mode.",
+        "87C6BA": "Read body integer Y, skipping its fraction.",
+        "87C6BC": "Add 16 in binary mode with 16-bit wrap.",
+        "87C6BF": "Replace player integer Y only. Player $0BAF survives.",
+        "87C6C2": "Default to X plus six.",
+        "87C6C5": "Memory BIT in word mode copies bit 14 into V. This is bit six of $0BB9.",
+        "87C6C8": "A clear facing bit keeps +6.",
+        "87C6CA": "A set bit selects -6.",
+        "87C6CD": "Discard any carry out of the Y sum.",
+        "87C6CE": "Add the chosen signed offset to the body integer X modulo 65536.",
+        "87C6D0": "Write only player integer X. The fraction at $0BAC is retained.",
+        "87C6D3": "Return A to byte width before accessing the script flags.",
+        "87C6D7": "Keep bit zero only. Z reflects that bit and N is clear.",
+        "87C6D9": "Replace the entire player byte with zero or one. Carry still comes from the X addition.",
+        "87C6DC": "All four jumps reuse the return address pushed at $87:C3D7. Continue at $87:C3DA."
+      },
+      "count": 19
+    },
+    {
+      "at": "87C3B4",
+      "m": 8,
+      "x": 8,
+      "role": "Record the patrol anchor before any capture",
+      "notes": {
+        "87C3B6": "Save the low byte of integer X, including bit zero.",
+        "87C3BA": "The next byte completes the anchor word.",
+        "87C3BE": "A negative parameter selects emergence rather than direct patrol.",
+        "87C3C2": "Set secondary offset six."
+      },
+      "count": 9
+    },
+    {
+      "at": "87C3C5",
+      "m": 8,
+      "x": 8,
+      "role": "Check range before the body can run a substate",
+      "notes": {
+        "87C3C5": "Range service runs before holding or moving.",
+        "87C3C9": "Clear carry enters the dispatch.",
+        "87C3CB": "Outside the range, take the retirement path."
+      },
+      "count": 3
+    },
+    {
+      "at": "87C3CF",
+      "m": 8,
+      "x": 8,
+      "role": "Call the current secondary state and consume its side effects",
+      "notes": {
+        "87C3D3": "Refresh body attributes.",
+        "87C3D5": "A held player corresponds to secondary offset four.",
+        "87C3D7": "Push the only short return address used by the carry dispatch and final placement jump.",
+        "87C3DA": "Overwrite the returned accumulator immediately. No branch consumes the placement flags.",
+        "87C3E0": "Install $D2F1.",
+        "87C3E2": "Check weapon interaction after any player movement.",
+        "87C3E6": "Zero skips the hit response.",
+        "87C3E8": "Nonnegative nonzero changes attributes only.",
+        "87C3EC": "A negative result selects destruction.",
+        "87C3EE": "Clear the secondary state to select ordinary destruction.",
+        "87C3F2": "Clear the three marked attribute bits.",
+        "87C3FA": "Install $D2E8 for body contact.",
+        "87C3FC": "Player contact follows the weapon test.",
+        "87C400": "Finish with visibility."
+      },
+      "count": 22
+    },
+    {
+      "at": "87C462",
+      "m": 8,
+      "x": 8,
+      "role": "Dive dispatch before the capture attempt",
+      "notes": {
+        "87C462": "Read the dive substate as an even byte offset.",
+        "87C464": "Select from four program-bank words."
+      },
+      "count": 2
+    },
+    {
+      "at": "87C46F",
+      "m": 8,
+      "x": 8,
+      "role": "Begin descent",
+      "notes": {
+        "87C471": "Select descending updates.",
+        "87C479": "Upward speed $FE00 means two pixels downward.",
+        "87C47D": "Initialize a 21-visit countdown.",
+        "87C481": "Set selector one."
+      },
+      "count": 11
+    },
+    {
+      "at": "87C486",
+      "m": 8,
+      "x": 8,
+      "role": "Test the descent clock before moving",
+      "notes": {
+        "87C488": "Twenty nonterminal visits move and test capture.",
+        "87C48C": "The terminal visit changes to the stationary window.",
+        "87C490": "Set selector two.",
+        "87C496": "Load 30 and return without attempting capture."
+      },
+      "count": 9
+    },
+    {
+      "at": "87C499",
+      "m": 8,
+      "x": 8,
+      "role": "Try capture after descending",
+      "notes": {
+        "87C499": "Advance vertical position.",
+        "87C49D": "Advance script.",
+        "87C4A1": "Use the body-phase return address for the capture test."
+      },
+      "count": 3
+    },
+    {
+      "at": "87C4A4",
+      "m": 8,
+      "x": 8,
+      "role": "Stationary window and retreat setup",
+      "notes": {
+        "87C4A6": "Only nonterminal visits call the admission helper. A full countdown gives 29 such probes.",
+        "87C4AA": "Begin retreat.",
+        "87C4AE": "Prepare 21 upward movements.",
+        "87C4B6": "Set +$0200 upward and skip capture."
+      },
+      "count": 11
+    },
+    {
+      "at": "87C4B9",
+      "m": 8,
+      "x": 8,
+      "role": "Try capture while stationary",
+      "notes": {
+        "87C4B9": "Only the script advances.",
+        "87C4BD": "Jump to the same admission helper as descent."
+      },
+      "count": 2
+    },
+    {
+      "at": "87C4C0",
+      "m": 8,
+      "x": 8,
+      "role": "Retreat bypasses admission",
+      "notes": {
+        "87C4C2": "Keep retreat active through the penultimate update.",
+        "87C4C6": "Return to patrol on expiry.",
+        "87C4C8": "Include the final movement even on expiry.",
+        "87C4CC": "Advance the script without placing the player."
+      },
+      "count": 7
+    },
+    {
+      "at": "87C608",
+      "m": 8,
+      "x": 8,
+      "role": "Admit a capture without placing the player yet",
+      "notes": {
+        "87C608": "Clear carry and widen A.",
+        "87C60C": "Use the same +16 offset as the placement service.",
+        "87C60F": "Unsigned compare against the player integer Y.",
+        "87C614": "Reject equality as well as a player above the threshold.",
+        "87C616": "Zero the contact value temporarily.",
+        "87C61E": "Use descriptor $D2ED for the mouth.",
+        "87C620": "Require a nonzero result from the common contact routine.",
+        "87C624": "Failure skips the capture writes.",
+        "87C62A": "Skip if another claim has already set player bit zero.",
+        "87C62E": "Set the player capture bit without changing other bits.",
+        "87C631": "OR one into the low anchor byte. This also shifts an even anchor one pixel to the right.",
+        "87C635": "Request carry for the next secondary dispatch.",
+        "87C637": "Begin that state at substate zero.",
+        "87C63B": "Restore contact value two, even on a successful claim.",
+        "87C643": "Restore descriptor $D2E8 before returning."
+      },
+      "count": 29
+    },
+    {
+      "at": "87C4D1",
+      "m": 8,
+      "x": 8,
+      "role": "Carry dispatch retains the caller stack",
+      "notes": {
+        "87C4D1": "Select zero, two, four, six or eight directly.",
+        "87C4D3": "Indexed JMP pushes nothing. The selected routine shares the return to $C3DA."
+      },
+      "count": 2
+    },
+    {
+      "at": "87C4E0",
+      "m": 8,
+      "x": 8,
+      "role": "First placement on carry initialization",
+      "notes": {
+        "87C4E2": "Next update lifts.",
+        "87C4E8": "A clear parameter sign bit keeps one lift.",
+        "87C4EC": "Negative parameters instead select eight lifts.",
+        "87C4F4": "Set upward velocity to $0200.",
+        "87C4F6": "Disable body contact damage during the hold.",
+        "87C4FA": "Select script two before reading its flags.",
+        "87C4FE": "First placement occurs before any lifting movement."
+      },
+      "count": 15
+    },
+    {
+      "at": "87C501",
+      "m": 8,
+      "x": 8,
+      "role": "Place after every lift, including the transition to travel",
+      "notes": {
+        "87C503": "While time remains, skip horizontal setup but still move up.",
+        "87C507": "The final lift prepares substate four.",
+        "87C509": "Use word A and indexes for the velocity choice.",
+        "87C510": "Only bit zero of the parameter reaches carry.",
+        "87C511": "A clear bit selects +384 subpixels per update.",
+        "87C516": "A set bit gives -384.",
+        "87C518": "Restore byte widths before counters and services.",
+        "87C51C": "Start 60 travel visits.",
+        "87C520": "Require 15 input edges.",
+        "87C526": "Both flash counters start at eight.",
+        "87C528": "Subtract the upward velocity before placement.",
+        "87C52C": "Advance the script before sampling its low flag.",
+        "87C530": "Jump with byte A and indexes."
+      },
+      "count": 22
+    },
+    {
+      "at": "87C533",
+      "m": 8,
+      "x": 8,
+      "role": "Prioritize timeout over travel and escape",
+      "notes": {
+        "87C535": "Skip the attribute pulse while the flash count remains nonzero.",
+        "87C539": "Clear attribute bits one to three.",
+        "87C53D": "Reload the old period before shortening it.",
+        "87C545": "Leave values other than one unchanged.",
+        "87C547": "Clamp the period back to two on reaching one.",
+        "87C54B": "Only the first 59 visits can move and test escape when starting at 60.",
+        "87C54F": "On expiry or a side obstruction, enter the blast wait.",
+        "87C553": "Start four visits even if no child slot is available.",
+        "87C555": "Request the blast once.",
+        "87C559": "Bypass placement and return to the common weapon check."
+      },
+      "count": 19
+    },
+    {
+      "at": "87C55A",
+      "m": 8,
+      "x": 8,
+      "role": "Travel and the escape selection visit",
+      "notes": {
+        "87C55D": "Combine both newly pressed input bytes.",
+        "87C560": "Zero input preserves the struggle counter.",
+        "87C564": "A nonzero word counts once regardless of how many bits changed.",
+        "87C568": "The fifteenth qualifying visit selects recovery.",
+        "87C56C": "Initialize 30 recovery visits.",
+        "87C570": "Restore body contact now.",
+        "87C574": "Initialize script one before testing side flags.",
+        "87C57D": "Either side bit overrides a newly selected recovery and bypasses placement.",
+        "87C57F": "Move and advance the script even on a successful escape selection.",
+        "87C582": "Apply the anchor limit before using body X.",
+        "87C585": "Place once more before the first recovery visit."
+      },
+      "count": 19
+    },
+    {
+      "at": "87C588",
+      "m": 8,
+      "x": 8,
+      "role": "Post-blast attachment through the release visit",
+      "notes": {
+        "87C58A": "The first three visits go straight to placement.",
+        "87C58E": "Visit four clears player claim bit zero before placement.",
+        "87C591": "Clear the same bit in the anchor.",
+        "87C595": "Request primary destruction.",
+        "87C597": "A nonzero secondary suppresses the ordinary explosion.",
+        "87C599": "Even after clearing both bits, jump to placement. Only masked health can veto the writes here."
+      },
+      "count": 9
+    },
+    {
+      "at": "87C59C",
+      "m": 8,
+      "x": 8,
+      "role": "Recovery does not call the held-position service",
+      "notes": {
+        "87C59E": "For 29 visits keep both claim bits set and continue the script.",
+        "87C5A2": "On visit 30 clear player bit zero.",
+        "87C5A5": "Clear the low anchor bit.",
+        "87C5A9": "Reset both dispatch levels to patrol.",
+        "87C5AB": "Advance on the release visit too, without writing player X or Y."
+      },
+      "count": 9
+    },
+    {
+      "at": "87C5FF",
+      "m": 8,
+      "x": 8,
+      "role": "Horizontal step shared by travel and patrol",
+      "notes": {
+        "87C5FF": "Apply signed velocity to the 24-bit X position.",
+        "87C603": "Advance script once before testing the bound."
+      },
+      "count": 3
+    },
+    {
+      "at": "87C6DD",
+      "m": 8,
+      "x": 8,
+      "role": "Correct the travel position before attaching the player",
+      "notes": {
+        "87C6DF": "Use integer X only.",
+        "87C6E2": "Subtract the full anchor word, including its capture bit.",
+        "87C6E4": "If negative, take the two's complement magnitude.",
+        "87C6EA": "Compare the magnitude to 64.",
+        "87C6ED": "Accept only distances below 64.",
+        "87C6F5": "At or beyond the boundary reverse the signed velocity.",
+        "87C6F7": "Undo the outward step with a second integration, without a second script advance.",
+        "87C6FB": "Both exits restore byte A."
+      },
+      "count": 16
+    },
+    {
+      "at": "87C5D9",
+      "m": 8,
+      "x": 8,
+      "role": "Destruction checks the low anchor bit independently",
+      "notes": {
+        "87C5DB": "Skip the ordinary explosion after the post-blast wait.",
+        "87C5DD": "Request the ordinary effect on the zero secondary path.",
+        "87C5E1": "Attempt fragments before testing the anchor.",
+        "87C5E7": "Only a set low bit requests player cleanup here.",
+        "87C5EB": "Clear player bit zero without calling placement.",
+        "87C5EE": "Release via the parameter-dependent path."
+      },
+      "count": 10
+    },
+    {
+      "at": "87C6FE",
+      "m": 8,
+      "x": 8,
+      "role": "Release selector",
+      "notes": {
+        "87C6FE": "Use placement bit seven.",
+        "87C700": "Clear chooses the alternate release.",
+        "87C702": "Negative parameters take this tail."
+      },
+      "count": 3
+    },
+    {
+      "at": "87C706",
+      "m": 8,
+      "x": 8,
+      "role": "Release with clear parameter sign",
+      "notes": {
+        "87C706": "Long jump to the other release entry."
+      },
+      "count": 1
+    },
+    {
+      "at": "80D500",
+      "m": 8,
+      "x": 8,
+      "role": "Ordinary regular-slot loop establishes byte widths",
+      "notes": {
+        "80D502": "Base of the regular array.",
+        "80D505": "Install each live record as the direct page.",
+        "80D506": "Set both widths to eight before reading status.",
+        "80D50A": "Skip an unoccupied slot.",
+        "80D50C": "Call the directory path.",
+        "80D50F": "Widen A and clear carry regardless of the preceding return width.",
+        "80D518": "Fifteen records of $40 bytes end below $1228."
+      },
+      "count": 14
+    },
+    {
+      "at": "80D546",
+      "m": 8,
+      "x": 8,
+      "role": "Dispatch regular actor ID $49",
+      "notes": {
+        "80D54A": "Snapshot integer X.",
+        "80D54E": "Snapshot integer Y.",
+        "80D550": "Return A to byte width.",
+        "80D554": "Remove the prior high visibility bit.",
+        "80D558": "Use twice the regular actor ID.",
+        "80D55A": "Fetch the bank $80 bridge word."
+      },
+      "count": 12
+    },
+    {
+      "at": "80FB34",
+      "m": 8,
+      "x": 8,
+      "role": "Sky Claw bridge",
+      "notes": {
+        "80FB34": "Enter bank $87 with D still naming the regular slot.",
+        "80FB38": "Return to the regular walker."
+      },
+      "count": 2
+    },
+    {
+      "at": "87C387",
+      "m": 8,
+      "x": 8,
+      "role": "Primary dispatch",
+      "notes": {
+        "87C387": "Use a byte offset into the primary table.",
+        "87C389": "Offset two selects the active body, four selects destruction."
+      },
+      "count": 2
+    },
+    {
+      "at": "81845C",
+      "m": 8,
+      "x": 8,
+      "role": "Establish what the player facing bit means during walking",
+      "notes": {
+        "818465": "Without direction enter the idle request.",
+        "81845C": "Update the desired facing from horizontal input.",
+        "81845F": "With direction held, continue to signed movement."
+      },
+      "count": 5
+    },
+    {
+      "at": "818468",
+      "m": 8,
+      "x": 8,
+      "role": "Apply the signed walking velocity",
+      "notes": {
+        "818468": "Select the speed sign from the requested facing.",
+        "818473": "A clear bit three takes the ordinary tail.",
+        "818479": "Otherwise test parity for the optional early return.",
+        "81846B": "Add this speed to X.",
+        "81847D": "Continue to the walking pose helper."
+      },
+      "count": 10
+    },
+    {
+      "at": "818480",
+      "m": 8,
+      "x": 8,
+      "role": "Alternate walk exit",
+      "notes": {
+        "818480": "Return without a pose request."
+      },
+      "count": 1
+    },
+    {
+      "at": "819576",
+      "m": 8,
+      "x": 8,
+      "role": "Direction priority",
+      "notes": {
+        "81957A": "If bit one is clear, try bit zero.",
+        "81957C": "Bit one wins when both are set and clears the requested facing."
+      },
+      "count": 5
+    },
+    {
+      "at": "81957F",
+      "m": 8,
+      "x": 8,
+      "role": "Positive facing request",
+      "notes": {
+        "819581": "No input leaves the facing unchanged.",
+        "819585": "Bit zero alone requests $40."
+      },
+      "count": 5
+    },
+    {
+      "at": "819960",
+      "m": 8,
+      "x": 8,
+      "role": "Resolve the facing sign independently of the capture code",
+      "notes": {
+        "819960": "Choose the speed row.",
+        "819968": "The first six words at $86:BA65 are positive magnitudes of 456, 376, 408, 376, 376 and 376 subpixels.",
+        "819973": "Write the signed velocity before X integration.",
+        "81996B": "V receives bit six of player +$69.",
+        "81996D": "Keep the positive velocity for a set bit.",
+        "81996F": "Negate it for a clear bit."
+      },
+      "count": 12
+    },
+    {
+      "at": "81818D",
+      "m": 8,
+      "x": 8,
+      "role": "Player epilogue commits facing",
+      "notes": {
+        "818191": "Remove old facing bits from +$11.",
+        "818193": "Merge the same +$69 that controls walking direction.",
+        "818195": "Publish the result at $0BB9 before restoring D and P.",
+        "81818D": "Clear player +$19 on this path. The Sky Claw output is transient."
+      },
+      "count": 7
+    }
+  ],
+  "fields": [
+    {
+      "base": "Sky Claw slot at D",
+      "offset": "+$01",
+      "size": 1,
+      "meaning": "Primary offset. Four schedules destruction.",
+      "refs": [
+        "87C387",
+        "87C595",
+        "87C3EC"
+      ]
+    },
+    {
+      "base": "Sky Claw slot at D",
+      "offset": "+$02",
+      "size": 1,
+      "meaning": "Secondary offset. Two is dive and four is carry. Destruction distinguishes zero from nonzero.",
+      "refs": [
+        "87C3D5",
+        "87C635",
+        "87C597",
+        "87C5A7",
+        "87C5D9"
+      ]
+    },
+    {
+      "base": "Sky Claw slot at D",
+      "offset": "+$03",
+      "size": 1,
+      "meaning": "Even substate index reused by dive and carry. The carry states run from zero through eight.",
+      "refs": [
+        "87C462",
+        "87C637",
+        "87C4D1",
+        "87C4E2",
+        "87C507",
+        "87C54F",
+        "87C568",
+        "87C5A9"
+      ]
+    },
+    {
+      "base": "Sky Claw slot at D",
+      "offset": "+$05",
+      "size": 2,
+      "meaning": "Body integer X, sampled after boundary correction. The preceding fractional byte is never copied to the player.",
+      "refs": [
+        "87C3B4",
+        "87C6DF",
+        "87C6CE"
+      ]
+    },
+    {
+      "base": "Sky Claw slot at D",
+      "offset": "+$08",
+      "size": 2,
+      "meaning": "Body integer Y used as both admission threshold base and attachment base.",
+      "refs": [
+        "87C60A",
+        "87C6BA"
+      ]
+    },
+    {
+      "base": "Sky Claw slot at D",
+      "offset": "+$0B",
+      "size": 1,
+      "meaning": "Parameter sign selects eight lifts instead of one. Bit zero chooses negative travel velocity. Neither determines the held player's horizontal offset.",
+      "refs": [
+        "87C4E6",
+        "87C50E",
+        "87C510",
+        "87C6FE"
+      ]
+    },
+    {
+      "base": "Sky Claw slot at D",
+      "offset": "+$0F",
+      "size": 1,
+      "meaning": "Script flags. Only the low bit is exported to the player.",
+      "refs": [
+        "87C6D5",
+        "87C6D7"
+      ]
+    },
+    {
+      "base": "Sky Claw slot at D",
+      "offset": "+$11",
+      "size": 1,
+      "meaning": "Body attributes refreshed before dispatch and masked during the flash. The facing test reads the separate player attributes.",
+      "refs": [
+        "87C3D3",
+        "87C539"
+      ]
+    },
+    {
+      "base": "Sky Claw slot at D",
+      "offset": "+$1A",
+      "size": 2,
+      "meaning": "Signed X velocity in 1/256 pixel units. Initially +384 or -384 for travel.",
+      "refs": [
+        "87C516",
+        "87C6EF",
+        "87C6F5"
+      ]
+    },
+    {
+      "base": "Sky Claw slot at D",
+      "offset": "+$1C",
+      "size": 2,
+      "meaning": "Upward velocity in 1/256 pixel units. $0200 during lift.",
+      "refs": [
+        "87C4F0",
+        "87C4F4",
+        "87C528"
+      ]
+    },
+    {
+      "base": "Sky Claw slot at D",
+      "offset": "+$20",
+      "size": 2,
+      "meaning": "Descriptor word changes between capture $D2ED, weapon test $D2F1 and body contact $D2E8.",
+      "refs": [
+        "87C61A",
+        "87C61E",
+        "87C63F",
+        "87C643",
+        "87C3DC",
+        "87C3E0",
+        "87C3F6",
+        "87C3FA"
+      ]
+    },
+    {
+      "base": "Sky Claw slot at D",
+      "offset": "+$26",
+      "size": 1,
+      "meaning": "Contact value. Claim probing temporarily clears it. Carry clears it again until escape restores two.",
+      "refs": [
+        "87C616",
+        "87C63B",
+        "87C4F6",
+        "87C570"
+      ]
+    },
+    {
+      "base": "Sky Claw slot at D",
+      "offset": "+$33",
+      "size": 1,
+      "meaning": "Visit countdown. After capture it starts at one or eight, then 60. Blast wait uses four and escape uses 30.",
+      "refs": [
+        "87C4EC",
+        "87C501",
+        "87C51C",
+        "87C549",
+        "87C553",
+        "87C56C",
+        "87C588",
+        "87C59C"
+      ]
+    },
+    {
+      "base": "Sky Claw slot at D",
+      "offset": "+$34",
+      "size": 1,
+      "meaning": "Flash interval countdown, reloaded from the previous period.",
+      "refs": [
+        "87C524",
+        "87C533",
+        "87C53D"
+      ]
+    },
+    {
+      "base": "Sky Claw slot at D",
+      "offset": "+$35",
+      "size": 1,
+      "meaning": "Flash period. Falls from eight to a minimum of two.",
+      "refs": [
+        "87C526",
+        "87C53B",
+        "87C53F",
+        "87C547"
+      ]
+    },
+    {
+      "base": "Sky Claw slot at D",
+      "offset": "+$36",
+      "size": 1,
+      "meaning": "Remaining nonzero new-input words before escape. Starts at 15.",
+      "refs": [
+        "87C520",
+        "87C562"
+      ]
+    },
+    {
+      "base": "Sky Claw slot at D",
+      "offset": "+$37",
+      "size": 2,
+      "meaning": "Patrol anchor and claim bit overlap. Setting bit zero can move an even anchor up by one. Clearing it can lower an originally odd anchor by one. The bound uses the full word.",
+      "refs": [
+        "87C3B6",
+        "87C3BA",
+        "87C631",
+        "87C6E2",
+        "87C591",
+        "87C5A5",
+        "87C5E4"
+      ]
+    },
+    {
+      "base": "Player at $0BA8",
+      "offset": "+$05",
+      "size": 2,
+      "meaning": "$0BAD receives body X plus six for a clear facing bit or minus six for a set bit. Preserve +$04.",
+      "refs": [
+        "87C6CE",
+        "87C6D0"
+      ]
+    },
+    {
+      "base": "Player at $0BA8",
+      "offset": "+$08",
+      "size": 2,
+      "meaning": "$0BB0 receives body Y plus 16. Preserve +$07. The earlier admission test reads it before any write.",
+      "refs": [
+        "87C60F",
+        "87C6BF"
+      ]
+    },
+    {
+      "base": "Player at $0BA8",
+      "offset": "+$11",
+      "size": 1,
+      "meaning": "$0BB9 bit six is sampled by a 16-bit BIT starting one byte earlier at $0BB8.",
+      "refs": [
+        "87C6C5",
+        "87C6C8"
+      ]
+    },
+    {
+      "base": "Player at $0BA8",
+      "offset": "+$19",
+      "size": 1,
+      "meaning": "$0BC1 is overwritten with the low body script bit when player health permits.",
+      "refs": [
+        "87C6D7",
+        "87C6D9",
+        "81818D"
+      ]
+    },
+    {
+      "base": "Player at $0BA8",
+      "offset": "+$27",
+      "size": 1,
+      "meaning": "$0BCF player health. Bit seven is ignored for placement.",
+      "refs": [
+        "87C6B1",
+        "87C6B4",
+        "87C6B6"
+      ]
+    },
+    {
+      "base": "Player at $0BA8",
+      "offset": "+$2B",
+      "size": 1,
+      "meaning": "$0BD3 bits zero and one request the blast path after checking escape.",
+      "refs": [
+        "87C578",
+        "87C57B",
+        "87C57D"
+      ]
+    },
+    {
+      "base": "Player at $0BA8",
+      "offset": "+$3A",
+      "size": 2,
+      "meaning": "$0BE2 and $0BE3 newly pressed logical input. One or more bits reduce the struggle count by one.",
+      "refs": [
+        "87C55A",
+        "87C55D",
+        "87C560"
+      ]
+    },
+    {
+      "base": "Player at $0BA8",
+      "offset": "+$7E",
+      "size": 1,
+      "meaning": "$0C26 bit zero is tested and set at admission, then cleared on release. Placement itself does not test it.",
+      "refs": [
+        "87C626",
+        "87C62E",
+        "87C58E",
+        "87C5A2",
+        "87C5EB"
+      ]
+    },
+    {
+      "base": "Player at $0BA8",
+      "offset": "+$69",
+      "size": 1,
+      "meaning": "Desired facing. Bit six set preserves positive walking speed and is merged into +$11.",
+      "refs": [
+        "81957C",
+        "819585",
+        "81996B",
+        "818193",
+        "818195"
+      ]
+    }
+  ],
+  "pointers": [
+    {
+      "at": "80F985",
+      "width": 2,
+      "bank": "80",
+      "target": "80FB34",
+      "use": "80D55A",
+      "meaning": "Bank $80 regular directory at $F8F3 plus twice $49."
+    },
+    {
+      "at": "80FB35",
+      "width": 3,
+      "bank": "87",
+      "target": "87C387",
+      "use": "80FB34",
+      "meaning": "Long bridge into Sky Claw."
+    },
+    {
+      "at": "87C38C",
+      "width": 2,
+      "bank": "87",
+      "target": "87C392",
+      "use": "87C389",
+      "meaning": "Initialization."
+    },
+    {
+      "at": "87C38E",
+      "width": 2,
+      "bank": "87",
+      "target": "87C3C5",
+      "use": "87C389",
+      "meaning": "Body update."
+    },
+    {
+      "at": "87C390",
+      "width": 2,
+      "bank": "87",
+      "target": "87C5D9",
+      "use": "87C389",
+      "meaning": "Destruction."
+    },
+    {
+      "at": "87C406",
+      "width": 2,
+      "bank": "87",
+      "target": "87C462",
+      "use": "87C3D7",
+      "meaning": "Secondary offset two selects the dive."
+    },
+    {
+      "at": "87C408",
+      "width": 2,
+      "bank": "87",
+      "target": "87C4D1",
+      "use": "87C3D7",
+      "meaning": "Secondary offset four selects carry and pushes the short return address."
+    },
+    {
+      "at": "87C467",
+      "width": 2,
+      "bank": "87",
+      "target": "87C46F",
+      "use": "87C464",
+      "meaning": "Begin descent."
+    },
+    {
+      "at": "87C469",
+      "width": 2,
+      "bank": "87",
+      "target": "87C486",
+      "use": "87C464",
+      "meaning": "Descend."
+    },
+    {
+      "at": "87C46B",
+      "width": 2,
+      "bank": "87",
+      "target": "87C4A4",
+      "use": "87C464",
+      "meaning": "Wait and probe."
+    },
+    {
+      "at": "87C46D",
+      "width": 2,
+      "bank": "87",
+      "target": "87C4C0",
+      "use": "87C464",
+      "meaning": "Retreat."
+    },
+    {
+      "at": "87C4D6",
+      "width": 2,
+      "bank": "87",
+      "target": "87C4E0",
+      "use": "87C4D3",
+      "meaning": "First placement."
+    },
+    {
+      "at": "87C4D8",
+      "width": 2,
+      "bank": "87",
+      "target": "87C501",
+      "use": "87C4D3",
+      "meaning": "Lift."
+    },
+    {
+      "at": "87C4DA",
+      "width": 2,
+      "bank": "87",
+      "target": "87C533",
+      "use": "87C4D3",
+      "meaning": "Travel."
+    },
+    {
+      "at": "87C4DC",
+      "width": 2,
+      "bank": "87",
+      "target": "87C588",
+      "use": "87C4D3",
+      "meaning": "Blast wait."
+    },
+    {
+      "at": "87C4DE",
+      "width": 2,
+      "bank": "87",
+      "target": "87C59C",
+      "use": "87C4D3",
+      "meaning": "Recovery without placement."
+    },
+    {
+      "at": "87C4FF",
+      "width": 2,
+      "bank": "87",
+      "target": "87C6B1",
+      "use": "87C4FE",
+      "meaning": "Carry setup uses a two-byte JMP operand in program bank $87."
+    },
+    {
+      "at": "87C531",
+      "width": 2,
+      "bank": "87",
+      "target": "87C6B1",
+      "use": "87C530",
+      "meaning": "Lift uses a two-byte JMP operand in program bank $87."
+    },
+    {
+      "at": "87C586",
+      "width": 2,
+      "bank": "87",
+      "target": "87C6B1",
+      "use": "87C585",
+      "meaning": "Travel uses a two-byte JMP operand in program bank $87."
+    },
+    {
+      "at": "87C59A",
+      "width": 2,
+      "bank": "87",
+      "target": "87C6B1",
+      "use": "87C599",
+      "meaning": "Blast wait and final release uses a two-byte JMP operand in program bank $87."
+    },
+    {
+      "at": "87C4A2",
+      "width": 2,
+      "bank": "87",
+      "target": "87C608",
+      "use": "87C4A1",
+      "meaning": "Descending admission probe."
+    },
+    {
+      "at": "87C4BE",
+      "width": 2,
+      "bank": "87",
+      "target": "87C608",
+      "use": "87C4BD",
+      "meaning": "Stationary admission probe."
+    },
+    {
+      "at": "87C580",
+      "width": 2,
+      "bank": "87",
+      "target": "87C5FF",
+      "use": "87C57F",
+      "meaning": "Apply one step and one script advance."
+    },
+    {
+      "at": "87C583",
+      "width": 2,
+      "bank": "87",
+      "target": "87C6DD",
+      "use": "87C582",
+      "meaning": "Test the bound and correct X before placement."
+    },
+    {
+      "at": "87C621",
+      "width": 3,
+      "bank": "84",
+      "target": "849B03",
+      "use": "87C620",
+      "meaning": "Capture contact."
+    },
+    {
+      "at": "87C4FB",
+      "width": 3,
+      "bank": "84",
+      "target": "848F07",
+      "use": "87C4FA",
+      "meaning": "Select carry script."
+    },
+    {
+      "at": "87C529",
+      "width": 3,
+      "bank": "82",
+      "target": "82825D",
+      "use": "87C528",
+      "meaning": "Lift."
+    },
+    {
+      "at": "87C52D",
+      "width": 3,
+      "bank": "84",
+      "target": "848EEA",
+      "use": "87C52C",
+      "meaning": "Advance before placement."
+    },
+    {
+      "at": "87C556",
+      "width": 3,
+      "bank": "84",
+      "target": "84A445",
+      "use": "87C555",
+      "meaning": "Request one blast."
+    },
+    {
+      "at": "87C575",
+      "width": 3,
+      "bank": "84",
+      "target": "848F07",
+      "use": "87C574",
+      "meaning": "Select recovery script."
+    },
+    {
+      "at": "87C600",
+      "width": 3,
+      "bank": "82",
+      "target": "82823E",
+      "use": "87C5FF",
+      "meaning": "Horizontal motion."
+    },
+    {
+      "at": "87C604",
+      "width": 3,
+      "bank": "84",
+      "target": "848EEA",
+      "use": "87C603",
+      "meaning": "Advance before the anchor check."
+    },
+    {
+      "at": "87C6F8",
+      "width": 3,
+      "bank": "82",
+      "target": "82823E",
+      "use": "87C6F7",
+      "meaning": "Undo horizontal overshoot."
+    },
+    {
+      "at": "87C3E3",
+      "width": 3,
+      "bank": "84",
+      "target": "849B43",
+      "use": "87C3E2",
+      "meaning": "Weapon check after return."
+    },
+    {
+      "at": "87C3FD",
+      "width": 3,
+      "bank": "84",
+      "target": "849B03",
+      "use": "87C3FC",
+      "meaning": "Normal contact."
+    },
+    {
+      "at": "87C401",
+      "width": 3,
+      "bank": "82",
+      "target": "8280B4",
+      "use": "87C400",
+      "meaning": "Visibility tail."
+    },
+    {
+      "at": "81845D",
+      "width": 2,
+      "bank": "81",
+      "target": "819576",
+      "use": "81845C",
+      "meaning": "Sample direction."
+    },
+    {
+      "at": "818469",
+      "width": 2,
+      "bank": "81",
+      "target": "819960",
+      "use": "818468",
+      "meaning": "Compute the signed speed."
+    },
+    {
+      "at": "81846C",
+      "width": 3,
+      "bank": "82",
+      "target": "82823E",
+      "use": "81846B",
+      "meaning": "Add that signed speed to world X."
+    }
+  ],
+  "gaps": [
+    "A horizontal sign discrepancy is visible in source. Player +$69 bit six set retains positive walking speed and becomes $0BB9 bit six. The same set bit produces positive launch velocity in the Rolling Shield initializer at $83:9315. Sky Claw instead puts that player six pixels to the left of the body. X1SkyClawControl.Place adds six for PlayerFacesRight, and its host maps that property to Direction.RIGHT. For body X = 100, the native set-bit case gives 94 and the managed right-facing case gives 106. The managed fraction test expects 94 for false. Confirm the captured orientation mapping with a trace before changing the implementation.",
+    "The XSharp control preserves fractions and checks player life. Its host additionally checks ownership, death and removal conditions. On the fourth blast wait the managed Carry calls Place before Release. The ROM clears both claim bits before jumping to placement. The managed host selects a hurt pose and later requests falling. Full pose and collision timing needs a gameplay trace.",
+    "The 20 type 3 ID $49 placement records counted in the local input cover stages $04 and $05 and all have parameter zero. The eight-lift and negative-velocity alternatives are code paths. Their use by dynamic spawners remains open. The counters here count body dispatches, which can differ from rendered frames.",
+    "The original writes one bit as a full byte to player +$19. The player epilogue clears this field and $81:A151 copies it to a second record on another path. The managed adapter passes the value to animation Start. The static writes alone do not prove that these uses have the same visible result. All arithmetic assumes normal binary mode and low RAM mirrors under DBR $86."
+  ]
+}

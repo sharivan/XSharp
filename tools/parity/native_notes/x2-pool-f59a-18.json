@@ -1,0 +1,756 @@
+{
+  "id": "x2-pool-f59a-18",
+  "game": "X2",
+  "title": "Stage 05 completion count and ordered slot requests",
+  "sources": [
+    "EnemyExtractor/RomImage.cs",
+    "XSharp.LevelSandbox/Assets/Levels/X2/05.xlevel",
+    "docs/parity/native-code/x2/x2-actor-barrier-attacker.md",
+    "docs/parity/native-code/x2/x2-actor-installer.md",
+    "docs/parity/native-code/x2/x2-additional-checkpoints-05.md"
+  ],
+  "blocks": [
+    {
+      "at": "80D001",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "Read the occupied type 0 slot in byte mode.",
+      "notes": {
+        "80D001": "Load local ID $18 from +$0A.",
+        "80D003": "Convert the ID to a byte displacement of $30.",
+        "80D005": "Read the program-bank word at $80:F5CA using table $F59A."
+      }
+    },
+    {
+      "at": "80F644",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Long-call the stage 05 object handler.",
+      "notes": {
+        "80F644": "Switch program bank to $2A for the body.",
+        "80F648": "Return to the slot loop. The bridge itself has no width-dependent operands."
+      }
+    },
+    {
+      "at": "2AF104",
+      "count": 18,
+      "m": 8,
+      "x": 8,
+      "role": "Run setup once and choose between two requests from a flag count.",
+      "notes": {
+        "2AF104": "Read the local initialization byte.",
+        "2AF106": "Any nonzero value skips setup and all three slot attempts.",
+        "2AF108": "Increment before any fallible allocations, preventing retries on later turns.",
+        "2AF10A": "Widen A only. X remains a byte for the descending loop.",
+        "2AF10C": "Start at byte displacement $5E.",
+        "2AF111": "Fill a 96-byte staging range with a single repeated word.",
+        "2AF114": "Two decrements step to the preceding word.",
+        "2AF116": "Include index zero and stop on the negative byte index.",
+        "2AF118": "Increment the full word at $00A1 while A is wide. Carry out of its low byte can affect $00A2.",
+        "2AF11B": "Restore byte A.",
+        "2AF11D": "Count eight flags using the helper that temporarily selects direct page zero.",
+        "2AF121": "Read the count at absolute $0001 after the original direct page has been restored.",
+        "2AF126": "Only an exact count of two takes the following load.",
+        "2AF12A": "Skip the alternate selection."
+      }
+    },
+    {
+      "at": "2AF12C",
+      "count": 35,
+      "m": 8,
+      "x": 8,
+      "role": "Choose the alternate request when needed, then attempt three children in descending order.",
+      "notes": {
+        "2AF12C": "All counts except two choose $11.",
+        "2AF12E": "Both paths submit their selector through the same helper.",
+        "2AF132": "Widen both index registers before initializing the child ordinal.",
+        "2AF134": "Start with ordinal two.",
+        "2AF137": "Scan for the first free short slot, preserving Y.",
+        "2AF13B": "Failure ends the loop without rolling back earlier successes.",
+        "2AF13D": "Set the free slot occupancy byte to one.",
+        "2AF142": "Set the child ID to $10 in this pool.",
+        "2AF147": "Set child +$02 to two.",
+        "2AF14F": "Ordinals two and one keep $30.",
+        "2AF151": "Ordinal zero substitutes $70.",
+        "2AF153": "Store child attributes.",
+        "2AF158": "Add the ordinal to $3A.",
+        "2AF15A": "Write child subtypes $3C, $3B and $3A in that order.",
+        "2AF15D": "Preserve the word ordinal on the stack.",
+        "2AF15E": "Select word A and clear carry.",
+        "2AF163": "Convert the ordinal to a four-byte record offset by doubling twice.",
+        "2AF164": "Read a world X word using DBR $06.",
+        "2AF167": "Set integer X in the new slot.",
+        "2AF16A": "Read Y from the adjacent word.",
+        "2AF16D": "Set integer Y.",
+        "2AF170": "Restore byte A only.",
+        "2AF172": "Restore word Y.",
+        "2AF174": "Continue through ordinal zero. Decrement from zero leaves $FFFF.",
+        "2AF176": "Return with byte A and word indexes on either allocation outcome."
+      }
+    },
+    {
+      "at": "2AF177",
+      "count": 6,
+      "m": 8,
+      "x": 8,
+      "role": "Poll the high bit on every later update.",
+      "notes": {
+        "2AF177": "Read the shared flag byte.",
+        "2AF17A": "If bit 7 is set, leave both outputs unchanged.",
+        "2AF17E": "Otherwise overwrite $1F36 with $80.",
+        "2AF181": "Clear $09E6 as a byte.",
+        "2AF184": "Return without clearing this actor's occupancy or checking the new slots."
+      }
+    },
+    {
+      "at": "00A106",
+      "count": 6,
+      "m": 8,
+      "x": 8,
+      "role": "Run the counting subroutine against global scratch.",
+      "notes": {
+        "00A106": "Preserve the caller's slot direct page.",
+        "00A10A": "Set D to zero.",
+        "00A10B": "Accumulate a mask and a count separately.",
+        "00A10E": "Restore the previous D."
+      }
+    },
+    {
+      "at": "2AF4CE",
+      "count": 10,
+      "m": 8,
+      "x": 8,
+      "role": "Package the request without decoding its content.",
+      "notes": {
+        "2AF4CE": "Store the selected value in the low byte of scratch $0008.",
+        "2AF4D3": "Set parameter byte zero.",
+        "2AF4D8": "Set parameter byte two.",
+        "2AF4DD": "Set parameter byte four.",
+        "2AF4E2": "Set parameter byte six.",
+        "2AF4E5": "Transfer control to the common request service."
+      }
+    },
+    {
+      "at": "00DA97",
+      "count": 13,
+      "m": 8,
+      "x": 16,
+      "role": "Look for an unused short slot without changing the ordinal in Y.",
+      "notes": {
+        "00DA97": "Select wide A and indexes.",
+        "00DA99": "First candidate at $1818.",
+        "00DA9C": "Test the first word, not just the occupancy byte.",
+        "00DA9F": "Zero enters the shared success exit.",
+        "00DAA3": "Add the $20-byte slot stride.",
+        "00DAA7": "The upper bound $1D18 is exclusive.",
+        "00DAAA": "Continue through the final base $1CF8.",
+        "00DAAE": "Return a nonzero flag on exhaustion."
+      }
+    },
+    {
+      "at": "00DAFF",
+      "count": 2,
+      "m": 16,
+      "x": 16,
+      "role": "Preserve the free slot in X with Z set.",
+      "notes": {
+        "00DAFF": "Set M and Z together. Return byte A and word indices."
+      }
+    },
+    {
+      "at": "00A110",
+      "count": 15,
+      "m": 8,
+      "x": 8,
+      "role": "Derive two separate results from the eight stage flags.",
+      "notes": {
+        "00A110": "Clear the packed mask.",
+        "00A112": "Clear the count.",
+        "00A114": "Start at byte offset $0E.",
+        "00A116": "Shift once per stage, including missing flags.",
+        "00A118": "BIT copies the sampled byte's bit 6 into overflow.",
+        "00A11B": "A clear bit skips the count and mask updates.",
+        "00A11F": "Insert one in the low bit.",
+        "00A121": "Increment the count once for a set bit.",
+        "00A123": "Two decrements skip the intervening byte.",
+        "00A125": "Continue through index zero.",
+        "00A129": "Compare the packed result with $FF. The object reads the count instead of using this comparison."
+      }
+    },
+    {
+      "at": "02E7CB",
+      "count": 22,
+      "m": 8,
+      "x": 8,
+      "role": "Attempt the controlling short slot before the three companion requests.",
+      "notes": {
+        "02E7CB": "Search the same pool used later for ID $10.",
+        "02E7CF": "Allocation failure skips the success-only flag and parameter writes.",
+        "02E7D1": "Claim the free slot.",
+        "02E7D6": "Set local ID $2A.",
+        "02E7D9": "Publish that ID to $1F4F.",
+        "02E7DF": "Save the screen-enable mirror.",
+        "02E7E5": "Clear its bit 2.",
+        "02E7EA": "Set bit 7 of the shared gate polled by the parent.",
+        "02E7F0": "Copy scratch zero to child +$04.",
+        "02E7F6": "Copy scratch two to +$05.",
+        "02E7FC": "Copy scratch four to +$07.",
+        "02E802": "Copy scratch six to +$08.",
+        "02E808": "Copy the selected value to +$06."
+      }
+    },
+    {
+      "at": "80D008",
+      "count": 19,
+      "m": 8,
+      "x": 8,
+      "role": "Dispatch occupied short slots through the family-one word table.",
+      "notes": {
+        "80D008": "Select word A before loading the first base.",
+        "80D00D": "Install a slot as the direct page.",
+        "80D00E": "Select byte operands.",
+        "80D012": "Skip empty entries.",
+        "80D016": "Clear the previous presentation bit.",
+        "80D018": "Use the local child ID.",
+        "80D01A": "Double it for word indexing.",
+        "80D01C": "Select one of the family-one bridges.",
+        "80D01F": "Prepare address arithmetic.",
+        "80D022": "Step by $20 bytes.",
+        "80D025": "Bound the scan below $1D18.",
+        "80D028": "Continue if a slot remains.",
+        "80D02A": "Restore byte registers."
+      }
+    },
+    {
+      "at": "80F72B",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Resolve the three companion slots to their shared handler.",
+      "notes": {
+        "80F72B": "The program switches to bank $03 for these three local IDs."
+      }
+    },
+    {
+      "at": "02E80B",
+      "count": 4,
+      "m": 8,
+      "x": 16,
+      "role": "Complete the controller request on either allocation result.",
+      "notes": {
+        "02E80B": "Restore byte indices.",
+        "02E80F": "Clear only bit zero of $1F3F. Failure does not actively clear bit 7."
+      }
+    },
+    {
+      "at": "80CFA1",
+      "count": 16,
+      "m": 8,
+      "x": 8,
+      "role": "Scan the normal type-zero range at $30-byte spacing.",
+      "notes": {
+        "80CFA1": "Widen A for the starting direct-page address.",
+        "80CFA6": "Set D to the current slot.",
+        "80CFA7": "Use byte A and indexes.",
+        "80CFAB": "Skip an unoccupied entry.",
+        "80CFAD": "Save position and dispatch the populated slot.",
+        "80CFB3": "A nonzero mode byte changes the remaining scan path.",
+        "80CFB5": "Clear carry and widen only A, allowing the previous child loop to have returned word indices.",
+        "80CFB8": "Step to the next $30-byte slot.",
+        "80CFBB": "Bound the scan below $1818.",
+        "80CFBE": "Loop and restore byte widths before the next occupancy test.",
+        "80CFC0": "Restore byte widths at the end."
+      }
+    },
+    {
+      "at": "80CFF1",
+      "count": 8,
+      "m": 8,
+      "x": 8,
+      "role": "Save integer position and drop the old submission bit before parent dispatch.",
+      "notes": {
+        "80CFF1": "Widen A for two word copies.",
+        "80CFF5": "Save X.",
+        "80CFF9": "Save Y.",
+        "80CFFB": "Narrow A again.",
+        "80CFFF": "Clear the preceding submission bit."
+      }
+    },
+    {
+      "at": "80F7A9",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Resolve the first allocated actor.",
+      "notes": {
+        "80F7A9": "Call the routine that processes ID $2A."
+      }
+    },
+    {
+      "at": "02E50F",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Separate initialization from a continuing request.",
+      "notes": {
+        "02E50F": "Load the short-slot initialization state.",
+        "02E511": "Zero enters setup.",
+        "02E513": "Otherwise jump to the active handler."
+      }
+    },
+    {
+      "at": "03EAC3",
+      "count": 28,
+      "m": 8,
+      "x": 8,
+      "role": "ID $10 consumes the subtype only on setup.",
+      "notes": {
+        "03EAC5": "A nonzero lifetime goes to the action table.",
+        "03EAC7": "Initialize once.",
+        "03EAC9": "Read the subtype that the parent supplied.",
+        "03EACB": "Clear the slot byte after reading it.",
+        "03EACD": "Two byte shifts multiply the ordinal by four.",
+        "03EAD0": "With $3C, $3B and $3A this selects four-byte records at $06:E8DF, $06:E8DB and $06:E8D7 respectively.",
+        "03EAD6": "Set the shared status byte.",
+        "03EADE": "Store the resolved slot attribute.",
+        "03EAE4": "Parent values $30 and $70 have bits 1 through 3 clear. These requests use the merge path.",
+        "03EAE8": "Preserve the upper attribute bits.",
+        "03EAF0": "Merge the selected low bits.",
+        "03EAF5": "Copy the last record byte.",
+        "03EAFA": "Copy the second record byte.",
+        "03EAFF": "Tail-call the common initialization helper."
+      }
+    },
+    {
+      "at": "03EB03",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Resolve the action assigned to each companion.",
+      "notes": {
+        "03EB03": "Reuse the action byte set by the parent.",
+        "03EB05": "Byte offset two selects the second word in program bank $03."
+      }
+    },
+    {
+      "at": "03EB38",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "Companions wait on a local marker, independently of the parent gate.",
+      "notes": {
+        "03EB3A": "A set sign bit bypasses animation advance.",
+        "03EB3C": "Otherwise run one advance.",
+        "03EB40": "Both branches submit the slot."
+      }
+    },
+    {
+      "at": "02E5FF",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "The active ID $2A controller indexes a phase table.",
+      "notes": {
+        "02E5FF": "Read the controller's phase.",
+        "02E601": "Offset four selects a path that can clear the parent's gate."
+      }
+    },
+    {
+      "at": "02E642",
+      "count": 20,
+      "m": 8,
+      "x": 8,
+      "role": "Test the controller's release conditions in phase four.",
+      "notes": {
+        "02E642": "Check the stage and checkpoint special cases.",
+        "02E645": "A match bypasses the pair of local countdowns.",
+        "02E647": "Count nonzero counters at entry.",
+        "02E64C": "Skip counter A if already zero.",
+        "02E64E": "Count the active counter before decrementing it.",
+        "02E651": "Decrement +$1A.",
+        "02E655": "Skip counter B when zero.",
+        "02E657": "Count B before the decrement.",
+        "02E65A": "Decrement +$1B.",
+        "02E661": "Outside the special cases only a pre-decrement count of one falls through.",
+        "02E666": "Nonzero $1F38 prevents release on this path.",
+        "02E66A": "Select phase six.",
+        "02E66E": "Clear bit 7 of the parent's polled byte."
+      }
+    },
+    {
+      "at": "02E813",
+      "count": 7,
+      "m": 8,
+      "x": 8,
+      "role": "Return Z for the controller's special-case test.",
+      "notes": {
+        "02E813": "Read stage number.",
+        "02E816": "Zero returns with Z set.",
+        "02E81A": "Stages other than zero and five return with Z clear.",
+        "02E81C": "Read the checkpoint only for stage 05.",
+        "02E81F": "Only checkpoint six sets Z here."
+      }
+    }
+  ],
+  "fields": [
+    {
+      "base": "Actor direct page",
+      "offset": "+$01",
+      "size": 1,
+      "meaning": "Zero initiates the requests. Any nonzero value skips directly to the later gate. The increment precedes every allocation.",
+      "refs": [
+        "2AF104",
+        "2AF106",
+        "2AF108"
+      ]
+    },
+    {
+      "base": "Actor direct page",
+      "offset": "+$0A",
+      "size": 1,
+      "meaning": "Parent ID $18 indexes the family-zero table. The constructed slots use a different table and independent local IDs.",
+      "refs": [
+        "80D001",
+        "80D003",
+        "80D005"
+      ]
+    },
+    {
+      "base": "Low WRAM mirror",
+      "offset": "$1FBB",
+      "size": 15,
+      "meaning": "Eight sampled bytes at offsets 0, 2, 4, 6, 8, 10, 12 and 14. Only bit 6 contributes. Offsets are visited in descending order.",
+      "refs": [
+        "00A114",
+        "00A118",
+        "00A11B",
+        "00A123",
+        "00A125"
+      ]
+    },
+    {
+      "base": "Low WRAM mirror",
+      "offset": "$0000",
+      "size": 2,
+      "meaning": "The low byte holds a packed flag mask. The next byte is a count in the range 0 through 8. Only count two chooses $12. The parameter helper overwrites scratch zero after selection.",
+      "refs": [
+        "00A110",
+        "00A112",
+        "00A11F",
+        "00A121",
+        "2AF121",
+        "2AF124",
+        "2AF126",
+        "2AF4D3"
+      ]
+    },
+    {
+      "base": "Low WRAM mirror",
+      "offset": "$00A1",
+      "size": 2,
+      "meaning": "A word increment after the setup buffer fill. The high byte changes only if the low byte overflows.",
+      "refs": [
+        "2AF118",
+        "2AF11B"
+      ]
+    },
+    {
+      "base": "Low WRAM mirror",
+      "offset": "$1F3F",
+      "size": 1,
+      "meaning": "Busy bit 7 is set by successful ID $2A allocation. The parent checks this shared bit on every later update, without retaining a child address.",
+      "refs": [
+        "02E7EA",
+        "2AF177",
+        "2AF17A"
+      ]
+    },
+    {
+      "base": "Low WRAM mirror",
+      "offset": "$1F36",
+      "size": 1,
+      "meaning": "Completion byte overwritten with $80 whenever the gate's sign bit is clear on a later update.",
+      "refs": [
+        "2AF17A",
+        "2AF17E"
+      ]
+    },
+    {
+      "base": "Low WRAM mirror",
+      "offset": "$09E6",
+      "size": 1,
+      "meaning": "One byte is cleared on each same completion path. No word store or timer decrement appears here.",
+      "refs": [
+        "2AF17A",
+        "2AF181"
+      ]
+    },
+    {
+      "base": "Low WRAM mirror",
+      "offset": "$1818",
+      "size": 1280,
+      "meaning": "Forty $20-byte slots through base $1CF8. The first request and the three later attempts compete in this pool. Successful allocation returns word X and sets Z. Exhaustion clears Z.",
+      "refs": [
+        "00DA99",
+        "00DA9F",
+        "00DAA3",
+        "00DAA7",
+        "00DAFF",
+        "2AF137",
+        "02E7CB"
+      ]
+    },
+    {
+      "base": "Allocated ID $2A",
+      "offset": "+$04",
+      "size": 5,
+      "meaning": "For controller ID $2A, the first two bytes come from scratch zero and two, +$06 receives the selected $11 or $12, then the last two come from scratch four and six.",
+      "refs": [
+        "02E7F0",
+        "02E7F6",
+        "02E808",
+        "02E7FC",
+        "02E802"
+      ]
+    },
+    {
+      "base": "Allocated ID $10",
+      "offset": "+$02",
+      "size": 1,
+      "meaning": "The parent sets action two in all successful companion slots.",
+      "refs": [
+        "2AF145",
+        "2AF147"
+      ]
+    },
+    {
+      "base": "Allocated ID $10",
+      "offset": "+$0B",
+      "size": 1,
+      "meaning": "Subtype $3A plus ordinal. In request order this produces $3C, $3B and $3A.",
+      "refs": [
+        "2AF156",
+        "2AF158",
+        "2AF15A"
+      ]
+    },
+    {
+      "base": "Allocated ID $10",
+      "offset": "+$11",
+      "size": 1,
+      "meaning": "Parent attributes are $30 on the first two requests and $70 on the last request.",
+      "refs": [
+        "2AF14A",
+        "2AF14C",
+        "2AF14F",
+        "2AF151",
+        "2AF153"
+      ]
+    },
+    {
+      "base": "LoROM DBR $06",
+      "offset": "$E6AE",
+      "size": 12,
+      "meaning": "Three records, each a little-endian integer X then Y pair. Descending requests use (192,920), (128,926) and (48,916). They do not add the authored parent coordinates.",
+      "refs": [
+        "2AF134",
+        "2AF161",
+        "2AF162",
+        "2AF164",
+        "2AF167",
+        "2AF16A",
+        "2AF16D"
+      ]
+    },
+    {
+      "base": "Low WRAM mirror",
+      "offset": "$1518",
+      "size": 768,
+      "meaning": "The normal parent scan covers sixteen $30-byte slots from $1518 through base $17E8. Its upper bound is also the base of the independent $20-byte pool used by its children.",
+      "refs": [
+        "80CFA3",
+        "80CFB8",
+        "80CFBB",
+        "80D00A"
+      ]
+    },
+    {
+      "base": "LoROM DBR $06",
+      "offset": "$E8D7",
+      "size": 12,
+      "meaning": "Three consecutive four-byte setup records. The child reads this table after converting its subtype to a byte displacement into the full table at $E7EF.",
+      "refs": [
+        "03EAC9",
+        "03EACD",
+        "03EACE",
+        "03EAD0",
+        "03EAF2",
+        "03EAF7",
+        "03EAFC"
+      ]
+    },
+    {
+      "base": "Allocated ID $2A",
+      "offset": "+$1A",
+      "size": 2,
+      "meaning": "Two separate one-byte counters for controller phase four. The branch compares the number that were nonzero before decrementing them.",
+      "refs": [
+        "02E64A",
+        "02E651",
+        "02E653",
+        "02E65A",
+        "02E65F",
+        "02E661"
+      ]
+    },
+    {
+      "base": "Low WRAM mirror",
+      "offset": "$1F38",
+      "size": 1,
+      "meaning": "An additional busy flag prevents clearing bit 7 when nonzero on the reviewed phase-four path.",
+      "refs": [
+        "02E663",
+        "02E666",
+        "02E66E"
+      ]
+    }
+  ],
+  "pointers": [
+    {
+      "at": "80F5CA",
+      "use": "80D005",
+      "target": "80F644",
+      "width": 2,
+      "bank": "80",
+      "meaning": "Type 0 index $18 points at the local bridge in bank $80."
+    },
+    {
+      "at": "80F645",
+      "use": "80F644",
+      "target": "2AF104",
+      "width": 3,
+      "bank": "2A",
+      "meaning": "The bridge operand contains the full address $2A:F104."
+    },
+    {
+      "at": "2AF11E",
+      "use": "2AF11D",
+      "target": "00A106",
+      "width": 3,
+      "bank": "00",
+      "meaning": "Resolve the two scratch outputs before the branch."
+    },
+    {
+      "at": "2AF12F",
+      "use": "2AF12E",
+      "target": "2AF4CE",
+      "width": 3,
+      "bank": "2A",
+      "meaning": "Prepare the shared request parameters."
+    },
+    {
+      "at": "2AF138",
+      "use": "2AF137",
+      "target": "00DA97",
+      "width": 3,
+      "bank": "00",
+      "meaning": "First-free allocation in the $1818 effect pool."
+    },
+    {
+      "at": "00A10C",
+      "use": "00A10B",
+      "target": "00A110",
+      "width": 2,
+      "bank": "00",
+      "meaning": "The program bank remains zero during the counting call."
+    },
+    {
+      "at": "2AF4E6",
+      "use": "2AF4E5",
+      "target": "02E7CB",
+      "width": 3,
+      "bank": "02",
+      "meaning": "Common request handler using the scratch parameters."
+    },
+    {
+      "at": "02E7CC",
+      "use": "02E7CB",
+      "target": "00DA97",
+      "width": 3,
+      "bank": "00",
+      "meaning": "Search for the first request before trying any ID $10 slots."
+    },
+    {
+      "at": "80F673",
+      "use": "80D01C",
+      "target": "80F72B",
+      "width": 2,
+      "bank": "80",
+      "meaning": "Short-slot ID $10 at table base $F653 plus $20."
+    },
+    {
+      "at": "80F72C",
+      "use": "80F72B",
+      "target": "03EAC3",
+      "width": 3,
+      "bank": "03",
+      "meaning": "Child initialization consumes the subtype that the parent set."
+    },
+    {
+      "at": "80CFAE",
+      "use": "80CFAD",
+      "target": "80CFF1",
+      "width": 2,
+      "bank": "80",
+      "meaning": "Call the parent slot dispatcher within bank $80."
+    },
+    {
+      "at": "80F6A7",
+      "use": "80D01C",
+      "target": "80F7A9",
+      "width": 2,
+      "bank": "80",
+      "meaning": "Local ID $2A selects the controller bridge at table offset $54."
+    },
+    {
+      "at": "80F7AA",
+      "use": "80F7A9",
+      "target": "02E50F",
+      "width": 3,
+      "bank": "02",
+      "meaning": "Short-slot controller entry. This is independent of the type-zero parent."
+    },
+    {
+      "at": "03EB0A",
+      "use": "03EB05",
+      "target": "03EB38",
+      "width": 2,
+      "bank": "03",
+      "meaning": "Companion action two. The subtype no longer selects a handler because setup consumed it."
+    },
+    {
+      "at": "02E608",
+      "use": "02E601",
+      "target": "02E642",
+      "width": 2,
+      "bank": "02",
+      "meaning": "Controller phase $04 can release $1F3F bit 7 independently of the ID $10 slots."
+    },
+    {
+      "at": "02E643",
+      "use": "02E642",
+      "target": "02E813",
+      "width": 2,
+      "bank": "02",
+      "meaning": "Stage 05 checkpoint 6 takes the special timing branch if the controller reaches phase four."
+    }
+  ],
+  "gaps": [
+    "The native event survives in the package. The two exported entities found at its coordinates are palette triggers matching separate type 1 events 2 and 3. No dedicated binding for type 0 event 4 was established.",
+    "No activation or scene trace was run. The controller's phase-four release branch is confirmed, but its entire progression and the scene that reaches the placement are not established by the placement itself. Other writers can change the shared gate. The request payloads and visible output were not examined.",
+    "If the initial ID $2A reservation fails, its success-only set of bit 7 is skipped. The request epilogue clears only bit zero. A stale high bit could still keep the parent waiting. No retry is present in the parent."
+  ],
+  "summary": "X2 USA SHA-1 637079014421563283CDED6AEAA0604597B2E33C. Stage 05 event 4 is the sole type 0 ID $18 placement in the default set, subtype zero at (128,896). It counts bit 6 in eight stage entries. Exactly two select $12, all other counts select $11. The parent first requests short-slot ID $2A, then up to three ID $10 companions in the same pool. Companion requests stop on the first failed allocation. A later parent call polls shared bit 7 of $1F3F. It does not wait on individual child addresses. The absolute tables assume the ordinary data bank $06. The program-bank bridges use the $80 mirror."
+}

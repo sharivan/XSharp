@@ -1,0 +1,3675 @@
+{
+  "id": "x1-shared-8088a2",
+  "game": "X1",
+  "title": "X1 positional requests, signed offsets and the interrupt queue",
+  "summary": "USA 1.0, SHA-1 449A00631208FBCC8D58209E66D0D488674B7FB1. All 109 indexed calls use JSL $80:88A2. Of those callers, 100 use byte A and byte indices, five use byte A with word indices, and four use word A and word indices. The CPU stores the command low byte and a signed positional parameter derived from the current direct-page owner at +$05 minus player X at $0BAD. Interpret the difference as a wrapped signed word, halve toward negative infinity, then clamp to -127 through 127. The return restores X, Y, accumulator and index widths, and carry. D is unchanged. The low byte of A holds the next write cursor. PLX supplies N and Z. The producer has no rejection test. A gated NMI consumes at most one pair per invocation. The zero-parameter entry at $80:88CD and explicit-Y entry at $80:887F share the ring but skip the position calculation.",
+  "sources": [
+    "XSharp/Engine/NativeSounds.cs",
+    "XSharp/Engine/Sound/NativeSoundPlayback.cs",
+    "XSharp/Engine/CommonAudio.cs",
+    "XSharp/Engine/Players/CommonAudioProfile.cs",
+    "XSharp/Engine/Entities/Enemies/Enemy.cs",
+    "XSharp.Enemies.X1/Enemies/Functional/ArmorSoldier.cs",
+    "XSharp.Enemies.X1/Enemies/Functional/CragMan.cs",
+    "XSharp.Enemies.X1/Enemies/Functional/Compressor.cs",
+    "XSharp.Enemies.X1/Enemies/Functional/RayTrap.cs",
+    "XSharp.Enemies.X1/Enemies/Functional/Gulpfer.cs",
+    "XSharpShared/Engine/Enemies/X1/X1GulpferControl.cs",
+    "XSharp.Enemies.X1/Enemies/Functional/FlamePillar.cs",
+    "XSharp.Enemies.Common/Native/FlamePillarControl.cs"
+  ],
+  "blocks": [
+    {
+      "at": "8088A2",
+      "count": 16,
+      "role": "Save the caller and form a signed horizontal displacement.",
+      "notes": {
+        "8088A2": "PHX and PHY run before any width change. The initial pushes use the caller index width. The common byte entry is shown.",
+        "8088A4": "Save P before all arithmetic. Native gameplay uses binary subtraction.",
+        "8088A7": "Force byte indices after widening A. Word callers already saved the high halves of X and Y.",
+        "8088A9": "Push the entire accumulator, including the hidden high byte on byte-A entry.",
+        "8088AA": "Read the integer X from D plus five. D may point to an enemy, projectile or effect. No slot search occurs.",
+        "8088AD": "Subtract the live player integer X at $0BAD with carry set. The following sign test uses the wrapped difference.",
+        "8088B0": "BPL selects the nonnegative half. There is no overflow correction.",
+        "8088B2": "On the negative half LSR drops the low bit. Reinsert the sign bit to implement floor division by two.",
+        "8088B6": "Keep a signed half-distance of -127 or greater. The word compare cannot overflow in this reduced range.",
+        "8088BB": "Replace more negative values by $FF81. A result byte $80 cannot be emitted by this path."
+      },
+      "m": 8,
+      "x": 8
+    },
+    {
+      "at": "8088C0",
+      "count": 7,
+      "role": "Bound the positive half and recover the command.",
+      "notes": {
+        "8088C0": "Divide the nonnegative word by two.",
+        "8088C4": "A value below 127 skips the replacement. Equality writes the same value.",
+        "8088C9": "Transfer the low eight bits of the clamped word to Y. Negative results occupy $81 through $FF.",
+        "8088CA": "Restore both bytes of A. Only the low byte will be published.",
+        "8088CB": "Use the shared long-call tail, bypassing the zero-parameter setup."
+      },
+      "m": 16,
+      "x": 8
+    },
+    {
+      "at": "8088CD",
+      "count": 5,
+      "role": "Compare the zero-parameter long entry.",
+      "notes": {
+        "8088CD": "This entry also saves X, Y and P at their original widths. It never reads the owner or player coordinates.",
+        "8088D2": "Force a neutral parameter and fall through. The join can have either A width."
+      },
+      "m": 8,
+      "x": 8
+    },
+    {
+      "at": "8088D4",
+      "count": 11,
+      "role": "Publish two bytes before the write cursor.",
+      "notes": {
+        "8088D4": "Force byte A and indices regardless of incoming A width. This sets carry temporarily. PLP restores the original carry.",
+        "8088D6": "Load an even byte offset. There is no comparison to the read cursor.",
+        "8088D9": "Store the command byte first.",
+        "8088DD": "Store the parameter next. The consumer still sees the old write cursor.",
+        "8088E0": "Advance one pair using two increments.",
+        "8088E3": "Mask to an even offset modulo 32. Cursor $1E advances to zero.",
+        "8088E5": "Publish the next write address. A low still contains this offset.",
+        "8088E8": "Restore saved status and both widths before pulling Y and X."
+      },
+      "m": 16,
+      "x": 8
+    },
+    {
+      "at": "8088E9",
+      "count": 3,
+      "role": "Return through the long-call stack frame.",
+      "notes": {
+        "8088E9": "Shown for byte indices. A word-index caller pulls two bytes for each register.",
+        "8088EA": "PLX refreshes N and Z from the restored X, overwriting those bits of P. Carry remains the incoming carry.",
+        "8088EB": "RTL returns to the byte after the three-byte operand. There is no success flag."
+      },
+      "m": 8,
+      "x": 8
+    },
+    {
+      "at": "80887F",
+      "count": 6,
+      "role": "Compare a caller-supplied parameter.",
+      "notes": {
+        "808882": "Take only the low bytes of A and Y. This path does not clamp Y.",
+        "808884": "A short call enters the other ring writer after its zero-parameter setup.",
+        "808887": "Restore the original widths and carry.",
+        "80887F": "Preserve the caller indices just as at the positional entry."
+      },
+      "m": 8,
+      "x": 8
+    },
+    {
+      "at": "808888",
+      "count": 3,
+      "role": "Restore the explicit-parameter caller.",
+      "notes": {
+        "808889": "N and Z again reflect the restored X."
+      },
+      "m": 8,
+      "x": 8
+    },
+    {
+      "at": "80888B",
+      "count": 12,
+      "role": "Use the local short-call ring writer.",
+      "notes": {
+        "808892": "Write command at the even byte.",
+        "808896": "Write Y at the adjacent odd byte.",
+        "80888B": "Force byte registers for local callers.",
+        "80888D": "Clear the parameter when entering here. Calls to $888F preserve the supplied low byte instead.",
+        "80888F": "Read the same write cursor as $88D6.",
+        "80889C": "Keep an even offset in the same 32-byte ring.",
+        "80889E": "Write the cursor last. A near caller receives the cursor in A, X advanced twice and the current Y. This return uses RTS."
+      },
+      "m": 8,
+      "x": 8
+    },
+    {
+      "at": "808867",
+      "count": 3,
+      "role": "Enter the local writer with fixed command $FF.",
+      "notes": {
+        "808867": "Use the low Y parameter supplied by the caller and branch directly to $888F."
+      },
+      "m": 8,
+      "x": 8
+    },
+    {
+      "at": "80886D",
+      "count": 3,
+      "role": "Enter the local writer with fixed command $FE.",
+      "notes": {
+        "80886D": "Use the low Y parameter supplied by the caller and branch directly to $888F."
+      },
+      "m": 8,
+      "x": 8
+    },
+    {
+      "at": "808873",
+      "count": 3,
+      "role": "Enter the local writer with fixed command $F6.",
+      "notes": {
+        "808873": "Use the low Y parameter supplied by the caller and branch directly to $888F."
+      },
+      "m": 8,
+      "x": 8
+    },
+    {
+      "at": "808879",
+      "count": 3,
+      "role": "Enter the local writer with fixed command $F0.",
+      "notes": {
+        "808879": "Use the low Y parameter supplied by the caller and branch directly to $888F."
+      },
+      "m": 8,
+      "x": 8
+    },
+    {
+      "at": "80C503",
+      "count": 5,
+      "role": "Pass an explicit pair from the pause path.",
+      "notes": {
+        "80C503": "Supply Y = $FF. The positional calculation is skipped.",
+        "80C507": "Emit $FE with that argument.",
+        "80C50B": "Reload the local byte before testing it. No acknowledgement is checked."
+      },
+      "m": 8,
+      "x": 8
+    },
+    {
+      "at": "809B45",
+      "count": 6,
+      "role": "Append two records in order through short bank-$80 calls.",
+      "notes": {
+        "809B48": "Zero skips the two requests here.",
+        "809B4C": "Fixed $F6 with argument four.",
+        "809B51": "Submit $F1 through the zero-parameter entry. The writer does not wait for the first entry to drain."
+      },
+      "m": 8,
+      "x": 8
+    },
+    {
+      "at": "80801B",
+      "count": 3,
+      "role": "Identify the usual data bank.",
+      "notes": {
+        "80801B": "The main bank setup supplies $86. The low WRAM mirror serves the absolute queue and player references."
+      },
+      "m": 8,
+      "x": 8
+    },
+    {
+      "at": "00FFA4",
+      "count": 1,
+      "role": "Follow the native NMI vector through bank zero.",
+      "notes": {
+        "00FFA4": "The word at $00:FFEA selects this mirror. The long jump establishes program bank $80."
+      },
+      "m": 8,
+      "x": 8
+    },
+    {
+      "at": "808168",
+      "count": 24,
+      "role": "Gate the near consumer from the native interrupt.",
+      "notes": {
+        "808168": "REP forces word registers and binary mode regardless of the interrupted caller.",
+        "808172": "D becomes zero in the interrupt context.",
+        "808174": "DBR becomes $80 from the program bank. Its low WRAM addresses reach the same ring.",
+        "808175": "Use byte registers for the dispatch and pending flags.",
+        "808190": "Program bank $80 supplies the high address byte for JSR $8822.",
+        "808195": "Set both pending bytes to $FF even if no request was consumed.",
+        "80817A": "Advance the interrupt counter even on a skipped consumer call.",
+        "80818B": "Both pending bytes must be zero.",
+        "80818E": "A nonzero result skips this drain opportunity."
+      },
+      "m": 8,
+      "x": 8
+    },
+    {
+      "at": "808822",
+      "count": 20,
+      "role": "Test both cursors, then the peer counter.",
+      "notes": {
+        "808822": "The consumer always selects byte registers.",
+        "808824": "Use the read cursor as an even byte index.",
+        "808833": "On a mismatch return without touching the read cursor.",
+        "808835": "Advance the expected byte modulo 256 on success.",
+        "808840": "Read the command byte second.",
+        "808845": "Below $F0 proceed directly to command publication.",
+        "808849": "For $F0 through $FD also initialize the two control ports with the parameter.",
+        "80882A": "Equal cursors are treated as empty. No separate full indicator is checked.",
+        "80882F": "Compare the port with the expected counter in long WRAM.",
+        "80883A": "Read the odd parameter at the old cursor and write it to $2141 first.",
+        "80884B": "For $FE and $FF clear $2142 and put two into $2143. The original parameter has already reached $2141."
+      },
+      "m": 8,
+      "x": 8
+    },
+    {
+      "at": "808855",
+      "count": 9,
+      "role": "Publish the command and advance one pair.",
+      "notes": {
+        "808855": "For $F0 through $FD the additional port receives the original Y argument.",
+        "808861": "Advance by two and keep only bits one through four.",
+        "808863": "Publish the new read cursor after the port stores.",
+        "808866": "The return has no loop to fetch a second pair.",
+        "80885B": "All successful paths write the command here."
+      },
+      "m": 8,
+      "x": 8
+    },
+    {
+      "at": "8086EB",
+      "count": 13,
+      "role": "Recognize the queue reset in transfer setup.",
+      "notes": {
+        "808701": "Wait for equality here. The interrupt consumer instead returns on mismatch.",
+        "808708": "Publish the separately saved control byte directly.",
+        "8086EB": "The preceding setup has byte A and word X. TXA tests only the low index byte.",
+        "8086EC": "Zero bypasses this clear and handshake.",
+        "8086EE": "Start at byte 31. Decrement through zero to clear all 16 command and parameter pairs.",
+        "8086F7": "Reset both cursors after clearing the ring."
+      },
+      "m": 8,
+      "x": 16
+    },
+    {
+      "at": "8080B9",
+      "count": 10,
+      "role": "Identify a task-side acknowledgement.",
+      "notes": {
+        "8080BE": "The $60 final-task case uses the second clear site.",
+        "8080C2": "Other tasks continue scanning until the $70 limit.",
+        "8080C6": "Clear the task-side pending byte and rejoin the wait."
+      },
+      "m": 8,
+      "x": 8
+    },
+    {
+      "at": "8080CC",
+      "count": 1,
+      "role": "Acknowledge before dispatch of the final task.",
+      "notes": {
+        "8080CC": "Clear $0B9D before examining the final task record."
+      },
+      "m": 8,
+      "x": 8
+    },
+    {
+      "at": "8084C3",
+      "count": 3,
+      "role": "Identify the IRQ-side acknowledgement path.",
+      "notes": {
+        "8084C6": "This IRQ state clears $0BA0. The task-side byte is separate."
+      },
+      "m": 8,
+      "x": 8
+    },
+    {
+      "at": "808517",
+      "count": 5,
+      "role": "Acknowledge on the alternate IRQ path.",
+      "notes": {
+        "80851F": "This path also clears $0BA0."
+      },
+      "m": 8,
+      "x": 8
+    },
+    {
+      "at": "808524",
+      "count": 7,
+      "role": "Return to the interrupted code.",
+      "notes": {
+        "808524": "Use word pulls for the saved interrupt context. RTI restores its own P."
+      },
+      "m": 8,
+      "x": 8
+    },
+    {
+      "at": "808099",
+      "count": 8,
+      "role": "Distinguish task scheduling from the raw interrupt count.",
+      "notes": {
+        "80809F": "Use byte registers for the wait and task index.",
+        "8080A1": "Poll the task-side pending flag.",
+        "8080A6": "Advance the accepted task counter after leaving the wait."
+      },
+      "m": 8,
+      "x": 8
+    },
+    {
+      "at": "8084A1",
+      "count": 15,
+      "role": "Route IRQ acknowledgement by a byte selector.",
+      "notes": {
+        "8084A1": "Save the interrupted context with word registers.",
+        "8084AE": "Select byte registers for the current IRQ state.",
+        "8084B6": "A negative state bypasses the table and still acknowledges.",
+        "8084B8": "Nonnegative even offsets select bank-$80 words. Cases 4 and 6 do not clear $0BA0."
+      },
+      "m": 8,
+      "x": 8
+    },
+    {
+      "at": "8084CB",
+      "count": 20,
+      "role": "Acknowledge IRQ selector two.",
+      "notes": {
+        "8084DF": "Widen A for the compare adjustment.",
+        "8084F3": "Restore byte A before the gate store.",
+        "8084F5": "Clear the IRQ-side pending byte.",
+        "8084FA": "Advance the IRQ selector to four."
+      },
+      "m": 8,
+      "x": 8
+    },
+    {
+      "at": "8084FF",
+      "count": 8,
+      "role": "Skip acknowledgement on selector four.",
+      "notes": {
+        "808510": "Rearm selector two and leave the pending byte as it was."
+      },
+      "m": 8,
+      "x": 8
+    },
+    {
+      "at": "808515",
+      "count": 1,
+      "role": "Skip acknowledgement on selector six.",
+      "notes": {
+        "808515": "Branch directly to register restoration."
+      },
+      "m": 8,
+      "x": 8
+    },
+    {
+      "at": "80D500",
+      "count": 14,
+      "role": "Anchor D in the normal enemy sweep.",
+      "notes": {
+        "80D502": "Select the first 64-byte enemy record.",
+        "80D505": "TCD establishes the owner for local fields.",
+        "80D506": "Use byte A and indices before dispatch.",
+        "80D50C": "Only occupied slots reach the actor.",
+        "80D512": "Step $40 through the pool ending before $1228."
+      },
+      "m": 8,
+      "x": 8
+    },
+    {
+      "at": "80D546",
+      "count": 12,
+      "role": "Preserve owner D through the enemy bridge.",
+      "notes": {
+        "80D54A": "Save the prior integer X. The positional command later reads the current +$05 instead.",
+        "80D556": "Double the local ID.",
+        "80D55A": "Use program bank $80 for the selected word."
+      },
+      "m": 8,
+      "x": 8
+    },
+    {
+      "at": "80FB0C",
+      "count": 2,
+      "role": "Enter actor $41 with D still on its record.",
+      "notes": {
+        "80FB0C": "A long call invokes the actor and RTS returns to the sweep."
+      },
+      "m": 8,
+      "x": 8
+    },
+    {
+      "at": "80FBC5",
+      "count": 2,
+      "role": "Enter actor $66 with D still on its record.",
+      "notes": {
+        "80FBC5": "A long call invokes the actor and RTS returns to the sweep."
+      },
+      "m": 8,
+      "x": 8
+    },
+    {
+      "at": "8193A8",
+      "count": 12,
+      "role": "Retain an allocation address for a neutral request.",
+      "notes": {
+        "8193AB": "Apply count and admission guards before allocation.",
+        "8193C0": "The allocation service returns byte A and word X."
+      },
+      "m": 8,
+      "x": 8
+    },
+    {
+      "at": "8193C4",
+      "count": 18,
+      "role": "Observe the zero-parameter entry with live word X.",
+      "notes": {
+        "8193C4": "Failure skips commitment.",
+        "8193D2": "Only bit six of the control byte requests the extra command.",
+        "8193DC": "The player sends $17 through $88CD while X is a word. This entry does not need D for positioning.",
+        "8193E4": "A later veto can still skip activation.",
+        "8193E8": "The slot address in X must be preserved for this indexed store."
+      },
+      "m": 8,
+      "x": 16
+    },
+    {
+      "at": "849B43",
+      "count": 18,
+      "role": "Keep D on the receiver while scanning incoming player slots.",
+      "notes": {
+        "849B43": "Set word indices for the weapon slot search.",
+        "849B4D": "A nonzero receiver cooldown prevents the test.",
+        "849B55": "X is the incoming weapon address. D continues to identify the receiver.",
+        "849B5F": "Reject a weapon with its own exclusion byte set.",
+        "849B64": "Carry set admits the overlap.",
+        "849B6A": "Continue directly into the response lookup with this weapon."
+      },
+      "m": 8,
+      "x": 8
+    },
+    {
+      "at": "849E10",
+      "count": 29,
+      "role": "Resolve the damage row and the special response table.",
+      "notes": {
+        "849E15": "Read the weapon ID separately from D.",
+        "849E25": "Select a relative row in bank $86 by twice the low resistance selector.",
+        "849E29": "Add the weapon ID. Y holds the response index during the regular requests.",
+        "849E35": "Publish the incoming ID for the punch test.",
+        "849E40": "A nonnegative response is an ordinary damage byte.",
+        "849E4B": "A high-bit response uses an even byte offset into the bank-$84 handler words.",
+        "849E4E": "Recover X from scratch after a special response."
+      },
+      "m": 8,
+      "x": 16
+    },
+    {
+      "at": "849E53",
+      "count": 27,
+      "role": "Relate the incoming weapon ID to both ordinary requests.",
+      "notes": {
+        "849E55": "Zero ordinary damage clears the result but still reaches the HP subtraction.",
+        "849E58": "Classify incoming IDs $19 and $1A.",
+        "849E65": "Both punch IDs issue $3C before HP subtraction. D supplies the receiver X position. The parameter is unrelated to the weapon position in X.",
+        "849E6E": "The row offset in Y survived the long call. Reloaded HP and SEC make the returned cursor and carry irrelevant.",
+        "849E71": "Negative and zero results skip the second request.",
+        "849E79": "Positive remaining HP emits $11 even if $3C was already issued or ordinary damage was zero.",
+        "849E7F": "Use the preserved full X slot address to set phase eight.",
+        "849E8F": "Raise the shot exclusion gate unless ID $1D."
+      },
+      "m": 8,
+      "x": 16
+    },
+    {
+      "at": "849E94",
+      "count": 7,
+      "role": "Skip the ordinary survival request on lethal contact.",
+      "notes": {
+        "849E94": "Zero HP and set the main result to $FF.",
+        "849E9D": "Set phase six on the incoming weapon.",
+        "849EA2": "Mark receiver status at the common join."
+      },
+      "m": 8,
+      "x": 16
+    },
+    {
+      "at": "849EE9",
+      "count": 13,
+      "role": "Compare the reflection response.",
+      "notes": {
+        "849EEE": "Schedule weapon phase four.",
+        "849EFB": "Exclude ordinary reflected shots.",
+        "849F01": "Mark the secondary result before the call.",
+        "849F06": "Send $10 and return immediately. The response is carried separately in scratch."
+      },
+      "m": 8,
+      "x": 16
+    },
+    {
+      "at": "849F0B",
+      "count": 4,
+      "role": "Select phase eight without this positional request.",
+      "notes": {
+        "849F10": "The alternate special handler writes the phase and returns."
+      },
+      "m": 8,
+      "x": 16
+    },
+    {
+      "at": "8080AB",
+      "count": 7,
+      "role": "Advance past tasks that are not ready.",
+      "notes": {
+        "8080AF": "An immediately runnable record bypasses the scan advance here.",
+        "8080B7": "A delay reaching zero also bypasses it."
+      },
+      "m": 8,
+      "x": 8
+    },
+    {
+      "at": "83C699",
+      "count": 7,
+      "role": "Choose the armored hit command by incoming ID.",
+      "notes": {
+        "83C699": "This value is the source ID from the collision response.",
+        "83C69E": "ID $19 and $1A converge on command $3C.",
+        "83C6A6": "Skip the alternate load while retaining A."
+      },
+      "m": 8,
+      "x": 8
+    },
+    {
+      "at": "83C6A8",
+      "count": 8,
+      "role": "Issue armored hit feedback, then initialize recoil.",
+      "notes": {
+        "83C6A8": "Other incoming IDs select $09.",
+        "83C6AA": "Both arms use the same JSL with D on the receiver.",
+        "83C6B0": "Start the six-count timer independently of the returned cursor."
+      },
+      "m": 8,
+      "x": 8
+    },
+    {
+      "at": "83C881",
+      "count": 7,
+      "role": "Derive the armored walk request after sequence advance.",
+      "notes": {
+        "83C881": "Advance before reading the marker.",
+        "83C889": "The low two bits must be nonzero.",
+        "83C88B": "Merge $38, giving $39, $3A or $3B.",
+        "83C88D": "Return directly after issuing the selected request."
+      },
+      "m": 8,
+      "x": 8
+    },
+    {
+      "at": "83C892",
+      "count": 28,
+      "role": "Gate the jump request on first entry.",
+      "notes": {
+        "83C894": "A continuing action skips the call.",
+        "83C89A": "A forced branch skips the random direction test.",
+        "83C8A4": "Widen A only for the horizontal negation.",
+        "83C8AE": "Return to byte A before setting the jump velocity.",
+        "83C8BA": "The upward speed is $0553.",
+        "83C8BE": "Send $38 before setting the timer and selecting the new sequence."
+      },
+      "m": 8,
+      "x": 8
+    },
+    {
+      "at": "83C930",
+      "count": 18,
+      "role": "Start the dash once.",
+      "notes": {
+        "83C932": "A nonzero substate skips the request.",
+        "83C942": "Write a signed $0400 speed magnitude.",
+        "83C944": "Return to byte A.",
+        "83C94A": "Send $3B before the $40 countdown.",
+        "83C958": "Rejoin the continuing action here."
+      },
+      "m": 8,
+      "x": 8
+    },
+    {
+      "at": "83CA79",
+      "count": 14,
+      "role": "Issue the landing request after the auxiliary call.",
+      "notes": {
+        "83CA7B": "Skip setup on later visits.",
+        "83CA85": "Use the supplied byte arguments for the auxiliary call.",
+        "83CA8B": "The request is unconditional after the call.",
+        "83CA8F": "Clear the timer without testing the write cursor."
+      },
+      "m": 8,
+      "x": 8
+    },
+    {
+      "at": "83CB7E",
+      "count": 18,
+      "role": "Qualify a separate outgoing punch request.",
+      "notes": {
+        "83CB84": "The actor ID selects the contact value.",
+        "83CB90": "A zero result skips the punch request.",
+        "83CB94": "Send $3C only after a nonzero contact result.",
+        "83CB98": "Restore the local descriptor on both paths."
+      },
+      "m": 16,
+      "x": 8
+    },
+    {
+      "at": "83E33F",
+      "count": 23,
+      "role": "Connect a Compressor impact to the hold transition.",
+      "notes": {
+        "83E343": "The countdown must expire before movement.",
+        "83E351": "The local mask selects the carry service.",
+        "83E35F": "No support skips the impact request.",
+        "83E369": "Issue $3D after the auxiliary call and before entering phase eight.",
+        "83E373": "The hold count starts at $2C."
+      },
+      "m": 8,
+      "x": 8
+    },
+    {
+      "at": "83D90E",
+      "count": 20,
+      "role": "Trace the Crag Man first landing.",
+      "notes": {
+        "83D91A": "Require contact bit two.",
+        "83D924": "Commit to phase six.",
+        "83D928": "Send $20 before modifying the vertical velocity.",
+        "83D92C": "Widen A after return. The next load discards the cursor.",
+        "83D936": "Store the negated word shifted right twice."
+      },
+      "m": 8,
+      "x": 8
+    },
+    {
+      "at": "87BDF0",
+      "count": 15,
+      "role": "Trace Flame Pillar emergence.",
+      "notes": {
+        "87BDF2": "Only the expiry visit sends a request.",
+        "87BDFA": "Submit $3F after the phase change.",
+        "87BE03": "Install $0100 upward speed without moving in this block."
+      },
+      "m": 8,
+      "x": 8
+    },
+    {
+      "at": "82A35C",
+      "count": 16,
+      "role": "Trace the Gulpfer lethal branch.",
+      "notes": {
+        "82A360": "Skip on a miss.",
+        "82A366": "A positive low-seven HP result skips this setup.",
+        "82A376": "After sequence seven send $23.",
+        "82A37A": "The next test reads the local ownership byte, so the ring cursor is discarded."
+      },
+      "m": 8,
+      "x": 8
+    },
+    {
+      "at": "83D4B3",
+      "count": 8,
+      "role": "Compare a second marker-dependent walking request.",
+      "notes": {
+        "83D4BF": "A zero marker pair suppresses the request.",
+        "83D4C3": "The same $38 OR low bits pattern issues $39 through $3B."
+      },
+      "m": 8,
+      "x": 8
+    },
+    {
+      "at": "88A573",
+      "count": 7,
+      "role": "Separate flags used by the caller from status on return.",
+      "notes": {
+        "88A576": "Carry contains marker bit zero. Clear skips the request.",
+        "88A57A": "A becomes the ring cursor on return.",
+        "88A57E": "BIT may compute a different Z from that cursor. The next BPL tests N from the memory operand.",
+        "88A580": "Only marker bit seven controls this branch."
+      },
+      "m": 8,
+      "x": 8
+    },
+    {
+      "at": "84A4C7",
+      "count": 9,
+      "role": "Generate a bounded variable command.",
+      "notes": {
+        "84A4CF": "A nonzero masked stage counter skips the request.",
+        "84A4D5": "Keep the low two bits and clear carry before adding $93.",
+        "84A4DA": "The possible commands are $93 through $96."
+      },
+      "m": 8,
+      "x": 8
+    },
+    {
+      "at": "88D1B1",
+      "count": 8,
+      "role": "Use the actor phase index independently of the request index.",
+      "notes": {
+        "88D1B1": "Actor $66 dispatches on the local phase.",
+        "88D1B3": "These words belong to program bank $88.",
+        "88D1C0": "Merge the actor-local attribute byte on return."
+      },
+      "m": 8,
+      "x": 8
+    },
+    {
+      "at": "88D39B",
+      "count": 14,
+      "role": "Select a command and test its terminator.",
+      "notes": {
+        "88D3A7": "Only timer expiry reaches the pair read.",
+        "88D3AB": "X is a byte offset.",
+        "88D3AD": "Read the first byte of a command and delay pair.",
+        "88D3B2": "Branch directly to the JSL for any value other than $FF.",
+        "88D3B6": "The sentinel changes phase to four without issuing a request."
+      },
+      "m": 8,
+      "x": 8
+    },
+    {
+      "at": "88D3B9",
+      "count": 6,
+      "role": "Consume the restored byte X immediately.",
+      "notes": {
+        "88D3B9": "A carries the selected command across the branch.",
+        "88D3BD": "The same X must survive for the second byte.",
+        "88D3C0": "Replace the countdown with the adjacent delay.",
+        "88D3C2": "Two increments advance exactly one pair."
+      },
+      "m": 8,
+      "x": 8
+    },
+    {
+      "at": "82B0BA",
+      "count": 11,
+      "role": "Route two command values to one call.",
+      "notes": {
+        "82B0BF": "A nonzero stage counter modulo 32 bypasses the request.",
+        "82B0C7": "Keep $31 unless the local selector equals six.",
+        "82B0CB": "Send $31 or $32 at the same site.",
+        "82B0CF": "The next conditional depends on DEC and ignores the cursor."
+      },
+      "m": 8,
+      "x": 8
+    },
+    {
+      "at": "81B679",
+      "count": 12,
+      "role": "Separate the two Penguin damage requests.",
+      "notes": {
+        "81B67E": "IDs $0A and $13 take the special branch.",
+        "81B688": "Set the new substate before issuing the special request.",
+        "81B68E": "Submit $4A and skip the ordinary command."
+      },
+      "m": 8,
+      "x": 8
+    },
+    {
+      "at": "81B694",
+      "count": 10,
+      "role": "Rejoin after the alternate command.",
+      "notes": {
+        "81B696": "Other incoming IDs use $13 here.",
+        "81B69A": "Test HP after either command.",
+        "81B6A2": "Zero low-seven HP schedules defeat."
+      },
+      "m": 8,
+      "x": 8
+    },
+    {
+      "at": "828AA5",
+      "count": 22,
+      "role": "Emit before attempting small-slot allocation.",
+      "notes": {
+        "828AA5": "Use word indices, byte A.",
+        "828AA9": "Send $26 even if the first allocation will fail.",
+        "828AAD": "Word LDY immediately after the call also confirms the preserved index width.",
+        "828AB4": "Any allocation failure ends the loop.",
+        "828ABF": "Assign descending variant numbers.",
+        "828AD4": "Try up to six records, with one request total."
+      },
+      "m": 8,
+      "x": 8
+    },
+    {
+      "at": "87C925",
+      "count": 1,
+      "role": "Reserve a short record before requesting.",
+      "notes": {
+        "87C925": "Returns byte A and word X."
+      },
+      "m": 8,
+      "x": 8
+    },
+    {
+      "at": "87C929",
+      "count": 14,
+      "role": "Consume the restored word X as a destination pointer.",
+      "notes": {
+        "87C929": "A failed allocation skips the command entirely.",
+        "87C938": "Send $2E with X pointing to the new record.",
+        "87C93C": "Switch only A to word width.",
+        "87C940": "Use the preserved X to write the owner coordinate into the child.",
+        "87C949": "Return to byte registers on both paths."
+      },
+      "m": 8,
+      "x": 16
+    },
+    {
+      "at": "87B400",
+      "count": 9,
+      "role": "Select a positive projectile offset.",
+      "notes": {
+        "87B404": "The other branch also widens A.",
+        "87B411": "Save a positive 23-pixel offset.",
+        "87B414": "Join the common word setup."
+      },
+      "m": 8,
+      "x": 16
+    },
+    {
+      "at": "87B417",
+      "count": 17,
+      "role": "Keep the source position distinct from a child position.",
+      "notes": {
+        "87B422": "Save -23 on the other direction.",
+        "87B42B": "Only the child receives the adjusted integer X.",
+        "87B43C": "A is $0033. Position comes from D plus five, excluding the child offset.",
+        "87B440": "Explicitly restore byte registers only after the long call."
+      },
+      "m": 8,
+      "x": 16
+    },
+    {
+      "at": "87BB6F",
+      "count": 32,
+      "role": "Condition the Ray Trap request on a successful projectile allocation.",
+      "notes": {
+        "87BB6F": "Use word indices for the allocation and writes.",
+        "87BB75": "Failure bypasses both the shot stores and the positional request.",
+        "87BB95": "Widen A for the coordinate and velocity words.",
+        "87BBAE": "Write the new source velocity only after copying the old one.",
+        "87BBB3": "Send the low byte $55 from word A.",
+        "87BBB7": "Both outcomes now force byte registers.",
+        "87BBBB": "Return to phase two in either case."
+      },
+      "m": 8,
+      "x": 8
+    },
+    {
+      "at": "87B70A",
+      "count": 33,
+      "role": "Temporarily move the positional origin for one member of a pair.",
+      "notes": {
+        "87B70C": "Y starts at one and counts down through zero.",
+        "87B713": "Failure leaves the loop before saving or replacing the origin.",
+        "87B727": "Use word A and word indices for both positions.",
+        "87B729": "Save the source coordinates in absolute scratch.",
+        "87B72C": "Replace owner X with the selected child coordinate.",
+        "87B737": "CPY compares the entire word at +$38.",
+        "87B73E": "Only the selected side submits command $1B. D points to the parent with its temporary X.",
+        "87B745": "Restore the real owner coordinates whether or not a request was made.",
+        "87B74E": "The call must preserve Y for the loop.",
+        "87B755": "Toggle the low selector bit even on allocation failure."
+      },
+      "m": 8,
+      "x": 8
+    },
+    {
+      "at": "87B75A",
+      "count": 9,
+      "role": "Select the first coordinate row.",
+      "notes": {
+        "87B75A": "Preserve the side index.",
+        "87B75C": "A nonzero side chooses another row.",
+        "87B760": "Use only the low index byte before doubling.",
+        "87B765": "Read a word indexed from $D1E5 in the data bank."
+      },
+      "m": 16,
+      "x": 16
+    },
+    {
+      "at": "87B76A",
+      "count": 11,
+      "role": "Update both records with the temporary X position.",
+      "notes": {
+        "87B771": "The other side uses the row at $D1F5.",
+        "87B775": "Add 16 pixels to the selected value.",
+        "87B778": "Write child and parent integer X.",
+        "87B77D": "Restore the full side selector for the comparison."
+      },
+      "m": 16,
+      "x": 16
+    },
+    {
+      "at": "87B77F",
+      "count": 1,
+      "role": "Compare a single-child allocation path.",
+      "notes": {
+        "87B77F": "This allocator returns word indices and byte A."
+      },
+      "m": 8,
+      "x": 8
+    },
+    {
+      "at": "87B783",
+      "count": 17,
+      "role": "Choose a fixed origin before calling the same positional entry.",
+      "notes": {
+        "87B783": "Failure skips both relocation and request. $82:82D3 returns with 16-bit indices on either outcome.",
+        "87B799": "Snapshot the unmodified owner.",
+        "87B7A2": "Assign X = $0680 to both owner and child.",
+        "87B7AA": "Assign Y = $0260 as well. The positional calculation itself only reads X.",
+        "87B7AC": "Call the local request and restore routine."
+      },
+      "m": 8,
+      "x": 16
+    },
+    {
+      "at": "87B7AF",
+      "count": 2,
+      "role": "Normalize both allocation outcomes.",
+      "notes": {
+        "87B7AF": "A failed allocation arrives in byte A and success in word A."
+      },
+      "m": 16,
+      "x": 16
+    },
+    {
+      "at": "87B7B2",
+      "count": 7,
+      "role": "Issue the relocated request and restore the owner.",
+      "notes": {
+        "87B7B5": "Send $1B with word A and word indices.",
+        "87B7B9": "The next load relies on word A and unchanged scratch.",
+        "87B7C1": "Restore the second coordinate as a word."
+      },
+      "m": 16,
+      "x": 16
+    },
+    {
+      "at": "87B7C4",
+      "count": 5,
+      "role": "Snapshot the source without moving D.",
+      "notes": {
+        "87B7C6": "Save owner X.",
+        "87B7CB": "Save owner Y. Neither scratch word is modified by the ring producer."
+      },
+      "m": 16,
+      "x": 16
+    },
+    {
+      "at": "8282D3",
+      "count": 13,
+      "role": "Verify the index width on either short-record allocation outcome.",
+      "notes": {
+        "8282D3": "Force both registers to words, including when the calling code had byte indices.",
+        "8282D8": "A free first word branches to $833B.",
+        "8282E3": "After the last candidate, fall through to a byte failure code.",
+        "8282E8": "Only A becomes a byte. X remains a word on this path."
+      },
+      "m": 8,
+      "x": 8
+    },
+    {
+      "at": "82833B",
+      "count": 2,
+      "role": "Return a word slot address.",
+      "notes": {
+        "82833B": "SEP #$22 sets Z and byte A without narrowing the index registers. The caller uses the entire X address."
+      },
+      "m": 16,
+      "x": 16
+    },
+    {
+      "at": "87B542",
+      "count": 4,
+      "role": "Select a branch by actor $41 parameter sign.",
+      "notes": {
+        "87B544": "The negative parameter branch initializes the side selector."
+      },
+      "m": 8,
+      "x": 8
+    },
+    {
+      "at": "87B5A2",
+      "count": 7,
+      "role": "Clear the complete side-selector word.",
+      "notes": {
+        "87B5A4": "A continuing record bypasses the two clears.",
+        "87B5A8": "Clear both bytes to make the later CPY a comparison to zero or one."
+      },
+      "m": 8,
+      "x": 8
+    },
+    {
+      "at": "88D214",
+      "count": 8,
+      "role": "Read the substate before the actor request loop.",
+      "notes": {
+        "88D216": "The local $02 byte selects another bank-$88 word.",
+        "88D223": "The outer action resumes after the selected routine."
+      },
+      "m": 8,
+      "x": 8
+    },
+    {
+      "at": "88D352",
+      "count": 2,
+      "role": "Dispatch the encounter request sequence.",
+      "notes": {
+        "88D354": "Index another three-word bank-$88 table by +$03."
+      },
+      "m": 8,
+      "x": 8
+    },
+    {
+      "at": "88D35D",
+      "count": 5,
+      "role": "Gate the request sequence.",
+      "notes": {
+        "88D360": "Zero permits initialization. Other values select outer phase four."
+      },
+      "m": 8,
+      "x": 8
+    },
+    {
+      "at": "88D367",
+      "count": 16,
+      "role": "Supply an explicit parameter before starting positional requests.",
+      "notes": {
+        "88D36D": "Initialize owner integer X to $0A80.",
+        "88D373": "Begin at pair zero.",
+        "88D379": "Use $887F with command $F6 and Y = 2. The position is irrelevant for this entry.",
+        "88D37F": "The first countdown is one. The other timer is $B4."
+      },
+      "m": 8,
+      "x": 8
+    },
+    {
+      "at": "88D38A",
+      "count": 8,
+      "role": "Delay the pair reader until the player reaches $0900.",
+      "notes": {
+        "88D38F": "Unsigned player X comparison.",
+        "88D394": "SEP #$20 preserves carry. An offset below the threshold leaves both timers untouched.",
+        "88D398": "Select offset four for the following visit."
+      },
+      "m": 8,
+      "x": 8
+    },
+    {
+      "at": "87B5B0",
+      "count": 7,
+      "role": "Gate actor $41 processing.",
+      "notes": {
+        "87B5B4": "A zero link skips the camera test.",
+        "87B5BA": "The allowed path continues to both tracks."
+      },
+      "m": 8,
+      "x": 8
+    },
+    {
+      "at": "87B5C3",
+      "count": 5,
+      "role": "Separate request and map tracks.",
+      "notes": {
+        "87B5C8": "Dispatch by the even +$02 byte.",
+        "87B5CD": "The independent +$03 track runs afterward."
+      },
+      "m": 8,
+      "x": 8
+    },
+    {
+      "at": "87B5DC",
+      "count": 6,
+      "role": "Arm the timed steps and attempt the center child.",
+      "notes": {
+        "87B5E4": "Set the countdown to six.",
+        "87B5E6": "The first request requires a successful reservation."
+      },
+      "m": 8,
+      "x": 8
+    },
+    {
+      "at": "87B5E9",
+      "count": 11,
+      "role": "Advance eight steps at six-visit intervals.",
+      "notes": {
+        "87B5EB": "Skip until expiry.",
+        "87B5F4": "Advance even when allocation failed.",
+        "87B5FC": "Stop after step seven."
+      },
+      "m": 8,
+      "x": 8
+    },
+    {
+      "at": "87B6EA",
+      "count": 13,
+      "role": "Attempt independent endpoints on step seven.",
+      "notes": {
+        "87B6EE": "Earlier steps follow the paired path.",
+        "87B6F5": "Set the first latch before reserving a slot.",
+        "87B700": "An already claimed second endpoint skips its call.",
+        "87B707": "The second latch is also committed before attempting allocation."
+      },
+      "m": 8,
+      "x": 8
+    },
+    {
+      "at": "87B69F",
+      "count": 3,
+      "role": "Save an endpoint selector and request a short slot.",
+      "notes": {
+        "87B69F": "Zero-extend the endpoint selector in scratch.",
+        "87B6A5": "The allocator returns word indices."
+      },
+      "m": 8,
+      "x": 8
+    },
+    {
+      "at": "87B6A9",
+      "count": 24,
+      "role": "Check a scratch alias affecting the submitted origin.",
+      "notes": {
+        "87B6A9": "On failure skip the entire request.",
+        "87B6BA": "Load the saved side for the attribute decision.",
+        "87B6C6": "The snapshot replaces $0000 with the current owner X.",
+        "87B6CC": "This second LDY reads that X word. The prior selector has been overwritten.",
+        "87B6D1": "Nonzero owner X selects the alternate word $0770 at $86:D203.",
+        "87B6DA": "Assign the selected value plus eight to both records.",
+        "87B6E4": "Send $1B from the relocated origin and restore the owner.",
+        "87B6C9": "The first endpoint word is $0580 in data bank $86."
+      },
+      "m": 8,
+      "x": 16
+    },
+    {
+      "at": "87B6E7",
+      "count": 2,
+      "role": "Return from endpoint setup.",
+      "notes": {
+        "87B6E7": "Normalize both allocation outcomes."
+      },
+      "m": 16,
+      "x": 16
+    },
+    {
+      "at": "81B1FF",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Actor $0B request $7D.",
+      "notes": {
+        "81B201": "Actor $0B sends $7D from the current owner position.",
+        "81B205": "Clear status bits with #$20."
+      }
+    },
+    {
+      "at": "81BA5A",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Pool $F3CF ID $08 request $72.",
+      "notes": {
+        "81BA5C": "Pool $F3CF ID $08 sends $72 from the current owner position.",
+        "81BA60": "Return directly."
+      }
+    },
+    {
+      "at": "81BB8E",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Pool $F3CF ID $08 request $78.",
+      "notes": {
+        "81BB90": "Pool $F3CF ID $08 sends $78 from the current owner position.",
+        "81BB94": "Continue with a local call to $BF8F."
+      }
+    },
+    {
+      "at": "81BEB8",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Pool $F3CF ID $08 request $4C.",
+      "notes": {
+        "81BEBA": "Pool $F3CF ID $08 sends $4C from the current owner position.",
+        "81BEBE": "Continue with a local call to $BF8F."
+      }
+    },
+    {
+      "at": "81BEEA",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Pool $F3CF ID $08 request $4C.",
+      "notes": {
+        "81BEEC": "Pool $F3CF ID $08 sends $4C from the current owner position.",
+        "81BEF0": "Continue with a local call to $BF8F."
+      }
+    },
+    {
+      "at": "81C317",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Actor Planty request $2F.",
+      "notes": {
+        "81C319": "Actor Planty sends $2F from the current owner position.",
+        "81C31D": "Reload A from #$08."
+      }
+    },
+    {
+      "at": "81C8E0",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Actor $08 request $1E.",
+      "notes": {
+        "81C8E2": "Actor $08 sends $1E from the current owner position.",
+        "81C8E6": "Continue with a long call to $828321."
+      }
+    },
+    {
+      "at": "81CAA0",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Launch Octopus request $1E.",
+      "notes": {
+        "81CAA2": "Launch Octopus sends $1E from the current owner position.",
+        "81CAA6": "Return directly."
+      }
+    },
+    {
+      "at": "81DA59",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Actor $11 request $23.",
+      "notes": {
+        "81DA5B": "Actor $11 sends $23 from the current owner position.",
+        "81DA5F": "Reload A from $36."
+      }
+    },
+    {
+      "at": "81DB40",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Actor $11 request $23.",
+      "notes": {
+        "81DB42": "Actor $11 sends $23 from the current owner position.",
+        "81DB46": "Continue with a local call to $DB56."
+      }
+    },
+    {
+      "at": "828D6B",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Actor $19 request $23.",
+      "notes": {
+        "828D6D": "Actor $19 sends $23 from the current owner position.",
+        "828D71": "Reload A from #$08."
+      }
+    },
+    {
+      "at": "82A6FF",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Actor Gulpfer request $23.",
+      "notes": {
+        "82A701": "Actor Gulpfer sends $23 from the current owner position.",
+        "82A705": "Reload A from $3E."
+      }
+    },
+    {
+      "at": "82AF35",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Actor $21 request $30.",
+      "notes": {
+        "82AF37": "Actor $21 sends $30 from the current owner position.",
+        "82AF3B": "Return directly."
+      }
+    },
+    {
+      "at": "82B34C",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Actor $21 request $21.",
+      "notes": {
+        "82B34E": "Actor $21 sends $21 from the current owner position.",
+        "82B352": "Reload A from $02."
+      }
+    },
+    {
+      "at": "82C8AD",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Actor $26 request $7E.",
+      "notes": {
+        "82C8AF": "Actor $26 sends $7E from the current owner position.",
+        "82C8B3": "Return directly."
+      }
+    },
+    {
+      "at": "82D653",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Actor $28 request $21.",
+      "notes": {
+        "82D655": "Actor $28 sends $21 from the current owner position.",
+        "82D659": "Reload A from #$14."
+      }
+    },
+    {
+      "at": "82D6DF",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Actor $28 request $25.",
+      "notes": {
+        "82D6E1": "Actor $28 sends $25 from the current owner position.",
+        "82D6E5": "Return directly."
+      }
+    },
+    {
+      "at": "82D6EC",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Actor $28 request $25.",
+      "notes": {
+        "82D6EE": "Actor $28 sends $25 from the current owner position.",
+        "82D6F2": "Clear $1C."
+      }
+    },
+    {
+      "at": "82D70F",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Actor $28 request $25.",
+      "notes": {
+        "82D711": "Actor $28 sends $25 from the current owner position.",
+        "82D715": "Reload A from #$00."
+      }
+    },
+    {
+      "at": "82D738",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Actor $28 request $25.",
+      "notes": {
+        "82D73A": "Actor $28 sends $25 from the current owner position.",
+        "82D73E": "Clear status bits with #$21."
+      }
+    },
+    {
+      "at": "82DC8B",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Bosspider request $13.",
+      "notes": {
+        "82DC8D": "Bosspider sends $13 from the current owner position.",
+        "82DC91": "Reload A from #$06."
+      }
+    },
+    {
+      "at": "82EA1E",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Pool $F336 ID $09 request $22.",
+      "notes": {
+        "82EA20": "Pool $F336 ID $09 sends $22 from the current owner position.",
+        "82EA24": "Set status bits with #$30."
+      }
+    },
+    {
+      "at": "82F46E",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Pool $F3CF ID $1F request $1C.",
+      "notes": {
+        "82F470": "Pool $F3CF ID $1F sends $1C from the current owner position.",
+        "82F474": "Reload X from $01."
+      }
+    },
+    {
+      "at": "83A4F5",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Shotgun Ice request $4C.",
+      "notes": {
+        "83A4F7": "Shotgun Ice sends $4C from the current owner position.",
+        "83A4FB": "Continue with a local call to $A55B."
+      }
+    },
+    {
+      "at": "83B79E",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Armored Armadillo request $4E.",
+      "notes": {
+        "83B7A0": "Armored Armadillo sends $4E from the current owner position.",
+        "83B7A4": "Return directly."
+      }
+    },
+    {
+      "at": "83B80F",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Armored Armadillo request $02.",
+      "notes": {
+        "83B811": "Armored Armadillo sends $02 from the current owner position.",
+        "83B815": "Return directly."
+      }
+    },
+    {
+      "at": "83D013",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Actor Scrap request $13.",
+      "notes": {
+        "83D015": "Actor Scrap sends $13 from the current owner position.",
+        "83D019": "Reload A from #$02."
+      }
+    },
+    {
+      "at": "84A4AC",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Actor $57 request $23.",
+      "notes": {
+        "84A4AE": "Actor $57 sends $23 from the current owner position.",
+        "84A4B2": "Clear status bits with #$20."
+      }
+    },
+    {
+      "at": "84AFA2",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Actor $03 request $46.",
+      "notes": {
+        "84AFA4": "Actor $03 sends $46 from the current owner position.",
+        "84AFA8": "Reload A from $18."
+      }
+    },
+    {
+      "at": "84B31C",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Actor $03 request $21.",
+      "notes": {
+        "84B31E": "Actor $03 sends $21 from the current owner position.",
+        "84B322": "Reload A from #$01."
+      }
+    },
+    {
+      "at": "84B456",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Actor $03 request $45.",
+      "notes": {
+        "84B458": "Actor $03 sends $45 from the current owner position.",
+        "84B45C": "Test countdown by decrementing $16."
+      }
+    },
+    {
+      "at": "878621",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Actor $4C request $56.",
+      "notes": {
+        "878623": "Actor $4C sends $56 from the current owner position.",
+        "878627": "Reload A from $0F."
+      }
+    },
+    {
+      "at": "878769",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Service 879663 request $56.",
+      "notes": {
+        "87876B": "Service 879663 sends $56 from the current owner position.",
+        "87876F": "Reload A from #$04."
+      }
+    },
+    {
+      "at": "8787B6",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Service 879663 request $5C.",
+      "notes": {
+        "8787B8": "Service 879663 sends $5C from the current owner position.",
+        "8787BC": "Transfer directly to $8280B4."
+      }
+    },
+    {
+      "at": "878926",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Actor $51 request $33.",
+      "notes": {
+        "878928": "Actor $51 sends $33 from the current owner position.",
+        "87892C": "Continue with a long call to $8280B4."
+      }
+    },
+    {
+      "at": "87899B",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Actor $53 request $34.",
+      "notes": {
+        "87899D": "Actor $53 sends $34 from the current owner position.",
+        "8789A1": "Return directly."
+      }
+    },
+    {
+      "at": "878C95",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Pool $F3CF ID $34 request $13.",
+      "notes": {
+        "878C97": "Pool $F3CF ID $34 sends $13 from the current owner position.",
+        "878C9B": "Reload A from $3D."
+      }
+    },
+    {
+      "at": "878D11",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Pool $F3CF ID $34 request $53.",
+      "notes": {
+        "878D13": "Pool $F3CF ID $34 sends $53 from the current owner position.",
+        "878D17": "Clear $31."
+      }
+    },
+    {
+      "at": "878E88",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Boomer Kuwanger request $50.",
+      "notes": {
+        "878E8A": "Boomer Kuwanger sends $50 from the current owner position.",
+        "878E8E": "Return directly."
+      }
+    },
+    {
+      "at": "878EDF",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Boomer Kuwanger request $50.",
+      "notes": {
+        "878EE1": "Boomer Kuwanger sends $50 from the current owner position.",
+        "878EE5": "Reload A from #$14."
+      }
+    },
+    {
+      "at": "879349",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Actor $0E request $13.",
+      "notes": {
+        "87934B": "Actor $0E sends $13 from the current owner position.",
+        "87934F": "Return directly."
+      }
+    },
+    {
+      "at": "879358",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Actor $0E request $13.",
+      "notes": {
+        "87935A": "Actor $0E sends $13 from the current owner position.",
+        "87935E": "Reload A from $1F1D."
+      }
+    },
+    {
+      "at": "879431",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Flame Mammoth request $4D.",
+      "notes": {
+        "879433": "Flame Mammoth sends $4D from the current owner position.",
+        "879437": "Reload A from #$1E."
+      }
+    },
+    {
+      "at": "87A00F",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Pool $F3CF ID $28 request $3E.",
+      "notes": {
+        "87A011": "Pool $F3CF ID $28 sends $3E from the current owner position.",
+        "87A015": "Continue with a long call to $849086."
+      }
+    },
+    {
+      "at": "87A6A1",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Actor Hotarion request $33.",
+      "notes": {
+        "87A6A3": "Actor Hotarion sends $33 from the current owner position.",
+        "87A6A7": "Clear status bits with #$20."
+      }
+    },
+    {
+      "at": "87AE2F",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Actor $3D request $5E.",
+      "notes": {
+        "87AE31": "Actor $3D sends $5E from the current owner position.",
+        "87AE35": "Reload A from #$3C."
+      }
+    },
+    {
+      "at": "87AE88",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Actor $3D request $5F.",
+      "notes": {
+        "87AE8A": "Actor $3D sends $5F from the current owner position.",
+        "87AE8E": "Continue with a local call to $AEDA."
+      }
+    },
+    {
+      "at": "87AEB2",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Actor $3D request $5D.",
+      "notes": {
+        "87AEB4": "Actor $3D sends $5D from the current owner position.",
+        "87AEB8": "Clear status bits with #$20."
+      }
+    },
+    {
+      "at": "87C739",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Actor Sky Claw request $23.",
+      "notes": {
+        "87C73B": "Actor Sky Claw sends $23 from the current owner position.",
+        "87C73F": "Clear status bits with #$20."
+      }
+    },
+    {
+      "at": "87CC66",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Actor $5C request $2A.",
+      "notes": {
+        "87CC68": "Actor $5C sends $2A from the current owner position.",
+        "87CC6C": "Reload A from #$01."
+      }
+    },
+    {
+      "at": "87D08C",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Actor $4E request $44.",
+      "notes": {
+        "87D08E": "Actor $4E sends $44 from the current owner position.",
+        "87D092": "Reload A from $03."
+      }
+    },
+    {
+      "at": "87DBDF",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Storm Eagle request $0E.",
+      "notes": {
+        "87DBE1": "Storm Eagle sends $0E from the current owner position.",
+        "87DBE5": "Set status bits with #$20."
+      }
+    },
+    {
+      "at": "87E15E",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Actor $54 request $57.",
+      "notes": {
+        "87E160": "Actor $54 sends $57 from the current owner position.",
+        "87E164": "Set status bits with #$20."
+      }
+    },
+    {
+      "at": "87E230",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Actor $54 request $57.",
+      "notes": {
+        "87E232": "Actor $54 sends $57 from the current owner position.",
+        "87E236": "Transfer directly to $828387."
+      }
+    },
+    {
+      "at": "87ED68",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Actor $5B request $1E.",
+      "notes": {
+        "87ED6A": "Actor $5B sends $1E from the current owner position.",
+        "87ED6E": "Set status bits with #$30."
+      }
+    },
+    {
+      "at": "87EE01",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Actor $64 request $1B.",
+      "notes": {
+        "87EE03": "Actor $64 sends $1B from the current owner position.",
+        "87EE07": "Clear status bits with #$30."
+      }
+    },
+    {
+      "at": "88876D",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Sting Chameleon request $13.",
+      "notes": {
+        "88876F": "Sting Chameleon sends $13 from the current owner position.",
+        "888773": "Continue with a long call to $84AC9B."
+      }
+    },
+    {
+      "at": "88891E",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Sting Chameleon request $76.",
+      "notes": {
+        "888920": "Sting Chameleon sends $76 from the current owner position.",
+        "888924": "Return directly."
+      }
+    },
+    {
+      "at": "8893C4",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Actor $11 request $18.",
+      "notes": {
+        "8893C6": "Actor $11 sends $18 from the current owner position.",
+        "8893CA": "Reload A from #$11."
+      }
+    },
+    {
+      "at": "88944C",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Actor $11 request $19.",
+      "notes": {
+        "88944E": "Actor $11 sends $19 from the current owner position.",
+        "889452": "Reload X from $02."
+      }
+    },
+    {
+      "at": "88969C",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Actor $1A request $18.",
+      "notes": {
+        "88969E": "Actor $1A sends $18 from the current owner position.",
+        "8896A2": "Reload A from #$5A."
+      }
+    },
+    {
+      "at": "889DBB",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Spark Mandrill request $13.",
+      "notes": {
+        "889DBD": "Spark Mandrill sends $13 from the current owner position.",
+        "889DC1": "Reload A from #$29."
+      }
+    },
+    {
+      "at": "889DD1",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Spark Mandrill request $13.",
+      "notes": {
+        "889DD3": "Spark Mandrill sends $13 from the current owner position.",
+        "889DD7": "Reload A from $02."
+      }
+    },
+    {
+      "at": "88A31B",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Pool $F3CF ID $06 request $4C.",
+      "notes": {
+        "88A31D": "Pool $F3CF ID $06 sends $4C from the current owner position.",
+        "88A321": "Return directly."
+      }
+    },
+    {
+      "at": "88A59E",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Actor Scrap Robo request $02.",
+      "notes": {
+        "88A5A0": "Actor Scrap Robo sends $02 from the current owner position.",
+        "88A5A4": "Continue with a local call to $A744."
+      }
+    },
+    {
+      "at": "88AE67",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Actor $5E request $13.",
+      "notes": {
+        "88AE69": "Actor $5E sends $13 from the current owner position.",
+        "88AE6D": "Reload A from #$05."
+      }
+    },
+    {
+      "at": "88B26E",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Actor $5F request $13.",
+      "notes": {
+        "88B270": "Actor $5F sends $13 from the current owner position.",
+        "88B274": "Reload A from #$05."
+      }
+    },
+    {
+      "at": "88B6FB",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Actor $61 request $13.",
+      "notes": {
+        "88B6FD": "Actor $61 sends $13 from the current owner position.",
+        "88B701": "Rejoin at $88B716."
+      }
+    },
+    {
+      "at": "88B778",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Actor $61 request $13.",
+      "notes": {
+        "88B77A": "Actor $61 sends $13 from the current owner position.",
+        "88B77E": "Reload A from #$3C."
+      }
+    },
+    {
+      "at": "88B826",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Actor $61 request $20.",
+      "notes": {
+        "88B828": "Actor $61 sends $20 from the current owner position.",
+        "88B82C": "Clear status bits with #$20."
+      }
+    },
+    {
+      "at": "88BA2C",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Actor $61 request $20.",
+      "notes": {
+        "88BA2E": "Actor $61 sends $20 from the current owner position.",
+        "88BA32": "Clear status bits with #$20."
+      }
+    },
+    {
+      "at": "88BC81",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Actor $61 request $21.",
+      "notes": {
+        "88BC83": "Actor $61 sends $21 from the current owner position.",
+        "88BC87": "Test countdown by decrementing $33."
+      }
+    },
+    {
+      "at": "88BF02",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Actor $62 request $44.",
+      "notes": {
+        "88BF04": "Actor $62 sends $44 from the current owner position.",
+        "88BF08": "Return directly."
+      }
+    },
+    {
+      "at": "88C094",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Actor $62 request $20.",
+      "notes": {
+        "88C096": "Actor $62 sends $20 from the current owner position.",
+        "88C09A": "Clear status bits with #$20."
+      }
+    },
+    {
+      "at": "88C199",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Actor $62 request $48.",
+      "notes": {
+        "88C19B": "Actor $62 sends $48 from the current owner position.",
+        "88C19F": "Reload A from #$28."
+      }
+    },
+    {
+      "at": "88C71C",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Actor $65 request $13.",
+      "notes": {
+        "88C71E": "Actor $65 sends $13 from the current owner position.",
+        "88C722": "Reload A from $35."
+      }
+    },
+    {
+      "at": "88C8E3",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Actor $65 request $50.",
+      "notes": {
+        "88C8E5": "Actor $65 sends $50 from the current owner position.",
+        "88C8E9": "Return directly."
+      }
+    },
+    {
+      "at": "88C918",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Actor $65 request $47.",
+      "notes": {
+        "88C91A": "Actor $65 sends $47 from the current owner position.",
+        "88C91E": "Return directly."
+      }
+    },
+    {
+      "at": "88CC13",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Actor $65 request $13.",
+      "notes": {
+        "88CC15": "Actor $65 sends $13 from the current owner position.",
+        "88CC19": "Reload A from $35."
+      }
+    },
+    {
+      "at": "88D24F",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Actor $66 request $0E.",
+      "notes": {
+        "88D251": "Actor $66 sends $0E from the current owner position.",
+        "88D255": "Reload A from #$0E."
+      }
+    },
+    {
+      "at": "88D515",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Actor $66 request $03.",
+      "notes": {
+        "88D517": "Actor $66 sends $03 from the current owner position.",
+        "88D51B": "Reload A from #$09."
+      }
+    },
+    {
+      "at": "88D5E2",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Actor $66 request $21.",
+      "notes": {
+        "88D5E4": "Actor $66 sends $21 from the current owner position.",
+        "88D5E8": "Test countdown by decrementing $34."
+      }
+    },
+    {
+      "at": "88E8C5",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Actor $6B request $44.",
+      "notes": {
+        "88E8C7": "Actor $6B sends $44 from the current owner position.",
+        "88E8CB": "Reload A from #$0C."
+      }
+    }
+  ],
+  "fields": [
+    {
+      "base": "Current owner D",
+      "offset": "+$05",
+      "size": 2,
+      "meaning": "Live integer X. The byte at +$04, the camera origin, facing and Y are absent from the positional computation. The owner is selected by D at call time.",
+      "refs": [
+        "8088AA",
+        "80D548",
+        "87B77B",
+        "87B7A2"
+      ]
+    },
+    {
+      "base": "Absolute WRAM mirror",
+      "offset": "$0BAD",
+      "size": 2,
+      "meaning": "Player integer X. The signed interpretation applies after the word subtraction wraps.",
+      "refs": [
+        "8088AD"
+      ]
+    },
+    {
+      "base": "Absolute WRAM mirror",
+      "offset": "$0B72 + 2*n",
+      "size": 1,
+      "meaning": "Command low byte. Valid pair starts are $0B72 through $0B90 in steps of two. The consumer reads the command after the parameter.",
+      "refs": [
+        "8088D9",
+        "808892",
+        "808840",
+        "8086F1"
+      ]
+    },
+    {
+      "base": "Absolute WRAM mirror",
+      "offset": "$0B73 + 2*n",
+      "size": 1,
+      "meaning": "Adjacent parameter byte through $0B91. The positional entry yields -127 through 127. Other entries may force zero or preserve caller Y low.",
+      "refs": [
+        "8088DD",
+        "808896",
+        "80883A"
+      ]
+    },
+    {
+      "base": "Absolute WRAM mirror",
+      "offset": "$0BA3",
+      "size": 1,
+      "meaning": "Even producer cursor shared by both writers. Advance by two modulo 32 after both stores. The producer does not read $0BA4.",
+      "refs": [
+        "8088D6",
+        "8088E5",
+        "80888F",
+        "80889E",
+        "808827",
+        "8086F7"
+      ]
+    },
+    {
+      "base": "Absolute WRAM mirror",
+      "offset": "$0BA4",
+      "size": 1,
+      "meaning": "Even consumer cursor. It advances only after publication to the ports. Equality with $0BA3 ends the attempt immediately.",
+      "refs": [
+        "808824",
+        "808863",
+        "8086FA"
+      ]
+    },
+    {
+      "base": "Long WRAM",
+      "offset": "$7EFFFE",
+      "size": 1,
+      "meaning": "Expected peer counter. Incremented modulo 256 after the consumer sees a match. Transfer setup also waits on it.",
+      "refs": [
+        "80882F",
+        "808836",
+        "8086FD"
+      ]
+    },
+    {
+      "base": "CPU port",
+      "offset": "$2140",
+      "size": 1,
+      "meaning": "Command write. For a dequeued pair this follows the argument and optional control stores.",
+      "refs": [
+        "80885B",
+        "808708"
+      ]
+    },
+    {
+      "base": "CPU port",
+      "offset": "$2141",
+      "size": 1,
+      "meaning": "Receives the odd byte of a pair before command publication.",
+      "refs": [
+        "80883D"
+      ]
+    },
+    {
+      "base": "CPU port",
+      "offset": "$2142",
+      "size": 1,
+      "meaning": "Read for the counter check. Commands at least $F0 also write zero to this address.",
+      "refs": [
+        "80882C",
+        "80884B",
+        "808855",
+        "808701"
+      ]
+    },
+    {
+      "base": "CPU port",
+      "offset": "$2143",
+      "size": 1,
+      "meaning": "Commands $F0 through $FD write Y here as well. Commands $FE and $FF supply two.",
+      "refs": [
+        "808850",
+        "808858"
+      ]
+    },
+    {
+      "base": "Absolute WRAM mirror",
+      "offset": "$0B9D",
+      "size": 1,
+      "meaning": "Task-side pending byte. A nonzero value suppresses the consumer call. The scheduler clears it and NMI rearms it.",
+      "refs": [
+        "808188",
+        "808195",
+        "8080A1",
+        "8080C6",
+        "8080CC"
+      ]
+    },
+    {
+      "base": "Absolute WRAM mirror",
+      "offset": "$0BA0",
+      "size": 1,
+      "meaning": "IRQ-side pending byte. NMI sets it and selected interrupt states clear it. Both pending bytes must be zero for a dequeue attempt.",
+      "refs": [
+        "80818B",
+        "808198",
+        "8084C6",
+        "8084F5",
+        "80851F"
+      ]
+    },
+    {
+      "base": "Absolute WRAM mirror",
+      "offset": "$0BA2",
+      "size": 1,
+      "meaning": "IRQ byte selector. Negative values bypass the table. Offsets zero and two acknowledge, while four and six bypass that store.",
+      "refs": [
+        "8084B3",
+        "8084C3",
+        "8084FA",
+        "808510"
+      ]
+    },
+    {
+      "base": "Absolute WRAM mirror",
+      "offset": "$0B9E",
+      "size": 1,
+      "meaning": "Interrupt count advanced before either gate is tested.",
+      "refs": [
+        "80817A"
+      ]
+    },
+    {
+      "base": "Absolute WRAM mirror",
+      "offset": "$0B9B",
+      "size": 1,
+      "meaning": "Task count advanced once per scheduler wait exit.",
+      "refs": [
+        "8080A6"
+      ]
+    },
+    {
+      "base": "Absolute WRAM mirror",
+      "offset": "$0B9C",
+      "size": 1,
+      "meaning": "Stage counter. A mask can suppress a request before the positional routine is called.",
+      "refs": [
+        "84A4C9",
+        "82B0BA"
+      ]
+    },
+    {
+      "base": "Absolute WRAM mirror",
+      "offset": "$1F1D",
+      "size": 1,
+      "meaning": "Incoming weapon ID recorded by the receiver. IDs $19 and $1A select the early punch request. Other actors have their own tests.",
+      "refs": [
+        "849E35",
+        "849E58",
+        "83C699",
+        "81B679"
+      ]
+    },
+    {
+      "base": "Receiving actor D",
+      "offset": "+$27",
+      "size": 1,
+      "meaning": "Low-seven HP. A positive subtraction result causes the $11 request even when the selected damage byte is zero.",
+      "refs": [
+        "849E69",
+        "849E75",
+        "849E94",
+        "849EA2"
+      ]
+    },
+    {
+      "base": "Receiving actor D",
+      "offset": "+$28",
+      "size": 1,
+      "meaning": "Resistance selector masked down from a word before indexing the relative damage table in bank $86.",
+      "refs": [
+        "849E1E",
+        "849E25"
+      ]
+    },
+    {
+      "base": "Incoming weapon X",
+      "offset": "+$01",
+      "size": 1,
+      "meaning": "Phase stored through the preserved slot pointer. Ordinary survival selects eight, lethal contact six and reflection four.",
+      "refs": [
+        "849E7F",
+        "849E9D",
+        "849EEE"
+      ]
+    },
+    {
+      "base": "Current owner D",
+      "offset": "+$0F",
+      "size": 1,
+      "meaning": "Marker byte on two walking paths. The low two bits select commands $39 through $3B, with zero suppressing a request.",
+      "refs": [
+        "83C885",
+        "83D4BB"
+      ]
+    },
+    {
+      "base": "Actor $41 D",
+      "offset": "+$37",
+      "size": 1,
+      "meaning": "Step masked to a byte before doubling for one of the two word rows.",
+      "refs": [
+        "87B75E",
+        "87B76A"
+      ]
+    },
+    {
+      "base": "Actor $41 D",
+      "offset": "+$38",
+      "size": 2,
+      "meaning": "Compared to word Y when selecting a side for command $1B. Only the low byte is toggled at loop end.",
+      "refs": [
+        "87B737",
+        "87B753",
+        "87B757",
+        "87B5A8",
+        "87B5AA"
+      ]
+    },
+    {
+      "base": "Absolute WRAM mirror",
+      "offset": "$0000",
+      "size": 2,
+      "meaning": "Scratch first stores the endpoint selector. The snapshot replaces it with saved owner X before the second selector load. The producer leaves this word unchanged.",
+      "refs": [
+        "87B7C6",
+        "87B742",
+        "87B7B9",
+        "87B69F",
+        "87B6BA",
+        "87B6CC"
+      ]
+    },
+    {
+      "base": "Absolute WRAM mirror",
+      "offset": "$0002",
+      "size": 2,
+      "meaning": "Saved owner Y restored with the X word after emission.",
+      "refs": [
+        "87B7CB",
+        "87B747",
+        "87B7BE"
+      ]
+    },
+    {
+      "base": "Actor $66 D",
+      "offset": "+$34",
+      "size": 1,
+      "meaning": "Remaining delay. A decrement to zero allows the next command or sentinel test.",
+      "refs": [
+        "88D3A7",
+        "88D3C0"
+      ]
+    },
+    {
+      "base": "Actor $66 D",
+      "offset": "+$35",
+      "size": 1,
+      "meaning": "Byte offset into the command and delay pairs. The command service preserves X for the adjacent read. The sentinel does not consume a delay.",
+      "refs": [
+        "88D3AB",
+        "88D3C2",
+        "88D3C4"
+      ]
+    },
+    {
+      "base": "Actor $66 data bank $86",
+      "offset": "$D7C7",
+      "size": 2,
+      "meaning": "Ten command and delay pairs followed by $FF at $D7DB. The sentinel changes phase without a delay read. Only control flow was reviewed.",
+      "refs": [
+        "88D3AD",
+        "88D3BD"
+      ]
+    },
+    {
+      "base": "Player D = $0BA8",
+      "offset": "+$87",
+      "size": 1,
+      "meaning": "Bit six enables a zero-parameter command during admission. Clearing it precedes the long call.",
+      "refs": [
+        "8193D2",
+        "8193D8"
+      ]
+    }
+  ],
+  "pointers": [
+    {
+      "at": "808885",
+      "width": 2,
+      "bank": "80",
+      "target": "80888F",
+      "use": "808884",
+      "meaning": "The explicit-Y wrapper skips LDY #$00."
+    },
+    {
+      "at": "80C508",
+      "width": 3,
+      "bank": "80",
+      "target": "80887F",
+      "use": "80C507",
+      "meaning": "Preserve the supplied parameter at the long entry."
+    },
+    {
+      "at": "809B4D",
+      "width": 2,
+      "bank": "80",
+      "target": "808873",
+      "use": "809B4C",
+      "meaning": "Near call retaining the low byte of Y."
+    },
+    {
+      "at": "809B52",
+      "width": 2,
+      "bank": "80",
+      "target": "80888B",
+      "use": "809B51",
+      "meaning": "Near call replacing Y with zero."
+    },
+    {
+      "at": "00FFA5",
+      "width": 3,
+      "bank": "80",
+      "target": "808168",
+      "use": "00FFA4",
+      "meaning": "Native interrupt trampoline to the CPU-side dispatcher."
+    },
+    {
+      "at": "808191",
+      "width": 2,
+      "bank": "80",
+      "target": "808822",
+      "use": "808190",
+      "meaning": "The interrupt attempts a single dequeue through a bank-$80 JSR."
+    },
+    {
+      "at": "8084BB",
+      "width": 2,
+      "bank": "80",
+      "target": "8084C3",
+      "use": "8084B8",
+      "meaning": "Offset zero acknowledges immediately."
+    },
+    {
+      "at": "8084BD",
+      "width": 2,
+      "bank": "80",
+      "target": "8084CB",
+      "use": "8084B8",
+      "meaning": "Offset 2 acknowledges and selects state 4."
+    },
+    {
+      "at": "8084BF",
+      "width": 2,
+      "bank": "80",
+      "target": "8084FF",
+      "use": "8084B8",
+      "meaning": "Offset 4 selects state 2 without acknowledgement here."
+    },
+    {
+      "at": "8084C1",
+      "width": 2,
+      "bank": "80",
+      "target": "808515",
+      "use": "8084B8",
+      "meaning": "Offset 6 returns directly."
+    },
+    {
+      "at": "80D50D",
+      "width": 2,
+      "bank": "80",
+      "target": "80D546",
+      "use": "80D50C",
+      "meaning": "Near dispatch after setting D to the actor record."
+    },
+    {
+      "at": "80F975",
+      "width": 2,
+      "bank": "80",
+      "target": "80FB0C",
+      "use": "80D55A",
+      "meaning": "Program-bank actor slot $41 at $F8F3 plus twice the ID."
+    },
+    {
+      "at": "80FB0D",
+      "width": 3,
+      "bank": "87",
+      "target": "87B542",
+      "use": "80FB0C",
+      "meaning": "Bridge to actor $41 preserving the direct-page owner."
+    },
+    {
+      "at": "80F9BF",
+      "width": 2,
+      "bank": "80",
+      "target": "80FBC5",
+      "use": "80D55A",
+      "meaning": "Program-bank actor slot $66 at $F8F3 plus twice the ID."
+    },
+    {
+      "at": "80FBC6",
+      "width": 3,
+      "bank": "88",
+      "target": "88D1B1",
+      "use": "80FBC5",
+      "meaning": "Bridge to actor $66 preserving the direct-page owner."
+    },
+    {
+      "at": "8193DD",
+      "width": 3,
+      "bank": "80",
+      "target": "8088CD",
+      "use": "8193DC",
+      "meaning": "Zero-parameter JSL preserving the candidate slot address."
+    },
+    {
+      "at": "8193C1",
+      "width": 3,
+      "bank": "82",
+      "target": "82833E",
+      "use": "8193C0",
+      "meaning": "Word-index player slot allocator."
+    },
+    {
+      "at": "849B6B",
+      "width": 2,
+      "bank": "84",
+      "target": "849E10",
+      "use": "849B6A",
+      "meaning": "Use the overlapping slot with X and Y still wide."
+    },
+    {
+      "at": "849EE5",
+      "width": 2,
+      "bank": "84",
+      "target": "849EE9",
+      "use": "849E4B",
+      "meaning": "Response $80 requests reflection and emits command $10."
+    },
+    {
+      "at": "849EE7",
+      "width": 2,
+      "bank": "84",
+      "target": "849F0B",
+      "use": "849E4B",
+      "meaning": "Response $82 changes the shot phase without emitting from this handler."
+    },
+    {
+      "at": "87C926",
+      "width": 3,
+      "bank": "82",
+      "target": "8282D3",
+      "use": "87C925",
+      "meaning": "First-free short-slot service used before a conditional command."
+    },
+    {
+      "at": "87B72A",
+      "width": 2,
+      "bank": "87",
+      "target": "87B7C4",
+      "use": "87B729",
+      "meaning": "Save the temporary origin for either side."
+    },
+    {
+      "at": "87B72D",
+      "width": 2,
+      "bank": "87",
+      "target": "87B75A",
+      "use": "87B72C",
+      "meaning": "Select an owner and child coordinate from the side and step."
+    },
+    {
+      "at": "87B79A",
+      "width": 2,
+      "bank": "87",
+      "target": "87B7C4",
+      "use": "87B799",
+      "meaning": "Save the original position before a fixed-origin request."
+    },
+    {
+      "at": "87B7AD",
+      "width": 2,
+      "bank": "87",
+      "target": "87B7B2",
+      "use": "87B7AC",
+      "meaning": "Send the positional command, then restore the saved origin."
+    },
+    {
+      "at": "87BB72",
+      "width": 3,
+      "bank": "82",
+      "target": "828358",
+      "use": "87BB71",
+      "meaning": "Allocate the outgoing projectile before selecting command $55."
+    },
+    {
+      "at": "87B780",
+      "width": 3,
+      "bank": "82",
+      "target": "8282D3",
+      "use": "87B77F",
+      "meaning": "Both outcomes at $87:B783 have byte A and word X."
+    },
+    {
+      "at": "87B710",
+      "width": 3,
+      "bank": "82",
+      "target": "8282D3",
+      "use": "87B70F",
+      "meaning": "Return with the word side index in Y untouched."
+    },
+    {
+      "at": "828AB1",
+      "width": 3,
+      "bank": "82",
+      "target": "8282D3",
+      "use": "828AB0",
+      "meaning": "Allocate after submitting the single request."
+    },
+    {
+      "at": "88D1C5",
+      "width": 2,
+      "bank": "88",
+      "target": "88D214",
+      "use": "88D1B3",
+      "meaning": "Phase two selects the substate dispatcher."
+    },
+    {
+      "at": "88D22E",
+      "width": 2,
+      "bank": "88",
+      "target": "88D352",
+      "use": "88D216",
+      "meaning": "Substate six selects the encounter branch."
+    },
+    {
+      "at": "88D357",
+      "width": 2,
+      "bank": "88",
+      "target": "88D35D",
+      "use": "88D354",
+      "meaning": "Test encounter state."
+    },
+    {
+      "at": "88D359",
+      "width": 2,
+      "bank": "88",
+      "target": "88D38A",
+      "use": "88D354",
+      "meaning": "Wait for the player threshold."
+    },
+    {
+      "at": "88D35B",
+      "width": 2,
+      "bank": "88",
+      "target": "88D39B",
+      "use": "88D354",
+      "meaning": "Run the request countdowns."
+    },
+    {
+      "at": "88D37A",
+      "width": 3,
+      "bank": "80",
+      "target": "80887F",
+      "use": "88D379",
+      "meaning": "Explicit Y entry on the same path as later positional calls."
+    },
+    {
+      "at": "87B5D0",
+      "width": 2,
+      "bank": "87",
+      "target": "87B5FE",
+      "use": "87B5C8",
+      "meaning": "Offset zero returns."
+    },
+    {
+      "at": "87B5D2",
+      "width": 2,
+      "bank": "87",
+      "target": "87B5DC",
+      "use": "87B5C8",
+      "meaning": "Offset two attempts the initial central request."
+    },
+    {
+      "at": "87B5D4",
+      "width": 2,
+      "bank": "87",
+      "target": "87B5E9",
+      "use": "87B5C8",
+      "meaning": "Offset four runs the timed steps."
+    },
+    {
+      "at": "87B5E7",
+      "width": 2,
+      "bank": "87",
+      "target": "87B77F",
+      "use": "87B5E6",
+      "meaning": "Transfer to the center effect path."
+    },
+    {
+      "at": "87B5F2",
+      "width": 2,
+      "bank": "87",
+      "target": "87B6EA",
+      "use": "87B5F1",
+      "meaning": "Split the last step from steps zero through six."
+    },
+    {
+      "at": "87B6FB",
+      "width": 2,
+      "bank": "87",
+      "target": "87B69F",
+      "use": "87B6FA",
+      "meaning": "First endpoint."
+    },
+    {
+      "at": "87B708",
+      "width": 2,
+      "bank": "87",
+      "target": "87B69F",
+      "use": "87B707",
+      "meaning": "Second endpoint."
+    },
+    {
+      "at": "87B6C7",
+      "width": 2,
+      "bank": "87",
+      "target": "87B7C4",
+      "use": "87B6C6",
+      "meaning": "Overwrite the original endpoint scratch with owner coordinates."
+    },
+    {
+      "at": "87B6E5",
+      "width": 2,
+      "bank": "87",
+      "target": "87B7B2",
+      "use": "87B6E4",
+      "meaning": "Reuse the center request path at a different X."
+    },
+    {
+      "at": "81B202",
+      "width": 3,
+      "bank": "80",
+      "target": "8088A2",
+      "use": "81B201",
+      "meaning": "Actor $0B sends $7D from the current owner position."
+    },
+    {
+      "at": "81B68F",
+      "width": 3,
+      "bank": "80",
+      "target": "8088A2",
+      "use": "81B68E",
+      "meaning": "Positional request with M8 and X8 preserved."
+    },
+    {
+      "at": "81B697",
+      "width": 3,
+      "bank": "80",
+      "target": "8088A2",
+      "use": "81B696",
+      "meaning": "Positional request with M8 and X8 preserved."
+    },
+    {
+      "at": "81BA5D",
+      "width": 3,
+      "bank": "80",
+      "target": "8088A2",
+      "use": "81BA5C",
+      "meaning": "Pool $F3CF ID $08 sends $72 from the current owner position."
+    },
+    {
+      "at": "81BB91",
+      "width": 3,
+      "bank": "80",
+      "target": "8088A2",
+      "use": "81BB90",
+      "meaning": "Pool $F3CF ID $08 sends $78 from the current owner position."
+    },
+    {
+      "at": "81BEBB",
+      "width": 3,
+      "bank": "80",
+      "target": "8088A2",
+      "use": "81BEBA",
+      "meaning": "Pool $F3CF ID $08 sends $4C from the current owner position."
+    },
+    {
+      "at": "81BEED",
+      "width": 3,
+      "bank": "80",
+      "target": "8088A2",
+      "use": "81BEEC",
+      "meaning": "Pool $F3CF ID $08 sends $4C from the current owner position."
+    },
+    {
+      "at": "81C31A",
+      "width": 3,
+      "bank": "80",
+      "target": "8088A2",
+      "use": "81C319",
+      "meaning": "Actor Planty sends $2F from the current owner position."
+    },
+    {
+      "at": "81C8E3",
+      "width": 3,
+      "bank": "80",
+      "target": "8088A2",
+      "use": "81C8E2",
+      "meaning": "Actor $08 sends $1E from the current owner position."
+    },
+    {
+      "at": "81CAA3",
+      "width": 3,
+      "bank": "80",
+      "target": "8088A2",
+      "use": "81CAA2",
+      "meaning": "Launch Octopus sends $1E from the current owner position."
+    },
+    {
+      "at": "81DA5C",
+      "width": 3,
+      "bank": "80",
+      "target": "8088A2",
+      "use": "81DA5B",
+      "meaning": "Actor $11 sends $23 from the current owner position."
+    },
+    {
+      "at": "81DB43",
+      "width": 3,
+      "bank": "80",
+      "target": "8088A2",
+      "use": "81DB42",
+      "meaning": "Actor $11 sends $23 from the current owner position."
+    },
+    {
+      "at": "828AAA",
+      "width": 3,
+      "bank": "80",
+      "target": "8088A2",
+      "use": "828AA9",
+      "meaning": "Positional request with M8 and X16 preserved."
+    },
+    {
+      "at": "828D6E",
+      "width": 3,
+      "bank": "80",
+      "target": "8088A2",
+      "use": "828D6D",
+      "meaning": "Actor $19 sends $23 from the current owner position."
+    },
+    {
+      "at": "82A377",
+      "width": 3,
+      "bank": "80",
+      "target": "8088A2",
+      "use": "82A376",
+      "meaning": "Positional request with M8 and X8 preserved."
+    },
+    {
+      "at": "82A702",
+      "width": 3,
+      "bank": "80",
+      "target": "8088A2",
+      "use": "82A701",
+      "meaning": "Actor Gulpfer sends $23 from the current owner position."
+    },
+    {
+      "at": "82AF38",
+      "width": 3,
+      "bank": "80",
+      "target": "8088A2",
+      "use": "82AF37",
+      "meaning": "Actor $21 sends $30 from the current owner position."
+    },
+    {
+      "at": "82B0CC",
+      "width": 3,
+      "bank": "80",
+      "target": "8088A2",
+      "use": "82B0CB",
+      "meaning": "Positional request with M8 and X8 preserved."
+    },
+    {
+      "at": "82B34F",
+      "width": 3,
+      "bank": "80",
+      "target": "8088A2",
+      "use": "82B34E",
+      "meaning": "Actor $21 sends $21 from the current owner position."
+    },
+    {
+      "at": "82C8B0",
+      "width": 3,
+      "bank": "80",
+      "target": "8088A2",
+      "use": "82C8AF",
+      "meaning": "Actor $26 sends $7E from the current owner position."
+    },
+    {
+      "at": "82D656",
+      "width": 3,
+      "bank": "80",
+      "target": "8088A2",
+      "use": "82D655",
+      "meaning": "Actor $28 sends $21 from the current owner position."
+    },
+    {
+      "at": "82D6E2",
+      "width": 3,
+      "bank": "80",
+      "target": "8088A2",
+      "use": "82D6E1",
+      "meaning": "Actor $28 sends $25 from the current owner position."
+    },
+    {
+      "at": "82D6EF",
+      "width": 3,
+      "bank": "80",
+      "target": "8088A2",
+      "use": "82D6EE",
+      "meaning": "Actor $28 sends $25 from the current owner position."
+    },
+    {
+      "at": "82D712",
+      "width": 3,
+      "bank": "80",
+      "target": "8088A2",
+      "use": "82D711",
+      "meaning": "Actor $28 sends $25 from the current owner position."
+    },
+    {
+      "at": "82D73B",
+      "width": 3,
+      "bank": "80",
+      "target": "8088A2",
+      "use": "82D73A",
+      "meaning": "Actor $28 sends $25 from the current owner position."
+    },
+    {
+      "at": "82DC8E",
+      "width": 3,
+      "bank": "80",
+      "target": "8088A2",
+      "use": "82DC8D",
+      "meaning": "Bosspider sends $13 from the current owner position."
+    },
+    {
+      "at": "82EA21",
+      "width": 3,
+      "bank": "80",
+      "target": "8088A2",
+      "use": "82EA20",
+      "meaning": "Pool $F336 ID $09 sends $22 from the current owner position."
+    },
+    {
+      "at": "82F471",
+      "width": 3,
+      "bank": "80",
+      "target": "8088A2",
+      "use": "82F470",
+      "meaning": "Pool $F3CF ID $1F sends $1C from the current owner position."
+    },
+    {
+      "at": "83A4F8",
+      "width": 3,
+      "bank": "80",
+      "target": "8088A2",
+      "use": "83A4F7",
+      "meaning": "Shotgun Ice sends $4C from the current owner position."
+    },
+    {
+      "at": "83B7A1",
+      "width": 3,
+      "bank": "80",
+      "target": "8088A2",
+      "use": "83B7A0",
+      "meaning": "Armored Armadillo sends $4E from the current owner position."
+    },
+    {
+      "at": "83B812",
+      "width": 3,
+      "bank": "80",
+      "target": "8088A2",
+      "use": "83B811",
+      "meaning": "Armored Armadillo sends $02 from the current owner position."
+    },
+    {
+      "at": "83C6AB",
+      "width": 3,
+      "bank": "80",
+      "target": "8088A2",
+      "use": "83C6AA",
+      "meaning": "Positional request with M8 and X8 preserved."
+    },
+    {
+      "at": "83C88E",
+      "width": 3,
+      "bank": "80",
+      "target": "8088A2",
+      "use": "83C88D",
+      "meaning": "Positional request with M8 and X8 preserved."
+    },
+    {
+      "at": "83C8BF",
+      "width": 3,
+      "bank": "80",
+      "target": "8088A2",
+      "use": "83C8BE",
+      "meaning": "Positional request with M8 and X8 preserved."
+    },
+    {
+      "at": "83C94B",
+      "width": 3,
+      "bank": "80",
+      "target": "8088A2",
+      "use": "83C94A",
+      "meaning": "Positional request with M8 and X8 preserved."
+    },
+    {
+      "at": "83CA8C",
+      "width": 3,
+      "bank": "80",
+      "target": "8088A2",
+      "use": "83CA8B",
+      "meaning": "Positional request with M8 and X8 preserved."
+    },
+    {
+      "at": "83CB95",
+      "width": 3,
+      "bank": "80",
+      "target": "8088A2",
+      "use": "83CB94",
+      "meaning": "Positional request with M8 and X8 preserved."
+    },
+    {
+      "at": "83D016",
+      "width": 3,
+      "bank": "80",
+      "target": "8088A2",
+      "use": "83D015",
+      "meaning": "Actor Scrap sends $13 from the current owner position."
+    },
+    {
+      "at": "83D4C4",
+      "width": 3,
+      "bank": "80",
+      "target": "8088A2",
+      "use": "83D4C3",
+      "meaning": "Positional request with M8 and X8 preserved."
+    },
+    {
+      "at": "83D929",
+      "width": 3,
+      "bank": "80",
+      "target": "8088A2",
+      "use": "83D928",
+      "meaning": "Positional request with M8 and X8 preserved."
+    },
+    {
+      "at": "83E36A",
+      "width": 3,
+      "bank": "80",
+      "target": "8088A2",
+      "use": "83E369",
+      "meaning": "Positional request with M8 and X8 preserved."
+    },
+    {
+      "at": "849E66",
+      "width": 3,
+      "bank": "80",
+      "target": "8088A2",
+      "use": "849E65",
+      "meaning": "Positional request with M8 and X16 preserved."
+    },
+    {
+      "at": "849E7A",
+      "width": 3,
+      "bank": "80",
+      "target": "8088A2",
+      "use": "849E79",
+      "meaning": "Positional request with M8 and X16 preserved."
+    },
+    {
+      "at": "849F07",
+      "width": 3,
+      "bank": "80",
+      "target": "8088A2",
+      "use": "849F06",
+      "meaning": "Positional request with M8 and X16 preserved."
+    },
+    {
+      "at": "84A4AF",
+      "width": 3,
+      "bank": "80",
+      "target": "8088A2",
+      "use": "84A4AE",
+      "meaning": "Actor $57 sends $23 from the current owner position."
+    },
+    {
+      "at": "84A4DB",
+      "width": 3,
+      "bank": "80",
+      "target": "8088A2",
+      "use": "84A4DA",
+      "meaning": "Positional request with M8 and X8 preserved."
+    },
+    {
+      "at": "84AFA5",
+      "width": 3,
+      "bank": "80",
+      "target": "8088A2",
+      "use": "84AFA4",
+      "meaning": "Actor $03 sends $46 from the current owner position."
+    },
+    {
+      "at": "84B31F",
+      "width": 3,
+      "bank": "80",
+      "target": "8088A2",
+      "use": "84B31E",
+      "meaning": "Actor $03 sends $21 from the current owner position."
+    },
+    {
+      "at": "84B459",
+      "width": 3,
+      "bank": "80",
+      "target": "8088A2",
+      "use": "84B458",
+      "meaning": "Actor $03 sends $45 from the current owner position."
+    },
+    {
+      "at": "878624",
+      "width": 3,
+      "bank": "80",
+      "target": "8088A2",
+      "use": "878623",
+      "meaning": "Actor $4C sends $56 from the current owner position."
+    },
+    {
+      "at": "87876C",
+      "width": 3,
+      "bank": "80",
+      "target": "8088A2",
+      "use": "87876B",
+      "meaning": "Service 879663 sends $56 from the current owner position."
+    },
+    {
+      "at": "8787B9",
+      "width": 3,
+      "bank": "80",
+      "target": "8088A2",
+      "use": "8787B8",
+      "meaning": "Service 879663 sends $5C from the current owner position."
+    },
+    {
+      "at": "878929",
+      "width": 3,
+      "bank": "80",
+      "target": "8088A2",
+      "use": "878928",
+      "meaning": "Actor $51 sends $33 from the current owner position."
+    },
+    {
+      "at": "87899E",
+      "width": 3,
+      "bank": "80",
+      "target": "8088A2",
+      "use": "87899D",
+      "meaning": "Actor $53 sends $34 from the current owner position."
+    },
+    {
+      "at": "878C98",
+      "width": 3,
+      "bank": "80",
+      "target": "8088A2",
+      "use": "878C97",
+      "meaning": "Pool $F3CF ID $34 sends $13 from the current owner position."
+    },
+    {
+      "at": "878D14",
+      "width": 3,
+      "bank": "80",
+      "target": "8088A2",
+      "use": "878D13",
+      "meaning": "Pool $F3CF ID $34 sends $53 from the current owner position."
+    },
+    {
+      "at": "878E8B",
+      "width": 3,
+      "bank": "80",
+      "target": "8088A2",
+      "use": "878E8A",
+      "meaning": "Boomer Kuwanger sends $50 from the current owner position."
+    },
+    {
+      "at": "878EE2",
+      "width": 3,
+      "bank": "80",
+      "target": "8088A2",
+      "use": "878EE1",
+      "meaning": "Boomer Kuwanger sends $50 from the current owner position."
+    },
+    {
+      "at": "87934C",
+      "width": 3,
+      "bank": "80",
+      "target": "8088A2",
+      "use": "87934B",
+      "meaning": "Actor $0E sends $13 from the current owner position."
+    },
+    {
+      "at": "87935B",
+      "width": 3,
+      "bank": "80",
+      "target": "8088A2",
+      "use": "87935A",
+      "meaning": "Actor $0E sends $13 from the current owner position."
+    },
+    {
+      "at": "879434",
+      "width": 3,
+      "bank": "80",
+      "target": "8088A2",
+      "use": "879433",
+      "meaning": "Flame Mammoth sends $4D from the current owner position."
+    },
+    {
+      "at": "87A012",
+      "width": 3,
+      "bank": "80",
+      "target": "8088A2",
+      "use": "87A011",
+      "meaning": "Pool $F3CF ID $28 sends $3E from the current owner position."
+    },
+    {
+      "at": "87A6A4",
+      "width": 3,
+      "bank": "80",
+      "target": "8088A2",
+      "use": "87A6A3",
+      "meaning": "Actor Hotarion sends $33 from the current owner position."
+    },
+    {
+      "at": "87AE32",
+      "width": 3,
+      "bank": "80",
+      "target": "8088A2",
+      "use": "87AE31",
+      "meaning": "Actor $3D sends $5E from the current owner position."
+    },
+    {
+      "at": "87AE8B",
+      "width": 3,
+      "bank": "80",
+      "target": "8088A2",
+      "use": "87AE8A",
+      "meaning": "Actor $3D sends $5F from the current owner position."
+    },
+    {
+      "at": "87AEB5",
+      "width": 3,
+      "bank": "80",
+      "target": "8088A2",
+      "use": "87AEB4",
+      "meaning": "Actor $3D sends $5D from the current owner position."
+    },
+    {
+      "at": "87B43D",
+      "width": 3,
+      "bank": "80",
+      "target": "8088A2",
+      "use": "87B43C",
+      "meaning": "Positional request with M16 and X16 preserved."
+    },
+    {
+      "at": "87B73F",
+      "width": 3,
+      "bank": "80",
+      "target": "8088A2",
+      "use": "87B73E",
+      "meaning": "Positional request with M16 and X16 preserved."
+    },
+    {
+      "at": "87B7B6",
+      "width": 3,
+      "bank": "80",
+      "target": "8088A2",
+      "use": "87B7B5",
+      "meaning": "Positional request with M16 and X16 preserved."
+    },
+    {
+      "at": "87BBB4",
+      "width": 3,
+      "bank": "80",
+      "target": "8088A2",
+      "use": "87BBB3",
+      "meaning": "Positional request with M16 and X16 preserved."
+    },
+    {
+      "at": "87BDFB",
+      "width": 3,
+      "bank": "80",
+      "target": "8088A2",
+      "use": "87BDFA",
+      "meaning": "Positional request with M8 and X8 preserved."
+    },
+    {
+      "at": "87C73C",
+      "width": 3,
+      "bank": "80",
+      "target": "8088A2",
+      "use": "87C73B",
+      "meaning": "Actor Sky Claw sends $23 from the current owner position."
+    },
+    {
+      "at": "87C939",
+      "width": 3,
+      "bank": "80",
+      "target": "8088A2",
+      "use": "87C938",
+      "meaning": "Positional request with M8 and X16 preserved."
+    },
+    {
+      "at": "87CC69",
+      "width": 3,
+      "bank": "80",
+      "target": "8088A2",
+      "use": "87CC68",
+      "meaning": "Actor $5C sends $2A from the current owner position."
+    },
+    {
+      "at": "87D08F",
+      "width": 3,
+      "bank": "80",
+      "target": "8088A2",
+      "use": "87D08E",
+      "meaning": "Actor $4E sends $44 from the current owner position."
+    },
+    {
+      "at": "87DBE2",
+      "width": 3,
+      "bank": "80",
+      "target": "8088A2",
+      "use": "87DBE1",
+      "meaning": "Storm Eagle sends $0E from the current owner position."
+    },
+    {
+      "at": "87E161",
+      "width": 3,
+      "bank": "80",
+      "target": "8088A2",
+      "use": "87E160",
+      "meaning": "Actor $54 sends $57 from the current owner position."
+    },
+    {
+      "at": "87E233",
+      "width": 3,
+      "bank": "80",
+      "target": "8088A2",
+      "use": "87E232",
+      "meaning": "Actor $54 sends $57 from the current owner position."
+    },
+    {
+      "at": "87ED6B",
+      "width": 3,
+      "bank": "80",
+      "target": "8088A2",
+      "use": "87ED6A",
+      "meaning": "Actor $5B sends $1E from the current owner position."
+    },
+    {
+      "at": "87EE04",
+      "width": 3,
+      "bank": "80",
+      "target": "8088A2",
+      "use": "87EE03",
+      "meaning": "Actor $64 sends $1B from the current owner position."
+    },
+    {
+      "at": "888770",
+      "width": 3,
+      "bank": "80",
+      "target": "8088A2",
+      "use": "88876F",
+      "meaning": "Sting Chameleon sends $13 from the current owner position."
+    },
+    {
+      "at": "888921",
+      "width": 3,
+      "bank": "80",
+      "target": "8088A2",
+      "use": "888920",
+      "meaning": "Sting Chameleon sends $76 from the current owner position."
+    },
+    {
+      "at": "8893C7",
+      "width": 3,
+      "bank": "80",
+      "target": "8088A2",
+      "use": "8893C6",
+      "meaning": "Actor $11 sends $18 from the current owner position."
+    },
+    {
+      "at": "88944F",
+      "width": 3,
+      "bank": "80",
+      "target": "8088A2",
+      "use": "88944E",
+      "meaning": "Actor $11 sends $19 from the current owner position."
+    },
+    {
+      "at": "88969F",
+      "width": 3,
+      "bank": "80",
+      "target": "8088A2",
+      "use": "88969E",
+      "meaning": "Actor $1A sends $18 from the current owner position."
+    },
+    {
+      "at": "889DBE",
+      "width": 3,
+      "bank": "80",
+      "target": "8088A2",
+      "use": "889DBD",
+      "meaning": "Spark Mandrill sends $13 from the current owner position."
+    },
+    {
+      "at": "889DD4",
+      "width": 3,
+      "bank": "80",
+      "target": "8088A2",
+      "use": "889DD3",
+      "meaning": "Spark Mandrill sends $13 from the current owner position."
+    },
+    {
+      "at": "88A31E",
+      "width": 3,
+      "bank": "80",
+      "target": "8088A2",
+      "use": "88A31D",
+      "meaning": "Pool $F3CF ID $06 sends $4C from the current owner position."
+    },
+    {
+      "at": "88A57B",
+      "width": 3,
+      "bank": "80",
+      "target": "8088A2",
+      "use": "88A57A",
+      "meaning": "Positional request with M8 and X8 preserved."
+    },
+    {
+      "at": "88A5A1",
+      "width": 3,
+      "bank": "80",
+      "target": "8088A2",
+      "use": "88A5A0",
+      "meaning": "Actor Scrap Robo sends $02 from the current owner position."
+    },
+    {
+      "at": "88AE6A",
+      "width": 3,
+      "bank": "80",
+      "target": "8088A2",
+      "use": "88AE69",
+      "meaning": "Actor $5E sends $13 from the current owner position."
+    },
+    {
+      "at": "88B271",
+      "width": 3,
+      "bank": "80",
+      "target": "8088A2",
+      "use": "88B270",
+      "meaning": "Actor $5F sends $13 from the current owner position."
+    },
+    {
+      "at": "88B6FE",
+      "width": 3,
+      "bank": "80",
+      "target": "8088A2",
+      "use": "88B6FD",
+      "meaning": "Actor $61 sends $13 from the current owner position."
+    },
+    {
+      "at": "88B77B",
+      "width": 3,
+      "bank": "80",
+      "target": "8088A2",
+      "use": "88B77A",
+      "meaning": "Actor $61 sends $13 from the current owner position."
+    },
+    {
+      "at": "88B829",
+      "width": 3,
+      "bank": "80",
+      "target": "8088A2",
+      "use": "88B828",
+      "meaning": "Actor $61 sends $20 from the current owner position."
+    },
+    {
+      "at": "88BA2F",
+      "width": 3,
+      "bank": "80",
+      "target": "8088A2",
+      "use": "88BA2E",
+      "meaning": "Actor $61 sends $20 from the current owner position."
+    },
+    {
+      "at": "88BC84",
+      "width": 3,
+      "bank": "80",
+      "target": "8088A2",
+      "use": "88BC83",
+      "meaning": "Actor $61 sends $21 from the current owner position."
+    },
+    {
+      "at": "88BF05",
+      "width": 3,
+      "bank": "80",
+      "target": "8088A2",
+      "use": "88BF04",
+      "meaning": "Actor $62 sends $44 from the current owner position."
+    },
+    {
+      "at": "88C097",
+      "width": 3,
+      "bank": "80",
+      "target": "8088A2",
+      "use": "88C096",
+      "meaning": "Actor $62 sends $20 from the current owner position."
+    },
+    {
+      "at": "88C19C",
+      "width": 3,
+      "bank": "80",
+      "target": "8088A2",
+      "use": "88C19B",
+      "meaning": "Actor $62 sends $48 from the current owner position."
+    },
+    {
+      "at": "88C71F",
+      "width": 3,
+      "bank": "80",
+      "target": "8088A2",
+      "use": "88C71E",
+      "meaning": "Actor $65 sends $13 from the current owner position."
+    },
+    {
+      "at": "88C8E6",
+      "width": 3,
+      "bank": "80",
+      "target": "8088A2",
+      "use": "88C8E5",
+      "meaning": "Actor $65 sends $50 from the current owner position."
+    },
+    {
+      "at": "88C91B",
+      "width": 3,
+      "bank": "80",
+      "target": "8088A2",
+      "use": "88C91A",
+      "meaning": "Actor $65 sends $47 from the current owner position."
+    },
+    {
+      "at": "88CC16",
+      "width": 3,
+      "bank": "80",
+      "target": "8088A2",
+      "use": "88CC15",
+      "meaning": "Actor $65 sends $13 from the current owner position."
+    },
+    {
+      "at": "88D252",
+      "width": 3,
+      "bank": "80",
+      "target": "8088A2",
+      "use": "88D251",
+      "meaning": "Actor $66 sends $0E from the current owner position."
+    },
+    {
+      "at": "88D3BA",
+      "width": 3,
+      "bank": "80",
+      "target": "8088A2",
+      "use": "88D3B9",
+      "meaning": "Positional request with M8 and X8 preserved."
+    },
+    {
+      "at": "88D518",
+      "width": 3,
+      "bank": "80",
+      "target": "8088A2",
+      "use": "88D517",
+      "meaning": "Actor $66 sends $03 from the current owner position."
+    },
+    {
+      "at": "88D5E5",
+      "width": 3,
+      "bank": "80",
+      "target": "8088A2",
+      "use": "88D5E4",
+      "meaning": "Actor $66 sends $21 from the current owner position."
+    },
+    {
+      "at": "88E8C8",
+      "width": 3,
+      "bank": "80",
+      "target": "8088A2",
+      "use": "88E8C7",
+      "meaning": "Actor $6B sends $44 from the current owner position."
+    }
+  ],
+  "gaps": [
+    "Arithmetic checks covered all 65,536 possible wrapped word differences. Subtracting one pixel produces byte $FF, while adding one produces zero. Differences -253 and +253 give $81 and $7E. At +254 the result reaches $7F. The parameter is consistent with horizontal positioning. Peer-side interpretation and audible results were outside this review.",
+    "The assigned index contains 109 distinct sites in six banks. The ten samples and all additional sites were verified against their full long operands and prior instruction boundaries. In 105 cases the preceding instruction is an immediate load. Alternate branches can also supply A. The other four use two marker combinations, a bounded addition and a table value. This count describes the index only. Additional executable routes and their invocation rates remain unknown. Uninterrupted production of 16 pairs from equal cursors makes them equal again, which the reader treats as empty. Actual queue depth and dropped events remain unmeasured.",
+    "ArmorSoldier, Compressor, CragMan, RayTrap, Gulpfer and FlamePillar retain corresponding command numbers. The reviewed XSharp NativeSoundRequest carries game, command, context, action, source name and frame plus host options. It has no signed owner-relative X field. NativeSoundRequested fires before playback readiness checks. NativeSoundPlayback can deduplicate within one frame and chooses shared channels 4, 6 or 7 when no explicit channel is requested. This code provides no equivalent of the CPU interrupt queue or acknowledgement delay.",
+    "The native ordinary receiver may issue $3C before subtracting punch damage and then $11 for positive remaining HP. Even zero ordinary damage reaches $11 if HP stays positive. Enemy.PlayNativeDamageSound selects one common action per invocation. It queries availability without issuing a request on nonpositive damage. For a positive punch it selects RideArmorPunch. The default X1 command mapping distinguishes $3C and $11. Other callbacks or profiles may change the full managed event sequence. No runtime counts or exact frame equivalence are asserted.",
+    "The endpoint setup reloads the saved owner X from $0000 after using that scratch for the side. A zero X selects $0580 plus eight, while any nonzero X selects $0770 plus eight. Both endpoints can therefore submit from the same horizontal origin despite distinct attribute selectors. Actual actor coordinates, peer response and contention remain unobserved."
+  ]
+}

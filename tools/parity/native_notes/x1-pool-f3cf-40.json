@@ -1,0 +1,931 @@
+{
+  "id": "x1-pool-f3cf-40",
+  "game": "X1",
+  "title": "Eight-direction burst during player action $3E",
+  "summary": "X1 USA has zero type-1 $40 stage placements. Player action $3E, substate $02, counts down five updates before jumping to the only immediate indexed producer found in the reviewed banks. It requests up to eight $20-byte records before the following health increment substate. Parameters descend from 7 through 0. A partial allocation therefore keeps the high-numbered directions and never retries missing ones. Each child loads one of eight signed 8.8 velocities, checks range before motion, moves even on the update that first detects an out-of-range position, then releases on the next full dispatch. No child link to the player is retained by this constructor.",
+  "sources": [
+    "tools/parity/native_dispatch.py",
+    "tools/parity/extract_x1_flammingle_source.py",
+    "tools/parity/extract_secret_techniques.py",
+    "docs/parity/x1-intro/README.md"
+  ],
+  "blocks": [
+    {
+      "at": "80D293",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Choose which scan runs during this controller pass.",
+      "notes": {
+        "80D293": "Read the type-1 update gate.",
+        "80D296": "Zero selects the ordinary scan.",
+        "80D298": "Nonzero selects the alternate scan."
+      }
+    },
+    {
+      "at": "80D29B",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Rejoin after the alternate pass.",
+      "notes": {
+        "80D29B": "Skip the ordinary call."
+      }
+    },
+    {
+      "at": "80D29D",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Run the ordinary pass.",
+      "notes": {
+        "80D29D": "Call the normal type-1 scanner."
+      }
+    },
+    {
+      "at": "80D35B",
+      "count": 19,
+      "m": 8,
+      "x": 8,
+      "role": "Walk type-1 records in increments of $20.",
+      "notes": {
+        "80D35D": "Start at $1928.",
+        "80D360": "Set D to the current record.",
+        "80D361": "Use byte A and indexes for each slot.",
+        "80D365": "Skip inactive records.",
+        "80D369": "Clear status bit 7.",
+        "80D36B": "Read the pool-local ID.",
+        "80D36D": "Double for a word offset.",
+        "80D36F": "Read a word from $80:F3CF + X and call it in bank $80.",
+        "80D372": "Clear carry and widen A after each call.",
+        "80D375": "Advance one record.",
+        "80D37B": "Continue while the next address is below $1D08."
+      }
+    },
+    {
+      "at": "80D380",
+      "count": 14,
+      "m": 8,
+      "x": 8,
+      "role": "Alternate scan gates updates on the sign of activity.",
+      "notes": {
+        "80D385": "Select the current record as D.",
+        "80D38A": "Skip inactive slots.",
+        "80D38C": "Positive activity bypasses the controller.",
+        "80D390": "Clear status bit 7 before a full update.",
+        "80D392": "Read ID.",
+        "80D396": "Call the same word table in bank $80.",
+        "80D399": "Rejoin the increment."
+      }
+    },
+    {
+      "at": "80D39B",
+      "count": 10,
+      "m": 8,
+      "x": 8,
+      "role": "Handle positive active records in the alternate scan.",
+      "notes": {
+        "80D39B": "Inspect previous status.",
+        "80D39D": "Skip a clear sign bit.",
+        "80D39F": "Only run the common range service when bit 7 is set.",
+        "80D3A6": "Advance by $20.",
+        "80D3AC": "Continue to the exclusive end $1D08."
+      }
+    },
+    {
+      "at": "80801B",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Establish the ordinary high-ROM data bank at startup.",
+      "notes": {
+        "80801B": "Load $86 in byte mode.",
+        "80801E": "Pull that value into DB."
+      }
+    },
+    {
+      "at": "80F58B",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Bridge for type-1 ID $40.",
+      "notes": {
+        "80F58B": "The same-bank long call still has a three-byte operand.",
+        "80F58F": "Return to the active pool scan."
+      }
+    },
+    {
+      "at": "80AB58",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Choose setup, motion or release.",
+      "notes": {
+        "80AB58": "Read the even state offset.",
+        "80AB5A": "Read a little-endian word in program bank $80 at $AB5D + X."
+      }
+    },
+    {
+      "at": "80AB63",
+      "count": 26,
+      "m": 8,
+      "x": 8,
+      "role": "Initialize the sequence and scale a vector chosen by the parameter.",
+      "notes": {
+        "80AB65": "Set state $02.",
+        "80AB6B": "Cache a byte from $7F:829B.",
+        "80AB71": "Cache a second byte from $7F:839B.",
+        "80AB73": "Select queue zero.",
+        "80AB77": "Set sequence group $A8.",
+        "80AB7B": "Request sequence $0E.",
+        "80AB7F": "Widen A only.",
+        "80AB81": "Use the parameter as a byte offset.",
+        "80AB83": "Read a word at DB:$8D14 + X.",
+        "80AB88": "Use the low byte of four times that word as the second table offset.",
+        "80AB89": "Fetch the first component.",
+        "80AB8E": "Store four times the first component, modulo 65536.",
+        "80AB90": "Fetch the second component.",
+        "80AB95": "Store four times the second component.",
+        "80AB97": "Return with M16. The pool scanner resets the widths."
+      }
+    },
+    {
+      "at": "80AB98",
+      "count": 7,
+      "m": 8,
+      "x": 8,
+      "role": "Test the current position before advancing.",
+      "notes": {
+        "80AB98": "Update range status and enqueue when in range.",
+        "80AB9E": "Skip the transition when status is nonzero.",
+        "80ABA2": "Defer removal by selecting state $04.",
+        "80ABA4": "Advance sequence even on the last motion visit.",
+        "80ABA8": "Tail-call the movement routine in both branches."
+      }
+    },
+    {
+      "at": "80ABAC",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Release on the next eligible dispatch.",
+      "notes": {
+        "80ABAC": "Tail-call slot clearing."
+      }
+    },
+    {
+      "at": "81829C",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Select the player action by an even byte offset.",
+      "notes": {
+        "81829C": "Read +$02.",
+        "81829E": "Use the bank $81 word table at $82A1."
+      }
+    },
+    {
+      "at": "818F4E",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Select one of four parent substates.",
+      "notes": {
+        "818F4E": "Load parent +$03.",
+        "818F50": "Read an even-offset word in program bank $81."
+      }
+    },
+    {
+      "at": "818F5B",
+      "count": 13,
+      "m": 8,
+      "x": 8,
+      "role": "Initialize the parent countdown.",
+      "notes": {
+        "818F5D": "Select substate $02.",
+        "818F6C": "Store five.",
+        "818F73": "Select sequence $4E."
+      }
+    },
+    {
+      "at": "818F78",
+      "count": 8,
+      "m": 8,
+      "x": 8,
+      "role": "Request the burst at the end of the countdown.",
+      "notes": {
+        "818F7A": "Return on a nonzero result.",
+        "818F7E": "Advance to substate $04 before allocation.",
+        "818F82": "Reload two.",
+        "818F84": "Clear a distinct pool first.",
+        "818F88": "Long jump in bank $81 preserves the existing short return frame for the producer."
+      }
+    },
+    {
+      "at": "818F8C",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Wait for countdown expiry.",
+      "notes": {
+        "818F8C": "Return without changing substate."
+      }
+    },
+    {
+      "at": "818F8D",
+      "count": 17,
+      "m": 8,
+      "x": 8,
+      "role": "Resume the parent counter independently of burst allocation.",
+      "notes": {
+        "818F8F": "Skip until the next expiry.",
+        "818F93": "Reload two.",
+        "818F97": "Issue the periodic command.",
+        "818F9B": "Increment the parent counter.",
+        "818FA2": "Compare with capacity at $1F9A.",
+        "818FA6": "Switch to substate $06 when the threshold is met.",
+        "818FB0": "Set bit 7 on either increment path."
+      }
+    },
+    {
+      "at": "818FB3",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Final substate returns immediately.",
+      "notes": {
+        "818FB3": "No second burst here."
+      }
+    },
+    {
+      "at": "84A28B",
+      "count": 13,
+      "m": 8,
+      "x": 8,
+      "role": "Clear eight other records, outside this allocation pool.",
+      "notes": {
+        "84A28D": "Start at $1428.",
+        "84A290": "Clear the header word.",
+        "84A293": "Reset the next word.",
+        "84A296": "Reset the status word.",
+        "84A29B": "Advance $40.",
+        "84A2A2": "Stop below $1628. This leaves the $1928 pool independent."
+      }
+    },
+    {
+      "at": "8280D9",
+      "count": 8,
+      "m": 16,
+      "x": 8,
+      "role": "Choose a queue by even offset.",
+      "notes": {
+        "8280DD": "Mark in range with $81.",
+        "8280E3": "Queue selector zero is nonnegative.",
+        "8280E7": "Read the first word in the bank $82 queue table."
+      }
+    },
+    {
+      "at": "82810B",
+      "count": 11,
+      "m": 8,
+      "x": 8,
+      "role": "Enqueue a visible slot in queue zero.",
+      "notes": {
+        "828110": "At count 32, skip insertion.",
+        "828117": "Append D to the word array at $0960.",
+        "82811C": "Increment the count."
+      }
+    },
+    {
+      "at": "81A02D",
+      "count": 19,
+      "m": 8,
+      "x": 8,
+      "role": "Request up to eight records, with a descending parameter.",
+      "notes": {
+        "81A02D": "Widen the index registers.",
+        "81A02F": "First parameter is 7.",
+        "81A032": "Search the type-1 pool with Y preserved.",
+        "81A036": "Stop on the first failure, leaving prior records live.",
+        "81A038": "Increment activity from zero to one.",
+        "81A03D": "Set ID $40.",
+        "81A041": "Copy the low byte of Y as parameter.",
+        "81A048": "Copy the parent integer X.",
+        "81A04D": "Copy integer Y.",
+        "81A052": "Decrement the 16-bit loop counter.",
+        "81A053": "Continue through parameter 0.",
+        "81A055": "Restore byte indexes.",
+        "81A057": "Return through the local caller frame."
+      }
+    },
+    {
+      "at": "8282D3",
+      "count": 13,
+      "m": 8,
+      "x": 16,
+      "role": "Allocate from the same pool used by the two scans.",
+      "notes": {
+        "8282D5": "Begin at $1928.",
+        "8282D8": "Inspect activity and state together.",
+        "8282DB": "A clear word returns success with X intact.",
+        "8282DF": "Advance by $20 bytes.",
+        "8282E6": "Check all 31 slots ending at $1CE8.",
+        "8282EA": "Failure returns nonzero and X16."
+      }
+    },
+    {
+      "at": "82833B",
+      "count": 2,
+      "m": 16,
+      "x": 16,
+      "role": "Return a slot address in X16.",
+      "notes": {
+        "82833B": "Set Z and select M8."
+      }
+    },
+    {
+      "at": "82820A",
+      "count": 26,
+      "m": 8,
+      "x": 8,
+      "role": "Move in signed 8.8 units, preserving the fractional bytes.",
+      "notes": {
+        "828217": "Test its sign without losing carry.",
+        "828225": "Subtract the second vector word from the fractional Y word.",
+        "828232": "Form the high sign byte in scratch RAM.",
+        "828237": "Propagate the borrow into high Y.",
+        "82820B": "Clear carry for horizontal addition.",
+        "82820F": "Add the first vector word at the fractional offset.",
+        "82821B": "Negative values contribute a high $FF.",
+        "82821C": "Carry into the high X byte.",
+        "82822E": "Test sign without losing the borrow.",
+        "82823C": "Restore status."
+      }
+    },
+    {
+      "at": "82823D",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Return from the movement tail.",
+      "notes": {
+        "82823D": "Return to the type-1 bridge."
+      }
+    },
+    {
+      "at": "8280B4",
+      "count": 18,
+      "m": 8,
+      "x": 8,
+      "role": "Apply unsigned range tests to the new position.",
+      "notes": {
+        "8280C3": "Require X minus camera X plus 32 below 320.",
+        "8280D2": "Require Y minus camera Y plus 16 below 256.",
+        "8280D6": "Outside either range, clear the status and keep the record alive."
+      }
+    },
+    {
+      "at": "828398",
+      "count": 6,
+      "m": 8,
+      "x": 8,
+      "role": "Release the slot without resetting its coordinates.",
+      "notes": {
+        "82839A": "Clear activity and state.",
+        "82839C": "Clear step and the adjacent byte.",
+        "82839E": "Clear status and sequence flags.",
+        "8283A0": "Restore M8."
+      }
+    },
+    {
+      "at": "80D22C",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Reach the player before the type-1 scan.",
+      "notes": {
+        "80D22C": "Call the player pass in bank $81."
+      }
+    },
+    {
+      "at": "81812E",
+      "count": 6,
+      "m": 8,
+      "x": 8,
+      "role": "Set D to the player record.",
+      "notes": {
+        "818130": "Select byte widths.",
+        "818132": "Push $0BA8.",
+        "818135": "Install it as direct page.",
+        "818136": "Enter the first service with that base."
+      }
+    },
+    {
+      "at": "818160",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Select player initialization or update.",
+      "notes": {
+        "818160": "Fetch the phase offset.",
+        "818162": "Short indirect call uses bank $81."
+      }
+    },
+    {
+      "at": "84A02F",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "Request the parent action using absolute player RAM.",
+      "notes": {
+        "84A031": "Set $0BAA to $3E.",
+        "84A034": "Reset substate at $0BAB."
+      }
+    }
+  ],
+  "fields": [
+    {
+      "base": "Low RAM",
+      "offset": "+$1F17",
+      "size": 1,
+      "meaning": "Zero selects the full update scan. A nonzero gate selects a sign-filtered pass.",
+      "refs": [
+        "80D293",
+        "80D296",
+        "80D298",
+        "80D29D"
+      ]
+    },
+    {
+      "base": "Type-1 record",
+      "offset": "+$00",
+      "size": 1,
+      "meaning": "Activity byte. The producer increments a fresh slot to one. Only the regular scan dispatches a positive record.",
+      "refs": [
+        "80D363",
+        "80D388",
+        "80D38C",
+        "8282D8",
+        "82839A",
+        "81A038"
+      ]
+    },
+    {
+      "base": "Type-1 record",
+      "offset": "+$01",
+      "size": 1,
+      "meaning": "State byte. Allocator tests this and activity as a single zero word. Offsets $00, $02 and $04 select setup, motion and disposal.",
+      "refs": [
+        "8282D8",
+        "82839A",
+        "80AB58",
+        "80AB65",
+        "80ABA2"
+      ]
+    },
+    {
+      "base": "Type-1 record",
+      "offset": "+$0A",
+      "size": 1,
+      "meaning": "Pool-local selector, doubled for the $80:F3CF table.",
+      "refs": [
+        "80D36B",
+        "80D392",
+        "81A03D"
+      ]
+    },
+    {
+      "base": "Type-1 record",
+      "offset": "+$0E",
+      "size": 1,
+      "meaning": "Status bit 7 is cleared before full updates. A positive active slot in the alternate scan only receives the range service if this bit was set.",
+      "refs": [
+        "80D369",
+        "80D390",
+        "80D39B",
+        "80D39F",
+        "80AB9C",
+        "8280D6"
+      ]
+    },
+    {
+      "base": "Type-1 record",
+      "offset": "+$04",
+      "size": 3,
+      "meaning": "Horizontal 16.8 coordinate. Only the integer word is seeded. The signed first component is added through all three bytes.",
+      "refs": [
+        "81A048",
+        "82820D",
+        "828211",
+        "82821C",
+        "82821E"
+      ]
+    },
+    {
+      "base": "Type-1 record",
+      "offset": "+$07",
+      "size": 3,
+      "meaning": "Vertical 16.8 coordinate. Only integer Y is seeded. The signed second component is subtracted.",
+      "refs": [
+        "81A04D",
+        "828223",
+        "828227",
+        "828237",
+        "82823A"
+      ]
+    },
+    {
+      "base": "Type-1 record",
+      "offset": "+$0B",
+      "size": 1,
+      "meaning": "Parameter from 7 down to 0. It indexes overlapping words by byte, with no bounds check in the child.",
+      "refs": [
+        "81A041",
+        "80AB81",
+        "80AB83"
+      ]
+    },
+    {
+      "base": "Type-1 record",
+      "offset": "+$11",
+      "size": 1,
+      "meaning": "Byte copied from $7F:839B at setup.",
+      "refs": [
+        "80AB6D",
+        "80AB71"
+      ]
+    },
+    {
+      "base": "Type-1 record",
+      "offset": "+$12",
+      "size": 1,
+      "meaning": "Cleared to choose queue offset zero.",
+      "refs": [
+        "80AB73",
+        "8280E1"
+      ]
+    },
+    {
+      "base": "Type-1 record",
+      "offset": "+$16",
+      "size": 1,
+      "meaning": "Sequence group $A8 used with selector $0E.",
+      "refs": [
+        "80AB77",
+        "80AB79",
+        "80AB7B"
+      ]
+    },
+    {
+      "base": "Type-1 record",
+      "offset": "+$18",
+      "size": 1,
+      "meaning": "Byte copied from $7F:829B at setup.",
+      "refs": [
+        "80AB67",
+        "80AB6B"
+      ]
+    },
+    {
+      "base": "Type-1 record",
+      "offset": "+$1A",
+      "size": 2,
+      "meaning": "Signed 8.8 X increment, four times the word at DB:$EEB7 + X.",
+      "refs": [
+        "80AB89",
+        "80AB8E",
+        "82820F",
+        "828217"
+      ]
+    },
+    {
+      "base": "Type-1 record",
+      "offset": "+$1C",
+      "size": 2,
+      "meaning": "Signed 8.8 Y component, positive upward, four times DB:$EEB9 + X.",
+      "refs": [
+        "80AB90",
+        "80AB95",
+        "828225",
+        "82822E"
+      ]
+    },
+    {
+      "base": "Parent",
+      "offset": "+$03",
+      "size": 1,
+      "meaning": "Even substate. The producer runs once on transition from $02 into $04.",
+      "refs": [
+        "818F4E",
+        "818F7E",
+        "818FA6",
+        "84A034"
+      ]
+    },
+    {
+      "base": "Parent",
+      "offset": "+$8B",
+      "size": 1,
+      "meaning": "Initial countdown of five. The parent reloads two before spawning, then every two updates until its counter reaches the threshold.",
+      "refs": [
+        "818F78",
+        "818F82",
+        "818F8D",
+        "818F93"
+      ]
+    },
+    {
+      "base": "Parent",
+      "offset": "+$27",
+      "size": 1,
+      "meaning": "Counter incremented during substate $04, compared against $1F9A before setting its high bit.",
+      "refs": [
+        "818F9B",
+        "818F9F",
+        "818FB0"
+      ]
+    },
+    {
+      "base": "Parent",
+      "offset": "+$02",
+      "size": 1,
+      "meaning": "Player action $3E selects the parent routine through a program-bank word.",
+      "refs": [
+        "81829C",
+        "81829E",
+        "84A031"
+      ]
+    }
+  ],
+  "pointers": [
+    {
+      "at": "80F44F",
+      "width": 2,
+      "bank": "80",
+      "target": "80F58B",
+      "use": "80D36F",
+      "meaning": "Type-1 directory word $F3CF + 2 times $40 in bank $80."
+    },
+    {
+      "at": "80F44F",
+      "width": 2,
+      "bank": "80",
+      "target": "80F58B",
+      "use": "80D396",
+      "meaning": "Alternate caller of this same directory word."
+    },
+    {
+      "at": "80AB5D",
+      "width": 2,
+      "bank": "80",
+      "target": "80AB63",
+      "use": "80AB5A",
+      "meaning": "State $00 initialization."
+    },
+    {
+      "at": "80AB5F",
+      "width": 2,
+      "bank": "80",
+      "target": "80AB98",
+      "use": "80AB5A",
+      "meaning": "State $02 active motion."
+    },
+    {
+      "at": "80AB61",
+      "width": 2,
+      "bank": "80",
+      "target": "80ABAC",
+      "use": "80AB5A",
+      "meaning": "State $04 deferred release."
+    },
+    {
+      "at": "80AB84",
+      "width": 2,
+      "bank": "86",
+      "target": "868D14",
+      "use": "80AB83",
+      "meaning": "DB $86 byte-stride direction lookup. M16 reads two adjacent bytes."
+    },
+    {
+      "at": "80AB8A",
+      "width": 2,
+      "bank": "86",
+      "target": "86EEB7",
+      "use": "80AB89",
+      "meaning": "Horizontal component base in DB $86, four bytes per pair."
+    },
+    {
+      "at": "80AB91",
+      "width": 2,
+      "bank": "86",
+      "target": "86EEB9",
+      "use": "80AB90",
+      "meaning": "Vertical component at offset two of each pair."
+    },
+    {
+      "at": "818F53",
+      "width": 2,
+      "bank": "81",
+      "target": "818F5B",
+      "use": "818F50",
+      "meaning": "Parent substate $00 in bank $81."
+    },
+    {
+      "at": "818F55",
+      "width": 2,
+      "bank": "81",
+      "target": "818F78",
+      "use": "818F50",
+      "meaning": "Parent substate $02 countdown."
+    },
+    {
+      "at": "818F57",
+      "width": 2,
+      "bank": "81",
+      "target": "818F8D",
+      "use": "818F50",
+      "meaning": "Parent substate $04 increments."
+    },
+    {
+      "at": "818F59",
+      "width": 2,
+      "bank": "81",
+      "target": "818FB3",
+      "use": "818F50",
+      "meaning": "Parent substate $06 exit."
+    },
+    {
+      "at": "8280EA",
+      "width": 2,
+      "bank": "82",
+      "target": "82810B",
+      "use": "8280E7",
+      "meaning": "Queue zero in bank $82."
+    },
+    {
+      "at": "8182DF",
+      "width": 2,
+      "bank": "81",
+      "target": "818F4E",
+      "use": "81829E",
+      "meaning": "Player action $3E in the bank $81 table at $82A1."
+    },
+    {
+      "at": "81819C",
+      "width": 2,
+      "bank": "81",
+      "target": "818258",
+      "use": "818162",
+      "meaning": "Phase $02 enters the player update path before action dispatch."
+    },
+    {
+      "at": "80D299",
+      "width": 2,
+      "bank": "80",
+      "target": "80D380",
+      "use": "80D298",
+      "meaning": "Nonzero selects the alternate scan."
+    },
+    {
+      "at": "80D29E",
+      "width": 2,
+      "bank": "80",
+      "target": "80D35B",
+      "use": "80D29D",
+      "meaning": "Call the normal type-1 scanner."
+    },
+    {
+      "at": "80D3A0",
+      "width": 3,
+      "bank": "82",
+      "target": "8280B4",
+      "use": "80D39F",
+      "meaning": "Only run the common range service when bit 7 is set."
+    },
+    {
+      "at": "80F58C",
+      "width": 3,
+      "bank": "80",
+      "target": "80AB58",
+      "use": "80F58B",
+      "meaning": "The same-bank long call still has a three-byte operand."
+    },
+    {
+      "at": "80AB7C",
+      "width": 3,
+      "bank": "84",
+      "target": "848F07",
+      "use": "80AB7B",
+      "meaning": "Request sequence $0E."
+    },
+    {
+      "at": "80AB99",
+      "width": 3,
+      "bank": "82",
+      "target": "8280B4",
+      "use": "80AB98",
+      "meaning": "Update range status and enqueue when in range."
+    },
+    {
+      "at": "80ABA5",
+      "width": 3,
+      "bank": "84",
+      "target": "848EEA",
+      "use": "80ABA4",
+      "meaning": "Advance sequence even on the last motion visit."
+    },
+    {
+      "at": "80ABA9",
+      "width": 3,
+      "bank": "82",
+      "target": "82820A",
+      "use": "80ABA8",
+      "meaning": "Tail-call the movement routine in both branches."
+    },
+    {
+      "at": "80ABAD",
+      "width": 3,
+      "bank": "82",
+      "target": "828398",
+      "use": "80ABAC",
+      "meaning": "Tail-call slot clearing."
+    },
+    {
+      "at": "818F6F",
+      "width": 2,
+      "bank": "81",
+      "target": "819588",
+      "use": "818F6E",
+      "meaning": "Initialize the parent countdown."
+    },
+    {
+      "at": "818F74",
+      "width": 3,
+      "bank": "84",
+      "target": "848F07",
+      "use": "818F73",
+      "meaning": "Select sequence $4E."
+    },
+    {
+      "at": "818F85",
+      "width": 3,
+      "bank": "84",
+      "target": "84A28B",
+      "use": "818F84",
+      "meaning": "Clear a distinct pool first."
+    },
+    {
+      "at": "818F89",
+      "width": 3,
+      "bank": "81",
+      "target": "81A02D",
+      "use": "818F88",
+      "meaning": "Long jump in bank $81 preserves the existing short return frame for the producer."
+    },
+    {
+      "at": "818F98",
+      "width": 3,
+      "bank": "80",
+      "target": "8088CD",
+      "use": "818F97",
+      "meaning": "Issue the periodic command."
+    },
+    {
+      "at": "818FAB",
+      "width": 3,
+      "bank": "84",
+      "target": "848F07",
+      "use": "818FAA",
+      "meaning": "Resume the parent counter independently of burst allocation."
+    },
+    {
+      "at": "81A033",
+      "width": 3,
+      "bank": "82",
+      "target": "8282D3",
+      "use": "81A032",
+      "meaning": "Search the type-1 pool with Y preserved."
+    },
+    {
+      "at": "80D22D",
+      "width": 3,
+      "bank": "81",
+      "target": "81812E",
+      "use": "80D22C",
+      "meaning": "Call the player pass in bank $81."
+    },
+    {
+      "at": "818137",
+      "width": 3,
+      "bank": "84",
+      "target": "849ACD",
+      "use": "818136",
+      "meaning": "Enter the first service with that base."
+    }
+  ],
+  "gaps": [
+    "DB $86 is established at $80:801B. The velocity mapping assumes that ordinary data bank at the indexed reads. A16 loads overlapping words from $86:8D14, but X8 keeps only the low byte of four times the word. For parameters 0 through 7 the offsets are $00,$10,$20,$30,$40,$50,$60,$70. In order, the signed component pairs are (0,2048), (1444,1444), (2048,0), (1444,-1444), (0,-2048), (-1444,-1444), (-2048,0), (-1444,1444). Divide by 256, then add X and subtract Y.",
+    "An immediate ID-store search in banks $80 through $89 cannot rule out computed producers or parameters outside 0 to 7. The allocator inspects only +$00 and +$01. Residual fractional coordinates may persist. The alternate scan bypasses these positive-activity children unless the activity byte changes.",
+    "Use the verified $81:829E operand and $81:82A1 table for this image. The Intro narrative refers to $81:82A6 for the player table. The observed producer and following capacity comparison establish a refill-related context, with no live trace of population, exact timing or all possible entry paths."
+  ]
+}

@@ -1,0 +1,1251 @@
+{
+  "id": "x1-pool-f6a5-06",
+  "game": "X1",
+  "title": "Dash Buster admission, reflection and delayed slot release",
+  "summary": "On X1 USA 1.0 the base Buster can replace selector zero with $06 while the dash marker is set and player +$63 is zero. That byte is exactly the $0C0B count maintained by this controller. Mapping and activation precede the increment, so the special count applies only from initialization through release. The eight-slot pool has no direct placement family. A reflected shot reverses in a stationary setup step. Lethal and surviving contacts share a release routine but differ in eligibility for another receiver before release. XSharp BusterLemon models deferred reflection and impact. Compare its pending impact position against the native contact words, including lethal overlaps, and test the independent allocation failure path.",
+  "sources": [
+    "XSharp/Engine/Entities/Weapons/BusterLemon.cs",
+    "XSharp/Engine/Players/BusterProfile.cs",
+    "docs/parity/native-code/x1/x1-buster-charge.md",
+    "docs/parity/native-code/x1/x1-dash-command.md",
+    "docs/parity/native-code/x1/x1-service-81942b.md",
+    "docs/parity/native-code/x1/x1-actor-missile.md",
+    "docs/parity/native-code/x1/x1-armored-armadillo.md"
+  ],
+  "blocks": [
+    {
+      "at": "80D233",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "The main update chooses a shot pass using $1F13.",
+      "notes": {
+        "80D236": "Zero selects the ordinary scan.",
+        "80D238": "Otherwise use the restricted scan."
+      }
+    },
+    {
+      "at": "80D23D",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Ordinary player shot scan.",
+      "notes": {
+        "80D23D": "Call the loop that saves the old position."
+      }
+    },
+    {
+      "at": "80D3F3",
+      "count": 14,
+      "m": 8,
+      "x": 8,
+      "role": "Scan eight $40-byte records from $1228 to $13E8.",
+      "notes": {
+        "80D3F8": "Set D to the current record.",
+        "80D3FD": "Skip zero activity.",
+        "80D3FF": "Snapshot and dispatch all other records.",
+        "80D408": "Stop before $1428."
+      }
+    },
+    {
+      "at": "80D410",
+      "count": 9,
+      "m": 8,
+      "x": 8,
+      "role": "The restricted pass dispatches negative activity only.",
+      "notes": {
+        "80D41A": "Skip unused slots.",
+        "80D41C": "Positive shots take the refresh path.",
+        "80D41E": "Bypass the position snapshot."
+      }
+    },
+    {
+      "at": "80D423",
+      "count": 10,
+      "m": 8,
+      "x": 8,
+      "role": "A positive shot can refresh without moving or releasing.",
+      "notes": {
+        "80D425": "Only refresh if +$0E bit 7 is set.",
+        "80D427": "Display without a controller call."
+      }
+    },
+    {
+      "at": "80D439",
+      "count": 12,
+      "m": 8,
+      "x": 8,
+      "role": "Snapshot the integer position and dispatch in the program bank.",
+      "notes": {
+        "80D43D": "Previous integer X.",
+        "80D441": "Previous integer Y.",
+        "80D443": "Restricted dispatch joins here in M8/X8, ordinary in M16/X8.",
+        "80D447": "Reset the display request bit.",
+        "80D44B": "Double the selector in byte mode.",
+        "80D44D": "Read $80:F6A5 + 2*ID. The indirect jump keeps the short return already on the stack."
+      }
+    },
+    {
+      "at": "80F6FF",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Bridge the short return to a long call.",
+      "notes": {
+        "80F6FF": "Full operand $81A4C2 enters the dash Buster.",
+        "80F703": "Return to the selected slot loop."
+      }
+    },
+    {
+      "at": "81A4C2",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Use +$01 directly as a byte offset into five words in bank $81.",
+      "notes": {
+        "81A4C4": "No bounds check or second doubling."
+      }
+    },
+    {
+      "at": "81A4D2",
+      "count": 23,
+      "m": 8,
+      "x": 8,
+      "role": "Initialize without integrating. The shared setup already requests mode 2.",
+      "notes": {
+        "81A4D2": "Resolve coordinates, attributes and contact eligibility.",
+        "81A4D5": "Increment the live dash-shot count at player +$63.",
+        "81A4DD": "M16 BIT reads V from +$11 bit 6.",
+        "81A4DF": "Keep +6 pixels per update if set.",
+        "81A4E4": "Store +$0600 or -$0600.",
+        "81A4E6": "Zero vertical velocity.",
+        "81A4EB": "Descriptor $86:BE1D has offsets (0,0) and half sizes (4,4).",
+        "81A4F2": "If $1F9D is negative, also clear $1F9B.",
+        "81A4F7": "Clear horizontal decrement.",
+        "81A4F9": "Clear gravity independently.",
+        "81A4FB": "Check display at spawn. No retirement check here.",
+        "81A501": "Select family eight.",
+        "81A505": "Load sequence four."
+      }
+    },
+    {
+      "at": "81A50A",
+      "count": 6,
+      "m": 8,
+      "x": 8,
+      "role": "Accelerate and integrate before testing the new position.",
+      "notes": {
+        "81A50A": "Apply signed velocities with independent byte decrements.",
+        "81A50E": "Recheck the camera.",
+        "81A514": "Zero jumps directly to both decrements, bypassing the impact allocation.",
+        "81A516": "Advance the sequence only while visible."
+      }
+    },
+    {
+      "at": "81A51B",
+      "count": 15,
+      "m": 8,
+      "x": 8,
+      "role": "Reflect without moving, advancing the sequence or releasing ownership.",
+      "notes": {
+        "81A51F": "Two's complement reverses horizontal velocity.",
+        "81A528": "Set upward velocity to three pixels per update.",
+        "81A52E": "Gravity becomes $40. The next moving step rises 2.75 pixels.",
+        "81A530": "Refresh the old coordinates. Ignore the return flag.",
+        "81A534": "Increment the scan exclusion again.",
+        "81A538": "Return to mode 2 for the next update."
+      }
+    },
+    {
+      "at": "81A53B",
+      "count": 6,
+      "m": 8,
+      "x": 8,
+      "role": "Impact modes try one independent effect before the shared release tail.",
+      "notes": {
+        "81A53B": "Exclude this shot from further scans.",
+        "81A53D": "Try to create the impact. Failure still releases the shot.",
+        "81A541": "Offscreen movement enters here. Decrement total ownership.",
+        "81A544": "Decrement the dash count.",
+        "81A547": "Clear four pairs of slot bytes."
+      }
+    },
+    {
+      "at": "81A54C",
+      "count": 42,
+      "m": 8,
+      "x": 8,
+      "role": "Shared muzzle setup reads two adjacent bytes indexed by an already doubled pose.",
+      "notes": {
+        "81A54E": "Set mode 2.",
+        "81A550": "Clear the local +$18 byte.",
+        "81A558": "ID $06 takes the branch, retaining four.",
+        "81A56A": "Set ($0BB9 & $70) | 4.",
+        "81A56C": "Enable common receiver scans.",
+        "81A56E": "X8 reads the pose offset directly.",
+        "81A570": "Unsigned X magnitude at $86:BE39 + pose offset.",
+        "81A57C": "Signed Y at the next byte.",
+        "81A584": "Sign extend negative Y.",
+        "81A58E": "Keep positive X for bit 6 set, otherwise negate.",
+        "81A598": "Player integer X plus signed offset.",
+        "81A59E": "Only ID 1 skips Y. ID 6 continues.",
+        "81A5A7": "Player integer Y plus signed offset. Both position fractions survive."
+      }
+    },
+    {
+      "at": "8283A3",
+      "count": 7,
+      "m": 8,
+      "x": 8,
+      "role": "Clear the weapon header, display pair and +$2C word.",
+      "notes": {
+        "8283A5": "Activity and mode.",
+        "8283A7": "Substates.",
+        "8283A9": "Display and flags.",
+        "8283AB": "Clear +$2C and +$2D. The position, pose and velocities are outside these writes."
+      }
+    },
+    {
+      "at": "84A51A",
+      "count": 18,
+      "m": 8,
+      "x": 8,
+      "role": "Attempt one small effect in the $1928 pool and copy the contact point.",
+      "notes": {
+        "84A51F": "Try a separate $20-byte slot.",
+        "84A523": "Failure jumps to the status restore in M8/X16.",
+        "84A52A": "Write small-pool ID 9.",
+        "84A52F": "Subtype one.",
+        "84A536": "Copy contact X.",
+        "84A53B": "Copy contact Y.",
+        "84A53F": "Write the outgoing shot address from D.",
+        "84A542": "M16/X16 on success or M8/X16 on failure. Restore the caller status."
+      }
+    },
+    {
+      "at": "84A543",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Return after PLP.",
+      "notes": {
+        "84A543": "This caller resumes in M8/X8."
+      }
+    },
+    {
+      "at": "8282D3",
+      "count": 13,
+      "m": 8,
+      "x": 16,
+      "role": "Search the $1928 pool for a slot with both activity and mode zero.",
+      "notes": {
+        "8282D8": "Read a word at offset zero.",
+        "8282DB": "Return the first free address in X.",
+        "8282DF": "Advance one $20-byte slot.",
+        "8282EA": "Report exhaustion with A = 1, Z clear."
+      }
+    },
+    {
+      "at": "82833B",
+      "count": 2,
+      "m": 16,
+      "x": 16,
+      "role": "Return a candidate, leaving allocation to the caller.",
+      "notes": {
+        "82833B": "Force Z set, M8, X16. Y is intact."
+      }
+    },
+    {
+      "at": "80801B",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Establish the normal data bank during startup.",
+      "notes": {
+        "80801B": "Load bank $86.",
+        "80801E": "Absolute tables use DBR. The indirect dispatch words use their program banks."
+      }
+    },
+    {
+      "at": "818928",
+      "count": 20,
+      "m": 8,
+      "x": 8,
+      "role": "Dash entry sets the marker independently of the dash timer, then checks fire.",
+      "notes": {
+        "818941": "The separate duration byte receives $20.",
+        "818948": "A pending request reaches the firing call.",
+        "818952": "Pass $13 to the pose-dependent path.",
+        "81892A": "Player +$55 becomes $10.",
+        "81894E": "Otherwise require a new Shot edge."
+      }
+    },
+    {
+      "at": "8189C1",
+      "count": 7,
+      "m": 8,
+      "x": 8,
+      "role": "Recovery checks the same request and input gate.",
+      "notes": {
+        "8189C3": "A queued request proceeds.",
+        "8189C9": "Without one require bit 6 of new presses.",
+        "8189CD": "Pass $16 to the fixed-pose path."
+      }
+    },
+    {
+      "at": "8195D9",
+      "count": 5,
+      "m": 8,
+      "x": 8,
+      "role": "A movement transition clears the dash marker.",
+      "notes": {
+        "8195D9": "Later selector-zero requests no longer receive this override through +$55."
+      }
+    },
+    {
+      "at": "8193A8",
+      "count": 12,
+      "m": 8,
+      "x": 8,
+      "role": "Check quota and outstanding marker before reserving a candidate.",
+      "notes": {
+        "8193AF": "Reject when active count reaches quota.",
+        "8193B4": "Reject a nonzero marker.",
+        "8193BA": "Base Buster skips the weapon-eight test.",
+        "8193C0": "Search the eight weapon slots and return in M8/X16."
+      }
+    },
+    {
+      "at": "8193C4",
+      "count": 47,
+      "m": 8,
+      "x": 16,
+      "role": "Map the candidate before increasing total ownership.",
+      "notes": {
+        "819410": "Select the pose.",
+        "819426": "Early quota exits can arrive with X8, allocation and normal exits with X16.",
+        "819428": "Consume the request on either outcome.",
+        "8193C4": "Z clear means allocation failed.",
+        "8193C6": "The candidate address is in X16.",
+        "8193C9": "Reject a zero mapper status.",
+        "8193CC": "Marker is selector plus one, seven here.",
+        "8193E4": "A nonzero player +$3D suppresses activation even after the marker.",
+        "8193E6": "Increment total ownership now.",
+        "8193E8": "Activate by incrementing the zero byte.",
+        "8193EE": "The optional follow-up requires selector two.",
+        "8193F7": "For marker seven the gate at $86:BB26 is one.",
+        "81941E": "Use twice the input argument plus twice the post-selection low flag nibble."
+      }
+    },
+    {
+      "at": "81942B",
+      "count": 17,
+      "m": 8,
+      "x": 8,
+      "role": "The fixed-pose caller also checks quota and marker before the same search.",
+      "notes": {
+        "819441": "Reject when full.",
+        "819446": "Reject an outstanding marker.",
+        "819452": "Returns X16 on both paths."
+      }
+    },
+    {
+      "at": "819456",
+      "count": 34,
+      "m": 8,
+      "x": 16,
+      "role": "On the fixed-pose path the gun offset uses the doubled input directly.",
+      "notes": {
+        "819456": "Branch on allocation failure.",
+        "819458": "Use the same mapper.",
+        "819474": "Reject activation when +$3D is nonzero.",
+        "819476": "Increase total ownership.",
+        "819478": "Activate the candidate.",
+        "819496": "Recovery gives offset $2C. Bytes $1E and $FD at $86:BE65 give X magnitude 30 and Y offset -3.",
+        "81945B": "Zero means rejection.",
+        "81945E": "Set the one-based marker.",
+        "81948A": "Zero pose gate skips the offset write.",
+        "8194A0": "X8 before allocation or X16 afterward.",
+        "8194A2": "Consume the request."
+      }
+    },
+    {
+      "at": "82833E",
+      "count": 13,
+      "m": 8,
+      "x": 8,
+      "role": "Find a free weapon header by word, leaving the actual activation to the caller.",
+      "notes": {
+        "828340": "Start at $1228.",
+        "828346": "Zero word goes to the shared Z-set exit. The high accumulator byte is also zero.",
+        "828355": "On exhaustion return A = 1 and Z clear.",
+        "82834A": "Use $40-byte records."
+      }
+    },
+    {
+      "at": "8194A5",
+      "count": 8,
+      "m": 8,
+      "x": 16,
+      "role": "Requests zero and one bypass the charged ownership check.",
+      "notes": {
+        "8194AB": "Request one may proceed.",
+        "8194AF": "Higher requests require +$7D zero.",
+        "8194B1": "Return Z set for rejection."
+      }
+    },
+    {
+      "at": "8194B4",
+      "count": 15,
+      "m": 8,
+      "x": 16,
+      "role": "Substitute the dash selector only for a mapped zero with marker set and no active dash shot.",
+      "notes": {
+        "8194B4": "Save the candidate in Y16.",
+        "8194B8": "B is zero from the successful header test. Transfer the halved request.",
+        "8194B9": "$86:BA76 begins 0,1,2,2,3. Requests 0 and 1 read the first byte.",
+        "8194BF": "A nonzero mapping bypasses the substitution.",
+        "8194C3": "Require the dash marker.",
+        "8194C7": "Require $0BA8 + $63 = $0C0B to be zero.",
+        "8194CB": "Write ID $06 before activation.",
+        "8194D0": "Base weapon skips the energy and replacement selector path."
+      }
+    },
+    {
+      "at": "819518",
+      "count": 12,
+      "m": 16,
+      "x": 16,
+      "role": "Special weapons replace the provisional selector on their successful energy path.",
+      "notes": {
+        "819526": "Halve it and add six.",
+        "819529": "Add the separate supplement.",
+        "81951A": "Load the even weapon code.",
+        "81952C": "Overwrite the candidate ID."
+      }
+    },
+    {
+      "at": "81952F",
+      "count": 4,
+      "m": 8,
+      "x": 16,
+      "role": "Map acceptance by restoring the candidate address to X.",
+      "notes": {
+        "819532": "TYX leaves Z clear even for selector zero.",
+        "819533": "The energy-rejection branch reaches this SEP directly from M16 with Z set. Base mapping arrives M8."
+      }
+    },
+    {
+      "at": "819D3D",
+      "count": 5,
+      "m": 8,
+      "x": 16,
+      "role": "The extra $1D actor requires base weapon and selector two.",
+      "notes": {
+        "819D46": "ID $06 skips that extra allocation."
+      }
+    },
+    {
+      "at": "819D58",
+      "count": 1,
+      "m": 8,
+      "x": 16,
+      "role": "Return from the optional allocation check.",
+      "notes": {
+        "819D58": "No additional record is created for ID $06."
+      }
+    },
+    {
+      "at": "849B43",
+      "count": 18,
+      "m": 8,
+      "x": 8,
+      "role": "The common receiver scan checks active player shots in address order.",
+      "notes": {
+        "849B4B": "Require nonzero low health bits.",
+        "849B4F": "Receiver exclusion blocks this scan.",
+        "849B53": "The receiver must also have a display result.",
+        "849B55": "Start at the first player shot.",
+        "849B62": "Skip a shot with nonzero +$30. There is no shot mode check here.",
+        "849B68": "Carry clear means no overlap.",
+        "849B6A": "The first eligible overlap enters the response logic."
+      }
+    },
+    {
+      "at": "849B6D",
+      "count": 9,
+      "m": 8,
+      "x": 16,
+      "role": "Continue the receiver scan or report no response.",
+      "notes": {
+        "849B70": "Advance one $40-byte slot.",
+        "849B77": "Stop before $1428.",
+        "849B7B": "Return zero."
+      }
+    },
+    {
+      "at": "849E10",
+      "count": 29,
+      "m": 8,
+      "x": 16,
+      "role": "Look up the receiver row displacement and then the weapon column.",
+      "notes": {
+        "849E12": "Keep the shot address.",
+        "849E1B": "Save the low selector byte as the column.",
+        "849E23": "Double the receiver row byte.",
+        "849E25": "Read the relative word at $86:EF37 + 2*row.",
+        "849E29": "Add the column, six here.",
+        "849E40": "Load the byte at $86:EF37 plus the sum. Row 0 reads $80 at $86:EFBF, row 3 reads 2 at $86:EFDD and row $12 reads 1 at $86:F181.",
+        "849E43": "A nonnegative value is direct damage, including zero.",
+        "849E48": "High-bit responses supply the low seven bits as a byte offset.",
+        "849E4B": "Use the program bank for the response word.",
+        "849E51": "Rejoin the common contact output."
+      }
+    },
+    {
+      "at": "849E53",
+      "count": 27,
+      "m": 8,
+      "x": 16,
+      "role": "Direct damage with a surviving receiver schedules mode 8 and excludes the shot.",
+      "notes": {
+        "849E55": "Zero damage clears the ordinary result byte but still reaches the health test.",
+        "849E61": "Selector six skips the $19/$1A branch.",
+        "849E6E": "Subtract the row value from low-seven-bit health.",
+        "849E71": "Negative or zero results branch to lethal handling.",
+        "849E7F": "Survival requests shot mode eight.",
+        "849E8D": "Only $1D skips the exclusion write.",
+        "849E8F": "Exclude this $06 from other receiver scans immediately."
+      }
+    },
+    {
+      "at": "849E94",
+      "count": 5,
+      "m": 8,
+      "x": 16,
+      "role": "Lethal damage schedules mode 6 without immediate shot exclusion.",
+      "notes": {
+        "849E94": "Clear receiver health.",
+        "849E98": "Report $FF.",
+        "849E9D": "Write mode 6. Another receiver can still find this active shot before its update."
+      }
+    },
+    {
+      "at": "849EA0",
+      "count": 10,
+      "m": 8,
+      "x": 16,
+      "role": "Record the hit flag and derive the direction from shot velocity.",
+      "notes": {
+        "849EA2": "Set bit 7 on the receiver health byte.",
+        "849EAC": "Zero velocity uses a position fallback.",
+        "849EB2": "Negative VX selects $40."
+      }
+    },
+    {
+      "at": "849EB7",
+      "count": 4,
+      "m": 8,
+      "x": 16,
+      "role": "Fallback direction for zero horizontal velocity.",
+      "notes": {
+        "849EBC": "A shot left of the receiver keeps zero."
+      }
+    },
+    {
+      "at": "849EC0",
+      "count": 18,
+      "m": 8,
+      "x": 16,
+      "role": "Capture the contact coordinates on the shot before returning to the receiver.",
+      "notes": {
+        "849EC9": "Compute contact with the active shot in X.",
+        "849ED3": "Store the returned X word.",
+        "849ED9": "Store the returned Y word. A later valid overlap can replace both.",
+        "849EE1": "Set overflow on the reflection flag.",
+        "849EE3": "Return the response byte in A."
+      }
+    },
+    {
+      "at": "849EE9",
+      "count": 13,
+      "m": 8,
+      "x": 16,
+      "role": "The $80 response requests reflection and excludes the shot before its next update.",
+      "notes": {
+        "849EEE": "Write mode four.",
+        "849EF9": "Bypass exclusion only for $1D.",
+        "849EFB": "The $06 exclusion byte goes from zero to one.",
+        "849F01": "Raise the reflection result flag."
+      }
+    },
+    {
+      "at": "849F0B",
+      "count": 4,
+      "m": 8,
+      "x": 16,
+      "role": "The second response handler requests mode 8.",
+      "notes": {
+        "849F10": "Set the mode only. No matching $82 byte was found in column six of rows $00 through $13."
+      }
+    },
+    {
+      "at": "828174",
+      "count": 17,
+      "m": 8,
+      "x": 8,
+      "role": "Subtract two unsigned acceleration bytes separately from signed velocity words.",
+      "notes": {
+        "828183": "Store VY minus gravity modulo $10000.",
+        "828188": "Use only +$1F.",
+        "828191": "Store VX minus +$1F. The dash Buster initializes this byte to zero.",
+        "828193": "Continue to the signed position update.",
+        "82817A": "Use only +$1E."
+      }
+    },
+    {
+      "at": "82820B",
+      "count": 25,
+      "m": 16,
+      "x": 8,
+      "role": "Integrate 24-bit positions with the low byte representing 1/256 pixel.",
+      "notes": {
+        "828219": "Negative VX needs sign extension.",
+        "828225": "Subtract the positive-up Y velocity from screen Y.",
+        "828230": "Use $00 or $FF as the sign-extension byte.",
+        "828237": "Propagate borrow to the high byte.",
+        "82820F": "Add the X velocity to the low word.",
+        "82821C": "Include the low-word carry in the high byte.",
+        "82823C": "Restore the entry status."
+      }
+    },
+    {
+      "at": "82823D",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Return to mode 2 after restoring M8 and X8.",
+      "notes": {
+        "82823D": "The movement helper has completed this update."
+      }
+    }
+  ],
+  "fields": [
+    {
+      "base": "Player D=$0BA8",
+      "offset": "+$33",
+      "size": 1,
+      "meaning": "Weapon selector. Zero preserves the Buster mapping. Special weapons can replace the provisional ID.",
+      "refs": [
+        "8194CE",
+        "81951A",
+        "81952C"
+      ]
+    },
+    {
+      "base": "Player D=$0BA8",
+      "offset": "+$35",
+      "size": 1,
+      "meaning": "Total shot count at $0BDD. Increases at activation and decreases on both release paths.",
+      "refs": [
+        "8193AB",
+        "8193E6",
+        "819476",
+        "81A541"
+      ]
+    },
+    {
+      "base": "Player D=$0BA8",
+      "offset": "+$3D",
+      "size": 1,
+      "meaning": "Nonzero suppresses activation after the firing marker is set.",
+      "refs": [
+        "8193E2",
+        "819472"
+      ]
+    },
+    {
+      "base": "Player D=$0BA8",
+      "offset": "+$55",
+      "size": 1,
+      "meaning": "Dash marker $10 set separately from duration. Nonzero permits the ID substitution.",
+      "refs": [
+        "81892A",
+        "8194C1",
+        "8195D9"
+      ]
+    },
+    {
+      "base": "Player D=$0BA8",
+      "offset": "+$59",
+      "size": 1,
+      "meaning": "Pending request. Values zero and one index the first mapping byte. Both callers clear it on exit.",
+      "refs": [
+        "818946",
+        "8194B5",
+        "819428",
+        "8194A2"
+      ]
+    },
+    {
+      "base": "Player D=$0BA8",
+      "offset": "+$63",
+      "size": 1,
+      "meaning": "Dash-shot count at $0C0B. While nonzero, a subsequent base request mapping to zero stays at selector zero. Reflection retains this count.",
+      "refs": [
+        "8194C5",
+        "81A4D5",
+        "81A544"
+      ]
+    },
+    {
+      "base": "Player D=$0BA8",
+      "offset": "+$67",
+      "size": 1,
+      "meaning": "Quota for the total active count, checked before the physical allocator.",
+      "refs": [
+        "8193AD",
+        "81943F"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$1F0D",
+      "size": 1,
+      "meaning": "One-based firing marker. ID six writes seven before activation.",
+      "refs": [
+        "8193B1",
+        "8193CC",
+        "81945E",
+        "819481"
+      ]
+    },
+    {
+      "base": "Player shot D",
+      "offset": "+$00",
+      "size": 1,
+      "meaning": "Activity set to one after a zero-word search. Restricted passes refresh only.",
+      "refs": [
+        "828343",
+        "8193E8",
+        "819478",
+        "80D41C",
+        "8283A5"
+      ]
+    },
+    {
+      "base": "Player shot D",
+      "offset": "+$01",
+      "size": 1,
+      "meaning": "Even mode offset. Zero initializes, two moves, four reflects and six or eight releases.",
+      "refs": [
+        "81A4C2",
+        "81A54E",
+        "849EEE",
+        "849E7F",
+        "849E9D",
+        "81A538"
+      ]
+    },
+    {
+      "base": "Player shot D",
+      "offset": "+$04",
+      "size": 3,
+      "meaning": "Fraction then integer X. Muzzle setup overwrites only the integer. Motion adds sign-extended VX.",
+      "refs": [
+        "81A598",
+        "82820D",
+        "828211",
+        "82821E"
+      ]
+    },
+    {
+      "base": "Player shot D",
+      "offset": "+$07",
+      "size": 3,
+      "meaning": "Fraction then integer Y. Positive-up VY is subtracted after applying gravity.",
+      "refs": [
+        "81A5A7",
+        "828223",
+        "828227",
+        "82823A"
+      ]
+    },
+    {
+      "base": "Player shot D",
+      "offset": "+$0A",
+      "size": 1,
+      "meaning": "Selector six for both the weapon dispatch word and receiver response column.",
+      "refs": [
+        "8194CB",
+        "80D449",
+        "849E15"
+      ]
+    },
+    {
+      "base": "Player shot D",
+      "offset": "+$0E",
+      "size": 1,
+      "meaning": "Display status. Zero after movement immediately selects the release tail.",
+      "refs": [
+        "80D447",
+        "81A512",
+        "81A514"
+      ]
+    },
+    {
+      "base": "Player shot D",
+      "offset": "+$11",
+      "size": 1,
+      "meaning": "Attributes with bit 6 controlling both muzzle X sign and launch direction through word BIT.",
+      "refs": [
+        "81A56A",
+        "81A58C",
+        "81A4DD"
+      ]
+    },
+    {
+      "base": "Player shot D",
+      "offset": "+$16",
+      "size": 1,
+      "meaning": "Sequence family eight. Setup passes sequence number four.",
+      "refs": [
+        "81A501",
+        "81A503",
+        "81A505"
+      ]
+    },
+    {
+      "base": "Player shot D",
+      "offset": "+$1A",
+      "size": 2,
+      "meaning": "Signed 8.8 VX initially plus or minus six pixels per update. Reflection negates the full word.",
+      "refs": [
+        "81A4E4",
+        "81A51D",
+        "81A523",
+        "82820F"
+      ]
+    },
+    {
+      "base": "Player shot D",
+      "offset": "+$1C",
+      "size": 2,
+      "meaning": "Signed 8.8 VY starts at zero. Reflection installs $0300 before the next update.",
+      "refs": [
+        "81A4E6",
+        "81A528",
+        "828183",
+        "828225"
+      ]
+    },
+    {
+      "base": "Player shot D",
+      "offset": "+$1E",
+      "size": 1,
+      "meaning": "Gravity, zero until reflection, then 64 subpixels per update.",
+      "refs": [
+        "81A4F9",
+        "81A52E",
+        "828178",
+        "82817A"
+      ]
+    },
+    {
+      "base": "Player shot D",
+      "offset": "+$1F",
+      "size": 1,
+      "meaning": "Independent VX decrement initialized to zero.",
+      "refs": [
+        "81A4F7",
+        "828186",
+        "828188"
+      ]
+    },
+    {
+      "base": "Player shot D",
+      "offset": "+$20",
+      "size": 2,
+      "meaning": "Near collision descriptor in DBR $86, set to $BE1D.",
+      "refs": [
+        "81A4EB"
+      ]
+    },
+    {
+      "base": "Player shot D",
+      "offset": "+$22",
+      "size": 2,
+      "meaning": "Previous integer X saved by ordinary slot dispatch.",
+      "refs": [
+        "80D43B",
+        "80D43D"
+      ]
+    },
+    {
+      "base": "Player shot D",
+      "offset": "+$24",
+      "size": 2,
+      "meaning": "Previous integer Y saved by ordinary slot dispatch.",
+      "refs": [
+        "80D43F",
+        "80D441"
+      ]
+    },
+    {
+      "base": "Player shot D",
+      "offset": "+$30",
+      "size": 1,
+      "meaning": "Nonzero prevents common receiver scans. Mode 4 increments it again. A lethal response leaves it clear until mode 6 executes.",
+      "refs": [
+        "81A56C",
+        "849B5F",
+        "849E8F",
+        "849EFB",
+        "81A534",
+        "81A53B"
+      ]
+    },
+    {
+      "base": "Player shot D",
+      "offset": "+$33",
+      "size": 2,
+      "meaning": "Contact X, copied to the child instead of the shot center.",
+      "refs": [
+        "849ED3",
+        "84A534",
+        "84A536"
+      ]
+    },
+    {
+      "base": "Player shot D",
+      "offset": "+$35",
+      "size": 2,
+      "meaning": "Contact Y, copied to the child on successful allocation.",
+      "refs": [
+        "849ED9",
+        "84A539",
+        "84A53B"
+      ]
+    },
+    {
+      "base": "Player shot D",
+      "offset": "+$3C",
+      "size": 1,
+      "meaning": "Gun offset in bytes, twice the selected pose. Recovery uses $2C.",
+      "refs": [
+        "81941E",
+        "819496",
+        "81A56E"
+      ]
+    },
+    {
+      "base": "Receiver D",
+      "offset": "+$28",
+      "size": 1,
+      "meaning": "Row number for the relative word table at $86:EF37. Column six depends on this receiver byte.",
+      "refs": [
+        "849E1E",
+        "849E25",
+        "849E40"
+      ]
+    },
+    {
+      "base": "Small effect X",
+      "offset": "+$1A",
+      "size": 2,
+      "meaning": "Source weapon address copied immediately before its release. The source can be reused.",
+      "refs": [
+        "84A53E",
+        "84A53F",
+        "81A547"
+      ]
+    }
+  ],
+  "pointers": [
+    {
+      "at": "80D239",
+      "width": 2,
+      "bank": "80",
+      "target": "80D410",
+      "use": "80D238",
+      "meaning": "Restricted loop."
+    },
+    {
+      "at": "80D23E",
+      "width": 2,
+      "bank": "80",
+      "target": "80D3F3",
+      "use": "80D23D",
+      "meaning": "Ordinary loop."
+    },
+    {
+      "at": "80D400",
+      "width": 2,
+      "bank": "80",
+      "target": "80D439",
+      "use": "80D3FF",
+      "meaning": "Snapshot entry."
+    },
+    {
+      "at": "80D41F",
+      "width": 2,
+      "bank": "80",
+      "target": "80D443",
+      "use": "80D41E",
+      "meaning": "Restricted entry."
+    },
+    {
+      "at": "80D428",
+      "width": 3,
+      "bank": "82",
+      "target": "8280B4",
+      "use": "80D427",
+      "meaning": "Refresh only."
+    },
+    {
+      "at": "80F6B1",
+      "width": 2,
+      "bank": "80",
+      "target": "80F6FF",
+      "use": "80D44D",
+      "meaning": "Selector $06 in the player shot pool, byte offset $0C."
+    },
+    {
+      "at": "80F700",
+      "width": 3,
+      "bank": "81",
+      "target": "81A4C2",
+      "use": "80F6FF",
+      "meaning": "Bank-$81 shot controller."
+    },
+    {
+      "at": "81A4C8",
+      "width": 2,
+      "bank": "81",
+      "target": "81A4D2",
+      "use": "81A4C4",
+      "meaning": "Mode 0 initializes."
+    },
+    {
+      "at": "81A4CA",
+      "width": 2,
+      "bank": "81",
+      "target": "81A50A",
+      "use": "81A4C4",
+      "meaning": "Mode 2 moves."
+    },
+    {
+      "at": "81A4CC",
+      "width": 2,
+      "bank": "81",
+      "target": "81A51B",
+      "use": "81A4C4",
+      "meaning": "Mode 4 sets up reflection."
+    },
+    {
+      "at": "81A4CE",
+      "width": 2,
+      "bank": "81",
+      "target": "81A53B",
+      "use": "81A4C4",
+      "meaning": "Mode 6 releases after lethal contact."
+    },
+    {
+      "at": "81A4D0",
+      "width": 2,
+      "bank": "81",
+      "target": "81A53B",
+      "use": "81A4C4",
+      "meaning": "Mode 8 releases after surviving contact."
+    },
+    {
+      "at": "81A4FC",
+      "width": 3,
+      "bank": "82",
+      "target": "8280B4",
+      "use": "81A4FB",
+      "meaning": "Initial camera check."
+    },
+    {
+      "at": "81A506",
+      "width": 3,
+      "bank": "84",
+      "target": "848F07",
+      "use": "81A505",
+      "meaning": "Sequence setup."
+    },
+    {
+      "at": "81A50B",
+      "width": 3,
+      "bank": "82",
+      "target": "828174",
+      "use": "81A50A",
+      "meaning": "Motion helper."
+    },
+    {
+      "at": "81A50F",
+      "width": 3,
+      "bank": "82",
+      "target": "8280B4",
+      "use": "81A50E",
+      "meaning": "Camera after movement."
+    },
+    {
+      "at": "81A517",
+      "width": 3,
+      "bank": "84",
+      "target": "848EEA",
+      "use": "81A516",
+      "meaning": "Visible shot sequence clock."
+    },
+    {
+      "at": "81A531",
+      "width": 3,
+      "bank": "82",
+      "target": "8280B4",
+      "use": "81A530",
+      "meaning": "Reflection refresh."
+    },
+    {
+      "at": "81A53E",
+      "width": 3,
+      "bank": "84",
+      "target": "84A51A",
+      "use": "81A53D",
+      "meaning": "Impact allocation."
+    },
+    {
+      "at": "81A548",
+      "width": 3,
+      "bank": "82",
+      "target": "8283A3",
+      "use": "81A547",
+      "meaning": "Weapon slot clear."
+    },
+    {
+      "at": "81A4D3",
+      "width": 2,
+      "bank": "81",
+      "target": "81A54C",
+      "use": "81A4D2",
+      "meaning": "Muzzle coordinates and attributes."
+    },
+    {
+      "at": "84A520",
+      "width": 3,
+      "bank": "82",
+      "target": "8282D3",
+      "use": "84A51F",
+      "meaning": "Independent small-effect allocator."
+    },
+    {
+      "at": "818953",
+      "width": 2,
+      "bank": "81",
+      "target": "8193A8",
+      "use": "818952",
+      "meaning": "Dash firing path."
+    },
+    {
+      "at": "8189CE",
+      "width": 2,
+      "bank": "81",
+      "target": "81942B",
+      "use": "8189CD",
+      "meaning": "Recovery firing path."
+    },
+    {
+      "at": "8193C1",
+      "width": 3,
+      "bank": "82",
+      "target": "82833E",
+      "use": "8193C0",
+      "meaning": "Dash slot search."
+    },
+    {
+      "at": "819453",
+      "width": 3,
+      "bank": "82",
+      "target": "82833E",
+      "use": "819452",
+      "meaning": "Recovery slot search."
+    },
+    {
+      "at": "8193C7",
+      "width": 2,
+      "bank": "81",
+      "target": "8194A5",
+      "use": "8193C6",
+      "meaning": "Dash mapper."
+    },
+    {
+      "at": "819459",
+      "width": 2,
+      "bank": "81",
+      "target": "8194A5",
+      "use": "819458",
+      "meaning": "Recovery mapper."
+    },
+    {
+      "at": "8193EF",
+      "width": 2,
+      "bank": "81",
+      "target": "819D3D",
+      "use": "8193EE",
+      "meaning": "Secondary check."
+    },
+    {
+      "at": "81947F",
+      "width": 2,
+      "bank": "81",
+      "target": "819D3D",
+      "use": "81947E",
+      "meaning": "Secondary check."
+    },
+    {
+      "at": "849B65",
+      "width": 3,
+      "bank": "84",
+      "target": "849C0E",
+      "use": "849B64",
+      "meaning": "Overlap predicate."
+    },
+    {
+      "at": "849B6B",
+      "width": 2,
+      "bank": "84",
+      "target": "849E10",
+      "use": "849B6A",
+      "meaning": "Receiver response."
+    },
+    {
+      "at": "849ECA",
+      "width": 3,
+      "bank": "84",
+      "target": "84A544",
+      "use": "849EC9",
+      "meaning": "Common contact point computation."
+    },
+    {
+      "at": "849EE5",
+      "width": 2,
+      "bank": "84",
+      "target": "849EE9",
+      "use": "849E4B",
+      "meaning": "Masked offset zero, response $80."
+    },
+    {
+      "at": "849EE7",
+      "width": 2,
+      "bank": "84",
+      "target": "849F0B",
+      "use": "849E4B",
+      "meaning": "Masked offset two, response $82."
+    }
+  ],
+  "gaps": [
+    "Static analysis covers the player firing paths, slot updates and common receiver scan. Other receivers can implement their own filters. A lethal overlap can be reconsidered only if another eligible receiver scans before the next shot update.",
+    "Receiver row examples use the normal $86 data bank. No full enumeration of receivers, malformed indices, global reset paths or frame scheduling outside these calls. The purpose of the $1F9D sign test is unresolved.",
+    "No engine, emulator or visual test. XSharp timing and impact positions need a runtime comparison, including its profile, gun-pose and update-order gates."
+  ]
+}

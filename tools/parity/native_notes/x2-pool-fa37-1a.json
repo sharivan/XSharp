@@ -1,0 +1,1870 @@
+{
+  "id": "x2-pool-fa37-1a",
+  "game": "X2",
+  "title": "Flame Stag followers and the two projectile trajectories",
+  "summary": "X2 USA SHA-1 637079014421563283CDED6AEAA0604597B2E33C. The type 3 boss $38 appears at stage 4 index 103 and stage $0C index 23. Its five attack requests create family $1A in a separate eight-slot pool. Dash, rise and grab follow a parent address. The two independent volleys snapshot facing and integer position. One falls and slides, the other rises and climbs after touching a wall. Their occupancy byte also counts trails. The normal projectile scan precedes the boss scan, so a new slot cannot run in that earlier pass. XSharp models these five children in FlameStagProjectile and checks pooled shots in FlameStagShot. Compare scheduling, the positive rise header under restriction and visibility separately. In particular, the managed Volley method derives both Visible and Contact from retention after motion. The native contact attempt reads prior eligibility before the new narrow submission test, with wider retention checked separately.",
+  "sources": [
+    "EnemyExtractor/RomImage.cs",
+    "docs/bosses/review/X2-FlameStag.md",
+    "docs/bosses/review/flame-stag/Projectiles.md",
+    "docs/bosses/review/flame-stag/Terrain.md",
+    "docs/bosses/review/flame-stag/Contact.md",
+    "XSharp.Bosses.X2/Controllers/FlameStagProjectile.cs",
+    "XSharp.Bosses.X2/Controllers/FlameStagControl.cs",
+    "XSharp.Bosses.X2/FlameStagShot.cs"
+  ],
+  "blocks": [
+    {
+      "at": "80CED4",
+      "count": 5,
+      "m": 8,
+      "x": 8,
+      "role": "Ordinary schedule before the boss.",
+      "notes": {
+        "80CED4": "Process the attack pool.",
+        "80CEDA": "Choose the intermediate pass.",
+        "80CEDF": "Both paths converge at $CEE4."
+      }
+    },
+    {
+      "at": "80CEE1",
+      "count": 5,
+      "m": 8,
+      "x": 8,
+      "role": "Choose the enemy scan.",
+      "notes": {
+        "80CEE7": "Zero selects the ordinary enemy update.",
+        "80CEE9": "Otherwise perform a restricted enemy scan."
+      }
+    },
+    {
+      "at": "80CEEE",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Ordinary enemy processing after the projectile scan.",
+      "notes": {
+        "80CEEE": "Run the pool that includes the Flame Stag body."
+      }
+    },
+    {
+      "at": "04CA15",
+      "count": 5,
+      "m": 8,
+      "x": 8,
+      "role": "Other contributor to the shared count.",
+      "notes": {
+        "04CA1E": "The separate trail controller also increments $7F:CD93."
+      }
+    },
+    {
+      "at": "08D752",
+      "count": 7,
+      "m": 8,
+      "x": 8,
+      "role": "Contact entry before the current submission call.",
+      "notes": {
+        "08D756": "A zero damage byte bypasses this path.",
+        "08D75A": "A zero prior eligibility byte suppresses the check.",
+        "08D75F": "The player lock is another guard."
+      }
+    },
+    {
+      "at": "80D1BA",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "Select a projectile family by its local ID.",
+      "notes": {
+        "80D1BA": "Load ID $1A with the projectile slot as direct page.",
+        "80D1BC": "Double the ID to byte offset $34.",
+        "80D1BE": "Jump through the bank $80 word at $FA6B. This pool has no direct stage placement family."
+      }
+    },
+    {
+      "at": "80FB1A",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Cross into bank $07 with the projectile slot active.",
+      "notes": {
+        "80FB1A": "Dispatch the five Flame Stag projectile roles through their common entry.",
+        "80FB1E": "Return to the projectile slot loop."
+      }
+    },
+    {
+      "at": "07E838",
+      "count": 5,
+      "m": 8,
+      "x": 8,
+      "role": "Select a role using the low nibble of the producer's parameter.",
+      "notes": {
+        "07E83A": "The high nibble does not participate in the role lookup.",
+        "07E83C": "Use the low nibble unchanged. There is no doubling or validation.",
+        "07E83D": "Indexed words at $07:E841 cover the five produced byte offsets 0, 2, 4, 6 and 8. Odd offsets or values above 8 are outside the verified contract.",
+        "07E840": "Return to the bridge after the role routine's RTS."
+      }
+    },
+    {
+      "at": "80D1AA",
+      "count": 8,
+      "m": 8,
+      "x": 8,
+      "role": "Snapshot the projectile's current coordinates before calling its family.",
+      "notes": {
+        "80D1AE": "Save integer X at +$22.",
+        "80D1B2": "Save integer Y at +$24.",
+        "80D1B8": "Clear bit 7 of +$0E before dispatch."
+      }
+    },
+    {
+      "at": "00DB1C",
+      "count": 13,
+      "m": 8,
+      "x": 8,
+      "role": "Search for a free attack slot with A16 and X16.",
+      "notes": {
+        "00DB1E": "First of eight $40-byte records, starting at $1318.",
+        "00DB21": "Test header and state as one word.",
+        "00DB24": "A zero word takes the shared success exit. The search itself does not reserve the slot.",
+        "00DB28": "Advance one slot.",
+        "00DB2F": "Stop at $1518 exclusive.",
+        "00DB33": "Exhaustion returns nonzero A8 and X16."
+      }
+    },
+    {
+      "at": "00DAFF",
+      "count": 2,
+      "m": 16,
+      "x": 16,
+      "role": "Signal allocation success.",
+      "notes": {
+        "00DAFF": "Return with Z set, A8 and X16 at the free record."
+      }
+    },
+    {
+      "at": "07E84B",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Dispatch the dash follower.",
+      "notes": {
+        "07E84D": "Use state offsets 0, 2 and 4 for setup, windup and rush."
+      }
+    },
+    {
+      "at": "07E901",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Dispatch the wall-rise follower.",
+      "notes": {
+        "07E903": "Use offsets 0 and 2 for setup and tracking."
+      }
+    },
+    {
+      "at": "07EBD4",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Dispatch the grab follower.",
+      "notes": {
+        "07EBD6": "Five bank $07 words use offsets 0 through 8 in steps of two."
+      }
+    },
+    {
+      "at": "07E880",
+      "count": 25,
+      "m": 8,
+      "x": 8,
+      "role": "Dash windup and common update.",
+      "notes": {
+        "07E882": "Dereference the parent slot word with X16.",
+        "07E88F": "Replace only facing bit 6 of the follower's attributes.",
+        "07E896": "Copy the owner's integer X.",
+        "07E89B": "Copy integer Y.",
+        "07E8A0": "Test action 6 and phase 2 as a packed little-endian word.",
+        "07E8A5": "Matching windup retains the current script.",
+        "07E8AB": "Any mismatch advances to state 4 without checking for action 6 again here.",
+        "07E8AF": "Select script 9.",
+        "07E8B3": "Normalize both paths to X8.",
+        "07E8B5": "Advance control on the same update.",
+        "07E8B9": "Submit the follower."
+      }
+    },
+    {
+      "at": "07E8BE",
+      "count": 19,
+      "m": 8,
+      "x": 8,
+      "role": "Dash rush tracking and cancellation.",
+      "notes": {
+        "07E8C0": "Follow the same owner pointer.",
+        "07E8CD": "Refresh facing.",
+        "07E8D4": "Follow owner X.",
+        "07E8D9": "Follow owner Y.",
+        "07E8E3": "Remain active only for owner word $0406.",
+        "07E8E7": "Clear immediately when the owner leaves the rush."
+      }
+    },
+    {
+      "at": "07E934",
+      "count": 19,
+      "m": 8,
+      "x": 8,
+      "role": "Wall-rise tracking and cancellation.",
+      "notes": {
+        "07E936": "Load the owner index.",
+        "07E943": "Refresh facing bit 6.",
+        "07E94A": "Copy owner X.",
+        "07E94F": "Copy owner Y.",
+        "07E959": "Stay active only while the owner has action 8 and phase 6.",
+        "07E95D": "Clear the follower immediately on mismatch."
+      }
+    },
+    {
+      "at": "07EC0D",
+      "count": 25,
+      "m": 8,
+      "x": 8,
+      "role": "Grab windup.",
+      "notes": {
+        "07EC0F": "Read the boss slot pointer.",
+        "07EC1C": "Copy facing.",
+        "07EC23": "Follow boss X.",
+        "07EC28": "Follow boss Y.",
+        "07EC32": "Retain the windup script while owner word is $020C.",
+        "07EC38": "Any mismatch enters state 4.",
+        "07EC3C": "Select script 9 for the next phase.",
+        "07EC42": "Advance control even on the script-selection visit.",
+        "07EC46": "Submit the follower."
+      }
+    },
+    {
+      "at": "07EC4B",
+      "count": 6,
+      "m": 8,
+      "x": 8,
+      "role": "Check the grab action before looking for a phase change.",
+      "notes": {
+        "07EC4D": "Load the parent index.",
+        "07EC54": "Continue only for action $0C.",
+        "07EC56": "Other actions jump to the shared release site, here with X16."
+      }
+    },
+    {
+      "at": "07EC98",
+      "count": 25,
+      "m": 8,
+      "x": 8,
+      "role": "Follow the lift and check for the final phase.",
+      "notes": {
+        "07ECA1": "Leave if the parent action is no longer $0C.",
+        "07ECAC": "Update facing.",
+        "07ECB3": "Copy X.",
+        "07ECB8": "Copy Y.",
+        "07ECC2": "A word other than $0E0C skips the final transition.",
+        "07ECC8": "Move to state 8.",
+        "07ECCC": "Select script $13 and return immediately without taking the ordinary update tail."
+      }
+    },
+    {
+      "at": "07ECE2",
+      "count": 20,
+      "m": 8,
+      "x": 8,
+      "role": "Keep the last follower only during parent phase $0E.",
+      "notes": {
+        "07ECEB": "A change of action also goes straight to the shared clear.",
+        "07ECF6": "Copy facing bit 6.",
+        "07ECFD": "Copy X.",
+        "07ED02": "Copy Y.",
+        "07ED0C": "A matching packed state $0E0C still updates the follower.",
+        "07ED0E": "Normalize indices on the phase-mismatch path."
+      }
+    },
+    {
+      "at": "07ED10",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Shared grab retirement.",
+      "notes": {
+        "07ED10": "Clear the record. Action failure also reaches this call with X16. The displayed width follows the phase mismatch at $ED0E."
+      }
+    },
+    {
+      "at": "07ED26",
+      "count": 15,
+      "m": 8,
+      "x": 8,
+      "role": "Set follower attributes from the live slot and the power flag.",
+      "notes": {
+        "07ED2A": "Cache the base property read from $7F:825D.",
+        "07ED2E": "Keep the two high attribute bits.",
+        "07ED30": "Combine the other live property with those bits.",
+        "07ED37": "Store the result after an addition of two.",
+        "07ED3D": "A zero power flag at $7F:CD91 skips the extra adjustment.",
+        "07ED44": "A nonzero flag adds two more."
+      }
+    },
+    {
+      "at": "04C45F",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Dash requests a slot before the windup.",
+      "notes": {
+        "04C45F": "Probe for a free projectile. The allocator returns X16."
+      }
+    },
+    {
+      "at": "04C463",
+      "count": 16,
+      "m": 8,
+      "x": 16,
+      "role": "Start the dash only on successful allocation.",
+      "notes": {
+        "04C463": "A full pool skips the windup and leaves the allocation phase selected.",
+        "04C465": "Decrement the free header to $FF.",
+        "04C46A": "Store family $1A.",
+        "04C46D": "Role zero selects the dash follower.",
+        "04C473": "Save the parent's direct page as an unaligned owner word.",
+        "04C47A": "Select boss phase 2.",
+        "04C484": "Load a 20-visit windup timer.",
+        "04C486": "Join the windup path."
+      }
+    },
+    {
+      "at": "04C488",
+      "count": 2,
+      "m": 8,
+      "x": 16,
+      "role": "Dash allocation failure.",
+      "notes": {
+        "04C488": "Restore X8 before returning to retry."
+      }
+    },
+    {
+      "at": "04C5B6",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Request a rise follower after the parent has changed phase.",
+      "notes": {
+        "04C5B6": "Probe once for the rising flame."
+      }
+    },
+    {
+      "at": "04C5BA",
+      "count": 10,
+      "m": 8,
+      "x": 16,
+      "role": "Rise allocation stores a positive header.",
+      "notes": {
+        "04C5BA": "Failure branches to the parent's script update at $04:C5A1. There is no rollback here.",
+        "04C5BC": "Increment the empty header to 1. This differs from the negative headers of the other four requests.",
+        "04C5C1": "Store family $1A.",
+        "04C5C6": "Store role 2.",
+        "04C5CC": "Store the boss base for tracking.",
+        "04C5CF": "Return to byte widths for parent motion."
+      }
+    },
+    {
+      "at": "04C62E",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "First volley request.",
+      "notes": {
+        "04C62E": "Look for an empty projectile record at the firing point."
+      }
+    },
+    {
+      "at": "04C632",
+      "count": 18,
+      "m": 8,
+      "x": 16,
+      "role": "Copy the initial facing and position for the first independent shot.",
+      "notes": {
+        "04C632": "Failure skips initialization and the success cue. Continue at the parent script test with X16.",
+        "04C634": "Mark the header $FF.",
+        "04C639": "Assign family $1A.",
+        "04C63E": "Assign role 4.",
+        "04C643": "Copy attributes including facing.",
+        "04C649": "Store the parent word even though the shot will use its own coordinates.",
+        "04C64E": "Copy integer X.",
+        "04C653": "Copy integer Y.",
+        "04C65A": "Issue the control cue only after a successful spawn."
+      }
+    },
+    {
+      "at": "04C65E",
+      "count": 9,
+      "m": 8,
+      "x": 8,
+      "role": "Continue the parent's volley after the first request.",
+      "notes": {
+        "04C660": "A nonterminal script continues directly to advancement.",
+        "04C664": "Select the inter-shot delay phase.",
+        "04C668": "Set the delay to 30.",
+        "04C66A": "Clear the additional delay byte.",
+        "04C66C": "Advance the parent script. The failure branch can also enter this path with X16."
+      }
+    },
+    {
+      "at": "04C671",
+      "count": 9,
+      "m": 8,
+      "x": 8,
+      "role": "Guard the second request by both timer and shared occupancy.",
+      "notes": {
+        "04C673": "Leave early until the predecrement reaches zero.",
+        "04C679": "Nonzero occupancy takes the separate wait path.",
+        "04C67D": "Select phase 6 before allocation.",
+        "04C681": "Change the boss script.",
+        "04C685": "Attempt the second projectile allocation, returning in X16."
+      }
+    },
+    {
+      "at": "04C689",
+      "count": 19,
+      "m": 8,
+      "x": 16,
+      "role": "Initialize the second independent shot.",
+      "notes": {
+        "04C689": "Allocation failure returns without undoing phase 6. The failure path reaches RTS with X16.",
+        "04C68B": "Mark the header $FF.",
+        "04C690": "Store family $1A.",
+        "04C695": "Store role 6.",
+        "04C69A": "Copy facing attributes.",
+        "04C6A0": "Store the owner word.",
+        "04C6A5": "Copy integer X.",
+        "04C6AA": "Copy integer Y.",
+        "04C6B1": "Only a successful spawn issues the cue."
+      }
+    },
+    {
+      "at": "04C6F4",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Attempt to reserve the grab follower before committing the windup.",
+      "notes": {
+        "04C6F4": "Get a projectile slot with X16 on return."
+      }
+    },
+    {
+      "at": "04C6F8",
+      "count": 17,
+      "m": 8,
+      "x": 16,
+      "role": "Commit grab windup and ownership together.",
+      "notes": {
+        "04C6F8": "A full pool leaves the phase unchanged.",
+        "04C6FA": "Mark the slot $FF.",
+        "04C6FF": "Store family $1A.",
+        "04C704": "Store role 8.",
+        "04C70A": "Save the parent's direct page.",
+        "04C711": "Begin phase 2.",
+        "04C71B": "Initialize the 40-visit windup counter.",
+        "04C71D": "Continue into the windup."
+      }
+    },
+    {
+      "at": "04C71F",
+      "count": 2,
+      "m": 8,
+      "x": 16,
+      "role": "Grab allocation failure.",
+      "notes": {
+        "04C71F": "Reset index width and return for another attempt."
+      }
+    },
+    {
+      "at": "07E977",
+      "count": 7,
+      "m": 8,
+      "x": 8,
+      "role": "First shot state machine followed by a live-slot guard.",
+      "notes": {
+        "07E979": "Index four state words by the unscaled byte at +$01.",
+        "07E97E": "A cleared slot bypasses both services.",
+        "07E980": "Process pending changes for a surviving shot.",
+        "07E984": "Test the narrower presentation window and request submission."
+      }
+    },
+    {
+      "at": "07E991",
+      "count": 22,
+      "m": 8,
+      "x": 8,
+      "role": "Count the first shot when its controller starts.",
+      "notes": {
+        "07E996": "Increment the shared occupancy byte on initialization.",
+        "07E99C": "Schedule state 2 and continue into it now.",
+        "07E99E": "Use the common shot attribute setup.",
+        "07E9A3": "Set class zero.",
+        "07E9AD": "Both contact bytes receive 2.",
+        "07E9B6": "Store the auxiliary directory offset.",
+        "07E9BC": "Set control group $59.",
+        "07E9C0": "Select script zero."
+      }
+    },
+    {
+      "at": "07E9C4",
+      "count": 37,
+      "m": 8,
+      "x": 8,
+      "role": "First shot windup, launch and possible cancellation.",
+      "notes": {
+        "07E9C6": "A clear terminal bit skips launch but still advances control.",
+        "07E9CA": "Schedule flight for the next dispatch.",
+        "07E9CE": "Select script 1 before moving the muzzle.",
+        "07E9D9": "Facing bit 6 clear chooses minus 20, set chooses plus 20.",
+        "07E9E1": "Commit the horizontal offset once.",
+        "07E9E9": "Move down by five pixels.",
+        "07E9F0": "Choose minus or plus five pixels per update using the same bit.",
+        "07E9F5": "Set horizontal velocity.",
+        "07E9F7": "Clear upward speed.",
+        "07E9FC": "Install the first shot box.",
+        "07EA02": "Set downward acceleration to 16 subpixels per visit.",
+        "07EA04": "Advance control on the launch visit too.",
+        "07EA0C": "A nonzero cancel flag enters the release path even after launch setup.",
+        "07EA13": "Subtract one from shared occupancy.",
+        "07EA17": "Clear the slot so the outer guard skips submission."
+      }
+    },
+    {
+      "at": "07EA1C",
+      "count": 10,
+      "m": 8,
+      "x": 8,
+      "role": "First shot in free flight.",
+      "notes": {
+        "07EA1C": "Apply gravity before motion.",
+        "07EA20": "Resolve terrain.",
+        "07EA28": "If neither horizontal side is blocked, check the floor next.",
+        "07EA2F": "Either wall retires this shot with priority over landing.",
+        "07EA33": "Clear the slot."
+      }
+    },
+    {
+      "at": "07EA38",
+      "count": 19,
+      "m": 8,
+      "x": 8,
+      "role": "Landing converts the shot to a horizontal slide.",
+      "notes": {
+        "07EA3C": "No floor leaves the flight state unchanged.",
+        "07EA40": "Set state 6.",
+        "07EA44": "Choose script 4 on landing.",
+        "07EA4A": "Zero vertical speed before the next update.",
+        "07EA4E": "Attempt contact after terrain correction.",
+        "07EA52": "Advance control.",
+        "07EA56": "Check the wider removal window.",
+        "07EA5A": "Carry clear preserves the shot.",
+        "07EA61": "On exit decrease occupancy.",
+        "07EA65": "Clear the shot."
+      }
+    },
+    {
+      "at": "07EA6A",
+      "count": 10,
+      "m": 8,
+      "x": 8,
+      "role": "Slide without further gravity.",
+      "notes": {
+        "07EA6A": "Integrate velocity alone.",
+        "07EA6E": "Resolve terrain again.",
+        "07EA76": "With both low bits clear continue to contact. No further floor test changes phase.",
+        "07EA7D": "Wall impact removes one occupied count.",
+        "07EA81": "Clear the slot."
+      }
+    },
+    {
+      "at": "07EA86",
+      "count": 9,
+      "m": 8,
+      "x": 8,
+      "role": "Contact and culling during the slide.",
+      "notes": {
+        "07EA86": "Attempt contact.",
+        "07EA8A": "Advance control.",
+        "07EA8E": "Apply wide bounds.",
+        "07EA92": "Carry clear keeps the shot active.",
+        "07EA99": "Remove the count on exit.",
+        "07EA9D": "Clear the slot."
+      }
+    },
+    {
+      "at": "07EAA2",
+      "count": 7,
+      "m": 8,
+      "x": 8,
+      "role": "Second shot dispatch with five local states.",
+      "notes": {
+        "07EAA4": "Use the even byte offset without a shift.",
+        "07EAA9": "A retired slot skips the two common services.",
+        "07EAAB": "Process pending changes.",
+        "07EAAF": "Test for submission separately from the wider flight bounds."
+      }
+    },
+    {
+      "at": "07EABE",
+      "count": 22,
+      "m": 8,
+      "x": 8,
+      "role": "Initialize the second shot.",
+      "notes": {
+        "07EAC3": "Increment shared occupancy only now, after allocation.",
+        "07EAC9": "Enter state 2 immediately.",
+        "07EACB": "Use the same shot attribute setup.",
+        "07EAD0": "Select class zero.",
+        "07EADA": "Copy the value 2 into both contact bytes.",
+        "07EAE3": "Set the auxiliary directory offset.",
+        "07EAE9": "Set group $59.",
+        "07EAED": "Start at script 2."
+      }
+    },
+    {
+      "at": "07EAF1",
+      "count": 14,
+      "m": 8,
+      "x": 8,
+      "role": "Wait for the first of two terminal markers.",
+      "notes": {
+        "07EAF3": "A nonnegative control byte skips the change.",
+        "07EAF7": "Schedule state 4.",
+        "07EAFB": "Select script 3.",
+        "07EAFF": "Advance the current script even on the switching visit.",
+        "07EB07": "A nonzero cancel flag retires this waiting shot.",
+        "07EB0E": "Remove one occupancy count.",
+        "07EB12": "Clear the slot."
+      }
+    },
+    {
+      "at": "07EB17",
+      "count": 33,
+      "m": 8,
+      "x": 8,
+      "role": "Second marker and launch.",
+      "notes": {
+        "07EB19": "Skip launch until the terminal bit appears.",
+        "07EB1D": "Next dispatch enters free flight.",
+        "07EB21": "Select script 1.",
+        "07EB2C": "Facing bit 6 selects minus or plus 28 pixels.",
+        "07EB34": "Shift integer X once. Integer Y is unchanged.",
+        "07EB3B": "Choose minus or plus five pixels per update.",
+        "07EB40": "Store horizontal speed.",
+        "07EB42": "Clear vertical speed.",
+        "07EB47": "Install the second shot box.",
+        "07EB4D": "Set upward acceleration to 40 subpixels per visit.",
+        "07EB4F": "Advance the current script.",
+        "07EB57": "The final startup visit still accepts cancellation.",
+        "07EB5E": "Remove one count.",
+        "07EB62": "Clear the slot."
+      }
+    },
+    {
+      "at": "07EB67",
+      "count": 23,
+      "m": 8,
+      "x": 8,
+      "role": "Second shot accelerates upward until it reaches a wall.",
+      "notes": {
+        "07EB67": "Add acceleration before motion.",
+        "07EB6B": "Correct terrain.",
+        "07EB73": "No horizontal hit skips conversion.",
+        "07EB77": "A side hit schedules state 8.",
+        "07EB7B": "Select script 5.",
+        "07EB84": "Set upward speed to five pixels per update.",
+        "07EB86": "Stop horizontal motion.",
+        "07EB8A": "Attempt contact even on conversion.",
+        "07EB8E": "Advance control.",
+        "07EB92": "Check broad bounds.",
+        "07EB96": "Keep the shot while carry is clear.",
+        "07EB9D": "Decrease occupancy on exit.",
+        "07EBA1": "Clear the slot."
+      }
+    },
+    {
+      "at": "07EBA6",
+      "count": 15,
+      "m": 8,
+      "x": 8,
+      "role": "Climb using constant speed and two separate terrain calls.",
+      "notes": {
+        "07EBA6": "Integrate once without acceleration.",
+        "07EBAA": "Resolve terrain for the first time.",
+        "07EBAE": "Resolve it again using the first pass's corrected position. The terrain service rebuilds the low status byte.",
+        "07EBB6": "Either vertical bit after the second test retires the shot before contact.",
+        "07EBB8": "Attempt contact.",
+        "07EBBC": "Advance control.",
+        "07EBC0": "Check removal bounds.",
+        "07EBC4": "Keep the shot on a clear carry.",
+        "07EBCB": "Terrain and window failures share one occupancy decrement.",
+        "07EBCF": "Retire the slot."
+      }
+    },
+    {
+      "at": "07ED47",
+      "count": 15,
+      "m": 8,
+      "x": 8,
+      "role": "Shot attribute setup.",
+      "notes": {
+        "07ED4B": "Save the live base property for slot $5E.",
+        "07ED58": "Keep the two high attribute bits and add two to the merged result.",
+        "07ED5E": "If the power byte is zero return through $07:ED46.",
+        "07ED65": "Apply the extra adjustment when powered."
+      }
+    },
+    {
+      "at": "07E8EC",
+      "count": 8,
+      "m": 8,
+      "x": 16,
+      "role": "Active dash rush.",
+      "notes": {
+        "07E8EE": "Attempt contact on every retained visit.",
+        "07E8F2": "Advance script control.",
+        "07E8FA": "Odd global updates skip submission only.",
+        "07E8FC": "Submit on even visits of the global counter."
+      }
+    },
+    {
+      "at": "07E962",
+      "count": 8,
+      "m": 8,
+      "x": 16,
+      "role": "Retained rising flame.",
+      "notes": {
+        "07E964": "Check contact regardless of parity.",
+        "07E968": "Advance the script.",
+        "07E970": "Odd global updates skip submission.",
+        "07E972": "Submit only on even global counts."
+      }
+    },
+    {
+      "at": "07EC59",
+      "count": 20,
+      "m": 8,
+      "x": 16,
+      "role": "Track grab during the rush.",
+      "notes": {
+        "07EC62": "Refresh facing.",
+        "07EC69": "Copy X.",
+        "07EC6E": "Copy Y.",
+        "07EC78": "Packed owner state $040C takes the ordinary rush update.",
+        "07EC7E": "Other phases of action $0C enter follower state 6.",
+        "07EC82": "Select script 10 and return without an advancement or submission."
+      }
+    },
+    {
+      "at": "07EC87",
+      "count": 7,
+      "m": 8,
+      "x": 16,
+      "role": "Kept grab rush.",
+      "notes": {
+        "07EC89": "Advance without a player contact call.",
+        "07EC91": "Skip submission for odd counts.",
+        "07EC93": "Submit on even counts."
+      }
+    },
+    {
+      "at": "07ECD1",
+      "count": 7,
+      "m": 8,
+      "x": 16,
+      "role": "Kept grab lift.",
+      "notes": {
+        "07ECD3": "Advance without a contact call.",
+        "07ECDB": "Skip submission for odd counts.",
+        "07ECDD": "Submit on even counts."
+      }
+    },
+    {
+      "at": "07ED15",
+      "count": 7,
+      "m": 8,
+      "x": 16,
+      "role": "Kept final grab phase.",
+      "notes": {
+        "07ED17": "Advance without a contact call.",
+        "07ED1F": "Skip submission for odd counts.",
+        "07ED21": "Submit on even counts."
+      }
+    },
+    {
+      "at": "80D15A",
+      "count": 16,
+      "m": 8,
+      "x": 8,
+      "role": "Ordinary projectile loop.",
+      "notes": {
+        "80D15F": "Each slot becomes the direct page.",
+        "80D160": "Normalize byte widths before activity testing.",
+        "80D164": "Skip empty slots.",
+        "80D166": "Enter via coordinate snapshot.",
+        "80D16C": "Switch to restricted processing when $1F26 becomes nonzero.",
+        "80D171": "Advance by $40 bytes.",
+        "80D177": "Iterate up to $1518 exclusive."
+      }
+    },
+    {
+      "at": "80D17C",
+      "count": 9,
+      "m": 8,
+      "x": 8,
+      "role": "Restricted projectile loop.",
+      "notes": {
+        "80D186": "Skip empty slots.",
+        "80D188": "A positive header bypasses state dispatch.",
+        "80D18A": "A negative header dispatches after the snapshot stores.",
+        "80D18D": "Continue to the shared increment."
+      }
+    },
+    {
+      "at": "80D18F",
+      "count": 12,
+      "m": 8,
+      "x": 8,
+      "role": "Restricted positive-header fallback and loop control.",
+      "notes": {
+        "80D191": "Check the previous submission flag.",
+        "80D193": "Only retry presentation when bit 7 is set.",
+        "80D19A": "A cleared gate returns to ordinary scanning.",
+        "80D1A5": "Continue at the next restricted slot."
+      }
+    },
+    {
+      "at": "04C5A6",
+      "count": 7,
+      "m": 8,
+      "x": 8,
+      "role": "Wall rise request latch.",
+      "notes": {
+        "04C5A8": "Wait for the terminal bit.",
+        "04C5AC": "A set latch skips allocation on future visits.",
+        "04C5AE": "Increment the latch before the one-shot attempt.",
+        "04C5B2": "Choose script $0F."
+      }
+    },
+    {
+      "at": "04C609",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Initial volley wait exit.",
+      "notes": {
+        "04C609": "Return if the shared occupancy byte is nonzero."
+      }
+    },
+    {
+      "at": "04C60A",
+      "count": 15,
+      "m": 8,
+      "x": 8,
+      "role": "Wait for occupancy to clear and face the player.",
+      "notes": {
+        "04C60E": "Defer the first shot while another counted record exists.",
+        "04C612": "Advance parent phase before trying allocation.",
+        "04C616": "Choose script 6.",
+        "04C625": "A nonnegative boss minus player X keeps bit 6 clear.",
+        "04C62A": "Otherwise face right for the new projectile."
+      }
+    },
+    {
+      "at": "04C6B6",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Retry the second shot's occupancy test.",
+      "notes": {
+        "04C6B6": "Restore the expired delay from zero to one. The next visit tests occupancy again."
+      }
+    },
+    {
+      "at": "00DB67",
+      "count": 7,
+      "m": 8,
+      "x": 8,
+      "role": "Shared projectile retirement.",
+      "notes": {
+        "00DB69": "Clear the header and state word.",
+        "00DB6B": "Clear the next two bytes.",
+        "00DB6D": "Clear visibility and script flags.",
+        "00DB6F": "Clear the auxiliary word. Neither owner pointer nor shared occupancy is modified here."
+      }
+    },
+    {
+      "at": "00D813",
+      "count": 16,
+      "m": 8,
+      "x": 8,
+      "role": "Wider projectile retention window.",
+      "notes": {
+        "00D822": "Carry set rejects X outside minus 64 through 319 relative to the camera.",
+        "00D82E": "Carry set rejects Y outside minus 64 through 287.",
+        "00D833": "Return carry unchanged."
+      }
+    },
+    {
+      "at": "00D859",
+      "count": 18,
+      "m": 8,
+      "x": 8,
+      "role": "Narrow submission window.",
+      "notes": {
+        "00D868": "Reject X outside minus 32 through 287.",
+        "00D877": "Accept Y from minus 16 through 239.",
+        "00D87B": "Clear eligibility without removing the projectile."
+      }
+    },
+    {
+      "at": "00D87E",
+      "count": 8,
+      "m": 16,
+      "x": 8,
+      "role": "In-window submission.",
+      "notes": {
+        "00D882": "Set $81 as eligibility for subsequent checks.",
+        "00D88C": "Dispatch by class."
+      }
+    },
+    {
+      "at": "00D9AF",
+      "count": 26,
+      "m": 8,
+      "x": 8,
+      "role": "Fixed-point motion shared by the two shots.",
+      "notes": {
+        "00D9AF": "Constant-speed entry saves status. Acceleration paths enter at $D9B0 after saving status themselves.",
+        "00D9B4": "Add signed horizontal velocity to the low two X bytes.",
+        "00D9C3": "Propagate sign and carry into high X.",
+        "00D9CA": "Subtract upward velocity from the low two Y bytes.",
+        "00D9DF": "Propagate sign and borrow into high Y.",
+        "00D9E1": "Restore caller status."
+      }
+    },
+    {
+      "at": "00D9E2",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Motion return.",
+      "notes": {
+        "00D9E2": "Restore control to the role's terrain test."
+      }
+    },
+    {
+      "at": "00D98D",
+      "count": 10,
+      "m": 8,
+      "x": 8,
+      "role": "First shot downward acceleration.",
+      "notes": {
+        "00D993": "Use only the low acceleration byte.",
+        "00D99C": "Store the old upward speed minus the byte.",
+        "00D99E": "Continue into the common integrator."
+      }
+    },
+    {
+      "at": "00D9A0",
+      "count": 8,
+      "m": 8,
+      "x": 8,
+      "role": "Second shot upward acceleration.",
+      "notes": {
+        "00D9A6": "Use only the low acceleration byte.",
+        "00D9AB": "Store the increased upward speed.",
+        "00D9AD": "Continue into the same integrator."
+      }
+    },
+    {
+      "at": "08CD5E",
+      "count": 17,
+      "m": 8,
+      "x": 8,
+      "role": "Terrain service called twice during the climb.",
+      "notes": {
+        "08CD64": "Skip a missing box.",
+        "08CD73": "Clear the previous low result byte before testing.",
+        "08CD75": "Resolve horizontal motion first.",
+        "08CD78": "Then resolve vertical motion.",
+        "08CD7C": "Restore caller status and widths."
+      }
+    },
+    {
+      "at": "07E856",
+      "count": 19,
+      "m": 8,
+      "x": 8,
+      "role": "Initialize the dash follower and continue into tracking.",
+      "notes": {
+        "07E858": "Select state 2.",
+        "07E85A": "Read follower properties.",
+        "07E85F": "Set class 4.",
+        "07E869": "Store 3 in the second contact byte.",
+        "07E872": "Write the contact descriptor offset.",
+        "07E878": "Set group $58.",
+        "07E87C": "Choose script 3 before the first parent comparison."
+      }
+    },
+    {
+      "at": "07E90A",
+      "count": 19,
+      "m": 8,
+      "x": 8,
+      "role": "Initialize the rise follower and continue into tracking.",
+      "notes": {
+        "07E90C": "Select state 2.",
+        "07E90E": "Read follower properties.",
+        "07E913": "Set class 4.",
+        "07E91D": "Store 3 in the second contact byte.",
+        "07E926": "Write the contact descriptor offset.",
+        "07E92C": "Set group $58.",
+        "07E930": "Choose script 10 before the first parent comparison."
+      }
+    },
+    {
+      "at": "07EBE3",
+      "count": 19,
+      "m": 8,
+      "x": 8,
+      "role": "Initialize the grab follower and continue into tracking.",
+      "notes": {
+        "07EBE5": "Select state 2.",
+        "07EBE7": "Read follower properties.",
+        "07EBEC": "Set class 4.",
+        "07EBF6": "Store 3 in the second contact byte.",
+        "07EBFF": "Write the contact descriptor offset.",
+        "07EC05": "Set group $58.",
+        "07EC09": "Choose script 3 before the first parent comparison."
+      }
+    }
+  ],
+  "fields": [
+    {
+      "base": "Slot direct page",
+      "offset": "+$00",
+      "size": 1,
+      "meaning": "Header. Empty slots require both +$00 and +$01 zero for allocation. Rise sets 1, other roles set $FF. Only negative headers dispatch during the restricted scan.",
+      "refs": [
+        "00DB21",
+        "04C465",
+        "04C5BC",
+        "04C634",
+        "04C68B",
+        "04C6FA",
+        "80D188",
+        "00DB69"
+      ]
+    },
+    {
+      "base": "Slot direct page",
+      "offset": "+$01",
+      "size": 1,
+      "meaning": "Role-specific state byte, unscaled and even. Values 0 through 8 index distinct local word tables.",
+      "refs": [
+        "07E84B",
+        "07E901",
+        "07E977",
+        "07EAA2",
+        "07EBD4"
+      ]
+    },
+    {
+      "base": "Slot direct page",
+      "offset": "+$04",
+      "size": 3,
+      "meaning": "X in 1/256 pixels. Followers refresh only the integer word at +$05. Shots add forward offsets once.",
+      "refs": [
+        "07E896",
+        "07E94A",
+        "07EC23",
+        "07E9E1",
+        "07EB34"
+      ]
+    },
+    {
+      "base": "Slot direct page",
+      "offset": "+$07",
+      "size": 3,
+      "meaning": "Y in 1/256 pixels. Integer word at +$08. Only the first shot adds five pixels at launch.",
+      "refs": [
+        "07E89B",
+        "07E94F",
+        "07E9E9",
+        "04C6AA"
+      ]
+    },
+    {
+      "base": "Slot direct page",
+      "offset": "+$0A",
+      "size": 1,
+      "meaning": "Projectile ID $1A in the table at $80:FA37. This is a different namespace from stage events.",
+      "refs": [
+        "80D1BA",
+        "04C46A",
+        "04C5C1",
+        "04C639",
+        "04C690",
+        "04C6FF"
+      ]
+    },
+    {
+      "base": "Slot direct page",
+      "offset": "+$0B",
+      "size": 1,
+      "meaning": "Role in the low four bits. Actual producers store 0 for dash, 2 for rise, 4 and 6 for the volley pair and 8 for grab.",
+      "refs": [
+        "07E838",
+        "07E83A",
+        "04C46D",
+        "04C5C6",
+        "04C63E",
+        "04C695",
+        "04C704"
+      ]
+    },
+    {
+      "base": "Slot direct page",
+      "offset": "+$0E",
+      "size": 1,
+      "meaning": "Eligibility byte. Dispatch clears bit 7, contact checks for a nonzero byte and the later submission test writes zero or $81.",
+      "refs": [
+        "80D1B8",
+        "08D758",
+        "00D87B",
+        "00D882"
+      ]
+    },
+    {
+      "base": "Slot direct page",
+      "offset": "+$0F",
+      "size": 1,
+      "meaning": "Control bit 7 advances shot startup before the script tick. The second shot must pass two successive marker tests.",
+      "refs": [
+        "07E9C4",
+        "07EAF1",
+        "07EB17"
+      ]
+    },
+    {
+      "base": "Slot direct page",
+      "offset": "+$11",
+      "size": 1,
+      "meaning": "Facing bit 6 is copied repeatedly by followers and inherited at creation by shots. A16 BIT at +$10 tests this bit through V.",
+      "refs": [
+        "07E88F",
+        "07E943",
+        "07EC1C",
+        "07E9D7",
+        "07EB2A"
+      ]
+    },
+    {
+      "base": "Slot direct page",
+      "offset": "+$12",
+      "size": 1,
+      "meaning": "Submission class 4 on followers, zero on shots.",
+      "refs": [
+        "07E85F",
+        "07E9A3",
+        "07EAD0",
+        "00D886"
+      ]
+    },
+    {
+      "base": "Slot direct page",
+      "offset": "+$16",
+      "size": 1,
+      "meaning": "Script set $58 for the three followers and $59 for both independent shots.",
+      "refs": [
+        "07E878",
+        "07E92C",
+        "07EC05",
+        "07E9BC",
+        "07EAE9"
+      ]
+    },
+    {
+      "base": "Slot direct page",
+      "offset": "+$1A",
+      "size": 2,
+      "meaning": "Horizontal speed in signed subpixels per visit, plus or minus $0500 at launch. The wall climb clears it.",
+      "refs": [
+        "07E9F5",
+        "07EB40",
+        "07EB86",
+        "00D9B4"
+      ]
+    },
+    {
+      "base": "Slot direct page",
+      "offset": "+$1C",
+      "size": 2,
+      "meaning": "Signed upward speed, zero at launch and while sliding. The climb sets $0500.",
+      "refs": [
+        "07E9F7",
+        "07EA4A",
+        "07EB42",
+        "07EB84",
+        "00D9CA"
+      ]
+    },
+    {
+      "base": "Slot direct page",
+      "offset": "+$1E",
+      "size": 1,
+      "meaning": "Unsigned acceleration magnitude, 16 subtracted for shot one and 40 added for shot two before integration.",
+      "refs": [
+        "07EA02",
+        "07EB4D",
+        "00D993",
+        "00D9A6"
+      ]
+    },
+    {
+      "base": "Slot direct page",
+      "offset": "+$20",
+      "size": 2,
+      "meaning": "Bank $06 descriptor. Dash and grab use $E104, rise uses $E109. The two independent shots use $E10E and $E118.",
+      "refs": [
+        "07E872",
+        "07E926",
+        "07EBFF",
+        "07E9FC",
+        "07EB47"
+      ]
+    },
+    {
+      "base": "Slot direct page",
+      "offset": "+$26",
+      "size": 3,
+      "meaning": "Contact data initialized to 3, 3, 0 for followers or 2, 2, 0 for shots. Grab has no local player contact call despite this initialization.",
+      "refs": [
+        "07E867",
+        "07E869",
+        "07E86B",
+        "07E9AB",
+        "07E9AD",
+        "07E9AF",
+        "08D754"
+      ]
+    },
+    {
+      "base": "Slot direct page",
+      "offset": "+$2B",
+      "size": 1,
+      "meaning": "Post-terrain bits. Mask 3 detects side contact, 4 detects floor and $0C covers both vertical directions.",
+      "refs": [
+        "07EA26",
+        "07EA3A",
+        "07EA74",
+        "07EB71",
+        "07EBB4",
+        "08CD73"
+      ]
+    },
+    {
+      "base": "Slot direct page",
+      "offset": "+$37",
+      "size": 2,
+      "meaning": "Parent direct-page address inherited from TDC at creation. Only the three follower routines read it here. No generation or owner-ID check precedes these loads.",
+      "refs": [
+        "04C473",
+        "04C5CC",
+        "04C649",
+        "04C6A0",
+        "04C70A",
+        "07E882",
+        "07E936",
+        "07EC0F"
+      ]
+    },
+    {
+      "base": "Boss direct page",
+      "offset": "+$02",
+      "size": 2,
+      "meaning": "Packed action and phase. The low byte is the action. The high byte is the phase. Comparisons include $0206, $0406, $0608 and several phases under $0C.",
+      "refs": [
+        "07E89D",
+        "07E8DB",
+        "07E951",
+        "07EC2A",
+        "07EC70",
+        "07ECBA",
+        "07ED04"
+      ]
+    },
+    {
+      "base": "Boss direct page",
+      "offset": "+$34",
+      "size": 1,
+      "meaning": "Reused timer or latch. Dash starts at 20, grab at 40. Rise increments once before allocation. The volley wait starts at 30 and polls each visit while occupied after expiry.",
+      "refs": [
+        "04C484",
+        "04C5AE",
+        "04C668",
+        "04C671",
+        "04C6B6",
+        "04C71B"
+      ]
+    },
+    {
+      "base": "Absolute work RAM",
+      "offset": "$09CC",
+      "size": 1,
+      "meaning": "Global update parity gates submission during rush, rise and late grab phases, without suppressing the preceding script advance.",
+      "refs": [
+        "07E8F6",
+        "07E96C",
+        "07EC8D",
+        "07ECD7",
+        "07ED1B"
+      ]
+    },
+    {
+      "base": "Flame Stag work RAM",
+      "offset": "$7F:CD91",
+      "size": 1,
+      "meaning": "Nonzero adds two to the attribute adjustment at initialization.",
+      "refs": [
+        "07ED39",
+        "07ED5A"
+      ]
+    },
+    {
+      "base": "Flame Stag work RAM",
+      "offset": "$7F:CD92",
+      "size": 1,
+      "meaning": "Shot cancellation flag sampled during startup only, after each script advance.",
+      "refs": [
+        "07EA08",
+        "07EB03",
+        "07EB53"
+      ]
+    },
+    {
+      "base": "Flame Stag work RAM",
+      "offset": "$7F:CD93",
+      "size": 1,
+      "meaning": "Shared occupancy byte incremented by both shots and the separate trail. The parent polls it before each shot. Release paths decrement explicitly without saturation.",
+      "refs": [
+        "04CA1E",
+        "04C60A",
+        "04C675",
+        "07E996",
+        "07EAC3",
+        "07EA13",
+        "07EA2F",
+        "07EA61",
+        "07EA7D",
+        "07EA99",
+        "07EB0E",
+        "07EB5E",
+        "07EB9D",
+        "07EBCB"
+      ]
+    },
+    {
+      "base": "Collision data",
+      "offset": "$06:E104",
+      "size": 10,
+      "meaning": "Two five-byte contact records. Centers (5,6) and (0,6) share half-extents 24 by 26.",
+      "refs": [
+        "07E86F",
+        "07E923",
+        "07EBFC"
+      ]
+    },
+    {
+      "base": "Collision data",
+      "offset": "$06:E10E",
+      "size": 20,
+      "meaning": "Two ten-byte records. The first center is (0,0) with radii 9 by 6. The second is (-2,0) before reflection with radii 6 by 9. Each repeats its geometry in the terrain half with inset 3.",
+      "refs": [
+        "07E9F9",
+        "07EB44"
+      ]
+    }
+  ],
+  "pointers": [
+    {
+      "at": "07E85B",
+      "width": 2,
+      "target": "07ED26",
+      "use": "07E85A",
+      "meaning": "Read follower properties.",
+      "bank": "07"
+    },
+    {
+      "at": "07E87D",
+      "width": 3,
+      "target": "08C690",
+      "use": "07E87C",
+      "meaning": "Choose script 3 before the first parent comparison."
+    },
+    {
+      "at": "07E90F",
+      "width": 2,
+      "target": "07ED26",
+      "use": "07E90E",
+      "meaning": "Read follower properties.",
+      "bank": "07"
+    },
+    {
+      "at": "07E931",
+      "width": 3,
+      "target": "08C690",
+      "use": "07E930",
+      "meaning": "Choose script 10 before the first parent comparison."
+    },
+    {
+      "at": "07EBE8",
+      "width": 2,
+      "target": "07ED26",
+      "use": "07EBE7",
+      "meaning": "Read follower properties.",
+      "bank": "07"
+    },
+    {
+      "at": "07EC0A",
+      "width": 3,
+      "target": "08C690",
+      "use": "07EC09",
+      "meaning": "Choose script 3 before the first parent comparison."
+    },
+    {
+      "at": "80FA6B",
+      "width": 2,
+      "bank": "80",
+      "target": "80FB1A",
+      "use": "80D1BE",
+      "meaning": "Family $1A uses this program-bank word in the projectile dispatcher."
+    },
+    {
+      "at": "80FB1B",
+      "width": 3,
+      "target": "07E838",
+      "use": "80FB1A",
+      "meaning": "Dispatch the five Flame Stag projectile roles through their common entry."
+    },
+    {
+      "at": "07E841",
+      "width": 2,
+      "bank": "07",
+      "target": "07E84B",
+      "use": "07E83D",
+      "meaning": "Dash follower. Use the low nibble as the byte offset."
+    },
+    {
+      "at": "07E843",
+      "width": 2,
+      "bank": "07",
+      "target": "07E901",
+      "use": "07E83D",
+      "meaning": "Wall rise follower. Use the low nibble as the byte offset."
+    },
+    {
+      "at": "07E845",
+      "width": 2,
+      "bank": "07",
+      "target": "07E977",
+      "use": "07E83D",
+      "meaning": "First volley shot. Use the low nibble as the byte offset."
+    },
+    {
+      "at": "07E847",
+      "width": 2,
+      "bank": "07",
+      "target": "07EAA2",
+      "use": "07E83D",
+      "meaning": "Second volley shot. Use the low nibble as the byte offset."
+    },
+    {
+      "at": "07E849",
+      "width": 2,
+      "bank": "07",
+      "target": "07EBD4",
+      "use": "07E83D",
+      "meaning": "Grab follower. Use the low nibble as the byte offset."
+    },
+    {
+      "at": "07E850",
+      "width": 2,
+      "bank": "07",
+      "target": "07E856",
+      "use": "07E84D",
+      "meaning": "Setup at state 0."
+    },
+    {
+      "at": "07E852",
+      "width": 2,
+      "bank": "07",
+      "target": "07E880",
+      "use": "07E84D",
+      "meaning": "Windup at state 2."
+    },
+    {
+      "at": "07E854",
+      "width": 2,
+      "bank": "07",
+      "target": "07E8BE",
+      "use": "07E84D",
+      "meaning": "Dash rush at state 4."
+    },
+    {
+      "at": "07E906",
+      "width": 2,
+      "bank": "07",
+      "target": "07E90A",
+      "use": "07E903",
+      "meaning": "Setup at state 0."
+    },
+    {
+      "at": "07E908",
+      "width": 2,
+      "bank": "07",
+      "target": "07E934",
+      "use": "07E903",
+      "meaning": "Rise at state 2."
+    },
+    {
+      "at": "07E989",
+      "width": 2,
+      "bank": "07",
+      "target": "07E991",
+      "use": "07E979",
+      "meaning": "Setup at state 0."
+    },
+    {
+      "at": "07E98B",
+      "width": 2,
+      "bank": "07",
+      "target": "07E9C4",
+      "use": "07E979",
+      "meaning": "First marker at state 2."
+    },
+    {
+      "at": "07E98D",
+      "width": 2,
+      "bank": "07",
+      "target": "07EA1C",
+      "use": "07E979",
+      "meaning": "Falling flight at state 4."
+    },
+    {
+      "at": "07E98F",
+      "width": 2,
+      "bank": "07",
+      "target": "07EA6A",
+      "use": "07E979",
+      "meaning": "Horizontal slide at state 6."
+    },
+    {
+      "at": "07EAB4",
+      "width": 2,
+      "bank": "07",
+      "target": "07EABE",
+      "use": "07EAA4",
+      "meaning": "Setup at state 0."
+    },
+    {
+      "at": "07EAB6",
+      "width": 2,
+      "bank": "07",
+      "target": "07EAF1",
+      "use": "07EAA4",
+      "meaning": "Initial marker at state 2."
+    },
+    {
+      "at": "07EAB8",
+      "width": 2,
+      "bank": "07",
+      "target": "07EB17",
+      "use": "07EAA4",
+      "meaning": "Second marker at state 4."
+    },
+    {
+      "at": "07EABA",
+      "width": 2,
+      "bank": "07",
+      "target": "07EB67",
+      "use": "07EAA4",
+      "meaning": "Ascending flight at state 6."
+    },
+    {
+      "at": "07EABC",
+      "width": 2,
+      "bank": "07",
+      "target": "07EBA6",
+      "use": "07EAA4",
+      "meaning": "Wall climb at state 8."
+    },
+    {
+      "at": "07EBD9",
+      "width": 2,
+      "bank": "07",
+      "target": "07EBE3",
+      "use": "07EBD6",
+      "meaning": "Setup at state 0."
+    },
+    {
+      "at": "07EBDB",
+      "width": 2,
+      "bank": "07",
+      "target": "07EC0D",
+      "use": "07EBD6",
+      "meaning": "Windup at state 2."
+    },
+    {
+      "at": "07EBDD",
+      "width": 2,
+      "bank": "07",
+      "target": "07EC4B",
+      "use": "07EBD6",
+      "meaning": "Rush at state 4."
+    },
+    {
+      "at": "07EBDF",
+      "width": 2,
+      "bank": "07",
+      "target": "07EC98",
+      "use": "07EBD6",
+      "meaning": "Capture and lift at state 6."
+    },
+    {
+      "at": "07EBE1",
+      "width": 2,
+      "bank": "07",
+      "target": "07ECE2",
+      "use": "07EBD6",
+      "meaning": "Final phase at state 8."
+    },
+    {
+      "at": "80CED5",
+      "width": 2,
+      "target": "80D15A",
+      "use": "80CED4",
+      "meaning": "Process the attack pool.",
+      "bank": "80"
+    },
+    {
+      "at": "80CEEF",
+      "width": 2,
+      "target": "80D1C1",
+      "use": "80CEEE",
+      "meaning": "Run the pool that includes the Flame Stag body.",
+      "bank": "80"
+    },
+    {
+      "at": "80D167",
+      "width": 2,
+      "target": "80D1AA",
+      "use": "80D166",
+      "meaning": "Enter via coordinate snapshot.",
+      "bank": "80"
+    },
+    {
+      "at": "80D18B",
+      "width": 2,
+      "target": "80D1B4",
+      "use": "80D18A",
+      "meaning": "A negative header dispatches after the snapshot stores.",
+      "bank": "80"
+    },
+    {
+      "at": "04C460",
+      "width": 3,
+      "target": "00DB1C",
+      "use": "04C45F",
+      "meaning": "Probe for a free projectile. The allocator returns X16."
+    },
+    {
+      "at": "04C5B7",
+      "width": 3,
+      "target": "00DB1C",
+      "use": "04C5B6",
+      "meaning": "Probe once for the rising flame."
+    },
+    {
+      "at": "04C62F",
+      "width": 3,
+      "target": "00DB1C",
+      "use": "04C62E",
+      "meaning": "Look for an empty projectile record at the firing point."
+    },
+    {
+      "at": "04C686",
+      "width": 3,
+      "target": "00DB1C",
+      "use": "04C685",
+      "meaning": "Attempt the second projectile allocation, returning in X16."
+    },
+    {
+      "at": "04C6F5",
+      "width": 3,
+      "target": "00DB1C",
+      "use": "04C6F4",
+      "meaning": "Get a projectile slot with X16 on return."
+    },
+    {
+      "at": "07E99F",
+      "width": 2,
+      "target": "07ED47",
+      "use": "07E99E",
+      "meaning": "Use the common shot attribute setup.",
+      "bank": "07"
+    },
+    {
+      "at": "07EACC",
+      "width": 2,
+      "target": "07ED47",
+      "use": "07EACB",
+      "meaning": "Use the same shot attribute setup.",
+      "bank": "07"
+    },
+    {
+      "at": "07E8E8",
+      "width": 3,
+      "target": "00DB67",
+      "use": "07E8E7",
+      "meaning": "Clear immediately when the owner leaves the rush."
+    },
+    {
+      "at": "07E8EF",
+      "width": 3,
+      "target": "08D752",
+      "use": "07E8EE",
+      "meaning": "Attempt contact on every retained visit."
+    },
+    {
+      "at": "07E8F3",
+      "width": 3,
+      "target": "08C673",
+      "use": "07E8F2",
+      "meaning": "Advance script control."
+    },
+    {
+      "at": "07E8FD",
+      "width": 3,
+      "target": "00D859",
+      "use": "07E8FC",
+      "meaning": "Submit on even visits of the global counter."
+    },
+    {
+      "at": "07E981",
+      "width": 3,
+      "target": "08C9B8",
+      "use": "07E980",
+      "meaning": "Process pending changes for a surviving shot."
+    },
+    {
+      "at": "07EA1D",
+      "width": 3,
+      "target": "00D98D",
+      "use": "07EA1C",
+      "meaning": "Apply gravity before motion."
+    },
+    {
+      "at": "07EA21",
+      "width": 3,
+      "target": "08CD5E",
+      "use": "07EA20",
+      "meaning": "Resolve terrain."
+    },
+    {
+      "at": "07EA57",
+      "width": 3,
+      "target": "00D813",
+      "use": "07EA56",
+      "meaning": "Check the wider removal window."
+    },
+    {
+      "at": "07EA6B",
+      "width": 3,
+      "target": "00D9AF",
+      "use": "07EA6A",
+      "meaning": "Integrate velocity alone."
+    },
+    {
+      "at": "07EB68",
+      "width": 3,
+      "target": "00D9A0",
+      "use": "07EB67",
+      "meaning": "Add acceleration before motion."
+    },
+    {
+      "at": "07EBAB",
+      "width": 3,
+      "target": "08CD5E",
+      "use": "07EBAA",
+      "meaning": "Resolve terrain for the first time."
+    },
+    {
+      "at": "07EBAF",
+      "width": 3,
+      "target": "08CD5E",
+      "use": "07EBAE",
+      "meaning": "Resolve it again using the first pass's corrected position. The terrain service rebuilds the low status byte."
+    },
+    {
+      "at": "07EC57",
+      "width": 2,
+      "target": "07ED10",
+      "use": "07EC56",
+      "meaning": "Other actions jump to the shared release site, here with X16.",
+      "bank": "07"
+    },
+    {
+      "at": "07E870",
+      "width": 2,
+      "bank": "06",
+      "target": "06E104",
+      "use": "07E86F",
+      "meaning": "Bank $06 descriptor address loaded as a whole word and stored at +$20."
+    },
+    {
+      "at": "07E924",
+      "width": 2,
+      "bank": "06",
+      "target": "06E109",
+      "use": "07E923",
+      "meaning": "Bank $06 descriptor address loaded as a whole word and stored at +$20."
+    },
+    {
+      "at": "07EBFD",
+      "width": 2,
+      "bank": "06",
+      "target": "06E104",
+      "use": "07EBFC",
+      "meaning": "Bank $06 descriptor address loaded as a whole word and stored at +$20."
+    },
+    {
+      "at": "07E9FA",
+      "width": 2,
+      "bank": "06",
+      "target": "06E10E",
+      "use": "07E9F9",
+      "meaning": "Bank $06 descriptor address loaded as a whole word and stored at +$20."
+    },
+    {
+      "at": "07EB45",
+      "width": 2,
+      "bank": "06",
+      "target": "06E118",
+      "use": "07EB44",
+      "meaning": "Bank $06 descriptor address loaded as a whole word and stored at +$20."
+    }
+  ],
+  "gaps": [
+    "Static control flow for the five role values produced by the body. The low-nibble mask accepts other offsets without a bounds check. No meaning is assigned to them.",
+    "The normal scheduler order is visible in code. Exact managed entity scheduling, parity under slot pressure and the gameplay outcome of a contact call were not measured. Calls describe attempts, with target availability and contact tests still applicable.",
+    "The parent writes integer coordinates only. The lifetime of fractional residue and reuse of a stale owner index were not tested. No runtime fight, visual or sound output was examined."
+  ]
+}

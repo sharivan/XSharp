@@ -1,0 +1,1297 @@
+{
+  "id": "x2-pool-f90d-14",
+  "game": "X2",
+  "title": "Charged selection $0A and the five-way shot in pool $F90D",
+  "summary": "X2 USA SHA-1 637079014421563283CDED6AEAA0604597B2E33C. Player request $04 with selection $0A reads ID $14 from $06AF71. The first occupied weapon slot starts with parameter zero. Its tenth ordinary waiting advance publishes the split marker, observed on visit eleven. Up to four new slots take parameters 4, 3, 2, 1 in that order. A shortage leaves the successful prefix intact and consumes the split. With uninterrupted flight, the central and outer shots change course on motion update 29 and the inner pair on update 30. These are per-slot update counts. The player stores a primary-shot count separately from the count of initialized members. This distinction matters if the primary retires before the children.",
+  "sources": [
+    "docs/parity/native-dispatch/x2.md",
+    "docs/parity/native-code/x2/x2-weapon-slots.md",
+    "docs/parity/native-code/x2/x2-service-01892b.md",
+    "docs/parity/native-code/x2/x2-service-08c9b8.md",
+    "docs/parity/native-code/x2/x2-service-00d98d.md",
+    "docs/parity/native-code/x2/x2-service-08c690.md",
+    "XSharp.Tests/X2WeaponLaunchTests.cs"
+  ],
+  "blocks": [
+    {
+      "at": "008036",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "Data bank at startup.",
+      "notes": {
+        "008036": "Force both widths to eight before pushing the bank byte.",
+        "00803B": "Set DBR to $06 for ordinary absolute reads."
+      }
+    },
+    {
+      "at": "80CEA4",
+      "count": 8,
+      "m": 8,
+      "x": 8,
+      "role": "One schedule of the player and weapon passes.",
+      "notes": {
+        "80CEA4": "Player update precedes this weapon scan.",
+        "80CEAE": "Skip this group when $1F35 is set. A later scan is also present at $80CEF6.",
+        "80CEB3": "Zero selects ordinary simulation.",
+        "80CEB5": "Nonzero selects the restricted scan."
+      }
+    },
+    {
+      "at": "80CEBA",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Ordinary scan request.",
+      "notes": {
+        "80CEBA": "Call within program bank $80."
+      }
+    },
+    {
+      "at": "80D0A0",
+      "count": 16,
+      "m": 8,
+      "x": 8,
+      "role": "Visit nine weapon records in ascending address order.",
+      "notes": {
+        "80D0A5": "Direct page is the current record. Both widths become byte on each visit.",
+        "80D0AC": "An occupied slot gets the position snapshot and controller.",
+        "80D0B2": "Read $1F25 again after each call. A change can alter the remainder of the scan.",
+        "80D0B7": "A child allocated above its parent can be reached later in this same ordinary pass. Earlier slots wait.",
+        "80D0BA": "Exclusive limit $1318, final slot $12D8."
+      }
+    },
+    {
+      "at": "80D0C2",
+      "count": 9,
+      "m": 8,
+      "x": 8,
+      "role": "Restricted scan.",
+      "notes": {
+        "80D0CE": "Only a negative status still dispatches the controller.",
+        "80D0D0": "Skip position snapshot on this path."
+      }
+    },
+    {
+      "at": "80D0D5",
+      "count": 12,
+      "m": 8,
+      "x": 8,
+      "role": "Refresh a previously submitted slot while restricted.",
+      "notes": {
+        "80D0D7": "A positive-status shot with a clear display sign receives no refresh here.",
+        "80D0E0": "Resume ordinary stepping if restriction clears."
+      }
+    },
+    {
+      "at": "80D0F0",
+      "count": 12,
+      "m": 8,
+      "x": 8,
+      "role": "Snapshot coordinates and dispatch the table-local ID.",
+      "notes": {
+        "80D0F4": "Keep old integer X.",
+        "80D0F8": "Keep old integer Y.",
+        "80D0FE": "Clear only bit 7, preserving the low visibility bit tested by the falling shot.",
+        "80D104": "A8 and X8. Twice $14 selects $80F935 in the program bank."
+      }
+    },
+    {
+      "at": "80F9BD",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "ID $14 long-call bridge.",
+      "notes": {
+        "80F9BD": "Call the controller with the selected record in direct page.",
+        "80F9C1": "Return to the bank 80 caller after the long return."
+      }
+    },
+    {
+      "at": "089428",
+      "count": 5,
+      "m": 8,
+      "x": 8,
+      "role": "Player direct page binding.",
+      "notes": {
+        "08942A": "Force A8 and X8 before player logic.",
+        "08942F": "Load DP = $09D8. Thus player +$35 and +$7D alias $0A0D and $0A55."
+      }
+    },
+    {
+      "at": "0897CC",
+      "count": 7,
+      "m": 8,
+      "x": 8,
+      "role": "A player-state call to the launch gate.",
+      "notes": {
+        "0897CE": "A pending request bypasses the edge test.",
+        "0897D2": "Otherwise require the shot edge.",
+        "0897D8": "The immediate $09 is a pose input. The weapon selector is +$33."
+      }
+    },
+    {
+      "at": "08B6E2",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Early rejection.",
+      "notes": {
+        "08B6E4": "Consume pending shot request and return with 8-bit indexes."
+      }
+    },
+    {
+      "at": "08B6E7",
+      "count": 21,
+      "m": 8,
+      "x": 8,
+      "role": "Admission before the candidate has been chosen.",
+      "notes": {
+        "08B6EE": "Reject at or above the simultaneous limit.",
+        "08B6F3": "A pending publication blocks this launch.",
+        "08B70D": "Selection $0A reaches this extra veto even when +$35 is zero.",
+        "08B711": "The allocator returns A8 and X16. Both failure and success keep X wide."
+      }
+    },
+    {
+      "at": "08B715",
+      "count": 60,
+      "m": 8,
+      "x": 16,
+      "role": "Check the request, publish a primary, and cache its pose.",
+      "notes": {
+        "08B715": "Allocation failure jumps straight to the cleanup SEP.",
+        "08B717": "Y becomes the candidate while X indexes the actor rows. TYX restores the candidate on the selected path.",
+        "08B71A": "Zero rejects.",
+        "08B71D": "For actor $14 this records $15.",
+        "08B720": "The helper preserves the selected word X by PHX, SEP #$10 and REP #$10 before PLX at $08C51E.",
+        "08B733": "A nonzero +$3D skips occupation even here.",
+        "08B735": "Count one primary in player +$35.",
+        "08B737": "Claim the candidate.",
+        "08B74D": "Selection $0A skips the exceptional $0C parameter override.",
+        "08B75B": "The new primary receives parameter zero.",
+        "08B764": "For $15 the byte at $06AFF0 equals one, allowing the pose path.",
+        "08B77D": "The bank-local veneer calls the status-preserving setter. X is saved around the call.",
+        "08B78A": "Cache an even pose offset on the weapon.",
+        "08B795": "Restore byte indexes and clear the request."
+      }
+    },
+    {
+      "at": "08B837",
+      "count": 16,
+      "m": 8,
+      "x": 16,
+      "role": "Charged admission with a free record.",
+      "notes": {
+        "08B84B": "Selection $0A with request $04 requires zero primary count.",
+        "08B84F": "Also require zero at the player alias for $0A55.",
+        "08B853": "Return zero with X16."
+      }
+    },
+    {
+      "at": "08B856",
+      "count": 24,
+      "m": 8,
+      "x": 16,
+      "role": "Prepare the candidate before any special-energy check.",
+      "notes": {
+        "08B862": "Retain candidate in Y.",
+        "08B86A": "Write provisional code before the charged-row lookup.",
+        "08B87E": "Clear candidate +$12 using Y.",
+        "08B883": "Special selections go to the cost path."
+      }
+    },
+    {
+      "at": "08B888",
+      "count": 19,
+      "m": 8,
+      "x": 16,
+      "role": "Check base energy.",
+      "notes": {
+        "08B88A": "Word index includes +$34, assumed zero for selection $0A.",
+        "08B88C": "Bank $06 at $AF32 gives base $0080 before any discount.",
+        "08B8A6": "No usable whole energy unit returns zero.",
+        "08B8AE": "$0A bypasses the separate $12 test."
+      }
+    },
+    {
+      "at": "08B8BA",
+      "count": 43,
+      "m": 16,
+      "x": 16,
+      "role": "Follow the charged row through the two debits.",
+      "notes": {
+        "08B8C6": "Commit clamped base debit.",
+        "08B8D4": "Request four takes the additional debit.",
+        "08B8D6": "Extra $0180 at $06AF48, halved if $1FD0 bit zero is set.",
+        "08B8FF": "Use row displacement eleven.",
+        "08B90C": "Bank $06, $AF61 + ($0A / 2) + $0B = $AF71. The normal entry at $AF66 is $0B, the charged entry is $14.",
+        "08B913": "The mapped ID reaches the ordinary publication path."
+      }
+    },
+    {
+      "at": "08B923",
+      "count": 6,
+      "m": 8,
+      "x": 16,
+      "role": "Publish the selected shot ID.",
+      "notes": {
+        "08B923": "Store $14 in candidate +$0A.",
+        "08B926": "X still indexes the charged row at $10. This store therefore clears $0022 on this path.",
+        "08B92C": "Restore X from the candidate Y only after reloading the ID.",
+        "08B92F": "A8 X16 at return."
+      }
+    },
+    {
+      "at": "01A540",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Main mode dispatch.",
+      "notes": {
+        "01A540": "The bridge inherits A8 X8. Use the mode byte directly, without another shift.",
+        "01A542": "Six local words. Modes four and six alias exactly."
+      }
+    },
+    {
+      "at": "01A551",
+      "count": 46,
+      "m": 8,
+      "x": 8,
+      "role": "Initialize a primary or a new member.",
+      "notes": {
+        "01A553": "Set main mode two. The initial zero substate is inherited from the free record.",
+        "01A55B": "Reset the secondary end sequence.",
+        "01A561": "Choose queue zero.",
+        "01A565": "Nonzero parameter keeps the attribute copied by the parent.",
+        "01A56E": "Primary inherits player bits 4 to 6, plus six.",
+        "01A574": "Mask the high byte before forming the velocity offset.",
+        "01A57A": "DBR $06. Two signed 8.8 words per member. The X rate is not mirrored by player facing.",
+        "01A587": "Halve that byte offset for the two acceleration bytes.",
+        "01A58F": "Install initial descriptor.",
+        "01A594": "Store a bank-local word. The later $08C9B8 call selects DBR $05 for this indirection.",
+        "01A59C": "Count each initialized member, including the primary. Allocation alone does not increment this.",
+        "01A5A7": "Children skip the split wait and enter rising motion on their next visit.",
+        "01A5AB": "Install selector one. The setter saves P and DBR and returns with A8 X8.",
+        "01A5AF": "Go directly to the shared display tail without a motion update."
+      }
+    },
+    {
+      "at": "01A5B1",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "Anchor the primary and install its waiting control record.",
+      "notes": {
+        "01A5B1": "Use the cached pose and current player coordinates. The helper returns A8 X8.",
+        "01A5B7": "Start selector zero. There is no advance on initialization.",
+        "01A5BB": "Consume pending resource control. $08C9B6 or $08CA59 restores saved status, with bank $06 restored after the working path."
+      }
+    },
+    {
+      "at": "01A5BF",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Shared initialization exit.",
+      "notes": {
+        "01A5BF": "Tail return via the visibility test to the bridge RTS."
+      }
+    },
+    {
+      "at": "01A5C3",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Main mode two.",
+      "notes": {
+        "01A5C5": "Local subroutine table indexed by even +$02. Each case returns A8 X8 by RTS.",
+        "01A5C8": "Refresh display after the subroutine, even on a newly requested retirement."
+      }
+    },
+    {
+      "at": "01A5D2",
+      "count": 28,
+      "m": 8,
+      "x": 8,
+      "role": "Wait and split once.",
+      "notes": {
+        "01A5D4": "Test the old sign before advancing. Selector zero first publishes a negative marker after ten advances.",
+        "01A5D8": "Commit the rising substate before requesting any free record.",
+        "01A5DC": "Replace the waiting record with selector one.",
+        "01A5E0": "Keep both indexes wide for the allocation loop.",
+        "01A5E5": "Each request restarts at the lowest address. The allocator preserves Y.",
+        "01A5E9": "On first failure break immediately. There is no rollback, retry or reservation for the remaining members.",
+        "01A5EB": "Occupy one record.",
+        "01A5F0": "Use the same table-local ID.",
+        "01A5F4": "Y supplies 4, 3, 2, 1 in order. One available slot therefore emits only the negative outer X rate.",
+        "01A5F9": "Copy attributes.",
+        "01A600": "Copy integer X only.",
+        "01A605": "Copy integer Y only.",
+        "01A60D": "Restore X8 after exhaustion or failure.",
+        "01A60F": "Advance once, including on the split visit. No motion yet."
+      }
+    },
+    {
+      "at": "01A614",
+      "count": 13,
+      "m": 8,
+      "x": 8,
+      "role": "Rising integration and change of course.",
+      "notes": {
+        "01A618": "Acceleration precedes position integration. The helper restores P.",
+        "01A61E": "Take the transition only after the updated upward word becomes negative. Zero would continue.",
+        "01A622": "Commit falling after the final horizontal step.",
+        "01A626": "Vertical decrement becomes 96 subpixels per motion update squared.",
+        "01A62A": "Both horizontal rate bytes are now zero.",
+        "01A62E": "Start selector two. The falling handler has no control advance."
+      }
+    },
+    {
+      "at": "01A633",
+      "count": 10,
+      "m": 8,
+      "x": 8,
+      "role": "Camera and previous visibility gate.",
+      "notes": {
+        "01A638": "Compare camera Y minus integer shot Y. SEP preserves the N flag.",
+        "01A63C": "N clear keeps moving, including equality.",
+        "01A640": "N set still moves if any display bits survived the wrapper clear.",
+        "01A644": "Otherwise request retirement without integrating. The caller still performs its display tail."
+      }
+    },
+    {
+      "at": "01A647",
+      "count": 6,
+      "m": 8,
+      "x": 8,
+      "role": "Falling integration and partial speed limit.",
+      "notes": {
+        "01A647": "Integrate the full new velocity first.",
+        "01A64F": "Skip the write if the byte subtraction $F8 minus +$1D has its sign set.",
+        "01A651": "Only the high byte is limited. The low fraction is retained."
+      }
+    },
+    {
+      "at": "01A654",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Normalize modes four and six.",
+      "notes": {
+        "01A656": "Set mode eight and fall through in the same invocation."
+      }
+    },
+    {
+      "at": "01A658",
+      "count": 6,
+      "m": 8,
+      "x": 8,
+      "role": "End sequence dispatch.",
+      "notes": {
+        "01A65C": "Toggle bit zero before the subroutine. Its first case clears the byte again.",
+        "01A660": "Even +$37 selects the start or wait routine.",
+        "01A663": "Return through the same visibility service."
+      }
+    },
+    {
+      "at": "01A66B",
+      "count": 12,
+      "m": 8,
+      "x": 8,
+      "role": "Start the end sequence once.",
+      "notes": {
+        "01A66D": "Select wait for later visits.",
+        "01A673": "Issue one command. Status is restored at $008564 before PLY, PLX and RTL.",
+        "01A67C": "Switch to the second descriptor.",
+        "01A682": "Install selector three. Its first marked record is reached after 16 advances."
+      }
+    },
+    {
+      "at": "01A687",
+      "count": 7,
+      "m": 8,
+      "x": 8,
+      "role": "Observe the previous end marker.",
+      "notes": {
+        "01A689": "The seventeenth ordinary wait visit sees the sign already set.",
+        "01A68F": "Write $0A both to mode and to the toggled byte.",
+        "01A691": "Advance even on this terminal visit. Release occurs on the following dispatch."
+      }
+    },
+    {
+      "at": "01A696",
+      "count": 5,
+      "m": 8,
+      "x": 8,
+      "role": "Release one member.",
+      "notes": {
+        "01A698": "Skip the primary counter for children.",
+        "01A69A": "Only parameter zero undoes the player launch increment.",
+        "01A69D": "Every member decrements the separate initialization count.",
+        "01A6A0": "Tail call the slot clear routine, bypassing display."
+      }
+    },
+    {
+      "at": "00DB02",
+      "count": 13,
+      "m": 8,
+      "x": 16,
+      "role": "First-free weapon allocator shown from the split call.",
+      "notes": {
+        "00DB02": "Force both widths to word, also when entered from the player with byte indexes.",
+        "00DB07": "Read status and mode as one word. Both must be clear.",
+        "00DB0A": "A free slot branches to the shared success return.",
+        "00DB12": "Scan nine slots with stride $40.",
+        "00DB19": "Failure returns A8 equal to one, Z clear and X16."
+      }
+    },
+    {
+      "at": "00DAFF",
+      "count": 2,
+      "m": 16,
+      "x": 16,
+      "role": "Allocation success.",
+      "notes": {
+        "00DAFF": "SEP sets Z and narrows A, leaving X16 pointing to the slot."
+      }
+    },
+    {
+      "at": "00DB67",
+      "count": 7,
+      "m": 8,
+      "x": 8,
+      "role": "Release for reuse.",
+      "notes": {
+        "00DB69": "Clear status and mode together.",
+        "00DB6B": "Reset the two substate bytes.",
+        "00DB6D": "Clear display and marker. Coordinate fractions remain untouched.",
+        "00DB71": "Return A8 X8 to the bridge."
+      }
+    },
+    {
+      "at": "01892B",
+      "count": 24,
+      "m": 8,
+      "x": 8,
+      "role": "Primary launch coordinates.",
+      "notes": {
+        "01892D": "Cached even pose offset selects a byte pair in bank $06.",
+        "018941": "Sign extend the vertical offset.",
+        "018949": "Word BIT takes V from attribute byte +$11 bit six.",
+        "018955": "Add the facing-adjusted offset to player X.",
+        "01895E": "Write player Y plus the signed adjustment.",
+        "018960": "A returns to byte. X stays byte throughout."
+      }
+    },
+    {
+      "at": "08C673",
+      "count": 16,
+      "m": 8,
+      "x": 8,
+      "role": "Advance the current control record.",
+      "notes": {
+        "08C679": "Unexpired duration takes the common restore path.",
+        "08C683": "Visit the next three-byte record.",
+        "08C688": "An unmarked old record enters the shared store with A16 X8. The setter reaches that store with A16 X16.",
+        "08C68C": "A marked record instead resolves a relative displacement."
+      }
+    },
+    {
+      "at": "08C690",
+      "count": 38,
+      "m": 8,
+      "x": 8,
+      "role": "Control setter and shared restore, showing widths along the setter route.",
+      "notes": {
+        "08C6A5": "Three-byte directory stride. Family $87 selects $2FA195.",
+        "08C6AD": "Fetch bank separately.",
+        "08C6BD": "Offset word indexed by twice the selector, relative to the family base.",
+        "08C6C3": "Both routes now use byte widths.",
+        "08C6C7": "Publish dwell count.",
+        "08C6CD": "Publish the byte whose sign the shot tests.",
+        "08C6D9": "Restore saved P after restoring DBR. Shot calls return A8 X8."
+      }
+    },
+    {
+      "at": "08C6DA",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Control return.",
+      "notes": {
+        "08C6DA": "Both the advance and setter return at the original widths."
+      }
+    },
+    {
+      "at": "00D919",
+      "count": 17,
+      "m": 8,
+      "x": 8,
+      "role": "Update both rates.",
+      "notes": {
+        "00D91F": "Mask the vertical decrement to a byte.",
+        "00D928": "Store previous upward rate minus the decrement.",
+        "00D936": "Subtract the horizontal decrement, zero for all five entries.",
+        "00D938": "Carry the saved status into the shared integrator."
+      }
+    },
+    {
+      "at": "00D9B0",
+      "count": 25,
+      "m": 16,
+      "x": 8,
+      "role": "Integrate in subpixels.",
+      "notes": {
+        "00D9B6": "Add horizontal rate to the fraction and low position byte.",
+        "00D9C3": "Include sign and carry in the high byte.",
+        "00D9CC": "Subtract upward rate from the low Y pair.",
+        "00D9DF": "Apply signed borrow to the high Y byte.",
+        "00D9E1": "Restore widths saved at $00D919."
+      }
+    },
+    {
+      "at": "00D9E2",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Motion return.",
+      "notes": {
+        "00D9E2": "A8 X8 on both calls from this controller."
+      }
+    },
+    {
+      "at": "00D859",
+      "count": 18,
+      "m": 8,
+      "x": 8,
+      "role": "Visibility rejection.",
+      "notes": {
+        "00D865": "Ordinary relative X in [-32,288) passes.",
+        "00D874": "Ordinary relative Y in [-16,240) passes.",
+        "00D87B": "Set display byte to zero without freeing the record."
+      }
+    },
+    {
+      "at": "00D87E",
+      "count": 8,
+      "m": 16,
+      "x": 8,
+      "role": "Visibility success.",
+      "notes": {
+        "00D882": "Write $81. The next ordinary wrapper clears only its high bit.",
+        "00D88C": "This controller initialized +$12 to zero."
+      }
+    },
+    {
+      "at": "00D8B0",
+      "count": 11,
+      "m": 8,
+      "x": 8,
+      "role": "Queue zero return.",
+      "notes": {
+        "00D8B5": "Queue capacity 32. The visibility mark was set before this limit.",
+        "00D8BC": "Append the slot address.",
+        "00D8C4": "Both outcomes return with A8 X8."
+      }
+    },
+    {
+      "at": "08BBD0",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Early exit of the player charge gate.",
+      "notes": {
+        "08BBD0": "A nonzero +$7D reaches this RTS."
+      }
+    },
+    {
+      "at": "08BBD7",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Charge veto.",
+      "notes": {
+        "08BBD9": "The player reads the same byte as the shot initialization count. A nonzero value skips the charge dispatch."
+      }
+    },
+    {
+      "at": "08DB11",
+      "count": 9,
+      "m": 8,
+      "x": 16,
+      "role": "Shared contact path writing mode eight.",
+      "notes": {
+        "08DB13": "X is a word shot address. This writer requests mode eight directly.",
+        "08DB23": "ID $14 would take this increment."
+      }
+    },
+    {
+      "at": "08DB2F",
+      "count": 2,
+      "m": 8,
+      "x": 16,
+      "role": "Shared contact path writing mode six.",
+      "notes": {
+        "08DB31": "This request would enter the alias at $01A654."
+      }
+    },
+    {
+      "at": "08DB80",
+      "count": 9,
+      "m": 8,
+      "x": 16,
+      "role": "Shared contact path writing mode four.",
+      "notes": {
+        "08DB82": "This writer also clears the flight substate.",
+        "08DB93": "Neither exclusion names ID $14."
+      }
+    }
+  ],
+  "fields": [
+    {
+      "base": "Weapon DP",
+      "offset": "+$00",
+      "size": 1,
+      "meaning": "Occupied byte checked by the scan. Allocation tests the combined status and mode word.",
+      "refs": [
+        "80D0A8",
+        "00DB07",
+        "01A5EB",
+        "00DB69"
+      ]
+    },
+    {
+      "base": "Weapon DP",
+      "offset": "+$01",
+      "size": 1,
+      "meaning": "Even mode offset. Zero initializes, two runs flight, four and six enter eight, eight handles the end sequence and ten frees the slot.",
+      "refs": [
+        "01A540",
+        "01A553",
+        "01A644",
+        "01A656",
+        "01A68D"
+      ]
+    },
+    {
+      "base": "Weapon DP",
+      "offset": "+$02",
+      "size": 1,
+      "meaning": "Flight offset zero waits for the split, two rises and four falls. Cleared in the release helper.",
+      "refs": [
+        "01A5A7",
+        "01A5C3",
+        "01A5D8",
+        "01A622",
+        "00DB6B"
+      ]
+    },
+    {
+      "base": "Weapon DP",
+      "offset": "+$04",
+      "size": 3,
+      "meaning": "X coordinate with low fractional byte and integer at +$05. Integer words alone are copied on split.",
+      "refs": [
+        "018955",
+        "01A5FE",
+        "01A600",
+        "00D9B6",
+        "00D9C3"
+      ]
+    },
+    {
+      "base": "Weapon DP",
+      "offset": "+$07",
+      "size": 3,
+      "meaning": "Y coordinate with low fractional byte and integer at +$08. Positive upward rate decreases Y.",
+      "refs": [
+        "01895E",
+        "01A603",
+        "01A605",
+        "00D9CC",
+        "00D9DF"
+      ]
+    },
+    {
+      "base": "Weapon DP",
+      "offset": "+$0A",
+      "size": 1,
+      "meaning": "ID $14 shared by all members in the local $F90D table.",
+      "refs": [
+        "08B923",
+        "80D100",
+        "01A5F0"
+      ]
+    },
+    {
+      "base": "Weapon DP",
+      "offset": "+$0B",
+      "size": 1,
+      "meaning": "Primary zero or children 4 through 1. Indexes both motion tables without range checks.",
+      "refs": [
+        "08B75B",
+        "01A572",
+        "01A5F4",
+        "01A696"
+      ]
+    },
+    {
+      "base": "Weapon DP",
+      "offset": "+$0E",
+      "size": 1,
+      "meaning": "Visibility byte. $81 becomes one after the wrapper mask. Falling consults it before the new visibility test.",
+      "refs": [
+        "80D0FE",
+        "01A63E",
+        "00D87B",
+        "00D882"
+      ]
+    },
+    {
+      "base": "Weapon DP",
+      "offset": "+$0F",
+      "size": 1,
+      "meaning": "Bit seven marks a control transition. The shot tests before calling the advance routine.",
+      "refs": [
+        "01A5D2",
+        "01A687",
+        "08C6CD"
+      ]
+    },
+    {
+      "base": "Weapon DP",
+      "offset": "+$11",
+      "size": 1,
+      "meaning": "Attribute copied on split. Bit six supplies facing for the primary anchor only.",
+      "refs": [
+        "01A56E",
+        "01A5F7",
+        "01A5F9",
+        "018949"
+      ]
+    },
+    {
+      "base": "Weapon DP",
+      "offset": "+$12",
+      "size": 1,
+      "meaning": "Queue offset zero on initialization.",
+      "refs": [
+        "01A561",
+        "00D886"
+      ]
+    },
+    {
+      "base": "Weapon DP",
+      "offset": "+$13",
+      "size": 1,
+      "meaning": "Control dwell in actual advances. Selector zero reaches the first marked record after ten advances. Selector three takes sixteen.",
+      "refs": [
+        "08C6C7",
+        "08C677"
+      ]
+    },
+    {
+      "base": "Weapon DP",
+      "offset": "+$14",
+      "size": 2,
+      "meaning": "Bank-local cursor in bank $2F. Family base $D54D. Selectors zero to three start at $D555, $D569, $D57D and $D582.",
+      "refs": [
+        "08C6A9",
+        "08C6BD",
+        "08C6C1"
+      ]
+    },
+    {
+      "base": "Weapon DP",
+      "offset": "+$16",
+      "size": 1,
+      "meaning": "Control family $87.",
+      "refs": [
+        "01A59A",
+        "08C697"
+      ]
+    },
+    {
+      "base": "Weapon DP",
+      "offset": "+$1A",
+      "size": 2,
+      "meaning": "Signed horizontal velocity in 8.8 units. Initial subpixels per update by parameter 0 to 4 are 0, 400, -400, 787, -787. Final offsets before zeroing are 0, 12000, -12000, 22823 and -22823 subpixels.",
+      "refs": [
+        "01A57D",
+        "00D936",
+        "01A628",
+        "01A62A"
+      ]
+    },
+    {
+      "base": "Weapon DP",
+      "offset": "+$1C",
+      "size": 2,
+      "meaning": "Signed upward velocity in 8.8 units. Center, inner pair, outer pair start at 2304, 2269, 2165 subpixels per update. The first negative rates are -16, -71, -10. Net rises at that point are 32016, 31800, 30160 subpixels respectively.",
+      "refs": [
+        "01A582",
+        "00D928",
+        "01A61C",
+        "01A651"
+      ]
+    },
+    {
+      "base": "Weapon DP",
+      "offset": "+$1E",
+      "size": 2,
+      "meaning": "Two unsigned decrements, upward then horizontal. Initial vertical values are 80, 78, 78, 75, 75. Horizontal is zero. Falling replaces just the first byte with 96.",
+      "refs": [
+        "01A58A",
+        "01A626",
+        "00D91D",
+        "00D92B"
+      ]
+    },
+    {
+      "base": "Weapon DP",
+      "offset": "+$20",
+      "size": 2,
+      "meaning": "Local descriptor word $B9F1 during flight and $B9F5 during the end sequence. Its downstream interpretation is outside this review.",
+      "refs": [
+        "01A58F",
+        "01A67C"
+      ]
+    },
+    {
+      "base": "Weapon DP",
+      "offset": "+$30",
+      "size": 1,
+      "meaning": "End sequence toggles bit zero, then first case clears the byte or final marker sets it to $0A.",
+      "refs": [
+        "01A559",
+        "01A65C",
+        "01A66F",
+        "01A68F"
+      ]
+    },
+    {
+      "base": "Weapon DP",
+      "offset": "+$31",
+      "size": 2,
+      "meaning": "Local base $9FBE. $08C9DF reads a relative word in DBR $05 using twice the masked +$17.",
+      "refs": [
+        "01A594"
+      ]
+    },
+    {
+      "base": "Weapon DP",
+      "offset": "+$37",
+      "size": 1,
+      "meaning": "Independent end-sequence offset zero or two.",
+      "refs": [
+        "01A55B",
+        "01A65E",
+        "01A66D"
+      ]
+    },
+    {
+      "base": "Weapon DP",
+      "offset": "+$3C",
+      "size": 1,
+      "meaning": "Even pose offset for the integer launch anchor.",
+      "refs": [
+        "08B78A",
+        "01892B"
+      ]
+    },
+    {
+      "base": "Player DP $09D8",
+      "offset": "+$33",
+      "size": 1,
+      "meaning": "Even selection byte $0A gives ordinal five. +$34 must be zero for the word index used on this route.",
+      "refs": [
+        "08B749",
+        "08B88A",
+        "08B904"
+      ]
+    },
+    {
+      "base": "Player DP $09D8",
+      "offset": "+$59",
+      "size": 1,
+      "meaning": "Pending request. Four selects charged row after a positive base-energy test.",
+      "refs": [
+        "0897CC",
+        "08B8CC",
+        "08B797"
+      ]
+    },
+    {
+      "base": "WRAM",
+      "offset": "$0A0D",
+      "size": 1,
+      "meaning": "Player +$35. One primary purchase adds one. Only the primary release subtracts one.",
+      "refs": [
+        "08B6EA",
+        "08B735",
+        "08B84B",
+        "01A69A"
+      ]
+    },
+    {
+      "base": "WRAM",
+      "offset": "$0A55",
+      "size": 1,
+      "meaning": "Player +$7D. Every initialized member adds one. A surviving child can still veto a later selection $0A after the primary count returns to zero.",
+      "refs": [
+        "08B70D",
+        "08B84F",
+        "01A59C",
+        "01A69D",
+        "08BBD7"
+      ]
+    },
+    {
+      "base": "ROM bank $06",
+      "offset": "$B9F9",
+      "size": 20,
+      "meaning": "Five four-byte pairs of signed 8.8 velocities in parameter order.",
+      "refs": [
+        "01A57A",
+        "01A57F"
+      ]
+    },
+    {
+      "base": "ROM bank $06",
+      "offset": "$BA0D",
+      "size": 10,
+      "meaning": "Five two-byte acceleration records in the same order.",
+      "refs": [
+        "01A587"
+      ]
+    }
+  ],
+  "pointers": [
+    {
+      "at": "80F935",
+      "width": 2,
+      "bank": "80",
+      "target": "80F9BD",
+      "use": "80D104",
+      "meaning": "Bank 80 local table $F90D plus twice ID $14. This scan reads the two-byte word at offset $28."
+    },
+    {
+      "at": "80F9BE",
+      "width": 3,
+      "bank": "01",
+      "target": "01A540",
+      "use": "80F9BD",
+      "meaning": "Long address encoded in the assigned bridge."
+    },
+    {
+      "at": "01A545",
+      "width": 2,
+      "bank": "01",
+      "target": "01A551",
+      "use": "01A542",
+      "meaning": "Initialize. Bank 01 word selected at byte offset $00."
+    },
+    {
+      "at": "01A547",
+      "width": 2,
+      "bank": "01",
+      "target": "01A5C3",
+      "use": "01A542",
+      "meaning": "Flight. Bank 01 word selected at byte offset $02."
+    },
+    {
+      "at": "01A549",
+      "width": 2,
+      "bank": "01",
+      "target": "01A654",
+      "use": "01A542",
+      "meaning": "End alias four. Bank 01 word selected at byte offset $04."
+    },
+    {
+      "at": "01A54B",
+      "width": 2,
+      "bank": "01",
+      "target": "01A654",
+      "use": "01A542",
+      "meaning": "End alias six. Bank 01 word selected at byte offset $06."
+    },
+    {
+      "at": "01A54D",
+      "width": 2,
+      "bank": "01",
+      "target": "01A658",
+      "use": "01A542",
+      "meaning": "End sequence. Bank 01 word selected at byte offset $08."
+    },
+    {
+      "at": "01A54F",
+      "width": 2,
+      "bank": "01",
+      "target": "01A696",
+      "use": "01A542",
+      "meaning": "Retire. Bank 01 word selected at byte offset $0A."
+    },
+    {
+      "at": "01A5CC",
+      "width": 2,
+      "bank": "01",
+      "target": "01A5D2",
+      "use": "01A5C5",
+      "meaning": "Split wait. Bank 01 word selected at byte offset $00."
+    },
+    {
+      "at": "01A5CE",
+      "width": 2,
+      "bank": "01",
+      "target": "01A614",
+      "use": "01A5C5",
+      "meaning": "Rising. Bank 01 word selected at byte offset $02."
+    },
+    {
+      "at": "01A5D0",
+      "width": 2,
+      "bank": "01",
+      "target": "01A633",
+      "use": "01A5C5",
+      "meaning": "Falling. Bank 01 word selected at byte offset $04."
+    },
+    {
+      "at": "01A667",
+      "width": 2,
+      "bank": "01",
+      "target": "01A66B",
+      "use": "01A660",
+      "meaning": "Start end sequence. Bank 01 word selected at byte offset $00."
+    },
+    {
+      "at": "01A669",
+      "width": 2,
+      "bank": "01",
+      "target": "01A687",
+      "use": "01A660",
+      "meaning": "Wait for final marker. Bank 01 word selected at byte offset $02."
+    },
+    {
+      "at": "00D88F",
+      "width": 2,
+      "bank": "00",
+      "target": "00D8B0",
+      "use": "00D88C",
+      "meaning": "First local queue word selected by +$12 equal to zero."
+    },
+    {
+      "at": "2FA195",
+      "width": 3,
+      "bank": "2F",
+      "target": "2FD54D",
+      "use": "08C6A5",
+      "meaning": "Family $87 with three-byte stride. Bank is fetched separately at $08C6AD."
+    },
+    {
+      "at": "80CEA5",
+      "width": 3,
+      "bank": "08",
+      "target": "089428",
+      "use": "80CEA4",
+      "meaning": "Player update."
+    },
+    {
+      "at": "80CEB6",
+      "width": 2,
+      "bank": "80",
+      "target": "80D0C2",
+      "use": "80CEB5",
+      "meaning": "Restricted weapon pass."
+    },
+    {
+      "at": "80CEBB",
+      "width": 2,
+      "bank": "80",
+      "target": "80D0A0",
+      "use": "80CEBA",
+      "meaning": "Ordinary weapon pass."
+    },
+    {
+      "at": "80D0AD",
+      "width": 2,
+      "bank": "80",
+      "target": "80D0F0",
+      "use": "80D0AC",
+      "meaning": "Snapshot and dispatch."
+    },
+    {
+      "at": "80D0D1",
+      "width": 2,
+      "bank": "80",
+      "target": "80D0FA",
+      "use": "80D0D0",
+      "meaning": "Dispatch without snapshot."
+    },
+    {
+      "at": "0897D9",
+      "width": 2,
+      "bank": "08",
+      "target": "08B6E7",
+      "use": "0897D8",
+      "meaning": "Example launch caller."
+    },
+    {
+      "at": "08B712",
+      "width": 3,
+      "bank": "00",
+      "target": "00DB02",
+      "use": "08B711",
+      "meaning": "Player candidate search."
+    },
+    {
+      "at": "08B718",
+      "width": 2,
+      "bank": "08",
+      "target": "08B837",
+      "use": "08B717",
+      "meaning": "Common admission and code selection."
+    },
+    {
+      "at": "01A5B2",
+      "width": 3,
+      "bank": "01",
+      "target": "01892B",
+      "use": "01A5B1",
+      "meaning": "Pose anchor."
+    },
+    {
+      "at": "01A5BC",
+      "width": 3,
+      "bank": "08",
+      "target": "08C9B8",
+      "use": "01A5BB",
+      "meaning": "Consume pending control."
+    },
+    {
+      "at": "01A5E6",
+      "width": 3,
+      "bank": "00",
+      "target": "00DB02",
+      "use": "01A5E5",
+      "meaning": "Child search."
+    },
+    {
+      "at": "01A6A1",
+      "width": 3,
+      "bank": "00",
+      "target": "00DB67",
+      "use": "01A6A0",
+      "meaning": "Release."
+    },
+    {
+      "at": "01A5AC",
+      "width": 3,
+      "bank": "08",
+      "target": "08C690",
+      "use": "01A5AB",
+      "meaning": "Install a control selector."
+    },
+    {
+      "at": "01A5B8",
+      "width": 3,
+      "bank": "08",
+      "target": "08C690",
+      "use": "01A5B7",
+      "meaning": "Install a control selector."
+    },
+    {
+      "at": "01A5DD",
+      "width": 3,
+      "bank": "08",
+      "target": "08C690",
+      "use": "01A5DC",
+      "meaning": "Install a control selector."
+    },
+    {
+      "at": "01A62F",
+      "width": 3,
+      "bank": "08",
+      "target": "08C690",
+      "use": "01A62E",
+      "meaning": "Install a control selector."
+    },
+    {
+      "at": "01A683",
+      "width": 3,
+      "bank": "08",
+      "target": "08C690",
+      "use": "01A682",
+      "meaning": "Install a control selector."
+    },
+    {
+      "at": "01A610",
+      "width": 3,
+      "bank": "08",
+      "target": "08C673",
+      "use": "01A60F",
+      "meaning": "Advance one dwell."
+    },
+    {
+      "at": "01A615",
+      "width": 3,
+      "bank": "08",
+      "target": "08C673",
+      "use": "01A614",
+      "meaning": "Advance one dwell."
+    },
+    {
+      "at": "01A692",
+      "width": 3,
+      "bank": "08",
+      "target": "08C673",
+      "use": "01A691",
+      "meaning": "Advance one dwell."
+    },
+    {
+      "at": "01A619",
+      "width": 3,
+      "bank": "00",
+      "target": "00D919",
+      "use": "01A618",
+      "meaning": "Update rates and integrate."
+    },
+    {
+      "at": "01A648",
+      "width": 3,
+      "bank": "00",
+      "target": "00D919",
+      "use": "01A647",
+      "meaning": "Update rates and integrate."
+    },
+    {
+      "at": "01A5C0",
+      "width": 3,
+      "bank": "00",
+      "target": "00D859",
+      "use": "01A5BF",
+      "meaning": "Visibility tail and long return."
+    },
+    {
+      "at": "01A5C9",
+      "width": 3,
+      "bank": "00",
+      "target": "00D859",
+      "use": "01A5C8",
+      "meaning": "Visibility tail and long return."
+    },
+    {
+      "at": "01A664",
+      "width": 3,
+      "bank": "00",
+      "target": "00D859",
+      "use": "01A663",
+      "meaning": "Visibility tail and long return."
+    }
+  ],
+  "gaps": [
+    "Static controller review. The assignment has no stage-event type. Its ID is specific to the weapon table. No live timing, contact rates, visual identity, or host parity is inferred. Only a sample of player launch callers is shown.",
+    "The common contact writers show how modes $04, $06 and $08 can be requested. Which encounters select each writer for this ID is unresolved. Flight estimates exclude contacts, forced cleanup and skipped visits. They describe displacement relative to each slot and assume ordinary binary arithmetic. The spawn path copies integer coordinates only.",
+    "The data-bank assumption for absolute table reads is $06, established at $008036 and consistent with the helper returns. The relative resource list uses $05 instead. No resource contents were analyzed. The two counters can have other users, so the local increments and decrements do not establish exclusive ownership."
+  ]
+}

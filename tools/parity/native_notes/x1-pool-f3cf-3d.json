@@ -1,0 +1,1730 @@
+{
+  "id": "x1-pool-f3cf-3d",
+  "game": "X1",
+  "title": "Scene $23 and its four-location progress sequence",
+  "summary": "X1 USA v1.0 has no family 1 placement for $3D in the thirteen stage lists at $85:82C2. The scene sets $1F7A to $23 and runs its own full $1928 scan. Scene step zero requests a script with selector $8F and attempts one allocation. The sole exact LDA #$3D then STA $000A,X is at $80:A959, and the sole exact JSL to $80:A961 is the bridge at $80:F57C. The controller visits four integer locations as script progress advances from 7 to 11. Each location also waits for local marker changes. The last marker schedules release and still permits a final submission attempt. In an importer, preserve this as a runtime sequence. The separate type 3 event $3D in stage 7 at index 31 belongs to the object route that BaseEngine maps to BKElevator.",
+  "sources": [
+    "EnemyExtractor/RomImage.cs",
+    "MegaEDXCore/README.md",
+    "XSharp/Engine/BaseEngine.cs",
+    "XSharp/Engine/Entities/SnesObjectPoolController.cs",
+    "docs/levels/entity-proximity-activation.md"
+  ],
+  "blocks": [
+    {
+      "at": "80D293",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "Choose the regular or restricted scanner in the main update.",
+      "notes": {
+        "80D293": "Read the global pass selector.",
+        "80D296": "Zero chooses the full pass.",
+        "80D298": "A nonzero selector restricts updates to negative status slots.",
+        "80D29B": "Skip the full pass after the restricted call."
+      }
+    },
+    {
+      "at": "80D29D",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Invoke the full pass.",
+      "notes": {
+        "80D29D": "All nonzero activation bytes qualify."
+      }
+    },
+    {
+      "at": "80D35B",
+      "count": 19,
+      "m": 8,
+      "x": 8,
+      "role": "Scan the $1928 pool in ascending slot order.",
+      "notes": {
+        "80D35D": "Start with D at $1928. Each record occupies $20 bytes.",
+        "80D361": "Select byte A and indexes for each slot.",
+        "80D365": "Skip a zero status. This pass accepts either sign for every active slot.",
+        "80D369": "Clear bit 7 of the submission marker before running the controller.",
+        "80D36D": "Double local ID $3D to byte offset $7A.",
+        "80D36F": "JSR reads a word in program bank $80. The bridge returns to the stride calculation.",
+        "80D378": "Stop at $1D08 exclusive after 31 records."
+      }
+    },
+    {
+      "at": "80D380",
+      "count": 14,
+      "m": 8,
+      "x": 8,
+      "role": "Use the alternate scan when status bit 7 matters.",
+      "notes": {
+        "80D38A": "A zero status skips all work.",
+        "80D38C": "A positive status bypasses control logic. A negative status permits the update.",
+        "80D390": "Clear the old high marker bit only along the update path.",
+        "80D396": "Use the same program-bank word as the full scan.",
+        "80D399": "Skip the presentation-only path after the bridge returns."
+      }
+    },
+    {
+      "at": "80D39B",
+      "count": 10,
+      "m": 8,
+      "x": 8,
+      "role": "Handle positive status without advancing controller state.",
+      "notes": {
+        "80D39D": "Skip this record unless +$0E still has bit 7 set.",
+        "80D39F": "Recheck the camera window for an already marked record.",
+        "80D3A3": "Both active paths and empty records join the stride.",
+        "80D3AC": "Loop back to the next TCD while below the exclusive limit."
+      }
+    },
+    {
+      "at": "80F57C",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Call the controller through the selected bridge.",
+      "notes": {
+        "80F57C": "The JSL carries all three target bytes and leaves the current slot in D.",
+        "80F580": "Return from the local indexed call in either scanner."
+      }
+    },
+    {
+      "at": "80A64E",
+      "count": 9,
+      "m": 8,
+      "x": 8,
+      "role": "Run the surrounding scene with its own direct page.",
+      "notes": {
+        "80A651": "Set D=$0E68. This context has different fields from the $1928 pool.",
+        "80A652": "Increment the global tick before the scene phase.",
+        "80A657": "Select the scene phase in the program bank.",
+        "80A65C": "Leave when the scene completion byte is nonzero.",
+        "80A661": "Otherwise loop after the wait helper."
+      }
+    },
+    {
+      "at": "80A663",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Restore base direct page.",
+      "notes": {
+        "80A666": "Leave the scene with D cleared."
+      }
+    },
+    {
+      "at": "80A719",
+      "count": 17,
+      "m": 8,
+      "x": 8,
+      "role": "Process the scene step before scanning the small objects.",
+      "notes": {
+        "80A71E": "Preserve both camera words.",
+        "80A72B": "Scene +$02 is an even byte offset. The initial step chooses the allocation path.",
+        "80A734": "When $00A7 and $00A8 are zero, skip the phase change.",
+        "80A738": "The alternate branch chooses phase four.",
+        "80A742": "Both routes tail-jump to a helper that runs the full pool scan."
+      }
+    },
+    {
+      "at": "80A761",
+      "count": 5,
+      "m": 8,
+      "x": 8,
+      "role": "Start the progress producer before attempting allocation.",
+      "notes": {
+        "80A763": "Write scene step $16 before the reservation. A full pool does not leave the scene at the allocation step.",
+        "80A767": "Pass selector $8F to the shared script launcher.",
+        "80A76B": "Tail-jump to the slot request. The RTS at $80:A960 resumes at $80:A72E."
+      }
+    },
+    {
+      "at": "80A76E",
+      "count": 8,
+      "m": 8,
+      "x": 8,
+      "role": "Follow the independent scene step after the spawn attempt.",
+      "notes": {
+        "80A773": "At step $16 wait for progress 2 regardless of allocation success.",
+        "80A777": "Advance to step $18 without retrying the child."
+      }
+    },
+    {
+      "at": "80A808",
+      "count": 16,
+      "m": 8,
+      "x": 8,
+      "role": "Observe the same progress byte in a later scene step.",
+      "notes": {
+        "80A80D": "This step reacts only to progress nine, shared with the second location.",
+        "80A81F": "Decrease camera X by eight before the object scan.",
+        "80A827": "Advance only when X equals $0080."
+      }
+    },
+    {
+      "at": "80A931",
+      "count": 10,
+      "m": 8,
+      "x": 8,
+      "role": "Preserve the scene page around the full scan.",
+      "notes": {
+        "80A932": "Save scene D before the scanner reassigns it.",
+        "80A933": "The new slot can initialize during the very scene invocation that created it.",
+        "80A943": "Restore scene D.",
+        "80A944": "Restore the incoming flags."
+      }
+    },
+    {
+      "at": "80A945",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Return to the scene phase dispatcher.",
+      "notes": {
+        "80A945": "The prior jump to $A931 left the scene return on the stack."
+      }
+    },
+    {
+      "at": "80A946",
+      "count": 6,
+      "m": 8,
+      "x": 8,
+      "role": "Wait with direct page zero.",
+      "notes": {
+        "80A94B": "The surrounding loop calls this only while scene completion remains clear."
+      }
+    },
+    {
+      "at": "80E9EE",
+      "count": 21,
+      "m": 8,
+      "x": 8,
+      "role": "Preserve caller state and launch the script worker.",
+      "notes": {
+        "80E9F4": "Save selector $8F from the reviewed caller.",
+        "80EA0C": "Temporarily use direct page zero.",
+        "80EA12": "Load the local routine address $E6C7 as an immediate word.",
+        "80EA15": "Pass the worker to the scheduler.",
+        "80EA19": "Restore the caller widths for the index pulls."
+      }
+    },
+    {
+      "at": "80EA1A",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Restore the caller indexes.",
+      "notes": {
+        "80EA1A": "The caller at $80:A767 has byte indexes."
+      }
+    },
+    {
+      "at": "80E6C7",
+      "count": 28,
+      "m": 8,
+      "x": 8,
+      "role": "Initialize the progress counter and fetch commands.",
+      "notes": {
+        "80E6D6": "Mask the saved selector to six bits. $8F selects index $0F.",
+        "80E6DC": "Read the word at $84:C886 + $1E for this selector.",
+        "80E6E0": "Store the stream offset for the temporary bank-$84 fetch.",
+        "80E6EF": "Clear progress when starting this worker.",
+        "80E6FF": "Fetch a byte, incrementing Y.",
+        "80E704": "Ordinary bytes continue outside this listing. A high bit enters command handling."
+      }
+    },
+    {
+      "at": "80E994",
+      "count": 6,
+      "m": 8,
+      "x": 8,
+      "role": "Fetch through a temporary data bank.",
+      "notes": {
+        "80E997": "The first PLB takes $84 from the stack.",
+        "80E998": "Use the word at +$68 plus Y to read a byte.",
+        "80E99B": "The second PLB installs $86 again."
+      }
+    },
+    {
+      "at": "80E7C3",
+      "count": 6,
+      "m": 8,
+      "x": 8,
+      "role": "Select a command by its low nibble.",
+      "notes": {
+        "80E7C5": "Bit 6 set uses an alternate path outside the progress update.",
+        "80E7C9": "Double the low nibble for a program-bank word.",
+        "80E7CB": "Index $0A selects offset $14 and the progress increment."
+      }
+    },
+    {
+      "at": "80E98B",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Advance the shared progress byte.",
+      "notes": {
+        "80E98B": "Increment $1F3C exactly once per execution of this command.",
+        "80E98E": "Call the wait helper before fetching the next byte.",
+        "80E991": "Return to the stream loop."
+      }
+    },
+    {
+      "at": "8282D3",
+      "count": 13,
+      "m": 8,
+      "x": 8,
+      "role": "Test all 31 slots for a free first word.",
+      "notes": {
+        "8282D5": "Start at the same $1928 base as the two scanners.",
+        "8282D8": "Test +$00 and +$01 together with a word load.",
+        "8282DB": "Zero branches to success with M16 X16.",
+        "8282E3": "Advance by $20 until the exclusive $1D08 bound.",
+        "8282EA": "On exhaustion A=1, Z clear. X is still wide."
+      }
+    },
+    {
+      "at": "82833B",
+      "count": 2,
+      "m": 16,
+      "x": 16,
+      "role": "Return the free index in X.",
+      "notes": {
+        "82833B": "Set M and Z, keeping X sixteen bits wide."
+      }
+    },
+    {
+      "at": "80A950",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Request one runtime record from the small-object pool.",
+      "notes": {
+        "80A950": "The local caller tail-jumps here. The long allocator returns M8 X16 with Z set on success."
+      }
+    },
+    {
+      "at": "80A954",
+      "count": 6,
+      "m": 8,
+      "x": 16,
+      "role": "Create positive-status ID $3D if a slot is free.",
+      "notes": {
+        "80A954": "Failure skips every child write and returns. This helper contains no retry.",
+        "80A956": "Raise the low byte of a free word from zero to one. The restricted scanner will not run this positive status.",
+        "80A95B": "Write only the local ID after activation. There is no parameter, link, position or step initialization here.",
+        "80A95E": "Restore byte indexes on both exits."
+      }
+    },
+    {
+      "at": "80A961",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Dispatch by the primary phase.",
+      "notes": {
+        "80A961": "Index with +$01 as a byte offset. No bounds check is present.",
+        "80A963": "Three program-bank words precede the first handler."
+      }
+    },
+    {
+      "at": "80A96C",
+      "count": 10,
+      "m": 8,
+      "x": 8,
+      "role": "Seed the record and defer its first condition check.",
+      "notes": {
+        "80A96E": "Switch to the running phase for the next eligible update.",
+        "80A970": "Read two long-addressed runtime bytes at index $9C.",
+        "80A97C": "Use submission offset zero.",
+        "80A980": "Set the script family byte to $A9.",
+        "80A982": "Return without submitting. A later idle update also branches here."
+      }
+    },
+    {
+      "at": "80A983",
+      "count": 5,
+      "m": 8,
+      "x": 8,
+      "role": "Process the current step before testing whether to submit.",
+      "notes": {
+        "80A985": "Use +$02 as a byte index in the five-word program-bank table.",
+        "80A988": "Reread the possibly changed step after the handler returns.",
+        "80A98A": "Step zero returns through the earlier RTL.",
+        "80A98C": "Nonzero submits on this same visit, even if phase $04 was just scheduled."
+      }
+    },
+    {
+      "at": "80A99A",
+      "count": 16,
+      "m": 8,
+      "x": 8,
+      "role": "Enable the first location only at progress seven.",
+      "notes": {
+        "80A99F": "Equality is required. A higher counter value also keeps this step idle.",
+        "80A9A3": "Choose step $02 without explicitly clearing +$03.",
+        "80A9AA": "Set integer X to 328.",
+        "80A9AF": "Set integer Y to 42.",
+        "80A9B5": "Issue one driver request before selector zero.",
+        "80A9BB": "Initialize the script without ticking it on this first activation."
+      }
+    },
+    {
+      "at": "80A9C0",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Location 1 dispatches by nested step.",
+      "notes": {
+        "80A9C0": "Load the byte index in +$03.",
+        "80A9C2": "Select one of three local words. The selected RTS returns to the outer step dispatcher."
+      }
+    },
+    {
+      "at": "80A9CB",
+      "count": 7,
+      "m": 8,
+      "x": 8,
+      "role": "Location 1 checks marker bit 7 before bit 6.",
+      "notes": {
+        "80A9CB": "BIT copies marker bits 7 and 6 to N and V.",
+        "80A9CD": "A clear bit 7 preserves V for the request check.",
+        "80A9D1": "Set nested step 2 immediately when bit 7 is set, even if both bits are set.",
+        "80A9D5": "Install selector 1 and return without a tick on this visit."
+      }
+    },
+    {
+      "at": "80A9DA",
+      "count": 7,
+      "m": 8,
+      "x": 8,
+      "role": "Location 1 checks whether two requests are due.",
+      "notes": {
+        "80A9DA": "A clear bit 6 skips both requests and still advances the script.",
+        "80A9DE": "The requests have no local once-only latch. This path can run again while the marker persists.",
+        "80A9E8": "Advance the script after the optional pair."
+      }
+    },
+    {
+      "at": "80A9ED",
+      "count": 9,
+      "m": 8,
+      "x": 8,
+      "role": "Location 1 waits for progress 8.",
+      "notes": {
+        "80A9F2": "An unequal value still ticks the current script without advancing the substep.",
+        "80A9F6": "Set nested step 4.",
+        "80A9FA": "Select script 2.",
+        "80A9FE": "Tick on both paths, including the visit that installed selector 2."
+      }
+    },
+    {
+      "at": "80AA03",
+      "count": 17,
+      "m": 8,
+      "x": 8,
+      "role": "Advance to location 2 only on a negative marker.",
+      "notes": {
+        "80AA05": "If bit 7 is clear, tick without changing location.",
+        "80AA09": "Choose step $04.",
+        "80AA0B": "Restart nested step zero.",
+        "80AA12": "Set integer X to 328.",
+        "80AA17": "Set integer Y to 86.",
+        "80AA1D": "Issue the location-change request.",
+        "80AA23": "Install selector 0 at the new location.",
+        "80AA27": "Unlike initial activation, this reset also ticks the new selector immediately."
+      }
+    },
+    {
+      "at": "80AA2C",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Location 2 dispatches by nested step.",
+      "notes": {
+        "80AA2C": "Load the byte index in +$03.",
+        "80AA2E": "Select one of three local words. The selected RTS returns to the outer step dispatcher."
+      }
+    },
+    {
+      "at": "80AA37",
+      "count": 7,
+      "m": 8,
+      "x": 8,
+      "role": "Location 2 checks marker bit 7 before bit 6.",
+      "notes": {
+        "80AA37": "BIT copies marker bits 7 and 6 to N and V.",
+        "80AA39": "A clear bit 7 preserves V for the request check.",
+        "80AA3D": "Set nested step 2 immediately when bit 7 is set, even if both bits are set.",
+        "80AA41": "Install selector 1 and return without a tick on this visit."
+      }
+    },
+    {
+      "at": "80AA46",
+      "count": 7,
+      "m": 8,
+      "x": 8,
+      "role": "Location 2 checks whether two requests are due.",
+      "notes": {
+        "80AA46": "A clear bit 6 skips both requests and still advances the script.",
+        "80AA4A": "The requests have no local once-only latch. This path can run again while the marker persists.",
+        "80AA54": "Advance the script after the optional pair."
+      }
+    },
+    {
+      "at": "80AA59",
+      "count": 9,
+      "m": 8,
+      "x": 8,
+      "role": "Location 2 waits for progress 9.",
+      "notes": {
+        "80AA5E": "An unequal value still ticks the current script without advancing the substep.",
+        "80AA62": "Set nested step 4.",
+        "80AA66": "Select script 2.",
+        "80AA6A": "Tick on both paths, including the visit that installed selector 2."
+      }
+    },
+    {
+      "at": "80AA6F",
+      "count": 17,
+      "m": 8,
+      "x": 8,
+      "role": "Advance to location 3 only on a negative marker.",
+      "notes": {
+        "80AA71": "If bit 7 is clear, tick without changing location.",
+        "80AA75": "Choose step $06.",
+        "80AA77": "Restart nested step zero.",
+        "80AA7E": "Set integer X to 296.",
+        "80AA83": "Set integer Y to 108.",
+        "80AA89": "Issue the location-change request.",
+        "80AA8F": "Install selector 0 at the new location.",
+        "80AA93": "Unlike initial activation, this reset also ticks the new selector immediately."
+      }
+    },
+    {
+      "at": "80AA98",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Location 3 dispatches by nested step.",
+      "notes": {
+        "80AA98": "Load the byte index in +$03.",
+        "80AA9A": "Select one of three local words. The selected RTS returns to the outer step dispatcher."
+      }
+    },
+    {
+      "at": "80AAA3",
+      "count": 7,
+      "m": 8,
+      "x": 8,
+      "role": "Location 3 checks marker bit 7 before bit 6.",
+      "notes": {
+        "80AAA3": "BIT copies marker bits 7 and 6 to N and V.",
+        "80AAA5": "A clear bit 7 preserves V for the request check.",
+        "80AAA9": "Set nested step 2 immediately when bit 7 is set, even if both bits are set.",
+        "80AAAD": "Install selector 1 and return without a tick on this visit."
+      }
+    },
+    {
+      "at": "80AAB2",
+      "count": 7,
+      "m": 8,
+      "x": 8,
+      "role": "Location 3 checks whether two requests are due.",
+      "notes": {
+        "80AAB2": "A clear bit 6 skips both requests and still advances the script.",
+        "80AAB6": "The requests have no local once-only latch. This path can run again while the marker persists.",
+        "80AAC0": "Advance the script after the optional pair."
+      }
+    },
+    {
+      "at": "80AAC5",
+      "count": 9,
+      "m": 8,
+      "x": 8,
+      "role": "Location 3 waits for progress 10.",
+      "notes": {
+        "80AACA": "An unequal value still ticks the current script without advancing the substep.",
+        "80AACE": "Set nested step 4.",
+        "80AAD2": "Select script 2.",
+        "80AAD6": "Tick on both paths, including the visit that installed selector 2."
+      }
+    },
+    {
+      "at": "80AADB",
+      "count": 17,
+      "m": 8,
+      "x": 8,
+      "role": "Advance to location 4 only on a negative marker.",
+      "notes": {
+        "80AADD": "If bit 7 is clear, tick without changing location.",
+        "80AAE1": "Choose step $08.",
+        "80AAE3": "Restart nested step zero.",
+        "80AAEA": "Set integer X to 350.",
+        "80AAEF": "Set integer Y to 170.",
+        "80AAF5": "Issue the location-change request.",
+        "80AAFB": "Install selector 0 at the new location.",
+        "80AAFF": "Unlike initial activation, this reset also ticks the new selector immediately."
+      }
+    },
+    {
+      "at": "80AB04",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Location 4 dispatches by nested step.",
+      "notes": {
+        "80AB04": "Load the byte index in +$03.",
+        "80AB06": "Select one of three local words. The selected RTS returns to the outer step dispatcher."
+      }
+    },
+    {
+      "at": "80AB0F",
+      "count": 7,
+      "m": 8,
+      "x": 8,
+      "role": "Location 4 checks marker bit 7 before bit 6.",
+      "notes": {
+        "80AB0F": "BIT copies marker bits 7 and 6 to N and V.",
+        "80AB11": "A clear bit 7 preserves V for the request check.",
+        "80AB15": "Set nested step 2 immediately when bit 7 is set, even if both bits are set.",
+        "80AB19": "Install selector 1 and return without a tick on this visit."
+      }
+    },
+    {
+      "at": "80AB1E",
+      "count": 7,
+      "m": 8,
+      "x": 8,
+      "role": "Location 4 checks whether two requests are due.",
+      "notes": {
+        "80AB1E": "A clear bit 6 skips both requests and still advances the script.",
+        "80AB22": "The requests have no local once-only latch. This path can run again while the marker persists.",
+        "80AB2C": "Advance the script after the optional pair."
+      }
+    },
+    {
+      "at": "80AB31",
+      "count": 9,
+      "m": 8,
+      "x": 8,
+      "role": "Location 4 waits for progress 11.",
+      "notes": {
+        "80AB36": "An unequal value still ticks the current script without advancing the substep.",
+        "80AB3A": "Set nested step 4.",
+        "80AB3E": "Select script 2.",
+        "80AB42": "Tick on both paths, including the visit that installed selector 2."
+      }
+    },
+    {
+      "at": "80AB47",
+      "count": 6,
+      "m": 8,
+      "x": 8,
+      "role": "Schedule release on the last closing marker.",
+      "notes": {
+        "80AB49": "With bit 7 clear, remain in the last location and tick.",
+        "80AB4D": "A negative marker changes only the primary phase to $04. The location step is still $08.",
+        "80AB4F": "One more script tick precedes the outer submission attempt."
+      }
+    },
+    {
+      "at": "80AB54",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Remove the slot on the following eligible dispatch.",
+      "notes": {
+        "80AB54": "Clear the active word, nested steps and marker word in this slot."
+      }
+    },
+    {
+      "at": "80A66E",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "Establish the scene phase before setup.",
+      "notes": {
+        "80A670": "Enter phase $02 for the next scene pass.",
+        "80A675": "Use D=0 during setup and restore $0E68 before returning."
+      }
+    },
+    {
+      "at": "80A6A4",
+      "count": 10,
+      "m": 8,
+      "x": 8,
+      "role": "Set the scene selector and initial camera.",
+      "notes": {
+        "80A6A6": "The scene uses $1F7A = $23 here, outside the 13-stage placement inventory.",
+        "80A6B1": "Set camera X to $0100 and camera Y to zero."
+      }
+    },
+    {
+      "at": "80A714",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Return from scene setup.",
+      "notes": {
+        "80A717": "Restore D=$0E68 for the scene loop."
+      }
+    },
+    {
+      "at": "80A91B",
+      "count": 11,
+      "m": 8,
+      "x": 8,
+      "role": "Finish the scene loop.",
+      "notes": {
+        "80A91B": "Signal the loop exit checked at $80:A65A.",
+        "80A92C": "Address scheduler slot $30 before restoring scene D."
+      }
+    },
+    {
+      "at": "80813B",
+      "count": 6,
+      "m": 16,
+      "x": 8,
+      "role": "Install the local worker address.",
+      "notes": {
+        "80813E": "With X=$30, the supplied word goes to direct page +$62.",
+        "808143": "Set the header at +$60 to $0101.",
+        "808145": "Restore the caller status."
+      }
+    },
+    {
+      "at": "80E83C",
+      "count": 5,
+      "m": 8,
+      "x": 8,
+      "role": "Clear the script progress on command two.",
+      "notes": {
+        "80E83F": "Reset progress on this termination path.",
+        "80E844": "Set the neighboring completion flag."
+      }
+    },
+    {
+      "at": "8280D9",
+      "count": 8,
+      "m": 16,
+      "x": 8,
+      "role": "Dispatch a record that passed the integer camera window.",
+      "notes": {
+        "8280DD": "Mark the record $81 before the queue-specific capacity test.",
+        "8280E7": "The initialized offset zero selects the first word of the program-bank table."
+      }
+    },
+    {
+      "at": "82810B",
+      "count": 11,
+      "m": 8,
+      "x": 8,
+      "role": "Append the slot only if queue capacity remains.",
+      "notes": {
+        "828110": "Return without appending when the count is already 32.",
+        "828117": "Write D into the queue at $0960 + 2*count.",
+        "82811C": "Increment the count after storing."
+      }
+    },
+    {
+      "at": "828398",
+      "count": 6,
+      "m": 8,
+      "x": 8,
+      "role": "Free the current slot.",
+      "notes": {
+        "82839A": "Zero the entire word tested by the allocator.",
+        "82839C": "Clear both nested steps. A normal release leaves a clean step pair for reuse.",
+        "82839E": "Also clear the marker and script flag bytes."
+      }
+    },
+    {
+      "at": "848EEE",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Check the common script duration.",
+      "notes": {
+        "848EEE": "The common script tick has already selected byte registers. Decrement the local duration before the test.",
+        "848EF0": "Nonzero skips the reload. Zero continues through the service to fetch a script record."
+      }
+    },
+    {
+      "at": "848F38",
+      "count": 14,
+      "m": 16,
+      "x": 16,
+      "role": "Install the common duration and marker bytes.",
+      "notes": {
+        "848F38": "The selector and advancing paths can both reach this store with M16. This listing uses the selector route with X16.",
+        "848F3E": "Initialize the per-record countdown.",
+        "848F44": "Install byte one of the record as the marker used by the location tests.",
+        "848F50": "Restore the saved status."
+      }
+    }
+  ],
+  "fields": [
+    {
+      "base": "Low WRAM",
+      "offset": "$1F17",
+      "size": 1,
+      "meaning": "On the main update path zero selects the regular scan and nonzero selects the status-sensitive scan.",
+      "refs": [
+        "80D293",
+        "80D296"
+      ]
+    },
+    {
+      "base": "Pool record at $1928 + $20*n, n from 0 through 30",
+      "offset": "+$00",
+      "size": 1,
+      "meaning": "Positive activation from the allocator. The scene uses the full scan, which runs this sign.",
+      "refs": [
+        "80A956",
+        "80D363",
+        "80D388",
+        "80D38C",
+        "82839A"
+      ]
+    },
+    {
+      "base": "Pool record at $1928 + $20*n, n from 0 through 30",
+      "offset": "+$01",
+      "size": 1,
+      "meaning": "Even phase offsets zero, two and four for initialization, sequence and release.",
+      "refs": [
+        "80A961",
+        "80A96E",
+        "80AB4D",
+        "82839A"
+      ]
+    },
+    {
+      "base": "Pool record at $1928 + $20*n, n from 0 through 30",
+      "offset": "+$02",
+      "size": 1,
+      "meaning": "Even sequence offset zero through eight. A nonzero value enables submission after a step returns.",
+      "refs": [
+        "80A983",
+        "80A988",
+        "80A9A3",
+        "80AA09",
+        "80AA75",
+        "80AAE1",
+        "82839C"
+      ]
+    },
+    {
+      "base": "Pool record at $1928 + $20*n, n from 0 through 30",
+      "offset": "+$03",
+      "size": 1,
+      "meaning": "Nested location step. Zero tests the opening marker, two checks progress, four tests the closing marker.",
+      "refs": [
+        "80A9C0",
+        "80A9D1",
+        "80A9F6",
+        "80AA0B",
+        "80AA2C",
+        "80AA77",
+        "80AA98",
+        "80AAE3",
+        "80AB04"
+      ]
+    },
+    {
+      "base": "Pool record at $1928 + $20*n, n from 0 through 30",
+      "offset": "+$05",
+      "size": 2,
+      "meaning": "Integer X at the four locations is 328, 328, 296 and 350.",
+      "refs": [
+        "80A9AA",
+        "80AA12",
+        "80AA7E",
+        "80AAEA"
+      ]
+    },
+    {
+      "base": "Pool record at $1928 + $20*n, n from 0 through 30",
+      "offset": "+$08",
+      "size": 2,
+      "meaning": "Integer Y is 42, 86, 108 and 170 respectively.",
+      "refs": [
+        "80A9AF",
+        "80AA17",
+        "80AA83",
+        "80AAEF"
+      ]
+    },
+    {
+      "base": "Pool record at $1928 + $20*n, n from 0 through 30",
+      "offset": "+$0A",
+      "size": 1,
+      "meaning": "Local ID $3D, used as a doubled byte index into $80:F3CF.",
+      "refs": [
+        "80A95B",
+        "80D36B",
+        "80D392"
+      ]
+    },
+    {
+      "base": "Pool record at $1928 + $20*n, n from 0 through 30",
+      "offset": "+$0E",
+      "size": 1,
+      "meaning": "Submission marker. A full update clears bit 7 first. Positive records on the restricted pass can reuse this bit.",
+      "refs": [
+        "80D369",
+        "80D390",
+        "80D39B",
+        "8280DD"
+      ]
+    },
+    {
+      "base": "Pool record at $1928 + $20*n, n from 0 through 30",
+      "offset": "+$0F",
+      "size": 1,
+      "meaning": "Script marker. Bit 7 takes priority over bit 6 in the opening substep. Closing checks bit 7 alone.",
+      "refs": [
+        "848F44",
+        "80A9CB",
+        "80A9DA",
+        "80AA03",
+        "80AA37",
+        "80AA6F",
+        "80AAA3",
+        "80AADB",
+        "80AB0F",
+        "80AB47"
+      ]
+    },
+    {
+      "base": "Pool record at $1928 + $20*n, n from 0 through 30",
+      "offset": "+$11",
+      "size": 1,
+      "meaning": "Initial attribute from long WRAM address $7F839C.",
+      "refs": [
+        "80A976",
+        "80A97A"
+      ]
+    },
+    {
+      "base": "Pool record at $1928 + $20*n, n from 0 through 30",
+      "offset": "+$12",
+      "size": 1,
+      "meaning": "Zero queue offset. Capacity is checked separately from the marker.",
+      "refs": [
+        "80A97C",
+        "8280E1",
+        "828110"
+      ]
+    },
+    {
+      "base": "Pool record at $1928 + $20*n, n from 0 through 30",
+      "offset": "+$13",
+      "size": 1,
+      "meaning": "Common script duration decremented only when the script tick runs.",
+      "refs": [
+        "848EEE",
+        "848F3E"
+      ]
+    },
+    {
+      "base": "Pool record at $1928 + $20*n, n from 0 through 30",
+      "offset": "+$14",
+      "size": 2,
+      "meaning": "Current script record offset used by the common service.",
+      "refs": [
+        "848F38",
+        "848F3C",
+        "848F42"
+      ]
+    },
+    {
+      "base": "Pool record at $1928 + $20*n, n from 0 through 30",
+      "offset": "+$16",
+      "size": 1,
+      "meaning": "Script family byte $A9, independent of location and selector.",
+      "refs": [
+        "80A980"
+      ]
+    },
+    {
+      "base": "Pool record at $1928 + $20*n, n from 0 through 30",
+      "offset": "+$18",
+      "size": 1,
+      "meaning": "Runtime byte copied from $7F829C.",
+      "refs": [
+        "80A970",
+        "80A974"
+      ]
+    },
+    {
+      "base": "Surrounding scene at D=$0E68",
+      "offset": "+$01",
+      "size": 1,
+      "meaning": "Primary scene phase. The active phase scans small records after its own action.",
+      "refs": [
+        "80A655",
+        "80A670",
+        "80A738"
+      ]
+    },
+    {
+      "base": "Surrounding scene at D=$0E68",
+      "offset": "+$02",
+      "size": 1,
+      "meaning": "Independent scene step. The allocation attempt has already set $16 before checking capacity.",
+      "refs": [
+        "80A729",
+        "80A763",
+        "80A777"
+      ]
+    },
+    {
+      "base": "Surrounding scene at D=$0E68",
+      "offset": "+$35",
+      "size": 1,
+      "meaning": "Completion byte checked at the end of each scene iteration.",
+      "refs": [
+        "80A65A",
+        "80A91B"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$1F3C",
+      "size": 1,
+      "meaning": "Script progress, cleared on initialization and termination. Exact values 7 through 11 gate the child steps. A handler can wait indefinitely if its equality is missed.",
+      "refs": [
+        "80E6EF",
+        "80E83F",
+        "80E98B",
+        "80A99A",
+        "80A9ED",
+        "80AA59",
+        "80AAC5",
+        "80AB31"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$1F32",
+      "size": 1,
+      "meaning": "Saved selector. The low six bits choose the two-byte script offset.",
+      "refs": [
+        "80E9F4",
+        "80E6D3",
+        "80E6D6"
+      ]
+    },
+    {
+      "base": "Script worker direct page",
+      "offset": "+$68",
+      "size": 2,
+      "meaning": "Word stream offset. A temporary data bank $84 supplies the bank during each indexed byte read.",
+      "refs": [
+        "80E6E0",
+        "80E998"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$1E4D",
+      "size": 2,
+      "meaning": "Camera X initialized to 256. The scene step at progress nine decrements this by eight toward 128.",
+      "refs": [
+        "80A6B1",
+        "80A71B",
+        "80A819",
+        "80A81F"
+      ]
+    }
+  ],
+  "pointers": [
+    {
+      "at": "80D299",
+      "width": 2,
+      "bank": "80",
+      "target": "80D380",
+      "use": "80D298",
+      "meaning": "Run the restricted $1928 scan."
+    },
+    {
+      "at": "80D29E",
+      "width": 2,
+      "bank": "80",
+      "target": "80D35B",
+      "use": "80D29D",
+      "meaning": "Run the full $1928 scan."
+    },
+    {
+      "at": "80F449",
+      "width": 2,
+      "bank": "80",
+      "target": "80F57C",
+      "use": "80D36F",
+      "meaning": "ID $3D uses $80:F3CF + $7A. This is a two-byte program-bank address."
+    },
+    {
+      "at": "80F449",
+      "width": 2,
+      "bank": "80",
+      "target": "80F57C",
+      "use": "80D396",
+      "meaning": "ID $3D uses $80:F3CF + $7A. This is a two-byte program-bank address."
+    },
+    {
+      "at": "80F57D",
+      "width": 3,
+      "bank": "80",
+      "target": "80A961",
+      "use": "80F57C",
+      "meaning": "Three-byte JSL operand enters the assigned routine."
+    },
+    {
+      "at": "80D3A0",
+      "width": 3,
+      "bank": "82",
+      "target": "8280B4",
+      "use": "80D39F",
+      "meaning": "Refresh a marked positive-status slot without entering its controller."
+    },
+    {
+      "at": "80A66A",
+      "width": 2,
+      "bank": "80",
+      "target": "80A719",
+      "use": "80A657",
+      "meaning": "Scene phase $02."
+    },
+    {
+      "at": "80A745",
+      "width": 2,
+      "bank": "80",
+      "target": "80A761",
+      "use": "80A72B",
+      "meaning": "Scene step zero requests the child."
+    },
+    {
+      "at": "80A75B",
+      "width": 2,
+      "bank": "80",
+      "target": "80A76E",
+      "use": "80A72B",
+      "meaning": "Scene step $16 waits for progress two."
+    },
+    {
+      "at": "80A74B",
+      "width": 2,
+      "bank": "80",
+      "target": "80A808",
+      "use": "80A72B",
+      "meaning": "Scene step $06 updates camera X at progress nine."
+    },
+    {
+      "at": "80A65F",
+      "width": 2,
+      "bank": "80",
+      "target": "80A946",
+      "use": "80A65E",
+      "meaning": "Wait between scene updates."
+    },
+    {
+      "at": "80A743",
+      "width": 2,
+      "bank": "80",
+      "target": "80A931",
+      "use": "80A742",
+      "meaning": "Scan after the scene step."
+    },
+    {
+      "at": "80A768",
+      "width": 3,
+      "bank": "80",
+      "target": "80E9EE",
+      "use": "80A767",
+      "meaning": "Launch the shared script."
+    },
+    {
+      "at": "80A76C",
+      "width": 2,
+      "bank": "80",
+      "target": "80A950",
+      "use": "80A76B",
+      "meaning": "Attempt allocation once at this step."
+    },
+    {
+      "at": "80A934",
+      "width": 2,
+      "bank": "80",
+      "target": "80D35B",
+      "use": "80A933",
+      "meaning": "Run the full small-object scan."
+    },
+    {
+      "at": "80EA16",
+      "width": 2,
+      "bank": "80",
+      "target": "80813B",
+      "use": "80EA15",
+      "meaning": "Pass the worker entry to the scheduler."
+    },
+    {
+      "at": "80E700",
+      "width": 2,
+      "bank": "80",
+      "target": "80E994",
+      "use": "80E6FF",
+      "meaning": "Read the next script byte."
+    },
+    {
+      "at": "80E707",
+      "width": 2,
+      "bank": "80",
+      "target": "80E7C3",
+      "use": "80E706",
+      "meaning": "Handle a high-bit command."
+    },
+    {
+      "at": "80E992",
+      "width": 2,
+      "bank": "80",
+      "target": "80E6FF",
+      "use": "80E991",
+      "meaning": "Resume stream consumption."
+    },
+    {
+      "at": "80E7E2",
+      "width": 2,
+      "bank": "80",
+      "target": "80E98B",
+      "use": "80E7CB",
+      "meaning": "Command nibble $0A under the high-bit and clear-bit-6 conditions."
+    },
+    {
+      "at": "80A951",
+      "width": 3,
+      "bank": "82",
+      "target": "8282D3",
+      "use": "80A950",
+      "meaning": "Search the $1928 pool for a free two-byte header."
+    },
+    {
+      "at": "80A966",
+      "width": 2,
+      "bank": "80",
+      "target": "80A96C",
+      "use": "80A963",
+      "meaning": "Phase $00. Initialize the slot."
+    },
+    {
+      "at": "80A968",
+      "width": 2,
+      "bank": "80",
+      "target": "80A983",
+      "use": "80A963",
+      "meaning": "Phase $02. Wait or advance the sequence."
+    },
+    {
+      "at": "80A96A",
+      "width": 2,
+      "bank": "80",
+      "target": "80AB54",
+      "use": "80A963",
+      "meaning": "Phase $04. Free the slot."
+    },
+    {
+      "at": "80A990",
+      "width": 2,
+      "bank": "80",
+      "target": "80A99A",
+      "use": "80A985",
+      "meaning": "Step $00. Wait for $1F3C = 7."
+    },
+    {
+      "at": "80A992",
+      "width": 2,
+      "bank": "80",
+      "target": "80A9C0",
+      "use": "80A985",
+      "meaning": "Step $02. First location, wait for 8."
+    },
+    {
+      "at": "80A994",
+      "width": 2,
+      "bank": "80",
+      "target": "80AA2C",
+      "use": "80A985",
+      "meaning": "Step $04. Second location, wait for 9."
+    },
+    {
+      "at": "80A996",
+      "width": 2,
+      "bank": "80",
+      "target": "80AA98",
+      "use": "80A985",
+      "meaning": "Step $06. Third location, wait for 10."
+    },
+    {
+      "at": "80A998",
+      "width": 2,
+      "bank": "80",
+      "target": "80AB04",
+      "use": "80A985",
+      "meaning": "Step $08. Fourth location, wait for 11."
+    },
+    {
+      "at": "80A98D",
+      "width": 3,
+      "bank": "82",
+      "target": "8280B4",
+      "use": "80A98C",
+      "meaning": "Test the camera-relative submission window."
+    },
+    {
+      "at": "80A9B6",
+      "width": 3,
+      "bank": "80",
+      "target": "8088CD",
+      "use": "80A9B5",
+      "meaning": "Conditional control request at first activation."
+    },
+    {
+      "at": "80A9BC",
+      "width": 3,
+      "bank": "84",
+      "target": "848F07",
+      "use": "80A9BB",
+      "meaning": "Set selector zero at the first location."
+    },
+    {
+      "at": "80A9C5",
+      "width": 2,
+      "bank": "80",
+      "target": "80A9CB",
+      "use": "80A9C2",
+      "meaning": "Location 1, substep 0. Test the opening marker."
+    },
+    {
+      "at": "80A9C7",
+      "width": 2,
+      "bank": "80",
+      "target": "80A9ED",
+      "use": "80A9C2",
+      "meaning": "Location 1, substep 2. Wait for progress 8."
+    },
+    {
+      "at": "80A9C9",
+      "width": 2,
+      "bank": "80",
+      "target": "80AA03",
+      "use": "80A9C2",
+      "meaning": "Location 1, substep 4. Test the closing marker."
+    },
+    {
+      "at": "80A9D6",
+      "width": 3,
+      "bank": "84",
+      "target": "848F07",
+      "use": "80A9D5",
+      "meaning": "Select script 1."
+    },
+    {
+      "at": "80A9DF",
+      "width": 3,
+      "bank": "80",
+      "target": "8088CD",
+      "use": "80A9DE",
+      "meaning": "First request when marker bit 6 is set alone among the high bits."
+    },
+    {
+      "at": "80A9E5",
+      "width": 3,
+      "bank": "80",
+      "target": "8088CD",
+      "use": "80A9E4",
+      "meaning": "Second request on the same condition."
+    },
+    {
+      "at": "80A9E9",
+      "width": 3,
+      "bank": "84",
+      "target": "848EEA",
+      "use": "80A9E8",
+      "meaning": "Tick selector 0."
+    },
+    {
+      "at": "80A9FB",
+      "width": 3,
+      "bank": "84",
+      "target": "848F07",
+      "use": "80A9FA",
+      "meaning": "Select script 2."
+    },
+    {
+      "at": "80A9FF",
+      "width": 3,
+      "bank": "84",
+      "target": "848EEA",
+      "use": "80A9FE",
+      "meaning": "Tick selector 1 or 2."
+    },
+    {
+      "at": "80AA1E",
+      "width": 3,
+      "bank": "80",
+      "target": "8088CD",
+      "use": "80AA1D",
+      "meaning": "Request on a location change."
+    },
+    {
+      "at": "80AA24",
+      "width": 3,
+      "bank": "84",
+      "target": "848F07",
+      "use": "80AA23",
+      "meaning": "Restart script 0."
+    },
+    {
+      "at": "80AA28",
+      "width": 3,
+      "bank": "84",
+      "target": "848EEA",
+      "use": "80AA27",
+      "meaning": "Tick the retained or restarted script."
+    },
+    {
+      "at": "80AA31",
+      "width": 2,
+      "bank": "80",
+      "target": "80AA37",
+      "use": "80AA2E",
+      "meaning": "Location 2, substep 0. Test the opening marker."
+    },
+    {
+      "at": "80AA33",
+      "width": 2,
+      "bank": "80",
+      "target": "80AA59",
+      "use": "80AA2E",
+      "meaning": "Location 2, substep 2. Wait for progress 9."
+    },
+    {
+      "at": "80AA35",
+      "width": 2,
+      "bank": "80",
+      "target": "80AA6F",
+      "use": "80AA2E",
+      "meaning": "Location 2, substep 4. Test the closing marker."
+    },
+    {
+      "at": "80AA42",
+      "width": 3,
+      "bank": "84",
+      "target": "848F07",
+      "use": "80AA41",
+      "meaning": "Select script 1."
+    },
+    {
+      "at": "80AA4B",
+      "width": 3,
+      "bank": "80",
+      "target": "8088CD",
+      "use": "80AA4A",
+      "meaning": "First request when marker bit 6 is set alone among the high bits."
+    },
+    {
+      "at": "80AA51",
+      "width": 3,
+      "bank": "80",
+      "target": "8088CD",
+      "use": "80AA50",
+      "meaning": "Second request on the same condition."
+    },
+    {
+      "at": "80AA55",
+      "width": 3,
+      "bank": "84",
+      "target": "848EEA",
+      "use": "80AA54",
+      "meaning": "Tick selector 0."
+    },
+    {
+      "at": "80AA67",
+      "width": 3,
+      "bank": "84",
+      "target": "848F07",
+      "use": "80AA66",
+      "meaning": "Select script 2."
+    },
+    {
+      "at": "80AA6B",
+      "width": 3,
+      "bank": "84",
+      "target": "848EEA",
+      "use": "80AA6A",
+      "meaning": "Tick selector 1 or 2."
+    },
+    {
+      "at": "80AA8A",
+      "width": 3,
+      "bank": "80",
+      "target": "8088CD",
+      "use": "80AA89",
+      "meaning": "Request on a location change."
+    },
+    {
+      "at": "80AA90",
+      "width": 3,
+      "bank": "84",
+      "target": "848F07",
+      "use": "80AA8F",
+      "meaning": "Restart script 0."
+    },
+    {
+      "at": "80AA94",
+      "width": 3,
+      "bank": "84",
+      "target": "848EEA",
+      "use": "80AA93",
+      "meaning": "Tick the retained or restarted script."
+    },
+    {
+      "at": "80AA9D",
+      "width": 2,
+      "bank": "80",
+      "target": "80AAA3",
+      "use": "80AA9A",
+      "meaning": "Location 3, substep 0. Test the opening marker."
+    },
+    {
+      "at": "80AA9F",
+      "width": 2,
+      "bank": "80",
+      "target": "80AAC5",
+      "use": "80AA9A",
+      "meaning": "Location 3, substep 2. Wait for progress 10."
+    },
+    {
+      "at": "80AAA1",
+      "width": 2,
+      "bank": "80",
+      "target": "80AADB",
+      "use": "80AA9A",
+      "meaning": "Location 3, substep 4. Test the closing marker."
+    },
+    {
+      "at": "80AAAE",
+      "width": 3,
+      "bank": "84",
+      "target": "848F07",
+      "use": "80AAAD",
+      "meaning": "Select script 1."
+    },
+    {
+      "at": "80AAB7",
+      "width": 3,
+      "bank": "80",
+      "target": "8088CD",
+      "use": "80AAB6",
+      "meaning": "First request when marker bit 6 is set alone among the high bits."
+    },
+    {
+      "at": "80AABD",
+      "width": 3,
+      "bank": "80",
+      "target": "8088CD",
+      "use": "80AABC",
+      "meaning": "Second request on the same condition."
+    },
+    {
+      "at": "80AAC1",
+      "width": 3,
+      "bank": "84",
+      "target": "848EEA",
+      "use": "80AAC0",
+      "meaning": "Tick selector 0."
+    },
+    {
+      "at": "80AAD3",
+      "width": 3,
+      "bank": "84",
+      "target": "848F07",
+      "use": "80AAD2",
+      "meaning": "Select script 2."
+    },
+    {
+      "at": "80AAD7",
+      "width": 3,
+      "bank": "84",
+      "target": "848EEA",
+      "use": "80AAD6",
+      "meaning": "Tick selector 1 or 2."
+    },
+    {
+      "at": "80AAF6",
+      "width": 3,
+      "bank": "80",
+      "target": "8088CD",
+      "use": "80AAF5",
+      "meaning": "Request on a location change."
+    },
+    {
+      "at": "80AAFC",
+      "width": 3,
+      "bank": "84",
+      "target": "848F07",
+      "use": "80AAFB",
+      "meaning": "Restart script 0."
+    },
+    {
+      "at": "80AB00",
+      "width": 3,
+      "bank": "84",
+      "target": "848EEA",
+      "use": "80AAFF",
+      "meaning": "Tick the retained or restarted script."
+    },
+    {
+      "at": "80AB09",
+      "width": 2,
+      "bank": "80",
+      "target": "80AB0F",
+      "use": "80AB06",
+      "meaning": "Location 4, substep 0. Test the opening marker."
+    },
+    {
+      "at": "80AB0B",
+      "width": 2,
+      "bank": "80",
+      "target": "80AB31",
+      "use": "80AB06",
+      "meaning": "Location 4, substep 2. Wait for progress 11."
+    },
+    {
+      "at": "80AB0D",
+      "width": 2,
+      "bank": "80",
+      "target": "80AB47",
+      "use": "80AB06",
+      "meaning": "Location 4, substep 4. Test the closing marker."
+    },
+    {
+      "at": "80AB1A",
+      "width": 3,
+      "bank": "84",
+      "target": "848F07",
+      "use": "80AB19",
+      "meaning": "Select script 1."
+    },
+    {
+      "at": "80AB23",
+      "width": 3,
+      "bank": "80",
+      "target": "8088CD",
+      "use": "80AB22",
+      "meaning": "First request when marker bit 6 is set alone among the high bits."
+    },
+    {
+      "at": "80AB29",
+      "width": 3,
+      "bank": "80",
+      "target": "8088CD",
+      "use": "80AB28",
+      "meaning": "Second request on the same condition."
+    },
+    {
+      "at": "80AB2D",
+      "width": 3,
+      "bank": "84",
+      "target": "848EEA",
+      "use": "80AB2C",
+      "meaning": "Tick selector 0."
+    },
+    {
+      "at": "80AB3F",
+      "width": 3,
+      "bank": "84",
+      "target": "848F07",
+      "use": "80AB3E",
+      "meaning": "Select script 2."
+    },
+    {
+      "at": "80AB43",
+      "width": 3,
+      "bank": "84",
+      "target": "848EEA",
+      "use": "80AB42",
+      "meaning": "Tick selector 1 or 2."
+    },
+    {
+      "at": "80AB50",
+      "width": 3,
+      "bank": "84",
+      "target": "848EEA",
+      "use": "80AB4F",
+      "meaning": "Tick the final script."
+    },
+    {
+      "at": "80AB55",
+      "width": 3,
+      "bank": "82",
+      "target": "828398",
+      "use": "80AB54",
+      "meaning": "Release via the common record cleanup."
+    },
+    {
+      "at": "80A668",
+      "width": 2,
+      "bank": "80",
+      "target": "80A66E",
+      "use": "80A657",
+      "meaning": "Scene phase zero initializes the scene."
+    },
+    {
+      "at": "80A66C",
+      "width": 2,
+      "bank": "80",
+      "target": "80A91B",
+      "use": "80A657",
+      "meaning": "Scene phase four exits."
+    },
+    {
+      "at": "80E7D2",
+      "width": 2,
+      "bank": "80",
+      "target": "80E83C",
+      "use": "80E7CB",
+      "meaning": "Command nibble $02 clears the counter and terminates the worker path."
+    },
+    {
+      "at": "80EA13",
+      "width": 2,
+      "bank": "80",
+      "target": "80E6C7",
+      "use": "80EA12",
+      "meaning": "Immediate word passed to $80:813B as the local worker address. The address stored at $0062 has no bank byte."
+    },
+    {
+      "at": "84C8A4",
+      "width": 2,
+      "bank": "84",
+      "target": "84D04A",
+      "use": "80E6DC",
+      "meaning": "Selector $8F masked to $0F gives word offset $1E in $84:C886. The fetch installs DBR $84 before following the word."
+    },
+    {
+      "at": "8280EA",
+      "width": 2,
+      "bank": "82",
+      "target": "82810B",
+      "use": "8280E7",
+      "meaning": "Offset zero uses the queue at $0960."
+    }
+  ],
+  "gaps": [
+    "The scene name and appearance remain unassigned. The progress producer is supported by selector masking, the worker registration and its command table. The full script stream, other commands, scheduler interleaving and actual duration of each location were not traced.",
+    "The activation path writes neither nested step byte. The reviewed cleanup clears them, but initial pool contents and unrelated reuse were not observed. Exact literal searches do not exclude computed spawns.",
+    "Check pool exhaustion, a skipped equality, marker $C0, and entry into the restricted scan just after scheduling release. Positive status can defer release while its previous marker still requests a window check. These are static predictions with no runtime parity claim."
+  ]
+}

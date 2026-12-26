@@ -1,0 +1,1554 @@
+{
+  "id": "x1-shared-82bbd1",
+  "game": "X1",
+  "title": "Bee Blader hover reversal across four attack paths",
+  "summary": "X1 USA 449A00631208FBCC8D58209E66D0D488674B7FB1. Stage 00 type 3 $22 at $85:841A and $85:8459 matches package events 40 and 48, parameters 0 and 1 at (2804,320) and (3444,320). Four reachable same-bank calls at $B9B7, $BA0C, $BA3E and $BA86 share one oscillator. The first step tests trial integer Y against +$35. At distance 12 or greater, reversing velocity and integrating again holds the old position for that update. For landing fraction f in 0..255, the first reversal is call 89 + floor(f/64). Further reversals are 92 calls apart. Position and direction repeat after 184 calls with integer offsets -11 through +11. Arithmetic checks covered all 256 fractions. Attack selection, spawn attempts and allocation failures all retain the same step. BeeBladerMotion.Advance matches this order for in-range motion. BeeBlader.cs saves the muzzle before movement and creates the requested entity after Advance.",
+  "blocks": [
+    {
+      "at": "82BBD1",
+      "count": 17,
+      "m": 8,
+      "x": 8,
+      "role": "Bee Blader hover service. M is eight on entry. X can be eight or sixteen.",
+      "notes": {
+        "82BBD1": "Subtract signed upward speed from the full position once, keeping its low fractional byte.",
+        "82BBD5": "Widen A only. No index instructions occur in this service or its two calls.",
+        "82BBD7": "Read trial integer Y from the upper two position bytes.",
+        "82BBDA": "Subtract the integer pivot using SEC. The subsequent decision uses unsigned borrow.",
+        "82BBDC": "If Y is at least the pivot, the difference is already nonnegative as an unsigned word.",
+        "82BBDE": "For a borrowed subtraction take the 16-bit two-complement magnitude.",
+        "82BBE2": "Compare the integer magnitude to 12. No fractional rounding.",
+        "82BBE5": "Distances 0 through 11 retain the trial position, speed and clear carry.",
+        "82BBE9": "Negate the speed modulo 65536 when the trial reaches or exceeds either boundary.",
+        "82BBED": "Store the reversed velocity, leaving compare carry set.",
+        "82BBEF": "Apply the reversed step in the same call with M16. For ordinary speeds this restores the incoming position exactly, including the fraction.",
+        "82BBF3": "Return M8 with C clear for an accepted step or set for reversal. No caller here branches on C.",
+        "82BBF5": "The caller uses the updated direct page. A low is the accepted distance or the high Y byte on reversal."
+      }
+    },
+    {
+      "at": "82825D",
+      "count": 13,
+      "m": 8,
+      "x": 8,
+      "role": "Vertical integration, positive or zero speed path.",
+      "notes": {
+        "82825D": "Save caller status including M, X and C. Both M8 and M16 are valid.",
+        "828260": "Read the fraction and low integer byte together.",
+        "828263": "Subtract the complete signed 8.8 velocity as a low word.",
+        "828265": "Store both bytes and preserve borrow.",
+        "828269": "BIT tests the sign byte of velocity without changing carry.",
+        "82826B": "Negative speed requires sign extension $FF.",
+        "82826F": "For nonnegative speed propagate just the borrow into the high Y byte.",
+        "828273": "Restore status. The caller does not receive the integration carry."
+      }
+    },
+    {
+      "at": "828274",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Nonnegative speed return.",
+      "notes": {
+        "828274": "Return with caller widths. The listed widths represent the first call."
+      }
+    },
+    {
+      "at": "828275",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "Negative speed high byte.",
+      "notes": {
+        "828277": "Subtract $FF and the incoming borrow. This adds one when the low word subtraction had no borrow.",
+        "828279": "Finish the 24-bit Y displacement.",
+        "82827B": "Restore the saved flags and widths."
+      }
+    },
+    {
+      "at": "82827C",
+      "count": 1,
+      "m": 16,
+      "x": 8,
+      "role": "Negative speed return.",
+      "notes": {
+        "82827C": "On the second call the restored M is sixteen."
+      }
+    },
+    {
+      "at": "80801B",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Initial data bank.",
+      "notes": {
+        "80801E": "Startup installs DBR $86 used by the absolute $CBF8 action table."
+      }
+    },
+    {
+      "at": "80D500",
+      "count": 14,
+      "m": 8,
+      "x": 8,
+      "role": "Regular actor pass.",
+      "notes": {
+        "80D505": "Set D to the actor record.",
+        "80D506": "Use byte widths at each visit.",
+        "80D50C": "Call only occupied slots.",
+        "80D518": "Stride $40 from $0E68 through $11E8 inclusive."
+      }
+    },
+    {
+      "at": "80D546",
+      "count": 12,
+      "m": 8,
+      "x": 8,
+      "role": "Family three dispatch.",
+      "notes": {
+        "80D54A": "Save old integer X and Y words.",
+        "80D556": "Read the event selector $22, distinct from the later primary offsets.",
+        "80D55A": "Double the selector to index the $F8F3 word table."
+      }
+    },
+    {
+      "at": "80FA71",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Program bank for local calls.",
+      "notes": {
+        "80FA71": "The JSL bank byte is $82. Its short calls use this bank even though ROM bank $02 mirrors it.",
+        "80FA75": "Return from the controller to the sweep."
+      }
+    },
+    {
+      "at": "82B88F",
+      "count": 6,
+      "m": 8,
+      "x": 8,
+      "role": "Primary state on a permitted update.",
+      "notes": {
+        "82B891": "Merge the saved flag mask.",
+        "82B897": "Outside the activation window take the distance branch.",
+        "82B899": "Read an even byte offset from +$01.",
+        "82B89B": "The controller remains in bank $82."
+      }
+    },
+    {
+      "at": "82B89E",
+      "count": 19,
+      "m": 8,
+      "x": 8,
+      "role": "Out-of-window handling.",
+      "notes": {
+        "82B8A2": "A wreck still dispatches.",
+        "82B8AC": "A player left of the body skips the update.",
+        "82B8B1": "Below 512 pixels to the right also skips without a hover step.",
+        "82B8B7": "Clear the saved rotor record on distant retirement.",
+        "82B8BF": "Restore the two lock words.",
+        "82B8C7": "Release the parent."
+      }
+    },
+    {
+      "at": "82B8CB",
+      "count": 1,
+      "m": 16,
+      "x": 8,
+      "role": "Hold without motion.",
+      "notes": {
+        "82B8CB": "No oscillator or timer advance on this route."
+      }
+    },
+    {
+      "at": "82B8DC",
+      "count": 2,
+      "m": 8,
+      "x": 16,
+      "role": "Failed rotor reservation.",
+      "notes": {
+        "82B8DC": "Restore primary zero for a later retry before anchor setup."
+      }
+    },
+    {
+      "at": "82B8DF",
+      "count": 8,
+      "m": 8,
+      "x": 8,
+      "role": "Actor admission.",
+      "notes": {
+        "82B8DF": "Common setup writes primary two.",
+        "82B8E3": "Reset horizontal recoil debt.",
+        "82B8EE": "Proceed at or right of the player, otherwise retire."
+      }
+    },
+    {
+      "at": "82B8F4",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Small rotor request.",
+      "notes": {
+        "82B8F4": "Return byte A and wide indexes with Z reporting availability."
+      }
+    },
+    {
+      "at": "82B8F8",
+      "count": 44,
+      "m": 8,
+      "x": 16,
+      "role": "Initialize body motion after rotor admission.",
+      "notes": {
+        "82B8F8": "Failure skips the height and camera writes.",
+        "82B8FF": "Assign the separate small selector $1F.",
+        "82B905": "Store the body address in the child.",
+        "82B908": "Save the child pointer in the body.",
+        "82B916": "Preserve the low flag mask.",
+        "82B91E": "Start at 32 HP.",
+        "82B92D": "Set the body geometry pointer to $CC18.",
+        "82B932": "Store upward speed $FA00, initially six pixels downward.",
+        "82B937": "Seed integer Y at 240 regardless of placement height.",
+        "82B93C": "Back up the two horizontal camera bounds.",
+        "82B949": "Fix the horizontal bounds to X minus 240.",
+        "82B951": "Clear the fraction on initial admission.",
+        "82B955": "Use +24 subpixels of upward velocity per descent update."
+      }
+    },
+    {
+      "at": "82B95D",
+      "count": 11,
+      "m": 8,
+      "x": 8,
+      "role": "Waiting threshold.",
+      "notes": {
+        "82B96B": "Stay while player X is at most body X minus 128.",
+        "82B96F": "Switch to descent for the next update."
+      }
+    },
+    {
+      "at": "82B972",
+      "count": 21,
+      "m": 8,
+      "x": 8,
+      "role": "Compute the hover anchor exactly once on contact.",
+      "notes": {
+        "82B972": "Apply descent acceleration and integrate.",
+        "82B976": "Run the terrain probe before reading contact.",
+        "82B97E": "Without bit two only advance the marker and submit.",
+        "82B988": "Capture the resolved integer Y minus 12 in +$35.",
+        "82B98D": "Replace vertical velocity with $0040 or one quarter pixel upward.",
+        "82B98F": "Decrement the integer Y word alone. Start at anchor plus eleven and the retained fraction.",
+        "82B995": "Enter hover.",
+        "82B999": "One makes the next predecrement choose immediately.",
+        "82B9A1": "This update does not call $BBD1 yet."
+      }
+    },
+    {
+      "at": "82B9A5",
+      "count": 11,
+      "m": 8,
+      "x": 8,
+      "role": "Hover and attack choice. First $BBD1 call site.",
+      "notes": {
+        "82B9A5": "Predecrement the byte delay. An initial zero wraps to $FF.",
+        "82B9A7": "A remaining delay skips the draw but still moves vertically.",
+        "82B9A9": "Draw once on expiration.",
+        "82B9AD": "Limit the byte index to 0..31.",
+        "82B9B0": "$86:CBF8 contains 14 copies of $08, seven of $0A and eleven of $0C.",
+        "82B9B3": "Store the next primary directly. No new attack executes this visit.",
+        "82B9B5": "Clear the one-time entry latch.",
+        "82B9B7": "Advance Y even on the choice tick.",
+        "82B9BA": "Advance the marker without testing carry.",
+        "82B9BE": "Tail jump to shared recoil, contact and submission."
+      }
+    },
+    {
+      "at": "82B9C1",
+      "count": 12,
+      "m": 8,
+      "x": 8,
+      "role": "Burst countdown and slot request.",
+      "notes": {
+        "82B9C3": "Only a zero latch initializes this attack.",
+        "82B9C7": "Load 241.",
+        "82B9CB": "Count down on the first visit as well.",
+        "82B9D1": "Move directly to the common step unless the remaining count is divisible by four.",
+        "82B9D5": "Issue the command before checking space.",
+        "82B9D9": "Reserve from the $1428 pool. Return byte A, wide X, Z set on success."
+      }
+    },
+    {
+      "at": "82B9DD",
+      "count": 14,
+      "m": 8,
+      "x": 16,
+      "role": "Round creation uses coordinates before the hover step.",
+      "notes": {
+        "82B9DD": "A failed reservation still checks the timer.",
+        "82B9E4": "Projectile selector $0D.",
+        "82B9E7": "Subtype zero is the round.",
+        "82B9F2": "Integer X minus 52.",
+        "82B9FB": "Integer Y plus 28."
+      }
+    },
+    {
+      "at": "82B9FE",
+      "count": 10,
+      "m": 16,
+      "x": 16,
+      "role": "Burst exit and second $BBD1 call site.",
+      "notes": {
+        "82B9FE": "Restore byte registers on success and failure.",
+        "82BA02": "Timer zero is itself an emission opportunity. Values 240 through zero by fours give 61 requests.",
+        "82BA06": "Wait 16 calls before another choice.",
+        "82BA0A": "Restore hover even if the last reservation failed.",
+        "82BA0C": "Step once on every burst update including the terminal one.",
+        "82BA0F": "Advance the marker with no test of the returned flags.",
+        "82BA13": "Rejoin the body tail."
+      }
+    },
+    {
+      "at": "82BA16",
+      "count": 20,
+      "m": 8,
+      "x": 8,
+      "role": "Missile pair and third $BBD1 call site.",
+      "notes": {
+        "82BA18": "Skip the first request when the latch is already set.",
+        "82BA1E": "Set the timer to 60 before decrement.",
+        "82BA20": "Attempt the first missile immediately.",
+        "82BA25": "Issue a command regardless of allocation.",
+        "82BA2B": "Visits one through 59 skip the second request.",
+        "82BA2D": "Try again on visit 60.",
+        "82BA38": "Set another 60 visits of hover delay.",
+        "82BA3C": "Return to offset six.",
+        "82BA3E": "Both missile requests use coordinates captured before this Y update.",
+        "82BA41": "Advance the marker.",
+        "82BA45": "Rejoin the body tail."
+      }
+    },
+    {
+      "at": "82BA48",
+      "count": 13,
+      "m": 8,
+      "x": 8,
+      "role": "Regular deployment gate on entry.",
+      "notes": {
+        "82BA4A": "Subsequent visits skip the first population check.",
+        "82BA50": "The countdown starts at 120.",
+        "82BA54": "Temporarily replace the body selector with $27.",
+        "82BA56": "Build a list of same-ID peers and return its byte length in Y.",
+        "82BA5C": "Restore $22 before any child is created.",
+        "82BA60": "Y is even. At least two peers give four or more and block this attempt.",
+        "82BA62": "Call only below the limit. This helper leaves X and Y wide."
+      }
+    },
+    {
+      "at": "82BA65",
+      "count": 18,
+      "m": 8,
+      "x": 8,
+      "role": "Deployment recheck and fourth $BBD1 call site.",
+      "notes": {
+        "82BA65": "Predecrement on the first visit. A prior constructor can leave X wide here.",
+        "82BA67": "Nonzero count always takes the common hover step.",
+        "82BA6B": "Temporarily select $27 again at expiration.",
+        "82BA6D": "Count again after 120 visits including entry. This helper ends with SEP #$30.",
+        "82BA73": "Restore the owner ID.",
+        "82BA77": "At two or more peers skip construction.",
+        "82BA79": "Attempt the second deployment if admitted.",
+        "82BA7E": "Return to hover even if full.",
+        "82BA80": "Reset the latch.",
+        "82BA84": "Load the 60-visit delay.",
+        "82BA86": "M is eight. X remains wide on a path through $BC22, otherwise eight. The service uses neither index.",
+        "82BA89": "Advance the marker. No carry branch.",
+        "82BA8D": "Continue to recoil and contact."
+      }
+    },
+    {
+      "at": "82BBF6",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Missile slot request.",
+      "notes": {
+        "82BBF6": "Same projectile allocator as the round."
+      }
+    },
+    {
+      "at": "82BBFA",
+      "count": 16,
+      "m": 8,
+      "x": 16,
+      "role": "Successful missile construction.",
+      "notes": {
+        "82BBFA": "On exhaustion skip every field write.",
+        "82BC01": "Projectile $0D.",
+        "82BC04": "Subtype $0D distinguishes the missile.",
+        "82BC0F": "Integer X minus 24.",
+        "82BC18": "Integer Y plus 11.",
+        "82BC1C": "Record the body address at missile +$0C."
+      }
+    },
+    {
+      "at": "82BC1F",
+      "count": 2,
+      "m": 16,
+      "x": 16,
+      "role": "Missile return.",
+      "notes": {
+        "82BC1F": "Restore byte A and indexes on both exits."
+      }
+    },
+    {
+      "at": "82BC22",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Regular deployment allocation.",
+      "notes": {
+        "82BC22": "Use the same regular pool as the body, not the projectile pool."
+      }
+    },
+    {
+      "at": "82BC26",
+      "count": 14,
+      "m": 8,
+      "x": 16,
+      "role": "Deploy regular child.",
+      "notes": {
+        "82BC26": "No free slot means no stores.",
+        "82BC2D": "Assign selector $27.",
+        "82BC30": "Clear subtype.",
+        "82BC3B": "Integer X plus 29.",
+        "82BC44": "Integer Y plus 27 before hover."
+      }
+    },
+    {
+      "at": "82BC47",
+      "count": 2,
+      "m": 16,
+      "x": 16,
+      "role": "Deployment width difference.",
+      "notes": {
+        "82BC47": "Only SEP #$20, so X and Y are still 16-bit on either return path."
+      }
+    },
+    {
+      "at": "84A1D0",
+      "count": 26,
+      "m": 8,
+      "x": 8,
+      "role": "Population test returns a byte length.",
+      "notes": {
+        "84A1D2": "Y starts at zero.",
+        "84A1DB": "Skip only zero activity and primary words.",
+        "84A1E2": "Compare the slot selector byte to the temporarily substituted owner selector.",
+        "84A1E6": "Skip mismatches with A already wide.",
+        "84A1E9": "Write the matching base to scratch before testing for self.",
+        "84A1ED": "Save the owner address in absolute scratch $002C.",
+        "84A1F3": "Do not count the current owner. Its scratch slot can be overwritten by the next peer.",
+        "84A1F5": "Two increments per counted peer.",
+        "84A200": "Iterate fifteen slots.",
+        "84A202": "Return Y in bytes, narrowed along with X."
+      }
+    },
+    {
+      "at": "8282D3",
+      "count": 13,
+      "m": 8,
+      "x": 8,
+      "role": "Small pool allocator for the rotor.",
+      "notes": {
+        "8282DB": "A zero word returns through the shared success path.",
+        "8282DF": "Stride $20 over $1928 through $1CE8.",
+        "8282EA": "Nonzero A reports failure."
+      }
+    },
+    {
+      "at": "828321",
+      "count": 13,
+      "m": 8,
+      "x": 8,
+      "role": "Regular allocation for $27.",
+      "notes": {
+        "828329": "Require a zero word.",
+        "828331": "The end $1228 is exclusive.",
+        "828338": "Return Z clear on exhaustion."
+      }
+    },
+    {
+      "at": "82833B",
+      "count": 2,
+      "m": 16,
+      "x": 16,
+      "role": "Common allocator success.",
+      "notes": {
+        "82833B": "Force Z set, narrow A and preserve the free address in wide X."
+      }
+    },
+    {
+      "at": "828358",
+      "count": 13,
+      "m": 8,
+      "x": 8,
+      "role": "Projectile allocation for $0D.",
+      "notes": {
+        "828360": "Reserve only an empty activity and primary word.",
+        "828368": "Eight slots from $1428 at stride $40.",
+        "82836F": "Return Z clear and X=$1628 if full."
+      }
+    },
+    {
+      "at": "82BC4A",
+      "count": 40,
+      "m": 8,
+      "x": 8,
+      "role": "All four routes use this tail after the hover service.",
+      "notes": {
+        "82BC4A": "Consume old recoil before checking new damage.",
+        "82BC4F": "Save pre-contact health.",
+        "82BC51": "Run player contact.",
+        "82BC55": "Scan weapons at the new vertical position and recoil-adjusted X.",
+        "82BC59": "Zero result goes directly to submission.",
+        "82BC5D": "Clear the receiver high bit.",
+        "82BC61": "Set a global response request.",
+        "82BC67": "Compute old health minus the masked current value.",
+        "82BC6D": "Add the delta to its double. ASL supplies carry, clear for ordinary losses 0..32.",
+        "82BC73": "Accumulate three times the normal loss as byte recoil debt.",
+        "82BC77": "Clear the saved flag mask bits for this result.",
+        "82BC7B": "Nonzero health leaves the next action intact.",
+        "82BC7F": "Zero health overrides any just-selected attack with wreck offset $0E.",
+        "82BC81": "Reset the wreck substate.",
+        "82BC83": "Run the wider display window.",
+        "82BC8A": "Global zero skips the extra retirement test.",
+        "82BC90": "Stay while within the tighter window.",
+        "82BC96": "The wreck is exempt.",
+        "82BC9C": "Restore horizontal bounds.",
+        "82BCA4": "Tail call release."
+      }
+    },
+    {
+      "at": "82BCA8",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Shared body return.",
+      "notes": {
+        "82BCA8": "Return to the program-bank bridge."
+      }
+    },
+    {
+      "at": "82BD51",
+      "count": 10,
+      "m": 8,
+      "x": 8,
+      "role": "Separate horizontal recoil.",
+      "notes": {
+        "82BD55": "Even clock values skip the correction.",
+        "82BD59": "No debt means no X displacement.",
+        "82BD5B": "Consume one byte unit.",
+        "82BD5F": "Move the integer X word left one pixel, leaving its fraction intact."
+      }
+    },
+    {
+      "at": "82806E",
+      "count": 16,
+      "m": 8,
+      "x": 8,
+      "role": "Activation window used before state dispatch and after submission.",
+      "notes": {
+        "82807D": "Reject unsigned horizontal difference plus 64 at 384 or above.",
+        "828089": "Carry remains set for vertical difference plus 64 at 352 or above."
+      }
+    },
+    {
+      "at": "82808F",
+      "count": 18,
+      "m": 8,
+      "x": 8,
+      "role": "Wider display window.",
+      "notes": {
+        "82809E": "Reject unsigned horizontal difference plus 96 at 448 or above.",
+        "8280AD": "Accept vertical difference plus 80 below 384.",
+        "8280B1": "Outside the display window clear the flag."
+      }
+    },
+    {
+      "at": "8280D9",
+      "count": 8,
+      "m": 8,
+      "x": 8,
+      "role": "Display queue dispatch.",
+      "notes": {
+        "8280DD": "Write $81 before testing queue capacity.",
+        "8280DF": "Normalize both register widths.",
+        "8280E7": "The body setup uses offset four."
+      }
+    },
+    {
+      "at": "828135",
+      "count": 11,
+      "m": 8,
+      "x": 8,
+      "role": "Body queue.",
+      "notes": {
+        "82813A": "At 32 records skip the write.",
+        "828141": "Store D at twice the previous queue count.",
+        "828146": "Increment the count."
+      }
+    },
+    {
+      "at": "828387",
+      "count": 16,
+      "m": 8,
+      "x": 8,
+      "role": "Body release.",
+      "notes": {
+        "82838D": "No event pointer bypasses the external clear.",
+        "828394": "Zero the event byte via bank $7E.",
+        "82839A": "Clear body activity and primary together.",
+        "82839E": "Clear view and marker fields."
+      }
+    },
+    {
+      "at": "848EEA",
+      "count": 16,
+      "m": 8,
+      "x": 8,
+      "role": "Marker tick preserves the caller flags.",
+      "notes": {
+        "848EEA": "Save status before normalizing widths.",
+        "848EF0": "A nonzero decremented duration skips loading the next marker.",
+        "848EFF": "Ordinary advance when the previous marker is nonnegative."
+      }
+    },
+    {
+      "at": "848F38",
+      "count": 14,
+      "m": 16,
+      "x": 8,
+      "role": "Marker changes and status return.",
+      "notes": {
+        "848F3E": "Write duration.",
+        "848F44": "Store marker flags.",
+        "848F4F": "Restore DBR.",
+        "848F50": "Restore saved status, including any incoming wide indexes."
+      }
+    },
+    {
+      "at": "848F51",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Marker return.",
+      "notes": {
+        "848F51": "Return to the local JMP. The recoil helper handles the clock independently of the oscillator carry."
+      }
+    },
+    {
+      "at": "82827D",
+      "count": 23,
+      "m": 8,
+      "x": 8,
+      "role": "Common regular setup.",
+      "notes": {
+        "82827F": "Write primary two.",
+        "828283": "Initialize receiver row three.",
+        "82829D": "Initialize flags.",
+        "8282A3": "Clear both velocity words and the acceleration pair."
+      }
+    },
+    {
+      "at": "8281FB",
+      "count": 8,
+      "m": 8,
+      "x": 8,
+      "role": "Approach helper before anchor setup.",
+      "notes": {
+        "8281FB": "Save status for the shared exit.",
+        "828204": "Add unsigned +$1E to signed +$1C.",
+        "828208": "Join full integration after PHP."
+      }
+    },
+    {
+      "at": "82820A",
+      "count": 26,
+      "m": 8,
+      "x": 8,
+      "role": "Shared displacement used during approach and wreck.",
+      "notes": {
+        "82820A": "Direct entry saves status. The acceleration wrappers enter at $820B.",
+        "828211": "Add horizontal speed to the fractional word.",
+        "82821E": "Propagate sign and carry to high X.",
+        "828227": "Subtract upward velocity from the low Y word.",
+        "828232": "Use scratch $0000 for negative sign extension.",
+        "82823A": "Finish high Y with borrow.",
+        "82823C": "Restore the wrapper status."
+      }
+    },
+    {
+      "at": "82823D",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Full integration return.",
+      "notes": {
+        "82823D": "Hover instead uses the independent vertical entry $825D without the X step or scratch write."
+      }
+    },
+    {
+      "at": "82BA90",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Wreck dispatch no longer calls the hover helper.",
+      "notes": {
+        "82BA90": "Horizontal debt still applies.",
+        "82BA95": "Use +$02 as an even wreck substate, no longer an entry latch."
+      }
+    },
+    {
+      "at": "82BAA0",
+      "count": 14,
+      "m": 8,
+      "x": 8,
+      "role": "Wreck setup replaces the hover velocity.",
+      "notes": {
+        "82BAA2": "Select first fall.",
+        "82BAAF": "Replace the contact pointer.",
+        "82BAB3": "Zero vertical velocity.",
+        "82BAB9": "Set downward acceleration magnitude 32 for the next movement."
+      }
+    },
+    {
+      "at": "82BD3B",
+      "count": 8,
+      "m": 8,
+      "x": 8,
+      "role": "Wreck step selects the adjacent helper, not the oscillator.",
+      "notes": {
+        "82BD3E": "The target is $BBBC, immediately preceding $BBD1.",
+        "82BD41": "Probe after movement.",
+        "82BD4E": "Return contact bit two to the wreck phase."
+      }
+    },
+    {
+      "at": "82BBBC",
+      "count": 9,
+      "m": 8,
+      "x": 8,
+      "role": "Adjacent wreck fall service.",
+      "notes": {
+        "82BBBC": "Subtract the acceleration magnitude and displace first.",
+        "82BBC7": "For expected negative fall speeds, keep values no more negative than $FB00.",
+        "82BBCC": "Clamp stored velocity to minus five pixels only after displacement.",
+        "82BBD0": "RTS prevents fallthrough to the hover code."
+      }
+    },
+    {
+      "at": "8281E8",
+      "count": 10,
+      "m": 8,
+      "x": 8,
+      "role": "Wreck acceleration has the opposite sign from approach.",
+      "notes": {
+        "8281F7": "Store old speed minus unsigned +$1E.",
+        "8281F9": "Join full integration, bypassing a second status push."
+      }
+    },
+    {
+      "at": "82BAC3",
+      "count": 18,
+      "m": 8,
+      "x": 8,
+      "role": "First wreck fall check.",
+      "notes": {
+        "82BAC5": "Run the adjacent fall helper through $BD3B.",
+        "82BAC8": "No contact only submits the body.",
+        "82BADD": "Zero selects the next stage of the fall.",
+        "82BAE7": "The other path restores the saved bounds and releases."
+      }
+    },
+    {
+      "at": "82BAF3",
+      "count": 11,
+      "m": 8,
+      "x": 8,
+      "role": "Start rebound.",
+      "notes": {
+        "82BAF5": "Select offset four.",
+        "82BAFC": "Seed upward speed one.",
+        "82BB02": "Use acceleration magnitude 48 from now on.",
+        "82BB0A": "Attempt a separate effect reservation."
+      }
+    },
+    {
+      "at": "82BB0E",
+      "count": 8,
+      "m": 8,
+      "x": 16,
+      "role": "Conditional effect setup.",
+      "notes": {
+        "82BB0E": "On exhaustion skip construction.",
+        "82BB1E": "Save its address."
+      }
+    },
+    {
+      "at": "82BB20",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Submit wreck.",
+      "notes": {
+        "82BB20": "Exit without hover."
+      }
+    },
+    {
+      "at": "82BB24",
+      "count": 15,
+      "m": 8,
+      "x": 8,
+      "role": "Bounce check.",
+      "notes": {
+        "82BB26": "The next contact follows the same fall integration.",
+        "82BB29": "No contact skips reset.",
+        "82BB30": "Set upward velocity $0220.",
+        "82BB36": "Enter final fall."
+      }
+    },
+    {
+      "at": "82BB4A",
+      "count": 18,
+      "m": 8,
+      "x": 8,
+      "role": "Final fall contact.",
+      "notes": {
+        "82BB4C": "Check the final contact after displacement.",
+        "82BB4F": "While airborne continue display handling.",
+        "82BB73": "Attempt a small record after settlement."
+      }
+    },
+    {
+      "at": "82BB77",
+      "count": 18,
+      "m": 8,
+      "x": 16,
+      "role": "Successful small effect path.",
+      "notes": {
+        "82BB77": "Failure goes to lock restoration.",
+        "82BB7E": "This $22 belongs to the small pool.",
+        "82BB96": "Write settled Y plus 16."
+      }
+    },
+    {
+      "at": "82BBA4",
+      "count": 6,
+      "m": 8,
+      "x": 16,
+      "role": "Wreck retirement.",
+      "notes": {
+        "82BBA8": "Restore both saved camera words.",
+        "82BBB0": "Skip external event clear and release the slot."
+      }
+    },
+    {
+      "at": "82BBB4",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Final fall while airborne.",
+      "notes": {
+        "82BBB4": "Submit the moving wreck."
+      }
+    }
+  ],
+  "pointers": [
+    {
+      "at": "82BBD2",
+      "width": 3,
+      "target": "82825D",
+      "use": "82BBD1",
+      "meaning": "First full-width long operand. Integrate just Y without the X movement at $82:820A."
+    },
+    {
+      "at": "82BBF0",
+      "width": 3,
+      "target": "82825D",
+      "use": "82BBEF",
+      "meaning": "Second long operand reaches the identical PHP entry with M16 and C set."
+    },
+    {
+      "at": "80F937",
+      "width": 2,
+      "bank": "80",
+      "target": "80FA71",
+      "use": "80D55A",
+      "meaning": "Regular selector $22 uses $F8F3 plus $44."
+    },
+    {
+      "at": "80FA72",
+      "width": 3,
+      "target": "82B88F",
+      "use": "80FA71",
+      "meaning": "Bee Blader primary dispatcher."
+    },
+    {
+      "at": "82B8CC",
+      "width": 2,
+      "bank": "82",
+      "target": "82B8DF",
+      "use": "82B89B",
+      "meaning": "Offset 00 selects initialization."
+    },
+    {
+      "at": "82B8CE",
+      "width": 2,
+      "bank": "82",
+      "target": "82B95D",
+      "use": "82B89B",
+      "meaning": "Offset 02 selects waiting."
+    },
+    {
+      "at": "82B8D0",
+      "width": 2,
+      "bank": "82",
+      "target": "82B972",
+      "use": "82B89B",
+      "meaning": "Offset 04 selects descent."
+    },
+    {
+      "at": "82B8D2",
+      "width": 2,
+      "bank": "82",
+      "target": "82B9A5",
+      "use": "82B89B",
+      "meaning": "Offset 06 selects hover and choice."
+    },
+    {
+      "at": "82B8D4",
+      "width": 2,
+      "bank": "82",
+      "target": "82B9C1",
+      "use": "82B89B",
+      "meaning": "Offset 08 selects burst."
+    },
+    {
+      "at": "82B8D6",
+      "width": 2,
+      "bank": "82",
+      "target": "82BA16",
+      "use": "82B89B",
+      "meaning": "Offset 0A selects missiles."
+    },
+    {
+      "at": "82B8D8",
+      "width": 2,
+      "bank": "82",
+      "target": "82BA48",
+      "use": "82B89B",
+      "meaning": "Offset 0C selects deployment."
+    },
+    {
+      "at": "82B8DA",
+      "width": 2,
+      "bank": "82",
+      "target": "82BA90",
+      "use": "82B89B",
+      "meaning": "Offset 0E selects wreck."
+    },
+    {
+      "at": "82B9B8",
+      "width": 2,
+      "bank": "82",
+      "target": "82BBD1",
+      "use": "82B9B7",
+      "meaning": "Hover uses a two-byte absolute operand in program bank $82."
+    },
+    {
+      "at": "82BA0D",
+      "width": 2,
+      "bank": "82",
+      "target": "82BBD1",
+      "use": "82BA0C",
+      "meaning": "Burst uses a two-byte absolute operand in program bank $82."
+    },
+    {
+      "at": "82BA3F",
+      "width": 2,
+      "bank": "82",
+      "target": "82BBD1",
+      "use": "82BA3E",
+      "meaning": "Missiles uses a two-byte absolute operand in program bank $82."
+    },
+    {
+      "at": "82BA87",
+      "width": 2,
+      "bank": "82",
+      "target": "82BBD1",
+      "use": "82BA86",
+      "meaning": "Deployment uses a two-byte absolute operand in program bank $82."
+    },
+    {
+      "at": "82B9BF",
+      "width": 2,
+      "bank": "82",
+      "target": "82BC4A",
+      "use": "82B9BE",
+      "meaning": "Hover tail."
+    },
+    {
+      "at": "82BA14",
+      "width": 2,
+      "bank": "82",
+      "target": "82BC4A",
+      "use": "82BA13",
+      "meaning": "Burst tail."
+    },
+    {
+      "at": "82BA46",
+      "width": 2,
+      "bank": "82",
+      "target": "82BC4A",
+      "use": "82BA45",
+      "meaning": "Missile tail."
+    },
+    {
+      "at": "82BA8E",
+      "width": 2,
+      "bank": "82",
+      "target": "82BC4A",
+      "use": "82BA8D",
+      "meaning": "Deployment tail."
+    },
+    {
+      "at": "82B9DA",
+      "width": 3,
+      "target": "828358",
+      "use": "82B9D9",
+      "meaning": "Round allocation."
+    },
+    {
+      "at": "82BA21",
+      "width": 2,
+      "bank": "82",
+      "target": "82BBF6",
+      "use": "82BA20",
+      "meaning": "First missile."
+    },
+    {
+      "at": "82BA2E",
+      "width": 2,
+      "bank": "82",
+      "target": "82BBF6",
+      "use": "82BA2D",
+      "meaning": "Final missile."
+    },
+    {
+      "at": "82BBF7",
+      "width": 3,
+      "target": "828358",
+      "use": "82BBF6",
+      "meaning": "Missile allocation."
+    },
+    {
+      "at": "82BA57",
+      "width": 3,
+      "target": "84A1D0",
+      "use": "82BA56",
+      "meaning": "Entry count."
+    },
+    {
+      "at": "82BA6E",
+      "width": 3,
+      "target": "84A1D0",
+      "use": "82BA6D",
+      "meaning": "Final count."
+    },
+    {
+      "at": "82BA63",
+      "width": 2,
+      "bank": "82",
+      "target": "82BC22",
+      "use": "82BA62",
+      "meaning": "First regular deployment."
+    },
+    {
+      "at": "82BA7A",
+      "width": 2,
+      "bank": "82",
+      "target": "82BC22",
+      "use": "82BA79",
+      "meaning": "Last regular deployment."
+    },
+    {
+      "at": "82BC23",
+      "width": 3,
+      "target": "828321",
+      "use": "82BC22",
+      "meaning": "Regular slot search."
+    },
+    {
+      "at": "82B9BB",
+      "width": 3,
+      "target": "848EEA",
+      "use": "82B9BA",
+      "meaning": "Advance animation immediately after the displacement."
+    },
+    {
+      "at": "82BA10",
+      "width": 3,
+      "target": "848EEA",
+      "use": "82BA0F",
+      "meaning": "Advance animation immediately after the displacement."
+    },
+    {
+      "at": "82BA42",
+      "width": 3,
+      "target": "848EEA",
+      "use": "82BA41",
+      "meaning": "Advance animation immediately after the displacement."
+    },
+    {
+      "at": "82BA8A",
+      "width": 3,
+      "target": "848EEA",
+      "use": "82BA89",
+      "meaning": "Advance animation immediately after the displacement."
+    },
+    {
+      "at": "8280EE",
+      "width": 2,
+      "bank": "82",
+      "target": "828135",
+      "use": "8280E7",
+      "meaning": "Queue offset four selects the body list."
+    },
+    {
+      "at": "82BA98",
+      "width": 2,
+      "bank": "82",
+      "target": "82BAA0",
+      "use": "82BA95",
+      "meaning": "Offset 00 selects wreck setup."
+    },
+    {
+      "at": "82BA9A",
+      "width": 2,
+      "bank": "82",
+      "target": "82BAC3",
+      "use": "82BA95",
+      "meaning": "Offset 02 selects first fall."
+    },
+    {
+      "at": "82BA9C",
+      "width": 2,
+      "bank": "82",
+      "target": "82BB24",
+      "use": "82BA95",
+      "meaning": "Offset 04 selects bounce."
+    },
+    {
+      "at": "82BA9E",
+      "width": 2,
+      "bank": "82",
+      "target": "82BB4A",
+      "use": "82BA95",
+      "meaning": "Offset 06 selects final fall."
+    },
+    {
+      "at": "82B894",
+      "width": 3,
+      "target": "82806E",
+      "use": "82B893",
+      "meaning": "Activation check."
+    },
+    {
+      "at": "82B8E0",
+      "width": 3,
+      "target": "82827D",
+      "use": "82B8DF",
+      "meaning": "Common regular initializer."
+    },
+    {
+      "at": "82B8F5",
+      "width": 3,
+      "target": "8282D3",
+      "use": "82B8F4",
+      "meaning": "Rotor allocation."
+    },
+    {
+      "at": "82B973",
+      "width": 3,
+      "target": "8281FB",
+      "use": "82B972",
+      "meaning": "Approach."
+    },
+    {
+      "at": "82BC4B",
+      "width": 2,
+      "bank": "82",
+      "target": "82BD51",
+      "use": "82BC4A",
+      "meaning": "Horizontal recoil."
+    },
+    {
+      "at": "82BC52",
+      "width": 3,
+      "target": "849B03",
+      "use": "82BC51",
+      "meaning": "Player contact."
+    },
+    {
+      "at": "82BC56",
+      "width": 3,
+      "target": "849B43",
+      "use": "82BC55",
+      "meaning": "Weapon test."
+    },
+    {
+      "at": "82BC84",
+      "width": 3,
+      "target": "82808F",
+      "use": "82BC83",
+      "meaning": "Display submission."
+    },
+    {
+      "at": "82BC8D",
+      "width": 3,
+      "target": "82806E",
+      "use": "82BC8C",
+      "meaning": "Second window check."
+    },
+    {
+      "at": "82BA91",
+      "width": 2,
+      "bank": "82",
+      "target": "82BD51",
+      "use": "82BA90",
+      "meaning": "Wreck recoil."
+    },
+    {
+      "at": "82BD3F",
+      "width": 2,
+      "bank": "82",
+      "target": "82BBBC",
+      "use": "82BD3E",
+      "meaning": "Adjacent fall helper."
+    },
+    {
+      "at": "82BBBD",
+      "width": 3,
+      "target": "8281E8",
+      "use": "82BBBC",
+      "meaning": "Wreck acceleration."
+    },
+    {
+      "at": "82BAC6",
+      "width": 2,
+      "bank": "82",
+      "target": "82BD3B",
+      "use": "82BAC5",
+      "meaning": "Wreck contact uses the fall step instead of hover."
+    },
+    {
+      "at": "82BB27",
+      "width": 2,
+      "bank": "82",
+      "target": "82BD3B",
+      "use": "82BB26",
+      "meaning": "Wreck contact uses the fall step instead of hover."
+    },
+    {
+      "at": "82BB4D",
+      "width": 2,
+      "bank": "82",
+      "target": "82BD3B",
+      "use": "82BB4C",
+      "meaning": "Wreck contact uses the fall step instead of hover."
+    }
+  ],
+  "fields": [
+    {
+      "base": "Bee Blader direct page, $0E68 + 64*n, n=0..14",
+      "offset": "+$01",
+      "size": 1,
+      "meaning": "Even primary offset. Six, eight, ten and twelve all step hover. Fourteen leaves it.",
+      "refs": [
+        "82B899",
+        "82B995",
+        "82B9B3",
+        "82BC7F"
+      ]
+    },
+    {
+      "base": "Bee Blader direct page, $0E68 + 64*n, n=0..14",
+      "offset": "+$02",
+      "size": 1,
+      "meaning": "Attack entry latch or even wreck substate.",
+      "refs": [
+        "82B9B5",
+        "82B9C9",
+        "82BA1A",
+        "82BA4C",
+        "82BA93"
+      ]
+    },
+    {
+      "base": "Bee Blader direct page, $0E68 + 64*n, n=0..14",
+      "offset": "+$05",
+      "size": 2,
+      "meaning": "Integer X used at launch before horizontal recoil. No horizontal displacement at $BBD1.",
+      "refs": [
+        "82B9EC",
+        "82BC09",
+        "82BC35",
+        "82BD5F"
+      ]
+    },
+    {
+      "base": "Bee Blader direct page, $0E68 + 64*n, n=0..14",
+      "offset": "+$07",
+      "size": 3,
+      "meaning": "Y position modulo 2^24 in 1/256 pixel units. +$07 is the fraction, +$08..09 the unsigned integer.",
+      "refs": [
+        "82B951",
+        "82B98F",
+        "828260",
+        "828265",
+        "828271",
+        "828279",
+        "82BBD7"
+      ]
+    },
+    {
+      "base": "Bee Blader direct page, $0E68 + 64*n, n=0..14",
+      "offset": "+$0A",
+      "size": 1,
+      "meaning": "Actor $22 temporarily replaced by $27 for both deployment scans.",
+      "refs": [
+        "82BA54",
+        "82BA5C",
+        "82BA6B",
+        "82BA73",
+        "84A1E2"
+      ]
+    },
+    {
+      "base": "Bee Blader direct page, $0E68 + 64*n, n=0..14",
+      "offset": "+$0E",
+      "size": 1,
+      "meaning": "Display status set to $81 in range or cleared outside.",
+      "refs": [
+        "8280DD",
+        "8280B1"
+      ]
+    },
+    {
+      "base": "Bee Blader direct page, $0E68 + 64*n, n=0..14",
+      "offset": "+$11",
+      "size": 1,
+      "meaning": "Flag byte merged from +$33 before dispatch.",
+      "refs": [
+        "82B891",
+        "82BC77"
+      ]
+    },
+    {
+      "base": "Bee Blader direct page, $0E68 + 64*n, n=0..14",
+      "offset": "+$12",
+      "size": 1,
+      "meaning": "Display queue byte offset four.",
+      "refs": [
+        "82B91A",
+        "8280E1"
+      ]
+    },
+    {
+      "base": "Bee Blader direct page, $0E68 + 64*n, n=0..14",
+      "offset": "+$1C",
+      "size": 2,
+      "meaning": "Signed 8.8 upward speed. Hover flips between $0040 and $FFC0.",
+      "refs": [
+        "82B98D",
+        "828263",
+        "828269",
+        "82BBE7",
+        "82BBED"
+      ]
+    },
+    {
+      "base": "Bee Blader direct page, $0E68 + 64*n, n=0..14",
+      "offset": "+$1E",
+      "size": 1,
+      "meaning": "Unsigned magnitude added on approach and subtracted during wreck. Ignored in hover.",
+      "refs": [
+        "82B955",
+        "8281FF",
+        "82BAB9",
+        "82BB02",
+        "8281EC"
+      ]
+    },
+    {
+      "base": "Bee Blader direct page, $0E68 + 64*n, n=0..14",
+      "offset": "+$20",
+      "size": 2,
+      "meaning": "Contact pointer $CC18 changes to $CC22 for the wreck.",
+      "refs": [
+        "82B92D",
+        "82BAAF"
+      ]
+    },
+    {
+      "base": "Bee Blader direct page, $0E68 + 64*n, n=0..14",
+      "offset": "+$27",
+      "size": 1,
+      "meaning": "Health byte. Clear the high response marker before subtracting from saved health.",
+      "refs": [
+        "82B91E",
+        "82BC4D",
+        "82BC5D",
+        "82BC67"
+      ]
+    },
+    {
+      "base": "Bee Blader direct page, $0E68 + 64*n, n=0..14",
+      "offset": "+$2B",
+      "size": 1,
+      "meaning": "Contact bit two starts the oscillator and later indicates wreck landing.",
+      "refs": [
+        "82B97A",
+        "82BD4C"
+      ]
+    },
+    {
+      "base": "Bee Blader direct page, $0E68 + 64*n, n=0..14",
+      "offset": "+$31",
+      "size": 2,
+      "meaning": "Saved second camera bound.",
+      "refs": [
+        "82B941",
+        "82BC9F"
+      ]
+    },
+    {
+      "base": "Bee Blader direct page, $0E68 + 64*n, n=0..14",
+      "offset": "+$33",
+      "size": 1,
+      "meaning": "Mask of original flags restored before the window check.",
+      "refs": [
+        "82B916",
+        "82B88F"
+      ]
+    },
+    {
+      "base": "Bee Blader direct page, $0E68 + 64*n, n=0..14",
+      "offset": "+$34",
+      "size": 1,
+      "meaning": "Predecrement countdown in eligible body visits. A failed request still consumes its visit.",
+      "refs": [
+        "82B999",
+        "82B9A5",
+        "82B9CB",
+        "82BA29",
+        "82BA65"
+      ]
+    },
+    {
+      "base": "Bee Blader direct page, $0E68 + 64*n, n=0..14",
+      "offset": "+$35",
+      "size": 2,
+      "meaning": "Integer pivot captured before the one-pixel lift. Remains fixed throughout all four hover consumers.",
+      "refs": [
+        "82B988",
+        "82BBDA"
+      ]
+    },
+    {
+      "base": "Bee Blader direct page, $0E68 + 64*n, n=0..14",
+      "offset": "+$39",
+      "size": 2,
+      "meaning": "Small rotor address for distant retirement.",
+      "refs": [
+        "82B908",
+        "82B8B5"
+      ]
+    },
+    {
+      "base": "Bee Blader direct page, $0E68 + 64*n, n=0..14",
+      "offset": "+$3B",
+      "size": 2,
+      "meaning": "Saved first camera bound.",
+      "refs": [
+        "82B93C",
+        "82BC9A"
+      ]
+    },
+    {
+      "base": "Bee Blader direct page, $0E68 + 64*n, n=0..14",
+      "offset": "+$3D",
+      "size": 1,
+      "meaning": "Pre-contact health snapshot.",
+      "refs": [
+        "82BC4F",
+        "82BC64"
+      ]
+    },
+    {
+      "base": "Bee Blader direct page, $0E68 + 64*n, n=0..14",
+      "offset": "+$3E",
+      "size": 1,
+      "meaning": "Horizontal recoil debt applied one pixel per odd clock before adding new debt.",
+      "refs": [
+        "82B8E3",
+        "82BD5B",
+        "82BD5F",
+        "82BC73"
+      ]
+    },
+    {
+      "base": "Projectile X = $1428 + 64*n",
+      "offset": "+$0C",
+      "size": 2,
+      "meaning": "Parent bound to the missile. Round setup does not make this write.",
+      "refs": [
+        "82BC1C"
+      ]
+    },
+    {
+      "base": "WRAM",
+      "offset": "$0000 + Y",
+      "size": 2,
+      "meaning": "Matching regular actor address list. Y increases by two per peer and excludes self.",
+      "refs": [
+        "84A1E9",
+        "84A1F3",
+        "84A1F5"
+      ]
+    },
+    {
+      "base": "Data bank $86",
+      "offset": "$CBF8",
+      "size": 32,
+      "meaning": "One-byte primary offsets selected by the five low bits of the draw.",
+      "refs": [
+        "82B9AD",
+        "82B9B0"
+      ]
+    }
+  ],
+  "sources": [
+    "docs/parity/native-dispatch/x1.md",
+    "docs/parity/x1-intro/README.md",
+    "docs/parity/native-code/x1/x1-event-1b.md",
+    "tools/parity/native_placements.py",
+    "XSharp.Bosses.X1/BeeBladerMotion.cs",
+    "XSharp.Bosses.X1/BeeBlader.cs",
+    "XSharp.Tests/IntroBeeBladerTests.cs"
+  ],
+  "gaps": [
+    "The native population Y is twice the peer count. CPY #3 blocks at two matching peers, while BeeBladerMotion.Attack admits two and IntroBeeBladerTests expects deployment with two. The managed live content filter also differs from the ROM slot-word test.",
+    "The period assumes uninterrupted hover calls without coordinate wrap. Absolute differences compare unsigned words. Of all 65536 speed words only $8000 is nonzero and self-negating, causing two steps to add 256 pixels instead of restoring Y. Normal setup never uses it.",
+    "Static ROM and formula checks only. No emulator or managed replay. Register widths listed at shared joins represent one incoming path, with alternate widths noted where relevant."
+  ]
+}

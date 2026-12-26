@@ -1,0 +1,1681 @@
+{
+  "id": "x1-pool-f793-12",
+  "game": "X1",
+  "title": "Hostile selector $12 links to its parent and gates updates by timer parity",
+  "summary": "X1 USA, SHA-1 449A00631208FBCC8D58209E66D0D488674B7FB1. The $F793 projectile directory is separate from the stage placement families. The producer at $82:B860 creates $12 at owner X minus eight and Y plus seven and records reciprocal addresses. Its caller is unconfirmed. Selector $12 starts at $78, tests its linked parent and a local request byte, then changes sequence and counts down from $FE. The outer handler runs shared processing only for an active record with an odd resulting timer. With no early request or interruption the 120 monitoring calls yield 60 odd values. Release depends on the sign of +$0F after the sequence step.",
+  "sources": [
+    "EnemyExtractor/RomImage.cs",
+    "docs/parity/native-dispatch/x1.md",
+    "docs/parity/native-code/x1/x1-actor-death-rogumer-cannon.md",
+    "docs/bosses/X1.md",
+    "EnemyExtractor/Data/catalog.json",
+    "XSharp/Engine/BaseEngine.cs"
+  ],
+  "blocks": [
+    {
+      "at": "80D4A3",
+      "m": 8,
+      "x": 8,
+      "role": "Begin the ordinary hostile sweep.",
+      "notes": {
+        "80D4A3": "Prepare word A for D."
+      },
+      "count": 1
+    },
+    {
+      "at": "80D4A5",
+      "m": 16,
+      "x": 8,
+      "role": "Install a $40-byte record base.",
+      "notes": {
+        "80D4A5": "The first of eight ordinary slots starts at $1428.",
+        "80D4A9": "Use byte registers for the status test."
+      },
+      "count": 3
+    },
+    {
+      "at": "80D4AB",
+      "m": 8,
+      "x": 8,
+      "role": "Run commands for nonzero status.",
+      "notes": {
+        "80D4AD": "Skip an inactive record.",
+        "80D4AF": "Call before the coordinate snapshots.",
+        "80D4B2": "Clear carry and widen A."
+      },
+      "count": 4
+    },
+    {
+      "at": "80D4B4",
+      "m": 16,
+      "x": 8,
+      "role": "Advance the ordinary slot.",
+      "notes": {
+        "80D4B5": "Add $40 to the direct page base.",
+        "80D4BB": "Loop below $1628.",
+        "80D4BD": "Use byte widths on return."
+      },
+      "count": 5
+    },
+    {
+      "at": "80D4BF",
+      "m": 8,
+      "x": 8,
+      "role": "Ordinary sweep return.",
+      "notes": {
+        "80D4BF": "Return after the last ordinary slot."
+      },
+      "count": 1
+    },
+    {
+      "at": "80D4C0",
+      "m": 8,
+      "x": 8,
+      "role": "Begin the restricted sweep.",
+      "notes": {
+        "80D4C0": "Use word A for D."
+      },
+      "count": 1
+    },
+    {
+      "at": "80D4C2",
+      "m": 16,
+      "x": 8,
+      "role": "Install the broader restricted range.",
+      "notes": {
+        "80D4C2": "Begin at $1228, eight slots earlier than the ordinary sweep.",
+        "80D4C6": "Return to byte registers."
+      },
+      "count": 3
+    },
+    {
+      "at": "80D4C8",
+      "m": 8,
+      "x": 8,
+      "role": "Restrict full command processing to negative statuses.",
+      "notes": {
+        "80D4CA": "Zero skips the slot.",
+        "80D4CC": "Positive status tests flags instead of executing its command.",
+        "80D4CE": "Negative status enters after the coordinate snapshots.",
+        "80D4D1": "Advance without retesting +$0E."
+      },
+      "count": 5
+    },
+    {
+      "at": "80D4D3",
+      "m": 8,
+      "x": 8,
+      "role": "Handle a positive status.",
+      "notes": {
+        "80D4D5": "If bit seven is clear skip the helper as well.",
+        "80D4D7": "Call alternate bounds processing without advancing the projectile state.",
+        "80D4DB": "Use word A and clear carry."
+      },
+      "count": 4
+    },
+    {
+      "at": "80D4DD",
+      "m": 16,
+      "x": 8,
+      "role": "Advance the restricted sweep.",
+      "notes": {
+        "80D4DE": "Use the same $40-byte stride.",
+        "80D4E4": "Stop before $1628, for sixteen records in this sweep.",
+        "80D4E6": "Restore byte widths."
+      },
+      "count": 5
+    },
+    {
+      "at": "80D4E8",
+      "m": 8,
+      "x": 8,
+      "role": "Restricted sweep return.",
+      "notes": {
+        "80D4E8": "Return after visiting the last slot."
+      },
+      "count": 1
+    },
+    {
+      "at": "80D4E9",
+      "m": 8,
+      "x": 8,
+      "role": "Ordinary coordinate snapshots.",
+      "notes": {
+        "80D4E9": "Use word A."
+      },
+      "count": 1
+    },
+    {
+      "at": "80D4EB",
+      "m": 16,
+      "x": 8,
+      "role": "Save the current integer coordinates.",
+      "notes": {
+        "80D4ED": "Copy X from +$05 to +$22.",
+        "80D4F1": "Copy Y from +$08 to +$24."
+      },
+      "count": 4
+    },
+    {
+      "at": "80D4F3",
+      "m": 16,
+      "x": 8,
+      "role": "Join ordinary and restricted processing.",
+      "notes": {
+        "80D4F3": "This SEP normalizes word A after the snapshots and byte A from the restricted path."
+      },
+      "count": 1
+    },
+    {
+      "at": "80D4F5",
+      "m": 8,
+      "x": 8,
+      "role": "Select a command word from the hostile table.",
+      "notes": {
+        "80D4F7": "Clear bit seven of +$0E before command dispatch.",
+        "80D4FB": "Double selector $12 to byte offset $24.",
+        "80D4FD": "Read the word in program bank $80. The bridge RTS returns to the sweep."
+      },
+      "count": 6
+    },
+    {
+      "at": "80D556",
+      "m": 8,
+      "x": 8,
+      "role": "Context for a separate stage actor with compatible link fields.",
+      "notes": {
+        "80D558": "Double the type 3 ID, not the projectile selector.",
+        "80D55A": "Use the stage actor table in bank $80."
+      },
+      "count": 4
+    },
+    {
+      "at": "80F84E",
+      "m": 8,
+      "x": 8,
+      "role": "Hostile selector $12 bridge.",
+      "notes": {
+        "80F84E": "Pass the active slot in D to bank $82.",
+        "80F852": "Return to the sweep after the far return."
+      },
+      "count": 2
+    },
+    {
+      "at": "80FA6C",
+      "m": 8,
+      "x": 8,
+      "role": "Type 3 $21 bridge.",
+      "notes": {
+        "80FA6C": "Enter the neighboring actor controller."
+      },
+      "count": 2
+    },
+    {
+      "at": "82808F",
+      "m": 8,
+      "x": 8,
+      "role": "Begin the odd-timer position check.",
+      "notes": {
+        "82808F": "Use word A for the coordinate differences."
+      },
+      "count": 1
+    },
+    {
+      "at": "828091",
+      "m": 16,
+      "x": 8,
+      "role": "Test biased differences as unsigned words.",
+      "notes": {
+        "828094": "Subtract the reference X from the current X.",
+        "82809E": "Reject if the wrapped difference plus $60 reaches $01C0.",
+        "8280A3": "Subtract the reference Y from the current Y.",
+        "8280AD": "Accept if the wrapped difference plus $50 is below $0180.",
+        "8280AF": "Return to byte A on rejection."
+      },
+      "count": 15
+    },
+    {
+      "at": "8280B1",
+      "m": 8,
+      "x": 8,
+      "role": "Reject the position.",
+      "notes": {
+        "8280B1": "Clear flags without freeing the slot."
+      },
+      "count": 2
+    },
+    {
+      "at": "8280D9",
+      "m": 16,
+      "x": 8,
+      "role": "Accept the position.",
+      "notes": {
+        "8280D9": "Restore byte A for the flag write."
+      },
+      "count": 1
+    },
+    {
+      "at": "8280DB",
+      "m": 8,
+      "x": 8,
+      "role": "Select a shared list using the slot control byte.",
+      "notes": {
+        "8280DD": "Set +$0E to $81.",
+        "8280E1": "Use +$12, which this initializer does not write.",
+        "8280E3": "For nonnegative values use the raw byte offset.",
+        "8280E5": "A negative control byte selects offset $0A.",
+        "8280E7": "Use the bank $82 word table."
+      },
+      "count": 7
+    },
+    {
+      "at": "8282D3",
+      "m": 8,
+      "x": 8,
+      "role": "Separate free record search.",
+      "notes": {
+        "8282D3": "Widen both registers."
+      },
+      "count": 1
+    },
+    {
+      "at": "8282D5",
+      "m": 16,
+      "x": 16,
+      "role": "Distinguish this pool from the one used by $12.",
+      "notes": {
+        "8282D5": "Start at $1928.",
+        "8282DB": "Use the common success return.",
+        "8282DF": "Stride is $20 bytes.",
+        "8282E6": "Stop below $1D08.",
+        "8282E8": "Restore byte A on failure."
+      },
+      "count": 10
+    },
+    {
+      "at": "8282EA",
+      "m": 8,
+      "x": 16,
+      "role": "Separate search failure.",
+      "notes": {
+        "8282EA": "A nonzero result skips the unrelated allocation."
+      },
+      "count": 2
+    },
+    {
+      "at": "82833B",
+      "m": 16,
+      "x": 16,
+      "role": "Signal allocation success.",
+      "notes": {
+        "82833B": "Set byte A and Z, preserving the selected word X."
+      },
+      "count": 1
+    },
+    {
+      "at": "82833D",
+      "m": 8,
+      "x": 16,
+      "role": "Free-slot return.",
+      "notes": {
+        "82833D": "Return without clearing the remainder of the slot."
+      },
+      "count": 1
+    },
+    {
+      "at": "828358",
+      "m": 8,
+      "x": 8,
+      "role": "Begin the free-slot scan.",
+      "notes": {
+        "828358": "Widen both registers before scanning."
+      },
+      "count": 1
+    },
+    {
+      "at": "82835A",
+      "m": 16,
+      "x": 16,
+      "role": "Match the ordinary command sweep exactly.",
+      "notes": {
+        "828360": "Only two zero bytes qualify as a free slot.",
+        "828364": "Use a $40-byte stride.",
+        "82835A": "Start at $1428.",
+        "82835D": "Check the word containing status and primary state.",
+        "82836B": "Repeat below $1628, for eight slots.",
+        "82836D": "After exhaustion restore only byte A."
+      },
+      "count": 10
+    },
+    {
+      "at": "82836F",
+      "m": 8,
+      "x": 16,
+      "role": "Signal allocation failure.",
+      "notes": {
+        "82836F": "Loading one clears Z. X is still a word."
+      },
+      "count": 2
+    },
+    {
+      "at": "8283A3",
+      "m": 8,
+      "x": 8,
+      "role": "Release an ordinary hostile slot.",
+      "notes": {
+        "8283A3": "Use word stores."
+      },
+      "count": 1
+    },
+    {
+      "at": "8283A5",
+      "m": 16,
+      "x": 8,
+      "role": "Clear four words before returning.",
+      "notes": {
+        "8283A5": "Clear the status and primary state.",
+        "8283A7": "Clear +$02 and +$03.",
+        "8283A9": "Clear flags and sequence status.",
+        "8283AB": "Also clear the word at +$2C. The owner link is untouched here.",
+        "8283AD": "Restore byte A."
+      },
+      "count": 5
+    },
+    {
+      "at": "8283AF",
+      "m": 8,
+      "x": 8,
+      "role": "Release return.",
+      "notes": {
+        "8283AF": "Return to the state-four handler."
+      },
+      "count": 1
+    },
+    {
+      "at": "82951D",
+      "m": 8,
+      "x": 8,
+      "role": "Dispatch and then gate shared processing by the resulting status and timer.",
+      "notes": {
+        "829524": "After a release the status is zero, bypassing all further work.",
+        "829528": "Move timer bit zero to carry without writing the timer.",
+        "829529": "Even values skip both helpers. This includes the initialization and transition calls.",
+        "82951D": "Read the raw state byte as a word-table offset.",
+        "82951F": "Call the handler locally. No shift or range check precedes this table.",
+        "82952B": "Invoke shared processing on active odd values only.",
+        "82952F": "Tail into the wider position bounds check."
+      },
+      "count": 9
+    },
+    {
+      "at": "829533",
+      "m": 8,
+      "x": 8,
+      "role": "Inactive or even timer return.",
+      "notes": {
+        "829533": "Return to the bridge without invoking the two helpers."
+      },
+      "count": 1
+    },
+    {
+      "at": "82953A",
+      "m": 8,
+      "x": 8,
+      "role": "Initialize the sequence and fixed parameters.",
+      "notes": {
+        "829544": "Copy the byte from $7F:833D into +$11.",
+        "829548": "Set +$16 to $3E.",
+        "829550": "Start sequence zero.",
+        "829554": "Prepare a word store.",
+        "82953C": "Advance to state two.",
+        "82953E": "Clear local byte +$18.",
+        "82954C": "Set +$10 to $3D."
+      },
+      "count": 12
+    },
+    {
+      "at": "829556",
+      "m": 16,
+      "x": 8,
+      "role": "Store the local relative lookup base.",
+      "notes": {
+        "829559": "Write the word $B0F5 at +$31. No bank is stored by this instruction.",
+        "82955B": "Restore byte A."
+      },
+      "count": 3
+    },
+    {
+      "at": "82955D",
+      "m": 8,
+      "x": 8,
+      "role": "Seed the timer.",
+      "notes": {
+        "82955F": "Initialize +$37 to $78. This even value skips the outer odd-value path."
+      },
+      "count": 3
+    },
+    {
+      "at": "829562",
+      "m": 8,
+      "x": 8,
+      "role": "Load a parent address with a word index.",
+      "notes": {
+        "829562": "Keep A as a byte and widen X."
+      },
+      "count": 1
+    },
+    {
+      "at": "829564",
+      "m": 8,
+      "x": 16,
+      "role": "Check the low seven bits of the parent value.",
+      "notes": {
+        "829564": "Load the word link at +$0C without a separate null or identity check.",
+        "829566": "Read the byte at parent plus $27.",
+        "829571": "Restore byte X.",
+        "82956B": "Keep the timer if any low bit is set. Bit seven alone does not qualify.",
+        "82956F": "Otherwise force the timer to one before the decrement."
+      },
+      "count": 7
+    },
+    {
+      "at": "829573",
+      "m": 8,
+      "x": 8,
+      "role": "Step the sequence and enter state four on timeout or request.",
+      "notes": {
+        "829573": "Run the sequence step even on a forced expiry.",
+        "829577": "Decrement after the parent check. An untouched seed of $78 lasts 120 eligible state-two calls.",
+        "829579": "A zero result takes priority over the request.",
+        "829581": "Switch to offset four.",
+        "829585": "Start sequence two.",
+        "82957D": "If +$0B is zero and time remains, stay in state two.",
+        "82958B": "Set the timer to $FE, suppressing the outer odd-value path on this transition."
+      },
+      "count": 12
+    },
+    {
+      "at": "82958E",
+      "m": 8,
+      "x": 8,
+      "role": "Wait for the sequence status to signal release.",
+      "notes": {
+        "829590": "Step the sequence before testing the status.",
+        "829596": "A clear sign bit in +$0F keeps the slot active.",
+        "829598": "A set sign bit clears four slot words.",
+        "82958E": "Decrement modulo 256. There is no zero test here.",
+        "82959C": "The outer wrapper checks status again."
+      },
+      "count": 6
+    },
+    {
+      "at": "82AE11",
+      "m": 8,
+      "x": 8,
+      "role": "Actor primary dispatch.",
+      "notes": {
+        "82AE13": "Primary offset two enters the action controller."
+      },
+      "count": 2
+    },
+    {
+      "at": "82AE1C",
+      "m": 8,
+      "x": 8,
+      "role": "Anglerge startup action selector.",
+      "notes": {
+        "82AE1E": "Use the current +$02 as a raw offset."
+      },
+      "count": 2
+    },
+    {
+      "at": "82AE57",
+      "m": 8,
+      "x": 8,
+      "role": "Anglerge initializes a compatible +$27 field.",
+      "notes": {
+        "82AE5D": "Set actor +$27 to $40, a nonzero value after masking with $7F.",
+        "82AE5F": "Set +$29 to the same byte."
+      },
+      "count": 7
+    },
+    {
+      "at": "82AF54",
+      "m": 8,
+      "x": 8,
+      "role": "Actual actor call preceding the candidate producer.",
+      "notes": {
+        "82AF57": "The call enters $B82F and ends at $B85F. It does not fall through into $B860."
+      },
+      "count": 2
+    },
+    {
+      "at": "82AF91",
+      "m": 8,
+      "x": 8,
+      "role": "Actor action dispatch.",
+      "notes": {
+        "82AF93": "Clamp a negative decremented +$3B to zero.",
+        "82AF99": "Use the raw action byte at +$02. Offsets four and six share one routine."
+      },
+      "count": 5
+    },
+    {
+      "at": "82AFBC",
+      "m": 8,
+      "x": 8,
+      "role": "Anglerge clears the compatible +$27 field.",
+      "notes": {
+        "82AFBE": "Advance to primary state four.",
+        "82AFC2": "Clear the value tested by the projectile if linked to this record."
+      },
+      "count": 4
+    },
+    {
+      "at": "82B07B",
+      "m": 8,
+      "x": 8,
+      "role": "Candidate owner action setup clears the prospective child link.",
+      "notes": {
+        "82B07D": "A nonzero substate goes to the recurring path.",
+        "82B07F": "Mark the action initialized.",
+        "82B085": "Store a separate $78 countdown in actor +$16.",
+        "82B089": "Clear both bytes of the prospective +$36 link.",
+        "82B091": "Only action six executes the remaining setup.",
+        "82B098": "If +$3A was nonzero leave the mask zero.",
+        "82B0A1": "Mask a shared result and write it to +$1F.",
+        "82B0AA": "Keep a nonzero result.",
+        "82B0AE": "A nonzero +$3B can raise a zero result to one.",
+        "82B0B4": "Return without invoking the candidate producer."
+      },
+      "count": 27
+    },
+    {
+      "at": "82B0B5",
+      "m": 8,
+      "x": 8,
+      "role": "Recurring actor path.",
+      "notes": {
+        "82B0B5": "Clear +$2C.",
+        "82B0B7": "This nearby call targets $B630, a separate allocator path. The later countdown follows an intervening conditional cue."
+      },
+      "count": 2
+    },
+    {
+      "at": "82B0CF",
+      "m": 8,
+      "x": 8,
+      "role": "Inspect the potential link on countdown expiry.",
+      "notes": {
+        "82B0CF": "Decrement the separate actor timer.",
+        "82B0D1": "While it remains nonzero consult a shared condition.",
+        "82B0D3": "Prepare a word index."
+      },
+      "count": 3
+    },
+    {
+      "at": "82B0D5",
+      "m": 8,
+      "x": 16,
+      "role": "Conditional write through the candidate link.",
+      "notes": {
+        "82B0D5": "Load the actor word +$36 into X.",
+        "82B0D7": "Skip the write for a null link.",
+        "82B0D9": "Increment target +$0B. This matches the projectile request layout but the destination is not identified by ID.",
+        "82B0DC": "Restore byte X."
+      },
+      "count": 4
+    },
+    {
+      "at": "82B0DE",
+      "m": 8,
+      "x": 8,
+      "role": "Reset the candidate actor action.",
+      "notes": {
+        "82B0DE": "Reset +$02.",
+        "82B0E0": "Reset +$03."
+      },
+      "count": 3
+    },
+    {
+      "at": "82B0E3",
+      "m": 8,
+      "x": 8,
+      "role": "Alternative entry to the link check.",
+      "notes": {
+        "82B0E3": "Test a separate condition.",
+        "82B0E6": "A zero result returns without acting on the link.",
+        "82B0E8": "A negative result reaches the same check before expiry. Positive results continue with movement outside this excerpt."
+      },
+      "count": 3
+    },
+    {
+      "at": "82B5E1",
+      "m": 8,
+      "x": 8,
+      "role": "Compute the candidate actor condition.",
+      "notes": {
+        "82B5E1": "Use word A and clear carry, retaining byte indices."
+      },
+      "count": 1
+    },
+    {
+      "at": "82B5E3",
+      "m": 16,
+      "x": 8,
+      "role": "Two byte locks precede the position comparison.",
+      "notes": {
+        "82B5E6": "A nonzero $0C32 selects zero.",
+        "82B5EB": "A nonzero $1F0C also selects zero.",
+        "82B5EF": "Subtract $A0 from the actor X by word addition.",
+        "82B5F5": "If the wrapped result is at least $0BAD unsigned, return $FF and force the link check.",
+        "82B5FD": "Store actor X plus 16.",
+        "82B606": "Store actor Y plus nine.",
+        "82B612": "The other two words come from $0BAD and $0BB0.",
+        "82B615": "Narrow A for the shared test."
+      },
+      "count": 21
+    },
+    {
+      "at": "82B617",
+      "m": 8,
+      "x": 8,
+      "role": "Test the result range.",
+      "notes": {
+        "82B61D": "A value at least $1C returns zero.",
+        "82B621": "A value below $15 also returns zero.",
+        "82B623": "Return one for the inclusive range $15 through $1B."
+      },
+      "count": 7
+    },
+    {
+      "at": "82B626",
+      "m": 16,
+      "x": 8,
+      "role": "Zero-result join.",
+      "notes": {
+        "82B626": "Normalize either incoming width to byte A."
+      },
+      "count": 1
+    },
+    {
+      "at": "82B628",
+      "m": 8,
+      "x": 8,
+      "role": "Zero result.",
+      "notes": {
+        "82B628": "Return zero so the actor skips link processing."
+      },
+      "count": 2
+    },
+    {
+      "at": "82B62B",
+      "m": 16,
+      "x": 8,
+      "role": "Negative-result join.",
+      "notes": {
+        "82B62B": "Restore byte A."
+      },
+      "count": 1
+    },
+    {
+      "at": "82B62D",
+      "m": 8,
+      "x": 8,
+      "role": "Negative result.",
+      "notes": {
+        "82B62D": "Return $FF for the early link test."
+      },
+      "count": 2
+    },
+    {
+      "at": "82B630",
+      "m": 8,
+      "x": 8,
+      "role": "Separate allocator in the recurring actor path.",
+      "notes": {
+        "82B635": "Skip the allocation unless the low two bits of $0B9C are clear.",
+        "82B637": "This JSL searches the distinct $1928 pool."
+      },
+      "count": 4
+    },
+    {
+      "at": "82B63B",
+      "m": 8,
+      "x": 16,
+      "role": "Verify the unrelated selector used on success.",
+      "notes": {
+        "82B63B": "Failure skips creation.",
+        "82B642": "The actor writes ID $1B to a different pool.",
+        "82B64C": "Action six retains the initial Y value.",
+        "82B656": "Write the low Y byte as the variant.",
+        "82B659": "Widen A for coordinate arithmetic."
+      },
+      "count": 14
+    },
+    {
+      "at": "82B65B",
+      "m": 16,
+      "x": 16,
+      "role": "Finish positioning the unrelated record.",
+      "notes": {
+        "82B664": "Store the adjusted Y.",
+        "82B675": "Store the adjusted X.",
+        "82B678": "Restore byte A."
+      },
+      "count": 12
+    },
+    {
+      "at": "82B67A",
+      "m": 8,
+      "x": 16,
+      "role": "Restore byte indices.",
+      "notes": {
+        "82B67A": "Both allocation outcomes leave with byte X."
+      },
+      "count": 1
+    },
+    {
+      "at": "82B67C",
+      "m": 8,
+      "x": 8,
+      "role": "Return from the separate actor helper.",
+      "notes": {
+        "82B67C": "No projectile address is saved by this helper."
+      },
+      "count": 1
+    },
+    {
+      "at": "82B82F",
+      "m": 8,
+      "x": 8,
+      "role": "Distinguish the previous routine from the candidate projectile producer.",
+      "notes": {
+        "82B834": "Skip this request if either low bit in $0B9C is set.",
+        "82B836": "Search the separate pool starting at $1928."
+      },
+      "count": 4
+    },
+    {
+      "at": "82B83A",
+      "m": 8,
+      "x": 16,
+      "role": "The preceding routine writes a different local ID.",
+      "notes": {
+        "82B83A": "Failure skips all candidate writes.",
+        "82B841": "Write selector $20 to the small record.",
+        "82B844": "Use word A and clear carry."
+      },
+      "count": 5
+    },
+    {
+      "at": "82B846",
+      "m": 16,
+      "x": 16,
+      "role": "Apply offsets to the small record.",
+      "notes": {
+        "82B84B": "Copy Y plus $30.",
+        "82B858": "Copy X plus the masked value.",
+        "82B85B": "Restore byte A."
+      },
+      "count": 9
+    },
+    {
+      "at": "82B85D",
+      "m": 8,
+      "x": 16,
+      "role": "Restore byte indices after the preceding allocation.",
+      "notes": {
+        "82B85D": "Both allocation outcomes return at $B85F."
+      },
+      "count": 1
+    },
+    {
+      "at": "82B85F",
+      "m": 8,
+      "x": 8,
+      "role": "Boundary immediately before the producer.",
+      "notes": {
+        "82B85F": "The preceding routine returns here. Linear execution does not enter $82:B860."
+      },
+      "count": 1
+    },
+    {
+      "at": "82B860",
+      "m": 8,
+      "x": 8,
+      "role": "Producer body calls the ordinary hostile allocator.",
+      "notes": {
+        "82B860": "The entry widths here are assumed. The allocator forces its own widths and returns with byte A, word X and Z set only on success."
+      },
+      "count": 1
+    },
+    {
+      "at": "82B864",
+      "m": 8,
+      "x": 16,
+      "role": "Create the linked child only on success.",
+      "notes": {
+        "82B864": "Skip all child and owner writes on failure, keeping Z clear.",
+        "82B866": "Increment free status zero to one.",
+        "82B86B": "Store hostile selector $12.",
+        "82B86E": "Clear the local transition request.",
+        "82B871": "Store the word child address at owner +$36.",
+        "82B873": "Use word coordinates and clear carry."
+      },
+      "count": 7
+    },
+    {
+      "at": "82B875",
+      "m": 16,
+      "x": 16,
+      "role": "Position the child and link it back to D.",
+      "notes": {
+        "82B87A": "Copy owner X minus eight to child +$05.",
+        "82B883": "Copy owner Y plus seven to child +$08.",
+        "82B886": "Transfer D, the current owner base, to A.",
+        "82B887": "Write the owner word into child +$0C.",
+        "82B88A": "Set byte A and Z to signal success."
+      },
+      "count": 10
+    },
+    {
+      "at": "82B88C",
+      "m": 8,
+      "x": 16,
+      "role": "Join producer outcomes.",
+      "notes": {
+        "82B88C": "Set byte X without changing the resulting Z signal."
+      },
+      "count": 1
+    },
+    {
+      "at": "82B88E",
+      "m": 8,
+      "x": 8,
+      "role": "Producer local return.",
+      "notes": {
+        "82B88E": "The routine ends with RTS."
+      },
+      "count": 1
+    },
+    {
+      "at": "848EEA",
+      "m": 8,
+      "x": 8,
+      "role": "Begin the shared sequence step.",
+      "notes": {
+        "848EEA": "Stack the caller flags and bank before changing widths.",
+        "848EEC": "Use byte A and indices for the countdown."
+      },
+      "count": 3
+    },
+    {
+      "at": "848EEE",
+      "m": 8,
+      "x": 8,
+      "role": "Test the existing sequence interval.",
+      "notes": {
+        "848EEE": "Decrement +$13 before the test.",
+        "848EF0": "If time remains, preserve +$0F and go directly to the common return.",
+        "848EF5": "Use the bank value $AF for this update.",
+        "848EF6": "Set word A and clear carry, leaving byte Y."
+      },
+      "count": 6
+    },
+    {
+      "at": "848EF8",
+      "m": 16,
+      "x": 8,
+      "role": "Advance or redirect the local sequence pointer.",
+      "notes": {
+        "848EFA": "Advance by the three-byte stride.",
+        "848EFD": "Test +$0F as a byte because indices are still narrow.",
+        "848EFF": "A nonnegative status chooses the next record directly.",
+        "848F01": "For a negative status, stage the advanced pointer at +$14.",
+        "848F03": "Add the indirect word with the carry left by the previous addition.",
+        "848F05": "Join the status refresh."
+      },
+      "count": 7
+    },
+    {
+      "at": "848F07",
+      "m": 8,
+      "x": 8,
+      "role": "Begin sequence selection.",
+      "notes": {
+        "848F07": "Preserve flags and bank.",
+        "848F09": "Use word registers during address calculation."
+      },
+      "count": 3
+    },
+    {
+      "at": "848F0B",
+      "m": 16,
+      "x": 16,
+      "role": "Look up the sequence directory using +$16.",
+      "notes": {
+        "848F0B": "Save the input selector before computing the base.",
+        "848F10": "Mask +$16 to its low byte.",
+        "848F18": "The shift and addition multiply by three.",
+        "848F1C": "Read the low word from the three-byte directory in bank $AF.",
+        "848F20": "Store the base word locally.",
+        "848F22": "Use a byte for the bank lookup."
+      },
+      "count": 11
+    },
+    {
+      "at": "848F24",
+      "m": 8,
+      "x": 16,
+      "role": "Select the data bank for the relative word lookup.",
+      "notes": {
+        "848F24": "Read the third byte of the selected directory entry.",
+        "848F29": "Install that data bank temporarily.",
+        "848F2A": "Widen A."
+      },
+      "count": 4
+    },
+    {
+      "at": "848F2C",
+      "m": 16,
+      "x": 16,
+      "role": "Index the selected relative word table.",
+      "notes": {
+        "848F2F": "Keep the low selector byte, zero or two here.",
+        "848F32": "Double it to index words, yielding zero or four.",
+        "848F34": "Read the word through the local base using Y.",
+        "848F36": "Add the base to the relative value."
+      },
+      "count": 6
+    },
+    {
+      "at": "848F38",
+      "m": 16,
+      "x": 16,
+      "role": "Install the selected or advanced sequence pointer.",
+      "notes": {
+        "848F38": "A is a word on both paths. The selection path has word indices and the step path byte indices.",
+        "848F3A": "Normalize both widths before fetching control bytes."
+      },
+      "count": 2
+    },
+    {
+      "at": "848F3C",
+      "m": 8,
+      "x": 8,
+      "role": "Refresh the countdown and sequence status.",
+      "notes": {
+        "848F3E": "Store the next interval in +$13.",
+        "848F44": "Replace +$0F from the second control byte, including the sign tested by the final state.",
+        "848F49": "Store the third byte.",
+        "848F4D": "Set bit seven of +$17.",
+        "848F4F": "The non-expiring countdown branch also restores the bank here.",
+        "848F50": "Restore caller flags and widths."
+      },
+      "count": 12
+    },
+    {
+      "at": "848F51",
+      "m": 8,
+      "x": 8,
+      "role": "Sequence return.",
+      "notes": {
+        "848F51": "Both assigned callers use byte A and byte X on return."
+      },
+      "count": 1
+    }
+  ],
+  "fields": [
+    {
+      "base": "Hostile record",
+      "offset": "+$00",
+      "size": 1,
+      "meaning": "Status. Allocation sets one, release clears it and suppresses further work in the wrapper.",
+      "refs": [
+        "82B866",
+        "80D4AB",
+        "80D4C8",
+        "829522",
+        "8283A5"
+      ]
+    },
+    {
+      "base": "Hostile record",
+      "offset": "+$01",
+      "size": 1,
+      "meaning": "Raw byte offset for initialization, parent monitoring and final sequence.",
+      "refs": [
+        "82951D",
+        "82953C",
+        "829581",
+        "8283A5"
+      ]
+    },
+    {
+      "base": "Hostile record",
+      "offset": "+$05",
+      "size": 2,
+      "meaning": "Integer X copied from the owner with an offset of minus eight.",
+      "refs": [
+        "82B87A",
+        "80D4EB",
+        "828092"
+      ]
+    },
+    {
+      "base": "Hostile record",
+      "offset": "+$08",
+      "size": 2,
+      "meaning": "Integer Y copied from the owner with an offset of plus seven.",
+      "refs": [
+        "82B883",
+        "80D4EF",
+        "8280A1"
+      ]
+    },
+    {
+      "base": "Hostile record",
+      "offset": "+$0A",
+      "size": 1,
+      "meaning": "The producer sets local projectile ID $12. The sweep doubles it to byte offset $24.",
+      "refs": [
+        "82B86B",
+        "80D4F9",
+        "80D4FB"
+      ]
+    },
+    {
+      "base": "Hostile record",
+      "offset": "+$0B",
+      "size": 1,
+      "meaning": "Transition request cleared by the producer. A nonzero value triggers the final sequence when time remains.",
+      "refs": [
+        "82B86E",
+        "82957B"
+      ]
+    },
+    {
+      "base": "Hostile record",
+      "offset": "+$0C",
+      "size": 2,
+      "meaning": "Raw owner base from TDC. Word X loads this pointer to read the owner byte at +$27.",
+      "refs": [
+        "82B886",
+        "82B887",
+        "829564",
+        "829566"
+      ]
+    },
+    {
+      "base": "Hostile record",
+      "offset": "+$0E",
+      "size": 1,
+      "meaning": "Bit seven cleared by full dispatch and set on a successful bounds check.",
+      "refs": [
+        "80D4F7",
+        "80D4D3",
+        "8280B1",
+        "8280DD"
+      ]
+    },
+    {
+      "base": "Hostile record",
+      "offset": "+$0F",
+      "size": 1,
+      "meaning": "Sequence status. Its sign after the final step determines release.",
+      "refs": [
+        "829594",
+        "829596",
+        "8283A9",
+        "848EFD",
+        "848F44"
+      ]
+    },
+    {
+      "base": "Hostile record",
+      "offset": "+$10",
+      "size": 1,
+      "meaning": "Fixed initialization parameter $3D.",
+      "refs": [
+        "82954C"
+      ]
+    },
+    {
+      "base": "Hostile record",
+      "offset": "+$11",
+      "size": 1,
+      "meaning": "Initial value copied from $7F:833D.",
+      "refs": [
+        "829540",
+        "829544"
+      ]
+    },
+    {
+      "base": "Hostile record",
+      "offset": "+$12",
+      "size": 1,
+      "meaning": "Common list selector on a successful bounds check. No initialization is visible in the producer or the state-zero body.",
+      "refs": [
+        "8280E1",
+        "8280E3",
+        "8280E5"
+      ]
+    },
+    {
+      "base": "Hostile record",
+      "offset": "+$16",
+      "size": 1,
+      "meaning": "Fixed sequence parameter $3E.",
+      "refs": [
+        "829548",
+        "848F0E"
+      ]
+    },
+    {
+      "base": "Hostile record",
+      "offset": "+$18",
+      "size": 1,
+      "meaning": "Cleared on initialization.",
+      "refs": [
+        "82953E"
+      ]
+    },
+    {
+      "base": "Hostile record",
+      "offset": "+$22",
+      "size": 2,
+      "meaning": "Previous X snapshot for an ordinary dispatch.",
+      "refs": [
+        "80D4ED"
+      ]
+    },
+    {
+      "base": "Hostile record",
+      "offset": "+$24",
+      "size": 2,
+      "meaning": "Previous Y snapshot for an ordinary dispatch.",
+      "refs": [
+        "80D4F1"
+      ]
+    },
+    {
+      "base": "Hostile record",
+      "offset": "+$2C",
+      "size": 2,
+      "meaning": "Extra word cleared during release.",
+      "refs": [
+        "8283AB"
+      ]
+    },
+    {
+      "base": "Hostile record",
+      "offset": "+$31",
+      "size": 2,
+      "meaning": "Word $B0F5 supplied to subsequent common processing.",
+      "refs": [
+        "829556",
+        "829559"
+      ]
+    },
+    {
+      "base": "Hostile record",
+      "offset": "+$37",
+      "size": 1,
+      "meaning": "Dual-purpose byte. Seeds $78 then $FE, decrements in both active states and gates shared processing by its low bit after the state handler.",
+      "refs": [
+        "829526",
+        "829528",
+        "82955F",
+        "82956F",
+        "829577",
+        "82958B",
+        "82958E"
+      ]
+    },
+    {
+      "base": "Owner record",
+      "offset": "+$27",
+      "size": 1,
+      "meaning": "The low seven bits must remain nonzero to avoid forcing state-two expiry.",
+      "refs": [
+        "829566",
+        "829569",
+        "82956B"
+      ]
+    },
+    {
+      "base": "Owner record",
+      "offset": "+$36",
+      "size": 2,
+      "meaning": "Address of the successfully allocated hostile child. The failure path leaves the old value intact.",
+      "refs": [
+        "82B864",
+        "82B871"
+      ]
+    },
+    {
+      "base": "Hostile record",
+      "offset": "+$13",
+      "size": 1,
+      "meaning": "Sequence interval counter, separate from timer +$37. Refresh occurs on the decrement to zero.",
+      "refs": [
+        "848EEE",
+        "848EF0",
+        "848F3E"
+      ]
+    },
+    {
+      "base": "Hostile record",
+      "offset": "+$14",
+      "size": 2,
+      "meaning": "Selected sequence word base and current pointer. The step path advances it by three or follows a relative word.",
+      "refs": [
+        "848F20",
+        "848F34",
+        "848F38",
+        "848EF8",
+        "848F01"
+      ]
+    },
+    {
+      "base": "Hostile record",
+      "offset": "+$17",
+      "size": 1,
+      "meaning": "Third sequence byte, with bit seven set during control refresh.",
+      "refs": [
+        "848F49",
+        "848F4D"
+      ]
+    },
+    {
+      "base": "Type 3 $21 candidate",
+      "offset": "+$02",
+      "size": 1,
+      "meaning": "Actions four and six take the same substate path.",
+      "refs": [
+        "82AF97",
+        "82B08D",
+        "82B0DE"
+      ]
+    },
+    {
+      "base": "Type 3 $21 candidate",
+      "offset": "+$16",
+      "size": 1,
+      "meaning": "Separate actor timer seeded to $78. It does not alias the projectile timer.",
+      "refs": [
+        "82B085",
+        "82B0CF"
+      ]
+    },
+    {
+      "base": "Type 3 $21 candidate",
+      "offset": "+$36",
+      "size": 2,
+      "meaning": "Cleared at action setup and conditionally dereferenced on exit. It has the right shape for the producer link but no observed call establishes the relation.",
+      "refs": [
+        "82B089",
+        "82B08B",
+        "82B0D5",
+        "82B0D9"
+      ]
+    },
+    {
+      "base": "Type 3 $21 candidate",
+      "offset": "+$27",
+      "size": 1,
+      "meaning": "Initialized to $40 and later cleared when the primary state changes to four. A child linked here would observe the low seven bits.",
+      "refs": [
+        "82AE5D",
+        "82AFC2"
+      ]
+    }
+  ],
+  "pointers": [
+    {
+      "at": "80D4B0",
+      "width": 2,
+      "bank": "80",
+      "target": "80D4E9",
+      "use": "80D4AF",
+      "meaning": "Ordinary command preparation."
+    },
+    {
+      "at": "80D4CF",
+      "width": 2,
+      "bank": "80",
+      "target": "80D4F3",
+      "use": "80D4CE",
+      "meaning": "Restricted full dispatch."
+    },
+    {
+      "at": "80D4D8",
+      "width": 3,
+      "bank": "82",
+      "target": "8280B4",
+      "use": "80D4D7",
+      "meaning": "Conditional alternate processing for positive statuses."
+    },
+    {
+      "at": "80F7B7",
+      "width": 2,
+      "bank": "80",
+      "target": "80F84E",
+      "use": "80D4FD",
+      "meaning": "The $12 word at $F793 plus $24 points to the local bridge."
+    },
+    {
+      "at": "80F84F",
+      "width": 3,
+      "bank": "82",
+      "target": "82951D",
+      "use": "80F84E",
+      "meaning": "Full long-call operand for the assigned entry."
+    },
+    {
+      "at": "80F935",
+      "width": 2,
+      "bank": "80",
+      "target": "80FA6C",
+      "use": "80D55A",
+      "meaning": "Type 3 selector $21 occurs twice on stage one."
+    },
+    {
+      "at": "80FA6D",
+      "width": 3,
+      "bank": "82",
+      "target": "82AE11",
+      "use": "80FA6C",
+      "meaning": "Long call for the candidate owner context."
+    },
+    {
+      "at": "8280EA",
+      "width": 2,
+      "bank": "82",
+      "target": "82810B",
+      "use": "8280E7",
+      "meaning": "Zero selects this common handler."
+    },
+    {
+      "at": "8280EC",
+      "width": 2,
+      "bank": "82",
+      "target": "828120",
+      "use": "8280E7",
+      "meaning": "Two selects this common handler."
+    },
+    {
+      "at": "8280EE",
+      "width": 2,
+      "bank": "82",
+      "target": "828135",
+      "use": "8280E7",
+      "meaning": "Four selects this common handler."
+    },
+    {
+      "at": "8280F0",
+      "width": 2,
+      "bank": "82",
+      "target": "82814A",
+      "use": "8280E7",
+      "meaning": "Six selects this common handler."
+    },
+    {
+      "at": "8280F2",
+      "width": 2,
+      "bank": "82",
+      "target": "82815F",
+      "use": "8280E7",
+      "meaning": "Eight selects this common handler."
+    },
+    {
+      "at": "8280F4",
+      "width": 2,
+      "bank": "82",
+      "target": "8280F6",
+      "use": "8280E7",
+      "meaning": "Ten and negative control values selects this common handler."
+    },
+    {
+      "at": "82952C",
+      "width": 3,
+      "bank": "84",
+      "target": "848FCA",
+      "use": "82952B",
+      "meaning": "Conditional common helper on odd post-handler timer values."
+    },
+    {
+      "at": "829530",
+      "width": 3,
+      "bank": "82",
+      "target": "82808F",
+      "use": "82952F",
+      "meaning": "Tail into the wider bounds path."
+    },
+    {
+      "at": "829534",
+      "width": 2,
+      "bank": "82",
+      "target": "82953A",
+      "use": "82951F",
+      "meaning": "Offset zero initializes the slot."
+    },
+    {
+      "at": "829536",
+      "width": 2,
+      "bank": "82",
+      "target": "829562",
+      "use": "82951F",
+      "meaning": "Offset two watches the parent and the local request."
+    },
+    {
+      "at": "829538",
+      "width": 2,
+      "bank": "82",
+      "target": "82958E",
+      "use": "82951F",
+      "meaning": "Offset four waits for the sequence status sign bit."
+    },
+    {
+      "at": "829551",
+      "width": 3,
+      "bank": "84",
+      "target": "848F07",
+      "use": "829550",
+      "meaning": "Initial sequence selection."
+    },
+    {
+      "at": "829574",
+      "width": 3,
+      "bank": "84",
+      "target": "848EEA",
+      "use": "829573",
+      "meaning": "Step the current sequence before the expiry test."
+    },
+    {
+      "at": "829586",
+      "width": 3,
+      "bank": "84",
+      "target": "848F07",
+      "use": "829585",
+      "meaning": "Select sequence two on the transition."
+    },
+    {
+      "at": "829591",
+      "width": 3,
+      "bank": "84",
+      "target": "848EEA",
+      "use": "829590",
+      "meaning": "Step the final sequence."
+    },
+    {
+      "at": "829599",
+      "width": 3,
+      "bank": "82",
+      "target": "8283A3",
+      "use": "829598",
+      "meaning": "Clear the slot when the sequence status is negative."
+    },
+    {
+      "at": "82AE16",
+      "width": 2,
+      "bank": "82",
+      "target": "82AE1C",
+      "use": "82AE13",
+      "meaning": "Anglerge initialization uses the startup action table."
+    },
+    {
+      "at": "82AE18",
+      "width": 2,
+      "bank": "82",
+      "target": "82AF91",
+      "use": "82AE13",
+      "meaning": "Actor primary offset two."
+    },
+    {
+      "at": "82AE21",
+      "width": 2,
+      "bank": "82",
+      "target": "82AE29",
+      "use": "82AE1E",
+      "meaning": "Startup offset zero includes the +$27 initialization."
+    },
+    {
+      "at": "82AE25",
+      "width": 2,
+      "bank": "82",
+      "target": "82AF54",
+      "use": "82AE1E",
+      "meaning": "Startup offset four reaches the nearby, separate helper."
+    },
+    {
+      "at": "82AF55",
+      "width": 2,
+      "bank": "82",
+      "target": "82B759",
+      "use": "82AF54",
+      "meaning": "Earlier actor setup call."
+    },
+    {
+      "at": "82AF58",
+      "width": 2,
+      "bank": "82",
+      "target": "82B82F",
+      "use": "82AF57",
+      "meaning": "Actor startup invokes the preceding body."
+    },
+    {
+      "at": "82AFD8",
+      "width": 2,
+      "bank": "82",
+      "target": "82B07B",
+      "use": "82AF99",
+      "meaning": "Action four enters the same handler as action six."
+    },
+    {
+      "at": "82AFDA",
+      "width": 2,
+      "bank": "82",
+      "target": "82B07B",
+      "use": "82AF99",
+      "meaning": "Action six also enters this handler."
+    },
+    {
+      "at": "82B0A2",
+      "width": 3,
+      "bank": "84",
+      "target": "849086",
+      "use": "82B0A1",
+      "meaning": "Obtain the value used in the masked action choice."
+    },
+    {
+      "at": "82B0B8",
+      "width": 2,
+      "bank": "82",
+      "target": "82B630",
+      "use": "82B0B7",
+      "meaning": "Separate helper on recurring action calls."
+    },
+    {
+      "at": "82B0E4",
+      "width": 2,
+      "bank": "82",
+      "target": "82B5E1",
+      "use": "82B0E3",
+      "meaning": "Shared condition checked while actor time remains."
+    },
+    {
+      "at": "82B618",
+      "width": 3,
+      "bank": "84",
+      "target": "84A097",
+      "use": "82B617",
+      "meaning": "Compute the value tested against the two byte bounds."
+    },
+    {
+      "at": "82B638",
+      "width": 3,
+      "bank": "82",
+      "target": "8282D3",
+      "use": "82B637",
+      "meaning": "Search the $20-byte pool beginning at $1928."
+    },
+    {
+      "at": "82B64F",
+      "width": 3,
+      "bank": "84",
+      "target": "849086",
+      "use": "82B64E",
+      "meaning": "Select the variant on the alternate action."
+    },
+    {
+      "at": "82B65C",
+      "width": 3,
+      "bank": "84",
+      "target": "849086",
+      "use": "82B65B",
+      "meaning": "Variation for Y."
+    },
+    {
+      "at": "82B668",
+      "width": 3,
+      "bank": "84",
+      "target": "849086",
+      "use": "82B667",
+      "meaning": "Variation for X."
+    },
+    {
+      "at": "82B837",
+      "width": 3,
+      "bank": "82",
+      "target": "8282D3",
+      "use": "82B836",
+      "meaning": "Request a separate small record."
+    },
+    {
+      "at": "82B84F",
+      "width": 3,
+      "bank": "84",
+      "target": "849086",
+      "use": "82B84E",
+      "meaning": "Variable horizontal displacement."
+    },
+    {
+      "at": "82B861",
+      "width": 3,
+      "bank": "82",
+      "target": "828358",
+      "use": "82B860",
+      "meaning": "Allocate a $40-byte record from the $1428 pool."
+    }
+  ],
+  "gaps": [
+    "The producer body at $82:B860 is a static match. No little-endian $B860 word in bank $82, direct long reference to $82:B860 or $02:B860, or relative branch to $82:B860 was found. The preceding routine ends in RTS. Computed entry and other writers remain unresolved. Incoming widths at this unlinked JSL are assumed byte A and X. The allocator forces its own widths.",
+    "No direct stage placement indexes this projectile directory. A possible allocation path does not establish slot availability, runtime duration or equivalence with managed behavior.",
+    "The parent address is used as a raw word without an identity or occupancy check. Slot reuse and external state writes can affect this behavior. Sequence payloads and visual output were not examined.",
+    "Stage one places Anglerge, type 3 $21, at index 19 with parameter $80 at (3022,633) and index 33 with parameter $82 at (4382,633). Its +$36 to target +$0B path is compatible with this projectile. The excerpt does not establish it as the live owner.",
+    "The odd-value helper and sequence table contents are outside this review. The local control bytes establish the transition tests but do not establish the length of the final sequence.",
+    "The X1 catalog identifies event 33 as Anglerge. The checked AddObjectEvent code had no explicit Anglerge mapping. This is not evidence that no other runtime path can instantiate it."
+  ]
+}

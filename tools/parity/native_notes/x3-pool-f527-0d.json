@@ -1,0 +1,564 @@
+{
+  "id": "x3-pool-f527-0d",
+  "game": "X3",
+  "title": "Volt Catfish charge effect in the scene pool",
+  "summary": "X3 USA has zero direct type-one placements for $0D. Two type-three $58 placements, stage $05 index 150 and stage $0C index 71, supply possible Volt Catfish encounters. The charge landing routine requests scene $0D independently of the projectile pool. It descends from 48 pixels above the camera, snaps to the live owner Y once, then waits at that position. The first two global termination checks bypass submission. The last check occurs inside the phase and allows a final submit and animation advance.",
+  "sources": [
+    "docs/parity/native-code/x3/x3-volt-catfish.md",
+    "docs/bosses/encounters/X3-VoltCatfish.md",
+    "XSharp.Bosses.X3/VoltCatfishCharge.cs",
+    "XSharp.Bosses.X3/VoltCatfish.cs",
+    "XSharp.Bosses.X3/Controllers/VoltCatfishControl.cs",
+    "XSharp.Tests/X3VoltCatfishControlTests.cs"
+  ],
+  "blocks": [
+    {
+      "at": "80DB07",
+      "count": 19,
+      "m": 8,
+      "x": 8,
+      "role": "Walk 40 scene slots from $1818 to $1CF8 inclusive.",
+      "notes": {
+        "80DB09": "Start at the first 32-byte record.",
+        "80DB0D": "Dispatch uses byte A and byte indexes.",
+        "80DB11": "Ignore zero status.",
+        "80DB15": "Clear bit seven of +$0E before running the record.",
+        "80DB19": "Double ID $0D to $1A.",
+        "80DB1B": "Use word $F541 of the program bank directory.",
+        "80DB1E": "Use 16-bit A with carry clear to compute the next direct page.",
+        "80DB27": "Stop before $1D18."
+      }
+    },
+    {
+      "at": "80DB2C",
+      "count": 14,
+      "m": 8,
+      "x": 8,
+      "role": "Run the alternate pass over the same scene slots.",
+      "notes": {
+        "80DB36": "Empty entries proceed to the next slot.",
+        "80DB38": "Only negative status executes the handler on this pass.",
+        "80DB42": "Use the same word directory and two-byte stride.",
+        "80DB45": "Proceed directly to the next slot."
+      }
+    },
+    {
+      "at": "80DB47",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Consider submission without a controller update.",
+      "notes": {
+        "80DB49": "Skip submission if bit seven of +$0E is clear.",
+        "80DB4B": "Submit the retained state when that bit is set."
+      }
+    },
+    {
+      "at": "80DB4F",
+      "count": 7,
+      "m": 8,
+      "x": 8,
+      "role": "Advance the alternate scan.",
+      "notes": {
+        "80DB52": "Add 32 bytes in 16-bit A.",
+        "80DB58": "A new slot restores byte widths before dispatch."
+      }
+    },
+    {
+      "at": "80F5F0",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Call scene controller $0D in bank $01.",
+      "notes": {
+        "80F5F0": "The long call retains the record as direct page.",
+        "80F5F4": "Return to the selected slot loop."
+      }
+    },
+    {
+      "at": "01CF28",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Dispatch six main modes by even byte offsets.",
+      "notes": {
+        "01CF2A": "Four of six words resolve to one active handler."
+      }
+    },
+    {
+      "at": "01CF39",
+      "count": 13,
+      "m": 8,
+      "x": 8,
+      "role": "Set the initial position relative to the camera.",
+      "notes": {
+        "01CF3B": "Set group four.",
+        "01CF3F": "Select active mode two.",
+        "01CF41": "Clear +$18.",
+        "01CF49": "Subtract 48 from camera Y as a word.",
+        "01CF4C": "Replace the initial integer Y. The creator supplied X.",
+        "01CF52": "Start selector six without an active movement call."
+      }
+    },
+    {
+      "at": "01CF56",
+      "count": 9,
+      "m": 8,
+      "x": 8,
+      "role": "Check two published owner bytes before any local phase.",
+      "notes": {
+        "01CF5B": "Main mode four requests removal unconditionally.",
+        "01CF62": "Otherwise only owner action ten requests removal here.",
+        "01CF66": "Select mode four and return without submitting or advancing."
+      }
+    },
+    {
+      "at": "01CF69",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "Run the selected step, submit, then advance the script.",
+      "notes": {
+        "01CF6B": "Use +$02 as an even byte offset into a same-bank subroutine table.",
+        "01CF6E": "Submit the result of the step.",
+        "01CF72": "Advance after submission."
+      }
+    },
+    {
+      "at": "01CFB3",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Retire the scene record.",
+      "notes": {
+        "01CFB3": "Tail transfer to the common header clear."
+      }
+    },
+    {
+      "at": "01CF7A",
+      "count": 12,
+      "m": 8,
+      "x": 8,
+      "role": "Compare owner Y with the scene Y before any displacement.",
+      "notes": {
+        "01CF7C": "Load the saved 16-bit slot address, with no local type or generation check.",
+        "01CF7E": "Read the live owner Y.",
+        "01CF82": "Compute the 16-bit owner minus scene difference.",
+        "01CF87": "Use bit fifteen of difference minus 48. In ordinary room coordinates a gap below 48 snaps, including a negative gap.",
+        "01CF8F": "At exactly 48 the effect still descends eight pixels.",
+        "01CF91": "Skip the snap and normalize widths."
+      }
+    },
+    {
+      "at": "01CF93",
+      "count": 7,
+      "m": 16,
+      "x": 16,
+      "role": "Snap directly to owner Y and change scripts.",
+      "notes": {
+        "01CF96": "Write the current owner Y, with no subsequent tracking in phase two.",
+        "01CF98": "Restore byte A and indexes before the script request.",
+        "01CF9C": "Select phase two.",
+        "01CFA0": "Start selector fourteen. The common tail still advances on this same update."
+      }
+    },
+    {
+      "at": "01CFA4",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Restore byte widths on both descent paths.",
+      "notes": {
+        "01CFA4": "The eight-pixel path reaches this SEP with word A and indexes. The snap path has already restored byte widths."
+      }
+    },
+    {
+      "at": "01CFA7",
+      "count": 6,
+      "m": 8,
+      "x": 8,
+      "role": "Inspect the third published byte only after the snap.",
+      "notes": {
+        "01CFAA": "Compare with substate fourteen.",
+        "01CFAC": "All other values leave the effect in place.",
+        "01CFB0": "Schedule removal. Unlike the main mode and action gates this path returns through submission and advancement."
+      }
+    },
+    {
+      "at": "13F1F9",
+      "count": 7,
+      "m": 8,
+      "x": 8,
+      "role": "Attempt the landing effect once from Volt Catfish.",
+      "notes": {
+        "13F1FB": "Probe the scene pool independently of projectile allocation.",
+        "13F1FF": "Failure skips construction and the form write.",
+        "13F204": "Select form zero on success.",
+        "13F207": "Restore byte indexes on both paths."
+      }
+    },
+    {
+      "at": "13F20A",
+      "count": 22,
+      "m": 8,
+      "x": 16,
+      "role": "Populate the 32-byte effect record and retain a link to the owner.",
+      "notes": {
+        "13F20E": "Activate with positive status one.",
+        "13F213": "Store ID $0D in the scene pool.",
+        "13F21D": "Combine both owner flag bytes by OR, then add two.",
+        "13F223": "Use the owner directory plus one.",
+        "13F22A": "Copy integer X once.",
+        "13F22F": "The copied Y will be replaced on initialization.",
+        "13F233": "Store the owner direct page at the last word of the 32-byte record.",
+        "13F236": "Restore byte A, retaining wide indexes for the form write."
+      }
+    },
+    {
+      "at": "13EC64",
+      "count": 9,
+      "m": 8,
+      "x": 8,
+      "role": "Publish Volt Catfish state for the effect before the owner animation advances.",
+      "notes": {
+        "13EC66": "Publish primary mode.",
+        "13EC6B": "Publish current action.",
+        "13EC70": "Publish the nested step.",
+        "13EC77": "The state snapshot precedes this animation advance."
+      }
+    },
+    {
+      "at": "13EF5A",
+      "count": 12,
+      "m": 8,
+      "x": 8,
+      "role": "Request the charge effect at the end of the landing sequence.",
+      "notes": {
+        "13EF5C": "The landing marker must have bit seven set.",
+        "13EF60": "Select step eight before requesting the effect.",
+        "13EF62": "Run the one-shot scene allocation.",
+        "13EF67": "The parent delay becomes 20 regardless of allocation success.",
+        "13EF71": "Start the next owner script."
+      }
+    },
+    {
+      "at": "02D859",
+      "count": 13,
+      "m": 8,
+      "x": 16,
+      "role": "Search the same 40-record pool visited by the scene dispatchers.",
+      "notes": {
+        "02D85B": "First record at $1818.",
+        "02D85E": "A free slot requires a zero header word, including the mode byte.",
+        "02D861": "Branch to the success exit with Z set.",
+        "02D865": "Add $20 for each occupied record.",
+        "02D86C": "Stop before $1D18.",
+        "02D870": "Return one with Z clear on failure."
+      }
+    },
+    {
+      "at": "02D8C1",
+      "count": 2,
+      "m": 16,
+      "x": 16,
+      "role": "Return the free record.",
+      "notes": {
+        "02D8C1": "SEP #$22 sets Z explicitly, restores eight-bit A and retains 16-bit X for the constructor."
+      }
+    }
+  ],
+  "fields": [
+    {
+      "base": "Scene record",
+      "offset": "+$00",
+      "size": 1,
+      "meaning": "Zero is empty. The ordinary scan runs all nonzero statuses, the alternate scan runs only statuses with bit seven set.",
+      "refs": [
+        "80DB0F",
+        "80DB34",
+        "80DB38"
+      ]
+    },
+    {
+      "base": "Scene record",
+      "offset": "+$01",
+      "size": 1,
+      "meaning": "Primary mode. Zero initializes, two updates and four retires. Six, eight and ten alias two.",
+      "refs": [
+        "01CF28",
+        "01CF3F",
+        "01CF66"
+      ]
+    },
+    {
+      "base": "Scene record",
+      "offset": "+$0A",
+      "size": 1,
+      "meaning": "Pool-local identifier doubled for the $80:F527 word table.",
+      "refs": [
+        "80DB17",
+        "80DB3E"
+      ]
+    },
+    {
+      "base": "Scene record",
+      "offset": "+$0E",
+      "size": 1,
+      "meaning": "Bit seven controls resubmission for positive statuses in the alternate pass.",
+      "refs": [
+        "80DB15",
+        "80DB47"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$1F54",
+      "size": 2,
+      "meaning": "Two separately tested bytes. Main mode four or action ten suppresses the current update and schedules retirement.",
+      "refs": [
+        "01CF56",
+        "01CF5D"
+      ]
+    },
+    {
+      "base": "Scene record",
+      "offset": "+$02",
+      "size": 1,
+      "meaning": "Even step offset zero descends and two waits without following the owner.",
+      "refs": [
+        "01CF69",
+        "01CF9C"
+      ]
+    },
+    {
+      "base": "Scene record",
+      "offset": "+$05",
+      "size": 2,
+      "meaning": "Integer X copied at creation. No tracking in the two movement steps.",
+      "refs": [
+        "13F22A"
+      ]
+    },
+    {
+      "base": "Scene record",
+      "offset": "+$08",
+      "size": 2,
+      "meaning": "Integer Y replaced with camera Y minus 48 before descent. The final snap reads the live owner.",
+      "refs": [
+        "13F22F",
+        "01CF4C",
+        "01CF82",
+        "01CF8F",
+        "01CF96"
+      ]
+    },
+    {
+      "base": "Scene record",
+      "offset": "+$1E",
+      "size": 2,
+      "meaning": "Absolute low-RAM address of the owning actor. Used for the live Y comparison and snap.",
+      "refs": [
+        "13F233",
+        "01CF7C",
+        "01CF7E",
+        "01CF93"
+      ]
+    },
+    {
+      "base": "Scene record",
+      "offset": "+$0B",
+      "size": 1,
+      "meaning": "The creator writes zero. Neither active phase indexes this byte.",
+      "refs": [
+        "13F204"
+      ]
+    },
+    {
+      "base": "Scene record",
+      "offset": "+$11",
+      "size": 1,
+      "meaning": "Initial attributes derived from the two owner flag bytes.",
+      "refs": [
+        "13F21D"
+      ]
+    },
+    {
+      "base": "Scene record",
+      "offset": "+$16",
+      "size": 1,
+      "meaning": "Directory index copied from the owner and incremented by one.",
+      "refs": [
+        "13F223"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$1F56",
+      "size": 1,
+      "meaning": "The third owner byte ends the attached phase when equal to $0E.",
+      "refs": [
+        "01CFA7"
+      ]
+    },
+    {
+      "base": "Volt Catfish direct page",
+      "offset": "+$39",
+      "size": 1,
+      "meaning": "Delay set to 20 even if the effect pool is full.",
+      "refs": [
+        "13EF67"
+      ]
+    }
+  ],
+  "pointers": [
+    {
+      "at": "80F541",
+      "width": 2,
+      "bank": "80",
+      "target": "80F5F0",
+      "use": "80DB1B",
+      "meaning": "Offset $1A in the $F527 directory is shared with the alternate pass at $80:DB42."
+    },
+    {
+      "at": "80F5F1",
+      "width": 3,
+      "bank": "01",
+      "target": "01CF28",
+      "use": "80F5F0",
+      "meaning": "Scene ID $0D entry."
+    },
+    {
+      "at": "01CF2D",
+      "width": 2,
+      "bank": "01",
+      "target": "01CF39",
+      "use": "01CF2A",
+      "meaning": "Initialize."
+    },
+    {
+      "at": "01CF2F",
+      "width": 2,
+      "bank": "01",
+      "target": "01CF56",
+      "use": "01CF2A",
+      "meaning": "Update."
+    },
+    {
+      "at": "01CF31",
+      "width": 2,
+      "bank": "01",
+      "target": "01CFB3",
+      "use": "01CF2A",
+      "meaning": "Remove."
+    },
+    {
+      "at": "01CF33",
+      "width": 2,
+      "bank": "01",
+      "target": "01CF56",
+      "use": "01CF2A",
+      "meaning": "Alias of active mode."
+    },
+    {
+      "at": "01CF35",
+      "width": 2,
+      "bank": "01",
+      "target": "01CF56",
+      "use": "01CF2A",
+      "meaning": "Alias of active mode."
+    },
+    {
+      "at": "01CF37",
+      "width": 2,
+      "bank": "01",
+      "target": "01CF56",
+      "use": "01CF2A",
+      "meaning": "Alias of active mode."
+    },
+    {
+      "at": "01CF53",
+      "width": 3,
+      "bank": "04",
+      "target": "04B967",
+      "use": "01CF52",
+      "meaning": "Initialize selector six."
+    },
+    {
+      "at": "01CF6F",
+      "width": 3,
+      "bank": "02",
+      "target": "02D636",
+      "use": "01CF6E",
+      "meaning": "Submit the scene record."
+    },
+    {
+      "at": "01CF73",
+      "width": 3,
+      "bank": "04",
+      "target": "04B94A",
+      "use": "01CF72",
+      "meaning": "Advance after submission."
+    },
+    {
+      "at": "01CFB4",
+      "width": 3,
+      "bank": "02",
+      "target": "02D928",
+      "use": "01CFB3",
+      "meaning": "Clear the slot."
+    },
+    {
+      "at": "01CF76",
+      "width": 2,
+      "bank": "01",
+      "target": "01CF7A",
+      "use": "01CF6B",
+      "meaning": "Descend in eight-pixel steps until the live owner is close."
+    },
+    {
+      "at": "01CF78",
+      "width": 2,
+      "bank": "01",
+      "target": "01CFA7",
+      "use": "01CF6B",
+      "meaning": "Wait for owner substate fourteen."
+    },
+    {
+      "at": "01CFA1",
+      "width": 3,
+      "bank": "04",
+      "target": "04B967",
+      "use": "01CFA0",
+      "meaning": "Switch to selector fourteen on the snap update."
+    },
+    {
+      "at": "13F1FC",
+      "width": 3,
+      "bank": "02",
+      "target": "02D859",
+      "use": "13F1FB",
+      "meaning": "Search for a 32-byte scene record."
+    },
+    {
+      "at": "13F202",
+      "width": 2,
+      "bank": "13",
+      "target": "13F20A",
+      "use": "13F201",
+      "meaning": "Initialize only a free record."
+    },
+    {
+      "at": "13EF63",
+      "width": 2,
+      "bank": "13",
+      "target": "13F1F9",
+      "use": "13EF62",
+      "meaning": "Try one charge effect after landing."
+    }
+  ],
+  "gaps": [
+    "The native scene slot carries a raw address and reads a global state triple. VoltCatfishCharge also checks a live entity reference and uses named owner phases. The effect of a slot reuse or a stale triple was not measured.",
+    "The port obtains camera Y during Start. The native handler samples it on the first scene pass. A moving camera between allocation and initialization, a full pool, a gap of exactly 48 and an owner step change during the snap would distinguish the relevant boundaries. No live timing or hosted replay was tested.",
+    "The other immediate $0D constructor at $07:D2D3 uses the projectile allocator and a different record size. Its ID does not select this scene handler."
+  ]
+}

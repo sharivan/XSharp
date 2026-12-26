@@ -1,0 +1,1287 @@
+{
+  "id": "x3-shared-00816e",
+  "game": "X3",
+  "title": "Variable task delay for the X3 pause exit and opening sequence",
+  "summary": "Verified X3 USA SHA-1 B226F7EC59283B05C1E276E2F433893F45027CAC. Both supplied bank-zero JSRs reach $816E with byte A and indexes. This cooperative delay consumes A low and saves X, Y and P on the caller's stack. The scheduler restores S and P, pulls Y and X and executes RTS. Carry and widths survive, N and Z reflect the restored X, and A contains the recovered S. D zero and the ordinary data bank $06 are conventions. D and DBR are absent from this saved frame. Slot $60 bypasses countdown. At $C707 an accepted exit waits sixty ordinary visits before selecting close. At $887B the opening sequence waits once before testing a raw Start edge, which may discard the long caller's stack. X3PauseMenuController represents native exit offset four by cursor 15. NativePauseMenu supplies permission and marks an accepted exit pending. NativeStageExitRules matches the ROM offset table divided by two plus one. I checked all 330 eligibility rows using the test inventory encoding, with 30 allowed and no differences. NativePauseMenuClock counts acceptance as frame zero. Its exit brightness formula matches all 14924 rows for frames zero through 90 in 164 stored traces. Each shows 15 at 60, 14 and released mapped Start at 61, zero at 89 and 90, and forced blank $80 at 91. This separates the initial suspension from the subsequent two-visit fade steps and resource-dependent exit handoff.",
+  "sources": [
+    "docs/parity/native-code/x3/x3-pause-open.md",
+    "docs/parity/native-code/x3/x3-boot-scheduler.md",
+    "docs/parity/native-code/x3/x3-interrupts.md",
+    "XSharpShared/Engine/Menus/X3PauseMenuController.cs",
+    "XSharp.Tests/X3PauseMenuTests.cs",
+    "XSharp/Engine/NativePauseMenu.cs",
+    "XSharpShared/Engine/Menus/NativeStageExitRules.cs",
+    "EnemyExtractor/RomImage.cs",
+    "XSharpShared/Engine/Menus/NativePauseMenuClock.cs",
+    "XSharp.Tests/NativePauseMenuClockTests.cs",
+    "docs/parity/pause-menus/x3-exit-eligibility.csv",
+    "docs/parity/pause-menus/x3-exit-restore-frames.csv",
+    "XSharp.Tests/NativeStageExitTests.cs"
+  ],
+  "blocks": [
+    {
+      "at": "00816E",
+      "count": 7,
+      "m": 8,
+      "x": 8,
+      "role": "Suspend the current task for the count in the incoming low accumulator byte.",
+      "notes": {
+        "008170": "Save P before changing either register width. No accumulator save is made.",
+        "008171": "Force byte A and byte indexes after saving X, Y and P.",
+        "008173": "Swap the incoming low byte into the high accumulator byte. The prior hidden byte moves low.",
+        "008174": "Replace the low byte with task status two. This discards the previous hidden byte.",
+        "008176": "Widen A to expose (count << 8) | 2. Fall through to the common task-save tail.",
+        "00816E": "Push X using the caller's index width. The two supplied sites use byte indexes.",
+        "00816F": "Push Y with the same width."
+      }
+    },
+    {
+      "at": "008178",
+      "count": 6,
+      "m": 16,
+      "x": 8,
+      "role": "Save the state and stack of the yielding task, then continue the scheduler scan.",
+      "notes": {
+        "008178": "Read the current descriptor offset at D + $A0 in byte X.",
+        "008181": "Advance beyond the caller's descriptor. The next linear address $8183 is a separate entry.",
+        "00817A": "Write status and countdown together to D + $30,X. The low byte is two and the following byte holds the requested count.",
+        "00817C": "Transfer S to A after the X, Y and P pushes.",
+        "00817D": "Record that post-push stack pointer at D + $34,X.",
+        "00817F": "Return to byte registers for scanning."
+      }
+    },
+    {
+      "at": "008162",
+      "count": 7,
+      "m": 8,
+      "x": 8,
+      "role": "The adjacent fixed-delay entry skips the accumulator packing instructions.",
+      "notes": {
+        "008162": "Save X, Y and P in the same order as the variable entry.",
+        "008165": "Use a word for the combined wait state.",
+        "008167": "Set byte indexes for descriptor lookup.",
+        "008169": "Install status two with countdown one, independent of incoming A.",
+        "00816C": "Jump to the shared save tail at $8178."
+      }
+    },
+    {
+      "at": "008183",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "A long-call wrapper provides the same variable delay through a near call in bank zero.",
+      "notes": {
+        "008183": "The extra JSR supplies its own near return address to the suspended task.",
+        "008186": "After scheduler RTS resumes here, RTL returns across banks."
+      }
+    },
+    {
+      "at": "0080FB",
+      "count": 15,
+      "m": 8,
+      "x": 8,
+      "role": "Ordinary descriptors in status two consume one count per admitted scan that reaches them.",
+      "notes": {
+        "008100": "Install it after the previous task saved its own S.",
+        "008101": "Use byte registers for scanning.",
+        "008103": "Read the pending pass gate.",
+        "008106": "While zero, the ordinary countdown is untouched.",
+        "008108": "Increment the scheduler pass counter.",
+        "008111": "One is the fresh-start path.",
+        "008113": "Compare with waiting status two.",
+        "008115": "Other statuses advance without consuming a count.",
+        "008117": "Predecrement the byte at +$31,X. A zero input wraps to $FF on the first visit.",
+        "008119": "Resume on the visit that produces zero. There is no additional wakeup visit.",
+        "0080FB": "Widen X before selecting the scheduler stack.",
+        "0080FD": "Load the scheduler's independent stack top.",
+        "00810B": "Start at descriptor offset zero.",
+        "00810D": "Read the task status."
+      }
+    },
+    {
+      "at": "00811B",
+      "count": 10,
+      "m": 8,
+      "x": 8,
+      "role": "Every ordinary yield moves to the next sixteen-byte descriptor.",
+      "notes": {
+        "008120": "Compare with the special final slot at $60.",
+        "008122": "That slot uses a different state rule.",
+        "008124": "Check the exclusive end at $70.",
+        "008126": "Otherwise examine the next descriptor.",
+        "008128": "Acknowledge the gate at the end of the scan.",
+        "00811B": "Start from the yielding task's X offset.",
+        "00811C": "Discard the incoming carry before stepping.",
+        "00811D": "Advance $10 bytes.",
+        "00812B": "Return to the scheduler stack and pending check."
+      }
+    },
+    {
+      "at": "00812E",
+      "count": 6,
+      "m": 8,
+      "x": 8,
+      "role": "The last descriptor bypasses the normal decrement rule.",
+      "notes": {
+        "008131": "Read status at offset $60.",
+        "008133": "Compare with one.",
+        "008135": "Equality starts a fresh task.",
+        "008137": "After excluding equality, carry set means status above one. Resume without decrementing the delay byte.",
+        "008139": "Inactive status returns to the wait.",
+        "00812E": "Acknowledge the pending pass before handling the final slot."
+      }
+    },
+    {
+      "at": "00814B",
+      "count": 7,
+      "m": 8,
+      "x": 8,
+      "role": "Resume the task when its wait condition is satisfied.",
+      "notes": {
+        "008151": "Use word registers to read the saved stack pointer.",
+        "008153": "A receives the word saved at suspension.",
+        "008155": "Replace the scheduler stack with that task's stack.",
+        "008156": "Restore saved P. Carry is restored, along with the incoming widths.",
+        "00814B": "Publish the selected descriptor offset again.",
+        "00814F": "Mark the task as running."
+      }
+    },
+    {
+      "at": "008157",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Continuation for the byte-index callers.",
+      "notes": {
+        "008157": "Restore Y using the recovered width.",
+        "008158": "Restore X. N and Z reflect the restored X after this pull.",
+        "008159": "Pop the near return address. The two direct calls resume at $00:C70A and $00:887E."
+      }
+    },
+    {
+      "at": "00813C",
+      "count": 8,
+      "m": 8,
+      "x": 8,
+      "role": "Status one starts a new task without using the saved return stack.",
+      "notes": {
+        "008140": "Mark the task active.",
+        "008142": "Read the start stack's high byte.",
+        "008144": "Move it into the hidden accumulator byte.",
+        "008145": "Supply the low byte to complete the stack pointer.",
+        "008147": "TCS uses the full accumulator even with M set.",
+        "008148": "Jump through the descriptor's entry word. Only the resume path restores the suspended continuation.",
+        "00813C": "Publish the selected descriptor offset."
+      }
+    },
+    {
+      "at": "008187",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "A separate conditional service inspects the pending byte.",
+      "notes": {
+        "008187": "Ensure byte A before the test.",
+        "008189": "Memory BIT takes N from bit seven of $09CE.",
+        "00818C": "A negative byte enters the one-count suspension path.",
+        "00818E": "Otherwise return immediately without altering the task descriptor."
+      }
+    },
+    {
+      "at": "00818F",
+      "count": 11,
+      "m": 8,
+      "x": 8,
+      "role": "On a negative pending byte, this alternate entry goes directly to the scheduler wait.",
+      "notes": {
+        "008191": "Save the status after the byte test.",
+        "008192": "Use word A.",
+        "008194": "Use byte X to index the current descriptor.",
+        "008198": "Select a fixed countdown of one.",
+        "00818F": "Save X and Y at their current widths.",
+        "00819B": "Store status and countdown together.",
+        "00819E": "Save S after all three pushes.",
+        "0081A0": "Jump directly to the scheduler stack reset. The variable service instead continues from the following descriptor."
+      }
+    },
+    {
+      "at": "00C6E0",
+      "count": 23,
+      "m": 8,
+      "x": 8,
+      "role": "Accept an equipment-menu exit before changing direct page and suspending the task.",
+      "notes": {
+        "00C6E0": "Read the high byte of the mapped pressed word.",
+        "00C6E3": "Test Start, bit $1000 of the full word.",
+        "00C6E5": "No Start continues with normal page processing.",
+        "00C6E9": "Compare the page offset with six.",
+        "00C6EB": "BPL tests N from subtraction. For valid offsets six and above this goes to page dispatch.",
+        "00C6EF": "Only offset four selects stage exit.",
+        "00C6F1": "The other low-page offsets request ordinary close without a wait.",
+        "00C6F3": "Test stage-specific exit permission.",
+        "00C6F6": "A zero result returns without requesting this suspension.",
+        "00C6F8": "Increment the exit request at menu +$27 before the wait.",
+        "00C6FC": "Submit the accepted request's command before changing direct page.",
+        "00C700": "Keep the menu direct page on the current task stack.",
+        "00C701": "Push a zero word.",
+        "00C704": "Install D zero so the scheduler reads the global task index and descriptor.",
+        "00C705": "Request $3C, decimal 60, admitted countdown visits.",
+        "00C707": "The operand at $C708 is a near address in program bank zero. The packed wait word is $3C02.",
+        "00C70A": "After the scheduler resumes at this address, recover the menu direct page.",
+        "00C70B": "Select closing lifecycle offset four. The ordinary close branch joins here directly.",
+        "00C70D": "Store the new phase only now, after the delay on the accepted exit path.",
+        "00C70F": "Return to the pause lifecycle dispatcher."
+      }
+    },
+    {
+      "at": "008879",
+      "count": 5,
+      "m": 8,
+      "x": 8,
+      "role": "This caller waits one admitted visit before sampling a raw Start edge.",
+      "notes": {
+        "008879": "Load a byte count of one.",
+        "008880": "Test bit four.",
+        "008882": "A clear bit selects the uninterrupted return.",
+        "00887B": "The variable entry produces the same $0102 wait word as the fixed one-count service.",
+        "00887E": "Resume by reading +$AD. No test consumes a scheduler accumulator result."
+      }
+    },
+    {
+      "at": "00C6D6",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "Equipment-page input reaches the wait only after the native page transition check.",
+      "notes": {
+        "00C6D6": "Run the shared pause update.",
+        "00C6D9": "Handle page keys first.",
+        "00C6DC": "Read the current +$34 page flag after the update.",
+        "00C6DE": "Nonzero bypasses the Start branch and therefore the wait."
+      }
+    },
+    {
+      "at": "00C710",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "The bypass path runs the current page directly.",
+      "notes": {
+        "00C710": "Select an existing even offset.",
+        "00C712": "Jump in the current program bank through $C715. This path does not enter the wait here."
+      }
+    },
+    {
+      "at": "00CEF4",
+      "count": 15,
+      "m": 8,
+      "x": 8,
+      "role": "Stage-specific permission requires an owned weapon and one variant exception.",
+      "notes": {
+        "00CEF4": "Load the stage ID in byte X.",
+        "00CEF7": "Reject stage zero.",
+        "00CEF9": "Compare with nine.",
+        "00CEFB": "Unsigned nine and above are denied.",
+        "00CEFD": "Check for stage five.",
+        "00CEFF": "All other admitted stages skip the variant test.",
+        "00CF01": "Read the variant byte.",
+        "00CF06": "Stage five with variant four cannot exit here.",
+        "00CF08": "Read the already doubled weapon offset from $06:BCBA plus the stage ID.",
+        "00CF0B": "Use it directly as a byte index.",
+        "00CF0C": "Read the selected weapon flags.",
+        "00CF0F": "Keep only ownership bit six.",
+        "00CF11": "Zero requests denial feedback.",
+        "00CF13": "Return $40 with Z clear. The caller now sets the exit latch."
+      }
+    },
+    {
+      "at": "00CF14",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "Denied exit explicitly returns zero after issuing feedback.",
+      "notes": {
+        "00CF14": "Select the denial feedback command.",
+        "00CF16": "Issue the command without starting a task delay.",
+        "00CF1A": "Force a zero result.",
+        "00CF1C": "Return with Z set. The caller's BEQ skips both the wait and the close-phase store."
+      }
+    },
+    {
+      "at": "008884",
+      "count": 13,
+      "m": 8,
+      "x": 8,
+      "role": "A set Start bit after the one-count delay makes the opening task abandon its current call chain.",
+      "notes": {
+        "008884": "Run the local transition helper.",
+        "008887": "Restore interrupt setup before replacing the stack.",
+        "008890": "Return to byte indexes.",
+        "008894": "Select task branch offset two.",
+        "008896": "Begin clearing four subordinate bytes.",
+        "00888A": "Use word X for the complete stack address.",
+        "00888C": "Load the first task's stack top from DBR:$8067.",
+        "00888F": "Set S directly, discarding the interrupted long caller's continuation.",
+        "00889C": "Finish clearing through $3C.",
+        "00889E": "Jump directly to the main task dispatch."
+      }
+    },
+    {
+      "at": "0088A1",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "The uninterrupted route returns to the long caller.",
+      "notes": {
+        "0088A1": "Only the clear-bit path executes RTL here."
+      }
+    },
+    {
+      "at": "008864",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "The redirected opening task uses another word table and a separate fixed yield.",
+      "notes": {
+        "008864": "Read the selector byte that the interruption path just set to two.",
+        "008866": "Use offsets zero, two or four as byte offsets into same-bank words.",
+        "008869": "On return from the selected routine, wait exactly one admitted ordinary visit.",
+        "00886C": "Return to the dispatcher, independent of the variable delay inside the interruption check."
+      }
+    },
+    {
+      "at": "008874",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "The task's offset-four branch enters bank seven.",
+      "notes": {
+        "008874": "Call the separate bank-seven sequence through a long operand.",
+        "008878": "Only an ordinary return resumes the main dispatcher here."
+      }
+    },
+    {
+      "at": "0088A6",
+      "count": 9,
+      "m": 8,
+      "x": 8,
+      "role": "The transition helper updates the interrupt entry before the stack is replaced.",
+      "notes": {
+        "0088A6": "Use word A for the vector address.",
+        "0088AB": "Install the low word $23C0 at $1FF8. The separate bank byte is not changed here.",
+        "0088AE": "Restore byte A.",
+        "0088B2": "Set the mask shadow at absolute $00C3.",
+        "0088B5": "Invoke the shared service.",
+        "0088B9": "Set the interrupt disable bit.",
+        "0088BA": "Return while the old stack is still in use."
+      }
+    },
+    {
+      "at": "0088CF",
+      "count": 9,
+      "m": 8,
+      "x": 8,
+      "role": "The first diversion helper already selects offset two before the stack replacement.",
+      "notes": {
+        "0088CF": "Supply the request byte.",
+        "0088D1": "Run the local request helper.",
+        "0088D6": "Write selector two.",
+        "0088D8": "Clear four subordinate bytes.",
+        "0088E0": "Return to the outer diversion sequence."
+      }
+    },
+    {
+      "at": "008625",
+      "count": 14,
+      "m": 8,
+      "x": 8,
+      "role": "A nearby loop demonstrates why the variable service preserves X and Y.",
+      "notes": {
+        "008625": "Select byte registers.",
+        "008629": "Test the target value.",
+        "008634": "Keep the lower result.",
+        "008636": "Otherwise cap it at fifteen.",
+        "008638": "Store the new level before waiting.",
+        "00862B": "Stop if already there.",
+        "00862D": "Use Y for the increment.",
+        "00862E": "ADC uses the preceding comparison carry, clear for the ordinary lower range.",
+        "00863A": "Copy the delay from X into A.",
+        "00863B": "Wait the requested number of scheduler visits. X and Y remain available for the next iteration.",
+        "00863E": "Restart from the persistent byte, ignoring A on resume."
+      }
+    },
+    {
+      "at": "008641",
+      "count": 17,
+      "m": 8,
+      "x": 8,
+      "role": "The complementary loop normally requests a delay of two per unit step.",
+      "notes": {
+        "008641": "Select byte indexes.",
+        "008643": "Use X = two for the delay.",
+        "008645": "Use Y = one for the step.",
+        "008647": "The shared loop entry also accepts caller-supplied values.",
+        "008654": "Subtract that amount from the level byte.",
+        "008656": "Use the nonnegative result.",
+        "008658": "Clamp a negative result to zero.",
+        "008660": "Return to the level test.",
+        "00864B": "Mask the low nibble for the end test.",
+        "00864D": "Leave the loop once zero.",
+        "00864F": "Save the step.",
+        "00865C": "Pass the preserved X as the delay count again.",
+        "00865D": "Call the same variable service."
+      }
+    },
+    {
+      "at": "008662",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "After the variable waits finish, this loop ends with one fixed wait.",
+      "notes": {
+        "008664": "Write $80 to the shared level byte.",
+        "008666": "Tail-jump to the one-count service, skipping the A-driven entry."
+      }
+    },
+    {
+      "at": "00CCCD",
+      "count": 9,
+      "m": 8,
+      "x": 8,
+      "role": "The menu restore path also uses the scheduler with an independent fixed argument.",
+      "notes": {
+        "00CCCD": "Suspend one count before checking the worker flag.",
+        "00CCD3": "Repeat while the worker status is nonzero.",
+        "00CCD5": "Request selector $5A.",
+        "00CCDA": "Load $10 as the countdown.",
+        "00CCDC": "Suspend for sixteen admitted visits. This wait is separate from the exit approval delay.",
+        "00CCDF": "Read the next selector after returning.",
+        "00CCE2": "Zero bypasses the optional branch."
+      }
+    },
+    {
+      "at": "00C5CE",
+      "count": 9,
+      "m": 8,
+      "x": 8,
+      "role": "The pause dispatcher installs the menu direct page and selects a lifecycle routine.",
+      "notes": {
+        "00C5D0": "Select byte registers before indexed dispatch.",
+        "00C5D5": "Install D = $1ED8.",
+        "00C5D6": "Use the lifecycle offset as a byte displacement.",
+        "00C5D8": "Use the three near words at $C5E0.",
+        "00C5DB": "Restore the original direct page after the selected routine returns.",
+        "00C5DC": "Restore the pre-dispatch widths and flags."
+      }
+    },
+    {
+      "at": "00CAD1",
+      "count": 11,
+      "m": 8,
+      "x": 8,
+      "role": "The next closing dispatch chooses its fade from the latched request.",
+      "notes": {
+        "00CAD9": "Read the preserved menu request.",
+        "00CADB": "Zero takes the ordinary close path.",
+        "00CADD": "Save D on the task stack again.",
+        "00CAE1": "Install D zero.",
+        "00CAE2": "Use the two-count delay and step one.",
+        "00CAE5": "Recover the menu direct page.",
+        "00CAE6": "Both routes rejoin at $CAF5."
+      }
+    },
+    {
+      "at": "00CAE8",
+      "count": 7,
+      "m": 8,
+      "x": 8,
+      "role": "Ordinary close uses the same fade loop with explicit arguments.",
+      "notes": {
+        "00CAEC": "Install D zero.",
+        "00CAED": "One visit per step.",
+        "00CAEF": "Two intensity units per step.",
+        "00CAF1": "Skip the default X and Y loads.",
+        "00CAF4": "Restore D."
+      }
+    },
+    {
+      "at": "00CB35",
+      "count": 6,
+      "m": 8,
+      "x": 8,
+      "role": "During restore, publish the request to the outer state and clear the menu phases.",
+      "notes": {
+        "00CB35": "Read the same request.",
+        "00CB37": "Set the high bit.",
+        "00CB39": "The outer state now receives $80 for ordinary close or $81 for a single increment from zero.",
+        "00CB3C": "Reset the menu lifecycle."
+      }
+    },
+    {
+      "at": "078000",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "The bank-seven sequence initially establishes direct page zero.",
+      "notes": {
+        "078002": "Clear the hidden accumulator byte.",
+        "078005": "Transfer the zero word to D."
+      }
+    },
+    {
+      "at": "07814A",
+      "count": 12,
+      "m": 8,
+      "x": 8,
+      "role": "The opening sequence has separate completion and counted loops, each with an interruptible one-count wait.",
+      "notes": {
+        "078160": "Initialize the second loop to 126.",
+        "078165": "Wait once and test the Start edge before allowing each decrement.",
+        "078169": "Only the uninterrupted RTL reaches this decrement.",
+        "07814F": "The long call is suspended inside $00:8879.",
+        "07815B": "Test a completion byte after both intermediate calls.",
+        "07815E": "Zero requests another interruptible iteration.",
+        "07816C": "Repeat until zero. A single 126-count suspension would skip the intervening checks."
+      }
+    },
+    {
+      "at": "078111",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Another bank-seven caller checks the second task's status after each uninterrupted wait.",
+      "notes": {
+        "078111": "Long call to the one-count input check.",
+        "078115": "Read the task byte at offset $10.",
+        "078118": "Repeat while nonzero."
+      }
+    },
+    {
+      "at": "05F811",
+      "count": 5,
+      "m": 8,
+      "x": 8,
+      "role": "A separate bank-five caller illustrates the long-call wrapper.",
+      "notes": {
+        "05F811": "Supply a byte count of one.",
+        "05F813": "Call the wrapper that adds a near return.",
+        "05F817": "Read the polling byte after RTS then RTL.",
+        "05F819": "Zero continues the polling loop.",
+        "05F81B": "A clear sign bit after excluding zero selects the forward exit."
+      }
+    },
+    {
+      "at": "008640",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Return when the increasing level already equals fifteen.",
+      "notes": {
+        "008640": "RTS reaches the fade caller."
+      }
+    },
+    {
+      "at": "088032",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "Relocated NMI code at $7E:2032 sets the scan gate before polling input.",
+      "notes": {
+        "088034": "Publish $FF at $09CE.",
+        "088037": "Clear $09D0.",
+        "08803A": "JSR stays in bank $7E. Its operand points to the relocated poll at $7E:25DC."
+      }
+    },
+    {
+      "at": "0885DC",
+      "count": 20,
+      "m": 8,
+      "x": 8,
+      "role": "The normal NMI sample at $7E:25DC derives the raw edge read by the one-count caller.",
+      "notes": {
+        "088602": "Find bits that changed.",
+        "088604": "Keep newly pressed bits.",
+        "088606": "Store $AC and $AD together. The high byte's bit four is Start.",
+        "0885E0": "Wait for automatic polling to finish.",
+        "0885E2": "Use word samples and indexes.",
+        "0885ED": "Nonzero $1F63 low bypasses this update.",
+        "0885F1": "Preserve the prior pad word.",
+        "0885F3": "Read the latest word.",
+        "0885FA": "A zero low nibble preserves it.",
+        "0885FC": "Otherwise substitute zero.",
+        "0885FF": "Save the accepted current pad word."
+      }
+    },
+    {
+      "at": "088608",
+      "count": 13,
+      "m": 16,
+      "x": 16,
+      "role": "The alternate poll route joins pad two sampling here, leaving the first raw edge word untouched.",
+      "notes": {
+        "088608": "Read the second pad's prior value.",
+        "088613": "Preserve the sample if its low nibble is zero.",
+        "088615": "Replace invalid data with zero.",
+        "088618": "Store the accepted sample.",
+        "088621": "The poll returns with both register widths at sixteen bits.",
+        "08861F": "Publish the second edge word."
+      }
+    },
+    {
+      "at": "00815A",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "A separate scheduler entry removes a task from the scan.",
+      "notes": {
+        "008160": "Move past the current descriptor.",
+        "00815A": "Select byte registers.",
+        "00815C": "Fetch the current offset.",
+        "00815E": "Clear status, without saving a new delay or S."
+      }
+    }
+  ],
+  "fields": [
+    {
+      "base": "Scheduler direct page at D zero",
+      "offset": "+$A0",
+      "size": 1,
+      "meaning": "Current offset 0, $10, $20, $30, $40, $50 or $60. The variable service uses it without shifting.",
+      "refs": [
+        "008178",
+        "00813C",
+        "00814B",
+        "008196"
+      ]
+    },
+    {
+      "base": "Scheduler direct page at D zero",
+      "offset": "+$30 + X",
+      "size": 1,
+      "meaning": "Task status at a sixteen-byte stride. A suspension writes two. Entry or resume writes three.",
+      "refs": [
+        "00817A",
+        "00810D",
+        "008113",
+        "008140",
+        "00814F",
+        "00815E"
+      ]
+    },
+    {
+      "base": "Scheduler direct page at D zero",
+      "offset": "+$31 + X",
+      "size": 1,
+      "meaning": "Remaining count, copied from incoming A low through XBA. Predecrementing zero takes 256 ordinary visits before equality with zero recurs.",
+      "refs": [
+        "008173",
+        "008174",
+        "00817A",
+        "008117",
+        "008119"
+      ]
+    },
+    {
+      "base": "Scheduler direct page at D zero",
+      "offset": "+$32 + X",
+      "size": 2,
+      "meaning": "Installed bank-zero entry word. Used on first entry only, independent of a saved near return.",
+      "refs": [
+        "008148"
+      ]
+    },
+    {
+      "base": "Scheduler direct page at D zero",
+      "offset": "+$34 + X",
+      "size": 2,
+      "meaning": "S after pushing X, Y and P. Restoring this pointer selects the suspended task's own stack.",
+      "refs": [
+        "00817C",
+        "00817D",
+        "008153",
+        "008155"
+      ]
+    },
+    {
+      "base": "Scheduler direct page at D zero",
+      "offset": "+$36 + X",
+      "size": 2,
+      "meaning": "Fresh task stack top, read high byte first before assembling the full word in A.",
+      "refs": [
+        "008142",
+        "008145",
+        "008147"
+      ]
+    },
+    {
+      "base": "Scheduler direct page at D zero",
+      "offset": "+$38",
+      "size": 1,
+      "meaning": "Main task selection byte. During the input diversion the code writes offset two before re-entering the main task table.",
+      "refs": [
+        "008894",
+        "008864",
+        "008866"
+      ]
+    },
+    {
+      "base": "Scheduler direct page at D zero",
+      "offset": "+$39",
+      "size": 4,
+      "meaning": "Subordinate task selectors cleared when the input diversion replaces the stack.",
+      "refs": [
+        "008896",
+        "008898",
+        "00889A",
+        "00889C"
+      ]
+    },
+    {
+      "base": "Scheduler direct page at D zero",
+      "offset": "+$AD",
+      "size": 1,
+      "meaning": "The one-count caller tests the high byte of the raw newly pressed word. Bit four is Start. A nonzero $1F63 low skips that word's refresh on this poll.",
+      "refs": [
+        "00887E",
+        "008880",
+        "008882",
+        "088606"
+      ]
+    },
+    {
+      "base": "Pause menu direct page $1ED8",
+      "offset": "+$01",
+      "size": 1,
+      "meaning": "Lifecycle offset at $1ED9. Closing value four is stored after the accepted wait or immediately for ordinary close.",
+      "refs": [
+        "00C70A",
+        "00C70B",
+        "00C70D",
+        "00C5D6",
+        "00CB3C"
+      ]
+    },
+    {
+      "base": "Pause menu direct page $1ED8",
+      "offset": "+$02",
+      "size": 1,
+      "meaning": "Current menu page or action. Four selects the stage exit approval test.",
+      "refs": [
+        "00C6E7",
+        "00C6E9",
+        "00C6EF",
+        "00C710"
+      ]
+    },
+    {
+      "base": "Pause menu direct page $1ED8",
+      "offset": "+$27",
+      "size": 1,
+      "meaning": "Stage exit request at $1EFF, incremented before the delay. The direct page is saved immediately afterward.",
+      "refs": [
+        "00C6F8",
+        "00C700",
+        "00CAD9",
+        "00CB35"
+      ]
+    },
+    {
+      "base": "Pause menu direct page $1ED8",
+      "offset": "+$34",
+      "size": 1,
+      "meaning": "Nonzero redirects input to the current page and suppresses the Start decision here.",
+      "refs": [
+        "00C6DC",
+        "00C6DE"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$09CE",
+      "size": 1,
+      "meaning": "Nonzero admits the ordinary scheduler pass. The alternate service at $8187 tests only bit seven.",
+      "refs": [
+        "008103",
+        "008106",
+        "00812E",
+        "008189",
+        "00818C",
+        "088034"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$09CB",
+      "size": 1,
+      "meaning": "Scheduler pass counter incremented after the pending gate opens.",
+      "refs": [
+        "008108"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$0A13",
+      "size": 1,
+      "meaning": "High byte of the mapped pressed word. Bit four represents Start.",
+      "refs": [
+        "00C6E0",
+        "00C6E3"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$1FAE",
+      "size": 1,
+      "meaning": "Stage ID. Only one through eight admit the weapon test.",
+      "refs": [
+        "00CEF4",
+        "00CEF7",
+        "00CEFB"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$1FAF",
+      "size": 1,
+      "meaning": "Stage five has an additional exception for variant four.",
+      "refs": [
+        "00CF01",
+        "00CF06"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$1FBC + X",
+      "size": 1,
+      "meaning": "Ownership byte selected by an even table offset. Bit six is required.",
+      "refs": [
+        "00CF0C",
+        "00CF0F"
+      ]
+    },
+    {
+      "base": "Ordinary data bank $06",
+      "offset": "$BCBB",
+      "size": 8,
+      "meaning": "Stages one through eight use byte offsets $02, $0C, $0A, $00, $04, $06, $0E and $08 from $1FBC, addressed as $BCBA + stage.",
+      "refs": [
+        "00CF08",
+        "00CF0B",
+        "00CF0C"
+      ]
+    },
+    {
+      "base": "Ordinary data bank $06",
+      "offset": "$8067",
+      "size": 2,
+      "meaning": "First task's startup stack top $013F, first of seven words separated in value by $40.",
+      "refs": [
+        "00888C",
+        "00888F"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$1F37",
+      "size": 1,
+      "meaning": "Restore outcome formed from the menu request and bit seven.",
+      "refs": [
+        "00CB35",
+        "00CB37",
+        "00CB39"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$0A5F",
+      "size": 1,
+      "meaning": "Independent 126-iteration countdown in the bank-seven loop.",
+      "refs": [
+        "078162",
+        "078169",
+        "07816C"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$00B4",
+      "size": 1,
+      "meaning": "Brightness level. Decrement to zero for the exit path, then write $80 to blank.",
+      "refs": [
+        "008638",
+        "00864B",
+        "00865A",
+        "008664"
+      ]
+    },
+    {
+      "base": "Task stack after both direct calls",
+      "offset": "S + 1",
+      "size": 1,
+      "meaning": "Saved flags. Byte X and Y at these call sites make the next two bytes Y then X.",
+      "refs": [
+        "00816E",
+        "00816F",
+        "008170",
+        "008156",
+        "008157",
+        "008158"
+      ]
+    },
+    {
+      "base": "Task stack after both direct calls",
+      "offset": "S + 4",
+      "size": 2,
+      "meaning": "Near return word $C709 or $887D. RTS increments it. For the exit call, the saved menu direct page is still at S + 6 relative to this suspended stack.",
+      "refs": [
+        "00C700",
+        "00C707",
+        "00887B",
+        "00817D",
+        "008159",
+        "00C70A"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$1F63",
+      "size": 1,
+      "meaning": "A nonzero low byte leaves the first raw input sample and edge unchanged.",
+      "refs": [
+        "0885E7",
+        "0885EA",
+        "0885ED",
+        "088608"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$00A8",
+      "size": 2,
+      "meaning": "First accepted sample. The previous sample moves to $AA before edge extraction.",
+      "refs": [
+        "0885EF",
+        "0885F1",
+        "0885FF",
+        "088602",
+        "088604"
+      ]
+    }
+  ],
+  "pointers": [
+    {
+      "at": "00886E",
+      "width": 2,
+      "target": "0088BB",
+      "use": "008866",
+      "meaning": "Offset zero of the task table.",
+      "bank": "00"
+    },
+    {
+      "at": "008870",
+      "width": 2,
+      "target": "008E14",
+      "use": "008866",
+      "meaning": "Offset two selected when the post-wait input check interrupts the sequence.",
+      "bank": "00"
+    },
+    {
+      "at": "008872",
+      "width": 2,
+      "target": "008874",
+      "use": "008866",
+      "meaning": "Offset four selects the bank-seven sequence.",
+      "bank": "00"
+    },
+    {
+      "at": "00C5E0",
+      "width": 2,
+      "target": "00C5E6",
+      "use": "00C5D8",
+      "meaning": "Opening phase at offset zero.",
+      "bank": "00"
+    },
+    {
+      "at": "00C5E2",
+      "width": 2,
+      "target": "00C6D6",
+      "use": "00C5D8",
+      "meaning": "Offset two handles active input including Start.",
+      "bank": "00"
+    },
+    {
+      "at": "00C5E4",
+      "width": 2,
+      "target": "00CAD1",
+      "use": "00C5D8",
+      "meaning": "Offset four starts closing after the request.",
+      "bank": "00"
+    },
+    {
+      "at": "08803B",
+      "width": 2,
+      "target": "7E25DC",
+      "use": "08803A",
+      "meaning": "Short operand in the ROM copy, interpreted in WRAM bank $7E.",
+      "bank": "7E"
+    },
+    {
+      "at": "008184",
+      "width": 2,
+      "target": "00816E",
+      "use": "008183",
+      "meaning": "Near call inside the long-call wrapper.",
+      "bank": "00"
+    },
+    {
+      "at": "00812C",
+      "width": 2,
+      "target": "0080FB",
+      "use": "00812B",
+      "meaning": "End-of-scan jump back to the scheduler wait.",
+      "bank": "00"
+    },
+    {
+      "at": "00813A",
+      "width": 2,
+      "target": "0080FB",
+      "use": "008139",
+      "meaning": "Last-slot idle jump to scheduler stack reset.",
+      "bank": "00"
+    },
+    {
+      "at": "0081A1",
+      "width": 2,
+      "target": "0080FB",
+      "use": "0081A0",
+      "meaning": "Conditional service re-enters the scheduler at its initial stack reset.",
+      "bank": "00"
+    },
+    {
+      "at": "00C708",
+      "width": 2,
+      "target": "00816E",
+      "use": "00C707",
+      "meaning": "Bank-zero near call. A = $3C requests sixty visits and the next instruction is PLD.",
+      "bank": "00"
+    },
+    {
+      "at": "00C6F4",
+      "width": 2,
+      "target": "00CEF4",
+      "use": "00C6F3",
+      "meaning": "Local permission check used only by the equipment exit selector.",
+      "bank": "00"
+    },
+    {
+      "at": "00887C",
+      "width": 2,
+      "target": "00816E",
+      "use": "00887B",
+      "meaning": "Bank-zero near call with count one and a direct-page input check on return.",
+      "bank": "00"
+    },
+    {
+      "at": "008885",
+      "width": 2,
+      "target": "0088CF",
+      "use": "008884",
+      "meaning": "Prepare the interruption path.",
+      "bank": "00"
+    },
+    {
+      "at": "008888",
+      "width": 2,
+      "target": "0088A6",
+      "use": "008887",
+      "meaning": "Restore interrupt control before switching stacks.",
+      "bank": "00"
+    },
+    {
+      "at": "00889F",
+      "width": 2,
+      "target": "008864",
+      "use": "00889E",
+      "meaning": "Direct jump after restoring the first stack and selector.",
+      "bank": "00"
+    },
+    {
+      "at": "00886A",
+      "width": 2,
+      "target": "008162",
+      "use": "008869",
+      "meaning": "Fixed one-count wait after a task branch.",
+      "bank": "00"
+    },
+    {
+      "at": "008875",
+      "width": 3,
+      "target": "078000",
+      "use": "008874",
+      "meaning": "Long entry to the bank-seven sequence."
+    },
+    {
+      "at": "00C6DA",
+      "width": 2,
+      "target": "00C72B",
+      "use": "00C6D9",
+      "meaning": "Page change check before Start.",
+      "bank": "00"
+    },
+    {
+      "at": "00C6FD",
+      "width": 3,
+      "target": "01802B",
+      "use": "00C6FC",
+      "meaning": "Feedback occurs before the accepted delay."
+    },
+    {
+      "at": "00CF17",
+      "width": 3,
+      "target": "01802B",
+      "use": "00CF16",
+      "meaning": "Feedback occurs on the denied route, without the delay."
+    },
+    {
+      "at": "00863C",
+      "width": 2,
+      "target": "00816E",
+      "use": "00863B",
+      "meaning": "Variable wait with X as the source count.",
+      "bank": "00"
+    },
+    {
+      "at": "00865E",
+      "width": 2,
+      "target": "00816E",
+      "use": "00865D",
+      "meaning": "The loop reuses X and Y after each suspension.",
+      "bank": "00"
+    },
+    {
+      "at": "008667",
+      "width": 2,
+      "target": "008162",
+      "use": "008666",
+      "meaning": "Final one-count tail transfer.",
+      "bank": "00"
+    },
+    {
+      "at": "00CCCE",
+      "width": 2,
+      "target": "008162",
+      "use": "00CCCD",
+      "meaning": "One-count worker poll.",
+      "bank": "00"
+    },
+    {
+      "at": "00CCDD",
+      "width": 2,
+      "target": "00816E",
+      "use": "00CCDC",
+      "meaning": "Separate sixteen-count suspension.",
+      "bank": "00"
+    },
+    {
+      "at": "00CAE3",
+      "width": 2,
+      "target": "008641",
+      "use": "00CAE2",
+      "meaning": "Use the default exit fade.",
+      "bank": "00"
+    },
+    {
+      "at": "00CAF2",
+      "width": 2,
+      "target": "008647",
+      "use": "00CAF1",
+      "meaning": "Enter after the default parameter loads.",
+      "bank": "00"
+    },
+    {
+      "at": "00C6D7",
+      "width": 2,
+      "target": "00CD6E",
+      "use": "00C6D6",
+      "meaning": "Run the local pause update.",
+      "bank": "00"
+    },
+    {
+      "at": "078150",
+      "width": 3,
+      "target": "008879",
+      "use": "07814F",
+      "meaning": "Wait and sample raw Start while polling completion."
+    },
+    {
+      "at": "078166",
+      "width": 3,
+      "target": "008879",
+      "use": "078165",
+      "meaning": "Repeat the same long call in the countdown loop."
+    },
+    {
+      "at": "078112",
+      "width": 3,
+      "target": "008879",
+      "use": "078111",
+      "meaning": "Poll the other task after each wait."
+    },
+    {
+      "at": "05F814",
+      "width": 3,
+      "target": "008183",
+      "use": "05F813",
+      "meaning": "Enter the long-call wrapper with countdown one."
+    },
+    {
+      "at": "0088D2",
+      "width": 2,
+      "target": "008579",
+      "use": "0088D1",
+      "meaning": "Prepare the input diversion request.",
+      "bank": "00"
+    },
+    {
+      "at": "0088B6",
+      "width": 3,
+      "target": "04DA6B",
+      "use": "0088B5",
+      "meaning": "Call the transition helper before disabling interrupts."
+    },
+    {
+      "at": "00CCD8",
+      "width": 2,
+      "target": "00B47A",
+      "use": "00CCD7",
+      "meaning": "Issue the restore selector before the sixteen-count wait.",
+      "bank": "00"
+    },
+    {
+      "at": "00CAD6",
+      "width": 3,
+      "target": "00856D",
+      "use": "00CAD5",
+      "meaning": "Run the closing preparation service before reading the request."
+    },
+    {
+      "at": "078154",
+      "width": 3,
+      "target": "00DD4F",
+      "use": "078153",
+      "meaning": "First follow-up call after a normal return."
+    },
+    {
+      "at": "078158",
+      "width": 3,
+      "target": "00DD55",
+      "use": "078157",
+      "meaning": "Second follow-up before testing completion."
+    }
+  ],
+  "gaps": [
+    "The comparisons use existing fixtures and static code. No live scheduling or replay was measured. A busy pass or the last slot can break a simple countdown-to-frame conversion.",
+    "The input diversion covers the visible stack reset and selector change. The later routine at offset two and host equivalents of the opening flow remain outside this review.",
+    "The clock models scene timings, with default X3 ExitReadyAt 202 subject to resource overrides. The variable delay alone cannot determine the final transition time."
+  ]
+}

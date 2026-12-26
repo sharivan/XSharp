@@ -1,0 +1,1325 @@
+{
+  "id": "x1-actor-4e",
+  "game": "X1",
+  "title": "Capsule overlay $4E and the two award updates",
+  "summary": "X1 USA family 3 has zero direct $4E placements. Its $4D capsule parent requests an incoming overlay at countdown $14 and an outgoing one after a separate wait expires. The first free actor receives the direction and a stage-derived part index. Each incoming update with flag $40 reasserts ownership and performs the part-specific side effect. Ordinary arms, body and legs increment an auxiliary slot byte each time. Stage $03 reuses the arms mask and sets the Hadouken bit. XSharp carries both requests through its overlay controller and effect callback. The four sequence table entries converge at $AF:B115. Counting the first active update as one, the duration and flag bytes yield incoming requests at 64 and 65, retirement selection at 68, and outgoing retirement selection at 13 with no request. The four family 3 parent tuples in decimal (stage, index, type, ID, parameter, X, Y) are (3,108,3,77,0,4844,2386), (4,15,3,77,0,2363,659), (5,77,3,77,0,4040,720) and (8,30,3,77,0,2528,624). The separate $87:FB40 route can create a $4D dynamically. Its body ownership test agrees with the stage 2 part mapping.",
+  "sources": [
+    "docs/parity/x1-capsule-acquisition.md",
+    "XSharp/Engine/Players/X1ArmorCapsuleOverlayControl.cs",
+    "XSharp/Engine/Entities/Effects/X1ArmorCapsuleOverlayEffect.cs",
+    "XSharp/Engine/Entities/Objects/X1CapsulePlayerScene.cs",
+    "XSharp.Tests/X1CapsuleOverlayTests.cs"
+  ],
+  "blocks": [
+    {
+      "at": "80801B",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Set up the normal data bank.",
+      "notes": {
+        "80801B": "Load $86 into the low accumulator byte.",
+        "80801E": "PLB installs the value used for absolute high-address data. Indexed code vectors use the program bank."
+      }
+    },
+    {
+      "at": "80D500",
+      "count": 14,
+      "m": 8,
+      "x": 8,
+      "role": "Walk fifteen $40-byte actor records in increasing order.",
+      "notes": {
+        "80D502": "First direct page is $0E68.",
+        "80D506": "Normalize both widths before each slot.",
+        "80D50A": "Skip inactive slots. A new child ahead of its parent can run this pass. An earlier slot must wait.",
+        "80D50F": "Recover a wide accumulator regardless of the handler return width.",
+        "80D515": "Stop before $1228."
+      }
+    },
+    {
+      "at": "80D546",
+      "count": 12,
+      "m": 8,
+      "x": 8,
+      "role": "Snapshot integer coordinates and dispatch family 3.",
+      "notes": {
+        "80D54A": "Save the old horizontal coordinate.",
+        "80D54E": "Save the old vertical coordinate.",
+        "80D554": "Clear bit 7 of +$0E.",
+        "80D556": "Read the actor ID, double it in eight bits and transfer it to X.",
+        "80D55A": "Bank $80 word vectors at $F8F3 plus $9A for the capsule or $9C for the overlay."
+      }
+    },
+    {
+      "at": "80FB48",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Family 3 parent bridge.",
+      "notes": {
+        "80FB48": "Long call with D still on the $4D record.",
+        "80FB4C": "Complete the slot JSR."
+      }
+    },
+    {
+      "at": "80FB4D",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Family 3 child bridge.",
+      "notes": {
+        "80FB4D": "Long call on the $4E direct page.",
+        "80FB51": "RTS works even after a wide accumulator return from initialization."
+      }
+    },
+    {
+      "at": "87CA7B",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Select the capsule phase.",
+      "notes": {
+        "87CA7B": "Read an even phase from +$01.",
+        "87CA7D": "Index bank $87 vectors by byte offset."
+      }
+    },
+    {
+      "at": "87CA86",
+      "count": 22,
+      "m": 8,
+      "x": 8,
+      "role": "Check the special stage and its visit gate.",
+      "notes": {
+        "87CA8B": "Other stages use the ordinary ownership test.",
+        "87CA90": "An existing bit 7 suppresses this capsule.",
+        "87CA93": "Increment the stored attempt count before testing.",
+        "87CA98": "Reject below five and clamp qualifying counts to five.",
+        "87CAA7": "The bytes at $1F99 and $1F9C must both be $FF.",
+        "87CAAC": "Require bit 6 of $1F7C.",
+        "87CAB5": "Low seven bits of $0BCF must equal $20.",
+        "87CAB7": "Proceed to common initialization."
+      }
+    },
+    {
+      "at": "87CAB9",
+      "count": 5,
+      "m": 8,
+      "x": 8,
+      "role": "Apply the ordinary stage mask and remove rejected capsules.",
+      "notes": {
+        "87CAB9": "Index $86:D362 with the stage.",
+        "87CABC": "Look up a one-bit mask from $86:D3D5.",
+        "87CAC2": "Accept an unowned part.",
+        "87CAC4": "All refusals use the common release routine."
+      }
+    },
+    {
+      "at": "87CAC8",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Start an accepted capsule.",
+      "notes": {
+        "87CAC8": "The setup helper writes +$01 = $02."
+      }
+    },
+    {
+      "at": "82827D",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Common setup prefix used by the parent.",
+      "notes": {
+        "82827F": "Select the active phase on the caller direct page."
+      }
+    },
+    {
+      "at": "87CB53",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "Active capsule substate dispatch after collision processing.",
+      "notes": {
+        "87CB53": "Read the even offset at +$02 after SEP #$20 at $87:CB51.",
+        "87CB55": "Execute the bank $87 substate for contact or acquisition.",
+        "87CB5C": "Finish through the common actor tail."
+      }
+    },
+    {
+      "at": "87CC84",
+      "count": 19,
+      "m": 8,
+      "x": 8,
+      "role": "Trigger the acquisition sequence.",
+      "notes": {
+        "87CC86": "Select the contact animation once.",
+        "87CC98": "Invoke the contact test with +$20 set to $D33A.",
+        "87CC9C": "No match skips acquisition.",
+        "87CCA0": "Enter the acquisition substate at offset $08.",
+        "87CCA2": "Start its internal step at zero.",
+        "87CCA4": "Publish $08 to three scene bytes."
+      }
+    },
+    {
+      "at": "87CCB2",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Dispatch the acquisition step.",
+      "notes": {
+        "87CCB4": "Use +$03 directly as an even offset in the $87:CCB7 word table."
+      }
+    },
+    {
+      "at": "87CCC9",
+      "count": 16,
+      "m": 8,
+      "x": 8,
+      "role": "Acquisition entry and player alignment.",
+      "notes": {
+        "87CCCB": "Advance to offset $02.",
+        "87CCD4": "Align the player X word to the parent.",
+        "87CCEA": "Initialize a 20-update wait. The remaining scene setup continues at $87:CCF2."
+      }
+    },
+    {
+      "at": "87CD24",
+      "count": 19,
+      "m": 8,
+      "x": 8,
+      "role": "Count down the entry wait.",
+      "notes": {
+        "87CD26": "Nonzero countdown returns without changing steps.",
+        "87CD2A": "Select the incoming charge.",
+        "87CD2E": "Seed its byte timer with 255."
+      }
+    },
+    {
+      "at": "87CD49",
+      "count": 9,
+      "m": 8,
+      "x": 8,
+      "role": "Advance the charge step.",
+      "notes": {
+        "87CD4E": "Decrement before both comparisons.",
+        "87CD50": "Nonzero continues to the incoming trigger.",
+        "87CD54": "Zero moves to the next step.",
+        "87CD58": "Load a separate 128-update timer."
+      }
+    },
+    {
+      "at": "87CD5B",
+      "count": 7,
+      "m": 8,
+      "x": 8,
+      "role": "Request one incoming child.",
+      "notes": {
+        "87CD5D": "Only the 235th decrement from $FF reaches $14.",
+        "87CD63": "Pass selector zero. Failure consumes this timer opportunity.",
+        "87CD68": "Continue the shared charge tail regardless of allocation."
+      }
+    },
+    {
+      "at": "87CD6B",
+      "count": 18,
+      "m": 8,
+      "x": 8,
+      "role": "Complete the 128-update step and start a wait.",
+      "notes": {
+        "87CD72": "Nonzero branches to the shared tail.",
+        "87CD76": "Select step $08.",
+        "87CD7A": "Load 30 for the outgoing wait.",
+        "87CD93": "Restore narrow registers before returning."
+      }
+    },
+    {
+      "at": "87CD96",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Continue the nonzero path.",
+      "notes": {
+        "87CD98": "Select variant one of the shared charge tail."
+      }
+    },
+    {
+      "at": "87CD9B",
+      "count": 9,
+      "m": 8,
+      "x": 8,
+      "role": "Request one outgoing child.",
+      "notes": {
+        "87CD9D": "Wait until the decrement reaches zero.",
+        "87CDA1": "Advance before allocation, so failure does not retry.",
+        "87CDA5": "Seed the following step with another 30.",
+        "87CDA9": "Pass selector one to the same allocator helper."
+      }
+    },
+    {
+      "at": "87CECD",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Save the requested direction across allocation.",
+      "notes": {
+        "87CECD": "Absolute $0000 is scratch, independent of D.",
+        "87CED0": "Return M8, X16 and Z set only on success."
+      }
+    },
+    {
+      "at": "828321",
+      "count": 13,
+      "m": 8,
+      "x": 8,
+      "role": "Search the same fifteen records as the actor pass.",
+      "notes": {
+        "828326": "Read +$00 and +$01 together as a word.",
+        "828329": "A zero word selects the free slot and leaves the hidden high accumulator byte zero.",
+        "828331": "Reject the exclusive upper bound.",
+        "828338": "Return nonzero on exhaustion."
+      }
+    },
+    {
+      "at": "82833B",
+      "count": 2,
+      "m": 16,
+      "x": 16,
+      "role": "Return the free slot in wide X.",
+      "notes": {
+        "82833B": "Set M and Z, leaving X and Y wide."
+      }
+    },
+    {
+      "at": "87CED4",
+      "count": 13,
+      "m": 8,
+      "x": 16,
+      "role": "Populate the new $4E actor without storing a parent pointer.",
+      "notes": {
+        "87CED4": "Skip all slot writes on failure.",
+        "87CED6": "Set occupancy to one.",
+        "87CEDB": "Identify family 3 actor $4E.",
+        "87CEE1": "Copy the saved direction to the new +$03.",
+        "87CEE9": "Wide Y receives the stage with zero high byte from the successful search. AND #$FF itself is only eight bits.",
+        "87CEEA": "Use the stage as a byte index in bank $86.",
+        "87CEED": "Store the part at +$0B, leaving position to the child.",
+        "87CEF0": "Restore narrow indexes on either path."
+      }
+    },
+    {
+      "at": "87FC1E",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "A second source of $4D actors.",
+      "notes": {
+        "87FC20": "A nonzero timer returns at $87:FC36.",
+        "87FC22": "The zero case calls the same actor allocator."
+      }
+    },
+    {
+      "at": "87FC26",
+      "count": 8,
+      "m": 8,
+      "x": 16,
+      "role": "Create the capsule parent dynamically.",
+      "notes": {
+        "87FC26": "Exhaustion branches away before any indexed writes.",
+        "87FC2D": "Install ID $4D in this allocated record.",
+        "87FC30": "Save the full 16-bit slot address at the spawner +$0C.",
+        "87FC34": "Select the next spawner phase."
+      }
+    },
+    {
+      "at": "87FC37",
+      "count": 7,
+      "m": 8,
+      "x": 16,
+      "role": "Handle failure to create the parent.",
+      "notes": {
+        "87FC39": "Move to phase $0C.",
+        "87FC41": "Load two into the local timer.",
+        "87FC43": "This path uses a short return. Its calling stack needs independent confirmation."
+      }
+    },
+    {
+      "at": "87FC44",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Ownership test adjacent to that spawn path.",
+      "notes": {
+        "87FC47": "Mask $04 matches the body award.",
+        "87FC49": "When clear, skip the transition."
+      }
+    },
+    {
+      "at": "87D012",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Dispatch the overlay lifecycle.",
+      "notes": {
+        "87D012": "Read the phase as an unscaled byte offset.",
+        "87D014": "Three bank $87 words cover offsets zero, two and four. No bounds check."
+      }
+    },
+    {
+      "at": "87D01D",
+      "count": 21,
+      "m": 8,
+      "x": 8,
+      "role": "Initialize the overlay and cache combined attributes.",
+      "notes": {
+        "87D01F": "Select the active phase for the next dispatch.",
+        "87D029": "Clear +$26 independently of the +$02 latch.",
+        "87D02B": "Double the part index into a two-byte record offset.",
+        "87D02F": "Read the animation selector at $86:D3CD + 2*part.",
+        "87D036": "Begin with selector $7C.",
+        "87D038": "Use the other byte of the pair as the next lookup index.",
+        "87D041": "Merge player bits $70 with the byte in bank $7F.",
+        "87D047": "Save a baseline that every active update restores."
+      }
+    },
+    {
+      "at": "87D049",
+      "count": 13,
+      "m": 8,
+      "x": 8,
+      "role": "Sample integer position once and take one metadata word.",
+      "notes": {
+        "87D049": "Widen A and clear carry.",
+        "87D04E": "Compute player Y minus 64 modulo 65536.",
+        "87D056": "Copy player X directly.",
+        "87D05A": "Discard adjacent +$0C before doubling.",
+        "87D05F": "Index four data words at $86:D3C5.",
+        "87D064": "Return with M16 and X8. The bridge RTS has no immediate operand."
+      }
+    },
+    {
+      "at": "87D065",
+      "count": 13,
+      "m": 8,
+      "x": 8,
+      "role": "Process every active overlay update.",
+      "notes": {
+        "87D067": "Restore the saved attributes before processing markers.",
+        "87D069": "Either start the requested animation or advance it.",
+        "87D06F": "Bit zero clear preserves the current +$10.",
+        "87D078": "When set, replace +$10 with the part selector.",
+        "87D07A": "The common update still runs on a terminal marker.",
+        "87D07E": "Tail-call the position check."
+      }
+    },
+    {
+      "at": "87D082",
+      "count": 10,
+      "m": 8,
+      "x": 8,
+      "role": "First active update, selected by +$02 equal to zero.",
+      "notes": {
+        "87D084": "A nonzero latch selects the running path.",
+        "87D086": "Latch once before testing direction.",
+        "87D08A": "Outgoing skips command $44.",
+        "87D08E": "Incoming issues a single control command.",
+        "87D094": "Select the sequence by +$03. This path does not inspect the award bit."
+      }
+    },
+    {
+      "at": "87D099",
+      "count": 13,
+      "m": 8,
+      "x": 8,
+      "role": "Apply markers after advancing the sequence.",
+      "notes": {
+        "87D099": "The timer helper can leave the previous flags in place.",
+        "87D09F": "A clear sign bit leaves the phase alone.",
+        "87D0A3": "Schedule removal on the next dispatch.",
+        "87D0A7": "Test bit 6 independently, even if bit 7 was set.",
+        "87D0AB": "Clear bits $0E in the temporary attributes.",
+        "87D0AF": "Fetch mask 1, 2, 4 or 8 using the undoubled part.",
+        "87D0B2": "OR into ownership every marked update.",
+        "87D0B5": "Jump into the part handler with the original JSR return still on the stack."
+      }
+    },
+    {
+      "at": "87D0B8",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "No reward marker.",
+      "notes": {
+        "87D0B8": "Resume the common active update."
+      }
+    },
+    {
+      "at": "87D0B9",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Retire the overlay.",
+      "notes": {
+        "87D0B9": "Reuse the common release sequence."
+      }
+    },
+    {
+      "at": "828398",
+      "count": 6,
+      "m": 8,
+      "x": 8,
+      "role": "Release a slot by clearing three words.",
+      "notes": {
+        "82839A": "Clear occupancy and phase.",
+        "82839C": "Clear both the startup latch and direction.",
+        "82839E": "Clear both flag bytes."
+      }
+    },
+    {
+      "at": "87D0BD",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "Select the award side effect.",
+      "notes": {
+        "87D0BF": "Double the part index only for this dispatch.",
+        "87D0C1": "Select a bank $87 word, independent of the bank $86 mask lookup."
+      }
+    },
+    {
+      "at": "87D0CC",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Helmet award.",
+      "notes": {
+        "87D0CE": "Write $18 to the player field each time."
+      }
+    },
+    {
+      "at": "87D0D2",
+      "count": 6,
+      "m": 8,
+      "x": 8,
+      "role": "Distinguish the two uses of part one.",
+      "notes": {
+        "87D0D7": "Use the ordinary arms slot unless the current stage equals $03.",
+        "87D0DB": "In stage $03 set the high bit of the visit counter, preserving its count."
+      }
+    },
+    {
+      "at": "87D0DF",
+      "count": 7,
+      "m": 8,
+      "x": 8,
+      "role": "Ordinary arms award.",
+      "notes": {
+        "87D0DF": "Increment the first auxiliary record without a free check.",
+        "87D0E5": "Select subtype zero.",
+        "87D0ED": "Write $5D to its +$10."
+      }
+    },
+    {
+      "at": "87D0F1",
+      "count": 8,
+      "m": 8,
+      "x": 8,
+      "role": "Body award.",
+      "notes": {
+        "87D0F1": "Increment the second auxiliary record.",
+        "87D0F9": "Select subtype one.",
+        "87D101": "Write $5D to its +$10."
+      }
+    },
+    {
+      "at": "87D105",
+      "count": 8,
+      "m": 8,
+      "x": 8,
+      "role": "Legs award.",
+      "notes": {
+        "87D105": "Increment the third auxiliary record.",
+        "87D10D": "Select subtype two.",
+        "87D115": "Write $5D to its +$10."
+      }
+    },
+    {
+      "at": "87CACC",
+      "count": 22,
+      "m": 8,
+      "x": 8,
+      "role": "Capsule initialization derives its own coordinates.",
+      "notes": {
+        "87CAE2": "The initial substate is $02.",
+        "87CAEC": "Multiply the stage byte by four for a pair of words.",
+        "87CAF2": "Use stage X from bank $86.",
+        "87CAF7": "Use stage Y from the same record."
+      }
+    },
+    {
+      "at": "848EEA",
+      "count": 16,
+      "m": 8,
+      "x": 8,
+      "role": "Advance the duration and cursor only when due.",
+      "notes": {
+        "848EEE": "Decrement the current entry duration.",
+        "848EF0": "While nonzero, jump straight to bank restoration without replacing +$0F.",
+        "848EF5": "Enter bank $AF for later reads.",
+        "848EFA": "Move ahead three bytes.",
+        "848EFF": "Nonterminal entries go directly to the new cursor.",
+        "848F03": "Only an old negative flag selects the relative loop word."
+      }
+    },
+    {
+      "at": "848F07",
+      "count": 24,
+      "m": 8,
+      "x": 8,
+      "role": "Resolve the initial timing sequence.",
+      "notes": {
+        "848F0B": "Save the selector in absolute scratch.",
+        "848F10": "Take only the low byte of +$16.",
+        "848F18": "Index the long-pointer table by three times that byte.",
+        "848F1C": "All four part selectors yield the same address word.",
+        "848F29": "Install the bank from the third byte.",
+        "848F32": "Double +$03 for a word offset.",
+        "848F34": "The words at $AF:B115 and $AF:B117 are displacements $0004 and $006C.",
+        "848F36": "Add the table base to reach $AF:B119 or $AF:B181."
+      }
+    },
+    {
+      "at": "848F38",
+      "count": 1,
+      "m": 16,
+      "x": 16,
+      "role": "Commit the resolved cursor.",
+      "notes": {
+        "848F38": "The selector path has wide indexes here. The advance path has narrow indexes. Both store a word and immediately normalize widths."
+      }
+    },
+    {
+      "at": "848F3A",
+      "count": 13,
+      "m": 16,
+      "x": 16,
+      "role": "Transfer timing and marker fields.",
+      "notes": {
+        "848F3E": "Load duration before the next decrement.",
+        "848F44": "Replace flags from the second entry byte.",
+        "848F4F": "Restore the caller data bank.",
+        "848F50": "Restore the saved status."
+      }
+    },
+    {
+      "at": "848F51",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Return to the overlay.",
+      "notes": {
+        "848F51": "Both calls from $4E saved M8 and X8."
+      }
+    },
+    {
+      "at": "8280B4",
+      "count": 18,
+      "m": 8,
+      "x": 8,
+      "role": "Compute the camera-relative visibility byte.",
+      "notes": {
+        "8280C3": "Reject horizontal offsets outside [-32,287] using an unsigned biased comparison.",
+        "8280D2": "Accept vertical offsets in [-16,239].",
+        "8280D6": "An outside position clears +$0E without freeing the overlay."
+      }
+    },
+    {
+      "at": "8280D9",
+      "count": 3,
+      "m": 16,
+      "x": 8,
+      "role": "In-range path.",
+      "notes": {
+        "8280DD": "Store $81 at +$0E."
+      }
+    },
+    {
+      "at": "80F687",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Long-call bridge for the extra parent spawner.",
+      "notes": {
+        "80F687": "Enter the bank $87 phase selector through a long call."
+      }
+    },
+    {
+      "at": "87FB40",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Dispatch the additional spawner by phase.",
+      "notes": {
+        "87FB42": "Offsets $08 and $0A enter the timed allocation and ownership check respectively."
+      }
+    }
+  ],
+  "fields": [
+    {
+      "base": "Child direct page",
+      "offset": "+$00",
+      "size": 1,
+      "meaning": "Occupancy byte. The allocator tests both this byte and +$01 before the spawner increments this byte.",
+      "refs": [
+        "828326",
+        "87CED6",
+        "80D508",
+        "82839A"
+      ]
+    },
+    {
+      "base": "Child direct page",
+      "offset": "+$01",
+      "size": 1,
+      "meaning": "Byte offset in the phase table. Values 0, 2 and 4 initialize, update and retire.",
+      "refs": [
+        "87D012",
+        "87D01F",
+        "87D0A3",
+        "82839A"
+      ]
+    },
+    {
+      "base": "Child direct page",
+      "offset": "+$02",
+      "size": 1,
+      "meaning": "Animation startup latch. The standard release clears it. The allocator tests only the previous word and does not initialize this latch itself.",
+      "refs": [
+        "87D082",
+        "87D086",
+        "82839C"
+      ]
+    },
+    {
+      "base": "Child direct page",
+      "offset": "+$03",
+      "size": 1,
+      "meaning": "Direction copied from absolute scratch. Zero starts incoming and one starts outgoing.",
+      "refs": [
+        "87CEE1",
+        "87D088",
+        "87D092",
+        "82839C"
+      ]
+    },
+    {
+      "base": "Child direct page",
+      "offset": "+$05",
+      "size": 2,
+      "meaning": "Player integer X sampled once during initialization.",
+      "refs": [
+        "87D056",
+        "8280B7"
+      ]
+    },
+    {
+      "base": "Child direct page",
+      "offset": "+$08",
+      "size": 2,
+      "meaning": "Player integer Y minus 64, sampled once.",
+      "refs": [
+        "87D051",
+        "8280C6"
+      ]
+    },
+    {
+      "base": "Child direct page",
+      "offset": "+$0A",
+      "size": 1,
+      "meaning": "Actor ID $4E within this dispatch pool.",
+      "refs": [
+        "87CEDB",
+        "80D556"
+      ]
+    },
+    {
+      "base": "Child direct page",
+      "offset": "+$0B",
+      "size": 1,
+      "meaning": "Part index 0 helmet, 1 arms or Hadouken, 2 body, 3 legs. Different lookups use the index or twice its value.",
+      "refs": [
+        "87CEED",
+        "87D02B",
+        "87D058",
+        "87D071",
+        "87D0AD",
+        "87D0BD"
+      ]
+    },
+    {
+      "base": "Child direct page",
+      "offset": "+$0E",
+      "size": 1,
+      "meaning": "Visibility byte set to $81 inside the biased camera rectangle or zero outside.",
+      "refs": [
+        "8280D6",
+        "8280DD",
+        "80D554"
+      ]
+    },
+    {
+      "base": "Child direct page",
+      "offset": "+$0F",
+      "size": 1,
+      "meaning": "Marker flags. Bit 0 switches the selector, bit 6 requests the award, and bit 7 schedules retirement.",
+      "refs": [
+        "848F44",
+        "87D06C",
+        "87D09D",
+        "87D0A5"
+      ]
+    },
+    {
+      "base": "Child direct page",
+      "offset": "+$10",
+      "size": 1,
+      "meaning": "Initially $7C, overwritten by the part-specific selector when bit 0 is set.",
+      "refs": [
+        "87D036",
+        "87D078"
+      ]
+    },
+    {
+      "base": "Child direct page",
+      "offset": "+$11",
+      "size": 1,
+      "meaning": "Working attributes restored every active pass and masked on award updates.",
+      "refs": [
+        "87D045",
+        "87D067",
+        "87D0AB"
+      ]
+    },
+    {
+      "base": "Child direct page",
+      "offset": "+$13",
+      "size": 1,
+      "meaning": "Current duration in active updates. A decrement to zero loads the next record.",
+      "refs": [
+        "848F3E",
+        "848EEE"
+      ]
+    },
+    {
+      "base": "Child direct page",
+      "offset": "+$14",
+      "size": 2,
+      "meaning": "Sequence cursor in bank $AF for these four selectors. Three-byte entries supply a duration and flags.",
+      "refs": [
+        "848F20",
+        "848F34",
+        "848F38",
+        "848EF8"
+      ]
+    },
+    {
+      "base": "Child direct page",
+      "offset": "+$16",
+      "size": 1,
+      "meaning": "Selector for the three-byte timing pointer table.",
+      "refs": [
+        "87D032",
+        "848F0E"
+      ]
+    },
+    {
+      "base": "Child direct page",
+      "offset": "+$31",
+      "size": 2,
+      "meaning": "Part word loaded from $86:D3C5 + 2*part. The four values are $B19C, $B1ED, $B23E and $B28F.",
+      "refs": [
+        "87D05F",
+        "87D062"
+      ]
+    },
+    {
+      "base": "Child direct page",
+      "offset": "+$34",
+      "size": 1,
+      "meaning": "Saved combination of player attribute bits and the indexed bank $7F byte.",
+      "refs": [
+        "87D047",
+        "87D065"
+      ]
+    },
+    {
+      "base": "Capsule parent direct page",
+      "offset": "+$02",
+      "size": 1,
+      "meaning": "Substate offset. Contact changes six to eight.",
+      "refs": [
+        "87CAE2",
+        "87CB53",
+        "87CCA0"
+      ]
+    },
+    {
+      "base": "Capsule parent direct page",
+      "offset": "+$03",
+      "size": 1,
+      "meaning": "Acquisition step offset while substate is eight. The overlay uses a separate record.",
+      "refs": [
+        "87CCA2",
+        "87CCB2",
+        "87CCCB",
+        "87CD2A",
+        "87CD54",
+        "87CD76",
+        "87CDA1"
+      ]
+    },
+    {
+      "base": "Capsule parent direct page",
+      "offset": "+$33",
+      "size": 1,
+      "meaning": "Predecremented step countdown. Incoming spawns at $14 remaining, outgoing at zero after the 30-update wait.",
+      "refs": [
+        "87CCEA",
+        "87CD24",
+        "87CD2E",
+        "87CD4E",
+        "87CD5B",
+        "87CD70",
+        "87CD7A",
+        "87CD9B"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$0000",
+      "size": 1,
+      "meaning": "Direction saved across the allocator. Absolute addressing keeps this distinct from occupancy.",
+      "refs": [
+        "87CECD",
+        "87CEDE"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$1F7A",
+      "size": 1,
+      "meaning": "Stage byte selects a part and distinguishes the special arms route during the award.",
+      "refs": [
+        "87CA86",
+        "87CEE4",
+        "87D0D2"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$1F7E",
+      "size": 1,
+      "meaning": "Visit count capped at five for the qualifying route. The special award sets bit 7.",
+      "refs": [
+        "87CA8D",
+        "87CA93",
+        "87CA9C",
+        "87D0DB"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$1F99",
+      "size": 1,
+      "meaning": "Ownership byte. Part masks $01, $02, $04 and $08 are ORed here. The stage $03 gate also requires the whole byte set.",
+      "refs": [
+        "87CA9F",
+        "87CABF",
+        "87D0B2",
+        "87FC44"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$0BBE",
+      "size": 1,
+      "meaning": "Helmet route writes $18.",
+      "refs": [
+        "87D0CE"
+      ]
+    },
+    {
+      "base": "Auxiliary records at $0C38, $0C58 and $0C78",
+      "offset": "+$00",
+      "size": 1,
+      "meaning": "Incremented on each matching award. No preceding free-slot test or edge detection.",
+      "refs": [
+        "87D0DF",
+        "87D0F1",
+        "87D105"
+      ]
+    },
+    {
+      "base": "Auxiliary records at $0C38, $0C58 and $0C78",
+      "offset": "+$01",
+      "size": 1,
+      "meaning": "Clear the selected record phase.",
+      "refs": [
+        "87D0E8",
+        "87D0FC",
+        "87D110"
+      ]
+    },
+    {
+      "base": "Auxiliary records at $0C38, $0C58 and $0C78",
+      "offset": "+$0A",
+      "size": 1,
+      "meaning": "Cleared on each award.",
+      "refs": [
+        "87D0E2",
+        "87D0F4",
+        "87D108"
+      ]
+    },
+    {
+      "base": "Auxiliary records at $0C38, $0C58 and $0C78",
+      "offset": "+$0B",
+      "size": 1,
+      "meaning": "Subtype zero for arms, one for body, two for legs.",
+      "refs": [
+        "87D0E5",
+        "87D0F9",
+        "87D10D"
+      ]
+    },
+    {
+      "base": "Auxiliary records at $0C38, $0C58 and $0C78",
+      "offset": "+$10",
+      "size": 1,
+      "meaning": "Shared constant $5D.",
+      "refs": [
+        "87D0ED",
+        "87D101",
+        "87D115"
+      ]
+    },
+    {
+      "base": "ROM bank $86",
+      "offset": "$D362",
+      "size": 9,
+      "meaning": "Stage bytes 0 through 8 map to FF FF 02 01 01 00 FF FF 03. Only valid stage indices should reach the four-part tables.",
+      "refs": [
+        "87CAB9",
+        "87CEEA"
+      ]
+    }
+  ],
+  "pointers": [
+    {
+      "at": "80F98D",
+      "width": 2,
+      "bank": "80",
+      "target": "80FB48",
+      "use": "80D55A",
+      "meaning": "Capsule parent slot $4D."
+    },
+    {
+      "at": "80F98F",
+      "width": 2,
+      "bank": "80",
+      "target": "80FB4D",
+      "use": "80D55A",
+      "meaning": "Overlay slot $4E at $F8F3 + 2*$4E."
+    },
+    {
+      "at": "80FB49",
+      "width": 3,
+      "target": "87CA7B",
+      "use": "80FB48",
+      "meaning": "Parent phase entry."
+    },
+    {
+      "at": "80FB4E",
+      "width": 3,
+      "target": "87D012",
+      "use": "80FB4D",
+      "meaning": "Overlay phase entry."
+    },
+    {
+      "at": "80F688",
+      "width": 3,
+      "target": "87FB40",
+      "use": "80F687",
+      "meaning": "Separate spawner bridge."
+    },
+    {
+      "at": "87FB4D",
+      "width": 2,
+      "bank": "87",
+      "target": "87FC1E",
+      "use": "87FB42",
+      "meaning": "Spawner phase eight allocates $4D."
+    },
+    {
+      "at": "87FB4F",
+      "width": 2,
+      "bank": "87",
+      "target": "87FC44",
+      "use": "87FB42",
+      "meaning": "Spawner phase ten waits for body ownership."
+    },
+    {
+      "at": "87CA80",
+      "width": 2,
+      "bank": "87",
+      "target": "87CA86",
+      "use": "87CA7D",
+      "meaning": "Parent phase zero checks eligibility."
+    },
+    {
+      "at": "87CA82",
+      "width": 2,
+      "bank": "87",
+      "target": "87CB16",
+      "use": "87CA7D",
+      "meaning": "Parent phase two reaches the contact dispatch."
+    },
+    {
+      "at": "87CA84",
+      "width": 2,
+      "bank": "87",
+      "target": "87CE4F",
+      "use": "87CA7D",
+      "meaning": "Parent phase four."
+    },
+    {
+      "at": "87CB66",
+      "width": 2,
+      "bank": "87",
+      "target": "87CC84",
+      "use": "87CB55",
+      "meaning": "Contact substate."
+    },
+    {
+      "at": "87CB68",
+      "width": 2,
+      "bank": "87",
+      "target": "87CCB2",
+      "use": "87CB55",
+      "meaning": "Acquisition substate."
+    },
+    {
+      "at": "87CCB7",
+      "width": 2,
+      "bank": "87",
+      "target": "87CCC9",
+      "use": "87CCB4",
+      "meaning": "Acquisition step offset 0."
+    },
+    {
+      "at": "87CCB9",
+      "width": 2,
+      "bank": "87",
+      "target": "87CD24",
+      "use": "87CCB4",
+      "meaning": "Acquisition step offset 2."
+    },
+    {
+      "at": "87CCBB",
+      "width": 2,
+      "bank": "87",
+      "target": "87CD49",
+      "use": "87CCB4",
+      "meaning": "Acquisition step offset 4."
+    },
+    {
+      "at": "87CCBD",
+      "width": 2,
+      "bank": "87",
+      "target": "87CD6B",
+      "use": "87CCB4",
+      "meaning": "Acquisition step offset 6."
+    },
+    {
+      "at": "87CCBF",
+      "width": 2,
+      "bank": "87",
+      "target": "87CD9B",
+      "use": "87CCB4",
+      "meaning": "Acquisition step offset 8."
+    },
+    {
+      "at": "87CCC1",
+      "width": 2,
+      "bank": "87",
+      "target": "87CDAD",
+      "use": "87CCB4",
+      "meaning": "Acquisition step offset 10."
+    },
+    {
+      "at": "87CCC3",
+      "width": 2,
+      "bank": "87",
+      "target": "87CDBE",
+      "use": "87CCB4",
+      "meaning": "Acquisition step offset 12."
+    },
+    {
+      "at": "87CCC5",
+      "width": 2,
+      "bank": "87",
+      "target": "87CDED",
+      "use": "87CCB4",
+      "meaning": "Acquisition step offset 14."
+    },
+    {
+      "at": "87CCC7",
+      "width": 2,
+      "bank": "87",
+      "target": "87CE40",
+      "use": "87CCB4",
+      "meaning": "Acquisition step offset 16."
+    },
+    {
+      "at": "87CD64",
+      "width": 2,
+      "bank": "87",
+      "target": "87CECD",
+      "use": "87CD63",
+      "meaning": "Incoming request."
+    },
+    {
+      "at": "87CDAA",
+      "width": 2,
+      "bank": "87",
+      "target": "87CECD",
+      "use": "87CDA9",
+      "meaning": "Outgoing request."
+    },
+    {
+      "at": "87CED1",
+      "width": 3,
+      "target": "828321",
+      "use": "87CED0",
+      "meaning": "Common actor search."
+    },
+    {
+      "at": "87D017",
+      "width": 2,
+      "bank": "87",
+      "target": "87D01D",
+      "use": "87D014",
+      "meaning": "Initialize."
+    },
+    {
+      "at": "87D019",
+      "width": 2,
+      "bank": "87",
+      "target": "87D065",
+      "use": "87D014",
+      "meaning": "Active update."
+    },
+    {
+      "at": "87D01B",
+      "width": 2,
+      "bank": "87",
+      "target": "87D0B9",
+      "use": "87D014",
+      "meaning": "Retire."
+    },
+    {
+      "at": "87D06A",
+      "width": 2,
+      "bank": "87",
+      "target": "87D082",
+      "use": "87D069",
+      "meaning": "Marker processing."
+    },
+    {
+      "at": "87D095",
+      "width": 3,
+      "target": "848F07",
+      "use": "87D094",
+      "meaning": "Select the initial timing sequence."
+    },
+    {
+      "at": "87D09A",
+      "width": 3,
+      "target": "848EEA",
+      "use": "87D099",
+      "meaning": "Advance or hold the sequence."
+    },
+    {
+      "at": "87D0BA",
+      "width": 3,
+      "target": "828398",
+      "use": "87D0B9",
+      "meaning": "Release."
+    },
+    {
+      "at": "87D0C4",
+      "width": 2,
+      "bank": "87",
+      "target": "87D0CC",
+      "use": "87D0C1",
+      "meaning": "Helmet."
+    },
+    {
+      "at": "87D0C6",
+      "width": 2,
+      "bank": "87",
+      "target": "87D0D2",
+      "use": "87D0C1",
+      "meaning": "Arms or Hadouken."
+    },
+    {
+      "at": "87D0C8",
+      "width": 2,
+      "bank": "87",
+      "target": "87D0F1",
+      "use": "87D0C1",
+      "meaning": "Body."
+    },
+    {
+      "at": "87D0CA",
+      "width": 2,
+      "bank": "87",
+      "target": "87D105",
+      "use": "87D0C1",
+      "meaning": "Legs."
+    },
+    {
+      "at": "AFA05A",
+      "width": 3,
+      "target": "AFB115",
+      "use": "848F1C",
+      "meaning": "Timing table for part 0. The bank byte comes from $84:8F24."
+    },
+    {
+      "at": "AFA186",
+      "width": 3,
+      "target": "AFB115",
+      "use": "848F1C",
+      "meaning": "Timing table for part 1. The bank byte comes from $84:8F24."
+    },
+    {
+      "at": "AFA0B7",
+      "width": 3,
+      "target": "AFB115",
+      "use": "848F1C",
+      "meaning": "Timing table for part 2. The bank byte comes from $84:8F24."
+    },
+    {
+      "at": "AFA09F",
+      "width": 3,
+      "target": "AFB115",
+      "use": "848F1C",
+      "meaning": "Timing table for part 3. The bank byte comes from $84:8F24."
+    }
+  ],
+  "gaps": [
+    "The placement scan and direct store search establish two scripted calls through one allocator helper. Indirect writers and other setup paths remain possible.",
+    "The normal data bank $86 comes from startup. Following every interrupt and external routine for bank preservation is outside this trace. The consumer bank of the words stored at +$31 is unresolved.",
+    "Static code and the local controller fixtures establish marker semantics. Runtime pool pressure, relative ordering of other slot updates, actual increments retained in auxiliary slots and host equivalence across complete scenes remain untested.",
+    "The separate spawner failure branch ends with RTS after a long-call bridge. The normal path uses RTL. No execution trace confirms that a full pool can reach this branch."
+  ]
+}

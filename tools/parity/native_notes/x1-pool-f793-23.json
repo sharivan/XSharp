@@ -1,0 +1,1365 @@
+{
+  "id": "x1-pool-f793-23",
+  "game": "X1",
+  "title": "Snow Shooter aim, slot allocation and hostile projectile $23",
+  "summary": "X1 USA 1.0 SHA-1 449A00631208FBCC8D58209E66D0D488674B7FB1. Five type 3 Snow Shooters, ID $53, parameter zero, appear in stage 8 at event indices 76, 77, 78, 81 and 86. Their projectiles enter the separate $F793 pool as ID $23. The owner samples a player direction at count 20 and holds the velocity through 19 more countdown visits and a 48-visit windup. A rejected angle or full pool costs the attempt. The owner reloads 90 before searching. Both facing branches place the child at the same integer X and Y plus 16. Neither writes a parent pointer or the fractional bytes. The ordinary attack pass precedes the enemy pass, so the newly allocated record first runs on a later eligible pass. Initialization submits immediately and does no motion. Up to 63 active visits try contact before motion, and visit 64 clears the slot before either operation. XSharp models the held aim and lifetime in X1SnowShooterControl.cs. Compare the host update boundary separately because SnowShooterShot requests initialization during the current update while skipping its first advance.",
+  "sources": [
+    "EnemyExtractor/RomImage.cs",
+    "docs/enemies/common-enemy-inventory.json",
+    "docs/parity/native-code/x1/x1-actor-amenhopper.md",
+    "docs/parity/native-code/x1/x1-actor-ray-trap.md",
+    "docs/parity/native-code/x1/x1-actor-mole-borer.md",
+    "XSharpShared/Engine/Enemies/X1/X1SnowShooterControl.cs",
+    "XSharp/Engine/Entities/Enemies/SnowShooter/SnowShooter.cs",
+    "XSharp/Engine/Entities/Enemies/SnowShooter/SnowShooterShot.cs"
+  ],
+  "blocks": [
+    {
+      "at": "80D24D",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "Choose the projectile pass before processing normal enemies.",
+      "notes": {
+        "80D250": "An open gate selects $D4A3.",
+        "80D252": "A nonzero gate uses the restricted pass.",
+        "80D255": "Continue after the ordinary call."
+      }
+    },
+    {
+      "at": "80D257",
+      "count": 5,
+      "m": 8,
+      "x": 8,
+      "role": "Run normal projectiles before the intermediate pass.",
+      "notes": {
+        "80D257": "Call the hostile projectile loop.",
+        "80D25D": "Either intermediate route leads to the later enemy gate.",
+        "80D262": "Continue at $D267."
+      }
+    },
+    {
+      "at": "80D264",
+      "count": 5,
+      "m": 8,
+      "x": 8,
+      "role": "Choose the enemy pass after projectiles.",
+      "notes": {
+        "80D26A": "Zero selects ordinary actor processing.",
+        "80D26C": "A nonzero gate selects restricted processing.",
+        "80D26F": "Skip the ordinary call."
+      }
+    },
+    {
+      "at": "80D271",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Dispatch the ordinary enemy pool.",
+      "notes": {
+        "80D271": "A projectile allocated by the Snow Shooter here has missed this pass's earlier attack scan."
+      }
+    },
+    {
+      "at": "80D500",
+      "count": 14,
+      "m": 8,
+      "x": 8,
+      "role": "Process the fifteen actor slots.",
+      "notes": {
+        "80D502": "The first enemy lives at $0E68.",
+        "80D506": "Establish both byte widths.",
+        "80D50A": "Skip an empty slot.",
+        "80D50C": "Save and dispatch one actor.",
+        "80D512": "Add the 64-byte stride.",
+        "80D518": "Stop below $1228."
+      }
+    },
+    {
+      "at": "80D546",
+      "count": 8,
+      "m": 8,
+      "x": 8,
+      "role": "Ordinary actor pre-dispatch snapshot.",
+      "notes": {
+        "80D54A": "Save previous integer X.",
+        "80D54E": "Save previous integer Y.",
+        "80D554": "Clear only bit 7 of the last eligibility value."
+      }
+    },
+    {
+      "at": "80D4A3",
+      "count": 14,
+      "m": 8,
+      "x": 8,
+      "role": "Ordinary hostile projectile pass.",
+      "notes": {
+        "80D4A5": "First slot base is $1428.",
+        "80D4A8": "Use the current slot as direct page.",
+        "80D4A9": "Reset A and X to byte mode before the activity test.",
+        "80D4AD": "Skip zero headers.",
+        "80D4AF": "Save the integer origin and dispatch an active slot.",
+        "80D4B5": "Move forward $40 bytes.",
+        "80D4BB": "Eight records end at $1628 exclusive."
+      }
+    },
+    {
+      "at": "80D4E9",
+      "count": 12,
+      "m": 8,
+      "x": 8,
+      "role": "Snapshot then choose the projectile family.",
+      "notes": {
+        "80D4ED": "Save integer X at +$22.",
+        "80D4F1": "Save integer Y at +$24.",
+        "80D4F7": "Clear bit 7 of the previous eligibility byte without clearing bit 0.",
+        "80D4F9": "Read the family local to this pool.",
+        "80D4FB": "Double ID $23 to byte index $46.",
+        "80D4FD": "Read the bank $80 word at $F7D9, selecting the bridge at $F8A3."
+      }
+    },
+    {
+      "at": "80F8A3",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Cross into bank $87 with the projectile direct page intact.",
+      "notes": {
+        "80F8A3": "Call the two-state projectile dispatcher.",
+        "80F8A7": "Return to the slot loop."
+      }
+    },
+    {
+      "at": "878968",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Dispatch initialization or active state.",
+      "notes": {
+        "878968": "X8 receives the state byte without scaling.",
+        "87896A": "Use byte offsets 0 and 2 into two little-endian bank $87 words. No range check occurs.",
+        "87896D": "Return through the long-call bridge."
+      }
+    },
+    {
+      "at": "878972",
+      "count": 21,
+      "m": 8,
+      "x": 8,
+      "role": "Initialize once and return without motion.",
+      "notes": {
+        "878974": "Set state 2 for the next visit.",
+        "878976": "Write 2 into the first contact gate used by the shared routine.",
+        "87897A": "Set the contact amount to 2.",
+        "87897E": "Use submission class 6.",
+        "878982": "Set +$28 to one.",
+        "878989": "Store the 16-bit contact descriptor offset in +$20.",
+        "87898D": "Check the initial position and attempt submission before choosing the script.",
+        "878991": "Use the creator's parameter as a byte selector.",
+        "878993": "Resolve the inherited script set and the selector.",
+        "878999": "Set the lifetime to 64 active visits.",
+        "87899D": "Issue control request $34 exactly once per initialization."
+      }
+    },
+    {
+      "at": "8789A2",
+      "count": 10,
+      "m": 8,
+      "x": 8,
+      "role": "Test expiry before contact and position integration.",
+      "notes": {
+        "8789A2": "Predecrement the lifetime.",
+        "8789A4": "Zero branches directly to retirement. Only the first 63 active visits can update position.",
+        "8789A6": "Try contact at the pre-motion position, subject to the previous eligibility byte.",
+        "8789AA": "Integrate the two existing signed velocities.",
+        "8789AE": "Advance the script independently of the lifetime counter.",
+        "8789B2": "Recompute eligibility using the new position.",
+        "8789B8": "A nonzero result keeps the slot active.",
+        "8789BA": "Expiry and an outside position converge on the same local clear.",
+        "8789BE": "Return without reserving a replacement."
+      }
+    },
+    {
+      "at": "80D556",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "Identify the distinct ordinary actor that requests this projectile.",
+      "notes": {
+        "80D556": "The producer is type 3 ID $53.",
+        "80D558": "Double $53 to $A6.",
+        "80D55A": "The separate enemy table indexes $80:F999."
+      }
+    },
+    {
+      "at": "80FB66",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Actor $53 bridge.",
+      "notes": {
+        "80FB66": "Enter bank $87 with the enemy direct page, before allocating any projectile.",
+        "80FB6A": "Return to the enemy pass."
+      }
+    },
+    {
+      "at": "87DE93",
+      "count": 19,
+      "m": 8,
+      "x": 8,
+      "role": "Run the producer's current action before its damage and removal checks.",
+      "notes": {
+        "87DE95": "Select from three near words by the even state at +$01.",
+        "87DE9A": "Zero health bypasses ordinary hit checks.",
+        "87DE9C": "Check weapon interaction after the action can already have emitted a shot.",
+        "87DEA0": "No hit returns to the regular attribute path.",
+        "87DEA6": "A nonzero low seven bits of health keep the producer alive.",
+        "87DEB0": "Move the defeated origin down 32 pixels.",
+        "87DEBE": "Continue to owner retirement."
+      }
+    },
+    {
+      "at": "87DEC0",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "Surviving hit on the producer.",
+      "notes": {
+        "87DEC4": "Mask attribute bits 1 through 3 for this branch.",
+        "87DEC6": "Continue to the parent contact call."
+      }
+    },
+    {
+      "at": "87DEC8",
+      "count": 21,
+      "m": 8,
+      "x": 8,
+      "role": "Parent contact and submission follow the attack.",
+      "notes": {
+        "87DECC": "Merge the saved attribute bits on the ordinary path.",
+        "87DECE": "Attempt contact as the parent, separately from projectile contact.",
+        "87DEDA": "Temporarily lower the parent's submission origin by 32 pixels.",
+        "87DEDE": "Submit from that shifted origin.",
+        "87DEEA": "Restore Y before the owner's removal check.",
+        "87DEEE": "Apply the wider parent window.",
+        "87DEF2": "Clear carry keeps the parent active.",
+        "87DEF4": "Release the owner through a separate routine from the projectile clear."
+      }
+    },
+    {
+      "at": "87DEFF",
+      "count": 22,
+      "m": 8,
+      "x": 8,
+      "role": "Parent initialization.",
+      "notes": {
+        "87DEFF": "The standard actor initializer selects state 2 and fills the inherited set and attribute bytes.",
+        "87DF07": "Preserve bits 1 through 3 of the initial attribute byte.",
+        "87DF09": "Orient toward the player's X at setup.",
+        "87DF0F": "Initialize health to eight.",
+        "87DF17": "Initialize parent contact amount to three.",
+        "87DF22": "Install the parent descriptor, distinct from the projectile's.",
+        "87DF28": "Start the timer at 20 to sample aim on the next action visit.",
+        "87DF2C": "Choose script 1."
+      }
+    },
+    {
+      "at": "87DF31",
+      "count": 16,
+      "m": 8,
+      "x": 8,
+      "role": "Parent aiming and delay state.",
+      "notes": {
+        "87DF35": "Counts below 21 skip facing updates for the valid countdown range.",
+        "87DF37": "Re-evaluate horizontal facing during the early part of the long cooldown.",
+        "87DF3F": "Exactly 20 enters the sector selection without ordinary decrement.",
+        "87DF43": "A nonzero remainder returns through $DFAF.",
+        "87DF47": "Switch to state 4 at zero.",
+        "87DF4B": "Load 48 visits of windup.",
+        "87DF4F": "Choose script zero.",
+        "87DF53": "Exit before advancing that script."
+      }
+    },
+    {
+      "at": "87DF56",
+      "count": 11,
+      "m": 8,
+      "x": 8,
+      "role": "Sample one direction at count 20.",
+      "notes": {
+        "87DF56": "Reduce the counter to 19 before attempting selection.",
+        "87DF58": "Quantize the vector from the parent origin to the player.",
+        "87DF5C": "Save the sector in the parent.",
+        "87DF62": "Bit 6 set chooses the right-facing range.",
+        "87DF66": "The other range starts at 20 inclusive.",
+        "87DF6B": "End at 28 exclusive.",
+        "87DF6E": "Join the range check."
+      }
+    },
+    {
+      "at": "87DF71",
+      "count": 27,
+      "m": 8,
+      "x": 8,
+      "role": "Accept one of eight directions per facing and cache a velocity.",
+      "notes": {
+        "87DF73": "The right-facing range starts at 4 inclusive.",
+        "87DF78": "End at 12 exclusive.",
+        "87DF80": "A negative difference from the lower bound rejects this sample.",
+        "87DF87": "A nonnegative difference from the upper bound rejects it too.",
+        "87DF8C": "Multiply the sector by four for a signed pair of words.",
+        "87DF90": "Read the horizontal component from the usual data bank $86.",
+        "87DF93": "Double the signed word.",
+        "87DF96": "Negative results also OR in $F000. All accepted negative doubles already have these high bits set.",
+        "87DF99": "Save the horizontal launch velocity in the parent.",
+        "87DF9B": "Read the upward component from the same pair.",
+        "87DF9E": "Double it in the same way.",
+        "87DFA4": "Save the upward launch velocity.",
+        "87DFA8": "Return without allocating. The direction is held through the delay."
+      }
+    },
+    {
+      "at": "87DFAB",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Direction rejected or common state exit.",
+      "notes": {
+        "87DFAD": "Only rejected samples pass this store. Restart at 90 without a projectile.",
+        "87DFAF": "Normal countdown and successful sampling skip the reload."
+      }
+    },
+    {
+      "at": "87DFB0",
+      "count": 10,
+      "m": 8,
+      "x": 8,
+      "role": "Time the single spawn attempt.",
+      "notes": {
+        "87DFB2": "While the counter is nonzero skip the request and advance the script.",
+        "87DFB6": "Restore action 2 before attempting allocation.",
+        "87DFBA": "Reload 90 before the search, so a full pool consumes this attempt.",
+        "87DFBC": "Call the local projectile constructor.",
+        "87DFC1": "Restore script 1 regardless of allocation outcome.",
+        "87DFC5": "Return without advancing the new script."
+      }
+    },
+    {
+      "at": "87DFC8",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Nonterminal windup updates.",
+      "notes": {
+        "87DFC8": "Only the 47 positive decrements from a clean 48-visit windup advance here.",
+        "87DFCC": "Return to the producer's post-action checks."
+      }
+    },
+    {
+      "at": "87DFCD",
+      "count": 24,
+      "m": 8,
+      "x": 8,
+      "role": "Request one hostile shot and assign its family and inherited properties.",
+      "notes": {
+        "87DFCD": "Widen indices for the prospective slot address.",
+        "87DFCF": "Search the same $1428 pool that the hostile pass processes.",
+        "87DFD3": "A full pool skips every child write and branches to the width reset at $E034.",
+        "87DFD5": "Increment the empty header to 1.",
+        "87DFDA": "Store family $23 in the projectile slot.",
+        "87DFDF": "Copy the parent property at +$18.",
+        "87DFE6": "Write parent +$34 OR parent +$11 to child +$11.",
+        "87DFEB": "Inherit the parent's control set.",
+        "87DFF0": "Supply selector 2 in child +$0B.",
+        "87DFF7": "Branch on the parent's bit 6 before preparing the offsets.",
+        "87DFFE": "Facing bit set writes minus 16 to the vertical offset.",
+        "87E004": "Write zero to the horizontal offset.",
+        "87E007": "Join the coordinate stores."
+      }
+    },
+    {
+      "at": "828358",
+      "count": 13,
+      "m": 8,
+      "x": 16,
+      "role": "Probe for a free 64-byte attack record.",
+      "notes": {
+        "82835A": "Begin at $1428 with both accumulator and X wide.",
+        "82835D": "Both header and state must be zero for this word test to pass.",
+        "828360": "A match branches to the common success exit without reserving the record.",
+        "828364": "Move by $40 bytes per candidate.",
+        "82836B": "Stop at the exclusive limit $1628.",
+        "82836F": "Exhaustion returns A8 equal to one with X16."
+      }
+    },
+    {
+      "at": "8280B4",
+      "count": 18,
+      "m": 8,
+      "x": 8,
+      "role": "Test the camera-relative integer origin.",
+      "notes": {
+        "8280B9": "Subtract camera X.",
+        "8280C3": "Reject unsigned relative X plus 32 at or above 320.",
+        "8280CB": "Subtract camera Y.",
+        "8280D2": "Accept unsigned relative Y plus 16 below 256.",
+        "8280D6": "Otherwise clear eligibility. Initialization ignores this result, while the active state releases the slot."
+      }
+    },
+    {
+      "at": "8280D9",
+      "count": 8,
+      "m": 16,
+      "x": 8,
+      "role": "Mark an in-range origin before submission.",
+      "notes": {
+        "8280DD": "Store $81.",
+        "8280E1": "Use the class byte from +$12.",
+        "8280E3": "A nonnegative class keeps the supplied offset.",
+        "8280E7": "Class 6 indexes a fourth bank $82 word."
+      }
+    },
+    {
+      "at": "87E00A",
+      "count": 19,
+      "m": 8,
+      "x": 16,
+      "role": "Clear-facing branch and shared velocity copy.",
+      "notes": {
+        "87E00F": "Write the same vertical minus 16 as the set-facing path.",
+        "87E015": "The horizontal offset is also zero in both cases.",
+        "87E01E": "Parent integer X plus zero becomes child X.",
+        "87E024": "Subtract minus 16, placing the integer child origin 16 pixels below the parent.",
+        "87E027": "Store Y without touching the fractional byte.",
+        "87E02C": "Copy the previously selected horizontal velocity word.",
+        "87E031": "Copy the previously selected upward velocity word.",
+        "87E034": "Both success and failure normalize the register widths. Failure can enter with A8 and X16.",
+        "87E036": "Return to the parent even if no slot was found."
+      }
+    },
+    {
+      "at": "82833B",
+      "count": 2,
+      "m": 16,
+      "x": 16,
+      "role": "Signal successful search.",
+      "notes": {
+        "82833B": "Set Z and return A8 with the free record address in X16."
+      }
+    },
+    {
+      "at": "82814A",
+      "count": 11,
+      "m": 8,
+      "x": 8,
+      "role": "Submit an eligible class 6 slot.",
+      "notes": {
+        "82814A": "Read the byte count.",
+        "82814F": "At 32 or above, skip insertion and keep $81 in +$0E.",
+        "828151": "Multiply the list index by two.",
+        "828156": "Save the direct-page address as a two-byte list entry.",
+        "82815B": "Increment the queue count on success."
+      }
+    },
+    {
+      "at": "82820A",
+      "count": 26,
+      "m": 8,
+      "x": 8,
+      "role": "Integrate signed velocities at 1/256 pixel resolution.",
+      "notes": {
+        "82820A": "Preserve caller status.",
+        "82820F": "Add horizontal speed to the low two bytes of X.",
+        "828219": "Supply a sign extension byte of zero or $FF.",
+        "82821E": "Propagate carry and sign to the X high byte.",
+        "828225": "Subtract upward speed from the low two bytes of Y.",
+        "828230": "Keep scratch zero for a nonnegative upward speed.",
+        "828237": "Propagate sign and borrow through Y.",
+        "82823A": "Store its high byte.",
+        "82823C": "Restore caller status."
+      }
+    },
+    {
+      "at": "82823D",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Return to script update.",
+      "notes": {
+        "82823D": "This caller resumes with byte A and X."
+      }
+    },
+    {
+      "at": "8283A3",
+      "count": 7,
+      "m": 8,
+      "x": 8,
+      "role": "Release through the local slot clear.",
+      "notes": {
+        "8283A5": "Clear activity and state as one word.",
+        "8283A7": "Clear two further state bytes.",
+        "8283A9": "Clear eligibility and script flags.",
+        "8283AB": "Also clear the auxiliary pair. Position, velocity and countdown are outside these stores.",
+        "8283AD": "Return with A8."
+      }
+    },
+    {
+      "at": "80D4C0",
+      "count": 9,
+      "m": 8,
+      "x": 8,
+      "role": "Restricted pass with a wider range of records.",
+      "notes": {
+        "80D4C2": "The alternate pass starts earlier at $1228.",
+        "80D4CA": "Skip empty headers.",
+        "80D4CC": "Positive headers such as this projectile's initial 1 bypass state dispatch.",
+        "80D4CE": "A negative header dispatches after the coordinate snapshot stores.",
+        "80D4D1": "Go to the restricted increment."
+      }
+    },
+    {
+      "at": "80D4D3",
+      "count": 10,
+      "m": 8,
+      "x": 8,
+      "role": "Restricted positive-header path.",
+      "notes": {
+        "80D4D5": "Only a previously negative eligibility byte permits another submission request.",
+        "80D4D7": "Recheck eligibility without decrementing the projectile lifetime.",
+        "80D4DE": "Increase D by the usual record size.",
+        "80D4E4": "The same upper bound includes the entire hostile pool."
+      }
+    },
+    {
+      "at": "82827D",
+      "count": 23,
+      "m": 8,
+      "x": 8,
+      "role": "Initialize the parent's state and script set.",
+      "notes": {
+        "82827F": "Store state 2 for the following update.",
+        "828287": "Subtract one from the actor ID.",
+        "828288": "Double the zero-based index to reach the two-byte row.",
+        "82828A": "ID $53 selects $86:A688.",
+        "82828D": "Save the row's first byte, $88, as the script set.",
+        "82828F": "The next byte selects live properties.",
+        "828297": "Store the first property.",
+        "82829D": "Store the second as the parent's flags.",
+        "8282A3": "Clear horizontal speed before any aim selection.",
+        "8282A5": "Clear upward speed too."
+      }
+    },
+    {
+      "at": "879ED4",
+      "count": 10,
+      "m": 8,
+      "x": 8,
+      "role": "Select facing from integer player and parent coordinates.",
+      "notes": {
+        "879EDA": "Compare player X with actor X by unsigned subtraction.",
+        "879EDC": "A borrow selects the clear-bit branch.",
+        "879EE4": "Equality and greater positions set bit 6.",
+        "879EE6": "Go to the common long return."
+      }
+    },
+    {
+      "at": "879EE9",
+      "count": 5,
+      "m": 16,
+      "x": 8,
+      "role": "Face left of the parent's origin.",
+      "notes": {
+        "879EEF": "Clear bit 6 using mask $BF."
+      }
+    },
+    {
+      "at": "84A07C",
+      "count": 11,
+      "m": 8,
+      "x": 8,
+      "role": "Supply the actor origin and player position to the direction helper.",
+      "notes": {
+        "84A081": "Copy the parent X, before applying any launch offset.",
+        "84A086": "Copy parent Y.",
+        "84A08C": "Copy player integer X.",
+        "84A092": "Copy player integer Y.",
+        "84A095": "Go to the quantizer with the four scratch words prepared."
+      }
+    },
+    {
+      "at": "84A09A",
+      "count": 64,
+      "m": 16,
+      "x": 8,
+      "role": "Quantize to one of 32 direction values.",
+      "notes": {
+        "84A0A0": "Use direct page zero for scratch.",
+        "84A0A6": "Compute player X minus actor X.",
+        "84A0AA": "A negative result is made positive and contributes $20 to the index.",
+        "84A0BB": "Compute actor Y minus player Y.",
+        "84A0BF": "A negative result adds $10 after taking its magnitude.",
+        "84A0D1": "Skip the swap when absolute Y is at least absolute X. Otherwise swap and add 8 to the index.",
+        "84A0E5": "Multiply the smaller magnitude by eight.",
+        "84A0EB": "Save twice the larger magnitude.",
+        "84A0ED": "Limit refinement to four increments.",
+        "84A0F3": "End when the current odd multiple of the larger component reaches eight times the smaller.",
+        "84A0FE": "Continue refinement until Y reaches zero.",
+        "84A103": "Map the resulting octant and step to a sector in data bank $86.",
+        "84A106": "Restore the caller's status."
+      }
+    },
+    {
+      "at": "84A107",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Return the quantized sector.",
+      "notes": {
+        "84A107": "Parent reads the result in A8."
+      }
+    },
+    {
+      "at": "849B03",
+      "count": 15,
+      "m": 8,
+      "x": 8,
+      "role": "Contact gates before any projectile movement.",
+      "notes": {
+        "849B07": "A zero +$27 bypasses the check.",
+        "849B0B": "A zero previous +$0E also blocks it.",
+        "849B10": "Honor the player lock.",
+        "849B15": "Either player exclusion byte redirects to the vehicle branch.",
+        "849B1A": "Check the second exclusion byte.",
+        "849B1F": "Test the player at $0BA8 against this descriptor.",
+        "849B23": "A miss returns through the common no-contact path.",
+        "849B25": "Hand off accepted player contact."
+      }
+    },
+    {
+      "at": "849B28",
+      "count": 8,
+      "m": 8,
+      "x": 16,
+      "role": "Alternate target branch.",
+      "notes": {
+        "849B2B": "Require an active alternative target.",
+        "849B30": "Reject a nonzero exclusion byte.",
+        "849B35": "Compare with the record at $0E18.",
+        "849B39": "A miss skips the downstream effect.",
+        "849B3B": "Hand off accepted alternate contact."
+      }
+    },
+    {
+      "at": "849B3E",
+      "count": 3,
+      "m": 8,
+      "x": 16,
+      "role": "Return no contact.",
+      "notes": {
+        "849B3E": "Restore byte indices.",
+        "849B40": "Return zero. The projectile caller does not branch on this result."
+      }
+    },
+    {
+      "at": "848F07",
+      "count": 36,
+      "m": 8,
+      "x": 8,
+      "role": "Control record selection for both caller and child.",
+      "notes": {
+        "848F0B": "Preserve the supplied selector in scratch.",
+        "848F10": "Mask the inherited set to one byte.",
+        "848F18": "Multiply by three for the long-pointer directory.",
+        "848F1C": "Read the set's low word at $AF:A198 for set $88.",
+        "848F20": "Save the base temporarily in +$14.",
+        "848F24": "Fetch the third byte as data bank.",
+        "848F32": "Convert selector 2 to an offset of 4.",
+        "848F34": "Read $002E at $AF:DAEC for that selector.",
+        "848F36": "Add the base $DAE8, with carry clear from shifting a masked byte.",
+        "848F38": "Install cursor $DB16 for the projectile.",
+        "848F3E": "Reload the record timer.",
+        "848F44": "Store record flags.",
+        "848F4D": "Mark the third control byte pending."
+      }
+    },
+    {
+      "at": "848EEA",
+      "count": 16,
+      "m": 8,
+      "x": 8,
+      "role": "Timed script advancement for the live projectile.",
+      "notes": {
+        "848EEE": "Decrement the current record's timer.",
+        "848EF0": "A nonzero result leaves the cursor unchanged.",
+        "848EF5": "Select bank $AF.",
+        "848EFA": "Advance the cursor by three bytes.",
+        "848EFF": "A clear high bit uses the next record directly.",
+        "848F03": "Otherwise add the relative word stored at the advanced cursor.",
+        "848F05": "Both outcomes use the shared installer."
+      }
+    },
+    {
+      "at": "848F4F",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Restore the previous data bank and caller status.",
+      "notes": {
+        "848F4F": "Both script operations share this exit.",
+        "848F50": "Restore A8 and X8 for the projectile."
+      }
+    },
+    {
+      "at": "848F51",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Return from the script service.",
+      "notes": {
+        "848F51": "The lifetime timer is separate from this script cursor."
+      }
+    },
+    {
+      "at": "849C0E",
+      "count": 6,
+      "m": 8,
+      "x": 16,
+      "role": "Reject contact with a missing projectile descriptor.",
+      "notes": {
+        "849C0F": "Read the box word installed by the projectile.",
+        "849C11": "Nonzero continues to overlap evaluation.",
+        "849C14": "Clear carry on an absent box."
+      }
+    }
+  ],
+  "fields": [
+    {
+      "base": "Slot direct page",
+      "offset": "+$00",
+      "size": 1,
+      "meaning": "Projectile activity header. The allocator requires the first two bytes to be zero. Incrementing the header produces a positive 1 for the restricted scan.",
+      "refs": [
+        "82835D",
+        "87DFD5",
+        "80D4AB",
+        "80D4CC",
+        "8283A5"
+      ]
+    },
+    {
+      "base": "Slot direct page",
+      "offset": "+$01",
+      "size": 1,
+      "meaning": "Even state offset 0 initializes and 2 updates. Expiry clears the slot directly.",
+      "refs": [
+        "878968",
+        "878974",
+        "8283A5"
+      ]
+    },
+    {
+      "base": "Slot direct page",
+      "offset": "+$04",
+      "size": 3,
+      "meaning": "World X in 1/256 pixels. The creator writes only integer +$05 and +$06, retaining the fractional byte.",
+      "refs": [
+        "87E01E",
+        "82820D",
+        "828211",
+        "82821E"
+      ]
+    },
+    {
+      "base": "Slot direct page",
+      "offset": "+$07",
+      "size": 3,
+      "meaning": "World Y in 1/256 pixels. Integer Y starts 16 below the parent on either facing. The fractional byte at +$07 is untouched by this creator.",
+      "refs": [
+        "87E024",
+        "87E027",
+        "828223",
+        "828227",
+        "82823A"
+      ]
+    },
+    {
+      "base": "Slot direct page",
+      "offset": "+$0A",
+      "size": 1,
+      "meaning": "Local attack family $23 selected by the $F793 table. Equal identifiers in other pools do not describe this shot.",
+      "refs": [
+        "87DFDA",
+        "80D4F9"
+      ]
+    },
+    {
+      "base": "Slot direct page",
+      "offset": "+$0B",
+      "size": 1,
+      "meaning": "Selector 2 for this producer. Initialization uses it once to choose the control record.",
+      "refs": [
+        "87DFF0",
+        "878991"
+      ]
+    },
+    {
+      "base": "Slot direct page",
+      "offset": "+$0E",
+      "size": 1,
+      "meaning": "Previous eligibility. Successful camera tests set $81, then the ordinary dispatch strips bit 7. A zero after motion retires the shot.",
+      "refs": [
+        "80D4F7",
+        "849B09",
+        "8280DD",
+        "8280D6",
+        "8789B6",
+        "8789B8"
+      ]
+    },
+    {
+      "base": "Slot direct page",
+      "offset": "+$0F",
+      "size": 1,
+      "meaning": "Control flags. Bit 7 directs the script service to a relative word after the current three-byte record. The projectile itself terminates on time or position.",
+      "refs": [
+        "848F44",
+        "848EFD",
+        "848EFF"
+      ]
+    },
+    {
+      "base": "Slot direct page",
+      "offset": "+$11",
+      "size": 1,
+      "meaning": "Parent flags combined with the saved attribute mask at creation.",
+      "refs": [
+        "87DFE2",
+        "87DFE4",
+        "87DFE6"
+      ]
+    },
+    {
+      "base": "Slot direct page",
+      "offset": "+$12",
+      "size": 1,
+      "meaning": "Byte offset 6 into the visibility word table at $82:80EA.",
+      "refs": [
+        "87897E",
+        "8280E1",
+        "8280E7"
+      ]
+    },
+    {
+      "base": "Slot direct page",
+      "offset": "+$13",
+      "size": 1,
+      "meaning": "Eight-visit control record timer for inherited group $88 selector 2, independent of the 64-visit lifetime.",
+      "refs": [
+        "848F3E",
+        "848EEE",
+        "848EF0"
+      ]
+    },
+    {
+      "base": "Slot direct page",
+      "offset": "+$14",
+      "size": 2,
+      "meaning": "Control cursor. Selector 2 at $AF:DAEC adds $002E to $DAE8. At expiry $AF:DB19 contains the relative word minus 3, returning to $AF:DB16.",
+      "refs": [
+        "848F20",
+        "848F34",
+        "848F36",
+        "848F38",
+        "848EFA",
+        "848F03"
+      ]
+    },
+    {
+      "base": "Slot direct page",
+      "offset": "+$16",
+      "size": 1,
+      "meaning": "Set $88 inherited from the ordinary actor row at $86:A688.",
+      "refs": [
+        "82828A",
+        "82828D",
+        "87DFEB",
+        "848F0E"
+      ]
+    },
+    {
+      "base": "Slot direct page",
+      "offset": "+$18",
+      "size": 1,
+      "meaning": "Parent property copied directly. It plays no role in the timer or motion branches shown.",
+      "refs": [
+        "87DFDD",
+        "87DFDF"
+      ]
+    },
+    {
+      "base": "Slot direct page",
+      "offset": "+$1A",
+      "size": 2,
+      "meaning": "Horizontal velocity in signed subpixels, copied once from the parent. Positive moves right.",
+      "refs": [
+        "87E02C",
+        "82820F"
+      ]
+    },
+    {
+      "base": "Slot direct page",
+      "offset": "+$1C",
+      "size": 2,
+      "meaning": "Signed upward velocity in subpixels, copied once from the parent and subtracted from Y.",
+      "refs": [
+        "87E031",
+        "828225"
+      ]
+    },
+    {
+      "base": "Slot direct page",
+      "offset": "+$20",
+      "size": 2,
+      "meaning": "Contact descriptor offset $C3A2 in bank $86. The unreflected center offset (0, minus 16) cancels the integer spawn displacement. Both radii are five pixels.",
+      "refs": [
+        "878986",
+        "878989",
+        "849C0F"
+      ]
+    },
+    {
+      "base": "Slot direct page",
+      "offset": "+$26",
+      "size": 3,
+      "meaning": "Contact amount 2, health or contact gate 2, and auxiliary byte 1. Only the middle byte is directly checked at the reviewed contact entry.",
+      "refs": [
+        "878976",
+        "87897A",
+        "878982",
+        "849B05"
+      ]
+    },
+    {
+      "base": "Slot direct page",
+      "offset": "+$38",
+      "size": 1,
+      "meaning": "Lifetime in active visits. Initialization writes 64. Decrements from 64 through 2 allow movement, while 1 to 0 goes straight to cleanup.",
+      "refs": [
+        "878999",
+        "8789A2",
+        "8789A4"
+      ]
+    },
+    {
+      "base": "Snow Shooter direct page",
+      "offset": "+$01",
+      "size": 1,
+      "meaning": "Main state. Initialization sets 2 for aiming. Expired aim delay sets 4 for windup. Returning to 2 precedes each spawn attempt.",
+      "refs": [
+        "87DE93",
+        "82827F",
+        "87DF47",
+        "87DFB6"
+      ]
+    },
+    {
+      "base": "Snow Shooter direct page",
+      "offset": "+$11",
+      "size": 1,
+      "meaning": "Bit 6 selects right when player X is at least parent X. Both constructor branches write identical offsets.",
+      "refs": [
+        "879EE4",
+        "879EEF",
+        "87DF5E",
+        "87DFF3"
+      ]
+    },
+    {
+      "base": "Snow Shooter direct page",
+      "offset": "+$1A",
+      "size": 4,
+      "meaning": "Two cached signed launch words. These are doubled table components held across the rest of the aim delay and the entire windup.",
+      "refs": [
+        "87DF99",
+        "87DFA4",
+        "87E02A",
+        "87E02F"
+      ]
+    },
+    {
+      "base": "Snow Shooter direct page",
+      "offset": "+$33",
+      "size": 1,
+      "meaning": "20 at initialization. At 20 sample aim and decrement to 19. At zero switch to a 48-visit windup. Reload 90 on rejection or before allocation, including failures.",
+      "refs": [
+        "87DF28",
+        "87DF3D",
+        "87DF41",
+        "87DF4B",
+        "87DF56",
+        "87DFAD",
+        "87DFB0",
+        "87DFBA"
+      ]
+    },
+    {
+      "base": "Snow Shooter direct page",
+      "offset": "+$34",
+      "size": 1,
+      "meaning": "Initial bits 1 through 3 of the parent attributes, merged into the child attributes.",
+      "refs": [
+        "87DF07",
+        "87DFE2"
+      ]
+    },
+    {
+      "base": "Snow Shooter direct page",
+      "offset": "+$35",
+      "size": 1,
+      "meaning": "Player direction from the parent integer origin. Accepted sectors are 4 through 11 facing right and 20 through 27 facing left.",
+      "refs": [
+        "87DF5C",
+        "87DF7B",
+        "87DF82",
+        "87DF89"
+      ]
+    },
+    {
+      "base": "Aim data",
+      "offset": "$86:BB5A",
+      "size": 64,
+      "meaning": "Eight octant groups with five reachable steps per group. The result is a sector from 0 through 31.",
+      "refs": [
+        "84A0B4",
+        "84A0C9",
+        "84A0DD",
+        "84A0FC",
+        "84A103"
+      ]
+    },
+    {
+      "base": "Aim data",
+      "offset": "$86:EE37",
+      "size": 128,
+      "meaning": "32 signed word pairs at stride four. Doubling gives plus or minus 1024 horizontal subpixels and zero upward speed for sectors 8 and 24. Accepted upward speeds range from minus 722 to plus 722.",
+      "refs": [
+        "87DF8B",
+        "87DF8C",
+        "87DF90",
+        "87DF9B"
+      ]
+    },
+    {
+      "base": "Absolute work RAM",
+      "offset": "$1E4D",
+      "size": 2,
+      "meaning": "Integer camera X. Accepted relative X is minus 32 through 287.",
+      "refs": [
+        "8280B9",
+        "8280C0"
+      ]
+    },
+    {
+      "base": "Absolute work RAM",
+      "offset": "$1E50",
+      "size": 2,
+      "meaning": "Integer camera Y. Accepted relative Y is minus 16 through 239.",
+      "refs": [
+        "8280CB",
+        "8280CF"
+      ]
+    },
+    {
+      "base": "Absolute work RAM",
+      "offset": "$00EB",
+      "size": 1,
+      "meaning": "Number of used words in the class 6 submission list, capped at 32 by this path.",
+      "refs": [
+        "82814A",
+        "82814F",
+        "82815B"
+      ]
+    },
+    {
+      "base": "Absolute work RAM",
+      "offset": "$0A20",
+      "size": 64,
+      "meaning": "Word list of submitted slot addresses. Full capacity can suppress insertion while the shot remains eligible.",
+      "refs": [
+        "828151",
+        "828156"
+      ]
+    }
+  ],
+  "pointers": [
+    {
+      "at": "80F7D9",
+      "width": 2,
+      "bank": "80",
+      "target": "80F8A3",
+      "use": "80D4FD",
+      "meaning": "Hostile projectile $23 reaches the bank $80 bridge at $F8A3."
+    },
+    {
+      "at": "87896E",
+      "width": 2,
+      "bank": "87",
+      "target": "878972",
+      "use": "87896A",
+      "meaning": "Initialize the projectile, without running a contact or motion step."
+    },
+    {
+      "at": "878970",
+      "width": 2,
+      "bank": "87",
+      "target": "8789A2",
+      "use": "87896A",
+      "meaning": "Advance eligibility, contact, motion and lifetime."
+    },
+    {
+      "at": "80F999",
+      "width": 2,
+      "bank": "80",
+      "target": "80FB66",
+      "use": "80D55A",
+      "meaning": "Type 3 actor $53 uses the separate ordinary actor dispatch table."
+    },
+    {
+      "at": "87DEF9",
+      "width": 2,
+      "bank": "87",
+      "target": "87DEFF",
+      "use": "87DE95",
+      "meaning": "Initialize the Snow Shooter."
+    },
+    {
+      "at": "87DEFB",
+      "width": 2,
+      "bank": "87",
+      "target": "87DF31",
+      "use": "87DE95",
+      "meaning": "Select and hold the firing direction."
+    },
+    {
+      "at": "87DEFD",
+      "width": 2,
+      "bank": "87",
+      "target": "87DFB0",
+      "use": "87DE95",
+      "meaning": "Wind up and attempt one shot."
+    },
+    {
+      "at": "8280F0",
+      "width": 2,
+      "bank": "82",
+      "target": "82814A",
+      "use": "8280E7",
+      "meaning": "Submission class 6 appends an address to the $0A20 list."
+    },
+    {
+      "at": "878987",
+      "width": 2,
+      "bank": "86",
+      "target": "86C3A2",
+      "use": "878986",
+      "meaning": "A16 immediate contact box offset installed in projectile +$20 under the usual data bank $86."
+    },
+    {
+      "at": "87DF20",
+      "width": 2,
+      "bank": "86",
+      "target": "86D42F",
+      "use": "87DF1F",
+      "meaning": "The parent installs its own data-bank contact offset."
+    },
+    {
+      "at": "80D253",
+      "width": 2,
+      "target": "80D4C0",
+      "use": "80D252",
+      "meaning": "A nonzero gate uses the restricted pass.",
+      "bank": "80"
+    },
+    {
+      "at": "80D258",
+      "width": 2,
+      "target": "80D4A3",
+      "use": "80D257",
+      "meaning": "Call the hostile projectile loop.",
+      "bank": "80"
+    },
+    {
+      "at": "80D272",
+      "width": 2,
+      "target": "80D500",
+      "use": "80D271",
+      "meaning": "A projectile allocated by the Snow Shooter here has missed this pass's earlier attack scan.",
+      "bank": "80"
+    },
+    {
+      "at": "80D4B0",
+      "width": 2,
+      "target": "80D4E9",
+      "use": "80D4AF",
+      "meaning": "Save the integer origin and dispatch an active slot.",
+      "bank": "80"
+    },
+    {
+      "at": "80D4CF",
+      "width": 2,
+      "target": "80D4F3",
+      "use": "80D4CE",
+      "meaning": "A negative header dispatches after the coordinate snapshot stores.",
+      "bank": "80"
+    },
+    {
+      "at": "80D4D8",
+      "width": 3,
+      "target": "8280B4",
+      "use": "80D4D7",
+      "meaning": "Recheck eligibility without decrementing the projectile lifetime."
+    },
+    {
+      "at": "80D50D",
+      "width": 2,
+      "target": "80D546",
+      "use": "80D50C",
+      "meaning": "Save and dispatch one actor.",
+      "bank": "80"
+    },
+    {
+      "at": "80F8A4",
+      "width": 3,
+      "target": "878968",
+      "use": "80F8A3",
+      "meaning": "Call the two-state projectile dispatcher."
+    },
+    {
+      "at": "80FB67",
+      "width": 3,
+      "target": "87DE93",
+      "use": "80FB66",
+      "meaning": "Enter bank $87 with the enemy direct page, before allocating any projectile."
+    },
+    {
+      "at": "87898E",
+      "width": 3,
+      "target": "8280B4",
+      "use": "87898D",
+      "meaning": "Check the initial position and attempt submission before choosing the script."
+    },
+    {
+      "at": "878994",
+      "width": 3,
+      "target": "848F07",
+      "use": "878993",
+      "meaning": "Resolve the inherited script set and the selector."
+    },
+    {
+      "at": "8789A7",
+      "width": 3,
+      "target": "849B03",
+      "use": "8789A6",
+      "meaning": "Try contact at the pre-motion position, subject to the previous eligibility byte."
+    },
+    {
+      "at": "8789AB",
+      "width": 3,
+      "target": "82820A",
+      "use": "8789AA",
+      "meaning": "Integrate the two existing signed velocities."
+    },
+    {
+      "at": "8789AF",
+      "width": 3,
+      "target": "848EEA",
+      "use": "8789AE",
+      "meaning": "Advance the script independently of the lifetime counter."
+    },
+    {
+      "at": "8789B3",
+      "width": 3,
+      "target": "8280B4",
+      "use": "8789B2",
+      "meaning": "Recompute eligibility using the new position."
+    },
+    {
+      "at": "8789BB",
+      "width": 3,
+      "target": "8283A3",
+      "use": "8789BA",
+      "meaning": "Expiry and an outside position converge on the same local clear."
+    },
+    {
+      "at": "87DF00",
+      "width": 3,
+      "target": "82827D",
+      "use": "87DEFF",
+      "meaning": "The standard actor initializer selects state 2 and fills the inherited set and attribute bytes."
+    },
+    {
+      "at": "87DF0A",
+      "width": 3,
+      "target": "879ED4",
+      "use": "87DF09",
+      "meaning": "Orient toward the player's X at setup."
+    },
+    {
+      "at": "87DF38",
+      "width": 3,
+      "target": "879ED4",
+      "use": "87DF37",
+      "meaning": "Re-evaluate horizontal facing during the early part of the long cooldown."
+    },
+    {
+      "at": "87DF59",
+      "width": 3,
+      "target": "84A07C",
+      "use": "87DF58",
+      "meaning": "Quantize the vector from the parent origin to the player."
+    },
+    {
+      "at": "87DF6F",
+      "width": 2,
+      "target": "87DF7B",
+      "use": "87DF6E",
+      "meaning": "Join the range check.",
+      "bank": "87"
+    },
+    {
+      "at": "87DFBD",
+      "width": 2,
+      "target": "87DFCD",
+      "use": "87DFBC",
+      "meaning": "Call the local projectile constructor.",
+      "bank": "87"
+    },
+    {
+      "at": "87DFD0",
+      "width": 3,
+      "target": "828358",
+      "use": "87DFCF",
+      "meaning": "Search the same $1428 pool that the hostile pass processes."
+    },
+    {
+      "at": "87E008",
+      "width": 2,
+      "target": "87E018",
+      "use": "87E007",
+      "meaning": "Join the coordinate stores.",
+      "bank": "87"
+    },
+    {
+      "at": "AFA198",
+      "width": 3,
+      "target": "AFDAE8",
+      "use": "848F1C",
+      "meaning": "Control group $88. The loader reads the low word, then the third byte at $84:8F24 supplies the bank."
+    }
+  ],
+  "gaps": [
+    "Counts assume uninterrupted eligible visits, a live owner and no outside writes. The restricted pass can bypass the positive header. Static placements establish the producer, without proving when a particular projectile appears.",
+    "The shot contact call is an attempt. Later damage handling, actual player or vehicle state and exact host scheduling have not been measured. The parent and projectile use different removal windows.",
+    "The native camera check uses fixed bounds and active offscreen shots retire. XSharp exposes viewport dimensions and a retirement option. No runtime parity or presentation test was performed. The distinct effect $23 used by Mole Borer and ordinary actor $23 have separate pools."
+  ]
+}

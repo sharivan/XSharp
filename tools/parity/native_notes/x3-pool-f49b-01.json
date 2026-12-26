@@ -1,0 +1,1120 @@
+{
+  "id": "x3-pool-f49b-01",
+  "game": "X3",
+  "title": "Weapon energy pickup and fallback distribution",
+  "summary": "Static X3 USA SHA-1 B226F7EC59283B05C1E276E2F433893F45027CAC. The fifteen source streams contain nine type-zero ID $01 placements, all subtype $80. Stages $03, $05, $06, $07, $09 and $0A have 2, 3, 1, 1, 1 and 1 respectively. This selects eight points, zero launch velocity and persistent grounded behavior. Timed recovery applies a point every four visits. An empty selection, an offset at least $12 or a high-byte energy field of 28 redirects the award to the owned-weapon scan. Reaching capacity during timed recovery passes the remaining whole budget to that same scan before the selected word is committed. The scan starts at offset two with no explicit exclusion for the current selection.",
+  "sources": [
+    "ROMExporter/MegaEDX/MMXCoreLoader.cs",
+    "MegaEDXCore/MegaEDX/MMXCore.cs",
+    "XSharp/Engine/Entities/Items/BigAmmoRecover.cs",
+    "XSharp/Engine/Entities/Items/SmallAmmoRecover.cs",
+    "XSharp/Engine/Entities/Items/Item.cs",
+    "XSharp/Engine/Entities/Player.cs",
+    "XSharp/Engine/PlayerWeapons.cs",
+    "XSharpShared/Engine/Consts.cs",
+    "XSharp.LevelSandbox/Assets/Levels/X3/05.xlevel"
+  ],
+  "blocks": [
+    {
+      "at": "80DB00",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "ID lookup in the inventory's bank-$80 ROM mirror.",
+      "notes": {
+        "80DB00": "Read the current slot's local selector.",
+        "80DB02": "Double the byte to index little-endian words.",
+        "80DB04": "Use the program-bank directory at $F49B with byte displacement $02."
+      }
+    },
+    {
+      "at": "80F4D2",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Short bridge into the selected controller.",
+      "notes": {
+        "80F4D2": "The full long-call operand selects the execution bank.",
+        "80F4D6": "Return to the slot pass after RTL."
+      }
+    },
+    {
+      "at": "80DAA0",
+      "count": 16,
+      "m": 8,
+      "x": 8,
+      "role": "Regular 16-slot stage-object pass.",
+      "notes": {
+        "80DAA2": "Start at $1518.",
+        "80DAA5": "Set D to the current 48-byte record.",
+        "80DAA6": "Use byte registers for dispatch.",
+        "80DAAA": "Skip inactive slots.",
+        "80DAAC": "Snapshot position and dispatch.",
+        "80DAB2": "During the selected-weapon refill, join the alternate loop.",
+        "80DAB7": "Advance the slot by $30 bytes.",
+        "80DABD": "Repeat below the exclusive end $1818."
+      }
+    },
+    {
+      "at": "80DAC2",
+      "count": 9,
+      "m": 8,
+      "x": 8,
+      "role": "Alternate pass retains a route for the collecting slot.",
+      "notes": {
+        "80DAC8": "Normalize byte widths.",
+        "80DACC": "Zero stays inactive.",
+        "80DACE": "Only a set sign bit reaches the handler on this pass.",
+        "80DAD0": "Enter the common dispatch without refreshing the coordinate snapshot.",
+        "80DAD3": "Join the loop control."
+      }
+    },
+    {
+      "at": "80DAD5",
+      "count": 12,
+      "m": 8,
+      "x": 8,
+      "role": "Return from alternate processing.",
+      "notes": {
+        "80DAD7": "A clear status sign skips submission.",
+        "80DAD9": "Service the remaining visible slot.",
+        "80DAE0": "A cleared $1F28 returns to ordinary stepping.",
+        "80DAE5": "Otherwise step through the same 48-byte pool.",
+        "80DAEB": "Continue while the address is below $1818."
+      }
+    },
+    {
+      "at": "80DAF0",
+      "count": 8,
+      "m": 8,
+      "x": 8,
+      "role": "Normal dispatch snapshots integer position.",
+      "notes": {
+        "80DAF4": "Save X at +$22.",
+        "80DAF8": "Save Y at +$24.",
+        "80DAFA": "Alternate dispatch also enters here.",
+        "80DAFE": "Clear the previous submission bit."
+      }
+    },
+    {
+      "at": "01D3EC",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "Weapon-energy pickup controller.",
+      "notes": {
+        "01D3EC": "Load the outer displacement.",
+        "01D3EE": "Three same-bank pointers select initialization, live update and retirement.",
+        "01D3F1": "Refresh the bounds pointer after every outer handler, even after record clearing. The helper forces word indexes on entry.",
+        "01D3F4": "Long return with byte registers."
+      }
+    },
+    {
+      "at": "01D3FB",
+      "count": 20,
+      "m": 8,
+      "x": 8,
+      "role": "Separate initialization from the launch step.",
+      "notes": {
+        "01D3FD": "Select the active phase for the next update.",
+        "01D3FF": "Start with submission offset zero.",
+        "01D401": "Clear the local resource byte.",
+        "01D403": "Clear the attachment flag.",
+        "01D407": "Initial lifetime sentinel $FF.",
+        "01D40C": "Keep bits four and five of player attributes.",
+        "01D410": "Store the masked result with bit two set.",
+        "01D412": "Mirror it into +$2F.",
+        "01D414": "Check visibility.",
+        "01D41A": "Set local selector seven.",
+        "01D41E": "Remove the lifetime bit from the pose choice.",
+        "01D420": "The remaining subtype plus one chooses the pose.",
+        "01D421": "Install the pose without integrating position."
+      }
+    },
+    {
+      "at": "01D426",
+      "count": 5,
+      "m": 8,
+      "x": 8,
+      "role": "Check the live window before any motion or recovery phase.",
+      "notes": {
+        "01D426": "Unsigned biased camera test uses margins of 64 pixels.",
+        "01D42A": "Carry clear reaches action dispatch.",
+        "01D42E": "Bit seven clear queues ordinary retirement.",
+        "01D430": "Bit seven set exits via the marker-aware clear, which leaves 16-bit indexes."
+      }
+    },
+    {
+      "at": "01D434",
+      "count": 1,
+      "m": 8,
+      "x": 16,
+      "role": "Rearmed exit.",
+      "notes": {
+        "01D434": "Return with word indexes to the unconditional descriptor refresh."
+      }
+    },
+    {
+      "at": "01D435",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Delayed exit.",
+      "notes": {
+        "01D437": "Select outer four for the next visit."
+      }
+    },
+    {
+      "at": "01D43A",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Motion and collection dispatch.",
+      "notes": {
+        "01D43A": "Load an even action displacement.",
+        "01D43C": "Jump through one of four words. No local range check."
+      }
+    },
+    {
+      "at": "01D447",
+      "count": 15,
+      "m": 8,
+      "x": 8,
+      "role": "First launch visit assigns velocities only.",
+      "notes": {
+        "01D449": "A nonzero substate skips initialization.",
+        "01D44B": "Make the setup one-shot.",
+        "01D44F": "Begin without horizontal motion.",
+        "01D454": "Default native upward speed is $02F5 subpixels per update.",
+        "01D456": "LDY reads a byte despite word A.",
+        "01D458": "Bit seven clear retains the launch.",
+        "01D45A": "All nine stage placements suppress the launch.",
+        "01D460": "Set vertical decrement to 55 subpixels per update.",
+        "01D462": "Clear horizontal decrement."
+      }
+    },
+    {
+      "at": "01D465",
+      "count": 12,
+      "m": 8,
+      "x": 8,
+      "role": "Update the launch and detect the first descending movement.",
+      "notes": {
+        "01D469": "Ceiling contact skips motion and ends the launch.",
+        "01D46B": "Apply the unsigned decrements before moving.",
+        "01D46F": "Submit at the moved position.",
+        "01D475": "Nonnegative native VY continues to the pickup check.",
+        "01D479": "Negative VY selects falling. This update has already moved.",
+        "01D47B": "Discard low VY.",
+        "01D47D": "Discard high VY and return before checking contact."
+      }
+    },
+    {
+      "at": "01D480",
+      "count": 7,
+      "m": 8,
+      "x": 8,
+      "role": "Only the continuing launch reaches this collection path.",
+      "notes": {
+        "01D480": "Run terrain handling unless attached.",
+        "01D484": "Check player eligibility and overlap.",
+        "01D488": "No collection advances the pose.",
+        "01D48C": "Select recovery.",
+        "01D48E": "Initialize recovery substate zero.",
+        "01D490": "Process it immediately."
+      }
+    },
+    {
+      "at": "01D493",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Launch pose progression.",
+      "notes": {
+        "01D493": "Advance one animation visit."
+      }
+    },
+    {
+      "at": "01D498",
+      "count": 33,
+      "m": 8,
+      "x": 8,
+      "role": "Falling checks old contact before the next movement and clamps stored VY afterward.",
+      "notes": {
+        "01D49C": "Skip the grounded transition if the prior floor bit is clear.",
+        "01D49E": "Clear the mirrored attribute byte.",
+        "01D4A2": "Select grounded handling for the next visit.",
+        "01D4A6": "Leave a nonnegative countdown unchanged.",
+        "01D4AA": "A set sign initializes the lifetime to 240.",
+        "01D4AC": "Reset blink phase.",
+        "01D4AE": "The floor transition also falls through to integration.",
+        "01D4B9": "Keep VY if the wrapped word difference VY minus $FB00 has clear sign.",
+        "01D4BE": "Otherwise retain minus five pixels per update. This does not undo the current displacement.",
+        "01D4C6": "Submit on every visit with countdown at least 60.",
+        "01D4CC": "Below 60 skip even global ticks.",
+        "01D4CE": "Submit the current position.",
+        "01D4D2": "Test terrain after movement.",
+        "01D4D6": "Check collection.",
+        "01D4DA": "Zero reaches the pose update.",
+        "01D4DE": "Select recovery.",
+        "01D4E0": "Initialize its phase.",
+        "01D4E2": "Enter recovery now."
+      }
+    },
+    {
+      "at": "01D4E5",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Falling pose progression.",
+      "notes": {
+        "01D4E5": "Advance one pose visit."
+      }
+    },
+    {
+      "at": "01D4EA",
+      "count": 9,
+      "m": 8,
+      "x": 8,
+      "role": "Check support before ticking the ground timer.",
+      "notes": {
+        "01D4EA": "Refresh terrain flags unless carried.",
+        "01D4F2": "Floor bit two retains ground processing.",
+        "01D4F6": "Loss of support selects falling.",
+        "01D4F8": "Clear VY low.",
+        "01D4FA": "Clear VY high. Movement resumes next visit."
+      }
+    },
+    {
+      "at": "01D4FD",
+      "count": 13,
+      "m": 8,
+      "x": 8,
+      "role": "Grounded lifetime and blink countdown.",
+      "notes": {
+        "01D4FF": "Attached items bypass lifetime and flicker.",
+        "01D503": "The sign bit also bypasses both for a stage placement.",
+        "01D509": "Only predecrement values below 60 advance the blink byte.",
+        "01D50B": "Decrement with byte wrap.",
+        "01D50D": "Consume one lifetime tick.",
+        "01D50F": "Continue unless the timer expired.",
+        "01D513": "Queue retirement before any pickup check on this visit."
+      }
+    },
+    {
+      "at": "01D516",
+      "count": 10,
+      "m": 8,
+      "x": 8,
+      "role": "Grounded contact remains eligible on hidden blink visits.",
+      "notes": {
+        "01D51A": "An odd blink byte skips submission only.",
+        "01D51C": "Submit the item.",
+        "01D520": "Run player contact independent of submission.",
+        "01D524": "Zero advances the pose.",
+        "01D528": "Select recovery.",
+        "01D52A": "Clear the recovery substate.",
+        "01D52C": "Dispatch immediately."
+      }
+    },
+    {
+      "at": "01D52E",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Grounded pose progression.",
+      "notes": {
+        "01D52E": "Advance the pose."
+      }
+    },
+    {
+      "at": "01D533",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Recovery substate dispatch.",
+      "notes": {
+        "01D533": "Load the recovery byte offset.",
+        "01D535": "Jump through three word entries for routing, timed refill and cleanup."
+      }
+    },
+    {
+      "at": "01D53E",
+      "count": 14,
+      "m": 8,
+      "x": 8,
+      "role": "Choose the budget and distinguish ordinary weapon offsets from fallback.",
+      "notes": {
+        "01D543": "A zero player health field queues release without an award.",
+        "01D545": "Default budget is eight units.",
+        "01D54B": "Any parameter with low seven bits zero keeps eight.",
+        "01D54D": "Any other low-seven-bit value selects two.",
+        "01D54F": "Reuse the blink byte as budget.",
+        "01D551": "Read the current weapon byte offset.",
+        "01D554": "Zero uses the fallback scan.",
+        "01D558": "Values at least $12 also use fallback.",
+        "01D55A": "Otherwise check the selected energy high byte."
+      }
+    },
+    {
+      "at": "01D55C",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "Immediate scan and delayed release.",
+      "notes": {
+        "01D55C": "Distribute the budget by ascending offset in the same visit.",
+        "01D561": "Queue release on the next outer visit."
+      }
+    },
+    {
+      "at": "01D564",
+      "count": 23,
+      "m": 8,
+      "x": 8,
+      "role": "Start a timed refill only for a selected non-full weapon.",
+      "notes": {
+        "01D567": "Ignore both high flag bits of the energy high byte.",
+        "01D56B": "Equality to 28 redirects the entire budget to the scan.",
+        "01D56F": "Choose timed substate two.",
+        "01D573": "Set the first scheduler control byte.",
+        "01D576": "Set $1F26.",
+        "01D579": "Set $1F27.",
+        "01D57C": "Switch the pickup loop to alternate processing.",
+        "01D57F": "Set $1F29.",
+        "01D582": "Set $1F2A.",
+        "01D585": "Set the seventh control byte.",
+        "01D588": "Set player +$0E.",
+        "01D58D": "Write the global $7F mask.",
+        "01D592": "Keep this slot eligible during alternate processing.",
+        "01D596": "Delay the first increment by four visits.",
+        "01D598": "Call the player transition helper."
+      }
+    },
+    {
+      "at": "01D59D",
+      "count": 33,
+      "m": 8,
+      "x": 8,
+      "role": "Apply one unit every fourth timed visit and pass only remaining whole budget to fallback.",
+      "notes": {
+        "01D5A2": "Player death selects cleanup without applying a unit.",
+        "01D5A4": "Predecrement the recovery interval.",
+        "01D5A6": "Nonzero returns without changing energy.",
+        "01D5AA": "Reset to four.",
+        "01D5AC": "Resample the selected offset at the award. There is no second local range check.",
+        "01D5AF": "Clear carry for word addition.",
+        "01D5B4": "Retain the low fourteen bits including the fraction.",
+        "01D5B7": "Add one Q8 energy unit.",
+        "01D5BD": "A value below $1C00 skips the overflow logic.",
+        "01D5C4": "Reserve one whole unit for the selected weapon.",
+        "01D5C5": "Skip the scan if that used the last whole unit.",
+        "01D5C7": "Store the remaining budget as a word. The high byte also clears +$28.",
+        "01D5C9": "Use the remaining whole units before committing the selected weapon. The caller here has word A.",
+        "01D5CE": "Select cleanup at capacity.",
+        "01D5D0": "Clamp to 28, dropping fractional excess on this route.",
+        "01D5D3": "Set both high flags.",
+        "01D5D6": "Write the selected word after the optional scan.",
+        "01D5D9": "Restore byte mode.",
+        "01D5DD": "Notify the shared service on an applied unit.",
+        "01D5E1": "Decrement the local byte after the store.",
+        "01D5E3": "Nonzero returns with the previously selected substate intact.",
+        "01D5E7": "Set cleanup substate four."
+      }
+    },
+    {
+      "at": "01D5EA",
+      "count": 14,
+      "m": 8,
+      "x": 8,
+      "role": "Clear controls on a separate cleanup visit.",
+      "notes": {
+        "01D5EA": "Clear $1F25.",
+        "01D5ED": "Clear $1F26.",
+        "01D5F0": "Clear $1F27.",
+        "01D5F3": "Return the pickup loop to normal processing.",
+        "01D5F6": "Clear $1F29.",
+        "01D5F9": "Clear $1F2A.",
+        "01D5FC": "Clear $1F2B.",
+        "01D5FF": "Clear the global mask.",
+        "01D604": "Queue outer retirement.",
+        "01D608": "Clear the alternate eligibility bit.",
+        "01D60A": "Run the player release helper."
+      }
+    },
+    {
+      "at": "01D60F",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Ordinary retirement.",
+      "notes": {
+        "01D60F": "Enter the common clear after the marker-rearm prefix. This call retains byte indexes."
+      }
+    },
+    {
+      "at": "01D614",
+      "count": 9,
+      "m": 8,
+      "x": 8,
+      "role": "Terrain wrapper.",
+      "notes": {
+        "01D616": "A nonzero attachment flag skips the entire pass.",
+        "01D61A": "Save +$30.",
+        "01D61B": "Use zero during the collision pass.",
+        "01D61D": "Resolve terrain.",
+        "01D622": "Restore +$30."
+      }
+    },
+    {
+      "at": "01D625",
+      "count": 33,
+      "m": 8,
+      "x": 8,
+      "role": "Fallback scans eight weapon words in ascending order, retaining Q8 overflow.",
+      "notes": {
+        "01D625": "Save status. The direct call enters with byte A. The selected-capacity branch enters with word A. Both use byte indexes.",
+        "01D628": "Zero the continuation flag.",
+        "01D62D": "Isolate the remaining whole-point budget.",
+        "01D630": "Convert it to Q8.",
+        "01D631": "Store pending energy in absolute scratch.",
+        "01D634": "Start at displacement two.",
+        "01D639": "Require ownership bit fourteen.",
+        "01D63C": "Skip unowned entries.",
+        "01D63E": "Discard both flags.",
+        "01D644": "Skip entries already at or above capacity.",
+        "01D646": "The preceding comparison left carry clear. Add the remaining energy.",
+        "01D64C": "If below capacity, write the sum and stop.",
+        "01D64E": "Subtract capacity with carry set and preserve fractional spill.",
+        "01D651": "Save overflow for the next entry.",
+        "01D654": "Exact fit skips the increment. A previous overflow flag can still be nonzero.",
+        "01D656": "Mark that the loop should continue.",
+        "01D65C": "Set both high flags.",
+        "01D65F": "Commit the scanned word, including the selected one if still eligible.",
+        "01D665": "Notify after each committed scan entry.",
+        "01D66C": "A zero continuation flag stops the scan.",
+        "01D66E": "Advance by one byte.",
+        "01D66F": "Complete the word stride.",
+        "01D672": "Stop at $12 exclusive.",
+        "01D674": "Restore the original caller width."
+      }
+    },
+    {
+      "at": "01D675",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Restore the direct caller.",
+      "notes": {
+        "01D675": "RTS needs no width-dependent operand. The overflow caller returns here with word A."
+      }
+    },
+    {
+      "at": "01D676",
+      "count": 2,
+      "m": 16,
+      "x": 8,
+      "role": "Partial final entry.",
+      "notes": {
+        "01D676": "Keep the newly computed sum in A and clear the continuation flag.",
+        "01D679": "Write the partial sum through the common flag-setting path."
+      }
+    },
+    {
+      "at": "01D67B",
+      "count": 6,
+      "m": 8,
+      "x": 8,
+      "role": "Post-handler descriptor selection.",
+      "notes": {
+        "01D67B": "Select word indexes, including after a marker-aware release.",
+        "01D67F": "Zero uses the normal size test.",
+        "01D681": "Choose the wide attached descriptor.",
+        "01D684": "Store its word pointer.",
+        "01D686": "Join the byte-index return."
+      }
+    },
+    {
+      "at": "01D688",
+      "count": 8,
+      "m": 8,
+      "x": 16,
+      "role": "Normal pickup sizes use the low seven bits.",
+      "notes": {
+        "01D688": "Start at the centered six-pixel radius descriptor.",
+        "01D68D": "Ignore the persistence sign.",
+        "01D68F": "Zero keeps the large bounds.",
+        "01D691": "Otherwise select a four-pixel radius.",
+        "01D694": "Commit the descriptor.",
+        "01D696": "Return with byte indexes."
+      }
+    },
+    {
+      "at": "01D699",
+      "count": 14,
+      "m": 8,
+      "x": 8,
+      "role": "Player eligibility and overlap.",
+      "notes": {
+        "01D69C": "A nonzero $0A8E rejects collection.",
+        "01D6A3": "Require a live player.",
+        "01D6A8": "A set global block byte rejects contact.",
+        "01D6AC": "Use the player slot for the rectangle test.",
+        "01D6AF": "Check for overlap, receiving carry.",
+        "01D6B3": "Return to byte indexes before branching.",
+        "01D6B5": "No overlap returns zero.",
+        "01D6B7": "An accepted overlap returns one."
+      }
+    },
+    {
+      "at": "01D6BA",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Rejected contact.",
+      "notes": {
+        "01D6BA": "All gates share the zero return."
+      }
+    }
+  ],
+  "fields": [
+    {
+      "base": "Type-zero slot D, 48 bytes",
+      "offset": "+$00",
+      "size": 1,
+      "meaning": "Nonzero admits normal processing. Bit seven admits alternate processing during a timed award.",
+      "refs": [
+        "80DAA8",
+        "80DACE",
+        "01D592",
+        "01D608"
+      ]
+    },
+    {
+      "base": "Type-zero slot D, 48 bytes",
+      "offset": "+$01",
+      "size": 1,
+      "meaning": "Outer displacement zero, two or four.",
+      "refs": [
+        "01D3EC",
+        "01D3FD",
+        "01D604"
+      ]
+    },
+    {
+      "base": "Type-zero slot D, 48 bytes",
+      "offset": "+$02",
+      "size": 1,
+      "meaning": "Action byte displacement for launch, fall, grounded or recovery.",
+      "refs": [
+        "01D43A",
+        "01D479",
+        "01D4A2",
+        "01D528"
+      ]
+    },
+    {
+      "base": "Type-zero slot D, 48 bytes",
+      "offset": "+$03",
+      "size": 1,
+      "meaning": "Launch setup latch or recovery substate displacement.",
+      "refs": [
+        "01D447",
+        "01D44B",
+        "01D533",
+        "01D56F",
+        "01D5CE"
+      ]
+    },
+    {
+      "base": "Type-zero slot D, 48 bytes",
+      "offset": "+$0B",
+      "size": 1,
+      "meaning": "High bit suppresses upward launch and grounded expiration. Low seven bits zero mean eight points and six-pixel radius, otherwise two and four.",
+      "refs": [
+        "01D42C",
+        "01D456",
+        "01D501",
+        "01D547",
+        "01D68B"
+      ]
+    },
+    {
+      "base": "Type-zero slot D, 48 bytes",
+      "offset": "+$1C",
+      "size": 2,
+      "meaning": "Signed native upward velocity, 256 subpixels per pixel. Falling clamps stored velocity after movement.",
+      "refs": [
+        "01D454",
+        "01D45A",
+        "01D4B4",
+        "01D4BE"
+      ]
+    },
+    {
+      "base": "Type-zero slot D, 48 bytes",
+      "offset": "+$20",
+      "size": 2,
+      "meaning": "Data-bank offset of the current pickup descriptor, set after the outer state returns.",
+      "refs": [
+        "01D684",
+        "01D694"
+      ]
+    },
+    {
+      "base": "Type-zero slot D, 48 bytes",
+      "offset": "+$26",
+      "size": 1,
+      "meaning": "Shared grounded lifetime and four-visit refill interval.",
+      "refs": [
+        "01D407",
+        "01D4AA",
+        "01D50D",
+        "01D596",
+        "01D5A4"
+      ]
+    },
+    {
+      "base": "Type-zero slot D, 48 bytes",
+      "offset": "+$27",
+      "size": 1,
+      "meaning": "Blink byte then refill budget in whole units. The word store on overflow also zeroes adjacent +$28.",
+      "refs": [
+        "01D50B",
+        "01D54F",
+        "01D5C7",
+        "01D5E1"
+      ]
+    },
+    {
+      "base": "Type-zero slot D, 48 bytes",
+      "offset": "+$28",
+      "size": 1,
+      "meaning": "Nonzero selects alternate bounds, skips terrain resolution and bypasses grounded expiration.",
+      "refs": [
+        "01D403",
+        "01D4FD",
+        "01D614",
+        "01D67D"
+      ]
+    },
+    {
+      "base": "Type-zero slot D, 48 bytes",
+      "offset": "+$2B",
+      "size": 1,
+      "meaning": "Terrain flags. Bit three is the overhead gate and bit two identifies support.",
+      "refs": [
+        "01D465",
+        "01D498",
+        "01D4EE"
+      ]
+    },
+    {
+      "base": "Shared RAM",
+      "offset": "$0A0B",
+      "size": 1,
+      "meaning": "Selected weapon byte displacement, sampled again at each timed increment.",
+      "refs": [
+        "01D551",
+        "01D5AC"
+      ]
+    },
+    {
+      "base": "Shared RAM",
+      "offset": "$1FB9 + index",
+      "size": 2,
+      "meaning": "Q8 energy in the low fourteen bits. The scan checks bit fourteen and writes both high flags. Valid scan offsets are two through sixteen by two.",
+      "refs": [
+        "01D5B1",
+        "01D5D6",
+        "01D636",
+        "01D65F"
+      ]
+    },
+    {
+      "base": "Shared RAM",
+      "offset": "$1F25",
+      "size": 7,
+      "meaning": "Seven adjacent scheduler bytes set for timed refill and cleared on cleanup. The fourth switches the item pass.",
+      "refs": [
+        "01D573",
+        "01D57C",
+        "01D585",
+        "80DAAF",
+        "01D5EA",
+        "01D5FC"
+      ]
+    },
+    {
+      "base": "Shared RAM",
+      "offset": "$0000",
+      "size": 2,
+      "meaning": "Remaining Q8 energy in the fallback scan.",
+      "refs": [
+        "01D631",
+        "01D646",
+        "01D651"
+      ]
+    },
+    {
+      "base": "Shared RAM",
+      "offset": "$0002",
+      "size": 2,
+      "meaning": "Continuation flag. Cleared on scan entry and on a partial final write, incremented on positive overflow.",
+      "refs": [
+        "01D628",
+        "01D656",
+        "01D669",
+        "01D676"
+      ]
+    }
+  ],
+  "pointers": [
+    {
+      "at": "80F49D",
+      "target": "80F4D2",
+      "width": 2,
+      "use": "80DB04",
+      "meaning": "ID $01 in the $F49B directory. The bridge is bank-local.",
+      "bank": "80"
+    },
+    {
+      "at": "80F4D3",
+      "target": "01D3EC",
+      "width": 3,
+      "use": "80F4D2",
+      "meaning": "Three-byte controller address embedded in the long call."
+    },
+    {
+      "at": "01D3F5",
+      "target": "01D3FB",
+      "width": 2,
+      "use": "01D3EE",
+      "meaning": "Displacement $00. Initialize.",
+      "bank": "01"
+    },
+    {
+      "at": "01D3F7",
+      "target": "01D426",
+      "width": 2,
+      "use": "01D3EE",
+      "meaning": "Displacement $02. Live update.",
+      "bank": "01"
+    },
+    {
+      "at": "01D3F9",
+      "target": "01D60F",
+      "width": 2,
+      "use": "01D3EE",
+      "meaning": "Displacement $04. Release.",
+      "bank": "01"
+    },
+    {
+      "at": "01D43F",
+      "target": "01D447",
+      "width": 2,
+      "use": "01D43C",
+      "meaning": "Displacement $00. Launch.",
+      "bank": "01"
+    },
+    {
+      "at": "01D441",
+      "target": "01D498",
+      "width": 2,
+      "use": "01D43C",
+      "meaning": "Displacement $02. Fall.",
+      "bank": "01"
+    },
+    {
+      "at": "01D443",
+      "target": "01D4EA",
+      "width": 2,
+      "use": "01D43C",
+      "meaning": "Displacement $04. Ground.",
+      "bank": "01"
+    },
+    {
+      "at": "01D445",
+      "target": "01D533",
+      "width": 2,
+      "use": "01D43C",
+      "meaning": "Displacement $06. Recover energy.",
+      "bank": "01"
+    },
+    {
+      "at": "01D538",
+      "target": "01D53E",
+      "width": 2,
+      "use": "01D535",
+      "meaning": "Displacement $00. Choose route.",
+      "bank": "01"
+    },
+    {
+      "at": "01D53A",
+      "target": "01D59D",
+      "width": 2,
+      "use": "01D535",
+      "meaning": "Displacement $02. Timed award.",
+      "bank": "01"
+    },
+    {
+      "at": "01D53C",
+      "target": "01D5EA",
+      "width": 2,
+      "use": "01D535",
+      "meaning": "Displacement $04. Cleanup.",
+      "bank": "01"
+    },
+    {
+      "at": "80DAAD",
+      "target": "80DAF0",
+      "width": 2,
+      "use": "80DAAC",
+      "meaning": "Ordinary step.",
+      "bank": "80"
+    },
+    {
+      "at": "80DAD1",
+      "target": "80DAFA",
+      "width": 2,
+      "use": "80DAD0",
+      "meaning": "Alternate step.",
+      "bank": "80"
+    },
+    {
+      "at": "01D3F2",
+      "target": "01D67B",
+      "width": 2,
+      "use": "01D3F1",
+      "meaning": "Update pickup bounds.",
+      "bank": "01"
+    },
+    {
+      "at": "01D55D",
+      "target": "01D625",
+      "width": 2,
+      "use": "01D55C",
+      "meaning": "Direct fallback.",
+      "bank": "01"
+    },
+    {
+      "at": "01D5CA",
+      "target": "01D625",
+      "width": 2,
+      "use": "01D5C9",
+      "meaning": "Capacity fallback with word A.",
+      "bank": "01"
+    },
+    {
+      "at": "01D682",
+      "target": "06D4DF",
+      "width": 2,
+      "use": "01D681",
+      "meaning": "Attached radius pair (16,6).",
+      "bank": "06"
+    },
+    {
+      "at": "01D689",
+      "target": "06D4D5",
+      "width": 2,
+      "use": "01D688",
+      "meaning": "Large radius pair (6,6).",
+      "bank": "06"
+    },
+    {
+      "at": "01D692",
+      "target": "06D4CB",
+      "width": 2,
+      "use": "01D691",
+      "meaning": "Small radius pair (4,4).",
+      "bank": "06"
+    },
+    {
+      "at": "80DADA",
+      "target": "02D611",
+      "width": 3,
+      "use": "80DAD9",
+      "meaning": "Long call using the bank encoded in the instruction."
+    },
+    {
+      "at": "01D415",
+      "target": "02D636",
+      "width": 3,
+      "use": "01D414",
+      "meaning": "Long call using the bank encoded in the instruction."
+    },
+    {
+      "at": "01D422",
+      "target": "04B967",
+      "width": 3,
+      "use": "01D421",
+      "meaning": "Long call using the bank encoded in the instruction."
+    },
+    {
+      "at": "01D427",
+      "target": "02D58A",
+      "width": 3,
+      "use": "01D426",
+      "meaning": "Long call using the bank encoded in the instruction."
+    },
+    {
+      "at": "01D431",
+      "target": "02D917",
+      "width": 3,
+      "use": "01D430",
+      "meaning": "Long call using the bank encoded in the instruction."
+    },
+    {
+      "at": "01D46C",
+      "target": "02D6F8",
+      "width": 3,
+      "use": "01D46B",
+      "meaning": "Long call using the bank encoded in the instruction."
+    },
+    {
+      "at": "01D470",
+      "target": "02D636",
+      "width": 3,
+      "use": "01D46F",
+      "meaning": "Long call using the bank encoded in the instruction."
+    },
+    {
+      "at": "01D481",
+      "target": "01D614",
+      "width": 3,
+      "use": "01D480",
+      "meaning": "Long call using the bank encoded in the instruction."
+    },
+    {
+      "at": "01D485",
+      "target": "01D699",
+      "width": 3,
+      "use": "01D484",
+      "meaning": "Long call using the bank encoded in the instruction."
+    },
+    {
+      "at": "01D494",
+      "target": "04B94A",
+      "width": 3,
+      "use": "01D493",
+      "meaning": "Long call using the bank encoded in the instruction."
+    },
+    {
+      "at": "01D4AF",
+      "target": "02D6F8",
+      "width": 3,
+      "use": "01D4AE",
+      "meaning": "Long call using the bank encoded in the instruction."
+    },
+    {
+      "at": "01D4CF",
+      "target": "02D636",
+      "width": 3,
+      "use": "01D4CE",
+      "meaning": "Long call using the bank encoded in the instruction."
+    },
+    {
+      "at": "01D4D3",
+      "target": "01D614",
+      "width": 3,
+      "use": "01D4D2",
+      "meaning": "Long call using the bank encoded in the instruction."
+    },
+    {
+      "at": "01D4D7",
+      "target": "01D699",
+      "width": 3,
+      "use": "01D4D6",
+      "meaning": "Long call using the bank encoded in the instruction."
+    },
+    {
+      "at": "01D4E6",
+      "target": "04B94A",
+      "width": 3,
+      "use": "01D4E5",
+      "meaning": "Long call using the bank encoded in the instruction."
+    },
+    {
+      "at": "01D4EB",
+      "target": "01D614",
+      "width": 3,
+      "use": "01D4EA",
+      "meaning": "Long call using the bank encoded in the instruction."
+    },
+    {
+      "at": "01D51D",
+      "target": "02D636",
+      "width": 3,
+      "use": "01D51C",
+      "meaning": "Long call using the bank encoded in the instruction."
+    },
+    {
+      "at": "01D521",
+      "target": "01D699",
+      "width": 3,
+      "use": "01D520",
+      "meaning": "Long call using the bank encoded in the instruction."
+    },
+    {
+      "at": "01D52F",
+      "target": "04B94A",
+      "width": 3,
+      "use": "01D52E",
+      "meaning": "Long call using the bank encoded in the instruction."
+    },
+    {
+      "at": "01D599",
+      "target": "04D0E8",
+      "width": 3,
+      "use": "01D598",
+      "meaning": "Long call using the bank encoded in the instruction."
+    },
+    {
+      "at": "01D5DE",
+      "target": "01802B",
+      "width": 3,
+      "use": "01D5DD",
+      "meaning": "Long call using the bank encoded in the instruction."
+    },
+    {
+      "at": "01D60B",
+      "target": "04D130",
+      "width": 3,
+      "use": "01D60A",
+      "meaning": "Long call using the bank encoded in the instruction."
+    },
+    {
+      "at": "01D610",
+      "target": "02D928",
+      "width": 3,
+      "use": "01D60F",
+      "meaning": "Long call using the bank encoded in the instruction."
+    },
+    {
+      "at": "01D61E",
+      "target": "04C0F7",
+      "width": 3,
+      "use": "01D61D",
+      "meaning": "Long call using the bank encoded in the instruction."
+    },
+    {
+      "at": "01D666",
+      "target": "01802B",
+      "width": 3,
+      "use": "01D665",
+      "meaning": "Long call using the bank encoded in the instruction."
+    },
+    {
+      "at": "01D6B0",
+      "target": "04CC5C",
+      "width": 3,
+      "use": "01D6AF",
+      "meaning": "Long call using the bank encoded in the instruction."
+    }
+  ],
+  "gaps": [
+    "PlayerWeapons.StartWeaponEnergyRecovery rejects an absent or full selected weapon and RecoverWeaponEnergyStep stops at capacity. These methods retain the selected ID and have no equivalent ascending scan. This is a static difference, without gameplay validation.",
+    "The exporter chooses large only for parameter $80. Native low bits also classify $00 as large, but the nine direct placements all use $80. Spawned drops, attachment writers and external changes to the selected offset were not exhaustively traced.",
+    "The width at the status-saving fallback entry depends on its two callers. The ordinary byte entry is shown. Data pointers use the usual DB=$06. Exact scheduler timing, player transition internals and live collection were not tested."
+  ]
+}

@@ -1,0 +1,677 @@
+{
+  "id": "x1-pool-f3cf-26",
+  "game": "X1",
+  "title": "Paired small objects linked to actor $28",
+  "summary": "X1 USA 1.0 SHA-1 449A00631208FBCC8D58209E66D0D488674B7FB1. No static type 1 selector $26 row is present. A concrete dynamic path starts at stage 01 event 38, type 0 ID $0C, which requests regular actor $28. That actor attempts two small $26 slots, subtype one then zero. Their update follows the parent at X minus 11 and Y plus 47. Negative parent status masks attribute bits. Exactly zero selects a final presentation and animation pass followed by release on the next active dispatch. Both normal and restricted small-object dispatchers reach the same bank $80 bridge when eligible. The normal sweeps establish byte A and byte indexes. Word-sized links address the low WRAM mirror, and absolute data tables use bank $86.",
+  "sources": [
+    "XSharp.LevelSandbox/Assets/Levels/X1/01.xlevel",
+    "docs/parity/native-code/x1/x1-proximity.md",
+    "docs/enemies/native/x1-small-explosion-slots.md",
+    "docs/levels/entity-proximity-activation.md",
+    "XSharp/Engine/IO/LevelEntityLoader.cs"
+  ],
+  "blocks": [
+    {
+      "at": "80D35B",
+      "count": 19,
+      "m": 8,
+      "x": 8,
+      "role": "Normal small-object scanner.",
+      "notes": {
+        "80D35D": "Start at $1928.",
+        "80D360": "Select the slot direct page.",
+        "80D361": "Normalize both widths to eight.",
+        "80D365": "Skip inactive records.",
+        "80D369": "Clear the previous presentation bit.",
+        "80D36B": "Load the small ID.",
+        "80D36D": "Double $26 to byte offset $4C.",
+        "80D36F": "Program-bank word at $80:F41B selects the small bridge.",
+        "80D372": "Widen A and clear carry.",
+        "80D375": "Advance 32 bytes.",
+        "80D37B": "Continue below $1D08, scanning 31 records.",
+        "80D37D": "Restore byte widths."
+      }
+    },
+    {
+      "at": "80D380",
+      "count": 14,
+      "m": 8,
+      "x": 8,
+      "role": "Restricted small-object scanner.",
+      "notes": {
+        "80D382": "Use the same pool base.",
+        "80D385": "Select D.",
+        "80D386": "Normalize both widths.",
+        "80D38A": "Skip inactive entries.",
+        "80D38C": "With bit seven clear the restricted pass bypasses state logic. The producer increments a vacant byte to one.",
+        "80D390": "Clear the submission bit only for a dispatched record.",
+        "80D394": "Double the selector.",
+        "80D396": "Resolve the same word and bridge.",
+        "80D399": "Rejoin the loop increment."
+      }
+    },
+    {
+      "at": "80D39B",
+      "count": 10,
+      "m": 8,
+      "x": 8,
+      "role": "Restricted display-only path.",
+      "notes": {
+        "80D39D": "A clear prior presentation bit skips this record.",
+        "80D39F": "Re-submit without state changes.",
+        "80D3A3": "Widen A and clear carry.",
+        "80D3A6": "Step 32 bytes.",
+        "80D3AC": "Continue while below the end.",
+        "80D3AE": "Restore byte widths."
+      }
+    },
+    {
+      "at": "80F509",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Small $26 bridge.",
+      "notes": {
+        "80F509": "Call the linked controller in bank $82.",
+        "80F50D": "Return to whichever loop selected the record."
+      }
+    },
+    {
+      "at": "82F75E",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Small $26 lifecycle.",
+      "notes": {
+        "82F75E": "Main state is an even byte offset.",
+        "82F760": "Three bank-local words select setup, parent tracking and release."
+      }
+    },
+    {
+      "at": "82F769",
+      "count": 10,
+      "m": 8,
+      "x": 8,
+      "role": "Select the script using the producer-supplied subtype.",
+      "notes": {
+        "82F76B": "Commit state two before script setup.",
+        "82F771": "Store the current runtime mapping.",
+        "82F775": "Select draw offset four.",
+        "82F779": "Select assembly $3F.",
+        "82F77B": "Read subtype one or zero from the allocator loop.",
+        "82F77D": "Tail-initialize the script. No parent tracking or presentation occurs in this branch."
+      }
+    },
+    {
+      "at": "82F781",
+      "count": 20,
+      "m": 8,
+      "x": 8,
+      "role": "Both subtypes follow the same integer anchor.",
+      "notes": {
+        "82F785": "Force attribute bits four and five.",
+        "82F787": "Rebuild the flags each active update.",
+        "82F789": "Widen A and indexes and clear carry before the signed X addition.",
+        "82F78B": "Read the parent low address.",
+        "82F78D": "Fetch its integer X coordinate.",
+        "82F790": "Add signed -11 modulo 65536.",
+        "82F793": "Store only integer X.",
+        "82F798": "Clear carry again before Y addition.",
+        "82F799": "Add 47 to the parent integer Y.",
+        "82F79C": "Store only integer Y.",
+        "82F79E": "Return to byte A and keep word X for indexed status.",
+        "82F7A0": "Read parent +$27, the HP and status byte.",
+        "82F7A3": "Any high bit, including $80 alone, bypasses the zero test and takes the attribute branch.",
+        "82F7A7": "Positive values keep tracking.",
+        "82F7AB": "Exactly zero schedules state four.",
+        "82F7AD": "The zero result still reaches presentation on this dispatch."
+      }
+    },
+    {
+      "at": "82F7AF",
+      "count": 5,
+      "m": 8,
+      "x": 16,
+      "role": "Status overlay and final presentation.",
+      "notes": {
+        "82F7B1": "Clear attribute bits one through three on negative status.",
+        "82F7B3": "Restore byte indexes. All tracking outcomes converge here.",
+        "82F7B5": "Run the presentation service before animation advancement.",
+        "82F7B9": "Tail-advance the script even when state four was just scheduled."
+      }
+    },
+    {
+      "at": "82F7BD",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Release on the next eligible dispatch.",
+      "notes": {
+        "82F7BD": "Plain release leaves the stored link alone. It does not treat the parent address as a placement state pointer."
+      }
+    },
+    {
+      "at": "80D354",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "Upstream family-zero directory.",
+      "notes": {
+        "80D354": "From a family-zero record read ID $0C.",
+        "80D356": "Scale it by two.",
+        "80D358": "The bank $80 word at $F34E selects the placement controller."
+      }
+    },
+    {
+      "at": "80F398",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Type zero $0C bridge for stage 01 row 38.",
+      "notes": {
+        "80F398": "Enter the spawning object in bank $82.",
+        "80F39C": "Return to the scanner."
+      }
+    },
+    {
+      "at": "82EBC1",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Placement controller state dispatch.",
+      "notes": {
+        "82EBC1": "Select the main state.",
+        "82EBC3": "The initial word at $82:EBC6 leads to the regular actor allocation."
+      }
+    },
+    {
+      "at": "82EBCC",
+      "count": 18,
+      "m": 8,
+      "x": 8,
+      "role": "Create regular actor $28 with subtype zero.",
+      "notes": {
+        "82EBCE": "Set state two before allocation.",
+        "82EBD0": "Widen A for two local words.",
+        "82EBD2": "Clear the future parent link.",
+        "82EBD4": "Clear the next word.",
+        "82EBD6": "Restore byte A.",
+        "82EBDA": "Seed the first local selector.",
+        "82EBDC": "Seed its previous value.",
+        "82EBDE": "The regular allocator normalizes widths and returns byte A with a word slot address in X on success.",
+        "82EBE2": "Failure skips all initialization writes to the candidate. The state has already advanced.",
+        "82EBE4": "Activate the new parent.",
+        "82EBE9": "Commit regular ID $28.",
+        "82EBEC": "Force subtype zero independently of the placement parameter.",
+        "82EBEF": "Save the full parent address in the originating object.",
+        "82EBF1": "Restore byte indexes."
+      }
+    },
+    {
+      "at": "80D550",
+      "count": 7,
+      "m": 16,
+      "x": 8,
+      "role": "Normal regular scanner directory.",
+      "notes": {
+        "80D550": "Restore byte A after saving the old coordinates.",
+        "80D554": "Clear the old submission bit.",
+        "80D556": "Read regular ID $28.",
+        "80D558": "Scale by two.",
+        "80D55A": "Resolve word $80:F943 through the regular directory."
+      }
+    },
+    {
+      "at": "80FA8F",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Regular actor $28 bridge.",
+      "notes": {
+        "80FA8F": "Call the producer controller.",
+        "80FA93": "Return to the regular scanner."
+      }
+    },
+    {
+      "at": "82D519",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Regular producer state dispatch.",
+      "notes": {
+        "82D519": "Read the parent main state.",
+        "82D51B": "Initial state zero reaches the routine containing the child requests."
+      }
+    },
+    {
+      "at": "82D526",
+      "count": 38,
+      "m": 8,
+      "x": 8,
+      "role": "Parent initialization establishes status and position before requesting children.",
+      "notes": {
+        "82D528": "Advance parent state.",
+        "82D52A": "Clear local +$10.",
+        "82D52E": "Initialize HP to 64.",
+        "82D532": "Set the local activity byte.",
+        "82D536": "Select weapon row eight.",
+        "82D538": "Clear attributes.",
+        "82D53A": "Reset the local hit flag.",
+        "82D53C": "Use word A while retaining byte indexes.",
+        "82D540": "Isolate the subtype supplied by the placement controller.",
+        "82D544": "Multiply subtype by four. The verified caller supplies zero.",
+        "82D546": "For subtype zero read X = 5472 from $86:CDAE.",
+        "82D549": "Commit parent integer X.",
+        "82D54B": "Read Y = 392 at $86:CDB0.",
+        "82D54E": "Commit parent integer Y.",
+        "82D553": "Store the first adjacent setup word.",
+        "82D558": "Store the second setup word.",
+        "82D55A": "Clear horizontal speed.",
+        "82D55F": "Set the initial vertical speed word to $0040.",
+        "82D561": "Restore byte A.",
+        "82D563": "Attempt the small pair while D still identifies this regular actor.",
+        "82D566": "Continue parent initialization after either success or failure.",
+        "82D569": "Clear the horizontal acceleration byte.",
+        "82D56D": "Set the adjacent vertical byte.",
+        "82D571": "Seed the local countdown.",
+        "82D573": "Clear the parent selector."
+      }
+    },
+    {
+      "at": "82D8E2",
+      "count": 17,
+      "m": 8,
+      "x": 8,
+      "role": "Producer loop is descending and not atomic.",
+      "notes": {
+        "82D8E2": "Use word indexes for the allocator and the decrementing subtype.",
+        "82D8E4": "Begin with Y equal to one.",
+        "82D8E7": "First-free small search returns Z set and 16-bit X on success. Y survives.",
+        "82D8EB": "Stop on the first failure. The already admitted subtype one remains if the second search fails.",
+        "82D8ED": "Activate this record by incrementing the first byte of the vacant word.",
+        "82D8F2": "Store family-one ID $26.",
+        "82D8F6": "Save the low byte of the current subtype.",
+        "82D8F9": "Widen A for a direct-page address.",
+        "82D8FB": "D is the regular producer address.",
+        "82D8FC": "Store the word at child +$0C.",
+        "82D8FF": "Restore byte A.",
+        "82D901": "Decrement word Y.",
+        "82D902": "Zero loops once. After the second success Y wraps to $FFFF and the branch falls through.",
+        "82D904": "Restore byte indexes."
+      }
+    },
+    {
+      "at": "82D5D3",
+      "count": 11,
+      "m": 8,
+      "x": 8,
+      "role": "One concrete route to zero parent HP.",
+      "notes": {
+        "82D5D3": "Widen indexes for the contact descriptor.",
+        "82D5D8": "Set the active rectangle address.",
+        "82D5DA": "The weapon service returns a signed byte result and normalizes the caller to byte indexes.",
+        "82D5DE": "No hit bypasses this block.",
+        "82D5E0": "Positive results take the surviving branch.",
+        "82D5E4": "Negative results select parent state four.",
+        "82D5E6": "Reset the secondary state.",
+        "82D5E8": "Clear the byte sampled by the linked children."
+      }
+    },
+    {
+      "at": "8282D3",
+      "count": 13,
+      "m": 8,
+      "x": 16,
+      "role": "Shared first-free small allocation.",
+      "notes": {
+        "8282D3": "Widen both registers while preserving the word-sized Y counter.",
+        "8282D5": "Begin at $1928.",
+        "8282D8": "The active and phase bytes must both be zero.",
+        "8282DB": "Vacant words take the common success path.",
+        "8282DF": "Step by 32 bytes.",
+        "8282E6": "Scan below the exclusive end $1D08.",
+        "8282EA": "Return one with Z clear if all 31 slots are occupied."
+      }
+    },
+    {
+      "at": "82833B",
+      "count": 2,
+      "m": 16,
+      "x": 16,
+      "role": "Success return for either allocator.",
+      "notes": {
+        "82833B": "SEP sets M and Z together, leaving the selected address in word X."
+      }
+    },
+    {
+      "at": "828398",
+      "count": 6,
+      "m": 8,
+      "x": 8,
+      "role": "Plain small-record retirement.",
+      "notes": {
+        "828398": "Select word stores.",
+        "82839A": "Clear activation and main state together.",
+        "82839C": "Clear the secondary control pair.",
+        "82839E": "Clear the presentation and animation flag pair. No write uses the link at +$0C.",
+        "8283A0": "Restore byte A."
+      }
+    }
+  ],
+  "fields": [
+    {
+      "base": "Small $26 direct page",
+      "offset": "+$00",
+      "size": 1,
+      "meaning": "Activation byte. First-free selection requires the initial word to be zero. The plain producer increment yields one, which bypasses state execution on the restricted scan.",
+      "refs": [
+        "82D8ED",
+        "80D363",
+        "80D388",
+        "80D38C",
+        "82839A"
+      ]
+    },
+    {
+      "base": "Small $26 direct page",
+      "offset": "+$01",
+      "size": 1,
+      "meaning": "Even state displacement. Zero initializes, two follows the parent and four releases on the next eligible pass.",
+      "refs": [
+        "82F75E",
+        "82F76B",
+        "82F7AB",
+        "82839A"
+      ]
+    },
+    {
+      "base": "Small $26 direct page",
+      "offset": "+$05",
+      "size": 2,
+      "meaning": "Integer X word, always parent X minus eleven pixels. The preceding fractional byte is untouched by this update.",
+      "refs": [
+        "82F78D",
+        "82F790",
+        "82F793"
+      ]
+    },
+    {
+      "base": "Small $26 direct page",
+      "offset": "+$08",
+      "size": 2,
+      "meaning": "Integer Y word, always parent Y plus 47 pixels.",
+      "refs": [
+        "82F795",
+        "82F799",
+        "82F79C"
+      ]
+    },
+    {
+      "base": "Small $26 direct page",
+      "offset": "+$0A",
+      "size": 1,
+      "meaning": "Family-one selector $26, doubled to index the small-object table.",
+      "refs": [
+        "82D8F2",
+        "80D36B",
+        "80D392"
+      ]
+    },
+    {
+      "base": "Small $26 direct page",
+      "offset": "+$0B",
+      "size": 1,
+      "meaning": "Script selector copied from the descending count. First allocation uses one, second uses zero.",
+      "refs": [
+        "82D8F6",
+        "82F77B"
+      ]
+    },
+    {
+      "base": "Small $26 direct page",
+      "offset": "+$0C",
+      "size": 2,
+      "meaning": "Low WRAM address of the regular parent, populated from D. It is used directly as an index without a local ID check.",
+      "refs": [
+        "82D8FB",
+        "82D8FC",
+        "82F78B",
+        "82F7A0"
+      ]
+    },
+    {
+      "base": "Small $26 direct page",
+      "offset": "+$11",
+      "size": 1,
+      "meaning": "Each update rebuilds the attributes from $7F:833F OR $30, then clears $0E when the parent status high bit is set.",
+      "refs": [
+        "82F781",
+        "82F785",
+        "82F787",
+        "82F7B1"
+      ]
+    },
+    {
+      "base": "Small $26 direct page",
+      "offset": "+$12",
+      "size": 1,
+      "meaning": "Presentation queue displacement four.",
+      "refs": [
+        "82F775",
+        "82F7B5"
+      ]
+    },
+    {
+      "base": "Small $26 direct page",
+      "offset": "+$16",
+      "size": 1,
+      "meaning": "Assembly selector $3F shared by the two child scripts.",
+      "refs": [
+        "82F779",
+        "82F77D"
+      ]
+    },
+    {
+      "base": "Regular actor $28 direct page",
+      "offset": "+$27",
+      "size": 1,
+      "meaning": "Parent life and high-bit status. Positive keeps normal tracking, negative preserves tracking with modified flags, and zero schedules release.",
+      "refs": [
+        "82D52E",
+        "82D5E8",
+        "82F7A0",
+        "82F7A3",
+        "82F7A7"
+      ]
+    },
+    {
+      "base": "Type zero $0C direct page",
+      "offset": "+$1A",
+      "size": 2,
+      "meaning": "Regular parent address on successful creation. Cleared before the allocation attempt.",
+      "refs": [
+        "82EBD2",
+        "82EBEF"
+      ]
+    },
+    {
+      "base": "Low WRAM mirror",
+      "offset": "$1928",
+      "size": 992,
+      "meaning": "31 small records at 32-byte stride, last base $1CE8 and exclusive end $1D08.",
+      "refs": [
+        "80D35D",
+        "80D375",
+        "80D378",
+        "8282D5",
+        "8282DF"
+      ]
+    },
+    {
+      "base": "Normal data bank $86",
+      "offset": "$CDAE",
+      "size": 8,
+      "meaning": "Four adjacent words read for regular parent subtype zero. The first two set coordinates (5472,392). The actor scales the subtype by four before the reads. No other index bound is inferred.",
+      "refs": [
+        "82D544",
+        "82D546",
+        "82D54B",
+        "82D550",
+        "82D555"
+      ]
+    },
+    {
+      "base": "Bank $85 stage 01 source",
+      "offset": "$86D5",
+      "size": 7,
+      "meaning": "The placement at native index 38 has family zero, ID $0C, parameter zero, flags four and coordinates (4912,464). It initiates the separate regular-parent path rather than placing a $26 record directly.",
+      "refs": [
+        "80D354",
+        "80D358",
+        "82EBDE"
+      ]
+    }
+  ],
+  "pointers": [
+    {
+      "at": "80F41B",
+      "width": 2,
+      "target": "80F509",
+      "use": "80D36F",
+      "meaning": "Small $26 word at $F3CF plus $4C, also selected by $80:D396 in restricted mode.",
+      "bank": "80"
+    },
+    {
+      "at": "82F763",
+      "width": 2,
+      "target": "82F769",
+      "use": "82F760",
+      "meaning": "Offset $00. Initialize the selected script.",
+      "bank": "82"
+    },
+    {
+      "at": "82F765",
+      "width": 2,
+      "target": "82F781",
+      "use": "82F760",
+      "meaning": "Offset $02. Follow parent position and status.",
+      "bank": "82"
+    },
+    {
+      "at": "82F767",
+      "width": 2,
+      "target": "82F7BD",
+      "use": "82F760",
+      "meaning": "Offset $04. Release the small object.",
+      "bank": "82"
+    },
+    {
+      "at": "80F34E",
+      "width": 2,
+      "target": "80F398",
+      "use": "80D358",
+      "meaning": "Stage object $0C directory word at $F336 plus $18.",
+      "bank": "80"
+    },
+    {
+      "at": "82EBC6",
+      "width": 2,
+      "target": "82EBCC",
+      "use": "82EBC3",
+      "meaning": "Initial state of the placed family-zero producer.",
+      "bank": "82"
+    },
+    {
+      "at": "80F943",
+      "width": 2,
+      "target": "80FA8F",
+      "use": "80D55A",
+      "meaning": "Regular parent $28 dispatch word at $F8F3 plus $50.",
+      "bank": "80"
+    },
+    {
+      "at": "82D51E",
+      "width": 2,
+      "target": "82D526",
+      "use": "82D51B",
+      "meaning": "Parent initialization entry in the bank $82 lifecycle table.",
+      "bank": "82"
+    },
+    {
+      "at": "80F50A",
+      "width": 3,
+      "target": "82F75E",
+      "use": "80F509",
+      "meaning": "Assigned small-object bridge."
+    },
+    {
+      "at": "82F77E",
+      "width": 3,
+      "target": "848F07",
+      "use": "82F77D",
+      "meaning": "Script selection."
+    },
+    {
+      "at": "82F7B6",
+      "width": 3,
+      "target": "8280B4",
+      "use": "82F7B5",
+      "meaning": "Presentation before advance."
+    },
+    {
+      "at": "82F7BA",
+      "width": 3,
+      "target": "848EEA",
+      "use": "82F7B9",
+      "meaning": "Tail advance of current script."
+    },
+    {
+      "at": "82F7BE",
+      "width": 3,
+      "target": "828398",
+      "use": "82F7BD",
+      "meaning": "Delayed release."
+    },
+    {
+      "at": "80F399",
+      "width": 3,
+      "target": "82EBC1",
+      "use": "80F398",
+      "meaning": "Type zero $0C bridge."
+    },
+    {
+      "at": "82EBDF",
+      "width": 3,
+      "target": "828321",
+      "use": "82EBDE",
+      "meaning": "First regular allocation."
+    },
+    {
+      "at": "80FA90",
+      "width": 3,
+      "target": "82D519",
+      "use": "80FA8F",
+      "meaning": "Parent controller bridge."
+    },
+    {
+      "at": "82D564",
+      "width": 2,
+      "target": "82D8E2",
+      "use": "82D563",
+      "meaning": "Call the descending pair producer.",
+      "bank": "82"
+    },
+    {
+      "at": "82D8E8",
+      "width": 3,
+      "target": "8282D3",
+      "use": "82D8E7",
+      "meaning": "Small first-free allocation."
+    }
+  ],
+  "gaps": [
+    "The native source and stage package contain the originating type-zero event, with no matching coordinate pair in the inspected entities array. No separate stage row is required for the two dynamically requested records. An XSharp implementation of this entire chain was not established.",
+    "The child reads the parent position and status without validating its active byte or ID. Actual slot reuse and exhaustion timing need an execution trace. Different outcomes are possible when the actor pool is full or a small-object allocation fails.",
+    "The two subtypes select different scripts. The reviewed code does not assign distinct positions to them. Their visual identity and exact display timing remain unconfirmed. Equal selector numbers in other pools are not evidence of a shared controller."
+  ]
+}

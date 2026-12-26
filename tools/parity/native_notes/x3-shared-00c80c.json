@@ -1,0 +1,1425 @@
+{
+  "id": "x3-shared-00c80c",
+  "game": "X3",
+  "title": "Pause weapon row selection and four queued updates",
+  "summary": "X3 USA SHA-1 B226F7EC59283B05C1E276E2F433893F45027CAC. All three verified $00:C80C calls use JSR in program bank $00 with M8/X8, menu D = $1ED8 and DBR $06. Bank $80 is a byte mirror. The service reads the current even cursor at +$0A and appends a meter record, a variable-length label record and two related icon records to the queue at $0600. It does not change the cursor, spend energy or equip a weapon. The former-row service at $00:C7E8 instead reads +$36 and uses different attributes. If Q is the initial byte at $00A5 and L is the count of nonzero label entries, the selected-row service finishes with $00A5 = Q + 42 + 2L modulo 256. A = $28, X = mapped even row displacement, Y = Q + 26 + 2L modulo 256. D, DBR and both byte widths are restored. The N and Z flags are clear. Carry and overflow are from the final byte addition of $10 to Y in binary mode. No caller branches on these results. X3PauseMenuRaster.Bar and LabelAndIcon use the same seven four-unit groups, selected and inactive attributes, and row displacement divided by two. An independent arithmetic check matched the meter levels for all 32 masked values. Applying the reviewed cursor decisions to 270 existing mapped-input cases predicted 90 visits to $C7A9, 12 to $C85F and five to $C94A with no destination mismatches. These counts come from a fixture calculation without observing executed calls.",
+  "sources": [
+    "EnemyExtractor/RomImage.cs",
+    "EnemyExtractor/Cpu65816.cs",
+    "docs/native-pause-menus.md",
+    "docs/parity/native-code/x3/x3-pause-open.md",
+    "docs/parity/native-code/x3/x3-sub-tanks.md",
+    "XSharpShared/Engine/Menus/X3PauseMenuController.cs",
+    "XSharpShared/Engine/Menus/X3PauseMenuRaster.cs",
+    "XSharp/Engine/NativePauseMenu.cs",
+    "XSharp.Tests/X3PauseMenuTests.cs",
+    "docs/parity/pause-menus/x3-navigation.csv"
+  ],
+  "gaps": [
+    "The queue producer has no local capacity check. Byte offsets and counters can wrap. The size equation assumes a terminating stream and intact scratch and records. Queue drain timing, graphics output and runtime behavior were not measured.",
+    "XSharp normalizes weapon energy against capacity and validates a view range of 0..28 or absent. The native helper masks five bits and its seven groups saturate visually at 28 even for 29..31. This is a difference in accepted inputs, with no evidence that out-of-range amounts occur during normal play.",
+    "The ROM cursor search tests bit 6 for the tenth candidate at $1FCE. Pause setup clears it, and the managed controller excludes index ten outright. If set externally, the native remap aliases the ninth special row. Such external state is outside the tested navigation cases.",
+    "The managed controller stores Cursor and ReturnWeapon as unscaled indices. The ROM saves even offsets. XSharp computes the selected state directly during rendering. The tested cursor agreement does not establish byte-for-byte queue or transfer timing equivalence."
+  ],
+  "blocks": [
+    {
+      "at": "00C80C",
+      "m": 8,
+      "x": 8,
+      "role": "Selected weapon row, buster case.",
+      "notes": {
+        "00C80C": "Fetch +$0A from $1EE2 independently of the equipped weapon byte.",
+        "00C80E": "Keep the raw even offset in Y.",
+        "00C80F": "Divide by two. The shift carry is unused.",
+        "00C810": "Move the slot number to X and set Z.",
+        "00C811": "A nonzero slot has an inventory entry.",
+        "00C813": "Buster uses the constant 28, avoiding the fourth tank at $1FBA.",
+        "00C815": "Join row mapping with Y = 28."
+      },
+      "count": 7
+    },
+    {
+      "at": "00C817",
+      "m": 8,
+      "x": 8,
+      "role": "Special-weapon amount.",
+      "notes": {
+        "00C817": "Index by the original even cursor in Y.",
+        "00C81A": "Keep five energy bits. There is no ownership check here.",
+        "00C81C": "Pass the amount to the meter builder."
+      },
+      "count": 3
+    },
+    {
+      "at": "00C81D",
+      "m": 8,
+      "x": 8,
+      "role": "Map the logical slot and append selected records.",
+      "notes": {
+        "00C81D": "$06:9F65 is byte indexed by the halved cursor.",
+        "00C820": "The mapped value is already a word-table displacement.",
+        "00C823": "Append the 22-byte meter using A = $30, preserving X.",
+        "00C828": "Append the label using A = $30, preserving X and D.",
+        "00C82B": "Set the icon attribute byte to $28.",
+        "00C82D": "Tail-jump to the two-record writer. Its RTS consumes the original JSR return address."
+      },
+      "count": 8
+    },
+    {
+      "at": "00C7E8",
+      "m": 8,
+      "x": 8,
+      "role": "Old-row variant, buster case.",
+      "notes": {
+        "00C7E8": "Read the previous cursor at +$36.",
+        "00C7ED": "A nonzero half-index reads its inventory amount.",
+        "00C7EF": "The previous buster also displays 28.",
+        "00C7F1": "Skip the inventory access."
+      },
+      "count": 7
+    },
+    {
+      "at": "00C7F3",
+      "m": 8,
+      "x": 8,
+      "role": "Same mapping, inactive attributes.",
+      "notes": {
+        "00C7F3": "Read the old energy byte with the unscaled offset.",
+        "00C7F6": "Mask the same five bits.",
+        "00C7F9": "Use the same row mapping.",
+        "00C7FF": "Append the old meter with $3C.",
+        "00C804": "Append the old label with $3C.",
+        "00C809": "Tail-jump to append both old icon records with $34."
+      },
+      "count": 11
+    },
+    {
+      "at": "00D2D7",
+      "m": 8,
+      "x": 8,
+      "role": "Meter record header and working state.",
+      "notes": {
+        "00D2D7": "Preserve the mapped row.",
+        "00D2D8": "Save A in absolute scratch, separate from menu D.",
+        "00D2DB": "Save energy Y.",
+        "00D2DE": "Index the queue by its current byte offset.",
+        "00D2E3": "Write control $80.",
+        "00D2E8": "Write payload length $12 for nine words.",
+        "00D2EB": "Copy the destination word as two byte reads from DBR $06.",
+        "00D2F9": "Emit the first boundary word with the supplied attribute.",
+        "00D308": "Set the first interior offset to Q + 6.",
+        "00D30B": "Load X with the energy amount.",
+        "00D310": "Set seven interior positions."
+      },
+      "count": 23
+    },
+    {
+      "at": "00D313",
+      "m": 8,
+      "x": 8,
+      "role": "Count up to four units per position.",
+      "notes": {
+        "00D313": "Reset the inner counter.",
+        "00D315": "Start at the empty level.",
+        "00D317": "Decrement the amount before testing.",
+        "00D318": "Negative means no more available units.",
+        "00D31A": "Raise this position by one unit.",
+        "00D31C": "Continue until four units are assigned."
+      },
+      "count": 7
+    },
+    {
+      "at": "00D31E",
+      "m": 8,
+      "x": 8,
+      "role": "Append one completed position.",
+      "notes": {
+        "00D31E": "Save the inner index while addressing the queue.",
+        "00D322": "Store the level and then its attribute.",
+        "00D32B": "Advance the byte offset by two.",
+        "00D332": "Decrement the number of positions remaining.",
+        "00D335": "Stop after seven regardless of residual energy.",
+        "00D339": "X other than $FF starts another position.",
+        "00D33B": "On exhaustion reuse X for the remaining empty positions."
+      },
+      "count": 13
+    },
+    {
+      "at": "00D33E",
+      "m": 8,
+      "x": 8,
+      "role": "Fill all remaining positions empty.",
+      "notes": {
+        "00D344": "Store the empty level.",
+        "00D34A": "Store its attribute.",
+        "00D34D": "Advance by one word.",
+        "00D355": "Loop over the remaining count without spending more units."
+      },
+      "count": 11
+    },
+    {
+      "at": "00D357",
+      "m": 8,
+      "x": 8,
+      "role": "Close the meter record.",
+      "notes": {
+        "00D35C": "Emit the last boundary word.",
+        "00D369": "Add $16 bytes including the four-byte header.",
+        "00D36B": "Publish the next offset.",
+        "00D36E": "Restore mapped X.",
+        "00D36F": "Return the attribute in A. The caller reloads A before the next helper."
+      },
+      "count": 12
+    },
+    {
+      "at": "00D373",
+      "m": 8,
+      "x": 8,
+      "role": "Start the variable label record.",
+      "notes": {
+        "00D373": "Save mapped X.",
+        "00D374": "Save the caller attribute.",
+        "00D377": "Use the row displacement in Y.",
+        "00D37B": "Save this record start.",
+        "00D37E": "Clear the payload element counter.",
+        "00D383": "Write the control byte.",
+        "00D386": "Widen A only for destination and pointer words."
+      },
+      "count": 9
+    },
+    {
+      "at": "00D388",
+      "m": 16,
+      "x": 8,
+      "role": "Resolve the bank-$06 indirect source with D temporarily zero.",
+      "notes": {
+        "00D388": "Load the mapped destination word.",
+        "00D38B": "Set header bytes one and two.",
+        "00D38E": "Read a 16-bit source pointer at $06:A010 + Y.",
+        "00D391": "Store the pointer in absolute $0010.",
+        "00D394": "Save D = $1ED8.",
+        "00D398": "Set D to zero so ($10),Y uses this scratch pointer.",
+        "00D399": "Restore byte A with indexes still eight bits."
+      },
+      "count": 8
+    },
+    {
+      "at": "00D39B",
+      "m": 8,
+      "x": 8,
+      "role": "Initialize stream index.",
+      "notes": {
+        "00D39B": "Start Y at zero once per record."
+      },
+      "count": 1
+    },
+    {
+      "at": "00D39D",
+      "m": 8,
+      "x": 8,
+      "role": "Expand each nonzero source byte to one attributed word.",
+      "notes": {
+        "00D39D": "Read through the low-memory pointer using DBR $06.",
+        "00D39F": "A zero terminates before writing.",
+        "00D3A1": "Write the payload byte after the four-byte header.",
+        "00D3A7": "Pair it with the saved attribute.",
+        "00D3AA": "Advance the source by one byte.",
+        "00D3AB": "Advance the output by two bytes.",
+        "00D3AD": "Count one word.",
+        "00D3B0": "Repeat without resetting Y."
+      },
+      "count": 10
+    },
+    {
+      "at": "00D3B2",
+      "m": 8,
+      "x": 8,
+      "role": "Publish the label record.",
+      "notes": {
+        "00D3B4": "Add the header size to the advanced X.",
+        "00D3B6": "Publish start plus four plus twice the count.",
+        "00D3B9": "Reload the record start.",
+        "00D3BF": "Double the word count for the payload byte count.",
+        "00D3C0": "Backfill length.",
+        "00D3C3": "Restore menu D.",
+        "00D3C4": "Restore the mapped row.",
+        "00D3C5": "Return the attribute byte."
+      },
+      "count": 12
+    },
+    {
+      "at": "00D3C9",
+      "m": 8,
+      "x": 8,
+      "role": "Begin two fixed icon records.",
+      "notes": {
+        "00D3C9": "Save the icon attribute as the high byte at $0001.",
+        "00D3CC": "Zero the low byte of the attribute word.",
+        "00D3CF": "Y is the first record start.",
+        "00D3D4": "Write two $80 controls eight bytes apart.",
+        "00D3DC": "Each payload is four bytes.",
+        "00D3E2": "Widen A for word operations."
+      },
+      "count": 10
+    },
+    {
+      "at": "00D3E4",
+      "m": 16,
+      "x": 8,
+      "role": "Two destinations and four related payload words.",
+      "notes": {
+        "00D3E4": "Load the destination by even row displacement.",
+        "00D3E7": "Set the first destination.",
+        "00D3EB": "Add $20 for the second destination.",
+        "00D3F1": "Load the mapped base word.",
+        "00D3F4": "Merge the attribute from absolute scratch.",
+        "00D3F7": "Write the first pair as base and successor.",
+        "00D3FE": "Add $0F to the successor. ADC inherits carry from the destination addition because ORA and INC preserve it. The reviewed destinations all add $20 without carry.",
+        "00D401": "Write the second pair.",
+        "00D408": "Return to M8."
+      },
+      "count": 15
+    },
+    {
+      "at": "00D40A",
+      "m": 8,
+      "x": 8,
+      "role": "Finish and return directly to the menu caller.",
+      "notes": {
+        "00D40A": "Copy the starting queue offset from Y.",
+        "00D40B": "Clear carry before advancing.",
+        "00D40C": "Add 16 bytes. This sets the outgoing C and V flags.",
+        "00D40E": "Store the queue offset.",
+        "00D411": "Reload A from $0001, setting N and Z. X and Y retain their mapped row and record start.",
+        "00D414": "Return to the original caller on the selected and old-row paths."
+      },
+      "count": 6
+    },
+    {
+      "at": "008036",
+      "m": 16,
+      "x": 16,
+      "role": "Initial data bank convention.",
+      "notes": {
+        "008036": "Force byte registers.",
+        "008038": "Select bank $06.",
+        "00803B": "Install DBR for low WRAM and table accesses."
+      },
+      "count": 4
+    },
+    {
+      "at": "00C5BC",
+      "m": 8,
+      "x": 8,
+      "role": "Menu reset excludes the tenth special slot.",
+      "notes": {
+        "00C5BC": "Normalize byte widths.",
+        "00C5BE": "Clear lifecycle, panel and nested action.",
+        "00C5C7": "Clear both bytes of the otherwise addressable tenth entry.",
+        "00C5CA": "In particular bit 6 of $1FCE starts clear."
+      },
+      "count": 7
+    },
+    {
+      "at": "00C5CE",
+      "m": 8,
+      "x": 8,
+      "role": "Establish the pause direct page.",
+      "notes": {
+        "00C5CE": "Preserve caller status and D.",
+        "00C5D0": "Force M8/X8 before the dispatch.",
+        "00C5D5": "Install D = $1ED8 from the stacked literal.",
+        "00C5D8": "Lifecycle two calls the active menu handler.",
+        "00C5DB": "Restore original D.",
+        "00C5DC": "Restore caller flags."
+      },
+      "count": 9
+    },
+    {
+      "at": "00C64E",
+      "m": 8,
+      "x": 8,
+      "role": "Initialize menu cursor from the equipped offset.",
+      "notes": {
+        "00C64E": "Read $0A0B once during opening.",
+        "00C651": "Seed +$0A.",
+        "00C653": "Keep the opening selection in +$35 separately from the navigation return cursor.",
+        "00C655": "Clear the input lock."
+      },
+      "count": 6
+    },
+    {
+      "at": "00C6D6",
+      "m": 8,
+      "x": 8,
+      "role": "Active lifecycle checks page transitions and Start before ordinary panel navigation.",
+      "notes": {
+        "00C6D6": "Run the menu update.",
+        "00C6D9": "Check page-transition requests.",
+        "00C6DE": "Active lock dispatches directly without handling Start.",
+        "00C6E5": "No Start press dispatches by panel.",
+        "00C6EB": "Other pages also dispatch directly.",
+        "00C6F1": "Start outside exit goes to closing.",
+        "00C6F3": "Test exit eligibility.",
+        "00C6F6": "Ineligible exit returns.",
+        "00C6F8": "Record accepted exit.",
+        "00C6FC": "Request the confirmation command.",
+        "00C704": "Use a temporary zero direct page.",
+        "00C707": "Call the transition service.",
+        "00C70A": "Restore menu D.",
+        "00C70D": "Select closing lifecycle."
+      },
+      "count": 27
+    },
+    {
+      "at": "00C710",
+      "m": 8,
+      "x": 8,
+      "role": "Active panel selector.",
+      "notes": {
+        "00C710": "Load the raw panel displacement.",
+        "00C712": "Offsets zero, two and four lead to weapons, reserves and exit."
+      },
+      "count": 2
+    },
+    {
+      "at": "00C75E",
+      "m": 8,
+      "x": 8,
+      "role": "Weapon panel saves the old even offset and prioritizes Down.",
+      "notes": {
+        "00C760": "Save +$0A into +$36 before examining input.",
+        "00C767": "No Down bit goes to Up.",
+        "00C769": "Advance by two bytes.",
+        "00C76D": "Keep candidates below $16.",
+        "00C76F": "Wrap back to buster.",
+        "00C773": "Test ownership only if the cursor changed.",
+        "00C775": "A full circuit does not append a selection pair."
+      },
+      "count": 13
+    },
+    {
+      "at": "00C778",
+      "m": 8,
+      "x": 8,
+      "role": "Forward availability.",
+      "notes": {
+        "00C77A": "Zero is always selectable.",
+        "00C77C": "BIT transfers ownership bit 6 to V.",
+        "00C77F": "Accept a set bit.",
+        "00C781": "Continue searching otherwise."
+      },
+      "count": 5
+    },
+    {
+      "at": "00C783",
+      "m": 8,
+      "x": 8,
+      "role": "Up reverses the same search.",
+      "notes": {
+        "00C785": "No Up bit goes to the side panels.",
+        "00C789": "A nonnegative result does not wrap.",
+        "00C78B": "Underflow tries the tenth offset $14 first.",
+        "00C78F": "A changed candidate proceeds to validation.",
+        "00C791": "Returning to the old cursor skips redraw."
+      },
+      "count": 9
+    },
+    {
+      "at": "00C794",
+      "m": 8,
+      "x": 8,
+      "role": "Backward availability.",
+      "notes": {
+        "00C796": "Zero bypasses the inventory probe.",
+        "00C798": "Read V from the candidate byte.",
+        "00C79B": "Skip unavailable slots."
+      },
+      "count": 4
+    },
+    {
+      "at": "00C79D",
+      "m": 8,
+      "x": 8,
+      "role": "Caller one updates two weapon rows.",
+      "notes": {
+        "00C79D": "Commit new cursor X before either row operation.",
+        "00C7A0": "Pass its even byte offset to the preview service in A.",
+        "00C7A4": "Reassert byte widths.",
+        "00C7A6": "Append the former row from +$36 using inactive attributes.",
+        "00C7A9": "Append the selected row from +$0A.",
+        "00C7AC": "Unconditional branch discards the return flags."
+      },
+      "count": 7
+    },
+    {
+      "at": "00C7AE",
+      "m": 8,
+      "x": 8,
+      "role": "Remember the weapon on a transition to reserves.",
+      "notes": {
+        "00C7B0": "Without Right, test Left.",
+        "00C7B5": "No owned first tank goes to exit instead.",
+        "00C7B7": "Save X before changing panels.",
+        "00C7BB": "Highlight the reserve label.",
+        "00C7C0": "Choose the first reserve.",
+        "00C7C2": "Highlight it.",
+        "00C7C7": "Join the panel change with A = two."
+      },
+      "count": 12
+    },
+    {
+      "at": "00C7C9",
+      "m": 8,
+      "x": 8,
+      "role": "Remember the weapon on entry to exit and finish movement.",
+      "notes": {
+        "00C7CB": "No lateral command skips redraw.",
+        "00C7CD": "Save X at +$28 on entry to exit.",
+        "00C7D1": "Set exit cursor $1E.",
+        "00C7D3": "Highlight the exit row.",
+        "00C7D8": "Set the new panel.",
+        "00C7DA": "Clear its nested action.",
+        "00C7DC": "Redraw only the former weapon.",
+        "00C7DF": "Overwrite A with the movement request.",
+        "00C7E1": "Submit the command.",
+        "00C7E5": "Tail-jump to the common panel update."
+      },
+      "count": 13
+    },
+    {
+      "at": "00C830",
+      "m": 8,
+      "x": 8,
+      "role": "Reserve panel routes only its navigation phase to the return path.",
+      "notes": {
+        "00C830": "Fetch the nested action.",
+        "00C832": "Offset zero selects navigation and two runs the separate transfer loop.",
+        "00C835": "Both return here for the common update."
+      },
+      "count": 3
+    },
+    {
+      "at": "00C83C",
+      "m": 8,
+      "x": 8,
+      "role": "Reserve input preserves the old tank cursor.",
+      "notes": {
+        "00C83E": "Save the old tank offset.",
+        "00C841": "Subtract $16 then divide by two to recover slot 0..3.",
+        "00C84A": "With no vertical bits test Left.",
+        "00C84D": "Toggle row by XOR two.",
+        "00C850": "Validate the requested reserve."
+      },
+      "count": 13
+    },
+    {
+      "at": "00C852",
+      "m": 8,
+      "x": 8,
+      "role": "Caller two restores a weapon from the left tank column.",
+      "notes": {
+        "00C854": "No Left goes to Right.",
+        "00C856": "Decrement the slot before shifting a copy.",
+        "00C859": "Carry clear means the old slot was odd and the predecessor is another tank.",
+        "00C85B": "Old slots zero and two recover the saved weapon.",
+        "00C85D": "Restore +$0A first.",
+        "00C85F": "Append the selected weapon row.",
+        "00C862": "Explicitly replace the returned $28 with panel zero.",
+        "00C864": "Join common panel bookkeeping."
+      },
+      "count": 11
+    },
+    {
+      "at": "00C866",
+      "m": 8,
+      "x": 8,
+      "role": "Other horizontal moves and common reserve departure.",
+      "notes": {
+        "00C868": "No Right goes to the reserve action test.",
+        "00C86D": "An odd successor is a tank candidate.",
+        "00C871": "Otherwise select exit.",
+        "00C873": "Highlight exit.",
+        "00C878": "Store destination panel zero or four.",
+        "00C87A": "Clear the nested action.",
+        "00C87C": "Redraw the former tank from +$36.",
+        "00C881": "Deactivate the reserve label.",
+        "00C884": "Join the movement command."
+      },
+      "count": 16
+    },
+    {
+      "at": "00C886",
+      "m": 8,
+      "x": 8,
+      "role": "Validate reserve target and signal a move.",
+      "notes": {
+        "00C889": "Bit 7 clear falls back to exit.",
+        "00C890": "Convert the slot to an even reserve offset.",
+        "00C892": "Deactivate old reserve.",
+        "00C895": "Activate new reserve.",
+        "00C89A": "Submit the movement command."
+      },
+      "count": 12
+    },
+    {
+      "at": "00C93F",
+      "m": 8,
+      "x": 8,
+      "role": "Caller three restores a weapon from the exit panel.",
+      "notes": {
+        "00C944": "No Right goes to the Left test.",
+        "00C946": "Recover the remembered weapon.",
+        "00C948": "Restore +$0A before the call.",
+        "00C94A": "Append its active row, also reached via $C958.",
+        "00C94D": "Discard the returned attribute and select panel zero.",
+        "00C94F": "Join common exit departure."
+      },
+      "count": 8
+    },
+    {
+      "at": "00C951",
+      "m": 8,
+      "x": 8,
+      "role": "Exit fallback and panel bookkeeping.",
+      "notes": {
+        "00C953": "No Left leaves the panel unchanged.",
+        "00C958": "No first tank routes Left to the same weapon restore as Right.",
+        "00C95C": "Otherwise choose reserve zero.",
+        "00C95E": "Highlight the first reserve.",
+        "00C963": "Highlight the reserve label.",
+        "00C968": "Commit the destination panel.",
+        "00C96A": "Clear nested action.",
+        "00C96C": "Deactivate the old exit row.",
+        "00C971": "Submit the movement command.",
+        "00C975": "Continue through the common update."
+      },
+      "count": 16
+    },
+    {
+      "at": "00C978",
+      "m": 8,
+      "x": 8,
+      "role": "Exit deactivation shares the last two builders.",
+      "notes": {
+        "00C978": "Force mapped displacement $16 for exit.",
+        "00C97C": "Append the inactive label directly without a weapon meter.",
+        "00C981": "Append both inactive icon records and return here.",
+        "00C984": "Normalize M8."
+      },
+      "count": 7
+    },
+    {
+      "at": "00C987",
+      "m": 8,
+      "x": 8,
+      "role": "Exit activation shares the last two builders.",
+      "notes": {
+        "00C987": "Use the same exit displacement.",
+        "00C98B": "Append the active label without reading weapon energy.",
+        "00C990": "Append both active icon records as a subroutine.",
+        "00C993": "Normalize M8."
+      },
+      "count": 7
+    },
+    {
+      "at": "00C89F",
+      "m": 8,
+      "x": 8,
+      "role": "With no movement, reserve use does not restore the weapon cursor.",
+      "notes": {
+        "00C8A1": "Require activation bit 6.",
+        "00C8A6": "Reject the alternate player.",
+        "00C8B0": "At full health skip the action.",
+        "00C8B9": "Empty amount also skips.",
+        "00C8BB": "Keep the reserve index for the transfer loop.",
+        "00C8BF": "Amount 14 falls through to the double-length case.",
+        "00C8C4": "Save the remaining transfer count.",
+        "00C8C8": "Initialize its divider and lock.",
+        "00C8CE": "Change the nested action instead of entering $C80C."
+      },
+      "count": 24
+    }
+  ],
+  "fields": [
+    {
+      "base": "Menu D = $1ED8",
+      "offset": "+$01",
+      "size": 1,
+      "meaning": "Lifecycle at $1ED9. Offset two selects active processing.",
+      "refs": [
+        "00C5D6",
+        "00C5D8",
+        "00C70D"
+      ]
+    },
+    {
+      "base": "Menu D = $1ED8",
+      "offset": "+$02",
+      "size": 1,
+      "meaning": "Panel at $1EDA. Zero selects weapons, two reserves and four exit. Both return callers explicitly set zero after the row operation.",
+      "refs": [
+        "00C710",
+        "00C7D8",
+        "00C862",
+        "00C878",
+        "00C94D",
+        "00C968"
+      ]
+    },
+    {
+      "base": "Menu D = $1ED8",
+      "offset": "+$03",
+      "size": 1,
+      "meaning": "Nested action at $1EDB. Reserve navigation uses zero. Leaving a panel clears this field.",
+      "refs": [
+        "00C830",
+        "00C832",
+        "00C87A",
+        "00C96A"
+      ]
+    },
+    {
+      "base": "Menu D = $1ED8",
+      "offset": "+$0A",
+      "size": 1,
+      "meaning": "Current even offset at $1EE2. Zero denotes buster, $02..$12 nine ordinary slots, $14 normally excluded, $16..$1C reserves and $1E exit. The row helper expects only the weapon subset.",
+      "refs": [
+        "00C651",
+        "00C79D",
+        "00C80C",
+        "00C85D",
+        "00C948"
+      ]
+    },
+    {
+      "base": "Menu D = $1ED8",
+      "offset": "+$28",
+      "size": 1,
+      "meaning": "Remembered even weapon cursor at $1F00 for returning from either side panel.",
+      "refs": [
+        "00C7B7",
+        "00C7CD",
+        "00C85B",
+        "00C946"
+      ]
+    },
+    {
+      "base": "Menu D = $1ED8",
+      "offset": "+$35",
+      "size": 1,
+      "meaning": "Opening selection at $1F0D, distinct from the side-panel return cursor.",
+      "refs": [
+        "00C653"
+      ]
+    },
+    {
+      "base": "Menu D = $1ED8",
+      "offset": "+$36",
+      "size": 1,
+      "meaning": "Former cursor at $1F0E. Holds a weapon on vertical movement or a tank on reserve departure.",
+      "refs": [
+        "00C760",
+        "00C7E8",
+        "00C83E",
+        "00C87C"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$0000",
+      "size": 1,
+      "meaning": "Absolute scratch. Meter amount saved before X becomes a counter. Zeroed later as the low byte of the icon attribute mask.",
+      "refs": [
+        "00D2DB",
+        "00D30B",
+        "00D3CC",
+        "00D3F4"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$0001",
+      "size": 1,
+      "meaning": "Current attribute byte for label or icon. Reloaded as the final A.",
+      "refs": [
+        "00D374",
+        "00D3A4",
+        "00D3C9",
+        "00D411"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$0002",
+      "size": 1,
+      "meaning": "Remaining meter positions, then label record start.",
+      "refs": [
+        "00D310",
+        "00D332",
+        "00D37B",
+        "00D3B9"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$0003",
+      "size": 1,
+      "meaning": "Label word count, doubled to obtain the payload length.",
+      "refs": [
+        "00D37E",
+        "00D3AD",
+        "00D3BC",
+        "00D3C0"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$0004",
+      "size": 1,
+      "meaning": "Meter attribute saved for all nine payload words.",
+      "refs": [
+        "00D2D8",
+        "00D2FC",
+        "00D325",
+        "00D35F",
+        "00D36F"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$0010",
+      "size": 2,
+      "meaning": "Meter byte offset in the low byte, later a full bank-$06 indirect source address. Temporarily setting D to zero lets ($10),Y use it.",
+      "refs": [
+        "00D308",
+        "00D32B",
+        "00D391",
+        "00D398",
+        "00D39D"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$00A5",
+      "size": 1,
+      "meaning": "Queue byte offset. Each selected or former weapon appends 22 bytes, then 4 + twice label count, then 16. The exit variant omits the 22-byte meter.",
+      "refs": [
+        "00D2DE",
+        "00D36B",
+        "00D3B6",
+        "00D3CF",
+        "00D40E"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$0A0B",
+      "size": 1,
+      "meaning": "Equipped weapon offset used at opening. The three selected-row paths read the menu copy and do not update this byte.",
+      "refs": [
+        "00C64E",
+        "00C651"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$0A13",
+      "size": 1,
+      "meaning": "High mapped input byte. Bit masks one and two select Right and Left, four and eight Down and Up, $10 Start.",
+      "refs": [
+        "00C6E0",
+        "00C762",
+        "00C765",
+        "00C783",
+        "00C845",
+        "00C852",
+        "00C93F",
+        "00C951"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$1FB7",
+      "size": 4,
+      "meaning": "Reserve ownership in bit 7. The fourth byte at $1FBA overlaps the base of the indexed weapon calculation, so cursor zero bypasses the indexed energy read.",
+      "refs": [
+        "00C7B2",
+        "00C80C",
+        "00C813",
+        "00C886",
+        "00C955"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$1FBC",
+      "size": 19,
+      "meaning": "From $1FBC through $1FCE, probe every second byte. The even cursor is added to $1FBA. Bit 6 admits a candidate, bits 0..4 supply the displayed amount. The tenth probe is normally unavailable.",
+      "refs": [
+        "00C5CA",
+        "00C77C",
+        "00C798",
+        "00C817",
+        "00C81A"
+      ]
+    },
+    {
+      "base": "Queue record",
+      "offset": "+$00",
+      "size": 1,
+      "meaning": "Control byte $80 per record. Header offsets are relative to $0600 plus the current queue index.",
+      "refs": [
+        "00D2E3",
+        "00D383",
+        "00D3D4",
+        "00D3D7"
+      ]
+    },
+    {
+      "base": "Queue record",
+      "offset": "+$01",
+      "size": 2,
+      "meaning": "Little-endian destination word. The second icon destination is the first plus $20.",
+      "refs": [
+        "00D2EE",
+        "00D2F4",
+        "00D38B",
+        "00D3E7",
+        "00D3EE"
+      ]
+    },
+    {
+      "base": "Queue record",
+      "offset": "+$03",
+      "size": 1,
+      "meaning": "Payload length in bytes, excluding this four-byte header. Meter $12, label twice the count, each icon record four.",
+      "refs": [
+        "00D2E8",
+        "00D3C0",
+        "00D3DC",
+        "00D3DF"
+      ]
+    },
+    {
+      "base": "Queue record",
+      "offset": "+$04",
+      "size": 2,
+      "meaning": "First attributed word. Each successive payload element steps by two bytes.",
+      "refs": [
+        "00D2F9",
+        "00D2FF",
+        "00D3A1",
+        "00D3A7",
+        "00D3F7"
+      ]
+    },
+    {
+      "base": "ROM bank $06",
+      "offset": "$9F65",
+      "size": 11,
+      "meaning": "One-byte remap from cursor divided by two to an even table displacement. Slot zero maps to $14. Slots 1..9 map to twice (slot minus one). Slot ten repeats $10. Exit uses fixed $16 without a lookup.",
+      "refs": [
+        "00C7F9",
+        "00C81D",
+        "00C978",
+        "00C987"
+      ]
+    },
+    {
+      "base": "ROM bank $06",
+      "offset": "$9FAA",
+      "size": 22,
+      "meaning": "Meter destinations, word indexed by the mapped byte displacement. Maximum weapon displacement $14.",
+      "refs": [
+        "00D2EB",
+        "00D2F1"
+      ]
+    },
+    {
+      "base": "ROM bank $06",
+      "offset": "$9FC0",
+      "size": 24,
+      "meaning": "Icon destination words. $16 selects the exit pair.",
+      "refs": [
+        "00D3E4",
+        "00D3EB"
+      ]
+    },
+    {
+      "base": "ROM bank $06",
+      "offset": "$9FD8",
+      "size": 24,
+      "meaning": "Label destination words, two bytes per row.",
+      "refs": [
+        "00D388"
+      ]
+    },
+    {
+      "base": "ROM bank $06",
+      "offset": "$9FF0",
+      "size": 24,
+      "meaning": "Base words for the two icon records, indexed by even offset.",
+      "refs": [
+        "00D3F1",
+        "00D3F4"
+      ]
+    },
+    {
+      "base": "ROM bank $06",
+      "offset": "$A010",
+      "size": 24,
+      "meaning": "Source address words for the variable-length records. The reviewed callers select even offsets zero through $10, then $14 and $16. Displacement $12 is outside those paths.",
+      "refs": [
+        "00D38E",
+        "00D391",
+        "00D39D"
+      ]
+    }
+  ],
+  "pointers": [
+    {
+      "at": "00C5E2",
+      "width": 2,
+      "target": "00C6D6",
+      "use": "00C5D8",
+      "meaning": "JSR in bank $00, word at $C5E0 + $02. Active lifecycle checks page transitions and Start before ordinary panel navigation.",
+      "bank": "00"
+    },
+    {
+      "at": "00C715",
+      "width": 2,
+      "target": "00C75E",
+      "use": "00C712",
+      "meaning": "JMP in bank $00, word at $C715 + $00. Weapon panel saves the old even offset and prioritizes Down.",
+      "bank": "00"
+    },
+    {
+      "at": "00C717",
+      "width": 2,
+      "target": "00C830",
+      "use": "00C712",
+      "meaning": "JMP in bank $00, word at $C715 + $02. Reserve panel routes only its navigation phase to the return path.",
+      "bank": "00"
+    },
+    {
+      "at": "00C719",
+      "width": 2,
+      "target": "00C93F",
+      "use": "00C712",
+      "meaning": "JMP in bank $00, word at $C715 + $04. Caller three restores a weapon from the exit panel.",
+      "bank": "00"
+    },
+    {
+      "at": "00C838",
+      "width": 2,
+      "target": "00C83C",
+      "use": "00C832",
+      "meaning": "JSR in bank $00, word at $C838 + $00. Reserve input preserves the old tank cursor.",
+      "bank": "00"
+    },
+    {
+      "at": "00C824",
+      "width": 2,
+      "target": "00D2D7",
+      "use": "00C823",
+      "meaning": "Append the 22-byte meter using A = $30, preserving X.",
+      "bank": "00"
+    },
+    {
+      "at": "00C829",
+      "width": 2,
+      "target": "00D373",
+      "use": "00C828",
+      "meaning": "Append the label using A = $30, preserving X and D.",
+      "bank": "00"
+    },
+    {
+      "at": "00C82E",
+      "width": 2,
+      "target": "00D3C9",
+      "use": "00C82D",
+      "meaning": "Tail-jump to the two-record writer. Its RTS consumes the original JSR return address.",
+      "bank": "00"
+    },
+    {
+      "at": "00C800",
+      "width": 2,
+      "target": "00D2D7",
+      "use": "00C7FF",
+      "meaning": "Append the old meter with $3C.",
+      "bank": "00"
+    },
+    {
+      "at": "00C805",
+      "width": 2,
+      "target": "00D373",
+      "use": "00C804",
+      "meaning": "Append the old label with $3C.",
+      "bank": "00"
+    },
+    {
+      "at": "00C80A",
+      "width": 2,
+      "target": "00D3C9",
+      "use": "00C809",
+      "meaning": "Tail-jump to append both old icon records with $34.",
+      "bank": "00"
+    },
+    {
+      "at": "00C6D7",
+      "width": 2,
+      "target": "00CD6E",
+      "use": "00C6D6",
+      "meaning": "Run the menu update.",
+      "bank": "00"
+    },
+    {
+      "at": "00C6DA",
+      "width": 2,
+      "target": "00C72B",
+      "use": "00C6D9",
+      "meaning": "Check page-transition requests.",
+      "bank": "00"
+    },
+    {
+      "at": "00C6F4",
+      "width": 2,
+      "target": "00CEF4",
+      "use": "00C6F3",
+      "meaning": "Test exit eligibility.",
+      "bank": "00"
+    },
+    {
+      "at": "00C6FD",
+      "width": 3,
+      "target": "01802B",
+      "use": "00C6FC",
+      "meaning": "Request the confirmation command."
+    },
+    {
+      "at": "00C708",
+      "width": 2,
+      "target": "00816E",
+      "use": "00C707",
+      "meaning": "Call the transition service.",
+      "bank": "00"
+    },
+    {
+      "at": "00C776",
+      "width": 2,
+      "target": "00C7E5",
+      "use": "00C775",
+      "meaning": "A full circuit does not append a selection pair.",
+      "bank": "00"
+    },
+    {
+      "at": "00C792",
+      "width": 2,
+      "target": "00C7E5",
+      "use": "00C791",
+      "meaning": "Returning to the old cursor skips redraw.",
+      "bank": "00"
+    },
+    {
+      "at": "00C7A1",
+      "width": 3,
+      "target": "04B6C3",
+      "use": "00C7A0",
+      "meaning": "Pass its even byte offset to the preview service in A."
+    },
+    {
+      "at": "00C7A7",
+      "width": 2,
+      "target": "00C7E8",
+      "use": "00C7A6",
+      "meaning": "Append the former row from +$36 using inactive attributes.",
+      "bank": "00"
+    },
+    {
+      "at": "00C7AA",
+      "width": 2,
+      "target": "00C80C",
+      "use": "00C7A9",
+      "meaning": "Append the selected row from +$0A.",
+      "bank": "00"
+    },
+    {
+      "at": "00C7BC",
+      "width": 2,
+      "target": "00D415",
+      "use": "00C7BB",
+      "meaning": "Highlight the reserve label.",
+      "bank": "00"
+    },
+    {
+      "at": "00C7C3",
+      "width": 2,
+      "target": "00C8E9",
+      "use": "00C7C2",
+      "meaning": "Highlight it.",
+      "bank": "00"
+    },
+    {
+      "at": "00C7D4",
+      "width": 2,
+      "target": "00C987",
+      "use": "00C7D3",
+      "meaning": "Highlight the exit row.",
+      "bank": "00"
+    },
+    {
+      "at": "00C7DD",
+      "width": 2,
+      "target": "00C7E8",
+      "use": "00C7DC",
+      "meaning": "Redraw only the former weapon.",
+      "bank": "00"
+    },
+    {
+      "at": "00C7E2",
+      "width": 3,
+      "target": "01802B",
+      "use": "00C7E1",
+      "meaning": "Submit the command."
+    },
+    {
+      "at": "00C7E6",
+      "width": 2,
+      "target": "00CF2E",
+      "use": "00C7E5",
+      "meaning": "Tail-jump to the common panel update.",
+      "bank": "00"
+    },
+    {
+      "at": "00C836",
+      "width": 2,
+      "target": "00CF2E",
+      "use": "00C835",
+      "meaning": "Both return here for the common update.",
+      "bank": "00"
+    },
+    {
+      "at": "00C860",
+      "width": 2,
+      "target": "00C80C",
+      "use": "00C85F",
+      "meaning": "Append the selected weapon row.",
+      "bank": "00"
+    },
+    {
+      "at": "00C874",
+      "width": 2,
+      "target": "00C987",
+      "use": "00C873",
+      "meaning": "Highlight exit.",
+      "bank": "00"
+    },
+    {
+      "at": "00C87D",
+      "width": 2,
+      "target": "00C8D1",
+      "use": "00C87C",
+      "meaning": "Redraw the former tank from +$36.",
+      "bank": "00"
+    },
+    {
+      "at": "00C882",
+      "width": 2,
+      "target": "00D415",
+      "use": "00C881",
+      "meaning": "Deactivate the reserve label.",
+      "bank": "00"
+    },
+    {
+      "at": "00C893",
+      "width": 2,
+      "target": "00C8D1",
+      "use": "00C892",
+      "meaning": "Deactivate old reserve.",
+      "bank": "00"
+    },
+    {
+      "at": "00C896",
+      "width": 2,
+      "target": "00C8E9",
+      "use": "00C895",
+      "meaning": "Activate new reserve.",
+      "bank": "00"
+    },
+    {
+      "at": "00C89B",
+      "width": 3,
+      "target": "01802B",
+      "use": "00C89A",
+      "meaning": "Submit the movement command."
+    },
+    {
+      "at": "00C94B",
+      "width": 2,
+      "target": "00C80C",
+      "use": "00C94A",
+      "meaning": "Append its active row, also reached via $C958.",
+      "bank": "00"
+    },
+    {
+      "at": "00C95F",
+      "width": 2,
+      "target": "00C8E9",
+      "use": "00C95E",
+      "meaning": "Highlight the first reserve.",
+      "bank": "00"
+    },
+    {
+      "at": "00C964",
+      "width": 2,
+      "target": "00D415",
+      "use": "00C963",
+      "meaning": "Highlight the reserve label.",
+      "bank": "00"
+    },
+    {
+      "at": "00C96D",
+      "width": 2,
+      "target": "00C978",
+      "use": "00C96C",
+      "meaning": "Deactivate the old exit row.",
+      "bank": "00"
+    },
+    {
+      "at": "00C972",
+      "width": 3,
+      "target": "01802B",
+      "use": "00C971",
+      "meaning": "Submit the movement command."
+    },
+    {
+      "at": "00C976",
+      "width": 2,
+      "target": "00CF2E",
+      "use": "00C975",
+      "meaning": "Continue through the common update.",
+      "bank": "00"
+    },
+    {
+      "at": "00C97D",
+      "width": 2,
+      "target": "00D373",
+      "use": "00C97C",
+      "meaning": "Append the inactive label directly without a weapon meter.",
+      "bank": "00"
+    },
+    {
+      "at": "00C982",
+      "width": 2,
+      "target": "00D3C9",
+      "use": "00C981",
+      "meaning": "Append both inactive icon records and return here.",
+      "bank": "00"
+    },
+    {
+      "at": "00C98C",
+      "width": 2,
+      "target": "00D373",
+      "use": "00C98B",
+      "meaning": "Append the active label without reading weapon energy.",
+      "bank": "00"
+    },
+    {
+      "at": "00C991",
+      "width": 2,
+      "target": "00D3C9",
+      "use": "00C990",
+      "meaning": "Append both active icon records as a subroutine.",
+      "bank": "00"
+    },
+    {
+      "at": "06A010",
+      "width": 2,
+      "target": "06A028",
+      "use": "00D38E",
+      "meaning": "DBR $06 stream pointer, even displacement $00. The service copies this word to absolute $0010 and follows it with D zero.",
+      "bank": "06"
+    },
+    {
+      "at": "06A012",
+      "width": 2,
+      "target": "06A030",
+      "use": "00D38E",
+      "meaning": "DBR $06 stream pointer, even displacement $02. The service copies this word to absolute $0010 and follows it with D zero.",
+      "bank": "06"
+    },
+    {
+      "at": "06A014",
+      "width": 2,
+      "target": "06A037",
+      "use": "00D38E",
+      "meaning": "DBR $06 stream pointer, even displacement $04. The service copies this word to absolute $0010 and follows it with D zero.",
+      "bank": "06"
+    },
+    {
+      "at": "06A016",
+      "width": 2,
+      "target": "06A040",
+      "use": "00D38E",
+      "meaning": "DBR $06 stream pointer, even displacement $06. The service copies this word to absolute $0010 and follows it with D zero.",
+      "bank": "06"
+    },
+    {
+      "at": "06A018",
+      "width": 2,
+      "target": "06A048",
+      "use": "00D38E",
+      "meaning": "DBR $06 stream pointer, even displacement $08. The service copies this word to absolute $0010 and follows it with D zero.",
+      "bank": "06"
+    },
+    {
+      "at": "06A01A",
+      "width": 2,
+      "target": "06A04F",
+      "use": "00D38E",
+      "meaning": "DBR $06 stream pointer, even displacement $0A. The service copies this word to absolute $0010 and follows it with D zero.",
+      "bank": "06"
+    },
+    {
+      "at": "06A01C",
+      "width": 2,
+      "target": "06A056",
+      "use": "00D38E",
+      "meaning": "DBR $06 stream pointer, even displacement $0C. The service copies this word to absolute $0010 and follows it with D zero.",
+      "bank": "06"
+    },
+    {
+      "at": "06A01E",
+      "width": 2,
+      "target": "06A05F",
+      "use": "00D38E",
+      "meaning": "DBR $06 stream pointer, even displacement $0E. The service copies this word to absolute $0010 and follows it with D zero.",
+      "bank": "06"
+    },
+    {
+      "at": "06A020",
+      "width": 2,
+      "target": "06A066",
+      "use": "00D38E",
+      "meaning": "DBR $06 stream pointer, even displacement $10. The service copies this word to absolute $0010 and follows it with D zero.",
+      "bank": "06"
+    },
+    {
+      "at": "06A024",
+      "width": 2,
+      "target": "06A06F",
+      "use": "00D38E",
+      "meaning": "DBR $06 stream pointer, even displacement $14. The service copies this word to absolute $0010 and follows it with D zero.",
+      "bank": "06"
+    },
+    {
+      "at": "06A026",
+      "width": 2,
+      "target": "06A078",
+      "use": "00D38E",
+      "meaning": "DBR $06 stream pointer, even displacement $16. The service copies this word to absolute $0010 and follows it with D zero.",
+      "bank": "06"
+    }
+  ]
+}

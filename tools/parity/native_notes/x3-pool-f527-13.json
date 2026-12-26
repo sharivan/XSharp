@@ -1,0 +1,1171 @@
+{
+  "id": "x3-pool-f527-13",
+  "game": "X3",
+  "title": "Owner-linked ascent and deferred slot release",
+  "summary": "X3 USA SHA-1 B226F7EC59283B05C1E276E2F433893F45027CAC. No supplied stage record directly places type 1 ID $13. Player action $5A step $0A creates type 3 ID $17, also absent from direct placements. Its initializer explicitly requests it from the $20-byte pool using $07:C346 and $07:C350. The helper tracks the owner until its action becomes 2, then climbs four pixels per active update while continuing to sample owner attributes. The change to ascent has a one-update delay. The first zero submission byte queues two additional dispatches before cleanup. The ID $13 writes at $07:ED09 and $07:ED79 target a separate projectile pool.",
+  "sources": [
+    "EnemyExtractor/RomImage.cs",
+    "docs/parity/x3-player-wait.md",
+    "docs/bosses/review/X3-BlizzardBuffalo-details.md",
+    "docs/enemies/native/review/X3-CarryArm.md",
+    "docs/bosses/encounters/X3-BlastHornet.md"
+  ],
+  "gaps": [
+    "The traced spawn chain is conditional. Entry into player action $5A and its association with a particular scene remain unproved. Both allocation pools may be full and dispatch depends on the surrounding sequence. Live scene, actor lifetime, pool occupancy, slot order and camera behavior remain unverified.",
+    "The child stores only a raw owner pointer and never checks its current occupancy or ID. Reuse may affect the transition and attribute copies. Initial action, fractions and submission bits depend on the slot contents. No test of a reused slot or a missed owner transition was run."
+  ],
+  "blocks": [
+    {
+      "at": "80DB07",
+      "count": 19,
+      "m": 8,
+      "x": 8,
+      "role": "Walk the normal type 1 pool.",
+      "notes": {
+        "80DB0C": "D selects the current slot.",
+        "80DB11": "Skip empty records.",
+        "80DB15": "Clear only bit 7 of the submission byte.",
+        "80DB1B": "ID $13 doubled as a byte selects the word at $F54D.",
+        "80DB21": "Add the $20 stride up to $1D18 exclusive."
+      }
+    },
+    {
+      "at": "80DB2C",
+      "count": 14,
+      "m": 8,
+      "x": 8,
+      "role": "Handle the alternate type 1 pass.",
+      "notes": {
+        "80DB38": "Positive occupied records bypass the controller here.",
+        "80DB3C": "Negative records clear bit 7 before dispatch.",
+        "80DB42": "Use the same program-bank table as the normal pass."
+      }
+    },
+    {
+      "at": "80DB47",
+      "count": 10,
+      "m": 8,
+      "x": 8,
+      "role": "Separate resubmission from an actor update.",
+      "notes": {
+        "80DB49": "A positive record with submission bit 7 clear skips both services.",
+        "80DB4B": "Resubmit without stepping the controller.",
+        "80DB55": "The same 40 records are scanned."
+      }
+    },
+    {
+      "at": "80F60E",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Bridge into bank $02.",
+      "notes": {
+        "80F60E": "Long-call the controller. Its RTL returns to the local RTS."
+      }
+    },
+    {
+      "at": "02F5E2",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Select an even outer mode.",
+      "notes": {
+        "02F5E4": "The four words and their targets are in program bank $02."
+      }
+    },
+    {
+      "at": "02F5EF",
+      "count": 7,
+      "m": 8,
+      "x": 8,
+      "role": "Configure the first update.",
+      "notes": {
+        "02F5F1": "Replace the inherited submission selector with 4.",
+        "02F5F5": "Select sequence zero using the inherited assembly.",
+        "02F5FB": "Advance to mode 2 and return without moving or submitting."
+      }
+    },
+    {
+      "at": "02F5FE",
+      "count": 22,
+      "m": 8,
+      "x": 8,
+      "role": "Track the owner through the transition update.",
+      "notes": {
+        "02F600": "Read a word at +$02 but mask off +$03.",
+        "02F605": "Any nonzero low byte takes the independent ascent path.",
+        "02F607": "Load a 16-bit low-memory slot pointer. No validity check precedes dereference.",
+        "02F60C": "Copy integer X and Y only. The child fractions are untouched.",
+        "02F615": "Read the owner action as a byte.",
+        "02F61A": "Require exact equality to 2. Other values keep tracking.",
+        "02F61C": "Increment the local latch once, from 0 to 1.",
+        "02F623": "Store upward speed $0400 without integrating this update.",
+        "02F627": "Both outcomes copy the current owner attributes.",
+        "02F62C": "Tick the sequence before the camera submission call.",
+        "02F630": "Submit even if the incoming +$0E was zero."
+      }
+    },
+    {
+      "at": "02F634",
+      "count": 9,
+      "m": 16,
+      "x": 16,
+      "role": "Advance upward after detachment.",
+      "notes": {
+        "02F634": "A wide branch enters here. Narrow A while retaining a word index.",
+        "02F638": "Keep copying owner attributes but stop copying coordinates.",
+        "02F63D": "$02:D812 subtracts the velocity from the fractional Y position, returning the caller flags.",
+        "02F641": "Tick before checking whether another submission is allowed.",
+        "02F647": "Incoming zero schedules retirement. That path skips another submission.",
+        "02F649": "Nonzero reaches the camera test with the new position."
+      }
+    },
+    {
+      "at": "02F64D",
+      "count": 3,
+      "m": 8,
+      "x": 16,
+      "role": "Request retirement.",
+      "notes": {
+        "02F64F": "Set mode 4 and return with the occupied slot intact."
+      }
+    },
+    {
+      "at": "02F652",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Spend one dispatch advancing to mode 6.",
+      "notes": {
+        "02F654": "Advance by two with no further movement, sequence tick or camera test."
+      }
+    },
+    {
+      "at": "02F657",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Release the record on the next dispatch.",
+      "notes": {
+        "02F657": "$02:D928 clears words +$00, +$02 and +$0E. The stored owner pointer survives these writes."
+      }
+    },
+    {
+      "at": "02D812",
+      "count": 13,
+      "m": 8,
+      "x": 16,
+      "role": "Subtract signed vertical velocity with carry.",
+      "notes": {
+        "02D815": "Use the fraction and low integer byte as the low word.",
+        "02D818": "A speed of $0400 subtracts four whole pixels.",
+        "02D820": "Test the speed sign without disturbing borrow.",
+        "02D824": "Propagate borrow into the high integer byte.",
+        "02D828": "Restore the saved accumulator and index widths."
+      }
+    },
+    {
+      "at": "02D829",
+      "count": 1,
+      "m": 8,
+      "x": 16,
+      "role": "Return after a nonnegative velocity.",
+      "notes": {
+        "02D829": "In the ascent caller the saved widths were M8/X16."
+      }
+    },
+    {
+      "at": "02D82A",
+      "count": 4,
+      "m": 8,
+      "x": 16,
+      "role": "Account for a negative vertical speed.",
+      "notes": {
+        "02D82C": "Subtract the sign extension plus borrow. The local $0400 launch normally takes the other path.",
+        "02D830": "Restore the saved flags."
+      }
+    },
+    {
+      "at": "02D831",
+      "count": 1,
+      "m": 8,
+      "x": 16,
+      "role": "Return after a negative velocity.",
+      "notes": {
+        "02D831": "Same caller widths after PLP."
+      }
+    },
+    {
+      "at": "80DD1A",
+      "count": 7,
+      "m": 8,
+      "x": 8,
+      "role": "Identify the owner in the separate type 3 table.",
+      "notes": {
+        "80DD1E": "Clear submission bit 7.",
+        "80DD24": "Twice $17 selects word $FA5D."
+      }
+    },
+    {
+      "at": "80FB7A",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Call the type 3 owner.",
+      "notes": {
+        "80FB7A": "This ID forwards to $07:C2FC."
+      }
+    },
+    {
+      "at": "07C2FC",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Route the six owner modes.",
+      "notes": {
+        "07C2FE": "Four mode entries alias the same active selector."
+      }
+    },
+    {
+      "at": "07C30D",
+      "count": 25,
+      "m": 8,
+      "x": 8,
+      "role": "Initialize the owner before making its one effect request.",
+      "notes": {
+        "07C30D": "$02:E15C uses the ID $17 descriptor at $06:E2FC. Assembly $27, resource $1F, contact 1, initial HP 5, receiver 3.",
+        "07C315": "Cache attributes with bit 6 set.",
+        "07C31D": "Use owner sequence 1. The child separately chooses zero.",
+        "07C326": "Point at the two records starting $06:C08B.",
+        "07C32F": "X is camera left minus 128.",
+        "07C338": "Y is camera top plus 128.",
+        "07C33D": "Horizontal speed begins at 3 pixels per call.",
+        "07C342": "Write $0040 across the acceleration bytes.",
+        "07C346": "Request a 32-byte type 1 record. Success sets Z. Both exits leave M8/X16."
+      }
+    },
+    {
+      "at": "07C34A",
+      "count": 8,
+      "m": 8,
+      "x": 16,
+      "role": "Request ID $13 if a type 1 slot exists.",
+      "notes": {
+        "07C34A": "On allocation failure skip all writes to the helper.",
+        "07C34E": "Pass ID $13 in A.",
+        "07C350": "The local routine preserves processor flags and X width.",
+        "07C357": "Both paths enter owner mode 2. No local retry."
+      }
+    },
+    {
+      "at": "07C35A",
+      "count": 17,
+      "m": 8,
+      "x": 16,
+      "role": "Publish the child and its back pointer.",
+      "notes": {
+        "07C35F": "Store the input ID and increment occupancy.",
+        "07C367": "Transfer +$11, +$18, +$16 and +$12, without copying the position.",
+        "07C37B": "Transfer D to the wide accumulator.",
+        "07C37C": "Store the direct page at child +$0C.",
+        "07C37F": "Restore saved flags."
+      }
+    },
+    {
+      "at": "07C380",
+      "count": 1,
+      "m": 8,
+      "x": 16,
+      "role": "Return from slot handoff.",
+      "notes": {
+        "07C380": "The effect allocator supplied a word index."
+      }
+    },
+    {
+      "at": "07C381",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "Choose the owner action.",
+      "notes": {
+        "07C383": "Merge the cached attribute bits before the child can copy the current value.",
+        "07C387": "The action doubles as the release condition in the child."
+      }
+    },
+    {
+      "at": "07C38E",
+      "count": 29,
+      "m": 8,
+      "x": 8,
+      "role": "Track a horizontal camera threshold.",
+      "notes": {
+        "07C397": "Compare camera left plus 128 against owner X.",
+        "07C399": "Only a negative difference clamps X and sets speed 2 before movement.",
+        "07C3A4": "Integrate horizontal position.",
+        "07C3AA": "Refill the low seven HP bits to 127 on this action.",
+        "07C3AC": "Scan incoming weapons. Zero, overflow and negative results skip the attribute clear.",
+        "07C3B8": "Other nonzero results clear bits 1 through 3.",
+        "07C3BF": "Compare camera left with $0A00 as a word.",
+        "07C3C4": "A negative result keeps action zero.",
+        "07C3C6": "Otherwise clear the full X speed and advance +$02 to 2, the value the helper waits for.",
+        "07C3CE": "Use $02:D611 with larger margins than the child."
+      }
+    },
+    {
+      "at": "07C3D2",
+      "count": 24,
+      "m": 8,
+      "x": 8,
+      "role": "Apply falling motion until the terrain test succeeds.",
+      "notes": {
+        "07C3D7": "Compare $FA80 against upward velocity. In the ordinary signed range this limits downward speed before acceleration.",
+        "07C3DF": "$02:D6F8 subtracts +$1E and +$1F before movement. The extra $40 allows -5.75 pixels after the pre-step bound.",
+        "07C3E3": "Refresh terrain flags.",
+        "07C3EB": "Clear bit 2 selects the ongoing effect path.",
+        "07C3EF": "On bit 2 switch to mode 4 and clear action. A child that has already latched ascent ignores this reset.",
+        "07C3FD": "Start the service loop with A = 2.",
+        "07C401": "The $02:D9C0 type 1 ID $2B factory returns carry set on allocation failure. Otherwise it restores the selector. Attempt $02 through $10 inclusive until full."
+      }
+    },
+    {
+      "at": "07C40A",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "End the landing update.",
+      "notes": {
+        "07C40A": "Restore byte widths before returning."
+      }
+    },
+    {
+      "at": "07C40D",
+      "count": 13,
+      "m": 8,
+      "x": 8,
+      "role": "Continue the fall while bit 2 stays clear.",
+      "notes": {
+        "07C412": "Prepare offsets -63 and zero.",
+        "07C41B": "Supply masks $7F and $2F.",
+        "07C427": "The effect service uses timing mask 3.",
+        "07C430": "Retain the owner camera bounds."
+      }
+    },
+    {
+      "at": "07C434",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "Wait one owner cleanup update.",
+      "notes": {
+        "07C436": "A nonzero action releases the slot.",
+        "07C438": "Zero advances to 1 and returns."
+      }
+    },
+    {
+      "at": "07C43B",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Remove the owner.",
+      "notes": {
+        "07C43B": "No helper cancellation or pointer invalidation appears here."
+      }
+    },
+    {
+      "at": "04956B",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Dispatch the upstream scripted sequence.",
+      "notes": {
+        "04956D": "Program-bank words at $9570 are indexed by the even +$03 step."
+      }
+    },
+    {
+      "at": "049633",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Find a type 3 slot.",
+      "notes": {
+        "049633": "Scan 15 records at $0D18 through $1098 in steps of $40. Z indicates success and X returns wide."
+      }
+    },
+    {
+      "at": "049637",
+      "count": 9,
+      "m": 8,
+      "x": 16,
+      "role": "Record the upstream actor link.",
+      "notes": {
+        "049637": "Allocation failure leaves $1F57 unchanged and advances anyway.",
+        "04963E": "Set the new ID to $17 in the type 3 pool.",
+        "049641": "Save the word address for the next step.",
+        "049648": "Advance the upstream step by two.",
+        "04964A": "$97C6 starts with $07:FD20, which sets M8/X8."
+      }
+    },
+    {
+      "at": "04964D",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Return to the player selector.",
+      "notes": {
+        "04964D": "Index width is byte again after the common service."
+      }
+    },
+    {
+      "at": "04964E",
+      "count": 15,
+      "m": 8,
+      "x": 8,
+      "role": "Monitor the owner position independently of the follower.",
+      "notes": {
+        "049650": "Read the word even after a failed allocation. No ID check here.",
+        "049656": "Use the sign of owner X minus $0840.",
+        "049659": "A negative difference defers the next step.",
+        "049662": "Otherwise position this controller at camera left plus 32.",
+        "049666": "Advance the step and increment its own +$0E.",
+        "04966E": "Join at the recurring effect service."
+      }
+    },
+    {
+      "at": "049671",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "End the owner position check.",
+      "notes": {
+        "049671": "Return to the player selector after the recurring effect service."
+      }
+    },
+    {
+      "at": "04823F",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Resolve the player action.",
+      "notes": {
+        "04823F": "Use the byte at player +$02.",
+        "048241": "The normal call table at $824B has an entry for action $5A."
+      }
+    },
+    {
+      "at": "049592",
+      "count": 39,
+      "m": 8,
+      "x": 8,
+      "role": "Start the upstream sequence.",
+      "notes": {
+        "049594": "Select step 2.",
+        "0495A7": "Save the two-byte random state, then seed it with $0D37.",
+        "0495B7": "Player X and Y become camera plus 32 and 192.",
+        "0495C5": "Set upward speed 8 and horizontal speed 2.5.",
+        "0495D8": "Request object set $0A.",
+        "0495DE": "Arm a 60-count wait.",
+        "0495E5": "Select sequence 3 plus +$6F."
+      }
+    },
+    {
+      "at": "04979C",
+      "count": 5,
+      "m": 8,
+      "x": 8,
+      "role": "Handle either of the two early waits.",
+      "notes": {
+        "04979E": "Predecrement +$4E and remain here until zero.",
+        "0497A2": "Advance by two on expiry."
+      }
+    },
+    {
+      "at": "0495EC",
+      "count": 15,
+      "m": 8,
+      "x": 8,
+      "role": "Attempt up to four earlier type 3 records.",
+      "notes": {
+        "0495EE": "Parameter starts at 3.",
+        "0495F5": "Stop at the first full-pool result.",
+        "0495FC": "This group uses ID $14.",
+        "049604": "Continue through parameter zero.",
+        "049608": "Advance even if fewer than four were created.",
+        "04960C": "The recurring service sets byte indexes."
+      }
+    },
+    {
+      "at": "04960F",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Finish the earlier allocation step.",
+      "notes": {
+        "04960F": "Return after restoring byte widths."
+      }
+    },
+    {
+      "at": "049610",
+      "count": 15,
+      "m": 8,
+      "x": 8,
+      "role": "Wait for the camera to reach the next load threshold.",
+      "notes": {
+        "049618": "Negative camera left minus $0660 defers advancement.",
+        "049622": "Arm another 60 decrements before step $0A.",
+        "049629": "Issue object set $0B once. No direct $0040 wait is present in this step.",
+        "04962D": "Rejoin for the common service."
+      }
+    },
+    {
+      "at": "0497C6",
+      "count": 7,
+      "m": 8,
+      "x": 16,
+      "role": "Normalize the upstream service after a wide-index call.",
+      "notes": {
+        "0497C6": "$07:FD20 explicitly sets M8/X8.",
+        "0497CA": "Advance the generator.",
+        "0497D0": "Nonzero skips the optional driver request."
+      }
+    }
+  ],
+  "pointers": [
+    {
+      "at": "80F54D",
+      "target": "80F60E",
+      "use": "80DB1B",
+      "meaning": "Normal type 1 ID $13 word at $80:F527 plus $26.",
+      "width": 2,
+      "bank": "80"
+    },
+    {
+      "at": "80F54D",
+      "target": "80F60E",
+      "use": "80DB42",
+      "meaning": "The alternate negative-slot path uses the same word.",
+      "width": 2,
+      "bank": "80"
+    },
+    {
+      "at": "80F60F",
+      "target": "02F5E2",
+      "use": "80F60E",
+      "meaning": "Destination of the type 1 ID $13 veneer.",
+      "width": 3
+    },
+    {
+      "at": "02F5E7",
+      "target": "02F5EF",
+      "use": "02F5E4",
+      "meaning": "Even offset $00 selects setup.",
+      "width": 2,
+      "bank": "02"
+    },
+    {
+      "at": "02F5E9",
+      "target": "02F5FE",
+      "use": "02F5E4",
+      "meaning": "Even offset $02 selects tracking or ascent.",
+      "width": 2,
+      "bank": "02"
+    },
+    {
+      "at": "02F5EB",
+      "target": "02F652",
+      "use": "02F5E4",
+      "meaning": "Even offset $04 selects a one-dispatch delay.",
+      "width": 2,
+      "bank": "02"
+    },
+    {
+      "at": "02F5ED",
+      "target": "02F657",
+      "use": "02F5E4",
+      "meaning": "Even offset $06 selects release.",
+      "width": 2,
+      "bank": "02"
+    },
+    {
+      "at": "80FA5D",
+      "target": "80FB7A",
+      "use": "80DD24",
+      "meaning": "Type 3 ID $17 uses a distinct table and record layout.",
+      "width": 2,
+      "bank": "80"
+    },
+    {
+      "at": "80FB7B",
+      "target": "07C2FC",
+      "use": "80FB7A",
+      "meaning": "Type 3 parent controller.",
+      "width": 3
+    },
+    {
+      "at": "07C301",
+      "target": "07C30D",
+      "use": "07C2FE",
+      "meaning": "Even offset $00 selects owner setup.",
+      "width": 2,
+      "bank": "07"
+    },
+    {
+      "at": "07C303",
+      "target": "07C381",
+      "use": "07C2FE",
+      "meaning": "Even offset $02 selects active motion.",
+      "width": 2,
+      "bank": "07"
+    },
+    {
+      "at": "07C305",
+      "target": "07C434",
+      "use": "07C2FE",
+      "meaning": "Even offset $04 selects owner cleanup.",
+      "width": 2,
+      "bank": "07"
+    },
+    {
+      "at": "07C307",
+      "target": "07C381",
+      "use": "07C2FE",
+      "meaning": "Even offset $06 selects the active alias at 6.",
+      "width": 2,
+      "bank": "07"
+    },
+    {
+      "at": "07C309",
+      "target": "07C381",
+      "use": "07C2FE",
+      "meaning": "Even offset $08 selects the active alias at 8.",
+      "width": 2,
+      "bank": "07"
+    },
+    {
+      "at": "07C30B",
+      "target": "07C381",
+      "use": "07C2FE",
+      "meaning": "Even offset $0A selects the active alias at $0A.",
+      "width": 2,
+      "bank": "07"
+    },
+    {
+      "at": "07C38A",
+      "target": "07C38E",
+      "use": "07C387",
+      "meaning": "Even offset $00 selects the horizontal approach.",
+      "width": 2,
+      "bank": "07"
+    },
+    {
+      "at": "07C38C",
+      "target": "07C3D2",
+      "use": "07C387",
+      "meaning": "Even offset $02 selects the fall.",
+      "width": 2,
+      "bank": "07"
+    },
+    {
+      "at": "02F5F6",
+      "target": "04B967",
+      "use": "02F5F5",
+      "meaning": "Select helper sequence zero.",
+      "width": 3
+    },
+    {
+      "at": "02F62D",
+      "target": "04B94A",
+      "use": "02F62C",
+      "meaning": "Tick while tracking.",
+      "width": 3
+    },
+    {
+      "at": "02F631",
+      "target": "02D636",
+      "use": "02F630",
+      "meaning": "Tracking submission.",
+      "width": 3
+    },
+    {
+      "at": "02F63E",
+      "target": "02D812",
+      "use": "02F63D",
+      "meaning": "Integrate Y only.",
+      "width": 3
+    },
+    {
+      "at": "02F64A",
+      "target": "02D636",
+      "use": "02F649",
+      "meaning": "Conditional ascent submission.",
+      "width": 3
+    },
+    {
+      "at": "02F658",
+      "target": "02D928",
+      "use": "02F657",
+      "meaning": "Free the helper slot.",
+      "width": 3
+    },
+    {
+      "at": "07C347",
+      "target": "02D859",
+      "use": "07C346",
+      "meaning": "Allocate from the type 1 pool.",
+      "width": 3
+    },
+    {
+      "at": "07C3A5",
+      "target": "02D7F3",
+      "use": "07C3A4",
+      "meaning": "Move horizontally.",
+      "width": 3
+    },
+    {
+      "at": "07C3AD",
+      "target": "04CB74",
+      "use": "07C3AC",
+      "meaning": "Scan the owner for weapons.",
+      "width": 3
+    },
+    {
+      "at": "07C3CF",
+      "target": "02D611",
+      "use": "07C3CE",
+      "meaning": "Use owner camera margins.",
+      "width": 3
+    },
+    {
+      "at": "07C3E0",
+      "target": "02D6F8",
+      "use": "07C3DF",
+      "meaning": "Apply the unsigned acceleration bytes.",
+      "width": 3
+    },
+    {
+      "at": "07C3E4",
+      "target": "04C0F7",
+      "use": "07C3E3",
+      "meaning": "Update terrain flags.",
+      "width": 3
+    },
+    {
+      "at": "07C3FE",
+      "target": "02D9C0",
+      "use": "07C3FD",
+      "meaning": "Request an additional type 1 effect.",
+      "width": 3
+    },
+    {
+      "at": "07C43C",
+      "target": "02D928",
+      "use": "07C43B",
+      "meaning": "Release the owner.",
+      "width": 3
+    },
+    {
+      "at": "07C351",
+      "target": "07C35A",
+      "use": "07C350",
+      "meaning": "Initialize the $13 effect with a back pointer.",
+      "width": 2,
+      "bank": "07"
+    },
+    {
+      "at": "04957A",
+      "target": "049633",
+      "use": "04956D",
+      "meaning": "Step $0A attempts to create the type 3 owner.",
+      "width": 2,
+      "bank": "04"
+    },
+    {
+      "at": "04957C",
+      "target": "04964E",
+      "use": "04956D",
+      "meaning": "Step $0C monitors the saved owner slot.",
+      "width": 2,
+      "bank": "04"
+    },
+    {
+      "at": "049634",
+      "target": "02D8A7",
+      "use": "049633",
+      "meaning": "Allocate the owner from the type 3 pool.",
+      "width": 3
+    },
+    {
+      "at": "0482A5",
+      "target": "04956B",
+      "use": "048241",
+      "meaning": "Player action $5A dispatches the scripted sequence via $04:824B plus $5A.",
+      "width": 2,
+      "bank": "04"
+    },
+    {
+      "at": "049570",
+      "target": "049592",
+      "use": "04956D",
+      "meaning": "Initial setup in the player sequence.",
+      "width": 2,
+      "bank": "04"
+    },
+    {
+      "at": "049572",
+      "target": "04979C",
+      "use": "04956D",
+      "meaning": "First 60-count wait in the player sequence.",
+      "width": 2,
+      "bank": "04"
+    },
+    {
+      "at": "049574",
+      "target": "0495EC",
+      "use": "04956D",
+      "meaning": "Earlier actor group in the player sequence.",
+      "width": 2,
+      "bank": "04"
+    },
+    {
+      "at": "049576",
+      "target": "049610",
+      "use": "04956D",
+      "meaning": "Camera threshold in the player sequence.",
+      "width": 2,
+      "bank": "04"
+    },
+    {
+      "at": "049578",
+      "target": "04979C",
+      "use": "04956D",
+      "meaning": "Second 60-count wait in the player sequence.",
+      "width": 2,
+      "bank": "04"
+    }
+  ],
+  "fields": [
+    {
+      "base": "Type 1 ID $13 direct page",
+      "offset": "+$00",
+      "size": 1,
+      "meaning": "Occupancy. This allocation increments a zero record to 1. During the alternate loop only a negative record updates its controller.",
+      "refs": [
+        "07C362",
+        "80DB0F",
+        "80DB34",
+        "80DB38"
+      ]
+    },
+    {
+      "base": "Type 1 ID $13 direct page",
+      "offset": "+$01",
+      "size": 1,
+      "meaning": "Outer mode. 0 initializes, 2 updates, 4 advances to 6 on a separate dispatch and 6 releases the slot.",
+      "refs": [
+        "02F5E2",
+        "02F5FB",
+        "02F64F",
+        "02F652",
+        "02F654"
+      ]
+    },
+    {
+      "base": "Type 1 ID $13 direct page",
+      "offset": "+$02",
+      "size": 1,
+      "meaning": "Follow latch. Zero copies owner coordinates. Seeing owner action 2 increments this once and every nonzero value branches to ascent.",
+      "refs": [
+        "02F600",
+        "02F602",
+        "02F605",
+        "02F61C"
+      ]
+    },
+    {
+      "base": "Type 1 ID $13 direct page",
+      "offset": "+$05",
+      "size": 2,
+      "meaning": "Integer X copied only while following. It remains fixed during independent ascent.",
+      "refs": [
+        "02F609",
+        "02F60C"
+      ]
+    },
+    {
+      "base": "Type 1 ID $13 direct page",
+      "offset": "+$07",
+      "size": 3,
+      "meaning": "Y fraction followed by a little-endian integer. The owner copy overwrites +$08 and +$09 only. $02:D812 applies the speed to the full position with borrow.",
+      "refs": [
+        "02F60E",
+        "02F611",
+        "02D815",
+        "02D81A",
+        "02D826",
+        "02D82E"
+      ]
+    },
+    {
+      "base": "Type 1 ID $13 direct page",
+      "offset": "+$0A",
+      "size": 1,
+      "meaning": "Type 1 ID $13 passed in A by the owner. Scope is the $F527 dispatch family.",
+      "refs": [
+        "07C34E",
+        "07C35F",
+        "80DB17",
+        "80DB3E"
+      ]
+    },
+    {
+      "base": "Type 1 ID $13 direct page",
+      "offset": "+$0C",
+      "size": 2,
+      "meaning": "Raw low-memory pointer to the type 3 owner direct page. It stays live for attribute reads even after the position detaches.",
+      "refs": [
+        "07C37B",
+        "07C37C",
+        "02F607",
+        "02F636"
+      ]
+    },
+    {
+      "base": "Type 1 ID $13 direct page",
+      "offset": "+$0E",
+      "size": 1,
+      "meaning": "Submission state. Dispatcher clears only bit 7. $02:D636 can set $81 on an accepted submission or zero outside its camera range. On ascent the incoming residual value gates another call.",
+      "refs": [
+        "80DB15",
+        "80DB3C",
+        "02F630",
+        "02F645",
+        "02F647",
+        "02F649"
+      ]
+    },
+    {
+      "base": "Type 1 ID $13 direct page",
+      "offset": "+$11",
+      "size": 1,
+      "meaning": "Attribute byte copied at creation, tracking and ascent. It may reflect the owner response to the weapon scan.",
+      "refs": [
+        "07C367",
+        "02F627",
+        "02F62A",
+        "02F638",
+        "02F63B"
+      ]
+    },
+    {
+      "base": "Type 1 ID $13 direct page",
+      "offset": "+$12",
+      "size": 1,
+      "meaning": "Submission class copied from the owner then explicitly set to 4.",
+      "refs": [
+        "07C376",
+        "02F5F1"
+      ]
+    },
+    {
+      "base": "Type 1 ID $13 direct page",
+      "offset": "+$16",
+      "size": 1,
+      "meaning": "Assembly copied from the parent. Initialization selects its sequence zero.",
+      "refs": [
+        "07C36F",
+        "07C371",
+        "02F5F5"
+      ]
+    },
+    {
+      "base": "Type 1 ID $13 direct page",
+      "offset": "+$18",
+      "size": 1,
+      "meaning": "Resource reference inherited at allocation.",
+      "refs": [
+        "07C36A",
+        "07C36C"
+      ]
+    },
+    {
+      "base": "Type 1 ID $13 direct page",
+      "offset": "+$1C",
+      "size": 2,
+      "meaning": "Signed upward speed in 1/256 pixel units. The latch sets $0400 and no subsequent increment or gravity is applied here.",
+      "refs": [
+        "02F620",
+        "02F623",
+        "02D818",
+        "02D81E"
+      ]
+    },
+    {
+      "base": "Type 3 ID $17 direct page",
+      "offset": "+$01",
+      "size": 1,
+      "meaning": "Type 3 mode. Four modes use the same two-action dispatcher. Mode 4 owns the cleanup delay.",
+      "refs": [
+        "07C2FC",
+        "07C357",
+        "07C3EF"
+      ]
+    },
+    {
+      "base": "Type 3 ID $17 direct page",
+      "offset": "+$02",
+      "size": 1,
+      "meaning": "Owner action. Starts horizontal, reaches 2 at the camera threshold, resets to 0 on terrain bit 2 and increments during cleanup.",
+      "refs": [
+        "07C385",
+        "07C3CA",
+        "07C3CC",
+        "07C3F1",
+        "07C438",
+        "02F615"
+      ]
+    },
+    {
+      "base": "Type 3 ID $17 direct page",
+      "offset": "+$05",
+      "size": 2,
+      "meaning": "Integer X initialized from camera left minus 128 and corrected against camera left plus 128 before movement.",
+      "refs": [
+        "07C32F",
+        "07C397",
+        "07C39B"
+      ]
+    },
+    {
+      "base": "Type 3 ID $17 direct page",
+      "offset": "+$08",
+      "size": 2,
+      "meaning": "Integer Y initialized from camera top plus 128. Motion begins in the falling action.",
+      "refs": [
+        "07C338",
+        "07C3DF",
+        "02F60E"
+      ]
+    },
+    {
+      "base": "Type 3 ID $17 direct page",
+      "offset": "+$10",
+      "size": 1,
+      "meaning": "Cached attributes include bit 6. Merged into +$11 on each active call.",
+      "refs": [
+        "07C315",
+        "07C381",
+        "07C383"
+      ]
+    },
+    {
+      "base": "Type 3 ID $17 direct page",
+      "offset": "+$1A",
+      "size": 2,
+      "meaning": "Signed horizontal speed. Initially 3 pixels, then 2 after overshooting center. Zeroed on entering the fall.",
+      "refs": [
+        "07C33D",
+        "07C3A0",
+        "07C3C6",
+        "07C3C8"
+      ]
+    },
+    {
+      "base": "Type 3 ID $17 direct page",
+      "offset": "+$1C",
+      "size": 2,
+      "meaning": "Signed upward velocity. Limit applied before the downward increment and displacement.",
+      "refs": [
+        "07C3D7",
+        "07C3DB",
+        "07C3DF"
+      ]
+    },
+    {
+      "base": "Type 3 ID $17 direct page",
+      "offset": "+$1E",
+      "size": 2,
+      "meaning": "Adjacent vertical and horizontal acceleration bytes set together to $40 and 0.",
+      "refs": [
+        "07C342",
+        "07C3DF"
+      ]
+    },
+    {
+      "base": "Type 3 ID $17 direct page",
+      "offset": "+$27",
+      "size": 1,
+      "meaning": "The shared descriptor gives 5 HP. Horizontal updates rewrite this to $7F before each scan.",
+      "refs": [
+        "07C30D",
+        "07C3AA",
+        "07C3AC"
+      ]
+    },
+    {
+      "base": "Type 3 ID $17 direct page",
+      "offset": "+$2B",
+      "size": 1,
+      "meaning": "Terrain result byte. Bit 2 ends the fall.",
+      "refs": [
+        "07C3E3",
+        "07C3E7",
+        "07C3E9"
+      ]
+    },
+    {
+      "base": "WRAM bank $7E",
+      "offset": "$1F57",
+      "size": 2,
+      "meaning": "Word address retained after a successful type 3 allocation. The upstream controller follows its integer X to the $0840 threshold.",
+      "refs": [
+        "049641",
+        "049650",
+        "049653"
+      ]
+    },
+    {
+      "base": "Upstream controller direct page",
+      "offset": "+$03",
+      "size": 1,
+      "meaning": "Even upstream stage. $0A attempts to allocate actor $17 and $0C checks its X coordinate.",
+      "refs": [
+        "04956B",
+        "049646",
+        "049648",
+        "049666"
+      ]
+    },
+    {
+      "base": "Player direct page",
+      "offset": "+$02",
+      "size": 1,
+      "meaning": "The player action selector uses $5A to reach the multi-step script.",
+      "refs": [
+        "04823F",
+        "048241"
+      ]
+    },
+    {
+      "base": "Player direct page",
+      "offset": "+$4E",
+      "size": 1,
+      "meaning": "Two 60-count waits before the owner appears. A shared predecrement handler serves steps 2 and 8.",
+      "refs": [
+        "0495DE",
+        "049622",
+        "04979C"
+      ]
+    },
+    {
+      "base": "WRAM bank $7E",
+      "offset": "$1E5D",
+      "size": 2,
+      "meaning": "Integer camera left. The script compares against $0660 before spawning, and the owner later uses $0A00 for its fall and the helper release.",
+      "refs": [
+        "049612",
+        "049615",
+        "07C3BC",
+        "07C3BF"
+      ]
+    }
+  ]
+}

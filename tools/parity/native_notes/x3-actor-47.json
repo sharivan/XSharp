@@ -1,0 +1,2474 @@
+{
+  "id": "x3-actor-47",
+  "game": "X3",
+  "title": "Byte encounter, magnet and two carrier attacks",
+  "summary": "X3 USA SHA-1 B226F7EC59283B05C1E276E2F433893F45027CAC. ID $47 maps to Byte through the $80:FC6A bridge. Stages $01 through $08 each have one placement with parameter zero. Their native indices in order are 89, 42, 31, 36, 91, 41, 52 and 76. Admission still depends on resource readiness, progression, a remembered stage or random roll, and the result bits. One room actor can request three variants of projectile $1F. The follow-up distinguishes the two axes. A horizontal miss schedules a new rush after 120 updates. A vertical miss with X in range returns to the same range test. The player can move into the vertical band on the very next call. The magnet attaches on lateral terrain contact, repels in three distance bands and expires on timeout or impact. The lift holds Y for 20 calls after contact. The slam ends on the first lateral hit.",
+  "sources": [
+    "docs/bosses/encounters/X3-Byte.md",
+    "docs/bosses/X3.md",
+    "docs/levels/native-stage-variants.md",
+    "XSharp.Bosses.X3/ByteOfficer.cs",
+    "XSharp.Bosses.X3/ByteAttack.cs",
+    "XSharp.Bosses.X3/Controllers/ByteControl.cs",
+    "XSharp.Bosses.X3/PoliceOfficer.cs",
+    "XSharp/Engine/StageProgress.cs",
+    "XSharp/Engine/Games/X3PoliceEncounter.cs",
+    "XSharp.Tests/ByteRoomTests.cs",
+    "XSharp.LevelSandbox/Assets/Levels/X3/01.xlevel",
+    "XSharp.LevelSandbox/Assets/Levels/X3/02.xlevel",
+    "XSharp.LevelSandbox/Assets/Levels/X3/03.xlevel",
+    "XSharp.LevelSandbox/Assets/Levels/X3/04.xlevel",
+    "XSharp.LevelSandbox/Assets/Levels/X3/05.xlevel",
+    "XSharp.LevelSandbox/Assets/Levels/X3/06.xlevel",
+    "XSharp.LevelSandbox/Assets/Levels/X3/07.xlevel",
+    "XSharp.LevelSandbox/Assets/Levels/X3/08.xlevel"
+  ],
+  "blocks": [
+    {
+      "at": "80DD20",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "Resolve the actor program-bank word.",
+      "notes": {
+        "80DD20": "A and indices are bytes. The preceding SEP #$20 restored byte A after saving integer coordinates in the $40-byte enemy slot.",
+        "80DD22": "Scale actor ID $47 to the byte offset $8E.",
+        "80DD24": "$FA2F + $8E selects $FABD. Bank $80 is the ROM mirror used for this directory."
+      }
+    },
+    {
+      "at": "80FC6A",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Pass the placed actor to Byte's bank.",
+      "notes": {
+        "80FC6A": "The bridge selected by $80:FABD calls the bank $3C controller.",
+        "80FC6E": "Return to the ordinary actor pass."
+      }
+    },
+    {
+      "at": "3CC444",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Dispatch six body modes.",
+      "notes": {
+        "3CC444": "Select 8-bit A and indices on entry.",
+        "3CC446": "The mode byte is an even offset, already scaled by two.",
+        "3CC448": "Jump via the six little-endian words at $3C:C44B. No bounds check is local to this entry."
+      }
+    },
+    {
+      "at": "3CC457",
+      "count": 5,
+      "m": 8,
+      "x": 8,
+      "role": "Process mode six.",
+      "notes": {
+        "3CC459": "A negative +$33 bypasses the countdown.",
+        "3CC45D": "A nonzero timer after decrement rejoins combat.",
+        "3CC45F": "Otherwise tail-call the shared state handler."
+      }
+    },
+    {
+      "at": "3CC463",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Route mode eight into the throw action.",
+      "notes": {
+        "3CC465": "Set secondary action two while preserving the primary mode.",
+        "3CC467": "Continue with combat processing."
+      }
+    },
+    {
+      "at": "3CC469",
+      "count": 5,
+      "m": 8,
+      "x": 8,
+      "role": "Check whether the shared special state ended in defeat.",
+      "notes": {
+        "3CC469": "Run the shared special-state service.",
+        "3CC471": "Only primary mode four redirects to the lethal path.",
+        "3CC473": "Enter the same last-column classification used by combat."
+      }
+    },
+    {
+      "at": "3CC476",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Rejoin the combat pass.",
+      "notes": {
+        "3CC476": "Resume at $3C:C636 without passing through mode dispatch again."
+      }
+    },
+    {
+      "at": "3CC479",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Choose one of four encounter setup phases.",
+      "notes": {
+        "3CC47B": "Primary mode zero uses +$02 as a byte offset into $3C:C47E."
+      }
+    },
+    {
+      "at": "3CC486",
+      "count": 5,
+      "m": 8,
+      "x": 8,
+      "role": "Wait for both scene services.",
+      "notes": {
+        "3CC489": "Keep bit 2 of the pending tile service byte.",
+        "3CC48B": "Combine with the object service busy byte.",
+        "3CC48E": "Any pending service postpones admission. No random number is consumed here."
+      }
+    },
+    {
+      "at": "3CC491",
+      "count": 21,
+      "m": 8,
+      "x": 8,
+      "role": "Test cleared stage, weapon count, remembered stage and result bits in order.",
+      "notes": {
+        "3CC491": "$02:E27B indexes $06:BC4D with $1FAE and tests the byte at $1FBB plus that offset.",
+        "3CC495": "A nonzero required byte removes the actor before counting weapons.",
+        "3CC497": "$02:E0FB counts nonzero pairs starting at $1FBB, stride two, for eight entries.",
+        "3CC49D": "Exactly seven bypasses the remembered-stage and random tests.",
+        "3CC4A1": "Counts below five reject. A count of eight would fall through if the cleared-stage gate somehow allowed it.",
+        "3CC4AA": "Compare the high nibble of $1FD9 with the current stage.",
+        "3CC4AD": "Same-stage retries bypass the roll.",
+        "3CC4AF": "Consume one random value before consulting the result bits.",
+        "3CC4B5": "A clear low bit rejects.",
+        "3CC4BA": "Either result bit in mask $0C blocks admission.",
+        "3CC4BE": "Rejected encounters go directly to the record clear at $02:D928, after the optional marker clear of $02:D917."
+      }
+    },
+    {
+      "at": "3CC4C2",
+      "count": 24,
+      "m": 8,
+      "x": 8,
+      "role": "Remember the stage and schedule room setup.",
+      "notes": {
+        "3CC4C5": "Shift the low stage nibble to the upper half of the byte.",
+        "3CC4CB": "OR with the existing byte without clearing its prior high nibble.",
+        "3CC4CE": "Store the merged stage byte.",
+        "3CC4D5": "Issue the room transition request.",
+        "3CC4D9": "The common initializer reads DBR $06, offset $E28E + 5 * ($47 - 1) = $E3EC. It returns byte widths.",
+        "3CC4DF": "Save receiver $1B in shared scratch for restoration after hits.",
+        "3CC4E4": "Advance setup to phase two.",
+        "3CC4E6": "Undo the common initializer's mode-two write so the next call stays in setup.",
+        "3CC4EA": "Clear the receiver cooldown.",
+        "3CC4EE": "Set encounter bit zero.",
+        "3CC4F3": "Delay 30 calls.",
+        "3CC4F5": "Transfer to the shared player lock routine."
+      }
+    },
+    {
+      "at": "3CC4F9",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Count the object request delay.",
+      "notes": {
+        "3CC4FB": "Only the decrement to zero starts loading."
+      }
+    },
+    {
+      "at": "3CC4FE",
+      "count": 6,
+      "m": 8,
+      "x": 8,
+      "role": "Request the stage-specific object selector.",
+      "notes": {
+        "3CC500": "Advance setup to phase four.",
+        "3CC505": "Under DBR $06, indices one through eight all read $11 from $EA66 + stage.",
+        "3CC508": "Write the selector before scheduling the service.",
+        "3CC50B": "The object service marks $0040 busy."
+      }
+    },
+    {
+      "at": "3CC50F",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Wait for the object service to finish.",
+      "notes": {
+        "3CC512": "A zero service byte admits body initialization. Loading time is independent of the 30-tick delay."
+      }
+    },
+    {
+      "at": "3CC515",
+      "count": 32,
+      "m": 8,
+      "x": 8,
+      "role": "Place Byte relative to the current camera and prepare the entry sequence.",
+      "notes": {
+        "3CC515": "Clear the initial HP so entry can fill it later.",
+        "3CC51B": "Use submission group six.",
+        "3CC521": "Cache the base flags $29 for later restoration.",
+        "3CC527": "Widen A and clear carry.",
+        "3CC52F": "Integer X is camera X plus 192.",
+        "3CC538": "Integer Y is camera Y minus 32.",
+        "3CC53D": "Descriptor $06:EA5C uses half extents (26,40) and (32,40), with horizontal offsets ten and four.",
+        "3CC542": "Native vertical velocity $FD00 gives three pixels downward per update.",
+        "3CC549": "Set the transfer descriptor offset.",
+        "3CC54C": "Publish this direct page as the current boss slot.",
+        "3CC553": "Select the entry sequence.",
+        "3CC557": "Seed a 30-tick wait which does not run during descent."
+      }
+    },
+    {
+      "at": "3CC55A",
+      "count": 5,
+      "m": 8,
+      "x": 8,
+      "role": "Dispatch entry phases before presentation.",
+      "notes": {
+        "3CC55C": "Six words use +$03 as an even offset.",
+        "3CC55F": "Submit after processing the phase.",
+        "3CC563": "Advance the selected script before tail-processing the body."
+      }
+    },
+    {
+      "at": "3CC577",
+      "count": 5,
+      "m": 8,
+      "x": 8,
+      "role": "Start the drop.",
+      "notes": {
+        "3CC579": "Set entry substate two.",
+        "3CC57D": "Select script zero. Motion begins on the following call."
+      }
+    },
+    {
+      "at": "3CC582",
+      "count": 16,
+      "m": 8,
+      "x": 8,
+      "role": "Drop until both the height gate and floor contact permit landing.",
+      "notes": {
+        "3CC582": "Subtract the negative Y velocity from the fixed-point position.",
+        "3CC58E": "Compare camera Y plus 120 against the new integer Y.",
+        "3CC592": "BPL skips terrain resolution while the actor is at or above the threshold for ordinary room coordinates.",
+        "3CC594": "Only below the threshold request terrain contact.",
+        "3CC59C": "Without bit 2 in +$2B the descent continues.",
+        "3CC5A0": "Advance to the landing animation wait.",
+        "3CC5A4": "Initialize selector zero again."
+      }
+    },
+    {
+      "at": "3CC5A9",
+      "count": 7,
+      "m": 8,
+      "x": 8,
+      "role": "Wait for the landing script terminal flag.",
+      "notes": {
+        "3CC5AB": "Bit 7 clear returns to the entry tail.",
+        "3CC5AF": "Set substate six.",
+        "3CC5B3": "Reload script zero."
+      }
+    },
+    {
+      "at": "3CC5B8",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "Wait before choosing the introduction.",
+      "notes": {
+        "3CC5BA": "Only a call starting at zero reads the introduction flag.",
+        "3CC5BC": "The last decrement still returns without branching to dialogue."
+      }
+    },
+    {
+      "at": "3CC5BF",
+      "count": 8,
+      "m": 8,
+      "x": 8,
+      "role": "Read the introduction bit independently from the remembered stage.",
+      "notes": {
+        "3CC5C4": "If $1FB2 bit 3 is clear, start the first introduction.",
+        "3CC5C8": "Otherwise use a 120-tick countdown.",
+        "3CC5CC": "Enter the HP fill state directly."
+      }
+    },
+    {
+      "at": "3CC5CF",
+      "count": 10,
+      "m": 8,
+      "x": 8,
+      "role": "Record that the first introduction was requested.",
+      "notes": {
+        "3CC5D1": "Set bit 3 in $1FB2.",
+        "3CC5D6": "Select the dialogue wait and set +$3B to eight.",
+        "3CC5DC": "Pass the introduction selector in shared scratch and $1F56.",
+        "3CC5E2": "Start the shared dialogue service."
+      }
+    },
+    {
+      "at": "3CC5E7",
+      "count": 7,
+      "m": 8,
+      "x": 8,
+      "role": "Finish the introduction when the dialogue state is nonnegative.",
+      "notes": {
+        "3CC5EA": "Bit 7 set takes the dialogue maintenance path.",
+        "3CC5EE": "Otherwise select HP fill.",
+        "3CC5F2": "Seed a two-tick first interval."
+      }
+    },
+    {
+      "at": "3CC5F5",
+      "count": 7,
+      "m": 8,
+      "x": 8,
+      "role": "Maintain the live introduction.",
+      "notes": {
+        "3CC5F7": "Set scratch arguments zero, ten and zero.",
+        "3CC602": "Call the shared dialogue update."
+      }
+    },
+    {
+      "at": "3CC607",
+      "count": 14,
+      "m": 8,
+      "x": 8,
+      "role": "Fill HP in two-update intervals.",
+      "notes": {
+        "3CC609": "Only zero after decrement enters the fill step.",
+        "3CC60D": "Reload two before checking HP.",
+        "3CC611": "Ignore the high status bit.",
+        "3CC615": "Combat starts on the next check that already sees 32.",
+        "3CC61A": "Store the incremented HP with bit 7 set.",
+        "3CC61E": "Signal a fill step."
+      }
+    },
+    {
+      "at": "3CC623",
+      "count": 8,
+      "m": 8,
+      "x": 8,
+      "role": "Enable combat after the fill.",
+      "notes": {
+        "3CC625": "Write mode two and action two, entering the throw.",
+        "3CC629": "Reset the nested phase.",
+        "3CC62B": "Request player release.",
+        "3CC631": "Issue the encounter transition command."
+      }
+    },
+    {
+      "at": "3CC636",
+      "count": 14,
+      "m": 8,
+      "x": 8,
+      "role": "Run the combat action before collision scans.",
+      "notes": {
+        "3CC636": "If the low seven player HP bits are zero, $04:D8D5 sets body inhibition +$30 to one.",
+        "3CC63A": "$02:DF64 handles the 60-update receiver interval and restores +$28 from $1F57 when +$37 reaches zero.",
+        "3CC640": "Use +$02 as a byte offset into four combat words.",
+        "3CC643": "Scan the weapon records before checking the player.",
+        "3CC647": "A negative result enters the lethal handler.",
+        "3CC649": "A positive result sets the temporary receiver and bypasses the contact-latch refresh.",
+        "3CC64D": "Even with a zero scan result, zero body HP requests defeat.",
+        "3CC64F": "Only this path resets the contact byte.",
+        "3CC651": "Request player contact.",
+        "3CC655": "A zero result leaves the byte cleared.",
+        "3CC657": "Save contact for a later rush action. The current action already ran."
+      }
+    },
+    {
+      "at": "3CC65B",
+      "count": 9,
+      "m": 8,
+      "x": 8,
+      "role": "Replace the damage receiver after a surviving hit.",
+      "notes": {
+        "3CC65D": "Signal the hit before starting the interval.",
+        "3CC663": "Set 60 updates.",
+        "3CC667": "Temporarily use receiver one.",
+        "3CC66B": "Clear the three flag bits selected by $0E.",
+        "3CC66D": "Do not refresh +$36 during this branch."
+      }
+    },
+    {
+      "at": "3CC66F",
+      "count": 13,
+      "m": 8,
+      "x": 8,
+      "role": "Classify a lethal result and stop the fight.",
+      "notes": {
+        "3CC66F": "Translate the last player weapon column to the outcome latch.",
+        "3CC674": "Switch to primary mode four.",
+        "3CC676": "Clear action, substate, conclusion phase and explosion state.",
+        "3CC682": "Issue the encounter transition request.",
+        "3CC688": "Select the neutral body script.",
+        "3CC68C": "Request player lock, then publish the new mode on this same update."
+      }
+    },
+    {
+      "at": "3CC690",
+      "count": 9,
+      "m": 8,
+      "x": 8,
+      "role": "Publish body state to the independent projectile controller.",
+      "notes": {
+        "3CC692": "Publish primary mode. Four causes the magnet to retire.",
+        "3CC697": "Publish action, including rush action four.",
+        "3CC69C": "Publish the nested phase. Rush phase four requests magnet removal.",
+        "3CC69F": "Submit the body before advancing the script.",
+        "3CC6A3": "Animation flags observed by the action precede this advance.",
+        "3CC6A7": "Finish through the shared presentation service."
+      }
+    },
+    {
+      "at": "3CC6AB",
+      "count": 14,
+      "m": 8,
+      "x": 8,
+      "role": "Classify the final weapon column.",
+      "notes": {
+        "3CC6AB": "Read the global last attack column.",
+        "3CC6B0": "Column $0B chooses destruction.",
+        "3CC6B4": "Column $14 also destroys.",
+        "3CC6B8": "Column $1C also destroys.",
+        "3CC6BC": "Column $0E also destroys.",
+        "3CC6C0": "Column $17 is the final destruction case.",
+        "3CC6C4": "All other columns set the retreat latch."
+      }
+    },
+    {
+      "at": "3CC6C8",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Mark destruction.",
+      "notes": {
+        "3CC6C8": "Clear +$3D. The result bits are written later in the conclusion."
+      }
+    },
+    {
+      "at": "3CC6D3",
+      "count": 7,
+      "m": 8,
+      "x": 8,
+      "role": "Face the player and count down to a chosen action.",
+      "notes": {
+        "3CC6D3": "$02:E13F tests the sign of player X minus body X and sets the right-facing bit for equality.",
+        "3CC6D9": "Wait while time remains.",
+        "3CC6DD": "Move the pending action from +$03 into +$02.",
+        "3CC6DF": "Clear the nested phase. The new action starts on a later call."
+      }
+    },
+    {
+      "at": "3CC6E2",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Dispatch three throw phases.",
+      "notes": {
+        "3CC6E4": "Even offsets select preparation, attack or recovery."
+      }
+    },
+    {
+      "at": "3CC6ED",
+      "count": 6,
+      "m": 8,
+      "x": 8,
+      "role": "Begin a magnet throw.",
+      "notes": {
+        "3CC6EF": "Select phase two.",
+        "3CC6F1": "Clear the one-shot latch.",
+        "3CC6F5": "Start selector $0E."
+      }
+    },
+    {
+      "at": "3CC6FA",
+      "count": 14,
+      "m": 8,
+      "x": 8,
+      "role": "Consume the first throw marker.",
+      "notes": {
+        "3CC6FC": "Skip the allocation gate once the latch is set.",
+        "3CC702": "Until bit 6 is seen, return before the end check.",
+        "3CC704": "Set the latch before allocation, making a full pool consume the attempt.",
+        "3CC706": "Request subtype zero.",
+        "3CC70B": "After a consumed marker, bit 7 selects recovery even if it occurred on that same call.",
+        "3CC70F": "Switch to phase four.",
+        "3CC713": "Begin selector $0F."
+      }
+    },
+    {
+      "at": "3CC718",
+      "count": 10,
+      "m": 8,
+      "x": 8,
+      "role": "Schedule a rush after throw recovery.",
+      "notes": {
+        "3CC71A": "Wait for terminal bit 7.",
+        "3CC71C": "Enter the facing countdown.",
+        "3CC720": "Choose action four as the next action.",
+        "3CC724": "Set 60 facing updates.",
+        "3CC728": "Select script zero."
+      }
+    },
+    {
+      "at": "3CC72D",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Dispatch rush preparation, travel or wall recovery.",
+      "notes": {
+        "3CC72F": "Three words at $3C:C732 use the nested phase byte."
+      }
+    },
+    {
+      "at": "3CC738",
+      "count": 5,
+      "m": 8,
+      "x": 8,
+      "role": "Choose signed horizontal speed from facing.",
+      "notes": {
+        "3CC73C": "Facing bit 6 clear selects negative speed.",
+        "3CC740": "Right facing supplies integer speed four."
+      }
+    },
+    {
+      "at": "3CC742",
+      "count": 9,
+      "m": 8,
+      "x": 8,
+      "role": "Store rush velocity and start the windup.",
+      "notes": {
+        "3CC744": "Set the high byte to +4 or -4 and clear the low byte, giving exactly four pixels per update.",
+        "3CC74A": "Set phase two.",
+        "3CC74C": "Clear the windup latch.",
+        "3CC750": "Start script one."
+      }
+    },
+    {
+      "at": "3CC755",
+      "count": 19,
+      "m": 8,
+      "x": 8,
+      "role": "Move before consulting the previous player contact.",
+      "notes": {
+        "3CC757": "Skip the windup gate once moving.",
+        "3CC75B": "Until bit 7 appears the body stays still.",
+        "3CC75D": "Mark movement started.",
+        "3CC761": "Start the rush animation and continue directly into motion.",
+        "3CC765": "Integrate X first.",
+        "3CC769": "Service the periodic effect request.",
+        "3CC76E": "Only a clear contact byte proceeds to the wall check.",
+        "3CC770": "Turn toward the player after movement.",
+        "3CC776": "Select action six.",
+        "3CC77A": "Clear the one-shot latch for the lift.",
+        "3CC77E": "Begin selector three."
+      }
+    },
+    {
+      "at": "3CC783",
+      "count": 13,
+      "m": 8,
+      "x": 8,
+      "role": "Stop the rush on either wall contact.",
+      "notes": {
+        "3CC783": "Resolve terrain at the new position.",
+        "3CC78B": "Continue moving while both side bits are clear.",
+        "3CC78D": "Reset impact state.",
+        "3CC791": "Start a 60-update wall wait.",
+        "3CC797": "The shake entry at $04:D577 overwrites X with three and Y with one before writing the shake state.",
+        "3CC79D": "Select phase four, which also signals the magnet through the published action and phase."
+      }
+    },
+    {
+      "at": "3CC7A0",
+      "count": 11,
+      "m": 8,
+      "x": 8,
+      "role": "Gate player control changes during impact.",
+      "notes": {
+        "3CC7A2": "The countdown always runs first. Zero schedules another throw.",
+        "3CC7A6": "An untouched latch tests the player contact flags.",
+        "3CC7A9": "A nonzero even latch skips the remaining control work.",
+        "3CC7AE": "An odd latch with zero $0A08 takes the same contact test as latch zero.",
+        "3CC7B0": "An odd latch with nonzero $0A08 increments to an even value.",
+        "3CC7B2": "Request release through the shared conditional service."
+      }
+    },
+    {
+      "at": "3CC7B7",
+      "count": 6,
+      "m": 8,
+      "x": 8,
+      "role": "Request a player lock during wall recovery.",
+      "notes": {
+        "3CC7BA": "Test either of the two player side-contact bits.",
+        "3CC7BC": "No side contact returns.",
+        "3CC7BE": "Request a player lock.",
+        "3CC7C2": "Increment the latch, including when an odd latch repeated the test."
+      }
+    },
+    {
+      "at": "3CC7C5",
+      "count": 10,
+      "m": 8,
+      "x": 8,
+      "role": "Start the second 60-update interval.",
+      "notes": {
+        "3CC7C7": "Set a fresh facing timer.",
+        "3CC7CB": "Store pending action two.",
+        "3CC7CD": "Select the facing countdown and reset the impact latch.",
+        "3CC7D1": "Request player release.",
+        "3CC7D7": "Return to selector zero."
+      }
+    },
+    {
+      "at": "3CC7DC",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Dispatch lift and follow-up phases.",
+      "notes": {
+        "3CC7DE": "Four words select lift, turn, range test or horizontal punch."
+      }
+    },
+    {
+      "at": "3CC7E9",
+      "count": 8,
+      "m": 8,
+      "x": 8,
+      "role": "Attempt the vertical carrier exactly once.",
+      "notes": {
+        "3CC7EB": "An existing latch takes the terminal check.",
+        "3CC7F1": "No marker returns immediately.",
+        "3CC7F3": "Request subtype two.",
+        "3CC7F6": "Consume the marker even if the pool was full. Return before testing the terminal flag."
+      }
+    },
+    {
+      "at": "3CC7F9",
+      "count": 9,
+      "m": 8,
+      "x": 8,
+      "role": "Enter the turn interval after the lift.",
+      "notes": {
+        "3CC7FB": "Wait for the terminal marker.",
+        "3CC7FF": "Set phase two.",
+        "3CC803": "Count ten turns.",
+        "3CC807": "Select script five."
+      }
+    },
+    {
+      "at": "3CC80C",
+      "count": 6,
+      "m": 8,
+      "x": 8,
+      "role": "Turn toward the player for ten updates.",
+      "notes": {
+        "3CC80C": "Update facing before decrementing.",
+        "3CC812": "Wait until zero.",
+        "3CC816": "Select the range test without running it yet."
+      }
+    },
+    {
+      "at": "3CC819",
+      "count": 13,
+      "m": 8,
+      "x": 8,
+      "role": "Distinguish a horizontal miss from a vertical miss.",
+      "notes": {
+        "3CC819": "Refresh facing on every call, including repeated vertical misses.",
+        "3CC81F": "$02:DA99 subtracts integer body X from player X, adds 56 and compares the result as unsigned with 112.",
+        "3CC823": "Carry set goes to $3C:C83A, scheduling a 120-update delay for a horizontal miss.",
+        "3CC827": "$02:DAB8 uses integer Y, bias 64 and unsigned limit 128.",
+        "3CC82B": "Carry set goes to $3C:C839, the RTS immediately before the long wait. Action six and phase four are unchanged.",
+        "3CC82F": "Only simultaneous X and Y success selects phase six.",
+        "3CC831": "Rearm the marker latch.",
+        "3CC835": "Start script six.",
+        "3CC839": "A vertical miss leaves the actor ready to test both axes on the next combat update."
+      }
+    },
+    {
+      "at": "3CC83A",
+      "count": 6,
+      "m": 8,
+      "x": 8,
+      "role": "Schedule a distant rush on a horizontal miss.",
+      "notes": {
+        "3CC83C": "Set the timer to 120.",
+        "3CC840": "Save action four for after the wait.",
+        "3CC842": "Select the facing countdown."
+      }
+    },
+    {
+      "at": "3CC845",
+      "count": 9,
+      "m": 8,
+      "x": 8,
+      "role": "Apply contact and attempt a horizontal carrier.",
+      "notes": {
+        "3CC847": "An existing latch proceeds to the terminal check.",
+        "3CC84D": "Bit 6 clear returns without an attempt.",
+        "3CC84F": "Call the player damage service before checking the projectile pool.",
+        "3CC853": "Attempt subtype four even though the earlier service already ran.",
+        "3CC856": "Consume the marker regardless of allocation."
+      }
+    },
+    {
+      "at": "3CC859",
+      "count": 10,
+      "m": 8,
+      "x": 8,
+      "role": "Schedule a closer rush after the punch.",
+      "notes": {
+        "3CC85B": "Wait for terminal bit 7.",
+        "3CC85F": "Set 60 facing updates.",
+        "3CC863": "Choose rush as the next action.",
+        "3CC865": "Enter the common countdown.",
+        "3CC869": "Return to selector zero."
+      }
+    },
+    {
+      "at": "3CC86E",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "Choose the result path using the stored lethal hit decision.",
+      "notes": {
+        "3CC870": "Zero selects destruction.",
+        "3CC874": "A nonzero latch dispatches the retreat phases at even offsets."
+      }
+    },
+    {
+      "at": "3CC877",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Dispatch the destruction phases.",
+      "notes": {
+        "3CC879": "The table shares three targets with retreat."
+      }
+    },
+    {
+      "at": "3CC894",
+      "count": 17,
+      "m": 8,
+      "x": 8,
+      "role": "Prepare the result scene and turn the player.",
+      "notes": {
+        "3CC896": "Set a 30-update delay.",
+        "3CC89A": "Merge the cached body flags.",
+        "3CC89C": "Clear both bytes of the active boss reference.",
+        "3CC8A4": "First clear player facing.",
+        "3CC8B4": "Merge the inverse of body bit 6 into player flags.",
+        "3CC8B9": "Phase two counts down to the chosen dialogue."
+      }
+    },
+    {
+      "at": "3CC8BD",
+      "count": 9,
+      "m": 8,
+      "x": 8,
+      "role": "Delay, then request the destruction dialogue.",
+      "notes": {
+        "3CC8BF": "Continue the common update until the count reaches zero.",
+        "3CC8C7": "Publish $37 and pass the same byte through scratch $0008.",
+        "3CC8CD": "Request dialogue after advancing to phase four."
+      }
+    },
+    {
+      "at": "3CC8D3",
+      "count": 10,
+      "m": 8,
+      "x": 8,
+      "role": "Delay, then request the retreat dialogue.",
+      "notes": {
+        "3CC8DB": "Copy phase four to the adjacent byte as well.",
+        "3CC8E2": "Publish $36 for retreat.",
+        "3CC8E5": "Both paths use the same request helper."
+      }
+    },
+    {
+      "at": "3CC8EB",
+      "count": 5,
+      "m": 8,
+      "x": 8,
+      "role": "Poll the dialogue status sign bit.",
+      "notes": {
+        "3CC8EE": "A negative status keeps the scene waiting.",
+        "3CC8F2": "With bit 7 clear, schedule the result write for phase six."
+      }
+    },
+    {
+      "at": "3CC8F6",
+      "count": 9,
+      "m": 8,
+      "x": 8,
+      "role": "Maintain the scene during dialogue.",
+      "notes": {
+        "3CC903": "The helper receives byte parameters zero, ten and zero.",
+        "3CC90B": "Run the script update before the final transfer."
+      }
+    },
+    {
+      "at": "3CC913",
+      "count": 9,
+      "m": 8,
+      "x": 8,
+      "role": "Commit the destroyed outcome and begin the effect phase.",
+      "notes": {
+        "3CC913": "Clear three bytes at $CB through $CD.",
+        "3CC91E": "Set both resolved bit 2 and destroyed bit 3.",
+        "3CC923": "Select phase eight.",
+        "3CC925": "Copy eight into the body parameter as well.",
+        "3CC927": "Common tail for the waiting and transition paths."
+      }
+    },
+    {
+      "at": "3CC92B",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "Check the remaining effect delay.",
+      "notes": {
+        "3CC92D": "A zero timer goes directly to the effect routine.",
+        "3CC92F": "A nonzero value costs a full call, even on its final decrement."
+      }
+    },
+    {
+      "at": "3CC933",
+      "count": 8,
+      "m": 8,
+      "x": 8,
+      "role": "Advance the destruction effect until it signals completion.",
+      "notes": {
+        "3CC933": "Call the bank-$3F effect service.",
+        "3CC939": "A nonnegative +$34 leaves this phase running.",
+        "3CC941": "Start a fresh 30-update delay for phase ten."
+      }
+    },
+    {
+      "at": "3CC944",
+      "count": 16,
+      "m": 8,
+      "x": 8,
+      "role": "Finish either outcome, restore the room and retire the body.",
+      "notes": {
+        "3CC946": "Only a decrement to zero enters cleanup. Retreat reuses the last step value.",
+        "3CC950": "Call with 16-bit X = $00A0 and Y = $001C.",
+        "3CC959": "Index the stage command table after restoring 8-bit indexes.",
+        "3CC966": "Release bits 7 and 0.",
+        "3CC969": "Clear the encounter byte.",
+        "3CC96E": "Hand the body to the common removal service."
+      }
+    },
+    {
+      "at": "3CC972",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Commit the retreated outcome.",
+      "notes": {
+        "3CC974": "Set resolved bit 2 without setting destroyed bit 3.",
+        "3CC977": "Initialize the shared departure motion."
+      }
+    },
+    {
+      "at": "3CC97B",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Advance the retreat phase.",
+      "notes": {
+        "3CC97B": "The shared service controls the transition to phase ten."
+      }
+    },
+    {
+      "at": "05A9B2",
+      "count": 11,
+      "m": 8,
+      "x": 8,
+      "role": "Initialize the retreat distance, baseline and step.",
+      "notes": {
+        "05A9B7": "Write the 16-bit distance one to +$3B.",
+        "05A9BB": "Preserve the current integer Y in the former vertical velocity field.",
+        "05A9C1": "Set the eight-bit step to one.",
+        "05A9C5": "Phase eight begins on the next call."
+      }
+    },
+    {
+      "at": "05A9CB",
+      "count": 16,
+      "m": 8,
+      "x": 8,
+      "role": "Double the retreat step on an eight-count boundary, then choose a side of the baseline.",
+      "notes": {
+        "05A9D2": "The byte doubles when the low three global counter bits are clear.",
+        "05A9D4": "Use the low counter bit for the branch.",
+        "05A9D7": "Even counts go to the upper position without changing the distance.",
+        "05A9DF": "Odd counts add the zero-extended step to the distance.",
+        "05A9E6": "Write baseline plus distance."
+      }
+    },
+    {
+      "at": "05A9EA",
+      "count": 13,
+      "m": 16,
+      "x": 8,
+      "role": "Check the upper position against the live camera.",
+      "notes": {
+        "05A9EF": "Write baseline minus distance.",
+        "05A9F5": "Compare Y plus 48 to camera Y as unsigned words.",
+        "05A9FE": "Strictly below the camera coordinate selects phase ten. The step remains in the countdown byte.",
+        "05AA00": "The two incoming branches from $05:A9E8 and $05:A9F8 still have 16-bit A. Fallthrough already has 8-bit A. SEP #$20 has fixed length and joins both paths at 8-bit A."
+      }
+    },
+    {
+      "at": "3CC97F",
+      "count": 14,
+      "m": 8,
+      "x": 8,
+      "role": "Gate the moving-rush effect on the low two bits of $09CB.",
+      "notes": {
+        "3CC984": "Skip three counter residues.",
+        "3CC99A": "The four parameter words are $22, $24, $24 and $C0.",
+        "3CC99F": "Request the effect with the accumulator restored to eight bits."
+      }
+    },
+    {
+      "at": "3CC9A4",
+      "count": 7,
+      "m": 8,
+      "x": 8,
+      "role": "Attempt to allocate the lift carrier.",
+      "notes": {
+        "3CC9A6": "A free projectile record is returned in 16-bit X with Z set.",
+        "3CC9AA": "A failed allocation bypasses the builder.",
+        "3CC9B1": "Subtype two selects vertical carry."
+      }
+    },
+    {
+      "at": "3CC9B6",
+      "count": 7,
+      "m": 8,
+      "x": 8,
+      "role": "Attempt to allocate the horizontal carrier.",
+      "notes": {
+        "3CC9BC": "Failure takes the same width-restoring exit.",
+        "3CC9C3": "Subtype four selects horizontal carry."
+      }
+    },
+    {
+      "at": "3CC9C8",
+      "count": 7,
+      "m": 8,
+      "x": 8,
+      "role": "Attempt to allocate the magnet.",
+      "notes": {
+        "3CC9CE": "A full pool silently discards the request.",
+        "3CC9D3": "Subtype zero selects the magnet.",
+        "3CC9D6": "All three wrappers restore eight-bit A and indexes."
+      }
+    },
+    {
+      "at": "3CC9D9",
+      "count": 21,
+      "m": 8,
+      "x": 16,
+      "role": "Initialize a new projectile record from the Byte body.",
+      "notes": {
+        "3CC9DB": "Increment the free slot status.",
+        "3CC9E0": "Write the shared projectile ID $1F.",
+        "3CC9EC": "Combine live and stored flags.",
+        "3CC9F1": "Set the receiver to $1B.",
+        "3CC9FB": "Set +$12 to eight.",
+        "3CCA02": "Use body facing bit 6 for the horizontal offset.",
+        "3CCA07": "Right-facing starts 28 pixels ahead."
+      }
+    },
+    {
+      "at": "3CCA0C",
+      "count": 12,
+      "m": 16,
+      "x": 16,
+      "role": "Finish launch coordinates and retain the direct page of the owner.",
+      "notes": {
+        "3CCA0C": "Left-facing offset is minus 28.",
+        "3CCA12": "Write child X as a full word.",
+        "3CCA1B": "Start two pixels above the body.",
+        "3CCA1F": "Store the body direct page as the child owner word.",
+        "3CCA22": "Restore eight-bit A and keep 16-bit X for the caller."
+      }
+    },
+    {
+      "at": "80DCB9",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "Resolve the child by projectile ID in program bank $80.",
+      "notes": {
+        "80DCBB": "Double $1F to byte offset $3E.",
+        "80DCBD": "Select word $F9D4 in the projectile table."
+      }
+    },
+    {
+      "at": "80F9D4",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Call the projectile handler and return within bank $80.",
+      "notes": {
+        "80F9D4": "The operand is a three-byte pointer into bank $05."
+      }
+    },
+    {
+      "at": "05B333",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Dispatch six projectile modes.",
+      "notes": {
+        "05B335": "The mode byte is already a word-table offset."
+      }
+    },
+    {
+      "at": "05B344",
+      "count": 5,
+      "m": 8,
+      "x": 8,
+      "role": "Gate an ordinary subtype update in mode six.",
+      "notes": {
+        "05B346": "Negative status selects the common service immediately.",
+        "05B34A": "A nonzero remaining count allows a subtype update."
+      }
+    },
+    {
+      "at": "05B350",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Force the secondary phase in mode eight.",
+      "notes": {
+        "05B352": "Set +$02 before entering the subtype update."
+      }
+    },
+    {
+      "at": "05B356",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Delegate mode ten.",
+      "notes": {
+        "05B356": "Exit through the common bank-$02 service."
+      }
+    },
+    {
+      "at": "05B35A",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Continue a special mode through the active subtype table.",
+      "notes": {
+        "05B35A": "Jump without a new return frame."
+      }
+    },
+    {
+      "at": "05B35D",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Dispatch initializers by the subtype selected at launch.",
+      "notes": {
+        "05B35F": "No further multiplication of +$0B occurs."
+      }
+    },
+    {
+      "at": "05B368",
+      "count": 7,
+      "m": 8,
+      "x": 8,
+      "role": "Start the flying magnet and choose the horizontal sign.",
+      "notes": {
+        "05B36A": "Enter active mode two.",
+        "05B36E": "Bit 6 selects positive velocity.",
+        "05B372": "Rightward speed is four pixels per movement step."
+      }
+    },
+    {
+      "at": "05B376",
+      "count": 9,
+      "m": 8,
+      "x": 8,
+      "role": "Install the magnet velocity, bounds and script.",
+      "notes": {
+        "05B376": "Negative high byte selects leftward motion.",
+        "05B37A": "Clear the fractional velocity byte.",
+        "05B382": "Bounds pointer $EE4B uses the ordinary data bank.",
+        "05B386": "Start script eleven."
+      }
+    },
+    {
+      "at": "05B38A",
+      "count": 5,
+      "m": 8,
+      "x": 8,
+      "role": "Test player HP before a vertical carry.",
+      "notes": {
+        "05B38D": "A nonzero raw byte permits setup.",
+        "05B391": "Otherwise defer removal to mode four."
+      }
+    },
+    {
+      "at": "05B394",
+      "count": 21,
+      "m": 8,
+      "x": 8,
+      "role": "Seed an upward carrier at the player position.",
+      "notes": {
+        "05B396": "Merge status bit 6.",
+        "05B3A0": "Initialize both +$26 and +$27 to two.",
+        "05B3A7": "Initial upward velocity is $0800.",
+        "05B3AE": "Select the carrier bounds at $EE41.",
+        "05B3B8": "Replace both launch coordinates with player coordinates.",
+        "05B3BE": "Set acceleration to $10 subpixels per movement update."
+      }
+    },
+    {
+      "at": "05B3C1",
+      "count": 5,
+      "m": 8,
+      "x": 8,
+      "role": "Test player HP before a slam.",
+      "notes": {
+        "05B3C4": "Only nonzero HP reaches initialization.",
+        "05B3C8": "Zero schedules removal."
+      }
+    },
+    {
+      "at": "05B3CB",
+      "count": 12,
+      "m": 8,
+      "x": 8,
+      "role": "Prepare horizontal carry and select its direction.",
+      "notes": {
+        "05B3CD": "Set status bit 6 as in vertical carry.",
+        "05B3D7": "Use two for both adjacent bytes again.",
+        "05B3DF": "Rightward speed is six pixels per update."
+      }
+    },
+    {
+      "at": "05B3E3",
+      "count": 13,
+      "m": 8,
+      "x": 8,
+      "role": "Finish horizontal velocity and center on the player.",
+      "notes": {
+        "05B3E3": "The other high byte is minus six.",
+        "05B3EB": "Clear vertical velocity.",
+        "05B3F0": "Use the same carrier bounds.",
+        "05B3FA": "Player Y replaces the launch Y after the X copy."
+      }
+    },
+    {
+      "at": "05B3FF",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Dispatch active projectile updates.",
+      "notes": {
+        "05B401": "The same subtype selects movement and contact handling."
+      }
+    },
+    {
+      "at": "05B40A",
+      "count": 5,
+      "m": 8,
+      "x": 8,
+      "role": "Test the published boss mode before a magnet update.",
+      "notes": {
+        "05B40F": "Only primary mode four takes this exit.",
+        "05B411": "Copy four to the projectile mode for removal."
+      }
+    },
+    {
+      "at": "05B414",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Choose the magnet phase.",
+      "notes": {
+        "05B416": "Phase zero flies and phase two is attached."
+      }
+    },
+    {
+      "at": "05B41D",
+      "count": 15,
+      "m": 8,
+      "x": 8,
+      "role": "Move horizontally and detect a wall through the terrain service.",
+      "notes": {
+        "05B421": "Resolve terrain after movement.",
+        "05B427": "Either lateral contact bit starts attachment.",
+        "05B42D": "Set the magnet phase to two.",
+        "05B435": "Write $01E0 as low then high byte, giving 480 updates.",
+        "05B439": "Select script twelve.",
+        "05B43D": "Both flying and newly attached paths still run the common update."
+      }
+    },
+    {
+      "at": "05B445",
+      "count": 16,
+      "m": 8,
+      "x": 8,
+      "role": "Check lifetime and the owner impact phase before pushing.",
+      "notes": {
+        "05B447": "Decrement the full 16-bit timer.",
+        "05B44B": "The zero result survives the accumulator width change.",
+        "05B459": "Action four plus substate four ends the magnet.",
+        "05B45E": "Either lateral player contact bit suppresses displacement.",
+        "05B462": "Repel using integer low bytes."
+      }
+    },
+    {
+      "at": "05B46D",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "End an attached magnet.",
+      "notes": {
+        "05B46F": "Select the removal mode.",
+        "05B471": "Use the effect service on this exit."
+      }
+    },
+    {
+      "at": "05B475",
+      "count": 14,
+      "m": 8,
+      "x": 8,
+      "role": "Move a vertical carrier or select the post-impact hold.",
+      "notes": {
+        "05B477": "Any nonzero secondary phase uses the hold path.",
+        "05B47D": "Use vertical motion with acceleration.",
+        "05B487": "Either side or the ceiling can stop the lift.",
+        "05B48D": "Store hold phase four.",
+        "05B491": "Set 20 hold updates.",
+        "05B493": "Transfer to the damage helper without copying Y on this branch."
+      }
+    },
+    {
+      "at": "05B497",
+      "count": 5,
+      "m": 8,
+      "x": 8,
+      "role": "Copy only the vertical carrier Y during free travel.",
+      "notes": {
+        "05B499": "Write the low player Y byte.",
+        "05B49E": "Write the high byte without changing X."
+      }
+    },
+    {
+      "at": "05B4A2",
+      "count": 9,
+      "m": 8,
+      "x": 8,
+      "role": "Keep copying Y throughout the hold.",
+      "notes": {
+        "05B4A9": "Repeat the Y copy even on the final hold update.",
+        "05B4AC": "Only then decrement the byte counter.",
+        "05B4B2": "On zero schedule removal."
+      }
+    },
+    {
+      "at": "05B4B5",
+      "count": 9,
+      "m": 8,
+      "x": 8,
+      "role": "Move the slam carrier until either lateral contact bit is set.",
+      "notes": {
+        "05B4B7": "Move horizontally before testing terrain.",
+        "05B4C3": "Only the no-contact path copies coordinates.",
+        "05B4C7": "On contact schedule removal immediately.",
+        "05B4C9": "Transfer to the same damage service without a hold."
+      }
+    },
+    {
+      "at": "05B4CD",
+      "count": 7,
+      "m": 8,
+      "x": 8,
+      "role": "Synchronize both player coordinates during a free slam step.",
+      "notes": {
+        "05B4D1": "Write full player X.",
+        "05B4D6": "Write full player Y."
+      }
+    },
+    {
+      "at": "05B4DC",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Retire projectile mode four.",
+      "notes": {
+        "05B4DC": "Transfer to common projectile removal."
+      }
+    },
+    {
+      "at": "05B4E0",
+      "count": 8,
+      "m": 8,
+      "x": 8,
+      "role": "Choose repulsion direction from the sign of the magnet X low byte.",
+      "notes": {
+        "05B4E2": "The left half of the page uses a positive push.",
+        "05B4E6": "The right half uses minus one.",
+        "05B4EC": "Right-hand distance is $F0 minus player X low, modulo 256."
+      }
+    },
+    {
+      "at": "05B4F1",
+      "count": 16,
+      "m": 8,
+      "x": 8,
+      "role": "Select a distance band, then change only the low byte of player X.",
+      "notes": {
+        "05B4FA": "Left-hand distance is player X low minus $10, modulo 256.",
+        "05B4FE": "Unsigned distance at least 72 skips the push.",
+        "05B502": "Distances 50 through 71 use a four-count gate.",
+        "05B506": "Distances 30 through 49 use a two-count gate.",
+        "05B50F": "Distances below 30 always receive one pixel. The high byte is untouched."
+      }
+    },
+    {
+      "at": "05B513",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "Apply the middle band on even counter values.",
+      "notes": {
+        "05B518": "Push only when global bit zero is clear."
+      }
+    },
+    {
+      "at": "05B51B",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "Apply the far band on counter values divisible by four.",
+      "notes": {
+        "05B520": "Both low bits must clear to push."
+      }
+    }
+  ],
+  "fields": [
+    {
+      "base": "Byte body",
+      "offset": "+$01",
+      "size": 1,
+      "meaning": "Even byte offset in the six-entry primary table. Setup deliberately resets the mode written by the initializer.",
+      "refs": [
+        "3CC446",
+        "3CC4E6",
+        "3CC625"
+      ]
+    },
+    {
+      "base": "Byte body",
+      "offset": "+$02",
+      "size": 1,
+      "meaning": "Even byte offset in the setup or combat action table. While combat action zero runs, +$03 holds the next action.",
+      "refs": [
+        "3CC479",
+        "3CC4E4",
+        "3CC500",
+        "3CC553",
+        "3CC627"
+      ]
+    },
+    {
+      "base": "Byte body",
+      "offset": "+$03",
+      "size": 1,
+      "meaning": "Entry or combat substate. Selector tables use word offsets without multiplying this byte again.",
+      "refs": [
+        "3CC55A",
+        "3CC579",
+        "3CC5A0",
+        "3CC5AF",
+        "3CC5D6",
+        "3CC5EE"
+      ]
+    },
+    {
+      "base": "Byte body",
+      "offset": "+$05",
+      "size": 2,
+      "meaning": "Body integer X in pixels, initialized from camera X plus 192.",
+      "refs": [
+        "3CC52F"
+      ]
+    },
+    {
+      "base": "Byte body",
+      "offset": "+$08",
+      "size": 2,
+      "meaning": "Body integer Y initialized from camera Y minus 32. Floor checks start only after passing the vertical gate.",
+      "refs": [
+        "3CC538",
+        "3CC58E"
+      ]
+    },
+    {
+      "base": "Byte body",
+      "offset": "+$27",
+      "size": 1,
+      "meaning": "HP in the low seven bits, with bit 7 set on each fill increment.",
+      "refs": [
+        "3CC515",
+        "3CC60F",
+        "3CC61A"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$1FD9",
+      "size": 1,
+      "meaning": "The high nibble is the remembered Byte stage. The stage write merges bits by OR and preserves the low nibble.",
+      "refs": [
+        "3CC4A3",
+        "3CC4CB",
+        "3CC4CE"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$1FB2",
+      "size": 1,
+      "meaning": "Bit 3 gates the introduction independently of the admission stage nibble.",
+      "refs": [
+        "3CC5BF",
+        "3CC5D1"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$1F1F",
+      "size": 2,
+      "meaning": "Current boss direct-page address, stored as a little-endian word.",
+      "refs": [
+        "3CC54C"
+      ]
+    },
+    {
+      "base": "ROM data bank $06",
+      "offset": "$E3EC",
+      "size": 5,
+      "meaning": "Five-byte actor row for ID $47 at offset 70 times five. Assembly $AD, lookup index $CC, contact one, nominal HP 32 and receiver $1B.",
+      "refs": [
+        "3CC4D9"
+      ]
+    },
+    {
+      "base": "Byte body",
+      "offset": "+$0F",
+      "size": 1,
+      "meaning": "Current script flags. Bit 6 is a launch marker and bit 7 signals the terminal phase.",
+      "refs": [
+        "3CC6FE",
+        "3CC709",
+        "3CC759",
+        "3CC7ED",
+        "3CC849"
+      ]
+    },
+    {
+      "base": "Byte body",
+      "offset": "+$1A",
+      "size": 2,
+      "meaning": "Signed horizontal velocity expressed in 1/256 pixel per update. The high byte is $04 or $FC and the low byte is zero during the rush.",
+      "refs": [
+        "3CC744",
+        "3CC746"
+      ]
+    },
+    {
+      "base": "Byte body",
+      "offset": "+$28",
+      "size": 1,
+      "meaning": "Receiver temporarily replaced with one after a nonlethal hit. The saved row is restored by the common cooldown helper.",
+      "refs": [
+        "3CC4DD",
+        "3CC63A",
+        "3CC667"
+      ]
+    },
+    {
+      "base": "Byte body",
+      "offset": "+$36",
+      "size": 1,
+      "meaning": "Contact latch consumed by the moving rush. The ordinary contact pass writes it after the action, and the surviving-hit branch leaves it intact.",
+      "refs": [
+        "3CC64F",
+        "3CC657",
+        "3CC76C"
+      ]
+    },
+    {
+      "base": "Byte body",
+      "offset": "+$37",
+      "size": 1,
+      "meaning": "Receiver cooldown in accepted body updates. Set to 60 on the surviving-hit path.",
+      "refs": [
+        "3CC4EA",
+        "3CC63A",
+        "3CC663"
+      ]
+    },
+    {
+      "base": "Byte body",
+      "offset": "+$39",
+      "size": 1,
+      "meaning": "Reused phase timer. Counts include 60 facing, 60 wall impact, ten turning updates and 120 after a horizontal range miss.",
+      "refs": [
+        "3CC724",
+        "3CC791",
+        "3CC7C7",
+        "3CC803",
+        "3CC83C",
+        "3CC85F"
+      ]
+    },
+    {
+      "base": "Byte body",
+      "offset": "+$3D",
+      "size": 1,
+      "meaning": "Context-dependent launch latch, impact-control latch or defeat branch. The lethal check replaces the earlier attack value.",
+      "refs": [
+        "3CC6C4",
+        "3CC6C8",
+        "3CC704",
+        "3CC7A4",
+        "3CC7C2",
+        "3CC7F6",
+        "3CC856"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$1F54",
+      "size": 3,
+      "meaning": "Published primary mode, combat action and substate in that order. The magnet reads this triple on its own pass.",
+      "refs": [
+        "3CC692",
+        "3CC697",
+        "3CC69C"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$1F57",
+      "size": 1,
+      "meaning": "Saved receiver ID $1B, restored after the 60-update replacement interval.",
+      "refs": [
+        "3CC4DF",
+        "3CC63A"
+      ]
+    },
+    {
+      "base": "Byte body",
+      "offset": "+$3A",
+      "size": 1,
+      "meaning": "Result sequence offset. Both choices run phases zero, two, four, six, eight and ten.",
+      "refs": [
+        "3CC872",
+        "3CC877",
+        "3CC8B9",
+        "3CC8F2",
+        "3CC923",
+        "3CC93D",
+        "05A9C5",
+        "05A9FE"
+      ]
+    },
+    {
+      "base": "Byte body",
+      "offset": "+$3B",
+      "size": 2,
+      "meaning": "Retreat distance from the saved baseline, increased only on odd global counts.",
+      "refs": [
+        "05A9B7",
+        "05A9DF",
+        "05A9E1",
+        "05A9ED"
+      ]
+    },
+    {
+      "base": "Byte body",
+      "offset": "+$1C",
+      "size": 2,
+      "meaning": "Repurposed as the departure Y baseline.",
+      "refs": [
+        "05A9BB",
+        "05A9E4",
+        "05A9EA"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$1FD8",
+      "size": 1,
+      "meaning": "Bit 2 records that Byte was resolved. Bit 3 additionally records destruction.",
+      "refs": [
+        "3CC91E",
+        "3CC974"
+      ]
+    },
+    {
+      "base": "Projectile $1F",
+      "offset": "+$0B",
+      "size": 1,
+      "meaning": "Even subtype offset. Zero is magnet, two is lift and four is slam.",
+      "refs": [
+        "3CC9D3",
+        "3CC9B1",
+        "3CC9C3"
+      ]
+    },
+    {
+      "base": "Projectile $1F",
+      "offset": "+$38",
+      "size": 2,
+      "meaning": "Body direct page captured on allocation. The projectile code below uses the global triple for the magnet checks.",
+      "refs": [
+        "3CCA1F"
+      ]
+    },
+    {
+      "base": "Projectile $1F",
+      "offset": "+$01",
+      "size": 1,
+      "meaning": "Even projectile mode. Two is active, four removes the slot.",
+      "refs": [
+        "05B333",
+        "05B36A",
+        "05B391",
+        "05B411",
+        "05B46F",
+        "05B4B2",
+        "05B4C7"
+      ]
+    },
+    {
+      "base": "Projectile $1F",
+      "offset": "+$02",
+      "size": 1,
+      "meaning": "Secondary phase. Zero flies, two is magnet attachment and four is vertical hold.",
+      "refs": [
+        "05B414",
+        "05B42D",
+        "05B475",
+        "05B48D"
+      ]
+    },
+    {
+      "base": "Projectile $1F",
+      "offset": "+$20",
+      "size": 2,
+      "meaning": "Bounds pointer in data bank $06. $EE4B supplies the magnet record and $EE41 the larger carrier record.",
+      "refs": [
+        "05B37E",
+        "05B382",
+        "05B3AE",
+        "05B3F0"
+      ]
+    },
+    {
+      "base": "Projectile $1F",
+      "offset": "+$2B",
+      "size": 1,
+      "meaning": "Terrain contacts. The magnet and slam use mask $03. Lift adds bit 3.",
+      "refs": [
+        "05B425",
+        "05B485",
+        "05B4BF"
+      ]
+    },
+    {
+      "base": "Projectile $1F",
+      "offset": "+$3A",
+      "size": 2,
+      "meaning": "Attached magnet lifetime of 480. Vertical carry uses only the low byte for a 20-update hold.",
+      "refs": [
+        "05B431",
+        "05B435",
+        "05B447",
+        "05B491",
+        "05B4AC"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$09DD",
+      "size": 2,
+      "meaning": "Player X read at carrier setup and written by a traveling slam. Magnet repulsion uses only the low byte.",
+      "refs": [
+        "05B3B0",
+        "05B3F2",
+        "05B4D1",
+        "05B4EC",
+        "05B4F6",
+        "05B50F"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$09E0",
+      "size": 2,
+      "meaning": "Player Y is copied from both carriers while moving and from the vertical carrier during its hold.",
+      "refs": [
+        "05B3B5",
+        "05B3F7",
+        "05B499",
+        "05B4A4",
+        "05B4D6"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$09CC",
+      "size": 1,
+      "meaning": "Global counter used by departure motion and the two slower repulsion bands.",
+      "refs": [
+        "05A9CB",
+        "05B513",
+        "05B51B"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$0A03",
+      "size": 1,
+      "meaning": "Player contact byte. Either low bit suppresses the impulse.",
+      "refs": [
+        "05B45B"
+      ]
+    }
+  ],
+  "pointers": [
+    {
+      "at": "80FABD",
+      "width": 2,
+      "bank": "80",
+      "target": "80FC6A",
+      "use": "80DD24",
+      "meaning": "ID $47 indexes the word at $FA2F + $8E in the directory mirror."
+    },
+    {
+      "at": "80FC6B",
+      "width": 3,
+      "bank": "3C",
+      "target": "3CC444",
+      "use": "80FC6A",
+      "meaning": "Three-byte long-call target of the ID $47 bridge."
+    },
+    {
+      "at": "3CC44B",
+      "width": 2,
+      "bank": "3C",
+      "target": "3CC479",
+      "use": "3CC448",
+      "meaning": "Mode zero selects setup."
+    },
+    {
+      "at": "3CC44D",
+      "width": 2,
+      "bank": "3C",
+      "target": "3CC636",
+      "use": "3CC448",
+      "meaning": "Mode two selects combat."
+    },
+    {
+      "at": "3CC44F",
+      "width": 2,
+      "bank": "3C",
+      "target": "3CC86E",
+      "use": "3CC448",
+      "meaning": "Mode four selects a conclusion."
+    },
+    {
+      "at": "3CC451",
+      "width": 2,
+      "bank": "3C",
+      "target": "3CC457",
+      "use": "3CC448",
+      "meaning": "Mode six handles a countdown."
+    },
+    {
+      "at": "3CC453",
+      "width": 2,
+      "bank": "3C",
+      "target": "3CC463",
+      "use": "3CC448",
+      "meaning": "Mode eight forces action two."
+    },
+    {
+      "at": "3CC455",
+      "width": 2,
+      "bank": "3C",
+      "target": "3CC469",
+      "use": "3CC448",
+      "meaning": "Mode $0A checks the special-state result."
+    },
+    {
+      "at": "3CC47E",
+      "width": 2,
+      "bank": "3C",
+      "target": "3CC486",
+      "use": "3CC47B",
+      "meaning": "Admission."
+    },
+    {
+      "at": "3CC480",
+      "width": 2,
+      "bank": "3C",
+      "target": "3CC4F9",
+      "use": "3CC47B",
+      "meaning": "Resource delay."
+    },
+    {
+      "at": "3CC482",
+      "width": 2,
+      "bank": "3C",
+      "target": "3CC50F",
+      "use": "3CC47B",
+      "meaning": "Resource wait and body positioning."
+    },
+    {
+      "at": "3CC484",
+      "width": 2,
+      "bank": "3C",
+      "target": "3CC55A",
+      "use": "3CC47B",
+      "meaning": "Entry sequence."
+    },
+    {
+      "at": "3CC56B",
+      "width": 2,
+      "bank": "3C",
+      "target": "3CC577",
+      "use": "3CC55C",
+      "meaning": "Drop initialization."
+    },
+    {
+      "at": "3CC56D",
+      "width": 2,
+      "bank": "3C",
+      "target": "3CC582",
+      "use": "3CC55C",
+      "meaning": "Falling."
+    },
+    {
+      "at": "3CC56F",
+      "width": 2,
+      "bank": "3C",
+      "target": "3CC5A9",
+      "use": "3CC55C",
+      "meaning": "Landing."
+    },
+    {
+      "at": "3CC571",
+      "width": 2,
+      "bank": "3C",
+      "target": "3CC5B8",
+      "use": "3CC55C",
+      "meaning": "Introduction gate."
+    },
+    {
+      "at": "3CC573",
+      "width": 2,
+      "bank": "3C",
+      "target": "3CC5E7",
+      "use": "3CC55C",
+      "meaning": "Active dialogue."
+    },
+    {
+      "at": "3CC575",
+      "width": 2,
+      "bank": "3C",
+      "target": "3CC607",
+      "use": "3CC55C",
+      "meaning": "HP fill."
+    },
+    {
+      "at": "3CC492",
+      "width": 3,
+      "bank": "02",
+      "target": "02E27B",
+      "use": "3CC491",
+      "meaning": "Cleared-stage byte check."
+    },
+    {
+      "at": "3CC498",
+      "width": 3,
+      "bank": "02",
+      "target": "02E0FB",
+      "use": "3CC497",
+      "meaning": "Count eight nonzero weapon pairs."
+    },
+    {
+      "at": "3CC4B0",
+      "width": 3,
+      "bank": "04",
+      "target": "04BE35",
+      "use": "3CC4AF",
+      "meaning": "Random low-bit admission."
+    },
+    {
+      "at": "3CC4DA",
+      "width": 3,
+      "bank": "02",
+      "target": "02E15C",
+      "use": "3CC4D9",
+      "meaning": "Common enemy initialization."
+    },
+    {
+      "at": "3CC50C",
+      "width": 3,
+      "bank": "00",
+      "target": "00B1DC",
+      "use": "3CC50B",
+      "meaning": "Start the object service."
+    },
+    {
+      "at": "3CC6CB",
+      "width": 2,
+      "bank": "3C",
+      "target": "3CC6D3",
+      "use": "3CC640",
+      "meaning": "Action zero is the timed facing interval."
+    },
+    {
+      "at": "3CC6CD",
+      "width": 2,
+      "bank": "3C",
+      "target": "3CC6E2",
+      "use": "3CC640",
+      "meaning": "Action two throws a magnet."
+    },
+    {
+      "at": "3CC6CF",
+      "width": 2,
+      "bank": "3C",
+      "target": "3CC72D",
+      "use": "3CC640",
+      "meaning": "Action four is the rush."
+    },
+    {
+      "at": "3CC6D1",
+      "width": 2,
+      "bank": "3C",
+      "target": "3CC7DC",
+      "use": "3CC640",
+      "meaning": "Action six coordinates the two carriers."
+    },
+    {
+      "at": "3CC6E7",
+      "width": 2,
+      "bank": "3C",
+      "target": "3CC6ED",
+      "use": "3CC6E4",
+      "meaning": "Initialize the throw."
+    },
+    {
+      "at": "3CC6E9",
+      "width": 2,
+      "bank": "3C",
+      "target": "3CC6FA",
+      "use": "3CC6E4",
+      "meaning": "Check the one-time marker."
+    },
+    {
+      "at": "3CC6EB",
+      "width": 2,
+      "bank": "3C",
+      "target": "3CC718",
+      "use": "3CC6E4",
+      "meaning": "Finish recovery."
+    },
+    {
+      "at": "3CC732",
+      "width": 2,
+      "bank": "3C",
+      "target": "3CC738",
+      "use": "3CC72F",
+      "meaning": "Set signed speed."
+    },
+    {
+      "at": "3CC734",
+      "width": 2,
+      "bank": "3C",
+      "target": "3CC755",
+      "use": "3CC72F",
+      "meaning": "Wind up, then rush."
+    },
+    {
+      "at": "3CC736",
+      "width": 2,
+      "bank": "3C",
+      "target": "3CC7A0",
+      "use": "3CC72F",
+      "meaning": "Hold after wall contact."
+    },
+    {
+      "at": "3CC7E1",
+      "width": 2,
+      "bank": "3C",
+      "target": "3CC7E9",
+      "use": "3CC7DE",
+      "meaning": "Attempt the lift."
+    },
+    {
+      "at": "3CC7E3",
+      "width": 2,
+      "bank": "3C",
+      "target": "3CC80C",
+      "use": "3CC7DE",
+      "meaning": "Turn."
+    },
+    {
+      "at": "3CC7E5",
+      "width": 2,
+      "bank": "3C",
+      "target": "3CC819",
+      "use": "3CC7DE",
+      "meaning": "Retest X and Y."
+    },
+    {
+      "at": "3CC7E7",
+      "width": 2,
+      "bank": "3C",
+      "target": "3CC845",
+      "use": "3CC7DE",
+      "meaning": "Attempt the punch."
+    },
+    {
+      "at": "3CC644",
+      "width": 3,
+      "bank": "04",
+      "target": "04CB74",
+      "use": "3CC643",
+      "meaning": "Player weapon pass."
+    },
+    {
+      "at": "3CC652",
+      "width": 3,
+      "bank": "04",
+      "target": "04CB31",
+      "use": "3CC651",
+      "meaning": "Refresh contact only on the no-hit path."
+    },
+    {
+      "at": "3CC820",
+      "width": 3,
+      "bank": "02",
+      "target": "02DA99",
+      "use": "3CC81F",
+      "meaning": "Unsigned biased horizontal range test."
+    },
+    {
+      "at": "3CC828",
+      "width": 3,
+      "bank": "02",
+      "target": "02DAB8",
+      "use": "3CC827",
+      "meaning": "Independent vertical test."
+    },
+    {
+      "at": "3CC850",
+      "width": 3,
+      "bank": "04",
+      "target": "04CD6A",
+      "use": "3CC84F",
+      "meaning": "Player damage before horizontal carrier allocation."
+    },
+    {
+      "at": "3CC670",
+      "width": 2,
+      "bank": "3C",
+      "target": "3CC6AB",
+      "use": "3CC66F",
+      "meaning": "Determine the outcome before clearing the combat action."
+    },
+    {
+      "at": "3CC87C",
+      "width": 2,
+      "bank": "3C",
+      "target": "3CC894",
+      "use": "3CC879",
+      "meaning": "Begin the result sequence."
+    },
+    {
+      "at": "3CC87E",
+      "width": 2,
+      "bank": "3C",
+      "target": "3CC8BD",
+      "use": "3CC879",
+      "meaning": "Wait before dialogue $37."
+    },
+    {
+      "at": "3CC880",
+      "width": 2,
+      "bank": "3C",
+      "target": "3CC8EB",
+      "use": "3CC879",
+      "meaning": "Poll dialogue status."
+    },
+    {
+      "at": "3CC882",
+      "width": 2,
+      "bank": "3C",
+      "target": "3CC913",
+      "use": "3CC879",
+      "meaning": "Record destruction."
+    },
+    {
+      "at": "3CC884",
+      "width": 2,
+      "bank": "3C",
+      "target": "3CC92B",
+      "use": "3CC879",
+      "meaning": "Wait for effect completion."
+    },
+    {
+      "at": "3CC886",
+      "width": 2,
+      "bank": "3C",
+      "target": "3CC944",
+      "use": "3CC879",
+      "meaning": "Release the room."
+    },
+    {
+      "at": "3CC888",
+      "width": 2,
+      "bank": "3C",
+      "target": "3CC894",
+      "use": "3CC874",
+      "meaning": "Begin the result sequence."
+    },
+    {
+      "at": "3CC88A",
+      "width": 2,
+      "bank": "3C",
+      "target": "3CC8D3",
+      "use": "3CC874",
+      "meaning": "Wait before dialogue $36."
+    },
+    {
+      "at": "3CC88C",
+      "width": 2,
+      "bank": "3C",
+      "target": "3CC8EB",
+      "use": "3CC874",
+      "meaning": "Poll dialogue status."
+    },
+    {
+      "at": "3CC88E",
+      "width": 2,
+      "bank": "3C",
+      "target": "3CC972",
+      "use": "3CC874",
+      "meaning": "Record retreat."
+    },
+    {
+      "at": "3CC890",
+      "width": 2,
+      "bank": "3C",
+      "target": "3CC97B",
+      "use": "3CC874",
+      "meaning": "Alternate above and below departure Y."
+    },
+    {
+      "at": "3CC892",
+      "width": 2,
+      "bank": "3C",
+      "target": "3CC944",
+      "use": "3CC874",
+      "meaning": "Release the room."
+    },
+    {
+      "at": "3CC978",
+      "width": 3,
+      "bank": "05",
+      "target": "05A9B2",
+      "use": "3CC977",
+      "meaning": "Initialize departure from the current Y."
+    },
+    {
+      "at": "3CC97C",
+      "width": 3,
+      "bank": "05",
+      "target": "05A9CB",
+      "use": "3CC97B",
+      "meaning": "Advance departure using the global counter."
+    },
+    {
+      "at": "3CC707",
+      "width": 2,
+      "bank": "3C",
+      "target": "3CC9C8",
+      "use": "3CC706",
+      "meaning": "Request a magnet."
+    },
+    {
+      "at": "3CC76A",
+      "width": 2,
+      "bank": "3C",
+      "target": "3CC97F",
+      "use": "3CC769",
+      "meaning": "Time the moving-rush effect."
+    },
+    {
+      "at": "3CC7F4",
+      "width": 2,
+      "bank": "3C",
+      "target": "3CC9A4",
+      "use": "3CC7F3",
+      "meaning": "Request a vertical carrier."
+    },
+    {
+      "at": "3CC854",
+      "width": 2,
+      "bank": "3C",
+      "target": "3CC9B6",
+      "use": "3CC853",
+      "meaning": "Request a horizontal carrier."
+    },
+    {
+      "at": "3CC9AD",
+      "width": 2,
+      "bank": "3C",
+      "target": "3CC9D9",
+      "use": "3CC9AC",
+      "meaning": "Initialize lift."
+    },
+    {
+      "at": "3CC9BF",
+      "width": 2,
+      "bank": "3C",
+      "target": "3CC9D9",
+      "use": "3CC9BE",
+      "meaning": "Initialize slam."
+    },
+    {
+      "at": "3CC9D1",
+      "width": 2,
+      "bank": "3C",
+      "target": "3CC9D9",
+      "use": "3CC9D0",
+      "meaning": "Initialize magnet."
+    },
+    {
+      "at": "3CC9A7",
+      "width": 3,
+      "bank": "02",
+      "target": "02D8DE",
+      "use": "3CC9A6",
+      "meaning": "Probe the projectile pool. The callers use Z as the free-slot signal."
+    },
+    {
+      "at": "80F916",
+      "width": 2,
+      "bank": "80",
+      "target": "80F9D4",
+      "use": "80DCBD",
+      "meaning": "Projectile $1F selects this bridge."
+    },
+    {
+      "at": "80F9D5",
+      "width": 3,
+      "bank": "05",
+      "target": "05B333",
+      "use": "80F9D4",
+      "meaning": "Magnet, vertical carrier and horizontal carrier share one handler."
+    },
+    {
+      "at": "05B338",
+      "width": 2,
+      "bank": "05",
+      "target": "05B35D",
+      "use": "05B335",
+      "meaning": "Initialize by subtype."
+    },
+    {
+      "at": "05B33A",
+      "width": 2,
+      "bank": "05",
+      "target": "05B3FF",
+      "use": "05B335",
+      "meaning": "Update by subtype."
+    },
+    {
+      "at": "05B33C",
+      "width": 2,
+      "bank": "05",
+      "target": "05B4DC",
+      "use": "05B335",
+      "meaning": "Remove the projectile."
+    },
+    {
+      "at": "05B33E",
+      "width": 2,
+      "bank": "05",
+      "target": "05B344",
+      "use": "05B335",
+      "meaning": "Check special status or remaining delay."
+    },
+    {
+      "at": "05B340",
+      "width": 2,
+      "bank": "05",
+      "target": "05B350",
+      "use": "05B335",
+      "meaning": "Force secondary phase two."
+    },
+    {
+      "at": "05B342",
+      "width": 2,
+      "bank": "05",
+      "target": "05B356",
+      "use": "05B335",
+      "meaning": "Transfer to the shared special-mode service."
+    },
+    {
+      "at": "05B362",
+      "width": 2,
+      "bank": "05",
+      "target": "05B368",
+      "use": "05B35F",
+      "meaning": "Launch a magnet."
+    },
+    {
+      "at": "05B364",
+      "width": 2,
+      "bank": "05",
+      "target": "05B38A",
+      "use": "05B35F",
+      "meaning": "Start vertical carry."
+    },
+    {
+      "at": "05B366",
+      "width": 2,
+      "bank": "05",
+      "target": "05B3C1",
+      "use": "05B35F",
+      "meaning": "Start horizontal carry."
+    },
+    {
+      "at": "05B404",
+      "width": 2,
+      "bank": "05",
+      "target": "05B40A",
+      "use": "05B401",
+      "meaning": "Magnet owner check and movement."
+    },
+    {
+      "at": "05B406",
+      "width": 2,
+      "bank": "05",
+      "target": "05B475",
+      "use": "05B401",
+      "meaning": "Vertical carry and hold."
+    },
+    {
+      "at": "05B408",
+      "width": 2,
+      "bank": "05",
+      "target": "05B4B5",
+      "use": "05B401",
+      "meaning": "Horizontal carry."
+    },
+    {
+      "at": "05B419",
+      "width": 2,
+      "bank": "05",
+      "target": "05B41D",
+      "use": "05B416",
+      "meaning": "Fly until lateral contact."
+    },
+    {
+      "at": "05B41B",
+      "width": 2,
+      "bank": "05",
+      "target": "05B445",
+      "use": "05B416",
+      "meaning": "Count down and apply repulsion."
+    },
+    {
+      "at": "05B41E",
+      "width": 3,
+      "bank": "02",
+      "target": "02D7F3",
+      "use": "05B41D",
+      "meaning": "Advance horizontally."
+    },
+    {
+      "at": "05B422",
+      "width": 3,
+      "bank": "04",
+      "target": "04C0F7",
+      "use": "05B421",
+      "meaning": "Resolve terrain and populate +$2B."
+    },
+    {
+      "at": "05B47E",
+      "width": 3,
+      "bank": "02",
+      "target": "02D6F8",
+      "use": "05B47D",
+      "meaning": "Advance with vertical acceleration."
+    },
+    {
+      "at": "05B494",
+      "width": 3,
+      "bank": "04",
+      "target": "04CD6A",
+      "use": "05B493",
+      "meaning": "Apply lift impact."
+    },
+    {
+      "at": "05B4CA",
+      "width": 3,
+      "bank": "04",
+      "target": "04CD6A",
+      "use": "05B4C9",
+      "meaning": "Apply slam impact."
+    },
+    {
+      "at": "05B4DD",
+      "width": 3,
+      "bank": "02",
+      "target": "02D933",
+      "use": "05B4DC",
+      "meaning": "Release a projectile."
+    },
+    {
+      "at": "05B463",
+      "width": 2,
+      "bank": "05",
+      "target": "05B4E0",
+      "use": "05B462",
+      "meaning": "Calculate the magnet impulse."
+    }
+  ],
+  "gaps": [
+    "Static review of the local USA revision. The eight placements do not prove that admission succeeds in a particular playthrough. The bank-$80 directory is the mirror of the low program-bank code and the ordinary absolute data loads assume DBR $06.",
+    "PoliceOfficer.Enter derives retry from an existing session encounter. Native code checks the separate $1FB2 bit 3 after admission. PoliceOfficer also precomputes a floor from tile samples, while the original tests the terrain during descent. Retry flag histories and room-specific contacts require captures.",
+    "ByteControl.Advance merges horizontal and vertical misses into AimRush. ByteRoomTests explicitly expects a 120-update delay at dx = 0 and dy = 64. The ROM branches directly to RTS there. A useful comparison holds X at zero separation and changes Y from 64 to 63 on the next update. Native action six can then enter punch phase six. The controller is still counting down.",
+    "ByteControl faces right only for target.X > X. The native facing helper treats equal integer X as right. ByteOfficer.UpdateEncounter tests player contact before scanning weapons, while this ROM handler checks weapons first and can skip refreshing +$36 on a surviving hit. Timing of simultaneous hits was not measured.",
+    "ByteControl measures retreat from the floor using a local timer and a Y threshold of -64. The ROM uses the entry Y, the global $09CC counter and an unsigned comparison of Y plus 48 against camera Y. The arrival phase of the counter and the reused step countdown matter for room release. No frame trace was run.",
+    "ByteAttack.UpdateMagnet clamps at room X values 8 and 248. The ROM uses resolved terrain and a page-relative low-byte calculation. Player side contacts, magnet placement and alignment to $09CC need an in-room trace. The shown magnet code tests the global owner status, whereas the port also validates a live owner reference.",
+    "ByteAttack.UpdateCarrier uses a single tile probe and explicit capture ownership. The vertical hold in this controller only decrements the timer, while native code rewrites player Y on each hold call. Actual final positions depend on collision resolution, damage and player update order. No capture, slot exhaustion or release timing was replayed."
+  ]
+}

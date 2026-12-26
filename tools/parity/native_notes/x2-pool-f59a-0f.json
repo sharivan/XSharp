@@ -1,0 +1,695 @@
+{
+  "id": "x2-pool-f59a-0f",
+  "game": "X2",
+  "title": "Stage 03 paired overlap gates and three-step map changes",
+  "summary": "X2 USA SHA-1 637079014421563283CDED6AEAA0604597B2E33C. The only two type zero ID $0F rows are Bubble Crab stage events 113 and 125. This controller uses two distinct player overlap rectangles. The first hit schedules three operations at Y 1400, 1384 and 1368. Only a subsequent overlap with the second rectangle schedules the reverse order with a different map command. No separation edge or timeout is required. With successful overlap on visit zero, the earliest first series is visits 2, 10 and 18. A second hit on visit 19 gives visits 21, 29 and 37 for the return series and visit 38 for release. Counts are controller visits, independent of frame pacing. The two map records are indexed by stage and selector in bank $04.",
+  "sources": [
+    "docs/bosses/X2.md",
+    "docs/parity/native-code/x2/x2-gator-scroll.md",
+    "docs/parity/native-code/x2/x2-service-08d865.md",
+    "docs/parity/native-code/x2/x2-actor-installer.md",
+    "docs/parity/native-code/x2/x2-dynamic-trigger.md",
+    "docs/parity/native-code/x2/x2-proximity.md",
+    "XSharp.LevelSandbox/Assets/Levels/X2/03.xlevel"
+  ],
+  "blocks": [
+    {
+      "at": "80CFA1",
+      "count": 16,
+      "m": 8,
+      "x": 8,
+      "role": "Scan sixteen type zero slots.",
+      "notes": {
+        "80CFA6": "Set direct page to the selected slot.",
+        "80CFA7": "Normalize A and indexes to eight bits.",
+        "80CFAB": "Skip inactive entries.",
+        "80CFAD": "Call the snapshot and dispatch path.",
+        "80CFB3": "Nonzero $1F28 diverts to the alternate stride path.",
+        "80CFB8": "Advance by $30 bytes.",
+        "80CFBE": "Repeat below the exclusive boundary $1818."
+      }
+    },
+    {
+      "at": "80CFC3",
+      "count": 9,
+      "m": 8,
+      "x": 8,
+      "role": "Scan type zero in the alternate pass.",
+      "notes": {
+        "80CFCD": "Skip an inactive slot.",
+        "80CFCF": "Positive entries take the status-only path.",
+        "80CFD1": "A negative active byte dispatches at $CFFB without taking a new snapshot."
+      }
+    },
+    {
+      "at": "80CFDE",
+      "count": 9,
+      "m": 8,
+      "x": 8,
+      "role": "Select the next iteration on the alternate pass.",
+      "notes": {
+        "80CFE1": "When the mode clears, return to the ordinary loop test.",
+        "80CFEC": "Otherwise repeat the alternate scan below $1818."
+      }
+    },
+    {
+      "at": "80CFF1",
+      "count": 12,
+      "m": 8,
+      "x": 8,
+      "role": "Save previous coordinates and dispatch type 0.",
+      "notes": {
+        "80CFF5": "Save integer X.",
+        "80CFF9": "Save integer Y.",
+        "80CFFF": "Clear bit seven of +$0E.",
+        "80D001": "Read ID at +$0A and double it as a byte index.",
+        "80D005": "Jump through a word in the program bank. The $80 mirror is used here."
+      }
+    },
+    {
+      "at": "80F617",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Family table $F59A, ID $0F bridge.",
+      "notes": {
+        "80F617": "Long call into bank $2A.",
+        "80F61B": "Return to the scanner via its original near call."
+      }
+    },
+    {
+      "at": "2AEECD",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Select the scenery lifecycle.",
+      "notes": {
+        "2AEECF": "+$01 is already a byte offset into three bank $2A words."
+      }
+    },
+    {
+      "at": "2AEED8",
+      "count": 6,
+      "m": 8,
+      "x": 8,
+      "role": "Set up and fall through to the first overlap test.",
+      "notes": {
+        "2AEEDA": "Select lifecycle two.",
+        "2AEEE1": "Install the first rectangle reference as a word."
+      }
+    },
+    {
+      "at": "2AEEE5",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Select a phase.",
+      "notes": {
+        "2AEEE7": "+$02 selects wait, descending index order, second wait or ascending index order."
+      }
+    },
+    {
+      "at": "2AEEF2",
+      "count": 12,
+      "m": 8,
+      "x": 8,
+      "role": "Wait for the first player overlap.",
+      "notes": {
+        "2AEEF4": "Supply the player slot in 16-bit X.",
+        "2AEEF7": "Test the rectangle via the shared overlap service.",
+        "2AEEFD": "Clear carry returns without changing the phase.",
+        "2AEF01": "Advance to phase two.",
+        "2AEF08": "Replace the rectangle immediately for the later test."
+      }
+    },
+    {
+      "at": "2AEF0D",
+      "count": 8,
+      "m": 8,
+      "x": 8,
+      "role": "Arm the first pass once.",
+      "notes": {
+        "2AEF0F": "Nonzero +$03 skips the initial seed.",
+        "2AEF11": "Latch this phase.",
+        "2AEF15": "Seed three, decremented before each use.",
+        "2AEF19": "Start with a one-visit delay."
+      }
+    },
+    {
+      "at": "2AEF1C",
+      "count": 27,
+      "m": 8,
+      "x": 8,
+      "role": "Submit three requests in descending index order.",
+      "notes": {
+        "2AEF1E": "Wait while +$26 is nonzero after decrement.",
+        "2AEF20": "Decrement the index to 2, 1, then 0.",
+        "2AEF22": "Only the last request changes the phase.",
+        "2AEF26": "Select the second wait before issuing the last request.",
+        "2AEF28": "Rearm the latch.",
+        "2AEF2C": "Reload eight even on the final request.",
+        "2AEF30": "Issue the common notification before writing coordinates.",
+        "2AEF38": "Use integer X unchanged.",
+        "2AEF3D": "Load the offset at a one-byte stride.",
+        "2AEF40": "Discard the neighboring byte.",
+        "2AEF48": "Sign-extend a negative low byte.",
+        "2AEF4E": "Submit integer Y plus the signed offset.",
+        "2AEF54": "Call the shared writer with selector nine."
+      }
+    },
+    {
+      "at": "2AEF5B",
+      "count": 8,
+      "m": 8,
+      "x": 8,
+      "role": "Wait for the second player overlap.",
+      "notes": {
+        "2AEF60": "The same service now sees the second rectangle.",
+        "2AEF66": "A miss returns in phase four.",
+        "2AEF6A": "A hit selects phase six without executing its seed yet."
+      }
+    },
+    {
+      "at": "2AEF6D",
+      "count": 8,
+      "m": 8,
+      "x": 8,
+      "role": "Arm the return pass once.",
+      "notes": {
+        "2AEF6F": "Repeated visits go straight to the timer.",
+        "2AEF75": "Seed $FF so increment wraps to zero on the first request.",
+        "2AEF79": "Again delay one visit."
+      }
+    },
+    {
+      "at": "2AEF7C",
+      "count": 28,
+      "m": 8,
+      "x": 8,
+      "role": "Submit the matching three requests in ascending index order.",
+      "notes": {
+        "2AEF7E": "Wait until the decremented timer is zero.",
+        "2AEF80": "Advance index to 0, 1, then 2.",
+        "2AEF86": "Only index two requests release.",
+        "2AEF8A": "Select lifecycle four but still issue the final write.",
+        "2AEF8E": "Reload eight.",
+        "2AEF92": "Use the same notification for each request.",
+        "2AEF9A": "Submit the same integer X.",
+        "2AEF9F": "Read the same offset table.",
+        "2AEFAA": "Sign-extend the low byte.",
+        "2AEFB0": "Store integer Y plus the offset.",
+        "2AEFB6": "Call the shared writer with selector ten."
+      }
+    },
+    {
+      "at": "2AEFBD",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Release on the visit following the last request.",
+      "notes": {
+        "2AEFBD": "Enter the slot-only release, skipping the linked-event reset at $00:DB4B."
+      }
+    },
+    {
+      "at": "00DB5C",
+      "count": 6,
+      "m": 8,
+      "x": 8,
+      "role": "Clear this slot without releasing the event marker.",
+      "notes": {
+        "00DB5E": "Clear activity and lifecycle together.",
+        "00DB60": "Clear phase and latch together.",
+        "00DB62": "Clear status bytes. No +$0C dereference occurs here."
+      }
+    },
+    {
+      "at": "2AA811",
+      "count": 32,
+      "m": 8,
+      "x": 8,
+      "role": "Resolve the stage-relative command under bank $04.",
+      "notes": {
+        "2AA812": "Reduce the selector to a byte, then double it for a word offset.",
+        "2AA81F": "Set the data bank to four.",
+        "2AA823": "Reset direct page to zero for scratch fields.",
+        "2AA826": "Read the stage number.",
+        "2AA82F": "Add the stage offset to twice the selector.",
+        "2AA833": "Load the command pointer at that combined offset.",
+        "2AA836": "Store the command pointer in scratch, distinct from the actor rectangle.",
+        "2AA849": "A nonempty header enters the command parser."
+      }
+    },
+    {
+      "at": "2AA84E",
+      "count": 51,
+      "m": 16,
+      "x": 16,
+      "role": "Parse the command header and coordinate fields.",
+      "notes": {
+        "2AA84F": "Both reviewed headers have low bit one. Keep the initial map selection.",
+        "2AA862": "Begin at command offset one.",
+        "2AA875": "Mask out the upper flag of the run byte.",
+        "2AA878": "Zero ends this command.",
+        "2AA87A": "Shift to derive a count and a stride choice.",
+        "2AA87B": "Both $82 records retain a word stride of $20 in +$08.",
+        "2AA888": "Store the resulting count of one.",
+        "2AA896": "Add the signed horizontal adjustment to caller X.",
+        "2AA89F": "Add the signed vertical adjustment to caller Y.",
+        "2AA8A8": "Resolve the payload relative to the command base.",
+        "2AA8B3": "The two records use the first coordinate mapping path."
+      }
+    },
+    {
+      "at": "2AA8EB",
+      "count": 3,
+      "m": 16,
+      "x": 16,
+      "role": "Restore the caller context.",
+      "notes": {
+        "2AA8EB": "Restore the original DBR.",
+        "2AA8EC": "Restore the actor direct page.",
+        "2AA8ED": "Restore the incoming widths before the long return."
+      }
+    },
+    {
+      "at": "008036",
+      "count": 4,
+      "m": 16,
+      "x": 16,
+      "role": "Establish the ordinary data bank.",
+      "notes": {
+        "008036": "The reset loop arrives with word A and indexes before setting byte widths.",
+        "00803B": "Pull $06 as DBR. The controller inherits the ordinary data-bank convention."
+      }
+    },
+    {
+      "at": "80CFD6",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Alternate positive-slot path.",
+      "notes": {
+        "80CFD8": "Only a negative status byte invokes the helper.",
+        "80CFDA": "Bypass the ID controller entirely."
+      }
+    },
+    {
+      "at": "2AA8BD",
+      "count": 22,
+      "m": 16,
+      "x": 16,
+      "role": "Commit one map word for each of these two commands.",
+      "notes": {
+        "2AA8BF": "Combine the mapped offset and map base.",
+        "2AA8C2": "Read one payload word.",
+        "2AA8C4": "Commit the map word to the bank $7E buffer.",
+        "2AA8CB": "Advance the payload pointer twice.",
+        "2AA8D6": "Advance the selected axis by sixteen.",
+        "2AA8DE": "The reviewed commands each consume one iteration.",
+        "2AA8E8": "Return to the run header and read the zero terminator."
+      }
+    }
+  ],
+  "fields": [
+    {
+      "base": "ROM bank $04",
+      "offset": "$DE2A",
+      "size": 2,
+      "meaning": "The fourth stage word is $0060. Add twice the selector and use the result as a byte index from $DE24 to read a bank $04 pointer.",
+      "refs": [
+        "2AA82F",
+        "2AA833"
+      ]
+    },
+    {
+      "base": "ROM bank $04",
+      "offset": "$E2E1 and $E2EA",
+      "size": 9,
+      "meaning": "Each command has header one, a single $82 run, zero X and Y adjustments, a relative payload word and a zero terminator. Relative offsets $36 and $2F resolve to $04:E317 and $04:E319 respectively.",
+      "refs": [
+        "2AA847",
+        "2AA873",
+        "2AA896",
+        "2AA89F",
+        "2AA8A8"
+      ]
+    },
+    {
+      "base": "WRAM map buffer",
+      "offset": "$7E2800 + X",
+      "size": 2,
+      "meaning": "The selected foreground command commits one word at the mapped coordinate. Both operations use the same three world positions in opposite orders.",
+      "refs": [
+        "2AA8B3",
+        "2AA8C2",
+        "2AA8C4"
+      ]
+    },
+    {
+      "base": "Scenery slot at $1518 + n * $30",
+      "offset": "+$01",
+      "size": 1,
+      "meaning": "Lifecycle offset zero initializes, two runs, four releases. A transition to four still completes the sixth request.",
+      "refs": [
+        "2AEECD",
+        "2AEEDA",
+        "2AEF8A"
+      ]
+    },
+    {
+      "base": "Scenery slot at $1518 + n * $30",
+      "offset": "+$02",
+      "size": 1,
+      "meaning": "Byte offset into four words. Zero tests rectangle A, two requests selector nine, four tests rectangle B, six requests selector ten.",
+      "refs": [
+        "2AEEE5",
+        "2AEF01",
+        "2AEF26",
+        "2AEF6A"
+      ]
+    },
+    {
+      "base": "Scenery slot at $1518 + n * $30",
+      "offset": "+$03",
+      "size": 1,
+      "meaning": "One-time latch. Cleared when the third request advances to the second wait. Never tests a leave-and-reenter edge.",
+      "refs": [
+        "2AEF0D",
+        "2AEF11",
+        "2AEF28",
+        "2AEF71"
+      ]
+    },
+    {
+      "base": "Scenery slot at $1518 + n * $30",
+      "offset": "+$05",
+      "size": 2,
+      "meaning": "Integer anchor X. Both passes submit the same X. The overlap service applies the horizontal center offset separately.",
+      "refs": [
+        "80CFF3",
+        "2AEF36",
+        "2AEF98"
+      ]
+    },
+    {
+      "base": "Scenery slot at $1518 + n * $30",
+      "offset": "+$08",
+      "size": 2,
+      "meaning": "Integer anchor Y. The request selector and step index choose an operation and a signed distance from this anchor.",
+      "refs": [
+        "80CFF7",
+        "2AEF4C",
+        "2AEFAE"
+      ]
+    },
+    {
+      "base": "Scenery slot at $1518 + n * $30",
+      "offset": "+$0A",
+      "size": 1,
+      "meaning": "Unscaled type zero ID $0F selects word $F5B8. The bank $80 wrapper is at $F617.",
+      "refs": [
+        "80D001",
+        "80D005"
+      ]
+    },
+    {
+      "base": "Scenery slot at $1518 + n * $30",
+      "offset": "+$20",
+      "size": 2,
+      "meaning": "Data bank rectangle offset. Initially $E68B, switched to $E68F on first overlap before the first request. Two word values stored directly into this slot.",
+      "refs": [
+        "2AEEE1",
+        "2AEF08",
+        "2AEEF7",
+        "2AEF60"
+      ]
+    },
+    {
+      "base": "Scenery slot at $1518 + n * $30",
+      "offset": "+$26",
+      "size": 1,
+      "meaning": "Delay in controller visits. After a successful overlap the next visit seeds one. Requests follow at visits two, ten and eighteen relative to that overlap.",
+      "refs": [
+        "2AEF19",
+        "2AEF1C",
+        "2AEF2C",
+        "2AEF79",
+        "2AEF7C",
+        "2AEF8E"
+      ]
+    },
+    {
+      "base": "Scenery slot at $1518 + n * $30",
+      "offset": "+$27",
+      "size": 1,
+      "meaning": "Index sequence 2, 1, 0 then 0, 1, 2. The second sequence wraps $FF through zero before its first read.",
+      "refs": [
+        "2AEF15",
+        "2AEF20",
+        "2AEF3B",
+        "2AEF75",
+        "2AEF80",
+        "2AEF9D"
+      ]
+    },
+    {
+      "base": "ROM data bank $06",
+      "offset": "$E68B",
+      "size": 4,
+      "meaning": "Signed center offset (-16,0) with half extents (8,20). Horizontal offset changes sign when +$11 bit six is set.",
+      "refs": [
+        "2AEEDE",
+        "2AEEF7"
+      ]
+    },
+    {
+      "base": "ROM data bank $06",
+      "offset": "$E68F",
+      "size": 4,
+      "meaning": "Signed center offset (+80,0) with the same extents. Nonmirrored center moves 96 pixels to the right of the first center.",
+      "refs": [
+        "2AEF05",
+        "2AEF60"
+      ]
+    },
+    {
+      "base": "ROM data bank $06",
+      "offset": "$E693",
+      "size": 3,
+      "meaning": "Three signed bytes -16, zero and +16. Word reads are masked to the low byte. Selector nine visits Y 1400, 1384, 1368. Selector ten reverses that order.",
+      "refs": [
+        "2AEF3D",
+        "2AEF40",
+        "2AEF9F",
+        "2AEFA2"
+      ]
+    },
+    {
+      "base": "Low memory",
+      "offset": "$002C",
+      "size": 4,
+      "meaning": "Word pair of X and Y for the stage writer. The player overlap result gates each three-request pass independently.",
+      "refs": [
+        "2AEF38",
+        "2AEF4E",
+        "2AEF9A",
+        "2AEFB0"
+      ]
+    },
+    {
+      "base": "Bank $29 stage $03 event stream",
+      "offset": "$E150 and $E1A8",
+      "size": 7,
+      "meaning": "Two distinct seven-byte type zero records. Indices 113 and 125 both have ID $0F, parameter zero and Y 1384. Their low thirteen X bits give 2984 and 3224, with bit fifteen ending each group.",
+      "refs": [
+        "80D001",
+        "2AEF36",
+        "2AEF4C"
+      ]
+    }
+  ],
+  "pointers": [
+    {
+      "at": "80F5B8",
+      "target": "80F617",
+      "use": "80D005",
+      "bank": "80",
+      "width": 2,
+      "meaning": "Program-bank word at $F59A plus twice ID $0F. Dispatch at $80D005 uses the $80 mirror."
+    },
+    {
+      "at": "2AEED2",
+      "target": "2AEED8",
+      "use": "2AEECF",
+      "bank": "2A",
+      "width": 2,
+      "meaning": "Byte offset $00. Set up and fall through to the first overlap test."
+    },
+    {
+      "at": "2AEED4",
+      "target": "2AEEE5",
+      "use": "2AEECF",
+      "bank": "2A",
+      "width": 2,
+      "meaning": "Byte offset $02. Select a phase."
+    },
+    {
+      "at": "2AEED6",
+      "target": "2AEFBD",
+      "use": "2AEECF",
+      "bank": "2A",
+      "width": 2,
+      "meaning": "Byte offset $04. Release on the visit following the last request."
+    },
+    {
+      "at": "2AEEEA",
+      "target": "2AEEF2",
+      "use": "2AEEE7",
+      "bank": "2A",
+      "width": 2,
+      "meaning": "Byte offset $00. Wait for the first player overlap."
+    },
+    {
+      "at": "2AEEEC",
+      "target": "2AEF0D",
+      "use": "2AEEE7",
+      "bank": "2A",
+      "width": 2,
+      "meaning": "Byte offset $02. Arm the first pass once."
+    },
+    {
+      "at": "2AEEEE",
+      "target": "2AEF5B",
+      "use": "2AEEE7",
+      "bank": "2A",
+      "width": 2,
+      "meaning": "Byte offset $04. Wait for the second player overlap."
+    },
+    {
+      "at": "2AEEF0",
+      "target": "2AEF6D",
+      "use": "2AEEE7",
+      "bank": "2A",
+      "width": 2,
+      "meaning": "Byte offset $06. Arm the return pass once."
+    },
+    {
+      "at": "2AEEDF",
+      "target": "06E68B",
+      "use": "2AEEDE",
+      "bank": "06",
+      "width": 2,
+      "meaning": "Immediate word used as the first rectangle pointer under DBR $06."
+    },
+    {
+      "at": "2AEF06",
+      "target": "06E68F",
+      "use": "2AEF05",
+      "bank": "06",
+      "width": 2,
+      "meaning": "Immediate word used as the second rectangle pointer under DBR $06."
+    },
+    {
+      "at": "2AEF3E",
+      "target": "06E693",
+      "use": "2AEF3D",
+      "bank": "06",
+      "width": 2,
+      "meaning": "Indexed absolute base of the signed Y displacements, descending index order."
+    },
+    {
+      "at": "2AEFA0",
+      "target": "06E693",
+      "use": "2AEF9F",
+      "bank": "06",
+      "width": 2,
+      "meaning": "Same base, ascending index order."
+    },
+    {
+      "at": "04DE96",
+      "target": "04E2E1",
+      "use": "2AA833",
+      "bank": "04",
+      "width": 2,
+      "meaning": "Stage $03 offset $60 plus selector nine doubled at directory base $DE24."
+    },
+    {
+      "at": "04DE98",
+      "target": "04E2EA",
+      "use": "2AA833",
+      "bank": "04",
+      "width": 2,
+      "meaning": "Stage $03 offset $60 plus selector ten doubled at directory base $DE24."
+    },
+    {
+      "at": "80CFAE",
+      "target": "80CFF1",
+      "use": "80CFAD",
+      "bank": "80",
+      "width": 2,
+      "meaning": "Save previous coordinates and dispatch type 0."
+    },
+    {
+      "at": "80CFD2",
+      "target": "80CFFB",
+      "use": "80CFD1",
+      "bank": "80",
+      "width": 2,
+      "meaning": "Shared helper."
+    },
+    {
+      "at": "80F618",
+      "target": "2AEECD",
+      "use": "80F617",
+      "bank": "2A",
+      "width": 3,
+      "meaning": "Select the scenery lifecycle."
+    },
+    {
+      "at": "2AEF55",
+      "target": "2AA811",
+      "use": "2AEF54",
+      "bank": "2A",
+      "width": 3,
+      "meaning": "Resolve the stage-relative command under bank $04."
+    },
+    {
+      "at": "2AEFB7",
+      "target": "2AA811",
+      "use": "2AEFB6",
+      "bank": "2A",
+      "width": 3,
+      "meaning": "Resolve the stage-relative command under bank $04."
+    },
+    {
+      "at": "2AEFBE",
+      "target": "00DB5C",
+      "use": "2AEFBD",
+      "bank": "00",
+      "width": 3,
+      "meaning": "Clear this slot without releasing the event marker."
+    },
+    {
+      "at": "2AA84C",
+      "target": "2AA8EB",
+      "use": "2AA84B",
+      "bank": "2A",
+      "width": 2,
+      "meaning": "Restore the caller context."
+    },
+    {
+      "at": "2AA8E9",
+      "target": "2AA867",
+      "use": "2AA8E8",
+      "bank": "2A",
+      "width": 2,
+      "meaning": "Shared helper."
+    }
+  ],
+  "gaps": [
+    "Static review only. The placement tuples agree with the packaged level. Admission, player pose, mirror state, crossing order and simultaneous activation were not measured. The second rectangle can remain unoccupied indefinitely on these paths.",
+    "The centered case assumes +$11 bit six is clear, yielding first and second X centers 2968 and 3064 for event 113, or 3208 and 3304 for event 125. Check both facing values and exact contact limits against the player descriptor. The rectangle offsets and signed request deltas use ordinary DBR $06.",
+    "The command decoder is covered through its structure and coordinates. Final terrain, screen refresh, event rearming and any canonical object name remain unverified. No spawned child or per-request allocation test occurs at either call site."
+  ]
+}

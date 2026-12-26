@@ -1,0 +1,1971 @@
+{
+  "id": "x1-actor-5d",
+  "game": "X1",
+  "title": "Rangda Bangda room dispatch, component synchronization and defeat",
+  "summary": "X1 USA v1.0, SHA-1 449A00631208FBCC8D58209E66D0D488674B7FB1. The only type 3 ID $5D in thirteen streams is stage $0A, index 76, block $A7, ROM $85:A2B3, parameter 0, flags 4, match 0 at (5344,128). This matches the stage package and the optional X1 boss registration for RangdaRoom. The native controller has separate dispatches for player alignment, camera alignment and allocation. Combat uses three component flags for victory and reads three slot pointers separately for its gauge. A single eye destruction changes both the number of random draws and the destinations of the next command. Wall completion is a shared byte. The defeat burst uses a global frame gate, with three RNG calls before each attempted allocation.",
+  "sources": [
+    "docs/bosses/encounters/X1-Rangda.md",
+    "MegaEDXCore/Research/mmx1-rangda-bangda.json",
+    "MegaEDXCore/MegaEDX/MMXCore.cs",
+    "XSharp.LevelSandbox/Assets/Levels/X1/10.xlevel",
+    "XSharp.Bosses.X1/Module.cs",
+    "XSharp.Bosses.X1/RangdaRoom.cs",
+    "XSharp.Bosses.X1/RangdaPart.cs",
+    "XSharp.Bosses.X1/RangdaWall.cs",
+    "XSharp.Bosses.X1/Controllers/RangdaPattern.cs",
+    "XSharp/Engine/X1SmallEffectSlots.cs",
+    "XSharp/Engine/RNG.cs",
+    "XSharp.Tests/X1RangdaTests.cs",
+    "tests/XSharp.LevelSmoke/RangdaSmoke.cs"
+  ],
+  "blocks": [
+    {
+      "at": "80D550",
+      "m": 8,
+      "x": 8,
+      "role": "Type 3 directory selection.",
+      "notes": {
+        "80D550": "Enemy sweeps set byte indices before dispatch. This entry also forces byte A.",
+        "80D554": "Clear bit 7 at actor +$0E.",
+        "80D556": "Load the actor ID from +$0A.",
+        "80D55A": "Double $5D for byte offset $BA into the bank $80 word table."
+      },
+      "count": 7
+    },
+    {
+      "at": "80FB98",
+      "m": 8,
+      "x": 8,
+      "role": "Room trampoline.",
+      "notes": {
+        "80FB98": "Call the room with the current enemy slot as direct page.",
+        "80FB9C": "RTS is width independent. Some handlers return with word A before the outer scan normalizes it."
+      },
+      "count": 2
+    },
+    {
+      "at": "84A4C6",
+      "m": 8,
+      "x": 8,
+      "role": "Defeat effect scheduling uses the global clock.",
+      "notes": {
+        "84A4C6": "Save flags across the shared service.",
+        "84A4CC": "The room supplies mask three.",
+        "84A4CF": "Skip every draw and allocation unless the two low global clock bits are zero.",
+        "84A4D1": "Consume one RNG result before either position draw. An intervening peripheral call restores the widths."
+      },
+      "count": 6
+    },
+    {
+      "at": "84A4DA",
+      "m": 8,
+      "x": 8,
+      "role": "CPU command handoff.",
+      "notes": {
+        "84A4DA": "Restore the incoming widths before the coordinate draws."
+      },
+      "count": 1
+    },
+    {
+      "at": "84A4DE",
+      "m": 8,
+      "x": 8,
+      "role": "The next two draws position the attempted effect.",
+      "notes": {
+        "84A4E0": "The second draw is masked for X.",
+        "84A4ED": "Add the signed base displacement to the room X.",
+        "84A4F4": "Store final X, from $1440 through $14BF inclusive.",
+        "84A4F7": "The third draw is masked for Y.",
+        "84A504": "Add the signed displacement to the room Y.",
+        "84A50B": "Store final Y, from $0040 through $00BF inclusive.",
+        "84A511": "Prepare the effect parameters.",
+        "84A514": "Attempt allocation only after consuming all three RNG calls.",
+        "84A518": "Restore status even on the skipped path."
+      },
+      "count": 23
+    },
+    {
+      "at": "84A519",
+      "m": 8,
+      "x": 8,
+      "role": "Finish the shared tail call.",
+      "notes": {
+        "84A519": "Return to the bank $80 bridge with the original byte widths."
+      },
+      "count": 1
+    },
+    {
+      "at": "88A985",
+      "m": 8,
+      "x": 8,
+      "role": "Three lifecycle branches.",
+      "notes": {
+        "88A985": "Load the byte offset without scaling it.",
+        "88A987": "Select introduction, active room or defeat from the program bank."
+      },
+      "count": 2
+    },
+    {
+      "at": "88A990",
+      "m": 8,
+      "x": 8,
+      "role": "Six introduction steps.",
+      "notes": {
+        "88A992": "Dispatch by the even offset in +$02."
+      },
+      "count": 2
+    },
+    {
+      "at": "88A9A1",
+      "m": 8,
+      "x": 8,
+      "role": "Initialize the encounter.",
+      "notes": {
+        "88A9A3": "Select the player-position wait.",
+        "88A9A5": "Write two to the actor exclusion byte.",
+        "88A9A7": "Clear the room gauge.",
+        "88A9A9": "Start the reveal offset at zero.",
+        "88A9AD": "Load a word selector after widening Y.",
+        "88A9B0": "The standard loader restores the incoming widths.",
+        "88A9B4": "Return to byte indices.",
+        "88A9B8": "Set the global byte to eight.",
+        "88A9BB": "Enter player state $1E via the shared lock helper before a peripheral tail call."
+      },
+      "count": 12
+    },
+    {
+      "at": "88A9C1",
+      "m": 8,
+      "x": 8,
+      "role": "CPU command handoff.",
+      "notes": {
+        "88A9C1": "End the setup dispatch with a long tail call."
+      },
+      "count": 1
+    },
+    {
+      "at": "88A9C5",
+      "m": 8,
+      "x": 8,
+      "role": "Wait for player X first.",
+      "notes": {
+        "88A9C7": "Read the integer player X word.",
+        "88A9CD": "Keep waiting unsigned below 5120. Equality advances.",
+        "88A9D1": "Only the state byte is written since X remains narrow.",
+        "88A9D6": "Set the first camera bound to $1400.",
+        "88A9D9": "Set the second to the same value.",
+        "88A9DC": "Clear the word at $1E6E.",
+        "88A9DF": "Return with M = 16 on either path."
+      },
+      "count": 11
+    },
+    {
+      "at": "88A9E0",
+      "m": 8,
+      "x": 8,
+      "role": "Align camera X and attempt the parts once.",
+      "notes": {
+        "88A9E2": "Read camera X independently of player X.",
+        "88A9EA": "Require exact equality to $1400. SEP preserved the comparison.",
+        "88A9EE": "Advance before any allocations are attempted.",
+        "88A9F2": "Start the first eight-tick interval.",
+        "88A9F4": "Attempt eye one, then eye zero.",
+        "88A9F7": "Attempt the nose even after a failed eye allocation."
+      },
+      "count": 12
+    },
+    {
+      "at": "88A9FB",
+      "m": 8,
+      "x": 8,
+      "role": "Four reveal requests eight updates apart.",
+      "notes": {
+        "88A9FD": "A nonzero countdown skips the request.",
+        "88AA01": "Reload eight.",
+        "88AA06": "The selector equals $B8 plus the current even byte offset.",
+        "88AA09": "Ordinary loader receives Y = $B8, $BA, $BC or $BE.",
+        "88AA0F": "The two increments advance one word entry.",
+        "88AA15": "Repeat while the updated offset is below eight.",
+        "88AA19": "After the fourth request select gauge setup."
+      },
+      "count": 17
+    },
+    {
+      "at": "88AA1C",
+      "m": 8,
+      "x": 8,
+      "role": "Publish the gauge owner.",
+      "notes": {
+        "88AA1E": "Advance to periodic filling.",
+        "88AA22": "Load two updates until the first increment.",
+        "88AA27": "Save the room direct-page address as a word.",
+        "88AA2A": "Return with a word accumulator."
+      },
+      "count": 8
+    },
+    {
+      "at": "88AA2B",
+      "m": 8,
+      "x": 8,
+      "role": "Fill low HP bits on alternate dispatches.",
+      "notes": {
+        "88AA2D": "Skip until the timer reaches zero.",
+        "88AA31": "Reload two before comparing.",
+        "88AA35": "Ignore gauge bit 7.",
+        "88AA39": "Test before incrementing. The release requires one more two-tick interval after the 32nd increment.",
+        "88AA3E": "Store the incremented low value with bit 7 set before the peripheral tail call."
+      },
+      "count": 11
+    },
+    {
+      "at": "88AA42",
+      "m": 8,
+      "x": 8,
+      "role": "CPU command handoff.",
+      "notes": {
+        "88AA42": "End one gauge increment by queueing a command."
+      },
+      "count": 1
+    },
+    {
+      "at": "88AA46",
+      "m": 8,
+      "x": 8,
+      "role": "Release control on a subsequent full-gauge check.",
+      "notes": {
+        "88AA48": "Enter combat lifecycle $02.",
+        "88AA4A": "Select the eye branch.",
+        "88AA4C": "Clear the player state fields before the external tail call."
+      },
+      "count": 4
+    },
+    {
+      "at": "88AA52",
+      "m": 8,
+      "x": 8,
+      "role": "CPU command handoff.",
+      "notes": {
+        "88AA52": "End release with a long tail call."
+      },
+      "count": 1
+    },
+    {
+      "at": "88AA56",
+      "m": 8,
+      "x": 8,
+      "role": "Intervening fill tick.",
+      "notes": {
+        "88AA56": "Return without updating the gauge."
+      },
+      "count": 1
+    },
+    {
+      "at": "88AA57",
+      "m": 8,
+      "x": 8,
+      "role": "Victory depends on retirement flags and a living player.",
+      "notes": {
+        "88AA5B": "Once waiting for defeat, bypass the victory gate.",
+        "88AA63": "Combine both eye flags and the nose flag by bitwise AND.",
+        "88AA68": "Only a combined byte exactly equal to $80 qualifies.",
+        "88AA6F": "Skip the transition if the low seven player HP bits are zero.",
+        "88AA73": "Select the combat delay branch.",
+        "88AA75": "Reset its local phase.",
+        "88AA77": "Write four to the player exclusion byte.",
+        "88AA7C": "Tail-call map command two to remove spikes. This dispatch skips the usual health recomputation."
+      },
+      "count": 17
+    },
+    {
+      "at": "88AA80",
+      "m": 8,
+      "x": 8,
+      "role": "Normal combat updates one branch, then the gauge.",
+      "notes": {
+        "88AA82": "Use +$02 as the byte offset for a same-bank indirect subroutine call.",
+        "88AA85": "Recompute the room HP after the subroutine returns. The wall allocator may leave X wide. AD66 widens it explicitly.",
+        "88AA88": "Return after the gauge routine has restored byte indices."
+      },
+      "count": 4
+    },
+    {
+      "at": "88AA8F",
+      "m": 8,
+      "x": 8,
+      "role": "Start the defeat delay on the next combat dispatch.",
+      "notes": {
+        "88AA91": "Nonzero local phase selects the countdown.",
+        "88AA93": "Initialize only once.",
+        "88AA97": "Load 40 without decrementing on this dispatch.",
+        "88AA99": "Request the shared player-state transition to $18.",
+        "88AA9F": "Set the first global update flag.",
+        "88AAA2": "Set the second.",
+        "88AAA5": "Set $1F17, selecting the restricted effect sweep at $80:D293."
+      },
+      "count": 11
+    },
+    {
+      "at": "88AAA9",
+      "m": 8,
+      "x": 8,
+      "role": "After forty decrements enter defeat.",
+      "notes": {
+        "88AAAB": "While nonzero the caller still recomputes health.",
+        "88AAAF": "Set lifecycle $04.",
+        "88AAB1": "Start at the first defeat branch.",
+        "88AAB3": "Clear the first update flag.",
+        "88AAB6": "Clear the second.",
+        "88AAB9": "Restore the ordinary effect sweep.",
+        "88AABC": "Request the shared player lock."
+      },
+      "count": 10
+    },
+    {
+      "at": "88AAC1",
+      "m": 8,
+      "x": 8,
+      "role": "Eye substate directory.",
+      "notes": {
+        "88AAC3": "Three byte offsets select round count, command issue and completion polling."
+      },
+      "count": 2
+    },
+    {
+      "at": "88AACC",
+      "m": 8,
+      "x": 8,
+      "role": "Draw the round count on a separate update.",
+      "notes": {
+        "88AACE": "Set command-issue substate.",
+        "88AAD0": "Draw once. The generator preserves status and indices.",
+        "88AAD4": "Use the low nibble as a byte index.",
+        "88AAD7": "Read one of sixteen counts, all between one and three.",
+        "88AADA": "Save the count and return before issuing any command."
+      },
+      "count": 8
+    },
+    {
+      "at": "88AADD",
+      "m": 8,
+      "x": 8,
+      "role": "Choose an attack pair and then one side.",
+      "notes": {
+        "88AADF": "Select polling before writing a command.",
+        "88AAE7": "Either eye flag with bit 7 set selects the reduced path, including the case where both are set.",
+        "88AAEB": "First draw supplies a pair offset.",
+        "88AAEF": "Even offsets from zero to thirty select sixteen pairs.",
+        "88AAF5": "The preceding exchanges zero-extend the offset into word Y.",
+        "88AAF6": "A separate draw supplies the side.",
+        "88AAFB": "Low bit one chooses the right eye.",
+        "88AAFD": "Otherwise use the left address.",
+        "88AAFF": "Read the first byte of the pair.",
+        "88AB02": "Write left eye action.",
+        "88AB05": "Restart its action substate.",
+        "88AB08": "Join the repeat draw."
+      },
+      "count": 20
+    },
+    {
+      "at": "88AB0A",
+      "m": 8,
+      "x": 16,
+      "role": "Right side uses the second byte of the same pair.",
+      "notes": {
+        "88AB0A": "Fetch the right slot pointer.",
+        "88AB0C": "Read the adjacent command with the same Y.",
+        "88AB0F": "Write right eye action.",
+        "88AB12": "Restart its substate."
+      },
+      "count": 4
+    },
+    {
+      "at": "88AB15",
+      "m": 8,
+      "x": 16,
+      "role": "Set the repeat budget after either side selection.",
+      "notes": {
+        "88AB15": "Draw once more, preserving X.",
+        "88AB19": "Mask to 0 through 3 before adding two.",
+        "88AB1D": "Keep a room copy of 2 through 5.",
+        "88AB1F": "Write the same byte to the chosen eye.",
+        "88AB22": "Restore byte indices."
+      },
+      "count": 8
+    },
+    {
+      "at": "88AB25",
+      "m": 8,
+      "x": 8,
+      "role": "The reduced path writes both saved eye addresses.",
+      "notes": {
+        "88AB27": "Use one draw for the low-bit selector, with no side draw.",
+        "88AB31": "Zero-extend the index into Y.",
+        "88AB32": "Load the left pointer unconditionally.",
+        "88AB34": "Read $06 or $08 at offsets zero and one.",
+        "88AB37": "Write the left command even if its retired flag selected this path.",
+        "88AB3A": "Reset the left action phase.",
+        "88AB3D": "One additional draw supplies a shared repeat count.",
+        "88AB45": "Keep the room copy.",
+        "88AB47": "Write the left count.",
+        "88AB4A": "Switch to the right pointer without rechecking its flag.",
+        "88AB4C": "Y still indexes the same reduced entry.",
+        "88AB4F": "Write the right command.",
+        "88AB52": "Reset the right phase.",
+        "88AB57": "Reuse the saved count. No additional random draw occurs."
+      },
+      "count": 25
+    },
+    {
+      "at": "88AB5D",
+      "m": 8,
+      "x": 8,
+      "role": "Poll the low bits of both eye flags.",
+      "notes": {
+        "88AB63": "Ignore the retirement bits after OR.",
+        "88AB65": "Any low bit still set defers the next round.",
+        "88AB67": "Consume one round once neither eye reports busy.",
+        "88AB69": "A remaining round returns to command issue.",
+        "88AB6D": "Otherwise switch to the wall and nose branch.",
+        "88AB6F": "Clear its local phase."
+      },
+      "count": 10
+    },
+    {
+      "at": "88AB72",
+      "m": 8,
+      "x": 8,
+      "role": "Continue the current eye series.",
+      "notes": {
+        "88AB74": "Return to command issue without drawing another round count.",
+        "88AB76": "The busy branch enters only at this RTS."
+      },
+      "count": 3
+    },
+    {
+      "at": "88AB77",
+      "m": 8,
+      "x": 8,
+      "role": "Four wall and nose substates.",
+      "notes": {
+        "88AB79": "Index the word directory with +$03."
+      },
+      "count": 2
+    },
+    {
+      "at": "88AB84",
+      "m": 8,
+      "x": 8,
+      "role": "Check whether the nose can start a cycle.",
+      "notes": {
+        "88AB87": "A clear sign bit permits a closing request.",
+        "88AB89": "A retired nose returns the room to eye rounds.",
+        "88AB8B": "Reset the count-selection phase."
+      },
+      "count": 5
+    },
+    {
+      "at": "88AB8E",
+      "m": 8,
+      "x": 8,
+      "role": "Start closing walls.",
+      "notes": {
+        "88AB90": "Advance to the close-completion poll.",
+        "88AB92": "Clear the shared completion byte before allocation.",
+        "88AB97": "Tail-call the paired allocator with command two."
+      },
+      "count": 5
+    },
+    {
+      "at": "88AB9A",
+      "m": 8,
+      "x": 8,
+      "role": "A single nonzero wall signal releases the nose.",
+      "notes": {
+        "88AB9D": "Wait only while the shared byte is zero.",
+        "88ABA1": "Select the nose monitor.",
+        "88ABA5": "Read the saved nose pointer with 16-bit X.",
+        "88ABA9": "Write nose action two.",
+        "88ABAC": "Restart its substate.",
+        "88ABAF": "Restore byte indices."
+      },
+      "count": 11
+    },
+    {
+      "at": "88ABB2",
+      "m": 8,
+      "x": 8,
+      "role": "Idle nose with both eyes retired.",
+      "notes": {
+        "88ABB5": "Nonzero nose flag branches to the sign test.",
+        "88ABBA": "AND the two eye flags.",
+        "88ABBF": "Reopen unless the combined result is exactly $80.",
+        "88ABC3": "Return to the completion poll without clearing the prior close signal or allocating walls. A following dispatch can relaunch the nose."
+      },
+      "count": 9
+    },
+    {
+      "at": "88ABC6",
+      "m": 8,
+      "x": 8,
+      "role": "Request reopening when an eye remains.",
+      "notes": {
+        "88ABC8": "Set the opening wait state.",
+        "88ABCC": "Request command four. This caller does not clear $1F42 before allocation. New walls clear it at initialization."
+      },
+      "count": 4
+    },
+    {
+      "at": "88ABCF",
+      "m": 8,
+      "x": 8,
+      "role": "Distinguish a busy nose from a destroyed one.",
+      "notes": {
+        "88ABCF": "Positive means keep waiting, using flags from the original nose-byte load.",
+        "88ABD1": "A negative byte switches directly to the eye branch.",
+        "88ABD3": "Restart its round count. No opening request occurs on this path."
+      },
+      "count": 4
+    },
+    {
+      "at": "88ABD6",
+      "m": 8,
+      "x": 8,
+      "role": "Complete an opening cycle.",
+      "notes": {
+        "88ABD9": "Wait on zero.",
+        "88ABDB": "The first nonzero signal selects eye rounds.",
+        "88ABDD": "Restart at count selection."
+      },
+      "count": 5
+    },
+    {
+      "at": "88ABE0",
+      "m": 8,
+      "x": 8,
+      "role": "Six defeat steps.",
+      "notes": {
+        "88ABE2": "Index the final program-bank directory using +$02."
+      },
+      "count": 2
+    },
+    {
+      "at": "88ABF1",
+      "m": 8,
+      "x": 8,
+      "role": "Set up the burst phase.",
+      "notes": {
+        "88ABF3": "Select the burst update.",
+        "88ABF7": "Load 255. A separate command precedes recentering."
+      },
+      "count": 4
+    },
+    {
+      "at": "88ABFD",
+      "m": 8,
+      "x": 8,
+      "role": "CPU command handoff.",
+      "notes": {
+        "88ABFD": "Return to room recentering with byte registers."
+      },
+      "count": 1
+    },
+    {
+      "at": "88AC01",
+      "m": 8,
+      "x": 8,
+      "role": "Move the room origin to the effect center.",
+      "notes": {
+        "88AC06": "Set world X to $1480.",
+        "88AC0B": "Set world Y to $0080.",
+        "88AC0D": "Return with word A."
+      },
+      "count": 6
+    },
+    {
+      "at": "88AC0E",
+      "m": 8,
+      "x": 8,
+      "role": "Gate tremor with the global clock and request burst effects.",
+      "notes": {
+        "88AC11": "Retain five low clock bits.",
+        "88AC13": "Skip the tremor unless those bits are zero.",
+        "88AC17": "Request the shared tremor with duration $20. It restores P.",
+        "88AC1B": "Count down the burst.",
+        "88AC1D": "Leave the phase unchanged until zero.",
+        "88AC21": "Select flash setup but continue through the last effect request.",
+        "88AC28": "Set X displacement to minus 64.",
+        "88AC2B": "Set Y displacement to minus 64.",
+        "88AC31": "Use a seven-bit mask on each coordinate draw.",
+        "88AC34": "The same mask applies to Y.",
+        "88AC3B": "Set the global clock mask to three.",
+        "88AC3E": "Tail-call the shared effect service on every burst update, including the terminal one."
+      },
+      "count": 20
+    },
+    {
+      "at": "88AC42",
+      "m": 8,
+      "x": 8,
+      "role": "Configure the window and start the flash timer.",
+      "notes": {
+        "88AC44": "Set the next step to six.",
+        "88AC46": "Save the data bank before block moves change it.",
+        "88AC52": "Move seven configuration bytes from $86:D526 to $00:0AA1. Block length is A plus one.",
+        "88AC5E": "Move ten further bytes from $86:D52D to $00:0B22.",
+        "88AC61": "Clear the 224-byte window buffer with word registers.",
+        "88AC66": "Restore the previous data bank.",
+        "88AC69": "Set the control byte to $3F.",
+        "88AC6C": "Clear the first level byte.",
+        "88AC71": "Initialize the intensity to one.",
+        "88AC73": "Run the narrow update once immediately.",
+        "88AC78": "Start a 192-update countdown."
+      },
+      "count": 24
+    },
+    {
+      "at": "88AC7B",
+      "m": 8,
+      "x": 8,
+      "role": "Raise intensity on even global ticks.",
+      "notes": {
+        "88AC80": "On odd ticks only the timer section runs.",
+        "88AC86": "Stop raising intensity at 31.",
+        "88AC88": "Increment the level by one.",
+        "88AC8E": "An intervening command runs only when the pre-decrement timer is $B0."
+      },
+      "count": 10
+    },
+    {
+      "at": "88AC92",
+      "m": 8,
+      "x": 8,
+      "role": "CPU command handoff.",
+      "notes": {
+        "88AC92": "Return to the same timer decrement."
+      },
+      "count": 1
+    },
+    {
+      "at": "88AC96",
+      "m": 8,
+      "x": 8,
+      "role": "Switch to fading on expiry.",
+      "notes": {
+        "88AC96": "Decrement once regardless of clock parity.",
+        "88AC9A": "A nonzero post-decrement count selects one of the two window updates.",
+        "88AC9E": "Select fade step eight.",
+        "88ACA2": "Set the first level byte to 31.",
+        "88ACA5": "Set the second to 31.",
+        "88ACA8": "Set the third to 31.",
+        "88ACAB": "Clear the first window-control byte."
+      },
+      "count": 11
+    },
+    {
+      "at": "88ACAF",
+      "m": 8,
+      "x": 8,
+      "role": "Select the narrow update from the remaining count.",
+      "notes": {
+        "88ACB1": "Counts below 176 select the wider update.",
+        "88ACB3": "Counts 191 through 176 use the narrow helper."
+      },
+      "count": 4
+    },
+    {
+      "at": "88ACB7",
+      "m": 8,
+      "x": 8,
+      "role": "Use the wider update for the rest of the flash.",
+      "notes": {
+        "88ACB7": "Counts 175 through one invoke the second helper."
+      },
+      "count": 2
+    },
+    {
+      "at": "88ACBB",
+      "m": 8,
+      "x": 8,
+      "role": "Apply 31 even-tick decrements and publish completion.",
+      "notes": {
+        "88ACC0": "Odd global clock values defer all three decrements.",
+        "88ACC2": "Decrement level byte one.",
+        "88ACC5": "Decrement byte two.",
+        "88ACC8": "Decrement byte three, setting the flags for termination.",
+        "88ACCB": "Return while the third level is nonzero.",
+        "88ACCF": "Set the completion flag to one.",
+        "88ACD4": "Set the stage control byte to two.",
+        "88ACD9": "Select the terminal step $0A."
+      },
+      "count": 14
+    },
+    {
+      "at": "88ACDC",
+      "m": 8,
+      "x": 8,
+      "role": "Terminal lifecycle dispatch.",
+      "notes": {
+        "88ACDC": "Return immediately. This step does not clear the room slot."
+      },
+      "count": 1
+    },
+    {
+      "at": "88ACDD",
+      "m": 8,
+      "x": 8,
+      "role": "Allocate right eye first, then left.",
+      "notes": {
+        "88ACDF": "Start 16-bit Y at one.",
+        "88ACE2": "The shared enemy allocator scans 15 slots at $0E68 in $40-byte steps. It returns byte A, word X and Z set on a free slot.",
+        "88ACE6": "Abort this loop on failure without undoing any earlier eye.",
+        "88ACE8": "Activate the selected slot.",
+        "88ACED": "Set actor ID $5E.",
+        "88ACF1": "Store the side selected by Y.",
+        "88ACF4": "Zero selects the left pointer.",
+        "88ACF6": "Remember the right slot address.",
+        "88ACF8": "Join common socket initialization."
+      },
+      "count": 12
+    },
+    {
+      "at": "88ACFA",
+      "m": 8,
+      "x": 16,
+      "role": "Keep the left slot address.",
+      "notes": {
+        "88ACFA": "Store the second eye pointer as a word."
+      },
+      "count": 1
+    },
+    {
+      "at": "88ACFC",
+      "m": 8,
+      "x": 16,
+      "role": "Index four-byte socket rows by side.",
+      "notes": {
+        "88ACFC": "Preserve the ordinal while Y is used for table lookup.",
+        "88AD04": "Four times the zero-extended ordinal selects X then Y.",
+        "88AD05": "Side zero uses $1448, side one $14B8.",
+        "88AD08": "Store the integer socket X.",
+        "88AD0B": "Both Y values equal $0053.",
+        "88AD0E": "Store the integer socket Y.",
+        "88AD15": "Repeat once when the decremented ordinal is zero.",
+        "88AD17": "Restore byte indices on exhaustion or success."
+      },
+      "count": 16
+    },
+    {
+      "at": "88AD1A",
+      "m": 8,
+      "x": 8,
+      "role": "The nose requests its own slot.",
+      "notes": {
+        "88AD1A": "The callee explicitly widens both registers at $82:8321 and returns with A narrow but X and Y wide."
+      },
+      "count": 1
+    },
+    {
+      "at": "88AD1E",
+      "m": 8,
+      "x": 16,
+      "role": "Initialize the nose with a word slot index.",
+      "notes": {
+        "88AD1E": "A failed allocation skips all writes.",
+        "88AD20": "Activate the selected slot.",
+        "88AD25": "Set child type $5F.",
+        "88AD28": "Store the nose slot pointer as a word despite the byte-width entry to this subroutine.",
+        "88AD2F": "Set X to $1480.",
+        "88AD35": "Set Y to $0088.",
+        "88AD38": "Restore both byte widths on either exit."
+      },
+      "count": 12
+    },
+    {
+      "at": "88AD3B",
+      "m": 8,
+      "x": 8,
+      "role": "Allocate the paired walls one slot at a time.",
+      "notes": {
+        "88AD3D": "Save caller command two or four across allocation.",
+        "88AD40": "Try side one before side zero.",
+        "88AD43": "Use the same enemy pool as the room components.",
+        "88AD47": "Stop immediately on failure. There is no rollback or two-slot preflight.",
+        "88AD49": "Activate one wall.",
+        "88AD4E": "Set type $60.",
+        "88AD52": "Set wall side.",
+        "88AD58": "Set the wall motion command from the saved byte.",
+        "88AD5D": "Copy the room repeat budget into wall +$34.",
+        "88AD61": "Iterate for side zero after side one.",
+        "88AD63": "Only A is narrowed. Word indices survive this return to $88:AA85."
+      },
+      "count": 18
+    },
+    {
+      "at": "88AD66",
+      "m": 8,
+      "x": 8,
+      "role": "Sum all three child HP values independently of retirement flags.",
+      "notes": {
+        "88AD66": "Widen X explicitly. Wall allocation already returns with wide X.",
+        "88AD68": "Load left slot address.",
+        "88AD6F": "Keep low seven HP bits in scratch byte zero.",
+        "88AD72": "Load right slot address.",
+        "88AD79": "Keep its low seven HP bits in scratch byte one.",
+        "88AD7C": "Load the nose slot address.",
+        "88AD81": "Mask the nose HP as well.",
+        "88AD84": "Add the left value.",
+        "88AD88": "Add the right value.",
+        "88AD8B": "Set gauge bit 7 even if the sum is zero.",
+        "88AD8D": "Write the room HP byte without testing slot status.",
+        "88AD8F": "Restore 8-bit indices."
+      },
+      "count": 20
+    },
+    {
+      "at": "88AD92",
+      "m": 8,
+      "x": 8,
+      "role": "Shift the narrow window from the middle outward.",
+      "notes": {
+        "88AD9E": "Copy 112 bytes forward from $7F:D001 to $7F:D000.",
+        "88ADAA": "Copy 111 bytes backward from $7F:D0DE to $7F:D0DF.",
+        "88ADAF": "Restore the caller data bank.",
+        "88ADB4": "Write the level OR $E0 to the single central address."
+      },
+      "count": 16
+    },
+    {
+      "at": "88ADB9",
+      "m": 8,
+      "x": 8,
+      "role": "Widen the central write to eight bytes.",
+      "notes": {
+        "88ADC5": "Move 109 bytes forward from $7F:D008 to $7F:D000.",
+        "88ADD1": "Move 109 bytes backward from $7F:D0D5 to $7F:D0DF.",
+        "88ADD6": "Restore the data bank.",
+        "88ADDB": "Begin writing the same encoded level to the central eight bytes.",
+        "88ADF7": "Last address in the run is $7F:D073."
+      },
+      "count": 23
+    },
+    {
+      "at": "88ADFC",
+      "m": 16,
+      "x": 16,
+      "role": "Initialize the window buffer.",
+      "notes": {
+        "88ADFC": "Start at offset 222.",
+        "88AE02": "Write a zero word at each even offset.",
+        "88AE08": "Step down by two through zero for 112 stores."
+      },
+      "count": 7
+    },
+    {
+      "at": "88AE9D",
+      "m": 8,
+      "x": 8,
+      "role": "An idle eye clears its flag.",
+      "notes": {
+        "88AE9F": "Write zero at the side-indexed flag address."
+      },
+      "count": 2
+    },
+    {
+      "at": "88B133",
+      "m": 8,
+      "x": 8,
+      "role": "Eye retirement is separate from the HP debit.",
+      "notes": {
+        "88B137": "Publish $80 at the side-indexed flag.",
+        "88B13A": "Release the slot. The room still holds its earlier address."
+      },
+      "count": 4
+    },
+    {
+      "at": "88B1C8",
+      "m": 8,
+      "x": 8,
+      "role": "An eye signals activity.",
+      "notes": {
+        "88B1CC": "Write one to the flag for this side."
+      },
+      "count": 4
+    },
+    {
+      "at": "88B2A6",
+      "m": 8,
+      "x": 8,
+      "role": "Idle nose status.",
+      "notes": {
+        "88B2A6": "Clear the nose byte on entry to the rest substate."
+      },
+      "count": 1
+    },
+    {
+      "at": "88B2C7",
+      "m": 8,
+      "x": 8,
+      "role": "Nose activity status.",
+      "notes": {
+        "88B2C9": "Publish one for the nose monitor."
+      },
+      "count": 2
+    },
+    {
+      "at": "88B3DA",
+      "m": 8,
+      "x": 8,
+      "role": "Nose retirement status.",
+      "notes": {
+        "88B3DC": "Publish $80 for the nose.",
+        "88B3DF": "Release its enemy slot."
+      },
+      "count": 3
+    },
+    {
+      "at": "88B46B",
+      "m": 8,
+      "x": 8,
+      "role": "Each wall resets the shared completion byte.",
+      "notes": {
+        "88B46B": "A newly initialized wall clears the room signal."
+      },
+      "count": 1
+    },
+    {
+      "at": "88B5A0",
+      "m": 8,
+      "x": 8,
+      "role": "Each retiring wall signals independently.",
+      "notes": {
+        "88B5A2": "Publish $80 without testing the peer wall.",
+        "88B5A5": "Release this slot."
+      },
+      "count": 3
+    }
+  ],
+  "fields": [
+    {
+      "base": "Room actor direct page",
+      "offset": "+$01",
+      "size": 1,
+      "meaning": "Lifecycle word-table offset in bytes. Zero introduces the boss, two runs combat and four handles defeat.",
+      "refs": [
+        "88A985",
+        "88AA48",
+        "88AAAF"
+      ]
+    },
+    {
+      "base": "Room actor direct page",
+      "offset": "+$02",
+      "size": 1,
+      "meaning": "Byte offset into the active lifecycle directory. Introduction and defeat each use offsets 0 through 10 by twos. Combat uses 0, 2 and 4.",
+      "refs": [
+        "88A990",
+        "88AA73",
+        "88AA80",
+        "88AB6D",
+        "88ABE0",
+        "88ACD9"
+      ]
+    },
+    {
+      "base": "Room actor direct page",
+      "offset": "+$03",
+      "size": 1,
+      "meaning": "Combat substate. Eyes use 0, 2 and 4. Wall and nose control also uses 6. The delay branch treats it as a one-time initialization flag.",
+      "refs": [
+        "88AA75",
+        "88AA8F",
+        "88AA93",
+        "88AAC1",
+        "88AB77",
+        "88ABC8"
+      ]
+    },
+    {
+      "base": "Room actor direct page",
+      "offset": "+$05",
+      "size": 2,
+      "meaning": "Room X becomes the effect center at $1480 on defeat.",
+      "refs": [
+        "88AC06",
+        "84A4EA"
+      ]
+    },
+    {
+      "base": "Room actor direct page",
+      "offset": "+$08",
+      "size": 2,
+      "meaning": "Room Y becomes $0080 on defeat.",
+      "refs": [
+        "88AC0B",
+        "84A501"
+      ]
+    },
+    {
+      "base": "Room actor direct page",
+      "offset": "+$0A",
+      "size": 1,
+      "meaning": "Type 3 ID $5D in the placement and bridge lookup.",
+      "refs": [
+        "80D556"
+      ]
+    },
+    {
+      "base": "Room actor direct page",
+      "offset": "+$27",
+      "size": 1,
+      "meaning": "Low seven bits contain intro HP or sum of child HP. Bit 7 is set when updating the gauge.",
+      "refs": [
+        "88A9A7",
+        "88AA33",
+        "88AA3E",
+        "88AD8D"
+      ]
+    },
+    {
+      "base": "Room actor direct page",
+      "offset": "+$33",
+      "size": 2,
+      "meaning": "Little-endian left eye slot address. Selector zero.",
+      "refs": [
+        "88ACFA",
+        "88AAFD",
+        "88AB32",
+        "88AD68"
+      ]
+    },
+    {
+      "base": "Room actor direct page",
+      "offset": "+$35",
+      "size": 2,
+      "meaning": "Little-endian right eye slot address. Selector one, allocated first.",
+      "refs": [
+        "88ACF6",
+        "88AB0A",
+        "88AB4A",
+        "88AD72"
+      ]
+    },
+    {
+      "base": "Room actor direct page",
+      "offset": "+$37",
+      "size": 2,
+      "meaning": "Nose slot address stored with X wide after the allocator.",
+      "refs": [
+        "88AD28",
+        "88ABA5",
+        "88AD7C"
+      ]
+    },
+    {
+      "base": "Room actor direct page",
+      "offset": "+$39",
+      "size": 1,
+      "meaning": "One to three eye activations left in this series. Decremented only when the combined low flag bits are zero.",
+      "refs": [
+        "88AADA",
+        "88AB67"
+      ]
+    },
+    {
+      "base": "Room actor direct page",
+      "offset": "+$3A",
+      "size": 1,
+      "meaning": "Repeat budget, two through five. Sent to the commanded eye or both saved slots, then reused as wall +$34.",
+      "refs": [
+        "88AB1D",
+        "88AB45",
+        "88AB55",
+        "88AD5B"
+      ]
+    },
+    {
+      "base": "Room actor direct page",
+      "offset": "+$3B",
+      "size": 1,
+      "meaning": "Countdown in controller updates, reused for reveal, gauge filling, the 40-tick delay, the 255-tick burst and the 192-tick flash.",
+      "refs": [
+        "88A9F2",
+        "88AA22",
+        "88AA97",
+        "88ABF7",
+        "88AC78"
+      ]
+    },
+    {
+      "base": "Room actor direct page",
+      "offset": "+$3D",
+      "size": 1,
+      "meaning": "Window intensity from 1 to 31. The window writers combine it with $E0.",
+      "refs": [
+        "88AC71",
+        "88AC82",
+        "88AC88",
+        "88ADB0",
+        "88ADD7"
+      ]
+    },
+    {
+      "base": "Room actor direct page",
+      "offset": "+$3E",
+      "size": 1,
+      "meaning": "Even byte displacement used for four reveal requests and incremented twice per request.",
+      "refs": [
+        "88A9A9",
+        "88AA03",
+        "88AA0D",
+        "88AA0F"
+      ]
+    },
+    {
+      "base": "Allocated enemy at 16-bit X",
+      "offset": "+$00",
+      "size": 1,
+      "meaning": "Increment activates a free slot returned by the common allocator.",
+      "refs": [
+        "88ACE8",
+        "88AD20",
+        "88AD49"
+      ]
+    },
+    {
+      "base": "Allocated enemy at 16-bit X",
+      "offset": "+$02",
+      "size": 1,
+      "meaning": "Command byte. Eye values 2, 4, 6 and 8 dispatch single, chase, split and volley. Nose receives 2. Walls receive 2 or 4.",
+      "refs": [
+        "88AB02",
+        "88AB0F",
+        "88AB37",
+        "88AB4F",
+        "88ABA9",
+        "88AD58"
+      ]
+    },
+    {
+      "base": "Allocated enemy at 16-bit X",
+      "offset": "+$03",
+      "size": 1,
+      "meaning": "Child action substate reset to zero when the room issues a new eye or nose command.",
+      "refs": [
+        "88AB05",
+        "88AB12",
+        "88AB3A",
+        "88AB52",
+        "88ABAC"
+      ]
+    },
+    {
+      "base": "Allocated enemy at 16-bit X",
+      "offset": "+$05",
+      "size": 2,
+      "meaning": "Integer X written from the selected eye socket or the nose center.",
+      "refs": [
+        "88AD08",
+        "88AD2F"
+      ]
+    },
+    {
+      "base": "Allocated enemy at 16-bit X",
+      "offset": "+$08",
+      "size": 2,
+      "meaning": "Integer Y for the eye or nose.",
+      "refs": [
+        "88AD0E",
+        "88AD35"
+      ]
+    },
+    {
+      "base": "Allocated enemy at 16-bit X",
+      "offset": "+$0A",
+      "size": 1,
+      "meaning": "Child type $5E for either eye, $5F for nose and $60 for either wall.",
+      "refs": [
+        "88ACED",
+        "88AD25",
+        "88AD4E"
+      ]
+    },
+    {
+      "base": "Allocated enemy at 16-bit X",
+      "offset": "+$0B",
+      "size": 1,
+      "meaning": "Side byte from the descending allocation ordinal, one for right or east, zero for left or west.",
+      "refs": [
+        "88ACF1",
+        "88AD52"
+      ]
+    },
+    {
+      "base": "Allocated enemy at 16-bit X",
+      "offset": "+$27",
+      "size": 1,
+      "meaning": "HP of a linked eye or nose. The gauge helper reads all three without checking their flags.",
+      "refs": [
+        "88AD6A",
+        "88AD74",
+        "88AD7E"
+      ]
+    },
+    {
+      "base": "Allocated enemy at 16-bit X",
+      "offset": "+$34",
+      "size": 1,
+      "meaning": "Wall copy of the repeat budget. The close and reopen commands do not read it in their movement paths.",
+      "refs": [
+        "88AD5D"
+      ]
+    },
+    {
+      "base": "Allocated enemy at 16-bit X",
+      "offset": "+$3A",
+      "size": 1,
+      "meaning": "Assigned eye repeat counter. Both reduced-path writes use the same value.",
+      "refs": [
+        "88AB1F",
+        "88AB47",
+        "88AB57"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$0BAD",
+      "size": 2,
+      "meaning": "Player integer X. Unsigned admission threshold $1400.",
+      "refs": [
+        "88A9C7"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$0BCF",
+      "size": 1,
+      "meaning": "Low seven player HP bits must be nonzero for the room to enter its victory delay.",
+      "refs": [
+        "88AA6A",
+        "88AA6D"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$1E56",
+      "size": 2,
+      "meaning": "Camera X word used for the exact alignment wait.",
+      "refs": [
+        "88A9E2"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$1E5E",
+      "size": 4,
+      "meaning": "Two adjacent camera words set to $1400 on reaching the room threshold.",
+      "refs": [
+        "88A9D6",
+        "88A9D9"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$1F0E",
+      "size": 2,
+      "meaning": "Gauge owner address copied directly from the room direct page.",
+      "refs": [
+        "88AA27"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$1F3F",
+      "size": 2,
+      "meaning": "Left then right status bytes. Zero is idle, one is active and $80 is retired. The eye side is the byte index.",
+      "refs": [
+        "88AA5D",
+        "88AA60",
+        "88AAE1",
+        "88AAE4",
+        "88AB60",
+        "88AE9F",
+        "88B1CC",
+        "88B137"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$1F41",
+      "size": 1,
+      "meaning": "Nose status with the same zero, one and $80 values.",
+      "refs": [
+        "88AA63",
+        "88AB84",
+        "88ABB2",
+        "88B2A6",
+        "88B2C9",
+        "88B3DC"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$1F42",
+      "size": 1,
+      "meaning": "Shared wall completion byte. The parent polls for any nonzero value. No side counter is read.",
+      "refs": [
+        "88AB92",
+        "88AB9A",
+        "88ABD6",
+        "88B46B",
+        "88B5A2"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$0B9C",
+      "size": 1,
+      "meaning": "Global clock controlling the burst, tremor and even-tick intensity changes.",
+      "refs": [
+        "88AC0E",
+        "88AC7B",
+        "88ACBB",
+        "84A4C9"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$00CB",
+      "size": 3,
+      "meaning": "Three consecutive level bytes start at 31 and decrement together on even global ticks.",
+      "refs": [
+        "88ACA2",
+        "88ACA5",
+        "88ACA8",
+        "88ACC2",
+        "88ACC5",
+        "88ACC8"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$1F23",
+      "size": 1,
+      "meaning": "Completion byte set to one when all level decrements finish.",
+      "refs": [
+        "88ACCF"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$1F7B",
+      "size": 1,
+      "meaning": "Stage control byte set to two before terminal dispatch.",
+      "refs": [
+        "88ACD4"
+      ]
+    },
+    {
+      "base": "Data bank $86",
+      "offset": "$D4EC",
+      "size": 8,
+      "meaning": "Two four-byte rows of little-endian X then Y for the eye sockets.",
+      "refs": [
+        "88AD05",
+        "88AD0B"
+      ]
+    },
+    {
+      "base": "Data bank $86",
+      "offset": "$D4F4",
+      "size": 16,
+      "meaning": "Sixteen round-count bytes indexed by the low nibble.",
+      "refs": [
+        "88AAD4",
+        "88AAD7"
+      ]
+    },
+    {
+      "base": "Data bank $86",
+      "offset": "$D504",
+      "size": 32,
+      "meaning": "Sixteen pairs of command bytes. First column left, second right. The pair offset is random AND $1E.",
+      "refs": [
+        "88AAEF",
+        "88AAFF",
+        "88AB0C"
+      ]
+    },
+    {
+      "base": "Data bank $86",
+      "offset": "$D524",
+      "size": 2,
+      "meaning": "Reduced commands $06 and $08 indexed by random bit zero.",
+      "refs": [
+        "88AB2B",
+        "88AB34",
+        "88AB4C"
+      ]
+    },
+    {
+      "base": "WRAM bank $7F",
+      "offset": "$D000",
+      "size": 224,
+      "meaning": "Window work area cleared in words. The two update routines move bytes in opposite directions before inserting the current encoded intensity.",
+      "refs": [
+        "88AE02",
+        "88AD9E",
+        "88ADAA",
+        "88ADB4",
+        "88ADC5",
+        "88ADD1",
+        "88ADDB",
+        "88ADF7"
+      ]
+    }
+  ],
+  "pointers": [
+    {
+      "at": "80F9AD",
+      "width": 2,
+      "bank": "80",
+      "target": "80FB98",
+      "use": "80D55A",
+      "meaning": "Type 3 ID $5D at $80:F8F3 plus twice $5D."
+    },
+    {
+      "at": "80FB99",
+      "width": 3,
+      "bank": "88",
+      "target": "88A985",
+      "use": "80FB98",
+      "meaning": "Long call to the Rangda room controller."
+    },
+    {
+      "at": "84A4D2",
+      "width": 3,
+      "bank": "84",
+      "target": "849086",
+      "use": "84A4D1",
+      "meaning": "Additional draw before computing position."
+    },
+    {
+      "at": "84A4DB",
+      "width": 3,
+      "bank": "80",
+      "target": "8088A2",
+      "use": "84A4DA",
+      "meaning": "Restore the incoming widths before the coordinate draws."
+    },
+    {
+      "at": "84A4E1",
+      "width": 3,
+      "bank": "84",
+      "target": "849086",
+      "use": "84A4E0",
+      "meaning": "Effect X draw."
+    },
+    {
+      "at": "84A4F8",
+      "width": 3,
+      "bank": "84",
+      "target": "849086",
+      "use": "84A4F7",
+      "meaning": "Effect Y draw."
+    },
+    {
+      "at": "84A515",
+      "width": 3,
+      "bank": "84",
+      "target": "84A462",
+      "use": "84A514",
+      "meaning": "Attempt a small-effect allocation."
+    },
+    {
+      "at": "88A98A",
+      "width": 2,
+      "bank": "88",
+      "target": "88A990",
+      "use": "88A987",
+      "meaning": "Introduction at byte offset $00."
+    },
+    {
+      "at": "88A98C",
+      "width": 2,
+      "bank": "88",
+      "target": "88AA57",
+      "use": "88A987",
+      "meaning": "Combat at byte offset $02."
+    },
+    {
+      "at": "88A98E",
+      "width": 2,
+      "bank": "88",
+      "target": "88ABE0",
+      "use": "88A987",
+      "meaning": "Defeat at byte offset $04."
+    },
+    {
+      "at": "88A995",
+      "width": 2,
+      "bank": "88",
+      "target": "88A9A1",
+      "use": "88A992",
+      "meaning": "Initialize at byte offset $00."
+    },
+    {
+      "at": "88A997",
+      "width": 2,
+      "bank": "88",
+      "target": "88A9C5",
+      "use": "88A992",
+      "meaning": "Wait for player X at byte offset $02."
+    },
+    {
+      "at": "88A999",
+      "width": 2,
+      "bank": "88",
+      "target": "88A9E0",
+      "use": "88A992",
+      "meaning": "Wait for camera X at byte offset $04."
+    },
+    {
+      "at": "88A99B",
+      "width": 2,
+      "bank": "88",
+      "target": "88A9FB",
+      "use": "88A992",
+      "meaning": "Reveal at byte offset $06."
+    },
+    {
+      "at": "88A99D",
+      "width": 2,
+      "bank": "88",
+      "target": "88AA1C",
+      "use": "88A992",
+      "meaning": "Attach gauge at byte offset $08."
+    },
+    {
+      "at": "88A99F",
+      "width": 2,
+      "bank": "88",
+      "target": "88AA2B",
+      "use": "88A992",
+      "meaning": "Fill and release at byte offset $0A."
+    },
+    {
+      "at": "88A9B1",
+      "width": 3,
+      "bank": "82",
+      "target": "828011",
+      "use": "88A9B0",
+      "meaning": "Initial word-selector load."
+    },
+    {
+      "at": "88A9BC",
+      "width": 3,
+      "bank": "84",
+      "target": "849FE6",
+      "use": "88A9BB",
+      "meaning": "Set the player lock."
+    },
+    {
+      "at": "88A9C2",
+      "width": 3,
+      "bank": "80",
+      "target": "8087A2",
+      "use": "88A9C1",
+      "meaning": "End the setup dispatch with a long tail call."
+    },
+    {
+      "at": "88A9F5",
+      "width": 2,
+      "bank": "88",
+      "target": "88ACDD",
+      "use": "88A9F4",
+      "meaning": "Allocate two eyes."
+    },
+    {
+      "at": "88A9F8",
+      "width": 2,
+      "bank": "88",
+      "target": "88AD1A",
+      "use": "88A9F7",
+      "meaning": "Allocate the nose."
+    },
+    {
+      "at": "88AA0A",
+      "width": 3,
+      "bank": "82",
+      "target": "828011",
+      "use": "88AA09",
+      "meaning": "One reveal step."
+    },
+    {
+      "at": "88AA43",
+      "width": 3,
+      "bank": "80",
+      "target": "8088CD",
+      "use": "88AA42",
+      "meaning": "End one gauge increment by queueing a command."
+    },
+    {
+      "at": "88AA4D",
+      "width": 3,
+      "bank": "84",
+      "target": "849FFE",
+      "use": "88AA4C",
+      "meaning": "Clear the player lock."
+    },
+    {
+      "at": "88AA53",
+      "width": 3,
+      "bank": "80",
+      "target": "8087A2",
+      "use": "88AA52",
+      "meaning": "End release with a long tail call."
+    },
+    {
+      "at": "88AA7D",
+      "width": 3,
+      "bank": "84",
+      "target": "848000",
+      "use": "88AA7C",
+      "meaning": "Map command removing the spike strip."
+    },
+    {
+      "at": "88AA86",
+      "width": 2,
+      "bank": "88",
+      "target": "88AD66",
+      "use": "88AA85",
+      "meaning": "Recompute gauge HP."
+    },
+    {
+      "at": "88AA89",
+      "width": 2,
+      "bank": "88",
+      "target": "88AAC1",
+      "use": "88AA82",
+      "meaning": "Eye series at byte offset $00."
+    },
+    {
+      "at": "88AA8B",
+      "width": 2,
+      "bank": "88",
+      "target": "88AB77",
+      "use": "88AA82",
+      "meaning": "Wall and nose cycle at byte offset $02."
+    },
+    {
+      "at": "88AA8D",
+      "width": 2,
+      "bank": "88",
+      "target": "88AA8F",
+      "use": "88AA82",
+      "meaning": "Victory delay at byte offset $04."
+    },
+    {
+      "at": "88AA9A",
+      "width": 3,
+      "bank": "84",
+      "target": "849F85",
+      "use": "88AA99",
+      "meaning": "Enter the temporary player state."
+    },
+    {
+      "at": "88AABD",
+      "width": 3,
+      "bank": "84",
+      "target": "849FE6",
+      "use": "88AABC",
+      "meaning": "Restore the player lock."
+    },
+    {
+      "at": "88AAC6",
+      "width": 2,
+      "bank": "88",
+      "target": "88AACC",
+      "use": "88AAC3",
+      "meaning": "Count rounds at byte offset $00."
+    },
+    {
+      "at": "88AAC8",
+      "width": 2,
+      "bank": "88",
+      "target": "88AADD",
+      "use": "88AAC3",
+      "meaning": "Issue eye command at byte offset $02."
+    },
+    {
+      "at": "88AACA",
+      "width": 2,
+      "bank": "88",
+      "target": "88AB5D",
+      "use": "88AAC3",
+      "meaning": "Poll eye completion at byte offset $04."
+    },
+    {
+      "at": "88AAD1",
+      "width": 3,
+      "bank": "84",
+      "target": "849086",
+      "use": "88AAD0",
+      "meaning": "Round-count RNG draw."
+    },
+    {
+      "at": "88AAEC",
+      "width": 3,
+      "bank": "84",
+      "target": "849086",
+      "use": "88AAEB",
+      "meaning": "Pair RNG draw."
+    },
+    {
+      "at": "88AAF7",
+      "width": 3,
+      "bank": "84",
+      "target": "849086",
+      "use": "88AAF6",
+      "meaning": "Side RNG draw."
+    },
+    {
+      "at": "88AB16",
+      "width": 3,
+      "bank": "84",
+      "target": "849086",
+      "use": "88AB15",
+      "meaning": "Two-eye repeat RNG draw."
+    },
+    {
+      "at": "88AB28",
+      "width": 3,
+      "bank": "84",
+      "target": "849086",
+      "use": "88AB27",
+      "meaning": "Reduced command RNG draw."
+    },
+    {
+      "at": "88AB3E",
+      "width": 3,
+      "bank": "84",
+      "target": "849086",
+      "use": "88AB3D",
+      "meaning": "Reduced repeat RNG draw."
+    },
+    {
+      "at": "88AB7C",
+      "width": 2,
+      "bank": "88",
+      "target": "88AB84",
+      "use": "88AB79",
+      "meaning": "Start walls at byte offset $00."
+    },
+    {
+      "at": "88AB7E",
+      "width": 2,
+      "bank": "88",
+      "target": "88AB9A",
+      "use": "88AB79",
+      "meaning": "Launch nose at byte offset $02."
+    },
+    {
+      "at": "88AB80",
+      "width": 2,
+      "bank": "88",
+      "target": "88ABB2",
+      "use": "88AB79",
+      "meaning": "Monitor nose at byte offset $04."
+    },
+    {
+      "at": "88AB82",
+      "width": 2,
+      "bank": "88",
+      "target": "88ABD6",
+      "use": "88AB79",
+      "meaning": "Wait for reopening at byte offset $06."
+    },
+    {
+      "at": "88AB98",
+      "width": 2,
+      "bank": "88",
+      "target": "88AD3B",
+      "use": "88AB97",
+      "meaning": "Allocate closing walls."
+    },
+    {
+      "at": "88ABCD",
+      "width": 2,
+      "bank": "88",
+      "target": "88AD3B",
+      "use": "88ABCC",
+      "meaning": "Allocate opening walls."
+    },
+    {
+      "at": "88ABE5",
+      "width": 2,
+      "bank": "88",
+      "target": "88ABF1",
+      "use": "88ABE2",
+      "meaning": "Initialize burst at byte offset $00."
+    },
+    {
+      "at": "88ABE7",
+      "width": 2,
+      "bank": "88",
+      "target": "88AC0E",
+      "use": "88ABE2",
+      "meaning": "Burst update at byte offset $02."
+    },
+    {
+      "at": "88ABE9",
+      "width": 2,
+      "bank": "88",
+      "target": "88AC42",
+      "use": "88ABE2",
+      "meaning": "Initialize window at byte offset $04."
+    },
+    {
+      "at": "88ABEB",
+      "width": 2,
+      "bank": "88",
+      "target": "88AC7B",
+      "use": "88ABE2",
+      "meaning": "Flash update at byte offset $06."
+    },
+    {
+      "at": "88ABED",
+      "width": 2,
+      "bank": "88",
+      "target": "88ACBB",
+      "use": "88ABE2",
+      "meaning": "Fade update at byte offset $08."
+    },
+    {
+      "at": "88ABEF",
+      "width": 2,
+      "bank": "88",
+      "target": "88ACDC",
+      "use": "88ABE2",
+      "meaning": "Terminal return at byte offset $0A."
+    },
+    {
+      "at": "88ABFE",
+      "width": 3,
+      "bank": "80",
+      "target": "80887F",
+      "use": "88ABFD",
+      "meaning": "Return to room recentering with byte registers."
+    },
+    {
+      "at": "88AC18",
+      "width": 3,
+      "bank": "84",
+      "target": "84A333",
+      "use": "88AC17",
+      "meaning": "Request tremor on the 32-tick boundary."
+    },
+    {
+      "at": "88AC3F",
+      "width": 3,
+      "bank": "84",
+      "target": "84A4C6",
+      "use": "88AC3E",
+      "meaning": "Clock-gated effect service."
+    },
+    {
+      "at": "88AC62",
+      "width": 2,
+      "bank": "88",
+      "target": "88ADFC",
+      "use": "88AC61",
+      "meaning": "Clear work area."
+    },
+    {
+      "at": "88AC74",
+      "width": 2,
+      "bank": "88",
+      "target": "88AD92",
+      "use": "88AC73",
+      "meaning": "Initial narrow window update."
+    },
+    {
+      "at": "88AC93",
+      "width": 3,
+      "bank": "80",
+      "target": "8088CD",
+      "use": "88AC92",
+      "meaning": "Return to the same timer decrement."
+    },
+    {
+      "at": "88ACB4",
+      "width": 2,
+      "bank": "88",
+      "target": "88AD92",
+      "use": "88ACB3",
+      "meaning": "Narrow update in the first interval."
+    },
+    {
+      "at": "88ACB8",
+      "width": 2,
+      "bank": "88",
+      "target": "88ADB9",
+      "use": "88ACB7",
+      "meaning": "Wide update in the second interval."
+    },
+    {
+      "at": "88ACE3",
+      "width": 3,
+      "bank": "82",
+      "target": "828321",
+      "use": "88ACE2",
+      "meaning": "One eye slot per attempt."
+    },
+    {
+      "at": "88AD1B",
+      "width": 3,
+      "bank": "82",
+      "target": "828321",
+      "use": "88AD1A",
+      "meaning": "Independent nose allocation."
+    },
+    {
+      "at": "88AD44",
+      "width": 3,
+      "bank": "82",
+      "target": "828321",
+      "use": "88AD43",
+      "meaning": "One wall slot per attempt."
+    },
+    {
+      "at": "88B13B",
+      "width": 3,
+      "bank": "82",
+      "target": "828398",
+      "use": "88B13A",
+      "meaning": "Release an eye."
+    },
+    {
+      "at": "88B3E0",
+      "width": 3,
+      "bank": "82",
+      "target": "828398",
+      "use": "88B3DF",
+      "meaning": "Release the nose."
+    },
+    {
+      "at": "88B5A6",
+      "width": 3,
+      "bank": "82",
+      "target": "828398",
+      "use": "88B5A5",
+      "meaning": "Release a wall."
+    }
+  ],
+  "gaps": [
+    "RangdaRoom.AwaitCamera combines both position tests and retries Admit on allocation failure. Native code changes state between tests, reads only the camera X word at $88:A9E2 and advances before allocating. Nothing here retries missing components or checks the three pointers before summing. Test slot pressure and temporary camera misalignment. Actual reachability under slot pressure remains unknown.",
+    "Choose draws a round count and can issue an attack in the same managed update. The native count and command are separate dispatches. When either eye has retired the native reduced command is written through both saved addresses, even if both eyes are gone. The managed code targets a surviving eye or skips to the nose. The actual lifetime and reuse of the former slots require a trace.",
+    "MoveWalls requires capacity for two actors and waits for both. The native allocator can leave a partial pair and one shared completion write can release the wait. While in the nose phase, a negative nose flag resets the native room to eye selection. Managed code checks the active eyes after the nose stops being busy. Compare destruction orders independently.",
+    "The managed victory test uses the live HP sum. Native entry additionally tests the low seven player HP bits and all three retired flags. Managed explosions use the local countdown modulo four and two draws for position. Native timing uses $0B9C and consumes an extra draw first. A global RNG or frame divergence was not measured. The managed fade is uniform. No display timing, live gameplay or full-scene parity is claimed.",
+    "Static review uses the normal $86 data bank for socket and decision tables, consistent with the checked source spans. Peripheral command arguments are omitted. The room logic neither identifies the exact admission frame for the placed event nor guarantees a complete controller-only clear."
+  ]
+}

@@ -1,0 +1,2150 @@
+{
+  "id": "x1-pool-f793-08",
+  "game": "X1",
+  "title": "X1 Axe Max base, rising logs, release and player displacement",
+  "summary": "USA 1.0 projectile table $80:F793 resolves ID $08 via $80:F7A3 and $80:F81C to $81:B187. Its producer is type 3 actor $0B at $81:D023, a separate table and ID. The five parameter-zero parent events match $85:87E3, $85:87EB and $85:8802 in stage 02 and $85:9A1F and $85:9A4F in stage 08. The first reservation creates a base, then two log attempts can fail independently. A log can rise sixteen pixels, be thrown horizontally or fall into the lower position. The common order is state, submission, retention, weapon check and possible retirement. The first overlap box selects horizontal correction on equal penetration. On the vertical branch only negative signed Y writes player Y, adding one to that correction. AxeMaxTrunk.RisingDisplacement returns a positive Y correction on the opposite sign, a concrete comparison case. Its rising-state caller also has player and timing gates that require separate validation.",
+  "sources": [
+    "docs/enemies/native/axemax-controller.md",
+    "docs/parity/native-code/x1/x1-actor-slide-cannon.md",
+    "docs/parity/native-code/x1/x1-drop-motion.md",
+    "XSharp/Engine/Entities/Enemies/AxeMax/AxeMaxTrunk.cs",
+    "XSharp/Engine/Entities/Enemies/AxeMax/AxeMaxTrunkBase.cs",
+    "XSharp/Engine/Entities/Enemies/AxeMax/AxeMaxTrunkHurtbox.cs",
+    "XSharpShared/Engine/Enemies/X1/X1AxeMaxCycle.cs",
+    "XSharp.Tests/AxeMaxProjectileSlotTests.cs",
+    "XSharp.Tests/X1FullChargeMotionTests.cs",
+    "XSharp.LevelSandbox/Assets/Levels/X1/02.xlevel",
+    "XSharp.LevelSandbox/Assets/Levels/X1/08.xlevel",
+    "XSharp/Engine/Players/X3CapsuleCollisionControl.cs"
+  ],
+  "blocks": [
+    {
+      "at": "80D4F9",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "Dispatch an active slot using a doubled byte ID.",
+      "notes": {
+        "80D4F9": "Read the current direct-page ID.",
+        "80D4FB": "Double it for a word index.",
+        "80D4FD": "Index the $80:F793 program-bank table."
+      }
+    },
+    {
+      "at": "80F81C",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Long-call bridge for local ID $08.",
+      "notes": {
+        "80F81C": "Enter this controller with the slot as direct page.",
+        "80F820": "Return to the slot dispatcher."
+      }
+    },
+    {
+      "at": "80D4A3",
+      "count": 14,
+      "m": 8,
+      "x": 8,
+      "role": "Normal enemy projectile pass.",
+      "notes": {
+        "80D4A5": "First record at $1428.",
+        "80D4A9": "Every slot starts with byte A and indices.",
+        "80D4AF": "Process any occupied record after taking a position snapshot.",
+        "80D4B5": "Stride $40 through $15E8 inclusive."
+      }
+    },
+    {
+      "at": "80D4C0",
+      "count": 9,
+      "m": 8,
+      "x": 8,
+      "role": "Alternate pass over a wider range.",
+      "notes": {
+        "80D4C2": "This pass starts earlier at $1228.",
+        "80D4C6": "Normalize both register classes to bytes.",
+        "80D4CC": "Only negative occupied records enter the controller.",
+        "80D4CE": "Skip the regular position snapshot."
+      }
+    },
+    {
+      "at": "80D4D3",
+      "count": 10,
+      "m": 8,
+      "x": 8,
+      "role": "Redraw other active records when requested.",
+      "notes": {
+        "80D4D5": "Require negative submission status for redraw.",
+        "80D4E1": "Both loops use $1628 as the exclusive end."
+      }
+    },
+    {
+      "at": "80D4E9",
+      "count": 8,
+      "m": 8,
+      "x": 8,
+      "role": "Preserve old position in the ordinary pass.",
+      "notes": {
+        "80D4ED": "Remember integer X for carrying a player.",
+        "80D4F1": "Remember integer Y.",
+        "80D4F3": "Alternate processing joins here with byte A.",
+        "80D4F7": "Clear the high bit before dispatch."
+      }
+    },
+    {
+      "at": "81B187",
+      "count": 27,
+      "m": 8,
+      "x": 8,
+      "role": "Route the child, then submit, cull and process weapon contact.",
+      "notes": {
+        "81B189": "Select damage row 3 for this update. The dispatchers establish byte registers independently of the controller return path.",
+        "81B18D": "Once zero, the link latch is not refreshed by this prelude.",
+        "81B193": "Read the linked parent occupancy without checking its ID.",
+        "81B19C": "Merge saved attribute bits into the working byte.",
+        "81B1A0": "Use the even state byte directly as a word-table displacement.",
+        "81B1A3": "Submit before the broader camera test.",
+        "81B1AB": "Outside retention, skip contact and destruction effects.",
+        "81B1AD": "Test the player weapon pool.",
+        "81B1B5": "A nonzero result clears bits 1 through 3.",
+        "81B1BB": "Nonzero low seven health bits bypass cleanup.",
+        "81B1BD": "At zero health request the destruction effect.",
+        "81B1C1": "Unlink from the owner and free this slot.",
+        "81B1C4": "Clear the transient damage selector even on the retirement path."
+      }
+    },
+    {
+      "at": "81B1D1",
+      "count": 27,
+      "m": 8,
+      "x": 8,
+      "role": "Initialize the base or log using the actor lookup.",
+      "notes": {
+        "81B1D3": "Borrow the owner ID $0B for the common setup only.",
+        "81B1D5": "Load selector and runtime attributes. Clear speeds and +$30.",
+        "81B1DB": "Arm the link latch.",
+        "81B1DF": "Restore projectile ID $08.",
+        "81B1E3": "The high byte of the packed creation word is the next state.",
+        "81B1E9": "Keep just bits 1 through 3.",
+        "81B1F1": "Only sequence 2, the base, inhibits the ordinary weapon scan.",
+        "81B1F3": "Start the sequence supplied in +$0C.",
+        "81B1F9": "Initialize health to 3.",
+        "81B1FD": "Initialize contact damage to 2.",
+        "81B201": "Issue formation command $7D once during creation.",
+        "81B20A": "Install the standard collision offset and fall through to the resting path."
+      }
+    },
+    {
+      "at": "81B20E",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Initialize or rest.",
+      "notes": {
+        "81B210": "Select presentation offset 4. Even a rising replacement starts here on its initialization call.",
+        "81B212": "Tail to the common player interaction."
+      }
+    },
+    {
+      "at": "81B215",
+      "count": 16,
+      "m": 8,
+      "x": 8,
+      "role": "Regenerate with sixteen consecutive one-pixel rises.",
+      "notes": {
+        "81B217": "The latch prevents timer reload.",
+        "81B21D": "Set the countdown to sixteen.",
+        "81B221": "Switch presentation offset to 6.",
+        "81B225": "Immediately subtract one from integer Y.",
+        "81B229": "Consume one count on that same call.",
+        "81B22F": "The last move sets state 4 without resetting health.",
+        "81B233": "Run the common player interaction even on the final move."
+      }
+    },
+    {
+      "at": "81B236",
+      "count": 11,
+      "m": 8,
+      "x": 8,
+      "role": "Choose thrown direction on the first movement call.",
+      "notes": {
+        "81B238": "An already armed throw skips the parent read.",
+        "81B23E": "Fetch the word backlink even if the occupancy latch has cleared.",
+        "81B246": "Unsigned parent X below child X selects positive velocity.",
+        "81B248": "Equal or larger parent X selects minus three pixels per tick."
+      }
+    },
+    {
+      "at": "81B24D",
+      "count": 5,
+      "m": 16,
+      "x": 16,
+      "role": "Arm the signed 8.8 velocity.",
+      "notes": {
+        "81B24D": "Positive three pixels per tick.",
+        "81B250": "Both directions store the velocity here.",
+        "81B256": "Select sequence 4 before moving. The sequence service preserves the entry flags."
+      }
+    },
+    {
+      "at": "81B25A",
+      "count": 10,
+      "m": 8,
+      "x": 8,
+      "role": "Move before testing player contact.",
+      "notes": {
+        "81B25A": "Integrate X only. The first pass can reach this opcode with word indices. The repeat edge depicted here uses byte indices. The helper saves and restores status.",
+        "81B25E": "Apply solid contact first.",
+        "81B261": "Then request damaging contact before the common submission.",
+        "81B265": "No hit continues directly to terrain.",
+        "81B267": "Request the hit effect.",
+        "81B26D": "An unlinked child skips the parent notification.",
+        "81B273": "Increment the linked parent reaction byte."
+      }
+    },
+    {
+      "at": "81B276",
+      "count": 2,
+      "m": 8,
+      "x": 16,
+      "role": "Unlink on contact without exiting the child update.",
+      "notes": {
+        "81B276": "The unlinked case can also enter with byte indices. The helper normalizes them internally.",
+        "81B279": "Force byte indices before terrain."
+      }
+    },
+    {
+      "at": "81B27B",
+      "count": 5,
+      "m": 8,
+      "x": 8,
+      "role": "Check terrain even after the hit path.",
+      "notes": {
+        "81B27B": "Run the terrain service.",
+        "81B281": "Zero leaves health unchanged.",
+        "81B283": "Nonzero clears health for the later wrapper check."
+      }
+    },
+    {
+      "at": "81B286",
+      "count": 23,
+      "m": 8,
+      "x": 8,
+      "role": "Let a promoted upper log fall into the lower position.",
+      "notes": {
+        "81B288": "Initialize motion only once.",
+        "81B28E": "Clear both speed words.",
+        "81B296": "Use $40 subpixels of downward acceleration per update.",
+        "81B298": "Apply acceleration and integrate before testing Y.",
+        "81B2A3": "Stay in state 8 while unsigned integer Y is below the target number.",
+        "81B2A7": "On equality or overshoot clamp only integer Y.",
+        "81B2AB": "Enter state 4 and clear the substate.",
+        "81B2B3": "Join the shared solid interaction."
+      }
+    },
+    {
+      "at": "81B2B6",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "Skip the entire solid check when player health is zero.",
+      "notes": {
+        "81B2B9": "Ignore the upper status bit."
+      }
+    },
+    {
+      "at": "81B2BE",
+      "count": 25,
+      "m": 8,
+      "x": 8,
+      "role": "Resolve the first inclusive overlap.",
+      "notes": {
+        "81B2C0": "Clear the local support marker.",
+        "81B2C5": "First box $C0CE, offset (0,-4), half sizes (10,7).",
+        "81B2CA": "Check player $0BA8 and return the overlaps in low scratch.",
+        "81B2D1": "Install the second box without disturbing carry.",
+        "81B2D3": "No first hit still permits a second test.",
+        "81B2DD": "An exact depth tie is horizontal.",
+        "81B2DF": "Smaller X depth is also horizontal.",
+        "81B2E4": "Nonnegative signed Y skips the integer Y write. Static example with log (469,1138), player (469,1155) and player rectangle (0,-1,6,14) gives depths 17 and 2. Signed Y is +2, so this path sets bit 3 without a Y correction. The C# RisingDisplacement helper returns (0,+2).",
+        "81B2E6": "Only a negative displacement is added, reduced in magnitude by one.",
+        "81B2F3": "Negative selects the support bit, otherwise use bit 3."
+      }
+    },
+    {
+      "at": "81B2F9",
+      "count": 4,
+      "m": 8,
+      "x": 16,
+      "role": "Mark the supported side.",
+      "notes": {
+        "81B2FB": "Keep bit 2 locally for the carry calculation.",
+        "81B2FD": "OR bit 2 or bit 3 into the player contact byte."
+      }
+    },
+    {
+      "at": "81B302",
+      "count": 9,
+      "m": 16,
+      "x": 16,
+      "role": "Resolve horizontally including exact ties.",
+      "notes": {
+        "81B309": "Add the signed X correction to integer X only.",
+        "81B311": "Negative selects bit 0. Nonnegative selects bit 1."
+      }
+    },
+    {
+      "at": "81B317",
+      "count": 24,
+      "m": 8,
+      "x": 16,
+      "role": "Carry a supported player and perform the second test.",
+      "notes": {
+        "81B319": "Set the selected side bit.",
+        "81B320": "Only the first negative-Y case has a support latch.",
+        "81B327": "Compute current minus previous integer log X.",
+        "81B32D": "Apply this delta to player X.",
+        "81B337": "The wider $C0D2 box uses (0,0,13,7) at the updated player coordinates.",
+        "81B33E": "Restore normal $C0D6 box (0,0,13,6) even on a miss.",
+        "81B347": "This second test only sets side flags."
+      }
+    },
+    {
+      "at": "81B34D",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Finish the second side check.",
+      "notes": {
+        "81B34F": "Merge bit 0 or bit 1 without an additional displacement."
+      }
+    },
+    {
+      "at": "81B353",
+      "count": 12,
+      "m": 8,
+      "x": 8,
+      "role": "Unlink only an exact match.",
+      "notes": {
+        "81B353": "Save flags to handle both byte and word index callers. The displayed path is the ordinary retirement call.",
+        "81B35A": "No live parent bypasses both address comparisons.",
+        "81B360": "Compare the current direct page with the two owner links.",
+        "81B366": "Clear the lower link only if it identifies this record."
+      }
+    },
+    {
+      "at": "81B36B",
+      "count": 5,
+      "m": 16,
+      "x": 16,
+      "role": "Check the upper link, then retire unconditionally.",
+      "notes": {
+        "81B36E": "A stale reference must not erase another slot.",
+        "81B370": "Clear the matching upper link.",
+        "81B373": "The no-parent path enters with byte A. This service forces word A before clearing.",
+        "81B377": "Restore the original widths."
+      }
+    },
+    {
+      "at": "81B378",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Return to the wrapper or throw path.",
+      "notes": {
+        "81B378": "The wrapper uses byte indices. The notification path can restore word indices."
+      }
+    },
+    {
+      "at": "8283A3",
+      "count": 7,
+      "m": 16,
+      "x": 16,
+      "role": "Retire an enemy projectile.",
+      "notes": {
+        "8283A5": "Clear words at offsets 0, 2, $0E and $2C. The link, health and fractional positions are outside this reset."
+      }
+    },
+    {
+      "at": "82827D",
+      "count": 23,
+      "m": 8,
+      "x": 8,
+      "role": "Resolve the borrowed ID in the actor setup table.",
+      "notes": {
+        "828283": "Initial damage row 3.",
+        "828287": "Index = 2 * (ID - 1).",
+        "82828A": "ID $0B selects group $1C from $86:A5F8.",
+        "82828F": "The adjacent byte $1A indexes both runtime arrays.",
+        "82829F": "Clear the scan inhibitor.",
+        "8282A3": "Clear six motion bytes without clearing position fractions."
+      }
+    },
+    {
+      "at": "849B43",
+      "count": 18,
+      "m": 8,
+      "x": 8,
+      "role": "Test player weapon records after submission and retention.",
+      "notes": {
+        "849B49": "Clear the status bit before checking health.",
+        "849B4F": "The base has a nonzero +$30 and bypasses the scan.",
+        "849B53": "A hidden record returns no result.",
+        "849B55": "Start at the first weapon record.",
+        "849B62": "Skip inhibited weapons.",
+        "849B68": "Overlap carry clear advances the scan.",
+        "849B6A": "Pass a hit to the damage service with the transient row still selected."
+      }
+    },
+    {
+      "at": "849B6D",
+      "count": 9,
+      "m": 8,
+      "x": 16,
+      "role": "Advance the weapon scan or return no contact.",
+      "notes": {
+        "849B70": "Eight records at stride $40 stop before the projectile pool.",
+        "849B79": "Normalize both widths and return zero."
+      }
+    },
+    {
+      "at": "82806E",
+      "count": 16,
+      "m": 8,
+      "x": 8,
+      "role": "Test a larger retention rectangle.",
+      "notes": {
+        "82807A": "Horizontal delta must be -64 through +319 inclusive.",
+        "828089": "Vertical delta must be -64 through +287 inclusive.",
+        "82808C": "Carry survives the width restoration."
+      }
+    },
+    {
+      "at": "8280B4",
+      "count": 18,
+      "m": 8,
+      "x": 8,
+      "role": "Perform the inner submission check.",
+      "notes": {
+        "8280C0": "Horizontal delta from -32 to +287.",
+        "8280CF": "Vertical delta from -16 to +239.",
+        "8280D6": "Clear submission on a miss. The controller still tests retention."
+      }
+    },
+    {
+      "at": "8280D9",
+      "count": 8,
+      "m": 16,
+      "x": 8,
+      "role": "Submit inside the inner rectangle.",
+      "notes": {
+        "8280DD": "Set +$0E to $81.",
+        "8280E1": "Select a common presentation handler by +$12."
+      }
+    },
+    {
+      "at": "80D24D",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "Schedule the projectile pass first.",
+      "notes": {
+        "80D250": "Zero $1F14 selects routine projectile processing.",
+        "80D252": "Otherwise use the alternate pass."
+      }
+    },
+    {
+      "at": "80D257",
+      "count": 5,
+      "m": 8,
+      "x": 8,
+      "role": "Ordinary projectile visit before the intervening pool.",
+      "notes": {
+        "80D257": "New requests from the later actor pass miss this visit."
+      }
+    },
+    {
+      "at": "80D264",
+      "count": 5,
+      "m": 8,
+      "x": 8,
+      "role": "Choose the main actor pass.",
+      "notes": {
+        "80D26A": "Zero $1F15 selects the regular main actor loop."
+      }
+    },
+    {
+      "at": "80D271",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Normal main actor visit.",
+      "notes": {
+        "80D271": "Actors allocate after the regular projectile pass."
+      }
+    },
+    {
+      "at": "80D500",
+      "count": 14,
+      "m": 8,
+      "x": 8,
+      "role": "Main actors use a distinct range.",
+      "notes": {
+        "80D502": "Records span $0E68 through $11E8 at stride $40.",
+        "80D506": "Enter with byte A and indices.",
+        "80D50C": "Call the main actor dispatcher."
+      }
+    },
+    {
+      "at": "80D546",
+      "count": 12,
+      "m": 8,
+      "x": 8,
+      "role": "Select the parent through a separate table.",
+      "notes": {
+        "80D556": "Read the main actor ID and double it.",
+        "80D55A": "ID $0B selects the word at $80:F909."
+      }
+    },
+    {
+      "at": "80F9FE",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Enter Axe Max.",
+      "notes": {
+        "80F9FE": "Call the producer in bank $81."
+      }
+    },
+    {
+      "at": "81D023",
+      "count": 29,
+      "m": 8,
+      "x": 8,
+      "role": "Dispatch the parent and preserve the base after body death.",
+      "notes": {
+        "81D029": "Four-word main table.",
+        "81D030": "A dead body skips player damage.",
+        "81D036": "Check weapons.",
+        "81D048": "At zero health enter offset 6.",
+        "81D052": "Restore the saved anchor coordinates for the remaining base.",
+        "81D05A": "Test the anchor against the camera.",
+        "81D061": "Only a live body tail-calls submission."
+      }
+    },
+    {
+      "at": "81D064",
+      "count": 1,
+      "m": 8,
+      "x": 16,
+      "role": "Submit the live owner.",
+      "notes": {
+        "81D064": "The camera helper has restored the body position. The common submission service resets index widths on its visible path."
+      }
+    },
+    {
+      "at": "81D070",
+      "count": 25,
+      "m": 8,
+      "x": 8,
+      "role": "Create the required base first.",
+      "notes": {
+        "81D080": "Parent starts with eight health.",
+        "81D08D": "Preserve the original X and Y in +$33 and +$35.",
+        "81D099": "Packed word $0402 selects base sequence 2 and resting state 4.",
+        "81D09F": "Request a projectile at the original anchor.",
+        "81D0A2": "The caller compares the full returned index to zero after PLP.",
+        "81D0A7": "Base failure discards the local return address before the placement release tail."
+      }
+    },
+    {
+      "at": "81D0AC",
+      "count": 40,
+      "m": 16,
+      "x": 8,
+      "role": "Attempt lower and upper logs independently.",
+      "notes": {
+        "81D0B4": "Lower starts at anchor Y minus 16.",
+        "81D0BD": "Packed word $0403 selects log sequence 3 and rest state 4.",
+        "81D0C3": "Store zero on failure, then continue.",
+        "81D0CD": "Upper starts at anchor Y minus 32.",
+        "81D0D3": "Scratch $0004 still holds $0403 from the lower request.",
+        "81D0D9": "Store the upper link or zero.",
+        "81D0E9": "Shift the body 32 pixels right.",
+        "81D0F1": "Move the body up fourteen pixels.",
+        "81D0FD": "Start a thirty-update wait.",
+        "81D101": "Select sequence 5."
+      }
+    },
+    {
+      "at": "81D106",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Maintain links before waiting.",
+      "notes": {
+        "81D106": "Both live links return word indices. Missing links return byte indices."
+      }
+    },
+    {
+      "at": "81D109",
+      "count": 3,
+      "m": 8,
+      "x": 16,
+      "role": "Run the waiting substate and advance replacement timing.",
+      "notes": {
+        "81D109": "The shown both-live path reads +$02 as a word. Missing-link paths read its low byte.",
+        "81D10E": "Tick the regeneration countdown after the substate."
+      }
+    },
+    {
+      "at": "81D117",
+      "count": 11,
+      "m": 8,
+      "x": 16,
+      "role": "Consume a hit reaction from a released log.",
+      "notes": {
+        "81D11D": "No notification continues the ordinary timer.",
+        "81D121": "Set 120 updates and select sequence zero.",
+        "81D12D": "Consume all pending notifications together."
+      }
+    },
+    {
+      "at": "81D130",
+      "count": 13,
+      "m": 8,
+      "x": 16,
+      "role": "Gate throwing on the upper child.",
+      "notes": {
+        "81D132": "Remain in the wait until the decrement reaches zero.",
+        "81D138": "A missing upper link retries after one update.",
+        "81D13D": "Require child state 4.",
+        "81D145": "Enter the throw table at offset zero."
+      }
+    },
+    {
+      "at": "81D14A",
+      "count": 4,
+      "m": 8,
+      "x": 16,
+      "role": "Retry readiness.",
+      "notes": {
+        "81D14E": "Wait just one update."
+      }
+    },
+    {
+      "at": "81D151",
+      "count": 10,
+      "m": 8,
+      "x": 16,
+      "role": "Return from the hit reaction.",
+      "notes": {
+        "81D157": "Wait for expiry.",
+        "81D161": "Resume with 32 updates and waiting substate 2."
+      }
+    },
+    {
+      "at": "81D168",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Throwing maintains links but does not tick regeneration.",
+      "notes": {
+        "81D168": "A surviving upper log can become the lower one here."
+      }
+    },
+    {
+      "at": "81D16B",
+      "count": 2,
+      "m": 8,
+      "x": 16,
+      "role": "Select a throw step.",
+      "notes": {
+        "81D16B": "Both occupied slots leave indices wide. The missing-slot path reads only +$02.",
+        "81D16D": "Two sets of three aliased steps precede the final marker check."
+      }
+    },
+    {
+      "at": "81D17E",
+      "count": 21,
+      "m": 8,
+      "x": 16,
+      "role": "Begin or advance a throw.",
+      "notes": {
+        "81D17E": "Move forward one word in the throw table. Word indices are shown for a complete pile. A missing link leaves byte indices until the next REP.",
+        "81D18A": "Arm 36 and immediately fall through to the first decrement.",
+        "81D192": "Wait for zero.",
+        "81D198": "Without a lower child go to the final marker check.",
+        "81D19C": "Write state 6 to the selected child.",
+        "81D19F": "Reset its one-shot motion latch.",
+        "81D1A8": "Detach the lower link. The child retains its backlink."
+      }
+    },
+    {
+      "at": "81D1AD",
+      "count": 4,
+      "m": 8,
+      "x": 16,
+      "role": "Handle an absent lower log.",
+      "notes": {
+        "81D1B1": "Select final offset 12."
+      }
+    },
+    {
+      "at": "81D1B4",
+      "count": 9,
+      "m": 8,
+      "x": 8,
+      "role": "Advance to the next throw or final marker.",
+      "notes": {
+        "81D1BA": "Require a negative animation flag.",
+        "81D1BE": "Advance only at remaining duration 2."
+      }
+    },
+    {
+      "at": "81D1C7",
+      "count": 16,
+      "m": 8,
+      "x": 8,
+      "role": "Restore the waiting state.",
+      "notes": {
+        "81D1D1": "The last terminal marker requires duration 1.",
+        "81D1DD": "Restore state 2 and substate 2.",
+        "81D1E3": "Arm 32 waiting updates.",
+        "81D1E7": "Delay the next replacement by 40 admitted countdown updates."
+      }
+    },
+    {
+      "at": "81D1EA",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Continue replacements after body destruction.",
+      "notes": {
+        "81D1ED": "Join countdown handling without entering the throw state."
+      }
+    },
+    {
+      "at": "81D1F0",
+      "count": 2,
+      "m": 16,
+      "x": 8,
+      "role": "Attempt a projectile reservation.",
+      "notes": {
+        "81D1F0": "Save caller widths. Initial requests use A16 and X8, while regeneration uses both wide. The two RTS sites depict the former case.",
+        "81D1F1": "Both outcomes return byte A and word X."
+      }
+    },
+    {
+      "at": "81D1F5",
+      "count": 19,
+      "m": 8,
+      "x": 16,
+      "role": "Populate the projectile and return its address.",
+      "notes": {
+        "81D1F5": "Nonzero exits without writes.",
+        "81D1FC": "Install ID 8.",
+        "81D204": "Copy integer X only, retaining the previous fraction.",
+        "81D20A": "Copy integer Y only.",
+        "81D210": "Store the two creation parameters together.",
+        "81D219": "Set target Y to anchor minus 16 regardless of initial position.",
+        "81D21D": "Store owner direct page in child +$37.",
+        "81D220": "Return the selected record address as word A."
+      }
+    },
+    {
+      "at": "81D222",
+      "count": 1,
+      "m": 16,
+      "x": 8,
+      "role": "Successful result.",
+      "notes": {
+        "81D222": "PLP restored the calling status. Test A explicitly."
+      }
+    },
+    {
+      "at": "81D223",
+      "count": 3,
+      "m": 8,
+      "x": 16,
+      "role": "No free projectile.",
+      "notes": {
+        "81D225": "Return a zero word and restore status."
+      }
+    },
+    {
+      "at": "81D229",
+      "count": 1,
+      "m": 16,
+      "x": 8,
+      "role": "Return failed request.",
+      "notes": {
+        "81D229": "No child was published."
+      }
+    },
+    {
+      "at": "81D22A",
+      "count": 16,
+      "m": 8,
+      "x": 8,
+      "role": "Reconcile live links and the replacement timer.",
+      "notes": {
+        "81D22C": "Preserve any nonzero timer.",
+        "81D230": "Arm sixteen only if previously zero.",
+        "81D236": "An empty lower pointer or inactive lower record tries promotion.",
+        "81D244": "An inactive upper record loses its pointer.",
+        "81D246": "REP leaves word indices on the both-live return.",
+        "81D248": "Both records present cancel the timer."
+      }
+    },
+    {
+      "at": "81D24B",
+      "count": 4,
+      "m": 8,
+      "x": 16,
+      "role": "Forget an absent upper log.",
+      "notes": {
+        "81D24B": "Clear both address bytes without resetting the timer."
+      }
+    },
+    {
+      "at": "81D252",
+      "count": 9,
+      "m": 8,
+      "x": 16,
+      "role": "Promote the upper log if still active.",
+      "notes": {
+        "81D25B": "Transfer the address into the lower link.",
+        "81D25F": "Arm child state 8 and clear its motion latch."
+      }
+    },
+    {
+      "at": "81D267",
+      "count": 6,
+      "m": 8,
+      "x": 16,
+      "role": "Remove invalid links.",
+      "notes": {
+        "81D26B": "Clear the upper link after promotion or when both were absent.",
+        "81D26F": "These paths restore byte indices."
+      }
+    },
+    {
+      "at": "81D272",
+      "count": 18,
+      "m": 8,
+      "x": 8,
+      "role": "Regenerate the missing member.",
+      "notes": {
+        "81D274": "Zero timer means no work.",
+        "81D278": "Only expiry permits an allocation.",
+        "81D284": "$0203 selects sequence 3 and rising state 2.",
+        "81D289": "Missing lower goes first.",
+        "81D291": "An upper replacement starts at anchor minus 16.",
+        "81D297": "Keep zero on failure. The next maintenance pass can rearm sixteen."
+      }
+    },
+    {
+      "at": "81D29B",
+      "count": 9,
+      "m": 16,
+      "x": 16,
+      "role": "Replace the lower member before the upper one.",
+      "notes": {
+        "81D29D": "Start at anchor Y.",
+        "81D2A3": "Keep the slot index or zero.",
+        "81D2A9": "Rearm sixteen regardless of success."
+      }
+    },
+    {
+      "at": "81D2AE",
+      "count": 17,
+      "m": 8,
+      "x": 8,
+      "role": "Cull at the saved pile anchor.",
+      "notes": {
+        "81D2B8": "Substitute the original position.",
+        "81D2C2": "Restore body coordinates without losing carry.",
+        "81D2CA": "Release the owner outside the retention rectangle.",
+        "81D2AE": "Use word indices to save and restore both integer coordinates."
+      }
+    },
+    {
+      "at": "828358",
+      "count": 13,
+      "m": 16,
+      "x": 8,
+      "role": "Find a free projectile record.",
+      "notes": {
+        "82835D": "Search for the first zero header word.",
+        "828364": "Eight slots, stride $40.",
+        "82836F": "Failure returns A=1 and Z clear."
+      }
+    },
+    {
+      "at": "82833B",
+      "count": 2,
+      "m": 16,
+      "x": 16,
+      "role": "Return an available record.",
+      "notes": {
+        "82833B": "Set Z and narrow A while preserving the word index."
+      }
+    },
+    {
+      "at": "828387",
+      "count": 16,
+      "m": 16,
+      "x": 8,
+      "role": "Release the main actor and optional placement.",
+      "notes": {
+        "82838B": "Word +$0C is the parent placement pointer.",
+        "828394": "Clear the pointed byte in bank $7E when present.",
+        "82839A": "Clear header, state and status words."
+      }
+    }
+  ],
+  "fields": [
+    {
+      "base": "Projectile direct page, stride $40",
+      "offset": "+$00",
+      "size": 1,
+      "meaning": "Occupancy byte set only after successful reservation.",
+      "refs": [
+        "81D1F7",
+        "80D4AB",
+        "8283A5"
+      ]
+    },
+    {
+      "base": "Projectile direct page, stride $40",
+      "offset": "+$01",
+      "size": 1,
+      "meaning": "Even state byte. Values 0, 2, 4, 6 and 8 select initialization, rise, rest, throw and settle.",
+      "refs": [
+        "81B19E",
+        "81B1E3",
+        "81B22F",
+        "81B2AB",
+        "81D19C",
+        "81D25F"
+      ]
+    },
+    {
+      "base": "Projectile direct page, stride $40",
+      "offset": "+$02",
+      "size": 1,
+      "meaning": "One-shot motion latch reset at release, promotion or completed movement.",
+      "refs": [
+        "81B215",
+        "81B236",
+        "81B286",
+        "81D19F",
+        "81D262"
+      ]
+    },
+    {
+      "base": "Projectile direct page, stride $40",
+      "offset": "+$04",
+      "size": 3,
+      "meaning": "X with fraction first. Creation copies only the integer word at +$05.",
+      "refs": [
+        "81D204",
+        "81B244",
+        "81B324"
+      ]
+    },
+    {
+      "base": "Projectile direct page, stride $40",
+      "offset": "+$07",
+      "size": 3,
+      "meaning": "Y with fraction first. Rise subtracts from the integer word at +$08.",
+      "refs": [
+        "81D20A",
+        "81B225",
+        "81B29E",
+        "81B2A7"
+      ]
+    },
+    {
+      "base": "Projectile direct page, stride $40",
+      "offset": "+$0A",
+      "size": 1,
+      "meaning": "Projectile ID $08 temporarily replaced by actor ID $0B for common initialization.",
+      "refs": [
+        "81D1FC",
+        "81B1D3",
+        "81B1DF",
+        "80D4F9"
+      ]
+    },
+    {
+      "base": "Projectile direct page, stride $40",
+      "offset": "+$0C",
+      "size": 1,
+      "meaning": "Low creation byte. Sequence 2 denotes a base and 3 a log.",
+      "refs": [
+        "81D210",
+        "81B1EB"
+      ]
+    },
+    {
+      "base": "Projectile direct page, stride $40",
+      "offset": "+$0D",
+      "size": 1,
+      "meaning": "High creation byte. Four selects rest and two selects a rising replacement.",
+      "refs": [
+        "81D210",
+        "81B1E1"
+      ]
+    },
+    {
+      "base": "Projectile direct page, stride $40",
+      "offset": "+$0E",
+      "size": 1,
+      "meaning": "Submission byte. Zero suppresses the weapon scan.",
+      "refs": [
+        "80D4F7",
+        "8280D6",
+        "8280DD",
+        "849B51"
+      ]
+    },
+    {
+      "base": "Projectile direct page, stride $40",
+      "offset": "+$11",
+      "size": 1,
+      "meaning": "Working attribute merged with saved bits before dispatch, masked on weapon response.",
+      "refs": [
+        "81B19C",
+        "81B1B5",
+        "81B1E5"
+      ]
+    },
+    {
+      "base": "Projectile direct page, stride $40",
+      "offset": "+$12",
+      "size": 1,
+      "meaning": "Presentation offset 4 at rest or 6 on rising entry.",
+      "refs": [
+        "81B210",
+        "81B221",
+        "8280E1"
+      ]
+    },
+    {
+      "base": "Projectile direct page, stride $40",
+      "offset": "+$16",
+      "size": 1,
+      "meaning": "Group $1C from the borrowed lookup.",
+      "refs": [
+        "82828D"
+      ]
+    },
+    {
+      "base": "Projectile direct page, stride $40",
+      "offset": "+$18",
+      "size": 1,
+      "meaning": "Runtime entry indexed by $1A under the common data bank.",
+      "refs": [
+        "828297"
+      ]
+    },
+    {
+      "base": "Projectile direct page, stride $40",
+      "offset": "+$1A",
+      "size": 2,
+      "meaning": "Horizontal signed 8.8 velocity, plus or minus $0300 after release.",
+      "refs": [
+        "8282A3",
+        "81B250",
+        "81B290"
+      ]
+    },
+    {
+      "base": "Projectile direct page, stride $40",
+      "offset": "+$1C",
+      "size": 2,
+      "meaning": "Vertical signed 8.8 velocity, reset on promotion.",
+      "refs": [
+        "8282A5",
+        "81B28E"
+      ]
+    },
+    {
+      "base": "Projectile direct page, stride $40",
+      "offset": "+$1E",
+      "size": 1,
+      "meaning": "Settle acceleration of $40 subpixels per tick.",
+      "refs": [
+        "8282A7",
+        "81B296"
+      ]
+    },
+    {
+      "base": "Projectile direct page, stride $40",
+      "offset": "+$20",
+      "size": 2,
+      "meaning": "Collision offset switched from $C0CE to $C0D2 and back to $C0D6 for normal contact.",
+      "refs": [
+        "81B20A",
+        "81B2C5",
+        "81B2D1",
+        "81B33E"
+      ]
+    },
+    {
+      "base": "Projectile direct page, stride $40",
+      "offset": "+$22",
+      "size": 2,
+      "meaning": "Previous integer X used to carry a supported player.",
+      "refs": [
+        "80D4ED",
+        "81B327"
+      ]
+    },
+    {
+      "base": "Projectile direct page, stride $40",
+      "offset": "+$24",
+      "size": 2,
+      "meaning": "Previous integer Y saved only by the regular pass.",
+      "refs": [
+        "80D4F1"
+      ]
+    },
+    {
+      "base": "Projectile direct page, stride $40",
+      "offset": "+$26",
+      "size": 1,
+      "meaning": "Contact damage 2.",
+      "refs": [
+        "81B1FD"
+      ]
+    },
+    {
+      "base": "Projectile direct page, stride $40",
+      "offset": "+$27",
+      "size": 1,
+      "meaning": "Three health units. Low seven bits determine retirement. Terrain can zero this byte.",
+      "refs": [
+        "81B1F9",
+        "81B1B7",
+        "81B283"
+      ]
+    },
+    {
+      "base": "Projectile direct page, stride $40",
+      "offset": "+$28",
+      "size": 1,
+      "meaning": "Damage row 3 during this controller and zero at return.",
+      "refs": [
+        "81B189",
+        "81B1C4"
+      ]
+    },
+    {
+      "base": "Projectile direct page, stride $40",
+      "offset": "+$2B",
+      "size": 1,
+      "meaning": "Terrain status after horizontal motion.",
+      "refs": [
+        "81B27F"
+      ]
+    },
+    {
+      "base": "Projectile direct page, stride $40",
+      "offset": "+$2C",
+      "size": 1,
+      "meaning": "Support bit 2 requests horizontal carry.",
+      "refs": [
+        "81B2C0",
+        "81B2FB",
+        "81B31E"
+      ]
+    },
+    {
+      "base": "Projectile direct page, stride $40",
+      "offset": "+$30",
+      "size": 1,
+      "meaning": "Weapon scan inhibitor set for the base only at creation.",
+      "refs": [
+        "82829F",
+        "81B1F1",
+        "849B4D"
+      ]
+    },
+    {
+      "base": "Projectile direct page, stride $40",
+      "offset": "+$37",
+      "size": 2,
+      "meaning": "Owner direct page, used as a word address after release too.",
+      "refs": [
+        "81D21D",
+        "81B191",
+        "81B23E",
+        "81B271",
+        "81B35C"
+      ]
+    },
+    {
+      "base": "Projectile direct page, stride $40",
+      "offset": "+$39",
+      "size": 1,
+      "meaning": "Rising countdown loaded with sixteen and decremented immediately.",
+      "refs": [
+        "81B21D",
+        "81B229"
+      ]
+    },
+    {
+      "base": "Projectile direct page, stride $40",
+      "offset": "+$3A",
+      "size": 2,
+      "meaning": "Target Y at anchor minus sixteen for upper-to-lower promotion.",
+      "refs": [
+        "81D219",
+        "81B2A1",
+        "81B2A5"
+      ]
+    },
+    {
+      "base": "Projectile direct page, stride $40",
+      "offset": "+$3C",
+      "size": 1,
+      "meaning": "Saved palette attribute bits $0E.",
+      "refs": [
+        "81B1E9",
+        "81B19A"
+      ]
+    },
+    {
+      "base": "Projectile direct page, stride $40",
+      "offset": "+$3D",
+      "size": 1,
+      "meaning": "Parent occupancy latch. A zero suppresses refresh, notification and unlink attempts.",
+      "refs": [
+        "81B1DB",
+        "81B18B",
+        "81B196",
+        "81B26B",
+        "81B358"
+      ]
+    },
+    {
+      "base": "Axe Max owner direct page",
+      "offset": "+$01",
+      "size": 1,
+      "meaning": "Main offsets 0, 2, 4 and 6.",
+      "refs": [
+        "81D027",
+        "81D048",
+        "81D145"
+      ]
+    },
+    {
+      "base": "Axe Max owner direct page",
+      "offset": "+$02",
+      "size": 1,
+      "meaning": "Even waiting or throwing substate. Both-live lookup can consume the adjacent high byte too.",
+      "refs": [
+        "81D109",
+        "81D16B",
+        "81D17E",
+        "81D1DF"
+      ]
+    },
+    {
+      "base": "Axe Max owner direct page",
+      "offset": "+$0B",
+      "size": 1,
+      "meaning": "Regeneration countdown. Complete pile cancels it and throwing does not advance it.",
+      "refs": [
+        "81D0F5",
+        "81D1E7",
+        "81D230",
+        "81D248",
+        "81D276",
+        "81D2A9"
+      ]
+    },
+    {
+      "base": "Axe Max owner direct page",
+      "offset": "+$33",
+      "size": 2,
+      "meaning": "Anchor X.",
+      "refs": [
+        "81D08D",
+        "81D27C",
+        "81D2B6"
+      ]
+    },
+    {
+      "base": "Axe Max owner direct page",
+      "offset": "+$35",
+      "size": 2,
+      "meaning": "Anchor Y.",
+      "refs": [
+        "81D094",
+        "81D213",
+        "81D28B",
+        "81D29B"
+      ]
+    },
+    {
+      "base": "Axe Max owner direct page",
+      "offset": "+$37",
+      "size": 2,
+      "meaning": "Lower slot address. Cleared on release and reassigned on promotion.",
+      "refs": [
+        "81D0C3",
+        "81D196",
+        "81D1A8",
+        "81D25B",
+        "81D2A3",
+        "81B361"
+      ]
+    },
+    {
+      "base": "Axe Max owner direct page",
+      "offset": "+$39",
+      "size": 2,
+      "meaning": "Upper slot address or zero.",
+      "refs": [
+        "81D0D9",
+        "81D136",
+        "81D23D",
+        "81D26B",
+        "81D297",
+        "81B36B"
+      ]
+    },
+    {
+      "base": "Axe Max owner direct page",
+      "offset": "+$3B",
+      "size": 1,
+      "meaning": "Action timing, independent of regeneration.",
+      "refs": [
+        "81D0FD",
+        "81D121",
+        "81D14E",
+        "81D18A",
+        "81D190",
+        "81D1E3"
+      ]
+    },
+    {
+      "base": "Axe Max owner direct page",
+      "offset": "+$3D",
+      "size": 1,
+      "meaning": "Reaction count incremented by successful thrown contact.",
+      "refs": [
+        "81D082",
+        "81D11B",
+        "81D12D",
+        "81B273"
+      ]
+    },
+    {
+      "base": "Low RAM",
+      "offset": "$0000",
+      "size": 2,
+      "meaning": "Creation X or signed horizontal overlap.",
+      "refs": [
+        "81D201",
+        "81B302"
+      ]
+    },
+    {
+      "base": "Low RAM",
+      "offset": "$0002",
+      "size": 2,
+      "meaning": "Creation Y or signed vertical overlap.",
+      "refs": [
+        "81D207",
+        "81B2E1"
+      ]
+    },
+    {
+      "base": "Low RAM",
+      "offset": "$0004",
+      "size": 2,
+      "meaning": "Packed creation parameters or unsigned inclusive X penetration.",
+      "refs": [
+        "81D20D",
+        "81B2D7"
+      ]
+    },
+    {
+      "base": "Low RAM",
+      "offset": "$0006",
+      "size": 2,
+      "meaning": "Unsigned inclusive Y penetration.",
+      "refs": [
+        "81B2DA"
+      ]
+    },
+    {
+      "base": "Low RAM",
+      "offset": "$0BAD",
+      "size": 2,
+      "meaning": "Player integer X for horizontal resolution and carry.",
+      "refs": [
+        "81B309",
+        "81B32D"
+      ]
+    },
+    {
+      "base": "Low RAM",
+      "offset": "$0BB0",
+      "size": 2,
+      "meaning": "Player integer Y. Negative vertical correction only.",
+      "refs": [
+        "81B2EB"
+      ]
+    },
+    {
+      "base": "Low RAM",
+      "offset": "$0BCF",
+      "size": 1,
+      "meaning": "Low seven health bits enable solid interaction.",
+      "refs": [
+        "81B2B6"
+      ]
+    },
+    {
+      "base": "Low RAM",
+      "offset": "$0BD4",
+      "size": 1,
+      "meaning": "Side flags 1 or 2 and vertical flags 4 or 8, ORed in place.",
+      "refs": [
+        "81B2FD",
+        "81B319",
+        "81B34F"
+      ]
+    },
+    {
+      "base": "Assumed DBR $86",
+      "offset": "$A5F8",
+      "size": 2,
+      "meaning": "ID $0B row. Group $1C and runtime index $1A.",
+      "refs": [
+        "82828A",
+        "82828F"
+      ]
+    },
+    {
+      "base": "Assumed DBR $86",
+      "offset": "$C0CE",
+      "size": 12,
+      "meaning": "Three four-byte rectangles at stride four. Signed center X and Y followed by unsigned half-width and half-height.",
+      "refs": [
+        "81B2C2",
+        "81B2CE",
+        "81B33B"
+      ]
+    }
+  ],
+  "pointers": [
+    {
+      "at": "80F7A3",
+      "width": 2,
+      "bank": "80",
+      "target": "80F81C",
+      "use": "80D4FD",
+      "meaning": "Local ID $08 selects this word in table $F793."
+    },
+    {
+      "at": "80F81D",
+      "width": 3,
+      "bank": "81",
+      "target": "81B187",
+      "use": "80F81C",
+      "meaning": "Long entry of the selected controller."
+    },
+    {
+      "at": "81B1C7",
+      "width": 2,
+      "bank": "81",
+      "target": "81B1D1",
+      "use": "81B1A0",
+      "meaning": "Offset 0. Initialize."
+    },
+    {
+      "at": "81B1C9",
+      "width": 2,
+      "bank": "81",
+      "target": "81B215",
+      "use": "81B1A0",
+      "meaning": "Offset 2. Regenerate upward."
+    },
+    {
+      "at": "81B1CB",
+      "width": 2,
+      "bank": "81",
+      "target": "81B20E",
+      "use": "81B1A0",
+      "meaning": "Offset 4. Rest as a solid."
+    },
+    {
+      "at": "81B1CD",
+      "width": 2,
+      "bank": "81",
+      "target": "81B236",
+      "use": "81B1A0",
+      "meaning": "Offset 6. Fly horizontally."
+    },
+    {
+      "at": "81B1CF",
+      "width": 2,
+      "bank": "81",
+      "target": "81B286",
+      "use": "81B1A0",
+      "meaning": "Offset 8. Settle into the lower position."
+    },
+    {
+      "at": "80F909",
+      "width": 2,
+      "bank": "80",
+      "target": "80F9FE",
+      "use": "80D55A",
+      "meaning": "Actor ID $0B at $F8F3 + $16."
+    },
+    {
+      "at": "81D068",
+      "width": 2,
+      "bank": "81",
+      "target": "81D070",
+      "use": "81D029",
+      "meaning": "Owner state 0. Create the pile."
+    },
+    {
+      "at": "81D06A",
+      "width": 2,
+      "bank": "81",
+      "target": "81D106",
+      "use": "81D029",
+      "meaning": "Owner state 2. Wait or react."
+    },
+    {
+      "at": "81D06C",
+      "width": 2,
+      "bank": "81",
+      "target": "81D168",
+      "use": "81D029",
+      "meaning": "Owner state 4. Throw."
+    },
+    {
+      "at": "81D06E",
+      "width": 2,
+      "bank": "81",
+      "target": "81D1EA",
+      "use": "81D029",
+      "meaning": "Owner state 6. Maintain the remaining pile."
+    },
+    {
+      "at": "81D111",
+      "width": 2,
+      "bank": "81",
+      "target": "81D117",
+      "use": "81D10B",
+      "meaning": "Waiting substate 0."
+    },
+    {
+      "at": "81D113",
+      "width": 2,
+      "bank": "81",
+      "target": "81D117",
+      "use": "81D10B",
+      "meaning": "Waiting substate 2."
+    },
+    {
+      "at": "81D115",
+      "width": 2,
+      "bank": "81",
+      "target": "81D151",
+      "use": "81D10B",
+      "meaning": "Waiting substate 4."
+    },
+    {
+      "at": "81D170",
+      "width": 2,
+      "bank": "81",
+      "target": "81D17E",
+      "use": "81D16D",
+      "meaning": "Throw substate 0."
+    },
+    {
+      "at": "81D172",
+      "width": 2,
+      "bank": "81",
+      "target": "81D18C",
+      "use": "81D16D",
+      "meaning": "Throw substate 2."
+    },
+    {
+      "at": "81D174",
+      "width": 2,
+      "bank": "81",
+      "target": "81D1B4",
+      "use": "81D16D",
+      "meaning": "Throw substate 4."
+    },
+    {
+      "at": "81D176",
+      "width": 2,
+      "bank": "81",
+      "target": "81D17E",
+      "use": "81D16D",
+      "meaning": "Throw substate 6."
+    },
+    {
+      "at": "81D178",
+      "width": 2,
+      "bank": "81",
+      "target": "81D18C",
+      "use": "81D16D",
+      "meaning": "Throw substate 8."
+    },
+    {
+      "at": "81D17A",
+      "width": 2,
+      "bank": "81",
+      "target": "81D1B4",
+      "use": "81D16D",
+      "meaning": "Throw substate 10."
+    },
+    {
+      "at": "81D17C",
+      "width": 2,
+      "bank": "81",
+      "target": "81D1C7",
+      "use": "81D16D",
+      "meaning": "Throw substate 12."
+    },
+    {
+      "at": "80D4B0",
+      "width": 2,
+      "bank": "80",
+      "target": "80D4E9",
+      "use": "80D4AF",
+      "meaning": "Preserve old position in the ordinary pass."
+    },
+    {
+      "at": "80D4CF",
+      "width": 2,
+      "bank": "80",
+      "target": "80D4F3",
+      "use": "80D4CE",
+      "meaning": "Alternate active record skips the position snapshot and enters at the status reset."
+    },
+    {
+      "at": "80D4D8",
+      "width": 3,
+      "bank": "82",
+      "target": "8280B4",
+      "use": "80D4D7",
+      "meaning": "Perform the inner submission check."
+    },
+    {
+      "at": "81B1A4",
+      "width": 3,
+      "bank": "82",
+      "target": "8280B4",
+      "use": "81B1A3",
+      "meaning": "Perform the inner submission check."
+    },
+    {
+      "at": "81B1A8",
+      "width": 3,
+      "bank": "82",
+      "target": "82806E",
+      "use": "81B1A7",
+      "meaning": "Test a larger retention rectangle."
+    },
+    {
+      "at": "81B1AE",
+      "width": 3,
+      "bank": "84",
+      "target": "849B43",
+      "use": "81B1AD",
+      "meaning": "Test player weapon records after submission and retention."
+    },
+    {
+      "at": "81B1BE",
+      "width": 3,
+      "bank": "84",
+      "target": "84A4AB",
+      "use": "81B1BD",
+      "meaning": "Request destruction effect."
+    },
+    {
+      "at": "81B1C2",
+      "width": 2,
+      "bank": "81",
+      "target": "81B353",
+      "use": "81B1C1",
+      "meaning": "Unlink only an exact match."
+    },
+    {
+      "at": "81B1D6",
+      "width": 3,
+      "bank": "82",
+      "target": "82827D",
+      "use": "81B1D5",
+      "meaning": "Resolve the borrowed ID in the actor setup table."
+    },
+    {
+      "at": "81B1F4",
+      "width": 3,
+      "bank": "84",
+      "target": "848F07",
+      "use": "81B1F3",
+      "meaning": "Start a selected sequence."
+    },
+    {
+      "at": "81B202",
+      "width": 3,
+      "bank": "80",
+      "target": "8088A2",
+      "use": "81B201",
+      "meaning": "Issue a control command."
+    },
+    {
+      "at": "81B213",
+      "width": 2,
+      "bank": "81",
+      "target": "81B2B6",
+      "use": "81B212",
+      "meaning": "Skip the entire solid check when player health is zero."
+    },
+    {
+      "at": "81B234",
+      "width": 2,
+      "bank": "81",
+      "target": "81B2B6",
+      "use": "81B233",
+      "meaning": "Skip the entire solid check when player health is zero."
+    },
+    {
+      "at": "81B257",
+      "width": 3,
+      "bank": "84",
+      "target": "848F07",
+      "use": "81B256",
+      "meaning": "Start a selected sequence."
+    },
+    {
+      "at": "81B25B",
+      "width": 3,
+      "bank": "82",
+      "target": "82823E",
+      "use": "81B25A",
+      "meaning": "Move horizontally."
+    },
+    {
+      "at": "81B25F",
+      "width": 2,
+      "bank": "81",
+      "target": "81B2B6",
+      "use": "81B25E",
+      "meaning": "Skip the entire solid check when player health is zero."
+    },
+    {
+      "at": "81B262",
+      "width": 3,
+      "bank": "84",
+      "target": "849B03",
+      "use": "81B261",
+      "meaning": "Check player contact."
+    },
+    {
+      "at": "81B268",
+      "width": 3,
+      "bank": "84",
+      "target": "84A4AB",
+      "use": "81B267",
+      "meaning": "Request destruction effect."
+    },
+    {
+      "at": "81B277",
+      "width": 2,
+      "bank": "81",
+      "target": "81B353",
+      "use": "81B276",
+      "meaning": "Unlink only an exact match."
+    },
+    {
+      "at": "81B27C",
+      "width": 3,
+      "bank": "84",
+      "target": "8491BE",
+      "use": "81B27B",
+      "meaning": "Check terrain."
+    },
+    {
+      "at": "81B299",
+      "width": 3,
+      "bank": "82",
+      "target": "8281E8",
+      "use": "81B298",
+      "meaning": "Apply vertical acceleration and integrate."
+    },
+    {
+      "at": "81B2B4",
+      "width": 2,
+      "bank": "81",
+      "target": "81B2B6",
+      "use": "81B2B3",
+      "meaning": "Skip the entire solid check when player health is zero."
+    },
+    {
+      "at": "81B2CB",
+      "width": 3,
+      "bank": "84",
+      "target": "849C0E",
+      "use": "81B2CA",
+      "meaning": "Compute inclusive box overlap."
+    },
+    {
+      "at": "81B338",
+      "width": 3,
+      "bank": "84",
+      "target": "849C0E",
+      "use": "81B337",
+      "meaning": "Compute inclusive box overlap."
+    },
+    {
+      "at": "81B374",
+      "width": 3,
+      "bank": "82",
+      "target": "8283A3",
+      "use": "81B373",
+      "meaning": "Retire an enemy projectile."
+    },
+    {
+      "at": "849B65",
+      "width": 3,
+      "bank": "84",
+      "target": "849C0E",
+      "use": "849B64",
+      "meaning": "Compute inclusive box overlap."
+    },
+    {
+      "at": "849B6B",
+      "width": 2,
+      "bank": "84",
+      "target": "849E10",
+      "use": "849B6A",
+      "meaning": "Resolve weapon damage."
+    },
+    {
+      "at": "80D253",
+      "width": 2,
+      "bank": "80",
+      "target": "80D4C0",
+      "use": "80D252",
+      "meaning": "Alternate pass over a wider range."
+    },
+    {
+      "at": "80D258",
+      "width": 2,
+      "bank": "80",
+      "target": "80D4A3",
+      "use": "80D257",
+      "meaning": "Normal enemy projectile pass."
+    },
+    {
+      "at": "80D260",
+      "width": 2,
+      "bank": "80",
+      "target": "80D316",
+      "use": "80D25F",
+      "meaning": "Visit the intervening alternate pool."
+    },
+    {
+      "at": "80D265",
+      "width": 2,
+      "bank": "80",
+      "target": "80D2F4",
+      "use": "80D264",
+      "meaning": "Visit the intervening normal pool."
+    },
+    {
+      "at": "80D26D",
+      "width": 2,
+      "bank": "80",
+      "target": "80D51D",
+      "use": "80D26C",
+      "meaning": "Alternate main actor visit."
+    },
+    {
+      "at": "80D272",
+      "width": 2,
+      "bank": "80",
+      "target": "80D500",
+      "use": "80D271",
+      "meaning": "Main actors use a distinct range."
+    },
+    {
+      "at": "80D50D",
+      "width": 2,
+      "bank": "80",
+      "target": "80D546",
+      "use": "80D50C",
+      "meaning": "Select the parent through a separate table."
+    },
+    {
+      "at": "80F9FF",
+      "width": 3,
+      "bank": "81",
+      "target": "81D023",
+      "use": "80F9FE",
+      "meaning": "Dispatch the parent and preserve the base after body death."
+    },
+    {
+      "at": "81D033",
+      "width": 3,
+      "bank": "84",
+      "target": "849B03",
+      "use": "81D032",
+      "meaning": "Check player contact."
+    },
+    {
+      "at": "81D037",
+      "width": 3,
+      "bank": "84",
+      "target": "849B43",
+      "use": "81D036",
+      "meaning": "Test player weapon records after submission and retention."
+    },
+    {
+      "at": "81D04B",
+      "width": 3,
+      "bank": "84",
+      "target": "84A4AB",
+      "use": "81D04A",
+      "meaning": "Request destruction effect."
+    },
+    {
+      "at": "81D05B",
+      "width": 2,
+      "bank": "81",
+      "target": "81D2AE",
+      "use": "81D05A",
+      "meaning": "Cull at the saved pile anchor."
+    },
+    {
+      "at": "81D065",
+      "width": 3,
+      "bank": "82",
+      "target": "8280B4",
+      "use": "81D064",
+      "meaning": "Perform the inner submission check."
+    },
+    {
+      "at": "81D071",
+      "width": 3,
+      "bank": "82",
+      "target": "82827D",
+      "use": "81D070",
+      "meaning": "Resolve the borrowed ID in the actor setup table."
+    },
+    {
+      "at": "81D0A0",
+      "width": 2,
+      "bank": "81",
+      "target": "81D1F0",
+      "use": "81D09F",
+      "meaning": "Attempt a projectile reservation."
+    },
+    {
+      "at": "81D0A9",
+      "width": 3,
+      "bank": "82",
+      "target": "828387",
+      "use": "81D0A8",
+      "meaning": "Release the main actor and optional placement."
+    },
+    {
+      "at": "81D0C1",
+      "width": 2,
+      "bank": "81",
+      "target": "81D1F0",
+      "use": "81D0C0",
+      "meaning": "Attempt a projectile reservation."
+    },
+    {
+      "at": "81D0D7",
+      "width": 2,
+      "bank": "81",
+      "target": "81D1F0",
+      "use": "81D0D6",
+      "meaning": "Attempt a projectile reservation."
+    },
+    {
+      "at": "81D102",
+      "width": 3,
+      "bank": "84",
+      "target": "848F07",
+      "use": "81D101",
+      "meaning": "Start a selected sequence."
+    },
+    {
+      "at": "81D107",
+      "width": 2,
+      "bank": "81",
+      "target": "81D22A",
+      "use": "81D106",
+      "meaning": "Reconcile live links and the replacement timer."
+    },
+    {
+      "at": "81D10F",
+      "width": 2,
+      "bank": "81",
+      "target": "81D272",
+      "use": "81D10E",
+      "meaning": "Regenerate the missing member."
+    },
+    {
+      "at": "81D118",
+      "width": 3,
+      "bank": "84",
+      "target": "848EEA",
+      "use": "81D117",
+      "meaning": "Advance the active sequence."
+    },
+    {
+      "at": "81D126",
+      "width": 3,
+      "bank": "84",
+      "target": "848F07",
+      "use": "81D125",
+      "meaning": "Start a selected sequence."
+    },
+    {
+      "at": "81D152",
+      "width": 3,
+      "bank": "84",
+      "target": "848EEA",
+      "use": "81D151",
+      "meaning": "Advance the active sequence."
+    },
+    {
+      "at": "81D15C",
+      "width": 3,
+      "bank": "84",
+      "target": "848F07",
+      "use": "81D15B",
+      "meaning": "Start a selected sequence."
+    },
+    {
+      "at": "81D169",
+      "width": 2,
+      "bank": "81",
+      "target": "81D22A",
+      "use": "81D168",
+      "meaning": "Reconcile live links and the replacement timer."
+    },
+    {
+      "at": "81D185",
+      "width": 3,
+      "bank": "84",
+      "target": "848F07",
+      "use": "81D184",
+      "meaning": "Start a selected sequence."
+    },
+    {
+      "at": "81D18D",
+      "width": 3,
+      "bank": "84",
+      "target": "848EEA",
+      "use": "81D18C",
+      "meaning": "Advance the active sequence."
+    },
+    {
+      "at": "81D1B5",
+      "width": 3,
+      "bank": "84",
+      "target": "848EEA",
+      "use": "81D1B4",
+      "meaning": "Advance the active sequence."
+    },
+    {
+      "at": "81D1C8",
+      "width": 3,
+      "bank": "84",
+      "target": "848EEA",
+      "use": "81D1C7",
+      "meaning": "Advance the active sequence."
+    },
+    {
+      "at": "81D1D8",
+      "width": 3,
+      "bank": "84",
+      "target": "848F07",
+      "use": "81D1D7",
+      "meaning": "Start a selected sequence."
+    },
+    {
+      "at": "81D1EB",
+      "width": 2,
+      "bank": "81",
+      "target": "81D22A",
+      "use": "81D1EA",
+      "meaning": "Reconcile live links and the replacement timer."
+    },
+    {
+      "at": "81D1EE",
+      "width": 2,
+      "bank": "81",
+      "target": "81D272",
+      "use": "81D1ED",
+      "meaning": "Regenerate the missing member."
+    },
+    {
+      "at": "81D1F2",
+      "width": 3,
+      "bank": "82",
+      "target": "828358",
+      "use": "81D1F1",
+      "meaning": "Find a free projectile record."
+    },
+    {
+      "at": "81D295",
+      "width": 2,
+      "bank": "81",
+      "target": "81D1F0",
+      "use": "81D294",
+      "meaning": "Attempt a projectile reservation."
+    },
+    {
+      "at": "81D2A1",
+      "width": 2,
+      "bank": "81",
+      "target": "81D1F0",
+      "use": "81D2A0",
+      "meaning": "Attempt a projectile reservation."
+    },
+    {
+      "at": "81D2BF",
+      "width": 3,
+      "bank": "82",
+      "target": "82806E",
+      "use": "81D2BE",
+      "meaning": "Test a larger retention rectangle."
+    },
+    {
+      "at": "81D2CB",
+      "width": 3,
+      "bank": "82",
+      "target": "828387",
+      "use": "81D2CA",
+      "meaning": "Release the main actor and optional placement."
+    }
+  ],
+  "gaps": [
+    "All checks are static. The positive-Y difference is a helper-level comparison, with no claim about live frame reachability or the cause of any recorded divergence. The second contact pass, effective player collider and update order must be compared together.",
+    "Data reads use the standard X1 DBR $86 assumption. The code contains no generation check on the parent backlink. Reuse after a missed inactive interval remains a case to test.",
+    "The USA Rev 1 code is shifted and is outside this listing. Service internals for damage, terrain, animation and command playback are outside this controller review."
+  ]
+}

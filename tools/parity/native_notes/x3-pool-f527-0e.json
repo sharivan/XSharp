@@ -1,0 +1,740 @@
+{
+  "id": "x3-pool-f527-0e",
+  "game": "X3",
+  "title": "Player action $0C turning burst effects",
+  "summary": "X3 USA revision 00, SHA-1 b226f7ec59283b05c1e276e2f433893f45027cac. No direct family-one placement for ID $0E was found. The player lethal-contact action requests a group of eight, followed by five more groups of up to eight if +$B6 is zero. The two sets of starting headings interleave. The first movement uses twice vector X but unscaled Y. Later turns double both components. With uninterrupted updates, turns occur after movement visits 1, 3, 6, 10, 15, 21, 28, 36, 45 and 55. The lifetime expires on visit 64 before the next turn at 66. The script service runs twice per active movement visit. A normal timeout clears the header before the final submission attempt. Queue fullness alone leaves the in-range flag set. This distinction matters when comparing visible effects with active slots.",
+  "sources": [
+    "EnemyExtractor/RomImage.cs",
+    "docs/parity/native-code/x3/x3-service-04a89d.md",
+    "docs/parity/native-code/x3/x3-player-states.md",
+    "docs/parity/native-code/x3/x3-gravity-beetle.md"
+  ],
+  "blocks": [
+    {
+      "at": "80DB07",
+      "count": 19,
+      "m": 8,
+      "x": 8,
+      "role": "Visit the ordinary 32-byte effect pool.",
+      "notes": {
+        "80DB09": "First slot at $1818.",
+        "80DB0D": "Force A and index registers to bytes for each slot.",
+        "80DB11": "Skip unused records.",
+        "80DB15": "Clear previous submission bit seven.",
+        "80DB19": "Double ID $0E to byte index $1C.",
+        "80DB1B": "Read a word in the program bank at $F527 + $1C.",
+        "80DB21": "Step by $20.",
+        "80DB27": "Stop before $1D18, covering 40 slots."
+      }
+    },
+    {
+      "at": "80DB2C",
+      "count": 14,
+      "m": 8,
+      "x": 8,
+      "role": "Perform the restricted effect scan.",
+      "notes": {
+        "80DB32": "Set both widths to eight.",
+        "80DB36": "Skip inactive slots.",
+        "80DB38": "The controller runs only when bit seven is set in the activity byte.",
+        "80DB3C": "Clear bit seven of the submission byte before dispatch.",
+        "80DB42": "Use the same effect directory as the ordinary scan.",
+        "80DB45": "Skip passive processing."
+      }
+    },
+    {
+      "at": "80F5F5",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Bridge effect $0E to the bank $01 handler.",
+      "notes": {
+        "80F5F5": "Both pool passes call this target.",
+        "80F5F9": "Return to the slot loop."
+      }
+    },
+    {
+      "at": "01F711",
+      "count": 6,
+      "m": 8,
+      "x": 8,
+      "role": "Dispatch and submit, then test the submission status.",
+      "notes": {
+        "01F711": "Use mode +$01 directly as a byte offset.",
+        "01F713": "The two valid words are at $01:F723 and $01:F725.",
+        "01F716": "Submit after either state returns.",
+        "01F71C": "Any nonzero +$0E retains the current slot header.",
+        "01F71E": "A zero status tail-calls the ordinary clear service."
+      }
+    },
+    {
+      "at": "01F722",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Return from the common submission test.",
+      "notes": {
+        "01F722": "Return to the bank $80 bridge."
+      }
+    },
+    {
+      "at": "02D859",
+      "count": 13,
+      "m": 8,
+      "x": 16,
+      "role": "Allocate a small effect record.",
+      "notes": {
+        "02D85B": "Use the same pool bounded by $1818 and $1D18.",
+        "02D861": "Require a zero leading word, testing activity and mode together.",
+        "02D865": "Advance by $20.",
+        "02D86C": "Scan all 40 slots.",
+        "02D870": "Failure returns one with byte A and word indexes."
+      }
+    },
+    {
+      "at": "02D8C1",
+      "count": 2,
+      "m": 16,
+      "x": 16,
+      "role": "Return a free slot.",
+      "notes": {
+        "02D8C1": "Force Z and byte A, keeping X and Y wide."
+      }
+    },
+    {
+      "at": "02D928",
+      "count": 6,
+      "m": 8,
+      "x": 8,
+      "role": "Clear active state.",
+      "notes": {
+        "02D92A": "Zero activity and mode.",
+        "02D92C": "Zero substate and phase counter.",
+        "02D92E": "Clear status and script marker bytes."
+      }
+    },
+    {
+      "at": "80DB47",
+      "count": 10,
+      "m": 8,
+      "x": 8,
+      "role": "Resubmit a passive restricted effect when marked.",
+      "notes": {
+        "80DB49": "Bit seven clear skips the call.",
+        "80DB4B": "Repeat submission without advancing the controller.",
+        "80DB52": "Advance 32 bytes.",
+        "80DB58": "Stop before $1D18."
+      }
+    },
+    {
+      "at": "01F727",
+      "count": 10,
+      "m": 8,
+      "x": 8,
+      "role": "Initialize the turning interval and select the lifetime path.",
+      "notes": {
+        "01F729": "Enable active mode two for the next visit.",
+        "01F72D": "Select submission group zero.",
+        "01F72F": "Start the interval counter at zero.",
+        "01F733": "First interval lasts one active visit.",
+        "01F737": "Compare parameter with eight.",
+        "01F739": "This branch is unconditional despite the preceding comparison. Both parameter groups take the 64-count path."
+      }
+    },
+    {
+      "at": "01F73B",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Identify the skipped lifetime alternative.",
+      "notes": {
+        "01F73B": "The normal initializer jumps over this 32-count load.",
+        "01F73D": "If entered separately, the branch would join the common store."
+      }
+    },
+    {
+      "at": "01F73F",
+      "count": 24,
+      "m": 8,
+      "x": 8,
+      "role": "Choose the first vector and initialize script zero.",
+      "notes": {
+        "01F741": "Write a lifetime of 64, independent of the original parameter.",
+        "01F743": "Use the raw parameter as a byte index.",
+        "01F745": "Read one of sixteen headings from $06:D8CE on the observed caller path.",
+        "01F748": "Overwrite the parameter with the heading.",
+        "01F74C": "Heading times four is a byte offset into signed word pairs.",
+        "01F753": "Initial horizontal speed is twice the X word.",
+        "01F755": "The extra shift changes A only. The following load overwrites it.",
+        "01F759": "Initial upward speed is the unscaled Y word.",
+        "01F75B": "Zero both acceleration bytes.",
+        "01F761": "Set flags $32.",
+        "01F765": "Select assembly $1D.",
+        "01F769": "Choose script zero. Position is unchanged on this visit."
+      }
+    },
+    {
+      "at": "01F76E",
+      "count": 29,
+      "m": 8,
+      "x": 8,
+      "role": "Integrate, advance the script twice and turn at increasing intervals.",
+      "notes": {
+        "01F76E": "Move first using the previous velocity.",
+        "01F772": "First script service call.",
+        "01F779": "Store the incremented interval counter.",
+        "01F77D": "Unsigned count below threshold skips the turn but still reaches the second script call.",
+        "01F77F": "Lengthen the next interval by one visit.",
+        "01F781": "Restart the elapsed count.",
+        "01F785": "The two increments add two to the stored heading.",
+        "01F789": "Wrap only the lookup index to five bits. The stored byte keeps its high bits.",
+        "01F78D": "Use a four-byte vector stride.",
+        "01F794": "Double the horizontal component.",
+        "01F79A": "From the first turn onward also double the vertical component.",
+        "01F79E": "Second script call on both branches.",
+        "01F7A2": "Decrement once per active visit.",
+        "01F7A6": "At zero clear the header, then return to the unconditional submission at $01:F716."
+      }
+    },
+    {
+      "at": "02D636",
+      "count": 18,
+      "m": 8,
+      "x": 8,
+      "role": "Reject positions outside camera-relative bounds.",
+      "notes": {
+        "02D63B": "Take integer X relative to the camera.",
+        "02D645": "Reject when unsigned (X difference + 32) modulo 65536 is at least 320.",
+        "02D64A": "Take integer Y relative to the camera.",
+        "02D654": "Accept only when the corresponding Y value is below 288.",
+        "02D658": "Rejection returns status zero."
+      }
+    },
+    {
+      "at": "02D65B",
+      "count": 8,
+      "m": 16,
+      "x": 8,
+      "role": "Mark an in-range effect and select its queue.",
+      "notes": {
+        "02D65F": "Write $81 before testing queue capacity.",
+        "02D663": "This effect cleared selector +$12 at initialization.",
+        "02D669": "Select the first queue handler via a program-bank word."
+      }
+    },
+    {
+      "at": "04B94A",
+      "count": 5,
+      "m": 8,
+      "x": 8,
+      "role": "Check why two script calls matter.",
+      "notes": {
+        "04B94C": "Force both widths to bytes while preserving the caller flags and bank.",
+        "04B94E": "Decrement the script countdown on each entry.",
+        "04B950": "Only a zero result enters the script step."
+      }
+    },
+    {
+      "at": "02D68F",
+      "count": 11,
+      "m": 8,
+      "x": 8,
+      "role": "Attempt to enqueue the effect in group zero.",
+      "notes": {
+        "02D694": "Unsigned count 32 or greater drops the queue insertion without clearing status $81.",
+        "02D696": "Double the element count to get a byte offset.",
+        "02D69B": "Append the two-byte slot address.",
+        "02D6A0": "Increment only after insertion."
+      }
+    },
+    {
+      "at": "80DA16",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "Select the restricted pass when effects are held.",
+      "notes": {
+        "80DA19": "Zero selects ordinary processing.",
+        "80DA1B": "Otherwise use the restricted pass."
+      }
+    },
+    {
+      "at": "80DA20",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Choose ordinary processing.",
+      "notes": {
+        "80DA20": "Run all active effects."
+      }
+    },
+    {
+      "at": "0492C8",
+      "count": 12,
+      "m": 8,
+      "x": 8,
+      "role": "Prepare the player action $0C burst.",
+      "notes": {
+        "0492D4": "Clear the effect restriction together with the surrounding six restrictions.",
+        "0492DF": "Set the independent step delay to 60.",
+        "0492E3": "Load 160 before the repeat substate.",
+        "0492E5": "Initial group uses ordinal base zero and falls directly into the allocator loop."
+      }
+    },
+    {
+      "at": "0492E8",
+      "count": 23,
+      "m": 8,
+      "x": 8,
+      "role": "Request up to eight small effects in descending ordinal order.",
+      "notes": {
+        "0492E8": "Set word indexes before loading the loop counter.",
+        "0492EC": "Player +$B6 nonzero skips the entire group.",
+        "0492EE": "Y starts at seven.",
+        "0492F1": "Allocator preserves Y.",
+        "0492F5": "Failure aborts the remainder without undoing earlier allocations.",
+        "0492F7": "New activity becomes one in a zero slot.",
+        "0492FC": "Assign ID $0E in this pool.",
+        "049301": "Add scratch base zero or eight to low Y.",
+        "049304": "Store the input ordinal.",
+        "04930B": "Copy the integer player X word only.",
+        "049310": "Copy integer Y only.",
+        "049316": "Include ordinal zero, then stop when word Y wraps negative.",
+        "049318": "Both success and failure restore byte indexes."
+      }
+    },
+    {
+      "at": "04931B",
+      "count": 17,
+      "m": 8,
+      "x": 8,
+      "role": "Test the repeated burst schedule before decrementing.",
+      "notes": {
+        "04931D": "The separate delay does not gate the repeat test.",
+        "049321": "Reload that delay to three.",
+        "04932A": "Skip the request at zero.",
+        "04932E": "Request at nonzero multiples of 32.",
+        "049332": "Repeated groups all start with ordinal base eight.",
+        "049335": "Enter after the base-zero store.",
+        "049338": "Decrement the timer only after testing.",
+        "04933E": "On reaching zero select player substate six."
+      }
+    }
+  ],
+  "fields": [
+    {
+      "base": "Effect $0E at D = $1818 + $20*n, n=0..39",
+      "offset": "+$00",
+      "size": 1,
+      "meaning": "Activity byte. A request increments an empty slot to one. During restricted updates only bit-seven slots run their controller.",
+      "refs": [
+        "0492F7",
+        "80DB0F",
+        "80DB34",
+        "80DB38",
+        "02D92A"
+      ]
+    },
+    {
+      "base": "Effect $0E at D = $1818 + $20*n, n=0..39",
+      "offset": "+$01",
+      "size": 1,
+      "meaning": "Even mode. Zero initializes and two runs the active handler. Clearing the slot zeros both leading bytes.",
+      "refs": [
+        "01F711",
+        "01F729",
+        "02D92A"
+      ]
+    },
+    {
+      "base": "Effect $0E at D = $1818 + $20*n, n=0..39",
+      "offset": "+$03",
+      "size": 1,
+      "meaning": "Elapsed active visits in this interval. Increment before comparing and reset on each turn.",
+      "refs": [
+        "01F72F",
+        "01F779",
+        "01F781"
+      ]
+    },
+    {
+      "base": "Effect $0E at D = $1818 + $20*n, n=0..39",
+      "offset": "+$05",
+      "size": 2,
+      "meaning": "Integer X copied from the player and later compared with camera X. Fraction is separate at +$04.",
+      "refs": [
+        "04930B",
+        "02D639"
+      ]
+    },
+    {
+      "base": "Effect $0E at D = $1818 + $20*n, n=0..39",
+      "offset": "+$08",
+      "size": 2,
+      "meaning": "Integer Y copied from the player and later compared with camera Y. Fraction is separate at +$07.",
+      "refs": [
+        "049310",
+        "02D648"
+      ]
+    },
+    {
+      "base": "Effect $0E at D = $1818 + $20*n, n=0..39",
+      "offset": "+$0A",
+      "size": 1,
+      "meaning": "Local effect selector $0E, doubled in both dispatch paths.",
+      "refs": [
+        "0492FC",
+        "80DB17",
+        "80DB3E"
+      ]
+    },
+    {
+      "base": "Effect $0E at D = $1818 + $20*n, n=0..39",
+      "offset": "+$0B",
+      "size": 1,
+      "meaning": "Input ordinal 0..15 becomes a heading byte. Stored heading increases by two per turn with only its low five bits used for lookup.",
+      "refs": [
+        "049304",
+        "01F743",
+        "01F748",
+        "01F783",
+        "01F785",
+        "01F787"
+      ]
+    },
+    {
+      "base": "Effect $0E at D = $1818 + $20*n, n=0..39",
+      "offset": "+$0C",
+      "size": 1,
+      "meaning": "Interval length. Starts at one and increases by one per turn.",
+      "refs": [
+        "01F733",
+        "01F77B",
+        "01F77F"
+      ]
+    },
+    {
+      "base": "Effect $0E at D = $1818 + $20*n, n=0..39",
+      "offset": "+$0D",
+      "size": 1,
+      "meaning": "Lifetime of 64 active visits when continuously admitted and in range. Initialization does not decrement it.",
+      "refs": [
+        "01F741",
+        "01F7A2"
+      ]
+    },
+    {
+      "base": "Effect $0E at D = $1818 + $20*n, n=0..39",
+      "offset": "+$0E",
+      "size": 1,
+      "meaning": "Submission status. Zero rejects the effect. $81 is set before the queue-capacity check, including the final in-range submission after timeout.",
+      "refs": [
+        "80DB15",
+        "02D658",
+        "02D65F",
+        "01F71A"
+      ]
+    },
+    {
+      "base": "Effect $0E at D = $1818 + $20*n, n=0..39",
+      "offset": "+$11",
+      "size": 1,
+      "meaning": "Flags $32 at initialization.",
+      "refs": [
+        "01F761"
+      ]
+    },
+    {
+      "base": "Effect $0E at D = $1818 + $20*n, n=0..39",
+      "offset": "+$12",
+      "size": 1,
+      "meaning": "Queue selector zero.",
+      "refs": [
+        "01F72D",
+        "02D663"
+      ]
+    },
+    {
+      "base": "Effect $0E at D = $1818 + $20*n, n=0..39",
+      "offset": "+$13",
+      "size": 1,
+      "meaning": "Script countdown visited twice per movement update.",
+      "refs": [
+        "04B94E",
+        "01F772",
+        "01F79E"
+      ]
+    },
+    {
+      "base": "Effect $0E at D = $1818 + $20*n, n=0..39",
+      "offset": "+$16",
+      "size": 1,
+      "meaning": "Assembly $1D.",
+      "refs": [
+        "01F765"
+      ]
+    },
+    {
+      "base": "Effect $0E at D = $1818 + $20*n, n=0..39",
+      "offset": "+$18",
+      "size": 1,
+      "meaning": "Attribute cleared by the initializer.",
+      "refs": [
+        "01F72B"
+      ]
+    },
+    {
+      "base": "Effect $0E at D = $1818 + $20*n, n=0..39",
+      "offset": "+$1A",
+      "size": 2,
+      "meaning": "Signed speed in 1/256 pixel units, twice the vector X word on every load.",
+      "refs": [
+        "01F753",
+        "01F794"
+      ]
+    },
+    {
+      "base": "Effect $0E at D = $1818 + $20*n, n=0..39",
+      "offset": "+$1C",
+      "size": 2,
+      "meaning": "Signed upward speed. First movement uses the raw Y word, later movements use twice the selected word.",
+      "refs": [
+        "01F759",
+        "01F79A"
+      ]
+    },
+    {
+      "base": "Effect $0E at D = $1818 + $20*n, n=0..39",
+      "offset": "+$1E",
+      "size": 2,
+      "meaning": "Both bytes cleared at setup. The selected integrator uses constant velocity between turns.",
+      "refs": [
+        "01F75B"
+      ]
+    },
+    {
+      "base": "ROM, ordinary data bank $06",
+      "offset": "$D8CE",
+      "size": 16,
+      "meaning": "Heading byte table. Ordinals 0..7 give 4*i, ordinals 8..15 give 4*(i-8)+2.",
+      "refs": [
+        "01F745"
+      ]
+    },
+    {
+      "base": "ROM, ordinary data bank $06",
+      "offset": "$E18E",
+      "size": 128,
+      "meaning": "32 signed X,Y word pairs. Index zero is (0,512), eight is (512,0), sixteen is (0,-512) and twenty-four is (-512,0).",
+      "refs": [
+        "01F74F",
+        "01F756",
+        "01F790",
+        "01F796"
+      ]
+    },
+    {
+      "base": "Player D = $09D8",
+      "offset": "+$B6",
+      "size": 1,
+      "meaning": "Nonzero suppresses the allocation loop for both the initial and later requests.",
+      "refs": [
+        "0492EA"
+      ]
+    },
+    {
+      "base": "Player D = $09D8",
+      "offset": "+$8B",
+      "size": 1,
+      "meaning": "Repeat timer. A 160 start yields requests at values 160,128,96,64 and 32.",
+      "refs": [
+        "0492E3",
+        "049326",
+        "049338"
+      ]
+    },
+    {
+      "base": "Absolute scratch",
+      "offset": "$0000",
+      "size": 1,
+      "meaning": "Ordinal base zero for the initial request and eight for later requests. Distinct from the activity byte at direct-page offset zero.",
+      "refs": [
+        "0492E5",
+        "049301",
+        "049332"
+      ]
+    },
+    {
+      "base": "Shared low WRAM",
+      "offset": "$1F29",
+      "size": 1,
+      "meaning": "Effect restriction byte. Action $0C clears this before the first request.",
+      "refs": [
+        "0492D4",
+        "80DA16"
+      ]
+    },
+    {
+      "base": "Shared low WRAM",
+      "offset": "$00E9",
+      "size": 1,
+      "meaning": "Number of addresses already enqueued for group zero. Capacity 32.",
+      "refs": [
+        "02D68F",
+        "02D6A0"
+      ]
+    },
+    {
+      "base": "Shared low WRAM",
+      "offset": "$0740",
+      "size": 64,
+      "meaning": "Group-zero queue of 32 two-byte direct-page addresses.",
+      "refs": [
+        "02D69B"
+      ]
+    }
+  ],
+  "pointers": [
+    {
+      "at": "80F543",
+      "width": 2,
+      "bank": "80",
+      "target": "80F5F5",
+      "use": "80DB1B",
+      "meaning": "One shared bank $80 word, also used by the restricted call at $80:DB42."
+    },
+    {
+      "at": "80F5F6",
+      "width": 3,
+      "bank": "01",
+      "target": "01F711",
+      "use": "80F5F5",
+      "meaning": "Three-byte operand of the effect bridge."
+    },
+    {
+      "at": "01F723",
+      "width": 2,
+      "bank": "01",
+      "target": "01F727",
+      "use": "01F713",
+      "meaning": "Set up initial heading and lifetime."
+    },
+    {
+      "at": "01F725",
+      "width": 2,
+      "bank": "01",
+      "target": "01F76E",
+      "use": "01F713",
+      "meaning": "Move and turn."
+    },
+    {
+      "at": "01F717",
+      "width": 3,
+      "bank": "02",
+      "target": "02D636",
+      "use": "01F716",
+      "meaning": "Common submission service."
+    },
+    {
+      "at": "01F71F",
+      "width": 3,
+      "bank": "02",
+      "target": "02D928",
+      "use": "01F71E",
+      "meaning": "Clear an offscreen or rejected record."
+    },
+    {
+      "at": "01F76A",
+      "width": 3,
+      "bank": "04",
+      "target": "04B967",
+      "use": "01F769",
+      "meaning": "Select the initial script."
+    },
+    {
+      "at": "01F76F",
+      "width": 3,
+      "bank": "02",
+      "target": "02D78E",
+      "use": "01F76E",
+      "meaning": "Signed two-axis movement."
+    },
+    {
+      "at": "01F773",
+      "width": 3,
+      "bank": "04",
+      "target": "04B94A",
+      "use": "01F772",
+      "meaning": "First script clock visit."
+    },
+    {
+      "at": "01F79F",
+      "width": 3,
+      "bank": "04",
+      "target": "04B94A",
+      "use": "01F79E",
+      "meaning": "Second script clock visit."
+    },
+    {
+      "at": "01F7A7",
+      "width": 3,
+      "bank": "02",
+      "target": "02D928",
+      "use": "01F7A6",
+      "meaning": "Timeout clears the active header before the submission tail."
+    },
+    {
+      "at": "02D66C",
+      "width": 2,
+      "bank": "02",
+      "target": "02D68F",
+      "use": "02D669",
+      "meaning": "Program-bank word for the zero selector used here."
+    },
+    {
+      "at": "80DA1C",
+      "width": 2,
+      "bank": "80",
+      "target": "80DB2C",
+      "use": "80DA1B",
+      "meaning": "Restricted pass."
+    },
+    {
+      "at": "80DA21",
+      "width": 2,
+      "bank": "80",
+      "target": "80DB07",
+      "use": "80DA20",
+      "meaning": "Ordinary pass."
+    },
+    {
+      "at": "0492F2",
+      "width": 3,
+      "bank": "02",
+      "target": "02D859",
+      "use": "0492F1",
+      "meaning": "Reserve one effect record."
+    },
+    {
+      "at": "049336",
+      "width": 2,
+      "bank": "04",
+      "target": "0492E8",
+      "use": "049335",
+      "meaning": "Repeated request of ordinals fifteen down to eight."
+    },
+    {
+      "at": "80F543",
+      "width": 2,
+      "bank": "80",
+      "target": "80F5F5",
+      "use": "80DB42",
+      "meaning": "Restricted effect scan uses the same word at $F527 + 2 * $0E when the slot activity bit seven is set."
+    }
+  ],
+  "gaps": [
+    "These are static upper bounds. The 40 effect slots, capacity of the selected queue, player state, camera rejection and restricted passes determine actual counts and timing. No live trace or replay was performed.",
+    "Initial position stores cover integer words only. Residual fractional state and slot reuse depend on earlier service calls. Data reads use the usual DB $06 and the bank $80 LoROM code mirror.",
+    "A skipped load of 32 is documented for contrast with the unconditional branch. No alternate caller reaching that load is established. Other pools using ID $0E have independent directories."
+  ]
+}

@@ -1,0 +1,1975 @@
+{
+  "title": "Spark Mandrill discharge pair turns by comparing terrain bytes at two fixed offsets",
+  "summary": "X1 USA 449a00631208fbcc8d58209e66d0d488674b7fb1. The $F793 directory dispatches projectile ID $28 separately from the stage placement families. Stage $06 event 94 places type 3 $31 with parameter zero at (7632,840). Stage $0B event 36 uses parameter four at (1488,584). Discharge attempts one negative-X spark first and only then the positive-X partner. One free slot gives only the negative-X spark even when the parent faces right. The common origin is 26 pixels on the facing side and 24 below the parent. Both records carry the owner address and check its low seven HP bits before each dispatch. Movement takes one axis per visit. Without early removal the 120th movement occurs before retirement and skips the final sequence, contact and position services. At this scheduler site the projectile pass precedes the body, so a new spark misses that pass. The direct turn probes use all eight bits of a material. The floor dispatcher instead doubles the low six bits. One XSharp discrepancy matters after contact. Native flat-ground correction clears slot +$2F, enabling extra downward search on a later floor check. MandrillShot.MoveSpark always calls MandrillContact.Resolve with airborne true, restoring $FF every time. X1EnemyTerrain computes a new Airborne byte, which the wrapper discards. A two-visit example below produces a two-pixel difference after stepping from flat terrain to a slope.",
+  "sources": [
+    "docs/parity/native-dispatch/x1.md",
+    "EnemyExtractor/RomImage.cs",
+    "XSharp.Bosses.X1/MandrillShot.cs",
+    "XSharp.Bosses.X1/Mandrill.cs",
+    "docs/parity/native-code/x1/x1-spark-mandrill.md",
+    "docs/bosses/review/X1-SparkMandrill.md",
+    "XSharp.Bosses.X1/Controllers/SparkMandrillControl.cs",
+    "XSharp.Bosses.X1/Controllers/MandrillContact.cs",
+    "XSharp.Tests/X1SparkMandrillControlTests.cs",
+    "XSharpShared/Engine/Enemies/X1/X1EnemyTerrain.cs",
+    "MegaEDXCore/Research/mmx1-slope-contact.json",
+    "docs/parity/native-code/x1/x1-service-8490a0.md",
+    "docs/parity/native-code/x1/x1-service-849b03.md"
+  ],
+  "gaps": [
+    "A conditional two-visit check uses a spark at (15,104) moving down by four, $1F1C zero, scratch $17 bit six clear, and $12 above row 112. At Y=113 put $13 under X=15. The first visit moves to 108 and snaps to 106. The right probe at (23,106) chooses +4 X. Next visit reaches X=19 without a wall. Put material $04 at (19,115). Native +$2F is now zero, so center Y=115 has row four and column four, above the slope threshold two. Native writes Y=112+2-5-1=108. The managed wrapper resets airborne, probes Y=111 in $12 on all columns and retains Y=106. This synthetic comparison does not establish that either arena contains this arrangement.",
+    "The order shown belongs to this scheduler path. Other scheduling paths, slot reuse, a pending owner death, actual encounter timing and live collision outcomes were not measured. Bank $86 follows startup and the inspected absolute data. The note traces the sample handlers needed for this comparison, leaving other terrain classes and hit responses to separate reviews."
+  ],
+  "id": "x1-pool-f793-28",
+  "game": "X1",
+  "blocks": [
+    {
+      "at": "80D4A3",
+      "m": 8,
+      "x": 8,
+      "count": 14,
+      "notes": {
+        "80D4A8": "Set D to each slot in turn.",
+        "80D4AF": "Save integer position before updating each nonzero slot.",
+        "80D4B8": "The $40-byte stride stops before $1628."
+      },
+      "role": "Ordinary projectile pass over eight slots."
+    },
+    {
+      "at": "80D4C0",
+      "m": 8,
+      "x": 8,
+      "count": 9,
+      "notes": {
+        "80D4C2": "Begin at $1228, eight slots earlier than the ordinary pass.",
+        "80D4CC": "Only negative headers reach the dispatcher.",
+        "80D4CE": "Skip the position snapshot."
+      },
+      "role": "Restricted pass begins at a different pool boundary."
+    },
+    {
+      "at": "80D4D3",
+      "m": 8,
+      "x": 8,
+      "count": 10,
+      "notes": {
+        "80D4D5": "Only a negative +$0E enables this path.",
+        "80D4E1": "The restricted pass keeps the same exclusive end address."
+      },
+      "role": "Resubmit the existing position when allowed."
+    },
+    {
+      "at": "80D4E9",
+      "m": 8,
+      "x": 8,
+      "count": 12,
+      "notes": {
+        "80D4ED": "Preserve the previous integer position in +$22 and +$24.",
+        "80D4F3": "The alternate caller enters here with A already narrow.",
+        "80D4FD": "Twice ID $28 selects the word at $F7E3 in the program bank."
+      },
+      "role": "Snapshot integer coordinates, clear submission bit and dispatch."
+    },
+    {
+      "at": "80F8BC",
+      "m": 8,
+      "x": 8,
+      "count": 2,
+      "notes": {
+        "80F8BC": "The encoded bank is $88. D still names the projectile."
+      },
+      "role": "Transfer control to projectile $28."
+    },
+    {
+      "at": "88803C",
+      "m": 8,
+      "x": 8,
+      "count": 6,
+      "notes": {
+        "888042": "The high bit alone cannot keep the projectile alive.",
+        "888046": "Use +$01 directly as the three-word table byte offset.",
+        "88803E": "Dereference the word at +$0C and read its +$27 byte. No ID or null check precedes this."
+      },
+      "role": "Reject a linked owner with no remaining low-seven-bit value."
+    },
+    {
+      "at": "888049",
+      "m": 8,
+      "x": 8,
+      "count": 1,
+      "notes": {
+        "888049": "This test precedes initialization as well as both movement modes."
+      },
+      "role": "Retire immediately on owner failure."
+    },
+    {
+      "at": "88809A",
+      "m": 8,
+      "x": 8,
+      "count": 19,
+      "notes": {
+        "8880A6": "Without either side contact, continue to the countdown.",
+        "8880AA": "Choose vertical movement for the following visit.",
+        "8880B2": "Probe at (0,+8).",
+        "8880BD": "Carry from the byte compare survives REP and LDA. Values at least $34 keep $0400.",
+        "8880C2": "Write only the vertical velocity."
+      },
+      "role": "Horizontal step and optional turn onto the vertical axis."
+    },
+    {
+      "at": "8880C8",
+      "m": 8,
+      "x": 8,
+      "count": 18,
+      "notes": {
+        "8880D4": "Either high contact bit in mask $0C requests a turn.",
+        "8880D8": "The new axis takes effect next visit.",
+        "8880E0": "Probe at (+8,0).",
+        "8880EB": "The same threshold now preserves $FC00 on carry set.",
+        "8880F0": "Only the horizontal velocity is replaced."
+      },
+      "role": "Vertical step and optional return to the horizontal axis."
+    },
+    {
+      "at": "8880F4",
+      "m": 8,
+      "x": 8,
+      "count": 3,
+      "notes": {
+        "8880F4": "An initial $78 expires on the 120th movement visit, even if it turned.",
+        "8880F8": "The expiring visit skips the remaining services."
+      },
+      "role": "Decrement lifetime after movement."
+    },
+    {
+      "at": "8880FC",
+      "m": 8,
+      "x": 8,
+      "count": 3,
+      "notes": {
+        "888100": "Test contact using the existing submission byte before the new position check.",
+        "888104": "Submit the current position and return through the bridge.",
+        "8880FC": "Advance sequence state before the next service."
+      },
+      "role": "Finish a nonterminal movement visit."
+    },
+    {
+      "at": "888053",
+      "m": 8,
+      "x": 8,
+      "count": 31,
+      "notes": {
+        "888055": "Select phase two before the sequence service.",
+        "888057": "Read a long-addressed byte, avoiding any DB assumption.",
+        "888067": "Use sequence twelve.",
+        "888072": "Every nonzero parameter selects $0400. Only zero selects $FC00.",
+        "888082": "Reassert phase two.",
+        "888090": "Start at 120 without a decrement on this visit.",
+        "888096": "Initialization bypasses both motion and the lifetime test.",
+        "88807C": "Install the $C3C9 descriptor word before the first contact pass."
+      },
+      "role": "Seed a linked discharge, then submit it without moving."
+    },
+    {
+      "at": "828358",
+      "m": 16,
+      "x": 8,
+      "count": 13,
+      "notes": {
+        "828358": "The first caller has wide A, the second has byte A. REP unifies both immediately.",
+        "828368": "The scan checks $1428 through $15E8 at stride $40.",
+        "82835D": "Both activity and phase must form a zero word.",
+        "82836F": "A=1 and Z clear indicate failure. X is still wide."
+      },
+      "role": "Find a projectile slot in the normal pass range."
+    },
+    {
+      "at": "82833B",
+      "m": 16,
+      "x": 16,
+      "count": 2,
+      "notes": {
+        "82833B": "Set Z, narrow A and leave the slot index wide."
+      },
+      "role": "Return a free slot."
+    },
+    {
+      "at": "8283A3",
+      "m": 8,
+      "x": 8,
+      "count": 7,
+      "notes": {
+        "8283A5": "Clear words +$00, +$02, +$0E and +$2C. The +$0C link is outside these stores."
+      },
+      "role": "Release the projectile without dereferencing its owner."
+    },
+    {
+      "at": "82823E",
+      "m": 8,
+      "x": 8,
+      "count": 12,
+      "notes": {
+        "828243": "Add fraction and low integer byte together.",
+        "828253": "Restore the caller flags.",
+        "82824B": "Use the high velocity bit to select a sign extension.",
+        "82824F": "Add carry to the upper coordinate byte."
+      },
+      "role": "Add signed horizontal velocity to a three-byte coordinate."
+    },
+    {
+      "at": "828254",
+      "m": 8,
+      "x": 8,
+      "count": 1,
+      "notes": {
+        "828254": "A and X have caller widths."
+      },
+      "role": "Return after nonnegative X velocity."
+    },
+    {
+      "at": "828255",
+      "m": 8,
+      "x": 8,
+      "count": 4,
+      "notes": {
+        "828257": "Add $FF with carry to the upper coordinate byte."
+      },
+      "role": "Propagate the negative X sign."
+    },
+    {
+      "at": "82825C",
+      "m": 8,
+      "x": 8,
+      "count": 1,
+      "notes": {
+        "82825C": "Caller flags restored."
+      },
+      "role": "Return after negative X velocity."
+    },
+    {
+      "at": "82825D",
+      "m": 8,
+      "x": 8,
+      "count": 13,
+      "notes": {
+        "828263": "Subtract fraction and low integer byte. A positive speed moves up.",
+        "82826B": "Choose sign extension without changing carry.",
+        "82826F": "Propagate the borrow to the high byte."
+      },
+      "role": "Subtract signed vertical velocity from a three-byte coordinate."
+    },
+    {
+      "at": "828274",
+      "m": 8,
+      "x": 8,
+      "count": 1,
+      "notes": {
+        "828274": "Caller flags restored."
+      },
+      "role": "Return after nonnegative Y velocity."
+    },
+    {
+      "at": "828275",
+      "m": 8,
+      "x": 8,
+      "count": 4,
+      "notes": {
+        "828277": "Subtract $FF with the remaining borrow."
+      },
+      "role": "Propagate the negative Y sign."
+    },
+    {
+      "at": "82827C",
+      "m": 8,
+      "x": 8,
+      "count": 1,
+      "notes": {
+        "82827C": "Caller flags restored."
+      },
+      "role": "Return after negative Y velocity."
+    },
+    {
+      "at": "8491BE",
+      "m": 8,
+      "x": 8,
+      "count": 17,
+      "notes": {
+        "8491C4": "A missing descriptor would bypass both calls.",
+        "8491CB": "Temporarily switch D to zero with the object address in X.",
+        "8491D3": "Clear contact byte +$2B but preserve +$2C.",
+        "8491D5": "Call the horizontal pass first.",
+        "8491D8": "Then call the vertical pass.",
+        "8491DC": "Restore entry flags."
+      },
+      "role": "Run the terrain contact pass before choosing a turn."
+    },
+    {
+      "at": "8491DD",
+      "m": 8,
+      "x": 8,
+      "count": 1,
+      "notes": {
+        "8491DD": "The projectile now masks contacts for its selected axis."
+      },
+      "role": "Return from the terrain contact pass."
+    },
+    {
+      "at": "8490A0",
+      "m": 8,
+      "x": 8,
+      "count": 2,
+      "notes": {
+        "8490A0": "Use the slot in D and leave the result in A."
+      },
+      "role": "Return the terrain byte for a point probe."
+    },
+    {
+      "at": "8490A4",
+      "m": 8,
+      "x": 8,
+      "count": 10,
+      "notes": {
+        "8490A6": "Save flags for restoration without altering the final A value.",
+        "8490A9": "Copy the object address before clearing D."
+      },
+      "role": "Move the slot base to X and select scratch direct page zero."
+    },
+    {
+      "at": "8490BA",
+      "m": 8,
+      "x": 16,
+      "count": 42,
+      "notes": {
+        "849103": "The two loads from $0B92 and $0B94 supply the long base at $10.",
+        "849108": "Read through the long pointer indexed by the map word.",
+        "8490C3": "Add sign-extended +$29 to integer X.",
+        "8490D6": "Add sign-extended +$2A to integer Y.",
+        "8490EB": "Store one-based local X in scratch, independent of the slot link at the same offset.",
+        "8490F2": "Store one-based local Y.",
+        "8490F9": "Use the computed byte offset to read one map word from the level buffer.",
+        "84910A": "Keep all eight bits. The projectile compares this value without a material mask."
+      },
+      "role": "Compute signed point coordinates and fetch the full terrain byte."
+    },
+    {
+      "at": "84910E",
+      "m": 8,
+      "x": 8,
+      "count": 3,
+      "notes": {
+        "84910E": "PLP restored X8 for the direct point query or X16 for internal collision calls. PLX and PLD are one-byte opcodes on both paths."
+      },
+      "role": "Restore X and D before returning."
+    },
+    {
+      "at": "8280B4",
+      "m": 8,
+      "x": 8,
+      "count": 18,
+      "notes": {
+        "8280C0": "Require (X minus origin plus $20) modulo 65536 below $140.",
+        "8280CF": "The Y condition uses bias $10 and bound $100.",
+        "8280D6": "Offscreen clears only the submission byte. The projectile keeps its phase and timer."
+      },
+      "role": "Separate viewport submission from lifetime."
+    },
+    {
+      "at": "8280D9",
+      "m": 16,
+      "x": 8,
+      "count": 8,
+      "notes": {
+        "8280DD": "Mark eligibility before queue selection.",
+        "8280E3": "Negative selectors fall back to offset ten."
+      },
+      "role": "Choose a queue on an eligible position."
+    },
+    {
+      "at": "80D24D",
+      "m": 8,
+      "x": 8,
+      "count": 4,
+      "notes": {
+        "80D250": "A zero byte selects ordinary updates instead."
+      },
+      "role": "Select the restricted projectile pass."
+    },
+    {
+      "at": "80D257",
+      "m": 8,
+      "x": 8,
+      "count": 1,
+      "notes": {
+        "80D257": "Run the eight-slot pass."
+      },
+      "role": "Ordinary projectile scheduling site."
+    },
+    {
+      "at": "889E38",
+      "m": 8,
+      "x": 8,
+      "count": 2,
+      "notes": {
+        "889E3A": "Four words indexed by the even step in +$03."
+      },
+      "role": "Discharge step selection."
+    },
+    {
+      "at": "889E45",
+      "m": 8,
+      "x": 8,
+      "count": 21,
+      "notes": {
+        "889E55": "The first +$2A store is overwritten. There is no write to +$29 here.",
+        "889E5A": "Carry now reflects owner +$11 bit six.",
+        "889E61": "Final Y offset is +22 for bit set or -22 otherwise. Preserve the current X offset.",
+        "889E69": "A full terrain byte at least $34 toggles bit six."
+      },
+      "role": "Prepare sequence nine and probe for a facing change."
+    },
+    {
+      "at": "889E72",
+      "m": 8,
+      "x": 8,
+      "count": 24,
+      "notes": {
+        "889E78": "A zero marker waits. Advance to step four before trying the allocator.",
+        "889E8B": "Carry from the second shift determines the side.",
+        "889E99": "Cache integer owner X plus or minus 26.",
+        "889EA2": "Cache integer Y plus 24.",
+        "889EA5": "This first call enters wide A and returns byte A, wide X."
+      },
+      "role": "Wait for any nonzero marker and calculate the shared launch point."
+    },
+    {
+      "at": "889EA9",
+      "m": 8,
+      "x": 16,
+      "count": 16,
+      "notes": {
+        "889EA9": "If the pool is full skip both requests and leave the next step selected.",
+        "889EB3": "A zero parameter chooses $FC00 on init.",
+        "889EC5": "Save the owner direct page in the new slot.",
+        "889ECC": "Issue a driver request only after the first allocation.",
+        "889ED0": "Only this path can request the second spark."
+      },
+      "role": "Place the negative-X spark first."
+    },
+    {
+      "at": "889ED4",
+      "m": 8,
+      "x": 16,
+      "count": 14,
+      "notes": {
+        "889ED4": "A failed second request keeps the first one.",
+        "889EDE": "Reuse the still-loaded ID $28 as a nonzero parameter.",
+        "889EE6": "Read the shared X and Y scratch words again.",
+        "889EF0": "Both spark links point to the same owner.",
+        "889EF3": "Both allocation failures enter here with a byte A instead of a word. SEP normalizes the widths."
+      },
+      "role": "Try the positive-X spark without rolling back the first."
+    },
+    {
+      "at": "889EF6",
+      "m": 8,
+      "x": 8,
+      "count": 11,
+      "notes": {
+        "889EFC": "Zero waits. A positive marker reapplies bits one and two.",
+        "889F02": "A negative marker selects the delay step.",
+        "889F0C": "Set 32 without decrementing it on this call."
+      },
+      "role": "Post-discharge marker test."
+    },
+    {
+      "at": "889F0F",
+      "m": 8,
+      "x": 8,
+      "count": 3,
+      "notes": {
+        "889F11": "Set bits one and two on a positive marker."
+      },
+      "role": "Hold for the negative marker."
+    },
+    {
+      "at": "889F14",
+      "m": 8,
+      "x": 8,
+      "count": 5,
+      "notes": {
+        "889F1C": "The thirty-second decrement from $20 reaches the next action selection."
+      },
+      "role": "Run the recovery countdown."
+    },
+    {
+      "at": "889F23",
+      "m": 8,
+      "x": 8,
+      "count": 1,
+      "notes": {
+        "889F23": "Return to the post-action work."
+      },
+      "role": "Wait for the next countdown tick."
+    },
+    {
+      "at": "84916A",
+      "m": 16,
+      "x": 16,
+      "count": 38,
+      "notes": {
+        "84916D": "Build $7E:E800 in the zero-page pointer.",
+        "84917A": "Local row contribution (Y AND $F0) times two.",
+        "84918A": "Combine with twice the local block column.",
+        "84919D": "Screen index is ((Y >> 8) AND 31) times 32 plus ((X >> 8) AND 31).",
+        "8491A0": "Read the screen number and keep the low byte.",
+        "8491A9": "Each screen spans $200 bytes. Add its local word displacement and return in X."
+      },
+      "role": "Look up the screen byte and the local map offset."
+    },
+    {
+      "at": "8492AC",
+      "m": 16,
+      "x": 16,
+      "count": 18,
+      "notes": {
+        "8492B1": "The full difference supplies the zero test. BIT of scratch $00 later tests the sign of its low byte.",
+        "8492B7": "No integer X change skips all three side samples.",
+        "8492CA": "Subtract the descriptor extent on a negative step."
+      },
+      "role": "Compare the integer X position against its snapshot."
+    },
+    {
+      "at": "8492CF",
+      "m": 8,
+      "x": 16,
+      "count": 24,
+      "notes": {
+        "8492D0": "Descriptor offset seven sets the horizontal extent.",
+        "8492DA": "Try the center first.",
+        "8492E9": "Move up by descriptor byte eight less byte nine.",
+        "8492FD": "Then try the symmetric lower point. At $86:C3C9 the offsets are -1 and +1."
+      },
+      "role": "Take up to three side samples."
+    },
+    {
+      "at": "849305",
+      "m": 8,
+      "x": 16,
+      "count": 2,
+      "notes": {
+        "849305": "The next call expects a wide accumulator."
+      },
+      "role": "Restore word widths for the following axis."
+    },
+    {
+      "at": "80D500",
+      "m": 8,
+      "x": 8,
+      "count": 14,
+      "notes": {
+        "80D505": "Use enemy slots starting at $0E68.",
+        "80D515": "Stop before $1228 at a stride of $40."
+      },
+      "role": "Ordinary enemy scan for the producer."
+    },
+    {
+      "at": "80D546",
+      "m": 8,
+      "x": 8,
+      "count": 12,
+      "notes": {
+        "80D556": "Enemy ID $31 is independent of projectile ID $28.",
+        "80D55A": "The enemy table begins at $F8F3."
+      },
+      "role": "Snapshot and dispatch the owner."
+    },
+    {
+      "at": "80FABC",
+      "m": 8,
+      "x": 8,
+      "count": 2,
+      "notes": {
+        "80FABC": "The long target is the Spark Mandrill body."
+      },
+      "role": "Enemy $31 bridge."
+    },
+    {
+      "at": "889BE1",
+      "m": 8,
+      "x": 8,
+      "count": 2,
+      "notes": {
+        "889BE3": "Offset four selects active combat."
+      },
+      "role": "Dispatch the main body phase."
+    },
+    {
+      "at": "889D6E",
+      "m": 8,
+      "x": 8,
+      "count": 6,
+      "notes": {
+        "889D78": "Offset zero selects discharge. Remaining offsets address other actions."
+      },
+      "role": "Choose the active combat action."
+    },
+    {
+      "at": "8491E5",
+      "m": 16,
+      "x": 16,
+      "count": 4,
+      "notes": {
+        "8491E7": "Exact zero falls back to the contact mode at $91DE.",
+        "8491E9": "This test can see a retained vertical velocity during a horizontal visit."
+      },
+      "role": "Resolve unchanged Y by current vertical velocity."
+    },
+    {
+      "at": "8491ED",
+      "m": 16,
+      "x": 16,
+      "count": 41,
+      "notes": {
+        "849200": "Center Y less the descriptor extent sets the upper probe.",
+        "8491F1": "An unchanged integer Y still permits a velocity test.",
+        "8491F3": "Increasing Y goes to the floor probes.",
+        "84920E": "Check center before left and right.",
+        "84923C": "The final sample uses center plus horizontal extent."
+      },
+      "role": "Select vertical contact samples by integer motion direction."
+    },
+    {
+      "at": "849B03",
+      "m": 8,
+      "x": 8,
+      "count": 15,
+      "notes": {
+        "849B07": "A zero projectile HP byte exits immediately.",
+        "849B0B": "Zero +$0E skips contact. The dispatcher cleared only its high bit before movement.",
+        "849B10": "Nonzero shared inhibition suppresses contact too.",
+        "849B1F": "Test the player block at $0BA8.",
+        "849B23": "Carry clear bypasses the response."
+      },
+      "role": "Player overlap gate before this visit refreshes submission."
+    },
+    {
+      "at": "849B28",
+      "m": 8,
+      "x": 16,
+      "count": 8,
+      "notes": {
+        "849B2B": "Require an occupied alternate slot and a zero inhibition byte at $0E48.",
+        "849B35": "Test the $0E18 block instead.",
+        "849B3B": "Take the alternate response on carry set."
+      },
+      "role": "Alternate overlap target."
+    },
+    {
+      "at": "849B3E",
+      "m": 8,
+      "x": 16,
+      "count": 3,
+      "notes": {
+        "849B3E": "Restore byte indices and return zero."
+      },
+      "role": "Return without contact."
+    },
+    {
+      "at": "80801B",
+      "m": 8,
+      "x": 8,
+      "count": 3,
+      "notes": {
+        "80801B": "Load $86 for absolute data accesses. This is independent of the program bank used in indexed jump tables."
+      },
+      "role": "Establish the ordinary data bank during startup."
+    },
+    {
+      "at": "80D25A",
+      "m": 8,
+      "x": 8,
+      "count": 4,
+      "notes": {
+        "80D25D": "A zero mode selects the ordinary intermediate service."
+      },
+      "role": "Intermediate scheduling step after the projectile pass."
+    },
+    {
+      "at": "80D264",
+      "m": 8,
+      "x": 8,
+      "count": 5,
+      "notes": {
+        "80D26A": "Zero selects the ordinary enemy scan. The restricted path calls $D51D."
+      },
+      "role": "Select which enemy scan to run."
+    },
+    {
+      "at": "80D271",
+      "m": 8,
+      "x": 8,
+      "count": 1,
+      "notes": {
+        "80D271": "A projectile newly created by this pass has already missed the earlier projectile scan in this schedule."
+      },
+      "role": "Ordinary enemy pass follows the projectile pass here."
+    },
+    {
+      "at": "8491DE",
+      "m": 16,
+      "x": 16,
+      "count": 4,
+      "notes": {
+        "8491E0": "The projectile path cleared scratch $14 at $91CC, selecting the ground path. The other exit is not taken here."
+      },
+      "role": "Choose the default probes when Y and vertical speed are unchanged."
+    },
+    {
+      "at": "849242",
+      "m": 16,
+      "x": 16,
+      "count": 50,
+      "notes": {
+        "849251": "When +$2F is nonzero the extension is forced to zero.",
+        "849257": "Only the center sample carries the slope-enable bit.",
+        "849264": "Add descriptor bytes six and eight for the bottom offset.",
+        "849279": "Clear the slope bit before the two outer probes.",
+        "84924A": "Ordinary search extends four pixels. A shared flag raises this to six."
+      },
+      "role": "Choose ground search distance and try up to three probes."
+    },
+    {
+      "at": "849B79",
+      "m": 8,
+      "x": 16,
+      "count": 3,
+      "notes": {
+        "849B79": "Restore byte widths and return zero."
+      },
+      "role": "Zero HP bypasses contact."
+    },
+    {
+      "at": "8490B3",
+      "m": 8,
+      "x": 16,
+      "count": 5,
+      "notes": {
+        "8490B4": "This entry saves the full index and rejoins the position calculation at $90BA."
+      },
+      "role": "Enter the same point query with D already zero and the slot in wide X."
+    },
+    {
+      "at": "8495C4",
+      "m": 8,
+      "x": 16,
+      "count": 43,
+      "notes": {
+        "849600": "Use two bytes per entry in the program bank.",
+        "8495CC": "Increase the Y offset by the low seven pad bits for this sample.",
+        "8495D3": "Store the raw byte before masking it.",
+        "8495D7": "Use only the bottom six bits for the floor table, in contrast to the extra turn probe.",
+        "8495E4": "Restore the original Y offset before resolving.",
+        "84960B": "Record bit two when the handler reports contact."
+      },
+      "role": "Apply ground padding only while sampling and dispatch by material."
+    },
+    {
+      "at": "849616",
+      "m": 8,
+      "x": 16,
+      "count": 3,
+      "notes": {
+        "849616": "Restore the object index before returning."
+      },
+      "role": "Missed floor sample."
+    },
+    {
+      "at": "8496B5",
+      "m": 8,
+      "x": 16,
+      "count": 16,
+      "notes": {
+        "8496B7": "One-based local sample row.",
+        "8496CA": "Y becomes Y plus the search extension minus the sample row. The fraction is untouched.",
+        "8496CE": "Reset the spark field at +$2F. Next ground search can use padding."
+      },
+      "role": "Flat terrain adjusts integer Y and persists grounded status."
+    },
+    {
+      "at": "84977A",
+      "m": 8,
+      "x": 16,
+      "count": 2,
+      "notes": {
+        "84977A": "Return zero without clearing airborne state."
+      },
+      "role": "No-contact sample result."
+    },
+    {
+      "at": "849308",
+      "m": 8,
+      "x": 16,
+      "count": 7,
+      "notes": {
+        "84930A": "Scratch $14 is zero in the reviewed spark contact path, preserving the corrected coordinates."
+      },
+      "role": "Restore coordinates only in the alternate mode."
+    },
+    {
+      "at": "84994C",
+      "m": 8,
+      "x": 16,
+      "count": 5,
+      "notes": {
+        "84994F": "The ordinary mode skips both stores."
+      },
+      "role": "Finish a successful floor test."
+    },
+    {
+      "at": "849745",
+      "m": 8,
+      "x": 16,
+      "count": 27,
+      "notes": {
+        "849747": "Side probes cannot take the slope path.",
+        "849750": "Reject a row equal to or below the threshold.",
+        "849760": "A clear bit six skips the optional horizontal adjustment.",
+        "84974B": "One-based column divided by two, rounded down.",
+        "84975A": "ADC clears carry on a non-wrapping sum. SBC then subtracts the original foot offset and one more pixel."
+      },
+      "role": "Material four uses the center slope flag and a strict half-column test."
+    },
+    {
+      "at": "849315",
+      "m": 8,
+      "x": 16,
+      "count": 14,
+      "notes": {
+        "849324": "Use the low six bits to select a word.",
+        "84932C": "The $12 entry returns zero."
+      },
+      "role": "Classify the side sample."
+    }
+  ],
+  "fields": [
+    {
+      "base": "Spark",
+      "offset": "+$00",
+      "size": 1,
+      "meaning": "Activity. The producer increments a free low header byte from zero to one.",
+      "refs": [
+        "80D4AB",
+        "80D4C8",
+        "889EAB",
+        "889ED6",
+        "8283A5"
+      ]
+    },
+    {
+      "base": "Spark",
+      "offset": "+$01",
+      "size": 1,
+      "meaning": "Primary table offset. Zero initializes, two moves along X and four along Y.",
+      "refs": [
+        "888044",
+        "888055",
+        "888082",
+        "8880AA",
+        "8880D8"
+      ]
+    },
+    {
+      "base": "Spark",
+      "offset": "+$04",
+      "size": 1,
+      "meaning": "X fraction. Integration preserves the existing fraction at four pixels per call.",
+      "refs": [
+        "828241",
+        "828245"
+      ]
+    },
+    {
+      "base": "Spark",
+      "offset": "+$05",
+      "size": 2,
+      "meaning": "Integer X set from owner launch scratch and then snapshotted.",
+      "refs": [
+        "889EBB",
+        "889EE6",
+        "80D4EB",
+        "8492AE"
+      ]
+    },
+    {
+      "base": "Spark",
+      "offset": "+$07",
+      "size": 1,
+      "meaning": "Y fraction used in vertical integration.",
+      "refs": [
+        "828260",
+        "828265"
+      ]
+    },
+    {
+      "base": "Spark",
+      "offset": "+$08",
+      "size": 2,
+      "meaning": "Integer Y set without writing the adjacent fractional byte.",
+      "refs": [
+        "889EC1",
+        "889EEC",
+        "80D4EF",
+        "8491ED"
+      ]
+    },
+    {
+      "base": "Spark",
+      "offset": "+$0A",
+      "size": 1,
+      "meaning": "Local projectile ID $28 for both children.",
+      "refs": [
+        "889EB0",
+        "889EDB",
+        "80D4F9"
+      ]
+    },
+    {
+      "base": "Spark",
+      "offset": "+$0B",
+      "size": 1,
+      "meaning": "Direction argument. The first is zero. The second is $28, not one.",
+      "refs": [
+        "889EB3",
+        "889EDE",
+        "888070"
+      ]
+    },
+    {
+      "base": "Spark",
+      "offset": "+$0C",
+      "size": 2,
+      "meaning": "Owner direct-page address. Indirect data read uses the low WRAM mirror.",
+      "refs": [
+        "889EC5",
+        "889EF0",
+        "88803E"
+      ]
+    },
+    {
+      "base": "Spark",
+      "offset": "+$0E",
+      "size": 1,
+      "meaning": "Submission and contact gate. Clearing only bit seven of $81 leaves one for the next overlap gate.",
+      "refs": [
+        "80D4F7",
+        "849B09",
+        "8280D6",
+        "8280DD"
+      ]
+    },
+    {
+      "base": "Spark",
+      "offset": "+$11",
+      "size": 1,
+      "meaning": "Flags initialized to $2D, leaving the horizontal mirror bit clear.",
+      "refs": [
+        "88805F",
+        "8492BE"
+      ]
+    },
+    {
+      "base": "Spark",
+      "offset": "+$16",
+      "size": 1,
+      "meaning": "Sequence directory selector $91.",
+      "refs": [
+        "888063"
+      ]
+    },
+    {
+      "base": "Spark",
+      "offset": "+$18",
+      "size": 1,
+      "meaning": "Byte copied from a long WRAM address on initialization.",
+      "refs": [
+        "888057",
+        "88805B"
+      ]
+    },
+    {
+      "base": "Spark",
+      "offset": "+$1A",
+      "size": 2,
+      "meaning": "Signed X speed with eight fractional bits. $FC00 moves left and $0400 moves right.",
+      "refs": [
+        "888077",
+        "8880F0",
+        "828243"
+      ]
+    },
+    {
+      "base": "Spark",
+      "offset": "+$1C",
+      "size": 2,
+      "meaning": "Signed upward speed subtracted on vertical visits. The inactive axis is retained.",
+      "refs": [
+        "8880C2",
+        "828263",
+        "8491E5"
+      ]
+    },
+    {
+      "base": "Spark",
+      "offset": "+$20",
+      "size": 2,
+      "meaning": "Descriptor word $C3C9. With DB=$86 its terrain bytes five through nine are 0,0,5,5,4.",
+      "refs": [
+        "88807C",
+        "8491C2",
+        "8492B9",
+        "8492CA",
+        "8492E5",
+        "8492E9"
+      ]
+    },
+    {
+      "base": "Spark",
+      "offset": "+$22",
+      "size": 2,
+      "meaning": "Previous integer X during the ordinary scan.",
+      "refs": [
+        "80D4ED",
+        "8492B1"
+      ]
+    },
+    {
+      "base": "Spark",
+      "offset": "+$24",
+      "size": 2,
+      "meaning": "Previous integer Y during the ordinary scan.",
+      "refs": [
+        "80D4F1",
+        "8491EF"
+      ]
+    },
+    {
+      "base": "Spark",
+      "offset": "+$26",
+      "size": 1,
+      "meaning": "Contact damage initialized to four.",
+      "refs": [
+        "888086"
+      ]
+    },
+    {
+      "base": "Spark",
+      "offset": "+$27",
+      "size": 1,
+      "meaning": "Projectile health byte initialized to four, separately tested by the overlap helper.",
+      "refs": [
+        "888088",
+        "849B05"
+      ]
+    },
+    {
+      "base": "Spark",
+      "offset": "+$28",
+      "size": 1,
+      "meaning": "Additional response byte initialized to four.",
+      "refs": [
+        "88808A"
+      ]
+    },
+    {
+      "base": "Spark",
+      "offset": "+$29",
+      "size": 1,
+      "meaning": "Signed X probe displacement. The explicit direction tests use zero or eight.",
+      "refs": [
+        "8880AC",
+        "8880DE",
+        "8490BC"
+      ]
+    },
+    {
+      "base": "Spark",
+      "offset": "+$2A",
+      "size": 1,
+      "meaning": "Signed Y probe displacement. The explicit direction tests use eight or zero.",
+      "refs": [
+        "8880B0",
+        "8880DA",
+        "8490CF"
+      ]
+    },
+    {
+      "base": "Spark",
+      "offset": "+$2B",
+      "size": 1,
+      "meaning": "Contact bitfield. Side bits $03 turn X motion, while floor and ceiling bits $0C turn Y motion.",
+      "refs": [
+        "8491D3",
+        "8880A2",
+        "8880A4",
+        "8880D0",
+        "8880D2"
+      ]
+    },
+    {
+      "base": "Spark",
+      "offset": "+$2F",
+      "size": 1,
+      "meaning": "Nonzero at creation suppresses ground search extension.",
+      "refs": [
+        "888094",
+        "84924F",
+        "849251",
+        "8496CE"
+      ]
+    },
+    {
+      "base": "Spark",
+      "offset": "+$30",
+      "size": 1,
+      "meaning": "Byte cleared at initialization.",
+      "refs": [
+        "88808C"
+      ]
+    },
+    {
+      "base": "Spark",
+      "offset": "+$37",
+      "size": 1,
+      "meaning": "Movement budget. Decrement exactly once after both ordinary and turning steps.",
+      "refs": [
+        "888090",
+        "8880F4"
+      ]
+    },
+    {
+      "base": "Owner",
+      "offset": "+$01",
+      "size": 1,
+      "meaning": "Body phase. Value four dispatches the combat action.",
+      "refs": [
+        "889BE1"
+      ]
+    },
+    {
+      "base": "Owner",
+      "offset": "+$02",
+      "size": 1,
+      "meaning": "Active action byte. Offset zero selects discharge.",
+      "refs": [
+        "889D76",
+        "889D78"
+      ]
+    },
+    {
+      "base": "Owner",
+      "offset": "+$03",
+      "size": 1,
+      "meaning": "Discharge substep offset. The owner advances before trying the allocator.",
+      "refs": [
+        "889E38",
+        "889E47",
+        "889E7C",
+        "889F02"
+      ]
+    },
+    {
+      "base": "Owner",
+      "offset": "+$0F",
+      "size": 1,
+      "meaning": "Sequence marker. Any nonzero marker launches, but the recovery transition requires a negative one.",
+      "refs": [
+        "889E76",
+        "889EFA"
+      ]
+    },
+    {
+      "base": "Owner",
+      "offset": "+$11",
+      "size": 1,
+      "meaning": "Bit six selects the facing-dependent probe Y and launch X signs.",
+      "refs": [
+        "889E57",
+        "889E6F",
+        "889E88"
+      ]
+    },
+    {
+      "base": "Owner",
+      "offset": "+$27",
+      "size": 1,
+      "meaning": "Only low seven HP bits keep children alive.",
+      "refs": [
+        "88803C",
+        "88803E",
+        "888040"
+      ]
+    },
+    {
+      "base": "Owner",
+      "offset": "+$29",
+      "size": 1,
+      "meaning": "Existing X probe offset reused during discharge preparation.",
+      "refs": [
+        "889E63",
+        "8490BC"
+      ]
+    },
+    {
+      "base": "Owner",
+      "offset": "+$2A",
+      "size": 1,
+      "meaning": "Signed Y offset updated twice before testing the owner direction.",
+      "refs": [
+        "889E55",
+        "889E61"
+      ]
+    },
+    {
+      "base": "Owner",
+      "offset": "+$34",
+      "size": 1,
+      "meaning": "Recovery countdown seeded to 32.",
+      "refs": [
+        "889F0C",
+        "889F1C"
+      ]
+    },
+    {
+      "base": "WRAM",
+      "offset": "$1F14",
+      "size": 1,
+      "meaning": "Nonzero selects the restricted projectile pass.",
+      "refs": [
+        "80D24D"
+      ]
+    },
+    {
+      "base": "WRAM",
+      "offset": "$1F15",
+      "size": 1,
+      "meaning": "Nonzero selects the restricted enemy pass.",
+      "refs": [
+        "80D267"
+      ]
+    },
+    {
+      "base": "WRAM",
+      "offset": "$0000",
+      "size": 2,
+      "meaning": "Integer launch X scratch, reused during point lookup.",
+      "refs": [
+        "889E99",
+        "889EB8",
+        "889EE3",
+        "8490C5"
+      ]
+    },
+    {
+      "base": "WRAM",
+      "offset": "$0002",
+      "size": 2,
+      "meaning": "Integer launch Y scratch, reused during point lookup.",
+      "refs": [
+        "889EA2",
+        "889EBE",
+        "889EE9",
+        "8490D8"
+      ]
+    },
+    {
+      "base": "Probe scratch",
+      "offset": "$0010",
+      "size": 3,
+      "meaning": "Long screen map base, then the material base copied from $0B92..$0B94.",
+      "refs": [
+        "84916D",
+        "849172",
+        "8491A0",
+        "849101",
+        "849106",
+        "849108"
+      ]
+    },
+    {
+      "base": "Spark",
+      "offset": "+$2E",
+      "size": 1,
+      "meaning": "Raw floor byte, before the dispatch mask.",
+      "refs": [
+        "8495D3",
+        "8495D7"
+      ]
+    },
+    {
+      "base": "Probe scratch",
+      "offset": "$0008",
+      "size": 1,
+      "meaning": "High bit enables slope decisions on the center sample. Low seven bits are padding.",
+      "refs": [
+        "849259",
+        "84927B",
+        "8495C7",
+        "8496BF"
+      ]
+    },
+    {
+      "base": "Probe scratch",
+      "offset": "$000E",
+      "size": 1,
+      "meaning": "One-based row within the 16-pixel cell.",
+      "refs": [
+        "8490F2",
+        "8496B7"
+      ]
+    },
+    {
+      "base": "Probe scratch",
+      "offset": "$000C",
+      "size": 1,
+      "meaning": "One-based column used by the half-slope handler.",
+      "refs": [
+        "8490EB",
+        "849749"
+      ]
+    }
+  ],
+  "pointers": [
+    {
+      "at": "80F7E3",
+      "width": 2,
+      "bank": "80",
+      "target": "80F8BC",
+      "use": "80D4FD",
+      "meaning": "Projectile $28 word selected at displacement $50."
+    },
+    {
+      "at": "80F8BD",
+      "width": 3,
+      "bank": "88",
+      "target": "88803C",
+      "use": "80F8BC",
+      "meaning": "Enter the linked projectile."
+    },
+    {
+      "at": "80D4B0",
+      "width": 2,
+      "bank": "80",
+      "target": "80D4E9",
+      "use": "80D4AF",
+      "meaning": "Ordinary scan includes a snapshot."
+    },
+    {
+      "at": "80D4CF",
+      "width": 2,
+      "bank": "80",
+      "target": "80D4F3",
+      "use": "80D4CE",
+      "meaning": "Restricted scan omits the snapshot."
+    },
+    {
+      "at": "80D4D8",
+      "width": 3,
+      "bank": "82",
+      "target": "8280B4",
+      "use": "80D4D7",
+      "meaning": "Resubmit a positive-status slot if marked."
+    },
+    {
+      "at": "88804D",
+      "width": 2,
+      "bank": "88",
+      "target": "888053",
+      "use": "888046",
+      "meaning": "Initialize."
+    },
+    {
+      "at": "88804F",
+      "width": 2,
+      "bank": "88",
+      "target": "88809A",
+      "use": "888046",
+      "meaning": "Step along X."
+    },
+    {
+      "at": "888051",
+      "width": 2,
+      "bank": "88",
+      "target": "8880C8",
+      "use": "888046",
+      "meaning": "Step along Y."
+    },
+    {
+      "at": "88804A",
+      "width": 3,
+      "bank": "82",
+      "target": "8283A3",
+      "use": "888049",
+      "meaning": "Release on owner test."
+    },
+    {
+      "at": "88809B",
+      "width": 3,
+      "bank": "82",
+      "target": "82823E",
+      "use": "88809A",
+      "meaning": "Move along X."
+    },
+    {
+      "at": "88809F",
+      "width": 3,
+      "bank": "84",
+      "target": "8491BE",
+      "use": "88809E",
+      "meaning": "Contact test after X motion."
+    },
+    {
+      "at": "8880B3",
+      "width": 3,
+      "bank": "84",
+      "target": "8490A0",
+      "use": "8880B2",
+      "meaning": "Sample below."
+    },
+    {
+      "at": "8880C9",
+      "width": 3,
+      "bank": "82",
+      "target": "82825D",
+      "use": "8880C8",
+      "meaning": "Move along Y."
+    },
+    {
+      "at": "8880CD",
+      "width": 3,
+      "bank": "84",
+      "target": "8491BE",
+      "use": "8880CC",
+      "meaning": "Contact test after Y motion."
+    },
+    {
+      "at": "8880E1",
+      "width": 3,
+      "bank": "84",
+      "target": "8490A0",
+      "use": "8880E0",
+      "meaning": "Sample to the right."
+    },
+    {
+      "at": "8880F9",
+      "width": 3,
+      "bank": "82",
+      "target": "8283A3",
+      "use": "8880F8",
+      "meaning": "Release on timeout."
+    },
+    {
+      "at": "8880FD",
+      "width": 3,
+      "bank": "84",
+      "target": "848EEA",
+      "use": "8880FC",
+      "meaning": "Advance sequence."
+    },
+    {
+      "at": "888101",
+      "width": 3,
+      "bank": "84",
+      "target": "849B03",
+      "use": "888100",
+      "meaning": "Post-update service."
+    },
+    {
+      "at": "888105",
+      "width": 3,
+      "bank": "82",
+      "target": "8280B4",
+      "use": "888104",
+      "meaning": "Position submission."
+    },
+    {
+      "at": "888068",
+      "width": 3,
+      "bank": "84",
+      "target": "848F07",
+      "use": "888067",
+      "meaning": "Initialize sequence twelve."
+    },
+    {
+      "at": "888097",
+      "width": 3,
+      "bank": "82",
+      "target": "8280B4",
+      "use": "888096",
+      "meaning": "Submit the initial position."
+    },
+    {
+      "at": "8490A1",
+      "width": 2,
+      "bank": "84",
+      "target": "8490A4",
+      "use": "8490A0",
+      "meaning": "Point query wrapper."
+    },
+    {
+      "at": "8490F7",
+      "width": 2,
+      "bank": "84",
+      "target": "84916A",
+      "use": "8490F6",
+      "meaning": "Compute level map offset."
+    },
+    {
+      "at": "8491D6",
+      "width": 2,
+      "bank": "84",
+      "target": "8492AC",
+      "use": "8491D5",
+      "meaning": "Horizontal terrain contact."
+    },
+    {
+      "at": "8491D9",
+      "width": 2,
+      "bank": "84",
+      "target": "8491ED",
+      "use": "8491D8",
+      "meaning": "Vertical terrain contact."
+    },
+    {
+      "at": "80D253",
+      "width": 2,
+      "bank": "80",
+      "target": "80D4C0",
+      "use": "80D252",
+      "meaning": "Restricted pass."
+    },
+    {
+      "at": "80D258",
+      "width": 2,
+      "bank": "80",
+      "target": "80D4A3",
+      "use": "80D257",
+      "meaning": "Ordinary pass."
+    },
+    {
+      "at": "889E3D",
+      "width": 2,
+      "bank": "88",
+      "target": "889E45",
+      "use": "889E3A",
+      "meaning": "Set facing."
+    },
+    {
+      "at": "889E3F",
+      "width": 2,
+      "bank": "88",
+      "target": "889E72",
+      "use": "889E3A",
+      "meaning": "Wait, then try both allocations."
+    },
+    {
+      "at": "889E41",
+      "width": 2,
+      "bank": "88",
+      "target": "889EF6",
+      "use": "889E3A",
+      "meaning": "Wait for the negative marker."
+    },
+    {
+      "at": "889E43",
+      "width": 2,
+      "bank": "88",
+      "target": "889F14",
+      "use": "889E3A",
+      "meaning": "Delay 32 visits."
+    },
+    {
+      "at": "889E4C",
+      "width": 3,
+      "bank": "84",
+      "target": "848F07",
+      "use": "889E4B",
+      "meaning": "Open discharge sequence."
+    },
+    {
+      "at": "889E64",
+      "width": 3,
+      "bank": "84",
+      "target": "8490A0",
+      "use": "889E63",
+      "meaning": "Sample using existing X and fresh Y offset."
+    },
+    {
+      "at": "889E73",
+      "width": 3,
+      "bank": "84",
+      "target": "848EEA",
+      "use": "889E72",
+      "meaning": "Advance before testing the marker."
+    },
+    {
+      "at": "889EA6",
+      "width": 3,
+      "bank": "82",
+      "target": "828358",
+      "use": "889EA5",
+      "meaning": "Try the first allocation."
+    },
+    {
+      "at": "889ED1",
+      "width": 3,
+      "bank": "82",
+      "target": "828358",
+      "use": "889ED0",
+      "meaning": "Try the second only after first success."
+    },
+    {
+      "at": "889EF7",
+      "width": 3,
+      "bank": "84",
+      "target": "848EEA",
+      "use": "889EF6",
+      "meaning": "Advance recovery sequence."
+    },
+    {
+      "at": "889ECD",
+      "width": 3,
+      "bank": "80",
+      "target": "8088A2",
+      "use": "889ECC",
+      "meaning": "Driver call after first success."
+    },
+    {
+      "at": "889F21",
+      "width": 2,
+      "bank": "88",
+      "target": "88A362",
+      "use": "889F20",
+      "meaning": "Choose a new action."
+    },
+    {
+      "at": "8492DB",
+      "width": 2,
+      "bank": "84",
+      "target": "849315",
+      "use": "8492DA",
+      "meaning": "Process the side sample."
+    },
+    {
+      "at": "8492EF",
+      "width": 2,
+      "bank": "84",
+      "target": "849315",
+      "use": "8492EE",
+      "meaning": "Process the side sample."
+    },
+    {
+      "at": "849303",
+      "width": 2,
+      "bank": "84",
+      "target": "849315",
+      "use": "849302",
+      "meaning": "Process the side sample."
+    },
+    {
+      "at": "80D50D",
+      "width": 2,
+      "bank": "80",
+      "target": "80D546",
+      "use": "80D50C",
+      "meaning": "Dispatch a live enemy."
+    },
+    {
+      "at": "80F955",
+      "width": 2,
+      "bank": "80",
+      "target": "80FABC",
+      "use": "80D55A",
+      "meaning": "Enemy $31 directory word at $F8F3 plus $62."
+    },
+    {
+      "at": "80FABD",
+      "width": 3,
+      "bank": "88",
+      "target": "889BE1",
+      "use": "80FABC",
+      "meaning": "Enter the parent controller."
+    },
+    {
+      "at": "889BE6",
+      "width": 2,
+      "bank": "88",
+      "target": "889BEE",
+      "use": "889BE3",
+      "meaning": "Admission."
+    },
+    {
+      "at": "889BE8",
+      "width": 2,
+      "bank": "88",
+      "target": "889C5C",
+      "use": "889BE3",
+      "meaning": "Intro."
+    },
+    {
+      "at": "889BEA",
+      "width": 2,
+      "bank": "88",
+      "target": "889D6E",
+      "use": "889BE3",
+      "meaning": "Combat."
+    },
+    {
+      "at": "889BEC",
+      "width": 2,
+      "bank": "88",
+      "target": "88A334",
+      "use": "889BE3",
+      "meaning": "Defeat."
+    },
+    {
+      "at": "889E2C",
+      "width": 2,
+      "bank": "88",
+      "target": "889E38",
+      "use": "889D78",
+      "meaning": "Discharge."
+    },
+    {
+      "at": "889E2E",
+      "width": 2,
+      "bank": "88",
+      "target": "889F24",
+      "use": "889D78",
+      "meaning": "Climb."
+    },
+    {
+      "at": "889E30",
+      "width": 2,
+      "bank": "88",
+      "target": "88A059",
+      "use": "889D78",
+      "meaning": "Dash."
+    },
+    {
+      "at": "889E32",
+      "width": 2,
+      "bank": "88",
+      "target": "88A16E",
+      "use": "889D78",
+      "meaning": "Leap."
+    },
+    {
+      "at": "889E34",
+      "width": 2,
+      "bank": "88",
+      "target": "88A20B",
+      "use": "889D78",
+      "meaning": "Recoil."
+    },
+    {
+      "at": "889E36",
+      "width": 2,
+      "bank": "88",
+      "target": "88A25E",
+      "use": "889D78",
+      "meaning": "Freeze."
+    },
+    {
+      "at": "84920F",
+      "width": 2,
+      "bank": "84",
+      "target": "849473",
+      "use": "84920E",
+      "meaning": "Evaluate an upper contact."
+    },
+    {
+      "at": "849226",
+      "width": 2,
+      "bank": "84",
+      "target": "849473",
+      "use": "849225",
+      "meaning": "Evaluate an upper contact."
+    },
+    {
+      "at": "84923D",
+      "width": 2,
+      "bank": "84",
+      "target": "849473",
+      "use": "84923C",
+      "meaning": "Evaluate an upper contact."
+    },
+    {
+      "at": "849B20",
+      "width": 3,
+      "bank": "84",
+      "target": "849C0E",
+      "use": "849B1F",
+      "meaning": "Player overlap test."
+    },
+    {
+      "at": "849B36",
+      "width": 3,
+      "bank": "84",
+      "target": "849C0E",
+      "use": "849B35",
+      "meaning": "Alternate overlap test."
+    },
+    {
+      "at": "849B26",
+      "width": 2,
+      "bank": "84",
+      "target": "849D07",
+      "use": "849B25",
+      "meaning": "Player response."
+    },
+    {
+      "at": "849B3C",
+      "width": 2,
+      "bank": "84",
+      "target": "849D7E",
+      "use": "849B3B",
+      "meaning": "Alternate response."
+    },
+    {
+      "at": "80D272",
+      "width": 2,
+      "bank": "80",
+      "target": "80D500",
+      "use": "80D271",
+      "meaning": "Ordinary enemy pass."
+    },
+    {
+      "at": "849273",
+      "width": 2,
+      "bank": "84",
+      "target": "8495C4",
+      "use": "849272",
+      "meaning": "Evaluate a bottom sample."
+    },
+    {
+      "at": "849290",
+      "width": 2,
+      "bank": "84",
+      "target": "8495C4",
+      "use": "84928F",
+      "meaning": "Evaluate a bottom sample."
+    },
+    {
+      "at": "8492A7",
+      "width": 2,
+      "bank": "84",
+      "target": "8495C4",
+      "use": "8492A6",
+      "meaning": "Evaluate a bottom sample."
+    },
+    {
+      "at": "849640",
+      "width": 2,
+      "bank": "84",
+      "target": "84977A",
+      "use": "849600",
+      "meaning": "Floor material $12."
+    },
+    {
+      "at": "849642",
+      "width": 2,
+      "bank": "84",
+      "target": "8496B5",
+      "use": "849600",
+      "meaning": "Floor material $13."
+    },
+    {
+      "at": "849684",
+      "width": 2,
+      "bank": "84",
+      "target": "8496B5",
+      "use": "849600",
+      "meaning": "Floor material $34."
+    },
+    {
+      "at": "849686",
+      "width": 2,
+      "bank": "84",
+      "target": "8496B5",
+      "use": "849600",
+      "meaning": "Floor material $35."
+    },
+    {
+      "at": "849688",
+      "width": 2,
+      "bank": "84",
+      "target": "8496B5",
+      "use": "849600",
+      "meaning": "Floor material $36."
+    },
+    {
+      "at": "8495D1",
+      "width": 2,
+      "bank": "84",
+      "target": "8490B3",
+      "use": "8495D0",
+      "meaning": "Point query using current collision scratch."
+    },
+    {
+      "at": "84960E",
+      "width": 2,
+      "bank": "84",
+      "target": "84994C",
+      "use": "84960D",
+      "meaning": "Post-contact bookkeeping."
+    },
+    {
+      "at": "849611",
+      "width": 2,
+      "bank": "84",
+      "target": "849308",
+      "use": "849610",
+      "meaning": "Coordinate restore test on contact."
+    },
+    {
+      "at": "849619",
+      "width": 2,
+      "bank": "84",
+      "target": "849308",
+      "use": "849618",
+      "meaning": "Coordinate restore test on a miss."
+    },
+    {
+      "at": "849624",
+      "width": 2,
+      "bank": "84",
+      "target": "849745",
+      "use": "849600",
+      "meaning": "Material four slope response."
+    },
+    {
+      "at": "849773",
+      "width": 2,
+      "bank": "84",
+      "target": "8492AC",
+      "use": "849772",
+      "meaning": "Retest horizontal contacts when drift is enabled."
+    },
+    {
+      "at": "849381",
+      "width": 2,
+      "bank": "84",
+      "target": "84977A",
+      "use": "84932C",
+      "meaning": "No side contact for material $12."
+    },
+    {
+      "at": "849316",
+      "width": 2,
+      "bank": "84",
+      "target": "8490B3",
+      "use": "849315",
+      "meaning": "Side point lookup."
+    }
+  ]
+}

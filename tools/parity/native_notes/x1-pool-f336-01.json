@@ -1,0 +1,875 @@
+{
+  "id": "x1-pool-f336-01",
+  "game": "X1",
+  "title": "Ammo pickups, timed refill and spillover",
+  "summary": "X1 USA 1.0, SHA-1 449A00631208FBCC8D58209E66D0D488674B7FB1. Item-pool ID $01 in the $80:F336 directory handles both sizes of weapon energy pickup. The five family-zero rows in the 13 X1 stage streams are all $80, exported as big_ammo_recover. In decimal stage and row order they are 05/102 (6368,359), 08/71 (5648,608), 11/26 (1136,616), 11/49 (2259,828) and 11/65 (3135,572). A non-full selected weapon receives one point per four restricted updates. A missing or full selection sends the entire pickup to a scan of eight weapon words. The same scan receives a remainder before the selected slot's final capped store. Its overflow indicator persists between candidates, so after an overshoot a later partial fill need not stop the scan.",
+  "sources": [
+    "ROMExporter/MegaEDX/MMXCoreLoader.cs",
+    "XSharp/Engine/IO/LevelEntityLoader.cs",
+    "XSharp/Engine/Entities/Items/Item.cs",
+    "XSharp/Engine/Entities/Items/BigAmmoRecover.cs",
+    "XSharp/Engine/Entities/Items/SmallAmmoRecover.cs",
+    "XSharpShared/Engine/Consts.cs",
+    "XSharp/Engine/Entities/Player.cs",
+    "XSharp/Engine/PlayerWeapons.cs",
+    "XSharp.Tests/GameManagerTests.cs",
+    "docs/parity/penguin-stage-begin/gameplay/README.md",
+    "XSharp.LevelSandbox/Assets/Levels/X1/05.xlevel",
+    "XSharp.LevelSandbox/Assets/Levels/X1/08.xlevel",
+    "XSharp.LevelSandbox/Assets/Levels/X1/11.xlevel"
+  ],
+  "blocks": [
+    {
+      "at": "80D2F4",
+      "m": 8,
+      "x": 8,
+      "role": "Ordinary item pass, sixteen slots at stride $30.",
+      "notes": {
+        "80D2F6": "Use first slot $1628 as the direct page.",
+        "80D2FA": "Use byte registers for the active-slot test.",
+        "80D2FE": "Skip an inactive slot.",
+        "80D300": "Snapshot the current position and dispatch.",
+        "80D306": "A newly asserted $1F16 can redirect the remainder of this pass.",
+        "80D30B": "Step by 48 bytes.",
+        "80D311": "Continue while the next base is below $1928."
+      },
+      "count": 16
+    },
+    {
+      "at": "80D316",
+      "m": 8,
+      "x": 8,
+      "role": "Restricted pass permits updates of items marked with bit 7.",
+      "notes": {
+        "80D318": "Use the same item pool.",
+        "80D320": "Skip inactive slots.",
+        "80D322": "An active byte without its sign bit does not enter the normal controller here.",
+        "80D324": "The collecting item sets bit 7 and re-enters after the position snapshot.",
+        "80D327": "Continue the restricted traversal."
+      },
+      "count": 9
+    },
+    {
+      "at": "80D344",
+      "m": 8,
+      "x": 8,
+      "role": "Call the item controller through the local word table.",
+      "notes": {
+        "80D348": "Save integer X for later terrain resolution.",
+        "80D34C": "Save integer Y.",
+        "80D34E": "Restricted updates enter at this byte-width setup.",
+        "80D352": "Remove the previous visibility high bit.",
+        "80D354": "Read the ID local to this table.",
+        "80D356": "Scale by two.",
+        "80D358": "ID $01 selects the word at $80:F338."
+      },
+      "count": 12
+    },
+    {
+      "at": "80F365",
+      "m": 8,
+      "x": 8,
+      "role": "Bank-local bridge for the ammo pickup.",
+      "notes": {
+        "80F365": "Call the controller with M8/X8 and D at the item slot.",
+        "80F369": "Return to the pool traversal."
+      },
+      "count": 2
+    },
+    {
+      "at": "81DEA7",
+      "m": 8,
+      "x": 8,
+      "role": "Select initialization, active item or deferred slot release.",
+      "notes": {
+        "81DEA7": "Use the raw byte offset at +$01.",
+        "81DEA9": "Near-call the appropriate bank $81 word.",
+        "81DEAC": "Return long through the table bridge."
+      },
+      "count": 3
+    },
+    {
+      "at": "81DEB3",
+      "m": 8,
+      "x": 8,
+      "role": "Prepare shared counters and choose a centered pickup descriptor.",
+      "notes": {
+        "81DEB5": "Next update runs the active state.",
+        "81DEB7": "Use display queue zero.",
+        "81DEBB": "Clear terrain bypass.",
+        "81DEBF": "Start the shared duration byte at $FF.",
+        "81DEC4": "Borrow player attribute bits 4 and 5.",
+        "81DECA": "Keep the same value in the terrain state byte.",
+        "81DECC": "Use X16 to transfer the near descriptor address.",
+        "81DECE": "Default to the six-pixel half-extents at $86:D8A5.",
+        "81DED3": "Ignore the high placement bit when selecting size.",
+        "81DED5": "Zero in the low seven bits means large.",
+        "81DED7": "All nonzero low values use four-pixel half-extents at $86:D89B.",
+        "81DEDA": "Install the selected pointer.",
+        "81DEDE": "Submit the initial visibility pass.",
+        "81DEE4": "Use assembly seven.",
+        "81DEEA": "Pass one plus the low seven subtype bits as the script selector.",
+        "81DEEB": "Start the selected script."
+      },
+      "count": 28
+    },
+    {
+      "at": "81DEF0",
+      "m": 8,
+      "x": 8,
+      "role": "Check the camera boundary before movement or collection work.",
+      "notes": {
+        "81DEF0": "Use the 64-pixel padded view. Carry clear retains a position in X [-64,320), Y [-64,288) relative to the camera.",
+        "81DEF4": "While inside, dispatch by movement mode.",
+        "81DEF8": "A clear sign bit instead defers local removal.",
+        "81DEFA": "A placed pickup outside the margin rearms its placement and releases the slot immediately."
+      },
+      "count": 6
+    },
+    {
+      "at": "81DEFF",
+      "m": 8,
+      "x": 8,
+      "role": "Schedule retirement for an unplaced drop outside the margin.",
+      "notes": {
+        "81DF01": "Write primary offset four. The release runs at the next primary dispatch."
+      },
+      "count": 3
+    },
+    {
+      "at": "81DF04",
+      "m": 8,
+      "x": 8,
+      "role": "Choose the current motion or collection behavior.",
+      "notes": {
+        "81DF06": "Use one of four unscaled even offsets into the table at $81:DF09."
+      },
+      "count": 2
+    },
+    {
+      "at": "81DF11",
+      "m": 8,
+      "x": 8,
+      "role": "Initialize launch speed separately from the first movement.",
+      "notes": {
+        "81DF13": "A nonzero latch goes straight to motion.",
+        "81DF15": "Mark this launch as initialized.",
+        "81DF19": "Clear horizontal speed.",
+        "81DF1E": "Default upward speed is $02F5 in 8.8 units.",
+        "81DF22": "A clear subtype sign keeps that upward speed.",
+        "81DF24": "Placed items instead start with zero vertical velocity.",
+        "81DF2A": "Gravity is $37 subpixels per update squared.",
+        "81DF2C": "Horizontal acceleration is zero."
+      },
+      "count": 15
+    },
+    {
+      "at": "81DF2F",
+      "m": 8,
+      "x": 8,
+      "role": "Finish ascent on a prior ceiling contact or the first negative velocity.",
+      "notes": {
+        "81DF33": "Bit 3 ends ascent without a movement call.",
+        "81DF35": "Apply acceleration before moving.",
+        "81DF39": "Update visibility at the moved position.",
+        "81DF3F": "A nonnegative high velocity byte permits terrain and overlap checks.",
+        "81DF43": "Otherwise enter falling mode.",
+        "81DF45": "Clear the low velocity byte.",
+        "81DF47": "Clear the high byte and return without a pickup test this update."
+      },
+      "count": 12
+    },
+    {
+      "at": "81DF4A",
+      "m": 8,
+      "x": 8,
+      "role": "Perform acquisition after rising motion.",
+      "notes": {
+        "81DF4A": "Resolve terrain unless bypassed.",
+        "81DF53": "Ignore a player with zero low-seven HP.",
+        "81DF57": "Use the player base in X16.",
+        "81DF5A": "The overlap helper reports contact in carry.",
+        "81DF60": "No contact continues animation.",
+        "81DF64": "Select collection mode six.",
+        "81DF66": "Reset the nested collection state.",
+        "81DF68": "Start collection on the same update."
+      },
+      "count": 13
+    },
+    {
+      "at": "81DF6B",
+      "m": 8,
+      "x": 8,
+      "role": "Finish an ascent update without collection.",
+      "notes": {
+        "81DF6B": "Advance the current script."
+      },
+      "count": 2
+    },
+    {
+      "at": "81DF70",
+      "m": 8,
+      "x": 8,
+      "role": "Falling uses the previous floor bit, moves, then clamps velocity and tests the new position.",
+      "notes": {
+        "81DF74": "Without bit 2 keep the falling mode.",
+        "81DF76": "Clear the terrain state on landing.",
+        "81DF7A": "Queue grounded mode four.",
+        "81DF7E": "A nonnegative existing timer is retained.",
+        "81DF82": "A negative timer becomes $F0, or 240 updates.",
+        "81DF84": "Initialize the visibility alternator.",
+        "81DF86": "Perform a movement update even if landing has just been queued.",
+        "81DF91": "Keep velocities at least -$0500 on this path.",
+        "81DF96": "Clamp the stored speed to five pixels downward after movement.",
+        "81DF9E": "Durations of at least 60 always request visibility.",
+        "81DFA4": "Below 60 skip that request on even gameplay ticks.",
+        "81DFA6": "Submit visibility.",
+        "81DFAA": "Obtain fresh terrain contacts.",
+        "81DFB3": "Dead player skips overlap.",
+        "81DFBA": "Check the player bounds.",
+        "81DFC0": "Carry clear skips acquisition.",
+        "81DFC4": "Enter collection mode.",
+        "81DFC6": "Reset collection phase.",
+        "81DFC8": "Run the first collection phase immediately."
+      },
+      "count": 39
+    },
+    {
+      "at": "81DFCB",
+      "m": 8,
+      "x": 8,
+      "role": "Continue the falling animation.",
+      "notes": {
+        "81DFCB": "No contact advanced collection this update."
+      },
+      "count": 2
+    },
+    {
+      "at": "81DFD0",
+      "m": 8,
+      "x": 8,
+      "role": "Recheck support before spending grounded lifetime.",
+      "notes": {
+        "81DFD0": "Refresh the terrain contact byte.",
+        "81DFD8": "Floor bit set enters the grounded timer path.",
+        "81DFDC": "Lost support returns to falling mode.",
+        "81DFDE": "Reset both vertical speed bytes.",
+        "81DFE2": "Return before ground contact or lifetime checks."
+      },
+      "count": 9
+    },
+    {
+      "at": "81DFE3",
+      "m": 8,
+      "x": 8,
+      "role": "Count down transient drops while the terrain bypass is clear.",
+      "notes": {
+        "81DFE5": "A nonzero bypass skips expiration.",
+        "81DFE9": "A set placement bit also skips expiration and blinking.",
+        "81DFEF": "Only durations below 60 update the blink counter.",
+        "81DFF1": "Decrement a wrapping byte whose low bit controls visibility.",
+        "81DFF3": "Spend one grounded tick.",
+        "81DFF5": "Nonzero continues to pickup tests.",
+        "81DFF9": "An expired drop queues local retirement."
+      },
+      "count": 13
+    },
+    {
+      "at": "81DFFC",
+      "m": 8,
+      "x": 8,
+      "role": "Test collection independently of the blinking decision.",
+      "notes": {
+        "81DFFE": "Inspect the blink counter's low bit.",
+        "81E000": "Odd values suppress only the visibility call.",
+        "81E002": "Request visibility for the remaining paths.",
+        "81E00B": "A zero HP player cannot collect.",
+        "81E012": "Test the player in X16.",
+        "81E018": "No overlap advances animation instead.",
+        "81E01C": "Choose collection mode.",
+        "81E01E": "Reset its phase.",
+        "81E020": "Branch directly to the collection dispatch."
+      },
+      "count": 16
+    },
+    {
+      "at": "81E022",
+      "m": 8,
+      "x": 8,
+      "role": "Finish a grounded update without acquisition.",
+      "notes": {
+        "81E022": "Advance the current script."
+      },
+      "count": 2
+    },
+    {
+      "at": "81E027",
+      "m": 8,
+      "x": 8,
+      "role": "Dispatch the nested collection phase.",
+      "notes": {
+        "81E029": "Offsets zero, two and four select acquisition, timed refill and release of the update locks."
+      },
+      "count": 2
+    },
+    {
+      "at": "81E032",
+      "m": 8,
+      "x": 8,
+      "role": "Derive the pickup amount, then choose selected or fallback processing.",
+      "notes": {
+        "81E037": "If player HP is zero, queue retirement immediately.",
+        "81E039": "Start with eight points.",
+        "81E03F": "Keep eight when all size bits are zero.",
+        "81E041": "Use two points otherwise.",
+        "81E043": "Replace the blink counter with the point count.",
+        "81E045": "Load the equipped weapon byte offset.",
+        "81E048": "A nonzero offset checks the selected entry first.",
+        "81E04A": "Offset zero or a full selected entry applies the fallback scan immediately.",
+        "81E04F": "Schedule retirement after fallback or a failed HP gate."
+      },
+      "count": 15
+    },
+    {
+      "at": "81E052",
+      "m": 8,
+      "x": 8,
+      "role": "Freeze the ordinary update paths for a selected weapon below full energy.",
+      "notes": {
+        "81E052": "Read the high byte of the selected weapon word.",
+        "81E055": "Mask its two flag bits.",
+        "81E059": "An integer amount of 28 redirects to the immediate scan.",
+        "81E05D": "Advance to timed phase two.",
+        "81E061": "Set seven consecutive global update gates to one.",
+        "81E06A": "The item traversal reads this same gate.",
+        "81E073": "Last gate in this run.",
+        "81E076": "Also assert the player byte $0BB6.",
+        "81E07B": "Keep this slot eligible in the restricted pass.",
+        "81E07F": "Initialize a four-update interval.",
+        "81E081": "Call the shared player state-lock helper."
+      },
+      "count": 21
+    },
+    {
+      "at": "81E086",
+      "m": 8,
+      "x": 8,
+      "role": "Issue the selected weapon increment every fourth timed update.",
+      "notes": {
+        "81E086": "Opcode $A9 uses immediate $CF here. The earlier live HP checks use absolute $0BCF.",
+        "81E08A": "The masked literal is $4F, so this zero branch is never taken here.",
+        "81E08E": "A nonzero countdown returns without writing energy.",
+        "81E092": "Restart the four-update interval.",
+        "81E094": "Read the equipped offset again at every increment.",
+        "81E097": "Select 16-bit A and clear carry. Y stays eight-bit.",
+        "81E09C": "Take the low 14 energy bits.",
+        "81E09F": "Add one 8.8 point.",
+        "81E0A5": "Below the cap, keep the sum.",
+        "81E0A7": "Read the remaining point count and adjacent bypass byte.",
+        "81E0AC": "Reserve one point for the selected weapon.",
+        "81E0AD": "No remainder skips fallback.",
+        "81E0AF": "Store the masked remainder as a word, clearing adjacent +$28.",
+        "81E0B1": "Scan other eligible entries before committing the selected slot. This scan can also see the old selected word.",
+        "81E0B6": "Reaching the cap schedules cleanup even if the byte count stays nonzero.",
+        "81E0BB": "Set both high flag bits.",
+        "81E0BE": "Write the selected word through Y, which the scan preserves.",
+        "81E0C5": "Submit the selected-refill notification.",
+        "81E0C9": "Decrement the point byte after the store, including on the capped path.",
+        "81E0CB": "A nonzero count preserves the phase already chosen.",
+        "81E0CF": "Zero selects cleanup."
+      },
+      "count": 33
+    },
+    {
+      "at": "81E0D2",
+      "m": 8,
+      "x": 8,
+      "role": "Release the update gates before retiring the pickup.",
+      "notes": {
+        "81E0D2": "Begin clearing the seven global gates.",
+        "81E0DB": "Clear the restricted-item gate.",
+        "81E0E4": "Finish clearing through $1F19.",
+        "81E0E9": "Request local slot clearing on a later primary dispatch.",
+        "81E0ED": "Remove sign bit 7 from the active byte.",
+        "81E0EF": "Restore the saved player state."
+      },
+      "count": 13
+    },
+    {
+      "at": "81E0F4",
+      "m": 8,
+      "x": 8,
+      "role": "Primary state four clears the slot.",
+      "notes": {
+        "81E0F4": "Call local release without the placement rearm used for camera retirement."
+      },
+      "count": 2
+    },
+    {
+      "at": "81E0F9",
+      "m": 8,
+      "x": 8,
+      "role": "Gate the terrain resolver and preserve the adjacent scratch state.",
+      "notes": {
+        "81E0FB": "A nonzero bypass returns without changing terrain contacts.",
+        "81E0FF": "Preserve the old byte at +$30 on the stack.",
+        "81E100": "Zero it for the resolver call.",
+        "81E102": "Update terrain contacts.",
+        "81E107": "Restore the old byte."
+      },
+      "count": 9
+    },
+    {
+      "at": "81E10A",
+      "m": 8,
+      "x": 8,
+      "role": "Distribute points over up to eight weapon entries. Only a positive overflow increments the continuation word.",
+      "notes": {
+        "81E10A": "Preserve status for M8 and M16 callers.",
+        "81E10D": "Clear the continuation word once at entry, outside the loop.",
+        "81E112": "Mask the point count to one byte.",
+        "81E115": "Scale it by 256.",
+        "81E116": "Keep this credit in absolute scratch.",
+        "81E119": "Scan offsets two through sixteen in steps of two.",
+        "81E11E": "Require eligibility bit 14.",
+        "81E121": "Skip entries without that bit.",
+        "81E123": "Keep the low 14 energy bits.",
+        "81E129": "Skip a full entry. Otherwise carry is clear for the addition.",
+        "81E12B": "Add the current credit.",
+        "81E131": "A partial fill jumps to storage without replacing credit or resetting the continuation word.",
+        "81E133": "Subtract the cap with carry set from CMP.",
+        "81E136": "Replace credit with any remaining energy.",
+        "81E139": "An exact fit skips the increment but does not clear an earlier continuation.",
+        "81E13B": "Count positive overflows.",
+        "81E13E": "Store the capped value for this slot.",
+        "81E141": "Set the two high flags.",
+        "81E144": "Commit the word at the current byte offset.",
+        "81E14A": "The notification call preserves X and Y and does not clear the credit or continuation words.",
+        "81E151": "Only zero continuation ends the scan after this eligible write.",
+        "81E154": "Two increments step one packed word.",
+        "81E157": "Stop at exclusive offset $12.",
+        "81E159": "Restore caller status."
+      },
+      "count": 33
+    },
+    {
+      "at": "81E15A",
+      "m": 8,
+      "x": 8,
+      "role": "Return to either collection path.",
+      "notes": {
+        "81E15A": "Direct acquisition resumes in M8/X8. The selected overflow path resumes in M16/X8."
+      },
+      "count": 1
+    },
+    {
+      "at": "80D329",
+      "m": 8,
+      "x": 8,
+      "role": "Switch between normal and restricted traversal after each visited slot.",
+      "notes": {
+        "80D32B": "Skip display for an unmarked ordinary slot in the restricted pass.",
+        "80D32D": "An ordinary item may still request visibility here.",
+        "80D331": "Recheck the gate after the current slot's controller.",
+        "80D334": "If cleanup cleared the gate, return to the normal continuation without restarting the pool.",
+        "80D339": "Step one slot.",
+        "80D33F": "Continue the restricted pass while below $1928."
+      },
+      "count": 12
+    }
+  ],
+  "fields": [
+    {
+      "base": "Item direct page",
+      "offset": "+$00",
+      "size": 1,
+      "meaning": "Active byte. Bit 7 admits this item to the restricted update pass during timed recovery.",
+      "refs": [
+        "80D31E",
+        "80D322",
+        "81E07B",
+        "81E0ED"
+      ]
+    },
+    {
+      "base": "Item direct page",
+      "offset": "+$01",
+      "size": 1,
+      "meaning": "Primary byte offset into the three-word dispatch table. Four defers removal to the next dispatch.",
+      "refs": [
+        "81DEA7",
+        "81DEB5",
+        "81DF01",
+        "81DFF9",
+        "81E04F",
+        "81E0E9"
+      ]
+    },
+    {
+      "base": "Item direct page",
+      "offset": "+$02",
+      "size": 1,
+      "meaning": "Even active-state table offset from zero through six. Six runs the collection state machine.",
+      "refs": [
+        "81DF04",
+        "81DF43",
+        "81DF64",
+        "81DF7A",
+        "81DFC4",
+        "81DFDC",
+        "81E01C"
+      ]
+    },
+    {
+      "base": "Item direct page",
+      "offset": "+$03",
+      "size": 1,
+      "meaning": "Launch latch before acquisition. Collection repurposes it for setup, timed credit and cleanup at offsets 0, 2 and 4.",
+      "refs": [
+        "81DF11",
+        "81DF15",
+        "81DF66",
+        "81DFC6",
+        "81E01E",
+        "81E027",
+        "81E05D",
+        "81E0B6",
+        "81E0CF"
+      ]
+    },
+    {
+      "base": "Item direct page",
+      "offset": "+$0B",
+      "size": 1,
+      "meaning": "Bit 7 controls rearming, zero launch velocity and persistent grounded lifetime. A zero low-seven field gives eight points, nonzero gives two.",
+      "refs": [
+        "81DED1",
+        "81DEF6",
+        "81DF20",
+        "81DFE7",
+        "81E03B"
+      ]
+    },
+    {
+      "base": "Item direct page",
+      "offset": "+$1C",
+      "size": 2,
+      "meaning": "Signed 8.8 upward velocity. Initial $02F5 for a drop, zero for a placement. Stored fall velocity is limited to -$0500 after motion.",
+      "refs": [
+        "81DF1E",
+        "81DF24",
+        "81DF3D",
+        "81DF8C",
+        "81DF96"
+      ]
+    },
+    {
+      "base": "Item direct page",
+      "offset": "+$1E",
+      "size": 1,
+      "meaning": "Vertical acceleration magnitude in 8.8 units. $37 is applied before motion by the shared helper.",
+      "refs": [
+        "81DF2A",
+        "81DF35",
+        "81DF86"
+      ]
+    },
+    {
+      "base": "Item direct page",
+      "offset": "+$20",
+      "size": 2,
+      "meaning": "Bounds pointer in DB $86. Centered half-extents are four or six pixels for the two size classes.",
+      "refs": [
+        "81DECE",
+        "81DED7",
+        "81DEDA",
+        "81E102"
+      ]
+    },
+    {
+      "base": "Item direct page",
+      "offset": "+$26",
+      "size": 1,
+      "meaning": "Shared timer. Starts at $FF, is initialized to $F0 on landing when negative and becomes the four-update recovery interval on selected collection.",
+      "refs": [
+        "81DEBF",
+        "81DF82",
+        "81DFF3",
+        "81E07F",
+        "81E08C",
+        "81E092"
+      ]
+    },
+    {
+      "base": "Item direct page",
+      "offset": "+$27",
+      "size": 1,
+      "meaning": "Blink counter while grounded, then remaining point count. Masked before conversion to 8.8 credit.",
+      "refs": [
+        "81DF84",
+        "81DFF1",
+        "81E043",
+        "81E0AF",
+        "81E0C9",
+        "81E110"
+      ]
+    },
+    {
+      "base": "Item direct page",
+      "offset": "+$28",
+      "size": 1,
+      "meaning": "Nonzero bypasses the terrain pass and grounded expiration. The word write to +$27 also clears this byte.",
+      "refs": [
+        "81DEBB",
+        "81DFE3",
+        "81E0AF",
+        "81E0FB"
+      ]
+    },
+    {
+      "base": "Item direct page",
+      "offset": "+$2B",
+      "size": 1,
+      "meaning": "Contact flags. Bit 3 ends ascent and bit 2 indicates floor support.",
+      "refs": [
+        "81DF2F",
+        "81DF31",
+        "81DF70",
+        "81DF72",
+        "81DFD4",
+        "81DFD6"
+      ]
+    },
+    {
+      "base": "Global WRAM",
+      "offset": "$0BDB",
+      "size": 1,
+      "meaning": "Equipped byte offset into the weapon array. Zero selects a fallback scan. Timed updates read it again rather than storing an ID in the item.",
+      "refs": [
+        "81E045",
+        "81E094"
+      ]
+    },
+    {
+      "base": "Global WRAM",
+      "offset": "$1F87",
+      "size": 16,
+      "meaning": "Eight little-endian weapon words. Indexing uses base $1F85 plus even offsets $02 through $10. Bit 14 enables the fallback path. Store sets bits 14 and 15 and the low 14 bits contain 8.8 energy capped at $1C00.",
+      "refs": [
+        "81E052",
+        "81E099",
+        "81E0BE",
+        "81E11B",
+        "81E11E",
+        "81E144"
+      ]
+    },
+    {
+      "base": "Absolute scratch",
+      "offset": "$0000",
+      "size": 2,
+      "meaning": "Unallocated recovery credit in 8.8 units. Only a result at or above the cap rewrites this value during scanning.",
+      "refs": [
+        "81E116",
+        "81E12B",
+        "81E136"
+      ]
+    },
+    {
+      "base": "Absolute scratch",
+      "offset": "$0002",
+      "size": 2,
+      "meaning": "Positive overflow counter, initialized once. After becoming nonzero it stays nonzero even across an uncapped write.",
+      "refs": [
+        "81E10D",
+        "81E13B",
+        "81E14E",
+        "81E151"
+      ]
+    },
+    {
+      "base": "Global WRAM",
+      "offset": "$1F13",
+      "size": 7,
+      "meaning": "Seven update gates. Byte $1F16 changes the item traversal while the active pickup remains eligible via bit 7.",
+      "refs": [
+        "81E061",
+        "81E06A",
+        "81E073",
+        "80D303",
+        "80D331",
+        "81E0D2",
+        "81E0DB",
+        "81E0E4"
+      ]
+    }
+  ],
+  "pointers": [
+    {
+      "at": "80F338",
+      "width": 2,
+      "bank": "80",
+      "target": "80F365",
+      "use": "80D358",
+      "meaning": "Two-byte item entry at $80:F336 + 2 * $01."
+    },
+    {
+      "at": "80F366",
+      "width": 3,
+      "bank": "81",
+      "target": "81DEA7",
+      "use": "80F365",
+      "meaning": "Long operand for the ammo controller."
+    },
+    {
+      "at": "81DEAD",
+      "width": 2,
+      "bank": "81",
+      "target": "81DEB3",
+      "use": "81DEA9",
+      "meaning": "Offset $00 selects initialization in the 3-word program-bank table."
+    },
+    {
+      "at": "81DEAF",
+      "width": 2,
+      "bank": "81",
+      "target": "81DEF0",
+      "use": "81DEA9",
+      "meaning": "Offset $02 selects active handling in the 3-word program-bank table."
+    },
+    {
+      "at": "81DEB1",
+      "width": 2,
+      "bank": "81",
+      "target": "81E0F4",
+      "use": "81DEA9",
+      "meaning": "Offset $04 selects deferred release in the 3-word program-bank table."
+    },
+    {
+      "at": "81DF09",
+      "width": 2,
+      "bank": "81",
+      "target": "81DF11",
+      "use": "81DF06",
+      "meaning": "Offset $00 selects launch in the 4-word program-bank table."
+    },
+    {
+      "at": "81DF0B",
+      "width": 2,
+      "bank": "81",
+      "target": "81DF70",
+      "use": "81DF06",
+      "meaning": "Offset $02 selects fall in the 4-word program-bank table."
+    },
+    {
+      "at": "81DF0D",
+      "width": 2,
+      "bank": "81",
+      "target": "81DFD0",
+      "use": "81DF06",
+      "meaning": "Offset $04 selects ground contact in the 4-word program-bank table."
+    },
+    {
+      "at": "81DF0F",
+      "width": 2,
+      "bank": "81",
+      "target": "81E027",
+      "use": "81DF06",
+      "meaning": "Offset $06 selects collection in the 4-word program-bank table."
+    },
+    {
+      "at": "81E02C",
+      "width": 2,
+      "bank": "81",
+      "target": "81E032",
+      "use": "81E029",
+      "meaning": "Offset $00 selects point selection in the 3-word program-bank table."
+    },
+    {
+      "at": "81E02E",
+      "width": 2,
+      "bank": "81",
+      "target": "81E086",
+      "use": "81E029",
+      "meaning": "Offset $02 selects timed recovery in the 3-word program-bank table."
+    },
+    {
+      "at": "81E030",
+      "width": 2,
+      "bank": "81",
+      "target": "81E0D2",
+      "use": "81E029",
+      "meaning": "Offset $04 selects unlocking in the 3-word program-bank table."
+    },
+    {
+      "at": "81DEF1",
+      "width": 3,
+      "bank": "82",
+      "target": "82806E",
+      "use": "81DEF0",
+      "meaning": "Camera lifetime gate."
+    },
+    {
+      "at": "81DEFB",
+      "width": 3,
+      "bank": "82",
+      "target": "828387",
+      "use": "81DEFA",
+      "meaning": "Rearm the placement when out of range."
+    },
+    {
+      "at": "81DF87",
+      "width": 3,
+      "bank": "82",
+      "target": "828174",
+      "use": "81DF86",
+      "meaning": "Movement with acceleration."
+    },
+    {
+      "at": "81DFBB",
+      "width": 3,
+      "bank": "84",
+      "target": "849C0E",
+      "use": "81DFBA",
+      "meaning": "Shared overlap test against player."
+    },
+    {
+      "at": "81E04B",
+      "width": 2,
+      "bank": "81",
+      "target": "81E10A",
+      "use": "81E04A",
+      "meaning": "Immediate scan with the whole pickup."
+    },
+    {
+      "at": "81E0B2",
+      "width": 2,
+      "bank": "81",
+      "target": "81E10A",
+      "use": "81E0B1",
+      "meaning": "Remainder scan before the selected store."
+    },
+    {
+      "at": "81E0F5",
+      "width": 3,
+      "bank": "82",
+      "target": "828398",
+      "use": "81E0F4",
+      "meaning": "Local retirement without rearming."
+    },
+    {
+      "at": "81E103",
+      "width": 3,
+      "bank": "84",
+      "target": "8491BE",
+      "use": "81E102",
+      "meaning": "Terrain resolver."
+    }
+  ],
+  "gaps": [
+    "Static X1 analysis only. Stage rows and exported markers establish data, not a live pickup. The zero-sign timed-drop path shares the controller but is absent from the five direct placements. Pickup geometry and terrain timing still need a paired trace.",
+    "XSharp has the same two and eight point constants. Player.ReloadAmmo delegates to StartWeaponEnergyRecovery, which returns with no eligible selected weapon or a full one. RecoverWeaponEnergyStep captures the selected ID and stops at capacity. Neither method implements the ROM's eight-slot fallback or re-reads the equipped offset after each delay.",
+    "A useful arithmetic test uses no selected weapon and eligible words $5B00, $4000, $4000 with all other slots ineligible. An eight-point pickup should write $DC00, $C700, $C700 according to the reviewed instructions. The first overflow leaves seven points and a nonzero continuation word, which a later non-saturating write does not clear. This is a static prediction, not a measured game result.",
+    "The selected refill entry loads immediate $CF before its mask. No reason for this apparently redundant live-player check is inferred. Reset of $0BB6 and wider pause-policy interactions are outside this controller."
+  ]
+}

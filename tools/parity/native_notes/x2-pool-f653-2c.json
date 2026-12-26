@@ -1,0 +1,624 @@
+{
+  "id": "x2-pool-f653-2c",
+  "game": "X2",
+  "title": "Linked Rideroid effects and terminal marker timing",
+  "summary": "X2 USA SHA-1 637079014421563283CDED6AEAA0604597B2E33C. None of the thirteen primary ROM streams or the supplied placement inventory contains a type 1 ID $2C row. The Rideroid paths at $03:9885 and $03:9AB8 create it dynamically through $03:8BD1. The child initializes on one visit without sampling the parent. Every later visit copies the linked integer coordinates before testing its own sequence end flag. Selector $12 reaches that flag after two advance calls and $13 after twenty. Local release occurs on the following visit, after one more coordinate copy and without consuming the terminal countdown. The ordinary camera route queues the address of this child record when there is capacity. Link copying and sequence advancement do not depend on visibility.",
+  "sources": [
+    "docs/parity/native-code/x2/x2-actor-rideroid-g.md",
+    "docs/enemies/native/review/X2-RideroidG.md",
+    "docs/parity/native-code/x2/x2-service-08c690.md",
+    "docs/parity/native-code/x2/x2-actor-fishern.md",
+    "XSharp.Enemies.X2/Enemies/Functional/RideroidG.cs",
+    "XSharp.Enemies.X2/Enemies/Functional/RideroidGMotion.cs",
+    "docs/parity/native-code/x2/x2-actor-tiranos.md"
+  ],
+  "gaps": [
+    "Static control and timer analysis only. The counts assume uninterrupted child dispatch and unchanged sequence data. Paused scheduling, allocation failure and additional writers can change elapsed frames. No rendering or gameplay comparison was performed.",
+    "The linked effect checks only whether +$0C is zero. A retired or reused owner can therefore supply other coordinates. No observation confirms that reuse occurs within these short lifetimes. Other producers may use different parameters.",
+    "The reviewed RideroidG and RideroidGMotion classes do not expose this linked slot request. Evidence for the independent projectile $21 does not establish this effect. The hostile projectile numbered $2C in the Fishern review belongs to the different $FA37 table."
+  ],
+  "blocks": [
+    {
+      "at": "80D008",
+      "count": 12,
+      "m": 8,
+      "x": 8,
+      "role": "Ordinary type 1 pass.",
+      "notes": {
+        "80D00D": "D is the current slot in the $1818 pool.",
+        "80D00E": "Select byte A and indexes on every iteration.",
+        "80D012": "Skip inactive records.",
+        "80D016": "Clear the visibility high bit.",
+        "80D018": "Read the local ID.",
+        "80D01C": "Use twice the ID as the byte displacement in the program-bank table."
+      }
+    },
+    {
+      "at": "80D01F",
+      "count": 7,
+      "m": 8,
+      "x": 8,
+      "role": "Advance the ordinary pass.",
+      "notes": {
+        "80D01F": "Widen A and clear carry after the handler returns.",
+        "80D022": "Advance the direct-page base by 32 bytes.",
+        "80D028": "Stop at $1D18 exclusive, after forty slots."
+      }
+    },
+    {
+      "at": "80D02D",
+      "count": 14,
+      "m": 8,
+      "x": 8,
+      "role": "Restricted type 1 pass.",
+      "notes": {
+        "80D033": "Set both widths to eight.",
+        "80D037": "Skip zero active bytes.",
+        "80D039": "A positive active byte skips dispatch.",
+        "80D03D": "Clear the previous visibility high bit.",
+        "80D043": "Only negative active values reach this second use of the same table.",
+        "80D046": "Continue to the next slot."
+      }
+    },
+    {
+      "at": "80D048",
+      "count": 10,
+      "m": 8,
+      "x": 8,
+      "role": "Restricted fallback and stride.",
+      "notes": {
+        "80D04A": "Skip the visibility service when +$0E is nonnegative.",
+        "80D04C": "Refresh visibility without advancing controller state.",
+        "80D053": "Advance one 32-byte slot.",
+        "80D059": "Continue below $1D18."
+      }
+    },
+    {
+      "at": "80F7B3",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Type 1 bridge for local ID $2C.",
+      "notes": {
+        "80F7B3": "Enter the two-path controller in bank $01."
+      }
+    },
+    {
+      "at": "039874",
+      "count": 9,
+      "m": 8,
+      "x": 8,
+      "role": "Rideroid mounted reaction caller.",
+      "notes": {
+        "039876": "Clear owner attribute bits 1..3 before requesting the effect.",
+        "039881": "Copy it into the facing field used by the request.",
+        "039885": "Parameter $13 requests the longer sequence.",
+        "03987A": "A clear mounted bit skips this branch.",
+        "03987F": "Save the hit direction."
+      }
+    },
+    {
+      "at": "039AB2",
+      "count": 6,
+      "m": 8,
+      "x": 8,
+      "role": "Second Rideroid caller.",
+      "notes": {
+        "039AB4": "Write eight to the owner motion field.",
+        "039AB8": "Pass selector $12 to the same effect producer.",
+        "039ABD": "The owner initializes its own sequence 3 regardless of allocation outcome."
+      }
+    },
+    {
+      "at": "038BD1",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Reserve an effect slot.",
+      "notes": {
+        "038BD1": "Remember the requested selector outside the caller direct page.",
+        "038BD4": "The type 1 allocator returns byte A and 16-bit indexes on either outcome."
+      }
+    },
+    {
+      "at": "038BD8",
+      "count": 17,
+      "m": 8,
+      "x": 16,
+      "role": "Populate the linked effect without a coordinate copy.",
+      "notes": {
+        "038BD8": "Z clear skips all child writes. The routine itself has no retry or substitute allocation.",
+        "038BDA": "Mark the candidate active by incrementing its zero header byte.",
+        "038BDF": "Set ID $2C.",
+        "038BE5": "Copy the saved selector verbatim.",
+        "038BEA": "Select visibility queue offset four.",
+        "038BF1": "Combine the owner attributes and facing at creation only.",
+        "038BF4": "Use a word store for the owner pointer.",
+        "038BF7": "TDC supplied the direct-page address of the caller.",
+        "038BFC": "Both paths restore narrow indexes before RTS."
+      }
+    },
+    {
+      "at": "00DA97",
+      "count": 13,
+      "m": 8,
+      "x": 8,
+      "role": "Type 1 first-free scan.",
+      "notes": {
+        "00DA97": "Widen A and indexes.",
+        "00DA99": "Start at $1818.",
+        "00DA9F": "Check both leading bytes for zero.",
+        "00DAA3": "Advance 32 bytes.",
+        "00DAAA": "Stop below $1D18 exclusive.",
+        "00DAAE": "Full pool returns one, with Z clear and wide indexes."
+      }
+    },
+    {
+      "at": "00DAFF",
+      "count": 2,
+      "m": 16,
+      "x": 16,
+      "role": "First free record found.",
+      "notes": {
+        "00DAFF": "Set Z and narrow A. Preserve the 16-bit X address."
+      }
+    },
+    {
+      "at": "01F139",
+      "count": 12,
+      "m": 8,
+      "x": 8,
+      "role": "Initialize once, with no owner or camera test.",
+      "notes": {
+        "01F13B": "Any nonzero lifecycle byte takes the follow path.",
+        "01F13D": "Increment the initial zero to one. This is a flag, not a jump-table offset.",
+        "01F143": "Store the page byte from the fixed long address.",
+        "01F149": "Retain attribute bits 0, 4, 5 and 6.",
+        "01F14D": "Select group $1E.",
+        "01F14F": "Pass the unmasked producer parameter.",
+        "01F151": "Tail-call sequence initialization and return to the bridge without processing visibility."
+      }
+    },
+    {
+      "at": "01F155",
+      "count": 11,
+      "m": 8,
+      "x": 8,
+      "role": "Follow integer coordinates, then test the previous sequence marker.",
+      "notes": {
+        "01F155": "Use word A and indexes.",
+        "01F157": "Read the owner address in the low RAM mirror.",
+        "01F159": "A zero link leaves the existing position untouched. There is no check of the linked active byte or ID.",
+        "01F15E": "Copy owner integer X to child +$05.",
+        "01F163": "Copy integer Y. Neither fraction is changed.",
+        "01F165": "Return to byte mode.",
+        "01F169": "Only a nonnegative flag byte permits another advance.",
+        "01F16B": "Bit 7 releases locally without treating the owner pointer as a camera link."
+      }
+    },
+    {
+      "at": "01F16F",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Advance before testing visibility.",
+      "notes": {
+        "01F16F": "An advance that loads a terminal marker is still followed by the camera route.",
+        "01F173": "Tail-call visibility for the just-updated child."
+      }
+    },
+    {
+      "at": "08C690",
+      "count": 24,
+      "m": 8,
+      "x": 8,
+      "role": "Resolve the selector through the animation control directory.",
+      "notes": {
+        "08C690": "Save caller widths.",
+        "08C692": "Widen both accumulator and indexes.",
+        "08C694": "Save the selector, later masked to its low byte.",
+        "08C69C": "Store the zero-extended group.",
+        "08C6A1": "Compute three bytes per group.",
+        "08C6A5": "Group $1E uses the word at $2F:A05A.",
+        "08C6A9": "Store the table address as an intermediate pointer.",
+        "08C6AD": "Read the third byte of the same entry as the bank.",
+        "08C6B2": "Use that bank for relative selector reads.",
+        "08C6BB": "The masked selector doubles without carry out.",
+        "08C6BD": "Read a relative word at table + 2 * selector.",
+        "08C6BF": "Add the table base. The selected sequence begins at the low word of the sum."
+      }
+    },
+    {
+      "at": "08C673",
+      "count": 16,
+      "m": 8,
+      "x": 8,
+      "role": "Shared tick path for this effect.",
+      "notes": {
+        "08C677": "Decrement the current byte duration.",
+        "08C679": "If nonzero, return via bank and status restoration.",
+        "08C67E": "Use the control stream bank $2F.",
+        "08C67F": "Widen A, clear carry and retain byte indexes.",
+        "08C683": "Each step occupies three bytes.",
+        "08C688": "A nonterminal step loads its successor directly. The effect exits before reentering with a terminal flag.",
+        "08C68E": "The general helper can also follow a loop displacement for other callers."
+      }
+    },
+    {
+      "at": "08C6C1",
+      "count": 14,
+      "m": 16,
+      "x": 16,
+      "role": "Common control-step loader.",
+      "notes": {
+        "08C6C1": "Store the next pointer. Initialization arrives with word indexes and ordinary ticks with byte indexes.",
+        "08C6C3": "Normalize both widths immediately.",
+        "08C6C7": "Reload duration even for a terminal step.",
+        "08C6CD": "Copy the byte of flags that the next effect visit tests.",
+        "08C6D2": "Save the next pose index.",
+        "08C6D6": "Mark the pose pending.",
+        "08C6D8": "Restore the original data bank.",
+        "08C6D9": "Restore caller status."
+      }
+    },
+    {
+      "at": "08C6DA",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Return in the widths used by this child.",
+      "notes": {
+        "08C6DA": "RTL also serves the initial tail call."
+      }
+    },
+    {
+      "at": "00D859",
+      "count": 18,
+      "m": 8,
+      "x": 8,
+      "role": "Visibility gate for an updated effect.",
+      "notes": {
+        "00D868": "The wrapped comparison keeps relative X in [-32,288).",
+        "00D877": "The Y test keeps [-16,240).",
+        "00D87B": "A miss clears +$0E but does not release this slot."
+      }
+    },
+    {
+      "at": "00D87E",
+      "count": 8,
+      "m": 16,
+      "x": 8,
+      "role": "Select the interior queue.",
+      "notes": {
+        "00D882": "Set visibility byte $81.",
+        "00D884": "Force narrow A and indexes.",
+        "00D888": "The producer supplied nonnegative offset four.",
+        "00D88C": "Offset four selects the word at $00:D893."
+      }
+    },
+    {
+      "at": "00D8DA",
+      "count": 11,
+      "m": 8,
+      "x": 8,
+      "role": "Queue the effect address.",
+      "notes": {
+        "00D8DF": "A count of 32 or more skips the write without killing the child.",
+        "00D8E2": "Double the record count for a two-byte address.",
+        "00D8E6": "Insert the direct-page pointer at $07C0 + 2 * count.",
+        "00D8EB": "Increment the queue count only after insertion."
+      }
+    },
+    {
+      "at": "00DB5C",
+      "count": 6,
+      "m": 8,
+      "x": 8,
+      "role": "Local expiration.",
+      "notes": {
+        "00DB5E": "Clear the active and lifecycle bytes together.",
+        "00DB60": "Clear the two subordinate bytes.",
+        "00DB62": "Clear visibility and flags. No write through the former owner address."
+      }
+    }
+  ],
+  "fields": [
+    {
+      "base": "Caller record at D",
+      "offset": "+$10",
+      "size": 1,
+      "meaning": "Bit 6 gates the mounted hit path.",
+      "refs": [
+        "039878",
+        "03987A"
+      ]
+    },
+    {
+      "base": "Caller record at D",
+      "offset": "+$33",
+      "size": 1,
+      "meaning": "Owner facing combined with +$11 when constructing the effect.",
+      "refs": [
+        "039881",
+        "038BEF"
+      ]
+    },
+    {
+      "base": "Type 1 effect record, 32 bytes",
+      "offset": "+$01",
+      "size": 1,
+      "meaning": "Initialization flag. Zero enters setup, any nonzero value follows the owner.",
+      "refs": [
+        "01F139",
+        "01F13D"
+      ]
+    },
+    {
+      "base": "Type 1 effect record, 32 bytes",
+      "offset": "+$05",
+      "size": 2,
+      "meaning": "Integer X copied on every linked follow visit, including release.",
+      "refs": [
+        "01F15B",
+        "01F15E"
+      ]
+    },
+    {
+      "base": "Type 1 effect record, 32 bytes",
+      "offset": "+$08",
+      "size": 2,
+      "meaning": "Integer Y copied under the same condition.",
+      "refs": [
+        "01F160",
+        "01F163"
+      ]
+    },
+    {
+      "base": "Type 1 effect record, 32 bytes",
+      "offset": "+$0A",
+      "size": 1,
+      "meaning": "Type 1 ID $2C in the $F653 directory.",
+      "refs": [
+        "038BDF",
+        "80D018",
+        "80D03F"
+      ]
+    },
+    {
+      "base": "Type 1 effect record, 32 bytes",
+      "offset": "+$0B",
+      "size": 1,
+      "meaning": "Selector $12 or $13 at the verified calls. Used without a local bounds check.",
+      "refs": [
+        "038BE5",
+        "01F14F"
+      ]
+    },
+    {
+      "base": "Type 1 effect record, 32 bytes",
+      "offset": "+$0C",
+      "size": 2,
+      "meaning": "Nullable owner record address. The supplied producer writes its own direct-page base.",
+      "refs": [
+        "038BF7",
+        "01F157",
+        "01F159"
+      ]
+    },
+    {
+      "base": "Type 1 effect record, 32 bytes",
+      "offset": "+$0E",
+      "size": 1,
+      "meaning": "Visibility status. A camera miss clears the byte, while a hit writes $81 before attempting insertion.",
+      "refs": [
+        "00D87B",
+        "00D882"
+      ]
+    },
+    {
+      "base": "Type 1 effect record, 32 bytes",
+      "offset": "+$0F",
+      "size": 1,
+      "meaning": "End flag in bit 7, tested before every advance. The general loop branch is bypassed by local expiration.",
+      "refs": [
+        "01F167",
+        "01F169",
+        "08C6CD"
+      ]
+    },
+    {
+      "base": "Type 1 effect record, 32 bytes",
+      "offset": "+$11",
+      "size": 1,
+      "meaning": "Attributes sampled from the owner once and filtered through $71.",
+      "refs": [
+        "038BF1",
+        "01F149"
+      ]
+    },
+    {
+      "base": "Type 1 effect record, 32 bytes",
+      "offset": "+$12",
+      "size": 1,
+      "meaning": "Byte displacement four in the visibility queue table.",
+      "refs": [
+        "038BEA",
+        "00D886"
+      ]
+    },
+    {
+      "base": "Type 1 effect record, 32 bytes",
+      "offset": "+$13",
+      "size": 1,
+      "meaning": "Current countdown in dispatched ticks. An end flag overrides this count on the following visit.",
+      "refs": [
+        "08C677",
+        "08C6C7"
+      ]
+    },
+    {
+      "base": "Type 1 effect record, 32 bytes",
+      "offset": "+$14",
+      "size": 2,
+      "meaning": "Pointer to the current control step in bank $2F.",
+      "refs": [
+        "08C6A9",
+        "08C6C1",
+        "08C681"
+      ]
+    },
+    {
+      "base": "Type 1 effect record, 32 bytes",
+      "offset": "+$16",
+      "size": 1,
+      "meaning": "Group $1E selects a three-byte directory entry.",
+      "refs": [
+        "01F14D",
+        "08C697"
+      ]
+    },
+    {
+      "base": "Absolute low RAM mirror",
+      "offset": "+$00EB",
+      "size": 1,
+      "meaning": "Used queue entries. Capacity is 32 pointers.",
+      "refs": [
+        "00D8DA",
+        "00D8DF",
+        "00D8EB"
+      ]
+    },
+    {
+      "base": "Absolute low RAM mirror",
+      "offset": "+$07C0",
+      "size": 64,
+      "meaning": "Little-endian two-byte actor addresses. Address insertion happens only in range and below capacity.",
+      "refs": [
+        "00D8E2",
+        "00D8E6"
+      ]
+    },
+    {
+      "base": "Selector directory $2F:D1E0",
+      "offset": "+$24",
+      "size": 2,
+      "meaning": "Relative $0149 at $2F:D204 resolves to $2F:D329. First duration 2, then a terminal flag with duration 16. The child releases on its third follow visit.",
+      "refs": [
+        "039AB8",
+        "08C6BD",
+        "08C6BF",
+        "01F169"
+      ]
+    },
+    {
+      "base": "Selector directory $2F:D1E0",
+      "offset": "+$26",
+      "size": 2,
+      "meaning": "Relative $0151 at $2F:D206 resolves to $2F:D331. Nine nonterminal steps total 20 ticks. The final duration of 24 is not consumed. Release is on follow visit 21.",
+      "refs": [
+        "039885",
+        "08C6BD",
+        "08C6BF",
+        "01F169"
+      ]
+    }
+  ],
+  "pointers": [
+    {
+      "at": "80F6AB",
+      "width": 2,
+      "bank": "80",
+      "target": "80F7B3",
+      "use": "80D01C",
+      "meaning": "Ordinary type 1 selector at $F653 + $58."
+    },
+    {
+      "at": "80F6AB",
+      "width": 2,
+      "bank": "80",
+      "target": "80F7B3",
+      "use": "80D043",
+      "meaning": "Same selector under the negative-status filter. The standard producer sets status one."
+    },
+    {
+      "at": "80F7B4",
+      "width": 3,
+      "bank": "01",
+      "target": "01F139",
+      "use": "80F7B3",
+      "meaning": "Long operand of the linked effect bridge."
+    },
+    {
+      "at": "039886",
+      "width": 2,
+      "bank": "03",
+      "target": "038BD1",
+      "use": "039885",
+      "meaning": "Mounted hit request using $13."
+    },
+    {
+      "at": "039AB9",
+      "width": 2,
+      "bank": "03",
+      "target": "038BD1",
+      "use": "039AB8",
+      "meaning": "Companion request using $12."
+    },
+    {
+      "at": "038BD5",
+      "width": 3,
+      "bank": "00",
+      "target": "00DA97",
+      "use": "038BD4",
+      "meaning": "Shared type 1 allocator."
+    },
+    {
+      "at": "01F152",
+      "width": 3,
+      "bank": "08",
+      "target": "08C690",
+      "use": "01F151",
+      "meaning": "Start the selected control sequence."
+    },
+    {
+      "at": "01F16C",
+      "width": 3,
+      "bank": "00",
+      "target": "00DB5C",
+      "use": "01F16B",
+      "meaning": "Local release."
+    },
+    {
+      "at": "01F170",
+      "width": 3,
+      "bank": "08",
+      "target": "08C673",
+      "use": "01F16F",
+      "meaning": "Tick the current step."
+    },
+    {
+      "at": "01F174",
+      "width": 3,
+      "bank": "00",
+      "target": "00D859",
+      "use": "01F173",
+      "meaning": "Process visibility after each advance."
+    },
+    {
+      "at": "2FA05A",
+      "width": 3,
+      "bank": "2F",
+      "target": "2FD1E0",
+      "use": "08C6A5",
+      "meaning": "Directory entry $1E at $2F:A000 + 3 * $1E. The word read and $08:C6AD bank read form one long address."
+    },
+    {
+      "at": "00D893",
+      "width": 2,
+      "bank": "00",
+      "target": "00D8DA",
+      "use": "00D88C",
+      "meaning": "Queue handler at displacement four."
+    }
+  ]
+}

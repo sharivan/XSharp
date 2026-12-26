@@ -1,0 +1,1079 @@
+{
+  "id": "x3-actor-07",
+  "game": "X3",
+  "title": "Type 3 $07 opening sequence and menu object in the first actor slot",
+  "summary": "The X3 USA stage tuples contain zero type 3 events with ID $07. Two task paths write that ID directly to $0D22. The three-choice menu sets argument zero and places the object at (222,70). The other path sets argument 2, starts at (320,134), reverses horizontal motion, waits for two transitions and moves opposite the BG2 scroll until reaching the same (222,70). It signals completion at $0D55. The parent polls that exact byte before a 126-yield wait. Neither path asks for a free slot or links a child. The bank $00 callers execute the LoROM mirror of the bank $80 directory. The controller uses its own initialization instead of the general type 3 statistics initializer.",
+  "sources": [
+    "EnemyExtractor/RomImage.cs",
+    "docs/parity/native-code/x3/x3-boot-scheduler.md",
+    "docs/parity/native-code/x3/x3-event-20.md",
+    "docs/parity/native-code/x3/x3-volt-catfish.md"
+  ],
+  "blocks": [
+    {
+      "at": "80DCC0",
+      "count": 16,
+      "m": 8,
+      "x": 8,
+      "role": "Select the first actor and walk the ordinary 15-slot loop, also mapped in bank $00.",
+      "notes": {
+        "80DCC2": "The first direct page is $0D18.",
+        "80DCC6": "Select M8/X8 on entry and before every slot.",
+        "80DCCA": "Skip inactive actors.",
+        "80DCCC": "Call the type 3 dispatcher. Its final JMP preserves this near return.",
+        "80DCD2": "Nonzero $1F27 selects a separate scan tail.",
+        "80DCD7": "Advance D by $40.",
+        "80DCDA": "Stop at the exclusive end $10D8."
+      }
+    },
+    {
+      "at": "80DD10",
+      "count": 12,
+      "m": 8,
+      "x": 8,
+      "role": "Snapshot integer coordinates and dispatch by ID in the current program bank.",
+      "notes": {
+        "80DD14": "Save X at +$22.",
+        "80DD18": "Save Y at +$24.",
+        "80DD1A": "Return to byte A.",
+        "80DD1E": "Clear the previous submission bit.",
+        "80DD20": "Read ID $07 from $0D22 in the first slot.",
+        "80DD22": "Double it to word displacement $0E.",
+        "80DD24": "The word at $FA3D leads to $FB2A."
+      }
+    },
+    {
+      "at": "80FB2A",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Bridge the near call into bank $07.",
+      "notes": {
+        "80FB2A": "Full long operand for the controller. Bank $00 sees the same instruction.",
+        "80FB2E": "Return to the slot loop after the controller RTL."
+      }
+    },
+    {
+      "at": "079D66",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Dispatch by primary mode with M8/X8.",
+      "notes": {
+        "079D66": "Use the even mode byte directly.",
+        "079D68": "Three words at $07:9D6B select initialization, motion or stationary submission."
+      }
+    },
+    {
+      "at": "079D71",
+      "count": 19,
+      "m": 8,
+      "x": 8,
+      "role": "Save a working buffer and set the slot defaults.",
+      "notes": {
+        "079D71": "Both register widths are 16 during the copy.",
+        "079D73": "Preserve the caller data bank across MVN.",
+        "079D7A": "MVN copies A + 1 bytes.",
+        "079D7D": "Encoded destination bank $7F, source bank $00. Back up 32 bytes from $00:04E0 at $7F:CD20.",
+        "079D80": "Restore DB before narrowing registers.",
+        "079D85": "Set +$16 directly without consulting a statistics row.",
+        "079D89": "Set +$18 directly.",
+        "079D8D": "Default attribute byte $3F.",
+        "079D91": "Select queue offset 6.",
+        "079D93": "Clear the transition pass counter.",
+        "079D97": "Only zero takes the stationary path."
+      }
+    },
+    {
+      "at": "079D99",
+      "count": 11,
+      "m": 8,
+      "x": 8,
+      "role": "Set the stationary variant to the moving variant's final integer position.",
+      "notes": {
+        "079D9B": "Integer Y becomes 70 with a zero high byte.",
+        "079DA1": "Integer X becomes 222 with a zero high byte.",
+        "079DA7": "Select sequence zero with A. This service restores status.",
+        "079DAD": "Mode 4 goes straight to submission on future dispatches."
+      }
+    },
+    {
+      "at": "079DB0",
+      "count": 13,
+      "m": 8,
+      "x": 8,
+      "role": "Initialize the moving variant using integer coordinates and signed fixed-point horizontal speed.",
+      "notes": {
+        "079DB2": "Override the default attribute byte.",
+        "079DB9": "$FA00 is -6 pixels per integration at 256 units per pixel.",
+        "079DBE": "Start at integer X 320.",
+        "079DC3": "Start at integer Y 134.",
+        "079DC9": "Primary mode 2. The enclosing slot clear supplies action 0."
+      }
+    },
+    {
+      "at": "079DCC",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Select one of five actions by the even byte at +$03.",
+      "notes": {
+        "079DCC": "This is the fourth slot byte. The usual +$02 is not used here.",
+        "079DCE": "Word displacements 0, 2, 4, 6 and 8 in bank $07."
+      }
+    },
+    {
+      "at": "079DDB",
+      "count": 9,
+      "m": 8,
+      "x": 8,
+      "role": "Move left before checking the strict threshold.",
+      "notes": {
+        "079DDB": "$02:D7F3 adds signed +$1A to the three-byte X position and restores P.",
+        "079DE6": "An unsigned integer X of 88 or greater stays in action zero.",
+        "079DEC": "With the caller defaults the 39th step gives X 86 and selects action 2.",
+        "079DEE": "A may be 8 or 16 bits here. The common tail immediately selects M8."
+      }
+    },
+    {
+      "at": "079DF1",
+      "count": 12,
+      "m": 8,
+      "x": 8,
+      "role": "Integrate first and then increase velocity by one pixel per update.",
+      "notes": {
+        "079DF1": "Use the old velocity for this update.",
+        "079DF5": "Widen A and clear carry.",
+        "079DFC": "Store the new velocity without clamping.",
+        "079DFE": "On the sixth step it reaches zero at X 65.",
+        "079E03": "Any other speed except exactly +6 goes directly to submission.",
+        "079E09": "After 12 integrations X is 80 and the next action is 4."
+      }
+    },
+    {
+      "at": "079E0E",
+      "count": 4,
+      "m": 16,
+      "x": 8,
+      "role": "Change the attribute byte once at zero speed.",
+      "notes": {
+        "079E12": "Restore $3F while keeping action 2.",
+        "079E14": "The other incoming branch has M16. Neither width changes this absolute jump."
+      }
+    },
+    {
+      "at": "079E17",
+      "count": 20,
+      "m": 8,
+      "x": 8,
+      "role": "Run right until integer X reaches at least 154 and initialize the first transition.",
+      "notes": {
+        "079E17": "Continue at +6 pixels per dispatch.",
+        "079E22": "Lower X keeps this action. Starting at 80 gives 158 after 13 steps.",
+        "079E26": "Restart pass counting.",
+        "079E2A": "Next dispatch runs action 6.",
+        "079E2E": "Use an 8-bit descending even index from 30 to 0.",
+        "079E33": "Fill 16 target words beginning at $7F:CB20 with the maximum 15-bit value.",
+        "079E39": "The second decrement underflows after storing index zero.",
+        "079E3F": "Submit one control request to the command queue on entry to action 6.",
+        "079E43": "End this tick without running a transition step yet."
+      }
+    },
+    {
+      "at": "079E45",
+      "count": 5,
+      "m": 8,
+      "x": 8,
+      "role": "Run the first pass until the shared service returns carry clear.",
+      "notes": {
+        "079E47": "A nonzero pass counter takes the second path.",
+        "079E49": "Step the current words towards the first target.",
+        "079E4C": "Carry set keeps the pass unchanged.",
+        "079E4E": "On completion restore the saved words to the target buffer. This helper leaves X16."
+      }
+    },
+    {
+      "at": "079E51",
+      "count": 2,
+      "m": 8,
+      "x": 16,
+      "role": "Continue after the restore with wide indexes.",
+      "notes": {
+        "079E51": "Increment the byte counter to one despite X16.",
+        "079E53": "The common tail handles both index widths."
+      }
+    },
+    {
+      "at": "079E55",
+      "count": 6,
+      "m": 8,
+      "x": 8,
+      "role": "Check for the second pass and run one step towards the saved values.",
+      "notes": {
+        "079E55": "Decrement A only, preserving the stored counter.",
+        "079E56": "Any incoming counter above one selects the final action.",
+        "079E5B": "Carry set means at least one word differed on entry.",
+        "079E5D": "Advance to counter two. Action 6 remains selected this tick."
+      }
+    },
+    {
+      "at": "079E61",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Spend a separate update switching to final motion.",
+      "notes": {
+        "079E63": "Set action 8 without changing coordinates."
+      }
+    },
+    {
+      "at": "079E67",
+      "count": 12,
+      "m": 8,
+      "x": 8,
+      "role": "Move the background and actor in opposite directions while horizontal scroll is nonzero.",
+      "notes": {
+        "079E69": "Read the entire horizontal shadow word.",
+        "079E6C": "Zero is checked before stepping. With the caller seed it takes 32 steps and one further check.",
+        "079E6E": "Two decrements reduce horizontal scroll by two.",
+        "079E74": "Two increments raise vertical scroll by two.",
+        "079E7A": "Add two to integer X and preserve its fraction.",
+        "079E7E": "Subtract two from integer Y and preserve its fraction.",
+        "079E82": "The tick reaching zero still bypasses the completion write."
+      }
+    },
+    {
+      "at": "079E84",
+      "count": 3,
+      "m": 16,
+      "x": 8,
+      "role": "Signal that scrolling has finished.",
+      "notes": {
+        "079E88": "Write 1 at $0D55. There is no local release or action change."
+      }
+    },
+    {
+      "at": "079E8A",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Normalize A and make the common visibility and submission call.",
+      "notes": {
+        "079E8A": "Entries include M16 and, just after the restore, X16. This instruction sets only M8.",
+        "079E8C": "$02:D636 checks camera-relative bounds and uses +$12 on the visible path. The outer slot scan reselects widths before indexing again.",
+        "079E90": "Return to the JSL bridge."
+      }
+    },
+    {
+      "at": "079E91",
+      "count": 7,
+      "m": 8,
+      "x": 8,
+      "role": "Step a 16-word transition and preserve the returned carry.",
+      "notes": {
+        "079E96": "Set absolute scratch $0008 to 16 words.",
+        "079E99": "Byte displacement $01E0 maps $0300 to $04E0 and $7F:C940 to $7F:CB20.",
+        "079E9C": "$02:E016 compares each word before adjusting the three five-bit components by at most one each.",
+        "079EA0": "Restore M8/X8 without disturbing carry."
+      }
+    },
+    {
+      "at": "079EA3",
+      "count": 9,
+      "m": 8,
+      "x": 8,
+      "role": "Restore the original values as the second target.",
+      "notes": {
+        "079EA6": "Read from the backup.",
+        "079EA9": "Write to the active target.",
+        "079EAF": "Both banks are $7F. A = 31 copies 32 bytes.",
+        "079EB3": "Only A returns to eight bits. X remains 16 through the following INC and BRA."
+      }
+    },
+    {
+      "at": "008864",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "Route the enclosing task using the word table at $00:886E.",
+      "notes": {
+        "008864": "Read the high-level mode with X8.",
+        "008866": "Offset 2 selects the menu and 4 enters the bank $07 path.",
+        "008869": "One scheduler yield between dispatches."
+      }
+    },
+    {
+      "at": "008874",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Enter the alternate parent.",
+      "notes": {
+        "008874": "The long call leads to the nonzero-argument setup in bank $07."
+      }
+    },
+    {
+      "at": "008879",
+      "count": 18,
+      "m": 8,
+      "x": 8,
+      "role": "Handle one scheduler yield and the parent interrupt check.",
+      "notes": {
+        "008880": "Test input bit $10 after the yield.",
+        "008882": "When clear the parent resumes at the next instruction.",
+        "008894": "Select menu mode 2.",
+        "00887B": "Pass one to the task scheduler.",
+        "00888F": "The other path replaces the stack pointer.",
+        "00889E": "Resume task dispatch directly. This path bypasses the normal completion wait."
+      }
+    },
+    {
+      "at": "0088A1",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Resume the parent in the uninterrupted case.",
+      "notes": {
+        "0088A1": "Return from the yield wrapper."
+      }
+    },
+    {
+      "at": "008E14",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Route the menu state.",
+      "notes": {
+        "008E14": "Use the byte at +$39 as an even offset.",
+        "008E16": "State 0 runs setup. State 2 handles a three-choice selection."
+      }
+    },
+    {
+      "at": "008E1F",
+      "count": 16,
+      "m": 8,
+      "x": 8,
+      "role": "Identify slot reset before the stationary setup.",
+      "notes": {
+        "008E21": "Next menu state is 2.",
+        "008E23": "Initial selection zero.",
+        "008E45": "The common clear covers the full actor array, including +$01 and +$03."
+      }
+    },
+    {
+      "at": "008F0C",
+      "count": 20,
+      "m": 8,
+      "x": 8,
+      "role": "Write argument zero to the first slot and perform four scheduled scans.",
+      "notes": {
+        "008F0E": "Activate the first slot directly, with no free-slot search.",
+        "008F13": "ID $07 goes at +$0A.",
+        "008F16": "Argument +$0B is zero.",
+        "008F19": "Loop count 4.",
+        "008F1D": "Use the bank $00 mirror of $80:DCC0.",
+        "008F23": "Yield after each scan.",
+        "008F29": "The counter saved across the scan controls the loop.",
+        "008F33": "Initialize the enclosing menu countdown."
+      }
+    },
+    {
+      "at": "008F36",
+      "count": 8,
+      "m": 8,
+      "x": 8,
+      "role": "Identify the three-choice input path.",
+      "notes": {
+        "008F38": "Test the decrement input.",
+        "008F3F": "Use a nonnegative result directly.",
+        "008F41": "Wrap below zero to index two."
+      }
+    },
+    {
+      "at": "008F45",
+      "count": 7,
+      "m": 8,
+      "x": 8,
+      "role": "Check the opposite direction.",
+      "notes": {
+        "008F47": "With neither input, continue to the acceptance test.",
+        "008F4C": "The first out-of-range choice is three.",
+        "008F50": "Wrap to zero."
+      }
+    },
+    {
+      "at": "008F6D",
+      "count": 10,
+      "m": 8,
+      "x": 8,
+      "role": "Choose between acceptance and another slot scan.",
+      "notes": {
+        "008F71": "When the bit is clear continue into the actor loop.",
+        "008F75": "Acceptance selects menu state 4."
+      }
+    },
+    {
+      "at": "008F81",
+      "count": 8,
+      "m": 8,
+      "x": 8,
+      "role": "Keep scanning the stationary object while the selection remains open.",
+      "notes": {
+        "008F82": "Submit active actors again.",
+        "008F8D": "The enclosing menu owns this timer, independently of the actor."
+      }
+    },
+    {
+      "at": "00883D",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Bridge the slot reset call.",
+      "notes": {
+        "00883D": "Call the same clear used during menu initialization."
+      }
+    },
+    {
+      "at": "008841",
+      "count": 15,
+      "m": 8,
+      "x": 8,
+      "role": "Verify a zero mode and action in the first actor record before use.",
+      "notes": {
+        "008848": "Select DB $00.",
+        "008851": "Includes the mode, action, fractions and completion byte of the first record.",
+        "008859": "Restore the incoming register widths.",
+        "00884B": "Start at $09D8, below the actor array.",
+        "00884E": "Clear $0ACF consecutive words."
+      }
+    },
+    {
+      "at": "00885A",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Return with the previous data bank.",
+      "notes": {
+        "00885A": "Restore DB."
+      }
+    },
+    {
+      "at": "078000",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "Identify the bank $07 parent entry.",
+      "notes": {
+        "078002": "Clear the hidden accumulator byte as well.",
+        "078005": "Use D = 0 for the enclosing task."
+      }
+    },
+    {
+      "at": "0780FF",
+      "count": 11,
+      "m": 8,
+      "x": 8,
+      "role": "Seed the BG2 scroll and clear the object area before activation.",
+      "notes": {
+        "078101": "Set $00B9 to $0040 with the next byte clear.",
+        "078109": "Set $00BB to $FFC0 with the high byte written below.",
+        "078118": "Yield until $0040 is zero.",
+        "07811A": "Clear the slot range including $0D18."
+      }
+    },
+    {
+      "at": "07811E",
+      "count": 37,
+      "m": 8,
+      "x": 8,
+      "role": "Run the moving variant in a fixed slot, wait for completion and switch parent state.",
+      "notes": {
+        "078120": "Activate slot one directly.",
+        "078125": "Set argument 2.",
+        "078153": "Invoke the normal scan with D saved.",
+        "078162": "Load a separate 126-yield delay.",
+        "078169": "Consume one per uninterrupted return.",
+        "078185": "Return to the outer task.",
+        "07812A": "Write ID $07 to the same slot as the menu.",
+        "07812D": "Clear the flag at slot +$3D.",
+        "07814F": "The yield can transfer out early on input bit $10.",
+        "07815B": "Poll slot +$3D after the scan.",
+        "07815E": "Wait for a nonzero result.",
+        "07816C": "No explicit actor scan in this delay loop.",
+        "07816E": "Reset the high-level mode and set the next task state bytes to 4."
+      }
+    },
+    {
+      "at": "00DD4F",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "Protect parent D across the actor loop.",
+      "notes": {
+        "00DD50": "Near call in bank $00 executes the same bytes as the bank $80 scan.",
+        "00DD53": "Restore the enclosing direct page."
+      }
+    },
+    {
+      "at": "02E016",
+      "count": 10,
+      "m": 16,
+      "x": 16,
+      "role": "Establish why the transition can take one further dispatch after the last update.",
+      "notes": {
+        "02E019": "Clear the number of already matching words.",
+        "02E01C": "Use the caller count of 16.",
+        "02E022": "Load a target word at the supplied byte displacement.",
+        "02E026": "Compare with the current word before any channel changes.",
+        "02E029": "A mismatch enters the component adjustment path at $02:E031, which writes $0300,X and joins at $02:E09D.",
+        "02E02B": "Count equality only on entry."
+      }
+    },
+    {
+      "at": "02E09D",
+      "count": 5,
+      "m": 16,
+      "x": 16,
+      "role": "Iterate across two-byte entries.",
+      "notes": {
+        "02E09D": "Increment twice to select the next word.",
+        "02E0A0": "After all 16, check the count."
+      }
+    },
+    {
+      "at": "02E0A5",
+      "count": 7,
+      "m": 16,
+      "x": 16,
+      "role": "Return a carry result based on how many entries already matched.",
+      "notes": {
+        "02E0A9": "Mark the buffer for publication.",
+        "02E0AF": "Compare the count bytes. With 16 entries there is no count truncation.",
+        "02E0B2": "Equality restores P and explicitly clears carry."
+      }
+    },
+    {
+      "at": "02E0B5",
+      "count": 2,
+      "m": 16,
+      "x": 16,
+      "role": "Tell this caller to repeat the same pass.",
+      "notes": {
+        "02E0B5": "Carry set after PLP."
+      }
+    },
+    {
+      "at": "02E0B7",
+      "count": 1,
+      "m": 8,
+      "x": 16,
+      "role": "Restore caller status on equality.",
+      "notes": {
+        "02E0B7": "PLP restores M16/X16 on this call."
+      }
+    },
+    {
+      "at": "02E0B8",
+      "count": 2,
+      "m": 16,
+      "x": 16,
+      "role": "Report pass completion.",
+      "notes": {
+        "02E0B8": "Clear carry only after the status restore."
+      }
+    }
+  ],
+  "pointers": [
+    {
+      "at": "80DCCD",
+      "width": 2,
+      "bank": "80",
+      "target": "80DD10",
+      "use": "80DCCC",
+      "meaning": "Normal dispatch for each active slot."
+    },
+    {
+      "at": "80FA3D",
+      "width": 2,
+      "bank": "80",
+      "target": "80FB2A",
+      "use": "80DD24",
+      "meaning": "Program-bank word at $FA2F plus twice ID $07."
+    },
+    {
+      "at": "80FB2B",
+      "width": 3,
+      "bank": "07",
+      "target": "079D66",
+      "use": "80FB2A",
+      "meaning": "Three-byte operand at the bank $80 bridge."
+    },
+    {
+      "at": "079D6B",
+      "width": 2,
+      "bank": "07",
+      "target": "079D71",
+      "use": "079D68",
+      "meaning": "Primary table offset 0 selects setup."
+    },
+    {
+      "at": "079D6D",
+      "width": 2,
+      "bank": "07",
+      "target": "079DCC",
+      "use": "079D68",
+      "meaning": "Primary table offset 2 selects movement."
+    },
+    {
+      "at": "079D6F",
+      "width": 2,
+      "bank": "07",
+      "target": "079E8A",
+      "use": "079D68",
+      "meaning": "Primary table offset 4 selects submission."
+    },
+    {
+      "at": "079DD1",
+      "width": 2,
+      "bank": "07",
+      "target": "079DDB",
+      "use": "079DCE",
+      "meaning": "Action table offset 0 selects initial left movement."
+    },
+    {
+      "at": "079DD3",
+      "width": 2,
+      "bank": "07",
+      "target": "079DF1",
+      "use": "079DCE",
+      "meaning": "Action table offset 2 selects acceleration."
+    },
+    {
+      "at": "079DD5",
+      "width": 2,
+      "bank": "07",
+      "target": "079E17",
+      "use": "079DCE",
+      "meaning": "Action table offset 4 selects right movement."
+    },
+    {
+      "at": "079DD7",
+      "width": 2,
+      "bank": "07",
+      "target": "079E45",
+      "use": "079DCE",
+      "meaning": "Action table offset 6 selects two transition passes."
+    },
+    {
+      "at": "079DD9",
+      "width": 2,
+      "bank": "07",
+      "target": "079E67",
+      "use": "079DCE",
+      "meaning": "Action table offset 8 selects scroll and finish."
+    },
+    {
+      "at": "079DA8",
+      "width": 3,
+      "bank": "04",
+      "target": "04B967",
+      "use": "079DA7",
+      "meaning": "Apply the stationary selector."
+    },
+    {
+      "at": "079DDC",
+      "width": 3,
+      "bank": "02",
+      "target": "02D7F3",
+      "use": "079DDB",
+      "meaning": "Integrate horizontal speed only."
+    },
+    {
+      "at": "079E40",
+      "width": 3,
+      "bank": "01",
+      "target": "01802B",
+      "use": "079E3F",
+      "meaning": "Submit a single control request."
+    },
+    {
+      "at": "079E4A",
+      "width": 2,
+      "bank": "07",
+      "target": "079E91",
+      "use": "079E49",
+      "meaning": "First transition."
+    },
+    {
+      "at": "079E4F",
+      "width": 2,
+      "bank": "07",
+      "target": "079EA3",
+      "use": "079E4E",
+      "meaning": "Change the target between passes."
+    },
+    {
+      "at": "079E59",
+      "width": 2,
+      "bank": "07",
+      "target": "079E91",
+      "use": "079E58",
+      "meaning": "Second transition."
+    },
+    {
+      "at": "079E8D",
+      "width": 3,
+      "bank": "02",
+      "target": "02D636",
+      "use": "079E8C",
+      "meaning": "Visibility and priority queue service."
+    },
+    {
+      "at": "079E9D",
+      "width": 3,
+      "bank": "02",
+      "target": "02E016",
+      "use": "079E9C",
+      "meaning": "Compare and step the word buffer."
+    },
+    {
+      "at": "008870",
+      "width": 2,
+      "bank": "00",
+      "target": "008E14",
+      "use": "008866",
+      "meaning": "Menu path for offset 2."
+    },
+    {
+      "at": "008872",
+      "width": 2,
+      "bank": "00",
+      "target": "008874",
+      "use": "008866",
+      "meaning": "Offset 4 enters the alternate parent."
+    },
+    {
+      "at": "008875",
+      "width": 3,
+      "bank": "07",
+      "target": "078000",
+      "use": "008874",
+      "meaning": "Bank $07 task entry."
+    },
+    {
+      "at": "008E19",
+      "width": 2,
+      "bank": "00",
+      "target": "008E1F",
+      "use": "008E16",
+      "meaning": "Initialize the menu."
+    },
+    {
+      "at": "008E1B",
+      "width": 2,
+      "bank": "00",
+      "target": "008F36",
+      "use": "008E16",
+      "meaning": "Read the three-choice selection."
+    },
+    {
+      "at": "008E46",
+      "width": 2,
+      "bank": "00",
+      "target": "008841",
+      "use": "008E45",
+      "meaning": "Clear before menu setup."
+    },
+    {
+      "at": "008F1E",
+      "width": 2,
+      "bank": "00",
+      "target": "00DCC0",
+      "use": "008F1D",
+      "meaning": "Scan the first slot through the low-bank mirror."
+    },
+    {
+      "at": "008F24",
+      "width": 2,
+      "bank": "00",
+      "target": "008162",
+      "use": "008F23",
+      "meaning": "Yield within the four-pass loop."
+    },
+    {
+      "at": "07811B",
+      "width": 3,
+      "bank": "00",
+      "target": "00883D",
+      "use": "07811A",
+      "meaning": "Call the same slot reset through a long bridge."
+    },
+    {
+      "at": "078150",
+      "width": 3,
+      "bank": "00",
+      "target": "008879",
+      "use": "07814F",
+      "meaning": "Yield and test for interruption."
+    },
+    {
+      "at": "078154",
+      "width": 3,
+      "bank": "00",
+      "target": "00DD4F",
+      "use": "078153",
+      "meaning": "Scan with parent D preserved."
+    },
+    {
+      "at": "00DD51",
+      "width": 2,
+      "bank": "00",
+      "target": "00DCC0",
+      "use": "00DD50",
+      "meaning": "Near scan call through the low-bank mirror."
+    }
+  ],
+  "fields": [
+    {
+      "base": "Actor at $0D18",
+      "offset": "+$00",
+      "size": 1,
+      "meaning": "Nonzero activates the first $40-byte slot. Both callers write 1.",
+      "refs": [
+        "008F0E",
+        "078120",
+        "80DCC8"
+      ]
+    },
+    {
+      "base": "Actor at $0D18",
+      "offset": "+$01",
+      "size": 1,
+      "meaning": "Primary offset 0 initializes, 2 moves and 4 submits without motion.",
+      "refs": [
+        "008851",
+        "079D66",
+        "079DAD",
+        "079DC9"
+      ]
+    },
+    {
+      "base": "Actor at $0D18",
+      "offset": "+$03",
+      "size": 1,
+      "meaning": "Even action offset from 0 to 8. Starts at zero from the common clear.",
+      "refs": [
+        "008851",
+        "079DCC",
+        "079DEC",
+        "079E09",
+        "079E2A",
+        "079E63"
+      ]
+    },
+    {
+      "base": "Actor at $0D18",
+      "offset": "+$04",
+      "size": 3,
+      "meaning": "X in 1/256 pixel units. +$05 is the integer word read by the thresholds and moved directly in the last action.",
+      "refs": [
+        "079DA1",
+        "079DBE",
+        "079DDB",
+        "079DE1",
+        "079E1D",
+        "079E7A"
+      ]
+    },
+    {
+      "base": "Actor at $0D18",
+      "offset": "+$07",
+      "size": 3,
+      "meaning": "Y in 1/256 pixel units. Only the integer word changes during the last action.",
+      "refs": [
+        "079D9B",
+        "079DC3",
+        "079E7E"
+      ]
+    },
+    {
+      "base": "Actor at $0D18",
+      "offset": "+$0A",
+      "size": 1,
+      "meaning": "ID $07 in the $FA2F directory. The two callers address this as $0D22.",
+      "refs": [
+        "008F13",
+        "07812A",
+        "80DD20"
+      ]
+    },
+    {
+      "base": "Actor at $0D18",
+      "offset": "+$0B",
+      "size": 1,
+      "meaning": "Argument zero for the stationary variant and 2 for the moving variant. Any nonzero value takes the same local branch.",
+      "refs": [
+        "008F16",
+        "078125",
+        "079D95"
+      ]
+    },
+    {
+      "base": "Actor at $0D18",
+      "offset": "+$11",
+      "size": 1,
+      "meaning": "Attribute starts at $3F. Motion sets $0F and restores $3F when speed reaches zero.",
+      "refs": [
+        "079D8D",
+        "079DB2",
+        "079E12"
+      ]
+    },
+    {
+      "base": "Actor at $0D18",
+      "offset": "+$12",
+      "size": 1,
+      "meaning": "Queue selector 6 for the shared submission service.",
+      "refs": [
+        "079D91",
+        "079E8C"
+      ]
+    },
+    {
+      "base": "Actor at $0D18",
+      "offset": "+$1A",
+      "size": 2,
+      "meaning": "Signed horizontal speed in 1/256 pixel per integration. Ramps from -6 to +6 in integer pixel steps.",
+      "refs": [
+        "079DB9",
+        "079DFA",
+        "079DFC",
+        "079E00"
+      ]
+    },
+    {
+      "base": "Actor at $0D18",
+      "offset": "+$34",
+      "size": 1,
+      "meaning": "Pass count 0 then 1 then 2. Increment only when the carry clears.",
+      "refs": [
+        "079D93",
+        "079E26",
+        "079E45",
+        "079E51",
+        "079E5D"
+      ]
+    },
+    {
+      "base": "Actor at $0D18",
+      "offset": "+$3D",
+      "size": 1,
+      "meaning": "Completion flag at $0D55. Cleared and polled by the parent. Written on the first final-action tick that starts at zero scroll.",
+      "refs": [
+        "07812D",
+        "07815B",
+        "079E88"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$00B9",
+      "size": 2,
+      "meaning": "BG2 horizontal scroll. Seed 64, decrement twice per late motion step.",
+      "refs": [
+        "078101",
+        "078104",
+        "079E69",
+        "079E6E",
+        "079E71"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$00BB",
+      "size": 2,
+      "meaning": "BG2 vertical scroll. Seed -64, increment twice per late motion step.",
+      "refs": [
+        "078109",
+        "07810E",
+        "079E74",
+        "079E77"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$0A5F",
+      "size": 1,
+      "meaning": "Separate parent countdown 126 after completion, subject to interruption.",
+      "refs": [
+        "078162",
+        "078169",
+        "07816C"
+      ]
+    },
+    {
+      "base": "Transition scratch",
+      "offset": "$0008",
+      "size": 2,
+      "meaning": "Word count 16. Y counts iterations and the terminal comparison reads the low byte.",
+      "refs": [
+        "079E96",
+        "02E01C",
+        "02E0AC"
+      ]
+    },
+    {
+      "base": "Transition scratch",
+      "offset": "$000A",
+      "size": 2,
+      "meaning": "Count of words equal before changes on this invocation.",
+      "refs": [
+        "02E019",
+        "02E02B",
+        "02E0AF"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$04E0",
+      "size": 32,
+      "meaning": "Sixteen working words. The target comparison uses $0300 + $01E0.",
+      "refs": [
+        "079D74",
+        "079D7D",
+        "079E99",
+        "02E026"
+      ]
+    },
+    {
+      "base": "Bank $7F",
+      "offset": "$CB20",
+      "size": 32,
+      "meaning": "Target words reached as $C940 + $01E0. First filled in descending index order and later replaced from backup.",
+      "refs": [
+        "079E33",
+        "079EA9",
+        "079EAF",
+        "02E022"
+      ]
+    },
+    {
+      "base": "Bank $7F",
+      "offset": "$CD20",
+      "size": 32,
+      "meaning": "Backup of the initial working words for the second pass.",
+      "refs": [
+        "079D77",
+        "079D7D",
+        "079EA6",
+        "079EAF"
+      ]
+    }
+  ],
+  "gaps": [
+    "This review establishes callers and CPU-visible state statically. No runtime frame count, final display or particular depicted subject was verified. Other computed callers cannot be excluded.",
+    "For unmodified 15-bit words, let d be the maximum component distance from the first transition target. Each pass takes d + 1 calls including the final equal-on-entry check. The moving path then takes 101 + 2d actor dispatches through the first done write, including initialization. This assumes a cleared slot, no outside changes or skipped updates, and no interruption by the parent. The initial contents were not sampled.",
+    "The immediate ID $07 writes at $04:B6B5, $07:A7F7 and $07:A84B follow allocators for other pools. The loop around $01:A64B handles slots starting at $1818 with stride $20. These do not establish additional callers of the $FA2F table.",
+    "The normal pass through $00:DCC0 is shown. Its alternate scan for nonzero $1F27 and other objects sharing the transition service are outside this review."
+  ]
+}

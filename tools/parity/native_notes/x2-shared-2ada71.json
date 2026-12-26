@@ -1,0 +1,1405 @@
+{
+  "id": "x2-shared-2ada71",
+  "game": "X2",
+  "title": "Sigma Virus three-channel return to phase zero",
+  "summary": "X2 USA SHA-1 637079014421563283CDED6AEAA0604597B2E33C. In actor $5E, $2ADA71 replaces three independent countdowns and signed steps. The actor bytes themselves change later in $2ADA18, normally once after action dispatch in the same visit. Each plan chooses the shorter direction modulo 128, favors +2 at a tie and drops an odd remainder. Zero countdown therefore means finished, even when the raw phase byte differs from zero. Four local JSR sites were verified including the additional $2AD36B path. The $2AD488 barrier explicitly clears all three bytes, whereas $2AD72D advances without doing so. XSharp has an empty SigmaVirus subclass and no $5E registration in the inspected X2 module, so these transitions provide concrete implementation tests.",
+  "sources": [
+    "docs/bosses/X2.md",
+    "docs/parity/native-dispatch/x2.md",
+    "docs/parity/native-code/x2/x2-item-tracer.md",
+    "XSharp/Engine/Entities/Enemies/Bosses/Sigma/SigmaVirus.cs",
+    "XSharp.Bosses.X2/Module.cs",
+    "EnemyExtractor/RomImage.cs"
+  ],
+  "blocks": [
+    {
+      "at": "2ADA71",
+      "count": 10,
+      "m": 8,
+      "x": 8,
+      "role": "Request zero on all three channels. A8 X8 throughout.",
+      "notes": {
+        "2ADA71": "Ignore the incoming accumulator. The same zero selects target zero and index zero.",
+        "2ADA74": "Set count $0888 and step $088B from role byte +$3C.",
+        "2ADA77": "Reload zero because the single-channel helper returned a signed step in A.",
+        "2ADA7B": "Replace the second plan even if its former count was nonzero.",
+        "2ADA82": "The last result determines return flags. X remains two.",
+        "2ADA85": "RTS within program bank $2A. No phase byte has been changed here."
+      }
+    },
+    {
+      "at": "2ADA49",
+      "count": 19,
+      "m": 8,
+      "x": 8,
+      "role": "Plan a single phase change.",
+      "notes": {
+        "2ADA49": "Input A is the target byte and X the channel 0, 1 or 2. Store at absolute scratch $0000, separate from direct page.",
+        "2ADA4C": "Subtract with no incoming borrow. Both subtractions use binary arithmetic.",
+        "2ADA4F": "Forward distance is (target minus current) modulo 128.",
+        "2ADA51": "Preserve the forward candidate at scratch $0002.",
+        "2ADA54": "Independent subtraction. LDA does not change carry.",
+        "2ADA57": "Overflow on return derives from this byte subtraction before masking.",
+        "2ADA5A": "Reverse distance is (current minus target) modulo 128.",
+        "2ADA5C": "Default to minus two.",
+        "2ADA61": "BCC selects the reverse distance only when strictly smaller. A tie of zero or 64 goes forward.",
+        "2ADA66": "Use plus two for the forward case.",
+        "2ADA68": "Count is floor of the shorter distance divided by two, at most 32. Carry becomes the discarded parity bit.",
+        "2ADA69": "Overwrite the absolute count. A distance of one produces no movement.",
+        "2ADA6C": "TYA sets N from the chosen sign and clears Z because neither step is zero. Carry and V survive.",
+        "2ADA6D": "Store a step even for zero count. A and Y both return this value while X keeps the index."
+      }
+    },
+    {
+      "at": "2ADA18",
+      "count": 22,
+      "m": 8,
+      "x": 8,
+      "role": "Advance outstanding plans in channel order.",
+      "notes": {
+        "2ADA1B": "Zero skips this channel without decrement or wraparound.",
+        "2ADA1D": "Count one still applies its last step on this visit.",
+        "2ADA23": "Fresh clear carry. Byte addition wraps modulo 256. No AND #$7F on the stored result.",
+        "2ADA2B": "The second channel has its own count.",
+        "2ADA33": "Use the second step independently of carry from channel zero.",
+        "2ADA3B": "The final channel can remain stopped while another moves.",
+        "2ADA43": "Use the third signed step. C and V reflect the last executed addition or remain unchanged if no channel moved.",
+        "2ADA48": "A is the new third phase if it moved, otherwise its zero count. The callers use memory for completion."
+      }
+    },
+    {
+      "at": "80D1C1",
+      "count": 16,
+      "m": 8,
+      "x": 8,
+      "role": "Ordinary enemy scan establishes the actor address and register widths.",
+      "notes": {
+        "80D1C6": "DP is a $40-byte record at $0D18 through $1098 inclusive.",
+        "80D1C7": "A8 X8 before every occupied actor.",
+        "80D1CD": "Snapshot positions and dispatch.",
+        "80D1DB": "Exclusive upper address $10D8."
+      }
+    },
+    {
+      "at": "80D211",
+      "count": 12,
+      "m": 8,
+      "x": 8,
+      "role": "Dispatch in the high mirror of bank zero.",
+      "notes": {
+        "80D21B": "Restore byte A. X is already byte-sized.",
+        "80D221": "Read the actor ID. This byte is separate from the three even state offsets.",
+        "80D225": "ID $5E doubles to $BC. The word at $80FC4A selects $80FE30."
+      }
+    },
+    {
+      "at": "80FE30",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Actor $5E long-call bridge.",
+      "notes": {
+        "80FE30": "The operand explicitly changes program bank to $2A.",
+        "80FE34": "The long return resumes the local scan."
+      }
+    },
+    {
+      "at": "2AD0D4",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "Main actor dispatcher.",
+      "notes": {
+        "2AD0D6": "Use the raw even mode byte to select a word in program bank $2A.",
+        "2AD0D9": "Common housekeeping after the selected mode."
+      }
+    },
+    {
+      "at": "2AD0E3",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Initial actions.",
+      "notes": {
+        "2AD0E5": "The first entry clears the shared control region after a player gate."
+      }
+    },
+    {
+      "at": "2AD0F2",
+      "count": 7,
+      "m": 8,
+      "x": 8,
+      "role": "Initialize control storage.",
+      "notes": {
+        "2AD0F7": "Require bit two of $0A03.",
+        "2AD0FB": "The loop clears $0880 through $08BF inclusive. This includes all counts and steps."
+      }
+    },
+    {
+      "at": "2AD18B",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "Later setup clears the separate actor fields.",
+      "notes": {
+        "2AD18B": "Clear all three stored phases independently of the earlier absolute WRAM clear.",
+        "2AD191": "Reset the alternating action counter."
+      }
+    },
+    {
+      "at": "2AD1B5",
+      "count": 6,
+      "m": 8,
+      "x": 8,
+      "role": "Enter active mode.",
+      "notes": {
+        "2AD1B8": "Two increments select the active dispatcher.",
+        "2AD1BC": "Both action and substate start at zero."
+      }
+    },
+    {
+      "at": "2AD1C1",
+      "count": 10,
+      "m": 8,
+      "x": 8,
+      "role": "Active controller order.",
+      "notes": {
+        "2AD1C1": "The preliminary long call returns with A8 X8.",
+        "2AD1C7": "Run the action before the common phase update. A freshly planned nonzero count loses its first unit on this same visit.",
+        "2AD1CA": "Advance all active channels once.",
+        "2AD1CD": "Publish the updated phase bytes before updating the auxiliary index.",
+        "2AD1D6": "A negative saved result on the relevant damage path can later request mode four."
+      }
+    },
+    {
+      "at": "08E2E5",
+      "count": 6,
+      "m": 8,
+      "x": 8,
+      "role": "Active-mode preliminary gate.",
+      "notes": {
+        "08E2EA": "The optional role flag write does not change register widths."
+      }
+    },
+    {
+      "at": "2AD3A4",
+      "count": 9,
+      "m": 8,
+      "x": 8,
+      "role": "One action chooses between two consumers.",
+      "notes": {
+        "2AD3A8": "Use the previous low bit before this increment.",
+        "2AD3AC": "Even selects $0C, odd selects $0A.",
+        "2AD3B2": "Both start at substate zero."
+      }
+    },
+    {
+      "at": "2AD469",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Action $0C substate dispatch.",
+      "notes": {
+        "2AD46B": "Even offsets select nine program-bank words. The first six control the return, pause and next turn."
+      }
+    },
+    {
+      "at": "2AD480",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "Action $0C, substate zero.",
+      "notes": {
+        "2AD480": "Schedule zero from the present three phases, then immediately change to wait substate two.",
+        "2AD487": "The active dispatcher now performs the first advance."
+      }
+    },
+    {
+      "at": "2AD488",
+      "count": 48,
+      "m": 8,
+      "x": 8,
+      "role": "Substate two waits, then removes any residue.",
+      "notes": {
+        "2AD491": "OR the three counts. If any is nonzero, wait through another common advance.",
+        "2AD493": "All counts are zero. Explicitly clear the full bytes, including parity residue and bit seven.",
+        "2AD49F": "The sign of the low X coordinate byte selects a target and direction index.",
+        "2AD4A8": "Absolute table in DBR $06, indexed by zero or two. Target X is $0E24 or $0EDC.",
+        "2AD4B4": "Target Y is $0D60. Keep both deltas for the next substate.",
+        "2AD4CB": "Pass command $15 in Y to the relocated bridge. It does not change register widths.",
+        "2AD4D7": "Prepare the second input word $0280.",
+        "2AD4E9": "Command five uses the same A8 X8 bridge.",
+        "2AD4F0": "Keep a nonzero result, otherwise increment it to one before loading the timer.",
+        "2AD4F5": "Advance to offset four."
+      }
+    },
+    {
+      "at": "2AD4FA",
+      "count": 16,
+      "m": 8,
+      "x": 8,
+      "role": "Substate four prepares the motion input.",
+      "notes": {
+        "2AD50E": "Command $1F receives the saved deltas.",
+        "2AD515": "Two consecutive byte stores retain the output word.",
+        "2AD51C": "Select offset six."
+      }
+    },
+    {
+      "at": "2AD521",
+      "count": 15,
+      "m": 8,
+      "x": 8,
+      "role": "Substate six requests zero again on timer expiry.",
+      "notes": {
+        "2AD530": "Perform movement first. The local helper returns in byte mode.",
+        "2AD535": "A nonzero remaining timer bypasses the planning call.",
+        "2AD537": "Second three-channel plan in the same action. No intervening ordinary phase writes are needed after the earlier hard clear.",
+        "2AD53C": "Set eight eligible wait visits and select offset eight."
+      }
+    },
+    {
+      "at": "2AD543",
+      "count": 14,
+      "m": 8,
+      "x": 8,
+      "role": "Substate eight gates an explicit single-channel turn.",
+      "notes": {
+        "2AD54C": "Outstanding plans pause the eight-visit timer.",
+        "2AD550": "The eighth eligible decrement reaches zero.",
+        "2AD556": "Set only channel zero to target $70. Starting from zero this schedules eight negative steps. The first occurs later on this visit.",
+        "2AD55B": "Install 105 for the later sweep. The next wait checks the channel count separately."
+      }
+    },
+    {
+      "at": "2AD562",
+      "count": 6,
+      "m": 8,
+      "x": 8,
+      "role": "Substate $0A tests only channel zero.",
+      "notes": {
+        "2AD565": "The first seven visits after scheduling see counts 7 through 1. The eighth sees zero.",
+        "2AD567": "Clear an auxiliary bias, leaving the raw channel byte at $F0 for the zero-start case."
+      }
+    },
+    {
+      "at": "2AD9E3",
+      "count": 24,
+      "m": 8,
+      "x": 8,
+      "role": "Movement performed before the second zero request.",
+      "notes": {
+        "2AD9E7": "Y supplies command $10. Runtime $7E2683 begins at the copy of ROM $00CCF5.",
+        "2AD9EB": "Start an independent little-endian addition to the three-byte X coordinate.",
+        "2ADA01": "Restart carry for the three-byte Y coordinate.",
+        "2ADA17": "The byte register widths reach the calling timer check unchanged."
+      }
+    },
+    {
+      "at": "2AD302",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Action six substate selection.",
+      "notes": {
+        "2AD304": "The additional return-to-zero site is reached from offset four."
+      }
+    },
+    {
+      "at": "2AD31F",
+      "count": 13,
+      "m": 8,
+      "x": 8,
+      "role": "Prepare the extra caller.",
+      "notes": {
+        "2AD325": "Borrow or equality advances to offset four.",
+        "2AD32F": "Set a 63-visit timer."
+      }
+    },
+    {
+      "at": "2AD339",
+      "count": 10,
+      "m": 8,
+      "x": 8,
+      "role": "Timer expiry and choice of position.",
+      "notes": {
+        "2AD33B": "With time remaining return directly via the shared RTS at $2AD378.",
+        "2AD343": "A zero masked result selects a table pair. Otherwise start from the player coordinate bytes.",
+        "2AD34F": "Both position paths converge on the explicit phase clears."
+      }
+    },
+    {
+      "at": "2AD351",
+      "count": 8,
+      "m": 8,
+      "x": 8,
+      "role": "Alternative coordinate source.",
+      "notes": {
+        "2AD355": "Mask to one of eight coordinate pairs. This selection is unrelated to the phase index."
+      }
+    },
+    {
+      "at": "2AD363",
+      "count": 10,
+      "m": 8,
+      "x": 8,
+      "role": "Additional confirmed JSR site.",
+      "notes": {
+        "2AD365": "Clear the phase bytes first. Old pending plans would still apply if their counts were left intact.",
+        "2AD36B": "All three distances are now zero. This overwrites every count with zero and every step with +2.",
+        "2AD36E": "Advance without testing helper flags.",
+        "2AD374": "Issue the command after resetting the plans."
+      }
+    },
+    {
+      "at": "2AD25E",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Action four dispatch.",
+      "notes": {
+        "2AD260": "Offset zero reaches two single-channel requests."
+      }
+    },
+    {
+      "at": "2AD269",
+      "count": 23,
+      "m": 8,
+      "x": 8,
+      "role": "Action four independently programs each channel.",
+      "notes": {
+        "2AD269": "Compute the player-relative input word U at +$14.",
+        "2AD271": "The second shift leaves original bit one of U in carry.",
+        "2AD277": "SEP, EOR and INC preserved carry. The low-seven target is $60 minus floor(U / 4) plus original bit one, modulo 128.",
+        "2AD27D": "Schedule channel two.",
+        "2AD282": "Set channel one directly to 255 remaining advances.",
+        "2AD287": "This independent step is +4, outside the single-channel helper choices.",
+        "2AD28D": "Schedule zero only on channel zero. The other two plans survive."
+      }
+    },
+    {
+      "at": "2AD3B5",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Action $0A dispatch.",
+      "notes": {
+        "2AD3B7": "First substate sets two plans and the second waits for those two."
+      }
+    },
+    {
+      "at": "2AD3C8",
+      "count": 29,
+      "m": 8,
+      "x": 8,
+      "role": "Action $0A turn.",
+      "notes": {
+        "2AD3D4": "Unsigned comparison of the low coordinate bytes. Below keeps target $60 and bias $40. Otherwise target $20 and bias zero.",
+        "2AD3DE": "Plan channel one with the selected immediate.",
+        "2AD3EF": "Here CLC discards the shifted-out bit retained in action four.",
+        "2AD3F3": "Apply bias after a second carry clear. Target is bias minus floor(U / 4), modulo 128.",
+        "2AD3FA": "Plan channel two without disturbing channel zero."
+      }
+    },
+    {
+      "at": "2AD402",
+      "count": 6,
+      "m": 8,
+      "x": 8,
+      "role": "Action $0A partial barrier.",
+      "notes": {
+        "2AD408": "Wait for channels one and two only. A pending count on channel zero does not prevent progression."
+      }
+    },
+    {
+      "at": "2AD9B0",
+      "count": 20,
+      "m": 8,
+      "x": 8,
+      "role": "Player-relative input for the two single-channel callers.",
+      "notes": {
+        "2AD9BB": "Supply the word player X minus actor X.",
+        "2AD9C7": "Supply player Y minus actor Y independently.",
+        "2AD9D0": "Issue command $1F and read a two-byte result at $7F86.",
+        "2AD9DC": "Store its high byte. The caller widens A to shift the resulting word."
+      }
+    },
+    {
+      "at": "2ADCA3",
+      "count": 10,
+      "m": 8,
+      "x": 8,
+      "role": "Negative result enters mode four.",
+      "notes": {
+        "2ADCA3": "This branch uses the restored sign after PLP at $2ADCA2.",
+        "2ADCA7": "Select mode four, action and substate zero."
+      }
+    },
+    {
+      "at": "2AD674",
+      "count": 10,
+      "m": 8,
+      "x": 8,
+      "role": "Mode four order and inhibit flag.",
+      "notes": {
+        "2AD67B": "Run the indexed action first.",
+        "2AD681": "Nonzero $08A4 bypasses the phase advance and the adjacent output writes.",
+        "2AD683": "When admitted, consume the first unit in the same visit as a new plan.",
+        "2AD689": "Here the auxiliary index update precedes publication."
+      }
+    },
+    {
+      "at": "2AD6DF",
+      "count": 9,
+      "m": 8,
+      "x": 8,
+      "role": "Mode four action zero clears pending counts.",
+      "notes": {
+        "2AD6E2": "Clear all three counts, preserving the steps and current phases.",
+        "2AD6ED": "Set 120 for the next wait."
+      }
+    },
+    {
+      "at": "2AD6F4",
+      "count": 7,
+      "m": 8,
+      "x": 8,
+      "role": "Mode four action two.",
+      "notes": {
+        "2AD6F6": "Wait until the decrement reaches zero.",
+        "2AD6FF": "Select action four."
+      }
+    },
+    {
+      "at": "2AD704",
+      "count": 17,
+      "m": 8,
+      "x": 8,
+      "role": "Mode four action four replans after cleanup.",
+      "notes": {
+        "2AD709": "Until player flag $04 is set, skip cleanup, the helper and the action change.",
+        "2AD710": "Low X bit seven determines the byte written to $0A41.",
+        "2AD717": "Both cleanup exits return A8 X8 and leave the current actor DP active.",
+        "2AD71A": "Replan from the existing phases. No explicit phase clear precedes this call.",
+        "2AD726": "Clear +$33 before advancing to the three-count barrier."
+      }
+    },
+    {
+      "at": "2AD72D",
+      "count": 15,
+      "m": 8,
+      "x": 8,
+      "role": "Mode four action six waits for counts, not phase equality.",
+      "notes": {
+        "2AD736": "If any count remains, defer the transition. A nonzero $08A4 would also inhibit the common decrement.",
+        "2AD738": "The completed branch clears other state without clearing +$3C through +$3E.",
+        "2AD742": "Install 255 and arm the next action.",
+        "2AD74C": "Advance to offset eight."
+      }
+    },
+    {
+      "at": "2AD751",
+      "count": 12,
+      "m": 8,
+      "x": 8,
+      "role": "Next action uses the actual retained phases.",
+      "notes": {
+        "2AD756": "Add one to the full channel zero byte.",
+        "2AD75D": "Add two to the middle channel.",
+        "2AD764": "Add one to the third. Any residue affects these initial values."
+      }
+    },
+    {
+      "at": "2AD7C5",
+      "count": 14,
+      "m": 8,
+      "x": 8,
+      "role": "Later action explicitly removes all three residues.",
+      "notes": {
+        "2AD7C7": "Return until the timer expires.",
+        "2AD7D3": "Only now clear the three phase bytes on this path."
+      }
+    },
+    {
+      "at": "2AD872",
+      "count": 5,
+      "m": 8,
+      "x": 8,
+      "role": "A later mode four inhibit writer.",
+      "notes": {
+        "2AD875": "Wait for zero before incrementing $08A4.",
+        "2AD87C": "This affects the common tail in the same visit."
+      }
+    },
+    {
+      "at": "2ADCE0",
+      "count": 15,
+      "m": 8,
+      "x": 8,
+      "role": "Temporary change of DP during cleanup.",
+      "notes": {
+        "2ADCE5": "A zero saved slot bypasses the DP change entirely.",
+        "2ADCE8": "The nonzero path saves DP, selects the saved slot and forces byte widths.",
+        "2ADCEF": "Restore the actor DP before the control flag updates.",
+        "2ADCFE": "Return $FF on this path. The zero planner ignores incoming A."
+      }
+    },
+    {
+      "at": "2ADD01",
+      "count": 2,
+      "m": 16,
+      "x": 8,
+      "role": "Empty cleanup return.",
+      "notes": {
+        "2ADD01": "Restore byte widths before returning to $2AD71A."
+      }
+    },
+    {
+      "at": "00DB67",
+      "count": 7,
+      "m": 8,
+      "x": 8,
+      "role": "Release of the selected record.",
+      "notes": {
+        "00DB69": "Clear status and mode together.",
+        "00DB71": "Leave the long caller in byte mode."
+      }
+    },
+    {
+      "at": "2AD939",
+      "count": 13,
+      "m": 8,
+      "x": 8,
+      "role": "First output record reads the raw phases.",
+      "notes": {
+        "2AD940": "Direct copy of channel zero.",
+        "2AD946": "Use half of the auxiliary index as a separate bias selector.",
+        "2AD94E": "Publish the biased second byte.",
+        "2AD953": "Copy channel two without masking."
+      }
+    },
+    {
+      "at": "2AD972",
+      "count": 10,
+      "m": 8,
+      "x": 8,
+      "role": "Second record uses an additional channel zero bias.",
+      "notes": {
+        "2AD975": "Add $0898 to the raw value without changing the actor byte.",
+        "2AD981": "The second byte uses the same indexed bias as the preceding record.",
+        "2AD986": "The third remains a direct copy."
+      }
+    },
+    {
+      "at": "2ADB72",
+      "count": 7,
+      "m": 8,
+      "x": 8,
+      "role": "Auxiliary index update.",
+      "notes": {
+        "2ADB75": "A zero enable leaves the index alone.",
+        "2ADB7D": "Otherwise wrap the incremented index to six bits."
+      }
+    },
+    {
+      "at": "2AD40F",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "Action $0A clears the secondary bias.",
+      "notes": {
+        "2AD40F": "Start from zero after the two-channel barrier."
+      }
+    },
+    {
+      "at": "2AD417",
+      "count": 9,
+      "m": 8,
+      "x": 8,
+      "role": "Prepare the secondary bias.",
+      "notes": {
+        "2AD422": "The first eight decrements yield $FF through $F8. The ninth yields $F7 and selects offset eight."
+      }
+    },
+    {
+      "at": "2AD429",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Consume the settled phases.",
+      "notes": {
+        "2AD429": "Pass the phases through the command input routine below."
+      }
+    },
+    {
+      "at": "2ADB83",
+      "count": 11,
+      "m": 8,
+      "x": 8,
+      "role": "Prepare command inputs.",
+      "notes": {
+        "2ADB97": "Return to byte A before copying the phase bytes."
+      }
+    },
+    {
+      "at": "2ADBA2",
+      "count": 18,
+      "m": 8,
+      "x": 8,
+      "role": "Separate command input uses the three raw bytes.",
+      "notes": {
+        "2ADBA4": "Write channels in order to the consecutive command input bytes at $7F89 through $7F8B.",
+        "2ADBCF": "The command number $2D in Y is distinct from an actor ID or a phase target."
+      }
+    },
+    {
+      "at": "008016",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Startup installs the command bridge.",
+      "notes": {
+        "008016": "The bank zero copy runs before the separate bank $08 relocation."
+      }
+    },
+    {
+      "at": "008036",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "Startup data bank.",
+      "notes": {
+        "00803B": "DBR $06 selects the bank for $DAB0 and other absolute data words. Low absolute addresses map to low WRAM."
+      }
+    },
+    {
+      "at": "00CE41",
+      "count": 8,
+      "m": 8,
+      "x": 8,
+      "role": "Specific copy for $7E2683.",
+      "notes": {
+        "00CE43": "A8 X16. Copy $014F bytes in descending index order.",
+        "00CE46": "Source starts at $00CCF2.",
+        "00CE4A": "Destination starts at $7E2680. Offset three supplies the command entry.",
+        "00CE51": "Restore byte indexes."
+      }
+    },
+    {
+      "at": "00CCF5",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "ROM source of the runtime command entry.",
+      "notes": {
+        "00CCF5": "Executed at $7E2683. Relative displacement $004F reaches $7E26D5, the copy of $00CD47."
+      }
+    },
+    {
+      "at": "00CD47",
+      "count": 19,
+      "m": 8,
+      "x": 8,
+      "role": "ROM source of the runtime command body.",
+      "notes": {
+        "00CD4E": "Wait while bit six is set. The initial byte A is saved.",
+        "00CD51": "Forward the saved input byte.",
+        "00CD66": "Y supplies the command byte.",
+        "00CD70": "Wait for completion through the same bit test.",
+        "00CD79": "RTL with unchanged M and X widths. This route contains no REP, SEP or PLP."
+      }
+    }
+  ],
+  "fields": [
+    {
+      "base": "Actor $5E direct page",
+      "offset": "+$01",
+      "size": 1,
+      "meaning": "Even main mode offset. Mode two always calls the phase advance after its action, mode four gates that call on $08A4.",
+      "refs": [
+        "2AD0D4",
+        "2AD1B8",
+        "2ADCA7"
+      ]
+    },
+    {
+      "base": "Actor $5E direct page",
+      "offset": "+$02",
+      "size": 1,
+      "meaning": "Even action offset interpreted in the current mode table.",
+      "refs": [
+        "2AD1C5",
+        "2AD3B0",
+        "2AD679",
+        "2AD728"
+      ]
+    },
+    {
+      "base": "Actor $5E direct page",
+      "offset": "+$03",
+      "size": 1,
+      "meaning": "Even substate offset, advanced twice after a zero request in active actions six and $0C.",
+      "refs": [
+        "2AD302",
+        "2AD36E",
+        "2AD469",
+        "2AD483",
+        "2AD53E"
+      ]
+    },
+    {
+      "base": "Actor $5E direct page",
+      "offset": "+$12",
+      "size": 1,
+      "meaning": "Alternation counter. Old bit zero selects the next attack.",
+      "refs": [
+        "2AD191",
+        "2AD3A6",
+        "2AD3A8"
+      ]
+    },
+    {
+      "base": "Actor $5E direct page",
+      "offset": "+$14",
+      "size": 2,
+      "meaning": "Low and high output bytes of command $1F. The two phase planners shift the word by two and treat the discarded carry differently.",
+      "refs": [
+        "2AD9D7",
+        "2AD9DC",
+        "2AD26E",
+        "2AD3E6"
+      ]
+    },
+    {
+      "base": "Actor $5E direct page",
+      "offset": "+$39",
+      "size": 1,
+      "meaning": "Context timer. The movement stage ensures at least one. Its expiry sets eight. After eight eligible checks it becomes $69.",
+      "refs": [
+        "2AD4F3",
+        "2AD533",
+        "2AD53C",
+        "2AD54E",
+        "2AD55B"
+      ]
+    },
+    {
+      "base": "Actor $5E direct page",
+      "offset": "+$3C",
+      "size": 3,
+      "meaning": "Three current byte phases. Planning uses low seven bits. Stepping updates all eight bits. A full return need not produce literal zero, for example $40 plus 32 steps of two produces $80. A start of one produces zero steps and stays one.",
+      "refs": [
+        "2ADA4D",
+        "2ADA55",
+        "2ADA26",
+        "2ADA36",
+        "2ADA46",
+        "2AD493",
+        "2AD495",
+        "2AD497",
+        "2AD93E",
+        "2AD949",
+        "2AD951"
+      ]
+    },
+    {
+      "base": "Low WRAM scratch",
+      "offset": "$0000",
+      "size": 1,
+      "meaning": "Single-channel target byte, overwritten three times with zero by the wrapper.",
+      "refs": [
+        "2ADA49",
+        "2ADA57"
+      ]
+    },
+    {
+      "base": "Low WRAM scratch",
+      "offset": "$0002",
+      "size": 1,
+      "meaning": "Forward modular distance, overwritten each request.",
+      "refs": [
+        "2ADA51",
+        "2ADA5E",
+        "2ADA63"
+      ]
+    },
+    {
+      "base": "WRAM",
+      "offset": "$0888",
+      "size": 3,
+      "meaning": "Remaining phase advances by channel. The ordinary planner gives zero through 32. Direct stores can override that range.",
+      "refs": [
+        "2ADA69",
+        "2ADA1D",
+        "2ADA2D",
+        "2ADA3D",
+        "2AD282",
+        "2AD488",
+        "2AD543",
+        "2AD562",
+        "2AD72D"
+      ]
+    },
+    {
+      "base": "WRAM",
+      "offset": "$088B",
+      "size": 3,
+      "meaning": "Signed byte steps indexed in parallel. Planner writes +2 or -2. Action four writes +4 for channel one.",
+      "refs": [
+        "2ADA6D",
+        "2ADA23",
+        "2ADA33",
+        "2ADA43",
+        "2AD287"
+      ]
+    },
+    {
+      "base": "WRAM",
+      "offset": "$088E",
+      "size": 1,
+      "meaning": "Temporary channel two target bias in action $0A. The low X comparison leaves $40 or zero.",
+      "refs": [
+        "2AD3CC",
+        "2AD3D8",
+        "2AD3F3"
+      ]
+    },
+    {
+      "base": "WRAM",
+      "offset": "$08A4",
+      "size": 1,
+      "meaning": "Mode four update inhibit, tested after the action. A later phase increments it.",
+      "refs": [
+        "2AD67E",
+        "2AD87C"
+      ]
+    }
+  ],
+  "pointers": [
+    {
+      "at": "2ADA75",
+      "width": 2,
+      "bank": "2A",
+      "target": "2ADA49",
+      "use": "2ADA74",
+      "meaning": "Target zero on channel 0. Two-byte JSR uses PBR $2A."
+    },
+    {
+      "at": "2ADA7C",
+      "width": 2,
+      "bank": "2A",
+      "target": "2ADA49",
+      "use": "2ADA7B",
+      "meaning": "Target zero on channel 1. Two-byte JSR uses PBR $2A."
+    },
+    {
+      "at": "2ADA83",
+      "width": 2,
+      "bank": "2A",
+      "target": "2ADA49",
+      "use": "2ADA82",
+      "meaning": "Target zero on channel 2. Two-byte JSR uses PBR $2A."
+    },
+    {
+      "at": "80D1CE",
+      "width": 2,
+      "bank": "80",
+      "target": "80D211",
+      "use": "80D1CD",
+      "meaning": "Local enemy dispatch wrapper."
+    },
+    {
+      "at": "80FC4A",
+      "width": 2,
+      "bank": "80",
+      "target": "80FE30",
+      "use": "80D225",
+      "meaning": "Bank $80 actor $5E entry, mirrored by $00FC4A. The following long call enters bank $2A."
+    },
+    {
+      "at": "80FE31",
+      "width": 3,
+      "bank": "2A",
+      "target": "2AD0D4",
+      "use": "80FE30",
+      "meaning": "Full three-byte actor entry."
+    },
+    {
+      "at": "2AD42A",
+      "width": 2,
+      "bank": "2A",
+      "target": "2ADB83",
+      "use": "2AD429",
+      "meaning": "Action $0A consumes the current phase bytes."
+    },
+    {
+      "at": "2AD0DD",
+      "width": 2,
+      "bank": "2A",
+      "target": "2AD0E3",
+      "use": "2AD0D6",
+      "meaning": "Main mode offset $00, indexed directly in program bank $2A."
+    },
+    {
+      "at": "2AD0DF",
+      "width": 2,
+      "bank": "2A",
+      "target": "2AD1C1",
+      "use": "2AD0D6",
+      "meaning": "Main mode offset $02, indexed directly in program bank $2A."
+    },
+    {
+      "at": "2AD0E1",
+      "width": 2,
+      "bank": "2A",
+      "target": "2AD674",
+      "use": "2AD0D6",
+      "meaning": "Main mode offset $04, indexed directly in program bank $2A."
+    },
+    {
+      "at": "2AD0E8",
+      "width": 2,
+      "bank": "2A",
+      "target": "2AD0F2",
+      "use": "2AD0E5",
+      "meaning": "Setup action offset $00, indexed directly in program bank $2A."
+    },
+    {
+      "at": "2AD0F0",
+      "width": 2,
+      "bank": "2A",
+      "target": "2AD1B5",
+      "use": "2AD0E5",
+      "meaning": "Setup action offset $08, indexed directly in program bank $2A."
+    },
+    {
+      "at": "2AD1E1",
+      "width": 2,
+      "bank": "2A",
+      "target": "2AD25E",
+      "use": "2AD1C7",
+      "meaning": "Active action offset $04, indexed directly in program bank $2A."
+    },
+    {
+      "at": "2AD1E3",
+      "width": 2,
+      "bank": "2A",
+      "target": "2AD302",
+      "use": "2AD1C7",
+      "meaning": "Active action offset $06, indexed directly in program bank $2A."
+    },
+    {
+      "at": "2AD1E5",
+      "width": 2,
+      "bank": "2A",
+      "target": "2AD3A4",
+      "use": "2AD1C7",
+      "meaning": "Active action offset $08, indexed directly in program bank $2A."
+    },
+    {
+      "at": "2AD1E7",
+      "width": 2,
+      "bank": "2A",
+      "target": "2AD3B5",
+      "use": "2AD1C7",
+      "meaning": "Active action offset $0A, indexed directly in program bank $2A."
+    },
+    {
+      "at": "2AD1E9",
+      "width": 2,
+      "bank": "2A",
+      "target": "2AD469",
+      "use": "2AD1C7",
+      "meaning": "Active action offset $0C, indexed directly in program bank $2A."
+    },
+    {
+      "at": "2AD263",
+      "width": 2,
+      "bank": "2A",
+      "target": "2AD269",
+      "use": "2AD260",
+      "meaning": "Action four phase setup offset $00, indexed directly in program bank $2A."
+    },
+    {
+      "at": "2AD309",
+      "width": 2,
+      "bank": "2A",
+      "target": "2AD31F",
+      "use": "2AD304",
+      "meaning": "Action six countdown offset $02, indexed directly in program bank $2A."
+    },
+    {
+      "at": "2AD30B",
+      "width": 2,
+      "bank": "2A",
+      "target": "2AD339",
+      "use": "2AD304",
+      "meaning": "Action six countdown offset $04, indexed directly in program bank $2A."
+    },
+    {
+      "at": "2AD3BA",
+      "width": 2,
+      "bank": "2A",
+      "target": "2AD3C8",
+      "use": "2AD3B7",
+      "meaning": "Action $0A turn offset $00, indexed directly in program bank $2A."
+    },
+    {
+      "at": "2AD3BC",
+      "width": 2,
+      "bank": "2A",
+      "target": "2AD402",
+      "use": "2AD3B7",
+      "meaning": "Action $0A turn offset $02, indexed directly in program bank $2A."
+    },
+    {
+      "at": "2AD3BE",
+      "width": 2,
+      "bank": "2A",
+      "target": "2AD40F",
+      "use": "2AD3B7",
+      "meaning": "Action $0A turn offset $04, indexed directly in program bank $2A."
+    },
+    {
+      "at": "2AD3C0",
+      "width": 2,
+      "bank": "2A",
+      "target": "2AD417",
+      "use": "2AD3B7",
+      "meaning": "Action $0A turn offset $06, indexed directly in program bank $2A."
+    },
+    {
+      "at": "2AD3C2",
+      "width": 2,
+      "bank": "2A",
+      "target": "2AD429",
+      "use": "2AD3B7",
+      "meaning": "Action $0A turn offset $08, indexed directly in program bank $2A."
+    },
+    {
+      "at": "2AD46E",
+      "width": 2,
+      "bank": "2A",
+      "target": "2AD480",
+      "use": "2AD46B",
+      "meaning": "Action $0C phase sequence offset $00, indexed directly in program bank $2A."
+    },
+    {
+      "at": "2AD470",
+      "width": 2,
+      "bank": "2A",
+      "target": "2AD488",
+      "use": "2AD46B",
+      "meaning": "Action $0C phase sequence offset $02, indexed directly in program bank $2A."
+    },
+    {
+      "at": "2AD472",
+      "width": 2,
+      "bank": "2A",
+      "target": "2AD4FA",
+      "use": "2AD46B",
+      "meaning": "Action $0C phase sequence offset $04, indexed directly in program bank $2A."
+    },
+    {
+      "at": "2AD474",
+      "width": 2,
+      "bank": "2A",
+      "target": "2AD521",
+      "use": "2AD46B",
+      "meaning": "Action $0C phase sequence offset $06, indexed directly in program bank $2A."
+    },
+    {
+      "at": "2AD476",
+      "width": 2,
+      "bank": "2A",
+      "target": "2AD543",
+      "use": "2AD46B",
+      "meaning": "Action $0C phase sequence offset $08, indexed directly in program bank $2A."
+    },
+    {
+      "at": "2AD478",
+      "width": 2,
+      "bank": "2A",
+      "target": "2AD562",
+      "use": "2AD46B",
+      "meaning": "Action $0C phase sequence offset $0A, indexed directly in program bank $2A."
+    },
+    {
+      "at": "2AD6AA",
+      "width": 2,
+      "bank": "2A",
+      "target": "2AD6F4",
+      "use": "2AD67B",
+      "meaning": "Mode four action offset $02, indexed directly in program bank $2A."
+    },
+    {
+      "at": "2AD6AC",
+      "width": 2,
+      "bank": "2A",
+      "target": "2AD704",
+      "use": "2AD67B",
+      "meaning": "Mode four action offset $04, indexed directly in program bank $2A."
+    },
+    {
+      "at": "2AD6AE",
+      "width": 2,
+      "bank": "2A",
+      "target": "2AD72D",
+      "use": "2AD67B",
+      "meaning": "Mode four action offset $06, indexed directly in program bank $2A."
+    },
+    {
+      "at": "2AD6B0",
+      "width": 2,
+      "bank": "2A",
+      "target": "2AD751",
+      "use": "2AD67B",
+      "meaning": "Mode four action offset $08, indexed directly in program bank $2A."
+    },
+    {
+      "at": "2AD6B2",
+      "width": 2,
+      "bank": "2A",
+      "target": "2AD7C5",
+      "use": "2AD67B",
+      "meaning": "Mode four action offset $0A, indexed directly in program bank $2A."
+    },
+    {
+      "at": "2AD6C0",
+      "width": 2,
+      "bank": "2A",
+      "target": "2AD872",
+      "use": "2AD67B",
+      "meaning": "Mode four action offset $18, indexed directly in program bank $2A."
+    },
+    {
+      "at": "2AD36C",
+      "width": 2,
+      "bank": "2A",
+      "target": "2ADA71",
+      "use": "2AD36B",
+      "meaning": "Bank $2A local return-to-zero request for all three channels."
+    },
+    {
+      "at": "2AD481",
+      "width": 2,
+      "bank": "2A",
+      "target": "2ADA71",
+      "use": "2AD480",
+      "meaning": "Bank $2A local return-to-zero request for all three channels."
+    },
+    {
+      "at": "2AD538",
+      "width": 2,
+      "bank": "2A",
+      "target": "2ADA71",
+      "use": "2AD537",
+      "meaning": "Bank $2A local return-to-zero request for all three channels."
+    },
+    {
+      "at": "2AD71B",
+      "width": 2,
+      "bank": "2A",
+      "target": "2ADA71",
+      "use": "2AD71A",
+      "meaning": "Bank $2A local return-to-zero request for all three channels."
+    },
+    {
+      "at": "2AD27E",
+      "width": 2,
+      "bank": "2A",
+      "target": "2ADA49",
+      "use": "2AD27D",
+      "meaning": "Single-channel request. A supplies target and X supplies index."
+    },
+    {
+      "at": "2AD28E",
+      "width": 2,
+      "bank": "2A",
+      "target": "2ADA49",
+      "use": "2AD28D",
+      "meaning": "Single-channel request. A supplies target and X supplies index."
+    },
+    {
+      "at": "2AD3DF",
+      "width": 2,
+      "bank": "2A",
+      "target": "2ADA49",
+      "use": "2AD3DE",
+      "meaning": "Single-channel request. A supplies target and X supplies index."
+    },
+    {
+      "at": "2AD3FB",
+      "width": 2,
+      "bank": "2A",
+      "target": "2ADA49",
+      "use": "2AD3FA",
+      "meaning": "Single-channel request. A supplies target and X supplies index."
+    },
+    {
+      "at": "2AD557",
+      "width": 2,
+      "bank": "2A",
+      "target": "2ADA49",
+      "use": "2AD556",
+      "meaning": "Single-channel request. A supplies target and X supplies index."
+    },
+    {
+      "at": "2AD1CB",
+      "width": 2,
+      "bank": "2A",
+      "target": "2ADA18",
+      "use": "2AD1CA",
+      "meaning": "Post-dispatch phase advance."
+    },
+    {
+      "at": "2AD684",
+      "width": 2,
+      "bank": "2A",
+      "target": "2ADA18",
+      "use": "2AD683",
+      "meaning": "Post-dispatch phase advance."
+    },
+    {
+      "at": "2AD1CE",
+      "width": 2,
+      "bank": "2A",
+      "target": "2AD939",
+      "use": "2AD1CD",
+      "meaning": "Publish phase bytes."
+    },
+    {
+      "at": "2AD68A",
+      "width": 2,
+      "bank": "2A",
+      "target": "2AD939",
+      "use": "2AD689",
+      "meaning": "Publish phase bytes."
+    },
+    {
+      "at": "2AD1D1",
+      "width": 2,
+      "bank": "2A",
+      "target": "2ADB72",
+      "use": "2AD1D0",
+      "meaning": "Advance the independent bias index."
+    },
+    {
+      "at": "2AD687",
+      "width": 2,
+      "bank": "2A",
+      "target": "2ADB72",
+      "use": "2AD686",
+      "meaning": "Advance the independent bias index."
+    },
+    {
+      "at": "2AD26A",
+      "width": 2,
+      "bank": "2A",
+      "target": "2AD9B0",
+      "use": "2AD269",
+      "meaning": "Prepare the input word at +$14."
+    },
+    {
+      "at": "2AD3E2",
+      "width": 2,
+      "bank": "2A",
+      "target": "2AD9B0",
+      "use": "2AD3E1",
+      "meaning": "Prepare the input word at +$14."
+    },
+    {
+      "at": "2AD4CC",
+      "width": 3,
+      "bank": "7E",
+      "target": "7E2683",
+      "use": "2AD4CB",
+      "meaning": "Long call to WRAM, offset three inside the $00CE41 copy."
+    },
+    {
+      "at": "2AD4EA",
+      "width": 3,
+      "bank": "7E",
+      "target": "7E2683",
+      "use": "2AD4E9",
+      "meaning": "Long call to WRAM, offset three inside the $00CE41 copy."
+    },
+    {
+      "at": "2AD50F",
+      "width": 3,
+      "bank": "7E",
+      "target": "7E2683",
+      "use": "2AD50E",
+      "meaning": "Long call to WRAM, offset three inside the $00CE41 copy."
+    },
+    {
+      "at": "2AD9D1",
+      "width": 3,
+      "bank": "7E",
+      "target": "7E2683",
+      "use": "2AD9D0",
+      "meaning": "Long call to WRAM, offset three inside the $00CE41 copy."
+    },
+    {
+      "at": "2AD9E8",
+      "width": 3,
+      "bank": "7E",
+      "target": "7E2683",
+      "use": "2AD9E7",
+      "meaning": "Long call to WRAM, offset three inside the $00CE41 copy."
+    },
+    {
+      "at": "2ADBD0",
+      "width": 3,
+      "bank": "7E",
+      "target": "7E2683",
+      "use": "2ADBCF",
+      "meaning": "Long call to WRAM, offset three inside the $00CE41 copy."
+    },
+    {
+      "at": "2AD1C2",
+      "width": 3,
+      "bank": "08",
+      "target": "08E2E5",
+      "use": "2AD1C1",
+      "meaning": "Pre-dispatch gate."
+    },
+    {
+      "at": "2AD531",
+      "width": 2,
+      "bank": "2A",
+      "target": "2AD9E3",
+      "use": "2AD530",
+      "meaning": "Move before the next phase request."
+    },
+    {
+      "at": "2AD718",
+      "width": 2,
+      "bank": "2A",
+      "target": "2ADCE0",
+      "use": "2AD717",
+      "meaning": "Cleanup before mode four request."
+    },
+    {
+      "at": "2ADCEC",
+      "width": 3,
+      "bank": "00",
+      "target": "00DB67",
+      "use": "2ADCEB",
+      "meaning": "Release temporary DP record."
+    },
+    {
+      "at": "008017",
+      "width": 3,
+      "bank": "00",
+      "target": "00CE41",
+      "use": "008016",
+      "meaning": "Install the WRAM bridge."
+    }
+  ],
+  "gaps": [
+    "The arithmetic was checked over all byte pairs using the decoded binary operations. Controller timings count eligible updates. There was no live register trace, replay or host parity test. Damage, mode changes and skipped updates can interrupt a sequence.",
+    "The three bytes feed two output records and the command $2D input. Their physical orientation and any downstream normalization are unresolved. The control path establishes the raw values and timing without reconstructing media or computing the external chip results.",
+    "Only dispatch entries on the reviewed paths are followed. The attack effects, projectile contacts, full defeat sequence and other actor users of this shared WRAM region are outside this note. The effects of the relocated command bridge are distinguished from its caller-side calculations."
+  ]
+}

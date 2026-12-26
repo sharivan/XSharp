@@ -1,0 +1,989 @@
+{
+  "id": "x3-pool-f527-1d",
+  "game": "X3",
+  "title": "Blast Hornet's linked wing effect in the $F527 pool",
+  "summary": "Family 1 ID $1D has zero default stage records. The two bank $80 pool scans select $80:F63B from $80:F561, then call $02:E76F. Blast Hornet requests this child once through $39:A245. A second constructor at $01:8156 also writes $1D and a parent link using this pool. The effect copies coordinates and flags from the parent, changes selector when global $1F54 equals 4 and then submits, hides or retires according to parent byte +$34.",
+  "sources": [
+    "docs/bosses/review/X3-BlastHornet.md",
+    "docs/bosses/review/X3-BlastHornet-details.md",
+    "docs/bosses/encounters/X3-BlastHornet.md",
+    "XSharp.Bosses.X3/Module.cs",
+    "XSharp.Bosses.X3/BlastHornet.cs",
+    "XSharp.Bosses.X3/Controllers/BlastHornetControl.cs"
+  ],
+  "blocks": [
+    {
+      "at": "80DB17",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "Dispatch through $F527",
+      "notes": {
+        "80DB17": "Use +$0A from the active slot in direct page. Eight-bit A and index registers select a word by doubling the local ID.",
+        "80DB1B": "Index bank $80 words with the doubled byte. This dispatch is a JSR. The veneer returns into the corresponding scan."
+      }
+    },
+    {
+      "at": "80DB3E",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "Dispatch through $F527",
+      "notes": {
+        "80DB3E": "Use +$0A from the active slot in direct page. Eight-bit A and index registers select a word by doubling the local ID.",
+        "80DB42": "Index bank $80 words with the doubled byte. This dispatch is a JSR. The veneer returns into the corresponding scan."
+      }
+    },
+    {
+      "at": "80F63B",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Veneer for local ID $1D",
+      "notes": {
+        "80F63B": "Long call preserving the slot direct page.",
+        "80F63F": "The target returns long. Resume the pool caller with RTS."
+      }
+    },
+    {
+      "at": "80DA16",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "Choose a scan in the shared scheduler",
+      "notes": {
+        "80DA16": "Read the slot scan gate $1F29.",
+        "80DA1B": "Nonzero selects the restricted updater."
+      }
+    },
+    {
+      "at": "80DA20",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Ordinary scheduler choice",
+      "notes": {
+        "80DA20": "Zero selects the normal scan."
+      }
+    },
+    {
+      "at": "80DB07",
+      "count": 8,
+      "m": 8,
+      "x": 8,
+      "role": "Normal effect scan",
+      "notes": {
+        "80DB09": "Start at $1818.",
+        "80DB0C": "Direct page points to the active slot.",
+        "80DB11": "Skip zero status.",
+        "80DB15": "Any nonzero status updates. Clear submission bit first."
+      }
+    },
+    {
+      "at": "80DB1E",
+      "count": 7,
+      "m": 8,
+      "x": 8,
+      "role": "Normal scan tail",
+      "notes": {
+        "80DB21": "Add $20 to the current direct page.",
+        "80DB24": "Stop at $1D18, forty slots after the start."
+      }
+    },
+    {
+      "at": "80DB2C",
+      "count": 9,
+      "m": 8,
+      "x": 8,
+      "role": "Restricted effect scan",
+      "notes": {
+        "80DB31": "Set the same direct page and 8-bit widths.",
+        "80DB36": "Skip empty slots.",
+        "80DB38": "Only negative status updates. Positive status can resubmit without running the controller.",
+        "80DB3C": "Clear the old submission bit before the update."
+      }
+    },
+    {
+      "at": "80DB45",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Skip resubmission after dispatch",
+      "notes": {
+        "80DB45": "Jump directly to slot advancement."
+      }
+    },
+    {
+      "at": "80DB47",
+      "count": 10,
+      "m": 8,
+      "x": 8,
+      "role": "Restricted resubmission and scan tail",
+      "notes": {
+        "80DB49": "Positive status with +$0E bit 7 clear does nothing.",
+        "80DB4B": "Recheck submission for an already flagged slot.",
+        "80DB52": "Same 32-byte stride.",
+        "80DB55": "Same exclusive limit."
+      }
+    },
+    {
+      "at": "02E76F",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Wing state dispatch",
+      "notes": {
+        "02E76F": "Use the state byte directly as an even offset.",
+        "02E771": "Dispatch through bank $02 words."
+      }
+    },
+    {
+      "at": "02E77A",
+      "count": 7,
+      "m": 8,
+      "x": 8,
+      "role": "Choose initial animation",
+      "notes": {
+        "02E77C": "Submission index 8.",
+        "02E780": "Assembly ID $52.",
+        "02E784": "Enter mode 2. A still holds selector 2 for $04:B967.",
+        "02E786": "Tail directly into animation selection. This mode does not call the follow helper."
+      }
+    },
+    {
+      "at": "02E78A",
+      "count": 14,
+      "m": 8,
+      "x": 8,
+      "role": "Follow the body and detect the phase change",
+      "notes": {
+        "02E78C": "X is the 16-bit parent link.",
+        "02E78E": "Copy integer X and Y. Helper leaves A and index registers 16-bit.",
+        "02E796": "Copy one byte of parent flags.",
+        "02E79A": "Phase test uses global $1F54, independent of the link.",
+        "02E79F": "Every value except 4 takes the normal animation path.",
+        "02E7A1": "A is 4 after equal comparison. Save it as the new mode.",
+        "02E7A5": "Switch to selector 3.",
+        "02E7A9": "Submit without advancing again."
+      }
+    },
+    {
+      "at": "02E7AD",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Ordinary follow tail",
+      "notes": {
+        "02E7AD": "Perform the camera check and submission.",
+        "02E7B1": "Advance animation even when the preceding service culled the slot."
+      }
+    },
+    {
+      "at": "02E7B5",
+      "count": 11,
+      "m": 8,
+      "x": 8,
+      "role": "Terminal follow branches",
+      "notes": {
+        "02E7B9": "Continue copying position.",
+        "02E7C1": "Continue copying flags.",
+        "02E7C3": "Read parent +$34 with 16-bit X.",
+        "02E7C6": "SEP restores register widths without changing Z or N.",
+        "02E7C8": "Zero branches to submit only.",
+        "02E7CA": "High bit set requests retirement.",
+        "02E7CC": "Values 1 through 127 leave the slot alive without submission or animation advancement."
+      }
+    },
+    {
+      "at": "02E7CD",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Effect retirement",
+      "notes": {
+        "02E7CD": "Clear the three slot words with $02:D928."
+      }
+    },
+    {
+      "at": "02E7D1",
+      "count": 6,
+      "m": 8,
+      "x": 16,
+      "role": "Integer coordinate synchronization",
+      "notes": {
+        "02E7D1": "Widen both register groups.",
+        "02E7D6": "Copy integer X without the fraction.",
+        "02E7DB": "Copy integer Y without the fraction."
+      }
+    },
+    {
+      "at": "02D636",
+      "count": 18,
+      "m": 8,
+      "x": 8,
+      "role": "Shared camera test on submission",
+      "notes": {
+        "02D63B": "Subtract camera left.",
+        "02D645": "Accept relative X in [-32,288).",
+        "02D64A": "Subtract camera top.",
+        "02D654": "Accept relative Y in [-32,256).",
+        "02D658": "Clear +$0E outside either range."
+      }
+    },
+    {
+      "at": "02D65B",
+      "count": 8,
+      "m": 8,
+      "x": 8,
+      "role": "Mark and dispatch in-range submission",
+      "notes": {
+        "02D65F": "Write $81 before index dispatch.",
+        "02D663": "The effect initializes +$12 to 8.",
+        "02D669": "Indirect jump through bank $02."
+      }
+    },
+    {
+      "at": "02D928",
+      "count": 6,
+      "m": 8,
+      "x": 8,
+      "role": "Release local slot",
+      "notes": {
+        "02D92A": "Clear occupancy and state together.",
+        "02D92E": "Clear submission and flags at +$0E..0F."
+      }
+    },
+    {
+      "at": "02D859",
+      "count": 13,
+      "m": 8,
+      "x": 16,
+      "role": "First-free effect allocation",
+      "notes": {
+        "02D85B": "Start at $1818 with 16-bit A and X.",
+        "02D861": "A zero word, including mode, means free.",
+        "02D865": "Step by $20.",
+        "02D869": "Exclusive limit $1D18.",
+        "02D870": "Full pool returns A = 1, Z clear."
+      }
+    },
+    {
+      "at": "02D8C1",
+      "count": 2,
+      "m": 16,
+      "x": 16,
+      "role": "Allocator success",
+      "notes": {
+        "02D8C1": "Set Z, return with A 8-bit and X 16-bit pointing to the free slot."
+      }
+    },
+    {
+      "at": "39A242",
+      "count": 2,
+      "m": 8,
+      "x": 16,
+      "role": "Hornet allocation failure",
+      "notes": {
+        "39A242": "Return with 8-bit A and X. No child fields written."
+      }
+    },
+    {
+      "at": "39A245",
+      "count": 17,
+      "m": 8,
+      "x": 8,
+      "role": "Hornet wing request",
+      "notes": {
+        "39A247": "Use the forty-slot effect allocator.",
+        "39A24B": "Failure returns immediately.",
+        "39A24D": "Claim the chosen slot.",
+        "39A252": "Assign $1D in this pool.",
+        "39A255": "Clear initial mode and secondary byte.",
+        "39A25D": "Copy parent +$18.",
+        "39A262": "Copy parent flags.",
+        "39A268": "Store the 16-bit direct page at child +$1E. No child coordinates or reverse pointer are written here.",
+        "39A26B": "Return with A 8-bit, X still 16-bit on success."
+      }
+    },
+    {
+      "at": "018156",
+      "count": 22,
+      "m": 8,
+      "x": 8,
+      "role": "Second constructor with reciprocal link",
+      "notes": {
+        "01815A": "Request the same pool.",
+        "01815E": "No local failure test precedes the claim.",
+        "018163": "Same local ID $1D.",
+        "018168": "Mask parent flags by $31.",
+        "01816D": "Clear three state bytes.",
+        "01817A": "Seed X at allocation.",
+        "01817F": "Seed Y at allocation.",
+        "018183": "Write parent D to child +$1E.",
+        "018188": "Store the child address in parent +$1E."
+      }
+    },
+    {
+      "at": "80DD20",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "Body dispatch in the separate type 3 pool",
+      "notes": {
+        "80DD24": "Word $80:FAD5 selects the $53 veneer."
+      }
+    },
+    {
+      "at": "80FCA6",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Blast Hornet veneer",
+      "notes": {
+        "80FCA6": "Enter the owner handler in bank $39."
+      }
+    },
+    {
+      "at": "399BA9",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Owner mode dispatch",
+      "notes": {
+        "399BA9": "Force 8-bit registers.",
+        "399BAD": "Mode 4 runs the defeat sequence."
+      }
+    },
+    {
+      "at": "399CE9",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "Owner requests its wing child",
+      "notes": {
+        "399CE9": "Face the player before camera-relative placement.",
+        "399CF1": "Single attempt. On success, the callee leaves X 16-bit."
+      }
+    },
+    {
+      "at": "399CF4",
+      "count": 26,
+      "m": 8,
+      "x": 16,
+      "role": "Owner placement after the request",
+      "notes": {
+        "399CF4": "Shown for successful allocation. X remains 8-bit on failure and no instruction here depends on index width.",
+        "399CFC": "Camera left plus 208.",
+        "399D05": "Camera top minus 32.",
+        "399D14": "Publish body direct page.",
+        "399D1B": "Either outcome starts the 60-count delay.",
+        "399D2C": "Set owner selector 4."
+      }
+    },
+    {
+      "at": "399DD1",
+      "count": 10,
+      "m": 8,
+      "x": 8,
+      "role": "Clear the parent's terminal marker as combat begins",
+      "notes": {
+        "399DD3": "Owner mode 2.",
+        "399DDF": "Clear +$34 used by the wing child later."
+      }
+    },
+    {
+      "at": "399E4D",
+      "count": 16,
+      "m": 8,
+      "x": 8,
+      "role": "Publish the defeat mode observed by the wing child",
+      "notes": {
+        "399E4F": "Owner enters mode 4.",
+        "399E55": "Reset defeat step.",
+        "399E61": "Publish mode in $1F54. This is what the wing tests.",
+        "399E6B": "Publish the other two state bytes."
+      }
+    },
+    {
+      "at": "39A0D7",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Owner defeat step",
+      "notes": {
+        "39A0D7": "Step +$3A indexes three words."
+      }
+    },
+    {
+      "at": "39A0E2",
+      "count": 20,
+      "m": 8,
+      "x": 8,
+      "role": "Initialize defeat motion",
+      "notes": {
+        "39A0EB": "Reset floor latch.",
+        "39A0F1": "Next update checks the floor.",
+        "39A0F9": "Delay 30.",
+        "39A0FB": "Lock player.",
+        "39A109": "Return to 8-bit A for submission."
+      }
+    },
+    {
+      "at": "39A110",
+      "count": 14,
+      "m": 8,
+      "x": 8,
+      "role": "Wait for the floor and count down",
+      "notes": {
+        "39A120": "Without floor flag bit 2 keep moving.",
+        "39A122": "Latch contact.",
+        "39A12C": "Zero on entry to the countdown advances to shared effects.",
+        "39A12E": "First decrement occurs on the contact update."
+      }
+    },
+    {
+      "at": "39A132",
+      "count": 6,
+      "m": 8,
+      "x": 8,
+      "role": "Shared defeat service and marker check",
+      "notes": {
+        "39A136": "Call the shared defeat controller on the owner's direct page.",
+        "39A13A": "Negative +$34 exits the wait. The linked effect also uses this byte."
+      }
+    },
+    {
+      "at": "39A13F",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Schedule owner exit",
+      "notes": {
+        "39A13F": "Set defeat step 4 before falling through to exit."
+      }
+    },
+    {
+      "at": "3FE1C9",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "Shared defeat dispatch",
+      "notes": {
+        "3FE1CB": "Write $7F to $1F4F.",
+        "3FE1D0": "Index the defeat family by +$02."
+      }
+    },
+    {
+      "at": "3FE23B",
+      "count": 6,
+      "m": 8,
+      "x": 8,
+      "role": "Write a positive marker",
+      "notes": {
+        "3FE23D": "Marker 1 suppresses terminal wing submission if that slot is updating.",
+        "3FE241": "Advance the shared substep."
+      }
+    },
+    {
+      "at": "3FE268",
+      "count": 17,
+      "m": 8,
+      "x": 8,
+      "role": "Set the terminal marker",
+      "notes": {
+        "3FE26A": "Return until +$35 reaches zero.",
+        "3FE271": "Skip some global resets if player health bits are zero.",
+        "3FE28B": "Write $FF to owner +$34. The child sees N set on its next terminal update."
+      }
+    },
+    {
+      "at": "3FE28E",
+      "count": 16,
+      "m": 8,
+      "x": 8,
+      "role": "Shared restricted-scan request",
+      "notes": {
+        "3FE29C": "$1F29 = $7F selects the restricted effect scan.",
+        "3FE2AD": "Write $80 to this owner's status, not the wing status."
+      }
+    },
+    {
+      "at": "3FE2BA",
+      "count": 9,
+      "m": 8,
+      "x": 8,
+      "role": "Restore ordinary scans",
+      "notes": {
+        "3FE2C6": "Clear $1F29, allowing positive-status children to update again.",
+        "3FE2D1": "Set the owner status to 1."
+      }
+    },
+    {
+      "at": "80C0C7",
+      "count": 39,
+      "m": 8,
+      "x": 8,
+      "role": "Alternate owner initialization",
+      "notes": {
+        "80C0D1": "Use $1F18 in the owner setup.",
+        "80C0EE": "Owner X = 128.",
+        "80C0F3": "Owner Y = 112.",
+        "80C11C": "Initialize +$35."
+      }
+    },
+    {
+      "at": "80C122",
+      "count": 6,
+      "m": 8,
+      "x": 8,
+      "role": "Alternate request gate",
+      "notes": {
+        "80C127": "Only value zero selects the reciprocal constructor.",
+        "80C12C": "Request the effect with this separate owner."
+      }
+    }
+  ],
+  "fields": [
+    {
+      "base": "Effect slot direct page",
+      "offset": "+$00",
+      "size": 1,
+      "meaning": "Nonzero is occupied. Both constructors increment the free byte to 1, so the restricted scan initially treats the slot as positive.",
+      "refs": [
+        "39A24D",
+        "01815E",
+        "80DB0F",
+        "80DB34"
+      ]
+    },
+    {
+      "base": "Effect slot direct page",
+      "offset": "+$01",
+      "size": 1,
+      "meaning": "Even mode 0, 2 or 4. Also the high byte of the free-word test.",
+      "refs": [
+        "39A255",
+        "02E76F",
+        "02E784",
+        "02E7A1",
+        "02D85E"
+      ]
+    },
+    {
+      "base": "Effect slot direct page",
+      "offset": "+$05",
+      "size": 2,
+      "meaning": "Integer X read from the parent every normal or terminal follow update.",
+      "refs": [
+        "02E7D3",
+        "02E7D6"
+      ]
+    },
+    {
+      "base": "Effect slot direct page",
+      "offset": "+$08",
+      "size": 2,
+      "meaning": "Integer Y read from the parent every follow update.",
+      "refs": [
+        "02E7D8",
+        "02E7DB"
+      ]
+    },
+    {
+      "base": "Effect slot direct page",
+      "offset": "+$0A",
+      "size": 1,
+      "meaning": "Pool-local effect selector $1D. Doubling indexes word $80:F561.",
+      "refs": [
+        "39A252",
+        "018163",
+        "80DB17",
+        "80DB3E"
+      ]
+    },
+    {
+      "base": "Effect slot direct page",
+      "offset": "+$0E",
+      "size": 1,
+      "meaning": "Bit 7 marks eligibility for restricted resubmission. Active dispatch clears the bit before the effect runs.",
+      "refs": [
+        "80DB15",
+        "80DB3C",
+        "80DB47",
+        "02D65F"
+      ]
+    },
+    {
+      "base": "Effect slot direct page",
+      "offset": "+$11",
+      "size": 1,
+      "meaning": "Parent flags copied without masking in both follow states.",
+      "refs": [
+        "39A262",
+        "02E796",
+        "02E7C1"
+      ]
+    },
+    {
+      "base": "Effect slot direct page",
+      "offset": "+$12",
+      "size": 1,
+      "meaning": "Even submission index 8 used by $02:D669.",
+      "refs": [
+        "02E77C",
+        "02D663"
+      ]
+    },
+    {
+      "base": "Effect slot direct page",
+      "offset": "+$16",
+      "size": 1,
+      "meaning": "Assembly ID $52. Initial selector 2 changes to 3 at the global phase transition.",
+      "refs": [
+        "02E780",
+        "02E786",
+        "02E7A5"
+      ]
+    },
+    {
+      "base": "Effect slot direct page",
+      "offset": "+$18",
+      "size": 1,
+      "meaning": "Inherited byte copied by the Hornet constructor. No local branch on this byte.",
+      "refs": [
+        "39A25B",
+        "39A25D"
+      ]
+    },
+    {
+      "base": "Effect slot direct page",
+      "offset": "+$1E",
+      "size": 2,
+      "meaning": "Low-memory parent address from TDC. Both follow handlers read this word as a 16-bit X index.",
+      "refs": [
+        "39A268",
+        "018183",
+        "02E78C",
+        "02E7B7"
+      ]
+    },
+    {
+      "base": "Linked parent",
+      "offset": "+$34",
+      "size": 1,
+      "meaning": "Mode 4 reads this byte only after synchronizing the slot. Zero submits, positive suppresses submission and negative retires.",
+      "refs": [
+        "02E7C3",
+        "02E7C8",
+        "02E7CA"
+      ]
+    },
+    {
+      "base": "Shared low RAM",
+      "offset": "+$1F29",
+      "size": 1,
+      "meaning": "Scan gate. The restricted scan skips logic for positively occupied children, so a changed marker need not be observed immediately.",
+      "refs": [
+        "80DA16",
+        "3FE29C",
+        "3FE2C6"
+      ]
+    },
+    {
+      "base": "Shared low RAM",
+      "offset": "+$1F54",
+      "size": 1,
+      "meaning": "Published mode byte. The effect enters terminal mode only on the exact value 4.",
+      "refs": [
+        "399E61",
+        "02E79A"
+      ]
+    },
+    {
+      "base": "Hornet owner",
+      "offset": "+$34",
+      "size": 1,
+      "meaning": "Marker cleared at combat start, set to 1 during effects and $FF upon final countdown completion.",
+      "refs": [
+        "399DDF",
+        "3FE23D",
+        "3FE28B",
+        "39A13A"
+      ]
+    },
+    {
+      "base": "Alternate owner",
+      "offset": "+$1E",
+      "size": 2,
+      "meaning": "Reciprocal pointer to the effect. The body constructor at $39:A245 does not install this reverse link.",
+      "refs": [
+        "018188"
+      ]
+    }
+  ],
+  "pointers": [
+    {
+      "at": "80F561",
+      "width": 2,
+      "bank": "80",
+      "target": "80F63B",
+      "use": "80DB1B",
+      "meaning": "Local ID $1D times two selects this veneer. The dispatch reads a 16-bit address in bank $80."
+    },
+    {
+      "at": "80F561",
+      "width": 2,
+      "bank": "80",
+      "target": "80F63B",
+      "use": "80DB42",
+      "meaning": "Local ID $1D times two selects this veneer. The dispatch reads a 16-bit address in bank $80."
+    },
+    {
+      "at": "80F63C",
+      "width": 3,
+      "bank": "02",
+      "target": "02E76F",
+      "use": "80F63B",
+      "meaning": "24-bit entry of the slot controller."
+    },
+    {
+      "at": "80DA1C",
+      "width": 2,
+      "bank": "80",
+      "target": "80DB2C",
+      "use": "80DA1B",
+      "meaning": "Restricted pool scan."
+    },
+    {
+      "at": "80DA21",
+      "width": 2,
+      "bank": "80",
+      "target": "80DB07",
+      "use": "80DA20",
+      "meaning": "Normal pool scan."
+    },
+    {
+      "at": "02E774",
+      "width": 2,
+      "bank": "02",
+      "target": "02E77A",
+      "use": "02E771",
+      "meaning": "Byte offset $00 in the program-bank table at $E774. Initialize."
+    },
+    {
+      "at": "02E776",
+      "width": 2,
+      "bank": "02",
+      "target": "02E78A",
+      "use": "02E771",
+      "meaning": "Byte offset $02 in the program-bank table at $E774. Follow and advance."
+    },
+    {
+      "at": "02E778",
+      "width": 2,
+      "bank": "02",
+      "target": "02E7B5",
+      "use": "02E771",
+      "meaning": "Byte offset $04 in the program-bank table at $E774. Follow in terminal mode."
+    },
+    {
+      "at": "02E78F",
+      "width": 2,
+      "bank": "02",
+      "target": "02E7D1",
+      "use": "02E78E",
+      "meaning": "Copy parent coordinates."
+    },
+    {
+      "at": "02E7BA",
+      "width": 2,
+      "bank": "02",
+      "target": "02E7D1",
+      "use": "02E7B9",
+      "meaning": "Copy parent coordinates."
+    },
+    {
+      "at": "02E787",
+      "width": 3,
+      "bank": "04",
+      "target": "04B967",
+      "use": "02E786",
+      "meaning": "Select initial script."
+    },
+    {
+      "at": "02E7A6",
+      "width": 3,
+      "bank": "04",
+      "target": "04B967",
+      "use": "02E7A5",
+      "meaning": "Select terminal script."
+    },
+    {
+      "at": "02E7AA",
+      "width": 3,
+      "bank": "02",
+      "target": "02D636",
+      "use": "02E7A9",
+      "meaning": "Submit only."
+    },
+    {
+      "at": "02E7AE",
+      "width": 3,
+      "bank": "02",
+      "target": "02D636",
+      "use": "02E7AD",
+      "meaning": "Ordinary submission."
+    },
+    {
+      "at": "02E7B2",
+      "width": 3,
+      "bank": "04",
+      "target": "04B94A",
+      "use": "02E7B1",
+      "meaning": "Ordinary advancement."
+    },
+    {
+      "at": "02E7CE",
+      "width": 3,
+      "bank": "02",
+      "target": "02D928",
+      "use": "02E7CD",
+      "meaning": "Retire effect."
+    },
+    {
+      "at": "39A248",
+      "width": 3,
+      "bank": "02",
+      "target": "02D859",
+      "use": "39A247",
+      "meaning": "Checked allocation from the body."
+    },
+    {
+      "at": "01815B",
+      "width": 3,
+      "bank": "02",
+      "target": "02D859",
+      "use": "01815A",
+      "meaning": "Allocation in the reciprocal-link constructor."
+    },
+    {
+      "at": "80FAD5",
+      "width": 2,
+      "bank": "80",
+      "target": "80FCA6",
+      "use": "80DD24",
+      "meaning": "Body ID $53, distinct from local effect ID $1D."
+    },
+    {
+      "at": "80FCA7",
+      "width": 3,
+      "bank": "39",
+      "target": "399BA9",
+      "use": "80FCA6",
+      "meaning": "Blast Hornet owner."
+    },
+    {
+      "at": "399BB0",
+      "width": 2,
+      "bank": "39",
+      "target": "399C74",
+      "use": "399BAD",
+      "meaning": "Byte offset $00 in the program-bank table at $9BB0. Entrance."
+    },
+    {
+      "at": "399BB2",
+      "width": 2,
+      "bank": "39",
+      "target": "399DF6",
+      "use": "399BAD",
+      "meaning": "Byte offset $02 in the program-bank table at $9BB0. Ordinary combat."
+    },
+    {
+      "at": "399BB4",
+      "width": 2,
+      "bank": "39",
+      "target": "39A0D7",
+      "use": "399BAD",
+      "meaning": "Byte offset $04 in the program-bank table at $9BB0. Defeat."
+    },
+    {
+      "at": "399CF2",
+      "width": 2,
+      "bank": "39",
+      "target": "39A245",
+      "use": "399CF1",
+      "meaning": "Request the linked effect."
+    },
+    {
+      "at": "39A0DC",
+      "width": 2,
+      "bank": "39",
+      "target": "39A0E2",
+      "use": "39A0D9",
+      "meaning": "Byte offset $00 in the program-bank table at $A0DC. Initialize the fall."
+    },
+    {
+      "at": "39A0DE",
+      "width": 2,
+      "bank": "39",
+      "target": "39A110",
+      "use": "39A0D9",
+      "meaning": "Byte offset $02 in the program-bank table at $A0DC. Fall and wait for effects."
+    },
+    {
+      "at": "39A0E0",
+      "width": 2,
+      "bank": "39",
+      "target": "39A143",
+      "use": "39A0D9",
+      "meaning": "Byte offset $04 in the program-bank table at $A0DC. Exit."
+    },
+    {
+      "at": "39A137",
+      "width": 3,
+      "bank": "3F",
+      "target": "3FE1C9",
+      "use": "39A136",
+      "meaning": "Shared defeat processing."
+    },
+    {
+      "at": "3FE1D3",
+      "width": 2,
+      "bank": "3F",
+      "target": "3FE1D9",
+      "use": "3FE1D0",
+      "meaning": "Byte offset $00 in the program-bank table at $E1D3. First sequence."
+    },
+    {
+      "at": "3FE1D5",
+      "width": 2,
+      "bank": "3F",
+      "target": "3FE209",
+      "use": "3FE1D0",
+      "meaning": "Byte offset $02 in the program-bank table at $E1D3. Intermediate sequence."
+    },
+    {
+      "at": "3FE1D7",
+      "width": 2,
+      "bank": "3F",
+      "target": "3FE268",
+      "use": "3FE1D0",
+      "meaning": "Byte offset $04 in the program-bank table at $E1D3. Final countdown."
+    },
+    {
+      "at": "80C12D",
+      "width": 3,
+      "bank": "01",
+      "target": "018156",
+      "use": "80C12C",
+      "meaning": "Alternate owner requests linked effect."
+    }
+  ],
+  "gaps": [
+    "Zero family 1 placements does not exclude runtime creation. The ID is local to $F527. The same constant written at $01:C159, $05:92D3 or $08:9C79 follows allocation from different pools. Hornet's $21 projectiles use child +$38 rather than this effect's +$1E.",
+    "Of the two constructors, only the body path checks allocation failure. $01:815A proceeds directly to initialization. No observed runtime evidence establishes entry to the latter path under pool exhaustion or whether its caller guarantees capacity.",
+    "Static analysis only. The copied link has no local occupancy or parent identity guard. No actual update ordering across all game modes, reuse of a freed parent, or rendered results were measured.",
+    "Family 3 $53/00 has default placements in $01 (index 123, 8096,2208) and $0C (index 83, 3968,1152). Module.cs excludes stage 12 in the standard factory. The $80:C12C caller instead initializes a separate owner at (128,112) and tests $1F18 for zero. Its exact scene and visibility were not established.",
+    "BlastHornetControl.Loading emits SpawnEntryEffect once based on EffectSlotFree. BlastHornet.cs supplies Engine.Entities.Count < Consts.MAX_ENTITIES, then tracks wings with a local Boolean and age, suppressing drawing by phase and current body pose. Exhaustion of the native forty-slot pool and restricted-update persistence are distinct conditions to replay. The separate native child does not consult body pose before dispatch."
+  ]
+}

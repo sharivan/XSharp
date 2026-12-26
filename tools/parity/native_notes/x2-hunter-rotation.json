@@ -1,0 +1,633 @@
+{
+  "game": "X2",
+  "id": "x2-hunter-rotation",
+  "title": "Stage selection, X-Hunter rotation and room admission",
+  "summary": "The map controller uses D=$1E58. It counts bit 6 in eight weapon records, waits for three indicator handshakes and normalizes the three hunter bytes. Entries rotate on the selection screen in reverse slot order. A fresh assignment at exactly two acquired weapons uses the values 8, 3, 6 as search seeds. It advances before accepting a stage. A door later searches in ascending slot order. A negative first match blocks admission even when a later match has its high bit clear.",
+  "sources": [
+    "XSharpShared/Engine/Menus/NativeStageExitRules.cs",
+    "XSharp/Engine/Games/GameManager.cs",
+    "tools/parity/native_notes/x2-stage-select.json",
+    "tools/parity/native_notes/x2-fortress-boss.json"
+  ],
+  "gaps": [
+    "The listing covers allocation and the subsequent admission test. It does not time the transfer to the fight, prove every visual state of the stage-select indicators or establish which externally supplied progress combinations are reachable.",
+    "The stage search loops rely on a consistent count and on distinct occupied stages. No bound is inferred for deliberately inconsistent records. The native code skips recovered entries only after the pre-pass normalizes them."
+  ],
+  "blocks": [
+    {
+      "at": "008038",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Select the data bank used by the indexed stage lookup.",
+      "notes": {
+        "008038": "Read absolute tables in bank 06. The long call changes the program bank independently.",
+        "00803B": "Load DBR from the saved byte."
+      }
+    },
+    {
+      "at": "00BC69",
+      "count": 6,
+      "m": 8,
+      "x": 8,
+      "role": "Enter the map controller with byte-wide registers.",
+      "notes": {
+        "00BC69": "Save the previous direct page.",
+        "00BC6A": "The controller record starts at $1E58.",
+        "00BC70": "Index seven near words by the even phase at +01.",
+        "00BC73": "Restore the caller direct page."
+      }
+    },
+    {
+      "at": "00BD20",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "Count acquired weapons while initializing the selector.",
+      "notes": {
+        "00BD20": "Restore the previous cursor index.",
+        "00BD25": "The helper writes +2C and returns the comparison with eight.",
+        "00BD29": "Skip the usual branch when all weapons are available."
+      }
+    },
+    {
+      "at": "00BD3D",
+      "count": 17,
+      "m": 8,
+      "x": 8,
+      "role": "Reset assignment scratch and prepare the three outgoing markers.",
+      "notes": {
+        "00BD41": "Zero +2E. The two-weapon initialization path will replace it with six.",
+        "00BD4B": "Normalize transition bits and tag hunters whose current stage is cleared.",
+        "00BD51": "Run the helper for values $80, $81 and $82.",
+        "00BD5B": "Enter phase two."
+      }
+    },
+    {
+      "at": "00BE25",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Process map phase six.",
+      "notes": {
+        "00BE25": "Update the marker controller before selecting the next handshake.",
+        "00BE2B": "Index by +02. This jump keeps the outer return address."
+      }
+    },
+    {
+      "at": "00BEB9",
+      "count": 9,
+      "m": 8,
+      "x": 8,
+      "role": "Initialize the marker pass.",
+      "notes": {
+        "00BEB9": "Begin at slot zero.",
+        "00BEBD": "Clear the flags at $1F54 through $1F56.",
+        "00BEC8": "Select request mode."
+      }
+    },
+    {
+      "at": "00BE34",
+      "count": 6,
+      "m": 8,
+      "x": 8,
+      "role": "Request one marker transition.",
+      "notes": {
+        "00BE34": "Use the marker number at +27.",
+        "00BE38": "Write one to the per-slot handshake flag.",
+        "00BE3D": "Wait for acknowledgement in mode four."
+      }
+    },
+    {
+      "at": "00BE40",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "Poll acknowledgement.",
+      "notes": {
+        "00BE42": "A nonzero flag stalls advancement for this slot.",
+        "00BE45": "Advance only once the flag clears."
+      }
+    },
+    {
+      "at": "00BE48",
+      "count": 7,
+      "m": 8,
+      "x": 8,
+      "role": "Repeat for a total of three slots.",
+      "notes": {
+        "00BE4B": "The first out-of-range index is three.",
+        "00BE4D": "After the third acknowledgement normalize all three statuses."
+      }
+    },
+    {
+      "at": "00BE54",
+      "count": 5,
+      "m": 8,
+      "x": 8,
+      "role": "Remove temporary upper bits from unresolved hunters.",
+      "notes": {
+        "00BE56": "Visit index two first.",
+        "00BE59": "Bit seven denotes a recovered part.",
+        "00BE5B": "Otherwise preserve only the four-bit stage number."
+      }
+    },
+    {
+      "at": "00BE5F",
+      "count": 10,
+      "m": 8,
+      "x": 8,
+      "role": "Recovered records lose the old stage before rotation.",
+      "notes": {
+        "00BE5F": "Canonical recovered value has stage zero.",
+        "00BE61": "All paths store here.",
+        "00BE67": "Update the three placements once per completed pass.",
+        "00BE6D": "Phase eight starts with both subordinate states zero."
+      }
+    },
+    {
+      "at": "2AABA2",
+      "count": 12,
+      "m": 8,
+      "x": 8,
+      "role": "Count acquired weapons, independently of ammunition.",
+      "notes": {
+        "2AABA2": "Set M and X to eight bits.",
+        "2AABA6": "Eight records indexed by offsets $0E down to zero.",
+        "2AABA8": "BIT copies bit six of the low byte into V.",
+        "2AABAB": "Without bit six, skip the increment.",
+        "2AABB2": "Cache the count in the map record.",
+        "2AABB4": "Return Z set for a complete set."
+      }
+    },
+    {
+      "at": "2AABB7",
+      "count": 25,
+      "m": 8,
+      "x": 8,
+      "role": "Clean transient flags and tag hunters assigned to cleared stages.",
+      "notes": {
+        "2AABBE": "Clear bits four and five. Preserve bit six at this step.",
+        "2AABC8": "Save the hunter index because X will index weapon flags.",
+        "2AABCD": "Zero entries have no assignment.",
+        "2AABCF": "Negative values skip tagging.",
+        "2AABD1": "Subtract one from the stored byte before indexing.",
+        "2AABD3": "Load the weapon offset from $06:9977 plus Y.",
+        "2AABD9": "Skip an uncleared stage.",
+        "2AABE0": "Set bit six in the previous position for the marker pass."
+      }
+    },
+    {
+      "at": "2AABEB",
+      "count": 13,
+      "m": 8,
+      "x": 8,
+      "role": "Compute the remaining stage count and the admission threshold.",
+      "notes": {
+        "2AABEB": "Subtract the acquisition count from eight.",
+        "2AABF0": "Scratch +31 tracks remaining slots.",
+        "2AABF6": "Three or more skips the initial assignment.",
+        "2AABFA": "Exactly two needs a check for pre-existing placements.",
+        "2AABFC": "Below two the routine zeros all three records."
+      }
+    },
+    {
+      "at": "2AAC06",
+      "count": 12,
+      "m": 8,
+      "x": 8,
+      "role": "Seed the first placement only if all three records are zero.",
+      "notes": {
+        "2AAC0F": "A previous assignment or recovered part takes the ordinary path.",
+        "2AAC13": "Index zero gets seed eight.",
+        "2AAC18": "Index one gets seed three.",
+        "2AAC1D": "Index two gets seed six.",
+        "2AAC20": "A nonzero scratch byte bypasses the current-stage rejection for all three searches.",
+        "2AAC22": "Jump directly to the first forward search."
+      }
+    },
+    {
+      "at": "2AAC24",
+      "count": 13,
+      "m": 8,
+      "x": 8,
+      "role": "Test the previous assignment of index two.",
+      "notes": {
+        "2AAC27": "Zero and recovered slots skip the search without consuming capacity.",
+        "2AAC2D": "Translate one-based stage to a byte offset into the weapon pairs.",
+        "2AAC33": "Clearing the occupied stage removes this hunter.",
+        "2AAC39": "All eight weapons also removes it.",
+        "2AAC3B": "Store the inactive value."
+      }
+    },
+    {
+      "at": "2AAC40",
+      "count": 14,
+      "m": 8,
+      "x": 8,
+      "role": "Choose the next available stage for index two.",
+      "notes": {
+        "2AAC44": "When seven weapons have been acquired the remaining occupied stage is kept in place.",
+        "2AAC49": "Current stage modulo eight indexes the following candidate.",
+        "2AAC4C": "Y is zero-based for the lookup.",
+        "2AAC4F": "Convert the candidate to a stage number before testing its slot.",
+        "2AAC53": "Use the first candidate whose bit six is clear.",
+        "2AAC56": "Wrap after stage eight."
+      }
+    },
+    {
+      "at": "2AAC5B",
+      "count": 16,
+      "m": 8,
+      "x": 8,
+      "role": "Account for index two and reject invalid assignments of index one.",
+      "notes": {
+        "2AAC5B": "Commit the one-based candidate.",
+        "2AAC5E": "The seven-weapon shortcut also consumes one position.",
+        "2AAC62": "First allocation bypasses rejection.",
+        "2AAC67": "Skip inactive or recovered entries.",
+        "2AAC73": "Cleared stages remove the previous assignment.",
+        "2AAC77": "Require positive remaining capacity.",
+        "2AAC7B": "Retire a rejected slot."
+      }
+    },
+    {
+      "at": "2AAC80",
+      "count": 16,
+      "m": 8,
+      "x": 8,
+      "role": "Search for index one while excluding index two.",
+      "notes": {
+        "2AAC83": "Remember only the new stage nibble of index two.",
+        "2AAC8D": "Translate the next candidate.",
+        "2AAC94": "Skip a cleared stage.",
+        "2AAC96": "Also skip the stage already used by index two.",
+        "2AAC9B": "Continue cyclically if either exclusion applies."
+      }
+    },
+    {
+      "at": "2AACA0",
+      "count": 17,
+      "m": 8,
+      "x": 8,
+      "role": "Consume capacity for index one and check the final hunter.",
+      "notes": {
+        "2AACA0": "Commit index one and decrement the remaining room count.",
+        "2AACA7": "First allocation skips the current-stage test.",
+        "2AACAC": "Inactive and recovered slots leave immediately.",
+        "2AACB8": "Drop a hunter whose stage has been cleared.",
+        "2AACBE": "Only positive capacity proceeds to search.",
+        "2AACC0": "Clear the stage on rejection."
+      }
+    },
+    {
+      "at": "2AACC5",
+      "count": 21,
+      "m": 8,
+      "x": 8,
+      "role": "Reserve both occupied stages while rotating index zero.",
+      "notes": {
+        "2AACC5": "Save the stage of index two.",
+        "2AACCC": "Save the stage of index one.",
+        "2AACD9": "The same byte table selects the weapon flag to test.",
+        "2AACE0": "Reject cleared candidates.",
+        "2AACE2": "Reject the stage of index two.",
+        "2AACE6": "Reject the stage of index one.",
+        "2AACEB": "Wrap to the next stage."
+      }
+    },
+    {
+      "at": "2AACF0",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Finish the phase-six helper.",
+      "notes": {
+        "2AACF0": "Write index zero and consume its place.",
+        "2AACF5": "Return to $00:BE6B."
+      }
+    },
+    {
+      "at": "04BE69",
+      "count": 18,
+      "m": 8,
+      "x": 8,
+      "role": "Resolve the first stage match for an encounter or door.",
+      "notes": {
+        "04BE69": "Start at index zero, the last record to rotate.",
+        "04BE6E": "Compare only the low nibble with the current stage.",
+        "04BE73": "Stop on the first match even if that record has its recovered bit set.",
+        "04BE7E": "Index one precedes index two.",
+        "04BE8B": "Return a negative sentinel for no match.",
+        "04BE8D": "Transfer Y to A and set the sign for BPL in the caller."
+      }
+    },
+    {
+      "at": "01DF77",
+      "count": 8,
+      "m": 8,
+      "x": 8,
+      "role": "Door admission at initialization.",
+      "notes": {
+        "01DF7B": "ID $07 keeps X=7 after TAX, so the same load then tests a separate record at $1FDD.",
+        "01DF7D": "ID $11 selects a hunter, independently of the door tile pattern.",
+        "01DF81": "A nonnegative result continues to the high-bit check.",
+        "01DF85": "Phase $0A retires the missing or rejected door."
+      }
+    },
+    {
+      "at": "01DF88",
+      "count": 12,
+      "m": 8,
+      "x": 8,
+      "role": "Accept a matching hunter only while its part is outstanding.",
+      "notes": {
+        "01DF89": "Read the complete record at the index selected above.",
+        "01DF8C": "Bit seven takes the same exit as a missing hunter. No second search occurs.",
+        "01DF90": "Select the contact phase.",
+        "01DF9C": "Index $56 and family $4C select the room panel for this path."
+      }
+    }
+  ],
+  "fields": [
+    {
+      "base": "Map controller D=$1E58",
+      "offset": "+$01",
+      "size": 1,
+      "meaning": "Even phase byte. Offset six covers the three marker requests and placement update.",
+      "refs": [
+        "00BC6E",
+        "00BE6D"
+      ]
+    },
+    {
+      "base": "Map controller D=$1E58",
+      "offset": "+$02",
+      "size": 1,
+      "meaning": "Offset zero resets. Two posts a request and four waits.",
+      "refs": [
+        "00BE29",
+        "00BE3D",
+        "00BE51"
+      ]
+    },
+    {
+      "base": "Map controller D=$1E58",
+      "offset": "+$27",
+      "size": 1,
+      "meaning": "Next marker number from zero through two. Three finishes the pass.",
+      "refs": [
+        "00BEB9",
+        "00BE34",
+        "00BE49"
+      ]
+    },
+    {
+      "base": "Map controller D=$1E58",
+      "offset": "+$2C",
+      "size": 1,
+      "meaning": "Count of acquired weapons, zero through eight.",
+      "refs": [
+        "2AABB2",
+        "2AABEE",
+        "2AAC40"
+      ]
+    },
+    {
+      "base": "Map controller D=$1E58",
+      "offset": "+$2E",
+      "size": 1,
+      "meaning": "Nonzero only on the fresh two-weapon placement path within the reviewed code.",
+      "refs": [
+        "00BD41",
+        "2AAC20",
+        "2AAC62",
+        "2AACA5"
+      ]
+    },
+    {
+      "base": "Map controller D=$1E58",
+      "offset": "+$2F",
+      "size": 2,
+      "meaning": "Index scratch during tagging, later two excluded stage numbers for the last search.",
+      "refs": [
+        "2AABC8",
+        "2AAC85",
+        "2AACD1",
+        "2AACE2",
+        "2AACE6"
+      ]
+    },
+    {
+      "base": "Map controller D=$1E58",
+      "offset": "+$31",
+      "size": 1,
+      "meaning": "Uncleared stages minus successful assignments so far.",
+      "refs": [
+        "2AABF0",
+        "2AAC5E",
+        "2AACA3",
+        "2AACF3"
+      ]
+    },
+    {
+      "base": "WRAM",
+      "offset": "$1F54",
+      "size": 3,
+      "meaning": "Marker flags, one byte per hunter. Each request waits for the corresponding byte to clear.",
+      "refs": [
+        "00BE38",
+        "00BE42",
+        "00BEBD"
+      ]
+    },
+    {
+      "base": "WRAM",
+      "offset": "$1FBB",
+      "size": 16,
+      "meaning": "Eight two-byte weapon records. Bit six of the first byte supplies V for BIT.",
+      "refs": [
+        "2AABA8",
+        "2AABD6",
+        "2AAC50"
+      ]
+    },
+    {
+      "base": "WRAM",
+      "offset": "$1FD6",
+      "size": 3,
+      "meaning": "Stages in the low nibbles of three hunter records. Bit seven marks a recovered part. Rotation strips the stage when recovered. The door compares the nibble first.",
+      "refs": [
+        "00BE56",
+        "00BE61",
+        "2AAC13",
+        "2AAC18",
+        "2AAC1D",
+        "04BE6B",
+        "04BE76",
+        "04BE81",
+        "01DF89"
+      ]
+    },
+    {
+      "base": "WRAM",
+      "offset": "$1FAD",
+      "size": 1,
+      "meaning": "Stage number compared against each slot.",
+      "refs": [
+        "04BE70",
+        "04BE7B",
+        "04BE86"
+      ]
+    },
+    {
+      "base": "ROM bank $06",
+      "offset": "$9977",
+      "size": 8,
+      "meaning": "Offsets 04 0A 02 0E 0C 00 08 06 in stage order. Add them to $1FBB. Equal to the eight stage offsets starting at $06:9BA3 in the exit test.",
+      "refs": [
+        "2AABD3",
+        "2AAC2D",
+        "2AAC4C",
+        "2AAC6D",
+        "2AAC8D",
+        "2AACB2",
+        "2AACD9"
+      ]
+    }
+  ],
+  "pointers": [
+    {
+      "at": "00BC8E",
+      "width": 2,
+      "bank": "00",
+      "target": "00BC9C",
+      "use": "00BC70",
+      "meaning": "Primary dispatch word for initialization."
+    },
+    {
+      "at": "00BC94",
+      "width": 2,
+      "bank": "00",
+      "target": "00BE25",
+      "use": "00BC70",
+      "meaning": "Phase six of the main selector."
+    },
+    {
+      "at": "00BC96",
+      "width": 2,
+      "bank": "00",
+      "target": "00BE74",
+      "use": "00BC70",
+      "meaning": "Phase eight after assignment."
+    },
+    {
+      "at": "00BE2E",
+      "width": 2,
+      "bank": "00",
+      "target": "00BEB9",
+      "use": "00BE2B",
+      "meaning": "Subphase zero clears the flags."
+    },
+    {
+      "at": "00BE30",
+      "width": 2,
+      "bank": "00",
+      "target": "00BE34",
+      "use": "00BE2B",
+      "meaning": "Subphase two posts the next request."
+    },
+    {
+      "at": "00BE32",
+      "width": 2,
+      "bank": "00",
+      "target": "00BE40",
+      "use": "00BE2B",
+      "meaning": "Subphase four waits for completion."
+    },
+    {
+      "at": "00BD26",
+      "width": 3,
+      "target": "2AABA2",
+      "use": "00BD25",
+      "meaning": "Long call to count acquired weapons."
+    },
+    {
+      "at": "00BD4C",
+      "width": 3,
+      "target": "2AABB7",
+      "use": "00BD4B",
+      "meaning": "Long call to tag the outgoing markers."
+    },
+    {
+      "at": "00BE68",
+      "width": 3,
+      "target": "2AABEB",
+      "use": "00BE67",
+      "meaning": "Long call to rotate stage assignments."
+    },
+    {
+      "at": "01DF7E",
+      "width": 3,
+      "target": "04BE69",
+      "use": "01DF7D",
+      "meaning": "Long call to resolve the first matching slot."
+    },
+    {
+      "at": "2AABD4",
+      "width": 2,
+      "bank": "06",
+      "target": "069977",
+      "use": "2AABD3",
+      "meaning": "Near indexed data operand. DBR selects the eight-entry weapon offset table."
+    },
+    {
+      "at": "2AAC2E",
+      "width": 2,
+      "bank": "06",
+      "target": "069977",
+      "use": "2AAC2D",
+      "meaning": "Near indexed data operand. DBR selects the eight-entry weapon offset table."
+    },
+    {
+      "at": "2AAC4D",
+      "width": 2,
+      "bank": "06",
+      "target": "069977",
+      "use": "2AAC4C",
+      "meaning": "Near indexed data operand. DBR selects the eight-entry weapon offset table."
+    },
+    {
+      "at": "2AAC6E",
+      "width": 2,
+      "bank": "06",
+      "target": "069977",
+      "use": "2AAC6D",
+      "meaning": "Near indexed data operand. DBR selects the eight-entry weapon offset table."
+    },
+    {
+      "at": "2AAC8E",
+      "width": 2,
+      "bank": "06",
+      "target": "069977",
+      "use": "2AAC8D",
+      "meaning": "Near indexed data operand. DBR selects the eight-entry weapon offset table."
+    },
+    {
+      "at": "2AACB3",
+      "width": 2,
+      "bank": "06",
+      "target": "069977",
+      "use": "2AACB2",
+      "meaning": "Near indexed data operand. DBR selects the eight-entry weapon offset table."
+    },
+    {
+      "at": "2AACDA",
+      "width": 2,
+      "bank": "06",
+      "target": "069977",
+      "use": "2AACD9",
+      "meaning": "Near indexed data operand. DBR selects the eight-entry weapon offset table."
+    }
+  ]
+}

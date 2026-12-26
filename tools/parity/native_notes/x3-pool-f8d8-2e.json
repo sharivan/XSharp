@@ -1,0 +1,1940 @@
+{
+  "id": "x3-pool-f8d8-2e",
+  "game": "X3",
+  "title": "Vile Mk-II armor bombs, ram contact and pulse companions",
+  "summary": "X3 USA SHA-1 B226F7EC59283B05C1E276E2F433893F45027CAC. The $F8D8 pool has no event family. The Vile Mk-II encounter notes associate the armor with event $63 in native stream 14 decimal. Its three constructors converge at $05:B127 on hostile $2E. Bombs consume a count only after successful reservation, so a miss can retry after the next end marker. VileMkIIControl decrements before VileMkIIShot.Fire attempts admission. Ram contact in VileMkII.cs is a direct box, while the ROM requires a free hostile slot. The ROM bomb clamp uses a low-byte signed-result test and includes carry from a full queue. Its extended area checks owner distance below 40 or visibility, whereas VileMkIIShot uses a ten-update timer. Each pulse independently attempts two small $2E companions via a separate table and stores the pulse address in each.",
+  "sources": [
+    "docs/parity/native-dispatch/x3.md",
+    "tools/parity/native_dispatch.py",
+    "docs/bosses/encounters/X3-VileMkII.md",
+    "XSharp.Bosses.X3/VileMkIIShot.cs",
+    "XSharp.Bosses.X3/VileMkII.cs",
+    "XSharp.Bosses.X3/Controllers/VileMkIIControl.cs"
+  ],
+  "blocks": [
+    {
+      "at": "808038",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Initial data bank used for absolute table loads.",
+      "notes": {
+        "808038": "Load $06 for DBR.",
+        "80803B": "The controller has no local bank change for $F348, $F350 or $F353."
+      }
+    },
+    {
+      "at": "80DC59",
+      "count": 16,
+      "m": 8,
+      "x": 8,
+      "role": "Full projectile scan and common next-record test.",
+      "notes": {
+        "80DC59": "Start at the first of eight $40-byte slots.",
+        "80DC63": "An empty byte skips the actor call.",
+        "80DC65": "Record the old coordinates before dispatch.",
+        "80DC6B": "Switch to the filtered scan if $1F26 is set.",
+        "80DC70": "Advance one direct page after REP has cleared carry.",
+        "80DC76": "Repeat while below the exclusive end $1518."
+      }
+    },
+    {
+      "at": "80DC7B",
+      "count": 9,
+      "m": 8,
+      "x": 8,
+      "role": "Alternate scan gated by the sign of +$00.",
+      "notes": {
+        "80DC81": "Use eight-bit A and indexes at each slot.",
+        "80DC87": "Positive active slots may still be queued without a controller tick.",
+        "80DC89": "A negative slot goes straight to dispatch without saving position."
+      }
+    },
+    {
+      "at": "80DC8E",
+      "count": 12,
+      "m": 8,
+      "x": 8,
+      "role": "Filtered queue path and scan-mode switch.",
+      "notes": {
+        "80DC90": "Only a negative +$0E enters the queue helper here.",
+        "80DC99": "Retest the mode through the normal continuation when clear.",
+        "80DCA4": "Limit the filtered path to the same records."
+      }
+    },
+    {
+      "at": "80DCA9",
+      "count": 12,
+      "m": 8,
+      "x": 8,
+      "role": "Snapshot positions and dispatch on the local projectile selector.",
+      "notes": {
+        "80DCAD": "Copy integer X into +$22.",
+        "80DCB1": "Copy integer Y into +$24.",
+        "80DCB7": "Clear only bit 7 of +$0E. A prior $81 leaves $01.",
+        "80DCB9": "Read this pool ID as a byte and double it.",
+        "80DCBD": "ID $2E gives X=$5C, selecting the word at $80:F934."
+      }
+    },
+    {
+      "at": "80FA1F",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Program-bank bridge for selector $2E.",
+      "notes": {
+        "80FA1F": "Enter the selected controller with D addressing this pool record.",
+        "80FA23": "Resume the pool scan via the local return."
+      }
+    },
+    {
+      "at": "02D8DE",
+      "count": 13,
+      "m": 8,
+      "x": 8,
+      "role": "Eight-slot allocator used by all three armor attacks.",
+      "notes": {
+        "02D8E3": "Probe the full activity and state word.",
+        "02D8E6": "Branch on an empty pair.",
+        "02D8EA": "Probe every $40 bytes up to $1518 exclusive.",
+        "02D8F5": "Fail with Z clear and 16-bit X. No slot is claimed."
+      }
+    },
+    {
+      "at": "02D8F8",
+      "count": 5,
+      "m": 16,
+      "x": 16,
+      "role": "Allocator success.",
+      "notes": {
+        "02D8FC": "Set default +$28 to three before initialization overrides it.",
+        "02D8FF": "Force Z set and byte accumulator, keeping the selected address in X."
+      }
+    },
+    {
+      "at": "02D933",
+      "count": 7,
+      "m": 8,
+      "x": 8,
+      "role": "Release a projectile by clearing four words.",
+      "notes": {
+        "02D935": "Empty +$00 and +$01 together.",
+        "02D937": "Reset both subordinate state bytes.",
+        "02D939": "Clear the queue and animation flags.",
+        "02D93B": "Clear the contact word. Other fields can survive release."
+      }
+    },
+    {
+      "at": "05B0E5",
+      "count": 9,
+      "m": 8,
+      "x": 8,
+      "role": "Armor pulse constructor.",
+      "notes": {
+        "05B0EB": "Skip every store if no hostile slot is available.",
+        "05B0ED": "Copy common owner metadata.",
+        "05B0F2": "Copy +$3A without decrementing.",
+        "05B0F7": "Use subtype offset four for a pulse."
+      }
+    },
+    {
+      "at": "05B0FC",
+      "count": 11,
+      "m": 8,
+      "x": 8,
+      "role": "Armor bomb constructor and shared return.",
+      "notes": {
+        "05B102": "An allocation failure leaves the owner count unchanged.",
+        "05B10A": "Consume one count only after successful construction.",
+        "05B10C": "The new value indexes the signed launch table.",
+        "05B10F": "Select bomb offset zero.",
+        "05B112": "Restore byte widths on all three exits."
+      }
+    },
+    {
+      "at": "05B115",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Ram extension allocation.",
+      "notes": {
+        "05B117": "The allocator accepts wide A but returns byte A and wide X."
+      }
+    },
+    {
+      "at": "05B11B",
+      "count": 5,
+      "m": 8,
+      "x": 16,
+      "role": "Commit ram subtype on success.",
+      "notes": {
+        "05B11B": "On exhaustion return without the extra hitbox.",
+        "05B122": "Set subtype two for an owner-following area."
+      }
+    },
+    {
+      "at": "05B127",
+      "count": 23,
+      "m": 8,
+      "x": 16,
+      "role": "Common hostile child record with owner backpointer.",
+      "notes": {
+        "05B127": "Claim the slot found with +$00..01 equal to zero.",
+        "05B12C": "Write the hostile selector $2E.",
+        "05B132": "Copy parent +$16 plus one.",
+        "05B137": "Inherit +$18.",
+        "05B143": "Store ((parent +$11 AND $F9) OR parent +$38) + 4.",
+        "05B14A": "Initialize X from owner.",
+        "05B14F": "Initialize Y from owner.",
+        "05B153": "Save the owner direct page as a word at projectile +$38."
+      }
+    },
+    {
+      "at": "05ACE2",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Armor bomb sequence dispatch.",
+      "notes": {
+        "05ACE4": "Index by the owner substate byte as an even offset."
+      }
+    },
+    {
+      "at": "05ACEF",
+      "count": 9,
+      "m": 8,
+      "x": 8,
+      "role": "Start a three-bomb sequence.",
+      "notes": {
+        "05ACF5": "Set remaining count three.",
+        "05ACF9": "Wait for a bit-six marker.",
+        "05AD00": "Select sequence one."
+      }
+    },
+    {
+      "at": "05AD05",
+      "count": 9,
+      "m": 8,
+      "x": 8,
+      "role": "Bomb marker and attempt.",
+      "notes": {
+        "05AD09": "No spawn until +$0F bit six.",
+        "05AD0D": "Move to the end-marker wait before checking capacity.",
+        "05AD0F": "Try to reserve a hostile slot.",
+        "05AD14": "The command call executes even after a failed reservation."
+      }
+    },
+    {
+      "at": "05AD19",
+      "count": 7,
+      "m": 8,
+      "x": 8,
+      "role": "Bomb animation end boundary.",
+      "notes": {
+        "05AD1B": "Wait until +$0F is negative.",
+        "05AD1F": "Only exhaust the series when the successful-spawn count reaches zero.",
+        "05AD23": "If any remain, re-arm the marker check."
+      }
+    },
+    {
+      "at": "05AD34",
+      "count": 13,
+      "m": 8,
+      "x": 8,
+      "role": "Return to the owner movement sequence.",
+      "notes": {
+        "05AD36": "Wait for the next end marker.",
+        "05AD3A": "Load a $78 delay.",
+        "05AD3E": "Restore the movement substate."
+      }
+    },
+    {
+      "at": "05AD92",
+      "count": 8,
+      "m": 8,
+      "x": 8,
+      "role": "Armor ram wind-up and extension attempt.",
+      "notes": {
+        "05AD9A": "A nonnegative marker keeps the wind-up active.",
+        "05AD9E": "Advance the attack before allocation.",
+        "05ADA0": "Try to create the extra contact area once."
+      }
+    },
+    {
+      "at": "05AE73",
+      "count": 9,
+      "m": 8,
+      "x": 8,
+      "role": "Pulse marker and phase advance.",
+      "notes": {
+        "05AE77": "Wait for bit six.",
+        "05AE79": "Try the pulse reservation.",
+        "05AE7E": "Advance to offset six even on failure."
+      }
+    },
+    {
+      "at": "05B523",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Projectile entry with byte A and index registers.",
+      "notes": {
+        "05B523": "Use +$01 unscaled. The dispatch scan sets SEP #$30.",
+        "05B525": "Six word targets precede executable code at $B534."
+      }
+    },
+    {
+      "at": "05B534",
+      "count": 5,
+      "m": 8,
+      "x": 8,
+      "role": "Primary offset six, conditional timeout.",
+      "notes": {
+        "05B536": "Negative +$33 exits immediately.",
+        "05B53A": "A nonzero post-decrement value reaches active logic. Initial zero wraps to $FF.",
+        "05B53C": "Delegate the terminal condition to a shared routine."
+      }
+    },
+    {
+      "at": "05B540",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Primary offset eight.",
+      "notes": {
+        "05B542": "Restore active offset two and run it immediately."
+      }
+    },
+    {
+      "at": "05B546",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Primary offset ten and shared continuation.",
+      "notes": {
+        "05B546": "Invoke the external response helper.",
+        "05B54A": "Rejoin the subtype update."
+      }
+    },
+    {
+      "at": "05B54D",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Primary zero dispatches initialization.",
+      "notes": {
+        "05B54F": "Subtract no base and do not double +$0B. Constructors store byte offsets 0, 2 and 4."
+      }
+    },
+    {
+      "at": "05B558",
+      "count": 31,
+      "m": 8,
+      "x": 8,
+      "role": "Bomb launch.",
+      "notes": {
+        "05B55A": "Read $06:F350 indexed by remaining count 2, 1 or 0. Signed high bytes are -5, -3 and -1 in launch order.",
+        "05B55F": "Clear the low horizontal velocity byte.",
+        "05B565": "Set both contact values to 16.",
+        "05B56C": "Use the narrow box at $06:F33A.",
+        "05B571": "Seed upward motion with $0600.",
+        "05B578": "Retain the negative X velocity unless bit six is set.",
+        "05B580": "Take the two-complement horizontal velocity.",
+        "05B586": "Subtract $0040 from the vertical velocity per movement call.",
+        "05B58A": "Queue offset four.",
+        "05B590": "Start flight at substate zero.",
+        "05B598": "Select sequence zero and return to the bridge."
+      }
+    },
+    {
+      "at": "05B59C",
+      "count": 13,
+      "m": 8,
+      "x": 8,
+      "role": "Front contact area setup.",
+      "notes": {
+        "05B5A1": "Box $06:F326 has signed offsets -36,+14 and half extents 16,14.",
+        "05B5A9": "Set both values to eight.",
+        "05B5AB": "Reset the local timer.",
+        "05B5B3": "Enable follow logic next visit."
+      }
+    },
+    {
+      "at": "05B5B6",
+      "count": 19,
+      "m": 8,
+      "x": 8,
+      "role": "Pulse initialization by variant.",
+      "notes": {
+        "05B5BA": "Set activity bit six.",
+        "05B5BE": "Store category two.",
+        "05B5C2": "Read values 10, 8, 6, 4 for indexes 0 through 3.",
+        "05B5C7": "Mirror the selected value into +$26.",
+        "05B5CE": "Read the $06:F348 word vector at twice the variant.",
+        "05B5D1": "Install the selected contact box.",
+        "05B5D7": "Enable update. +$02 is expected clear on entry."
+      }
+    },
+    {
+      "at": "05B5DA",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Active update selector.",
+      "notes": {
+        "05B5DC": "Use the same subtype offsets against the second vector."
+      }
+    },
+    {
+      "at": "05B5E5",
+      "count": 5,
+      "m": 8,
+      "x": 8,
+      "role": "Bomb cancellation.",
+      "notes": {
+        "05B5EA": "Continue normal behavior unless $1F54 equals four.",
+        "05B5EC": "Schedule release.",
+        "05B5EE": "Go directly to the terminal effect path."
+      }
+    },
+    {
+      "at": "05B5F1",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Bomb lifecycle.",
+      "notes": {
+        "05B5F3": "Select flight, transition or extended contact by +$02."
+      }
+    },
+    {
+      "at": "05B5FC",
+      "count": 20,
+      "m": 8,
+      "x": 8,
+      "role": "Bomb movement and vertical clamp.",
+      "notes": {
+        "05B5FC": "Apply acceleration and fixed point velocity.",
+        "05B600": "Call the probe before testing +$2B.",
+        "05B606": "A nonzero result emits the center effect and schedules release.",
+        "05B60E": "Out of view schedules release without that effect.",
+        "05B610": "Tick the sequence with caller flags restored.",
+        "05B617": "Add $A0 to the low camera Y byte plus incoming carry. No CLC here.",
+        "05B61B": "Use N after an eight-bit comparison. Equality still returns without clamping.",
+        "05B61D": "Write only the low integer Y byte.",
+        "05B621": "Set bit six regardless of launch direction.",
+        "05B625": "Select sequence one.",
+        "05B62B": "Begin the contact transition."
+      }
+    },
+    {
+      "at": "05B62E",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "Bomb early exit.",
+      "notes": {
+        "05B62E": "Only the probe path reaches this call.",
+        "05B634": "Both early exits store primary offset four."
+      }
+    },
+    {
+      "at": "05B637",
+      "count": 14,
+      "m": 8,
+      "x": 8,
+      "role": "Bomb contact while waiting for the end flag.",
+      "notes": {
+        "05B63D": "A missing view flag skips contact and schedules release.",
+        "05B63F": "Test contact before advancing animation.",
+        "05B649": "Stay until the sign bit is set.",
+        "05B650": "Swap to the tall box at $06:F344.",
+        "05B656": "Proceed to offset four for the owner-distance check."
+      }
+    },
+    {
+      "at": "05B659",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Transition out of view.",
+      "notes": {
+        "05B65B": "Use primary four, skipping immediate effect calls."
+      }
+    },
+    {
+      "at": "05B65E",
+      "count": 19,
+      "m": 8,
+      "x": 8,
+      "role": "Extended bomb area and distance cutoff.",
+      "notes": {
+        "05B664": "A missing view flag takes the terminal path.",
+        "05B668": "Read the owner pointer as a word without checking its selector.",
+        "05B66E": "Subtract this X from the owner X.",
+        "05B670": "Negate negative differences before comparing.",
+        "05B67B": "For ordinary room coordinates a distance below 40 ends the area. Equality still interacts.",
+        "05B67F": "Write $80 into +$2C before two shared interaction calls.",
+        "05B685": "No local countdown in this phase."
+      }
+    },
+    {
+      "at": "05B68A",
+      "count": 22,
+      "m": 8,
+      "x": 8,
+      "role": "Bomb terminal calls.",
+      "notes": {
+        "05B68C": "Schedule release on the next dispatch.",
+        "05B68E": "Attempt the center effect.",
+        "05B696": "Only substate four adds two more attempts.",
+        "05B6A5": "Set scratch Y to this Y plus 16.",
+        "05B6AB": "Use parameter pair $08,$05.",
+        "05B6AE": "Try a small record with explicit coordinates.",
+        "05B6B9": "Advance scratch Y another 16.",
+        "05B6BC": "A final independent attempt precedes RTL. The early return skips REP."
+      }
+    },
+    {
+      "at": "05B6C1",
+      "count": 21,
+      "m": 8,
+      "x": 8,
+      "role": "Ram attachment and contact response.",
+      "notes": {
+        "05B6C8": "Refresh integer X from the owner.",
+        "05B6CD": "Refresh integer Y before checking eligibility.",
+        "05B6D6": "Global value two enables contact.",
+        "05B6DA": "Four also enables it. Other values release the slot immediately.",
+        "05B6DE": "Arm +$0E with $81.",
+        "05B6E3": "If $0A43 is nonzero, clear +$0E and retain the slot.",
+        "05B6E9": "A zero result keeps the attachment.",
+        "05B6EB": "After excluding zero, a positive result releases it. A negative result falls through.",
+        "05B6ED": "Disarm for this visit."
+      }
+    },
+    {
+      "at": "05B6F0",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Immediate ram cleanup.",
+      "notes": {
+        "05B6F2": "Release this slot now without waiting for primary state four."
+      }
+    },
+    {
+      "at": "05B6F6",
+      "count": 5,
+      "m": 8,
+      "x": 8,
+      "role": "Pulse cancellation.",
+      "notes": {
+        "05B6FB": "Continue normally unless $1F54 is four.",
+        "05B6FD": "Schedule release without a bomb effect."
+      }
+    },
+    {
+      "at": "05B700",
+      "count": 8,
+      "m": 8,
+      "x": 8,
+      "role": "Pulse setup or movement followed by variant handling.",
+      "notes": {
+        "05B702": "Call using even substate +$02 and resume here.",
+        "05B709": "Normal variants two and three take the wider range path.",
+        "05B70B": "Variants zero and one test contact before refreshing +$0E.",
+        "05B70F": "Queue if in view.",
+        "05B713": "Advance the sequence."
+      }
+    },
+    {
+      "at": "05B717",
+      "count": 7,
+      "m": 8,
+      "x": 8,
+      "role": "Large-index pulse range test.",
+      "notes": {
+        "05B717": "Clear the previous flag.",
+        "05B71D": "Outside the wider bounds the flag stays clear.",
+        "05B721": "Set $81 only in range.",
+        "05B723": "Test contact without the other path queue and animation calls."
+      }
+    },
+    {
+      "at": "05B72C",
+      "count": 12,
+      "m": 8,
+      "x": 8,
+      "role": "First pulse update.",
+      "notes": {
+        "05B72E": "Switch to motion for the next visit.",
+        "05B735": "Select sequence variant plus six.",
+        "05B73C": "Attempt child zero.",
+        "05B744": "Attempt child one independently, including when the first failed."
+      }
+    },
+    {
+      "at": "05B748",
+      "count": 10,
+      "m": 8,
+      "x": 8,
+      "role": "Pulse motion and prior visibility.",
+      "notes": {
+        "05B74A": "A prior nonzero flag survives the dispatcher high-bit clear if bit zero was set.",
+        "05B74E": "Schedule release but continue movement and the caller contact path.",
+        "05B757": "Choose minus four when bit six is clear.",
+        "05B75C": "Carry plus four to the common 16-bit addition."
+      }
+    },
+    {
+      "at": "05B75E",
+      "count": 6,
+      "m": 16,
+      "x": 8,
+      "role": "Signed pulse step.",
+      "notes": {
+        "05B764": "Update integer X only. The other path enters at $B761 with +4."
+      }
+    },
+    {
+      "at": "05B769",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Primary offset four.",
+      "notes": {
+        "05B769": "Tail call the common slot release."
+      }
+    },
+    {
+      "at": "05B76D",
+      "count": 27,
+      "m": 8,
+      "x": 8,
+      "role": "Secondary pulse record constructor.",
+      "notes": {
+        "05B76F": "Use the small pool, not the hostile pool.",
+        "05B773": "Skip writes on failure.",
+        "05B77A": "The same numeric $2E has a different vector in this pool.",
+        "05B77F": "Copy direction and flags.",
+        "05B790": "Add scratch ordinal to twice the pulse variant.",
+        "05B793": "Store child index zero through seven.",
+        "05B796": "Set subtype zero.",
+        "05B79D": "Copy pulse X.",
+        "05B7A2": "Copy pulse Y.",
+        "05B7A6": "Store the pulse address, not the original armor, in child +$1E."
+      }
+    },
+    {
+      "at": "02D859",
+      "count": 13,
+      "m": 8,
+      "x": 16,
+      "role": "Small pool allocation.",
+      "notes": {
+        "02D85E": "Search forty records from $1818 through $1CF8.",
+        "02D861": "Branch on a zero word.",
+        "02D865": "Use stride $20.",
+        "02D870": "Return nonzero on exhaustion."
+      }
+    },
+    {
+      "at": "02D8C1",
+      "count": 2,
+      "m": 16,
+      "x": 16,
+      "role": "Small pool success.",
+      "notes": {
+        "02D8C1": "Force Z set and return X wide."
+      }
+    },
+    {
+      "at": "05AD26",
+      "count": 6,
+      "m": 8,
+      "x": 8,
+      "role": "Exit bomb loop.",
+      "notes": {
+        "05AD28": "Enter recovery only after count reaches zero.",
+        "05AD2F": "Request sequence two."
+      }
+    },
+    {
+      "at": "02D6F8",
+      "count": 17,
+      "m": 8,
+      "x": 8,
+      "role": "Integrate unsigned acceleration into signed velocity.",
+      "notes": {
+        "02D6F8": "Save status before changing widths.",
+        "02D707": "Store old +$1C minus zero-extended +$1E modulo 65536.",
+        "02D715": "Subtract unsigned +$1F from +$1A similarly.",
+        "02D717": "Use the shared position integration."
+      }
+    },
+    {
+      "at": "02D78E",
+      "count": 26,
+      "m": 8,
+      "x": 8,
+      "role": "Shared signed position integration.",
+      "notes": {
+        "02D78E": "Direct callers save their own status. The acceleration path skips this byte.",
+        "02D795": "Add velocity to fractional X and its next byte.",
+        "02D7A2": "Propagate sign and carry into the upper X byte.",
+        "02D7AB": "Subtract upward velocity from Y.",
+        "02D7BE": "Propagate sign and borrow into the upper Y byte."
+      }
+    },
+    {
+      "at": "02D7C1",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Return after PLP.",
+      "notes": {
+        "02D7C1": "Resume with caller widths."
+      }
+    },
+    {
+      "at": "02D58A",
+      "count": 16,
+      "m": 8,
+      "x": 8,
+      "role": "Wider pulse bounds.",
+      "notes": {
+        "02D599": "Reject unsigned (X minus view X plus 64) at least 384.",
+        "02D5A5": "The Y threshold is 352 with the same bias."
+      }
+    },
+    {
+      "at": "02D636",
+      "count": 18,
+      "m": 8,
+      "x": 8,
+      "role": "Common coordinate filter.",
+      "notes": {
+        "02D645": "Reject unsigned X difference plus 32 at 320 or above.",
+        "02D654": "Accept Y difference plus 32 below 288.",
+        "02D658": "Fail by clearing +$0E."
+      }
+    },
+    {
+      "at": "02D65B",
+      "count": 8,
+      "m": 8,
+      "x": 8,
+      "role": "Queue routing.",
+      "notes": {
+        "02D65F": "Write $81 before checking capacity.",
+        "02D669": "Use +$12 as a byte offset, four for bombs."
+      }
+    },
+    {
+      "at": "02D6B9",
+      "count": 11,
+      "m": 8,
+      "x": 8,
+      "role": "Bomb queue and returned carry.",
+      "notes": {
+        "02D6BE": "At 32 entries return with C set, leaving +$0E armed.",
+        "02D6C0": "For smaller counts ASL clears carry.",
+        "02D6C5": "Queue the current direct page.",
+        "02D6CA": "Increment without changing C."
+      }
+    },
+    {
+      "at": "04B94A",
+      "count": 16,
+      "m": 8,
+      "x": 8,
+      "role": "Sequence tick flag preservation.",
+      "notes": {
+        "04B94A": "Preserve incoming carry in P.",
+        "04B950": "Skip the update on a nonzero post-decrement.",
+        "04B955": "Switch banks temporarily.",
+        "04B95F": "Use the ordinary advance unless the last marker was negative."
+      }
+    },
+    {
+      "at": "04B998",
+      "count": 14,
+      "m": 16,
+      "x": 8,
+      "role": "Sequence marker writes and status restore.",
+      "notes": {
+        "04B99E": "Load the next duration.",
+        "04B9A4": "Store new flags.",
+        "04B9AF": "Restore the old data bank.",
+        "04B9B0": "Restore P, including the carry used at $05:B617."
+      }
+    },
+    {
+      "at": "04B9B1",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Sequence return.",
+      "notes": {
+        "04B9B1": "Return with caller status."
+      }
+    },
+    {
+      "at": "04D6E0",
+      "count": 11,
+      "m": 8,
+      "x": 8,
+      "role": "Center effect request.",
+      "notes": {
+        "04D6E3": "Issue a command before allocation.",
+        "04D6EB": "Set scratch X.",
+        "04D6F0": "Set scratch Y.",
+        "04D6F9": "Enter the common allocation after its PHP."
+      }
+    },
+    {
+      "at": "04D6AE",
+      "count": 19,
+      "m": 16,
+      "x": 8,
+      "role": "Effect allocation using scratch words.",
+      "notes": {
+        "04D6B7": "An exhausted small pool simply skips this effect.",
+        "04D6BE": "Use selector two.",
+        "04D6D5": "Copy X.",
+        "04D6DB": "Copy Y without consuming the scratch value.",
+        "04D6DE": "Restore the incoming status."
+      }
+    },
+    {
+      "at": "04D6DF",
+      "count": 1,
+      "m": 16,
+      "x": 8,
+      "role": "Effect return.",
+      "notes": {
+        "04D6DF": "Resume with caller widths."
+      }
+    },
+    {
+      "at": "05AE18",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Owner pulse states.",
+      "notes": {
+        "05AE1A": "Index the pulse sequence by +$03."
+      }
+    },
+    {
+      "at": "05AE27",
+      "count": 17,
+      "m": 8,
+      "x": 8,
+      "role": "Coupled duration and variant.",
+      "notes": {
+        "05AE31": "Set +$28 to one.",
+        "05AE3A": "Limit helper result to 0..3.",
+        "05AE3D": "Read 180, 140, 100 or 80 from $06:EDF6.",
+        "05AE42": "Read the corresponding 0, 1, 2 or 3 at $06:EDFA.",
+        "05AE45": "Retain this index through the marker."
+      }
+    },
+    {
+      "at": "05AE51",
+      "count": 15,
+      "m": 8,
+      "x": 8,
+      "role": "Shield countdown.",
+      "notes": {
+        "05AE56": "Only a post-decrement zero advances.",
+        "05AE5A": "Arm marker wait.",
+        "05AE64": "Restore $1D to +$28."
+      }
+    },
+    {
+      "at": "05AE87",
+      "count": 8,
+      "m": 8,
+      "x": 8,
+      "role": "Pulse end wait.",
+      "notes": {
+        "05AE89": "Share the preceding return until end.",
+        "05AE8D": "Advance to recovery."
+      }
+    },
+    {
+      "at": "05AE99",
+      "count": 12,
+      "m": 8,
+      "x": 8,
+      "role": "Pulse recovery.",
+      "notes": {
+        "05AE9B": "Wait for the next end.",
+        "05AE9F": "Set a 60-update delay."
+      }
+    },
+    {
+      "at": "80DB07",
+      "count": 19,
+      "m": 8,
+      "x": 8,
+      "role": "Small record scan.",
+      "notes": {
+        "80DB1B": "The same ID $2E now uses the $F527 table.",
+        "80DB27": "Stride $20 from $1818 to below $1D18."
+      }
+    },
+    {
+      "at": "80DB2C",
+      "count": 14,
+      "m": 8,
+      "x": 8,
+      "role": "Filtered small record dispatch.",
+      "notes": {
+        "80DB38": "Only negative activity bytes take the call.",
+        "80DB42": "Use the same small table."
+      }
+    },
+    {
+      "at": "80DB47",
+      "count": 10,
+      "m": 8,
+      "x": 8,
+      "role": "Filtered continuation.",
+      "notes": {
+        "80DB49": "Queue only if flagged.",
+        "80DB58": "Advance over the same forty records."
+      }
+    },
+    {
+      "at": "80F68B",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Secondary bridge.",
+      "notes": {
+        "80F68B": "Enter the distinct small controller.",
+        "80F68F": "Return to its scan."
+      }
+    },
+    {
+      "at": "01FD2F",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Companion state dispatch.",
+      "notes": {
+        "01FD31": "Select setup or motion."
+      }
+    },
+    {
+      "at": "01FD38",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Companion subtype.",
+      "notes": {
+        "01FD3A": "The constructor sets offset zero."
+      }
+    },
+    {
+      "at": "01FD3F",
+      "count": 15,
+      "m": 8,
+      "x": 8,
+      "role": "Split by ordinal and variant.",
+      "notes": {
+        "01FD44": "Select $00 or $21 by child parity.",
+        "01FD51": "Select paired vertical velocities at $06:DBC1, magnitudes 6, 5, 4 or 3 in 8.8 units.",
+        "01FD56": "Nonnegative velocities start eight pixels left."
+      }
+    },
+    {
+      "at": "01FD5D",
+      "count": 9,
+      "m": 16,
+      "x": 8,
+      "role": "Initial offset.",
+      "notes": {
+        "01FD63": "Write signed X displacement of eight pixels.",
+        "01FD69": "Select motion and fall through after the call."
+      }
+    },
+    {
+      "at": "01FD71",
+      "count": 6,
+      "m": 8,
+      "x": 8,
+      "role": "Base horizontal translation.",
+      "notes": {
+        "01FD78": "Use the same direction bit and step as the pulse."
+      }
+    },
+    {
+      "at": "01FD7F",
+      "count": 11,
+      "m": 16,
+      "x": 16,
+      "role": "Linked release test.",
+      "notes": {
+        "01FD85": "Shift X before reading the parent.",
+        "01FD89": "Resolve the pulse by small +$1E.",
+        "01FD92": "Only exact parent state four retires here. No identity check.",
+        "01FD94": "Tail call small release."
+      }
+    },
+    {
+      "at": "02D928",
+      "count": 6,
+      "m": 8,
+      "x": 8,
+      "role": "Small record release.",
+      "notes": {
+        "02D92A": "Clear activity and primary.",
+        "02D92E": "Clear marker word as well."
+      }
+    },
+    {
+      "at": "01FD98",
+      "count": 10,
+      "m": 8,
+      "x": 8,
+      "role": "Companion displacement and X steering.",
+      "notes": {
+        "01FD98": "Apply the current X and Y velocities after horizontal translation.",
+        "01FDA2": "Bit zero chooses the next velocity adjustment.",
+        "01FDA9": "Reverse at exactly minus one pixel per update."
+      }
+    },
+    {
+      "at": "01FDB0",
+      "count": 9,
+      "m": 16,
+      "x": 8,
+      "role": "Positive X steering and common step.",
+      "notes": {
+        "01FDB5": "Reverse at exactly plus one.",
+        "01FDBD": "Store the change of plus or minus 32 subpixels."
+      }
+    },
+    {
+      "at": "01FDC3",
+      "count": 4,
+      "m": 16,
+      "x": 8,
+      "role": "Turn toward positive X.",
+      "notes": {
+        "01FDC7": "Set bit zero."
+      }
+    },
+    {
+      "at": "01FDCB",
+      "count": 16,
+      "m": 16,
+      "x": 8,
+      "role": "Turn toward negative X and choose vertical limit.",
+      "notes": {
+        "01FDCF": "Clear bit zero.",
+        "01FDD3": "Group adjacent child indexes into pairs.",
+        "01FDE4": "Compare against the negative limit.",
+        "01FDE6": "Fetch the vertical step from $06:DBD1."
+      }
+    },
+    {
+      "at": "01FDEB",
+      "count": 9,
+      "m": 16,
+      "x": 8,
+      "role": "Positive limit and vertical step.",
+      "notes": {
+        "01FDF0": "At the positive limit clear the direction bit.",
+        "01FDF8": "Velocity step magnitude by pair is 192, 160, 128 or 96 subpixels."
+      }
+    },
+    {
+      "at": "01FDFE",
+      "count": 4,
+      "m": 16,
+      "x": 8,
+      "role": "Turn toward positive vertical velocity.",
+      "notes": {
+        "01FE02": "Set bit one without a velocity change."
+      }
+    },
+    {
+      "at": "01FE06",
+      "count": 7,
+      "m": 16,
+      "x": 8,
+      "role": "Negative step selection and queue choice.",
+      "notes": {
+        "01FE0A": "Clear bit one.",
+        "01FE0E": "Negative vertical velocity selects queue offset two."
+      }
+    },
+    {
+      "at": "01FE14",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "Companion view and marker calls.",
+      "notes": {
+        "01FE14": "Nonnegative velocity selects queue offset eight.",
+        "01FE18": "Check view.",
+        "01FE1C": "Tail call marker update."
+      }
+    }
+  ],
+  "fields": [
+    {
+      "base": "Hostile projectile D = $1318 + $40*n, n=0..7",
+      "offset": "+$00",
+      "size": 1,
+      "meaning": "Activity byte. Claim increments zero and pulse initialization sets bit six. Bit seven gates filtered updates.",
+      "refs": [
+        "05B127",
+        "05B5BA",
+        "80DC83",
+        "02D935"
+      ]
+    },
+    {
+      "base": "Hostile projectile D = $1318 + $40*n, n=0..7",
+      "offset": "+$01",
+      "size": 1,
+      "meaning": "Primary even offset 0..10. Four releases on the next visit.",
+      "refs": [
+        "05B523",
+        "05B58E",
+        "05B68C",
+        "05B74E",
+        "01FD8B"
+      ]
+    },
+    {
+      "base": "Hostile projectile D = $1318 + $40*n, n=0..7",
+      "offset": "+$02",
+      "size": 1,
+      "meaning": "Bomb flight, wait and extended area at 0, 2, 4. Pulse setup and movement use 0, 2.",
+      "refs": [
+        "05B590",
+        "05B5F1",
+        "05B656",
+        "05B700",
+        "05B72E"
+      ]
+    },
+    {
+      "base": "Hostile projectile D = $1318 + $40*n, n=0..7",
+      "offset": "+$04",
+      "size": 3,
+      "meaning": "X fraction followed by integer word at +$05.",
+      "refs": [
+        "05B14A",
+        "02D795",
+        "02D7A2",
+        "05B6C8",
+        "05B764"
+      ]
+    },
+    {
+      "base": "Hostile projectile D = $1318 + $40*n, n=0..7",
+      "offset": "+$07",
+      "size": 3,
+      "meaning": "Y fraction followed by integer word at +$08. Clamp changes its low integer byte.",
+      "refs": [
+        "05B14F",
+        "02D7AB",
+        "02D7BE",
+        "05B61D"
+      ]
+    },
+    {
+      "base": "Hostile projectile D = $1318 + $40*n, n=0..7",
+      "offset": "+$0A",
+      "size": 1,
+      "meaning": "Local ID $2E in the hostile table.",
+      "refs": [
+        "05B12C",
+        "80DCB9"
+      ]
+    },
+    {
+      "base": "Hostile projectile D = $1318 + $40*n, n=0..7",
+      "offset": "+$0B",
+      "size": 1,
+      "meaning": "Even subtype 0 bomb, 2 ram, 4 pulse.",
+      "refs": [
+        "05B0F7",
+        "05B10F",
+        "05B122",
+        "05B54D",
+        "05B5DA"
+      ]
+    },
+    {
+      "base": "Hostile projectile D = $1318 + $40*n, n=0..7",
+      "offset": "+$0E",
+      "size": 1,
+      "meaning": "In-view flag $81 with high bit cleared by dispatch. Ram clears it each return.",
+      "refs": [
+        "80DCB7",
+        "02D65F",
+        "05B6ED",
+        "05B748"
+      ]
+    },
+    {
+      "base": "Hostile projectile D = $1318 + $40*n, n=0..7",
+      "offset": "+$0F",
+      "size": 1,
+      "meaning": "Sequence marker. Negative ends bomb transition.",
+      "refs": [
+        "04B9A4",
+        "05B647"
+      ]
+    },
+    {
+      "base": "Hostile projectile D = $1318 + $40*n, n=0..7",
+      "offset": "+$11",
+      "size": 1,
+      "meaning": "Flags including bit six for X direction.",
+      "refs": [
+        "05B143",
+        "05B573",
+        "05B621",
+        "05B752"
+      ]
+    },
+    {
+      "base": "Hostile projectile D = $1318 + $40*n, n=0..7",
+      "offset": "+$12",
+      "size": 1,
+      "meaning": "Queue vector byte offset. Bomb uses four.",
+      "refs": [
+        "05B58A",
+        "02D663"
+      ]
+    },
+    {
+      "base": "Hostile projectile D = $1318 + $40*n, n=0..7",
+      "offset": "+$1A",
+      "size": 2,
+      "meaning": "Signed horizontal velocity in 1/256 pixel units.",
+      "refs": [
+        "05B55D",
+        "05B55F",
+        "05B580",
+        "02D715"
+      ]
+    },
+    {
+      "base": "Hostile projectile D = $1318 + $40*n, n=0..7",
+      "offset": "+$1C",
+      "size": 2,
+      "meaning": "Vertical velocity subtracted from position.",
+      "refs": [
+        "05B571",
+        "02D707",
+        "02D7A9"
+      ]
+    },
+    {
+      "base": "Hostile projectile D = $1318 + $40*n, n=0..7",
+      "offset": "+$1E",
+      "size": 1,
+      "meaning": "Unsigned reduction in upward velocity per motion step.",
+      "refs": [
+        "05B586",
+        "02D6FC"
+      ]
+    },
+    {
+      "base": "Hostile projectile D = $1318 + $40*n, n=0..7",
+      "offset": "+$1F",
+      "size": 1,
+      "meaning": "Unsigned reduction in X velocity. No explicit reset in the covered constructor.",
+      "refs": [
+        "02D70A"
+      ]
+    },
+    {
+      "base": "Hostile projectile D = $1318 + $40*n, n=0..7",
+      "offset": "+$20",
+      "size": 2,
+      "meaning": "Contact record address under DBR $06. Bomb rows at F33A and F344 have half extents 6,9 and 6,40.",
+      "refs": [
+        "05B56C",
+        "05B5A1",
+        "05B5D1",
+        "05B650"
+      ]
+    },
+    {
+      "base": "Hostile projectile D = $1318 + $40*n, n=0..7",
+      "offset": "+$22",
+      "size": 4,
+      "meaning": "Prior integer X then Y, both words on full updates.",
+      "refs": [
+        "80DCAD",
+        "80DCB1"
+      ]
+    },
+    {
+      "base": "Hostile projectile D = $1318 + $40*n, n=0..7",
+      "offset": "+$26",
+      "size": 2,
+      "meaning": "Two equal byte values. Bomb 16, ram 8, pulse 10 minus twice variant. +$27 feeds contact.",
+      "refs": [
+        "05B563",
+        "05B565",
+        "05B5A7",
+        "05B5A9",
+        "05B5C5",
+        "05B5C7"
+      ]
+    },
+    {
+      "base": "Hostile projectile D = $1318 + $40*n, n=0..7",
+      "offset": "+$28",
+      "size": 1,
+      "meaning": "Allocator default three becomes two in all initializers.",
+      "refs": [
+        "02D8FC",
+        "05B594",
+        "05B5AF",
+        "05B5BE"
+      ]
+    },
+    {
+      "base": "Hostile projectile D = $1318 + $40*n, n=0..7",
+      "offset": "+$2B",
+      "size": 1,
+      "meaning": "Probe result. Nonzero terminates bomb flight.",
+      "refs": [
+        "05B604"
+      ]
+    },
+    {
+      "base": "Hostile projectile D = $1318 + $40*n, n=0..7",
+      "offset": "+$2C",
+      "size": 1,
+      "meaning": "Extended interaction flag set to $80.",
+      "refs": [
+        "05B67F",
+        "02D93B"
+      ]
+    },
+    {
+      "base": "Hostile projectile D = $1318 + $40*n, n=0..7",
+      "offset": "+$30",
+      "size": 1,
+      "meaning": "Predecrement timer in primary six unless +$33 is negative.",
+      "refs": [
+        "05B538",
+        "05B5AB",
+        "05B5B6"
+      ]
+    },
+    {
+      "base": "Hostile projectile D = $1318 + $40*n, n=0..7",
+      "offset": "+$33",
+      "size": 1,
+      "meaning": "Sign bypasses timer.",
+      "refs": [
+        "05B534"
+      ]
+    },
+    {
+      "base": "Hostile projectile D = $1318 + $40*n, n=0..7",
+      "offset": "+$37",
+      "size": 1,
+      "meaning": "Launch or pulse table index.",
+      "refs": [
+        "05B0F2",
+        "05B10C",
+        "05B558",
+        "05B5C0",
+        "05B78C"
+      ]
+    },
+    {
+      "base": "Hostile projectile D = $1318 + $40*n, n=0..7",
+      "offset": "+$38",
+      "size": 2,
+      "meaning": "Owner direct page copied at spawn. No generation guard in the distance and follow paths.",
+      "refs": [
+        "05B153",
+        "05B668",
+        "05B6C3"
+      ]
+    },
+    {
+      "base": "Armor direct page",
+      "offset": "+$03",
+      "size": 1,
+      "meaning": "Even offset into the current attack vector.",
+      "refs": [
+        "05ACE2",
+        "05AD0D",
+        "05AE18",
+        "05AE7E"
+      ]
+    },
+    {
+      "base": "Armor direct page",
+      "offset": "+$39",
+      "size": 1,
+      "meaning": "Shield duration chosen jointly with pulse variant.",
+      "refs": [
+        "05AE40",
+        "05AE54"
+      ]
+    },
+    {
+      "base": "Armor direct page",
+      "offset": "+$3A",
+      "size": 1,
+      "meaning": "Bomb count decremented only after reservation, or unchanged pulse index.",
+      "refs": [
+        "05ACF5",
+        "05AD1D",
+        "05B10A",
+        "05AE45",
+        "05B0F0"
+      ]
+    },
+    {
+      "base": "Small companion D = $1818 + $20*n, n=0..39",
+      "offset": "+$02",
+      "size": 1,
+      "meaning": "Bits zero and one choose oscillator step signs.",
+      "refs": [
+        "01FD47",
+        "01FD9C",
+        "01FDC7",
+        "01FE02"
+      ]
+    },
+    {
+      "base": "Small companion D = $1818 + $20*n, n=0..39",
+      "offset": "+$03",
+      "size": 1,
+      "meaning": "Twice the pulse variant plus the ordinal.",
+      "refs": [
+        "05B793",
+        "01FD3F",
+        "01FDD1"
+      ]
+    },
+    {
+      "base": "Small companion D = $1818 + $20*n, n=0..39",
+      "offset": "+$1E",
+      "size": 2,
+      "meaning": "Pulse direct page. State four triggers companion release.",
+      "refs": [
+        "05B7A6",
+        "01FD89"
+      ]
+    },
+    {
+      "base": "WRAM",
+      "offset": "$1F54",
+      "size": 1,
+      "meaning": "Four cancels bombs and pulses through different exits.",
+      "refs": [
+        "05B5E5",
+        "05B6F6"
+      ]
+    },
+    {
+      "base": "WRAM",
+      "offset": "$1F55",
+      "size": 1,
+      "meaning": "Only two and four retain the ram area for contact.",
+      "refs": [
+        "05B6D1"
+      ]
+    }
+  ],
+  "pointers": [
+    {
+      "at": "80F934",
+      "width": 2,
+      "bank": "80",
+      "target": "80FA1F",
+      "use": "80DCBD",
+      "meaning": "Selector $2E uses the word at $F8D8 + 2 * $2E in the program bank."
+    },
+    {
+      "at": "80FA20",
+      "width": 3,
+      "target": "05B523",
+      "use": "80FA1F",
+      "meaning": "Long operand at the selected same-bank bridge."
+    },
+    {
+      "at": "05B0E8",
+      "width": 3,
+      "target": "02D8DE",
+      "use": "05B0E7",
+      "meaning": "Allocate a hostile projectile before touching its record."
+    },
+    {
+      "at": "05B0FF",
+      "width": 3,
+      "target": "02D8DE",
+      "use": "05B0FE",
+      "meaning": "Allocate a hostile projectile before touching its record."
+    },
+    {
+      "at": "05B118",
+      "width": 3,
+      "target": "02D8DE",
+      "use": "05B117",
+      "meaning": "Allocate a hostile projectile before touching its record."
+    },
+    {
+      "at": "05B0EE",
+      "width": 2,
+      "bank": "05",
+      "target": "05B127",
+      "use": "05B0ED",
+      "meaning": "Initialize common hostile $2E fields on success."
+    },
+    {
+      "at": "05B105",
+      "width": 2,
+      "bank": "05",
+      "target": "05B127",
+      "use": "05B104",
+      "meaning": "Initialize common hostile $2E fields on success."
+    },
+    {
+      "at": "05B11E",
+      "width": 2,
+      "bank": "05",
+      "target": "05B127",
+      "use": "05B11D",
+      "meaning": "Initialize common hostile $2E fields on success."
+    },
+    {
+      "at": "05AD10",
+      "width": 2,
+      "bank": "05",
+      "target": "05B0FC",
+      "use": "05AD0F",
+      "meaning": "Armor attack marker calls its constructor."
+    },
+    {
+      "at": "05ADA1",
+      "width": 2,
+      "bank": "05",
+      "target": "05B115",
+      "use": "05ADA0",
+      "meaning": "Armor attack marker calls its constructor."
+    },
+    {
+      "at": "05AE7A",
+      "width": 2,
+      "bank": "05",
+      "target": "05B0E5",
+      "use": "05AE79",
+      "meaning": "Armor attack marker calls its constructor."
+    },
+    {
+      "at": "05ACE7",
+      "width": 2,
+      "bank": "05",
+      "target": "05ACEF",
+      "use": "05ACE4",
+      "meaning": "Offset 00 selects bomb setup."
+    },
+    {
+      "at": "05ACE9",
+      "width": 2,
+      "bank": "05",
+      "target": "05AD05",
+      "use": "05ACE4",
+      "meaning": "Offset 02 selects bomb marker."
+    },
+    {
+      "at": "05ACEB",
+      "width": 2,
+      "bank": "05",
+      "target": "05AD19",
+      "use": "05ACE4",
+      "meaning": "Offset 04 selects count test."
+    },
+    {
+      "at": "05ACED",
+      "width": 2,
+      "bank": "05",
+      "target": "05AD34",
+      "use": "05ACE4",
+      "meaning": "Offset 06 selects recovery."
+    },
+    {
+      "at": "05B528",
+      "width": 2,
+      "bank": "05",
+      "target": "05B54D",
+      "use": "05B525",
+      "meaning": "Offset 00 selects initialization."
+    },
+    {
+      "at": "05B52A",
+      "width": 2,
+      "bank": "05",
+      "target": "05B5DA",
+      "use": "05B525",
+      "meaning": "Offset 02 selects update."
+    },
+    {
+      "at": "05B52C",
+      "width": 2,
+      "bank": "05",
+      "target": "05B769",
+      "use": "05B525",
+      "meaning": "Offset 04 selects release."
+    },
+    {
+      "at": "05B52E",
+      "width": 2,
+      "bank": "05",
+      "target": "05B534",
+      "use": "05B525",
+      "meaning": "Offset 06 selects conditional timeout."
+    },
+    {
+      "at": "05B530",
+      "width": 2,
+      "bank": "05",
+      "target": "05B540",
+      "use": "05B525",
+      "meaning": "Offset 08 selects return to active."
+    },
+    {
+      "at": "05B532",
+      "width": 2,
+      "bank": "05",
+      "target": "05B546",
+      "use": "05B525",
+      "meaning": "Offset 0A selects shared response."
+    },
+    {
+      "at": "05B552",
+      "width": 2,
+      "bank": "05",
+      "target": "05B558",
+      "use": "05B54F",
+      "meaning": "Offset 00 selects bomb setup."
+    },
+    {
+      "at": "05B554",
+      "width": 2,
+      "bank": "05",
+      "target": "05B59C",
+      "use": "05B54F",
+      "meaning": "Offset 02 selects ram setup."
+    },
+    {
+      "at": "05B556",
+      "width": 2,
+      "bank": "05",
+      "target": "05B5B6",
+      "use": "05B54F",
+      "meaning": "Offset 04 selects pulse setup."
+    },
+    {
+      "at": "05B5DF",
+      "width": 2,
+      "bank": "05",
+      "target": "05B5E5",
+      "use": "05B5DC",
+      "meaning": "Offset 00 selects bomb update."
+    },
+    {
+      "at": "05B5E1",
+      "width": 2,
+      "bank": "05",
+      "target": "05B6C1",
+      "use": "05B5DC",
+      "meaning": "Offset 02 selects ram extension."
+    },
+    {
+      "at": "05B5E3",
+      "width": 2,
+      "bank": "05",
+      "target": "05B6F6",
+      "use": "05B5DC",
+      "meaning": "Offset 04 selects pulse update."
+    },
+    {
+      "at": "05B5F6",
+      "width": 2,
+      "bank": "05",
+      "target": "05B5FC",
+      "use": "05B5F3",
+      "meaning": "Offset 00 selects flight."
+    },
+    {
+      "at": "05B5F8",
+      "width": 2,
+      "bank": "05",
+      "target": "05B637",
+      "use": "05B5F3",
+      "meaning": "Offset 02 selects end flag wait."
+    },
+    {
+      "at": "05B5FA",
+      "width": 2,
+      "bank": "05",
+      "target": "05B65E",
+      "use": "05B5F3",
+      "meaning": "Offset 04 selects extended area."
+    },
+    {
+      "at": "05B728",
+      "width": 2,
+      "bank": "05",
+      "target": "05B72C",
+      "use": "05B702",
+      "meaning": "Offset 00 selects child pair setup."
+    },
+    {
+      "at": "05B72A",
+      "width": 2,
+      "bank": "05",
+      "target": "05B748",
+      "use": "05B702",
+      "meaning": "Offset 02 selects pulse movement."
+    },
+    {
+      "at": "06F348",
+      "width": 2,
+      "bank": "06",
+      "target": "06F32A",
+      "use": "05B5CE",
+      "meaning": "Pulse 0 selects a centered box with half extents 20,36 under DBR $06."
+    },
+    {
+      "at": "06F34A",
+      "width": 2,
+      "bank": "06",
+      "target": "06F32E",
+      "use": "05B5CE",
+      "meaning": "Pulse 1 selects a centered box with half extents 16,32 under DBR $06."
+    },
+    {
+      "at": "06F34C",
+      "width": 2,
+      "bank": "06",
+      "target": "06F332",
+      "use": "05B5CE",
+      "meaning": "Pulse 2 selects a centered box with half extents 16,28 under DBR $06."
+    },
+    {
+      "at": "06F34E",
+      "width": 2,
+      "bank": "06",
+      "target": "06F336",
+      "use": "05B5CE",
+      "meaning": "Pulse 3 selects a centered box with half extents 12,24 under DBR $06."
+    },
+    {
+      "at": "05B6F3",
+      "width": 3,
+      "target": "02D933",
+      "use": "05B6F2",
+      "meaning": "Release ram slot."
+    },
+    {
+      "at": "05B76A",
+      "width": 3,
+      "target": "02D933",
+      "use": "05B769",
+      "meaning": "Release scheduled shot."
+    },
+    {
+      "at": "05B73D",
+      "width": 2,
+      "bank": "05",
+      "target": "05B76D",
+      "use": "05B73C",
+      "meaning": "First pulse child."
+    },
+    {
+      "at": "05B745",
+      "width": 2,
+      "bank": "05",
+      "target": "05B76D",
+      "use": "05B744",
+      "meaning": "Second pulse child."
+    },
+    {
+      "at": "05B770",
+      "width": 3,
+      "target": "02D859",
+      "use": "05B76F",
+      "meaning": "Small record reservation."
+    },
+    {
+      "at": "05B5FD",
+      "width": 3,
+      "target": "02D6F8",
+      "use": "05B5FC",
+      "meaning": "Bomb acceleration and movement."
+    },
+    {
+      "at": "05B609",
+      "width": 3,
+      "target": "02D636",
+      "use": "05B608",
+      "meaning": "View check and queue."
+    },
+    {
+      "at": "05B71A",
+      "width": 3,
+      "target": "02D58A",
+      "use": "05B719",
+      "meaning": "Extended range check."
+    },
+    {
+      "at": "05B68F",
+      "width": 3,
+      "target": "04D6E0",
+      "use": "05B68E",
+      "meaning": "Center attempt."
+    },
+    {
+      "at": "05B6AF",
+      "width": 3,
+      "target": "04D6AE",
+      "use": "05B6AE",
+      "meaning": "First offset attempt."
+    },
+    {
+      "at": "05B6BD",
+      "width": 3,
+      "target": "04D6AE",
+      "use": "05B6BC",
+      "meaning": "Second offset attempt."
+    },
+    {
+      "at": "02D670",
+      "width": 2,
+      "bank": "02",
+      "target": "02D6B9",
+      "use": "02D669",
+      "meaning": "Queue slot offset four routes bomb records here."
+    },
+    {
+      "at": "05AE1D",
+      "width": 2,
+      "bank": "05",
+      "target": "05AE27",
+      "use": "05AE1A",
+      "meaning": "Offset 00 selects duration."
+    },
+    {
+      "at": "05AE1F",
+      "width": 2,
+      "bank": "05",
+      "target": "05AE51",
+      "use": "05AE1A",
+      "meaning": "Offset 02 selects countdown."
+    },
+    {
+      "at": "05AE21",
+      "width": 2,
+      "bank": "05",
+      "target": "05AE73",
+      "use": "05AE1A",
+      "meaning": "Offset 04 selects fire marker."
+    },
+    {
+      "at": "05AE23",
+      "width": 2,
+      "bank": "05",
+      "target": "05AE87",
+      "use": "05AE1A",
+      "meaning": "Offset 06 selects end wait."
+    },
+    {
+      "at": "05AE25",
+      "width": 2,
+      "bank": "05",
+      "target": "05AE99",
+      "use": "05AE1A",
+      "meaning": "Offset 08 selects recovery."
+    },
+    {
+      "at": "80F583",
+      "width": 2,
+      "bank": "80",
+      "target": "80F68B",
+      "use": "80DB1B",
+      "meaning": "Small selector $2E uses $F527 plus $5C."
+    },
+    {
+      "at": "80F583",
+      "width": 2,
+      "bank": "80",
+      "target": "80F68B",
+      "use": "80DB42",
+      "meaning": "Small selector $2E uses $F527 plus $5C."
+    },
+    {
+      "at": "80F68C",
+      "width": 3,
+      "target": "01FD2F",
+      "use": "80F68B",
+      "meaning": "Small $2E pulse companions."
+    },
+    {
+      "at": "01FD34",
+      "width": 2,
+      "bank": "01",
+      "target": "01FD38",
+      "use": "01FD31",
+      "meaning": "Offset 00 selects setup."
+    },
+    {
+      "at": "01FD36",
+      "width": 2,
+      "bank": "01",
+      "target": "01FD71",
+      "use": "01FD31",
+      "meaning": "Offset 02 selects motion."
+    },
+    {
+      "at": "01FD3D",
+      "width": 2,
+      "bank": "01",
+      "target": "01FD3F",
+      "use": "01FD3A",
+      "meaning": "Subtype zero sets up the pair."
+    },
+    {
+      "at": "01FD95",
+      "width": 3,
+      "target": "02D928",
+      "use": "01FD94",
+      "meaning": "Release the companion while the pulse is marked for removal."
+    },
+    {
+      "at": "01FD99",
+      "width": 3,
+      "target": "02D78E",
+      "use": "01FD98",
+      "meaning": "Integrate the additional oscillation."
+    }
+  ],
+  "gaps": [
+    "Static comparison only. Actual pool exhaustion, dispatch order between pools, contact and cleanup timing require traces. The companion tests primary four and can miss a parent already cleared to zero.",
+    "The external transitions into primary offsets six through ten, lifetime of inherited +$1F, and complete shared collision response are unresolved. Box labels use the existing encounter interpretation. Absolute tables assume the startup DBR $06 remains in effect."
+  ]
+}

@@ -1,0 +1,2340 @@
+{
+  "id": "x3-pool-f8d8-2a",
+  "game": "X3",
+  "title": "Bit projectile $2A in the $1318 pool",
+  "summary": "X3 USA SHA-1 B226F7EC59283B05C1E276E2F433893F45027CAC. The direct placement family is undefined for $F8D8. Stage types 3/$46 in stages $01..$08 can dispatch the Bit controller via $80:FABB, subject to encounter admission. Its throw and dash helpers allocate projectile $2A, distinct from the $1818 pool's $2A at $02:FCD1. The controller selects ring, dash flame or fireball by raw +$37 offsets $00, $02 or $04 before reading main mode +$01. Bank $80 mirrors the same program bytes in $00. All indexed jump and call tables below use unscaled even offsets into program-bank words after the initial doubled ID. The ordinary projectile scan precedes the type 3 scan in the reviewed scheduler path. Distinguish current owner fields from the global mode snapshot, and count timer changes in handler calls.",
+  "sources": [
+    "EnemyExtractor/RomImage.cs",
+    "EnemyExtractor/Cpu65816.cs",
+    "docs/bosses/encounters/X3-Bit.md",
+    "XSharp.Bosses.X3/BitProjectile.cs",
+    "XSharp.Bosses.X3/BitOfficer.cs",
+    "XSharp.Bosses.X3/Controllers/BitControl.cs",
+    "XSharp.Bosses.X3/X3BossProjectiles.cs",
+    "XSharp.Tests/BitRoomTests.cs"
+  ],
+  "gaps": [
+    "Static control flow only. Encounter admission, exact first update after creation, contention with other projectiles and player or ride reactions require traces. Existing BitRoomTests check attack selection. Complete projectile paths remain untested here.",
+    "Compare ring cancellation with XSharp's owner cycle inequality. The original tests the low bit of the live cycle, and the bounce pass has additional player-state gates. The managed flame checks a weapon before hurting the player. The original invokes player contact first, including the transition to removal. Measure simultaneous overlaps before changing the implementation.",
+    "The fireball trail requests and last unequal steering decision warrant comparison. The original refreshes the doubled vector on a zero budget after movement, whereas AdvanceFireball returns early at zero. Actual visibility, host ordering and exact contact windows remain unverified.",
+    "The edge routine is conditional and uses direct page. Its exact call context and any alternate input writers remain unverified. The ring itself always reads absolute $00AC and $00AD."
+  ],
+  "blocks": [
+    {
+      "at": "80DC59",
+      "m": 8,
+      "x": 8,
+      "role": "Regular scan of eight projectile records.",
+      "notes": {
+        "80DC5E": "Install slot D.",
+        "80DC5F": "Normalize M8/X8.",
+        "80DC63": "Skip zero status.",
+        "80DC65": "Snapshot position and dispatch.",
+        "80DC6B": "Switch tails if $1F26 changed.",
+        "80DC70": "Advance $40 bytes.",
+        "80DC76": "Loop below $1518."
+      },
+      "count": 16
+    },
+    {
+      "at": "80DC7B",
+      "m": 8,
+      "x": 8,
+      "role": "Restricted scan.",
+      "notes": {
+        "80DC81": "Set M8/X8.",
+        "80DC85": "Skip zero.",
+        "80DC87": "Positive status permits display only.",
+        "80DC89": "Negative status dispatches without a snapshot.",
+        "80DC8C": "Advance the loop."
+      },
+      "count": 9
+    },
+    {
+      "at": "80DC8E",
+      "m": 8,
+      "x": 8,
+      "role": "Restricted display and iteration.",
+      "notes": {
+        "80DC90": "Skip display unless bit 7 is set.",
+        "80DC92": "Refresh display only.",
+        "80DC99": "Zero selects the regular tail.",
+        "80DC9E": "Step $40.",
+        "80DCA4": "Continue below $1518."
+      },
+      "count": 12
+    },
+    {
+      "at": "80DCA9",
+      "m": 8,
+      "x": 8,
+      "role": "Normal position snapshot.",
+      "notes": {
+        "80DCA9": "Widen A.",
+        "80DCAD": "Save whole X.",
+        "80DCB1": "Save whole Y."
+      },
+      "count": 5
+    },
+    {
+      "at": "80DCB3",
+      "m": 16,
+      "x": 8,
+      "role": "ID dispatch in the projectile pool.",
+      "notes": {
+        "80DCB3": "Normalize ordinary M16 and restricted M8 inputs with X8.",
+        "80DCB7": "Clear display bit 7.",
+        "80DCB9": "Fetch ID $2A.",
+        "80DCBB": "Double to $54.",
+        "80DCBD": "Read $F8D8 + $54 in bank $80."
+      },
+      "count": 7
+    },
+    {
+      "at": "80FA0B",
+      "m": 8,
+      "x": 8,
+      "role": "Projectile $2A bridge.",
+      "notes": {
+        "80FA0B": "Enter $39:AA84 with M8/X8 and D at the projectile.",
+        "80FA0F": "Return to the scan."
+      },
+      "count": 2
+    },
+    {
+      "at": "80DD20",
+      "m": 8,
+      "x": 8,
+      "role": "Separate type 3 dispatch for the owner.",
+      "notes": {
+        "80DD20": "Read owner ID $46 in M8/X8.",
+        "80DD24": "Its doubled ID selects $FABB."
+      },
+      "count": 4
+    },
+    {
+      "at": "80FC65",
+      "m": 8,
+      "x": 8,
+      "role": "Type 3 $46 bridge.",
+      "notes": {
+        "80FC65": "Call the owner controller in bank $07.",
+        "80FC69": "Return to the actor scan."
+      },
+      "count": 2
+    },
+    {
+      "at": "078F43",
+      "m": 8,
+      "x": 8,
+      "role": "Bit main mode table.",
+      "notes": {
+        "078F43": "Force byte widths.",
+        "078F47": "Offset two selects combat."
+      },
+      "count": 3
+    },
+    {
+      "at": "079116",
+      "m": 8,
+      "x": 8,
+      "role": "Combat dispatch in the owner.",
+      "notes": {
+        "079116": "Check masked player health.",
+        "07911A": "Handle the owner attribute timer.",
+        "079120": "Select throw or movement through $91AF."
+      },
+      "count": 4
+    },
+    {
+      "at": "079174",
+      "m": 8,
+      "x": 8,
+      "role": "Publish owner state for the projectile pass.",
+      "notes": {
+        "079176": "Copy main mode to $1F54.",
+        "07917B": "Copy action to $1F55.",
+        "079180": "Copy step to $1F56.",
+        "079183": "Tail-call sequence advancement."
+      },
+      "count": 7
+    },
+    {
+      "at": "0791B3",
+      "m": 8,
+      "x": 8,
+      "role": "Owner throw stages.",
+      "notes": {
+        "0791B3": "Read step.",
+        "0791B5": "Offset two reaches the release marker check."
+      },
+      "count": 2
+    },
+    {
+      "at": "0791D2",
+      "m": 8,
+      "x": 8,
+      "role": "Consume one throw request per marker.",
+      "notes": {
+        "0791D4": "Already fired goes to recovery check.",
+        "0791DA": "Wait for bit 6.",
+        "0791DC": "Attempt ring or fireball.",
+        "0791DF": "Mark fired even on a full pool.",
+        "0791E1": "Count the attempt.",
+        "0791E3": "Return."
+      },
+      "count": 9
+    },
+    {
+      "at": "0791E5",
+      "m": 8,
+      "x": 8,
+      "role": "Recovery after the release.",
+      "notes": {
+        "0791E7": "Wait for bit 7.",
+        "0791EB": "Select step four.",
+        "0791ED": "Reset release latch.",
+        "0791F1": "Select sequence three."
+      },
+      "count": 8
+    },
+    {
+      "at": "079232",
+      "m": 8,
+      "x": 8,
+      "role": "Owner movement steps.",
+      "notes": {
+        "079232": "Read step.",
+        "079234": "Offset two leads to dash release and eight to cycle completion."
+      },
+      "count": 2
+    },
+    {
+      "at": "079283",
+      "m": 8,
+      "x": 8,
+      "role": "Start a dash on sequence bit 7.",
+      "notes": {
+        "079285": "Otherwise return.",
+        "079287": "Update facing.",
+        "07928D": "Select dash step four.",
+        "079295": "Clear bit 6 selects the opposite sign.",
+        "07929A": "Use positive four."
+      },
+      "count": 11
+    },
+    {
+      "at": "07929C",
+      "m": 16,
+      "x": 8,
+      "role": "Common dash velocity and flame request.",
+      "notes": {
+        "07929C": "Low byte $FC gives negative four at +$1B.",
+        "07929F": "Store the integer velocity byte.",
+        "0792A1": "Zero the vertical word.",
+        "0792A3": "Restore M8.",
+        "0792A5": "Request a flame.",
+        "0792AA": "Select sequence five even on failure."
+      },
+      "count": 8
+    },
+    {
+      "at": "0792EB",
+      "m": 8,
+      "x": 8,
+      "role": "Complete each landing.",
+      "notes": {
+        "0792ED": "Wait for bit 7.",
+        "0792F1": "Last jump completes the cycle.",
+        "0792F3": "Otherwise return to jump initialization."
+      },
+      "count": 5
+    },
+    {
+      "at": "0792F6",
+      "m": 8,
+      "x": 8,
+      "role": "Return to throws and change parity.",
+      "notes": {
+        "0792F6": "Clear action, step and release latch.",
+        "0792FC": "Increment the cycle byte tested by the throw and live ring."
+      },
+      "count": 5
+    },
+    {
+      "at": "07941E",
+      "m": 8,
+      "x": 8,
+      "role": "Request a projectile on the throw marker.",
+      "notes": {
+        "07941E": "Widen A only.",
+        "079420": "Call $02:D8DE with M16/X8. It returns M8/X16 and Z indicates success."
+      },
+      "count": 2
+    },
+    {
+      "at": "079424",
+      "m": 8,
+      "x": 16,
+      "role": "Successful throw uses cycle parity.",
+      "notes": {
+        "079424": "Failure skips all slot writes.",
+        "079426": "Commit the shared fields.",
+        "07942D": "Odd cycle selects fireball.",
+        "07942F": "Even cycle stores ring offset zero.",
+        "079432": "Restore X8."
+      },
+      "count": 7
+    },
+    {
+      "at": "079434",
+      "m": 8,
+      "x": 16,
+      "role": "Odd throw.",
+      "notes": {
+        "079436": "Store fireball offset four."
+      },
+      "count": 2
+    },
+    {
+      "at": "079439",
+      "m": 8,
+      "x": 16,
+      "role": "Common allocation return.",
+      "notes": {
+        "079439": "Restore byte index registers on both outcomes."
+      },
+      "count": 2
+    },
+    {
+      "at": "07943C",
+      "m": 8,
+      "x": 8,
+      "role": "Dash requests the flame variant.",
+      "notes": {
+        "07943C": "Widen indexes.",
+        "07943E": "Call the same allocator with M8/X16.",
+        "079442": "Failure skips setup.",
+        "079444": "Commit common fields.",
+        "079449": "Set offset two.",
+        "07944C": "Return through $9439."
+      },
+      "count": 7
+    },
+    {
+      "at": "07944E",
+      "m": 8,
+      "x": 16,
+      "role": "Commit a projectile and retain owner D.",
+      "notes": {
+        "079450": "Increment the free header.",
+        "079455": "Write ID $2A.",
+        "07945A": "Override the allocator receiver with two.",
+        "07945F": "Copy the sequence group.",
+        "079468": "Attributes become (owner +$38 OR +$11) plus two, modulo 256.",
+        "07946B": "Widen A.",
+        "07946E": "Store the original D as a two-byte owner base.",
+        "079471": "Restore byte A."
+      },
+      "count": 18
+    },
+    {
+      "at": "02D8DE",
+      "m": 16,
+      "x": 8,
+      "role": "First free word in the eight-slot pool.",
+      "notes": {
+        "02D8DE": "Normalize throw M16/X8 and dash M8/X16 to M16/X16.",
+        "02D8E6": "A zero header word succeeds.",
+        "02D8EA": "Advance $40 bytes.",
+        "02D8F1": "Search below $1518.",
+        "02D8F5": "Failure returns one with Z clear and X16."
+      },
+      "count": 13
+    },
+    {
+      "at": "02D8F8",
+      "m": 16,
+      "x": 16,
+      "role": "Allocator success.",
+      "notes": {
+        "02D8FC": "Set default receiver three.",
+        "02D8FF": "SEP #$22 establishes M8 and Z set, leaving X16."
+      },
+      "count": 5
+    },
+    {
+      "at": "39AA84",
+      "m": 8,
+      "x": 8,
+      "role": "Dispatch by projectile variant.",
+      "notes": {
+        "39AA84": "Read +$37 without scaling.",
+        "39AA86": "Follow one of three program-bank words at $AA89."
+      },
+      "count": 2
+    },
+    {
+      "at": "39AA8F",
+      "m": 8,
+      "x": 8,
+      "role": "Ring main mode.",
+      "notes": {
+        "39AA8F": "Read mode in X8.",
+        "39AA91": "Select initialization, processing or shared deletion."
+      },
+      "count": 2
+    },
+    {
+      "at": "39AAA0",
+      "m": 8,
+      "x": 8,
+      "role": "Initialize a zero-damage ring.",
+      "notes": {
+        "39AAA2": "Set mode two.",
+        "39AAA6": "Set display selector four.",
+        "39AAAA": "Clear contact damage.",
+        "39AAAE": "Set HP to 16."
+      },
+      "count": 8
+    },
+    {
+      "at": "39AAB0",
+      "m": 8,
+      "x": 8,
+      "role": "Read the owner pointer and establish the right-facing launch.",
+      "notes": {
+        "39AAB0": "Widen A and indexes.",
+        "39AAB2": "Load the parent base from +$38.",
+        "39AABB": "Store owner Y minus 24.",
+        "39AAC2": "Clear facing selects the opposite sign.",
+        "39AAC4": "Second offset word and positive speed $0200.",
+        "39AACA": "Join horizontal setup."
+      },
+      "count": 12
+    },
+    {
+      "at": "39AACC",
+      "m": 16,
+      "x": 16,
+      "role": "Finish ring placement and movement parameters.",
+      "notes": {
+        "39AACC": "First offset word and negative speed $FE00.",
+        "39AAD2": "Store signed horizontal speed.",
+        "39AAD8": "Both $06:F0DB words are zero.",
+        "39AADB": "Store owner X plus offset.",
+        "39AAE0": "Install descriptor $F0C9.",
+        "39AAE5": "Seed vertical velocity $FE00 for a later drop.",
+        "39AAE7": "Restore byte widths."
+      },
+      "count": 12
+    },
+    {
+      "at": "39AAE9",
+      "m": 8,
+      "x": 8,
+      "role": "Ring initialization tail.",
+      "notes": {
+        "39AAEB": "Select sequence $0B and return long through the shared service."
+      },
+      "count": 2
+    },
+    {
+      "at": "39AAEF",
+      "m": 8,
+      "x": 8,
+      "role": "Read live owner state before every ring step.",
+      "notes": {
+        "39AAEF": "Widen indexes only.",
+        "39AAF1": "Read the 16-bit owner link.",
+        "39AAF6": "Cache owner +$3B.",
+        "39AAF8": "Fetch owner mode.",
+        "39AAFB": "Restore X8.",
+        "39AAFF": "Unless mode four, test cycle parity.",
+        "39AB03": "Queue cancellation step $0A.",
+        "39AB05": "Run the selected step immediately."
+      },
+      "count": 11
+    },
+    {
+      "at": "39AB07",
+      "m": 8,
+      "x": 8,
+      "role": "Cancel on an odd live cycle.",
+      "notes": {
+        "39AB0B": "Even parity preserves the current step.",
+        "39AB0F": "Odd parity selects cancellation."
+      },
+      "count": 5
+    },
+    {
+      "at": "39AB11",
+      "m": 8,
+      "x": 8,
+      "role": "Ring step and common tail.",
+      "notes": {
+        "39AB13": "Call one of six words by +$03.",
+        "39AB16": "Refresh display even after a step queues removal.",
+        "39AB1A": "Advance the sequence last."
+      },
+      "count": 4
+    },
+    {
+      "at": "39AB2A",
+      "m": 8,
+      "x": 8,
+      "role": "Wait for formation.",
+      "notes": {
+        "39AB2C": "Wait until bit 7 is set.",
+        "39AB30": "Select outward motion for the next call."
+      },
+      "count": 5
+    },
+    {
+      "at": "39AB33",
+      "m": 8,
+      "x": 8,
+      "role": "Outward motion gives contact precedence over terrain.",
+      "notes": {
+        "39AB33": "Integrate X only.",
+        "39AB37": "Check player or ride contact.",
+        "39AB3B": "Zero result goes to terrain.",
+        "39AB41": "Occupied capture latch also goes to terrain.",
+        "39AB43": "Begin capture.",
+        "39AB46": "Skip terrain on success."
+      },
+      "count": 7
+    },
+    {
+      "at": "39AB47",
+      "m": 8,
+      "x": 8,
+      "role": "First side contact starts a drop.",
+      "notes": {
+        "39AB47": "Refresh terrain flags.",
+        "39AB4F": "Neither low bit means keep traveling.",
+        "39AB53": "Choose drop step four.",
+        "39AB55": "Clear the later contact delay."
+      },
+      "count": 8
+    },
+    {
+      "at": "39AB58",
+      "m": 8,
+      "x": 8,
+      "role": "Check for a landing before moving downward.",
+      "notes": {
+        "39AB58": "Test terrain.",
+        "39AB60": "Without floor bit 2, apply Y motion.",
+        "39AB6A": "Negate the horizontal word on landing.",
+        "39AB70": "Start bounce step six.",
+        "39AB74": "Set the side counter to one."
+      },
+      "count": 15
+    },
+    {
+      "at": "39AB77",
+      "m": 8,
+      "x": 8,
+      "role": "Drop without horizontal movement.",
+      "notes": {
+        "39AB77": "Subtract +$1C from Y with its fractional byte. $FE00 moves down two pixels."
+      },
+      "count": 2
+    },
+    {
+      "at": "39AB7C",
+      "m": 8,
+      "x": 8,
+      "role": "Bounce uses a separate optional contact delay.",
+      "notes": {
+        "39AB7C": "Integrate X.",
+        "39AB82": "Zero permits the capture checks.",
+        "39AB84": "Decrement nonzero delay.",
+        "39AB86": "Skip capture but still check side flags."
+      },
+      "count": 5
+    },
+    {
+      "at": "39AB88",
+      "m": 8,
+      "x": 8,
+      "role": "Bounce-only capture exclusions.",
+      "notes": {
+        "39AB8D": "Player mode $74 bypasses capture.",
+        "39AB92": "A nonzero $0A43 also bypasses capture.",
+        "39AB94": "Check contact.",
+        "39AB98": "Zero falls through to terrain.",
+        "39AB9E": "An occupied latch suppresses capture.",
+        "39ABA0": "Start capture and skip the wall check."
+      },
+      "count": 11
+    },
+    {
+      "at": "39ABA4",
+      "m": 8,
+      "x": 8,
+      "role": "Bounce wall handling.",
+      "notes": {
+        "39ABA4": "Refresh terrain flags.",
+        "39ABAC": "Require bit 0 or 1.",
+        "39ABB6": "Reverse horizontal speed.",
+        "39ABBA": "Decrement the byte from one to zero, then $FF.",
+        "39ABBC": "Nonnegative keeps the bounce active.",
+        "39ABC0": "Second contact selects cancellation for the next call."
+      },
+      "count": 15
+    },
+    {
+      "at": "39ABC3",
+      "m": 8,
+      "x": 8,
+      "role": "Begin capture and initialize the first escape window.",
+      "notes": {
+        "39ABC5": "Set step eight.",
+        "39ABC9": "Seed 30 calls.",
+        "39ABCB": "Reset counted updates.",
+        "39ABCF": "Claim the global latch.",
+        "39ABD3": "Request the shared player lock.",
+        "39ABDC": "Copy player X once.",
+        "39ABE1": "Copy player Y.",
+        "39ABE6": "Repurpose +$1C as integer drift four.",
+        "39ABE8": "Zero the word offset at +$1E."
+      },
+      "count": 18
+    },
+    {
+      "at": "39ABED",
+      "m": 8,
+      "x": 8,
+      "role": "Captured player state and voluntary escape.",
+      "notes": {
+        "39ABF2": "Any player mode other than $1E abandons capture.",
+        "39ABF4": "Count one input sample and return success in carry.",
+        "39ABF7": "Carry clear runs the vertical oscillation.",
+        "39ABFB": "Escape sets mode four.",
+        "39ABFF": "Clear the latch before the owner-state check.",
+        "39AC08": "Owner snapshot four skips release.",
+        "39AC0A": "Request player release."
+      },
+      "count": 14
+    },
+    {
+      "at": "39AC0F",
+      "m": 8,
+      "x": 8,
+      "role": "Player state no longer captured.",
+      "notes": {
+        "39AC11": "Queue removal.",
+        "39AC15": "Clear the latch without the release call."
+      },
+      "count": 5
+    },
+    {
+      "at": "39AC1A",
+      "m": 8,
+      "x": 8,
+      "role": "Oscillate around current player Y.",
+      "notes": {
+        "39AC1C": "Test player Y minus ring Y with radius ten.",
+        "39AC22": "Carry clear means difference from -10 through +9.",
+        "39AC2A": "Outside this interval negate integer drift.",
+        "39AC31": "Accumulate signed offset.",
+        "39AC37": "Store current player Y plus offset. No matching X refresh occurs."
+      },
+      "count": 17
+    },
+    {
+      "at": "39AC3C",
+      "m": 8,
+      "x": 8,
+      "role": "Count updates with any new input.",
+      "notes": {
+        "39AC3F": "Combine the two edge bytes.",
+        "39AC42": "No new bits leaves the count unchanged.",
+        "39AC44": "Increment once regardless of simultaneous buttons.",
+        "39AC46": "Decrement after counting.",
+        "39AC48": "Test six only on expiry.",
+        "39AC4E": "With counts 0..30, BPL accepts six or more.",
+        "39AC52": "Failed window reloads 30.",
+        "39AC54": "Discard the previous count.",
+        "39AC56": "Return carry clear."
+      },
+      "count": 14
+    },
+    {
+      "at": "39AC58",
+      "m": 8,
+      "x": 8,
+      "role": "Successful window.",
+      "notes": {
+        "39AC58": "Return carry set on the thirtieth call."
+      },
+      "count": 2
+    },
+    {
+      "at": "39AC5A",
+      "m": 8,
+      "x": 8,
+      "role": "Forced cancellation.",
+      "notes": {
+        "39AC5E": "Empty latch skips release.",
+        "39AC65": "Owner mode four also skips the latch clear and release here.",
+        "39AC69": "Otherwise clear the latch.",
+        "39AC6D": "Request player release.",
+        "39AC73": "Set mode four."
+      },
+      "count": 11
+    },
+    {
+      "at": "39AC76",
+      "m": 8,
+      "x": 8,
+      "role": "All three variants delete on mode four.",
+      "notes": {
+        "39AC76": "Tail-call the projectile cleanup that clears words at +$00, +$02, +$0E and +$2C."
+      },
+      "count": 1
+    },
+    {
+      "at": "39AC7A",
+      "m": 8,
+      "x": 8,
+      "role": "Dash flame main mode.",
+      "notes": {
+        "39AC7A": "Load mode.",
+        "39AC7C": "Six words at $AC7F share the deletion path with the ring."
+      },
+      "count": 2
+    },
+    {
+      "at": "39AC8B",
+      "m": 8,
+      "x": 8,
+      "role": "Initialize the flame.",
+      "notes": {
+        "39AC8D": "Set mode two.",
+        "39AC91": "Select display offset four.",
+        "39AC95": "Set damage and HP to three.",
+        "39AC9B": "Set receiver $0D.",
+        "39ACA4": "Store descriptor $F0D3.",
+        "39ACAA": "Tail-call sequence $0D."
+      },
+      "count": 16
+    },
+    {
+      "at": "39ACAE",
+      "m": 8,
+      "x": 8,
+      "role": "Flame tests the global owner mode.",
+      "notes": {
+        "39ACB3": "If different from four run the action.",
+        "39ACB5": "Otherwise copy four to mode and return before collision."
+      },
+      "count": 5
+    },
+    {
+      "at": "39ACB8",
+      "m": 8,
+      "x": 8,
+      "role": "Flame runs contact before the weapon test.",
+      "notes": {
+        "39ACBA": "Both action words point to $ACCD.",
+        "39ACBD": "Test weapons after the action, even when it just set mode four.",
+        "39ACC1": "Refresh display.",
+        "39ACC5": "Tail-call sequence advancement."
+      },
+      "count": 5
+    },
+    {
+      "at": "39ACCD",
+      "m": 8,
+      "x": 8,
+      "role": "Copy parent position then evaluate dash completion.",
+      "notes": {
+        "39ACCD": "Follow owner D via +$38.",
+        "39ACD5": "Negative result of owner step minus six skips removal.",
+        "39ACD9": "Otherwise set mode four.",
+        "39ACDB": "Still test contact this update."
+      },
+      "count": 8
+    },
+    {
+      "at": "39ACE0",
+      "m": 8,
+      "x": 8,
+      "role": "Fireball mode.",
+      "notes": {
+        "39ACE0": "Read mode.",
+        "39ACE2": "Six words share the deletion handler."
+      },
+      "count": 2
+    },
+    {
+      "at": "39ACF1",
+      "m": 8,
+      "x": 8,
+      "role": "Initialize the fireball.",
+      "notes": {
+        "39ACF3": "Set mode two.",
+        "39ACF7": "Set display selector four.",
+        "39ACFB": "Assign contact damage and HP four.",
+        "39AD03": "Clear the shared capture latch on launch."
+      },
+      "count": 10
+    },
+    {
+      "at": "39AD07",
+      "m": 8,
+      "x": 8,
+      "role": "Position and choose heading.",
+      "notes": {
+        "39AD07": "Widen A and indexes.",
+        "39AD09": "Load owner base.",
+        "39AD12": "Store owner Y minus 24.",
+        "39AD19": "Clear facing selects negative horizontal velocity.",
+        "39AD21": "Store heading eight as a word.",
+        "39AD26": "Join velocity setup."
+      },
+      "count": 14
+    },
+    {
+      "at": "39AD28",
+      "m": 16,
+      "x": 16,
+      "role": "Left heading and common launch setup.",
+      "notes": {
+        "39AD2E": "Store heading $18 as a word.",
+        "39AD33": "Save signed X velocity $0200 or $FE00.",
+        "39AD35": "Zero vertical speed.",
+        "39AD3B": "Both DBR $06 offsets are zero.",
+        "39AD3E": "Copy owner X.",
+        "39AD43": "Install descriptor $F0D7.",
+        "39AD45": "Restore byte widths."
+      },
+      "count": 13
+    },
+    {
+      "at": "39AD47",
+      "m": 8,
+      "x": 8,
+      "role": "Fireball launch tail.",
+      "notes": {
+        "39AD49": "Set hold to 20.",
+        "39AD4D": "Select sequence eight."
+      },
+      "count": 4
+    },
+    {
+      "at": "39AD51",
+      "m": 8,
+      "x": 8,
+      "role": "Cancel fireball on owner snapshot four.",
+      "notes": {
+        "39AD56": "Other modes continue.",
+        "39AD58": "Queue removal and return immediately."
+      },
+      "count": 5
+    },
+    {
+      "at": "39AD5B",
+      "m": 8,
+      "x": 8,
+      "role": "Fireball action precedes display, contact and sequence.",
+      "notes": {
+        "39AD5D": "Select hold or travel via $AD6C.",
+        "39AD60": "Refresh display.",
+        "39AD64": "Check contact even during hold.",
+        "39AD68": "Tail-call sequence advancement."
+      },
+      "count": 5
+    },
+    {
+      "at": "39AD70",
+      "m": 8,
+      "x": 8,
+      "role": "Stationary hold.",
+      "notes": {
+        "39AD72": "Wait until decrement reaches zero.",
+        "39AD76": "Reload four for steering.",
+        "39AD7A": "Set 30 steering decisions.",
+        "39AD7E": "Enter travel for the next call."
+      },
+      "count": 9
+    },
+    {
+      "at": "39AD81",
+      "m": 8,
+      "x": 8,
+      "role": "Move first, optionally spawn a trail, then steer.",
+      "notes": {
+        "39AD81": "Integrate both axes before any change to speed.",
+        "39AD8A": "Skip trail unless global low two bits are clear.",
+        "39AD8C": "Attempt one effect.",
+        "39AD91": "An exhausted budget uses the doubled vector for the next move, bypassing timer and aim.",
+        "39AD95": "A nonzero timer skips steering.",
+        "39AD97": "Consume one decision.",
+        "39AD9B": "Default next interval four.",
+        "39AD9D": "Compute direction to player using $04:D308.",
+        "39ADA3": "An unequal direction takes the single-step path.",
+        "39ADA7": "An exact match extends the interval to 16.",
+        "39ADAD": "Four bytes per angle, indexed with X8.",
+        "39ADB4": "Store doubled X component.",
+        "39ADBA": "Store doubled Y component.",
+        "39ADBE": "Join the prior-display test."
+      },
+      "count": 30
+    },
+    {
+      "at": "39ADC0",
+      "m": 8,
+      "x": 8,
+      "role": "Turn one step and use the base vector.",
+      "notes": {
+        "39ADC0": "Write target to absolute scratch.",
+        "39ADC5": "Write current direction to $0002.",
+        "39ADC8": "Turn by one on a 32-direction circle.",
+        "39ADCC": "Save the returned byte.",
+        "39ADD6": "Store base X component.",
+        "39ADDB": "Store base Y component.",
+        "39ADDF": "Test existing display status before the caller refreshes it.",
+        "39ADE1": "Nonzero keeps the current mode.",
+        "39ADE5": "Zero queues mode four."
+      },
+      "count": 19
+    },
+    {
+      "at": "39ADE8",
+      "m": 8,
+      "x": 8,
+      "role": "Flame follows whole-pixel position.",
+      "notes": {
+        "39ADE8": "Widen A and indexes.",
+        "39ADEA": "Read the owner link.",
+        "39ADEF": "Copy X.",
+        "39ADF4": "Copy Y without an offset.",
+        "39ADF6": "Restore M8/X8."
+      },
+      "count": 8
+    },
+    {
+      "at": "39ADF9",
+      "m": 8,
+      "x": 8,
+      "role": "Fireball trail from a distinct effect pool.",
+      "notes": {
+        "39ADF9": "Preserve P.",
+        "39ADFC": "Request $20 bytes from $02:D859 with X16.",
+        "39AE00": "Failure skips every effect write and D change.",
+        "39AE02": "Increment effect status.",
+        "39AE07": "Assign ID $10 in the $1818 pool.",
+        "39AE0C": "Set mode one.",
+        "39AE0F": "Clear +$18.",
+        "39AE14": "Copy group.",
+        "39AE19": "Copy attributes.",
+        "39AE20": "Copy X.",
+        "39AE25": "Copy Y.",
+        "39AE28": "Save projectile D.",
+        "39AE2A": "Use the new effect slot as D.",
+        "39AE2F": "Select sequence $0A in the effect context.",
+        "39AE33": "Restore projectile D."
+      },
+      "count": 26
+    },
+    {
+      "at": "39AE34",
+      "m": 8,
+      "x": 8,
+      "role": "Restore trail caller status.",
+      "notes": {
+        "39AE34": "PLP accepts either success M8/X8 or failure M8/X16 and restores M8/X8."
+      },
+      "count": 1
+    },
+    {
+      "at": "39AE35",
+      "m": 8,
+      "x": 8,
+      "role": "Return after PLP.",
+      "notes": {
+        "39AE35": "Continue steering even after an allocation miss."
+      },
+      "count": 1
+    },
+    {
+      "at": "02E11F",
+      "m": 8,
+      "x": 8,
+      "role": "Choose the shorter direction around the circle.",
+      "notes": {
+        "02E11F": "Preserve input status.",
+        "02E126": "A becomes target minus current.",
+        "02E12B": "A low nibble of zero takes increment, including a separation of 16.",
+        "02E12F": "Separations one through 15 increment.",
+        "02E134": "Separations 17 through 31 decrement current.",
+        "02E135": "Join wrapping."
+      },
+      "count": 12
+    },
+    {
+      "at": "02E137",
+      "m": 8,
+      "x": 8,
+      "role": "Increment option and common wrap.",
+      "notes": {
+        "02E13A": "Increment current.",
+        "02E13B": "Mask to five bits.",
+        "02E13D": "Restore P. The caller consumes A."
+      },
+      "count": 4
+    },
+    {
+      "at": "02E13E",
+      "m": 8,
+      "x": 8,
+      "role": "Return direction in A.",
+      "notes": {
+        "02E13E": "Resume at $39:ADCC with M8/X8."
+      },
+      "count": 1
+    },
+    {
+      "at": "80D9B1",
+      "m": 8,
+      "x": 8,
+      "role": "Scheduler chooses the projectile scan.",
+      "notes": {
+        "80D9B4": "Zero $1F26 selects the regular scan.",
+        "80D9B6": "Otherwise run the restricted scan.",
+        "80D9B9": "Continue at $D9BE."
+      },
+      "count": 4
+    },
+    {
+      "at": "80D9BB",
+      "m": 8,
+      "x": 8,
+      "role": "Projectile processing precedes the intervening pool.",
+      "notes": {
+        "80D9BB": "Run the regular projectile scan.",
+        "80D9C1": "Zero selects the regular intervening scan.",
+        "80D9C3": "Run its restricted scan.",
+        "80D9C6": "Continue to the type 3 test."
+      },
+      "count": 5
+    },
+    {
+      "at": "80D9C8",
+      "m": 8,
+      "x": 8,
+      "role": "Next, schedule type 3 actors.",
+      "notes": {
+        "80D9C8": "Run the intervening regular scan.",
+        "80D9CE": "Zero $1F27 selects the ordinary actor pass.",
+        "80D9D0": "Run the restricted actor pass.",
+        "80D9D3": "Continue past the actor pass."
+      },
+      "count": 5
+    },
+    {
+      "at": "80D9D5",
+      "m": 8,
+      "x": 8,
+      "role": "Type 3 actor pass.",
+      "notes": {
+        "80D9D5": "Run the actor scan that can reach Bit."
+      },
+      "count": 1
+    },
+    {
+      "at": "078FC8",
+      "m": 8,
+      "x": 8,
+      "role": "Encounter initialization.",
+      "notes": {
+        "078FCA": "Clear the long-address capture latch."
+      },
+      "count": 2
+    },
+    {
+      "at": "0885E2",
+      "m": 8,
+      "x": 8,
+      "role": "Controller-one edge calculation when D is zero.",
+      "notes": {
+        "0885E2": "Widen A and indexes.",
+        "0885ED": "Nonzero low $1F63 skips this update.",
+        "0885F1": "Remember the previous sample.",
+        "0885F3": "Read controller one.",
+        "0885FA": "Accept a sample with zero low nibble.",
+        "0885FC": "Otherwise force zero.",
+        "0885FF": "Store the new sample.",
+        "088606": "Store (new XOR old) AND new. This matches the two bytes read by the ring when D is zero."
+      },
+      "count": 17
+    }
+  ],
+  "fields": [
+    {
+      "base": "Projectile D",
+      "offset": "+$00",
+      "size": 1,
+      "meaning": "Slot status. Allocation requires the +$00 word zero, then the parent increments the low byte. Scan bases $1318 to $14D8 step $40.",
+      "refs": [
+        "02D8E3",
+        "079450",
+        "80DC61",
+        "80DC83"
+      ]
+    },
+    {
+      "base": "Projectile D",
+      "offset": "+$01",
+      "size": 1,
+      "meaning": "Even mode. Zero initializes, four deletes, two and offsets six through ten run the active path.",
+      "refs": [
+        "39AA8F",
+        "39AAA2",
+        "39AC73",
+        "39AC7A",
+        "39ACE0"
+      ]
+    },
+    {
+      "base": "Projectile D",
+      "offset": "+$02",
+      "size": 1,
+      "meaning": "Flame offsets zero and two alias the owner-follow step. Fireball zero holds and two moves.",
+      "refs": [
+        "39ACB8",
+        "39AD5B",
+        "39AD7E"
+      ]
+    },
+    {
+      "base": "Projectile D",
+      "offset": "+$03",
+      "size": 1,
+      "meaning": "Ring step offsets 0, 2, 4, 6, 8 and 10 select formation, departure, drop, bounce, capture and cancellation.",
+      "refs": [
+        "39AB11",
+        "39AB30",
+        "39AB53",
+        "39AB70",
+        "39ABC5",
+        "39ABC0"
+      ]
+    },
+    {
+      "base": "Projectile D",
+      "offset": "+$05",
+      "size": 2,
+      "meaning": "Integer X following fraction +$04. Ring and fireball spawn at owner X. Flame continuously copies X. Capture samples player X once.",
+      "refs": [
+        "39AADB",
+        "39AD3E",
+        "39ADEF",
+        "39ABDC"
+      ]
+    },
+    {
+      "base": "Projectile D",
+      "offset": "+$08",
+      "size": 2,
+      "meaning": "Integer Y following fraction +$07. Launch at owner Y minus 24 except the flame. Capture adds an independent offset to player Y.",
+      "refs": [
+        "39AABB",
+        "39AD12",
+        "39ADF4",
+        "39AC37"
+      ]
+    },
+    {
+      "base": "Projectile D",
+      "offset": "+$0A",
+      "size": 1,
+      "meaning": "Projectile ID $2A indexes $F8D8 before the internal variant dispatch.",
+      "refs": [
+        "079455",
+        "80DCB9"
+      ]
+    },
+    {
+      "base": "Projectile D",
+      "offset": "+$0E",
+      "size": 1,
+      "meaning": "Display eligibility. Fireball travel checks it before refreshing it. A prior $81 ordinarily becomes one after the scanner clears bit 7.",
+      "refs": [
+        "80DCB7",
+        "39ADDF",
+        "39AD60"
+      ]
+    },
+    {
+      "base": "Projectile D",
+      "offset": "+$0F",
+      "size": 1,
+      "meaning": "Ring waits for sequence bit 7 before moving. The common tail advances it after the selected step.",
+      "refs": [
+        "39AB2A",
+        "39AB1A"
+      ]
+    },
+    {
+      "base": "Projectile D",
+      "offset": "+$11",
+      "size": 1,
+      "meaning": "Inherited attribute byte. Facing bit 6 selects positive horizontal movement when set.",
+      "refs": [
+        "079468",
+        "39AABD",
+        "39AABF",
+        "39AD14",
+        "39AD16"
+      ]
+    },
+    {
+      "base": "Projectile D",
+      "offset": "+$12",
+      "size": 1,
+      "meaning": "Display selector four on all variants.",
+      "refs": [
+        "39AAA6",
+        "39AC91",
+        "39ACF7"
+      ]
+    },
+    {
+      "base": "Projectile D",
+      "offset": "+$1A",
+      "size": 2,
+      "meaning": "Signed X velocity, units of 1/256 pixel per movement call. Wall and floor reversals negate the word.",
+      "refs": [
+        "39AAD2",
+        "39AB6A",
+        "39ABB6",
+        "39AD33",
+        "39ADB4",
+        "39ADD6"
+      ]
+    },
+    {
+      "base": "Projectile D",
+      "offset": "+$1C",
+      "size": 2,
+      "meaning": "Signed Y velocity subtracted from Y. Ring drop $FE00 moves down two. Capture reuses this as signed integer drift starting at four.",
+      "refs": [
+        "39AAE5",
+        "39AB77",
+        "39ABE6",
+        "39AC2A",
+        "39ADBA",
+        "39ADDB"
+      ]
+    },
+    {
+      "base": "Projectile D",
+      "offset": "+$1E",
+      "size": 2,
+      "meaning": "Signed accumulated ring offset during capture, in whole pixels.",
+      "refs": [
+        "39ABE8",
+        "39AC2F",
+        "39AC31"
+      ]
+    },
+    {
+      "base": "Projectile D",
+      "offset": "+$20",
+      "size": 2,
+      "meaning": "Descriptor pointer in DBR $06. Ring $F0C9, flame $F0D3, fireball $F0D7.",
+      "refs": [
+        "39AAE0",
+        "39ACA4",
+        "39AD43"
+      ]
+    },
+    {
+      "base": "Projectile D",
+      "offset": "+$22",
+      "size": 4,
+      "meaning": "Previous integer X and Y recorded by the regular scan only.",
+      "refs": [
+        "80DCAD",
+        "80DCB1",
+        "80DC89"
+      ]
+    },
+    {
+      "base": "Projectile D",
+      "offset": "+$26",
+      "size": 1,
+      "meaning": "Contact damage zero, three or four. On the player branch $04:CD70 directs zero to $04:CD65, returning one without damage.",
+      "refs": [
+        "39AAAA",
+        "39AC95",
+        "39ACFB",
+        "39AB37"
+      ]
+    },
+    {
+      "base": "Projectile D",
+      "offset": "+$27",
+      "size": 1,
+      "meaning": "HP initialized to 16, three or four respectively.",
+      "refs": [
+        "39AAAE",
+        "39AC97",
+        "39ACFD"
+      ]
+    },
+    {
+      "base": "Projectile D",
+      "offset": "+$28",
+      "size": 1,
+      "meaning": "Allocator default three becomes two in shared creation. Flame overwrites it with $0D and runs the weapon scan.",
+      "refs": [
+        "02D8FC",
+        "07945A",
+        "39AC9B",
+        "39ACBD"
+      ]
+    },
+    {
+      "base": "Projectile D",
+      "offset": "+$2B",
+      "size": 1,
+      "meaning": "Terrain bits 0 and 1 indicate side contact, bit 2 the floor.",
+      "refs": [
+        "39AB4B",
+        "39AB5C",
+        "39ABA8"
+      ]
+    },
+    {
+      "base": "Projectile D",
+      "offset": "+$34",
+      "size": 1,
+      "meaning": "Cached low byte of the live owner cycle, read through the +$38 link.",
+      "refs": [
+        "39AAF3",
+        "39AAF6",
+        "39AB07"
+      ]
+    },
+    {
+      "base": "Projectile D",
+      "offset": "+$36",
+      "size": 1,
+      "meaning": "Ring escape window countdown, or fireball steering decisions remaining. Each starts at 30.",
+      "refs": [
+        "39ABC9",
+        "39AC46",
+        "39AC52",
+        "39AD7A",
+        "39AD97"
+      ]
+    },
+    {
+      "base": "Projectile D",
+      "offset": "+$37",
+      "size": 1,
+      "meaning": "Variant offset. Even throw cycles use zero, dash two, odd throw cycles four.",
+      "refs": [
+        "07942F",
+        "079449",
+        "079436",
+        "39AA84"
+      ]
+    },
+    {
+      "base": "Projectile D",
+      "offset": "+$38",
+      "size": 2,
+      "meaning": "Owner direct page stored by TDC, then used as a 16-bit low-WRAM index. No generation check appears here.",
+      "refs": [
+        "07946D",
+        "07946E",
+        "39AAB2",
+        "39AAF1",
+        "39ADEA",
+        "39AD09"
+      ]
+    },
+    {
+      "base": "Projectile D",
+      "offset": "+$3A",
+      "size": 1,
+      "meaning": "Bounce contact suppression count, normally cleared. Fireball uses this as hold 20, then intervals four or 16.",
+      "refs": [
+        "39AB55",
+        "39AB84",
+        "39AD49",
+        "39AD76",
+        "39AD9B",
+        "39ADA7"
+      ]
+    },
+    {
+      "base": "Projectile D",
+      "offset": "+$3C",
+      "size": 1,
+      "meaning": "Five-bit direction. Word initialization also clears +$3D. Travel updates only the low byte.",
+      "refs": [
+        "39AD21",
+        "39AD2E",
+        "39ADA1",
+        "39ADCC"
+      ]
+    },
+    {
+      "base": "Projectile D",
+      "offset": "+$3D",
+      "size": 1,
+      "meaning": "Ring count of updates with a nonzero input edge word, one increment maximum per call.",
+      "refs": [
+        "39ABCB",
+        "39AC44",
+        "39AC4A",
+        "39AC54"
+      ]
+    },
+    {
+      "base": "Projectile D",
+      "offset": "+$3E",
+      "size": 1,
+      "meaning": "Bounce side counter. The second decrement from initial one underflows to $FF.",
+      "refs": [
+        "39AB74",
+        "39ABBA",
+        "39ABBC"
+      ]
+    },
+    {
+      "base": "Bit owner D",
+      "offset": "+$3B",
+      "size": 1,
+      "meaning": "Throw cycle incremented after the final jump. Its low bit also invalidates a live ring.",
+      "refs": [
+        "0792FC",
+        "079429",
+        "39AAF3"
+      ]
+    },
+    {
+      "base": "Bit owner D",
+      "offset": "+$3D",
+      "size": 1,
+      "meaning": "Throw latch advances on an attempt even when allocation fails.",
+      "refs": [
+        "0791D2",
+        "0791DF",
+        "0791ED"
+      ]
+    },
+    {
+      "base": "WRAM",
+      "offset": "$7FCD91",
+      "size": 1,
+      "meaning": "Shared capture latch. Fireball setup clears it. The forced ring exit leaves it unchanged when the owner snapshot is four.",
+      "refs": [
+        "078FCA",
+        "39AB3D",
+        "39ABCF",
+        "39ABFF",
+        "39AC15",
+        "39AC69",
+        "39AD03"
+      ]
+    },
+    {
+      "base": "WRAM",
+      "offset": "$1F54",
+      "size": 3,
+      "meaning": "Owner mode, action and step mirrored to three successive bytes. Flame checks mode and step, fireball checks mode.",
+      "refs": [
+        "079176",
+        "07917B",
+        "079180",
+        "39ACAE",
+        "39ACD0",
+        "39AD51"
+      ]
+    },
+    {
+      "base": "WRAM",
+      "offset": "$00AC",
+      "size": 2,
+      "meaning": "Two input edge bytes ORed together before counting, including the last sample in a window.",
+      "refs": [
+        "088606",
+        "39AC3C",
+        "39AC3F"
+      ]
+    },
+    {
+      "base": "WRAM",
+      "offset": "$09DA",
+      "size": 1,
+      "meaning": "Player mode. $74 suppresses bounce capture and $1E is required to sustain capture.",
+      "refs": [
+        "39AB88",
+        "39ABED"
+      ]
+    },
+    {
+      "base": "WRAM",
+      "offset": "$09CC",
+      "size": 1,
+      "meaning": "Global frame low two bits gate fireball trail attempts during travel.",
+      "refs": [
+        "39AD85",
+        "39AD88"
+      ]
+    },
+    {
+      "base": "ROM bank $06",
+      "offset": "$E18E",
+      "size": 128,
+      "meaning": "Thirty-two signed X/Y pairs at four-byte stride. The base cardinal magnitude is $0200. The aligned or exhausted path doubles both components.",
+      "refs": [
+        "39ADB0",
+        "39ADB6",
+        "39ADD3",
+        "39ADD8"
+      ]
+    }
+  ],
+  "pointers": [
+    {
+      "at": "80F92C",
+      "width": 2,
+      "target": "80FA0B",
+      "use": "80DCBD",
+      "meaning": "JMP in bank $80, word at $F8D8 + $54. Projectile $2A bridge.",
+      "bank": "80"
+    },
+    {
+      "at": "80FABB",
+      "width": 2,
+      "target": "80FC65",
+      "use": "80DD24",
+      "meaning": "JMP in bank $80, word at $FA2F + $8C. Type 3 $46 bridge.",
+      "bank": "80"
+    },
+    {
+      "at": "078F4C",
+      "width": 2,
+      "target": "079116",
+      "use": "078F47",
+      "meaning": "JMP in bank $07, word at $8F4A + $02. Combat dispatch in the owner.",
+      "bank": "07"
+    },
+    {
+      "at": "0791AF",
+      "width": 2,
+      "target": "0791B3",
+      "use": "079120",
+      "meaning": "JSR in bank $07, word at $91AF + $00. Owner throw stages.",
+      "bank": "07"
+    },
+    {
+      "at": "0791B1",
+      "width": 2,
+      "target": "079232",
+      "use": "079120",
+      "meaning": "JSR in bank $07, word at $91AF + $02. Owner movement steps.",
+      "bank": "07"
+    },
+    {
+      "at": "0791BA",
+      "width": 2,
+      "target": "0791D2",
+      "use": "0791B5",
+      "meaning": "JMP in bank $07, word at $91B8 + $02. Consume one throw request per marker.",
+      "bank": "07"
+    },
+    {
+      "at": "079239",
+      "width": 2,
+      "target": "079283",
+      "use": "079234",
+      "meaning": "JMP in bank $07, word at $9237 + $02. Start a dash on sequence bit 7.",
+      "bank": "07"
+    },
+    {
+      "at": "07923F",
+      "width": 2,
+      "target": "0792EB",
+      "use": "079234",
+      "meaning": "JMP in bank $07, word at $9237 + $08. Complete each landing.",
+      "bank": "07"
+    },
+    {
+      "at": "39AA89",
+      "width": 2,
+      "target": "39AA8F",
+      "use": "39AA86",
+      "meaning": "JMP in bank $39, word at $AA89 + $00. Ring main mode.",
+      "bank": "39"
+    },
+    {
+      "at": "39AA8B",
+      "width": 2,
+      "target": "39AC7A",
+      "use": "39AA86",
+      "meaning": "JMP in bank $39, word at $AA89 + $02. Dash flame main mode.",
+      "bank": "39"
+    },
+    {
+      "at": "39AA8D",
+      "width": 2,
+      "target": "39ACE0",
+      "use": "39AA86",
+      "meaning": "JMP in bank $39, word at $AA89 + $04. Fireball mode.",
+      "bank": "39"
+    },
+    {
+      "at": "39AA94",
+      "width": 2,
+      "target": "39AAA0",
+      "use": "39AA91",
+      "meaning": "JMP in bank $39, word at $AA94 + $00. Initialize a zero-damage ring.",
+      "bank": "39"
+    },
+    {
+      "at": "39AA96",
+      "width": 2,
+      "target": "39AAEF",
+      "use": "39AA91",
+      "meaning": "JMP in bank $39, word at $AA94 + $02. Read live owner state before every ring step.",
+      "bank": "39"
+    },
+    {
+      "at": "39AA98",
+      "width": 2,
+      "target": "39AC76",
+      "use": "39AA91",
+      "meaning": "JMP in bank $39, word at $AA94 + $04. All three variants delete on mode four.",
+      "bank": "39"
+    },
+    {
+      "at": "39AA9A",
+      "width": 2,
+      "target": "39AAEF",
+      "use": "39AA91",
+      "meaning": "JMP in bank $39, word at $AA94 + $06. Read live owner state before every ring step.",
+      "bank": "39"
+    },
+    {
+      "at": "39AA9C",
+      "width": 2,
+      "target": "39AAEF",
+      "use": "39AA91",
+      "meaning": "JMP in bank $39, word at $AA94 + $08. Read live owner state before every ring step.",
+      "bank": "39"
+    },
+    {
+      "at": "39AA9E",
+      "width": 2,
+      "target": "39AAEF",
+      "use": "39AA91",
+      "meaning": "JMP in bank $39, word at $AA94 + $0A. Read live owner state before every ring step.",
+      "bank": "39"
+    },
+    {
+      "at": "39AB1E",
+      "width": 2,
+      "target": "39AB2A",
+      "use": "39AB13",
+      "meaning": "JSR in bank $39, word at $AB1E + $00. Wait for formation.",
+      "bank": "39"
+    },
+    {
+      "at": "39AB20",
+      "width": 2,
+      "target": "39AB33",
+      "use": "39AB13",
+      "meaning": "JSR in bank $39, word at $AB1E + $02. Outward motion gives contact precedence over terrain.",
+      "bank": "39"
+    },
+    {
+      "at": "39AB22",
+      "width": 2,
+      "target": "39AB58",
+      "use": "39AB13",
+      "meaning": "JSR in bank $39, word at $AB1E + $04. Check for a landing before moving downward.",
+      "bank": "39"
+    },
+    {
+      "at": "39AB24",
+      "width": 2,
+      "target": "39AB7C",
+      "use": "39AB13",
+      "meaning": "JSR in bank $39, word at $AB1E + $06. Bounce uses a separate optional contact delay.",
+      "bank": "39"
+    },
+    {
+      "at": "39AB26",
+      "width": 2,
+      "target": "39ABED",
+      "use": "39AB13",
+      "meaning": "JSR in bank $39, word at $AB1E + $08. Captured player state and voluntary escape.",
+      "bank": "39"
+    },
+    {
+      "at": "39AB28",
+      "width": 2,
+      "target": "39AC5A",
+      "use": "39AB13",
+      "meaning": "JSR in bank $39, word at $AB1E + $0A. Forced cancellation.",
+      "bank": "39"
+    },
+    {
+      "at": "39AC7F",
+      "width": 2,
+      "target": "39AC8B",
+      "use": "39AC7C",
+      "meaning": "JMP in bank $39, word at $AC7F + $00. Initialize the flame.",
+      "bank": "39"
+    },
+    {
+      "at": "39AC81",
+      "width": 2,
+      "target": "39ACAE",
+      "use": "39AC7C",
+      "meaning": "JMP in bank $39, word at $AC7F + $02. Flame tests the global owner mode.",
+      "bank": "39"
+    },
+    {
+      "at": "39AC83",
+      "width": 2,
+      "target": "39AC76",
+      "use": "39AC7C",
+      "meaning": "JMP in bank $39, word at $AC7F + $04. All three variants delete on mode four.",
+      "bank": "39"
+    },
+    {
+      "at": "39AC85",
+      "width": 2,
+      "target": "39ACAE",
+      "use": "39AC7C",
+      "meaning": "JMP in bank $39, word at $AC7F + $06. Flame tests the global owner mode.",
+      "bank": "39"
+    },
+    {
+      "at": "39AC87",
+      "width": 2,
+      "target": "39ACAE",
+      "use": "39AC7C",
+      "meaning": "JMP in bank $39, word at $AC7F + $08. Flame tests the global owner mode.",
+      "bank": "39"
+    },
+    {
+      "at": "39AC89",
+      "width": 2,
+      "target": "39ACAE",
+      "use": "39AC7C",
+      "meaning": "JMP in bank $39, word at $AC7F + $0A. Flame tests the global owner mode.",
+      "bank": "39"
+    },
+    {
+      "at": "39ACC9",
+      "width": 2,
+      "target": "39ACCD",
+      "use": "39ACBA",
+      "meaning": "JSR in bank $39, word at $ACC9 + $00. Copy parent position then evaluate dash completion.",
+      "bank": "39"
+    },
+    {
+      "at": "39ACCB",
+      "width": 2,
+      "target": "39ACCD",
+      "use": "39ACBA",
+      "meaning": "JSR in bank $39, word at $ACC9 + $02. Copy parent position then evaluate dash completion.",
+      "bank": "39"
+    },
+    {
+      "at": "39ACE5",
+      "width": 2,
+      "target": "39ACF1",
+      "use": "39ACE2",
+      "meaning": "JMP in bank $39, word at $ACE5 + $00. Initialize the fireball.",
+      "bank": "39"
+    },
+    {
+      "at": "39ACE7",
+      "width": 2,
+      "target": "39AD51",
+      "use": "39ACE2",
+      "meaning": "JMP in bank $39, word at $ACE5 + $02. Cancel fireball on owner snapshot four.",
+      "bank": "39"
+    },
+    {
+      "at": "39ACE9",
+      "width": 2,
+      "target": "39AC76",
+      "use": "39ACE2",
+      "meaning": "JMP in bank $39, word at $ACE5 + $04. All three variants delete on mode four.",
+      "bank": "39"
+    },
+    {
+      "at": "39ACEB",
+      "width": 2,
+      "target": "39AD51",
+      "use": "39ACE2",
+      "meaning": "JMP in bank $39, word at $ACE5 + $06. Cancel fireball on owner snapshot four.",
+      "bank": "39"
+    },
+    {
+      "at": "39ACED",
+      "width": 2,
+      "target": "39AD51",
+      "use": "39ACE2",
+      "meaning": "JMP in bank $39, word at $ACE5 + $08. Cancel fireball on owner snapshot four.",
+      "bank": "39"
+    },
+    {
+      "at": "39ACEF",
+      "width": 2,
+      "target": "39AD51",
+      "use": "39ACE2",
+      "meaning": "JMP in bank $39, word at $ACE5 + $0A. Cancel fireball on owner snapshot four.",
+      "bank": "39"
+    },
+    {
+      "at": "39AD6C",
+      "width": 2,
+      "target": "39AD70",
+      "use": "39AD5D",
+      "meaning": "JSR in bank $39, word at $AD6C + $00. Stationary hold.",
+      "bank": "39"
+    },
+    {
+      "at": "39AD6E",
+      "width": 2,
+      "target": "39AD81",
+      "use": "39AD5D",
+      "meaning": "JSR in bank $39, word at $AD6C + $02. Move first, optionally spawn a trail, then steer.",
+      "bank": "39"
+    },
+    {
+      "at": "80DC66",
+      "width": 2,
+      "target": "80DCA9",
+      "use": "80DC65",
+      "meaning": "Snapshot position and dispatch.",
+      "bank": "80"
+    },
+    {
+      "at": "80DC8A",
+      "width": 2,
+      "target": "80DCB3",
+      "use": "80DC89",
+      "meaning": "Negative status dispatches without a snapshot.",
+      "bank": "80"
+    },
+    {
+      "at": "80DC93",
+      "width": 3,
+      "target": "02D636",
+      "use": "80DC92",
+      "meaning": "Refresh display only."
+    },
+    {
+      "at": "80FA0C",
+      "width": 3,
+      "target": "39AA84",
+      "use": "80FA0B",
+      "meaning": "Enter $39:AA84 with M8/X8 and D at the projectile."
+    },
+    {
+      "at": "80FC66",
+      "width": 3,
+      "target": "078F43",
+      "use": "80FC65",
+      "meaning": "Call the owner controller in bank $07."
+    },
+    {
+      "at": "079117",
+      "width": 3,
+      "target": "04D8D5",
+      "use": "079116",
+      "meaning": "Check masked player health."
+    },
+    {
+      "at": "07911B",
+      "width": 3,
+      "target": "02DF64",
+      "use": "07911A",
+      "meaning": "Handle the owner attribute timer."
+    },
+    {
+      "at": "079184",
+      "width": 3,
+      "target": "04B94A",
+      "use": "079183",
+      "meaning": "Tail-call sequence advancement."
+    },
+    {
+      "at": "0791DD",
+      "width": 2,
+      "target": "07941E",
+      "use": "0791DC",
+      "meaning": "Attempt ring or fireball.",
+      "bank": "07"
+    },
+    {
+      "at": "0791F2",
+      "width": 3,
+      "target": "04B967",
+      "use": "0791F1",
+      "meaning": "Select sequence three."
+    },
+    {
+      "at": "079288",
+      "width": 3,
+      "target": "02E13F",
+      "use": "079287",
+      "meaning": "Update facing."
+    },
+    {
+      "at": "0792A6",
+      "width": 2,
+      "target": "07943C",
+      "use": "0792A5",
+      "meaning": "Request a flame.",
+      "bank": "07"
+    },
+    {
+      "at": "0792AB",
+      "width": 3,
+      "target": "04B967",
+      "use": "0792AA",
+      "meaning": "Select sequence five even on failure."
+    },
+    {
+      "at": "0792F4",
+      "width": 2,
+      "target": "0793FD",
+      "use": "0792F3",
+      "meaning": "Otherwise return to jump initialization.",
+      "bank": "07"
+    },
+    {
+      "at": "079421",
+      "width": 3,
+      "target": "02D8DE",
+      "use": "079420",
+      "meaning": "Call $02:D8DE with M16/X8. It returns M8/X16 and Z indicates success."
+    },
+    {
+      "at": "079427",
+      "width": 2,
+      "target": "07944E",
+      "use": "079426",
+      "meaning": "Commit the shared fields.",
+      "bank": "07"
+    },
+    {
+      "at": "07943F",
+      "width": 3,
+      "target": "02D8DE",
+      "use": "07943E",
+      "meaning": "Call the same allocator with M8/X16."
+    },
+    {
+      "at": "079445",
+      "width": 2,
+      "target": "07944E",
+      "use": "079444",
+      "meaning": "Commit common fields.",
+      "bank": "07"
+    },
+    {
+      "at": "39AAEC",
+      "width": 3,
+      "target": "04B967",
+      "use": "39AAEB",
+      "meaning": "Select sequence $0B and return long through the shared service."
+    },
+    {
+      "at": "39AB17",
+      "width": 3,
+      "target": "02D636",
+      "use": "39AB16",
+      "meaning": "Refresh display even after a step queues removal."
+    },
+    {
+      "at": "39AB1B",
+      "width": 3,
+      "target": "04B94A",
+      "use": "39AB1A",
+      "meaning": "Advance the sequence last."
+    },
+    {
+      "at": "39AB34",
+      "width": 3,
+      "target": "02D7F3",
+      "use": "39AB33",
+      "meaning": "Integrate X only."
+    },
+    {
+      "at": "39AB38",
+      "width": 3,
+      "target": "04CB31",
+      "use": "39AB37",
+      "meaning": "Check player or ride contact."
+    },
+    {
+      "at": "39AB44",
+      "width": 2,
+      "target": "39ABC3",
+      "use": "39AB43",
+      "meaning": "Begin capture.",
+      "bank": "39"
+    },
+    {
+      "at": "39AB48",
+      "width": 3,
+      "target": "04C0F7",
+      "use": "39AB47",
+      "meaning": "Refresh terrain flags."
+    },
+    {
+      "at": "39AB59",
+      "width": 3,
+      "target": "04C0F7",
+      "use": "39AB58",
+      "meaning": "Test terrain."
+    },
+    {
+      "at": "39AB78",
+      "width": 3,
+      "target": "02D812",
+      "use": "39AB77",
+      "meaning": "Subtract +$1C from Y with its fractional byte. $FE00 moves down two pixels."
+    },
+    {
+      "at": "39AB7D",
+      "width": 3,
+      "target": "02D7F3",
+      "use": "39AB7C",
+      "meaning": "Integrate X."
+    },
+    {
+      "at": "39AB95",
+      "width": 3,
+      "target": "04CB31",
+      "use": "39AB94",
+      "meaning": "Check contact."
+    },
+    {
+      "at": "39ABA1",
+      "width": 2,
+      "target": "39ABC3",
+      "use": "39ABA0",
+      "meaning": "Start capture and skip the wall check.",
+      "bank": "39"
+    },
+    {
+      "at": "39ABA5",
+      "width": 3,
+      "target": "04C0F7",
+      "use": "39ABA4",
+      "meaning": "Refresh terrain flags."
+    },
+    {
+      "at": "39ABD4",
+      "width": 3,
+      "target": "04D1CA",
+      "use": "39ABD3",
+      "meaning": "Request the shared player lock."
+    },
+    {
+      "at": "39ABF5",
+      "width": 2,
+      "target": "39AC3C",
+      "use": "39ABF4",
+      "meaning": "Count one input sample and return success in carry.",
+      "bank": "39"
+    },
+    {
+      "at": "39AC0B",
+      "width": 3,
+      "target": "04D1EF",
+      "use": "39AC0A",
+      "meaning": "Request player release."
+    },
+    {
+      "at": "39AC1D",
+      "width": 3,
+      "target": "02DAB8",
+      "use": "39AC1C",
+      "meaning": "Test player Y minus ring Y with radius ten."
+    },
+    {
+      "at": "39AC6E",
+      "width": 3,
+      "target": "04D1EF",
+      "use": "39AC6D",
+      "meaning": "Request player release."
+    },
+    {
+      "at": "39AC77",
+      "width": 3,
+      "target": "02D933",
+      "use": "39AC76",
+      "meaning": "Tail-call the projectile cleanup that clears words at +$00, +$02, +$0E and +$2C."
+    },
+    {
+      "at": "39ACAB",
+      "width": 3,
+      "target": "04B967",
+      "use": "39ACAA",
+      "meaning": "Tail-call sequence $0D."
+    },
+    {
+      "at": "39ACBE",
+      "width": 3,
+      "target": "04CB74",
+      "use": "39ACBD",
+      "meaning": "Test weapons after the action, even when it just set mode four."
+    },
+    {
+      "at": "39ACC2",
+      "width": 3,
+      "target": "02D636",
+      "use": "39ACC1",
+      "meaning": "Refresh display."
+    },
+    {
+      "at": "39ACC6",
+      "width": 3,
+      "target": "04B94A",
+      "use": "39ACC5",
+      "meaning": "Tail-call sequence advancement."
+    },
+    {
+      "at": "39ACCE",
+      "width": 2,
+      "target": "39ADE8",
+      "use": "39ACCD",
+      "meaning": "Follow owner D via +$38.",
+      "bank": "39"
+    },
+    {
+      "at": "39ACDC",
+      "width": 3,
+      "target": "04CB31",
+      "use": "39ACDB",
+      "meaning": "Still test contact this update."
+    },
+    {
+      "at": "39AD4E",
+      "width": 3,
+      "target": "04B967",
+      "use": "39AD4D",
+      "meaning": "Select sequence eight."
+    },
+    {
+      "at": "39AD61",
+      "width": 3,
+      "target": "02D636",
+      "use": "39AD60",
+      "meaning": "Refresh display."
+    },
+    {
+      "at": "39AD65",
+      "width": 3,
+      "target": "04CB31",
+      "use": "39AD64",
+      "meaning": "Check contact even during hold."
+    },
+    {
+      "at": "39AD69",
+      "width": 3,
+      "target": "04B94A",
+      "use": "39AD68",
+      "meaning": "Tail-call sequence advancement."
+    },
+    {
+      "at": "39AD82",
+      "width": 3,
+      "target": "02D78E",
+      "use": "39AD81",
+      "meaning": "Integrate both axes before any change to speed."
+    },
+    {
+      "at": "39AD8D",
+      "width": 2,
+      "target": "39ADF9",
+      "use": "39AD8C",
+      "meaning": "Attempt one effect.",
+      "bank": "39"
+    },
+    {
+      "at": "39AD9E",
+      "width": 3,
+      "target": "04D308",
+      "use": "39AD9D",
+      "meaning": "Compute direction to player using $04:D308."
+    },
+    {
+      "at": "39ADC9",
+      "width": 3,
+      "target": "02E11F",
+      "use": "39ADC8",
+      "meaning": "Turn by one on a 32-direction circle."
+    },
+    {
+      "at": "39ADFD",
+      "width": 3,
+      "target": "02D859",
+      "use": "39ADFC",
+      "meaning": "Request $20 bytes from $02:D859 with X16."
+    },
+    {
+      "at": "39AE30",
+      "width": 3,
+      "target": "04B967",
+      "use": "39AE2F",
+      "meaning": "Select sequence $0A in the effect context."
+    },
+    {
+      "at": "80D9B7",
+      "width": 2,
+      "target": "80DC7B",
+      "use": "80D9B6",
+      "meaning": "Otherwise run the restricted scan.",
+      "bank": "80"
+    },
+    {
+      "at": "80D9BC",
+      "width": 2,
+      "target": "80DC59",
+      "use": "80D9BB",
+      "meaning": "Run the regular projectile scan.",
+      "bank": "80"
+    },
+    {
+      "at": "80D9C4",
+      "width": 2,
+      "target": "80DAC2",
+      "use": "80D9C3",
+      "meaning": "Run its restricted scan.",
+      "bank": "80"
+    },
+    {
+      "at": "80D9C9",
+      "width": 2,
+      "target": "80DAA0",
+      "use": "80D9C8",
+      "meaning": "Run the intervening regular scan.",
+      "bank": "80"
+    },
+    {
+      "at": "80D9D1",
+      "width": 2,
+      "target": "80DCE2",
+      "use": "80D9D0",
+      "meaning": "Run the restricted actor pass.",
+      "bank": "80"
+    },
+    {
+      "at": "80D9D6",
+      "width": 2,
+      "target": "80DCC0",
+      "use": "80D9D5",
+      "meaning": "Run the actor scan that can reach Bit.",
+      "bank": "80"
+    },
+    {
+      "at": "39AADE",
+      "width": 2,
+      "target": "06F0C9",
+      "use": "39AADD",
+      "meaning": "Ring contact descriptor stored via +$20 with DBR $06.",
+      "bank": "06"
+    },
+    {
+      "at": "39ACA2",
+      "width": 2,
+      "target": "06F0D3",
+      "use": "39ACA1",
+      "meaning": "Flame contact descriptor stored to +$20.",
+      "bank": "06"
+    },
+    {
+      "at": "39AD41",
+      "width": 2,
+      "target": "06F0D7",
+      "use": "39AD40",
+      "meaning": "Fireball contact descriptor stored to +$20.",
+      "bank": "06"
+    },
+    {
+      "at": "39AB3E",
+      "width": 3,
+      "target": "7FCD91",
+      "use": "39AB3D",
+      "meaning": "Absolute long address of the capture latch for LDA."
+    },
+    {
+      "at": "39AB9B",
+      "width": 3,
+      "target": "7FCD91",
+      "use": "39AB9A",
+      "meaning": "Absolute long address of the capture latch for LDA."
+    },
+    {
+      "at": "39ABD0",
+      "width": 3,
+      "target": "7FCD91",
+      "use": "39ABCF",
+      "meaning": "Absolute long address of the capture latch for STA."
+    },
+    {
+      "at": "39AC00",
+      "width": 3,
+      "target": "7FCD91",
+      "use": "39ABFF",
+      "meaning": "Absolute long address of the capture latch for STA."
+    },
+    {
+      "at": "39AC16",
+      "width": 3,
+      "target": "7FCD91",
+      "use": "39AC15",
+      "meaning": "Absolute long address of the capture latch for STA."
+    },
+    {
+      "at": "39AC5B",
+      "width": 3,
+      "target": "7FCD91",
+      "use": "39AC5A",
+      "meaning": "Absolute long address of the capture latch for LDA."
+    },
+    {
+      "at": "39AC6A",
+      "width": 3,
+      "target": "7FCD91",
+      "use": "39AC69",
+      "meaning": "Absolute long address of the capture latch for STA."
+    },
+    {
+      "at": "39AD04",
+      "width": 3,
+      "target": "7FCD91",
+      "use": "39AD03",
+      "meaning": "Absolute long address of the capture latch for STA."
+    },
+    {
+      "at": "078FCB",
+      "width": 3,
+      "target": "7FCD91",
+      "use": "078FCA",
+      "meaning": "Absolute long address of the capture latch for STA."
+    }
+  ]
+}

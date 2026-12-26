@@ -1,0 +1,805 @@
+{
+  "id": "x3-pool-f527-28",
+  "game": "X3",
+  "title": "Shared $F527 follower for IDs $28 and $29",
+  "summary": "Two bank $80 table words, $F577 and $F579, select a single bridge at $F672. The handler dispatches on phase without reading which ID selected it. It follows a linked slot, deriving vertical displacement from two low bits of the linked sequence byte. The update terminates on two equality checks before dereferencing the link. Neither ID occurs as type 1 among 1,637 direct placement tuples. A verified small-pool reservation in bank $3C supplies ID $29 with the required word backlink at +$1E. All 21 direct stage tuples with either numeric ID belong to type 3. Stage $0A placement 45 is type 3 ID $51 with parameter 0 at (2688,672). Its first initialization step calls the verified $29 spawner. XSharp can model the shared logic once with an explicit link and distinct pool IDs. On retirement, the secondary effect request competes for free space before the follower itself is cleared. A full pool can suppress that effect without preventing deletion.",
+  "sources": [
+    "EnemyExtractor/RomImage.cs",
+    "docs/parity/native-code/x3/x3-actor-caterkiller.md",
+    "docs/parity/native-code/x3/x3-proximity.md",
+    "docs/parity/native-code/x3/x3-crush-crawfish.md"
+  ],
+  "gaps": [
+    "Two phase entries are established. No clamp or linked-slot generation check appears here. Other entry values, stale link handling, and the gameplay meaning of both shared equality gates remain open.",
+    "The field offsets and call order describe static paths. Exact frame timing and active screen behavior need runtime observation. A zero stage count alone cannot establish absence.",
+    "No small-pool $28 producer was established. The matching immediate writes near $08998A, $089A03 and $08B5AB use the projectile allocator. The separate $29 caller near $3CCE18 does too. These cannot establish a route to $F527. The displacement values assume bank $06 at the absolute indexed load."
+  ],
+  "pointers": [
+    {
+      "at": "01D39D",
+      "use": "01D39C",
+      "width": 3,
+      "bank": "04",
+      "target": "04B967",
+      "meaning": "Initialize sequence 5 by long tail call."
+    },
+    {
+      "at": "01D3DD",
+      "use": "01D3DC",
+      "width": 3,
+      "bank": "02",
+      "target": "02D636",
+      "meaning": "Submit this slot before the sequence advances."
+    },
+    {
+      "at": "01D3E1",
+      "use": "01D3E0",
+      "width": 3,
+      "bank": "04",
+      "target": "04B94A",
+      "meaning": "Long tail call advances the sequence. Display rejection can leave X16 while the in-range path narrows X. This instruction is width independent."
+    },
+    {
+      "at": "01D3E5",
+      "use": "01D3E4",
+      "width": 3,
+      "bank": "04",
+      "target": "04D6E0",
+      "meaning": "Request a secondary effect before releasing this slot."
+    },
+    {
+      "at": "01D3E9",
+      "use": "01D3E8",
+      "width": 3,
+      "bank": "02",
+      "target": "02D928",
+      "meaning": "Tail into shared cleanup."
+    },
+    {
+      "at": "04D6B4",
+      "use": "04D6B3",
+      "width": 3,
+      "bank": "02",
+      "target": "02D859",
+      "meaning": "Search the small pool while the old follower is still marked active."
+    },
+    {
+      "at": "04D6E4",
+      "use": "04D6E3",
+      "width": 3,
+      "bank": "01",
+      "target": "018000",
+      "meaning": "Issue control request $23."
+    },
+    {
+      "at": "3CCA6B",
+      "use": "3CCA6A",
+      "width": 3,
+      "bank": "02",
+      "target": "02E15C",
+      "meaning": "Read actor defaults."
+    },
+    {
+      "at": "3CCA9B",
+      "use": "3CCA9A",
+      "width": 2,
+      "bank": "3C",
+      "target": "3CCD96",
+      "meaning": "Attempt the small-pool $29 spawn."
+    },
+    {
+      "at": "3CCA9E",
+      "use": "3CCA9D",
+      "width": 2,
+      "bank": "3C",
+      "target": "3CCE35",
+      "meaning": "The next request runs regardless of success."
+    },
+    {
+      "at": "3CCAAC",
+      "use": "3CCAAB",
+      "width": 3,
+      "bank": "04",
+      "target": "04B967",
+      "meaning": "Tail to sequence initialization."
+    },
+    {
+      "at": "3CCD99",
+      "use": "3CCD98",
+      "width": 3,
+      "bank": "02",
+      "target": "02D859",
+      "meaning": "Same $1818 to $1D18 range and $20 stride as both $F527 passes. Returns M8 X16."
+    },
+    {
+      "at": "3CCD9F",
+      "use": "3CCD9E",
+      "width": 2,
+      "bank": "3C",
+      "target": "3CCDC2",
+      "meaning": "Pass X as a slot pointer to the setup helper."
+    },
+    {
+      "at": "80DA1C",
+      "use": "80DA1B",
+      "width": 2,
+      "bank": "80",
+      "target": "80DB2C",
+      "meaning": "A nonzero selector requests the restricted pass."
+    },
+    {
+      "at": "80DA21",
+      "use": "80DA20",
+      "width": 2,
+      "bank": "80",
+      "target": "80DB07",
+      "meaning": "A zero selector requests normal updates."
+    },
+    {
+      "at": "80DB4C",
+      "use": "80DB4B",
+      "width": 3,
+      "bank": "02",
+      "target": "02D636",
+      "meaning": "Submit only if the display byte still has bit 7 set."
+    },
+    {
+      "at": "80F673",
+      "use": "80F672",
+      "width": 3,
+      "bank": "01",
+      "target": "01D387",
+      "meaning": "Both ID words select this single long call."
+    },
+    {
+      "at": "80FC9D",
+      "use": "80FC9C",
+      "width": 3,
+      "bank": "3C",
+      "target": "3CCA25",
+      "meaning": "Actor $51 enters bank $3C."
+    },
+    {
+      "at": "80F577",
+      "use": "80DB1B",
+      "width": 2,
+      "bank": "80",
+      "target": "80F672",
+      "meaning": "Ordinary dispatch, byte offset $50, Shared bridge"
+    },
+    {
+      "at": "80F579",
+      "use": "80DB1B",
+      "width": 2,
+      "bank": "80",
+      "target": "80F672",
+      "meaning": "Ordinary dispatch, byte offset $52, Shared bridge"
+    },
+    {
+      "at": "80F577",
+      "use": "80DB42",
+      "width": 2,
+      "bank": "80",
+      "target": "80F672",
+      "meaning": "Restricted dispatch, byte offset $50, Shared bridge"
+    },
+    {
+      "at": "80F579",
+      "use": "80DB42",
+      "width": 2,
+      "bank": "80",
+      "target": "80F672",
+      "meaning": "Restricted dispatch, byte offset $52, Shared bridge"
+    },
+    {
+      "at": "01D38C",
+      "use": "01D389",
+      "width": 2,
+      "bank": "01",
+      "target": "01D390",
+      "meaning": "Phase $00, Set up the follower"
+    },
+    {
+      "at": "01D38E",
+      "use": "01D389",
+      "width": 2,
+      "bank": "01",
+      "target": "01D3A0",
+      "meaning": "Phase $02, Update gates"
+    },
+    {
+      "at": "80FAD1",
+      "use": "80DD24",
+      "width": 2,
+      "bank": "80",
+      "target": "80FC9C",
+      "meaning": "Type 3 ID $51. Table $FA2F plus $A2."
+    },
+    {
+      "at": "3CCA2A",
+      "use": "3CCA27",
+      "width": 2,
+      "bank": "3C",
+      "target": "3CCA36",
+      "meaning": "Phase zero."
+    },
+    {
+      "at": "3CCA3B",
+      "use": "3CCA38",
+      "width": 2,
+      "bank": "3C",
+      "target": "3CCA41",
+      "meaning": "Setup step zero."
+    }
+  ],
+  "fields": [
+    {
+      "base": "Small slot, D",
+      "offset": "+$00",
+      "size": 1,
+      "meaning": "Activity byte. Normal pass handles every nonzero value. Restricted pass updates only negative values.",
+      "refs": [
+        "80DB0F",
+        "80DB34",
+        "3CCDC4"
+      ]
+    },
+    {
+      "base": "Small slot, D",
+      "offset": "+$01",
+      "size": 1,
+      "meaning": "Phase byte. Zero enters setup and 2 enters tracking. Used unchanged as the byte offset.",
+      "refs": [
+        "01D387",
+        "01D398"
+      ]
+    },
+    {
+      "base": "Small slot, D",
+      "offset": "+$05",
+      "size": 2,
+      "meaning": "Integer X copied from the linked record.",
+      "refs": [
+        "01D3D8",
+        "02D639"
+      ]
+    },
+    {
+      "base": "Small slot, D",
+      "offset": "+$08",
+      "size": 2,
+      "meaning": "Integer Y plus one of four signed offsets.",
+      "refs": [
+        "01D3D3",
+        "02D648"
+      ]
+    },
+    {
+      "base": "Small slot, D",
+      "offset": "+$0A",
+      "size": 1,
+      "meaning": "Pool ID for both dispatches. $28 and $29 resolve to the same bridge.",
+      "refs": [
+        "80DB17",
+        "80DB3E",
+        "3CCDC9"
+      ]
+    },
+    {
+      "base": "Small slot, D",
+      "offset": "+$0B",
+      "size": 1,
+      "meaning": "Parameter set to zero for the confirmed $29 spawn.",
+      "refs": [
+        "3CCDA1"
+      ]
+    },
+    {
+      "base": "Small slot, D",
+      "offset": "+$0E",
+      "size": 1,
+      "meaning": "Bit 7 cleared before each dispatch. The restricted alternate path reads it to decide whether to submit.",
+      "refs": [
+        "80DB15",
+        "80DB3C",
+        "80DB47",
+        "02D658"
+      ]
+    },
+    {
+      "base": "Small slot, D",
+      "offset": "+$11",
+      "size": 1,
+      "meaning": "Fresh linked attribute plus a conditional two-count adjustment.",
+      "refs": [
+        "01D3B5",
+        "01D3BE",
+        "01D3C0"
+      ]
+    },
+    {
+      "base": "Small slot, D",
+      "offset": "+$12",
+      "size": 1,
+      "meaning": "Value 6 in the verified $29 spawn path.",
+      "refs": [
+        "3CCDD8"
+      ]
+    },
+    {
+      "base": "Small slot, D",
+      "offset": "+$16",
+      "size": 1,
+      "meaning": "Sequence group replaced with $86 during setup.",
+      "refs": [
+        "3CCDCE",
+        "01D392"
+      ]
+    },
+    {
+      "base": "Small slot, D",
+      "offset": "+$18",
+      "size": 1,
+      "meaning": "Inherited attribute reset by the initializer.",
+      "refs": [
+        "3CCDD3",
+        "01D394"
+      ]
+    },
+    {
+      "base": "Small slot, D",
+      "offset": "+$1E",
+      "size": 2,
+      "meaning": "Backlink to the parent direct page. This is a 16-bit address in the active WRAM mapping.",
+      "refs": [
+        "3CCDDE",
+        "01D3B0"
+      ]
+    },
+    {
+      "base": "Linked record, X",
+      "offset": "+$05",
+      "size": 2,
+      "meaning": "Horizontal position word.",
+      "refs": [
+        "01D3D5"
+      ]
+    },
+    {
+      "base": "Linked record, X",
+      "offset": "+$08",
+      "size": 2,
+      "meaning": "Vertical base position word.",
+      "refs": [
+        "01D3CC"
+      ]
+    },
+    {
+      "base": "Linked record, X",
+      "offset": "+$0F",
+      "size": 1,
+      "meaning": "Low two bits select the vertical displacement. The word load also fetches +$10 but masks it away.",
+      "refs": [
+        "01D3C4"
+      ]
+    },
+    {
+      "base": "Linked record, X",
+      "offset": "+$11",
+      "size": 1,
+      "meaning": "Attribute copied before adjustment.",
+      "refs": [
+        "01D3B2"
+      ]
+    },
+    {
+      "base": "WRAM",
+      "offset": "+$1F54",
+      "size": 1,
+      "meaning": "Exact 4 takes the cleanup branch. The second read sets up the sign test after subtracting 4.",
+      "refs": [
+        "01D3A0",
+        "01D3B7"
+      ]
+    },
+    {
+      "base": "WRAM",
+      "offset": "+$1F58",
+      "size": 1,
+      "meaning": "Exact 3 also takes the cleanup branch.",
+      "refs": [
+        "01D3A7"
+      ]
+    },
+    {
+      "base": "ROM, assumed DBR $06",
+      "offset": "+$DAD0",
+      "size": 8,
+      "meaning": "Signed displacement table. Four little-endian words encode 0, -7, -6 and -5 in that order.",
+      "refs": [
+        "01D3D0"
+      ]
+    },
+    {
+      "base": "WRAM",
+      "offset": "+$1F29",
+      "size": 1,
+      "meaning": "Small-slot pass selector in the update sequence.",
+      "refs": [
+        "80DA16"
+      ]
+    }
+  ],
+  "blocks": [
+    {
+      "at": "01D387",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Phase dispatch",
+      "notes": {
+        "01D387": "The phase byte is already a word-table offset.",
+        "01D389": "Two bank $01 words, accessed without local bounds checks."
+      }
+    },
+    {
+      "at": "01D390",
+      "count": 7,
+      "m": 8,
+      "x": 8,
+      "role": "Set up the follower",
+      "notes": {
+        "01D392": "Set attribute $16 to $86.",
+        "01D394": "Clear attribute $18.",
+        "01D398": "Select phase 2 before leaving.",
+        "01D39C": "Initialize sequence 5 by long tail call."
+      }
+    },
+    {
+      "at": "01D3A0",
+      "count": 6,
+      "m": 8,
+      "x": 8,
+      "role": "Update gates",
+      "notes": {
+        "01D3A5": "First equality at 4 retires the slot before any link read.",
+        "01D3AC": "Second equality at 3 uses the same exit."
+      }
+    },
+    {
+      "at": "01D3AE",
+      "count": 9,
+      "m": 8,
+      "x": 8,
+      "role": "Attribute mirroring",
+      "notes": {
+        "01D3B0": "Load a 16-bit slot address.",
+        "01D3B5": "Copy linked attribute on every update.",
+        "01D3BC": "Skip both increments if the byte subtraction has sign clear.",
+        "01D3BE": "Otherwise add 2 modulo 256 to the copy. This does not accumulate across ticks."
+      }
+    },
+    {
+      "at": "01D3C2",
+      "count": 13,
+      "m": 8,
+      "x": 16,
+      "role": "Linked coordinates",
+      "notes": {
+        "01D3C4": "Read the linked word at +$0F.",
+        "01D3C7": "Mask to two bits before doubling, so Y is 0, 2, 4 or 6.",
+        "01D3D0": "Add a signed displacement from the four-word table.",
+        "01D3D3": "Store only the integer Y word.",
+        "01D3D8": "Copy the linked X word without a horizontal offset.",
+        "01D3DA": "Narrow A and also set carry.",
+        "01D3DC": "Submit this slot before the sequence advances.",
+        "01D3CF": "Clear carry before the 16-bit position addition."
+      }
+    },
+    {
+      "at": "01D3E0",
+      "count": 1,
+      "m": 8,
+      "x": 16,
+      "role": "Advance",
+      "notes": {
+        "01D3E0": "Long tail call advances the sequence. Display rejection can leave X16 while the in-range path narrows X. This instruction is width independent."
+      }
+    },
+    {
+      "at": "01D3E4",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Retire before tracking",
+      "notes": {
+        "01D3E4": "Request a secondary effect before releasing this slot.",
+        "01D3E8": "Tail into shared cleanup."
+      }
+    },
+    {
+      "at": "02D636",
+      "count": 18,
+      "m": 8,
+      "x": 16,
+      "role": "Display bounds",
+      "notes": {
+        "02D63B": "Subtract camera X.",
+        "02D642": "After adding 32, reject unsigned X at or beyond 320.",
+        "02D651": "Same test with limit 288 for Y.",
+        "02D658": "Clear display byte on rejection."
+      }
+    },
+    {
+      "at": "02D65B",
+      "count": 8,
+      "m": 16,
+      "x": 8,
+      "role": "In-range display",
+      "notes": {
+        "02D65F": "Mark visible with $81.",
+        "02D663": "Byte +$12 selects the display table. A negative value falls back to $0A."
+      }
+    },
+    {
+      "at": "02D859",
+      "count": 13,
+      "m": 8,
+      "x": 16,
+      "role": "Small pool search",
+      "notes": {
+        "02D85B": "First slot address.",
+        "02D861": "Branch on zero header word.",
+        "02D865": "Step one $20-byte record at a time.",
+        "02D869": "Stop at $1D18 exclusive.",
+        "02D870": "A nonzero result reports exhaustion."
+      }
+    },
+    {
+      "at": "02D8C1",
+      "count": 2,
+      "m": 16,
+      "x": 16,
+      "role": "Successful search",
+      "notes": {
+        "02D8C1": "Set M and Z bits. X is still a word."
+      }
+    },
+    {
+      "at": "02D928",
+      "count": 6,
+      "m": 8,
+      "x": 8,
+      "role": "Release small slot",
+      "notes": {
+        "02D92A": "Clear activity and phase together.",
+        "02D92C": "Clear the next two bytes.",
+        "02D92E": "Clear the word at +$0E. The backlink is not erased here."
+      }
+    },
+    {
+      "at": "04D6AF",
+      "count": 18,
+      "m": 16,
+      "x": 8,
+      "role": "Optional effect before follower deletion",
+      "notes": {
+        "04D6B3": "Search the small pool while the old follower is still marked active.",
+        "04D6B7": "Failure skips effect writes and still restores status.",
+        "04D6BE": "Install ID $02 in this pool only.",
+        "04D6C4": "Request low byte 8 becomes +$16.",
+        "04D6CA": "Request high byte 5 becomes +$0B.",
+        "04D6DB": "Integer Y completes the copied location.",
+        "04D6DE": "Restore the status saved at $04D6E0."
+      }
+    },
+    {
+      "at": "04D6E0",
+      "count": 11,
+      "m": 8,
+      "x": 8,
+      "role": "Exit effect request",
+      "notes": {
+        "04D6E3": "Issue control request $23.",
+        "04D6EB": "Copy integer X and Y to scratch for the helper.",
+        "04D6F6": "Set packed request word $0508."
+      }
+    },
+    {
+      "at": "3CCA25",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Parent phase dispatch",
+      "notes": {
+        "3CCA27": "First phase word leads to initialization."
+      }
+    },
+    {
+      "at": "3CCA36",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Parent setup dispatch",
+      "notes": {
+        "3CCA38": "First setup word leads to the linked spawn."
+      }
+    },
+    {
+      "at": "3CCA41",
+      "count": 44,
+      "m": 8,
+      "x": 8,
+      "role": "Initialize parent and request follower",
+      "notes": {
+        "3CCA58": "Parent X = camera X + 288.",
+        "3CCA61": "Parent Y = camera Y + 160.",
+        "3CCA6A": "Read actor defaults.",
+        "3CCA79": "Advance the setup step.",
+        "3CCA8E": "Seed the attribute mirrored by the follower.",
+        "3CCA9A": "Attempt the small-pool $29 spawn.",
+        "3CCA9D": "The next request runs regardless of success.",
+        "3CCAAB": "Tail to sequence initialization."
+      }
+    },
+    {
+      "at": "3CCD96",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Allocate a linked follower",
+      "notes": {
+        "3CCD96": "Widen X before the allocator."
+      }
+    },
+    {
+      "at": "3CCD98",
+      "count": 1,
+      "m": 8,
+      "x": 16,
+      "role": "Search pool",
+      "notes": {
+        "3CCD98": "Same $1818 to $1D18 range and $20 stride as both $F527 passes. Returns M8 X16."
+      }
+    },
+    {
+      "at": "3CCD9C",
+      "count": 5,
+      "m": 8,
+      "x": 16,
+      "role": "Allocation condition",
+      "notes": {
+        "3CCD9C": "Z clear skips both seeding and parameter write.",
+        "3CCD9E": "Pass X as a slot pointer to the setup helper.",
+        "3CCDA1": "Parameter zero. It is not read by the shared phase dispatch."
+      }
+    },
+    {
+      "at": "3CCDC2",
+      "count": 15,
+      "m": 8,
+      "x": 16,
+      "role": "Set up ID $29",
+      "notes": {
+        "3CCDC4": "Activate on success.",
+        "3CCDC9": "Install $29 in the small slot.",
+        "3CCDCE": "Copy +$16. The follower initializer later replaces this byte.",
+        "3CCDD3": "Copy +$18, also replaced on initialization.",
+        "3CCDD8": "Set +$12 to 6.",
+        "3CCDDE": "Store the parent direct page as a little-endian slot address."
+      }
+    },
+    {
+      "at": "80DA16",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "Choose small-object pass",
+      "notes": {
+        "80DA16": "Select by the byte at $1F29.",
+        "80DA1B": "A nonzero selector requests the restricted pass."
+      }
+    },
+    {
+      "at": "80DA20",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Unrestricted path",
+      "notes": {
+        "80DA20": "A zero selector requests normal updates."
+      }
+    },
+    {
+      "at": "80DB07",
+      "count": 12,
+      "m": 8,
+      "x": 8,
+      "role": "Ordinary small object pass",
+      "notes": {
+        "80DB07": "Start the $20-byte slot walk at $1818.",
+        "80DB17": "Use the ID byte for occupied slots.",
+        "80DB1B": "Double ID to select a program-bank word at $F527.",
+        "80DB11": "Ignore inactive entries.",
+        "80DB15": "Clear bit 7 of the display byte."
+      }
+    },
+    {
+      "at": "80DB1E",
+      "count": 7,
+      "m": 8,
+      "x": 8,
+      "role": "Ordinary slot advance",
+      "notes": {
+        "80DB20": "Add $20 to the current direct page and stop at $1D18 exclusive."
+      }
+    },
+    {
+      "at": "80DB2C",
+      "count": 13,
+      "m": 8,
+      "x": 8,
+      "role": "Restricted small object pass",
+      "notes": {
+        "80DB2C": "Restart at the first slot.",
+        "80DB42": "Same table and ID scaling as the ordinary pass.",
+        "80DB36": "Inactive slots skip both branches.",
+        "80DB38": "Positive flags bypass dispatch and can only resubmit.",
+        "80DB3C": "Clear display bit 7 on negative flags."
+      }
+    },
+    {
+      "at": "80DB45",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Restricted return",
+      "notes": {
+        "80DB45": "Skip the alternate display-only handling."
+      }
+    },
+    {
+      "at": "80DB47",
+      "count": 10,
+      "m": 8,
+      "x": 8,
+      "role": "Restricted alternate and advance",
+      "notes": {
+        "80DB47": "Test the saved display bit.",
+        "80DB4B": "Submit only if the display byte still has bit 7 set.",
+        "80DB58": "Loop for all 40 slots."
+      }
+    },
+    {
+      "at": "80DD20",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "Parent actor dispatch",
+      "notes": {
+        "80DD24": "The originating actor is selected separately by the type 3 table."
+      }
+    },
+    {
+      "at": "80F672",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Shared bridge",
+      "notes": {
+        "80F672": "Both ID words select this single long call.",
+        "80F676": "The handler and its long tail calls return here before the pool RTS."
+      }
+    },
+    {
+      "at": "80FC9C",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Parent bridge",
+      "notes": {
+        "80FC9C": "Actor $51 enters bank $3C."
+      }
+    }
+  ]
+}

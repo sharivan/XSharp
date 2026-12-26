@@ -1,0 +1,2448 @@
+{
+  "id": "x1-pool-f6a5-04",
+  "game": "X1",
+  "title": "Hadouken command, projectile and collision responses",
+  "summary": "X1 USA SHA-1 449A00631208FBCC8D58209E66D0D488674B7FB1. This is a player weapon pool with no placement family. Player action $42 tail-jumps to a one-shot allocation attempt. Weapon $04 initializes in the following ordinary weapon scan, sets velocity on the next visit and moves four pixels on each later flight visit. A lethal result can preserve flight. A surviving hit and a deflection use the same contact animation. Missing visibility selects cleanup directly. The XSharp and HunterBaseStudio copies of the 88-row Hadouken CSV agree after newline normalization. At relative 22 the slot is $1228 at (154,1180) with stored velocity zero. At 23 velocity becomes $0400 without motion. From 24 through 57 the integer X increases by four per sample. Phase eight at 57 gives way to a free slot at 58.",
+  "sources": [
+    "EnemyExtractor/RomImage.cs",
+    "docs/parity/native-dispatch/x1.md",
+    "docs/parity/secret-techniques/x1-hadouken-native.csv",
+    "docs/parity/secret-techniques/x1-hadouken-native.json",
+    "XSharp/Engine/Players/X1HadoukenActionControl.cs",
+    "XSharp/Engine/Players/X1HadoukenProjectileControl.cs",
+    "XSharp/Engine/Entities/Weapons/X1HadoukenWeapon.cs",
+    "XSharp.Tests/HadoukenControlTests.cs",
+    "XSharp.Tests/PlayerHadoukenTests.cs"
+  ],
+  "blocks": [
+    {
+      "at": "80801B",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Normal data bank.",
+      "notes": {
+        "80801E": "Install $86. Low addresses mirror WRAM. Descriptor reads at $BEAC and damage reads at $EF37 use this data bank."
+      }
+    },
+    {
+      "at": "80D22C",
+      "count": 6,
+      "m": 8,
+      "x": 8,
+      "role": "Player before weapon scan.",
+      "notes": {
+        "80D22C": "Run the player controller before testing the pool mode.",
+        "80D233": "Nonzero selects restricted mode."
+      }
+    },
+    {
+      "at": "80D23D",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Player before weapon scan.",
+      "notes": {
+        "80D23D": "Ordinary scan can initialize a newly allocated shot immediately."
+      }
+    },
+    {
+      "at": "81812E",
+      "count": 25,
+      "m": 8,
+      "x": 8,
+      "role": "Player entry binds the direct page.",
+      "notes": {
+        "818130": "Normalize to byte registers.",
+        "818135": "Install D=$0BA8.",
+        "81815E": "Combine the additional input bits.",
+        "818162": "Player outer offset two reaches the action path."
+      }
+    },
+    {
+      "at": "81818F",
+      "count": 6,
+      "m": 8,
+      "x": 8,
+      "role": "Publish facing before scanning weapons.",
+      "notes": {
+        "818193": "Merge facing into player +$11.",
+        "818195": "The projectile later reads $0BB9.",
+        "818197": "Restore the saved direct page."
+      }
+    },
+    {
+      "at": "818199",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Publish facing before scanning weapons.",
+      "notes": {
+        "818199": "Return to the long-call site."
+      }
+    },
+    {
+      "at": "818258",
+      "count": 9,
+      "m": 8,
+      "x": 8,
+      "role": "Normal action path.",
+      "notes": {
+        "81825D": "A nonpositive global value bypasses the override test.",
+        "818269": "An override can bypass the recognizer."
+      }
+    },
+    {
+      "at": "81826C",
+      "count": 23,
+      "m": 8,
+      "x": 8,
+      "role": "Normal action path.",
+      "notes": {
+        "81828D": "Run the command stages before dispatching the action.",
+        "81829C": "Read the surviving action after intervening helper calls.",
+        "81829E": "Offset $42 reads a word at $81:82E3."
+      }
+    },
+    {
+      "at": "81A058",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Command stages.",
+      "notes": {
+        "81A05A": "Use the unscaled even byte at player +$7F."
+      }
+    },
+    {
+      "at": "81A065",
+      "count": 9,
+      "m": 8,
+      "x": 8,
+      "role": "Direction sequence and admission conditions.",
+      "notes": {
+        "81A069": "The low nibble must equal four.",
+        "81A073": "Reload a 20-visit window."
+      }
+    },
+    {
+      "at": "81A076",
+      "count": 17,
+      "m": 8,
+      "x": 8,
+      "role": "Direction sequence and admission conditions.",
+      "notes": {
+        "81A076": "Decrement before testing the next direction.",
+        "81A07A": "Timing out clears the stage but still allows a match on this visit.",
+        "81A07E": "Facing selects five or six.",
+        "81A08B": "Compare the whole low nibble.",
+        "81A096": "Start another 20 visits."
+      }
+    },
+    {
+      "at": "81A099",
+      "count": 17,
+      "m": 8,
+      "x": 8,
+      "role": "Direction sequence and admission conditions.",
+      "notes": {
+        "81A0A1": "Facing selects one or two.",
+        "81A0AE": "Compare the low nibble again.",
+        "81A0B9": "Reload the last 20-visit window."
+      }
+    },
+    {
+      "at": "81A0BC",
+      "count": 18,
+      "m": 8,
+      "x": 8,
+      "role": "Direction sequence and admission conditions.",
+      "notes": {
+        "81A0C6": "Isolate bits in +$39 that are clear in +$37.",
+        "81A0CA": "Accept bit six here or at +$3B.",
+        "81A0D2": "Check the existing shot, player and unlock gates.",
+        "81A0D5": "Z clear rejects the command.",
+        "81A0D9": "Install action $42 only on success.",
+        "81A0DD": "Reset the input stage."
+      }
+    },
+    {
+      "at": "81A0E0",
+      "count": 21,
+      "m": 8,
+      "x": 8,
+      "role": "Direction sequence and admission conditions.",
+      "notes": {
+        "81A0E0": "Player +$8D is the same byte as $0C35.",
+        "81A0E4": "Additional nonzero veto.",
+        "81A0EA": "Nonzero selected weapon vetoes admission.",
+        "81A0EE": "Require health exactly 32.",
+        "81A0F5": "Require bit 7 of $1F7E.",
+        "81A0FB": "Accept actions zero, two, four or ten.",
+        "81A107": "Return the comparison Z flag directly."
+      }
+    },
+    {
+      "at": "81900D",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Cast substate dispatch.",
+      "notes": {
+        "81900F": "Select begin, preparation or release."
+      }
+    },
+    {
+      "at": "819018",
+      "count": 6,
+      "m": 8,
+      "x": 8,
+      "role": "Single emission opportunity.",
+      "notes": {
+        "81901A": "Select preparation.",
+        "819020": "Initialize selector $4F."
+      }
+    },
+    {
+      "at": "819025",
+      "count": 11,
+      "m": 8,
+      "x": 8,
+      "role": "Single emission opportunity.",
+      "notes": {
+        "819027": "Wait for the preexisting status sign bit.",
+        "81902B": "Commit to release before the weapon check.",
+        "81902F": "Initialize selector $50.",
+        "819035": "A changed selection skips the request and allocation but ticks release immediately.",
+        "819039": "Issue control request $AF before checking slot availability.",
+        "81903D": "Jump within program bank $81 without pushing another return."
+      }
+    },
+    {
+      "at": "819040",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Single emission opportunity.",
+      "notes": {
+        "819044": "Return to the local caller."
+      }
+    },
+    {
+      "at": "819045",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Single emission opportunity.",
+      "notes": {
+        "819047": "Test the previous release status.",
+        "819049": "Return to neutral on completion."
+      }
+    },
+    {
+      "at": "81904C",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Single emission opportunity.",
+      "notes": {
+        "819050": "Return to the local caller."
+      }
+    },
+    {
+      "at": "8195CC",
+      "count": 6,
+      "m": 8,
+      "x": 8,
+      "role": "End the cast.",
+      "notes": {
+        "8195D2": "Reset player action and substate independently of the shot lifetime."
+      }
+    },
+    {
+      "at": "81A10A",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Allocate once from the weapon pool.",
+      "notes": {
+        "81A10A": "The search returns X16 and byte A."
+      }
+    },
+    {
+      "at": "81A10E",
+      "count": 6,
+      "m": 8,
+      "x": 16,
+      "role": "Allocate once from the weapon pool.",
+      "notes": {
+        "81A10E": "Z clear skips both increments and the ID store.",
+        "81A110": "Reserve the first free slot with positive activity.",
+        "81A113": "Increment player +$35, absolute $0BDD.",
+        "81A117": "Store local selector four.",
+        "81A11A": "Restore byte indexes on both paths."
+      }
+    },
+    {
+      "at": "81A11C",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Allocate once from the weapon pool.",
+      "notes": {
+        "81A11C": "Return to the local caller."
+      }
+    },
+    {
+      "at": "82833B",
+      "count": 1,
+      "m": 16,
+      "x": 16,
+      "role": "Allocator success.",
+      "notes": {
+        "82833B": "Set byte A and Z. Keep the 16-bit address in X."
+      }
+    },
+    {
+      "at": "82833D",
+      "count": 1,
+      "m": 8,
+      "x": 16,
+      "role": "Allocator success.",
+      "notes": {
+        "82833D": "Return to the long-call site."
+      }
+    },
+    {
+      "at": "82833E",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Find the first free weapon record.",
+      "notes": {
+        "82833E": "The following path uses 16-bit A and 16-bit indexes."
+      }
+    },
+    {
+      "at": "828340",
+      "count": 10,
+      "m": 16,
+      "x": 16,
+      "role": "Find the first free weapon record.",
+      "notes": {
+        "828340": "Begin at $1228.",
+        "828346": "Require the first whole word to be zero.",
+        "82834A": "Step by $40.",
+        "82834E": "Stop before $1428."
+      }
+    },
+    {
+      "at": "828355",
+      "count": 2,
+      "m": 8,
+      "x": 16,
+      "role": "Find the first free weapon record.",
+      "notes": {
+        "828355": "Full pool returns A=1 with Z clear."
+      }
+    },
+    {
+      "at": "80D3F3",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Eight weapon records share the bank $80 dispatch.",
+      "notes": {
+        "80D3F3": "The following path uses 16-bit A and 8-bit indexes."
+      }
+    },
+    {
+      "at": "80D3F5",
+      "count": 3,
+      "m": 16,
+      "x": 8,
+      "role": "Eight weapon records share the bank $80 dispatch.",
+      "notes": {
+        "80D3F8": "Assign D from the current address.",
+        "80D3F9": "Restore byte widths on each iteration."
+      }
+    },
+    {
+      "at": "80D3FB",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "Eight weapon records share the bank $80 dispatch.",
+      "notes": {
+        "80D3FD": "Skip empty records.",
+        "80D3FF": "Normal mode snapshots position before calling the handler."
+      }
+    },
+    {
+      "at": "80D404",
+      "count": 5,
+      "m": 16,
+      "x": 8,
+      "role": "Eight weapon records share the bank $80 dispatch.",
+      "notes": {
+        "80D408": "Stop before $1428."
+      }
+    },
+    {
+      "at": "80D40F",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Eight weapon records share the bank $80 dispatch.",
+      "notes": {
+        "80D40F": "Return to the local caller."
+      }
+    },
+    {
+      "at": "80D410",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Eight weapon records share the bank $80 dispatch.",
+      "notes": {
+        "80D410": "The following path uses 16-bit A and 8-bit indexes."
+      }
+    },
+    {
+      "at": "80D412",
+      "count": 3,
+      "m": 16,
+      "x": 8,
+      "role": "Eight weapon records share the bank $80 dispatch.",
+      "notes": {
+        "80D416": "The following path uses 8-bit A and 8-bit indexes."
+      }
+    },
+    {
+      "at": "80D418",
+      "count": 5,
+      "m": 8,
+      "x": 8,
+      "role": "Eight weapon records share the bank $80 dispatch.",
+      "notes": {
+        "80D41C": "Positive records bypass dispatch in restricted mode.",
+        "80D41E": "Negative records skip position history and enter the shared tail."
+      }
+    },
+    {
+      "at": "80D423",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "Eight weapon records share the bank $80 dispatch.",
+      "notes": {
+        "80D425": "Positive records get only the visibility call if bit seven was set."
+      }
+    },
+    {
+      "at": "80D42D",
+      "count": 5,
+      "m": 16,
+      "x": 8,
+      "role": "Eight weapon records share the bank $80 dispatch.",
+      "notes": {
+        "80D436": "The following path uses 8-bit A and 8-bit indexes."
+      }
+    },
+    {
+      "at": "80D438",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Eight weapon records share the bank $80 dispatch.",
+      "notes": {
+        "80D438": "Return to the local caller."
+      }
+    },
+    {
+      "at": "80D439",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Eight weapon records share the bank $80 dispatch.",
+      "notes": {
+        "80D439": "The following path uses 16-bit A and 8-bit indexes."
+      }
+    },
+    {
+      "at": "80D43B",
+      "count": 5,
+      "m": 16,
+      "x": 8,
+      "role": "Eight weapon records share the bank $80 dispatch.",
+      "notes": {
+        "80D43D": "Copy old pixel X.",
+        "80D441": "Copy old pixel Y."
+      }
+    },
+    {
+      "at": "80D445",
+      "count": 6,
+      "m": 8,
+      "x": 8,
+      "role": "Eight weapon records share the bank $80 dispatch.",
+      "notes": {
+        "80D447": "Clear visibility bit seven. The ordinary path enters SEP with M16 and restricted with M8.",
+        "80D44B": "Double the selector in byte mode.",
+        "80D44D": "Use the word in program bank $80. The bridge RTS returns to the calling scan."
+      }
+    },
+    {
+      "at": "80F6F5",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Weapon selector $04 bridge.",
+      "notes": {
+        "80F6F5": "Call bank $83 with the weapon direct page unchanged.",
+        "80F6F9": "Complete the local call from the scan."
+      }
+    },
+    {
+      "at": "838DAF",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Hadouken outer dispatch.",
+      "notes": {
+        "838DAF": "Read an even byte offset. This is independent of the weapon selector.",
+        "838DB1": "Dispatch without another shift.",
+        "838DB4": "Return to $80:F6F9."
+      }
+    },
+    {
+      "at": "838DBF",
+      "count": 13,
+      "m": 8,
+      "x": 8,
+      "role": "Initialize, resume on lethal contact, or process flight.",
+      "notes": {
+        "838DC1": "Advance the outer phase.",
+        "838DC3": "Set the collision veto to two.",
+        "838DC5": "Count this active Hadouken once.",
+        "838DCA": "Set the low byte of the word later tested at +$10.",
+        "838DCE": "Select queue offset zero.",
+        "838DD7": "Copy player bits 4 through 6 and force bits one and two."
+      }
+    },
+    {
+      "at": "838DDB",
+      "count": 16,
+      "m": 16,
+      "x": 8,
+      "role": "Initialize, resume on lethal contact, or process flight.",
+      "notes": {
+        "838DDE": "Word BIT samples bit 6 of +$11 through V.",
+        "838DE0": "Set means X plus 25. Clear means X minus 25.",
+        "838DE9": "Replace integer X only.",
+        "838DF2": "Replace integer Y with player Y minus three.",
+        "838DF7": "Cache a local resource offset.",
+        "838DFC": "Install the bank $86 collision descriptor."
+      }
+    },
+    {
+      "at": "838E00",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Initialize, resume on lethal contact, or process flight.",
+      "notes": {
+        "838E02": "Set the sequence family to $AB.",
+        "838E04": "End the allocation update before speed or visibility."
+      }
+    },
+    {
+      "at": "838E05",
+      "count": 15,
+      "m": 8,
+      "x": 8,
+      "role": "Initialize, resume on lethal contact, or process flight.",
+      "notes": {
+        "838E05": "Offset six restores phase two after a lethal hit.",
+        "838E09": "Clear the veto, then fall through without resetting the flight latch.",
+        "838E0D": "Flight has one verified word, at byte offset zero.",
+        "838E10": "Consume pending sequence work.",
+        "838E14": "Test visibility after the subroutine has moved or initialized the shot.",
+        "838E1A": "Nonzero leaves the flight state intact.",
+        "838E1E": "Offscreen selects phase eight.",
+        "838E22": "Select cleanup directly, skipping contact initialization.",
+        "838E24": "Suppress collision until the next admitted cleanup."
+      }
+    },
+    {
+      "at": "838E29",
+      "count": 5,
+      "m": 8,
+      "x": 8,
+      "role": "Start flight once, then move. Both impact phases share a tail.",
+      "notes": {
+        "838E2B": "A set latch bypasses initialization.",
+        "838E2F": "Allow target checks."
+      }
+    },
+    {
+      "at": "838E33",
+      "count": 6,
+      "m": 16,
+      "x": 8,
+      "role": "Start flight once, then move. Both impact phases share a tail.",
+      "notes": {
+        "838E36": "Word BIT again tests facing in +$11.",
+        "838E3D": "Set signed velocity to plus or minus $0400."
+      }
+    },
+    {
+      "at": "838E41",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Start flight once, then move. Both impact phases share a tail.",
+      "notes": {
+        "838E43": "Initialize sequence zero and return to visibility without moving."
+      }
+    },
+    {
+      "at": "838E48",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Start flight once, then move. Both impact phases share a tail.",
+      "notes": {
+        "838E48": "Subsequent visits integrate X first.",
+        "838E4C": "Tick the sequence after movement."
+      }
+    },
+    {
+      "at": "838E51",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Start flight once, then move. Both impact phases share a tail.",
+      "notes": {
+        "838E53": "Phases four and eight jump to the same secondary dispatch."
+      }
+    },
+    {
+      "at": "838E5C",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Impact initialization, animation and deferred cleanup.",
+      "notes": {
+        "838E5C": "The following path uses 16-bit A and 16-bit indexes."
+      }
+    },
+    {
+      "at": "838E5E",
+      "count": 5,
+      "m": 16,
+      "x": 16,
+      "role": "Impact initialization, animation and deferred cleanup.",
+      "notes": {
+        "838E60": "Copy only the saved contact pixel X.",
+        "838E64": "Copy only contact pixel Y."
+      }
+    },
+    {
+      "at": "838E68",
+      "count": 8,
+      "m": 8,
+      "x": 8,
+      "role": "Impact initialization, animation and deferred cleanup.",
+      "notes": {
+        "838E68": "Increment the collision veto.",
+        "838E6C": "Enter the animation substate.",
+        "838E6E": "Unlike flight, the visibility result is not a lifetime test.",
+        "838E74": "Start selector one.",
+        "838E78": "Process the pending marker immediately."
+      }
+    },
+    {
+      "at": "838E7D",
+      "count": 8,
+      "m": 8,
+      "x": 8,
+      "role": "Impact initialization, animation and deferred cleanup.",
+      "notes": {
+        "838E7F": "Examine the previous status sign before the tick.",
+        "838E83": "Mark cleanup for the next visit.",
+        "838E85": "Keep the terminal visibility submission.",
+        "838E89": "Process the pending marker before advancing the sequence.",
+        "838E8D": "Advance even on the transition visit."
+      }
+    },
+    {
+      "at": "838E92",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "Impact initialization, animation and deferred cleanup.",
+      "notes": {
+        "838E92": "Release the Hadouken gate.",
+        "838E95": "Return the general weapon count.",
+        "838E98": "Clear selected record words only."
+      }
+    },
+    {
+      "at": "8283A3",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Return the weapon slot.",
+      "notes": {
+        "8283A3": "The following path uses 16-bit A and 8-bit indexes."
+      }
+    },
+    {
+      "at": "8283A5",
+      "count": 5,
+      "m": 16,
+      "x": 8,
+      "role": "Return the weapon slot.",
+      "notes": {
+        "8283A5": "Clear activity and phase.",
+        "8283A7": "Clear substate and initialization latch.",
+        "8283A9": "Clear visibility and sequence status.",
+        "8283AB": "Clear the +$2C word while preserving fractions, velocity and link scratch."
+      }
+    },
+    {
+      "at": "8283AF",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Return the weapon slot.",
+      "notes": {
+        "8283AF": "Return to the long-call site."
+      }
+    },
+    {
+      "at": "82823E",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Apply signed 8.8 horizontal velocity.",
+      "notes": {
+        "82823F": "The following path uses 16-bit A and 8-bit indexes."
+      }
+    },
+    {
+      "at": "828241",
+      "count": 4,
+      "m": 16,
+      "x": 8,
+      "role": "Apply signed 8.8 horizontal velocity.",
+      "notes": {
+        "828243": "Add velocity to the fraction and low pixel byte."
+      }
+    },
+    {
+      "at": "828249",
+      "count": 6,
+      "m": 8,
+      "x": 8,
+      "role": "Apply signed 8.8 horizontal velocity.",
+      "notes": {
+        "828249": "BIT preserves the outgoing carry.",
+        "82824F": "Extend positive velocity with zero."
+      }
+    },
+    {
+      "at": "828254",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Apply signed 8.8 horizontal velocity.",
+      "notes": {
+        "828254": "Return to the long-call site."
+      }
+    },
+    {
+      "at": "828255",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "Apply signed 8.8 horizontal velocity.",
+      "notes": {
+        "828257": "Extend negative velocity with $FF.",
+        "82825B": "Restore caller flags."
+      }
+    },
+    {
+      "at": "82825C",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Apply signed 8.8 horizontal velocity.",
+      "notes": {
+        "82825C": "Return to the long-call site."
+      }
+    },
+    {
+      "at": "8280B4",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Unsigned comparisons implement the visibility window.",
+      "notes": {
+        "8280B4": "The following path uses 16-bit A and 8-bit indexes."
+      }
+    },
+    {
+      "at": "8280B6",
+      "count": 15,
+      "m": 16,
+      "x": 8,
+      "role": "Unsigned comparisons implement the visibility window.",
+      "notes": {
+        "8280C0": "Accept X relative to camera from minus 32 through 287.",
+        "8280CF": "Accept Y from minus 16 through 239."
+      }
+    },
+    {
+      "at": "8280D6",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Unsigned comparisons implement the visibility window.",
+      "notes": {
+        "8280D6": "Zero signals rejection to flight."
+      }
+    },
+    {
+      "at": "8280D9",
+      "count": 1,
+      "m": 16,
+      "x": 8,
+      "role": "Unsigned comparisons implement the visibility window.",
+      "notes": {
+        "8280D9": "The following path uses 8-bit A and 8-bit indexes."
+      }
+    },
+    {
+      "at": "8280DB",
+      "count": 7,
+      "m": 8,
+      "x": 8,
+      "role": "Unsigned comparisons implement the visibility window.",
+      "notes": {
+        "8280DD": "Set $81 before checking queue capacity.",
+        "8280E1": "Hadouken sets this selector to zero.",
+        "8280E7": "Read the bank $82 word."
+      }
+    },
+    {
+      "at": "82810B",
+      "count": 6,
+      "m": 8,
+      "x": 8,
+      "role": "Queue zero.",
+      "notes": {
+        "82810E": "At 32 entries skip the append but keep the in-range result.",
+        "828112": "Double the count for word addresses."
+      }
+    },
+    {
+      "at": "828116",
+      "count": 3,
+      "m": 16,
+      "x": 8,
+      "role": "Queue zero.",
+      "notes": {
+        "828117": "Append D to $0960."
+      }
+    },
+    {
+      "at": "82811C",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Queue zero.",
+      "notes": {
+        "82811C": "Increment the byte count."
+      }
+    },
+    {
+      "at": "848EEA",
+      "count": 9,
+      "m": 8,
+      "x": 8,
+      "role": "Advance the sequence delay.",
+      "notes": {
+        "848EEE": "Decrement once.",
+        "848EF0": "A nonzero result skips the cursor update.",
+        "848EF5": "Use data bank $AF on expiry."
+      }
+    },
+    {
+      "at": "848EF8",
+      "count": 7,
+      "m": 16,
+      "x": 8,
+      "role": "Advance the sequence delay.",
+      "notes": {
+        "848EFA": "Ordinary stride is three bytes.",
+        "848EFF": "The old status chooses the relative wrap.",
+        "848F03": "The verified flight displacement is minus nine. The impact displacement is minus three."
+      }
+    },
+    {
+      "at": "848F07",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Resolve a family directory and sequence offset.",
+      "notes": {
+        "848F09": "The following path uses 16-bit A and 16-bit indexes."
+      }
+    },
+    {
+      "at": "848F0B",
+      "count": 11,
+      "m": 16,
+      "x": 16,
+      "role": "Resolve a family directory and sequence offset.",
+      "notes": {
+        "848F0B": "Save the selector word. Only its low byte matters.",
+        "848F18": "Form three times the family.",
+        "848F1C": "Family $AB uses $AF:A201."
+      }
+    },
+    {
+      "at": "848F24",
+      "count": 4,
+      "m": 8,
+      "x": 16,
+      "role": "Resolve a family directory and sequence offset.",
+      "notes": {
+        "848F24": "Load the bank from the third byte."
+      }
+    },
+    {
+      "at": "848F2C",
+      "count": 6,
+      "m": 16,
+      "x": 16,
+      "role": "Resolve a family directory and sequence offset.",
+      "notes": {
+        "848F32": "Select a word by doubling the selector.",
+        "848F34": "Hadouken reads relative offsets four and fifteen at $AF:E86F and $AF:E871.",
+        "848F36": "Add the base, producing $AF:E873 or $AF:E87E."
+      }
+    },
+    {
+      "at": "848F38",
+      "count": 2,
+      "m": 16,
+      "x": 16,
+      "role": "Publish the next control record.",
+      "notes": {
+        "848F38": "Both entries have M16. The selection path has X16 and the delay path has X8 until SEP."
+      }
+    },
+    {
+      "at": "848F3C",
+      "count": 12,
+      "m": 8,
+      "x": 8,
+      "role": "Publish the next control record.",
+      "notes": {
+        "848F3E": "Flight has three two-tick delays. Impact reaches its signed status after three four-tick delays.",
+        "848F44": "The action tests this field before a later update.",
+        "848F4D": "Mark the pending work consumed at $84:8FCA.",
+        "848F4F": "Restore original bank and widths."
+      }
+    },
+    {
+      "at": "848F51",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Publish the next control record.",
+      "notes": {
+        "848F51": "Return to the long-call site."
+      }
+    },
+    {
+      "at": "848FC8",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Follow a pending update only when bit seven is set.",
+      "notes": {
+        "848FC8": "Fast exit restores P."
+      }
+    },
+    {
+      "at": "848FC9",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Follow a pending update only when bit seven is set.",
+      "notes": {
+        "848FC9": "Return to the long-call site."
+      }
+    },
+    {
+      "at": "848FCA",
+      "count": 13,
+      "m": 8,
+      "x": 8,
+      "role": "Follow a pending update only when bit seven is set.",
+      "notes": {
+        "848FD5": "Conditional side effect before the pending check.",
+        "848FDC": "Return if there is nothing pending.",
+        "848FE0": "Clear bit 7.",
+        "848FE5": "Switch to $85 and leave $86 on the stack for the common return."
+      }
+    },
+    {
+      "at": "848FE8",
+      "count": 14,
+      "m": 16,
+      "x": 16,
+      "role": "Follow a pending update only when bit seven is set.",
+      "notes": {
+        "848FFE": "Index relative words at the base supplied in +$31.",
+        "849000": "Add that base to the offset."
+      }
+    },
+    {
+      "at": "849083",
+      "count": 2,
+      "m": 8,
+      "x": 16,
+      "role": "Common pending-work return.",
+      "notes": {
+        "849083": "Restore bank $86. X16 on an empty list, X8 on a completed list. PLP restores caller widths."
+      }
+    },
+    {
+      "at": "849085",
+      "count": 1,
+      "m": 8,
+      "x": 16,
+      "role": "Common pending-work return.",
+      "notes": {
+        "849085": "Return to the long-call site."
+      }
+    },
+    {
+      "at": "80D267",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "Enemy pass follows the weapon update.",
+      "notes": {
+        "80D26F": "Continue at $80D274."
+      }
+    },
+    {
+      "at": "80D271",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Enemy pass follows the weapon update.",
+      "notes": {
+        "80D271": "An ordinary enemy test can observe a shot that entered flight earlier on this tick."
+      }
+    },
+    {
+      "at": "849B43",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Generic target scans the same eight weapon slots.",
+      "notes": {
+        "849B43": "The following path uses 8-bit A and 16-bit indexes."
+      }
+    },
+    {
+      "at": "849B45",
+      "count": 17,
+      "m": 8,
+      "x": 16,
+      "role": "Generic target scans the same eight weapon slots.",
+      "notes": {
+        "849B49": "Strip the upper bit before the zero-health check.",
+        "849B4F": "Target veto skips the scan.",
+        "849B53": "Require nonzero target visibility.",
+        "849B55": "Start at the weapon pool base.",
+        "849B5D": "Skip empty slots.",
+        "849B62": "Require zero weapon veto. The test does not reject a pending phase six by itself.",
+        "849B64": "Same-bank JSL includes the bank byte.",
+        "849B68": "Carry clear advances to the next slot.",
+        "849B6A": "First admitted overlap transfers to the damage handler."
+      }
+    },
+    {
+      "at": "849B6D",
+      "count": 1,
+      "m": 8,
+      "x": 16,
+      "role": "Generic target scans the same eight weapon slots.",
+      "notes": {
+        "849B6D": "The following path uses 16-bit A and 16-bit indexes."
+      }
+    },
+    {
+      "at": "849B6F",
+      "count": 5,
+      "m": 16,
+      "x": 16,
+      "role": "Generic target scans the same eight weapon slots.",
+      "notes": {
+        "849B74": "Stop before $1428."
+      }
+    },
+    {
+      "at": "849B79",
+      "count": 1,
+      "m": 8,
+      "x": 16,
+      "role": "Generic target scans the same eight weapon slots.",
+      "notes": {
+        "849B79": "The following path uses 8-bit A and 8-bit indexes."
+      }
+    },
+    {
+      "at": "849B7B",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Generic target scans the same eight weapon slots.",
+      "notes": {
+        "849B7B": "Return zero on no result."
+      }
+    },
+    {
+      "at": "849C0E",
+      "count": 6,
+      "m": 8,
+      "x": 16,
+      "role": "Overlap using two data-bank descriptors and integer centers.",
+      "notes": {
+        "849C11": "Both descriptor words must be nonzero."
+      }
+    },
+    {
+      "at": "849C16",
+      "count": 5,
+      "m": 8,
+      "x": 16,
+      "role": "Overlap using two data-bank descriptors and integer centers.",
+      "notes": {
+        "849C1C": "Null weapon descriptor returns C clear."
+      }
+    },
+    {
+      "at": "849C1E",
+      "count": 1,
+      "m": 8,
+      "x": 16,
+      "role": "Overlap using two data-bank descriptors and integer centers.",
+      "notes": {
+        "849C1E": "The following path uses 16-bit A and 16-bit indexes."
+      }
+    },
+    {
+      "at": "849C20",
+      "count": 10,
+      "m": 16,
+      "x": 16,
+      "role": "Overlap using two data-bank descriptors and integer centers.",
+      "notes": {
+        "849C24": "Capture pixel X and Y without the fractional bytes."
+      }
+    },
+    {
+      "at": "849C39",
+      "count": 20,
+      "m": 8,
+      "x": 16,
+      "role": "Overlap using two data-bank descriptors and integer centers.",
+      "notes": {
+        "849C44": "Y becomes the weapon descriptor and X the target descriptor.",
+        "849C4D": "Rebind D to zero for scratch.",
+        "849C52": "Sum horizontal extents.",
+        "849C5D": "Sum vertical extents."
+      }
+    },
+    {
+      "at": "849C66",
+      "count": 75,
+      "m": 16,
+      "x": 16,
+      "role": "Overlap using two data-bank descriptors and integer centers.",
+      "notes": {
+        "849C66": "For $86:BEAC the horizontal offset is zero.",
+        "849C74": "Word BIT tests bit six of scratch $08 for the weapon.",
+        "849C8E": "Test the corresponding facing bit at $09 for the target.",
+        "849C9C": "Compute the horizontal center difference.",
+        "849CA0": "Remember the sign and take the magnitude.",
+        "849CAB": "Compare extent sum against that magnitude by subtraction.",
+        "849CAD": "Add one for contact calculation without disturbing carry.",
+        "849CBA": "Reject on horizontal separation. Touching edges are included.",
+        "849CBC": "The signed weapon Y offset at $86:BEAD is minus one.",
+        "849CE3": "Form the vertical center difference.",
+        "849CF2": "Carry from the vertical comparison is the final overlap result."
+      }
+    },
+    {
+      "at": "849D03",
+      "count": 4,
+      "m": 8,
+      "x": 16,
+      "role": "Overlap using two data-bank descriptors and integer centers.",
+      "notes": {
+        "849D03": "Restore D and both indexes without changing C."
+      }
+    },
+    {
+      "at": "849E10",
+      "count": 1,
+      "m": 8,
+      "x": 16,
+      "role": "Target response based on class and the independent weapon selector.",
+      "notes": {
+        "849E10": "The following path uses 16-bit A and 16-bit indexes."
+      }
+    },
+    {
+      "at": "849E12",
+      "count": 13,
+      "m": 16,
+      "x": 16,
+      "role": "Target response based on class and the independent weapon selector.",
+      "notes": {
+        "849E12": "Save the 16-bit shot address.",
+        "849E18": "Weapon index four is a column, independent of the target class.",
+        "849E23": "Double the low target class byte.",
+        "849E25": "Read a relative row offset at $86:EF37 plus the doubled class.",
+        "849E29": "Add the unscaled column."
+      }
+    },
+    {
+      "at": "849E2F",
+      "count": 15,
+      "m": 8,
+      "x": 16,
+      "role": "Target response based on class and the independent weapon selector.",
+      "notes": {
+        "849E35": "Publish the weapon index.",
+        "849E40": "Lookup by data bank $86. The first twenty class words give $80 for classes 0 and 19, zero for 5 and $20 for the other seventeen in column four.",
+        "849E43": "Nonnegative values take the normal arithmetic path.",
+        "849E4B": "A negative entry indexes a bank $84 handler by its low seven bits."
+      }
+    },
+    {
+      "at": "849E53",
+      "count": 27,
+      "m": 8,
+      "x": 16,
+      "role": "Target response based on class and the independent weapon selector.",
+      "notes": {
+        "849E55": "A zero cost also clears the return indicator.",
+        "849E61": "Selector four skips the unrelated request.",
+        "849E6E": "Subtract the selected amount from low-seven-bit health.",
+        "849E73": "Zero or a negative result selects the lethal path.",
+        "849E7F": "A surviving target requests phase eight even for zero damage.",
+        "849E82": "Reset impact substate and the flight latch.",
+        "849E8F": "Veto further tests for this shot."
+      }
+    },
+    {
+      "at": "849E94",
+      "count": 15,
+      "m": 8,
+      "x": 16,
+      "role": "Target response based on class and the independent weapon selector.",
+      "notes": {
+        "849E94": "On defeat clear target health.",
+        "849E9D": "Set phase six without changing the flight latch or setting the shot veto.",
+        "849EA2": "Set target health bit seven.",
+        "849EA9": "Test the signed velocity for the direction flag."
+      }
+    },
+    {
+      "at": "849EB7",
+      "count": 4,
+      "m": 8,
+      "x": 16,
+      "role": "Target response based on class and the independent weapon selector.",
+      "notes": {
+        "849EB7": "Zero speed falls back to comparing pixel X."
+      }
+    },
+    {
+      "at": "849EC0",
+      "count": 8,
+      "m": 8,
+      "x": 16,
+      "role": "Target response based on class and the independent weapon selector.",
+      "notes": {
+        "849EC9": "Compute contact using both descriptors."
+      }
+    },
+    {
+      "at": "849ED0",
+      "count": 5,
+      "m": 16,
+      "x": 16,
+      "role": "Target response based on class and the independent weapon selector.",
+      "notes": {
+        "849ED3": "Store integer contact X.",
+        "849ED9": "Store integer contact Y."
+      }
+    },
+    {
+      "at": "849EDE",
+      "count": 5,
+      "m": 8,
+      "x": 8,
+      "role": "Target response based on class and the independent weapon selector.",
+      "notes": {
+        "849EE1": "A marked special result forces V set.",
+        "849EE3": "Return the saved response indicator in A."
+      }
+    },
+    {
+      "at": "849EE9",
+      "count": 13,
+      "m": 8,
+      "x": 16,
+      "role": "Two special responses.",
+      "notes": {
+        "849EEE": "Special offset zero selects phase four.",
+        "849EF1": "Enter the same impact substate as phase eight.",
+        "849EFB": "Increment the shot veto for selector four.",
+        "849EFE": "Return zero with a special marker."
+      }
+    },
+    {
+      "at": "849F0B",
+      "count": 4,
+      "m": 8,
+      "x": 16,
+      "role": "Two special responses.",
+      "notes": {
+        "849F10": "Offset two selects phase eight alone. No sampled Hadouken row here required it."
+      }
+    },
+    {
+      "at": "84A544",
+      "count": 23,
+      "m": 8,
+      "x": 16,
+      "role": "Calculate contact before updating +$33 and +$35.",
+      "notes": {
+        "84A547": "Recompute the signed overlap values with a bank-qualified call.",
+        "84A54B": "Save the weapon address.",
+        "84A553": "X holds the target descriptor and Y the weapon descriptor.",
+        "84A55D": "Deep X overlap uses the shot center directly.",
+        "84A562": "Otherwise halve the positive overlap.",
+        "84A568": "Select target edge by the signed overlap."
+      }
+    },
+    {
+      "at": "84A578",
+      "count": 3,
+      "m": 16,
+      "x": 16,
+      "role": "Calculate contact before updating +$33 and +$35.",
+      "notes": {
+        "84A57D": "Continue at $84A582."
+      }
+    },
+    {
+      "at": "84A57F",
+      "count": 12,
+      "m": 16,
+      "x": 16,
+      "role": "Calculate contact before updating +$33 and +$35.",
+      "notes": {
+        "84A593": "Subtract the half overlap from the right edge."
+      }
+    },
+    {
+      "at": "84A59B",
+      "count": 7,
+      "m": 8,
+      "x": 16,
+      "role": "Calculate contact before updating +$33 and +$35.",
+      "notes": {
+        "84A59E": "Adjust target center for facing."
+      }
+    },
+    {
+      "at": "84A5A9",
+      "count": 3,
+      "m": 16,
+      "x": 16,
+      "role": "Calculate contact before updating +$33 and +$35.",
+      "notes": {
+        "84A5AE": "Continue at $84A5B3."
+      }
+    },
+    {
+      "at": "84A5B0",
+      "count": 14,
+      "m": 16,
+      "x": 16,
+      "role": "Calculate contact before updating +$33 and +$35.",
+      "notes": {
+        "84A5C6": "Add the half overlap to the left edge."
+      }
+    },
+    {
+      "at": "84A5CE",
+      "count": 1,
+      "m": 8,
+      "x": 16,
+      "role": "Calculate contact before updating +$33 and +$35.",
+      "notes": {
+        "84A5CE": "The following path uses 16-bit A and 16-bit indexes."
+      }
+    },
+    {
+      "at": "84A5D0",
+      "count": 6,
+      "m": 16,
+      "x": 16,
+      "role": "Calculate contact before updating +$33 and +$35.",
+      "notes": {
+        "84A5D4": "Use the weapon pixel X on the deep branch."
+      }
+    },
+    {
+      "at": "84A5DD",
+      "count": 9,
+      "m": 8,
+      "x": 16,
+      "role": "Calculate contact before updating +$33 and +$35.",
+      "notes": {
+        "84A5E3": "Repeat the extent test vertically.",
+        "84A5EE": "Select target edge by vertical sign."
+      }
+    },
+    {
+      "at": "84A5F5",
+      "count": 3,
+      "m": 16,
+      "x": 16,
+      "role": "Calculate contact before updating +$33 and +$35.",
+      "notes": {
+        "84A5FA": "Continue at $84A5FF."
+      }
+    },
+    {
+      "at": "84A5FC",
+      "count": 12,
+      "m": 16,
+      "x": 16,
+      "role": "Calculate contact before updating +$33 and +$35.",
+      "notes": {
+        "84A610": "Subtract half overlap from the lower edge."
+      }
+    },
+    {
+      "at": "84A618",
+      "count": 2,
+      "m": 8,
+      "x": 16,
+      "role": "Calculate contact before updating +$33 and +$35.",
+      "notes": {
+        "84A61B": "The following path uses 16-bit A and 16-bit indexes."
+      }
+    },
+    {
+      "at": "84A61D",
+      "count": 3,
+      "m": 16,
+      "x": 16,
+      "role": "Calculate contact before updating +$33 and +$35.",
+      "notes": {
+        "84A622": "Continue at $84A627."
+      }
+    },
+    {
+      "at": "84A624",
+      "count": 14,
+      "m": 16,
+      "x": 16,
+      "role": "Calculate contact before updating +$33 and +$35.",
+      "notes": {
+        "84A63A": "Add half overlap to the upper edge."
+      }
+    },
+    {
+      "at": "84A642",
+      "count": 1,
+      "m": 8,
+      "x": 16,
+      "role": "Calculate contact before updating +$33 and +$35.",
+      "notes": {
+        "84A642": "The following path uses 16-bit A and 16-bit indexes."
+      }
+    },
+    {
+      "at": "84A644",
+      "count": 4,
+      "m": 16,
+      "x": 16,
+      "role": "Calculate contact before updating +$33 and +$35.",
+      "notes": {
+        "84A647": "Deep Y uses the shot pixel Y.",
+        "84A64D": "Restore caller widths and flags."
+      }
+    },
+    {
+      "at": "84A64E",
+      "count": 1,
+      "m": 8,
+      "x": 16,
+      "role": "Calculate contact before updating +$33 and +$35.",
+      "notes": {
+        "84A64E": "Return to the long-call site."
+      }
+    }
+  ],
+  "fields": [
+    {
+      "base": "Hadouken record D=$1228 + $40 * i, i=0..7",
+      "offset": "+$00",
+      "size": 1,
+      "meaning": "Positive occupancy from allocation. A nonzero byte admits ordinary dispatch. Restricted dispatch requires bit seven.",
+      "refs": [
+        "81A110",
+        "80D3FB",
+        "80D418",
+        "8283A5"
+      ]
+    },
+    {
+      "base": "Hadouken record D=$1228 + $40 * i, i=0..7",
+      "offset": "+$01",
+      "size": 1,
+      "meaning": "Outer dispatch byte. Zero initializes, two flies, four and eight share impact control, six restores flight.",
+      "refs": [
+        "838DAF",
+        "838DC1",
+        "838E07",
+        "838E1E",
+        "849E7F",
+        "849E9D",
+        "849EEE"
+      ]
+    },
+    {
+      "base": "Hadouken record D=$1228 + $40 * i, i=0..7",
+      "offset": "+$02",
+      "size": 1,
+      "meaning": "Unscaled secondary byte offset. Flight expects zero. Impact uses zero, two, four. Four skips directly to cleanup when out of range.",
+      "refs": [
+        "838E0B",
+        "838E22",
+        "838E51",
+        "838E6C",
+        "838E83",
+        "849E82"
+      ]
+    },
+    {
+      "base": "Hadouken record D=$1228 + $40 * i, i=0..7",
+      "offset": "+$03",
+      "size": 1,
+      "meaning": "First-flight latch. A lethal response leaves it set so phase six proceeds directly to motion.",
+      "refs": [
+        "838E29",
+        "838E2D",
+        "849E85",
+        "8283A7"
+      ]
+    },
+    {
+      "base": "Hadouken record D=$1228 + $40 * i, i=0..7",
+      "offset": "+$04",
+      "size": 3,
+      "meaning": "X in units of 1/256 pixel. Pixel replacement writes +$05 and +$06. Neither initialization nor impact clears the low fraction.",
+      "refs": [
+        "838DE9",
+        "828241",
+        "828245",
+        "828251",
+        "838E60"
+      ]
+    },
+    {
+      "base": "Hadouken record D=$1228 + $40 * i, i=0..7",
+      "offset": "+$07",
+      "size": 3,
+      "meaning": "Y in units of 1/256 pixel. Pixel Y starts three above the player. Flight does not integrate Y.",
+      "refs": [
+        "838DF2",
+        "838E64",
+        "8280C6"
+      ]
+    },
+    {
+      "base": "Hadouken record D=$1228 + $40 * i, i=0..7",
+      "offset": "+$0A",
+      "size": 1,
+      "meaning": "Local weapon ID. Also used as an unscaled damage column.",
+      "refs": [
+        "81A117",
+        "80D449",
+        "849E15"
+      ]
+    },
+    {
+      "base": "Hadouken record D=$1228 + $40 * i, i=0..7",
+      "offset": "+$0E",
+      "size": 1,
+      "meaning": "Visibility result. Flight tests the entire byte for zero. Queue saturation leaves $81 intact.",
+      "refs": [
+        "80D447",
+        "8280D6",
+        "8280DD",
+        "838E18"
+      ]
+    },
+    {
+      "base": "Hadouken record D=$1228 + $40 * i, i=0..7",
+      "offset": "+$0F",
+      "size": 1,
+      "meaning": "Sequence status. Impact checks bit seven before advancing, so the terminal mark triggers one last submission and delayed removal.",
+      "refs": [
+        "848F44",
+        "838E7D",
+        "838E83"
+      ]
+    },
+    {
+      "base": "Hadouken record D=$1228 + $40 * i, i=0..7",
+      "offset": "+$10",
+      "size": 1,
+      "meaning": "Resource selector $FF. The word BIT at this address takes its overflow result from the next byte.",
+      "refs": [
+        "838DCA",
+        "838DDE",
+        "838E36",
+        "848FE8"
+      ]
+    },
+    {
+      "base": "Hadouken record D=$1228 + $40 * i, i=0..7",
+      "offset": "+$11",
+      "size": 1,
+      "meaning": "Flags equal player +$11 masked by $70, then OR six. Bit six controls spawn side and velocity.",
+      "refs": [
+        "838DD7",
+        "838DDE",
+        "838E36",
+        "849C39"
+      ]
+    },
+    {
+      "base": "Hadouken record D=$1228 + $40 * i, i=0..7",
+      "offset": "+$12",
+      "size": 1,
+      "meaning": "Even queue offset zero.",
+      "refs": [
+        "838DCE",
+        "8280E1"
+      ]
+    },
+    {
+      "base": "Hadouken record D=$1228 + $40 * i, i=0..7",
+      "offset": "+$13",
+      "size": 1,
+      "meaning": "Sequence countdown. Movement visits tick flight after integration. Impact initialization does not consume a delay tick.",
+      "refs": [
+        "848F3E",
+        "848EEE",
+        "838E4C",
+        "838E8D"
+      ]
+    },
+    {
+      "base": "Hadouken record D=$1228 + $40 * i, i=0..7",
+      "offset": "+$14",
+      "size": 2,
+      "meaning": "Cursor to three-byte records in bank $AF. Flight has a six-tick loop. Impact reaches its terminal record on tick twelve, queues cleanup on thirteen, then releases on fourteen after setup.",
+      "refs": [
+        "848F20",
+        "848F38",
+        "848EF8",
+        "848F03"
+      ]
+    },
+    {
+      "base": "Hadouken record D=$1228 + $40 * i, i=0..7",
+      "offset": "+$16",
+      "size": 1,
+      "meaning": "Sequence directory index $AB.",
+      "refs": [
+        "838E02",
+        "848F0E"
+      ]
+    },
+    {
+      "base": "Hadouken record D=$1228 + $40 * i, i=0..7",
+      "offset": "+$17",
+      "size": 1,
+      "meaning": "Pending marker in bit seven. Cleared by the consumer before indexing with the low seven bits.",
+      "refs": [
+        "848F4D",
+        "848FDA",
+        "848FE0"
+      ]
+    },
+    {
+      "base": "Hadouken record D=$1228 + $40 * i, i=0..7",
+      "offset": "+$18",
+      "size": 1,
+      "meaning": "Resource byte explicitly cleared on allocation.",
+      "refs": [
+        "838DCC"
+      ]
+    },
+    {
+      "base": "Hadouken record D=$1228 + $40 * i, i=0..7",
+      "offset": "+$1A",
+      "size": 2,
+      "meaning": "Signed X velocity in units of 1/256 pixel. Set to $0400 or $FC00 on first flight. A stale word can survive earlier allocation.",
+      "refs": [
+        "838E3D",
+        "828243",
+        "849EA9"
+      ]
+    },
+    {
+      "base": "Hadouken record D=$1228 + $40 * i, i=0..7",
+      "offset": "+$20",
+      "size": 2,
+      "meaning": "Hitbox descriptor in DB=$86. Center offset (0,-1) and half extents (10,12) pixels.",
+      "refs": [
+        "838DFC",
+        "849C16",
+        "849C44",
+        "84A54F"
+      ]
+    },
+    {
+      "base": "Hadouken record D=$1228 + $40 * i, i=0..7",
+      "offset": "+$22",
+      "size": 4,
+      "meaning": "Prior integer X and Y sampled only on ordinary dispatch.",
+      "refs": [
+        "80D43D",
+        "80D441"
+      ]
+    },
+    {
+      "base": "Hadouken record D=$1228 + $40 * i, i=0..7",
+      "offset": "+$30",
+      "size": 1,
+      "meaning": "Enemy collision veto. Two on initialization, zero while flying, nonzero for impact or out-of-bounds removal. A lethal hit leaves zero.",
+      "refs": [
+        "838DC3",
+        "838E2F",
+        "838E68",
+        "838E24",
+        "849B5F",
+        "849E8F",
+        "849EFB"
+      ]
+    },
+    {
+      "base": "Hadouken record D=$1228 + $40 * i, i=0..7",
+      "offset": "+$31",
+      "size": 2,
+      "meaning": "Local resource offset $A957. The pending consumer selects data bank $85 for this indirect lookup.",
+      "refs": [
+        "838DF7",
+        "848FE5",
+        "848FFE"
+      ]
+    },
+    {
+      "base": "Hadouken record D=$1228 + $40 * i, i=0..7",
+      "offset": "+$33",
+      "size": 2,
+      "meaning": "Integer contact X, stored even when the lethal response will ignore it.",
+      "refs": [
+        "849ED3",
+        "838E5E"
+      ]
+    },
+    {
+      "base": "Hadouken record D=$1228 + $40 * i, i=0..7",
+      "offset": "+$35",
+      "size": 2,
+      "meaning": "Integer contact Y. Independent of the player byte at the same relative offset.",
+      "refs": [
+        "849ED9",
+        "838E62"
+      ]
+    },
+    {
+      "base": "Player D=$0BA8",
+      "offset": "+$02",
+      "size": 1,
+      "meaning": "Player action selector. The command admits 0,2,4 or $0A and sets $42.",
+      "refs": [
+        "81A0FB",
+        "81A0D9",
+        "81829C",
+        "8195D2"
+      ]
+    },
+    {
+      "base": "Player D=$0BA8",
+      "offset": "+$03",
+      "size": 1,
+      "meaning": "Cast substate. Release is committed before allocation, so failure does not cause retries.",
+      "refs": [
+        "81A0DB",
+        "81900D",
+        "81901A",
+        "81902B"
+      ]
+    },
+    {
+      "base": "Player D=$0BA8",
+      "offset": "+$11",
+      "size": 1,
+      "meaning": "Published player flags at $0BB9. Final facing is merged before the ordinary weapon scan.",
+      "refs": [
+        "818193",
+        "818195",
+        "838DD0"
+      ]
+    },
+    {
+      "base": "Player D=$0BA8",
+      "offset": "+$27",
+      "size": 1,
+      "meaning": "Exact admission value $20.",
+      "refs": [
+        "81A0EC",
+        "81A0EE"
+      ]
+    },
+    {
+      "base": "Player D=$0BA8",
+      "offset": "+$33",
+      "size": 1,
+      "meaning": "Selected weapon must be zero both at admission and for emission.",
+      "refs": [
+        "81A0E8",
+        "819033"
+      ]
+    },
+    {
+      "base": "Player D=$0BA8",
+      "offset": "+$35",
+      "size": 1,
+      "meaning": "General weapon count at $0BDD. Increment on successful reservation and decrement on final cleanup.",
+      "refs": [
+        "81A113",
+        "838E95"
+      ]
+    },
+    {
+      "base": "Player D=$0BA8",
+      "offset": "+$37",
+      "size": 1,
+      "meaning": "Prepared direction nibble. Bit six participates in the last input gate alongside +$39 and +$3B.",
+      "refs": [
+        "81A065",
+        "81A087",
+        "81A0AA",
+        "81A0C4",
+        "81A0C6",
+        "81A0CC"
+      ]
+    },
+    {
+      "base": "Player D=$0BA8",
+      "offset": "+$69",
+      "size": 1,
+      "meaning": "Bit six selects the matching forward direction. Also merged into +$11.",
+      "refs": [
+        "81A07E",
+        "81A0A1",
+        "818193"
+      ]
+    },
+    {
+      "base": "Player D=$0BA8",
+      "offset": "+$7D",
+      "size": 1,
+      "meaning": "Nonzero value at $0C25 vetoes command admission. Other meanings remain unassigned.",
+      "refs": [
+        "81A0E4"
+      ]
+    },
+    {
+      "base": "Player D=$0BA8",
+      "offset": "+$7F",
+      "size": 1,
+      "meaning": "Even command step 0,2,4,6.",
+      "refs": [
+        "81A058",
+        "81A06F",
+        "81A090",
+        "81A0B3",
+        "81A0DD"
+      ]
+    },
+    {
+      "base": "Player D=$0BA8",
+      "offset": "+$80",
+      "size": 1,
+      "meaning": "Twenty-visit countdown checked before each match after the initial down.",
+      "refs": [
+        "81A073",
+        "81A076",
+        "81A096",
+        "81A099",
+        "81A0B9",
+        "81A0BC"
+      ]
+    },
+    {
+      "base": "Player D=$0BA8",
+      "offset": "+$8D",
+      "size": 1,
+      "meaning": "Hadouken-specific counter at $0C35. Admission requires zero. The projectile increments it on initialization and decrements it one visit after removal is scheduled.",
+      "refs": [
+        "81A0E0",
+        "838DC5",
+        "838E92"
+      ]
+    },
+    {
+      "base": "Target D during the $84:9B43 enemy-side test",
+      "offset": "+$27",
+      "size": 1,
+      "meaning": "Low seven bits supply target health. The ordinary response sets bit seven after subtraction.",
+      "refs": [
+        "849B45",
+        "849B49",
+        "849E69",
+        "849E75",
+        "849EA2"
+      ]
+    },
+    {
+      "base": "Target D during the $84:9B43 enemy-side test",
+      "offset": "+$28",
+      "size": 1,
+      "meaning": "Response class. Select a relative word at $86:EF37 plus twice this byte. Add the weapon ID to its value for the final byte lookup relative to the same base.",
+      "refs": [
+        "849E1E",
+        "849E25",
+        "849E29",
+        "849E40"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$1F7E",
+      "size": 1,
+      "meaning": "Command requires bit seven.",
+      "refs": [
+        "81A0F2",
+        "81A0F5"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$1F1E",
+      "size": 2,
+      "meaning": "Address of the weapon undergoing the standard target response.",
+      "refs": [
+        "849E12"
+      ]
+    }
+  ],
+  "pointers": [
+    {
+      "at": "81819C",
+      "width": 2,
+      "bank": "81",
+      "target": "818258",
+      "use": "818162",
+      "meaning": "Word at byte offset $02. Active player."
+    },
+    {
+      "at": "8182E3",
+      "width": 2,
+      "bank": "81",
+      "target": "81900D",
+      "use": "81829E",
+      "meaning": "Word at byte offset $42. Hadouken action."
+    },
+    {
+      "at": "81A05D",
+      "width": 2,
+      "bank": "81",
+      "target": "81A065",
+      "use": "81A05A",
+      "meaning": "Word at byte offset $00. Down."
+    },
+    {
+      "at": "81A05F",
+      "width": 2,
+      "bank": "81",
+      "target": "81A076",
+      "use": "81A05A",
+      "meaning": "Word at byte offset $02. Down and forward."
+    },
+    {
+      "at": "81A061",
+      "width": 2,
+      "bank": "81",
+      "target": "81A099",
+      "use": "81A05A",
+      "meaning": "Word at byte offset $04. Forward."
+    },
+    {
+      "at": "81A063",
+      "width": 2,
+      "bank": "81",
+      "target": "81A0BC",
+      "use": "81A05A",
+      "meaning": "Word at byte offset $06. Attack gate."
+    },
+    {
+      "at": "819012",
+      "width": 2,
+      "bank": "81",
+      "target": "819018",
+      "use": "81900F",
+      "meaning": "Word at byte offset $00. Start."
+    },
+    {
+      "at": "819014",
+      "width": 2,
+      "bank": "81",
+      "target": "819025",
+      "use": "81900F",
+      "meaning": "Word at byte offset $02. Prepare."
+    },
+    {
+      "at": "819016",
+      "width": 2,
+      "bank": "81",
+      "target": "819045",
+      "use": "81900F",
+      "meaning": "Word at byte offset $04. Release."
+    },
+    {
+      "at": "80F6AD",
+      "width": 2,
+      "bank": "80",
+      "target": "80F6F5",
+      "use": "80D44D",
+      "meaning": "Word at byte offset $08. Weapon ID $04."
+    },
+    {
+      "at": "838DB5",
+      "width": 2,
+      "bank": "83",
+      "target": "838DBF",
+      "use": "838DB1",
+      "meaning": "Word at byte offset $00. Initialize."
+    },
+    {
+      "at": "838DB7",
+      "width": 2,
+      "bank": "83",
+      "target": "838E0B",
+      "use": "838DB1",
+      "meaning": "Word at byte offset $02. Flight."
+    },
+    {
+      "at": "838DB9",
+      "width": 2,
+      "bank": "83",
+      "target": "838E51",
+      "use": "838DB1",
+      "meaning": "Word at byte offset $04. Special impact."
+    },
+    {
+      "at": "838DBB",
+      "width": 2,
+      "bank": "83",
+      "target": "838E05",
+      "use": "838DB1",
+      "meaning": "Word at byte offset $06. Resume flight."
+    },
+    {
+      "at": "838DBD",
+      "width": 2,
+      "bank": "83",
+      "target": "838E51",
+      "use": "838DB1",
+      "meaning": "Word at byte offset $08. Normal impact or immediate cleanup."
+    },
+    {
+      "at": "838E27",
+      "width": 2,
+      "bank": "83",
+      "target": "838E29",
+      "use": "838E0D",
+      "meaning": "Word at byte offset $00. Initialize or advance flight."
+    },
+    {
+      "at": "838E56",
+      "width": 2,
+      "bank": "83",
+      "target": "838E5C",
+      "use": "838E53",
+      "meaning": "Word at byte offset $00. Read contact and start impact."
+    },
+    {
+      "at": "838E58",
+      "width": 2,
+      "bank": "83",
+      "target": "838E7D",
+      "use": "838E53",
+      "meaning": "Word at byte offset $02. Wait for terminal marker."
+    },
+    {
+      "at": "838E5A",
+      "width": 2,
+      "bank": "83",
+      "target": "838E92",
+      "use": "838E53",
+      "meaning": "Word at byte offset $04. Release."
+    },
+    {
+      "at": "8280EA",
+      "width": 2,
+      "bank": "82",
+      "target": "82810B",
+      "use": "8280E7",
+      "meaning": "Word at byte offset $00. Queue the address."
+    },
+    {
+      "at": "849EE5",
+      "width": 2,
+      "bank": "84",
+      "target": "849EE9",
+      "use": "849E4B",
+      "meaning": "Word at byte offset $00. Deflection response."
+    },
+    {
+      "at": "849EE7",
+      "width": 2,
+      "bank": "84",
+      "target": "849F0B",
+      "use": "849E4B",
+      "meaning": "Word at byte offset $02. Alternate phase-eight response."
+    },
+    {
+      "at": "AFA201",
+      "width": 3,
+      "bank": "AF",
+      "target": "AFE86F",
+      "use": "848F1C",
+      "meaning": "Three-byte directory entry for family $AB. Low word at $84:8F1C and separate bank read at $84:8F24."
+    },
+    {
+      "at": "838DFA",
+      "width": 2,
+      "bank": "86",
+      "target": "86BEAC",
+      "use": "838DF9",
+      "meaning": "Descriptor immediate stored at +$20 and later read via DB=$86. Signed X,Y offsets 0,-1 and half extents 10,12."
+    },
+    {
+      "at": "838DF5",
+      "width": 2,
+      "bank": "85",
+      "target": "85A957",
+      "use": "838DF4",
+      "meaning": "Local base immediate. Data bank $85 is installed at $84:8FE5 before the indirect indexed read."
+    },
+    {
+      "at": "80D22D",
+      "width": 3,
+      "bank": "81",
+      "target": "81812E",
+      "use": "80D22C",
+      "meaning": "Enter player logic."
+    },
+    {
+      "at": "80D239",
+      "width": 2,
+      "bank": "80",
+      "target": "80D410",
+      "use": "80D238",
+      "meaning": "Restricted weapon pass."
+    },
+    {
+      "at": "80D23E",
+      "width": 2,
+      "bank": "80",
+      "target": "80D3F3",
+      "use": "80D23D",
+      "meaning": "Normal weapon pass."
+    },
+    {
+      "at": "81828E",
+      "width": 2,
+      "bank": "81",
+      "target": "81A058",
+      "use": "81828D",
+      "meaning": "Recognize the command."
+    },
+    {
+      "at": "81A0D3",
+      "width": 2,
+      "bank": "81",
+      "target": "81A0E0",
+      "use": "81A0D2",
+      "meaning": "Check admission."
+    },
+    {
+      "at": "819021",
+      "width": 3,
+      "bank": "84",
+      "target": "848F07",
+      "use": "819020",
+      "meaning": "Start preparation."
+    },
+    {
+      "at": "819030",
+      "width": 3,
+      "bank": "84",
+      "target": "848F07",
+      "use": "81902F",
+      "meaning": "Start release."
+    },
+    {
+      "at": "81903A",
+      "width": 3,
+      "bank": "80",
+      "target": "8088CD",
+      "use": "819039",
+      "meaning": "Issue one control request."
+    },
+    {
+      "at": "81903E",
+      "width": 2,
+      "bank": "81",
+      "target": "81A10A",
+      "use": "81903D",
+      "meaning": "Attempt one shot."
+    },
+    {
+      "at": "819041",
+      "width": 3,
+      "bank": "84",
+      "target": "848EEA",
+      "use": "819040",
+      "meaning": "Advance the current action."
+    },
+    {
+      "at": "81904A",
+      "width": 2,
+      "bank": "81",
+      "target": "8195CC",
+      "use": "819049",
+      "meaning": "End the cast."
+    },
+    {
+      "at": "81904D",
+      "width": 3,
+      "bank": "84",
+      "target": "848EEA",
+      "use": "81904C",
+      "meaning": "Tick release."
+    },
+    {
+      "at": "81A10B",
+      "width": 3,
+      "bank": "82",
+      "target": "82833E",
+      "use": "81A10A",
+      "meaning": "Find a free weapon slot."
+    },
+    {
+      "at": "80D400",
+      "width": 2,
+      "bank": "80",
+      "target": "80D439",
+      "use": "80D3FF",
+      "meaning": "Record position then dispatch."
+    },
+    {
+      "at": "80D41F",
+      "width": 2,
+      "bank": "80",
+      "target": "80D443",
+      "use": "80D41E",
+      "meaning": "Dispatch an admitted restricted slot."
+    },
+    {
+      "at": "80D428",
+      "width": 3,
+      "bank": "82",
+      "target": "8280B4",
+      "use": "80D427",
+      "meaning": "Visibility only."
+    },
+    {
+      "at": "80F6F6",
+      "width": 3,
+      "bank": "83",
+      "target": "838DAF",
+      "use": "80F6F5",
+      "meaning": "Long pointer to Hadouken."
+    },
+    {
+      "at": "838E11",
+      "width": 3,
+      "bank": "84",
+      "target": "848FCA",
+      "use": "838E10",
+      "meaning": "Pending sequence update."
+    },
+    {
+      "at": "838E15",
+      "width": 3,
+      "bank": "82",
+      "target": "8280B4",
+      "use": "838E14",
+      "meaning": "Visibility and lifetime test."
+    },
+    {
+      "at": "838E44",
+      "width": 3,
+      "bank": "84",
+      "target": "848F07",
+      "use": "838E43",
+      "meaning": "Flight selector zero."
+    },
+    {
+      "at": "838E49",
+      "width": 3,
+      "bank": "82",
+      "target": "82823E",
+      "use": "838E48",
+      "meaning": "Apply horizontal motion."
+    },
+    {
+      "at": "838E4D",
+      "width": 3,
+      "bank": "84",
+      "target": "848EEA",
+      "use": "838E4C",
+      "meaning": "Advance flight delay."
+    },
+    {
+      "at": "838E6F",
+      "width": 3,
+      "bank": "82",
+      "target": "8280B4",
+      "use": "838E6E",
+      "meaning": "Submit at integer contact."
+    },
+    {
+      "at": "838E75",
+      "width": 3,
+      "bank": "84",
+      "target": "848F07",
+      "use": "838E74",
+      "meaning": "Impact selector one."
+    },
+    {
+      "at": "838E79",
+      "width": 3,
+      "bank": "84",
+      "target": "848FCA",
+      "use": "838E78",
+      "meaning": "Process new marker."
+    },
+    {
+      "at": "838E86",
+      "width": 3,
+      "bank": "82",
+      "target": "8280B4",
+      "use": "838E85",
+      "meaning": "Submit impact."
+    },
+    {
+      "at": "838E8A",
+      "width": 3,
+      "bank": "84",
+      "target": "848FCA",
+      "use": "838E89",
+      "meaning": "Consume pending work."
+    },
+    {
+      "at": "838E8E",
+      "width": 3,
+      "bank": "84",
+      "target": "848EEA",
+      "use": "838E8D",
+      "meaning": "Tick impact."
+    },
+    {
+      "at": "838E99",
+      "width": 3,
+      "bank": "82",
+      "target": "8283A3",
+      "use": "838E98",
+      "meaning": "Release slot."
+    },
+    {
+      "at": "849B65",
+      "width": 3,
+      "bank": "84",
+      "target": "849C0E",
+      "use": "849B64",
+      "meaning": "Overlap, three-byte operand within bank $84."
+    },
+    {
+      "at": "849B6B",
+      "width": 2,
+      "bank": "84",
+      "target": "849E10",
+      "use": "849B6A",
+      "meaning": "Enter response in the same program bank."
+    },
+    {
+      "at": "849ECA",
+      "width": 3,
+      "bank": "84",
+      "target": "84A544",
+      "use": "849EC9",
+      "meaning": "Contact calculation with full bank byte."
+    },
+    {
+      "at": "84A548",
+      "width": 3,
+      "bank": "84",
+      "target": "849C0E",
+      "use": "84A547",
+      "meaning": "Overlap for contact using a three-byte operand."
+    }
+  ],
+  "gaps": [
+    "Only the existing rightward trace was checked. The sequence, opposite direction, special responses, overlap ordering and pool exhaustion are static findings. No emulator or tests were run. The input recognizer acts on already prepared player bytes. The intervening player helpers can still affect the final action.",
+    "X1HadoukenWeapon.OnThink computes its camera test before Step moves the shot and uses 32-pixel vertical margins. The ordinary native path tests the new pixel position with Y minus camera in [-16,240). Compare edge crossings with the actual host camera dimensions. The trace does not record the camera.",
+    "X1HadoukenProjectileControl.Hit and Reflect round contact coordinates down. Native impact initialization overwrites only the pixel words and leaves slot fractions intact. The supplied sample has zero fractions. The host also supplies the shot origin on reflection, whereas the reviewed native response calls the common contact calculator.",
+    "The generic damage path shown here applies where a target uses $84:9B43. Custom enemy handlers can differ. Damage depends on a table row. The class indices sampled below do not establish all possible target mappings. Normalization of a raw slot, external clearing, manual weapon changes or new target checks later in one tick can affect visible outcomes."
+  ]
+}

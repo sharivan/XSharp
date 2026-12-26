@@ -1,0 +1,2321 @@
+{
+  "id": "x3-shared-04a873",
+  "game": "X3",
+  "title": "Grounded first arm action $4A across stock release, Hyper Charge and landing",
+  "summary": "The X3 USA helper at $04A873 forces 8-bit A and indexes, loads $4A and jumps to $04B900. With D=$09D8 its only memory writes are $09DA=$4A and $09DB=0. RTS returns with A low $4A, N=0, Z=0, C and V unchanged. All four verified callers use byte registers. Three JSRs select the action before the player dispatch. The landing JMP instead exits a running $4E callback, carrying the low three marker bits to the next ground entry. The first ground callback can queue a second shot, switch back to air, or allocate a primary weapon at a marker. The setter itself leaves velocity, stocks, input, animation and +$90 alone. In the usual X3 path SnesArmFiringControl queues a resume selector of 48 plus the three-bit phase on landing, matching the ground entry at $049422.",
+  "sources": [
+    "docs/parity/native-code/x3/x3-hyper-charge.md",
+    "docs/parity/native-code/x3/x3-service-04ad76.md",
+    "docs/parity/native-code/x3/x3-service-04c988.md",
+    "docs/parity/native-code/x3/x3-service-04a63c.md",
+    "docs/parity/native-code/x3/x3-player-states.md",
+    "XSharp/Engine/Players/SnesArmFiringControl.cs",
+    "XSharp/Engine/Players/SnesBusterChargeControl.cs",
+    "XSharp/Engine/Entities/PlayerArmFiring.cs",
+    "XSharp/Engine/Entities/PlayerBusterCharge.cs",
+    "XSharp/Engine/Entities/PlayerX3HyperCharge.cs",
+    "XSharp/Engine/Entities/Player.cs",
+    "XSharpShared/Engine/Players/X3/X3HyperChargeControl.cs",
+    "XSharp.Tests/Fixtures/Armor/x3-hyper-charge.csv",
+    "XSharp.Tests/PlayerHyperChargeTests.cs",
+    "XSharp.Tests/X3HyperChargeTests.cs"
+  ],
+  "gaps": [
+    "Static difference worth testing with a fresh Shot edge in ready Hyper mode and no prior buffer. Native $04AAF7 sets +$AC bit 0 before $0493FE tests it. This skips buffering the initiating edge on the first callback. PlayerX3HyperCharge begins the pair and advances the arm on the same input. PlayerArmFiring forwards PressedShot and SnesArmFiringControl.Step sets buffered when the first arm sees that edge. Verify the integrated Buffered value and eventual second shot on a single press followed by a hold.",
+    "A second difference concerns +$B7. With $1FB2 bit 7 the ROM stores 2 and includes it in the phase 4 exit test. X3HyperChargeControl.Step accepts only two stocks. PlayerX3HyperCharge starts those two at 2 while SnesBusterChargeControl.Restore admits SaberStored values 0, 1 and 128. Check the optional saber path separately. The fixture does not establish its reachability.",
+    "The local x3-hyper-charge.csv fixture has 1,687 captured rows. At step 27 the hold case has action 0, second stock 2 and Hyper phase 4. The full case with a second Shot at step 22 has action $4C, substate 0 and second stock 2 at step 27. This compares existing records only. No fresh replay or game execution was performed.",
+    "The ground release paths can reach dispatch in the same update unless another service replaces the action. External control overrides, the full air callback, script timing, the sensor services and all equipment combinations are outside this review. Indexed ROM values assume DBR $06."
+  ],
+  "pointers": [
+    {
+      "at": "04A878",
+      "use": "04A877",
+      "width": 2,
+      "bank": "04",
+      "target": "04B900",
+      "meaning": "Same-bank tail jump. There is no return to $A87A."
+    },
+    {
+      "at": "048009",
+      "use": "048008",
+      "width": 3,
+      "bank": "04",
+      "target": "04CAFB",
+      "meaning": "Player status probe."
+    },
+    {
+      "at": "048205",
+      "use": "048204",
+      "width": 2,
+      "bank": "04",
+      "target": "04AA46",
+      "meaning": "Hyper processing precedes the ordinary charge dispatch."
+    },
+    {
+      "at": "048208",
+      "use": "048207",
+      "width": 2,
+      "bank": "04",
+      "target": "04AB61",
+      "meaning": "Check stock actions and ordinary charge."
+    },
+    {
+      "at": "04820B",
+      "use": "04820A",
+      "width": 2,
+      "bank": "04",
+      "target": "04A8C8",
+      "meaning": "Check directional requests."
+    },
+    {
+      "at": "04820E",
+      "use": "04820D",
+      "width": 2,
+      "bank": "04",
+      "target": "04A994",
+      "meaning": "Check dash requests."
+    },
+    {
+      "at": "048211",
+      "use": "048210",
+      "width": 2,
+      "bank": "04",
+      "target": "04B104",
+      "meaning": "Update the low-HP state."
+    },
+    {
+      "at": "048218",
+      "use": "048217",
+      "width": 2,
+      "bank": "04",
+      "target": "04A6D4",
+      "meaning": "Test override eligibility."
+    },
+    {
+      "at": "048223",
+      "use": "048222",
+      "width": 2,
+      "bank": "04",
+      "target": "04A7D0",
+      "meaning": "Handle the exceptional $EC request."
+    },
+    {
+      "at": "04822C",
+      "use": "04822B",
+      "width": 2,
+      "bank": "04",
+      "target": "04B900",
+      "meaning": "Another caller of the shared body supplies the low seven bits of +$A3."
+    },
+    {
+      "at": "04823D",
+      "use": "04823C",
+      "width": 2,
+      "bank": "04",
+      "target": "04A9E0",
+      "meaning": "Final pre-dispatch service."
+    },
+    {
+      "at": "048249",
+      "use": "048248",
+      "width": 2,
+      "bank": "04",
+      "target": "04A600",
+      "meaning": "Deferred requests are processed next."
+    },
+    {
+      "at": "049420",
+      "use": "04941F",
+      "width": 2,
+      "bank": "04",
+      "target": "04A63C",
+      "meaning": "Prepare player sequence group."
+    },
+    {
+      "at": "049428",
+      "use": "049427",
+      "width": 2,
+      "bank": "04",
+      "target": "04B8F4",
+      "meaning": "Begin the resulting sequence."
+    },
+    {
+      "at": "049433",
+      "use": "049432",
+      "width": 2,
+      "bank": "04",
+      "target": "04986B",
+      "meaning": "Save the current marker phase and prepare upward velocity."
+    },
+    {
+      "at": "049436",
+      "use": "049435",
+      "width": 2,
+      "bank": "04",
+      "target": "04A888",
+      "meaning": "Switch to action $4E without running it here."
+    },
+    {
+      "at": "04943F",
+      "use": "04943E",
+      "width": 2,
+      "bank": "04",
+      "target": "04986B",
+      "meaning": "On lost support prepare the same marker transfer."
+    },
+    {
+      "at": "049446",
+      "use": "049445",
+      "width": 2,
+      "bank": "04",
+      "target": "04A888",
+      "meaning": "Switch to $4E with no upward impulse."
+    },
+    {
+      "at": "04944D",
+      "use": "04944C",
+      "width": 3,
+      "bank": "02",
+      "target": "02D8C4",
+      "meaning": "Search weapon slots, returning M8 X16."
+    },
+    {
+      "at": "049453",
+      "use": "049452",
+      "width": 2,
+      "bank": "04",
+      "target": "049C86",
+      "meaning": "Build first stock in the free slot."
+    },
+    {
+      "at": "04946C",
+      "use": "04946B",
+      "width": 2,
+      "bank": "04",
+      "target": "04A62A",
+      "meaning": "Sample direction."
+    },
+    {
+      "at": "049471",
+      "use": "049470",
+      "width": 2,
+      "bank": "04",
+      "target": "04A87A",
+      "meaning": "Select $4C. SEP there normalizes either index width."
+    },
+    {
+      "at": "049478",
+      "use": "049477",
+      "width": 2,
+      "bank": "04",
+      "target": "049CF7",
+      "meaning": "Clear activity bit 0."
+    },
+    {
+      "at": "04947B",
+      "use": "04947A",
+      "width": 2,
+      "bank": "04",
+      "target": "04A6EA",
+      "meaning": "Return to action zero."
+    },
+    {
+      "at": "04947E",
+      "use": "04947D",
+      "width": 2,
+      "bank": "04",
+      "target": "04B8FB",
+      "meaning": "Tail to the sequence tick when neither follow-up nor terminal path wins."
+    },
+    {
+      "at": "0494A5",
+      "use": "0494A4",
+      "width": 2,
+      "bank": "04",
+      "target": "04B8F4",
+      "meaning": "Start the selected sequence."
+    },
+    {
+      "at": "049883",
+      "use": "049882",
+      "width": 2,
+      "bank": "04",
+      "target": "04B905",
+      "meaning": "Tail to the speed-parameter setter."
+    },
+    {
+      "at": "0498C5",
+      "use": "0498C4",
+      "width": 2,
+      "bank": "04",
+      "target": "04A63C",
+      "meaning": "Prepare the player group."
+    },
+    {
+      "at": "0498CD",
+      "use": "0498CC",
+      "width": 2,
+      "bank": "04",
+      "target": "04B8F4",
+      "meaning": "Start the sequence."
+    },
+    {
+      "at": "0498E4",
+      "use": "0498E3",
+      "width": 2,
+      "bank": "04",
+      "target": "04A873",
+      "meaning": "Tail jump installs $4A. The shared RTS returns to $048244, so the new ground callback waits until another action dispatch."
+    },
+    {
+      "at": "0498F5",
+      "use": "0498F4",
+      "width": 2,
+      "bank": "04",
+      "target": "04AFA6",
+      "meaning": "Reapply steering before further movement tests."
+    },
+    {
+      "at": "0499A0",
+      "use": "04999F",
+      "width": 3,
+      "bank": "02",
+      "target": "02D8C4",
+      "meaning": "Search weapon slots, returning M8 X16."
+    },
+    {
+      "at": "0499A6",
+      "use": "0499A5",
+      "width": 2,
+      "bank": "04",
+      "target": "049C86",
+      "meaning": "Same first-stock builder as the ground path."
+    },
+    {
+      "at": "0499C3",
+      "use": "0499C2",
+      "width": 2,
+      "bank": "04",
+      "target": "04A62A",
+      "meaning": "Sample input."
+    },
+    {
+      "at": "0499C6",
+      "use": "0499C5",
+      "width": 2,
+      "bank": "04",
+      "target": "04A88F",
+      "meaning": "Switch to airborne second action $50."
+    },
+    {
+      "at": "049A08",
+      "use": "049A07",
+      "width": 2,
+      "bank": "04",
+      "target": "04A63C",
+      "meaning": "Prepare the player group."
+    },
+    {
+      "at": "049A21",
+      "use": "049A20",
+      "width": 2,
+      "bank": "04",
+      "target": "04B8F4",
+      "meaning": "Start the second airborne sequence."
+    },
+    {
+      "at": "049CD3",
+      "use": "049CD2",
+      "width": 3,
+      "bank": "01",
+      "target": "01802B",
+      "meaning": "Submit control request 5."
+    },
+    {
+      "at": "04A7F2",
+      "use": "04A7F1",
+      "width": 2,
+      "bank": "04",
+      "target": "04B900",
+      "meaning": "Call the same action body with a different byte and return through a local RTS."
+    },
+    {
+      "at": "04A7FA",
+      "use": "04A7F9",
+      "width": 2,
+      "bank": "04",
+      "target": "04B900",
+      "meaning": "Write $70 and clear the substate."
+    },
+    {
+      "at": "04A802",
+      "use": "04A801",
+      "width": 2,
+      "bank": "04",
+      "target": "04B900",
+      "meaning": "Write $72 and clear the substate."
+    },
+    {
+      "at": "04A87F",
+      "use": "04A87E",
+      "width": 2,
+      "bank": "04",
+      "target": "04B900",
+      "meaning": "Use the same stores with action $4C."
+    },
+    {
+      "at": "04A886",
+      "use": "04A885",
+      "width": 2,
+      "bank": "04",
+      "target": "04B900",
+      "meaning": "The adjacent entry selects $5C."
+    },
+    {
+      "at": "04A88D",
+      "use": "04A88C",
+      "width": 2,
+      "bank": "04",
+      "target": "04B900",
+      "meaning": "Same width and flag contract, action $4E."
+    },
+    {
+      "at": "04A894",
+      "use": "04A893",
+      "width": 2,
+      "bank": "04",
+      "target": "04B900",
+      "meaning": "Action $50."
+    },
+    {
+      "at": "04A89B",
+      "use": "04A89A",
+      "width": 2,
+      "bank": "04",
+      "target": "04B900",
+      "meaning": "The adjacent entry selects $5E."
+    },
+    {
+      "at": "04AB0B",
+      "use": "04AB0A",
+      "width": 2,
+      "bank": "04",
+      "target": "04ADEB",
+      "meaning": "Test the current action with Z and V."
+    },
+    {
+      "at": "04AB22",
+      "use": "04AB21",
+      "width": 3,
+      "bank": "01",
+      "target": "01802B",
+      "meaning": "Submit control request 5."
+    },
+    {
+      "at": "04AB2A",
+      "use": "04AB29",
+      "width": 2,
+      "bank": "04",
+      "target": "04A873",
+      "meaning": "Call the $4A setter with byte registers."
+    },
+    {
+      "at": "04AB2F",
+      "use": "04AB2E",
+      "width": 2,
+      "bank": "04",
+      "target": "04AE1F",
+      "meaning": "Test secondary actions."
+    },
+    {
+      "at": "04AB36",
+      "use": "04AB35",
+      "width": 2,
+      "bank": "04",
+      "target": "04A888",
+      "meaning": "Air match selects $4E after clearing +$90."
+    },
+    {
+      "at": "04AB62",
+      "use": "04AB61",
+      "width": 2,
+      "bank": "04",
+      "target": "04AE38",
+      "meaning": "Test a separate second-stock request."
+    },
+    {
+      "at": "04AB65",
+      "use": "04AB64",
+      "width": 2,
+      "bank": "04",
+      "target": "04AEBD",
+      "meaning": "Test the saber request."
+    },
+    {
+      "at": "04AB68",
+      "use": "04AB67",
+      "width": 2,
+      "bank": "04",
+      "target": "04AF13",
+      "meaning": "Advance presentation state."
+    },
+    {
+      "at": "04AB96",
+      "use": "04AB95",
+      "width": 3,
+      "bank": "01",
+      "target": "01802B",
+      "meaning": "Submit the conditional control request."
+    },
+    {
+      "at": "04ACBF",
+      "use": "04ACBE",
+      "width": 2,
+      "bank": "04",
+      "target": "04AD76",
+      "meaning": "Common release cleanup."
+    },
+    {
+      "at": "04ACC2",
+      "use": "04ACC1",
+      "width": 2,
+      "bank": "04",
+      "target": "04ADAC",
+      "meaning": "Check special selection."
+    },
+    {
+      "at": "04ACC7",
+      "use": "04ACC6",
+      "width": 2,
+      "bank": "04",
+      "target": "04ADEB",
+      "meaning": "Primary classifier."
+    },
+    {
+      "at": "04ACE5",
+      "use": "04ACE4",
+      "width": 2,
+      "bank": "04",
+      "target": "04A873",
+      "meaning": "Install action $4A, leaving +$90 untouched."
+    },
+    {
+      "at": "04ACEA",
+      "use": "04ACE9",
+      "width": 2,
+      "bank": "04",
+      "target": "04AE1F",
+      "meaning": "Check secondary actions."
+    },
+    {
+      "at": "04ACEF",
+      "use": "04ACEE",
+      "width": 2,
+      "bank": "04",
+      "target": "04A888",
+      "meaning": "Select airborne $4E."
+    },
+    {
+      "at": "04AD39",
+      "use": "04AD38",
+      "width": 2,
+      "bank": "04",
+      "target": "04AD76",
+      "meaning": "Release cleanup."
+    },
+    {
+      "at": "04AD3C",
+      "use": "04AD3B",
+      "width": 2,
+      "bank": "04",
+      "target": "04ADAC",
+      "meaning": "Test special selection before classification."
+    },
+    {
+      "at": "04AD41",
+      "use": "04AD40",
+      "width": 2,
+      "bank": "04",
+      "target": "04ADEB",
+      "meaning": "Primary classifier."
+    },
+    {
+      "at": "04AD52",
+      "use": "04AD51",
+      "width": 2,
+      "bank": "04",
+      "target": "04A873",
+      "meaning": "Call $A873 with byte registers."
+    },
+    {
+      "at": "04AD57",
+      "use": "04AD56",
+      "width": 2,
+      "bank": "04",
+      "target": "04AE1F",
+      "meaning": "Check secondary actions."
+    },
+    {
+      "at": "04AD5C",
+      "use": "04AD5B",
+      "width": 2,
+      "bank": "04",
+      "target": "04A888",
+      "meaning": "Air match installs $4E."
+    },
+    {
+      "at": "04AD82",
+      "use": "04AD81",
+      "width": 3,
+      "bank": "01",
+      "target": "01802B",
+      "meaning": "Submit request 3."
+    },
+    {
+      "at": "04AD86",
+      "use": "04AD85",
+      "width": 2,
+      "bank": "04",
+      "target": "04B6D6",
+      "meaning": "Tail into the shared reset."
+    },
+    {
+      "at": "04ADB9",
+      "use": "04ADB8",
+      "width": 2,
+      "bank": "04",
+      "target": "04ADCA",
+      "meaning": "Check blocked states."
+    },
+    {
+      "at": "04AE60",
+      "use": "04AE5F",
+      "width": 2,
+      "bank": "04",
+      "target": "04ADEB",
+      "meaning": "Classify again."
+    },
+    {
+      "at": "04AEB0",
+      "use": "04AEAF",
+      "width": 2,
+      "bank": "04",
+      "target": "04A87A",
+      "meaning": "Request $4C."
+    },
+    {
+      "at": "04AEB3",
+      "use": "04AEB2",
+      "width": 2,
+      "bank": "04",
+      "target": "04AE1F",
+      "meaning": "Test air actions."
+    },
+    {
+      "at": "04AEBA",
+      "use": "04AEB9",
+      "width": 2,
+      "bank": "04",
+      "target": "04A88F",
+      "meaning": "Request $50 after clearing +$90."
+    },
+    {
+      "at": "04AEF7",
+      "use": "04AEF6",
+      "width": 2,
+      "bank": "04",
+      "target": "04AD9C",
+      "meaning": "Request release presentation cleanup."
+    },
+    {
+      "at": "04AEFA",
+      "use": "04AEF9",
+      "width": 2,
+      "bank": "04",
+      "target": "04ADEB",
+      "meaning": "Reuse the primary classifier."
+    },
+    {
+      "at": "04AF08",
+      "use": "04AF07",
+      "width": 2,
+      "bank": "04",
+      "target": "04A881",
+      "meaning": "Tail call the $5C setter."
+    },
+    {
+      "at": "04AF0B",
+      "use": "04AF0A",
+      "width": 2,
+      "bank": "04",
+      "target": "04AE1F",
+      "meaning": "Check remaining actions."
+    },
+    {
+      "at": "04AF10",
+      "use": "04AF0F",
+      "width": 2,
+      "bank": "04",
+      "target": "04A896",
+      "meaning": "Air match requests $5E."
+    },
+    {
+      "at": "04B8F7",
+      "use": "04B8F6",
+      "width": 3,
+      "bank": "04",
+      "target": "04B967",
+      "meaning": "Start sequence."
+    },
+    {
+      "at": "04B8FC",
+      "use": "04B8FB",
+      "width": 3,
+      "bank": "04",
+      "target": "04B94A",
+      "meaning": "Advance the current sequence."
+    },
+    {
+      "at": "80D98C",
+      "use": "80D98B",
+      "width": 3,
+      "bank": "04",
+      "target": "048000",
+      "meaning": "JSL explicitly selects bank $04. The caller bytes also mirror at $00D98B."
+    },
+    {
+      "at": "048295",
+      "use": "048241",
+      "width": 2,
+      "bank": "04",
+      "target": "0493FC",
+      "meaning": "Arm action $4A, First grounded arm action $4A"
+    },
+    {
+      "at": "048297",
+      "use": "048241",
+      "width": 2,
+      "bank": "04",
+      "target": "049481",
+      "meaning": "Arm action $4C, Grounded second action $4C"
+    },
+    {
+      "at": "048299",
+      "use": "048241",
+      "width": 2,
+      "bank": "04",
+      "target": "04989B",
+      "meaning": "Arm action $4E, Airborne first arm action $4E"
+    },
+    {
+      "at": "04829B",
+      "use": "048241",
+      "width": 2,
+      "bank": "04",
+      "target": "0499F4",
+      "meaning": "Arm action $50, Airborne second action $50"
+    },
+    {
+      "at": "049411",
+      "use": "04940E",
+      "width": 2,
+      "bank": "04",
+      "target": "049417",
+      "meaning": "Ground first stage $00, Ground entry"
+    },
+    {
+      "at": "049413",
+      "use": "04940E",
+      "width": 2,
+      "bank": "04",
+      "target": "04942C",
+      "meaning": "Ground first stage $02, Ground Jump priority"
+    },
+    {
+      "at": "049415",
+      "use": "04940E",
+      "width": 2,
+      "bank": "04",
+      "target": "049480",
+      "meaning": "Ground first stage $04, Ground substate 4"
+    },
+    {
+      "at": "0498B0",
+      "use": "0498AD",
+      "width": 2,
+      "bank": "04",
+      "target": "0498B6",
+      "meaning": "Air first stage $00, Air entry"
+    },
+    {
+      "at": "0498B2",
+      "use": "0498AD",
+      "width": 2,
+      "bank": "04",
+      "target": "0498D5",
+      "meaning": "Air first stage $02, Land during air shot"
+    },
+    {
+      "at": "0498B4",
+      "use": "0498AD",
+      "width": 2,
+      "bank": "04",
+      "target": "0499EB",
+      "meaning": "Air first stage $04, Air substate 4"
+    },
+    {
+      "at": "049486",
+      "use": "049483",
+      "width": 2,
+      "bank": "04",
+      "target": "04948C",
+      "meaning": "Ground second entry 0."
+    },
+    {
+      "at": "04AA56",
+      "use": "04AA51",
+      "width": 2,
+      "bank": "04",
+      "target": "04AABF",
+      "meaning": "Hyper phase $02, Hyper ready exclusions"
+    },
+    {
+      "at": "04AA58",
+      "use": "04AA51",
+      "width": 2,
+      "bank": "04",
+      "target": "04AB3D",
+      "meaning": "Hyper phase $04, Wait for all stocks"
+    },
+    {
+      "at": "04ABBD",
+      "use": "04ABB2",
+      "width": 2,
+      "bank": "04",
+      "target": "04ACB8",
+      "meaning": "Ordinary charge phase $08, Phase 8 release"
+    },
+    {
+      "at": "04ABBF",
+      "use": "04ABB2",
+      "width": 2,
+      "bank": "04",
+      "target": "04AD28",
+      "meaning": "Ordinary charge phase $0A, Maximum phase"
+    },
+    {
+      "at": "04A60E",
+      "use": "04A60B",
+      "width": 2,
+      "bank": "04",
+      "target": "04A7ED",
+      "meaning": "Request offset after subtraction $00, Deferred action $6E"
+    },
+    {
+      "at": "04A610",
+      "use": "04A60B",
+      "width": 2,
+      "bank": "04",
+      "target": "04A7F5",
+      "meaning": "Request offset after subtraction $02, Deferred action $70"
+    },
+    {
+      "at": "04A612",
+      "use": "04A60B",
+      "width": 2,
+      "bank": "04",
+      "target": "04A7FD",
+      "meaning": "Request offset after subtraction $04, Deferred action $72"
+    },
+    {
+      "at": "04A614",
+      "use": "04A60B",
+      "width": 2,
+      "bank": "04",
+      "target": "04A881",
+      "meaning": "Request offset after subtraction $06, Ground saber setter"
+    },
+    {
+      "at": "0499F9",
+      "use": "0499F6",
+      "width": 2,
+      "bank": "04",
+      "target": "0499FF",
+      "meaning": "Air second entry 0."
+    }
+  ],
+  "fields": [
+    {
+      "base": "Player D = $09D8",
+      "offset": "+$02",
+      "size": 1,
+      "meaning": "Action byte, already a byte offset. Ground first $4A, ground second $4C, air first $4E, air second $50.",
+      "refs": [
+        "04B900",
+        "04823F",
+        "04ADEB",
+        "04AE1F"
+      ]
+    },
+    {
+      "base": "Player D = $09D8",
+      "offset": "+$03",
+      "size": 1,
+      "meaning": "Substate byte set to zero by the service and advanced to 2 by entry callbacks.",
+      "refs": [
+        "04B902",
+        "04940C",
+        "049419",
+        "0498AB",
+        "0498B8",
+        "048238"
+      ]
+    },
+    {
+      "base": "Player D = $09D8",
+      "offset": "+$0F",
+      "size": 1,
+      "meaning": "Marker bits 0..2 resume across landing and jump. Bit 6 requests emission, bit 4 allows a buffered second and bit 7 ends the action.",
+      "refs": [
+        "0498DB",
+        "04986B",
+        "049448",
+        "04945F",
+        "049473"
+      ]
+    },
+    {
+      "base": "Player D = $09D8",
+      "offset": "+$1C",
+      "size": 2,
+      "meaning": "Vertical velocity in subpixels. The separate Jump helper loads $0553. Lost support explicitly cancels it.",
+      "refs": [
+        "04987E",
+        "049441",
+        "049443"
+      ]
+    },
+    {
+      "base": "Player D = $09D8",
+      "offset": "+$1E",
+      "size": 1,
+      "meaning": "Vertical decrement $40 installed by the air transition.",
+      "refs": [
+        "049877",
+        "0498C2"
+      ]
+    },
+    {
+      "base": "Player D = $09D8",
+      "offset": "+$2F",
+      "size": 1,
+      "meaning": "Jump transfer flag 8, cleared on landing or idle.",
+      "refs": [
+        "049873",
+        "0498E1",
+        "04A6EE"
+      ]
+    },
+    {
+      "base": "Player D = $09D8",
+      "offset": "+$33",
+      "size": 1,
+      "meaning": "Selected weapon. Hyper is $12. Other nonzero selections intercept ordinary release.",
+      "refs": [
+        "04ABA0",
+        "04ADAC",
+        "04AE51",
+        "04AEE0"
+      ]
+    },
+    {
+      "base": "Player D = $09D8",
+      "offset": "+$35",
+      "size": 1,
+      "meaning": "Active weapon count incremented on successful slot creation.",
+      "refs": [
+        "049CD9"
+      ]
+    },
+    {
+      "base": "Player D = $09D8",
+      "offset": "+$37",
+      "size": 1,
+      "meaning": "Held input. Bit 6 allows Hyper activation or continues ordinary charging.",
+      "refs": [
+        "04AAEF",
+        "04ACB8",
+        "04AD2C"
+      ]
+    },
+    {
+      "base": "Player D = $09D8",
+      "offset": "+$3B",
+      "size": 1,
+      "meaning": "New input. Bit 6 buffers a second arm, bit 7 requests Jump.",
+      "refs": [
+        "049402",
+        "04942C",
+        "0498A1",
+        "04AE49",
+        "04AED8"
+      ]
+    },
+    {
+      "base": "Player D = $09D8",
+      "offset": "+$57",
+      "size": 1,
+      "meaning": "Charge counter. Threshold 200 becomes 201 in the maximum phase.",
+      "refs": [
+        "04ACFC",
+        "04ACFE",
+        "04AD2A"
+      ]
+    },
+    {
+      "base": "Player D = $09D8",
+      "offset": "+$58",
+      "size": 1,
+      "meaning": "Charge phase, an even byte offset. Release from 8 clears it. Release from $0A may retain $0C.",
+      "refs": [
+        "04ABB0",
+        "04ACF5",
+        "04AD06",
+        "04AD66",
+        "04AD6C"
+      ]
+    },
+    {
+      "base": "Player D = $09D8",
+      "offset": "+$59",
+      "size": 1,
+      "meaning": "Pending shot request. Support routes use it instead of an arm action.",
+      "refs": [
+        "04AB17",
+        "04ACD3",
+        "04ACDC",
+        "04AD49",
+        "04AE5B"
+      ]
+    },
+    {
+      "base": "Player D = $09D8",
+      "offset": "+$5C",
+      "size": 2,
+      "meaning": "Shared speed parameter set to $0178 on ground-to-air transfer.",
+      "refs": [
+        "04B90A"
+      ]
+    },
+    {
+      "base": "Player D = $09D8",
+      "offset": "+$5E",
+      "size": 1,
+      "meaning": "Combined movement contact. Bit 2 floor wins over bit 3 ceiling in airborne action $4E.",
+      "refs": [
+        "048012",
+        "049438",
+        "0498D5"
+      ]
+    },
+    {
+      "base": "Player D = $09D8",
+      "offset": "+$7D",
+      "size": 1,
+      "meaning": "Nonzero gates the Hyper opener and further charging.",
+      "refs": [
+        "04AAE5",
+        "04AB6A"
+      ]
+    },
+    {
+      "base": "Player D = $09D8",
+      "offset": "+$7E",
+      "size": 1,
+      "meaning": "Bit 0 set on arm entry and cleared on terminal exit.",
+      "refs": [
+        "04941D",
+        "0498BC",
+        "049CF9"
+      ]
+    },
+    {
+      "base": "Player D = $09D8",
+      "offset": "+$87",
+      "size": 1,
+      "meaning": "Bit 1 retains a second Shot edge. Grounded second entry consumes this bit to select $2A rather than $36.",
+      "refs": [
+        "04940A",
+        "049465",
+        "049498",
+        "04949C",
+        "0498A9",
+        "049A18"
+      ]
+    },
+    {
+      "base": "Player D = $09D8",
+      "offset": "+$8E",
+      "size": 1,
+      "meaning": "First arm stock. Set to 2 for Hyper and consumed only by the selected release route or builder.",
+      "refs": [
+        "04AAFB",
+        "04AB1D",
+        "04ACF3",
+        "04AD60",
+        "049C8D",
+        "049C9A"
+      ]
+    },
+    {
+      "base": "Player D = $09D8",
+      "offset": "+$8F",
+      "size": 1,
+      "meaning": "Second arm stock, checked in the Hyper exit and by the independent second-shot path.",
+      "refs": [
+        "04AAFD",
+        "04AB3F",
+        "04ACD7",
+        "04AE4D"
+      ]
+    },
+    {
+      "base": "Player D = $09D8",
+      "offset": "+$90",
+      "size": 1,
+      "meaning": "Saved marker offset. Ground and air entries consume it. Hyper clears it before either setter while landing supplies a new value.",
+      "refs": [
+        "04AB27",
+        "04AB33",
+        "0498DF",
+        "04986F",
+        "049425",
+        "04942A",
+        "0498CA",
+        "0498D3"
+      ]
+    },
+    {
+      "base": "Player D = $09D8",
+      "offset": "+$A3",
+      "size": 1,
+      "meaning": "Negative pending action can supersede a release before player action dispatch.",
+      "refs": [
+        "048213",
+        "048227",
+        "04823A",
+        "04AAC3"
+      ]
+    },
+    {
+      "base": "Player D = $09D8",
+      "offset": "+$A5",
+      "size": 1,
+      "meaning": "Bit 7 permits an explicit override substate. Bit 1 marks first airborne emission.",
+      "refs": [
+        "04822E",
+        "0498D1",
+        "0499AA"
+      ]
+    },
+    {
+      "base": "Player D = $09D8",
+      "offset": "+$A9",
+      "size": 1,
+      "meaning": "Shot request modifier, set to 8 on support paths.",
+      "refs": [
+        "04AB1B",
+        "04ACE0",
+        "04AD4D"
+      ]
+    },
+    {
+      "base": "Player D = $09D8",
+      "offset": "+$AC",
+      "size": 1,
+      "meaning": "Transient bit 0 blocks a repeated press on Hyper entry. Bit 5 gates release and bit 7 changes cleanup. Mask $29 clears after the callback.",
+      "refs": [
+        "04AAF7",
+        "0493FC",
+        "04989B",
+        "048246",
+        "04AD76",
+        "04AEC6"
+      ]
+    },
+    {
+      "base": "Player D = $09D8",
+      "offset": "+$AD",
+      "size": 1,
+      "meaning": "Current selector written by sequence initialization.",
+      "refs": [
+        "04B8F4"
+      ]
+    },
+    {
+      "base": "Player D = $09D8",
+      "offset": "+$B6",
+      "size": 1,
+      "meaning": "Character selector used by stock classification and weapon ID lookup.",
+      "refs": [
+        "04ACCD",
+        "049C89",
+        "049CCB"
+      ]
+    },
+    {
+      "base": "Player D = $09D8",
+      "offset": "+$B7",
+      "size": 1,
+      "meaning": "Optional saber stock. Checked in both the maximum charge exit and Hyper phase 4.",
+      "refs": [
+        "04AB04",
+        "04AB08",
+        "04AB41",
+        "04AD62",
+        "04AEDC",
+        "04AEF4"
+      ]
+    },
+    {
+      "base": "Player D = $09D8",
+      "offset": "+$B8",
+      "size": 1,
+      "meaning": "Post-callback request, consumed before indexing its own table.",
+      "refs": [
+        "04A600",
+        "04A609"
+      ]
+    },
+    {
+      "base": "Player D = $09D8",
+      "offset": "+$BE",
+      "size": 1,
+      "meaning": "Hyper phase. Ready 2 becomes 4 on a successful action match. Phase 4 waits for all three stocks to clear.",
+      "refs": [
+        "04AA4F",
+        "04AB3A",
+        "04AB47"
+      ]
+    },
+    {
+      "base": "Weapon slot, X",
+      "offset": "+$00",
+      "size": 1,
+      "meaning": "Activation byte incremented on success. Search tests the full header word.",
+      "refs": [
+        "02D8C9",
+        "049CD6"
+      ]
+    },
+    {
+      "base": "Weapon slot, X",
+      "offset": "+$0A",
+      "size": 1,
+      "meaning": "ID from the first-stock table.",
+      "refs": [
+        "049C93"
+      ]
+    },
+    {
+      "base": "Weapon slot, X",
+      "offset": "+$0B",
+      "size": 1,
+      "meaning": "Character selector copied as parameter.",
+      "refs": [
+        "049CCD"
+      ]
+    },
+    {
+      "base": "Weapon slot, X",
+      "offset": "+$3C",
+      "size": 1,
+      "meaning": "Shot family $60 when grounded or $86 in air.",
+      "refs": [
+        "049457",
+        "0499AE"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "+$1F44",
+      "size": 1,
+      "meaning": "Mirrored ground or air family.",
+      "refs": [
+        "04945A",
+        "0499B1"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "+$1FB2",
+      "size": 1,
+      "meaning": "Bit 7 controls optional third stock on Hyper setup for X.",
+      "refs": [
+        "04AAFF",
+        "04AEC1"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "+$1FCC",
+      "size": 1,
+      "meaning": "Whole points in the low six bits gate phase dispatch.",
+      "refs": [
+        "04AA46"
+      ]
+    }
+  ],
+  "blocks": [
+    {
+      "at": "04A873",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Grounded first arm setter",
+      "notes": {
+        "04A873": "Force both widths to 8. If entering with wide indexes this discards their high bytes. C and V survive.",
+        "04A875": "Load constant $4A, clearing N and Z. No input register value selects the action.",
+        "04A877": "Same-bank tail jump. There is no return to $A87A."
+      }
+    },
+    {
+      "at": "02D8C1",
+      "count": 2,
+      "m": 16,
+      "x": 16,
+      "role": "Weapon slot available",
+      "notes": {
+        "02D8C1": "Force Z=1 and M8 with X16 containing the slot address."
+      }
+    },
+    {
+      "at": "02D8C4",
+      "count": 13,
+      "m": 8,
+      "x": 8,
+      "role": "Weapon slot search",
+      "notes": {
+        "02D8C6": "Begin at $10D8.",
+        "02D8CC": "Zero header word takes the success exit.",
+        "02D8D0": "Step by $40.",
+        "02D8D4": "Stop at $1318 exclusive.",
+        "02D8DB": "Failure returns A=1 and Z clear with M8 X16."
+      }
+    },
+    {
+      "at": "048000",
+      "count": 10,
+      "m": 8,
+      "x": 8,
+      "role": "Player direct page",
+      "notes": {
+        "048002": "Force byte A and indexes before the player update.",
+        "048004": "Stack the direct page base $09D8.",
+        "048007": "Install it in D.",
+        "048008": "Player status probe.",
+        "048010": "Combine +$2B and +$2C into +$5E before action tests."
+      }
+    },
+    {
+      "at": "048204",
+      "count": 14,
+      "m": 8,
+      "x": 8,
+      "role": "Player update order",
+      "notes": {
+        "048204": "Hyper processing precedes the ordinary charge dispatch.",
+        "048207": "Check stock actions and ordinary charge.",
+        "04820A": "Check directional requests.",
+        "04820D": "Check dash requests.",
+        "048210": "Update the low-HP state.",
+        "048215": "Without a negative pending code, skip to final preparation.",
+        "048217": "Test override eligibility.",
+        "048222": "Handle the exceptional $EC request."
+      }
+    },
+    {
+      "at": "048227",
+      "count": 16,
+      "m": 8,
+      "x": 8,
+      "role": "Commit overrides and run one action",
+      "notes": {
+        "04822B": "Another caller of the shared body supplies the low seven bits of +$A3.",
+        "048238": "Optional substate override from +$A6.",
+        "04823C": "Final pre-dispatch service.",
+        "04823F": "X is already an even byte offset.",
+        "048241": "JSR uses the current action once. The return address is shared by all action tails.",
+        "048246": "Clear temporary bits $29 in +$AC only after the callback returns.",
+        "048248": "Deferred requests are processed next."
+      }
+    },
+    {
+      "at": "0493FC",
+      "count": 10,
+      "m": 8,
+      "x": 8,
+      "role": "First grounded arm action $4A",
+      "notes": {
+        "0493FE": "Test transient bit 0 before looking at the fresh Shot bit.",
+        "049400": "Skip the buffer update when Hyper just selected the action.",
+        "049406": "Without a fresh edge retain existing buffer.",
+        "04940A": "Set bit 1 in +$87.",
+        "04940E": "Substate already indexes the $9411 word table."
+      }
+    },
+    {
+      "at": "049417",
+      "count": 10,
+      "m": 8,
+      "x": 8,
+      "role": "Ground entry",
+      "notes": {
+        "049419": "Set active substate 2.",
+        "04941D": "Set activity bit 0.",
+        "04941F": "Prepare player sequence group.",
+        "049425": "Add +$90 to selector $30 with carry clear.",
+        "049427": "Begin the resulting sequence.",
+        "04942A": "Consume saved phase and fall through into normal handling."
+      }
+    },
+    {
+      "at": "04942C",
+      "count": 5,
+      "m": 8,
+      "x": 8,
+      "role": "Ground Jump priority",
+      "notes": {
+        "049430": "Test fresh Jump before floor contact.",
+        "049432": "Save the current marker phase and prepare upward velocity.",
+        "049435": "Switch to action $4E without running it here."
+      }
+    },
+    {
+      "at": "049438",
+      "count": 7,
+      "m": 8,
+      "x": 8,
+      "role": "Ground support test",
+      "notes": {
+        "04943C": "Floor permits firing.",
+        "04943E": "On lost support prepare the same marker transfer.",
+        "049441": "Clear both vertical speed bytes on this path only.",
+        "049445": "Switch to $4E with no upward impulse."
+      }
+    },
+    {
+      "at": "049448",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Ground emission",
+      "notes": {
+        "04944A": "BIT direct sets V from marker bit 6. Skip allocation when clear.",
+        "04944C": "Search weapon slots, returning M8 X16."
+      }
+    },
+    {
+      "at": "049450",
+      "count": 6,
+      "m": 8,
+      "x": 16,
+      "role": "Ground slot result",
+      "notes": {
+        "049450": "A miss bypasses activation and stock consumption. X is still wide on that branch.",
+        "049452": "Build first stock in the free slot.",
+        "049457": "Store $60 in the slot and mirror it to $1F44.",
+        "04945D": "Narrow indexes only on success."
+      }
+    },
+    {
+      "at": "04945F",
+      "count": 9,
+      "m": 8,
+      "x": 8,
+      "role": "Ground follow-up",
+      "notes": {
+        "04945F": "Also entered with X16 after failure. The tests use byte A only.",
+        "049463": "Marker bit 4 opens the follow-up.",
+        "049469": "Require buffered bit 1 as well.",
+        "04946B": "Sample direction.",
+        "04946E": "Clear the transfer phase.",
+        "049470": "Select $4C. SEP there normalizes either index width."
+      }
+    },
+    {
+      "at": "049473",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "Ground terminal test",
+      "notes": {
+        "049475": "Nonnegative marker keeps the action. This path can inherit wide X on a miss.",
+        "049477": "Clear activity bit 0.",
+        "04947A": "Return to action zero."
+      }
+    },
+    {
+      "at": "04947D",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Ground sequence advance",
+      "notes": {
+        "04947D": "Tail to the sequence tick when neither follow-up nor terminal path wins."
+      }
+    },
+    {
+      "at": "049480",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Ground substate 4",
+      "notes": {
+        "049480": "Immediate return."
+      }
+    },
+    {
+      "at": "049481",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Grounded second action $4C",
+      "notes": {
+        "049483": "The separate word table is indexed by substate."
+      }
+    },
+    {
+      "at": "04948C",
+      "count": 15,
+      "m": 8,
+      "x": 8,
+      "role": "Consume ground buffer",
+      "notes": {
+        "049494": "Default base selector $36.",
+        "04949A": "Bit 1 clear retains the default.",
+        "04949C": "Clear the latched bit.",
+        "04949E": "Buffered base selector $2A.",
+        "0494A2": "Add saved phase.",
+        "0494A4": "Start the selected sequence.",
+        "0494A7": "Clear the transfer byte."
+      }
+    },
+    {
+      "at": "04986B",
+      "count": 12,
+      "m": 8,
+      "x": 8,
+      "role": "Ground-to-air transfer",
+      "notes": {
+        "04986F": "Save the low three bits of the current marker.",
+        "049873": "Set +$2F to 8.",
+        "049877": "Set vertical decrement $40.",
+        "04987E": "Prepare upward velocity $0553.",
+        "049882": "Tail to the speed-parameter setter."
+      }
+    },
+    {
+      "at": "04989B",
+      "count": 10,
+      "m": 8,
+      "x": 8,
+      "role": "Airborne first arm action $4E",
+      "notes": {
+        "04989F": "Temporary bit 0 suppresses fresh-edge buffering here too.",
+        "0498A9": "Set +$87 bit 1 on an eligible edge.",
+        "0498AD": "Substate table at $98B0."
+      }
+    },
+    {
+      "at": "0498B6",
+      "count": 15,
+      "m": 8,
+      "x": 8,
+      "role": "Air entry",
+      "notes": {
+        "0498B8": "Enter substate 2.",
+        "0498C2": "Apply vertical decrement $40.",
+        "0498C4": "Prepare the player group.",
+        "0498CA": "Add saved marker bits to base $43.",
+        "0498CC": "Start the sequence.",
+        "0498D1": "Clear the air emission latch.",
+        "0498D3": "Consume +$90 then fall through."
+      }
+    },
+    {
+      "at": "0498D5",
+      "count": 8,
+      "m": 8,
+      "x": 8,
+      "role": "Land during air shot",
+      "notes": {
+        "0498D9": "Test floor before ceiling or fresh Jump.",
+        "0498DD": "Save only the marker low three bits.",
+        "0498E1": "Clear +$2F without writing velocity.",
+        "0498E3": "Tail jump installs $4A. The shared RTS returns to $048244, so the new ground callback waits until another action dispatch."
+      }
+    },
+    {
+      "at": "0498E6",
+      "count": 8,
+      "m": 8,
+      "x": 8,
+      "role": "No floor",
+      "notes": {
+        "0498E8": "When ceiling bit 3 is set clear both vertical velocity bytes.",
+        "0498EE": "Clear horizontal velocity and +$1F.",
+        "0498F4": "Reapply steering before further movement tests."
+      }
+    },
+    {
+      "at": "04999B",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Air emission after intervening movement gates",
+      "notes": {
+        "04999D": "Marker bit 6 controls the allocation attempt.",
+        "04999F": "Search weapon slots, returning M8 X16."
+      }
+    },
+    {
+      "at": "0499A3",
+      "count": 8,
+      "m": 8,
+      "x": 16,
+      "role": "Air slot result",
+      "notes": {
+        "0499A3": "Miss skips consumption and leaves X wide.",
+        "0499A5": "Same first-stock builder as the ground path.",
+        "0499AA": "Latch air emission.",
+        "0499AE": "Slot and global family $86 differ from the ground $60."
+      }
+    },
+    {
+      "at": "0499B6",
+      "count": 8,
+      "m": 8,
+      "x": 8,
+      "role": "Air follow-up",
+      "notes": {
+        "0499BA": "Require marker bit 4.",
+        "0499C0": "Require buffer bit 1. X16 after a failed request does not change this byte test.",
+        "0499C2": "Sample input.",
+        "0499C5": "Switch to airborne second action $50."
+      }
+    },
+    {
+      "at": "0499EB",
+      "count": 5,
+      "m": 8,
+      "x": 8,
+      "role": "Air substate 4",
+      "notes": {
+        "0499EB": "Decrement the delay.",
+        "0499EF": "Resume substate 2 on zero."
+      }
+    },
+    {
+      "at": "0499F4",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Airborne second action $50",
+      "notes": {
+        "0499F6": "Independent substate table at $99F9."
+      }
+    },
+    {
+      "at": "0499FF",
+      "count": 22,
+      "m": 8,
+      "x": 8,
+      "role": "Consume air buffer",
+      "notes": {
+        "049A07": "Prepare the player group.",
+        "049A10": "Use base $49 normally.",
+        "049A18": "Clear an existing buffer and use $3D.",
+        "049A1E": "Add the transfer byte.",
+        "049A20": "Start the second airborne sequence.",
+        "049A29": "Unlike first-arm entry this returns without the live substep."
+      }
+    },
+    {
+      "at": "049C86",
+      "count": 16,
+      "m": 8,
+      "x": 16,
+      "role": "First stock builder",
+      "notes": {
+        "049C88": "Zero hidden high byte before transferring to 16-bit Y.",
+        "049C8D": "Byte index = twice character plus first stock.",
+        "049C90": "Assuming bank $06, indices 1 and 2 both read ID $1D.",
+        "049C97": "Publish ID plus one.",
+        "049C9A": "Consume +$8E after the successful search.",
+        "049CA4": "Join common activation."
+      }
+    },
+    {
+      "at": "049CCB",
+      "count": 7,
+      "m": 8,
+      "x": 16,
+      "role": "Weapon slot activation",
+      "notes": {
+        "049CCD": "Copy character to parameter.",
+        "049CD2": "Submit control request 5.",
+        "049CD6": "Activate the slot.",
+        "049CD9": "Increment the player weapon count."
+      }
+    },
+    {
+      "at": "049CF7",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Release pose",
+      "notes": {
+        "049CF9": "Clear bit 0 of +$7E."
+      }
+    },
+    {
+      "at": "04A600",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Deferred request check",
+      "notes": {
+        "04A602": "A nonzero request leaves this fast path.",
+        "04A604": "No request returns without dispatching the new action again."
+      }
+    },
+    {
+      "at": "04A605",
+      "count": 5,
+      "m": 8,
+      "x": 8,
+      "role": "Deferred dispatch",
+      "notes": {
+        "04A606": "Subtract 2 from the request byte.",
+        "04A609": "Consume it before entering the separate request table."
+      }
+    },
+    {
+      "at": "04A6EA",
+      "count": 6,
+      "m": 8,
+      "x": 8,
+      "role": "Idle reset",
+      "notes": {
+        "04A6EC": "Also clear +$55 and +$2F, unlike the first arm setter.",
+        "04A6F0": "Clear both action bytes."
+      }
+    },
+    {
+      "at": "04A7ED",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "Deferred action $6E",
+      "notes": {
+        "04A7F1": "Call the same action body with a different byte and return through a local RTS."
+      }
+    },
+    {
+      "at": "04A7F5",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "Deferred action $70",
+      "notes": {
+        "04A7F9": "Write $70 and clear the substate."
+      }
+    },
+    {
+      "at": "04A7FD",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "Deferred action $72",
+      "notes": {
+        "04A801": "Write $72 and clear the substate."
+      }
+    },
+    {
+      "at": "04A87A",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Grounded second arm setter",
+      "notes": {
+        "04A87E": "Use the same stores with action $4C."
+      }
+    },
+    {
+      "at": "04A881",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Ground saber setter",
+      "notes": {
+        "04A885": "The adjacent entry selects $5C."
+      }
+    },
+    {
+      "at": "04A888",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Airborne first arm setter",
+      "notes": {
+        "04A88C": "Same width and flag contract, action $4E."
+      }
+    },
+    {
+      "at": "04A88F",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Airborne second arm setter",
+      "notes": {
+        "04A893": "Action $50."
+      }
+    },
+    {
+      "at": "04A896",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Air saber setter",
+      "notes": {
+        "04A89A": "The adjacent entry selects $5E."
+      }
+    },
+    {
+      "at": "04AA46",
+      "count": 6,
+      "m": 8,
+      "x": 8,
+      "role": "Hyper dispatcher",
+      "notes": {
+        "04AA49": "No whole points clears +$BE before indexing.",
+        "04AA51": "Table uses the even phase unchanged. Follow ready and stock-consumption words."
+      }
+    },
+    {
+      "at": "04AABF",
+      "count": 24,
+      "m": 8,
+      "x": 8,
+      "role": "Hyper ready exclusions",
+      "notes": {
+        "04AAC1": "A control lock blocks entry.",
+        "04AAC5": "Negative pending override blocks it too.",
+        "04AACD": "Exclude $0E, all four arm actions and the two saber actions.",
+        "04AAE7": "Zero +$7D permits the input test.",
+        "04AAEB": "Otherwise set temporary block bit $20."
+      }
+    },
+    {
+      "at": "04AAEF",
+      "count": 12,
+      "m": 8,
+      "x": 8,
+      "role": "Hyper first request",
+      "notes": {
+        "04AAF3": "Require held Shot, independent of the fresh edge.",
+        "04AAF7": "Set temporary bit 0 to inhibit immediate buffering.",
+        "04AAFB": "Load both arm stocks with 2.",
+        "04AB02": "Branch on bit 7 of $1FB2.",
+        "04AB04": "BIT left A=2, so the optional third stock also receives 2."
+      }
+    },
+    {
+      "at": "04AB08",
+      "count": 14,
+      "m": 8,
+      "x": 8,
+      "role": "Hyper classification",
+      "notes": {
+        "04AB08": "Clear third stock only on the bit-clear path.",
+        "04AB0A": "Test the current action with Z and V.",
+        "04AB0D": "A miss uses the air classifier.",
+        "04AB0F": "Z=1 and V=0 selects the ground path.",
+        "04AB13": "Support sets bypass bit 3.",
+        "04AB1D": "Consume first stock after queueing request 6 with modifier 8.",
+        "04AB21": "Submit control request 5."
+      }
+    },
+    {
+      "at": "04AB27",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Hyper ground match",
+      "notes": {
+        "04AB27": "Explicitly clear saved marker bits.",
+        "04AB29": "Call the $4A setter with byte registers.",
+        "04AB2C": "Branch unconditionally to the phase write."
+      }
+    },
+    {
+      "at": "04AB2E",
+      "count": 7,
+      "m": 8,
+      "x": 8,
+      "role": "Hyper air alternative and join",
+      "notes": {
+        "04AB2E": "Test secondary actions.",
+        "04AB31": "A miss returns before phase commit.",
+        "04AB35": "Air match selects $4E after clearing +$90.",
+        "04AB3A": "Ground, air and support reach phase 4."
+      }
+    },
+    {
+      "at": "04AB3D",
+      "count": 7,
+      "m": 8,
+      "x": 8,
+      "role": "Wait for all stocks",
+      "notes": {
+        "04AB41": "Include +$B7 in the aggregate with +$8E and +$8F.",
+        "04AB43": "Nonzero keeps phase 4.",
+        "04AB47": "Otherwise rearm phase 2."
+      }
+    },
+    {
+      "at": "04AB60",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Common early return",
+      "notes": {
+        "04AB60": "Exits the ordinary charge path without an additional action change."
+      }
+    },
+    {
+      "at": "04AB61",
+      "count": 28,
+      "m": 8,
+      "x": 8,
+      "role": "Stock services precede normal charging",
+      "notes": {
+        "04AB61": "Test a separate second-stock request.",
+        "04AB64": "Test the saber request.",
+        "04AB67": "Advance presentation state.",
+        "04AB6C": "Nonzero +$7D suppresses normal charge processing.",
+        "04AB89": "Continue to the ordinary table gates when clear.",
+        "04AB95": "Submit the conditional control request.",
+        "04AB99": "Clear phase and presentation counters on this exit."
+      }
+    },
+    {
+      "at": "04ABA0",
+      "count": 10,
+      "m": 8,
+      "x": 8,
+      "role": "Ordinary charge dispatcher",
+      "notes": {
+        "04ABA4": "Hyper selection $12 bypasses the ordinary phase table.",
+        "04ABAA": "Pending code $8E also skips it.",
+        "04ABAE": "Control lock returns.",
+        "04ABB2": "Even offsets 8 and $0A select the two release paths."
+      }
+    },
+    {
+      "at": "04ACB8",
+      "count": 14,
+      "m": 8,
+      "x": 8,
+      "role": "Phase 8 release",
+      "notes": {
+        "04ACBC": "Held Shot continues counting.",
+        "04ACBE": "Common release cleanup.",
+        "04ACC1": "Check special selection.",
+        "04ACC4": "Nonzero result intercepts ordinary action selection.",
+        "04ACC6": "Primary classifier.",
+        "04ACC9": "Miss goes to air test.",
+        "04ACCB": "Ground match enters $ACE4.",
+        "04ACCF": "Support checks character before choosing a request."
+      }
+    },
+    {
+      "at": "04ACD7",
+      "count": 6,
+      "m": 8,
+      "x": 8,
+      "role": "Support request",
+      "notes": {
+        "04ACD9": "Index by stock byte directly.",
+        "04ACE0": "Both support cases use modifier 8 and clear first stock at $ACF3."
+      }
+    },
+    {
+      "at": "04ACE4",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Phase 8 ground match",
+      "notes": {
+        "04ACE4": "Install action $4A, leaving +$90 untouched.",
+        "04ACE7": "Skip the first-stock clear and reset only charge phase."
+      }
+    },
+    {
+      "at": "04ACE9",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "Phase 8 air match",
+      "notes": {
+        "04ACE9": "Check secondary actions.",
+        "04ACEC": "Unmatched drops +$8E.",
+        "04ACEE": "Select airborne $4E."
+      }
+    },
+    {
+      "at": "04ACF3",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Phase 8 exit",
+      "notes": {
+        "04ACF3": "Support or failed classification clears the first stock.",
+        "04ACF5": "Both arm matches enter here with +$8E retained."
+      }
+    },
+    {
+      "at": "04ACF8",
+      "count": 21,
+      "m": 8,
+      "x": 8,
+      "role": "Continue held charge",
+      "notes": {
+        "04ACFC": "Increment the byte counter.",
+        "04AD02": "Below 200 returns.",
+        "04AD06": "Enter phase $0A at the threshold.",
+        "04AD0A": "Two stocks become 2.",
+        "04AD19": "Optional saber follows the sign of $1FB2 for character zero.",
+        "04AD1B": "This write uses the live accumulator, unlike the Hyper constant."
+      }
+    },
+    {
+      "at": "04AD23",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "End continued charge",
+      "notes": {
+        "04AD25": "Set the non-saber selector.",
+        "04AD27": "Shared return."
+      }
+    },
+    {
+      "at": "04AD28",
+      "count": 8,
+      "m": 8,
+      "x": 8,
+      "role": "Maximum phase",
+      "notes": {
+        "04AD2A": "Force 201 before testing input.",
+        "04AD30": "Release proceeds to cleanup.",
+        "04AD34": "Held Shot sets bit $20 and returns."
+      }
+    },
+    {
+      "at": "04AD38",
+      "count": 11,
+      "m": 8,
+      "x": 8,
+      "role": "Maximum release",
+      "notes": {
+        "04AD38": "Release cleanup.",
+        "04AD3B": "Test special selection before classification.",
+        "04AD40": "Primary classifier.",
+        "04AD43": "A miss branches to the air test.",
+        "04AD45": "Ground match goes to $AD51.",
+        "04AD49": "Support queues 6 with modifier 8 and clears first stock."
+      }
+    },
+    {
+      "at": "04AD51",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Maximum ground match",
+      "notes": {
+        "04AD51": "Call $A873 with byte registers.",
+        "04AD54": "Skip the first-stock clear and check the third stock."
+      }
+    },
+    {
+      "at": "04AD56",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "Maximum air match",
+      "notes": {
+        "04AD56": "Check secondary actions.",
+        "04AD59": "A miss drops first stock.",
+        "04AD5B": "Air match installs $4E."
+      }
+    },
+    {
+      "at": "04AD60",
+      "count": 5,
+      "m": 8,
+      "x": 8,
+      "role": "Maximum phase exit",
+      "notes": {
+        "04AD60": "Support or unmatched action drops first stock.",
+        "04AD64": "Both arm matches retain +$8E and branch on +$B7.",
+        "04AD66": "Zero third stock clears phase."
+      }
+    },
+    {
+      "at": "04AD6A",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Third stock retained",
+      "notes": {
+        "04AD6C": "Nonzero third stock selects phase $0C."
+      }
+    },
+    {
+      "at": "04AD76",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Release cleanup gate",
+      "notes": {
+        "04AD78": "Only a clear high bit runs the command path. The caller continues with classification either way."
+      }
+    },
+    {
+      "at": "04AD7B",
+      "count": 5,
+      "m": 8,
+      "x": 8,
+      "role": "Release cleanup",
+      "notes": {
+        "04AD7D": "Clear bit 6 of +$87.",
+        "04AD81": "Submit request 3.",
+        "04AD85": "Tail into the shared reset."
+      }
+    },
+    {
+      "at": "04ADAC",
+      "count": 15,
+      "m": 8,
+      "x": 8,
+      "role": "Special selection interception",
+      "notes": {
+        "04ADAE": "Zero +$33 returns with Z set.",
+        "04ADB6": "Clear secondary and third stock.",
+        "04ADB8": "Check blocked states.",
+        "04ADBB": "Equal skips the additional queued request.",
+        "04ADC3": "Clear first stock and charge phase.",
+        "04ADC7": "Return nonzero to bypass arm setters."
+      }
+    },
+    {
+      "at": "04ADEB",
+      "count": 25,
+      "m": 8,
+      "x": 8,
+      "role": "Primary release classifier",
+      "notes": {
+        "04ADEB": "Test the live action. Zero reaches the matched exit from LDA.",
+        "04ADFD": "Matched $10 or $12 instead sets V.",
+        "04AE17": "Final CMP preserves its Z result through REP.",
+        "04AE19": "Clear V, preserving Z. Z=1 here for $00, $02, $04, $0A, $14, $68, $6A, $20, $54 and $56."
+      }
+    },
+    {
+      "at": "04AE1C",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Support match",
+      "notes": {
+        "04AE1C": "Set V while keeping Z=1. This path queues a request instead of selecting $4A."
+      }
+    },
+    {
+      "at": "04AE1F",
+      "count": 13,
+      "m": 8,
+      "x": 8,
+      "role": "Secondary release classifier",
+      "notes": {
+        "04AE1F": "Test only after a primary miss.",
+        "04AE35": "Z is set for $06, $08, $24, $26, $28 or $2A. No action is written here."
+      }
+    },
+    {
+      "at": "04AE38",
+      "count": 22,
+      "m": 8,
+      "x": 8,
+      "role": "Separate second-stock gate",
+      "notes": {
+        "04AE41": "Character zero needs the arm flag.",
+        "04AE4B": "Require a fresh Shot.",
+        "04AE4F": "Require second stock.",
+        "04AE57": "Allow selection zero or Hyper only.",
+        "04AE5D": "Nonzero first stock or pending request prevents an immediate second launch.",
+        "04AE5F": "Classify again.",
+        "04AE64": "A ground match enters the distinct second arm action."
+      }
+    },
+    {
+      "at": "04AEAD",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Second ground request",
+      "notes": {
+        "04AEAD": "Clear saved phase.",
+        "04AEAF": "Request $4C."
+      }
+    },
+    {
+      "at": "04AEB2",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "Second air request",
+      "notes": {
+        "04AEB2": "Test air actions.",
+        "04AEB5": "Miss returns.",
+        "04AEB9": "Request $50 after clearing +$90."
+      }
+    },
+    {
+      "at": "04AEBC",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Second-stock return",
+      "notes": {
+        "04AEBC": "Eligibility or classifier miss."
+      }
+    },
+    {
+      "at": "04AEBD",
+      "count": 27,
+      "m": 8,
+      "x": 8,
+      "role": "Optional saber gate",
+      "notes": {
+        "04AEC4": "Character zero needs $1FB2 bit 7.",
+        "04AED0": "Second stock or queued request blocks this path.",
+        "04AEDA": "Require a fresh Shot edge.",
+        "04AEDE": "No third stock exits.",
+        "04AEE6": "A nonzero selection must be $12.",
+        "04AEEC": "Clear conflict bytes permit consumption.",
+        "04AEF0": "On conflict block temporarily while preserving the stock."
+      }
+    },
+    {
+      "at": "04AEF4",
+      "count": 9,
+      "m": 8,
+      "x": 8,
+      "role": "Third-stock consumption",
+      "notes": {
+        "04AEF4": "Consume before action classification.",
+        "04AEF6": "Request release presentation cleanup.",
+        "04AEF9": "Reuse the primary classifier.",
+        "04AEFE": "Ground match goes to saber action $5C.",
+        "04AF02": "Support route queues $20 instead."
+      }
+    },
+    {
+      "at": "04AF07",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Saber ground route",
+      "notes": {
+        "04AF07": "Tail call the $5C setter."
+      }
+    },
+    {
+      "at": "04AF0A",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Saber air route",
+      "notes": {
+        "04AF0A": "Check remaining actions.",
+        "04AF0F": "Air match requests $5E."
+      }
+    },
+    {
+      "at": "04AF12",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Saber miss",
+      "notes": {
+        "04AF12": "Return on ineligibility or an unsupported action."
+      }
+    },
+    {
+      "at": "04B8F4",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Sequence selection",
+      "notes": {
+        "04B8F4": "Save the selector in +$AD.",
+        "04B8F6": "Start sequence."
+      }
+    },
+    {
+      "at": "04B8FB",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Sequence tick",
+      "notes": {
+        "04B8FB": "Advance the current sequence."
+      }
+    },
+    {
+      "at": "04B900",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Commit action and restart substate",
+      "notes": {
+        "04B900": "Store byte A as the action. Direct users of this shared body must provide the width and value themselves.",
+        "04B902": "Clear just the substate byte, preserving flags.",
+        "04B904": "RTS uses the original caller return address. Neither store nor RTS changes the flags from LDA."
+      }
+    },
+    {
+      "at": "04B905",
+      "count": 5,
+      "m": 8,
+      "x": 8,
+      "role": "Shared speed parameter",
+      "notes": {
+        "04B90A": "Set +$5C to word $0178."
+      }
+    },
+    {
+      "at": "80D98B",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Player bank evidence",
+      "notes": {
+        "80D98B": "JSL explicitly selects bank $04. The caller bytes also mirror at $00D98B."
+      }
+    }
+  ]
+}

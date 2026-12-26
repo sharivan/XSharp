@@ -1,0 +1,2278 @@
+{
+  "id": "x3-shared-0085c5",
+  "game": "X3",
+  "title": "Transition display reset, caller ordering and buffered register updates",
+  "summary": "Static X3 USA SHA-1 B226F7EC59283B05C1E276E2F433893F45027CAC. All seven assigned sites and five additional decoded bank-zero JSRs use $00:85C5 for its side effects. The short call stays in PBR $00. With D=0, DB=$06 and byte registers, the routine widens A only for six scroll words. It returns M8 with A=$0A, N and Z clear, carry and overflow preserved, and indexes untouched. Eleven calls next clear $09D8-$1F75 through $8841. The first game-over call at $A18D skips that clear and goes directly to $8824. The later call at $A1AE performs both clears. The saved-player route stages six bytes before $9F6B. These differences separate the display reset from checkpoint and player initialization. The immediate $2105 and $2106 writes leave their software shadows $CF and $1FAD untouched. A later admitted NMI can replace either value. Ordinary NMI still applies $C1 and $C2 when its transfer gate suppresses scroll and color updates. XSharp and HunterBaseStudio can distinguish immediate writes, buffered writes and independent clears when comparing transitions.",
+  "sources": [
+    "docs/parity/native-code/x3/x3-additional-checkpoints-00.md",
+    "docs/parity/native-code/x3/x3-additional-checkpoints-12.md",
+    "docs/parity/native-code/x3/x3-life-cycle.md",
+    "docs/parity/native-code/x3/x3-stage-route.md",
+    "docs/parity/native-code/x3/x3-boot-scheduler.md",
+    "docs/parity/native-code/x3/x3-interrupts.md"
+  ],
+  "blocks": [
+    {
+      "at": "0085C5",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "Set the display mode and disable mosaic.",
+      "notes": {
+        "0085C5": "All reviewed calls arrive with M8. X and Y are unused.",
+        "0085C7": "$09 selects mode 1 with the BG3 priority bit set.",
+        "0085CA": "Clear mosaic immediately.",
+        "0085CD": "Widen only A for the contiguous software reset."
+      }
+    },
+    {
+      "at": "0085CF",
+      "count": 7,
+      "m": 16,
+      "x": 8,
+      "role": "Clear six consecutive scroll words in direct-page memory.",
+      "notes": {
+        "0085CF": "D=$0000 on the reviewed control paths. Each STZ spans two bytes.",
+        "0085D3": "Second pair begins at $B9.",
+        "0085D7": "Third pair begins at $BD.",
+        "0085D9": "Last word ends at $C0, preserving the following screen mask.",
+        "0085DB": "Restore byte stores before accessing individual registers."
+      }
+    },
+    {
+      "at": "0085DD",
+      "count": 24,
+      "m": 8,
+      "x": 8,
+      "role": "Reset window selection, mask and color state. Publish main and sub screen defaults.",
+      "notes": {
+        "0085DD": "Clear BG1/BG2 window selection and its shadow at $00C5.",
+        "0085E3": "Clear BG3/BG4 window selection and its shadow at $00C6.",
+        "0085E9": "Clear direct-page $C2 now. The later absolute store aliases it for D=0.",
+        "0085EB": "Clear the main screen window mask.",
+        "0085EE": "Keep the corresponding $1FA9 byte zero.",
+        "0085F1": "Clear the sub screen window mask.",
+        "0085F4": "Keep the corresponding $1FAA byte zero.",
+        "0085F7": "Clear the software control bytes. This routine does not directly write $2130 or $2131.",
+        "0085FD": "$E0 selects all three fixed color components with value zero.",
+        "0085FF": "Update the hardware fixed color register once.",
+        "008602": "Initialize all three buffered component writes to $E0.",
+        "00860D": "Main screen $17 enables BG1, BG2, BG3 and OBJ.",
+        "008610": "Mirror the main screen byte.",
+        "008613": "Disable all sub screen layers.",
+        "008616": "Clear the same software byte again by absolute address.",
+        "008619": "Final A=$0A leaves N=Z=0. Carry, overflow and index width are unchanged.",
+        "00861B": "Store the BG3 map control shadow only.",
+        "00861E": "Short return. No caller branches on the returned flags or consumes A as a result."
+      }
+    },
+    {
+      "at": "008590",
+      "count": 23,
+      "m": 8,
+      "x": 8,
+      "role": "Distinct companion that seeds additional shadows before two calls to $85C5.",
+      "notes": {
+        "008592": "Zero the same six words.",
+        "00859E": "Set M8 and X8.",
+        "0085A2": "Seed $CF with $09. The reviewed $85C5 itself never writes this byte.",
+        "0085B1": "Write $2109 immediately in this companion.",
+        "0085B4": "Keep the $CE mirror in agreement.",
+        "0085C1": "The companion also initializes $C7."
+      }
+    },
+    {
+      "at": "008841",
+      "count": 15,
+      "m": 8,
+      "x": 8,
+      "role": "Separate bulk clear used after eleven of the twelve reviewed calls.",
+      "notes": {
+        "008841": "Save the prior bank.",
+        "008848": "Use bank zero for this clear.",
+        "00884B": "Start at $09D8.",
+        "00884E": "Clear $0ACF words.",
+        "008851": "The last store spans $1F74-$1F75. The low shadows and $1FA9-$1FAA lie outside.",
+        "008857": "Stop when the word count is exhausted.",
+        "008859": "Restore caller status."
+      }
+    },
+    {
+      "at": "00885A",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Restore the data bank and return.",
+      "notes": {
+        "00885A": "These callers restore byte widths."
+      }
+    },
+    {
+      "at": "008824",
+      "count": 9,
+      "m": 8,
+      "x": 8,
+      "role": "Clear the transfer enables separately from the mode reset.",
+      "notes": {
+        "008824": "First of seven one-byte controls with stride 7.",
+        "008836": "Final control at $08FB.",
+        "008839": "Disable HDMA at $420C."
+      }
+    },
+    {
+      "at": "0086F5",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "Finish the common transition.",
+      "notes": {
+        "0086F5": "Run the separate staging reset.",
+        "0086FA": "Set bits 0 through 2 without disturbing the other request bits.",
+        "0086FC": "Tail jump into the task yield."
+      }
+    },
+    {
+      "at": "008162",
+      "count": 7,
+      "m": 8,
+      "x": 8,
+      "role": "Suspend the caller through the scheduler.",
+      "notes": {
+        "008162": "Save the current indexes and flags.",
+        "008169": "Use the scheduler word $0102.",
+        "00816C": "Join the common record update."
+      }
+    },
+    {
+      "at": "008178",
+      "count": 6,
+      "m": 16,
+      "x": 8,
+      "role": "Record the wait and the saved stack position.",
+      "notes": {
+        "008178": "Read the current task displacement.",
+        "00817A": "Low byte 02 and high byte 01.",
+        "00817D": "Save the stack pointer in this task.",
+        "008181": "Continue the scheduler instead of returning immediately."
+      }
+    },
+    {
+      "at": "00885C",
+      "count": 6,
+      "m": 8,
+      "x": 8,
+      "role": "Script dispatcher.",
+      "notes": {
+        "00885E": "Reset the nested phase.",
+        "008866": "Read a program-bank word at the displacement in $38."
+      }
+    },
+    {
+      "at": "0088BB",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "First script family.",
+      "notes": {
+        "0088BD": "Use $39 directly as an even displacement."
+      }
+    },
+    {
+      "at": "0088E9",
+      "count": 15,
+      "m": 8,
+      "x": 8,
+      "role": "Initial scripted transition.",
+      "notes": {
+        "0088EB": "Advance the selector to 02.",
+        "0088EF": "Seed a $3C byte delay.",
+        "0088F1": "Clear the ordinary display selector.",
+        "0088FF": "Second preparation pass with X=1.",
+        "008902": "Reset display state before the two independent clears.",
+        "00890B": "Tail into the yielding service."
+      }
+    },
+    {
+      "at": "008BE1",
+      "count": 21,
+      "m": 8,
+      "x": 8,
+      "role": "First pass of the alternate scripted phase.",
+      "notes": {
+        "008BE3": "When already entered, skip setup.",
+        "008BE7": "Advance nested state.",
+        "008BFE": "Recover the checkpoint byte from $7F:840C.",
+        "008C0B": "Seed additional mode shadows first.",
+        "008C0E": "The second call repeats the scroll reset.",
+        "008C17": "End with the common yield."
+      }
+    },
+    {
+      "at": "008E14",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Second script family.",
+      "notes": {
+        "008E16": "Another independent $39 word directory."
+      }
+    },
+    {
+      "at": "008E1F",
+      "count": 20,
+      "m": 8,
+      "x": 8,
+      "role": "Second script setup.",
+      "notes": {
+        "008E21": "Advance the phase.",
+        "008E32": "Select the ordinary display path.",
+        "008E3F": "Set $CF, $CE and $C7 in the companion.",
+        "008E42": "Then set the window, layer and color defaults.",
+        "008E4B": "This caller resumes after yielding.",
+        "008E4E": "Continue with separate state clears."
+      }
+    },
+    {
+      "at": "008FE5",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "Select a later transition by ordinal.",
+      "notes": {
+        "008FE7": "Double the raw $3C value once.",
+        "008FE9": "Read the resulting word."
+      }
+    },
+    {
+      "at": "008FFE",
+      "count": 16,
+      "m": 8,
+      "x": 8,
+      "role": "Conditional return to the main dispatcher.",
+      "notes": {
+        "009008": "Restore display defaults before the clear sequence.",
+        "009014": "Another service follows resumption.",
+        "00901B": "Nonzero bypasses the main dispatcher jump.",
+        "00901F": "Select main displacement 02.",
+        "009025": "Enter the dispatcher with $D1 and $D2 cleared."
+      }
+    },
+    {
+      "at": "009987",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Dispatch by main byte $D0.",
+      "notes": {
+        "009989": "Call through the two-word program-bank directory."
+      }
+    },
+    {
+      "at": "009995",
+      "count": 37,
+      "m": 8,
+      "x": 8,
+      "role": "Initialize a new progression record.",
+      "notes": {
+        "009995": "Clear the selected stage.",
+        "0099B2": "Initialize reserve lives to two.",
+        "0099B7": "Set capacity to sixteen.",
+        "0099CB": "The two STZ operations here use word width.",
+        "0099DD": "Change the next main dispatch to 02.",
+        "0099ED": "Display reset is independent of progression initialization.",
+        "0099F6": "Yield through the tail service."
+      }
+    },
+    {
+      "at": "0099F9",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Stage route by even $D1 displacement.",
+      "notes": {
+        "0099FB": "Six separate handler words."
+      }
+    },
+    {
+      "at": "009A0A",
+      "count": 21,
+      "m": 8,
+      "x": 8,
+      "role": "One-time stage route setup.",
+      "notes": {
+        "009A0C": "A nonzero $D2 skips the reset and jumps to the alternate route.",
+        "009A0E": "Latch entry before setup.",
+        "009A10": "No preceding X=0 and X=1 preparation pair on this path.",
+        "009A19": "Yield after the bulk and transfer clears.",
+        "009A1F": "A nonzero $1FD3 takes the same alternate route after resumption.",
+        "009A29": "Otherwise advance $D1 and clear the nested state."
+      }
+    },
+    {
+      "at": "009A3D",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Alternate route.",
+      "notes": {
+        "009A3D": "Transfer control directly."
+      }
+    },
+    {
+      "at": "009A40",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Choose the stage initialization subphase.",
+      "notes": {
+        "009A42": "Use an even $D2 offset."
+      }
+    },
+    {
+      "at": "009A75",
+      "count": 40,
+      "m": 8,
+      "x": 8,
+      "role": "Set up the selected stage.",
+      "notes": {
+        "009A7B": "Default checkpoint remains zero if $1FB3 is zero.",
+        "009A7F": "Otherwise write 04.",
+        "009A87": "Explicitly seed $CF so a later display update also selects mode $09.",
+        "009A9A": "The same value is written to $2105 immediately.",
+        "009AA3": "Resume into an additional service sequence.",
+        "009AC1": "Remap stage $0E to $0B only for this calculation.",
+        "009AC7": "Compute the byte selector 2 * stage + 4.",
+        "009ACF": "Advance to lifecycle displacement 04."
+      }
+    },
+    {
+      "at": "009AD6",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Stage lifecycle dispatch.",
+      "notes": {
+        "009AD8": "Nine words indexed directly by $D2. Offsets 06 and 0E lead to two reset contexts."
+      }
+    },
+    {
+      "at": "009CDE",
+      "count": 25,
+      "m": 8,
+      "x": 8,
+      "role": "Retry decision and alternate exit.",
+      "notes": {
+        "009CE0": "A post-decrement zero moves directly into transition preparation.",
+        "009CF1": "A zero state byte on the intervening pass returns without the reset.",
+        "009D05": "N clear selects the reserve-life test.",
+        "009D0D": "Negative state with stage zero goes to $9D56.",
+        "009D16": "Otherwise set displacement $10 and bypass the life decrement.",
+        "009D1A": "Join the two preparation calls before $9D4A."
+      }
+    },
+    {
+      "at": "009D1C",
+      "count": 23,
+      "m": 8,
+      "x": 8,
+      "role": "Retry with a reserve or join from the negative-state route.",
+      "notes": {
+        "009D1F": "No reserves selects game over.",
+        "009D21": "Only the reserve path decrements lives.",
+        "009D34": "The checkpoint rewrite applies to stage $0C alone.",
+        "009D39": "Preserve checkpoint zero.",
+        "009D3D": "Collapse nonzero checkpoints to one.",
+        "009D40": "Alternate entry bypasses the above checks.",
+        "009D4A": "Both paths reset the display here.",
+        "009D53": "Tail into the common yield."
+      }
+    },
+    {
+      "at": "009D56",
+      "count": 5,
+      "m": 8,
+      "x": 8,
+      "role": "Defer the two-part reset.",
+      "notes": {
+        "009D58": "$D1=$0A later reaches $A17C via $99FE.",
+        "009D5E": "No direct display call in this block."
+      }
+    },
+    {
+      "at": "009F1B",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Dispatch the saved-player route.",
+      "notes": {
+        "009F1D": "$D3 is already a word displacement."
+      }
+    },
+    {
+      "at": "009F26",
+      "count": 56,
+      "m": 8,
+      "x": 8,
+      "role": "Save six bytes around the bulk clear.",
+      "notes": {
+        "009F28": "Set $D3 to the next displacement before suspending.",
+        "009F41": "Begin copying individual player bytes out of the soon-to-be-cleared range.",
+        "009F67": "Finish the six-byte scratch copy.",
+        "009F6B": "Reset display defaults. The following $8841 clears the player record.",
+        "009F76": "This path inserts a separate request before yielding.",
+        "009F87": "$09D6 is the word immediately below the bulk-clear range.",
+        "009F96": "Restore $09FF and $0A0B unconditionally after setup.",
+        "009FA9": "Skip additional restoration unless the second byte is $12.",
+        "009FAF": "Also require a nonzero saved sixth byte.",
+        "009FC8": "Write constant 6 instead of restoring that byte verbatim.",
+        "009FCB": "Resume with M8 and X8."
+      }
+    },
+    {
+      "at": "00A163",
+      "count": 7,
+      "m": 8,
+      "x": 8,
+      "role": "Another route into $9A9A.",
+      "notes": {
+        "00A16C": "Recover the saved stage.",
+        "00A172": "Recover the saved checkpoint.",
+        "00A175": "Join the $CF store path after the normal checkpoint selection."
+      }
+    },
+    {
+      "at": "00A17C",
+      "count": 29,
+      "m": 8,
+      "x": 8,
+      "role": "Two separate display resets in the game-over state.",
+      "notes": {
+        "00A17F": "Clear the ordinary display selector.",
+        "00A18A": "Preload the very same $17 mask that the helper writes.",
+        "00A18D": "First pass. Go directly to $8824, retaining the bulk region.",
+        "00A197": "Issue the first external service request.",
+        "00A1A1": "Suspend before the two preparation passes.",
+        "00A1AE": "Second pass. This time $8841 clears $09D8-$1F75.",
+        "00A1B7": "Yield through the common service.",
+        "00A1BF": "Restore two reserves after the nested service returns.",
+        "00A1C2": "Reset route and nested state."
+      }
+    },
+    {
+      "at": "00A52B",
+      "count": 13,
+      "m": 8,
+      "x": 8,
+      "role": "Additional shared transition wrapper.",
+      "notes": {
+        "00A535": "Same hardware and shadow reset.",
+        "00A53E": "Resume after common cleanup.",
+        "00A54C": "Yield once more by tail jump."
+      }
+    },
+    {
+      "at": "00801A",
+      "count": 23,
+      "m": 8,
+      "x": 8,
+      "role": "Boot establishes the relocated display code and data-bank context.",
+      "notes": {
+        "00801D": "Use $08 for this source read.",
+        "008020": "The transfer iterates downward from offset $0622.",
+        "00802E": "Physical source $08:8000 becomes $7E:2000, preserving relative offsets.",
+        "00803B": "Restore DB=$06 for I/O and low RAM mirrors.",
+        "00803E": "Read twelve stub bytes from $06:8075.",
+        "008041": "The first four install the long jump at $1FF3."
+      }
+    },
+    {
+      "at": "068075",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "NMI stub copied to low RAM and executed via the native vector.",
+      "notes": {
+        "068075": "JML is independent of interrupted M and X. The copy at $00:1FF3 enters the relocated code."
+      }
+    },
+    {
+      "at": "088000",
+      "count": 20,
+      "m": 8,
+      "x": 8,
+      "role": "NMI entry copied to $7E:2000. ROM addresses identify the original instruction bytes.",
+      "notes": {
+        "088000": "Interrupted widths may differ. REP normalizes A and indexes and clears decimal mode.",
+        "08800A": "Establish D=0.",
+        "088010": "Use DB=$06 with PBR=$7E.",
+        "088021": "Force blank before the selector.",
+        "088024": "Short call executes in $7E, targeting the copy of $08:82E0."
+      }
+    },
+    {
+      "at": "0882E0",
+      "count": 7,
+      "m": 8,
+      "x": 8,
+      "role": "NMI display table at runtime $7E:22F2.",
+      "notes": {
+        "0882E5": "A nonzero override forces displacement 04.",
+        "0882EC": "Otherwise use $09D1.",
+        "0882EF": "The pointer table was copied alongside this indexed jump."
+      }
+    },
+    {
+      "at": "0882F8",
+      "count": 22,
+      "m": 8,
+      "x": 8,
+      "role": "Ordinary path. The hardware mode shadow is conditional, while the final layer masks are unconditional here.",
+      "notes": {
+        "088303": "Offset two rejoins here.",
+        "088309": "When $09CE OR $09D0 is nonzero, skip the scroll and color commit.",
+        "08830B": "Commit the register shadows through the copy of $08:8043.",
+        "088316": "Publish the channel mask.",
+        "088319": "Zero skips the block move.",
+        "088326": "The move uses bank zero. I/O and the low shadows remain reachable.",
+        "08832B": "Even the inhibited path applies brightness.",
+        "088330": "Always continue to the layer masks."
+      }
+    },
+    {
+      "at": "088332",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Second directory entry.",
+      "notes": {
+        "088332": "Join the gate without programming the IRQ registers."
+      }
+    },
+    {
+      "at": "088334",
+      "count": 5,
+      "m": 8,
+      "x": 8,
+      "role": "Commit the ordinary main and sub screen shadows.",
+      "notes": {
+        "088336": "Use $C1 even when the earlier transfer was skipped.",
+        "08833B": "Use $C2 for the sub screen."
+      }
+    },
+    {
+      "at": "08833F",
+      "count": 8,
+      "m": 8,
+      "x": 8,
+      "role": "Alternate selection bypasses the ordinary transfer gate.",
+      "notes": {
+        "08833F": "The same display helper still consumes the scroll and color shadows.",
+        "088351": "The alternate path initially uses constant $04 for the main screen."
+      }
+    },
+    {
+      "at": "088043",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Width setup for the shared display helper.",
+      "notes": {
+        "088043": "Widen only X and Y. A stays byte sized across the subsequent control writes."
+      }
+    },
+    {
+      "at": "0880BB",
+      "count": 52,
+      "m": 8,
+      "x": 16,
+      "role": "Commit software state to display registers. Runtime $7E:20BB-$7E:213A.",
+      "notes": {
+        "0880BB": "M8 and X16 from the $2043 helper. Disable HDMA during setup.",
+        "0880BE": "Begin six pairs of low-then-high writes to $210D-$2112.",
+        "0880C5": "Both bytes of the first word go to the same port.",
+        "0880D2": "Second layer starts at $B9.",
+        "0880E6": "Third starts at $BD.",
+        "0880F7": "Last byte comes from $C0.",
+        "0880FA": "Use $CF, which $85C5 did not set.",
+        "088101": "$C9 reaches $2130 only here in the reviewed pair of routines.",
+        "088106": "Likewise for $CA and $2131.",
+        "08810B": "Reapply window selection bytes.",
+        "088115": "$C8 controls $2125 independently of the reset.",
+        "08811A": "OR the component bit without clearing any already set upper bits.",
+        "08812A": "When $CB-$CD remain $E0, all three writes select all components at zero.",
+        "08812F": "Commit the $CE shadow set at $00:861B.",
+        "088134": "Separate $C7 shadow.",
+        "08813A": "Restore $2106 from $1FAD, independent of its immediate hardware clear."
+      }
+    }
+  ],
+  "fields": [
+    {
+      "base": "Low WRAM, D=$0000",
+      "offset": "+$B5",
+      "size": 2,
+      "meaning": "BG1 horizontal scroll. Cleared as a word. The NMI writes low then high to the same port $210D.",
+      "refs": [
+        "0085CF",
+        "0880BE",
+        "0880C0",
+        "0880C3",
+        "0880C5"
+      ]
+    },
+    {
+      "base": "Low WRAM, D=$0000",
+      "offset": "+$B7",
+      "size": 2,
+      "meaning": "BG1 vertical scroll. Cleared as a word. The NMI writes low then high to the same port $210E.",
+      "refs": [
+        "0085D1",
+        "0880C8",
+        "0880CA",
+        "0880CD",
+        "0880CF"
+      ]
+    },
+    {
+      "base": "Low WRAM, D=$0000",
+      "offset": "+$B9",
+      "size": 2,
+      "meaning": "BG2 horizontal scroll. Cleared as a word. The NMI writes low then high to the same port $210F.",
+      "refs": [
+        "0085D3",
+        "0880D2",
+        "0880D4",
+        "0880D7",
+        "0880D9"
+      ]
+    },
+    {
+      "base": "Low WRAM, D=$0000",
+      "offset": "+$BB",
+      "size": 2,
+      "meaning": "BG2 vertical scroll. Cleared as a word. The NMI writes low then high to the same port $2110.",
+      "refs": [
+        "0085D5",
+        "0880DC",
+        "0880DE",
+        "0880E1",
+        "0880E3"
+      ]
+    },
+    {
+      "base": "Low WRAM, D=$0000",
+      "offset": "+$BD",
+      "size": 2,
+      "meaning": "BG3 horizontal scroll. Cleared as a word. The NMI writes low then high to the same port $2111.",
+      "refs": [
+        "0085D7",
+        "0880E6",
+        "0880E8",
+        "0880EB",
+        "0880ED"
+      ]
+    },
+    {
+      "base": "Low WRAM, D=$0000",
+      "offset": "+$BF",
+      "size": 2,
+      "meaning": "BG3 vertical scroll. Cleared as a word. The NMI writes low then high to the same port $2112.",
+      "refs": [
+        "0085D9",
+        "0880F0",
+        "0880F2",
+        "0880F5",
+        "0880F7"
+      ]
+    },
+    {
+      "base": "Low WRAM, D=$0000",
+      "offset": "+$C1",
+      "size": 1,
+      "meaning": "Main screen mask. The reset writes $17 both here and at $212C. The ordinary NMI applies this shadow even when the transfer gate fails.",
+      "refs": [
+        "00860D",
+        "008610",
+        "00A18A",
+        "088334",
+        "088336"
+      ]
+    },
+    {
+      "base": "Low WRAM, D=$0000",
+      "offset": "+$C2",
+      "size": 1,
+      "meaning": "Sub screen mask. Direct-page and absolute byte clears coincide under D=0. Ordinary NMI writes the result to $212D.",
+      "refs": [
+        "0085E9",
+        "008613",
+        "008616",
+        "088339",
+        "08833B"
+      ]
+    },
+    {
+      "base": "Low WRAM, D=$0000",
+      "offset": "+$C4",
+      "size": 1,
+      "meaning": "HDMA enable shadow. Script setup clears this independently. The ordinary transfer path can republish it to $420C.",
+      "refs": [
+        "0088F4",
+        "0088F6",
+        "088314",
+        "088316"
+      ]
+    },
+    {
+      "base": "Low WRAM, D=$0000",
+      "offset": "+$C5",
+      "size": 1,
+      "meaning": "BG1/BG2 window selector mirrored at $2123.",
+      "refs": [
+        "0085DD",
+        "0085E0",
+        "088109",
+        "08810B"
+      ]
+    },
+    {
+      "base": "Low WRAM, D=$0000",
+      "offset": "+$C6",
+      "size": 1,
+      "meaning": "BG3/BG4 window selector mirrored at $2124.",
+      "refs": [
+        "0085E3",
+        "0085E6",
+        "08810E",
+        "088110"
+      ]
+    },
+    {
+      "base": "Low WRAM, D=$0000",
+      "offset": "+$C7",
+      "size": 1,
+      "meaning": "$210C shadow seeded by the companion at $8590. Untouched in $85C5.",
+      "refs": [
+        "0085C1",
+        "088132",
+        "088134"
+      ]
+    },
+    {
+      "base": "Low WRAM, D=$0000",
+      "offset": "+$C8",
+      "size": 1,
+      "meaning": "Independent $2125 shadow. Remains outside the BG window selector reset.",
+      "refs": [
+        "088113",
+        "088115"
+      ]
+    },
+    {
+      "base": "Low WRAM, D=$0000",
+      "offset": "+$C9",
+      "size": 1,
+      "meaning": "Buffered $2130 control. Cleared here, committed later on an admitted path.",
+      "refs": [
+        "0085F7",
+        "0880FF",
+        "088101"
+      ]
+    },
+    {
+      "base": "Low WRAM, D=$0000",
+      "offset": "+$CA",
+      "size": 1,
+      "meaning": "Buffered $2131 control. Cleared here, committed later on an admitted path.",
+      "refs": [
+        "0085FA",
+        "088104",
+        "088106"
+      ]
+    },
+    {
+      "base": "Low WRAM, D=$0000",
+      "offset": "+$CB",
+      "size": 3,
+      "meaning": "Fixed color values. Initialized to $E0 in each byte and subsequently ORed with $20, $40, $80 before three writes to $2132.",
+      "refs": [
+        "0085FF",
+        "008602",
+        "008605",
+        "008608",
+        "088118",
+        "08811F",
+        "088126"
+      ]
+    },
+    {
+      "base": "Low WRAM, D=$0000",
+      "offset": "+$CE",
+      "size": 1,
+      "meaning": "BG3 map control shadow. $85C5 stores $0A to RAM. $8590 also writes $2109 directly.",
+      "refs": [
+        "00861B",
+        "0085B1",
+        "0085B4",
+        "08812D",
+        "08812F"
+      ]
+    },
+    {
+      "base": "Low WRAM, D=$0000",
+      "offset": "+$CF",
+      "size": 1,
+      "meaning": "Display mode shadow for $2105. $8590 and $9A85 explicitly set it. The immediate $85C5 hardware write leaves this RAM byte alone.",
+      "refs": [
+        "0085A2",
+        "009A87",
+        "0085C7",
+        "0880FA",
+        "0880FC"
+      ]
+    },
+    {
+      "base": "Low WRAM, D=$0000",
+      "offset": "+$1FA9",
+      "size": 2,
+      "meaning": "Main and sub screen window masks in separate bytes, each cleared with its hardware counterpart at $212E or $212F.",
+      "refs": [
+        "0085EB",
+        "0085EE",
+        "0085F1",
+        "0085F4"
+      ]
+    },
+    {
+      "base": "Low WRAM, D=$0000",
+      "offset": "+$1FAD",
+      "size": 1,
+      "meaning": "Mosaic shadow used by the display transfer. Neither $85C5 nor the following $8841 loop clears this byte.",
+      "refs": [
+        "0085CA",
+        "088137",
+        "08813A"
+      ]
+    },
+    {
+      "base": "Low WRAM, D=$0000",
+      "offset": "+$09CE",
+      "size": 1,
+      "meaning": "Ordinary display transfer gate. Nonzero skips the common commit.",
+      "refs": [
+        "088303",
+        "088309"
+      ]
+    },
+    {
+      "base": "Low WRAM, D=$0000",
+      "offset": "+$09D0",
+      "size": 1,
+      "meaning": "Additional ordinary transfer inhibit ORed with $09CE.",
+      "refs": [
+        "088306",
+        "088309"
+      ]
+    },
+    {
+      "base": "Low WRAM, D=$0000",
+      "offset": "+$09D1",
+      "size": 1,
+      "meaning": "NMI dispatch displacement unless $09D5 overrides it. Several callers separately choose zero.",
+      "refs": [
+        "0088F1",
+        "008E32",
+        "00A17F",
+        "0882EC",
+        "0882EF"
+      ]
+    },
+    {
+      "base": "Low WRAM, D=$0000",
+      "offset": "+$09D5",
+      "size": 1,
+      "meaning": "Nonzero selects the alternate path, displacement 04, regardless of $09D1.",
+      "refs": [
+        "0882E0",
+        "0882E2",
+        "0882E5"
+      ]
+    },
+    {
+      "base": "Low WRAM, D=$0000",
+      "offset": "+$08D1",
+      "size": 1,
+      "meaning": "First of seven single-byte transfer controls with stride seven. $8824 clears only these seven offsets and $420C.",
+      "refs": [
+        "008824",
+        "008827",
+        "00882A",
+        "00882D",
+        "008830",
+        "008833",
+        "008836"
+      ]
+    },
+    {
+      "base": "Low WRAM, D=$0000",
+      "offset": "+$09D8",
+      "size": 5534,
+      "meaning": "$8841 bulk-clear region ending at $1F75 inclusive. The game-over caller delays this clear until the second display reset.",
+      "refs": [
+        "00884B",
+        "00884E",
+        "008851",
+        "00A18D",
+        "00A1B1"
+      ]
+    },
+    {
+      "base": "Low WRAM, D=$0000",
+      "offset": "+$A3",
+      "size": 1,
+      "meaning": "Transfer request flags. The shared $86F5 tail sets mask $07 before saving the task.",
+      "refs": [
+        "0086FA"
+      ]
+    },
+    {
+      "base": "Low WRAM, D=$0000",
+      "offset": "+$D0",
+      "size": 1,
+      "meaning": "Main route displacement. Zero initializes, 02 dispatches by $D1.",
+      "refs": [
+        "009987",
+        "009989",
+        "0099DD"
+      ]
+    },
+    {
+      "base": "Low WRAM, D=$0000",
+      "offset": "+$D1",
+      "size": 1,
+      "meaning": "Program-bank table displacement for stage setup, lifecycle and game over. Separate from the NMI selector at $09D1.",
+      "refs": [
+        "0099F9",
+        "0099FB",
+        "009A29",
+        "009ACF",
+        "009D58",
+        "00A1C2"
+      ]
+    },
+    {
+      "base": "Low WRAM, D=$0000",
+      "offset": "+$D2",
+      "size": 1,
+      "meaning": "Context-dependent substate. The $9A0A entry tests it for zero. Later dispatches use even offsets.",
+      "refs": [
+        "009A0A",
+        "009A0E",
+        "009A40",
+        "009AD6",
+        "009D16"
+      ]
+    },
+    {
+      "base": "Low WRAM, D=$0000",
+      "offset": "+$D3",
+      "size": 1,
+      "meaning": "Nested route offset for the saved-player path. Set to two before the first yield.",
+      "refs": [
+        "009F1B",
+        "009F1D",
+        "009F28"
+      ]
+    },
+    {
+      "base": "Low WRAM, D=$0000",
+      "offset": "+$1FB4",
+      "size": 1,
+      "meaning": "Reserve lives. Checked before decrement on the retry branch. Game over refills two after its second setup sequence.",
+      "refs": [
+        "009D1C",
+        "009D21",
+        "00A1BF"
+      ]
+    },
+    {
+      "base": "Low WRAM, D=$0000",
+      "offset": "+$1FB5",
+      "size": 1,
+      "meaning": "Checkpoint selector. Stage $0C normal retry maps a nonzero selector to 01 before the display reset.",
+      "refs": [
+        "009D36",
+        "009D3D",
+        "008BFE",
+        "00A172"
+      ]
+    },
+    {
+      "base": "WRAM bank $7F",
+      "offset": "+$BE00",
+      "size": 6,
+      "meaning": "Snapshot of $09FF, $0A0B, $0A66, $0A67, $0A8F and $0A96. The last byte gates partial restoration when the second byte is $12.",
+      "refs": [
+        "009F44",
+        "009F4B",
+        "009F52",
+        "009F59",
+        "009F60",
+        "009F67",
+        "009FA9",
+        "009FAF",
+        "009FC8"
+      ]
+    }
+  ],
+  "pointers": [
+    {
+      "at": "00886E",
+      "target": "0088BB",
+      "width": 2,
+      "use": "008866",
+      "meaning": "Displacement $00. First script family.",
+      "bank": "00"
+    },
+    {
+      "at": "008870",
+      "target": "008E14",
+      "width": 2,
+      "use": "008866",
+      "meaning": "Displacement $02. Second script family.",
+      "bank": "00"
+    },
+    {
+      "at": "008872",
+      "target": "008874",
+      "width": 2,
+      "use": "008866",
+      "meaning": "Displacement $04. Third branch.",
+      "bank": "00"
+    },
+    {
+      "at": "0088E1",
+      "target": "0088E9",
+      "width": 2,
+      "use": "0088BD",
+      "meaning": "Displacement $00. Initial reset.",
+      "bank": "00"
+    },
+    {
+      "at": "0088E3",
+      "target": "00890E",
+      "width": 2,
+      "use": "0088BD",
+      "meaning": "Displacement $02. Next phase.",
+      "bank": "00"
+    },
+    {
+      "at": "0088E5",
+      "target": "008913",
+      "width": 2,
+      "use": "0088BD",
+      "meaning": "Displacement $04. Follow-up dispatch.",
+      "bank": "00"
+    },
+    {
+      "at": "0088E7",
+      "target": "008BE1",
+      "width": 2,
+      "use": "0088BD",
+      "meaning": "Displacement $06. Restore saved checkpoint on first entry.",
+      "bank": "00"
+    },
+    {
+      "at": "008E19",
+      "target": "008E1F",
+      "width": 2,
+      "use": "008E16",
+      "meaning": "Displacement $00. Setup including both display helpers.",
+      "bank": "00"
+    },
+    {
+      "at": "008E1B",
+      "target": "008F36",
+      "width": 2,
+      "use": "008E16",
+      "meaning": "Displacement $02. Middle phase.",
+      "bank": "00"
+    },
+    {
+      "at": "008E1D",
+      "target": "008FA4",
+      "width": 2,
+      "use": "008E16",
+      "meaning": "Displacement $04. Later phase.",
+      "bank": "00"
+    },
+    {
+      "at": "008FEC",
+      "target": "008FF2",
+      "width": 2,
+      "use": "008FE9",
+      "meaning": "Displacement $00. Initial main transition.",
+      "bank": "00"
+    },
+    {
+      "at": "008FEE",
+      "target": "008FFE",
+      "width": 2,
+      "use": "008FE9",
+      "meaning": "Displacement $02. Reset then check $7F:CFE0.",
+      "bank": "00"
+    },
+    {
+      "at": "008FF0",
+      "target": "009031",
+      "width": 2,
+      "use": "008FE9",
+      "meaning": "Displacement $04. Third route.",
+      "bank": "00"
+    },
+    {
+      "at": "009991",
+      "target": "009995",
+      "width": 2,
+      "use": "009989",
+      "meaning": "Displacement $00. Initialize progression.",
+      "bank": "00"
+    },
+    {
+      "at": "009993",
+      "target": "0099F9",
+      "width": 2,
+      "use": "009989",
+      "meaning": "Displacement $02. Route by $D1.",
+      "bank": "00"
+    },
+    {
+      "at": "0099FE",
+      "target": "009A0A",
+      "width": 2,
+      "use": "0099FB",
+      "meaning": "Displacement $00. One-time entry gate.",
+      "bank": "00"
+    },
+    {
+      "at": "009A00",
+      "target": "009A40",
+      "width": 2,
+      "use": "0099FB",
+      "meaning": "Displacement $02. Choose the stage initialization path.",
+      "bank": "00"
+    },
+    {
+      "at": "009A02",
+      "target": "009AD6",
+      "width": 2,
+      "use": "0099FB",
+      "meaning": "Displacement $04. Dispatch stage lifecycle.",
+      "bank": "00"
+    },
+    {
+      "at": "009A04",
+      "target": "00A178",
+      "width": 2,
+      "use": "0099FB",
+      "meaning": "Displacement $06. Alternate jump.",
+      "bank": "00"
+    },
+    {
+      "at": "009A06",
+      "target": "00A17B",
+      "width": 2,
+      "use": "0099FB",
+      "meaning": "Displacement $08. Immediate return.",
+      "bank": "00"
+    },
+    {
+      "at": "009A08",
+      "target": "00A17C",
+      "width": 2,
+      "use": "0099FB",
+      "meaning": "Displacement $0A. Two-part game-over reset.",
+      "bank": "00"
+    },
+    {
+      "at": "009A45",
+      "target": "009A4B",
+      "width": 2,
+      "use": "009A42",
+      "meaning": "Displacement $00. Choose a path.",
+      "bank": "00"
+    },
+    {
+      "at": "009A47",
+      "target": "009A72",
+      "width": 2,
+      "use": "009A42",
+      "meaning": "Displacement $02. Transfer.",
+      "bank": "00"
+    },
+    {
+      "at": "009A49",
+      "target": "009A75",
+      "width": 2,
+      "use": "009A42",
+      "meaning": "Displacement $04. Prepare the checkpoint and mode.",
+      "bank": "00"
+    },
+    {
+      "at": "009ADB",
+      "target": "009AED",
+      "width": 2,
+      "use": "009AD8",
+      "meaning": "Displacement $00. Initial stage preparation.",
+      "bank": "00"
+    },
+    {
+      "at": "009ADD",
+      "target": "009BA1",
+      "width": 2,
+      "use": "009AD8",
+      "meaning": "Displacement $02. Second handler.",
+      "bank": "00"
+    },
+    {
+      "at": "009ADF",
+      "target": "009C28",
+      "width": 2,
+      "use": "009AD8",
+      "meaning": "Displacement $04. Third handler.",
+      "bank": "00"
+    },
+    {
+      "at": "009AE1",
+      "target": "009CDE",
+      "width": 2,
+      "use": "009AD8",
+      "meaning": "Displacement $06. Retry or game-over decision.",
+      "bank": "00"
+    },
+    {
+      "at": "009AE3",
+      "target": "009D5F",
+      "width": 2,
+      "use": "009AD8",
+      "meaning": "Displacement $08. Fifth handler.",
+      "bank": "00"
+    },
+    {
+      "at": "009AE5",
+      "target": "009D79",
+      "width": 2,
+      "use": "009AD8",
+      "meaning": "Displacement $0A. Sixth handler.",
+      "bank": "00"
+    },
+    {
+      "at": "009AE7",
+      "target": "00A17B",
+      "width": 2,
+      "use": "009AD8",
+      "meaning": "Displacement $0C. Immediate return.",
+      "bank": "00"
+    },
+    {
+      "at": "009AE9",
+      "target": "009F1B",
+      "width": 2,
+      "use": "009AD8",
+      "meaning": "Displacement $0E. Dispatch the saved-player route.",
+      "bank": "00"
+    },
+    {
+      "at": "009AEB",
+      "target": "00A0A5",
+      "width": 2,
+      "use": "009AD8",
+      "meaning": "Displacement $10. Final handler.",
+      "bank": "00"
+    },
+    {
+      "at": "009F20",
+      "target": "009F26",
+      "width": 2,
+      "use": "009F1D",
+      "meaning": "Displacement $00. Save the player subset and reset.",
+      "bank": "00"
+    },
+    {
+      "at": "009F22",
+      "target": "00A013",
+      "width": 2,
+      "use": "009F1D",
+      "meaning": "Displacement $02. Second phase.",
+      "bank": "00"
+    },
+    {
+      "at": "009F24",
+      "target": "00A07E",
+      "width": 2,
+      "use": "009F1D",
+      "meaning": "Displacement $04. Third phase.",
+      "bank": "00"
+    },
+    {
+      "at": "00803F",
+      "target": "068075",
+      "width": 2,
+      "use": "00803E",
+      "meaning": "Source of the three interrupt stubs.",
+      "bank": "06"
+    },
+    {
+      "at": "068076",
+      "target": "7E2000",
+      "width": 3,
+      "use": "068075",
+      "meaning": "Three-byte destination following the JML opcode copied to $1FF3. Native NMI vector points there."
+    },
+    {
+      "at": "0882F2",
+      "target": "7E22F8",
+      "width": 2,
+      "use": "0882EF",
+      "meaning": "Ordinary path with IRQ setup.",
+      "bank": "7E"
+    },
+    {
+      "at": "0882F4",
+      "target": "7E2332",
+      "width": 2,
+      "use": "0882EF",
+      "meaning": "Join the ordinary transfer gate.",
+      "bank": "7E"
+    },
+    {
+      "at": "0882F6",
+      "target": "7E233F",
+      "width": 2,
+      "use": "0882EF",
+      "meaning": "Alternate path skips the gate.",
+      "bank": "7E"
+    },
+    {
+      "at": "088025",
+      "target": "7E22E0",
+      "width": 2,
+      "use": "088024",
+      "meaning": "Short call in the WRAM copy. Original target bytes at $08:82E0.",
+      "bank": "7E"
+    },
+    {
+      "at": "08830C",
+      "target": "7E2043",
+      "width": 2,
+      "use": "08830B",
+      "meaning": "Short call in the WRAM copy. Original target bytes at $08:8043.",
+      "bank": "7E"
+    },
+    {
+      "at": "08830F",
+      "target": "7E219D",
+      "width": 2,
+      "use": "08830E",
+      "meaning": "Short call in the WRAM copy. Original target bytes at $08:819D.",
+      "bank": "7E"
+    },
+    {
+      "at": "088312",
+      "target": "7E2388",
+      "width": 2,
+      "use": "088311",
+      "meaning": "Short call in the WRAM copy. Original target bytes at $08:8388.",
+      "bank": "7E"
+    },
+    {
+      "at": "088340",
+      "target": "7E2043",
+      "width": 2,
+      "use": "08833F",
+      "meaning": "Short call in the WRAM copy. Original target bytes at $08:8043.",
+      "bank": "7E"
+    },
+    {
+      "at": "088343",
+      "target": "7E219D",
+      "width": 2,
+      "use": "088342",
+      "meaning": "Short call in the WRAM copy. Original target bytes at $08:819D.",
+      "bank": "7E"
+    },
+    {
+      "at": "0086F6",
+      "target": "008703",
+      "width": 2,
+      "use": "0086F5",
+      "meaning": "Program-bank call.",
+      "bank": "00"
+    },
+    {
+      "at": "0086FD",
+      "target": "008162",
+      "width": 2,
+      "use": "0086FC",
+      "meaning": "Save context and yield the current task.",
+      "bank": "00"
+    },
+    {
+      "at": "0088FB",
+      "target": "0087D7",
+      "width": 2,
+      "use": "0088FA",
+      "meaning": "Run the indexed preparation pass.",
+      "bank": "00"
+    },
+    {
+      "at": "008900",
+      "target": "0087D7",
+      "width": 2,
+      "use": "0088FF",
+      "meaning": "Run the indexed preparation pass.",
+      "bank": "00"
+    },
+    {
+      "at": "008903",
+      "target": "0085C5",
+      "width": 2,
+      "use": "008902",
+      "meaning": "Reset hardware and shadows. The separate word clear follows.",
+      "bank": "00"
+    },
+    {
+      "at": "008906",
+      "target": "008841",
+      "width": 2,
+      "use": "008905",
+      "meaning": "Clear $09D8-$1F75.",
+      "bank": "00"
+    },
+    {
+      "at": "008909",
+      "target": "008824",
+      "width": 2,
+      "use": "008908",
+      "meaning": "Clear transfer controls.",
+      "bank": "00"
+    },
+    {
+      "at": "00890C",
+      "target": "0086F5",
+      "width": 2,
+      "use": "00890B",
+      "meaning": "Stage the reset and suspend.",
+      "bank": "00"
+    },
+    {
+      "at": "008C04",
+      "target": "0087D7",
+      "width": 2,
+      "use": "008C03",
+      "meaning": "Run the indexed preparation pass.",
+      "bank": "00"
+    },
+    {
+      "at": "008C09",
+      "target": "0087D7",
+      "width": 2,
+      "use": "008C08",
+      "meaning": "Run the indexed preparation pass.",
+      "bank": "00"
+    },
+    {
+      "at": "008C0C",
+      "target": "008590",
+      "width": 2,
+      "use": "008C0B",
+      "meaning": "Set additional shadows before the display reset.",
+      "bank": "00"
+    },
+    {
+      "at": "008C0F",
+      "target": "0085C5",
+      "width": 2,
+      "use": "008C0E",
+      "meaning": "Reset hardware and shadows. The separate word clear follows.",
+      "bank": "00"
+    },
+    {
+      "at": "008C12",
+      "target": "008841",
+      "width": 2,
+      "use": "008C11",
+      "meaning": "Clear $09D8-$1F75.",
+      "bank": "00"
+    },
+    {
+      "at": "008C15",
+      "target": "008824",
+      "width": 2,
+      "use": "008C14",
+      "meaning": "Clear transfer controls.",
+      "bank": "00"
+    },
+    {
+      "at": "008C18",
+      "target": "0086F5",
+      "width": 2,
+      "use": "008C17",
+      "meaning": "Stage the reset and suspend.",
+      "bank": "00"
+    },
+    {
+      "at": "008E28",
+      "target": "0081C0",
+      "width": 2,
+      "use": "008E27",
+      "meaning": "Program-bank call.",
+      "bank": "00"
+    },
+    {
+      "at": "008E2B",
+      "target": "008641",
+      "width": 2,
+      "use": "008E2A",
+      "meaning": "Fade out before setup.",
+      "bank": "00"
+    },
+    {
+      "at": "008E30",
+      "target": "008561",
+      "width": 2,
+      "use": "008E2F",
+      "meaning": "Program-bank call.",
+      "bank": "00"
+    },
+    {
+      "at": "008E38",
+      "target": "0087D7",
+      "width": 2,
+      "use": "008E37",
+      "meaning": "Run the indexed preparation pass.",
+      "bank": "00"
+    },
+    {
+      "at": "008E3D",
+      "target": "0087D7",
+      "width": 2,
+      "use": "008E3C",
+      "meaning": "Run the indexed preparation pass.",
+      "bank": "00"
+    },
+    {
+      "at": "008E40",
+      "target": "008590",
+      "width": 2,
+      "use": "008E3F",
+      "meaning": "Set additional shadows before the display reset.",
+      "bank": "00"
+    },
+    {
+      "at": "008E43",
+      "target": "0085C5",
+      "width": 2,
+      "use": "008E42",
+      "meaning": "Reset hardware and shadows. The separate word clear follows.",
+      "bank": "00"
+    },
+    {
+      "at": "008E46",
+      "target": "008841",
+      "width": 2,
+      "use": "008E45",
+      "meaning": "Clear $09D8-$1F75.",
+      "bank": "00"
+    },
+    {
+      "at": "008E49",
+      "target": "008824",
+      "width": 2,
+      "use": "008E48",
+      "meaning": "Clear transfer controls.",
+      "bank": "00"
+    },
+    {
+      "at": "008E4C",
+      "target": "0086F5",
+      "width": 2,
+      "use": "008E4B",
+      "meaning": "Stage the reset and suspend.",
+      "bank": "00"
+    },
+    {
+      "at": "009001",
+      "target": "0087D7",
+      "width": 2,
+      "use": "009000",
+      "meaning": "Run the indexed preparation pass.",
+      "bank": "00"
+    },
+    {
+      "at": "009006",
+      "target": "0087D7",
+      "width": 2,
+      "use": "009005",
+      "meaning": "Run the indexed preparation pass.",
+      "bank": "00"
+    },
+    {
+      "at": "009009",
+      "target": "0085C5",
+      "width": 2,
+      "use": "009008",
+      "meaning": "Reset hardware and shadows. The separate word clear follows.",
+      "bank": "00"
+    },
+    {
+      "at": "00900C",
+      "target": "008841",
+      "width": 2,
+      "use": "00900B",
+      "meaning": "Clear $09D8-$1F75.",
+      "bank": "00"
+    },
+    {
+      "at": "00900F",
+      "target": "008824",
+      "width": 2,
+      "use": "00900E",
+      "meaning": "Clear transfer controls.",
+      "bank": "00"
+    },
+    {
+      "at": "009012",
+      "target": "0086F5",
+      "width": 2,
+      "use": "009011",
+      "meaning": "Stage the reset and suspend.",
+      "bank": "00"
+    },
+    {
+      "at": "009015",
+      "target": "00ED42",
+      "width": 2,
+      "use": "009014",
+      "meaning": "Program-bank call.",
+      "bank": "00"
+    },
+    {
+      "at": "009026",
+      "target": "009987",
+      "width": 2,
+      "use": "009025",
+      "meaning": "Program-bank tail transfer.",
+      "bank": "00"
+    },
+    {
+      "at": "0099D4",
+      "target": "00A3AE",
+      "width": 2,
+      "use": "0099D3",
+      "meaning": "Program-bank call.",
+      "bank": "00"
+    },
+    {
+      "at": "0099E6",
+      "target": "0087D7",
+      "width": 2,
+      "use": "0099E5",
+      "meaning": "Run the indexed preparation pass.",
+      "bank": "00"
+    },
+    {
+      "at": "0099EB",
+      "target": "0087D7",
+      "width": 2,
+      "use": "0099EA",
+      "meaning": "Run the indexed preparation pass.",
+      "bank": "00"
+    },
+    {
+      "at": "0099EE",
+      "target": "0085C5",
+      "width": 2,
+      "use": "0099ED",
+      "meaning": "Reset hardware and shadows. The separate word clear follows.",
+      "bank": "00"
+    },
+    {
+      "at": "0099F1",
+      "target": "008841",
+      "width": 2,
+      "use": "0099F0",
+      "meaning": "Clear $09D8-$1F75.",
+      "bank": "00"
+    },
+    {
+      "at": "0099F4",
+      "target": "008824",
+      "width": 2,
+      "use": "0099F3",
+      "meaning": "Clear transfer controls.",
+      "bank": "00"
+    },
+    {
+      "at": "0099F7",
+      "target": "0086F5",
+      "width": 2,
+      "use": "0099F6",
+      "meaning": "Stage the reset and suspend.",
+      "bank": "00"
+    },
+    {
+      "at": "009A11",
+      "target": "0085C5",
+      "width": 2,
+      "use": "009A10",
+      "meaning": "Reset hardware and shadows. The separate word clear follows.",
+      "bank": "00"
+    },
+    {
+      "at": "009A14",
+      "target": "008841",
+      "width": 2,
+      "use": "009A13",
+      "meaning": "Clear $09D8-$1F75.",
+      "bank": "00"
+    },
+    {
+      "at": "009A17",
+      "target": "008824",
+      "width": 2,
+      "use": "009A16",
+      "meaning": "Clear transfer controls.",
+      "bank": "00"
+    },
+    {
+      "at": "009A1A",
+      "target": "0086F5",
+      "width": 2,
+      "use": "009A19",
+      "meaning": "Stage the reset and suspend.",
+      "bank": "00"
+    },
+    {
+      "at": "009A3E",
+      "target": "00C203",
+      "width": 2,
+      "use": "009A3D",
+      "meaning": "Program-bank tail transfer.",
+      "bank": "00"
+    },
+    {
+      "at": "009A83",
+      "target": "00A3BC",
+      "width": 2,
+      "use": "009A82",
+      "meaning": "Program-bank call.",
+      "bank": "00"
+    },
+    {
+      "at": "009A93",
+      "target": "0087D7",
+      "width": 2,
+      "use": "009A92",
+      "meaning": "Run the indexed preparation pass.",
+      "bank": "00"
+    },
+    {
+      "at": "009A98",
+      "target": "0087D7",
+      "width": 2,
+      "use": "009A97",
+      "meaning": "Run the indexed preparation pass.",
+      "bank": "00"
+    },
+    {
+      "at": "009A9B",
+      "target": "0085C5",
+      "width": 2,
+      "use": "009A9A",
+      "meaning": "Reset hardware and shadows. The separate word clear follows.",
+      "bank": "00"
+    },
+    {
+      "at": "009A9E",
+      "target": "008841",
+      "width": 2,
+      "use": "009A9D",
+      "meaning": "Clear $09D8-$1F75.",
+      "bank": "00"
+    },
+    {
+      "at": "009AA1",
+      "target": "008824",
+      "width": 2,
+      "use": "009AA0",
+      "meaning": "Clear transfer controls.",
+      "bank": "00"
+    },
+    {
+      "at": "009AA4",
+      "target": "0086F5",
+      "width": 2,
+      "use": "009AA3",
+      "meaning": "Stage the reset and suspend.",
+      "bank": "00"
+    },
+    {
+      "at": "009AAD",
+      "target": "008162",
+      "width": 2,
+      "use": "009AAC",
+      "meaning": "Save context and yield the current task.",
+      "bank": "00"
+    },
+    {
+      "at": "009AB2",
+      "target": "0087D7",
+      "width": 2,
+      "use": "009AB1",
+      "meaning": "Run the indexed preparation pass.",
+      "bank": "00"
+    },
+    {
+      "at": "009AB7",
+      "target": "00B47A",
+      "width": 2,
+      "use": "009AB6",
+      "meaning": "Program-bank call.",
+      "bank": "00"
+    },
+    {
+      "at": "009ABA",
+      "target": "008162",
+      "width": 2,
+      "use": "009AB9",
+      "meaning": "Save context and yield the current task.",
+      "bank": "00"
+    },
+    {
+      "at": "009ACB",
+      "target": "00B47A",
+      "width": 2,
+      "use": "009ACA",
+      "meaning": "Program-bank call.",
+      "bank": "00"
+    },
+    {
+      "at": "009CE6",
+      "target": "00D957",
+      "width": 2,
+      "use": "009CE5",
+      "meaning": "Program-bank call.",
+      "bank": "00"
+    },
+    {
+      "at": "009CE9",
+      "target": "00DE3A",
+      "width": 2,
+      "use": "009CE8",
+      "meaning": "Program-bank call.",
+      "bank": "00"
+    },
+    {
+      "at": "009CEC",
+      "target": "00DD59",
+      "width": 2,
+      "use": "009CEB",
+      "meaning": "Program-bank call.",
+      "bank": "00"
+    },
+    {
+      "at": "009CF6",
+      "target": "008561",
+      "width": 2,
+      "use": "009CF5",
+      "meaning": "Program-bank call.",
+      "bank": "00"
+    },
+    {
+      "at": "009CFB",
+      "target": "008579",
+      "width": 2,
+      "use": "009CFA",
+      "meaning": "Program-bank call.",
+      "bank": "00"
+    },
+    {
+      "at": "009D00",
+      "target": "0081C0",
+      "width": 2,
+      "use": "009CFF",
+      "meaning": "Program-bank call.",
+      "bank": "00"
+    },
+    {
+      "at": "009D08",
+      "target": "008641",
+      "width": 2,
+      "use": "009D07",
+      "meaning": "Fade out before setup.",
+      "bank": "00"
+    },
+    {
+      "at": "009D2D",
+      "target": "008641",
+      "width": 2,
+      "use": "009D2C",
+      "meaning": "Fade out before setup.",
+      "bank": "00"
+    },
+    {
+      "at": "009D43",
+      "target": "0087D7",
+      "width": 2,
+      "use": "009D42",
+      "meaning": "Run the indexed preparation pass.",
+      "bank": "00"
+    },
+    {
+      "at": "009D48",
+      "target": "0087D7",
+      "width": 2,
+      "use": "009D47",
+      "meaning": "Run the indexed preparation pass.",
+      "bank": "00"
+    },
+    {
+      "at": "009D4B",
+      "target": "0085C5",
+      "width": 2,
+      "use": "009D4A",
+      "meaning": "Reset hardware and shadows. The separate word clear follows.",
+      "bank": "00"
+    },
+    {
+      "at": "009D4E",
+      "target": "008841",
+      "width": 2,
+      "use": "009D4D",
+      "meaning": "Clear $09D8-$1F75.",
+      "bank": "00"
+    },
+    {
+      "at": "009D51",
+      "target": "008824",
+      "width": 2,
+      "use": "009D50",
+      "meaning": "Clear transfer controls.",
+      "bank": "00"
+    },
+    {
+      "at": "009D54",
+      "target": "0086F5",
+      "width": 2,
+      "use": "009D53",
+      "meaning": "Stage the reset and suspend.",
+      "bank": "00"
+    },
+    {
+      "at": "009F2B",
+      "target": "008641",
+      "width": 2,
+      "use": "009F2A",
+      "meaning": "Fade out before setup.",
+      "bank": "00"
+    },
+    {
+      "at": "009F30",
+      "target": "008579",
+      "width": 2,
+      "use": "009F2F",
+      "meaning": "Program-bank call.",
+      "bank": "00"
+    },
+    {
+      "at": "009F35",
+      "target": "0081C0",
+      "width": 2,
+      "use": "009F34",
+      "meaning": "Program-bank call.",
+      "bank": "00"
+    },
+    {
+      "at": "009F3A",
+      "target": "0087D7",
+      "width": 2,
+      "use": "009F39",
+      "meaning": "Run the indexed preparation pass.",
+      "bank": "00"
+    },
+    {
+      "at": "009F3F",
+      "target": "0087D7",
+      "width": 2,
+      "use": "009F3E",
+      "meaning": "Run the indexed preparation pass.",
+      "bank": "00"
+    },
+    {
+      "at": "009F6C",
+      "target": "0085C5",
+      "width": 2,
+      "use": "009F6B",
+      "meaning": "Reset hardware and shadows. The separate word clear follows.",
+      "bank": "00"
+    },
+    {
+      "at": "009F6F",
+      "target": "008841",
+      "width": 2,
+      "use": "009F6E",
+      "meaning": "Clear $09D8-$1F75.",
+      "bank": "00"
+    },
+    {
+      "at": "009F72",
+      "target": "008824",
+      "width": 2,
+      "use": "009F71",
+      "meaning": "Clear transfer controls.",
+      "bank": "00"
+    },
+    {
+      "at": "009F77",
+      "target": "00B47A",
+      "width": 2,
+      "use": "009F76",
+      "meaning": "Program-bank call.",
+      "bank": "00"
+    },
+    {
+      "at": "009F7A",
+      "target": "0086F5",
+      "width": 2,
+      "use": "009F79",
+      "meaning": "Stage the reset and suspend.",
+      "bank": "00"
+    },
+    {
+      "at": "009F7D",
+      "target": "008162",
+      "width": 2,
+      "use": "009F7C",
+      "meaning": "Save context and yield the current task.",
+      "bank": "00"
+    },
+    {
+      "at": "009F91",
+      "target": "00DD5E",
+      "width": 2,
+      "use": "009F90",
+      "meaning": "Program-bank call.",
+      "bank": "00"
+    },
+    {
+      "at": "009F94",
+      "target": "00A1D0",
+      "width": 2,
+      "use": "009F93",
+      "meaning": "Program-bank call.",
+      "bank": "00"
+    },
+    {
+      "at": "00A164",
+      "target": "008641",
+      "width": 2,
+      "use": "00A163",
+      "meaning": "Fade out before setup.",
+      "bank": "00"
+    },
+    {
+      "at": "00A176",
+      "target": "009A85",
+      "width": 2,
+      "use": "00A175",
+      "meaning": "Program-bank tail transfer.",
+      "bank": "00"
+    },
+    {
+      "at": "00A17D",
+      "target": "008641",
+      "width": 2,
+      "use": "00A17C",
+      "meaning": "Fade out before setup.",
+      "bank": "00"
+    },
+    {
+      "at": "00A18E",
+      "target": "0085C5",
+      "width": 2,
+      "use": "00A18D",
+      "meaning": "Reset hardware and shadows. Directly clear transfer controls next.",
+      "bank": "00"
+    },
+    {
+      "at": "00A191",
+      "target": "008824",
+      "width": 2,
+      "use": "00A190",
+      "meaning": "Clear transfer controls.",
+      "bank": "00"
+    },
+    {
+      "at": "00A1A2",
+      "target": "008162",
+      "width": 2,
+      "use": "00A1A1",
+      "meaning": "Save context and yield the current task.",
+      "bank": "00"
+    },
+    {
+      "at": "00A1A7",
+      "target": "0087D7",
+      "width": 2,
+      "use": "00A1A6",
+      "meaning": "Run the indexed preparation pass.",
+      "bank": "00"
+    },
+    {
+      "at": "00A1AC",
+      "target": "0087D7",
+      "width": 2,
+      "use": "00A1AB",
+      "meaning": "Run the indexed preparation pass.",
+      "bank": "00"
+    },
+    {
+      "at": "00A1AF",
+      "target": "0085C5",
+      "width": 2,
+      "use": "00A1AE",
+      "meaning": "Reset hardware and shadows. The separate word clear follows.",
+      "bank": "00"
+    },
+    {
+      "at": "00A1B2",
+      "target": "008841",
+      "width": 2,
+      "use": "00A1B1",
+      "meaning": "Clear $09D8-$1F75.",
+      "bank": "00"
+    },
+    {
+      "at": "00A1B5",
+      "target": "008824",
+      "width": 2,
+      "use": "00A1B4",
+      "meaning": "Clear transfer controls.",
+      "bank": "00"
+    },
+    {
+      "at": "00A1B8",
+      "target": "0086F5",
+      "width": 2,
+      "use": "00A1B7",
+      "meaning": "Stage the reset and suspend.",
+      "bank": "00"
+    },
+    {
+      "at": "00A1BB",
+      "target": "00EEEE",
+      "width": 2,
+      "use": "00A1BA",
+      "meaning": "Program-bank call.",
+      "bank": "00"
+    },
+    {
+      "at": "00A52E",
+      "target": "0087D7",
+      "width": 2,
+      "use": "00A52D",
+      "meaning": "Run the indexed preparation pass.",
+      "bank": "00"
+    },
+    {
+      "at": "00A533",
+      "target": "0087D7",
+      "width": 2,
+      "use": "00A532",
+      "meaning": "Run the indexed preparation pass.",
+      "bank": "00"
+    },
+    {
+      "at": "00A536",
+      "target": "0085C5",
+      "width": 2,
+      "use": "00A535",
+      "meaning": "Reset hardware and shadows. The separate word clear follows.",
+      "bank": "00"
+    },
+    {
+      "at": "00A539",
+      "target": "008841",
+      "width": 2,
+      "use": "00A538",
+      "meaning": "Clear $09D8-$1F75.",
+      "bank": "00"
+    },
+    {
+      "at": "00A53C",
+      "target": "008824",
+      "width": 2,
+      "use": "00A53B",
+      "meaning": "Clear transfer controls.",
+      "bank": "00"
+    },
+    {
+      "at": "00A53F",
+      "target": "0086F5",
+      "width": 2,
+      "use": "00A53E",
+      "meaning": "Stage the reset and suspend.",
+      "bank": "00"
+    },
+    {
+      "at": "00A54A",
+      "target": "00B47A",
+      "width": 2,
+      "use": "00A549",
+      "meaning": "Program-bank call.",
+      "bank": "00"
+    },
+    {
+      "at": "00A54D",
+      "target": "008162",
+      "width": 2,
+      "use": "00A54C",
+      "meaning": "Save context and yield the current task.",
+      "bank": "00"
+    },
+    {
+      "at": "009AA9",
+      "target": "01805B",
+      "width": 3,
+      "use": "009AA8",
+      "meaning": "Long call using the bank encoded in the instruction."
+    },
+    {
+      "at": "00A198",
+      "target": "01804A",
+      "width": 3,
+      "use": "00A197",
+      "meaning": "Long call using the bank encoded in the instruction."
+    },
+    {
+      "at": "00A19E",
+      "target": "01805B",
+      "width": 3,
+      "use": "00A19D",
+      "meaning": "Long call using the bank encoded in the instruction."
+    },
+    {
+      "at": "00A544",
+      "target": "01805B",
+      "width": 3,
+      "use": "00A543",
+      "meaning": "Long call using the bank encoded in the instruction."
+    }
+  ],
+  "gaps": [
+    "Static analysis covers the twelve verified direct JSR sites in ROM bank $00. Indirect entries and calls from other banks or execution mirrors were not exhaustively traced.",
+    "The relocated interrupt code is labeled by its physical ROM source in bank $08. Its short operands and jump words are resolved in runtime bank $7E. Bank-zero scheduler and reset code remain in their own program bank.",
+    "No runtime evidence establishes the values of retained shadows at each interrupt, the number of intervening task passes or any visible difference. The DMA payloads and external service contents are outside this control-flow review."
+  ]
+}

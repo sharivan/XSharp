@@ -1,0 +1,1973 @@
+{
+  "id": "x2-pool-f653-19",
+  "game": "X2",
+  "title": "Stage 02 weather queue, duplicate control and player displacement",
+  "summary": "The X2 USA type 1 table has its own selector $19. Two placements occur in stage $02. The first at $29:DAE5 is event 3, column $04 at (128,944). The second at $29:DC9A is event 61, column $54 at (2688,384). Both arguments, match values and flags are zero. A normal visit first runs the lifecycle, then tests player X. Duplicate suppression runs during setup and compares whole occupied headers but only the low ID byte. The managed selector reproduces threshold choices but its controller only publishes candidate state. The native queue also accepts weapon-driven requests from enemy $20 at four stage 02 placements. That input admits action 10, absent from the ordinary random choices. Queue edits reload a 600-update budget even on duplicate or rejected entries. For valid commands, transitions from a low code to 8 or 10 insert 4, while the reverse inserts 6. During code 8 a linked projectile in its own $19 slot can subtract half a pixel from player X on each eligible visit. Enemy $02 allocation failure skips the initial hold and can leave $1F55 set on exit.",
+  "sources": [
+    "MegaEDXCore/MegaEDX/MMXCore.cs",
+    "docs/parity/native-code/x2/x2-actor-rightod.md",
+    "XSharp.Gameplay.X2/X2WeatherSelection.cs",
+    "XSharp.Gameplay.X2/WeatherSelectionController.cs",
+    "XSharp.Tests/X2WeatherSelectionTests.cs"
+  ],
+  "gaps": [
+    "Static review of the supplied X2 USA image. Placement indices are zero based. Actual admission, scheduler stalls, visibility and interaction with other controllers have not been measured.",
+    "The player mode $58 override bypasses selection for this visit. The forced-zero Y branch preserves caller X, while the C# selector reports region 255. The table sentinel leaves native scratch unspecified. The stock stage path normally reaches the X cleanup much sooner.",
+    "Ring index 15 reads the head byte as prospective code before wrapping. This ordering is visible in the instructions. Its gameplay impact and same-ID slot reuse have not been demonstrated. Transition counters are documented for scheduling only."
+  ],
+  "blocks": [
+    {
+      "at": "80D008",
+      "count": 19,
+      "m": 8,
+      "x": 8,
+      "role": "Ordinary small-object sweep.",
+      "notes": {
+        "80D00D": "D points at the slot. Byte widths on actor calls.",
+        "80D012": "Skip zero status.",
+        "80D016": "Clear the previous high draw bit.",
+        "80D01A": "Double the unscaled ID in byte A.",
+        "80D01C": "Call a bank $80 word through $F653.",
+        "80D022": "Move to the next 32-byte record.",
+        "80D025": "Exclusive limit $1D18 gives 40 records."
+      }
+    },
+    {
+      "at": "80D02D",
+      "count": 14,
+      "m": 8,
+      "x": 8,
+      "role": "Restricted sweep.",
+      "notes": {
+        "80D037": "Zero still skips.",
+        "80D039": "A positive occupied status bypasses the action.",
+        "80D041": "Double the ID only for negative status.",
+        "80D043": "Same $F653 table as the ordinary pass."
+      }
+    },
+    {
+      "at": "80D048",
+      "count": 10,
+      "m": 8,
+      "x": 8,
+      "role": "Restricted sweep continuation.",
+      "notes": {
+        "80D04A": "If draw bit 7 was clear, advance without presentation.",
+        "80D04C": "Otherwise submit the preserved slot.",
+        "80D053": "Use the same $20-byte stride."
+      }
+    },
+    {
+      "at": "80F754",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "ID $19 local bridge.",
+      "notes": {
+        "80F754": "Enter $07F6C9 with byte A and indexes.",
+        "80F758": "Return to the slot sweep."
+      }
+    },
+    {
+      "at": "07F6C9",
+      "count": 9,
+      "m": 8,
+      "x": 8,
+      "role": "Run before testing the player threshold.",
+      "notes": {
+        "07F6C9": "Use mode as an unscaled byte offset.",
+        "07F6CB": "Local word dispatch. Both handlers return to the threshold check.",
+        "07F6D3": "Word subtraction flags for player X minus $1780.",
+        "07F6D8": "BMI tests N after narrowing. In the ordinary stage range X below 6016 keeps the record.",
+        "07F6DA": "Call cleanup when N is clear, including equality."
+      }
+    },
+    {
+      "at": "07F6E2",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Shared direct retirement.",
+      "notes": {
+        "07F6E2": "Duplicate detection reaches this SEP with A16 and X16. The position check reaches it in byte mode.",
+        "07F6E4": "Clear local lifecycle, action and display words. No placement-link rearm."
+      }
+    },
+    {
+      "at": "07F6E9",
+      "count": 22,
+      "m": 8,
+      "x": 8,
+      "role": "Find any other occupied small slot of the same type.",
+      "notes": {
+        "07F6EB": "Search in increasing address order from $1818.",
+        "07F6F1": "Zero occupancy and mode word skips the slot.",
+        "07F6F4": "Save D for comparison.",
+        "07F6FA": "Skip this slot by address.",
+        "07F6FF": "Discard parameter byte. Only ID matters.",
+        "07F705": "A match retires the current record, leaving the one found in place.",
+        "07F709": "Stride 32. Scan all 40 positions.",
+        "07F716": "No duplicate found, advance mode to 2.",
+        "07F718": "Reset the main selector."
+      }
+    },
+    {
+      "at": "00DB5C",
+      "count": 6,
+      "m": 8,
+      "x": 8,
+      "role": "Direct small-slot cleanup.",
+      "notes": {
+        "00DB5E": "Clear status and mode.",
+        "00DB60": "Clear selector and substate.",
+        "00DB62": "Clear +$0E and +$0F only. No global state is reset here."
+      }
+    },
+    {
+      "at": "07F71A",
+      "count": 15,
+      "m": 8,
+      "x": 8,
+      "role": "Initialize weather and try one linked projectile.",
+      "notes": {
+        "07F71E": "Publish initial weather 1.",
+        "07F723": "Zero transition gate, both queue cursors, published selector and first ring slot only.",
+        "07F737": "Clear lightning gate.",
+        "07F73F": "Seed the update budget with 1.",
+        "07F745": "Search the projectile pool. A8 X16 on return."
+      }
+    },
+    {
+      "at": "07F749",
+      "count": 9,
+      "m": 8,
+      "x": 16,
+      "role": "Optional projectile $19.",
+      "notes": {
+        "07F749": "Failure skips the link and still falls through to the active code.",
+        "07F750": "Use the same numeric ID in a different dispatch table.",
+        "07F756": "Write the full controller direct page to projectile +$37.",
+        "07F75B": "Return to byte indexes."
+      }
+    },
+    {
+      "at": "07F75D",
+      "count": 6,
+      "m": 8,
+      "x": 8,
+      "role": "Player mode $58.",
+      "notes": {
+        "07F762": "Other modes continue normal processing.",
+        "07F766": "Force temporary step 8 without changing saved step +$0B.",
+        "07F768": "Skip timer, selection and queue consumption."
+      }
+    },
+    {
+      "at": "07F76B",
+      "count": 21,
+      "m": 8,
+      "x": 8,
+      "role": "Ordinary candidate generation and same-region path.",
+      "notes": {
+        "07F76D": "Restore saved phase.",
+        "07F775": "The 16-bit refresh timer saturates at zero.",
+        "07F782": "Call selection on every ordinary visit, including initialization fallthrough.",
+        "07F787": "A different region starts a queue edit even while the countdown is positive.",
+        "07F793": "An unchanged region queues only at zero.",
+        "07F79A": "Reload 600 before the common append routine."
+      }
+    },
+    {
+      "at": "07F7A2",
+      "count": 14,
+      "m": 8,
+      "x": 8,
+      "role": "A change of region truncates pending work.",
+      "notes": {
+        "07F7A2": "Save the new register value.",
+        "07F7A9": "Read the current head code.",
+        "07F7AF": "For current code 4 or 6, keep one successor as well.",
+        "07F7B9": "Reposition tail modulo 16.",
+        "07F7BD": "Try to enqueue. This also reloads the 600-count budget."
+      }
+    },
+    {
+      "at": "07F7C3",
+      "count": 23,
+      "m": 8,
+      "x": 8,
+      "role": "Advance an existing phase only when the transition gate and hold timer are clear.",
+      "notes": {
+        "07F7C5": "A zero phase loads the selected head directly.",
+        "07F7CB": "Busy transition retains the current phase.",
+        "07F7CF": "A remaining hold also blocks head advance.",
+        "07F7D9": "Equal head and tail leave no successor.",
+        "07F7E1": "Read at old head+1 before masking. A head of 15 reads $7F:CDA0, the head byte itself.",
+        "07F7E9": "Store the wrapped head only after that read.",
+        "07F7EF": "Equal code skips outgoing step 6.",
+        "07F7F5": "On a different code store phase 6 in both work and saved bytes."
+      }
+    },
+    {
+      "at": "07F7F9",
+      "count": 5,
+      "m": 8,
+      "x": 8,
+      "role": "Select the current head.",
+      "notes": {
+        "07F7FE": "Fetch the ring code indexed by the already masked head.",
+        "07F802": "This becomes the main action."
+      }
+    },
+    {
+      "at": "07F806",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "Publish the selected code and dispatch.",
+      "notes": {
+        "07F808": "This copy is made before the handler can change +$02.",
+        "07F80D": "The code is an even byte offset. The target returns to the player X test."
+      }
+    },
+    {
+      "at": "07FF03",
+      "count": 15,
+      "m": 8,
+      "x": 8,
+      "role": "Choose a region with DBR $06.",
+      "notes": {
+        "07FF0B": "N clear for Y minus $0400 forces zero and skips the draw.",
+        "07FF0F": "Seed Y with the first weight.",
+        "07FF12": "Load a threshold word from a three-byte record.",
+        "07FF15": "A negative threshold exits without writing candidate scratch.",
+        "07FF1A": "Stop on threshold minus player X with N clear, including equality.",
+        "07FF1C": "Only a crossed threshold replaces the weight. Advance X by three."
+      }
+    },
+    {
+      "at": "07FF24",
+      "count": 11,
+      "m": 16,
+      "x": 8,
+      "role": "Use the preceding band weight.",
+      "notes": {
+        "07FF26": "Store the chosen weight first.",
+        "07FF29": "Advance RNG once.",
+        "07FF30": "Add the low two bits to the weight.",
+        "07FF34": "Read one of 28 candidate codes in bank $06.",
+        "07FF37": "Return through scratch $0000. X retains the record byte offset.",
+        "07FF3A": "The sentinel also reaches this SEP with A16."
+      }
+    },
+    {
+      "at": "07FF3D",
+      "count": 4,
+      "m": 16,
+      "x": 8,
+      "role": "Forced zero.",
+      "notes": {
+        "07FF41": "No RNG call and X is not initialized by this branch. On a normal active entry X still holds mode 2."
+      }
+    },
+    {
+      "at": "07FD27",
+      "count": 28,
+      "m": 8,
+      "x": 8,
+      "role": "Append to the 16-byte ring.",
+      "notes": {
+        "07FD32": "Reject a full ring when next tail equals head.",
+        "07FD39": "Read the selector at the old tail.",
+        "07FD41": "Matching candidate needs no append.",
+        "07FD45": "For valid codes, 4 or higher goes to the second test.",
+        "07FD4C": "A target below 8 needs only one new slot here.",
+        "07FD56": "Admitting an intermediate code requires a second free slot.",
+        "07FD5E": "Insert 4 before a high target after a low selector."
+      }
+    },
+    {
+      "at": "07FD65",
+      "count": 17,
+      "m": 8,
+      "x": 8,
+      "role": "High-tail rule.",
+      "notes": {
+        "07FD67": "When the last code is 4 or 6, reject this request.",
+        "07FD71": "A tail of 8 or 10 needs room for two entries even when the second will not be used.",
+        "07FD79": "Write 6 first.",
+        "07FD83": "A low target follows the 6.",
+        "07FD85": "For another high target step back and overwrite the 6."
+      }
+    },
+    {
+      "at": "07FD86",
+      "count": 12,
+      "m": 8,
+      "x": 8,
+      "role": "Commit tail or refresh after rejection.",
+      "notes": {
+        "07FD87": "Wrap the final slot before writing.",
+        "07FD8D": "Store the candidate.",
+        "07FD92": "Publish the new tail.",
+        "07FD9B": "All exits install 600, including full, duplicate and refused requests."
+      }
+    },
+    {
+      "at": "07F81C",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Base phases.",
+      "notes": {
+        "07F81E": "Use the temporary step directly as a word-table byte index."
+      }
+    },
+    {
+      "at": "07F86F",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Weather zero phases.",
+      "notes": {
+        "07F871": "Use the temporary step directly as a word-table byte index."
+      }
+    },
+    {
+      "at": "07F980",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Intermediate 4 phases.",
+      "notes": {
+        "07F982": "Use the temporary step directly as a word-table byte index."
+      }
+    },
+    {
+      "at": "07F9F8",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Intermediate 6 phases.",
+      "notes": {
+        "07F9FA": "Use the temporary step directly as a word-table byte index."
+      }
+    },
+    {
+      "at": "07FA72",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Weather three phases.",
+      "notes": {
+        "07FA74": "Use the temporary step directly as a word-table byte index."
+      }
+    },
+    {
+      "at": "07FC0D",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Weather two phases.",
+      "notes": {
+        "07FC0F": "Use the temporary step directly as a word-table byte index."
+      }
+    },
+    {
+      "at": "07F82B",
+      "count": 28,
+      "m": 8,
+      "x": 8,
+      "role": "Base phase sets weather 1.",
+      "notes": {
+        "07F82D": "Publish weather 1.",
+        "07F85A": "Load 20.",
+        "07F860": "Fall through to hold immediately.",
+        "07F866": "First decrement leaves 19."
+      }
+    },
+    {
+      "at": "07F869",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Base exit.",
+      "notes": {
+        "07F86B": "Clear saved phase so the wrapped head is fetched on the next ordinary visit."
+      }
+    },
+    {
+      "at": "07F86E",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Override return.",
+      "notes": {
+        "07F86E": "No hold decrement."
+      }
+    },
+    {
+      "at": "07F87E",
+      "count": 58,
+      "m": 8,
+      "x": 8,
+      "role": "Weather zero enters over twelve qualified calls.",
+      "notes": {
+        "07F87E": "Clear applied weather.",
+        "07F887": "Set shared busy gate.",
+        "07F8B5": "Clear phase accumulator.",
+        "07F8DA": "Start at 12.",
+        "07F8DE": "Hold is 20.",
+        "07F8E2": "Only the visit after the last decrement unlocks.",
+        "07F8E9": "Only low two counter bits both zero decrement the transition.",
+        "07F901": "Count one accepted phase tick."
+      }
+    },
+    {
+      "at": "07F905",
+      "count": 27,
+      "m": 8,
+      "x": 8,
+      "role": "Weather zero steady state.",
+      "notes": {
+        "07F907": "Clear busy gate.",
+        "07F90F": "Save phase 4.",
+        "07F925": "Decrement hold down to zero.",
+        "07F927": "Player mode $58 enters here, bypassing progression.",
+        "07F930": "Shared update helper.",
+        "07F933": "Shared update helper.",
+        "07F93B": "Toggle bit 0 of +$0F. Word write preserves +$10."
+      }
+    },
+    {
+      "at": "07F940",
+      "count": 20,
+      "m": 8,
+      "x": 8,
+      "role": "Weather zero exit.",
+      "notes": {
+        "07F942": "Lock transition until counter reaches 12.",
+        "07F951": "Use the same modulo-four cadence.",
+        "07F953": "Increase counter on exit."
+      }
+    },
+    {
+      "at": "07F96D",
+      "count": 8,
+      "m": 8,
+      "x": 8,
+      "role": "Weather zero reset.",
+      "notes": {
+        "07F973": "Reset both phase bytes.",
+        "07F975": "Clear gate."
+      }
+    },
+    {
+      "at": "07F98F",
+      "count": 34,
+      "m": 8,
+      "x": 8,
+      "role": "Bridge action 4.",
+      "notes": {
+        "07F991": "Publish weather 1.",
+        "07F99A": "Busy=2.",
+        "07F9C2": "Start level 15.",
+        "07F9C7": "Six qualified decrements.",
+        "07F9CB": "Then hold for 60.",
+        "07F9D6": "Only logic counts divisible by four spend a transition tick.",
+        "07F9D8": "Approach level 9."
+      }
+    },
+    {
+      "at": "07F9DF",
+      "count": 9,
+      "m": 8,
+      "x": 8,
+      "role": "Bridge 4 hold.",
+      "notes": {
+        "07F9E7": "Clear the gate.",
+        "07F9EF": "Spend hold down to zero."
+      }
+    },
+    {
+      "at": "07F9F2",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Bridge 4 exit.",
+      "notes": {
+        "07F9F4": "Next visit reads the new head."
+      }
+    },
+    {
+      "at": "07F9F7",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Bridge override.",
+      "notes": {
+        "07F9F7": "Actions 4 and 6 return without progress."
+      }
+    },
+    {
+      "at": "07FA07",
+      "count": 34,
+      "m": 8,
+      "x": 8,
+      "role": "Bridge action 6.",
+      "notes": {
+        "07FA09": "Publish weather 1.",
+        "07FA36": "Start level 9.",
+        "07FA3B": "Reserve six ticks for outgoing restoration.",
+        "07FA3F": "Load hold 60.",
+        "07FA51": "Decrement on entry."
+      }
+    },
+    {
+      "at": "07FA54",
+      "count": 9,
+      "m": 8,
+      "x": 8,
+      "role": "Bridge 6 exit.",
+      "notes": {
+        "07FA56": "Use remaining transition count as gate.",
+        "07FA61": "Advance every fourth logic count.",
+        "07FA65": "Restore toward level 15."
+      }
+    },
+    {
+      "at": "07FA69",
+      "count": 5,
+      "m": 8,
+      "x": 8,
+      "role": "Bridge 6 reset.",
+      "notes": {
+        "07FA6F": "Clear phase and main selector."
+      }
+    },
+    {
+      "at": "07FA81",
+      "count": 34,
+      "m": 8,
+      "x": 8,
+      "role": "Weather three requests an enemy slot.",
+      "notes": {
+        "07FA83": "Set applied weather 3.",
+        "07FA8C": "Mark transition busy.",
+        "07FAB7": "Reset the twelve transition counters.",
+        "07FAC5": "Horizontal increment $0100.",
+        "07FACA": "Vertical increment $FF00.",
+        "07FACE": "Clear the success flag and hold in one word store.",
+        "07FAD2": "Search the enemy pool with word X. Zero result indicates a free slot."
+      }
+    },
+    {
+      "at": "07FAD6",
+      "count": 44,
+      "m": 8,
+      "x": 16,
+      "role": "Weather three allocation and transition.",
+      "notes": {
+        "07FAD6": "A failed search skips the 20-count hold and the ownership mark, but transition still runs.",
+        "07FADD": "Write enemy ID 2.",
+        "07FAE2": "Initial parameter 3.",
+        "07FAE5": "Save raw slot address.",
+        "07FAE9": "Hold 20 only on success.",
+        "07FAEF": "Replace parameter with 2 before the child can execute.",
+        "07FAF8": "Clear three controller bytes.",
+        "07FB05": "Set ownership flag.",
+        "07FB0B": "Prevent targeted lightning during transition.",
+        "07FB16": "Every second ordinary visit.",
+        "07FB1A": "Consume the prior transition state.",
+        "07FB29": "Skip a matching component.",
+        "07FB36": "Advance each unmatched counter toward its target.",
+        "07FB3E": "Exactly 12 component counters."
+      }
+    },
+    {
+      "at": "07FB42",
+      "count": 13,
+      "m": 8,
+      "x": 8,
+      "role": "Transition completion and hold.",
+      "notes": {
+        "07FB48": "Wait for a scan with no changes.",
+        "07FB50": "Save step 4.",
+        "07FB52": "Release lightning gate only on completion.",
+        "07FB57": "Clear transition lock.",
+        "07FB5F": "Saturating hold decrement."
+      }
+    },
+    {
+      "at": "07FB61",
+      "count": 19,
+      "m": 8,
+      "x": 8,
+      "role": "Apply weather-three offsets.",
+      "notes": {
+        "07FB61": "Normalize both widths on entry. Some branches arrive X16.",
+        "07FB68": "Accumulate vertical offset.",
+        "07FB77": "Accumulate horizontal offset.",
+        "07FB86": "Return in word modes after moving. The step 8 pointer goes straight to this RTS in byte modes."
+      }
+    },
+    {
+      "at": "07FB87",
+      "count": 20,
+      "m": 8,
+      "x": 8,
+      "role": "Exit weather three.",
+      "notes": {
+        "07FB89": "Lock transitions.",
+        "07FB8D": "Block lightning.",
+        "07FB92": "Operate every second visit.",
+        "07FB9A": "Use previous transition state.",
+        "07FBAD": "Decrement every nonzero counter."
+      }
+    },
+    {
+      "at": "07FBB9",
+      "count": 34,
+      "m": 8,
+      "x": 8,
+      "role": "Weather three conditional release.",
+      "notes": {
+        "07FBBF": "Continue until all components already read zero.",
+        "07FBC9": "A failed allocation skips both child cleanup and clearing $1F55 here.",
+        "07FBCD": "Use raw slot without checking ID or occupant generation.",
+        "07FBD5": "Overlapping word clears cover offsets zero through four.",
+        "07FBDA": "Release lightning gate only on the marked path.",
+        "07FC08": "Clear the shared lock on both paths."
+      }
+    },
+    {
+      "at": "07FC1C",
+      "count": 61,
+      "m": 8,
+      "x": 8,
+      "role": "Weather two.",
+      "notes": {
+        "07FC1E": "Publish 2.",
+        "07FC27": "Lock transition.",
+        "07FC4D": "Reset twelve counters.",
+        "07FC58": "Horizontal increment $20.",
+        "07FC73": "Hold 20.",
+        "07FC79": "Alternate visits perform the transition scan.",
+        "07FC81": "Use the prior transition state.",
+        "07FC9D": "Advance an unmatched counter.",
+        "07FCAF": "Only an unchanged scan can release."
+      }
+    },
+    {
+      "at": "07FCB1",
+      "count": 18,
+      "m": 8,
+      "x": 8,
+      "role": "Weather two hold.",
+      "notes": {
+        "07FCB3": "Release lock.",
+        "07FCBB": "Store step 4.",
+        "07FCC1": "Decrement hold.",
+        "07FCCC": "Shared update helper.",
+        "07FCCF": "Shared update helper.",
+        "07FCD7": "Toggle low phase bit, preserving the region."
+      }
+    },
+    {
+      "at": "07FCD9",
+      "count": 2,
+      "m": 16,
+      "x": 16,
+      "role": "Weather two return.",
+      "notes": {
+        "07FCD9": "The special step 8 enters directly with byte widths."
+      }
+    },
+    {
+      "at": "07FCDC",
+      "count": 30,
+      "m": 8,
+      "x": 8,
+      "role": "Weather two exit.",
+      "notes": {
+        "07FCDE": "Lock queue consumption.",
+        "07FCE4": "Count every second visit.",
+        "07FCEC": "Use prior transition state.",
+        "07FCFF": "Decrement a nonzero component.",
+        "07FD11": "Wait for no changes.",
+        "07FD15": "Select action 6 for the tail.",
+        "07FD1D": "Unlock.",
+        "07FD24": "Finish through the common offset update."
+      }
+    },
+    {
+      "at": "00DB1C",
+      "count": 13,
+      "m": 8,
+      "x": 8,
+      "role": "Eight available projectile addresses.",
+      "notes": {
+        "00DB24": "Find a zero occupation and mode word.",
+        "00DB28": "Stride $40 from $1318.",
+        "00DB2C": "Stop before $1518.",
+        "00DB33": "Return failure with A8 X16."
+      }
+    },
+    {
+      "at": "00DAFF",
+      "count": 2,
+      "m": 16,
+      "x": 16,
+      "role": "Allocation success.",
+      "notes": {
+        "00DAFF": "Set Z while narrowing A only. Keep X16 for the returned address."
+      }
+    },
+    {
+      "at": "80D1BA",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "Projectile dispatch.",
+      "notes": {
+        "80D1BE": "ID $19 here selects its own long-call bridge."
+      }
+    },
+    {
+      "at": "80FB15",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Player displacement bridge.",
+      "notes": {
+        "80FB15": "Enter projectile controller."
+      }
+    },
+    {
+      "at": "08FD4C",
+      "count": 37,
+      "m": 8,
+      "x": 8,
+      "role": "Apply a half-pixel left offset during selector 8.",
+      "notes": {
+        "08FD50": "Read the saved small-slot address as a word.",
+        "08FD55": "Clear projectile if the owner is empty.",
+        "08FD5C": "Also clear on ID mismatch. A reused slot of the same ID still qualifies.",
+        "08FD63": "Only owner +$02 equal to 8 allows the displacement. The direct RTL on a mismatch retains X16.",
+        "08FD6A": "Require nonzero low seven player HP bits.",
+        "08FD71": "Exclude player modes $10, $12, $4A and $4C.",
+        "08FD87": "Skip when both velocity words are zero.",
+        "08FD8D": "Subtract 128 subpixels from the low position word.",
+        "08FD98": "Propagate borrow into high X.",
+        "08FD9D": "Normalize both widths on the ordinary paths."
+      }
+    },
+    {
+      "at": "08FDA0",
+      "count": 2,
+      "m": 8,
+      "x": 16,
+      "role": "Missing owner.",
+      "notes": {
+        "08FDA2": "Release this projectile. No owner retry."
+      }
+    },
+    {
+      "at": "80D221",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "Enemy pool dispatch.",
+      "notes": {
+        "80D225": "Used by the additional weather-three actor and the external request source."
+      }
+    },
+    {
+      "at": "80FC70",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Enemy $02 bridge.",
+      "notes": {
+        "80FC70": "Call the actor that receives parameter 2."
+      }
+    },
+    {
+      "at": "01ACB9",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Enemy $02 lifecycle.",
+      "notes": {
+        "01ACBB": "Use even mode as an unscaled offset."
+      }
+    },
+    {
+      "at": "01ACC4",
+      "count": 12,
+      "m": 8,
+      "x": 8,
+      "role": "The enemy has a different duplicate key.",
+      "notes": {
+        "01ACCC": "Skip free slots.",
+        "01ACD5": "Skip its own address.",
+        "01ACDA": "A16 compares both ID and parameter.",
+        "01ACDE": "Matching pair enters placement-aware cleanup."
+      }
+    },
+    {
+      "at": "01ACE2",
+      "count": 25,
+      "m": 16,
+      "x": 16,
+      "role": "Continue through enemy slots then initialize.",
+      "notes": {
+        "01ACE4": "Stride 64.",
+        "01ACF1": "Select active mode.",
+        "01ACF9": "Double parameter to index a word.",
+        "01AD00": "Store the selected word.",
+        "01AD13": "Start selected sequence."
+      }
+    },
+    {
+      "at": "01AD17",
+      "count": 13,
+      "m": 8,
+      "x": 8,
+      "role": "Active enemy range.",
+      "notes": {
+        "01AD1A": "Four bytes per parameter.",
+        "01AD21": "Camera X must be at least the first word. Parameter 2 selects zero.",
+        "01AD26": "Second word is exclusive. Parameter 2 selects $2000.",
+        "01AD2D": "Advance state.",
+        "01AD31": "Tail-call shared service."
+      }
+    },
+    {
+      "at": "01AD35",
+      "count": 4,
+      "m": 16,
+      "x": 8,
+      "role": "Outside camera range.",
+      "notes": {
+        "01AD39": "Schedule mode 4."
+      }
+    },
+    {
+      "at": "01AD3C",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Remove enemy.",
+      "notes": {
+        "01AD3C": "Cleanup may release a placement marker."
+      }
+    },
+    {
+      "at": "02C8CA",
+      "count": 11,
+      "m": 8,
+      "x": 8,
+      "role": "Consumer in the stage lightning controller.",
+      "notes": {
+        "02C8CC": "Test only on the expiry visit.",
+        "02C8D5": "Require public weather value 3.",
+        "02C8DA": "Also require the secondary gate clear.",
+        "02C8DE": "Only then advance to step 4."
+      }
+    },
+    {
+      "at": "80FCFE",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Enemy $20 bridge.",
+      "notes": {
+        "80FCFE": "Enter the hit-driven weather request source."
+      }
+    },
+    {
+      "at": "0498C5",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "External request controller.",
+      "notes": {
+        "0498C7": "Call via a word table. The active receiver uses mode 2."
+      }
+    },
+    {
+      "at": "04990D",
+      "count": 6,
+      "m": 8,
+      "x": 8,
+      "role": "Receiver update.",
+      "notes": {
+        "049913": "A zero cooldown calls the local setup helper.",
+        "049915": "Positive timer skips that helper, then joins the same hit checks."
+      }
+    },
+    {
+      "at": "049919",
+      "count": 17,
+      "m": 8,
+      "x": 8,
+      "role": "Weapon result can supply an additional weather selector.",
+      "notes": {
+        "049919": "Local setup.",
+        "049920": "Shared update.",
+        "049924": "Shared interaction.",
+        "049928": "Read weapon response.",
+        "04992C": "Zero skips the request.",
+        "049933": "BPL after CPX $23. For ordinary weapon indices 0..34 lookup proceeds.",
+        "049935": "Map 7/16 to 10, 8/17 to 8, 12/21 to 0 and 14/23 to 2.",
+        "049938": "Negative entries skip.",
+        "04993A": "Supply candidate in the same scratch byte.",
+        "04993D": "External long call to the same append routine.",
+        "049941": "Local follow-up.",
+        "049946": "Set 60."
+      }
+    }
+  ],
+  "fields": [
+    {
+      "base": "Stage 02 small slot",
+      "offset": "+$00",
+      "size": 2,
+      "meaning": "Occupation and mode together determine whether initialization considers a candidate populated.",
+      "refs": [
+        "07F6EE",
+        "00DB5E"
+      ]
+    },
+    {
+      "base": "Stage 02 small slot",
+      "offset": "+$01",
+      "size": 1,
+      "meaning": "Lifecycle 0 at setup and 2 after passing duplicate arbitration.",
+      "refs": [
+        "07F6C9",
+        "07F716"
+      ]
+    },
+    {
+      "base": "Stage 02 small slot",
+      "offset": "+$0A",
+      "size": 1,
+      "meaning": "Selector $19 in the small pool. Its adjacent parameter is masked off before comparing IDs.",
+      "refs": [
+        "80D018",
+        "07F6FC",
+        "07F6FF"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$09DD",
+      "size": 2,
+      "meaning": "Unsigned integer X used in a 16-bit CMP. N is clear for $1780..$977F and set for the other 32768 words.",
+      "refs": [
+        "07F6D0",
+        "07F6D3",
+        "07F6D8"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$0000",
+      "size": 2,
+      "meaning": "Temporary own direct-page value used by the initialization scan.",
+      "refs": [
+        "07F6F4",
+        "07F6F7"
+      ]
+    },
+    {
+      "base": "Stage 02 small slot",
+      "offset": "+$02",
+      "size": 1,
+      "meaning": "Current queue code. Copied to $7F:CDA3 before dispatch and read directly by projectile $19.",
+      "refs": [
+        "07F802",
+        "07F806",
+        "08FD5E"
+      ]
+    },
+    {
+      "base": "Stage 02 small slot",
+      "offset": "+$03",
+      "size": 1,
+      "meaning": "Working phase 0,2,4,6 or transient 8.",
+      "refs": [
+        "07F766",
+        "07F76D",
+        "07F7F3",
+        "07F81C"
+      ]
+    },
+    {
+      "base": "Stage 02 small slot",
+      "offset": "+$0B",
+      "size": 1,
+      "meaning": "Persistent phase, replacing the original event argument.",
+      "refs": [
+        "07F76B",
+        "07F7F5",
+        "07F860",
+        "07F86B"
+      ]
+    },
+    {
+      "base": "Stage 02 small slot",
+      "offset": "+$0C",
+      "size": 2,
+      "meaning": "Weather-three enemy link. Elsewhere reused as a local counter.",
+      "refs": [
+        "07FAE5",
+        "07FBCD",
+        "07F8B5"
+      ]
+    },
+    {
+      "base": "Stage 02 small slot",
+      "offset": "+$0E",
+      "size": 1,
+      "meaning": "Transition cadence, initially one then reloaded to two.",
+      "refs": [
+        "07FAB5",
+        "07FB0E",
+        "07FB16"
+      ]
+    },
+    {
+      "base": "Stage 02 small slot",
+      "offset": "+$0F",
+      "size": 1,
+      "meaning": "Alternating phase bit. A16 writes preserve the cached region next to this byte.",
+      "refs": [
+        "07F936",
+        "07F93B",
+        "07FCD7"
+      ]
+    },
+    {
+      "base": "Stage 02 small slot",
+      "offset": "+$10",
+      "size": 1,
+      "meaning": "Prior byte offset into the threshold table. Compared to X on every ordinary selection.",
+      "refs": [
+        "07F785",
+        "07F789",
+        "07F7A2"
+      ]
+    },
+    {
+      "base": "Stage 02 small slot",
+      "offset": "+$1A",
+      "size": 2,
+      "meaning": "Horizontal phase increment, $0100 for selector 8 or $0020 for selector 10.",
+      "refs": [
+        "07FAC5",
+        "07FB72",
+        "07FC58"
+      ]
+    },
+    {
+      "base": "Stage 02 small slot",
+      "offset": "+$1C",
+      "size": 2,
+      "meaning": "Signed vertical increment, $FF00 in selector 8.",
+      "refs": [
+        "07FACA",
+        "07FB63"
+      ]
+    },
+    {
+      "base": "Stage 02 small slot",
+      "offset": "+$1E",
+      "size": 1,
+      "meaning": "Transition tick count except in action 8, where nonzero marks the allocated enemy.",
+      "refs": [
+        "07F8DA",
+        "07F901",
+        "07FB05",
+        "07FBC7"
+      ]
+    },
+    {
+      "base": "Stage 02 small slot",
+      "offset": "+$1F",
+      "size": 1,
+      "meaning": "Hold countdown 20 or 60. A positive value prevents queue advancement.",
+      "refs": [
+        "07F7CD",
+        "07F85A",
+        "07F9CB",
+        "07FAE9"
+      ]
+    },
+    {
+      "base": "Extended WRAM",
+      "offset": "$7FCD90",
+      "size": 16,
+      "meaning": "Circular command bytes. Head denotes the current entry and equal head and tail means no successor.",
+      "refs": [
+        "07F733",
+        "07F7A9",
+        "07F7E1",
+        "07FD8D"
+      ]
+    },
+    {
+      "base": "Extended WRAM",
+      "offset": "$7FCDA0",
+      "size": 1,
+      "meaning": "Head 0..15. The read performed on head 15 aliases this byte before wrapping.",
+      "refs": [
+        "07F727",
+        "07F7DB",
+        "07F7E9",
+        "07FD2E"
+      ]
+    },
+    {
+      "base": "Extended WRAM",
+      "offset": "$7FCDA1",
+      "size": 1,
+      "meaning": "Tail 0..15. Region changes reposition it before appending.",
+      "refs": [
+        "07F72B",
+        "07F7B9",
+        "07FD27",
+        "07FD92"
+      ]
+    },
+    {
+      "base": "Extended WRAM",
+      "offset": "$7FCDA2",
+      "size": 1,
+      "meaning": "Transition busy flag or count. Any nonzero value prevents head advancement.",
+      "refs": [
+        "07F723",
+        "07F7C7",
+        "07F887",
+        "07FA56"
+      ]
+    },
+    {
+      "base": "Extended WRAM",
+      "offset": "$7FCDA3",
+      "size": 1,
+      "meaning": "Published selector at the start of dispatch.",
+      "refs": [
+        "07F72F",
+        "07F808"
+      ]
+    },
+    {
+      "base": "Extended WRAM",
+      "offset": "$7FCDA4",
+      "size": 12,
+      "meaning": "Twelve transition counters shared by selectors 8 and 10.",
+      "refs": [
+        "07FB22",
+        "07FB36",
+        "07FBAD",
+        "07FC89",
+        "07FCFF"
+      ]
+    },
+    {
+      "base": "Extended WRAM",
+      "offset": "$7FCDB0",
+      "size": 2,
+      "meaning": "Countdown 1 initially, then 600 per request attempt including rejected appends.",
+      "refs": [
+        "07F73F",
+        "07F77C",
+        "07F79A",
+        "07FD9B"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$1F53",
+      "size": 1,
+      "meaning": "Applied weather, separate from candidate. Selector 0/2/4/6/8/10 writes 1/0/1/1/3/2.",
+      "refs": [
+        "07F82D",
+        "07F87E",
+        "07F991",
+        "07FA09",
+        "07FA83",
+        "07FC1E",
+        "02C8D0"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$1F55",
+      "size": 1,
+      "meaning": "Blocks lightning when nonzero. Set during weather-three entry and exit.",
+      "refs": [
+        "07F737",
+        "07FB0B",
+        "07FB52",
+        "07FB8D",
+        "07FBDA",
+        "02C8D7"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$09DA",
+      "size": 1,
+      "meaning": "Mode $58 forces step 8 here. The projectile separately excludes four modes.",
+      "refs": [
+        "07F75D",
+        "08FD6C"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$09DC",
+      "size": 3,
+      "meaning": "Player X with fraction first, shifted left by 128 subpixels on eligible projectile visits.",
+      "refs": [
+        "08FD8A",
+        "08FD90",
+        "08FD95",
+        "08FD9A"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$09F2",
+      "size": 4,
+      "meaning": "Two player motion words. Either nonzero permits the shift after other tests.",
+      "refs": [
+        "08FD81",
+        "08FD84"
+      ]
+    },
+    {
+      "base": "Projectile $19",
+      "offset": "+$37",
+      "size": 2,
+      "meaning": "Raw small-slot direct-page address. No generation counter accompanies it.",
+      "refs": [
+        "07F756",
+        "08FD50"
+      ]
+    },
+    {
+      "base": "Data bank $06",
+      "offset": "$E91B",
+      "size": 27,
+      "meaning": "Nine three-byte rows. Threshold word followed by candidate base byte. A negative word at $E936 terminates the search.",
+      "refs": [
+        "07FF0F",
+        "07FF12",
+        "07FF1C"
+      ]
+    },
+    {
+      "base": "Data bank $06",
+      "offset": "$E938",
+      "size": 28,
+      "meaning": "Choices 0, 2 or 8 for this selector. The larger action table also accepts other requests.",
+      "refs": [
+        "07FF34"
+      ]
+    },
+    {
+      "base": "Bank $06",
+      "offset": "$C8CB",
+      "size": 35,
+      "meaning": "Only eight ordinary input indices map to nonnegative queue requests. The others hold $FF.",
+      "refs": [
+        "049931",
+        "049935",
+        "049938"
+      ]
+    }
+  ],
+  "pointers": [
+    {
+      "at": "80D04D",
+      "use": "80D04C",
+      "target": "00D859",
+      "width": 3,
+      "meaning": "Otherwise submit the preserved slot."
+    },
+    {
+      "at": "80F685",
+      "use": "80D01C",
+      "target": "80F754",
+      "width": 2,
+      "meaning": "ID $19 in the $F653 program-bank table at twice its byte ID.",
+      "bank": "80"
+    },
+    {
+      "at": "80F685",
+      "use": "80D043",
+      "target": "80F754",
+      "width": 2,
+      "meaning": "ID $19 in the $F653 program-bank table at twice its byte ID.",
+      "bank": "80"
+    },
+    {
+      "at": "80F755",
+      "use": "80F754",
+      "target": "07F6C9",
+      "width": 3,
+      "meaning": "Enter $07F6C9 with byte A and indexes."
+    },
+    {
+      "at": "07F6DB",
+      "use": "07F6DA",
+      "target": "07F6E2",
+      "width": 2,
+      "meaning": "Call cleanup when N is clear, including equality.",
+      "bank": "07"
+    },
+    {
+      "at": "07F6DE",
+      "use": "07F6CB",
+      "target": "07F6E9",
+      "width": 2,
+      "meaning": "Offset $00. Check duplicates and initialize.",
+      "bank": "07"
+    },
+    {
+      "at": "07F6E0",
+      "use": "07F6CB",
+      "target": "07F75D",
+      "width": 2,
+      "meaning": "Offset $02. Active control.",
+      "bank": "07"
+    },
+    {
+      "at": "07F6E5",
+      "use": "07F6E4",
+      "target": "00DB5C",
+      "width": 3,
+      "meaning": "Clear local lifecycle, action and display words. No placement-link rearm."
+    },
+    {
+      "at": "07F746",
+      "use": "07F745",
+      "target": "00DB1C",
+      "width": 3,
+      "meaning": "Search the projectile pool. A8 X16 on return."
+    },
+    {
+      "at": "07F783",
+      "use": "07F782",
+      "target": "07FF03",
+      "width": 2,
+      "meaning": "Call selection on every ordinary visit, including initialization fallthrough.",
+      "bank": "07"
+    },
+    {
+      "at": "07F7BE",
+      "use": "07F7BD",
+      "target": "07FD27",
+      "width": 3,
+      "meaning": "Try to enqueue. This also reloads the 600-count budget."
+    },
+    {
+      "at": "07F810",
+      "use": "07F80D",
+      "target": "07F81C",
+      "width": 2,
+      "meaning": "Offset $00. Base hold.",
+      "bank": "07"
+    },
+    {
+      "at": "07F812",
+      "use": "07F80D",
+      "target": "07F86F",
+      "width": 2,
+      "meaning": "Offset $02. Weather zero.",
+      "bank": "07"
+    },
+    {
+      "at": "07F814",
+      "use": "07F80D",
+      "target": "07F980",
+      "width": 2,
+      "meaning": "Offset $04. Timed descent to the low level.",
+      "bank": "07"
+    },
+    {
+      "at": "07F816",
+      "use": "07F80D",
+      "target": "07F9F8",
+      "width": 2,
+      "meaning": "Offset $06. Low level and restoration.",
+      "bank": "07"
+    },
+    {
+      "at": "07F818",
+      "use": "07F80D",
+      "target": "07FA72",
+      "width": 2,
+      "meaning": "Offset $08. Weather three, with linked enemy.",
+      "bank": "07"
+    },
+    {
+      "at": "07F81A",
+      "use": "07F80D",
+      "target": "07FC0D",
+      "width": 2,
+      "meaning": "Offset $0A. Weather two.",
+      "bank": "07"
+    },
+    {
+      "at": "07FF2A",
+      "use": "07FF29",
+      "target": "08CB42",
+      "width": 3,
+      "meaning": "Advance RNG once."
+    },
+    {
+      "at": "07FF10",
+      "use": "07FF0F",
+      "target": "06E91D",
+      "width": 2,
+      "meaning": "Initial weight and weight-field base.",
+      "bank": "06"
+    },
+    {
+      "at": "07FF13",
+      "use": "07FF12",
+      "target": "06E91B",
+      "width": 2,
+      "meaning": "Threshold records with stride 3.",
+      "bank": "06"
+    },
+    {
+      "at": "07FF1D",
+      "use": "07FF1C",
+      "target": "06E91D",
+      "width": 2,
+      "meaning": "Weight byte at record offset 2.",
+      "bank": "06"
+    },
+    {
+      "at": "07FF35",
+      "use": "07FF34",
+      "target": "06E938",
+      "width": 2,
+      "meaning": "Choice vector indexed by weight plus a two-bit draw.",
+      "bank": "06"
+    },
+    {
+      "at": "07F821",
+      "use": "07F81E",
+      "target": "07F82B",
+      "width": 2,
+      "meaning": "Offset $00. Begin.",
+      "bank": "07"
+    },
+    {
+      "at": "07F823",
+      "use": "07F81E",
+      "target": "07F85C",
+      "width": 2,
+      "meaning": "Offset $02. Transition in.",
+      "bank": "07"
+    },
+    {
+      "at": "07F825",
+      "use": "07F81E",
+      "target": "07F862",
+      "width": 2,
+      "meaning": "Offset $04. Hold.",
+      "bank": "07"
+    },
+    {
+      "at": "07F827",
+      "use": "07F81E",
+      "target": "07F869",
+      "width": 2,
+      "meaning": "Offset $06. Transition out.",
+      "bank": "07"
+    },
+    {
+      "at": "07F829",
+      "use": "07F81E",
+      "target": "07F86E",
+      "width": 2,
+      "meaning": "Offset $08. Override for player mode $58.",
+      "bank": "07"
+    },
+    {
+      "at": "07F874",
+      "use": "07F871",
+      "target": "07F87E",
+      "width": 2,
+      "meaning": "Offset $00. Begin.",
+      "bank": "07"
+    },
+    {
+      "at": "07F876",
+      "use": "07F871",
+      "target": "07F8E0",
+      "width": 2,
+      "meaning": "Offset $02. Transition in.",
+      "bank": "07"
+    },
+    {
+      "at": "07F878",
+      "use": "07F871",
+      "target": "07F911",
+      "width": 2,
+      "meaning": "Offset $04. Hold.",
+      "bank": "07"
+    },
+    {
+      "at": "07F87A",
+      "use": "07F871",
+      "target": "07F940",
+      "width": 2,
+      "meaning": "Offset $06. Transition out.",
+      "bank": "07"
+    },
+    {
+      "at": "07F87C",
+      "use": "07F871",
+      "target": "07F927",
+      "width": 2,
+      "meaning": "Offset $08. Override for player mode $58.",
+      "bank": "07"
+    },
+    {
+      "at": "07F985",
+      "use": "07F982",
+      "target": "07F98F",
+      "width": 2,
+      "meaning": "Offset $00. Begin.",
+      "bank": "07"
+    },
+    {
+      "at": "07F987",
+      "use": "07F982",
+      "target": "07F9CD",
+      "width": 2,
+      "meaning": "Offset $02. Transition in.",
+      "bank": "07"
+    },
+    {
+      "at": "07F989",
+      "use": "07F982",
+      "target": "07F9E5",
+      "width": 2,
+      "meaning": "Offset $04. Hold.",
+      "bank": "07"
+    },
+    {
+      "at": "07F98B",
+      "use": "07F982",
+      "target": "07F9F2",
+      "width": 2,
+      "meaning": "Offset $06. Transition out.",
+      "bank": "07"
+    },
+    {
+      "at": "07F98D",
+      "use": "07F982",
+      "target": "07F9F7",
+      "width": 2,
+      "meaning": "Offset $08. Override for player mode $58.",
+      "bank": "07"
+    },
+    {
+      "at": "07F9FD",
+      "use": "07F9FA",
+      "target": "07FA07",
+      "width": 2,
+      "meaning": "Offset $00. Begin.",
+      "bank": "07"
+    },
+    {
+      "at": "07F9FF",
+      "use": "07F9FA",
+      "target": "07FA41",
+      "width": 2,
+      "meaning": "Offset $02. Transition in.",
+      "bank": "07"
+    },
+    {
+      "at": "07FA01",
+      "use": "07F9FA",
+      "target": "07FA47",
+      "width": 2,
+      "meaning": "Offset $04. Hold.",
+      "bank": "07"
+    },
+    {
+      "at": "07FA03",
+      "use": "07F9FA",
+      "target": "07FA54",
+      "width": 2,
+      "meaning": "Offset $06. Transition out.",
+      "bank": "07"
+    },
+    {
+      "at": "07FA05",
+      "use": "07F9FA",
+      "target": "07F9F7",
+      "width": 2,
+      "meaning": "Offset $08. Override for player mode $58.",
+      "bank": "07"
+    },
+    {
+      "at": "07FA77",
+      "use": "07FA74",
+      "target": "07FA81",
+      "width": 2,
+      "meaning": "Offset $00. Begin.",
+      "bank": "07"
+    },
+    {
+      "at": "07FA79",
+      "use": "07FA74",
+      "target": "07FB09",
+      "width": 2,
+      "meaning": "Offset $02. Transition in.",
+      "bank": "07"
+    },
+    {
+      "at": "07FA7B",
+      "use": "07FA74",
+      "target": "07FB55",
+      "width": 2,
+      "meaning": "Offset $04. Hold.",
+      "bank": "07"
+    },
+    {
+      "at": "07FA7D",
+      "use": "07FA74",
+      "target": "07FB87",
+      "width": 2,
+      "meaning": "Offset $06. Transition out.",
+      "bank": "07"
+    },
+    {
+      "at": "07FA7F",
+      "use": "07FA74",
+      "target": "07FB86",
+      "width": 2,
+      "meaning": "Offset $08. Override for player mode $58.",
+      "bank": "07"
+    },
+    {
+      "at": "07FC12",
+      "use": "07FC0F",
+      "target": "07FC1C",
+      "width": 2,
+      "meaning": "Offset $00. Begin.",
+      "bank": "07"
+    },
+    {
+      "at": "07FC14",
+      "use": "07FC0F",
+      "target": "07FC75",
+      "width": 2,
+      "meaning": "Offset $02. Transition in.",
+      "bank": "07"
+    },
+    {
+      "at": "07FC16",
+      "use": "07FC0F",
+      "target": "07FCBD",
+      "width": 2,
+      "meaning": "Offset $04. Hold.",
+      "bank": "07"
+    },
+    {
+      "at": "07FC18",
+      "use": "07FC0F",
+      "target": "07FCDC",
+      "width": 2,
+      "meaning": "Offset $06. Transition out.",
+      "bank": "07"
+    },
+    {
+      "at": "07FC1A",
+      "use": "07FC0F",
+      "target": "07FCD9",
+      "width": 2,
+      "meaning": "Offset $08. Override for player mode $58.",
+      "bank": "07"
+    },
+    {
+      "at": "07F931",
+      "use": "07F930",
+      "target": "07FE93",
+      "width": 2,
+      "meaning": "Shared update helper.",
+      "bank": "07"
+    },
+    {
+      "at": "07F934",
+      "use": "07F933",
+      "target": "07FDDC",
+      "width": 2,
+      "meaning": "Shared update helper.",
+      "bank": "07"
+    },
+    {
+      "at": "07FAB8",
+      "use": "07FAB7",
+      "target": "07FF45",
+      "width": 2,
+      "meaning": "Reset the twelve transition counters.",
+      "bank": "07"
+    },
+    {
+      "at": "07FAD3",
+      "use": "07FAD2",
+      "target": "00DAE5",
+      "width": 3,
+      "meaning": "Search the enemy pool with word X. Zero result indicates a free slot."
+    },
+    {
+      "at": "07FB1B",
+      "use": "07FB1A",
+      "target": "07FDA2",
+      "width": 2,
+      "meaning": "Consume the prior transition state.",
+      "bank": "07"
+    },
+    {
+      "at": "07FB9B",
+      "use": "07FB9A",
+      "target": "07FDA2",
+      "width": 2,
+      "meaning": "Use previous transition state.",
+      "bank": "07"
+    },
+    {
+      "at": "07FC4E",
+      "use": "07FC4D",
+      "target": "07FF45",
+      "width": 2,
+      "meaning": "Reset twelve counters.",
+      "bank": "07"
+    },
+    {
+      "at": "07FC82",
+      "use": "07FC81",
+      "target": "07FDA2",
+      "width": 2,
+      "meaning": "Use the prior transition state.",
+      "bank": "07"
+    },
+    {
+      "at": "07FCCD",
+      "use": "07FCCC",
+      "target": "07FE46",
+      "width": 2,
+      "meaning": "Shared update helper.",
+      "bank": "07"
+    },
+    {
+      "at": "07FCD0",
+      "use": "07FCCF",
+      "target": "07FDDC",
+      "width": 2,
+      "meaning": "Shared update helper.",
+      "bank": "07"
+    },
+    {
+      "at": "07FCED",
+      "use": "07FCEC",
+      "target": "07FDA2",
+      "width": 2,
+      "meaning": "Use prior transition state.",
+      "bank": "07"
+    },
+    {
+      "at": "07FD25",
+      "use": "07FD24",
+      "target": "07FCC3",
+      "width": 2,
+      "meaning": "Finish through the common offset update.",
+      "bank": "07"
+    },
+    {
+      "at": "80FA69",
+      "use": "80D1BE",
+      "target": "80FB15",
+      "width": 2,
+      "meaning": "Projectile $19 at $FA37+2*$19.",
+      "bank": "80"
+    },
+    {
+      "at": "80FB16",
+      "use": "80FB15",
+      "target": "08FD4C",
+      "width": 3,
+      "meaning": "Enter projectile controller."
+    },
+    {
+      "at": "08FDA3",
+      "use": "08FDA2",
+      "target": "00DB67",
+      "width": 3,
+      "meaning": "Release this projectile. No owner retry."
+    },
+    {
+      "at": "80FB92",
+      "use": "80D225",
+      "target": "80FC70",
+      "width": 2,
+      "meaning": "Enemy $02 bridge.",
+      "bank": "80"
+    },
+    {
+      "at": "80FC71",
+      "use": "80FC70",
+      "target": "01ACB9",
+      "width": 3,
+      "meaning": "Call the actor that receives parameter 2."
+    },
+    {
+      "at": "01ACBE",
+      "use": "01ACBB",
+      "target": "01ACC4",
+      "width": 2,
+      "meaning": "Offset $00. Search duplicates.",
+      "bank": "01"
+    },
+    {
+      "at": "01ACC0",
+      "use": "01ACBB",
+      "target": "01AD17",
+      "width": 2,
+      "meaning": "Offset $02. Check camera band.",
+      "bank": "01"
+    },
+    {
+      "at": "01ACC2",
+      "use": "01ACBB",
+      "target": "01AD3C",
+      "width": 2,
+      "meaning": "Offset $04. Retire.",
+      "bank": "01"
+    },
+    {
+      "at": "01ACDF",
+      "use": "01ACDE",
+      "target": "00DB4B",
+      "width": 3,
+      "meaning": "Matching pair enters placement-aware cleanup."
+    },
+    {
+      "at": "01AD14",
+      "use": "01AD13",
+      "target": "08C690",
+      "width": 3,
+      "meaning": "Start selected sequence."
+    },
+    {
+      "at": "01AD2E",
+      "use": "01AD2D",
+      "target": "08C673",
+      "width": 3,
+      "meaning": "Advance state."
+    },
+    {
+      "at": "01AD32",
+      "use": "01AD31",
+      "target": "08C9B8",
+      "width": 3,
+      "meaning": "Tail-call shared service."
+    },
+    {
+      "at": "01AD3D",
+      "use": "01AD3C",
+      "target": "00DB4B",
+      "width": 3,
+      "meaning": "Cleanup may release a placement marker."
+    },
+    {
+      "at": "80FBCE",
+      "use": "80D225",
+      "target": "80FCFE",
+      "width": 2,
+      "meaning": "Enemy $20 in the stage 02 placement stream.",
+      "bank": "80"
+    },
+    {
+      "at": "80FCFF",
+      "use": "80FCFE",
+      "target": "0498C5",
+      "width": 3,
+      "meaning": "Enter the hit-driven weather request source."
+    },
+    {
+      "at": "0498CD",
+      "use": "0498C7",
+      "target": "04990D",
+      "width": 2,
+      "meaning": "Mode 2, active receiver.",
+      "bank": "04"
+    },
+    {
+      "at": "04991A",
+      "use": "049919",
+      "target": "0499DF",
+      "width": 2,
+      "meaning": "Local setup.",
+      "bank": "04"
+    },
+    {
+      "at": "049921",
+      "use": "049920",
+      "target": "08CC7F",
+      "width": 3,
+      "meaning": "Shared update."
+    },
+    {
+      "at": "049925",
+      "use": "049924",
+      "target": "08D651",
+      "width": 3,
+      "meaning": "Shared interaction."
+    },
+    {
+      "at": "049929",
+      "use": "049928",
+      "target": "08D79A",
+      "width": 3,
+      "meaning": "Read weapon response."
+    },
+    {
+      "at": "04993E",
+      "use": "04993D",
+      "target": "07FD27",
+      "width": 3,
+      "meaning": "External long call to the same append routine."
+    },
+    {
+      "at": "049942",
+      "use": "049941",
+      "target": "0499E3",
+      "width": 2,
+      "meaning": "Local follow-up.",
+      "bank": "04"
+    },
+    {
+      "at": "049936",
+      "use": "049935",
+      "target": "06C8CB",
+      "width": 2,
+      "meaning": "Bank $06 translation table for weapon indices.",
+      "bank": "06"
+    }
+  ]
+}

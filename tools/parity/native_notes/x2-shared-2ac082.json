@@ -1,0 +1,2074 @@
+{
+  "id": "x2-shared-2ac082",
+  "game": "X2",
+  "title": "Defeat setup, actor scheduling and player requests",
+  "summary": "X2 USA SHA-1 637079014421563283CDED6AEAA0604597B2E33C. Five verified JSL sites enter $2A:C082 with M8 X8 and D pointing to the actor. Its negative status lets that actor keep running while later positive slots pause immediately. Gates change even for zero masked player HP. Carry survives and Z reports masked zero HP, but the callers do not branch on that result. The paired $2A:C0AE writes positive status and clears seven scheduler bytes, leaving $1F2C and $1F45 intact. For a living player, the final request is normally $9E because a second writer immediately replaces the saved request. Bit 4 of $0A7D preserves the saved request instead. The next player pass can still reject a request. Counting later handler visits after setup, release takes 30 for Agile Flyer, 60 for the shared opening, Serges Tank and actor $68, and 120 for Sigma Virus.",
+  "sources": [
+    "docs/bosses/X2.md",
+    "docs/parity/native-code/x2/x2-boss-damage.md",
+    "docs/parity/native-code/x2/x2-player-states.md",
+    "docs/parity/native-code/x2/x2-service-08dc3c.md",
+    "docs/parity/native-code/x2/x2-service-018011.md",
+    "XSharp.Bosses.X2/Controllers/MorphMothControl.cs",
+    "XSharp.Bosses.X2/MorphMoth.cs",
+    "XSharp.Tests/X2MorphMothControlTests.cs",
+    "XSharp.Bosses.X2/Controllers/WireSpongeControl.cs",
+    "XSharp.Bosses.X2/WireSponge.cs",
+    "XSharp.Tests/X2WireSpongeControlTests.cs"
+  ],
+  "gaps": [
+    "Static comparison suggests a one-visit difference. Starting at the first $29:8D1A poll, native movement starts on poll 61. MorphMoth.cs starts defeatDelay at zero and enables movement on the 60th eligible DeathFall poll. The controller test supplies the three gates directly. WireSponge.cs uses a local delay and explosion completion. No live timing or scheduler equivalence was tested.",
+    "External writers can alter requests or clear residual gates. This review does not establish their total lifetime, overlapping defeat behavior or the duration of the external task."
+  ],
+  "blocks": [
+    {
+      "at": "2AC082",
+      "count": 16,
+      "m": 8,
+      "x": 8,
+      "role": "Enter the restricted interval. All five verified callers use byte A and indexes.",
+      "notes": {
+        "2AC082": "The incoming A is discarded. M8 is required by the immediate load.",
+        "2AC084": "Set the seven scheduler gates $1F25..$1F2B to $7F.",
+        "2AC099": "Set the separate countdown gate sampled at $08:C92E.",
+        "2AC09C": "Set the $08:BEE5 player selection gate.",
+        "2AC0A1": "Write $80 to the current actor at D, making the status negative.",
+        "2AC0A3": "Test player HP after changing every gate.",
+        "2AC0A8": "Masked zero returns through the preceding RTL. A=$00 and Z is set.",
+        "2AC0AA": "Otherwise tail-call the player helper. PLP restores the mask flags, including Z clear. A returns $80, Y is untouched and incoming carry survives both paths."
+      }
+    },
+    {
+      "at": "2AC081",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Shared short exit.",
+      "notes": {
+        "2AC081": "RTL consumes the original JSL return. Also used by release on masked zero HP."
+      }
+    },
+    {
+      "at": "08DC64",
+      "count": 10,
+      "m": 8,
+      "x": 8,
+      "role": "Save a player action and request $18.",
+      "notes": {
+        "08DC64": "Save P as left by AND #$7F in the caller.",
+        "08DC6C": "Already in action $18 clears the pending high bit only.",
+        "08DC6E": "X receives the pending action byte. The helper does not preserve X on this path.",
+        "08DC71": "Nonnegative takes the current action and phase.",
+        "08DC73": "A pending action with bit 7 set is saved with phase zero.",
+        "08DC76": "Keep the complete pending byte, including bit 7.",
+        "08DC79": "Both ordinary save paths request the same action."
+      }
+    },
+    {
+      "at": "08DC7B",
+      "count": 10,
+      "m": 8,
+      "x": 8,
+      "role": "Save the live action when no high-bit request is waiting.",
+      "notes": {
+        "08DC7B": "A still contains $09DA.",
+        "08DC81": "Remember the current phase.",
+        "08DC86": "Set the player marker to 1.",
+        "08DC8B": "Queue $98. The active action at $09DA is not written here.",
+        "08DC90": "Clear saved-phase bit 7.",
+        "08DC93": "Restore the caller flags. A remains $80."
+      }
+    },
+    {
+      "at": "08DC94",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Return after queuing.",
+      "notes": {
+        "08DC94": "Return directly to the original caller with byte widths."
+      }
+    },
+    {
+      "at": "08DC95",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Player already in action $18.",
+      "notes": {
+        "08DC97": "Clear only bit 7 of $0A7B. Neither saved byte is refreshed.",
+        "08DC9A": "Restore the original P."
+      }
+    },
+    {
+      "at": "08DC9B",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Return from the action $18 shortcut.",
+      "notes": {
+        "08DC9B": "A remains $80. The caller sees Z clear from its HP test."
+      }
+    },
+    {
+      "at": "2AC0AE",
+      "count": 16,
+      "m": 8,
+      "x": 8,
+      "role": "Leave the restricted interval with an independent HP test.",
+      "notes": {
+        "2AC0AE": "Zero $1F25 through $1F2B without restoring their former values.",
+        "2AC0C0": "Stop at $1F2B. Neither $1F2C nor $1F45 is cleared here.",
+        "2AC0C5": "Set the current actor status to positive 1.",
+        "2AC0C7": "LDY uses byte indexes. The request offset is $C8.",
+        "2AC0C9": "This service saves and restores P and D, and runs even for zero HP.",
+        "2AC0D2": "If HP is zero now, skip both player helpers.",
+        "2AC0D4": "First queue the saved action and enable the saved phase.",
+        "2AC0D8": "Tail-call the second writer. PHP/PLP in the earlier services and no carry-changing instructions here preserve caller carry."
+      }
+    },
+    {
+      "at": "08DC9C",
+      "count": 9,
+      "m": 8,
+      "x": 8,
+      "role": "Prepare a saved-action request.",
+      "notes": {
+        "08DC9F": "Read the previously saved byte.",
+        "08DCA4": "Write it back to the pending slot with bit 7 forced.",
+        "08DCA9": "Set the saved-phase flag.",
+        "08DCAC": "Clear the marker.",
+        "08DCAF": "Restore P."
+      }
+    },
+    {
+      "at": "08DCB0",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Return to $2A:C0D8.",
+      "notes": {
+        "08DCB0": "The saved request is still pending when the next helper is entered."
+      }
+    },
+    {
+      "at": "08DCDD",
+      "count": 13,
+      "m": 8,
+      "x": 8,
+      "role": "Resolve the final player request.",
+      "notes": {
+        "08DCE2": "Recheck masked HP and return unchanged on zero.",
+        "08DCE9": "Bit 4 set retains the saved request.",
+        "08DCED": "Otherwise overwrite the pending request with $9E, selecting action $1E.",
+        "08DCF2": "Discard the saved-phase flag again.",
+        "08DCF5": "Set the marker to $80.",
+        "08DCF8": "Clear the player byte at +$30.",
+        "08DCFB": "The two consecutive writers do not imply two player dispatches."
+      }
+    },
+    {
+      "at": "08DCFC",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Alternate release with bit 4 set.",
+      "notes": {
+        "08DCFE": "Add bit 5 to $0A7D. The restore request and bit 7 survive.",
+        "08DD01": "Return to the caller of the release helper."
+      }
+    },
+    {
+      "at": "2ABFCB",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "Shared boss defeat dispatcher.",
+      "notes": {
+        "2ABFCD": "The $1F4F write belongs to this outer machine and recurs every invocation.",
+        "2ABFD2": "Use +$02 as a bank $2A byte offset."
+      }
+    },
+    {
+      "at": "2ABFDB",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Opening substeps.",
+      "notes": {
+        "2ABFDD": "Select the setup or countdown with +$03.",
+        "2ABFE0": "Both return to the same tail."
+      }
+    },
+    {
+      "at": "2ABFE7",
+      "count": 9,
+      "m": 8,
+      "x": 8,
+      "role": "Shared setup caller.",
+      "notes": {
+        "2ABFE7": "Exact JSL operand $2A:BFE8. The following load replaces A before any branch.",
+        "2ABFEF": "Issue a separate control request.",
+        "2ABFF5": "Store 60 with no same-call decrement.",
+        "2ABFF9": "Select countdown substep."
+      }
+    },
+    {
+      "at": "2ABFFC",
+      "count": 7,
+      "m": 8,
+      "x": 8,
+      "role": "Count down on later calls.",
+      "notes": {
+        "2ABFFE": "Release only when DEC produces zero.",
+        "2AC000": "Run the paired service on later call 60.",
+        "2AC006": "Enter external task handling.",
+        "2AC008": "Reset the nested selector."
+      }
+    },
+    {
+      "at": "2AC158",
+      "count": 5,
+      "m": 8,
+      "x": 8,
+      "role": "Shared opening tail.",
+      "notes": {
+        "2AC15B": "Nonzero $1F72 skips both helpers.",
+        "2AC160": "Zero $1EAA selects visibility.",
+        "2AC162": "Otherwise publish through $00:E26D."
+      }
+    },
+    {
+      "at": "2AC166",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Visibility branch.",
+      "notes": {
+        "2AC166": "Use the current actor direct page."
+      }
+    },
+    {
+      "at": "2AC16A",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "No publication.",
+      "notes": {
+        "2AC16A": "Return to the boss."
+      }
+    },
+    {
+      "at": "2AC00B",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Task phase after the release.",
+      "notes": {
+        "2AC00D": "Three substeps indexed directly by +$03."
+      }
+    },
+    {
+      "at": "2AC016",
+      "count": 10,
+      "m": 8,
+      "x": 8,
+      "role": "Start the external task.",
+      "notes": {
+        "2AC01D": "Issue the request after the release, on the next call.",
+        "2AC023": "Move to the first poll.",
+        "2AC027": "Set the actor task flag."
+      }
+    },
+    {
+      "at": "2AC02C",
+      "count": 13,
+      "m": 8,
+      "x": 8,
+      "role": "Poll the external task.",
+      "notes": {
+        "2AC031": "Only status 5 writes the first marker.",
+        "2AC036": "Optional bit clear depends on $1EAA.",
+        "2AC03F": "Publish +$33 = 1.",
+        "2AC043": "Select completion polling."
+      }
+    },
+    {
+      "at": "2AC04B",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "Other task statuses.",
+      "notes": {
+        "2AC04D": "Only statuses below 3 call $C0DC.",
+        "2AC052": "Continue through the task tail."
+      }
+    },
+    {
+      "at": "2AC055",
+      "count": 8,
+      "m": 8,
+      "x": 8,
+      "role": "Arm the final countdown.",
+      "notes": {
+        "2AC058": "Wait for the status high bit.",
+        "2AC05C": "Load a new 60. The earlier 60-call interval already ended.",
+        "2AC060": "Select final phase."
+      }
+    },
+    {
+      "at": "2AC065",
+      "count": 12,
+      "m": 8,
+      "x": 8,
+      "role": "Final countdown before the shared RTL.",
+      "notes": {
+        "2AC067": "Nonzero exits at $C081.",
+        "2AC06E": "Masked zero HP skips the camera copies.",
+        "2AC075": "Copy camera X into both limits.",
+        "2AC07F": "Publish $FF even on zero HP. The caller can observe this after returning."
+      }
+    },
+    {
+      "at": "15F000",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Agile Flyer ID $59 role dispatch.",
+      "notes": {
+        "15F002": "Role zero is the body. The two other entries share a side actor."
+      }
+    },
+    {
+      "at": "15F00B",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Agile Flyer body.",
+      "notes": {
+        "15F00D": "Phase 4 selects the preliminary delay. Phase 6 later calls the shared defeat machine."
+      }
+    },
+    {
+      "at": "15F4AF",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Agile Flyer preliminary sequence.",
+      "notes": {
+        "15F4B1": "Dispatch +$02 even offsets.",
+        "15F4B4": "Publish the actor through the shared room helper."
+      }
+    },
+    {
+      "at": "15F4C0",
+      "count": 6,
+      "m": 8,
+      "x": 8,
+      "role": "Agile Flyer setup caller.",
+      "notes": {
+        "15F4C0": "Long call in bank $15. The caller immediately replaces A.",
+        "15F4C6": "Use +$33 for 30, without a first decrement.",
+        "15F4CA": "Select action 2."
+      }
+    },
+    {
+      "at": "15F4CD",
+      "count": 8,
+      "m": 8,
+      "x": 8,
+      "role": "Agile Flyer countdown.",
+      "notes": {
+        "15F4CF": "Nonzero waits.",
+        "15F4D1": "Release on the thirtieth subsequent visit.",
+        "15F4D7": "Submit the next request.",
+        "15F4DD": "Select action 4."
+      }
+    },
+    {
+      "at": "15F4E0",
+      "count": 7,
+      "m": 8,
+      "x": 8,
+      "role": "First external wait.",
+      "notes": {
+        "15F4E3": "Hold while $1F3F is negative.",
+        "15F4E7": "Write 1 to $1F5E.",
+        "15F4EC": "Select action 6."
+      }
+    },
+    {
+      "at": "15F4EF",
+      "count": 8,
+      "m": 8,
+      "x": 8,
+      "role": "Second external wait.",
+      "notes": {
+        "15F4F2": "Require negative $1F5E.",
+        "15F4F4": "Reset +$33 for reuse.",
+        "15F4F8": "Phase 6 with actions zero will enter the shared opening."
+      }
+    },
+    {
+      "at": "15F4FF",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Agile Flyer shared opening.",
+      "notes": {
+        "15F501": "Negative +$33 signals completion.",
+        "15F503": "This reaches a fresh $C082 call through $BFE7 when both selectors are zero."
+      }
+    },
+    {
+      "at": "15F507",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "Agile Flyer completion.",
+      "notes": {
+        "15F507": "Signal victory.",
+        "15F50C": "Store route value 3.",
+        "15F50F": "Release the owner."
+      }
+    },
+    {
+      "at": "02CC84",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Serges Tank ID $63 role dispatch.",
+      "notes": {
+        "02CC86": "Parameter zero selects the controller. The follower has its own path."
+      }
+    },
+    {
+      "at": "02CC8E",
+      "count": 6,
+      "m": 8,
+      "x": 8,
+      "role": "Controller state selector.",
+      "notes": {
+        "02CC9B": "Phase 6 calls the preliminary sequence. Phase 8 dispatches its later shared opening."
+      }
+    },
+    {
+      "at": "02D045",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "Serges Tank preliminary sequence.",
+      "notes": {
+        "02D047": "The nested selector here is +$39.",
+        "02D04A": "Return through a visibility call."
+      }
+    },
+    {
+      "at": "02D05B",
+      "count": 8,
+      "m": 8,
+      "x": 8,
+      "role": "Serges Tank setup caller.",
+      "notes": {
+        "02D05B": "Clear both common action selectors.",
+        "02D061": "Set the private selector to 2.",
+        "02D063": "JSL operand starts at $02:D064. STZ $1EAA follows.",
+        "02D06C": "Store 60 then fall directly into the first decrement."
+      }
+    },
+    {
+      "at": "02D06E",
+      "count": 10,
+      "m": 8,
+      "x": 8,
+      "role": "Signed countdown including the setup visit.",
+      "notes": {
+        "02D070": "Zero still waits. Entry already decremented 60 to 59.",
+        "02D072": "The transition from zero to $FF releases on visit 61 including setup.",
+        "02D078": "Advance the private selector.",
+        "02D07C": "Set $1EAA to 10.",
+        "02D081": "Submit the next request."
+      }
+    },
+    {
+      "at": "02D086",
+      "count": 5,
+      "m": 8,
+      "x": 8,
+      "role": "Post-release wait.",
+      "notes": {
+        "02D089": "Negative $1F3F keeps waiting.",
+        "02D08D": "Select the next step once nonnegative."
+      }
+    },
+    {
+      "at": "02D0F0",
+      "count": 13,
+      "m": 8,
+      "x": 8,
+      "role": "Finish the private sequence.",
+      "notes": {
+        "02D0F2": "After the intervening steps wait for zero.",
+        "02D101": "Clear +$33 before the shared path.",
+        "02D105": "Select phase 8.",
+        "02D107": "Reset +$39."
+      }
+    },
+    {
+      "at": "02D10E",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Controller phase 8.",
+      "notes": {
+        "02D110": "Select the initialization or the defeat poll."
+      }
+    },
+    {
+      "at": "02D117",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "Enter the poll.",
+      "notes": {
+        "02D119": "Select offset 2.",
+        "02D11B": "Reset the common result."
+      }
+    },
+    {
+      "at": "02D11E",
+      "count": 5,
+      "m": 8,
+      "x": 8,
+      "role": "Poll shared defeat.",
+      "notes": {
+        "02D120": "Negative result selects completion.",
+        "02D126": "The common opening can apply the restriction a second time."
+      }
+    },
+    {
+      "at": "02D12B",
+      "count": 5,
+      "m": 8,
+      "x": 8,
+      "role": "Controller completion.",
+      "notes": {
+        "02D12B": "Signal victory.",
+        "02D130": "Store route value 2.",
+        "02D133": "Release the actor."
+      }
+    },
+    {
+      "at": "29BA44",
+      "count": 5,
+      "m": 8,
+      "x": 8,
+      "role": "ID $68 alternate scene actor.",
+      "notes": {
+        "29BA46": "Mask the high role bit.",
+        "29BA49": "Role zero leads to the phase table."
+      }
+    },
+    {
+      "at": "29BA4F",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Phase selector for $68.",
+      "notes": {
+        "29BA51": "Phase 8 reaches an additional verified setup call."
+      }
+    },
+    {
+      "at": "29C3E7",
+      "count": 10,
+      "m": 8,
+      "x": 8,
+      "role": "Alternate scene phase 8.",
+      "notes": {
+        "29C3E9": "Write $1F4F separately.",
+        "29C3EE": "The first two words select setup and countdown.",
+        "29C3F5": "Small action values bypass the additional routine."
+      }
+    },
+    {
+      "at": "29C41F",
+      "count": 14,
+      "m": 8,
+      "x": 8,
+      "role": "Additional setup and release for $68.",
+      "notes": {
+        "29C421": "Action 2 will resume directly at $C42B.",
+        "29C423": "Same long call as the supplied sites.",
+        "29C429": "Store 60 and fall through.",
+        "29C42D": "Wait through zero, including the first decrement on setup.",
+        "29C42F": "Release on the sixtieth later visit.",
+        "29C437": "Issue another request with X=$20 and Y=$1C.",
+        "29C43D": "Select action 4."
+      }
+    },
+    {
+      "at": "2AD0D4",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "Sigma Virus ID $5E.",
+      "notes": {
+        "2AD0D6": "Phase 4 selects the long delay."
+      }
+    },
+    {
+      "at": "2AD674",
+      "count": 20,
+      "m": 8,
+      "x": 8,
+      "role": "Sigma Virus phase 4.",
+      "notes": {
+        "2AD676": "Set the separate $1F4F byte.",
+        "2AD67B": "Use +$02 as a byte offset.",
+        "2AD681": "Conditional work after the selected action.",
+        "2AD695": "Skip the final countdown when disabled."
+      }
+    },
+    {
+      "at": "2AD6CE",
+      "count": 15,
+      "m": 8,
+      "x": 8,
+      "role": "Additional setup for $5E.",
+      "notes": {
+        "2AD6CE": "A second bank $2A site invokes the exact helper.",
+        "2AD6D6": "Issue a control request.",
+        "2AD6ED": "Store 120 in +$39 without decrementing.",
+        "2AD6F1": "Advance the selector by two."
+      }
+    },
+    {
+      "at": "2AD6F4",
+      "count": 7,
+      "m": 8,
+      "x": 8,
+      "role": "Sigma Virus countdown.",
+      "notes": {
+        "2AD6F6": "Nonzero waits.",
+        "2AD6FB": "Release after 120 subsequent visits.",
+        "2AD701": "Continue at offset 4."
+      }
+    },
+    {
+      "at": "80CE8A",
+      "count": 7,
+      "m": 16,
+      "x": 8,
+      "role": "Begin the scheduling checks.",
+      "notes": {
+        "80CE92": "The type 3 gate also controls an earlier pass.",
+        "80CE95": "Zero takes its ordinary branch.",
+        "80CE8A": "Narrow A after either prologue path."
+      }
+    },
+    {
+      "at": "80CE9C",
+      "count": 11,
+      "m": 8,
+      "x": 8,
+      "role": "Check the player before the bosses.",
+      "notes": {
+        "80CE9F": "The player uses $1F24, outside the setup writes.",
+        "80CEA2": "Only nonzero $1F24 skips the call here.",
+        "80CEA4": "The player pass sets its own D at $09D8.",
+        "80CEAE": "$1F35 can move the weapon passes after the enemy pass.",
+        "80CEB3": "Zero uses ordinary weapon processing."
+      }
+    },
+    {
+      "at": "80CEBA",
+      "count": 5,
+      "m": 8,
+      "x": 8,
+      "role": "Second check of $1F25.",
+      "notes": {
+        "80CEBD": "Both early passes sample the same gate.",
+        "80CEC0": "Use the ordinary second pass on zero."
+      }
+    },
+    {
+      "at": "80CEC7",
+      "count": 5,
+      "m": 8,
+      "x": 8,
+      "role": "Projectile pass.",
+      "notes": {
+        "80CECD": "Zero $1F26 selects the ordinary pass.",
+        "80CECF": "Nonzero selects the restricted projectile pass."
+      }
+    },
+    {
+      "at": "80CED4",
+      "count": 5,
+      "m": 8,
+      "x": 8,
+      "role": "Item pass.",
+      "notes": {
+        "80CEDA": "Zero $1F28 selects the ordinary pass.",
+        "80CEDC": "Nonzero selects the restricted pass."
+      }
+    },
+    {
+      "at": "80CEE1",
+      "count": 5,
+      "m": 8,
+      "x": 8,
+      "role": "Choose the type 3 body pass.",
+      "notes": {
+        "80CEE7": "Zero $1F27 selects the ordinary walker.",
+        "80CEE9": "Use the restricted walker otherwise."
+      }
+    },
+    {
+      "at": "80CEEE",
+      "count": 7,
+      "m": 8,
+      "x": 8,
+      "role": "Check whether weapon passes were deferred.",
+      "notes": {
+        "80CEEE": "Run ordinary actors.",
+        "80CEF4": "Zero skips the late passes.",
+        "80CEF6": "Read the current $1F25 after the actor call. The boss can change it mid-pass."
+      }
+    },
+    {
+      "at": "80CF00",
+      "count": 5,
+      "m": 8,
+      "x": 8,
+      "role": "Deferred weapon checks.",
+      "notes": {
+        "80CF03": "Read $1F25 again for the second pass."
+      }
+    },
+    {
+      "at": "80CF0D",
+      "count": 16,
+      "m": 8,
+      "x": 8,
+      "role": "Later work observes the changed gates immediately.",
+      "notes": {
+        "80CF18": "Nonzero $1F2B skips $08:C314.",
+        "80CF24": "The same gate can skip all three following routines.",
+        "80CF32": "Zero $1F29 selects the ordinary type 1 pass.",
+        "80CF34": "Enter its restricted pass otherwise."
+      }
+    },
+    {
+      "at": "80CF39",
+      "count": 5,
+      "m": 8,
+      "x": 8,
+      "role": "Last paired pass.",
+      "notes": {
+        "80CF3F": "Zero $1F2A selects the ordinary pass.",
+        "80CF41": "Use its restricted pass otherwise."
+      }
+    },
+    {
+      "at": "80D1C1",
+      "count": 16,
+      "m": 8,
+      "x": 8,
+      "role": "Ordinary actor pass can switch modes mid-loop.",
+      "notes": {
+        "80D1C6": "D starts at $0D18.",
+        "80D1C7": "Set byte A and indexes before dispatch.",
+        "80D1CB": "Ignore inactive slots.",
+        "80D1CD": "Save position and use the type 3 table.",
+        "80D1D3": "If setup changed $1F27, the next slot uses restricted rules.",
+        "80D1DE": "Scan 15 records of $40 bytes below $10D8."
+      }
+    },
+    {
+      "at": "80D1E3",
+      "count": 9,
+      "m": 8,
+      "x": 8,
+      "role": "Restricted actor pass.",
+      "notes": {
+        "80D1E9": "Reestablish M8 X8.",
+        "80D1ED": "Ignore zero status.",
+        "80D1EF": "Positive actors skip state updates.",
+        "80D1F1": "Negative status, including the $80 written by setup, skips position saving and executes the handler."
+      }
+    },
+    {
+      "at": "80D1F6",
+      "count": 12,
+      "m": 8,
+      "x": 8,
+      "role": "Restricted positive actor and loop tail.",
+      "notes": {
+        "80D1F8": "Only the visibility high bit admits the alternate service for a positive slot.",
+        "80D201": "After release clears $1F27 the following slot resumes ordinary rules.",
+        "80D20C": "Step through the same records."
+      }
+    },
+    {
+      "at": "80D211",
+      "count": 12,
+      "m": 8,
+      "x": 8,
+      "role": "Actor dispatch used by every reviewed owner.",
+      "notes": {
+        "80D215": "Save X on the ordinary path.",
+        "80D219": "Save Y on the ordinary path.",
+        "80D21B": "The negative restricted path joins here.",
+        "80D21F": "Clear the visibility high bit.",
+        "80D221": "Double the local actor ID.",
+        "80D225": "Little-endian table words use the program bank. $80 mirrors $00 here."
+      }
+    },
+    {
+      "at": "80FDD1",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Adult Morph Moth bridge.",
+      "notes": {
+        "80FDD1": "Type 3 ID $4B."
+      }
+    },
+    {
+      "at": "80FE17",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Agile Flyer bridge.",
+      "notes": {
+        "80FE17": "Type 3 ID $59."
+      }
+    },
+    {
+      "at": "80FE40",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Serges Tank controller bridge.",
+      "notes": {
+        "80FE40": "Type 3 ID $63."
+      }
+    },
+    {
+      "at": "80FE59",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Alternate scene bridge.",
+      "notes": {
+        "80FE59": "Type 3 ID $68."
+      }
+    },
+    {
+      "at": "80FE30",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Sigma Virus bridge.",
+      "notes": {
+        "80FE30": "Type 3 ID $5E."
+      }
+    },
+    {
+      "at": "80CE73",
+      "count": 10,
+      "m": 8,
+      "x": 8,
+      "role": "Scheduler prologue.",
+      "notes": {
+        "80CE75": "Use word A for the coordinate copies.",
+        "80CE77": "Set byte indexes independent of caller widths.",
+        "80CE7C": "Nonzero $1F2B skips saving the player coordinates before dispatch.",
+        "80CE81": "Save player X.",
+        "80CE87": "Save player Y."
+      }
+    },
+    {
+      "at": "089428",
+      "count": 5,
+      "m": 8,
+      "x": 8,
+      "role": "Set player D.",
+      "notes": {
+        "08942A": "Select byte A and indexes.",
+        "08942F": "Set D to $09D8 for the player update."
+      }
+    },
+    {
+      "at": "08946B",
+      "count": 7,
+      "m": 16,
+      "x": 8,
+      "role": "Player selection before the state table.",
+      "notes": {
+        "08946D": "The selector can be blocked even though the player pass is active.",
+        "08947B": "Select the outer player phase."
+      }
+    },
+    {
+      "at": "08BECB",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Selection suppressed.",
+      "notes": {
+        "08BECB": "Return without changing the selection."
+      }
+    },
+    {
+      "at": "08BECC",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "Selection throttle.",
+      "notes": {
+        "08BECE": "A zero timer admits the remaining gates."
+      }
+    },
+    {
+      "at": "08BED3",
+      "count": 26,
+      "m": 8,
+      "x": 8,
+      "role": "One consumer of the persistent $1F45 byte.",
+      "notes": {
+        "08BED6": "A victory signal also suppresses this path.",
+        "08BEDA": "The marker at player +$6E can stop it earlier.",
+        "08BEE8": "Any nonzero $1F45 returns immediately.",
+        "08BEEE": "Action $18 also exits.",
+        "08BEF2": "Action $42 also exits.",
+        "08BF05": "One later branch writes player selection $12."
+      }
+    },
+    {
+      "at": "08C92B",
+      "count": 6,
+      "m": 8,
+      "x": 8,
+      "role": "Independent countdown gate.",
+      "notes": {
+        "08C92C": "Force byte widths after saving P.",
+        "08C931": "Nonzero $1F2C exits before decrementing +$13.",
+        "08C935": "A nonexpired counter uses the same exit."
+      }
+    },
+    {
+      "at": "08C929",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Counter exit.",
+      "notes": {
+        "08C929": "Restore saved P."
+      }
+    },
+    {
+      "at": "08C92A",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Long return.",
+      "notes": {
+        "08C92A": "Exit without changing the countdown on the blocked path."
+      }
+    },
+    {
+      "at": "089611",
+      "count": 16,
+      "m": 8,
+      "x": 8,
+      "role": "Admit pending player requests.",
+      "notes": {
+        "089613": "A clear request bit keeps the current action.",
+        "089615": "Filter pending requests against the current action.",
+        "089618": "Rejection skips the clear. The byte can remain pending.",
+        "089623": "Skip the override when saved-phase bit 7 is clear.",
+        "089627": "Consume the saved-phase flag.",
+        "089631": "Use program bank $08 and the action byte directly.",
+        "08961C": "Extract the even action offset.",
+        "08961E": "Commit the action and reset phase.",
+        "08962B": "Install +$A6 as the phase.",
+        "08962D": "Only an admitted request is cleared here."
+      }
+    },
+    {
+      "at": "08B99E",
+      "count": 10,
+      "m": 8,
+      "x": 8,
+      "role": "Player request admission predicate.",
+      "notes": {
+        "08B9A2": "Current action $0C rejects every request.",
+        "08B9A6": "Actions other than $0C or $58 allow it.",
+        "08B9AC": "Action $58 admits only $8C, so $98 and $9E remain pending.",
+        "08B9AE": "Return Z set for rejection."
+      }
+    },
+    {
+      "at": "08B9B1",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Exception for $8C.",
+      "notes": {
+        "08B9B1": "Z clear signals acceptance."
+      }
+    },
+    {
+      "at": "08C664",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Commit action.",
+      "notes": {
+        "08C664": "Replace the current action byte.",
+        "08C666": "Start with phase zero."
+      }
+    },
+    {
+      "at": "08A734",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Action $18 after admission of $98.",
+      "notes": {
+        "08A734": "This action returns immediately. The scheduler can still update other player logic."
+      }
+    },
+    {
+      "at": "08A73E",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Action $1E after admission of $9E.",
+      "notes": {
+        "08A740": "Dispatch by +$03. A normal $9E starts at offset zero."
+      }
+    },
+    {
+      "at": "298820",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Morph Moth adult.",
+      "notes": {
+        "298822": "Phase 4 uses a private selector while lending +$02 and +$03 to the common task."
+      }
+    },
+    {
+      "at": "298CC0",
+      "count": 6,
+      "m": 8,
+      "x": 8,
+      "role": "Morph Moth defeat milestones.",
+      "notes": {
+        "298CC2": "Select among four substeps using +$3E.",
+        "298CC9": "Skip ordinary visibility at offset 6 or higher."
+      }
+    },
+    {
+      "at": "298CCF",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Final phase return.",
+      "notes": {
+        "298CCF": "Return to the type 3 bridge."
+      }
+    },
+    {
+      "at": "298D1A",
+      "count": 23,
+      "m": 8,
+      "x": 8,
+      "role": "First shared gate for Morph Moth.",
+      "notes": {
+        "298D1A": "Start or continue the common opening.",
+        "298D20": "Movement waits while +$02 is zero. Release changes it to 2 before this test.",
+        "298D22": "Begin motion on the release visit itself.",
+        "298D46": "Wait for the ground bit.",
+        "298D4A": "Advance the private selector.",
+        "298D4C": "Clear the shared result."
+      }
+    },
+    {
+      "at": "298D4F",
+      "count": 8,
+      "m": 8,
+      "x": 8,
+      "role": "Second shared gate for Morph Moth.",
+      "notes": {
+        "298D55": "Require a nonzero result from +$33.",
+        "298D5E": "Select the final poll."
+      }
+    },
+    {
+      "at": "298D61",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "Third shared gate for Morph Moth.",
+      "notes": {
+        "298D67": "Only negative +$33 advances to linked cleanup."
+      }
+    },
+    {
+      "at": "298D6A",
+      "count": 13,
+      "m": 8,
+      "x": 8,
+      "role": "Morph Moth final cleanup.",
+      "notes": {
+        "298D6E": "Clear the linked record using word X.",
+        "298D7A": "Select the alternate completion branch when appropriate.",
+        "298D83": "Signal ordinary victory.",
+        "298D86": "Release the actor."
+      }
+    },
+    {
+      "at": "298CD8",
+      "count": 29,
+      "m": 8,
+      "x": 8,
+      "role": "Adult entry before polling.",
+      "notes": {
+        "298CDD": "Request the player response separately.",
+        "298D17": "Set the private selector to 2. The first opening call occurs on the next visit."
+      }
+    }
+  ],
+  "fields": [
+    {
+      "base": "Current type 3 actor at D",
+      "offset": "+$00",
+      "size": 1,
+      "meaning": "Status is replaced with $80 before the HP test. Its sign keeps the caller eligible for restricted dispatch. Release writes 1.",
+      "refs": [
+        "2AC0A1",
+        "2AC0C5"
+      ]
+    },
+    {
+      "base": "WRAM $1F00",
+      "offset": "+$25",
+      "size": 7,
+      "meaning": "Seven byte gates $1F25..$1F2B. Written to $7F together and cleared together. Individual scheduler tests are nonzero tests.",
+      "refs": [
+        "2AC084",
+        "2AC087",
+        "2AC08A",
+        "2AC08D",
+        "2AC090",
+        "2AC093",
+        "2AC096",
+        "2AC0AE",
+        "2AC0C0"
+      ]
+    },
+    {
+      "base": "WRAM $1F00",
+      "offset": "+$2C",
+      "size": 1,
+      "meaning": "Additional gate inhibits the countdown at $08:C933. The paired release leaves it alone.",
+      "refs": [
+        "2AC099",
+        "08C92E"
+      ]
+    },
+    {
+      "base": "WRAM $1F00",
+      "offset": "+$45",
+      "size": 1,
+      "meaning": "Nonzero skips player selection work at $08:BEE5. The paired release leaves it alone.",
+      "refs": [
+        "2AC09C",
+        "08BEE5"
+      ]
+    },
+    {
+      "base": "Player at $09D8",
+      "offset": "+$02",
+      "size": 1,
+      "meaning": "Current action $09DA, compared with $18 and saved when there is no pending request.",
+      "refs": [
+        "08DC67",
+        "08DC6A",
+        "08DC7B"
+      ]
+    },
+    {
+      "base": "Player at $09D8",
+      "offset": "+$03",
+      "size": 1,
+      "meaning": "Live phase $09DB sampled only on the nonpending path.",
+      "refs": [
+        "08DC7E"
+      ]
+    },
+    {
+      "base": "Player at $09D8",
+      "offset": "+$27",
+      "size": 1,
+      "meaning": "HP at $09FF. Raw zero and $80 both bypass the player helpers after the scheduler stores.",
+      "refs": [
+        "2AC0A3",
+        "2AC0CD",
+        "08DCDD"
+      ]
+    },
+    {
+      "base": "Player at $09D8",
+      "offset": "+$30",
+      "size": 1,
+      "meaning": "Byte $0A08 cleared when the final request becomes $9E.",
+      "refs": [
+        "08DCF8"
+      ]
+    },
+    {
+      "base": "Player at $09D8",
+      "offset": "+$6A",
+      "size": 1,
+      "meaning": "Saved action at $0A42. Can hold a complete pending byte or the current action.",
+      "refs": [
+        "08DC76",
+        "08DC7B",
+        "08DC9F"
+      ]
+    },
+    {
+      "base": "Player at $09D8",
+      "offset": "+$6E",
+      "size": 1,
+      "meaning": "Marker $0A46 receives 1 during normal setup and 0 during restore. The $9E path replaces it with $80.",
+      "refs": [
+        "08DC86",
+        "08DCAC",
+        "08DCF5"
+      ]
+    },
+    {
+      "base": "Player at $09D8",
+      "offset": "+$A3",
+      "size": 1,
+      "meaning": "Pending player request $0A7B. Bit 7 indicates a pending change, low bits choose the action.",
+      "refs": [
+        "08DC6E",
+        "08DC8B",
+        "08DC97",
+        "08DCA4",
+        "08DCED",
+        "089611",
+        "08962D"
+      ]
+    },
+    {
+      "base": "Player at $09D8",
+      "offset": "+$A5",
+      "size": 1,
+      "meaning": "Flags $0A7D. Bit 7 enables saved phase. Bit 4 controls the final writer and bit 5 is added on its alternate route.",
+      "refs": [
+        "08DC90",
+        "08DCA9",
+        "08DCE4",
+        "08DCF2",
+        "08DCFE",
+        "089621",
+        "089627"
+      ]
+    },
+    {
+      "base": "Player at $09D8",
+      "offset": "+$A6",
+      "size": 1,
+      "meaning": "Saved phase at $0A7E, cleared for an existing pending request or copied from the live phase.",
+      "refs": [
+        "08DC73",
+        "08DC81",
+        "089629"
+      ]
+    },
+    {
+      "base": "Current type 3 actor at D",
+      "offset": "+$02",
+      "size": 1,
+      "meaning": "Primary action. Shared opening uses 0, task phase 2, final countdown 4. Other callers own their tables.",
+      "refs": [
+        "2ABFD0",
+        "2AC006",
+        "2AC060",
+        "15F4AF",
+        "29C3EC",
+        "2AD679"
+      ]
+    },
+    {
+      "base": "Current type 3 actor at D",
+      "offset": "+$03",
+      "size": 1,
+      "meaning": "Nested action byte in the shared opening and external task.",
+      "refs": [
+        "2ABFDB",
+        "2ABFF9",
+        "2AC008",
+        "2AC00B",
+        "2AC043"
+      ]
+    },
+    {
+      "base": "Current type 3 actor at D",
+      "offset": "+$33",
+      "size": 1,
+      "meaning": "Temporary private timer in three preliminary paths. Shared defeat later publishes markers 1 and $FF.",
+      "refs": [
+        "15F4C6",
+        "02D06C",
+        "29C429",
+        "2AC03F",
+        "2AC07F"
+      ]
+    },
+    {
+      "base": "Current type 3 actor at D",
+      "offset": "+$34",
+      "size": 1,
+      "meaning": "Separate opening and final 60-call countdowns in the shared sequence.",
+      "refs": [
+        "2ABFF5",
+        "2ABFFC",
+        "2AC05C",
+        "2AC065"
+      ]
+    },
+    {
+      "base": "Current type 3 actor at D",
+      "offset": "+$39",
+      "size": 1,
+      "meaning": "Controller $63 uses this for its private substep, while $5E uses it as the 120-call countdown.",
+      "refs": [
+        "02D045",
+        "02D061",
+        "2AD6ED",
+        "2AD6F4"
+      ]
+    },
+    {
+      "base": "WRAM $1F00",
+      "offset": "+$4F",
+      "size": 1,
+      "meaning": "Separate $7F marker written by outer dispatchers. Neither C082 nor C0AE directly writes it.",
+      "refs": [
+        "2ABFCD",
+        "29C3E9",
+        "2AD676"
+      ]
+    },
+    {
+      "base": "WRAM $1F00",
+      "offset": "+$24",
+      "size": 1,
+      "meaning": "The player update has a separate scheduler gate. C082 starts writing one byte above this.",
+      "refs": [
+        "80CE9F",
+        "80CEA2",
+        "80CEA4"
+      ]
+    },
+    {
+      "base": "WRAM $1F00",
+      "offset": "+$27",
+      "size": 1,
+      "meaning": "Nonzero selects restricted actor processing. Both loops poll the gate again after dispatch.",
+      "refs": [
+        "2AC08A",
+        "2AC0B4",
+        "80CEE4",
+        "80D1D0",
+        "80D1FE"
+      ]
+    },
+    {
+      "base": "Current type 3 actor at D",
+      "offset": "+$0A",
+      "size": 1,
+      "meaning": "Type 3 identity selected from the $FB8E table in the program bank. Independent of defeat selectors.",
+      "refs": [
+        "80D221",
+        "80D225"
+      ]
+    },
+    {
+      "base": "Current type 3 actor at D",
+      "offset": "+$3E",
+      "size": 1,
+      "meaning": "Adult Morph Moth defeat selector, distinct from the shared action and task selectors.",
+      "refs": [
+        "298CC0",
+        "298D4A",
+        "298D5E"
+      ]
+    },
+    {
+      "base": "WRAM $1F00",
+      "offset": "+$2B",
+      "size": 1,
+      "meaning": "Controls previous-coordinate recording and two later groups of work.",
+      "refs": [
+        "80CE79",
+        "80CF15",
+        "80CF21",
+        "2AC096",
+        "2AC0C0"
+      ]
+    }
+  ],
+  "pointers": [
+    {
+      "at": "2AC0AB",
+      "width": 3,
+      "bank": "08",
+      "target": "08DC64",
+      "use": "2AC0AA",
+      "meaning": "Player action save, a long tail after the HP test."
+    },
+    {
+      "at": "2AC0CA",
+      "width": 3,
+      "bank": "01",
+      "target": "018011",
+      "use": "2AC0C9",
+      "meaning": "Unconditional release service at Y=$C8."
+    },
+    {
+      "at": "2AC0D5",
+      "width": 3,
+      "bank": "08",
+      "target": "08DC9C",
+      "use": "2AC0D4",
+      "meaning": "First pending action writer."
+    },
+    {
+      "at": "2AC0D9",
+      "width": 3,
+      "bank": "08",
+      "target": "08DCDD",
+      "use": "2AC0D8",
+      "meaning": "Second pending action writer."
+    },
+    {
+      "at": "2ABFE8",
+      "width": 3,
+      "bank": "2A",
+      "target": "2AC082",
+      "use": "2ABFE7",
+      "meaning": "Apply the scheduler gates and current actor status."
+    },
+    {
+      "at": "15F4C1",
+      "width": 3,
+      "bank": "2A",
+      "target": "2AC082",
+      "use": "15F4C0",
+      "meaning": "Apply the scheduler gates and current actor status."
+    },
+    {
+      "at": "02D064",
+      "width": 3,
+      "bank": "2A",
+      "target": "2AC082",
+      "use": "02D063",
+      "meaning": "Apply the scheduler gates and current actor status."
+    },
+    {
+      "at": "29C424",
+      "width": 3,
+      "bank": "2A",
+      "target": "2AC082",
+      "use": "29C423",
+      "meaning": "Apply the scheduler gates and current actor status."
+    },
+    {
+      "at": "2AD6CF",
+      "width": 3,
+      "bank": "2A",
+      "target": "2AC082",
+      "use": "2AD6CE",
+      "meaning": "Apply the scheduler gates and current actor status."
+    },
+    {
+      "at": "2AC001",
+      "width": 3,
+      "bank": "2A",
+      "target": "2AC0AE",
+      "use": "2AC000",
+      "meaning": "Clear seven gates and update the player request."
+    },
+    {
+      "at": "15F4D2",
+      "width": 3,
+      "bank": "2A",
+      "target": "2AC0AE",
+      "use": "15F4D1",
+      "meaning": "Clear seven gates and update the player request."
+    },
+    {
+      "at": "02D073",
+      "width": 3,
+      "bank": "2A",
+      "target": "2AC0AE",
+      "use": "02D072",
+      "meaning": "Clear seven gates and update the player request."
+    },
+    {
+      "at": "29C430",
+      "width": 3,
+      "bank": "2A",
+      "target": "2AC0AE",
+      "use": "29C42F",
+      "meaning": "Clear seven gates and update the player request."
+    },
+    {
+      "at": "2AD6FC",
+      "width": 3,
+      "bank": "2A",
+      "target": "2AC0AE",
+      "use": "2AD6FB",
+      "meaning": "Clear seven gates and update the player request."
+    },
+    {
+      "at": "2ABFD5",
+      "width": 2,
+      "bank": "2A",
+      "target": "2ABFDB",
+      "use": "2ABFD2",
+      "meaning": "Shared outer offset $00."
+    },
+    {
+      "at": "2ABFD7",
+      "width": 2,
+      "bank": "2A",
+      "target": "2AC00B",
+      "use": "2ABFD2",
+      "meaning": "Shared outer offset $02."
+    },
+    {
+      "at": "2ABFD9",
+      "width": 2,
+      "bank": "2A",
+      "target": "2AC065",
+      "use": "2ABFD2",
+      "meaning": "Shared outer offset $04."
+    },
+    {
+      "at": "2ABFE3",
+      "width": 2,
+      "bank": "2A",
+      "target": "2ABFE7",
+      "use": "2ABFDD",
+      "meaning": "Shared opening offset $00."
+    },
+    {
+      "at": "2ABFE5",
+      "width": 2,
+      "bank": "2A",
+      "target": "2ABFFC",
+      "use": "2ABFDD",
+      "meaning": "Shared opening offset $02."
+    },
+    {
+      "at": "2AC010",
+      "width": 2,
+      "bank": "2A",
+      "target": "2AC016",
+      "use": "2AC00D",
+      "meaning": "External task offset $00."
+    },
+    {
+      "at": "2AC012",
+      "width": 2,
+      "bank": "2A",
+      "target": "2AC02C",
+      "use": "2AC00D",
+      "meaning": "External task offset $02."
+    },
+    {
+      "at": "2AC014",
+      "width": 2,
+      "bank": "2A",
+      "target": "2AC055",
+      "use": "2AC00D",
+      "meaning": "External task offset $04."
+    },
+    {
+      "at": "15F005",
+      "width": 2,
+      "bank": "15",
+      "target": "15F00B",
+      "use": "15F002",
+      "meaning": "Agile Flyer body."
+    },
+    {
+      "at": "15F014",
+      "width": 2,
+      "bank": "15",
+      "target": "15F4AF",
+      "use": "15F00D",
+      "meaning": "Agile Flyer phase 4."
+    },
+    {
+      "at": "15F016",
+      "width": 2,
+      "bank": "15",
+      "target": "15F4FF",
+      "use": "15F00D",
+      "meaning": "Agile Flyer phase 6."
+    },
+    {
+      "at": "15F4B8",
+      "width": 2,
+      "bank": "15",
+      "target": "15F4C0",
+      "use": "15F4B1",
+      "meaning": "Agile preliminary offset $00."
+    },
+    {
+      "at": "15F4BA",
+      "width": 2,
+      "bank": "15",
+      "target": "15F4CD",
+      "use": "15F4B1",
+      "meaning": "Agile preliminary offset $02."
+    },
+    {
+      "at": "15F4BC",
+      "width": 2,
+      "bank": "15",
+      "target": "15F4E0",
+      "use": "15F4B1",
+      "meaning": "Agile preliminary offset $04."
+    },
+    {
+      "at": "15F4BE",
+      "width": 2,
+      "bank": "15",
+      "target": "15F4EF",
+      "use": "15F4B1",
+      "meaning": "Agile preliminary offset $06."
+    },
+    {
+      "at": "15F504",
+      "width": 3,
+      "bank": "2A",
+      "target": "2ABFCB",
+      "use": "15F503",
+      "meaning": "Shared opening after private delays."
+    },
+    {
+      "at": "02CC8A",
+      "width": 2,
+      "bank": "02",
+      "target": "02CC8E",
+      "use": "02CC86",
+      "meaning": "Controller role zero."
+    },
+    {
+      "at": "02CCA4",
+      "width": 2,
+      "bank": "02",
+      "target": "02D045",
+      "use": "02CC9B",
+      "meaning": "Controller phase 6."
+    },
+    {
+      "at": "02CCA6",
+      "width": 2,
+      "bank": "02",
+      "target": "02D10E",
+      "use": "02CC9B",
+      "meaning": "Controller phase 8."
+    },
+    {
+      "at": "02D04F",
+      "width": 2,
+      "bank": "02",
+      "target": "02D05B",
+      "use": "02D047",
+      "meaning": "Controller preliminary offset $00."
+    },
+    {
+      "at": "02D051",
+      "width": 2,
+      "bank": "02",
+      "target": "02D06E",
+      "use": "02D047",
+      "meaning": "Controller preliminary offset $02."
+    },
+    {
+      "at": "02D053",
+      "width": 2,
+      "bank": "02",
+      "target": "02D086",
+      "use": "02D047",
+      "meaning": "Controller preliminary offset $04."
+    },
+    {
+      "at": "02D055",
+      "width": 2,
+      "bank": "02",
+      "target": "02D090",
+      "use": "02D047",
+      "meaning": "Controller preliminary offset $06."
+    },
+    {
+      "at": "02D057",
+      "width": 2,
+      "bank": "02",
+      "target": "02D0D1",
+      "use": "02D047",
+      "meaning": "Controller preliminary offset $08."
+    },
+    {
+      "at": "02D059",
+      "width": 2,
+      "bank": "02",
+      "target": "02D0F0",
+      "use": "02D047",
+      "meaning": "Controller preliminary offset $0A."
+    },
+    {
+      "at": "02D113",
+      "width": 2,
+      "bank": "02",
+      "target": "02D117",
+      "use": "02D110",
+      "meaning": "Controller poll offset $00."
+    },
+    {
+      "at": "02D115",
+      "width": 2,
+      "bank": "02",
+      "target": "02D11E",
+      "use": "02D110",
+      "meaning": "Controller poll offset $02."
+    },
+    {
+      "at": "02D127",
+      "width": 3,
+      "bank": "2A",
+      "target": "2ABFCB",
+      "use": "02D126",
+      "meaning": "Controller shared opening after private delays."
+    },
+    {
+      "at": "29BA4D",
+      "width": 2,
+      "bank": "29",
+      "target": "29BA4F",
+      "use": "29BA49",
+      "meaning": "Actor $68 role zero."
+    },
+    {
+      "at": "29BA5C",
+      "width": 2,
+      "bank": "29",
+      "target": "29C3E7",
+      "use": "29BA51",
+      "meaning": "Actor $68 phase 8."
+    },
+    {
+      "at": "29C3FF",
+      "width": 2,
+      "bank": "29",
+      "target": "29C41F",
+      "use": "29C3EE",
+      "meaning": "Scene offset $00."
+    },
+    {
+      "at": "29C401",
+      "width": 2,
+      "bank": "29",
+      "target": "29C42B",
+      "use": "29C3EE",
+      "meaning": "Scene offset $02."
+    },
+    {
+      "at": "2AD0E1",
+      "width": 2,
+      "bank": "2A",
+      "target": "2AD674",
+      "use": "2AD0D6",
+      "meaning": "Actor $5E phase 4."
+    },
+    {
+      "at": "2AD6A8",
+      "width": 2,
+      "bank": "2A",
+      "target": "2AD6CE",
+      "use": "2AD67B",
+      "meaning": "Sigma Virus offset $00."
+    },
+    {
+      "at": "2AD6AA",
+      "width": 2,
+      "bank": "2A",
+      "target": "2AD6F4",
+      "use": "2AD67B",
+      "meaning": "Sigma Virus offset $02."
+    },
+    {
+      "at": "2AD6AC",
+      "width": 2,
+      "bank": "2A",
+      "target": "2AD704",
+      "use": "2AD67B",
+      "meaning": "Sigma Virus offset $04."
+    },
+    {
+      "at": "80FC24",
+      "width": 2,
+      "bank": "80",
+      "target": "80FDD1",
+      "use": "80D225",
+      "meaning": "Type 3 ID $4B."
+    },
+    {
+      "at": "80FDD2",
+      "width": 3,
+      "bank": "29",
+      "target": "298820",
+      "use": "80FDD1",
+      "meaning": "Body call for $4B."
+    },
+    {
+      "at": "80FC40",
+      "width": 2,
+      "bank": "80",
+      "target": "80FE17",
+      "use": "80D225",
+      "meaning": "Type 3 ID $59."
+    },
+    {
+      "at": "80FE18",
+      "width": 3,
+      "bank": "15",
+      "target": "15F000",
+      "use": "80FE17",
+      "meaning": "Body call for $59."
+    },
+    {
+      "at": "80FC54",
+      "width": 2,
+      "bank": "80",
+      "target": "80FE40",
+      "use": "80D225",
+      "meaning": "Type 3 ID $63."
+    },
+    {
+      "at": "80FE41",
+      "width": 3,
+      "bank": "02",
+      "target": "02CC84",
+      "use": "80FE40",
+      "meaning": "Body call for $63."
+    },
+    {
+      "at": "80FC5E",
+      "width": 2,
+      "bank": "80",
+      "target": "80FE59",
+      "use": "80D225",
+      "meaning": "Type 3 ID $68."
+    },
+    {
+      "at": "80FE5A",
+      "width": 3,
+      "bank": "29",
+      "target": "29BA44",
+      "use": "80FE59",
+      "meaning": "Body call for $68."
+    },
+    {
+      "at": "80FC4A",
+      "width": 2,
+      "bank": "80",
+      "target": "80FE30",
+      "use": "80D225",
+      "meaning": "Type 3 ID $5E."
+    },
+    {
+      "at": "80FE31",
+      "width": 3,
+      "bank": "2A",
+      "target": "2AD0D4",
+      "use": "80FE30",
+      "meaning": "Body call for $5E."
+    },
+    {
+      "at": "80CEA5",
+      "width": 3,
+      "bank": "08",
+      "target": "089428",
+      "use": "80CEA4",
+      "meaning": "Scheduled player update."
+    },
+    {
+      "at": "80D1F2",
+      "width": 2,
+      "bank": "80",
+      "target": "80D21B",
+      "use": "80D1F1",
+      "meaning": "Restricted dispatcher entry."
+    },
+    {
+      "at": "80D1CE",
+      "width": 2,
+      "bank": "80",
+      "target": "80D211",
+      "use": "80D1CD",
+      "meaning": "Ordinary dispatcher entry."
+    },
+    {
+      "at": "08946E",
+      "width": 2,
+      "bank": "08",
+      "target": "08BECC",
+      "use": "08946D",
+      "meaning": "Player selection check."
+    },
+    {
+      "at": "089616",
+      "width": 2,
+      "bank": "08",
+      "target": "08B99E",
+      "use": "089615",
+      "meaning": "Filter the pending request."
+    },
+    {
+      "at": "08961F",
+      "width": 2,
+      "bank": "08",
+      "target": "08C664",
+      "use": "08961E",
+      "meaning": "Set the action after acceptance."
+    },
+    {
+      "at": "08964C",
+      "width": 2,
+      "bank": "08",
+      "target": "08A734",
+      "use": "089631",
+      "meaning": "Action $18 returns immediately."
+    },
+    {
+      "at": "089652",
+      "width": 2,
+      "bank": "08",
+      "target": "08A73E",
+      "use": "089631",
+      "meaning": "Action $1E has a separate phase table."
+    },
+    {
+      "at": "08A743",
+      "width": 2,
+      "bank": "08",
+      "target": "08A749",
+      "use": "08A740",
+      "meaning": "Action $1E phase $00."
+    },
+    {
+      "at": "08A745",
+      "width": 2,
+      "bank": "08",
+      "target": "08A76E",
+      "use": "08A740",
+      "meaning": "Action $1E phase $02."
+    },
+    {
+      "at": "08A747",
+      "width": 2,
+      "bank": "08",
+      "target": "08A78F",
+      "use": "08A740",
+      "meaning": "Action $1E phase $04."
+    },
+    {
+      "at": "298829",
+      "width": 2,
+      "bank": "29",
+      "target": "298CC0",
+      "use": "298822",
+      "meaning": "Adult defeat at offset 4."
+    },
+    {
+      "at": "298CD0",
+      "width": 2,
+      "bank": "29",
+      "target": "298CD8",
+      "use": "298CC2",
+      "meaning": "Moth private offset $00."
+    },
+    {
+      "at": "298CD2",
+      "width": 2,
+      "bank": "29",
+      "target": "298D1A",
+      "use": "298CC2",
+      "meaning": "Moth private offset $02."
+    },
+    {
+      "at": "298CD4",
+      "width": 2,
+      "bank": "29",
+      "target": "298D4F",
+      "use": "298CC2",
+      "meaning": "Moth private offset $04."
+    },
+    {
+      "at": "298CD6",
+      "width": 2,
+      "bank": "29",
+      "target": "298D61",
+      "use": "298CC2",
+      "meaning": "Moth private offset $06."
+    },
+    {
+      "at": "298D1B",
+      "width": 3,
+      "bank": "2A",
+      "target": "2ABFCB",
+      "use": "298D1A",
+      "meaning": "Movement gate."
+    },
+    {
+      "at": "298D50",
+      "width": 3,
+      "bank": "2A",
+      "target": "2ABFCB",
+      "use": "298D4F",
+      "meaning": "Burst gate."
+    },
+    {
+      "at": "298D62",
+      "width": 3,
+      "bank": "2A",
+      "target": "2ABFCB",
+      "use": "298D61",
+      "meaning": "Completion gate."
+    },
+    {
+      "at": "298CDE",
+      "width": 3,
+      "bank": "08",
+      "target": "08DCDD",
+      "use": "298CDD",
+      "meaning": "Direct player response before the shared opening."
+    }
+  ]
+}

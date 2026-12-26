@@ -1,0 +1,973 @@
+{
+  "id": "x2-pool-f653-38",
+  "game": "X2",
+  "title": "Family 1 record $38 and its dynamic creation path",
+  "sources": [
+    "EnemyExtractor/RomImage.cs",
+    "EnemyExtractor/Cpu65816.cs",
+    "docs/levels/native-level-animation.md",
+    "docs/parity/native-code/x2/x2-service-08c690.md",
+    "docs/parity/native-code/x2/x2-service-00d834.md"
+  ],
+  "blocks": [
+    {
+      "at": "80D008",
+      "m": 8,
+      "x": 8,
+      "role": "Iterate the family 1 pool.",
+      "notes": {
+        "80D00A": "Start direct pages at $1818.",
+        "80D00E": "Narrow A and X for each record.",
+        "80D012": "Empty record skips dispatch.",
+        "80D016": "Clear +$0E bit 7 before calling.",
+        "80D018": "Read local ID.",
+        "80D01A": "Double byte $38 to $70.",
+        "80D01C": "Call the bank $80 word at $F653 plus $70.",
+        "80D022": "Advance by $20.",
+        "80D025": "Stop before $1D18, for forty possible records."
+      },
+      "count": 19
+    },
+    {
+      "at": "80D02D",
+      "m": 8,
+      "x": 8,
+      "role": "Select restricted updates.",
+      "notes": {
+        "80D02F": "Start at the same pool.",
+        "80D037": "Skip an inactive record.",
+        "80D039": "A positive active byte takes the separate presentation test.",
+        "80D03D": "Clear +$0E bit 7 on the negative path.",
+        "80D03F": "Load the ID.",
+        "80D041": "Double to the table byte offset.",
+        "80D043": "Call the same table.",
+        "80D046": "Join the advance code."
+      },
+      "count": 14
+    },
+    {
+      "at": "80D048",
+      "m": 8,
+      "x": 8,
+      "role": "Present without a controller call if requested.",
+      "notes": {
+        "80D04A": "Skip when bit 7 of +$0E is clear.",
+        "80D04C": "Call the shared submission service directly.",
+        "80D053": "Advance $20 bytes.",
+        "80D059": "Continue below $1D18."
+      },
+      "count": 10
+    },
+    {
+      "at": "80F7EF",
+      "m": 8,
+      "x": 8,
+      "role": "Bridge to family 1 ID $38.",
+      "notes": {
+        "80F7EF": "Call the assigned bank $05 entry.",
+        "80F7F3": "Return to the selected pool loop."
+      },
+      "count": 2
+    },
+    {
+      "at": "0587E6",
+      "m": 8,
+      "x": 8,
+      "role": "Initialize an unstarted record.",
+      "notes": {
+        "0587E6": "Read +$01.",
+        "0587E8": "Every nonzero value bypasses initialization.",
+        "0587EA": "Call shared setup once.",
+        "0587ED": "Increment phase once.",
+        "0587EF": "Increment again for phase 2.",
+        "0587F1": "Return without traversing the nonzero path."
+      },
+      "count": 6
+    },
+    {
+      "at": "0587F2",
+      "m": 8,
+      "x": 8,
+      "role": "Submit a previously initialized record.",
+      "notes": {
+        "0587F2": "Tail-call $00:D859. No local motion, timer or deletion test runs here."
+      },
+      "count": 1
+    },
+    {
+      "at": "05882B",
+      "m": 8,
+      "x": 8,
+      "role": "Initialize shared record fields.",
+      "notes": {
+        "05882D": "Set +$11 to $29.",
+        "058831": "Set +$12 to 4.",
+        "058833": "Clear +$18.",
+        "058837": "Set +$10 to $0A.",
+        "05883B": "Set +$16 to $84.",
+        "05883F": "Pass selector zero to the common sequence initializer.",
+        "058843": "Return to the caller."
+      },
+      "count": 12
+    },
+    {
+      "at": "80D211",
+      "m": 8,
+      "x": 8,
+      "role": "Identify the creator pool.",
+      "notes": {
+        "80D215": "Snapshot X.",
+        "80D219": "Snapshot Y.",
+        "80D21F": "Clear +$0E bit 7.",
+        "80D221": "Read type 3 actor ID.",
+        "80D223": "Double $48 to $90.",
+        "80D225": "Read the bank $80 word at $FB8E plus $90."
+      },
+      "count": 12
+    },
+    {
+      "at": "80FDC2",
+      "m": 8,
+      "x": 8,
+      "role": "Bridge type 3 ID $48.",
+      "notes": {
+        "80FDC2": "Call $05:87F6 with a larger type 3 slot.",
+        "80FDC6": "Resume the actor loop."
+      },
+      "count": 2
+    },
+    {
+      "at": "0587F6",
+      "m": 8,
+      "x": 8,
+      "role": "Update the creator.",
+      "notes": {
+        "0587F6": "Clear creator +$3D.",
+        "0587FA": "Dispatch creator phase through $8825.",
+        "0587FD": "Invoke update following creation.",
+        "058800": "Process another shared update.",
+        "058806": "Take the default path if $0CC8 is zero.",
+        "05880B": "Bit 6 of $0CD8 must also be set for the alternate call.",
+        "05880D": "Run alternate handling.",
+        "058810": "Rejoin common tail."
+      },
+      "count": 11
+    },
+    {
+      "at": "058812",
+      "m": 8,
+      "x": 8,
+      "role": "Finish the creator update.",
+      "notes": {
+        "058812": "Clear $0A3C on the default branch.",
+        "058815": "Increment +$3D.",
+        "05881D": "Submit the creator.",
+        "058821": "Call the final helper before returning."
+      },
+      "count": 7
+    },
+    {
+      "at": "058844",
+      "m": 8,
+      "x": 8,
+      "role": "Prepare up to thirteen dependent records.",
+      "notes": {
+        "058844": "Reuse the same setup as the short child controller.",
+        "058852": "Load creator subtype.",
+        "058854": "Double it for a two-byte step value.",
+        "058859": "Copy low step byte to absolute $0000.",
+        "05885F": "Copy high step byte to absolute $0001.",
+        "058864": "Set creator +$27 to ten.",
+        "05886C": "Finish storing $D5D2 at +$20.",
+        "058876": "Initialize +$33 and +$34 together to $01A0.",
+        "05887E": "Set remaining attempts to 13.",
+        "058883": "Copy creator X low byte into running X.",
+        "058888": "Copy high byte.",
+        "05888B": "Clear both bytes of the array cursor.",
+        "058891": "Clear creator child count.",
+        "058893": "Call the $1818 pool allocator. X returns wide."
+      },
+      "count": 36
+    },
+    {
+      "at": "058897",
+      "m": 8,
+      "x": 16,
+      "role": "Append each successful child address.",
+      "notes": {
+        "058897": "A nonzero result terminates the loop early.",
+        "058899": "Activate the record.",
+        "05889E": "Store family 1 ID $38.",
+        "0588A7": "Add the step before placing even the first child.",
+        "0588AA": "Save running X.",
+        "0588AD": "Write the child X word.",
+        "0588B2": "Copy creator Y.",
+        "0588B5": "Take the full slot base from X.",
+        "0588B6": "Replace X with the byte cursor.",
+        "0588B9": "Store the slot address into $7F:D400,X.",
+        "0588BD": "Increment cursor twice for a word stride.",
+        "0588C3": "Restore narrow A and X.",
+        "0588C5": "Count only successful allocations.",
+        "0588C7": "Decrement attempts.",
+        "0588CA": "Request the next slot while nonzero."
+      },
+      "count": 21
+    },
+    {
+      "at": "0588CC",
+      "m": 8,
+      "x": 16,
+      "role": "Leave allocation even after failure.",
+      "notes": {
+        "0588CC": "Normalize X for the early-out path.",
+        "0588CE": "Increment phase twice to 2.",
+        "0588D2": "Return with the completed prefix of the array."
+      },
+      "count": 4
+    },
+    {
+      "at": "0588D3",
+      "m": 8,
+      "x": 8,
+      "role": "Update creator phase 2.",
+      "notes": {
+        "0588D3": "Call the phase helper.",
+        "0588D6": "V clear skips timer refresh.",
+        "0588DA": "Set +$3E to 3.",
+        "0588DE": "Zero skips adjustment.",
+        "0588E0": "Decrement the fresh or remaining timer.",
+        "0588E9": "Retain nine bits of the sum.",
+        "0588EC": "Store the adjusted word.",
+        "0588F3": "Hold phase 2 below $01E4.",
+        "0588F5": "Advance to phase 4 on reaching the threshold."
+      },
+      "count": 18
+    },
+    {
+      "at": "0588FA",
+      "m": 8,
+      "x": 8,
+      "role": "Update creator phase 4.",
+      "notes": {
+        "0588FA": "Call the phase helper without adjusting +$33 here."
+      },
+      "count": 2
+    },
+    {
+      "at": "00DA97",
+      "m": 8,
+      "x": 8,
+      "role": "Request the first free small record.",
+      "notes": {
+        "00DA99": "Widen X and start at $1818.",
+        "00DA9C": "Read the full word containing activation and phase.",
+        "00DA9F": "A zero word selects the record.",
+        "00DAA3": "Advance $20.",
+        "00DAAA": "Continue below $1D18.",
+        "00DAAE": "Report exhaustion with A equal to 1 and X still wide."
+      },
+      "count": 13
+    },
+    {
+      "at": "00DAFF",
+      "m": 16,
+      "x": 16,
+      "role": "Return a free record.",
+      "notes": {
+        "00DAFF": "Output byte A and Z set, leaving X wide.",
+        "00DB01": "Return X as slot base."
+      },
+      "count": 2
+    },
+    {
+      "at": "00D859",
+      "m": 8,
+      "x": 8,
+      "role": "Check camera-relative position.",
+      "notes": {
+        "00D85E": "Subtract camera X.",
+        "00D862": "Bias the word by 32.",
+        "00D868": "Reject when unsigned result is at least 320.",
+        "00D86D": "Subtract camera Y.",
+        "00D871": "Bias by 16.",
+        "00D877": "Accept below 256.",
+        "00D87B": "Rejection clears +$0E, without freeing the slot."
+      },
+      "count": 18
+    },
+    {
+      "at": "00D87E",
+      "m": 16,
+      "x": 8,
+      "role": "Select a submission list.",
+      "notes": {
+        "00D882": "Set +$0E to $81 before capacity testing.",
+        "00D886": "Load +$12, initialized to 4.",
+        "00D888": "A negative selector falls back to $0A.",
+        "00D88C": "Select a list by byte offset in bank zero."
+      },
+      "count": 8
+    },
+    {
+      "at": "058AD4",
+      "m": 8,
+      "x": 8,
+      "role": "Derive the size of the position loop.",
+      "notes": {
+        "058AD6": "Read the creator child count.",
+        "058AD8": "Multiply by two.",
+        "058AD9": "Store the byte limit.",
+        "058ADC": "Clear its high byte."
+      },
+      "count": 5
+    },
+    {
+      "at": "058B7F",
+      "m": 8,
+      "x": 8,
+      "role": "Recompute child positions in array order.",
+      "notes": {
+        "058B83": "Initialize the unaligned horizontal accumulator from creator X.",
+        "058B88": "Copy creator Y to the vertical accumulator.",
+        "058B8D": "Clear the fraction of each accumulator.",
+        "058B93": "Begin with array offset zero.",
+        "058B97": "Fetch the next stored slot address.",
+        "058B9B": "Use it as a word index in Y.",
+        "058BA0": "Add the low horizontal step word.",
+        "058BA9": "Propagate carry to the high word.",
+        "058BB2": "Write the middle two bytes to child X.",
+        "058BB9": "Add the vertical step.",
+        "058BC2": "Propagate its carry.",
+        "058BCB": "Write child Y.",
+        "058BCE": "Advance by two bytes.",
+        "058BD3": "Loop until the byte offset equals twice the count.",
+        "058BD5": "Restore narrow registers."
+      },
+      "count": 36
+    },
+    {
+      "at": "058BDB",
+      "m": 8,
+      "x": 8,
+      "role": "Check the player X lifetime band.",
+      "notes": {
+        "058BDD": "Read player X as a word.",
+        "058BE3": "Below $0850 enter cleanup.",
+        "058BE8": "Below $0B00 return normally. Equality with $0B00 falls into cleanup."
+      },
+      "count": 6
+    },
+    {
+      "at": "058BEA",
+      "m": 16,
+      "x": 8,
+      "role": "Retire the linked records and parent.",
+      "notes": {
+        "058BEC": "Load the actual child count.",
+        "058BF3": "Widen X and Y.",
+        "058BF5": "Load high address byte first.",
+        "058BF9": "Move it into the high accumulator byte.",
+        "058BFA": "Read the low byte.",
+        "058BFE": "Transfer full address into Y.",
+        "058C01": "Clear activation plus the next three state bytes.",
+        "058C0D": "Clear the status byte.",
+        "058C10": "Advance the array offset by two.",
+        "058C15": "Continue until the saved count reaches zero.",
+        "058C17": "Restore narrow indexes.",
+        "058C19": "Drop the same-bank return address using two byte pulls.",
+        "058C1B": "Tail-call the parent release service."
+      },
+      "count": 23
+    },
+    {
+      "at": "80CEE4",
+      "m": 8,
+      "x": 8,
+      "role": "Select restricted actor work.",
+      "notes": {
+        "80CEE4": "Check $1F27 for the type 3 pool.",
+        "80CEE7": "Zero branches to the ordinary actor pass.",
+        "80CEE9": "Otherwise use the alternate loop.",
+        "80CEEC": "Rejoin the scheduler."
+      },
+      "count": 4
+    },
+    {
+      "at": "80CEEE",
+      "m": 8,
+      "x": 8,
+      "role": "Run ordinary actor work.",
+      "notes": {
+        "80CEEE": "Process the type 3 pool before the later family 1 pass.",
+        "80CEF4": "Skip optional calls when $1F35 is zero."
+      },
+      "count": 3
+    },
+    {
+      "at": "80CF2F",
+      "m": 8,
+      "x": 8,
+      "role": "Select restricted family 1 work.",
+      "notes": {
+        "80CF2F": "Check $1F29 independently.",
+        "80CF32": "Zero selects ordinary processing.",
+        "80CF34": "Otherwise use the restricted pass.",
+        "80CF37": "Continue beyond it."
+      },
+      "count": 4
+    },
+    {
+      "at": "80CF39",
+      "m": 8,
+      "x": 8,
+      "role": "Run ordinary family 1 work.",
+      "notes": {
+        "80CF39": "Newly active records can be processed on this pass."
+      },
+      "count": 1
+    },
+    {
+      "at": "058988",
+      "m": 8,
+      "x": 8,
+      "role": "Scan weapon contact at the stored positions.",
+      "notes": {
+        "05898E": "Copy the actual count to scratch.",
+        "058993": "Reset the array cursor.",
+        "05899A": "Save six creator position bytes in three words.",
+        "0589AB": "Fetch a child address.",
+        "0589B3": "Temporarily copy child X into the creator.",
+        "0589B8": "Also copy child Y.",
+        "0589BC": "Run weapon contact with direct page still on the creator.",
+        "0589C0": "Stop immediately on V set.",
+        "0589C2": "Advance by two.",
+        "0589CB": "Continue while the remaining count is nonzero.",
+        "0589D1": "Restore the original positions, leaving V available to the caller.",
+        "0589DD": "Return to the phase handler."
+      },
+      "count": 38
+    },
+    {
+      "at": "058BD8",
+      "m": 8,
+      "x": 8,
+      "role": "Retain the chain inside the band.",
+      "notes": {
+        "058BD8": "Restore narrow A and return to the creator."
+      },
+      "count": 2
+    },
+    {
+      "at": "00D8DA",
+      "m": 8,
+      "x": 8,
+      "role": "Attempt to append to selector 4.",
+      "notes": {
+        "00D8DF": "Reject a full list of 32 even though +$0E already holds $81.",
+        "00D8E1": "Double the current count.",
+        "00D8E6": "Store this slot base as a word.",
+        "00D8EB": "Increment count only after a successful append."
+      },
+      "count": 11
+    },
+    {
+      "at": "00DB4B",
+      "m": 8,
+      "x": 8,
+      "role": "Release the creator record.",
+      "notes": {
+        "00DB4F": "Read the word link at +$0C.",
+        "00DB51": "Skip linked clearing when zero.",
+        "00DB58": "Otherwise clear the associated byte through bank $7E.",
+        "00DB5E": "Clear controller activity and phase.",
+        "00DB60": "Clear its next two state bytes.",
+        "00DB62": "Clear the status word."
+      },
+      "count": 16
+    }
+  ],
+  "fields": [
+    {
+      "offset": "+$00",
+      "size": 1,
+      "meaning": "Zero inactive, negative runs the restricted dispatcher and positive runs only the restricted presentation test. Ordinary pass accepts any nonzero byte.",
+      "refs": [
+        "80D010",
+        "80D035",
+        "80D039"
+      ],
+      "base": "Family 1 record at $1818 plus $20 times the slot index"
+    },
+    {
+      "offset": "+$01",
+      "size": 1,
+      "meaning": "Initialization latch. Zero enters setup and increments twice. Any nonzero byte takes the same tail call.",
+      "refs": [
+        "0587E6",
+        "0587E8",
+        "0587ED",
+        "0587EF"
+      ],
+      "base": "Family 1 record at $1818 plus $20 times the slot index"
+    },
+    {
+      "offset": "+$0A",
+      "size": 1,
+      "meaning": "ID $38 yields byte displacement $70 into the bank $80 table.",
+      "refs": [
+        "80D018",
+        "80D03F"
+      ],
+      "base": "Family 1 record at $1818 plus $20 times the slot index"
+    },
+    {
+      "offset": "+$0E",
+      "size": 1,
+      "meaning": "Bit 7 cleared prior to normal dispatch and tested on the restricted positive-active path.",
+      "refs": [
+        "80D016",
+        "80D03D",
+        "80D048"
+      ],
+      "base": "Family 1 record at $1818 plus $20 times the slot index"
+    },
+    {
+      "offset": "+$10",
+      "size": 1,
+      "meaning": "Setup writes $0A before the sequence call.",
+      "refs": [
+        "058837"
+      ],
+      "base": "Family 1 record at $1818 plus $20 times the slot index"
+    },
+    {
+      "offset": "+$11",
+      "size": 1,
+      "meaning": "Setup writes $29.",
+      "refs": [
+        "05882D"
+      ],
+      "base": "Family 1 record at $1818 plus $20 times the slot index"
+    },
+    {
+      "offset": "+$12",
+      "size": 1,
+      "meaning": "Setup writes 4.",
+      "refs": [
+        "058831"
+      ],
+      "base": "Family 1 record at $1818 plus $20 times the slot index"
+    },
+    {
+      "offset": "+$16",
+      "size": 1,
+      "meaning": "Setup writes $84.",
+      "refs": [
+        "05883B"
+      ],
+      "base": "Family 1 record at $1818 plus $20 times the slot index"
+    },
+    {
+      "offset": "+$18",
+      "size": 1,
+      "meaning": "Setup clears this byte.",
+      "refs": [
+        "058833"
+      ],
+      "base": "Family 1 record at $1818 plus $20 times the slot index"
+    },
+    {
+      "offset": "+$01",
+      "size": 1,
+      "meaning": "Three creator phases. Even when allocation fails the setup advances to phase 2.",
+      "refs": [
+        "0587F8",
+        "0588CE",
+        "0588D0",
+        "0588F5",
+        "0588F7"
+      ],
+      "base": "Type 3 ID $48 direct page"
+    },
+    {
+      "offset": "+$0B",
+      "size": 1,
+      "meaning": "Subtype doubled to read a two-byte spacing value from absolute $D5CA,X.",
+      "refs": [
+        "058852",
+        "058854",
+        "058856",
+        "05885C"
+      ],
+      "base": "Type 3 ID $48 direct page"
+    },
+    {
+      "offset": "+$33",
+      "size": 2,
+      "meaning": "Starts at $01A0. Under the phase 2 timer, add 2 modulo 512 and test against $01E4.",
+      "refs": [
+        "058876",
+        "05887A",
+        "0588E4",
+        "0588E6",
+        "0588E9",
+        "0588EC",
+        "0588EE"
+      ],
+      "base": "Type 3 ID $48 direct page"
+    },
+    {
+      "offset": "+$3C",
+      "size": 1,
+      "meaning": "Number of successfully registered records, at most 13.",
+      "refs": [
+        "058891",
+        "0588C5"
+      ],
+      "base": "Type 3 ID $48 direct page"
+    },
+    {
+      "offset": "+$3E",
+      "size": 1,
+      "meaning": "Phase 2 adjustment timer. When refreshed to 3 it immediately decrements on that call.",
+      "refs": [
+        "058872",
+        "0588DA",
+        "0588DE",
+        "0588E0"
+      ],
+      "base": "Type 3 ID $48 direct page"
+    },
+    {
+      "offset": "+$05",
+      "size": 2,
+      "meaning": "Child X is creator X plus one spacing word per successful iteration, modulo 65536.",
+      "refs": [
+        "058881",
+        "058886",
+        "0588A7",
+        "0588AD"
+      ],
+      "base": "Family 1 record at $1818 plus $20 times the slot index"
+    },
+    {
+      "offset": "+$08",
+      "size": 2,
+      "meaning": "Child Y initially matches creator Y.",
+      "refs": [
+        "0588B0",
+        "0588B2"
+      ],
+      "base": "Family 1 record at $1818 plus $20 times the slot index"
+    },
+    {
+      "offset": "$0000",
+      "size": 2,
+      "meaning": "Step word selected by the creator subtype.",
+      "refs": [
+        "058859",
+        "05885F",
+        "0588A7"
+      ],
+      "base": "Low RAM scratch"
+    },
+    {
+      "offset": "$0002",
+      "size": 1,
+      "meaning": "Remaining attempts, seeded to 13. Failure exits immediately.",
+      "refs": [
+        "05887E",
+        "0588C7"
+      ],
+      "base": "Low RAM scratch"
+    },
+    {
+      "offset": "$0004",
+      "size": 2,
+      "meaning": "Running child X word, updated before writing the slot.",
+      "refs": [
+        "058883",
+        "058888",
+        "0588A4",
+        "0588AA"
+      ],
+      "base": "Low RAM scratch"
+    },
+    {
+      "offset": "$0006",
+      "size": 2,
+      "meaning": "Byte cursor of the child word array, advanced by two per success.",
+      "refs": [
+        "05888B",
+        "05888E",
+        "0588B6",
+        "0588BD",
+        "0588C0"
+      ],
+      "base": "Low RAM scratch"
+    },
+    {
+      "offset": "$7FD400",
+      "size": 26,
+      "meaning": "Up to thirteen 16-bit slot addresses. The creator reads and writes the same shared array at even offsets. The array contents beyond the successful count are not initialized by this loop.",
+      "refs": [
+        "0588B9",
+        "0589AB",
+        "058B97",
+        "058BF5",
+        "058BFA"
+      ],
+      "base": "Bank $7F WRAM"
+    },
+    {
+      "offset": "$000E",
+      "size": 2,
+      "meaning": "Temporary byte limit for position updates, twice the number of successful children.",
+      "refs": [
+        "058AD9",
+        "058ADC",
+        "058BD0"
+      ],
+      "base": "Low RAM scratch"
+    },
+    {
+      "offset": "$09DD",
+      "size": 2,
+      "meaning": "Player X used to retain the creator only on the half-open interval $0850 to $0B00.",
+      "refs": [
+        "058BDD",
+        "058BE0",
+        "058BE5"
+      ],
+      "base": "Low RAM"
+    },
+    {
+      "offset": "$1E5D",
+      "size": 2,
+      "meaning": "Camera X used for horizontal admission.",
+      "refs": [
+        "00D85E"
+      ],
+      "base": "Low RAM"
+    },
+    {
+      "offset": "$1E60",
+      "size": 2,
+      "meaning": "Camera Y used for vertical admission.",
+      "refs": [
+        "00D86D"
+      ],
+      "base": "Low RAM"
+    },
+    {
+      "offset": "+$36",
+      "size": 6,
+      "meaning": "Saved creator position bytes for temporary weapon contact checks at child positions. Restored after early exit or a complete scan.",
+      "refs": [
+        "05899A",
+        "05899E",
+        "0589A2",
+        "0589CF",
+        "0589D3",
+        "0589D7"
+      ],
+      "base": "Type 3 ID $48 direct page"
+    },
+    {
+      "offset": "$07C0",
+      "size": 64,
+      "meaning": "Thirty-two word addresses for selector 4. Count at $00EB changes only on admission.",
+      "refs": [
+        "00D8DA",
+        "00D8DF",
+        "00D8E6",
+        "00D8EB"
+      ],
+      "base": "Low RAM"
+    }
+  ],
+  "pointers": [
+    {
+      "at": "80F6C3",
+      "target": "80F7EF",
+      "use": "80D01C",
+      "meaning": "Family 1 word for ID $38 on the ordinary path.",
+      "width": 2,
+      "bank": "80"
+    },
+    {
+      "at": "80F6C3",
+      "target": "80F7EF",
+      "use": "80D043",
+      "meaning": "Same word on the restricted negative-active path.",
+      "width": 2,
+      "bank": "80"
+    },
+    {
+      "at": "80F7F0",
+      "target": "0587E6",
+      "use": "80F7EF",
+      "meaning": "Long entry call for family 1 ID $38.",
+      "width": 3
+    },
+    {
+      "at": "0587EB",
+      "target": "05882B",
+      "use": "0587EA",
+      "meaning": "Initialize before the phase increments.",
+      "width": 2,
+      "bank": "05"
+    },
+    {
+      "at": "0587F3",
+      "target": "00D859",
+      "use": "0587F2",
+      "meaning": "Nonzero phase tail call.",
+      "width": 3
+    },
+    {
+      "at": "058840",
+      "target": "08C690",
+      "use": "05883F",
+      "meaning": "Initialize sequence zero.",
+      "width": 3
+    },
+    {
+      "at": "80D04D",
+      "target": "00D859",
+      "use": "80D04C",
+      "meaning": "Direct submission on the restricted positive path.",
+      "width": 3
+    },
+    {
+      "at": "80FC1E",
+      "target": "80FDC2",
+      "use": "80D225",
+      "meaning": "Type 3 ID $48 selects the creator bridge.",
+      "width": 2,
+      "bank": "80"
+    },
+    {
+      "at": "80FDC3",
+      "target": "0587F6",
+      "use": "80FDC2",
+      "meaning": "The adjacent long entry belongs to the creator.",
+      "width": 3
+    },
+    {
+      "at": "058825",
+      "target": "058844",
+      "use": "0587FA",
+      "meaning": "Offset $00 selects Prepare up to thirteen dependent records.",
+      "width": 2,
+      "bank": "05"
+    },
+    {
+      "at": "058827",
+      "target": "0588D3",
+      "use": "0587FA",
+      "meaning": "Offset $02 selects Update creator phase 2.",
+      "width": 2,
+      "bank": "05"
+    },
+    {
+      "at": "058829",
+      "target": "0588FA",
+      "use": "0587FA",
+      "meaning": "Offset $04 selects Update creator phase 4.",
+      "width": 2,
+      "bank": "05"
+    },
+    {
+      "at": "058845",
+      "target": "05882B",
+      "use": "058844",
+      "meaning": "Creator and child share the same initial record constants.",
+      "width": 2,
+      "bank": "05"
+    },
+    {
+      "at": "058894",
+      "target": "00DA97",
+      "use": "058893",
+      "meaning": "Request a $20-byte family 1 record.",
+      "width": 3
+    },
+    {
+      "at": "00D893",
+      "target": "00D8DA",
+      "use": "00D88C",
+      "meaning": "Offset 4 selects the list based at $07C0.",
+      "width": 2,
+      "bank": "00"
+    },
+    {
+      "at": "058801",
+      "target": "058AD4",
+      "use": "058800",
+      "meaning": "Recompute the chain after phase work.",
+      "width": 2,
+      "bank": "05"
+    },
+    {
+      "at": "058822",
+      "target": "058BDB",
+      "use": "058821",
+      "meaning": "Lifetime check after creator submission.",
+      "width": 2,
+      "bank": "05"
+    },
+    {
+      "at": "058C1C",
+      "target": "00DB4B",
+      "use": "058C1B",
+      "meaning": "Tail-call release after clearing child records.",
+      "width": 3
+    },
+    {
+      "at": "80CEEF",
+      "target": "80D1C1",
+      "use": "80CEEE",
+      "meaning": "Ordinary type 3 actor pass.",
+      "width": 2,
+      "bank": "80"
+    },
+    {
+      "at": "80CF35",
+      "target": "80D02D",
+      "use": "80CF34",
+      "meaning": "Restricted family 1 pass.",
+      "width": 2,
+      "bank": "80"
+    },
+    {
+      "at": "80CF3A",
+      "target": "80D008",
+      "use": "80CF39",
+      "meaning": "Ordinary family 1 pass.",
+      "width": 2,
+      "bank": "80"
+    },
+    {
+      "at": "0588D4",
+      "target": "058988",
+      "use": "0588D3",
+      "meaning": "Check the records before updating their positions.",
+      "width": 2,
+      "bank": "05"
+    },
+    {
+      "at": "0589BD",
+      "target": "08D79A",
+      "use": "0589BC",
+      "meaning": "Weapon contact check using borrowed coordinates.",
+      "width": 3
+    }
+  ],
+  "gaps": [
+    "The creation loop stops on allocator failure and records the successful count. Position, weapon and release loops use post-tests. No pre-loop zero-count guard is evident here. Available capacity, first-attempt failure and actual execution order under other gates were not observed.",
+    "The position loop consumes step values from shared work fields. This review does not derive their arithmetic source or establish a data bank for the absolute spacing reads. The array is shared, with no per-instance segment observed.",
+    "The narrow camera gate admits X offsets from -32 to 287 and Y offsets from -16 to 239 under word arithmetic. Marker $81 alone does not prove list insertion or display. No live animation, identity or engine parity is inferred from a stage placement or an ID in a different pool."
+  ],
+  "summary": "The X2 placement list has no direct family 1 ID $38. Stage $07 index 55 (decimal) places type 3 ID $48 subtype 0 at ($0938,$13E8). Its setup requests up to 13 small records, spacing each successful child by a subtype-selected word and retaining the bases in $7F:D400. The creator checks weapon contact at stored positions and then updates positions. Each child initializes once, then delegates to the camera gate and selector 4 list. The creator handles retirement outside the player X interval $0850 through $0AFF. The actor pass precedes the small-record pass, with separate restriction flags."
+}

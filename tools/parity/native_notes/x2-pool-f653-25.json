@@ -1,0 +1,939 @@
+{
+  "id": "x2-pool-f653-25",
+  "game": "X2",
+  "title": "Stage Select, eight dynamic type 1 ID $25 markers",
+  "summary": "USA X2, SHA-1 637079014421563283CDED6AEAA0604597B2E33C. No static type 1 ID $25 placement is present in the stage tuples. Stage Select instead calls $2A:B275 with a fixed parent at $0E18. Its first phase tries to allocate eight short slots and stores their addresses. The indicator phase joins three bank-$06 tables by ordinal and stage, skipping the center column of both five-cell rows. Acquired weapons admit every update. An unacquired marker normally ticks only on divider zero. Once $1F58 is enabled, the selected unacquired marker skips even that tick. Suppressed visits skip both the sequence countdown and the tail presentation call. These are conditional call counts, with no frame-rate assumption. The exit explicitly clears the headers of all eight linked records. The menu calls the ordinary slot pass after its phase returns. Thus a newly allocated marker can initialize in the same pass, an active marker tests the post-input cursor, and an exiting header can be cleared before that pass.",
+  "sources": [
+    "docs/parity/native-code/x2/x2-stage-select.md",
+    "docs/parity/native-code/x2/x2-stage-route.md",
+    "docs/parity/native-code/x2/x2-boot-scheduler.md",
+    "docs/parity/native-code/x2/x2-service-08c690.md",
+    "docs/parity/native-code/x2/x2-actor-jelly-seeker.md",
+    "docs/parity/native-code/x2/x2-service-00d834.md"
+  ],
+  "blocks": [
+    {
+      "at": "00BC69",
+      "count": 17,
+      "role": "Establish Stage Select ordering for all seven menu phases.",
+      "m": 8,
+      "x": 8,
+      "notes": {
+        "00BC6A": "Use selector direct page $1E58.",
+        "00BC70": "Run the chosen phase first, including its call to $2A:B275 if present.",
+        "00BC73": "Leave the selector direct page.",
+        "00BC86": "Use D = 0 before entering the ordinary short-slot traversal.",
+        "00BC87": "This pass runs after cursor input in phase $0A and after any link cleanup in phase $0C. Bank $00:D008 mirrors the listing at $80:D008.",
+        "00BC8B": "Continue with the shared processing tail."
+      }
+    },
+    {
+      "at": "00BD45",
+      "count": 2,
+      "role": "Start with the selection exception disabled.",
+      "m": 8,
+      "x": 8,
+      "notes": {
+        "00BD48": "Clear the same gate tested by all eight markers."
+      }
+    },
+    {
+      "at": "00BDDE",
+      "count": 2,
+      "role": "Index the early menu phase's two substates.",
+      "m": 8,
+      "x": 8,
+      "notes": {
+        "00BDE0": "Substate 2 reaches the first observed parent call."
+      }
+    },
+    {
+      "at": "00BDF4",
+      "count": 4,
+      "role": "Call the fixed parent during early menu progression.",
+      "m": 8,
+      "x": 8,
+      "notes": {
+        "00BDF4": "The constructor can run before the local timer expires.",
+        "00BDFA": "At zero continue at $BDFD."
+      }
+    },
+    {
+      "at": "00BE25",
+      "count": 3,
+      "role": "Service the parent before the next substate.",
+      "m": 8,
+      "x": 8,
+      "notes": {
+        "00BE25": "Repeated calls are inert after a complete batch."
+      }
+    },
+    {
+      "at": "00BE74",
+      "count": 3,
+      "role": "Visit the parent again before the delayed enable.",
+      "m": 8,
+      "x": 8,
+      "notes": {
+        "00BE74": "Parent dispatch precedes the timed transition.",
+        "00BE7A": "Offset six selects $BEA4."
+      }
+    },
+    {
+      "at": "00BEA4",
+      "count": 10,
+      "role": "Turn on the marker exception.",
+      "m": 8,
+      "x": 8,
+      "notes": {
+        "00BEA6": "Wait until the menu timer reaches zero.",
+        "00BEAD": "A match with the cursor can now suppress an unacquired marker.",
+        "00BEB2": "Advance the menu to phase $0A."
+      }
+    },
+    {
+      "at": "00BF11",
+      "count": 9,
+      "role": "Stage Select active ordering.",
+      "m": 8,
+      "x": 8,
+      "notes": {
+        "00BF27": "The fixed parent is serviced after the other map components.",
+        "00BF2B": "Input processing follows the component calls."
+      }
+    },
+    {
+      "at": "00BF91",
+      "count": 7,
+      "role": "Cross-check the mapped stage against the cursor records.",
+      "m": 8,
+      "x": 8,
+      "notes": {
+        "00BF91": "Cursor offsets index ten nine-byte records.",
+        "00BF93": "Under DBR $06, $9915 + X is record byte 8. The eight ordinary entries match all eight marker +$02 values.",
+        "00BF96": "The center cells follow a different path."
+      }
+    },
+    {
+      "at": "2AB275",
+      "count": 7,
+      "role": "Select one persistent controller slot and dispatch its phase.",
+      "m": 8,
+      "x": 8,
+      "notes": {
+        "2AB276": "Push literal $0E18 and install it as D regardless of the incoming slot.",
+        "2AB27C": "Use +$01 as a byte displacement into two local words.",
+        "2AB27F": "Restore caller D on both paths."
+      }
+    },
+    {
+      "at": "2AB285",
+      "count": 37,
+      "role": "Attempt up to eight type 1 allocations.",
+      "m": 8,
+      "x": 8,
+      "notes": {
+        "2AB289": "Each entry clears both counters, including re-entry after a failure.",
+        "2AB28D": "Call the short-slot allocator. On success Z is set and X is a word slot address.",
+        "2AB291": "Failure skips the phase write. Earlier successes remain allocated.",
+        "2AB293": "Activate with positive status 1.",
+        "2AB298": "Set local ID $25.",
+        "2AB29B": "Initialize the dispatch byte explicitly.",
+        "2AB2A0": "Number the new slots from zero through seven.",
+        "2AB2AE": "Store the slot address at $7F:CD70 + twice the ordinal.",
+        "2AB2B2": "Recover the child address from A.",
+        "2AB2BE": "Write the mapped selector to child +$02.",
+        "2AB2CA": "Loop until the eighth success.",
+        "2AB2CE": "Only the complete batch selects the empty phase."
+      }
+    },
+    {
+      "at": "2AB2D3",
+      "count": 1,
+      "role": "Completed batch.",
+      "m": 8,
+      "x": 8,
+      "notes": {
+        "2AB2D3": "Return without touching the short slots."
+      }
+    },
+    {
+      "at": "00DA97",
+      "count": 13,
+      "role": "Search the short-slot array.",
+      "m": 8,
+      "x": 16,
+      "notes": {
+        "00DA9C": "Require both status and primary phase to be zero.",
+        "00DA9F": "Found a slot, return through $DAFF.",
+        "00DAA7": "Forty slots at stride $20, exclusive limit $1D18.",
+        "00DAAE": "A full scan returns 1 and Z clear."
+      }
+    },
+    {
+      "at": "00DAFF",
+      "count": 2,
+      "role": "Signal success.",
+      "m": 16,
+      "x": 16,
+      "notes": {
+        "00DAFF": "Set Z and return to byte A while preserving X16."
+      }
+    },
+    {
+      "at": "80CF2F",
+      "count": 4,
+      "role": "Confirm the alternate short-slot dispatcher branch.",
+      "m": 8,
+      "x": 8,
+      "notes": {
+        "80CF2F": "The generic scheduler tests $1F29.",
+        "80CF32": "Zero enters the ordinary traversal.",
+        "80CF34": "Nonzero selects the restricted traversal."
+      }
+    },
+    {
+      "at": "80CF39",
+      "count": 1,
+      "role": "Generic ordinary traversal call.",
+      "m": 8,
+      "x": 8,
+      "notes": {
+        "80CF39": "Dispatch all nonzero short slots."
+      }
+    },
+    {
+      "at": "80D008",
+      "count": 19,
+      "role": "Ordinary traversal of the type 1 array.",
+      "m": 8,
+      "x": 8,
+      "notes": {
+        "80D00E": "Force A and indices to bytes before each dispatch.",
+        "80D012": "Every nonzero status is eligible here.",
+        "80D016": "Clear only bit 7 of +$0E.",
+        "80D01A": "ID $25 yields byte displacement $4A.",
+        "80D01C": "Read the word at $80:F69D in the program bank.",
+        "80D025": "Step by $20 to the exclusive upper limit."
+      }
+    },
+    {
+      "at": "80D02D",
+      "count": 14,
+      "role": "Restricted traversal of the same array.",
+      "m": 8,
+      "x": 8,
+      "notes": {
+        "80D039": "Positive status 1 bypasses logic here.",
+        "80D043": "Negative status still uses the same program-bank word."
+      }
+    },
+    {
+      "at": "80D048",
+      "count": 10,
+      "role": "Restricted positive-status path and loop tail.",
+      "m": 8,
+      "x": 8,
+      "notes": {
+        "80D04A": "Without bit 7 of +$0E, skip even the presentation call.",
+        "80D04C": "This path can refresh visibility without ticking the controller."
+      }
+    },
+    {
+      "at": "80F790",
+      "count": 2,
+      "role": "Bridge common to both passes.",
+      "m": 8,
+      "x": 8,
+      "notes": {
+        "80F790": "The JSL operand includes bank $03.",
+        "80F794": "After RTL, return to the pass that called the wrapper."
+      }
+    },
+    {
+      "at": "03F2A5",
+      "count": 2,
+      "role": "Dispatch the short slot by primary phase.",
+      "m": 8,
+      "x": 8,
+      "notes": {
+        "03F2A7": "Offsets zero and two select local bank-$03 words."
+      }
+    },
+    {
+      "at": "03F2AE",
+      "count": 24,
+      "role": "Set up the indicator.",
+      "m": 8,
+      "x": 8,
+      "notes": {
+        "03F2AE": "Force byte A and indices.",
+        "03F2BC": "Select sequence zero on sheet $56.",
+        "03F2C8": "Multiply subtype by four, with no local range check.",
+        "03F2CB": "Read the integer X and Y words for this ordinal.",
+        "03F2D7": "Each setup clears the same global counter.",
+        "03F2DC": "First active visit is deferred."
+      }
+    },
+    {
+      "at": "03F2DF",
+      "count": 17,
+      "role": "Use ordinal zero to advance the shared divider and test the selected marker.",
+      "m": 8,
+      "x": 8,
+      "notes": {
+        "03F2E1": "Only ordinal zero increments the shared counter.",
+        "03F2E9": "Keep 1 or 2 and wrap 3 to 0.",
+        "03F2F5": "Compare $1E81 to the ordinal-specific byte.",
+        "03F2FD": "A zero gate takes the ordinary path even on a match.",
+        "03F302": "BIT leaves the tested status bit 6 in V. Set goes directly to update.",
+        "03F304": "Clear bit 6 on the matching gated path always suppresses this visit."
+      }
+    },
+    {
+      "at": "03F305",
+      "count": 6,
+      "role": "Apply the ordinary cadence.",
+      "m": 8,
+      "x": 8,
+      "notes": {
+        "03F308": "Bit 6 set bypasses the divider.",
+        "03F30D": "Clear bit 6 requires counter zero.",
+        "03F30F": "Advance the sequence only on an admitted visit.",
+        "03F313": "Check bounds and request presentation. This tail returns directly to the wrapper."
+      }
+    },
+    {
+      "at": "03F317",
+      "count": 1,
+      "role": "Divider skip.",
+      "m": 8,
+      "x": 8,
+      "notes": {
+        "03F317": "Return without ticking the sequence or invoking the visibility helper."
+      }
+    },
+    {
+      "at": "03F318",
+      "count": 8,
+      "role": "Map the slot selector to a status byte.",
+      "m": 8,
+      "x": 8,
+      "notes": {
+        "03F31A": "The caller supplies a one-based selector. Zero would underflow in byte A.",
+        "03F31C": "Remap the zero-based value before indexing WRAM.",
+        "03F322": "Memory BIT copies bit 6 of $1FBB + X to V. Both callers branch on V immediately."
+      }
+    },
+    {
+      "at": "2AABA2",
+      "count": 12,
+      "role": "Compare the menu's acquisition test with the marker remap.",
+      "m": 8,
+      "x": 8,
+      "notes": {
+        "2AABA8": "The menu counts bit 6 on exactly eight even displacements.",
+        "2AABAB": "The marker tests one of the same bytes, chosen in stage order.",
+        "2AABB2": "Save the number of acquired weapon flags."
+      }
+    },
+    {
+      "at": "00BFE4",
+      "count": 7,
+      "role": "Stage Select exit ordering.",
+      "m": 8,
+      "x": 8,
+      "notes": {
+        "00BFF4": "Continue the parent service on exit.",
+        "00BFFA": "Final substate offset 6 reaches $C05F."
+      }
+    },
+    {
+      "at": "00C05F",
+      "count": 3,
+      "role": "Count down the exit timer.",
+      "m": 8,
+      "x": 8,
+      "notes": {
+        "00C061": "At zero take another step."
+      }
+    },
+    {
+      "at": "00C064",
+      "count": 8,
+      "role": "Advance the exit level every two visits.",
+      "m": 8,
+      "x": 8,
+      "notes": {
+        "00C066": "Reload the divider.",
+        "00C070": "Underflow enters the slot cleanup."
+      }
+    },
+    {
+      "at": "00C073",
+      "count": 11,
+      "role": "Retire the eight linked headers.",
+      "m": 8,
+      "x": 8,
+      "notes": {
+        "00C075": "Read word displacements $0E, $0C, ... , 0.",
+        "00C078": "Load the address saved by $2A:B2AE.",
+        "00C080": "Zero status and primary phase.",
+        "00C083": "Clear the mapped stage byte and +$03 as a word.",
+        "00C088": "Loop without a local status or ID check."
+      }
+    }
+  ],
+  "fields": [
+    {
+      "base": "Parent D = $0E18",
+      "offset": "+$01",
+      "size": 1,
+      "meaning": "Byte displacement 0 or 2. Eight successful allocations in the same call are required for 2.",
+      "refs": [
+        "2AB27A",
+        "2AB2CE"
+      ]
+    },
+    {
+      "base": "Parent D = $0E18",
+      "offset": "+$33",
+      "size": 1,
+      "meaning": "Ordinal counter, also the word-link index after doubling.",
+      "refs": [
+        "2AB289",
+        "2AB29E",
+        "2AB2AB",
+        "2AB2C6"
+      ]
+    },
+    {
+      "base": "Parent D = $0E18",
+      "offset": "+$34",
+      "size": 1,
+      "meaning": "Selector-table index advanced once per successful allocation.",
+      "refs": [
+        "2AB28B",
+        "2AB2B3",
+        "2AB2C1"
+      ]
+    },
+    {
+      "base": "Long WRAM",
+      "offset": "$7FCD70",
+      "size": 16,
+      "meaning": "Eight little-endian slot addresses in allocation order. Failure leaves the remaining words untouched.",
+      "refs": [
+        "2AB2AE",
+        "00C078",
+        "00C080",
+        "00C083"
+      ]
+    },
+    {
+      "base": "Short slot D",
+      "offset": "+$00",
+      "size": 1,
+      "meaning": "Positive 1 on construction. The ordinary pass processes it, while restricted dispatch requires negative status.",
+      "refs": [
+        "2AB293",
+        "80D010",
+        "80D035",
+        "80D039"
+      ]
+    },
+    {
+      "base": "Short slot D",
+      "offset": "+$01",
+      "size": 1,
+      "meaning": "Phase offset set to zero on allocation and two after setup.",
+      "refs": [
+        "2AB29B",
+        "03F2A5",
+        "03F2DC"
+      ]
+    },
+    {
+      "base": "Short slot D",
+      "offset": "+$02",
+      "size": 1,
+      "meaning": "One-based selector copied from a separate byte table, decremented before remapping.",
+      "refs": [
+        "2AB2BE",
+        "03F318",
+        "03F31A"
+      ]
+    },
+    {
+      "base": "Short slot D",
+      "offset": "+$05",
+      "size": 2,
+      "meaning": "Integer X chosen by ordinal.",
+      "refs": [
+        "03F2CE"
+      ]
+    },
+    {
+      "base": "Short slot D",
+      "offset": "+$08",
+      "size": 2,
+      "meaning": "Integer Y from the second word of the same row.",
+      "refs": [
+        "03F2D3"
+      ]
+    },
+    {
+      "base": "Short slot D",
+      "offset": "+$0A",
+      "size": 1,
+      "meaning": "ID $25 in the $F653 table. Two scheduler paths use the same word.",
+      "refs": [
+        "2AB298",
+        "80D018",
+        "80D03F"
+      ]
+    },
+    {
+      "base": "Short slot D",
+      "offset": "+$0B",
+      "size": 1,
+      "meaning": "Ordinal 0 through 7, also the coordinate and comparison-table index. Only 0 increments the divider.",
+      "refs": [
+        "2AB2A0",
+        "03F2C4",
+        "03F2DF",
+        "03F2F3"
+      ]
+    },
+    {
+      "base": "Short slot D",
+      "offset": "+$0E",
+      "size": 1,
+      "meaning": "Bit 7 is cleared on logic dispatch. Restricted positive slots require it to request presentation.",
+      "refs": [
+        "80D016",
+        "80D03D",
+        "80D048"
+      ]
+    },
+    {
+      "base": "Short slot D",
+      "offset": "+$16",
+      "size": 1,
+      "meaning": "Sheet selector $56 before sequence zero is requested.",
+      "refs": [
+        "03F2B8",
+        "03F2BC"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$1F53",
+      "size": 1,
+      "meaning": "Global divider cycling 1, 2, 0 on active ordinal-zero visits after setup clears it.",
+      "refs": [
+        "03F2D7",
+        "03F2E3",
+        "03F2ED",
+        "03F30A"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$1F58",
+      "size": 1,
+      "meaning": "Nonzero selects the exception only when the ordinal-specific comparison matches.",
+      "refs": [
+        "03F2FA",
+        "03F2FD",
+        "00BD48",
+        "00BEAD"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$1E81",
+      "size": 1,
+      "meaning": "Compared with the byte at $EB07 plus ordinal.",
+      "refs": [
+        "03F2F0",
+        "03F2F5"
+      ]
+    },
+    {
+      "base": "Selector D = $1E58",
+      "offset": "+$26",
+      "size": 1,
+      "meaning": "Timer for enabling the gate and a two-visit divider during final exit.",
+      "refs": [
+        "00BEA4",
+        "00C05F",
+        "00C066"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$1FBB + 2*i",
+      "size": 1,
+      "meaning": "Bit 6 for weapon index i. For marker ordinals 0..7 the effective byte addresses are $1FC5, $1FBF, $1FC9, $1FC7, $1FC3, $1FBD, $1FC1, $1FBB.",
+      "refs": [
+        "03F31C",
+        "03F322"
+      ]
+    },
+    {
+      "base": "Data bank $06",
+      "offset": "$9967",
+      "size": 8,
+      "meaning": "Stage numbers by ordinal, 2, 1, 4, 5 on the first row and 7, 3, 8, 6 on the second.",
+      "refs": [
+        "2AB2BB",
+        "2AB2BE"
+      ]
+    },
+    {
+      "base": "Data bank $06",
+      "offset": "$EAE7",
+      "size": 32,
+      "meaning": "Eight X,Y word pairs. Each row uses X = 32, 80, 176 and 224. Y = 40 on the first row and 184 on the second.",
+      "refs": [
+        "03F2CB",
+        "03F2D0"
+      ]
+    },
+    {
+      "base": "Data bank $06",
+      "offset": "$EB07",
+      "size": 8,
+      "meaning": "Nine-byte menu-record offsets $00, $09, $1B, $24, $2D, $36, $48 and $51. The two center offsets $12 and $3F are absent.",
+      "refs": [
+        "03F2F5"
+      ]
+    },
+    {
+      "base": "Data bank $06",
+      "offset": "$EB0F",
+      "size": 8,
+      "meaning": "Map stage minus one to the byte displacement from $1FBB. Stage order 1..8 yields 4, 10, 2, 14, 12, 0, 8, 6.",
+      "refs": [
+        "03F31C"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$1F29",
+      "size": 1,
+      "meaning": "Generic scheduler choice between ordinary and restricted traversal.",
+      "refs": [
+        "80CF2F",
+        "80CF32"
+      ]
+    },
+    {
+      "base": "Selector D = $1E58",
+      "offset": "+$01",
+      "size": 1,
+      "meaning": "Menu phase offset. Phase $0A calls the parent before input and then scans all occupied short slots.",
+      "refs": [
+        "00BC6E",
+        "00BC70",
+        "00BEB2"
+      ]
+    },
+    {
+      "base": "Data bank $06",
+      "offset": "$990D",
+      "size": 90,
+      "meaning": "Ten nine-byte cursor records. The eight offsets in $EB07 select exactly the rows whose X, Y and stage number match the child coordinate and stage tables.",
+      "refs": [
+        "00BF91",
+        "00BF93"
+      ]
+    }
+  ],
+  "pointers": [
+    {
+      "at": "2AB281",
+      "width": 2,
+      "bank": "2A",
+      "target": "2AB285",
+      "use": "2AB27C",
+      "meaning": "$00 Allocate group."
+    },
+    {
+      "at": "2AB283",
+      "width": 2,
+      "bank": "2A",
+      "target": "2AB2D3",
+      "use": "2AB27C",
+      "meaning": "$02 Completed group."
+    },
+    {
+      "at": "2AB28E",
+      "width": 3,
+      "target": "00DA97",
+      "use": "2AB28D",
+      "meaning": "Short-slot allocator."
+    },
+    {
+      "at": "80F69D",
+      "width": 2,
+      "bank": "80",
+      "target": "80F790",
+      "use": "80D01C",
+      "meaning": "Both $D01C and $D043 index this same word at $F653 + $4A."
+    },
+    {
+      "at": "80F791",
+      "width": 3,
+      "target": "03F2A5",
+      "use": "80F790",
+      "meaning": "Long entry for type 1 ID $25."
+    },
+    {
+      "at": "03F2AA",
+      "width": 2,
+      "bank": "03",
+      "target": "03F2AE",
+      "use": "03F2A7",
+      "meaning": "$00 Set up."
+    },
+    {
+      "at": "03F2AC",
+      "width": 2,
+      "bank": "03",
+      "target": "03F2DF",
+      "use": "03F2A7",
+      "meaning": "$02 Gate update."
+    },
+    {
+      "at": "03F2BD",
+      "width": 3,
+      "target": "08C690",
+      "use": "03F2BC",
+      "meaning": "Start sequence zero."
+    },
+    {
+      "at": "03F300",
+      "width": 2,
+      "bank": "03",
+      "target": "03F318",
+      "use": "03F2FF",
+      "meaning": "Read mapped bit 6 on a gated match."
+    },
+    {
+      "at": "03F306",
+      "width": 2,
+      "bank": "03",
+      "target": "03F318",
+      "use": "03F305",
+      "meaning": "Read the same bit on the ordinary path."
+    },
+    {
+      "at": "03F310",
+      "width": 3,
+      "target": "08C673",
+      "use": "03F30F",
+      "meaning": "Sequence tick."
+    },
+    {
+      "at": "03F314",
+      "width": 3,
+      "target": "00D859",
+      "use": "03F313",
+      "meaning": "Presentation tail."
+    },
+    {
+      "at": "00BDF5",
+      "width": 3,
+      "target": "2AB275",
+      "use": "00BDF4",
+      "meaning": "Early menu invocation."
+    },
+    {
+      "at": "00BE26",
+      "width": 3,
+      "target": "2AB275",
+      "use": "00BE25",
+      "meaning": "Intermediate menu invocation."
+    },
+    {
+      "at": "00BE75",
+      "width": 3,
+      "target": "2AB275",
+      "use": "00BE74",
+      "meaning": "Pre-enable invocation."
+    },
+    {
+      "at": "00BF28",
+      "width": 3,
+      "target": "2AB275",
+      "use": "00BF27",
+      "meaning": "Active menu invocation."
+    },
+    {
+      "at": "00BFF5",
+      "width": 3,
+      "target": "2AB275",
+      "use": "00BFF4",
+      "meaning": "Exit invocation."
+    },
+    {
+      "at": "00BE83",
+      "width": 2,
+      "bank": "00",
+      "target": "00BEA4",
+      "use": "00BE7A",
+      "meaning": "Menu substate offset 6 reaches the gate timer."
+    },
+    {
+      "at": "00C003",
+      "width": 2,
+      "bank": "00",
+      "target": "00C05F",
+      "use": "00BFFA",
+      "meaning": "Menu exit substate offset 6."
+    },
+    {
+      "at": "2AB2BC",
+      "width": 2,
+      "bank": "06",
+      "target": "069967",
+      "use": "2AB2BB",
+      "meaning": "Stage numbers, DBR $06, byte stride."
+    },
+    {
+      "at": "03F2CC",
+      "width": 2,
+      "bank": "06",
+      "target": "06EAE7",
+      "use": "03F2CB",
+      "meaning": "DBR $06, X words every four bytes."
+    },
+    {
+      "at": "03F2D1",
+      "width": 2,
+      "bank": "06",
+      "target": "06EAE9",
+      "use": "03F2D0",
+      "meaning": "DBR $06, Y words every four bytes."
+    },
+    {
+      "at": "03F2F6",
+      "width": 2,
+      "bank": "06",
+      "target": "06EB07",
+      "use": "03F2F5",
+      "meaning": "Cursor offsets in DBR $06, byte stride."
+    },
+    {
+      "at": "03F31D",
+      "width": 2,
+      "bank": "06",
+      "target": "06EB0F",
+      "use": "03F31C",
+      "meaning": "Status displacements in DBR $06, byte stride."
+    },
+    {
+      "at": "80CF35",
+      "width": 2,
+      "bank": "80",
+      "target": "80D02D",
+      "use": "80CF34",
+      "meaning": "Generic restricted pass."
+    },
+    {
+      "at": "80CF3A",
+      "width": 2,
+      "bank": "80",
+      "target": "80D008",
+      "use": "80CF39",
+      "meaning": "Generic ordinary pass."
+    },
+    {
+      "at": "00BC8E",
+      "width": 2,
+      "bank": "00",
+      "target": "00BC9C",
+      "use": "00BC70",
+      "meaning": "$00 Menu setup."
+    },
+    {
+      "at": "00BC90",
+      "width": 2,
+      "bank": "00",
+      "target": "00BD62",
+      "use": "00BC70",
+      "meaning": "$02 Intermediate phase."
+    },
+    {
+      "at": "00BC92",
+      "width": 2,
+      "bank": "00",
+      "target": "00BDDE",
+      "use": "00BC70",
+      "meaning": "$04 Early timer."
+    },
+    {
+      "at": "00BC94",
+      "width": 2,
+      "bank": "00",
+      "target": "00BE25",
+      "use": "00BC70",
+      "meaning": "$06 Parent and intermediate phase."
+    },
+    {
+      "at": "00BC96",
+      "width": 2,
+      "bank": "00",
+      "target": "00BE74",
+      "use": "00BC70",
+      "meaning": "$08 Parent and enable timer."
+    },
+    {
+      "at": "00BC98",
+      "width": 2,
+      "bank": "00",
+      "target": "00BF11",
+      "use": "00BC70",
+      "meaning": "$0A Components and input."
+    },
+    {
+      "at": "00BC9A",
+      "width": 2,
+      "bank": "00",
+      "target": "00BFE4",
+      "use": "00BC70",
+      "meaning": "$0C Exit and eventual header clears."
+    },
+    {
+      "at": "00BC88",
+      "width": 2,
+      "bank": "00",
+      "target": "00D008",
+      "use": "00BC87",
+      "meaning": "Unconditional ordinary short-slot scan in the menu wrapper."
+    },
+    {
+      "at": "00BDE5",
+      "width": 2,
+      "bank": "00",
+      "target": "00BDF4",
+      "use": "00BDE0",
+      "meaning": "Early timer substate two."
+    },
+    {
+      "at": "00BF94",
+      "width": 2,
+      "bank": "06",
+      "target": "069915",
+      "use": "00BF93",
+      "meaning": "DBR $06, final byte of each nine-byte record."
+    }
+  ],
+  "gaps": [
+    "The order follows the local calls. Frame cadence, marker visibility and actual input timing need a live trace.",
+    "The constructor does not undo a partly allocated batch. A later attempt starts at ordinal zero, overwriting earlier links. Whether the normal menu can exhaust the pool, or ever reach exit with incomplete links, is unknown.",
+    "Only the fixed parent constructs these eight ordinal and stage combinations here. Neither the marker nor the cleanup code checks bounds or slot identity locally."
+  ]
+}

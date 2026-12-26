@@ -1,0 +1,520 @@
+{
+  "id": "x2-pool-f653-17",
+  "game": "X2",
+  "title": "Linked lifetime and a rising water probe",
+  "summary": "X2 USA SHA-1 637079014421563283CDED6AEAA0604597B2E33C. Both type 1 loops double ID $17 in byte mode, index the $F653 program-bank directory at offset $2E and reach the same long call to $01:EDA6. Zero subtype keeps updating while the byte at the linked address plus three remains nonzero. Nonzero subtype rises one pixel before sampling the foreground material 18 pixels above its new position. It survives only for raw material $0D or $0E and a nonzero camera admission marker. The 13 stage streams have no direct type 1 placement for ID $17. This is a static description of distinct paths, without an asserted actor identity.",
+  "sources": [
+    "XSharpShared/Engine/Collision/CollisionData.cs",
+    "XSharp/Engine/Entities/PlayerWaterEffects.cs",
+    "XSharpShared/Engine/Players/X2/X2WaterVaporControl.cs",
+    "MegaEDXCore/MegaEDX/MMXCore.cs",
+    "MegaEDXCore/Research/mmx2-usa-runtime.json"
+  ],
+  "blocks": [
+    {
+      "at": "80D00E",
+      "role": "Ordinary type 1 slot pass.",
+      "m": 16,
+      "x": 8,
+      "notes": {
+        "80D00E": "The loop widens A to set D and then uses byte registers for the active record. Its first base is $1818.",
+        "80D012": "Inactive records skip the call.",
+        "80D016": "Clear the high bit of the previous submission marker.",
+        "80D018": "Read the type 1 selector.",
+        "80D01A": "Selector $17 becomes byte offset $2E.",
+        "80D01C": "Use the word at $80:F681. The bridge returns here via RTS.",
+        "80D022": "Add the record stride of $20 to D.",
+        "80D028": "Loop below $1D18, allowing forty slots."
+      },
+      "count": 16
+    },
+    {
+      "at": "80D02D",
+      "role": "Restricted type 1 pass.",
+      "m": 8,
+      "x": 8,
+      "notes": {
+        "80D02F": "Begin at the same first slot.",
+        "80D033": "Both index registers and the accumulator are bytes at dispatch.",
+        "80D037": "Skip an empty record.",
+        "80D039": "A positive activity byte uses a visibility-only path.",
+        "80D03D": "For a negative record clear the high marker bit before dispatch.",
+        "80D041": "Double the selector again.",
+        "80D043": "Read the same word in the $F653 directory.",
+        "80D046": "Advance past the visibility-only branch."
+      },
+      "count": 14
+    },
+    {
+      "at": "80D048",
+      "role": "Restricted pass visibility and iteration.",
+      "m": 8,
+      "x": 8,
+      "notes": {
+        "80D04A": "A positive slot without the high marker bit gets no submission.",
+        "80D04C": "Retest the camera without running the controller.",
+        "80D053": "Advance by the same $20 bytes.",
+        "80D059": "Stop at the exclusive bound $1D18."
+      },
+      "count": 10
+    },
+    {
+      "at": "80F74A",
+      "role": "Call the shared handler.",
+      "m": 8,
+      "x": 8,
+      "notes": {
+        "80F74A": "Preserve the type 1 direct page across the bank change.",
+        "80F74E": "Return to whichever slot loop called this bridge."
+      },
+      "count": 2
+    },
+    {
+      "at": "01EDA6",
+      "role": "Index the three lifetime entries.",
+      "m": 8,
+      "x": 8,
+      "notes": {
+        "01EDA6": "Read the state as an unscaled byte offset.",
+        "01EDA8": "Jump through bank-$01 words at offsets $00, $02 and $04. There is no local index validation."
+      },
+      "count": 2
+    },
+    {
+      "at": "01EDB1",
+      "role": "Initialize shared attributes and select the lifetime mode.",
+      "m": 8,
+      "x": 8,
+      "notes": {
+        "01EDB3": "Provisionally select state two.",
+        "01EDB7": "Install resource index $2B.",
+        "01EDB9": "Read one byte from the runtime lookup at $7F:8229.",
+        "01EDBD": "Store it in the effect slot.",
+        "01EDC1": "Set bits 5, 2 and 0 without clearing other attributes.",
+        "01EDC3": "Pass the entire subtype to the sequence selector.",
+        "01EDC5": "The selector saves P and DBR and restores both at $08:C6D8..C6D9.",
+        "01EDCB": "Any nonzero subtype selects independent rising motion.",
+        "01EDCF": "Subtype zero explicitly reasserts state two.",
+        "01EDD1": "Initially request submission. Do not test the link until the next controller call."
+      },
+      "count": 15
+    },
+    {
+      "at": "01EDD5",
+      "role": "Arm rising motion.",
+      "m": 8,
+      "x": 8,
+      "notes": {
+        "01EDD7": "Choose state four.",
+        "01EDDE": "Store +256 subpixels per update in the signed upward speed word.",
+        "01EDE2": "Tail-call the camera helper without moving or sampling terrain yet."
+      },
+      "count": 7
+    },
+    {
+      "at": "01EDE6",
+      "role": "Keep the effect alive through a word link.",
+      "m": 8,
+      "x": 8,
+      "notes": {
+        "01EDE6": "Widen indexes only. The bank-relative lookup will still read a byte.",
+        "01EDE8": "Use the local +$0C word as an address in the current data bank.",
+        "01EDEA": "Read the byte at linked base plus three. No null check or linked activity-byte check precedes this read.",
+        "01EDEF": "SEP changed the index width without overwriting Z. Nonzero keeps the record.",
+        "01EDF1": "A zero linked byte frees this slot through the no-link cleanup entry."
+      },
+      "count": 6
+    },
+    {
+      "at": "01EDF5",
+      "role": "Run a linked update.",
+      "m": 8,
+      "x": 8,
+      "notes": {
+        "01EDF5": "Advance the sequence with status restored.",
+        "01EDF9": "Tail-call camera submission. This path has no post-call marker test, so camera rejection alone does not free the record here."
+      },
+      "count": 2
+    },
+    {
+      "at": "01EDFD",
+      "role": "Move first, check the exact material and then check visibility.",
+      "m": 8,
+      "x": 8,
+      "notes": {
+        "01EDFD": "$00:DA02 subtracts the signed +$1C from the three-byte Y coordinate at +$07, preserving P. The initialized speed moves up one pixel.",
+        "01EE01": "Return the raw low material byte for (X,Y minus 18) in byte mode.",
+        "01EE06": "Accept $0E, named WATER_SURFACE in XSharp.",
+        "01EE0A": "The other accepted value is $0D, WATER. Attribute-tagged variants are not masked to six bits.",
+        "01EE0C": "Only an accepted sample advances the sequence.",
+        "01EE10": "Call the same camera helper as the linked route, this time returning locally with byte A.",
+        "01EE14": "Read the fresh submission marker. The helper clears it outside the camera window and writes $81 before checking queue capacity.",
+        "01EE16": "Zero releases the slot. A nonzero marker does not prove that a queue append succeeded.",
+        "01EE18": "Survive until another active dispatch."
+      },
+      "count": 11
+    },
+    {
+      "at": "01EE19",
+      "role": "Release a failed rising effect.",
+      "m": 8,
+      "x": 8,
+      "notes": {
+        "01EE19": "$00:DB5C zeros words +$00, +$02 and +$0E. It skips the linked-byte clearing performed by $00:DB4B."
+      },
+      "count": 1
+    },
+    {
+      "at": "01EE1D",
+      "role": "Look up foreground material through the current scene and map.",
+      "m": 8,
+      "x": 8,
+      "notes": {
+        "01EE1D": "Use 16-bit A, X and Y for coordinates, offsets and table lookup.",
+        "01EE21": "Publish integer X in absolute scratch.",
+        "01EE27": "Subtract eighteen from the already moved integer Y with word wrap.",
+        "01EE2A": "Publish the adjusted sample Y.",
+        "01EE2D": "Preserve the slot base.",
+        "01EE31": "Set D to zero so direct-page scratch accesses address the low WRAM mirror.",
+        "01EE32": "$08:CC28 returns a byte offset in X. Its $08:CC3C lookup uses the $7E:E800 scene layout, 32 scenes per row and $200 bytes per scene. Widths remain wide.",
+        "01EE36": "Read one map word at $7E:2800 plus X.",
+        "01EE3A": "Use this word directly as a byte index, without a second doubling.",
+        "01EE3B": "Load the low word of the live material-table pointer.",
+        "01EE3E": "Place its two bytes in scratch $10 and $11.",
+        "01EE40": "The first read from $09C4 is immediately repeated.",
+        "01EE46": "Store the repeated word. Only its low byte in $12 supplies the bank of the long pointer.",
+        "01EE48": "Read a word through the 24-bit scratch pointer plus Y.",
+        "01EE4A": "Discard the high byte. Keep all eight material bits.",
+        "01EE4D": "Restore byte register widths before returning.",
+        "01EE4F": "Restore D, making further slot reads relative to the actor again."
+      },
+      "count": 23
+    }
+  ],
+  "fields": [
+    {
+      "base": "Type 1 effect direct page",
+      "offset": "+$00",
+      "size": 1,
+      "meaning": "Activity byte. The restricted loop dispatches only sign-set records.",
+      "refs": [
+        "80D010",
+        "80D035"
+      ]
+    },
+    {
+      "base": "Type 1 effect direct page",
+      "offset": "+$01",
+      "size": 1,
+      "meaning": "Even byte offset. Zero initializes, two tracks a linked record, four rises and checks water.",
+      "refs": [
+        "01EDA6",
+        "01EDB3",
+        "01EDCF",
+        "01EDD7"
+      ]
+    },
+    {
+      "base": "Type 1 effect direct page",
+      "offset": "+$05",
+      "size": 2,
+      "meaning": "Integer world X in pixels. No X motion is performed by either state.",
+      "refs": [
+        "01EE1F"
+      ]
+    },
+    {
+      "base": "Type 1 effect direct page",
+      "offset": "+$07",
+      "size": 3,
+      "meaning": "Y fraction and integer word. Motion subtracts upward velocity before reading the integer word at +$08.",
+      "refs": [
+        "01EDFD",
+        "01EE24"
+      ]
+    },
+    {
+      "base": "Type 1 effect direct page",
+      "offset": "+$0A",
+      "size": 1,
+      "meaning": "Effect ID doubled by both loops before reading the directory.",
+      "refs": [
+        "80D018",
+        "80D03F"
+      ]
+    },
+    {
+      "base": "Type 1 effect direct page",
+      "offset": "+$0B",
+      "size": 1,
+      "meaning": "Subtype. Selects a sequence verbatim and chooses linked or rising behavior by zero versus nonzero.",
+      "refs": [
+        "01EDC3",
+        "01EDC9"
+      ]
+    },
+    {
+      "base": "Type 1 effect direct page",
+      "offset": "+$0C",
+      "size": 2,
+      "meaning": "Data-bank offset of a linked base, read as a word only in state two. The referenced byte is at base plus three.",
+      "refs": [
+        "01EDE8",
+        "01EDEA"
+      ]
+    },
+    {
+      "base": "Type 1 effect direct page",
+      "offset": "+$0E",
+      "size": 1,
+      "meaning": "Camera submission marker. Controls retirement in state four only.",
+      "refs": [
+        "80D016",
+        "80D03D",
+        "01EE14"
+      ]
+    },
+    {
+      "base": "Type 1 effect direct page",
+      "offset": "+$11",
+      "size": 1,
+      "meaning": "Attribute bits 0, 2 and 5 forced on at initialization.",
+      "refs": [
+        "01EDC1"
+      ]
+    },
+    {
+      "base": "Type 1 effect direct page",
+      "offset": "+$16",
+      "size": 1,
+      "meaning": "Sequence resource selector $2B. Distinct from object ID $17.",
+      "refs": [
+        "01EDB7"
+      ]
+    },
+    {
+      "base": "Type 1 effect direct page",
+      "offset": "+$18",
+      "size": 1,
+      "meaning": "Runtime byte copied from $7F:8229.",
+      "refs": [
+        "01EDB9",
+        "01EDBD"
+      ]
+    },
+    {
+      "base": "Type 1 effect direct page",
+      "offset": "+$1C",
+      "size": 2,
+      "meaning": "Signed upward speed, positive one pixel per update for nonzero subtype.",
+      "refs": [
+        "01EDDE",
+        "01EDFD"
+      ]
+    },
+    {
+      "base": "Data-bank record selected by effect +$0C",
+      "offset": "+$03",
+      "size": 1,
+      "meaning": "Any nonzero byte keeps the linked effect running. The record type and owner remain unidentified.",
+      "refs": [
+        "01EDEA",
+        "01EDEF"
+      ]
+    },
+    {
+      "base": "Low WRAM mirror",
+      "offset": "$0000",
+      "size": 4,
+      "meaning": "Scratch words for current X and adjusted Y in pixels.",
+      "refs": [
+        "01EE21",
+        "01EE2A",
+        "01EE32"
+      ]
+    },
+    {
+      "base": "Low WRAM mirror",
+      "offset": "$09C2",
+      "size": 3,
+      "meaning": "Runtime long pointer to the material bytes. The final word read also touches $09C5, which is not a fourth address byte.",
+      "refs": [
+        "01EE3B",
+        "01EE40",
+        "01EE43"
+      ]
+    },
+    {
+      "base": "Scratch direct page $0000",
+      "offset": "+$10",
+      "size": 3,
+      "meaning": "Reused little-endian long pointer after setting D to zero.",
+      "refs": [
+        "01EE3E",
+        "01EE46",
+        "01EE48"
+      ]
+    },
+    {
+      "base": "WRAM bank $7E",
+      "offset": "$2800 + X",
+      "size": 2,
+      "meaning": "Map word read at the foreground scene offset. This is then used as a byte index into the material table.",
+      "refs": [
+        "01EE36",
+        "01EE3A"
+      ]
+    }
+  ],
+  "pointers": [
+    {
+      "at": "80F681",
+      "width": 2,
+      "bank": "80",
+      "target": "80F74A",
+      "use": "80D01C",
+      "meaning": "Ordinary call through the word at $F653 + 2*$17."
+    },
+    {
+      "at": "80F681",
+      "width": 2,
+      "bank": "80",
+      "target": "80F74A",
+      "use": "80D043",
+      "meaning": "Restricted negative-slot call through the same word."
+    },
+    {
+      "at": "80F74B",
+      "width": 3,
+      "bank": "01",
+      "target": "01EDA6",
+      "use": "80F74A",
+      "meaning": "The single bridge shared by both loops."
+    },
+    {
+      "at": "01EDAB",
+      "width": 2,
+      "bank": "01",
+      "target": "01EDB1",
+      "use": "01EDA8",
+      "meaning": "Set attributes and select a mode."
+    },
+    {
+      "at": "01EDAD",
+      "width": 2,
+      "bank": "01",
+      "target": "01EDE6",
+      "use": "01EDA8",
+      "meaning": "Read the linked state."
+    },
+    {
+      "at": "01EDAF",
+      "width": 2,
+      "bank": "01",
+      "target": "01EDFD",
+      "use": "01EDA8",
+      "meaning": "Move and probe water."
+    },
+    {
+      "at": "01EDC6",
+      "width": 3,
+      "bank": "08",
+      "target": "08C690",
+      "use": "01EDC5",
+      "meaning": "Sequence selection."
+    },
+    {
+      "at": "01EDD2",
+      "width": 3,
+      "bank": "00",
+      "target": "00D859",
+      "use": "01EDD1",
+      "meaning": "Initial linked submission."
+    },
+    {
+      "at": "01EDE3",
+      "width": 3,
+      "bank": "00",
+      "target": "00D859",
+      "use": "01EDE2",
+      "meaning": "Initial rising submission."
+    },
+    {
+      "at": "01EDF2",
+      "width": 3,
+      "bank": "00",
+      "target": "00DB5C",
+      "use": "01EDF1",
+      "meaning": "Release when the watched byte is zero."
+    },
+    {
+      "at": "01EDF6",
+      "width": 3,
+      "bank": "08",
+      "target": "08C673",
+      "use": "01EDF5",
+      "meaning": "Linked sequence update."
+    },
+    {
+      "at": "01EDFA",
+      "width": 3,
+      "bank": "00",
+      "target": "00D859",
+      "use": "01EDF9",
+      "meaning": "Linked submission."
+    },
+    {
+      "at": "01EDFE",
+      "width": 3,
+      "bank": "00",
+      "target": "00DA02",
+      "use": "01EDFD",
+      "meaning": "Subtract upward speed from Y."
+    },
+    {
+      "at": "01EE02",
+      "width": 2,
+      "bank": "01",
+      "target": "01EE1D",
+      "use": "01EE01",
+      "meaning": "Material probe with D restored on return."
+    },
+    {
+      "at": "01EE0D",
+      "width": 3,
+      "bank": "08",
+      "target": "08C673",
+      "use": "01EE0C",
+      "meaning": "Rising sequence update."
+    },
+    {
+      "at": "01EE11",
+      "width": 3,
+      "bank": "00",
+      "target": "00D859",
+      "use": "01EE10",
+      "meaning": "Submission with subsequent marker test."
+    },
+    {
+      "at": "01EE1A",
+      "width": 3,
+      "bank": "00",
+      "target": "00DB5C",
+      "use": "01EE19",
+      "meaning": "Release after a failed probe or submission check."
+    },
+    {
+      "at": "01EE33",
+      "width": 3,
+      "bank": "08",
+      "target": "08CC28",
+      "use": "01EE32",
+      "meaning": "Foreground map offset for the adjusted sample."
+    }
+  ],
+  "gaps": [
+    "No matching creator was verified. The nearby-looking ID stores at $03:D19F and $08:F563/F5A0 use allocators $00:DA7D and $00:DB1C respectively. Their pools start at $1518 and $1318, whereas this directory uses $1818. An indirect, table-driven or repurposed-slot origin remains possible.",
+    "X2WaterVaporControl names native actor $31 at $01:F177 with resource $17. Here the actor ID is $17 and the resource is $2B. The player water marker logic also samples a different position. Shared water codes alone cannot establish a host binding.",
+    "For ordinary coordinates the rising probe uses the previous integer Y minus 19 on its first moving update. The shared camera helper accepts X relative to scroll in [-32,287] and Y in [-16,239] for unwrapped positions. No live admission, lifetime, material or queue timing was measured."
+  ]
+}

@@ -1,0 +1,846 @@
+{
+  "id": "x2-pool-fa37-0c",
+  "game": "X2",
+  "title": "Crystal Snail shot $0C, active counts and the final buffer byte",
+  "summary": "X2 USA shot $0C is a dynamic request from Crystal Snail after the 600-tick boss counter has already been written. Allocation failure leaves that counter armed. Fresh positive shot status requires an ordinary visit to set bit 7. The next visit also counts as active update 1. Active updates 16 through 176 inject 11 central pairs at intervals of 16. Updates 32 through 176 first scan both halves on the same interval, ten times in total. The active routine expires on visit 181, queues release on 182 and frees the slot on 183. CrystalSnailShot uses the same turn gates. The backward moves start at source +$1BA and destination +$1BE with 220 bytes. They write byte offsets 446 down through 227. The center reset replaces byte 227. At word 223 only its low byte moves, while its high byte remains from the full copy. The shared managed Array.Copy moves all 110 words, including that high byte. The managed expansion table agrees with all 40 control words at $06:B7ED. In a byte-level calculation at constant camera Y $0100, active update 66 first differs at word 223 with $01F7 from MVP versus $00F7 from a word copy. There are 45 unequal final words over 180 updates at that anchor, with words 0 through 222 equal throughout. At $0109 the same calculation has no differences. On a fixed anchor both scans together use offset indices 2, 3, 4 respectively 20, 18, 16 times and write 492 adjustments over the lifetime. A displaced last high byte cannot be inferred from a whole-word copy.",
+  "sources": [
+    "docs/parity/native-code/x2/x2-crystal-snail.md",
+    "XSharp.Bosses.X2/CrystalSnailShot.cs",
+    "XSharp.Bosses.X2/Controllers/CrystalSnailControl.cs",
+    "XSharpShared/Engine/Players/X2/X2CrystalHunterWarpControl.cs",
+    "XSharpShared/Engine/Players/X2/X2CrystalHunterData.g.cs",
+    "XSharp.Tests/X2CrystalHunterWarpTests.cs"
+  ],
+  "gaps": [
+    "Static ROM review and arithmetic comparison only. Visits count successful shot dispatches. No assumption about live frame scheduling, display consumption of the last word or camera anchors actually reached in the boss room. The Crystal Hunter fixture cited by the managed tests covers a separate entry. Its results are not evidence of a Crystal Snail capture.",
+    "The managed warp step uses the camera anchor captured at turn 2 and starts with parity zero. The native routine rereads camera Y and toggles the existing parity bit. A constant anchor gives the same per-update values for either initial parity, with different target addresses. Neither the shot creator nor the shown cleanup clears +$39. The managed owner check can release the shot early. The native entry does not inspect an owner.",
+    "The managed expansion guard rejects a relative index outside 0 through 4. Native comparison does not saturate deltas above 4. This review follows only the bounded paths from an unchanged anchor."
+  ],
+  "blocks": [
+    {
+      "at": "80D15A",
+      "count": 16,
+      "m": 8,
+      "x": 8,
+      "role": "Ordinary shot pass.",
+      "notes": {
+        "80D15C": "Start at the first shot record.",
+        "80D15F": "Set direct page to this slot.",
+        "80D162": "Check occupation as a byte.",
+        "80D166": "Save previous coordinates and run the shot.",
+        "80D16C": "A change in the restriction byte can switch traversal during this pass.",
+        "80D171": "Stride 64 bytes.",
+        "80D174": "Stop before $1518."
+      }
+    },
+    {
+      "at": "80D17C",
+      "count": 9,
+      "m": 8,
+      "x": 8,
+      "role": "Restricted shot pass.",
+      "notes": {
+        "80D186": "Empty skips.",
+        "80D188": "An occupied positive status cannot run the shot here.",
+        "80D18A": "Negative status runs the shot without the coordinate backup.",
+        "80D18D": "Recheck the restriction byte."
+      }
+    },
+    {
+      "at": "80D18F",
+      "count": 12,
+      "m": 8,
+      "x": 8,
+      "role": "Restricted continuation.",
+      "notes": {
+        "80D191": "A positive slot with no draw flag skips.",
+        "80D193": "Otherwise only run the visibility gate.",
+        "80D19A": "Switch to the ordinary increment if $1F26 has cleared.",
+        "80D1A2": "Use the same eight-slot range."
+      }
+    },
+    {
+      "at": "80D1AA",
+      "count": 12,
+      "m": 8,
+      "x": 8,
+      "role": "Shared shot dispatch.",
+      "notes": {
+        "80D1AE": "Ordinary entry backs up X.",
+        "80D1B2": "Back up Y.",
+        "80D1B4": "Restricted entry joins here.",
+        "80D1B8": "Clear the old draw flag.",
+        "80D1BC": "Double ID in byte A.",
+        "80D1BE": "Jump via the local bank $80 word table."
+      }
+    },
+    {
+      "at": "80FAD4",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "ID $0C local bridge.",
+      "notes": {
+        "80FAD4": "Enter $01CEAE with byte A and indexes.",
+        "80FAD8": "Return to the slot sweep."
+      }
+    },
+    {
+      "at": "07BB2D",
+      "count": 11,
+      "m": 8,
+      "x": 8,
+      "role": "Crystal Snail arms a separate timer.",
+      "notes": {
+        "07BB2F": "Await the sign bit of the script status.",
+        "07BB33": "600 ordinary combat ticks.",
+        "07BB36": "Store the full word before attempting allocation.",
+        "07BB38": "Zero vertical velocity.",
+        "07BB3E": "Control command.",
+        "07BB42": "Attempt to allocate shot ID $0C once here.",
+        "07BB45": "Continue whether allocation succeeded or failed."
+      }
+    },
+    {
+      "at": "07BF57",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Request a shot.",
+      "notes": {
+        "07BF57": "Both returns use a byte accumulator and a wide slot address."
+      }
+    },
+    {
+      "at": "07BF5B",
+      "count": 6,
+      "m": 8,
+      "x": 16,
+      "role": "Commit or skip.",
+      "notes": {
+        "07BF5B": "No free header skips both writes.",
+        "07BF5D": "Claim the slot by setting status to 1.",
+        "07BF62": "Set ID $0C. No parity reset, parent pointer or coordinate copy here.",
+        "07BF65": "Normalize index width before returning."
+      }
+    },
+    {
+      "at": "00DB1C",
+      "count": 13,
+      "m": 8,
+      "x": 8,
+      "role": "Eight shot slots.",
+      "notes": {
+        "00DB1E": "Start at $1318.",
+        "00DB24": "Return success for a zero status and mode pair.",
+        "00DB28": "Advance $40 bytes.",
+        "00DB2C": "Exclusive end $1518.",
+        "00DB33": "Return nonzero on exhaustion."
+      }
+    },
+    {
+      "at": "00DAFF",
+      "count": 2,
+      "m": 16,
+      "x": 16,
+      "role": "Allocation success.",
+      "notes": {
+        "00DAFF": "Set Z and restore byte A. X remains wide."
+      }
+    },
+    {
+      "at": "07BF19",
+      "count": 23,
+      "m": 8,
+      "x": 8,
+      "role": "Independent boss timer.",
+      "notes": {
+        "07BF1C": "Check player HP bits.",
+        "07BF22": "With no HP reduce the timer to one.",
+        "07BF2A": "Already zero skips hold writes.",
+        "07BF2F": "Send a control command only at multiples of 64.",
+        "07BF34": "Command while time remains.",
+        "07BF38": "Decrement boss time separately from the shot.",
+        "07BF3C": "On expiration clear both hold bytes.",
+        "07BF43": "Also clear on even ticks.",
+        "07BF47": "Player hold.",
+        "07BF4A": "Weapon hold. The shot scheduler reads the different byte $1F26."
+      }
+    },
+    {
+      "at": "07BF4E",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "Clear holds.",
+      "notes": {
+        "07BF4E": "Clear player hold.",
+        "07BF51": "Clear weapon hold.",
+        "07BF54": "Already-zero time enters here with wide A. Both paths leave byte A."
+      }
+    },
+    {
+      "at": "07BB48",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Pending trigger.",
+      "notes": {
+        "07BB48": "Advance without starting the timer or requesting the shot."
+      }
+    },
+    {
+      "at": "01CEAE",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Shot lifecycle.",
+      "notes": {
+        "01CEAE": "Use +$01 as a byte offset without scaling.",
+        "01CEB0": "Read a word in program bank $01."
+      }
+    },
+    {
+      "at": "01CEC1",
+      "count": 6,
+      "m": 8,
+      "x": 8,
+      "role": "First visit.",
+      "notes": {
+        "01CEC3": "Set bit 7 while retaining other status bits.",
+        "01CEC5": "Clear byte +$28.",
+        "01CEC9": "Select 6. Neither loop counter is initialized yet.",
+        "01CECB": "Leave the active work for the next eligible dispatch."
+      }
+    },
+    {
+      "at": "01CECC",
+      "count": 18,
+      "m": 8,
+      "x": 8,
+      "role": "Second visit initializes active work.",
+      "notes": {
+        "01CECE": "The next ordinary visit uses mode 2.",
+        "01CED0": "Increment the shared byte once.",
+        "01CED5": "Preserve data bank across the forward copy.",
+        "01CEDC": "Block move count is A plus one.",
+        "01CEDF": "MVN operands 00 06 copy seven bytes from $06:DEFC to $00:08DF.",
+        "01CEE2": "Restore DBR after MVN selected the destination bank.",
+        "01CEE3": "Fill both 224-word buffers with the current camera Y.",
+        "01CEE9": "First pair injection on active update 16.",
+        "01CEEE": "First scan on active update 32.",
+        "01CEF4": "Load 180 and fall through. This visit is active update 1."
+      }
+    },
+    {
+      "at": "01CEF6",
+      "count": 30,
+      "m": 8,
+      "x": 8,
+      "role": "Even phase targets $7F:D000.",
+      "notes": {
+        "01CEF8": "A word load also sees the low scan counter byte. Only carry from bit zero matters.",
+        "01CEFB": "Set bit selects the other buffer.",
+        "01CF07": "Copy ten control bytes from $06:DF03 to $00:0962.",
+        "01CF13": "Forward copy 448 bytes from $7F:D200 to $7F:D000.",
+        "01CF1F": "Forward overlapping move. Source words 2 through 111 become words 0 through 109.",
+        "01CF2B": "Backward byte move from +$1BA to +$1BE, spanning destination +$1BE down through +$0E3. Word 223 receives only its low byte.",
+        "01CF2E": "Restore caller DBR.",
+        "01CF32": "Refresh center words 110 through 113 with camera Y.",
+        "01CF45": "Indirect operations use the destination, in bank $7F during the scan.",
+        "01CF47": "Join the common update."
+      }
+    },
+    {
+      "at": "01CF49",
+      "count": 25,
+      "m": 16,
+      "x": 16,
+      "role": "Odd phase targets $7F:D200.",
+      "notes": {
+        "01CF53": "Copy ten alternate control bytes from $06:DF0D to $00:0962.",
+        "01CF5F": "Forward copy from $7F:D000 to $7F:D200.",
+        "01CF6B": "Move the low half toward index zero.",
+        "01CF77": "As in the even path the 220 bytes stop one byte short of the final high byte.",
+        "01CF7A": "Restore caller DBR.",
+        "01CF7E": "Reset center indices 110 through 113, including byte +$0E3.",
+        "01CF91": "Set the active indirect base to $D200."
+      }
+    },
+    {
+      "at": "01CF93",
+      "count": 32,
+      "m": 16,
+      "x": 16,
+      "role": "Periodic scan of the lower-index half.",
+      "notes": {
+        "01CF95": "Skip both scans while the 16-bit count remains nonzero.",
+        "01CF9A": "Reload to 16 after the first 32 updates.",
+        "01CF9F": "Reference is current integer camera Y.",
+        "01CFA1": "Push $06 then $7F.",
+        "01CFA4": "Use $7F for the indirect data bank. Absolute long table reads still use $06.",
+        "01CFA5": "Start at word 111.",
+        "01CFAB": "Subtract reference from buffer value.",
+        "01CFAD": "Zero skips one word.",
+        "01CFB2": "For unsigned delta 1 to 3, use delta plus one. Otherwise DEC then INC is net zero.",
+        "01CFB6": "Double the resulting index for an offset word.",
+        "01CFB8": "Fetch a byte offset relative to the same table base.",
+        "01CFBD": "Read the next signed adjustment.",
+        "01CFC1": "A zero terminator skips one additional buffer word before resuming the scan.",
+        "01CFC6": "Write reference plus adjustment.",
+        "01CFCA": "Stop on Y underflow before increasing the table offset.",
+        "01CFCE": "Advance to the next table word."
+      }
+    },
+    {
+      "at": "01CFD0",
+      "count": 30,
+      "m": 16,
+      "x": 16,
+      "role": "Advance the first scan or start the higher-index half.",
+      "notes": {
+        "01CFD2": "Two-byte steps to offset zero inclusive.",
+        "01CFD4": "Start at word 112.",
+        "01CFDA": "Reverse the subtraction order.",
+        "01CFE1": "Use the same unsigned delta rule.",
+        "01CFE7": "Read the relative offset.",
+        "01CFEC": "Follow that offset from the same base.",
+        "01CFF0": "Zero skips one word.",
+        "01CFF2": "Negate this adjustment before adding the reference.",
+        "01CFF9": "Write reference minus adjustment.",
+        "01D000": "At byte offset 448 exit without another read.",
+        "01D004": "Continue through the run."
+      }
+    },
+    {
+      "at": "01D006",
+      "count": 19,
+      "m": 16,
+      "x": 16,
+      "role": "Finish scan and test the independent injection timer.",
+      "notes": {
+        "01D00B": "Continue until byte offset 448.",
+        "01D00D": "Restore DBR to $06 from the explicit constant.",
+        "01D00E": "This decrement also runs on a skipped scan.",
+        "01D015": "Repeat every 16 active updates.",
+        "01D01A": "Use the pre-toggle phase.",
+        "01D020": "Set word 111 in the even target to camera Y plus one.",
+        "01D026": "Set word 112 to camera Y minus one.",
+        "01D02A": "Continue to the common phase toggle."
+      }
+    },
+    {
+      "at": "01D02C",
+      "count": 6,
+      "m": 16,
+      "x": 16,
+      "role": "Odd phase injection.",
+      "notes": {
+        "01D030": "Set the same pair in the odd destination.",
+        "01D036": "Subtract one from the current camera Y overall."
+      }
+    },
+    {
+      "at": "01D03A",
+      "count": 11,
+      "m": 16,
+      "x": 16,
+      "role": "Toggle phase and expire after active update 180.",
+      "notes": {
+        "01D03E": "Invert only bit zero. Other phase bits persist.",
+        "01D042": "Decrement the eight-bit lifetime even on scan and injection visits.",
+        "01D044": "Nonzero returns without touching the shared counter.",
+        "01D048": "Queue mode 4.",
+        "01D04A": "Disable the local control byte.",
+        "01D04D": "Balance the increment at $01:CED0."
+      }
+    },
+    {
+      "at": "01D051",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "One extra occupied visit.",
+      "notes": {
+        "01D053": "Mode 4 writes mode $0C and returns."
+      }
+    },
+    {
+      "at": "01D056",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Modes 8, 10 and 12.",
+      "notes": {
+        "01D056": "Jump to generic cleanup without revisiting the normal expiration."
+      }
+    },
+    {
+      "at": "00DB67",
+      "count": 7,
+      "m": 8,
+      "x": 8,
+      "role": "Generic cleanup for this pool.",
+      "notes": {
+        "00DB69": "Free header word.",
+        "00DB6B": "Clear two substate bytes.",
+        "00DB6D": "Clear presentation word.",
+        "00DB6F": "Clear +$2C word. Phase +$39 survives."
+      }
+    },
+    {
+      "at": "01D05A",
+      "count": 11,
+      "m": 16,
+      "x": 16,
+      "role": "Initialize both working arrays.",
+      "notes": {
+        "01D05A": "Use the 16-bit integer camera Y.",
+        "01D05D": "Arrange DBR $7F followed by $06.",
+        "01D061": "Start at byte offset 446.",
+        "01D064": "Write first array.",
+        "01D067": "Write second array.",
+        "01D06C": "Descending by two includes offset zero for 224 iterations.",
+        "01D06E": "Restore DBR to the explicit bank $06."
+      }
+    }
+  ],
+  "fields": [
+    {
+      "base": "Shot $0C",
+      "offset": "+$00",
+      "size": 1,
+      "meaning": "Occupation is initially 1. Bit 7 allows the restricted pass after the first visit.",
+      "refs": [
+        "07BF5D",
+        "80D184",
+        "80D188",
+        "01CEC3",
+        "00DB69"
+      ]
+    },
+    {
+      "base": "Shot $0C",
+      "offset": "+$01",
+      "size": 1,
+      "meaning": "Even offsets 0, 6, 2, 4, 12 in normal order. Offsets 8, 10 and 12 share cleanup.",
+      "refs": [
+        "01CEAE",
+        "01CEC9",
+        "01CECE",
+        "01D048",
+        "01D053",
+        "00DB69"
+      ]
+    },
+    {
+      "base": "Shot $0C",
+      "offset": "+$0A",
+      "size": 1,
+      "meaning": "Shot pool ID $0C.",
+      "refs": [
+        "07BF62",
+        "80D1BA"
+      ]
+    },
+    {
+      "base": "Shot $0C",
+      "offset": "+$11",
+      "size": 2,
+      "meaning": "Indirect word base $D000 or $D200, used with bank $7F during the scan.",
+      "refs": [
+        "01CF45",
+        "01CF91",
+        "01CFA8",
+        "01CFC6",
+        "01CFDA",
+        "01CFF9"
+      ]
+    },
+    {
+      "base": "Shot $0C",
+      "offset": "+$14",
+      "size": 2,
+      "meaning": "Camera Y retained for the two scans.",
+      "refs": [
+        "01CF9F",
+        "01CFAB",
+        "01CFC4",
+        "01CFD7",
+        "01CFF7"
+      ]
+    },
+    {
+      "base": "Shot $0C",
+      "offset": "+$28",
+      "size": 1,
+      "meaning": "Cleared on first visit.",
+      "refs": [
+        "01CEC5"
+      ]
+    },
+    {
+      "base": "Shot $0C",
+      "offset": "+$37",
+      "size": 2,
+      "meaning": "Pair injection countdown. Initial 16 and reload 16.",
+      "refs": [
+        "01CEE9",
+        "01D00E",
+        "01D015"
+      ]
+    },
+    {
+      "base": "Shot $0C",
+      "offset": "+$39",
+      "size": 1,
+      "meaning": "Destination parity is bit zero. The surrounding word load includes part of the scan countdown, but LSR branches only on bit zero.",
+      "refs": [
+        "01CEF8",
+        "01CEFB",
+        "01D017",
+        "01D01A",
+        "01D03C",
+        "01D040"
+      ]
+    },
+    {
+      "base": "Shot $0C",
+      "offset": "+$3A",
+      "size": 2,
+      "meaning": "Scan countdown. Initial 32 and reload 16.",
+      "refs": [
+        "01CEEE",
+        "01CF93",
+        "01CF9A"
+      ]
+    },
+    {
+      "base": "Shot $0C",
+      "offset": "+$3C",
+      "size": 1,
+      "meaning": "Lifetime measured in active visits, including the fallthrough from mode 6.",
+      "refs": [
+        "01CEF4",
+        "01D042",
+        "01D044"
+      ]
+    },
+    {
+      "base": "Crystal Snail",
+      "offset": "+$0C",
+      "size": 2,
+      "meaning": "Boss slow-time count of 600 remains independent of shot allocation and lifetime.",
+      "refs": [
+        "07BB36",
+        "07BF28",
+        "07BF38"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$1F26",
+      "size": 1,
+      "meaning": "Restriction flag read by the shot scheduler. Separate from the two holds written at $07:BF47 and $07:BF4A.",
+      "refs": [
+        "80D169",
+        "80D197",
+        "07BF47",
+        "07BF4A"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$1F4F",
+      "size": 1,
+      "meaning": "Incremented once on setup. Balanced on ordinary expiration. Direct cleanup bypasses that decrement.",
+      "refs": [
+        "01CED0",
+        "01D04D",
+        "01D056"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$08DF",
+      "size": 7,
+      "meaning": "Control block copied from $06:DEFC. Expiration clears only the first byte locally.",
+      "refs": [
+        "01CED9",
+        "01CEDF",
+        "01D04A"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$0962",
+      "size": 10,
+      "meaning": "Alternating ten-byte transfer target from $06:DF03 or $06:DF0D.",
+      "refs": [
+        "01CF01",
+        "01CF07",
+        "01CF4D",
+        "01CF53"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$1E60",
+      "size": 2,
+      "meaning": "Camera Y. Read afresh at initialization, every center fill, each scan and each pair injection.",
+      "refs": [
+        "01D05A",
+        "01CF2F",
+        "01CF7B",
+        "01CF9C",
+        "01D01C",
+        "01D02C"
+      ]
+    },
+    {
+      "base": "Bank $7F",
+      "offset": "$D000",
+      "size": 448,
+      "meaning": "First array of 224 words. Even parity builds here, odd parity starts by copying this array.",
+      "refs": [
+        "01D064",
+        "01CF13",
+        "01CF1F",
+        "01CF2B",
+        "01CF5F"
+      ]
+    },
+    {
+      "base": "Bank $7F",
+      "offset": "$D200",
+      "size": 448,
+      "meaning": "Second array of 224 words. Odd parity builds here, even parity starts by copying this array.",
+      "refs": [
+        "01D067",
+        "01CF13",
+        "01CF5F",
+        "01CF6B",
+        "01CF77"
+      ]
+    },
+    {
+      "base": "Bank $06",
+      "offset": "$B7ED",
+      "size": 10,
+      "meaning": "Five 16-bit relative byte offsets $000A, $000A, $0012, $0020, $0036. Fixed-camera positive differences 1, 2 and 3 index entries 2, 3 and 4. Those runs contain 6, 10 and 12 words before their zero terminators.",
+      "refs": [
+        "01CFB8",
+        "01CFBD",
+        "01CFE7",
+        "01CFEC"
+      ]
+    }
+  ],
+  "pointers": [
+    {
+      "at": "80D167",
+      "use": "80D166",
+      "target": "80D1AA",
+      "width": 2,
+      "meaning": "Save previous coordinates and run the shot.",
+      "bank": "80"
+    },
+    {
+      "at": "80D18B",
+      "use": "80D18A",
+      "target": "80D1B4",
+      "width": 2,
+      "meaning": "Negative status runs the shot without the coordinate backup.",
+      "bank": "80"
+    },
+    {
+      "at": "80D194",
+      "use": "80D193",
+      "target": "00D859",
+      "width": 3,
+      "meaning": "Otherwise only run the visibility gate."
+    },
+    {
+      "at": "80FA4F",
+      "use": "80D1BE",
+      "target": "80FAD4",
+      "width": 2,
+      "meaning": "ID $0C in the $FA37 program-bank table at twice its byte ID.",
+      "bank": "80"
+    },
+    {
+      "at": "80FAD5",
+      "use": "80FAD4",
+      "target": "01CEAE",
+      "width": 3,
+      "meaning": "Enter $01CEAE with byte A and indexes."
+    },
+    {
+      "at": "07BB3F",
+      "use": "07BB3E",
+      "target": "008549",
+      "width": 3,
+      "meaning": "Control command."
+    },
+    {
+      "at": "07BB43",
+      "use": "07BB42",
+      "target": "07BF57",
+      "width": 2,
+      "meaning": "Attempt to allocate shot ID $0C once here.",
+      "bank": "07"
+    },
+    {
+      "at": "07BB46",
+      "use": "07BB45",
+      "target": "07BE9B",
+      "width": 2,
+      "meaning": "Continue whether allocation succeeded or failed.",
+      "bank": "07"
+    },
+    {
+      "at": "07BF58",
+      "use": "07BF57",
+      "target": "00DB1C",
+      "width": 3,
+      "meaning": "Both returns use a byte accumulator and a wide slot address."
+    },
+    {
+      "at": "07BF35",
+      "use": "07BF34",
+      "target": "008549",
+      "width": 3,
+      "meaning": "Command while time remains."
+    },
+    {
+      "at": "07BB49",
+      "use": "07BB48",
+      "target": "08C673",
+      "width": 3,
+      "meaning": "Advance without starting the timer or requesting the shot."
+    },
+    {
+      "at": "01CEB3",
+      "use": "01CEB0",
+      "target": "01CEC1",
+      "width": 2,
+      "meaning": "Offset $00. Set status bit 7 and return.",
+      "bank": "01"
+    },
+    {
+      "at": "01CEB5",
+      "use": "01CEB0",
+      "target": "01CEF6",
+      "width": 2,
+      "meaning": "Offset $02. One active update.",
+      "bank": "01"
+    },
+    {
+      "at": "01CEB7",
+      "use": "01CEB0",
+      "target": "01D051",
+      "width": 2,
+      "meaning": "Offset $04. Set delayed cleanup mode.",
+      "bank": "01"
+    },
+    {
+      "at": "01CEB9",
+      "use": "01CEB0",
+      "target": "01CECC",
+      "width": 2,
+      "meaning": "Offset $06. Initialize both working buffers and start.",
+      "bank": "01"
+    },
+    {
+      "at": "01CEBB",
+      "use": "01CEB0",
+      "target": "01D056",
+      "width": 2,
+      "meaning": "Offset $08. Shared cleanup.",
+      "bank": "01"
+    },
+    {
+      "at": "01CEBD",
+      "use": "01CEB0",
+      "target": "01D056",
+      "width": 2,
+      "meaning": "Offset $0A. Shared cleanup.",
+      "bank": "01"
+    },
+    {
+      "at": "01CEBF",
+      "use": "01CEB0",
+      "target": "01D056",
+      "width": 2,
+      "meaning": "Offset $0C. Shared cleanup.",
+      "bank": "01"
+    },
+    {
+      "at": "01CEE4",
+      "use": "01CEE3",
+      "target": "01D05A",
+      "width": 2,
+      "meaning": "Fill both 224-word buffers with the current camera Y.",
+      "bank": "01"
+    },
+    {
+      "at": "01D057",
+      "use": "01D056",
+      "target": "00DB67",
+      "width": 3,
+      "meaning": "Jump to generic cleanup without revisiting the normal expiration."
+    },
+    {
+      "at": "01CED7",
+      "use": "01CED6",
+      "target": "06DEFC",
+      "width": 2,
+      "meaning": "Seven-byte transfer source, bank supplied by MVN.",
+      "bank": "06"
+    },
+    {
+      "at": "01CEFF",
+      "use": "01CEFE",
+      "target": "06DF03",
+      "width": 2,
+      "meaning": "Even-phase control transfer source.",
+      "bank": "06"
+    },
+    {
+      "at": "01CF4B",
+      "use": "01CF4A",
+      "target": "06DF0D",
+      "width": 2,
+      "meaning": "Odd-phase control transfer source.",
+      "bank": "06"
+    },
+    {
+      "at": "01CFB9",
+      "use": "01CFB8",
+      "target": "06B7ED",
+      "width": 3,
+      "meaning": "First half, read relative offset."
+    },
+    {
+      "at": "01CFBE",
+      "use": "01CFBD",
+      "target": "06B7ED",
+      "width": 3,
+      "meaning": "First half, read run word."
+    },
+    {
+      "at": "01CFE8",
+      "use": "01CFE7",
+      "target": "06B7ED",
+      "width": 3,
+      "meaning": "Second half, read relative offset."
+    },
+    {
+      "at": "01CFED",
+      "use": "01CFEC",
+      "target": "06B7ED",
+      "width": 3,
+      "meaning": "Second half, read run word."
+    }
+  ]
+}

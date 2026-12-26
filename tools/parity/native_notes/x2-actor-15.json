@@ -1,0 +1,2647 @@
+{
+  "id": "x2-actor-15",
+  "game": "X2",
+  "title": "Pararoid S-38 chassis components, delayed poses and staged detachment",
+  "summary": "Type 3 ID $15 has no direct row in the decoded stages. Stage 1 rows 62 and 118 place ID $12, which creates $14 chassis that allocate seven $15 variants alongside two other $14 parts. Each $15 variant uses the chassis address at +$33. Five variants read one or two records behind a four-entry position history. Two copy the live position. The chassis orders detach requests, while individual children control their own emission, fall or retirement.",
+  "sources": [
+    "docs/parity/native-code/x2/x2-actor-pararoid-s38.md",
+    "docs/parity/native-code/x2/x2-proximity.md",
+    "docs/parity/native-code/x2/x2-service-00da22.md",
+    "docs/parity/native-code/x2/x2-service-00d98d.md",
+    "docs/parity/native-code/x2/x2-service-08c690.md",
+    "docs/parity/native-code/x2/x2-service-00d834.md",
+    "docs/enemies/native/review/X2-PararoidS38.md",
+    "docs/enemies/native/pararoid-s38-source.json",
+    "XSharp.Enemies.X2/Enemies/Functional/PararoidS38Components.cs",
+    "XSharp.Enemies.X2/Enemies/Functional/PararoidS38ComponentMotion.cs",
+    "XSharp.Enemies.X2/Enemies/Functional/PararoidS38Limb.cs",
+    "XSharp.Enemies.X2/Enemies/Functional/PararoidS38Debris.cs",
+    "XSharp.Enemies.X2/Enemies/Functional/PararoidS38Junk.cs",
+    "XSharp.Tests/PararoidS38ComponentTests.cs",
+    "XSharp.Tests/PararoidS38DebrisTests.cs"
+  ],
+  "gaps": [
+    "PararoidS38Components and ComponentMotion agree on the history offsets and separate the $14/04 part from $15/04. Native release requests can fail and phased detachment continues even on refusal. The managed cleanup paths alone do not establish matching slot order, stale references or exact timing.",
+    "The two possible $08:D752 calls for $06 and $08 establish call ordering only. Actual damage, collision arbitration and the timing of owner writes relative to each child require dynamic evidence.",
+    "Descriptor and emission tables assume the normal DB $06 context. Global history and cached addresses are shared. Simultaneous chassis, full-pool retry behavior and reuse of skipped cache entries were not exercised.",
+    "The reviewed span ends at the shared display return. Independent type 1 controllers, remaining chassis phases and other possible producers are outside this trace. Static analysis does not establish runtime parity."
+  ],
+  "blocks": [
+    {
+      "at": "80D221",
+      "count": 4,
+      "role": "Bank $80 Type 3 component $15 dispatch",
+      "notes": {
+        "80D221": "Read the live slot ID from direct page, double into X and index the program-bank word table.",
+        "80D225": "ID $15 uses the word at $80FBB8."
+      },
+      "m": 8,
+      "x": 8
+    },
+    {
+      "at": "80FCC7",
+      "count": 2,
+      "role": "Type 3 component $15 long-call bridge",
+      "notes": {
+        "80FCC7": "Call the original controller, retaining the current direct page.",
+        "80FCCB": "The controller uses RTL and this bridge returns locally."
+      },
+      "m": 8,
+      "x": 8
+    },
+    {
+      "at": "80FCB8",
+      "count": 2,
+      "role": "Pararoid S-38 $12 long-call bridge",
+      "notes": {
+        "80FCB8": "Call the original controller, retaining the current direct page.",
+        "80FCBC": "The controller uses RTL and this bridge returns locally."
+      },
+      "m": 8,
+      "x": 8
+    },
+    {
+      "at": "80FCC2",
+      "count": 2,
+      "role": "Chassis $14 long-call bridge",
+      "notes": {
+        "80FCC2": "Call the original controller, retaining the current direct page.",
+        "80FCC6": "The controller uses RTL and this bridge returns locally."
+      },
+      "m": 8,
+      "x": 8
+    },
+    {
+      "at": "80D1C1",
+      "count": 16,
+      "role": "Type 3 actor passes",
+      "notes": {
+        "80D1C9": "Select a live slot in ascending address order with byte widths.",
+        "80D1D3": "Switch progression if $1F27 becomes nonzero.",
+        "80D1DB": "End after fifteen $40-byte records."
+      },
+      "m": 8,
+      "x": 8
+    },
+    {
+      "at": "80D1E3",
+      "count": 9,
+      "role": "Type 3 actor passes",
+      "notes": {
+        "80D1EF": "During the alternate pass only a negative active byte executes the controller.",
+        "80D1F1": "This path joins after the position snapshot."
+      },
+      "m": 8,
+      "x": 8
+    },
+    {
+      "at": "80D1F6",
+      "count": 12,
+      "role": "Type 3 actor passes",
+      "notes": {
+        "80D1F8": "Positive statuses require a prior visibility marker to run $00D834.",
+        "80D201": "Test the pass flag again before incrementing."
+      },
+      "m": 8,
+      "x": 8
+    },
+    {
+      "at": "80D211",
+      "count": 8,
+      "role": "Actor preamble",
+      "notes": {
+        "80D215": "Save integer X and Y before the controller.",
+        "80D21F": "Clear the high bit of +$0E before dispatch with M8/X8."
+      },
+      "m": 8,
+      "x": 8
+    },
+    {
+      "at": "80DAE5",
+      "count": 13,
+      "role": "Type 3 first free slot scan",
+      "notes": {
+        "80DAE7": "Scan fifteen $40-byte slots from $0D18.",
+        "80DAED": "A zero leading word gives success in X16.",
+        "80DAF5": "Stop before $10D8.",
+        "80DAFC": "M8, X16 and Z clear indicate failure."
+      },
+      "m": 8,
+      "x": 16
+    },
+    {
+      "at": "80DAFF",
+      "count": 2,
+      "role": "Type 3 first free slot scan",
+      "notes": {
+        "80DAFF": "Set Z and narrow A on success."
+      },
+      "m": 8,
+      "x": 16
+    },
+    {
+      "at": "01C374",
+      "count": 14,
+      "role": "Parent creates $14/00",
+      "notes": {
+        "01C378": "Retry immediately if full.",
+        "01C37F": "Type 3 ID $14 and zero subtype.",
+        "01C385": "Remember the chassis slot in the parent.",
+        "01C38A": "Save parent direct page into chassis +$33."
+      },
+      "m": 8,
+      "x": 16
+    },
+    {
+      "at": "01C638",
+      "count": 21,
+      "role": "Parent creates $14/02",
+      "notes": {
+        "01C63A": "Wait for the 16-bit countdown to reach zero.",
+        "01C646": "A full pool repeats the call in the current update.",
+        "01C652": "Alternate chassis subtype $02.",
+        "01C655": "Update parent link.",
+        "01C65A": "Install reciprocal parent link."
+      },
+      "m": 8,
+      "x": 8
+    },
+    {
+      "at": "048332",
+      "count": 3,
+      "role": "Chassis subtype selection",
+      "notes": {
+        "048334": "The two parent-supplied subtypes share the same lifecycle dispatcher."
+      },
+      "m": 8,
+      "x": 8
+    },
+    {
+      "at": "048340",
+      "count": 2,
+      "role": "Chassis lifecycle",
+      "notes": {
+        "048342": "Index by unscaled +$01."
+      },
+      "m": 8,
+      "x": 8
+    },
+    {
+      "at": "04834B",
+      "count": 52,
+      "role": "Chassis seeds history before allocating components",
+      "notes": {
+        "04835B": "Enable checks gated by the owner byte.",
+        "04835F": "Current and previous pose start equal at $02.",
+        "04836C": "Read the $12 owner through its direct-page address.",
+        "048386": "Nonzero subtype keeps the copied owner origin.",
+        "04838C": "Subtype $00 adds 46 horizontally and 92 vertically.",
+        "04839E": "Clear facing bit $40 on this path.",
+        "0483A4": "Fill all four X words at stride four.",
+        "0483B6": "Interleaved Y words complete the history.",
+        "0483CA": "Reset the byte cursor."
+      },
+      "m": 8,
+      "x": 8
+    },
+    {
+      "at": "0483CE",
+      "count": 13,
+      "role": "Chassis creation order, ID $15 subtype $00",
+      "notes": {
+        "0483D2": "Skip this allocation on failure.",
+        "0483D4": "Activate the returned slot.",
+        "0483DE": "Subtype is already a byte offset.",
+        "0483E4": "Store the current chassis direct page as owner.",
+        "0483E8": "Cache the child address in $7FCDA1."
+      },
+      "m": 8,
+      "x": 16
+    },
+    {
+      "at": "0483EE",
+      "count": 13,
+      "role": "Chassis creation order, ID $15 subtype $02",
+      "notes": {
+        "0483F2": "Skip this allocation on failure.",
+        "0483F4": "Activate the returned slot.",
+        "0483FE": "Subtype is already a byte offset.",
+        "048404": "Store the current chassis direct page as owner.",
+        "048408": "Cache the child address in $7FCDA5."
+      },
+      "m": 8,
+      "x": 16
+    },
+    {
+      "at": "04840E",
+      "count": 13,
+      "role": "Chassis creation order, ID $15 subtype $06",
+      "notes": {
+        "048412": "Skip this allocation on failure.",
+        "048414": "Activate the returned slot.",
+        "04841E": "Subtype is already a byte offset.",
+        "048424": "Store the current chassis direct page as owner.",
+        "048428": "Cache the child address in $7FCDA7."
+      },
+      "m": 8,
+      "x": 16
+    },
+    {
+      "at": "04842E",
+      "count": 13,
+      "role": "Chassis creation order, ID $14 subtype $04",
+      "notes": {
+        "048432": "Repeat this allocation immediately on failure.",
+        "048434": "Activate the returned slot.",
+        "04843E": "Subtype is already a byte offset.",
+        "048444": "Store the current chassis direct page as owner.",
+        "048448": "Cache the child address in $7FCDA3."
+      },
+      "m": 8,
+      "x": 16
+    },
+    {
+      "at": "04844E",
+      "count": 13,
+      "role": "Chassis creation order, ID $15 subtype $04",
+      "notes": {
+        "048452": "Skip this allocation on failure.",
+        "048454": "Activate the returned slot.",
+        "04845E": "Subtype is already a byte offset.",
+        "048464": "Store the current chassis direct page as owner.",
+        "048468": "Cache the child address in $7FCDAB."
+      },
+      "m": 8,
+      "x": 16
+    },
+    {
+      "at": "04846E",
+      "count": 13,
+      "role": "Chassis creation order, ID $15 subtype $08",
+      "notes": {
+        "048472": "Skip this allocation on failure.",
+        "048474": "Activate the returned slot.",
+        "04847E": "Subtype is already a byte offset.",
+        "048484": "Store the current chassis direct page as owner.",
+        "048488": "Cache the child address in $7FCDA9."
+      },
+      "m": 8,
+      "x": 16
+    },
+    {
+      "at": "04848E",
+      "count": 13,
+      "role": "Chassis creation order, ID $15 subtype $0A",
+      "notes": {
+        "048492": "Repeat this allocation immediately on failure.",
+        "048494": "Activate the returned slot.",
+        "04849E": "Subtype is already a byte offset.",
+        "0484A4": "Store the current chassis direct page as owner.",
+        "0484A8": "Cache the child address in $7FCDAD."
+      },
+      "m": 8,
+      "x": 16
+    },
+    {
+      "at": "0484AE",
+      "count": 11,
+      "role": "Chassis creation order, ID $14 subtype $06",
+      "notes": {
+        "0484B2": "Skip this allocation on failure.",
+        "0484B4": "Activate the returned slot.",
+        "0484BE": "Subtype is already a byte offset.",
+        "0484C4": "Store the current chassis direct page as owner."
+      },
+      "m": 8,
+      "x": 16
+    },
+    {
+      "at": "0484C9",
+      "count": 11,
+      "role": "Chassis creation order, ID $15 subtype $0C",
+      "notes": {
+        "0484CD": "Skip this allocation on failure.",
+        "0484CF": "Activate the returned slot.",
+        "0484D9": "Subtype is already a byte offset.",
+        "0484DF": "Store the current chassis direct page as owner."
+      },
+      "m": 8,
+      "x": 16
+    },
+    {
+      "at": "0484E4",
+      "count": 18,
+      "role": "Chassis publishes one history entry after updating",
+      "notes": {
+        "0484E4": "Restore narrow indexes, clear both actions and enter the active path.",
+        "0484EC": "Dispatch current chassis action.",
+        "0484F6": "Advance by four modulo sixteen.",
+        "048501": "Write X and Y to the new record."
+      },
+      "m": 8,
+      "x": 16
+    },
+    {
+      "at": "048854",
+      "count": 9,
+      "role": "Request detachment of subtype $00",
+      "notes": {
+        "04885E": "Refuse a free cached slot.",
+        "048863": "Write +$01 = $04 and +$02 = $00 together."
+      },
+      "m": 8,
+      "x": 8
+    },
+    {
+      "at": "048869",
+      "count": 3,
+      "role": "Request detachment of subtype $00",
+      "notes": {
+        "04886B": "Carry clear reports refusal."
+      },
+      "m": 8,
+      "x": 8
+    },
+    {
+      "at": "04886D",
+      "count": 23,
+      "role": "Request detachment of $02 and $04",
+      "notes": {
+        "04887D": "An ID other than $15 at CDA7 bypasses both occupancy tests.",
+        "048882": "Refuse while the $15 slot at CDA7 is active.",
+        "04888C": "Also refuse a free CDA5 on this path.",
+        "048896": "Switch CDA5 to lifecycle $04, action zero.",
+        "0488A1": "Switch CDAB without a separate occupancy test."
+      },
+      "m": 8,
+      "x": 8
+    },
+    {
+      "at": "0488A7",
+      "count": 3,
+      "role": "Request detachment of $02 and $04",
+      "notes": {
+        "0488A9": "Return carry clear."
+      },
+      "m": 8,
+      "x": 8
+    },
+    {
+      "at": "0488AB",
+      "count": 13,
+      "role": "Request detachment of $06 and $08",
+      "notes": {
+        "0488B5": "Refuse when CDA7 has a zero leading word.",
+        "0488BA": "Set CDA7 to detach and reset its action.",
+        "0488C5": "Write CDA9 without a separate occupancy test."
+      },
+      "m": 8,
+      "x": 8
+    },
+    {
+      "at": "0488CB",
+      "count": 3,
+      "role": "Request detachment of $06 and $08",
+      "notes": {
+        "0488CD": "Return carry clear."
+      },
+      "m": 8,
+      "x": 8
+    },
+    {
+      "at": "04895C",
+      "count": 2,
+      "role": "Chassis teardown",
+      "notes": {
+        "04895E": "Use +$02 as an even offset."
+      },
+      "m": 8,
+      "x": 8
+    },
+    {
+      "at": "048969",
+      "count": 14,
+      "role": "Timed detach requests",
+      "notes": {
+        "04896B": "Request $06 and $08. The caller does not branch on carry.",
+        "048976": "Decrement $3C on the entry call itself.",
+        "04897A": "After 59 additional decrements request $02 and $04.",
+        "04897F": "Start a separate 30-update wait."
+      },
+      "m": 8,
+      "x": 8
+    },
+    {
+      "at": "048986",
+      "count": 7,
+      "role": "Timed detach requests",
+      "notes": {
+        "04898A": "Request subtype zero and advance even on refusal.",
+        "048991": "Enter phase $06 with subaction zero."
+      },
+      "m": 8,
+      "x": 8
+    },
+    {
+      "at": "048B42",
+      "count": 6,
+      "role": "Chassis pose change",
+      "notes": {
+        "048B45": "Save the previous pose before installing A.",
+        "048B47": "The children compare these two bytes."
+      },
+      "m": 8,
+      "x": 8
+    },
+    {
+      "at": "048B4B",
+      "count": 3,
+      "role": "Component subtype selection",
+      "notes": {
+        "048B4B": "Chassis writes even values $00 through $0C. No local bounds check.",
+        "048B4D": "Indexed JSR consumes a bank $04 word.",
+        "048B50": "Return across banks to the RTS bridge."
+      },
+      "m": 8,
+      "x": 8
+    },
+    {
+      "at": "048B5F",
+      "count": 2,
+      "role": "Subtype $00 lifecycle",
+      "notes": {
+        "048B61": "Select initialize, active or retirement by +$01."
+      },
+      "m": 8,
+      "x": 8
+    },
+    {
+      "at": "048B64",
+      "count": 2,
+      "role": "Subtype $00 common tail",
+      "notes": {
+        "048B64": "Run the common visibility gate after lifecycle handling, including retirement."
+      },
+      "m": 8,
+      "x": 8
+    },
+    {
+      "at": "048B6F",
+      "count": 15,
+      "role": "Subtype $00 initialization",
+      "notes": {
+        "048B6F": "Initialize the actor through $00DA22 and continue into its active code.",
+        "048B78": "Store the bank $06 contact descriptor word.",
+        "048B7E": "Initialize +$27 to $FF, +$26 to two and +$28 to zero.",
+        "048B86": "Clear the display gate.",
+        "048B8E": "Select the initial sequence."
+      },
+      "m": 8,
+      "x": 8
+    },
+    {
+      "at": "048B92",
+      "count": 25,
+      "role": "Subtype $00 active history follower",
+      "notes": {
+        "048B97": "Subtract four bytes from the history cursor, wrapping modulo sixteen.",
+        "048BA2": "Copy the selected integer X.",
+        "048BA8": "Copy integer Y from the same record.",
+        "048BB5": "Copy owner flags with bit zero forced on.",
+        "048BC8": "Use the local action byte as a word-table offset.",
+        "048BCB": "Advance the sequence after action processing.",
+        "048BBC": "A nonzero owner +$39 skips contact checks here.",
+        "048BC2": "This variant also runs the second interaction helper."
+      },
+      "m": 8,
+      "x": 8
+    },
+    {
+      "at": "048CC8",
+      "count": 2,
+      "role": "Subtype $02 lifecycle",
+      "notes": {
+        "048CCA": "Select initialize, active or retirement by +$01."
+      },
+      "m": 8,
+      "x": 8
+    },
+    {
+      "at": "048CCD",
+      "count": 2,
+      "role": "Subtype $02 common tail",
+      "notes": {
+        "048CCD": "Run the common visibility gate after lifecycle handling, including retirement."
+      },
+      "m": 8,
+      "x": 8
+    },
+    {
+      "at": "048CD8",
+      "count": 6,
+      "role": "Subtype $02 initialization",
+      "notes": {
+        "048CD8": "Initialize the actor through $00DA22 and continue into its active code.",
+        "048CE4": "Select the initial sequence."
+      },
+      "m": 8,
+      "x": 8
+    },
+    {
+      "at": "048CE8",
+      "count": 21,
+      "role": "Subtype $02 active history follower",
+      "notes": {
+        "048CED": "Subtract four bytes from the history cursor, wrapping modulo sixteen.",
+        "048CF8": "Copy the selected integer X.",
+        "048CFE": "Copy integer Y from the same record.",
+        "048D0B": "Copy owner flags with bit zero forced on.",
+        "048D11": "Use the local action byte as a word-table offset.",
+        "048D14": "Advance the sequence after action processing."
+      },
+      "m": 8,
+      "x": 8
+    },
+    {
+      "at": "048D5D",
+      "count": 2,
+      "role": "Subtype $04 lifecycle",
+      "notes": {
+        "048D5F": "Select initialize, active or retirement by +$01."
+      },
+      "m": 8,
+      "x": 8
+    },
+    {
+      "at": "048D62",
+      "count": 2,
+      "role": "Subtype $04 common tail",
+      "notes": {
+        "048D62": "Run the common visibility gate after lifecycle handling, including retirement."
+      },
+      "m": 8,
+      "x": 8
+    },
+    {
+      "at": "048D6D",
+      "count": 6,
+      "role": "Subtype $04 initialization",
+      "notes": {
+        "048D6D": "Initialize the actor through $00DA22 and continue into its active code.",
+        "048D79": "Select the initial sequence."
+      },
+      "m": 8,
+      "x": 8
+    },
+    {
+      "at": "048D7D",
+      "count": 21,
+      "role": "Subtype $04 active history follower",
+      "notes": {
+        "048D82": "Subtract four bytes from the history cursor, wrapping modulo sixteen.",
+        "048D8D": "Copy the selected integer X.",
+        "048D93": "Copy integer Y from the same record.",
+        "048DA0": "Copy owner flags with bit zero forced on.",
+        "048DA6": "Use the local action byte as a word-table offset.",
+        "048DA9": "Advance the sequence after action processing."
+      },
+      "m": 8,
+      "x": 8
+    },
+    {
+      "at": "048DF2",
+      "count": 2,
+      "role": "Subtype $06 lifecycle",
+      "notes": {
+        "048DF4": "Select initialize, active or retirement by +$01."
+      },
+      "m": 8,
+      "x": 8
+    },
+    {
+      "at": "048DF7",
+      "count": 8,
+      "role": "Subtype $06 common tail",
+      "notes": {
+        "048E06": "Run the common visibility gate after lifecycle handling, including retirement.",
+        "048DFB": "Read the owner gate again after the lifecycle call.",
+        "048E02": "Second possible contact call on active updates. Damage depends on helper state."
+      },
+      "m": 8,
+      "x": 8
+    },
+    {
+      "at": "048E11",
+      "count": 15,
+      "role": "Subtype $06 initialization",
+      "notes": {
+        "048E11": "Initialize the actor through $00DA22 and continue into its active code.",
+        "048E1A": "Store the bank $06 contact descriptor word.",
+        "048E20": "Initialize +$27 to $FF, +$26 to two and +$28 to zero.",
+        "048E28": "Clear the display gate.",
+        "048E30": "Select the initial sequence."
+      },
+      "m": 8,
+      "x": 8
+    },
+    {
+      "at": "048E34",
+      "count": 24,
+      "role": "Subtype $06 active history follower",
+      "notes": {
+        "048E39": "Subtract eight bytes from the history cursor, wrapping modulo sixteen.",
+        "048E44": "Copy the selected integer X.",
+        "048E4A": "Copy integer Y from the same record.",
+        "048E57": "Copy owner flags with bit zero forced on.",
+        "048E66": "Use the local action byte as a word-table offset.",
+        "048E69": "Advance the sequence after action processing.",
+        "048E5E": "A nonzero owner +$39 skips contact checks here."
+      },
+      "m": 8,
+      "x": 8
+    },
+    {
+      "at": "048EB2",
+      "count": 2,
+      "role": "Subtype $08 lifecycle",
+      "notes": {
+        "048EB4": "Select initialize, active or retirement by +$01."
+      },
+      "m": 8,
+      "x": 8
+    },
+    {
+      "at": "048EB7",
+      "count": 8,
+      "role": "Subtype $08 common tail",
+      "notes": {
+        "048EC6": "Run the common visibility gate after lifecycle handling, including retirement.",
+        "048EBB": "Read the owner gate again after the lifecycle call.",
+        "048EC2": "Second possible contact call on active updates. Damage depends on helper state."
+      },
+      "m": 8,
+      "x": 8
+    },
+    {
+      "at": "048ED1",
+      "count": 15,
+      "role": "Subtype $08 initialization",
+      "notes": {
+        "048ED1": "Initialize the actor through $00DA22 and continue into its active code.",
+        "048EDA": "Store the bank $06 contact descriptor word.",
+        "048EE0": "Initialize +$27 to $FF, +$26 to two and +$28 to zero.",
+        "048EE8": "Clear the display gate.",
+        "048EF0": "Select the initial sequence."
+      },
+      "m": 8,
+      "x": 8
+    },
+    {
+      "at": "048EF4",
+      "count": 24,
+      "role": "Subtype $08 active history follower",
+      "notes": {
+        "048EF9": "Subtract eight bytes from the history cursor, wrapping modulo sixteen.",
+        "048F04": "Copy the selected integer X.",
+        "048F0A": "Copy integer Y from the same record.",
+        "048F17": "Copy owner flags with bit zero forced on.",
+        "048F26": "Use the local action byte as a word-table offset.",
+        "048F29": "Advance the sequence after action processing.",
+        "048F1E": "A nonzero owner +$39 skips contact checks here."
+      },
+      "m": 8,
+      "x": 8
+    },
+    {
+      "at": "048FA0",
+      "count": 2,
+      "role": "Subtype $0A lifecycle",
+      "notes": {
+        "048FA2": "Select initialize, active or retirement by +$01."
+      },
+      "m": 8,
+      "x": 8
+    },
+    {
+      "at": "048FA5",
+      "count": 2,
+      "role": "Subtype $0A common tail",
+      "notes": {
+        "048FA5": "Run the common visibility gate after lifecycle handling, including retirement."
+      },
+      "m": 8,
+      "x": 8
+    },
+    {
+      "at": "048FB0",
+      "count": 15,
+      "role": "Subtype $0A initialization",
+      "notes": {
+        "048FB0": "Initialize the actor through $00DA22 and continue into its active code.",
+        "048FB9": "Store the bank $06 contact descriptor word.",
+        "048FBF": "Initialize +$27 to $FF, +$26 to two and +$28 to zero.",
+        "048FC7": "Clear the display gate.",
+        "048FCF": "Select the initial sequence."
+      },
+      "m": 8,
+      "x": 8
+    },
+    {
+      "at": "048C59",
+      "count": 2,
+      "role": "Subtype $0C lifecycle",
+      "notes": {
+        "048C5B": "Select initialize, active or retirement by +$01."
+      },
+      "m": 8,
+      "x": 8
+    },
+    {
+      "at": "048C5E",
+      "count": 2,
+      "role": "Subtype $0C common tail",
+      "notes": {
+        "048C5E": "The waiting path leaves X16 here. Other paths can return X8. This tail has no width-sensitive operand."
+      },
+      "m": 8,
+      "x": 16
+    },
+    {
+      "at": "048C69",
+      "count": 6,
+      "role": "Subtype $0C initialization",
+      "notes": {
+        "048C69": "Initialize the actor through $00DA22 and continue into its active code.",
+        "048C77": "Start owner polling at action zero."
+      },
+      "m": 8,
+      "x": 8
+    },
+    {
+      "at": "048BD6",
+      "count": 11,
+      "role": "Subtype $00 waits, emits and enters pose following",
+      "notes": {
+        "048BDD": "Wait for nonzero chassis +$0E.",
+        "048BE3": "Initialize the emission index and first countdown of one."
+      },
+      "m": 8,
+      "x": 8
+    },
+    {
+      "at": "048BEC",
+      "count": 16,
+      "role": "Subtype $00 waits, emits and enters pose following",
+      "notes": {
+        "048BF3": "Test owner lifecycle $02 and action $06 as one word.",
+        "048BFC": "Queue pose mode and reset its separate index.",
+        "048C07": "On even global ticks also run both emitters, including a transition tick.",
+        "048C0C": "Timed type 1 ID $2B attempt follows the independent ID $16 attempt."
+      },
+      "m": 8,
+      "x": 8
+    },
+    {
+      "at": "048C10",
+      "count": 2,
+      "role": "Subtype $00 waits, emits and enters pose following",
+      "notes": {
+        "048C12": "Pose mode uses +$03 because +$02 is the outer action."
+      },
+      "m": 8,
+      "x": 8
+    },
+    {
+      "at": "048C79",
+      "count": 13,
+      "role": "Subtype $0C copies current chassis position",
+      "notes": {
+        "048C80": "Copy integer X and Y without history delay.",
+        "048C8E": "Use chassis flags with bit zero set.",
+        "048C94": "Dispatch +$02."
+      },
+      "m": 8,
+      "x": 8
+    },
+    {
+      "at": "048C9D",
+      "count": 12,
+      "role": "Wait for owner visibility",
+      "notes": {
+        "048CA4": "Nonzero chassis +$0E advances the action.",
+        "048CAD": "Independently test owner activity. A zero byte schedules retirement.",
+        "048CB3": "REP leaves X16 on this return."
+      },
+      "m": 8,
+      "x": 8
+    },
+    {
+      "at": "048CB6",
+      "count": 6,
+      "role": "Advance until the sequence end flag",
+      "notes": {
+        "048CB8": "Test bit seven before advancing. A set bit queues action four."
+      },
+      "m": 8,
+      "x": 8
+    },
+    {
+      "at": "048CC3",
+      "count": 2,
+      "role": "Advance until the sequence end flag",
+      "notes": {
+        "048CC3": "Retire on action four or lifecycle four."
+      },
+      "m": 8,
+      "x": 8
+    },
+    {
+      "at": "048C21",
+      "count": 8,
+      "role": "Subtype $00 pose sampling",
+      "notes": {
+        "048C28": "Compare owner +$37 with +$38.",
+        "048C2D": "Equal poses leave the selector at zero.",
+        "048C2F": "Queue the new pose in +$03 for a subsequent dispatch."
+      },
+      "m": 8,
+      "x": 8
+    },
+    {
+      "at": "048C32",
+      "count": 4,
+      "role": "Subtype $00 pose $02",
+      "notes": {
+        "048C34": "Select sequence $19.",
+        "048C38": "Clear +$03 to resume polling."
+      },
+      "m": 8,
+      "x": 8
+    },
+    {
+      "at": "048C3B",
+      "count": 4,
+      "role": "Subtype $00 pose $04",
+      "notes": {
+        "048C3D": "Select sequence $0A.",
+        "048C41": "Clear +$03 to resume polling."
+      },
+      "m": 8,
+      "x": 8
+    },
+    {
+      "at": "048C44",
+      "count": 4,
+      "role": "Subtype $00 pose $06",
+      "notes": {
+        "048C46": "Select sequence $0B.",
+        "048C4A": "Clear +$03 to resume polling."
+      },
+      "m": 8,
+      "x": 8
+    },
+    {
+      "at": "048C4D",
+      "count": 2,
+      "role": "Subtype $00 pose reset",
+      "notes": {
+        "048C4D": "Offset eight returns to polling without a sequence change."
+      },
+      "m": 8,
+      "x": 8
+    },
+    {
+      "at": "048C50",
+      "count": 4,
+      "role": "Subtype $00 pose $0A",
+      "notes": {
+        "048C52": "Select sequence $0C.",
+        "048C56": "Clear +$03 to resume polling."
+      },
+      "m": 8,
+      "x": 8
+    },
+    {
+      "at": "048D25",
+      "count": 8,
+      "role": "Subtype $02 pose sampling",
+      "notes": {
+        "048D2C": "Compare owner +$37 with +$38.",
+        "048D31": "Equal poses leave the selector at zero.",
+        "048D33": "Queue the new pose in +$02 for a subsequent dispatch."
+      },
+      "m": 8,
+      "x": 8
+    },
+    {
+      "at": "048D36",
+      "count": 4,
+      "role": "Subtype $02 pose $02",
+      "notes": {
+        "048D38": "Select sequence $1A.",
+        "048D3C": "Clear +$02 to resume polling."
+      },
+      "m": 8,
+      "x": 8
+    },
+    {
+      "at": "048D3F",
+      "count": 4,
+      "role": "Subtype $02 pose $04",
+      "notes": {
+        "048D41": "Select sequence $0D.",
+        "048D45": "Clear +$02 to resume polling."
+      },
+      "m": 8,
+      "x": 8
+    },
+    {
+      "at": "048D48",
+      "count": 4,
+      "role": "Subtype $02 pose $06",
+      "notes": {
+        "048D4A": "Select sequence $0E.",
+        "048D4E": "Clear +$02 to resume polling."
+      },
+      "m": 8,
+      "x": 8
+    },
+    {
+      "at": "048D51",
+      "count": 2,
+      "role": "Subtype $02 pose reset",
+      "notes": {
+        "048D51": "Offset eight returns to polling without a sequence change."
+      },
+      "m": 8,
+      "x": 8
+    },
+    {
+      "at": "048D54",
+      "count": 4,
+      "role": "Subtype $02 pose $0A",
+      "notes": {
+        "048D56": "Select sequence $0F.",
+        "048D5A": "Clear +$02 to resume polling."
+      },
+      "m": 8,
+      "x": 8
+    },
+    {
+      "at": "048DBA",
+      "count": 8,
+      "role": "Subtype $04 pose sampling",
+      "notes": {
+        "048DC1": "Compare owner +$37 with +$38.",
+        "048DC6": "Equal poses leave the selector at zero.",
+        "048DC8": "Queue the new pose in +$02 for a subsequent dispatch."
+      },
+      "m": 8,
+      "x": 8
+    },
+    {
+      "at": "048DCB",
+      "count": 4,
+      "role": "Subtype $04 pose $02",
+      "notes": {
+        "048DCD": "Select sequence $1B.",
+        "048DD1": "Clear +$02 to resume polling."
+      },
+      "m": 8,
+      "x": 8
+    },
+    {
+      "at": "048DD4",
+      "count": 4,
+      "role": "Subtype $04 pose $04",
+      "notes": {
+        "048DD6": "Select sequence $10.",
+        "048DDA": "Clear +$02 to resume polling."
+      },
+      "m": 8,
+      "x": 8
+    },
+    {
+      "at": "048DDD",
+      "count": 4,
+      "role": "Subtype $04 pose $06",
+      "notes": {
+        "048DDF": "Select sequence $11.",
+        "048DE3": "Clear +$02 to resume polling."
+      },
+      "m": 8,
+      "x": 8
+    },
+    {
+      "at": "048DE6",
+      "count": 2,
+      "role": "Subtype $04 pose reset",
+      "notes": {
+        "048DE6": "Offset eight returns to polling without a sequence change."
+      },
+      "m": 8,
+      "x": 8
+    },
+    {
+      "at": "048DE9",
+      "count": 4,
+      "role": "Subtype $04 pose $0A",
+      "notes": {
+        "048DEB": "Select sequence $12.",
+        "048DEF": "Clear +$02 to resume polling."
+      },
+      "m": 8,
+      "x": 8
+    },
+    {
+      "at": "048E7A",
+      "count": 8,
+      "role": "Subtype $06 pose sampling",
+      "notes": {
+        "048E81": "Compare owner +$37 with +$38.",
+        "048E86": "Equal poses leave the selector at zero.",
+        "048E88": "Queue the new pose in +$02 for a subsequent dispatch."
+      },
+      "m": 8,
+      "x": 8
+    },
+    {
+      "at": "048E8B",
+      "count": 4,
+      "role": "Subtype $06 pose $02",
+      "notes": {
+        "048E8D": "Select sequence $1C.",
+        "048E91": "Clear +$02 to resume polling."
+      },
+      "m": 8,
+      "x": 8
+    },
+    {
+      "at": "048E94",
+      "count": 4,
+      "role": "Subtype $06 pose $04",
+      "notes": {
+        "048E96": "Select sequence $13.",
+        "048E9A": "Clear +$02 to resume polling."
+      },
+      "m": 8,
+      "x": 8
+    },
+    {
+      "at": "048E9D",
+      "count": 4,
+      "role": "Subtype $06 pose $06",
+      "notes": {
+        "048E9F": "Select sequence $14.",
+        "048EA3": "Clear +$02 to resume polling."
+      },
+      "m": 8,
+      "x": 8
+    },
+    {
+      "at": "048EA6",
+      "count": 2,
+      "role": "Subtype $06 pose reset",
+      "notes": {
+        "048EA6": "Offset eight returns to polling without a sequence change."
+      },
+      "m": 8,
+      "x": 8
+    },
+    {
+      "at": "048EA9",
+      "count": 4,
+      "role": "Subtype $06 pose $0A",
+      "notes": {
+        "048EAB": "Select sequence $15.",
+        "048EAF": "Clear +$02 to resume polling."
+      },
+      "m": 8,
+      "x": 8
+    },
+    {
+      "at": "048F3A",
+      "count": 8,
+      "role": "Subtype $08 pose sampling",
+      "notes": {
+        "048F41": "Compare owner +$37 with +$38.",
+        "048F46": "Equal poses leave the selector at zero.",
+        "048F48": "Queue the new pose in +$02 for a subsequent dispatch."
+      },
+      "m": 8,
+      "x": 8
+    },
+    {
+      "at": "048F4B",
+      "count": 4,
+      "role": "Subtype $08 pose $02",
+      "notes": {
+        "048F4D": "Select sequence $1D.",
+        "048F51": "Clear +$02 to resume polling."
+      },
+      "m": 8,
+      "x": 8
+    },
+    {
+      "at": "048F54",
+      "count": 4,
+      "role": "Subtype $08 pose $04",
+      "notes": {
+        "048F56": "Select sequence $16.",
+        "048F5A": "Clear +$02 to resume polling."
+      },
+      "m": 8,
+      "x": 8
+    },
+    {
+      "at": "048F5D",
+      "count": 4,
+      "role": "Subtype $08 pose $06",
+      "notes": {
+        "048F5F": "Select sequence $17.",
+        "048F63": "Clear +$02 to resume polling."
+      },
+      "m": 8,
+      "x": 8
+    },
+    {
+      "at": "048F66",
+      "count": 2,
+      "role": "Subtype $08 pose reset",
+      "notes": {
+        "048F66": "Offset eight returns to polling without a sequence change."
+      },
+      "m": 8,
+      "x": 8
+    },
+    {
+      "at": "048F69",
+      "count": 4,
+      "role": "Subtype $08 pose $0A",
+      "notes": {
+        "048F6B": "Select sequence $18.",
+        "048F6F": "Clear +$02 to resume polling."
+      },
+      "m": 8,
+      "x": 8
+    },
+    {
+      "at": "04901E",
+      "count": 8,
+      "role": "Subtype $0A pose sampling",
+      "notes": {
+        "049025": "Compare owner +$37 with +$38.",
+        "04902A": "Equal poses leave the selector at zero.",
+        "04902C": "Queue the new pose in +$02 for a subsequent dispatch."
+      },
+      "m": 8,
+      "x": 8
+    },
+    {
+      "at": "04902F",
+      "count": 4,
+      "role": "Subtype $0A pose $02",
+      "notes": {
+        "049031": "Select sequence $29.",
+        "049035": "Clear +$02 to resume polling."
+      },
+      "m": 8,
+      "x": 8
+    },
+    {
+      "at": "049038",
+      "count": 4,
+      "role": "Subtype $0A pose $04",
+      "notes": {
+        "04903A": "Select sequence $1E.",
+        "04903E": "Clear +$02 to resume polling."
+      },
+      "m": 8,
+      "x": 8
+    },
+    {
+      "at": "049041",
+      "count": 4,
+      "role": "Subtype $0A pose $06",
+      "notes": {
+        "049043": "Select sequence $22.",
+        "049047": "Clear +$02 to resume polling."
+      },
+      "m": 8,
+      "x": 8
+    },
+    {
+      "at": "04904A",
+      "count": 2,
+      "role": "Subtype $0A pose reset",
+      "notes": {
+        "04904A": "Offset eight returns to polling without a sequence change."
+      },
+      "m": 8,
+      "x": 8
+    },
+    {
+      "at": "048F72",
+      "count": 2,
+      "role": "Shared detachment",
+      "notes": {
+        "048F74": "The paired owner store supplies action zero on entry."
+      },
+      "m": 8,
+      "x": 8
+    },
+    {
+      "at": "048F7B",
+      "count": 15,
+      "role": "Detach, accelerate and test removal",
+      "notes": {
+        "048F7B": "Enable alternate-tick visibility.",
+        "048F7F": "Reset both velocity words.",
+        "048F87": "Set the acceleration magnitude to $40.",
+        "048F8D": "Immediately subtract $40 from Y velocity and integrate position.",
+        "048F99": "Retain while the bounds helper returns carry clear.",
+        "048F9B": "Clear the slot on carry set."
+      },
+      "m": 8,
+      "x": 8
+    },
+    {
+      "at": "048FD3",
+      "count": 24,
+      "role": "Subtype $0A follows current chassis origin",
+      "notes": {
+        "048FDA": "Detect lifecycle $04 and action $06 in the owner.",
+        "048FE2": "Keep lifecycle two but force action $0C before the current dispatch.",
+        "048FE7": "Copy live X and Y.",
+        "048FF5": "Inherit flags and force bit zero.",
+        "048FFC": "Bypass both interaction calls while owner +$39 is nonzero.",
+        "049008": "Consume the pose or death action before stepping the sequence."
+      },
+      "m": 8,
+      "x": 8
+    },
+    {
+      "at": "04904D",
+      "count": 15,
+      "role": "Subtype $0A burst",
+      "notes": {
+        "04904D": "Make three independent type 1 ID $2B allocation attempts.",
+        "049061": "Only owner subaction six adds two more.",
+        "04906B": "Select $1F regardless of allocation success.",
+        "04906F": "Resume pose polling."
+      },
+      "m": 8,
+      "x": 8
+    },
+    {
+      "at": "049072",
+      "count": 14,
+      "role": "Subtype $0A terminal phase",
+      "notes": {
+        "04907E": "Remain active for owner state pair $0604.",
+        "049082": "Otherwise queue lifecycle four.",
+        "04908B": "Even ticks still attempt ID $16 on the transition."
+      },
+      "m": 8,
+      "x": 8
+    },
+    {
+      "at": "049091",
+      "count": 2,
+      "role": "Subtype $0A terminal phase",
+      "notes": {
+        "049091": "Clear this slot on the following lifecycle dispatch."
+      },
+      "m": 8,
+      "x": 8
+    },
+    {
+      "at": "049096",
+      "count": 27,
+      "role": "Type 1 ID $16 emitter",
+      "notes": {
+        "049098": "Request one of forty $20-byte slots. X16 already selected.",
+        "04909C": "Failure skips all writes and random calls.",
+        "0490A8": "Copy +$18 and +$11.",
+        "0490B6": "Use the low three random bits as the child parameter.",
+        "0490C2": "Read one of eight signed X offsets from DB $06 at stride two, from -28 through +28.",
+        "0490CC": "Use camera Y plus 192 for the integer spawn height."
+      },
+      "m": 8,
+      "x": 8
+    },
+    {
+      "at": "0490D7",
+      "count": 8,
+      "role": "Type 1 ID $2B cadence",
+      "notes": {
+        "0490D9": "Only zero after decrement selects a delay.",
+        "0490DD": "DB $06 delays in eligible ticks are 28,16,7,5,3,3,5,7,16,$FF.",
+        "0490E0": "Negative ends this attempt with a zero countdown. The next decrement wraps.",
+        "0490E2": "Reload before allocation. Failure leaves the table index unchanged."
+      },
+      "m": 8,
+      "x": 8
+    },
+    {
+      "at": "0490E8",
+      "count": 1,
+      "role": "Type 1 ID $2B allocation",
+      "notes": {
+        "0490E8": "The allocator returns A8 and X16 on either result."
+      },
+      "m": 8,
+      "x": 8
+    },
+    {
+      "at": "0490EC",
+      "count": 41,
+      "role": "Type 1 ID $2B payload",
+      "notes": {
+        "0490EC": "Skip to the common narrow-index return on failure.",
+        "0490F3": "Set the allocated slot ID to $2B.",
+        "0490F8": "The random helper preserves widths. Mask to eight records of eight bytes.",
+        "049103": "Read X and Y velocity words at record offsets zero and two.",
+        "049112": "Signed X displacement at offset four.",
+        "04911C": "Use camera Y plus 192.",
+        "049122": "Clear the word at +$0C.",
+        "049129": "Merge record byte six into inherited flags.",
+        "049131": "Draw a separate index for the subtype distribution.",
+        "04913B": "DB $06 lookup yields 5,4,4,4,4,4,3,3.",
+        "049146": "Child +$1E word becomes $0040.",
+        "049149": "Advance the local index only after successful allocation.",
+        "04914B": "Restore X8 for all exits, including the cadence bypass."
+      },
+      "m": 8,
+      "x": 16
+    },
+    {
+      "at": "04914E",
+      "count": 7,
+      "role": "Shared post-update visibility gate",
+      "notes": {
+        "04914E": "Read the component byte even after retirement. The $0C waiting path can enter with X16.",
+        "049150": "Zero always calls the visibility service.",
+        "049157": "Skip odd ticks when the gate is nonzero.",
+        "049159": "Visibility can rewrite +$0E. Rejection preserves the incoming index width, acceptance narrows it."
+      },
+      "m": 8,
+      "x": 8
+    }
+  ],
+  "fields": [
+    {
+      "base": "Type 3 $15 component",
+      "offset": "+$00",
+      "size": 1,
+      "meaning": "Activity byte set on successful allocation.",
+      "refs": [
+        "0483D4",
+        "0484CF"
+      ]
+    },
+    {
+      "base": "Type 3 $15 component",
+      "offset": "+$01",
+      "size": 1,
+      "meaning": "Lifecycle byte offset. Zero initializes, two runs and four detaches or clears.",
+      "refs": [
+        "048B5F",
+        "048CB1",
+        "048FE2",
+        "049082"
+      ]
+    },
+    {
+      "base": "Type 3 $15 component",
+      "offset": "+$02",
+      "size": 1,
+      "meaning": "Action or pose offset. The chassis resets this byte in the high half of its detach store.",
+      "refs": [
+        "048863",
+        "048BC6",
+        "048C92",
+        "048D0F",
+        "048F8B",
+        "049006"
+      ]
+    },
+    {
+      "base": "Type 3 $15 component",
+      "offset": "+$03",
+      "size": 1,
+      "meaning": "Separate pose offset for subtype zero in action four.",
+      "refs": [
+        "048BFE",
+        "048C10",
+        "048C2F"
+      ]
+    },
+    {
+      "base": "Type 3 $15 component",
+      "offset": "+$05",
+      "size": 2,
+      "meaning": "Integer X from history, current owner or the source of emission displacement.",
+      "refs": [
+        "048BA2",
+        "048C80",
+        "048FE7",
+        "04910F"
+      ]
+    },
+    {
+      "base": "Type 3 $15 component",
+      "offset": "+$08",
+      "size": 2,
+      "meaning": "Integer Y copied without the fractional byte.",
+      "refs": [
+        "048BA8",
+        "048C85",
+        "048FEC"
+      ]
+    },
+    {
+      "base": "Type 3 $15 component",
+      "offset": "+$0A",
+      "size": 1,
+      "meaning": "ID $15 under the type 3 table.",
+      "refs": [
+        "0483D9",
+        "0484D4",
+        "80D221"
+      ]
+    },
+    {
+      "base": "Type 3 $15 component",
+      "offset": "+$0B",
+      "size": 1,
+      "meaning": "Unscaled even subtype selected by the chassis.",
+      "refs": [
+        "0483DE",
+        "0484D9",
+        "048B4B"
+      ]
+    },
+    {
+      "base": "Type 3 $15 component",
+      "offset": "+$0F",
+      "size": 1,
+      "meaning": "Sign bit queues subtype $0C retirement before stepping the sequence.",
+      "refs": [
+        "048CB6"
+      ]
+    },
+    {
+      "base": "Type 3 $15 component",
+      "offset": "+$11",
+      "size": 1,
+      "meaning": "Owner flags OR one. Also copied or merged into new small slots.",
+      "refs": [
+        "048BB5",
+        "048C8E",
+        "048FF5",
+        "0490AB",
+        "049127"
+      ]
+    },
+    {
+      "base": "Type 3 $15 component",
+      "offset": "+$12",
+      "size": 1,
+      "meaning": "Visibility queue offset four or two for subtype $0C.",
+      "refs": [
+        "048B8A",
+        "048C6F"
+      ]
+    },
+    {
+      "base": "Type 3 $15 component",
+      "offset": "+$18",
+      "size": 1,
+      "meaning": "Inherited by small ID $16.",
+      "refs": [
+        "0490A6"
+      ]
+    },
+    {
+      "base": "Type 3 $15 component",
+      "offset": "+$1A",
+      "size": 2,
+      "meaning": "Horizontal velocity cleared on detachment.",
+      "refs": [
+        "048F7F"
+      ]
+    },
+    {
+      "base": "Type 3 $15 component",
+      "offset": "+$1C",
+      "size": 2,
+      "meaning": "Upward velocity cleared and integrated immediately.",
+      "refs": [
+        "048F81",
+        "048F8D"
+      ]
+    },
+    {
+      "base": "Type 3 $15 component",
+      "offset": "+$1E",
+      "size": 1,
+      "meaning": "Unsigned acceleration magnitude $40 during detachment.",
+      "refs": [
+        "048F87"
+      ]
+    },
+    {
+      "base": "Type 3 $15 component",
+      "offset": "+$20",
+      "size": 2,
+      "meaning": "Contact descriptor address for subtypes $00, $06, $08 and $0A under normal DB $06.",
+      "refs": [
+        "048B78",
+        "048E1A",
+        "048EDA",
+        "048FB9"
+      ]
+    },
+    {
+      "base": "Type 3 $15 component",
+      "offset": "+$26",
+      "size": 1,
+      "meaning": "Contact setup byte two on those same four variants.",
+      "refs": [
+        "048B82",
+        "048E24"
+      ]
+    },
+    {
+      "base": "Type 3 $15 component",
+      "offset": "+$27",
+      "size": 1,
+      "meaning": "Contact setup byte $FF.",
+      "refs": [
+        "048B7E",
+        "048E20"
+      ]
+    },
+    {
+      "base": "Type 3 $15 component",
+      "offset": "+$28",
+      "size": 1,
+      "meaning": "Initialization explicitly clears this byte after the common initializer.",
+      "refs": [
+        "048B84",
+        "048E26"
+      ]
+    },
+    {
+      "base": "Type 3 $15 component",
+      "offset": "+$33",
+      "size": 2,
+      "meaning": "Direct-page base of the chassis supplied through TDC.",
+      "refs": [
+        "0483E4",
+        "0484DF",
+        "048BAC",
+        "048FD5"
+      ]
+    },
+    {
+      "base": "Type 3 $15 component",
+      "offset": "+$35",
+      "size": 1,
+      "meaning": "Emission schedule index. Incremented by the shared successful $2B producer.",
+      "refs": [
+        "048BE3",
+        "0490DB",
+        "049149"
+      ]
+    },
+    {
+      "base": "Type 3 $15 component",
+      "offset": "+$36",
+      "size": 1,
+      "meaning": "Predecremented countdown in even global ticks.",
+      "refs": [
+        "048BE7",
+        "0490D7",
+        "0490E2"
+      ]
+    },
+    {
+      "base": "Type 3 $15 component",
+      "offset": "+$37",
+      "size": 1,
+      "meaning": "Nonzero restricts the display service to even ticks. Subtype $0C does not explicitly initialize it here.",
+      "refs": [
+        "048B86",
+        "048F7B",
+        "04914E"
+      ]
+    },
+    {
+      "base": "Type 3 $14 chassis",
+      "offset": "+$01",
+      "size": 2,
+      "meaning": "Packed lifecycle and action read as $0602 or $0604.",
+      "refs": [
+        "048BF0",
+        "048FD7",
+        "049076"
+      ]
+    },
+    {
+      "base": "Type 3 $14 chassis",
+      "offset": "+$03",
+      "size": 1,
+      "meaning": "Subaction six allows two more burst attempts.",
+      "refs": [
+        "04905A"
+      ]
+    },
+    {
+      "base": "Type 3 $14 chassis",
+      "offset": "+$0E",
+      "size": 1,
+      "meaning": "Nonzero value releases the two waiting variants.",
+      "refs": [
+        "048BDA",
+        "048CA1"
+      ]
+    },
+    {
+      "base": "Type 3 $14 chassis",
+      "offset": "+$18",
+      "size": 1,
+      "meaning": "Teardown countdown for staggered detach requests.",
+      "refs": [
+        "048970",
+        "048976",
+        "04897F",
+        "048986"
+      ]
+    },
+    {
+      "base": "Type 3 $14 chassis",
+      "offset": "+$33",
+      "size": 2,
+      "meaning": "Reciprocal link to parent ID $12.",
+      "refs": [
+        "01C38A",
+        "01C65A",
+        "04836C"
+      ]
+    },
+    {
+      "base": "Type 3 $14 chassis",
+      "offset": "+$37",
+      "size": 2,
+      "meaning": "Current and previous pose bytes, compared by each polling component.",
+      "refs": [
+        "04835F",
+        "048361",
+        "048B45",
+        "048B47",
+        "048C25",
+        "048C28"
+      ]
+    },
+    {
+      "base": "Type 3 $14 chassis",
+      "offset": "+$39",
+      "size": 1,
+      "meaning": "Nonzero skips contact calls in the affected components.",
+      "refs": [
+        "04835B",
+        "048BB7",
+        "048E59",
+        "048FF7"
+      ]
+    },
+    {
+      "base": "Type 3 $12 parent",
+      "offset": "+$3C",
+      "size": 2,
+      "meaning": "Chassis address from the successful scan.",
+      "refs": [
+        "01C385",
+        "01C655"
+      ]
+    },
+    {
+      "base": "Shared WRAM",
+      "offset": "$7FCD90",
+      "size": 1,
+      "meaning": "History byte cursor 0,4,8,12.",
+      "refs": [
+        "0483CA",
+        "0484EF",
+        "0484F8",
+        "048B92",
+        "048E34"
+      ]
+    },
+    {
+      "base": "Shared WRAM",
+      "offset": "$7FCD91",
+      "size": 16,
+      "meaning": "Four interleaved little-endian integer X and Y pairs.",
+      "refs": [
+        "0483A4",
+        "0483B6",
+        "048501",
+        "048507",
+        "048B9E",
+        "048BA4"
+      ]
+    },
+    {
+      "base": "Shared WRAM",
+      "offset": "$7FCDA1",
+      "size": 14,
+      "meaning": "Seven cached slot words in address order $15/00, $14/04, $15/02, $15/06, $15/08, $15/04 and $15/0A.",
+      "refs": [
+        "0483E8",
+        "048408",
+        "048428",
+        "048448",
+        "048468",
+        "048488",
+        "0484A8"
+      ]
+    },
+    {
+      "base": "Type 1 emitted slot",
+      "offset": "+$0A",
+      "size": 2,
+      "meaning": "ID followed by a random parameter selected by that emitter.",
+      "refs": [
+        "0490A3",
+        "0490B6",
+        "0490F3",
+        "04913E"
+      ]
+    },
+    {
+      "base": "Type 1 emitted slot",
+      "offset": "+$1A",
+      "size": 4,
+      "meaning": "X and Y velocities for ID $2B.",
+      "refs": [
+        "049106",
+        "04910C"
+      ]
+    },
+    {
+      "base": "Type 1 emitted slot",
+      "offset": "+$1E",
+      "size": 2,
+      "meaning": "ID $2B receives $0040.",
+      "refs": [
+        "049141",
+        "049146"
+      ]
+    }
+  ],
+  "pointers": [
+    {
+      "at": "80FBB8",
+      "width": 2,
+      "bank": "80",
+      "target": "80FCC7",
+      "use": "80D225",
+      "meaning": "Type 3 component $15 dispatch word."
+    },
+    {
+      "at": "80FCC8",
+      "width": 3,
+      "bank": "04",
+      "target": "048B4B",
+      "use": "80FCC7",
+      "meaning": "Type 3 component $15 JSL operand including the target bank."
+    },
+    {
+      "at": "80FBB2",
+      "width": 2,
+      "bank": "80",
+      "target": "80FCB8",
+      "use": "80D225",
+      "meaning": "Pararoid S-38 $12 dispatch word."
+    },
+    {
+      "at": "80FCB9",
+      "width": 3,
+      "bank": "01",
+      "target": "01C31A",
+      "use": "80FCB8",
+      "meaning": "Pararoid S-38 $12 JSL operand including the target bank."
+    },
+    {
+      "at": "80FBB6",
+      "width": 2,
+      "bank": "80",
+      "target": "80FCC2",
+      "use": "80D225",
+      "meaning": "Chassis $14 dispatch word."
+    },
+    {
+      "at": "80FCC3",
+      "width": 3,
+      "bank": "04",
+      "target": "048332",
+      "use": "80FCC2",
+      "meaning": "Chassis $14 JSL operand including the target bank."
+    },
+    {
+      "at": "048338",
+      "width": 2,
+      "bank": "04",
+      "target": "048340",
+      "use": "048334",
+      "meaning": "Chassis subtype $00."
+    },
+    {
+      "at": "04833A",
+      "width": 2,
+      "bank": "04",
+      "target": "048340",
+      "use": "048334",
+      "meaning": "Chassis subtype $02."
+    },
+    {
+      "at": "04833C",
+      "width": 2,
+      "bank": "04",
+      "target": "0489E9",
+      "use": "048334",
+      "meaning": "Chassis subtype $04."
+    },
+    {
+      "at": "04833E",
+      "width": 2,
+      "bank": "04",
+      "target": "048AD7",
+      "use": "048334",
+      "meaning": "Chassis subtype $06."
+    },
+    {
+      "at": "048345",
+      "width": 2,
+      "bank": "04",
+      "target": "04834B",
+      "use": "048342",
+      "meaning": "Chassis lifecycle $00."
+    },
+    {
+      "at": "048347",
+      "width": 2,
+      "bank": "04",
+      "target": "0484EA",
+      "use": "048342",
+      "meaning": "Chassis lifecycle $02."
+    },
+    {
+      "at": "048349",
+      "width": 2,
+      "bank": "04",
+      "target": "04895C",
+      "use": "048342",
+      "meaning": "Chassis lifecycle $04."
+    },
+    {
+      "at": "048961",
+      "width": 2,
+      "bank": "04",
+      "target": "048969",
+      "use": "04895E",
+      "meaning": "Chassis teardown phase $00."
+    },
+    {
+      "at": "048963",
+      "width": 2,
+      "bank": "04",
+      "target": "048976",
+      "use": "04895E",
+      "meaning": "Chassis teardown phase $02."
+    },
+    {
+      "at": "048965",
+      "width": 2,
+      "bank": "04",
+      "target": "048986",
+      "use": "04895E",
+      "meaning": "Chassis teardown phase $04."
+    },
+    {
+      "at": "048967",
+      "width": 2,
+      "bank": "04",
+      "target": "048994",
+      "use": "04895E",
+      "meaning": "Chassis teardown phase $06."
+    },
+    {
+      "at": "048B51",
+      "width": 2,
+      "bank": "04",
+      "target": "048B5F",
+      "use": "048B4D",
+      "meaning": "Type 3 ID $15 subtype $00."
+    },
+    {
+      "at": "048B53",
+      "width": 2,
+      "bank": "04",
+      "target": "048CC8",
+      "use": "048B4D",
+      "meaning": "Type 3 ID $15 subtype $02."
+    },
+    {
+      "at": "048B55",
+      "width": 2,
+      "bank": "04",
+      "target": "048D5D",
+      "use": "048B4D",
+      "meaning": "Type 3 ID $15 subtype $04."
+    },
+    {
+      "at": "048B57",
+      "width": 2,
+      "bank": "04",
+      "target": "048DF2",
+      "use": "048B4D",
+      "meaning": "Type 3 ID $15 subtype $06."
+    },
+    {
+      "at": "048B59",
+      "width": 2,
+      "bank": "04",
+      "target": "048EB2",
+      "use": "048B4D",
+      "meaning": "Type 3 ID $15 subtype $08."
+    },
+    {
+      "at": "048B5B",
+      "width": 2,
+      "bank": "04",
+      "target": "048FA0",
+      "use": "048B4D",
+      "meaning": "Type 3 ID $15 subtype $0A."
+    },
+    {
+      "at": "048B5D",
+      "width": 2,
+      "bank": "04",
+      "target": "048C59",
+      "use": "048B4D",
+      "meaning": "Type 3 ID $15 subtype $0C."
+    },
+    {
+      "at": "048B69",
+      "width": 2,
+      "bank": "04",
+      "target": "048B6F",
+      "use": "048B61",
+      "meaning": "Subtype $00 lifecycle $00."
+    },
+    {
+      "at": "048B6B",
+      "width": 2,
+      "bank": "04",
+      "target": "048B92",
+      "use": "048B61",
+      "meaning": "Subtype $00 lifecycle $02."
+    },
+    {
+      "at": "048B6D",
+      "width": 2,
+      "bank": "04",
+      "target": "048F72",
+      "use": "048B61",
+      "meaning": "Subtype $00 lifecycle $04."
+    },
+    {
+      "at": "048B76",
+      "width": 2,
+      "bank": "06",
+      "target": "06C3FD",
+      "use": "048B75",
+      "meaning": "Subtype $00 descriptor loaded as an immediate word."
+    },
+    {
+      "at": "048CD2",
+      "width": 2,
+      "bank": "04",
+      "target": "048CD8",
+      "use": "048CCA",
+      "meaning": "Subtype $02 lifecycle $00."
+    },
+    {
+      "at": "048CD4",
+      "width": 2,
+      "bank": "04",
+      "target": "048CE8",
+      "use": "048CCA",
+      "meaning": "Subtype $02 lifecycle $02."
+    },
+    {
+      "at": "048CD6",
+      "width": 2,
+      "bank": "04",
+      "target": "048F72",
+      "use": "048CCA",
+      "meaning": "Subtype $02 lifecycle $04."
+    },
+    {
+      "at": "048D67",
+      "width": 2,
+      "bank": "04",
+      "target": "048D6D",
+      "use": "048D5F",
+      "meaning": "Subtype $04 lifecycle $00."
+    },
+    {
+      "at": "048D69",
+      "width": 2,
+      "bank": "04",
+      "target": "048D7D",
+      "use": "048D5F",
+      "meaning": "Subtype $04 lifecycle $02."
+    },
+    {
+      "at": "048D6B",
+      "width": 2,
+      "bank": "04",
+      "target": "048F72",
+      "use": "048D5F",
+      "meaning": "Subtype $04 lifecycle $04."
+    },
+    {
+      "at": "048E0B",
+      "width": 2,
+      "bank": "04",
+      "target": "048E11",
+      "use": "048DF4",
+      "meaning": "Subtype $06 lifecycle $00."
+    },
+    {
+      "at": "048E0D",
+      "width": 2,
+      "bank": "04",
+      "target": "048E34",
+      "use": "048DF4",
+      "meaning": "Subtype $06 lifecycle $02."
+    },
+    {
+      "at": "048E0F",
+      "width": 2,
+      "bank": "04",
+      "target": "048F72",
+      "use": "048DF4",
+      "meaning": "Subtype $06 lifecycle $04."
+    },
+    {
+      "at": "048E18",
+      "width": 2,
+      "bank": "06",
+      "target": "06C411",
+      "use": "048E17",
+      "meaning": "Subtype $06 descriptor loaded as an immediate word."
+    },
+    {
+      "at": "048ECB",
+      "width": 2,
+      "bank": "04",
+      "target": "048ED1",
+      "use": "048EB4",
+      "meaning": "Subtype $08 lifecycle $00."
+    },
+    {
+      "at": "048ECD",
+      "width": 2,
+      "bank": "04",
+      "target": "048EF4",
+      "use": "048EB4",
+      "meaning": "Subtype $08 lifecycle $02."
+    },
+    {
+      "at": "048ECF",
+      "width": 2,
+      "bank": "04",
+      "target": "048F72",
+      "use": "048EB4",
+      "meaning": "Subtype $08 lifecycle $04."
+    },
+    {
+      "at": "048ED8",
+      "width": 2,
+      "bank": "06",
+      "target": "06C407",
+      "use": "048ED7",
+      "meaning": "Subtype $08 descriptor loaded as an immediate word."
+    },
+    {
+      "at": "048FAA",
+      "width": 2,
+      "bank": "04",
+      "target": "048FB0",
+      "use": "048FA2",
+      "meaning": "Subtype $0A lifecycle $00."
+    },
+    {
+      "at": "048FAC",
+      "width": 2,
+      "bank": "04",
+      "target": "048FD3",
+      "use": "048FA2",
+      "meaning": "Subtype $0A lifecycle $02."
+    },
+    {
+      "at": "048FAE",
+      "width": 2,
+      "bank": "04",
+      "target": "049091",
+      "use": "048FA2",
+      "meaning": "Subtype $0A lifecycle $04."
+    },
+    {
+      "at": "048FB7",
+      "width": 2,
+      "bank": "06",
+      "target": "06C41B",
+      "use": "048FB6",
+      "meaning": "Subtype $0A descriptor loaded as an immediate word."
+    },
+    {
+      "at": "048C63",
+      "width": 2,
+      "bank": "04",
+      "target": "048C69",
+      "use": "048C5B",
+      "meaning": "Subtype $0C lifecycle $00."
+    },
+    {
+      "at": "048C65",
+      "width": 2,
+      "bank": "04",
+      "target": "048C79",
+      "use": "048C5B",
+      "meaning": "Subtype $0C lifecycle $02."
+    },
+    {
+      "at": "048C67",
+      "width": 2,
+      "bank": "04",
+      "target": "048CC3",
+      "use": "048C5B",
+      "meaning": "Subtype $0C lifecycle $04."
+    },
+    {
+      "at": "048BD0",
+      "width": 2,
+      "bank": "04",
+      "target": "048BD6",
+      "use": "048BC8",
+      "meaning": "Subtype $00 action $00."
+    },
+    {
+      "at": "048BD2",
+      "width": 2,
+      "bank": "04",
+      "target": "048BEC",
+      "use": "048BC8",
+      "meaning": "Subtype $00 action $02."
+    },
+    {
+      "at": "048BD4",
+      "width": 2,
+      "bank": "04",
+      "target": "048C10",
+      "use": "048BC8",
+      "meaning": "Subtype $00 action $04."
+    },
+    {
+      "at": "048C97",
+      "width": 2,
+      "bank": "04",
+      "target": "048C9D",
+      "use": "048C94",
+      "meaning": "Subtype $0C action $00."
+    },
+    {
+      "at": "048C99",
+      "width": 2,
+      "bank": "04",
+      "target": "048CB6",
+      "use": "048C94",
+      "meaning": "Subtype $0C action $02."
+    },
+    {
+      "at": "048C9B",
+      "width": 2,
+      "bank": "04",
+      "target": "048CC3",
+      "use": "048C94",
+      "meaning": "Subtype $0C action $04."
+    },
+    {
+      "at": "048C15",
+      "width": 2,
+      "bank": "04",
+      "target": "048C21",
+      "use": "048C12",
+      "meaning": "Subtype $00 pose $00."
+    },
+    {
+      "at": "048C17",
+      "width": 2,
+      "bank": "04",
+      "target": "048C32",
+      "use": "048C12",
+      "meaning": "Subtype $00 pose $02."
+    },
+    {
+      "at": "048C19",
+      "width": 2,
+      "bank": "04",
+      "target": "048C3B",
+      "use": "048C12",
+      "meaning": "Subtype $00 pose $04."
+    },
+    {
+      "at": "048C1B",
+      "width": 2,
+      "bank": "04",
+      "target": "048C44",
+      "use": "048C12",
+      "meaning": "Subtype $00 pose $06."
+    },
+    {
+      "at": "048C1D",
+      "width": 2,
+      "bank": "04",
+      "target": "048C4D",
+      "use": "048C12",
+      "meaning": "Subtype $00 pose $08."
+    },
+    {
+      "at": "048C1F",
+      "width": 2,
+      "bank": "04",
+      "target": "048C50",
+      "use": "048C12",
+      "meaning": "Subtype $00 pose $0A."
+    },
+    {
+      "at": "048D19",
+      "width": 2,
+      "bank": "04",
+      "target": "048D25",
+      "use": "048D11",
+      "meaning": "Subtype $02 pose $00."
+    },
+    {
+      "at": "048D1B",
+      "width": 2,
+      "bank": "04",
+      "target": "048D36",
+      "use": "048D11",
+      "meaning": "Subtype $02 pose $02."
+    },
+    {
+      "at": "048D1D",
+      "width": 2,
+      "bank": "04",
+      "target": "048D3F",
+      "use": "048D11",
+      "meaning": "Subtype $02 pose $04."
+    },
+    {
+      "at": "048D1F",
+      "width": 2,
+      "bank": "04",
+      "target": "048D48",
+      "use": "048D11",
+      "meaning": "Subtype $02 pose $06."
+    },
+    {
+      "at": "048D21",
+      "width": 2,
+      "bank": "04",
+      "target": "048D51",
+      "use": "048D11",
+      "meaning": "Subtype $02 pose $08."
+    },
+    {
+      "at": "048D23",
+      "width": 2,
+      "bank": "04",
+      "target": "048D54",
+      "use": "048D11",
+      "meaning": "Subtype $02 pose $0A."
+    },
+    {
+      "at": "048DAE",
+      "width": 2,
+      "bank": "04",
+      "target": "048DBA",
+      "use": "048DA6",
+      "meaning": "Subtype $04 pose $00."
+    },
+    {
+      "at": "048DB0",
+      "width": 2,
+      "bank": "04",
+      "target": "048DCB",
+      "use": "048DA6",
+      "meaning": "Subtype $04 pose $02."
+    },
+    {
+      "at": "048DB2",
+      "width": 2,
+      "bank": "04",
+      "target": "048DD4",
+      "use": "048DA6",
+      "meaning": "Subtype $04 pose $04."
+    },
+    {
+      "at": "048DB4",
+      "width": 2,
+      "bank": "04",
+      "target": "048DDD",
+      "use": "048DA6",
+      "meaning": "Subtype $04 pose $06."
+    },
+    {
+      "at": "048DB6",
+      "width": 2,
+      "bank": "04",
+      "target": "048DE6",
+      "use": "048DA6",
+      "meaning": "Subtype $04 pose $08."
+    },
+    {
+      "at": "048DB8",
+      "width": 2,
+      "bank": "04",
+      "target": "048DE9",
+      "use": "048DA6",
+      "meaning": "Subtype $04 pose $0A."
+    },
+    {
+      "at": "048E6E",
+      "width": 2,
+      "bank": "04",
+      "target": "048E7A",
+      "use": "048E66",
+      "meaning": "Subtype $06 pose $00."
+    },
+    {
+      "at": "048E70",
+      "width": 2,
+      "bank": "04",
+      "target": "048E8B",
+      "use": "048E66",
+      "meaning": "Subtype $06 pose $02."
+    },
+    {
+      "at": "048E72",
+      "width": 2,
+      "bank": "04",
+      "target": "048E94",
+      "use": "048E66",
+      "meaning": "Subtype $06 pose $04."
+    },
+    {
+      "at": "048E74",
+      "width": 2,
+      "bank": "04",
+      "target": "048E9D",
+      "use": "048E66",
+      "meaning": "Subtype $06 pose $06."
+    },
+    {
+      "at": "048E76",
+      "width": 2,
+      "bank": "04",
+      "target": "048EA6",
+      "use": "048E66",
+      "meaning": "Subtype $06 pose $08."
+    },
+    {
+      "at": "048E78",
+      "width": 2,
+      "bank": "04",
+      "target": "048EA9",
+      "use": "048E66",
+      "meaning": "Subtype $06 pose $0A."
+    },
+    {
+      "at": "048F2E",
+      "width": 2,
+      "bank": "04",
+      "target": "048F3A",
+      "use": "048F26",
+      "meaning": "Subtype $08 pose $00."
+    },
+    {
+      "at": "048F30",
+      "width": 2,
+      "bank": "04",
+      "target": "048F4B",
+      "use": "048F26",
+      "meaning": "Subtype $08 pose $02."
+    },
+    {
+      "at": "048F32",
+      "width": 2,
+      "bank": "04",
+      "target": "048F54",
+      "use": "048F26",
+      "meaning": "Subtype $08 pose $04."
+    },
+    {
+      "at": "048F34",
+      "width": 2,
+      "bank": "04",
+      "target": "048F5D",
+      "use": "048F26",
+      "meaning": "Subtype $08 pose $06."
+    },
+    {
+      "at": "048F36",
+      "width": 2,
+      "bank": "04",
+      "target": "048F66",
+      "use": "048F26",
+      "meaning": "Subtype $08 pose $08."
+    },
+    {
+      "at": "048F38",
+      "width": 2,
+      "bank": "04",
+      "target": "048F69",
+      "use": "048F26",
+      "meaning": "Subtype $08 pose $0A."
+    },
+    {
+      "at": "049010",
+      "width": 2,
+      "bank": "04",
+      "target": "04901E",
+      "use": "049008",
+      "meaning": "Subtype $0A pose $00."
+    },
+    {
+      "at": "049012",
+      "width": 2,
+      "bank": "04",
+      "target": "04902F",
+      "use": "049008",
+      "meaning": "Subtype $0A pose $02."
+    },
+    {
+      "at": "049014",
+      "width": 2,
+      "bank": "04",
+      "target": "049038",
+      "use": "049008",
+      "meaning": "Subtype $0A pose $04."
+    },
+    {
+      "at": "049016",
+      "width": 2,
+      "bank": "04",
+      "target": "049041",
+      "use": "049008",
+      "meaning": "Subtype $0A pose $06."
+    },
+    {
+      "at": "049018",
+      "width": 2,
+      "bank": "04",
+      "target": "04904A",
+      "use": "049008",
+      "meaning": "Subtype $0A pose $08."
+    },
+    {
+      "at": "04901A",
+      "width": 2,
+      "bank": "04",
+      "target": "04904D",
+      "use": "049008",
+      "meaning": "Subtype $0A pose $0A."
+    },
+    {
+      "at": "04901C",
+      "width": 2,
+      "bank": "04",
+      "target": "049072",
+      "use": "049008",
+      "meaning": "Subtype $0A pose $0C."
+    },
+    {
+      "at": "048F77",
+      "width": 2,
+      "bank": "04",
+      "target": "048F7B",
+      "use": "048F74",
+      "meaning": "Detachment action $00."
+    },
+    {
+      "at": "048F79",
+      "width": 2,
+      "bank": "04",
+      "target": "048F8D",
+      "use": "048F74",
+      "meaning": "Detachment action $02."
+    },
+    {
+      "at": "048CC4",
+      "width": 3,
+      "bank": "00",
+      "target": "00DB5C",
+      "use": "048CC3",
+      "meaning": "Long operand of the retirement helper."
+    },
+    {
+      "at": "048F8E",
+      "width": 3,
+      "bank": "00",
+      "target": "00D98D",
+      "use": "048F8D",
+      "meaning": "Long operand of the acceleration and movement helper."
+    },
+    {
+      "at": "048F96",
+      "width": 3,
+      "bank": "00",
+      "target": "00D813",
+      "use": "048F95",
+      "meaning": "Long operand of the bounds test."
+    },
+    {
+      "at": "048F9C",
+      "width": 3,
+      "bank": "00",
+      "target": "00DB5C",
+      "use": "048F9B",
+      "meaning": "Long operand of the retirement helper."
+    },
+    {
+      "at": "049092",
+      "width": 3,
+      "bank": "00",
+      "target": "00DB5C",
+      "use": "049091",
+      "meaning": "Long operand of the retirement helper."
+    },
+    {
+      "at": "049099",
+      "width": 3,
+      "bank": "00",
+      "target": "00DA97",
+      "use": "049098",
+      "meaning": "Long operand of the small-slot allocator."
+    },
+    {
+      "at": "0490B1",
+      "width": 3,
+      "bank": "08",
+      "target": "08CB42",
+      "use": "0490B0",
+      "meaning": "Long operand of the random helper."
+    },
+    {
+      "at": "0490E9",
+      "width": 3,
+      "bank": "00",
+      "target": "00DA97",
+      "use": "0490E8",
+      "meaning": "Long operand of the small-slot allocator."
+    },
+    {
+      "at": "0490F9",
+      "width": 3,
+      "bank": "08",
+      "target": "08CB42",
+      "use": "0490F8",
+      "meaning": "Long operand of the random helper."
+    },
+    {
+      "at": "049132",
+      "width": 3,
+      "bank": "08",
+      "target": "08CB42",
+      "use": "049131",
+      "meaning": "Long operand of the random helper."
+    },
+    {
+      "at": "04915A",
+      "width": 3,
+      "bank": "00",
+      "target": "00D859",
+      "use": "049159",
+      "meaning": "Long operand of the visibility service."
+    }
+  ]
+}

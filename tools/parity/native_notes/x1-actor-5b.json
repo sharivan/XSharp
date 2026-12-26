@@ -1,0 +1,1163 @@
+{
+  "id": "x1-actor-5b",
+  "game": "X1",
+  "title": "Mega Tortoise side checks, launch markers and bomb lifecycle",
+  "summary": "X1 USA 1.0, SHA-1 449A00631208FBCC8D58209E66D0D488674B7FB1. Directory $80:F8F3 maps $5B to $80:FB8E and $87:EBFE. The catalog, BaseEngine route and signed hitboxes support Mega Tortoise. All 15 type 3 placements have matching original_object rows. Eleven use subtype $01, three use $40 and one uses $00. Bit 0 can reject activation when the player is already to the right. A 40-visit delay leads to a facing test, with failed attempts retried every visit. The separate 48-visit phase requires sustained facing. A positive sequence flag in state six requests projectile $25, then a separate effect. The bomb samples the player's integer X on its own initialization, changes trajectory when vertical speed turns negative and ultimately requests actor $4A. No persistent owner pointer is installed by the launch routine.",
+  "sources": [
+    "EnemyExtractor/RomImage.cs",
+    "EnemyExtractor/Data/catalog.json",
+    "docs/enemies/native/direct-control-source.json",
+    "XSharp/Engine/BaseEngine.cs",
+    "XSharp/Engine/IO/LevelEntityLoader.cs",
+    "XSharp/Engine/Entities/Enemies/Enemy.cs",
+    "XSharp/Engine/Entities/Enemies/MegaTortoise/MegaTortoise.cs",
+    "XSharp/Engine/Entities/Enemies/MegaTortoise/MegaTortoiseBomb.cs",
+    "XSharp.LevelSandbox/Assets/Levels/X1/01.xlevel",
+    "XSharp.LevelSandbox/Assets/Levels/X1/06.xlevel",
+    "XSharp.LevelSandbox/Assets/Levels/X1/07.xlevel",
+    "XSharp.LevelSandbox/Assets/Levels/X1/09.xlevel",
+    "XSharp.LevelSandbox/Assets/Levels/X1/11.xlevel"
+  ],
+  "blocks": [
+    {
+      "at": "80801B",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Normal reset data bank.",
+      "notes": {
+        "80801E": "PLB installs $86 from the pushed byte. Data-bank offsets below assume this mapping."
+      }
+    },
+    {
+      "at": "80D257",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Ordinary hostile projectile traversal precedes actor updates.",
+      "notes": {
+        "80D257": "Scan eight $40-byte records from $1428 to below $1628. A later actor emission misses this pass."
+      }
+    },
+    {
+      "at": "80D271",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Ordinary actor traversal.",
+      "notes": {
+        "80D271": "Run the regular actor bank. Activation and restricted passes remain separate conditions."
+      }
+    },
+    {
+      "at": "80D500",
+      "count": 14,
+      "m": 8,
+      "x": 8,
+      "role": "Fifteen actor slots are visited in ascending address order.",
+      "notes": {
+        "80D502": "First slot starts at $0E68.",
+        "80D505": "Point D at the actor.",
+        "80D506": "Reset both widths before reading activity.",
+        "80D50A": "Skip a vacant record.",
+        "80D50C": "Dispatch a nonzero record.",
+        "80D512": "Add $40 bytes to the direct-page address.",
+        "80D518": "Stop at the exclusive end $1228."
+      }
+    },
+    {
+      "at": "80D546",
+      "count": 12,
+      "m": 8,
+      "x": 8,
+      "role": "Actor family dispatch.",
+      "notes": {
+        "80D54A": "Save integer X.",
+        "80D54E": "Save integer Y.",
+        "80D550": "Resume byte reads and keep byte indexes.",
+        "80D554": "Clear eligibility bit 7 before the controller runs.",
+        "80D558": "Double the family byte. $5B produces offset $B6.",
+        "80D55A": "Read the target word from the program bank, without a local range check."
+      }
+    },
+    {
+      "at": "80FB8E",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Type 3 $5B bridge.",
+      "notes": {
+        "80FB8E": "Call with byte registers and D set to the actor.",
+        "80FB92": "Return to the actor traversal."
+      }
+    },
+    {
+      "at": "87EBFE",
+      "count": 11,
+      "m": 8,
+      "x": 8,
+      "role": "Parent state dispatch precedes the player-weapon response.",
+      "notes": {
+        "87EC00": "Restore the cached flag mask to +$11.",
+        "87EC04": "Use the even byte at +$01 as a byte offset into four bank $87 words.",
+        "87EC07": "Process incoming hits after the state routine returns.",
+        "87EC0B": "Zero skips the flag clear.",
+        "87EC0D": "A positive result suppresses the cached bits for this visit.",
+        "87EC0F": "A negative result runs the first destruction service.",
+        "87EC15": "Request the second service with argument one.",
+        "87EC19": "Release directly rather than clearing the placement byte through $82:8387."
+      }
+    },
+    {
+      "at": "87EC1D",
+      "count": 7,
+      "m": 8,
+      "x": 8,
+      "role": "Surviving body checks contact, then camera eligibility.",
+      "notes": {
+        "87EC1F": "Clear bits 1 through 3 of +$11.",
+        "87EC21": "Check outgoing contact independently of the subsequent camera test.",
+        "87EC25": "Use the extended camera test at $82:808F.",
+        "87EC2B": "Zero eligibility releases the actor and clears its placement marker."
+      }
+    },
+    {
+      "at": "87EC2E",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Out-of-range release.",
+      "notes": {
+        "87EC2E": "The release helper clears the addressed placement byte when +$0C is nonzero."
+      }
+    },
+    {
+      "at": "87EC3A",
+      "count": 10,
+      "m": 8,
+      "x": 8,
+      "role": "Subtype bit 0 can reject the placement before common initialization.",
+      "notes": {
+        "87EC3E": "A clear bit bypasses the X test.",
+        "87EC45": "Subtract player integer X from actor X as an unsigned word comparison.",
+        "87EC48": "Actor X greater than or equal to player X is accepted.",
+        "87EC4A": "With M16 a single PLA discards the return word pushed by the state JSR.",
+        "87EC4B": "Reject actor X less than player X. Release returns directly to the bridge."
+      }
+    },
+    {
+      "at": "87EC4F",
+      "count": 23,
+      "m": 16,
+      "x": 8,
+      "role": "Initialize an accepted body.",
+      "notes": {
+        "87EC4F": "The bit-clear path can arrive with M8. Both paths leave this instruction in M8.",
+        "87EC51": "Common setup loads resource fields and base flags before the subtype is applied.",
+        "87EC57": "OR the complete subtype into +$11. Subtype $40 sets facing bit 6. Other subtypes do not force it clear.",
+        "87EC5D": "Cache bits 1 through 3 for future visits.",
+        "87EC61": "Store contact damage four.",
+        "87EC65": "Store health sixteen.",
+        "87EC69": "Set the queue selector to six.",
+        "87EC70": "Bounds offset $D4DD resolves under DBR $86 to center (0,-1) and half-extents (30,16).",
+        "87EC76": "Initialize sequence zero.",
+        "87EC7C": "Enter state two.",
+        "87EC7E": "Reset the first-visit flag."
+      }
+    },
+    {
+      "at": "87EC81",
+      "count": 12,
+      "m": 8,
+      "x": 8,
+      "role": "Delay the first facing check, then retry each visit.",
+      "notes": {
+        "87EC81": "Advance the sequence at the start of the visit.",
+        "87EC87": "Skip setup on later visits.",
+        "87EC89": "Mark this phase initialized.",
+        "87EC8D": "Load 40 only on the first visit.",
+        "87EC8F": "Decrement immediately, including the first visit.",
+        "87EC91": "Test the player side only at zero.",
+        "87EC93": "Return N clear for the accepted side.",
+        "87EC96": "Advance on an accepted side.",
+        "87EC98": "A failed test restores the timer from zero to one for the next visit."
+      }
+    },
+    {
+      "at": "87EC9B",
+      "count": 6,
+      "m": 8,
+      "x": 8,
+      "role": "Open the first sequence phase.",
+      "notes": {
+        "87EC9D": "Select sequence one.",
+        "87ECA3": "Enter flag-driven state six.",
+        "87ECA5": "Reset the phase marker."
+      }
+    },
+    {
+      "at": "87ECA8",
+      "count": 14,
+      "m": 8,
+      "x": 8,
+      "role": "Second waiting phase requires sustained facing.",
+      "notes": {
+        "87ECA8": "Advance the sequence first.",
+        "87ECAE": "Skip timer setup once initialized.",
+        "87ECB0": "Mark the first visit.",
+        "87ECB4": "Set 48 visits.",
+        "87ECB6": "Check facing on every visit before decrement.",
+        "87ECB9": "N clear permits the countdown.",
+        "87ECBD": "Wrong side restarts sequence zero.",
+        "87ECC3": "Select the original 40-visit phase.",
+        "87ECC5": "Require a fresh initialization next visit."
+      }
+    },
+    {
+      "at": "87ECC8",
+      "count": 8,
+      "m": 8,
+      "x": 8,
+      "role": "Each accepted visit consumes one count.",
+      "notes": {
+        "87ECCA": "Wait while the decremented count is nonzero.",
+        "87ECCE": "At zero select sequence two.",
+        "87ECD4": "Enter state six.",
+        "87ECD6": "Reset the phase marker."
+      }
+    },
+    {
+      "at": "87ECD9",
+      "count": 5,
+      "m": 8,
+      "x": 8,
+      "role": "Advance before interpreting the current flag byte.",
+      "notes": {
+        "87ECD9": "The common sequence service can leave the flag unchanged while the duration is nonzero.",
+        "87ECDF": "Bit 7 takes precedence and ends this phase.",
+        "87ECE1": "Any remaining nonzero byte attempts a launch. No additional facing check occurs here.",
+        "87ECE3": "Zero returns without launching."
+      }
+    },
+    {
+      "at": "87ECE4",
+      "count": 6,
+      "m": 8,
+      "x": 8,
+      "role": "Negative flags close the phase.",
+      "notes": {
+        "87ECE6": "Restart sequence one.",
+        "87ECEC": "Enter state four, the 48-visit check.",
+        "87ECEE": "Reset its first-visit flag."
+      }
+    },
+    {
+      "at": "87ED71",
+      "count": 11,
+      "m": 8,
+      "x": 8,
+      "role": "An unsigned subtraction chooses the player side.",
+      "notes": {
+        "87ED77": "Carry is set for player X greater than or equal to body X.",
+        "87ED79": "Restoring M8 preserves carry from the subtraction.",
+        "87ED7D": "Equality is grouped with the player on the right.",
+        "87ED81": "For a player to the left, a clear facing bit accepts.",
+        "87ED83": "The negative return value rejects the side."
+      }
+    },
+    {
+      "at": "87ED86",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "Player on the right, including equality.",
+      "notes": {
+        "87ED88": "A clear bit 6 now rejects the side.",
+        "87ED8A": "A zero result satisfies both callers' BPL tests."
+      }
+    },
+    {
+      "at": "87ECF1",
+      "count": 17,
+      "m": 8,
+      "x": 8,
+      "role": "Attempt the bomb first, preserving the player-facing mask.",
+      "notes": {
+        "87ECF1": "Use word indexes for child allocation.",
+        "87ECF3": "Scan the hostile bank. Success returns Z set, X16 and M8.",
+        "87ECF7": "A full bank skips both the bomb and its companion.",
+        "87ECF9": "Claim the record.",
+        "87ECFE": "Write projectile family $25.",
+        "87ED03": "Copy resource byte +$18.",
+        "87ED08": "Copy family byte +$16.",
+        "87ED0F": "Combine +$11 with the saved mask into the child flags.",
+        "87ED14": "Facing right remaps the marker. Facing left uses the byte unchanged.",
+        "87ED18": "Join at the marker comparison."
+      }
+    },
+    {
+      "at": "87ED1A",
+      "count": 7,
+      "m": 8,
+      "x": 16,
+      "role": "Map the launch side from facing and the positive flag.",
+      "notes": {
+        "87ED1C": "Facing right swaps markers one and two by XOR with three.",
+        "87ED1E": "Only a mapped value of one selects the negative displacement.",
+        "87ED20": "Set M16 and clear carry while retaining the comparison's Z flag.",
+        "87ED22": "All other values select +7.",
+        "87ED24": "Use X minus seven.",
+        "87ED27": "Join at the coordinate addition."
+      }
+    },
+    {
+      "at": "87ED29",
+      "count": 12,
+      "m": 16,
+      "x": 16,
+      "role": "Place the bomb before trying a small effect.",
+      "notes": {
+        "87ED29": "The positive path starts with +7.",
+        "87ED2C": "Add the chosen displacement to the integer X word.",
+        "87ED2E": "Save X for the second allocation.",
+        "87ED30": "Write integer projectile X without resetting its preceding fraction.",
+        "87ED37": "Compute Y minus 28 pixels.",
+        "87ED39": "Cache the integer Y word.",
+        "87ED3B": "Write projectile Y. No owner pointer or aim velocity is set here.",
+        "87ED40": "Now scan the separate small-effect bank.",
+        "87ED44": "Failure preserves the projectile and skips the companion and following command."
+      }
+    },
+    {
+      "at": "87ED46",
+      "count": 18,
+      "m": 8,
+      "x": 16,
+      "role": "Complete the optional companion effect.",
+      "notes": {
+        "87ED46": "Claim the second slot.",
+        "87ED4B": "Effect family $10.",
+        "87ED50": "Subtype $28.",
+        "87ED57": "Copy the combined flags.",
+        "87ED5E": "Use the saved muzzle X.",
+        "87ED63": "Use the saved muzzle Y.",
+        "87ED66": "Restore byte widths for the command call.",
+        "87ED6A": "This command requires both allocations to have succeeded.",
+        "87ED6E": "Normalize widths on either failed allocation and after success."
+      }
+    },
+    {
+      "at": "80D4F3",
+      "count": 7,
+      "m": 16,
+      "x": 8,
+      "role": "Projectile family dispatch.",
+      "notes": {
+        "80D4F3": "Restore byte accumulator after the position snapshot.",
+        "80D4F7": "Clear bit 7 of +$0E.",
+        "80D4FD": "Read the program-bank word at $F793 + twice the family."
+      }
+    },
+    {
+      "at": "80F8AD",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Projectile $25 bridge.",
+      "notes": {
+        "80F8AD": "Call with D pointing at the projectile record."
+      }
+    },
+    {
+      "at": "83AD4B",
+      "count": 7,
+      "m": 8,
+      "x": 8,
+      "role": "Bomb state dispatch precedes contact handling.",
+      "notes": {
+        "83AD4D": "Use the even byte offset from +$01.",
+        "83AD52": "Restore cached flag bits after the state handler.",
+        "83AD56": "A live record continues to contact checks.",
+        "83AD58": "An already released record returns without attempting contact."
+      }
+    },
+    {
+      "at": "83AD59",
+      "count": 9,
+      "m": 8,
+      "x": 8,
+      "role": "Contact and damage can request deferred explosion.",
+      "notes": {
+        "83AD59": "Test outgoing contact.",
+        "83AD5D": "Nonzero schedules state four.",
+        "83AD5F": "Otherwise process incoming player-shot contact.",
+        "83AD63": "Zero continues to the normal visibility test.",
+        "83AD65": "Positive response first clears flag bits. Negative schedules explosion.",
+        "83AD69": "Set state four for a later dispatch.",
+        "83AD6B": "Reset the substate.",
+        "83AD6D": "Tail-call the position service without a local visibility rejection here."
+      }
+    },
+    {
+      "at": "83AD71",
+      "count": 6,
+      "m": 8,
+      "x": 8,
+      "role": "Regular visibility check can release a shot without creating an explosion.",
+      "notes": {
+        "83AD73": "Clear bits 1 through 3 after a positive response.",
+        "83AD75": "Update the eligibility byte.",
+        "83AD7B": "A zero byte branches directly to release."
+      }
+    },
+    {
+      "at": "83AD7E",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Direct out-of-range retirement.",
+      "notes": {
+        "83AD7E": "Skip the explosion producer on this release path."
+      }
+    },
+    {
+      "at": "83AD88",
+      "count": 34,
+      "m": 8,
+      "x": 8,
+      "role": "Sample the target on projectile initialization.",
+      "notes": {
+        "83AD8D": "Set the $C3BB bounds offset. DBR $86 yields a centered box with half-extents three.",
+        "83AD8F": "Read player integer X during the child's initialization visit.",
+        "83AD93": "Subtract the projectile integer X.",
+        "83AD98": "Three shifts give eight times that difference modulo 65536 in 1/256 pixel units.",
+        "83AD9D": "Initial upward velocity is 1542 subpixels per visit.",
+        "83ADA5": "Save flag bits 1 through 3.",
+        "83ADA7": "Zero horizontal acceleration.",
+        "83ADAB": "Set downward acceleration to 68.",
+        "83ADAF": "Store contact damage three.",
+        "83ADB1": "Also set +$28 to three.",
+        "83ADB5": "Set health four.",
+        "83ADB7": "Clear contact flags.",
+        "83ADBF": "Select flight for the next projectile dispatch.",
+        "83ADC1": "Start with trajectory offset zero.",
+        "83ADC7": "Initialize sequence five. No position integration occurs here."
+      }
+    },
+    {
+      "at": "83ADCC",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Flight substate dispatch.",
+      "notes": {
+        "83ADCE": "Three bank $83 words use +$02 as their byte offset."
+      }
+    },
+    {
+      "at": "83ADD7",
+      "count": 11,
+      "m": 8,
+      "x": 8,
+      "role": "Gravity acts before the speed sign is tested.",
+      "notes": {
+        "83ADD7": "Subtract the low acceleration byte from upward speed and integrate both axes.",
+        "83ADDF": "Remain while speed is nonnegative. Uninterrupted, 1542 minus 22 times 68 is +46 and the next step gives -22.",
+        "83ADE5": "Start sequence four after the sign change.",
+        "83ADEB": "Select the intermediate flight phase.",
+        "83ADED": "Restore M8 on both paths."
+      }
+    },
+    {
+      "at": "83ADF0",
+      "count": 17,
+      "m": 8,
+      "x": 8,
+      "role": "The intermediate phase examines flags before advancement.",
+      "notes": {
+        "83ADF2": "Nonnegative flags continue acceleration and motion.",
+        "83ADF6": "On bit 7 set, select sequence six.",
+        "83ADFC": "Stop horizontal motion.",
+        "83AE01": "Set signed upward speed to -384, equivalent to 1.5 pixels down per visit.",
+        "83AE09": "Move the integer Y origin up three immediately, preserving the fraction.",
+        "83AE0F": "Select constant descent for the next visit.",
+        "83AE11": "Reset the next state byte."
+      }
+    },
+    {
+      "at": "83AE14",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Intermediate motion continues while the flag is nonnegative.",
+      "notes": {
+        "83AE14": "Apply the same vertical acceleration as during ascent.",
+        "83AE18": "Advance the sequence after movement."
+      }
+    },
+    {
+      "at": "83AE1D",
+      "count": 10,
+      "m": 8,
+      "x": 8,
+      "role": "Final descent uses a vertical-only step.",
+      "notes": {
+        "83AE1D": "Apply vertical velocity without another gravity addition.",
+        "83AE21": "Advance the sequence.",
+        "83AE25": "Resolve terrain only after this step.",
+        "83AE2D": "Continue unless floor bit 2 is set.",
+        "83AE31": "Schedule state four. The outer controller can still process this visit.",
+        "83AE33": "Reset the flight substate."
+      }
+    },
+    {
+      "at": "83AE36",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Release before the explosion request.",
+      "notes": {
+        "83AE36": "Clear the projectile record's active words, retaining the coordinates.",
+        "83AE3A": "Try a separate actor slot. Failure does not resurrect the projectile."
+      }
+    },
+    {
+      "at": "84A445",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Allocate the explosion in the actor bank.",
+      "notes": {
+        "84A445": "Request a $40-byte slot in [$0E68,$1228). X becomes 16-bit."
+      }
+    },
+    {
+      "at": "84A449",
+      "count": 11,
+      "m": 8,
+      "x": 16,
+      "role": "Initialize the explosion request only on success.",
+      "notes": {
+        "84A449": "If full, skip all actor writes.",
+        "84A44B": "Claim the record.",
+        "84A450": "Select actor $4A.",
+        "84A457": "Copy integer X.",
+        "84A45C": "Copy integer Y.",
+        "84A45F": "Restore 8-bit accumulator and indexes."
+      }
+    },
+    {
+      "at": "80FB39",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Actor $4A bridge.",
+      "notes": {
+        "80FB39": "This new actor uses the main actor pass, which can still run later in the same ordinary frame."
+      }
+    },
+    {
+      "at": "87C70A",
+      "count": 17,
+      "m": 8,
+      "x": 8,
+      "role": "Explosion initialization.",
+      "notes": {
+        "87C70C": "A nonzero state selects the active check.",
+        "87C70E": "Run common actor setup.",
+        "87C717": "Cache player flag bits 4 and 5.",
+        "87C723": "Merge these with bit 0 and forced bit 2.",
+        "87C725": "Clear the queue selector.",
+        "87C729": "Set damage three.",
+        "87C72B": "Set +$27 to three.",
+        "87C72F": "Start sequence zero."
+      }
+    },
+    {
+      "at": "87C73F",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "Both camera-check paths join here.",
+      "notes": {
+        "87C744": "Offset $D2F5 under DBR $86 gives centered half-extents 20 and 20.",
+        "87C746": "Return in M16. The caller's slot traversal restores its own widths."
+      }
+    },
+    {
+      "at": "87C747",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Explosion termination uses the prior signed flag.",
+      "notes": {
+        "87C749": "Nonnegative flags proceed to the damage test.",
+        "87C74B": "Bit 7 ends the explosion before another contact check."
+      }
+    },
+    {
+      "at": "87C74F",
+      "count": 5,
+      "m": 8,
+      "x": 8,
+      "role": "Gate explosion contact on bit zero.",
+      "notes": {
+        "87C750": "A clear low bit skips contact.",
+        "87C752": "Check contact only on enabled visits.",
+        "87C756": "Advance the sequence after contact.",
+        "87C75A": "Refresh camera eligibility."
+      }
+    },
+    {
+      "at": "848EEA",
+      "count": 5,
+      "m": 8,
+      "x": 8,
+      "role": "Flag persistence relevant to the parent launch decision.",
+      "notes": {
+        "848EEC": "Use 8-bit duration and indexes.",
+        "848EEE": "Decrement sequence duration.",
+        "848EF0": "A nonzero remainder jumps to status restoration without changing +$0F. The parent tests the current byte on every state-six visit."
+      }
+    },
+    {
+      "at": "848F38",
+      "count": 7,
+      "m": 16,
+      "x": 8,
+      "role": "New sequence entry on the advancement path.",
+      "notes": {
+        "848F38": "Install the new cursor.",
+        "848F3E": "Load its duration.",
+        "848F44": "Copy byte one into +$0F. The parent launch decision does not clear this byte."
+      }
+    }
+  ],
+  "fields": [
+    {
+      "base": "Actor $5B",
+      "offset": "+$01",
+      "size": 1,
+      "meaning": "Even state offset 0, 2, 4 or 6 in the $EC32 directory.",
+      "refs": [
+        "87EC02",
+        "87EC7C",
+        "87ECA3",
+        "87ECC3",
+        "87ECD4",
+        "87ECEC"
+      ]
+    },
+    {
+      "base": "Actor $5B",
+      "offset": "+$02",
+      "size": 1,
+      "meaning": "First-visit latch for the 40- and 48-count timers.",
+      "refs": [
+        "87EC89",
+        "87ECA5",
+        "87ECB0",
+        "87ECEE"
+      ]
+    },
+    {
+      "base": "Actor $5B",
+      "offset": "+$0B",
+      "size": 1,
+      "meaning": "Placement subtype. Bit 0 restricts admission. The whole byte is ORed into +$11.",
+      "refs": [
+        "87EC3A",
+        "87EC55",
+        "87EC57"
+      ]
+    },
+    {
+      "base": "Actor $5B",
+      "offset": "+$0F",
+      "size": 1,
+      "meaning": "Current sequence flag. Negative ends state six, zero waits and positive attempts a launch.",
+      "refs": [
+        "87ECDD",
+        "87ED16",
+        "87ED1A",
+        "848F44"
+      ]
+    },
+    {
+      "base": "Actor $5B",
+      "offset": "+$11",
+      "size": 1,
+      "meaning": "Bit 6 selects the right side when set and mirrors the marker mapping.",
+      "refs": [
+        "87EC57",
+        "87ED0B",
+        "87ED7B"
+      ]
+    },
+    {
+      "base": "Actor $5B",
+      "offset": "+$20",
+      "size": 2,
+      "meaning": "Data-bank hitbox offset $D4DD.",
+      "refs": [
+        "87EC70"
+      ]
+    },
+    {
+      "base": "Actor $5B",
+      "offset": "+$26",
+      "size": 1,
+      "meaning": "Body contact damage four.",
+      "refs": [
+        "87EC61"
+      ]
+    },
+    {
+      "base": "Actor $5B",
+      "offset": "+$27",
+      "size": 1,
+      "meaning": "Body health sixteen.",
+      "refs": [
+        "87EC65"
+      ]
+    },
+    {
+      "base": "Actor $5B",
+      "offset": "+$34",
+      "size": 1,
+      "meaning": "Unsigned countdown. A failed side check after the initial 40 visits resets it to one.",
+      "refs": [
+        "87EC8D",
+        "87EC8F",
+        "87EC98",
+        "87ECB4",
+        "87ECC8"
+      ]
+    },
+    {
+      "base": "Actor $5B",
+      "offset": "+$35",
+      "size": 1,
+      "meaning": "Flag bits 1 through 3 cached on initialization and reapplied to the actor and both children.",
+      "refs": [
+        "87EC5D",
+        "87EBFE",
+        "87ED0D",
+        "87ED55"
+      ]
+    },
+    {
+      "base": "Actor $5B",
+      "offset": "+$36",
+      "size": 2,
+      "meaning": "Saved integer bomb X, used when the companion effect is allocated.",
+      "refs": [
+        "87ED2E",
+        "87ED5C"
+      ]
+    },
+    {
+      "base": "Actor $5B",
+      "offset": "+$38",
+      "size": 2,
+      "meaning": "Saved integer bomb Y at body Y minus 28 pixels.",
+      "refs": [
+        "87ED39",
+        "87ED61"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$0BAD",
+      "size": 2,
+      "meaning": "Player integer X sampled separately for admission, facing and initial bomb velocity.",
+      "refs": [
+        "87EC45",
+        "87ED73",
+        "83AD8F"
+      ]
+    },
+    {
+      "base": "Projectile $25",
+      "offset": "+$01",
+      "size": 1,
+      "meaning": "Offset 0 initializes, 2 flies and 4 releases before the explosion attempt.",
+      "refs": [
+        "83AD4B",
+        "83AD69",
+        "83ADBF",
+        "83AE31"
+      ]
+    },
+    {
+      "base": "Projectile $25",
+      "offset": "+$02",
+      "size": 1,
+      "meaning": "Flight offset 0 for ascent, 2 for intermediate motion, 4 for descent.",
+      "refs": [
+        "83ADCC",
+        "83ADEB",
+        "83AE0F"
+      ]
+    },
+    {
+      "base": "Projectile $25",
+      "offset": "+$05",
+      "size": 2,
+      "meaning": "Integer X at body X plus or minus seven. Earlier fractional byte is not overwritten.",
+      "refs": [
+        "87ED30",
+        "83AD93"
+      ]
+    },
+    {
+      "base": "Projectile $25",
+      "offset": "+$08",
+      "size": 2,
+      "meaning": "Integer launch Y with a three-pixel upward correction at the final transition.",
+      "refs": [
+        "87ED3B",
+        "83AE09"
+      ]
+    },
+    {
+      "base": "Projectile $25",
+      "offset": "+$1A",
+      "size": 2,
+      "meaning": "Signed horizontal velocity in 1/256 pixel units. Zeroed at the start of constant descent.",
+      "refs": [
+        "83AD98",
+        "83ADFC"
+      ]
+    },
+    {
+      "base": "Projectile $25",
+      "offset": "+$1C",
+      "size": 2,
+      "meaning": "Signed upward velocity in 1/256 pixel units, initially +1542 and later -384.",
+      "refs": [
+        "83AD9D",
+        "83ADDD",
+        "83AE01"
+      ]
+    },
+    {
+      "base": "Projectile $25",
+      "offset": "+$1E",
+      "size": 1,
+      "meaning": "Downward acceleration of 68 per integrated flight visit.",
+      "refs": [
+        "83ADAB",
+        "83ADD7"
+      ]
+    },
+    {
+      "base": "Projectile $25",
+      "offset": "+$20",
+      "size": 2,
+      "meaning": "Data-bank hitbox offset $C3BB.",
+      "refs": [
+        "83AD8D"
+      ]
+    },
+    {
+      "base": "Projectile $25",
+      "offset": "+$26",
+      "size": 1,
+      "meaning": "Contact damage is already three during flight.",
+      "refs": [
+        "83ADAF"
+      ]
+    },
+    {
+      "base": "Actor $4A",
+      "offset": "+$0F",
+      "size": 1,
+      "meaning": "Prior sequence flags. Bit 7 releases before bit 0 enables contact.",
+      "refs": [
+        "87C747",
+        "87C749",
+        "87C74F"
+      ]
+    },
+    {
+      "base": "Actor $4A",
+      "offset": "+$20",
+      "size": 2,
+      "meaning": "Separate explosion bounds offset $D2F5.",
+      "refs": [
+        "87C744"
+      ]
+    }
+  ],
+  "pointers": [
+    {
+      "at": "80D258",
+      "width": 2,
+      "target": "80D4A3",
+      "use": "80D257",
+      "meaning": "Regular hostile projectile traversal.",
+      "bank": "80"
+    },
+    {
+      "at": "80D272",
+      "width": 2,
+      "target": "80D500",
+      "use": "80D271",
+      "meaning": "Main actor walk.",
+      "bank": "80"
+    },
+    {
+      "at": "80D50D",
+      "width": 2,
+      "target": "80D546",
+      "use": "80D50C",
+      "meaning": "Snapshot integer coordinates and dispatch the current actor.",
+      "bank": "80"
+    },
+    {
+      "at": "80F9A9",
+      "width": 2,
+      "bank": "80",
+      "target": "80FB8E",
+      "use": "80D55A",
+      "meaning": "Word at $F8F3 + 2*$5B in bank $80."
+    },
+    {
+      "at": "80F987",
+      "width": 2,
+      "bank": "80",
+      "target": "80FB39",
+      "use": "80D55A",
+      "meaning": "The later explosion is actor $4A in this same table."
+    },
+    {
+      "at": "80FB8F",
+      "width": 3,
+      "target": "87EBFE",
+      "use": "80FB8E",
+      "meaning": "Long operand of the verified selector $5B bridge."
+    },
+    {
+      "at": "87EC32",
+      "width": 2,
+      "bank": "87",
+      "target": "87EC3A",
+      "use": "87EC04",
+      "meaning": "State zero performs the admission test and initialization."
+    },
+    {
+      "at": "87EC34",
+      "width": 2,
+      "bank": "87",
+      "target": "87EC81",
+      "use": "87EC04",
+      "meaning": "State two waits 40 visits."
+    },
+    {
+      "at": "87EC36",
+      "width": 2,
+      "bank": "87",
+      "target": "87ECA8",
+      "use": "87EC04",
+      "meaning": "State four checks facing for 48 visits."
+    },
+    {
+      "at": "87EC38",
+      "width": 2,
+      "bank": "87",
+      "target": "87ECD9",
+      "use": "87EC04",
+      "meaning": "State six consumes sequence flags."
+    },
+    {
+      "at": "87EC08",
+      "width": 3,
+      "target": "849B43",
+      "use": "87EC07",
+      "meaning": "Common player-weapon collision service."
+    },
+    {
+      "at": "87EC1A",
+      "width": 3,
+      "target": "828398",
+      "use": "87EC19",
+      "meaning": "Clear the activity, state and eligibility words."
+    },
+    {
+      "at": "87EC26",
+      "width": 3,
+      "target": "82808F",
+      "use": "87EC25",
+      "meaning": "Accept unsigned X minus camera X plus 96 below 448 and Y minus camera Y plus 80 below 384."
+    },
+    {
+      "at": "87EC2F",
+      "width": 3,
+      "target": "828387",
+      "use": "87EC2E",
+      "meaning": "Clear placement marker and free this slot."
+    },
+    {
+      "at": "87EC4C",
+      "width": 3,
+      "target": "828387",
+      "use": "87EC4B",
+      "meaning": "Release a rejected spawn with placement-marker handling."
+    },
+    {
+      "at": "87EC52",
+      "width": 3,
+      "target": "82827D",
+      "use": "87EC51",
+      "meaning": "Family setup reads the pair at $86:A5E4 + 2*($5B-1) = $86:A698, then loads initial flags through its second byte."
+    },
+    {
+      "at": "87EC94",
+      "width": 2,
+      "target": "87ED71",
+      "use": "87EC93",
+      "meaning": "Facing test after the initial delay.",
+      "bank": "87"
+    },
+    {
+      "at": "87ECB7",
+      "width": 2,
+      "target": "87ED71",
+      "use": "87ECB6",
+      "meaning": "Facing test during the sustained phase.",
+      "bank": "87"
+    },
+    {
+      "at": "87ECDA",
+      "width": 3,
+      "target": "848EEA",
+      "use": "87ECD9",
+      "meaning": "Advance sequence duration before testing +$0F."
+    },
+    {
+      "at": "87ECF4",
+      "width": 3,
+      "target": "828358",
+      "use": "87ECF3",
+      "meaning": "First free 64-byte hostile record in [$1428,$1628), eight slots."
+    },
+    {
+      "at": "87ED41",
+      "width": 3,
+      "target": "8282D3",
+      "use": "87ED40",
+      "meaning": "First free 32-byte effect in [$1928,$1D08), 31 slots."
+    },
+    {
+      "at": "80F7DD",
+      "width": 2,
+      "bank": "80",
+      "target": "80F8AD",
+      "use": "80D4FD",
+      "meaning": "Projectile $25 selects offset $4A in the hostile family table."
+    },
+    {
+      "at": "80F8AE",
+      "width": 3,
+      "target": "83AD4B",
+      "use": "80F8AD",
+      "meaning": "Bomb controller."
+    },
+    {
+      "at": "83AD82",
+      "width": 2,
+      "bank": "83",
+      "target": "83AD88",
+      "use": "83AD4D",
+      "meaning": "Offset zero initializes the bomb."
+    },
+    {
+      "at": "83AD84",
+      "width": 2,
+      "bank": "83",
+      "target": "83ADCC",
+      "use": "83AD4D",
+      "meaning": "Offset two dispatches flight phases."
+    },
+    {
+      "at": "83AD86",
+      "width": 2,
+      "bank": "83",
+      "target": "83AE36",
+      "use": "83AD4D",
+      "meaning": "Offset four releases and attempts the explosion."
+    },
+    {
+      "at": "83AD7F",
+      "width": 3,
+      "target": "8283A3",
+      "use": "83AD7E",
+      "meaning": "Clear projectile activity, state, eligibility and +$2C words."
+    },
+    {
+      "at": "83ADD1",
+      "width": 2,
+      "bank": "83",
+      "target": "83ADD7",
+      "use": "83ADCE",
+      "meaning": "Offset zero accelerates until the upward speed becomes negative."
+    },
+    {
+      "at": "83ADD3",
+      "width": 2,
+      "bank": "83",
+      "target": "83ADF0",
+      "use": "83ADCE",
+      "meaning": "Offset two waits on the previous sequence flag."
+    },
+    {
+      "at": "83ADD5",
+      "width": 2,
+      "bank": "83",
+      "target": "83AE1D",
+      "use": "83ADCE",
+      "meaning": "Offset four descends and tests the floor."
+    },
+    {
+      "at": "83ADD8",
+      "width": 3,
+      "target": "8281E8",
+      "use": "83ADD7",
+      "meaning": "Vertical acceleration and fixed-point movement."
+    },
+    {
+      "at": "83AE37",
+      "width": 3,
+      "target": "8283A3",
+      "use": "83AE36",
+      "meaning": "Projectile-specific release."
+    },
+    {
+      "at": "83AE3B",
+      "width": 3,
+      "target": "84A445",
+      "use": "83AE3A",
+      "meaning": "Deferred explosion producer."
+    },
+    {
+      "at": "84A446",
+      "width": 3,
+      "target": "828321",
+      "use": "84A445",
+      "meaning": "Main actor allocation, distinct from the shot bank."
+    },
+    {
+      "at": "80FB3A",
+      "width": 3,
+      "target": "87C70A",
+      "use": "80FB39",
+      "meaning": "Explosion entry."
+    }
+  ],
+  "gaps": [
+    "Stage and subtype below are hex. Each tuple gives decimal event index, X and Y for type 3 ID $5B. Stage 01 $01 has (4,415,416), (6,671,384). Stage 06 $01 has (67,5375,944), (76,5791,1184), (80,6047,1185). Stage 07 $40 has (22,1104,4816), (23,1091,5072), (25,1120,4560) and $00 has (28,1194,4688). Stage 09 $01 has (5,415,2432), (6,639,2400), (7,767,2464), (9,895,2416), (12,1055,2432). Stage 0B $01 has (3,193,674). Rows establish placements only. Activation, facing under different resource flags and live timing remain unverified.",
+    "The enabled X1 fallback route calls AddMegaTortoise, which passes the origin without using subid. Enemy.OnSpawn can face the player. The reviewed ROM uses the subtype gate and merges subtype bits into +$11. Managed attack timing uses fixed loop offsets. Native launch frequency depends on the actual sequence flags, which this CPU-only review does not enumerate.",
+    "The managed parent aims toward a point four pixels short of the player over 31 ticks at launch. The native bomb uses the integer X difference at initialization times eight in 1/256 pixel units. The managed transition uses fixed phase counters, starts contact damage at zero and sets damage three for an in-place explosion. The ROM stores three in bomb +$26, checks contact while active and allocates a separate explosion actor on retirement. The actual damage outcome and parity of host physics need traces."
+  ]
+}

@@ -1,0 +1,1377 @@
+{
+  "id": "x1-pool-f3cf-1b",
+  "game": "X1",
+  "title": "Pool $F3CF ID $1B, parameter-selected travel and linked oscillation",
+  "summary": "X1 USA 1.0 matching EnemyExtractor and HunterBaseStudio Mmx1Profile.cs. No family 1 ID $1B placement in the 13 original streams. Two creators provide distinct routes. Stage 1 has decimal tuples (stage,index,type,id,parameter,x,y) (1,35,1,22,0,4544,656) at $85:86BD for linked producer $16, and (1,19,3,33,128,3022,633) at $85:8640 plus (1,33,3,33,130,4382,633) at $85:86AD for actor $21. All three agree with 01.xlevel. The effect uses its first active call immediately after initialization. Nonnegative parameters choose paired displacement and rate rows. Parameter $80 follows a parent, temporarily borrowing two bytes beyond the effect slot to probe terrain. Other negative parameters select a timed random path. A request for phase four still permits that call to finish, including both program advances on the row-travel path. XSharp and HunterBaseStudio can distinguish the pool-local ID, the parameter mode and the source slot when tracing these transitions.",
+  "sources": [
+    "EnemyExtractor/RomImage.cs",
+    "MegaEDXCore/MegaEDX/MMXCore.cs",
+    "docs/parity/native-code/x1/x1-proximity.md",
+    "docs/parity/native-code/x1/x1-service-8490a0.md",
+    "docs/parity/native-code/x1/x1-service-8280b4.md",
+    "docs/parity/native-code/x1/x1-service-84a4ab.md",
+    "XSharp.LevelSandbox/Assets/Levels/X1/01.xlevel"
+  ],
+  "blocks": [
+    {
+      "at": "80D35B",
+      "count": 19,
+      "m": 8,
+      "x": 8,
+      "role": "Normal pass over 31 records at $1928 through $1CE8. Each TCD selects one direct page.",
+      "notes": {
+        "80D35D": "Start at $1928.",
+        "80D360": "Point D to the current record.",
+        "80D361": "Narrow A and indexes.",
+        "80D365": "Skip a zero activity byte.",
+        "80D369": "Clear the previous high visibility bit.",
+        "80D36B": "Read the local ID.",
+        "80D36D": "Double in A8.",
+        "80D36E": "Transfer the byte offset.",
+        "80D36F": "Call a bank $80 word from $F3CF.",
+        "80D372": "Select wide A and clear carry.",
+        "80D375": "Advance $20 bytes.",
+        "80D37B": "Loop below $1D08.",
+        "80D37D": "Leave both register widths at eight bits."
+      }
+    },
+    {
+      "at": "80D380",
+      "count": 14,
+      "m": 8,
+      "x": 8,
+      "role": "Restricted pass dispatches only records with activity bit 7 set.",
+      "notes": {
+        "80D382": "Begin at the same pool head.",
+        "80D385": "Update D.",
+        "80D386": "Select M8/X8.",
+        "80D38A": "Zero is inactive.",
+        "80D38C": "Positive activity bypasses the controller.",
+        "80D390": "Remove visibility bit 7.",
+        "80D392": "Load ID.",
+        "80D394": "Scale by two.",
+        "80D395": "Transfer the displacement.",
+        "80D396": "Call the same table.",
+        "80D399": "Proceed to the next slot."
+      }
+    },
+    {
+      "at": "80D39B",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Positive activity in the restricted pass.",
+      "notes": {
+        "80D39D": "Skip if visibility bit 7 was clear.",
+        "80D39F": "Refresh submission without advancing state or timers."
+      }
+    },
+    {
+      "at": "80D3A3",
+      "count": 7,
+      "m": 8,
+      "x": 8,
+      "role": "Advance through the restricted pool.",
+      "notes": {
+        "80D3A6": "Increment by one record.",
+        "80D3AC": "Loop below the exclusive limit."
+      }
+    },
+    {
+      "at": "80F4D6",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "ID $1B bridge.",
+      "notes": {
+        "80F4D6": "Call the controller in bank $82.",
+        "80F4DA": "Return to the active loop."
+      }
+    },
+    {
+      "at": "82F18B",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Main dispatch with A and indexes narrow.",
+      "notes": {
+        "82F18B": "Read the unscaled phase byte.",
+        "82F18D": "Jump through the bank $82 word table. No local bounds check."
+      }
+    },
+    {
+      "at": "82F196",
+      "count": 22,
+      "m": 8,
+      "x": 8,
+      "role": "Phase zero seeds common attributes and configures motion only for $80.",
+      "notes": {
+        "82F198": "Arm phase two.",
+        "82F19A": "Queue offset zero.",
+        "82F19E": "Start attributes at $25.",
+        "82F1A4": "Cache the runtime byte from $7F:8218.",
+        "82F1AA": "Skip this setup unless the parameter equals $80.",
+        "82F1AE": "First half-cycle countdown is 15.",
+        "82F1B0": "Start in direction zero.",
+        "82F1B4": "Horizontal rate increment magnitude $50.",
+        "82F1B6": "No vertical acceleration.",
+        "82F1BD": "Initial signed 8.8 X rate $047D.",
+        "82F1C2": "Initial Y rate $0100, subtracted from Y."
+      }
+    },
+    {
+      "at": "82F1C6",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "All parameters start the same program. Execution continues into the active routing immediately.",
+      "notes": {
+        "82F1C8": "Select group $1A.",
+        "82F1CC": "Start program three."
+      }
+    },
+    {
+      "at": "82F1D0",
+      "count": 5,
+      "m": 8,
+      "x": 8,
+      "role": "Route nonnegative parameters to the table-driven path.",
+      "notes": {
+        "82F1D2": "Bit 7 set enters the next test.",
+        "82F1D4": "Use +$02 directly as a byte displacement.",
+        "82F1D6": "Call initialization or travel.",
+        "82F1D9": "Skip the linked probe and camera retirement checks."
+      }
+    },
+    {
+      "at": "82F1DB",
+      "count": 5,
+      "m": 8,
+      "x": 8,
+      "role": "Separate exact $80 from other negative parameters.",
+      "notes": {
+        "82F1DD": "Only $80 dereferences the stored parent.",
+        "82F1DF": "Use the even subphase directly.",
+        "82F1E1": "Call random initialization or timed movement.",
+        "82F1E4": "Go to the common program and queue tail."
+      }
+    },
+    {
+      "at": "82F1E6",
+      "count": 8,
+      "m": 8,
+      "x": 8,
+      "role": "Parameter $80 follows a direct-page pointer saved by its creator.",
+      "notes": {
+        "82F1E8": "X16 receives the parent address.",
+        "82F1EA": "Read parent +$02 without an activity or ID check.",
+        "82F1ED": "Zero takes the alternate path with X16 still active.",
+        "82F1EF": "Restore X8.",
+        "82F1F1": "Run the short-cycle helper.",
+        "82F1F4": "Choose attributes from the resulting X rate sign.",
+        "82F1F7": "Join the linked origin probe."
+      }
+    },
+    {
+      "at": "82F1F9",
+      "count": 12,
+      "m": 8,
+      "x": 16,
+      "role": "When parent +$02 is zero, inspect its parameter before running the long cycle.",
+      "notes": {
+        "82F1F9": "Fetch parent +$0B.",
+        "82F1FC": "Return to byte indexes.",
+        "82F200": "Unsigned values below $EE keep the previous motion setup.",
+        "82F204": "Otherwise restore attribute $25.",
+        "82F208": "Use horizontal acceleration magnitude eight.",
+        "82F20A": "Clear low X velocity.",
+        "82F20C": "Clear high X velocity.",
+        "82F20E": "Reset queue offset.",
+        "82F210": "Use the long-cycle helper without resetting its current timer."
+      }
+    },
+    {
+      "at": "82F213",
+      "count": 16,
+      "m": 8,
+      "x": 8,
+      "role": "Linked path only. Temporarily use a zero probe offset, then check the camera envelope.",
+      "notes": {
+        "82F217": "Preserve the word at +$29, which aliases the next pool record.",
+        "82F218": "Zero both offsets before sampling.",
+        "82F21A": "Sample material at the current origin.",
+        "82F21E": "The comparison is 16-bit and recomputes flags after PLD.",
+        "82F221": "Anything except $000E skips the first retirement request.",
+        "82F225": "Mark phase four.",
+        "82F228": "Restore the saved word on both paths.",
+        "82F22C": "Carry set outside relative X [-64,320) or Y [-64,288).",
+        "82F230": "Carry clear keeps the current phase, including any material-triggered request.",
+        "82F234": "Also request phase four on camera exit."
+      }
+    },
+    {
+      "at": "82F236",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "All active paths still step their program and request submission, even if marked for retirement.",
+      "notes": {
+        "82F236": "Advance the program timer.",
+        "82F23A": "Tail-call the visibility and queue helper."
+      }
+    },
+    {
+      "at": "82F246",
+      "count": 21,
+      "m": 8,
+      "x": 8,
+      "role": "Nonnegative parameter, subphase zero. REP #$21 sets M16 and clears carry, X remains narrow.",
+      "notes": {
+        "82F248": "Use the parameter as a raw byte offset, observed at multiples of four.",
+        "82F24C": "Add the signed second displacement word to Y.",
+        "82F24F": "Save displaced Y.",
+        "82F254": "Subtract the first displacement word from X.",
+        "82F257": "Save displaced X.",
+        "82F259": "Remember the new X as the travel origin.",
+        "82F25B": "Read the first rate word at the same offset.",
+        "82F25E": "Store horizontal rate.",
+        "82F260": "Read the paired vertical rate.",
+        "82F263": "Store vertical rate.",
+        "82F269": "Set horizontal increment $10.",
+        "82F26B": "Clear vertical decrement.",
+        "82F26F": "Select travel next time."
+      }
+    },
+    {
+      "at": "82F272",
+      "count": 13,
+      "m": 8,
+      "x": 8,
+      "role": "Travel compares only the low byte of the integer X difference before moving.",
+      "notes": {
+        "82F277": "Subtract the saved origin as a word.",
+        "82F279": "Select A8 before comparing.",
+        "82F27D": "Use the low byte of the first displacement word.",
+        "82F280": "Below the threshold skips retirement.",
+        "82F284": "Request phase four when at or beyond the distance.",
+        "82F286": "Still add +$1F to horizontal rate and subtract +$1E from vertical rate before integrating.",
+        "82F28A": "Advance the program here and again in the common tail."
+      }
+    },
+    {
+      "at": "82F28F",
+      "count": 21,
+      "m": 8,
+      "x": 8,
+      "role": "Random branch takes two independent draws, selecting X and Y from potentially different rows.",
+      "notes": {
+        "82F291": "Set subphase two.",
+        "82F293": "Draw for X.",
+        "82F297": "Mask to byte offsets 0,4,...,$1C.",
+        "82F29C": "Read the signed X rate word.",
+        "82F29F": "Store X rate.",
+        "82F2A1": "Draw for Y.",
+        "82F2A5": "Same offset mask in word mode.",
+        "82F2A9": "Read the second word of this selected row.",
+        "82F2AC": "Store Y rate.",
+        "82F2B2": "Initialize 60 subsequent movement calls.",
+        "82F2B6": "Add $10 to X rate.",
+        "82F2BA": "Also add $10 to Y rate."
+      }
+    },
+    {
+      "at": "82F2BD",
+      "count": 13,
+      "m": 8,
+      "x": 8,
+      "role": "Random branch subphase two. The high-byte adjustments follow integration.",
+      "notes": {
+        "82F2BD": "Decrement an eight-bit timer.",
+        "82F2BF": "Nonzero skips the retirement request.",
+        "82F2C3": "On zero, request phase four but finish this motion.",
+        "82F2C5": "Add both acceleration bytes, then add X velocity and subtract Y velocity.",
+        "82F2CB": "A negative horizontal high byte is retained.",
+        "82F2CD": "Otherwise clear only the high byte, retaining the fraction.",
+        "82F2D1": "Compute the flags of 2 minus the vertical high byte.",
+        "82F2D3": "Keep the high byte if the wrapped byte result has bit 7 clear.",
+        "82F2D5": "Otherwise replace only that high byte with two."
+      }
+    },
+    {
+      "at": "82F2D8",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Phase four retires on its own dispatch.",
+      "notes": {
+        "82F2D8": "Clear the activity, phase, auxiliary and visibility words via the direct release service."
+      }
+    },
+    {
+      "at": "82F2DC",
+      "count": 13,
+      "m": 8,
+      "x": 8,
+      "role": "Short cycle, direction zero. The current half chooses the acceleration even on the toggle call.",
+      "notes": {
+        "82F2DE": "Nonzero direction selects the additive helper.",
+        "82F2E0": "Decrement the shared countdown.",
+        "82F2E2": "Nonzero leaves the velocity seed unchanged.",
+        "82F2E6": "Reload 15.",
+        "82F2E8": "Change direction to one.",
+        "82F2EC": "Low byte of -$047D.",
+        "82F2F0": "High byte of -$047D.",
+        "82F2F2": "Subtract +$1F from horizontal rate before integration, including on the reseed call."
+      }
+    },
+    {
+      "at": "82F2F7",
+      "count": 11,
+      "m": 8,
+      "x": 8,
+      "role": "Short cycle, nonzero direction.",
+      "notes": {
+        "82F2F7": "Decrement the countdown.",
+        "82F2F9": "Nonzero avoids the toggle.",
+        "82F2FD": "Reload 15.",
+        "82F2FF": "Reset direction.",
+        "82F303": "Low byte of +$047D.",
+        "82F307": "High byte of +$047D.",
+        "82F309": "Add +$1F to horizontal rate, then integrate."
+      }
+    },
+    {
+      "at": "82F30E",
+      "count": 13,
+      "m": 8,
+      "x": 8,
+      "role": "Long cycle, direction zero. The first interval can be shorter than the reload.",
+      "notes": {
+        "82F310": "Nonzero direction selects the other half.",
+        "82F312": "Decrement the current countdown.",
+        "82F314": "Nonzero skips reseeding.",
+        "82F318": "Reload $39, decimal 57.",
+        "82F31A": "Set direction one.",
+        "82F31E": "Low byte of -$01C0.",
+        "82F322": "High byte of -$01C0.",
+        "82F324": "Subtract the horizontal step, then integrate."
+      }
+    },
+    {
+      "at": "82F329",
+      "count": 11,
+      "m": 8,
+      "x": 8,
+      "role": "Long cycle, nonzero direction.",
+      "notes": {
+        "82F329": "Decrement the countdown.",
+        "82F32B": "Nonzero keeps the seed.",
+        "82F32F": "Reload 57.",
+        "82F331": "Reset direction.",
+        "82F335": "Low byte of +$01C0.",
+        "82F339": "High byte of +$01C0.",
+        "82F33B": "Add the horizontal step, then integrate."
+      }
+    },
+    {
+      "at": "82F340",
+      "count": 10,
+      "m": 8,
+      "x": 8,
+      "role": "Short cycle updates attributes after movement.",
+      "notes": {
+        "82F342": "Default to $25.",
+        "82F344": "Default to queue offset zero.",
+        "82F348": "Keep defaults if the X rate is nonnegative.",
+        "82F34C": "Negative X rate selects $05.",
+        "82F350": "Use queue offset four."
+      }
+    },
+    {
+      "at": "81F630",
+      "count": 9,
+      "m": 8,
+      "x": 16,
+      "role": "One producer calls with X16. The camera and quota gate the countdown.",
+      "notes": {
+        "81F632": "Zero quota returns.",
+        "81F634": "Check the current producer position.",
+        "81F638": "Outside does not decrement the timer.",
+        "81F63A": "Decrement the attempt delay.",
+        "81F63C": "Nonzero returns.",
+        "81F640": "Reload 15 before allocation.",
+        "81F642": "Find a zero word at $1928 + $20 * slot, returning Z set on success and X16."
+      }
+    },
+    {
+      "at": "81F646",
+      "count": 29,
+      "m": 8,
+      "x": 16,
+      "role": "Publish the linked $80 variant.",
+      "notes": {
+        "81F646": "Allocation failure costs the interval but preserves quota.",
+        "81F648": "Spend one quota on success.",
+        "81F64A": "Activate with byte one.",
+        "81F64F": "Local effect ID $1B.",
+        "81F654": "Select parameter $80.",
+        "81F659": "Draw for X.",
+        "81F660": "Remember an offset from zero to seven.",
+        "81F66D": "Copy producer X minus 16 plus the offset.",
+        "81F670": "Draw for Y.",
+        "81F677": "Remember an offset from zero to 63.",
+        "81F681": "Copy producer Y plus the offset.",
+        "81F684": "Read the current direct page.",
+        "81F685": "Store a live parent pointer in the child.",
+        "81F688": "Restore A8 but keep X16.",
+        "81F68A": "Return to the caller."
+      }
+    },
+    {
+      "at": "82B630",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "Second producer limits requests to ticks with the low two bits clear.",
+      "notes": {
+        "82B630": "Read global tick.",
+        "82B635": "Skip on any nonzero low pair.",
+        "82B637": "Allocate a small effect, widening indexes."
+      }
+    },
+    {
+      "at": "82B63B",
+      "count": 28,
+      "m": 8,
+      "x": 16,
+      "role": "Publish either the timed random variant or a nonnegative row displacement.",
+      "notes": {
+        "82B63B": "Failure skips publication and restores narrow indexes.",
+        "82B63D": "Activate the slot.",
+        "82B642": "Set local ID $1B.",
+        "82B645": "Default Y16 to $FFFF.",
+        "82B64C": "Producer +$02 equal to six preserves the default.",
+        "82B64E": "Otherwise draw a row.",
+        "82B652": "Choose a multiple of four up to $1C.",
+        "82B656": "Store the low byte, either $FF or a row offset.",
+        "82B65B": "Draw for Y. The random service restores the clear carry from REP #$21.",
+        "82B664": "Publish Y plus zero to 15.",
+        "82B667": "Draw for X.",
+        "82B675": "Publish X minus 12 plus zero to seven.",
+        "82B67A": "Restore X8 after success or failure."
+      }
+    },
+    {
+      "at": "80F4BD",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Family 1 ID $16 is the linked producer.",
+      "notes": {
+        "80F4BD": "Call the placed parent controller.",
+        "80F4C1": "Return to the effect pass."
+      }
+    },
+    {
+      "at": "81F4D0",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Parent secondary dispatch after its position and mode gates.",
+      "notes": {
+        "81F4D0": "Load the parent selector.",
+        "81F4D2": "Use an even byte offset in the bank $81 table."
+      }
+    },
+    {
+      "at": "81F513",
+      "count": 12,
+      "m": 8,
+      "x": 8,
+      "role": "Earlier parent setup seeds the first delay and quota.",
+      "notes": {
+        "81F515": "Set a separate parent counter.",
+        "81F517": "Clear the parent motion selector.",
+        "81F51B": "First eligible spawn call reaches zero.",
+        "81F51F": "Allow eight successful allocations.",
+        "81F526": "Seed vertical velocity.",
+        "81F528": "Clear integer Y before the later row offsets."
+      }
+    },
+    {
+      "at": "81F52B",
+      "count": 11,
+      "m": 8,
+      "x": 8,
+      "role": "Transition into the creator window.",
+      "notes": {
+        "81F52B": "Decrement the parent timer.",
+        "81F52D": "Return if nonzero.",
+        "81F531": "Call the parent program helper.",
+        "81F537": "Select phase four.",
+        "81F53B": "Load the parent timer with $FF.",
+        "81F53F": "Invoke the parent helper with X=$10."
+      }
+    },
+    {
+      "at": "81F543",
+      "count": 15,
+      "m": 8,
+      "x": 8,
+      "role": "Active parent phase. An expired timer resets +$02 instead of spawning.",
+      "notes": {
+        "81F548": "Skip the periodic control request unless the low nibble is zero.",
+        "81F54C": "Issue the periodic driver control call.",
+        "81F550": "Advance the parent program.",
+        "81F554": "Decrement parent +$0B.",
+        "81F556": "Nonzero enters the producer loop.",
+        "81F55A": "Reload $F0. This exceeds the linked child threshold $EE.",
+        "81F55E": "Call the parent helper with X=$0C.",
+        "81F561": "Clear the shared word low byte at $0BC4.",
+        "81F564": "Return parent selector to zero."
+      }
+    },
+    {
+      "at": "81F567",
+      "count": 23,
+      "m": 8,
+      "x": 8,
+      "role": "Set up a candidate origin before each attempt. The first offset is 12.",
+      "notes": {
+        "81F56B": "Preserve the previous descriptor.",
+        "81F56F": "Set the descriptor base.",
+        "81F573": "Save integer Y.",
+        "81F575": "Y16 starts at row three.",
+        "81F57A": "Save the row offset.",
+        "81F57F": "Restore original Y.",
+        "81F587": "Install the descriptor at base plus offset.",
+        "81F589": "Read absolute X from the first word of the row.",
+        "81F58C": "Set candidate X.",
+        "81F58E": "Read the row Y displacement.",
+        "81F594": "Set adjusted Y.",
+        "81F598": "Try the linked spawn with A8 and X16 before testing contact."
+      }
+    },
+    {
+      "at": "80D556",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "Separate actor dispatcher for the unlinked producer.",
+      "notes": {
+        "80D556": "Read the actor ID.",
+        "80D558": "Double the byte.",
+        "80D559": "Select the slot.",
+        "80D55A": "Use the actor table in bank $80."
+      }
+    },
+    {
+      "at": "80FA6C",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Family 3 ID $21 supplies the other two variants.",
+      "notes": {
+        "80FA6C": "Call its controller.",
+        "80FA70": "Return to the actor loop."
+      }
+    },
+    {
+      "at": "82AE11",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Actor $21 main dispatch.",
+      "notes": {
+        "82AE11": "Load main phase.",
+        "82AE13": "Use the even phase as an offset."
+      }
+    },
+    {
+      "at": "82AF97",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Active actor routes through its secondary table.",
+      "notes": {
+        "82AF97": "Load +$02.",
+        "82AF99": "Offsets four and six share the same handler."
+      }
+    },
+    {
+      "at": "82B07B",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Producer branch at the start of the shared handler.",
+      "notes": {
+        "82B07D": "Nonzero +$03 enters the recurring path.",
+        "82B07F": "Otherwise begin one-time setup before a later update."
+      }
+    },
+    {
+      "at": "82B0B5",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Recurring actor call site.",
+      "notes": {
+        "82B0B5": "Clear the local byte at +$2C.",
+        "82B0B7": "Try the unlinked producer before continuing the actor logic."
+      }
+    }
+  ],
+  "fields": [
+    {
+      "base": "Effect at $1928 + $20 * slot",
+      "offset": "+$00",
+      "size": 1,
+      "meaning": "The two observed producers increment a free activity byte to one. That runs in the ordinary pass. Positive slots in the restricted pass can only resubmit.",
+      "refs": [
+        "80D363",
+        "80D38C",
+        "81F64A",
+        "82B63D"
+      ]
+    },
+    {
+      "base": "Effect at $1928 + $20 * slot",
+      "offset": "+$01",
+      "size": 1,
+      "meaning": "Even byte offset 0, 2 or 4. Phase four is a deferred release on the next controller dispatch.",
+      "refs": [
+        "82F18B",
+        "82F198",
+        "82F225",
+        "82F234",
+        "82F284",
+        "82F2C3"
+      ]
+    },
+    {
+      "base": "Effect at $1928 + $20 * slot",
+      "offset": "+$02",
+      "size": 1,
+      "meaning": "Subphase offset 0 or 2 shared by both unlinked routes. No explicit zeroing at publication. The direct release clears this byte.",
+      "refs": [
+        "82F1D4",
+        "82F1DF",
+        "82F26F",
+        "82F291",
+        "82F2D8"
+      ]
+    },
+    {
+      "base": "Effect at $1928 + $20 * slot",
+      "offset": "+$03",
+      "size": 1,
+      "meaning": "Linked oscillation direction. Zero uses subtractive X acceleration, nonzero uses additive.",
+      "refs": [
+        "82F1B0",
+        "82F2DC",
+        "82F2E8",
+        "82F2FF",
+        "82F31A",
+        "82F331"
+      ]
+    },
+    {
+      "base": "Effect at $1928 + $20 * slot",
+      "offset": "+$04",
+      "size": 3,
+      "meaning": "16.8 X. Both producers overwrite only the integer word +$05. The row route measures X displacement before integration.",
+      "refs": [
+        "81F66D",
+        "82B675",
+        "82F257",
+        "82F274",
+        "82F286"
+      ]
+    },
+    {
+      "base": "Effect at $1928 + $20 * slot",
+      "offset": "+$07",
+      "size": 3,
+      "meaning": "16.8 Y. Both producers write only the integer word +$08. A positive signed Y rate moves upward.",
+      "refs": [
+        "81F681",
+        "82B664",
+        "82F24F",
+        "82F2C5"
+      ]
+    },
+    {
+      "base": "Effect at $1928 + $20 * slot",
+      "offset": "+$0A",
+      "size": 1,
+      "meaning": "ID $1B local to $80:F3CF. Identical ID writes into other pools do not identify this controller.",
+      "refs": [
+        "80D36B",
+        "80D392",
+        "81F64F",
+        "82B642"
+      ]
+    },
+    {
+      "base": "Effect at $1928 + $20 * slot",
+      "offset": "+$0B",
+      "size": 1,
+      "meaning": "Nonnegative values index paired word tables directly. Exact $80 uses a live parent. All higher values choose the timed random path.",
+      "refs": [
+        "82F1A6",
+        "82F1D0",
+        "82F1DB",
+        "82F248",
+        "81F654",
+        "82B656"
+      ]
+    },
+    {
+      "base": "Effect at $1928 + $20 * slot",
+      "offset": "+$0C",
+      "size": 2,
+      "meaning": "Integer X baseline for row travel or a direct-page address for the linked variant. The latter is used as X16 into low RAM.",
+      "refs": [
+        "82F259",
+        "82F277",
+        "81F685",
+        "82F1E8"
+      ]
+    },
+    {
+      "base": "Effect at $1928 + $20 * slot",
+      "offset": "+$0E",
+      "size": 1,
+      "meaning": "Visibility bits. Bit 7 allows refresh in a restricted pass.",
+      "refs": [
+        "80D369",
+        "80D390",
+        "80D39B",
+        "82F23A"
+      ]
+    },
+    {
+      "base": "Effect at $1928 + $20 * slot",
+      "offset": "+$10",
+      "size": 1,
+      "meaning": "Byte countdown, initially 15 for linked motion and 60 for random movement. Linked toggles reload 15 or 57.",
+      "refs": [
+        "82F1AE",
+        "82F2B2",
+        "82F2BD",
+        "82F2E6",
+        "82F318"
+      ]
+    },
+    {
+      "base": "Effect at $1928 + $20 * slot",
+      "offset": "+$11",
+      "size": 1,
+      "meaning": "Attribute byte $25 or $05 selected by the short cycle according to X rate sign.",
+      "refs": [
+        "82F19E",
+        "82F204",
+        "82F342",
+        "82F34C"
+      ]
+    },
+    {
+      "base": "Effect at $1928 + $20 * slot",
+      "offset": "+$12",
+      "size": 1,
+      "meaning": "Queue byte offset zero or four.",
+      "refs": [
+        "82F19A",
+        "82F20E",
+        "82F344",
+        "82F350"
+      ]
+    },
+    {
+      "base": "Effect at $1928 + $20 * slot",
+      "offset": "+$13",
+      "size": 1,
+      "meaning": "Program duration decremented by $84:8EEA. Row travel calls that service twice in a dispatch.",
+      "refs": [
+        "82F28A",
+        "82F236"
+      ]
+    },
+    {
+      "base": "Effect at $1928 + $20 * slot",
+      "offset": "+$16",
+      "size": 1,
+      "meaning": "Program group $1A used with program three.",
+      "refs": [
+        "82F1C8",
+        "82F1CC"
+      ]
+    },
+    {
+      "base": "Effect at $1928 + $20 * slot",
+      "offset": "+$18",
+      "size": 1,
+      "meaning": "Initial lookup byte from $7F:8218.",
+      "refs": [
+        "82F1A0",
+        "82F1A4"
+      ]
+    },
+    {
+      "base": "Effect at $1928 + $20 * slot",
+      "offset": "+$1A",
+      "size": 2,
+      "meaning": "Signed 8.8 X velocity. Random travel can clear the high byte separately.",
+      "refs": [
+        "82F1BD",
+        "82F25E",
+        "82F29F",
+        "82F2CD",
+        "82F346"
+      ]
+    },
+    {
+      "base": "Effect at $1928 + $20 * slot",
+      "offset": "+$1C",
+      "size": 2,
+      "meaning": "Signed 8.8 Y velocity. Random travel adjusts only its high byte after movement.",
+      "refs": [
+        "82F1C2",
+        "82F263",
+        "82F2AC",
+        "82F2D5"
+      ]
+    },
+    {
+      "base": "Effect at $1928 + $20 * slot",
+      "offset": "+$1E",
+      "size": 1,
+      "meaning": "Unsigned vertical step. Zero on linked and row routes, $10 added on random travel.",
+      "refs": [
+        "82F1B6",
+        "82F26B",
+        "82F2BA"
+      ]
+    },
+    {
+      "base": "Effect at $1928 + $20 * slot",
+      "offset": "+$1F",
+      "size": 1,
+      "meaning": "Unsigned horizontal step magnitude. $50 initially when linked, $08 under a parent condition, $10 on unlinked routes.",
+      "refs": [
+        "82F1B4",
+        "82F208",
+        "82F269",
+        "82F2B6"
+      ]
+    },
+    {
+      "base": "Temporary probe alias",
+      "offset": "D+$29",
+      "size": 2,
+      "meaning": "Signed X and Y offsets sampled by $84:90A0. These lie outside the $20-byte slot, at +$09 and +$0A of the following slot or $1D11/$1D12 for the last slot. Preserve, zero, sample and restore in order.",
+      "refs": [
+        "82F215",
+        "82F218",
+        "82F21A",
+        "82F228"
+      ]
+    },
+    {
+      "base": "Linked parent at child +$0C",
+      "offset": "+$02",
+      "size": 1,
+      "meaning": "Nonzero selects the short cycle, zero tests parent +$0B and uses the long cycle.",
+      "refs": [
+        "82F1EA",
+        "82F1ED"
+      ]
+    },
+    {
+      "base": "Linked parent at child +$0C",
+      "offset": "+$0B",
+      "size": 1,
+      "meaning": "When parent +$02 is zero, $EE or higher resets the X rate and changes its step before the long-cycle call.",
+      "refs": [
+        "82F1F9",
+        "82F1FE",
+        "82F20A"
+      ]
+    },
+    {
+      "base": "Parent direct page at $81:F630",
+      "offset": "+$03",
+      "size": 1,
+      "meaning": "Eligible producer calls decrement the timer. Zero reloads 15 before allocation.",
+      "refs": [
+        "81F63A",
+        "81F640"
+      ]
+    },
+    {
+      "base": "Parent direct page at $81:F630",
+      "offset": "+$0C",
+      "size": 1,
+      "meaning": "Remaining quota. Successful publication spends one.",
+      "refs": [
+        "81F630",
+        "81F648"
+      ]
+    },
+    {
+      "base": "Other producer at $82:B630",
+      "offset": "+$02",
+      "size": 1,
+      "meaning": "State six chooses $FF. Other states request a nonnegative row.",
+      "refs": [
+        "82B648",
+        "82B64A",
+        "82B64C",
+        "82B656"
+      ]
+    },
+    {
+      "base": "Assumed DBR $86, stride four",
+      "offset": "$DE2B",
+      "size": 32,
+      "meaning": "Eight (subtract X, add Y) pairs in order are (144,48), (144,-48), (96,40), (96,-40), (144,0), (64,0), (48,16), (48,-16).",
+      "refs": [
+        "82F24C",
+        "82F254",
+        "82F27D"
+      ]
+    },
+    {
+      "base": "Assumed DBR $86, stride four",
+      "offset": "$DE4B",
+      "size": 32,
+      "meaning": "Each X rate is 256. Paired Y rates are 224,-224,240,-240,0,0,112,-112 in units of 1/256 pixel.",
+      "refs": [
+        "82F25B",
+        "82F260"
+      ]
+    },
+    {
+      "base": "Assumed DBR $86, stride four",
+      "offset": "$DE6B",
+      "size": 32,
+      "meaning": "Independent draws index X values -1024,-1280,-1280,-1312,-1952,-1296,-1840,-1696 and Y values -256,-384,-128,-512,0,32,128,16.",
+      "refs": [
+        "82F29C",
+        "82F2A9"
+      ]
+    },
+    {
+      "base": "Parent direct page at $81:F630",
+      "offset": "+$0B",
+      "size": 1,
+      "meaning": "The active window starts at $FF. On expiry +$0B returns to $F0 and +$02 to zero, enabling the linked threshold branch.",
+      "refs": [
+        "81F53B",
+        "81F554",
+        "81F55A",
+        "81F564",
+        "82F1F9"
+      ]
+    }
+  ],
+  "pointers": [
+    {
+      "at": "80F405",
+      "width": 2,
+      "bank": "80",
+      "target": "80F4D6",
+      "use": "80D36F",
+      "meaning": "ID $1B selects the little-endian word at $80:F3CF + $36."
+    },
+    {
+      "at": "80F405",
+      "width": 2,
+      "bank": "80",
+      "target": "80F4D6",
+      "use": "80D396",
+      "meaning": "ID $1B selects the little-endian word at $80:F3CF + $36."
+    },
+    {
+      "at": "80F4D7",
+      "width": 3,
+      "bank": "82",
+      "target": "82F18B",
+      "use": "80F4D6",
+      "meaning": "Long operand for the effect controller."
+    },
+    {
+      "at": "80D3A0",
+      "width": 3,
+      "bank": "82",
+      "target": "8280B4",
+      "use": "80D39F",
+      "meaning": "Visibility refresh."
+    },
+    {
+      "at": "82F190",
+      "width": 2,
+      "bank": "82",
+      "target": "82F196",
+      "use": "82F18D",
+      "meaning": "Phase zero initializes and falls through."
+    },
+    {
+      "at": "82F192",
+      "width": 2,
+      "bank": "82",
+      "target": "82F1D0",
+      "use": "82F18D",
+      "meaning": "Phase two routes by parameter."
+    },
+    {
+      "at": "82F194",
+      "width": 2,
+      "bank": "82",
+      "target": "82F2D8",
+      "use": "82F18D",
+      "meaning": "Phase four releases the slot."
+    },
+    {
+      "at": "82F23E",
+      "width": 2,
+      "bank": "82",
+      "target": "82F246",
+      "use": "82F1D6",
+      "meaning": "Nonnegative parameter, subphase zero."
+    },
+    {
+      "at": "82F240",
+      "width": 2,
+      "bank": "82",
+      "target": "82F272",
+      "use": "82F1D6",
+      "meaning": "Nonnegative parameter, subphase two."
+    },
+    {
+      "at": "82F242",
+      "width": 2,
+      "bank": "82",
+      "target": "82F28F",
+      "use": "82F1E1",
+      "meaning": "Parameter $81..$FF, subphase zero."
+    },
+    {
+      "at": "82F244",
+      "width": 2,
+      "bank": "82",
+      "target": "82F2BD",
+      "use": "82F1E1",
+      "meaning": "Parameter $81..$FF, subphase two."
+    },
+    {
+      "at": "82F1CD",
+      "width": 3,
+      "bank": "84",
+      "target": "848F07",
+      "use": "82F1CC",
+      "meaning": "Start program."
+    },
+    {
+      "at": "82F21B",
+      "width": 3,
+      "bank": "84",
+      "target": "8490A0",
+      "use": "82F21A",
+      "meaning": "Material probe."
+    },
+    {
+      "at": "82F22D",
+      "width": 3,
+      "bank": "82",
+      "target": "82806E",
+      "use": "82F22C",
+      "meaning": "Camera envelope."
+    },
+    {
+      "at": "82F237",
+      "width": 3,
+      "bank": "84",
+      "target": "848EEA",
+      "use": "82F236",
+      "meaning": "Program step."
+    },
+    {
+      "at": "82F28B",
+      "width": 3,
+      "bank": "84",
+      "target": "848EEA",
+      "use": "82F28A",
+      "meaning": "Program step."
+    },
+    {
+      "at": "82F23B",
+      "width": 3,
+      "bank": "82",
+      "target": "8280B4",
+      "use": "82F23A",
+      "meaning": "Visibility queue tail."
+    },
+    {
+      "at": "82F287",
+      "width": 3,
+      "bank": "82",
+      "target": "828195",
+      "use": "82F286",
+      "meaning": "Add horizontal step, subtract vertical step, integrate."
+    },
+    {
+      "at": "82F30A",
+      "width": 3,
+      "bank": "82",
+      "target": "828195",
+      "use": "82F309",
+      "meaning": "Add horizontal step, subtract vertical step, integrate."
+    },
+    {
+      "at": "82F33C",
+      "width": 3,
+      "bank": "82",
+      "target": "828195",
+      "use": "82F33B",
+      "meaning": "Add horizontal step, subtract vertical step, integrate."
+    },
+    {
+      "at": "82F294",
+      "width": 3,
+      "bank": "84",
+      "target": "849086",
+      "use": "82F293",
+      "meaning": "Advance random state."
+    },
+    {
+      "at": "82F2A2",
+      "width": 3,
+      "bank": "84",
+      "target": "849086",
+      "use": "82F2A1",
+      "meaning": "Advance random state."
+    },
+    {
+      "at": "82F2C6",
+      "width": 3,
+      "bank": "82",
+      "target": "8281CF",
+      "use": "82F2C5",
+      "meaning": "Add both rate steps before integration."
+    },
+    {
+      "at": "82F2D9",
+      "width": 3,
+      "bank": "82",
+      "target": "828398",
+      "use": "82F2D8",
+      "meaning": "Direct removal."
+    },
+    {
+      "at": "82F2F3",
+      "width": 3,
+      "bank": "82",
+      "target": "828174",
+      "use": "82F2F2",
+      "meaning": "Subtract both step bytes before integration."
+    },
+    {
+      "at": "82F325",
+      "width": 3,
+      "bank": "82",
+      "target": "828174",
+      "use": "82F324",
+      "meaning": "Subtract both step bytes before integration."
+    },
+    {
+      "at": "82F1F2",
+      "width": 2,
+      "bank": "82",
+      "target": "82F2DC",
+      "use": "82F1F1",
+      "meaning": "Short-cycle motion."
+    },
+    {
+      "at": "82F1F5",
+      "width": 2,
+      "bank": "82",
+      "target": "82F340",
+      "use": "82F1F4",
+      "meaning": "Choose attributes after motion."
+    },
+    {
+      "at": "82F211",
+      "width": 2,
+      "bank": "82",
+      "target": "82F30E",
+      "use": "82F210",
+      "meaning": "Long-cycle motion."
+    },
+    {
+      "at": "81F635",
+      "width": 3,
+      "bank": "82",
+      "target": "82806E",
+      "use": "81F634",
+      "meaning": "Producer camera gate."
+    },
+    {
+      "at": "81F643",
+      "width": 3,
+      "bank": "82",
+      "target": "8282D3",
+      "use": "81F642",
+      "meaning": "Allocate the linked effect."
+    },
+    {
+      "at": "82B638",
+      "width": 3,
+      "bank": "82",
+      "target": "8282D3",
+      "use": "82B637",
+      "meaning": "Allocate an unlinked effect."
+    },
+    {
+      "at": "81F65A",
+      "width": 3,
+      "bank": "84",
+      "target": "849086",
+      "use": "81F659",
+      "meaning": "Advance random state while preserving caller flags."
+    },
+    {
+      "at": "81F671",
+      "width": 3,
+      "bank": "84",
+      "target": "849086",
+      "use": "81F670",
+      "meaning": "Advance random state while preserving caller flags."
+    },
+    {
+      "at": "82B64F",
+      "width": 3,
+      "bank": "84",
+      "target": "849086",
+      "use": "82B64E",
+      "meaning": "Advance random state while preserving caller flags."
+    },
+    {
+      "at": "82B65C",
+      "width": 3,
+      "bank": "84",
+      "target": "849086",
+      "use": "82B65B",
+      "meaning": "Advance random state while preserving caller flags."
+    },
+    {
+      "at": "82B668",
+      "width": 3,
+      "bank": "84",
+      "target": "849086",
+      "use": "82B667",
+      "meaning": "Advance random state while preserving caller flags."
+    },
+    {
+      "at": "80F3FB",
+      "width": 2,
+      "bank": "80",
+      "target": "80F4BD",
+      "use": "80D36F",
+      "meaning": "Family 1 ID $16, word at $80:F3CF + $2C."
+    },
+    {
+      "at": "80F4BE",
+      "width": 3,
+      "bank": "81",
+      "target": "81F483",
+      "use": "80F4BD",
+      "meaning": "Parent entry. Its active route reaches the +$02 dispatch at $81:F4D0."
+    },
+    {
+      "at": "81F4D5",
+      "width": 2,
+      "bank": "81",
+      "target": "81F4DB",
+      "use": "81F4D2",
+      "meaning": "Initial delay and quota setup."
+    },
+    {
+      "at": "81F4D7",
+      "width": 2,
+      "bank": "81",
+      "target": "81F52B",
+      "use": "81F4D2",
+      "meaning": "Transition countdown."
+    },
+    {
+      "at": "81F4D9",
+      "width": 2,
+      "bank": "81",
+      "target": "81F543",
+      "use": "81F4D2",
+      "meaning": "Active spawn window."
+    },
+    {
+      "at": "81F599",
+      "width": 2,
+      "bank": "81",
+      "target": "81F630",
+      "use": "81F598",
+      "meaning": "Attempt a linked spawn at this candidate."
+    },
+    {
+      "at": "80F935",
+      "width": 2,
+      "bank": "80",
+      "target": "80FA6C",
+      "use": "80D55A",
+      "meaning": "Family 3 ID $21 selects $80:F8F3 + $42."
+    },
+    {
+      "at": "80FA6D",
+      "width": 3,
+      "bank": "82",
+      "target": "82AE11",
+      "use": "80FA6C",
+      "meaning": "Long call to actor $21."
+    },
+    {
+      "at": "82AE18",
+      "width": 2,
+      "bank": "82",
+      "target": "82AF91",
+      "use": "82AE13",
+      "meaning": "Actor phase two reaches the secondary dispatch."
+    },
+    {
+      "at": "82AFD8",
+      "width": 2,
+      "bank": "82",
+      "target": "82B07B",
+      "use": "82AF99",
+      "meaning": "Actor secondary state four."
+    },
+    {
+      "at": "82AFDA",
+      "width": 2,
+      "bank": "82",
+      "target": "82B07B",
+      "use": "82AF99",
+      "meaning": "Actor secondary state six."
+    },
+    {
+      "at": "82B0B8",
+      "width": 2,
+      "bank": "82",
+      "target": "82B630",
+      "use": "82B0B7",
+      "meaning": "Call the periodic effect producer."
+    }
+  ],
+  "gaps": [
+    "These two producers are statically connected to placed controllers. Their runtime activation, order under freeze conditions, exact child counts and absence of other indirect producers are unverified. A producer countdown is per eligible helper invocation, potentially more than once per outer update.",
+    "Table data uses DBR $86 under the normal setup at $80:801B. The eight aligned displacements are established from the producer mask. There is no local clamp for other nonnegative parameters or mismatched subphase values.",
+    "The linked path does not verify the current occupant of the saved parent slot. No lifetime guarantee or stale-parent behavior was tested. Intermediate parent collision and camera logic, random sequences and program lengths are outside this static review."
+  ]
+}

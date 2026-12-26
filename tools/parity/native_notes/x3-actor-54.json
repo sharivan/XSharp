@@ -1,0 +1,3254 @@
+{
+  "id": "x3-actor-54",
+  "game": "X3",
+  "title": "Crush Crawfish room selection, capture and claw return",
+  "summary": "X3 USA SHA-1 B226F7EC59283B05C1E276E2F433893F45027CAC. Type 3 ID $54 resolves to the Crush Crawfish body in bank $03. Stage $06 event 127 is at (6176,1664). Stage $0C event 63 is at (2944,1152) alongside $56, $59 and $57. Both $54 placements use subtype zero. The rematch route starts with a different actor, stage $0C event 27, type 0 ID $0D subtype 8 at (1112,1298). It tests mask $80, selects checkpoint 6 and writes encounter 9. The body tests for that encounter and the final rematch state sets the same mask. Program-bank words use the recorded high-bank mirrors for the three global directories. Absolute data uses the normal DBR $06, established at $00:8038..803B. This is static source and package evidence.",
+  "sources": [
+    "EnemyExtractor/RomImage.cs",
+    "docs/bosses/X3.md",
+    "docs/bosses/review/X3-CrushCrawfish.md",
+    "docs/bosses/encounters/X3-CrushCrawfish.md",
+    "docs/bosses/review/crush-crawfish/README.md",
+    "docs/bosses/review/crush-crawfish/Contact.md",
+    "docs/bosses/review/crush-crawfish/Projectile.md",
+    "XSharp.Bosses.X3/Module.cs",
+    "XSharp.Bosses.X3/CrushCrawfish.cs",
+    "XSharp.Bosses.X3/Controllers/CrushCrawfishControl.cs",
+    "XSharp.Bosses.X3/Controllers/CrushCrawfishProjectileControl.cs",
+    "XSharp.LevelSandbox/Assets/Levels/X3/06.xlevel",
+    "XSharp.LevelSandbox/Assets/Levels/X3/12.xlevel",
+    "tools/parity/native_checkpoints.py"
+  ],
+  "blocks": [
+    {
+      "at": "80DD1A",
+      "m": 16,
+      "x": 8,
+      "count": 7,
+      "role": "Type 3 dispatcher with the enemy slot as D.",
+      "notes": {
+        "80DD1A": "Regular entry at $80:DD10 sets M16/X8 through REP #$20 with byte indexes already selected. The direct call at $80:DCF0 instead reaches this instruction in M8/X8 after $80:DCE8. Both paths continue with M8/X8 after this SEP.",
+        "80DD1E": "Clear the old display high bit.",
+        "80DD20": "Read ID $54.",
+        "80DD22": "Double the ID to byte offset $A8.",
+        "80DD24": "Fetch the word at $80:FA2F + $A8. The regular enemy pool uses $40-byte records at $0D18..$10D7."
+      }
+    },
+    {
+      "at": "80FCAB",
+      "m": 8,
+      "x": 8,
+      "count": 2,
+      "role": "ID $54 bridge.",
+      "notes": {
+        "80FCAB": "Call the controller in bank $03.",
+        "80FCAF": "Return to the enemy scan."
+      }
+    },
+    {
+      "at": "03D03D",
+      "m": 8,
+      "x": 8,
+      "count": 2,
+      "role": "Main body mode.",
+      "notes": {
+        "03D03D": "Load the already scaled byte offset.",
+        "03D03F": "Dispatch six bank-$03 words for offsets $00..$0A. The routine does not validate the offset."
+      }
+    },
+    {
+      "at": "03D04E",
+      "m": 8,
+      "x": 8,
+      "count": 8,
+      "role": "Auxiliary mode six.",
+      "notes": {
+        "03D050": "A negative +$33 bypasses the countdown.",
+        "03D054": "A nonzero decremented value skips the service.",
+        "03D056": "Call the common status handler.",
+        "03D05C": "Force action eight.",
+        "03D05E": "Check for defeat."
+      }
+    },
+    {
+      "at": "03D060",
+      "m": 8,
+      "x": 8,
+      "count": 3,
+      "role": "Auxiliary mode eight.",
+      "notes": {
+        "03D062": "Restore active mode.",
+        "03D064": "Rejoin combat immediately."
+      }
+    },
+    {
+      "at": "03D066",
+      "m": 8,
+      "x": 8,
+      "count": 5,
+      "role": "Auxiliary mode ten and shared check.",
+      "notes": {
+        "03D066": "Call the alternate status service.",
+        "03D06E": "Unless the mode changed to four continue into combat.",
+        "03D070": "Otherwise jump to defeat initialization."
+      }
+    },
+    {
+      "at": "03D073",
+      "m": 8,
+      "x": 8,
+      "count": 1,
+      "role": "Combat join.",
+      "notes": {
+        "03D073": "Tail transfer to the active handler."
+      }
+    },
+    {
+      "at": "03D077",
+      "m": 8,
+      "x": 8,
+      "count": 2,
+      "role": "Admission and introduction selector.",
+      "notes": {
+        "03D077": "Use +$02 as a byte offset.",
+        "03D079": "Select admission, ground check or introduction."
+      }
+    },
+    {
+      "at": "03D082",
+      "m": 8,
+      "x": 8,
+      "count": 5,
+      "role": "Distinguish ordinary stage and rematch.",
+      "notes": {
+        "03D082": "$04:D8CF returns the comparison of $1FAE with $0C.",
+        "03D086": "Equality selects the rematch gate.",
+        "03D08B": "BIT loads V from $1FC2 bit 6. Clear admits the ordinary encounter.",
+        "03D08D": "A cleared encounter uses the ordinary completion path."
+      }
+    },
+    {
+      "at": "03D090",
+      "m": 8,
+      "x": 8,
+      "count": 4,
+      "role": "Reject the other rematch occupants.",
+      "notes": {
+        "03D090": "Read the room selector set by the portal.",
+        "03D095": "Require nine.",
+        "03D097": "Mismatch retires the slot directly."
+      }
+    },
+    {
+      "at": "03D09B",
+      "m": 8,
+      "x": 8,
+      "count": 8,
+      "role": "Wait for an idle rematch player and request entry.",
+      "notes": {
+        "03D09E": "Nonzero player state defers this rematch without removing the actor.",
+        "03D0A0": "Request player control lock. Ordinary admission starts here.",
+        "03D0A4": "Clear the three shared boss-state bytes.",
+        "03D0AF": "Move to the grounding check. The command requests before $03:D0C3 are outside this listing."
+      }
+    },
+    {
+      "at": "03D0C3",
+      "m": 8,
+      "x": 8,
+      "count": 6,
+      "role": "Additional rematch setup.",
+      "notes": {
+        "03D0C8": "Ordinary entry returns.",
+        "03D0CC": "Set the shared room-load selection to nine.",
+        "03D0CF": "Tail call the load service."
+      }
+    },
+    {
+      "at": "03D0D3",
+      "m": 8,
+      "x": 8,
+      "count": 1,
+      "role": "Wait return.",
+      "notes": {
+        "03D0D3": "Preserve current admission state."
+      }
+    },
+    {
+      "at": "03D0D4",
+      "m": 8,
+      "x": 8,
+      "count": 45,
+      "role": "Construct the body after the room and ground gates.",
+      "notes": {
+        "03D0D7": "A busy room defers initialization.",
+        "03D0DE": "Wait for bit 2 of $0A03.",
+        "03D0E0": "The common initializer reads five-byte record $06:E42D at $E28E + 5 * ($54 - 1), returning M8/X8.",
+        "03D0E6": "Save receiver $17 for recovery.",
+        "03D0E9": "Reset HP for filling.",
+        "03D0EB": "Reset alternation.",
+        "03D0ED": "Reset hit cooldown.",
+        "03D0EF": "Clear the return latch.",
+        "03D0F3": "Set the attached bit.",
+        "03D0F7": "Override default contact damage one with four.",
+        "03D0FB": "Write +$12.",
+        "03D0FF": "Seed flags $29 and save them at +$38.",
+        "03D103": "Face the player before replacing the event coordinates.",
+        "03D10F": "Set integer X to camera X + 192.",
+        "03D118": "Set integer Y to camera Y - 32.",
+        "03D11D": "Set native Y speed -768/256, downward.",
+        "03D11F": "Clear X velocity.",
+        "03D124": "Set the auxiliary descriptor word.",
+        "03D129": "Install descriptor $EC65.",
+        "03D12C": "Save the current direct-page address as the boss pointer.",
+        "03D133": "Set entry state four and publish it.",
+        "03D138": "Reset the step.",
+        "03D13A": "Undo the generic active mode and fall into the intro."
+      }
+    },
+    {
+      "at": "03D13C",
+      "m": 8,
+      "x": 8,
+      "count": 5,
+      "role": "Intro step before common display and animation.",
+      "notes": {
+        "03D13E": "Select one of five intro steps.",
+        "03D141": "Submit after the step.",
+        "03D145": "Advance the selected animation even on its first update.",
+        "03D149": "Finish via the shared boss service."
+      }
+    },
+    {
+      "at": "03D157",
+      "m": 8,
+      "x": 8,
+      "count": 5,
+      "role": "Start descent.",
+      "notes": {
+        "03D159": "Set selector zero.",
+        "03D15F": "Select step two without movement."
+      }
+    },
+    {
+      "at": "03D162",
+      "m": 8,
+      "x": 8,
+      "count": 16,
+      "role": "Descend before testing terrain.",
+      "notes": {
+        "03D162": "Integrate X and Y.",
+        "03D172": "Skip if camera Y + 152 minus body Y is nonnegative.",
+        "03D174": "Probe after crossing the threshold.",
+        "03D17C": "Require the floor bit.",
+        "03D180": "Select the landing step.",
+        "03D184": "Restart selector zero without changing stored vertical speed."
+      }
+    },
+    {
+      "at": "03D189",
+      "m": 8,
+      "x": 8,
+      "count": 7,
+      "role": "Landing marker.",
+      "notes": {
+        "03D18B": "Wait for bit 7.",
+        "03D18F": "Select entrance sequence four.",
+        "03D195": "Advance to six."
+      }
+    },
+    {
+      "at": "03D198",
+      "m": 8,
+      "x": 8,
+      "count": 7,
+      "role": "Entrance marker.",
+      "notes": {
+        "03D19A": "Wait for bit 7 again.",
+        "03D19E": "Select the fill step.",
+        "03D1A2": "Delay the first HP write by two calls."
+      }
+    },
+    {
+      "at": "03D1A5",
+      "m": 8,
+      "x": 8,
+      "count": 14,
+      "role": "Two-update health clock.",
+      "notes": {
+        "03D1A7": "Return while the timer remains nonzero.",
+        "03D1AB": "Reload two.",
+        "03D1B3": "Compare the low seven bits before increment. Combat starts two calls after reaching 32.",
+        "03D1B8": "Write the incremented value with its high bit set.",
+        "03D1BC": "Submit feedback."
+      }
+    },
+    {
+      "at": "03D1C1",
+      "m": 8,
+      "x": 8,
+      "count": 8,
+      "role": "Activate combat.",
+      "notes": {
+        "03D1C1": "Face the player again.",
+        "03D1C7": "Set mode two.",
+        "03D1C9": "Clear action and step.",
+        "03D1CF": "Write 30. The initial dash does not first enter the wait handler.",
+        "03D1D1": "Request player control restoration. Optional command handling follows before the return."
+      }
+    },
+    {
+      "at": "03D1E1",
+      "m": 8,
+      "x": 8,
+      "count": 1,
+      "role": "Intro return.",
+      "notes": {
+        "03D1E1": "Rejoin the common intro tail."
+      }
+    },
+    {
+      "at": "03D1E2",
+      "m": 8,
+      "x": 8,
+      "count": 18,
+      "role": "Combat order and ordinary contact gates.",
+      "notes": {
+        "03D1E2": "$04:D8D5 writes one to +$30 if player HP masked to seven bits is zero.",
+        "03D1E6": "$02:DF64 decrements +$37 and restores $1F57 into +$28 on transition to zero.",
+        "03D1EC": "Run one of seven actions before the weapon check.",
+        "03D1EF": "Resolve weapons against the post-action position.",
+        "03D1F3": "A negative result enters defeat.",
+        "03D1F5": "Other nonzero results use the hit path.",
+        "03D1F9": "Zero HP also enters defeat.",
+        "03D1FD": "Suppress contact for negative +$3D.",
+        "03D204": "Also suppress for player state $74.",
+        "03D209": "Nonzero $0A43 bypasses ordinary contact.",
+        "03D20B": "Run player contact.",
+        "03D20F": "Publish the resulting state."
+      }
+    },
+    {
+      "at": "03D211",
+      "m": 8,
+      "x": 8,
+      "count": 9,
+      "role": "Accepted hit and attached weakness response.",
+      "notes": {
+        "03D213": "Existing cooldown bypasses a new response.",
+        "03D215": "Classify the weapon by carry.",
+        "03D218": "Carry clear skips stagger selection.",
+        "03D21C": "A clear sign bit means detached.",
+        "03D220": "Select the attached stagger.",
+        "03D224": "Set the stagger timer."
+      }
+    },
+    {
+      "at": "03D226",
+      "m": 8,
+      "x": 8,
+      "count": 13,
+      "role": "Detached stagger and common hit processing.",
+      "notes": {
+        "03D228": "Select detached stagger.",
+        "03D22E": "Only weakness responses write the action timer here.",
+        "03D232": "Submit hit feedback.",
+        "03D238": "Set the 60-update cooldown.",
+        "03D23C": "Replace receiver $17 with $01.",
+        "03D240": "Clear bits $0E of +$11.",
+        "03D242": "Publish state."
+      }
+    },
+    {
+      "at": "03D244",
+      "m": 8,
+      "x": 8,
+      "count": 9,
+      "role": "Begin defeat.",
+      "notes": {
+        "03D246": "Set mode four.",
+        "03D248": "Reset action, step and defeat phase.",
+        "03D250": "Detached uses selector $0D.",
+        "03D254": "Attached uses selector $0C."
+      }
+    },
+    {
+      "at": "03D256",
+      "m": 8,
+      "x": 8,
+      "count": 11,
+      "role": "Publish state after choosing a defeat pose or completing combat.",
+      "notes": {
+        "03D258": "Start the selected defeat pose.",
+        "03D25E": "Publish mode. Children read this to detect defeat.",
+        "03D263": "Publish action.",
+        "03D268": "Publish step.",
+        "03D26B": "Submit for display.",
+        "03D26F": "Advance animation.",
+        "03D273": "Tail call the common boss service."
+      }
+    },
+    {
+      "at": "03D277",
+      "m": 8,
+      "x": 8,
+      "count": 11,
+      "role": "Weapon classification.",
+      "notes": {
+        "03D277": "Read the resolved weapon column.",
+        "03D27C": "Column $12 selects state $0C.",
+        "03D280": "Columns $09, $0F and $1B select $0A.",
+        "03D28A": "Other columns clear carry."
+      }
+    },
+    {
+      "at": "03D28C",
+      "m": 8,
+      "x": 8,
+      "count": 3,
+      "role": "First weakness class.",
+      "notes": {
+        "03D28E": "Select $0A.",
+        "03D290": "Join the release check."
+      }
+    },
+    {
+      "at": "03D292",
+      "m": 8,
+      "x": 8,
+      "count": 8,
+      "role": "Second weakness class and conditional release.",
+      "notes": {
+        "03D294": "Select $0C.",
+        "03D29B": "Skip the release helper unless player state is $16.",
+        "03D29D": "Release a captured player.",
+        "03D2A1": "Return carry set to request stagger."
+      }
+    },
+    {
+      "at": "03D2B1",
+      "m": 8,
+      "x": 8,
+      "count": 2,
+      "role": "Forward dash phases.",
+      "notes": {
+        "03D2B3": "Dispatch preparation, movement or capture by +$03."
+      }
+    },
+    {
+      "at": "03D2BC",
+      "m": 8,
+      "x": 8,
+      "count": 8,
+      "role": "Face the player, then avoid the right edge.",
+      "notes": {
+        "03D2BC": "Compare integer positions.",
+        "03D2C4": "Facing left selects the opposite check.",
+        "03D2CA": "Keep right facing for X low byte below $C0.",
+        "03D2CC": "Otherwise flip."
+      }
+    },
+    {
+      "at": "03D2CE",
+      "m": 8,
+      "x": 8,
+      "count": 12,
+      "role": "Left edge and positive dash speed.",
+      "notes": {
+        "03D2D2": "Keep left facing at or above $40.",
+        "03D2D8": "Toggle facing near the edge.",
+        "03D2DA": "Clear fractional X speed.",
+        "03D2E0": "Left chooses -3.",
+        "03D2E4": "Right chooses +3."
+      }
+    },
+    {
+      "at": "03D2E6",
+      "m": 8,
+      "x": 8,
+      "count": 9,
+      "role": "Commit dash.",
+      "notes": {
+        "03D2E8": "Write the signed integer velocity byte.",
+        "03D2EC": "Start 30 ticks.",
+        "03D2F0": "Select movement.",
+        "03D2F4": "Start selector one."
+      }
+    },
+    {
+      "at": "03D2F9",
+      "m": 8,
+      "x": 8,
+      "count": 26,
+      "role": "Move first, then test for capture.",
+      "notes": {
+        "03D2FB": "Wait for marker bit 7.",
+        "03D2FF": "Decrement before movement. Timeout therefore allows at most 29 moves.",
+        "03D301": "Apply only X velocity.",
+        "03D305": "Request a periodic dash effect.",
+        "03D30D": "Compare against the player slot $09D8 with 16-bit indexes.",
+        "03D313": "No overlap goes to terrain.",
+        "03D318": "The entire HP byte is tested here, without a $7F mask.",
+        "03D31A": "Request player capture.",
+        "03D320": "Set contact damage to one.",
+        "03D324": "Set hold timer 191.",
+        "03D328": "Start a 30-update escape window.",
+        "03D32A": "Clear input count.",
+        "03D32E": "Enter capture step four.",
+        "03D332": "Start selector five."
+      }
+    },
+    {
+      "at": "03D337",
+      "m": 8,
+      "x": 8,
+      "count": 12,
+      "role": "End dash on wall or timeout.",
+      "notes": {
+        "03D337": "Resolve terrain if capture did not start.",
+        "03D33F": "Continue while side bits are clear.",
+        "03D343": "Wait 40 updates.",
+        "03D347": "Select the common decision state.",
+        "03D349": "Reset step.",
+        "03D34D": "Select idle."
+      }
+    },
+    {
+      "at": "03D352",
+      "m": 8,
+      "x": 8,
+      "count": 10,
+      "role": "Use the previous marker to index the held-player offsets.",
+      "notes": {
+        "03D354": "Keep bits 0 and 1.",
+        "03D356": "Double to byte offsets 0, 2, 4 or 6.",
+        "03D35E": "Clear facing bit selects the left-facing table.",
+        "03D360": "DBR $06 supplies signed X offsets 46, 8, -8, -8.",
+        "03D363": "Join the coordinate writes."
+      }
+    },
+    {
+      "at": "03D365",
+      "m": 16,
+      "x": 8,
+      "count": 23,
+      "role": "Place the held player before timeout, escape and damage.",
+      "notes": {
+        "03D365": "Left offsets are -46, -8, 8, 8.",
+        "03D36B": "Replace integer X only.",
+        "03D36E": "Shared Y offsets are -8, -34, -34, -48.",
+        "03D374": "Replace integer Y only.",
+        "03D37B": "Timeout skips the escape counter and periodic damage.",
+        "03D37D": "Check newly pressed input.",
+        "03D380": "Successful escape also precedes damage.",
+        "03D386": "The remaining count of 16 selects feedback.",
+        "03D38A": "Request feedback.",
+        "03D392": "Damage requires a positive remaining count divisible by 32.",
+        "03D394": "Run contact damage using the current +$26."
+      }
+    },
+    {
+      "at": "03D399",
+      "m": 8,
+      "x": 8,
+      "count": 10,
+      "role": "Release by timeout or escape.",
+      "notes": {
+        "03D399": "Call the release service.",
+        "03D39F": "Restore contact damage four.",
+        "03D3A3": "Select wait.",
+        "03D3A7": "Delay 90 calls.",
+        "03D3AB": "Select idle."
+      }
+    },
+    {
+      "at": "03D695",
+      "m": 8,
+      "x": 8,
+      "count": 14,
+      "role": "Test performance only at the end of a 30-update window.",
+      "notes": {
+        "03D698": "OR the two pressed-button bytes.",
+        "03D69B": "No edge means no increment.",
+        "03D69D": "Count at most one per update.",
+        "03D6A1": "Keep accumulating until the boundary.",
+        "03D6A7": "A count of at least eight in the reachable range returns success.",
+        "03D6AB": "Reset to 30 on failure.",
+        "03D6AD": "Discard the old count.",
+        "03D6AF": "Carry clear continues the grab."
+      }
+    },
+    {
+      "at": "03D6B1",
+      "m": 8,
+      "x": 8,
+      "count": 2,
+      "role": "Escape result.",
+      "notes": {
+        "03D6B1": "Carry set requests release."
+      }
+    },
+    {
+      "at": "03D3B0",
+      "m": 8,
+      "x": 8,
+      "count": 2,
+      "role": "Reverse dash phases.",
+      "notes": {
+        "03D3B2": "Select delay, movement or recovery."
+      }
+    },
+    {
+      "at": "03D3BB",
+      "m": 8,
+      "x": 8,
+      "count": 4,
+      "role": "Wait before the reverse dash.",
+      "notes": {
+        "03D3BD": "Begin only when zero on entry.",
+        "03D3BF": "A decrement to zero still returns."
+      }
+    },
+    {
+      "at": "03D3C2",
+      "m": 8,
+      "x": 8,
+      "count": 6,
+      "role": "Reverse speed sign.",
+      "notes": {
+        "03D3C2": "Clear fractional speed.",
+        "03D3C8": "Left facing moves right.",
+        "03D3CC": "Right facing moves left at five."
+      }
+    },
+    {
+      "at": "03D3CE",
+      "m": 8,
+      "x": 8,
+      "count": 7,
+      "role": "Set up reverse motion.",
+      "notes": {
+        "03D3D0": "Store signed integer X speed.",
+        "03D3D4": "Select movement.",
+        "03D3D8": "Start selector two."
+      }
+    },
+    {
+      "at": "03D3DD",
+      "m": 8,
+      "x": 8,
+      "count": 3,
+      "role": "Reverse windup.",
+      "notes": {
+        "03D3DF": "Move when bit 7 is set."
+      }
+    },
+    {
+      "at": "03D3E2",
+      "m": 8,
+      "x": 8,
+      "count": 15,
+      "role": "Reverse overlap requests a separate contact actor.",
+      "notes": {
+        "03D3E2": "Integrate X only.",
+        "03D3E6": "Use the second effect offset.",
+        "03D3EE": "Compare with the player using word X.",
+        "03D3F4": "No overlap probes terrain.",
+        "03D3F6": "Request role six without the forward dash HP-byte test.",
+        "03D3FB": "Wait 120 even on allocation failure.",
+        "03D3FF": "Select recovery.",
+        "03D403": "Set selector five.",
+        "03D407": "Return without a wall probe."
+      }
+    },
+    {
+      "at": "03D409",
+      "m": 8,
+      "x": 8,
+      "count": 12,
+      "role": "Reverse wall response.",
+      "notes": {
+        "03D409": "Probe after movement.",
+        "03D411": "Return while no side is blocked.",
+        "03D413": "Reface the player.",
+        "03D419": "Set 60 ticks.",
+        "03D41D": "Select recovery.",
+        "03D421": "Reset the pose."
+      }
+    },
+    {
+      "at": "03D426",
+      "m": 8,
+      "x": 8,
+      "count": 9,
+      "role": "Finish reverse recovery.",
+      "notes": {
+        "03D428": "Continue while ticks remain.",
+        "03D42C": "Set a further 20 ticks.",
+        "03D430": "Enter decision state.",
+        "03D434": "Select idle."
+      }
+    },
+    {
+      "at": "03D439",
+      "m": 8,
+      "x": 8,
+      "count": 2,
+      "role": "Claw phases.",
+      "notes": {
+        "03D43B": "Index windup, throw and return wait."
+      }
+    },
+    {
+      "at": "03D444",
+      "m": 8,
+      "x": 8,
+      "count": 11,
+      "role": "Latch vertical aim independently of attack choice.",
+      "notes": {
+        "03D446": "Advance to throw.",
+        "03D448": "Face the player.",
+        "03D44C": "Default to horizontal.",
+        "03D451": "Use bit 7 of the player Y low byte. This is a separate threshold from $90 in the decision state.",
+        "03D455": "Record two for diagonal aim.",
+        "03D459": "Select windup."
+      }
+    },
+    {
+      "at": "03D45E",
+      "m": 8,
+      "x": 8,
+      "count": 13,
+      "role": "Detach on marker bit 6.",
+      "notes": {
+        "03D462": "Continue waiting if clear.",
+        "03D464": "Attempt role zero.",
+        "03D469": "Clear attachment bit $80 even if no projectile record was available.",
+        "03D46D": "Submit feedback.",
+        "03D473": "Advance to return wait.",
+        "03D477": "Set selector six."
+      }
+    },
+    {
+      "at": "03D47C",
+      "m": 8,
+      "x": 8,
+      "count": 15,
+      "role": "Poll attachment instead of a timeout.",
+      "notes": {
+        "03D47F": "Bit zero of +$3D already set skips its initialization.",
+        "03D483": "Set the return-wait latch.",
+        "03D487": "Until bit 7 of +$3C is set the routine returns without decrementing a timer.",
+        "03D489": "Clear the latch after reattachment.",
+        "03D48D": "Wait 30.",
+        "03D491": "Enter decision.",
+        "03D495": "Select idle."
+      }
+    },
+    {
+      "at": "03D49A",
+      "m": 8,
+      "x": 8,
+      "count": 2,
+      "role": "Two-shot sequence.",
+      "notes": {
+        "03D49C": "Four steps indexed by +$03."
+      }
+    },
+    {
+      "at": "03D4A7",
+      "m": 8,
+      "x": 8,
+      "count": 8,
+      "role": "Start a volley.",
+      "notes": {
+        "03D4A7": "Face the player.",
+        "03D4AD": "Set two remaining cycles.",
+        "03D4B1": "Select the fire step.",
+        "03D4B5": "Start selector $0B."
+      }
+    },
+    {
+      "at": "03D4BA",
+      "m": 8,
+      "x": 8,
+      "count": 9,
+      "role": "Attempt one shot.",
+      "notes": {
+        "03D4BE": "Wait for marker bit 6.",
+        "03D4C0": "Request role two.",
+        "03D4C5": "Request feedback.",
+        "03D4CB": "Advance even when the allocation failed."
+      }
+    },
+    {
+      "at": "03D4CE",
+      "m": 8,
+      "x": 8,
+      "count": 9,
+      "role": "Post-shot animation.",
+      "notes": {
+        "03D4D0": "Wait for bit 7.",
+        "03D4D4": "Select delay.",
+        "03D4D8": "Set 30.",
+        "03D4DC": "Reset pose."
+      }
+    },
+    {
+      "at": "03D4E1",
+      "m": 8,
+      "x": 8,
+      "count": 10,
+      "role": "Repeat only after the full delay.",
+      "notes": {
+        "03D4E3": "Continue countdown.",
+        "03D4E7": "The second expiration ends the volley.",
+        "03D4E9": "Face the player again.",
+        "03D4EF": "Return to the fire step.",
+        "03D4F3": "Restart selector $0B."
+      }
+    },
+    {
+      "at": "03D4F8",
+      "m": 8,
+      "x": 8,
+      "count": 4,
+      "role": "End volley.",
+      "notes": {
+        "03D4F8": "Clear timer.",
+        "03D4FC": "Enter decision without an additional wait."
+      }
+    },
+    {
+      "at": "03D4FF",
+      "m": 8,
+      "x": 8,
+      "count": 7,
+      "role": "Decision delay.",
+      "notes": {
+        "03D503": "Require mode two.",
+        "03D507": "Decide only on a zero-at-entry countdown.",
+        "03D509": "Otherwise decrement and return."
+      }
+    },
+    {
+      "at": "03D50C",
+      "m": 8,
+      "x": 8,
+      "count": 12,
+      "role": "Alternate claw and volley.",
+      "notes": {
+        "03D511": "Low Y byte $90 or greater selects the HP test.",
+        "03D517": "Toggle bit 1 of the alternator.",
+        "03D51B": "A clear result selects volley.",
+        "03D51F": "Set action four for the claw.",
+        "03D521": "Reset step."
+      }
+    },
+    {
+      "at": "03D524",
+      "m": 8,
+      "x": 8,
+      "count": 4,
+      "role": "Choose the volley.",
+      "notes": {
+        "03D526": "Select action six.",
+        "03D528": "Reset step."
+      }
+    },
+    {
+      "at": "03D52B",
+      "m": 8,
+      "x": 8,
+      "count": 16,
+      "role": "Lower-screen choice.",
+      "notes": {
+        "03D52F": "For ordinary HP 16..32 skip randomness. The machine tests N after an eight-bit compare.",
+        "03D531": "Consume one RNG result for lower HP.",
+        "03D537": "Even result selects the forward dash.",
+        "03D53B": "Wait ten.",
+        "03D53F": "Select reverse dash.",
+        "03D541": "Clear step.",
+        "03D543": "Face the player.",
+        "03D54B": "Flip that facing before the reverse movement."
+      }
+    },
+    {
+      "at": "03D54E",
+      "m": 8,
+      "x": 8,
+      "count": 3,
+      "role": "Choose forward dash.",
+      "notes": {
+        "03D54E": "Reset action and step to zero."
+      }
+    },
+    {
+      "at": "03D553",
+      "m": 8,
+      "x": 8,
+      "count": 4,
+      "role": "Weakness state $0A.",
+      "notes": {
+        "03D555": "Test zero before decrement.",
+        "03D559": "Even the tick reaching zero takes the marker-handling tail."
+      }
+    },
+    {
+      "at": "03D55C",
+      "m": 8,
+      "x": 8,
+      "count": 19,
+      "role": "Weakness state $0C and shared recovery.",
+      "notes": {
+        "03D55E": "Zero on entry joins recovery.",
+        "03D562": "A nonzero remainder goes to marker handling.",
+        "03D564": "This state clears +$30 on the decrement to zero.",
+        "03D568": "A detached claw defers recovery.",
+        "03D56C": "Set ten updates.",
+        "03D570": "Set cooldown 90.",
+        "03D572": "Clear +$3E and the return latch.",
+        "03D578": "Enter decision.",
+        "03D57A": "Reset step.",
+        "03D57E": "Select idle."
+      }
+    },
+    {
+      "at": "03D583",
+      "m": 8,
+      "x": 8,
+      "count": 9,
+      "role": "One-shot pose update within stagger.",
+      "notes": {
+        "03D585": "Require the attached bit.",
+        "03D589": "Also require bit 6.",
+        "03D58D": "Consume bit 6.",
+        "03D591": "Select the attached stagger pose."
+      }
+    },
+    {
+      "at": "03D596",
+      "m": 8,
+      "x": 8,
+      "count": 2,
+      "role": "Defeat phases.",
+      "notes": {
+        "03D596": "Reuse +$3A as an even offset.",
+        "03D598": "Select one of three entries."
+      }
+    },
+    {
+      "at": "03D5A1",
+      "m": 8,
+      "x": 8,
+      "count": 2,
+      "role": "Start defeat.",
+      "notes": {
+        "03D5A1": "Clear subtype.",
+        "03D5A3": "$02:E0BA clears the boss pointer, advances +$3A by two and starts a 60-update wait."
+      }
+    },
+    {
+      "at": "03D5A7",
+      "m": 8,
+      "x": 8,
+      "count": 1,
+      "role": "Wait for completion.",
+      "notes": {
+        "03D5A7": "$02:E0E6 decrements while nonzero. Later calls run $3F:E1C9 and advance +$3A only when +$34 is negative."
+      }
+    },
+    {
+      "at": "03D5AB",
+      "m": 8,
+      "x": 8,
+      "count": 6,
+      "role": "Ordinary stage completion.",
+      "notes": {
+        "03D5AB": "Check stage $0C again.",
+        "03D5AF": "Rematch goes to its own exit.",
+        "03D5B3": "Mark $1FC2 as $FF.",
+        "03D5B6": "Increment the transition byte.",
+        "03D5B9": "Join direct cleanup."
+      }
+    },
+    {
+      "at": "03D5BB",
+      "m": 8,
+      "x": 8,
+      "count": 4,
+      "role": "Close the rematch portal.",
+      "notes": {
+        "03D5BB": "The helper sets checkpoint one and transition $80 at $04:D8E8..D8F2.",
+        "03D5C1": "Set the same $80 mask consulted by portal subtype eight.",
+        "03D5C4": "Release the actor."
+      }
+    },
+    {
+      "at": "03D5C8",
+      "m": 8,
+      "x": 8,
+      "count": 3,
+      "role": "Forward dash effect parameters.",
+      "notes": {
+        "03D5CD": "Pass horizontal argument +24 to the shared helper."
+      }
+    },
+    {
+      "at": "03D5CF",
+      "m": 8,
+      "x": 8,
+      "count": 14,
+      "role": "Reverse dash effect and common cadence.",
+      "notes": {
+        "03D5D1": "Use -16 for the reverse dash.",
+        "03D5D4": "Store the signed horizontal argument.",
+        "03D5DA": "Set vertical argument +24.",
+        "03D5DD": "Clear the third word.",
+        "03D5E3": "Set the fourth word to $C0.",
+        "03D5ED": "Skip unless the frame counter is divisible by four.",
+        "03D5EF": "Request the effect."
+      }
+    },
+    {
+      "at": "03D5F4",
+      "m": 8,
+      "x": 8,
+      "count": 2,
+      "role": "Claw allocation.",
+      "notes": {
+        "03D5F6": "$02:D8DE checks eight $40-byte records from $1318 through $14D8. All four factories receive M8/X16 with Z set on success."
+      }
+    },
+    {
+      "at": "03D5FA",
+      "m": 8,
+      "x": 16,
+      "count": 14,
+      "role": "Claw-specific fields and common width reset.",
+      "notes": {
+        "03D5FA": "Failure exits without signaling the caller to wait for capacity.",
+        "03D5FC": "Initialize the common projectile.",
+        "03D601": "Repeat the owner field copy.",
+        "03D608": "Merge owner flags.",
+        "03D60F": "Copy the two-byte auxiliary descriptor.",
+        "03D614": "Select role zero.",
+        "03D617": "Return to byte widths for all role paths."
+      }
+    },
+    {
+      "at": "03D61A",
+      "m": 8,
+      "x": 8,
+      "count": 2,
+      "role": "Volley allocation.",
+      "notes": {
+        "03D61C": "Search the same pool and return M8/X16."
+      }
+    },
+    {
+      "at": "03D620",
+      "m": 8,
+      "x": 16,
+      "count": 6,
+      "role": "Successful volley request.",
+      "notes": {
+        "03D620": "Failure bypasses the owner increment.",
+        "03D622": "Initialize common fields.",
+        "03D625": "Increment the full owner byte, which also contains the attachment flag.",
+        "03D629": "Select role two.",
+        "03D62C": "Reset widths."
+      }
+    },
+    {
+      "at": "03D62E",
+      "m": 8,
+      "x": 8,
+      "count": 2,
+      "role": "Adjacent role-four factory.",
+      "notes": {
+        "03D630": "Return M8/X16. No direct bank-$03 JSR to this entry was located."
+      }
+    },
+    {
+      "at": "03D634",
+      "m": 8,
+      "x": 16,
+      "count": 6,
+      "role": "Role four, activation unresolved.",
+      "notes": {
+        "03D634": "Failure exits.",
+        "03D636": "Initialize the common record.",
+        "03D639": "Increment the owner byte.",
+        "03D63D": "Choose role four. The corresponding child handler immediately retires.",
+        "03D640": "Reset widths."
+      }
+    },
+    {
+      "at": "03D642",
+      "m": 8,
+      "x": 8,
+      "count": 2,
+      "role": "Reverse contact allocation.",
+      "notes": {
+        "03D644": "Search the projectile pool and return M8/X16."
+      }
+    },
+    {
+      "at": "03D648",
+      "m": 8,
+      "x": 16,
+      "count": 11,
+      "role": "Contact role starts at the player.",
+      "notes": {
+        "03D648": "Failure skips all initialization.",
+        "03D64A": "Copy common fields.",
+        "03D64F": "Choose role six.",
+        "03D657": "Replace the inherited integer X with player X.",
+        "03D65D": "Replace integer Y with player Y.",
+        "03D662": "Restore widths."
+      }
+    },
+    {
+      "at": "03D664",
+      "m": 8,
+      "x": 16,
+      "count": 21,
+      "role": "Shared type $24 initializer with X pointing at a free projectile slot.",
+      "notes": {
+        "03D666": "Claim the status byte.",
+        "03D66B": "Set projectile ID $24.",
+        "03D66E": "Clear mode.",
+        "03D673": "Copy owner +$18.",
+        "03D678": "Copy owner +$16.",
+        "03D67F": "Merge +$11 with the owner mask +$38.",
+        "03D686": "Copy integer X only.",
+        "03D68B": "Copy integer Y only.",
+        "03D68F": "Save the owner direct page as a two-byte address at child +$38.",
+        "03D692": "Return M8/X16."
+      }
+    },
+    {
+      "at": "80DCB9",
+      "m": 8,
+      "x": 8,
+      "count": 4,
+      "role": "Projectile directory.",
+      "notes": {
+        "80DCB9": "Byte registers follow $80:DC5F and $80:DCB3.",
+        "80DCBB": "Double $24 to $48.",
+        "80DCBD": "Read the word at $80:F920."
+      }
+    },
+    {
+      "at": "80F9ED",
+      "m": 8,
+      "x": 8,
+      "count": 2,
+      "role": "Projectile bridge.",
+      "notes": {
+        "80F9ED": "Enter the child in bank $08."
+      }
+    },
+    {
+      "at": "08A7CA",
+      "m": 8,
+      "x": 8,
+      "count": 2,
+      "role": "Projectile mode dispatch.",
+      "notes": {
+        "08A7CC": "Index the child mode table with +$01."
+      }
+    },
+    {
+      "at": "08A7DB",
+      "m": 8,
+      "x": 8,
+      "count": 5,
+      "role": "First child dispatch.",
+      "notes": {
+        "08A7DD": "Set mode two.",
+        "08A7DF": "Zero local state and step before returning."
+      }
+    },
+    {
+      "at": "08A7E4",
+      "m": 8,
+      "x": 8,
+      "count": 8,
+      "role": "Observe the published boss mode.",
+      "notes": {
+        "08A7E9": "Mode other than four permits normal dispatch.",
+        "08A7ED": "Mark child for removal.",
+        "08A7F1": "Set role six before the shared cleanup checks boss mode again.",
+        "08A7F3": "Jump to removal."
+      }
+    },
+    {
+      "at": "08A7F6",
+      "m": 8,
+      "x": 8,
+      "count": 2,
+      "role": "Role dispatch.",
+      "notes": {
+        "08A7F8": "Use child +$37 as an even byte offset for claw, volley, unused and reverse-contact handlers."
+      }
+    },
+    {
+      "at": "08A803",
+      "m": 8,
+      "x": 8,
+      "count": 6,
+      "role": "Claw update order.",
+      "notes": {
+        "08A805": "Run the motion step.",
+        "08A808": "Check weapons.",
+        "08A80C": "Check player contact.",
+        "08A810": "Advance the animation.",
+        "08A814": "Finish through the shared effect service."
+      }
+    },
+    {
+      "at": "08A81E",
+      "m": 8,
+      "x": 8,
+      "count": 11,
+      "role": "Resolve initial claw aim from the owner.",
+      "notes": {
+        "08A820": "Read the owner address as a word.",
+        "08A825": "Copy the latched height byte.",
+        "08A829": "Zero selects horizontal motion. SEP changed index width without overwriting Z.",
+        "08A82F": "Clear facing selects the left diagonal.",
+        "08A833": "Right diagonal selects offset $10."
+      }
+    },
+    {
+      "at": "08A835",
+      "m": 8,
+      "x": 8,
+      "count": 2,
+      "role": "Left diagonal.",
+      "notes": {
+        "08A835": "Select vector offset $70."
+      }
+    },
+    {
+      "at": "08A839",
+      "m": 8,
+      "x": 8,
+      "count": 5,
+      "role": "Horizontal pair.",
+      "notes": {
+        "08A83D": "Left uses $60.",
+        "08A841": "Right uses $20."
+      }
+    },
+    {
+      "at": "08A843",
+      "m": 8,
+      "x": 8,
+      "count": 29,
+      "role": "Set up the detached claw.",
+      "notes": {
+        "08A847": "Read the vector from explicit bank $06 and double each signed component.",
+        "08A84C": "Store X, either plus or minus 722 diagonal or 1024 horizontal subpixels.",
+        "08A853": "Store native Y, +722 for diagonal or zero for horizontal.",
+        "08A858": "Set the claw descriptor.",
+        "08A85D": "Set its auxiliary descriptor.",
+        "08A863": "Set status bit 6.",
+        "08A865": "Reset outward count.",
+        "08A869": "Advance to outbound flight.",
+        "08A86D": "Set contact damage four.",
+        "08A86F": "Set HP four.",
+        "08A873": "Set receiver $0D.",
+        "08A87A": "Select from the saved aim.",
+        "08A87E": "Submit the initial position."
+      }
+    },
+    {
+      "at": "08A883",
+      "m": 8,
+      "x": 8,
+      "count": 23,
+      "role": "Count each outbound move including the first impact.",
+      "notes": {
+        "08A883": "Increment before movement.",
+        "08A885": "Move both axes.",
+        "08A889": "Resolve terrain.",
+        "08A88F": "With zero contact flags just submit.",
+        "08A899": "Store the arithmetic negation of X.",
+        "08A8A1": "Negate Y similarly.",
+        "08A8AA": "Change to the return sequence.",
+        "08A8B0": "Select return phase four.",
+        "08A8B2": "Submit the corrected position."
+      }
+    },
+    {
+      "at": "08A8B7",
+      "m": 8,
+      "x": 8,
+      "count": 4,
+      "role": "Return flight.",
+      "notes": {
+        "08A8B9": "Decrement before moving. Count one attaches without an extra move.",
+        "08A8BB": "Move only with a remainder.",
+        "08A8BF": "Continue to display submission."
+      }
+    },
+    {
+      "at": "08A8C1",
+      "m": 8,
+      "x": 8,
+      "count": 11,
+      "role": "Signal the owner on return.",
+      "notes": {
+        "08A8C3": "Mark the projectile for removal.",
+        "08A8C5": "Clear child state and step.",
+        "08A8CB": "Recover the stored owner address.",
+        "08A8D0": "Preserve lower bits while setting bit 7.",
+        "08A8D2": "Write the owner byte consumed by $03:D487. No owner-ID comparison occurs here.",
+        "08A8D5": "Restore byte indexes."
+      }
+    },
+    {
+      "at": "08A8D8",
+      "m": 8,
+      "x": 8,
+      "count": 2,
+      "role": "Returning display.",
+      "notes": {
+        "08A8D8": "Submit the moved claw."
+      }
+    },
+    {
+      "at": "08A8DD",
+      "m": 8,
+      "x": 8,
+      "count": 4,
+      "role": "Volley update.",
+      "notes": {
+        "08A8DF": "Dispatch five step words through $A8EA.",
+        "08A8E2": "Submit after the handler.",
+        "08A8E6": "Tail call the animation clock."
+      }
+    },
+    {
+      "at": "08A984",
+      "m": 8,
+      "x": 8,
+      "count": 6,
+      "role": "Aimed volley exits.",
+      "notes": {
+        "08A984": "Move first.",
+        "08A98A": "A nonzero previous display byte keeps it alive.",
+        "08A98E": "Mark for removal.",
+        "08A990": "Release one owner count."
+      }
+    },
+    {
+      "at": "08A993",
+      "m": 8,
+      "x": 8,
+      "count": 1,
+      "role": "Retained aimed shot.",
+      "notes": {
+        "08A993": "Return for display."
+      }
+    },
+    {
+      "at": "08A9BC",
+      "m": 8,
+      "x": 8,
+      "count": 3,
+      "role": "Vertical carrying termination.",
+      "notes": {
+        "08A9BE": "Mark for removal.",
+        "08A9C0": "Decrement the shared owner count."
+      }
+    },
+    {
+      "at": "08A9E1",
+      "m": 8,
+      "x": 8,
+      "count": 1,
+      "role": "Unused role-four handler.",
+      "notes": {
+        "08A9E1": "Tail jump directly to slot clearing."
+      }
+    },
+    {
+      "at": "08A9E5",
+      "m": 8,
+      "x": 8,
+      "count": 2,
+      "role": "Reverse dash contact child.",
+      "notes": {
+        "08A9E7": "Dispatch initialization and horizontal carry by child step."
+      }
+    },
+    {
+      "at": "08A9EE",
+      "m": 8,
+      "x": 8,
+      "count": 9,
+      "role": "Contact initialization.",
+      "notes": {
+        "08A9F3": "Install the contact descriptor.",
+        "08A9FB": "Facing clear selects positive speed.",
+        "08A9FF": "Otherwise move left four."
+      }
+    },
+    {
+      "at": "08AA01",
+      "m": 8,
+      "x": 8,
+      "count": 13,
+      "role": "Start the carrier interaction.",
+      "notes": {
+        "08AA03": "Set signed integer X speed.",
+        "08AA05": "Clear its fraction.",
+        "08AA09": "Set damage six.",
+        "08AA0D": "Select carry step two.",
+        "08AA0F": "Decrement the low previous-X byte.",
+        "08AA11": "Probe terrain before capture.",
+        "08AA19": "Side contact skips capture entirely.",
+        "08AA1B": "Tail call player capture."
+      }
+    },
+    {
+      "at": "08AA1F",
+      "m": 8,
+      "x": 8,
+      "count": 21,
+      "role": "Carry the player until side contact.",
+      "notes": {
+        "08AA1F": "Move horizontally.",
+        "08AA27": "Copy child X into the player.",
+        "08AA2C": "Copy Y before terrain response.",
+        "08AA31": "Probe the new position.",
+        "08AA39": "Continue while both side bits are clear.",
+        "08AA3B": "Release the player.",
+        "08AA41": "Schedule removal.",
+        "08AA45": "Set child HP one.",
+        "08AA49": "Set display byte $81 for the damage call.",
+        "08AA4B": "Apply contact damage.",
+        "08AA4F": "Clear display."
+      }
+    },
+    {
+      "at": "08AA52",
+      "m": 8,
+      "x": 8,
+      "count": 7,
+      "role": "Route end-of-life cleanup.",
+      "notes": {
+        "08AA57": "Boss mode four overrides normal cleanup.",
+        "08AA5B": "Select offset eight for boss defeat.",
+        "08AA5F": "Dispatch the cleanup role table."
+      }
+    },
+    {
+      "at": "08AA6C",
+      "m": 8,
+      "x": 8,
+      "count": 1,
+      "role": "Simple release.",
+      "notes": {
+        "08AA6C": "Clear the child directly."
+      }
+    },
+    {
+      "at": "08AA70",
+      "m": 8,
+      "x": 8,
+      "count": 2,
+      "role": "Effect before release.",
+      "notes": {
+        "08AA70": "Request a final effect.",
+        "08AA74": "Clear the slot."
+      }
+    },
+    {
+      "at": "08AA78",
+      "m": 8,
+      "x": 8,
+      "count": 8,
+      "role": "Release a volley reference.",
+      "notes": {
+        "08AA7A": "Read the saved owner address.",
+        "08AA7F": "Check the low seven bits independent of attachment.",
+        "08AA81": "Skip decrement at zero, protecting the high bit.",
+        "08AA83": "Decrement the packed owner byte.",
+        "08AA86": "Restore byte indexes."
+      }
+    },
+    {
+      "at": "80DB00",
+      "m": 8,
+      "x": 8,
+      "count": 4,
+      "role": "Portal dispatch uses the separate type 0 pool.",
+      "notes": {
+        "80DB00": "Read item ID $0D in byte mode. The item scan at $80:DAC2 starts at $1518 with $30-byte records and selects byte registers before dispatch.",
+        "80DB02": "Double the ID to $1A.",
+        "80DB04": "Index the bank-$80 item table."
+      }
+    },
+    {
+      "at": "80F504",
+      "m": 8,
+      "x": 8,
+      "count": 2,
+      "role": "Portal bridge.",
+      "notes": {
+        "80F504": "Call the bank-$01 item controller."
+      }
+    },
+    {
+      "at": "01EBB8",
+      "m": 8,
+      "x": 8,
+      "count": 10,
+      "role": "Initialize the portal.",
+      "notes": {
+        "01EBBA": "A previously initialized item dispatches its step.",
+        "01EBBC": "Set the initialization latch.",
+        "01EBC3": "Install collision descriptor $D846.",
+        "01EBCB": "ID $0D skips the separate $1A route."
+      }
+    },
+    {
+      "at": "01EBE6",
+      "m": 8,
+      "x": 8,
+      "count": 1,
+      "role": "Previously cleared portal.",
+      "notes": {
+        "01EBE6": "Retire directly."
+      }
+    },
+    {
+      "at": "01EBF3",
+      "m": 8,
+      "x": 8,
+      "count": 5,
+      "role": "Initial clear-mask check.",
+      "notes": {
+        "01EBF3": "Use subtype as a byte index without subtracting one here.",
+        "01EBF5": "Subtype eight reads $06:D851 = $80.",
+        "01EBFB": "The corresponding bit in $1FDA retires the item."
+      }
+    },
+    {
+      "at": "01EBFE",
+      "m": 8,
+      "x": 8,
+      "count": 2,
+      "role": "Four portal steps.",
+      "notes": {
+        "01EC00": "Even byte offsets select contact, grounding, buildup and transfer."
+      }
+    },
+    {
+      "at": "01EC0B",
+      "m": 8,
+      "x": 8,
+      "count": 27,
+      "role": "Require an available room and player overlap.",
+      "notes": {
+        "01EC13": "Recheck the completion mask every waiting update.",
+        "01EC18": "Nonzero $0A60 blocks interaction.",
+        "01EC1F": "Test the player at $09D8 with word indexes.",
+        "01EC25": "Return on no overlap.",
+        "01EC2B": "ID $0D skips the $1A-specific character gate.",
+        "01EC37": "Select grounding step.",
+        "01EC3D": "Center the player integer X on the portal.",
+        "01EC42": "Replace integer Y as well.",
+        "01EC47": "Request the player lock."
+      }
+    },
+    {
+      "at": "01EC4C",
+      "m": 8,
+      "x": 8,
+      "count": 17,
+      "role": "Anchor both camera limits.",
+      "notes": {
+        "01EC51": "Wait for player ground bit 2.",
+        "01EC57": "This ID skips the $1A-only write.",
+        "01EC60": "Select buildup.",
+        "01EC62": "Reset displacement counter.",
+        "01EC69": "Copy camera X into the first limit.",
+        "01EC6C": "Set the second limit equal to it."
+      }
+    },
+    {
+      "at": "01EC72",
+      "m": 8,
+      "x": 8,
+      "count": 12,
+      "role": "First 24-update interval.",
+      "notes": {
+        "01EC72": "Increment amplitude before testing.",
+        "01EC78": "Before 24 apply alternating displacement.",
+        "01EC7C": "Select transfer step.",
+        "01EC80": "Initialize a second counter to 24.",
+        "01EC82": "Request the player transition.",
+        "01EC86": "Increment $0A07.",
+        "01EC89": "Clear $09E6."
+      }
+    },
+    {
+      "at": "01EC8D",
+      "m": 8,
+      "x": 8,
+      "count": 17,
+      "role": "Oscillate about the portal center.",
+      "notes": {
+        "01EC91": "Keep only the amplitude byte.",
+        "01EC94": "Store positive displacement.",
+        "01EC9B": "An even global tick keeps the positive sign.",
+        "01ECA4": "Negate the displacement on odd ticks.",
+        "01ECAD": "Write portal X plus displacement. During the second interval +$26 remains 24."
+      }
+    },
+    {
+      "at": "01ECB3",
+      "m": 8,
+      "x": 8,
+      "count": 11,
+      "role": "Commit room selector and checkpoint.",
+      "notes": {
+        "01ECB5": "A nonzero remaining count takes the same displacement path.",
+        "01ECB9": "Convert subtype eight to zero-based index seven.",
+        "01ECBA": "Read checkpoint six from $06:D871.",
+        "01ECBD": "Write it to the current checkpoint byte.",
+        "01ECC0": "Read selector nine from $06:D87D.",
+        "01ECC3": "Write the exact byte required at $03:D090.",
+        "01ECC8": "Request transition $80."
+      }
+    },
+    {
+      "at": "00E601",
+      "m": 8,
+      "x": 16,
+      "count": 17,
+      "role": "The shared checkpoint resolver uses two offsets relative to the same base.",
+      "notes": {
+        "00E601": "The caller at $00:E5CF sets word indexes. Select word A.",
+        "00E609": "Double checkpoint six to $0C.",
+        "00E60A": "Save the byte displacement.",
+        "00E60D": "Read the stage and mask off the adjacent byte.",
+        "00E615": "$06:A8FC supplies $006E for stage $0C.",
+        "00E619": "Add $000C to obtain $007A.",
+        "00E61D": "$06:A95E supplies $0648, the offset of the 32-byte record at $06:AF2C.",
+        "00E620": "Return that displacement in word X. The data is relative to $06:A8E4."
+      }
+    },
+    {
+      "at": "00E5CD",
+      "m": 8,
+      "x": 8,
+      "count": 13,
+      "role": "Player-side use of the checkpoint offset.",
+      "notes": {
+        "00E5CD": "Status was saved at $00:E5CC. The next two instructions establish M8/X16 irrespective of entry widths.",
+        "00E5D1": "Obtain the record displacement.",
+        "00E5D7": "Copy record byte 29.",
+        "00E5DC": "Copy record byte 30.",
+        "00E5E3": "Write player X from record offset four.",
+        "00E5E8": "Write Y from offset six.",
+        "00E5EA": "Restore caller widths before RTL."
+      }
+    },
+    {
+      "at": "08A8F4",
+      "m": 8,
+      "x": 8,
+      "count": 13,
+      "role": "Initialize a volley child.",
+      "notes": {
+        "08A8F6": "Clear both speed words.",
+        "08A8FD": "Set collision descriptor.",
+        "08A903": "Set +$2F to one.",
+        "08A909": "Choose sign by facing.",
+        "08A90D": "Right starts at four."
+      }
+    },
+    {
+      "at": "08A90F",
+      "m": 8,
+      "x": 8,
+      "count": 13,
+      "role": "Start horizontal travel.",
+      "notes": {
+        "08A911": "Write signed X integer speed.",
+        "08A915": "Set eight terrain contacts.",
+        "08A919": "The second consecutive STZ also targets +$3C.",
+        "08A91D": "Set receiver two.",
+        "08A921": "Select step two.",
+        "08A925": "Start the shot selector."
+      }
+    },
+    {
+      "at": "08A92A",
+      "m": 8,
+      "x": 8,
+      "count": 9,
+      "role": "Probe player before horizontal movement.",
+      "notes": {
+        "08A92F": "Test overlap with word X.",
+        "08A935": "No contact enters bounce movement.",
+        "08A939": "On overlap select step six.",
+        "08A93B": "Clear remaining bounces."
+      }
+    },
+    {
+      "at": "08A93E",
+      "m": 8,
+      "x": 8,
+      "count": 9,
+      "role": "Consume one bounce per terrain contact.",
+      "notes": {
+        "08A93E": "Move first.",
+        "08A944": "A zero-at-entry counter now selects aiming.",
+        "08A946": "Probe terrain.",
+        "08A94C": "Skip on zero flags.",
+        "08A94E": "Decrement before changing direction.",
+        "08A950": "Select the direction response."
+      }
+    },
+    {
+      "at": "08A954",
+      "m": 8,
+      "x": 8,
+      "count": 15,
+      "role": "Switch to aimed motion.",
+      "notes": {
+        "08A954": "Read the direction index.",
+        "08A958": "Multiply by four to index two signed words.",
+        "08A961": "Write doubled X velocity.",
+        "08A967": "Write doubled native Y velocity.",
+        "08A96D": "Select aimed travel."
+      }
+    },
+    {
+      "at": "08A970",
+      "m": 8,
+      "x": 8,
+      "count": 9,
+      "role": "Aimed hit test.",
+      "notes": {
+        "08A975": "Check overlap before integrating.",
+        "08A97B": "No contact enters the prior-visibility test.",
+        "08A97F": "Select carrying setup.",
+        "08A981": "Clear the counter."
+      }
+    },
+    {
+      "at": "08A994",
+      "m": 8,
+      "x": 8,
+      "count": 19,
+      "role": "Attach the volley below the player.",
+      "notes": {
+        "08A999": "Use integer player X.",
+        "08A9A2": "Set Y 14 pixels below the player.",
+        "08A9A4": "Zero X speed.",
+        "08A9A9": "Set native Y speed to one.",
+        "08A9B1": "Retire at local Y $A8 or greater.",
+        "08A9B5": "Set acceleration $40.",
+        "08A9B9": "Select step eight."
+      }
+    },
+    {
+      "at": "08A9C4",
+      "m": 8,
+      "x": 8,
+      "count": 13,
+      "role": "Vertical carry and release threshold.",
+      "notes": {
+        "08A9C4": "Advance with acceleration.",
+        "08A9CC": "Test local Y before writing the player.",
+        "08A9D2": "Copy integer X.",
+        "08A9DB": "Set player Y to child Y minus 14."
+      }
+    },
+    {
+      "at": "08AA89",
+      "m": 8,
+      "x": 8,
+      "count": 5,
+      "role": "Bounce direction dispatch.",
+      "notes": {
+        "08AA8B": "Mask the direction offset with six. The reviewed paths write zero then two.",
+        "08AA90": "Dispatch with terrain flags still in A."
+      }
+    },
+    {
+      "at": "08AA93",
+      "m": 8,
+      "x": 8,
+      "count": 1,
+      "role": "No direction change.",
+      "notes": {
+        "08AA93": "Return to the projectile step."
+      }
+    },
+    {
+      "at": "08AA98",
+      "m": 8,
+      "x": 8,
+      "count": 8,
+      "role": "First horizontal obstruction.",
+      "notes": {
+        "08AA9A": "Ignore non-side contact here.",
+        "08AA9C": "Two increments advance the response offset by two.",
+        "08AAA0": "Clear the integer X speed.",
+        "08AAA4": "Set upward speed four."
+      }
+    },
+    {
+      "at": "08AAA7",
+      "m": 8,
+      "x": 8,
+      "count": 8,
+      "role": "Vertical obstructions.",
+      "notes": {
+        "08AAA9": "Floor contact selects upward speed.",
+        "08AAAD": "Return if no ceiling either.",
+        "08AAAF": "Clear integer X speed.",
+        "08AAB3": "Set downward speed four."
+      }
+    }
+  ],
+  "fields": [
+    {
+      "base": "Boss direct page",
+      "offset": "+$01",
+      "size": 1,
+      "meaning": "Even mode offset. Entry zero, combat two, defeat four, auxiliary offsets six, eight and ten.",
+      "refs": [
+        "03D03D",
+        "03D13A",
+        "03D1C7",
+        "03D246"
+      ]
+    },
+    {
+      "base": "Boss direct page",
+      "offset": "+$02",
+      "size": 1,
+      "meaning": "Even entry phase or combat action offset. Actions $00 dash, $02 reverse, $04 claw, $06 volley, $08 decide, $0A and $0C stagger.",
+      "refs": [
+        "03D077",
+        "03D133",
+        "03D1EA",
+        "03D28E",
+        "03D294",
+        "03D51F",
+        "03D526"
+      ]
+    },
+    {
+      "base": "Boss direct page",
+      "offset": "+$03",
+      "size": 1,
+      "meaning": "Per-action step expressed as an even byte offset. Published at $1F56 after combat.",
+      "refs": [
+        "03D13C",
+        "03D2B1",
+        "03D3B0",
+        "03D439",
+        "03D49A",
+        "03D266"
+      ]
+    },
+    {
+      "base": "Boss direct page",
+      "offset": "+$05",
+      "size": 2,
+      "meaning": "Integer X in world pixels. Entry uses camera +192 and leaves the preexisting fraction intact. Dash checks only the low byte.",
+      "refs": [
+        "03D10F",
+        "03D2C6",
+        "03D2CE",
+        "03D369"
+      ]
+    },
+    {
+      "base": "Boss direct page",
+      "offset": "+$08",
+      "size": 2,
+      "meaning": "Integer Y initialized to camera minus 32. The first floor probe requires a row strictly beyond camera +152 for ordinary room coordinates.",
+      "refs": [
+        "03D118",
+        "03D16E",
+        "03D372"
+      ]
+    },
+    {
+      "base": "Boss direct page",
+      "offset": "+$0F",
+      "size": 1,
+      "meaning": "Animation marker. Bits 0..1 select held offsets, bit 6 requests release of a child and bit 7 gates motion or transitions.",
+      "refs": [
+        "03D2F9",
+        "03D352",
+        "03D45E",
+        "03D4BA",
+        "03D4CE"
+      ]
+    },
+    {
+      "base": "Boss direct page",
+      "offset": "+$11",
+      "size": 1,
+      "meaning": "Flag byte. Bit 6 selects right-facing movement and held X offsets. The damage tail clears bits $0E.",
+      "refs": [
+        "03D0FF",
+        "03D240",
+        "03D2D8",
+        "03D358",
+        "03D54B"
+      ]
+    },
+    {
+      "base": "Boss direct page",
+      "offset": "+$1A",
+      "size": 2,
+      "meaning": "Signed 8.8 horizontal speed. Forward uses plus or minus three pixels. Reverse uses five opposite the facing.",
+      "refs": [
+        "03D11F",
+        "03D2DA",
+        "03D2E8",
+        "03D3C2",
+        "03D3D0"
+      ]
+    },
+    {
+      "base": "Boss direct page",
+      "offset": "+$1C",
+      "size": 2,
+      "meaning": "Signed native Y speed $FD00. Subtracting it moves down three pixels. Both dash routines use the X-only integrator.",
+      "refs": [
+        "03D11D",
+        "03D162",
+        "03D301",
+        "03D3E2"
+      ]
+    },
+    {
+      "base": "Boss direct page",
+      "offset": "+$26",
+      "size": 1,
+      "meaning": "Contact damage. Entry sets four, capture sets one and normal capture release restores four.",
+      "refs": [
+        "03D0F7",
+        "03D320",
+        "03D39F"
+      ]
+    },
+    {
+      "base": "Boss direct page",
+      "offset": "+$27",
+      "size": 1,
+      "meaning": "HP byte. Filling tests low seven bits and sets bit 7 on each increment. Decision code compares the raw byte.",
+      "refs": [
+        "03D0E9",
+        "03D1AD",
+        "03D1B8",
+        "03D1F7",
+        "03D52B"
+      ]
+    },
+    {
+      "base": "Boss direct page",
+      "offset": "+$28",
+      "size": 1,
+      "meaning": "Damage receiver. Original $17 is saved globally, then $01 is selected for hit recovery.",
+      "refs": [
+        "03D0E4",
+        "03D23C"
+      ]
+    },
+    {
+      "base": "Boss direct page",
+      "offset": "+$35",
+      "size": 1,
+      "meaning": "Claw aim snapshot, zero horizontal and two diagonal. Read through the owner pointer by the claw.",
+      "refs": [
+        "03D44C",
+        "03D455",
+        "08A822"
+      ]
+    },
+    {
+      "base": "Boss direct page",
+      "offset": "+$36",
+      "size": 1,
+      "meaning": "Number of updates with at least one pressed edge in the current 30-call escape window.",
+      "refs": [
+        "03D32A",
+        "03D69D",
+        "03D6A3",
+        "03D6AD"
+      ]
+    },
+    {
+      "base": "Boss direct page",
+      "offset": "+$37",
+      "size": 1,
+      "meaning": "Cooldown. Set to 60 on a processed hit or 90 at stagger recovery. The combat preamble decrements it before scanning for the next hit.",
+      "refs": [
+        "03D0ED",
+        "03D1E6",
+        "03D211",
+        "03D238",
+        "03D570"
+      ]
+    },
+    {
+      "base": "Boss direct page",
+      "offset": "+$38",
+      "size": 1,
+      "meaning": "Saved flag mask ORed with current flags for a new child.",
+      "refs": [
+        "03D101",
+        "03D67D"
+      ]
+    },
+    {
+      "base": "Boss direct page",
+      "offset": "+$39",
+      "size": 1,
+      "meaning": "Shared action timer. Some states test before decrement and others test after it. Capture starts at 191 and its timeout takes precedence over escape.",
+      "refs": [
+        "03D1A5",
+        "03D2FD",
+        "03D324",
+        "03D379",
+        "03D3BB",
+        "03D505",
+        "03D553",
+        "03D55C"
+      ]
+    },
+    {
+      "base": "Boss direct page",
+      "offset": "+$3A",
+      "size": 1,
+      "meaning": "Escape window length, remaining volley cycles or even defeat phase, according to mode and action.",
+      "refs": [
+        "03D24C",
+        "03D328",
+        "03D4AD",
+        "03D4E5",
+        "03D596",
+        "03D69F"
+      ]
+    },
+    {
+      "base": "Boss direct page",
+      "offset": "+$3B",
+      "size": 1,
+      "meaning": "Bit 1 toggles on low-byte Y below $90. Starting at zero picks the claw first.",
+      "refs": [
+        "03D0EB",
+        "03D513",
+        "03D517"
+      ]
+    },
+    {
+      "base": "Boss direct page",
+      "offset": "+$3C",
+      "size": 1,
+      "meaning": "Bit 7 signals attachment. The volley factory increments the whole byte. The release helper decrements only for nonzero low seven bits. Claw return sets bit 7 without clearing the rest. Bit 6 also gates a stagger update.",
+      "refs": [
+        "03D0F3",
+        "03D469",
+        "03D485",
+        "03D58D",
+        "03D625",
+        "08A8D2",
+        "08AA83"
+      ]
+    },
+    {
+      "base": "Boss direct page",
+      "offset": "+$3D",
+      "size": 1,
+      "meaning": "Bit 0 is set during the return wait. A separate sign-bit test gates ordinary damage to the player.",
+      "refs": [
+        "03D1FB",
+        "03D483",
+        "03D489",
+        "03D574"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$1F54",
+      "size": 3,
+      "meaning": "Published mode, action and step. Child active and cleanup paths check the mode byte for four.",
+      "refs": [
+        "03D0A4",
+        "03D0A7",
+        "03D0AA",
+        "03D25E",
+        "03D263",
+        "03D268",
+        "08A7E4",
+        "08AA52"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$1F57",
+      "size": 1,
+      "meaning": "Saved body receiver $17 restored by the shared cooldown service.",
+      "refs": [
+        "03D0E6",
+        "03D1E6"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$1F1F",
+      "size": 2,
+      "meaning": "Current boss slot address copied from D. Defeat clears both bytes in $02:E0BA.",
+      "refs": [
+        "03D12C",
+        "03D5A3"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$1FC2",
+      "size": 1,
+      "meaning": "Ordinary encounter bit 6. Completion stores the full byte $FF.",
+      "refs": [
+        "03D088",
+        "03D5B3"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$1FDA",
+      "size": 1,
+      "meaning": "Rematch completion mask. Portal subtype eight tests bit 7. Body completion sets it.",
+      "refs": [
+        "01EBF8",
+        "01EC10",
+        "03D5C1"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$1FE0",
+      "size": 1,
+      "meaning": "Rematch encounter selector nine for this actor, distinct from checkpoint six.",
+      "refs": [
+        "01ECC3",
+        "03D090"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$1FB5",
+      "size": 1,
+      "meaning": "Checkpoint index six on portal transfer. The resolver doubles it for a word displacement.",
+      "refs": [
+        "01ECBD",
+        "00E603"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$1F36",
+      "size": 1,
+      "meaning": "Portal transfer sets $80. Ordinary body completion increments the byte.",
+      "refs": [
+        "01ECC8",
+        "03D5B6"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$00AC",
+      "size": 2,
+      "meaning": "Newly pressed input bits. Either nonzero byte contributes one update to the escape count.",
+      "refs": [
+        "03D695",
+        "03D698"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$09DD",
+      "size": 2,
+      "meaning": "Integer player X. Portal center and oscillation, capture and reverse contact overwrite this word.",
+      "refs": [
+        "01EC3D",
+        "01ECAD",
+        "03D36B",
+        "08AA27"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$09E0",
+      "size": 2,
+      "meaning": "Integer player Y. Action selection and claw aiming use different tests on the low byte at different times.",
+      "refs": [
+        "01EC42",
+        "03D374",
+        "03D44E",
+        "03D50C"
+      ]
+    },
+    {
+      "base": "Portal direct page",
+      "offset": "+$0B",
+      "size": 1,
+      "meaning": "Portal subtype. Eight indexes mask base $D849 directly but selects entry seven of both transfer byte tables.",
+      "refs": [
+        "01EBF3",
+        "01EC0B",
+        "01ECB7"
+      ]
+    },
+    {
+      "base": "Portal direct page",
+      "offset": "+$26",
+      "size": 1,
+      "meaning": "Portal displacement magnitude. It rises to 24 and stays there throughout the second countdown.",
+      "refs": [
+        "01EC62",
+        "01EC72",
+        "01EC8F"
+      ]
+    },
+    {
+      "base": "Portal direct page",
+      "offset": "+$10",
+      "size": 1,
+      "meaning": "Second portal countdown, initialized to 24 and decremented before the transfer test.",
+      "refs": [
+        "01EC80",
+        "01ECB3"
+      ]
+    },
+    {
+      "base": "Projectile direct page",
+      "offset": "+$37",
+      "size": 1,
+      "meaning": "Role offset, zero claw, two volley, four immediate removal, six reverse contact. Defeat cleanup substitutes eight.",
+      "refs": [
+        "03D614",
+        "03D629",
+        "03D63D",
+        "03D64F",
+        "08A7F6",
+        "08AA5B"
+      ]
+    },
+    {
+      "base": "Projectile direct page",
+      "offset": "+$38",
+      "size": 2,
+      "meaning": "Owner address written from D in the common factory and loaded into word X by the child.",
+      "refs": [
+        "03D68F",
+        "08A820",
+        "08A8CB",
+        "08AA7A"
+      ]
+    },
+    {
+      "base": "Projectile direct page",
+      "offset": "+$3A",
+      "size": 1,
+      "meaning": "Outward move count. The impact movement counts. On the return leg decrement occurs before movement.",
+      "refs": [
+        "08A865",
+        "08A883",
+        "08A8B7"
+      ]
+    },
+    {
+      "base": "DBR $06",
+      "offset": "$EC6F",
+      "size": 24,
+      "meaning": "Three contiguous four-word signed pixel tables. Facing-right X is at $EC6F, left X at $EC77 and shared Y at $EC7F. Indexed by twice the low two marker bits.",
+      "refs": [
+        "03D360",
+        "03D365",
+        "03D36E"
+      ]
+    },
+    {
+      "base": "DBR $06",
+      "offset": "$D851",
+      "size": 1,
+      "meaning": "Byte $80 read by portal subtype eight and reused as the rematch completion mask.",
+      "refs": [
+        "01EBF5",
+        "01EC0D"
+      ]
+    },
+    {
+      "base": "DBR $06",
+      "offset": "$D871",
+      "size": 1,
+      "meaning": "Entry seven of the checkpoint byte table, value six.",
+      "refs": [
+        "01ECBA"
+      ]
+    },
+    {
+      "base": "DBR $06",
+      "offset": "$D87D",
+      "size": 1,
+      "meaning": "Entry seven of the encounter byte table, value nine.",
+      "refs": [
+        "01ECC0"
+      ]
+    }
+  ],
+  "pointers": [
+    {
+      "at": "80FAD7",
+      "target": "80FCAB",
+      "use": "80DD24",
+      "width": 2,
+      "bank": "80",
+      "meaning": "Byte offset $A8. ID $54 bridge."
+    },
+    {
+      "at": "80F4B5",
+      "target": "80F504",
+      "use": "80DB04",
+      "width": 2,
+      "bank": "80",
+      "meaning": "Byte offset $1A. Portal bridge."
+    },
+    {
+      "at": "80F920",
+      "target": "80F9ED",
+      "use": "80DCBD",
+      "width": 2,
+      "bank": "80",
+      "meaning": "Byte offset $48. Projectile bridge."
+    },
+    {
+      "at": "03D042",
+      "target": "03D077",
+      "use": "03D03F",
+      "width": 2,
+      "bank": "03",
+      "meaning": "Byte offset $00. Admission and introduction selector."
+    },
+    {
+      "at": "03D044",
+      "target": "03D1E2",
+      "use": "03D03F",
+      "width": 2,
+      "bank": "03",
+      "meaning": "Byte offset $02. Combat order and ordinary contact gates."
+    },
+    {
+      "at": "03D046",
+      "target": "03D596",
+      "use": "03D03F",
+      "width": 2,
+      "bank": "03",
+      "meaning": "Byte offset $04. Defeat phases."
+    },
+    {
+      "at": "03D048",
+      "target": "03D04E",
+      "use": "03D03F",
+      "width": 2,
+      "bank": "03",
+      "meaning": "Byte offset $06. Auxiliary mode six."
+    },
+    {
+      "at": "03D04A",
+      "target": "03D060",
+      "use": "03D03F",
+      "width": 2,
+      "bank": "03",
+      "meaning": "Byte offset $08. Auxiliary mode eight."
+    },
+    {
+      "at": "03D04C",
+      "target": "03D066",
+      "use": "03D03F",
+      "width": 2,
+      "bank": "03",
+      "meaning": "Byte offset $0A. Auxiliary mode ten and shared check."
+    },
+    {
+      "at": "03D07C",
+      "target": "03D082",
+      "use": "03D079",
+      "width": 2,
+      "bank": "03",
+      "meaning": "Byte offset $00. Distinguish ordinary stage and rematch."
+    },
+    {
+      "at": "03D07E",
+      "target": "03D0D4",
+      "use": "03D079",
+      "width": 2,
+      "bank": "03",
+      "meaning": "Byte offset $02. Construct the body after the room and ground gates."
+    },
+    {
+      "at": "03D080",
+      "target": "03D13C",
+      "use": "03D079",
+      "width": 2,
+      "bank": "03",
+      "meaning": "Byte offset $04. Intro step before common display and animation."
+    },
+    {
+      "at": "03D14D",
+      "target": "03D157",
+      "use": "03D13E",
+      "width": 2,
+      "bank": "03",
+      "meaning": "Byte offset $00. Start descent."
+    },
+    {
+      "at": "03D14F",
+      "target": "03D162",
+      "use": "03D13E",
+      "width": 2,
+      "bank": "03",
+      "meaning": "Byte offset $02. Descend before testing terrain."
+    },
+    {
+      "at": "03D151",
+      "target": "03D189",
+      "use": "03D13E",
+      "width": 2,
+      "bank": "03",
+      "meaning": "Byte offset $04. Landing marker."
+    },
+    {
+      "at": "03D153",
+      "target": "03D198",
+      "use": "03D13E",
+      "width": 2,
+      "bank": "03",
+      "meaning": "Byte offset $06. Entrance marker."
+    },
+    {
+      "at": "03D155",
+      "target": "03D1A5",
+      "use": "03D13E",
+      "width": 2,
+      "bank": "03",
+      "meaning": "Byte offset $08. Two-update health clock."
+    },
+    {
+      "at": "03D2A3",
+      "target": "03D2B1",
+      "use": "03D1EC",
+      "width": 2,
+      "bank": "03",
+      "meaning": "Byte offset $00. Forward dash phases."
+    },
+    {
+      "at": "03D2A5",
+      "target": "03D3B0",
+      "use": "03D1EC",
+      "width": 2,
+      "bank": "03",
+      "meaning": "Byte offset $02. Reverse dash phases."
+    },
+    {
+      "at": "03D2A7",
+      "target": "03D439",
+      "use": "03D1EC",
+      "width": 2,
+      "bank": "03",
+      "meaning": "Byte offset $04. Claw phases."
+    },
+    {
+      "at": "03D2A9",
+      "target": "03D49A",
+      "use": "03D1EC",
+      "width": 2,
+      "bank": "03",
+      "meaning": "Byte offset $06. Two-shot sequence."
+    },
+    {
+      "at": "03D2AB",
+      "target": "03D4FF",
+      "use": "03D1EC",
+      "width": 2,
+      "bank": "03",
+      "meaning": "Byte offset $08. Decision delay."
+    },
+    {
+      "at": "03D2AD",
+      "target": "03D553",
+      "use": "03D1EC",
+      "width": 2,
+      "bank": "03",
+      "meaning": "Byte offset $0A. Weakness state $0A."
+    },
+    {
+      "at": "03D2AF",
+      "target": "03D55C",
+      "use": "03D1EC",
+      "width": 2,
+      "bank": "03",
+      "meaning": "Byte offset $0C. Weakness state $0C and shared recovery."
+    },
+    {
+      "at": "03D2B6",
+      "target": "03D2BC",
+      "use": "03D2B3",
+      "width": 2,
+      "bank": "03",
+      "meaning": "Byte offset $00. Face the player, then avoid the right edge."
+    },
+    {
+      "at": "03D2B8",
+      "target": "03D2F9",
+      "use": "03D2B3",
+      "width": 2,
+      "bank": "03",
+      "meaning": "Byte offset $02. Move first, then test for capture."
+    },
+    {
+      "at": "03D2BA",
+      "target": "03D352",
+      "use": "03D2B3",
+      "width": 2,
+      "bank": "03",
+      "meaning": "Byte offset $04. Use the previous marker to index the held-player offsets."
+    },
+    {
+      "at": "03D3B5",
+      "target": "03D3BB",
+      "use": "03D3B2",
+      "width": 2,
+      "bank": "03",
+      "meaning": "Byte offset $00. Wait before the reverse dash."
+    },
+    {
+      "at": "03D3B7",
+      "target": "03D3DD",
+      "use": "03D3B2",
+      "width": 2,
+      "bank": "03",
+      "meaning": "Byte offset $02. Reverse windup."
+    },
+    {
+      "at": "03D3B9",
+      "target": "03D426",
+      "use": "03D3B2",
+      "width": 2,
+      "bank": "03",
+      "meaning": "Byte offset $04. Finish reverse recovery."
+    },
+    {
+      "at": "03D43E",
+      "target": "03D444",
+      "use": "03D43B",
+      "width": 2,
+      "bank": "03",
+      "meaning": "Byte offset $00. Latch vertical aim independently of attack choice."
+    },
+    {
+      "at": "03D440",
+      "target": "03D45E",
+      "use": "03D43B",
+      "width": 2,
+      "bank": "03",
+      "meaning": "Byte offset $02. Detach on marker bit 6."
+    },
+    {
+      "at": "03D442",
+      "target": "03D47C",
+      "use": "03D43B",
+      "width": 2,
+      "bank": "03",
+      "meaning": "Byte offset $04. Poll attachment instead of a timeout."
+    },
+    {
+      "at": "03D49F",
+      "target": "03D4A7",
+      "use": "03D49C",
+      "width": 2,
+      "bank": "03",
+      "meaning": "Byte offset $00. Start a volley."
+    },
+    {
+      "at": "03D4A1",
+      "target": "03D4BA",
+      "use": "03D49C",
+      "width": 2,
+      "bank": "03",
+      "meaning": "Byte offset $02. Attempt one shot."
+    },
+    {
+      "at": "03D4A3",
+      "target": "03D4CE",
+      "use": "03D49C",
+      "width": 2,
+      "bank": "03",
+      "meaning": "Byte offset $04. Post-shot animation."
+    },
+    {
+      "at": "03D4A5",
+      "target": "03D4E1",
+      "use": "03D49C",
+      "width": 2,
+      "bank": "03",
+      "meaning": "Byte offset $06. Repeat only after the full delay."
+    },
+    {
+      "at": "03D59B",
+      "target": "03D5A1",
+      "use": "03D598",
+      "width": 2,
+      "bank": "03",
+      "meaning": "Byte offset $00. Start defeat."
+    },
+    {
+      "at": "03D59D",
+      "target": "03D5A7",
+      "use": "03D598",
+      "width": 2,
+      "bank": "03",
+      "meaning": "Byte offset $02. Wait for completion."
+    },
+    {
+      "at": "03D59F",
+      "target": "03D5AB",
+      "use": "03D598",
+      "width": 2,
+      "bank": "03",
+      "meaning": "Byte offset $04. Ordinary stage completion."
+    },
+    {
+      "at": "01EC03",
+      "target": "01EC0B",
+      "use": "01EC00",
+      "width": 2,
+      "bank": "01",
+      "meaning": "Byte offset $00. Require an available room and player overlap."
+    },
+    {
+      "at": "01EC05",
+      "target": "01EC4C",
+      "use": "01EC00",
+      "width": 2,
+      "bank": "01",
+      "meaning": "Byte offset $02. Anchor both camera limits."
+    },
+    {
+      "at": "01EC07",
+      "target": "01EC72",
+      "use": "01EC00",
+      "width": 2,
+      "bank": "01",
+      "meaning": "Byte offset $04. First 24-update interval."
+    },
+    {
+      "at": "01EC09",
+      "target": "01ECB3",
+      "use": "01EC00",
+      "width": 2,
+      "bank": "01",
+      "meaning": "Byte offset $06. Commit room selector and checkpoint."
+    },
+    {
+      "at": "08A7CF",
+      "target": "08A7DB",
+      "use": "08A7CC",
+      "width": 2,
+      "bank": "08",
+      "meaning": "Byte offset $00. First child dispatch."
+    },
+    {
+      "at": "08A7D1",
+      "target": "08A7E4",
+      "use": "08A7CC",
+      "width": 2,
+      "bank": "08",
+      "meaning": "Byte offset $02. Observe the published boss mode."
+    },
+    {
+      "at": "08A7D3",
+      "target": "08AA52",
+      "use": "08A7CC",
+      "width": 2,
+      "bank": "08",
+      "meaning": "Byte offset $04. Route end-of-life cleanup."
+    },
+    {
+      "at": "08A7D5",
+      "target": "08A7E4",
+      "use": "08A7CC",
+      "width": 2,
+      "bank": "08",
+      "meaning": "Byte offset $06. Observe the published boss mode."
+    },
+    {
+      "at": "08A7D7",
+      "target": "08A7E4",
+      "use": "08A7CC",
+      "width": 2,
+      "bank": "08",
+      "meaning": "Byte offset $08. Observe the published boss mode."
+    },
+    {
+      "at": "08A7D9",
+      "target": "08A7E4",
+      "use": "08A7CC",
+      "width": 2,
+      "bank": "08",
+      "meaning": "Byte offset $0A. Observe the published boss mode."
+    },
+    {
+      "at": "08A7FB",
+      "target": "08A803",
+      "use": "08A7F8",
+      "width": 2,
+      "bank": "08",
+      "meaning": "Byte offset $00. Claw update order."
+    },
+    {
+      "at": "08A7FD",
+      "target": "08A8DD",
+      "use": "08A7F8",
+      "width": 2,
+      "bank": "08",
+      "meaning": "Byte offset $02. Volley update."
+    },
+    {
+      "at": "08A7FF",
+      "target": "08A9E1",
+      "use": "08A7F8",
+      "width": 2,
+      "bank": "08",
+      "meaning": "Byte offset $04. Unused role-four handler."
+    },
+    {
+      "at": "08A801",
+      "target": "08A9E5",
+      "use": "08A7F8",
+      "width": 2,
+      "bank": "08",
+      "meaning": "Byte offset $06. Reverse dash contact child."
+    },
+    {
+      "at": "08A818",
+      "target": "08A81E",
+      "use": "08A805",
+      "width": 2,
+      "bank": "08",
+      "meaning": "Byte offset $00. Resolve initial claw aim from the owner."
+    },
+    {
+      "at": "08A81A",
+      "target": "08A883",
+      "use": "08A805",
+      "width": 2,
+      "bank": "08",
+      "meaning": "Byte offset $02. Count each outbound move including the first impact."
+    },
+    {
+      "at": "08A81C",
+      "target": "08A8B7",
+      "use": "08A805",
+      "width": 2,
+      "bank": "08",
+      "meaning": "Byte offset $04. Return flight."
+    },
+    {
+      "at": "08A8EA",
+      "target": "08A8F4",
+      "use": "08A8DF",
+      "width": 2,
+      "bank": "08",
+      "meaning": "Byte offset $00. Initialize a volley child."
+    },
+    {
+      "at": "08A8EC",
+      "target": "08A92A",
+      "use": "08A8DF",
+      "width": 2,
+      "bank": "08",
+      "meaning": "Byte offset $02. Probe player before horizontal movement."
+    },
+    {
+      "at": "08A8EE",
+      "target": "08A970",
+      "use": "08A8DF",
+      "width": 2,
+      "bank": "08",
+      "meaning": "Byte offset $04. Aimed hit test."
+    },
+    {
+      "at": "08A8F0",
+      "target": "08A994",
+      "use": "08A8DF",
+      "width": 2,
+      "bank": "08",
+      "meaning": "Byte offset $06. Attach the volley below the player."
+    },
+    {
+      "at": "08A8F2",
+      "target": "08A9C4",
+      "use": "08A8DF",
+      "width": 2,
+      "bank": "08",
+      "meaning": "Byte offset $08. Vertical carry and release threshold."
+    },
+    {
+      "at": "08A9EA",
+      "target": "08A9EE",
+      "use": "08A9E7",
+      "width": 2,
+      "bank": "08",
+      "meaning": "Byte offset $00. Contact initialization."
+    },
+    {
+      "at": "08A9EC",
+      "target": "08AA1F",
+      "use": "08A9E7",
+      "width": 2,
+      "bank": "08",
+      "meaning": "Byte offset $02. Carry the player until side contact."
+    },
+    {
+      "at": "08AA62",
+      "target": "08AA6C",
+      "use": "08AA5F",
+      "width": 2,
+      "bank": "08",
+      "meaning": "Byte offset $00. Simple release."
+    },
+    {
+      "at": "08AA64",
+      "target": "08AA6C",
+      "use": "08AA5F",
+      "width": 2,
+      "bank": "08",
+      "meaning": "Byte offset $02. Simple release."
+    },
+    {
+      "at": "08AA66",
+      "target": "08AA70",
+      "use": "08AA5F",
+      "width": 2,
+      "bank": "08",
+      "meaning": "Byte offset $04. Effect before release."
+    },
+    {
+      "at": "08AA68",
+      "target": "08AA6C",
+      "use": "08AA5F",
+      "width": 2,
+      "bank": "08",
+      "meaning": "Byte offset $06. Simple release."
+    },
+    {
+      "at": "08AA6A",
+      "target": "08AA70",
+      "use": "08AA5F",
+      "width": 2,
+      "bank": "08",
+      "meaning": "Byte offset $08. Effect before release."
+    },
+    {
+      "at": "08AA94",
+      "target": "08AA98",
+      "use": "08AA90",
+      "width": 2,
+      "bank": "08",
+      "meaning": "Byte offset $00. First horizontal obstruction."
+    },
+    {
+      "at": "08AA96",
+      "target": "08AAA7",
+      "use": "08AA90",
+      "width": 2,
+      "bank": "08",
+      "meaning": "Byte offset $02. Vertical obstructions."
+    },
+    {
+      "at": "80FCAC",
+      "width": 3,
+      "bank": "03",
+      "target": "03D03D",
+      "use": "80FCAB",
+      "meaning": "Call the controller in bank $03."
+    },
+    {
+      "at": "80F505",
+      "width": 3,
+      "bank": "01",
+      "target": "01EBB8",
+      "use": "80F504",
+      "meaning": "Call the bank-$01 item controller."
+    },
+    {
+      "at": "80F9EE",
+      "width": 3,
+      "bank": "08",
+      "target": "08A7CA",
+      "use": "80F9ED",
+      "meaning": "Enter the child in bank $08."
+    },
+    {
+      "at": "03D083",
+      "width": 3,
+      "bank": "04",
+      "target": "04D8CF",
+      "use": "03D082",
+      "meaning": "$04:D8CF returns the comparison of $1FAE with $0C."
+    },
+    {
+      "at": "03D098",
+      "width": 3,
+      "bank": "02",
+      "target": "02D928",
+      "use": "03D097",
+      "meaning": "Mismatch retires the slot directly."
+    },
+    {
+      "at": "03D0D0",
+      "width": 3,
+      "bank": "00",
+      "target": "00B1DC",
+      "use": "03D0CF",
+      "meaning": "Tail call the load service."
+    },
+    {
+      "at": "03D104",
+      "width": 3,
+      "bank": "02",
+      "target": "02E13F",
+      "use": "03D103",
+      "meaning": "Face the player before replacing the event coordinates."
+    },
+    {
+      "at": "03D163",
+      "width": 3,
+      "bank": "02",
+      "target": "02D78E",
+      "use": "03D162",
+      "meaning": "Integrate X and Y."
+    },
+    {
+      "at": "03D1E7",
+      "width": 3,
+      "bank": "02",
+      "target": "02DF64",
+      "use": "03D1E6",
+      "meaning": "$02:DF64 decrements +$37 and restores $1F57 into +$28 on transition to zero."
+    },
+    {
+      "at": "03D1F0",
+      "width": 3,
+      "bank": "04",
+      "target": "04CB74",
+      "use": "03D1EF",
+      "meaning": "Resolve weapons against the post-action position."
+    },
+    {
+      "at": "03D216",
+      "width": 2,
+      "bank": "03",
+      "target": "03D277",
+      "use": "03D215",
+      "meaning": "Classify the weapon by carry."
+    },
+    {
+      "at": "03D29E",
+      "width": 3,
+      "bank": "04",
+      "target": "04D0C0",
+      "use": "03D29D",
+      "meaning": "Release a captured player."
+    },
+    {
+      "at": "03D302",
+      "width": 3,
+      "bank": "02",
+      "target": "02D7F3",
+      "use": "03D301",
+      "meaning": "Apply only X velocity."
+    },
+    {
+      "at": "03D306",
+      "width": 2,
+      "bank": "03",
+      "target": "03D5C8",
+      "use": "03D305",
+      "meaning": "Request a periodic dash effect."
+    },
+    {
+      "at": "03D30E",
+      "width": 3,
+      "bank": "04",
+      "target": "04CC5C",
+      "use": "03D30D",
+      "meaning": "Compare against the player slot $09D8 with 16-bit indexes."
+    },
+    {
+      "at": "03D31B",
+      "width": 3,
+      "bank": "04",
+      "target": "04D034",
+      "use": "03D31A",
+      "meaning": "Request player capture."
+    },
+    {
+      "at": "03D37E",
+      "width": 2,
+      "bank": "03",
+      "target": "03D695",
+      "use": "03D37D",
+      "meaning": "Check newly pressed input."
+    },
+    {
+      "at": "03D395",
+      "width": 3,
+      "bank": "04",
+      "target": "04CD6A",
+      "use": "03D394",
+      "meaning": "Run contact damage using the current +$26."
+    },
+    {
+      "at": "03D39A",
+      "width": 3,
+      "bank": "04",
+      "target": "04D0C0",
+      "use": "03D399",
+      "meaning": "Call the release service."
+    },
+    {
+      "at": "03D3E7",
+      "width": 2,
+      "bank": "03",
+      "target": "03D5CF",
+      "use": "03D3E6",
+      "meaning": "Use the second effect offset."
+    },
+    {
+      "at": "03D3F7",
+      "width": 2,
+      "bank": "03",
+      "target": "03D642",
+      "use": "03D3F6",
+      "meaning": "Request role six without the forward dash HP-byte test."
+    },
+    {
+      "at": "03D465",
+      "width": 2,
+      "bank": "03",
+      "target": "03D5F4",
+      "use": "03D464",
+      "meaning": "Attempt role zero."
+    },
+    {
+      "at": "03D4C1",
+      "width": 2,
+      "bank": "03",
+      "target": "03D61A",
+      "use": "03D4C0",
+      "meaning": "Request role two."
+    },
+    {
+      "at": "03D532",
+      "width": 3,
+      "bank": "04",
+      "target": "04BE35",
+      "use": "03D531",
+      "meaning": "Consume one RNG result for lower HP."
+    },
+    {
+      "at": "03D5A4",
+      "width": 3,
+      "bank": "02",
+      "target": "02E0BA",
+      "use": "03D5A3",
+      "meaning": "$02:E0BA clears the boss pointer, advances +$3A by two and starts a 60-update wait."
+    },
+    {
+      "at": "03D5A8",
+      "width": 3,
+      "bank": "02",
+      "target": "02E0E6",
+      "use": "03D5A7",
+      "meaning": "$02:E0E6 decrements while nonzero. Later calls run $3F:E1C9 and advance +$3A only when +$34 is negative."
+    },
+    {
+      "at": "03D5BC",
+      "width": 3,
+      "bank": "04",
+      "target": "04D8E1",
+      "use": "03D5BB",
+      "meaning": "The helper sets checkpoint one and transition $80 at $04:D8E8..D8F2."
+    },
+    {
+      "at": "03D5F7",
+      "width": 3,
+      "bank": "02",
+      "target": "02D8DE",
+      "use": "03D5F6",
+      "meaning": "$02:D8DE checks eight $40-byte records from $1318 through $14D8. All four factories receive M8/X16 with Z set on success."
+    },
+    {
+      "at": "03D5FD",
+      "width": 2,
+      "bank": "03",
+      "target": "03D664",
+      "use": "03D5FC",
+      "meaning": "Initialize the common projectile."
+    },
+    {
+      "at": "03D61D",
+      "width": 3,
+      "bank": "02",
+      "target": "02D8DE",
+      "use": "03D61C",
+      "meaning": "Search the same pool and return M8/X16."
+    },
+    {
+      "at": "03D623",
+      "width": 2,
+      "bank": "03",
+      "target": "03D664",
+      "use": "03D622",
+      "meaning": "Initialize common fields."
+    },
+    {
+      "at": "03D631",
+      "width": 3,
+      "bank": "02",
+      "target": "02D8DE",
+      "use": "03D630",
+      "meaning": "Return M8/X16. No direct bank-$03 JSR to this entry was located."
+    },
+    {
+      "at": "03D637",
+      "width": 2,
+      "bank": "03",
+      "target": "03D664",
+      "use": "03D636",
+      "meaning": "Initialize the common record."
+    },
+    {
+      "at": "03D645",
+      "width": 3,
+      "bank": "02",
+      "target": "02D8DE",
+      "use": "03D644",
+      "meaning": "Search the projectile pool and return M8/X16."
+    },
+    {
+      "at": "03D64B",
+      "width": 2,
+      "bank": "03",
+      "target": "03D664",
+      "use": "03D64A",
+      "meaning": "Copy common fields."
+    },
+    {
+      "at": "01EC20",
+      "width": 3,
+      "bank": "04",
+      "target": "04CC5C",
+      "use": "01EC1F",
+      "meaning": "Test the player at $09D8 with word indexes."
+    },
+    {
+      "at": "01EC48",
+      "width": 3,
+      "bank": "04",
+      "target": "04D1CA",
+      "use": "01EC47",
+      "meaning": "Request the player lock."
+    },
+    {
+      "at": "00E5D2",
+      "width": 2,
+      "bank": "00",
+      "target": "00E601",
+      "use": "00E5D1",
+      "meaning": "Obtain the record displacement."
+    },
+    {
+      "at": "08A886",
+      "width": 3,
+      "bank": "02",
+      "target": "02D78E",
+      "use": "08A885",
+      "meaning": "Move both axes."
+    },
+    {
+      "at": "08A88A",
+      "width": 3,
+      "bank": "04",
+      "target": "04C0F7",
+      "use": "08A889",
+      "meaning": "Resolve terrain."
+    },
+    {
+      "at": "08A8BC",
+      "width": 3,
+      "bank": "02",
+      "target": "02D78E",
+      "use": "08A8BB",
+      "meaning": "Move only with a remainder."
+    },
+    {
+      "at": "08A951",
+      "width": 2,
+      "bank": "08",
+      "target": "08AA89",
+      "use": "08A950",
+      "meaning": "Select the direction response."
+    },
+    {
+      "at": "08A991",
+      "width": 2,
+      "bank": "08",
+      "target": "08AA78",
+      "use": "08A990",
+      "meaning": "Release one owner count."
+    },
+    {
+      "at": "08A9C1",
+      "width": 2,
+      "bank": "08",
+      "target": "08AA78",
+      "use": "08A9C0",
+      "meaning": "Decrement the shared owner count."
+    },
+    {
+      "at": "08AA4C",
+      "width": 3,
+      "bank": "04",
+      "target": "04CD6A",
+      "use": "08AA4B",
+      "meaning": "Apply contact damage."
+    }
+  ],
+  "gaps": [
+    "XSharp.Bosses.X3/Module.cs explicitly rejects stage 12 for ID $54. The controller accepts Gauntlet and SelectedForRematch inputs, but the ordinary host does not supply this transfer. In 12.xlevel the native portal is present without an entity at (1112,1298). The default checkpoint list has IDs 0, 1 and 2. The physical record $06:AF2C resolves to player (2864,1024), camera (2816,1024) and both horizontal limits 2816. A static route does not prove gameplay activation.",
+    "The host exposes ClawReturned and a Boolean ClawAttached. The native byte at +$3C also receives volley increments and guarded decrements. No direct JSR to the role-four factory was found in bank $03. No alternate entry or runtime role-four spawn is asserted.",
+    "The reviewed body omits optional command requests and does not establish the producers of auxiliary modes six through ten. External defeat task timing, projectile scheduling, input alignment and original full-scene parity remain unverified. No runtime test was run."
+  ]
+}

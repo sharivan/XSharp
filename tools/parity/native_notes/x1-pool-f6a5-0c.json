@@ -1,0 +1,1031 @@
+{
+  "id": "x1-pool-f6a5-0c",
+  "game": "X1",
+  "title": "Ordinary Electric Spark and its two secondary shots",
+  "summary": "On the reviewed X1 image, player weapon ID $0C uses the $80:F6A5 directory. The player selects it with +$33 = $0C and a non-charged request. A primary starts three-pixel horizontal travel, tests the terrain before each step and changes script after the triggering step. A negative +$0F then requests up to two shots of the same ID with subtype 1. The first receives the opposite of the selected velocity pair. Space for only one child therefore changes which trajectory survives. Both child allocations precede release of the primary. The charged selection produces ID $15 through a separate bridge. This pool has no stage-placement family. The direct producer and the recursive split account for uses without any stage tuples.",
+  "sources": [
+    "docs/development/player-weapons.md",
+    "docs/bosses/encounters/X1-ArmoredArmadillo.md",
+    "docs/parity/native-code/x1/x1-buster-charge.md",
+    "docs/parity/native-code/x1/x1-service-80d2c1.md",
+    "docs/parity/native-code/x1/x1-armored-armadillo.md",
+    "XSharp/Engine/NativePauseMenu.cs",
+    "XSharp.Bosses.X1/Armadillo.cs",
+    "XSharp.Bosses.X1/Controllers/ArmoredArmadilloControl.cs",
+    "XSharpShared/Engine/Collision/CollisionData.cs"
+  ],
+  "blocks": [
+    {
+      "at": "80D3F3",
+      "m": 8,
+      "x": 8,
+      "role": "Normal pass over the eight player weapon slots",
+      "notes": {
+        "80D3F5": "Start at $1228. Each direct page represents one slot.",
+        "80D3F9": "Run the slot with 8-bit A and indexes.",
+        "80D3FD": "Skip zero status.",
+        "80D3FF": "Save positions and enter the weapon directory.",
+        "80D405": "Add $40 after clearing carry.",
+        "80D40B": "Repeat below $1428. A new child later in this pass can be reached before a child in an earlier slot."
+      },
+      "count": 14
+    },
+    {
+      "at": "80D410",
+      "m": 8,
+      "x": 8,
+      "role": "Restricted pass and sign gate",
+      "notes": {
+        "80D41A": "Skip the empty slot.",
+        "80D41C": "Positive status takes the visibility-only path.",
+        "80D41E": "Negative status rejoins after the position saves.",
+        "80D421": "Continue at the common stride."
+      },
+      "count": 9
+    },
+    {
+      "at": "80D423",
+      "m": 8,
+      "x": 8,
+      "role": "Restricted visibility check and next slot",
+      "notes": {
+        "80D425": "Only negative +$0E invokes the service here.",
+        "80D427": "Queue check without actor dispatch.",
+        "80D434": "Visit all eight slots."
+      },
+      "count": 10
+    },
+    {
+      "at": "80D439",
+      "m": 8,
+      "x": 8,
+      "role": "Record previous coordinates and dispatch the pool-local ID",
+      "notes": {
+        "80D43D": "Save the integer X word.",
+        "80D441": "Save integer Y.",
+        "80D447": "Clear bit 7 of the queue flags before the actor runs.",
+        "80D449": "The local ID is shared by primary and secondary shots.",
+        "80D44B": "Two bytes per word. ID $0C selects byte offset $18.",
+        "80D44D": "Fetch a bank $80 target from $F6A5 plus X."
+      },
+      "count": 12
+    },
+    {
+      "at": "80F71D",
+      "m": 8,
+      "x": 8,
+      "role": "Bank $80 bridge for slot $0C",
+      "notes": {
+        "80F71D": "Long call to the ordinary Spark actor. None of the other 29 directory words selects this bridge.",
+        "80F721": "Return to the walker whose JSR preceded the indexed jump."
+      },
+      "count": 2
+    },
+    {
+      "at": "82833B",
+      "m": 16,
+      "x": 16,
+      "role": "Allocator success",
+      "notes": {
+        "82833B": "Set Z and restore 8-bit A while retaining 16-bit X and Y."
+      },
+      "count": 2
+    },
+    {
+      "at": "82833E",
+      "m": 8,
+      "x": 8,
+      "role": "Find a free weapon slot for either firing or splitting",
+      "notes": {
+        "828340": "Start the search at the first slot every time.",
+        "828346": "Require the entire status and phase word to be zero.",
+        "828355": "A = 1 clears Z on exhaustion. No reservation is made by this helper.",
+        "82834D": "Exclude the end address $1428."
+      },
+      "count": 13
+    },
+    {
+      "at": "8283A3",
+      "m": 8,
+      "x": 8,
+      "role": "Clear selected control words on release",
+      "notes": {
+        "8283A5": "Clear the status and phase.",
+        "8283A7": "Clear both secondary state bytes.",
+        "8283A9": "Clear the queue flags and script marker.",
+        "8283AB": "Clear +$2C and the terrain latch. Coordinates and velocity words survive."
+      },
+      "count": 7
+    },
+    {
+      "at": "8193C0",
+      "m": 8,
+      "x": 8,
+      "role": "Request a player shot",
+      "notes": {
+        "8193C0": "The search leaves 8-bit A and 16-bit indexes on both returns."
+      },
+      "count": 1
+    },
+    {
+      "at": "8193C4",
+      "m": 8,
+      "x": 16,
+      "role": "Reject failure or initialize the player shot",
+      "notes": {
+        "819410": "Initialize the player firing pose with X saved.",
+        "819428": "Clear the pending request on exit.",
+        "8193C4": "A full pool cancels before the selector runs.",
+        "8193C6": "Map the pending shot and debit energy.",
+        "8193C9": "The selector can reject the shot by returning Z set.",
+        "8193CC": "Record ID plus one, $0D for an ordinary Spark.",
+        "8193CF": "Run the player firing helper before activation.",
+        "8193D4": "Skip the auxiliary notification unless bit 6 is set.",
+        "8193DC": "Issue the conditional notification.",
+        "8193E4": "Nonzero player +$3D bypasses activation.",
+        "8193E6": "Count this shot.",
+        "8193E8": "Activate the free slot.",
+        "8193EB": "Mark a primary.",
+        "8193EE": "Continue player firing processing.",
+        "8193FA": "Skip pose setup for a zero table entry. $86:BB2C holds 1 for the ordinary Spark index.",
+        "81941E": "Store the doubled muzzle offset index in the weapon slot."
+      },
+      "count": 47
+    },
+    {
+      "at": "8194A5",
+      "m": 8,
+      "x": 16,
+      "role": "Request eligibility",
+      "notes": {
+        "8194A7": "Zero and one bypass the +$7D check.",
+        "8194AF": "Other requests proceed only for zero +$7D.",
+        "8194B1": "Reject with Z set."
+      },
+      "count": 8
+    },
+    {
+      "at": "8194B4",
+      "m": 8,
+      "x": 16,
+      "role": "Convert the even weapon selection to a pool ID",
+      "notes": {
+        "819504": "Additional cost $0100 at $86:BAB0 for this selector.",
+        "819507": "Clamp again before setting the high bits.",
+        "819515": "Charged shots add nine.",
+        "819524": "Halve the even selector.",
+        "819532": "Return the slot in X.",
+        "8194B4": "Preserve the free slot in Y.",
+        "8194BC": "Write the initial default weapon value.",
+        "8194C3": "Skip the fallback for zero +$55.",
+        "8194C7": "A nonzero +$63 also skips it.",
+        "8194D0": "Keep the default for selector zero.",
+        "8194D4": "Word index from +$33 assumes the adjacent high byte is zero for $000C.",
+        "8194DC": "Reject when energy bits $3F00 are all clear.",
+        "8194E2": "For $000C the base cost is $0100 at $86:BA9E.",
+        "8194E5": "Clamp a negative remainder to zero.",
+        "8194ED": "Restore the two high bits and save.",
+        "8194F0": "Start with no charged ID offset.",
+        "8194FB": "Only pending value 4 incurs a second debit and changes the ID.",
+        "81951E": "Only selector 2 has this extra subtype clear.",
+        "81952C": "Store ($0C / 2) + 6 = $0C, or $15 with the extra nine."
+      },
+      "count": 58
+    },
+    {
+      "at": "83965B",
+      "m": 8,
+      "x": 8,
+      "role": "Dispatch by phase with 8-bit registers",
+      "notes": {
+        "839660": "Return to the $80 bridge.",
+        "83965B": "Use the even byte offset directly.",
+        "83965D": "Call through bank $83. Entries $06 and $08 alias."
+      },
+      "count": 3
+    },
+    {
+      "at": "83966D",
+      "m": 8,
+      "x": 8,
+      "role": "Initialize primary or secondary",
+      "notes": {
+        "839673": "Set +$30 to two while initializing.",
+        "839679": "A child keeps the attributes and position supplied by its parent.",
+        "839682": "Keep player bits $70 and add low bits $06.",
+        "839684": "Place the primary relative to the player.",
+        "839695": "Install $BF34 as a short descriptor address.",
+        "839697": "Zero both probe offsets.",
+        "83966F": "Next phase $02.",
+        "83968A": "The primary retains its cleared secondary state.",
+        "83968E": "Substate $04 uses the velocities supplied during splitting.",
+        "83969D": "Select resource $47."
+      },
+      "count": 24
+    },
+    {
+      "at": "839518",
+      "m": 8,
+      "x": 8,
+      "role": "Place the shot using the player pose",
+      "notes": {
+        "839518": "Read the doubled offset without scaling it again.",
+        "839538": "Keep positive X for bit 6 of +$11, otherwise negate it.",
+        "839542": "Write player X plus the directed offset.",
+        "83951D": "Zero-extend the horizontal distance in scratch.",
+        "83952C": "Sign-extend the vertical displacement.",
+        "83954B": "Write player Y plus signed displacement."
+      },
+      "count": 24
+    },
+    {
+      "at": "8396A0",
+      "m": 8,
+      "x": 8,
+      "role": "Forced response of a primary",
+      "notes": {
+        "8396A2": "Use a different restart for a child.",
+        "8396A6": "Resume phase two.",
+        "8396A8": "Switch directly to the split setup.",
+        "8396AA": "Rearm substate initialization.",
+        "8396AC": "Force row zero even without a terrain trigger.",
+        "8396AE": "Enter the substate immediately."
+      },
+      "count": 8
+    },
+    {
+      "at": "8396B0",
+      "m": 8,
+      "x": 8,
+      "role": "Forced response of a secondary",
+      "notes": {
+        "8396B2": "Resume updates.",
+        "8396B6": "Select secondary travel, preserving +$03 and velocity."
+      },
+      "count": 4
+    },
+    {
+      "at": "8396B8",
+      "m": 8,
+      "x": 8,
+      "role": "Run one substate then check visibility",
+      "notes": {
+        "8396BA": "Select a word by even byte offset in bank $83.",
+        "8396BD": "The split also returns here after the child loop.",
+        "8396C3": "Any nonzero queue byte preserves the selected phase.",
+        "8396C7": "Schedule release on a later dispatch if the byte is zero."
+      },
+      "count": 8
+    },
+    {
+      "at": "8396D0",
+      "m": 8,
+      "x": 8,
+      "role": "Start horizontal flight without moving yet",
+      "notes": {
+        "8396D2": "Subsequent calls sample terrain.",
+        "8396D6": "Clear the interaction gate.",
+        "8396DF": "The word test uses bit 6 of +$11.",
+        "8396E4": "Horizontal velocity is +$0300 for a set bit and -$0300 otherwise.",
+        "8396EA": "Set script zero, then return before integration."
+      },
+      "count": 14
+    },
+    {
+      "at": "8396EF",
+      "m": 8,
+      "x": 8,
+      "role": "Probe at the old position and always finish the step",
+      "notes": {
+        "839703": "Select split delay.",
+        "839705": "Reset its initialization byte.",
+        "839707": "Include the triggering step in the eventual spawn position.",
+        "8396EF": "Sample terrain before changing coordinates.",
+        "8396F5": "Values $34 and above initiate a split.",
+        "8396F9": "Skip $0D through $33.",
+        "8396FD": "Zero also passes through.",
+        "8396FF": "Latch $01 through $0C or $34 and above.",
+        "83970B": "Advance the active script."
+      },
+      "count": 14
+    },
+    {
+      "at": "839710",
+      "m": 8,
+      "x": 8,
+      "role": "Start split script",
+      "notes": {
+        "839712": "Once initialized, poll the marker.",
+        "839716": "Latch two.",
+        "83971A": "Select script one and return without movement."
+      },
+      "count": 7
+    },
+    {
+      "at": "83971F",
+      "m": 8,
+      "x": 8,
+      "role": "Wait for the split marker",
+      "notes": {
+        "839721": "A clear sign bit only advances the script.",
+        "839725": "Queue parent release before attempting allocation.",
+        "839727": "Tail jump. The child loop returns via RTS to $83:96BD."
+      },
+      "count": 5
+    },
+    {
+      "at": "83972B",
+      "m": 8,
+      "x": 8,
+      "role": "Hold position",
+      "notes": {
+        "83972B": "Advance the script after testing the marker."
+      },
+      "count": 2
+    },
+    {
+      "at": "839730",
+      "m": 8,
+      "x": 8,
+      "role": "Arm secondary travel",
+      "notes": {
+        "839732": "Skip initialization if already armed.",
+        "839736": "Clear the gate without changing either velocity.",
+        "83973A": "Select script zero and wait until the next update to move."
+      },
+      "count": 7
+    },
+    {
+      "at": "83973F",
+      "m": 8,
+      "x": 8,
+      "role": "Integrate secondary position",
+      "notes": {
+        "839743": "Advance script after movement.",
+        "83973F": "Add horizontal and subtract vertical velocity without a local terrain check."
+      },
+      "count": 3
+    },
+    {
+      "at": "839748",
+      "m": 8,
+      "x": 8,
+      "role": "Shared terminal phases $06 and $08",
+      "notes": {
+        "839750": "Set the interaction gate to one.",
+        "839752": "Start script one.",
+        "839758": "Wait for the sign marker.",
+        "839762": "Perform the visibility check before returning.",
+        "83974A": "Only zero +$02 starts script one.",
+        "83975C": "Schedule release without spawning.",
+        "83975E": "Advance even on the marked update."
+      },
+      "count": 13
+    },
+    {
+      "at": "839767",
+      "m": 8,
+      "x": 8,
+      "role": "Retire one counted shot",
+      "notes": {
+        "839767": "Increment the gate.",
+        "839769": "Remove one from player +$35.",
+        "83976C": "Clear slot control words."
+      },
+      "count": 4
+    },
+    {
+      "at": "839771",
+      "m": 8,
+      "x": 8,
+      "role": "Request two secondary shots in descending Y order",
+      "notes": {
+        "839773": "Y = 1 first, then zero. The primary still occupies a slot.",
+        "839776": "Find the first free slot from $1228.",
+        "839784": "Use the same $0C bridge.",
+        "839789": "Copy attributes.",
+        "839795": "Copy integer X only.",
+        "83977A": "Stop on failure without rolling back the first child.",
+        "83977C": "Mark each success active.",
+        "83977F": "Count each child separately.",
+        "83978E": "Set subtype one to bypass player placement and further splitting.",
+        "83979A": "Copy integer Y only.",
+        "83979F": "Compute paired velocities with 16-bit indexes.",
+        "8397A3": "Repeat for Y = 0.",
+        "8397A5": "Restore 8-bit indexes before returning."
+      },
+      "count": 23
+    },
+    {
+      "at": "8397A8",
+      "m": 8,
+      "x": 16,
+      "role": "Choose a signed velocity pair",
+      "notes": {
+        "8397AC": "High classes use vertical motion or a second probe.",
+        "8397AE": "Save the allocation index while indexing by terrain.",
+        "8397B5": "Multiply the zero-extended class by four.",
+        "8397B7": "Read signed X from the first word.",
+        "8397BD": "Read upward velocity from the next word.",
+        "8397C4": "The second child keeps the pair.",
+        "8397CD": "The first child negates X.",
+        "8397D7": "Negate its Y component too."
+      },
+      "count": 25
+    },
+    {
+      "at": "8397DD",
+      "m": 8,
+      "x": 16,
+      "role": "Default vertical pair for high classes",
+      "notes": {
+        "8397DF": "Class $39 resamples above the origin.",
+        "8397E3": "Class $3A does the same.",
+        "8397E7": "Other high classes have zero X velocity.",
+        "8397F0": "Y = 0 travels upward by six pixels per update.",
+        "8397F5": "The first child gets $FA00 and travels down."
+      },
+      "count": 13
+    },
+    {
+      "at": "8397FB",
+      "m": 8,
+      "x": 16,
+      "role": "Resolve a slope base through a second sample",
+      "notes": {
+        "839800": "Sample above the current parent position for this allocation.",
+        "839805": "Go directly to indexing. The original class filter does not run again.",
+        "8397FE": "Write -16 to the parent vertical probe displacement."
+      },
+      "count": 6
+    }
+  ],
+  "fields": [
+    {
+      "base": "Weapon slot at D",
+      "offset": "+$00",
+      "size": 1,
+      "meaning": "Active status. The free search also requires +$01 to be zero.",
+      "refs": [
+        "80D3FB",
+        "828343",
+        "8193E8",
+        "83977C",
+        "8283A5"
+      ]
+    },
+    {
+      "base": "Weapon slot at D",
+      "offset": "+$01",
+      "size": 1,
+      "meaning": "Even phase. The shared response at $84:9EE9 writes four. Shared writes at $84:9E9D and $84:9E7F select six and eight.",
+      "refs": [
+        "83965B",
+        "83966F",
+        "8396A6",
+        "8396B2",
+        "8396C7",
+        "839725",
+        "83975C"
+      ]
+    },
+    {
+      "base": "Weapon slot at D",
+      "offset": "+$02",
+      "size": 1,
+      "meaning": "Even substate during normal travel. Used as an initialization latch in the terminal phases.",
+      "refs": [
+        "83968E",
+        "8396A8",
+        "8396B6",
+        "8396B8",
+        "839703",
+        "839748",
+        "83974C"
+      ]
+    },
+    {
+      "base": "Weapon slot at D",
+      "offset": "+$03",
+      "size": 1,
+      "meaning": "Zero means substate setup is due. Primary and secondary travel increment it. Split setup stores two.",
+      "refs": [
+        "8396AA",
+        "8396D4",
+        "839705",
+        "839716",
+        "839734"
+      ]
+    },
+    {
+      "base": "Weapon slot at D",
+      "offset": "+$04",
+      "size": 3,
+      "meaning": "X in 1/256 pixel units. Placement and replication only write the integer word at +$05.",
+      "refs": [
+        "839542",
+        "839707",
+        "83973F",
+        "839793",
+        "839795"
+      ]
+    },
+    {
+      "base": "Weapon slot at D",
+      "offset": "+$07",
+      "size": 3,
+      "meaning": "Y in 1/256 pixel units. Only the integer word at +$08 is copied.",
+      "refs": [
+        "83954B",
+        "83973F",
+        "839798",
+        "83979A"
+      ]
+    },
+    {
+      "base": "Weapon slot at D",
+      "offset": "+$0A",
+      "size": 1,
+      "meaning": "Pool ID $0C for parent and child.",
+      "refs": [
+        "80D449",
+        "81952C",
+        "839784"
+      ]
+    },
+    {
+      "base": "Weapon slot at D",
+      "offset": "+$0B",
+      "size": 1,
+      "meaning": "Zero primary, one generated child. Any nonzero value takes the secondary route.",
+      "refs": [
+        "8193EB",
+        "839677",
+        "839688",
+        "8396A0",
+        "83978E"
+      ]
+    },
+    {
+      "base": "Weapon slot at D",
+      "offset": "+$0E",
+      "size": 1,
+      "meaning": "Queue byte. Zero after the normal visibility helper requests phase $0A.",
+      "refs": [
+        "80D447",
+        "8396C1",
+        "8396C7"
+      ]
+    },
+    {
+      "base": "Weapon slot at D",
+      "offset": "+$0F",
+      "size": 1,
+      "meaning": "Script marker. Bit seven permits splitting or a terminal exit.",
+      "refs": [
+        "83971F",
+        "839756"
+      ]
+    },
+    {
+      "base": "Weapon slot at D",
+      "offset": "+$11",
+      "size": 1,
+      "meaning": "Attribute byte. Bit six is tested via overflow from BIT on the word at +$10.",
+      "refs": [
+        "839682",
+        "839536",
+        "8396DD",
+        "839787",
+        "839789"
+      ]
+    },
+    {
+      "base": "Weapon slot at D",
+      "offset": "+$12",
+      "size": 1,
+      "meaning": "Cleared during initialization.",
+      "refs": [
+        "839675"
+      ]
+    },
+    {
+      "base": "Weapon slot at D",
+      "offset": "+$16",
+      "size": 1,
+      "meaning": "Resource selector $47.",
+      "refs": [
+        "83969D"
+      ]
+    },
+    {
+      "base": "Weapon slot at D",
+      "offset": "+$18",
+      "size": 1,
+      "meaning": "Cleared on entry.",
+      "refs": [
+        "839671"
+      ]
+    },
+    {
+      "base": "Weapon slot at D",
+      "offset": "+$1A",
+      "size": 2,
+      "meaning": "Signed X velocity with eight fractional bits.",
+      "refs": [
+        "8396E4",
+        "8397BA",
+        "8397CD",
+        "8397E7"
+      ]
+    },
+    {
+      "base": "Weapon slot at D",
+      "offset": "+$1C",
+      "size": 2,
+      "meaning": "Signed upward velocity with eight fractional bits, subtracted from Y.",
+      "refs": [
+        "8397C0",
+        "8397D7",
+        "8397F5",
+        "83973F"
+      ]
+    },
+    {
+      "base": "Weapon slot at D",
+      "offset": "+$20",
+      "size": 2,
+      "meaning": "Short descriptor address $BF34, also the base used for velocity rows.",
+      "refs": [
+        "839695",
+        "8397B7"
+      ]
+    },
+    {
+      "base": "Weapon slot at D",
+      "offset": "+$22",
+      "size": 4,
+      "meaning": "Previous integer X and Y captured during the ordinary pass.",
+      "refs": [
+        "80D43D",
+        "80D441"
+      ]
+    },
+    {
+      "base": "Weapon slot at D",
+      "offset": "+$29",
+      "size": 2,
+      "meaning": "Signed X and Y probe bytes. Both start at zero. The second sample changes only the Y byte.",
+      "refs": [
+        "839697",
+        "8397FE",
+        "839800"
+      ]
+    },
+    {
+      "base": "Weapon slot at D",
+      "offset": "+$2D",
+      "size": 1,
+      "meaning": "Terrain class retained for the delayed split. The forced primary response explicitly clears it.",
+      "refs": [
+        "8396AC",
+        "8396FF",
+        "8397A8"
+      ]
+    },
+    {
+      "base": "Weapon slot at D",
+      "offset": "+$30",
+      "size": 1,
+      "meaning": "Interaction gate. Two on setup, zero during travel and one on terminal setup.",
+      "refs": [
+        "839673",
+        "8396D6",
+        "839736",
+        "839750",
+        "839767"
+      ]
+    },
+    {
+      "base": "Weapon slot at D",
+      "offset": "+$3C",
+      "size": 1,
+      "meaning": "Pose-dependent byte offset into the two-byte muzzle pairs at $86:BE39.",
+      "refs": [
+        "81941E",
+        "839518",
+        "83951A",
+        "839526"
+      ]
+    },
+    {
+      "base": "Player at $0BA8",
+      "offset": "+$33",
+      "size": 1,
+      "meaning": "Even weapon selection. An energy index is read as a word at the same offset.",
+      "refs": [
+        "8194CE",
+        "8194D4",
+        "81951A"
+      ]
+    },
+    {
+      "base": "Player at $0BA8",
+      "offset": "+$35",
+      "size": 1,
+      "meaning": "Active weapon counter $0BDD. Increment once per successful spawn and decrement once per release.",
+      "refs": [
+        "8193E6",
+        "83977F",
+        "839769"
+      ]
+    },
+    {
+      "base": "Player at $0BA8",
+      "offset": "+$59",
+      "size": 1,
+      "meaning": "Pending request. Value four selects the additional debit and +9 adjustment after eligibility checks.",
+      "refs": [
+        "8194A5",
+        "8194F3",
+        "8194F8",
+        "819428"
+      ]
+    },
+    {
+      "base": "ROM data bank $86",
+      "offset": "$BF34",
+      "size": 52,
+      "meaning": "Thirteen verified rows of two signed words. Row zero gives (0,2570). Rows 1 and 2 give (1373,686), 3 and 4 give (1373,-686), 5 through 8 give (1490,372), and 9 through 12 give (1490,-372). The first allocation negates both components.",
+      "refs": [
+        "8397B7",
+        "8397BD",
+        "8397CD",
+        "8397D7"
+      ]
+    }
+  ],
+  "pointers": [
+    {
+      "at": "80F6BD",
+      "width": 2,
+      "bank": "80",
+      "target": "80F71D",
+      "use": "80D44D",
+      "meaning": "Directory word $F6A5 + 2 * $0C in bank $80."
+    },
+    {
+      "at": "80F71E",
+      "width": 3,
+      "bank": "83",
+      "target": "83965B",
+      "use": "80F71D",
+      "meaning": "Three-byte operand includes bank $83."
+    },
+    {
+      "at": "8193C1",
+      "width": 3,
+      "bank": "82",
+      "target": "82833E",
+      "use": "8193C0",
+      "meaning": "Player allocation call."
+    },
+    {
+      "at": "8193C7",
+      "width": 2,
+      "bank": "81",
+      "target": "8194A5",
+      "use": "8193C6",
+      "meaning": "Player selection and cost helper."
+    },
+    {
+      "at": "839661",
+      "width": 2,
+      "bank": "83",
+      "target": "83966D",
+      "use": "83965D",
+      "meaning": "Phase $00 initialize."
+    },
+    {
+      "at": "839663",
+      "width": 2,
+      "bank": "83",
+      "target": "8396B8",
+      "use": "83965D",
+      "meaning": "Phase $02 update."
+    },
+    {
+      "at": "839665",
+      "width": 2,
+      "bank": "83",
+      "target": "8396A0",
+      "use": "83965D",
+      "meaning": "Phase $04 external response."
+    },
+    {
+      "at": "839667",
+      "width": 2,
+      "bank": "83",
+      "target": "839748",
+      "use": "83965D",
+      "meaning": "Phase $06 terminal script."
+    },
+    {
+      "at": "839669",
+      "width": 2,
+      "bank": "83",
+      "target": "839748",
+      "use": "83965D",
+      "meaning": "Phase $08 same terminal script."
+    },
+    {
+      "at": "83966B",
+      "width": 2,
+      "bank": "83",
+      "target": "839767",
+      "use": "83965D",
+      "meaning": "Phase $0A release."
+    },
+    {
+      "at": "8396CA",
+      "width": 2,
+      "bank": "83",
+      "target": "8396D0",
+      "use": "8396BA",
+      "meaning": "Substate $00 primary flight."
+    },
+    {
+      "at": "8396CC",
+      "width": 2,
+      "bank": "83",
+      "target": "839710",
+      "use": "8396BA",
+      "meaning": "Substate $02 split delay."
+    },
+    {
+      "at": "8396CE",
+      "width": 2,
+      "bank": "83",
+      "target": "839730",
+      "use": "8396BA",
+      "meaning": "Substate $04 secondary flight."
+    },
+    {
+      "at": "839685",
+      "width": 3,
+      "bank": "83",
+      "target": "839518",
+      "use": "839684",
+      "meaning": "Place primary."
+    },
+    {
+      "at": "8396BE",
+      "width": 3,
+      "bank": "82",
+      "target": "8280B4",
+      "use": "8396BD",
+      "meaning": "Post-substate visibility."
+    },
+    {
+      "at": "8396EB",
+      "width": 3,
+      "bank": "84",
+      "target": "848F07",
+      "use": "8396EA",
+      "meaning": "Start primary script."
+    },
+    {
+      "at": "8396F0",
+      "width": 3,
+      "bank": "84",
+      "target": "8490A0",
+      "use": "8396EF",
+      "meaning": "Initial terrain query."
+    },
+    {
+      "at": "839708",
+      "width": 3,
+      "bank": "82",
+      "target": "82823E",
+      "use": "839707",
+      "meaning": "Horizontal step."
+    },
+    {
+      "at": "83970C",
+      "width": 3,
+      "bank": "84",
+      "target": "848EEA",
+      "use": "83970B",
+      "meaning": "Advance primary script."
+    },
+    {
+      "at": "83971B",
+      "width": 3,
+      "bank": "84",
+      "target": "848F07",
+      "use": "83971A",
+      "meaning": "Start split script."
+    },
+    {
+      "at": "839728",
+      "width": 3,
+      "bank": "83",
+      "target": "839771",
+      "use": "839727",
+      "meaning": "Tail jump to secondary producer."
+    },
+    {
+      "at": "83972C",
+      "width": 3,
+      "bank": "84",
+      "target": "848EEA",
+      "use": "83972B",
+      "meaning": "Advance split script."
+    },
+    {
+      "at": "83973B",
+      "width": 3,
+      "bank": "84",
+      "target": "848F07",
+      "use": "83973A",
+      "meaning": "Start secondary script."
+    },
+    {
+      "at": "839740",
+      "width": 3,
+      "bank": "82",
+      "target": "82820A",
+      "use": "83973F",
+      "meaning": "Two-axis step."
+    },
+    {
+      "at": "839744",
+      "width": 3,
+      "bank": "84",
+      "target": "848EEA",
+      "use": "839743",
+      "meaning": "Advance secondary script."
+    },
+    {
+      "at": "839753",
+      "width": 3,
+      "bank": "84",
+      "target": "848F07",
+      "use": "839752",
+      "meaning": "Start terminal script."
+    },
+    {
+      "at": "83975F",
+      "width": 3,
+      "bank": "84",
+      "target": "848EEA",
+      "use": "83975E",
+      "meaning": "Advance terminal script."
+    },
+    {
+      "at": "839763",
+      "width": 3,
+      "bank": "82",
+      "target": "8280B4",
+      "use": "839762",
+      "meaning": "Terminal visibility."
+    },
+    {
+      "at": "83976D",
+      "width": 3,
+      "bank": "82",
+      "target": "8283A3",
+      "use": "83976C",
+      "meaning": "Clear the slot."
+    },
+    {
+      "at": "839777",
+      "width": 3,
+      "bank": "82",
+      "target": "82833E",
+      "use": "839776",
+      "meaning": "Search for a secondary slot."
+    },
+    {
+      "at": "839801",
+      "width": 3,
+      "bank": "84",
+      "target": "8490A0",
+      "use": "839800",
+      "meaning": "Second terrain query."
+    },
+    {
+      "at": "8397A0",
+      "width": 2,
+      "bank": "83",
+      "target": "8397A8",
+      "use": "83979F",
+      "meaning": "Compute one child velocity pair."
+    }
+  ],
+  "gaps": [
+    "The XSharp weapon notes defer Electric Spark. The X1 menu and Armadillo receiver identify it, with receiver damage 3 and 6 for ordinary and charged attacks. The inspected XSharp player and weapon paths and HunterBaseStudio MMX1 sources did not establish a corresponding firing and split controller. Receiver damage alone cannot establish projectile parity.",
+    "Absolute data addresses assume the normal $86 data bank set at $80:801B. The $83 program bank supplies the state tables. The secondary probe after class $39 or $3A bypasses the initial filter. Its reachable class range and any rows above $0C remain unresolved.",
+    "The shared interaction code can request phases $04, $06 and $08. Exact hit eligibility for this weapon, script duration to the sign marker, queue capacity and live update timing remain unverified. The decode covers the ordinary actor and its children. Charged $15 has its own entry at $83:A0DA."
+  ]
+}

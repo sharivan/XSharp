@@ -1,0 +1,1644 @@
+{
+  "id": "x3-pool-f8d8-0c",
+  "game": "X3",
+  "title": "X3 Carry Arm payload, projectile $0C and linked release",
+  "summary": "This projectile has no direct level event. Stage 01 tuple index 76 is type 3 ID $0F at 5008,1408, identified as the Carry Arm encounter by the XSharp review. Transport actor $0A requests a companion and a small record before projectile $0C. Their slots are distinct. The projectile dispatcher starts in byte mode at $80:DC5F or $80:DC81, uses $80:F8F0 and bridges through $80:F975. The payload reserves a bay only on initialization. The companion can update integer coordinates at transport X and Y + 24 + 42 through both links. Transport bit $20 latches payload substate 2. Cleanup either releases directly or tries six small children before a later release. XSharp represents the linked actors logically, reserves an eight-slot projectile record and uses live references for the bays. Compare allocation order, the delayed occupancy writes, contact timing and full-pool cases separately.",
+  "sources": [
+    "docs/enemies/native/review/X3-CarryArm.md",
+    "docs/parity/native-code/x3/x3-actor-caterkiller.md",
+    "docs/parity/native-code/x3/x3-actor-atareeter.md",
+    "docs/native-projectile-sound-inspection.json",
+    "XSharp.Enemies.X3/Enemies/Functional/CarryArmPayload.cs",
+    "XSharp.Enemies.X3/Enemies/Functional/CarryArmArena.cs",
+    "XSharp/Engine/Entities/SnesObjectPoolController.cs",
+    "XSharp.Tests/X3CarryArmReviewTests.cs"
+  ],
+  "blocks": [
+    {
+      "at": "80DCB9",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "Dispatch an active slot using a doubled byte ID.",
+      "notes": {
+        "80DCB9": "Read the current direct-page ID.",
+        "80DCBB": "Double it for a word index.",
+        "80DCBD": "Index the $80:F8D8 program-bank table."
+      }
+    },
+    {
+      "at": "80F975",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Long-call bridge for local ID $0C.",
+      "notes": {
+        "80F975": "Enter this controller with the slot as direct page.",
+        "80F979": "Return to the slot dispatcher."
+      }
+    },
+    {
+      "at": "80DC59",
+      "count": 16,
+      "m": 8,
+      "x": 8,
+      "role": "Visit the eight projectile records in the normal pass.",
+      "notes": {
+        "80DC5B": "Start at $1318.",
+        "80DC5F": "Each selected record enters with byte A and indices.",
+        "80DC65": "Snapshot its old position before dispatch.",
+        "80DC6B": "A pass-mode change redirects the continuation.",
+        "80DC70": "Advance by $40 up to but excluding $1518."
+      }
+    },
+    {
+      "at": "80DC7B",
+      "count": 9,
+      "m": 8,
+      "x": 8,
+      "role": "Alternate pass uses a signed occupancy gate.",
+      "notes": {
+        "80DC81": "Force byte widths for this slot.",
+        "80DC87": "Positive occupied records take only the presentation check.",
+        "80DC89": "Negative records go straight to the flag reset."
+      }
+    },
+    {
+      "at": "80DC8E",
+      "count": 12,
+      "m": 8,
+      "x": 8,
+      "role": "Redraw eligible records while the alternate pass is selected.",
+      "notes": {
+        "80DC90": "Skip redraw unless the previous status has bit 7 set.",
+        "80DC99": "Changing mode rejoins the normal continuation.",
+        "80DCA4": "Use the same stride and exclusive end."
+      }
+    },
+    {
+      "at": "80DCA9",
+      "count": 8,
+      "m": 8,
+      "x": 8,
+      "role": "Preserve the old integer position and clear the submission flag.",
+      "notes": {
+        "80DCAD": "Save X at +$22.",
+        "80DCB1": "Save Y at +$24.",
+        "80DCB3": "The alternate call can also enter here with byte A.",
+        "80DCB7": "Clear bit 7 before selecting the controller."
+      }
+    },
+    {
+      "at": "04F7CA",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Select the main routine from a six-word table.",
+      "notes": {
+        "04F7CA": "Use the state directly as an even byte displacement, with no bounds check.",
+        "04F7CC": "The program bank for these table words is $04."
+      }
+    },
+    {
+      "at": "04F7DB",
+      "count": 27,
+      "m": 8,
+      "x": 8,
+      "role": "Initialize attributes, contact state and the shared occupancy mask.",
+      "notes": {
+        "04F7DB": "Two increments select main offset 2.",
+        "04F7DF": "Clear the local countdown.",
+        "04F7E5": "Save the first runtime value.",
+        "04F7EB": "Set bits $30 on the second runtime value.",
+        "04F7F1": "Copy into +$11, +$10 and +$2F.",
+        "04F7F5": "Preserve the allocator class in +$37 before zeroing +$28.",
+        "04F7FB": "Use group $2C.",
+        "04F7FF": "Start sequence 2.",
+        "04F805": "Two consecutive byte writes build the word $D253.",
+        "04F80D": "Read a word pointer to the emitter record.",
+        "04F812": "Latch the emitter mask locally.",
+        "04F814": "Set its bits in the shared byte and return with word indices."
+      }
+    },
+    {
+      "at": "04F818",
+      "count": 7,
+      "m": 8,
+      "x": 8,
+      "role": "Main offset 6 checks the response conditions.",
+      "notes": {
+        "04F81A": "A zero substate resumes the active state.",
+        "04F81E": "Negative +$33 skips the decrement.",
+        "04F820": "Predecrement wraps zero to $FF. Nonzero results run the active handler without forcing +$01 to 2.",
+        "04F824": "Negative +$33 or a zero post-decrement result delegates to the response service."
+      }
+    },
+    {
+      "at": "04F828",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "Main offset 8 resets and immediately resumes.",
+      "notes": {
+        "04F82A": "Set the main offset to 2 and clear the countdown.",
+        "04F82E": "Continue without waiting for another update."
+      }
+    },
+    {
+      "at": "04F830",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Main offset $0A.",
+      "notes": {
+        "04F830": "Tail-call the common service."
+      }
+    },
+    {
+      "at": "04F834",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "Restore attributes before dispatching the active substate.",
+      "notes": {
+        "04F836": "Any prior masking of the output byte is reset.",
+        "04F838": "Index directly by +$02.",
+        "04F83A": "Two words cover offsets 0 and 2."
+      }
+    },
+    {
+      "at": "04F841",
+      "count": 11,
+      "m": 8,
+      "x": 8,
+      "role": "Read linked flags in priority order.",
+      "notes": {
+        "04F843": "Word X selects the linked record without any local validity check.",
+        "04F84A": "Bit $20 takes priority over the upper bits.",
+        "04F84E": "Either upper bit requests cleanup with a zero substate.",
+        "04F852": "If bit 0 is clear, continue to contacts with substate zero.",
+        "04F854": "Bit 0 alone makes +$02 nonzero to skip the first cleanup phase."
+      }
+    },
+    {
+      "at": "04F858",
+      "count": 4,
+      "m": 8,
+      "x": 16,
+      "role": "Route linked termination to main offset 4.",
+      "notes": {
+        "04F858": "Upper bits select the full cleanup path.",
+        "04F85C": "Both linked termination cases set main offset 4."
+      }
+    },
+    {
+      "at": "04F85F",
+      "count": 3,
+      "m": 8,
+      "x": 16,
+      "role": "Continue to contacts.",
+      "notes": {
+        "04F85F": "Bit $20 latches substate 2, bypassing later linked checks.",
+        "04F863": "The bit-zero-clear case joins here without changing substate."
+      }
+    },
+    {
+      "at": "04F866",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Run player contact before testing weapons.",
+      "notes": {
+        "04F866": "Direct substate 2 arrives with byte indices. The linked path can arrive with word indices. The next service normalizes them.",
+        "04F868": "Player contact precedes the weapon scan."
+      }
+    },
+    {
+      "at": "04F86C",
+      "count": 7,
+      "m": 8,
+      "x": 8,
+      "role": "Branch on the weapon scan return flags.",
+      "notes": {
+        "04F86C": "The service clears V on entry and examines eligible weapon records.",
+        "04F870": "Z set takes the direct presentation path.",
+        "04F872": "With Z clear, V or N selects termination handling.",
+        "04F878": "Otherwise clear attribute bits 1 through 3 before submission."
+      }
+    },
+    {
+      "at": "04F87C",
+      "count": 10,
+      "m": 8,
+      "x": 8,
+      "role": "Handle V or N with Z clear.",
+      "notes": {
+        "04F87E": "The emitter update only runs if +$01 now reads zero.",
+        "04F882": "Reload the linked record as a word address.",
+        "04F889": "Set bit 3 of its +$35 flags.",
+        "04F88E": "Clear the substate so the full cleanup phase will run."
+      }
+    },
+    {
+      "at": "04F892",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Submit the projectile.",
+      "notes": {
+        "04F892": "Tail to the common presentation service."
+      }
+    },
+    {
+      "at": "04F896",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Select full cleanup after a contact result.",
+      "notes": {
+        "04F898": "Write main offset 4 and leave the slot alive for now."
+      }
+    },
+    {
+      "at": "04F89B",
+      "count": 20,
+      "m": 8,
+      "x": 8,
+      "role": "Main offset 4, first pass only.",
+      "notes": {
+        "04F89D": "A nonzero substate bypasses every request and goes to release.",
+        "04F8A1": "Invoke the indexed service with A=0.",
+        "04F8A5": "This helper also issues command $23 internally.",
+        "04F8AB": "Issue the explicit command $23.",
+        "04F8B1": "Pass +$12 through low scratch and clear the next byte.",
+        "04F8B7": "Start the request parameter at 3.",
+        "04F8B9": "Call the small-slot helper three times without testing carry.",
+        "04F8C5": "Increment the current return byte before making three more attempts.",
+        "04F8D2": "Set substate 1 for release on the following dispatch."
+      }
+    },
+    {
+      "at": "04F8D5",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Release the latched occupancy bits and the projectile.",
+      "notes": {
+        "04F8D7": "Clear precisely the bits copied during initialization.",
+        "04F8DA": "Clear four record words via a shared long tail."
+      }
+    },
+    {
+      "at": "02D8DE",
+      "count": 13,
+      "m": 8,
+      "x": 16,
+      "role": "Find an empty projectile slot.",
+      "notes": {
+        "02D8DE": "The allocator normalizes both classes to words.",
+        "02D8E3": "Test the full occupancy and state word.",
+        "02D8EA": "Advance by one $40-byte slot.",
+        "02D8F5": "A full pool returns A=1 and Z clear."
+      }
+    },
+    {
+      "at": "02D8F8",
+      "count": 5,
+      "m": 16,
+      "x": 16,
+      "role": "Report projectile success.",
+      "notes": {
+        "02D8FC": "Preload class 3 at +$28 of the chosen projectile.",
+        "02D8FF": "Set Z, leaving byte A and word indices."
+      }
+    },
+    {
+      "at": "02D933",
+      "count": 7,
+      "m": 8,
+      "x": 8,
+      "role": "Clear the projectile record header.",
+      "notes": {
+        "02D935": "Zero the words at +$00, +$02, +$0E and +$2C. The scratch link is not erased here."
+      }
+    },
+    {
+      "at": "02D9C0",
+      "count": 7,
+      "m": 8,
+      "x": 8,
+      "role": "Preserve the cleanup caller widths and request a small record.",
+      "notes": {
+        "02D9C5": "Save the requested variant at low RAM $0002.",
+        "02D9CA": "Use ID $2B in the separate small-record pool.",
+        "02D9CD": "Try to reserve a $20-byte record."
+      }
+    },
+    {
+      "at": "02D9D1",
+      "count": 27,
+      "m": 8,
+      "x": 16,
+      "role": "Copy parent presentation and position into a cleanup child.",
+      "notes": {
+        "02D9D1": "Allocation failure bypasses all child writes.",
+        "02D9D5": "Set occupancy to one.",
+        "02D9DA": "Copy +$16 and +$18.",
+        "02D9E5": "Inherit the staged +$12 value.",
+        "02D9EB": "Store small-pool ID $2B.",
+        "02D9F1": "Variant is the saved request byte.",
+        "02D9F9": "The staged high flag mask is zero here, so the attribute is inherited.",
+        "02DA05": "Copy both integer coordinates.",
+        "02DA0F": "Success reloads the original variant into A.",
+        "02DA12": "Replace the scratch variant with the chosen record address.",
+        "02DA15": "Restore caller widths."
+      }
+    },
+    {
+      "at": "02DA16",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Signal successful child creation.",
+      "notes": {
+        "02DA16": "Clear carry. The projectile ignores it."
+      }
+    },
+    {
+      "at": "02DA18",
+      "count": 1,
+      "m": 8,
+      "x": 16,
+      "role": "Restore status after a failed child request.",
+      "notes": {
+        "02DA18": "No reload of the variant on failure. A still holds 1."
+      }
+    },
+    {
+      "at": "02DA19",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Signal failure to the caller.",
+      "notes": {
+        "02DA19": "Carry set does not suppress the remaining attempts."
+      }
+    },
+    {
+      "at": "02D859",
+      "count": 13,
+      "m": 8,
+      "x": 16,
+      "role": "Search forty small slots independently of the projectile pool.",
+      "notes": {
+        "02D85B": "Start at $1818.",
+        "02D861": "An empty header jumps to the success return.",
+        "02D865": "Stride $20, with $1D18 excluded.",
+        "02D870": "A full pool returns A=1 and Z clear."
+      }
+    },
+    {
+      "at": "02D8C1",
+      "count": 2,
+      "m": 16,
+      "x": 16,
+      "role": "Return an empty small record in X.",
+      "notes": {
+        "02D8C1": "Set Z and restore byte A, leaving word indices."
+      }
+    },
+    {
+      "at": "079F28",
+      "count": 16,
+      "m": 8,
+      "x": 16,
+      "role": "Emitter requests a projectile and saves the forward link.",
+      "notes": {
+        "079F28": "The third allocation uses the projectile pool.",
+        "079F2C": "Failure joins the emitter termination path.",
+        "079F30": "Copy the emitter contact bytes into +$27 and +$26.",
+        "079F38": "Supply the projectile ID $0C to the shared child writer.",
+        "079F40": "Save the selected word address in emitter +$38.",
+        "079F46": "Copy emitter parameter to its substate and clear its next byte."
+      }
+    },
+    {
+      "at": "079F4B",
+      "count": 4,
+      "m": 8,
+      "x": 16,
+      "role": "Stop initialization on allocation failure.",
+      "notes": {
+        "079F4D": "Set main offset 4.",
+        "079F4F": "Increment the emitter substate and return."
+      }
+    },
+    {
+      "at": "079F6B",
+      "count": 25,
+      "m": 8,
+      "x": 16,
+      "role": "Publish a linked child using the chosen slot and caller-supplied ID.",
+      "notes": {
+        "079F6B": "Preserve the caller status. The projectile request uses byte A and word indices.",
+        "079F70": "Write the ID to +$0A.",
+        "079F78": "The child parameter is the emitter parameter plus two.",
+        "079F7B": "Mark occupancy.",
+        "079F80": "Copy presentation bytes from the emitter.",
+        "079F96": "Copy X and Y as integer words.",
+        "079F9E": "Read the emitter direct page register.",
+        "079F9F": "Store the backlink at projectile +$1A.",
+        "079FA2": "Restore caller widths."
+      }
+    },
+    {
+      "at": "079FA3",
+      "count": 1,
+      "m": 8,
+      "x": 16,
+      "role": "Return to the allocating controller.",
+      "notes": {
+        "079FA3": "The same writer also serves the earlier allocations."
+      }
+    },
+    {
+      "at": "80FB39",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Long bridge to the transport.",
+      "notes": {
+        "80FB39": "Enter the transport controller at $07:9EB6."
+      }
+    },
+    {
+      "at": "079EB6",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Transport main dispatch.",
+      "notes": {
+        "079EB8": "The initial main offset is zero."
+      }
+    },
+    {
+      "at": "079EC7",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Transport initialization by parameter.",
+      "notes": {
+        "079EC9": "Parameter zero is the allocating transport."
+      }
+    },
+    {
+      "at": "079ED0",
+      "count": 17,
+      "m": 8,
+      "x": 8,
+      "role": "Prepare the transport and request a linked actor first.",
+      "notes": {
+        "079ED6": "Force bits $30.",
+        "079EE2": "Clear the flags later tested by the payload.",
+        "079EEA": "Choose the occupancy mask and starting position before any pool request.",
+        "079EF2": "Store the transport contact record offset.",
+        "079EF6": "Reserve a main actor."
+      }
+    },
+    {
+      "at": "079EFA",
+      "count": 15,
+      "m": 8,
+      "x": 16,
+      "role": "Initialize the linked actor and request an auxiliary small slot.",
+      "notes": {
+        "079EFA": "Widen both classes without changing Z.",
+        "079EFC": "If this first request fails, the target is reached with word A. See the width caveat.",
+        "079EFF": "Remember the linked actor at +$36.",
+        "079F06": "Pass the class and adjacent contact bytes to the actor.",
+        "079F18": "Call the shared writer with the transport ID. PHP and PLP preserve word A here.",
+        "079F1B": "Try the small-record pool next."
+      }
+    },
+    {
+      "at": "079F1F",
+      "count": 4,
+      "m": 8,
+      "x": 16,
+      "role": "Publish the auxiliary before requesting a projectile.",
+      "notes": {
+        "079F1F": "Failure returns with byte A and uses the byte-width cleanup path.",
+        "079F23": "Supply small-record ID 4.",
+        "079F25": "Publish the linked auxiliary."
+      }
+    },
+    {
+      "at": "079F52",
+      "count": 12,
+      "m": 8,
+      "x": 8,
+      "role": "Parameter two is the companion initialization path.",
+      "notes": {
+        "079F54": "Set the class to zero.",
+        "079F58": "Select sequence 8.",
+        "079F60": "Save main state 2.",
+        "079F66": "Use the parameter as the initial substate."
+      }
+    },
+    {
+      "at": "079FA4",
+      "count": 37,
+      "m": 8,
+      "x": 8,
+      "role": "Choose the mask and derive the initial position before allocation.",
+      "notes": {
+        "079FA6": "Test only bit zero of the shared occupancy byte.",
+        "079FAD": "Select 1 if bit zero was clear, otherwise 2. This code does not reserve it yet.",
+        "079FB4": "The masked index is 0 or 2 into a table of words.",
+        "079FBF": "Set destination Y to $0546.",
+        "079FC4": "Consume the random value before the producer can fail.",
+        "079FCF": "Store camera X plus a random byte.",
+        "079FDD": "Store camera Y minus $60.",
+        "079FE0": "Select an approach direction.",
+        "079FE7": "Use the direction times four as a velocity pair index.",
+        "079FF6": "Keep an intermediate Y target of $0510."
+      }
+    },
+    {
+      "at": "02D8A7",
+      "count": 13,
+      "m": 8,
+      "x": 8,
+      "role": "Main actor pool used before the payload.",
+      "notes": {
+        "02D8A9": "Scan headers at stride $40 from $0D18 up to but excluding $10D8.",
+        "02D8AF": "Success uses the same Z-set exit as the small pool.",
+        "02D8BE": "Full actor pool returns byte A=1, Z clear."
+      }
+    },
+    {
+      "at": "80DD20",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "Identify the emitting transport in the main actor table.",
+      "notes": {
+        "80DD20": "Double the main actor ID for the word table.",
+        "80DD24": "Main actor $0A selects the transport independently of projectile ID $0C."
+      }
+    },
+    {
+      "at": "02E15C",
+      "count": 38,
+      "m": 8,
+      "x": 8,
+      "role": "Initialize the transport from the shared five-byte record.",
+      "notes": {
+        "02E165": "The row index is (ID - 1) times five.",
+        "02E17D": "Set active main offset 2.",
+        "02E17F": "For ID $0A, X=$002D selects $06:E2BD under DBR $06.",
+        "02E187": "Store $12 in +$27, later copied to the projectile.",
+        "02E18C": "Class $02 belongs to the transport.",
+        "02E18E": "The first two row bytes select group and runtime lookup.",
+        "02E1A9": "Return in byte mode."
+      }
+    },
+    {
+      "at": "07A106",
+      "count": 7,
+      "m": 8,
+      "x": 8,
+      "role": "The transport can request the short release.",
+      "notes": {
+        "07A108": "Set bit zero in the transport flags.",
+        "07A10C": "Begin transport termination."
+      }
+    },
+    {
+      "at": "07A113",
+      "count": 19,
+      "m": 8,
+      "x": 8,
+      "role": "Companion follows the transport and inspects its state.",
+      "notes": {
+        "07A11A": "Read the companion backlink.",
+        "07A11F": "Copy transport X.",
+        "07A125": "Companion integer Y is transport Y plus 24.",
+        "07A136": "Transport main offset 4 ends the companion.",
+        "07A13A": "Active transport selects the companion phase table."
+      }
+    },
+    {
+      "at": "07A140",
+      "count": 3,
+      "m": 8,
+      "x": 16,
+      "role": "Companion phase selection.",
+      "notes": {
+        "07A142": "Use the phase as a byte displacement."
+      }
+    },
+    {
+      "at": "07A147",
+      "count": 5,
+      "m": 8,
+      "x": 16,
+      "role": "Terminate the companion.",
+      "notes": {
+        "07A149": "Enter cleanup offset 4 with a nonzero substate."
+      }
+    },
+    {
+      "at": "07A15A",
+      "count": 13,
+      "m": 8,
+      "x": 8,
+      "role": "Pass a release request to the transport before attaching.",
+      "notes": {
+        "07A15F": "Carry from the companion contact check selects the abort path.",
+        "07A166": "Test transport bit $10.",
+        "07A16C": "Set bit $20 before entering the positioning helper.",
+        "07A177": "The helper sees the updated flags immediately."
+      }
+    },
+    {
+      "at": "07A17A",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Submit the companion.",
+      "notes": {
+        "07A17A": "The positioning helper restored byte widths."
+      }
+    },
+    {
+      "at": "07A17E",
+      "count": 7,
+      "m": 8,
+      "x": 16,
+      "role": "Abort from the companion contact check.",
+      "notes": {
+        "07A187": "Set transport bit $40 to request full payload cleanup.",
+        "07A18C": "Select companion phase 6."
+      }
+    },
+    {
+      "at": "07A20C",
+      "count": 15,
+      "m": 8,
+      "x": 16,
+      "role": "Position the payload through both links.",
+      "notes": {
+        "07A20E": "Resolve the companion backlink first.",
+        "07A213": "Either bit 3 or bit 5 suppresses both coordinate writes.",
+        "07A217": "Fetch the projectile address from the transport.",
+        "07A21E": "Overwrite integer X only.",
+        "07A224": "The added $2A is relative to the companion. This path can therefore give transport Y + 24 + 42.",
+        "07A22A": "Return in byte mode."
+      }
+    },
+    {
+      "at": "04CB74",
+      "count": 21,
+      "m": 8,
+      "x": 8,
+      "role": "Filter the weapon scan before testing overlap.",
+      "notes": {
+        "04CB74": "Clear V and widen indices.",
+        "04CB7A": "Keep seven low health bits only. Zero immediately returns no hit.",
+        "04CB80": "A running timer also suppresses the scan.",
+        "04CB84": "Require a nonzero submission flag.",
+        "04CB86": "Scan player weapon records at $10D8.",
+        "04CB93": "Skip a busy weapon.",
+        "04CB9E": "Weapon $12 skips this slot on a nonzero +$2F."
+      }
+    },
+    {
+      "at": "04CBA2",
+      "count": 7,
+      "m": 8,
+      "x": 16,
+      "role": "Filter two more IDs and test the candidate.",
+      "notes": {
+        "04CBA4": "Weapon IDs $0C and $15 terminate the scan with zero.",
+        "04CBAA": "Test for overlap.",
+        "04CBB0": "Hand off a match to the shared damage handler."
+      }
+    },
+    {
+      "at": "04CBB3",
+      "count": 9,
+      "m": 8,
+      "x": 16,
+      "role": "Advance the candidate or return zero.",
+      "notes": {
+        "04CBB6": "Nine $40-byte records precede the projectile pool.",
+        "04CBBF": "Return byte widths and A zero on a miss."
+      }
+    },
+    {
+      "at": "07A021",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Transport and companion active dispatch.",
+      "notes": {
+        "07A023": "Use +$02 directly to select transport or companion logic."
+      }
+    },
+    {
+      "at": "07A064",
+      "count": 6,
+      "m": 8,
+      "x": 8,
+      "role": "Transport abort signal.",
+      "notes": {
+        "07A066": "Set $80, a full cleanup request for a still-linked payload."
+      }
+    }
+  ],
+  "fields": [
+    {
+      "base": "Projectile direct page, stride $40",
+      "offset": "+$00",
+      "size": 1,
+      "meaning": "Occupancy. Positive and negative values differ in the alternate pass.",
+      "refs": [
+        "80DC61",
+        "80DC83",
+        "079F7B",
+        "02D935"
+      ]
+    },
+    {
+      "base": "Projectile direct page, stride $40",
+      "offset": "+$01",
+      "size": 1,
+      "meaning": "Main byte displacement 0, 2, 4, 6, 8 or $0A. Read again after contacts.",
+      "refs": [
+        "04F7CA",
+        "04F7DB",
+        "04F82A",
+        "04F85C",
+        "04F87C",
+        "04F898"
+      ]
+    },
+    {
+      "base": "Projectile direct page, stride $40",
+      "offset": "+$02",
+      "size": 1,
+      "meaning": "Active offsets 0 and 2. Main 4 treats any nonzero value as immediate release.",
+      "refs": [
+        "04F818",
+        "04F838",
+        "04F854",
+        "04F85F",
+        "04F88E",
+        "04F89B",
+        "04F8D2"
+      ]
+    },
+    {
+      "base": "Projectile direct page, stride $40",
+      "offset": "+$05",
+      "size": 2,
+      "meaning": "Integer X only. Attachment updates preserve the fractional byte at +$04.",
+      "refs": [
+        "80DCAB",
+        "079F96",
+        "07A21E"
+      ]
+    },
+    {
+      "base": "Projectile direct page, stride $40",
+      "offset": "+$08",
+      "size": 2,
+      "meaning": "Integer Y only. Attachment updates preserve the fractional byte at +$07.",
+      "refs": [
+        "80DCAF",
+        "079F9B",
+        "07A227"
+      ]
+    },
+    {
+      "base": "Projectile direct page, stride $40",
+      "offset": "+$0A",
+      "size": 1,
+      "meaning": "Projectile ID $0C supplied by the transport.",
+      "refs": [
+        "079F70",
+        "80DCB9"
+      ]
+    },
+    {
+      "base": "Projectile direct page, stride $40",
+      "offset": "+$0B",
+      "size": 1,
+      "meaning": "Parameter two from a transport with parameter zero.",
+      "refs": [
+        "079F78"
+      ]
+    },
+    {
+      "base": "Projectile direct page, stride $40",
+      "offset": "+$0E",
+      "size": 1,
+      "meaning": "Submission flags. Clear bit 7 before main dispatch.",
+      "refs": [
+        "80DC8E",
+        "80DCB7",
+        "02D939"
+      ]
+    },
+    {
+      "base": "Projectile direct page, stride $40",
+      "offset": "+$10",
+      "size": 1,
+      "meaning": "Stored attribute copied back before active dispatch.",
+      "refs": [
+        "04F7EF",
+        "04F834"
+      ]
+    },
+    {
+      "base": "Projectile direct page, stride $40",
+      "offset": "+$11",
+      "size": 1,
+      "meaning": "Current attribute, conditionally masked and passed to cleanup children.",
+      "refs": [
+        "04F7ED",
+        "04F836",
+        "04F878",
+        "02D9F9"
+      ]
+    },
+    {
+      "base": "Projectile direct page, stride $40",
+      "offset": "+$12",
+      "size": 1,
+      "meaning": "Inherited byte supplied to cleanup children through low scratch.",
+      "refs": [
+        "079F8F",
+        "04F8AF"
+      ]
+    },
+    {
+      "base": "Projectile direct page, stride $40",
+      "offset": "+$16",
+      "size": 1,
+      "meaning": "Payload group $2C replaces the inherited selection.",
+      "refs": [
+        "079F8A",
+        "04F7FB"
+      ]
+    },
+    {
+      "base": "Projectile direct page, stride $40",
+      "offset": "+$18",
+      "size": 1,
+      "meaning": "Runtime value from $7F822B replaces the inherited value.",
+      "refs": [
+        "079F85",
+        "04F7E5"
+      ]
+    },
+    {
+      "base": "Projectile direct page, stride $40",
+      "offset": "+$1A",
+      "size": 2,
+      "meaning": "Transport direct-page backlink, read as a word without local validation.",
+      "refs": [
+        "079F9F",
+        "04F80D",
+        "04F843",
+        "04F882"
+      ]
+    },
+    {
+      "base": "Projectile direct page, stride $40",
+      "offset": "+$1F",
+      "size": 1,
+      "meaning": "Occupancy mask copied from transport +$1F and held until release.",
+      "refs": [
+        "04F812",
+        "04F8D5"
+      ]
+    },
+    {
+      "base": "Projectile direct page, stride $40",
+      "offset": "+$20",
+      "size": 2,
+      "meaning": "Contact record offset $D253 built from two bytes. Data bank $06 follows the X3 convention.",
+      "refs": [
+        "04F805",
+        "04F809"
+      ]
+    },
+    {
+      "base": "Projectile direct page, stride $40",
+      "offset": "+$22",
+      "size": 2,
+      "meaning": "Previous integer X saved in the normal pass.",
+      "refs": [
+        "80DCAD"
+      ]
+    },
+    {
+      "base": "Projectile direct page, stride $40",
+      "offset": "+$24",
+      "size": 2,
+      "meaning": "Previous integer Y saved in the normal pass.",
+      "refs": [
+        "80DCB1"
+      ]
+    },
+    {
+      "base": "Projectile direct page, stride $40",
+      "offset": "+$26",
+      "size": 1,
+      "meaning": "Inherited transport contact byte.",
+      "refs": [
+        "079F35"
+      ]
+    },
+    {
+      "base": "Projectile direct page, stride $40",
+      "offset": "+$27",
+      "size": 1,
+      "meaning": "Inherited health and status byte. The weapon scan strips the high bit.",
+      "refs": [
+        "079F30",
+        "04CB76",
+        "04CB7A"
+      ]
+    },
+    {
+      "base": "Projectile direct page, stride $40",
+      "offset": "+$28",
+      "size": 1,
+      "meaning": "Allocator class 3 is copied out, then replaced by class zero.",
+      "refs": [
+        "02D8FC",
+        "04F7F3",
+        "04F7F7"
+      ]
+    },
+    {
+      "base": "Projectile direct page, stride $40",
+      "offset": "+$2F",
+      "size": 1,
+      "meaning": "Attribute copy. A nonzero value affects weapon ID $12 filtering.",
+      "refs": [
+        "04F7F1",
+        "04CB9C"
+      ]
+    },
+    {
+      "base": "Projectile direct page, stride $40",
+      "offset": "+$30",
+      "size": 1,
+      "meaning": "Countdown for the conditional response. A nonzero count inhibits the weapon scan.",
+      "refs": [
+        "04F7DF",
+        "04F820",
+        "04F82C",
+        "04CB7E"
+      ]
+    },
+    {
+      "base": "Projectile direct page, stride $40",
+      "offset": "+$33",
+      "size": 1,
+      "meaning": "Sign bit forces immediate response when main offset 6 has a nonzero substate.",
+      "refs": [
+        "04F81C"
+      ]
+    },
+    {
+      "base": "Projectile direct page, stride $40",
+      "offset": "+$37",
+      "size": 1,
+      "meaning": "Saved allocator class.",
+      "refs": [
+        "04F7F5"
+      ]
+    },
+    {
+      "base": "Transport direct page",
+      "offset": "+$1F",
+      "size": 1,
+      "meaning": "Bit mask 1 or 2 selected from the previous global bit zero.",
+      "refs": [
+        "079FAD",
+        "04F80F"
+      ]
+    },
+    {
+      "base": "Transport direct page",
+      "offset": "+$35",
+      "size": 1,
+      "meaning": "Flags include $20 to bypass further parent tests, $C0 for full cleanup, bit zero for short release and bit 3 for feedback.",
+      "refs": [
+        "079EE2",
+        "04F845",
+        "04F886",
+        "04F889",
+        "07A210",
+        "07A066",
+        "07A108",
+        "07A16C",
+        "07A187"
+      ]
+    },
+    {
+      "base": "Transport direct page",
+      "offset": "+$36",
+      "size": 2,
+      "meaning": "Linked companion slot.",
+      "refs": [
+        "079EFF"
+      ]
+    },
+    {
+      "base": "Transport direct page",
+      "offset": "+$38",
+      "size": 2,
+      "meaning": "Projectile slot linked from the transport, read by the companion.",
+      "refs": [
+        "079F40",
+        "07A217"
+      ]
+    },
+    {
+      "base": "Transport direct page",
+      "offset": "+$3A",
+      "size": 2,
+      "meaning": "Target X chosen from the two bay words.",
+      "refs": [
+        "079FB7"
+      ]
+    },
+    {
+      "base": "Transport direct page",
+      "offset": "+$3C",
+      "size": 2,
+      "meaning": "Target Y $0546.",
+      "refs": [
+        "079FBF"
+      ]
+    },
+    {
+      "base": "Low RAM",
+      "offset": "$1F54",
+      "size": 1,
+      "meaning": "Shared occupancy bits. Choice precedes allocation. The payload itself sets and clears its mask on separate visits.",
+      "refs": [
+        "079FA6",
+        "04F814",
+        "04F8D7"
+      ]
+    },
+    {
+      "base": "Low RAM",
+      "offset": "$1F26",
+      "size": 1,
+      "meaning": "Selector sampled between projectile visits to switch passes.",
+      "refs": [
+        "80DC68",
+        "80DC96"
+      ]
+    },
+    {
+      "base": "Assumed DBR $06",
+      "offset": "$BD17",
+      "size": 4,
+      "meaning": "Two little-endian horizontal targets $14B0 and $14E8, indexed by the mask AND 2.",
+      "refs": [
+        "079FB4"
+      ]
+    },
+    {
+      "base": "Companion direct page",
+      "offset": "+$1A",
+      "size": 2,
+      "meaning": "Companion backlink to the transport. Follow its +$38 word to find the payload.",
+      "refs": [
+        "07A20E",
+        "079F9F"
+      ]
+    },
+    {
+      "base": "Cleanup record indexed by X",
+      "offset": "+$0A",
+      "size": 1,
+      "meaning": "ID $2B in the small pool at $1818, separate from projectile IDs.",
+      "refs": [
+        "02D9EB"
+      ]
+    },
+    {
+      "base": "Cleanup record indexed by X",
+      "offset": "+$0B",
+      "size": 1,
+      "meaning": "Request variant carried in A. Three copies each of 3 and 4 when all six succeed.",
+      "refs": [
+        "02D9F1"
+      ]
+    },
+    {
+      "base": "Assumed DBR $06",
+      "offset": "$E2BB",
+      "size": 5,
+      "meaning": "Actor $0A row has group $14, runtime index 7, contact byte 2, health $12 and class 2.",
+      "refs": [
+        "02E17F",
+        "02E184",
+        "02E189",
+        "02E18E",
+        "02E193"
+      ]
+    },
+    {
+      "base": "Assumed DBR $06",
+      "offset": "$D253",
+      "size": 4,
+      "meaning": "Contact record selected by the constructed offset. Both center offsets are zero and the two extents are $18.",
+      "refs": [
+        "04F805",
+        "04F809"
+      ]
+    }
+  ],
+  "pointers": [
+    {
+      "at": "80F8F0",
+      "width": 2,
+      "bank": "80",
+      "target": "80F975",
+      "use": "80DCBD",
+      "meaning": "Local ID $0C selects this word in table $F8D8."
+    },
+    {
+      "at": "80F976",
+      "width": 3,
+      "bank": "04",
+      "target": "04F7CA",
+      "use": "80F975",
+      "meaning": "Long entry of the selected controller."
+    },
+    {
+      "at": "04F7CF",
+      "width": 2,
+      "bank": "04",
+      "target": "04F7DB",
+      "use": "04F7CC",
+      "meaning": "Offset $00. Initialize."
+    },
+    {
+      "at": "04F7D1",
+      "width": 2,
+      "bank": "04",
+      "target": "04F834",
+      "use": "04F7CC",
+      "meaning": "Offset $02. Update."
+    },
+    {
+      "at": "04F7D3",
+      "width": 2,
+      "bank": "04",
+      "target": "04F89B",
+      "use": "04F7CC",
+      "meaning": "Offset $04. Two-phase cleanup."
+    },
+    {
+      "at": "04F7D5",
+      "width": 2,
+      "bank": "04",
+      "target": "04F818",
+      "use": "04F7CC",
+      "meaning": "Offset $06. Conditional response."
+    },
+    {
+      "at": "04F7D7",
+      "width": 2,
+      "bank": "04",
+      "target": "04F828",
+      "use": "04F7CC",
+      "meaning": "Offset $08. Reset to active."
+    },
+    {
+      "at": "04F7D9",
+      "width": 2,
+      "bank": "04",
+      "target": "04F830",
+      "use": "04F7CC",
+      "meaning": "Offset $0A. Delegate to shared state handling."
+    },
+    {
+      "at": "04F83D",
+      "width": 2,
+      "bank": "04",
+      "target": "04F841",
+      "use": "04F83A",
+      "meaning": "Substate zero inspects the emitter flags."
+    },
+    {
+      "at": "04F83F",
+      "width": 2,
+      "bank": "04",
+      "target": "04F866",
+      "use": "04F83A",
+      "meaning": "Substate two goes directly to contact handling."
+    },
+    {
+      "at": "80DC66",
+      "width": 2,
+      "bank": "80",
+      "target": "80DCA9",
+      "use": "80DC65",
+      "meaning": "Normal projectile visit."
+    },
+    {
+      "at": "80DC8A",
+      "width": 2,
+      "bank": "80",
+      "target": "80DCB3",
+      "use": "80DC89",
+      "meaning": "Alternate active visit."
+    },
+    {
+      "at": "80DC93",
+      "width": 3,
+      "bank": "02",
+      "target": "02D636",
+      "use": "80DC92",
+      "meaning": "Alternate redraw."
+    },
+    {
+      "at": "04F800",
+      "width": 3,
+      "bank": "04",
+      "target": "04B967",
+      "use": "04F7FF",
+      "meaning": "Select sequence 2."
+    },
+    {
+      "at": "04F825",
+      "width": 3,
+      "bank": "02",
+      "target": "02DB3F",
+      "use": "04F824",
+      "meaning": "Response dispatch."
+    },
+    {
+      "at": "04F831",
+      "width": 3,
+      "bank": "02",
+      "target": "02DDF6",
+      "use": "04F830",
+      "meaning": "Shared handling for main offset $0A."
+    },
+    {
+      "at": "04F864",
+      "width": 2,
+      "bank": "04",
+      "target": "04F866",
+      "use": "04F863",
+      "meaning": "Join the direct contact path."
+    },
+    {
+      "at": "04F869",
+      "width": 3,
+      "bank": "04",
+      "target": "04CB31",
+      "use": "04F868",
+      "meaning": "Player contact."
+    },
+    {
+      "at": "04F86D",
+      "width": 3,
+      "bank": "04",
+      "target": "04CB74",
+      "use": "04F86C",
+      "meaning": "Weapon scan."
+    },
+    {
+      "at": "04F893",
+      "width": 3,
+      "bank": "02",
+      "target": "02D636",
+      "use": "04F892",
+      "meaning": "Submit the projectile."
+    },
+    {
+      "at": "04F8A2",
+      "width": 3,
+      "bank": "04",
+      "target": "04D5E5",
+      "use": "04F8A1",
+      "meaning": "Indexed request with zero input."
+    },
+    {
+      "at": "04F8A6",
+      "width": 3,
+      "bank": "04",
+      "target": "04D6E0",
+      "use": "04F8A5",
+      "meaning": "Secondary effect request."
+    },
+    {
+      "at": "04F8AC",
+      "width": 3,
+      "bank": "01",
+      "target": "018000",
+      "use": "04F8AB",
+      "meaning": "Control command $23."
+    },
+    {
+      "at": "04F8DB",
+      "width": 3,
+      "bank": "02",
+      "target": "02D933",
+      "use": "04F8DA",
+      "meaning": "Retire the projectile."
+    },
+    {
+      "at": "02D9CE",
+      "width": 3,
+      "bank": "02",
+      "target": "02D859",
+      "use": "02D9CD",
+      "meaning": "Small-record allocator."
+    },
+    {
+      "at": "079F29",
+      "width": 3,
+      "bank": "02",
+      "target": "02D8DE",
+      "use": "079F28",
+      "meaning": "Allocate a projectile."
+    },
+    {
+      "at": "079F3B",
+      "width": 2,
+      "bank": "07",
+      "target": "079F6B",
+      "use": "079F3A",
+      "meaning": "Publish projectile ID $0C and backlink."
+    },
+    {
+      "at": "04F8BA",
+      "width": 3,
+      "bank": "02",
+      "target": "02D9C0",
+      "use": "04F8B9",
+      "meaning": "Cleanup child request 1 of six."
+    },
+    {
+      "at": "04F8BE",
+      "width": 3,
+      "bank": "02",
+      "target": "02D9C0",
+      "use": "04F8BD",
+      "meaning": "Cleanup child request 2 of six."
+    },
+    {
+      "at": "04F8C2",
+      "width": 3,
+      "bank": "02",
+      "target": "02D9C0",
+      "use": "04F8C1",
+      "meaning": "Cleanup child request 3 of six."
+    },
+    {
+      "at": "04F8C7",
+      "width": 3,
+      "bank": "02",
+      "target": "02D9C0",
+      "use": "04F8C6",
+      "meaning": "Cleanup child request 4 of six."
+    },
+    {
+      "at": "04F8CB",
+      "width": 3,
+      "bank": "02",
+      "target": "02D9C0",
+      "use": "04F8CA",
+      "meaning": "Cleanup child request 5 of six."
+    },
+    {
+      "at": "04F8CF",
+      "width": 3,
+      "bank": "02",
+      "target": "02D9C0",
+      "use": "04F8CE",
+      "meaning": "Cleanup child request 6 of six."
+    },
+    {
+      "at": "80FB3A",
+      "width": 3,
+      "bank": "07",
+      "target": "079EB6",
+      "use": "80FB39",
+      "meaning": "Carry Arm transport controller."
+    },
+    {
+      "at": "079EBB",
+      "width": 2,
+      "bank": "07",
+      "target": "079EC7",
+      "use": "079EB8",
+      "meaning": "Initial transport state."
+    },
+    {
+      "at": "079ECC",
+      "width": 2,
+      "bank": "07",
+      "target": "079ED0",
+      "use": "079EC9",
+      "meaning": "Parameter zero creates the linked records."
+    },
+    {
+      "at": "079ECE",
+      "width": 2,
+      "bank": "07",
+      "target": "079F52",
+      "use": "079EC9",
+      "meaning": "Parameter two bypasses the allocation sequence."
+    },
+    {
+      "at": "079ED1",
+      "width": 3,
+      "bank": "02",
+      "target": "02E15C",
+      "use": "079ED0",
+      "meaning": "Common initialization."
+    },
+    {
+      "at": "079EE7",
+      "width": 3,
+      "bank": "04",
+      "target": "04B967",
+      "use": "079EE6",
+      "meaning": "Transport sequence selection."
+    },
+    {
+      "at": "079EEB",
+      "width": 2,
+      "bank": "07",
+      "target": "079FA4",
+      "use": "079EEA",
+      "meaning": "Choose the bay mask and approach."
+    },
+    {
+      "at": "079EF7",
+      "width": 3,
+      "bank": "02",
+      "target": "02D8A7",
+      "use": "079EF6",
+      "meaning": "Main actor request."
+    },
+    {
+      "at": "079F19",
+      "width": 2,
+      "bank": "07",
+      "target": "079F6B",
+      "use": "079F18",
+      "meaning": "Initialize linked actor."
+    },
+    {
+      "at": "079F1C",
+      "width": 3,
+      "bank": "02",
+      "target": "02D859",
+      "use": "079F1B",
+      "meaning": "Auxiliary record request."
+    },
+    {
+      "at": "079F26",
+      "width": 2,
+      "bank": "07",
+      "target": "079F6B",
+      "use": "079F25",
+      "meaning": "Initialize auxiliary record."
+    },
+    {
+      "at": "079F59",
+      "width": 3,
+      "bank": "04",
+      "target": "04B967",
+      "use": "079F58",
+      "meaning": "Initialize companion sequence."
+    },
+    {
+      "at": "079FC5",
+      "width": 3,
+      "bank": "04",
+      "target": "04BE35",
+      "use": "079FC4",
+      "meaning": "Start-position variation."
+    },
+    {
+      "at": "079FE1",
+      "width": 3,
+      "bank": "04",
+      "target": "04D323",
+      "use": "079FE0",
+      "meaning": "Direction selector."
+    },
+    {
+      "at": "80FA43",
+      "width": 2,
+      "bank": "80",
+      "target": "80FB39",
+      "use": "80DD24",
+      "meaning": "Main actor $0A at $FA2F + 2*$0A."
+    },
+    {
+      "at": "07A150",
+      "width": 2,
+      "bank": "07",
+      "target": "07A15A",
+      "use": "07A144",
+      "meaning": "Companion initial phase."
+    },
+    {
+      "at": "07A13D",
+      "width": 3,
+      "bank": "02",
+      "target": "02D636",
+      "use": "07A13C",
+      "meaning": "Submit without phase dispatch."
+    },
+    {
+      "at": "07A15D",
+      "width": 2,
+      "bank": "07",
+      "target": "07A1EF",
+      "use": "07A15C",
+      "meaning": "Check companion contacts."
+    },
+    {
+      "at": "07A174",
+      "width": 3,
+      "bank": "04",
+      "target": "04B94A",
+      "use": "07A173",
+      "meaning": "Step companion sequence."
+    },
+    {
+      "at": "07A178",
+      "width": 2,
+      "bank": "07",
+      "target": "07A20C",
+      "use": "07A177",
+      "meaning": "Write through the transport to the projectile."
+    },
+    {
+      "at": "07A17B",
+      "width": 3,
+      "bank": "02",
+      "target": "02D636",
+      "use": "07A17A",
+      "meaning": "Submit the companion."
+    },
+    {
+      "at": "04CBAB",
+      "width": 3,
+      "bank": "04",
+      "target": "04CC5C",
+      "use": "04CBAA",
+      "meaning": "Contact overlap service."
+    },
+    {
+      "at": "04CBB1",
+      "width": 2,
+      "bank": "04",
+      "target": "04CEDC",
+      "use": "04CBB0",
+      "meaning": "Damage handler."
+    },
+    {
+      "at": "079EBD",
+      "width": 2,
+      "bank": "07",
+      "target": "07A021",
+      "use": "079EB8",
+      "meaning": "Active main offset 2."
+    },
+    {
+      "at": "07A028",
+      "width": 2,
+      "bank": "07",
+      "target": "07A113",
+      "use": "07A023",
+      "meaning": "Companion active offset 2."
+    }
+  ],
+  "gaps": [
+    "The $07:9F4B listing applies to failed auxiliary or projectile requests with byte A. On the earlier main-actor failure, $07:9EFA widens A before branching to those bytes. They decode differently there. Reachability of that width conflict was not tested.",
+    "The listing follows the producer, linked positioning, payload controller, weapon filtering and small-slot allocation. Shared contact responses, special damage cases and effects beyond the calls are not fully traced. The direct scan occurs on both active substates, so actual damage before release needs runtime evidence.",
+    "DBR $06 for actor and contact data follows the documented X3 convention. No runtime or C# tests were run."
+  ]
+}

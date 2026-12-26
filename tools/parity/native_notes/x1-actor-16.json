@@ -1,0 +1,779 @@
+{
+  "id": "x1-actor-16",
+  "game": "X1",
+  "title": "Hover Platform travel limits, rider contact and Turn Cannon linkage",
+  "summary": "X1 USA 1.0, SHA-1 449a00631208fbcc8d58209e66d0d488674b7fb1. The $16 common actor resolves through $80:F91F and $80:FA35 to $87:9794. BaseEngine.AddObjectEvent binds this selector to HoverPlatform. Subtype bit 7 initializes left travel and enables a directional 48-pixel test from a saved integer X. Bit 0 requests a linked $17 Turn Cannon. All nine packaged placements request the cannon, but an exhausted common pool leaves an unmounted platform. A mounted turn changes facing and reverses immediately. An unmounted turn already writes the opposite speed and waits 64 controller visits before the next translation. REP #$21 at $87:991A clears carry, so the child Y subtraction of $0010 actually positions it 17 pixels above the platform. The nine type 3 tuples below use (stage hex, stream index decimal, ID hex, subtype hex, X, Y) with decimal pixel positions. ($07, 33, $16, $01, 1342, 892), ($07, 38, $16, $01, 1382, 323), ($07, 39, $16, $81, 1388, 545), ($07, 47, $16, $01, 1446, 255), ($07, 48, $16, $81, 1448, 435), ($07, 49, $16, $01, 1462, 749), ($0A, 41, $16, $01, 3384, 744), ($0A, 43, $16, $01, 3416, 824), ($0A, 44, $16, $01, 3400, 1056). Stage $0A is package 10.xlevel.",
+  "sources": [
+    "XSharp/Engine/BaseEngine.cs",
+    "XSharp/Engine/Entities/Objects/HoverPlatform.cs",
+    "XSharp/Engine/Entities/Enemies/TurnCannon/TurnCannon.cs",
+    "XSharp/Engine/IO/LevelEntityLoader.cs",
+    "XSharp.Tests/X1HoverPlatformTests.cs",
+    "XSharp.Tests/ImportedFacingTests.cs",
+    "XSharp.LevelSandbox/Assets/Levels/X1/07.xlevel",
+    "XSharp.LevelSandbox/Assets/Levels/X1/10.xlevel",
+    "docs/parity/native-code/x1/x1-water-surface.md",
+    "docs/parity/native-code/x1/x1-wall-contact.md"
+  ],
+  "blocks": [
+    {
+      "at": "80D556",
+      "m": 8,
+      "x": 8,
+      "role": "Common enemy dispatch tail. The $80:D500 pass installs each 64-byte slot as D and sets both widths to eight bits.",
+      "notes": {
+        "80D556": "Read the type 3 actor ID after the dispatcher snapshots integer X and Y at +$22 and +$24.",
+        "80D558": "Double the ID for the word table.",
+        "80D55A": "For $16 the byte offset is $2C, selecting the little-endian word at $80:F91F."
+      },
+      "count": 4
+    },
+    {
+      "at": "80FA35",
+      "m": 8,
+      "x": 8,
+      "role": "The selector $16 bridge preserves the dispatcher return address.",
+      "notes": {
+        "80FA35": "Enter the platform controller in bank $87 with byte widths.",
+        "80FA39": "Return to the slot walker after either long-tail service. RTS is independent of the returned register widths."
+      },
+      "count": 2
+    },
+    {
+      "at": "879794",
+      "m": 8,
+      "x": 8,
+      "role": "Dispatch a behavior before testing retirement.",
+      "notes": {
+        "879794": "The slot phase is already an even byte offset.",
+        "879796": "Three bank-$87 words at $97AA select initialization, travel or the turn timer. The code does not bounds-check the offset.",
+        "879799": "The viewport helper begins with REP #$20 and returns M8. This also handles the M16 early exits from travel.",
+        "87979D": "Carry clear retains an origin inside the padded rectangle. Relative X runs from -64 through 319 and Y from -64 through 287 in ordinary world coordinates.",
+        "87979F": "Outside that range, release a linked cannon first.",
+        "8797A2": "Release the parent through the common marker and slot cleanup. The long return reaches the bridge."
+      },
+      "count": 6
+    },
+    {
+      "at": "8797A6",
+      "m": 8,
+      "x": 8,
+      "role": "Surviving actors follow the common visibility path.",
+      "notes": {
+        "8797A6": "The tighter $82:80B4 check refreshes +$0E and queues visible actors. It is distinct from the preceding retirement check."
+      },
+      "count": 1
+    },
+    {
+      "at": "8797B0",
+      "m": 8,
+      "x": 8,
+      "role": "Initialization handles subtype flags independently.",
+      "notes": {
+        "8797B0": "Common initialization sets phase 2, clears motion and prepares actor attributes.",
+        "8797B6": "Initialize the health byte to one.",
+        "8797B8": "Set the interaction gate at +$30 to one.",
+        "8797BC": "Select visibility queue offset four.",
+        "8797BE": "Also write four to +$2F.",
+        "8797C0": "Clear +$28.",
+        "8797C2": "No child is linked yet.",
+        "8797C4": "Start unpaused.",
+        "8797C6": "Read the subtype as one byte.",
+        "8797CA": "REP #$20 preserves N from the preceding byte load. Bit 7 selects a left start.",
+        "8797CF": "Store positive $0180, or 1.5 pixels per movement update.",
+        "8797D1": "The positive variant skips the anchor write."
+      },
+      "count": 16
+    },
+    {
+      "at": "8797D3",
+      "m": 16,
+      "x": 8,
+      "role": "Only subtype bit 7 set records an anchor.",
+      "notes": {
+        "8797D6": "Store signed $FE80, or -1.5 pixels per movement update.",
+        "8797DA": "Save the integer launch X for the later directional limit."
+      },
+      "count": 4
+    },
+    {
+      "at": "8797DC",
+      "m": 16,
+      "x": 8,
+      "role": "Finish setup without translating the platform.",
+      "notes": {
+        "8797DC": "Zero vertical velocity as a word.",
+        "8797E1": "Install the regular contact descriptor at $CA3F.",
+        "8797E5": "Clear the high byte of the adjacent motion word.",
+        "8797E7": "Clear its low byte.",
+        "8797EB": "Start animation selector zero.",
+        "8797F1": "Make the next dispatch a travel update.",
+        "8797F3": "Attempt child allocation once. Failure does not prevent motion."
+      },
+      "count": 12
+    },
+    {
+      "at": "8797F7",
+      "m": 8,
+      "x": 8,
+      "role": "Travel handles the pause gate, rider interaction and mounted-child status in that order.",
+      "notes": {
+        "879801": "Add signed 8.8 velocity to the X fraction and integer bytes via $82:823E.",
+        "879805": "Resolve world contact. $84:91D3 clears +$2B while preserving +$2C before the probes.",
+        "879809": "Advance animation even when paused.",
+        "879816": "Temporarily install the wider descriptor for the second player probe.",
+        "879823": "Restore the normal descriptor before processing the mount.",
+        "879825": "Read the child pointer as a word. It is not dereferenced until +$35 is tested.",
+        "879829": "No child skips synchronization.",
+        "8797F9": "A linked or pending-removal child keeps the current pause byte for this visit.",
+        "8797FB": "An unmounted platform clears any stale pause request.",
+        "8797FF": "A nonzero pause skips the next two calls only.",
+        "87980D": "Use the standard descriptor for rider displacement and renewed contact. Previous +$2C is consumed before it is cleared.",
+        "87981A": "The secondary test can set player flag $80 and choose the side bit $40 in $0BD4.",
+        "87982B": "A positive child status copies the parent's current X. A negative status enters cleanup."
+      },
+      "count": 21
+    },
+    {
+      "at": "87982D",
+      "m": 8,
+      "x": 16,
+      "role": "Consume the mounted cannon removal notification.",
+      "notes": {
+        "879832": "Clear its visibility and adjacent byte.",
+        "879835": "Clear the word at child +$02.",
+        "87982F": "Zero both child status and phase.",
+        "87983A": "Remove the linked flag. The pointer itself is left untouched.",
+        "87983C": "Evaluate reversal immediately as an unmounted platform."
+      },
+      "count": 7
+    },
+    {
+      "at": "87983E",
+      "m": 8,
+      "x": 16,
+      "role": "Synchronize an active mount.",
+      "notes": {
+        "879842": "Copy integer X only. No fraction or Y rewrite occurs here."
+      },
+      "count": 4
+    },
+    {
+      "at": "879847",
+      "m": 8,
+      "x": 16,
+      "role": "Rightward branch. Check the anchor only for a negative subtype.",
+      "notes": {
+        "879849": "The velocity high byte chooses the leftward branch if negative.",
+        "879854": "Compute current integer X minus anchor.",
+        "879856": "If still left of the anchor, exit before checking the wall. This branch reaches $98BB with M16.",
+        "879863": "When below the limit or on a subtype without the limit, require +$2B bit 0 to reverse.",
+        "879867": "An attached child takes the immediate facing path.",
+        "879871": "Commit the negative speed immediately, before the timed wait.",
+        "87984D": "A nonnegative subtype proceeds directly to the right-contact test.",
+        "87985D": "For a nonnegative difference at least 48, reverse without a contact test. SEP preserved carry.",
+        "87986B": "An empty platform selects phase 4.",
+        "87986F": "Initialize the turn delay to 64 calls."
+      },
+      "count": 22
+    },
+    {
+      "at": "879873",
+      "m": 8,
+      "x": 16,
+      "role": "Right boundary reverses to the left.",
+      "notes": {
+        "879873": "Only the mounted path needs the child address.",
+        "879880": "Write velocity with a 16-bit index register.",
+        "879882": "Return without evaluating the left boundary.",
+        "87987A": "Set bit 6 of the cannon attribute while preserving the other bits.",
+        "87987D": "Both mounted and empty paths select -384 subpixels."
+      },
+      "count": 7
+    },
+    {
+      "at": "879884",
+      "m": 8,
+      "x": 16,
+      "role": "Leftward branch uses the opposite signed difference and contact bit.",
+      "notes": {
+        "879886": "A nonnegative subtype bypasses the anchor.",
+        "879896": "At 48 pixels or more to the left, reverse immediately.",
+        "87988D": "Compute anchor minus current integer X.",
+        "87988F": "If still right of the anchor, skip even the left wall test. This exit also retains M16.",
+        "87989C": "Otherwise require +$2B bit 1 for the wall turn.",
+        "8798A0": "A linked cannon skips the timer setup.",
+        "8798A4": "An empty platform switches to phase 4.",
+        "8798A8": "Store the same 64-call delay as on a right wall.",
+        "8798AA": "Select the positive speed without touching a cannon."
+      },
+      "count": 20
+    },
+    {
+      "at": "8798AC",
+      "m": 8,
+      "x": 16,
+      "role": "Left boundary reverses to the right.",
+      "notes": {
+        "8798AC": "Get the mounted child address.",
+        "8798B3": "Clear its attribute bit 6 while preserving the other bits.",
+        "8798B6": "Both paths select +384 subpixels.",
+        "8798B9": "Store the new speed before returning."
+      },
+      "count": 6
+    },
+    {
+      "at": "8798BB",
+      "m": 8,
+      "x": 16,
+      "role": "Travel return. The usual path arrives M8, while negative-distance exits arrive M16.",
+      "notes": {
+        "8798BB": "SEP #$10 narrows just the indexes. Neither this instruction nor RTS depends on M. The next viewport helper explicitly widens A."
+      },
+      "count": 2
+    },
+    {
+      "at": "8798BE",
+      "m": 8,
+      "x": 8,
+      "role": "Unlinked turn delay. Contact processing continues without translation.",
+      "notes": {
+        "8798BE": "Decrement the byte once per phase-4 dispatch.",
+        "8798C0": "Nonzero leaves the wait active.",
+        "8798C4": "Zero selects phase 2 for the next visit. This one still omits motion.",
+        "8798C6": "Advance animation.",
+        "8798CA": "Run the rider service with the regular descriptor.",
+        "8798D3": "Install the wider descriptor for the secondary test.",
+        "8798D7": "Run the secondary player probe.",
+        "8798E0": "Restore the regular descriptor.",
+        "8798E2": "Return in byte index mode."
+      },
+      "count": 16
+    },
+    {
+      "at": "8798E5",
+      "m": 8,
+      "x": 8,
+      "role": "Allocate a cannon only if subtype bit 0 is set.",
+      "notes": {
+        "879903": "Copy the live resource byte from $7F8287.",
+        "879908": "Initialize child selector +$16 to $8D.",
+        "879912": "Subtype $80 selects mounted behavior in the child.",
+        "879917": "Start the child in phase 2 rather than phase 0.",
+        "879921": "Store the platform's integer Y minus 17, preserving the child's existing fraction.",
+        "879926": "Copy integer X only.",
+        "879929": "Read the parent address from D.",
+        "8798E5": "The common pool returns a 16-bit slot address in X.",
+        "8798EB": "A clear low subtype bit exits without searching.",
+        "8798ED": "Scan the fifteen $40-byte slots from $0E68 up to but excluding $1228 for a zero status and phase word.",
+        "8798F1": "The allocator sets Z on success at $82:833B. On failure leave +$35 zero.",
+        "8798F3": "The link flag goes from zero to one.",
+        "8798F5": "Save the allocated child address.",
+        "8798F7": "Increment the child's zero status byte.",
+        "8798FC": "Assign common actor $17, whose bridge $80:FA3A reaches $87:9944.",
+        "87990D": "Copy the platform's current attribute byte.",
+        "87991A": "Widen A and clear carry. The following LDA leaves it clear.",
+        "87991E": "With carry clear, SBC subtracts $10 and a borrow of one.",
+        "87992A": "Write the reciprocal parent address into child +$33.",
+        "87992D": "Restore byte widths for both success and failure."
+      },
+      "count": 31
+    },
+    {
+      "at": "879930",
+      "m": 8,
+      "x": 8,
+      "role": "Outside the padded range, clear any linked child before releasing the parent.",
+      "notes": {
+        "879932": "Skip the child pointer when the link flag is zero.",
+        "879936": "Load the child slot address with both register groups wide.",
+        "879938": "Clear child status and phase.",
+        "879941": "Return in byte mode. The parent caller then jumps to the common release.",
+        "87993B": "Clear its word at +$0E.",
+        "87993E": "Clear its word at +$02."
+      },
+      "count": 9
+    }
+  ],
+  "fields": [
+    {
+      "base": "Hover Platform slot at D",
+      "offset": "+$01",
+      "size": 1,
+      "meaning": "Even byte offset into three words. Zero initializes, 2 travels and 4 waits after an unmounted turn.",
+      "refs": [
+        "879794",
+        "8797F1",
+        "87986B",
+        "8798A4",
+        "8798C4"
+      ]
+    },
+    {
+      "base": "Hover Platform slot at D",
+      "offset": "+$04",
+      "size": 1,
+      "meaning": "Fractional X. The horizontal motion helper adds the velocity to a word starting here and propagates carry with sign extension into +$06.",
+      "refs": [
+        "879801"
+      ]
+    },
+    {
+      "base": "Hover Platform slot at D",
+      "offset": "+$05",
+      "size": 2,
+      "meaning": "Integer world X. Used for anchor tests and child positioning, separate from the preceding fractional byte.",
+      "refs": [
+        "8797D8",
+        "879840",
+        "879851",
+        "87988D",
+        "879924"
+      ]
+    },
+    {
+      "base": "Hover Platform slot at D",
+      "offset": "+$08",
+      "size": 2,
+      "meaning": "Integer world Y copied to the mount with a 17-pixel upward offset.",
+      "refs": [
+        "87991C",
+        "87991E"
+      ]
+    },
+    {
+      "base": "Hover Platform slot at D",
+      "offset": "+$0A",
+      "size": 1,
+      "meaning": "Actor selector $16. The common dispatcher doubles it to select the word at $80:F91F.",
+      "refs": [
+        "80D556",
+        "80D558",
+        "80D55A"
+      ]
+    },
+    {
+      "base": "Hover Platform slot at D",
+      "offset": "+$0B",
+      "size": 1,
+      "meaning": "Subtype. Bit 0 requests a cannon and bit 7 selects initial left movement plus the anchor tests. Only these two bits are tested here.",
+      "refs": [
+        "8797C6",
+        "87984B",
+        "879884",
+        "8798E7",
+        "8798E9"
+      ]
+    },
+    {
+      "base": "Hover Platform slot at D",
+      "offset": "+$11",
+      "size": 1,
+      "meaning": "Platform attributes copied into the mounted child at allocation.",
+      "refs": [
+        "87990B",
+        "87990D"
+      ]
+    },
+    {
+      "base": "Hover Platform slot at D",
+      "offset": "+$1A",
+      "size": 2,
+      "meaning": "Signed 8.8 horizontal velocity. Values $0180 and $FE80 are +384 and -384 subpixels. The sign of the high byte selects the directional limit.",
+      "refs": [
+        "8797CF",
+        "8797D6",
+        "879801",
+        "879847",
+        "879880",
+        "8798B9"
+      ]
+    },
+    {
+      "base": "Hover Platform slot at D",
+      "offset": "+$1C",
+      "size": 2,
+      "meaning": "Vertical motion word cleared on initialization.",
+      "refs": [
+        "8797DC"
+      ]
+    },
+    {
+      "base": "Hover Platform slot at D",
+      "offset": "+$20",
+      "size": 2,
+      "meaning": "Data-bank-relative descriptor. $CA3F is restored after each temporary switch to $CA49.",
+      "refs": [
+        "8797E1",
+        "879816",
+        "879823",
+        "8798D3",
+        "8798E0"
+      ]
+    },
+    {
+      "base": "Hover Platform slot at D",
+      "offset": "+$22",
+      "size": 4,
+      "meaning": "Previous integer X and Y, two words saved by $80:D54A and $80:D54E. The rider service adds integer position differences to the player.",
+      "refs": [
+        "87980D",
+        "8798CA"
+      ]
+    },
+    {
+      "base": "Hover Platform slot at D",
+      "offset": "+$2B",
+      "size": 1,
+      "meaning": "Directional terrain contact. Mask $01 is checked when traveling right, $02 when traveling left. The collision call is skipped while paused.",
+      "refs": [
+        "879805",
+        "87985F",
+        "879861",
+        "879898",
+        "87989A"
+      ]
+    },
+    {
+      "base": "Hover Platform slot at D",
+      "offset": "+$2C",
+      "size": 1,
+      "meaning": "Prior rider contact read by $84:AB7A. If nonzero and neither $0BD3 nor $0BD4 has bit 2, $84:AB88..ABA2 applies integer displacement. $84:ABA4 then clears this byte before renewing overlap. Initialization here does not clear it.",
+      "refs": [
+        "87980D",
+        "8798CA"
+      ]
+    },
+    {
+      "base": "Hover Platform slot at D",
+      "offset": "+$33",
+      "size": 2,
+      "meaning": "Child address from the common actor pool. A stale word is ignored when +$35 is zero.",
+      "refs": [
+        "8798F5",
+        "879825",
+        "879873",
+        "8798AC",
+        "879936"
+      ]
+    },
+    {
+      "base": "Hover Platform slot at D",
+      "offset": "+$35",
+      "size": 1,
+      "meaning": "Zero means unmounted. One means linked. The mounted child writes $FF at $87:9979 to request removal, consumed on the next parent travel update.",
+      "refs": [
+        "8797C2",
+        "8797F7",
+        "879827",
+        "87982B",
+        "87983A",
+        "8798F3",
+        "879930"
+      ]
+    },
+    {
+      "base": "Hover Platform slot at D",
+      "offset": "+$36",
+      "size": 1,
+      "meaning": "Pause request. The mounted cannon clears this byte through its parent pointer at $87:9A05 and increments it at $87:9A18 for a nonzero nonnegative script flag. The unmounted platform clears it itself.",
+      "refs": [
+        "8797C4",
+        "8797FB",
+        "8797FD",
+        "8797FF"
+      ]
+    },
+    {
+      "base": "Hover Platform slot at D",
+      "offset": "+$37",
+      "size": 2,
+      "meaning": "Saved integer X only for bit-7 subtypes. Travel uses a directed difference, with equality to 48 sufficient to turn.",
+      "refs": [
+        "8797DA",
+        "879854",
+        "87988A"
+      ]
+    },
+    {
+      "base": "Hover Platform slot at D",
+      "offset": "+$39",
+      "size": 1,
+      "meaning": "Unsigned wait timer initialized to $40. The transition after decrement to zero does not itself integrate position.",
+      "refs": [
+        "87986F",
+        "8798A8",
+        "8798BE",
+        "8798C4"
+      ]
+    },
+    {
+      "base": "Turn Cannon slot at X",
+      "offset": "+$00",
+      "size": 2,
+      "meaning": "The two-byte status and phase must both be zero for allocation. Status becomes 1 and phase becomes 2. Either removal path clears both.",
+      "refs": [
+        "8798ED",
+        "8798F7",
+        "879917",
+        "87982F",
+        "879938"
+      ]
+    },
+    {
+      "base": "Turn Cannon slot at X",
+      "offset": "+$05",
+      "size": 2,
+      "meaning": "Mounted X is copied at creation and during positive-link updates. Integer copies preserve the child fraction.",
+      "refs": [
+        "879926",
+        "879842"
+      ]
+    },
+    {
+      "base": "Turn Cannon slot at X",
+      "offset": "+$08",
+      "size": 2,
+      "meaning": "Mounted integer Y is initialized to the parent's Y minus 17. The active link update writes only X.",
+      "refs": [
+        "879921"
+      ]
+    },
+    {
+      "base": "Turn Cannon slot at X",
+      "offset": "+$0A",
+      "size": 1,
+      "meaning": "Actor ID $17. Its own dispatch word at $80:F921 points to $80:FA3A.",
+      "refs": [
+        "8798FC"
+      ]
+    },
+    {
+      "base": "Turn Cannon slot at X",
+      "offset": "+$0B",
+      "size": 1,
+      "meaning": "Subtype $80 makes the child communicate with the parent instead of using the free-standing path.",
+      "refs": [
+        "879912"
+      ]
+    },
+    {
+      "base": "Turn Cannon slot at X",
+      "offset": "+$11",
+      "size": 1,
+      "meaning": "Copy of the initial parent attributes. A right-edge reversal sets bit 6, a left-edge reversal clears it.",
+      "refs": [
+        "87990D",
+        "87987A",
+        "8798B3"
+      ]
+    },
+    {
+      "base": "Turn Cannon slot at X",
+      "offset": "+$33",
+      "size": 2,
+      "meaning": "Reciprocal pointer back to the platform record for pause and removal notifications.",
+      "refs": [
+        "879929",
+        "87992A"
+      ]
+    },
+    {
+      "base": "ROM data bank $86",
+      "offset": "$CA3F",
+      "size": 4,
+      "meaning": "Regular overlap box. Center offsets are zero and radii are 16 by 11 pixels. World probes can use additional bytes beyond this overlap prefix.",
+      "refs": [
+        "8797DE",
+        "879820",
+        "8798DD"
+      ]
+    },
+    {
+      "base": "ROM data bank $86",
+      "offset": "$CA49",
+      "size": 4,
+      "meaning": "Second overlap box. Center offsets are zero and radii are 24 by 11 pixels.",
+      "refs": [
+        "879813",
+        "8798D0"
+      ]
+    }
+  ],
+  "pointers": [
+    {
+      "at": "80F91F",
+      "width": 2,
+      "bank": "80",
+      "target": "80FA35",
+      "use": "80D55A",
+      "meaning": "Two-byte word at $F8F3 plus twice ID $16. Program bank $80."
+    },
+    {
+      "at": "80FA36",
+      "width": 3,
+      "bank": "87",
+      "target": "879794",
+      "use": "80FA35",
+      "meaning": "The bridge carries the complete 24-bit platform entry address."
+    },
+    {
+      "at": "8797AA",
+      "width": 2,
+      "bank": "87",
+      "target": "8797B0",
+      "use": "879796",
+      "meaning": "Initialization, phase byte zero."
+    },
+    {
+      "at": "8797AC",
+      "width": 2,
+      "bank": "87",
+      "target": "8797F7",
+      "use": "879796",
+      "meaning": "Travel, phase byte 2."
+    },
+    {
+      "at": "8797AE",
+      "width": 2,
+      "bank": "87",
+      "target": "8798BE",
+      "use": "879796",
+      "meaning": "Turn countdown, phase byte 4."
+    },
+    {
+      "at": "87979A",
+      "width": 3,
+      "bank": "82",
+      "target": "82806E",
+      "use": "879799",
+      "meaning": "Carry reports retirement outside the padded camera rectangle."
+    },
+    {
+      "at": "8797A0",
+      "width": 2,
+      "bank": "87",
+      "target": "879930",
+      "use": "87979F",
+      "meaning": "Clear an attached cannon before retiring the platform."
+    },
+    {
+      "at": "8797A3",
+      "width": 3,
+      "bank": "82",
+      "target": "828387",
+      "use": "8797A2",
+      "meaning": "Tail transfer to common slot cleanup."
+    },
+    {
+      "at": "8797A7",
+      "width": 3,
+      "bank": "82",
+      "target": "8280B4",
+      "use": "8797A6",
+      "meaning": "Tail transfer to visibility and queue processing."
+    },
+    {
+      "at": "8797B1",
+      "width": 3,
+      "bank": "82",
+      "target": "82827D",
+      "use": "8797B0",
+      "meaning": "Common actor setup."
+    },
+    {
+      "at": "8797EC",
+      "width": 3,
+      "bank": "84",
+      "target": "848F07",
+      "use": "8797EB",
+      "meaning": "Initialize the selected animation state."
+    },
+    {
+      "at": "8797F4",
+      "width": 2,
+      "bank": "87",
+      "target": "8798E5",
+      "use": "8797F3",
+      "meaning": "Attempt mounted child setup at initialization."
+    },
+    {
+      "at": "879802",
+      "width": 3,
+      "bank": "82",
+      "target": "82823E",
+      "use": "879801",
+      "meaning": "Horizontal integration preserving fractional X."
+    },
+    {
+      "at": "879806",
+      "width": 3,
+      "bank": "84",
+      "target": "8491BE",
+      "use": "879805",
+      "meaning": "Terrain probe and contact update."
+    },
+    {
+      "at": "87980A",
+      "width": 3,
+      "bank": "84",
+      "target": "848EEA",
+      "use": "879809",
+      "meaning": "Advance the active script while traveling or paused."
+    },
+    {
+      "at": "87980E",
+      "width": 3,
+      "bank": "84",
+      "target": "84AB77",
+      "use": "87980D",
+      "meaning": "Normal rider support and displacement."
+    },
+    {
+      "at": "87981B",
+      "width": 3,
+      "bank": "84",
+      "target": "84AB4C",
+      "use": "87981A",
+      "meaning": "Secondary player overlap with the wider descriptor."
+    },
+    {
+      "at": "8798C7",
+      "width": 3,
+      "bank": "84",
+      "target": "848EEA",
+      "use": "8798C6",
+      "meaning": "Advance the active script during a timed turn."
+    },
+    {
+      "at": "8798CB",
+      "width": 3,
+      "bank": "84",
+      "target": "84AB77",
+      "use": "8798CA",
+      "meaning": "Process rider support during the turn."
+    },
+    {
+      "at": "8798D8",
+      "width": 3,
+      "bank": "84",
+      "target": "84AB4C",
+      "use": "8798D7",
+      "meaning": "Test the wider descriptor during the turn."
+    },
+    {
+      "at": "8798EE",
+      "width": 3,
+      "bank": "82",
+      "target": "828321",
+      "use": "8798ED",
+      "meaning": "Search the shared fifteen-slot common actor pool."
+    }
+  ],
+  "gaps": [
+    "Static coverage only. Packaged rows establish placements, not slot availability, execution order relative to the child, or a whole-scene replay. The 64-visit wait is reachable in the code without a mount. No surveyed placement clears bit 0.",
+    "The native-motion branch of HoverPlatform.DoPhysics uses blocked or absolute distance from ProximitySpawnOrigin.X for left-starting platforms. The ROM computes a directional difference after movement. A negative difference bypasses even the wall test when moving back toward the anchor. A blocking tile on that side could therefore produce a different turn. No occurrence at these placements was established.",
+    "DoPhysics also returns early when pausedAtDispatch is set. In the ROM a nonzero +$36 skips translation and world collision but still processes rider contact, the child link and reversal checks, including any retained contact bits. Managed contact handling outside DoPhysics and frame-by-frame effects have not been compared.",
+    "The descriptor interpretation assumes DBR $86. The pinned image contains the stated four-byte contact records under that bank. Actor dispatch and state table words instead resolve in PBR $80 and $87 respectively. No live DBR or display trace was captured."
+  ]
+}

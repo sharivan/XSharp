@@ -1,0 +1,2247 @@
+{
+  "id": "x3-actor-4a",
+  "game": "X3",
+  "title": "Volt Kurageil port selection and return flight",
+  "summary": "X3 USA SHA-1 B226F7EC59283B05C1E276E2F433893F45027CAC. The one type 3 event $4A is stage $0B record 87 at $3C:F851 with parameter zero at (4384,384). Module.cs registers this stage and parameter. The alternate Doppler II stream has no such row. The core requests five more $4A actors for independently scheduled ports. They share a selected-role byte and mirrored core coordinates. Each successful projectile $1A request links back to the firing port. The lower shot reverses after contact and counts back the outbound steps, then travels for forty updates. At $08:CE50 the stored Y velocity is signed -64 subpixels. The subtractive integrator at $02:D7A9 makes this +64 world Y per update, or ten pixels down. KurageilShotControl.Advance adds -64 to world Y and VoltKurageilTests expects ten pixels up. The two endpoints differ by 20 pixels for uninterrupted travel. This is a static arithmetic comparison.",
+  "sources": [
+    "docs/bosses/encounters/X3-VoltKurageil.md",
+    "docs/levels/native-stage-variants.md",
+    "XSharp.Bosses.X3/Module.cs",
+    "XSharp.Bosses.X3/VoltKurageil.cs",
+    "XSharp.Bosses.X3/VoltKurageilShot.cs",
+    "XSharp.Bosses.X3/Controllers/VoltKurageilControl.cs",
+    "XSharp.Bosses.X3/Controllers/KurageilShotControl.cs",
+    "XSharp.Tests/VoltKurageilTests.cs"
+  ],
+  "blocks": [
+    {
+      "at": "80DCB3",
+      "count": 7,
+      "m": 8,
+      "x": 8,
+      "role": "Resolve projectile dispatch.",
+      "notes": {
+        "80DCB9": "Read ID $1A with byte registers.",
+        "80DCBD": "Use the word at $F8D8 plus $34."
+      }
+    },
+    {
+      "at": "80DD1A",
+      "count": 7,
+      "m": 8,
+      "x": 8,
+      "role": "Resolve the enemy selector in the inventory mirror.",
+      "notes": {
+        "80DD1E": "Clear the prior submission high bit.",
+        "80DD20": "Read the ID at direct-page offset ten.",
+        "80DD24": "Double $4A to select word $80:FAC3. The outer sweep supplies a byte index."
+      }
+    },
+    {
+      "at": "80F9BB",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Enter the projectile controller.",
+      "notes": {
+        "80F9BB": "Call the shared $1A projectile handler."
+      }
+    },
+    {
+      "at": "80FC79",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Enter the shared core and port code.",
+      "notes": {
+        "80FC79": "Long call to the $4A handler followed by the return to the slot sweep."
+      }
+    },
+    {
+      "at": "3CB5FD",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Dispatch the major state.",
+      "notes": {
+        "3CB5FD": "The current record is based at D. Both registers are byte-sized at dispatch.",
+        "3CB5FF": "Use an even byte offset into six words in program bank $3C."
+      }
+    },
+    {
+      "at": "3CB60F",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Dispatch initialization.",
+      "notes": {
+        "3CB611": "A placed record begins at zero. Generated attachments enter directly at offsets six through fourteen."
+      }
+    },
+    {
+      "at": "3CB625",
+      "count": 15,
+      "m": 8,
+      "x": 8,
+      "role": "Prepare the core scratch area.",
+      "notes": {
+        "3CB627": "Submit the transition request before the word-mode setup.",
+        "3CB637": "Move 256 bytes to bank $7F with the previous data bank on the stack.",
+        "3CB63A": "Restore the original data bank.",
+        "3CB641": "Clear a word at each odd offset from $FF through one.",
+        "3CB647": "Stop when X has wrapped to $FFFF."
+      }
+    },
+    {
+      "at": "3CB649",
+      "count": 9,
+      "m": 16,
+      "x": 16,
+      "role": "Arm the introductory gate after initial setup.",
+      "notes": {
+        "3CB649": "Return to byte mode.",
+        "3CB650": "Set bit 7 of $1F5F.",
+        "3CB655": "Advance to polling state two.",
+        "3CB657": "Clear the local gate.",
+        "3CB659": "Call the control service."
+      }
+    },
+    {
+      "at": "3CB65E",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "Poll until initialization can proceed.",
+      "notes": {
+        "3CB660": "A nonzero local gate takes the setup branch.",
+        "3CB662": "Otherwise poll and return, even if this poll sets the gate."
+      }
+    },
+    {
+      "at": "3CB666",
+      "count": 25,
+      "m": 8,
+      "x": 8,
+      "role": "Position the core relative to the chamber camera.",
+      "notes": {
+        "3CB666": "Apply the event initializer.",
+        "3CB66A": "Begin with empty health.",
+        "3CB674": "Cache the initial flags.",
+        "3CB678": "Publish the initial receiver byte.",
+        "3CB683": "Integer X is camera X plus 256.",
+        "3CB685": "Mirror X for all five attachments.",
+        "3CB690": "Integer Y is camera Y plus 280.",
+        "3CB692": "Mirror Y separately.",
+        "3CB699": "Install the core descriptor.",
+        "3CB69D": "Invoke the next control service.",
+        "3CB6A3": "Set the secondary camera mode."
+      }
+    },
+    {
+      "at": "3CB6A6",
+      "count": 15,
+      "m": 8,
+      "x": 8,
+      "role": "Run the chamber setup service with a temporary direct page.",
+      "notes": {
+        "3CB6AA": "Select direct page zero.",
+        "3CB6AD": "Store the setup selector.",
+        "3CB6B0": "Call the common service.",
+        "3CB6B4": "Return D to the boss record.",
+        "3CB6BC": "Set the two initial display control bytes.",
+        "3CB6C4": "Reset the low scroll bytes."
+      }
+    },
+    {
+      "at": "3CB6CA",
+      "count": 15,
+      "m": 8,
+      "x": 8,
+      "role": "Prepare the scripted walk.",
+      "notes": {
+        "3CB6CC": "Update the secondary scroll, preserving word A through the helper.",
+        "3CB6D2": "Request the scripted walk toward $1200.",
+        "3CB6DA": "Select introduction offset four.",
+        "3CB6DC": "Keep major mode zero and clear the nested phase.",
+        "3CB6E2": "Reset the selected port. This store does not cover $7F:CD96.",
+        "3CB6E8": "Select the introduction sequence.",
+        "3CB6EC": "Advance it."
+      }
+    },
+    {
+      "at": "3CB6F1",
+      "count": 6,
+      "m": 8,
+      "x": 8,
+      "role": "Run one introduction phase.",
+      "notes": {
+        "3CB6F1": "Update the scroll anchor.",
+        "3CB6F6": "Dispatch by the byte at offset three.",
+        "3CB6F9": "Submit the core after the phase.",
+        "3CB6FD": "Advance once."
+      }
+    },
+    {
+      "at": "3CB708",
+      "count": 16,
+      "m": 8,
+      "x": 8,
+      "role": "Wait for the player to cross the threshold.",
+      "notes": {
+        "3CB70E": "Compute $1200 minus eight.",
+        "3CB714": "Unsigned carry keeps waiting at or below $11F8.",
+        "3CB716": "Clamp the player to 4600 after the crossing.",
+        "3CB719": "The called routine saves and restores status.",
+        "3CB71E": "Save the core offset from D as a word.",
+        "3CB723": "Enter the next control state.",
+        "3CB729": "Advance the introduction before allocating children.",
+        "3CB72D": "Try role one with Y = 1."
+      }
+    },
+    {
+      "at": "3CB730",
+      "count": 19,
+      "m": 8,
+      "x": 8,
+      "role": "Request the other four attachments on the successful path.",
+      "notes": {
+        "3CB732": "Role two uses the same reservation code.",
+        "3CB737": "Role three is the bottom launcher.",
+        "3CB73C": "Role four uses the second allocation helper.",
+        "3CB741": "Role five uses that helper too.",
+        "3CB750": "Complete the pending bank-local copy.",
+        "3CB756": "Reset the local gate for another poll.",
+        "3CB758": "The threshold bypass can also arrive here with word A."
+      }
+    },
+    {
+      "at": "3CB75B",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "Wait for the second gate.",
+      "notes": {
+        "3CB75D": "A nonzero gate permits filling.",
+        "3CB75F": "Otherwise poll once and return."
+      }
+    },
+    {
+      "at": "3CB763",
+      "count": 8,
+      "m": 8,
+      "x": 8,
+      "role": "Begin the health meter delay.",
+      "notes": {
+        "3CB768": "Clear bit seven of $1F5F.",
+        "3CB76D": "Select nested phase four.",
+        "3CB771": "Load a two-update timer."
+      }
+    },
+    {
+      "at": "3CB774",
+      "count": 20,
+      "m": 8,
+      "x": 8,
+      "role": "Fill one unit every two admitted updates.",
+      "notes": {
+        "3CB776": "Skip work until zero.",
+        "3CB77A": "Reload two before testing health.",
+        "3CB77E": "Ignore the top bit in the displayed count.",
+        "3CB782": "A count already at 32 begins combat. This needs one more timer expiry after the last increment.",
+        "3CB787": "Store the incremented count with bit seven set.",
+        "3CB78B": "Set the local flag.",
+        "3CB792": "Request minimum camera Y 456.",
+        "3CB799": "Submit the associated CPU request."
+      }
+    },
+    {
+      "at": "3CB79E",
+      "count": 10,
+      "m": 8,
+      "x": 8,
+      "role": "Begin tracking after the final fill interval.",
+      "notes": {
+        "3CB7A0": "Use active mode two.",
+        "3CB7A2": "Clear both nested states.",
+        "3CB7A8": "Set the first selection delay to 30.",
+        "3CB7AA": "Invoke the control service.",
+        "3CB7B0": "Dispatch the transition request."
+      }
+    },
+    {
+      "at": "3CB7B5",
+      "count": 22,
+      "m": 8,
+      "x": 8,
+      "role": "Initialize the upper left attachment.",
+      "notes": {
+        "3CB7CD": "Apply the role offset. Setup then overwrites Y until the active position refresh.",
+        "3CB7DE": "Set the local mode for the upper left port. The major mode becomes two."
+      }
+    },
+    {
+      "at": "3CB7E7",
+      "count": 23,
+      "m": 8,
+      "x": 8,
+      "role": "Initialize the upper right attachment.",
+      "notes": {
+        "3CB801": "Apply the role offset. Setup then overwrites Y until the active position refresh.",
+        "3CB812": "Set the local mode for the upper right port. The major mode becomes two."
+      }
+    },
+    {
+      "at": "3CB81B",
+      "count": 22,
+      "m": 8,
+      "x": 8,
+      "role": "Initialize the bottom attachment.",
+      "notes": {
+        "3CB833": "Apply the role offset. Setup then overwrites Y until the active position refresh.",
+        "3CB844": "Set the local mode for the bottom port. The major mode becomes two."
+      }
+    },
+    {
+      "at": "3CB84D",
+      "count": 21,
+      "m": 8,
+      "x": 8,
+      "role": "Initialize the lower left attachment.",
+      "notes": {
+        "3CB861": "Apply the role offset. Setup then overwrites Y until the active position refresh.",
+        "3CB872": "Set the local mode for the lower left port. The major mode becomes two."
+      }
+    },
+    {
+      "at": "3CB87B",
+      "count": 22,
+      "m": 8,
+      "x": 8,
+      "role": "Initialize the lower right attachment.",
+      "notes": {
+        "3CB891": "Apply the role offset. Setup then overwrites Y until the active position refresh.",
+        "3CB8A2": "Set the local mode for the lower right port. The major mode becomes two."
+      }
+    },
+    {
+      "at": "3CB8AB",
+      "count": 6,
+      "m": 8,
+      "x": 8,
+      "role": "Handle the alternate status countdown.",
+      "notes": {
+        "3CB8AD": "Negative status bypasses the countdown.",
+        "3CB8B1": "A nonzero count jumps back to active processing.",
+        "3CB8B3": "Invoke the shared alternate handler."
+      }
+    },
+    {
+      "at": "3CB8B8",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Rejoin active processing.",
+      "notes": {
+        "3CB8BA": "Set local mode two.",
+        "3CB8BC": "Enter the common owner test."
+      }
+    },
+    {
+      "at": "3CB8BE",
+      "count": 10,
+      "m": 8,
+      "x": 8,
+      "role": "Check the core after a shared status update.",
+      "notes": {
+        "3CB8BE": "Run the shared status helper.",
+        "3CB8C6": "Major mode four selects the defeat path.",
+        "3CB8CA": "A nonzero role skips the core HP test.",
+        "3CB8CE": "Zero or negative HP selects defeat.",
+        "3CB8D2": "Otherwise rejoin active dispatch."
+      }
+    },
+    {
+      "at": "3CB8D4",
+      "count": 9,
+      "m": 8,
+      "x": 8,
+      "role": "Schedule defeat from the alternate path.",
+      "notes": {
+        "3CB8D6": "Set both control bytes to $7F.",
+        "3CB8DE": "Select mode four.",
+        "3CB8E4": "Reset the defeat phase."
+      }
+    },
+    {
+      "at": "3CB8E7",
+      "count": 17,
+      "m": 8,
+      "x": 8,
+      "role": "Validate attached actors and dispatch the role.",
+      "notes": {
+        "3CB8E9": "Role zero is the core and has no parent check.",
+        "3CB8ED": "Read the 16-bit saved owner offset.",
+        "3CB8F2": "A free owner retires the attachment.",
+        "3CB8F9": "Owner mode four also retires it.",
+        "3CB8FF": "Double role 0 through 5 for the word table.",
+        "3CB901": "Call one of four distinct role handlers.",
+        "3CB906": "This zero-displacement branch reaches the same RTS on both outcomes."
+      }
+    },
+    {
+      "at": "3CB909",
+      "count": 11,
+      "m": 8,
+      "x": 16,
+      "role": "Retire an orphaned attachment.",
+      "notes": {
+        "3CB911": "Skip the closing request for an unselected port.",
+        "3CB913": "Apply its cleanup request only if selected.",
+        "3CB918": "Set both defeat phase and major mode to four. This takes a short cleanup path.",
+        "3CB91E": "Clear the local phase."
+      }
+    },
+    {
+      "at": "3CB92D",
+      "count": 13,
+      "m": 8,
+      "x": 8,
+      "role": "Update the core before contact and weapon tests.",
+      "notes": {
+        "3CB932": "Keep minimum camera Y at $01C8.",
+        "3CB937": "Enter the shared prepass.",
+        "3CB93B": "Service hit timing.",
+        "3CB93F": "Handle the local flash gate.",
+        "3CB942": "Run tracking or attack selection.",
+        "3CB945": "Perform player contact first.",
+        "3CB949": "Test the weapon result.",
+        "3CB94D": "Negative selects defeat.",
+        "3CB94F": "A positive result arms the reaction.",
+        "3CB951": "Zero returns directly."
+      }
+    },
+    {
+      "at": "3CB953",
+      "count": 9,
+      "m": 8,
+      "x": 8,
+      "role": "Arm the positive hit reaction.",
+      "notes": {
+        "3CB955": "Submit feedback.",
+        "3CB95B": "Set timer $37 to 60.",
+        "3CB95F": "Change receiver byte $28 to one.",
+        "3CB963": "Clear masked response bits.",
+        "3CB965": "Return through $B97F."
+      }
+    },
+    {
+      "at": "3CB967",
+      "count": 11,
+      "m": 8,
+      "x": 8,
+      "role": "Switch from the lethal hit to defeat mode.",
+      "notes": {
+        "3CB969": "Set the control gates.",
+        "3CB971": "Enter major mode four.",
+        "3CB977": "Reset the defeat index.",
+        "3CB979": "Clear the transition byte.",
+        "3CB97B": "Call the control service."
+      }
+    },
+    {
+      "at": "3CB980",
+      "count": 9,
+      "m": 8,
+      "x": 8,
+      "role": "Hold position while any port owns the attack.",
+      "notes": {
+        "3CB980": "Submit the core.",
+        "3CB988": "A nonzero selection skips both countdown and tracking.",
+        "3CB98C": "At zero choose an attack before another X step.",
+        "3CB98E": "Track only on the remaining free updates.",
+        "3CB991": "Refresh the anchor.",
+        "3CB994": "Advance the current sequence."
+      }
+    },
+    {
+      "at": "3CB999",
+      "count": 13,
+      "m": 8,
+      "x": 8,
+      "role": "Reset the delay and resolve a lower attack.",
+      "notes": {
+        "3CB99B": "Preload 112 now. The nonzero selection holds this value until close.",
+        "3CB99D": "Classify the player relative to the core.",
+        "3CB9A0": "Zero selects bottom.",
+        "3CB9A4": "One selects the upper pair.",
+        "3CB9A8": "Default to lower left.",
+        "3CB9AC": "Test the side.",
+        "3CB9AF": "A left player keeps role four.",
+        "3CB9B3": "Otherwise choose role five."
+      }
+    },
+    {
+      "at": "3CB9B8",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Select the bottom port.",
+      "notes": {
+        "3CB9BA": "Publish role three."
+      }
+    },
+    {
+      "at": "3CB9BF",
+      "count": 7,
+      "m": 8,
+      "x": 8,
+      "role": "Resolve the upper pair.",
+      "notes": {
+        "3CB9C1": "Begin with role one.",
+        "3CB9C5": "Test horizontal position.",
+        "3CB9C8": "Negative relative X retains role one.",
+        "3CB9CC": "Equality and right-side positions select role two."
+      }
+    },
+    {
+      "at": "3CB9D1",
+      "count": 5,
+      "m": 8,
+      "x": 8,
+      "role": "Run the bottom port.",
+      "notes": {
+        "3CB9D3": "Dispatch by the even phase.",
+        "3CB9D6": "Test weapon contact.",
+        "3CB9DA": "Refresh position afterward."
+      }
+    },
+    {
+      "at": "3CB9E8",
+      "count": 14,
+      "m": 8,
+      "x": 8,
+      "role": "Activate the bottom launcher.",
+      "notes": {
+        "3CB9EE": "Only selection three opens it.",
+        "3CB9F6": "Select opening phase.",
+        "3CB9FA": "Initialize the descending missile index to five.",
+        "3CB9FE": "Set the opening sequence.",
+        "3CBA04": "Request open patch four."
+      }
+    },
+    {
+      "at": "3CBA08",
+      "count": 11,
+      "m": 8,
+      "x": 8,
+      "role": "Wait for a nonzero opening flag.",
+      "notes": {
+        "3CBA0A": "Zero continues waiting. The native test accepts any nonzero byte, while the managed opening uses bit seven.",
+        "3CBA14": "Begin the volley.",
+        "3CBA18": "First delay is sixteen.",
+        "3CBA1A": "Advance the sequence.",
+        "3CBA1E": "Submit."
+      }
+    },
+    {
+      "at": "3CBA23",
+      "count": 11,
+      "m": 8,
+      "x": 8,
+      "role": "Attempt six launches in descending index order.",
+      "notes": {
+        "3CBA25": "Skip until timer expiry.",
+        "3CBA27": "Request a missile even if earlier reservations failed.",
+        "3CBA32": "Reload 32 between launches.",
+        "3CBA34": "Decrement after each attempt.",
+        "3CBA36": "Negative ends the volley after index zero.",
+        "3CBA38": "Submit."
+      }
+    },
+    {
+      "at": "3CBA3D",
+      "count": 6,
+      "m": 8,
+      "x": 8,
+      "role": "Prepare bottom cooldown.",
+      "notes": {
+        "3CBA3F": "Store 80.",
+        "3CBA43": "Advance to the signed countdown."
+      }
+    },
+    {
+      "at": "3CBA4A",
+      "count": 8,
+      "m": 8,
+      "x": 8,
+      "role": "Close on the 81st cooldown dispatch.",
+      "notes": {
+        "3CBA4C": "BPL includes zero. With starting count 80, only the next decrement to $FF starts closing.",
+        "3CBA50": "Set the closing sequence.",
+        "3CBA56": "Select closing state."
+      }
+    },
+    {
+      "at": "3CBA5D",
+      "count": 14,
+      "m": 8,
+      "x": 8,
+      "role": "Release the bottom selection.",
+      "notes": {
+        "3CBA5F": "Wait for bit seven.",
+        "3CBA6D": "Request close patch nine.",
+        "3CBA72": "Clear the selection so the core can count again.",
+        "3CBA76": "Reset local state."
+      }
+    },
+    {
+      "at": "3CBA81",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "Run an upper port.",
+      "notes": {
+        "3CBA83": "Dispatch six phases.",
+        "3CBA86": "Refresh position after the action."
+      }
+    },
+    {
+      "at": "3CBA96",
+      "count": 13,
+      "m": 8,
+      "x": 8,
+      "role": "Wait for the selected upper role.",
+      "notes": {
+        "3CBA9A": "Remain idle when none is selected.",
+        "3CBA9E": "A different active role enters the hold state.",
+        "3CBAA9": "Open patch zero or one.",
+        "3CBAAE": "Advance the local phase."
+      }
+    },
+    {
+      "at": "3CBAB5",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Yield to another port.",
+      "notes": {
+        "3CBAB7": "Set the upper hold offset ten."
+      }
+    },
+    {
+      "at": "3CBABA",
+      "count": 21,
+      "m": 8,
+      "x": 8,
+      "role": "Launch a spiral group.",
+      "notes": {
+        "3CBABC": "Wait for the high flag.",
+        "3CBABE": "Compute a common aim.",
+        "3CBAC2": "Save it separately from each rotational direction.",
+        "3CBAC8": "First independent launch.",
+        "3CBACD": "Second launch.",
+        "3CBAD2": "Third launch.",
+        "3CBAD7": "Set 48.",
+        "3CBAE7": "Select the first delay."
+      }
+    },
+    {
+      "at": "3CBAF2",
+      "count": 8,
+      "m": 8,
+      "x": 8,
+      "role": "Count 48 upper-port updates.",
+      "notes": {
+        "3CBAF4": "Wait until expiration.",
+        "3CBAF8": "Load 112.",
+        "3CBAFC": "Enter the second delay."
+      }
+    },
+    {
+      "at": "3CBB03",
+      "count": 8,
+      "m": 8,
+      "x": 8,
+      "role": "Count the second upper delay.",
+      "notes": {
+        "3CBB05": "Wait until expiration.",
+        "3CBB09": "Begin closing.",
+        "3CBB0F": "Enter the closing phase."
+      }
+    },
+    {
+      "at": "3CBB16",
+      "count": 14,
+      "m": 8,
+      "x": 8,
+      "role": "Release the upper attack.",
+      "notes": {
+        "3CBB18": "Wait for bit seven.",
+        "3CBB25": "Close patch is role plus four.",
+        "3CBB28": "Reset the phase.",
+        "3CBB2C": "Clear the shared selection."
+      }
+    },
+    {
+      "at": "3CBB39",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "Upper hold phase.",
+      "notes": {
+        "3CBB3D": "Do not rearm while another role is active.",
+        "3CBB3F": "Reset when the selection clears."
+      }
+    },
+    {
+      "at": "3CBB42",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "Run a lower port.",
+      "notes": {
+        "3CBB44": "Dispatch four phases.",
+        "3CBB47": "Refresh after the action."
+      }
+    },
+    {
+      "at": "3CBB53",
+      "count": 14,
+      "m": 8,
+      "x": 8,
+      "role": "Open a matching lower port.",
+      "notes": {
+        "3CBB57": "Zero waits.",
+        "3CBB5B": "A different role yields.",
+        "3CBB67": "Open patch is role minus two.",
+        "3CBB6C": "Select the launch phase."
+      }
+    },
+    {
+      "at": "3CBB73",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Yield to another role.",
+      "notes": {
+        "3CBB75": "Lower hold offset six."
+      }
+    },
+    {
+      "at": "3CBB78",
+      "count": 5,
+      "m": 8,
+      "x": 8,
+      "role": "Check the lower launch flag.",
+      "notes": {
+        "3CBB7A": "Zero advances without firing.",
+        "3CBB7E": "Any other nonzero value except one selects the wait phase.",
+        "3CBB80": "Exactly one attempts to launch the linked shot."
+      }
+    },
+    {
+      "at": "3CBB83",
+      "count": 1,
+      "m": 8,
+      "x": 16,
+      "role": "Return from the launch helper.",
+      "notes": {
+        "3CBB83": "The allocator leaves word indices. Rejoin the common sequence path."
+      }
+    },
+    {
+      "at": "3CBB85",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "Begin waiting for the shot.",
+      "notes": {
+        "3CBB87": "Select phase four.",
+        "3CBB89": "Submit without advancing the opening sequence."
+      }
+    },
+    {
+      "at": "3CBB8E",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Continue opening.",
+      "notes": {
+        "3CBB8E": "Advance after either a zero flag or launch. The launch path can arrive with 16-bit indices. These long calls have fixed-size operands.",
+        "3CBB92": "Submit the port."
+      }
+    },
+    {
+      "at": "3CBB97",
+      "count": 11,
+      "m": 8,
+      "x": 8,
+      "role": "Consume the returning shot signal.",
+      "notes": {
+        "3CBB9B": "Zero leaves the port selected.",
+        "3CBBA2": "Close patch is role plus three.",
+        "3CBBA7": "Clear the shared selection without clearing the completion byte.",
+        "3CBBAB": "Reset the phase."
+      }
+    },
+    {
+      "at": "3CBBB2",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "Lower hold phase.",
+      "notes": {
+        "3CBBB6": "Stay until the active role clears.",
+        "3CBBB8": "Return to idle."
+      }
+    },
+    {
+      "at": "3CBBBB",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "Dispatch the defeat phase.",
+      "notes": {
+        "3CBBBB": "Maintain the scroll anchor.",
+        "3CBBC0": "The child cleanup path enters at offset four directly."
+      }
+    },
+    {
+      "at": "3CBBCA",
+      "count": 20,
+      "m": 8,
+      "x": 8,
+      "role": "Begin core defeat.",
+      "notes": {
+        "3CBBD3": "Reset the role to zero.",
+        "3CBBD7": "Select the delayed transition.",
+        "3CBBD9": "Clear both owner address bytes.",
+        "3CBBE1": "Set a thirty-update delay.",
+        "3CBBEC": "Toggle bit one of the first display control byte.",
+        "3CBBF4": "Toggle the second byte.",
+        "3CBBF7": "Submit the body."
+      }
+    },
+    {
+      "at": "3CBBFC",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "Continue the defeat delay.",
+      "notes": {
+        "3CBBFE": "Check for zero before decrement.",
+        "3CBC02": "Repeat the control toggle."
+      }
+    },
+    {
+      "at": "3CBC04",
+      "count": 6,
+      "m": 8,
+      "x": 8,
+      "role": "Check transition progress.",
+      "notes": {
+        "3CBC04": "Call the transition service.",
+        "3CBC0A": "A clear sign bit selects the intermediate test.",
+        "3CBC0E": "A negative status schedules final release."
+      }
+    },
+    {
+      "at": "3CBC11",
+      "count": 7,
+      "m": 8,
+      "x": 8,
+      "role": "Handle the intermediate marker.",
+      "notes": {
+        "3CBC15": "Only value one clears the two mask bits here.",
+        "3CBC19": "Clear bit one.",
+        "3CBC1C": "Clear its counterpart."
+      }
+    },
+    {
+      "at": "3CBC20",
+      "count": 7,
+      "m": 8,
+      "x": 8,
+      "role": "Advance fortress progress only for the core.",
+      "notes": {
+        "3CBC22": "Nonzero roles bypass both progression writes.",
+        "3CBC24": "Increment the completion byte.",
+        "3CBC29": "Write fortress progression two.",
+        "3CBC2C": "Release the current record."
+      }
+    },
+    {
+      "at": "3CBC31",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Request one ordinary port.",
+      "notes": {
+        "3CBC31": "Use the 15-record enemy pool at $0D18 with stride $40. The allocator returns A8, X16 and Z set on success."
+      }
+    },
+    {
+      "at": "3CBC35",
+      "count": 21,
+      "m": 8,
+      "x": 16,
+      "role": "Initialize the ordinary port link.",
+      "notes": {
+        "3CBC35": "A full pool branches to RTS before the local SEP.",
+        "3CBC39": "Claim the record.",
+        "3CBC3E": "Use the same event $4A as the owner.",
+        "3CBC43": "Copy owner byte $18.",
+        "3CBC48": "Set child byte $16 from the owner.",
+        "3CBC4C": "Store Y as role 1 through 5.",
+        "3CBC53": "Initialization offset is twice role plus four.",
+        "3CBC59": "Store the owner direct-page address as a word.",
+        "3CBC5C": "Normalize both widths after successful setup.",
+        "3CBC5E": "Return zero."
+      }
+    },
+    {
+      "at": "3CBC61",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Request one lower port.",
+      "notes": {
+        "3CBC61": "Use the 15-record enemy pool at $0D18 with stride $40. The allocator returns A8, X16 and Z set on success."
+      }
+    },
+    {
+      "at": "3CBC65",
+      "count": 21,
+      "m": 8,
+      "x": 16,
+      "role": "Initialize the lower port link.",
+      "notes": {
+        "3CBC65": "A full pool branches to RTS before the local SEP.",
+        "3CBC69": "Claim the record.",
+        "3CBC6E": "Use the same event $4A as the owner.",
+        "3CBC73": "Copy owner byte $18.",
+        "3CBC78": "Override child byte $16 with $A1.",
+        "3CBC7C": "Store Y as role 1 through 5.",
+        "3CBC83": "Initialization offset is twice role plus four.",
+        "3CBC89": "Store the owner direct-page address as a word.",
+        "3CBC8C": "Normalize both widths after successful setup.",
+        "3CBC8E": "Return zero."
+      }
+    },
+    {
+      "at": "3CBC91",
+      "count": 15,
+      "m": 8,
+      "x": 8,
+      "role": "Use integer coordinates to select an attack family.",
+      "notes": {
+        "3CBC98": "A negative Y difference selects the upper pair. Equal height follows the lower test.",
+        "3CBC9E": "Subtract core X from player X.",
+        "3CBCA0": "Negate only negative differences.",
+        "3CBCA6": "Compare magnitude with 64.",
+        "3CBCAB": "The sign bit selects the bottom at ordinary gaps 0 through 63.",
+        "3CBCAD": "Magnitude 64 or larger returns two for the lower pair."
+      }
+    },
+    {
+      "at": "3CBCB0",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Return bottom category zero.",
+      "notes": {
+        "3CBCB0": "A zero return sets Z for the caller."
+      }
+    },
+    {
+      "at": "3CBCB3",
+      "count": 3,
+      "m": 16,
+      "x": 8,
+      "role": "Return upper category one.",
+      "notes": {
+        "3CBCB3": "Restore byte A after the vertical comparison."
+      }
+    },
+    {
+      "at": "3CBCB8",
+      "count": 25,
+      "m": 8,
+      "x": 8,
+      "role": "Construct a homing request.",
+      "notes": {
+        "3CBCBA": "Search the eight projectile slots.",
+        "3CBCBE": "Failure skips every child write.",
+        "3CBCC5": "Projectile ID $1A.",
+        "3CBCD7": "Zero selects homing.",
+        "3CBCDC": "Copy the current descending index.",
+        "3CBCE3": "Copy integer X.",
+        "3CBCE8": "Copy integer Y.",
+        "3CBCEC": "Save the firing port offset."
+      }
+    },
+    {
+      "at": "3CBCF4",
+      "count": 50,
+      "m": 8,
+      "x": 8,
+      "role": "Construct a spiral request.",
+      "notes": {
+        "3CBCF6": "Search the projectile pool.",
+        "3CBCFA": "Failure skips the launch.",
+        "3CBD01": "Select $1A.",
+        "3CBD15": "Select subtype two.",
+        "3CBD1D": "Bit six set uses the first three direction rows.",
+        "3CBD24": "Read the direction byte.",
+        "3CBD27": "Store the individual rotation seed.",
+        "3CBD33": "The same bit selects a half of the paired offset table.",
+        "3CBD3F": "Add signed X.",
+        "3CBD48": "Add signed Y.",
+        "3CBD4F": "Link back to the port."
+      }
+    },
+    {
+      "at": "3CBD57",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Reserve a returning shot.",
+      "notes": {
+        "3CBD57": "The projectile search returns byte A, word indices and Z set on success."
+      }
+    },
+    {
+      "at": "3CBD5B",
+      "count": 38,
+      "m": 8,
+      "x": 16,
+      "role": "Create the returning shot and clear the latch on success only.",
+      "notes": {
+        "3CBD5B": "Failure returns without changing $7F:CD96.",
+        "3CBD5F": "Claim the record.",
+        "3CBD64": "Write projectile $1A.",
+        "3CBD73": "Select subtype four.",
+        "3CBD7C": "Invert orientation bit six after combining the port flags.",
+        "3CBD86": "Only role five advances the offset index by four.",
+        "3CBD95": "Add -60 or +62 to the port X.",
+        "3CBDA1": "Store port Y minus sixteen.",
+        "3CBDA5": "Store the firing port offset, not the core offset.",
+        "3CBDAC": "Clear the completion latch. No SEP for index width precedes RTS."
+      }
+    },
+    {
+      "at": "3CBDB1",
+      "count": 5,
+      "m": 8,
+      "x": 8,
+      "role": "Choose a side within the chamber.",
+      "notes": {
+        "3CBDB8": "A nonnegative player X minus core X selects the right side.",
+        "3CBDBA": "Negative selects the left side."
+      }
+    },
+    {
+      "at": "3CBDBC",
+      "count": 3,
+      "m": 16,
+      "x": 8,
+      "role": "Signal right or exact horizontal tie.",
+      "notes": {
+        "3CBDBE": "Zero selects the right port."
+      }
+    },
+    {
+      "at": "3CBDC1",
+      "count": 3,
+      "m": 16,
+      "x": 8,
+      "role": "Signal left.",
+      "notes": {
+        "3CBDC3": "One retains the default left port."
+      }
+    },
+    {
+      "at": "3CBDC6",
+      "count": 20,
+      "m": 8,
+      "x": 8,
+      "role": "Derive the secondary scroll anchor from the core.",
+      "notes": {
+        "3CBDC6": "Save the incoming widths. Callers include both byte and word A.",
+        "3CBDD7": "Write camera X minus core X plus 128.",
+        "3CBDE8": "Write camera Y minus core Y plus 107.",
+        "3CBDED": "Restore the incoming CPU flags."
+      }
+    },
+    {
+      "at": "3CBDEE",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Return with caller widths restored.",
+      "notes": {
+        "3CBDEE": "RTS uses no width-dependent operand."
+      }
+    },
+    {
+      "at": "3CBDEF",
+      "count": 15,
+      "m": 8,
+      "x": 8,
+      "role": "Track right in directions 1 through 15.",
+      "notes": {
+        "3CBDEF": "Read the common direction result.",
+        "3CBDF5": "Direction zero holds position.",
+        "3CBDF9": "Direction sixteen also holds.",
+        "3CBDFD": "Higher sectors go left.",
+        "3CBE01": "Move right by one integer pixel.",
+        "3CBE08": "Keep values below $1270.",
+        "3CBE0D": "Clamp X to 4720.",
+        "3CBE0F": "Publish the updated word."
+      }
+    },
+    {
+      "at": "3CBE11",
+      "count": 7,
+      "m": 8,
+      "x": 8,
+      "role": "Track left in directions 17 through 31.",
+      "notes": {
+        "3CBE13": "Move left by one integer pixel.",
+        "3CBE1A": "Keep values at or above $11A0.",
+        "3CBE1F": "Clamp X to 4512."
+      }
+    },
+    {
+      "at": "3CBE21",
+      "count": 4,
+      "m": 16,
+      "x": 8,
+      "role": "Publish X for the port records.",
+      "notes": {
+        "3CBE21": "Moving branches arrive with word A. The two hold branches arrive with byte A, so they refresh the low byte alone.",
+        "3CBE23": "The destination is the common X mirror."
+      }
+    },
+    {
+      "at": "3CBE2A",
+      "count": 15,
+      "m": 8,
+      "x": 8,
+      "role": "Refresh a port after its state handler.",
+      "notes": {
+        "3CBE2C": "Two shifts give four bytes per role.",
+        "3CBE31": "Read shared core X.",
+        "3CBE36": "Add signed X from $06:C95E plus four times role.",
+        "3CBE39": "Write the integer coordinate.",
+        "3CBE3B": "Read shared core Y.",
+        "3CBE40": "Add the paired signed offset.",
+        "3CBE43": "Store the updated Y."
+      }
+    },
+    {
+      "at": "3CBE8F",
+      "count": 10,
+      "m": 8,
+      "x": 8,
+      "role": "Latch readiness from the common poll.",
+      "notes": {
+        "3CBE94": "Set the word argument to $0080.",
+        "3CBE9A": "Use word X zero and the shared polling service.",
+        "3CBEA0": "Carry set keeps waiting.",
+        "3CBEA4": "Carry clear sets bit zero of the local gate."
+      }
+    },
+    {
+      "at": "3CBEA7",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "Select cleanup by the abandoned port role.",
+      "notes": {
+        "3CBEA7": "Use the role directly as a byte index.",
+        "3CBEA9": "The five entries at $06:C97F through $06:C983 are 5, 6, 9, 7 and 6. The last differs from ordinary role-five completion.",
+        "3CBEAC": "Forward the selected index to the shared request routine."
+      }
+    },
+    {
+      "at": "3CBEB0",
+      "count": 9,
+      "m": 8,
+      "x": 8,
+      "role": "Toggle the paired control bits during a hit.",
+      "notes": {
+        "3CBEB2": "A zero local timer takes the restore path.",
+        "3CBEB9": "Toggle bit one in the first control byte.",
+        "3CBEC1": "Toggle the same bit in its counterpart."
+      }
+    },
+    {
+      "at": "3CBEC5",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "Restore the paired control bits when idle.",
+      "notes": {
+        "3CBEC7": "Set bit one in the first byte.",
+        "3CBECA": "Set the same bit in the second byte."
+      }
+    },
+    {
+      "at": "02D78E",
+      "count": 26,
+      "m": 8,
+      "x": 8,
+      "role": "Check the signed velocity convention used by the returning shot.",
+      "notes": {
+        "02D78E": "Save status.",
+        "02D793": "Add horizontal speed to the low position word.",
+        "02D79D": "Extend the sign into the high byte.",
+        "02D7A2": "Store high X.",
+        "02D7A6": "Set carry to subtract without a prior borrow.",
+        "02D7A9": "Subtract the stored vertical speed from the low Y position word.",
+        "02D7AB": "Write fraction and low integer Y.",
+        "02D7B4": "Negative speeds use $FF as the extension.",
+        "02D7BB": "Include the propagated borrow.",
+        "02D7BE": "Store high Y.",
+        "02D7C0": "Restore caller status."
+      }
+    },
+    {
+      "at": "02D7C1",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Return to the return-shot phase selector.",
+      "notes": {
+        "02D7C1": "Resume in byte mode."
+      }
+    },
+    {
+      "at": "08CC01",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Dispatch the projectile major mode.",
+      "notes": {
+        "08CC03": "Major mode selects initialization, update or release among the table entries."
+      }
+    },
+    {
+      "at": "08CC13",
+      "count": 10,
+      "m": 8,
+      "x": 8,
+      "role": "Initialize the projectile subtype.",
+      "notes": {
+        "08CC15": "Set active mode two.",
+        "08CC17": "Clear the nested phase.",
+        "08CC23": "Subtype four enters the return-shot initializer."
+      }
+    },
+    {
+      "at": "08CC87",
+      "count": 28,
+      "m": 8,
+      "x": 8,
+      "role": "Aim the returning projectile from the offset launch point.",
+      "notes": {
+        "08CC8F": "Set receiver row $0D.",
+        "08CC93": "Contact damage six.",
+        "08CC95": "Initial health six.",
+        "08CC9B": "Set status bit six.",
+        "08CC9D": "Compute aim before multiplying by four.",
+        "08CCAA": "Store doubled horizontal speed.",
+        "08CCB0": "Store doubled vertical speed.",
+        "08CCB2": "Clear the word flight counter.",
+        "08CCBD": "Set the return-shot handler offset."
+      }
+    },
+    {
+      "at": "08CCE2",
+      "count": 12,
+      "m": 8,
+      "x": 8,
+      "role": "Validate the firing port before motion.",
+      "notes": {
+        "08CCE4": "Read the saved word link.",
+        "08CCE9": "A missing port exits early.",
+        "08CCF0": "Mode four also stops the projectile.",
+        "08CCF4": "Submit before movement.",
+        "08CCFA": "Dispatch by local offset."
+      }
+    },
+    {
+      "at": "08CCFE",
+      "count": 5,
+      "m": 8,
+      "x": 16,
+      "role": "Schedule silent removal.",
+      "notes": {
+        "08CD02": "Enter major mode four.",
+        "08CD04": "A nonzero local mode skips the explosion."
+      }
+    },
+    {
+      "at": "08CD0D",
+      "count": 5,
+      "m": 8,
+      "x": 8,
+      "role": "Release the projectile.",
+      "notes": {
+        "08CD0F": "Skip the effect when local mode is nonzero.",
+        "08CD15": "Clear the projectile record."
+      }
+    },
+    {
+      "at": "08CDE1",
+      "count": 10,
+      "m": 8,
+      "x": 8,
+      "role": "Move before updating the return phase.",
+      "notes": {
+        "08CDE1": "Integrate signed velocity before checking terrain or countdown.",
+        "08CDE7": "Dispatch flight phases zero, two and four.",
+        "08CDEA": "Check player contact.",
+        "08CDEE": "Check weapons.",
+        "08CDF6": "Phase four bypasses advancement."
+      }
+    },
+    {
+      "at": "08CE03",
+      "count": 18,
+      "m": 8,
+      "x": 8,
+      "role": "Count outbound moves including the collision step.",
+      "notes": {
+        "08CE03": "Check terrain at the new position.",
+        "08CE09": "A zero collision byte skips reversal.",
+        "08CE0D": "Select phase two.",
+        "08CE17": "Negate the horizontal word.",
+        "08CE1F": "Negate the vertical word.",
+        "08CE23": "Increment the word count even on reversal."
+      }
+    },
+    {
+      "at": "08CE28",
+      "count": 16,
+      "m": 8,
+      "x": 8,
+      "role": "Count backward to the launch position.",
+      "notes": {
+        "08CE2A": "Decrement after moving back.",
+        "08CE2E": "A nonzero count retains reverse velocity.",
+        "08CE32": "Select terminal phase four.",
+        "08CE3C": "Store 40.",
+        "08CE44": "Flag bit six set selects positive horizontal speed.",
+        "08CE46": "Otherwise use -192 subpixels.",
+        "08CE49": "Join the velocity stores."
+      }
+    },
+    {
+      "at": "08CE4B",
+      "count": 6,
+      "m": 16,
+      "x": 8,
+      "role": "Set the terminal drift.",
+      "notes": {
+        "08CE4B": "Positive horizontal speed is 192 subpixels.",
+        "08CE4E": "Store the selected X speed.",
+        "08CE50": "The vertical immediate $FFC0 is signed -64.",
+        "08CE53": "The integrator subtracts it, moving down by a quarter pixel per update."
+      }
+    },
+    {
+      "at": "08CE58",
+      "count": 9,
+      "m": 8,
+      "x": 8,
+      "role": "Signal completion on the fortieth movement.",
+      "notes": {
+        "08CE5A": "Return until zero.",
+        "08CE5E": "Enter mode four.",
+        "08CE60": "Keep local mode nonzero for silent release.",
+        "08CE66": "Signal one to the lower port before the next release pass."
+      }
+    }
+  ],
+  "fields": [
+    {
+      "base": "Event $4A direct page",
+      "offset": "+$01",
+      "size": 1,
+      "meaning": "Major mode displacement. Zero initializes, two runs and four finalizes.",
+      "refs": [
+        "3CB5FD",
+        "3CB7A0",
+        "3CB971"
+      ]
+    },
+    {
+      "base": "Event $4A direct page",
+      "offset": "+$02",
+      "size": 1,
+      "meaning": "Initializer displacement. Generated ports receive 2 * (role + 2) for roles one through five.",
+      "refs": [
+        "3CB60F",
+        "3CBC53",
+        "3CBC83"
+      ]
+    },
+    {
+      "base": "Event $4A direct page",
+      "offset": "+$03",
+      "size": 1,
+      "meaning": "Nested phase displacement into the introduction or port-specific word tables.",
+      "refs": [
+        "3CB6F4",
+        "3CB9D1",
+        "3CBA81",
+        "3CBB42"
+      ]
+    },
+    {
+      "base": "Event $4A direct page",
+      "offset": "+$0B",
+      "size": 1,
+      "meaning": "Core zero, upper left and right one and two, bottom three, lower left and right four and five.",
+      "refs": [
+        "3CBC4C",
+        "3CBC7C",
+        "3CB8FD",
+        "3CBC20"
+      ]
+    },
+    {
+      "base": "Event $4A direct page",
+      "offset": "+$27",
+      "size": 1,
+      "meaning": "Low seven bits count the filling meter. Incremented values are stored with bit seven set.",
+      "refs": [
+        "3CB66A",
+        "3CB77C",
+        "3CB787"
+      ]
+    },
+    {
+      "base": "Event $4A direct page",
+      "offset": "+$39",
+      "size": 1,
+      "meaning": "Per-record countdown. The core loads 30 then 112. Each port has its own independent delays.",
+      "refs": [
+        "3CB771",
+        "3CB7A8",
+        "3CB98A",
+        "3CB99B",
+        "3CBA18",
+        "3CBA32",
+        "3CBAD7"
+      ]
+    },
+    {
+      "base": "Event $4A direct page",
+      "offset": "+$3A",
+      "size": 1,
+      "meaning": "Bottom missile index descending from five through zero, consumed on each launch attempt.",
+      "refs": [
+        "3CB9FA",
+        "3CBA34",
+        "3CBCDC"
+      ]
+    },
+    {
+      "base": "Event $4A direct page",
+      "offset": "+$3B",
+      "size": 1,
+      "meaning": "Introduction readiness bit, later reused as a byte offset into the defeat table.",
+      "refs": [
+        "3CBEA4",
+        "3CBBC0",
+        "3CBBD7",
+        "3CBC0E"
+      ]
+    },
+    {
+      "base": "Event $4A direct page",
+      "offset": "+$3E",
+      "size": 2,
+      "meaning": "Parent slot offset in mirrored low WRAM for each dynamically created attachment.",
+      "refs": [
+        "3CBC59",
+        "3CBC89",
+        "3CB8ED"
+      ]
+    },
+    {
+      "base": "Shared WRAM bank $7F",
+      "offset": "+$CD90",
+      "size": 1,
+      "meaning": "Selected port role. Zero permits tracking. Clear on close to resume the preloaded delay.",
+      "refs": [
+        "3CB6E2",
+        "3CB984",
+        "3CB9BA",
+        "3CBA72",
+        "3CBB2C",
+        "3CBBA7"
+      ]
+    },
+    {
+      "base": "Shared WRAM bank $7F",
+      "offset": "+$CD91",
+      "size": 1,
+      "meaning": "Aim shared by the spiral group. Each projectile also receives its own rotation seed.",
+      "refs": [
+        "3CBAC2"
+      ]
+    },
+    {
+      "base": "Shared WRAM bank $7F",
+      "offset": "+$CD92",
+      "size": 4,
+      "meaning": "Integer X and Y words mirrored from the core for port attachment.",
+      "refs": [
+        "3CB685",
+        "3CB692",
+        "3CBE23",
+        "3CBE31",
+        "3CBE3B"
+      ]
+    },
+    {
+      "base": "Shared WRAM bank $7F",
+      "offset": "+$CD96",
+      "size": 1,
+      "meaning": "Return latch read by the lower ports. Set on terminal countdown expiry and cleared on a successful lower launch.",
+      "refs": [
+        "3CBB97",
+        "3CBDAC",
+        "08CE66"
+      ]
+    },
+    {
+      "base": "Bank $06",
+      "offset": "+$C962",
+      "size": 20,
+      "meaning": "Roles one through five address $C95E plus four times role. Signed pairs are (-37,-19), (37,-19), (0,74), (-32,28), (32,28).",
+      "refs": [
+        "3CBE36",
+        "3CBE40"
+      ]
+    },
+    {
+      "base": "Bank $06",
+      "offset": "+$C976",
+      "size": 8,
+      "meaning": "Two records of stride four. Lower launch reads just the leading X words -60 and +62.",
+      "refs": [
+        "3CBD88",
+        "3CBD95"
+      ]
+    },
+    {
+      "base": "Projectile $1A direct page",
+      "offset": "+$0B",
+      "size": 1,
+      "meaning": "Subtype displacement zero for homing, two for spiral or four for the returning shot.",
+      "refs": [
+        "3CBCD7",
+        "3CBD15",
+        "3CBD73",
+        "08CC21"
+      ]
+    },
+    {
+      "base": "Projectile $1A direct page",
+      "offset": "+$1A",
+      "size": 2,
+      "meaning": "Horizontal speed in signed subpixels per update. Terminal magnitude 192.",
+      "refs": [
+        "08CE17",
+        "08CE4E",
+        "02D793"
+      ]
+    },
+    {
+      "base": "Projectile $1A direct page",
+      "offset": "+$1C",
+      "size": 2,
+      "meaning": "Vertical speed in signed subpixels per update, positive upward. Terminal $FFC0 moves down in world coordinates.",
+      "refs": [
+        "08CE1F",
+        "08CE53",
+        "02D7A9"
+      ]
+    },
+    {
+      "base": "Projectile $1A direct page",
+      "offset": "+$35",
+      "size": 1,
+      "meaning": "Terminal countdown starts at 40 and decrements after each movement.",
+      "refs": [
+        "08CE3C",
+        "08CE58"
+      ]
+    },
+    {
+      "base": "Projectile $1A direct page",
+      "offset": "+$36",
+      "size": 2,
+      "meaning": "Word counter of outbound updates including the impact step. Reverse travel consumes the same number.",
+      "refs": [
+        "08CCB2",
+        "08CE23",
+        "08CE2A"
+      ]
+    },
+    {
+      "base": "Projectile $1A direct page",
+      "offset": "+$3E",
+      "size": 2,
+      "meaning": "Firing port address, checked for activity and major mode four before motion.",
+      "refs": [
+        "3CBCEC",
+        "3CBD4F",
+        "3CBDA5",
+        "08CCE4"
+      ]
+    },
+    {
+      "base": "Bank $06",
+      "offset": "+$C97F",
+      "size": 5,
+      "meaning": "Cleanup selectors indexed by roles one through five relative to $C97E, used only if the retired role was selected.",
+      "refs": [
+        "3CBEA9",
+        "3CB911",
+        "3CB913"
+      ]
+    }
+  ],
+  "pointers": [
+    {
+      "at": "80FAC3",
+      "width": 2,
+      "target": "80FC79",
+      "use": "80DD24",
+      "meaning": "Type 3 selector $4A at $FA2F + $94.",
+      "bank": "80"
+    },
+    {
+      "at": "80F90C",
+      "width": 2,
+      "target": "80F9BB",
+      "use": "80DCBD",
+      "meaning": "Projectile $1A at $F8D8 + $34.",
+      "bank": "80"
+    },
+    {
+      "at": "3CB603",
+      "width": 2,
+      "target": "3CB60F",
+      "use": "3CB5FF",
+      "meaning": "Major offset $00 selects initialization.",
+      "bank": "3C"
+    },
+    {
+      "at": "3CB605",
+      "width": 2,
+      "target": "3CB8E7",
+      "use": "3CB5FF",
+      "meaning": "Major offset $02 selects active processing.",
+      "bank": "3C"
+    },
+    {
+      "at": "3CB607",
+      "width": 2,
+      "target": "3CBBBB",
+      "use": "3CB5FF",
+      "meaning": "Major offset $04 selects defeat.",
+      "bank": "3C"
+    },
+    {
+      "at": "3CB609",
+      "width": 2,
+      "target": "3CB8AB",
+      "use": "3CB5FF",
+      "meaning": "Major offset $06 selects alternate timer.",
+      "bank": "3C"
+    },
+    {
+      "at": "3CB60B",
+      "width": 2,
+      "target": "3CB8B8",
+      "use": "3CB5FF",
+      "meaning": "Major offset $08 selects resume.",
+      "bank": "3C"
+    },
+    {
+      "at": "3CB60D",
+      "width": 2,
+      "target": "3CB8BE",
+      "use": "3CB5FF",
+      "meaning": "Major offset $0A selects status handling.",
+      "bank": "3C"
+    },
+    {
+      "at": "3CB615",
+      "width": 2,
+      "target": "3CB625",
+      "use": "3CB611",
+      "meaning": "Setup offset $00 selects core preparation.",
+      "bank": "3C"
+    },
+    {
+      "at": "3CB617",
+      "width": 2,
+      "target": "3CB65E",
+      "use": "3CB611",
+      "meaning": "Setup offset $02 selects polling.",
+      "bank": "3C"
+    },
+    {
+      "at": "3CB619",
+      "width": 2,
+      "target": "3CB6F1",
+      "use": "3CB611",
+      "meaning": "Setup offset $04 selects introduction.",
+      "bank": "3C"
+    },
+    {
+      "at": "3CB61B",
+      "width": 2,
+      "target": "3CB7B5",
+      "use": "3CB611",
+      "meaning": "Setup offset $06 selects upper left.",
+      "bank": "3C"
+    },
+    {
+      "at": "3CB61D",
+      "width": 2,
+      "target": "3CB7E7",
+      "use": "3CB611",
+      "meaning": "Setup offset $08 selects upper right.",
+      "bank": "3C"
+    },
+    {
+      "at": "3CB61F",
+      "width": 2,
+      "target": "3CB81B",
+      "use": "3CB611",
+      "meaning": "Setup offset $0A selects bottom.",
+      "bank": "3C"
+    },
+    {
+      "at": "3CB621",
+      "width": 2,
+      "target": "3CB84D",
+      "use": "3CB611",
+      "meaning": "Setup offset $0C selects lower left.",
+      "bank": "3C"
+    },
+    {
+      "at": "3CB623",
+      "width": 2,
+      "target": "3CB87B",
+      "use": "3CB611",
+      "meaning": "Setup offset $0E selects lower right.",
+      "bank": "3C"
+    },
+    {
+      "at": "3CB702",
+      "width": 2,
+      "target": "3CB708",
+      "use": "3CB6F6",
+      "meaning": "Introduction offset $00 selects approach.",
+      "bank": "3C"
+    },
+    {
+      "at": "3CB704",
+      "width": 2,
+      "target": "3CB75B",
+      "use": "3CB6F6",
+      "meaning": "Introduction offset $02 selects polling.",
+      "bank": "3C"
+    },
+    {
+      "at": "3CB706",
+      "width": 2,
+      "target": "3CB774",
+      "use": "3CB6F6",
+      "meaning": "Introduction offset $04 selects meter.",
+      "bank": "3C"
+    },
+    {
+      "at": "3CB921",
+      "width": 2,
+      "target": "3CB92D",
+      "use": "3CB901",
+      "meaning": "Role offset $00 selects core.",
+      "bank": "3C"
+    },
+    {
+      "at": "3CB923",
+      "width": 2,
+      "target": "3CBA81",
+      "use": "3CB901",
+      "meaning": "Role offset $02 selects upper left.",
+      "bank": "3C"
+    },
+    {
+      "at": "3CB925",
+      "width": 2,
+      "target": "3CBA81",
+      "use": "3CB901",
+      "meaning": "Role offset $04 selects upper right.",
+      "bank": "3C"
+    },
+    {
+      "at": "3CB927",
+      "width": 2,
+      "target": "3CB9D1",
+      "use": "3CB901",
+      "meaning": "Role offset $06 selects bottom.",
+      "bank": "3C"
+    },
+    {
+      "at": "3CB929",
+      "width": 2,
+      "target": "3CBB42",
+      "use": "3CB901",
+      "meaning": "Role offset $08 selects lower left.",
+      "bank": "3C"
+    },
+    {
+      "at": "3CB92B",
+      "width": 2,
+      "target": "3CBB42",
+      "use": "3CB901",
+      "meaning": "Role offset $0A selects lower right.",
+      "bank": "3C"
+    },
+    {
+      "at": "3CB9DE",
+      "width": 2,
+      "target": "3CB9E8",
+      "use": "3CB9D3",
+      "meaning": "Bottom offset $00 selects idle.",
+      "bank": "3C"
+    },
+    {
+      "at": "3CB9E0",
+      "width": 2,
+      "target": "3CBA08",
+      "use": "3CB9D3",
+      "meaning": "Bottom offset $02 selects open.",
+      "bank": "3C"
+    },
+    {
+      "at": "3CB9E2",
+      "width": 2,
+      "target": "3CBA23",
+      "use": "3CB9D3",
+      "meaning": "Bottom offset $04 selects fire.",
+      "bank": "3C"
+    },
+    {
+      "at": "3CB9E4",
+      "width": 2,
+      "target": "3CBA4A",
+      "use": "3CB9D3",
+      "meaning": "Bottom offset $06 selects cooldown.",
+      "bank": "3C"
+    },
+    {
+      "at": "3CB9E6",
+      "width": 2,
+      "target": "3CBA5D",
+      "use": "3CB9D3",
+      "meaning": "Bottom offset $08 selects close.",
+      "bank": "3C"
+    },
+    {
+      "at": "3CBA8A",
+      "width": 2,
+      "target": "3CBA96",
+      "use": "3CBA83",
+      "meaning": "Upper offset $00 selects idle.",
+      "bank": "3C"
+    },
+    {
+      "at": "3CBA8C",
+      "width": 2,
+      "target": "3CBABA",
+      "use": "3CBA83",
+      "meaning": "Upper offset $02 selects fire.",
+      "bank": "3C"
+    },
+    {
+      "at": "3CBA8E",
+      "width": 2,
+      "target": "3CBAF2",
+      "use": "3CBA83",
+      "meaning": "Upper offset $04 selects first delay.",
+      "bank": "3C"
+    },
+    {
+      "at": "3CBA90",
+      "width": 2,
+      "target": "3CBB03",
+      "use": "3CBA83",
+      "meaning": "Upper offset $06 selects second delay.",
+      "bank": "3C"
+    },
+    {
+      "at": "3CBA92",
+      "width": 2,
+      "target": "3CBB16",
+      "use": "3CBA83",
+      "meaning": "Upper offset $08 selects close.",
+      "bank": "3C"
+    },
+    {
+      "at": "3CBA94",
+      "width": 2,
+      "target": "3CBB39",
+      "use": "3CBA83",
+      "meaning": "Upper offset $0A selects hold.",
+      "bank": "3C"
+    },
+    {
+      "at": "3CBB4B",
+      "width": 2,
+      "target": "3CBB53",
+      "use": "3CBB44",
+      "meaning": "Lower offset $00 selects idle.",
+      "bank": "3C"
+    },
+    {
+      "at": "3CBB4D",
+      "width": 2,
+      "target": "3CBB78",
+      "use": "3CBB44",
+      "meaning": "Lower offset $02 selects launch.",
+      "bank": "3C"
+    },
+    {
+      "at": "3CBB4F",
+      "width": 2,
+      "target": "3CBB97",
+      "use": "3CBB44",
+      "meaning": "Lower offset $04 selects wait.",
+      "bank": "3C"
+    },
+    {
+      "at": "3CBB51",
+      "width": 2,
+      "target": "3CBBB2",
+      "use": "3CBB44",
+      "meaning": "Lower offset $06 selects hold.",
+      "bank": "3C"
+    },
+    {
+      "at": "3CBBC4",
+      "width": 2,
+      "target": "3CBBCA",
+      "use": "3CBBC0",
+      "meaning": "Defeat offset $00 selects start.",
+      "bank": "3C"
+    },
+    {
+      "at": "3CBBC6",
+      "width": 2,
+      "target": "3CBBFC",
+      "use": "3CBBC0",
+      "meaning": "Defeat offset $02 selects delay.",
+      "bank": "3C"
+    },
+    {
+      "at": "3CBBC8",
+      "width": 2,
+      "target": "3CBC20",
+      "use": "3CBBC0",
+      "meaning": "Defeat offset $04 selects release.",
+      "bank": "3C"
+    },
+    {
+      "at": "08CC07",
+      "width": 2,
+      "target": "08CC13",
+      "use": "08CC03",
+      "meaning": "Projectile offset $00 selects initialization.",
+      "bank": "08"
+    },
+    {
+      "at": "08CC09",
+      "width": 2,
+      "target": "08CCE2",
+      "use": "08CC03",
+      "meaning": "Projectile offset $02 selects active processing.",
+      "bank": "08"
+    },
+    {
+      "at": "08CC0B",
+      "width": 2,
+      "target": "08CD0D",
+      "use": "08CC03",
+      "meaning": "Projectile offset $04 selects release.",
+      "bank": "08"
+    },
+    {
+      "at": "08CC27",
+      "width": 2,
+      "target": "08CC2D",
+      "use": "08CC23",
+      "meaning": "Shot type offset $00 selects homing.",
+      "bank": "08"
+    },
+    {
+      "at": "08CC29",
+      "width": 2,
+      "target": "08CC63",
+      "use": "08CC23",
+      "meaning": "Shot type offset $02 selects spiral.",
+      "bank": "08"
+    },
+    {
+      "at": "08CC2B",
+      "width": 2,
+      "target": "08CC87",
+      "use": "08CC23",
+      "meaning": "Shot type offset $04 selects returning.",
+      "bank": "08"
+    },
+    {
+      "at": "08CD07",
+      "width": 2,
+      "target": "08CD1A",
+      "use": "08CCFA",
+      "meaning": "Shot action offset $00 selects homing.",
+      "bank": "08"
+    },
+    {
+      "at": "08CD09",
+      "width": 2,
+      "target": "08CD7D",
+      "use": "08CCFA",
+      "meaning": "Shot action offset $02 selects spiral.",
+      "bank": "08"
+    },
+    {
+      "at": "08CD0B",
+      "width": 2,
+      "target": "08CDE1",
+      "use": "08CCFA",
+      "meaning": "Shot action offset $04 selects returning.",
+      "bank": "08"
+    },
+    {
+      "at": "08CDFD",
+      "width": 2,
+      "target": "08CE03",
+      "use": "08CDE7",
+      "meaning": "Return offset $00 selects outbound.",
+      "bank": "08"
+    },
+    {
+      "at": "08CDFF",
+      "width": 2,
+      "target": "08CE28",
+      "use": "08CDE7",
+      "meaning": "Return offset $02 selects reverse.",
+      "bank": "08"
+    },
+    {
+      "at": "08CE01",
+      "width": 2,
+      "target": "08CE58",
+      "use": "08CDE7",
+      "meaning": "Return offset $04 selects terminal drift.",
+      "bank": "08"
+    },
+    {
+      "at": "80FC7A",
+      "width": 3,
+      "target": "3CB5FD",
+      "use": "80FC79",
+      "meaning": "Long call to the $4A handler followed by the return to the slot sweep."
+    },
+    {
+      "at": "3CB72E",
+      "width": 2,
+      "target": "3CBC31",
+      "use": "3CB72D",
+      "meaning": "Try role one with Y = 1.",
+      "bank": "3C"
+    },
+    {
+      "at": "3CB733",
+      "width": 2,
+      "target": "3CBC31",
+      "use": "3CB732",
+      "meaning": "Role two uses the same reservation code.",
+      "bank": "3C"
+    },
+    {
+      "at": "3CB738",
+      "width": 2,
+      "target": "3CBC31",
+      "use": "3CB737",
+      "meaning": "Role three is the bottom launcher.",
+      "bank": "3C"
+    },
+    {
+      "at": "3CB73D",
+      "width": 2,
+      "target": "3CBC61",
+      "use": "3CB73C",
+      "meaning": "Role four uses the second allocation helper.",
+      "bank": "3C"
+    },
+    {
+      "at": "3CB742",
+      "width": 2,
+      "target": "3CBC61",
+      "use": "3CB741",
+      "meaning": "Role five uses that helper too.",
+      "bank": "3C"
+    },
+    {
+      "at": "3CBC32",
+      "width": 3,
+      "target": "02D8A7",
+      "use": "3CBC31",
+      "meaning": "Use the 15-record enemy pool at $0D18 with stride $40. The allocator returns A8, X16 and Z set on success."
+    },
+    {
+      "at": "3CBC62",
+      "width": 3,
+      "target": "02D8A7",
+      "use": "3CBC61",
+      "meaning": "Use the 15-record enemy pool at $0D18 with stride $40. The allocator returns A8, X16 and Z set on success."
+    },
+    {
+      "at": "3CB98F",
+      "width": 2,
+      "target": "3CBDEF",
+      "use": "3CB98E",
+      "meaning": "Track only on the remaining free updates.",
+      "bank": "3C"
+    },
+    {
+      "at": "3CB99E",
+      "width": 2,
+      "target": "3CBC91",
+      "use": "3CB99D",
+      "meaning": "Classify the player relative to the core.",
+      "bank": "3C"
+    },
+    {
+      "at": "3CB9AD",
+      "width": 2,
+      "target": "3CBDB1",
+      "use": "3CB9AC",
+      "meaning": "Test the side.",
+      "bank": "3C"
+    },
+    {
+      "at": "3CB9C6",
+      "width": 2,
+      "target": "3CBDB1",
+      "use": "3CB9C5",
+      "meaning": "Test horizontal position.",
+      "bank": "3C"
+    },
+    {
+      "at": "3CBA28",
+      "width": 2,
+      "target": "3CBCB8",
+      "use": "3CBA27",
+      "meaning": "Request a missile even if earlier reservations failed.",
+      "bank": "3C"
+    },
+    {
+      "at": "3CBAC9",
+      "width": 2,
+      "target": "3CBCF4",
+      "use": "3CBAC8",
+      "meaning": "First independent launch.",
+      "bank": "3C"
+    },
+    {
+      "at": "3CBACE",
+      "width": 2,
+      "target": "3CBCF4",
+      "use": "3CBACD",
+      "meaning": "Second launch.",
+      "bank": "3C"
+    },
+    {
+      "at": "3CBAD3",
+      "width": 2,
+      "target": "3CBCF4",
+      "use": "3CBAD2",
+      "meaning": "Third launch.",
+      "bank": "3C"
+    },
+    {
+      "at": "3CBB81",
+      "width": 2,
+      "target": "3CBD57",
+      "use": "3CBB80",
+      "meaning": "Exactly one attempts to launch the linked shot.",
+      "bank": "3C"
+    },
+    {
+      "at": "3CBCBB",
+      "width": 3,
+      "target": "02D8DE",
+      "use": "3CBCBA",
+      "meaning": "Search the eight projectile slots."
+    },
+    {
+      "at": "3CBCF7",
+      "width": 3,
+      "target": "02D8DE",
+      "use": "3CBCF6",
+      "meaning": "Search the projectile pool."
+    },
+    {
+      "at": "3CBD58",
+      "width": 3,
+      "target": "02D8DE",
+      "use": "3CBD57",
+      "meaning": "The projectile search returns byte A, word indices and Z set on success."
+    },
+    {
+      "at": "80F9BC",
+      "width": 3,
+      "target": "08CC01",
+      "use": "80F9BB",
+      "meaning": "Call the shared $1A projectile handler."
+    },
+    {
+      "at": "08CDE2",
+      "width": 3,
+      "target": "02D78E",
+      "use": "08CDE1",
+      "meaning": "Integrate signed velocity before checking terrain or countdown."
+    },
+    {
+      "at": "3CB914",
+      "target": "3CBEA7",
+      "width": 2,
+      "bank": "3C",
+      "use": "3CB913",
+      "meaning": "Selected-port removal uses the role-indexed cleanup selector."
+    }
+  ],
+  "gaps": [
+    "The attachment loop is decoded for successful reservations. The allocator returns a word index on exhaustion and the failure branches skip the local byte-width restoration. No continuation with an exhausted enemy pool is assumed.",
+    "The lower projectile request clears $7F:CD96 only after a successful reservation. The native failure branch leaves the prior value in place. VoltKurageil.OnThink sets returned true on a failed lower request. The previous WRAM value and actual pool-pressure reachability were not measured.",
+    "The checked normal return sets $7F:CD96 on timer expiry. VoltKurageilShot.OnDeath also notifies on destruction. An equivalent native signal on every interrupted path was not established.",
+    "The Y comparison assumes all forty terminal steps run without an external collision, pause or slot release. No live timing or input replay was performed. Full spiral and homing flight, render transfers, rare status paths and hit arbitration outside these routines remain separate.",
+    "Program-bank tables use the bank of their dispatch instructions. Absolute ROM tables at $C940 through $C983 and $E18E assume the ordinary DBR $06. The dispatcher listing uses the $80 LoROM mirror in the inventory.",
+    "The selected-port cleanup table requests index six for role five at $06:C983, whereas ordinary completion uses role plus three, or eight. This is the observed selector difference. No display effect is inferred."
+  ]
+}

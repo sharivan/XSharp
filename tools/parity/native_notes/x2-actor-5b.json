@@ -1,0 +1,1451 @@
+{
+  "id": "x2-actor-5b",
+  "game": "X2",
+  "title": "Aclanda body, linked head and allocation failures",
+  "summary": "X2 USA SHA-1 637079014421563283cded6aeaa0604597b2e33c. The type 3 ID $5B veneer at $80:FE21 reaches $29:AE7B. The low nibble is already a word-table byte offset, zero for the placed body and two for a head created in a second enemy slot. The owner uses +$35 as a one-byte head-loss flag. The head uses that same offset as a two-byte owner address. All eight placed rows match the local package coordinates and enemy_aclanda facing flags. Stage 02 has index 101, stage 07 has 8, 101, 108 and 120, and stage 09 has 13, 22 and 92. Only stage 09 index 13 uses $40. All others use zero. The initial head allocation is attempted once. Failure leaves the loss flag at zero. A later head attack can then wait indefinitely without a child to acknowledge it. A failed projectile allocation instead advances the attack and consumes that firing opportunity. These are conditional static paths, not observed failures in the existing replay.",
+  "sources": [
+    "EnemyExtractor/RomImage.cs",
+    "ROMExporter/MegaEDX/MMXCoreLoader.cs",
+    "XSharp/Engine/IO/LevelEntityLoader.cs",
+    "XSharp.Enemies.X2/Module.cs",
+    "XSharp.Enemies.X2/Factories.cs",
+    "XSharp.Enemies.X2/Enemies/Aclanda.cs",
+    "XSharp.Enemies.X2/Enemies/AclandaBody.cs",
+    "XSharp.Enemies.X2/Enemies/AclandaHead.cs",
+    "XSharp.Enemies.X2/Enemies/AclandaProjectile.cs",
+    "XSharp.Enemies.X2/X2ActorDispatcher.cs",
+    "XSharp.Enemies.X2/X2ActorCulling.cs",
+    "XSharp.Tests/AclandaBodyTests.cs",
+    "XSharp.Tests/AclandaHeadTests.cs",
+    "XSharp.Tests/Fixtures/X2/aclanda-body-source.json",
+    "XSharp.Tests/Fixtures/X2/aclanda-head-protocol-source.json",
+    "XSharp.LevelSandbox/Assets/Levels/X2/02.xlevel",
+    "XSharp.LevelSandbox/Assets/Levels/X2/07.xlevel",
+    "XSharp.LevelSandbox/Assets/Levels/X2/09.xlevel"
+  ],
+  "blocks": [
+    {
+      "at": "80D21B",
+      "count": 7,
+      "m": 16,
+      "x": 8,
+      "role": "Type 3 dispatch in the high ROM mirror used by the extractor. The actor loop establishes byte indices.",
+      "notes": {
+        "80D21B": "Return A to byte mode after the ordinary coordinate backup.",
+        "80D21F": "Clear bit 7 of the local presentation flags.",
+        "80D221": "Load $5B from the slot ID.",
+        "80D225": "Doubling the ID gives offset $B6 from $FB8E. No local bounds check."
+      }
+    },
+    {
+      "at": "80FE21",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Slot $80:FC44 selects this JSL and RTS veneer.",
+      "notes": {
+        "80FE21": "Call bank $29 without changing the actor direct page.",
+        "80FE25": "Ordinary paths return M8/X8. Some retirement paths retain X16, which does not change RTS."
+      }
+    },
+    {
+      "at": "29AE7B",
+      "count": 5,
+      "m": 8,
+      "x": 8,
+      "role": "Low nibble selects the part by raw byte offset.",
+      "notes": {
+        "29AE7D": "Keep the low nibble without doubling it.",
+        "29AE80": "Only offsets zero and two are established before code resumes at $AE88.",
+        "29AE83": "Return to the same-bank veneer. The return encoding is independent of index width."
+      }
+    },
+    {
+      "at": "29AE88",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Body phases.",
+      "notes": {
+        "29AE8A": "Three adjacent word targets use byte offsets zero, two and four."
+      }
+    },
+    {
+      "at": "29AE93",
+      "count": 27,
+      "m": 8,
+      "x": 8,
+      "role": "Body setup. The default initializer puts phase two in +$01 and returns with byte widths.",
+      "notes": {
+        "29AE93": "Initialize the enemy defaults.",
+        "29AE99": "Keep the upper placement bits. Stage 09 index 13 supplies $40.",
+        "29AE9D": "Merge into the existing flags.",
+        "29AEA1": "Cache bits 1 through 3 for subsequent processing.",
+        "29AEA5": "Set 48 HP.",
+        "29AEA9": "Set contact damage four.",
+        "29AEAD": "Select damage row three.",
+        "29AEB1": "Set the presentation selector to four.",
+        "29AEB5": "Clear the one-byte head-loss flag before attempting allocation.",
+        "29AEBC": "Install receiver offset $DA6A with word A.",
+        "29AEC2": "Select animation zero with the original width restored on return.",
+        "29AEC8": "Initialize the wait to 30.",
+        "29AECA": "Clear the secondary attack state.",
+        "29AECC": "Attempt one allocation from the fifteen-slot enemy pool. Both results return M8/X16."
+      }
+    },
+    {
+      "at": "29AED0",
+      "count": 16,
+      "m": 8,
+      "x": 16,
+      "role": "The successful allocator leaves a full low-WRAM address in X.",
+      "notes": {
+        "29AED0": "Failure goes directly to the body update, without a loss marker or retry.",
+        "29AED2": "Activate the new slot.",
+        "29AED7": "Reuse ID $5B.",
+        "29AEDC": "Set subtype two to select the head dispatch.",
+        "29AEE1": "Copy the body flags including facing.",
+        "29AEE8": "Copy integer X only.",
+        "29AEED": "Copy integer Y only.",
+        "29AEF0": "TDC reads the owner slot address, not the new slot.",
+        "29AEF1": "Store the owner word at child +$35.",
+        "29AEF4": "Narrow A. X remains a word until later code."
+      }
+    },
+    {
+      "at": "29AEF6",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "Phase two normally enters with byte indices. The first fallthrough after allocation has X16.",
+      "notes": {
+        "29AEF8": "Reapply cached flag bits.",
+        "29AEFA": "On the initial X16 path the high byte of the index comes from +$03, just cleared. Ordinary dispatch uses +$02 alone.",
+        "29AEFC": "Invoke the attack before either collision service."
+      }
+    },
+    {
+      "at": "29AEFF",
+      "count": 15,
+      "m": 8,
+      "x": 8,
+      "role": "Body contact, damage and camera exit. The first service explicitly widens X internally.",
+      "notes": {
+        "29AEFF": "Contact runs before the incoming weapon check. X can also be 16 bits after an allocation.",
+        "29AF03": "Run the damage service.",
+        "29AF07": "Zero skips the response.",
+        "29AF0B": "Clear mask $0E from the flags.",
+        "29AF11": "Remaining HP in bits zero through six skips destruction.",
+        "29AF15": "Mark phase four for a later dispatch.",
+        "29AF17": "Clear attack even though the culling test still follows.",
+        "29AF19": "Relative X from -64 to 319 and Y from -64 to 287 pass the broad window.",
+        "29AF1D": "Carry set uses placement-aware release before any later destruction dispatch.",
+        "29AF1F": "The tighter presentation check is independent of retirement."
+      }
+    },
+    {
+      "at": "29AF24",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Outside the broad window.",
+      "notes": {
+        "29AF24": "$00:DB4B clears the placement status if the pointer at +$0C is nonzero, then clears slot words."
+      }
+    },
+    {
+      "at": "29AF28",
+      "count": 1,
+      "m": 8,
+      "x": 16,
+      "role": "Return after offscreen release.",
+      "notes": {
+        "29AF28": "The helper leaves word indices for this return."
+      }
+    },
+    {
+      "at": "29AF31",
+      "count": 10,
+      "m": 8,
+      "x": 8,
+      "role": "Wait phase. This entry is also called on the initialization update.",
+      "notes": {
+        "29AF31": "Decrement the countdown immediately. A fresh 30 therefore becomes 29 on entry.",
+        "29AF33": "A surviving counter returns without advancing the animation.",
+        "29AF37": "Reload 30 before checking facing.",
+        "29AF39": "The facing helper compares signed X difference. Equality is accepted only for left facing.",
+        "29AF3D": "Carry clear rejects this attempt without drawing a random number.",
+        "29AF41": "A zero loss flag allows all three attacks.",
+        "29AF45": "A lost head forces attack four without consuming the random draw."
+      }
+    },
+    {
+      "at": "29AF47",
+      "count": 22,
+      "m": 8,
+      "x": 8,
+      "role": "Distance-dependent attack choice in the inherited data bank.",
+      "notes": {
+        "29AF49": "Clear a word of scratch before selecting a table half.",
+        "29AF4F": "Subtract player X from integer body X.",
+        "29AF52": "Take the magnitude for negative differences.",
+        "29AF58": "Compare with 150 pixels.",
+        "29AF5D": "A clear sign selects the first half, including equality.",
+        "29AF61": "For ordinary distances below 150 use offset sixteen.",
+        "29AF64": "Draw once.",
+        "29AF6B": "Add the low random nibble to the selected half.",
+        "29AF6F": "DB=$06 gives 3, 3 and 10 choices for attacks two, four and six at distance 150 or more. Below 150 the counts are 4, 5 and 7.",
+        "29AF72": "Store the attack for the next dispatch.",
+        "29AF74": "Reset the attack substate."
+      }
+    },
+    {
+      "at": "29AF77",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Narrow volley has three byte offsets.",
+      "notes": {
+        "29AF79": "Dispatch through the three words starting at $AF7C."
+      }
+    },
+    {
+      "at": "29AF82",
+      "count": 13,
+      "m": 8,
+      "x": 8,
+      "role": "Narrow volley setup immediately checks the selected animation marker.",
+      "notes": {
+        "29AF84": "Enter substate two.",
+        "29AF88": "Install animation one.",
+        "29AF8E": "Without bit seven of +$0F, advance only.",
+        "29AF92": "Set substate four before firing.",
+        "29AF96": "Restore animation zero.",
+        "29AF9C": "Prepare the sixty-update interval.",
+        "29AF9E": "Request the first projectile with X16 on return."
+      }
+    },
+    {
+      "at": "29AFA2",
+      "count": 25,
+      "m": 8,
+      "x": 16,
+      "role": "First narrow shot. The common animation tail also accepts a no-marker path with byte indices.",
+      "notes": {
+        "29AFA2": "Failure skips all slot writes and leaves the delay running.",
+        "29AFA4": "Activate the allocated projectile.",
+        "29AFA9": "ID $29 in the projectile pool.",
+        "29AFAC": "Subtype zero is the narrow body projectile.",
+        "29AFB1": "Copy facing flags.",
+        "29AFBB": "BIT on the word at +$10 reads bit six of +$11 into V. Keep -22 for left and negate for right.",
+        "29AFC4": "Store integer X at that offset.",
+        "29AFCD": "Y is twelve pixels above the body.",
+        "29AFD1": "Store the owner address in projectile +$38.",
+        "29AFD6": "Advance animation on the firing update or while waiting for the marker."
+      }
+    },
+    {
+      "at": "29AFDB",
+      "count": 9,
+      "m": 8,
+      "x": 8,
+      "role": "Second narrow shot returns to wait before the allocation attempt.",
+      "notes": {
+        "29AFDD": "A surviving delay advances the animation only.",
+        "29AFDF": "Clear attack and substate.",
+        "29AFE5": "Reinstall animation zero.",
+        "29AFEB": "Reset wait to thirty.",
+        "29AFED": "The shot is not retried on pool failure."
+      }
+    },
+    {
+      "at": "29AFF1",
+      "count": 25,
+      "m": 8,
+      "x": 16,
+      "role": "Second narrow shot at ten pixels horizontal separation.",
+      "notes": {
+        "29AFF1": "Failure goes to the shared animation tail.",
+        "29AFF8": "Store projectile ID $29.",
+        "29AFFB": "Subtype zero.",
+        "29B000": "Copy flags.",
+        "29B00A": "Keep -10 for left or negate for right.",
+        "29B013": "Write integer X.",
+        "29B01C": "Store Y minus twelve.",
+        "29B020": "Link this shot to the body.",
+        "29B025": "Advance animation. The delay branch can also reach this tail with X8."
+      }
+    },
+    {
+      "at": "29B02A",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Wide volley has five substates.",
+      "notes": {
+        "29B02C": "The five word targets start at $B02F."
+      }
+    },
+    {
+      "at": "29B039",
+      "count": 12,
+      "m": 8,
+      "x": 8,
+      "role": "The first marker changes from animation one to five.",
+      "notes": {
+        "29B03B": "Select substate two.",
+        "29B03F": "Start animation one.",
+        "29B045": "Wait for a terminal marker.",
+        "29B049": "Select substate four.",
+        "29B04D": "Begin animation five.",
+        "29B051": "Advance on both paths."
+      }
+    },
+    {
+      "at": "29B056",
+      "count": 9,
+      "m": 8,
+      "x": 8,
+      "role": "Second marker starts the wide volley.",
+      "notes": {
+        "29B058": "A missing marker skips allocation.",
+        "29B05C": "Select substate six.",
+        "29B060": "Begin animation six.",
+        "29B066": "Set the sixty-update interval before allocation.",
+        "29B068": "Reserve a projectile slot."
+      }
+    },
+    {
+      "at": "29B06C",
+      "count": 26,
+      "m": 8,
+      "x": 16,
+      "role": "First wide shot.",
+      "notes": {
+        "29B06C": "Skip the writes when no slot is available.",
+        "29B073": "Install ID $29.",
+        "29B078": "Subtype two selects the wide projectile.",
+        "29B07D": "Copy flags.",
+        "29B087": "Use -22 for left, +22 for right.",
+        "29B090": "Store X.",
+        "29B099": "Store Y minus twelve.",
+        "29B09D": "Store the body direct page at projectile +$38.",
+        "29B0A2": "Advance animation. The no-marker path may have X8."
+      }
+    },
+    {
+      "at": "29B0A7",
+      "count": 7,
+      "m": 8,
+      "x": 8,
+      "role": "Second wide shot follows the sixty-update delay.",
+      "notes": {
+        "29B0A9": "A surviving count skips allocation.",
+        "29B0AD": "Enter substate eight.",
+        "29B0B1": "Set a further thirty-update recovery.",
+        "29B0B3": "Attempt the second wide projectile."
+      }
+    },
+    {
+      "at": "29B0B7",
+      "count": 26,
+      "m": 8,
+      "x": 16,
+      "role": "Second wide shot.",
+      "notes": {
+        "29B0B7": "Allocation failure leaves substate eight active.",
+        "29B0BE": "Write ID $29.",
+        "29B0C3": "Set subtype two.",
+        "29B0C8": "Copy flags.",
+        "29B0D2": "Keep -10 for left or negate for right.",
+        "29B0DB": "Store X.",
+        "29B0E4": "Store Y minus twelve.",
+        "29B0E8": "Write the body link.",
+        "29B0ED": "Advance animation six. The nonexpired delay path can arrive with X8."
+      }
+    },
+    {
+      "at": "29B0F2",
+      "count": 8,
+      "m": 8,
+      "x": 8,
+      "role": "Wide recovery does not select animation zero.",
+      "notes": {
+        "29B0F4": "Until expiration only advance the current animation.",
+        "29B0F6": "Clear attack and substate.",
+        "29B0FC": "Reload thirty for the separate wait phase.",
+        "29B0FE": "Keep advancing animation six on the transition."
+      }
+    },
+    {
+      "at": "29B103",
+      "count": 7,
+      "m": 8,
+      "x": 8,
+      "role": "A head attack waits for a response, not a countdown.",
+      "notes": {
+        "29B105": "If +$35 is zero, return indefinitely until a child completes or loss is recorded.",
+        "29B107": "On loss clear attack and substate.",
+        "29B10D": "Restart the thirty-update wait."
+      }
+    },
+    {
+      "at": "29B110",
+      "count": 25,
+      "m": 8,
+      "x": 8,
+      "role": "Body destruction. The fragment helper saves and restores status for each request.",
+      "notes": {
+        "29B110": "Attempt the explosion before the fragment requests.",
+        "29B116": "Two requests each for selectors $18, $19, $1A, $1B and $1C follow.",
+        "29B143": "Submit the tenth request independently of previous success.",
+        "29B148": "Use drop row four after the fragment allocation attempts.",
+        "29B14C": "$00:DB5C clears the local slot without releasing the source placement."
+      }
+    },
+    {
+      "at": "29B151",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Head phases.",
+      "notes": {
+        "29B153": "The head has its own three-word phase table."
+      }
+    },
+    {
+      "at": "29B15C",
+      "count": 27,
+      "m": 8,
+      "x": 8,
+      "role": "Head setup falls through to its normal update.",
+      "notes": {
+        "29B15E": "Preserve the inherited flags in +$33 across the default initializer.",
+        "29B160": "Set phase two and initialize common fields.",
+        "29B166": "Restore the parent-facing flags.",
+        "29B16A": "Cache mask $0E.",
+        "29B16E": "Set 24 HP.",
+        "29B172": "Set contact damage two.",
+        "29B176": "Choose damage row two.",
+        "29B17A": "Set the presentation selector.",
+        "29B183": "Set the head receiver offset $DA6E.",
+        "29B189": "Begin animation eleven.",
+        "29B18D": "Clear the local attack substate.",
+        "29B191": "Restore cached flag bits.",
+        "29B195": "Run head attack logic before validating the owner slot."
+      }
+    },
+    {
+      "at": "29B198",
+      "count": 26,
+      "m": 8,
+      "x": 8,
+      "role": "After the head step, distinguish an inactive owner from a replaced or defeated owner.",
+      "notes": {
+        "29B19A": "Read the entire raw owner address.",
+        "29B19F": "Inactive slot takes immediate local release, bypassing head destruction.",
+        "29B1A6": "An active slot with an ID other than $5B selects phase four.",
+        "29B1AD": "For ID $5B, nonzero masked HP keeps the head active. The owner subtype is not checked here.",
+        "29B1B1": "Request destruction for a wrong ID or exhausted owner.",
+        "29B1B3": "Restore byte indices.",
+        "29B1B5": "Contact processing still follows the pending destruction request.",
+        "29B1B9": "Check incoming weapon damage.",
+        "29B1BD": "Zero skips the response.",
+        "29B1C1": "Clear mask $0E.",
+        "29B1C7": "Surviving HP skips the local death request.",
+        "29B1CB": "Select phase four for a defeated head.",
+        "29B1CD": "Clear local attack.",
+        "29B1CF": "Use the presentation check without the body broad window."
+      }
+    },
+    {
+      "at": "29B1D4",
+      "count": 2,
+      "m": 8,
+      "x": 16,
+      "role": "The inactive-parent path keeps X16.",
+      "notes": {
+        "29B1D4": "Clear the head slot through $00:DB5C without notifying the old owner or emitting fragments."
+      }
+    },
+    {
+      "at": "29B1DD",
+      "count": 11,
+      "m": 8,
+      "x": 8,
+      "role": "Idle head follows the body attack field.",
+      "notes": {
+        "29B1DF": "Load the owner slot address.",
+        "29B1E1": "Read its attack before the later owner-validity check.",
+        "29B1E8": "Only attack six starts the head protocol.",
+        "29B1EC": "Select head attack two.",
+        "29B1EE": "Reset head substate.",
+        "29B1F0": "Advance the current animation on this handoff."
+      }
+    },
+    {
+      "at": "29B1F5",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Five firing substates.",
+      "notes": {
+        "29B1F7": "Raw offsets zero through eight in steps of two select the table at $B1FA."
+      }
+    },
+    {
+      "at": "29B204",
+      "count": 23,
+      "m": 8,
+      "x": 8,
+      "role": "The first marker classifies the target by horizontal distance.",
+      "notes": {
+        "29B206": "Enter substate two.",
+        "29B20A": "Begin animation thirteen and immediately inspect the marker.",
+        "29B210": "Without a marker, advance the current animation.",
+        "29B214": "Stash substate four before the distance split.",
+        "29B21B": "Compute head X minus player X.",
+        "29B21E": "Form the absolute distance.",
+        "29B229": "A nonnegative result of subtracting 64 selects the long branch. Equality belongs to that branch.",
+        "29B22D": "Below 64 pixels use substate four.",
+        "29B231": "Select animation fourteen.",
+        "29B235": "Join the common advance."
+      }
+    },
+    {
+      "at": "29B237",
+      "count": 6,
+      "m": 8,
+      "x": 8,
+      "role": "Long branch and common animation tail.",
+      "notes": {
+        "29B239": "Select substate six.",
+        "29B23D": "Begin animation fifteen.",
+        "29B241": "Advance after either selection or a missing marker."
+      }
+    },
+    {
+      "at": "29B246",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Short head shot allocation.",
+      "notes": {
+        "29B248": "A missing terminal marker only advances animation.",
+        "29B24A": "Request a projectile. Return with X16 on success or failure."
+      }
+    },
+    {
+      "at": "29B24E",
+      "count": 33,
+      "m": 8,
+      "x": 16,
+      "role": "Short head shot uses a fixed horizontal speed and no initial vertical velocity.",
+      "notes": {
+        "29B24E": "On failure skip directly to the completion substate.",
+        "29B255": "Store projectile ID $29.",
+        "29B25A": "Subtype four selects the common head projectile handler.",
+        "29B25F": "Copy flags.",
+        "29B267": "Word Y holds +7 for left facing.",
+        "29B26C": "Left retains VX=-1024 and offset +7. Right selects VX=1024 and offset -7.",
+        "29B274": "Write signed VX in subpixels.",
+        "29B277": "Clear VY.",
+        "29B27E": "Write launch X.",
+        "29B287": "Launch Y is 44 pixels above the head origin.",
+        "29B28C": "Narrow the indices on both allocation outcomes.",
+        "29B290": "Always select completion substate eight after the attempt.",
+        "29B294": "Select animation eleven.",
+        "29B298": "Advance animation."
+      }
+    },
+    {
+      "at": "29B29D",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Long head shot allocation.",
+      "notes": {
+        "29B29F": "Without a marker only advance animation.",
+        "29B2A1": "Return a projectile address in word X if successful."
+      }
+    },
+    {
+      "at": "29B2A5",
+      "count": 46,
+      "m": 8,
+      "x": 16,
+      "role": "Long head shot shares subtype four but supplies a calculated velocity.",
+      "notes": {
+        "29B2A5": "Failure skips the setup, launch command and velocity calculation.",
+        "29B2AC": "Write ID $29.",
+        "29B2B1": "Store subtype four.",
+        "29B2B6": "Copy facing flags.",
+        "29B2BE": "Save target X and Y in scratch words zero and two.",
+        "29B2CC": "Left uses offset +10 and right uses -10.",
+        "29B2D5": "Write launch X to the projectile and scratch word four.",
+        "29B2E1": "Write launch Y minus 51 to the projectile and scratch word six.",
+        "29B2EA": "Supply $0580 as the launch parameter.",
+        "29B2EE": "Compute launch velocity. The helper restores the caller status, including M16/X16.",
+        "29B2F2": "Restore the allocated projectile address.",
+        "29B2F6": "Store calculated VX.",
+        "29B2FC": "Store calculated VY.",
+        "29B303": "Issue the CPU request only after successful setup.",
+        "29B307": "Narrow indices on either allocation outcome.",
+        "29B30B": "Select completion substate eight.",
+        "29B30F": "Select animation twelve.",
+        "29B313": "Advance animation."
+      }
+    },
+    {
+      "at": "29B318",
+      "count": 10,
+      "m": 8,
+      "x": 8,
+      "role": "The next head update acknowledges completion before the owner-validity test.",
+      "notes": {
+        "29B31A": "Fetch the body slot pointer.",
+        "29B31E": "Set body wait to thirty.",
+        "29B321": "Clear owner attack.",
+        "29B324": "Clear owner substate without a fresh ID check.",
+        "29B329": "Reset head attack and substate.",
+        "29B32D": "Return without advancing animation."
+      }
+    },
+    {
+      "at": "29B32E",
+      "count": 18,
+      "m": 8,
+      "x": 8,
+      "role": "Head destruction sends a loss notice then independently attempts five fragments.",
+      "notes": {
+        "29B330": "Fetch the raw owner slot address.",
+        "29B332": "Increment one byte at owner +$35. This phase has no repeated identity test.",
+        "29B335": "Return to byte indices.",
+        "29B339": "Submit a system command.",
+        "29B33F": "Four calls use selector $16.",
+        "29B353": "The last call uses $17.",
+        "29B356": "Clear the local slot without clearing an event status."
+      }
+    },
+    {
+      "at": "29B35B",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Body fragment request.",
+      "notes": {
+        "29B35B": "Preserve caller status.",
+        "29B35E": "Request one of forty 32-byte slots starting at $1818. The allocator preserves Y and returns M8/X16."
+      }
+    },
+    {
+      "at": "29B362",
+      "count": 16,
+      "m": 8,
+      "x": 16,
+      "role": "Initialize one body fragment.",
+      "notes": {
+        "29B362": "A full pool skips this single request.",
+        "29B369": "Write ID $37 in the small-object pool.",
+        "29B36E": "Copy flags.",
+        "29B372": "Set bit seven on the selector from Y.",
+        "29B374": "Store the fragment subtype.",
+        "29B379": "Clear the placement pointer.",
+        "29B37E": "Store integer body X.",
+        "29B383": "Store integer body Y.",
+        "29B386": "Restore the saved status. A failed allocation reaches PLP with byte A."
+      }
+    },
+    {
+      "at": "29B387",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Return to the next body request.",
+      "notes": {
+        "29B387": "The caller originally saved byte widths."
+      }
+    },
+    {
+      "at": "29B388",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Head fragment request.",
+      "notes": {
+        "29B388": "Save the caller status.",
+        "29B38B": "Use the same small-object pool as body fragments."
+      }
+    },
+    {
+      "at": "29B38F",
+      "count": 23,
+      "m": 8,
+      "x": 16,
+      "role": "Head fragments use a displaced origin.",
+      "notes": {
+        "29B38F": "A failed attempt skips only this fragment.",
+        "29B396": "Set small-object ID $37.",
+        "29B39B": "Copy flags.",
+        "29B3A1": "Store the supplied selector with bit seven set.",
+        "29B3A6": "Clear the placement pointer.",
+        "29B3AE": "Facing left adds sixteen pixels, facing right subtracts sixteen.",
+        "29B3B6": "Store the displaced X.",
+        "29B3BF": "Store Y minus 29.",
+        "29B3C2": "Restore the saved byte widths."
+      }
+    },
+    {
+      "at": "29B3C3",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Return to the head destruction loop.",
+      "notes": {
+        "29B3C3": "Return after either successful allocation or exhaustion."
+      }
+    },
+    {
+      "at": "08DFF5",
+      "count": 15,
+      "m": 8,
+      "x": 8,
+      "role": "Resolve the body-specific drop row.",
+      "notes": {
+        "08DFF5": "Multiply row four by eight and start the cursor at 31.",
+        "08DFFA": "Draw once.",
+        "08E000": "DB=$06 gives weights 128, 88 and 40 at $B0B6 through $B0B8.",
+        "08E003": "Advance while subtraction has no borrow.",
+        "08E006": "Keep the within-row index.",
+        "08E00A": "Select the word at $E00D plus twice the bucket index."
+      }
+    },
+    {
+      "at": "08E035",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Drop roll 0 through 127.",
+      "notes": {
+        "08E035": "Return with no item allocation."
+      }
+    },
+    {
+      "at": "08E02A",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Drop roll 128 through 215.",
+      "notes": {
+        "08E02A": "Select subtype two.",
+        "08E02C": "Jump to the item allocator."
+      }
+    },
+    {
+      "at": "08E026",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Drop roll 216 through 255.",
+      "notes": {
+        "08E026": "Select subtype zero.",
+        "08E028": "Join the same allocation path."
+      }
+    },
+    {
+      "at": "08E036",
+      "count": 17,
+      "m": 8,
+      "x": 8,
+      "role": "Both nonempty buckets attempt an item in the separate pool.",
+      "notes": {
+        "08E038": "Keep the subtype in scratch.",
+        "08E03B": "Request a slot with word X and byte A on return.",
+        "08E03F": "Failure ends without a retry.",
+        "08E046": "Set item ID two.",
+        "08E04C": "Write the selected subtype.",
+        "08E053": "Copy body integer X.",
+        "08E058": "Copy body integer Y.",
+        "08E05D": "Return byte indices on either path."
+      }
+    }
+  ],
+  "fields": [
+    {
+      "base": "Type 3 direct page",
+      "offset": "+$0A",
+      "size": 1,
+      "meaning": "ID $5B is shared by the placed body and the spawned head.",
+      "refs": [
+        "80D221",
+        "29AED7",
+        "29B1A1"
+      ]
+    },
+    {
+      "base": "Type 3 direct page",
+      "offset": "+$0B",
+      "size": 1,
+      "meaning": "Raw low nibble indexes the part table. Placed values zero and $40 are bodies. The internally assigned value two is a head.",
+      "refs": [
+        "29AE7B",
+        "29AE97",
+        "29AEDC"
+      ]
+    },
+    {
+      "base": "Type 3 direct page",
+      "offset": "+$01",
+      "size": 1,
+      "meaning": "Part-specific phase offset. Zero initializes, two updates and four destroys.",
+      "refs": [
+        "29AE88",
+        "29AF15",
+        "29B151",
+        "29B1B1",
+        "29B1CB"
+      ]
+    },
+    {
+      "base": "Type 3 direct page",
+      "offset": "+$02",
+      "size": 1,
+      "meaning": "Body attack offsets zero, two, four and six select wait, narrow, wide or head request. Head attack offsets zero and two select idle or firing.",
+      "refs": [
+        "29AEFA",
+        "29AF72",
+        "29B193",
+        "29B1E1",
+        "29B1EC",
+        "29B321"
+      ]
+    },
+    {
+      "base": "Type 3 direct page",
+      "offset": "+$03",
+      "size": 1,
+      "meaning": "Even substate offset for each current attack. The head can clear the owner substate at completion.",
+      "refs": [
+        "29AECA",
+        "29AF77",
+        "29B02A",
+        "29B1F5",
+        "29B324"
+      ]
+    },
+    {
+      "base": "Type 3 direct page",
+      "offset": "+$0F",
+      "size": 1,
+      "meaning": "Bit seven marks the terminal animation entry tested before advancing.",
+      "refs": [
+        "29AF8C",
+        "29B043",
+        "29B056",
+        "29B20E",
+        "29B246",
+        "29B29D"
+      ]
+    },
+    {
+      "base": "Type 3 direct page",
+      "offset": "+$11",
+      "size": 1,
+      "meaning": "Bit six denotes right facing. Word BIT at +$10 sees this as bit 14. Bits one to three are cached and reapplied.",
+      "refs": [
+        "29AE9D",
+        "29AEE1",
+        "29AEF8",
+        "29AFB9",
+        "29B166",
+        "29B191",
+        "29B26A"
+      ]
+    },
+    {
+      "base": "Type 3 direct page",
+      "offset": "+$20",
+      "size": 2,
+      "meaning": "Offset in inherited bank $06. Body $DA6A has signed center (-1,-5) and radii (20,13). Head $DA6E has center (15,-27) and radii (3,16).",
+      "refs": [
+        "29AEBC",
+        "29B183"
+      ]
+    },
+    {
+      "base": "Type 3 direct page",
+      "offset": "+$26",
+      "size": 1,
+      "meaning": "Contact damage is four for the body and two for the head.",
+      "refs": [
+        "29AEA9",
+        "29B172"
+      ]
+    },
+    {
+      "base": "Type 3 direct page",
+      "offset": "+$27",
+      "size": 1,
+      "meaning": "Low seven bits encode remaining HP. Body starts with 48, head with 24.",
+      "refs": [
+        "29AEA5",
+        "29AF0D",
+        "29B16E",
+        "29B1A8",
+        "29B1C3"
+      ]
+    },
+    {
+      "base": "Type 3 direct page",
+      "offset": "+$28",
+      "size": 1,
+      "meaning": "Body and head independently select damage rows three and two.",
+      "refs": [
+        "29AEAD",
+        "29B176"
+      ]
+    },
+    {
+      "base": "Type 3 direct page",
+      "offset": "+$34",
+      "size": 1,
+      "meaning": "Mask $0E from the original flags. Copied back with TSB before the local attack step.",
+      "refs": [
+        "29AEA1",
+        "29AEF6",
+        "29B16A",
+        "29B18F"
+      ]
+    },
+    {
+      "base": "Body direct page",
+      "offset": "+$33",
+      "size": 1,
+      "meaning": "Countdown in admitted updates. Thirty for decisions or recovery, sixty between shots. The head writes thirty at completion.",
+      "refs": [
+        "29AEC8",
+        "29AF31",
+        "29AF9C",
+        "29B066",
+        "29B0B1",
+        "29B31E"
+      ]
+    },
+    {
+      "base": "Body direct page",
+      "offset": "+$35",
+      "size": 1,
+      "meaning": "Head-loss marker. Zero on creation, including failed child allocation. Head destruction increments the byte.",
+      "refs": [
+        "29AEB5",
+        "29AF3F",
+        "29B103",
+        "29B332"
+      ]
+    },
+    {
+      "base": "Head direct page",
+      "offset": "+$35",
+      "size": 2,
+      "meaning": "Owner slot offset captured from the body direct page. Used for command reads, validation, completion and loss notification.",
+      "refs": [
+        "29AEF1",
+        "29B19A",
+        "29B1DF",
+        "29B31A",
+        "29B330"
+      ]
+    },
+    {
+      "base": "Data bank $06",
+      "offset": "$DA72 + index",
+      "size": 1,
+      "meaning": "Thirty-two attack bytes. Index is a random low nibble plus sixteen below 150 pixels. Values are dispatch offsets two, four and six.",
+      "refs": [
+        "29AF58",
+        "29AF61",
+        "29AF6F"
+      ]
+    },
+    {
+      "base": "Projectile slot at X",
+      "offset": "+$0B",
+      "size": 1,
+      "meaning": "Projectile ID $29 uses subtype zero for narrow, two for wide and four for both head trajectories.",
+      "refs": [
+        "29AFAC",
+        "29AFFB",
+        "29B078",
+        "29B0C3",
+        "29B25A",
+        "29B2B1"
+      ]
+    },
+    {
+      "base": "Projectile slot at X",
+      "offset": "+$38",
+      "size": 2,
+      "meaning": "The four body firing sites store the body direct page here. The two head firing sites set explicit velocity instead.",
+      "refs": [
+        "29AFD1",
+        "29B020",
+        "29B09D",
+        "29B0E8"
+      ]
+    },
+    {
+      "base": "Projectile slot at X",
+      "offset": "+$1A",
+      "size": 4,
+      "meaning": "Signed 8.8 X and upward Y words for head projectiles. Short shots start at four pixels per step horizontally and zero vertically. Long shots use the solver outputs.",
+      "refs": [
+        "29B274",
+        "29B277",
+        "29B2F6",
+        "29B2FC"
+      ]
+    },
+    {
+      "base": "Data bank $06",
+      "offset": "$B0B6",
+      "size": 3,
+      "meaning": "First three weights of drop row four sum to 256. No subsequent bucket is reachable for this row.",
+      "refs": [
+        "08E000",
+        "08E003"
+      ]
+    }
+  ],
+  "pointers": [
+    {
+      "at": "80FC44",
+      "width": 2,
+      "bank": "80",
+      "target": "80FE21",
+      "use": "80D225",
+      "meaning": "Program-bank word at $FB8E plus $B6 selects the body and head veneer."
+    },
+    {
+      "at": "80FE22",
+      "width": 3,
+      "bank": "29",
+      "target": "29AE7B",
+      "use": "80FE21",
+      "meaning": "Long call from the ID $5B bridge."
+    },
+    {
+      "at": "29AE84",
+      "width": 2,
+      "bank": "29",
+      "target": "29AE88",
+      "use": "29AE80",
+      "meaning": "Part selector byte offset $00 in the bank-$29 word table at $AE84."
+    },
+    {
+      "at": "29AE86",
+      "width": 2,
+      "bank": "29",
+      "target": "29B151",
+      "use": "29AE80",
+      "meaning": "Part selector byte offset $02 in the bank-$29 word table at $AE84."
+    },
+    {
+      "at": "29AE8D",
+      "width": 2,
+      "bank": "29",
+      "target": "29AE93",
+      "use": "29AE8A",
+      "meaning": "Body phase byte offset $00 in the bank-$29 word table at $AE8D."
+    },
+    {
+      "at": "29AE8F",
+      "width": 2,
+      "bank": "29",
+      "target": "29AEF6",
+      "use": "29AE8A",
+      "meaning": "Body phase byte offset $02 in the bank-$29 word table at $AE8D."
+    },
+    {
+      "at": "29AE91",
+      "width": 2,
+      "bank": "29",
+      "target": "29B110",
+      "use": "29AE8A",
+      "meaning": "Body phase byte offset $04 in the bank-$29 word table at $AE8D."
+    },
+    {
+      "at": "29AF29",
+      "width": 2,
+      "bank": "29",
+      "target": "29AF31",
+      "use": "29AEFC",
+      "meaning": "Body attack byte offset $00 in the bank-$29 word table at $AF29."
+    },
+    {
+      "at": "29AF2B",
+      "width": 2,
+      "bank": "29",
+      "target": "29AF77",
+      "use": "29AEFC",
+      "meaning": "Body attack byte offset $02 in the bank-$29 word table at $AF29."
+    },
+    {
+      "at": "29AF2D",
+      "width": 2,
+      "bank": "29",
+      "target": "29B02A",
+      "use": "29AEFC",
+      "meaning": "Body attack byte offset $04 in the bank-$29 word table at $AF29."
+    },
+    {
+      "at": "29AF2F",
+      "width": 2,
+      "bank": "29",
+      "target": "29B103",
+      "use": "29AEFC",
+      "meaning": "Body attack byte offset $06 in the bank-$29 word table at $AF29."
+    },
+    {
+      "at": "29AF7C",
+      "width": 2,
+      "bank": "29",
+      "target": "29AF82",
+      "use": "29AF79",
+      "meaning": "Narrow volley byte offset $00 in the bank-$29 word table at $AF7C."
+    },
+    {
+      "at": "29AF7E",
+      "width": 2,
+      "bank": "29",
+      "target": "29AF8C",
+      "use": "29AF79",
+      "meaning": "Narrow volley byte offset $02 in the bank-$29 word table at $AF7C."
+    },
+    {
+      "at": "29AF80",
+      "width": 2,
+      "bank": "29",
+      "target": "29AFDB",
+      "use": "29AF79",
+      "meaning": "Narrow volley byte offset $04 in the bank-$29 word table at $AF7C."
+    },
+    {
+      "at": "29B02F",
+      "width": 2,
+      "bank": "29",
+      "target": "29B039",
+      "use": "29B02C",
+      "meaning": "Wide volley byte offset $00 in the bank-$29 word table at $B02F."
+    },
+    {
+      "at": "29B031",
+      "width": 2,
+      "bank": "29",
+      "target": "29B043",
+      "use": "29B02C",
+      "meaning": "Wide volley byte offset $02 in the bank-$29 word table at $B02F."
+    },
+    {
+      "at": "29B033",
+      "width": 2,
+      "bank": "29",
+      "target": "29B056",
+      "use": "29B02C",
+      "meaning": "Wide volley byte offset $04 in the bank-$29 word table at $B02F."
+    },
+    {
+      "at": "29B035",
+      "width": 2,
+      "bank": "29",
+      "target": "29B0A7",
+      "use": "29B02C",
+      "meaning": "Wide volley byte offset $06 in the bank-$29 word table at $B02F."
+    },
+    {
+      "at": "29B037",
+      "width": 2,
+      "bank": "29",
+      "target": "29B0F2",
+      "use": "29B02C",
+      "meaning": "Wide volley byte offset $08 in the bank-$29 word table at $B02F."
+    },
+    {
+      "at": "29B156",
+      "width": 2,
+      "bank": "29",
+      "target": "29B15C",
+      "use": "29B153",
+      "meaning": "Head phase byte offset $00 in the bank-$29 word table at $B156."
+    },
+    {
+      "at": "29B158",
+      "width": 2,
+      "bank": "29",
+      "target": "29B18F",
+      "use": "29B153",
+      "meaning": "Head phase byte offset $02 in the bank-$29 word table at $B156."
+    },
+    {
+      "at": "29B15A",
+      "width": 2,
+      "bank": "29",
+      "target": "29B32E",
+      "use": "29B153",
+      "meaning": "Head phase byte offset $04 in the bank-$29 word table at $B156."
+    },
+    {
+      "at": "29B1D9",
+      "width": 2,
+      "bank": "29",
+      "target": "29B1DD",
+      "use": "29B195",
+      "meaning": "Head attack byte offset $00 in the bank-$29 word table at $B1D9."
+    },
+    {
+      "at": "29B1DB",
+      "width": 2,
+      "bank": "29",
+      "target": "29B1F5",
+      "use": "29B195",
+      "meaning": "Head attack byte offset $02 in the bank-$29 word table at $B1D9."
+    },
+    {
+      "at": "29B1FA",
+      "width": 2,
+      "bank": "29",
+      "target": "29B204",
+      "use": "29B1F7",
+      "meaning": "Head firing byte offset $00 in the bank-$29 word table at $B1FA."
+    },
+    {
+      "at": "29B1FC",
+      "width": 2,
+      "bank": "29",
+      "target": "29B20E",
+      "use": "29B1F7",
+      "meaning": "Head firing byte offset $02 in the bank-$29 word table at $B1FA."
+    },
+    {
+      "at": "29B1FE",
+      "width": 2,
+      "bank": "29",
+      "target": "29B246",
+      "use": "29B1F7",
+      "meaning": "Head firing byte offset $04 in the bank-$29 word table at $B1FA."
+    },
+    {
+      "at": "29B200",
+      "width": 2,
+      "bank": "29",
+      "target": "29B29D",
+      "use": "29B1F7",
+      "meaning": "Head firing byte offset $06 in the bank-$29 word table at $B1FA."
+    },
+    {
+      "at": "29B202",
+      "width": 2,
+      "bank": "29",
+      "target": "29B318",
+      "use": "29B1F7",
+      "meaning": "Head firing byte offset $08 in the bank-$29 word table at $B1FA."
+    },
+    {
+      "at": "29AECD",
+      "width": 3,
+      "bank": "00",
+      "target": "00DAE5",
+      "use": "29AECC",
+      "meaning": "Single head allocation attempt."
+    },
+    {
+      "at": "29AF3A",
+      "width": 3,
+      "bank": "08",
+      "target": "08F625",
+      "use": "29AF39",
+      "meaning": "Facing gate."
+    },
+    {
+      "at": "29AF65",
+      "width": 3,
+      "bank": "08",
+      "target": "08CB42",
+      "use": "29AF64",
+      "meaning": "Random attack choice."
+    },
+    {
+      "at": "29AF1A",
+      "width": 3,
+      "bank": "00",
+      "target": "00D813",
+      "use": "29AF19",
+      "meaning": "Broad camera test after damage."
+    },
+    {
+      "at": "29AF25",
+      "width": 3,
+      "bank": "00",
+      "target": "00DB4B",
+      "use": "29AF24",
+      "meaning": "Placement-aware release."
+    },
+    {
+      "at": "29AF9F",
+      "width": 3,
+      "bank": "00",
+      "target": "00DB1C",
+      "use": "29AF9E",
+      "meaning": "First narrow attempt."
+    },
+    {
+      "at": "29AFEE",
+      "width": 3,
+      "bank": "00",
+      "target": "00DB1C",
+      "use": "29AFED",
+      "meaning": "Second narrow attempt."
+    },
+    {
+      "at": "29B069",
+      "width": 3,
+      "bank": "00",
+      "target": "00DB1C",
+      "use": "29B068",
+      "meaning": "First wide attempt."
+    },
+    {
+      "at": "29B0B4",
+      "width": 3,
+      "bank": "00",
+      "target": "00DB1C",
+      "use": "29B0B3",
+      "meaning": "Second wide attempt."
+    },
+    {
+      "at": "29B24B",
+      "width": 3,
+      "bank": "00",
+      "target": "00DB1C",
+      "use": "29B24A",
+      "meaning": "Short head attempt."
+    },
+    {
+      "at": "29B2A2",
+      "width": 3,
+      "bank": "00",
+      "target": "00DB1C",
+      "use": "29B2A1",
+      "meaning": "Long head attempt."
+    },
+    {
+      "at": "29B2EF",
+      "width": 3,
+      "bank": "04",
+      "target": "0481C1",
+      "use": "29B2EE",
+      "meaning": "Head launch velocity calculation."
+    },
+    {
+      "at": "29B111",
+      "width": 3,
+      "bank": "08",
+      "target": "08E0F0",
+      "use": "29B110",
+      "meaning": "Explosion attempt before debris."
+    },
+    {
+      "at": "29B149",
+      "width": 3,
+      "bank": "08",
+      "target": "08DFF5",
+      "use": "29B148",
+      "meaning": "Body drop row four."
+    },
+    {
+      "at": "29B14D",
+      "width": 3,
+      "bank": "00",
+      "target": "00DB5C",
+      "use": "29B14C",
+      "meaning": "Body destruction without placement release."
+    },
+    {
+      "at": "29B1D5",
+      "width": 3,
+      "bank": "00",
+      "target": "00DB5C",
+      "use": "29B1D4",
+      "meaning": "Inactive-owner retirement."
+    },
+    {
+      "at": "29B357",
+      "width": 3,
+      "bank": "00",
+      "target": "00DB5C",
+      "use": "29B356",
+      "meaning": "Head destruction retirement."
+    },
+    {
+      "at": "29B35F",
+      "width": 3,
+      "bank": "00",
+      "target": "00DA97",
+      "use": "29B35E",
+      "meaning": "Body fragment allocation."
+    },
+    {
+      "at": "29B38C",
+      "width": 3,
+      "bank": "00",
+      "target": "00DA97",
+      "use": "29B38B",
+      "meaning": "Head fragment allocation."
+    },
+    {
+      "at": "29B117",
+      "width": 2,
+      "bank": "29",
+      "target": "29B35B",
+      "use": "29B116",
+      "meaning": "First of ten body fragment calls."
+    },
+    {
+      "at": "29B340",
+      "width": 2,
+      "bank": "29",
+      "target": "29B388",
+      "use": "29B33F",
+      "meaning": "First of five head fragment calls."
+    },
+    {
+      "at": "08E00D",
+      "width": 2,
+      "bank": "08",
+      "target": "08E035",
+      "use": "08E00A",
+      "meaning": "Bucket zero returns without a drop."
+    },
+    {
+      "at": "08E00F",
+      "width": 2,
+      "bank": "08",
+      "target": "08E02A",
+      "use": "08E00A",
+      "meaning": "Bucket one selects item subtype two."
+    },
+    {
+      "at": "08E011",
+      "width": 2,
+      "bank": "08",
+      "target": "08E026",
+      "use": "08E00A",
+      "meaning": "Bucket two selects item subtype zero."
+    }
+  ],
+  "gaps": [
+    "MMXCoreLoader exports enemy_aclanda for X2 $5B when the low nibble is zero. LevelEntityLoader requests the X2 factory. Module.cs guards that registration with EnableAclanda. The eight package entries establish placement, not execution in every host. The supplied body trace and controlled head cases do not establish full-pool or stale-owner behavior. No new emulator or managed tests were run.",
+    "Aclanda.OnSpawn tests HasFreeEnemySlot and does not call LoseHead on allocation failure. Like the ROM, AclandaBody.Step can then wait on attack six without a completion signal. The C# head checks its EntityReference for null, life and removal before stepping. The native head steps first, then reads the raw parent slot. An inactive slot retires the head directly, while an active slot with the wrong ID or no remaining HP selects head destruction. The native completion and destruction stores do not repeat the identity check. No live slot reuse was established.",
+    "The ROM processes body contact and damage before the broad camera test. Aclanda.OnThink checks proximity before its weapon loop. A last hit coinciding with an out-of-range scan therefore deserves separate coverage. Controller entry timing, attack animation flags, overlapping weapons and slot competition can affect observable results.",
+    "Native destruction attempts the explosion and fragment allocations before the drop draw. Aclanda.OnThink queues fragments, records OriginalDropKind and calls SpawnExplosion. X2ActorDispatcher allocates the queued debris later. The native drop routine can allocate an item. This actor method records the roll without directly allocating one. Later item consumers, full-pool ordering, full projectile lifetimes and rendered effects are outside this review."
+  ]
+}

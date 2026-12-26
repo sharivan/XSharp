@@ -1,0 +1,783 @@
+{
+  "id": "x1-pool-f3cf-24",
+  "game": "X1",
+  "title": "X1 type 1 ID $24 nine-member fragment burst",
+  "summary": "No type 1 ID $24 placements occur in the stage tuples. Emitter state 4 at $82:E664 tests +$2B and on a nonzero result requests two ID $22 records before up to nine ID $24 records. The latter descend from parameter 8 through 0, ending at the first full-pool result. The word at $80:F417 in the $80:F3CF table selects $80:F4FF and its long call to $82:F689. Byte A and indices follow SEP #$30 at $80:D361 or $80:D386. Initialization reads six contiguous nine-byte columns using DBR $86, matches the parent position plus signed offsets, then immediately integrates. For XSharp, distinguish the outer lifetime bounds from the smaller submission rectangle and preserve the descending order when capacity is scarce.",
+  "sources": [
+    "docs/parity/native-code/x1/x1-actor-amenhopper.md",
+    "docs/parity/native-code/x1/x1-actor-batton-bone.md",
+    "EnemyExtractor/Cpu65816.cs"
+  ],
+  "blocks": [
+    {
+      "at": "80D36B",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "Dispatch an active slot using a doubled byte ID.",
+      "notes": {
+        "80D36B": "Read the current direct-page ID.",
+        "80D36D": "Double it for a word index.",
+        "80D36F": "Index the $80:F3CF program-bank table."
+      }
+    },
+    {
+      "at": "80D392",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "Dispatch an active slot using a doubled byte ID.",
+      "notes": {
+        "80D392": "Read the current direct-page ID.",
+        "80D394": "Double it for a word index.",
+        "80D396": "Index the $80:F3CF program-bank table."
+      }
+    },
+    {
+      "at": "80F4FF",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Long-call bridge for local ID $24.",
+      "notes": {
+        "80F4FF": "Enter this controller with the slot as direct page.",
+        "80F503": "Return to the slot dispatcher."
+      }
+    },
+    {
+      "at": "82F689",
+      "count": 18,
+      "m": 8,
+      "x": 8,
+      "role": "Initialize one member of the burst.",
+      "notes": {
+        "82F689": "Nonzero skips setup and continues motion.",
+        "82F68D": "Mark the first pass and clear +$18.",
+        "82F693": "Selector $27.",
+        "82F695": "Use the parameter directly as an unsigned byte index.",
+        "82F697": "Load the initial sequence from DB:$DF16 plus X.",
+        "82F69E": "Reload the parameter after the sequence service.",
+        "82F6A3": "Vertical increment from the sixth column.",
+        "82F6A8": "Store the high byte of horizontal velocity, then zero its fraction.",
+        "82F6AF": "Repeat for vertical velocity."
+      }
+    },
+    {
+      "at": "82F6B3",
+      "count": 18,
+      "m": 8,
+      "x": 8,
+      "role": "Apply signed offsets to the initial integer coordinates.",
+      "notes": {
+        "82F6B3": "Only A becomes a word.",
+        "82F6B5": "Word fetch, masked to one byte. Adjacent entries are one byte apart.",
+        "82F6BE": "Skip extension for positive values and zero.",
+        "82F6C0": "Expand bit 7 into the high byte.",
+        "82F6C6": "Store displaced X.",
+        "82F6C8": "Load the corresponding vertical offset.",
+        "82F6D3": "Sign extend the vertical displacement.",
+        "82F6D9": "Store displaced Y without changing the subpixel byte.",
+        "82F6DB": "Restore byte A for the first motion update."
+      }
+    },
+    {
+      "at": "82F6DD",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "Move on the initialization call as well as later calls.",
+      "notes": {
+        "82F6DD": "Update velocity and position before checking camera bounds.",
+        "82F6E1": "Test the larger retention rectangle.",
+        "82F6E5": "Carry set means out of bounds. Retire immediately.",
+        "82F6E7": "Tail-call the tighter submission test while retained."
+      }
+    },
+    {
+      "at": "82F6EB",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Retire only this record.",
+      "notes": {
+        "82F6EB": "Tail to the three-word clear routine."
+      }
+    },
+    {
+      "at": "8281E8",
+      "count": 10,
+      "m": 8,
+      "x": 8,
+      "role": "Update vertical velocity before displacement.",
+      "notes": {
+        "8281E8": "Save flags for the common motion path.",
+        "8281EE": "Zero-extend +$1E to a word.",
+        "8281F1": "Subtract the old vertical velocity from the increment.",
+        "8281F3": "Negate in two steps. The result is old velocity minus increment modulo 65536.",
+        "8281F9": "Continue at the shared integration code."
+      }
+    },
+    {
+      "at": "82806E",
+      "count": 16,
+      "m": 8,
+      "x": 8,
+      "role": "Test retention in wrapping word coordinates.",
+      "notes": {
+        "828073": "Subtract camera X.",
+        "82807A": "Retain horizontal deltas from -64 to +319 inclusive.",
+        "82807D": "An unsigned value at or above $0180 exits with carry set.",
+        "828082": "Subtract camera Y.",
+        "828089": "Vertical deltas must be -64 through +287 inclusive.",
+        "82808C": "Restore byte A without modifying carry."
+      }
+    },
+    {
+      "at": "828398",
+      "count": 6,
+      "m": 8,
+      "x": 8,
+      "role": "Clear occupancy, local state and status.",
+      "notes": {
+        "828398": "Each STZ clears a word.",
+        "82839E": "Final word starts at +$0E."
+      }
+    },
+    {
+      "at": "82E6F3",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Start nine descending member indices.",
+      "notes": {
+        "82E6F3": "Byte Y starts at 8."
+      }
+    },
+    {
+      "at": "82E6F5",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Attempt the next small-slot allocation.",
+      "notes": {
+        "82E6F5": "Ensure byte A for both loop edges.",
+        "82E6F7": "The allocator returns with A byte and indices word sized."
+      }
+    },
+    {
+      "at": "82E6FB",
+      "count": 15,
+      "m": 8,
+      "x": 16,
+      "role": "Initialize a slot and continue until exhausted or after index zero.",
+      "notes": {
+        "82E6FB": "A failed allocation abandons the rest of the burst.",
+        "82E6FD": "Claim this free record.",
+        "82E702": "Type $24 selects the $80:F417 word.",
+        "82E705": "A receives the low byte of the descending index.",
+        "82E70B": "Inherit the parent attribute.",
+        "82E712": "Copy the parent integer X.",
+        "82E717": "Copy the parent integer Y.",
+        "82E71A": "Decrement word Y. Zero becomes $FFFF so the BPL ends the loop."
+      }
+    },
+    {
+      "at": "82E71D",
+      "count": 2,
+      "m": 16,
+      "x": 16,
+      "role": "Return to parent with byte registers.",
+      "notes": {
+        "82E71D": "SEP also handles the failure exit with A already a byte."
+      }
+    },
+    {
+      "at": "8282D3",
+      "count": 13,
+      "m": 8,
+      "x": 8,
+      "role": "Look for an empty two-byte header.",
+      "notes": {
+        "8282D3": "Enter word mode.",
+        "8282D8": "First zero word wins.",
+        "8282DF": "Each record spans $20 bytes.",
+        "8282E8": "Full pool returns A=1 with Z clear and X still a word."
+      }
+    },
+    {
+      "at": "82833B",
+      "count": 2,
+      "m": 16,
+      "x": 16,
+      "role": "Report success with a word-sized index.",
+      "notes": {
+        "82833B": "Set Z and restore byte A while leaving X at the free record."
+      }
+    },
+    {
+      "at": "82E5CF",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Emitter main-state table.",
+      "notes": {
+        "82E5CF": "Even byte offset supplied by the emitter state.",
+        "82E5D1": "State 4 selects the impact check."
+      }
+    },
+    {
+      "at": "82E664",
+      "count": 39,
+      "m": 8,
+      "x": 8,
+      "role": "Trace the emitter through the impact gate to the burst.",
+      "notes": {
+        "82E664": "Advance the emitter through the same motion service.",
+        "82E66F": "Use the sign of the subtraction against $FB00.",
+        "82E674": "Clamp the vertical word and clear +$1E/$1F.",
+        "82E67A": "Run two probes before checking +$2B.",
+        "82E684": "Zero bypasses all burst allocations.",
+        "82E68C": "Pass A=$30, X=3 and Y=1 to the shared service.",
+        "82E698": "Save emitter X minus $70.",
+        "82E6A1": "Save emitter Y minus $18.",
+        "82E6AE": "Call the shared routine with the adjusted origin.",
+        "82E6B4": "Send command $25.",
+        "82E6BA": "Attempt an ID $22 child with attribute zero first.",
+        "82E6BF": "Repeat with attribute $40 before the ID $24 burst.",
+        "82E6C2": "Attempt indices 8 through 0 from the remaining capacity.",
+        "82E6C5": "Retire the emitter even after allocation failure."
+      }
+    },
+    {
+      "at": "82E6C9",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "No impact this update.",
+      "notes": {
+        "82E6C9": "Continue the emitter without creating fragments."
+      }
+    },
+    {
+      "at": "82E6CD",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Try to allocate a preceding child.",
+      "notes": {
+        "82E6CD": "Normalize to byte A and word indices on return."
+      }
+    },
+    {
+      "at": "82E6D1",
+      "count": 15,
+      "m": 8,
+      "x": 16,
+      "role": "Give the two preceding requests priority over the nine members.",
+      "notes": {
+        "82E6D1": "Full pool skips all writes.",
+        "82E6D6": "Set the local ID to $22.",
+        "82E6DB": "Set its parameter to 3.",
+        "82E6E0": "Use Y as the attribute.",
+        "82E6F0": "Restore both classes to bytes."
+      }
+    },
+    {
+      "at": "82820B",
+      "count": 25,
+      "m": 16,
+      "x": 8,
+      "role": "Propagate carry for X and borrow for Y into the third bytes.",
+      "notes": {
+        "82820F": "Add the signed 8.8 X velocity to the low 16 position bits.",
+        "828217": "The velocity sign selects $00 or $FF without losing carry.",
+        "82821C": "Extend the signed addition through the high X byte.",
+        "828225": "Subtract vertical velocity from the low 16 Y bits. Positive velocity moves upward.",
+        "82822E": "Build the sign extension in scratch while preserving borrow.",
+        "828237": "Complete the 24-bit subtraction.",
+        "82823C": "Restore caller status."
+      }
+    },
+    {
+      "at": "82823D",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Return from the shared integrator.",
+      "notes": {
+        "82823D": "The saved caller had byte A and indices."
+      }
+    },
+    {
+      "at": "8280B4",
+      "count": 18,
+      "m": 8,
+      "x": 8,
+      "role": "Keep a separate submission rectangle inside the retention bounds.",
+      "notes": {
+        "8280C0": "Accept relative X from -32 through +287.",
+        "8280CF": "Accept relative Y from -16 through +239.",
+        "8280D6": "Outside this inner rectangle clear +$0E but keep the slot alive."
+      }
+    },
+    {
+      "at": "8280D9",
+      "count": 8,
+      "m": 16,
+      "x": 8,
+      "role": "Mark the slot and select the presentation handler.",
+      "notes": {
+        "8280DD": "Write $81 to +$0E.",
+        "8280E1": "Use +$12 as a byte offset. A negative value selects $0A.",
+        "8280E7": "Hand off to the shared presentation dispatch."
+      }
+    }
+  ],
+  "fields": [
+    {
+      "base": "Emitter direct page",
+      "offset": "+$2B",
+      "size": 1,
+      "meaning": "Nonzero after both services is required to trigger the emission sequence.",
+      "refs": [
+        "82E682"
+      ]
+    },
+    {
+      "base": "Small actor direct page",
+      "offset": "+$00",
+      "size": 1,
+      "meaning": "Occupancy byte cleared on retirement.",
+      "refs": [
+        "82839A"
+      ]
+    },
+    {
+      "base": "Small actor direct page",
+      "offset": "+$01",
+      "size": 1,
+      "meaning": "First pass guard. Set before loading the columns.",
+      "refs": [
+        "82F689",
+        "82F68D"
+      ]
+    },
+    {
+      "base": "Small actor direct page",
+      "offset": "+$04",
+      "size": 3,
+      "meaning": "X with fraction first and integer at +$05. Integration adds signed velocity.",
+      "refs": [
+        "82F6C6",
+        "82820D",
+        "828211",
+        "82821E"
+      ]
+    },
+    {
+      "base": "Small actor direct page",
+      "offset": "+$07",
+      "size": 3,
+      "meaning": "Y with fraction first and integer at +$08. Integration subtracts signed velocity.",
+      "refs": [
+        "82F6D9",
+        "828223",
+        "828227",
+        "82823A"
+      ]
+    },
+    {
+      "base": "Small actor direct page",
+      "offset": "+$0A",
+      "size": 1,
+      "meaning": "Small-pool ID $24.",
+      "refs": [
+        "80D36B",
+        "80D392"
+      ]
+    },
+    {
+      "base": "Small actor direct page",
+      "offset": "+$0B",
+      "size": 1,
+      "meaning": "Column index. The observed producer supplies 8 down through 0. This handler does not mask the index.",
+      "refs": [
+        "82F695",
+        "82F69E"
+      ]
+    },
+    {
+      "base": "Small actor direct page",
+      "offset": "+$0E",
+      "size": 1,
+      "meaning": "Zero outside the inner rectangle or $81 on a submission.",
+      "refs": [
+        "8280D6",
+        "8280DD"
+      ]
+    },
+    {
+      "base": "Small actor direct page",
+      "offset": "+$12",
+      "size": 1,
+      "meaning": "Shared presentation dispatch byte offset.",
+      "refs": [
+        "8280E1"
+      ]
+    },
+    {
+      "base": "Small actor direct page",
+      "offset": "+$16",
+      "size": 1,
+      "meaning": "Fixed group $27.",
+      "refs": [
+        "82F693"
+      ]
+    },
+    {
+      "base": "Small actor direct page",
+      "offset": "+$18",
+      "size": 1,
+      "meaning": "Cleared on initialization.",
+      "refs": [
+        "82F68F"
+      ]
+    },
+    {
+      "base": "Small actor direct page",
+      "offset": "+$1A",
+      "size": 2,
+      "meaning": "Signed X velocity in units of 1/256. Fraction starts at zero.",
+      "refs": [
+        "82F6A8",
+        "82F6AA",
+        "82820F"
+      ]
+    },
+    {
+      "base": "Small actor direct page",
+      "offset": "+$1C",
+      "size": 2,
+      "meaning": "Signed Y velocity in units of 1/256. Subtract +$1E before movement.",
+      "refs": [
+        "82F6AF",
+        "82F6B1",
+        "8281F1",
+        "8281F7",
+        "828225"
+      ]
+    },
+    {
+      "base": "Small actor direct page",
+      "offset": "+$1E",
+      "size": 1,
+      "meaning": "Unsigned per-tick decrement of vertical velocity.",
+      "refs": [
+        "82F6A3",
+        "8281EC"
+      ]
+    },
+    {
+      "base": "Emitter destination indexed by X",
+      "offset": "+$00",
+      "size": 1,
+      "meaning": "Activate a free slot.",
+      "refs": [
+        "82E6FD"
+      ]
+    },
+    {
+      "base": "Emitter destination indexed by X",
+      "offset": "+$0A",
+      "size": 1,
+      "meaning": "Local ID $24.",
+      "refs": [
+        "82E702"
+      ]
+    },
+    {
+      "base": "Emitter destination indexed by X",
+      "offset": "+$0B",
+      "size": 1,
+      "meaning": "Descending member number from Y.",
+      "refs": [
+        "82E706"
+      ]
+    },
+    {
+      "base": "Emitter destination indexed by X",
+      "offset": "+$11",
+      "size": 1,
+      "meaning": "Attribute copied from the emitter.",
+      "refs": [
+        "82E70B"
+      ]
+    },
+    {
+      "base": "Emitter destination indexed by X",
+      "offset": "+$05",
+      "size": 2,
+      "meaning": "Initial integer X from the emitter.",
+      "refs": [
+        "82E712"
+      ]
+    },
+    {
+      "base": "Emitter destination indexed by X",
+      "offset": "+$08",
+      "size": 2,
+      "meaning": "Initial integer Y from the emitter.",
+      "refs": [
+        "82E717"
+      ]
+    },
+    {
+      "base": "Assumed DBR $86",
+      "offset": "$DF16",
+      "size": 9,
+      "meaning": "Sequence number by member 0 through 8, stride one. Decimal values 2, 3, 2, 3, 2, 1, 3, 1, 3.",
+      "refs": [
+        "82F697"
+      ]
+    },
+    {
+      "base": "Assumed DBR $86",
+      "offset": "$DF1F",
+      "size": 9,
+      "meaning": "Signed X origin offset by member 0 through 8, stride one. Decimal values 2, 22, 35, 60, 64, -70, -60, 58, 74.",
+      "refs": [
+        "82F6B5"
+      ]
+    },
+    {
+      "base": "Assumed DBR $86",
+      "offset": "$DF28",
+      "size": 9,
+      "meaning": "Signed Y origin offset by member 0 through 8, stride one. Decimal values -22, -22, -22, -22, -22, 10, 12, 10, 14.",
+      "refs": [
+        "82F6C8"
+      ]
+    },
+    {
+      "base": "Assumed DBR $86",
+      "offset": "$DF31",
+      "size": 9,
+      "meaning": "Signed whole X velocity by member 0 through 8, stride one. Decimal values 1, 1, 2, 1, -2, -3, 1, 1, 1.",
+      "refs": [
+        "82F6A5"
+      ]
+    },
+    {
+      "base": "Assumed DBR $86",
+      "offset": "$DF3A",
+      "size": 9,
+      "meaning": "Signed whole upward Y velocity by member 0 through 8, stride one. Decimal values 0, 1, 1, 2, -1, 0, 2, 1, 0.",
+      "refs": [
+        "82F6AC"
+      ]
+    },
+    {
+      "base": "Assumed DBR $86",
+      "offset": "$DF43",
+      "size": 9,
+      "meaning": "Unsigned downward acceleration in 1/256 units by member 0 through 8, stride one. Decimal values 48, 72, 56, 72, 66, 80, 48, 68, 64.",
+      "refs": [
+        "82F6A0"
+      ]
+    },
+    {
+      "base": "Low RAM",
+      "offset": "$1E4D",
+      "size": 2,
+      "meaning": "Camera X used by both rectangles.",
+      "refs": [
+        "828073",
+        "8280B9"
+      ]
+    },
+    {
+      "base": "Low RAM",
+      "offset": "$1E50",
+      "size": 2,
+      "meaning": "Camera Y used by both rectangles.",
+      "refs": [
+        "828082",
+        "8280C8"
+      ]
+    }
+  ],
+  "pointers": [
+    {
+      "at": "80F417",
+      "width": 2,
+      "bank": "80",
+      "target": "80F4FF",
+      "use": "80D36F",
+      "meaning": "Local ID $24 selects this word in table $F3CF."
+    },
+    {
+      "at": "80F500",
+      "width": 3,
+      "bank": "82",
+      "target": "82F689",
+      "use": "80F4FF",
+      "meaning": "Long entry of the selected controller."
+    },
+    {
+      "at": "82E5D8",
+      "width": 2,
+      "bank": "82",
+      "target": "82E664",
+      "use": "82E5D1",
+      "meaning": "Third word of the emitter table, indexed by four."
+    },
+    {
+      "at": "82E665",
+      "width": 3,
+      "bank": "82",
+      "target": "8281E8",
+      "use": "82E664",
+      "meaning": "Emitter motion."
+    },
+    {
+      "at": "82E67B",
+      "width": 3,
+      "bank": "84",
+      "target": "84AB77",
+      "use": "82E67A",
+      "meaning": "First check before the emission gate."
+    },
+    {
+      "at": "82E67F",
+      "width": 3,
+      "bank": "84",
+      "target": "8491BE",
+      "use": "82E67E",
+      "meaning": "Second check before the emission gate."
+    },
+    {
+      "at": "82E68D",
+      "width": 3,
+      "bank": "84",
+      "target": "84A33C",
+      "use": "82E68C",
+      "meaning": "Emitter service."
+    },
+    {
+      "at": "82E6AF",
+      "width": 3,
+      "bank": "83",
+      "target": "83FE75",
+      "use": "82E6AE",
+      "meaning": "Adjusted origin service."
+    },
+    {
+      "at": "82E6B5",
+      "width": 3,
+      "bank": "80",
+      "target": "8088CD",
+      "use": "82E6B4",
+      "meaning": "Control command."
+    },
+    {
+      "at": "82E6BB",
+      "width": 2,
+      "bank": "82",
+      "target": "82E6CD",
+      "use": "82E6BA",
+      "meaning": "First preceding allocation."
+    },
+    {
+      "at": "82E6C0",
+      "width": 2,
+      "bank": "82",
+      "target": "82E6CD",
+      "use": "82E6BF",
+      "meaning": "Second preceding allocation."
+    },
+    {
+      "at": "82E6C3",
+      "width": 2,
+      "bank": "82",
+      "target": "82E6F3",
+      "use": "82E6C2",
+      "meaning": "ID $24 burst producer."
+    },
+    {
+      "at": "82E6C6",
+      "width": 3,
+      "bank": "82",
+      "target": "828398",
+      "use": "82E6C5",
+      "meaning": "Emitter release."
+    },
+    {
+      "at": "82E6CA",
+      "width": 3,
+      "bank": "82",
+      "target": "82808F",
+      "use": "82E6C9",
+      "meaning": "Emitter continuation."
+    },
+    {
+      "at": "82E6CE",
+      "width": 3,
+      "bank": "82",
+      "target": "8282D3",
+      "use": "82E6CD",
+      "meaning": "Small-slot search."
+    },
+    {
+      "at": "82F69B",
+      "width": 3,
+      "bank": "84",
+      "target": "848F07",
+      "use": "82F69A",
+      "meaning": "Start the selected sequence."
+    },
+    {
+      "at": "82F6DE",
+      "width": 3,
+      "bank": "82",
+      "target": "8281E8",
+      "use": "82F6DD",
+      "meaning": "Vertical update followed by signed integration."
+    },
+    {
+      "at": "82F6E2",
+      "width": 3,
+      "bank": "82",
+      "target": "82806E",
+      "use": "82F6E1",
+      "meaning": "Outer camera test."
+    },
+    {
+      "at": "82F6E8",
+      "width": 3,
+      "bank": "82",
+      "target": "8280B4",
+      "use": "82F6E7",
+      "meaning": "Inner camera test."
+    },
+    {
+      "at": "82F6EC",
+      "width": 3,
+      "bank": "82",
+      "target": "828398",
+      "use": "82F6EB",
+      "meaning": "Release the current record."
+    },
+    {
+      "at": "82E6F8",
+      "width": 3,
+      "bank": "82",
+      "target": "8282D3",
+      "use": "82E6F7",
+      "meaning": "Reserve a small slot."
+    }
+  ],
+  "gaps": [
+    "The data bank is inferred from the $86 setup at $80:801B, the common X1 object convention and coherent column contents. There is no per-call trace of DBR or player-visible outcome.",
+    "The producer and its state table are verified. Its final gameplay label, map reachability, other emitters and dynamic C# equivalence remain open. The conditional services before the burst and downstream rendering targets are outside this listing."
+  ]
+}

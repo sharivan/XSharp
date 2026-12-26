@@ -1,0 +1,1475 @@
+{
+  "id": "x1-pool-f793-2d",
+  "game": "X1",
+  "title": "First-form Sigma firing sequence and parent-linked projectile",
+  "summary": "The $80F793 projectile directory maps ID $2D to $88833C. This pool has no placement family. The creator is the $88C84F attack of type 3 ID $65, first-form Sigma, whose parameter-zero row is stage 12 index 1 at (128,176). The parent copies each positive sequence status into a projectile and stores its own direct-page base. The child tests the parent's masked health before every update, waits for its own status sign, then integrates signed fixed-point steps before checking contact and display bounds. Set $A1 sequence nine requests five shots on uninterrupted producer visits 32, 44, 56, 68 and 80, with status $80 on visit 101. The child's sequence twelve changes sign on update three, so its first displacement is update four. These counts include the initialization visit. The normal projectile pass precedes the parent pass, so a newly created shot first runs on a later sweep. XSharp already declares the offsets, hitbox, base damage and first marker timing. The shooting callbacks are empty and JediSigmaShot.OnSpawn only calls its base method.",
+  "sources": [
+    "docs/bosses/X1.md",
+    "docs/parity/native-code/x1/x1-actor-slide-cannon.md",
+    "docs/parity/native-code/x1/x1-actor-ray-trap.md",
+    "docs/parity/native-code/x1/x1-service-80d2c1.md",
+    "docs/parity/native-code/x1/x1-service-849b03.md",
+    "XSharp/Engine/Entities/Enemies/Bosses/Sigma/JediSigma.cs",
+    "XSharp/Engine/Entities/Enemies/Bosses/Sigma/JediSigmaShot.cs"
+  ],
+  "blocks": [
+    {
+      "at": "80801B",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Set the normal data bank.",
+      "notes": {
+        "80801E": "Boot selects DBR $86. The controller's absolute velocity reads depend on that bank."
+      }
+    },
+    {
+      "at": "80D24D",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "Choose the projectile sweep.",
+      "notes": {
+        "80D24D": "The global mode selects one of two different starting addresses.",
+        "80D252": "Nonzero uses the wider restricted sweep."
+      }
+    },
+    {
+      "at": "80D257",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Enter the ordinary sweep.",
+      "notes": {
+        "80D257": "The normal pass begins at the same address as the allocator."
+      }
+    },
+    {
+      "at": "80D4A3",
+      "count": 14,
+      "m": 8,
+      "x": 8,
+      "role": "Scan the eight projectile records.",
+      "notes": {
+        "80D4A8": "Set D to each $40-byte record starting at $1428.",
+        "80D4AF": "Nonzero activity dispatches through the position snapshot.",
+        "80D4B8": "The exclusive boundary is $1628."
+      }
+    },
+    {
+      "at": "80D4C0",
+      "count": 9,
+      "m": 8,
+      "x": 8,
+      "role": "Apply the restricted activity test.",
+      "notes": {
+        "80D4C2": "This pass also visits the preceding eight records at $1228.",
+        "80D4CC": "Only negative activity runs the controller, bypassing the previous-position copy."
+      }
+    },
+    {
+      "at": "80D4D3",
+      "count": 10,
+      "m": 8,
+      "x": 8,
+      "role": "Handle display-only cases and advance.",
+      "notes": {
+        "80D4D7": "A positive active record with negative display flags can still reach this helper.",
+        "80D4E1": "Use the same exclusive boundary."
+      }
+    },
+    {
+      "at": "80D4E9",
+      "count": 5,
+      "m": 8,
+      "x": 8,
+      "role": "Preserve the two integer position words.",
+      "notes": {
+        "80D4ED": "Save X and Y for the ordinary update."
+      }
+    },
+    {
+      "at": "80D4F3",
+      "count": 7,
+      "m": 16,
+      "x": 8,
+      "role": "Index the hostile projectile table.",
+      "notes": {
+        "80D4F7": "Clear display bit seven before checking current state.",
+        "80D4F9": "Double the ID in eight bits.",
+        "80D4FD": "$F793 plus $5A reads a bank $80 word at $F7ED.",
+        "80D4F3": "Ordinary fallthrough arrives with A16 and restricted entry with A8. Both continue with A8."
+      }
+    },
+    {
+      "at": "80F8D5",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Enter the child through the assigned bridge.",
+      "notes": {
+        "80F8D5": "JSL uses all three address bytes.",
+        "80F8D9": "Return to the sweep's JSR."
+      }
+    },
+    {
+      "at": "80D550",
+      "count": 7,
+      "m": 16,
+      "x": 8,
+      "role": "Index the independent type 3 directory.",
+      "notes": {
+        "80D55A": "The parent ID $65 gives $F8F3 plus $CA."
+      }
+    },
+    {
+      "at": "80FBC0",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Call the stage-placed parent.",
+      "notes": {
+        "80FBC0": "The stage row enters the parent here."
+      }
+    },
+    {
+      "at": "88C3B2",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Use the parent's main byte offset.",
+      "notes": {
+        "88C3B4": "At offset $0A the table supplies the combat controller."
+      }
+    },
+    {
+      "at": "88C6C0",
+      "count": 17,
+      "m": 8,
+      "x": 8,
+      "role": "Run a parent action before computing the active descriptor.",
+      "notes": {
+        "88C6C8": "Offset four selects the producer at $C84F.",
+        "88C6DD": "The updated low byte of +$36 offsets $D787 for this same update."
+      }
+    },
+    {
+      "at": "88C84F",
+      "count": 12,
+      "m": 8,
+      "x": 8,
+      "role": "Begin or continue the firing action.",
+      "notes": {
+        "88C851": "A nonzero latch skips initialization.",
+        "88C855": "Choose direction once at the start.",
+        "88C85B": "Selector nine uses the displacement at $AFE66D to reach $AFE6DE. Positive statuses one through five each last a single visit.",
+        "88C861": "Advance before testing, including on the setup call. The negative end marker first appears after 101 such advances.",
+        "88C867": "Zero returns without attempting allocation.",
+        "88C869": "Positive triggers a shot. Negative jumps to a different action selector."
+      }
+    },
+    {
+      "at": "88C86E",
+      "count": 10,
+      "m": 8,
+      "x": 8,
+      "role": "Try to allocate and publish one projectile.",
+      "notes": {
+        "88C872": "Failure skips every store and rejoins SEP at $C89C. No local retry or marker reset.",
+        "88C874": "The allocator returned X16. Increment the low activity byte.",
+        "88C879": "This publication belongs to $1428. Another pool's ID $2D has a separate meaning.",
+        "88C87E": "Copy the positive status as the child's angle parameter.",
+        "88C885": "Inherit only bit six."
+      }
+    },
+    {
+      "at": "88C888",
+      "count": 11,
+      "m": 8,
+      "x": 16,
+      "role": "Supply coordinates and the owner address.",
+      "notes": {
+        "88C88C": "Copy the parent's integer X.",
+        "88C895": "Set integer Y twenty pixels above the parent. No fractional position write appears here.",
+        "88C899": "TDC supplies the parent's base while X16 addresses the child.",
+        "88C89C": "Restore both widths on success and exhaustion."
+      }
+    },
+    {
+      "at": "88CEE1",
+      "count": 9,
+      "m": 8,
+      "x": 8,
+      "role": "End the firing action on a negative status.",
+      "notes": {
+        "88CEE7": "Compare the low nibble with six. The next LDA preserves carry.",
+        "88CEEB": "Below six selects offset $0E, otherwise eight.",
+        "88CEF1": "Clear the one-time initialization latch."
+      }
+    },
+    {
+      "at": "828358",
+      "count": 13,
+      "m": 8,
+      "x": 8,
+      "role": "Find the first free projectile slot.",
+      "notes": {
+        "828368": "Search $1428 through $15E8 inclusive.",
+        "82835D": "Both leading bytes must be zero. The sweep itself tests only activity.",
+        "82836F": "On exhaustion A8 is one and X16 points to $1628."
+      }
+    },
+    {
+      "at": "82833B",
+      "count": 2,
+      "m": 16,
+      "x": 16,
+      "role": "Return a free address.",
+      "notes": {
+        "82833B": "Set M and Z while leaving X wide."
+      }
+    },
+    {
+      "at": "88833C",
+      "count": 5,
+      "m": 8,
+      "x": 8,
+      "role": "Check the owner's health before every other operation.",
+      "notes": {
+        "888340": "Mask off the high bit. Remaining zero takes the immediate release tail.",
+        "88833E": "Indirect indexed read at the stored parent address plus $27."
+      }
+    },
+    {
+      "at": "888348",
+      "count": 23,
+      "m": 8,
+      "x": 8,
+      "role": "Use the routine byte as a one-time latch.",
+      "notes": {
+        "888356": "Set bits $29 but retain the inherited direction bit.",
+        "888360": "Local health and contact value start at eight.",
+        "888372": "Clear direction selects parameter plus eighteen.",
+        "88834A": "Any nonzero value skips initialization.",
+        "88834C": "A fresh record advances from zero to one, without a word table.",
+        "88835A": "Selector twelve uses $AFE673 to reach $AFE71D. Durations two and one precede the $80 status.",
+        "88836D": "ASL moves original direction bit six into the sign flag."
+      }
+    },
+    {
+      "at": "888376",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Mirror the direction index.",
+      "notes": {
+        "888379": "Set direction selects fourteen minus parameter."
+      }
+    },
+    {
+      "at": "88837B",
+      "count": 17,
+      "m": 8,
+      "x": 8,
+      "role": "Convert the index to two signed motion words.",
+      "notes": {
+        "888380": "Horizontal base word at DBR $86, scaled by four in A16.",
+        "888387": "Second word is upward-positive vertical speed, also quadrupled.",
+        "888391": "Set the short descriptor to $C3EB.",
+        "888397": "Issue one control request with A equal to $33.",
+        "88837D": "Two byte shifts yield a four-byte stride with eight-bit wrap. There is no bounds clamp."
+      }
+    },
+    {
+      "at": "88839B",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "Keep the projectile still while the status is nonnegative.",
+      "notes": {
+        "88839D": "Test the current sign before advancing the sequence. A newly negative status therefore waits until the next update.",
+        "8883A3": "This path transfers to display without checking its result."
+      }
+    },
+    {
+      "at": "8883A7",
+      "count": 7,
+      "m": 8,
+      "x": 8,
+      "role": "Run the moving phase without further sequence advancement.",
+      "notes": {
+        "8883A7": "Integrate both coordinates first.",
+        "8883AF": "Any nonzero contact result releases immediately and skips display.",
+        "8883B1": "On zero contact update the display flags.",
+        "8883B7": "Only a nonzero refreshed byte survives.",
+        "8883B9": "Common release tail for contact and failed display."
+      }
+    },
+    {
+      "at": "8883BD",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Retain the live projectile.",
+      "notes": {
+        "8883BD": "The next update starts with the owner check again."
+      }
+    },
+    {
+      "at": "8283A3",
+      "count": 7,
+      "m": 8,
+      "x": 8,
+      "role": "Release by clearing four words.",
+      "notes": {
+        "8283A5": "Zero activity and latch in one store.",
+        "8283AB": "Clear the auxiliary word. No blanket reset of the link or fractional coordinates occurs here."
+      }
+    },
+    {
+      "at": "84AC9B",
+      "count": 14,
+      "m": 8,
+      "x": 8,
+      "role": "Choose the horizontal sign from player X.",
+      "notes": {
+        "84ACA0": "Clear direction before comparing.",
+        "84ACA8": "Player X minus actor X leaves carry set at equality and to the right.",
+        "84ACAE": "Transfer carry through bit seven then shift it into bit six.",
+        "84ACB0": "The firing action samples facing once."
+      }
+    },
+    {
+      "at": "848F07",
+      "count": 24,
+      "m": 8,
+      "x": 8,
+      "role": "Locate the first timing record of a requested sequence.",
+      "notes": {
+        "848F0B": "Retain the selector across lookup of the set directory.",
+        "848F1C": "Read the low word at $AFA000 plus three times the set number.",
+        "848F24": "The third byte supplies DBR for the relative table.",
+        "848F34": "Read a two-byte displacement at twice the selector.",
+        "848F36": "Add the set base. Entry $AFA1E3 gives $AFE65B. Relative words $0083 and $00C2 select the records used here."
+      }
+    },
+    {
+      "at": "848EEA",
+      "count": 16,
+      "m": 8,
+      "x": 8,
+      "role": "Advance one timing counter.",
+      "notes": {
+        "848EEE": "Decrement before testing for expiration.",
+        "848EF0": "With time remaining, leave the status unchanged.",
+        "848EFA": "Next control record is three bytes later.",
+        "848EFF": "A nonnegative status loads that record. The producer exits when a negative marker first appears."
+      }
+    },
+    {
+      "at": "848F38",
+      "count": 14,
+      "m": 16,
+      "x": 16,
+      "role": "Load the timing and status of a control record.",
+      "notes": {
+        "848F38": "Store the new table offset.",
+        "848F3E": "Length byte supplies the next predecrement timer.",
+        "848F44": "The second byte is the caller-visible status tested by both controllers.",
+        "848F50": "Recover incoming width and condition flags."
+      }
+    },
+    {
+      "at": "82820A",
+      "count": 26,
+      "m": 8,
+      "x": 8,
+      "role": "Apply both signed 8.8 steps to three-byte positions.",
+      "notes": {
+        "828225": "Subtract the vertical word. A negative value therefore increases screen Y.",
+        "828237": "Apply sign extension and the low-word borrow.",
+        "82820F": "Add the horizontal word and propagate the carry through the high byte."
+      }
+    },
+    {
+      "at": "849B03",
+      "count": 15,
+      "m": 8,
+      "x": 8,
+      "role": "Test the player route after motion.",
+      "notes": {
+        "849B07": "Zero projectile health exits with a zero result.",
+        "849B0B": "An empty display byte blocks contact before the current display refresh.",
+        "849B10": "Global inhibit skips both target paths.",
+        "849B15": "Either player gate redirects to the vehicle branch.",
+        "849B23": "No overlap returns zero. The other branch transfers to the player response."
+      }
+    },
+    {
+      "at": "849B28",
+      "count": 8,
+      "m": 8,
+      "x": 16,
+      "role": "Handle the redirected Ride Armor attempt.",
+      "notes": {
+        "849B2B": "Require an active vehicle and clear +$30.",
+        "849B35": "Test the vehicle without retrying the player on failure."
+      }
+    },
+    {
+      "at": "849B3E",
+      "count": 3,
+      "m": 8,
+      "x": 16,
+      "role": "Return no contact.",
+      "notes": {
+        "849B40": "A zero outcome allows the projectile to refresh display and test survival."
+      }
+    },
+    {
+      "at": "849B79",
+      "count": 3,
+      "m": 8,
+      "x": 16,
+      "role": "Report no contact from the health gate.",
+      "notes": {
+        "849B7B": "Set Z with a zero accumulator."
+      }
+    },
+    {
+      "at": "8280B4",
+      "count": 18,
+      "m": 8,
+      "x": 8,
+      "role": "Evaluate the display window.",
+      "notes": {
+        "8280C0": "X minus camera X plus $20 must be below $140 unsigned.",
+        "8280CF": "Y minus camera Y plus $10 must be below $100 unsigned.",
+        "8280D6": "Clear display flags outside either bound. Only the moving phase checks this immediately."
+      }
+    },
+    {
+      "at": "8280D9",
+      "count": 8,
+      "m": 8,
+      "x": 8,
+      "role": "Mark the in-window path.",
+      "notes": {
+        "8280DD": "Set $81 before selecting the display list.",
+        "8280E7": "Use the slot's display selector. This review stops at the indirect transfer."
+      }
+    },
+    {
+      "at": "88C667",
+      "count": 18,
+      "m": 8,
+      "x": 8,
+      "role": "Increase the parent's masked health during setup.",
+      "notes": {
+        "88C675": "Discard the high bit before incrementing.",
+        "88C67A": "At $20 move to offset $0C and start a thirty-visit delay.",
+        "88C688": "Set bit seven again. The projectile explicitly ignores it.",
+        "88C66B": "Only odd $0B9C advances the masked health."
+      }
+    },
+    {
+      "at": "88C68E",
+      "count": 21,
+      "m": 8,
+      "x": 8,
+      "role": "Enter the combat dispatcher after the delay.",
+      "notes": {
+        "88C690": "Only the zero countdown takes the transition.",
+        "88C6A0": "Set main offset $0A and clear the action and subordinate latch."
+      }
+    },
+    {
+      "at": "88C8EA",
+      "count": 12,
+      "m": 8,
+      "x": 8,
+      "role": "Wait before choosing another attack.",
+      "notes": {
+        "88C8F2": "Offset eight initializes a sequence once.",
+        "88C8FA": "The countdown starts at sixty.",
+        "88C904": "Expiration transfers to the common selector."
+      }
+    },
+    {
+      "at": "88CA14",
+      "count": 13,
+      "m": 8,
+      "x": 8,
+      "role": "Use the other post-shot delay.",
+      "notes": {
+        "88CA24": "Offset fourteen starts at forty.",
+        "88CA32": "Expiration reaches the same action selector."
+      }
+    },
+    {
+      "at": "88CA35",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Continue waiting.",
+      "notes": {
+        "88CA35": "A nonzero delay returns to parent processing."
+      }
+    },
+    {
+      "at": "88CEF4",
+      "count": 10,
+      "m": 8,
+      "x": 8,
+      "role": "Check the left boundary before the weighted choice.",
+      "notes": {
+        "88CEF4": "Clear the two-bit situation index.",
+        "88CEFE": "Player X below $40 forces action two and bypasses firing.",
+        "88CF06": "Reset the substate latch."
+      }
+    },
+    {
+      "at": "88C447",
+      "count": 27,
+      "m": 8,
+      "x": 8,
+      "role": "Prepare the parent and its separate companion.",
+      "notes": {
+        "88C44F": "A failed companion search reaches the delay retry.",
+        "88C459": "Save the companion pointer in the parent's own +$0C.",
+        "88C46D": "The parent is initialized through the actor directory. Its companion link is independent of the projectile link."
+      }
+    },
+    {
+      "at": "88C488",
+      "count": 2,
+      "m": 8,
+      "x": 16,
+      "role": "Defer parent setup when no companion slot exists.",
+      "notes": {
+        "88C488": "Increment the just-expired delay for a subsequent retry."
+      }
+    },
+    {
+      "at": "82827D",
+      "count": 23,
+      "m": 8,
+      "x": 8,
+      "role": "Read the parent sequence set from the actor directory.",
+      "notes": {
+        "828287": "Subtract one from ID $65 then double, obtaining byte offset $C8.",
+        "82828A": "Under DBR $86, $86A6AC holds set $A1.",
+        "82828D": "Store the result as the set selector for subsequent calls."
+      }
+    },
+    {
+      "at": "88C58C",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Use the parent preparatory substate.",
+      "notes": {
+        "88C58E": "The final two entries lead to the health fill and its concluding delay."
+      }
+    },
+    {
+      "at": "88CF09",
+      "count": 34,
+      "m": 16,
+      "x": 8,
+      "role": "Select the action using distance, height and a random nibble.",
+      "notes": {
+        "88CF15": "First flag is absolute horizontal separation at least $50.",
+        "88CF26": "Append one if player Y is at most $A8. The row index ranges from zero to three.",
+        "88CF2E": "Start at the last byte of the selected three-byte row.",
+        "88CF3A": "The first subtraction borrows for firing. At $86D7AB, $D7AE, $D7B1 and $D7B4 the thresholds are 8, 0, 9 and 2.",
+        "88CF43": "The remaining Y values two, one and zero select action four, two and zero after doubling.",
+        "88CF47": "Clear the one-time latch even when an action repeats."
+      }
+    },
+    {
+      "at": "849D23",
+      "count": 38,
+      "m": 8,
+      "x": 16,
+      "role": "Handle positive player damage after an accepted overlap.",
+      "notes": {
+        "849D37": "The projectile supplies eight as the base amount.",
+        "849D43": "When $1F99 bit two is set, halve with upward rounding, giving four here.",
+        "849D51": "Subtract from the low seven health bits and clamp nonpositive results to zero.",
+        "849D7B": "Return one, causing the caller to release the shot."
+      }
+    },
+    {
+      "at": "849D7E",
+      "count": 32,
+      "m": 8,
+      "x": 16,
+      "role": "Handle a Ride Armor hit.",
+      "notes": {
+        "849D82": "The accepted hit increments the vehicle gate.",
+        "849D9E": "The cap at seven applies to the response value.",
+        "849DB1": "Subtract the original contact amount from masked vehicle health.",
+        "849DC2": "A one result takes the same early release."
+      }
+    },
+    {
+      "at": "80D25A",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "Select the intervening type 0 sweep.",
+      "notes": {
+        "80D25F": "A separate pool runs between the projectile and enemy passes."
+      }
+    },
+    {
+      "at": "80D264",
+      "count": 5,
+      "m": 8,
+      "x": 8,
+      "role": "Choose the type 3 parent sweep.",
+      "notes": {
+        "80D267": "The parent's pass follows the projectile pass. A fresh child cannot update in that earlier pass.",
+        "80D26C": "Nonzero mode selects the restricted path."
+      }
+    },
+    {
+      "at": "80D271",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Call the ordinary parent sweep.",
+      "notes": {
+        "80D271": "Type 3 handling includes the Sigma body."
+      }
+    },
+    {
+      "at": "80D500",
+      "count": 14,
+      "m": 8,
+      "x": 8,
+      "role": "Scan ordinary type 3 records.",
+      "notes": {
+        "80D50C": "Dispatch active records after setting D.",
+        "80D515": "The fifteen $40-byte records end just before $1228."
+      }
+    },
+    {
+      "at": "80D546",
+      "count": 5,
+      "m": 8,
+      "x": 8,
+      "role": "Save the parent position first.",
+      "notes": {
+        "80D54A": "Both integer words precede enemy directory lookup."
+      }
+    },
+    {
+      "at": "88C6E4",
+      "count": 20,
+      "m": 8,
+      "x": 8,
+      "role": "Process the parent response after its action.",
+      "notes": {
+        "88C6EB": "Parent weapon test runs after the shot attempt if player masked health is nonzero.",
+        "88C6F5": "A negative response selects main offset twelve and clears both nested states."
+      }
+    },
+    {
+      "at": "88C718",
+      "count": 16,
+      "m": 8,
+      "x": 8,
+      "role": "Continue parent contact and display.",
+      "notes": {
+        "88C71A": "A positive response loads sixty into the mask timer.",
+        "88C731": "Process parent contact independently of the projectile."
+      }
+    },
+    {
+      "at": "889750",
+      "count": 14,
+      "m": 8,
+      "x": 8,
+      "role": "Disambiguate another ID $2D publication.",
+      "notes": {
+        "889750": "This caller uses $8282D3, a different allocator from the firing action.",
+        "88975B": "The matching number is local to the other pool."
+      }
+    },
+    {
+      "at": "8282D3",
+      "count": 13,
+      "m": 8,
+      "x": 8,
+      "role": "Verify the other pool's incompatible layout.",
+      "notes": {
+        "8282D5": "Its base is $1928.",
+        "8282DF": "The stride is $20 instead of the projectile stride $40."
+      }
+    }
+  ],
+  "fields": [
+    {
+      "base": "Projectile slot",
+      "offset": "+$00",
+      "size": 1,
+      "meaning": "Activity byte. Success increments it from zero.",
+      "refs": [
+        "80D4AB",
+        "88C874",
+        "8283A5"
+      ]
+    },
+    {
+      "base": "Projectile slot",
+      "offset": "+$01",
+      "size": 1,
+      "meaning": "One-time initialization latch, zero then one.",
+      "refs": [
+        "888348",
+        "88834C",
+        "8283A5"
+      ]
+    },
+    {
+      "base": "Projectile slot",
+      "offset": "+$04",
+      "size": 3,
+      "meaning": "X fraction then integer word at +$05. Motion adds the sign-extended step.",
+      "refs": [
+        "88C88C",
+        "828211",
+        "82821E"
+      ]
+    },
+    {
+      "base": "Projectile slot",
+      "offset": "+$07",
+      "size": 3,
+      "meaning": "Y fraction then integer word at +$08. Motion subtracts the sign-extended step.",
+      "refs": [
+        "88C895",
+        "828227",
+        "82823A"
+      ]
+    },
+    {
+      "base": "Projectile slot",
+      "offset": "+$0A",
+      "size": 1,
+      "meaning": "ID $2D local to the $F793 table.",
+      "refs": [
+        "88C879",
+        "80D4F9"
+      ]
+    },
+    {
+      "base": "Projectile slot",
+      "offset": "+$0B",
+      "size": 1,
+      "meaning": "Angle parameter copied from the parent's positive status byte.",
+      "refs": [
+        "88C87E",
+        "88836F",
+        "888379"
+      ]
+    },
+    {
+      "base": "Projectile slot",
+      "offset": "+$0C",
+      "size": 2,
+      "meaning": "Address of the parent direct page in low WRAM. Indexed indirect read through this link tests owner health.",
+      "refs": [
+        "88C899",
+        "88833E"
+      ]
+    },
+    {
+      "base": "Projectile slot",
+      "offset": "+$0E",
+      "size": 1,
+      "meaning": "Display flags tested before and after the in-flight refresh.",
+      "refs": [
+        "80D4F7",
+        "849B09",
+        "8280D6",
+        "8280DD",
+        "8883B5"
+      ]
+    },
+    {
+      "base": "Parent or child",
+      "offset": "+$0F",
+      "size": 1,
+      "meaning": "Timing record status. Positive requests fire on the parent. Negative starts child motion or exits the parent action.",
+      "refs": [
+        "848F44",
+        "88C865",
+        "88839B"
+      ]
+    },
+    {
+      "base": "Projectile slot",
+      "offset": "+$11",
+      "size": 1,
+      "meaning": "Bit six inherited from the parent and preserved by mask $29. It selects the velocity mirror.",
+      "refs": [
+        "88C885",
+        "888356",
+        "88836A"
+      ]
+    },
+    {
+      "base": "Parent or child",
+      "offset": "+$13",
+      "size": 1,
+      "meaning": "Countdown decremented before loading a new timing record.",
+      "refs": [
+        "848EEE",
+        "848F3E"
+      ]
+    },
+    {
+      "base": "Parent or child",
+      "offset": "+$14",
+      "size": 2,
+      "meaning": "Current offset into the timing records, initially selected through a relative word and later advanced by three.",
+      "refs": [
+        "848EF8",
+        "848F34",
+        "848F38"
+      ]
+    },
+    {
+      "base": "Parent or child",
+      "offset": "+$16",
+      "size": 1,
+      "meaning": "Set number used to index the three-byte sequence directory.",
+      "refs": [
+        "82828D",
+        "888350",
+        "848F0E"
+      ]
+    },
+    {
+      "base": "Projectile slot",
+      "offset": "+$18",
+      "size": 1,
+      "meaning": "Cleared at initialization.",
+      "refs": [
+        "888352"
+      ]
+    },
+    {
+      "base": "Projectile slot",
+      "offset": "+$1A",
+      "size": 2,
+      "meaning": "Signed X speed in 8.8 units. For parameters one through five the rightward magnitudes are $04CC, $05A4, $0664, $0724 and $07C0. Leftward values are their negatives.",
+      "refs": [
+        "888385",
+        "82820F"
+      ]
+    },
+    {
+      "base": "Projectile slot",
+      "offset": "+$1C",
+      "size": 2,
+      "meaning": "Upward-positive Y step. The five parameters yield $F99C, $FA5C, $FB34, $FC70 and $FE10 in either direction, all moving toward larger Y.",
+      "refs": [
+        "88838C",
+        "828225"
+      ]
+    },
+    {
+      "base": "Projectile slot",
+      "offset": "+$20",
+      "size": 2,
+      "meaning": "Short overlap descriptor $C3EB, read under DBR $86. The first four bytes give zero center offsets and half-extents four.",
+      "refs": [
+        "888391"
+      ]
+    },
+    {
+      "base": "Projectile slot",
+      "offset": "+$22",
+      "size": 4,
+      "meaning": "Previous integer X and Y words in the ordinary sweep.",
+      "refs": [
+        "80D4ED",
+        "80D4F1"
+      ]
+    },
+    {
+      "base": "Projectile slot",
+      "offset": "+$26",
+      "size": 1,
+      "meaning": "Base contact amount eight before the player-side reduction.",
+      "refs": [
+        "888362",
+        "849D37",
+        "849DB1"
+      ]
+    },
+    {
+      "base": "Projectile slot",
+      "offset": "+$27",
+      "size": 1,
+      "meaning": "Local health or enable value initialized to eight, distinct from the linked health test.",
+      "refs": [
+        "888360",
+        "849B05"
+      ]
+    },
+    {
+      "base": "Projectile slot",
+      "offset": "+$28",
+      "size": 1,
+      "meaning": "Contact control field cleared on setup.",
+      "refs": [
+        "888368"
+      ]
+    },
+    {
+      "base": "Projectile slot",
+      "offset": "+$30",
+      "size": 1,
+      "meaning": "Set to one on the child's first update.",
+      "refs": [
+        "888366"
+      ]
+    },
+    {
+      "base": "Parent",
+      "offset": "+$01",
+      "size": 1,
+      "meaning": "Main byte offset $0A selects the combat controller.",
+      "refs": [
+        "88C3B2",
+        "88C6A0"
+      ]
+    },
+    {
+      "base": "Parent",
+      "offset": "+$02",
+      "size": 1,
+      "meaning": "Action byte offset. Four is the firing action, eight and fourteen are its alternate follow-ups.",
+      "refs": [
+        "88C6C6",
+        "88CEEF",
+        "88CF45"
+      ]
+    },
+    {
+      "base": "Parent",
+      "offset": "+$03",
+      "size": 1,
+      "meaning": "Latch for direction and sequence selection, cleared at action transition.",
+      "refs": [
+        "88C84F",
+        "88C853",
+        "88CEF1",
+        "88CF47"
+      ]
+    },
+    {
+      "base": "Parent",
+      "offset": "+$11",
+      "size": 1,
+      "meaning": "Bit six set when player X is at or to the right of the parent.",
+      "refs": [
+        "84ACA0",
+        "84ACB0",
+        "88C881"
+      ]
+    },
+    {
+      "base": "Parent",
+      "offset": "+$27",
+      "size": 1,
+      "meaning": "Low seven bits control child survival. The high bit is ignored.",
+      "refs": [
+        "88C678",
+        "88C688",
+        "88833C",
+        "88833E"
+      ]
+    },
+    {
+      "base": "Parent",
+      "offset": "+$33",
+      "size": 1,
+      "meaning": "Countdown used in setup and in the two timed follow-ups.",
+      "refs": [
+        "88C684",
+        "88C68E",
+        "88C8FA",
+        "88CA24"
+      ]
+    },
+    {
+      "base": "Parent",
+      "offset": "+$36",
+      "size": 1,
+      "meaning": "Short descriptor offset cleared by the firing action.",
+      "refs": [
+        "88C85F",
+        "88C6D7"
+      ]
+    },
+    {
+      "base": "Parent",
+      "offset": "+$3D",
+      "size": 1,
+      "meaning": "Two predicate bits select a three-byte action weight row.",
+      "refs": [
+        "88CEF4",
+        "88CF1A",
+        "88CF26"
+      ]
+    },
+    {
+      "base": "Bank $86",
+      "offset": "$EE37 + 4*i",
+      "size": 4,
+      "meaning": "Two little-endian signed base words per direction. Both are doubled twice before use.",
+      "refs": [
+        "888380",
+        "888387"
+      ]
+    },
+    {
+      "base": "Bank $86",
+      "offset": "$D7A9 + 3*i",
+      "size": 3,
+      "meaning": "Four rows. Read the final weight first, then the middle weight while retaining the remainder.",
+      "refs": [
+        "88CF2E",
+        "88CF3A"
+      ]
+    }
+  ],
+  "pointers": [
+    {
+      "at": "80F7ED",
+      "width": 2,
+      "bank": "80",
+      "target": "80F8D5",
+      "use": "80D4FD",
+      "meaning": "Projectile ID $2D."
+    },
+    {
+      "at": "80F9BD",
+      "width": 2,
+      "bank": "80",
+      "target": "80FBC0",
+      "use": "80D55A",
+      "meaning": "Type 3 parent $65."
+    },
+    {
+      "at": "88C3B7",
+      "width": 2,
+      "bank": "88",
+      "target": "88C3CB",
+      "use": "88C3B4",
+      "meaning": "Entry."
+    },
+    {
+      "at": "88C3B9",
+      "width": 2,
+      "bank": "88",
+      "target": "88C3F7",
+      "use": "88C3B4",
+      "meaning": "Preliminary sequence."
+    },
+    {
+      "at": "88C3BB",
+      "width": 2,
+      "bank": "88",
+      "target": "88C48B",
+      "use": "88C3B4",
+      "meaning": "Main offset four."
+    },
+    {
+      "at": "88C3BD",
+      "width": 2,
+      "bank": "88",
+      "target": "88C570",
+      "use": "88C3B4",
+      "meaning": "Main offset six."
+    },
+    {
+      "at": "88C3BF",
+      "width": 2,
+      "bank": "88",
+      "target": "88C58C",
+      "use": "88C3B4",
+      "meaning": "Preparatory states."
+    },
+    {
+      "at": "88C3C1",
+      "width": 2,
+      "bank": "88",
+      "target": "88C6C0",
+      "use": "88C3B4",
+      "meaning": "Combat."
+    },
+    {
+      "at": "88C3C3",
+      "width": 2,
+      "bank": "88",
+      "target": "88CA36",
+      "use": "88C3B4",
+      "meaning": "Transition."
+    },
+    {
+      "at": "88C3C5",
+      "width": 2,
+      "bank": "88",
+      "target": "88CAD1",
+      "use": "88C3B4",
+      "meaning": "Main offset fourteen."
+    },
+    {
+      "at": "88C3C7",
+      "width": 2,
+      "bank": "88",
+      "target": "88CBC6",
+      "use": "88C3B4",
+      "meaning": "Second combat table."
+    },
+    {
+      "at": "88C3C9",
+      "width": 2,
+      "bank": "88",
+      "target": "88CD30",
+      "use": "88C3B4",
+      "meaning": "Main offset eighteen."
+    },
+    {
+      "at": "88C59B",
+      "width": 2,
+      "bank": "88",
+      "target": "88C667",
+      "use": "88C58E",
+      "meaning": "Restore health."
+    },
+    {
+      "at": "88C59D",
+      "width": 2,
+      "bank": "88",
+      "target": "88C68E",
+      "use": "88C58E",
+      "meaning": "Enter combat."
+    },
+    {
+      "at": "88C73D",
+      "width": 2,
+      "bank": "88",
+      "target": "88C74D",
+      "use": "88C6C8",
+      "meaning": "Action zero."
+    },
+    {
+      "at": "88C73F",
+      "width": 2,
+      "bank": "88",
+      "target": "88C7E0",
+      "use": "88C6C8",
+      "meaning": "Action two."
+    },
+    {
+      "at": "88C741",
+      "width": 2,
+      "bank": "88",
+      "target": "88C84F",
+      "use": "88C6C8",
+      "meaning": "Fire $2D shots."
+    },
+    {
+      "at": "88C743",
+      "width": 2,
+      "bank": "88",
+      "target": "88C89F",
+      "use": "88C6C8",
+      "meaning": "Other projectile path."
+    },
+    {
+      "at": "88C745",
+      "width": 2,
+      "bank": "88",
+      "target": "88C8EA",
+      "use": "88C6C8",
+      "meaning": "Sixty-visit follow-up."
+    },
+    {
+      "at": "88C747",
+      "width": 2,
+      "bank": "88",
+      "target": "88C91F",
+      "use": "88C6C8",
+      "meaning": "Action ten."
+    },
+    {
+      "at": "88C749",
+      "width": 2,
+      "bank": "88",
+      "target": "88C9AE",
+      "use": "88C6C8",
+      "meaning": "Action twelve."
+    },
+    {
+      "at": "88C74B",
+      "width": 2,
+      "bank": "88",
+      "target": "88CA14",
+      "use": "88C6C8",
+      "meaning": "Forty-visit follow-up."
+    },
+    {
+      "at": "80F8D6",
+      "width": 3,
+      "bank": "88",
+      "target": "88833C",
+      "use": "80F8D5",
+      "meaning": "Assigned bridge operand."
+    },
+    {
+      "at": "80FBC1",
+      "width": 3,
+      "bank": "88",
+      "target": "88C3B2",
+      "use": "80FBC0",
+      "meaning": "Parent bridge operand."
+    },
+    {
+      "at": "80D258",
+      "width": 2,
+      "bank": "80",
+      "target": "80D4A3",
+      "use": "80D257",
+      "meaning": "Ordinary sweep."
+    },
+    {
+      "at": "80D253",
+      "width": 2,
+      "bank": "80",
+      "target": "80D4C0",
+      "use": "80D252",
+      "meaning": "Restricted sweep."
+    },
+    {
+      "at": "88C46E",
+      "width": 3,
+      "bank": "82",
+      "target": "82827D",
+      "use": "88C46D",
+      "meaning": "Parent setup."
+    },
+    {
+      "at": "88C856",
+      "width": 3,
+      "bank": "84",
+      "target": "84AC9B",
+      "use": "88C855",
+      "meaning": "Choose direction."
+    },
+    {
+      "at": "88C85C",
+      "width": 3,
+      "bank": "84",
+      "target": "848F07",
+      "use": "88C85B",
+      "meaning": "Start sequence nine."
+    },
+    {
+      "at": "88C862",
+      "width": 3,
+      "bank": "84",
+      "target": "848EEA",
+      "use": "88C861",
+      "meaning": "Advance before status test."
+    },
+    {
+      "at": "88C86F",
+      "width": 3,
+      "bank": "82",
+      "target": "828358",
+      "use": "88C86E",
+      "meaning": "Allocate a projectile."
+    },
+    {
+      "at": "88C86C",
+      "width": 2,
+      "bank": "88",
+      "target": "88CEE1",
+      "use": "88C86B",
+      "meaning": "Select next action."
+    },
+    {
+      "at": "888345",
+      "width": 3,
+      "bank": "82",
+      "target": "8283A3",
+      "use": "888344",
+      "meaning": "Owner ended."
+    },
+    {
+      "at": "88835B",
+      "width": 3,
+      "bank": "84",
+      "target": "848F07",
+      "use": "88835A",
+      "meaning": "Start sequence twelve."
+    },
+    {
+      "at": "8883A0",
+      "width": 3,
+      "bank": "84",
+      "target": "848EEA",
+      "use": "88839F",
+      "meaning": "Advance after status test."
+    },
+    {
+      "at": "8883A8",
+      "width": 3,
+      "bank": "82",
+      "target": "82820A",
+      "use": "8883A7",
+      "meaning": "Motion."
+    },
+    {
+      "at": "8883AC",
+      "width": 3,
+      "bank": "84",
+      "target": "849B03",
+      "use": "8883AB",
+      "meaning": "Body contact."
+    },
+    {
+      "at": "8883B2",
+      "width": 3,
+      "bank": "82",
+      "target": "8280B4",
+      "use": "8883B1",
+      "meaning": "Display bounds."
+    },
+    {
+      "at": "8883BA",
+      "width": 3,
+      "bank": "82",
+      "target": "8283A3",
+      "use": "8883B9",
+      "meaning": "Release after motion."
+    },
+    {
+      "at": "849B26",
+      "width": 2,
+      "bank": "84",
+      "target": "849D07",
+      "use": "849B25",
+      "meaning": "Player response."
+    },
+    {
+      "at": "849B3C",
+      "width": 2,
+      "bank": "84",
+      "target": "849D7E",
+      "use": "849B3B",
+      "meaning": "Vehicle response."
+    },
+    {
+      "at": "888381",
+      "width": 2,
+      "bank": "86",
+      "target": "86EE37",
+      "use": "888380",
+      "meaning": "Absolute X-component base. X8 is four times the angular index."
+    },
+    {
+      "at": "888388",
+      "width": 2,
+      "bank": "86",
+      "target": "86EE39",
+      "use": "888387",
+      "meaning": "Absolute Y-component base at a two-byte displacement."
+    },
+    {
+      "at": "88838F",
+      "width": 2,
+      "bank": "86",
+      "target": "86C3EB",
+      "use": "88838E",
+      "meaning": "Short overlap descriptor installed in +$20."
+    },
+    {
+      "at": "82828B",
+      "width": 2,
+      "bank": "86",
+      "target": "86A5E4",
+      "use": "82828A",
+      "meaning": "Base of two-byte actor set records."
+    },
+    {
+      "at": "88CF3B",
+      "width": 2,
+      "bank": "86",
+      "target": "86D7A9",
+      "use": "88CF3A",
+      "meaning": "Absolute weight table base indexed by X."
+    },
+    {
+      "at": "80D272",
+      "width": 2,
+      "bank": "80",
+      "target": "80D500",
+      "use": "80D271",
+      "meaning": "Parent pass after projectiles."
+    },
+    {
+      "at": "80D50D",
+      "width": 2,
+      "bank": "80",
+      "target": "80D546",
+      "use": "80D50C",
+      "meaning": "Parent snapshot."
+    },
+    {
+      "at": "889751",
+      "width": 3,
+      "bank": "82",
+      "target": "8282D3",
+      "use": "889750",
+      "meaning": "Different pool using the same ID."
+    },
+    {
+      "at": "88C905",
+      "width": 2,
+      "bank": "88",
+      "target": "88CEF4",
+      "use": "88C904",
+      "meaning": "Follow-up selector."
+    },
+    {
+      "at": "88CA33",
+      "width": 2,
+      "bank": "88",
+      "target": "88CEF4",
+      "use": "88CA32",
+      "meaning": "Other follow-up selector."
+    },
+    {
+      "at": "AFA1E3",
+      "width": 3,
+      "bank": "AF",
+      "target": "AFE65B",
+      "use": "848F1C",
+      "meaning": "Set $A1 directory entry. The low word and separate bank byte are read by $848F1C and $848F24."
+    }
+  ],
+  "gaps": [
+    "The placement row and decoded producer establish a static path. Exact attack selection, available slots, interruptions and child lifetimes in a live fight remain unmeasured.",
+    "The parent link is an address without a generation check. The observed health test does not establish behavior after reassignment. Descriptor geometry and all external contact response paths remain separate from this review."
+  ]
+}

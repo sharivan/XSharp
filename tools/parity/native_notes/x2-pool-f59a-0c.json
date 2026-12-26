@@ -1,0 +1,916 @@
+{
+  "id": "x2-pool-f59a-0c",
+  "game": "X2",
+  "title": "Family 0 $0C falling record, grip gate and ten-fragment retirement",
+  "summary": "The $F59A pool selects $07:F543 for ID $0C. Its retention test precedes motion. A shared latch can suppress gravity and the terrain query while leaving the ordinary sequence and visibility path active. Terrain code $3E switches to one independent fragment reservation per dispatch, with retry on pool exhaustion. Leaving the retention band instead bypasses all fragment requests. Both routes rejoin a guarded counter decrement before releasing the slot.",
+  "sources": [
+    "docs/parity/native-code/x2/x2-actor-mecha-arm.md",
+    "XSharp.Enemies.X2/Enemies/Functional/MechaArm.cs",
+    "docs/parity/native-code/x2/x2-actor-barrier-attacker.md",
+    "docs/parity/native-code/x2/x2-actor-sole-solar.md",
+    "docs/parity/native-code/x2/x2-crystal-snail.md"
+  ],
+  "blocks": [
+    {
+      "at": "80CFA1",
+      "count": 16,
+      "m": 8,
+      "x": 8,
+      "role": "Ordinary family 0 pass",
+      "notes": {
+        "80CFA3": "Begin at the first $30-byte slot.",
+        "80CFA7": "Restore byte A and byte indexes per slot.",
+        "80CFAB": "Skip unused slots.",
+        "80CFAD": "Save coordinates and enter the selector.",
+        "80CFB3": "Switch advance path if the update gate changes.",
+        "80CFBB": "End before $1818 after sixteen slots."
+      }
+    },
+    {
+      "at": "80CFC3",
+      "count": 9,
+      "m": 8,
+      "x": 8,
+      "role": "Alternate family 0 admission",
+      "notes": {
+        "80CFC9": "Both registers are byte width here.",
+        "80CFCD": "Skip unused slots.",
+        "80CFCF": "Positive activity takes the visibility-only branch.",
+        "80CFD1": "Negative activity dispatches without copying positions."
+      }
+    },
+    {
+      "at": "80CFD6",
+      "count": 12,
+      "m": 8,
+      "x": 8,
+      "role": "Alternate advance and visibility",
+      "notes": {
+        "80CFD8": "Skip the helper if bit seven is clear.",
+        "80CFDA": "Process the visible slot while withholding normal actor logic.",
+        "80CFE1": "Recheck the ordinary path if the gate clears.",
+        "80CFE6": "Use the same record width as the ordinary pass."
+      }
+    },
+    {
+      "at": "80CFF1",
+      "count": 12,
+      "m": 8,
+      "x": 8,
+      "role": "Coordinate snapshot and indirect call target",
+      "notes": {
+        "80CFF5": "Preserve the integer X coordinate.",
+        "80CFF9": "Preserve the integer Y coordinate.",
+        "80CFFB": "Shared entrance for both callers.",
+        "80CFFF": "Clear only the high visibility bit.",
+        "80D003": "Double the family-local identifier.",
+        "80D005": "JMP uses a word from program bank $80 and inherits the existing JSR return."
+      }
+    },
+    {
+      "at": "80F608",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Family 0 bridge",
+      "notes": {
+        "80F608": "Call the three-state controller with D at its record.",
+        "80F60C": "Return to the pool scan."
+      }
+    },
+    {
+      "at": "07F543",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Even state offsets",
+      "notes": {
+        "07F543": "Index by the state byte directly.",
+        "07F545": "Read the target word in bank $07 without another shift."
+      }
+    },
+    {
+      "at": "07F54E",
+      "count": 23,
+      "m": 8,
+      "x": 8,
+      "role": "Initialize motion and state",
+      "notes": {
+        "07F552": "Use slot four from the first lookup.",
+        "07F558": "Load the corresponding attribute byte.",
+        "07F55C": "Choose group six.",
+        "07F560": "Initialize sequence nine.",
+        "07F566": "Select the visibility helper offset.",
+        "07F568": "No horizontal decrement.",
+        "07F56C": "Subtract $40 per motion update from the vertical velocity.",
+        "07F570": "Clear horizontal velocity.",
+        "07F572": "Start with zero vertical velocity.",
+        "07F577": "Preserve this word without assuming its target bank.",
+        "07F57D": "Set the next state to two.",
+        "07F581": "Wait for another dispatch before testing range."
+      }
+    },
+    {
+      "at": "07F582",
+      "count": 6,
+      "m": 8,
+      "x": 8,
+      "role": "Bypass the burst on range rejection",
+      "notes": {
+        "07F582": "Compute carry from the two camera-relative bounds.",
+        "07F586": "Carry clear admits the record.",
+        "07F58A": "Select retirement.",
+        "07F58C": "Set a nonzero substate for direct removal on the next visit."
+      }
+    },
+    {
+      "at": "07F58F",
+      "count": 14,
+      "m": 8,
+      "x": 8,
+      "role": "Grip suppression, motion and terrain",
+      "notes": {
+        "07F591": "Read the byte also used by Mecha Arm.",
+        "07F595": "Any nonzero value skips motion and terrain without comparing this slot address.",
+        "07F597": "Advance signed velocity and position.",
+        "07F59D": "Zero the horizontal offset and the adjacent byte.",
+        "07F5A2": "Overwrite the second byte with eight and clear the next byte.",
+        "07F5A6": "Query terrain at integer X and Y plus eight.",
+        "07F5AC": "Only equality with $3E enters the burst.",
+        "07F5AE": "Advance the sequence on a miss or while held.",
+        "07F5B2": "Tail-call the narrower visibility test."
+      }
+    },
+    {
+      "at": "07F5B6",
+      "count": 6,
+      "m": 8,
+      "x": 8,
+      "role": "Begin staged retirement",
+      "notes": {
+        "07F5B8": "Require ten successful fragment allocations.",
+        "07F5BC": "Switch to state four.",
+        "07F5BE": "Clear the removal substate so the burst can run."
+      }
+    },
+    {
+      "at": "07F5C1",
+      "count": 9,
+      "m": 8,
+      "x": 8,
+      "role": "Choose removal, ordinary fragment or final request",
+      "notes": {
+        "07F5C3": "Any nonzero substate goes directly to cleanup.",
+        "07F5C9": "Positive remaining count attempts one fragment.",
+        "07F5CB": "Mark complete before the final allocation, even if that allocation fails.",
+        "07F5CD": "Attempt one further effect at the current coordinates.",
+        "07F5D3": "Tail-call the CPU request handler after the helper returns."
+      }
+    },
+    {
+      "at": "07F5D7",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "Reserve from the secondary pool",
+      "notes": {
+        "07F5D7": "Use word indexes for absolute WRAM offsets.",
+        "07F5D9": "Search the independent $20-byte slot pool.",
+        "07F5DD": "Z set means X is available.",
+        "07F5DF": "A failed attempt keeps the count for the next visit."
+      }
+    },
+    {
+      "at": "07F5E0",
+      "count": 28,
+      "m": 8,
+      "x": 16,
+      "role": "Commit a single fragment",
+      "notes": {
+        "07F5E0": "Mark the chosen slot active.",
+        "07F5E5": "The secondary ID is $2B.",
+        "07F5EB": "Commit the post-decrement count n only after success.",
+        "07F5F1": "Parameter is $80 OR floor(n/4), producing two $82, four $81 and four $80 records.",
+        "07F5F9": "Clear both bytes of the auxiliary word.",
+        "07F5FE": "Copy integer X without the fractional byte.",
+        "07F603": "Copy integer Y.",
+        "07F60A": "Zero the high accumulator byte for the index transfer.",
+        "07F60D": "Save the child address in Y.",
+        "07F60E": "X now indexes n from nine down to zero.",
+        "07F611": "Combine the parent attributes with a mask from the data bank.",
+        "07F614": "Restore the child address.",
+        "07F615": "Write the resulting flags.",
+        "07F618": "End this dispatch even if n reached zero."
+      }
+    },
+    {
+      "at": "07F619",
+      "count": 5,
+      "m": 8,
+      "x": 8,
+      "role": "Guarded decrement and release",
+      "notes": {
+        "07F61D": "A zero shared count stays zero.",
+        "07F620": "Store one less for either termination route.",
+        "07F624": "Tail-call the common slot reset."
+      }
+    },
+    {
+      "at": "00DB5C",
+      "count": 6,
+      "m": 8,
+      "x": 8,
+      "role": "Release the current record",
+      "notes": {
+        "00DB5E": "Clear activity and state.",
+        "00DB60": "Clear substate and its neighbor.",
+        "00DB62": "Clear the visibility word. Other bytes may survive."
+      }
+    },
+    {
+      "at": "00D813",
+      "count": 16,
+      "m": 8,
+      "x": 8,
+      "role": "Retention window",
+      "notes": {
+        "00D81F": "Unsigned comparison after adding $40 admits X differences from -64 through 319.",
+        "00D822": "Carry set short-circuits Y.",
+        "00D82E": "Y must fall in the inclusive interval -64 through 287.",
+        "00D831": "Return byte A with carry intact."
+      }
+    },
+    {
+      "at": "00D919",
+      "count": 17,
+      "m": 8,
+      "x": 8,
+      "role": "Signed 8.8 velocity update",
+      "notes": {
+        "00D91F": "Limit the vertical decrement to a byte.",
+        "00D928": "Negating the difference gives old vertical velocity minus the decrement.",
+        "00D936": "Apply the same rule to horizontal velocity.",
+        "00D938": "Integrate before restoring the saved flags."
+      }
+    },
+    {
+      "at": "00D9B0",
+      "count": 25,
+      "m": 16,
+      "x": 8,
+      "role": "Position integration",
+      "notes": {
+        "00D9B4": "Add horizontal velocity to the fraction and low integer byte.",
+        "00D9C3": "Propagate sign and carry into the high X byte.",
+        "00D9CA": "Subtract vertical velocity, moving downward by a quarter pixel on the first free update from rest.",
+        "00D9DF": "Propagate sign and borrow to the high Y byte.",
+        "00D9E1": "Restore flags saved at $00:D919."
+      }
+    },
+    {
+      "at": "00D9E2",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Return from the motion path",
+      "notes": {
+        "00D9E2": "Return at the original byte widths."
+      }
+    },
+    {
+      "at": "08CB5C",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Terrain query wrapper",
+      "notes": {
+        "08CB5C": "Enter the local coordinate sampler."
+      }
+    },
+    {
+      "at": "08CB60",
+      "count": 10,
+      "m": 8,
+      "x": 8,
+      "role": "Switch to scratch direct page",
+      "notes": {
+        "08CB66": "Keep the actor address in X.",
+        "08CB6A": "Use direct page zero for scratch words.",
+        "08CB6D": "Enter the ordinary signed displacement path."
+      }
+    },
+    {
+      "at": "08CB76",
+      "count": 42,
+      "m": 8,
+      "x": 16,
+      "role": "Form the sample and read the code",
+      "notes": {
+        "08CB7A": "Sign extend the horizontal displacement.",
+        "08CB7F": "Add it to integer X.",
+        "08CB8D": "Sign extend the vertical displacement.",
+        "08CB92": "Add it to integer Y.",
+        "08CBB2": "Resolve the map offset from scratch coordinates.",
+        "08CBB5": "Read the word used as the lookup index.",
+        "08CBBD": "Copy the low and high address bytes.",
+        "08CBC2": "Copy the bank and adjacent byte.",
+        "08CBC4": "Fetch through the resulting long pointer plus Y.",
+        "08CBC6": "Retain only the low code byte.",
+        "08CBC9": "Restore the saved byte widths."
+      }
+    },
+    {
+      "at": "08CBCA",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Return to the actor direct page",
+      "notes": {
+        "08CBCB": "Restore the current record base."
+      }
+    },
+    {
+      "at": "00D859",
+      "count": 18,
+      "m": 8,
+      "x": 8,
+      "role": "Narrow visibility window",
+      "notes": {
+        "00D865": "X range is -32 through 287.",
+        "00D868": "Reject outside X before examining Y.",
+        "00D874": "Y range is -16 through 239.",
+        "00D877": "Carry clear selects the visible case.",
+        "00D87B": "Clear visibility without ending the controller."
+      }
+    },
+    {
+      "at": "00D87E",
+      "count": 8,
+      "m": 16,
+      "x": 8,
+      "role": "Visible case",
+      "notes": {
+        "00D882": "Mark the slot visible.",
+        "00D886": "Use +$12, initialized to four here.",
+        "00D88C": "Pass to the visibility helper selected in bank $00."
+      }
+    },
+    {
+      "at": "00DA97",
+      "count": 13,
+      "m": 8,
+      "x": 16,
+      "role": "Effect allocation",
+      "notes": {
+        "00DA99": "Search from $1818.",
+        "00DA9F": "Both bytes of the header must be zero.",
+        "00DAA3": "Step by $20.",
+        "00DAA7": "Stop before $1D18, giving forty records.",
+        "00DAAE": "Return nonzero on exhaustion."
+      }
+    },
+    {
+      "at": "00DAFF",
+      "count": 2,
+      "m": 16,
+      "x": 16,
+      "role": "Successful allocation",
+      "notes": {
+        "00DAFF": "Return byte A, word indexes and Z set."
+      }
+    },
+    {
+      "at": "80D008",
+      "count": 19,
+      "m": 8,
+      "x": 8,
+      "role": "Independent effect pass",
+      "notes": {
+        "80D00A": "Start the $1818 pool.",
+        "80D012": "Skip empty records.",
+        "80D018": "Fetch the effect ID.",
+        "80D01C": "Double-ID indexing uses the effect table in bank $80.",
+        "80D025": "Enforce the same upper bound as the allocator."
+      }
+    },
+    {
+      "at": "80F7AE",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Fragment bridge",
+      "notes": {
+        "80F7AE": "Dispatch to the independent fragment controller."
+      }
+    },
+    {
+      "at": "01F068",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Fragment initialization gate",
+      "notes": {
+        "01F06A": "Zero state selects setup.",
+        "01F06C": "Existing fragments jump to the update body."
+      }
+    },
+    {
+      "at": "01F06F",
+      "count": 12,
+      "m": 8,
+      "x": 8,
+      "role": "Fragment parameter consumption",
+      "notes": {
+        "01F06F": "Mark the record initialized.",
+        "01F07A": "ID $2B retains the ordinary table selection.",
+        "01F085": "Mask off the high parameter bit before computing the record offset.",
+        "01F088": "Start multiplying the remaining index by four."
+      }
+    },
+    {
+      "at": "08E0F0",
+      "count": 11,
+      "m": 8,
+      "x": 8,
+      "role": "Last request preparation",
+      "notes": {
+        "08E0F3": "Invoke the CPU request path before reserving the last effect.",
+        "08E0FB": "Stage X in scratch.",
+        "08E100": "Stage Y in scratch.",
+        "08E106": "Stage the effect configuration bytes.",
+        "08E109": "Branch to the common allocator."
+      }
+    },
+    {
+      "at": "08E0BF",
+      "count": 18,
+      "m": 16,
+      "x": 8,
+      "role": "Last effect is optional",
+      "notes": {
+        "08E0C3": "Request one more effect slot.",
+        "08E0C7": "Failure restores status without changing parent state.",
+        "08E0CE": "On success select effect ID two.",
+        "08E0DA": "Install the staged parameter.",
+        "08E0E5": "Store the staged X.",
+        "08E0EB": "Store the staged Y.",
+        "08E0EE": "Restore the status saved by the request wrapper."
+      }
+    },
+    {
+      "at": "08E0EF",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Last effect return",
+      "notes": {
+        "08E0EF": "Return to the completion tail."
+      }
+    }
+  ],
+  "fields": [
+    {
+      "base": "Family 0 record at D",
+      "offset": "+$00",
+      "size": 1,
+      "meaning": "Activity and alternate-pass sign gate. Records begin at $1518 with stride $30.",
+      "refs": [
+        "80CFA9",
+        "80CFCB",
+        "00DB5E"
+      ]
+    },
+    {
+      "base": "Family 0 record at D",
+      "offset": "+$01",
+      "size": 1,
+      "meaning": "Even state offset. Values zero, two and four select setup, active logic and retirement.",
+      "refs": [
+        "07F543",
+        "07F57D",
+        "07F58A",
+        "07F5BC"
+      ]
+    },
+    {
+      "base": "Family 0 record at D",
+      "offset": "+$02",
+      "size": 1,
+      "meaning": "Retirement flag. Zero permits emission. One follows the final request and four indicates a range exit.",
+      "refs": [
+        "07F57F",
+        "07F58C",
+        "07F5BE",
+        "07F5C1",
+        "07F5CB"
+      ]
+    },
+    {
+      "base": "Family 0 record at D",
+      "offset": "+$04",
+      "size": 3,
+      "meaning": "X in 16.8 format with the fractional byte first.",
+      "refs": [
+        "00D9B6",
+        "00D9C3",
+        "07F5FC"
+      ]
+    },
+    {
+      "base": "Family 0 record at D",
+      "offset": "+$07",
+      "size": 3,
+      "meaning": "Y in 16.8 format. Decreasing vertical velocity increases Y.",
+      "refs": [
+        "00D9CC",
+        "00D9DF",
+        "07F601"
+      ]
+    },
+    {
+      "base": "Family 0 record at D",
+      "offset": "+$0A",
+      "size": 1,
+      "meaning": "Table ID $0C for this path.",
+      "refs": [
+        "80D001"
+      ]
+    },
+    {
+      "base": "Family 0 record at D",
+      "offset": "+$0E",
+      "size": 1,
+      "meaning": "Visibility byte. The dispatch clears its high bit before the controller runs.",
+      "refs": [
+        "80CFFF",
+        "00D87B",
+        "00D882"
+      ]
+    },
+    {
+      "base": "Family 0 record at D",
+      "offset": "+$11",
+      "size": 1,
+      "meaning": "Attributes combined with an index-dependent mask for each child.",
+      "refs": [
+        "07F558",
+        "07F60F"
+      ]
+    },
+    {
+      "base": "Family 0 record at D",
+      "offset": "+$12",
+      "size": 1,
+      "meaning": "Visibility selector four at setup.",
+      "refs": [
+        "07F566",
+        "00D886"
+      ]
+    },
+    {
+      "base": "Family 0 record at D",
+      "offset": "+$16",
+      "size": 1,
+      "meaning": "Sequence group six.",
+      "refs": [
+        "07F55C"
+      ]
+    },
+    {
+      "base": "Family 0 record at D",
+      "offset": "+$18",
+      "size": 1,
+      "meaning": "Lookup result from $7F:8204.",
+      "refs": [
+        "07F552"
+      ]
+    },
+    {
+      "base": "Family 0 record at D",
+      "offset": "+$1A",
+      "size": 2,
+      "meaning": "Signed horizontal velocity.",
+      "refs": [
+        "07F570",
+        "00D936",
+        "00D9B4"
+      ]
+    },
+    {
+      "base": "Family 0 record at D",
+      "offset": "+$1C",
+      "size": 2,
+      "meaning": "Signed vertical velocity.",
+      "refs": [
+        "07F572",
+        "00D928",
+        "00D9CA"
+      ]
+    },
+    {
+      "base": "Family 0 record at D",
+      "offset": "+$1E",
+      "size": 2,
+      "meaning": "Vertical decrement $40 followed by horizontal decrement zero.",
+      "refs": [
+        "07F568",
+        "07F56C",
+        "00D91D",
+        "00D92B"
+      ]
+    },
+    {
+      "base": "Family 0 record at D",
+      "offset": "+$20",
+      "size": 2,
+      "meaning": "Setup word $E677.",
+      "refs": [
+        "07F577"
+      ]
+    },
+    {
+      "base": "Family 0 record at D",
+      "offset": "+$22",
+      "size": 4,
+      "meaning": "Previous integer X and Y in the ordinary pass.",
+      "refs": [
+        "80CFF5",
+        "80CFF9"
+      ]
+    },
+    {
+      "base": "Family 0 record at D",
+      "offset": "+$27",
+      "size": 1,
+      "meaning": "Outstanding fragment count. An unsuccessful allocation leaves it intact.",
+      "refs": [
+        "07F5B8",
+        "07F5C7",
+        "07F5EB",
+        "07F60B"
+      ]
+    },
+    {
+      "base": "Family 0 record at D",
+      "offset": "+$29",
+      "size": 3,
+      "meaning": "Signed X and Y sample offsets zero and eight, followed by a zero byte from the overlapping word write.",
+      "refs": [
+        "07F59D",
+        "07F5A2",
+        "08CB78",
+        "08CB8B"
+      ]
+    },
+    {
+      "base": "WRAM bank $7F",
+      "offset": "$CD6C",
+      "size": 1,
+      "meaning": "Shared Mecha Arm latch. This reader tests the entire byte.",
+      "refs": [
+        "07F591"
+      ]
+    },
+    {
+      "base": "WRAM bank $7F",
+      "offset": "$CD80",
+      "size": 1,
+      "meaning": "Shared byte decremented only when nonzero.",
+      "refs": [
+        "07F619",
+        "07F620"
+      ]
+    },
+    {
+      "base": "ROM data bank $06",
+      "offset": "$E681",
+      "size": 10,
+      "meaning": "Ten one-byte masks indexed in reverse. In ascending address order they cycle $00, $40, $80, $C0 twice and then $00, $40.",
+      "refs": [
+        "07F611"
+      ]
+    },
+    {
+      "base": "Effect at X",
+      "offset": "+$0A",
+      "size": 2,
+      "meaning": "Effect ID $2B followed by a flagged parameter with low index zero, one or two.",
+      "refs": [
+        "07F5E5",
+        "07F5F1",
+        "01F076",
+        "01F083"
+      ]
+    },
+    {
+      "base": "Effect at X",
+      "offset": "+$0C",
+      "size": 2,
+      "meaning": "Auxiliary word cleared on reservation.",
+      "refs": [
+        "07F5F9"
+      ]
+    },
+    {
+      "base": "Effect at X",
+      "offset": "+$11",
+      "size": 1,
+      "meaning": "Parent attributes OR the per-fragment mask.",
+      "refs": [
+        "07F615"
+      ]
+    }
+  ],
+  "pointers": [
+    {
+      "at": "80F5B2",
+      "target": "80F608",
+      "width": 2,
+      "use": "80D005",
+      "meaning": "Family 0 ID $0C contributes $18 to the $F59A word table.",
+      "bank": "80"
+    },
+    {
+      "at": "07F548",
+      "target": "07F54E",
+      "width": 2,
+      "use": "07F545",
+      "meaning": "State offset $00 selects initialization.",
+      "bank": "07"
+    },
+    {
+      "at": "07F54A",
+      "target": "07F582",
+      "width": 2,
+      "use": "07F545",
+      "meaning": "State offset $02 selects retention and motion.",
+      "bank": "07"
+    },
+    {
+      "at": "07F54C",
+      "target": "07F5C1",
+      "width": 2,
+      "use": "07F545",
+      "meaning": "State offset $04 selects retirement.",
+      "bank": "07"
+    },
+    {
+      "at": "80F6A9",
+      "target": "80F7AE",
+      "width": 2,
+      "use": "80D01C",
+      "meaning": "Effect $2B has offset $56 in the $F653 table.",
+      "bank": "80"
+    },
+    {
+      "at": "80CFAE",
+      "target": "80CFF1",
+      "width": 2,
+      "use": "80CFAD",
+      "meaning": "Save coordinates and enter the selector.",
+      "bank": "80"
+    },
+    {
+      "at": "80CFD2",
+      "target": "80CFFB",
+      "width": 2,
+      "use": "80CFD1",
+      "meaning": "Negative activity dispatches without copying positions.",
+      "bank": "80"
+    },
+    {
+      "at": "80CFDB",
+      "target": "00D834",
+      "width": 3,
+      "use": "80CFDA",
+      "meaning": "Process the visible slot while withholding normal actor logic."
+    },
+    {
+      "at": "80F609",
+      "target": "07F543",
+      "width": 3,
+      "use": "80F608",
+      "meaning": "Call the three-state controller with D at its record."
+    },
+    {
+      "at": "07F561",
+      "target": "08C690",
+      "width": 3,
+      "use": "07F560",
+      "meaning": "Initialize sequence nine."
+    },
+    {
+      "at": "07F583",
+      "target": "00D813",
+      "width": 3,
+      "use": "07F582",
+      "meaning": "Compute carry from the two camera-relative bounds."
+    },
+    {
+      "at": "07F598",
+      "target": "00D919",
+      "width": 3,
+      "use": "07F597",
+      "meaning": "Advance signed velocity and position."
+    },
+    {
+      "at": "07F5A7",
+      "target": "08CB5C",
+      "width": 3,
+      "use": "07F5A6",
+      "meaning": "Query terrain at integer X and Y plus eight."
+    },
+    {
+      "at": "07F5AF",
+      "target": "08C673",
+      "width": 3,
+      "use": "07F5AE",
+      "meaning": "Advance the sequence on a miss or while held."
+    },
+    {
+      "at": "07F5B3",
+      "target": "00D859",
+      "width": 3,
+      "use": "07F5B2",
+      "meaning": "Tail-call the narrower visibility test."
+    },
+    {
+      "at": "07F5CE",
+      "target": "08E0F0",
+      "width": 3,
+      "use": "07F5CD",
+      "meaning": "Attempt one further effect at the current coordinates."
+    },
+    {
+      "at": "07F5D4",
+      "target": "00851E",
+      "width": 3,
+      "use": "07F5D3",
+      "meaning": "Tail-call the CPU request handler after the helper returns."
+    },
+    {
+      "at": "07F5DA",
+      "target": "00DA97",
+      "width": 3,
+      "use": "07F5D9",
+      "meaning": "Search the independent $20-byte slot pool."
+    },
+    {
+      "at": "07F625",
+      "target": "00DB5C",
+      "width": 3,
+      "use": "07F624",
+      "meaning": "Tail-call the common slot reset."
+    },
+    {
+      "at": "08CB5D",
+      "target": "08CB60",
+      "width": 2,
+      "use": "08CB5C",
+      "meaning": "Enter the local coordinate sampler.",
+      "bank": "08"
+    },
+    {
+      "at": "08CBB3",
+      "target": "08CC3C",
+      "width": 2,
+      "use": "08CBB2",
+      "meaning": "Resolve the map offset from scratch coordinates.",
+      "bank": "08"
+    },
+    {
+      "at": "80F7AF",
+      "target": "01F068",
+      "width": 3,
+      "use": "80F7AE",
+      "meaning": "Dispatch to the independent fragment controller."
+    },
+    {
+      "at": "01F06D",
+      "target": "01F0F1",
+      "width": 2,
+      "use": "01F06C",
+      "meaning": "Existing fragments jump to the update body.",
+      "bank": "01"
+    },
+    {
+      "at": "08E0F4",
+      "target": "00851E",
+      "width": 3,
+      "use": "08E0F3",
+      "meaning": "Invoke the CPU request path before reserving the last effect."
+    },
+    {
+      "at": "08E0C4",
+      "target": "00DA97",
+      "width": 3,
+      "use": "08E0C3",
+      "meaning": "Request one more effect slot."
+    }
+  ],
+  "gaps": [
+    "The supplied placement tuples contain no family 0 ID $0C. A dynamic creator, stage and named identity remain unresolved. In particular $07:BF57 requests another pool before writing ID $0C. A shared latch with Mecha Arm alone cannot establish ownership.",
+    "The absolute OR table assumes the usual X2 data bank $06. The state words use program bank $07. Dispatcher and bridge addresses use the $80 mirror. The role of the word $E677 at +$20 and the origin of the shared count at $7F:CD80 remain open.",
+    "Offsets describe successful calls under ordinary CPU status. Motion examples assume no external velocity or position writes. Calls are counted by dispatch, with no claim about on-screen timing. No emulator traces, full child lifetime or exact managed counterpart were verified."
+  ]
+}

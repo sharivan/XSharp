@@ -1,0 +1,1281 @@
+{
+  "id": "x1-actor-19",
+  "game": "X1",
+  "title": "Bomb Been carrier decisions, salvo and bomb fuse",
+  "summary": "X1 USA 1.0, SHA-1 449A00631208FBCC8D58209E66D0D488674B7FB1. The $19 dispatch resolves to $82:9F4B. Both level packages use original_object ID 25, routed by BaseEngine to BombBeen. ROM and package tuples match. Each tuple below gives decimal row, X and Y followed by the bus address. Stage $00 has (57,4192,286,$85:84A0), (60,4288,304,$85:84B7), (64,4528,272,$85:84D6), (67,4589,304,$85:84ED), (71,4784,288,$85:850D), (72,4816,314,$85:8515). Stage $08 has (2,570,1091,$85:9A27), (5,809,1101,$85:9A3F), (8,1010,1059,$85:9A57), (10,1205,1068,$85:9A67). All ten are type 3 with parameter zero. The carrier rolls its decision before checking the flight corridor. Crossing an edge can override an attack on the same update. Allocation failure closes the bay immediately. Children are independent 64-byte records with their own floor and wall fuses. Program-bank word tables and the absolute data reads from DBR $86 serve different purposes. The latter assume the normal startup bank selected at $80:801B..801E.",
+  "sources": [
+    "docs/parity/x1-intro/bomb-been.md",
+    "docs/parity/native-code/x1/x1-proximity.md",
+    "XSharp.LevelSandbox/Assets/Levels/X1/00.xlevel",
+    "XSharp.LevelSandbox/Assets/Levels/X1/08.xlevel",
+    "XSharp/Engine/BaseEngine.cs",
+    "XSharp/Engine/Entities/Enemies/BombBeen/BombBeen.cs",
+    "XSharp/Engine/Entities/Enemies/BombBeen/BombBeenBomb.cs",
+    "XSharp.Tests/BombBeenCarrierTests.cs",
+    "XSharp.Tests/BombBeenBombTests.cs"
+  ],
+  "blocks": [
+    {
+      "at": "80D24D",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "Choose the child pass before the later enemy pass.",
+      "notes": {
+        "80D250": "Zero selects ordinary child processing at $80:D257.",
+        "80D252": "A nonzero gate selects an alternate pass.",
+        "80D255": "Skip the ordinary child call on that route."
+      }
+    },
+    {
+      "at": "80D257",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Run the ordinary child scan.",
+      "notes": {
+        "80D257": "This call precedes the enemy scan. A record born in that later pass misses this ordinary scan."
+      }
+    },
+    {
+      "at": "80D267",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "Select the carrier pass.",
+      "notes": {
+        "80D26A": "A zero enemy gate reaches the ordinary scan.",
+        "80D26C": "Otherwise invoke the alternate enemy pass.",
+        "80D26F": "Skip the ordinary call."
+      }
+    },
+    {
+      "at": "80D271",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Run ordinary enemies after children.",
+      "notes": {
+        "80D271": "The carrier can allocate children during this later pass."
+      }
+    },
+    {
+      "at": "80D500",
+      "count": 14,
+      "m": 8,
+      "x": 8,
+      "role": "Visit fifteen enemy slots in address order.",
+      "notes": {
+        "80D502": "Start at $0E68.",
+        "80D505": "D becomes the enemy record.",
+        "80D506": "Select M8/X8 before every slot check.",
+        "80D50A": "Skip empty records.",
+        "80D50C": "Dispatch the active record.",
+        "80D512": "Add 64 bytes. A linked release can leave X16. The loop sets both widths before the next index use.",
+        "80D518": "Stop at the exclusive end $1228."
+      }
+    },
+    {
+      "at": "80D556",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "Dispatch the carrier after the wrapper has cleared bit 7 of +$0E.",
+      "notes": {
+        "80D556": "Read ID $19 in A8.",
+        "80D558": "Double it to byte offset $32.",
+        "80D55A": "Look up the bridge word in program bank $80."
+      }
+    },
+    {
+      "at": "80FA44",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Bridge enemy ID $19 into bank $82.",
+      "notes": {
+        "80FA44": "Call the controller with M8/X8 and the enemy slot as direct page.",
+        "80FA48": "Return to the enemy scan. RTS does not depend on the exit index width."
+      }
+    },
+    {
+      "at": "829F4B",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Dispatch the current carrier phase.",
+      "notes": {
+        "829F4B": "The phase is already an even byte offset.",
+        "829F4D": "Call through six program-bank words for phases 0, 2, 4, 6, 8 and 10."
+      }
+    },
+    {
+      "at": "829F50",
+      "count": 13,
+      "m": 8,
+      "x": 8,
+      "role": "Run proximity and contact checks after the phase. A failed child request can return X16. No index operand precedes the contact helpers.",
+      "notes": {
+        "829F52": "OR the saved attribute bits back into +$11.",
+        "829F54": "Check the wider retention window before either collision call.",
+        "829F58": "Offscreen actors jump to release without an explosion.",
+        "829F5A": "Check player contact first.",
+        "829F5E": "Then check player weapons against an eligible previously submitted actor.",
+        "829F62": "A zero hit result goes directly to the display check.",
+        "829F66": "A hit clears attribute bits 1 through 3 on this update.",
+        "829F6A": "Ignore the high health flag.",
+        "829F6C": "Zero remaining health enters the death effect.",
+        "829F6E": "Make the new display decision last."
+      }
+    },
+    {
+      "at": "829F72",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Death and proximity share an exit.",
+      "notes": {
+        "829F72": "Request the explosion only on the fatal hit route. No drop selector is invoked by this tail.",
+        "829F76": "Rearm a linked placement and release this carrier. There is no child cancellation loop."
+      }
+    },
+    {
+      "at": "829F86",
+      "count": 26,
+      "m": 8,
+      "x": 8,
+      "role": "Initialize health, history and velocity. No movement occurs during setup.",
+      "notes": {
+        "829F86": "Common enemy setup selects phase 2 and clears both velocity words.",
+        "829F8C": "Set display selector 2.",
+        "829F90": "Set health 2.",
+        "829F94": "Set contact damage 2.",
+        "829F9A": "Save attribute mask $0E for post-phase restoration.",
+        "829F9E": "Initialize a 90-update flight interval.",
+        "829FA0": "History zero forces the first decision to attack.",
+        "829FA7": "Install the bank-relative box pointer. Half-extents are 7 by 11.",
+        "829FAC": "Subtract player integer X from carrier integer X.",
+        "829FAF": "No borrow includes equality. It selects leftward velocity.",
+        "829FB4": "To the left of the player, move right by 320 subpixels per flight update.",
+        "829FBA": "Set facing bit 6.",
+        "829FBC": "Join bay setup."
+      }
+    },
+    {
+      "at": "829FBE",
+      "count": 5,
+      "m": 16,
+      "x": 8,
+      "role": "Initialize the leftward branch with A16.",
+      "notes": {
+        "829FC1": "Store -320 subpixels per update.",
+        "829FC7": "Clear facing bit 6."
+      }
+    },
+    {
+      "at": "829FC9",
+      "count": 9,
+      "m": 8,
+      "x": 8,
+      "role": "Select the initial bay group and cache the corridor offset.",
+      "notes": {
+        "829FCB": "Set the bay group to zero.",
+        "829FCD": "Start group zero.",
+        "829FD1": "Use word offset zero by default.",
+        "829FD6": "Stage zero keeps the first corridor.",
+        "829FDA": "Every nonzero stage selects byte offset 2. The second placed stage is $08."
+      }
+    },
+    {
+      "at": "829FDD",
+      "count": 12,
+      "m": 8,
+      "x": 8,
+      "role": "Flight integrates horizontally before making the timed decision.",
+      "notes": {
+        "829FDD": "Apply stored horizontal velocity, including the fraction.",
+        "829FE1": "Advance the current sequence.",
+        "829FE5": "Age the flight timer.",
+        "829FE7": "While time remains go straight to the corridor check.",
+        "829FEB": "Reload 90 before deciding.",
+        "829FEF": "Pass mask 3 in Y8.",
+        "829FF1": "Pass decision history in A to the run-length limiter.",
+        "829FF5": "Store the new history even if a boundary later overrides the phase.",
+        "829FF7": "Bit 7 set requests an attack.",
+        "829FF9": "A wait decision still checks the flight limits."
+      }
+    },
+    {
+      "at": "829FFC",
+      "count": 5,
+      "m": 8,
+      "x": 8,
+      "role": "Request an attack before testing the corridor.",
+      "notes": {
+        "829FFE": "Select opening phase 4.",
+        "82A002": "Start its separate eight-update timer.",
+        "82A004": "A simultaneous edge violation can immediately replace phase 4."
+      }
+    },
+    {
+      "at": "84AC2B",
+      "count": 18,
+      "m": 8,
+      "x": 8,
+      "role": "Limit consecutive identical choices. This caller uses M8/X8 with mask 3.",
+      "notes": {
+        "84AC2F": "Temporarily select scratch direct page zero.",
+        "84AC30": "Save incoming history.",
+        "84AC32": "Save the mask.",
+        "84AC36": "Initial history zero bypasses the RNG and starts attack history $81.",
+        "84AC38": "Later decisions always draw once.",
+        "84AC3E": "Masked zero requests an attack. Values 1 through 3 request continued flight.",
+        "84AC42": "A previous wait retains its count.",
+        "84AC44": "A switch to waiting starts at count zero before incrementing.",
+        "84AC47": "Store the incremented wait count.",
+        "84AC4B": "Counts 1 and 2 are accepted.",
+        "84AC4D": "A third wait is forced to attack count one."
+      }
+    },
+    {
+      "at": "84AC4F",
+      "count": 11,
+      "m": 8,
+      "x": 8,
+      "role": "Count attacks and return the bounded decision byte.",
+      "notes": {
+        "84AC51": "A prior attack continues its count.",
+        "84AC53": "Start a new attack run with the sign bit set.",
+        "84AC56": "Keep the signed history in scratch.",
+        "84AC58": "Compare the low seven bits alone.",
+        "84AC5C": "A third attack is forced to wait count one.",
+        "84AC5E": "Restore the original direct page.",
+        "84AC5F": "Reload the byte through absolute scratch so N describes the result."
+      }
+    },
+    {
+      "at": "82A0B5",
+      "count": 10,
+      "m": 8,
+      "x": 8,
+      "role": "Compare moved integer X with the selected pair of inclusive and exclusive bounds.",
+      "notes": {
+        "82A0B5": "Use byte offset 0 or 2 for two parallel tables.",
+        "82A0B9": "Read the inclusive upper bound at $86:CAFE or $86:CB00.",
+        "82A0BE": "An integer X above the limit exits.",
+        "82A0C0": "Read the exclusive lower bound at $86:CB02 or $86:CB04.",
+        "82A0C5": "Equality with the lower endpoint also exits. Allowed X is 3969 through 4832 in stage 00 and 1 through 1440 in stage 08."
+      }
+    },
+    {
+      "at": "82A0CA",
+      "count": 9,
+      "m": 16,
+      "x": 8,
+      "role": "Replace flight or a pending opening with vertical escape.",
+      "notes": {
+        "82A0CD": "Set positive upward velocity to one pixel per update.",
+        "82A0CF": "Clear horizontal velocity.",
+        "82A0D5": "Select phase $0A, retaining both stored timers.",
+        "82A0D9": "Initialize group zero. Upward motion waits for the next dispatch."
+      }
+    },
+    {
+      "at": "82A0AC",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Continue the escape until the common retirement test succeeds.",
+      "notes": {
+        "82A0AC": "Apply only the Y velocity.",
+        "82A0B0": "Advance the sequence. No further attack decision is made here."
+      }
+    },
+    {
+      "at": "82A007",
+      "count": 19,
+      "m": 8,
+      "x": 8,
+      "role": "Open in three eight-update intervals while retaining X velocity.",
+      "notes": {
+        "82A007": "Advance before changing the bay group.",
+        "82A00B": "Decrement the separate opening timer.",
+        "82A00D": "A positive remainder ends this phase update.",
+        "82A013": "Groups zero and one advance by one.",
+        "82A017": "At the end of group two select launch phase 6.",
+        "82A019": "Start with shot index zero.",
+        "82A01B": "Increment the expired timer to one so the first request occurs next update.",
+        "82A023": "Form player X minus carrier X using integer words.",
+        "82A027": "Bring the difference high byte into A8.",
+        "82A02A": "Latch only the sign bit. Equal X selects positive shot speed even though equal X at spawn selected leftward flight."
+      }
+    },
+    {
+      "at": "82A02D",
+      "count": 6,
+      "m": 8,
+      "x": 8,
+      "role": "Advance one opening group.",
+      "notes": {
+        "82A02E": "Store the new bay group.",
+        "82A030": "Select that group after this tick already advanced the previous sequence.",
+        "82A036": "Restart the eight-update interval."
+      }
+    },
+    {
+      "at": "82A039",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Wait for a launch opportunity.",
+      "notes": {
+        "82A03B": "A nonzero timer skips allocation but advances the sequence.",
+        "82A03D": "The child allocator returns A8 and X16 on both outcomes. Z set means X holds a free address."
+      }
+    },
+    {
+      "at": "828358",
+      "count": 13,
+      "m": 8,
+      "x": 8,
+      "role": "Search the dedicated eight-child pool.",
+      "notes": {
+        "828358": "Select word widths.",
+        "828360": "The occupancy and phase word must be zero together. The success stub sets M and Z and keeps X16.",
+        "828364": "Advance by $40 bytes.",
+        "82835A": "First child at $1428.",
+        "82836B": "The last possible child is $15E8. Stop before $1628.",
+        "82836F": "Return a nonzero byte on exhaustion, retaining X16."
+      }
+    },
+    {
+      "at": "82A041",
+      "count": 19,
+      "m": 8,
+      "x": 16,
+      "role": "Create one independent child or close the bay on failure.",
+      "notes": {
+        "82A041": "A full pool aborts the remainder of this salvo without advancing the ordinal.",
+        "82A043": "Set the low occupancy byte to one. The phase stays zero.",
+        "82A048": "Combine the previously latched sign with ordinal 0, 1 or 2.",
+        "82A04A": "Store the packed variant in child +$0B.",
+        "82A04F": "Set child ID $0B in its own directory.",
+        "82A056": "Copy only the integer parent X.",
+        "82A05F": "Copy integer Y plus 10. Neither coordinate fraction nor either velocity word is initialized here.",
+        "82A062": "Return both widths to eight bits after successful creation.",
+        "82A068": "Dispatch by twice the ordinal. No parent or child pointer has been exchanged."
+      }
+    },
+    {
+      "at": "82A071",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Delay after the first success.",
+      "notes": {
+        "82A071": "Load 24 for the second release.",
+        "82A073": "Use the shared timer and ordinal update."
+      }
+    },
+    {
+      "at": "82A075",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "Delay after the second success.",
+      "notes": {
+        "82A075": "Load 48 for the third release.",
+        "82A077": "Store the delay. Uninterrupted release offsets are 0, 24 and 72 from the first launch.",
+        "82A079": "Advance only after a successful nonfinal release.",
+        "82A07B": "Join sequence advancement."
+      }
+    },
+    {
+      "at": "82A07D",
+      "count": 6,
+      "m": 8,
+      "x": 8,
+      "role": "Close after the third release or any failed allocation. X8 on ordinary success, X16 on failure.",
+      "notes": {
+        "82A07F": "Select phase 8.",
+        "82A083": "Initialize the closing timer to eight.",
+        "82A085": "Advance the sequence on launch and nonlaunch updates. This helper saves and restores P."
+      }
+    },
+    {
+      "at": "82A08A",
+      "count": 16,
+      "m": 8,
+      "x": 8,
+      "role": "Close in two eight-update intervals, then resume flight.",
+      "notes": {
+        "82A08C": "While the counter remains positive only advance the sequence.",
+        "82A091": "Step the bay group down from two to one or one to zero.",
+        "82A093": "Select the new group before advancing it this tick.",
+        "82A099": "Reload eight provisionally.",
+        "82A09D": "Group one remains in the closing phase.",
+        "82A0A1": "Group zero restores phase 2.",
+        "82A0A5": "Replace the provisional timer with 90.",
+        "82A0A7": "Tick the current group even when this update selected it."
+      }
+    },
+    {
+      "at": "80D4A3",
+      "count": 14,
+      "m": 8,
+      "x": 8,
+      "role": "Ordinary child scan uses the same base and upper limit as the allocator.",
+      "notes": {
+        "80D4A5": "Begin at $1428.",
+        "80D4A8": "Select this child as direct page.",
+        "80D4A9": "Force byte registers before checking occupancy.",
+        "80D4AD": "Vacant slots are skipped.",
+        "80D4AF": "The child wrapper records the previous coordinates before dispatch.",
+        "80D4B5": "Advance 64 bytes.",
+        "80D4BB": "Repeat below $1628."
+      }
+    },
+    {
+      "at": "80D4F9",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "Select the child bridge.",
+      "notes": {
+        "80D4F9": "ID $0B is read with M8/X8 after $80:D4F3.",
+        "80D4FD": "Index the program-bank directory at $80:F793 by byte offset $16."
+      }
+    },
+    {
+      "at": "80F82B",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Bridge child $0B into bank $82.",
+      "notes": {
+        "80F82B": "Call the bomb controller with the child as direct page."
+      }
+    },
+    {
+      "at": "828C4C",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Dispatch the child independently of the carrier.",
+      "notes": {
+        "828C4C": "Read the child phase as an even byte offset.",
+        "828C4E": "Five word targets cover initialization, flight, floor, wall and blast."
+      }
+    },
+    {
+      "at": "828C5B",
+      "count": 29,
+      "m": 8,
+      "x": 8,
+      "role": "Initialize on the first child dispatch without moving.",
+      "notes": {
+        "828C5D": "Temporarily present the carrier ID $19 to shared setup.",
+        "828C5F": "Setup selects phase 2 and clears both speed words and acceleration bytes.",
+        "828C65": "Restore the actual child ID $0B.",
+        "828C67": "Store $0B as the local mode.",
+        "828C6B": "Clear the display selector.",
+        "828C6F": "Set contact damage to one.",
+        "828C71": "Initialize health to one.",
+        "828C75": "Subtract $40 subpixels of upward speed on each flight update.",
+        "828C79": "The byte shift discards the packed direction bit and doubles the ordinal.",
+        "828C7D": "Read one of three magnitudes at $86:C11F, indexed by byte offsets 0, 2 and 4. Values are 128, 384 and 768.",
+        "828C80": "Reload the original variant into X8 while A remains wide.",
+        "828C82": "A clear high bit retains positive X speed.",
+        "828C84": "Otherwise complement and increment to negate the word.",
+        "828C88": "Write signed horizontal speed.",
+        "828C8D": "Install the small bomb descriptor.",
+        "828C93": "Start group 3.",
+        "828C97": "Run the display check without moving."
+      }
+    },
+    {
+      "at": "828C9B",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "Only flight applies gravity and tests proximity.",
+      "notes": {
+        "828C9B": "Subtract the gravity byte before integrating both velocities.",
+        "828C9F": "Check the moved position against the retention window.",
+        "828CA3": "Carry clear permits terrain resolution.",
+        "828CA5": "Outside the window, release immediately before probing."
+      }
+    },
+    {
+      "at": "828CA9",
+      "count": 15,
+      "m": 8,
+      "x": 8,
+      "role": "Plant on floor or side contact.",
+      "notes": {
+        "828CA9": "Resolve terrain using the descriptor and previous position.",
+        "828CB1": "No bits among $07 means flight continues. A ceiling bit alone cannot start the fuse.",
+        "828CB3": "Reset the fuse stage.",
+        "828CB7": "Start with 40 supported updates.",
+        "828CBD": "Only if bit 2 is clear consider side contact. Floor wins on simultaneous contact.",
+        "828CC1": "Select phase 4 without erasing either velocity.",
+        "828CC5": "Start floor group 4.",
+        "828CC9": "Submit immediately without consuming a fuse update."
+      }
+    },
+    {
+      "at": "828CCB",
+      "count": 9,
+      "m": 8,
+      "x": 8,
+      "role": "Select wall support when the floor was absent.",
+      "notes": {
+        "828CCD": "A clear bit 0 skips the facing change.",
+        "828CD1": "Right contact sets bit 6. The other side does not explicitly clear a preexisting bit here.",
+        "828CD5": "Select phase 6.",
+        "828CD9": "Start wall group 8.",
+        "828CDD": "Update the display gate."
+      }
+    },
+    {
+      "at": "828CE1",
+      "count": 14,
+      "m": 8,
+      "x": 8,
+      "role": "Check floor support before each fuse decrement.",
+      "notes": {
+        "828CE1": "Probe directly below the integer center.",
+        "828CE5": "Set Y offset to 12 pixels.",
+        "828CE7": "Read the material byte.",
+        "828CED": "Below $34 triggers an immediate blast. No low-six-bit mask is applied here.",
+        "828CEF": "Otherwise decrement remaining time.",
+        "828CF1": "A live timer skips the stage change.",
+        "828CF3": "Advance the completed stage count.",
+        "828CF9": "Counts one through three select another interval.",
+        "828CFB": "Loss of support or completion of stage four starts the blast.",
+        "828CFE": "Submit the new state without executing its active blast logic yet."
+      }
+    },
+    {
+      "at": "828D02",
+      "count": 8,
+      "m": 8,
+      "x": 8,
+      "role": "Select the next floor interval.",
+      "notes": {
+        "828D03": "Add four to the new stage for the floor group.",
+        "828D05": "Select this group before advancing.",
+        "828D0B": "Index the byte table $86:C125 by 1, 2 or 3, giving 20, 10 and 10. Initial 40 was immediate.",
+        "828D0E": "Reload the timer.",
+        "828D10": "Advance the group even on this selection update.",
+        "828D14": "Apply the display gate."
+      }
+    },
+    {
+      "at": "828D18",
+      "count": 19,
+      "m": 8,
+      "x": 8,
+      "role": "Wall support uses a horizontal sample with the same timer logic.",
+      "notes": {
+        "828D1B": "The second shift places attribute bit 6 into carry.",
+        "828D1E": "Carry set keeps +8. Otherwise replace with -8.",
+        "828D22": "Save the horizontal probe offset.",
+        "828D24": "Sample at center Y.",
+        "828D26": "Read the raw material.",
+        "828D2C": "A value below $34 starts a blast before timer work.",
+        "828D2E": "Decrement only with support.",
+        "828D30": "Keep the current stage until zero.",
+        "828D32": "Advance the completed stage count.",
+        "828D38": "Continue through stages one to three.",
+        "828D3A": "Invoke the same blast setup as floor contact.",
+        "828D3D": "Return via the display check."
+      }
+    },
+    {
+      "at": "828D41",
+      "count": 8,
+      "m": 8,
+      "x": 8,
+      "role": "Select the next wall interval.",
+      "notes": {
+        "828D42": "Use group 8 plus the stage.",
+        "828D44": "Select the new group.",
+        "828D4A": "Read the same three reload values used for the floor.",
+        "828D4D": "The four intervals total 80 supported updates.",
+        "828D4F": "Advance the selected group.",
+        "828D53": "Submission is independent of whether the fuse remains active."
+      }
+    },
+    {
+      "at": "828D57",
+      "count": 5,
+      "m": 8,
+      "x": 8,
+      "role": "Run the blast until its completion flag.",
+      "notes": {
+        "828D57": "Check player contact before advancing.",
+        "828D5B": "Update the current sequence.",
+        "828D61": "A clear high bit of +$0F keeps the blast alive.",
+        "828D63": "Otherwise release this child slot."
+      }
+    },
+    {
+      "at": "828D67",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Display a surviving blast.",
+      "notes": {
+        "828D67": "Only the display gate runs here, without the flight proximity test."
+      }
+    },
+    {
+      "at": "828D6B",
+      "count": 19,
+      "m": 8,
+      "x": 8,
+      "role": "Switch the planted child to a blast in the same slot.",
+      "notes": {
+        "828D6D": "Issue the existing event command.",
+        "828D73": "Set phase 8.",
+        "828D79": "Replace the local display byte.",
+        "828D7D": "Switch the sequence family.",
+        "828D81": "Initialize group zero.",
+        "828D8A": "Install $86:C11B. Zero offsets and half-extents 10 by 10 supersede the small flight box.",
+        "828D94": "Replace attribute bits 1 through 3 with $04."
+      }
+    },
+    {
+      "at": "82833B",
+      "count": 2,
+      "m": 16,
+      "x": 16,
+      "role": "Shared child allocation success exit.",
+      "notes": {
+        "82833B": "Set M and Z together. X16 still holds the selected address."
+      }
+    },
+    {
+      "at": "8283A3",
+      "count": 7,
+      "m": 8,
+      "x": 8,
+      "role": "Child release preserves motion residue for later allocations.",
+      "notes": {
+        "8283A5": "Clear occupancy and phase.",
+        "8283A7": "Clear the local state word.",
+        "8283A9": "Clear display state.",
+        "8283AB": "Clear secondary contacts. Fraction and velocity bytes lie outside all four stores."
+      }
+    },
+    {
+      "at": "8490F9",
+      "count": 9,
+      "m": 16,
+      "x": 16,
+      "role": "Material sampler tail reached from the planted child via $84:90A0 and $84:90A4.",
+      "notes": {
+        "849101": "Stage data supplies the collision table address.",
+        "849106": "Copy the word containing its bank byte into scratch.",
+        "849108": "Read the collision entry through the long pointer.",
+        "8490FD": "Use the map lookup value as a word-sized collision table index.",
+        "84910A": "Retain all eight bits of this byte, including the high two.",
+        "84910D": "Restore the saved status before restoring the caller registers."
+      }
+    }
+  ],
+  "fields": [
+    {
+      "base": "Carrier direct page",
+      "offset": "+$01",
+      "size": 1,
+      "meaning": "Byte offset in the six-word phase table. The normal progression uses 0, 2, 4, 6 and 8. Escape uses 10.",
+      "refs": [
+        "829F4B",
+        "829FFE",
+        "82A017",
+        "82A07F",
+        "82A0A1",
+        "82A0D5"
+      ]
+    },
+    {
+      "base": "Carrier direct page",
+      "offset": "+$02",
+      "size": 1,
+      "meaning": "Shot ordinal from zero through two. Doubled for the post-launch table. Only the first two successes increment it.",
+      "refs": [
+        "82A019",
+        "82A048",
+        "82A064",
+        "82A079"
+      ]
+    },
+    {
+      "base": "Carrier direct page",
+      "offset": "+$05",
+      "size": 2,
+      "meaning": "Integer carrier X in pixels. Used in unsigned initial facing and corridor comparisons and the later signed aim difference.",
+      "refs": [
+        "829FA9",
+        "82A023",
+        "82A054",
+        "82A0BC",
+        "82A0C3"
+      ]
+    },
+    {
+      "base": "Carrier direct page",
+      "offset": "+$08",
+      "size": 2,
+      "meaning": "Integer carrier Y in pixels. The release adds ten before writing the child position.",
+      "refs": [
+        "82A059",
+        "82A05C"
+      ]
+    },
+    {
+      "base": "Carrier direct page",
+      "offset": "+$0A",
+      "size": 1,
+      "meaning": "Type 3 ID $19, used at byte offset $32 of the enemy directory.",
+      "refs": [
+        "80D556",
+        "80D558"
+      ]
+    },
+    {
+      "base": "Carrier direct page",
+      "offset": "+$11",
+      "size": 1,
+      "meaning": "Bit 6 selects the initial horizontal direction. Bits 1 through 3 are restored from +$33 and cleared on a hit.",
+      "refs": [
+        "829FBA",
+        "829FC7",
+        "829F52",
+        "829F66"
+      ]
+    },
+    {
+      "base": "Carrier direct page",
+      "offset": "+$1A",
+      "size": 2,
+      "meaning": "Signed horizontal speed in 1/256 pixel per update. Paused during phases 4, 6 and 8. Cleared on escape.",
+      "refs": [
+        "829FB4",
+        "829FC1",
+        "829FDD",
+        "82A0CF"
+      ]
+    },
+    {
+      "base": "Carrier direct page",
+      "offset": "+$1C",
+      "size": 2,
+      "meaning": "Signed upward velocity set to +256 subpixels per update during escape.",
+      "refs": [
+        "82A0CD",
+        "82A0AC"
+      ]
+    },
+    {
+      "base": "Carrier direct page",
+      "offset": "+$20",
+      "size": 2,
+      "meaning": "Bank-relative carrier descriptor word $CAFA. Center offsets are zero and half-extents are 7 by 11.",
+      "refs": [
+        "829FA7"
+      ]
+    },
+    {
+      "base": "Carrier direct page",
+      "offset": "+$27",
+      "size": 1,
+      "meaning": "Health starts at two. The fatal hit check uses bits 0 to 6.",
+      "refs": [
+        "829F90",
+        "829F68",
+        "829F6A"
+      ]
+    },
+    {
+      "base": "Carrier direct page",
+      "offset": "+$33",
+      "size": 1,
+      "meaning": "Cached attribute bits $0E. ORed back into +$11 after each phase.",
+      "refs": [
+        "829F9A",
+        "829F50"
+      ]
+    },
+    {
+      "base": "Carrier direct page",
+      "offset": "+$34",
+      "size": 1,
+      "meaning": "Bay group 0 through 2. Increments on opening and decrements on closure.",
+      "refs": [
+        "829FCB",
+        "82A00F",
+        "82A02E",
+        "82A091"
+      ]
+    },
+    {
+      "base": "Carrier direct page",
+      "offset": "+$35",
+      "size": 1,
+      "meaning": "Opening interval or release delay in updates. Seed eight for opening, one before the first release, then 24 and 48.",
+      "refs": [
+        "82A002",
+        "82A00B",
+        "82A01B",
+        "82A039",
+        "82A077"
+      ]
+    },
+    {
+      "base": "Carrier direct page",
+      "offset": "+$37",
+      "size": 1,
+      "meaning": "Decision history. Zero forces the first attack. Bit 7 records attack, low bits count one or two consecutive choices.",
+      "refs": [
+        "829FA0",
+        "829FED",
+        "829FF5"
+      ]
+    },
+    {
+      "base": "Carrier direct page",
+      "offset": "+$38",
+      "size": 1,
+      "meaning": "Flight decision counter of 90 or closing interval of eight. Independent of +$35.",
+      "refs": [
+        "829F9E",
+        "829FE5",
+        "82A083",
+        "82A08A",
+        "82A0A5"
+      ]
+    },
+    {
+      "base": "Carrier direct page",
+      "offset": "+$39",
+      "size": 1,
+      "meaning": "Aim retained across the salvo. Bit 7 is the sign of player X minus carrier X at the end of opening.",
+      "refs": [
+        "82A02A",
+        "82A046"
+      ]
+    },
+    {
+      "base": "Carrier direct page",
+      "offset": "+$3A",
+      "size": 1,
+      "meaning": "Corridor table byte offset zero for the Intro and two for any nonzero stage.",
+      "refs": [
+        "829FD1",
+        "829FDA",
+        "82A0B5"
+      ]
+    },
+    {
+      "base": "DBR $86",
+      "offset": "$CAFE",
+      "size": 4,
+      "meaning": "Two inclusive upper X words, $12E0 and $05A0.",
+      "refs": [
+        "82A0B9"
+      ]
+    },
+    {
+      "base": "DBR $86",
+      "offset": "$CB02",
+      "size": 4,
+      "meaning": "Two exclusive lower X words, $0F80 and zero.",
+      "refs": [
+        "82A0C0"
+      ]
+    },
+    {
+      "base": "DBR $86",
+      "offset": "$C11F",
+      "size": 6,
+      "meaning": "Three little-endian positive X speed magnitudes, selected by byte offsets 0, 2 and 4. The sign is applied afterward.",
+      "refs": [
+        "828C7D"
+      ]
+    },
+    {
+      "base": "DBR $86",
+      "offset": "$C125",
+      "size": 4,
+      "meaning": "Fuse duration bytes 40,20,10,10. Initial duration is immediate. The two reload paths read offsets 1 through 3 only.",
+      "refs": [
+        "828CB7",
+        "828D0B",
+        "828D4A"
+      ]
+    },
+    {
+      "base": "Bomb child at $1428 + 64*n",
+      "offset": "+$00",
+      "size": 1,
+      "meaning": "Occupancy set to one on publication. Allocation requires the first word to be zero.",
+      "refs": [
+        "82835D",
+        "82A043",
+        "8283A5"
+      ]
+    },
+    {
+      "base": "Bomb child at $1428 + 64*n",
+      "offset": "+$01",
+      "size": 1,
+      "meaning": "Even phase. Zero initializes, 2 flies, 4 sits on a floor, 6 attaches to a side and 8 runs the blast.",
+      "refs": [
+        "828C4C",
+        "828CC1",
+        "828CD5",
+        "828D73"
+      ]
+    },
+    {
+      "base": "Bomb child at $1428 + 64*n",
+      "offset": "+$04",
+      "size": 3,
+      "meaning": "X fraction and integer word. Only integer bytes +$05 and +$06 are replaced on allocation.",
+      "refs": [
+        "82A056"
+      ]
+    },
+    {
+      "base": "Bomb child at $1428 + 64*n",
+      "offset": "+$07",
+      "size": 3,
+      "meaning": "Y fraction and integer word. Only +$08 and +$09 receive carrier Y plus 10.",
+      "refs": [
+        "82A05F"
+      ]
+    },
+    {
+      "base": "Bomb child at $1428 + 64*n",
+      "offset": "+$0A",
+      "size": 1,
+      "meaning": "Child ID $0B. Temporarily becomes $19 during the shared initializer.",
+      "refs": [
+        "82A04F",
+        "80D4F9",
+        "828C5D",
+        "828C65"
+      ]
+    },
+    {
+      "base": "Bomb child at $1428 + 64*n",
+      "offset": "+$0B",
+      "size": 1,
+      "meaning": "Packed parameter. Bit 7 negates X speed. Bits 0 and 1 encode the three valid ordinals.",
+      "refs": [
+        "82A04A",
+        "828C77",
+        "828C80"
+      ]
+    },
+    {
+      "base": "Bomb child at $1428 + 64*n",
+      "offset": "+$11",
+      "size": 1,
+      "meaning": "Bit 6 selects the wall probe side. Blast setup replaces bits 1 through 3.",
+      "refs": [
+        "828CD1",
+        "828D18",
+        "828D94"
+      ]
+    },
+    {
+      "base": "Bomb child at $1428 + 64*n",
+      "offset": "+$1A",
+      "size": 2,
+      "meaning": "Signed launch velocity. Latched into the record on initialization and retained through planting and release.",
+      "refs": [
+        "828C88",
+        "828C9B"
+      ]
+    },
+    {
+      "base": "Bomb child at $1428 + 64*n",
+      "offset": "+$1E",
+      "size": 1,
+      "meaning": "Unsigned gravity $40 subpixels per update squared, subtracted from native upward velocity.",
+      "refs": [
+        "828C75",
+        "828C9B"
+      ]
+    },
+    {
+      "base": "Bomb child at $1428 + 64*n",
+      "offset": "+$20",
+      "size": 2,
+      "meaning": "Contact descriptor offset in bank $86. $C111 uses center (0,2), half-extents (5,6) and terrain half-extents (4,4). The blast replaces it with $C11B.",
+      "refs": [
+        "828C8D",
+        "828D8A"
+      ]
+    },
+    {
+      "base": "Bomb child at $1428 + 64*n",
+      "offset": "+$2B",
+      "size": 1,
+      "meaning": "Terrain bit 2 indicates floor, bit 0 the right side and bit 1 the other side. Floor takes precedence.",
+      "refs": [
+        "828CAD",
+        "828CB9",
+        "828CCB"
+      ]
+    },
+    {
+      "base": "Bomb child at $1428 + 64*n",
+      "offset": "+$37",
+      "size": 1,
+      "meaning": "Completed supported intervals, starting at zero and entering the blast on the fourth completion.",
+      "refs": [
+        "828CB3",
+        "828CF3",
+        "828D32"
+      ]
+    },
+    {
+      "base": "Bomb child at $1428 + 64*n",
+      "offset": "+$38",
+      "size": 1,
+      "meaning": "Remaining supported updates for the active fuse interval. Loss of support bypasses the decrement.",
+      "refs": [
+        "828CB7",
+        "828CEF",
+        "828D0E",
+        "828D2E",
+        "828D4D"
+      ]
+    }
+  ],
+  "pointers": [
+    {
+      "at": "80D258",
+      "width": 2,
+      "bank": "80",
+      "target": "80D4A3",
+      "use": "80D257",
+      "meaning": "Earlier ordinary child scan."
+    },
+    {
+      "at": "80D272",
+      "width": 2,
+      "bank": "80",
+      "target": "80D500",
+      "use": "80D271",
+      "meaning": "Later ordinary enemy scan."
+    },
+    {
+      "at": "80F925",
+      "width": 2,
+      "bank": "80",
+      "target": "80FA44",
+      "use": "80D55A",
+      "meaning": "Carrier ID $19 in the word table based at $80:F8F3."
+    },
+    {
+      "at": "80FA45",
+      "width": 3,
+      "target": "829F4B",
+      "use": "80FA44",
+      "meaning": "Long call to the carrier entry."
+    },
+    {
+      "at": "829F7A",
+      "width": 2,
+      "bank": "82",
+      "target": "829F86",
+      "use": "829F4D",
+      "meaning": "Carrier offset 0 initializes."
+    },
+    {
+      "at": "829F7C",
+      "width": 2,
+      "bank": "82",
+      "target": "829FDD",
+      "use": "829F4D",
+      "meaning": "Offset 2 flies and chooses attacks."
+    },
+    {
+      "at": "829F7E",
+      "width": 2,
+      "bank": "82",
+      "target": "82A007",
+      "use": "829F4D",
+      "meaning": "Offset 4 opens and latches aim."
+    },
+    {
+      "at": "829F80",
+      "width": 2,
+      "bank": "82",
+      "target": "82A039",
+      "use": "829F4D",
+      "meaning": "Offset 6 attempts the salvo."
+    },
+    {
+      "at": "829F82",
+      "width": 2,
+      "bank": "82",
+      "target": "82A08A",
+      "use": "829F4D",
+      "meaning": "Offset 8 closes."
+    },
+    {
+      "at": "829F84",
+      "width": 2,
+      "bank": "82",
+      "target": "82A0AC",
+      "use": "829F4D",
+      "meaning": "Offset 10 escapes vertically."
+    },
+    {
+      "at": "829FA5",
+      "width": 2,
+      "bank": "86",
+      "target": "86CAFA",
+      "use": "829FA4",
+      "meaning": "Immediate data offset installed at carrier +$20."
+    },
+    {
+      "at": "829FF2",
+      "width": 3,
+      "target": "84AC2B",
+      "use": "829FF1",
+      "meaning": "History-limited choice with mask 3."
+    },
+    {
+      "at": "82A03E",
+      "width": 3,
+      "target": "828358",
+      "use": "82A03D",
+      "meaning": "Return a free child address in X16 with Z set."
+    },
+    {
+      "at": "82A06B",
+      "width": 2,
+      "bank": "82",
+      "target": "82A071",
+      "use": "82A068",
+      "meaning": "Ordinal zero loads delay 24."
+    },
+    {
+      "at": "82A06D",
+      "width": 2,
+      "bank": "82",
+      "target": "82A075",
+      "use": "82A068",
+      "meaning": "Ordinal one loads delay 48."
+    },
+    {
+      "at": "82A06F",
+      "width": 2,
+      "bank": "82",
+      "target": "82A07D",
+      "use": "82A068",
+      "meaning": "Ordinal two joins the same close as exhaustion."
+    },
+    {
+      "at": "80F7A9",
+      "width": 2,
+      "bank": "80",
+      "target": "80F82B",
+      "use": "80D4FD",
+      "meaning": "ID $0B in the child table based at $80:F793."
+    },
+    {
+      "at": "80F82C",
+      "width": 3,
+      "target": "828C4C",
+      "use": "80F82B",
+      "meaning": "Long call to the bomb child entry."
+    },
+    {
+      "at": "828C51",
+      "width": 2,
+      "bank": "82",
+      "target": "828C5B",
+      "use": "828C4E",
+      "meaning": "Child offset zero initializes."
+    },
+    {
+      "at": "828C53",
+      "width": 2,
+      "bank": "82",
+      "target": "828C9B",
+      "use": "828C4E",
+      "meaning": "Offset 2 integrates both coordinates."
+    },
+    {
+      "at": "828C55",
+      "width": 2,
+      "bank": "82",
+      "target": "828CE1",
+      "use": "828C4E",
+      "meaning": "Offset 4 checks floor support."
+    },
+    {
+      "at": "828C57",
+      "width": 2,
+      "bank": "82",
+      "target": "828D18",
+      "use": "828C4E",
+      "meaning": "Offset 6 checks wall support."
+    },
+    {
+      "at": "828C59",
+      "width": 2,
+      "bank": "82",
+      "target": "828D57",
+      "use": "828C4E",
+      "meaning": "Offset 8 advances blast contact."
+    },
+    {
+      "at": "828C8B",
+      "width": 2,
+      "bank": "86",
+      "target": "86C111",
+      "use": "828C8A",
+      "meaning": "Immediate flight descriptor word."
+    },
+    {
+      "at": "828CFC",
+      "width": 2,
+      "bank": "82",
+      "target": "828D6B",
+      "use": "828CFB",
+      "meaning": "Start blast from the floor."
+    },
+    {
+      "at": "828D3B",
+      "width": 2,
+      "bank": "82",
+      "target": "828D6B",
+      "use": "828D3A",
+      "meaning": "Start blast from the wall."
+    },
+    {
+      "at": "828D88",
+      "width": 2,
+      "bank": "86",
+      "target": "86C11B",
+      "use": "828D87",
+      "meaning": "Immediate blast descriptor word."
+    }
+  ],
+  "gaps": [
+    "The highway document and several managed comments refer to USA Rev 1. Its sample numbers and shifted addresses are not evidence of execution on this image. The ten rows establish placement, not activation, allocation success or the order in which a particular player encounters them.",
+    "BombBeen.AdvanceCarrierPhase models the two corridors and decision ordering for the native path enabled by SpawnOnCameraColumn and UpdatePlayerPhysicsBeforeActors. It exposes a single remaining counter and sets it to zero on escape. The ROM keeps separate +$35 and +$38 bytes and leaves both untouched when changing to phase $0A.",
+    "BombBeenBomb.AdvanceFuse masks the sample with $3F. The local ROM compares the entire byte with $34. A value such as $40 would diverge if the same value reached both callers. No such material or gameplay discrepancy was demonstrated in these stages.",
+    "The standard scans are ordered as shown below. Alternate scheduling, unrelated weapon responses and live terrain or presentation parity were not tested. No emulator or engine run was performed."
+  ]
+}

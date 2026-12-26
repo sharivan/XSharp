@@ -1,0 +1,2690 @@
+{
+  "id": "x1-actor-21",
+  "game": "X1",
+  "title": "Anglerge entrance, camera lock and attack selection",
+  "summary": "X1 USA 1.0, SHA-1 449A00631208FBCC8D58209E66D0D488674B7FB1. The X1 catalog identifies regular type $21 as Anglerge. Stage 01 records 19 and 33 at $85:8640 and $85:86AD carry $80 at (3022,633) and $82 at (4382,633). Both request the rising entrance and use the same pair of vertical limits. Their attack rows differ. Once the camera has advanced past body X minus 256, the controller saves and replaces four camera bounds, then enters combat after the offset crosses below zero. Actions include a window scan, direct player displacement and a four-slot projectile attempt. The defeat countdown restores the saved bounds and requests drops before clearing the parent. The linked ID $0A component has six HP. Its independent lethal path clears body +$29, excluding the scan choice or aborting a scan already underway. Small $1C reacts to depleted parent HP. Small $1E remains until the parent activity byte clears.",
+  "sources": [
+    "EnemyExtractor/Data/catalog.json",
+    "docs/bosses/X1.md",
+    "docs/enemies/common-enemy-roster.md",
+    "XSharp.LevelSandbox/Assets/Levels/X1/01.xlevel",
+    "XSharp.Enemies.X1/Roster.cs",
+    "docs/parity/native-code/x1/x1-proximity.md",
+    "XSharp/Engine/BaseEngine.cs",
+    "XSharp/Engine/IO/LevelEntityLoader.cs",
+    "XSharp.Bosses.X1/Module.cs"
+  ],
+  "blocks": [
+    {
+      "at": "80D556",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "Regular object dispatch after the byte-mode slot setup.",
+      "notes": {
+        "80D556": "Read the actor ID from the current $40-byte slot.",
+        "80D558": "Double $21 to get $42.",
+        "80D55A": "The bank $80 word at $F8F3 plus $42 selects the local bridge."
+      }
+    },
+    {
+      "at": "80FA6C",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Bridge the local slot call to bank $82.",
+      "notes": {
+        "80FA6C": "Run the actor with its slot as direct page.",
+        "80FA70": "Return to the regular loop. No operands depend on widths here."
+      }
+    },
+    {
+      "at": "82AE11",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Three outer phases indexed by even byte offsets.",
+      "notes": {
+        "82AE11": "Load the primary phase in byte X.",
+        "82AE13": "Program-bank indirect jump through three consecutive words."
+      }
+    },
+    {
+      "at": "82AE1C",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Four entrance steps.",
+      "notes": {
+        "82AE1C": "Index with the byte at +$02.",
+        "82AE1E": "The final word is a fallback wait before the approach resumes."
+      }
+    },
+    {
+      "at": "82AE29",
+      "count": 37,
+      "m": 8,
+      "x": 8,
+      "role": "Initialize the body, stage the window descriptors and reserve three independent parts.",
+      "notes": {
+        "82AE29": "Preserve DB around the block transfer.",
+        "82AE2A": "Word accumulator and indices with carry clear.",
+        "82AE2F": "Install contact descriptor offset $CBAA.",
+        "82AE3A": "Copy 14 control bytes from $86:CB74 to $00:0AA1. Both seven-byte channel records start inactive.",
+        "82AE40": "Store word $012C. Combat later decrements only its low byte, initially 44.",
+        "82AE44": "Restore the caller bank after MVN.",
+        "82AE45": "Save the current 32-byte working range using the placement selector.",
+        "82AE48": "Create a small $1C part.",
+        "82AE4B": "Create an ID $0A part from the $1628 pool.",
+        "82AE4E": "Create a small $1E part.",
+        "82AE53": "Set the local presentation flag.",
+        "82AE59": "Contact damage four.",
+        "82AE5D": "Health starts at 64.",
+        "82AE5F": "The independent action gate at +$29 also starts at 64.",
+        "82AE63": "Initial response index seven.",
+        "82AE65": "Reset the local handoff flag.",
+        "82AE67": "Reset the scan detection latch.",
+        "82AE69": "Clear the pending hit restoration.",
+        "82AE6B": "Clear the repetition counter.",
+        "82AE6F": "No previous attack.",
+        "82AE73": "Bit seven requests the staged entrance used by both placements.",
+        "82AE77": "Otherwise select combat immediately."
+      }
+    },
+    {
+      "at": "82AE7A",
+      "count": 31,
+      "m": 8,
+      "x": 8,
+      "role": "High-bit entrance displaces all three children by 80 pixels and loads two vertical reference words.",
+      "notes": {
+        "82AE7C": "Select the approach check.",
+        "82AE7E": "Publish value two in the shared hold byte.",
+        "82AE81": "Widen both registers and clear carry before the first addition.",
+        "82AE8B": "Lower small $1C.",
+        "82AE97": "Lower the $0A part.",
+        "82AEA3": "Lower small $1E.",
+        "82AEA8": "Mask off the high bit. Double the remaining index to address words.",
+        "82AEAD": "The two confirmed selectors read $86:CBEC and $86:CBF0, both 600.",
+        "82AEB0": "Store the first reference.",
+        "82AEB3": "The second table starts at $86:CBF2, yielding 671 for either placement.",
+        "82AEB6": "Store the second reference.",
+        "82AEBC": "The offset integer word starts at 80.",
+        "82AEBE": "Set the scroll shadow from the camera and offset.",
+        "82AEC1": "Restore byte widths."
+      }
+    },
+    {
+      "at": "82AEC4",
+      "count": 12,
+      "m": 8,
+      "x": 8,
+      "role": "Refresh the scroll offset and check the outer threshold first.",
+      "notes": {
+        "82AEC6": "The helper expects word A and does not use X.",
+        "82AECC": "Compute body X minus 288 modulo 65536.",
+        "82AED2": "Only camera left strictly above this threshold reaches the inner check.",
+        "82AED6": "Clear the hold when the camera is too far left.",
+        "82AEDB": "Select entrance step six using byte X.",
+        "82AEDD": "Return with word A. The regular scanner sets widths on the next slot."
+      }
+    },
+    {
+      "at": "82AEDE",
+      "count": 36,
+      "m": 16,
+      "x": 8,
+      "role": "Lock the camera only after it crosses body X minus 256.",
+      "notes": {
+        "82AEE7": "Equality still waits. The early branch leaves A at word width.",
+        "82AEEC": "Save the left bound.",
+        "82AEF3": "Save the right origin.",
+        "82AEFA": "Save the upper bound.",
+        "82AF01": "Save the bottom origin.",
+        "82AF0B": "Set left bound to body X minus 160.",
+        "82AF14": "Set right origin to body X minus 144.",
+        "82AF1D": "Set top to body Y minus 208.",
+        "82AF26": "Set lower origin to body Y minus 128.",
+        "82AF2D": "Advance to rise step four.",
+        "82AF31": "Request a 60-unit shake.",
+        "82AF37": "Issue the entrance command."
+      }
+    },
+    {
+      "at": "82AF3B",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Return from the approach step.",
+      "notes": {
+        "82AF3B": "RTL accepts the waiting word-A route and the byte-A lock route."
+      }
+    },
+    {
+      "at": "82AF3C",
+      "count": 11,
+      "m": 8,
+      "x": 8,
+      "role": "Return from the far-left wait.",
+      "notes": {
+        "82AF43": "Compare body X minus 288 with camera left.",
+        "82AF48": "At equality or below threshold keep waiting.",
+        "82AF4C": "Otherwise reenter approach step two.",
+        "82AF50": "Reassert the hold byte."
+      }
+    },
+    {
+      "at": "82AF54",
+      "count": 26,
+      "m": 8,
+      "x": 8,
+      "role": "Rise in 1/256 pixel units and change to combat when the high byte becomes negative.",
+      "notes": {
+        "82AF54": "Move three linked parts before updating the body offset.",
+        "82AF57": "Try a periodic small effect.",
+        "82AF62": "Subtract $0108, or 1.03125 pixels, from the fractional and low integer bytes.",
+        "82AF6A": "Propagate borrow into the high byte.",
+        "82AF6C": "Keep the entrance active for zero and positive offsets.",
+        "82AF77": "Snap the first part Y low byte to body Y low plus eight.",
+        "82AF7C": "Clear the $0A child field at +$2B.",
+        "82AF83": "Enter combat.",
+        "82AF85": "Reset the action byte to zero.",
+        "82AF87": "Release the hold."
+      }
+    },
+    {
+      "at": "82AF8B",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Ongoing rise updates the scroll shadow.",
+      "notes": {
+        "82AF8D": "Compute the integer offset before returning with word A."
+      }
+    },
+    {
+      "at": "82B40D",
+      "count": 5,
+      "m": 16,
+      "x": 8,
+      "role": "Shared entrance scroll computation. Both callers use word A, with either index width.",
+      "notes": {
+        "82B411": "Subtract the remaining rise offset from camera Y.",
+        "82B413": "Store the scroll shadow without changing the body position."
+      }
+    },
+    {
+      "at": "82B67D",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Allocate a small part. The shared helper returns with a word index.",
+      "notes": {
+        "82B67D": "The $1928 pool has 31 records at stride $20. The caller proceeds without a failure branch."
+      }
+    },
+    {
+      "at": "82B681",
+      "count": 16,
+      "m": 8,
+      "x": 16,
+      "role": "Initialize small part $1C and store both directions of the link.",
+      "notes": {
+        "82B681": "Activate the indexed record immediately.",
+        "82B686": "Assign small actor $1C.",
+        "82B689": "Save its word address in the parent.",
+        "82B68E": "Copy the parent direct page to the child.",
+        "82B696": "Integer X is body X plus 50.",
+        "82B69F": "Integer Y is body Y plus eight.",
+        "82B6A2": "Restore byte widths."
+      }
+    },
+    {
+      "at": "82B706",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Allocate a middle part from a separate pool.",
+      "notes": {
+        "82B706": "Search $1628 through $18F8 at stride $30. The next instruction assumes success."
+      }
+    },
+    {
+      "at": "82B70A",
+      "count": 17,
+      "m": 8,
+      "x": 16,
+      "role": "Attach ID $0A from the 48-byte pool.",
+      "notes": {
+        "82B70A": "Activate the indexed record.",
+        "82B70F": "Write ID $0A.",
+        "82B712": "Set the local startup field to the same value.",
+        "82B715": "Save its address in the parent.",
+        "82B71A": "Install parent back-reference.",
+        "82B722": "Copy integer X plus 14.",
+        "82B72B": "Copy integer Y minus 17.",
+        "82B72E": "Restore both widths."
+      }
+    },
+    {
+      "at": "82B731",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Reserve another small record.",
+      "notes": {
+        "82B731": "Search the same pool as small $1C, also without testing the returned flag."
+      }
+    },
+    {
+      "at": "82B735",
+      "count": 16,
+      "m": 8,
+      "x": 16,
+      "role": "Link the final small $1E part.",
+      "notes": {
+        "82B735": "Mark the record active.",
+        "82B73A": "Assign small ID $1E.",
+        "82B73D": "Save its word address at the unaligned offset $0F.",
+        "82B742": "Store the parent direct page in the child.",
+        "82B74A": "Copy integer X.",
+        "82B753": "Copy integer Y plus four.",
+        "82B756": "Restore both widths."
+      }
+    },
+    {
+      "at": "82B759",
+      "count": 10,
+      "m": 8,
+      "x": 8,
+      "role": "Rise adjustment for the first small part.",
+      "notes": {
+        "82B759": "Widen the accumulator and index.",
+        "82B75B": "Load the current part word pointer from +$1A.",
+        "82B764": "Write the fraction and low Y byte after subtracting $0108.",
+        "82B767": "SEP #$30 also narrows X. Its upper byte is cleared before the following indexed read.",
+        "82B769": "Read +$09 relative to the truncated index, not the original 16-bit slot address.",
+        "82B76C": "Apply the borrow from the lower subtraction.",
+        "82B76E": "Write through the same byte index."
+      }
+    },
+    {
+      "at": "82B771",
+      "count": 10,
+      "m": 8,
+      "x": 8,
+      "role": "Rise adjustment for the middle part.",
+      "notes": {
+        "82B771": "Widen the accumulator and index.",
+        "82B773": "Load the current part word pointer from +$1C.",
+        "82B77C": "Write the fraction and low Y byte after subtracting $0108.",
+        "82B77F": "SEP #$30 also narrows X. Its upper byte is cleared before the following indexed read.",
+        "82B781": "Read +$09 relative to the truncated index, not the original 16-bit slot address.",
+        "82B784": "Apply the borrow from the lower subtraction.",
+        "82B786": "Write through the same byte index."
+      }
+    },
+    {
+      "at": "82B789",
+      "count": 10,
+      "m": 8,
+      "x": 8,
+      "role": "Rise adjustment for the second small part.",
+      "notes": {
+        "82B789": "Widen the accumulator and index.",
+        "82B78B": "Load the current part word pointer from +$0F.",
+        "82B794": "Write the fraction and low Y byte after subtracting $0108.",
+        "82B797": "SEP #$30 also narrows X. Its upper byte is cleared before the following indexed read.",
+        "82B799": "Read +$09 relative to the truncated index, not the original 16-bit slot address.",
+        "82B79C": "Apply the borrow from the lower subtraction.",
+        "82B79E": "Write through the same byte index."
+      }
+    },
+    {
+      "at": "82B7A1",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Return to body rise.",
+      "notes": {
+        "82B7A1": "The caller next updates its own offset."
+      }
+    },
+    {
+      "at": "82B82F",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "Attempt a small effect on every fourth global tick.",
+      "notes": {
+        "82B834": "Only counter values with both low bits clear proceed.",
+        "82B836": "Request a small slot, returning word X."
+      }
+    },
+    {
+      "at": "82B83A",
+      "count": 15,
+      "m": 8,
+      "x": 16,
+      "role": "Unlike the startup parts this effect checks allocation success.",
+      "notes": {
+        "82B83A": "No slot skips all child writes and the random draw.",
+        "82B83C": "Activate this slot.",
+        "82B841": "Use small ID $20.",
+        "82B84B": "Spawn at body Y plus 48.",
+        "82B84E": "The random helper preserves word A and X for this call.",
+        "82B852": "Use only the low six bits.",
+        "82B858": "Set X in the range body X through body X plus 63.",
+        "82B85D": "Restore byte indices."
+      }
+    },
+    {
+      "at": "82B85F",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Shared rise-effect return.",
+      "notes": {
+        "82B85F": "The global tick gate can return directly."
+      }
+    },
+    {
+      "at": "82B7DB",
+      "count": 12,
+      "m": 8,
+      "x": 8,
+      "role": "Save sixteen working words on admission.",
+      "notes": {
+        "82B7DB": "Derive the final byte offset from the low placement bits.",
+        "82B7E0": "Y is still byte-sized, starting at 30.",
+        "82B7E5": "Copy from $0320 + Y into the bank $7F backup range.",
+        "82B7ED": "Decrease both offsets by two until Y underflows.",
+        "82B7EF": "Restore byte A."
+      }
+    },
+    {
+      "at": "82B7F2",
+      "count": 11,
+      "m": 8,
+      "x": 8,
+      "role": "Compute a byte-sized end index for the working range.",
+      "notes": {
+        "82B7F4": "Clear the high entrance flag.",
+        "82B7F6": "Five byte shifts scale the masked value by 32 modulo 256.",
+        "82B7FC": "Add 30 to select the last of sixteen words.",
+        "82B7FE": "Offsets are $1E for $80 and $5E for $82."
+      }
+    },
+    {
+      "at": "82AF91",
+      "count": 19,
+      "m": 8,
+      "x": 8,
+      "role": "Step the selected attack before testing weapon overlap.",
+      "notes": {
+        "82AF91": "Only the low byte of the $012C entrance word counts down in combat.",
+        "82AF93": "Nonnegative byte values are retained.",
+        "82AF95": "Clamp negative results back to zero.",
+        "82AF99": "Call one of five local attack handlers.",
+        "82AF9E": "If no pending restoration, proceed to the weapon check.",
+        "82AFA0": "Consume the one-update flag.",
+        "82AFA2": "Restore the saved working values before checking another hit.",
+        "82AFA5": "Scan weapons after the action.",
+        "82AFA9": "Zero bypasses the hit reaction.",
+        "82AFAB": "A negative result switches to defeat.",
+        "82AFAD": "Set up restoration on the next update.",
+        "82AFB1": "Ten-count response timer is decremented again in this update.",
+        "82AFB5": "Select response index five.",
+        "82AFB7": "Run the temporary flash transfer.",
+        "82AFBA": "Join the response timer."
+      }
+    },
+    {
+      "at": "82AFBC",
+      "count": 11,
+      "m": 8,
+      "x": 8,
+      "role": "Defeat transition and common post-hit tail.",
+      "notes": {
+        "82AFBE": "Select outer offset four for subsequent updates.",
+        "82AFC0": "Reset the substep while retaining the current action byte.",
+        "82AFC2": "Clear health.",
+        "82AFC6": "No countdown skips directly to contact.",
+        "82AFC8": "Count down immediately, leaving nine on the first accepted nonlethal hit.",
+        "82AFCA": "Wait for expiry before returning to response index one.",
+        "82AFCE": "Restore index one, distinct from initial index seven.",
+        "82AFD0": "Tail-call the shared contact pass."
+      }
+    },
+    {
+      "at": "82AFDE",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Projectile action uses a two-entry secondary table.",
+      "notes": {
+        "82AFE0": "Choose start or recovery by even substep."
+      }
+    },
+    {
+      "at": "82AFE7",
+      "count": 5,
+      "m": 8,
+      "x": 8,
+      "role": "Start the burst and initialize its delay before allocating.",
+      "notes": {
+        "82AFE9": "Select the waiting step.",
+        "82AFED": "Set a 255-update cooldown.",
+        "82AFEF": "Tail-call the four-attempt spawner."
+      }
+    },
+    {
+      "at": "82AFF2",
+      "count": 5,
+      "m": 8,
+      "x": 8,
+      "role": "Projectile cooldown.",
+      "notes": {
+        "82AFF4": "Nonzero keeps waiting.",
+        "82AFF6": "Return to the idle decision action.",
+        "82AFF8": "Clear the step as well."
+      }
+    },
+    {
+      "at": "82AFFB",
+      "count": 6,
+      "m": 8,
+      "x": 8,
+      "role": "Arm the idle wait without spending an update yet.",
+      "notes": {
+        "82AFFD": "A nonzero step enters the camera-gated countdown.",
+        "82AFFF": "Mark the idle timer active.",
+        "82B003": "Load 20."
+      }
+    },
+    {
+      "at": "82B006",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Only idle checks camera margins before counting down.",
+      "notes": {
+        "82B006": "Call the extended camera test.",
+        "82B00A": "Carry clear permits decrement. Outside returns without removing the body."
+      }
+    },
+    {
+      "at": "82B00D",
+      "count": 40,
+      "m": 8,
+      "x": 8,
+      "role": "Build a two-choice index from parameter, player X and a two-bit draw.",
+      "notes": {
+        "82B00F": "A nonzero timer skips selection.",
+        "82B015": "Keep two low parameter bits, then scale by four. The placed variants select offsets zero and eight.",
+        "82B01D": "Compute body X minus 64. The preceding two shifts of a value at most three leave carry clear.",
+        "82B023": "Player X strictly greater than body X minus 64 keeps the first pair. Equality or a smaller coordinate adds two.",
+        "82B027": "Take one draw from the shared generator.",
+        "82B02E": "Low two bits zero select the first byte. Otherwise increment X to select the second.",
+        "82B033": "Read the DB-relative byte at $86:CBB6 + X.",
+        "82B036": "Record the proposed action.",
+        "82B038": "Reset the secondary step.",
+        "82B03C": "A changed proposal clears the repeat counter.",
+        "82B03E": "Count consecutive reuses.",
+        "82B044": "One repeat is allowed.",
+        "82B046": "On the third identical proposal switch to the sibling byte without another draw.",
+        "82B049": "Restart repetition tracking.",
+        "82B04F": "Only action two needs the window reservation.",
+        "82B053": "An unavailable middle part forces the sibling.",
+        "82B055": "BIT tests global mask bit six via V.",
+        "82B058": "An existing reservation also forces the sibling.",
+        "82B05C": "Set bit six before the later detection override.",
+        "82B05F": "Proceed to the final override."
+      }
+    },
+    {
+      "at": "82B061",
+      "count": 8,
+      "m": 8,
+      "x": 8,
+      "role": "A prior window detection can override a table result.",
+      "notes": {
+        "82B061": "The failed reservation uses the alternate byte.",
+        "82B066": "A zero latch accepts the current choice.",
+        "82B06A": "A nonzero latch forces action six after the reservation check.",
+        "82B06E": "Remember the final action, including overrides."
+      }
+    },
+    {
+      "at": "82B071",
+      "count": 6,
+      "m": 8,
+      "x": 8,
+      "role": "Flip the low index bit to select the other byte of the current pair.",
+      "notes": {
+        "82B072": "Toggle only bit zero.",
+        "82B075": "Read the sibling from the same row.",
+        "82B078": "Overwrite the proposal without a fresh draw."
+      }
+    },
+    {
+      "at": "82B07B",
+      "count": 27,
+      "m": 8,
+      "x": 8,
+      "role": "Start either horizontal displacement action.",
+      "notes": {
+        "82B07D": "A nonzero substep continues the active attack.",
+        "82B081": "Pulse the child startup flag.",
+        "82B085": "Set action duration to 120.",
+        "82B087": "Set the default mode byte to the same value.",
+        "82B089": "Clear the optional link low byte.",
+        "82B08B": "Clear its high byte too.",
+        "82B091": "Offset four skips the mode draw.",
+        "82B093": "Default to a zero mask.",
+        "82B098": "A latched scan keeps the zero mask.",
+        "82B09C": "Otherwise allow the low two random bits.",
+        "82B09F": "Consume the detection flag.",
+        "82B0A1": "Consume a draw even with a zero mask.",
+        "82B0A8": "Store the masked mode for action six.",
+        "82B0AA": "Nonzero mode is final.",
+        "82B0AE": "During the initial combat timer, replace zero with one.",
+        "82B0B0": "After expiry zero may remain.",
+        "82B0B2": "Force the nonzero mode."
+      }
+    },
+    {
+      "at": "82B0B5",
+      "count": 21,
+      "m": 8,
+      "x": 8,
+      "role": "Run periodic effects, then spend the displacement timer.",
+      "notes": {
+        "82B0B5": "End the child startup pulse.",
+        "82B0B7": "Try a periodic small actor before testing the timer.",
+        "82B0BF": "Only every 32 global ticks reach the command path.",
+        "82B0C7": "The two action offsets choose different commands.",
+        "82B0CB": "Request the selected command.",
+        "82B0D1": "A nonzero timer allows the positional tests.",
+        "82B0D3": "Widen the optional child pointer on timeout or early cancellation.",
+        "82B0D7": "Skip the child notification when the link is zero.",
+        "82B0D9": "Increment the linked parameter if present.",
+        "82B0DE": "Return to idle.",
+        "82B0E0": "Reset the substep."
+      }
+    },
+    {
+      "at": "82B0E3",
+      "count": 13,
+      "m": 8,
+      "x": 8,
+      "role": "Only a positive directional test applies displacement.",
+      "notes": {
+        "82B0E3": "Get zero, one or $FF from the player test.",
+        "82B0E6": "Zero returns without moving the player.",
+        "82B0E8": "The negative result exits the action early.",
+        "82B0EA": "Use a word index for the fixed-point displacement.",
+        "82B0F0": "Offset six chooses the negative table.",
+        "82B0F2": "Offset four defaults to +512 subpixels.",
+        "82B0FA": "A clear player flag bit two retains that value.",
+        "82B0FC": "Otherwise use +448.",
+        "82B0FF": "Join the player position update."
+      }
+    },
+    {
+      "at": "82B101",
+      "count": 25,
+      "m": 8,
+      "x": 16,
+      "role": "Apply a signed 16-bit adjustment to the 24-bit player position.",
+      "notes": {
+        "82B109": "Bit two of $0BD3 chooses the second pair of signed words.",
+        "82B110": "Mode zero keeps the first word in that pair.",
+        "82B114": "Read -1024 or -512 with bit two clear, -768 or -320 with it set.",
+        "82B117": "Store the displacement at the former first child pointer.",
+        "82B119": "Restore byte indices.",
+        "82B122": "Update the fraction and low integer X byte directly.",
+        "82B12C": "Nonnegative speed has high extension zero.",
+        "82B12E": "Negative speed gets sign extension $FF.",
+        "82B134": "Preserve carry from the low-word addition.",
+        "82B137": "Write the high coordinate byte."
+      }
+    },
+    {
+      "at": "82B5E1",
+      "count": 29,
+      "m": 8,
+      "x": 8,
+      "role": "Block the positional effect for two status bytes or an out-of-range direction.",
+      "notes": {
+        "82B5E6": "Nonzero $0C32 returns zero.",
+        "82B5EB": "Nonzero $1F0C does the same.",
+        "82B5F5": "Player X at or left of body X minus 160 returns $FF and ends the action.",
+        "82B5FD": "First X is body X plus 16.",
+        "82B606": "First Y is body Y plus nine.",
+        "82B60C": "Second X is the player.",
+        "82B612": "Second Y is the player.",
+        "82B617": "Compute the direction code between the two points.",
+        "82B61D": "Reject values at least $1C.",
+        "82B621": "Reject values below $15. Only $15..$1B inclusive return one."
+      }
+    },
+    {
+      "at": "82B626",
+      "count": 3,
+      "m": 16,
+      "x": 8,
+      "role": "Inactive displacement return.",
+      "notes": {
+        "82B626": "Normalize byte A on status and directional exits.",
+        "82B628": "Zero leaves the action timer running."
+      }
+    },
+    {
+      "at": "82B62B",
+      "count": 3,
+      "m": 16,
+      "x": 8,
+      "role": "Cancel on excessive horizontal separation.",
+      "notes": {
+        "82B62D": "The negative byte consumes no further action time after this update."
+      }
+    },
+    {
+      "at": "82B13B",
+      "count": 5,
+      "m": 8,
+      "x": 8,
+      "role": "The scan action requires a live middle part.",
+      "notes": {
+        "82B13D": "A nonzero gate proceeds to the scan substep.",
+        "82B13F": "On zero return to idle.",
+        "82B141": "Reset the substep.",
+        "82B143": "Release the window mask instead of publishing."
+      }
+    },
+    {
+      "at": "82B146",
+      "count": 19,
+      "m": 8,
+      "x": 8,
+      "role": "Dispatch before reading the transfer selector as a word.",
+      "notes": {
+        "82B148": "Call one of seven bank-local steps.",
+        "82B14B": "Save DB across the block moves.",
+        "82B14E": "Word A reads the low toggle at +$17 together with the last attack at +$18.",
+        "82B150": "Either nonzero byte chooses the second template. Ordinary entry from the chooser saved $02 at +$18.",
+        "82B15B": "Copy 20 control bytes from $86:CB82 to $00:0B22.",
+        "82B167": "Copy 225 bytes from $7F:D000 to $7F:D1FE.",
+        "82B173": "Copy 225 bytes from $7F:D0FF to $7F:D2FD.",
+        "82B176": "Proceed to the low-byte toggle."
+      }
+    },
+    {
+      "at": "82B178",
+      "count": 18,
+      "m": 16,
+      "x": 16,
+      "role": "The alternate publication copies two edge buffers.",
+      "notes": {
+        "82B181": "Copy the alternate 20-byte list from $86:CB96.",
+        "82B18D": "First edge goes to $7F:D3FC.",
+        "82B199": "Second edge goes to $7F:D4FB.",
+        "82B19C": "Narrow both widths before toggling.",
+        "82B1A0": "Toggle the low bit only.",
+        "82B1A2": "Leave the adjacent attack byte intact.",
+        "82B1A4": "Restore DB on return."
+      }
+    },
+    {
+      "at": "82B1B4",
+      "count": 28,
+      "m": 8,
+      "x": 8,
+      "role": "Activate both channel descriptors and initialize the scan geometry.",
+      "notes": {
+        "82B1B6": "Advance to step two.",
+        "82B1B8": "Enable the first descriptor.",
+        "82B1BB": "Enable the second.",
+        "82B1BE": "Clear only the low toggle byte.",
+        "82B1C0": "Reset the detection latch.",
+        "82B1C7": "Initial first slope is -128.",
+        "82B1C9": "The second slope starts equal.",
+        "82B1CE": "Set extent to two.",
+        "82B1DD": "Bottom row is body Y minus 32 minus camera top plus extent.",
+        "82B1E5": "Skip the working word when player health is zero.",
+        "82B1EA": "Set the working word.",
+        "82B1EF": "Request refresh even when the write was skipped.",
+        "82B1F2": "Generate the first edges."
+      }
+    },
+    {
+      "at": "82B1F5",
+      "count": 18,
+      "m": 8,
+      "x": 8,
+      "role": "Install the window registers and matching shadows.",
+      "notes": {
+        "82B1F7": "Set the first window-selection register.",
+        "82B1FA": "Update its shadow.",
+        "82B1FF": "Set the second selection register.",
+        "82B202": "Update its shadow.",
+        "82B205": "Clear the third register.",
+        "82B20B": "Clear the first logic register.",
+        "82B20E": "Clear the second logic register.",
+        "82B213": "Set the main-screen mask to seven.",
+        "82B219": "Clear the subscreen mask.",
+        "82B221": "Select the extension step."
+      }
+    },
+    {
+      "at": "82B224",
+      "count": 10,
+      "m": 8,
+      "x": 8,
+      "role": "Advance the extent by six per update.",
+      "notes": {
+        "82B22B": "Store before testing the threshold.",
+        "82B230": "Below 192 recalculate the bottom row. At the first value at least 192 skip that recalculation.",
+        "82B236": "Advance to step six with byte A."
+      }
+    },
+    {
+      "at": "82B239",
+      "count": 13,
+      "m": 16,
+      "x": 8,
+      "role": "Extension recalculates the scan bottom only on the continuing path.",
+      "notes": {
+        "82B246": "Store body Y minus 32 minus camera top plus extent.",
+        "82B24A": "Test whether the player lies inside the current scan.",
+        "82B24D": "Zero leaves the counter alone.",
+        "82B24F": "Record a detection.",
+        "82B251": "Rebuild both edges."
+      }
+    },
+    {
+      "at": "82B254",
+      "count": 25,
+      "m": 8,
+      "x": 8,
+      "role": "Widen the two slopes by four in opposite directions.",
+      "notes": {
+        "82B25B": "Subtract four from the first slope.",
+        "82B263": "Add four to the second.",
+        "82B268": "Remain in the widening phase until the second reaches -64.",
+        "82B26D": "Clamp the first to -192.",
+        "82B272": "Clamp the second to -64.",
+        "82B276": "Select sweep step eight with byte X.",
+        "82B27A": "Reset the script offset.",
+        "82B27E": "Force a record fetch on the next step.",
+        "82B282": "Test the player.",
+        "82B285": "Skip the counter on zero.",
+        "82B287": "Increment the detection byte.",
+        "82B289": "Regenerate the contour."
+      }
+    },
+    {
+      "at": "82B28C",
+      "count": 14,
+      "m": 8,
+      "x": 8,
+      "role": "Sweep uses two-byte direction-duration records and a negative terminator.",
+      "notes": {
+        "82B28E": "A prior detection bypasses the remainder of the script.",
+        "82B292": "Keep the current direction until its duration expires.",
+        "82B294": "Read the current script byte offset.",
+        "82B296": "Two byte increments advance one record.",
+        "82B29A": "Read a direction at $86:CBC2 plus X.",
+        "82B29D": "Nonnegative values have a following duration.",
+        "82B2A1": "A detection or the terminator enters step ten.",
+        "82B2A5": "Set a 16-update hold.",
+        "82B2A7": "Still test detection and update the edges this time."
+      }
+    },
+    {
+      "at": "82B2A9",
+      "count": 10,
+      "m": 8,
+      "x": 8,
+      "role": "Start a direction segment or move using the current segment.",
+      "notes": {
+        "82B2A9": "Store the direction byte.",
+        "82B2AE": "Copy the following duration.",
+        "82B2B4": "Nonzero direction advances the second edge first.",
+        "82B2B6": "Direction zero attempts to decrease the first slope.",
+        "82B2B9": "If the first limit blocked the change, leave both unchanged.",
+        "82B2BB": "Otherwise move the second slope as well.",
+        "82B2BE": "Return to the common detection test."
+      }
+    },
+    {
+      "at": "82B2C0",
+      "count": 8,
+      "m": 16,
+      "x": 8,
+      "role": "Reverse sweep order for the positive direction.",
+      "notes": {
+        "82B2C0": "Attempt the second slope first.",
+        "82B2C3": "Nonnegative candidate means the change was refused.",
+        "82B2C5": "Advance the first edge when allowed.",
+        "82B2C8": "Both the hold trigger and slope movement resume in byte A.",
+        "82B2CA": "Test the player again.",
+        "82B2CD": "Zero skips the detection increment.",
+        "82B2CF": "Accumulate another detection.",
+        "82B2D1": "Rebuild the edges."
+      }
+    },
+    {
+      "at": "82B2D4",
+      "count": 12,
+      "m": 16,
+      "x": 8,
+      "role": "First slope helper preserves the comparison sign on return.",
+      "notes": {
+        "82B2D9": "Direction zero keeps the default -4, otherwise choose +4.",
+        "82B2DE": "Save the signed step.",
+        "82B2EA": "Reject values below $FE70 using the comparison sign.",
+        "82B2EC": "Commit an allowed candidate."
+      }
+    },
+    {
+      "at": "82B2EF",
+      "count": 11,
+      "m": 16,
+      "x": 8,
+      "role": "Second slope helper changes by three.",
+      "notes": {
+        "82B2F4": "Direction zero decreases, the other direction increases.",
+        "82B2F9": "Save the delta.",
+        "82B302": "Do not cross zero.",
+        "82B304": "Store only negative candidates."
+      }
+    },
+    {
+      "at": "82B307",
+      "count": 5,
+      "m": 8,
+      "x": 8,
+      "role": "Wait at the end of the sweep.",
+      "notes": {
+        "82B309": "A nonzero timer continues testing detection.",
+        "82B30D": "At zero enter the closing step."
+      }
+    },
+    {
+      "at": "82B310",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "Continue detection during the hold.",
+      "notes": {
+        "82B310": "Use the same two-corner test.",
+        "82B313": "Zero skips the increment.",
+        "82B315": "Accumulate detection.",
+        "82B317": "Refresh the contour."
+      }
+    },
+    {
+      "at": "82B31A",
+      "count": 14,
+      "m": 8,
+      "x": 8,
+      "role": "Close by moving the slopes back toward one another.",
+      "notes": {
+        "82B321": "Increase the first by four.",
+        "82B329": "Decrease the second by four.",
+        "82B32F": "A nonnegative difference, including equality, continues the scan.",
+        "82B331": "After crossing return to idle.",
+        "82B333": "Clear the substep.",
+        "82B335": "Disable the window pair and release the reservation."
+      }
+    },
+    {
+      "at": "82B338",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "Update until the slopes cross.",
+      "notes": {
+        "82B338": "Test for a final detection.",
+        "82B33B": "Skip the increment on zero.",
+        "82B33D": "Record the detection for the next attack override.",
+        "82B33F": "Rebuild the edges."
+      }
+    },
+    {
+      "at": "82B51C",
+      "count": 45,
+      "m": 8,
+      "x": 8,
+      "role": "Player detection combines direction thresholds for two corners and a vertical bound.",
+      "notes": {
+        "82B51F": "A player status byte blocks detection.",
+        "82B523": "Build the upper direction limit.",
+        "82B526": "Build the lower limit.",
+        "82B52B": "Set origin X to body X.",
+        "82B534": "Set origin Y to body Y minus 32.",
+        "82B53E": "First point is player X plus eight.",
+        "82B548": "First point Y is player Y plus 16.",
+        "82B54D": "Compute the first direction code.",
+        "82B553": "Equality is accepted.",
+        "82B555": "Larger codes fail.",
+        "82B55F": "Second point is player X minus eight.",
+        "82B569": "Second point Y is player Y minus 16.",
+        "82B56E": "Compute the second direction code.",
+        "82B574": "Reject a value below the lower limit.",
+        "82B583": "Require unsigned player screen Y strictly below the bottom word.",
+        "82B585": "Return one on success."
+      }
+    },
+    {
+      "at": "82B588",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Detection miss.",
+      "notes": {
+        "82B588": "Return zero without changing the detection latch."
+      }
+    },
+    {
+      "at": "82B58B",
+      "count": 22,
+      "m": 16,
+      "x": 8,
+      "role": "Upper code starts at fifteen and increases at six slope thresholds.",
+      "notes": {
+        "82B58B": "Y is a byte even though the slope in A is a word.",
+        "82B592": "Skip each increment when the signed difference is nonnegative.",
+        "82B5B0": "Final threshold is $FE71.",
+        "82B5B3": "Store one byte in the range 15..21."
+      }
+    },
+    {
+      "at": "82B5B6",
+      "count": 22,
+      "m": 16,
+      "x": 8,
+      "role": "Lower code starts at 23 and decreases against the reverse threshold order.",
+      "notes": {
+        "82B5B6": "Use a byte count and the second signed slope.",
+        "82B5BD": "Skip a decrement when the difference is negative.",
+        "82B5DB": "The last comparison uses $FFE0.",
+        "82B5DE": "Store a byte in 17..23."
+      }
+    },
+    {
+      "at": "82B342",
+      "count": 12,
+      "m": 8,
+      "x": 8,
+      "role": "Defeat entry uses one setup update before the 120-count sequence.",
+      "notes": {
+        "82B344": "An existing substep goes directly to the countdown.",
+        "82B346": "Mark defeat active.",
+        "82B34A": "Load 120.",
+        "82B34E": "Issue the start command.",
+        "82B356": "Only interrupted action two requires immediate window cleanup.",
+        "82B358": "Release the window reservation and descriptor flags."
+      }
+    },
+    {
+      "at": "82B35C",
+      "count": 21,
+      "m": 8,
+      "x": 8,
+      "role": "On timer expiry restore the four saved camera words before releasing the body.",
+      "notes": {
+        "82B35E": "While nonzero use the periodic effect path.",
+        "82B364": "Stage command origin is body X.",
+        "82B36C": "Set command Y to body Y minus 32.",
+        "82B373": "Restore the left bound.",
+        "82B37A": "Restore the right origin.",
+        "82B381": "Restore the top bound.",
+        "82B388": "Restore the bottom origin.",
+        "82B38F": "Apply command zero at the staged origin.",
+        "82B393": "Make three consecutive drop requests.",
+        "82B396": "Clear this actor via the unlinked slot tail. It does not rearm a placement through +$0C."
+      }
+    },
+    {
+      "at": "82B39A",
+      "count": 28,
+      "m": 8,
+      "x": 8,
+      "role": "While counting down, gate the stage command on the low transfer budget byte.",
+      "notes": {
+        "82B3A5": "At least 32 skips the stage command but still reaches the effect request.",
+        "82B3A9": "Use body X as the working origin.",
+        "82B3B1": "Subtract 32 from integer Y with carry clear from the budget comparison.",
+        "82B3BC": "Counter bit one selects command zero or five.",
+        "82B3C1": "Shared helper preserves the word accumulator width.",
+        "82B3C5": "Prepare an effect centered at horizontal offset zero.",
+        "82B3CB": "Vertical offset is -32.",
+        "82B3D1": "Write horizontal mask $003F.",
+        "82B3D4": "Write vertical mask $003F.",
+        "82B3DB": "Set cadence mask seven.",
+        "82B3DE": "Request the shared periodic destruction effect."
+      }
+    },
+    {
+      "at": "82B3E3",
+      "count": 16,
+      "m": 8,
+      "x": 8,
+      "role": "Shared scan cleanup handles normal completion, child loss and defeat.",
+      "notes": {
+        "82B3E3": "Disable descriptor zero.",
+        "82B3E6": "Disable descriptor one.",
+        "82B3E9": "Clear window selector one.",
+        "82B3EC": "Clear its shadow.",
+        "82B3EF": "Clear window selector two.",
+        "82B3F2": "Clear its shadow.",
+        "82B3F7": "Clear only bit six of the shared reservation byte.",
+        "82B3FF": "Skip the final working write when player health is zero.",
+        "82B401": "Clear the low working byte.",
+        "82B406": "Set the high byte to $28.",
+        "82B409": "Request refresh."
+      }
+    },
+    {
+      "at": "82B417",
+      "count": 1,
+      "m": 16,
+      "x": 16,
+      "role": "Early return from the edge builder.",
+      "notes": {
+        "82B417": "Restore saved flags and widths when the starting row fails the screen test."
+      }
+    },
+    {
+      "at": "82B418",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Invalid start return.",
+      "notes": {
+        "82B418": "Return with the caller status restored."
+      }
+    },
+    {
+      "at": "82B419",
+      "count": 56,
+      "m": 8,
+      "x": 8,
+      "role": "Compute the starting point, blank a prefix and integrate the first edge.",
+      "notes": {
+        "82B419": "Save caller flags. The active scan steps call this tail with byte widths.",
+        "82B41A": "Use word A and indices.",
+        "82B427": "First slope below $FF00 selects offsets zero and six. Otherwise use three and ten.",
+        "82B42F": "Save the chosen X adjustment.",
+        "82B432": "Save the Y adjustment.",
+        "82B435": "Clear the fractional accumulator word.",
+        "82B441": "Store adjusted body X relative to camera left.",
+        "82B451": "Start at body Y minus 32 minus camera top plus the adjustment.",
+        "82B453": "Negative start leaves prior scratch contents untouched.",
+        "82B458": "Rows at or above 232 also exit.",
+        "82B460": "Write two left blank bytes.",
+        "82B467": "Write two right blank bytes at offset 255.",
+        "82B46F": "Continue until the prefix reaches the start row.",
+        "82B474": "Write an extra left pair.",
+        "82B47B": "Write an extra right pair.",
+        "82B47F": "Set X to the exact start row.",
+        "82B486": "Add the first signed slope to the low fixed-point word.",
+        "82B48C": "Sign-extend with $FF and propagate the low-word carry.",
+        "82B494": "Nonnegative integer X proceeds to the upper limit.",
+        "82B499": "Clamp a negative first edge to zero."
+      }
+    },
+    {
+      "at": "82B49B",
+      "count": 39,
+      "m": 16,
+      "x": 16,
+      "role": "Limit the first edge and accumulate the second using the native carry chain.",
+      "notes": {
+        "82B49E": "Keep integer X below 256, otherwise use 255.",
+        "82B4A3": "Write the first edge as a word, advancing the cursor only one byte.",
+        "82B4AB": "At 232 stop even if the dynamic bottom lies farther down.",
+        "82B4AF": "Otherwise repeat until the bottom word is reached.",
+        "82B4B4": "Blank the trailing first-edge pairs.",
+        "82B4BD": "Continue until 232.",
+        "82B4C2": "Place a final blank word at row 232.",
+        "82B4C6": "Reset the fraction and low coordinate.",
+        "82B4D2": "Restore the adjusted starting X.",
+        "82B4D8": "Add the second slope without an intervening CLC. The initial carry comes from the starting X calculation and later loop passes from CPX.",
+        "82B4E0": "Propagate into the high byte with negative extension.",
+        "82B4E8": "Nonnegative coordinates proceed to the upper limit.",
+        "82B4ED": "Negative second edge also blanks the first.",
+        "82B4F4": "Write second edge zero."
+      }
+    },
+    {
+      "at": "82B4F6",
+      "count": 16,
+      "m": 16,
+      "x": 16,
+      "role": "Finish the second edge and blank the remaining rows.",
+      "notes": {
+        "82B4F9": "Keep values below 256 and cap the rest at 255.",
+        "82B4FE": "Write the second edge at the base plus 255.",
+        "82B506": "Bound the scan at row 232.",
+        "82B50A": "Repeat only while below the dynamic bottom row.",
+        "82B50F": "Blank remaining pairs with zero.",
+        "82B518": "Stop at the fixed row bound.",
+        "82B51A": "Restore the original widths and flags."
+      }
+    },
+    {
+      "at": "82B51B",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Regular edge-builder return.",
+      "notes": {
+        "82B51B": "Return to the scan publisher."
+      }
+    },
+    {
+      "at": "82B630",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "Try a small effect every fourth global tick during the displacement attack.",
+      "notes": {
+        "82B635": "Other ticks make no allocation or random draw.",
+        "82B637": "Shared small-slot search returns X as a word."
+      }
+    },
+    {
+      "at": "82B63B",
+      "count": 27,
+      "m": 8,
+      "x": 16,
+      "role": "Populate a successful small-effect slot with an action-specific parameter.",
+      "notes": {
+        "82B63B": "Allocation failure skips all draws.",
+        "82B63D": "Activate the slot.",
+        "82B642": "Select small $1B.",
+        "82B645": "Use a word-sized sentinel, later stored as one byte.",
+        "82B64C": "Action six retains $FF and skips the first draw.",
+        "82B64E": "Action four draws a parameter.",
+        "82B652": "Mask it to multiples of four from zero to 28.",
+        "82B656": "Write the low parameter byte.",
+        "82B659": "Word A and clear carry for the coordinate additions.",
+        "82B65B": "The generator preserves status, including the cleared carry.",
+        "82B664": "Set Y to body Y plus zero through 15.",
+        "82B667": "Draw the X jitter.",
+        "82B675": "Set X to body X minus twelve through body X minus five.",
+        "82B67A": "Restore byte indices."
+      }
+    },
+    {
+      "at": "82B67C",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Small effect return.",
+      "notes": {
+        "82B67C": "Continue with the action timer."
+      }
+    },
+    {
+      "at": "82B6A5",
+      "count": 8,
+      "m": 8,
+      "x": 8,
+      "role": "One common start offset for up to four projectiles.",
+      "notes": {
+        "82B6A5": "Draw before any allocation attempt.",
+        "82B6A9": "Use three random bits.",
+        "82B6AC": "Look up the initial projectile substep at $86:CBCD.",
+        "82B6AF": "Cache this substep for all allocated records.",
+        "82B6B4": "Start at variant three and descend to zero.",
+        "82B6B7": "Search the projectile pool. Subsequent iterations can enter with word X. The helper establishes word X itself."
+      }
+    },
+    {
+      "at": "82B6BB",
+      "count": 32,
+      "m": 8,
+      "x": 16,
+      "role": "Allocate projectiles in descending variant order. First failure ends the loop.",
+      "notes": {
+        "82B6BB": "Keep any earlier successes. The cooldown is already active.",
+        "82B6C0": "Install the parent word address.",
+        "82B6C5": "Activate the projectile.",
+        "82B6CA": "Projectile ID $0F.",
+        "82B6D0": "Write the shared even initial substep.",
+        "82B6D6": "Use the descending index as the subtype.",
+        "82B6DE": "Scale by two for paired unsigned offsets.",
+        "82B6E0": "X offset comes from the first byte of the pair.",
+        "82B6E9": "Store integer X.",
+        "82B6EC": "Y comes from the second byte.",
+        "82B6F9": "Store body Y plus the offset minus 32.",
+        "82B6FE": "Decrement the variant in byte mode.",
+        "82B701": "Continue for indexes two, one and zero.",
+        "82B703": "Restore byte indices on both completion and failure."
+      }
+    },
+    {
+      "at": "82B7A2",
+      "count": 15,
+      "m": 8,
+      "x": 8,
+      "role": "One-update working transfer on nonfatal hits.",
+      "notes": {
+        "82B7A7": "A depleted player skips the transfer.",
+        "82B7AF": "Do not replace the word at offset two.",
+        "82B7B4": "Copy each remaining word into the working range.",
+        "82B7B9": "Walk backwards two bytes per iteration.",
+        "82B7BD": "Request refresh."
+      }
+    },
+    {
+      "at": "82B7C1",
+      "count": 13,
+      "m": 8,
+      "x": 8,
+      "role": "Restore the saved working block on the next combat pass.",
+      "notes": {
+        "82B7C1": "Derive the same placement-dependent offset used at setup.",
+        "82B7C8": "Read from the saved bank $7F block.",
+        "82B7CC": "Restore the working word.",
+        "82B7D3": "Repeat through offset zero.",
+        "82B7D7": "Request refresh."
+      }
+    },
+    {
+      "at": "82B800",
+      "count": 26,
+      "m": 8,
+      "x": 8,
+      "role": "Three drop requests use cumulative coordinates and overlapping word pairs.",
+      "notes": {
+        "82B800": "X indexes command bytes two, one and zero.",
+        "82B802": "Y indexes coordinate words at four, two and zero.",
+        "82B806": "Read a signed X adjustment from $86:CBDD plus Y.",
+        "82B80C": "Update body X in place. The next iteration starts from this value.",
+        "82B80E": "Y adjustment starts two bytes later in the same word array.",
+        "82B818": "Update body Y in place after subtracting 32.",
+        "82B81C": "Rows at $86:CBE9 plus X are requested in order 3, 5, 1.",
+        "82B821": "Invoke the drop routine while saving both byte indexes.",
+        "82B82A": "Repeat until X underflows.",
+        "82B82C": "Return to final slot clearing."
+      }
+    },
+    {
+      "at": "80D354",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "ID $0A belongs to the 48-byte actor dispatch.",
+      "notes": {
+        "80D354": "Load the small middle part ID in byte mode.",
+        "80D356": "Double $0A for table offset $14.",
+        "80D358": "Use the bank $80 word at $F336 + $14."
+      }
+    },
+    {
+      "at": "80F38E",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Middle component bridge.",
+      "notes": {
+        "80F38E": "Call the destructible component.",
+        "80F392": "Resume the 48-byte slot pass."
+      }
+    },
+    {
+      "at": "82EABD",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Middle component follows three local states.",
+      "notes": {
+        "82EABF": "Offsets zero, two and four select the corresponding handler."
+      }
+    },
+    {
+      "at": "82EAC8",
+      "count": 32,
+      "m": 8,
+      "x": 8,
+      "role": "Initialize a six-HP component and follow the parent link.",
+      "notes": {
+        "82EACA": "Advance to tracking.",
+        "82EAD2": "Set response index three.",
+        "82EAD6": "Six initial health.",
+        "82EADA": "Four contact damage.",
+        "82EAE1": "Install the independent contact descriptor.",
+        "82EAF1": "Remember selector four.",
+        "82EAF3": "Start the selector.",
+        "82EAFB": "Refresh local flags.",
+        "82EAFF": "Use the word parent pointer at +$0C.",
+        "82EB06": "Continue tracking if parent health has any low bits.",
+        "82EB0A": "Otherwise enter phase four.",
+        "82EB0E": "Skip new weapon processing on this transition."
+      }
+    },
+    {
+      "at": "82EB10",
+      "count": 16,
+      "m": 8,
+      "x": 16,
+      "role": "Read the active scan slope from the parent when both outer and action offsets are two.",
+      "notes": {
+        "82EB15": "Default to selector four outside parent combat.",
+        "82EB1C": "Default to selector four outside the window action.",
+        "82EB20": "Read the parent first slope in word Y.",
+        "82EB26": "Below $FF00 keep five, otherwise choose six.",
+        "82EB2B": "Do not restart an unchanged selector.",
+        "82EB2D": "Cache the new selector.",
+        "82EB2F": "The selector helper restores the caller widths.",
+        "82EB33": "Continue through the parent flag read."
+      }
+    },
+    {
+      "at": "82EB35",
+      "count": 22,
+      "m": 8,
+      "x": 16,
+      "role": "Apply the launch gate before independent component damage.",
+      "notes": {
+        "82EB39": "Avoid restarting selector four.",
+        "82EB3B": "Save the default selector.",
+        "82EB3D": "Start it.",
+        "82EB41": "Reload the parent address.",
+        "82EB43": "Read parent +$2A.",
+        "82EB48": "Bit seven clear bypasses local flag clearing. A value of one alone cannot take the clear path.",
+        "82EB4C": "Clear flag mask $0E.",
+        "82EB50": "Save the previous status.",
+        "82EB52": "Temporarily clear the status byte.",
+        "82EB56": "A nonzero +$2B blocks the weapon scan until the rising parent clears it.",
+        "82EB58": "Use the shared weapon test on the component itself.",
+        "82EB5C": "Zero bypasses the hit reaction.",
+        "82EB5E": "Negative is the lethal child path.",
+        "82EB62": "A nonfatal hit clears the local flag bits.",
+        "82EB64": "Proceed to status restoration."
+      }
+    },
+    {
+      "at": "82EB66",
+      "count": 11,
+      "m": 8,
+      "x": 8,
+      "role": "Independent component death removes the parent scan option.",
+      "notes": {
+        "82EB68": "Select detached phase four.",
+        "82EB6C": "Follow the stored word parent address.",
+        "82EB6E": "Clear parent +$29 as a byte. Both decision entry and active scan consult this value.",
+        "82EB75": "Restore the saved local status.",
+        "82EB77": "Run component contact.",
+        "82EB7B": "Advance its selector.",
+        "82EB7F": "Tail-call presentation."
+      }
+    },
+    {
+      "at": "82EB83",
+      "count": 16,
+      "m": 8,
+      "x": 8,
+      "role": "Detach the middle component.",
+      "notes": {
+        "82EB85": "A nonzero substep continues detached movement.",
+        "82EB89": "Mark the detached initialization complete.",
+        "82EB8E": "Horizontal speed -256.",
+        "82EB93": "Vertical speed +256.",
+        "82EB99": "Set acceleration $10.",
+        "82EBA1": "Check the extended camera bounds.",
+        "82EBA5": "An outside result skips the initial effect.",
+        "82EBA7": "Otherwise request the common destruction effect."
+      }
+    },
+    {
+      "at": "82EBAB",
+      "count": 1,
+      "m": 8,
+      "x": 16,
+      "role": "Outside return after the first detach step.",
+      "notes": {
+        "82EBAB": "No width-dependent operand is used on return."
+      }
+    },
+    {
+      "at": "82EBAC",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Subsequent detached updates check retirement first.",
+      "notes": {
+        "82EBB0": "Inside the extended bounds permits motion.",
+        "82EBB2": "Clear the component without rearming any placement."
+      }
+    },
+    {
+      "at": "82EBB6",
+      "count": 5,
+      "m": 8,
+      "x": 8,
+      "role": "Detached component motion and alternating presentation.",
+      "notes": {
+        "82EBB6": "Advance the detached part.",
+        "82EBBE": "A clear counter low bit reuses the presentation tail.",
+        "82EBC0": "Other updates return directly."
+      }
+    },
+    {
+      "at": "80D36B",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "Small dispatch selects two distinct attachment controllers.",
+      "notes": {
+        "80D36B": "Read the small record ID.",
+        "80D36F": "Word lookup in the program bank at $F3CF plus twice the ID."
+      }
+    },
+    {
+      "at": "80F4DB",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Small attachment $1C bridge.",
+      "notes": {
+        "80F4DB": "Run its own phase machine.",
+        "80F4DF": "Resume the small-object loop."
+      }
+    },
+    {
+      "at": "80F4E1",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Small attachment $1E bridge.",
+      "notes": {
+        "80F4E1": "Run its own phase machine.",
+        "80F4E5": "Resume the small-object loop."
+      }
+    },
+    {
+      "at": "82F353",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Small $1C dispatch.",
+      "notes": {
+        "82F355": "State two tracks health and state four leaves the parent."
+      }
+    },
+    {
+      "at": "82F35E",
+      "count": 35,
+      "m": 8,
+      "x": 8,
+      "role": "Small $1C detaches when the parent health low bits reach zero.",
+      "notes": {
+        "82F360": "Select tracking.",
+        "82F372": "Start selector two.",
+        "82F37E": "Follow the parent link.",
+        "82F383": "Any nonzero parent +$2A clears local bits, unlike the middle component sign test.",
+        "82F387": "Clear mask $0E.",
+        "82F38E": "Keep tracking while parent health is nonzero.",
+        "82F392": "Select detached movement.",
+        "82F39D": "Set horizontal speed +256.",
+        "82F3A2": "Set vertical speed +512.",
+        "82F3A8": "Acceleration is $10.",
+        "82F3AC": "Advance the local selector."
+      }
+    },
+    {
+      "at": "82F3B4",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Small $1C bounds test.",
+      "notes": {
+        "82F3B8": "Inside allows the movement helper.",
+        "82F3BA": "Outside clears the detached part."
+      }
+    },
+    {
+      "at": "82F3BE",
+      "count": 5,
+      "m": 8,
+      "x": 8,
+      "role": "Small $1C moves with intermittent presentation.",
+      "notes": {
+        "82F3BE": "Run the movement helper.",
+        "82F3C6": "A clear counter bit takes the shared presentation tail."
+      }
+    },
+    {
+      "at": "82F3C9",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Small $1E dispatch.",
+      "notes": {
+        "82F3CB": "State four clears the slot immediately on the next dispatch."
+      }
+    },
+    {
+      "at": "82F3D4",
+      "count": 41,
+      "m": 8,
+      "x": 8,
+      "role": "Small $1E tests the parent activity byte.",
+      "notes": {
+        "82F3D6": "Set tracking state.",
+        "82F3E8": "Start selector three.",
+        "82F3F4": "Read the owner pointer in word X.",
+        "82F3F9": "Parent health bit seven gates a local flag clear.",
+        "82F402": "If the parent remains active, X still addresses the owner.",
+        "82F406": "A cleared parent schedules phase four.",
+        "82F411": "Install -288 as a speed.",
+        "82F416": "Set +512 and leave X=$0200 on this branch.",
+        "82F41E": "X only still addresses the parent on the active branch. The just-cleared branch reaches this read with X=$0200.",
+        "82F421": "Zero skips the action-dependent selection.",
+        "82F428": "Compare the observed action with four.",
+        "82F42D": "A zero startup pulse skips the selector change.",
+        "82F431": "Start selector three.",
+        "82F435": "Continue with the animation step."
+      }
+    },
+    {
+      "at": "82F437",
+      "count": 13,
+      "m": 8,
+      "x": 16,
+      "role": "Small $1E selects a different animation for action six mode zero.",
+      "notes": {
+        "82F439": "Skip when the observed action is neither four nor six.",
+        "82F43E": "Only a startup pulse changes the selector.",
+        "82F446": "Nonzero mode keeps selector three.",
+        "82F448": "Mode zero chooses seven.",
+        "82F44C": "Set the selected animation.",
+        "82F450": "Advance the selector.",
+        "82F454": "Restore byte indices before presentation."
+      }
+    },
+    {
+      "at": "82F45A",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Small $1E phase four.",
+      "notes": {
+        "82F45A": "Clear directly. No separate movement pass is called here."
+      }
+    }
+  ],
+  "fields": [
+    {
+      "base": "Regular $21 direct page",
+      "offset": "+$01",
+      "size": 1,
+      "meaning": "Outer phase offset. Zero enters initialization, two runs combat, four runs defeat.",
+      "refs": [
+        "82AE11",
+        "82AE77",
+        "82AF83",
+        "82AFBE"
+      ]
+    },
+    {
+      "base": "Regular $21 direct page",
+      "offset": "+$02",
+      "size": 1,
+      "meaning": "Entrance step offset 0, 2, 4 or 6. Combat reuses it as an attack offset after the rise clears it.",
+      "refs": [
+        "82AE1C",
+        "82AE7C",
+        "82AEDB",
+        "82AF2D",
+        "82AF4C",
+        "82AF85",
+        "82AF97",
+        "82B036",
+        "82B06E"
+      ]
+    },
+    {
+      "base": "Regular $21 direct page",
+      "offset": "+$0B",
+      "size": 1,
+      "meaning": "Native parameter. Bit seven selects the rise. The lower seven bits index entrance words. Observed bytes are $80 and $82.",
+      "refs": [
+        "82AE71",
+        "82AEA6",
+        "82AEA8",
+        "82B013",
+        "82B7F2"
+      ]
+    },
+    {
+      "base": "Regular $21 direct page",
+      "offset": "+$33",
+      "size": 3,
+      "meaning": "Entrance offset with fraction at +$33 and signed integer at +$34. The initial write sets the integer only. Later the window routine reuses this storage.",
+      "refs": [
+        "82AEBC",
+        "82AF5C",
+        "82AF62",
+        "82AF6A",
+        "82B411"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$0BA1",
+      "size": 1,
+      "meaning": "Shared hold byte written as two during approach. Zero is restored on the far wait and entrance completion.",
+      "refs": [
+        "82AE7E",
+        "82AED6",
+        "82AF50",
+        "82AF87"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$1F28",
+      "size": 4,
+      "meaning": "Two adjacent words selected by the masked placement. Both confirmed variants receive 600 and 671.",
+      "refs": [
+        "82AEB0",
+        "82AEB6"
+      ]
+    },
+    {
+      "base": "WRAM bank $7F",
+      "offset": "$D61A",
+      "size": 8,
+      "meaning": "Four saved words, in the order $1E5E, $1E60, $1E68 and $1E6E. Restored at defeat.",
+      "refs": [
+        "82AEEC",
+        "82AEF3",
+        "82AEFA",
+        "82AF01"
+      ]
+    },
+    {
+      "base": "Regular $21 direct page",
+      "offset": "+$0F",
+      "size": 2,
+      "meaning": "Small $1E address during entry. Window attack reuses this unaligned word for the bottom row.",
+      "refs": [
+        "82B73D",
+        "82AE9A",
+        "82B78B",
+        "82B1DD",
+        "82B246",
+        "82B57F"
+      ]
+    },
+    {
+      "base": "Regular $21 direct page",
+      "offset": "+$1A",
+      "size": 2,
+      "meaning": "Small $1C address during entry, later reused by the combat states.",
+      "refs": [
+        "82B689",
+        "82AE83",
+        "82AF70",
+        "82B75B",
+        "82B117",
+        "82B1C7",
+        "82B25B",
+        "82EB20"
+      ]
+    },
+    {
+      "base": "Regular $21 direct page",
+      "offset": "+$1C",
+      "size": 2,
+      "meaning": "Middle part address during entry. The parent clears its startup flag on the last rising update.",
+      "refs": [
+        "82B715",
+        "82AE8E",
+        "82AF7A",
+        "82B773",
+        "82B1C9",
+        "82B263"
+      ]
+    },
+    {
+      "base": "Allocated part at X",
+      "offset": "+$0C",
+      "size": 2,
+      "meaning": "Owning regular slot copied from direct page to each linked part. Later combat reuses the parent pointer fields while the children retain these back-references.",
+      "refs": [
+        "82B68E",
+        "82B71A",
+        "82B742"
+      ]
+    },
+    {
+      "base": "Middle $0A part at X",
+      "offset": "+$2B",
+      "size": 1,
+      "meaning": "The middle part receives $0A, then zero when the entrance completes.",
+      "refs": [
+        "82B712",
+        "82AF7C"
+      ]
+    },
+    {
+      "base": "Regular $21 direct page",
+      "offset": "+$03",
+      "size": 1,
+      "meaning": "Action substep. The projectile and scan states use even offsets. Idle and displacement use a zero versus nonzero latch.",
+      "refs": [
+        "82AFC0",
+        "82AFDE",
+        "82AFFB",
+        "82B038",
+        "82B07B",
+        "82B0E0"
+      ]
+    },
+    {
+      "base": "Regular $21 direct page",
+      "offset": "+$16",
+      "size": 1,
+      "meaning": "Countdown reused for the 20-update decision wait, 120-update displacement and 255-update burst delay.",
+      "refs": [
+        "82AFED",
+        "82AFF2",
+        "82B003",
+        "82B00D",
+        "82B085",
+        "82B0CF"
+      ]
+    },
+    {
+      "base": "Regular $21 direct page",
+      "offset": "+$18",
+      "size": 1,
+      "meaning": "Last accepted action. Initialized to $FF and written after all overrides.",
+      "refs": [
+        "82AE6F",
+        "82B03A",
+        "82B06E"
+      ]
+    },
+    {
+      "base": "Regular $21 direct page",
+      "offset": "+$19",
+      "size": 1,
+      "meaning": "Consecutive identical proposals. Two reuses cause an alternate choice, then reset.",
+      "refs": [
+        "82AE6B",
+        "82B03E",
+        "82B040",
+        "82B049"
+      ]
+    },
+    {
+      "base": "Regular $21 direct page",
+      "offset": "+$1F",
+      "size": 1,
+      "meaning": "Displacement mode. During action six, zero chooses the stronger negative adjustment. The initial combat timer suppresses zero.",
+      "refs": [
+        "82B087",
+        "82B0A8",
+        "82B0B2",
+        "82B10E"
+      ]
+    },
+    {
+      "base": "Regular $21 direct page",
+      "offset": "+$2A",
+      "size": 1,
+      "meaning": "One-update hit restoration request. A nonlethal hit sets it after the action and the next post-action pass consumes it.",
+      "refs": [
+        "82AE69",
+        "82AF9C",
+        "82AFA0",
+        "82AFAD"
+      ]
+    },
+    {
+      "base": "Regular $21 direct page",
+      "offset": "+$3B",
+      "size": 2,
+      "meaning": "Initial word $012C. The combat path operates on the low byte alone, which reaches zero after 44 combat decrements.",
+      "refs": [
+        "82AE40",
+        "82AF91",
+        "82AF95",
+        "82B0AC"
+      ]
+    },
+    {
+      "base": "Regular $21 direct page",
+      "offset": "+$3D",
+      "size": 1,
+      "meaning": "Nonfatal response timer. Ten becomes nine in the same dispatch and expiry selects response one.",
+      "refs": [
+        "82AFB1",
+        "82AFC4",
+        "82AFC8",
+        "82AFCE"
+      ]
+    },
+    {
+      "base": "Data bank $86",
+      "offset": "$CBB6",
+      "size": 12,
+      "meaning": "Three verified rows of four single-byte offsets. Pair order is player X greater than body X minus 64, then at or below. $80 gives [2,4] and [4,8]. $82 gives [2,6] and [8,4]. Random low bits zero choose the first byte, one through three the second. Masking to two bits does not prove a fourth valid row.",
+      "refs": [
+        "82B015",
+        "82B023",
+        "82B033",
+        "82B075"
+      ]
+    },
+    {
+      "base": "Data bank $86",
+      "offset": "$CBAE",
+      "size": 8,
+      "meaning": "Four signed words with stride two. Byte indexes zero or four from the player bit, plus two for nonzero mode.",
+      "refs": [
+        "82B109",
+        "82B110",
+        "82B114"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$0BAC",
+      "size": 3,
+      "meaning": "Little-endian player X in 1/256 pixel units. The actor directly adds the selected signed displacement with carry propagation.",
+      "refs": [
+        "82B11D",
+        "82B122",
+        "82B131",
+        "82B137"
+      ]
+    },
+    {
+      "base": "Regular $21 direct page",
+      "offset": "+$12",
+      "size": 2,
+      "meaning": "Scan extent. Starts at two, grows by six while below the 192 threshold and contributes to the exclusive bottom row.",
+      "refs": [
+        "82B1CE",
+        "82B1DB",
+        "82B226",
+        "82B22B",
+        "82B244"
+      ]
+    },
+    {
+      "base": "Regular $21 direct page",
+      "offset": "+$17",
+      "size": 1,
+      "meaning": "Publication toggle. Reset and toggled as a byte, but tested together with neighboring +$18 as a word.",
+      "refs": [
+        "82B1BE",
+        "82B14E",
+        "82B19E",
+        "82B1A2"
+      ]
+    },
+    {
+      "base": "Regular $21 direct page",
+      "offset": "+$29",
+      "size": 1,
+      "meaning": "Middle component gate initialized to 64. Zero blocks selection or ends a running window action.",
+      "refs": [
+        "82AE5F",
+        "82B051",
+        "82B13B",
+        "82EB6E"
+      ]
+    },
+    {
+      "base": "Regular $21 direct page",
+      "offset": "+$3A",
+      "size": 1,
+      "meaning": "Detection count reset at window setup. A nonzero count ends the sweep, overrides the next decision to six and forces its mode mask to zero before the early timer rule.",
+      "refs": [
+        "82B1C0",
+        "82B24F",
+        "82B28C",
+        "82B2CF",
+        "82B064",
+        "82B096",
+        "82B09F"
+      ]
+    },
+    {
+      "base": "Regular $21 direct page",
+      "offset": "+$38",
+      "size": 2,
+      "meaning": "Adjacent byte limits. First corner code must not exceed +$38. Second corner must be at least +$39.",
+      "refs": [
+        "82B5B3",
+        "82B5DE",
+        "82B551",
+        "82B572"
+      ]
+    },
+    {
+      "base": "Data bank $86",
+      "offset": "$CBC2",
+      "size": 11,
+      "meaning": "Five direction and duration pairs in order (0,60), (1,90), (0,30), (1,30), (0,60), then $FF. The script advances by two and stops before reading a duration for the terminator.",
+      "refs": [
+        "82B294",
+        "82B296",
+        "82B298",
+        "82B29A",
+        "82B2AB"
+      ]
+    },
+    {
+      "base": "Regular $21 direct page",
+      "offset": "+$27",
+      "size": 1,
+      "meaning": "Health starts at 64. The defeat transition clears it to signal the attached parts.",
+      "refs": [
+        "82AE5D",
+        "82AFC2",
+        "82EB01",
+        "82F389"
+      ]
+    },
+    {
+      "base": "Regular $21 direct page",
+      "offset": "+$28",
+      "size": 1,
+      "meaning": "Response index seven initially, then five for the hit countdown and one on expiry.",
+      "refs": [
+        "82AE63",
+        "82AFB5",
+        "82AFCE"
+      ]
+    },
+    {
+      "base": "Projectile $0F at X",
+      "offset": "+$02",
+      "size": 1,
+      "meaning": "Shared initial substep from the eight-entry control table at $86:CBCD. The same draw applies to all shots.",
+      "refs": [
+        "82B6AC",
+        "82B6D0"
+      ]
+    },
+    {
+      "base": "Projectile $0F at X",
+      "offset": "+$0B",
+      "size": 1,
+      "meaning": "Variant index three through zero, descending until allocation fails.",
+      "refs": [
+        "82B6D6",
+        "82B6FE"
+      ]
+    },
+    {
+      "base": "Projectile $0F at X",
+      "offset": "+$0C",
+      "size": 2,
+      "meaning": "Body direct page copied into the newly occupied projectile record.",
+      "refs": [
+        "82B6C0"
+      ]
+    },
+    {
+      "base": "Data bank $86",
+      "offset": "$CBD5",
+      "size": 8,
+      "meaning": "Four unsigned byte pairs indexed by twice the projectile variant. Relative (X,Y) after subtracting 32 from the second byte are (57,28), (57,-10), (45,28) and (45,-10) for indexes zero through three.",
+      "refs": [
+        "82B6E0",
+        "82B6EC",
+        "82B6F6"
+      ]
+    },
+    {
+      "base": "Data bank $86",
+      "offset": "$CBDD",
+      "size": 8,
+      "meaning": "Four adjacent words 20, 32, 14 and -8. Descending Y indexes four, two and zero give cumulative drop offsets from the original body of (14,-40), (46,-58), (66,-58).",
+      "refs": [
+        "82B806",
+        "82B80E",
+        "82B814",
+        "82B818"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$1F2C",
+      "size": 1,
+      "meaning": "Bit six reserves the scan. A preexisting reservation selects the sibling proposal. The common cleanup uses TRB to preserve other bits.",
+      "refs": [
+        "82B055",
+        "82B05C",
+        "82B3F7"
+      ]
+    },
+    {
+      "base": "Attached component direct page",
+      "offset": "+$0C",
+      "size": 2,
+      "meaning": "Regular parent link consumed to read health, action state, hit reaction and the active byte.",
+      "refs": [
+        "82EAFF",
+        "82EB41",
+        "82EB6C",
+        "82F37E",
+        "82F3F4"
+      ]
+    },
+    {
+      "base": "Middle component direct page",
+      "offset": "+$2B",
+      "size": 1,
+      "meaning": "Startup weapon gate on the middle component. Nonzero blocks the scan, but the contact tail still runs.",
+      "refs": [
+        "82EB54",
+        "82EB56",
+        "82EB77"
+      ]
+    },
+    {
+      "base": "Regular $21 direct page",
+      "offset": "+$2C",
+      "size": 1,
+      "meaning": "Startup pulse increments in the displacement setup and is cleared on the next attack update. Small $1E tests it before changing selector.",
+      "refs": [
+        "82B081",
+        "82B0B5",
+        "82F42A",
+        "82F43B"
+      ]
+    }
+  ],
+  "pointers": [
+    {
+      "at": "80F935",
+      "width": 2,
+      "bank": "80",
+      "target": "80FA6C",
+      "use": "80D55A",
+      "meaning": "Word for regular actor $21."
+    },
+    {
+      "at": "80FA6D",
+      "width": 3,
+      "bank": "82",
+      "target": "82AE11",
+      "use": "80FA6C",
+      "meaning": "Long entry for both confirmed parameter bytes."
+    },
+    {
+      "at": "82AE16",
+      "width": 2,
+      "bank": "82",
+      "target": "82AE1C",
+      "use": "82AE13",
+      "meaning": "Offset zero, entrance."
+    },
+    {
+      "at": "82AE18",
+      "width": 2,
+      "bank": "82",
+      "target": "82AF91",
+      "use": "82AE13",
+      "meaning": "Offset two, combat."
+    },
+    {
+      "at": "82AE1A",
+      "width": 2,
+      "bank": "82",
+      "target": "82B342",
+      "use": "82AE13",
+      "meaning": "Offset four, defeat."
+    },
+    {
+      "at": "82AE21",
+      "width": 2,
+      "bank": "82",
+      "target": "82AE29",
+      "use": "82AE1E",
+      "meaning": "Zero, setup."
+    },
+    {
+      "at": "82AE23",
+      "width": 2,
+      "bank": "82",
+      "target": "82AEC4",
+      "use": "82AE1E",
+      "meaning": "Two, camera threshold."
+    },
+    {
+      "at": "82AE25",
+      "width": 2,
+      "bank": "82",
+      "target": "82AF54",
+      "use": "82AE1E",
+      "meaning": "Four, rise."
+    },
+    {
+      "at": "82AE27",
+      "width": 2,
+      "bank": "82",
+      "target": "82AF3C",
+      "use": "82AE1E",
+      "meaning": "Six, wait for the camera to approach again."
+    },
+    {
+      "at": "82AE46",
+      "width": 2,
+      "bank": "82",
+      "target": "82B7DB",
+      "use": "82AE45",
+      "meaning": "Save working values."
+    },
+    {
+      "at": "82AE49",
+      "width": 2,
+      "bank": "82",
+      "target": "82B67D",
+      "use": "82AE48",
+      "meaning": "Create first small part."
+    },
+    {
+      "at": "82AE4C",
+      "width": 2,
+      "bank": "82",
+      "target": "82B706",
+      "use": "82AE4B",
+      "meaning": "Create middle part."
+    },
+    {
+      "at": "82AE4F",
+      "width": 2,
+      "bank": "82",
+      "target": "82B731",
+      "use": "82AE4E",
+      "meaning": "Create final small part."
+    },
+    {
+      "at": "82AEBF",
+      "width": 2,
+      "bank": "82",
+      "target": "82B40D",
+      "use": "82AEBE",
+      "meaning": "Initialize scroll shadow."
+    },
+    {
+      "at": "82AF55",
+      "width": 2,
+      "bank": "82",
+      "target": "82B759",
+      "use": "82AF54",
+      "meaning": "Move attached parts."
+    },
+    {
+      "at": "82AF58",
+      "width": 2,
+      "bank": "82",
+      "target": "82B82F",
+      "use": "82AF57",
+      "meaning": "Rise effect."
+    },
+    {
+      "at": "82B67E",
+      "width": 3,
+      "bank": "82",
+      "target": "8282D3",
+      "use": "82B67D",
+      "meaning": "First small allocation."
+    },
+    {
+      "at": "82B707",
+      "width": 3,
+      "bank": "82",
+      "target": "8282B9",
+      "use": "82B706",
+      "meaning": "Allocate one of sixteen 48-byte parts."
+    },
+    {
+      "at": "82B732",
+      "width": 3,
+      "bank": "82",
+      "target": "8282D3",
+      "use": "82B731",
+      "meaning": "Second small allocation."
+    },
+    {
+      "at": "82AFD4",
+      "width": 2,
+      "bank": "82",
+      "target": "82AFFB",
+      "use": "82AF99",
+      "meaning": "Offset zero, idle decision delay."
+    },
+    {
+      "at": "82AFD6",
+      "width": 2,
+      "bank": "82",
+      "target": "82B13B",
+      "use": "82AF99",
+      "meaning": "Offset two, moving window."
+    },
+    {
+      "at": "82AFD8",
+      "width": 2,
+      "bank": "82",
+      "target": "82B07B",
+      "use": "82AF99",
+      "meaning": "Offset four, positive horizontal displacement."
+    },
+    {
+      "at": "82AFDA",
+      "width": 2,
+      "bank": "82",
+      "target": "82B07B",
+      "use": "82AF99",
+      "meaning": "Offset six, negative horizontal displacement."
+    },
+    {
+      "at": "82AFDC",
+      "width": 2,
+      "bank": "82",
+      "target": "82AFDE",
+      "use": "82AF99",
+      "meaning": "Offset eight, projectile burst."
+    },
+    {
+      "at": "82AFE3",
+      "width": 2,
+      "bank": "82",
+      "target": "82AFE7",
+      "use": "82AFE0",
+      "meaning": "Zero, request a burst."
+    },
+    {
+      "at": "82AFE5",
+      "width": 2,
+      "bank": "82",
+      "target": "82AFF2",
+      "use": "82AFE0",
+      "meaning": "Two, wait for cooldown."
+    },
+    {
+      "at": "82AFA3",
+      "width": 2,
+      "bank": "82",
+      "target": "82B7C1",
+      "use": "82AFA2",
+      "meaning": "Restore saved working values."
+    },
+    {
+      "at": "82AFA6",
+      "width": 3,
+      "bank": "84",
+      "target": "849B43",
+      "use": "82AFA5",
+      "meaning": "Check weapon damage."
+    },
+    {
+      "at": "82AFB8",
+      "width": 2,
+      "bank": "82",
+      "target": "82B7A2",
+      "use": "82AFB7",
+      "meaning": "Temporary flash."
+    },
+    {
+      "at": "82AFD1",
+      "width": 3,
+      "bank": "84",
+      "target": "849B03",
+      "use": "82AFD0",
+      "meaning": "Body contact tail."
+    },
+    {
+      "at": "82AFF0",
+      "width": 2,
+      "bank": "82",
+      "target": "82B6A5",
+      "use": "82AFEF",
+      "meaning": "Burst spawner."
+    },
+    {
+      "at": "82B007",
+      "width": 3,
+      "bank": "82",
+      "target": "82806E",
+      "use": "82B006",
+      "meaning": "Camera margin check."
+    },
+    {
+      "at": "82B028",
+      "width": 3,
+      "bank": "84",
+      "target": "849086",
+      "use": "82B027",
+      "meaning": "Draw for choice."
+    },
+    {
+      "at": "82B047",
+      "width": 2,
+      "bank": "82",
+      "target": "82B071",
+      "use": "82B046",
+      "meaning": "Repeat replacement."
+    },
+    {
+      "at": "82B062",
+      "width": 2,
+      "bank": "82",
+      "target": "82B071",
+      "use": "82B061",
+      "meaning": "Reservation replacement."
+    },
+    {
+      "at": "82B0B8",
+      "width": 2,
+      "bank": "82",
+      "target": "82B630",
+      "use": "82B0B7",
+      "meaning": "Periodic effect."
+    },
+    {
+      "at": "82B0E4",
+      "width": 2,
+      "bank": "82",
+      "target": "82B5E1",
+      "use": "82B0E3",
+      "meaning": "Three-way direction gate."
+    },
+    {
+      "at": "82B618",
+      "width": 3,
+      "bank": "84",
+      "target": "84A097",
+      "use": "82B617",
+      "meaning": "Direction code helper."
+    },
+    {
+      "at": "82B1A6",
+      "width": 2,
+      "bank": "82",
+      "target": "82B1B4",
+      "use": "82B148",
+      "meaning": "Zero, initialize edges."
+    },
+    {
+      "at": "82B1A8",
+      "width": 2,
+      "bank": "82",
+      "target": "82B1F5",
+      "use": "82B148",
+      "meaning": "Two, set window registers."
+    },
+    {
+      "at": "82B1AA",
+      "width": 2,
+      "bank": "82",
+      "target": "82B224",
+      "use": "82B148",
+      "meaning": "Four, extend the bottom."
+    },
+    {
+      "at": "82B1AC",
+      "width": 2,
+      "bank": "82",
+      "target": "82B254",
+      "use": "82B148",
+      "meaning": "Six, widen."
+    },
+    {
+      "at": "82B1AE",
+      "width": 2,
+      "bank": "82",
+      "target": "82B28C",
+      "use": "82B148",
+      "meaning": "Eight, sweep."
+    },
+    {
+      "at": "82B1B0",
+      "width": 2,
+      "bank": "82",
+      "target": "82B307",
+      "use": "82B148",
+      "meaning": "Ten, hold."
+    },
+    {
+      "at": "82B1B2",
+      "width": 2,
+      "bank": "82",
+      "target": "82B31A",
+      "use": "82B148",
+      "meaning": "Twelve, close."
+    },
+    {
+      "at": "82B144",
+      "width": 2,
+      "bank": "82",
+      "target": "82B3E3",
+      "use": "82B143",
+      "meaning": "Abort the scan on loss of its middle component."
+    },
+    {
+      "at": "82B1F3",
+      "width": 2,
+      "bank": "82",
+      "target": "82B419",
+      "use": "82B1F2",
+      "meaning": "Build edge buffers."
+    },
+    {
+      "at": "82B24B",
+      "width": 2,
+      "bank": "82",
+      "target": "82B51C",
+      "use": "82B24A",
+      "meaning": "Detect on the extension path."
+    },
+    {
+      "at": "82B336",
+      "width": 2,
+      "bank": "82",
+      "target": "82B3E3",
+      "use": "82B335",
+      "meaning": "Normal scan exit."
+    },
+    {
+      "at": "82B524",
+      "width": 2,
+      "bank": "82",
+      "target": "82B58B",
+      "use": "82B523",
+      "meaning": "Upper direction limit."
+    },
+    {
+      "at": "82B527",
+      "width": 2,
+      "bank": "82",
+      "target": "82B5B6",
+      "use": "82B526",
+      "meaning": "Lower direction limit."
+    },
+    {
+      "at": "82B359",
+      "width": 2,
+      "bank": "82",
+      "target": "82B3E3",
+      "use": "82B358",
+      "meaning": "Release an interrupted scan at defeat."
+    },
+    {
+      "at": "82B394",
+      "width": 2,
+      "bank": "82",
+      "target": "82B800",
+      "use": "82B393",
+      "meaning": "Three drop requests."
+    },
+    {
+      "at": "82B397",
+      "width": 3,
+      "bank": "82",
+      "target": "828398",
+      "use": "82B396",
+      "meaning": "Clear the actor without linked-placement release."
+    },
+    {
+      "at": "82B6B8",
+      "width": 3,
+      "bank": "82",
+      "target": "828358",
+      "use": "82B6B7",
+      "meaning": "Scan eight $40-byte projectile records in [$1428,$1628)."
+    },
+    {
+      "at": "82B822",
+      "width": 3,
+      "bank": "84",
+      "target": "84A37F",
+      "use": "82B821",
+      "meaning": "Drop table selector."
+    },
+    {
+      "at": "80F34A",
+      "width": 2,
+      "bank": "80",
+      "target": "80F38E",
+      "use": "80D358",
+      "meaning": "ID $0A in the $1628 pool."
+    },
+    {
+      "at": "80F38F",
+      "width": 3,
+      "bank": "82",
+      "target": "82EABD",
+      "use": "80F38E",
+      "meaning": "Middle component controller."
+    },
+    {
+      "at": "82EAC2",
+      "width": 2,
+      "bank": "82",
+      "target": "82EAC8",
+      "use": "82EABF",
+      "meaning": "Initialize the component."
+    },
+    {
+      "at": "82EAC4",
+      "width": 2,
+      "bank": "82",
+      "target": "82EAF7",
+      "use": "82EABF",
+      "meaning": "Track parent state."
+    },
+    {
+      "at": "82EAC6",
+      "width": 2,
+      "bank": "82",
+      "target": "82EB83",
+      "use": "82EABF",
+      "meaning": "Separate and retire."
+    },
+    {
+      "at": "80F407",
+      "width": 2,
+      "bank": "80",
+      "target": "80F4DB",
+      "use": "80D36F",
+      "meaning": "Small attachment $1C."
+    },
+    {
+      "at": "80F4DC",
+      "width": 3,
+      "bank": "82",
+      "target": "82F353",
+      "use": "80F4DB",
+      "meaning": "Small $1C controller."
+    },
+    {
+      "at": "80F40B",
+      "width": 2,
+      "bank": "80",
+      "target": "80F4E1",
+      "use": "80D36F",
+      "meaning": "Small attachment $1E."
+    },
+    {
+      "at": "80F4E2",
+      "width": 3,
+      "bank": "82",
+      "target": "82F3C9",
+      "use": "80F4E1",
+      "meaning": "Small $1E controller."
+    },
+    {
+      "at": "82F358",
+      "width": 2,
+      "bank": "82",
+      "target": "82F35E",
+      "use": "82F355",
+      "meaning": "Initialize."
+    },
+    {
+      "at": "82F35A",
+      "width": 2,
+      "bank": "82",
+      "target": "82F376",
+      "use": "82F355",
+      "meaning": "Read parent hit state and health."
+    },
+    {
+      "at": "82F35C",
+      "width": 2,
+      "bank": "82",
+      "target": "82F3B4",
+      "use": "82F355",
+      "meaning": "Detached motion."
+    },
+    {
+      "at": "82F3CE",
+      "width": 2,
+      "bank": "82",
+      "target": "82F3D4",
+      "use": "82F3CB",
+      "meaning": "Initialize."
+    },
+    {
+      "at": "82F3D0",
+      "width": 2,
+      "bank": "82",
+      "target": "82F3EC",
+      "use": "82F3CB",
+      "meaning": "Monitor parent activity."
+    },
+    {
+      "at": "82F3D2",
+      "width": 2,
+      "bank": "82",
+      "target": "82F45A",
+      "use": "82F3CB",
+      "meaning": "Clear slot."
+    }
+  ],
+  "gaps": [
+    "Both records are present as original_object. BaseEngine.AddObjectEvent first tries registered content. The examined X1 enemy roster, X1 boss module and fallback switch have no $21 creation route. This agrees with docs/bosses/X1.md. The static path does not prove gameplay parity.",
+    "Only placement bytes $80 and $82 were found for this selector. A high-bit-clear start goes directly to combat without saving bounds here. No assumption is made about external initialization for that branch.",
+    "The three initial helper reservations write through the resulting indices without checking the allocator result. Full-pool behavior and cross-controller timing were not measured. No emulator, rendering or timing tests were performed.",
+    "A literal width check matters at $82:B767, B77F and B797. SEP #$30 clears the high half of X before each high-coordinate adjustment. The preceding two-byte write still targets the full child pointer. The effect of that low-memory access on a live encounter was not tested.",
+    "At $82:B14E the word test includes the previous-choice byte. Ordinary scan entry stores $02 there, so the alternate publication branch remains selected despite the low toggle. The zero-word template exists, but its use on another route has not been observed."
+  ]
+}

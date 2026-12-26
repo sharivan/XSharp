@@ -1,0 +1,1320 @@
+{
+  "id": "x3-pool-f7a8-02",
+  "game": "X3",
+  "title": "Z-Saber blade slot, alternate owner and wave emission in the $F7A8 pool",
+  "summary": "Weapon ID $02 is allocated dynamically. This pool has no direct stage family. Player requests initialize subtype from +$B6 and family 0 or 7. Three bank $03 paths instead supply subtype $82, using a different anchor and bypassing player-only counters and pose gates. A changed old marker can request a wave before sequence advancement, hitbox recomputation and anchor refresh. The attempt count increments even when the weapon pool is full. Retirement is deferred to a second dispatch. In XSharp the standard family offsets and previous-position behavior appear in X3SaberMeleeControl and the slot tests. The alternate owner and the high byte of the family word are separate cases to preserve in any extension.",
+  "sources": [
+    "docs/parity/native-code/x3/x3-z-saber.md",
+    "XSharp/Engine/Players/X3SaberMeleeControl.cs",
+    "XSharp/Engine/Entities/Weapons/X3SaberWeapon.cs",
+    "XSharp.Tests/X3SaberSlotTests.cs",
+    "XSharp.Tests/SaberControlTests.cs",
+    "XSharp/Engine/Players/X3SaberAnimation.cs"
+  ],
+  "gaps": [
+    "No frame trace establishes when each slot runs relative to its owner. Earlier free slots can already have been visited in the ascending pass. The role and availability of the alternate $0CC8 anchor require caller context.",
+    "The hitbox helper reads $1F44 as a word, unlike the byte comparison used for sequence switching. An independent nonzero $1F45 would change hitbox selection. The local routine does not guarantee that byte is zero.",
+    "The subtype low nibble directly indexes a pair of bytes without alignment enforcement. Known values are even. The displacement computation also trusts the script marker range. Unobserved inputs, target damage, transition timing, helper side effects and the full ID $04 wave controller remain outside this static blade review."
+  ],
+  "pointers": [
+    {
+      "at": "018D01",
+      "use": "018D00",
+      "width": 3,
+      "bank": "04",
+      "target": "04B967",
+      "meaning": "Start the sequence from the caller family byte."
+    },
+    {
+      "at": "018D05",
+      "use": "018D04",
+      "width": 3,
+      "bank": "04",
+      "target": "04BCA2",
+      "meaning": "Refresh associated sequence state."
+    },
+    {
+      "at": "018D13",
+      "use": "018D12",
+      "width": 3,
+      "bank": "01",
+      "target": "01802B",
+      "meaning": "Issue request $46."
+    },
+    {
+      "at": "018D25",
+      "use": "018D24",
+      "width": 3,
+      "bank": "04",
+      "target": "04A556",
+      "meaning": "Invoke player service with A zero."
+    },
+    {
+      "at": "018D68",
+      "use": "018D67",
+      "width": 2,
+      "bank": "01",
+      "target": "018E07",
+      "meaning": "Attempt wave creation using the slot position before this update."
+    },
+    {
+      "at": "018D81",
+      "use": "018D80",
+      "width": 3,
+      "bank": "04",
+      "target": "04B967",
+      "meaning": "Restart at that selector."
+    },
+    {
+      "at": "018D85",
+      "use": "018D84",
+      "width": 3,
+      "bank": "04",
+      "target": "04B94A",
+      "meaning": "Advance sequence after examining the old marker."
+    },
+    {
+      "at": "018D89",
+      "use": "018D88",
+      "width": 3,
+      "bank": "04",
+      "target": "04BCA2",
+      "meaning": "Refresh sequence-linked state."
+    },
+    {
+      "at": "018D8D",
+      "use": "018D8C",
+      "width": 2,
+      "bank": "01",
+      "target": "018DC2",
+      "meaning": "Recompute the active collision pointer from the new marker."
+    },
+    {
+      "at": "018DAA",
+      "use": "018DA9",
+      "width": 3,
+      "bank": "02",
+      "target": "02D636",
+      "meaning": "Submit after copying the anchor."
+    },
+    {
+      "at": "018DBF",
+      "use": "018DBE",
+      "width": 3,
+      "bank": "02",
+      "target": "02D933",
+      "meaning": "Clear the weapon header and adjacent state through the shared service."
+    },
+    {
+      "at": "018E08",
+      "use": "018E07",
+      "width": 3,
+      "bank": "02",
+      "target": "02D8C4",
+      "meaning": "Search the same pool as the blade. Returns M8 X16."
+    },
+    {
+      "at": "018E6C",
+      "use": "018E6B",
+      "width": 3,
+      "bank": "01",
+      "target": "018CA4",
+      "meaning": "Apply facing to $F800."
+    },
+    {
+      "at": "018E83",
+      "use": "018E82",
+      "width": 3,
+      "bank": "04",
+      "target": "04B967",
+      "meaning": "Select sequence $0E in group $4F."
+    },
+    {
+      "at": "018E87",
+      "use": "018E86",
+      "width": 3,
+      "bank": "04",
+      "target": "04BCA2",
+      "meaning": "Refresh sequence state."
+    },
+    {
+      "at": "018E8B",
+      "use": "018E8A",
+      "width": 3,
+      "bank": "02",
+      "target": "02D636",
+      "meaning": "Submit without another move in this initializer."
+    },
+    {
+      "at": "03A934",
+      "use": "03A933",
+      "width": 3,
+      "bank": "02",
+      "target": "02D8C4",
+      "meaning": "Search the weapon pool on the eligible marker. Returns M8 X16."
+    },
+    {
+      "at": "03B46C",
+      "use": "03B46B",
+      "width": 3,
+      "bank": "02",
+      "target": "02D8C4",
+      "meaning": "Search the weapon pool. Returns M8 X16."
+    },
+    {
+      "at": "03B65B",
+      "use": "03B65A",
+      "width": 3,
+      "bank": "02",
+      "target": "02D8C4",
+      "meaning": "Search the weapon pool. Returns M8 X16."
+    },
+    {
+      "at": "049555",
+      "use": "049554",
+      "width": 3,
+      "bank": "02",
+      "target": "02D8C4",
+      "meaning": "Search the weapon pool. Returns M8 X16."
+    },
+    {
+      "at": "04955B",
+      "use": "04955A",
+      "width": 2,
+      "bank": "04",
+      "target": "049CDC",
+      "meaning": "Common player blade setup."
+    },
+    {
+      "at": "049568",
+      "use": "049567",
+      "width": 2,
+      "bank": "04",
+      "target": "04B8FB",
+      "meaning": "Continue even on failure, when X remains wide."
+    },
+    {
+      "at": "049BFE",
+      "use": "049BFD",
+      "width": 3,
+      "bank": "02",
+      "target": "02D8C4",
+      "meaning": "Search the weapon pool. Returns M8 X16."
+    },
+    {
+      "at": "049C04",
+      "use": "049C03",
+      "width": 2,
+      "bank": "04",
+      "target": "049CDC",
+      "meaning": "Common setup."
+    },
+    {
+      "at": "049CF3",
+      "use": "049CF2",
+      "width": 2,
+      "bank": "04",
+      "target": "04AD9C",
+      "meaning": "Request palette reset."
+    },
+    {
+      "at": "80DBAC",
+      "use": "80DBAB",
+      "width": 2,
+      "bank": "80",
+      "target": "80DBEF",
+      "meaning": "Call the ID dispatch with the record as D."
+    },
+    {
+      "at": "80DBD0",
+      "use": "80DBCF",
+      "width": 2,
+      "bank": "80",
+      "target": "80DBF9",
+      "meaning": "A negative one dispatches through $DBF9, bypassing only the saved position writes."
+    },
+    {
+      "at": "80DBD9",
+      "use": "80DBD8",
+      "width": 3,
+      "bank": "02",
+      "target": "02D636",
+      "meaning": "Submit only if its high bit is set."
+    },
+    {
+      "at": "80F7FF",
+      "use": "80F7FE",
+      "width": 3,
+      "bank": "01",
+      "target": "018CC2",
+      "meaning": "Long call to the bank $01 controller."
+    },
+    {
+      "at": "80F809",
+      "use": "80F808",
+      "width": 3,
+      "bank": "01",
+      "target": "018E3A",
+      "meaning": "ID $04 selects the independent wave entry."
+    },
+    {
+      "at": "80F7AC",
+      "use": "80DC03",
+      "width": 2,
+      "bank": "80",
+      "target": "80F7FE",
+      "meaning": "Weapon ID $02, two-byte entry at $F7A8 + 4 in bank $80."
+    },
+    {
+      "at": "018CC7",
+      "use": "018CC4",
+      "width": 2,
+      "bank": "01",
+      "target": "018CD3",
+      "meaning": "Phase $00, Initialize blade"
+    },
+    {
+      "at": "018CC9",
+      "use": "018CC4",
+      "width": 2,
+      "bank": "01",
+      "target": "018D30",
+      "meaning": "Phase $02, Active owner gate"
+    },
+    {
+      "at": "018CCB",
+      "use": "018CC4",
+      "width": 2,
+      "bank": "01",
+      "target": "018D2A",
+      "meaning": "Phase $04, Shared phase reset"
+    },
+    {
+      "at": "018CCD",
+      "use": "018CC4",
+      "width": 2,
+      "bank": "01",
+      "target": "018D2A",
+      "meaning": "Phase $06, Shared phase reset"
+    },
+    {
+      "at": "018CCF",
+      "use": "018CC4",
+      "width": 2,
+      "bank": "01",
+      "target": "018D2A",
+      "meaning": "Phase $08, Shared phase reset"
+    },
+    {
+      "at": "018CD1",
+      "use": "018CC4",
+      "width": 2,
+      "bank": "01",
+      "target": "018DB4",
+      "meaning": "Phase $0A, Retirement execution"
+    },
+    {
+      "at": "80F7B0",
+      "use": "80DC03",
+      "width": 2,
+      "bank": "80",
+      "target": "80F808",
+      "meaning": "ID $04 from the marker emission path. Table $F7A8 plus eight."
+    },
+    {
+      "at": "018E3F",
+      "use": "018E3C",
+      "width": 2,
+      "bank": "01",
+      "target": "018E4B",
+      "meaning": "ID $04 initialization. Only this first wave table word is followed."
+    }
+  ],
+  "fields": [
+    {
+      "base": "Blade slot, D",
+      "offset": "+$00",
+      "size": 1,
+      "meaning": "Activity byte. The allocator checks the entire header word, whereas walkers test the low byte.",
+      "refs": [
+        "80DBA7",
+        "80DBC9",
+        "02D8C9",
+        "049CD6"
+      ]
+    },
+    {
+      "base": "Blade slot, D",
+      "offset": "+$01",
+      "size": 1,
+      "meaning": "Even phase offset. 0 initializes, 2 updates, 4/6/8 resume, $0A removes.",
+      "refs": [
+        "018CC2",
+        "018CD5",
+        "018D2C",
+        "018DAF"
+      ]
+    },
+    {
+      "base": "Blade slot, D",
+      "offset": "+$05",
+      "size": 2,
+      "meaning": "Integer X read for wave placement before the owner refresh.",
+      "refs": [
+        "80DBF1",
+        "018E2D",
+        "018DA0"
+      ]
+    },
+    {
+      "base": "Blade slot, D",
+      "offset": "+$08",
+      "size": 2,
+      "meaning": "Integer Y used unchanged for the wave.",
+      "refs": [
+        "80DBF5",
+        "018E32",
+        "018DA5"
+      ]
+    },
+    {
+      "base": "Blade slot, D",
+      "offset": "+$0A",
+      "size": 1,
+      "meaning": "ID $02 for the blade. A word load here uses subtype to determine the sign.",
+      "refs": [
+        "049CE8",
+        "03A93E",
+        "80DBFF",
+        "018D91"
+      ]
+    },
+    {
+      "base": "Blade slot, D",
+      "offset": "+$0B",
+      "size": 1,
+      "meaning": "Subtype. Negative selects the alternate anchor, nonzero selects alternate hitbox bases, and the low nibble selects data. These tests differ.",
+      "refs": [
+        "049CED",
+        "03A943",
+        "03B47B",
+        "03B66A",
+        "018CE1",
+        "018CE7",
+        "018D30",
+        "018D6C",
+        "018DB4",
+        "018DD8"
+      ]
+    },
+    {
+      "base": "Blade slot, D",
+      "offset": "+$0E",
+      "size": 1,
+      "meaning": "Display state. Bit 7 gates restricted submissions.",
+      "refs": [
+        "80DBD4",
+        "80DBFD"
+      ]
+    },
+    {
+      "base": "Blade slot, D",
+      "offset": "+$0F",
+      "size": 1,
+      "meaning": "Marker. Bit 7 participates in retirement, bit 6 in emission, bit 4 disables contact. Low nibble selects a step.",
+      "refs": [
+        "018D08",
+        "018D4A",
+        "018D54",
+        "018D79",
+        "018DC4",
+        "018DCC"
+      ]
+    },
+    {
+      "base": "Blade slot, D",
+      "offset": "+$10",
+      "size": 1,
+      "meaning": "Initial $FF. A word BIT here places +$11 bit 6 in V.",
+      "refs": [
+        "018CDB",
+        "018E24"
+      ]
+    },
+    {
+      "base": "Blade slot, D",
+      "offset": "+$11",
+      "size": 1,
+      "meaning": "Player-derived flags or alternate inherited flags. Bit 6 changes wave direction.",
+      "refs": [
+        "018D20",
+        "018D41",
+        "018D48",
+        "018E15",
+        "03A951"
+      ]
+    },
+    {
+      "base": "Blade slot, D",
+      "offset": "+$12",
+      "size": 1,
+      "meaning": "Display selector 4 from player setup and 0 from alternate setup. Copied to the wave.",
+      "refs": [
+        "049CE3",
+        "03A95C",
+        "018E1A"
+      ]
+    },
+    {
+      "base": "Blade slot, D",
+      "offset": "+$13",
+      "size": 1,
+      "meaning": "Terminal marker is acted on at duration 1.",
+      "refs": [
+        "018D4E"
+      ]
+    },
+    {
+      "base": "Blade slot, D",
+      "offset": "+$16",
+      "size": 1,
+      "meaning": "Sequence group $4F plus half the masked subtype nibble.",
+      "refs": [
+        "018CFC"
+      ]
+    },
+    {
+      "base": "Blade slot, D",
+      "offset": "+$18",
+      "size": 1,
+      "meaning": "Negative subtype preserves the alternate supplied value $28.",
+      "refs": [
+        "018CE5",
+        "03A948"
+      ]
+    },
+    {
+      "base": "Blade slot, D",
+      "offset": "+$20",
+      "size": 2,
+      "meaning": "Hitbox word offset, left intact when bit $10 disables contact.",
+      "refs": [
+        "018E01"
+      ]
+    },
+    {
+      "base": "Blade slot, D",
+      "offset": "+$22",
+      "size": 2,
+      "meaning": "Pre-dispatch integer X in the ordinary pass.",
+      "refs": [
+        "80DBF3"
+      ]
+    },
+    {
+      "base": "Blade slot, D",
+      "offset": "+$24",
+      "size": 2,
+      "meaning": "Pre-dispatch integer Y in the ordinary pass.",
+      "refs": [
+        "80DBF7"
+      ]
+    },
+    {
+      "base": "Blade slot, D",
+      "offset": "+$30",
+      "size": 1,
+      "meaning": "Marker mask $10 while active or $0A on retirement request.",
+      "refs": [
+        "018CD7",
+        "018D2E",
+        "018DC8",
+        "018DB1"
+      ]
+    },
+    {
+      "base": "Blade slot, D",
+      "offset": "+$31",
+      "size": 2,
+      "meaning": "Adjacent bytes from $B863 + (subtype & $0F). Assuming DBR $06, indices 0 and 2 form $E5EE and $E6E0.",
+      "refs": [
+        "018CEF",
+        "018CF4"
+      ]
+    },
+    {
+      "base": "Blade slot, D",
+      "offset": "+$37",
+      "size": 1,
+      "meaning": "Reset at initialization. Later use not established here.",
+      "refs": [
+        "018CDD"
+      ]
+    },
+    {
+      "base": "Blade slot, D",
+      "offset": "+$3A",
+      "size": 1,
+      "meaning": "Byte count of wave attempts, including failed reservations.",
+      "refs": [
+        "018CDF",
+        "018D6A"
+      ]
+    },
+    {
+      "base": "Blade slot, D",
+      "offset": "+$3B",
+      "size": 1,
+      "meaning": "Previous marker initialized from the first actual sequence marker before the active test.",
+      "refs": [
+        "018D0A",
+        "018D56",
+        "018D58"
+      ]
+    },
+    {
+      "base": "Blade slot, D",
+      "offset": "+$3C",
+      "size": 1,
+      "meaning": "Saved family byte, 0 for ground or 7 for air. Updated only for the nonnegative owner.",
+      "refs": [
+        "04955F",
+        "049C08",
+        "03A956",
+        "03B48E",
+        "03B67D",
+        "018CFE",
+        "018D73",
+        "018D77",
+        "018D7E"
+      ]
+    },
+    {
+      "base": "Player $09D8",
+      "offset": "+$02",
+      "size": 1,
+      "meaning": "Pose byte, $5C or $5E keeps the ordinary blade alive.",
+      "refs": [
+        "018D34"
+      ]
+    },
+    {
+      "base": "Player $09D8",
+      "offset": "+$11",
+      "size": 1,
+      "meaning": "Player flags used at setup and for facing refresh in pose $5E.",
+      "refs": [
+        "018D19",
+        "018D43"
+      ]
+    },
+    {
+      "base": "Player $09D8",
+      "offset": "+$35",
+      "size": 1,
+      "meaning": "Weapon count, incremented on creation and decremented on retirement.",
+      "refs": [
+        "049CD9",
+        "018DB8"
+      ]
+    },
+    {
+      "base": "Player $09D8",
+      "offset": "+$7D",
+      "size": 1,
+      "meaning": "Activity count incremented at blade setup and decremented on final retirement.",
+      "refs": [
+        "018D16",
+        "018DBB"
+      ]
+    },
+    {
+      "base": "Player $09D8",
+      "offset": "+$B6",
+      "size": 1,
+      "meaning": "Character selector copied to subtype.",
+      "refs": [
+        "049CEB"
+      ]
+    },
+    {
+      "base": "Player $09D8",
+      "offset": "+$B7",
+      "size": 1,
+      "meaning": "Stored saber state cleared in the player factory.",
+      "refs": [
+        "049CF0"
+      ]
+    },
+    {
+      "base": "WRAM",
+      "offset": "+$1F25",
+      "size": 1,
+      "meaning": "Selects the remaining slots’ ordinary or restricted handling.",
+      "refs": [
+        "80DBAE",
+        "80DBDC"
+      ]
+    },
+    {
+      "base": "WRAM",
+      "offset": "+$1F44",
+      "size": 1,
+      "meaning": "Ground or air selector. Usually read as a byte, but both hitbox paths test a word spanning the next byte.",
+      "refs": [
+        "049562",
+        "049C0B",
+        "03A959",
+        "03B491",
+        "03B680",
+        "018D70",
+        "018DDF",
+        "018DEE"
+      ]
+    },
+    {
+      "base": "WRAM",
+      "offset": "+$1FD1",
+      "size": 1,
+      "meaning": "Bit 1 permits wave requests when the marker changes.",
+      "refs": [
+        "018D60"
+      ]
+    },
+    {
+      "base": "Wave slot, X",
+      "offset": "+$00",
+      "size": 1,
+      "meaning": "Activity byte incremented only on successful reservation.",
+      "refs": [
+        "018E0D"
+      ]
+    },
+    {
+      "base": "Wave slot, X",
+      "offset": "+$0A",
+      "size": 1,
+      "meaning": "Independent ID $04 in the same pool.",
+      "refs": [
+        "018E12"
+      ]
+    },
+    {
+      "base": "Wave slot, X",
+      "offset": "+$05",
+      "size": 2,
+      "meaning": "Blade X plus or minus 32, calculated with 16-bit wrap.",
+      "refs": [
+        "018E2F"
+      ]
+    },
+    {
+      "base": "Wave slot, X",
+      "offset": "+$08",
+      "size": 2,
+      "meaning": "Integer Y copied from the blade.",
+      "refs": [
+        "018E34"
+      ]
+    },
+    {
+      "base": "WRAM",
+      "offset": "+$1F45",
+      "size": 1,
+      "meaning": "High byte of the hitbox family test. Other routines can write 7 or $0A here. Overlap in time remains unverified.",
+      "refs": [
+        "018DDF",
+        "018DEE",
+        "03B221",
+        "04A066"
+      ]
+    },
+    {
+      "base": "Wave slot, D",
+      "offset": "+$20",
+      "size": 2,
+      "meaning": "Fixed wave hitbox offset $B85F.",
+      "refs": [
+        "018E78"
+      ]
+    },
+    {
+      "base": "Wave slot, D",
+      "offset": "+$1A",
+      "size": 2,
+      "meaning": "Wave horizontal velocity after the facing helper.",
+      "refs": [
+        "018E6F"
+      ]
+    }
+  ],
+  "blocks": [
+    {
+      "at": "018CC2",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Blade phase dispatch",
+      "notes": {
+        "018CC2": "Phase byte already indexes words by even offset.",
+        "018CC4": "Six words at $8CC7 include three aliases."
+      }
+    },
+    {
+      "at": "018CD3",
+      "count": 30,
+      "m": 8,
+      "x": 8,
+      "role": "Initialize blade",
+      "notes": {
+        "018CD5": "Enter phase 2.",
+        "018CD7": "Reset collision state.",
+        "018CDF": "Clear the wave attempt counter.",
+        "018CE3": "A negative subtype retains the caller attribute.",
+        "018CE9": "Mask only the low nibble for the two adjacent source bytes.",
+        "018CEC": "Read at $B863 plus unscaled nibble.",
+        "018CF4": "Second byte of the pair.",
+        "018CF7": "Halve the nibble for the sequence group.",
+        "018D00": "Start the sequence from the caller family byte.",
+        "018D04": "Refresh associated sequence state.",
+        "018D0A": "Seed previous marker before falling into the live test.",
+        "018D0E": "Negative subtype skips all player-specific setup."
+      }
+    },
+    {
+      "at": "018D10",
+      "count": 10,
+      "m": 8,
+      "x": 8,
+      "role": "Player setup",
+      "notes": {
+        "018D12": "Issue request $46.",
+        "018D16": "Increment player +$7D.",
+        "018D20": "Slot flags inherit player bits $70 and force $06.",
+        "018D24": "Invoke player service with A zero.",
+        "018D28": "Continue into the active test on the same dispatch."
+      }
+    },
+    {
+      "at": "018D2A",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Shared phase reset",
+      "notes": {
+        "018D2C": "Restore phase 2 for incoming phases 4, 6 and 8.",
+        "018D2E": "Clear +$30 then fall through without reinitializing markers."
+      }
+    },
+    {
+      "at": "018D30",
+      "count": 12,
+      "m": 8,
+      "x": 8,
+      "role": "Active owner gate",
+      "notes": {
+        "018D32": "Negative subtype skips the pose check.",
+        "018D39": "Player pose $5C proceeds with existing facing.",
+        "018D3D": "Only $5E remains eligible. Other poses request retirement.",
+        "018D41": "Clear facing bit before inserting the current player bit.",
+        "018D48": "Merge just bit 6."
+      }
+    },
+    {
+      "at": "018D4A",
+      "count": 16,
+      "m": 8,
+      "x": 8,
+      "role": "Old-marker decisions",
+      "notes": {
+        "018D4C": "Nonnegative markers skip the end test.",
+        "018D52": "A negative marker with duration 1 retires before any emission.",
+        "018D56": "Compare the entire old marker before checking bit 6.",
+        "018D58": "Save the byte even when the following equality branch is taken.",
+        "018D5C": "Changed marker must have bit $40 set.",
+        "018D63": "Require bit 1 at $1FD1.",
+        "018D67": "Attempt wave creation using the slot position before this update.",
+        "018D6A": "Count attempts after either outcome. No retry on an unchanged marker."
+      }
+    },
+    {
+      "at": "018D6C",
+      "count": 12,
+      "m": 8,
+      "x": 8,
+      "role": "Family switch and advance",
+      "notes": {
+        "018D6E": "Negative subtype bypasses family resynchronization.",
+        "018D73": "Compare the global family byte to the saved slot family.",
+        "018D77": "Store the change before computing the resumed selector.",
+        "018D7E": "New family plus old marker low nibble.",
+        "018D80": "Restart at that selector.",
+        "018D84": "Advance sequence after examining the old marker."
+      }
+    },
+    {
+      "at": "018D88",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Current marker processing",
+      "notes": {
+        "018D88": "Refresh sequence-linked state.",
+        "018D8C": "Recompute the active collision pointer from the new marker."
+      }
+    },
+    {
+      "at": "018D8F",
+      "count": 5,
+      "m": 8,
+      "x": 8,
+      "role": "Anchor selection",
+      "notes": {
+        "018D91": "Word load combines ID and subtype. Its sign is the subtype high bit.",
+        "018D95": "Nonnegative owner uses player record $09D8."
+      }
+    },
+    {
+      "at": "018D9A",
+      "count": 7,
+      "m": 16,
+      "x": 16,
+      "role": "Copy owner coordinates",
+      "notes": {
+        "018D9A": "Alternate base $0CC8 for the negative path.",
+        "018DA0": "Integer X only, followed by integer Y.",
+        "018DA9": "Submit after copying the anchor.",
+        "018DA5": "Leave the fractional position bytes untouched."
+      }
+    },
+    {
+      "at": "018DAD",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "Retirement request",
+      "notes": {
+        "018DAF": "Select phase $0A for the next pass.",
+        "018DB1": "Also mark +$30 with $0A. Counters are still unchanged."
+      }
+    },
+    {
+      "at": "018DB4",
+      "count": 5,
+      "m": 8,
+      "x": 8,
+      "role": "Retirement execution",
+      "notes": {
+        "018DB6": "Negative subtype bypasses both decrements.",
+        "018DB8": "Decrement player +$35.",
+        "018DBB": "Decrement player +$7D.",
+        "018DBE": "Clear the weapon header and adjacent state through the shared service."
+      }
+    },
+    {
+      "at": "018DC2",
+      "count": 18,
+      "m": 8,
+      "x": 8,
+      "role": "Blade collision selection",
+      "notes": {
+        "018DC8": "Set +$30 to 0 or $10 from the current marker.",
+        "018DCA": "A set bit returns without overwriting the previous pointer.",
+        "018DD5": "Scratch word = four times low nibble.",
+        "018DDA": "Keep only the entire subtype byte.",
+        "018DDD": "Exact zero chooses the shorter table pair.",
+        "018DDF": "Test the full family word on nonzero subtype.",
+        "018DE4": "Nonzero subtype with zero family uses $B837."
+      }
+    },
+    {
+      "at": "018DE9",
+      "count": 2,
+      "m": 16,
+      "x": 8,
+      "role": "Alternate nonzero family",
+      "notes": {
+        "018DE9": "Use base $B84B."
+      }
+    },
+    {
+      "at": "018DEE",
+      "count": 4,
+      "m": 16,
+      "x": 8,
+      "role": "Standard family test",
+      "notes": {
+        "018DEE": "A word read also tests $1F45.",
+        "018DF3": "Zero family selects $B817."
+      }
+    },
+    {
+      "at": "018DF8",
+      "count": 2,
+      "m": 16,
+      "x": 8,
+      "role": "Standard nonzero family",
+      "notes": {
+        "018DF8": "Select $B827."
+      }
+    },
+    {
+      "at": "018DFD",
+      "count": 5,
+      "m": 16,
+      "x": 8,
+      "role": "Install hitbox offset",
+      "notes": {
+        "018DFE": "Add the four-byte record displacement.",
+        "018E01": "Store a 16-bit offset. Bank is supplied by the consumer.",
+        "018E05": "Both paths return with byte A."
+      }
+    },
+    {
+      "at": "018E07",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Search for a wave slot",
+      "notes": {
+        "018E07": "Search the same pool as the blade. Returns M8 X16."
+      }
+    },
+    {
+      "at": "018E0B",
+      "count": 21,
+      "m": 8,
+      "x": 16,
+      "role": "Emit wave",
+      "notes": {
+        "018E0B": "Failed search bypasses every write.",
+        "018E0D": "Mark the free slot active.",
+        "018E12": "Set ID $04.",
+        "018E17": "Copy flags and display selector.",
+        "018E24": "BIT reads a word spanning +$10 and +$11. V gets bit 6 of +$11.",
+        "018E26": "Facing clear keeps -32. Otherwise negate to +32.",
+        "018E2D": "Add to the blade X before anchor refresh.",
+        "018E34": "Copy the previous Y word.",
+        "018E37": "Normalize both widths on either outcome."
+      }
+    },
+    {
+      "at": "018E3A",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Wave phase selection",
+      "notes": {
+        "018E3C": "Separate table beginning at $8E3F."
+      }
+    },
+    {
+      "at": "018E4B",
+      "count": 27,
+      "m": 8,
+      "x": 8,
+      "role": "Wave initialization on its first dispatch",
+      "notes": {
+        "018E4D": "Activate phase 2.",
+        "018E51": "Increment player +$35 and +$7D here, independently of the blade.",
+        "018E5F": "Reset the wave attempt byte.",
+        "018E66": "Assign $E5EE directly.",
+        "018E6B": "Apply facing to $F800.",
+        "018E6F": "Store horizontal velocity and clear the next two words.",
+        "018E78": "Assign the separate $B85F collision offset.",
+        "018E82": "Select sequence $0E in group $4F.",
+        "018E86": "Refresh sequence state.",
+        "018E8A": "Submit without another move in this initializer."
+      }
+    },
+    {
+      "at": "02D8C1",
+      "count": 2,
+      "m": 16,
+      "x": 16,
+      "role": "Search success",
+      "notes": {
+        "02D8C1": "Force M8 and Z set while leaving X16."
+      }
+    },
+    {
+      "at": "02D8C4",
+      "count": 13,
+      "m": 8,
+      "x": 8,
+      "role": "Nine-slot search",
+      "notes": {
+        "02D8C6": "First weapon slot.",
+        "02D8CC": "Zero header word reaches success.",
+        "02D8D0": "Add $40 per occupied record.",
+        "02D8D4": "Exclusive limit $1318.",
+        "02D8DB": "Exhaustion returns A=1 and Z clear."
+      }
+    },
+    {
+      "at": "02D933",
+      "count": 7,
+      "m": 8,
+      "x": 8,
+      "role": "Common weapon release",
+      "notes": {
+        "02D935": "Four word clears begin at +$00.",
+        "02D93B": "Last clear is +$2C. Marker cache and attempt count are outside the cleared words."
+      }
+    },
+    {
+      "at": "03A92D",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "Alternate family 7 request",
+      "notes": {
+        "03A92F": "A negative marker branches away before testing bit 6.",
+        "03A933": "Search the weapon pool on the eligible marker. Returns M8 X16."
+      }
+    },
+    {
+      "at": "03A937",
+      "count": 18,
+      "m": 8,
+      "x": 16,
+      "role": "Alternate family 7 slot",
+      "notes": {
+        "03A937": "Failure skips all record writes.",
+        "03A93E": "Assign ID 2.",
+        "03A943": "Assign subtype $82.",
+        "03A948": "Set the retained +$18 byte to $28.",
+        "03A951": "Merge inherited $70 bits and $0E.",
+        "03A956": "Family 7 in the slot and global.",
+        "03A95C": "Clear display selector."
+      }
+    },
+    {
+      "at": "03B21C",
+      "count": 5,
+      "m": 8,
+      "x": 8,
+      "role": "Independent high-byte writer",
+      "notes": {
+        "03B21C": "Load 7 in the bank $03 path.",
+        "03B221": "Also store it to $1F45. The timing relative to a blade requires a trace."
+      }
+    },
+    {
+      "at": "03B463",
+      "count": 5,
+      "m": 8,
+      "x": 8,
+      "role": "First alternate family 0 request",
+      "notes": {
+        "03B465": "A negative marker bypasses the request.",
+        "03B469": "Require bit 6.",
+        "03B46B": "Search the weapon pool. Returns M8 X16."
+      }
+    },
+    {
+      "at": "03B46F",
+      "count": 18,
+      "m": 8,
+      "x": 16,
+      "role": "First alternate family 0 slot",
+      "notes": {
+        "03B46F": "Allocation failure bypasses initialization.",
+        "03B476": "ID 2 in the weapon pool.",
+        "03B47B": "Subtype $82.",
+        "03B48E": "Write zero to both family selectors."
+      }
+    },
+    {
+      "at": "03B652",
+      "count": 5,
+      "m": 8,
+      "x": 8,
+      "role": "Second alternate family 0 request",
+      "notes": {
+        "03B654": "Skip negative marker.",
+        "03B658": "Require bit 6.",
+        "03B65A": "Search the weapon pool. Returns M8 X16."
+      }
+    },
+    {
+      "at": "03B65E",
+      "count": 18,
+      "m": 8,
+      "x": 16,
+      "role": "Second alternate family 0 slot",
+      "notes": {
+        "03B65E": "Skip child writes on allocation failure.",
+        "03B665": "ID 2 in the weapon pool.",
+        "03B66A": "Same alternate subtype.",
+        "03B67D": "Clear both family selectors."
+      }
+    },
+    {
+      "at": "049550",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Ground request",
+      "notes": {
+        "049552": "Old marker bit 6 must be set.",
+        "049554": "Search the weapon pool. Returns M8 X16."
+      }
+    },
+    {
+      "at": "049558",
+      "count": 7,
+      "m": 8,
+      "x": 16,
+      "role": "Ground initialization",
+      "notes": {
+        "049558": "Full pool skips all slot writes.",
+        "04955A": "Common player blade setup.",
+        "04955F": "Ground selector 0 also goes into $1F44.",
+        "049567": "Continue even on failure, when X remains wide."
+      }
+    },
+    {
+      "at": "049BF9",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Air request",
+      "notes": {
+        "049BFB": "Without bit 6, skip the request.",
+        "049BFD": "Search the weapon pool. Returns M8 X16."
+      }
+    },
+    {
+      "at": "049C01",
+      "count": 6,
+      "m": 8,
+      "x": 16,
+      "role": "Air initialization",
+      "notes": {
+        "049C01": "Full pool skips the slot and family stores.",
+        "049C03": "Common setup.",
+        "049C08": "Air selector 7 also goes into $1F44."
+      }
+    },
+    {
+      "at": "049CD6",
+      "count": 3,
+      "m": 8,
+      "x": 16,
+      "role": "Player weapon activation",
+      "notes": {
+        "049CD6": "Increment the newly allocated slot byte.",
+        "049CD9": "Increment player +$35, later balanced at $018DB8."
+      }
+    },
+    {
+      "at": "049CDC",
+      "count": 11,
+      "m": 8,
+      "x": 16,
+      "role": "Player blade setup",
+      "notes": {
+        "049CE3": "Set display selector 4.",
+        "049CE8": "ID 2 selects the blade bridge.",
+        "049CED": "Copy the player character selector as the subtype.",
+        "049CF0": "Clear stored saber state.",
+        "049CF2": "Request palette reset.",
+        "049CF5": "Join activation and increment the player count."
+      }
+    },
+    {
+      "at": "04A062",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "Another high-byte writer",
+      "notes": {
+        "04A062": "Load $0A.",
+        "04A066": "A separate player path writes the high byte of the family comparison."
+      }
+    },
+    {
+      "at": "80DB9F",
+      "count": 16,
+      "m": 8,
+      "x": 8,
+      "role": "Ordinary weapon pass",
+      "notes": {
+        "80DBA1": "First $40-byte record.",
+        "80DBA9": "A zero activity byte skips the handler.",
+        "80DBAB": "Call the ID dispatch with the record as D.",
+        "80DBB1": "A nonzero selector changes how subsequent records are visited.",
+        "80DBB9": "Stop at $1318 exclusive after nine slots."
+      }
+    },
+    {
+      "at": "80DBC1",
+      "count": 9,
+      "m": 8,
+      "x": 8,
+      "role": "Restricted weapon pass",
+      "notes": {
+        "80DBC9": "Examine the same activity byte as the ordinary loop.",
+        "80DBCD": "A positive value can submit but bypasses the controller.",
+        "80DBCF": "A negative one dispatches through $DBF9, bypassing only the saved position writes."
+      }
+    },
+    {
+      "at": "80DBD4",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Restricted resubmission",
+      "notes": {
+        "80DBD4": "Test the existing display byte.",
+        "80DBD8": "Submit only if its high bit is set."
+      }
+    },
+    {
+      "at": "80DBDC",
+      "count": 9,
+      "m": 8,
+      "x": 8,
+      "role": "Restricted pass advance",
+      "notes": {
+        "80DBDF": "A cleared selector resumes ordinary iteration.",
+        "80DBEA": "Continue on the restricted loop for the next record."
+      }
+    },
+    {
+      "at": "80DBEF",
+      "count": 12,
+      "m": 8,
+      "x": 8,
+      "role": "Weapon dispatch",
+      "notes": {
+        "80DBF3": "Save prior integer X and Y in the slot.",
+        "80DBFD": "Clear bit 7 of display state.",
+        "80DBFF": "Double the ID with byte registers.",
+        "80DC03": "Program-bank words at $F7A8. ID 2 indexes byte offset 4."
+      }
+    },
+    {
+      "at": "80F7FE",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Blade bridge",
+      "notes": {
+        "80F7FE": "Long call to the bank $01 controller.",
+        "80F802": "Return to the walker."
+      }
+    },
+    {
+      "at": "80F808",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Wave bridge",
+      "notes": {
+        "80F808": "ID $04 selects the independent wave entry."
+      }
+    }
+  ]
+}

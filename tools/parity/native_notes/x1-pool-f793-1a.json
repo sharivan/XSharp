@@ -1,0 +1,2152 @@
+{
+  "id": "x1-pool-f793-1a",
+  "game": "X1",
+  "title": "Chill Penguin breath, sculptures, freeze requests and fragments",
+  "summary": "X1 USA SHA-1 449a00631208fbcc8d58209e66d0d488674b7fb1. The $F793 projectile ID $1A has no placement type. Its parent is type three ID two, stage $08 index 91 and stage $0A index 25. Combat action eight drives both constructors. Puffs and sculptures share eight projectile slots. They pass the boss address to small-object ID eight, which shares 31 slots between the frozen block, fragments and other small objects. The two pools use distinct dispatch tables. All three scans enter their controllers with byte registers. The recorded banks use LoROM high mirrors. Absolute descriptors and response data use the normal $86 data bank. The timer and collision observations are static and counts refer to executed updates.",
+  "sources": [
+    "docs/parity/native-dispatch/x1.md",
+    "docs/parity/native-code/x1/x1-chill-penguin.md",
+    "docs/parity/penguin-fight/README.md",
+    "docs/parity/native-code/x1/x1-interrupts.md",
+    "XSharp.Tests/ChillPenguinAttackTests.cs",
+    "XSharp/Engine/Entities/Enemies/Bosses/ChillPenguin/PenguinSnow.cs",
+    "XSharp/Engine/Entities/Enemies/Bosses/ChillPenguin/PenguinSculpture.cs",
+    "XSharp/Engine/Entities/Enemies/Bosses/ChillPenguin/PenguinIce.cs",
+    "XSharp/Engine/Entities/Enemies/Bosses/ChillPenguin/PenguinFrozenBlock.cs",
+    "XSharp/Engine/Entities/Enemies/Bosses/ChillPenguin/ChillPenguin.cs"
+  ],
+  "blocks": [
+    {
+      "at": "81B61F",
+      "count": 8,
+      "m": 8,
+      "x": 8,
+      "role": "Chill Penguin action dispatch.",
+      "notes": {
+        "81B62C": "Select the boss action, already an even byte offset.",
+        "81B62E": "Action eight calls the breath dispatcher."
+      }
+    },
+    {
+      "at": "81B9F2",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Dispatch the breath substate.",
+      "notes": {
+        "81B9F4": "Five program-bank words select admission, startup, first and second active periods, and recovery."
+      }
+    },
+    {
+      "at": "81BA01",
+      "count": 18,
+      "m": 8,
+      "x": 8,
+      "role": "Reject a new breath if any sculpture survives.",
+      "notes": {
+        "81BA05": "Clear the local gate.",
+        "81BA09": "Scan the projectile pool from its first slot.",
+        "81BA11": "Ignore inactive records.",
+        "81BA18": "Ignore other IDs.",
+        "81BA1D": "Ignore puffs, which also use ID $1A.",
+        "81BA21": "Clear the boss action and substate for a surviving sculpture. No owner comparison is made.",
+        "81BA27": "Reopen the local gate."
+      }
+    },
+    {
+      "at": "81BA2A",
+      "count": 13,
+      "m": 8,
+      "x": 16,
+      "role": "Continue scanning or begin startup.",
+      "notes": {
+        "81BA2E": "Advance $40 bytes.",
+        "81BA35": "Continue through eight slots.",
+        "81BA3B": "Select script one.",
+        "81BA41": "Set substate two."
+      }
+    },
+    {
+      "at": "81BA44",
+      "count": 12,
+      "m": 8,
+      "x": 8,
+      "role": "Wait for the breath startup marker.",
+      "notes": {
+        "81BA4A": "Zero waits.",
+        "81BA4E": "Enter substate four.",
+        "81BA52": "Begin script $0E.",
+        "81BA58": "Arm sixty visits.",
+        "81BA5C": "Issue request $72."
+      }
+    },
+    {
+      "at": "81BA61",
+      "count": 17,
+      "m": 8,
+      "x": 8,
+      "role": "First active interval.",
+      "notes": {
+        "81BA65": "Test for a puff before decrementing the timer.",
+        "81BA6A": "Wait until the sixtieth visit.",
+        "81BA6E": "Prepare a zero-extended displacement of 48 pixels.",
+        "81BA74": "Try the nearer sculpture first.",
+        "81BA79": "Prepare 80 pixels for the farther one.",
+        "81BA7F": "Attempt the second independently.",
+        "81BA84": "Continue to substate six regardless of capacity.",
+        "81BA88": "Restart the sixty-count timer."
+      }
+    },
+    {
+      "at": "81BA8B",
+      "count": 13,
+      "m": 8,
+      "x": 8,
+      "role": "Second active interval.",
+      "notes": {
+        "81BA8F": "Continue checking for puffs.",
+        "81BA94": "At expiry advance to recovery.",
+        "81BA9C": "Arm thirty visits.",
+        "81BAA0": "Select script zero.",
+        "81BAA6": "Restore the local gate."
+      }
+    },
+    {
+      "at": "81BAA9",
+      "count": 5,
+      "m": 8,
+      "x": 8,
+      "role": "Recover from breath.",
+      "notes": {
+        "81BAAD": "Count down after stepping the script.",
+        "81BAB1": "Select another action on transition from one to zero."
+      }
+    },
+    {
+      "at": "80D4C0",
+      "count": 9,
+      "m": 8,
+      "x": 8,
+      "role": "Alternate scan of both projectile pools.",
+      "notes": {
+        "80D4C2": "Start with the player slots at $1228.",
+        "80D4CA": "Inactive slots skip dispatch.",
+        "80D4CC": "Positive activity skips phase updates.",
+        "80D4CE": "Negative activity uses the common dispatch without the snapshot."
+      }
+    },
+    {
+      "at": "80D4D3",
+      "count": 10,
+      "m": 8,
+      "x": 8,
+      "role": "Redisplay eligible positive slots only.",
+      "notes": {
+        "80D4D5": "A clear high bit skips display.",
+        "80D4DE": "Advance by $40.",
+        "80D4E4": "Stop at the same $1628 limit."
+      }
+    },
+    {
+      "at": "80D35B",
+      "count": 19,
+      "m": 8,
+      "x": 8,
+      "role": "Ordinary small-object scan.",
+      "notes": {
+        "80D35D": "Begin at $1928.",
+        "80D361": "Enter with both widths narrow.",
+        "80D365": "Skip inactive records.",
+        "80D36F": "ID eight indexes $F3DF in program bank $80.",
+        "80D375": "Step by $20.",
+        "80D37B": "Continue below $1D08."
+      }
+    },
+    {
+      "at": "80D380",
+      "count": 14,
+      "m": 8,
+      "x": 8,
+      "role": "Alternate small-object scan.",
+      "notes": {
+        "80D38C": "Only negative activity can run a controller.",
+        "80D396": "Use the same table and stride."
+      }
+    },
+    {
+      "at": "80D39B",
+      "count": 10,
+      "m": 8,
+      "x": 8,
+      "role": "Alternate small-object display and iteration.",
+      "notes": {
+        "80D39D": "Test bit seven of the range byte.",
+        "80D3A6": "Advance one record.",
+        "80D3AC": "Loop through the pool."
+      }
+    },
+    {
+      "at": "80D4A3",
+      "count": 14,
+      "m": 8,
+      "x": 8,
+      "role": "Ordinary projectile pass.",
+      "notes": {
+        "80D4A5": "Start at $1428.",
+        "80D4A8": "Direct page follows the current record.",
+        "80D4A9": "Force both widths to eight.",
+        "80D4AD": "Zero activity skips dispatch.",
+        "80D4AF": "Snapshot the coordinates and call the ID handler.",
+        "80D4B5": "Advance one $40-byte slot.",
+        "80D4BB": "Exit at $1628."
+      }
+    },
+    {
+      "at": "80D4E9",
+      "count": 12,
+      "m": 8,
+      "x": 8,
+      "role": "Save previous integer coordinates and dispatch.",
+      "notes": {
+        "80D4ED": "Snapshot X.",
+        "80D4F1": "Snapshot Y.",
+        "80D4F3": "The alternate pass skips both snapshots and enters here.",
+        "80D4F7": "Clear bit seven in the display byte.",
+        "80D4F9": "Read the projectile ID.",
+        "80D4FD": "ID $1A indexes the bank $80 word at $F7C7."
+      }
+    },
+    {
+      "at": "80F876",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Projectile $1A bridge.",
+      "notes": {
+        "80F876": "Call the owner-checked controller with D still pointing at the projectile.",
+        "80F87A": "Return to the slot scan."
+      }
+    },
+    {
+      "at": "828358",
+      "count": 13,
+      "m": 8,
+      "x": 8,
+      "role": "Find a free projectile slot.",
+      "notes": {
+        "828358": "Widen both registers before scanning.",
+        "82835A": "First record at $1428.",
+        "82835D": "Check activity and phase together.",
+        "828360": "A zero word returns the slot in X.",
+        "828364": "Step by $40.",
+        "82836B": "Try all eight records.",
+        "82836F": "Failure returns one with Z clear and X still wide."
+      }
+    },
+    {
+      "at": "82833B",
+      "count": 2,
+      "m": 16,
+      "x": 16,
+      "role": "Report allocation success.",
+      "notes": {
+        "82833B": "SEP sets M and Z, preserving the wide index and the selected slot."
+      }
+    },
+    {
+      "at": "81BC7B",
+      "count": 5,
+      "m": 8,
+      "x": 8,
+      "role": "Test boss HP before every projectile dispatch.",
+      "notes": {
+        "81BC7D": "Indirect Y reads owner +$27 via the word at projectile +$0C.",
+        "81BC7F": "Ignore the high bit.",
+        "81BC81": "Enter the phase table only for nonzero HP.",
+        "81BC83": "Clear the projectile outright without breaking into pieces."
+      }
+    },
+    {
+      "at": "81BC87",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Select a phase by even byte offset.",
+      "notes": {
+        "81BC89": "Six words in program bank $81 cover offsets zero through ten. Six and eight share a handler."
+      }
+    },
+    {
+      "at": "81BC98",
+      "count": 27,
+      "m": 8,
+      "x": 8,
+      "role": "Initialize an exhaled puff when subtype is zero.",
+      "notes": {
+        "81BC9A": "Any nonzero subtype selects sculpture setup.",
+        "81BCA4": "Copy selector $7F8261.",
+        "81BCAC": "Merge global flags and bit zero with facing.",
+        "81BCB4": "Select script $0F in group $67.",
+        "81BCBB": "Put bit six of +$11 into carry.",
+        "81BCC1": "Use positive two pixels per update for set facing and negative two otherwise.",
+        "81BCCB": "Store the $C447 descriptor.",
+        "81BCD1": "Arm forty updates. Initialization does not spend one.",
+        "81BCD3": "Request display."
+      }
+    },
+    {
+      "at": "81BCD7",
+      "count": 22,
+      "m": 8,
+      "x": 8,
+      "role": "Initialize a sculpture.",
+      "notes": {
+        "81BCDB": "Use the adjacent global selector.",
+        "81BCE1": "Merge common flags without forcing bit zero.",
+        "81BCE9": "Begin script zero in group $68.",
+        "81BCF2": "Store the $C451 descriptor.",
+        "81BCF8": "Begin growth phase four.",
+        "81BCFC": "Set response three.",
+        "81BD00": "Set HP eight.",
+        "81BD04": "Set damage four.",
+        "81BD06": "Clear the contact lock."
+      }
+    },
+    {
+      "at": "81BD0C",
+      "count": 5,
+      "m": 8,
+      "x": 8,
+      "role": "Advance a puff before testing expiry.",
+      "notes": {
+        "81BD0C": "Move horizontally.",
+        "81BD10": "Step the script.",
+        "81BD14": "Spend one count per movement.",
+        "81BD16": "Only the first 39 updates reach the player checks.",
+        "81BD18": "Movement forty retires immediately."
+      }
+    },
+    {
+      "at": "81BD1C",
+      "count": 17,
+      "m": 8,
+      "x": 8,
+      "role": "Try to create a player freeze effect.",
+      "notes": {
+        "81BD1F": "A nonzero player latch skips the attempt.",
+        "81BD23": "Select the player record.",
+        "81BD26": "Check overlap.",
+        "81BD2A": "Clear carry skips allocation.",
+        "81BD2C": "Search the small-object pool.",
+        "81BD30": "Failure leaves the puff alive.",
+        "81BD37": "Set the small-object ID to eight.",
+        "81BD3A": "Zero subtype identifies a freeze request.",
+        "81BD41": "Forward the boss pointer rather than the puff address.",
+        "81BD44": "Restore both byte widths.",
+        "81BD46": "Display the puff even after a successful request."
+      }
+    },
+    {
+      "at": "81BD4A",
+      "count": 8,
+      "m": 8,
+      "x": 8,
+      "role": "Wait for sculpture growth to finish.",
+      "notes": {
+        "81BD4E": "Read the updated marker.",
+        "81BD50": "While nonnegative, request display only.",
+        "81BD52": "On completion sample terrain.",
+        "81BD58": "A clear terrain byte enables falling.",
+        "81BD5A": "Any contact here requests fragments immediately.",
+        "81BD5D": "Clear the sculpture."
+      }
+    },
+    {
+      "at": "81BD61",
+      "count": 11,
+      "m": 8,
+      "x": 8,
+      "role": "Start the first fall.",
+      "notes": {
+        "81BD63": "Select offset six.",
+        "81BD67": "Clear both velocity words.",
+        "81BD6F": "Set gravity to 64 subpixels per update squared.",
+        "81BD73": "Initialize the auxiliary mask to $FF.",
+        "81BD75": "Request display without moving this visit."
+      }
+    },
+    {
+      "at": "81BD79",
+      "count": 8,
+      "m": 8,
+      "x": 8,
+      "role": "Handle both airborne phases.",
+      "notes": {
+        "81BD79": "Apply gravity and integrate.",
+        "81BD7D": "Refresh terrain flags.",
+        "81BD81": "Test player contact.",
+        "81BD85": "The subsequent shot service supplies the tested result.",
+        "81BD89": "Zero survives.",
+        "81BD8B": "Positive also survives.",
+        "81BD8D": "A negative result requests fragments immediately.",
+        "81BD90": "Clear the sculpture without the wall request."
+      }
+    },
+    {
+      "at": "81BD94",
+      "count": 15,
+      "m": 8,
+      "x": 8,
+      "role": "Respond to ground and walls independently.",
+      "notes": {
+        "81BD98": "Without ground skip the rebound.",
+        "81BD9A": "Advance two bytes in the phase table.",
+        "81BDA0": "Set vertical speed to positive $0200 on both landings.",
+        "81BDA6": "Test both wall bits even on a landing.",
+        "81BDA8": "With no wall keep the object.",
+        "81BDAC": "Issue request $4C.",
+        "81BDB0": "Try spawning fragments.",
+        "81BDB3": "Retire even if no fragment slots were available."
+      }
+    },
+    {
+      "at": "81BDB7",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Display a surviving airborne sculpture.",
+      "notes": {
+        "81BDB7": "Tail-call the range service."
+      }
+    },
+    {
+      "at": "81BDBB",
+      "count": 21,
+      "m": 8,
+      "x": 8,
+      "role": "Slide a settled sculpture while the wind flag is set.",
+      "notes": {
+        "81BDBE": "Zero skips all motion, including gravity.",
+        "81BDC4": "Shift wind direction bit six into carry.",
+        "81BDCA": "Use +512 for set and -512 for clear.",
+        "81BDCF": "Store signed horizontal velocity.",
+        "81BDD3": "Integrate X only.",
+        "81BDD7": "Check terrain even without wind.",
+        "81BDDB": "Evaluate player contact.",
+        "81BDDF": "Evaluate incoming shots.",
+        "81BDE3": "Zero and positive continue to side and owner checks.",
+        "81BDE7": "A destructive result reaches the common break path.",
+        "81BDE9": "Issue request $4C.",
+        "81BDED": "Try fragments.",
+        "81BDF0": "Delete the sculpture."
+      }
+    },
+    {
+      "at": "81BDF4",
+      "count": 12,
+      "m": 8,
+      "x": 8,
+      "role": "Check the wall, boss HP and owner overlap in order.",
+      "notes": {
+        "81BDF8": "Either wall breaks the sculpture.",
+        "81BDFC": "Load the boss slot address into wide X.",
+        "81BE03": "The owner can be checked again after the contact services.",
+        "81BE05": "Test sculpture against its own boss.",
+        "81BE0B": "Set carry breaks it.",
+        "81BE0D": "Otherwise request display."
+      }
+    },
+    {
+      "at": "8283A3",
+      "count": 7,
+      "m": 8,
+      "x": 8,
+      "role": "Clear one projectile record.",
+      "notes": {
+        "8283A5": "Zero activity and phase.",
+        "8283A7": "Clear local action and substate.",
+        "8283A9": "Clear range and marker.",
+        "8283AB": "Clear the additional pair at +$2C."
+      }
+    },
+    {
+      "at": "81BF0C",
+      "count": 7,
+      "m": 8,
+      "x": 8,
+      "role": "Test both puff markers and request a projectile.",
+      "notes": {
+        "81BF0E": "Bit seven of the script byte must be set.",
+        "81BF12": "Consume this marker before testing the second one.",
+        "81BF16": "A nonnegative +$0F stops the request.",
+        "81BF18": "Call the eight-slot allocator. It leaves X wide."
+      }
+    },
+    {
+      "at": "81BF1C",
+      "count": 25,
+      "m": 8,
+      "x": 16,
+      "role": "Fill the returned puff slot.",
+      "notes": {
+        "81BF1C": "Failure restores widths without retrying the same marker.",
+        "81BF23": "Set projectile ID $1A.",
+        "81BF26": "Zero subtype selects the puff.",
+        "81BF2D": "Inherit facing bit six only.",
+        "81BF37": "Face right for +26, left for -26.",
+        "81BF3F": "Store integer X.",
+        "81BF45": "Subtract two from boss Y.",
+        "81BF4B": "Read the boss direct page.",
+        "81BF4C": "Publish it as the owner address.",
+        "81BF4F": "Restore both byte widths."
+      }
+    },
+    {
+      "at": "81BF52",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Request a sculpture slot.",
+      "notes": {
+        "81BF52": "Search the same projectile pool as the puffs. X returns wide."
+      }
+    },
+    {
+      "at": "81BF56",
+      "count": 27,
+      "m": 8,
+      "x": 16,
+      "role": "Fill a sculpture slot.",
+      "notes": {
+        "81BF56": "Allocation failure does not cancel the other attempt.",
+        "81BF5D": "Set the shared projectile ID.",
+        "81BF62": "One selects a sculpture.",
+        "81BF69": "Inherit bit six.",
+        "81BF70": "Use the caller-supplied word at absolute zero.",
+        "81BF73": "A clear facing bit negates the offset.",
+        "81BF7C": "Write boss X plus signed displacement.",
+        "81BF82": "Subtract sixteen from integer Y.",
+        "81BF89": "Forward the boss address from D.",
+        "81BF8C": "Restore byte widths."
+      }
+    },
+    {
+      "at": "8282D3",
+      "count": 13,
+      "m": 8,
+      "x": 16,
+      "role": "Find a free small-object record.",
+      "notes": {
+        "8282D3": "Both entry index widths are accepted. The puff arrives with wide X and shatter generally starts narrow.",
+        "8282D5": "Start at $1928.",
+        "8282DB": "Return the first zero leading word.",
+        "8282DF": "Step by $20.",
+        "8282E6": "Stop at $1D08 exclusive.",
+        "8282EA": "Failure returns one with X wide."
+      }
+    },
+    {
+      "at": "80F47F",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Small-object ID eight bridge.",
+      "notes": {
+        "80F47F": "The secondary controller also checks its original boss owner."
+      }
+    },
+    {
+      "at": "81BE11",
+      "count": 5,
+      "m": 8,
+      "x": 8,
+      "role": "Test boss HP before each small-object update.",
+      "notes": {
+        "81BE13": "Read the same boss record as the puff or sculpture.",
+        "81BE17": "Nonzero HP permits dispatch.",
+        "81BE19": "Zero retires without the normal release branch."
+      }
+    },
+    {
+      "at": "81BE1D",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Select small-object state.",
+      "notes": {
+        "81BE1F": "Three program-bank words select initialization, attachment and fragment travel."
+      }
+    },
+    {
+      "at": "81BE28",
+      "count": 20,
+      "m": 8,
+      "x": 8,
+      "role": "Admit a new freeze request.",
+      "notes": {
+        "81BE30": "A nonzero subtype bypasses all player checks for fragment setup.",
+        "81BE34": "Use display class two for attachment.",
+        "81BE3E": "Prepare the attached phase.",
+        "81BE43": "Reject an already latched player.",
+        "81BE48": "A separate player mode can block attachment.",
+        "81BE4F": "Reject zero player HP after masking bit seven.",
+        "81BE54": "A zero global permits capture.",
+        "81BE56": "Clear rejected requests."
+      }
+    },
+    {
+      "at": "81BE5A",
+      "count": 9,
+      "m": 8,
+      "x": 8,
+      "role": "Freeze the player and start the countdown.",
+      "notes": {
+        "81BE5A": "Publish the player state and latch.",
+        "81BE64": "Begin group $68 script one.",
+        "81BE6D": "Set the timer to 300 in a word normally used for velocity.",
+        "81BE6F": "Join the follow routine immediately with M still wide."
+      }
+    },
+    {
+      "at": "81BE71",
+      "count": 14,
+      "m": 8,
+      "x": 8,
+      "role": "Initialize a fragment.",
+      "notes": {
+        "81BE79": "Force bit zero in the flags.",
+        "81BE7D": "Select phase four.",
+        "81BE87": "Begin group $67 script eleven.",
+        "81BE8D": "Initialize gravity. The constructor already supplied both velocity words.",
+        "81BE8F": "Request display."
+      }
+    },
+    {
+      "at": "81BE93",
+      "count": 20,
+      "m": 8,
+      "x": 8,
+      "role": "Follow integer player position and facing.",
+      "notes": {
+        "81BE93": "Enforce word A on both initialization and later dispatch.",
+        "81BE98": "Copy integer X.",
+        "81BE9D": "Copy integer Y.",
+        "81BEA3": "Clear the old facing bit.",
+        "81BEAA": "Set the player facing bit.",
+        "81BEAF": "A cleared latch breaks the block.",
+        "81BEB6": "With the latch set, nonzero player HP permits the timer.",
+        "81BEBA": "Issue request $4C.",
+        "81BEBE": "Try fragments.",
+        "81BEC1": "Retire without the normal timeout release service."
+      }
+    },
+    {
+      "at": "81BEC5",
+      "count": 20,
+      "m": 8,
+      "x": 8,
+      "role": "Spend the freeze timer, including the setup visit.",
+      "notes": {
+        "81BEC7": "Read a word spanning $0BE3 and $0BE4.",
+        "81BECA": "Zero skips the extra deduction.",
+        "81BECF": "A nonzero word subtracts ten once.",
+        "81BED2": "Exact zero must become one before the ordinary decrement.",
+        "81BED4": "Keep a positive difference.",
+        "81BED6": "Clamp nonpositive results to one.",
+        "81BEDB": "Always subtract one more.",
+        "81BEDF": "SEP leaves the word decrement result in Z. Surviving timers go to display.",
+        "81BEE4": "A nonzero player mode suppresses the release helper.",
+        "81BEE6": "Clear player state and latch.",
+        "81BEEC": "Issue request $4C.",
+        "81BEF0": "Try fragments.",
+        "81BEF3": "Retire."
+      }
+    },
+    {
+      "at": "81BEF7",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Display a surviving frozen block.",
+      "notes": {
+        "81BEF7": "No release while the count remains nonzero."
+      }
+    },
+    {
+      "at": "81BEFB",
+      "count": 5,
+      "m": 8,
+      "x": 8,
+      "role": "Advance a fragment.",
+      "notes": {
+        "81BEFB": "Accelerate and integrate.",
+        "81BEFF": "Test display range.",
+        "81BF05": "A nonzero range byte keeps this slot.",
+        "81BF07": "Clear it once out of range."
+      }
+    },
+    {
+      "at": "81BF0B",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Return with the fragment still active.",
+      "notes": {
+        "81BF0B": "Resume the small-slot pass."
+      }
+    },
+    {
+      "at": "849FE6",
+      "count": 5,
+      "m": 8,
+      "x": 8,
+      "role": "Publish the player freeze.",
+      "notes": {
+        "849FE8": "Set state $1E.",
+        "849FEB": "Clear the substate.",
+        "849FEE": "Set the latch to $1E."
+      }
+    },
+    {
+      "at": "849FFE",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "Normal freeze release.",
+      "notes": {
+        "849FFE": "Clear state.",
+        "84A001": "Clear substate.",
+        "84A004": "Clear latch."
+      }
+    },
+    {
+      "at": "828398",
+      "count": 6,
+      "m": 8,
+      "x": 8,
+      "role": "Clear a small-object record.",
+      "notes": {
+        "82839A": "Clear activity and phase.",
+        "82839C": "Clear action and substate.",
+        "82839E": "Clear display and marker."
+      }
+    },
+    {
+      "at": "81BF8F",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Attempt four fragment allocations.",
+      "notes": {
+        "81BF91": "Start at ordinal four.",
+        "81BF94": "Return from allocation with X wide. Later iterations enter here with wide X."
+      }
+    },
+    {
+      "at": "81BF98",
+      "count": 56,
+      "m": 8,
+      "x": 16,
+      "role": "Emit the admitted fragment and step the ordinal.",
+      "notes": {
+        "81BF98": "The first failure ends the loop with no random draws for missing slots.",
+        "81BF9F": "Use small-object ID eight.",
+        "81BFA5": "Ordinals four through one become nonzero subtypes.",
+        "81BFAF": "Even ordinals add eight to X and odd subtract eight.",
+        "81BFBC": "Forward the boss address.",
+        "81BFC8": "Ordinals four and three add four to Y, two and one subtract four.",
+        "81BFD3": "First random word.",
+        "81BFDB": "Add 128 to the low nine bits.",
+        "81BFE5": "Use positive velocity on the right and negative on the left.",
+        "81BFEB": "Store signed horizontal velocity.",
+        "81BFEE": "Second random word.",
+        "81BFF2": "Select ten bits.",
+        "81BFFD": "Keep all ten for the lower pair.",
+        "81BFFF": "Reduce the upper pair to nine bits.",
+        "81C002": "Store upward velocity.",
+        "81C007": "Decrement the scratch ordinal as a byte.",
+        "81C00A": "Repeat while nonzero.",
+        "81C00C": "Restore both byte widths on either exit."
+      }
+    },
+    {
+      "at": "849086",
+      "count": 13,
+      "m": 16,
+      "x": 16,
+      "role": "Generate the full fragment random value.",
+      "notes": {
+        "849089": "Read seed.",
+        "84908E": "Compute three times the seed modulo 65536.",
+        "849091": "Exchange the result bytes.",
+        "849094": "Write the new seed high byte.",
+        "849098": "Add the old seed low byte to the product high byte.",
+        "84909B": "Write the new seed low byte. The accumulator high byte retains the product low byte.",
+        "84909E": "Restore caller widths."
+      }
+    },
+    {
+      "at": "84909F",
+      "count": 1,
+      "m": 16,
+      "x": 16,
+      "role": "Return the random word in A.",
+      "notes": {
+        "84909F": "Both registers remain wide."
+      }
+    },
+    {
+      "at": "80E585",
+      "count": 7,
+      "m": 8,
+      "x": 8,
+      "role": "Publish mapped presses.",
+      "notes": {
+        "80E58A": "Complement the previous mapped word.",
+        "80E58D": "Keep newly set bits.",
+        "80E590": "Store both bytes at $0BE2. Freeze tests a word one byte later."
+      }
+    },
+    {
+      "at": "8281E8",
+      "count": 10,
+      "m": 8,
+      "x": 8,
+      "role": "Apply gravity to a sculpture or fragment.",
+      "notes": {
+        "8281EE": "Isolate unsigned acceleration.",
+        "8281F1": "Negate acceleration minus speed.",
+        "8281F7": "Store the new signed upward velocity.",
+        "8281F9": "Continue to integration."
+      }
+    },
+    {
+      "at": "82820B",
+      "count": 25,
+      "m": 16,
+      "x": 8,
+      "role": "Integrate both signed speeds.",
+      "notes": {
+        "82820F": "Add X speed to the fractional position.",
+        "82821C": "Sign-extend into the page byte with carry.",
+        "828225": "Subtract upward velocity from the Y position.",
+        "828237": "Propagate the sign and borrow.",
+        "82823C": "Restore caller status."
+      }
+    },
+    {
+      "at": "82823D",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Return after two-axis integration.",
+      "notes": {
+        "82823D": "Resume the caller with byte widths."
+      }
+    },
+    {
+      "at": "82823E",
+      "count": 12,
+      "m": 8,
+      "x": 8,
+      "role": "Move puff or settled sculpture horizontally.",
+      "notes": {
+        "828243": "Add speed to the low word.",
+        "82824B": "Sign-extend negative speed separately.",
+        "82824F": "Carry into the upper byte."
+      }
+    },
+    {
+      "at": "828254",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Return after positive X integration.",
+      "notes": {
+        "828254": "Carry has propagated into the page byte."
+      }
+    },
+    {
+      "at": "828255",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "Negative X integration.",
+      "notes": {
+        "828257": "Add minus one with carry."
+      }
+    },
+    {
+      "at": "82825C",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Return after negative X integration.",
+      "notes": {
+        "82825C": "The signed X addition is complete."
+      }
+    },
+    {
+      "at": "849C0E",
+      "count": 6,
+      "m": 8,
+      "x": 16,
+      "role": "Inclusive box overlap for a wide X target.",
+      "notes": {
+        "849C0F": "Read the caller descriptor pointer.",
+        "849C14": "A null pointer returns carry clear."
+      }
+    },
+    {
+      "at": "849C16",
+      "count": 5,
+      "m": 8,
+      "x": 16,
+      "role": "Test the target descriptor.",
+      "notes": {
+        "849C1C": "A null target also returns carry clear."
+      }
+    },
+    {
+      "at": "849C1E",
+      "count": 110,
+      "m": 8,
+      "x": 16,
+      "role": "Compare integer centers with signed box offsets.",
+      "notes": {
+        "849C24": "Save target X.",
+        "849C2F": "Save caller X.",
+        "849C44": "Y indexes the target box.",
+        "849C47": "X indexes the caller box.",
+        "849C4D": "Switch D to scratch.",
+        "849C52": "Sum byte radii on X.",
+        "849C5D": "Sum byte radii on Y.",
+        "849C76": "Reflect the first signed offset when facing is set.",
+        "849C90": "Reflect the second offset independently.",
+        "849C9E": "Take absolute X separation.",
+        "849CAB": "Carry includes equality at the horizontal boundary.",
+        "849CBA": "Reject if wider than the sum.",
+        "849CE5": "Take absolute Y separation.",
+        "849CF2": "Carry includes equality at the vertical boundary.",
+        "849D03": "Restore D and both indexes without changing the result carry."
+      }
+    },
+    {
+      "at": "849B43",
+      "count": 18,
+      "m": 8,
+      "x": 8,
+      "role": "Check sculpture against the player projectile pool.",
+      "notes": {
+        "849B49": "Strip HP bit seven.",
+        "849B4B": "Zero HP returns zero.",
+        "849B4F": "A contact lock skips this scan.",
+        "849B53": "Skip out of range.",
+        "849B55": "Begin at $1228.",
+        "849B5D": "Skip inactive shots.",
+        "849B62": "Skip locked shots.",
+        "849B68": "Test the next record on a miss.",
+        "849B6A": "Resolve the first overlap."
+      }
+    },
+    {
+      "at": "849B6D",
+      "count": 9,
+      "m": 8,
+      "x": 16,
+      "role": "Advance or return no hit.",
+      "notes": {
+        "849B70": "Stride $40.",
+        "849B77": "Stop before the enemy projectile pool.",
+        "849B79": "Restore byte widths, including early returns.",
+        "849B7B": "Return zero."
+      }
+    },
+    {
+      "at": "849E10",
+      "count": 29,
+      "m": 8,
+      "x": 16,
+      "role": "Resolve the sculpture response row.",
+      "notes": {
+        "849E15": "Read the incoming shot ID.",
+        "849E1E": "Read sculpture response three.",
+        "849E25": "Fetch the relative word at $86EF3D.",
+        "849E29": "Add shot ID.",
+        "849E40": "Read a byte relative to $86EF37.",
+        "849E43": "Sculpture row entries zero through 29 take the ordinary branch.",
+        "849E4B": "Other rows can use a special handler."
+      }
+    },
+    {
+      "at": "849E53",
+      "count": 27,
+      "m": 8,
+      "x": 16,
+      "role": "Resolve ordinary damage.",
+      "notes": {
+        "849E55": "Zero damage clears the provisional response.",
+        "849E69": "Read HP.",
+        "849E6E": "Subtract the row entry.",
+        "849E71": "Negative or zero remaining HP takes the destructive path.",
+        "849E75": "Store surviving HP.",
+        "849E7F": "Set incoming shot phase eight.",
+        "849E8D": "ID $1D skips incrementing the contact lock.",
+        "849E8F": "Otherwise increment it."
+      }
+    },
+    {
+      "at": "849E94",
+      "count": 5,
+      "m": 8,
+      "x": 16,
+      "role": "Lethal damage.",
+      "notes": {
+        "849E98": "Set response $FF.",
+        "849E9D": "Set the incoming shot phase to six."
+      }
+    },
+    {
+      "at": "849EA0",
+      "count": 10,
+      "m": 8,
+      "x": 16,
+      "role": "Mark contact and derive response direction.",
+      "notes": {
+        "849EA2": "Set HP bit seven.",
+        "849EAC": "Stationary shots need a position comparison.",
+        "849EAE": "Positive X speed keeps direction zero.",
+        "849EB2": "Negative sets bit six."
+      }
+    },
+    {
+      "at": "849EB7",
+      "count": 4,
+      "m": 8,
+      "x": 16,
+      "role": "Compare positions for a stationary shot.",
+      "notes": {
+        "849EBC": "Left keeps zero.",
+        "849EBE": "Otherwise set bit six."
+      }
+    },
+    {
+      "at": "849EC0",
+      "count": 18,
+      "m": 8,
+      "x": 16,
+      "role": "Return the saved damage result.",
+      "notes": {
+        "849EC3": "Save the zero, one or $FF response.",
+        "849EC9": "Calculate contact information.",
+        "849ED3": "Store X on the shot.",
+        "849ED9": "Store Y.",
+        "849EDC": "Restore byte widths.",
+        "849EE3": "Pull the response last, so the calling phase can branch on N and Z."
+      }
+    },
+    {
+      "at": "81F4C6",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Independent clear of the byte after mapped presses.",
+      "notes": {
+        "81F4C6": "This is an absolute write, outside the controller mapper."
+      }
+    },
+    {
+      "at": "81F5CB",
+      "count": 5,
+      "m": 16,
+      "x": 16,
+      "role": "Independent write to that adjacent byte.",
+      "notes": {
+        "81F5CF": "A separate contact path can write one to $0BE4."
+      }
+    },
+    {
+      "at": "80D556",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "Type three boss dispatch.",
+      "notes": {
+        "80D55A": "ID two selects the boss veneer in table $F8F3."
+      }
+    },
+    {
+      "at": "80F9D1",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Chill Penguin boss veneer.",
+      "notes": {
+        "80F9D1": "Enter the boss phase table."
+      }
+    },
+    {
+      "at": "81B50C",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Chill Penguin phase dispatch.",
+      "notes": {
+        "81B50E": "Follow the combat entry at offset four."
+      }
+    }
+  ],
+  "fields": [
+    {
+      "base": "Boss direct page",
+      "offset": "+$02",
+      "size": 1,
+      "meaning": "Action eight selects breath. A live sculpture returns the boss to action zero.",
+      "refs": [
+        "81B62C",
+        "81BA21"
+      ]
+    },
+    {
+      "base": "Boss direct page",
+      "offset": "+$03",
+      "size": 1,
+      "meaning": "Even offsets zero through eight select five breath stages.",
+      "refs": [
+        "81B9F2",
+        "81BA23",
+        "81BA41",
+        "81BA4E",
+        "81BA84",
+        "81BA98"
+      ]
+    },
+    {
+      "base": "Boss direct page",
+      "offset": "+$34",
+      "size": 1,
+      "meaning": "Two intervals of sixty calls followed by thirty recovery calls.",
+      "refs": [
+        "81BA58",
+        "81BA68",
+        "81BA88",
+        "81BA92",
+        "81BA9C",
+        "81BAAD"
+      ]
+    },
+    {
+      "base": "Boss direct page",
+      "offset": "+$17",
+      "size": 1,
+      "meaning": "A negative marker is consumed even if +$0F is clear or the projectile pool is full.",
+      "refs": [
+        "81BF0C",
+        "81BF12",
+        "81BF14",
+        "81BF18"
+      ]
+    },
+    {
+      "base": "Boss direct page",
+      "offset": "+$27",
+      "size": 1,
+      "meaning": "Low seven bits gate the projectile and all descendants via their two-byte owner link.",
+      "refs": [
+        "81BC7D",
+        "81BC7F",
+        "81BDFE",
+        "81BE13"
+      ]
+    },
+    {
+      "base": "Low RAM",
+      "offset": "$1428",
+      "size": 512,
+      "meaning": "Eight projectile records at stride $40. An empty leading word is required.",
+      "refs": [
+        "80D4A5",
+        "80D4B5",
+        "82835D",
+        "828368"
+      ]
+    },
+    {
+      "base": "Low RAM",
+      "offset": "$1928",
+      "size": 992,
+      "meaning": "31 small records at stride $20, ending before $1D08.",
+      "refs": [
+        "8282D5",
+        "8282D8",
+        "8282DF",
+        "8282E3",
+        "80D375"
+      ]
+    },
+    {
+      "base": "Low RAM",
+      "offset": "$0000",
+      "size": 2,
+      "meaning": "Scratch word holds 48 or 80 for sculpture creation. Shatter reuses the low byte as ordinal four through one.",
+      "refs": [
+        "81BA6E",
+        "81BA79",
+        "81BF70",
+        "81BF91",
+        "81C007"
+      ]
+    },
+    {
+      "base": "Projectile direct page",
+      "offset": "+$00",
+      "size": 1,
+      "meaning": "Allocation increments activity from zero to one, positive slots skip alternate logic.",
+      "refs": [
+        "81BF1E",
+        "81BF58",
+        "80D4AB",
+        "80D4CC"
+      ]
+    },
+    {
+      "base": "Projectile direct page",
+      "offset": "+$01",
+      "size": 1,
+      "meaning": "Zero initializes. Two moves puffs. Four grows a sculpture. Six and eight integrate its two airborne phases. Ten permits wind motion.",
+      "refs": [
+        "81BC87",
+        "81BC9E",
+        "81BCF8",
+        "81BD63",
+        "81BD9A",
+        "81BD9C"
+      ]
+    },
+    {
+      "base": "Projectile direct page",
+      "offset": "+$05",
+      "size": 2,
+      "meaning": "Integer X, offset by signed 26 for puffs or 48 and 80 for sculptures.",
+      "refs": [
+        "81BF3F",
+        "81BF7C",
+        "80D4EB",
+        "849C2D"
+      ]
+    },
+    {
+      "base": "Projectile direct page",
+      "offset": "+$08",
+      "size": 2,
+      "meaning": "Integer Y, boss Y minus two for puffs or sixteen for sculptures.",
+      "refs": [
+        "81BF48",
+        "81BF85",
+        "80D4EF",
+        "849C32"
+      ]
+    },
+    {
+      "base": "Projectile direct page",
+      "offset": "+$0A",
+      "size": 1,
+      "meaning": "Projectile ID $1A in $F793.",
+      "refs": [
+        "81BF23",
+        "81BF5D",
+        "80D4F9",
+        "81BA13"
+      ]
+    },
+    {
+      "base": "Projectile direct page",
+      "offset": "+$0B",
+      "size": 1,
+      "meaning": "Zero selects puff, one selects sculpture. Any nonzero subtype blocks a new breath.",
+      "refs": [
+        "81BF26",
+        "81BF62",
+        "81BC98",
+        "81BA1A"
+      ]
+    },
+    {
+      "base": "Projectile direct page",
+      "offset": "+$0C",
+      "size": 2,
+      "meaning": "Owner address taken from D. The settled phase also uses it as the collision target.",
+      "refs": [
+        "81BF4C",
+        "81BF89",
+        "81BC7D",
+        "81BDFC",
+        "81BE05"
+      ]
+    },
+    {
+      "base": "Projectile direct page",
+      "offset": "+$0E",
+      "size": 1,
+      "meaning": "Display byte tested by the shot scan. Alternate processing tests bit seven.",
+      "refs": [
+        "80D4F7",
+        "80D4D3",
+        "849B51"
+      ]
+    },
+    {
+      "base": "Projectile direct page",
+      "offset": "+$0F",
+      "size": 1,
+      "meaning": "Sign ends sculpture growth after script advancement.",
+      "refs": [
+        "81BD4A",
+        "81BD4E",
+        "81BD50"
+      ]
+    },
+    {
+      "base": "Projectile direct page",
+      "offset": "+$11",
+      "size": 1,
+      "meaning": "Facing bit six determines signed puff speed.",
+      "refs": [
+        "81BF2D",
+        "81BF69",
+        "81BCB8",
+        "81BCBB"
+      ]
+    },
+    {
+      "base": "Projectile direct page",
+      "offset": "+$16",
+      "size": 1,
+      "meaning": "Script group $67 for puffs and $68 for sculptures.",
+      "refs": [
+        "81BCB0",
+        "81BCE5"
+      ]
+    },
+    {
+      "base": "Projectile direct page",
+      "offset": "+$1A",
+      "size": 2,
+      "meaning": "Signed X speed in 1/256 pixel units, plus or minus 512 when blowing.",
+      "refs": [
+        "81BCC6",
+        "81BD67",
+        "81BDCF",
+        "828243"
+      ]
+    },
+    {
+      "base": "Projectile direct page",
+      "offset": "+$1C",
+      "size": 2,
+      "meaning": "Upward speed. Both landings set $0200 but phase ten stops integrating Y.",
+      "refs": [
+        "81BD69",
+        "81BDA0",
+        "81BDA2",
+        "8281F7",
+        "828225"
+      ]
+    },
+    {
+      "base": "Projectile direct page",
+      "offset": "+$1E",
+      "size": 1,
+      "meaning": "Gravity 64, applied before airborne displacement.",
+      "refs": [
+        "81BD6F",
+        "8281EC",
+        "8281EE"
+      ]
+    },
+    {
+      "base": "Projectile direct page",
+      "offset": "+$20",
+      "size": 2,
+      "meaning": "Descriptor $C447 for puff or $C451 for sculpture.",
+      "refs": [
+        "81BCCB",
+        "81BCF2",
+        "849C0F",
+        "849C47"
+      ]
+    },
+    {
+      "base": "ROM with DBR $86",
+      "offset": "$C447",
+      "size": 4,
+      "meaning": "Puff box center offsets zero and radii five on both axes. Boundary equality sets carry.",
+      "refs": [
+        "81BCC8",
+        "849C4E",
+        "849C59",
+        "849CAB",
+        "849CF2"
+      ]
+    },
+    {
+      "base": "ROM with DBR $86",
+      "offset": "$C451",
+      "size": 4,
+      "meaning": "Sculpture center offsets zero and two, radii eight and sixteen.",
+      "refs": [
+        "81BCEF",
+        "849C4E",
+        "849C59",
+        "849CCE"
+      ]
+    },
+    {
+      "base": "Projectile direct page",
+      "offset": "+$22",
+      "size": 4,
+      "meaning": "Snapshot of integer X and Y for ordinary processing.",
+      "refs": [
+        "80D4ED",
+        "80D4F1",
+        "80D4CE"
+      ]
+    },
+    {
+      "base": "Projectile direct page",
+      "offset": "+$26",
+      "size": 1,
+      "meaning": "Sculpture damage is four.",
+      "refs": [
+        "81BD04"
+      ]
+    },
+    {
+      "base": "Projectile direct page",
+      "offset": "+$27",
+      "size": 1,
+      "meaning": "Sculpture HP starts at eight. Shot resolution marks bit seven after updating low HP.",
+      "refs": [
+        "81BD00",
+        "849B49",
+        "849E75",
+        "849E94",
+        "849EA2"
+      ]
+    },
+    {
+      "base": "Projectile direct page",
+      "offset": "+$28",
+      "size": 1,
+      "meaning": "Response row three for incoming shots.",
+      "refs": [
+        "81BCFC",
+        "849E1E",
+        "849E25"
+      ]
+    },
+    {
+      "base": "ROM with DBR $86",
+      "offset": "$EF3D",
+      "size": 2,
+      "meaning": "Relative word $00A0 selects $EFD7 from $EF37. Add incoming ID to index byte damage.",
+      "refs": [
+        "849E25",
+        "849E29",
+        "849E40",
+        "849E6E"
+      ]
+    },
+    {
+      "base": "Projectile direct page",
+      "offset": "+$2B",
+      "size": 1,
+      "meaning": "Any initial terrain flag breaks a growing sculpture. In air bit two signals floor and bits zero and one can still break it.",
+      "refs": [
+        "81BD56",
+        "81BD94",
+        "81BDA4",
+        "81BDF4"
+      ]
+    },
+    {
+      "base": "Projectile direct page",
+      "offset": "+$30",
+      "size": 1,
+      "meaning": "Contact lock cleared during setup and tested before scanning shots.",
+      "refs": [
+        "81BD06",
+        "849B4D"
+      ]
+    },
+    {
+      "base": "Projectile direct page",
+      "offset": "+$34",
+      "size": 1,
+      "meaning": "Forty movements but 39 possible player tests. The final decrement retires before overlap.",
+      "refs": [
+        "81BCD1",
+        "81BD14",
+        "81BD16",
+        "81BD26"
+      ]
+    },
+    {
+      "base": "Low RAM",
+      "offset": "$1F3F",
+      "size": 1,
+      "meaning": "Wind enable. Zero suppresses X movement even with nonzero saved speed.",
+      "refs": [
+        "81BDBB",
+        "81BDBE",
+        "81BDD3"
+      ]
+    },
+    {
+      "base": "Low RAM",
+      "offset": "$1F40",
+      "size": 1,
+      "meaning": "Wind direction bit six signs the settled speed.",
+      "refs": [
+        "81BDC0",
+        "81BDC4",
+        "81BDCA"
+      ]
+    },
+    {
+      "base": "Small-object direct page",
+      "offset": "+$0A",
+      "size": 1,
+      "meaning": "ID eight in the $F3CF table.",
+      "refs": [
+        "81BD37",
+        "81BF9F",
+        "80D36B",
+        "80D392"
+      ]
+    },
+    {
+      "base": "Small-object direct page",
+      "offset": "+$0B",
+      "size": 1,
+      "meaning": "Subtype zero requests a freeze. Four to one identify fragments, lower pair first.",
+      "refs": [
+        "81BD3A",
+        "81BFA5",
+        "81BE2E"
+      ]
+    },
+    {
+      "base": "Small-object direct page",
+      "offset": "+$0C",
+      "size": 2,
+      "meaning": "Boss pointer retained even across frozen-block shatter.",
+      "refs": [
+        "81BD41",
+        "81BFBC",
+        "81BE13"
+      ]
+    },
+    {
+      "base": "Small-object direct page",
+      "offset": "+$1A",
+      "size": 2,
+      "meaning": "Freeze countdown 300 or signed fragment speed with magnitude 128 through 639.",
+      "refs": [
+        "81BE6D",
+        "81BEDB",
+        "81BFDB",
+        "81BFEB"
+      ]
+    },
+    {
+      "base": "Small-object direct page",
+      "offset": "+$1C",
+      "size": 2,
+      "meaning": "Fragment upward speed zero through 1023 for lower pair and zero through 511 for upper pair.",
+      "refs": [
+        "81BFF2",
+        "81BFFF",
+        "81C002"
+      ]
+    },
+    {
+      "base": "Low RAM",
+      "offset": "$0BA6",
+      "size": 2,
+      "meaning": "Seed updated twice per successfully admitted fragment.",
+      "refs": [
+        "81BFD3",
+        "81BFEE",
+        "849089",
+        "849094",
+        "84909B"
+      ]
+    },
+    {
+      "base": "Low RAM",
+      "offset": "$0BE2",
+      "size": 2,
+      "meaning": "Mapped fresh presses. The low byte is skipped by the freeze timer.",
+      "refs": [
+        "80E58D",
+        "80E590",
+        "81BEC7"
+      ]
+    },
+    {
+      "base": "Low RAM",
+      "offset": "$0BE4",
+      "size": 1,
+      "meaning": "Adjacent byte also read by the timer. Other code can write one without changing mapped input.",
+      "refs": [
+        "81BEC7",
+        "81BECA",
+        "81F4C6",
+        "81F5CF"
+      ]
+    },
+    {
+      "base": "Low RAM",
+      "offset": "$0C16",
+      "size": 1,
+      "meaning": "Freeze latch $1E, tested at puff overlap and again on block initialization.",
+      "refs": [
+        "81BD1C",
+        "81BE40",
+        "849FEE",
+        "81BEAC",
+        "84A004"
+      ]
+    },
+    {
+      "base": "Low RAM",
+      "offset": "$0C32",
+      "size": 1,
+      "meaning": "Nonzero prevents attachment or inhibits timeout release.",
+      "refs": [
+        "81BE45",
+        "81BEE1"
+      ]
+    }
+  ],
+  "pointers": [
+    {
+      "at": "80F8F7",
+      "width": 2,
+      "bank": "80",
+      "target": "80F9D1",
+      "use": "80D55A",
+      "meaning": "Chill Penguin boss veneer. Program-bank word at byte offset $04."
+    },
+    {
+      "at": "81B515",
+      "width": 2,
+      "bank": "81",
+      "target": "81B61F",
+      "use": "81B50E",
+      "meaning": "Chill Penguin action dispatch. Program-bank word at byte offset $04."
+    },
+    {
+      "at": "81B6F1",
+      "width": 2,
+      "bank": "81",
+      "target": "81B9F2",
+      "use": "81B62E",
+      "meaning": "Dispatch the breath substate. Program-bank word at byte offset $08."
+    },
+    {
+      "at": "81B9F7",
+      "width": 2,
+      "bank": "81",
+      "target": "81BA01",
+      "use": "81B9F4",
+      "meaning": "Reject a new breath if any sculpture survives. Program-bank word at byte offset $00."
+    },
+    {
+      "at": "81B9F9",
+      "width": 2,
+      "bank": "81",
+      "target": "81BA44",
+      "use": "81B9F4",
+      "meaning": "Wait for the breath startup marker. Program-bank word at byte offset $02."
+    },
+    {
+      "at": "81B9FB",
+      "width": 2,
+      "bank": "81",
+      "target": "81BA61",
+      "use": "81B9F4",
+      "meaning": "First active interval. Program-bank word at byte offset $04."
+    },
+    {
+      "at": "81B9FD",
+      "width": 2,
+      "bank": "81",
+      "target": "81BA8B",
+      "use": "81B9F4",
+      "meaning": "Second active interval. Program-bank word at byte offset $06."
+    },
+    {
+      "at": "81B9FF",
+      "width": 2,
+      "bank": "81",
+      "target": "81BAA9",
+      "use": "81B9F4",
+      "meaning": "Recover from breath. Program-bank word at byte offset $08."
+    },
+    {
+      "at": "81BC8C",
+      "width": 2,
+      "bank": "81",
+      "target": "81BC98",
+      "use": "81BC89",
+      "meaning": "Initialize an exhaled puff when subtype is zero. Program-bank word at byte offset $00."
+    },
+    {
+      "at": "81BC8E",
+      "width": 2,
+      "bank": "81",
+      "target": "81BD0C",
+      "use": "81BC89",
+      "meaning": "Advance a puff before testing expiry. Program-bank word at byte offset $02."
+    },
+    {
+      "at": "81BC90",
+      "width": 2,
+      "bank": "81",
+      "target": "81BD4A",
+      "use": "81BC89",
+      "meaning": "Wait for sculpture growth to finish. Program-bank word at byte offset $04."
+    },
+    {
+      "at": "81BC92",
+      "width": 2,
+      "bank": "81",
+      "target": "81BD79",
+      "use": "81BC89",
+      "meaning": "Handle both airborne phases. Program-bank word at byte offset $06."
+    },
+    {
+      "at": "81BC94",
+      "width": 2,
+      "bank": "81",
+      "target": "81BD79",
+      "use": "81BC89",
+      "meaning": "Handle both airborne phases. Program-bank word at byte offset $08."
+    },
+    {
+      "at": "81BC96",
+      "width": 2,
+      "bank": "81",
+      "target": "81BDBB",
+      "use": "81BC89",
+      "meaning": "Slide a settled sculpture while the wind flag is set. Program-bank word at byte offset $0A."
+    },
+    {
+      "at": "80F3DF",
+      "width": 2,
+      "bank": "80",
+      "target": "80F47F",
+      "use": "80D36F",
+      "meaning": "Small-object ID eight bridge. Program-bank word at byte offset $10."
+    },
+    {
+      "at": "80F3DF",
+      "width": 2,
+      "bank": "80",
+      "target": "80F47F",
+      "use": "80D396",
+      "meaning": "Small-object ID eight bridge. Program-bank word at byte offset $10."
+    },
+    {
+      "at": "81BE22",
+      "width": 2,
+      "bank": "81",
+      "target": "81BE28",
+      "use": "81BE1F",
+      "meaning": "Admit a new freeze request. Program-bank word at byte offset $00."
+    },
+    {
+      "at": "81BE24",
+      "width": 2,
+      "bank": "81",
+      "target": "81BE93",
+      "use": "81BE1F",
+      "meaning": "Follow integer player position and facing. Program-bank word at byte offset $02."
+    },
+    {
+      "at": "81BE26",
+      "width": 2,
+      "bank": "81",
+      "target": "81BEFB",
+      "use": "81BE1F",
+      "meaning": "Advance a fragment. Program-bank word at byte offset $04."
+    },
+    {
+      "at": "80D4CF",
+      "width": 2,
+      "bank": "80",
+      "target": "80D4F3",
+      "use": "80D4CE",
+      "meaning": "Alternate scan bypasses the coordinate snapshot."
+    },
+    {
+      "at": "81BA66",
+      "width": 2,
+      "bank": "81",
+      "target": "81BF0C",
+      "use": "81BA65",
+      "meaning": "Test both puff markers and request a projectile."
+    },
+    {
+      "at": "81BA75",
+      "width": 2,
+      "bank": "81",
+      "target": "81BF52",
+      "use": "81BA74",
+      "meaning": "Request a sculpture slot."
+    },
+    {
+      "at": "81BA80",
+      "width": 2,
+      "bank": "81",
+      "target": "81BF52",
+      "use": "81BA7F",
+      "meaning": "Request a sculpture slot."
+    },
+    {
+      "at": "81BA90",
+      "width": 2,
+      "bank": "81",
+      "target": "81BF0C",
+      "use": "81BA8F",
+      "meaning": "Test both puff markers and request a projectile."
+    },
+    {
+      "at": "80D4B0",
+      "width": 2,
+      "bank": "80",
+      "target": "80D4E9",
+      "use": "80D4AF",
+      "meaning": "Save previous integer coordinates and dispatch."
+    },
+    {
+      "at": "80F877",
+      "width": 3,
+      "bank": "81",
+      "target": "81BC7B",
+      "use": "80F876",
+      "meaning": "Test boss HP before every projectile dispatch."
+    },
+    {
+      "at": "81BC84",
+      "width": 3,
+      "bank": "82",
+      "target": "8283A3",
+      "use": "81BC83",
+      "meaning": "Clear one projectile record."
+    },
+    {
+      "at": "81BD0D",
+      "width": 3,
+      "bank": "82",
+      "target": "82823E",
+      "use": "81BD0C",
+      "meaning": "Move puff or settled sculpture horizontally."
+    },
+    {
+      "at": "81BD19",
+      "width": 3,
+      "bank": "82",
+      "target": "8283A3",
+      "use": "81BD18",
+      "meaning": "Clear one projectile record."
+    },
+    {
+      "at": "81BD27",
+      "width": 3,
+      "bank": "84",
+      "target": "849C0E",
+      "use": "81BD26",
+      "meaning": "Inclusive box overlap for a wide X target."
+    },
+    {
+      "at": "81BD2D",
+      "width": 3,
+      "bank": "82",
+      "target": "8282D3",
+      "use": "81BD2C",
+      "meaning": "Find a free small-object record."
+    },
+    {
+      "at": "81BD5B",
+      "width": 2,
+      "bank": "81",
+      "target": "81BF8F",
+      "use": "81BD5A",
+      "meaning": "Attempt four fragment allocations."
+    },
+    {
+      "at": "81BD5E",
+      "width": 3,
+      "bank": "82",
+      "target": "8283A3",
+      "use": "81BD5D",
+      "meaning": "Clear one projectile record."
+    },
+    {
+      "at": "81BD7A",
+      "width": 3,
+      "bank": "82",
+      "target": "8281E8",
+      "use": "81BD79",
+      "meaning": "Apply gravity to a sculpture or fragment."
+    },
+    {
+      "at": "81BD86",
+      "width": 3,
+      "bank": "84",
+      "target": "849B43",
+      "use": "81BD85",
+      "meaning": "Check sculpture against the player projectile pool."
+    },
+    {
+      "at": "81BD8E",
+      "width": 2,
+      "bank": "81",
+      "target": "81BF8F",
+      "use": "81BD8D",
+      "meaning": "Attempt four fragment allocations."
+    },
+    {
+      "at": "81BD91",
+      "width": 3,
+      "bank": "82",
+      "target": "8283A3",
+      "use": "81BD90",
+      "meaning": "Clear one projectile record."
+    },
+    {
+      "at": "81BDB1",
+      "width": 2,
+      "bank": "81",
+      "target": "81BF8F",
+      "use": "81BDB0",
+      "meaning": "Attempt four fragment allocations."
+    },
+    {
+      "at": "81BDB4",
+      "width": 3,
+      "bank": "82",
+      "target": "8283A3",
+      "use": "81BDB3",
+      "meaning": "Clear one projectile record."
+    },
+    {
+      "at": "81BDD4",
+      "width": 3,
+      "bank": "82",
+      "target": "82823E",
+      "use": "81BDD3",
+      "meaning": "Move puff or settled sculpture horizontally."
+    },
+    {
+      "at": "81BDE0",
+      "width": 3,
+      "bank": "84",
+      "target": "849B43",
+      "use": "81BDDF",
+      "meaning": "Check sculpture against the player projectile pool."
+    },
+    {
+      "at": "81BDEE",
+      "width": 2,
+      "bank": "81",
+      "target": "81BF8F",
+      "use": "81BDED",
+      "meaning": "Attempt four fragment allocations."
+    },
+    {
+      "at": "81BDF1",
+      "width": 3,
+      "bank": "82",
+      "target": "8283A3",
+      "use": "81BDF0",
+      "meaning": "Clear one projectile record."
+    },
+    {
+      "at": "81BE06",
+      "width": 3,
+      "bank": "84",
+      "target": "849C0E",
+      "use": "81BE05",
+      "meaning": "Inclusive box overlap for a wide X target."
+    },
+    {
+      "at": "81BF19",
+      "width": 3,
+      "bank": "82",
+      "target": "828358",
+      "use": "81BF18",
+      "meaning": "Find a free projectile slot."
+    },
+    {
+      "at": "81BF53",
+      "width": 3,
+      "bank": "82",
+      "target": "828358",
+      "use": "81BF52",
+      "meaning": "Find a free projectile slot."
+    },
+    {
+      "at": "80F480",
+      "width": 3,
+      "bank": "81",
+      "target": "81BE11",
+      "use": "80F47F",
+      "meaning": "Test boss HP before each small-object update."
+    },
+    {
+      "at": "81BE1A",
+      "width": 3,
+      "bank": "82",
+      "target": "828398",
+      "use": "81BE19",
+      "meaning": "Clear a small-object record."
+    },
+    {
+      "at": "81BE57",
+      "width": 3,
+      "bank": "82",
+      "target": "828398",
+      "use": "81BE56",
+      "meaning": "Clear a small-object record."
+    },
+    {
+      "at": "81BE5B",
+      "width": 3,
+      "bank": "84",
+      "target": "849FE6",
+      "use": "81BE5A",
+      "meaning": "Publish the player freeze."
+    },
+    {
+      "at": "81BEBF",
+      "width": 2,
+      "bank": "81",
+      "target": "81BF8F",
+      "use": "81BEBE",
+      "meaning": "Attempt four fragment allocations."
+    },
+    {
+      "at": "81BEC2",
+      "width": 3,
+      "bank": "82",
+      "target": "828398",
+      "use": "81BEC1",
+      "meaning": "Clear a small-object record."
+    },
+    {
+      "at": "81BEE7",
+      "width": 3,
+      "bank": "84",
+      "target": "849FFE",
+      "use": "81BEE6",
+      "meaning": "Normal freeze release."
+    },
+    {
+      "at": "81BEF1",
+      "width": 2,
+      "bank": "81",
+      "target": "81BF8F",
+      "use": "81BEF0",
+      "meaning": "Attempt four fragment allocations."
+    },
+    {
+      "at": "81BEF4",
+      "width": 3,
+      "bank": "82",
+      "target": "828398",
+      "use": "81BEF3",
+      "meaning": "Clear a small-object record."
+    },
+    {
+      "at": "81BEFC",
+      "width": 3,
+      "bank": "82",
+      "target": "8281E8",
+      "use": "81BEFB",
+      "meaning": "Apply gravity to a sculpture or fragment."
+    },
+    {
+      "at": "81BF08",
+      "width": 3,
+      "bank": "82",
+      "target": "828398",
+      "use": "81BF07",
+      "meaning": "Clear a small-object record."
+    },
+    {
+      "at": "81BF95",
+      "width": 3,
+      "bank": "82",
+      "target": "8282D3",
+      "use": "81BF94",
+      "meaning": "Find a free small-object record."
+    },
+    {
+      "at": "81BFD4",
+      "width": 3,
+      "bank": "84",
+      "target": "849086",
+      "use": "81BFD3",
+      "meaning": "Generate the full fragment random value."
+    },
+    {
+      "at": "81BFEF",
+      "width": 3,
+      "bank": "84",
+      "target": "849086",
+      "use": "81BFEE",
+      "meaning": "Generate the full fragment random value."
+    },
+    {
+      "at": "849B65",
+      "width": 3,
+      "bank": "84",
+      "target": "849C0E",
+      "use": "849B64",
+      "meaning": "Inclusive box overlap for a wide X target."
+    },
+    {
+      "at": "849B6B",
+      "width": 2,
+      "bank": "84",
+      "target": "849E10",
+      "use": "849B6A",
+      "meaning": "Resolve the sculpture response row."
+    },
+    {
+      "at": "80F9D2",
+      "width": 3,
+      "bank": "81",
+      "target": "81B50C",
+      "use": "80F9D1",
+      "meaning": "Chill Penguin phase dispatch."
+    },
+    {
+      "at": "80F7C7",
+      "width": 2,
+      "bank": "80",
+      "target": "80F876",
+      "use": "80D4FD",
+      "meaning": "Projectile $1A bridge. Program-bank word at byte offset $34."
+    }
+  ],
+  "gaps": [
+    "The existing fight notes and PenguinFrozenBlock.AdvanceTimer describe high-byte input edges. The native word at $0BE3 also includes $0BE4, outside the mapped press word. Separate code clears and sets this neighbor. Whether it is ever set during Penguin capture is unresolved. The first active timer update also tests input immediately, while OnSpawn starts at 299.",
+    "PenguinIce.SpawnFragments requests four objects unconditionally. The ROM takes two random draws per admitted fragment and stops on the first unavailable small slot, so pool pressure could change later attack choices. The fight trace was not rerun.",
+    "Growth ends on a negative script marker. The managed constant of 56 updates was not independently timed. The native settled phase tests its owner after wind movement, while PenguinSculpture has a general boss touch callback. Engine scheduling and reachability of differing cases remain untested."
+  ]
+}

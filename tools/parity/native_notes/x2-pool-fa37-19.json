@@ -1,0 +1,1515 @@
+{
+  "id": "x2-pool-fa37-19",
+  "game": "X2",
+  "title": "Stage $02 weather mode eight, linked movement helper and horizontal player displacement",
+  "summary": "X2 USA. The projectile directory $FA37 has no stage-event family. Its ID $19 is a helper created by the separate type 1 ID $19 weather controller at $07:F745. Stage $02 events 3 and 61 are the owner placements, both parameter zero. Each owner checks uniqueness and tries to reserve a helper once. On each eligible visit to $08:FD4C, a linked owner in mode $08 displaces a living moving player left by exactly 128 subpixels, except during a wall kick, wall slide or the two stored ground-shot actions. This changes the 24-bit X position directly without changing speed. The helper survives other owner modes and retires when the owner occupancy clears or ID changes. The high-bank $80 mirror matches the $00 pool code. DB=$06 follows the startup assignment at $00:8038..803B.",
+  "sources": [
+    "EnemyExtractor/RomImage.cs",
+    "docs/parity/native-code/x2/x2-boot-scheduler.md",
+    "docs/parity/native-code/x2/x2-proximity.md",
+    "docs/parity/native-dispatch/x2.md",
+    "docs/parity/native-code/x2/x2-service-08cc7f.md",
+    "docs/parity/native-code/x2/x2-intro-door.md",
+    "docs/parity/native-code/x2/x2-wall-contact.md",
+    "docs/parity/native-code/x2/x2-buster-storage.md",
+    "docs/enemies/native/review/X2-Sabottein.md",
+    "XSharpShared/Engine/Parity/X2SceneMemory.cs",
+    "XSharp.Gameplay.X2/Module.cs",
+    "XSharp.Gameplay.X2/X2WeatherSelection.cs",
+    "XSharp.Gameplay.X2/WeatherSelectionController.cs",
+    "XSharp.Tests/X2WeatherSelectionTests.cs",
+    "XSharp.LevelSandbox/Assets/Levels/X2/02.xlevel"
+  ],
+  "blocks": [
+    {
+      "at": "80D15A",
+      "count": 7,
+      "m": 8,
+      "x": 8,
+      "role": "Normal $1318 pool scan through the high bank mirror.",
+      "notes": {
+        "80D15C": "Eight $40-byte slots begin at $1318.",
+        "80D160": "Force M8/X8 on every iteration, even if the preceding controller returned X16.",
+        "80D164": "Skip unoccupied slots.",
+        "80D166": "Call the snapshot and dispatch path."
+      }
+    },
+    {
+      "at": "80D169",
+      "count": 9,
+      "m": 8,
+      "x": 16,
+      "role": "Advance the normal scan after the mode mismatch at $08:FD63.",
+      "notes": {
+        "80D169": "The first read after return needs byte A only.",
+        "80D16C": "A changed scan gate can switch to the alternate loop.",
+        "80D16E": "Widen A and clear carry for address arithmetic. No index operand occurs before the width reset.",
+        "80D174": "Stop at the exclusive upper bound $1518."
+      }
+    },
+    {
+      "at": "80D17C",
+      "count": 8,
+      "m": 8,
+      "x": 8,
+      "role": "Restricted $1318 pool pass.",
+      "notes": {
+        "80D182": "Force both widths to eight.",
+        "80D186": "Skip empty slots.",
+        "80D188": "Positive occupancy goes to the display gate.",
+        "80D18A": "Negative occupancy enters the dispatcher after the snapshot instructions."
+      }
+    },
+    {
+      "at": "80D18D",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Rejoin the restricted loop.",
+      "notes": {
+        "80D18D": "The following branch does not depend on the returned index width."
+      }
+    },
+    {
+      "at": "80D18F",
+      "count": 12,
+      "m": 8,
+      "x": 8,
+      "role": "Restricted display and slot advance.",
+      "notes": {
+        "80D191": "Skip presentation if bit 7 is clear.",
+        "80D193": "Call the display-window service.",
+        "80D197": "Read the scan gate again.",
+        "80D19A": "Zero rejoins the normal loop.",
+        "80D1A2": "The restricted pass has the same exclusive bound."
+      }
+    },
+    {
+      "at": "80D1AA",
+      "count": 12,
+      "m": 8,
+      "x": 8,
+      "role": "Common direct-page selector for projectile-pool objects.",
+      "notes": {
+        "80D1AC": "Save integer X and Y on the ordinary entry.",
+        "80D1B4": "The alternate entry joins here. Both paths leave byte A and byte indexes for dispatch.",
+        "80D1B8": "Clear the contact marker high bit.",
+        "80D1BA": "Double the local ID. $19 gives byte offset $32.",
+        "80D1BE": "Read a short target from program bank $80."
+      }
+    },
+    {
+      "at": "80FB15",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "ID $19 long-call bridge.",
+      "notes": {
+        "80FB15": "Enter bank $08 with M8/X8 and the slot direct page.",
+        "80FB19": "RTS does not use index width. One live path returns X16."
+      }
+    },
+    {
+      "at": "08FD4C",
+      "count": 35,
+      "m": 8,
+      "x": 8,
+      "role": "Validate the owner and conditionally subtract half a pixel from player X.",
+      "notes": {
+        "08FD4C": "Clear the slot response selector on every visit, even if the owner has disappeared.",
+        "08FD4E": "Leave A byte-sized and select word indexes for the backlink.",
+        "08FD50": "Read the stored direct page address of the type 1 owner.",
+        "08FD55": "Empty owner occupancy retires this helper.",
+        "08FD5A": "Check local ID $19 on the linked slot. There is no generation check.",
+        "08FD5E": "Read the owner mode, separate from the helper ID and from owner +$03.",
+        "08FD63": "A mode other than $08 jumps straight to RTL at $FD9F. The helper remains live and returns M8/X16.",
+        "08FD68": "Ignore the high player HP bit.",
+        "08FD6A": "Zero remaining HP suppresses displacement.",
+        "08FD6C": "Test the full player +$02 byte, without masking.",
+        "08FD71": "State $10 is excluded.",
+        "08FD75": "State $12 is excluded.",
+        "08FD79": "State $4A is excluded.",
+        "08FD7D": "State $4C is excluded.",
+        "08FD7F": "Widen A for two complete velocity words.",
+        "08FD84": "Either nonzero component qualifies, including vertical-only motion.",
+        "08FD87": "With both words zero, return through the width reset.",
+        "08FD89": "Start a three-byte subtraction with no incoming borrow.",
+        "08FD8A": "Read the fraction and low integer X byte together.",
+        "08FD8D": "Subtract $0080 in 1/256-pixel units. Neither facing nor velocity sign changes this constant.",
+        "08FD90": "Store the low 16 bits before narrowing A.",
+        "08FD93": "SEP changes M without disturbing carry.",
+        "08FD95": "Load the integer high byte without changing the borrow.",
+        "08FD98": "Subtract only the borrow from the low word.",
+        "08FD9A": "Finish the 24-bit write. There is no Y, velocity, collision or camera adjustment here."
+      }
+    },
+    {
+      "at": "08FD9D",
+      "count": 1,
+      "m": 8,
+      "x": 16,
+      "role": "Normal width reset for the active owner mode.",
+      "notes": {
+        "08FD9D": "SEP forces M8/X8. Inactive player states arrive M8/X16, both velocity words zero arrives M16/X16 and a completed adjustment arrives M8/X16."
+      }
+    },
+    {
+      "at": "08FD9F",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Live return.",
+      "notes": {
+        "08FD9F": "RTL itself is width-independent. Entry from $FD63 skips SEP and retains X16. All paths retain byte A."
+      }
+    },
+    {
+      "at": "08FDA0",
+      "count": 2,
+      "m": 8,
+      "x": 16,
+      "role": "Stale-link retirement.",
+      "notes": {
+        "08FDA0": "Both invalid-link branches arrive M8/X16. Restore byte indexes.",
+        "08FDA2": "Tail-transfer to the projectile-pool clear routine and return through the bridge."
+      }
+    },
+    {
+      "at": "00DB67",
+      "count": 7,
+      "m": 8,
+      "x": 8,
+      "role": "Clear the stale helper slot.",
+      "notes": {
+        "00DB69": "Clear four words at +$00, +$02, +$0E and +$2C. The obsolete backlink and ID remain outside these writes.",
+        "00DB71": "Restore byte A before RTL."
+      }
+    },
+    {
+      "at": "00DB1C",
+      "count": 13,
+      "m": 8,
+      "x": 8,
+      "role": "Find a free slot for the helper.",
+      "notes": {
+        "00DB1C": "Force both widths to sixteen.",
+        "00DB21": "Test the complete leading word.",
+        "00DB24": "Zero branches to the shared success return with X holding the slot address.",
+        "00DB28": "Advance by $40 bytes.",
+        "00DB2C": "Exclude $1518.",
+        "00DB33": "Return A=1 and Z clear, with X16 retained on exhaustion."
+      }
+    },
+    {
+      "at": "00DAFF",
+      "count": 2,
+      "m": 16,
+      "x": 16,
+      "role": "Shared allocator success.",
+      "notes": {
+        "00DAFF": "SEP sets M8 and Z without narrowing the word slot index."
+      }
+    },
+    {
+      "at": "80CECA",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "Choose the projectile pass before the stage owner pass.",
+      "notes": {
+        "80CECD": "$1F26 zero selects ordinary processing.",
+        "80CECF": "Nonzero selects restricted processing."
+      }
+    },
+    {
+      "at": "80CED4",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Ordinary helper scheduling.",
+      "notes": {
+        "80CED4": "Scan the $1318 slots."
+      }
+    },
+    {
+      "at": "80CF2F",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "Select the type 1 pass later in the same scheduler.",
+      "notes": {
+        "80CF32": "Branch to normal scan for a zero gate.",
+        "80CF34": "Restricted processing of $1818 slots."
+      }
+    },
+    {
+      "at": "80CF39",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Ordinary type 1 scheduling.",
+      "notes": {
+        "80CF39": "A newly allocated helper cannot run in the already completed projectile pass."
+      }
+    },
+    {
+      "at": "80D018",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "Type 1 selector on the normal pass.",
+      "notes": {
+        "80D018": "M8/X8 follows $80:D00E. This ID belongs to the $1818 pool.",
+        "80D01C": "Double $19 and read the word at $F685."
+      }
+    },
+    {
+      "at": "80D03F",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "Restricted type 1 selector.",
+      "notes": {
+        "80D043": "Only negative occupancy reaches this call through $80:D039."
+      }
+    },
+    {
+      "at": "80F754",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Stage weather owner bridge.",
+      "notes": {
+        "80F754": "Call the stage owner with its own direct page and M8/X8."
+      }
+    },
+    {
+      "at": "07F6C9",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Owner phase selector and post-update retirement test.",
+      "notes": {
+        "07F6CB": "Use the phase byte directly as a word offset."
+      }
+    },
+    {
+      "at": "07F6CE",
+      "count": 7,
+      "m": 16,
+      "x": 16,
+      "role": "Post-mode X boundary, shown after the word-wide mode eight common update.",
+      "notes": {
+        "07F6CE": "Widen A irrespective of the selected mode return width.",
+        "07F6D0": "Read player integer X after the phase call.",
+        "07F6D8": "Return if bit 15 of X minus $1780 is set. At equality or above in the stage range, clear the owner.",
+        "07F6DA": "Slot retirement does not directly free the linked helper."
+      }
+    },
+    {
+      "at": "07F6E2",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Clear a duplicate or out-of-range owner.",
+      "notes": {
+        "07F6E2": "Force M8/X8 regardless of entry from the word-wide duplicate test or the player-X check.",
+        "07F6E4": "Clear the current type 1 slot via $00:DB5C."
+      }
+    },
+    {
+      "at": "07F6E9",
+      "count": 37,
+      "m": 8,
+      "x": 8,
+      "role": "Reject an existing weather controller before allocating the helper.",
+      "notes": {
+        "07F6EB": "Scan the forty type 1 slots at $1818.",
+        "07F6EE": "Test the entire leading word.",
+        "07F6FA": "Skip the current direct page.",
+        "07F702": "Compare only the candidate ID byte with $19.",
+        "07F705": "A duplicate clears this owner before it can request a helper.",
+        "07F70D": "End the scan at $1D18.",
+        "07F712": "Restore byte widths.",
+        "07F716": "Set phase two before the single allocation attempt.",
+        "07F718": "Zero both mode and subphase.",
+        "07F71E": "Set $1F53 to one.",
+        "07F723": "Reset transition gate, queue head, tail, published mode and initial queue entry.",
+        "07F73F": "Seed the 16-bit selection clock with one.",
+        "07F745": "Try one $1318 slot. Both exits return M8/X16."
+      }
+    },
+    {
+      "at": "07F749",
+      "count": 9,
+      "m": 8,
+      "x": 16,
+      "role": "Create the cross-pool link on success.",
+      "notes": {
+        "07F749": "Failure goes straight to the width restore. The owner is already live and has no retry in phase two.",
+        "07F74B": "Activate the slot by incrementing its zero low byte.",
+        "07F750": "Store ID $19, this time for the projectile directory at $FA37.",
+        "07F756": "Publish the owner direct page at helper +$37. This path never assigns a helper subtype.",
+        "07F75B": "Restore byte indexes and fall into phase two."
+      }
+    },
+    {
+      "at": "07F75D",
+      "count": 6,
+      "m": 8,
+      "x": 8,
+      "role": "Check the player state before selecting weather.",
+      "notes": {
+        "07F762": "Usual player states continue to the queue logic.",
+        "07F766": "Player state $58 writes eight to owner subphase +$03 rather than mode +$02.",
+        "07F768": "Skip straight to mode publication in this case."
+      }
+    },
+    {
+      "at": "07F76B",
+      "count": 21,
+      "m": 8,
+      "x": 8,
+      "role": "Update the weather selection clock and region.",
+      "notes": {
+        "07F76D": "Reload the saved subphase from +$0B.",
+        "07F775": "Do not underflow a zero clock.",
+        "07F77C": "Store the decremented word.",
+        "07F782": "Select a candidate every ordinary visit before testing the region or clock.",
+        "07F785": "Compare the returned region register X with +$10.",
+        "07F78B": "Check the updated timer across both bytes.",
+        "07F793": "Unchanged region and nonzero timer skip the enqueue call.",
+        "07F79A": "Reload 600 on unchanged-region expiry.",
+        "07F7A0": "Join the queue writer."
+      }
+    },
+    {
+      "at": "07F7A2",
+      "count": 37,
+      "m": 8,
+      "x": 8,
+      "role": "Trim the queue on a region change, then process active transitions.",
+      "notes": {
+        "07F7A2": "Store the new region.",
+        "07F7AD": "If current entry is four or six, retain its successor as well.",
+        "07F7B9": "Set the tail modulo sixteen.",
+        "07F7BD": "Request a new candidate. The writer always resets its clock.",
+        "07F7C5": "Subphase zero loads the current mode directly.",
+        "07F7CB": "An active transition gate defers changing mode.",
+        "07F7CF": "The local hold byte also defers it.",
+        "07F7D9": "No pending successor when head equals tail.",
+        "07F7E1": "This read uses the incremented index before its mask. On head $0F it addresses $7F:CDA0, so an unconditional wraparound interpretation would be unsafe.",
+        "07F7E9": "Publish the masked head.",
+        "07F7EF": "Matching mode keeps the active subphase.",
+        "07F7F3": "Otherwise begin exit subphase six without replacing +$02 yet.",
+        "07F7F7": "Publish the existing mode."
+      }
+    },
+    {
+      "at": "07F7F9",
+      "count": 9,
+      "m": 8,
+      "x": 8,
+      "role": "Load and dispatch the current owner mode.",
+      "notes": {
+        "07F802": "Copy the current queue entry to +$02 only when subphase was zero.",
+        "07F808": "Mirror the selected mode at $7F:CDA3.",
+        "07F80D": "Jump through a byte-offset word table. The projectile tests +$02 directly."
+      }
+    },
+    {
+      "at": "07FF03",
+      "count": 15,
+      "m": 8,
+      "x": 8,
+      "role": "Select by player Y and integer X under DB=$06.",
+      "notes": {
+        "07FF0B": "At Y at least $0400 in the ordinary coordinate range, bypass selection and random advance.",
+        "07FF0D": "Start a byte-indexed search of three-byte rows.",
+        "07FF0F": "Preserve the first choice base in byte Y.",
+        "07FF15": "The negative threshold sentinel returns without assigning $0000.",
+        "07FF1A": "Equal X remains in the preceding band, using the previously retained choice base.",
+        "07FF1C": "Preserve the base for the next band.",
+        "07FF22": "Advance X by three and inspect the next threshold."
+      }
+    },
+    {
+      "at": "07FF24",
+      "count": 11,
+      "m": 16,
+      "x": 8,
+      "role": "One draw for an admitted region.",
+      "notes": {
+        "07FF26": "Store the row choice base in absolute scratch.",
+        "07FF29": "One shared RNG advance even if all four choices agree.",
+        "07FF2D": "Add the low two bits to the choice base.",
+        "07FF34": "Read a byte candidate under DB=$06.",
+        "07FF37": "The candidate in $0000 is distinct from the active owner mode."
+      }
+    },
+    {
+      "at": "07FF3D",
+      "count": 4,
+      "m": 16,
+      "x": 8,
+      "role": "Lower-area fallback.",
+      "notes": {
+        "07FF41": "Store candidate zero. This branch does not assign an explicit region to X."
+      }
+    },
+    {
+      "at": "07FD27",
+      "count": 28,
+      "m": 8,
+      "x": 8,
+      "role": "Weather queue insertion, including entry into mode eight.",
+      "notes": {
+        "07FD32": "Reject a full queue.",
+        "07FD41": "Skip a duplicate tail candidate.",
+        "07FD45": "Handle tail entries of at least four separately in the expected range.",
+        "07FD4C": "A new value below eight can be inserted directly here.",
+        "07FD56": "Entry into eight from a lower mode needs space for an intermediate value.",
+        "07FD5E": "Insert mode four before the requested mode.",
+        "07FD63": "Continue to the final write."
+      }
+    },
+    {
+      "at": "07FD65",
+      "count": 29,
+      "m": 8,
+      "x": 8,
+      "role": "Weather queue reverse transition and clock reset.",
+      "notes": {
+        "07FD67": "Existing intermediate modes four and six bypass a new request.",
+        "07FD71": "Check that two positions are available.",
+        "07FD79": "Insert mode six before leaving a high mode.",
+        "07FD83": "For a target below eight retain the intermediate position and advance to the final one.",
+        "07FD85": "A high target here backs up the index.",
+        "07FD87": "Reduce the final destination to a four-bit queue position.",
+        "07FD8D": "Store the candidate.",
+        "07FD92": "Update the tail.",
+        "07FD9B": "Reset the word at $7F:CDB0 to 600, including rejected requests.",
+        "07FD9F": "Return with byte A and indexes."
+      }
+    },
+    {
+      "at": "07FA72",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Owner mode eight subphase selector.",
+      "notes": {
+        "07FA74": "Index by +$03. The linked helper observes +$02 only, so it can still act while a subphase changes."
+      }
+    },
+    {
+      "at": "07FA81",
+      "count": 34,
+      "m": 8,
+      "x": 8,
+      "role": "Mode eight initialization and auxiliary actor attempt.",
+      "notes": {
+        "07FA83": "Publish applied-weather value three at $1F53. This is distinct from mode eight at the owner.",
+        "07FA88": "Set current and saved subphase to two.",
+        "07FA8C": "Hold changes in the queue during entry.",
+        "07FAB5": "Seed the local step timer with one.",
+        "07FAB7": "Clear the twelve transition bytes.",
+        "07FABA": "Use word A and indexes for the owner state.",
+        "07FACE": "Clear both the auxiliary flag and the hold counter.",
+        "07FAD2": "Try one separate type 3 slot via $00:DAE5. This is independent of the earlier $1318 allocation."
+      }
+    },
+    {
+      "at": "07FAD6",
+      "count": 21,
+      "m": 8,
+      "x": 16,
+      "role": "Publish the auxiliary slot if available.",
+      "notes": {
+        "07FAD6": "Failure bypasses all auxiliary-link and hold initialization.",
+        "07FADD": "Type 3 ID two.",
+        "07FAE2": "Subtype three is overwritten by the later store at $FAEF before this code yields.",
+        "07FAE5": "Hold the auxiliary slot address in owner +$0C.",
+        "07FAE9": "Set the hold count to twenty.",
+        "07FAEF": "Final subtype two. Reset its three state bytes.",
+        "07FB05": "Mark the link present.",
+        "07FB07": "Return to byte indexes for the entry transition."
+      }
+    },
+    {
+      "at": "07FB09",
+      "count": 31,
+      "m": 8,
+      "x": 8,
+      "role": "Entry transition test.",
+      "notes": {
+        "07FB0E": "Decrement a one-byte timer initialized to one, then reloaded with two.",
+        "07FB12": "Skip to the common update between transition steps.",
+        "07FB1A": "Call the local transition service with byte widths.",
+        "07FB26": "Only a differing byte advances toward its target.",
+        "07FB3E": "Inspect twelve entries.",
+        "07FB48": "While any changed, keep the entry subphase.",
+        "07FB4A": "Widen indexes only on the completion path.",
+        "07FB4E": "Select stable subphase four and save it in +$0B."
+      }
+    },
+    {
+      "at": "07FB55",
+      "count": 5,
+      "m": 8,
+      "x": 8,
+      "role": "Stable subphase four.",
+      "notes": {
+        "07FB55": "Direct subphase calls enter with X8. Entry completion falls through with X16. No index operand is used here.",
+        "07FB57": "Clear the transition gate.",
+        "07FB5F": "Decrement the hold byte only while nonzero."
+      }
+    },
+    {
+      "at": "07FB61",
+      "count": 19,
+      "m": 8,
+      "x": 8,
+      "role": "Common mode eight update.",
+      "notes": {
+        "07FB61": "REP enforces M16/X16 on all paths through the update.",
+        "07FB68": "Update an owner-local word. This does not alter the player X field.",
+        "07FB77": "Update the second local word.",
+        "07FB86": "The common path returns M16/X16 to $07:F6CE. Direct subphase eight reaches this RTS in byte mode instead."
+      }
+    },
+    {
+      "at": "07FB87",
+      "count": 54,
+      "m": 8,
+      "x": 8,
+      "role": "Exit from mode eight.",
+      "notes": {
+        "07FB89": "Block further mode changes during exit.",
+        "07FB92": "Use the common update on skipped steps.",
+        "07FB9A": "Run the same local transition service.",
+        "07FBA6": "Skip zeros.",
+        "07FBAD": "Decrement a nonzero transition byte.",
+        "07FBBF": "Any remaining step returns to the common update.",
+        "07FBC9": "Only a present auxiliary link permits clearing the other slot.",
+        "07FBCF": "Three word stores at offsets zero, two and three clear bytes zero through four of the linked slot.",
+        "07FBDA": "This clear of $1F55 is also conditional on the auxiliary flag.",
+        "07FC00": "Now zero owner +$02. The helper stops shifting X on the next ordinary observation of the changed owner mode.",
+        "07FC02": "Reset both subphase bytes.",
+        "07FC08": "Clear the transition gate."
+      }
+    },
+    {
+      "at": "80D221",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "Separate type 3 producer dispatch.",
+      "notes": {
+        "80D221": "The type 3 pass also receives M8/X8 after $80:D1C7 and $80:D21B.",
+        "80D225": "Use $FB8E for type 3, distinct from both $19 entries here."
+      }
+    },
+    {
+      "at": "80FCFE",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Alternate weather request producer.",
+      "notes": {
+        "80FCFE": "Enter the type 3 weapon-responsive actor."
+      }
+    },
+    {
+      "at": "0498C5",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Lifetime selector of the alternate producer.",
+      "notes": {
+        "0498C7": "The active phase is offset two."
+      }
+    },
+    {
+      "at": "04990D",
+      "count": 6,
+      "m": 8,
+      "x": 8,
+      "role": "Local cooldown check.",
+      "notes": {
+        "049913": "A zero timer runs the auxiliary setup.",
+        "049915": "Otherwise decrement the local timer before interaction."
+      }
+    },
+    {
+      "at": "049919",
+      "count": 17,
+      "m": 8,
+      "x": 8,
+      "role": "Alternate queue request on a weapon response.",
+      "notes": {
+        "049919": "Run the optional setup.",
+        "049920": "Apply the shared contact service.",
+        "049924": "Check player interaction.",
+        "049928": "Weapon status returns M8/X8.",
+        "04992C": "Zero result bypasses the request.",
+        "04992E": "Read the weapon column from $1F2F.",
+        "049933": "In the normal weapon range, indices at least $23 skip the table.",
+        "049935": "Read one byte from $06:C8CB plus the index.",
+        "049938": "A negative entry suppresses the request.",
+        "04993A": "Stage candidate in absolute scratch, just like the region selector.",
+        "04993D": "Reuse the same queue writer independently of the random draw.",
+        "049941": "Additional local response follows the request.",
+        "049946": "Set the local count to sixty."
+      }
+    },
+    {
+      "at": "08962F",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Player dispatch used to identify the excluded action values.",
+      "notes": {
+        "08962F": "Here D selects the player, unlike the helper that reads the same state at absolute $09DA.",
+        "089631": "Use +$02 as an even byte offset. These labels describe the tested player actions, not the owner mode."
+      }
+    }
+  ],
+  "fields": [
+    {
+      "base": "ROM bank $06",
+      "offset": "$C8CB",
+      "size": 35,
+      "meaning": "Weapon columns $08 and $11 request mode eight. Columns $07 and $10 request ten, $0C and $15 request zero, $0E and $17 request two. The other checked entries are negative.",
+      "refs": [
+        "049935",
+        "049938"
+      ]
+    },
+    {
+      "base": "Projectile pool helper at D",
+      "offset": "+$00",
+      "size": 1,
+      "meaning": "Occupancy one on successful reservation. The restricted scan bypasses this positive slot.",
+      "refs": [
+        "07F74B",
+        "80D162",
+        "80D184",
+        "00DB69"
+      ]
+    },
+    {
+      "base": "Projectile pool helper at D",
+      "offset": "+$0A",
+      "size": 1,
+      "meaning": "Identity $19 in the projectile directory, distinct from the owner with the same byte.",
+      "refs": [
+        "07F750",
+        "80D1BA"
+      ]
+    },
+    {
+      "base": "Projectile pool helper at D",
+      "offset": "+$0E",
+      "size": 1,
+      "meaning": "The ordinary dispatcher clears bit seven. The helper makes no display request of its own.",
+      "refs": [
+        "80D1B8",
+        "80D18F",
+        "00DB6D"
+      ]
+    },
+    {
+      "base": "Projectile pool helper at D",
+      "offset": "+$28",
+      "size": 1,
+      "meaning": "Set to zero on every helper visit before owner validation.",
+      "refs": [
+        "08FD4C"
+      ]
+    },
+    {
+      "base": "Projectile pool helper at D",
+      "offset": "+$37",
+      "size": 2,
+      "meaning": "Owner direct page address within $1818..$1CF8, read with word X.",
+      "refs": [
+        "07F756",
+        "08FD50"
+      ]
+    },
+    {
+      "base": "Type 1 weather owner",
+      "offset": "+$00",
+      "size": 1,
+      "meaning": "Low occupancy byte tested by the helper. The duplicate scan instead checks a full word.",
+      "refs": [
+        "08FD52",
+        "07F6EE"
+      ]
+    },
+    {
+      "base": "Type 1 weather owner",
+      "offset": "+$01",
+      "size": 1,
+      "meaning": "Initialization at zero, update at two.",
+      "refs": [
+        "07F6C9",
+        "07F716"
+      ]
+    },
+    {
+      "base": "Type 1 weather owner",
+      "offset": "+$02",
+      "size": 1,
+      "meaning": "Current mode, an even offset in the six-entry dispatch. Only $08 enables the player displacement.",
+      "refs": [
+        "08FD5E",
+        "08FD61",
+        "07F718",
+        "07F802",
+        "07F806",
+        "07FC00"
+      ]
+    },
+    {
+      "base": "Type 1 weather owner",
+      "offset": "+$03",
+      "size": 1,
+      "meaning": "Subphase offset. Exit six can coexist with mode eight. Player state $58 selects a direct return subphase for mode eight.",
+      "refs": [
+        "07F71A",
+        "07F766",
+        "07F76D",
+        "07F7C3",
+        "07F7F3",
+        "07FA72",
+        "07FB4E",
+        "07FC02"
+      ]
+    },
+    {
+      "base": "Type 1 weather owner",
+      "offset": "+$0A",
+      "size": 1,
+      "meaning": "Local owner ID checked independently of the helper ID.",
+      "refs": [
+        "08FD57",
+        "08FD5A",
+        "07F6FC",
+        "07F702"
+      ]
+    },
+    {
+      "base": "Type 1 weather owner",
+      "offset": "+$0B",
+      "size": 1,
+      "meaning": "Saved subphase, initially the placement parameter zero.",
+      "refs": [
+        "07F76B",
+        "07F7F5",
+        "07FA8A",
+        "07FB50",
+        "07FC04"
+      ]
+    },
+    {
+      "base": "Type 1 weather owner",
+      "offset": "+$0C",
+      "size": 2,
+      "meaning": "Auxiliary type 3 actor address used only when its separate reservation succeeded.",
+      "refs": [
+        "07FAE5",
+        "07FBCD"
+      ]
+    },
+    {
+      "base": "Type 1 weather owner",
+      "offset": "+$0E",
+      "size": 1,
+      "meaning": "Mode eight transition tick counter. One initially, then two between steps.",
+      "refs": [
+        "07FAB5",
+        "07FB0E",
+        "07FB16",
+        "07FB90",
+        "07FB96"
+      ]
+    },
+    {
+      "base": "Type 1 weather owner",
+      "offset": "+$10",
+      "size": 1,
+      "meaning": "Previously returned X register used to decide whether the selection region changed.",
+      "refs": [
+        "07F785",
+        "07F789",
+        "07F7A2"
+      ]
+    },
+    {
+      "base": "Type 1 weather owner",
+      "offset": "+$1E",
+      "size": 1,
+      "meaning": "Auxiliary reservation flag.",
+      "refs": [
+        "07FACE",
+        "07FB05",
+        "07FBC7"
+      ]
+    },
+    {
+      "base": "Type 1 weather owner",
+      "offset": "+$1F",
+      "size": 1,
+      "meaning": "Hold counter seeded to twenty on successful auxiliary reservation and tested before consuming a new queue entry.",
+      "refs": [
+        "07FACE",
+        "07FAE9",
+        "07FB5F",
+        "07F7CD"
+      ]
+    },
+    {
+      "base": "Player direct page $09D8",
+      "offset": "+$02",
+      "size": 1,
+      "meaning": "Action byte at $09DA. Exactly $10, $12, $4A and $4C exclude the shift. The owner separately tests $58.",
+      "refs": [
+        "08FD6C",
+        "08FD6F",
+        "08FD73",
+        "08FD77",
+        "08FD7B",
+        "07F75D"
+      ]
+    },
+    {
+      "base": "Player direct page $09D8",
+      "offset": "+$04",
+      "size": 3,
+      "meaning": "Horizontal fixed-point position at $09DC..$09DE. Fraction first. The owner reads its upper two bytes as integer X.",
+      "refs": [
+        "08FD8A",
+        "08FD90",
+        "08FD95",
+        "08FD9A"
+      ]
+    },
+    {
+      "base": "Player direct page $09D8",
+      "offset": "+$08",
+      "size": 2,
+      "meaning": "Integer Y at $09E0, compared with $0400 during candidate selection.",
+      "refs": [
+        "07FF05",
+        "07FF08"
+      ]
+    },
+    {
+      "base": "Player direct page $09D8",
+      "offset": "+$1A",
+      "size": 2,
+      "meaning": "X velocity word at $09F2. Either velocity word may satisfy the test.",
+      "refs": [
+        "08FD81"
+      ]
+    },
+    {
+      "base": "Player direct page $09D8",
+      "offset": "+$1C",
+      "size": 2,
+      "meaning": "Y velocity word at $09F4. No write to velocity occurs.",
+      "refs": [
+        "08FD84"
+      ]
+    },
+    {
+      "base": "Player direct page $09D8",
+      "offset": "+$27",
+      "size": 1,
+      "meaning": "HP at $09FF, tested after masking bit seven.",
+      "refs": [
+        "08FD65",
+        "08FD68"
+      ]
+    },
+    {
+      "base": "WRAM bank $7F",
+      "offset": "$CD90",
+      "size": 16,
+      "meaning": "Weather queue with a four-bit head and tail. The current mode can lag a new candidate.",
+      "refs": [
+        "07F733",
+        "07F7A9",
+        "07F7E1",
+        "07F7FE",
+        "07FD39",
+        "07FD8D"
+      ]
+    },
+    {
+      "base": "WRAM bank $7F",
+      "offset": "$CDA0",
+      "size": 1,
+      "meaning": "Head.",
+      "refs": [
+        "07F727",
+        "07F7D1",
+        "07F7E9",
+        "07FD2E"
+      ]
+    },
+    {
+      "base": "WRAM bank $7F",
+      "offset": "$CDA1",
+      "size": 1,
+      "meaning": "Tail.",
+      "refs": [
+        "07F72B",
+        "07F7B9",
+        "07FD27",
+        "07FD92"
+      ]
+    },
+    {
+      "base": "WRAM bank $7F",
+      "offset": "$CDA2",
+      "size": 1,
+      "meaning": "Transition gate for advancing the queue.",
+      "refs": [
+        "07F723",
+        "07F7C7",
+        "07FA8C",
+        "07FB57",
+        "07FB89",
+        "07FC08"
+      ]
+    },
+    {
+      "base": "WRAM bank $7F",
+      "offset": "$CDA3",
+      "size": 1,
+      "meaning": "Mode mirrored before dispatch. The linked helper reads owner +$02 directly.",
+      "refs": [
+        "07F72F",
+        "07F808"
+      ]
+    },
+    {
+      "base": "WRAM bank $7F",
+      "offset": "$CDA4",
+      "size": 12,
+      "meaning": "Twelve transition bytes. Presentation data is outside this review.",
+      "refs": [
+        "07FAB7",
+        "07FB22",
+        "07FB36",
+        "07FBA2",
+        "07FBAD"
+      ]
+    },
+    {
+      "base": "WRAM bank $7F",
+      "offset": "$CDB0",
+      "size": 2,
+      "meaning": "Selection clock. Initially one, normally reloaded to 600 on the request path.",
+      "refs": [
+        "07F73F",
+        "07F771",
+        "07F77C",
+        "07F79A",
+        "07FD9B"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$0000",
+      "size": 1,
+      "meaning": "Candidate or transient selector scratch. The sentinel branch leaves it unassigned.",
+      "refs": [
+        "07FF26",
+        "07FF37",
+        "07FF41",
+        "07FD3E",
+        "07FD8A"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$1F26",
+      "size": 1,
+      "meaning": "Projectile scan gate.",
+      "refs": [
+        "80CECA",
+        "80D169",
+        "80D197"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$1F29",
+      "size": 1,
+      "meaning": "Type 1 scan gate.",
+      "refs": [
+        "80CF2F"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$1F53",
+      "size": 1,
+      "meaning": "Applied weather byte. Owner mode eight writes three.",
+      "refs": [
+        "07F71E",
+        "07FA83"
+      ]
+    },
+    {
+      "base": "ROM bank $06",
+      "offset": "$E91B",
+      "size": 29,
+      "meaning": "Nine threshold words each followed by a choice base byte, then one negative terminator word.",
+      "refs": [
+        "07FF0F",
+        "07FF12",
+        "07FF1C"
+      ]
+    },
+    {
+      "base": "ROM bank $06",
+      "offset": "$E938",
+      "size": 28,
+      "meaning": "Candidate bytes indexed by the retained base plus a two-bit random offset.",
+      "refs": [
+        "07FF34"
+      ]
+    }
+  ],
+  "pointers": [
+    {
+      "at": "80D167",
+      "width": 2,
+      "bank": "80",
+      "target": "80D1AA",
+      "use": "80D166",
+      "meaning": "Call the snapshot and dispatch path."
+    },
+    {
+      "at": "80D18B",
+      "width": 2,
+      "bank": "80",
+      "target": "80D1B4",
+      "use": "80D18A",
+      "meaning": "Negative occupancy enters the dispatcher after the snapshot instructions."
+    },
+    {
+      "at": "80D194",
+      "width": 3,
+      "bank": "00",
+      "target": "00D859",
+      "use": "80D193",
+      "meaning": "Call the display-window service."
+    },
+    {
+      "at": "80FA69",
+      "width": 2,
+      "bank": "80",
+      "target": "80FB15",
+      "use": "80D1BE",
+      "meaning": "Projectile pool word at $FA37 + 2*$19."
+    },
+    {
+      "at": "80FB16",
+      "width": 3,
+      "bank": "08",
+      "target": "08FD4C",
+      "use": "80FB15",
+      "meaning": "Enter bank $08 with M8/X8 and the slot direct page."
+    },
+    {
+      "at": "08FDA3",
+      "width": 3,
+      "bank": "00",
+      "target": "00DB67",
+      "use": "08FDA2",
+      "meaning": "Tail-transfer to the projectile-pool clear routine and return through the bridge."
+    },
+    {
+      "at": "80CED0",
+      "width": 2,
+      "bank": "80",
+      "target": "80D17C",
+      "use": "80CECF",
+      "meaning": "Nonzero selects restricted processing."
+    },
+    {
+      "at": "80CED5",
+      "width": 2,
+      "bank": "80",
+      "target": "80D15A",
+      "use": "80CED4",
+      "meaning": "Scan the $1318 slots."
+    },
+    {
+      "at": "80CF35",
+      "width": 2,
+      "bank": "80",
+      "target": "80D02D",
+      "use": "80CF34",
+      "meaning": "Restricted processing of $1818 slots."
+    },
+    {
+      "at": "80CF3A",
+      "width": 2,
+      "bank": "80",
+      "target": "80D008",
+      "use": "80CF39",
+      "meaning": "A newly allocated helper cannot run in the already completed projectile pass."
+    },
+    {
+      "at": "80F685",
+      "width": 2,
+      "bank": "80",
+      "target": "80F754",
+      "use": "80D01C",
+      "meaning": "Type 1 $19 owner, indexed from $F653."
+    },
+    {
+      "at": "80F685",
+      "width": 2,
+      "bank": "80",
+      "target": "80F754",
+      "use": "80D043",
+      "meaning": "Restricted lookup of the same type 1 owner."
+    },
+    {
+      "at": "80F755",
+      "width": 3,
+      "bank": "07",
+      "target": "07F6C9",
+      "use": "80F754",
+      "meaning": "Call the stage owner with its own direct page and M8/X8."
+    },
+    {
+      "at": "07F6DB",
+      "width": 2,
+      "bank": "07",
+      "target": "07F6E2",
+      "use": "07F6DA",
+      "meaning": "Slot retirement does not directly free the linked helper."
+    },
+    {
+      "at": "07F6DE",
+      "width": 2,
+      "bank": "07",
+      "target": "07F6E9",
+      "use": "07F6CB",
+      "meaning": "Phase zero checks uniqueness and tries allocation."
+    },
+    {
+      "at": "07F6E0",
+      "width": 2,
+      "bank": "07",
+      "target": "07F75D",
+      "use": "07F6CB",
+      "meaning": "Phase two runs the weather controller."
+    },
+    {
+      "at": "07F6E5",
+      "width": 3,
+      "bank": "00",
+      "target": "00DB5C",
+      "use": "07F6E4",
+      "meaning": "Clear the current type 1 slot via $00:DB5C."
+    },
+    {
+      "at": "07F746",
+      "width": 3,
+      "bank": "00",
+      "target": "00DB1C",
+      "use": "07F745",
+      "meaning": "Try one $1318 slot. Both exits return M8/X16."
+    },
+    {
+      "at": "07F783",
+      "width": 2,
+      "bank": "07",
+      "target": "07FF03",
+      "use": "07F782",
+      "meaning": "Select a candidate every ordinary visit before testing the region or clock."
+    },
+    {
+      "at": "07F7BE",
+      "width": 3,
+      "bank": "07",
+      "target": "07FD27",
+      "use": "07F7BD",
+      "meaning": "Request a new candidate. The writer always resets its clock."
+    },
+    {
+      "at": "07F810",
+      "width": 2,
+      "bank": "07",
+      "target": "07F81C",
+      "use": "07F80D",
+      "meaning": "Mode zero."
+    },
+    {
+      "at": "07F812",
+      "width": 2,
+      "bank": "07",
+      "target": "07F86F",
+      "use": "07F80D",
+      "meaning": "Mode two."
+    },
+    {
+      "at": "07F814",
+      "width": 2,
+      "bank": "07",
+      "target": "07F980",
+      "use": "07F80D",
+      "meaning": "Mode four, inserted before entering eight from below four."
+    },
+    {
+      "at": "07F816",
+      "width": 2,
+      "bank": "07",
+      "target": "07F9F8",
+      "use": "07F80D",
+      "meaning": "Mode six, inserted on the reverse path."
+    },
+    {
+      "at": "07F818",
+      "width": 2,
+      "bank": "07",
+      "target": "07FA72",
+      "use": "07F80D",
+      "meaning": "Mode eight enables the displacement helper."
+    },
+    {
+      "at": "07F81A",
+      "width": 2,
+      "bank": "07",
+      "target": "07FC0D",
+      "use": "07F80D",
+      "meaning": "Mode ten, separate from the tested value."
+    },
+    {
+      "at": "07FF2A",
+      "width": 3,
+      "bank": "08",
+      "target": "08CB42",
+      "use": "07FF29",
+      "meaning": "One shared RNG advance even if all four choices agree."
+    },
+    {
+      "at": "07FA77",
+      "width": 2,
+      "bank": "07",
+      "target": "07FA81",
+      "use": "07FA74",
+      "meaning": "Enter mode eight."
+    },
+    {
+      "at": "07FA79",
+      "width": 2,
+      "bank": "07",
+      "target": "07FB09",
+      "use": "07FA74",
+      "meaning": "Progress the entry transition."
+    },
+    {
+      "at": "07FA7B",
+      "width": 2,
+      "bank": "07",
+      "target": "07FB55",
+      "use": "07FA74",
+      "meaning": "Stable mode."
+    },
+    {
+      "at": "07FA7D",
+      "width": 2,
+      "bank": "07",
+      "target": "07FB87",
+      "use": "07FA74",
+      "meaning": "Exit transition."
+    },
+    {
+      "at": "07FA7F",
+      "width": 2,
+      "bank": "07",
+      "target": "07FB86",
+      "use": "07FA74",
+      "meaning": "Return directly."
+    },
+    {
+      "at": "07FAB8",
+      "width": 2,
+      "bank": "07",
+      "target": "07FF45",
+      "use": "07FAB7",
+      "meaning": "Clear the twelve transition bytes."
+    },
+    {
+      "at": "07FAD3",
+      "width": 3,
+      "bank": "00",
+      "target": "00DAE5",
+      "use": "07FAD2",
+      "meaning": "Try one separate type 3 slot via $00:DAE5. This is independent of the earlier $1318 allocation."
+    },
+    {
+      "at": "07FB1B",
+      "width": 2,
+      "bank": "07",
+      "target": "07FDA2",
+      "use": "07FB1A",
+      "meaning": "Call the local transition service with byte widths."
+    },
+    {
+      "at": "07FB9B",
+      "width": 2,
+      "bank": "07",
+      "target": "07FDA2",
+      "use": "07FB9A",
+      "meaning": "Run the same local transition service."
+    },
+    {
+      "at": "80FBCE",
+      "width": 2,
+      "bank": "80",
+      "target": "80FCFE",
+      "use": "80D225",
+      "meaning": "Type 3 ID $20, at $FB8E plus $40."
+    },
+    {
+      "at": "80FCFF",
+      "width": 3,
+      "bank": "04",
+      "target": "0498C5",
+      "use": "80FCFE",
+      "meaning": "Enter the type 3 weapon-responsive actor."
+    },
+    {
+      "at": "0498CD",
+      "width": 2,
+      "bank": "04",
+      "target": "04990D",
+      "use": "0498C7",
+      "meaning": "Type 3 ID $20 active phase."
+    },
+    {
+      "at": "04991A",
+      "width": 2,
+      "bank": "04",
+      "target": "0499DF",
+      "use": "049919",
+      "meaning": "Run the optional setup."
+    },
+    {
+      "at": "049921",
+      "width": 3,
+      "bank": "08",
+      "target": "08CC7F",
+      "use": "049920",
+      "meaning": "Apply the shared contact service."
+    },
+    {
+      "at": "049925",
+      "width": 3,
+      "bank": "08",
+      "target": "08D651",
+      "use": "049924",
+      "meaning": "Check player interaction."
+    },
+    {
+      "at": "049929",
+      "width": 3,
+      "bank": "08",
+      "target": "08D79A",
+      "use": "049928",
+      "meaning": "Weapon status returns M8/X8."
+    },
+    {
+      "at": "04993E",
+      "width": 3,
+      "bank": "07",
+      "target": "07FD27",
+      "use": "04993D",
+      "meaning": "Reuse the same queue writer independently of the random draw."
+    },
+    {
+      "at": "049942",
+      "width": 2,
+      "bank": "04",
+      "target": "0499E3",
+      "use": "049941",
+      "meaning": "Additional local response follows the request."
+    },
+    {
+      "at": "089644",
+      "width": 2,
+      "bank": "08",
+      "target": "089A8C",
+      "use": "089631",
+      "meaning": "Excluded $10 wall kick."
+    },
+    {
+      "at": "089646",
+      "width": 2,
+      "bank": "08",
+      "target": "089BA6",
+      "use": "089631",
+      "meaning": "Excluded $12 wall slide."
+    },
+    {
+      "at": "08967E",
+      "width": 2,
+      "bank": "08",
+      "target": "08A7BA",
+      "use": "089631",
+      "meaning": "Excluded $4A first ground shot."
+    },
+    {
+      "at": "089680",
+      "width": 2,
+      "bank": "08",
+      "target": "08A834",
+      "use": "089631",
+      "meaning": "Excluded $4C second ground shot."
+    },
+    {
+      "at": "089682",
+      "width": 2,
+      "bank": "08",
+      "target": "08ADAC",
+      "use": "089631",
+      "meaning": "Air shot $4E has no exclusion here."
+    },
+    {
+      "at": "089684",
+      "width": 2,
+      "bank": "08",
+      "target": "08AEFC",
+      "use": "089631",
+      "meaning": "Air shot $50 also has no exclusion here."
+    },
+    {
+      "at": "08968C",
+      "width": 2,
+      "bank": "08",
+      "target": "089E21",
+      "use": "089631",
+      "meaning": "State $58 changes the weather owner subphase. The horizontal displacement helper does not explicitly exclude it."
+    }
+  ],
+  "gaps": [
+    "The stage directory word at $29:D3D5 points to $29:DACD. The two seven-byte type 1 records at $29:DAE5 and $29:DC9A agree with the placement list and 02.xlevel events/native.json at (128,944) and (2688,384). The stage package also retains four type 3 ID $20 records as original_object at indices 8,22,72,82. Their weapon-driven candidate path includes $04:993D. Type 3 ID $19 itself has another entry at $04:915E and is unrelated to this helper.",
+    "On the reviewed scheduler path the projectile pool runs before the small owner pool. A new helper waits for the next eligible projectile pass. An existing helper samples the owner mode before that later owner update. Mode eight may therefore continue shifting during the exit subphase, even while a different candidate is pending. When the owner is removed, the next eligible helper visit checks the link. Same-ID slot reuse is not excluded.",
+    "The width corner case is observable statically. $08:FD63 branches past $08:FD9D directly to RTL if the owner exists but is in another mode. X and Y remain word-sized. The index-free bridge return and subsequent byte-A gate tolerate this. The pool explicitly resets both widths before the next slot. The helper leaves M8/X8 for the invalid-link and active-mode exits.",
+    "The selection clock does not gate the random draw. On the ordinary path, $07:FF03 obtains a candidate before the owner tests region change and expiry. An admitted X in the normal upper area advances the generator once. The lower area path writes candidate zero and keeps the incoming X register. A negative table terminator leaves the scratch candidate untouched. Reaching candidate eight alone is insufficient for the half-pixel effect. The active owner mode, helper allocation, movement and action tests must also pass.",
+    "X2GameplayModule registers a stage-two controller. WeatherSelectionController runs after the camera and stores Candidate, Region and CandidateDefined for a live player. X2WeatherSelection mirrors the choice table and boundary comparisons. It returns region $FF for the lower-area case and false beyond the sentinel. X2WeatherSelectionTests checks candidate and RNG behavior. These inspected paths do not implement the native transition queue, auxiliary slot failure, mode-eight owner gate or direct X subtraction. A host candidate-only comparison cannot establish displacement parity.",
+    "The queue transition helpers and mode-eight state changes are included to identify the displacement condition. Other weather modes and presentation internals are outside scope. The arithmetic check exercised all 65536 low-word values with representative high bytes, independently of any game execution. No live timing, collision response, controller trace or visual output was tested."
+  ]
+}

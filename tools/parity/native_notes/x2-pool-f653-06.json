@@ -1,0 +1,818 @@
+{
+  "id": "x2-pool-f653-06",
+  "game": "X2",
+  "title": "Type 1 ID $06 returns immediately in both object passes",
+  "summary": "Both JSR dispatchers index $80:F653 with byte offset $0C. The unique $F6F9 word among the 70 entries leads to JSL $01:E93F and RTS. The entire target is one RTL. The ordinary pass and negative-status restricted pass clear the old marker high bit outside the handler. Positive-status restricted updates may refresh a prior marker independently. No type 1 ID $06 row appears in the supplied stages.",
+  "sources": [
+    "docs/parity/native-code/x2/x2-proximity.md",
+    "docs/parity/native-code/x2/x2-actor-pararoid-s38.md",
+    "docs/parity/native-code/x2/x2-service-00d834.md",
+    "docs/parity/native-code/x2/x2-actor-jelly-seeker.md",
+    "docs/parity/native-code/x2/x2-actor-weather-seed.md",
+    "docs/parity/native-code/x2/x2-weapon-slots.md",
+    "XSharp/Engine/Levels/CameraEventScanner.cs"
+  ],
+  "gaps": [
+    "The two nearby writes of ID $06 by the type 1 ID $05 controller target the larger type 3 pool. Other literal candidates at $02:AFEC, $04:88EF and $04:DC45 use $00:DAB1, $00:DB1C and $00:DACB respectively. The provisional weapon write at $08:B879 also uses a separate pool.",
+    "No confirmed dynamic creator for this type 1 ID was established. Indirect ID assignments, external slot changes and actors retained across scene transitions remain possible. The empty handler itself supplies no initialization, timer, link handling or retirement.",
+    "The generic stage scanner route records the slot layout. CameraEventScanner.cs covers camera bands and cannot by itself establish behavior of this ID. No equivalent runtime execution in XSharp or HunterBaseStudio was verified.",
+    "The adjacent controllers are traced only far enough to distinguish the independent entries and identify the neighboring allocation targets. No live tests were performed."
+  ],
+  "blocks": [
+    {
+      "at": "80CF2F",
+      "count": 4,
+      "role": "Scheduler selects the type 1 pass",
+      "notes": {
+        "80CF2F": "Read the pass latch after earlier object groups.",
+        "80CF34": "Nonzero selects the restricted pass."
+      },
+      "m": 8,
+      "x": 8
+    },
+    {
+      "at": "80CF39",
+      "count": 1,
+      "role": "Scheduler selects the type 1 pass",
+      "notes": {
+        "80CF39": "Zero selects ordinary processing."
+      },
+      "m": 8,
+      "x": 8
+    },
+    {
+      "at": "80D008",
+      "count": 8,
+      "role": "Normal type 1 iteration",
+      "notes": {
+        "80D00A": "Begin at the first $20-byte slot.",
+        "80D00D": "Set direct page to the current slot, then force byte widths.",
+        "80D012": "Skip zero status. Either sign executes when active.",
+        "80D016": "Clear only the high bit of +$0E before dispatch."
+      },
+      "m": 8,
+      "x": 8
+    },
+    {
+      "at": "80D018",
+      "count": 4,
+      "role": "Bank $80 Type 1 ID $06 dispatch",
+      "notes": {
+        "80D018": "Read the live slot ID from direct page, double into X and index the program-bank word table.",
+        "80D01C": "ID $06 uses the word at $80F65F."
+      },
+      "m": 8,
+      "x": 8
+    },
+    {
+      "at": "80F6F9",
+      "count": 2,
+      "role": "Type 1 ID $06 long-call bridge",
+      "notes": {
+        "80F6F9": "Call the original controller, retaining the current direct page.",
+        "80F6FD": "The controller uses RTL and this bridge returns locally."
+      },
+      "m": 8,
+      "x": 8
+    },
+    {
+      "at": "01E93F",
+      "count": 1,
+      "role": "Complete ID $06 controller",
+      "notes": {
+        "01E93F": "The first byte is RTL. The bridge immediately executes RTS. No branch enters the neighboring state machine."
+      },
+      "m": 8,
+      "x": 8
+    },
+    {
+      "at": "80D01F",
+      "count": 7,
+      "role": "Normal pass continuation",
+      "notes": {
+        "80D01F": "Return here from the bridge with no local ID $06 state change.",
+        "80D022": "Add the $20 stride to direct page with clear carry.",
+        "80D025": "The exclusive limit $1D18 leaves forty slots.",
+        "80D02A": "Return with narrow registers."
+      },
+      "m": 8,
+      "x": 8
+    },
+    {
+      "at": "80D02D",
+      "count": 14,
+      "role": "Restricted type 1 iteration",
+      "notes": {
+        "80D032": "Restore direct page and M8/X8 for each slot.",
+        "80D037": "Zero status skips to the next slot.",
+        "80D039": "A positive active byte skips controller execution and takes the marker path.",
+        "80D03D": "Negative status clears the marker high bit as in the normal pass.",
+        "80D03F": "Double the same ID byte in eight bits.",
+        "80D043": "The second indirect JSR uses the same program-bank word table.",
+        "80D046": "Bypass the positive-status marker path after every call."
+      },
+      "m": 8,
+      "x": 8
+    },
+    {
+      "at": "80D048",
+      "count": 10,
+      "role": "Restricted marker refresh and loop",
+      "notes": {
+        "80D04A": "A positive active slot only reaches the service if +$0E was negative.",
+        "80D04C": "Existing admission may be refreshed without running ID $06.",
+        "80D053": "Advance to the next slot in ascending order.",
+        "80D056": "Use the same exclusive upper bound."
+      },
+      "m": 8,
+      "x": 8
+    },
+    {
+      "at": "80D859",
+      "count": 18,
+      "role": "Conditional refresh service",
+      "notes": {
+        "80D865": "Unsigned test of integer X minus camera X plus 32 against 320.",
+        "80D874": "Unsigned test of integer Y minus camera Y plus 16 against 256.",
+        "80D87B": "A failed test clears the entire marker and returns."
+      },
+      "m": 8,
+      "x": 8
+    },
+    {
+      "at": "80D87E",
+      "count": 8,
+      "role": "Conditional refresh service",
+      "notes": {
+        "80D882": "Set +$0E to $81 before attempting queue admission.",
+        "80D888": "Use nonnegative +$12 directly. Negative values choose offset $0A.",
+        "80D88C": "Jump by byte offset through six local queue service words."
+      },
+      "m": 8,
+      "x": 8
+    },
+    {
+      "at": "80D89B",
+      "count": 11,
+      "role": "Queue 0 admission",
+      "notes": {
+        "80D8A0": "Return on a full 32-word queue. The marker has already been set.",
+        "80D8A7": "Store the direct-page address at twice the previous count.",
+        "80D8AC": "Increment the byte count only on insertion."
+      },
+      "m": 8,
+      "x": 8
+    },
+    {
+      "at": "80D8B0",
+      "count": 11,
+      "role": "Queue 1 admission",
+      "notes": {
+        "80D8B5": "Return on a full 32-word queue. The marker has already been set.",
+        "80D8BC": "Store the direct-page address at twice the previous count.",
+        "80D8C1": "Increment the byte count only on insertion."
+      },
+      "m": 8,
+      "x": 8
+    },
+    {
+      "at": "80D8C5",
+      "count": 11,
+      "role": "Queue 2 admission",
+      "notes": {
+        "80D8CA": "Return on a full 32-word queue. The marker has already been set.",
+        "80D8D1": "Store the direct-page address at twice the previous count.",
+        "80D8D6": "Increment the byte count only on insertion."
+      },
+      "m": 8,
+      "x": 8
+    },
+    {
+      "at": "80D8DA",
+      "count": 11,
+      "role": "Queue 3 admission",
+      "notes": {
+        "80D8DF": "Return on a full 32-word queue. The marker has already been set.",
+        "80D8E6": "Store the direct-page address at twice the previous count.",
+        "80D8EB": "Increment the byte count only on insertion."
+      },
+      "m": 8,
+      "x": 8
+    },
+    {
+      "at": "80D8EF",
+      "count": 11,
+      "role": "Queue 4 admission",
+      "notes": {
+        "80D8F4": "Return on a full 32-word queue. The marker has already been set.",
+        "80D8FB": "Store the direct-page address at twice the previous count.",
+        "80D900": "Increment the byte count only on insertion."
+      },
+      "m": 8,
+      "x": 8
+    },
+    {
+      "at": "80D904",
+      "count": 11,
+      "role": "Queue 5 admission",
+      "notes": {
+        "80D909": "Return on a full 32-word queue. The marker has already been set.",
+        "80D910": "Store the direct-page address at twice the previous count.",
+        "80D915": "Increment the byte count only on insertion."
+      },
+      "m": 8,
+      "x": 8
+    },
+    {
+      "at": "80DA70",
+      "count": 2,
+      "role": "Stage allocation dispatch",
+      "notes": {
+        "80DA72": "Stage family one contributes X = two, selecting $DA97."
+      },
+      "m": 16,
+      "x": 16
+    },
+    {
+      "at": "80DA97",
+      "count": 13,
+      "role": "Type 1 first free allocation",
+      "notes": {
+        "80DA99": "Start X at $1818.",
+        "80DA9C": "A complete zero word is required, whereas dispatch checks one byte.",
+        "80DA9F": "Return the slot address in X via the shared success path.",
+        "80DAA7": "Stop at the same $1D18 exclusive limit.",
+        "80DAAE": "With no free slot, return A8 = 1, X16 and Z clear."
+      },
+      "m": 16,
+      "x": 16
+    },
+    {
+      "at": "80DAFF",
+      "count": 2,
+      "role": "Successful allocation",
+      "notes": {
+        "80DAFF": "Set the zero flag and narrow A. The allocator leaves X wide and claims no slot itself."
+      },
+      "m": 16,
+      "x": 16
+    },
+    {
+      "at": "80DB5C",
+      "count": 6,
+      "role": "Separate retirement service",
+      "notes": {
+        "80DB5E": "Clear the leading two words and +$0E..+$0F. ID $06 has no call to this helper.",
+        "80DB64": "Return in M8 and leave index width unchanged."
+      },
+      "m": 8,
+      "x": 8
+    },
+    {
+      "at": "80DD34",
+      "count": 18,
+      "role": "Generic stage admission path",
+      "notes": {
+        "80DD39": "The scanner tests the row status before reading the packed source offset.",
+        "80DD47": "Set DB to $29 for the source fields.",
+        "80DD4C": "Keep the low type nibble and double it into X.",
+        "80DD51": "Select an allocator. The stage type and slot ID are separate keys."
+      },
+      "m": 16,
+      "x": 16
+    },
+    {
+      "at": "80DD55",
+      "count": 40,
+      "role": "Generic successful slot initialization",
+      "notes": {
+        "80DD55": "No room leaves the status unchanged and skips directly to bank restoration.",
+        "80DD60": "Only now mark the WRAM row claimed.",
+        "80DD69": "Copy the two Y bytes.",
+        "80DD75": "Copy the source ID byte without changing it.",
+        "80DD7B": "Copy the independent parameter byte.",
+        "80DD86": "Retain five high bits of the X coordinate.",
+        "80DD8B": "Activate the slot.",
+        "80DD92": "Store a word link to the row.",
+        "80DD9B": "Advance the WRAM directory cursor by five."
+      },
+      "m": 8,
+      "x": 16
+    },
+    {
+      "at": "80F6F4",
+      "count": 2,
+      "role": "Adjacent type 1 ID $05 long-call bridge",
+      "notes": {
+        "80F6F4": "Call the original controller, retaining the current direct page.",
+        "80F6F8": "The controller uses RTL and this bridge returns locally."
+      },
+      "m": 8,
+      "x": 8
+    },
+    {
+      "at": "80F6FE",
+      "count": 2,
+      "role": "Adjacent type 1 ID $07 long-call bridge",
+      "notes": {
+        "80F6FE": "Call the original controller, retaining the current direct page.",
+        "80F702": "The controller uses RTL and this bridge returns locally."
+      },
+      "m": 8,
+      "x": 8
+    },
+    {
+      "at": "01E940",
+      "count": 2,
+      "role": "Right boundary of ID $06",
+      "notes": {
+        "01E940": "Only the distinct $07 bridge arrives at this neighboring entry from these dispatcher words.",
+        "01E942": "The following state table belongs to $07."
+      },
+      "m": 8,
+      "x": 8
+    },
+    {
+      "at": "01E812",
+      "count": 2,
+      "role": "Adjacent $05 state origin",
+      "notes": {
+        "01E814": "The two nearby stores of $06 are reachable through this earlier controller."
+      },
+      "m": 8,
+      "x": 8
+    },
+    {
+      "at": "01E85E",
+      "count": 5,
+      "role": "Check the owner of the neighboring $05 slot",
+      "notes": {
+        "01E865": "Require a live owner."
+      },
+      "m": 8,
+      "x": 8
+    },
+    {
+      "at": "01E86A",
+      "count": 4,
+      "role": "Check the owner of the neighboring $05 slot",
+      "notes": {
+        "01E86D": "Require owner ID $04."
+      },
+      "m": 8,
+      "x": 16
+    },
+    {
+      "at": "01E874",
+      "count": 4,
+      "role": "Check the owner of the neighboring $05 slot",
+      "notes": {
+        "01E877": "Require at least one low bit among the seven tested."
+      },
+      "m": 8,
+      "x": 16
+    },
+    {
+      "at": "01E87E",
+      "count": 12,
+      "role": "Check the owner of the neighboring $05 slot",
+      "notes": {
+        "01E883": "Copy the owner position.",
+        "01E891": "Owner lifecycle $06 branches to the two allocation attempts.",
+        "01E895": "Otherwise advance the local sequence with narrow indexes."
+      },
+      "m": 8,
+      "x": 16
+    },
+    {
+      "at": "01E8D1",
+      "count": 4,
+      "role": "Resolve the first apparent ID $06 creator",
+      "notes": {
+        "01E8D5": "Advance the adjacent $05 slot to state four.",
+        "01E8D7": "Request a type 3 record. The allocator returns X16 and there is no local failure branch."
+      },
+      "m": 8,
+      "x": 16
+    },
+    {
+      "at": "01E8DB",
+      "count": 19,
+      "role": "First type 3 child and second request",
+      "notes": {
+        "01E8E0": "ID $06 here is in the $0D18 pool.",
+        "01E8E3": "Parameter zero.",
+        "01E8ED": "Offset the owner-derived origin by (-16,+5).",
+        "01E8FC": "Record the slot at owner +$39.",
+        "01E901": "Write the reverse link in the larger slot.",
+        "01E906": "Request a second type 3 slot, again with no result test."
+      },
+      "m": 8,
+      "x": 16
+    },
+    {
+      "at": "01E90A",
+      "count": 20,
+      "role": "Second type 3 child",
+      "notes": {
+        "01E90F": "Same ID in that separate pool, with parameter two.",
+        "01E91E": "Offset this child by (+14,+5).",
+        "01E92D": "Record it at owner +$3B.",
+        "01E932": "Store the reverse owner link.",
+        "01E935": "The return from this local path leaves X16."
+      },
+      "m": 8,
+      "x": 16
+    },
+    {
+      "at": "01E938",
+      "count": 3,
+      "role": "Left boundary of ID $06",
+      "notes": {
+        "01E938": "Local rejection path shared by the neighboring $05 states.",
+        "01E93A": "Release that slot.",
+        "01E93E": "RTS ends the local path before the distinct RTL at $E93F."
+      },
+      "m": 8,
+      "x": 16
+    },
+    {
+      "at": "80DAE5",
+      "count": 13,
+      "role": "Exclude the adjacent type 3 allocator",
+      "notes": {
+        "80DAE7": "First slot $0D18.",
+        "80DAF1": "Advance $40 bytes per attempt.",
+        "80DAF5": "The exclusive bound $10D8 is below the type 1 pool.",
+        "80DAFC": "A failed scan returns A = 1 with wide X."
+      },
+      "m": 8,
+      "x": 8
+    },
+    {
+      "at": "02AFB9",
+      "count": 4,
+      "role": "Exclude an effect producer in another pool",
+      "notes": {
+        "02AFBE": "Only a multiple of four reaches this request.",
+        "02AFC0": "The $00:DAB1 call returns M8/X16."
+      },
+      "m": 8,
+      "x": 8
+    },
+    {
+      "at": "02AFC4",
+      "count": 11,
+      "role": "Different effect ID $06",
+      "notes": {
+        "02AFC4": "Full pool skips initialization.",
+        "02AFCB": "This ID belongs to the $0B48 effect pool.",
+        "02AFD3": "Use parameter zero.",
+        "02AFDB": "Narrow A and indexes before returning."
+      },
+      "m": 8,
+      "x": 16
+    },
+    {
+      "at": "80DAB1",
+      "count": 13,
+      "role": "Effect allocator bounds",
+      "notes": {
+        "80DAB3": "Twelve $20-byte slots beginning at $0B48.",
+        "80DAC1": "Stop before $0CC8. The equal stride is insufficient to identify a pool."
+      },
+      "m": 8,
+      "x": 8
+    }
+  ],
+  "fields": [
+    {
+      "base": "Type 1 slot at $1818 + $20*i",
+      "offset": "+$00",
+      "size": 2,
+      "meaning": "The allocator requires both status and the next byte to be zero. A controller call checks only the status byte.",
+      "refs": [
+        "80DA9C",
+        "80D010",
+        "80D035",
+        "80DD8B"
+      ]
+    },
+    {
+      "base": "Type 1 slot at $1818 + $20*i",
+      "offset": "+$05",
+      "size": 2,
+      "meaning": "Integer X read by the conditional visibility path.",
+      "refs": [
+        "80DD81",
+        "80DD88",
+        "80D85C"
+      ]
+    },
+    {
+      "base": "Type 1 slot at $1818 + $20*i",
+      "offset": "+$08",
+      "size": 2,
+      "meaning": "Integer Y read by the same path.",
+      "refs": [
+        "80DD69",
+        "80DD6F",
+        "80D86B"
+      ]
+    },
+    {
+      "base": "Type 1 slot at $1818 + $20*i",
+      "offset": "+$0A",
+      "size": 1,
+      "meaning": "ID byte. Doubling $06 in A8 selects offset $0C in both passes.",
+      "refs": [
+        "80DD75",
+        "80D018",
+        "80D03F"
+      ]
+    },
+    {
+      "base": "Type 1 slot at $1818 + $20*i",
+      "offset": "+$0B",
+      "size": 1,
+      "meaning": "Generic stage parameter. No instruction in ID $06 reads it.",
+      "refs": [
+        "80DD7B"
+      ]
+    },
+    {
+      "base": "Type 1 slot at $1818 + $20*i",
+      "offset": "+$0C",
+      "size": 2,
+      "meaning": "Optional status-row address supplied by the event scanner.",
+      "refs": [
+        "80DD92"
+      ]
+    },
+    {
+      "base": "Type 1 slot at $1818 + $20*i",
+      "offset": "+$0E",
+      "size": 1,
+      "meaning": "Marker high bit cleared before controller dispatch. The positive-status restricted path instead tests the previous sign.",
+      "refs": [
+        "80D016",
+        "80D03D",
+        "80D048",
+        "80D87B",
+        "80D882"
+      ]
+    },
+    {
+      "base": "Type 1 slot at $1818 + $20*i",
+      "offset": "+$12",
+      "size": 1,
+      "meaning": "Byte offset into the queue selector on a successful restricted refresh.",
+      "refs": [
+        "80D886"
+      ]
+    },
+    {
+      "base": "Global WRAM",
+      "offset": "$1F29",
+      "size": 1,
+      "meaning": "Zero selects normal type 1 processing. Nonzero selects the restricted pass.",
+      "refs": [
+        "80CF2F"
+      ]
+    },
+    {
+      "base": "Global WRAM",
+      "offset": "$00E8",
+      "size": 6,
+      "meaning": "Six byte counts capped at 32 entries each.",
+      "refs": [
+        "80D89B",
+        "80D904"
+      ]
+    },
+    {
+      "base": "Global WRAM",
+      "offset": "$0700",
+      "size": 384,
+      "meaning": "Six consecutive queues of 32 direct-page words each.",
+      "refs": [
+        "80D8A7",
+        "80D910"
+      ]
+    },
+    {
+      "base": "Scanner direct page",
+      "offset": "+$14",
+      "size": 2,
+      "meaning": "WRAM row pointer, incremented by five after the attempt.",
+      "refs": [
+        "80DD34",
+        "80DD60",
+        "80DD9E"
+      ]
+    },
+    {
+      "base": "Scanner direct page",
+      "offset": "+$18",
+      "size": 2,
+      "meaning": "Offset of packed event data in bank $29.",
+      "refs": [
+        "80DD3F",
+        "80DD4A",
+        "80DD72"
+      ]
+    },
+    {
+      "base": "Adjacent type 1 ID $05",
+      "offset": "+$1E",
+      "size": 2,
+      "meaning": "Slot address used to inspect the owner and link both larger actors.",
+      "refs": [
+        "01E860",
+        "01E8FA",
+        "01E92B"
+      ]
+    },
+    {
+      "base": "Adjacent type 3 ID $06",
+      "offset": "+$33",
+      "size": 2,
+      "meaning": "Owner link outside the type 1 slot extent, set for both larger actors.",
+      "refs": [
+        "01E901",
+        "01E932"
+      ]
+    },
+    {
+      "base": "Separate $0B48 effect slot",
+      "offset": "+$0A",
+      "size": 1,
+      "meaning": "Effect-pool ID $06 set after a different allocator succeeds.",
+      "refs": [
+        "02AFCB"
+      ]
+    }
+  ],
+  "pointers": [
+    {
+      "at": "80F65F",
+      "width": 2,
+      "bank": "80",
+      "target": "80F6F9",
+      "use": "80D01C",
+      "meaning": "Type 1 ID $06 dispatch word."
+    },
+    {
+      "at": "80F6FA",
+      "width": 3,
+      "bank": "01",
+      "target": "01E93F",
+      "use": "80F6F9",
+      "meaning": "Type 1 ID $06 JSL operand including the target bank."
+    },
+    {
+      "at": "80D88F",
+      "width": 2,
+      "bank": "80",
+      "target": "80D8B0",
+      "use": "80D88C",
+      "meaning": "Visibility queue offset $00."
+    },
+    {
+      "at": "80D891",
+      "width": 2,
+      "bank": "80",
+      "target": "80D8C5",
+      "use": "80D88C",
+      "meaning": "Visibility queue offset $02."
+    },
+    {
+      "at": "80D893",
+      "width": 2,
+      "bank": "80",
+      "target": "80D8DA",
+      "use": "80D88C",
+      "meaning": "Visibility queue offset $04."
+    },
+    {
+      "at": "80D895",
+      "width": 2,
+      "bank": "80",
+      "target": "80D8EF",
+      "use": "80D88C",
+      "meaning": "Visibility queue offset $06."
+    },
+    {
+      "at": "80D897",
+      "width": 2,
+      "bank": "80",
+      "target": "80D904",
+      "use": "80D88C",
+      "meaning": "Visibility queue offset $08."
+    },
+    {
+      "at": "80D899",
+      "width": 2,
+      "bank": "80",
+      "target": "80D89B",
+      "use": "80D88C",
+      "meaning": "Visibility queue offset $0A."
+    },
+    {
+      "at": "80DA77",
+      "width": 2,
+      "bank": "80",
+      "target": "80DA97",
+      "use": "80DA72",
+      "meaning": "Program-bank word for the type 1 pool in the bank $80 mirror."
+    },
+    {
+      "at": "80DD52",
+      "width": 3,
+      "bank": "00",
+      "target": "00DA70",
+      "use": "80DD51",
+      "meaning": "Allocator JSL uses bank $00. Its code and word table alias the bank $80 addresses shown here."
+    },
+    {
+      "at": "80F65D",
+      "width": 2,
+      "bank": "80",
+      "target": "80F6F4",
+      "use": "80D01C",
+      "meaning": "Adjacent type 1 ID $05 dispatch word."
+    },
+    {
+      "at": "80F6F5",
+      "width": 3,
+      "bank": "01",
+      "target": "01E812",
+      "use": "80F6F4",
+      "meaning": "Adjacent type 1 ID $05 JSL operand including the target bank."
+    },
+    {
+      "at": "80F661",
+      "width": 2,
+      "bank": "80",
+      "target": "80F6FE",
+      "use": "80D01C",
+      "meaning": "Adjacent type 1 ID $07 dispatch word."
+    },
+    {
+      "at": "80F6FF",
+      "width": 3,
+      "bank": "01",
+      "target": "01E940",
+      "use": "80F6FE",
+      "meaning": "Adjacent type 1 ID $07 JSL operand including the target bank."
+    },
+    {
+      "at": "01E844",
+      "width": 2,
+      "bank": "01",
+      "target": "01E84A",
+      "use": "01E814",
+      "meaning": "Type 1 ID $05 lifecycle $00."
+    },
+    {
+      "at": "01E846",
+      "width": 2,
+      "bank": "01",
+      "target": "01E85E",
+      "use": "01E814",
+      "meaning": "Type 1 ID $05 lifecycle $02."
+    },
+    {
+      "at": "01E848",
+      "width": 2,
+      "bank": "01",
+      "target": "01E89A",
+      "use": "01E814",
+      "meaning": "Type 1 ID $05 lifecycle $04."
+    },
+    {
+      "at": "01E8D8",
+      "width": 3,
+      "bank": "00",
+      "target": "00DAE5",
+      "use": "01E8D7",
+      "meaning": "Full long operand for the other pool allocator."
+    },
+    {
+      "at": "01E907",
+      "width": 3,
+      "bank": "00",
+      "target": "00DAE5",
+      "use": "01E906",
+      "meaning": "Full long operand for the other pool allocator."
+    },
+    {
+      "at": "02AFC1",
+      "width": 3,
+      "bank": "00",
+      "target": "00DAB1",
+      "use": "02AFC0",
+      "meaning": "Full long operand for the effect pool allocator."
+    }
+  ]
+}

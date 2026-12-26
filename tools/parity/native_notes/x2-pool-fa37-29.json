@@ -1,0 +1,1560 @@
+{
+  "id": "x2-pool-fa37-29",
+  "game": "X2",
+  "title": "Aclanda body volleys and head shots in the $FA37 pool",
+  "summary": "The X2 USA $80:FA37 scheduler reaches $29:CA69 through local ID $29. This pool has no event family. Six allocation sites in the separate type 3 ID $5B controller produce narrow, wide or ballistic shots. Eight eligible $5B records occur in stages $02 (index 101), $07 (8, 101, 108, 120) and $09 (13, 22, 92). Only $09 index 13 has parameter $40. All eight have low nibble zero and enter the body path. The body creates role 2 separately. Body projectiles consult linked health only during charge. After launch the two widths differ both in movement count and the time at which contact begins. Absent earlier culling or another removal, final flight requests submission on visits 1 through 42, gates visits 43 through 58 by counter parity and releases on visit 59 after motion and contact. Head shots inherit initial velocity and apply gravity immediately without that countdown.",
+  "sources": [
+    "docs/aclanda-port.md",
+    "XSharp.Enemies.X2/Enemies/AclandaBody.cs",
+    "XSharp.Enemies.X2/Enemies/AclandaHead.cs",
+    "XSharp.Enemies.X2/Enemies/AclandaProjectile.cs",
+    "XSharp.Enemies.X2/Enemies/AclandaProjectileControl.cs",
+    "XSharp.Tests/AclandaProjectileTests.cs",
+    "XSharp.Tests/AclandaRomTests.cs",
+    "XSharp.Tests/Fixtures/X2/aclanda-projectiles-source.json",
+    "XSharp.Tests/Fixtures/X2/aclanda-head-protocol-source.json",
+    "XSharp.Tests/Fixtures/X2/aclanda-body-source.json"
+  ],
+  "blocks": [
+    {
+      "at": "80D15A",
+      "role": "Ordinary pass over eight $40-byte records.",
+      "m": 8,
+      "x": 8,
+      "notes": {
+        "80D15F": "D selects the current record. Each pass starts the record with byte registers.",
+        "80D166": "Nonzero activity enters the snapshot path.",
+        "80D16C": "A mode change rejoins the alternate loop before incrementing D.",
+        "80D174": "First excluded base is $1518."
+      },
+      "count": 16
+    },
+    {
+      "at": "80D17C",
+      "role": "Restricted pass.",
+      "m": 8,
+      "x": 8,
+      "notes": {
+        "80D188": "A positive active byte bypasses logic.",
+        "80D18A": "A negative one still runs the dispatcher without a position snapshot."
+      },
+      "count": 9
+    },
+    {
+      "at": "80D18F",
+      "role": "Restricted submission and common mode test.",
+      "m": 8,
+      "x": 8,
+      "notes": {
+        "80D193": "Only a previously marked record requests submission here.",
+        "80D19A": "Resume regular iteration if the mode cleared."
+      },
+      "count": 12
+    },
+    {
+      "at": "80D1AA",
+      "role": "Snapshot and dispatch by pool-local ID.",
+      "m": 8,
+      "x": 8,
+      "notes": {
+        "80D1AE": "Save previous integer X and Y to +$22 and +$24.",
+        "80D1B4": "Restricted entry arrives with M8. Both paths continue at M8/X8.",
+        "80D1B8": "Clear bit 7 of +$0E before running logic.",
+        "80D1BE": "$29 doubled selects byte offset $52 in the bank $80 word table."
+      },
+      "count": 12
+    },
+    {
+      "at": "80FB65",
+      "role": "Bridge from the scheduler's short call.",
+      "m": 8,
+      "x": 8,
+      "notes": {
+        "80FB65": "Long call into bank $29 with D still on this projectile.",
+        "80FB69": "Return to the scheduler after RTL."
+      },
+      "count": 2
+    },
+    {
+      "at": "29CA69",
+      "role": "Projectile kind is an even byte offset.",
+      "m": 8,
+      "x": 8,
+      "notes": {
+        "29CA69": "Read +$0B directly. No doubling or range check.",
+        "29CA6B": "Program bank $29 supplies all three word targets."
+      },
+      "count": 2
+    },
+    {
+      "at": "29CA74",
+      "role": "Narrow body shot states.",
+      "m": 8,
+      "x": 8,
+      "notes": {
+        "29CA76": "Four words at $CA7F."
+      },
+      "count": 2
+    },
+    {
+      "at": "29CA79",
+      "role": "Missing body health during narrow charge.",
+      "m": 8,
+      "x": 16,
+      "notes": {
+        "29CA79": "Restore X8 before tail release."
+      },
+      "count": 2
+    },
+    {
+      "at": "29CA87",
+      "role": "Initialize the narrow shot and fall into charge.",
+      "m": 8,
+      "x": 8,
+      "notes": {
+        "29CA89": "Advance to routine 2.",
+        "29CA95": "Merge cached flags with inherited top bits.",
+        "29CAB0": "With M16 the V bit reads bit 6 of +$11.",
+        "29CAB7": "Store signed 8.8 speed of minus or plus 4.5.",
+        "29CABE": "Install the $06:E181 collision record under the normal data bank.",
+        "29CACE": "Load 30 before the same update's decrement."
+      },
+      "count": 32
+    },
+    {
+      "at": "29CAD0",
+      "role": "Narrow charge, first displacement and parity.",
+      "m": 8,
+      "x": 8,
+      "notes": {
+        "29CAD2": "Load the body slot as a 16-bit absolute index.",
+        "29CAD9": "Only low seven health bits matter. No activity or ID test.",
+        "29CADD": "The first visit leaves 29.",
+        "29CAE7": "Zero selects sequence 3 and routine 4.",
+        "29CAEB": "Move once before advancing the sequence.",
+        "29CAF7": "Even values including zero skip submission."
+      },
+      "count": 18
+    },
+    {
+      "at": "29CAFD",
+      "role": "Even charge return.",
+      "m": 8,
+      "x": 8,
+      "notes": {
+        "29CAFD": "Return through the long bridge."
+      },
+      "count": 1
+    },
+    {
+      "at": "29CAFE",
+      "role": "Narrow launch marker.",
+      "m": 8,
+      "x": 8,
+      "notes": {
+        "29CAFE": "Test the sign before sequence advance.",
+        "29CB0E": "Issue control request $2E on the transition.",
+        "29CB12": "Move twice on the marker. Contact starts on the next routine.",
+        "29CB1C": "Prime 42 and 16.",
+        "29CB22": "Both outcomes advance and request submission."
+      },
+      "count": 16
+    },
+    {
+      "at": "29CB2A",
+      "role": "Narrow final flight.",
+      "m": 8,
+      "x": 8,
+      "notes": {
+        "29CB2A": "Integrate before contact, advance and bounds test.",
+        "29CB3A": "An outside result releases immediately.",
+        "29CB40": "A negative timer becomes zero before decrementing the flash count.",
+        "29CB44": "The sixteenth negative visit releases before submission.",
+        "29CB4E": "At zero only odd $09CC requests submission.",
+        "29CB54": "Zero wraps to $FF even on a skipped submission."
+      },
+      "count": 18
+    },
+    {
+      "at": "29CB57",
+      "role": "End narrow flight.",
+      "m": 8,
+      "x": 8,
+      "notes": {
+        "29CB57": "Tail release on bounds or timeout."
+      },
+      "count": 1
+    },
+    {
+      "at": "29CB5B",
+      "role": "Wide body shot states.",
+      "m": 8,
+      "x": 8,
+      "notes": {
+        "29CB5D": "Five words include a separate moving expansion state."
+      },
+      "count": 2
+    },
+    {
+      "at": "29CB60",
+      "role": "Missing body health during wide charge.",
+      "m": 8,
+      "x": 16,
+      "notes": {
+        "29CB60": "Restore X8 before tail release."
+      },
+      "count": 2
+    },
+    {
+      "at": "29CB70",
+      "role": "Initialize the wide shot.",
+      "m": 8,
+      "x": 8,
+      "notes": {
+        "29CB7E": "Merge cache flags after keeping bits 7 and 6.",
+        "29CBA0": "Signed horizontal speed has the same magnitude as narrow.",
+        "29CBA7": "The wider collision record is already assigned at setup.",
+        "29CBB1": "Select sequence 7 before falling into charge."
+      },
+      "count": 32
+    },
+    {
+      "at": "29CBB9",
+      "role": "Wide charge.",
+      "m": 8,
+      "x": 8,
+      "notes": {
+        "29CBC2": "Release immediately if the linked health test fails.",
+        "29CBC6": "Consume one of 30 updates, including setup.",
+        "29CBD0": "Select sequence 8 at zero. Move once on this visit.",
+        "29CBE0": "Suppress even submissions after advance."
+      },
+      "count": 18
+    },
+    {
+      "at": "29CBE6",
+      "role": "Even wide charge return.",
+      "m": 8,
+      "x": 8,
+      "notes": {
+        "29CBE6": "Return without requesting submission."
+      },
+      "count": 1
+    },
+    {
+      "at": "29CBE7",
+      "role": "First wide marker.",
+      "m": 8,
+      "x": 8,
+      "notes": {
+        "29CBE9": "Without the marker only advance and request submission.",
+        "29CBF1": "Enter routine 6 with sequence 9.",
+        "29CBFB": "Execute three individual displacements before advance."
+      },
+      "count": 13
+    },
+    {
+      "at": "29CC0F",
+      "role": "Moving wide expansion until a second marker.",
+      "m": 8,
+      "x": 8,
+      "notes": {
+        "29CC11": "Motion and contact run even before the next marker.",
+        "29CC19": "Sequence $0A accompanies the change to routine 8.",
+        "29CC23": "Prime timers but leave them unchanged during this visit.",
+        "29CC29": "Contact after motion. Release on the later bounds test."
+      },
+      "count": 16
+    },
+    {
+      "at": "29CC3B",
+      "role": "End wide expansion outside bounds.",
+      "m": 8,
+      "x": 8,
+      "notes": {
+        "29CC3B": "Release without entering timed flight again."
+      },
+      "count": 1
+    },
+    {
+      "at": "29CC3F",
+      "role": "Wide final flight.",
+      "m": 8,
+      "x": 8,
+      "notes": {
+        "29CC43": "Motion precedes contact on every visit.",
+        "29CC4F": "Cull before touching either counter.",
+        "29CC57": "Only a negative timer spends a flash unit.",
+        "29CC63": "Suppress even global ticks when the timer reads zero.",
+        "29CC69": "Wrap zero to $FF to repeat the negative test."
+      },
+      "count": 18
+    },
+    {
+      "at": "29CC6C",
+      "role": "End wide flight.",
+      "m": 8,
+      "x": 8,
+      "notes": {
+        "29CC6C": "Both expiration and culling release here."
+      },
+      "count": 1
+    },
+    {
+      "at": "29CC70",
+      "role": "Head projectile states.",
+      "m": 8,
+      "x": 8,
+      "notes": {
+        "29CC72": "Only offsets 0 and 2 have evidenced table entries."
+      },
+      "count": 2
+    },
+    {
+      "at": "29CC7F",
+      "role": "Initialize a head shot using inherited velocities.",
+      "m": 8,
+      "x": 8,
+      "notes": {
+        "29CC81": "Proceed directly to routine 2.",
+        "29CC9D": "Use values 2, 2 and 3 for the contact fields.",
+        "29CCAA": "Select the smallest of the three collision records.",
+        "29CCB0": "Set gravity to $40, one quarter in 8.8 units.",
+        "29CCB8": "Sequence $10 precedes immediate motion."
+      },
+      "count": 27
+    },
+    {
+      "at": "29CCBC",
+      "role": "Ballistic motion, contact and clipping.",
+      "m": 8,
+      "x": 8,
+      "notes": {
+        "29CCBC": "Subtract gravity from upward velocity before integrating.",
+        "29CCC0": "No body health or timer test precedes contact.",
+        "29CCCC": "Bounds failure goes to release."
+      },
+      "count": 6
+    },
+    {
+      "at": "29CCD2",
+      "role": "Head shot release.",
+      "m": 8,
+      "x": 8,
+      "notes": {
+        "29CCD2": "Clear the active record via a long tail call."
+      },
+      "count": 1
+    },
+    {
+      "at": "80D221",
+      "role": "Separate actor dispatcher.",
+      "m": 8,
+      "x": 8,
+      "notes": {
+        "80D225": "Type 3 ID $5B doubles to offset $B6 in $FB8E."
+      },
+      "count": 4
+    },
+    {
+      "at": "80FE21",
+      "role": "Actor bridge.",
+      "m": 8,
+      "x": 8,
+      "notes": {
+        "80FE21": "Enter the paired body and head controller in bank $29."
+      },
+      "count": 2
+    },
+    {
+      "at": "29AE7B",
+      "role": "Parent role selector.",
+      "m": 8,
+      "x": 8,
+      "notes": {
+        "29AE7D": "Keep the parameter low nibble as a byte offset.",
+        "29AE80": "0 selects body. The separately allocated head uses 2."
+      },
+      "count": 5
+    },
+    {
+      "at": "29AE88",
+      "role": "Body routine switch.",
+      "m": 8,
+      "x": 8,
+      "notes": {
+        "29AE8A": "Table begins after this jump."
+      },
+      "count": 2
+    },
+    {
+      "at": "29AE93",
+      "role": "Body setup requests a separate actor.",
+      "m": 8,
+      "x": 8,
+      "notes": {
+        "29AE93": "Shared setup selects routine 2.",
+        "29AE9D": "Merge the high parameter nibble into flags.",
+        "29AEA5": "Write body health $30.",
+        "29AEB5": "Clear the head-related status byte.",
+        "29AECC": "Actor allocator returns M8/X16 on both exits."
+      },
+      "count": 27
+    },
+    {
+      "at": "29AED0",
+      "role": "Publish a linked head when allocation succeeds.",
+      "m": 8,
+      "x": 16,
+      "notes": {
+        "29AED0": "Failure skips all head writes and continues body logic.",
+        "29AED7": "Head remains actor ID $5B.",
+        "29AEDC": "Low nibble 2 dispatches the head.",
+        "29AEF1": "Save D in head +$35."
+      },
+      "count": 16
+    },
+    {
+      "at": "29AEF6",
+      "role": "Recurring body attack selection.",
+      "m": 8,
+      "x": 8,
+      "notes": {
+        "29AEFA": "Recurring entry uses X8. Setup falls through with X16 and +$03 cleared, so the initial high byte is zero.",
+        "29AEFC": "Index the body action table with +$02."
+      },
+      "count": 4
+    },
+    {
+      "at": "29AF31",
+      "role": "Cooldown and head status override.",
+      "m": 8,
+      "x": 8,
+      "notes": {
+        "29AF39": "Reload 30 before testing whether the player is on the facing side.",
+        "29AF3D": "Clear carry leaves this cooldown in place.",
+        "29AF41": "Zero allows the indexed choice. Nonzero forces action 4."
+      },
+      "count": 10
+    },
+    {
+      "at": "29AF47",
+      "role": "Choose a body pair or a head command.",
+      "m": 8,
+      "x": 8,
+      "notes": {
+        "29AF58": "Compare the magnitude of horizontal separation against 150.",
+        "29AF61": "Near uses the second 16-byte row.",
+        "29AF68": "Mask the generator result to a nibble.",
+        "29AF6F": "With DBR $06, the first row has 3, 3, 10 selectors for actions 2, 4, 6. Near has 4, 5, 7.",
+        "29AF72": "Publish action and clear its substate."
+      },
+      "count": 22
+    },
+    {
+      "at": "29AF77",
+      "role": "Narrow pair substate.",
+      "m": 8,
+      "x": 8,
+      "notes": {
+        "29AF79": "Dispatch by even +$03."
+      },
+      "count": 2
+    },
+    {
+      "at": "29AF82",
+      "role": "First narrow attempt.",
+      "m": 8,
+      "x": 8,
+      "notes": {
+        "29AF8E": "A missing marker bypasses allocation.",
+        "29AF9C": "Set the 60-update delay before requesting the first slot.",
+        "29AF9E": "Both returns leave X16."
+      },
+      "count": 13
+    },
+    {
+      "at": "29AFA2",
+      "role": "Publish first narrow shot or skip its writes.",
+      "m": 8,
+      "x": 16,
+      "notes": {
+        "29AFA2": "A full pool still leaves the delay running.",
+        "29AFAC": "Subtype zero.",
+        "29AFC4": "X offset is -22 with facing bit clear, +22 when set.",
+        "29AFCD": "Y offset -12.",
+        "29AFD1": "Body direct page becomes the link.",
+        "29AFD6": "The marker bypass can also arrive with X8. The shared advance preserves P."
+      },
+      "count": 25
+    },
+    {
+      "at": "29AFDB",
+      "role": "Second narrow attempt.",
+      "m": 8,
+      "x": 8,
+      "notes": {
+        "29AFDD": "Nonzero timer advances the sequence and returns.",
+        "29AFDF": "Leave the attack before trying to allocate.",
+        "29AFED": "The cooldown is already 30."
+      },
+      "count": 9
+    },
+    {
+      "at": "29AFF1",
+      "role": "Publish second narrow shot.",
+      "m": 8,
+      "x": 16,
+      "notes": {
+        "29AFF1": "Failure returns through the common advance.",
+        "29AFFB": "Same subtype zero.",
+        "29B013": "X offset is now -10 or +10.",
+        "29B020": "Save D again after the same Y offset.",
+        "29B025": "The timer bypass can arrive with X8."
+      },
+      "count": 25
+    },
+    {
+      "at": "29B02A",
+      "role": "Wide pair substate.",
+      "m": 8,
+      "x": 8,
+      "notes": {
+        "29B02C": "Five words indexed by +$03."
+      },
+      "count": 2
+    },
+    {
+      "at": "29B039",
+      "role": "Prepare wide attack.",
+      "m": 8,
+      "x": 8,
+      "notes": {
+        "29B045": "Wait for a marker before selecting sequence 5 and substate 4."
+      },
+      "count": 12
+    },
+    {
+      "at": "29B056",
+      "role": "First wide attempt.",
+      "m": 8,
+      "x": 8,
+      "notes": {
+        "29B058": "Wait for another marker.",
+        "29B066": "Set 60 before the allocation request."
+      },
+      "count": 9
+    },
+    {
+      "at": "29B06C",
+      "role": "Publish first wide shot.",
+      "m": 8,
+      "x": 16,
+      "notes": {
+        "29B06C": "Failure still advances the pair.",
+        "29B078": "Subtype 2.",
+        "29B090": "Use -22 or +22 as in the narrow pair.",
+        "29B09D": "Save D after placing Y at -12.",
+        "29B0A2": "The marker bypass can arrive with X8."
+      },
+      "count": 26
+    },
+    {
+      "at": "29B0A7",
+      "role": "Second wide attempt.",
+      "m": 8,
+      "x": 8,
+      "notes": {
+        "29B0A9": "Wait out the delay.",
+        "29B0B1": "Set recovery to 30 before allocation."
+      },
+      "count": 7
+    },
+    {
+      "at": "29B0B7",
+      "role": "Publish second wide shot.",
+      "m": 8,
+      "x": 16,
+      "notes": {
+        "29B0B7": "Failure consumes this request.",
+        "29B0C3": "Subtype 2.",
+        "29B0DB": "Use -10 or +10.",
+        "29B0E8": "Store the body link.",
+        "29B0ED": "The timer bypass can arrive with X8."
+      },
+      "count": 26
+    },
+    {
+      "at": "29B0F2",
+      "role": "Wide recovery.",
+      "m": 8,
+      "x": 8,
+      "notes": {
+        "29B0F6": "When the timer expires, clear attack and substate and reload 30."
+      },
+      "count": 8
+    },
+    {
+      "at": "29B103",
+      "role": "Body's head command.",
+      "m": 8,
+      "x": 8,
+      "notes": {
+        "29B105": "Leave action 6 pending while +$35 is zero."
+      },
+      "count": 7
+    },
+    {
+      "at": "29B151",
+      "role": "Head routine selector.",
+      "m": 8,
+      "x": 8,
+      "notes": {
+        "29B153": "Separate table for role 2."
+      },
+      "count": 2
+    },
+    {
+      "at": "29B18F",
+      "role": "Head action dispatch.",
+      "m": 8,
+      "x": 8,
+      "notes": {
+        "29B195": "Call the action before the later linked-body checks."
+      },
+      "count": 4
+    },
+    {
+      "at": "29B1DD",
+      "role": "Latch a head command.",
+      "m": 8,
+      "x": 8,
+      "notes": {
+        "29B1E1": "Read body +$02 using the head's saved +$35 link.",
+        "29B1E6": "Only action 6 starts the head attack."
+      },
+      "count": 11
+    },
+    {
+      "at": "29B1F5",
+      "role": "Head attack substate.",
+      "m": 8,
+      "x": 8,
+      "notes": {
+        "29B1F7": "Byte offset in +$03 selects one of five evidenced words."
+      },
+      "count": 2
+    },
+    {
+      "at": "29B204",
+      "role": "Choose at a head sequence marker.",
+      "m": 8,
+      "x": 8,
+      "notes": {
+        "29B210": "Skip the range decision while the sign flag is clear.",
+        "29B224": "Use magnitude of the horizontal difference only.",
+        "29B229": "BPL after CMP selects the aimed branch at exactly 64 pixels and above in the normal coordinate range.",
+        "29B231": "Close uses substate 4 and sequence $0E."
+      },
+      "count": 23
+    },
+    {
+      "at": "29B237",
+      "role": "Aimed selection and common advance.",
+      "m": 8,
+      "x": 8,
+      "notes": {
+        "29B239": "Far uses substate 6.",
+        "29B241": "Advance even without a marker."
+      },
+      "count": 6
+    },
+    {
+      "at": "29B246",
+      "role": "Head close fire.",
+      "m": 8,
+      "x": 8,
+      "notes": {
+        "29B248": "Wait for the marker before requesting a projectile."
+      },
+      "count": 3
+    },
+    {
+      "at": "29B24E",
+      "role": "Publish a close ballistic shot.",
+      "m": 8,
+      "x": 16,
+      "notes": {
+        "29B24E": "A full pool still selects recovery.",
+        "29B25A": "Subtype 4 does not receive a body link.",
+        "29B274": "Facing clear gives X speed -4 and origin X+7. Set gives +4 and X-7.",
+        "29B277": "Initial upward speed is zero.",
+        "29B287": "Spawn at head Y-44.",
+        "29B28C": "Both allocator outcomes restore X8 before recovery."
+      },
+      "count": 33
+    },
+    {
+      "at": "29B29D",
+      "role": "Head aimed fire.",
+      "m": 8,
+      "x": 8,
+      "notes": {
+        "29B29F": "Wait for the marker before allocating."
+      },
+      "count": 3
+    },
+    {
+      "at": "29B2A5",
+      "role": "Publish an aimed ballistic shot.",
+      "m": 8,
+      "x": 16,
+      "notes": {
+        "29B2A5": "Failure skips velocity calculation and the control request.",
+        "29B2B1": "Same ballistic subtype.",
+        "29B2BE": "Pass player X and Y in scratch $0000 and $0002.",
+        "29B2D8": "Source X equals head X+10 if facing clear or X-10 if set.",
+        "29B2E4": "Source Y is head Y-51.",
+        "29B2EA": "Supply magnitude $0580.",
+        "29B2EE": "PHX and PLX protect the slot. The helper restores D and P for M16/X16 output reads.",
+        "29B2FC": "Copy the returned velocity pair to +$1A and +$1C.",
+        "29B307": "Both outcomes restore X8 and select recovery."
+      },
+      "count": 46
+    },
+    {
+      "at": "00DAE5",
+      "role": "Actor allocator.",
+      "m": 8,
+      "x": 8,
+      "notes": {
+        "00DAEA": "Scan word headers at $40 stride.",
+        "00DAED": "Free actor and free projectile share the same success return.",
+        "00DAFC": "Failure returns A=1, Z clear, M8/X16."
+      },
+      "count": 13
+    },
+    {
+      "at": "00DAFF",
+      "role": "Both allocators return a free index.",
+      "m": 16,
+      "x": 16,
+      "notes": {
+        "00DAFF": "Set M and Z. X remains 16 bits and points at the free header."
+      },
+      "count": 2
+    },
+    {
+      "at": "00DB1C",
+      "role": "Projectile allocator.",
+      "m": 8,
+      "x": 8,
+      "notes": {
+        "00DB21": "Test the whole +$00 word, including +$01.",
+        "00DB24": "Branch on zero to the common success return.",
+        "00DB2C": "Stop after eight $40-byte slots.",
+        "00DB33": "Failure returns A=1 with Z clear, M8/X16."
+      },
+      "count": 13
+    },
+    {
+      "at": "00DB67",
+      "role": "Projectile release.",
+      "m": 8,
+      "x": 8,
+      "notes": {
+        "00DB69": "Clear four words at offsets 0, 2, $0E and $2C. Remaining fields can persist.",
+        "00DB71": "Restore M8 for long return."
+      },
+      "count": 7
+    }
+  ],
+  "fields": [
+    {
+      "offset": "+$00",
+      "size": 1,
+      "meaning": "Activity byte. The allocator tests it together with the routine as a word. Producers increment it only on success.",
+      "refs": [
+        "80D162",
+        "00DB21",
+        "29AFA4",
+        "29B06E",
+        "29B250",
+        "29B2A7",
+        "00DB69"
+      ],
+      "base": "Projectile direct page"
+    },
+    {
+      "offset": "+$01",
+      "size": 1,
+      "meaning": "Even routine offset. Subtypes 0, 2 and 4 have four, five and two state words respectively.",
+      "refs": [
+        "29CA74",
+        "29CB5B",
+        "29CC70",
+        "29CA89",
+        "29CB72",
+        "29CC81"
+      ],
+      "base": "Projectile direct page"
+    },
+    {
+      "offset": "+$04",
+      "size": 6,
+      "meaning": "X then Y, each a fraction followed by the integer word. Producers initialize the integer portions. Regular dispatch snapshots the words.",
+      "refs": [
+        "29AFC4",
+        "29AFCD",
+        "29B27E",
+        "29B287",
+        "80D1AC",
+        "80D1B0"
+      ],
+      "base": "Projectile direct page"
+    },
+    {
+      "offset": "+$0A",
+      "size": 1,
+      "meaning": "Pool-local ID $29. All six producers publish this same byte.",
+      "refs": [
+        "29AFA9",
+        "29AFF8",
+        "29B073",
+        "29B0BE",
+        "29B255",
+        "29B2AC",
+        "80D1BA"
+      ],
+      "base": "Projectile direct page"
+    },
+    {
+      "offset": "+$0B",
+      "size": 1,
+      "meaning": "Kind is an unscaled byte offset. Body writes 0 or 2. Both head branches write 4.",
+      "refs": [
+        "29AFAC",
+        "29AFFB",
+        "29B078",
+        "29B0C3",
+        "29B25A",
+        "29B2B1",
+        "29CA69"
+      ],
+      "base": "Projectile direct page"
+    },
+    {
+      "offset": "+$0E",
+      "size": 1,
+      "meaning": "Previous submission flag in bit 7. Cleared before dispatch and used by the restricted pass.",
+      "refs": [
+        "80D18F",
+        "80D1B8"
+      ],
+      "base": "Projectile direct page"
+    },
+    {
+      "offset": "+$0F",
+      "size": 1,
+      "meaning": "Sequence marker tested by sign before the current advance. The wide shot needs two distinct transition tests.",
+      "refs": [
+        "29CAFE",
+        "29CBE7",
+        "29CC0F"
+      ],
+      "base": "Projectile direct page"
+    },
+    {
+      "offset": "+$10",
+      "size": 2,
+      "meaning": "Low byte $3B. The merged flags in the high byte supply bit 14 to BIT when M16, selecting the horizontal velocity sign.",
+      "refs": [
+        "29CA99",
+        "29CA9D",
+        "29CAB0",
+        "29CB99",
+        "29CC91"
+      ],
+      "base": "Projectile direct page"
+    },
+    {
+      "offset": "+$1A",
+      "size": 4,
+      "meaning": "Two signed 8.8 velocities. Horizontal is added to X, positive vertical is subtracted from Y. The head supplies both before dispatch.",
+      "refs": [
+        "29CAB7",
+        "29CAB9",
+        "29B274",
+        "29B277",
+        "29B2F6",
+        "29B2FC",
+        "29CCBC"
+      ],
+      "base": "Projectile direct page"
+    },
+    {
+      "offset": "+$1E",
+      "size": 1,
+      "meaning": "Gravity magnitude $40 subtracted from upward speed per ballistic integration.",
+      "refs": [
+        "29CCB0",
+        "29CCBC"
+      ],
+      "base": "Projectile direct page"
+    },
+    {
+      "offset": "+$20",
+      "size": 2,
+      "meaning": "Collision descriptor offsets $E181, $E185 and $E189 in normal DBR $06, established at $00:8038. Four-byte records have zero center offsets and extent pairs (3,1), (16,16), (1,1).",
+      "refs": [
+        "29CABE",
+        "29CBA7",
+        "29CCAA"
+      ],
+      "base": "Projectile direct page"
+    },
+    {
+      "offset": "+$22",
+      "size": 4,
+      "meaning": "Prior integer X and Y written before normal logic only.",
+      "refs": [
+        "80D1AE",
+        "80D1B2"
+      ],
+      "base": "Projectile direct page"
+    },
+    {
+      "offset": "+$26",
+      "size": 3,
+      "meaning": "Contact values at +$26, +$27, +$28 are 3,3,0 for body shots and 2,2,3 for head shots.",
+      "refs": [
+        "29CAA5",
+        "29CAA7",
+        "29CAA9",
+        "29CB8E",
+        "29CB90",
+        "29CB92",
+        "29CC9D",
+        "29CC9F",
+        "29CCA3"
+      ],
+      "base": "Projectile direct page"
+    },
+    {
+      "offset": "+$37",
+      "size": 1,
+      "meaning": "Body countdown. Charge predecrements 30. Final flight postdecrements 42 through zero. The zero visit is already parity gated before underflow.",
+      "refs": [
+        "29CACE",
+        "29CADD",
+        "29CB1C",
+        "29CB3C",
+        "29CB54",
+        "29CC1F",
+        "29CC51",
+        "29CC69"
+      ],
+      "base": "Projectile direct page"
+    },
+    {
+      "offset": "+$38",
+      "size": 2,
+      "meaning": "Raw body direct-page address. In charge, read linked +$27 masked by $7F with no generation check. Ballistic shots ignore the link.",
+      "refs": [
+        "29AFD1",
+        "29B020",
+        "29B09D",
+        "29B0E8",
+        "29CAD2",
+        "29CAD4",
+        "29CBBB",
+        "29CBBD"
+      ],
+      "base": "Projectile direct page"
+    },
+    {
+      "offset": "+$3A",
+      "size": 1,
+      "meaning": "Sixteen negative-timer visits remain when primed. Zero after decrement releases immediately.",
+      "refs": [
+        "29CB20",
+        "29CB42",
+        "29CC23",
+        "29CC57"
+      ],
+      "base": "Projectile direct page"
+    },
+    {
+      "offset": "+$02",
+      "size": 2,
+      "meaning": "Action then substate, each an even byte offset. The head reads action 6 from the body through its saved link.",
+      "refs": [
+        "29AEFA",
+        "29AF72",
+        "29AF77",
+        "29B02A",
+        "29B1E1",
+        "29B1F5"
+      ],
+      "base": "Actor direct page"
+    },
+    {
+      "offset": "+$33",
+      "size": 1,
+      "meaning": "Body cooldown, pair spacing and recovery. Allocation failure does not undo its new value.",
+      "refs": [
+        "29AF37",
+        "29AF9C",
+        "29AFDB",
+        "29AFEB",
+        "29B066",
+        "29B0A7",
+        "29B0B1",
+        "29B0F2"
+      ],
+      "base": "Body direct page"
+    },
+    {
+      "offset": "+$35",
+      "size": 1,
+      "meaning": "Body status used in the action override and command wait. Distinct from the head's word at the same offset.",
+      "refs": [
+        "29AEB5",
+        "29AF3F",
+        "29B103"
+      ],
+      "base": "Body direct page"
+    },
+    {
+      "offset": "+$35",
+      "size": 2,
+      "meaning": "Direct-page address of the spawning body, written by the body into the head actor.",
+      "refs": [
+        "29AEF1",
+        "29B1DF"
+      ],
+      "base": "Head direct page"
+    },
+    {
+      "offset": "$09CC",
+      "size": 1,
+      "meaning": "Global low counter bit controls submission during the late flashes only.",
+      "refs": [
+        "29CB4A",
+        "29CC5F"
+      ],
+      "base": "Low WRAM"
+    }
+  ],
+  "pointers": [
+    {
+      "at": "80FA89",
+      "width": 2,
+      "bank": "80",
+      "target": "80FB65",
+      "use": "80D1BE",
+      "meaning": "$FA37 + 2 * $29 in program bank $80."
+    },
+    {
+      "at": "80FB66",
+      "width": 3,
+      "bank": "29",
+      "target": "29CA69",
+      "use": "80FB65",
+      "meaning": "Long target of the projectile bridge."
+    },
+    {
+      "at": "29CA6E",
+      "width": 2,
+      "bank": "29",
+      "target": "29CA74",
+      "use": "29CA6B",
+      "meaning": "Offset 0. Narrow body."
+    },
+    {
+      "at": "29CA70",
+      "width": 2,
+      "bank": "29",
+      "target": "29CB5B",
+      "use": "29CA6B",
+      "meaning": "Offset 2. Wide body."
+    },
+    {
+      "at": "29CA72",
+      "width": 2,
+      "bank": "29",
+      "target": "29CC70",
+      "use": "29CA6B",
+      "meaning": "Offset 4. Head."
+    },
+    {
+      "at": "29CA7F",
+      "width": 2,
+      "bank": "29",
+      "target": "29CA87",
+      "use": "29CA76",
+      "meaning": "Offset 0. Initialize narrow."
+    },
+    {
+      "at": "29CA81",
+      "width": 2,
+      "bank": "29",
+      "target": "29CAD0",
+      "use": "29CA76",
+      "meaning": "Offset 2. Charge."
+    },
+    {
+      "at": "29CA83",
+      "width": 2,
+      "bank": "29",
+      "target": "29CAFE",
+      "use": "29CA76",
+      "meaning": "Offset 4. Wait for launch."
+    },
+    {
+      "at": "29CA85",
+      "width": 2,
+      "bank": "29",
+      "target": "29CB2A",
+      "use": "29CA76",
+      "meaning": "Offset 6. Timed flight."
+    },
+    {
+      "at": "29CB66",
+      "width": 2,
+      "bank": "29",
+      "target": "29CB70",
+      "use": "29CB5D",
+      "meaning": "Offset 0. Initialize wide."
+    },
+    {
+      "at": "29CB68",
+      "width": 2,
+      "bank": "29",
+      "target": "29CBB9",
+      "use": "29CB5D",
+      "meaning": "Offset 2. Charge."
+    },
+    {
+      "at": "29CB6A",
+      "width": 2,
+      "bank": "29",
+      "target": "29CBE7",
+      "use": "29CB5D",
+      "meaning": "Offset 4. Wait for launch."
+    },
+    {
+      "at": "29CB6C",
+      "width": 2,
+      "bank": "29",
+      "target": "29CC0F",
+      "use": "29CB5D",
+      "meaning": "Offset 6. Moving expansion."
+    },
+    {
+      "at": "29CB6E",
+      "width": 2,
+      "bank": "29",
+      "target": "29CC3F",
+      "use": "29CB5D",
+      "meaning": "Offset 8. Timed flight."
+    },
+    {
+      "at": "29CC7B",
+      "width": 2,
+      "bank": "29",
+      "target": "29CC7F",
+      "use": "29CC72",
+      "meaning": "Offset 0. Initialize ballistic."
+    },
+    {
+      "at": "29CC7D",
+      "width": 2,
+      "bank": "29",
+      "target": "29CCBC",
+      "use": "29CC72",
+      "meaning": "Offset 2. Integrate."
+    },
+    {
+      "at": "80FC44",
+      "width": 2,
+      "bank": "80",
+      "target": "80FE21",
+      "use": "80D225",
+      "meaning": "Actor table $FB8E + 2 * $5B."
+    },
+    {
+      "at": "80FE22",
+      "width": 3,
+      "bank": "29",
+      "target": "29AE7B",
+      "use": "80FE21",
+      "meaning": "Actor bridge target, independent of projectile ID."
+    },
+    {
+      "at": "29AE84",
+      "width": 2,
+      "bank": "29",
+      "target": "29AE88",
+      "use": "29AE80",
+      "meaning": "Offset 0. Body."
+    },
+    {
+      "at": "29AE86",
+      "width": 2,
+      "bank": "29",
+      "target": "29B151",
+      "use": "29AE80",
+      "meaning": "Offset 2. Head."
+    },
+    {
+      "at": "29AE8D",
+      "width": 2,
+      "bank": "29",
+      "target": "29AE93",
+      "use": "29AE8A",
+      "meaning": "Offset 0. Body setup."
+    },
+    {
+      "at": "29AE8F",
+      "width": 2,
+      "bank": "29",
+      "target": "29AEF6",
+      "use": "29AE8A",
+      "meaning": "Offset 2. Body active."
+    },
+    {
+      "at": "29AE91",
+      "width": 2,
+      "bank": "29",
+      "target": "29B110",
+      "use": "29AE8A",
+      "meaning": "Offset 4. Body exit path."
+    },
+    {
+      "at": "29AF29",
+      "width": 2,
+      "bank": "29",
+      "target": "29AF31",
+      "use": "29AEFC",
+      "meaning": "Offset 0. Cooldown and choose."
+    },
+    {
+      "at": "29AF2B",
+      "width": 2,
+      "bank": "29",
+      "target": "29AF77",
+      "use": "29AEFC",
+      "meaning": "Offset 2. Narrow pair."
+    },
+    {
+      "at": "29AF2D",
+      "width": 2,
+      "bank": "29",
+      "target": "29B02A",
+      "use": "29AEFC",
+      "meaning": "Offset 4. Wide pair."
+    },
+    {
+      "at": "29AF2F",
+      "width": 2,
+      "bank": "29",
+      "target": "29B103",
+      "use": "29AEFC",
+      "meaning": "Offset 6. Signal the head."
+    },
+    {
+      "at": "29AF7C",
+      "width": 2,
+      "bank": "29",
+      "target": "29AF82",
+      "use": "29AF79",
+      "meaning": "Offset 0. Prepare."
+    },
+    {
+      "at": "29AF7E",
+      "width": 2,
+      "bank": "29",
+      "target": "29AF8C",
+      "use": "29AF79",
+      "meaning": "Offset 2. First marker."
+    },
+    {
+      "at": "29AF80",
+      "width": 2,
+      "bank": "29",
+      "target": "29AFDB",
+      "use": "29AF79",
+      "meaning": "Offset 4. Delayed second attempt."
+    },
+    {
+      "at": "29B02F",
+      "width": 2,
+      "bank": "29",
+      "target": "29B039",
+      "use": "29B02C",
+      "meaning": "Offset 0. Setup."
+    },
+    {
+      "at": "29B031",
+      "width": 2,
+      "bank": "29",
+      "target": "29B043",
+      "use": "29B02C",
+      "meaning": "Offset 2. Preparation marker."
+    },
+    {
+      "at": "29B033",
+      "width": 2,
+      "bank": "29",
+      "target": "29B056",
+      "use": "29B02C",
+      "meaning": "Offset 4. First attempt."
+    },
+    {
+      "at": "29B035",
+      "width": 2,
+      "bank": "29",
+      "target": "29B0A7",
+      "use": "29B02C",
+      "meaning": "Offset 6. Second attempt."
+    },
+    {
+      "at": "29B037",
+      "width": 2,
+      "bank": "29",
+      "target": "29B0F2",
+      "use": "29B02C",
+      "meaning": "Offset 8. Recovery."
+    },
+    {
+      "at": "29B156",
+      "width": 2,
+      "bank": "29",
+      "target": "29B15C",
+      "use": "29B153",
+      "meaning": "Offset 0. Head setup."
+    },
+    {
+      "at": "29B158",
+      "width": 2,
+      "bank": "29",
+      "target": "29B18F",
+      "use": "29B153",
+      "meaning": "Offset 2. Head active."
+    },
+    {
+      "at": "29B15A",
+      "width": 2,
+      "bank": "29",
+      "target": "29B32E",
+      "use": "29B153",
+      "meaning": "Offset 4. Head exit path."
+    },
+    {
+      "at": "29B1D9",
+      "width": 2,
+      "bank": "29",
+      "target": "29B1DD",
+      "use": "29B195",
+      "meaning": "Offset 0. Read linked command."
+    },
+    {
+      "at": "29B1DB",
+      "width": 2,
+      "bank": "29",
+      "target": "29B1F5",
+      "use": "29B195",
+      "meaning": "Offset 2. Attack."
+    },
+    {
+      "at": "29B1FA",
+      "width": 2,
+      "bank": "29",
+      "target": "29B204",
+      "use": "29B1F7",
+      "meaning": "Offset 0. Prepare."
+    },
+    {
+      "at": "29B1FC",
+      "width": 2,
+      "bank": "29",
+      "target": "29B20E",
+      "use": "29B1F7",
+      "meaning": "Offset 2. Range choice."
+    },
+    {
+      "at": "29B1FE",
+      "width": 2,
+      "bank": "29",
+      "target": "29B246",
+      "use": "29B1F7",
+      "meaning": "Offset 4. Close shot."
+    },
+    {
+      "at": "29B200",
+      "width": 2,
+      "bank": "29",
+      "target": "29B29D",
+      "use": "29B1F7",
+      "meaning": "Offset 6. Aimed shot."
+    },
+    {
+      "at": "29B202",
+      "width": 2,
+      "bank": "29",
+      "target": "29B318",
+      "use": "29B1F7",
+      "meaning": "Offset 8. Recovery."
+    },
+    {
+      "at": "29AF9F",
+      "width": 3,
+      "bank": "00",
+      "target": "00DB1C",
+      "use": "29AF9E",
+      "meaning": "Request one $FA37 pool record."
+    },
+    {
+      "at": "29AFEE",
+      "width": 3,
+      "bank": "00",
+      "target": "00DB1C",
+      "use": "29AFED",
+      "meaning": "Request one $FA37 pool record."
+    },
+    {
+      "at": "29B069",
+      "width": 3,
+      "bank": "00",
+      "target": "00DB1C",
+      "use": "29B068",
+      "meaning": "Request one $FA37 pool record."
+    },
+    {
+      "at": "29B0B4",
+      "width": 3,
+      "bank": "00",
+      "target": "00DB1C",
+      "use": "29B0B3",
+      "meaning": "Request one $FA37 pool record."
+    },
+    {
+      "at": "29B24B",
+      "width": 3,
+      "bank": "00",
+      "target": "00DB1C",
+      "use": "29B24A",
+      "meaning": "Request one $FA37 pool record."
+    },
+    {
+      "at": "29B2A2",
+      "width": 3,
+      "bank": "00",
+      "target": "00DB1C",
+      "use": "29B2A1",
+      "meaning": "Request one $FA37 pool record."
+    },
+    {
+      "at": "29AECD",
+      "width": 3,
+      "bank": "00",
+      "target": "00DAE5",
+      "use": "29AECC",
+      "meaning": "Request a separate actor for the head."
+    },
+    {
+      "at": "29B2EF",
+      "width": 3,
+      "bank": "04",
+      "target": "0481C1",
+      "use": "29B2EE",
+      "meaning": "Aim from source toward player using scratch words."
+    },
+    {
+      "at": "29CAC9",
+      "width": 3,
+      "bank": "08",
+      "target": "08C690",
+      "use": "29CAC8",
+      "meaning": "Start the selected sequence."
+    },
+    {
+      "at": "29CAF0",
+      "width": 3,
+      "bank": "08",
+      "target": "08C673",
+      "use": "29CAEF",
+      "meaning": "Advance before the visibility decision."
+    },
+    {
+      "at": "29CAEC",
+      "width": 3,
+      "bank": "00",
+      "target": "00D9AF",
+      "use": "29CAEB",
+      "meaning": "Integrate both velocities."
+    },
+    {
+      "at": "29CB2F",
+      "width": 3,
+      "bank": "08",
+      "target": "08D752",
+      "use": "29CB2E",
+      "meaning": "Test contact after movement."
+    },
+    {
+      "at": "29CB37",
+      "width": 3,
+      "bank": "00",
+      "target": "00D813",
+      "use": "29CB36",
+      "meaning": "Carry set requests removal."
+    },
+    {
+      "at": "29CB51",
+      "width": 3,
+      "bank": "00",
+      "target": "00D859",
+      "use": "29CB50",
+      "meaning": "Request submission within the narrower visibility window."
+    },
+    {
+      "at": "29CB58",
+      "width": 3,
+      "bank": "00",
+      "target": "00DB67",
+      "use": "29CB57",
+      "meaning": "Tail release returns through the projectile bridge."
+    },
+    {
+      "at": "29CCBD",
+      "width": 3,
+      "bank": "00",
+      "target": "00D98D",
+      "use": "29CCBC",
+      "meaning": "Apply gravity before motion."
+    },
+    {
+      "at": "29AF3A",
+      "width": 3,
+      "bank": "08",
+      "target": "08F625",
+      "use": "29AF39",
+      "meaning": "Facing-side test returns the decision in carry."
+    },
+    {
+      "at": "29AF65",
+      "width": 3,
+      "bank": "08",
+      "target": "08CB42",
+      "use": "29AF64",
+      "meaning": "Update the generator state before masking its low nibble."
+    }
+  ],
+  "gaps": [
+    "Static review only. Eligible placements and producer branches do not establish successful allocation or a complete census of indirect creators. The existing projectile fixture samples wide shots. Other launches and loss of a linked body need separate runtime comparisons.",
+    "AclandaProjectile passes object liveness and health into Step. The ROM tests only low seven health bits at the saved address in state 2. A freed or reused parent record could diverge. Whether that happens during normal play is unresolved.",
+    "Visibility requests are conditional on the submission helper. Actual display, damage outcomes, sequence marker timing and the exact rounded velocity for every aim vector were not tested."
+  ]
+}

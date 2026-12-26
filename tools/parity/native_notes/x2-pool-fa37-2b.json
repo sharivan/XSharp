@@ -1,0 +1,2478 @@
+{
+  "id": "x2-pool-fa37-2b",
+  "game": "X2",
+  "title": "Six shared projectile forms and the alternating four-way split",
+  "summary": "X2 USA SHA-1 637079014421563283CDED6AEAA0604597B2E33C. Projectile $2B belongs to the eight-slot $FA37 pool. There is no direct placement family. Six even subtype offsets select a bouncing shot, a timed reversing arc, a steering shot, a fast horizontal shot, a delayed splitter and its directional child. Each initializer falls into motion immediately. The parent at $02:CFEA requests subtype eight, which moves for 16 to 47 dispatches including initialization, holds still for 20 and waits for a script bit. Unless contact or outer bounds ends the earlier phases, that bit permits four allocations before the parent frees its own slot. Even a failed attempt advances to the next heading. With only the parent occupying the pool, actual child dispatch timing still depends on scan position. The $07:ED68..F15B controller and tables have SHA-256 8b710a0d03eba7df0e047bc03f3b1cf797aa64ff5d49d3b81a39bee44040cda6. The other request path uses four actor $61 subtype-two emitters carrying offsets 0,2,4,6. Their matching request is consumed even on allocation failure. Stage $0A event 69 in 10.xlevel places subtype zero of this actor family at (2624,368).",
+  "sources": [
+    "docs/parity/native-code/x2/x2-actor-cannon-driver.md",
+    "docs/parity/native-code/x2/x2-actor-road-rider.md",
+    "docs/parity/native-code/x2/x2-actor-tiranos.md",
+    "docs/parity/native-code/x2/x2-actor-chop-register.md",
+    "docs/parity/native-code/x2/x2-item-tracer.md",
+    "docs/parity/native-code/x2/x2-service-08c690.md",
+    "XSharp.LevelSandbox/Assets/Levels/X2/10.xlevel"
+  ],
+  "blocks": [
+    {
+      "at": "80FB6F",
+      "count": 2,
+      "role": "Bridge the bank $80 projectile loop into bank $07.",
+      "m": 8,
+      "x": 8,
+      "notes": {
+        "80FB6F": "Direct page is the current record.",
+        "80FB73": "Return to the scan after the long return."
+      }
+    },
+    {
+      "at": "07ED68",
+      "count": 2,
+      "role": "Select one of six projectile forms.",
+      "m": 8,
+      "x": 8,
+      "notes": {
+        "07ED68": "Use the subtype byte as an offset without doubling.",
+        "07ED6A": "Jump through bank $07 little endian words without checking range."
+      }
+    },
+    {
+      "at": "07ED79",
+      "count": 3,
+      "role": "Select the Y threshold bounce mode.",
+      "m": 8,
+      "x": 8,
+      "notes": {
+        "07ED79": "Read +$01 as a byte offset.",
+        "07ED7B": "Index a bank $07 word.",
+        "07ED7E": "Return long to the bridge."
+      }
+    },
+    {
+      "at": "07ED83",
+      "count": 16,
+      "role": "Set common projectile state for Y threshold bounce.",
+      "m": 8,
+      "x": 8,
+      "notes": {
+        "07ED85": "Commit mode two and continue setup.",
+        "07ED8B": "Copy the shared $7F8293 byte.",
+        "07ED93": "Store $7F8393 OR $34.",
+        "07ED97": "Use priority zero.",
+        "07ED9B": "Store resource index $93.",
+        "07ED9F": "Write three to both fields.",
+        "07EDA3": "Clear +$28 and +$30."
+      }
+    },
+    {
+      "at": "07EDF3",
+      "count": 3,
+      "role": "Select the signed speed and timer mode.",
+      "m": 8,
+      "x": 8,
+      "notes": {
+        "07EDF3": "Read +$01 as a byte offset.",
+        "07EDF5": "Index a bank $07 word.",
+        "07EDF8": "Return long to the bridge."
+      }
+    },
+    {
+      "at": "07EDFD",
+      "count": 16,
+      "role": "Set common projectile state for signed speed and timer.",
+      "m": 8,
+      "x": 8,
+      "notes": {
+        "07EDFF": "Commit mode two and continue setup.",
+        "07EE05": "Copy the shared $7F8293 byte.",
+        "07EE0D": "Store $7F8393 OR $34.",
+        "07EE11": "Use priority zero.",
+        "07EE15": "Store resource index $93.",
+        "07EE19": "Write three to both fields.",
+        "07EE1D": "Clear +$28 and +$30."
+      }
+    },
+    {
+      "at": "07EE72",
+      "count": 3,
+      "role": "Select the steering mode.",
+      "m": 8,
+      "x": 8,
+      "notes": {
+        "07EE72": "Read +$01 as a byte offset.",
+        "07EE74": "Index a bank $07 word.",
+        "07EE77": "Return long to the bridge."
+      }
+    },
+    {
+      "at": "07EE7C",
+      "count": 16,
+      "role": "Set common projectile state for steering.",
+      "m": 8,
+      "x": 8,
+      "notes": {
+        "07EE7E": "Commit mode two and continue setup.",
+        "07EE84": "Copy the shared $7F8293 byte.",
+        "07EE8C": "Store $7F8393 OR $34.",
+        "07EE90": "Use priority zero.",
+        "07EE94": "Store resource index $93.",
+        "07EE98": "Write three to both fields.",
+        "07EE9C": "Clear +$28 and +$30."
+      }
+    },
+    {
+      "at": "07EEE4",
+      "count": 3,
+      "role": "Select the fast horizontal mode.",
+      "m": 8,
+      "x": 8,
+      "notes": {
+        "07EEE4": "Read +$01 as a byte offset.",
+        "07EEE6": "Index a bank $07 word.",
+        "07EEE9": "Return long to the bridge."
+      }
+    },
+    {
+      "at": "07EEEE",
+      "count": 16,
+      "role": "Set common projectile state for fast horizontal.",
+      "m": 8,
+      "x": 8,
+      "notes": {
+        "07EEF0": "Commit mode two and continue setup.",
+        "07EEF6": "Copy the shared $7F8293 byte.",
+        "07EEFE": "Store $7F8393 OR $34.",
+        "07EF02": "Use priority zero.",
+        "07EF06": "Store resource index $93.",
+        "07EF0A": "Write three to both fields.",
+        "07EF0E": "Clear +$28 and +$30."
+      }
+    },
+    {
+      "at": "07EF50",
+      "count": 3,
+      "role": "Select the delayed split mode.",
+      "m": 8,
+      "x": 8,
+      "notes": {
+        "07EF50": "Read +$01 as a byte offset.",
+        "07EF52": "Index a bank $07 word.",
+        "07EF55": "Return long to the bridge."
+      }
+    },
+    {
+      "at": "07EF5E",
+      "count": 16,
+      "role": "Set common projectile state for delayed split.",
+      "m": 8,
+      "x": 8,
+      "notes": {
+        "07EF60": "Commit mode two and continue setup.",
+        "07EF66": "Copy the shared $7F8293 byte.",
+        "07EF6E": "Store $7F8393 OR $34.",
+        "07EF72": "Use priority zero.",
+        "07EF76": "Store resource index $93.",
+        "07EF7A": "Write three to both fields.",
+        "07EF7E": "Clear +$28 and +$30."
+      }
+    },
+    {
+      "at": "07F05A",
+      "count": 3,
+      "role": "Select the split child mode.",
+      "m": 8,
+      "x": 8,
+      "notes": {
+        "07F05A": "Read +$01 as a byte offset.",
+        "07F05C": "Index a bank $07 word.",
+        "07F05F": "Return long to the bridge."
+      }
+    },
+    {
+      "at": "07F064",
+      "count": 16,
+      "role": "Set common projectile state for split child.",
+      "m": 8,
+      "x": 8,
+      "notes": {
+        "07F066": "Commit mode two and continue setup.",
+        "07F06C": "Copy the shared $7F8293 byte.",
+        "07F074": "Store $7F8393 OR $34.",
+        "07F078": "Use priority zero.",
+        "07F07C": "Store resource index $93.",
+        "07F080": "Write three to both fields.",
+        "07F084": "Clear +$28 and +$30."
+      }
+    },
+    {
+      "at": "07EDA7",
+      "count": 14,
+      "role": "Subtype zero starts moving left with vertical acceleration.",
+      "m": 8,
+      "x": 8,
+      "notes": {
+        "07EDAC": "Store $E1D7.",
+        "07EDB1": "Horizontal speed -256.",
+        "07EDB3": "Clear upward speed.",
+        "07EDB7": "Clear horizontal acceleration.",
+        "07EDBB": "Set vertical decrement 64.",
+        "07EDBF": "Family $8C.",
+        "07EDC3": "Select script $0B and fall through."
+      }
+    },
+    {
+      "at": "07EDC7",
+      "count": 13,
+      "role": "Bounce after integration.",
+      "m": 8,
+      "x": 8,
+      "notes": {
+        "07EDC7": "Move on the initial call too.",
+        "07EDCF": "Compare integer Y with 444.",
+        "07EDD2": "Skip reset if the subtraction result is negative.",
+        "07EDD7": "Set upward speed 2048 without clamping position.",
+        "07EDDB": "Run the shared service.",
+        "07EDE3": "Carry clear continues.",
+        "07EDE5": "Otherwise release."
+      }
+    },
+    {
+      "at": "07EE21",
+      "count": 18,
+      "role": "Subtype two initializes high leftward velocity and a countdown.",
+      "m": 8,
+      "x": 8,
+      "notes": {
+        "07EE26": "Store $E1E1.",
+        "07EE2B": "Horizontal speed -2048.",
+        "07EE30": "Upward speed 656.",
+        "07EE36": "Set the horizontal term to 64.",
+        "07EE3A": "Set the vertical term to 40.",
+        "07EE42": "Start script $0C in family $8C.",
+        "07EE48": "Set 62 then fall through."
+      }
+    },
+    {
+      "at": "07EE4A",
+      "count": 6,
+      "role": "Choose a movement service by the sign of horizontal speed.",
+      "m": 8,
+      "x": 8,
+      "notes": {
+        "07EE4C": "Load a word before narrowing the accumulator.",
+        "07EE50": "Nonnegative selects the second service.",
+        "07EE52": "Negative selects the first service.",
+        "07EE56": "Join the update."
+      }
+    },
+    {
+      "at": "07EE58",
+      "count": 6,
+      "role": "Time out when the post-decrement byte turns negative.",
+      "m": 8,
+      "x": 8,
+      "notes": {
+        "07EE58": "Nonnegative horizontal service.",
+        "07EE5C": "Ignore the service result here.",
+        "07EE60": "The first call decrements 62 to 61.",
+        "07EE62": "Zero still survives. The 63rd active call reaches $FF.",
+        "07EE64": "Release with no explicit $00D813 test."
+      }
+    },
+    {
+      "at": "07EEA0",
+      "count": 10,
+      "role": "Subtype four starts at angle $0100.",
+      "m": 8,
+      "x": 8,
+      "notes": {
+        "07EEA5": "Store $E1D7.",
+        "07EEAA": "Seed the turn angle.",
+        "07EEB4": "Start script $0D in family $8C."
+      }
+    },
+    {
+      "at": "07EEB8",
+      "count": 12,
+      "role": "Turn and move before testing the low flag nibble.",
+      "m": 8,
+      "x": 8,
+      "notes": {
+        "07EEB8": "Adjust the heading by two.",
+        "07EEBB": "Generate the signed motion pair.",
+        "07EEBE": "Integrate that pair.",
+        "07EEC6": "Refresh the secondary flags.",
+        "07EECE": "Any low bit in +$2B forces removal.",
+        "07EED4": "Otherwise carry clear keeps the shot.",
+        "07EED6": "Release."
+      }
+    },
+    {
+      "at": "07EF12",
+      "count": 15,
+      "role": "Subtype six shifts X by -16 and moves at -1536.",
+      "m": 8,
+      "x": 8,
+      "notes": {
+        "07EF17": "Store $E1E5.",
+        "07EF1F": "Subtract sixteen pixels once.",
+        "07EF24": "Write horizontal velocity.",
+        "07EF26": "Set vertical velocity to zero.",
+        "07EF30": "Start script $12 in family $8C."
+      }
+    },
+    {
+      "at": "07EF34",
+      "count": 6,
+      "role": "Linear movement until rejected.",
+      "m": 8,
+      "x": 8,
+      "notes": {
+        "07EF34": "Integrate.",
+        "07EF38": "Run the common service.",
+        "07EF40": "If carry is clear, continue.",
+        "07EF42": "Otherwise release."
+      }
+    },
+    {
+      "at": "07EF82",
+      "count": 20,
+      "role": "Subtype eight begins with a randomized horizontal interval.",
+      "m": 8,
+      "x": 8,
+      "notes": {
+        "07EF87": "Store $E1D7.",
+        "07EF8F": "Subtract sixteen pixels once.",
+        "07EF94": "Write speed -512.",
+        "07EF96": "Clear upward speed.",
+        "07EFA0": "Start script $0E.",
+        "07EFA4": "Draw the countdown.",
+        "07EFAD": "Set 16 to 47 inclusive and continue into the first movement."
+      }
+    },
+    {
+      "at": "07EFAF",
+      "count": 13,
+      "role": "Move and count down into a stationary interval.",
+      "m": 8,
+      "x": 8,
+      "notes": {
+        "07EFAF": "Move even on the last travel call.",
+        "07EFB7": "A nonzero service result forces release.",
+        "07EFBB": "While nonzero keep moving on subsequent calls.",
+        "07EFBF": "Switch to mode four.",
+        "07EFC3": "Load 20.",
+        "07EFC9": "Carry clear survives.",
+        "07EFCB": "Release."
+      }
+    },
+    {
+      "at": "07EFD9",
+      "count": 12,
+      "role": "Wait for 20 eligible calls without movement.",
+      "m": 8,
+      "x": 8,
+      "notes": {
+        "07EFDD": "A nonzero result forces release.",
+        "07EFE1": "Keep waiting until zero.",
+        "07EFE5": "Switch to six.",
+        "07EFE9": "Select script $0F.",
+        "07EFF1": "Carry clear survives.",
+        "07EFF3": "Shared release including the early nonzero branch from movement."
+      }
+    },
+    {
+      "at": "07F001",
+      "count": 33,
+      "role": "Wait for the script flag and attempt four new projectiles.",
+      "m": 8,
+      "x": 8,
+      "notes": {
+        "07F003": "Until +$0F is negative, only tick and refresh.",
+        "07F00A": "Increment the shared parity byte.",
+        "07F010": "Start at zero or one using the new low bit.",
+        "07F014": "Request a record from the same pool.",
+        "07F018": "On failure still consume this direction.",
+        "07F01A": "Activate the new record.",
+        "07F01F": "Same ID $2B.",
+        "07F024": "Child offset $0A.",
+        "07F029": "Pass the direction byte.",
+        "07F030": "Copy integer X.",
+        "07F035": "Copy integer Y.",
+        "07F03A": "Failed and successful calls both advance by two.",
+        "07F042": "Try indices 0,2,4,6 or 1,3,5,7.",
+        "07F046": "Issue the control request even after four failures.",
+        "07F04C": "Free the splitting record only after all attempts."
+      }
+    },
+    {
+      "at": "07F088",
+      "count": 9,
+      "role": "Subtype ten is a directional child.",
+      "m": 8,
+      "x": 8,
+      "notes": {
+        "07F08D": "Store $E1D7.",
+        "07F091": "Derive velocity using +$3D.",
+        "07F09A": "Select script $10 in family $8C and fall through."
+      }
+    },
+    {
+      "at": "07F09E",
+      "count": 6,
+      "role": "Move a split child immediately.",
+      "m": 8,
+      "x": 8,
+      "notes": {
+        "07F09E": "Integrate once per dispatch.",
+        "07F0AA": "Accept on carry clear.",
+        "07F0AC": "Otherwise release."
+      }
+    },
+    {
+      "at": "07EDEA",
+      "count": 3,
+      "role": "Keep the projectile active.",
+      "m": 8,
+      "x": 8,
+      "notes": {
+        "07EDEA": "Tick the current script.",
+        "07EDEE": "Refresh the priority queue."
+      }
+    },
+    {
+      "at": "07EE69",
+      "count": 3,
+      "role": "Keep the projectile active.",
+      "m": 8,
+      "x": 8,
+      "notes": {
+        "07EE69": "Tick the current script.",
+        "07EE6D": "Refresh the priority queue."
+      }
+    },
+    {
+      "at": "07EEDB",
+      "count": 3,
+      "role": "Keep the projectile active.",
+      "m": 8,
+      "x": 8,
+      "notes": {
+        "07EEDB": "Tick the current script.",
+        "07EEDF": "Refresh the priority queue."
+      }
+    },
+    {
+      "at": "07EF47",
+      "count": 3,
+      "role": "Keep the projectile active.",
+      "m": 8,
+      "x": 8,
+      "notes": {
+        "07EF47": "Tick the current script.",
+        "07EF4B": "Refresh the priority queue."
+      }
+    },
+    {
+      "at": "07EFD0",
+      "count": 3,
+      "role": "Keep the projectile active.",
+      "m": 8,
+      "x": 8,
+      "notes": {
+        "07EFD0": "Tick the current script.",
+        "07EFD4": "Refresh the priority queue."
+      }
+    },
+    {
+      "at": "07EFF8",
+      "count": 3,
+      "role": "Keep the projectile active.",
+      "m": 8,
+      "x": 8,
+      "notes": {
+        "07EFF8": "Tick the current script.",
+        "07EFFC": "Refresh the priority queue."
+      }
+    },
+    {
+      "at": "07F051",
+      "count": 3,
+      "role": "Keep the projectile active.",
+      "m": 8,
+      "x": 8,
+      "notes": {
+        "07F051": "Tick the current script.",
+        "07F055": "Refresh the priority queue."
+      }
+    },
+    {
+      "at": "07F0B1",
+      "count": 3,
+      "role": "Keep the projectile active.",
+      "m": 8,
+      "x": 8,
+      "notes": {
+        "07F0B1": "Tick the current script.",
+        "07F0B5": "Refresh the priority queue."
+      }
+    },
+    {
+      "at": "07F0BA",
+      "count": 32,
+      "role": "Turn using a wrapped target difference.",
+      "m": 8,
+      "x": 8,
+      "notes": {
+        "07F0C2": "Write player X minus shot X.",
+        "07F0CB": "Write shot Y minus player Y.",
+        "07F0D0": "Zero the upper bytes of the operands.",
+        "07F0DA": "Call the WRAM service with Y equal to $1F.",
+        "07F0E4": "Subtract the current heading from the result.",
+        "07F0E6": "Mask to nine bits.",
+        "07F0EB": "The test now reflects bit eight of the wrapped difference.",
+        "07F0EE": "Clear means add two, including exact equality.",
+        "07F0F0": "Four decrements before the common two increments yield a net -2.",
+        "07F0F8": "Apply the two increments. The stored word is not masked here."
+      }
+    },
+    {
+      "at": "07F0FF",
+      "count": 18,
+      "role": "Convert steering heading to a motion pair.",
+      "m": 8,
+      "x": 8,
+      "notes": {
+        "07F103": "Copy the heading word.",
+        "07F109": "Request magnitude 512.",
+        "07F10E": "Clear both operand extension bytes.",
+        "07F118": "Call the WRAM service with Y equal to $10.",
+        "07F121": "Store the horizontal result.",
+        "07F126": "Store the upward result."
+      }
+    },
+    {
+      "at": "07F12B",
+      "count": 21,
+      "role": "Convert a split direction to a motion pair.",
+      "m": 8,
+      "x": 8,
+      "notes": {
+        "07F12D": "Read a word at the byte selector.",
+        "07F130": "The byte index keeps only low bits of the doubled value.",
+        "07F131": "Read a little endian heading using the data bank.",
+        "07F13A": "Request magnitude 768.",
+        "07F149": "Same WRAM service with Y equal to $10.",
+        "07F152": "Store the horizontal result.",
+        "07F157": "Store the upward result."
+      }
+    },
+    {
+      "at": "80D15A",
+      "count": 16,
+      "role": "Full scan of eight projectile slots.",
+      "m": 8,
+      "x": 8,
+      "notes": {
+        "80D15C": "Begin at $1318.",
+        "80D15F": "Set direct page to this record.",
+        "80D164": "Skip when status is zero.",
+        "80D166": "Dispatch with integer position backup.",
+        "80D16C": "Nonzero transfers to the restricted scan tail.",
+        "80D171": "Next record at +64.",
+        "80D177": "Stop before $1518."
+      }
+    },
+    {
+      "at": "80D17C",
+      "count": 9,
+      "role": "Restricted scan.",
+      "m": 8,
+      "x": 8,
+      "notes": {
+        "80D181": "Install the slot direct page.",
+        "80D186": "Skip empty records.",
+        "80D188": "Positive status can only refresh the draw queue.",
+        "80D18A": "Negative status dispatches without position backup.",
+        "80D18D": "Rejoin the restricted scan."
+      }
+    },
+    {
+      "at": "80D18F",
+      "count": 12,
+      "role": "Refresh positive statuses and handle scan switching.",
+      "m": 8,
+      "x": 8,
+      "notes": {
+        "80D191": "Skip refresh when +$0E is nonnegative.",
+        "80D193": "Refresh eligibility only.",
+        "80D19A": "A cleared selector rejoins the full scan tail.",
+        "80D19F": "Advance 64 bytes.",
+        "80D1A5": "Stop before $1518."
+      }
+    },
+    {
+      "at": "80D1AA",
+      "count": 12,
+      "role": "Dispatch through the bank $80 directory.",
+      "m": 8,
+      "x": 8,
+      "notes": {
+        "80D1AE": "Save integer X.",
+        "80D1B2": "Save integer Y.",
+        "80D1B4": "Restricted entry starts here.",
+        "80D1B8": "Clear the high bit of +$0E.",
+        "80D1BA": "Read ID $2B.",
+        "80D1BC": "Double in byte A.",
+        "80D1BE": "Tail jump through offset $56, preserving the scan return address."
+      }
+    },
+    {
+      "at": "00DB1C",
+      "count": 13,
+      "role": "Allocate one non-stage projectile record.",
+      "m": 8,
+      "x": 8,
+      "notes": {
+        "00DB1E": "Start at $1318.",
+        "00DB21": "Test status and mode together.",
+        "00DB24": "First zero word returns via $DAFF.",
+        "00DB28": "Next record at +64.",
+        "00DB2F": "Scan while below $1518.",
+        "00DB33": "No space returns one with Z clear."
+      }
+    },
+    {
+      "at": "00DAFF",
+      "count": 2,
+      "role": "Return a free slot in wide X.",
+      "m": 16,
+      "x": 16,
+      "notes": {
+        "00DAFF": "Force Z set and byte A."
+      }
+    },
+    {
+      "at": "00DB67",
+      "count": 7,
+      "role": "Release the projectile without erasing its coordinates.",
+      "m": 8,
+      "x": 8,
+      "notes": {
+        "00DB69": "Clear status and mode.",
+        "00DB6B": "Clear secondary state.",
+        "00DB6D": "Clear visibility and script flags.",
+        "00DB6F": "Clear +$2C and +$2D."
+      }
+    },
+    {
+      "at": "00D813",
+      "count": 16,
+      "role": "Outer bounds test used for retirement.",
+      "m": 8,
+      "x": 8,
+      "notes": {
+        "00D818": "Subtract camera X.",
+        "00D81F": "Require X plus 64 below 384.",
+        "00D822": "Keep carry set on failure.",
+        "00D827": "Subtract camera Y.",
+        "00D82E": "Require Y plus 64 below 352.",
+        "00D831": "Restore byte A without changing carry."
+      }
+    },
+    {
+      "at": "00D859",
+      "count": 18,
+      "role": "Test a smaller window for draw eligibility.",
+      "m": 8,
+      "x": 8,
+      "notes": {
+        "00D85E": "Subtract camera X.",
+        "00D868": "Reject when X plus 32 reaches 320 unsigned.",
+        "00D86D": "Subtract camera Y.",
+        "00D877": "Accept when Y plus 16 is below 256 unsigned.",
+        "00D87B": "Rejection clears +$0E without freeing the record."
+      }
+    },
+    {
+      "at": "00D87E",
+      "count": 8,
+      "role": "Mark a visible record and select its queue.",
+      "m": 16,
+      "x": 8,
+      "notes": {
+        "00D882": "Mark with $81.",
+        "00D886": "Read priority, initialized to zero here.",
+        "00D888": "A negative byte selects offset ten instead.",
+        "00D88C": "Continue through the bank $00 queue table."
+      }
+    },
+    {
+      "at": "00D93A",
+      "count": 15,
+      "role": "Form two while horizontal speed is negative.",
+      "m": 8,
+      "x": 8,
+      "notes": {
+        "00D949": "Subtract unsigned +$1E from the vertical word.",
+        "00D953": "Add unsigned +$1F to the horizontal word.",
+        "00D955": "Integrate the modified pair."
+      }
+    },
+    {
+      "at": "00D974",
+      "count": 13,
+      "role": "Form two after horizontal speed reaches zero.",
+      "m": 8,
+      "x": 8,
+      "notes": {
+        "00D97F": "Add +$1E to vertical velocity instead of subtracting it.",
+        "00D989": "Continue adding +$1F to horizontal velocity.",
+        "00D98B": "Integrate the modified pair."
+      }
+    },
+    {
+      "at": "00D98D",
+      "count": 10,
+      "role": "Form zero movement.",
+      "m": 8,
+      "x": 8,
+      "notes": {
+        "00D99C": "Subtract unsigned +$1E from vertical velocity.",
+        "00D99E": "Integrate without changing horizontal speed."
+      }
+    },
+    {
+      "at": "00D9AF",
+      "count": 26,
+      "role": "Integrate signed velocity into both three-byte positions.",
+      "m": 8,
+      "x": 8,
+      "notes": {
+        "00D9AF": "Save flags when no acceleration step is needed.",
+        "00D9B0": "Shared tail also entered with saved flags from acceleration.",
+        "00D9B6": "Add velocity to X fraction and integer low byte.",
+        "00D9BE": "Use $FF as the high term for negative horizontal velocity.",
+        "00D9C3": "Include carry in the integer high byte.",
+        "00D9CC": "Subtract positive-up velocity from the Y low word.",
+        "00D9D5": "Sign-extend negative upward velocity.",
+        "00D9DF": "Write the high result with propagated borrow.",
+        "00D9E1": "Restore flags."
+      }
+    },
+    {
+      "at": "00D9E2",
+      "count": 1,
+      "role": "Return after integrating.",
+      "m": 8,
+      "x": 8,
+      "notes": {
+        "00D9E2": "Return to the projectile code."
+      }
+    },
+    {
+      "at": "008036",
+      "count": 4,
+      "role": "Establish the normal data bank.",
+      "m": 8,
+      "x": 8,
+      "notes": {
+        "008036": "Select byte registers.",
+        "008038": "Load six.",
+        "00803B": "Install $06 via the stack."
+      }
+    },
+    {
+      "at": "08D752",
+      "count": 15,
+      "role": "Check eligibility and seek player contact.",
+      "m": 8,
+      "x": 8,
+      "notes": {
+        "08D756": "Zero +$27 bypasses the test.",
+        "08D75A": "Zero +$0E bypasses it.",
+        "08D75F": "A nonzero shared block byte also bypasses it.",
+        "08D764": "Either player flag can select the alternate target.",
+        "08D76B": "Otherwise use player base $09D8.",
+        "08D772": "Carry clear returns zero.",
+        "08D774": "Continue to the player response."
+      }
+    },
+    {
+      "at": "08D777",
+      "count": 10,
+      "role": "Check alternate target contact.",
+      "m": 8,
+      "x": 16,
+      "notes": {
+        "08D77A": "Require an active record.",
+        "08D77F": "Require the second field clear.",
+        "08D781": "Select base $0CC8.",
+        "08D788": "Carry clear returns zero.",
+        "08D78D": "Choose a response by $0CD2.",
+        "08D78F": "Nonzero response."
+      }
+    },
+    {
+      "at": "08D792",
+      "count": 1,
+      "role": "Alternate target with clear $0CD2.",
+      "m": 8,
+      "x": 16,
+      "notes": {
+        "08D792": "Continue to its response."
+      }
+    },
+    {
+      "at": "08D795",
+      "count": 3,
+      "role": "Return no contact.",
+      "m": 8,
+      "x": 16,
+      "notes": {
+        "08D797": "Force zero with byte indexes restored."
+      }
+    },
+    {
+      "at": "08D7D0",
+      "count": 3,
+      "role": "Return when +$27 is zero.",
+      "m": 8,
+      "x": 16,
+      "notes": {
+        "08D7D2": "Force zero with byte registers restored."
+      }
+    },
+    {
+      "at": "03D3EE",
+      "count": 26,
+      "role": "External parent copies its own selector into a new projectile.",
+      "m": 8,
+      "x": 8,
+      "notes": {
+        "03D3F2": "Double the global request.",
+        "03D3F5": "A mismatch leaves it pending.",
+        "03D3F7": "Search the projectile pool.",
+        "03D3FB": "Failed allocation still consumes the global request.",
+        "03D3FD": "Activate the new slot.",
+        "03D402": "Supply ID $2B.",
+        "03D407": "Copy the parent byte offset unchanged.",
+        "03D40E": "Copy integer X.",
+        "03D413": "Copy integer Y.",
+        "03D41E": "Send a control request indexed by half the selector.",
+        "03D426": "Clear the global request to $FF after either allocation result."
+      }
+    },
+    {
+      "at": "02CFEA",
+      "count": 37,
+      "role": "A separate parent explicitly requests the delayed split.",
+      "m": 8,
+      "x": 8,
+      "notes": {
+        "02CFF0": "Set its own countdown to 60.",
+        "02CFF4": "Advance the parent step.",
+        "02CFF8": "Select parent script nine.",
+        "02CFFE": "Publish state eight.",
+        "02D002": "Request a projectile.",
+        "02D006": "On failure enter the countdown without retrying.",
+        "02D00D": "Write ID $2B.",
+        "02D012": "Set subtype eight.",
+        "02D01C": "Copy integer X plus three.",
+        "02D025": "Copy integer Y plus ten.",
+        "02D02C": "Send a control request on success.",
+        "02D032": "Decrement on this same dispatch.",
+        "02D034": "Skip the transition until zero.",
+        "02D038": "Reset parent action.",
+        "02D03C": "Publish state four.",
+        "02D040": "Tick the parent script."
+      }
+    },
+    {
+      "at": "03D1BF",
+      "count": 17,
+      "role": "Create four subtype two actor records for the external requests.",
+      "m": 8,
+      "x": 16,
+      "notes": {
+        "03D1BF": "Start a wide counter at zero.",
+        "03D1C2": "Search the distinct $0D18 pool.",
+        "03D1C6": "The code immediately writes through X without testing failure.",
+        "03D1CB": "Set local actor ID $61.",
+        "03D1D0": "Set actor subtype two.",
+        "03D1D4": "Supply selector 0,2,4,6.",
+        "03D1DA": "Save the current direct-page address as owner.",
+        "03D1E4": "Repeat until Y reaches eight."
+      }
+    },
+    {
+      "at": "00DAE5",
+      "count": 13,
+      "role": "Distinguish the actor allocator from the eight-slot projectile allocator.",
+      "m": 8,
+      "x": 8,
+      "notes": {
+        "00DAE7": "Begin at $0D18.",
+        "00DAED": "A free word uses the same success return.",
+        "00DAF1": "Advance 64 bytes.",
+        "00DAF5": "Stop before $10D8.",
+        "00DAFC": "Nonzero failure retains X at the limit."
+      }
+    },
+    {
+      "at": "03D38C",
+      "count": 18,
+      "role": "Initialize one emitter linked to its owner.",
+      "m": 8,
+      "x": 8,
+      "notes": {
+        "03D38E": "Commit mode two.",
+        "03D396": "Set +$0E to one.",
+        "03D39A": "Initialize the contact byte.",
+        "03D3A4": "Zero-extend its selector.",
+        "03D3AB": "Store $DB63 plus twice the selector.",
+        "03D3AF": "Clear +$02."
+      }
+    },
+    {
+      "at": "03D3B1",
+      "count": 27,
+      "role": "Follow the owner before testing the global request.",
+      "m": 8,
+      "x": 8,
+      "notes": {
+        "03D3B5": "If zero leave +$28 intact.",
+        "03D3B9": "Otherwise store $1D.",
+        "03D3C3": "Index four position pairs by twice the even selector.",
+        "03D3C4": "Load the owner pointer.",
+        "03D3CA": "Add the horizontal offset.",
+        "03D3D3": "Add the vertical offset.",
+        "03D3DA": "Test contact.",
+        "03D3E2": "Zero proceeds to the request test.",
+        "03D3E8": "So does any low health bit.",
+        "03D3EC": "Even after selecting mode four, this call falls into the request test."
+      }
+    },
+    {
+      "at": "02CCD6",
+      "count": 5,
+      "role": "Related initialization of shared communication bytes.",
+      "m": 8,
+      "x": 8,
+      "notes": {
+        "02CCD8": "Set the request to $FF.",
+        "02CCDE": "Clear $7FCD96.",
+        "02CCE2": "Clear split parity."
+      }
+    },
+    {
+      "at": "02CE78",
+      "count": 11,
+      "role": "Derive a request index from a vertical coordinate.",
+      "m": 8,
+      "x": 8,
+      "notes": {
+        "02CE7F": "Subtract 313 at word width.",
+        "02CE84": "The initial equality uses word subtraction flags.",
+        "02CE86": "Count a 30-pixel step.",
+        "02CE88": "Subsequent steps subtract in byte A.",
+        "02CE8A": "No explicit range limit on the loop."
+      }
+    },
+    {
+      "at": "02CE8C",
+      "count": 7,
+      "role": "Publish the selector before testing the indexed flag.",
+      "m": 8,
+      "x": 8,
+      "notes": {
+        "02CE8D": "Write the step count.",
+        "02CE92": "Read one byte at $7FCD98 plus the index.",
+        "02CE96": "Zero continues the parent.",
+        "02CE98": "Otherwise clear its action."
+      }
+    },
+    {
+      "at": "02CE9B",
+      "count": 2,
+      "role": "Begin the accepted request path.",
+      "m": 8,
+      "x": 8,
+      "notes": {
+        "02CE9D": "Store 120 in the parent countdown."
+      }
+    },
+    {
+      "at": "00CE41",
+      "count": 8,
+      "role": "Install the WRAM command code.",
+      "m": 8,
+      "x": 8,
+      "notes": {
+        "00CE43": "Begin at byte $014E.",
+        "00CE46": "Read the ROM source plus X.",
+        "00CE4A": "Write the WRAM target plus X.",
+        "00CE4F": "Include byte zero.",
+        "00CE51": "Restore byte indexes."
+      }
+    },
+    {
+      "at": "00CCF5",
+      "count": 1,
+      "role": "Command stub three bytes into that transfer.",
+      "m": 8,
+      "x": 8,
+      "notes": {
+        "00CCF5": "The branch to ROM-relative $00CD47 becomes $7E26D5 when executed at $7E2683."
+      }
+    },
+    {
+      "at": "80D221",
+      "count": 4,
+      "role": "Place the producer ID in its distinct actor directory.",
+      "m": 8,
+      "x": 8,
+      "notes": {
+        "80D221": "Load an actor ID.",
+        "80D223": "Double it in byte A.",
+        "80D225": "Use the actor table, where $61 selects offset $C2."
+      }
+    },
+    {
+      "at": "80FE36",
+      "count": 2,
+      "role": "Invoke actor $61.",
+      "m": 8,
+      "x": 8,
+      "notes": {
+        "80FE36": "Jump by long call to the producer family.",
+        "80FE3A": "Return to the actor loop."
+      }
+    },
+    {
+      "at": "03D0CE",
+      "count": 3,
+      "role": "Select the actor variant.",
+      "m": 8,
+      "x": 8,
+      "notes": {
+        "03D0CE": "Read the variant offset.",
+        "03D0D0": "Two selects the emitter path.",
+        "03D0D3": "Return long."
+      }
+    },
+    {
+      "at": "03D37D",
+      "count": 2,
+      "role": "Enter the emitter mode table.",
+      "m": 8,
+      "x": 8,
+      "notes": {
+        "03D37D": "Load a second raw offset.",
+        "03D37F": "Select among five words."
+      }
+    },
+    {
+      "at": "00CD47",
+      "count": 13,
+      "role": "Start the command through the installed copy.",
+      "m": 8,
+      "x": 8,
+      "notes": {
+        "00CD48": "Read the busy flag.",
+        "00CD4E": "Wait while bit six is set.",
+        "00CD51": "Store original A.",
+        "00CD57": "Clear $7F4E.",
+        "00CD61": "Transfer the low control bit.",
+        "00CD66": "Submit the command from Y."
+      }
+    },
+    {
+      "at": "02CFE1",
+      "count": 2,
+      "role": "Dispatch the parent before the explicit split request.",
+      "m": 8,
+      "x": 8,
+      "notes": {
+        "02CFE1": "Use parent step +$03.",
+        "02CFE3": "Index two bank $02 words."
+      }
+    },
+    {
+      "at": "00D8B0",
+      "count": 11,
+      "role": "Handle priority offset zero.",
+      "m": 8,
+      "x": 8,
+      "notes": {
+        "00D8B5": "At 32 entries skip insertion without clearing +$0E.",
+        "00D8B7": "Double the queue index.",
+        "00D8BB": "Use this direct-page address.",
+        "00D8BC": "Append the address word.",
+        "00D8C1": "Count successful insertions."
+      }
+    }
+  ],
+  "fields": [
+    {
+      "base": "Projectile at direct page",
+      "offset": "+$00",
+      "size": 1,
+      "meaning": "Status byte. The full scan handles nonzero. The restricted scan updates negative records only. The allocator tests a word including the mode.",
+      "refs": [
+        "80D162",
+        "80D184",
+        "80D188",
+        "00DB21"
+      ]
+    },
+    {
+      "base": "Projectile at direct page",
+      "offset": "+$01",
+      "size": 1,
+      "meaning": "Even mode offset. Zero initializes and falls into two. Only split subtype eight has additional modes four and six.",
+      "refs": [
+        "07ED79",
+        "07ED85",
+        "07EF50",
+        "07EFBF",
+        "07EFE5"
+      ]
+    },
+    {
+      "base": "Projectile at direct page",
+      "offset": "+$04",
+      "size": 3,
+      "meaning": "X fraction then integer word. Factories here copy the integer word only.",
+      "refs": [
+        "03D40E",
+        "02D01C",
+        "07F030",
+        "00D9B6",
+        "00D9C3"
+      ]
+    },
+    {
+      "base": "Projectile at direct page",
+      "offset": "+$07",
+      "size": 3,
+      "meaning": "Y fraction then integer word. Upward velocity is subtracted.",
+      "refs": [
+        "03D413",
+        "02D025",
+        "07F035",
+        "00D9CC",
+        "00D9DF"
+      ]
+    },
+    {
+      "base": "Projectile at direct page",
+      "offset": "+$0A",
+      "size": 1,
+      "meaning": "Projectile ID $2B for all six forms.",
+      "refs": [
+        "80D1BA",
+        "03D402",
+        "02D00D",
+        "07F01F"
+      ]
+    },
+    {
+      "base": "Projectile at direct page",
+      "offset": "+$0B",
+      "size": 1,
+      "meaning": "Raw bank $07 word offset 0,2,4,6,8 or 10. No masking or range check.",
+      "refs": [
+        "07ED68",
+        "03D407",
+        "02D012",
+        "07F024"
+      ]
+    },
+    {
+      "base": "Projectile at direct page",
+      "offset": "+$0E",
+      "size": 1,
+      "meaning": "Draw eligibility $81 or zero. The dispatcher clears bit seven before contact checks.",
+      "refs": [
+        "80D1B8",
+        "00D87B",
+        "00D882",
+        "08D758"
+      ]
+    },
+    {
+      "base": "Projectile at direct page",
+      "offset": "+$0F",
+      "size": 1,
+      "meaning": "Script byte. Bit seven triggers the split in mode six.",
+      "refs": [
+        "07F001",
+        "07F003"
+      ]
+    },
+    {
+      "base": "Projectile at direct page",
+      "offset": "+$10",
+      "size": 1,
+      "meaning": "Shared resource selector $93.",
+      "refs": [
+        "07ED9B",
+        "07F07C"
+      ]
+    },
+    {
+      "base": "Projectile at direct page",
+      "offset": "+$11",
+      "size": 1,
+      "meaning": "Shared attribute byte OR $34.",
+      "refs": [
+        "07ED8D",
+        "07ED93",
+        "07F074"
+      ]
+    },
+    {
+      "base": "Projectile at direct page",
+      "offset": "+$12",
+      "size": 1,
+      "meaning": "Queue priority zero.",
+      "refs": [
+        "07ED97",
+        "07F078",
+        "00D886"
+      ]
+    },
+    {
+      "base": "Projectile at direct page",
+      "offset": "+$16",
+      "size": 1,
+      "meaning": "Script family $8C.",
+      "refs": [
+        "07EDBF",
+        "07EE3E",
+        "07EEB0",
+        "07EF2C",
+        "07EF9C",
+        "07F096"
+      ]
+    },
+    {
+      "base": "Projectile at direct page",
+      "offset": "+$18",
+      "size": 1,
+      "meaning": "Resource byte copied from $7F8293.",
+      "refs": [
+        "07ED87",
+        "07ED8B",
+        "07F06C"
+      ]
+    },
+    {
+      "base": "Projectile at direct page",
+      "offset": "+$1A",
+      "size": 2,
+      "meaning": "Signed horizontal subpixels per update. Form two adds 64 before integrating, crossing zero on update 32.",
+      "refs": [
+        "07EE2B",
+        "07EE4C",
+        "00D953",
+        "00D989",
+        "00D9B4"
+      ]
+    },
+    {
+      "base": "Projectile at direct page",
+      "offset": "+$1C",
+      "size": 2,
+      "meaning": "Signed upward subpixels per update. Bounce reset occurs after movement. Form two subtracts 40 through update 32 then adds 40.",
+      "refs": [
+        "07EDD7",
+        "07EE30",
+        "00D949",
+        "00D97F",
+        "00D9CA"
+      ]
+    },
+    {
+      "base": "Projectile at direct page",
+      "offset": "+$1E",
+      "size": 2,
+      "meaning": "Two unsigned bytes for vertical then horizontal velocity changes. Form zero uses 64,0 and form two uses 40,64.",
+      "refs": [
+        "07EDB7",
+        "07EDBB",
+        "07EE36",
+        "07EE3A"
+      ]
+    },
+    {
+      "base": "Projectile at direct page",
+      "offset": "+$20",
+      "size": 2,
+      "meaning": "Descriptor word under data bank $06. $E1D7 is centered with extents 3,3. $E1E1 gives 2,4. $E1E5 gives 8,2.",
+      "refs": [
+        "07EDAC",
+        "07EE26",
+        "07EEA5",
+        "07EF17",
+        "07EF87",
+        "07F08D"
+      ]
+    },
+    {
+      "base": "Projectile at direct page",
+      "offset": "+$22",
+      "size": 4,
+      "meaning": "Two backed-up integer position words on the full path.",
+      "refs": [
+        "80D1AE",
+        "80D1B2"
+      ]
+    },
+    {
+      "base": "Projectile at direct page",
+      "offset": "+$26",
+      "size": 2,
+      "meaning": "Both bytes initialized to three. Zero in the second byte bypasses contact testing.",
+      "refs": [
+        "07ED9F",
+        "07EDA1",
+        "08D754"
+      ]
+    },
+    {
+      "base": "Projectile at direct page",
+      "offset": "+$2B",
+      "size": 1,
+      "meaning": "Any low nibble bit removes a steering shot after the secondary check.",
+      "refs": [
+        "07EEC6",
+        "07EECA",
+        "07EECC",
+        "07EECE"
+      ]
+    },
+    {
+      "base": "Projectile at direct page",
+      "offset": "+$39",
+      "size": 1,
+      "meaning": "Form two decrements until negative. Form eight counts to zero twice with different reloads.",
+      "refs": [
+        "07EE48",
+        "07EE60",
+        "07EFAD",
+        "07EFB9",
+        "07EFC3",
+        "07EFDF"
+      ]
+    },
+    {
+      "base": "Projectile at direct page",
+      "offset": "+$3B",
+      "size": 2,
+      "meaning": "Turn angle starts at 256. Add two when target minus current modulo 512 is below 256, otherwise subtract two.",
+      "refs": [
+        "07EEAA",
+        "07F0E4",
+        "07F0E6",
+        "07F0F0",
+        "07F0FA",
+        "07F101"
+      ]
+    },
+    {
+      "base": "Projectile at direct page",
+      "offset": "+$3D",
+      "size": 1,
+      "meaning": "Parity-based direction byte passed to each child. The child loads a word but indexes in eight-bit X.",
+      "refs": [
+        "07F010",
+        "07F029",
+        "07F03A",
+        "07F12D",
+        "07F130"
+      ]
+    },
+    {
+      "base": "ROM bank $06",
+      "offset": "$E1E9 + 2*i",
+      "size": 2,
+      "meaning": "Direction words for indices zero through seven are successive multiples of 64 through 448.",
+      "refs": [
+        "07F12F",
+        "07F131",
+        "07F134"
+      ]
+    },
+    {
+      "base": "WRAM bank $7F",
+      "offset": "$CD95",
+      "size": 1,
+      "meaning": "External request doubled for comparison with parent +$36, reset to $FF on a matching attempt.",
+      "refs": [
+        "03D3EE",
+        "03D3F3",
+        "03D426"
+      ]
+    },
+    {
+      "base": "WRAM bank $7F",
+      "offset": "$CD9D",
+      "size": 1,
+      "meaning": "Incremented once before the four attempts. Low bit alternates direction sets even when no projectile can be allocated.",
+      "refs": [
+        "07F005",
+        "07F00A",
+        "07F00E"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$1F26",
+      "size": 1,
+      "meaning": "Switches between full and restricted scanning at the next stride.",
+      "refs": [
+        "80D169",
+        "80D197"
+      ]
+    },
+    {
+      "base": "Data bank $06 service interface",
+      "offset": "$7F80",
+      "size": 6,
+      "meaning": "Two three-byte operands. Zero high bytes accompany either coordinate differences or angle and magnitude.",
+      "refs": [
+        "07F0C2",
+        "07F0CB",
+        "07F0D0",
+        "07F0D3",
+        "07F103",
+        "07F109",
+        "07F134",
+        "07F13A"
+      ]
+    },
+    {
+      "base": "Data bank $06 service interface",
+      "offset": "$7F86",
+      "size": 6,
+      "meaning": "Read the low word of one result for target angle, or both result words for the velocity pair.",
+      "refs": [
+        "07F0E0",
+        "07F11E",
+        "07F123",
+        "07F14F",
+        "07F154"
+      ]
+    },
+    {
+      "base": "Actor $61 subtype two",
+      "offset": "+$34",
+      "size": 2,
+      "meaning": "The creator stores its direct-page address. The emitter uses the linked integer X and Y without validating the target here.",
+      "refs": [
+        "03D1DA",
+        "03D3C4",
+        "03D3C6",
+        "03D3CF"
+      ]
+    },
+    {
+      "base": "Actor $61 subtype two",
+      "offset": "+$36",
+      "size": 1,
+      "meaning": "Even offsets 0,2,4,6 copied unchanged into the projectile subtype when twice the request byte matches.",
+      "refs": [
+        "03D1D4",
+        "03D3BD",
+        "03D3F3",
+        "03D407"
+      ]
+    },
+    {
+      "base": "WRAM bank $7E",
+      "offset": "$2683",
+      "size": 3,
+      "meaning": "Command stub at the third byte offset of the $014F-byte copy from $00CCF2. The target is in WRAM, not directly in LoROM.",
+      "refs": [
+        "00CE46",
+        "00CE4A",
+        "00CCF5",
+        "07F0DA",
+        "07F118",
+        "07F149"
+      ]
+    },
+    {
+      "base": "ROM bank $06",
+      "offset": "$DB73 + 4*i",
+      "size": 4,
+      "meaning": "Four signed emitter coordinate pairs relative to the owner. X is -48 throughout. Y is -56,-16,24,64.",
+      "refs": [
+        "03D3C2",
+        "03D3CA",
+        "03D3D3"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$0740 + 2*i",
+      "size": 2,
+      "meaning": "Priority zero queue of at most 32 direct-page addresses indexed by $00E9.",
+      "refs": [
+        "00D8B0",
+        "00D8B5",
+        "00D8BC",
+        "00D8C1"
+      ]
+    },
+    {
+      "base": "Splitter producer",
+      "offset": "+$33",
+      "size": 1,
+      "meaning": "Own countdown starts at 60. A failed projectile request still advances this countdown.",
+      "refs": [
+        "02CFF0",
+        "02D006",
+        "02D032"
+      ]
+    }
+  ],
+  "pointers": [
+    {
+      "at": "80FB70",
+      "width": 3,
+      "bank": "07",
+      "target": "07ED68",
+      "use": "80FB6F",
+      "meaning": "Long pointer to the projectile $2B subtype dispatcher."
+    },
+    {
+      "at": "07ED6D",
+      "width": 2,
+      "bank": "07",
+      "target": "07ED79",
+      "use": "07ED6A",
+      "meaning": "Offset $00, Y threshold bounce."
+    },
+    {
+      "at": "07ED7F",
+      "width": 2,
+      "bank": "07",
+      "target": "07ED83",
+      "use": "07ED7B",
+      "meaning": "Subtype $00 mode $00."
+    },
+    {
+      "at": "07ED81",
+      "width": 2,
+      "bank": "07",
+      "target": "07EDC7",
+      "use": "07ED7B",
+      "meaning": "Subtype $00 mode $02."
+    },
+    {
+      "at": "07ED6F",
+      "width": 2,
+      "bank": "07",
+      "target": "07EDF3",
+      "use": "07ED6A",
+      "meaning": "Offset $02, signed speed and timer."
+    },
+    {
+      "at": "07EDF9",
+      "width": 2,
+      "bank": "07",
+      "target": "07EDFD",
+      "use": "07EDF5",
+      "meaning": "Subtype $02 mode $00."
+    },
+    {
+      "at": "07EDFB",
+      "width": 2,
+      "bank": "07",
+      "target": "07EE4A",
+      "use": "07EDF5",
+      "meaning": "Subtype $02 mode $02."
+    },
+    {
+      "at": "07ED71",
+      "width": 2,
+      "bank": "07",
+      "target": "07EE72",
+      "use": "07ED6A",
+      "meaning": "Offset $04, steering."
+    },
+    {
+      "at": "07EE78",
+      "width": 2,
+      "bank": "07",
+      "target": "07EE7C",
+      "use": "07EE74",
+      "meaning": "Subtype $04 mode $00."
+    },
+    {
+      "at": "07EE7A",
+      "width": 2,
+      "bank": "07",
+      "target": "07EEB8",
+      "use": "07EE74",
+      "meaning": "Subtype $04 mode $02."
+    },
+    {
+      "at": "07ED73",
+      "width": 2,
+      "bank": "07",
+      "target": "07EEE4",
+      "use": "07ED6A",
+      "meaning": "Offset $06, fast horizontal."
+    },
+    {
+      "at": "07EEEA",
+      "width": 2,
+      "bank": "07",
+      "target": "07EEEE",
+      "use": "07EEE6",
+      "meaning": "Subtype $06 mode $00."
+    },
+    {
+      "at": "07EEEC",
+      "width": 2,
+      "bank": "07",
+      "target": "07EF34",
+      "use": "07EEE6",
+      "meaning": "Subtype $06 mode $02."
+    },
+    {
+      "at": "07ED75",
+      "width": 2,
+      "bank": "07",
+      "target": "07EF50",
+      "use": "07ED6A",
+      "meaning": "Offset $08, delayed split."
+    },
+    {
+      "at": "07EF56",
+      "width": 2,
+      "bank": "07",
+      "target": "07EF5E",
+      "use": "07EF52",
+      "meaning": "Subtype $08 mode $00."
+    },
+    {
+      "at": "07EF58",
+      "width": 2,
+      "bank": "07",
+      "target": "07EFAF",
+      "use": "07EF52",
+      "meaning": "Subtype $08 mode $02."
+    },
+    {
+      "at": "07EF5A",
+      "width": 2,
+      "bank": "07",
+      "target": "07EFD9",
+      "use": "07EF52",
+      "meaning": "Subtype $08 mode $04."
+    },
+    {
+      "at": "07EF5C",
+      "width": 2,
+      "bank": "07",
+      "target": "07F001",
+      "use": "07EF52",
+      "meaning": "Subtype $08 mode $06."
+    },
+    {
+      "at": "07ED77",
+      "width": 2,
+      "bank": "07",
+      "target": "07F05A",
+      "use": "07ED6A",
+      "meaning": "Offset $0A, split child."
+    },
+    {
+      "at": "07F060",
+      "width": 2,
+      "bank": "07",
+      "target": "07F064",
+      "use": "07F05C",
+      "meaning": "Subtype $0A mode $00."
+    },
+    {
+      "at": "07F062",
+      "width": 2,
+      "bank": "07",
+      "target": "07F09E",
+      "use": "07F05C",
+      "meaning": "Subtype $0A mode $02."
+    },
+    {
+      "at": "80FA8D",
+      "width": 2,
+      "bank": "80",
+      "target": "80FB6F",
+      "use": "80D1BE",
+      "meaning": "Projectile $2B in the bank $80 table starting at $FA37."
+    },
+    {
+      "at": "00D88F",
+      "width": 2,
+      "bank": "00",
+      "target": "00D8B0",
+      "use": "00D88C",
+      "meaning": "Queue service at offset 0. These projectiles initialize offset zero."
+    },
+    {
+      "at": "00D891",
+      "width": 2,
+      "bank": "00",
+      "target": "00D8C5",
+      "use": "00D88C",
+      "meaning": "Queue service at offset 2. These projectiles initialize offset zero."
+    },
+    {
+      "at": "00D893",
+      "width": 2,
+      "bank": "00",
+      "target": "00D8DA",
+      "use": "00D88C",
+      "meaning": "Queue service at offset 4. These projectiles initialize offset zero."
+    },
+    {
+      "at": "00D895",
+      "width": 2,
+      "bank": "00",
+      "target": "00D8EF",
+      "use": "00D88C",
+      "meaning": "Queue service at offset 6. These projectiles initialize offset zero."
+    },
+    {
+      "at": "00D897",
+      "width": 2,
+      "bank": "00",
+      "target": "00D904",
+      "use": "00D88C",
+      "meaning": "Queue service at offset 8. These projectiles initialize offset zero."
+    },
+    {
+      "at": "00D899",
+      "width": 2,
+      "bank": "00",
+      "target": "00D89B",
+      "use": "00D88C",
+      "meaning": "Queue service at offset 10. These projectiles initialize offset zero."
+    },
+    {
+      "at": "07EDAA",
+      "width": 2,
+      "bank": "06",
+      "target": "06E1D7",
+      "use": "07EDA9",
+      "meaning": "Subtype zero collision descriptor. Immediate word interpreted under DBR $06."
+    },
+    {
+      "at": "07EE24",
+      "width": 2,
+      "bank": "06",
+      "target": "06E1E1",
+      "use": "07EE23",
+      "meaning": "Subtype two collision descriptor. Immediate word interpreted under DBR $06."
+    },
+    {
+      "at": "07EEA3",
+      "width": 2,
+      "bank": "06",
+      "target": "06E1D7",
+      "use": "07EEA2",
+      "meaning": "Subtype four collision descriptor. Immediate word interpreted under DBR $06."
+    },
+    {
+      "at": "07EF15",
+      "width": 2,
+      "bank": "06",
+      "target": "06E1E5",
+      "use": "07EF14",
+      "meaning": "Subtype six collision descriptor. Immediate word interpreted under DBR $06."
+    },
+    {
+      "at": "07EF85",
+      "width": 2,
+      "bank": "06",
+      "target": "06E1D7",
+      "use": "07EF84",
+      "meaning": "Subtype eight collision descriptor. Immediate word interpreted under DBR $06."
+    },
+    {
+      "at": "07F08B",
+      "width": 2,
+      "bank": "06",
+      "target": "06E1D7",
+      "use": "07F08A",
+      "meaning": "Subtype ten collision descriptor. Immediate word interpreted under DBR $06."
+    },
+    {
+      "at": "02CFF9",
+      "width": 3,
+      "bank": "08",
+      "target": "08C690",
+      "use": "02CFF8",
+      "meaning": "Select a script."
+    },
+    {
+      "at": "02D003",
+      "width": 3,
+      "bank": "00",
+      "target": "00DB1C",
+      "use": "02D002",
+      "meaning": "Attempt projectile allocation."
+    },
+    {
+      "at": "02D041",
+      "width": 3,
+      "bank": "08",
+      "target": "08C673",
+      "use": "02D040",
+      "meaning": "Tick the script."
+    },
+    {
+      "at": "03D3F8",
+      "width": 3,
+      "bank": "00",
+      "target": "00DB1C",
+      "use": "03D3F7",
+      "meaning": "Attempt projectile allocation."
+    },
+    {
+      "at": "07EDC4",
+      "width": 3,
+      "bank": "08",
+      "target": "08C690",
+      "use": "07EDC3",
+      "meaning": "Select a script."
+    },
+    {
+      "at": "07EDC8",
+      "width": 3,
+      "bank": "00",
+      "target": "00D98D",
+      "use": "07EDC7",
+      "meaning": "Apply gravity."
+    },
+    {
+      "at": "07EDDC",
+      "width": 3,
+      "bank": "08",
+      "target": "08D752",
+      "use": "07EDDB",
+      "meaning": "Test contact."
+    },
+    {
+      "at": "07EDE0",
+      "width": 3,
+      "bank": "00",
+      "target": "00D813",
+      "use": "07EDDF",
+      "meaning": "Test outer limits."
+    },
+    {
+      "at": "07EDE6",
+      "width": 3,
+      "bank": "00",
+      "target": "00DB67",
+      "use": "07EDE5",
+      "meaning": "Release a projectile."
+    },
+    {
+      "at": "07EDEB",
+      "width": 3,
+      "bank": "08",
+      "target": "08C673",
+      "use": "07EDEA",
+      "meaning": "Tick the script."
+    },
+    {
+      "at": "07EDEF",
+      "width": 3,
+      "bank": "00",
+      "target": "00D859",
+      "use": "07EDEE",
+      "meaning": "Test draw window."
+    },
+    {
+      "at": "07EE43",
+      "width": 3,
+      "bank": "08",
+      "target": "08C690",
+      "use": "07EE42",
+      "meaning": "Select a script."
+    },
+    {
+      "at": "07EE53",
+      "width": 3,
+      "bank": "00",
+      "target": "00D93A",
+      "use": "07EE52",
+      "meaning": "Decelerate upward motion."
+    },
+    {
+      "at": "07EE59",
+      "width": 3,
+      "bank": "00",
+      "target": "00D974",
+      "use": "07EE58",
+      "meaning": "Increase upward speed."
+    },
+    {
+      "at": "07EE5D",
+      "width": 3,
+      "bank": "08",
+      "target": "08D752",
+      "use": "07EE5C",
+      "meaning": "Test contact."
+    },
+    {
+      "at": "07EE65",
+      "width": 3,
+      "bank": "00",
+      "target": "00DB67",
+      "use": "07EE64",
+      "meaning": "Release a projectile."
+    },
+    {
+      "at": "07EE6A",
+      "width": 3,
+      "bank": "08",
+      "target": "08C673",
+      "use": "07EE69",
+      "meaning": "Tick the script."
+    },
+    {
+      "at": "07EE6E",
+      "width": 3,
+      "bank": "00",
+      "target": "00D859",
+      "use": "07EE6D",
+      "meaning": "Test draw window."
+    },
+    {
+      "at": "07EEB5",
+      "width": 3,
+      "bank": "08",
+      "target": "08C690",
+      "use": "07EEB4",
+      "meaning": "Select a script."
+    },
+    {
+      "at": "07EEB9",
+      "width": 2,
+      "bank": "07",
+      "target": "07F0BA",
+      "use": "07EEB8",
+      "meaning": "Turn toward the player."
+    },
+    {
+      "at": "07EEBC",
+      "width": 2,
+      "bank": "07",
+      "target": "07F0FF",
+      "use": "07EEBB",
+      "meaning": "Generate steering velocity."
+    },
+    {
+      "at": "07EEBF",
+      "width": 3,
+      "bank": "00",
+      "target": "00D9AF",
+      "use": "07EEBE",
+      "meaning": "Integrate current velocities."
+    },
+    {
+      "at": "07EEC3",
+      "width": 3,
+      "bank": "08",
+      "target": "08D752",
+      "use": "07EEC2",
+      "meaning": "Test contact."
+    },
+    {
+      "at": "07EEC7",
+      "width": 3,
+      "bank": "08",
+      "target": "08CD5E",
+      "use": "07EEC6",
+      "meaning": "Refresh secondary conditions."
+    },
+    {
+      "at": "07EED1",
+      "width": 3,
+      "bank": "00",
+      "target": "00D813",
+      "use": "07EED0",
+      "meaning": "Test outer limits."
+    },
+    {
+      "at": "07EED7",
+      "width": 3,
+      "bank": "00",
+      "target": "00DB67",
+      "use": "07EED6",
+      "meaning": "Release a projectile."
+    },
+    {
+      "at": "07EEDC",
+      "width": 3,
+      "bank": "08",
+      "target": "08C673",
+      "use": "07EEDB",
+      "meaning": "Tick the script."
+    },
+    {
+      "at": "07EEE0",
+      "width": 3,
+      "bank": "00",
+      "target": "00D859",
+      "use": "07EEDF",
+      "meaning": "Test draw window."
+    },
+    {
+      "at": "07EF31",
+      "width": 3,
+      "bank": "08",
+      "target": "08C690",
+      "use": "07EF30",
+      "meaning": "Select a script."
+    },
+    {
+      "at": "07EF35",
+      "width": 3,
+      "bank": "00",
+      "target": "00D9AF",
+      "use": "07EF34",
+      "meaning": "Integrate current velocities."
+    },
+    {
+      "at": "07EF39",
+      "width": 3,
+      "bank": "08",
+      "target": "08D752",
+      "use": "07EF38",
+      "meaning": "Test contact."
+    },
+    {
+      "at": "07EF3D",
+      "width": 3,
+      "bank": "00",
+      "target": "00D813",
+      "use": "07EF3C",
+      "meaning": "Test outer limits."
+    },
+    {
+      "at": "07EF43",
+      "width": 3,
+      "bank": "00",
+      "target": "00DB67",
+      "use": "07EF42",
+      "meaning": "Release a projectile."
+    },
+    {
+      "at": "07EF48",
+      "width": 3,
+      "bank": "08",
+      "target": "08C673",
+      "use": "07EF47",
+      "meaning": "Tick the script."
+    },
+    {
+      "at": "07EF4C",
+      "width": 3,
+      "bank": "00",
+      "target": "00D859",
+      "use": "07EF4B",
+      "meaning": "Test draw window."
+    },
+    {
+      "at": "07EFA1",
+      "width": 3,
+      "bank": "08",
+      "target": "08C690",
+      "use": "07EFA0",
+      "meaning": "Select a script."
+    },
+    {
+      "at": "07EFA5",
+      "width": 3,
+      "bank": "08",
+      "target": "08CB42",
+      "use": "07EFA4",
+      "meaning": "Draw the travel interval."
+    },
+    {
+      "at": "07EFB0",
+      "width": 3,
+      "bank": "00",
+      "target": "00D9AF",
+      "use": "07EFAF",
+      "meaning": "Integrate current velocities."
+    },
+    {
+      "at": "07EFB4",
+      "width": 3,
+      "bank": "08",
+      "target": "08D752",
+      "use": "07EFB3",
+      "meaning": "Test contact."
+    },
+    {
+      "at": "07EFC6",
+      "width": 3,
+      "bank": "00",
+      "target": "00D813",
+      "use": "07EFC5",
+      "meaning": "Test outer limits."
+    },
+    {
+      "at": "07EFCC",
+      "width": 3,
+      "bank": "00",
+      "target": "00DB67",
+      "use": "07EFCB",
+      "meaning": "Release a projectile."
+    },
+    {
+      "at": "07EFD1",
+      "width": 3,
+      "bank": "08",
+      "target": "08C673",
+      "use": "07EFD0",
+      "meaning": "Tick the script."
+    },
+    {
+      "at": "07EFD5",
+      "width": 3,
+      "bank": "00",
+      "target": "00D859",
+      "use": "07EFD4",
+      "meaning": "Test draw window."
+    },
+    {
+      "at": "07EFDA",
+      "width": 3,
+      "bank": "08",
+      "target": "08D752",
+      "use": "07EFD9",
+      "meaning": "Test contact."
+    },
+    {
+      "at": "07EFEA",
+      "width": 3,
+      "bank": "08",
+      "target": "08C690",
+      "use": "07EFE9",
+      "meaning": "Select a script."
+    },
+    {
+      "at": "07EFEE",
+      "width": 3,
+      "bank": "00",
+      "target": "00D813",
+      "use": "07EFED",
+      "meaning": "Test outer limits."
+    },
+    {
+      "at": "07EFF4",
+      "width": 3,
+      "bank": "00",
+      "target": "00DB67",
+      "use": "07EFF3",
+      "meaning": "Release a projectile."
+    },
+    {
+      "at": "07EFF9",
+      "width": 3,
+      "bank": "08",
+      "target": "08C673",
+      "use": "07EFF8",
+      "meaning": "Tick the script."
+    },
+    {
+      "at": "07EFFD",
+      "width": 3,
+      "bank": "00",
+      "target": "00D859",
+      "use": "07EFFC",
+      "meaning": "Test draw window."
+    },
+    {
+      "at": "07F015",
+      "width": 3,
+      "bank": "00",
+      "target": "00DB1C",
+      "use": "07F014",
+      "meaning": "Attempt projectile allocation."
+    },
+    {
+      "at": "07F04D",
+      "width": 3,
+      "bank": "00",
+      "target": "00DB67",
+      "use": "07F04C",
+      "meaning": "Release a projectile."
+    },
+    {
+      "at": "07F052",
+      "width": 3,
+      "bank": "08",
+      "target": "08C673",
+      "use": "07F051",
+      "meaning": "Tick the script."
+    },
+    {
+      "at": "07F056",
+      "width": 3,
+      "bank": "00",
+      "target": "00D859",
+      "use": "07F055",
+      "meaning": "Test draw window."
+    },
+    {
+      "at": "07F092",
+      "width": 2,
+      "bank": "07",
+      "target": "07F12B",
+      "use": "07F091",
+      "meaning": "Generate split velocity."
+    },
+    {
+      "at": "07F09B",
+      "width": 3,
+      "bank": "08",
+      "target": "08C690",
+      "use": "07F09A",
+      "meaning": "Select a script."
+    },
+    {
+      "at": "07F09F",
+      "width": 3,
+      "bank": "00",
+      "target": "00D9AF",
+      "use": "07F09E",
+      "meaning": "Integrate current velocities."
+    },
+    {
+      "at": "07F0A3",
+      "width": 3,
+      "bank": "08",
+      "target": "08D752",
+      "use": "07F0A2",
+      "meaning": "Test contact."
+    },
+    {
+      "at": "07F0A7",
+      "width": 3,
+      "bank": "00",
+      "target": "00D813",
+      "use": "07F0A6",
+      "meaning": "Test outer limits."
+    },
+    {
+      "at": "07F0AD",
+      "width": 3,
+      "bank": "00",
+      "target": "00DB67",
+      "use": "07F0AC",
+      "meaning": "Release a projectile."
+    },
+    {
+      "at": "07F0B2",
+      "width": 3,
+      "bank": "08",
+      "target": "08C673",
+      "use": "07F0B1",
+      "meaning": "Tick the script."
+    },
+    {
+      "at": "07F0B6",
+      "width": 3,
+      "bank": "00",
+      "target": "00D859",
+      "use": "07F0B5",
+      "meaning": "Test draw window."
+    },
+    {
+      "at": "08D76F",
+      "width": 3,
+      "bank": "08",
+      "target": "08D865",
+      "use": "08D76E",
+      "meaning": "Compare targets."
+    },
+    {
+      "at": "08D785",
+      "width": 3,
+      "bank": "08",
+      "target": "08D865",
+      "use": "08D784",
+      "meaning": "Compare targets."
+    },
+    {
+      "at": "80D167",
+      "width": 2,
+      "bank": "80",
+      "target": "80D1AA",
+      "use": "80D166",
+      "meaning": "Dispatch with position capture."
+    },
+    {
+      "at": "80D18B",
+      "width": 2,
+      "bank": "80",
+      "target": "80D1B4",
+      "use": "80D18A",
+      "meaning": "Dispatch without position capture."
+    },
+    {
+      "at": "80D194",
+      "width": 3,
+      "bank": "00",
+      "target": "00D859",
+      "use": "80D193",
+      "meaning": "Test draw window."
+    },
+    {
+      "at": "80FC50",
+      "width": 2,
+      "bank": "80",
+      "target": "80FE36",
+      "use": "80D225",
+      "meaning": "Actor $61 word, distinct from the projectile ID and table."
+    },
+    {
+      "at": "80FE37",
+      "width": 3,
+      "bank": "03",
+      "target": "03D0CE",
+      "use": "80FE36",
+      "meaning": "Actor controller in bank $03."
+    },
+    {
+      "at": "03D0D4",
+      "width": 2,
+      "bank": "03",
+      "target": "03D0DC",
+      "use": "03D0D0",
+      "meaning": "Actor variant offset 0."
+    },
+    {
+      "at": "03D0D6",
+      "width": 2,
+      "bank": "03",
+      "target": "03D37D",
+      "use": "03D0D0",
+      "meaning": "Actor variant offset 2."
+    },
+    {
+      "at": "03D0D8",
+      "width": 2,
+      "bank": "03",
+      "target": "03D542",
+      "use": "03D0D0",
+      "meaning": "Actor variant offset 4."
+    },
+    {
+      "at": "03D0DA",
+      "width": 2,
+      "bank": "03",
+      "target": "03D5B1",
+      "use": "03D0D0",
+      "meaning": "Actor variant offset 6."
+    },
+    {
+      "at": "03D382",
+      "width": 2,
+      "bank": "03",
+      "target": "03D38C",
+      "use": "03D37F",
+      "meaning": "Emitter mode offset 0."
+    },
+    {
+      "at": "03D384",
+      "width": 2,
+      "bank": "03",
+      "target": "03D3B1",
+      "use": "03D37F",
+      "meaning": "Emitter mode offset 2."
+    },
+    {
+      "at": "03D386",
+      "width": 2,
+      "bank": "03",
+      "target": "03D42B",
+      "use": "03D37F",
+      "meaning": "Emitter mode offset 4."
+    },
+    {
+      "at": "03D388",
+      "width": 2,
+      "bank": "03",
+      "target": "03D498",
+      "use": "03D37F",
+      "meaning": "Emitter mode offset 6."
+    },
+    {
+      "at": "03D38A",
+      "width": 2,
+      "bank": "03",
+      "target": "03D4A1",
+      "use": "03D37F",
+      "meaning": "Emitter mode offset 8."
+    },
+    {
+      "at": "02CFE6",
+      "width": 2,
+      "bank": "02",
+      "target": "02CFEA",
+      "use": "02CFE3",
+      "meaning": "Step zero requests the splitter once."
+    },
+    {
+      "at": "02CFE8",
+      "width": 2,
+      "bank": "02",
+      "target": "02D032",
+      "use": "02CFE3",
+      "meaning": "Step two rejoins the countdown after the request."
+    },
+    {
+      "at": "07F0DB",
+      "width": 3,
+      "bank": "7E",
+      "target": "7E2683",
+      "use": "07F0DA",
+      "meaning": "Long address of the WRAM CX4 command bridge."
+    },
+    {
+      "at": "07F119",
+      "width": 3,
+      "bank": "7E",
+      "target": "7E2683",
+      "use": "07F118",
+      "meaning": "Long address of the WRAM CX4 command bridge."
+    },
+    {
+      "at": "07F14A",
+      "width": 3,
+      "bank": "7E",
+      "target": "7E2683",
+      "use": "07F149",
+      "meaning": "Long address of the WRAM CX4 command bridge."
+    }
+  ],
+  "gaps": [
+    "The labels describe control flow only. No named encounter, exact runtime sequence or managed parity is asserted. The cited actor files establish shared conventions and separate projectile cases.",
+    "Low bank $00 and its $80 ROM mirror represent the same code. The data tables assume DBR $06. Only the table reads and CX4 command interface are interpreted. Exact coprocessor results, frame order and script timing have not been observed.",
+    "The turn routine compares a masked difference but does not mask the stored angle on increment or decrement. For equal headings it still turns by two. The low velocity words and coordinate fractions can wrap.",
+    "Contact dispatch is traced through the eligibility and target branches. The receiver responses and the producer lifecycles beyond the request paths are outside this note.",
+    "The emitter creator assumes a free actor slot and writes through X without testing the returned flag. Whether that pool can be full at this point remains open. The placed subtype-zero ancestor is context only. Its full initialization path and scene timing are not traced here."
+  ]
+}

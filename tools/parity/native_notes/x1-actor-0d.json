@@ -1,0 +1,1876 @@
+{
+  "id": "x1-actor-0d",
+  "game": "X1",
+  "title": "Rush Roader terrain response, turns and damage zones",
+  "summary": "X1 USA 1.0. BaseEngine maps selector $0D to RushRoader, consistent with the ROM combat values and the movement constants. Two nested dispatch levels control chase, braking, air recovery, a persistent damage response and wall rebound. The ROM uses separate attack tests for two body regions. An accepted nonlethal response in the first region selects mode $08 before the second test. No damage-above-two comparison appears in that branch. The seven-byte default streams reached from $85:82C2 give these decimal tuples of stage, stream index, ID, parameter, X and Y. (6,48,13,2,3910,884), (6,51,13,0,4140,946), (6,55,13,2,4488,1186), (6,64,13,0,4889,1072), (6,65,13,2,5107,925), (6,68,13,0,5456,1085), (6,75,13,2,5654,1182), (11,33,13,2,1216,692).",
+  "sources": [
+    "EnemyExtractor/RomImage.cs",
+    "MegaEDXCore/MegaEDX/MMXCore.cs",
+    "XSharp/Engine/BaseEngine.cs",
+    "XSharp/Engine/Entities/Enemies/RushRoader.cs",
+    "XSharp.Tests/X1EnemyCombatTests.cs",
+    "XSharp.Tests/X1EnemyCombatParity.md"
+  ],
+  "blocks": [
+    {
+      "at": "80D550",
+      "count": 7,
+      "m": 16,
+      "x": 8,
+      "role": "Resolve the enemy directory.",
+      "notes": {
+        "80D550": "The ordinary slot loop uses byte indexes. Restore byte A before dispatch.",
+        "80D556": "Read the ID from the current 64-byte enemy slot.",
+        "80D558": "Double $0D to $1A. ASL clears carry for this ID, relevant to the rebound entry.",
+        "80D55A": "Jump through the program-bank word at $F8F3 + $1A."
+      }
+    },
+    {
+      "at": "80FA08",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Rush Roader bridge.",
+      "notes": {
+        "80FA08": "Long-call the bank $88 controller with the enemy direct page intact.",
+        "80FA0C": "Return to the pool loop. RTS has no width-dependent operand."
+      }
+    },
+    {
+      "at": "888F2A",
+      "count": 8,
+      "m": 8,
+      "x": 8,
+      "role": "Run the phase and reapply orientation.",
+      "notes": {
+        "888F2C": "Phase is an even byte offset in the bank $88 table.",
+        "888F2F": "Process the shared presentation request after the phase. The retirement path can leave 16-bit indexes. This call saves status and the following byte operations do not depend on X width.",
+        "888F35": "Keep only the low six bits of the existing flags.",
+        "888F39": "Merge the local direction after the phase, including a phase that just changed or released the slot."
+      }
+    },
+    {
+      "at": "888F42",
+      "count": 36,
+      "m": 8,
+      "x": 8,
+      "role": "Initialize combat, subtype and facing.",
+      "notes": {
+        "888F42": "The common initializer sets phase 2, damage selector 3 and clears +$30 and words +$1A through +$1E. Bank $86 is the assumed DB for absolute ROM tables.",
+        "888F48": "Set local resource index $07.",
+        "888F4E": "Parameter zero selects 0. Any nonzero value selects 8.",
+        "888F54": "Seed both +$18 and +$2F with this value.",
+        "888F58": "Choose presentation priority offset 4.",
+        "888F5E": "Clear the persistent response flag, after clearing +$33 and terrain contacts.",
+        "888F62": "Set contact damage to 2.",
+        "888F66": "Set HP to 6. The immediate load starts at file offset $40F64.",
+        "888F71": "Use the sign of player X minus actor X. Equality selects $40.",
+        "888F75": "Store facing in the high byte of the word beginning at +$36.",
+        "888F7C": "Word BIT tests bit 6 of +$37 through V.",
+        "888F81": "Seed signed horizontal speed to +448 or -448 in units of 1/256 pixel per update.",
+        "888F86": "Store $AA2D at +$31. Its subsequent consumer is outside this controller.",
+        "888F8C": "Install animation 0. The first chase substate will clear the speed after using its sign."
+      }
+    },
+    {
+      "at": "888F91",
+      "count": 6,
+      "m": 8,
+      "x": 8,
+      "role": "Run movement before visibility and retirement.",
+      "notes": {
+        "888F93": "Select one of six secondary modes by byte offset.",
+        "888F96": "Update the submission flag before testing contacts.",
+        "888F9A": "Test X in [scroll X - 64, scroll X + 320) and Y in [scroll Y - 64, scroll Y + 288).",
+        "888F9E": "Retain on carry clear.",
+        "888FA0": "Rearm the linked event and release the actor when outside."
+      }
+    },
+    {
+      "at": "888FA4",
+      "count": 1,
+      "m": 8,
+      "x": 16,
+      "role": "Exit after distance retirement.",
+      "notes": {
+        "888FA4": "The rearm helper returns with byte A and word indexes."
+      }
+    },
+    {
+      "at": "888FA5",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "Test contact with the player.",
+      "notes": {
+        "888FAA": "Select the $86:C8A3 contact descriptor using a word store.",
+        "888FAC": "Run contact handling. The ordinary and hit exits restore byte indexes."
+      }
+    },
+    {
+      "at": "888FB0",
+      "count": 6,
+      "m": 8,
+      "x": 8,
+      "role": "Gate the first weapon test.",
+      "notes": {
+        "888FB2": "Once +$36 is nonzero skip this region, including the material path below.",
+        "888FB9": "Install the lower descriptor at $86:C8A7.",
+        "888FBB": "Scan player weapons. The service returns byte A and indexes, with Z indicating a zero response."
+      }
+    },
+    {
+      "at": "888FBF",
+      "count": 12,
+      "m": 8,
+      "x": 8,
+      "role": "Route a hit to death or mode 8.",
+      "notes": {
+        "888FBF": "A zero response proceeds to the grounded material test.",
+        "888FC5": "An empty low seven HP bits field selects death.",
+        "888FC9": "Clear flag bits 1 through 3.",
+        "888FCD": "Remain in active phase 2.",
+        "888FD1": "A surviving hit selects mode 8 regardless of the numeric damage amount at this site.",
+        "888FD3": "Reset its substate and return before the second weapon or terrain test."
+      }
+    },
+    {
+      "at": "888FD6",
+      "count": 9,
+      "m": 8,
+      "x": 8,
+      "role": "Check two grounded material codes.",
+      "notes": {
+        "888FDA": "Skip unless contact bit 2 is set.",
+        "888FE0": "Material $3E selects mode 8.",
+        "888FE4": "Only $3F also follows this path.",
+        "888FE6": "Reset substate and return through the mode 8 entry helper."
+      }
+    },
+    {
+      "at": "888FE9",
+      "count": 6,
+      "m": 8,
+      "x": 8,
+      "role": "Install the second weapon region.",
+      "notes": {
+        "888FEE": "Store the descriptor at $86:C8AB.",
+        "888FF4": "Refresh slot flags from the shared table at $7F:8307.",
+        "888FF6": "Run the second weapon scan."
+      }
+    },
+    {
+      "at": "888FFA",
+      "count": 11,
+      "m": 8,
+      "x": 8,
+      "role": "Resolve the second response and run terrain collision.",
+      "notes": {
+        "889004": "A surviving second-region hit continues without selecting mode 8.",
+        "889008": "Either lethal path requests phase 4 for the next dispatch.",
+        "888FFA": "Zero response skips the HP check.",
+        "888FFE": "Clear mask $0E after a nonzero response.",
+        "88900A": "Clear the secondary mode.",
+        "88900C": "Run terrain collision even after selecting death. It rebuilds +$2B for later movement."
+      }
+    },
+    {
+      "at": "88901D",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Dispatch chase.",
+      "notes": {
+        "88901F": "Substate +$03 is an even byte offset into three bank $88 words."
+      }
+    },
+    {
+      "at": "889028",
+      "count": 16,
+      "m": 8,
+      "x": 8,
+      "role": "Start accelerating from rest.",
+      "notes": {
+        "889034": "Store the acceleration byte from $86:C8C1.",
+        "889042": "Install animation 0.",
+        "889048": "Force a new terrain comparison with sentinel $FF.",
+        "88902A": "Select substate 2.",
+        "88902C": "For classes 0-3, $84:9ACD keeps the index for negative velocity and maps positive motion through $86:BB9A (1,0,3,2). Raw class 4 gives 5 for negative and 4 for positive motion. At rest bit 6 of +$11 chooses the direction.",
+        "88903E": "Clear both velocity words after clearing vertical acceleration.",
+        "88904A": "Tail-call the terrain change helper."
+      }
+    },
+    {
+      "at": "88904D",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "Require floor contact while accelerating.",
+      "notes": {
+        "889051": "Bit 2 means grounded.",
+        "889053": "No floor selects mode 6."
+      }
+    },
+    {
+      "at": "889056",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "React to a wall before accelerating.",
+      "notes": {
+        "889058": "Continue only if both side bits are clear.",
+        "88905A": "A side hit at this speed selects braking, unlike cruising."
+      }
+    },
+    {
+      "at": "88905D",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "Accelerate toward decreasing X.",
+      "notes": {
+        "889061": "Subtract the acceleration at +$1F and integrate.",
+        "889065": "Join the common terrain check.",
+        "88905F": "Facing bit 6 selects the increasing X path."
+      }
+    },
+    {
+      "at": "889067",
+      "count": 7,
+      "m": 8,
+      "x": 8,
+      "role": "Check the special terrain departure after movement.",
+      "notes": {
+        "889067": "Add horizontal acceleration and integrate.",
+        "889075": "Only class 4 takes the launch path.",
+        "889077": "Enter mode 4.",
+        "88906D": "Skip if the special terrain latch is zero.",
+        "88906F": "Read the raw terrain class."
+      }
+    },
+    {
+      "at": "88907A",
+      "count": 13,
+      "m": 8,
+      "x": 8,
+      "role": "Read and orient the chase speed cap.",
+      "notes": {
+        "889085": "Read the positive cap magnitude.",
+        "889092": "If the negative cap minus current velocity is negative, keep accelerating.",
+        "889094": "Clamp when the leftward speed reaches or passes its cap.",
+        "88907A": "Refresh the terrain animation latch on class change.",
+        "88907D": "Read the direction-adjusted class, then double it for the word table.",
+        "88908A": "Use it directly when facing right."
+      }
+    },
+    {
+      "at": "889096",
+      "count": 7,
+      "m": 16,
+      "x": 8,
+      "role": "Apply the asymmetric cap comparison.",
+      "notes": {
+        "889098": "A nonnegative positive-cap difference continues acceleration. Equality on the right therefore delays cruising until overshoot.",
+        "88909A": "Store the oriented cap.",
+        "8890A0": "Switch to cruise substate 4."
+      }
+    },
+    {
+      "at": "8890A3",
+      "count": 4,
+      "m": 16,
+      "x": 8,
+      "role": "Check ahead while still accelerating.",
+      "notes": {
+        "8890A5": "Sample up to three depths ahead.",
+        "8890A8": "A nonzero sample allows continued movement.",
+        "8890AA": "All three zero results start braking."
+      }
+    },
+    {
+      "at": "8890AD",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Continue the acceleration animation.",
+      "notes": {
+        "8890AD": "Advance the existing animation."
+      }
+    },
+    {
+      "at": "8890B2",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "Check floor support while cruising.",
+      "notes": {
+        "8890B6": "Keep cruising only with ground contact.",
+        "8890B8": "Enter mode 6 if unsupported."
+      }
+    },
+    {
+      "at": "8890BB",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Distinguish a cruise wall impact.",
+      "notes": {
+        "8890BD": "Clear side bits allow a terrain check.",
+        "8890BF": "On either side bit select mode $0A instead of braking."
+      }
+    },
+    {
+      "at": "8890C2",
+      "count": 6,
+      "m": 8,
+      "x": 8,
+      "role": "Check for terrain departure while cruising.",
+      "notes": {
+        "8890C4": "No latch bypasses this check.",
+        "8890C6": "Classify raw terrain.",
+        "8890CC": "Continue unless raw class is 4.",
+        "8890CE": "Enter mode 4."
+      }
+    },
+    {
+      "at": "8890D1",
+      "count": 11,
+      "m": 8,
+      "x": 8,
+      "role": "Turn when the player moves behind the current heading.",
+      "notes": {
+        "8890D1": "Refresh the terrain-dependent cruise speed.",
+        "8890DD": "Player X at or to the right leaves X register at zero. Otherwise use $40.",
+        "8890E5": "The comparison survives SEP. Inequality means the player is ahead.",
+        "8890E7": "Matching the reverse-facing test starts braking."
+      }
+    },
+    {
+      "at": "8890EA",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Check the ground ahead before cruise movement.",
+      "notes": {
+        "8890EA": "Probe terrain at three possible depths.",
+        "8890ED": "Move only when at least one sample is nonzero.",
+        "8890EF": "No support selects braking."
+      }
+    },
+    {
+      "at": "8890F2",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Advance at cruise speed.",
+      "notes": {
+        "8890F2": "Integrate X only, using signed +$1A.",
+        "8890F6": "Advance animation."
+      }
+    },
+    {
+      "at": "8890FB",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Dispatch braking and turn completion.",
+      "notes": {
+        "8890FD": "Use substate offsets 0, 2 and 4."
+      }
+    },
+    {
+      "at": "889106",
+      "count": 23,
+      "m": 8,
+      "x": 8,
+      "role": "Seed the braking phase.",
+      "notes": {
+        "889108": "Advance to substate 2 and clear the special terrain latch.",
+        "889113": "Choose the signed 448 limit from direction bit 6 in +$37.",
+        "889123": "Leave magnitudes below 448 unchanged.",
+        "889125": "Otherwise force the direction-specific cap.",
+        "889127": "Clear vertical speed.",
+        "889133": "Start animation 1 while retaining the old heading.",
+        "88911A": "Take the absolute incoming horizontal velocity.",
+        "88912D": "Store a horizontal deceleration magnitude of eight."
+      }
+    },
+    {
+      "at": "889138",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "Check support before braking.",
+      "notes": {
+        "88913C": "Grounded actors continue.",
+        "88913E": "An unsupported actor switches to falling."
+      }
+    },
+    {
+      "at": "889141",
+      "count": 6,
+      "m": 8,
+      "x": 8,
+      "role": "Brake a right-facing actor.",
+      "notes": {
+        "889143": "A side collision stops both horizontal speed bytes immediately.",
+        "889147": "A clear direction bit takes the opposite acceleration path.",
+        "889149": "Subtract eight and integrate.",
+        "88914D": "Test the new speed."
+      }
+    },
+    {
+      "at": "88914F",
+      "count": 14,
+      "m": 8,
+      "x": 8,
+      "role": "Stop when horizontal speed falls below 64 units.",
+      "notes": {
+        "889157": "Use the absolute speed for the threshold.",
+        "889162": "At exactly $0040 keep braking.",
+        "889166": "Enter turn-completion substate 4.",
+        "88914F": "Add eight when facing left.",
+        "88916A": "Clear the high speed byte after clearing the low byte."
+      }
+    },
+    {
+      "at": "88916D",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "Conditionally continue the braking animation.",
+      "notes": {
+        "889171": "Only advance for a zero flag byte.",
+        "88916F": "Nonzero animation flags suppress the advance on this path."
+      }
+    },
+    {
+      "at": "889176",
+      "count": 8,
+      "m": 8,
+      "x": 8,
+      "role": "Wait for animation completion before changing heading.",
+      "notes": {
+        "889178": "A clear sign bit means keep waiting.",
+        "889182": "Restore animation 0.",
+        "889186": "Reset movement mode and substate.",
+        "88917E": "Flip direction bit 6 only now."
+      }
+    },
+    {
+      "at": "889189",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Wait for the turn signal.",
+      "notes": {
+        "889189": "Advance the animation when its sign bit is clear."
+      }
+    },
+    {
+      "at": "88918E",
+      "count": 13,
+      "m": 8,
+      "x": 8,
+      "role": "Launch on leaving a marked terrain class.",
+      "notes": {
+        "889190": "Nonzero +$03 means the launch has already occurred.",
+        "889192": "This mode uses a one-time flag rather than an even offset.",
+        "889194": "Decrement +$2F and clear +$33.",
+        "88919D": "Set upward speed to 768, keeping horizontal velocity.",
+        "8891A5": "Set vertical deceleration to 64 and horizontal acceleration to zero."
+      }
+    },
+    {
+      "at": "8891A8",
+      "count": 15,
+      "m": 8,
+      "x": 8,
+      "role": "Dampen vertical speed on each ground contact.",
+      "notes": {
+        "8891AC": "Without ground continue integrating.",
+        "8891B2": "Take the absolute vertical speed.",
+        "8891B9": "Store half the magnitude, rounded down.",
+        "8891C0": "At least 256 continues the bounce.",
+        "8891C4": "Below that threshold reset to chase after clearing +$2F."
+      }
+    },
+    {
+      "at": "8891C7",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Integrate a terrain bounce.",
+      "notes": {
+        "8891C7": "Subtract vertical acceleration from the upward velocity, then subtract velocity from world Y.",
+        "8891CB": "Advance animation."
+      }
+    },
+    {
+      "at": "8891D0",
+      "count": 12,
+      "m": 8,
+      "x": 8,
+      "role": "Begin a fall from rest.",
+      "notes": {
+        "8891D2": "Skip initialization on subsequent visits.",
+        "8891D8": "Clear both velocity words.",
+        "8891E0": "Set vertical acceleration 64 and zero horizontal acceleration.",
+        "8891E2": "Decrement +$2F.",
+        "8891E4": "Set the one-time initialization flag."
+      }
+    },
+    {
+      "at": "8891E7",
+      "count": 5,
+      "m": 8,
+      "x": 8,
+      "role": "Check landing after a fall.",
+      "notes": {
+        "8891EB": "No ground means keep falling.",
+        "8891EF": "Clear +$2F and return to chase when grounded."
+      }
+    },
+    {
+      "at": "8891F2",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Continue the fall.",
+      "notes": {
+        "8891F2": "Integrate vertical acceleration.",
+        "8891F6": "Advance animation."
+      }
+    },
+    {
+      "at": "8891FB",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Dispatch the persistent damage response.",
+      "notes": {
+        "8891FD": "Substate 0 enters this mode, 2 falls and 4 moves along the ground."
+      }
+    },
+    {
+      "at": "889206",
+      "count": 20,
+      "m": 8,
+      "x": 8,
+      "role": "Disable the first weapon region and select movement by ground contact.",
+      "notes": {
+        "889208": "Default to grounded substate 4.",
+        "889212": "A grounded actor skips the falling setup.",
+        "889218": "Clear both velocities if airborne.",
+        "889220": "Set vertical acceleration to 64.",
+        "889226": "Use substate 2 and also write 2 to +$2F.",
+        "88920A": "Clear the previous heading.",
+        "88920C": "Latch +$36 so the first weapon test is skipped thereafter.",
+        "88922A": "Select animation 2."
+      }
+    },
+    {
+      "at": "88922F",
+      "count": 7,
+      "m": 8,
+      "x": 8,
+      "role": "Wait for ground in the damage response.",
+      "notes": {
+        "889233": "An airborne actor moves without advancing animation here.",
+        "889237": "On contact resume grounded substate 4.",
+        "889239": "Restore +$2F to zero."
+      }
+    },
+    {
+      "at": "88923C",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Integrate the airborne response.",
+      "notes": {
+        "88923C": "Apply gravity and return."
+      }
+    },
+    {
+      "at": "889241",
+      "count": 14,
+      "m": 8,
+      "x": 8,
+      "role": "Re-enter falling if the damaged actor loses support.",
+      "notes": {
+        "889245": "Grounded actors use the animation direction bit.",
+        "889253": "Restore vertical acceleration 64.",
+        "889259": "Set substate and +$2F to 2.",
+        "88924B": "Clear velocities before another fall."
+      }
+    },
+    {
+      "at": "88925C",
+      "count": 13,
+      "m": 8,
+      "x": 8,
+      "role": "Drive damaged motion from animation flags.",
+      "notes": {
+        "889260": "Copy only bit 6 of the animation flags into the orientation.",
+        "889269": "Use positive horizontal speed when the copied bit is set.",
+        "889272": "Move horizontally without vertical integration.",
+        "889276": "Advance animation after the direction test.",
+        "88926E": "Store +341 or -341 in units of 1/256 pixel per update."
+      }
+    },
+    {
+      "at": "88927B",
+      "count": 19,
+      "m": 8,
+      "x": 8,
+      "role": "Begin a wall rebound from actual cruise speed.",
+      "notes": {
+        "889281": "Decrement +$2F on entry only.",
+        "889294": "Start with upward speed $0300.",
+        "88927D": "A nonzero substate continues the rebound.",
+        "88928B": "Negate X speed. The normal ID $0D dispatch cleared carry with ASL and this path has not changed it.",
+        "88928D": "Set carry for a negative negated value, giving a signed rotate right.",
+        "88928F": "Store the reversed half-speed. At magnitude $01C0 this gives magnitude $00E0, but terrain-dependent speeds give different results.",
+        "88929C": "Set vertical acceleration $40 with zero horizontal acceleration."
+      }
+    },
+    {
+      "at": "88929F",
+      "count": 17,
+      "m": 8,
+      "x": 8,
+      "role": "Choose another rebound or finish on landing.",
+      "notes": {
+        "8892A3": "Skip landing logic without ground contact.",
+        "8892AD": "Compare the negated impact velocity with $0100.",
+        "8892B0": "A nonnegative difference continues with reduced rebound speed.",
+        "8892B4": "Clear both velocities on the stopping path.",
+        "8892BC": "Clear vertical acceleration and load horizontal acceleration 4.",
+        "8892C0": "Clear +$2F and reset to chase."
+      }
+    },
+    {
+      "at": "8892C3",
+      "count": 4,
+      "m": 16,
+      "x": 8,
+      "role": "Reduce a continuing rebound.",
+      "notes": {
+        "8892C4": "Subtract 128 from the negated impact velocity before the integration call.",
+        "8892C7": "Store the new upward speed."
+      }
+    },
+    {
+      "at": "8892CB",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Integrate the rebound.",
+      "notes": {
+        "8892CB": "Subtract a further 64 from upward velocity through the normal acceleration path.",
+        "8892CF": "Advance animation after motion."
+      }
+    },
+    {
+      "at": "8892D4",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "Process death before the shared controller tail.",
+      "notes": {
+        "8892D6": "Request the shared drop service with A zero.",
+        "8892DA": "Request the small explosion at the current position.",
+        "8892DE": "Release the actor and rearm its linked placement."
+      }
+    },
+    {
+      "at": "8892E2",
+      "count": 1,
+      "m": 8,
+      "x": 16,
+      "role": "Return after death.",
+      "notes": {
+        "8892E2": "The rearm path leaves byte A and word indexes."
+      }
+    },
+    {
+      "at": "8892E3",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Select chase.",
+      "notes": {
+        "8892E3": "Set movement mode $00 and clear the substate. The next active dispatch performs initialization."
+      }
+    },
+    {
+      "at": "8892E8",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "Select terrain launch.",
+      "notes": {
+        "8892E8": "Set movement mode $04 and clear the substate. The next active dispatch performs initialization."
+      }
+    },
+    {
+      "at": "8892EF",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "Select fall.",
+      "notes": {
+        "8892EF": "Set movement mode $06 and clear the substate. The next active dispatch performs initialization."
+      }
+    },
+    {
+      "at": "8892F6",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "Select damage response.",
+      "notes": {
+        "8892F6": "Set movement mode $08 and clear the substate. The next active dispatch performs initialization."
+      }
+    },
+    {
+      "at": "8892FD",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "Select braking.",
+      "notes": {
+        "8892FD": "Set movement mode $02 and clear the substate. The next active dispatch performs initialization."
+      }
+    },
+    {
+      "at": "889304",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "Select wall rebound.",
+      "notes": {
+        "889304": "Set movement mode $0A and clear the substate. The next active dispatch performs initialization."
+      }
+    },
+    {
+      "at": "88930B",
+      "count": 20,
+      "m": 8,
+      "x": 8,
+      "role": "Probe for ground 32 pixels ahead at three depths.",
+      "notes": {
+        "889313": "Place the signed horizontal offset in +$29.",
+        "889317": "Begin 16 pixels below the actor.",
+        "889319": "Read the terrain material byte at the offset.",
+        "889325": "Retry 32 pixels below.",
+        "889331": "Last chance at 48 pixels below.",
+        "889335": "Return Z set only for three zero material bytes.",
+        "88930F": "Direction bit 6 selects +32, otherwise use signed -32.",
+        "88931F": "The first nonzero sample stops the search.",
+        "88932B": "Again stop on a nonzero sample."
+      }
+    },
+    {
+      "at": "889338",
+      "count": 25,
+      "m": 8,
+      "x": 8,
+      "role": "Refresh the cruise speed only when the direction-adjusted class changes.",
+      "notes": {
+        "889338": "Get the adjusted class from the terrain helper.",
+        "889341": "Skip recomputation if unchanged.",
+        "889347": "Classes 4 and 5 use the ordinary speed.",
+        "889353": "Negate it for leftward motion.",
+        "889366": "Classes 1 and 3 set +$33 to 3.",
+        "889368": "Install animation 3.",
+        "88933D": "Cache it as the candidate class.",
+        "88934E": "Read a positive word magnitude for classes 0 through 3.",
+        "88935B": "Class flag bytes at $86:C8C7 are $FF, $00, $FF, $00.",
+        "88935E": "A negative flag stores speed without starting animation 3. This branch does not clear an existing +$33.",
+        "88936C": "Save the new class."
+      }
+    },
+    {
+      "at": "88936E",
+      "count": 7,
+      "m": 16,
+      "x": 8,
+      "role": "Set the ordinary cruise magnitude or finish an even-class change.",
+      "notes": {
+        "889375": "Use +448 for bit 6 set, otherwise -448.",
+        "88936E": "Clear the terrain latch as a word, also clearing +$34. The common tail then copies zero into +$35.",
+        "88937A": "Also reached by classes 0 and 2 with their computed signed speed."
+      }
+    },
+    {
+      "at": "88937E",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Save the candidate class.",
+      "notes": {
+        "889380": "Store +$34 for the next comparison, including the zeroed byte on the ordinary-class path."
+      }
+    },
+    {
+      "at": "889383",
+      "count": 15,
+      "m": 8,
+      "x": 8,
+      "role": "Track terrain changes during chase acceleration.",
+      "notes": {
+        "889383": "Obtain the adjusted class.",
+        "889391": "Classes 4 and 5 leave it zero.",
+        "889395": "Classes 0 and 2 also leave it zero.",
+        "889399": "For classes 1 and 3 store 3.",
+        "88938B": "An unchanged class skips the animation test.",
+        "88938D": "Clear the special-class latch on change.",
+        "88939B": "Select animation 3.",
+        "8893A1": "Save the class for future updates."
+      }
+    }
+  ],
+  "fields": [
+    {
+      "base": "Rush Roader direct page",
+      "offset": "+$01",
+      "size": 1,
+      "meaning": "Primary phase. Common initialization enters 2 and zero remaining HP selects 4.",
+      "refs": [
+        "888F2A",
+        "888F42",
+        "888FCD",
+        "889008"
+      ]
+    },
+    {
+      "base": "Rush Roader direct page",
+      "offset": "+$02",
+      "size": 1,
+      "meaning": "Even movement offset. Values 0, 2, 4, 6, 8 and 10 select chase, brake, launch, fall, persistent response and wall rebound.",
+      "refs": [
+        "888F91",
+        "888FD1",
+        "8892E3",
+        "8892EA",
+        "8892F1",
+        "8892F8",
+        "8892FF",
+        "889306"
+      ]
+    },
+    {
+      "base": "Rush Roader direct page",
+      "offset": "+$03",
+      "size": 1,
+      "meaning": "Substate offset in modes 0, 2 and 8. Modes 4, 6 and 10 instead test a single initialization byte.",
+      "refs": [
+        "88901D",
+        "8890FB",
+        "88918E",
+        "8891D0",
+        "8891FB",
+        "88927B"
+      ]
+    },
+    {
+      "base": "Rush Roader direct page",
+      "offset": "+$05",
+      "size": 2,
+      "meaning": "Integer world X used for the initial facing choice and later comparison against player X at $0BAD.",
+      "refs": [
+        "888F6F",
+        "8890DB"
+      ]
+    },
+    {
+      "base": "Rush Roader direct page",
+      "offset": "+$0B",
+      "size": 1,
+      "meaning": "Subtype copied from event byte 4. Across seven stage $06 rows and one stage $0B row, only 0 and 2 occur. Initialization tests zero versus nonzero.",
+      "refs": [
+        "888F4C",
+        "888F4E"
+      ]
+    },
+    {
+      "base": "Rush Roader direct page",
+      "offset": "+$0F",
+      "size": 1,
+      "meaning": "Animation flags. Braking advances only when zero in substate 2. Substate 4 flips heading on bit 7. Mode 8 copies bit 6 each grounded movement update.",
+      "refs": [
+        "88916D",
+        "889176",
+        "88925C"
+      ]
+    },
+    {
+      "base": "Rush Roader direct page",
+      "offset": "+$11",
+      "size": 1,
+      "meaning": "Presentation flags. The common tail retains bits 0 through 5 and merges the heading. Response paths clear bits 1 through 3.",
+      "refs": [
+        "888F33",
+        "888F39",
+        "888FC9",
+        "888FF4",
+        "888FFE"
+      ]
+    },
+    {
+      "base": "Rush Roader direct page",
+      "offset": "+$18",
+      "size": 1,
+      "meaning": "Initial placement byte set to zero or eight from the subtype, overriding the common setup.",
+      "refs": [
+        "888F52"
+      ]
+    },
+    {
+      "base": "Rush Roader direct page",
+      "offset": "+$1A",
+      "size": 2,
+      "meaning": "Signed horizontal velocity in 1/256 pixel units. Motion adds it to X. The cap depends on terrain class.",
+      "refs": [
+        "888F81",
+        "88909A",
+        "889125",
+        "88926E",
+        "88928F",
+        "88937A"
+      ]
+    },
+    {
+      "base": "Rush Roader direct page",
+      "offset": "+$1C",
+      "size": 2,
+      "meaning": "Signed upward velocity in 1/256 pixel units. The integration service subtracts it from Y. The two bounce modes use different landing rules.",
+      "refs": [
+        "88919D",
+        "8891B9",
+        "889294",
+        "8892C7"
+      ]
+    },
+    {
+      "base": "Rush Roader direct page",
+      "offset": "+$1E",
+      "size": 1,
+      "meaning": "Vertical acceleration magnitude, subtracted from upward speed before movement. Air states use 64.",
+      "refs": [
+        "889036",
+        "8891A5",
+        "8891E0",
+        "889220",
+        "88929C"
+      ]
+    },
+    {
+      "base": "Rush Roader direct page",
+      "offset": "+$1F",
+      "size": 1,
+      "meaning": "Horizontal acceleration magnitude, first sampled from the six-byte class table. Braking loads eight.",
+      "refs": [
+        "889034",
+        "88912D",
+        "8891A1",
+        "8892BC"
+      ]
+    },
+    {
+      "base": "Rush Roader direct page",
+      "offset": "+$20",
+      "size": 2,
+      "meaning": "Current bank $86 collision descriptor. Contact uses $C8A3, first weapon zone $C8A7, second weapon zone $C8AB. Terrain collision sees the last selected descriptor.",
+      "refs": [
+        "888FAA",
+        "888FB9",
+        "888FEE",
+        "88900C"
+      ]
+    },
+    {
+      "base": "Rush Roader direct page",
+      "offset": "+$26",
+      "size": 1,
+      "meaning": "Base contact damage 2 before player protection.",
+      "refs": [
+        "888F62",
+        "888FAC"
+      ]
+    },
+    {
+      "base": "Rush Roader direct page",
+      "offset": "+$27",
+      "size": 1,
+      "meaning": "Initial HP 6. Lethality checks mask off bit 7.",
+      "refs": [
+        "888F66",
+        "888FC1",
+        "889000"
+      ]
+    },
+    {
+      "base": "Rush Roader direct page",
+      "offset": "+$29",
+      "size": 1,
+      "meaning": "Signed forward probe X offset of +32 or -32 pixels.",
+      "refs": [
+        "889313",
+        "889319"
+      ]
+    },
+    {
+      "base": "Rush Roader direct page",
+      "offset": "+$2A",
+      "size": 1,
+      "meaning": "Probe Y offset in pixels, tried in order 16, 32 and 48 below the actor.",
+      "refs": [
+        "889317",
+        "889323",
+        "88932F"
+      ]
+    },
+    {
+      "base": "Rush Roader direct page",
+      "offset": "+$2B",
+      "size": 1,
+      "meaning": "Terrain contacts. Mask $04 gates grounded movement and mask $03 checks either side. Motion reads these before the current dispatch rebuilds collision.",
+      "refs": [
+        "888F5C",
+        "888FD6",
+        "88904D",
+        "889056",
+        "8890BB",
+        "88900C"
+      ]
+    },
+    {
+      "base": "Rush Roader direct page",
+      "offset": "+$2E",
+      "size": 1,
+      "meaning": "Material byte. $84:9AAB returns 0 for 1-2, 1 for 3-4, 2 for 5-8, 3 for 9-12 and 4 for zero and 13-127. Higher bytes depend on sign-bit comparisons.",
+      "refs": [
+        "888FDC",
+        "88906F",
+        "8890C6"
+      ]
+    },
+    {
+      "base": "Rush Roader direct page",
+      "offset": "+$2F",
+      "size": 1,
+      "meaning": "Seeded to 0 or 8. Some launches decrement it without checking for zero. Airborne mode 8 writes 2. Landing paths clear it.",
+      "refs": [
+        "888F54",
+        "889194",
+        "8891E2",
+        "889226",
+        "889239",
+        "889281"
+      ]
+    },
+    {
+      "base": "Rush Roader direct page",
+      "offset": "+$33",
+      "size": 1,
+      "meaning": "Special terrain latch. Classes 1 and 3 can set it to 3. Raw class 4 with this latch requests a terrain launch.",
+      "refs": [
+        "88906B",
+        "8890C2",
+        "889366",
+        "88938D",
+        "889399"
+      ]
+    },
+    {
+      "base": "Rush Roader direct page",
+      "offset": "+$34",
+      "size": 1,
+      "meaning": "Current adjusted class. A word clear at +$33 in the cruise helper also zeros this byte.",
+      "refs": [
+        "88933D",
+        "88936E",
+        "88937E",
+        "889387"
+      ]
+    },
+    {
+      "base": "Rush Roader direct page",
+      "offset": "+$35",
+      "size": 1,
+      "meaning": "Previously saved adjusted class, initially $FF. The ordinary cruise branch can save zero because of the overlapping clear.",
+      "refs": [
+        "889048",
+        "88933F",
+        "889380",
+        "889389",
+        "8893A1"
+      ]
+    },
+    {
+      "base": "Rush Roader direct page",
+      "offset": "+$36",
+      "size": 1,
+      "meaning": "Suppress first weapon zone once mode 8 initializes. Word BIT at this offset inspects direction bit 6 of the adjacent byte through V.",
+      "refs": [
+        "888F5E",
+        "888FB0",
+        "88920C",
+        "889267"
+      ]
+    },
+    {
+      "base": "Rush Roader direct page",
+      "offset": "+$37",
+      "size": 1,
+      "meaning": "Direction mask $40 for positive X and zero for negative X.",
+      "refs": [
+        "888F75",
+        "888F37",
+        "88917E",
+        "88920A",
+        "889260"
+      ]
+    },
+    {
+      "base": "Bank $86 terrain motion data",
+      "offset": "$C8B5 + 2 * class",
+      "size": 2,
+      "meaning": "Unsigned speed magnitudes 576, 320, 512, 384, 448 and 448 in 1/256 pixel units. Direction determines the sign.",
+      "refs": [
+        "889085",
+        "88934E"
+      ]
+    },
+    {
+      "base": "Bank $86 terrain motion data",
+      "offset": "$C8C1 + class",
+      "size": 1,
+      "meaning": "Acceleration magnitudes 32, 16, 32, 16, 16 and 16. The direction helper returns one of six indices.",
+      "refs": [
+        "889031",
+        "889034"
+      ]
+    },
+    {
+      "base": "Bank $86 terrain motion data",
+      "offset": "$C8C7 + class",
+      "size": 1,
+      "meaning": "For indices 0 through 3 the sign flags are set, clear, set and clear. Only nonnegative flags on the cruise change path install animation 3.",
+      "refs": [
+        "88935B",
+        "88935E"
+      ]
+    },
+    {
+      "base": "Bank $86 collision records",
+      "offset": "$C8A3, $C8A7, $C8AB",
+      "size": 4,
+      "meaning": "Each initial four-byte record stores signed X and Y offsets and unsigned half-extents. Respectively (0,2,14,14), (0,8,16,6) and (2,0,14,14). The last region matches the managed HITBOX dimensions.",
+      "refs": [
+        "888FAA",
+        "888FB9",
+        "888FEE"
+      ]
+    }
+  ],
+  "pointers": [
+    {
+      "at": "80F90D",
+      "width": 2,
+      "bank": "80",
+      "target": "80FA08",
+      "use": "80D55A",
+      "meaning": "Selector $0D in the two-byte X1 enemy directory."
+    },
+    {
+      "at": "80FA09",
+      "width": 3,
+      "bank": "88",
+      "target": "888F2A",
+      "use": "80FA08",
+      "meaning": "Controller for all eight type 3 selector $0D markers."
+    },
+    {
+      "at": "888F3C",
+      "width": 2,
+      "bank": "88",
+      "target": "888F42",
+      "use": "888F2C",
+      "meaning": "Offset $00 initializes the actor."
+    },
+    {
+      "at": "888F3E",
+      "width": 2,
+      "bank": "88",
+      "target": "888F91",
+      "use": "888F2C",
+      "meaning": "Offset $02 runs movement and contact."
+    },
+    {
+      "at": "888F40",
+      "width": 2,
+      "bank": "88",
+      "target": "8892D4",
+      "use": "888F2C",
+      "meaning": "Offset $04 runs death and rearm."
+    },
+    {
+      "at": "889011",
+      "width": 2,
+      "bank": "88",
+      "target": "88901D",
+      "use": "888F93",
+      "meaning": "Offset $00 runs the chase table."
+    },
+    {
+      "at": "889013",
+      "width": 2,
+      "bank": "88",
+      "target": "8890FB",
+      "use": "888F93",
+      "meaning": "Offset $02 brakes and turns."
+    },
+    {
+      "at": "889015",
+      "width": 2,
+      "bank": "88",
+      "target": "88918E",
+      "use": "888F93",
+      "meaning": "Offset $04 launches with diminishing vertical speed."
+    },
+    {
+      "at": "889017",
+      "width": 2,
+      "bank": "88",
+      "target": "8891D0",
+      "use": "888F93",
+      "meaning": "Offset $06 falls from rest."
+    },
+    {
+      "at": "889019",
+      "width": 2,
+      "bank": "88",
+      "target": "8891FB",
+      "use": "888F93",
+      "meaning": "Offset $08 handles the persistent damage response."
+    },
+    {
+      "at": "88901B",
+      "width": 2,
+      "bank": "88",
+      "target": "88927B",
+      "use": "888F93",
+      "meaning": "Offset $0A rebounds after a cruising side contact."
+    },
+    {
+      "at": "889022",
+      "width": 2,
+      "bank": "88",
+      "target": "889028",
+      "use": "88901F",
+      "meaning": "Offset $00 seeds acceleration."
+    },
+    {
+      "at": "889024",
+      "width": 2,
+      "bank": "88",
+      "target": "88904D",
+      "use": "88901F",
+      "meaning": "Offset $02 accelerates until the cap."
+    },
+    {
+      "at": "889026",
+      "width": 2,
+      "bank": "88",
+      "target": "8890B2",
+      "use": "88901F",
+      "meaning": "Offset $04 cruises and checks player direction."
+    },
+    {
+      "at": "889100",
+      "width": 2,
+      "bank": "88",
+      "target": "889106",
+      "use": "8890FD",
+      "meaning": "Offset $00 limits initial speed."
+    },
+    {
+      "at": "889102",
+      "width": 2,
+      "bank": "88",
+      "target": "889138",
+      "use": "8890FD",
+      "meaning": "Offset $02 brakes while grounded."
+    },
+    {
+      "at": "889104",
+      "width": 2,
+      "bank": "88",
+      "target": "889176",
+      "use": "8890FD",
+      "meaning": "Offset $04 waits for a turn animation flag."
+    },
+    {
+      "at": "889200",
+      "width": 2,
+      "bank": "88",
+      "target": "889206",
+      "use": "8891FD",
+      "meaning": "Offset $00 begins the response."
+    },
+    {
+      "at": "889202",
+      "width": 2,
+      "bank": "88",
+      "target": "88922F",
+      "use": "8891FD",
+      "meaning": "Offset $02 waits for ground."
+    },
+    {
+      "at": "889204",
+      "width": 2,
+      "bank": "88",
+      "target": "889241",
+      "use": "8891FD",
+      "meaning": "Offset $04 uses animation bit 6 for heading."
+    },
+    {
+      "at": "888F30",
+      "use": "888F2F",
+      "width": 3,
+      "bank": "84",
+      "target": "848FCA",
+      "meaning": "Process the shared presentation request after the phase. The retirement path can leave 16-bit indexes. This call saves status and the following byte operations do not depend on X width."
+    },
+    {
+      "at": "888F43",
+      "use": "888F42",
+      "width": 3,
+      "bank": "82",
+      "target": "82827D",
+      "meaning": "The common initializer sets phase 2, damage selector 3 and clears +$30 and words +$1A through +$1E. Bank $86 is the assumed DB for absolute ROM tables."
+    },
+    {
+      "at": "888F8D",
+      "use": "888F8C",
+      "width": 3,
+      "bank": "84",
+      "target": "848F07",
+      "meaning": "Install animation 0. The first chase substate will clear the speed after using its sign."
+    },
+    {
+      "at": "888F97",
+      "use": "888F96",
+      "width": 3,
+      "bank": "82",
+      "target": "8280B4",
+      "meaning": "Update the submission flag before testing contacts."
+    },
+    {
+      "at": "888F9B",
+      "use": "888F9A",
+      "width": 3,
+      "bank": "82",
+      "target": "82806E",
+      "meaning": "Test X in [scroll X - 64, scroll X + 320) and Y in [scroll Y - 64, scroll Y + 288)."
+    },
+    {
+      "at": "888FA1",
+      "use": "888FA0",
+      "width": 3,
+      "bank": "82",
+      "target": "828387",
+      "meaning": "Rearm the linked event and release the actor when outside."
+    },
+    {
+      "at": "888FAD",
+      "use": "888FAC",
+      "width": 3,
+      "bank": "84",
+      "target": "849B03",
+      "meaning": "Run contact handling. The ordinary and hit exits restore byte indexes."
+    },
+    {
+      "at": "888FBC",
+      "use": "888FBB",
+      "width": 3,
+      "bank": "84",
+      "target": "849B43",
+      "meaning": "Scan player weapons. The service returns byte A and indexes, with Z indicating a zero response."
+    },
+    {
+      "at": "888FE7",
+      "use": "888FE6",
+      "width": 2,
+      "bank": "88",
+      "target": "8892F6",
+      "meaning": "Reset substate and return through the mode 8 entry helper."
+    },
+    {
+      "at": "888FF7",
+      "use": "888FF6",
+      "width": 3,
+      "bank": "84",
+      "target": "849B43",
+      "meaning": "Run the second weapon scan."
+    },
+    {
+      "at": "88900D",
+      "use": "88900C",
+      "width": 3,
+      "bank": "84",
+      "target": "8491BE",
+      "meaning": "Run terrain collision even after selecting death. It rebuilds +$2B for later movement."
+    },
+    {
+      "at": "88902D",
+      "use": "88902C",
+      "width": 3,
+      "bank": "84",
+      "target": "849ACD",
+      "meaning": "For classes 0-3, $84:9ACD keeps the index for negative velocity and maps positive motion through $86:BB9A (1,0,3,2). Raw class 4 gives 5 for negative and 4 for positive motion. At rest bit 6 of +$11 chooses the direction."
+    },
+    {
+      "at": "889043",
+      "use": "889042",
+      "width": 3,
+      "bank": "84",
+      "target": "848F07",
+      "meaning": "Install animation 0."
+    },
+    {
+      "at": "88904B",
+      "use": "88904A",
+      "width": 2,
+      "bank": "88",
+      "target": "889383",
+      "meaning": "Tail-call the terrain change helper."
+    },
+    {
+      "at": "889054",
+      "use": "889053",
+      "width": 2,
+      "bank": "88",
+      "target": "8892EF",
+      "meaning": "No floor selects mode 6."
+    },
+    {
+      "at": "88905B",
+      "use": "88905A",
+      "width": 2,
+      "bank": "88",
+      "target": "8892FD",
+      "meaning": "A side hit at this speed selects braking, unlike cruising."
+    },
+    {
+      "at": "889062",
+      "use": "889061",
+      "width": 3,
+      "bank": "82",
+      "target": "828174",
+      "meaning": "Subtract the acceleration at +$1F and integrate."
+    },
+    {
+      "at": "889068",
+      "use": "889067",
+      "width": 3,
+      "bank": "82",
+      "target": "828195",
+      "meaning": "Add horizontal acceleration and integrate."
+    },
+    {
+      "at": "889070",
+      "use": "88906F",
+      "width": 3,
+      "bank": "84",
+      "target": "849AAB",
+      "meaning": "Read the raw terrain class."
+    },
+    {
+      "at": "889078",
+      "use": "889077",
+      "width": 2,
+      "bank": "88",
+      "target": "8892E8",
+      "meaning": "Enter mode 4."
+    },
+    {
+      "at": "88907B",
+      "use": "88907A",
+      "width": 2,
+      "bank": "88",
+      "target": "889383",
+      "meaning": "Refresh the terrain animation latch on class change."
+    },
+    {
+      "at": "88907E",
+      "use": "88907D",
+      "width": 3,
+      "bank": "84",
+      "target": "849ACD",
+      "meaning": "Read the direction-adjusted class, then double it for the word table."
+    },
+    {
+      "at": "8890A6",
+      "use": "8890A5",
+      "width": 2,
+      "bank": "88",
+      "target": "88930B",
+      "meaning": "Sample up to three depths ahead."
+    },
+    {
+      "at": "8890AB",
+      "use": "8890AA",
+      "width": 2,
+      "bank": "88",
+      "target": "8892FD",
+      "meaning": "All three zero results start braking."
+    },
+    {
+      "at": "8890AE",
+      "use": "8890AD",
+      "width": 3,
+      "bank": "84",
+      "target": "848EEA",
+      "meaning": "Advance the existing animation."
+    },
+    {
+      "at": "8890B9",
+      "use": "8890B8",
+      "width": 2,
+      "bank": "88",
+      "target": "8892EF",
+      "meaning": "Enter mode 6 if unsupported."
+    },
+    {
+      "at": "8890C0",
+      "use": "8890BF",
+      "width": 2,
+      "bank": "88",
+      "target": "889304",
+      "meaning": "On either side bit select mode $0A instead of braking."
+    },
+    {
+      "at": "8890C7",
+      "use": "8890C6",
+      "width": 3,
+      "bank": "84",
+      "target": "849AAB",
+      "meaning": "Classify raw terrain."
+    },
+    {
+      "at": "8890CF",
+      "use": "8890CE",
+      "width": 2,
+      "bank": "88",
+      "target": "8892E8",
+      "meaning": "Enter mode 4."
+    },
+    {
+      "at": "8890D2",
+      "use": "8890D1",
+      "width": 2,
+      "bank": "88",
+      "target": "889338",
+      "meaning": "Refresh the terrain-dependent cruise speed."
+    },
+    {
+      "at": "8890E8",
+      "use": "8890E7",
+      "width": 2,
+      "bank": "88",
+      "target": "8892FD",
+      "meaning": "Matching the reverse-facing test starts braking."
+    },
+    {
+      "at": "8890EB",
+      "use": "8890EA",
+      "width": 2,
+      "bank": "88",
+      "target": "88930B",
+      "meaning": "Probe terrain at three possible depths."
+    },
+    {
+      "at": "8890F0",
+      "use": "8890EF",
+      "width": 2,
+      "bank": "88",
+      "target": "8892FD",
+      "meaning": "No support selects braking."
+    },
+    {
+      "at": "8890F3",
+      "use": "8890F2",
+      "width": 3,
+      "bank": "82",
+      "target": "82823E",
+      "meaning": "Integrate X only, using signed +$1A."
+    },
+    {
+      "at": "8890F7",
+      "use": "8890F6",
+      "width": 3,
+      "bank": "84",
+      "target": "848EEA",
+      "meaning": "Advance animation."
+    },
+    {
+      "at": "889134",
+      "use": "889133",
+      "width": 3,
+      "bank": "84",
+      "target": "848F07",
+      "meaning": "Start animation 1 while retaining the old heading."
+    },
+    {
+      "at": "88913F",
+      "use": "88913E",
+      "width": 2,
+      "bank": "88",
+      "target": "8892EF",
+      "meaning": "An unsupported actor switches to falling."
+    },
+    {
+      "at": "88914A",
+      "use": "889149",
+      "width": 3,
+      "bank": "82",
+      "target": "828174",
+      "meaning": "Subtract eight and integrate."
+    },
+    {
+      "at": "889150",
+      "use": "88914F",
+      "width": 3,
+      "bank": "82",
+      "target": "828195",
+      "meaning": "Add eight when facing left."
+    },
+    {
+      "at": "889172",
+      "use": "889171",
+      "width": 3,
+      "bank": "84",
+      "target": "848EEA",
+      "meaning": "Only advance for a zero flag byte."
+    },
+    {
+      "at": "889183",
+      "use": "889182",
+      "width": 3,
+      "bank": "84",
+      "target": "848F07",
+      "meaning": "Restore animation 0."
+    },
+    {
+      "at": "889187",
+      "use": "889186",
+      "width": 2,
+      "bank": "88",
+      "target": "8892E3",
+      "meaning": "Reset movement mode and substate."
+    },
+    {
+      "at": "88918A",
+      "use": "889189",
+      "width": 3,
+      "bank": "84",
+      "target": "848EEA",
+      "meaning": "Advance the animation when its sign bit is clear."
+    },
+    {
+      "at": "8891C5",
+      "use": "8891C4",
+      "width": 2,
+      "bank": "88",
+      "target": "8892E3",
+      "meaning": "Below that threshold reset to chase after clearing +$2F."
+    },
+    {
+      "at": "8891C8",
+      "use": "8891C7",
+      "width": 3,
+      "bank": "82",
+      "target": "828174",
+      "meaning": "Subtract vertical acceleration from the upward velocity, then subtract velocity from world Y."
+    },
+    {
+      "at": "8891CC",
+      "use": "8891CB",
+      "width": 3,
+      "bank": "84",
+      "target": "848EEA",
+      "meaning": "Advance animation."
+    },
+    {
+      "at": "8891F0",
+      "use": "8891EF",
+      "width": 2,
+      "bank": "88",
+      "target": "8892E3",
+      "meaning": "Clear +$2F and return to chase when grounded."
+    },
+    {
+      "at": "8891F3",
+      "use": "8891F2",
+      "width": 3,
+      "bank": "82",
+      "target": "828174",
+      "meaning": "Integrate vertical acceleration."
+    },
+    {
+      "at": "8891F7",
+      "use": "8891F6",
+      "width": 3,
+      "bank": "84",
+      "target": "848EEA",
+      "meaning": "Advance animation."
+    },
+    {
+      "at": "88922B",
+      "use": "88922A",
+      "width": 3,
+      "bank": "84",
+      "target": "848F07",
+      "meaning": "Select animation 2."
+    },
+    {
+      "at": "88923D",
+      "use": "88923C",
+      "width": 3,
+      "bank": "82",
+      "target": "828174",
+      "meaning": "Apply gravity and return."
+    },
+    {
+      "at": "889273",
+      "use": "889272",
+      "width": 3,
+      "bank": "82",
+      "target": "82823E",
+      "meaning": "Move horizontally without vertical integration."
+    },
+    {
+      "at": "889277",
+      "use": "889276",
+      "width": 3,
+      "bank": "84",
+      "target": "848EEA",
+      "meaning": "Advance animation after the direction test."
+    },
+    {
+      "at": "8892C1",
+      "use": "8892C0",
+      "width": 2,
+      "bank": "88",
+      "target": "8892E3",
+      "meaning": "Clear +$2F and reset to chase."
+    },
+    {
+      "at": "8892CC",
+      "use": "8892CB",
+      "width": 3,
+      "bank": "82",
+      "target": "828174",
+      "meaning": "Subtract a further 64 from upward velocity through the normal acceleration path."
+    },
+    {
+      "at": "8892D0",
+      "use": "8892CF",
+      "width": 3,
+      "bank": "84",
+      "target": "848EEA",
+      "meaning": "Advance animation after motion."
+    },
+    {
+      "at": "8892D7",
+      "use": "8892D6",
+      "width": 3,
+      "bank": "84",
+      "target": "84A37F",
+      "meaning": "Request the shared drop service with A zero."
+    },
+    {
+      "at": "8892DB",
+      "use": "8892DA",
+      "width": 3,
+      "bank": "84",
+      "target": "84A4AB",
+      "meaning": "Request the small explosion at the current position."
+    },
+    {
+      "at": "8892DF",
+      "use": "8892DE",
+      "width": 3,
+      "bank": "82",
+      "target": "828387",
+      "meaning": "Release the actor and rearm its linked placement."
+    },
+    {
+      "at": "88931A",
+      "use": "889319",
+      "width": 3,
+      "bank": "84",
+      "target": "8490A0",
+      "meaning": "Read the terrain material byte at the offset."
+    },
+    {
+      "at": "889326",
+      "use": "889325",
+      "width": 3,
+      "bank": "84",
+      "target": "8490A0",
+      "meaning": "Retry 32 pixels below."
+    },
+    {
+      "at": "889332",
+      "use": "889331",
+      "width": 3,
+      "bank": "84",
+      "target": "8490A0",
+      "meaning": "Last chance at 48 pixels below."
+    },
+    {
+      "at": "889339",
+      "use": "889338",
+      "width": 3,
+      "bank": "84",
+      "target": "849ACD",
+      "meaning": "Get the adjusted class from the terrain helper."
+    },
+    {
+      "at": "889369",
+      "use": "889368",
+      "width": 3,
+      "bank": "84",
+      "target": "848F07",
+      "meaning": "Install animation 3."
+    },
+    {
+      "at": "889384",
+      "use": "889383",
+      "width": 3,
+      "bank": "84",
+      "target": "849ACD",
+      "meaning": "Obtain the adjusted class."
+    },
+    {
+      "at": "88939C",
+      "use": "88939B",
+      "width": 3,
+      "bank": "84",
+      "target": "848F07",
+      "meaning": "Select animation 3."
+    }
+  ],
+  "gaps": [
+    "Static headerless revision SHA-1 449A00631208FBCC8D58209E66D0D488674B7FB1. No tests or gameplay run. The eight stream rows establish placements, not runtime admission, hit frequency or frame parity.",
+    "RushRoader.OnChasing uses fixed acceleration and a fixed cap. The native tables depend on terrain and direction. OnStartTurning flips immediately while the ROM waits for the animation sign bit. The managed bump uses three preset vertical speeds rather than the native landing rules.",
+    "OnTakeDamagePost tests damage above 2. Native mode $08 depends on the first weapon response or a grounded material check. Which weapons can trigger it in actual play, how the two regions intersect them and the full downstream damage service remain unverified.",
+    "AddRushRoader accepts a subtype but passes only the origin to the constructor. Native parameters 0 and 2 seed different bytes at +$18 and +$2F. The complete visual consequence and drop selection were not reviewed.",
+    "No child link or standalone behavior countdown appears in the reviewed actor code. Movement changes depend on contacts, terrain samples, velocity thresholds and animation flags. The shared animation timer, collision solver and drop allocation are outside the local state tables."
+  ]
+}

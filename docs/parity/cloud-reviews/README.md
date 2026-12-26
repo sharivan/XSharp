@@ -1,0 +1,74 @@
+# Shared routines to review after the December 26 handoff
+
+Start with the [coverage report](../../reverse-engineering-coverage.md) and the [call indexes](../native-code/README.md). This is a snapshot of the 41 assignments left in a batch of 100 shared routines. It is not a list of every unresolved target. A listing referenced by a later call can also cover part of a previously assigned routine.
+
+Start from the indicated caller, check the runtime bank, direct page and M/X widths, and follow both return paths where applicable. Check whether a new listing already answers the question before creating another one. Include branch conditions, registers and flags on entry and return, structure offsets, pointer sources, and a minimal regression case. Label hypotheses and any behavior that still needs a live measurement.
+
+## Working independently
+
+- Record the base commit and game revision. See the [repository rules](../../../AGENTS.md).
+- For a review in isolation, use one report per game and address. Propose changes to the canonical notes separately. Do not hand-edit the generated call indexes, range catalogs or aggregate coverage.
+- With the three configured test images, run `python -B tools/parity/annotated_routines.py` and `python -B tools/parity/test_annotated_routines.py` from the repository root to check the base. An address with a listing can still lack a behavioral test.
+- Apply accepted findings to the local implementation with regression tests before claiming runtime equivalence. Sync the reviewed documentation to HunterBaseStudio after consolidation.
+
+## X1
+
+[12 assigned targets](../native-code/x1-calls.md). The last column gives a starting point for the review. The call index may also list other callers.
+
+| Entry | Listing at handoff | Example call sites |
+| --- | --- | --- |
+| `80:8147` | Open | [JSR 80:A92C](../native-code/x1/x1-pool-f3cf-3d.md) |
+| `80:8867` | Recheck existing listing | [JSR 80:9EBC](../native-code/x1/x1-pause-open.md) |
+| `80:89BD` | Recheck existing listing | [JMP 80:9A4E](../native-code/x1/x1-pool-f3cf-0a.md) |
+| `83:CBB2` | Open | [JSR 83:C6BD](../native-code/x1/x1-actor-armor-soldier.md), [JSR 83:D023](../native-code/x1/x1-actor-scrap.md) |
+| `83:CC52` | Open | [JSR 83:CABD](../native-code/x1/x1-actor-armor-soldier.md), [JSR 83:887C](../native-code/x1/x1-ride-armor.md) |
+| `83:CCBD` | Open | [JSR 83:CAC3](../native-code/x1/x1-actor-armor-soldier.md), [JMP 83:887F](../native-code/x1/x1-ride-armor.md) |
+| `83:CD41` | Open | [JSR 83:C7CE](../native-code/x1/x1-actor-armor-soldier.md), [JSR 83:CA91](../native-code/x1/x1-actor-armor-soldier.md) |
+| `84:9156` | Open | [JSL 82:EEEE](../native-code/x1/x1-actor-gulpfer.md), [JSL 83:BE7D](../native-code/x1/x1-actor-18.md) |
+| `84:A041` | Open | [JSL 88:C442](../native-code/x1/x1-actor-26.md), [JSL 88:C57D](../native-code/x1/x1-actor-26.md) |
+| `84:A544` | Recheck existing listing | [JSL 84:9EC9](../native-code/x1/x1-actor-62.md), [JSL 83:BE72](../native-code/x1/x1-actor-18.md) |
+| `87:A452` | Open | [JSR 87:A20D](../native-code/x1/x1-actor-batton-bone.md), [JSR 87:A2D0](../native-code/x1/x1-actor-batton-bone.md) |
+| `87:CEF3` | Open | [JMP 87:CD68](../native-code/x1/x1-actor-4e.md), [JMP 87:CD98](../native-code/x1/x1-actor-4e.md) |
+
+## X2
+
+[13 assigned targets](../native-code/x2-calls.md). The last column gives a starting point for the review. The call index may also list other callers.
+
+| Entry | Listing at handoff | Example call sites |
+| --- | --- | --- |
+| `02:A381` | Open | [JSR 02:A98C](../native-code/x2/x2-actor-road-rider.md), [JSR 02:A182](../native-code/x2/x2-pool-f90d-24.md) |
+| `02:A4CA` | Open | [JMP 02:A99E](../native-code/x2/x2-actor-road-rider.md), [JMP 02:A18B](../native-code/x2/x2-pool-f90d-24.md) |
+| `02:A6B2` | Open | [JSR 02:A934](../native-code/x2/x2-actor-road-rider.md), [JSR 02:A270](../native-code/x2/x2-pool-f90d-25.md) |
+| `02:A82B` | Open | [JSR 02:A978](../native-code/x2/x2-actor-road-rider.md), [JSR 02:A16B](../native-code/x2/x2-pool-f90d-24.md) |
+| `03:B364` | Open | [JSR 03:B046](../native-code/x2/x2-morph-moth.md), [JSR 03:AB75](../native-code/x2/x2-pool-f653-2d.md) |
+| `04:CB8E` | Open | [JSL 02:D526](../native-code/x2/x2-additional-checkpoints-06.md), [JSL 02:D536](../native-code/x2/x2-additional-checkpoints-06.md) |
+| `07:A3C4` | Open | [JSR 07:9943](../native-code/x2/x2-actor-0e.md), [JSR 07:996D](../native-code/x2/x2-actor-0e.md) |
+| `07:FDDC` | Recheck existing listing | [JSR 07:F933](../native-code/x2/x2-pool-f653-19.md), [JSR 07:FCCF](../native-code/x2/x2-pool-f653-19.md) |
+| `07:FF45` | Recheck existing listing | [JSR 07:FAB7](../native-code/x2/x2-pool-f653-19.md), [JSR 07:FC4D](../native-code/x2/x2-pool-f653-19.md) |
+| `08:A4D0` | Recheck existing listing | [JSR 08:A649](../native-code/x2/x2-pool-f653-0e.md), [JSR 08:A164](../native-code/x2/x2-pool-f90d-0f.md) |
+| `08:C615` | Open | [JMP 08:B2BE](../native-code/x2/x2-service-08b957.md), [JSR 08:B39B](../native-code/x2/x2-service-08b957.md) |
+| `08:CA5C` | Open | [JSL 05:88FE](../native-code/x2/x2-actor-48.md), [JSL 29:B766](../native-code/x2/x2-actor-5d.md) |
+| `08:E47B` | Recheck existing listing | [JSL 00:C452](../native-code/x2/x2-pause-open.md), [JSL 00:886E](../native-code/x2/x2-service-07d081.md) |
+
+## X3
+
+[16 assigned targets](../native-code/x3-calls.md). The last column gives a starting point for the review. The call index may also list other callers.
+
+| Entry | Listing at handoff | Example call sites |
+| --- | --- | --- |
+| `00:861F` | Recheck existing listing | [JSR 00:EF8B](../native-code/x3/x3-stage-route.md), [JMP 00:B0C7](../native-code/x3/x3-actor-6b.md) |
+| `00:9619` | Open | [JSR 00:919D](../native-code/x3/x3-additional-checkpoints-00.md), [JSR 00:91AE](../native-code/x3/x3-additional-checkpoints-00.md) |
+| `00:C987` | Recheck existing listing | [JSR 00:C7D3](../native-code/x3/x3-pause-open.md), [JSR 00:C873](../native-code/x3/x3-pause-open.md) |
+| `00:DD55` | Open | [JSL 07:8140](../native-code/x3/x3-actor-07.md), [JSL 07:8157](../native-code/x3/x3-actor-07.md) |
+| `01:819A` | Open | [JSL 80:C056](../native-code/x3/x3-actor-69.md), [JSL 80:C11E](../native-code/x3/x3-pool-f527-1d.md) |
+| `02:D5DA` | Open | [JSL 08:C36C](../native-code/x3/x3-actor-drill-waying.md), [JSL 08:C435](../native-code/x3/x3-actor-drill-waying.md), [JSL 08:C75C](../native-code/x3/x3-actor-drill-waying.md) |
+| `02:DFF7` | Open | [JSL 13:DA80](../native-code/x3/x3-actor-48.md), [JSL 05:AF30](../native-code/x3/x3-actor-63.md) |
+| `02:E572` | Open | [JSR 02:E4F2](../native-code/x3/x3-actor-rolling-rock.md), [JSR 02:E3FB](../native-code/x3/x3-actor-rolling-rock.md) |
+| `03:822D` | Open | [JSL 00:C442](../native-code/x3/x3-additional-checkpoints-14.md), [JSL 00:C51C](../native-code/x3/x3-additional-checkpoints-14.md) |
+| `03:A25C` | Open | [JSR 03:9E7C](../native-code/x3/x3-pool-f7a8-19.md), [JSR 03:987B](../native-code/x3/x3-pool-f7a8-24.md) |
+| `03:AFBA` | Open | [JSL 3F:ED50](../native-code/x3/x3-actor-64.md), [JSL 3F:EDDC](../native-code/x3/x3-actor-64.md) |
+| `04:8CD4` | Open | [JSL 03:D926](../native-code/x3/x3-ride-dock.md), [JSL 02:FBBF](../native-code/x3/x3-pool-f527-19.md) |
+| `05:A216` | Open | [JSR 05:A066](../native-code/x3/x3-event-20.md), [JSR 05:A07A](../native-code/x3/x3-event-20.md) |
+| `05:B02B` | Open | [JSR 05:AD95](../native-code/x3/x3-actor-63.md), [JSR 05:ADA7](../native-code/x3/x3-actor-63.md) |
+| `07:CAAC` | Open | [JSR 07:C91A](../native-code/x3/x3-actor-ganseki-carrier.md), [JSR 07:C9CB](../native-code/x3/x3-actor-ganseki-carrier.md) |
+| `07:CB3F` | Open | [JSR 07:C89E](../native-code/x3/x3-actor-ganseki-carrier.md), [JSR 07:C8BC](../native-code/x3/x3-actor-ganseki-carrier.md) |

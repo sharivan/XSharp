@@ -1,0 +1,818 @@
+{
+  "id": "x2-pool-f653-26",
+  "game": "X2",
+  "title": "Flame Stag trail companion and shared volley gate",
+  "summary": "X2 USA SHA-1 637079014421563283CDED6AEAA0604597B2E33C has no direct type 1 ID $26 rows in its 13 stage streams. Type 3 ID $38 instead occurs with parameter zero in stage $04 row 103 at (3456,408) and stage $0C row 23 at (1408,1176). Its body requests another $38 record with parameter 4. That trail can allocate a separate type 1 ID $26 companion with parameter zero. Each record increments $7F:CD93 in its own initializer and decrements it on its own terminal update. Thus a pending companion does not yet contribute and an exhausted type 1 pool leaves only the primary contribution. The volley waits on this shared byte, without checking ownership. The two records do not maintain a live pointer to one another.",
+  "sources": [
+    "MegaEDXCore/Research/mmx2-flame-stag.json",
+    "docs/bosses/review/X2-FlameStag.md",
+    "XSharp.Bosses.X2/FlameStagShot.cs",
+    "XSharp.Bosses.X2/Controllers/FlameStagControl.cs",
+    "XSharp.Bosses.X2/Controllers/FlameStagProjectile.cs",
+    "XSharp.Tests/X2FlameStagProjectileTests.cs",
+    "XSharp.Tests/X2FlameStagControlTests.cs",
+    "MegaEDXCore/MegaEDX/MMXCore.cs"
+  ],
+  "blocks": [
+    {
+      "at": "80D008",
+      "m": 8,
+      "x": 8,
+      "role": "Regular type 1 pass, ascending through forty records.",
+      "notes": {
+        "80D00A": "Set the first slot base to $1818.",
+        "80D00E": "Force both widths to eight on every iteration.",
+        "80D012": "Skip unused records.",
+        "80D016": "Clear bit 7 of +$0E before calling the handler.",
+        "80D01C": "Double the byte ID in X and call the program-bank word selected from $F653.",
+        "80D01F": "Force M16 and clear carry after the call.",
+        "80D022": "Advance D by $20 bytes.",
+        "80D028": "Stop before $1D18, so the last record is at $1CF8."
+      },
+      "count": 19
+    },
+    {
+      "at": "80D02D",
+      "m": 8,
+      "x": 8,
+      "role": "Restricted pass through the same type 1 records.",
+      "notes": {
+        "80D033": "Restore M8 and X8 at each record.",
+        "80D037": "An empty record skips this iteration.",
+        "80D039": "A nonzero record without bit 7 takes a separate presentation path.",
+        "80D03D": "Clear the presentation high bit on the full-update path.",
+        "80D043": "The same doubled ID selects the same program-bank word.",
+        "80D046": "Jump directly to the word-size stride logic."
+      },
+      "count": 14
+    },
+    {
+      "at": "80D048",
+      "m": 8,
+      "x": 8,
+      "role": "Restricted presentation and stride.",
+      "notes": {
+        "80D04A": "Skip the presentation call if +$0E bit 7 is clear.",
+        "80D04C": "Call the shared presentation test without advancing the controller.",
+        "80D050": "Use M16 with carry clear after any preceding call.",
+        "80D059": "Continue over the same $20-byte slots."
+      },
+      "count": 10
+    },
+    {
+      "at": "80F795",
+      "m": 8,
+      "x": 8,
+      "role": "Type 1 ID $26 bridge. The bank $80 listing mirrors the low program bank.",
+      "notes": {
+        "80F795": "Enter the shared body with M8 and X8, D at this slot and the original data bank.",
+        "80F799": "RTS is width independent. The listing shows the byte-return case. The loop normalizes M after the bridge and both widths before the next dispatch."
+      },
+      "count": 2
+    },
+    {
+      "at": "01EF9D",
+      "m": 8,
+      "x": 8,
+      "role": "Select the companion body by its byte parameter.",
+      "notes": {
+        "01EF9D": "Read subtype directly. The confirmed producer supplies zero.",
+        "01EF9F": "Only one word precedes the code at $01:EFA4. There is no masking, shift or range check here."
+      },
+      "count": 2
+    },
+    {
+      "at": "01EFA4",
+      "m": 8,
+      "x": 8,
+      "role": "Dispatch the companion main state.",
+      "notes": {
+        "01EFA6": "Use the phase as an even byte displacement into two program-bank words."
+      },
+      "count": 2
+    },
+    {
+      "at": "01EFAD",
+      "m": 8,
+      "x": 8,
+      "role": "Initialize the non-contact companion and count it once.",
+      "notes": {
+        "01EFAF": "Select state 2 before the counter write.",
+        "01EFB5": "Cache the descriptor byte obtained from $7F:825E.",
+        "01EFB9": "Select presentation list zero.",
+        "01EFBD": "Store local index $5E.",
+        "01EFC3": "Increment the byte in A, with ordinary eight-bit wrap.",
+        "01EFC4": "Publish this companion contribution to the same byte used by the parent.",
+        "01EFCA": "Select descriptor group $59.",
+        "01EFCE": "Tail-call the shared state initializer with selector 7. Its status save and restore preserve M8 and X8. There is no visibility or contact call in this visit."
+      },
+      "count": 15
+    },
+    {
+      "at": "01EFD2",
+      "m": 8,
+      "x": 8,
+      "role": "Check the terminal marker before advancing.",
+      "notes": {
+        "01EFD4": "Bit 7 clear takes the ordinary update.",
+        "01EFDA": "Subtract exactly one using byte arithmetic. No saturation or zero test.",
+        "01EFDB": "Publish the reduced occupancy.",
+        "01EFDF": "Clear the local slot without a linked placement release or another presentation call."
+      },
+      "count": 6
+    },
+    {
+      "at": "01EFE3",
+      "m": 8,
+      "x": 8,
+      "role": "Update a live companion independently.",
+      "notes": {
+        "01EFE3": "Advance the shared cursor after the terminal test. A terminal marker reached during this call is read on the following visit.",
+        "01EFE7": "Tail-call the presentation test. This subroutine does not request body contact, follow a parent or integrate velocity."
+      },
+      "count": 2
+    },
+    {
+      "at": "80D221",
+      "m": 8,
+      "x": 8,
+      "role": "Resolve the separate type 3 origin of the request.",
+      "notes": {
+        "80D221": "The enemy pass at $00:D1C7 uses byte widths and D at one of fifteen $40-byte records.",
+        "80D225": "ID $38 uses byte offset $70 in the table at $80:FB8E."
+      },
+      "count": 4
+    },
+    {
+      "at": "80FD72",
+      "m": 8,
+      "x": 8,
+      "role": "Bridge for type 3 ID $38.",
+      "notes": {
+        "80FD72": "This actor has a separate pool and subtype table from the companion."
+      },
+      "count": 2
+    },
+    {
+      "at": "04BE8F",
+      "m": 8,
+      "x": 8,
+      "role": "Dispatch the body and trail roles of ID $38.",
+      "notes": {
+        "04BE91": "Mask off the top bit, then use the remaining byte directly as a word-table displacement.",
+        "04BE94": "Offsets 0, 2 and 4 select body, linked head and damaging trail respectively.",
+        "04BE97": "Each near handler returns here before the type 3 bridge resumes."
+      },
+      "count": 5
+    },
+    {
+      "at": "04C4D4",
+      "m": 8,
+      "x": 8,
+      "role": "One body path periodically requests a damaging trail.",
+      "notes": {
+        "04C4D9": "Only request on updates with $09CC low two bits clear.",
+        "04C4DD": "Stage subtype 4 in absolute scratch.",
+        "04C4E5": "M16 BIT at +$10 takes V from bit 6 of +$11.",
+        "04C4E7": "Keep +22 when clear, otherwise choose -22.",
+        "04C4EC": "Store signed horizontal offset.",
+        "04C4F2": "Store vertical offset +9.",
+        "04C4F7": "Allocate another type 3 ID $38, not the type 1 companion itself."
+      },
+      "count": 15
+    },
+    {
+      "at": "04C75F",
+      "m": 8,
+      "x": 8,
+      "role": "A second body path issues the same request.",
+      "notes": {
+        "04C764": "Require the same global counter alignment.",
+        "04C768": "Set selector 4.",
+        "04C772": "The facing bit selects the sign of the 22-pixel displacement.",
+        "04C777": "Set signed X displacement.",
+        "04C77D": "Set Y displacement +9.",
+        "04C782": "Request the trail before the subsequent movement call."
+      },
+      "count": 15
+    },
+    {
+      "at": "04CB0A",
+      "m": 8,
+      "x": 8,
+      "role": "Search the main enemy pool.",
+      "notes": {
+        "04CB0A": "The allocator scans $0D18..1098 at stride $40. It returns M8 and X16 with Z set if a slot was found."
+      },
+      "count": 1
+    },
+    {
+      "at": "04CB0E",
+      "m": 8,
+      "x": 16,
+      "role": "Initialize the newly allocated type 3 record.",
+      "notes": {
+        "04CB0E": "Exhaustion skips all writes. No companion request occurs on this failure.",
+        "04CB10": "Set the first byte of the vacant record to one.",
+        "04CB15": "Reuse type 3 ID $38.",
+        "04CB1B": "Write parameter 4 from scratch in the two reviewed paths.",
+        "04CB1E": "Reset the local action.",
+        "04CB28": "Write caller integer X plus the signed offset.",
+        "04CB31": "Write caller integer Y plus nine. Fraction bytes are untouched."
+      },
+      "count": 16
+    },
+    {
+      "at": "04CB36",
+      "m": 8,
+      "x": 16,
+      "role": "Return after either allocation result.",
+      "notes": {
+        "04CB36": "Restore byte indices on both exits."
+      },
+      "count": 2
+    },
+    {
+      "at": "04CA0C",
+      "m": 8,
+      "x": 8,
+      "role": "Dispatch the damaging trail rather than the body.",
+      "notes": {
+        "04CA0E": "The role uses offsets zero and two. State zero falls into the active code after setup."
+      },
+      "count": 2
+    },
+    {
+      "at": "04CA15",
+      "m": 8,
+      "x": 8,
+      "role": "Count the primary trail and establish its contact metadata.",
+      "notes": {
+        "04CA17": "Set active state 2.",
+        "04CA1E": "Add the primary contribution before requesting its companion.",
+        "04CA26": "Copy the same descriptor cache byte as the companion.",
+        "04CA33": "Retain the upper attribute bits, merge the shared byte and add two.",
+        "04CA39": "Skip the extra two when $7F:CD91 is zero.",
+        "04CA40": "Store the adjusted attribute.",
+        "04CA44": "Use presentation list offset 2 for the primary.",
+        "04CA48": "Set index $5E.",
+        "04CA4C": "Set contact byte to two.",
+        "04CA4E": "Set HP to two.",
+        "04CA50": "Clear +$30.",
+        "04CA57": "Store the word $A5CB at +$31.",
+        "04CA5D": "Use group $59.",
+        "04CA61": "Initialize selector 6 rather than the companion selector 7. The helper preserves status."
+      },
+      "count": 35
+    },
+    {
+      "at": "04CA65",
+      "m": 8,
+      "x": 8,
+      "role": "Request the optional effect once.",
+      "notes": {
+        "04CA65": "Search the forty 32-byte records at $1818 through $1CF8. The allocator returns M8 and X16 with Z set on success."
+      },
+      "count": 1
+    },
+    {
+      "at": "04CA69",
+      "m": 8,
+      "x": 16,
+      "role": "Populate the separate type 1 record.",
+      "notes": {
+        "04CA69": "Failure jumps past setup without undoing the primary increment. State 2 has already been installed, so this trail does not retry.",
+        "04CA6B": "Activate the empty slot. Its first word was zero, so +$01 remains zero.",
+        "04CA70": "Select type 1 ID $26.",
+        "04CA75": "Force the only observed subtype, zero.",
+        "04CA78": "Clear +$02.",
+        "04CA7D": "Copy the primary attribute byte.",
+        "04CA84": "Copy integer X, leaving the new slot fraction unchanged.",
+        "04CA89": "Copy integer Y. The request supplies no owner pointer."
+      },
+      "count": 15
+    },
+    {
+      "at": "04CA8E",
+      "m": 8,
+      "x": 16,
+      "role": "Join the normal trail update immediately.",
+      "notes": {
+        "04CA8E": "Narrow the allocator result index before processing contact."
+      },
+      "count": 1
+    },
+    {
+      "at": "04CA90",
+      "m": 8,
+      "x": 8,
+      "role": "Compute the primary contact pointer before testing for retirement.",
+      "notes": {
+        "04CA94": "Keep the low flag nibble as an unscaled byte displacement.",
+        "04CA9A": "Write $D06C plus that displacement. The downstream collision reads use the ordinary $06 data bank.",
+        "04CAA0": "Non-terminal markers take the primary contact path.",
+        "04CAA7": "Retire only this primary contribution. The child has a separate counter decrement.",
+        "04CAAB": "Release the primary directly before returning to the type 3 role dispatch."
+      },
+      "count": 13
+    },
+    {
+      "at": "04CAB0",
+      "m": 8,
+      "x": 8,
+      "role": "Run primary contact and presentation on a live marker.",
+      "notes": {
+        "04CAB0": "Request player contact before advancing the marker. The companion omits this call.",
+        "04CAB4": "Advance the primary cursor.",
+        "04CAB8": "Use the shared update helper before presentation.",
+        "04CABC": "Invoke the visibility check and then return to the role dispatch."
+      },
+      "count": 5
+    },
+    {
+      "at": "04C5FA",
+      "m": 8,
+      "x": 8,
+      "role": "Identify the body sequence that consumes the shared byte.",
+      "notes": {
+        "04C5FC": "Use an even phase byte at +$03. The relevant word entries are zero, two and four."
+      },
+      "count": 2
+    },
+    {
+      "at": "04C60A",
+      "m": 8,
+      "x": 8,
+      "role": "Gate the start of the volley.",
+      "notes": {
+        "04C60A": "Offset zero begins here.",
+        "04C60E": "Any nonzero value stalls this phase. There is no owner comparison."
+      },
+      "count": 2
+    },
+    {
+      "at": "04C65E",
+      "m": 8,
+      "x": 8,
+      "role": "Start the inter-shot countdown and retest occupancy at expiry.",
+      "notes": {
+        "04C660": "The terminal condition installs the next phase and timer. A non-terminal value just advances.",
+        "04C664": "Set phase 4.",
+        "04C668": "Load 30.",
+        "04C66A": "Clear +$35.",
+        "04C66C": "Advance before returning from phase 2."
+      },
+      "count": 9
+    },
+    {
+      "at": "04C671",
+      "m": 8,
+      "x": 8,
+      "role": "Retry at the second gate without restarting the full delay.",
+      "notes": {
+        "04C671": "Decrement on a later phase 4 call.",
+        "04C673": "Nonzero returns without sampling occupancy.",
+        "04C679": "At expiry, a nonzero counter branches to increment the timer to one for a retry."
+      },
+      "count": 4
+    },
+    {
+      "at": "04C6B5",
+      "m": 8,
+      "x": 8,
+      "role": "Hold at the inter-shot phase.",
+      "notes": {
+        "04C6B5": "Return on an unexpired countdown."
+      },
+      "count": 1
+    },
+    {
+      "at": "04C6B6",
+      "m": 8,
+      "x": 8,
+      "role": "Preserve a one-update retry.",
+      "notes": {
+        "04C6B6": "Recover one from the zero-producing decrement. The next phase 4 call will test occupancy again."
+      },
+      "count": 2
+    },
+    {
+      "at": "04C609",
+      "m": 8,
+      "x": 8,
+      "role": "Hold the first volley phase.",
+      "notes": {
+        "04C609": "Return without advancing a phase or countdown."
+      },
+      "count": 1
+    },
+    {
+      "at": "00D859",
+      "m": 8,
+      "x": 8,
+      "role": "Check the already advanced effect before admitting it to a presentation list.",
+      "notes": {
+        "00D85E": "Subtract the foreground camera X word.",
+        "00D868": "Outside the horizontal interval [-32, 288), clear the presentation byte.",
+        "00D86D": "Subtract foreground camera Y.",
+        "00D877": "Accept Y in [-16, 240) in ordinary stage coordinates.",
+        "00D87B": "Clear +$0E, leaving the effect active and its occupancy intact."
+      },
+      "count": 18
+    },
+    {
+      "at": "00D87E",
+      "m": 16,
+      "x": 8,
+      "role": "Dispatch an in-view effect by presentation offset.",
+      "notes": {
+        "00D882": "Set +$0E to $81.",
+        "00D888": "The companion uses zero, a nonnegative byte.",
+        "00D88C": "Read the list routine from the bank-zero table. The companion takes the first entry."
+      },
+      "count": 8
+    },
+    {
+      "at": "00D8B0",
+      "m": 8,
+      "x": 8,
+      "role": "Apply the separate list-zero capacity limit.",
+      "notes": {
+        "00D8B5": "With 32 entries already queued, return without clearing the actor or its shared contribution.",
+        "00D8B7": "Double the current count for a word index.",
+        "00D8BC": "Store the direct-page slot address in the list.",
+        "00D8C1": "Increase the count only after a successful append."
+      },
+      "count": 11
+    }
+  ],
+  "fields": [
+    {
+      "base": "Type 1 record, base D",
+      "offset": "+$00",
+      "size": 1,
+      "meaning": "Zero skips the slot. Bit 7 determines eligibility for a full handler call on the restricted pass.",
+      "refs": [
+        "80D010",
+        "80D035",
+        "80D039"
+      ]
+    },
+    {
+      "base": "Type 1 record, base D",
+      "offset": "+$0A",
+      "size": 1,
+      "meaning": "Local type 1 ID doubled to obtain a byte offset into a program-bank word table.",
+      "refs": [
+        "80D018",
+        "80D01A",
+        "80D03F",
+        "80D041"
+      ]
+    },
+    {
+      "base": "Type 1 ID $26 direct page",
+      "offset": "+$0B",
+      "size": 1,
+      "meaning": "Subtype zero is written explicitly by the primary. Its word target is the next code address after the subtype table.",
+      "refs": [
+        "04CA75",
+        "01EF9D",
+        "01EF9F"
+      ]
+    },
+    {
+      "base": "Type 1 ID $26 direct page",
+      "offset": "+$01",
+      "size": 1,
+      "meaning": "Main state 0 initializes once and 2 checks the terminal flag. The allocator supplies a zero first word before the active-byte increment.",
+      "refs": [
+        "04CA6B",
+        "01EFA4",
+        "01EFAF"
+      ]
+    },
+    {
+      "base": "Type 1 ID $26 direct page",
+      "offset": "+$05 and +$08",
+      "size": 2,
+      "meaning": "Each is an integer coordinate copied once from the primary. The fractional bytes +$04 and +$07 are untouched, and the active companion does not refresh the copy.",
+      "refs": [
+        "04CA84",
+        "04CA89",
+        "00D85C",
+        "00D86A"
+      ]
+    },
+    {
+      "base": "Type 1 ID $26 direct page",
+      "offset": "+$0F",
+      "size": 1,
+      "meaning": "Cursor flags. A set bit 7 at entry releases the slot before an advance or presentation attempt.",
+      "refs": [
+        "01EFD2",
+        "01EFD4",
+        "01EFE3"
+      ]
+    },
+    {
+      "base": "Type 1 ID $26 direct page",
+      "offset": "+$11",
+      "size": 1,
+      "meaning": "Attribute byte copied from the requesting trail.",
+      "refs": [
+        "04CA7B",
+        "04CA7D"
+      ]
+    },
+    {
+      "base": "Type 1 ID $26 direct page",
+      "offset": "+$12",
+      "size": 1,
+      "meaning": "Presentation list offset zero. Its capacity is 32 addresses, independent of the forty available type 1 records.",
+      "refs": [
+        "01EFB9",
+        "00D886",
+        "00D8B5"
+      ]
+    },
+    {
+      "base": "Type 1 ID $26 direct page",
+      "offset": "+$16",
+      "size": 1,
+      "meaning": "Shared group selector $59. The companion passes index 7 to the common initializer.",
+      "refs": [
+        "01EFCA",
+        "01EFCC",
+        "01EFCE"
+      ]
+    },
+    {
+      "base": "Type 3 ID $38 trail record",
+      "offset": "+$0B",
+      "size": 1,
+      "meaning": "Subtype 4, masked with $7F on dispatch. The two periodic requests use the same type 3 ID as the body.",
+      "refs": [
+        "04C4DD",
+        "04C768",
+        "04CB1B",
+        "04BE91"
+      ]
+    },
+    {
+      "base": "Type 3 ID $38 trail record",
+      "offset": "+$01",
+      "size": 1,
+      "meaning": "Primary state offset zero enters setup, two enters the active check directly and cannot request a replacement companion.",
+      "refs": [
+        "04CA0C",
+        "04CA17",
+        "04CA65"
+      ]
+    },
+    {
+      "base": "Type 3 ID $38 trail record",
+      "offset": "+$20",
+      "size": 2,
+      "meaning": "Address of the primary contact record. The low marker nibble is a byte displacement from $06:D06C. The companion does not initialize such a reference here.",
+      "refs": [
+        "04CA94",
+        "04CA97",
+        "04CA9A"
+      ]
+    },
+    {
+      "base": "WRAM",
+      "offset": "$7F:CD93",
+      "size": 1,
+      "meaning": "Shared occupancy byte, incremented on each separate initializer and decremented on each terminal visit, modulo 256. Other actors can use this byte. This path does not reserve a count for a pending child.",
+      "refs": [
+        "04CA1E",
+        "01EFC4",
+        "04CAA7",
+        "01EFDB",
+        "04C60A",
+        "04C675"
+      ]
+    },
+    {
+      "base": "WRAM",
+      "offset": "$0000..0005",
+      "size": 6,
+      "meaning": "Scratch for the type 3 request. Subtype in byte zero, signed horizontal offset in the word at two and vertical offset in the word at four.",
+      "refs": [
+        "04C4DD",
+        "04C4EC",
+        "04C4F2",
+        "04CB18",
+        "04CB25",
+        "04CB2E"
+      ]
+    },
+    {
+      "base": "WRAM",
+      "offset": "$09CC",
+      "size": 1,
+      "meaning": "Global counter. Both periodic request sites require bits 0 and 1 clear.",
+      "refs": [
+        "04C4D4",
+        "04C4D9",
+        "04C75F",
+        "04C764"
+      ]
+    },
+    {
+      "base": "Type 3 ID $38 body",
+      "offset": "+$34",
+      "size": 1,
+      "meaning": "Volley timer set to 30 when entering phase 4. If the counter is occupied at expiry this byte is incremented back to one.",
+      "refs": [
+        "04C668",
+        "04C671",
+        "04C6B6"
+      ]
+    }
+  ],
+  "pointers": [
+    {
+      "at": "80F69F",
+      "width": 2,
+      "bank": "80",
+      "target": "80F795",
+      "use": "80D01C",
+      "meaning": "Both calls at $80:D01C and $80:D043 index $80:F653 by twice the byte ID. ID $26 selects this one bridge word."
+    },
+    {
+      "at": "80F796",
+      "width": 3,
+      "bank": "01",
+      "target": "01EF9D",
+      "use": "80F795",
+      "meaning": "Long-call operand directly after the bridge opcode."
+    },
+    {
+      "at": "01EFA2",
+      "width": 2,
+      "bank": "01",
+      "target": "01EFA4",
+      "use": "01EF9F",
+      "meaning": "Subtype zero in bank $01."
+    },
+    {
+      "at": "01EFA9",
+      "width": 2,
+      "bank": "01",
+      "target": "01EFAD",
+      "use": "01EFA6",
+      "meaning": "Initialize the companion on its first visit."
+    },
+    {
+      "at": "01EFAB",
+      "width": 2,
+      "bank": "01",
+      "target": "01EFD2",
+      "use": "01EFA6",
+      "meaning": "Check the companion marker on subsequent visits."
+    },
+    {
+      "at": "01EFCF",
+      "width": 3,
+      "bank": "08",
+      "target": "08C690",
+      "use": "01EFCE",
+      "meaning": "Tail-call the common selector initializer."
+    },
+    {
+      "at": "01EFE0",
+      "width": 3,
+      "bank": "00",
+      "target": "00DB5C",
+      "use": "01EFDF",
+      "meaning": "Release the companion without following a stage link."
+    },
+    {
+      "at": "01EFE4",
+      "width": 3,
+      "bank": "08",
+      "target": "08C673",
+      "use": "01EFE3",
+      "meaning": "Advance the companion cursor."
+    },
+    {
+      "at": "01EFE8",
+      "width": 3,
+      "bank": "00",
+      "target": "00D859",
+      "use": "01EFE7",
+      "meaning": "Submit to the visibility test."
+    },
+    {
+      "at": "80FBFE",
+      "width": 2,
+      "bank": "80",
+      "target": "80FD72",
+      "use": "80D225",
+      "meaning": "Type 3 ID $38 in the separate enemy dispatch table."
+    },
+    {
+      "at": "80FD73",
+      "width": 3,
+      "bank": "04",
+      "target": "04BE8F",
+      "use": "80FD72",
+      "meaning": "Call the type 3 role dispatcher."
+    },
+    {
+      "at": "04BE9C",
+      "width": 2,
+      "bank": "04",
+      "target": "04CA0C",
+      "use": "04BE94",
+      "meaning": "Slot at role table offset 4 dispatches the primary trail."
+    },
+    {
+      "at": "04CA11",
+      "width": 2,
+      "bank": "04",
+      "target": "04CA15",
+      "use": "04CA0E",
+      "meaning": "Primary initializer, state 0."
+    },
+    {
+      "at": "04CA13",
+      "width": 2,
+      "bank": "04",
+      "target": "04CA90",
+      "use": "04CA0E",
+      "meaning": "Primary update, state 2."
+    },
+    {
+      "at": "04C4F8",
+      "width": 2,
+      "bank": "04",
+      "target": "04CB0A",
+      "use": "04C4F7",
+      "meaning": "First periodic request for a type 3 trail."
+    },
+    {
+      "at": "04C783",
+      "width": 2,
+      "bank": "04",
+      "target": "04CB0A",
+      "use": "04C782",
+      "meaning": "Second periodic request for a type 3 trail."
+    },
+    {
+      "at": "04CB0B",
+      "width": 3,
+      "bank": "00",
+      "target": "00DAE5",
+      "use": "04CB0A",
+      "meaning": "Type 3 enemy allocator."
+    },
+    {
+      "at": "04CA66",
+      "width": 3,
+      "bank": "00",
+      "target": "00DA97",
+      "use": "04CA65",
+      "meaning": "Type 1 companion allocator."
+    },
+    {
+      "at": "04C5FF",
+      "width": 2,
+      "bank": "04",
+      "target": "04C60A",
+      "use": "04C5FC",
+      "meaning": "Volley phase 0 waits for a clear occupancy byte."
+    },
+    {
+      "at": "04C601",
+      "width": 2,
+      "bank": "04",
+      "target": "04C65E",
+      "use": "04C5FC",
+      "meaning": "Volley phase 2 sets the interval on a terminal marker."
+    },
+    {
+      "at": "04C603",
+      "width": 2,
+      "bank": "04",
+      "target": "04C671",
+      "use": "04C5FC",
+      "meaning": "Volley phase 4 counts down and retests occupancy."
+    },
+    {
+      "at": "00D88F",
+      "width": 2,
+      "bank": "00",
+      "target": "00D8B0",
+      "use": "00D88C",
+      "meaning": "Presentation offset zero selects the 32-address list."
+    }
+  ],
+  "gaps": [
+    "FlameStagShot.Launch requests the decorative actor recursively, whereas the original attempts its allocation when the primary record actually initializes. Occupancy in the host includes spawning actors and filters by owner. The native gate reads one global byte. Actual timing differences depend on the slot order, other occupancy and the caller schedule.",
+    "The local projectile test exercises independent terminal visits and the absence of direct companion contact. It does not prove original dispatch timing, full-pool behavior, visibility or the complete set of other writers to the counter. No stage route was run."
+  ]
+}

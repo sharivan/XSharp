@@ -1,0 +1,1927 @@
+{
+  "id": "x1-pool-f793-26",
+  "game": "X1",
+  "title": "Rangda Bangda eye shots, heading selection and contact admission",
+  "summary": "X1 USA SHA-1 449A00631208FBCC8D58209E66D0D488674B7FB1. The room controller is the family 3 ID $5D placement on stage $0A. Its eye creates ID $26 in the independent $1428 projectile pool. The single, split and repeating attacks share one allocator. A shortage drops individual requests in issue order without delaying the eye. One free slot during a volley therefore produces only the center shot. A new projectile initializes and moves in the same visit. After moving, it tests the camera-relative integer point against X [-32,288) and Y [-16,240). A full display list skips the enqueue but leaves the status set, so the shot can still reach contact handling. The two local Rangda catalogs agree and the shot, eye and three attack spans match their recorded hashes.",
+  "sources": [
+    "docs/parity/native-dispatch/x1.md",
+    "docs/bosses/encounters/X1-Rangda.md",
+    "MegaEDXCore/Research/mmx1-rangda-bangda.json",
+    "docs/parity/native-code/x1/x1-service-80d2c1.md",
+    "docs/parity/native-code/x1/x1-service-849b03.md",
+    "XSharp.Bosses.X1/RangdaShot.cs",
+    "XSharp.Bosses.X1/RangdaPart.cs",
+    "XSharp.Tests/X1RangdaTests.cs"
+  ],
+  "blocks": [
+    {
+      "at": "80D24D",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "Select the restricted scan",
+      "notes": {
+        "80D250": "Zero selects the ordinary pass.",
+        "80D252": "A nonzero low WRAM selector enters the longer combined loop."
+      }
+    },
+    {
+      "at": "80D257",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Ordinary pass",
+      "notes": {
+        "80D257": "Enter the hostile projectile loop."
+      }
+    },
+    {
+      "at": "80D4A3",
+      "count": 14,
+      "m": 8,
+      "x": 8,
+      "role": "Ordinary hostile shot scan",
+      "notes": {
+        "80D4A5": "Visit the eight bases $1428 through $15E8.",
+        "80D4AF": "Every nonzero activity byte takes the ordinary entry.",
+        "80D4B5": "Add the $40 stride to D after clearing carry.",
+        "80D4B8": "Stop before $1628."
+      }
+    },
+    {
+      "at": "80D4C0",
+      "count": 9,
+      "m": 8,
+      "x": 8,
+      "role": "Combined restricted scan",
+      "notes": {
+        "80D4C2": "The restricted pass starts eight records earlier.",
+        "80D4CC": "Positive records bypass the controller. A fresh shot has activity one.",
+        "80D4CE": "Negative records enter after the ordinary coordinate snapshots.",
+        "80D4D1": "Continue with the same stride."
+      }
+    },
+    {
+      "at": "80D4D3",
+      "count": 10,
+      "m": 8,
+      "x": 8,
+      "role": "Restricted display path and loop increment",
+      "notes": {
+        "80D4D5": "Skip the display call unless bit 7 of +$0E was set.",
+        "80D4D7": "Test and publish the current position without running shot motion.",
+        "80D4E1": "The same exclusive upper bound ends this longer scan."
+      }
+    },
+    {
+      "at": "80D4E9",
+      "count": 5,
+      "m": 8,
+      "x": 8,
+      "role": "Save integer coordinates on ordinary visits",
+      "notes": {
+        "80D4ED": "Preserve old X and Y at +$22 and +$24."
+      }
+    },
+    {
+      "at": "80D4F3",
+      "count": 7,
+      "m": 16,
+      "x": 8,
+      "role": "Shared local ID dispatch",
+      "notes": {
+        "80D4F3": "Force byte A on either entry.",
+        "80D4F7": "Clear the preceding request bit.",
+        "80D4FD": "Double ID $26 for byte index $4C. The word at $80:F7DF addresses the bridge in this program bank."
+      }
+    },
+    {
+      "at": "80F8B2",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Rangda eye shot bridge",
+      "notes": {
+        "80F8B2": "Enter the distinct bank-$88 controller.",
+        "80F8B6": "The controller returns long to this RTS, which returns to the scan."
+      }
+    },
+    {
+      "at": "888000",
+      "count": 17,
+      "m": 8,
+      "x": 8,
+      "role": "Initialize once without stopping the first update",
+      "notes": {
+        "888002": "Any nonzero +$01 resumes at the same update body. This is a latch rather than a word-table offset.",
+        "888004": "Increment zero to one.",
+        "888006": "Clear contact inhibition and choose display path zero.",
+        "88800C": "Contact strength, health and response byte are each initialized to two.",
+        "888014": "Store the low half of the collision descriptor address.",
+        "888018": "The high half completes $C3C5. The two writes are separate immediate operands.",
+        "88801C": "Select the sequence family.",
+        "888020": "Initialize the sequence, then immediately advance it below."
+      }
+    },
+    {
+      "at": "888024",
+      "count": 6,
+      "m": 8,
+      "x": 8,
+      "role": "Advance, move, then cull",
+      "notes": {
+        "888024": "Service the sequence even on the initialization pass.",
+        "888028": "Add the signed horizontal velocity and subtract the upward velocity.",
+        "88802C": "Test the resulting point against the narrow camera bounds.",
+        "888032": "Only a surviving nonzero result reaches contact handling.",
+        "888034": "Clear the record immediately without a separate retirement phase."
+      }
+    },
+    {
+      "at": "888038",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Surviving shot",
+      "notes": {
+        "888038": "Tail-call the shared contact selector. Its long return reaches the bank-$80 bridge."
+      }
+    },
+    {
+      "at": "88AE0B",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Parent eye main dispatch",
+      "notes": {
+        "88AE0D": "The eye's main state is a word-table byte offset, unlike the shot's latch."
+      }
+    },
+    {
+      "at": "88AE16",
+      "count": 19,
+      "m": 8,
+      "x": 8,
+      "role": "Parent eye setup",
+      "notes": {
+        "88AE16": "Run the shared setup helper.",
+        "88AE20": "The eye's own response and health differ from those of the projectile.",
+        "88AE30": "Complete the eye descriptor, which does not pass to the child.",
+        "88AE3A": "Save the display flags for later updates."
+      }
+    },
+    {
+      "at": "88AE3D",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "Active eye enters an attack, independently of the shot table",
+      "notes": {
+        "88AE41": "Read the eye command rather than the projectile's main latch.",
+        "88AE43": "Commands two, six and eight reach the three reviewed firing paths."
+      }
+    },
+    {
+      "at": "88AE93",
+      "count": 12,
+      "m": 8,
+      "x": 8,
+      "role": "Idle eye",
+      "notes": {
+        "88AE95": "Skip initialization on repeated idle calls.",
+        "88AE9F": "Reset the per-eye status in low WRAM.",
+        "88AEA4": "Set the protected flag."
+      }
+    },
+    {
+      "at": "88AF6E",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Single shot step table",
+      "notes": {
+        "88AF70": "Dispatch through five local words."
+      }
+    },
+    {
+      "at": "88AF7D",
+      "count": 11,
+      "m": 8,
+      "x": 8,
+      "role": "Open the single shot eye",
+      "notes": {
+        "88AF7F": "Set the next step before starting the opening sequence.",
+        "88AF8B": "Preserve the adjusted flags for the next active visit.",
+        "88AF93": "Publish the eye activation and return through the shared tail."
+      }
+    },
+    {
+      "at": "88AF96",
+      "count": 10,
+      "m": 8,
+      "x": 8,
+      "role": "Wait for the opening sign",
+      "notes": {
+        "88AF98": "Inspect the previous status before advancing the sequence.",
+        "88AFA0": "Clear bit 6 on exposure.",
+        "88AFA4": "Load 15 only when the opening flag is negative."
+      }
+    },
+    {
+      "at": "88AFAB",
+      "count": 9,
+      "m": 8,
+      "x": 8,
+      "role": "Single delay expiry",
+      "notes": {
+        "88AFAD": "Only the update that decrements to zero reaches the launch.",
+        "88AFB5": "The 60-update hold is committed before attempting allocation.",
+        "88AFB9": "Pass zero angular offset and return regardless of allocation."
+      }
+    },
+    {
+      "at": "88AFBD",
+      "count": 9,
+      "m": 8,
+      "x": 8,
+      "role": "Hold the single pose",
+      "notes": {
+        "88AFBF": "Close on the sixtieth decrement.",
+        "88AFC7": "Set bit 6 again."
+      }
+    },
+    {
+      "at": "88AFD0",
+      "count": 6,
+      "m": 8,
+      "x": 8,
+      "role": "Finish the single attack",
+      "notes": {
+        "88AFD4": "Clear command and step together when the closing flag is negative."
+      }
+    },
+    {
+      "at": "88AFDD",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Split attack step table",
+      "notes": {
+        "88AFDF": "Dispatch through seven local words."
+      }
+    },
+    {
+      "at": "88AFF0",
+      "count": 12,
+      "m": 8,
+      "x": 8,
+      "role": "Open the split eye",
+      "notes": {
+        "88AFF2": "Advance to the sign wait.",
+        "88B000": "Save the adjusted flags.",
+        "88B008": "Publish through the same eye-specific tail."
+      }
+    },
+    {
+      "at": "88B00B",
+      "count": 10,
+      "m": 8,
+      "x": 8,
+      "role": "Split opening wait",
+      "notes": {
+        "88B00D": "A nonnegative sequence status postpones the timer.",
+        "88B019": "Load the 15-update launch delay."
+      }
+    },
+    {
+      "at": "88B020",
+      "count": 30,
+      "m": 8,
+      "x": 8,
+      "role": "Split expiry assigns the three angular offsets in reverse order",
+      "notes": {
+        "88B022": "Wait until the timer becomes zero.",
+        "88B028": "Sample randomness once for the entire split.",
+        "88B02C": "The mask selects one of eight four-byte rows at $86:D53B.",
+        "88B032": "Reserve the first offset for the eye.",
+        "88B037": "Temporarily hold the second offset in the expired timer byte.",
+        "88B03C": "Attempt the third offset first.",
+        "88B041": "Independently attempt the second offset even if the previous allocation failed.",
+        "88B048": "Use the first offset to aim the eye itself without allocating a third shot.",
+        "88B053": "Set the eye's X and upward velocities from the same vector table.",
+        "88B05E": "Start the 60-count outward phase even if both requests failed."
+      }
+    },
+    {
+      "at": "88B061",
+      "count": 7,
+      "m": 8,
+      "x": 8,
+      "role": "Split outward countdown",
+      "notes": {
+        "88B063": "Nonterminal decrements move the eye. The terminal one skips motion.",
+        "88B06B": "Reload 60 for the stationary interval.",
+        "88B06D": "Reverse both velocities on the eye."
+      }
+    },
+    {
+      "at": "88B070",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Outward movement",
+      "notes": {
+        "88B070": "Apply the eye's own motion for 59 nonterminal decrements."
+      }
+    },
+    {
+      "at": "88B075",
+      "count": 7,
+      "m": 8,
+      "x": 8,
+      "role": "Split stationary interval",
+      "notes": {
+        "88B077": "Return through the adjacent RTS until the delay expires.",
+        "88B07F": "Start the return countdown."
+      }
+    },
+    {
+      "at": "88B082",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Stationary return",
+      "notes": {
+        "88B082": "No new launch is made."
+      }
+    },
+    {
+      "at": "88B083",
+      "count": 10,
+      "m": 8,
+      "x": 8,
+      "role": "Snap the eye home on the terminal return count",
+      "notes": {
+        "88B085": "Move on nonterminal updates only.",
+        "88B08F": "Restore the socket coordinates before closing."
+      }
+    },
+    {
+      "at": "88B099",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Split return movement",
+      "notes": {
+        "88B099": "Move the eye using its reversed velocities."
+      }
+    },
+    {
+      "at": "88B09E",
+      "count": 6,
+      "m": 8,
+      "x": 8,
+      "role": "Finish the split command",
+      "notes": {
+        "88B0A2": "Clear the command and the step when the sign bit is set."
+      }
+    },
+    {
+      "at": "88B0AB",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Repeated volley step table",
+      "notes": {
+        "88B0AD": "Dispatch through five local words."
+      }
+    },
+    {
+      "at": "88B0BA",
+      "count": 12,
+      "m": 8,
+      "x": 8,
+      "role": "Open the volley eye",
+      "notes": {
+        "88B0BC": "Set the wait step.",
+        "88B0CA": "Save the new flags for later active visits.",
+        "88B0D2": "Publish through the shared tail."
+      }
+    },
+    {
+      "at": "88B0D5",
+      "count": 10,
+      "m": 8,
+      "x": 8,
+      "role": "Wait for opening before the first volley",
+      "notes": {
+        "88B0D7": "A negative status enables the attack.",
+        "88B0E3": "Initialize the first 15-count delay."
+      }
+    },
+    {
+      "at": "88B0EA",
+      "count": 11,
+      "m": 8,
+      "x": 8,
+      "role": "Test the repeat count before attempting any of the three shots",
+      "notes": {
+        "88B0EC": "Decrement the delay first and return if it is still nonzero.",
+        "88B0EE": "Predecrement the eye's repeat byte.",
+        "88B0F0": "Only a nonzero remainder can fire. An initial count of one closes without a launch.",
+        "88B0F8": "Set the closed flag when no volleys remain."
+      }
+    },
+    {
+      "at": "88B101",
+      "count": 10,
+      "m": 8,
+      "x": 8,
+      "role": "Commit the rest interval before independent shot requests",
+      "notes": {
+        "88B107": "Load the 90-update hold before any free-slot checks.",
+        "88B10B": "Try the center heading first.",
+        "88B110": "Then try two steps above that heading index.",
+        "88B115": "Tail-call the same launcher with signed offset minus two. It returns directly to the eye's command caller."
+      }
+    },
+    {
+      "at": "88B118",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Volley timer return",
+      "notes": {
+        "88B118": "The repeat counter is untouched while the delay is still running."
+      }
+    },
+    {
+      "at": "88B119",
+      "count": 7,
+      "m": 8,
+      "x": 8,
+      "role": "Rearm the repeat test",
+      "notes": {
+        "88B11B": "Run 90 decrements after the last launch.",
+        "88B123": "The next countdown starts at one. The repeat test is therefore 91 active eye dispatches after the last firing call."
+      }
+    },
+    {
+      "at": "88B126",
+      "count": 6,
+      "m": 8,
+      "x": 8,
+      "role": "Close the volley eye",
+      "notes": {
+        "88B12A": "Reset command and step on a negative sequence flag."
+      }
+    },
+    {
+      "at": "88B133",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "Parent eye retirement",
+      "notes": {
+        "88B137": "Publish the negative state in the eye's status byte.",
+        "88B13A": "Retire the eye through the separate actor service."
+      }
+    },
+    {
+      "at": "88B13E",
+      "count": 11,
+      "m": 8,
+      "x": 16,
+      "role": "Add a signed direction offset and wrap one revolution",
+      "notes": {
+        "88B13E": "Compute a heading to the player. The helper restores the incoming index width.",
+        "88B143": "Add the eye's signed offset in byte arithmetic.",
+        "88B148": "A negative result wraps upward by 32.",
+        "88B14F": "A nonnegative overflow wraps downward by 32. The other caller uses byte indices."
+      }
+    },
+    {
+      "at": "88B152",
+      "count": 11,
+      "m": 8,
+      "x": 8,
+      "role": "Split velocity reversal",
+      "notes": {
+        "88B15A": "Store the two's complement of the horizontal velocity.",
+        "88B162": "Apply the same operation to the upward velocity."
+      }
+    },
+    {
+      "at": "88B167",
+      "count": 12,
+      "m": 8,
+      "x": 8,
+      "role": "Restore the socket",
+      "notes": {
+        "88B16B": "Mask the eye index to a byte before multiplication by four.",
+        "88B174": "Restore the integer socket X.",
+        "88B179": "Restore the integer socket Y."
+      }
+    },
+    {
+      "at": "88B17E",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Eye requests one shot at a signed angular offset in A",
+      "notes": {
+        "88B17E": "Save the offset in absolute scratch across the slot search.",
+        "88B181": "Search the eight hostile projectile records. Return with X wide."
+      }
+    },
+    {
+      "at": "88B185",
+      "count": 14,
+      "m": 8,
+      "x": 16,
+      "role": "Publish the child only on success",
+      "notes": {
+        "88B185": "Z clear skips all writes and even the aim calculation.",
+        "88B187": "Increment the zero activity byte to one, leaving the adjacent main state zero.",
+        "88B18C": "Use the projectile ID rather than the eye's actor ID.",
+        "88B191": "Clear parent flag bits one and two before copying.",
+        "88B198": "Copy another parent attribute unchanged.",
+        "88B19B": "Preserve the selected child address in a word on the stack.",
+        "88B19F": "Transfer the saved offset to the eye before the aim routine reuses absolute scratch.",
+        "88B1A1": "Aim from the still-current eye direct page.",
+        "88B1A4": "Restore the selected slot address."
+      }
+    },
+    {
+      "at": "88B1A5",
+      "count": 14,
+      "m": 8,
+      "x": 16,
+      "role": "Look up velocity and copy integer coordinates",
+      "notes": {
+        "88B1A7": "Keep the heading byte after widening A.",
+        "88B1AC": "Y is four times the heading.",
+        "88B1AD": "Horizontal velocity comes from the first word of the row at $86:EEB7.",
+        "88B1B3": "Read the upward velocity from the second word.",
+        "88B1BB": "Write the eye's integer X to the child, retaining the child's old X fraction.",
+        "88B1C0": "Copy integer Y and retain the child's Y fraction.",
+        "88B1C3": "Restore byte A on success."
+      }
+    },
+    {
+      "at": "88B1C5",
+      "count": 2,
+      "m": 8,
+      "x": 16,
+      "role": "Common launch return",
+      "notes": {
+        "88B1C5": "Return with byte indices even when no record was available."
+      }
+    },
+    {
+      "at": "88B1C8",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "Publish the eye state",
+      "notes": {
+        "88B1CC": "Set the shared byte indexed by the eye's own parameter."
+      }
+    },
+    {
+      "at": "82833B",
+      "count": 2,
+      "m": 16,
+      "x": 16,
+      "role": "Successful allocation",
+      "notes": {
+        "82833B": "Set M and Z without narrowing the returned slot index."
+      }
+    },
+    {
+      "at": "828358",
+      "count": 13,
+      "m": 8,
+      "x": 8,
+      "role": "First-free projectile allocation",
+      "notes": {
+        "82835A": "The first candidate is the same base as the ordinary scanner.",
+        "82835D": "A free record has both header bytes zero.",
+        "828360": "Use a shared success tail that returns Z set.",
+        "828368": "Stop at the exclusive end after eight attempts.",
+        "82836F": "Exhaustion returns A equal to one and Z clear."
+      }
+    },
+    {
+      "at": "84A07C",
+      "count": 11,
+      "m": 8,
+      "x": 16,
+      "role": "Prepare integer aiming coordinates",
+      "notes": {
+        "84A081": "Copy source X and Y from the eye into absolute scratch.",
+        "84A08C": "Read the player integer coordinates at $0BAD and $0BB0.",
+        "84A095": "Skip the alternate entry that expects preset scratch."
+      }
+    },
+    {
+      "at": "84A09A",
+      "count": 64,
+      "m": 16,
+      "x": 16,
+      "role": "Quantize a direction to 32 headings",
+      "notes": {
+        "84A0A0": "Use page zero for all four coordinates and delta scratch.",
+        "84A0A6": "Horizontal delta is player X minus source X.",
+        "84A0B4": "Add $20 to the lookup index for a negative horizontal delta.",
+        "84A0BB": "Vertical delta is source Y minus player Y, positive upward.",
+        "84A0C9": "Add $10 to the index for negative vertical delta.",
+        "84A0D1": "Keep vertical as major on equality. Otherwise exchange axes if horizontal is larger.",
+        "84A0DD": "Set the horizontal-major contribution $08 after the exchange.",
+        "84A0E6": "Store eight times the minor magnitude.",
+        "84A0EB": "Store twice the major magnitude for the threshold increment.",
+        "84A0F3": "Compare major times one, three, five and seven against eight times minor. Equality stops without increment.",
+        "84A0FC": "Increment the index at most four times.",
+        "84A100": "Restore the source direct page.",
+        "84A103": "The row at $86:BB5A plus X returns a heading in the range zero through 31.",
+        "84A106": "Restore caller widths, including the two different index sizes used by the eye."
+      }
+    },
+    {
+      "at": "84A107",
+      "count": 1,
+      "m": 8,
+      "x": 16,
+      "role": "Return the heading",
+      "notes": {
+        "84A107": "The returned low byte supplies the base angle."
+      }
+    },
+    {
+      "at": "82820A",
+      "count": 26,
+      "m": 8,
+      "x": 8,
+      "role": "Apply two signed velocities to the fractional coordinates",
+      "notes": {
+        "82820D": "Read X fraction and the low integer byte as a word.",
+        "82820F": "Add the horizontal velocity with initial carry clear.",
+        "82821C": "Sign extend the velocity and propagate carry into the high integer byte.",
+        "828225": "Subtract upward velocity from Y with initial carry set.",
+        "828232": "Negative upward speed uses $FF as the extension byte.",
+        "828237": "Propagate borrow and the sign extension into high Y.",
+        "82823C": "Restore the saved status."
+      }
+    },
+    {
+      "at": "82823D",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Movement return",
+      "notes": {
+        "82823D": "Continue at the camera test."
+      }
+    },
+    {
+      "at": "8280B4",
+      "count": 18,
+      "m": 8,
+      "x": 8,
+      "role": "Unsigned biased camera tests",
+      "notes": {
+        "8280B9": "Subtract camera X from integer X after movement.",
+        "8280C0": "Accept relative X from -32 through 287.",
+        "8280C3": "Fail immediately on horizontal exclusion.",
+        "8280CF": "Accept relative Y from -16 through 239.",
+        "8280D6": "A rejected point clears the byte tested by the shot."
+      }
+    },
+    {
+      "at": "8280D9",
+      "count": 8,
+      "m": 16,
+      "x": 8,
+      "role": "Admit the point for display",
+      "notes": {
+        "8280DD": "Publish $81 in the status byte.",
+        "8280E1": "The shot initialized this selector to zero.",
+        "8280E7": "Dispatch through the local word table. No asset data is needed for the status check."
+      }
+    },
+    {
+      "at": "82810B",
+      "count": 11,
+      "m": 8,
+      "x": 8,
+      "role": "Path zero appends a direct page to the display list",
+      "notes": {
+        "82810E": "At 32 entries the list is full.",
+        "828110": "Return directly on saturation without clearing +$0E. The shot still tests for contact.",
+        "828117": "Place the current direct page in the next two-byte slot.",
+        "82811C": "Increment the count only on insertion."
+      }
+    },
+    {
+      "at": "8283A3",
+      "count": 7,
+      "m": 8,
+      "x": 8,
+      "role": "Release an excluded shot",
+      "notes": {
+        "8283A5": "Clear activity and main state together.",
+        "8283A7": "Clear the adjacent state word.",
+        "8283A9": "Clear the request and sequence flags.",
+        "8283AB": "Clear the word at +$2C. Neither fractional coordinate is erased."
+      }
+    },
+    {
+      "at": "849B03",
+      "count": 15,
+      "m": 8,
+      "x": 8,
+      "role": "Conditional player contact",
+      "notes": {
+        "849B07": "Zero health rejects contact before target selection.",
+        "849B0B": "The current status must still be nonzero.",
+        "849B10": "A nonzero global gate suppresses both target paths.",
+        "849B15": "Either player gate selects the vehicle branch instead.",
+        "849B1F": "Probe the player record at $0BA8.",
+        "849B23": "Carry clear returns without a hit.",
+        "849B25": "Transfer to the player contact response."
+      }
+    },
+    {
+      "at": "849B28",
+      "count": 8,
+      "m": 8,
+      "x": 16,
+      "role": "Vehicle contact alternative",
+      "notes": {
+        "849B2B": "An absent vehicle returns without a second try on the player.",
+        "849B30": "The vehicle gate must be zero.",
+        "849B35": "Probe the vehicle record at $0E18.",
+        "849B3B": "Transfer to the vehicle response on carry set."
+      }
+    },
+    {
+      "at": "849B3E",
+      "count": 3,
+      "m": 8,
+      "x": 16,
+      "role": "No selected contact",
+      "notes": {
+        "849B40": "Return zero after narrowing X."
+      }
+    },
+    {
+      "at": "849B79",
+      "count": 3,
+      "m": 8,
+      "x": 16,
+      "role": "Zero-health return",
+      "notes": {
+        "849B79": "Restore both byte widths and return zero."
+      }
+    },
+    {
+      "at": "849C0E",
+      "count": 6,
+      "m": 8,
+      "x": 16,
+      "role": "Source descriptor check",
+      "notes": {
+        "849C0F": "Read the word constructed from the separate immediate bytes at shot setup.",
+        "849C11": "A nonzero descriptor allows the target test.",
+        "849C14": "A missing source descriptor returns carry clear."
+      }
+    },
+    {
+      "at": "849C16",
+      "count": 5,
+      "m": 8,
+      "x": 16,
+      "role": "Target descriptor check",
+      "notes": {
+        "849C16": "Read the selected target's matching descriptor word.",
+        "849C19": "Continue to geometry only for a nonzero word.",
+        "849C1C": "A missing target descriptor returns carry clear."
+      }
+    }
+  ],
+  "fields": [
+    {
+      "base": "Projectile direct page or selected slot at X",
+      "offset": "+$00",
+      "size": 1,
+      "refs": [
+        "82835D",
+        "88B187",
+        "80D4AB",
+        "80D4C8",
+        "8283A5"
+      ],
+      "meaning": "One for a new shot. The allocator checks this together with the adjacent state byte."
+    },
+    {
+      "base": "Projectile direct page or selected slot at X",
+      "offset": "+$01",
+      "size": 1,
+      "refs": [
+        "888000",
+        "888004",
+        "8283A5"
+      ],
+      "meaning": "Initialization latch. Every nonzero value bypasses setup."
+    },
+    {
+      "base": "Projectile direct page or selected slot at X",
+      "offset": "+$04",
+      "size": 1,
+      "refs": [
+        "82820D",
+        "828211"
+      ],
+      "meaning": "Horizontal fraction retained from the chosen physical slot."
+    },
+    {
+      "base": "Projectile direct page or selected slot at X",
+      "offset": "+$05",
+      "size": 2,
+      "refs": [
+        "88B1BB",
+        "80D4EB",
+        "82821E",
+        "8280B7"
+      ],
+      "meaning": "Integer X copied from the eye. Movement propagates into its high byte."
+    },
+    {
+      "base": "Projectile direct page or selected slot at X",
+      "offset": "+$07",
+      "size": 1,
+      "refs": [
+        "828223",
+        "828227"
+      ],
+      "meaning": "Vertical fraction retained independently."
+    },
+    {
+      "base": "Projectile direct page or selected slot at X",
+      "offset": "+$08",
+      "size": 2,
+      "refs": [
+        "88B1C0",
+        "80D4EF",
+        "82823A",
+        "8280C6"
+      ],
+      "meaning": "Integer Y copied from the eye and tested after movement."
+    },
+    {
+      "base": "Projectile direct page or selected slot at X",
+      "offset": "+$0A",
+      "size": 1,
+      "refs": [
+        "88B18C",
+        "80D4F9"
+      ],
+      "meaning": "Projectile directory selector $26."
+    },
+    {
+      "base": "Projectile direct page or selected slot at X",
+      "offset": "+$0E",
+      "size": 1,
+      "refs": [
+        "80D4F7",
+        "8280D6",
+        "8280DD",
+        "888030",
+        "849B09"
+      ],
+      "meaning": "Status byte checked after movement. A zero result causes immediate release before contact."
+    },
+    {
+      "base": "Projectile direct page or selected slot at X",
+      "offset": "+$11",
+      "size": 1,
+      "refs": [
+        "88B193"
+      ],
+      "meaning": "Copied from the eye with mask $F9."
+    },
+    {
+      "base": "Projectile direct page or selected slot at X",
+      "offset": "+$12",
+      "size": 1,
+      "refs": [
+        "888008",
+        "8280E1"
+      ],
+      "meaning": "Display dispatch offset. The shot starts at zero."
+    },
+    {
+      "base": "Projectile direct page or selected slot at X",
+      "offset": "+$16",
+      "size": 1,
+      "refs": [
+        "88801C"
+      ],
+      "meaning": "Sequence family initialized once."
+    },
+    {
+      "base": "Projectile direct page or selected slot at X",
+      "offset": "+$18",
+      "size": 1,
+      "refs": [
+        "88B198"
+      ],
+      "meaning": "Eye attribute passed through unmodified."
+    },
+    {
+      "base": "Projectile direct page or selected slot at X",
+      "offset": "+$1A",
+      "size": 2,
+      "refs": [
+        "88B1B0",
+        "82820F",
+        "828217"
+      ],
+      "meaning": "Signed X velocity in units of 1/256 pixel."
+    },
+    {
+      "base": "Projectile direct page or selected slot at X",
+      "offset": "+$1C",
+      "size": 2,
+      "refs": [
+        "88B1B6",
+        "828225",
+        "82822E"
+      ],
+      "meaning": "Signed upward velocity in the same units."
+    },
+    {
+      "base": "Projectile direct page or selected slot at X",
+      "offset": "+$20",
+      "size": 2,
+      "refs": [
+        "888014",
+        "888018",
+        "849C0F"
+      ],
+      "meaning": "Short collision pointer assembled as $C3C5. At $86:C3C5 the two center offsets are zero and both extents are two."
+    },
+    {
+      "base": "Projectile direct page or selected slot at X",
+      "offset": "+$22",
+      "size": 2,
+      "refs": [
+        "80D4ED"
+      ],
+      "meaning": "Ordinary pass snapshot of integer X."
+    },
+    {
+      "base": "Projectile direct page or selected slot at X",
+      "offset": "+$24",
+      "size": 2,
+      "refs": [
+        "80D4F1"
+      ],
+      "meaning": "Ordinary pass snapshot of integer Y."
+    },
+    {
+      "base": "Projectile direct page or selected slot at X",
+      "offset": "+$26",
+      "size": 1,
+      "refs": [
+        "88800C"
+      ],
+      "meaning": "Contact strength two on initialization."
+    },
+    {
+      "base": "Projectile direct page or selected slot at X",
+      "offset": "+$27",
+      "size": 1,
+      "refs": [
+        "88800E",
+        "849B05"
+      ],
+      "meaning": "Health starts at two. A zero value rejects contact."
+    },
+    {
+      "base": "Projectile direct page or selected slot at X",
+      "offset": "+$28",
+      "size": 1,
+      "refs": [
+        "888010"
+      ],
+      "meaning": "Response selector initialized to two."
+    },
+    {
+      "base": "Projectile direct page or selected slot at X",
+      "offset": "+$30",
+      "size": 1,
+      "refs": [
+        "888006"
+      ],
+      "meaning": "The projectile clears the contact inhibit byte on creation."
+    },
+    {
+      "base": "Eye direct page",
+      "offset": "+$01",
+      "size": 1,
+      "refs": [
+        "88AE0B"
+      ],
+      "meaning": "Main eye state selects setup, activity or retirement."
+    },
+    {
+      "base": "Eye direct page",
+      "offset": "+$02",
+      "size": 1,
+      "refs": [
+        "88AE41",
+        "88AFD4",
+        "88B0A2",
+        "88B12A"
+      ],
+      "meaning": "Command offset, including $02 single, $06 split and $08 repeated volley."
+    },
+    {
+      "base": "Eye direct page",
+      "offset": "+$03",
+      "size": 1,
+      "refs": [
+        "88AF6E",
+        "88AFDD",
+        "88B0AB",
+        "88B103",
+        "88B11F"
+      ],
+      "meaning": "Byte offset into a command-specific step table."
+    },
+    {
+      "base": "Eye direct page",
+      "offset": "+$05",
+      "size": 2,
+      "refs": [
+        "84A07F",
+        "88B1B9",
+        "88B174"
+      ],
+      "meaning": "Integer origin X used by aiming and launch."
+    },
+    {
+      "base": "Eye direct page",
+      "offset": "+$08",
+      "size": 2,
+      "refs": [
+        "84A084",
+        "88B1BE",
+        "88B179"
+      ],
+      "meaning": "Integer origin Y."
+    },
+    {
+      "base": "Eye direct page",
+      "offset": "+$0B",
+      "size": 1,
+      "refs": [
+        "88B1C8",
+        "88B169",
+        "88B133"
+      ],
+      "meaning": "Eye index for socket and room status."
+    },
+    {
+      "base": "Eye direct page",
+      "offset": "+$0F",
+      "size": 1,
+      "refs": [
+        "88AF96",
+        "88B00B",
+        "88B0D5"
+      ],
+      "meaning": "Sign bit indicates that the opening wait can end."
+    },
+    {
+      "base": "Eye direct page",
+      "offset": "+$1A",
+      "size": 2,
+      "refs": [
+        "88B053",
+        "88B154",
+        "88B15A"
+      ],
+      "meaning": "Split movement X velocity assigned to the parent."
+    },
+    {
+      "base": "Eye direct page",
+      "offset": "+$1C",
+      "size": 2,
+      "refs": [
+        "88B058",
+        "88B15C",
+        "88B162"
+      ],
+      "meaning": "Split movement upward velocity."
+    },
+    {
+      "base": "Eye direct page",
+      "offset": "+$33",
+      "size": 1,
+      "refs": [
+        "88AFA0",
+        "88AFC7",
+        "88B015",
+        "88B0DF",
+        "88B0F8"
+      ],
+      "meaning": "Bit 6 is cleared on exposure and set as the eye closes."
+    },
+    {
+      "base": "Eye direct page",
+      "offset": "+$34",
+      "size": 1,
+      "refs": [
+        "88B032",
+        "88B044"
+      ],
+      "meaning": "The first signed split offset is reserved for the moving eye."
+    },
+    {
+      "base": "Eye direct page",
+      "offset": "+$38",
+      "size": 1,
+      "refs": [
+        "88AFA4",
+        "88AFAB",
+        "88B037",
+        "88B03F",
+        "88B05E",
+        "88B0EA",
+        "88B107",
+        "88B119",
+        "88B123"
+      ],
+      "meaning": "Countdown. On the split launch it briefly holds the second spread byte between uses as a timer."
+    },
+    {
+      "base": "Eye direct page",
+      "offset": "+$39",
+      "size": 1,
+      "refs": [
+        "88B19F",
+        "88B046",
+        "88B143"
+      ],
+      "meaning": "Signed offset added to the heading after the aiming helper."
+    },
+    {
+      "base": "Eye direct page",
+      "offset": "+$3A",
+      "size": 1,
+      "refs": [
+        "88B0EE"
+      ],
+      "meaning": "Volley repeat byte decremented before deciding whether to issue three launch calls."
+    },
+    {
+      "base": "Eye direct page",
+      "offset": "+$3B",
+      "size": 1,
+      "refs": [
+        "88AE3A",
+        "88AE3D",
+        "88AF8B",
+        "88B000",
+        "88B0CA"
+      ],
+      "meaning": "Saved flags restored on entry to the active eye."
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$0000",
+      "size": 1,
+      "refs": [
+        "88B17E",
+        "88B19C"
+      ],
+      "meaning": "Temporary launch offset. The caller transfers this into eye +$39 before the aiming helper overwrites scratch."
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$00E8",
+      "size": 1,
+      "refs": [
+        "82810B",
+        "82811C"
+      ],
+      "meaning": "Entry count in the selected display list. Saturation suppresses insertion only."
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$0960",
+      "size": 2,
+      "refs": [
+        "828117"
+      ],
+      "meaning": "First of up to 32 two-byte direct pages in the list."
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$0BAD",
+      "size": 2,
+      "refs": [
+        "84A089"
+      ],
+      "meaning": "Target player integer X."
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$0BB0",
+      "size": 2,
+      "refs": [
+        "84A08F"
+      ],
+      "meaning": "Target player integer Y."
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$1E4D",
+      "size": 2,
+      "refs": [
+        "8280B9"
+      ],
+      "meaning": "Horizontal camera reference."
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$1E50",
+      "size": 2,
+      "refs": [
+        "8280C8"
+      ],
+      "meaning": "Vertical camera reference."
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$1F14",
+      "size": 1,
+      "refs": [
+        "80D24D"
+      ],
+      "meaning": "Select the ordinary or combined restricted sweep."
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$1F3F",
+      "size": 1,
+      "refs": [
+        "88AE9F",
+        "88B1CC",
+        "88B137"
+      ],
+      "meaning": "Base of status bytes indexed by eye parameter. Idle writes zero, activation one and retirement $80."
+    },
+    {
+      "base": "Aim scratch at D = 0",
+      "offset": "+$08",
+      "size": 2,
+      "refs": [
+        "84A0A8",
+        "84A0B0",
+        "84A0D9",
+        "84A0E6"
+      ],
+      "meaning": "Initially the horizontal delta. After sorting it becomes eight times the minor magnitude."
+    },
+    {
+      "base": "Aim scratch at D = 0",
+      "offset": "+$0A",
+      "size": 2,
+      "refs": [
+        "84A0BD",
+        "84A0C5",
+        "84A0D6",
+        "84A0FA"
+      ],
+      "meaning": "Initially the vertical delta. After sorting it holds the running odd multiple of the major magnitude."
+    },
+    {
+      "base": "Aim scratch at D = 0",
+      "offset": "+$0C",
+      "size": 2,
+      "refs": [
+        "84A0EB",
+        "84A0F8"
+      ],
+      "meaning": "Twice the major magnitude."
+    },
+    {
+      "base": "Signed velocity row at $86:EEB7 + 4 * heading",
+      "offset": "+$00",
+      "size": 2,
+      "refs": [
+        "88B1AD",
+        "88B050"
+      ],
+      "meaning": "Signed X velocity for either a child or the moving eye. Heading eight gives +512."
+    },
+    {
+      "base": "Signed velocity row at $86:EEB7 + 4 * heading",
+      "offset": "+$02",
+      "size": 2,
+      "refs": [
+        "88B1B3",
+        "88B055"
+      ],
+      "meaning": "Signed upward velocity. Heading zero gives +512, equivalent to two pixels up each admitted movement."
+    }
+  ],
+  "pointers": [
+    {
+      "at": "80D253",
+      "width": 2,
+      "target": "80D4C0",
+      "use": "80D252",
+      "meaning": "A nonzero low WRAM selector enters the longer combined loop.",
+      "bank": "80"
+    },
+    {
+      "at": "80D258",
+      "width": 2,
+      "target": "80D4A3",
+      "use": "80D257",
+      "meaning": "Enter the hostile projectile loop.",
+      "bank": "80"
+    },
+    {
+      "at": "80D4B0",
+      "width": 2,
+      "target": "80D4E9",
+      "use": "80D4AF",
+      "meaning": "Every nonzero activity byte takes the ordinary entry.",
+      "bank": "80"
+    },
+    {
+      "at": "80D4CF",
+      "width": 2,
+      "target": "80D4F3",
+      "use": "80D4CE",
+      "meaning": "Negative records enter after the ordinary coordinate snapshots.",
+      "bank": "80"
+    },
+    {
+      "at": "80D4D8",
+      "width": 3,
+      "target": "8280B4",
+      "use": "80D4D7",
+      "meaning": "Test and publish the current position without running shot motion."
+    },
+    {
+      "at": "80F7DF",
+      "width": 2,
+      "target": "80F8B2",
+      "use": "80D4FD",
+      "meaning": "Projectile ID $26 selects the word at $80:F793 plus $4C.",
+      "bank": "80"
+    },
+    {
+      "at": "80F8B3",
+      "width": 3,
+      "target": "888000",
+      "use": "80F8B2",
+      "meaning": "Enter the distinct bank-$88 controller."
+    },
+    {
+      "at": "8280EA",
+      "width": 2,
+      "target": "82810B",
+      "use": "8280E7",
+      "meaning": "The initialized selector zero chooses this display list.",
+      "bank": "82"
+    },
+    {
+      "at": "849B20",
+      "width": 3,
+      "target": "849C0E",
+      "use": "849B1F",
+      "meaning": "Probe the player record at $0BA8."
+    },
+    {
+      "at": "849B26",
+      "width": 2,
+      "target": "849D07",
+      "use": "849B25",
+      "meaning": "Transfer to the player contact response.",
+      "bank": "84"
+    },
+    {
+      "at": "849B36",
+      "width": 3,
+      "target": "849C0E",
+      "use": "849B35",
+      "meaning": "Probe the vehicle record at $0E18."
+    },
+    {
+      "at": "849B3C",
+      "width": 2,
+      "target": "849D7E",
+      "use": "849B3B",
+      "meaning": "Transfer to the vehicle response on carry set.",
+      "bank": "84"
+    },
+    {
+      "at": "888021",
+      "width": 3,
+      "target": "848F07",
+      "use": "888020",
+      "meaning": "Initialize the sequence, then immediately advance it below."
+    },
+    {
+      "at": "888025",
+      "width": 3,
+      "target": "848EEA",
+      "use": "888024",
+      "meaning": "Service the sequence even on the initialization pass."
+    },
+    {
+      "at": "888029",
+      "width": 3,
+      "target": "82820A",
+      "use": "888028",
+      "meaning": "Add the signed horizontal velocity and subtract the upward velocity."
+    },
+    {
+      "at": "88802D",
+      "width": 3,
+      "target": "8280B4",
+      "use": "88802C",
+      "meaning": "Test the resulting point against the narrow camera bounds."
+    },
+    {
+      "at": "888035",
+      "width": 3,
+      "target": "8283A3",
+      "use": "888034",
+      "meaning": "Clear the record immediately without a separate retirement phase."
+    },
+    {
+      "at": "888039",
+      "width": 3,
+      "target": "849B03",
+      "use": "888038",
+      "meaning": "Tail-call the shared contact selector. Its long return reaches the bank-$80 bridge."
+    },
+    {
+      "at": "88AE10",
+      "width": 2,
+      "target": "88AE16",
+      "use": "88AE0D",
+      "meaning": "Eye setup at offset zero.",
+      "bank": "88"
+    },
+    {
+      "at": "88AE12",
+      "width": 2,
+      "target": "88AE3D",
+      "use": "88AE0D",
+      "meaning": "Eye activity at offset two.",
+      "bank": "88"
+    },
+    {
+      "at": "88AE14",
+      "width": 2,
+      "target": "88B133",
+      "use": "88AE0D",
+      "meaning": "Eye retirement at offset four.",
+      "bank": "88"
+    },
+    {
+      "at": "88AE17",
+      "width": 3,
+      "target": "82827D",
+      "use": "88AE16",
+      "meaning": "Run the shared setup helper."
+    },
+    {
+      "at": "88AE89",
+      "width": 2,
+      "target": "88AE93",
+      "use": "88AE43",
+      "meaning": "Offset zero handles idle.",
+      "bank": "88"
+    },
+    {
+      "at": "88AE8B",
+      "width": 2,
+      "target": "88AF6E",
+      "use": "88AE43",
+      "meaning": "Eye command two selects a single shot.",
+      "bank": "88"
+    },
+    {
+      "at": "88AE8D",
+      "width": 2,
+      "target": "88AEAD",
+      "use": "88AE43",
+      "meaning": "Offset four is the chase command, outside these firing paths.",
+      "bank": "88"
+    },
+    {
+      "at": "88AE8F",
+      "width": 2,
+      "target": "88AFDD",
+      "use": "88AE43",
+      "meaning": "Eye command six selects the split.",
+      "bank": "88"
+    },
+    {
+      "at": "88AE91",
+      "width": 2,
+      "target": "88B0AB",
+      "use": "88AE43",
+      "meaning": "Eye command eight selects repeated volleys.",
+      "bank": "88"
+    },
+    {
+      "at": "88AEA9",
+      "width": 3,
+      "target": "848F07",
+      "use": "88AEA8",
+      "meaning": "Direct JSL to $848F07."
+    },
+    {
+      "at": "88AF73",
+      "width": 2,
+      "target": "88AF7D",
+      "use": "88AF70",
+      "meaning": "Single step zero initializes opening.",
+      "bank": "88"
+    },
+    {
+      "at": "88AF75",
+      "width": 2,
+      "target": "88AF96",
+      "use": "88AF70",
+      "meaning": "Single step two waits for the opening flag.",
+      "bank": "88"
+    },
+    {
+      "at": "88AF77",
+      "width": 2,
+      "target": "88AFAB",
+      "use": "88AF70",
+      "meaning": "Single step four counts down and fires.",
+      "bank": "88"
+    },
+    {
+      "at": "88AF79",
+      "width": 2,
+      "target": "88AFBD",
+      "use": "88AF70",
+      "meaning": "Single step six holds after firing.",
+      "bank": "88"
+    },
+    {
+      "at": "88AF7B",
+      "width": 2,
+      "target": "88AFD0",
+      "use": "88AF70",
+      "meaning": "Single step eight waits for closure.",
+      "bank": "88"
+    },
+    {
+      "at": "88AF90",
+      "width": 3,
+      "target": "848F07",
+      "use": "88AF8F",
+      "meaning": "Direct JSL to $848F07."
+    },
+    {
+      "at": "88AF94",
+      "width": 2,
+      "target": "88B1C8",
+      "use": "88AF93",
+      "meaning": "Publish the eye activation and return through the shared tail.",
+      "bank": "88"
+    },
+    {
+      "at": "88AFA7",
+      "width": 3,
+      "target": "848EEA",
+      "use": "88AFA6",
+      "meaning": "Direct JSL to $848EEA."
+    },
+    {
+      "at": "88AFBA",
+      "width": 2,
+      "target": "88B17E",
+      "use": "88AFB9",
+      "meaning": "Pass zero angular offset and return regardless of allocation.",
+      "bank": "88"
+    },
+    {
+      "at": "88AFCC",
+      "width": 3,
+      "target": "848F07",
+      "use": "88AFCB",
+      "meaning": "Direct JSL to $848F07."
+    },
+    {
+      "at": "88AFD9",
+      "width": 3,
+      "target": "848EEA",
+      "use": "88AFD8",
+      "meaning": "Direct JSL to $848EEA."
+    },
+    {
+      "at": "88AFE2",
+      "width": 2,
+      "target": "88AFF0",
+      "use": "88AFDF",
+      "meaning": "Split step zero initializes opening.",
+      "bank": "88"
+    },
+    {
+      "at": "88AFE4",
+      "width": 2,
+      "target": "88B00B",
+      "use": "88AFDF",
+      "meaning": "Split step two waits for the opening flag.",
+      "bank": "88"
+    },
+    {
+      "at": "88AFE6",
+      "width": 2,
+      "target": "88B020",
+      "use": "88AFDF",
+      "meaning": "Split step four distributes the offsets.",
+      "bank": "88"
+    },
+    {
+      "at": "88AFE8",
+      "width": 2,
+      "target": "88B061",
+      "use": "88AFDF",
+      "meaning": "Split step six moves away.",
+      "bank": "88"
+    },
+    {
+      "at": "88AFEA",
+      "width": 2,
+      "target": "88B075",
+      "use": "88AFDF",
+      "meaning": "Split step eight waits.",
+      "bank": "88"
+    },
+    {
+      "at": "88AFEC",
+      "width": 2,
+      "target": "88B083",
+      "use": "88AFDF",
+      "meaning": "Split step ten returns.",
+      "bank": "88"
+    },
+    {
+      "at": "88AFEE",
+      "width": 2,
+      "target": "88B09E",
+      "use": "88AFDF",
+      "meaning": "Split step twelve waits for closure.",
+      "bank": "88"
+    },
+    {
+      "at": "88B005",
+      "width": 3,
+      "target": "848F07",
+      "use": "88B004",
+      "meaning": "Direct JSL to $848F07."
+    },
+    {
+      "at": "88B009",
+      "width": 2,
+      "target": "88B1C8",
+      "use": "88B008",
+      "meaning": "Publish through the same eye-specific tail.",
+      "bank": "88"
+    },
+    {
+      "at": "88B01C",
+      "width": 3,
+      "target": "848EEA",
+      "use": "88B01B",
+      "meaning": "Direct JSL to $848EEA."
+    },
+    {
+      "at": "88B029",
+      "width": 3,
+      "target": "849086",
+      "use": "88B028",
+      "meaning": "Sample randomness once for the entire split."
+    },
+    {
+      "at": "88B03D",
+      "width": 2,
+      "target": "88B17E",
+      "use": "88B03C",
+      "meaning": "Attempt the third offset first.",
+      "bank": "88"
+    },
+    {
+      "at": "88B042",
+      "width": 2,
+      "target": "88B17E",
+      "use": "88B041",
+      "meaning": "Independently attempt the second offset even if the previous allocation failed.",
+      "bank": "88"
+    },
+    {
+      "at": "88B049",
+      "width": 2,
+      "target": "88B13E",
+      "use": "88B048",
+      "meaning": "Use the first offset to aim the eye itself without allocating a third shot.",
+      "bank": "88"
+    },
+    {
+      "at": "88B06E",
+      "width": 2,
+      "target": "88B152",
+      "use": "88B06D",
+      "meaning": "Reverse both velocities on the eye.",
+      "bank": "88"
+    },
+    {
+      "at": "88B071",
+      "width": 3,
+      "target": "82820A",
+      "use": "88B070",
+      "meaning": "Apply the eye's own motion for 59 nonterminal decrements."
+    },
+    {
+      "at": "88B090",
+      "width": 2,
+      "target": "88B167",
+      "use": "88B08F",
+      "meaning": "Restore the socket coordinates before closing.",
+      "bank": "88"
+    },
+    {
+      "at": "88B095",
+      "width": 3,
+      "target": "848F07",
+      "use": "88B094",
+      "meaning": "Direct JSL to $848F07."
+    },
+    {
+      "at": "88B09A",
+      "width": 3,
+      "target": "82820A",
+      "use": "88B099",
+      "meaning": "Move the eye using its reversed velocities."
+    },
+    {
+      "at": "88B0A7",
+      "width": 3,
+      "target": "848EEA",
+      "use": "88B0A6",
+      "meaning": "Direct JSL to $848EEA."
+    },
+    {
+      "at": "88B0B0",
+      "width": 2,
+      "target": "88B0BA",
+      "use": "88B0AD",
+      "meaning": "Volley step zero initializes opening.",
+      "bank": "88"
+    },
+    {
+      "at": "88B0B2",
+      "width": 2,
+      "target": "88B0D5",
+      "use": "88B0AD",
+      "meaning": "Volley step two waits for the opening flag.",
+      "bank": "88"
+    },
+    {
+      "at": "88B0B4",
+      "width": 2,
+      "target": "88B0EA",
+      "use": "88B0AD",
+      "meaning": "Volley step four counts down and tests the repeat byte.",
+      "bank": "88"
+    },
+    {
+      "at": "88B0B6",
+      "width": 2,
+      "target": "88B119",
+      "use": "88B0AD",
+      "meaning": "Volley step six rests between volleys.",
+      "bank": "88"
+    },
+    {
+      "at": "88B0B8",
+      "width": 2,
+      "target": "88B126",
+      "use": "88B0AD",
+      "meaning": "Volley step eight waits for closure.",
+      "bank": "88"
+    },
+    {
+      "at": "88B0CF",
+      "width": 3,
+      "target": "848F07",
+      "use": "88B0CE",
+      "meaning": "Direct JSL to $848F07."
+    },
+    {
+      "at": "88B0D3",
+      "width": 2,
+      "target": "88B1C8",
+      "use": "88B0D2",
+      "meaning": "Publish through the shared tail.",
+      "bank": "88"
+    },
+    {
+      "at": "88B0E6",
+      "width": 3,
+      "target": "848EEA",
+      "use": "88B0E5",
+      "meaning": "Direct JSL to $848EEA."
+    },
+    {
+      "at": "88B0FD",
+      "width": 3,
+      "target": "848F07",
+      "use": "88B0FC",
+      "meaning": "Direct JSL to $848F07."
+    },
+    {
+      "at": "88B10C",
+      "width": 2,
+      "target": "88B17E",
+      "use": "88B10B",
+      "meaning": "Try the center heading first.",
+      "bank": "88"
+    },
+    {
+      "at": "88B111",
+      "width": 2,
+      "target": "88B17E",
+      "use": "88B110",
+      "meaning": "Then try two steps above that heading index.",
+      "bank": "88"
+    },
+    {
+      "at": "88B116",
+      "width": 2,
+      "target": "88B17E",
+      "use": "88B115",
+      "meaning": "Tail-call the same launcher with signed offset minus two. It returns directly to the eye's command caller.",
+      "bank": "88"
+    },
+    {
+      "at": "88B12F",
+      "width": 3,
+      "target": "848EEA",
+      "use": "88B12E",
+      "meaning": "Direct JSL to $848EEA."
+    },
+    {
+      "at": "88B13B",
+      "width": 3,
+      "target": "828398",
+      "use": "88B13A",
+      "meaning": "Retire the eye through the separate actor service."
+    },
+    {
+      "at": "88B13F",
+      "width": 3,
+      "target": "84A07C",
+      "use": "88B13E",
+      "meaning": "Compute a heading to the player. The helper restores the incoming index width."
+    },
+    {
+      "at": "88B182",
+      "width": 3,
+      "target": "828358",
+      "use": "88B181",
+      "meaning": "Search the eight hostile projectile records. Return with X wide."
+    },
+    {
+      "at": "88B1A2",
+      "width": 2,
+      "target": "88B13E",
+      "use": "88B1A1",
+      "meaning": "Aim from the still-current eye direct page.",
+      "bank": "88"
+    }
+  ],
+  "gaps": [
+    "RangdaShot.OnThink uses an engine hitbox test and the boss-battle flag. The native local branch tests a biased point after movement and contains no corresponding battle-flag check. The engine's actual retirement boundary and possible outer room cleanup were not compared at runtime.",
+    "The short data addresses assume the usual X1 DB of $86. This matches the checked velocity vectors, spread catalog and contact descriptor. The heading routine uses 16-bit arithmetic, so the stated ratio interpretation is restricted to ordinary arena separations without overflow.",
+    "The active eye can also enter non-firing paths. The room command selection, sequence data and full contact-response routines are outside this review. Timer lengths count admitted controller updates, not wall-clock frames."
+  ]
+}

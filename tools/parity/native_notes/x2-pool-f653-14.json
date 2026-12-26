@@ -1,0 +1,1360 @@
+{
+  "id": "x2-pool-f653-14",
+  "game": "X2",
+  "title": "Six-way type 1 controller with paired crossing and delayed bursts",
+  "summary": "The $F653 directory sends type 1 ID $14 through a six-word parameter dispatcher. Parameters 0, 1, 4 and 5 share initialization. Parameter 1 can allocate parameter 2 of this same ID, exchange addresses, then reuse the address bytes as counters. Parameter 3 is independently scheduled. No type 1 ID $14 occurs among the 203 type 1 rows in the 1,427-row placement extract. The bank $08 creator paths and self-allocation establish dynamic creation sites. Stage occurrence and execution timing remain unobserved. The final parameter-one burst replaces its initial loop index with a fresh three-bit draw. The scan ends on a zero draw or allocation failure.",
+  "sources": [
+    "docs/parity/native-code/x2/x2-actor-sky-farmer.md",
+    "docs/parity/native-code/x2/x2-actor-weather-seed.md",
+    "docs/parity/native-code/x2/x2-event-14.md",
+    "docs/parity/native-code/x2/x2-actor-road-rider.md",
+    "docs/parity/native-code/x2/x2-intro-door.md"
+  ],
+  "blocks": [
+    {
+      "at": "80D008",
+      "count": 19,
+      "m": 8,
+      "x": 8,
+      "role": "Visit forty type 1 slots in the ordinary sweep.",
+      "notes": {
+        "80D00D": "Install D for each slot from $1818 through $1CF8.",
+        "80D016": "Clear display bit seven on an active record.",
+        "80D01C": "The doubled local ID selects a bank $80 word.",
+        "80D025": "Stop before $1D18."
+      }
+    },
+    {
+      "at": "80D02D",
+      "count": 14,
+      "m": 8,
+      "x": 8,
+      "role": "Filter the alternate sweep by activity sign.",
+      "notes": {
+        "80D039": "Positive activity skips the controller.",
+        "80D043": "The same $F653 directory uses the same doubled ID."
+      }
+    },
+    {
+      "at": "80D048",
+      "count": 10,
+      "m": 8,
+      "x": 8,
+      "role": "Handle display-only slots and advance.",
+      "notes": {
+        "80D04C": "Only negative +$0E takes this call.",
+        "80D053": "The record stride is $20 in both sweeps."
+      }
+    },
+    {
+      "at": "80F73B",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Enter bank $2A for ID $14.",
+      "notes": {
+        "80F73B": "Both sweep paths reach this long call.",
+        "80F73F": "Return to the original indirect JSR."
+      }
+    },
+    {
+      "at": "00DA97",
+      "count": 13,
+      "m": 8,
+      "x": 8,
+      "role": "Search the type 1 pool with X16.",
+      "notes": {
+        "00DA9C": "Check the leading word, including both activity and routine.",
+        "00DAA7": "Forty possible addresses precede the sentinel.",
+        "00DAAE": "Failure returns nonzero A8 with X still wide."
+      }
+    },
+    {
+      "at": "00DAFF",
+      "count": 2,
+      "m": 16,
+      "x": 16,
+      "role": "Return the free address with Z set.",
+      "notes": {
+        "00DAFF": "A is narrowed while X keeps the address."
+      }
+    },
+    {
+      "at": "00DB5C",
+      "count": 6,
+      "m": 8,
+      "x": 8,
+      "role": "Reset the current slot.",
+      "notes": {
+        "00DB5E": "Clear activity and main routine together.",
+        "00DB62": "Clear the display word. This limited reset leaves old link bytes possible."
+      }
+    },
+    {
+      "at": "2AF5C1",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "Double the raw parameter for a bank $2A word table.",
+      "notes": {
+        "2AF5C1": "No local mask or clamp precedes the ASL.",
+        "2AF5C5": "Parameters two and three bypass common initialization."
+      }
+    },
+    {
+      "at": "2AF5D4",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Select the common lifecycle by byte offset.",
+      "notes": {
+        "2AF5D6": "Offsets zero, two and four perform setup, active work and release."
+      }
+    },
+    {
+      "at": "2AF5DF",
+      "count": 20,
+      "m": 8,
+      "x": 8,
+      "role": "Initialize and immediately continue to the live parameter table.",
+      "notes": {
+        "2AF5E3": "Reset the shared progress byte.",
+        "2AF5E8": "DBR $06 gives +$12 values 4, 8, 4, 8 for parameters 0, 1, 4, 5 and set IDs $22, $27, $22, $27.",
+        "2AF5FA": "Index $23 or $26 for the two WRAM arrays, assuming normal DBR $06.",
+        "2AF602": "Combine shared attributes with bit six from $09E9.",
+        "2AF60F": "Start selector zero."
+      }
+    },
+    {
+      "at": "2AF613",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "Choose the common live behavior.",
+      "notes": {
+        "2AF617": "The outer parameter dispatch bypasses the words for two and three."
+      }
+    },
+    {
+      "at": "2AF626",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Run parameter zero and tail-call display.",
+      "notes": {
+        "2AF628": "Substate offsets reached here are zero, six, then two.",
+        "2AF62B": "The display path also follows a pending release."
+      }
+    },
+    {
+      "at": "2AF637",
+      "count": 36,
+      "m": 8,
+      "x": 8,
+      "role": "Follow the reference position until X reaches $0D40.",
+      "notes": {
+        "2AF643": "Unsigned threshold is inclusive.",
+        "2AF64C": "Attempt two type 1 ID $10 children, parameters eight then seven.",
+        "2AF653": "Allocation failure jumps to the same state transition as success.",
+        "2AF671": "Each successful child receives D at +$0C.",
+        "2AF67D": "Switch to substate six and select sequence one."
+      }
+    },
+    {
+      "at": "2AF688",
+      "count": 14,
+      "m": 8,
+      "x": 8,
+      "role": "Continue following until $0EA0.",
+      "notes": {
+        "2AF694": "At or above the threshold select substate two.",
+        "2AF6A0": "Horizontal step becomes $0C00.",
+        "2AF6A4": "Advance the sequence even on the threshold call."
+      }
+    },
+    {
+      "at": "2AF6A9",
+      "count": 12,
+      "m": 8,
+      "x": 8,
+      "role": "Test X before moving in substate two.",
+      "notes": {
+        "2AF6B2": "Below $0FE0 skip all burst work and still take a step.",
+        "2AF6B6": "Schedule release and publish four to $1F53.",
+        "2AF6C3": "Control request with A equal to $29.",
+        "2AF6BF": "A zero-displacement BEQ and fallthrough both lead to the same request."
+      }
+    },
+    {
+      "at": "2AF6C7",
+      "count": 16,
+      "m": 8,
+      "x": 8,
+      "role": "Attempt three ID $2B children.",
+      "notes": {
+        "2AF6D0": "A failed search advances to the next batch.",
+        "2AF6DC": "Use parameters $24, $23 and $22 in descending order.",
+        "2AF6E6": "The position and velocity helper preserves Y."
+      }
+    },
+    {
+      "at": "2AF6EC",
+      "count": 19,
+      "m": 8,
+      "x": 16,
+      "role": "Attempt a second batch and step once.",
+      "notes": {
+        "2AF6EC": "Sixteen attempts if capacity allows.",
+        "2AF6F3": "Failure stops the batch.",
+        "2AF704": "Low random bit chooses $20 or $21.",
+        "2AF716": "Horizontal motion also runs after marking for release."
+      }
+    },
+    {
+      "at": "2AF71B",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "Run parameter one and update the sequence.",
+      "notes": {
+        "2AF71D": "Substate is a direct byte offset into five bank $2A words.",
+        "2AF724": "Shared display tail."
+      }
+    },
+    {
+      "at": "2AF732",
+      "count": 17,
+      "m": 8,
+      "x": 8,
+      "role": "Set the initial relative position.",
+      "notes": {
+        "2AF73A": "Start $30 to the left of $1E5D.",
+        "2AF743": "Y follows $09E0 less ten.",
+        "2AF748": "At $09DD at least $0600 switch to substate two and step $0800."
+      }
+    },
+    {
+      "at": "2AF759",
+      "count": 24,
+      "m": 8,
+      "x": 8,
+      "role": "Create a reciprocal parameter-two child after crossing.",
+      "notes": {
+        "2AF765": "Skip creation while reference X plus $20 is at least local X.",
+        "2AF769": "Commit substate four before looking for space.",
+        "2AF76F": "Failure leaves +$0C unchanged, yet subsequent substate four reads it.",
+        "2AF77B": "Use the same ID $14 and parameter two.",
+        "2AF781": "Child receives parent D.",
+        "2AF784": "Parent receives X16. Only Y is copied to the child.",
+        "2AF78D": "Step on success, failure or no crossing."
+      }
+    },
+    {
+      "at": "2AF792",
+      "count": 20,
+      "m": 8,
+      "x": 8,
+      "role": "Wait for child X to drop below this record's X.",
+      "notes": {
+        "2AF794": "There is no link-validity check.",
+        "2AF79D": "Equality keeps this phase moving.",
+        "2AF7A9": "Replace both link bytes with twelve and cache original attributes.",
+        "2AF7B6": "Reduce the step to $0500."
+      }
+    },
+    {
+      "at": "2AF7BF",
+      "count": 13,
+      "m": 8,
+      "x": 8,
+      "role": "Compare with camera X plus $60 before motion.",
+      "notes": {
+        "2AF7CB": "While strictly to the right, continue the moving phase.",
+        "2AF7D7": "Otherwise enter substate eight with a thirty-update countdown."
+      }
+    },
+    {
+      "at": "2AF7DA",
+      "count": 41,
+      "m": 8,
+      "x": 8,
+      "role": "Apply the reload timer and periodic allocation.",
+      "notes": {
+        "2AF7DE": "Predecrement. Expiry copies the old reload value before decrementing it.",
+        "2AF7EC": "CMP reads A, still $0E from the mask. DEC did not load the decremented byte into A, so this does not clamp the reload to one.",
+        "2AF7FB": "Only when both low bits of $09CC are clear is allocation attempted.",
+        "2AF801": "Failure skips the auxiliary record.",
+        "2AF823": "Random X and Y displacements each range from minus sixteen through plus fifteen."
+      }
+    },
+    {
+      "at": "2AF83A",
+      "count": 33,
+      "m": 8,
+      "x": 8,
+      "role": "Alternate attribute masking and finish the countdown.",
+      "notes": {
+        "2AF842": "Odd ticks mask bits one through three.",
+        "2AF848": "The thirtieth visit from $1E reaches zero.",
+        "2AF84E": "Mark for release before trying to allocate.",
+        "2AF859": "Failure ends the loop.",
+        "2AF86D": "TAY replaces the original $000F loop index with a fresh value zero through seven.",
+        "2AF87C": "Since the helper restores that new Y, a zero draw ends the loop and any other value repeats. There is no fixed sixteen-child bound.",
+        "2AF86E": "The eight DBR $06 choices are $1A, $1A, $1B, $1B, $1C, $1D, $1E and $1F."
+      }
+    },
+    {
+      "at": "2AF882",
+      "count": 13,
+      "m": 8,
+      "x": 8,
+      "role": "Run a helper while the countdown remains nonzero.",
+      "notes": {
+        "2AF887": "Fill scratch words with two signed minima and two masks.",
+        "2AF89D": "Pass the additional selector three before stepping."
+      }
+    },
+    {
+      "at": "2AF8A6",
+      "count": 7,
+      "m": 8,
+      "x": 8,
+      "role": "Follow the reference exactly for parameter four.",
+      "notes": {
+        "2AF8AB": "Copy both integer words and continue directly to display. No local release test appears here."
+      }
+    },
+    {
+      "at": "2AF8B8",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "Dispatch parameter five.",
+      "notes": {
+        "2AF8BA": "Use three direct substate offsets, followed by sequence and display."
+      }
+    },
+    {
+      "at": "2AF8CB",
+      "count": 14,
+      "m": 8,
+      "x": 8,
+      "role": "Initialize relative to camera and reference.",
+      "notes": {
+        "2AF8D7": "Camera X less $30.",
+        "2AF8E5": "Begin at $03E0 in substate two."
+      }
+    },
+    {
+      "at": "2AF8EA",
+      "count": 12,
+      "m": 8,
+      "x": 8,
+      "role": "Use the leading threshold after motion.",
+      "notes": {
+        "2AF8F8": "Only X strictly ahead of reference plus $30 selects the slower $0220 step."
+      }
+    },
+    {
+      "at": "2AF906",
+      "count": 12,
+      "m": 8,
+      "x": 8,
+      "role": "Use the trailing threshold after motion.",
+      "notes": {
+        "2AF914": "X at or behind reference minus $30 switches to $0400 and substate two."
+      }
+    },
+    {
+      "at": "2AF922",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Release from any of the three lifecycle tables.",
+      "notes": {
+        "2AF922": "Clear the current type 1 record through the common helper."
+      }
+    },
+    {
+      "at": "2AF926",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Dispatch parameter two using its own routine table.",
+      "notes": {
+        "2AF928": "The child of parameter one has a separate initial and live path."
+      }
+    },
+    {
+      "at": "2AF931",
+      "count": 19,
+      "m": 8,
+      "x": 8,
+      "role": "Initialize the partner and run its first substate immediately.",
+      "notes": {
+        "2AF939": "Read fixed WRAM entries at index $21.",
+        "2AF94D": "Start at camera X plus $130, keeping the supplied Y.",
+        "2AF952": "Signed step $FC00 moves left.",
+        "2AF95C": "Set $24 uses sequence three."
+      }
+    },
+    {
+      "at": "2AF960",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Run a partner substate before display.",
+      "notes": {
+        "2AF962": "Offsets zero, two and four use three adjacent words."
+      }
+    },
+    {
+      "at": "2AF96F",
+      "count": 10,
+      "m": 8,
+      "x": 8,
+      "role": "Use the reverse link during approach.",
+      "notes": {
+        "2AF976": "Compare parent X to this child's X.",
+        "2AF97A": "At parent X greater than or equal to child X advance to substate two.",
+        "2AF980": "Step on both outcomes."
+      }
+    },
+    {
+      "at": "2AF985",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Wait one update between motion paths.",
+      "notes": {
+        "2AF987": "Advance to four without a displacement call."
+      }
+    },
+    {
+      "at": "2AF98A",
+      "count": 6,
+      "m": 8,
+      "x": 8,
+      "role": "Step both coordinates and watch display flags.",
+      "notes": {
+        "2AF990": "Zero +$0E marks release.",
+        "2AF992": "Move on the marking call as well."
+      }
+    },
+    {
+      "at": "2AF997",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Dispatch parameter three independently.",
+      "notes": {
+        "2AF999": "Three main offsets end in the common release."
+      }
+    },
+    {
+      "at": "2AF9A2",
+      "count": 37,
+      "m": 8,
+      "x": 8,
+      "role": "Create one of four independently moving variants.",
+      "notes": {
+        "2AF9BC": "Store the low two bits and start the sequence at index plus one.",
+        "2AF9C5": "Under DBR $06, four bytes are 6, 4, 4 and 2.",
+        "2AF9D2": "Initial X is camera X plus $130.",
+        "2AF9DF": "Y is $0250 through $028F inclusive.",
+        "2AF9E8": "DBR $06 gives signed words $FC00, $F800, $F400 and $F000.",
+        "2AF9F3": "Only variant three submits the control request."
+      }
+    },
+    {
+      "at": "2AF9FB",
+      "count": 9,
+      "m": 8,
+      "x": 8,
+      "role": "Test camera X against the moving variant.",
+      "notes": {
+        "2AFA04": "When camera X is at least this X, schedule release.",
+        "2AFA0A": "Step and display even on the marking call."
+      }
+    },
+    {
+      "at": "2AFA12",
+      "count": 23,
+      "m": 8,
+      "x": 16,
+      "role": "Fill a newly allocated burst record and preserve its caller's Y.",
+      "notes": {
+        "2AFA17": "Copy both integer coordinates.",
+        "2AFA23": "Use one of eight even offsets, zero through fourteen.",
+        "2AFA2B": "Add $0500 to the selected horizontal word.",
+        "2AFA39": "Select the vertical word independently.",
+        "2AFA42": "Store $0030 in the last word of this $20-byte record.",
+        "2AFA47": "Restore the index that was current on entry."
+      }
+    },
+    {
+      "at": "08AA63",
+      "count": 15,
+      "m": 8,
+      "x": 8,
+      "role": "Allocate two parameterized records from the caller's scratch pair.",
+      "notes": {
+        "08AA67": "Failure of the first search suppresses both records.",
+        "08AA74": "First parameter comes from absolute $0000.",
+        "08AA7B": "A second failure retains the first record.",
+        "08AA88": "The second parameter comes from $0001."
+      }
+    },
+    {
+      "at": "08AAD4",
+      "count": 7,
+      "m": 8,
+      "x": 8,
+      "role": "Allocate a further parameter-four record.",
+      "notes": {
+        "08AAD8": "On exhaustion skip the writes to this object.",
+        "08AAE4": "Type 1 ID $14 and parameter four."
+      }
+    },
+    {
+      "at": "008038",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Establish the normal absolute data bank.",
+      "notes": {
+        "00803B": "Boot sets DBR to $06. The local long call changes code bank independently."
+      }
+    },
+    {
+      "at": "08A89D",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Run the timed creator before the caller state table.",
+      "notes": {
+        "08A89D": "The timed path executes before any state-specific setup in this dispatch."
+      }
+    },
+    {
+      "at": "08A8B3",
+      "count": 11,
+      "m": 8,
+      "x": 8,
+      "role": "Pass parameters zero and one to the pair allocator.",
+      "notes": {
+        "08A8BF": "Start the emission countdown at one.",
+        "08A8C1": "The first scratch byte is zero.",
+        "08A8C6": "The second byte is one."
+      }
+    },
+    {
+      "at": "08ABF8",
+      "count": 7,
+      "m": 8,
+      "x": 8,
+      "role": "Select the second parameter pairing.",
+      "notes": {
+        "08ABFE": "Request the follower first.",
+        "08AC03": "Request the speed-switching partner second."
+      }
+    },
+    {
+      "at": "08AA8D",
+      "count": 16,
+      "m": 8,
+      "x": 8,
+      "role": "Resume caller initialization regardless of pair success.",
+      "notes": {
+        "08AA95": "The caller, still addressed by D, receives camera X less $20.",
+        "08AAAA": "Narrow A after writing both word-sized motion parameters."
+      }
+    },
+    {
+      "at": "08A9F0",
+      "count": 20,
+      "m": 8,
+      "x": 8,
+      "role": "Attempt a timed parameter-three allocation.",
+      "notes": {
+        "08A9F9": "At X of $0F00 or greater freeze the countdown.",
+        "08A9FB": "Predecrement with eight-bit wrap.",
+        "08AA06": "Reload one through sixteen before searching.",
+        "08AA0C": "Failure skips creation without undoing the reload.",
+        "08AA18": "A successful search installs parameter three."
+      }
+    },
+    {
+      "at": "00D9E3",
+      "count": 12,
+      "m": 8,
+      "x": 8,
+      "role": "Add a signed step to the fixed-point X coordinate.",
+      "notes": {
+        "00D9E8": "Add the motion word to the fractional and low integer byte.",
+        "00D9F0": "Negative high byte needs sign extension."
+      }
+    },
+    {
+      "at": "00D9FA",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "Sign extend a negative X step.",
+      "notes": {
+        "00D9FC": "Carry and $FF update the high byte."
+      }
+    },
+    {
+      "at": "00D9AF",
+      "count": 26,
+      "m": 8,
+      "x": 8,
+      "role": "Apply two signed motion components.",
+      "notes": {
+        "00D9B4": "Add the X component.",
+        "00D9CA": "Subtract the Y component.",
+        "00D9DC": "Extend the borrow into the high byte."
+      }
+    }
+  ],
+  "fields": [
+    {
+      "base": "Type 1 slot",
+      "offset": "+$00",
+      "size": 1,
+      "meaning": "Active byte, with sign tested in the alternate sweep.",
+      "refs": [
+        "80D010",
+        "80D035",
+        "00DB5E"
+      ]
+    },
+    {
+      "base": "Type 1 slot",
+      "offset": "+$01",
+      "size": 1,
+      "meaning": "Main routine expressed as a byte offset zero, two or four.",
+      "refs": [
+        "2AF5D4",
+        "2AF5E1",
+        "2AF6B6",
+        "2AF926",
+        "2AF997",
+        "2AFA08"
+      ]
+    },
+    {
+      "base": "Type 1 slot",
+      "offset": "+$02",
+      "size": 1,
+      "meaning": "Substate offsets depend on the parameter. Parameter one traverses zero, two, four, six and eight.",
+      "refs": [
+        "2AF626",
+        "2AF71B",
+        "2AF769",
+        "2AF7A1",
+        "2AF7CF",
+        "2AF8B8",
+        "2AF960"
+      ]
+    },
+    {
+      "base": "Type 1 slot",
+      "offset": "+$05",
+      "size": 2,
+      "meaning": "Integer X. Several phases compare unsigned words before moving.",
+      "refs": [
+        "2AF641",
+        "2AF761",
+        "2AF799",
+        "2AF8D7",
+        "2AF94D"
+      ]
+    },
+    {
+      "base": "Type 1 slot",
+      "offset": "+$08",
+      "size": 2,
+      "meaning": "Integer Y. The linked child inherits it before setup.",
+      "refs": [
+        "2AF63C",
+        "2AF788",
+        "2AF9DF"
+      ]
+    },
+    {
+      "base": "Type 1 slot",
+      "offset": "+$0A",
+      "size": 1,
+      "meaning": "Local ID $14. Other tables have independent IDs.",
+      "refs": [
+        "80D018",
+        "80D03F",
+        "2AF776",
+        "08AA6E",
+        "08AA82"
+      ]
+    },
+    {
+      "base": "Type 1 slot",
+      "offset": "+$0B",
+      "size": 1,
+      "meaning": "Parameter zero through five selecting the first bank $2A table.",
+      "refs": [
+        "2AF5C1",
+        "2AF613",
+        "2AF77B",
+        "08AA74",
+        "08AA88",
+        "08AAE4"
+      ]
+    },
+    {
+      "base": "Type 1 slot",
+      "offset": "+$0C",
+      "size": 2,
+      "meaning": "Reciprocal address written on successful pair creation. Both records read it with X16.",
+      "refs": [
+        "2AF781",
+        "2AF784",
+        "2AF794",
+        "2AF971"
+      ]
+    },
+    {
+      "base": "Parameter one after crossing",
+      "offset": "+$0C",
+      "size": 1,
+      "meaning": "Predecremented mask timer, later replaced by a thirty-visit countdown.",
+      "refs": [
+        "2AF7A9",
+        "2AF7DE",
+        "2AF7E4",
+        "2AF7D7",
+        "2AF848"
+      ]
+    },
+    {
+      "base": "Parameter one after crossing",
+      "offset": "+$0D",
+      "size": 1,
+      "meaning": "Reload byte starts at twelve, copied before decrement. The compare tests the mask accumulator.",
+      "refs": [
+        "2AF7AB",
+        "2AF7E2",
+        "2AF7EA",
+        "2AF7EC"
+      ]
+    },
+    {
+      "base": "Type 1 slot",
+      "offset": "+$0E",
+      "size": 1,
+      "meaning": "Display flags. Parameter two checks the entire byte before scheduling release.",
+      "refs": [
+        "80D016",
+        "2AF98A"
+      ]
+    },
+    {
+      "base": "Type 1 slot",
+      "offset": "+$10",
+      "size": 1,
+      "meaning": "Parameter one caches attributes here. Parameter three stores the random variant here.",
+      "refs": [
+        "2AF7AF",
+        "2AF83A",
+        "2AF9BC",
+        "2AF9C3"
+      ]
+    },
+    {
+      "base": "Type 1 slot",
+      "offset": "+$11",
+      "size": 1,
+      "meaning": "Attribute byte assembled from shared values, then selectively masked.",
+      "refs": [
+        "2AF605",
+        "2AF7E8",
+        "2AF846",
+        "2AF939"
+      ]
+    },
+    {
+      "base": "Type 1 slot",
+      "offset": "+$12",
+      "size": 1,
+      "meaning": "Per-parameter setting or per-variant byte from the data bank.",
+      "refs": [
+        "2AF5EB",
+        "2AF943",
+        "2AF9C8"
+      ]
+    },
+    {
+      "base": "Type 1 slot",
+      "offset": "+$16",
+      "size": 1,
+      "meaning": "Sequence set selected by parameter or fixed at $24.",
+      "refs": [
+        "2AF5F0",
+        "2AF958",
+        "2AF9B4"
+      ]
+    },
+    {
+      "base": "Type 1 slot",
+      "offset": "+$18",
+      "size": 1,
+      "meaning": "Secondary attribute from the $7F8200 array.",
+      "refs": [
+        "2AF60B",
+        "2AF93F",
+        "2AF9B0"
+      ]
+    },
+    {
+      "base": "Type 1 slot",
+      "offset": "+$1A",
+      "size": 2,
+      "meaning": "Signed fixed-point horizontal step.",
+      "refs": [
+        "2AF6A0",
+        "2AF754",
+        "2AF7B6",
+        "2AF8E5",
+        "2AF952",
+        "2AF9EB"
+      ]
+    },
+    {
+      "base": "Created ID $2B",
+      "offset": "+$1C",
+      "size": 2,
+      "meaning": "Second motion word from the even-offset table.",
+      "refs": [
+        "2AFA39",
+        "2AFA3C"
+      ]
+    },
+    {
+      "base": "Created ID $2B",
+      "offset": "+$1E",
+      "size": 2,
+      "meaning": "Constant $0030 at the end of the record.",
+      "refs": [
+        "2AFA42"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$09CC",
+      "size": 1,
+      "meaning": "Global phase, low two bits for the moving emission and low bit for the final mask.",
+      "refs": [
+        "2AF7F6",
+        "2AF83E"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$09DD",
+      "size": 2,
+      "meaning": "Player X used as a reference for transitions and following.",
+      "refs": [
+        "2AF63E",
+        "2AF745",
+        "2AF75B",
+        "2AF8F0"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$09E0",
+      "size": 2,
+      "meaning": "Player Y copied directly or with a ten-pixel subtraction.",
+      "refs": [
+        "2AF639",
+        "2AF73C",
+        "2AF8A8"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$1E5D",
+      "size": 2,
+      "meaning": "Camera X word used for relative limits and initial offsets.",
+      "refs": [
+        "2AF734",
+        "2AF7C1",
+        "2AF947",
+        "2AF9FD"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$1F53",
+      "size": 1,
+      "meaning": "Cleared on common initialization and written with four by parameter zero at its final threshold.",
+      "refs": [
+        "2AF5E3",
+        "2AF6B8"
+      ]
+    },
+    {
+      "base": "Type 1 slot",
+      "offset": "+$04",
+      "size": 3,
+      "meaning": "Fixed-point X, fractional byte followed by a little-endian integer.",
+      "refs": [
+        "00D9EA",
+        "00D9F6",
+        "00D9FE"
+      ]
+    },
+    {
+      "base": "Type 1 slot",
+      "offset": "+$07",
+      "size": 3,
+      "meaning": "Fixed-point Y updated by signed subtraction in the paired path.",
+      "refs": [
+        "00D9CC",
+        "00D9DF"
+      ]
+    },
+    {
+      "base": "Bank $08 creator",
+      "offset": "+$4E",
+      "size": 1,
+      "meaning": "Emission countdown. Reload one through sixteen on reaching zero.",
+      "refs": [
+        "08A8BF",
+        "08A9FB",
+        "08AA06"
+      ]
+    }
+  ],
+  "pointers": [
+    {
+      "at": "80F67B",
+      "width": 2,
+      "bank": "80",
+      "target": "80F73B",
+      "use": "80D01C",
+      "meaning": "Type 1 ID $14 at $F653 plus $28 in the full sweep."
+    },
+    {
+      "at": "80F67B",
+      "width": 2,
+      "bank": "80",
+      "target": "80F73B",
+      "use": "80D043",
+      "meaning": "Same ID and word in the alternate sweep."
+    },
+    {
+      "at": "2AF5C8",
+      "width": 2,
+      "bank": "2A",
+      "target": "2AF5D4",
+      "use": "2AF5C5",
+      "meaning": "Parameter zero, common main table."
+    },
+    {
+      "at": "2AF5CA",
+      "width": 2,
+      "bank": "2A",
+      "target": "2AF5D4",
+      "use": "2AF5C5",
+      "meaning": "Parameter one, common main table."
+    },
+    {
+      "at": "2AF5CC",
+      "width": 2,
+      "bank": "2A",
+      "target": "2AF926",
+      "use": "2AF5C5",
+      "meaning": "Parameter two, linked partner."
+    },
+    {
+      "at": "2AF5CE",
+      "width": 2,
+      "bank": "2A",
+      "target": "2AF997",
+      "use": "2AF5C5",
+      "meaning": "Parameter three, independent movement."
+    },
+    {
+      "at": "2AF5D0",
+      "width": 2,
+      "bank": "2A",
+      "target": "2AF5D4",
+      "use": "2AF5C5",
+      "meaning": "Parameter four, common main table."
+    },
+    {
+      "at": "2AF5D2",
+      "width": 2,
+      "bank": "2A",
+      "target": "2AF5D4",
+      "use": "2AF5C5",
+      "meaning": "Parameter five, common main table."
+    },
+    {
+      "at": "2AF5D9",
+      "width": 2,
+      "bank": "2A",
+      "target": "2AF5DF",
+      "use": "2AF5D6",
+      "meaning": "Common setup."
+    },
+    {
+      "at": "2AF5DB",
+      "width": 2,
+      "bank": "2A",
+      "target": "2AF613",
+      "use": "2AF5D6",
+      "meaning": "Common live dispatch."
+    },
+    {
+      "at": "2AF5DD",
+      "width": 2,
+      "bank": "2A",
+      "target": "2AF922",
+      "use": "2AF5D6",
+      "meaning": "Common release."
+    },
+    {
+      "at": "2AF61A",
+      "width": 2,
+      "bank": "2A",
+      "target": "2AF626",
+      "use": "2AF617",
+      "meaning": "Zero, threshold sequence."
+    },
+    {
+      "at": "2AF61C",
+      "width": 2,
+      "bank": "2A",
+      "target": "2AF71B",
+      "use": "2AF617",
+      "meaning": "One, paired motion."
+    },
+    {
+      "at": "2AF61E",
+      "width": 2,
+      "bank": "2A",
+      "target": "2AF626",
+      "use": "2AF617",
+      "meaning": "Two, bypassed by outer dispatch."
+    },
+    {
+      "at": "2AF620",
+      "width": 2,
+      "bank": "2A",
+      "target": "2AF626",
+      "use": "2AF617",
+      "meaning": "Three, bypassed by outer dispatch."
+    },
+    {
+      "at": "2AF622",
+      "width": 2,
+      "bank": "2A",
+      "target": "2AF8A6",
+      "use": "2AF617",
+      "meaning": "Four, exact follower."
+    },
+    {
+      "at": "2AF624",
+      "width": 2,
+      "bank": "2A",
+      "target": "2AF8B8",
+      "use": "2AF617",
+      "meaning": "Five, changing step."
+    },
+    {
+      "at": "2AF62F",
+      "width": 2,
+      "bank": "2A",
+      "target": "2AF637",
+      "use": "2AF628",
+      "meaning": "Initial following."
+    },
+    {
+      "at": "2AF631",
+      "width": 2,
+      "bank": "2A",
+      "target": "2AF6A9",
+      "use": "2AF628",
+      "meaning": "Terminal burst."
+    },
+    {
+      "at": "2AF633",
+      "width": 2,
+      "bank": "2A",
+      "target": "2AF71B",
+      "use": "2AF628",
+      "meaning": "Offset four points at another dispatcher. No local transition selects it here."
+    },
+    {
+      "at": "2AF635",
+      "width": 2,
+      "bank": "2A",
+      "target": "2AF688",
+      "use": "2AF628",
+      "meaning": "Second following threshold."
+    },
+    {
+      "at": "2AF728",
+      "width": 2,
+      "bank": "2A",
+      "target": "2AF732",
+      "use": "2AF71D",
+      "meaning": "Camera-relative setup."
+    },
+    {
+      "at": "2AF72A",
+      "width": 2,
+      "bank": "2A",
+      "target": "2AF759",
+      "use": "2AF71D",
+      "meaning": "Try to create partner."
+    },
+    {
+      "at": "2AF72C",
+      "width": 2,
+      "bank": "2A",
+      "target": "2AF792",
+      "use": "2AF71D",
+      "meaning": "Check partner X."
+    },
+    {
+      "at": "2AF72E",
+      "width": 2,
+      "bank": "2A",
+      "target": "2AF7BF",
+      "use": "2AF71D",
+      "meaning": "Moving mask phase."
+    },
+    {
+      "at": "2AF730",
+      "width": 2,
+      "bank": "2A",
+      "target": "2AF83A",
+      "use": "2AF71D",
+      "meaning": "Final countdown."
+    },
+    {
+      "at": "2AF8C5",
+      "width": 2,
+      "bank": "2A",
+      "target": "2AF8CB",
+      "use": "2AF8BA",
+      "meaning": "Initial approach."
+    },
+    {
+      "at": "2AF8C7",
+      "width": 2,
+      "bank": "2A",
+      "target": "2AF8EA",
+      "use": "2AF8BA",
+      "meaning": "Leading test."
+    },
+    {
+      "at": "2AF8C9",
+      "width": 2,
+      "bank": "2A",
+      "target": "2AF906",
+      "use": "2AF8BA",
+      "meaning": "Trailing test."
+    },
+    {
+      "at": "2AF92B",
+      "width": 2,
+      "bank": "2A",
+      "target": "2AF931",
+      "use": "2AF928",
+      "meaning": "Partner setup."
+    },
+    {
+      "at": "2AF92D",
+      "width": 2,
+      "bank": "2A",
+      "target": "2AF960",
+      "use": "2AF928",
+      "meaning": "Partner live dispatch."
+    },
+    {
+      "at": "2AF92F",
+      "width": 2,
+      "bank": "2A",
+      "target": "2AF922",
+      "use": "2AF928",
+      "meaning": "Partner release."
+    },
+    {
+      "at": "2AF969",
+      "width": 2,
+      "bank": "2A",
+      "target": "2AF96F",
+      "use": "2AF962",
+      "meaning": "Parent crossing."
+    },
+    {
+      "at": "2AF96B",
+      "width": 2,
+      "bank": "2A",
+      "target": "2AF985",
+      "use": "2AF962",
+      "meaning": "One-call wait."
+    },
+    {
+      "at": "2AF96D",
+      "width": 2,
+      "bank": "2A",
+      "target": "2AF98A",
+      "use": "2AF962",
+      "meaning": "Motion and display check."
+    },
+    {
+      "at": "2AF99C",
+      "width": 2,
+      "bank": "2A",
+      "target": "2AF9A2",
+      "use": "2AF999",
+      "meaning": "Independent setup."
+    },
+    {
+      "at": "2AF99E",
+      "width": 2,
+      "bank": "2A",
+      "target": "2AF9FB",
+      "use": "2AF999",
+      "meaning": "Independent update."
+    },
+    {
+      "at": "2AF9A0",
+      "width": 2,
+      "bank": "2A",
+      "target": "2AF922",
+      "use": "2AF999",
+      "meaning": "Independent release."
+    },
+    {
+      "at": "08A8A5",
+      "width": 2,
+      "bank": "08",
+      "target": "08A8B3",
+      "use": "08A8A2",
+      "meaning": "State zero selects creation of the zero and one pair."
+    },
+    {
+      "at": "80F73C",
+      "width": 3,
+      "bank": "2A",
+      "target": "2AF5C1",
+      "use": "80F73B",
+      "meaning": "Long operand entering the parameter table."
+    },
+    {
+      "at": "08A89E",
+      "width": 2,
+      "bank": "08",
+      "target": "08A9F0",
+      "use": "08A89D",
+      "meaning": "Timed parameter three."
+    },
+    {
+      "at": "08A8CA",
+      "width": 2,
+      "bank": "08",
+      "target": "08AA63",
+      "use": "08A8C9",
+      "meaning": "First pair."
+    },
+    {
+      "at": "08AC07",
+      "width": 2,
+      "bank": "08",
+      "target": "08AA63",
+      "use": "08AC06",
+      "meaning": "Second pair."
+    },
+    {
+      "at": "08AA64",
+      "width": 3,
+      "bank": "00",
+      "target": "00DA97",
+      "use": "08AA63",
+      "meaning": "First search."
+    },
+    {
+      "at": "08AA78",
+      "width": 3,
+      "bank": "00",
+      "target": "00DA97",
+      "use": "08AA77",
+      "meaning": "Second search."
+    },
+    {
+      "at": "2AF76C",
+      "width": 3,
+      "bank": "00",
+      "target": "00DA97",
+      "use": "2AF76B",
+      "meaning": "Partner search."
+    },
+    {
+      "at": "2AF6E7",
+      "width": 2,
+      "bank": "2A",
+      "target": "2AFA12",
+      "use": "2AF6E6",
+      "meaning": "Provide initial burst motion."
+    },
+    {
+      "at": "2AF87A",
+      "width": 2,
+      "bank": "2A",
+      "target": "2AFA12",
+      "use": "2AF879",
+      "meaning": "Preserve the randomized loop value."
+    },
+    {
+      "at": "2AF923",
+      "width": 3,
+      "bank": "00",
+      "target": "00DB5C",
+      "use": "2AF922",
+      "meaning": "Clear and return."
+    },
+    {
+      "at": "2AF993",
+      "width": 3,
+      "bank": "00",
+      "target": "00D9AF",
+      "use": "2AF992",
+      "meaning": "Two-axis motion."
+    },
+    {
+      "at": "2AF7BB",
+      "width": 3,
+      "bank": "00",
+      "target": "00D9E3",
+      "use": "2AF7BA",
+      "meaning": "X motion."
+    },
+    {
+      "at": "2AF62C",
+      "width": 3,
+      "bank": "00",
+      "target": "00D859",
+      "use": "2AF62B",
+      "meaning": "Display transfer."
+    }
+  ],
+  "gaps": [
+    "Absolute tables assume the normal boot DBR $06. The long call establishes code bank $2A independently. Other entry contexts have not been traced.",
+    "No runtime trace establishes which linked pairs complete, whether the unchecked missing child is exercised or how often capacity limits the bursts. The other objects dispatched as IDs $10 and $2B are outside this controller."
+  ]
+}

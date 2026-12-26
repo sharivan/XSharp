@@ -1,0 +1,1160 @@
+{
+  "id": "x3-pool-f527-23",
+  "game": "X3",
+  "title": "Gravity Beetle window, dash trail and short-lived particles in the $23 effect slots",
+  "summary": "No X3 USA type 1 tuple selects $23. Three verified runtime writers allocate from the 40 small slots at $1818. They choose roles 0, 2 and 4 in +$0B, which the dispatcher treats as a byte offset. The anchoring field requests the window only once. It retains the returned address, but the window polls global state instead of following an owner pointer. Active-field dash movement requests a separate trail. The waiting window can request a third kind of particle even on the dispatch which schedules closure. The latter two roles use separate positions, velocities, release criteria and random draws. Each successful role 4 allocation can alter later slot availability and random state.",
+  "sources": [
+    "docs/bosses/review/gravity-beetle/README.md",
+    "docs/parity/native-code/x3/x3-gravity-beetle.md",
+    "docs/parity/native-code/x3/x3-toxic-seahorse.md",
+    "docs/parity/native-code/x3/x3-service-01802b.md",
+    "XSharp.Tests/X3GravityBeetleFieldControlTests.cs",
+    "XSharp.Tests/X3GravityBeetleProjectileHostTests.cs",
+    "XSharp.Tests/X3GravityBeetleHostTests.cs"
+  ],
+  "blocks": [
+    {
+      "at": "80DB07",
+      "count": 19,
+      "m": 8,
+      "x": 8,
+      "role": "Walk 40 small effect slots in the ordinary pass.",
+      "notes": {
+        "80DB09": "First slot $1818.",
+        "80DB0D": "Set M8/X8 for the header test and dispatch.",
+        "80DB11": "Skip empty slots.",
+        "80DB15": "Clear the old bit 7 at +$0E.",
+        "80DB19": "Convert ID $23 to byte offset $46.",
+        "80DB1B": "Call the word at $80:F56D.",
+        "80DB21": "Each slot is $20 bytes.",
+        "80DB24": "$1D18 is the exclusive upper bound."
+      }
+    },
+    {
+      "at": "80DB2C",
+      "count": 14,
+      "m": 8,
+      "x": 8,
+      "role": "Check the alternate pass through the same directory.",
+      "notes": {
+        "80DB36": "Zero headers skip all work.",
+        "80DB38": "Positive headers bypass controller dispatch. All three local creators write a positive header.",
+        "80DB42": "Only a negative header reaches the same bank $80 word table.",
+        "80DB45": "Join the slot advance."
+      }
+    },
+    {
+      "at": "80DB47",
+      "count": 10,
+      "m": 8,
+      "x": 8,
+      "role": "Handle an existing positive slot in the alternate scan.",
+      "notes": {
+        "80DB49": "Skip when bit 7 of +$0E is clear.",
+        "80DB4B": "Resubmit without running the controller.",
+        "80DB52": "Use the same $20 stride."
+      }
+    },
+    {
+      "at": "80F659",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Enter the $23 controller through the assigned bridge.",
+      "notes": {
+        "80F659": "Long call to bank $01 with D selecting the small slot.",
+        "80F65D": "Return to the scan which made the indexed JSR."
+      }
+    },
+    {
+      "at": "01D15D",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Select the role before reading any lifecycle byte.",
+      "notes": {
+        "01D15D": "Use +$0B directly. Its verified values are 0, 2 and 4.",
+        "01D15F": "Three near words start at $01:D162."
+      }
+    },
+    {
+      "at": "01D168",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Select one of four window actions.",
+      "notes": {
+        "01D168": "Role zero uses +$02 as an even offset, independent of +$01.",
+        "01D16A": "Initialize, expand, wait or close."
+      }
+    },
+    {
+      "at": "01D175",
+      "count": 13,
+      "m": 8,
+      "x": 8,
+      "role": "Reset edge buffers before building the initial window.",
+      "notes": {
+        "01D177": "X8 starts at byte offset 114 and falls by two.",
+        "01D17C": "Store a pair of $FF bytes in the first buffer.",
+        "01D180": "Increment the 16-bit value to zero.",
+        "01D181": "Store a pair of zeros in the other buffer.",
+        "01D187": "58 word pairs initialize offsets 0 through 115.",
+        "01D189": "Clear a separate word at $0300.",
+        "01D190": "Mark that buffer for publication."
+      }
+    },
+    {
+      "at": "01D193",
+      "count": 36,
+      "m": 8,
+      "x": 8,
+      "role": "Use four mirrored byte loops around the anchor.",
+      "notes": {
+        "01D193": "Only the low byte of Y selects a row.",
+        "01D195": "Each pass uses DB $06 offsets $DA1B down to $DA01.",
+        "01D19A": "Add the offset to the low X byte. The initial center offset is 4.",
+        "01D19D": "Write the first edge from the center through row Y minus 26.",
+        "01D1A5": "Restart at the center rather than the adjacent row.",
+        "01D1AF": "Write the same edge through row Y plus 26.",
+        "01D1BE": "Subtract instead of adding for the second edge.",
+        "01D1C1": "Write the decreasing row side.",
+        "01D1D3": "Repeat for increasing rows. No clamping of byte indexes occurs.",
+        "01D1D9": "Each side writes 27 rows including the shared center."
+      }
+    },
+    {
+      "at": "01D1DB",
+      "count": 10,
+      "m": 8,
+      "x": 8,
+      "role": "Enable both controls and arm the expansion.",
+      "notes": {
+        "01D1DD": "Enable the first window control.",
+        "01D1E0": "Enable the second.",
+        "01D1E5": "Seed 80 expansion dispatches.",
+        "01D1E9": "Issue the control request only after successful role 0 initialization.",
+        "01D1EF": "Expansion starts on a later dispatch."
+      }
+    },
+    {
+      "at": "01D1F2",
+      "count": 19,
+      "m": 8,
+      "x": 8,
+      "role": "Expand across exactly 89 byte positions per dispatch.",
+      "notes": {
+        "01D1F2": "Decrement before the sweep.",
+        "01D1F8": "The tick reaching zero sets action 4 and still runs this sweep.",
+        "01D1FA": "Y runs from 88 through zero inclusive.",
+        "01D202": "A zero first edge stays zero.",
+        "01D205": "Otherwise subtract one.",
+        "01D20F": "The other edge saturates at $FF.",
+        "01D212": "Otherwise add one.",
+        "01D218": "Stop after row 88. Defeat is not tested here."
+      }
+    },
+    {
+      "at": "01D21B",
+      "count": 10,
+      "m": 8,
+      "x": 8,
+      "role": "Wait for owner defeat and sample the global counter for particle requests.",
+      "notes": {
+        "01D21E": "Compare the shared boss mode to exactly 4.",
+        "01D224": "Select closing for next dispatch. Execution still reaches the spawn gate.",
+        "01D229": "The low two bits must be zero.",
+        "01D22D": "Request one additional small slot. Failure leaves the window unchanged."
+      }
+    },
+    {
+      "at": "01D231",
+      "count": 21,
+      "m": 8,
+      "x": 8,
+      "role": "Reverse the sweep and release when the center line reaches X.",
+      "notes": {
+        "01D23B": "The first edge saturates at $FF.",
+        "01D23E": "Increment the first edge.",
+        "01D246": "The second saturates at zero.",
+        "01D249": "Decrement the second edge.",
+        "01D24F": "Again visit 89 rows.",
+        "01D251": "Read the center row after the sweep.",
+        "01D257": "Compare the first edge with the low X byte, unsigned.",
+        "01D259": "Continue closing while the edge is less than X.",
+        "01D25B": "Clear the first control.",
+        "01D25E": "Clear the other one.",
+        "01D261": "Tail-release immediately on this tick. There is no intermediate removal mode."
+      }
+    },
+    {
+      "at": "01D265",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Continue closing later.",
+      "notes": {
+        "01D265": "Retain this slot until the center comparison succeeds."
+      }
+    },
+    {
+      "at": "01D266",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Dispatch the active-field dash trail.",
+      "notes": {
+        "01D266": "Role 2 uses +$01, unlike the window.",
+        "01D268": "Three lifecycle words select initialization, motion and deferred release."
+      }
+    },
+    {
+      "at": "01D271",
+      "count": 29,
+      "m": 8,
+      "x": 8,
+      "role": "Choose initial velocity using the field center and the current integer position.",
+      "notes": {
+        "01D273": "Use the full field center X, independently of the byte coordinates in role 0.",
+        "01D27A": "Field center Y.",
+        "01D283": "Source X goes to scratch $0000.",
+        "01D288": "Source Y goes to scratch $0002.",
+        "01D28D": "The direction service uses the signed deltas and returns a direction 0 through 31 via $06:B42C. It restores P.",
+        "01D291": "Scale by four for two words per direction.",
+        "01D296": "Load the horizontal component in DB $06.",
+        "01D29E": "Store the paired vertical component.",
+        "01D2A4": "Set lifecycle 2.",
+        "01D2A6": "Draw again when the allocated trail actually initializes.",
+        "01D2AD": "Use the low two bits as a byte index for the selector.",
+        "01D2B0": "Apply that selector.",
+        "01D2B4": "Submit the initial state before the first movement.",
+        "01D2B8": "Advance once and return through the shared service."
+      }
+    },
+    {
+      "at": "01D2BC",
+      "count": 11,
+      "m": 8,
+      "x": 8,
+      "role": "Integrate before testing whether to accelerate.",
+      "notes": {
+        "01D2BC": "Add signed VX and subtract VY in 1/256 pixel units. The service restores P.",
+        "01D2C3": "Use global counter modulo 16, not the age of this trail.",
+        "01D2C7": "REP did not change Z. Skip both speed changes when the remainder was nonzero.",
+        "01D2CB": "Nonnegative X uses two logical shifts.",
+        "01D2CF": "Restore two sign bits for a negative component.",
+        "01D2D2": "Join the X add."
+      }
+    },
+    {
+      "at": "01D2D4",
+      "count": 11,
+      "m": 16,
+      "x": 8,
+      "role": "Increase signed horizontal speed and start the matching Y calculation.",
+      "notes": {
+        "01D2D6": "Both paths add the arithmetic right shift by two to the original velocity.",
+        "01D2D9": "Store the 16-bit sum. A small negative component rounds towards minus infinity.",
+        "01D2DD": "Use the same sign split for Y.",
+        "01D2E1": "Sign-extend after the logical shifts."
+      }
+    },
+    {
+      "at": "01D2E6",
+      "count": 12,
+      "m": 16,
+      "x": 8,
+      "role": "Store vertical acceleration when due, then test the field center on every step.",
+      "notes": {
+        "01D2EB": "VY becomes VY plus its arithmetic quarter, with no saturation.",
+        "01D2ED": "Read current shared center Y even on dispatches without acceleration.",
+        "01D2F3": "Continue only while center Y is unsigned less than trail Y.",
+        "01D2F9": "At or above the center, schedule mode 4 and skip submission."
+      }
+    },
+    {
+      "at": "01D2FC",
+      "count": 5,
+      "m": 16,
+      "x": 8,
+      "role": "Submit only on the selected parity of a separate byte.",
+      "notes": {
+        "01D2FE": "The parity source is $09CB, whereas the acceleration gate reads $09CC.",
+        "01D302": "Even skips submission.",
+        "01D304": "Odd tail-calls the shared visibility service. No sequence advance occurs on this motion path."
+      }
+    },
+    {
+      "at": "01D308",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "End the even path.",
+      "notes": {
+        "01D308": "Return while retaining mode 2."
+      }
+    },
+    {
+      "at": "01D309",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Release the dash trail one dispatch after the center test.",
+      "notes": {
+        "01D309": "Clear the small slot through the common long return."
+      }
+    },
+    {
+      "at": "01D30D",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Dispatch a short-lived particle generated by the window.",
+      "notes": {
+        "01D30D": "Role 4 uses +$01.",
+        "01D30F": "Two near words select setup or countdown."
+      }
+    },
+    {
+      "at": "01D316",
+      "count": 27,
+      "m": 8,
+      "x": 8,
+      "role": "Choose one of sixteen matching position and velocity pairs.",
+      "notes": {
+        "01D318": "Set lifetime to 12 before drawing.",
+        "01D31A": "The random draw happens at initialization rather than the allocation attempt.",
+        "01D31E": "Mask to four bits, then scale by four.",
+        "01D325": "First word in the offset pair at $06:DA20 + 4*i.",
+        "01D329": "Add the shared center X to obtain the integer position.",
+        "01D333": "Add shared center Y to the second offset.",
+        "01D339": "Velocity pairs start $40 bytes after the offset pairs.",
+        "01D341": "Store the matching VY.",
+        "01D347": "Next dispatch enters mode 2.",
+        "01D34F": "Apply the initial selector and return without integrating."
+      }
+    },
+    {
+      "at": "01D353",
+      "count": 5,
+      "m": 8,
+      "x": 8,
+      "role": "Decrement before movement on every particle update.",
+      "notes": {
+        "01D355": "At zero release immediately. Starting at 12 allows only 11 integrations.",
+        "01D357": "Integrate with the initial velocity pair.",
+        "01D35B": "Submit after motion.",
+        "01D35F": "Advance the sequence."
+      }
+    },
+    {
+      "at": "01D363",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Release the expired particle.",
+      "notes": {
+        "01D363": "No extra dispatch to a removal mode."
+      }
+    },
+    {
+      "at": "01D367",
+      "count": 13,
+      "m": 8,
+      "x": 8,
+      "role": "Allocate a particle from the same 40-slot pool as its window.",
+      "notes": {
+        "01D369": "X16 receives the first available address. Nonzero status means exhaustion.",
+        "01D36D": "Skip all writes on failure.",
+        "01D36F": "Increment a zero activation byte.",
+        "01D374": "Use the same ID $23.",
+        "01D379": "Set role 4. No owner address or position is copied.",
+        "01D37E": "Write the fixed attribute byte.",
+        "01D381": "Clear the copied-resource field.",
+        "01D384": "Restore X8 on either outcome."
+      }
+    },
+    {
+      "at": "08A70B",
+      "count": 9,
+      "m": 8,
+      "x": 8,
+      "role": "Check field owner defeat before any new window request.",
+      "notes": {
+        "08A710": "Other owner modes continue to the field action table.",
+        "08A712": "Owner mode 4 schedules field removal.",
+        "08A714": "Reset field action and substep.",
+        "08A71A": "Submit the separate defeat request. This path does not free the window slot."
+      }
+    },
+    {
+      "at": "08A71F",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "Dispatch the field action before its normal submission.",
+      "notes": {
+        "08A721": "Action 0 moves until contact. Action 2 handles the anchored field.",
+        "08A724": "Both actions return before submission."
+      }
+    },
+    {
+      "at": "08A730",
+      "count": 16,
+      "m": 8,
+      "x": 8,
+      "role": "Latch the field center on the first nonzero terrain result.",
+      "notes": {
+        "08A730": "Advance the field along Y.",
+        "08A734": "Refresh terrain flags.",
+        "08A73A": "Remain in flight when +$2B is zero.",
+        "08A73E": "Change action before attempting allocation. Failure therefore consumes the request.",
+        "08A745": "Replace the contact pointer.",
+        "08A749": "Publish the full integer X.",
+        "08A74F": "Publish the full integer Y.",
+        "08A755": "Try to reserve the separate role 0 effect."
+      }
+    },
+    {
+      "at": "08A759",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Verify that the anchored state does not repeat the allocation.",
+      "notes": {
+        "08A759": "Apply the player pull check.",
+        "08A75D": "Process interaction and return."
+      }
+    },
+    {
+      "at": "08A7A1",
+      "count": 17,
+      "m": 8,
+      "x": 8,
+      "role": "Request the independent window and keep its runtime address on success.",
+      "notes": {
+        "08A7A3": "Search the small pool with X16.",
+        "08A7A7": "On exhaustion neither activate a slot nor update the link.",
+        "08A7AB": "Activate with byte 1.",
+        "08A7B0": "Write ID $23.",
+        "08A7B3": "Role 0.",
+        "08A7B8": "Copy just the low integer X byte.",
+        "08A7BD": "Copy just the low integer Y byte.",
+        "08A7C2": "Copy the field group byte.",
+        "08A7C5": "Save X as a word at field +$3A. No reciprocal address is assigned here.",
+        "08A7C7": "Normalize both widths."
+      }
+    },
+    {
+      "at": "13F61F",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "Select the dash trail according to the field latch.",
+      "notes": {
+        "13F623": "A nonzero field latch takes the $23 path.",
+        "13F625": "The clear path calls the other dash effect routine.",
+        "13F628": "Both return to terrain processing."
+      }
+    },
+    {
+      "at": "13F62A",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Call the field-active dash effect before terrain correction.",
+      "notes": {
+        "13F62A": "The selected routine can return with either index width."
+      }
+    },
+    {
+      "at": "13F99D",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Normalize absent or failed dash attempts.",
+      "notes": {
+        "13F99D": "The counter branch arrives with X8. The exhausted pool branch arrives with X16. Both return M8/X8."
+      }
+    },
+    {
+      "at": "13F9A0",
+      "count": 17,
+      "m": 8,
+      "x": 8,
+      "role": "Try to create a role 2 trail only on qualifying global ticks.",
+      "notes": {
+        "13F9A5": "Skip unless the two low bits are zero.",
+        "13F9A7": "Consume a random byte before checking capacity.",
+        "13F9AE": "Load the shared provisional selector.",
+        "13F9B6": "Request an effect slot with X16.",
+        "13F9BA": "Failure consumes the draw and jumps to the common return.",
+        "13F9BC": "Initialize a common dash effect while keeping X16.",
+        "13F9C1": "Write effect ID $23.",
+        "13F9C6": "Replace the provisional selector with role 2.",
+        "13F9C9": "Successful return still has X16."
+      }
+    },
+    {
+      "at": "13F9CA",
+      "count": 33,
+      "m": 8,
+      "x": 16,
+      "role": "Construct the initial position and attributes from the dash owner.",
+      "notes": {
+        "13F9CE": "Activate the selected slot.",
+        "13F9D4": "The child group is one greater than the owner group.",
+        "13F9D9": "Select priority offset 2.",
+        "13F9DF": "Temporary role from scratch. The active-field branch overwrites it.",
+        "13F9E7": "Default X offset is -32.",
+        "13F9EF": "Add two to the combined owner flags.",
+        "13F9F4": "Check bit 6 of that result.",
+        "13F9F8": "Choose +32 when set.",
+        "13FA04": "Store integer X with the selected offset.",
+        "13FA0D": "Store owner integer Y + 24.",
+        "13FA10": "Restore byte A while retaining X16."
+      }
+    },
+    {
+      "at": "02D859",
+      "count": 13,
+      "m": 8,
+      "x": 16,
+      "role": "Confirm the allocation contract shared by all three creators.",
+      "notes": {
+        "02D85B": "Begin at $1818.",
+        "02D85E": "Check both status and lifecycle as one word.",
+        "02D861": "A zero header word yields the slot.",
+        "02D865": "Scan in $20-byte increments.",
+        "02D869": "Stop before $1D18.",
+        "02D870": "Report failure with A = 1 and Z clear."
+      }
+    },
+    {
+      "at": "02D8C1",
+      "count": 2,
+      "m": 16,
+      "x": 16,
+      "role": "Return a usable slot with Z set.",
+      "notes": {
+        "02D8C1": "Set M8 and Z, leaving X16. No payload bytes are initialized."
+      }
+    },
+    {
+      "at": "02D928",
+      "count": 6,
+      "m": 8,
+      "x": 8,
+      "role": "Check which words are cleared at release.",
+      "notes": {
+        "02D92A": "Clear status and lifecycle.",
+        "02D92C": "Clear both action bytes, supplying role 0 action zero on normal reuse.",
+        "02D92E": "Clear +$0E and +$0F. Position fractions and velocity words survive this routine."
+      }
+    }
+  ],
+  "fields": [
+    {
+      "base": "Small slot",
+      "offset": "+$00",
+      "size": 1,
+      "meaning": "Activation. A zero word covering this byte and +$01 is required for allocation. Local creators set 1.",
+      "refs": [
+        "80DB0F",
+        "80DB38",
+        "02D85E",
+        "08A7AB",
+        "13F9CE",
+        "01D36F"
+      ]
+    },
+    {
+      "base": "Small slot",
+      "offset": "+$01",
+      "size": 1,
+      "meaning": "Lifecycle offset for roles 2 and 4. Both start at 0. Only role 2 uses a separate mode 4 to release.",
+      "refs": [
+        "01D266",
+        "01D2A4",
+        "01D2F9",
+        "01D30D",
+        "01D347",
+        "02D92A"
+      ]
+    },
+    {
+      "base": "Small slot",
+      "offset": "+$02",
+      "size": 1,
+      "meaning": "Role 0 action byte. Offsets 0, 2, 4 and 6 run initialization, expansion, waiting and closing.",
+      "refs": [
+        "01D168",
+        "01D1EF",
+        "01D1F8",
+        "01D224",
+        "02D92C"
+      ]
+    },
+    {
+      "base": "Small slot",
+      "offset": "+$04",
+      "size": 3,
+      "meaning": "X in 1/256 pixel units for motion. Role 0 uses only +$05 as the low integer X byte. The moving roles install integer words, preserving the fractional byte.",
+      "refs": [
+        "08A7B8",
+        "01D197",
+        "01D257",
+        "13FA04",
+        "01D281",
+        "01D32D"
+      ]
+    },
+    {
+      "base": "Small slot",
+      "offset": "+$07",
+      "size": 3,
+      "meaning": "Y in 1/256 pixel units. +$08 is a byte row in the window and the start of an integer word for moving roles.",
+      "refs": [
+        "08A7BD",
+        "01D193",
+        "01D251",
+        "13FA0D",
+        "01D2F1",
+        "01D337"
+      ]
+    },
+    {
+      "base": "Small slot",
+      "offset": "+$0A",
+      "size": 1,
+      "meaning": "Effect ID $23 selects the same bank $80 word at both dispatch sites.",
+      "refs": [
+        "80DB17",
+        "80DB3E",
+        "08A7B0",
+        "13F9C1",
+        "01D374"
+      ]
+    },
+    {
+      "base": "Small slot",
+      "offset": "+$0B",
+      "size": 1,
+      "meaning": "Even role offset. Zero from the field, 2 from an active-field dash, 4 from a waiting window.",
+      "refs": [
+        "01D15D",
+        "08A7B3",
+        "13F9DF",
+        "13F9C6",
+        "01D379"
+      ]
+    },
+    {
+      "base": "Small slot",
+      "offset": "+$11",
+      "size": 1,
+      "meaning": "Dash attribute is (owner +$11 OR owner +$38) plus two. Bit 6 chooses the X offset. A role 4 particle instead receives $29.",
+      "refs": [
+        "13F9F1",
+        "13F9F4",
+        "01D37E"
+      ]
+    },
+    {
+      "base": "Small slot",
+      "offset": "+$1A",
+      "size": 2,
+      "meaning": "Signed horizontal speed added to X. Trail speed increases by its arithmetic quarter when $09CC modulo 16 is zero.",
+      "refs": [
+        "01D299",
+        "01D2BC",
+        "01D2D9",
+        "01D33C"
+      ]
+    },
+    {
+      "base": "Small slot",
+      "offset": "+$1C",
+      "size": 2,
+      "meaning": "Signed vertical speed subtracted from Y. Same acceleration rule on the trail. Particle speed remains the selected table word.",
+      "refs": [
+        "01D29E",
+        "01D2EB",
+        "01D341",
+        "01D357"
+      ]
+    },
+    {
+      "base": "Small slot",
+      "offset": "+$1E",
+      "size": 1,
+      "meaning": "Countdown 80 for the window and 12 for role 4. The last window sweep runs on zero, whereas the expired particle skips integration.",
+      "refs": [
+        "01D1E5",
+        "01D1F2",
+        "01D318",
+        "01D353"
+      ]
+    },
+    {
+      "base": "Field projectile",
+      "offset": "+$02",
+      "size": 1,
+      "meaning": "Terrain action zero becomes anchored action 2 before the one allowed window attempt.",
+      "refs": [
+        "08A71F",
+        "08A73E",
+        "08A755"
+      ]
+    },
+    {
+      "base": "Field projectile",
+      "offset": "+$3A",
+      "size": 2,
+      "meaning": "Address of the small slot saved after successful allocation. Local effect code uses shared coordinates rather than dereferencing a parent.",
+      "refs": [
+        "08A7A7",
+        "08A7C5"
+      ]
+    },
+    {
+      "base": "Shared WRAM",
+      "offset": "$09CB",
+      "size": 1,
+      "meaning": "Bit zero selects submission after the dash trail movement and height test.",
+      "refs": [
+        "01D2FE",
+        "01D302"
+      ]
+    },
+    {
+      "base": "Shared WRAM",
+      "offset": "$09CC",
+      "size": 1,
+      "meaning": "Global tick byte. Low two bits gate requests. Low four bits gate trail acceleration.",
+      "refs": [
+        "13F9A0",
+        "01D226",
+        "01D2C0",
+        "01D2C3"
+      ]
+    },
+    {
+      "base": "Shared WRAM",
+      "offset": "$1F54",
+      "size": 1,
+      "meaning": "Shared boss mode. Value 4 retires the field and lets a waiting window begin closing.",
+      "refs": [
+        "08A70B",
+        "01D21B",
+        "01D224"
+      ]
+    },
+    {
+      "base": "Shared WRAM",
+      "offset": "$08ED",
+      "size": 1,
+      "meaning": "First window enable, set at initialization and cleared at the end of closure.",
+      "refs": [
+        "01D1DD",
+        "01D25B"
+      ]
+    },
+    {
+      "base": "Shared WRAM",
+      "offset": "$08F4",
+      "size": 1,
+      "meaning": "Second window enable with the same lifetime.",
+      "refs": [
+        "01D1E0",
+        "01D25E"
+      ]
+    },
+    {
+      "base": "Bank $7F",
+      "offset": "$CD90",
+      "size": 1,
+      "meaning": "Field latch tested by the dash owner before choosing a trail.",
+      "refs": [
+        "13F61F",
+        "13F623"
+      ]
+    },
+    {
+      "base": "Bank $7F",
+      "offset": "$CD92",
+      "size": 2,
+      "meaning": "Full integer X of the anchor for trail targeting and particle position.",
+      "refs": [
+        "08A749",
+        "01D273",
+        "01D329"
+      ]
+    },
+    {
+      "base": "Bank $7F",
+      "offset": "$CD94",
+      "size": 2,
+      "meaning": "Full integer Y of the anchor. Also the trail termination threshold.",
+      "refs": [
+        "08A74F",
+        "01D27A",
+        "01D2ED",
+        "01D333"
+      ]
+    },
+    {
+      "base": "Bank $7F",
+      "offset": "$E100",
+      "size": 116,
+      "meaning": "First edge buffer. Word initialization spans 116 bytes. Sweep code changes only rows 0 through 88, and center initialization uses byte indexes.",
+      "refs": [
+        "01D17C",
+        "01D19D",
+        "01D205",
+        "01D23E",
+        "01D253"
+      ]
+    },
+    {
+      "base": "Bank $7F",
+      "offset": "$E200",
+      "size": 116,
+      "meaning": "Second edge buffer with complementary saturating arithmetic.",
+      "refs": [
+        "01D181",
+        "01D1C1",
+        "01D212",
+        "01D249"
+      ]
+    },
+    {
+      "base": "Data bank $06",
+      "offset": "$E10E",
+      "size": 128,
+      "meaning": "32 direction records containing a pair of two-byte speeds. The direction is multiplied by four.",
+      "refs": [
+        "01D291",
+        "01D296",
+        "01D29B"
+      ]
+    },
+    {
+      "base": "Data bank $06",
+      "offset": "$DA20",
+      "size": 64,
+      "meaning": "16 pairs of X and Y offsets selected by a random nibble times four.",
+      "refs": [
+        "01D31E",
+        "01D325",
+        "01D32F"
+      ]
+    },
+    {
+      "base": "Data bank $06",
+      "offset": "$DA60",
+      "size": 64,
+      "meaning": "16 pairs of velocities using the same byte displacement as the offsets.",
+      "refs": [
+        "01D339",
+        "01D33E"
+      ]
+    }
+  ],
+  "pointers": [
+    {
+      "at": "80F56D",
+      "width": 2,
+      "bank": "80",
+      "target": "80F659",
+      "use": "80DB1B",
+      "meaning": "The ordinary pass doubles $23 and indexes the $F527 word table."
+    },
+    {
+      "at": "80F56D",
+      "width": 2,
+      "bank": "80",
+      "target": "80F659",
+      "use": "80DB42",
+      "meaning": "The alternate pass has the same near target for negative headers."
+    },
+    {
+      "at": "80F65A",
+      "width": 3,
+      "bank": "01",
+      "target": "01D15D",
+      "use": "80F659",
+      "meaning": "Assigned JSL operand."
+    },
+    {
+      "at": "01D162",
+      "width": 2,
+      "bank": "01",
+      "target": "01D168",
+      "use": "01D15F",
+      "meaning": "Window role 0."
+    },
+    {
+      "at": "01D164",
+      "width": 2,
+      "bank": "01",
+      "target": "01D266",
+      "use": "01D15F",
+      "meaning": "Dash role 2."
+    },
+    {
+      "at": "01D166",
+      "width": 2,
+      "bank": "01",
+      "target": "01D30D",
+      "use": "01D15F",
+      "meaning": "Particle role 4."
+    },
+    {
+      "at": "01D16D",
+      "width": 2,
+      "bank": "01",
+      "target": "01D175",
+      "use": "01D16A",
+      "meaning": "Initialize edges."
+    },
+    {
+      "at": "01D16F",
+      "width": 2,
+      "bank": "01",
+      "target": "01D1F2",
+      "use": "01D16A",
+      "meaning": "Expand."
+    },
+    {
+      "at": "01D171",
+      "width": 2,
+      "bank": "01",
+      "target": "01D21B",
+      "use": "01D16A",
+      "meaning": "Wait and request particles."
+    },
+    {
+      "at": "01D173",
+      "width": 2,
+      "bank": "01",
+      "target": "01D231",
+      "use": "01D16A",
+      "meaning": "Close and free."
+    },
+    {
+      "at": "01D26B",
+      "width": 2,
+      "bank": "01",
+      "target": "01D271",
+      "use": "01D268",
+      "meaning": "Initialize trail."
+    },
+    {
+      "at": "01D26D",
+      "width": 2,
+      "bank": "01",
+      "target": "01D2BC",
+      "use": "01D268",
+      "meaning": "Move and test Y."
+    },
+    {
+      "at": "01D26F",
+      "width": 2,
+      "bank": "01",
+      "target": "01D309",
+      "use": "01D268",
+      "meaning": "Release next dispatch."
+    },
+    {
+      "at": "01D312",
+      "width": 2,
+      "bank": "01",
+      "target": "01D316",
+      "use": "01D30F",
+      "meaning": "Seed particle."
+    },
+    {
+      "at": "01D314",
+      "width": 2,
+      "bank": "01",
+      "target": "01D353",
+      "use": "01D30F",
+      "meaning": "Count down or release."
+    },
+    {
+      "at": "01D1EA",
+      "width": 3,
+      "bank": "01",
+      "target": "01802B",
+      "use": "01D1E9",
+      "meaning": "Queue the window control request."
+    },
+    {
+      "at": "01D22E",
+      "width": 2,
+      "bank": "01",
+      "target": "01D367",
+      "use": "01D22D",
+      "meaning": "Request a role 4 particle."
+    },
+    {
+      "at": "01D262",
+      "width": 3,
+      "bank": "02",
+      "target": "02D928",
+      "use": "01D261",
+      "meaning": "Tail release after closure."
+    },
+    {
+      "at": "01D28E",
+      "width": 3,
+      "bank": "04",
+      "target": "04D323",
+      "use": "01D28D",
+      "meaning": "Calculate direction from source and destination coordinates."
+    },
+    {
+      "at": "01D2A7",
+      "width": 3,
+      "bank": "04",
+      "target": "04BE35",
+      "use": "01D2A6",
+      "meaning": "Draw a trail selector."
+    },
+    {
+      "at": "01D2BD",
+      "width": 3,
+      "bank": "02",
+      "target": "02D78E",
+      "use": "01D2BC",
+      "meaning": "Integrate before acceleration."
+    },
+    {
+      "at": "01D305",
+      "width": 3,
+      "bank": "02",
+      "target": "02D636",
+      "use": "01D304",
+      "meaning": "Submit the trail on odd parity."
+    },
+    {
+      "at": "01D30A",
+      "width": 3,
+      "bank": "02",
+      "target": "02D928",
+      "use": "01D309",
+      "meaning": "Release the trail."
+    },
+    {
+      "at": "01D31B",
+      "width": 3,
+      "bank": "04",
+      "target": "04BE35",
+      "use": "01D31A",
+      "meaning": "Draw a particle index."
+    },
+    {
+      "at": "01D350",
+      "width": 3,
+      "bank": "04",
+      "target": "04B967",
+      "use": "01D34F",
+      "meaning": "Initialize the particle sequence."
+    },
+    {
+      "at": "01D360",
+      "width": 3,
+      "bank": "04",
+      "target": "04B94A",
+      "use": "01D35F",
+      "meaning": "Advance the particle sequence after motion."
+    },
+    {
+      "at": "01D364",
+      "width": 3,
+      "bank": "02",
+      "target": "02D928",
+      "use": "01D363",
+      "meaning": "Release the particle."
+    },
+    {
+      "at": "01D36A",
+      "width": 3,
+      "bank": "02",
+      "target": "02D859",
+      "use": "01D369",
+      "meaning": "Find a free small slot for a particle."
+    },
+    {
+      "at": "08A72C",
+      "width": 2,
+      "bank": "08",
+      "target": "08A730",
+      "use": "08A721",
+      "meaning": "Moving field action."
+    },
+    {
+      "at": "08A72E",
+      "width": 2,
+      "bank": "08",
+      "target": "08A759",
+      "use": "08A721",
+      "meaning": "Anchored field action."
+    },
+    {
+      "at": "08A756",
+      "width": 2,
+      "bank": "08",
+      "target": "08A7A1",
+      "use": "08A755",
+      "meaning": "Attempt one window allocation."
+    },
+    {
+      "at": "08A7A4",
+      "width": 3,
+      "bank": "02",
+      "target": "02D859",
+      "use": "08A7A3",
+      "meaning": "Find a free small slot for the window."
+    },
+    {
+      "at": "13F62B",
+      "width": 2,
+      "bank": "13",
+      "target": "13F9A0",
+      "use": "13F62A",
+      "meaning": "Active-field dash branch."
+    },
+    {
+      "at": "13F9A8",
+      "width": 3,
+      "bank": "04",
+      "target": "04BE35",
+      "use": "13F9A7",
+      "meaning": "Consume a draw before checking allocation."
+    },
+    {
+      "at": "13F9B7",
+      "width": 3,
+      "bank": "02",
+      "target": "02D859",
+      "use": "13F9B6",
+      "meaning": "Find a free small slot for the trail."
+    },
+    {
+      "at": "13F9BD",
+      "width": 2,
+      "bank": "13",
+      "target": "13F9CA",
+      "use": "13F9BC",
+      "meaning": "Shared dash setup."
+    }
+  ],
+  "gaps": [
+    "Static analysis only. Existing tests describe admission, anchoring and window lifespan. The exact slot schedule, role 4 contention and interleaved random draws need a trace with occupied and free slots. No display or audio output was examined.",
+    "For a center Y in 0 through 88 and ordinary center X 80 through 175, the right edge starts at X + 4, saturates downwards for 80 updates, and needs 76 closing updates. This assumes exclusive use of the shared buffers. The local code uses byte arithmetic and no bounds clamp. Do not apply the same duration to arbitrary centers.",
+    "The trigger for the alternate pool scan and the later consumer of the parent link at +$3A are outside this listing. The recorded roles use a positive activation byte and run under the ordinary scan.",
+    "The writes of identifier $23 near $13:EA26 and $39:AA03 use the $02:D8DE projectile allocator. The table and roles reviewed here apply only to the $02:D859 small slots."
+  ]
+}

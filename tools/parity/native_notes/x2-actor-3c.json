@@ -1,0 +1,2630 @@
+{
+  "id": "x2-actor-3c",
+  "game": "X2",
+  "title": "Wheel Gator admission, combat and rematch routing",
+  "summary": "X2 USA, headerless SHA-1 637079014421563283CDED6AEAA0604597B2E33C. Type 3 ID $3C enters the body at $03:B65D. The two parameter-zero placements are stage $08 index 143 at (3968,1384) and stage $0C index 21 at (896,1384). Each follows an ID $45 arena marker at the same point, indices 142 and 20 respectively. The body selects its own camera-relative spawn coordinates and branches on stage $0C for rematch admission and completion. The loader polls only the low byte at $0040. The transition from 32 HP to active combat waits for a further fill timer expiration. Active dispatch chooses an action before checking player and weapon contact. The initial dive bypasses the choice-history write. A forced guard that repeats the previous accepted choice falls back to the random path. The alternate random row writes absolute scratch $00:0037, leaving the slot's +$37 unchanged. The volley loads $FFFA but explicitly clears the child's Y offset. Only an allocated debris slot consumes the two random words.",
+  "sources": [
+    "docs/bosses/X2.md",
+    "docs/bosses/review/X2-WheelGator.md",
+    "docs/bosses/review/wheel-gator/README.md",
+    "MegaEDXCore/Research/mmx2-wheel-gator.json",
+    "XSharp.Bosses.X2/Module.cs",
+    "XSharp.Bosses.X2/Controllers/WheelGatorControl.cs",
+    "docs/bosses/review/wheel-gator/Timing.md",
+    "docs/bosses/review/wheel-gator/Arena.md",
+    "docs/bosses/review/wheel-gator/Contact.md",
+    "docs/bosses/review/wheel-gator/Children.md",
+    "XSharp.Bosses.X2/Controllers/WheelGatorProjectile.cs",
+    "XSharp.Bosses.X2/WheelGatorShot.cs"
+  ],
+  "blocks": [
+    {
+      "at": "03B65D",
+      "count": 5,
+      "m": 8,
+      "x": 8,
+      "role": "Select the body by parameter.",
+      "notes": {
+        "03B65F": "Discard bit 7. The low seven bits are already a byte offset, with no doubling or bounds check.",
+        "03B662": "Both placed records use zero. Only one word precedes the next routine.",
+        "03B665": "Return across banks after the selected routine finishes."
+      }
+    },
+    {
+      "at": "03B668",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Dispatch the main state.",
+      "notes": {
+        "03B668": "The main state is an even byte offset.",
+        "03B66A": "Use three program-bank words beginning at $B66D."
+      }
+    },
+    {
+      "at": "03B673",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Dispatch admission by +$02.",
+      "notes": {
+        "03B675": "Select the entry gate, room wait or introduction."
+      }
+    },
+    {
+      "at": "03B67E",
+      "count": 7,
+      "m": 8,
+      "x": 8,
+      "role": "Distinguish the rematch from the normal room.",
+      "notes": {
+        "03B67E": "$08:E2DF compares stage $1FAD with $0C in byte mode.",
+        "03B682": "The rematch skips both normal-room tests.",
+        "03B687": "Wait while bit 7 of $1F62 is clear.",
+        "03B68C": "Execute admission if bit 6 of $1FC1 is clear.",
+        "03B68E": "A completed normal stage goes directly to the victory branch."
+      }
+    },
+    {
+      "at": "03B691",
+      "count": 15,
+      "m": 8,
+      "x": 8,
+      "role": "Start the hold and choose whether to post the room task.",
+      "notes": {
+        "03B691": "Request the shared player hold.",
+        "03B697": "Issue the room command.",
+        "03B69F": "Skip the additional request if the control byte at $00:1F39 is zero.",
+        "03B6A9": "The next state polls readiness.",
+        "03B6AB": "Compare stage again after the service calls.",
+        "03B6AF": "Stage $0C bypasses task posting but still advances to the wait state.",
+        "03B6B3": "Set the normal room request byte.",
+        "03B6B6": "Post the task. $00:AD2D stores the busy value with byte X."
+      }
+    },
+    {
+      "at": "03B6BB",
+      "count": 26,
+      "m": 8,
+      "x": 8,
+      "role": "Wait for the low busy byte and reset encounter fields.",
+      "notes": {
+        "03B6BB": "Byte A reads only $0040. The adjacent byte does not participate in this branch.",
+        "03B6BE": "Any nonzero value returns through $B6BA.",
+        "03B6C0": "Apply type 3 defaults. $00:DA4E returns with byte A.",
+        "03B6C4": "Replace the default main state with admission state zero.",
+        "03B6C8": "Set the next admission offset to four.",
+        "03B6D0": "Preserve attribute bits 1 through 3.",
+        "03B6D4": "Set contact damage to three.",
+        "03B6D6": "Health starts at zero.",
+        "03B6D8": "Clear the hit timer.",
+        "03B6DE": "Clear the surface sample pair.",
+        "03B6E2": "Clear the weapon-scan suppression byte.",
+        "03B6E4": "Clear the alternate-action selector.",
+        "03B6E6": "Reset the shared drill gate.",
+        "03B6E9": "Forget the previous chosen action.",
+        "03B6F0": "Stage eight keeps the selector zero.",
+        "03B6F2": "Every other stage stores eight, including the rematch."
+      }
+    },
+    {
+      "at": "03B6F4",
+      "count": 19,
+      "m": 8,
+      "x": 8,
+      "role": "Set the whole-pixel position and enter the first motion update.",
+      "notes": {
+        "03B6F4": "Use word A and clear carry before adding.",
+        "03B6FC": "Set integer X to the current camera left plus 184.",
+        "03B701": "Copy the current camera top to the minimum Y request.",
+        "03B704": "Set the maximum Y request to the same word.",
+        "03B70B": "Set integer Y to the camera top plus 240. Neither fractional byte is written.",
+        "03B70D": "Clear horizontal speed.",
+        "03B70F": "Clear upward speed.",
+        "03B712": "Publish the direct-page address of this boss slot.",
+        "03B718": "Install the local word $A664. Its downstream meaning is outside this review.",
+        "03B71D": "Select the normal descriptor pair at DB:$D390.",
+        "03B71F": "Restore byte A and fall straight into the intro dispatch."
+      }
+    },
+    {
+      "at": "03B721",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "Dispatch introduction by +$03.",
+      "notes": {
+        "03B723": "Call the selected stage of the introduction.",
+        "03B726": "Refresh presentation after the subroutine returns."
+      }
+    },
+    {
+      "at": "03B733",
+      "count": 11,
+      "m": 8,
+      "x": 8,
+      "role": "Arm a launch with no idle interval.",
+      "notes": {
+        "03B735": "Select ascent.",
+        "03B739": "Initialize selector five.",
+        "03B73F": "No horizontal displacement.",
+        "03B744": "Set upward speed to 2048 subpixels per dispatch.",
+        "03B74A": "Store gravity 64 and enter the first motion call immediately."
+      }
+    },
+    {
+      "at": "03B74C",
+      "count": 12,
+      "m": 8,
+      "x": 8,
+      "role": "Rise through the zero-speed step.",
+      "notes": {
+        "03B74C": "Subtract the low gravity byte before integrating. $00:D98D preserves the caller status.",
+        "03B752": "Test the full signed speed.",
+        "03B756": "Zero remains in ascent. The first negative result occurs on movement call 33.",
+        "03B75A": "Select descent.",
+        "03B75E": "Change selector at the sign transition.",
+        "03B762": "Check surface crossing before advancing.",
+        "03B765": "Advance the current script."
+      }
+    },
+    {
+      "at": "03B769",
+      "count": 23,
+      "m": 8,
+      "x": 8,
+      "role": "Land, request a splash and begin the fill delay.",
+      "notes": {
+        "03B769": "Integrate with gravity first.",
+        "03B76D": "Combine the terrain result with the camera-relative lower limit.",
+        "03B774": "Continue falling while bit 2 is clear.",
+        "03B77C": "Request child subtype zero.",
+        "03B781": "Clear the X and Y offsets as words.",
+        "03B78B": "Publish the current attributes.",
+        "03B78E": "Attempt one child allocation without branching on failure.",
+        "03B793": "Select fill.",
+        "03B797": "Install selector nine.",
+        "03B79D": "Store a 60-dispatch initial timer.",
+        "03B79F": "Advance on landing or continued descent."
+      }
+    },
+    {
+      "at": "03B7A3",
+      "count": 14,
+      "m": 8,
+      "x": 8,
+      "role": "Fill one health unit on every expiration.",
+      "notes": {
+        "03B7A3": "Decrement the byte timer before checking it.",
+        "03B7A5": "Nonzero counts still advance the script at $B7D9.",
+        "03B7A9": "Subsequent expirations are two calls apart.",
+        "03B7AD": "Ignore bit 7 for the comparison.",
+        "03B7B1": "Check for 32 before incrementing.",
+        "03B7B6": "Write the incremented health with its high bit set.",
+        "03B7BE": "Filling skips the script advance on this branch."
+      }
+    },
+    {
+      "at": "03B7BF",
+      "count": 12,
+      "m": 8,
+      "x": 8,
+      "role": "Start combat two calls after the final point.",
+      "notes": {
+        "03B7C1": "Select main state two. Counting from the first fill dispatch, release happens at call 124 after the 32nd increase on call 122.",
+        "03B7C5": "Start with dive directly. Choice history at +$3E is still zero.",
+        "03B7C7": "Clear the nested phase.",
+        "03B7C9": "Release the player.",
+        "03B7D1": "The control byte gates another system request.",
+        "03B7D9": "Advance the script on this pass."
+      }
+    },
+    {
+      "at": "03B7DD",
+      "count": 13,
+      "m": 8,
+      "x": 8,
+      "role": "Run the selected action before both contact services.",
+      "notes": {
+        "03B7DD": "The player-health gate at $08:E2E5 can set +$30 to suppress weapon checks.",
+        "03B7E7": "Restore attribute bits from +$36.",
+        "03B7EB": "Dispatch by the byte at +$02.",
+        "03B7EE": "Resolve player contact after the action may have changed shape, position or facing.",
+        "03B7F2": "Read the action again after the call.",
+        "03B7F6": "A remaining guard action takes row $10.",
+        "03B7FA": "Other actions use row $0F before the timer override."
+      }
+    },
+    {
+      "at": "03B7FC",
+      "count": 19,
+      "m": 8,
+      "x": 8,
+      "role": "Resolve the weapon row and classify a hit.",
+      "notes": {
+        "03B7FC": "Guard uses row $10.",
+        "03B800": "Zero hit timer retains the action-specific row.",
+        "03B802": "An active timer overrides either row with five.",
+        "03B804": "Publish the receiver selector.",
+        "03B806": "The shared weapon service restores byte widths at $08:D7D0 or $08:DB70.",
+        "03B80A": "No reported hit goes to the ordinary tail.",
+        "03B816": "Zero remaining health takes the lethal path.",
+        "03B81A": "Set the hit timer to 60 for every surviving hit.",
+        "03B81C": "Inspect the weapon ID already selected by the receiver.",
+        "03B821": "ID $0C forces recoil.",
+        "03B825": "Only $15 joins it from the second test."
+      }
+    },
+    {
+      "at": "03B827",
+      "count": 10,
+      "m": 8,
+      "x": 8,
+      "role": "Redirect to recoil or finish a live combat update.",
+      "notes": {
+        "03B829": "Clear facing bit 6.",
+        "03B82E": "Merge the receiver direction.",
+        "03B832": "Select recoil for the following action dispatch.",
+        "03B834": "Reset its phase.",
+        "03B836": "A surviving hit's new timer drops from 60 to 59 on this same call.",
+        "03B839": "Refresh presentation after the hit pass."
+      }
+    },
+    {
+      "at": "03B83E",
+      "count": 24,
+      "m": 8,
+      "x": 8,
+      "role": "Enter defeat and release capture state.",
+      "notes": {
+        "03B840": "Use the incoming direction for the defeat pose.",
+        "03B849": "Select main state four.",
+        "03B84B": "Clear action and phase for the common sequence.",
+        "03B853": "Clear the alternating attribute bit in the saved mask.",
+        "03B855": "Restore the normal assembly if the drill was active.",
+        "03B85A": "Set both defeat-related global flags.",
+        "03B860": "Clear the encounter word's low byte at $1EAA.",
+        "03B863": "Clear the completion flag.",
+        "03B865": "Call the release helper if the player still has health.",
+        "03B868": "Request the shared hold.",
+        "03B86C": "Clear the capture override.",
+        "03B871": "Select the defeat pose.",
+        "03B875": "Refresh presentation and return without the hit-flash tail."
+      }
+    },
+    {
+      "at": "03B88A",
+      "count": 8,
+      "m": 8,
+      "x": 8,
+      "role": "Try a forced guard before drawing.",
+      "notes": {
+        "03B88C": "Restore contact damage three.",
+        "03B891": "A zero player shot counter selects the random path.",
+        "03B896": "A nonzero movement byte also selects the random path.",
+        "03B89A": "Offer guard directly, still subject to the last-choice check."
+      }
+    },
+    {
+      "at": "03B89C",
+      "count": 26,
+      "m": 8,
+      "x": 8,
+      "role": "Select a probability row and reject the previous action.",
+      "notes": {
+        "03B89C": "Reset the table byte offset for each attempt.",
+        "03B8A1": "Nonzero slot +$37 selects the second half unconditionally.",
+        "03B8A5": "Strip the health flag before comparing with 16.",
+        "03B8A9": "Health 16 through 127 uses the first half in stage eight.",
+        "03B8AB": "The long store targets $00:0037, not direct-page +$37. It writes the selector or the low health value.",
+        "03B8B1": "Set table offset 16.",
+        "03B8B4": "Consume a fresh random byte, including after rejection.",
+        "03B8BF": "Use a byte from DB:$D3CC indexed by the low nibble plus zero or 16.",
+        "03B8C2": "Temporarily write the candidate action.",
+        "03B8C8": "A repeat restarts at $B89C, bypassing the forced guard test.",
+        "03B8CA": "Remember only the accepted choice.",
+        "03B8D1": "Reset the descriptor to the normal pair."
+      }
+    },
+    {
+      "at": "03B8D6",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Dispatch recoil by phase.",
+      "notes": {
+        "03B8D8": "Use three adjacent words with even byte offsets."
+      }
+    },
+    {
+      "at": "03B8E1",
+      "count": 29,
+      "m": 8,
+      "x": 8,
+      "role": "Break the capture and launch away from the player.",
+      "notes": {
+        "03B8E3": "Set damage to three.",
+        "03B8E9": "Drop the guard alternation bit.",
+        "03B8ED": "Select the motion phase.",
+        "03B8EF": "Restore the normal assembly.",
+        "03B8F2": "Clear the player capture byte.",
+        "03B8F5": "Release a living player.",
+        "03B8F8": "Clear the arena override.",
+        "03B900": "Clear facing bit 6 in a word spanning +$11 and +$12.",
+        "03B907": "For ordinary room coordinates, X at or beyond the player stays left-facing.",
+        "03B90C": "Otherwise face right.",
+        "03B913": "Word BIT at +$10 reads V from bit 6 of +$11.",
+        "03B918": "Move horizontally by one pixel away from the player.",
+        "03B91D": "Store upward speed 545 before this pass's gravity step.",
+        "03B923": "Select script ten and fall into the first recoil motion."
+      }
+    },
+    {
+      "at": "03B927",
+      "count": 12,
+      "m": 8,
+      "x": 8,
+      "role": "Test floor before side contact in recoil.",
+      "notes": {
+        "03B929": "Gravity is 64, giving a first upward step of 481 subpixels.",
+        "03B92B": "Move before the floor comparison.",
+        "03B92F": "Supplement terrain with the camera-relative test.",
+        "03B936": "No floor contact permits checking the sides.",
+        "03B938": "Clear both vertical speed bytes on landing.",
+        "03B93E": "Select recovery.",
+        "03B940": "Bypass the horizontal stop when landing wins."
+      }
+    },
+    {
+      "at": "03B942",
+      "count": 7,
+      "m": 8,
+      "x": 8,
+      "role": "Stop on a side report if still airborne.",
+      "notes": {
+        "03B944": "Test both side bits.",
+        "03B946": "Without side contact preserve the step.",
+        "03B948": "Clear both horizontal speed bytes.",
+        "03B94C": "Advance once after either branch."
+      }
+    },
+    {
+      "at": "03B950",
+      "count": 7,
+      "m": 8,
+      "x": 8,
+      "role": "Return to a dive after recovery.",
+      "notes": {
+        "03B952": "Wait for the end flag.",
+        "03B956": "Choose dive without updating the previous random choice.",
+        "03B958": "Reset phase.",
+        "03B95A": "Advance even on the transition."
+      }
+    },
+    {
+      "at": "03B95E",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Dispatch the dive.",
+      "notes": {
+        "03B960": "Four phase words control wave initiation, windup, sinking and acknowledgment."
+      }
+    },
+    {
+      "at": "03B96B",
+      "count": 30,
+      "m": 8,
+      "x": 8,
+      "role": "Start the wave and wait for selector four to end.",
+      "notes": {
+        "03B96D": "Set the next phase and continue into its test.",
+        "03B971": "Install selector four.",
+        "03B975": "Increment the shared request byte for the separate arena controller.",
+        "03B978": "Reevaluate facing.",
+        "03B97D": "Bit 7 clear leaves the current program running.",
+        "03B981": "Select the sink.",
+        "03B985": "Clear horizontal speed.",
+        "03B98A": "Upward velocity $FEC0 moves down 320 subpixels per call.",
+        "03B994": "Select child subtype zero.",
+        "03B99C": "Use a facing-relative X offset of minus 16 and clear the Y offset.",
+        "03B9A9": "Attempt one splash.",
+        "03B9AE": "Initialize the sink timer to 224.",
+        "03B9B0": "Advance the script on either path."
+      }
+    },
+    {
+      "at": "03B9B4",
+      "count": 18,
+      "m": 8,
+      "x": 8,
+      "role": "Sink for a fixed number of movement calls.",
+      "notes": {
+        "03B9B6": "Set the byte which suppresses weapon scanning.",
+        "03B9B8": "Integrate with no gravity change.",
+        "03B9BC": "Test the timer only after moving.",
+        "03B9BE": "While nonzero, retain suppression.",
+        "03B9C2": "Request subtype $0C at the current position.",
+        "03B9D4": "Failure does not stop the next transition.",
+        "03B9D7": "Clear suppression before the ordinary post-action hit pass on the final call.",
+        "03B9DB": "Select the shared-wave wait."
+      }
+    },
+    {
+      "at": "03B9DE",
+      "count": 16,
+      "m": 8,
+      "x": 8,
+      "role": "Choose a lure only after wave completion.",
+      "notes": {
+        "03B9E1": "Return until the separate arena service clears $1F53.",
+        "03B9E9": "Calculate camera Y plus 160.",
+        "03B9EF": "Player Y greater than this threshold selects ambush directly. Equality reaches the flag test.",
+        "03B9F4": "Inspect the low two bits of the player word.",
+        "03B9F7": "Both clear bypass the lure.",
+        "03B9FD": "Select action eight and reset its phase.",
+        "03BA01": "Return in byte mode."
+      }
+    },
+    {
+      "at": "03BA03",
+      "count": 5,
+      "m": 16,
+      "x": 8,
+      "role": "Proceed directly to ambush.",
+      "notes": {
+        "03BA03": "Both incoming comparisons used word A. Restore byte mode.",
+        "03BA07": "Select action six.",
+        "03BA09": "Clear the phase.",
+        "03BA0B": "The earlier wait path also returns here in byte mode."
+      }
+    },
+    {
+      "at": "03BA0C",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Dispatch the ambush and escape phases.",
+      "notes": {
+        "03BA0E": "Seven nested words are addressed by the phase byte."
+      }
+    },
+    {
+      "at": "03BA1F",
+      "count": 31,
+      "m": 8,
+      "x": 8,
+      "role": "Launch under the player and enter the rising movement immediately.",
+      "notes": {
+        "03BA21": "Select ascent.",
+        "03BA29": "Disable ordinary contact damage.",
+        "03BA30": "Copy the player's whole X.",
+        "03BA36": "Place the boss 256 pixels below the current camera top.",
+        "03BA3B": "Clear horizontal speed.",
+        "03BA40": "Set upward speed 2048.",
+        "03BA45": "Use the jump descriptor.",
+        "03BA49": "Clear the capture flag.",
+        "03BA4B": "Apply the first gravity step on this same call.",
+        "03BA55": "Nonnegative speed permits a mouth test.",
+        "03BA59": "Negative speed selects descent.",
+        "03BA5D": "A current captive bypasses the selector change.",
+        "03BA61": "Change selector on an uncaptured turn.",
+        "03BA65": "Skip the mouth test on this turn."
+      }
+    },
+    {
+      "at": "03BA67",
+      "count": 31,
+      "m": 8,
+      "x": 8,
+      "role": "Test the temporary mouth rectangle during ascent.",
+      "notes": {
+        "03BA69": "An existing captive goes to the pinning check.",
+        "03BA6E": "Skip capture when $0A62 is nonzero.",
+        "03BA75": "Require nonzero low-seven-bit player health.",
+        "03BA77": "Widen X for both descriptor and player addresses.",
+        "03BA7C": "Temporarily install DB:$D39A.",
+        "03BA81": "Check overlap against player slot $09D8.",
+        "03BA88": "Restore DB:$D3A4 before consuming carry.",
+        "03BA8C": "No overlap skips acquisition.",
+        "03BA90": "Latch a captive.",
+        "03BA98": "Increment the player hold byte.",
+        "03BA9B": "Request the held animation and movement state.",
+        "03BAA1": "Install selector six.",
+        "03BAA5": "Enable the arena capture override.",
+        "03BAAC": "Pin the player at the current integer position.",
+        "03BAAF": "Check the surface before advancing the script."
+      }
+    },
+    {
+      "at": "03BAB6",
+      "count": 24,
+      "m": 8,
+      "x": 8,
+      "role": "Test landing before checking the falling mouth.",
+      "notes": {
+        "03BAB6": "Take the gravity step.",
+        "03BABA": "Combine terrain and camera-relative floor tests.",
+        "03BAC1": "Only airborne updates check the mouth.",
+        "03BADB": "Request a splash on landing.",
+        "03BAE0": "A missed grab returns to decision.",
+        "03BAE7": "With a captive set upward speed to -256, or one pixel down per motion pass.",
+        "03BAED": "Select pull-down.",
+        "03BAEF": "Bypass further grab tests and keep the player pinned."
+      }
+    },
+    {
+      "at": "03BAF1",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Leave an unsuccessful ambush.",
+      "notes": {
+        "03BAF1": "Action zero selects the decision routine.",
+        "03BAF3": "Clear its nested phase.",
+        "03BAF5": "Skip pinning and advance the script."
+      }
+    },
+    {
+      "at": "03BAF7",
+      "count": 30,
+      "m": 8,
+      "x": 8,
+      "role": "Check the mouth while descending and pin an accepted player.",
+      "notes": {
+        "03BAF9": "Skip a new test if already holding the player.",
+        "03BAFE": "Skip a blocked player.",
+        "03BB05": "Require a live player.",
+        "03BB0C": "Replace the descriptor for this test only.",
+        "03BB11": "Compare against the same player slot using word X.",
+        "03BB18": "Restore the jump descriptor before the carry branch.",
+        "03BB1C": "Carry clear leaves the capture flag unset.",
+        "03BB20": "Latch the new capture.",
+        "03BB28": "Increment the hold byte.",
+        "03BB2B": "Request held state.",
+        "03BB35": "Signal the arena override.",
+        "03BB3C": "Pin an existing or new captive.",
+        "03BB3F": "Advance once regardless of capture."
+      }
+    },
+    {
+      "at": "03BB43",
+      "count": 16,
+      "m": 8,
+      "x": 8,
+      "role": "Pull the captive below the camera.",
+      "notes": {
+        "03BB43": "Move using the fixed downward step.",
+        "03BB4D": "Compare camera Y plus 224 against the new integer Y.",
+        "03BB54": "Do not start biting at equality.",
+        "03BB58": "Select the bite loop once below that boundary.",
+        "03BB5A": "Clear the low byte of the struggle counter.",
+        "03BB5E": "Set the first damage delay to 80.",
+        "03BB60": "Pin the player before the script step."
+      }
+    },
+    {
+      "at": "03BB67",
+      "count": 17,
+      "m": 8,
+      "x": 8,
+      "role": "Apply periodic damage and renew the hold.",
+      "notes": {
+        "03BB69": "Maintain the player hold byte at one.",
+        "03BB6E": "A nonzero timer skips the damage request.",
+        "03BB72": "Reload 64 for later damage intervals.",
+        "03BB76": "Store a damage request of one.",
+        "03BB79": "Invoke the shared player damage path.",
+        "03BB82": "A defeated player skips the struggle test.",
+        "03BB88": "Only timer value 38 renews the hold here.",
+        "03BB8A": "Increment the hold byte.",
+        "03BB8D": "Reissue the held state."
+      }
+    },
+    {
+      "at": "03BB91",
+      "count": 21,
+      "m": 8,
+      "x": 8,
+      "role": "Count eligible recorded input edges and turn a struggling player.",
+      "notes": {
+        "03BB93": "Read the saved input word in 16-bit mode.",
+        "03BB96": "Horizontal presses are tested separately.",
+        "03BB9E": "Toggle bit 6 of the player attribute word on a horizontal press.",
+        "03BBA7": "Use the broader $CFF0 mask for struggle progress.",
+        "03BBAA": "No matching bit leaves the count alone.",
+        "03BBAC": "This is a word increment spanning +$39 and +$3A. Multiple matching bits still produce just one increment.",
+        "03BBAE": "Return to byte mode before reading the low count.",
+        "03BBB4": "Under the normal count sequence, values below 36 continue the bite loop.",
+        "03BBB8": "Select escape.",
+        "03BBBA": "Refresh the hold one last time.",
+        "03BBBE": "Pin the captive even on the threshold update."
+      }
+    },
+    {
+      "at": "03BBC5",
+      "count": 16,
+      "m": 8,
+      "x": 8,
+      "role": "Lift and release at the camera-relative boundary.",
+      "notes": {
+        "03BBC7": "Move player integer Y up one pixel before testing.",
+        "03BBCD": "Use camera Y plus 184.",
+        "03BBD6": "Continue lifting while the new player Y remains greater.",
+        "03BBDA": "Select retry.",
+        "03BBDC": "Clear the capture flag.",
+        "03BBDE": "Clear the player hold byte.",
+        "03BBE1": "Request release for a living player.",
+        "03BBE4": "Clear the arena override.",
+        "03BBE9": "Seed 96 then fall into the first decrement."
+      }
+    },
+    {
+      "at": "03BBEB",
+      "count": 29,
+      "m": 8,
+      "x": 8,
+      "role": "Retry from a horizontally displaced launch point.",
+      "notes": {
+        "03BBEB": "The release pass consumes one count, leaving 95.",
+        "03BBED": "Wait for zero.",
+        "03BBF1": "Return to the rise phase.",
+        "03BBF9": "Disable ordinary contact damage.",
+        "03BC01": "Try player X plus 96.",
+        "03BC0A": "Subtract 32 more from the camera-relative candidate.",
+        "03BC11": "Keep the candidate when the unsigned result is below 192, corresponding to a relative X in [32,224).",
+        "03BC16": "Otherwise move it 192 pixels left.",
+        "03BC1B": "Clear horizontal velocity.",
+        "03BC20": "Reload upward speed 2048. This retry does not reset integer Y.",
+        "03BC25": "Restore the jump descriptor."
+      }
+    },
+    {
+      "at": "03BC2A",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Dispatch the optional lure.",
+      "notes": {
+        "03BC2C": "Two phase words select the child request or the delay."
+      }
+    },
+    {
+      "at": "03BC33",
+      "count": 12,
+      "m": 8,
+      "x": 8,
+      "role": "Request a lure without waiting for a free slot.",
+      "notes": {
+        "03BC35": "Select the wait phase.",
+        "03BC39": "Select child subtype two.",
+        "03BC3E": "Clear both word offsets.",
+        "03BC46": "Attempt a child. This caller does not refresh scratch $0006 before the helper reads it.",
+        "03BC4B": "Load a 112-call delay regardless of allocation."
+      }
+    },
+    {
+      "at": "03BC4E",
+      "count": 6,
+      "m": 8,
+      "x": 8,
+      "role": "Return to the ambush after the lure.",
+      "notes": {
+        "03BC50": "Wait while the counter remains nonzero.",
+        "03BC54": "Switch to action six.",
+        "03BC56": "Reset its phase."
+      }
+    },
+    {
+      "at": "03BC59",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Dispatch the wheel volley.",
+      "notes": {
+        "03BC5B": "The three words distinguish setup, marker processing and recovery."
+      }
+    },
+    {
+      "at": "03BC64",
+      "count": 11,
+      "m": 8,
+      "x": 8,
+      "role": "Select a two- or four-wheel sequence.",
+      "notes": {
+        "03BC66": "Move to the throw phase.",
+        "03BC6A": "Install selector zero.",
+        "03BC6E": "Use exactly one random draw.",
+        "03BC77": "Adding two to the low two bits and clearing bit zero yields two or four.",
+        "03BC79": "Store the number of throws.",
+        "03BC7B": "Clear the ordinal and continue into the marker test."
+      }
+    },
+    {
+      "at": "03BC7D",
+      "count": 32,
+      "m": 8,
+      "x": 8,
+      "role": "Alternate the two wheel requests.",
+      "notes": {
+        "03BC7D": "Reevaluate facing before each marker test.",
+        "03BC82": "Only marker bit 6 permits a throw.",
+        "03BC8A": "Construct child subtype four or six from the low ordinal bit.",
+        "03BC91": "Default X offset is zero.",
+        "03BC99": "Even throws keep that default.",
+        "03BC9E": "Odd throws use a facing-relative offset of minus 16.",
+        "03BCA1": "The immediate $FFFA is loaded but never stored as Y.",
+        "03BCA4": "Both wheel requests explicitly clear the Y offset word.",
+        "03BCAB": "Publish current flags for the child.",
+        "03BCAE": "Attempt the allocation.",
+        "03BCB1": "Advance the ordinal even if the pool was full.",
+        "03BCB7": "Continue while the target count is unmet.",
+        "03BCBB": "After the last throw, load a 60-call delay.",
+        "03BCBF": "Select recovery.",
+        "03BCC1": "Advance the current script."
+      }
+    },
+    {
+      "at": "03BCC5",
+      "count": 6,
+      "m": 8,
+      "x": 8,
+      "role": "Recover from the last throw.",
+      "notes": {
+        "03BCC7": "Keep waiting until the timer reaches zero.",
+        "03BCC9": "Return to decision.",
+        "03BCCD": "Advance before returning."
+      }
+    },
+    {
+      "at": "03BCD1",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Dispatch the drill sequence.",
+      "notes": {
+        "03BCD3": "Nine words span preparation through recovery."
+      }
+    },
+    {
+      "at": "03BCE8",
+      "count": 32,
+      "m": 8,
+      "x": 8,
+      "role": "Arm the drill only when the shared latch permits it.",
+      "notes": {
+        "03BCEA": "Request selector eight before checking $1F55.",
+        "03BCF1": "Nonzero jumps to the return without changing phase.",
+        "03BCF5": "Select rise.",
+        "03BCF9": "Clear horizontal velocity.",
+        "03BCFE": "Load upward speed 1600.",
+        "03BD03": "Use the jump descriptor.",
+        "03BD07": "Reevaluate facing.",
+        "03BD11": "Word BIT reads facing through bit 6 of +$11.",
+        "03BD13": "A rightward probe uses plus 56 instead of minus 56.",
+        "03BD1E": "Subtract a further 16 pixels from the projected camera-relative X.",
+        "03BD24": "Keep facing if the unsigned result is below 224.",
+        "03BD28": "Otherwise reverse bit 6.",
+        "03BD2D": "The blocked path arrives with byte A, the probe path with word A. Normalize before returning."
+      }
+    },
+    {
+      "at": "03BD30",
+      "count": 11,
+      "m": 8,
+      "x": 8,
+      "role": "Stop upward motion on the first negative step.",
+      "notes": {
+        "03BD30": "Apply gravity.",
+        "03BD38": "A zero result remains in ascent.",
+        "03BD3A": "Clear vertical speed once negative.",
+        "03BD40": "Select alignment.",
+        "03BD42": "Both branches restore byte A before advancing."
+      }
+    },
+    {
+      "at": "03BD48",
+      "count": 19,
+      "m": 8,
+      "x": 8,
+      "role": "Align the drill with the player or the lower threshold.",
+      "notes": {
+        "03BD48": "Integrate before checking the thresholds.",
+        "03BD57": "Stop if boss Y minus 184 reaches the camera top.",
+        "03BD5E": "Otherwise remain in this phase only while above the player.",
+        "03BD60": "Clear vertical speed.",
+        "03BD65": "Select the drill descriptor.",
+        "03BD6B": "Advance to the windup phase.",
+        "03BD6D": "Normalize the two accumulator widths on entry to the script step."
+      }
+    },
+    {
+      "at": "03BD73",
+      "count": 27,
+      "m": 8,
+      "x": 8,
+      "role": "Wait for the marker and the shared transfer latch.",
+      "notes": {
+        "03BD75": "Before the end marker, advance normally.",
+        "03BD7A": "An occupied latch at the marker returns without advancing.",
+        "03BD7E": "Select horizontal charge.",
+        "03BD87": "Facing selects signed speed -896 or +896.",
+        "03BD8C": "Store the speed in subpixels.",
+        "03BD94": "Switch to the alternate attribute source.",
+        "03BD98": "Retain the two orientation bits.",
+        "03BDA2": "Switch resource selector.",
+        "03BDA6": "Set alternate assembly offset $62.",
+        "03BDAA": "Install its selector zero.",
+        "03BDAE": "Invoke the shared transfer service."
+      }
+    },
+    {
+      "at": "03BDB3",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Advance the unfinished windup.",
+      "notes": {
+        "03BDB3": "Only the pre-marker branch advances here."
+      }
+    },
+    {
+      "at": "03BDB7",
+      "count": 21,
+      "m": 8,
+      "x": 8,
+      "role": "Probe terrain after moving the drill.",
+      "notes": {
+        "03BDB7": "Integrate the horizontal step.",
+        "03BDC0": "Skip the periodic request unless the frame low nibble is zero.",
+        "03BDC8": "Start with signed offset -37.",
+        "03BDCC": "Facing right changes the offset to +37.",
+        "03BDD0": "Store the horizontal probe displacement.",
+        "03BDD2": "No vertical probe displacement.",
+        "03BDD4": "Read the terrain code for the displaced position.",
+        "03BDDA": "Zero permits continued charging.",
+        "03BDDC": "Stop horizontal motion on any nonzero result.",
+        "03BDE2": "All blocking codes except $3E request grinding.",
+        "03BDE6": "Code $3E goes directly to phase $0C."
+      }
+    },
+    {
+      "at": "03BDE8",
+      "count": 9,
+      "m": 8,
+      "x": 8,
+      "role": "Select grinding or continue movement.",
+      "notes": {
+        "03BDEA": "Set a 60-call countdown for a normal obstruction.",
+        "03BDEE": "Write grind or drop phase.",
+        "03BDF3": "An occupied transfer latch suppresses script advancement.",
+        "03BDF8": "Still invoke the transfer helper."
+      }
+    },
+    {
+      "at": "03BDFD",
+      "count": 16,
+      "m": 8,
+      "x": 8,
+      "role": "Grind, edit the wall and feed the transfer service.",
+      "notes": {
+        "03BDFD": "Decrement the timer first.",
+        "03BDFF": "Do not patch the wall until expiration.",
+        "03BE03": "Select drop.",
+        "03BE05": "Replace one foreground map word at the end of grinding.",
+        "03BE0D": "Every fourth global tick requests debris, including the expiration call if aligned.",
+        "03BE15": "Attempt a debris slot.",
+        "03BE1B": "The transfer latch gates only the advance here.",
+        "03BE20": "Request transfer."
+      }
+    },
+    {
+      "at": "03BE25",
+      "count": 16,
+      "m": 8,
+      "x": 8,
+      "role": "Restore the body and fall in the same update.",
+      "notes": {
+        "03BE27": "Set fall phase.",
+        "03BE29": "Restore the normal assembly.",
+        "03BE2E": "Select program 16.",
+        "03BE32": "Fall through into gravity and motion.",
+        "03BE36": "Test terrain and the arena floor.",
+        "03BE3D": "Continue falling without a landing report.",
+        "03BE41": "Enter recovery.",
+        "03BE45": "Install selector 17.",
+        "03BE49": "Advance in either case."
+      }
+    },
+    {
+      "at": "03BE4D",
+      "count": 6,
+      "m": 8,
+      "x": 8,
+      "role": "Finish drill recovery.",
+      "notes": {
+        "03BE4F": "Wait for bit 7.",
+        "03BE51": "Clear action and phase on completion.",
+        "03BE55": "Advance the script."
+      }
+    },
+    {
+      "at": "03BE59",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Dispatch guard and retaliation.",
+      "notes": {
+        "03BE5B": "Seven words cover opening, windup, interception, swallowing, digestion, counter and closure."
+      }
+    },
+    {
+      "at": "03BE6C",
+      "count": 14,
+      "m": 8,
+      "x": 8,
+      "role": "Open guard and arm its interception timer.",
+      "notes": {
+        "03BE6E": "Advance to windup.",
+        "03BE72": "Install selector one.",
+        "03BE76": "Update facing.",
+        "03BE7B": "Wait for the end marker.",
+        "03BE7F": "Select interception.",
+        "03BE83": "Load timer 60.",
+        "03BE85": "Run the attribute toggle.",
+        "03BE88": "Advance the script."
+      }
+    },
+    {
+      "at": "03BE8C",
+      "count": 9,
+      "m": 8,
+      "x": 8,
+      "role": "Scan through timer zero and close only after underflow.",
+      "notes": {
+        "03BE8C": "Decrement before testing the sign.",
+        "03BE8E": "Counts 59 through zero give 60 eligible scans.",
+        "03BE92": "Underflow selects closure.",
+        "03BE96": "Install selector two.",
+        "03BE9C": "Store four in the shared timer.",
+        "03BE9E": "Join the normal guard presentation tail."
+      }
+    },
+    {
+      "at": "03BEA1",
+      "count": 23,
+      "m": 8,
+      "x": 8,
+      "role": "Check up to nine incoming weapon slots in ascending order.",
+      "notes": {
+        "03BEA1": "Update facing before the scan.",
+        "03BEA6": "Use receiver row five for the interception pass.",
+        "03BEAD": "Install the mouth interception descriptor.",
+        "03BEB1": "Begin at player weapon slot $10D8.",
+        "03BEB4": "First entry has byte A. The loop back edge carries word A. Each probe uses byte A and word X.",
+        "03BEB9": "Ignore empty slots.",
+        "03BEBE": "Ignore a slot with nonzero +$30.",
+        "03BEC0": "Test overlap with the current indexed slot.",
+        "03BEC4": "First positive carry reaches the acquisition path.",
+        "03BEC9": "Step by 64 bytes.",
+        "03BECD": "Exclusive end $1318. Last slot starts at $12D8.",
+        "03BED0": "Continue below the limit.",
+        "03BED2": "Restore byte widths after exhaustion.",
+        "03BED4": "Skip acquisition."
+      }
+    },
+    {
+      "at": "03BED6",
+      "count": 11,
+      "m": 8,
+      "x": 16,
+      "role": "Resolve the selected contact and remember the receiver result.",
+      "notes": {
+        "03BED6": "The hit branch arrives with byte A and word X.",
+        "03BED8": "Invoke the shared weapon receiver. It performs its own scan.",
+        "03BEDC": "Use the shared resolved weapon byte. No return flag is checked here.",
+        "03BEDF": "Store it in the arena-level capture byte.",
+        "03BEE4": "Begin swallowing.",
+        "03BEE8": "Install selector two.",
+        "03BEEC": "Run the same attribute step on a miss or timeout.",
+        "03BEEF": "Advance the new program immediately."
+      }
+    },
+    {
+      "at": "03BEF3",
+      "count": 15,
+      "m": 8,
+      "x": 8,
+      "role": "Switch to the swallow descriptor and wait for digestion.",
+      "notes": {
+        "03BEF8": "Use DB:$D3C2.",
+        "03BEFE": "Set receiver row $10.",
+        "03BF02": "Continue swallowing before the marker.",
+        "03BF06": "Select digestion.",
+        "03BF0A": "Install selector three.",
+        "03BF11": "Advance on the transition itself."
+      }
+    },
+    {
+      "at": "03BF15",
+      "count": 13,
+      "m": 8,
+      "x": 8,
+      "role": "Look up retaliation eligibility at the digestion marker.",
+      "notes": {
+        "03BF17": "Wait until the end flag is set.",
+        "03BF19": "Use the saved weapon byte directly, with no local bounds test.",
+        "03BF1C": "Load one byte at DB:$D444 plus X.",
+        "03BF1F": "Zero returns to ordinary decisions.",
+        "03BF23": "Select retaliation.",
+        "03BF27": "Install selector one.",
+        "03BF2D": "Set the first interval to one.",
+        "03BF2F": "Reset the ordinal.",
+        "03BF31": "Use the common advancement tail."
+      }
+    },
+    {
+      "at": "03BF33",
+      "count": 6,
+      "m": 8,
+      "x": 8,
+      "role": "Reject a non-retaliating weapon.",
+      "notes": {
+        "03BF37": "Clear the alternating attribute bit.",
+        "03BF39": "Return to decision and reset phase.",
+        "03BF3D": "Skip the toggle but still advance."
+      }
+    },
+    {
+      "at": "03BF3F",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Advance digestion or the new counter selector.",
+      "notes": {
+        "03BF3F": "Toggle on the eligible global ticks.",
+        "03BF42": "Advance one script step."
+      }
+    },
+    {
+      "at": "03BF46",
+      "count": 16,
+      "m": 8,
+      "x": 8,
+      "role": "Count marker-qualified intervals before firing.",
+      "notes": {
+        "03BF48": "Only end-marker calls update the timer.",
+        "03BF4A": "Reevaluate facing first.",
+        "03BF4F": "Nonzero counts take the common tail.",
+        "03BF53": "Reset the interval to 40.",
+        "03BF55": "Increment the ordinal before comparing.",
+        "03BF5B": "Ordinals one through four each request a shot.",
+        "03BF5F": "The fifth selects close instead.",
+        "03BF63": "Install the close selector.",
+        "03BF67": "Skip the child request."
+      }
+    },
+    {
+      "at": "03BF69",
+      "count": 17,
+      "m": 8,
+      "x": 8,
+      "role": "Request one counter projectile.",
+      "notes": {
+        "03BF69": "Clear carry and widen A. The random helper preserves status.",
+        "03BF6F": "Select zero or two.",
+        "03BF72": "Obtain subtype eight or ten.",
+        "03BF7B": "Use a facing-relative X offset of -32.",
+        "03BF7E": "Clear Y displacement.",
+        "03BF85": "Pass the current attributes.",
+        "03BF88": "Failure still consumes the interval.",
+        "03BF91": "Toggle the saved attributes.",
+        "03BF94": "Advance the script."
+      }
+    },
+    {
+      "at": "03BF98",
+      "count": 8,
+      "m": 8,
+      "x": 8,
+      "role": "End guard on the close marker.",
+      "notes": {
+        "03BF9A": "Without a marker retain guard.",
+        "03BFA0": "Clear the alternating bit.",
+        "03BFA2": "Return to the decision state.",
+        "03BFA6": "Skip this pass's toggle."
+      }
+    },
+    {
+      "at": "03BFA8",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Finish the guard update.",
+      "notes": {
+        "03BFA8": "Toggle while closing.",
+        "03BFAB": "Advance even if the action changed."
+      }
+    },
+    {
+      "at": "03BFAF",
+      "count": 9,
+      "m": 8,
+      "x": 8,
+      "role": "Poll the shared defeat sequence.",
+      "notes": {
+        "03BFB5": "Restore saved attributes.",
+        "03BFB9": "The sign bit of +$33 selects completion.",
+        "03BFBB": "Advance the current script while waiting.",
+        "03BFBE": "Invoke the bank $2A sequence with action +$02 selecting its internal phase."
+      }
+    },
+    {
+      "at": "03BFC3",
+      "count": 8,
+      "m": 8,
+      "x": 8,
+      "role": "Finish a normal stage or an already-cleared visit.",
+      "notes": {
+        "03BFC3": "Check the stage index directly.",
+        "03BFC7": "A rematch takes the other route.",
+        "03BFC9": "Release the normal defeat flag.",
+        "03BFCE": "Mark this stage complete.",
+        "03BFD1": "Increment the transition byte.",
+        "03BFD4": "Both exits clear this slot without rearming the placement."
+      }
+    },
+    {
+      "at": "03BFD9",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "Finish the stage twelve rematch.",
+      "notes": {
+        "03BFD9": "$08:E2F1 writes checkpoint one and sets $1F36 to $80.",
+        "03BFDF": "Set bit 7 of $1FD9 while retaining the lower bits.",
+        "03BFE2": "Join slot teardown after the normal clear writes."
+      }
+    },
+    {
+      "at": "03BFE4",
+      "count": 19,
+      "m": 8,
+      "x": 8,
+      "role": "Apply the hit flash and count it down.",
+      "notes": {
+        "03BFE6": "Zero bypasses the entire helper.",
+        "03BFEE": "Restore the saved attribute bits.",
+        "03BFF5": "The second shift tests bit 1 of $09CC via carry.",
+        "03BFF9": "When set, temporarily clear bits 1 through 3.",
+        "03BFFB": "Count down even if the hit occurred this pass.",
+        "03BFFD": "On expiration restore the saved bits immediately.",
+        "03C005": "Publish the final restored attribute byte."
+      }
+    },
+    {
+      "at": "03C008",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Request one hostile child slot.",
+      "notes": {
+        "03C008": "Save the caller status, including index width and carry.",
+        "03C00B": "$00:DB1C searches eight $40-byte slots from $1318 up to but excluding $1518. Both exits leave byte A and word X."
+      }
+    },
+    {
+      "at": "03C00F",
+      "count": 21,
+      "m": 8,
+      "x": 16,
+      "role": "Initialize an allocated child using the caller's scratch values.",
+      "notes": {
+        "03C00F": "Z clear means no free slot. Skip every child write.",
+        "03C011": "Activate the selected slot.",
+        "03C016": "All roles use projectile ID $1F.",
+        "03C01C": "Copy the subtype from absolute $0000.",
+        "03C022": "Pass scratch $0006 as the child's flags.",
+        "03C027": "Read the signed relative X word.",
+        "03C02C": "The body's facing selects the sign through bit 6 of +$11.",
+        "03C02E": "Negate the relative word for a right-facing body.",
+        "03C035": "Store the resulting integer X.",
+        "03C03E": "Store integer Y plus the offset at $0004. No fraction or parent link is copied in this helper."
+      }
+    },
+    {
+      "at": "03C041",
+      "count": 1,
+      "m": 16,
+      "x": 16,
+      "role": "Restore the requester's status on both outcomes.",
+      "notes": {
+        "03C041": "Success arrives with word registers. Failure arrives with byte A and word X. PLP restores the caller's flags, including the previous Z bit."
+      }
+    },
+    {
+      "at": "03C042",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Return to the action that consumed the request.",
+      "notes": {
+        "03C042": "The reviewed body callers use byte widths. RTS itself is independent of the restored flags."
+      }
+    },
+    {
+      "at": "03C043",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Attempt one debris allocation.",
+      "notes": {
+        "03C043": "Save caller flags.",
+        "03C046": "$00:DA97 checks forty $20-byte effect slots in [$1818,$1D18). It returns byte A and word X."
+      }
+    },
+    {
+      "at": "03C04A",
+      "count": 38,
+      "m": 8,
+      "x": 16,
+      "role": "Draw two debris velocities only after successful allocation.",
+      "notes": {
+        "03C04A": "Failure consumes neither random value.",
+        "03C04C": "Activate the selected small slot.",
+        "03C051": "Set the effect ID to $37.",
+        "03C056": "Select subtype $10.",
+        "03C05F": "Store the body attribute byte plus five modulo 256.",
+        "03C062": "Clear one byte at child +$0C.",
+        "03C067": "Call the status-preserving random service with word A and word indices.",
+        "03C06B": "Horizontal magnitude uses ten accumulator bits.",
+        "03C06E": "The signed spawn offset starts at minus 35.",
+        "03C073": "When facing left, keep the positive horizontal magnitude.",
+        "03C075": "Otherwise negate speed and select plus 35 for the offset.",
+        "03C07C": "Store horizontal velocity.",
+        "03C083": "Place integer X beside the body.",
+        "03C088": "Copy integer Y.",
+        "03C08B": "Request a second accumulator word.",
+        "03C093": "Subtract 1024 from eleven random bits for a range of -1024 through 1023.",
+        "03C096": "Store the upward component.",
+        "03C09B": "Clear the high acceleration byte.",
+        "03C0A0": "Set gravity 64.",
+        "03C0A3": "Both exits restore the caller's original status."
+      }
+    },
+    {
+      "at": "03C0A4",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Return from the debris request.",
+      "notes": {
+        "03C0A4": "The grind caller resumes in byte mode."
+      }
+    },
+    {
+      "at": "03C0A5",
+      "count": 9,
+      "m": 8,
+      "x": 8,
+      "role": "Pin the captive player to the body.",
+      "notes": {
+        "03C0A9": "Copy integer body X to the player.",
+        "03C0AF": "Add -26 pixels.",
+        "03C0B2": "Write integer player Y, retaining both player fraction bytes.",
+        "03C0B5": "Return to byte A."
+      }
+    },
+    {
+      "at": "03C0B8",
+      "count": 11,
+      "m": 8,
+      "x": 8,
+      "role": "Supplement terrain with the arena floor.",
+      "notes": {
+        "03C0B8": "Resolve terrain first. The wrapper saves the status and direct page.",
+        "03C0C2": "The threshold is the current camera top plus 181 pixels.",
+        "03C0C5": "Subtract integer body Y for the comparison.",
+        "03C0C7": "Restore byte A without modifying N.",
+        "03C0C9": "Nonnegative difference, including equality, keeps the terrain flags as returned.",
+        "03C0CD": "A negative difference adds the floor bit while preserving other reports."
+      }
+    },
+    {
+      "at": "03C0D0",
+      "count": 8,
+      "m": 8,
+      "x": 8,
+      "role": "Correct facing only when required.",
+      "notes": {
+        "03C0D0": "Save status before the facing service.",
+        "03C0D3": "The facing predicate returns carry after restoring its own status.",
+        "03C0D7": "Carry set skips the toggle.",
+        "03C0DB": "Flip bit 6.",
+        "03C0DD": "Store the updated flags.",
+        "03C0DF": "Restore caller status."
+      }
+    },
+    {
+      "at": "03C0E0",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Return from the facing helper.",
+      "notes": {
+        "03C0E0": "The reviewed callers use byte registers."
+      }
+    },
+    {
+      "at": "03C0E1",
+      "count": 45,
+      "m": 8,
+      "x": 8,
+      "role": "Patch one wall cell and request a display update.",
+      "notes": {
+        "03C0E1": "Save flags and the boss direct page.",
+        "03C0E5": "Select the first word of the row by default.",
+        "03C0E8": "Probe the map edit at X minus 40, distinct from the 37-pixel collision test.",
+        "03C0ED": "Right-facing uses the second word and positive offset.",
+        "03C0F2": "Set the within-row offset to two.",
+        "03C0FB": "Publish the target world X.",
+        "03C100": "Use the current whole Y.",
+        "03C106": "Switch the direct page to zero for the map helper.",
+        "03C107": "Resolve the map byte offset in X with word registers.",
+        "03C10F": "Keep the old map word in scratch $0006.",
+        "03C116": "Subtract camera top from the sample Y.",
+        "03C119": "Subtract 16 while retaining the preceding borrow. Ordinary in-room Y has no borrow.",
+        "03C11C": "Round down to a 16-pixel row.",
+        "03C122": "After two shifts, add the selected side to the four-byte row offset.",
+        "03C12E": "Test the stage byte.",
+        "03C131": "Stage eight uses the first table.",
+        "03C137": "Other stages add $2C bytes, selecting the second eleven-row table.",
+        "03C13D": "Use the computed word offset directly. No local range clamp appears.",
+        "03C140": "Read the replacement from the inherited bank at $D3EC plus Y.",
+        "03C143": "Commit the world map before any visibility filtering.",
+        "03C147": "Submit the display update for the scratch coordinates. The service restores widths.",
+        "03C14D": "Restore the boss slot as direct page.",
+        "03C14E": "Restore caller status."
+      }
+    },
+    {
+      "at": "03C14F",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Return to the grind phase.",
+      "notes": {
+        "03C14F": "Resume the same pass after the wall edit."
+      }
+    },
+    {
+      "at": "03C150",
+      "count": 7,
+      "m": 8,
+      "x": 8,
+      "role": "Alternate guard attributes using global tick parity.",
+      "notes": {
+        "03C155": "Even ticks leave the saved mask unchanged.",
+        "03C159": "Toggle bit 1 on odd ticks.",
+        "03C15B": "Save for the next attribute merge."
+      }
+    },
+    {
+      "at": "03C15E",
+      "count": 20,
+      "m": 8,
+      "x": 8,
+      "role": "Create splashes only when the sampled side changes.",
+      "notes": {
+        "03C160": "Remember the preceding below-surface byte.",
+        "03C162": "Clear the new state before sampling.",
+        "03C164": "Compute carry from the low-byte comparison.",
+        "03C167": "Carry set includes equality with the surface.",
+        "03C169": "Otherwise the boss is below the sampled surface.",
+        "03C16F": "No change suppresses the splash request.",
+        "03C17A": "Set word A before clearing both displacement words.",
+        "03C186": "Pass the body attributes.",
+        "03C189": "Request a stationary child on either direction of crossing."
+      }
+    },
+    {
+      "at": "03C18D",
+      "count": 18,
+      "m": 8,
+      "x": 8,
+      "role": "Sample the arena ring with byte arithmetic.",
+      "notes": {
+        "03C18D": "Read the low byte of integer X in byte index mode.",
+        "03C18F": "Only the low byte of integer Y is used.",
+        "03C195": "Divide the X byte by two.",
+        "03C197": "Add the current ring start.",
+        "03C19A": "Wrap the sample index to 0 through 127.",
+        "03C19E": "Read the mapped byte at DB:$6B00 plus X.",
+        "03C1A4": "Bias by 192 modulo 256.",
+        "03C1A6": "Cache the low surface byte.",
+        "03C1AA": "Carry is set if the biased sample is at least the boss's low Y byte."
+      }
+    },
+    {
+      "at": "03C1AE",
+      "count": 11,
+      "m": 8,
+      "x": 8,
+      "role": "Restore normal attributes after a drill or interruption.",
+      "notes": {
+        "03C1B2": "Restore the normal resource attribute.",
+        "03C1B6": "Retain orientation bits 6 and 7.",
+        "03C1BC": "Merge the normal attribute source.",
+        "03C1C0": "Restore selector $62.",
+        "03C1C4": "Restore assembly $61."
+      }
+    },
+    {
+      "at": "03C1C7",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Advance the current program.",
+      "notes": {
+        "03C1C7": "$08:C673 saves bank and status. Its return at $08:C6D8 restores both."
+      }
+    },
+    {
+      "at": "03C1CC",
+      "count": 5,
+      "m": 8,
+      "x": 8,
+      "role": "Release a living player.",
+      "notes": {
+        "03C1CF": "Ignore the health flag bit.",
+        "03C1D1": "Zero health bypasses the release service.",
+        "03C1D3": "Invoke the shared player release path."
+      }
+    },
+    {
+      "at": "80D221",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "Resolve the type 3 enemy slot.",
+      "notes": {
+        "80D221": "The ordinary and restricted paths use a byte ID at +$0A and byte indices.",
+        "80D223": "ID $3C becomes byte offset $78.",
+        "80D225": "Program-bank word at $FB8E plus $78 selects the bridge."
+      }
+    },
+    {
+      "at": "80FD86",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Enter the body across banks.",
+      "notes": {
+        "80FD86": "Call the bank $03 body for ID $3C.",
+        "80FD8A": "The bridge returns to the enclosing enemy loop. RTS is independent of return widths."
+      }
+    }
+  ],
+  "pointers": [
+    {
+      "at": "03B666",
+      "width": 2,
+      "bank": "03",
+      "target": "03B668",
+      "use": "03B662",
+      "meaning": "Role offset $00 selects the placed body."
+    },
+    {
+      "at": "03B66D",
+      "width": 2,
+      "bank": "03",
+      "target": "03B673",
+      "use": "03B66A",
+      "meaning": "Main state offset $00 selects admission."
+    },
+    {
+      "at": "03B66F",
+      "width": 2,
+      "bank": "03",
+      "target": "03B7DD",
+      "use": "03B66A",
+      "meaning": "Main state offset $02 selects combat."
+    },
+    {
+      "at": "03B671",
+      "width": 2,
+      "bank": "03",
+      "target": "03BFAF",
+      "use": "03B66A",
+      "meaning": "Main state offset $04 selects defeat."
+    },
+    {
+      "at": "03B678",
+      "width": 2,
+      "bank": "03",
+      "target": "03B67E",
+      "use": "03B675",
+      "meaning": "Admission offset $00 selects the room gate."
+    },
+    {
+      "at": "03B67A",
+      "width": 2,
+      "bank": "03",
+      "target": "03B6BB",
+      "use": "03B675",
+      "meaning": "Admission offset $02 selects the task wait."
+    },
+    {
+      "at": "03B67C",
+      "width": 2,
+      "bank": "03",
+      "target": "03B721",
+      "use": "03B675",
+      "meaning": "Admission offset $04 selects the introduction."
+    },
+    {
+      "at": "03B67F",
+      "width": 3,
+      "bank": "08",
+      "target": "08E2DF",
+      "use": "03B67E",
+      "meaning": "Stage comparison returns Z set for index twelve."
+    },
+    {
+      "at": "03B6B7",
+      "width": 3,
+      "bank": "00",
+      "target": "00AD18",
+      "use": "03B6B6",
+      "meaning": "Normal-room scheduler veneer."
+    },
+    {
+      "at": "03B72B",
+      "width": 2,
+      "bank": "03",
+      "target": "03B733",
+      "use": "03B723",
+      "meaning": "Introduction offset $00 selects launch."
+    },
+    {
+      "at": "03B72D",
+      "width": 2,
+      "bank": "03",
+      "target": "03B74C",
+      "use": "03B723",
+      "meaning": "Introduction offset $02 selects ascent."
+    },
+    {
+      "at": "03B72F",
+      "width": 2,
+      "bank": "03",
+      "target": "03B769",
+      "use": "03B723",
+      "meaning": "Introduction offset $04 selects descent."
+    },
+    {
+      "at": "03B731",
+      "width": 2,
+      "bank": "03",
+      "target": "03B7A3",
+      "use": "03B723",
+      "meaning": "Introduction offset $06 selects health fill."
+    },
+    {
+      "at": "03B807",
+      "width": 3,
+      "bank": "08",
+      "target": "08D79A",
+      "use": "03B806",
+      "meaning": "Weapon receiver after the body action and player contact."
+    },
+    {
+      "at": "03B87A",
+      "width": 2,
+      "bank": "03",
+      "target": "03B88A",
+      "use": "03B7EB",
+      "meaning": "Combat offset $00 selects the decision pass."
+    },
+    {
+      "at": "03B87C",
+      "width": 2,
+      "bank": "03",
+      "target": "03B8D6",
+      "use": "03B7EB",
+      "meaning": "Combat offset $02 selects recoil."
+    },
+    {
+      "at": "03B87E",
+      "width": 2,
+      "bank": "03",
+      "target": "03B95E",
+      "use": "03B7EB",
+      "meaning": "Combat offset $04 selects dive."
+    },
+    {
+      "at": "03B880",
+      "width": 2,
+      "bank": "03",
+      "target": "03BA0C",
+      "use": "03B7EB",
+      "meaning": "Combat offset $06 selects ambush."
+    },
+    {
+      "at": "03B882",
+      "width": 2,
+      "bank": "03",
+      "target": "03BC2A",
+      "use": "03B7EB",
+      "meaning": "Combat offset $08 selects lure."
+    },
+    {
+      "at": "03B884",
+      "width": 2,
+      "bank": "03",
+      "target": "03BC59",
+      "use": "03B7EB",
+      "meaning": "Combat offset $0A selects wheel volley."
+    },
+    {
+      "at": "03B886",
+      "width": 2,
+      "bank": "03",
+      "target": "03BCD1",
+      "use": "03B7EB",
+      "meaning": "Combat offset $0C selects drill."
+    },
+    {
+      "at": "03B888",
+      "width": 2,
+      "bank": "03",
+      "target": "03BE59",
+      "use": "03B7EB",
+      "meaning": "Combat offset $0E selects guard."
+    },
+    {
+      "at": "03B8B5",
+      "width": 3,
+      "bank": "08",
+      "target": "08CB42",
+      "use": "03B8B4",
+      "meaning": "Random source used on every table draw."
+    },
+    {
+      "at": "03B8DB",
+      "width": 2,
+      "bank": "03",
+      "target": "03B8E1",
+      "use": "03B8D8",
+      "meaning": "Recoil offset $00 selects release and launch."
+    },
+    {
+      "at": "03B8DD",
+      "width": 2,
+      "bank": "03",
+      "target": "03B927",
+      "use": "03B8D8",
+      "meaning": "Recoil offset $02 selects gravity and contact."
+    },
+    {
+      "at": "03B8DF",
+      "width": 2,
+      "bank": "03",
+      "target": "03B950",
+      "use": "03B8D8",
+      "meaning": "Recoil offset $04 selects recovery."
+    },
+    {
+      "at": "03B930",
+      "width": 2,
+      "bank": "03",
+      "target": "03C0B8",
+      "use": "03B92F",
+      "meaning": "Supplement ordinary terrain with the arena floor threshold."
+    },
+    {
+      "at": "03B963",
+      "width": 2,
+      "bank": "03",
+      "target": "03B96B",
+      "use": "03B960",
+      "meaning": "Dive offset $00 selects the wave request."
+    },
+    {
+      "at": "03B965",
+      "width": 2,
+      "bank": "03",
+      "target": "03B97B",
+      "use": "03B960",
+      "meaning": "Dive offset $02 selects the windup."
+    },
+    {
+      "at": "03B967",
+      "width": 2,
+      "bank": "03",
+      "target": "03B9B4",
+      "use": "03B960",
+      "meaning": "Dive offset $04 selects sinking."
+    },
+    {
+      "at": "03B969",
+      "width": 2,
+      "bank": "03",
+      "target": "03B9DE",
+      "use": "03B960",
+      "meaning": "Dive offset $06 selects the wave wait."
+    },
+    {
+      "at": "03BA11",
+      "width": 2,
+      "bank": "03",
+      "target": "03BA1F",
+      "use": "03BA0E",
+      "meaning": "Ambush offset $00 selects launch."
+    },
+    {
+      "at": "03BA13",
+      "width": 2,
+      "bank": "03",
+      "target": "03BA4B",
+      "use": "03BA0E",
+      "meaning": "Ambush offset $02 selects ascent."
+    },
+    {
+      "at": "03BA15",
+      "width": 2,
+      "bank": "03",
+      "target": "03BAB6",
+      "use": "03BA0E",
+      "meaning": "Ambush offset $04 selects descent."
+    },
+    {
+      "at": "03BA17",
+      "width": 2,
+      "bank": "03",
+      "target": "03BB43",
+      "use": "03BA0E",
+      "meaning": "Ambush offset $06 selects pull-down."
+    },
+    {
+      "at": "03BA19",
+      "width": 2,
+      "bank": "03",
+      "target": "03BB67",
+      "use": "03BA0E",
+      "meaning": "Ambush offset $08 selects the bite loop."
+    },
+    {
+      "at": "03BA1B",
+      "width": 2,
+      "bank": "03",
+      "target": "03BBC5",
+      "use": "03BA0E",
+      "meaning": "Ambush offset $0A selects escape."
+    },
+    {
+      "at": "03BA1D",
+      "width": 2,
+      "bank": "03",
+      "target": "03BBEB",
+      "use": "03BA0E",
+      "meaning": "Ambush offset $0C selects retry."
+    },
+    {
+      "at": "03BA82",
+      "width": 3,
+      "bank": "08",
+      "target": "08D865",
+      "use": "03BA81",
+      "meaning": "Temporary mouth overlap during ascent with a 16-bit player address."
+    },
+    {
+      "at": "03BB12",
+      "width": 3,
+      "bank": "08",
+      "target": "08D865",
+      "use": "03BB11",
+      "meaning": "Falling mouth check, skipped on landing."
+    },
+    {
+      "at": "03BC2F",
+      "width": 2,
+      "bank": "03",
+      "target": "03BC33",
+      "use": "03BC2C",
+      "meaning": "Lure offset $00 selects the child request."
+    },
+    {
+      "at": "03BC31",
+      "width": 2,
+      "bank": "03",
+      "target": "03BC4E",
+      "use": "03BC2C",
+      "meaning": "Lure offset $02 selects the delay."
+    },
+    {
+      "at": "03BC47",
+      "width": 2,
+      "bank": "03",
+      "target": "03C008",
+      "use": "03BC46",
+      "meaning": "Lure request with two zero offsets."
+    },
+    {
+      "at": "03BC5E",
+      "width": 2,
+      "bank": "03",
+      "target": "03BC64",
+      "use": "03BC5B",
+      "meaning": "Volley offset $00 selects setup."
+    },
+    {
+      "at": "03BC60",
+      "width": 2,
+      "bank": "03",
+      "target": "03BC7D",
+      "use": "03BC5B",
+      "meaning": "Volley offset $02 selects the throw marker."
+    },
+    {
+      "at": "03BC62",
+      "width": 2,
+      "bank": "03",
+      "target": "03BCC5",
+      "use": "03BC5B",
+      "meaning": "Volley offset $04 selects recovery."
+    },
+    {
+      "at": "03BCAF",
+      "width": 2,
+      "bank": "03",
+      "target": "03C008",
+      "use": "03BCAE",
+      "meaning": "Alternating wheel launch request."
+    },
+    {
+      "at": "03BCD6",
+      "width": 2,
+      "bank": "03",
+      "target": "03BCE8",
+      "use": "03BCD3",
+      "meaning": "Drill offset $00 selects setup."
+    },
+    {
+      "at": "03BCD8",
+      "width": 2,
+      "bank": "03",
+      "target": "03BD30",
+      "use": "03BCD3",
+      "meaning": "Drill offset $02 selects ascent."
+    },
+    {
+      "at": "03BCDA",
+      "width": 2,
+      "bank": "03",
+      "target": "03BD48",
+      "use": "03BCD3",
+      "meaning": "Drill offset $04 selects alignment."
+    },
+    {
+      "at": "03BCDC",
+      "width": 2,
+      "bank": "03",
+      "target": "03BD73",
+      "use": "03BCD3",
+      "meaning": "Drill offset $06 selects windup."
+    },
+    {
+      "at": "03BCDE",
+      "width": 2,
+      "bank": "03",
+      "target": "03BDB7",
+      "use": "03BCD3",
+      "meaning": "Drill offset $08 selects charge."
+    },
+    {
+      "at": "03BCE0",
+      "width": 2,
+      "bank": "03",
+      "target": "03BDFD",
+      "use": "03BCD3",
+      "meaning": "Drill offset $0A selects grinding."
+    },
+    {
+      "at": "03BCE2",
+      "width": 2,
+      "bank": "03",
+      "target": "03BE25",
+      "use": "03BCD3",
+      "meaning": "Drill offset $0C selects drop setup."
+    },
+    {
+      "at": "03BCE4",
+      "width": 2,
+      "bank": "03",
+      "target": "03BE32",
+      "use": "03BCD3",
+      "meaning": "Drill offset $0E selects the falling test."
+    },
+    {
+      "at": "03BCE6",
+      "width": 2,
+      "bank": "03",
+      "target": "03BE4D",
+      "use": "03BCD3",
+      "meaning": "Drill offset $10 selects recovery."
+    },
+    {
+      "at": "03BE06",
+      "width": 2,
+      "bank": "03",
+      "target": "03C0E1",
+      "use": "03BE05",
+      "meaning": "Wall edit after a full grind."
+    },
+    {
+      "at": "03BE16",
+      "width": 2,
+      "bank": "03",
+      "target": "03C043",
+      "use": "03BE15",
+      "meaning": "Attempt a separate debris effect."
+    },
+    {
+      "at": "03BE5E",
+      "width": 2,
+      "bank": "03",
+      "target": "03BE6C",
+      "use": "03BE5B",
+      "meaning": "Guard offset $00 selects opening."
+    },
+    {
+      "at": "03BE60",
+      "width": 2,
+      "bank": "03",
+      "target": "03BE79",
+      "use": "03BE5B",
+      "meaning": "Guard offset $02 selects windup."
+    },
+    {
+      "at": "03BE62",
+      "width": 2,
+      "bank": "03",
+      "target": "03BE8C",
+      "use": "03BE5B",
+      "meaning": "Guard offset $04 selects interception."
+    },
+    {
+      "at": "03BE64",
+      "width": 2,
+      "bank": "03",
+      "target": "03BEF3",
+      "use": "03BE5B",
+      "meaning": "Guard offset $06 selects swallowing."
+    },
+    {
+      "at": "03BE66",
+      "width": 2,
+      "bank": "03",
+      "target": "03BF15",
+      "use": "03BE5B",
+      "meaning": "Guard offset $08 selects digestion."
+    },
+    {
+      "at": "03BE68",
+      "width": 2,
+      "bank": "03",
+      "target": "03BF46",
+      "use": "03BE5B",
+      "meaning": "Guard offset $0A selects counter."
+    },
+    {
+      "at": "03BE6A",
+      "width": 2,
+      "bank": "03",
+      "target": "03BF98",
+      "use": "03BE5B",
+      "meaning": "Guard offset $0C selects closure."
+    },
+    {
+      "at": "03BEC1",
+      "width": 3,
+      "bank": "08",
+      "target": "08D865",
+      "use": "03BEC0",
+      "meaning": "Mouth overlap against one eligible player projectile."
+    },
+    {
+      "at": "03BED9",
+      "width": 3,
+      "bank": "08",
+      "target": "08D79A",
+      "use": "03BED8",
+      "meaning": "The receiver resolves the weapon before $1F2F is read."
+    },
+    {
+      "at": "03BF89",
+      "width": 2,
+      "bank": "03",
+      "target": "03C008",
+      "use": "03BF88",
+      "meaning": "Counter projectile request."
+    },
+    {
+      "at": "03BFBF",
+      "width": 3,
+      "bank": "2A",
+      "target": "2ABFCB",
+      "use": "03BFBE",
+      "meaning": "Long call to the separate shared defeat controller."
+    },
+    {
+      "at": "03BFDA",
+      "width": 3,
+      "bank": "08",
+      "target": "08E2F1",
+      "use": "03BFD9",
+      "meaning": "Stage twelve completion service."
+    },
+    {
+      "at": "03C00C",
+      "width": 3,
+      "bank": "00",
+      "target": "00DB1C",
+      "use": "03C00B",
+      "meaning": "Allocate a hostile projectile from the shared eight-slot pool."
+    },
+    {
+      "at": "03C047",
+      "width": 3,
+      "bank": "00",
+      "target": "00DA97",
+      "use": "03C046",
+      "meaning": "Allocate debris from the forty-slot effect pool."
+    },
+    {
+      "at": "03C068",
+      "width": 3,
+      "bank": "08",
+      "target": "08CB42",
+      "use": "03C067",
+      "meaning": "First random accumulator word after debris reservation."
+    },
+    {
+      "at": "03C08C",
+      "width": 3,
+      "bank": "08",
+      "target": "08CB42",
+      "use": "03C08B",
+      "meaning": "Second random accumulator word for vertical speed."
+    },
+    {
+      "at": "03C0B9",
+      "width": 3,
+      "bank": "08",
+      "target": "08CD5E",
+      "use": "03C0B8",
+      "meaning": "Terrain service before the synthetic floor test."
+    },
+    {
+      "at": "03C108",
+      "width": 3,
+      "bank": "08",
+      "target": "08CC28",
+      "use": "03C107",
+      "meaning": "World map lookup entered with direct page zero."
+    },
+    {
+      "at": "03C148",
+      "width": 3,
+      "bank": "00",
+      "target": "00B69A",
+      "use": "03C147",
+      "meaning": "Request a graphics update after committing the map."
+    },
+    {
+      "at": "03C165",
+      "width": 2,
+      "bank": "03",
+      "target": "03C18D",
+      "use": "03C164",
+      "meaning": "Byte-indexed arena ring comparison."
+    },
+    {
+      "at": "03C1C8",
+      "width": 3,
+      "bank": "08",
+      "target": "08C673",
+      "use": "03C1C7",
+      "meaning": "Script advance wrapper used by multiple phases."
+    },
+    {
+      "at": "80FC06",
+      "width": 2,
+      "bank": "80",
+      "target": "80FD86",
+      "use": "80D225",
+      "meaning": "Type 3 ID $3C. The mirrored bank $80 table uses two-byte program-bank targets."
+    },
+    {
+      "at": "80FD87",
+      "width": 3,
+      "bank": "03",
+      "target": "03B65D",
+      "use": "80FD86",
+      "meaning": "Long operand of the assigned enemy bridge."
+    }
+  ],
+  "fields": [
+    {
+      "base": "Boss direct page",
+      "offset": "+$01",
+      "size": 1,
+      "meaning": "Main byte offsets 0, 2 and 4 for admission, combat and defeat.",
+      "refs": [
+        "03B668",
+        "03B6C4",
+        "03B7C1",
+        "03B849"
+      ]
+    },
+    {
+      "base": "Boss direct page",
+      "offset": "+$02",
+      "size": 1,
+      "meaning": "Even action offset. Interpreted against the admission table first, then against the eight-word combat table. Cleared on defeat.",
+      "refs": [
+        "03B673",
+        "03B6A9",
+        "03B6C8",
+        "03B7C5",
+        "03B7E9",
+        "03B832",
+        "03B84B",
+        "03B8C2"
+      ]
+    },
+    {
+      "base": "Boss direct page",
+      "offset": "+$03",
+      "size": 1,
+      "meaning": "Even phase offset under the current action. The introduction and recoil read different tables.",
+      "refs": [
+        "03B721",
+        "03B735",
+        "03B7C7",
+        "03B8D6",
+        "03B8ED"
+      ]
+    },
+    {
+      "base": "Boss direct page",
+      "offset": "+$0B",
+      "size": 1,
+      "meaning": "Role selector. The low seven bits are used directly as a byte offset. Both stage records supply zero.",
+      "refs": [
+        "03B65D",
+        "03B65F",
+        "03B661"
+      ]
+    },
+    {
+      "base": "Boss direct page",
+      "offset": "+$27",
+      "size": 1,
+      "meaning": "Health in the low seven bits. Fill sets bit 7, then masks it off on the next test. The terminal check requires equality with 32.",
+      "refs": [
+        "03B6D6",
+        "03B7AB",
+        "03B7AD",
+        "03B7B1",
+        "03B7B6",
+        "03B812",
+        "03B8A3"
+      ]
+    },
+    {
+      "base": "Boss direct page",
+      "offset": "+$28",
+      "size": 1,
+      "meaning": "Weapon response row. Current action selects $0F or $10, and the hit timer can override it with five.",
+      "refs": [
+        "03B7F4",
+        "03B7F8",
+        "03B7FC",
+        "03B802",
+        "03B804"
+      ]
+    },
+    {
+      "base": "Boss direct page",
+      "offset": "+$34",
+      "size": 1,
+      "meaning": "Reusable countdown. The fill phase waits 60 eligible calls and subsequently tests health every two calls.",
+      "refs": [
+        "03B79D",
+        "03B7A3",
+        "03B7A9"
+      ]
+    },
+    {
+      "base": "Boss direct page",
+      "offset": "+$35",
+      "size": 1,
+      "meaning": "Hit timer. Set to 60 after a surviving hit and decremented within the same post-action tail.",
+      "refs": [
+        "03B6D8",
+        "03B7FE",
+        "03B81A",
+        "03BFFB"
+      ]
+    },
+    {
+      "base": "Boss direct page",
+      "offset": "+$36",
+      "size": 1,
+      "meaning": "Saved attribute bits masked by $0E. The live pass restores these bits before running an action.",
+      "refs": [
+        "03B6D0",
+        "03B7E5",
+        "03B853",
+        "03BFEC"
+      ]
+    },
+    {
+      "base": "Boss direct page",
+      "offset": "+$37",
+      "size": 1,
+      "meaning": "Cleared in stage eight and set to eight elsewhere. A nonzero value selects alternate attack weights. The long store at $03:B8AB targets a different address.",
+      "refs": [
+        "03B6E4",
+        "03B6F0",
+        "03B6F2",
+        "03B89F"
+      ]
+    },
+    {
+      "base": "Boss direct page",
+      "offset": "+$3E",
+      "size": 1,
+      "meaning": "Accepted action history. Forced guard passes the same rejection test. The initial dive does not populate it.",
+      "refs": [
+        "03B6E9",
+        "03B7C5",
+        "03B8C6",
+        "03B8CA"
+      ]
+    },
+    {
+      "base": "WRAM",
+      "offset": "$0040",
+      "size": 1,
+      "meaning": "Only the task busy byte is polled by this actor. The task poster at $00:AD2D likewise stores a byte with X in eight-bit mode.",
+      "refs": [
+        "03B6B6",
+        "03B6BB",
+        "03B6BE"
+      ]
+    },
+    {
+      "base": "WRAM",
+      "offset": "$1F1F",
+      "size": 2,
+      "meaning": "The boss publishes its slot address from the direct-page register.",
+      "refs": [
+        "03B711",
+        "03B712"
+      ]
+    },
+    {
+      "base": "Camera state",
+      "offset": "$1E78 and $1E7E",
+      "size": 2,
+      "meaning": "Two independent vertical request words. Both receive the current camera Y on placement.",
+      "refs": [
+        "03B6FE",
+        "03B701",
+        "03B704"
+      ]
+    },
+    {
+      "base": "Choice table",
+      "offset": "$06:D3CC",
+      "size": 32,
+      "meaning": "Two sixteen-byte rows indexed with the random low nibble. Normal row counts are 4 dive, 8 volley, 4 guard. Alternate counts are 3 dive, 5 volley, 8 drill. Rejection changes the distribution of accepted choices.",
+      "refs": [
+        "03B8B1",
+        "03B8B8",
+        "03B8BB",
+        "03B8BF",
+        "03B8C8"
+      ]
+    },
+    {
+      "base": "WRAM",
+      "offset": "$00:0037",
+      "size": 1,
+      "meaning": "Long-address scratch write on the alternate row. This store cannot latch the separate direct-page selector. Its reader is unconfirmed.",
+      "refs": [
+        "03B8AB"
+      ]
+    },
+    {
+      "base": "Boss direct page",
+      "offset": "+$30",
+      "size": 1,
+      "meaning": "Suppresses weapon reception on sinking calls before the last one.",
+      "refs": [
+        "03B9B6",
+        "03B9D7"
+      ]
+    },
+    {
+      "base": "Boss direct page",
+      "offset": "+$38",
+      "size": 1,
+      "meaning": "Nonzero while a captured player is pinned during the ambush. The initial rise and escape paths clear it.",
+      "refs": [
+        "03BA49",
+        "03BA90",
+        "03BB20",
+        "03BBDC"
+      ]
+    },
+    {
+      "base": "Boss direct page",
+      "offset": "+$39",
+      "size": 2,
+      "meaning": "Struggle progress is incremented as a word even though entry clears and the threshold compares only the low byte. The neighboring byte is reused by the volley.",
+      "refs": [
+        "03BB5A",
+        "03BBAC",
+        "03BBB0",
+        "03BC7B"
+      ]
+    },
+    {
+      "base": "Boss direct page",
+      "offset": "+$3A",
+      "size": 1,
+      "meaning": "Throw ordinal. Its low bit controls both the current subtype and the facing-relative muzzle offset.",
+      "refs": [
+        "03BC7B",
+        "03BC84",
+        "03BC94",
+        "03BCB1"
+      ]
+    },
+    {
+      "base": "WRAM",
+      "offset": "$1F53",
+      "size": 1,
+      "meaning": "Wave request incremented by the body. The body waits for this byte to reach zero after sinking.",
+      "refs": [
+        "03B975",
+        "03B9DE",
+        "03B9E1"
+      ]
+    },
+    {
+      "base": "WRAM",
+      "offset": "$1F54",
+      "size": 1,
+      "meaning": "Capture override set on either accepted mouth test and cleared on escape, recoil or defeat.",
+      "refs": [
+        "03BAA5",
+        "03BB35",
+        "03BBE4",
+        "03B8F8",
+        "03B86C"
+      ]
+    },
+    {
+      "base": "Player WRAM",
+      "offset": "$0A78",
+      "size": 2,
+      "meaning": "Saved button edges. Mask $0300 controls facing, while any bit in $CFF0 contributes one struggle count per pass.",
+      "refs": [
+        "03BB93",
+        "03BB96",
+        "03BBA4",
+        "03BBA7",
+        "03BBAC"
+      ]
+    },
+    {
+      "base": "Boss direct page",
+      "offset": "+$29",
+      "size": 2,
+      "meaning": "Two signed byte displacements for a terrain probe. The horizontal byte is plus or minus 37 and the vertical byte is zero.",
+      "refs": [
+        "03BDC8",
+        "03BDCE",
+        "03BDD0",
+        "03BDD2",
+        "03BDD4"
+      ]
+    },
+    {
+      "base": "Weapon pool",
+      "offset": "$10D8 + 64 * i",
+      "size": 1,
+      "meaning": "Active byte for nine player-weapon slots. Only a nonzero status and a zero suppression byte at +$30 permit overlap testing.",
+      "refs": [
+        "03BEB1",
+        "03BEB6",
+        "03BEBB",
+        "03BEC0",
+        "03BEC9",
+        "03BECD"
+      ]
+    },
+    {
+      "base": "WRAM",
+      "offset": "$1F56",
+      "size": 1,
+      "meaning": "Saved result from the shared weapon receiver. Used as an unscaled unsigned index during digestion.",
+      "refs": [
+        "03BEDC",
+        "03BEDF",
+        "03BF19",
+        "03BF1C"
+      ]
+    },
+    {
+      "base": "Retaliation table",
+      "offset": "$06:D444 + weapon",
+      "size": 1,
+      "meaning": "The 38 bytes covered by the source receipt have nonzero entries at decimal indices 0, 1, 5, 6, 9, 11, 13, 27 and 28. The receipt length alone cannot establish the maximum weapon ID.",
+      "refs": [
+        "03BF19",
+        "03BF1C",
+        "03BF1F"
+      ]
+    },
+    {
+      "base": "Absolute scratch",
+      "offset": "$0000",
+      "size": 1,
+      "meaning": "Child role byte copied into projectile +$0B. Observed values are $00, $02, $04, $06, $08, $0A and $0C.",
+      "refs": [
+        "03B994",
+        "03B9C2",
+        "03BC39",
+        "03BC8C",
+        "03BF75",
+        "03C019",
+        "03C01C"
+      ]
+    },
+    {
+      "base": "Absolute scratch",
+      "offset": "$0002",
+      "size": 2,
+      "meaning": "Signed relative X. The helper conditionally negates this word before adding integer body X.",
+      "refs": [
+        "03B99C",
+        "03BC9E",
+        "03BF7B",
+        "03C027",
+        "03C02E",
+        "03C033",
+        "03C035"
+      ]
+    },
+    {
+      "base": "Absolute scratch",
+      "offset": "$0004",
+      "size": 2,
+      "meaning": "Signed Y displacement for child creation. The volley explicitly stores zero despite loading $FFFA immediately beforehand.",
+      "refs": [
+        "03BCA1",
+        "03BCA4",
+        "03C03B",
+        "03C03E"
+      ]
+    },
+    {
+      "base": "Absolute scratch",
+      "offset": "$0006",
+      "size": 1,
+      "meaning": "Flags copied into child +$11. The lure request clears X and Y offsets but does not write this byte locally.",
+      "refs": [
+        "03B9A6",
+        "03BC46",
+        "03BCAB",
+        "03C01F",
+        "03C022"
+      ]
+    },
+    {
+      "base": "Boss direct page",
+      "offset": "+$20",
+      "size": 2,
+      "meaning": "Inherited-bank descriptor address. Paired five-byte rectangles start at $D390, $D39A, $D3A4, $D3AE, $D3B8 or $D3C2, depending on the current body or temporary mouth test.",
+      "refs": [
+        "03B71D",
+        "03BA7C",
+        "03BA88",
+        "03BD65",
+        "03BEAD",
+        "03BEF8"
+      ]
+    },
+    {
+      "base": "Boss direct page",
+      "offset": "+$3C",
+      "size": 2,
+      "meaning": "Current below-surface flag and previous sample at +$3D. Changes on either edge request a splash.",
+      "refs": [
+        "03B6DE",
+        "03B6E0",
+        "03C15E",
+        "03C160",
+        "03C162",
+        "03C169",
+        "03C16D"
+      ]
+    },
+    {
+      "base": "Arena ring",
+      "offset": "DB:$6B00 + X",
+      "size": 1,
+      "meaning": "One of 128 entries. Index is ((low X >> 1) + $1F57) & $7F. The biased sample and Y compare as unsigned bytes.",
+      "refs": [
+        "03C18D",
+        "03C197",
+        "03C19A",
+        "03C19E",
+        "03C1A4",
+        "03C1AA"
+      ]
+    },
+    {
+      "base": "Wall replacements",
+      "offset": "$06:D3EC or $06:D418",
+      "size": 44,
+      "meaning": "Each reviewed stage table contains eleven pairs of 16-bit map IDs. The second word applies when facing right. Selection uses a $2C-byte stage offset and four bytes per row.",
+      "refs": [
+        "03C0E5",
+        "03C0F2",
+        "03C122",
+        "03C133",
+        "03C140",
+        "03C143"
+      ]
+    },
+    {
+      "base": "Boss direct page",
+      "offset": "+$1A",
+      "size": 4,
+      "meaning": "Signed 8.8 horizontal and upward velocities. The common integrator adds X and subtracts Y. Recoil starts at 545 upward before gravity 64.",
+      "refs": [
+        "03B70D",
+        "03B70F",
+        "03B744",
+        "03B918",
+        "03B91D",
+        "03B929",
+        "03B92B"
+      ]
+    },
+    {
+      "base": "Boss direct page",
+      "offset": "+$33",
+      "size": 1,
+      "meaning": "Defeat completion latch. A set sign bit selects the stage-specific completion branch on the next poll.",
+      "refs": [
+        "03B863",
+        "03BFB7",
+        "03BFB9"
+      ]
+    }
+  ],
+  "gaps": [
+    "X2BossesModule restricts both the body and the arena to variant zero in stage 8. WheelGatorControl has a Rematch input, but that does not establish admission through the stage 12 teleporter. Only both source tuples and the ROM branch are confirmed here.",
+    "The usual data bank $06 is supported by setup at $00:8038..803B and the matching local descriptor, decision and wall table receipts. The body does not reselect DB for these tables. Direct-page coordinates preserve existing fraction bytes, whereas the managed entry assigns whole-pixel positions. Native slot contents on entry were not measured.",
+    "No live timing, capture or full-scene equivalence is claimed. The room task, arena, defeat routine and child simulation are separate services. Timer counts refer to eligible body dispatches.",
+    "The effect of the alternate-row scratch store at $03:B8AB on any other routine is unknown. The lure request inherits scratch $0006. The body trace does not establish whether that affects the child's later behavior."
+  ]
+}

@@ -1,0 +1,1352 @@
+{
+  "id": "x1-pool-f793-0a",
+  "game": "X1",
+  "title": "Road Attacker shot, firing timer and contact order",
+  "summary": "X1 USA 1.0, SHA-1 449A00631208FBCC8D58209E66D0D488674B7FB1. Projectile $0A has no stage placement family. The placement index instead lists type 3 actor $11 at stage 00 records 81, 82 and 84, each with parameter zero. The Road Attacker driving path reaches $81:DC6E after the normal projectile pass. Success allocates a 64-byte record at integer offsets (+24 or -24, -12), signals actor $12 and consumes one RNG draw. The sixteen delays match RoadAttackerMotion.cs, including the extra increment that yields 71, 91 or 101 eligible calls. Exhaustion retries on the next eligible call without advancing RNG. The first projectile dispatch sets speed. Later dispatches move four pixels horizontally before contact and the lifetime check. A full display list leaves a successfully tested shot alive.",
+  "sources": [
+    "XSharp.Enemies.X1/Enemies/Functional/RoadAttacker.cs",
+    "XSharp.Enemies.X1/Enemies/Functional/RoadAttackerMotion.cs",
+    "docs/enemies/projectile-review.md",
+    "docs/parity/x1-intro/road-attacker-shot.md",
+    "docs/parity/x1-intro/README.md",
+    "docs/parity/native-code/x1/x1-service-849b03.md"
+  ],
+  "blocks": [
+    {
+      "at": "80D4E9",
+      "count": 12,
+      "role": "Snapshot the integer position and dispatch the hostile projectile.",
+      "m": 8,
+      "x": 8,
+      "notes": {
+        "80D4E9": "Widen A for two word copies in the normal pass.",
+        "80D4ED": "Save integer X.",
+        "80D4F1": "Save integer Y.",
+        "80D4F3": "The restricted pass can enter here, bypassing both saves.",
+        "80D4F7": "Clear bit 7 of the display byte before the controller runs. A previous $81 becomes one.",
+        "80D4F9": "Read the pool-local ID.",
+        "80D4FB": "Double the ID in byte A. ID $0A indexes byte offset $14 and clears carry.",
+        "80D4FD": "Jump through the word in program bank $80 using byte X."
+      }
+    },
+    {
+      "at": "80F826",
+      "count": 2,
+      "role": "Call the controller in bank $82.",
+      "m": 8,
+      "x": 8,
+      "notes": {
+        "80F826": "Long call with D at the current 64-byte projectile record.",
+        "80F82A": "The short return goes back to the loop that called the dispatch routine."
+      }
+    },
+    {
+      "at": "828BF3",
+      "count": 7,
+      "role": "Run one of two states, check contact, then display or free the slot.",
+      "m": 8,
+      "x": 8,
+      "notes": {
+        "828BF3": "Read the phase as a byte offset. No multiplication or range check occurs here.",
+        "828BF5": "Call the selected state through a bank-local word.",
+        "828BF8": "Test contact using the previous display byte with bit 7 cleared. The returned contact code is ignored.",
+        "828BFC": "Test the current position against the display window after contact.",
+        "828C00": "Reload the new display byte.",
+        "828C02": "Keep any nonzero result.",
+        "828C04": "A zero result frees the projectile immediately, without a separate removal phase."
+      }
+    },
+    {
+      "at": "828C08",
+      "count": 1,
+      "role": "Retain the displayed record.",
+      "m": 8,
+      "x": 8,
+      "notes": {
+        "828C08": "Return to the bridge at $80:F82A."
+      }
+    },
+    {
+      "at": "828C0D",
+      "count": 21,
+      "role": "Initialize once and choose velocity from the copied facing bit.",
+      "m": 8,
+      "x": 8,
+      "notes": {
+        "828C0F": "Set phase two. This dispatch does not integrate velocity.",
+        "828C11": "Store two at +$28.",
+        "828C13": "Clear +$18.",
+        "828C17": "Use group $21.",
+        "828C1B": "Select entry zero once. The moving state has no sequence-advance call.",
+        "828C21": "Enable the normal contact path.",
+        "828C23": "Set the contact amount to one.",
+        "828C25": "Use display list offset zero.",
+        "828C29": "Discard the low nibble of the inherited attributes.",
+        "828C2D": "Force bit 5 and preserve bit 6.",
+        "828C31": "Only A widens. REP leaves the zero result of the facing test intact.",
+        "828C33": "A clear facing bit takes the negative-speed path.",
+        "828C35": "Facing bit set selects +4 pixels per moving update."
+      }
+    },
+    {
+      "at": "828C3A",
+      "count": 6,
+      "role": "Set signed 8.8 speed and collision descriptor.",
+      "m": 16,
+      "x": 8,
+      "notes": {
+        "828C3A": "Facing bit clear selects -4 pixels per moving update.",
+        "828C3D": "Both paths write the signed horizontal speed.",
+        "828C3F": "Literal descriptor address under the usual X1 data bank $86.",
+        "828C42": "Use the same descriptor for both directions.",
+        "828C44": "Return to the common contact path with byte A."
+      }
+    },
+    {
+      "at": "828C47",
+      "count": 2,
+      "role": "Integrate only X on subsequent dispatches.",
+      "m": 8,
+      "x": 8,
+      "notes": {
+        "828C47": "Update all three bytes of X, leaving Y unchanged.",
+        "828C4B": "Return for contact processing, even if the movement just left the display window."
+      }
+    },
+    {
+      "at": "82823E",
+      "count": 12,
+      "role": "Add the speed to the low word of X and propagate carry for nonnegative motion.",
+      "m": 8,
+      "x": 8,
+      "notes": {
+        "82823F": "Widen A and clear carry.",
+        "828243": "Add the signed 8.8 speed to the fractional byte and low pixel byte.",
+        "828245": "Store the result before testing the velocity sign.",
+        "828249": "BIT preserves the carry from the low-word addition.",
+        "82824B": "Negative speed uses the high extension byte $FF.",
+        "82824F": "With positive speed add only carry to the top byte.",
+        "828253": "Restore the caller status."
+      }
+    },
+    {
+      "at": "828254",
+      "count": 1,
+      "role": "Return after nonnegative motion.",
+      "m": 8,
+      "x": 8,
+      "notes": {
+        "828254": "The fractional byte is unchanged by this whole-pixel speed."
+      }
+    },
+    {
+      "at": "8280B4",
+      "count": 18,
+      "role": "Use the display rectangle as the lifetime boundary.",
+      "m": 8,
+      "x": 8,
+      "notes": {
+        "8280BD": "Bias the camera-relative integer X by 32.",
+        "8280C3": "Unsigned comparison keeps X offsets from -32 through 287.",
+        "8280CC": "Bias the Y difference by 16.",
+        "8280D2": "Accept Y offsets from -16 through 239.",
+        "8280D6": "A miss writes zero, causing this controller to release the slot."
+      }
+    },
+    {
+      "at": "8280D9",
+      "count": 8,
+      "role": "Commit the new display byte and select a list.",
+      "m": 16,
+      "x": 8,
+      "notes": {
+        "8280DD": "On success store $81. The next pass will clear its high bit before the contact gate.",
+        "8280E1": "Use +$12 as a byte offset. This controller initialized it to zero.",
+        "8280E7": "Jump through the program-bank list table."
+      }
+    },
+    {
+      "at": "8283A3",
+      "count": 7,
+      "role": "Clear the four control words of a released projectile.",
+      "m": 8,
+      "x": 8,
+      "notes": {
+        "8283A5": "Zero activity and phase together.",
+        "8283A7": "Clear the next state pair.",
+        "8283A9": "Clear the display and selection flags.",
+        "8283AB": "Clear +$2C and +$2D. The position fractions and speed words are left intact.",
+        "8283AD": "Restore byte A for the bridge return."
+      }
+    },
+    {
+      "at": "828358",
+      "count": 13,
+      "role": "Find the first free hostile projectile slot.",
+      "m": 8,
+      "x": 8,
+      "notes": {
+        "82835A": "Start at $1428 with 16-bit A and indices.",
+        "82835D": "Read activity and phase together.",
+        "828360": "Both must be zero. Branch to the shared success return.",
+        "828364": "Step by 64 bytes.",
+        "82836B": "Stop before $1628, after eight failed probes.",
+        "82836F": "Exhaustion returns A = 1 and Z clear with word indices."
+      }
+    },
+    {
+      "at": "82833B",
+      "count": 2,
+      "role": "Successful projectile allocation.",
+      "m": 16,
+      "x": 16,
+      "notes": {
+        "82833B": "Set Z and restore byte A. X remains the 16-bit slot address."
+      }
+    },
+    {
+      "at": "849B03",
+      "count": 15,
+      "role": "Check prior visibility and player control gates.",
+      "m": 8,
+      "x": 8,
+      "notes": {
+        "849B03": "Widen the indices only.",
+        "849B07": "The initialized +$27 value of one avoids the alternate branch.",
+        "849B0B": "Skip contact if the display byte is zero. A normally released and reused shot therefore cannot hit on its first initialization.",
+        "849B10": "The global gate can also suppress contact.",
+        "849B15": "Either player control byte can redirect to the alternate target.",
+        "849B1C": "Use the player base at $0BA8.",
+        "849B1F": "Compare the two collision descriptors.",
+        "849B23": "Carry clear skips the response.",
+        "849B25": "Player overlap takes the shared response path."
+      }
+    },
+    {
+      "at": "80D4A3",
+      "count": 14,
+      "role": "Advance the eight hostile projectile slots in ascending order.",
+      "m": 8,
+      "x": 8,
+      "notes": {
+        "80D4A5": "The first slot is $1428.",
+        "80D4A9": "Normalize both widths to eight bits before each call.",
+        "80D4AD": "Skip a zero activity byte.",
+        "80D4AF": "Save old integer coordinates before dispatching the ID.",
+        "80D4B5": "Advance 64 bytes in word A.",
+        "80D4BB": "Exclusive end $1628 leaves $15E8 as the last slot."
+      }
+    },
+    {
+      "at": "80D4C0",
+      "count": 9,
+      "role": "Restricted pass spans both 64-byte pools.",
+      "m": 8,
+      "x": 8,
+      "notes": {
+        "80D4C2": "This pass starts at $1228 and includes $1428 through $15E8.",
+        "80D4CA": "Skip inactive records.",
+        "80D4CC": "Positive activity, including the newly allocated shot value one, takes the display-only branch.",
+        "80D4CE": "Negative activity enters the dispatch routine after its snapshot."
+      }
+    },
+    {
+      "at": "80D4D3",
+      "count": 10,
+      "role": "Retain eligible display records without advancing their states.",
+      "m": 8,
+      "x": 8,
+      "notes": {
+        "80D4D5": "A clear display sign bit suppresses even the display helper.",
+        "80D4D7": "Call the display test alone. There is no projectile release branch in this path.",
+        "80D4E1": "Use the same exclusive upper limit."
+      }
+    },
+    {
+      "at": "81DC6E",
+      "count": 3,
+      "role": "Decrement the Road Attacker firing timer before making a request.",
+      "m": 8,
+      "x": 8,
+      "notes": {
+        "81DC6E": "An entering zero wraps to $FF. Only an entering one triggers a request.",
+        "81DC70": "A nonzero result returns immediately.",
+        "81DC72": "Use the eight-slot projectile allocator. It returns byte A, word indices and Z as the result."
+      }
+    },
+    {
+      "at": "81DC76",
+      "count": 12,
+      "role": "Initialize a successful shot and branch on the parent facing bit.",
+      "m": 8,
+      "x": 16,
+      "notes": {
+        "81DC76": "On exhaustion skip setup, RNG and linked feedback. The tail increments the expired timer to one.",
+        "81DC78": "Increase the zero activity byte to one. The adjacent phase remains zero.",
+        "81DC7D": "Write ID $0A at the newly allocated slot.",
+        "81DC80": "Clear its parameter.",
+        "81DC85": "Copy all parent attributes before the shot normalizes the low bits.",
+        "81DC8A": "Switch A to word mode and clear carry without changing Z.",
+        "81DC8C": "Facing bit clear selects a negative offset.",
+        "81DC8E": "The opposite facing uses +24 pixels."
+      }
+    },
+    {
+      "at": "828255",
+      "count": 4,
+      "role": "Propagate the carry and sign of negative horizontal motion.",
+      "m": 8,
+      "x": 8,
+      "notes": {
+        "828257": "An extension byte of $FF and the low-word carry update the top byte.",
+        "82825B": "Restore status."
+      }
+    },
+    {
+      "at": "82825C",
+      "count": 1,
+      "role": "Return after negative motion.",
+      "m": 8,
+      "x": 8,
+      "notes": {
+        "82825C": "The position update is complete."
+      }
+    },
+    {
+      "at": "849B28",
+      "count": 8,
+      "role": "Ride Armor route selected by the player control bytes.",
+      "m": 8,
+      "x": 16,
+      "notes": {
+        "849B2B": "An inactive vehicle rejects the attempt.",
+        "849B30": "The vehicle gate at $0E48 also rejects a nonzero byte.",
+        "849B32": "Select vehicle base $0E18.",
+        "849B35": "Compare against the vehicle collision descriptor.",
+        "849B3B": "Overlap goes to the vehicle response without a second player probe."
+      }
+    },
+    {
+      "at": "849B3E",
+      "count": 3,
+      "role": "Common no-contact return.",
+      "m": 8,
+      "x": 16,
+      "notes": {
+        "849B3E": "Restore byte indices before returning zero in A."
+      }
+    },
+    {
+      "at": "849086",
+      "count": 13,
+      "role": "Advance the shared RNG only for a successfully allocated shot.",
+      "m": 8,
+      "x": 16,
+      "notes": {
+        "849089": "Read the current state word.",
+        "84908E": "Compute three times that word modulo 65536.",
+        "849091": "Exchange bytes so the product high byte is accessible in byte mode.",
+        "849094": "Store that byte at $0BA7.",
+        "849098": "Add it to the old low byte modulo 256.",
+        "84909B": "The resulting low byte is both stored and returned in A.",
+        "84909E": "Restore byte A and word indices for the caller."
+      }
+    },
+    {
+      "at": "84909F",
+      "count": 1,
+      "role": "Return the RNG result.",
+      "m": 8,
+      "x": 16,
+      "notes": {
+        "84909F": "The firing code masks it to four bits."
+      }
+    },
+    {
+      "at": "80801B",
+      "count": 3,
+      "role": "Establish the normal X1 data bank.",
+      "m": 8,
+      "x": 8,
+      "notes": {
+        "80801B": "The absolute indexed cooldown reads and descriptor addresses assume DBR $86."
+      }
+    },
+    {
+      "at": "81DC93",
+      "count": 18,
+      "role": "Write the child coordinates, sample a delay and signal the other parent record.",
+      "m": 16,
+      "x": 16,
+      "notes": {
+        "81DC93": "Facing bit clear selects -24.",
+        "81DC96": "Both signed offsets add to integer parent X. Carry was cleared at $81:DC8A.",
+        "81DC98": "Write only the integer X word. The slot retains +$04.",
+        "81DC9E": "Subtract 12 pixels from parent Y.",
+        "81DCA1": "Write only integer Y. The slot retains +$07.",
+        "81DCA6": "Successful attempts consume one RNG update.",
+        "81DCAA": "Select the low nibble.",
+        "81DCAC": "Two byte swaps around a zero load remove the hidden high byte.",
+        "81DCB0": "Transfer the zero-extended nibble to word X.",
+        "81DCB1": "The sixteen byte entries at $86:C91B contain 70, 90 or 100.",
+        "81DCB4": "Set the parent timer to the selected delay before the common increment.",
+        "81DCB6": "Replace the projectile address with the linked slot address.",
+        "81DCB8": "Increment byte +$3B on the linked record, only after success."
+      }
+    },
+    {
+      "at": "81DCBB",
+      "count": 3,
+      "role": "Success and failure both increment the timer.",
+      "m": 8,
+      "x": 16,
+      "notes": {
+        "81DCBB": "Both allocator routes restore byte indices.",
+        "81DCBD": "Failure changes zero to one for a retry on the next eligible call. Success changes 70, 90 or 100 to 71, 91 or 101.",
+        "81DCBF": "The original nonzero timer path reaches this return without an increment."
+      }
+    },
+    {
+      "at": "849C0E",
+      "count": 6,
+      "role": "Reject a null projectile descriptor.",
+      "m": 8,
+      "x": 16,
+      "notes": {
+        "849C0F": "Read the descriptor word supplied at initialization.",
+        "849C14": "A null word returns carry clear."
+      }
+    },
+    {
+      "at": "849C16",
+      "count": 5,
+      "role": "Reject a null target descriptor.",
+      "m": 8,
+      "x": 16,
+      "notes": {
+        "849C16": "The selected target must also provide a descriptor."
+      }
+    },
+    {
+      "at": "849C1E",
+      "count": 30,
+      "role": "Copy integer positions and attributes, then add descriptor half-extents.",
+      "m": 8,
+      "x": 16,
+      "notes": {
+        "849C21": "Read integer target X. Fractional position bytes do not contribute.",
+        "849C2D": "Read integer projectile X.",
+        "849C39": "Save target attributes for the facing test.",
+        "849C41": "Save projectile attributes.",
+        "849C44": "Y indexes the target descriptor and X indexes the projectile descriptor.",
+        "849C4D": "Switch direct page to zero for scratch values.",
+        "849C4E": "The projectile horizontal half-extent at $86:C10F is three.",
+        "849C52": "Add both horizontal half-extents in byte mode.",
+        "849C59": "The projectile vertical half-extent at $86:C110 is one.",
+        "849C5D": "Add the vertical half-extents and clear the next byte."
+      }
+    },
+    {
+      "at": "849C64",
+      "count": 42,
+      "role": "Compare the absolute distance of facing-adjusted horizontal centers.",
+      "m": 8,
+      "x": 16,
+      "notes": {
+        "849C66": "Sign-extend the target X offset.",
+        "849C74": "The high byte of this word contains the target attributes. Bit 6 determines the sign of the offset.",
+        "849C80": "Read the projectile X offset, zero for this descriptor.",
+        "849C8E": "Check the projectile facing bit.",
+        "849C96": "Add projectile integer X.",
+        "849C9C": "Subtract the target integer X and its offset.",
+        "849CA0": "Record the negative direction and take the absolute value.",
+        "849CAB": "Subtract the absolute separation from the sum of half-widths.",
+        "849CAD": "Add one to the penetration amount without changing carry.",
+        "849CBA": "Carry clear means separated. Exact equality continues to Y."
+      }
+    },
+    {
+      "at": "849CBC",
+      "count": 33,
+      "role": "Compare vertical centers with the same inclusive edge rule.",
+      "m": 16,
+      "x": 16,
+      "notes": {
+        "849CBC": "Sign-extend the target Y offset.",
+        "849CCE": "Read the projectile Y offset, also zero.",
+        "849CDD": "Add projectile Y after explicitly clearing carry.",
+        "849CE3": "Subtract the two target contributions.",
+        "849CED": "Store the absolute vertical distance.",
+        "849CF2": "Subtract distance from the sum of half-heights. Carry set includes equality.",
+        "849CFF": "The following cleanup preserves this carry for the caller."
+      }
+    },
+    {
+      "at": "80D24D",
+      "count": 4,
+      "role": "Choose the projectile pass.",
+      "m": 8,
+      "x": 8,
+      "notes": {
+        "80D24D": "Read the mode flag in byte X.",
+        "80D250": "Zero selects the normal eight-slot pass.",
+        "80D252": "Nonzero selects the restricted loop."
+      }
+    },
+    {
+      "at": "80D257",
+      "count": 1,
+      "role": "Run ordinary projectile updates.",
+      "m": 8,
+      "x": 8,
+      "notes": {
+        "80D257": "Call the loop over $1428 through $15E8."
+      }
+    },
+    {
+      "at": "849D01",
+      "count": 5,
+      "role": "Preserve the overlap result and restore direct page.",
+      "m": 16,
+      "x": 16,
+      "notes": {
+        "849D01": "Narrow A without modifying carry.",
+        "849D03": "Restore the projectile direct page and the original word indices.",
+        "849D06": "Carry is set exactly when both distance tests pass for valid descriptors."
+      }
+    },
+    {
+      "at": "82810B",
+      "count": 11,
+      "role": "Attempt to append the projectile to display list zero.",
+      "m": 8,
+      "x": 8,
+      "notes": {
+        "82810E": "Compare the byte count against 32 records.",
+        "828110": "A full list returns with +$0E still $81. The shot survives even if no record can be queued.",
+        "828112": "Multiply the count by two for the word index.",
+        "828117": "Append the direct-page address to the list.",
+        "82811C": "Increment the count only after an append."
+      }
+    },
+    {
+      "at": "81D63B",
+      "count": 2,
+      "role": "Initial parent firing delay.",
+      "m": 8,
+      "x": 8,
+      "notes": {
+        "81D63D": "Seed the timer to 100 in this initialization path."
+      }
+    },
+    {
+      "at": "81D774",
+      "count": 11,
+      "role": "The driving path tail-calls the firing check.",
+      "m": 8,
+      "x": 8,
+      "notes": {
+        "81D774": "Check obstacles before the shot timer.",
+        "81D77B": "A set ground bit skips the local substate reset.",
+        "81D781": "Clear the driving substate on this branch. The shared tail still runs.",
+        "81D785": "Advance the parent sequence.",
+        "81D789": "The parent condition check returns to the same firing tail.",
+        "81D78C": "The jump lets the timer RTS return directly to the driving caller."
+      }
+    },
+    {
+      "at": "80D267",
+      "count": 4,
+      "role": "Check the parent pool later in the same scheduler pass.",
+      "m": 8,
+      "x": 8,
+      "notes": {
+        "80D267": "This separate actor-pool mode check follows the projectile pass.",
+        "80D26A": "Zero selects the ordinary actor loop.",
+        "80D26C": "Otherwise use the restricted actor loop."
+      }
+    },
+    {
+      "at": "80D271",
+      "count": 1,
+      "role": "Run the ordinary actor loop.",
+      "m": 8,
+      "x": 8,
+      "notes": {
+        "80D271": "A shot allocated here has missed the earlier normal projectile pass."
+      }
+    },
+    {
+      "at": "80D500",
+      "count": 14,
+      "role": "The parent uses a separate pool with the same stride.",
+      "m": 8,
+      "x": 8,
+      "notes": {
+        "80D502": "Start the normal actor pool at $0E68.",
+        "80D50C": "Update each active actor.",
+        "80D515": "The pool ends at $1228."
+      }
+    },
+    {
+      "at": "80D546",
+      "count": 12,
+      "role": "Resolve the Road Attacker and its linked upper record.",
+      "m": 8,
+      "x": 8,
+      "notes": {
+        "80D554": "Clear the actor display sign bit.",
+        "80D556": "Read this actor ID independently of the projectile ID.",
+        "80D55A": "The $F8F3 directory has separate entries for $11 and $12."
+      }
+    },
+    {
+      "at": "80FA1C",
+      "count": 2,
+      "role": "Parent bridge.",
+      "m": 8,
+      "x": 8,
+      "notes": {
+        "80FA1C": "Enter the actor that owns the firing counter."
+      }
+    },
+    {
+      "at": "80FA21",
+      "count": 2,
+      "role": "Upper record bridge.",
+      "m": 8,
+      "x": 8,
+      "notes": {
+        "80FA21": "Enter the actor that receives the firing indication."
+      }
+    },
+    {
+      "at": "81D688",
+      "count": 10,
+      "role": "Create the reciprocal link when a later actor slot is available.",
+      "m": 16,
+      "x": 16,
+      "notes": {
+        "81D689": "Store the parent direct page into the upper record at +$33.",
+        "81D68C": "Store the upper address into the parent at +$33.",
+        "81D697": "Activate the upper record.",
+        "81D69C": "Set ID $12 in the actor directory."
+      }
+    },
+    {
+      "at": "81D541",
+      "count": 4,
+      "role": "Select the parent phase.",
+      "m": 8,
+      "x": 8,
+      "notes": {
+        "81D545": "Use the parent phase as an even byte offset.",
+        "81D547": "Phase two selects the driving state group."
+      }
+    },
+    {
+      "at": "81D6E1",
+      "count": 4,
+      "role": "Parent substate dispatch.",
+      "m": 8,
+      "x": 8,
+      "notes": {
+        "81D6E1": "Read the parent substate.",
+        "81D6E3": "Offset two is the path that reaches the firing check.",
+        "81D6E6": "The producer returns here, before the parent contact call."
+      }
+    },
+    {
+      "at": "81D73C",
+      "count": 25,
+      "role": "Update driving and any transition before reaching the firing tail.",
+      "m": 8,
+      "x": 8,
+      "notes": {
+        "81D73E": "After the first call skip the setup.",
+        "81D748": "Apply the saved facing after clearing bit 6.",
+        "81D75A": "Update parent motion.",
+        "81D767": "A nonzero inhibition count skips the transition check.",
+        "81D770": "A transition can select substate four without bypassing the firing tail."
+      }
+    },
+    {
+      "at": "81DCC0",
+      "count": 12,
+      "role": "Upper record synchronizes to the linked parent and runs its own phase.",
+      "m": 8,
+      "x": 8,
+      "notes": {
+        "81DCC2": "The parent address is a word at +$33.",
+        "81DCC7": "Copy integer X.",
+        "81DCCC": "Copy integer Y.",
+        "81DCD3": "Inherit the current attributes.",
+        "81DCD9": "The upper record uses its own table."
+      }
+    },
+    {
+      "at": "81DD3B",
+      "count": 2,
+      "role": "Select the upper driving substate.",
+      "m": 8,
+      "x": 8,
+      "notes": {
+        "81DD3D": "Raw offset two leads to the consumer of the shot signal."
+      }
+    },
+    {
+      "at": "81DD57",
+      "count": 11,
+      "role": "Consume the firing signal on the upper actor.",
+      "m": 8,
+      "x": 8,
+      "notes": {
+        "81DD61": "Read the byte incremented after a successful projectile allocation.",
+        "81DD63": "Zero skips the selection change.",
+        "81DD65": "Clear the whole byte after observing it.",
+        "81DD69": "Request selection five on the upper record.",
+        "81DD6D": "Advance the selection in the same call."
+      }
+    }
+  ],
+  "fields": [
+    {
+      "base": "X1 enemy projectile at D",
+      "offset": "+$00",
+      "size": 1,
+      "meaning": "The producer activates a free record at X. Normal updates require a nonzero byte and restricted updates require a negative byte.",
+      "refs": [
+        "81DC78",
+        "80D4AB",
+        "80D4C8",
+        "8283A5"
+      ]
+    },
+    {
+      "base": "X1 enemy projectile at D",
+      "offset": "+$01",
+      "size": 1,
+      "meaning": "Phase zero initializes, phase two moves. The allocator requires this byte and activity to be zero.",
+      "refs": [
+        "82835D",
+        "828BF3",
+        "828C0F",
+        "8283A5"
+      ]
+    },
+    {
+      "base": "X1 enemy projectile at D",
+      "offset": "+$02",
+      "size": 2,
+      "meaning": "State pair cleared on release.",
+      "refs": [
+        "8283A7"
+      ]
+    },
+    {
+      "base": "X1 enemy projectile at D",
+      "offset": "+$04",
+      "size": 3,
+      "meaning": "Horizontal position with eight fractional bits. The producer writes only the integer word. Speed has no fractional component.",
+      "refs": [
+        "81DC98",
+        "828241",
+        "828245",
+        "828251",
+        "828259"
+      ]
+    },
+    {
+      "base": "X1 enemy projectile at D",
+      "offset": "+$07",
+      "size": 3,
+      "meaning": "Vertical position. The integer word begins 12 pixels above the vehicle and is not integrated by this controller.",
+      "refs": [
+        "81DCA1",
+        "8280C6"
+      ]
+    },
+    {
+      "base": "X1 enemy projectile at D",
+      "offset": "+$0A",
+      "size": 1,
+      "meaning": "ID $0A in the $F793 projectile directory.",
+      "refs": [
+        "81DC7D",
+        "80D4F9"
+      ]
+    },
+    {
+      "base": "X1 enemy projectile at D",
+      "offset": "+$0B",
+      "size": 1,
+      "meaning": "Parameter cleared by the producer. The two local phases do not branch on this byte.",
+      "refs": [
+        "81DC80"
+      ]
+    },
+    {
+      "base": "X1 enemy projectile at D",
+      "offset": "+$0E",
+      "size": 1,
+      "meaning": "Display byte. Prior low bits gate contact, then the current result governs retirement.",
+      "refs": [
+        "80D4F7",
+        "849B09",
+        "8280D6",
+        "8280DD",
+        "828C00"
+      ]
+    },
+    {
+      "base": "X1 enemy projectile at D",
+      "offset": "+$11",
+      "size": 1,
+      "meaning": "Inherited attributes normalized as (parent & $F0) | $20. Bit 6 controls the launch side and speed.",
+      "refs": [
+        "81DC85",
+        "828C27",
+        "828C2D",
+        "828C2F"
+      ]
+    },
+    {
+      "base": "X1 enemy projectile at D",
+      "offset": "+$12",
+      "size": 1,
+      "meaning": "Display list offset zero.",
+      "refs": [
+        "828C25",
+        "8280E1"
+      ]
+    },
+    {
+      "base": "X1 enemy projectile at D",
+      "offset": "+$16",
+      "size": 1,
+      "meaning": "Group $21, selection zero.",
+      "refs": [
+        "828C17",
+        "828C1B"
+      ]
+    },
+    {
+      "base": "X1 enemy projectile at D",
+      "offset": "+$18",
+      "size": 1,
+      "meaning": "Cleared during initialization.",
+      "refs": [
+        "828C13"
+      ]
+    },
+    {
+      "base": "X1 enemy projectile at D",
+      "offset": "+$1A",
+      "size": 2,
+      "meaning": "Signed speed +$0400 or -$0400 in units of 1/256 pixel per moving update.",
+      "refs": [
+        "828C35",
+        "828C3A",
+        "828C3D",
+        "828243"
+      ]
+    },
+    {
+      "base": "X1 enemy projectile at D",
+      "offset": "+$20",
+      "size": 2,
+      "meaning": "Collision descriptor address $C10D, read using DBR $86.",
+      "refs": [
+        "828C42",
+        "849C0F",
+        "849C47"
+      ]
+    },
+    {
+      "base": "X1 enemy projectile at D",
+      "offset": "+$22",
+      "size": 2,
+      "meaning": "Previous integer X saved by the normal pass.",
+      "refs": [
+        "80D4ED"
+      ]
+    },
+    {
+      "base": "X1 enemy projectile at D",
+      "offset": "+$24",
+      "size": 2,
+      "meaning": "Previous integer Y saved by the normal pass.",
+      "refs": [
+        "80D4F1"
+      ]
+    },
+    {
+      "base": "X1 enemy projectile at D",
+      "offset": "+$26",
+      "size": 1,
+      "meaning": "Contact amount one.",
+      "refs": [
+        "828C23"
+      ]
+    },
+    {
+      "base": "X1 enemy projectile at D",
+      "offset": "+$27",
+      "size": 1,
+      "meaning": "Health byte initialized to one and required nonzero for the target-selection path.",
+      "refs": [
+        "828C21",
+        "849B05"
+      ]
+    },
+    {
+      "base": "X1 enemy projectile at D",
+      "offset": "+$28",
+      "size": 1,
+      "meaning": "Initialized to two. Its downstream meaning is not established here.",
+      "refs": [
+        "828C11"
+      ]
+    },
+    {
+      "base": "X1 enemy projectile at D",
+      "offset": "+$2C",
+      "size": 2,
+      "meaning": "Additional control word cleared when freeing an off-window shot.",
+      "refs": [
+        "8283AB"
+      ]
+    },
+    {
+      "base": "Road Attacker parent at D during emission",
+      "offset": "+$05",
+      "size": 2,
+      "meaning": "Integer launch X before applying the facing-dependent 24-pixel offset.",
+      "refs": [
+        "81DC96"
+      ]
+    },
+    {
+      "base": "Road Attacker parent at D during emission",
+      "offset": "+$08",
+      "size": 2,
+      "meaning": "Integer launch Y before subtracting 12.",
+      "refs": [
+        "81DC9B"
+      ]
+    },
+    {
+      "base": "Road Attacker parent at D during emission",
+      "offset": "+$11",
+      "size": 1,
+      "meaning": "Parent attributes copied to the projectile before testing bit 6.",
+      "refs": [
+        "81DC83",
+        "81DC85",
+        "81DC88"
+      ]
+    },
+    {
+      "base": "Road Attacker parent at D during emission",
+      "offset": "+$36",
+      "size": 1,
+      "meaning": "Byte timer. Only calls reaching the driving tail count down here. Failure retries with one and success reloads a table byte plus one.",
+      "refs": [
+        "81D63D",
+        "81DC6E",
+        "81DCB4",
+        "81DCBD"
+      ]
+    },
+    {
+      "base": "X1 mirrored WRAM",
+      "offset": "$0BA6",
+      "size": 2,
+      "meaning": "RNG state advanced only on successful projectile allocation.",
+      "refs": [
+        "849089",
+        "849094",
+        "84909B"
+      ]
+    },
+    {
+      "base": "X1 mirrored WRAM",
+      "offset": "$1F14",
+      "size": 1,
+      "meaning": "Mode gate choosing the normal or restricted projectile pass.",
+      "refs": [
+        "80D24D",
+        "80D250"
+      ]
+    },
+    {
+      "base": "X1 mirrored WRAM",
+      "offset": "$1E4D",
+      "size": 2,
+      "meaning": "Integer camera X used by the lifetime check.",
+      "refs": [
+        "8280B9"
+      ]
+    },
+    {
+      "base": "X1 mirrored WRAM",
+      "offset": "$1E50",
+      "size": 2,
+      "meaning": "Integer camera Y used by the lifetime check.",
+      "refs": [
+        "8280C8"
+      ]
+    },
+    {
+      "base": "X1 mirrored WRAM",
+      "offset": "$00E8",
+      "size": 1,
+      "meaning": "Display list zero count. A full 32-entry list skips the append without clearing the display byte.",
+      "refs": [
+        "82810B",
+        "828110",
+        "82811C"
+      ]
+    },
+    {
+      "base": "X1 mirrored WRAM",
+      "offset": "$0960",
+      "size": 64,
+      "meaning": "Up to 32 direct-page addresses at two-byte stride.",
+      "refs": [
+        "828112",
+        "828117"
+      ]
+    },
+    {
+      "base": "ROM data bank $86",
+      "offset": "$C10D",
+      "size": 4,
+      "meaning": "First four bytes of the projectile collision descriptor. Offsets X and Y are zero, horizontal half-extent is three and vertical half-extent is one.",
+      "refs": [
+        "828C3F",
+        "849C4E",
+        "849C59",
+        "849C80",
+        "849CCE"
+      ]
+    },
+    {
+      "base": "Road Attacker parent at D during emission",
+      "offset": "+$33",
+      "size": 2,
+      "meaning": "Address of the linked upper record. A successful shot uses this instead of the projectile address for the final increment.",
+      "refs": [
+        "81D68C",
+        "81DCB6"
+      ]
+    },
+    {
+      "base": "Road Attacker upper record",
+      "offset": "+$33",
+      "size": 2,
+      "meaning": "Address of the firing parent stored by the reciprocal link setup.",
+      "refs": [
+        "81D689",
+        "81DCC2"
+      ]
+    },
+    {
+      "base": "Road Attacker upper record",
+      "offset": "+$3B",
+      "size": 1,
+      "meaning": "A successful firing attempt increments this byte through X. The upper driving substate consumes it as a nonzero signal and clears it.",
+      "refs": [
+        "81DCB8",
+        "81DD61",
+        "81DD65"
+      ]
+    }
+  ],
+  "pointers": [
+    {
+      "at": "80F7A7",
+      "target": "80F826",
+      "use": "80D4FD",
+      "meaning": "Program-bank word at $80:F793 + 2 * $0A.",
+      "width": 2,
+      "bank": "80"
+    },
+    {
+      "at": "80F827",
+      "target": "828BF3",
+      "use": "80F826",
+      "meaning": "Full three-byte operand of the projectile bridge.",
+      "width": 3,
+      "bank": "82"
+    },
+    {
+      "at": "828C09",
+      "target": "828C0D",
+      "use": "828BF5",
+      "meaning": "Offset zero initializes the shot. Both table words use program bank $82.",
+      "width": 2,
+      "bank": "82"
+    },
+    {
+      "at": "828C0B",
+      "target": "828C47",
+      "use": "828BF5",
+      "meaning": "Offset two performs signed horizontal movement.",
+      "width": 2,
+      "bank": "82"
+    },
+    {
+      "at": "828BF9",
+      "target": "849B03",
+      "use": "828BF8",
+      "meaning": "Player or vehicle contact test.",
+      "width": 3,
+      "bank": "84"
+    },
+    {
+      "at": "828BFD",
+      "target": "8280B4",
+      "use": "828BFC",
+      "meaning": "Display and lifetime test.",
+      "width": 3,
+      "bank": "82"
+    },
+    {
+      "at": "828C05",
+      "target": "8283A3",
+      "use": "828C04",
+      "meaning": "Tail-call the record release routine.",
+      "width": 3,
+      "bank": "82"
+    },
+    {
+      "at": "828C1C",
+      "target": "848F07",
+      "use": "828C1B",
+      "meaning": "Initialize the static selection.",
+      "width": 3,
+      "bank": "84"
+    },
+    {
+      "at": "828C40",
+      "target": "86C10D",
+      "use": "828C3F",
+      "meaning": "Literal collision descriptor address stored at +$20 under DBR $86.",
+      "width": 2,
+      "bank": "86"
+    },
+    {
+      "at": "828C48",
+      "target": "82823E",
+      "use": "828C47",
+      "meaning": "Horizontal motion only.",
+      "width": 3,
+      "bank": "82"
+    },
+    {
+      "at": "8280EA",
+      "target": "82810B",
+      "use": "8280E7",
+      "meaning": "Word selected by display offset zero.",
+      "width": 2,
+      "bank": "82"
+    },
+    {
+      "at": "849B20",
+      "target": "849C0E",
+      "use": "849B1F",
+      "meaning": "Descriptor overlap test for the player.",
+      "width": 3,
+      "bank": "84"
+    },
+    {
+      "at": "849B26",
+      "target": "849D07",
+      "use": "849B25",
+      "meaning": "Player contact response.",
+      "width": 2,
+      "bank": "84"
+    },
+    {
+      "at": "80D4B0",
+      "target": "80D4E9",
+      "use": "80D4AF",
+      "meaning": "Normal projectile update.",
+      "width": 2,
+      "bank": "80"
+    },
+    {
+      "at": "80D4CF",
+      "target": "80D4F3",
+      "use": "80D4CE",
+      "meaning": "Restricted dispatch skips the integer-position snapshot.",
+      "width": 2,
+      "bank": "80"
+    },
+    {
+      "at": "80D4D8",
+      "target": "8280B4",
+      "use": "80D4D7",
+      "meaning": "Display-only refresh.",
+      "width": 3,
+      "bank": "82"
+    },
+    {
+      "at": "81DC73",
+      "target": "828358",
+      "use": "81DC72",
+      "meaning": "Allocate a 64-byte projectile at X.",
+      "width": 3,
+      "bank": "82"
+    },
+    {
+      "at": "849B36",
+      "target": "849C0E",
+      "use": "849B35",
+      "meaning": "Descriptor overlap test for the vehicle.",
+      "width": 3,
+      "bank": "84"
+    },
+    {
+      "at": "849B3C",
+      "target": "849D7E",
+      "use": "849B3B",
+      "meaning": "Vehicle response.",
+      "width": 2,
+      "bank": "84"
+    },
+    {
+      "at": "81DCA7",
+      "target": "849086",
+      "use": "81DCA6",
+      "meaning": "One RNG update after successful allocation.",
+      "width": 3,
+      "bank": "84"
+    },
+    {
+      "at": "81DCB2",
+      "target": "86C91B",
+      "use": "81DCB1",
+      "meaning": "Absolute indexed operand for sixteen byte delays under DBR $86.",
+      "width": 2,
+      "bank": "86"
+    },
+    {
+      "at": "80D253",
+      "target": "80D4C0",
+      "use": "80D252",
+      "meaning": "Restricted projectile pass.",
+      "width": 2,
+      "bank": "80"
+    },
+    {
+      "at": "80D258",
+      "target": "80D4A3",
+      "use": "80D257",
+      "meaning": "Normal projectile pass.",
+      "width": 2,
+      "bank": "80"
+    },
+    {
+      "at": "81D78D",
+      "target": "81DC6E",
+      "use": "81D78C",
+      "meaning": "Tail transfer into the projectile producer.",
+      "width": 2,
+      "bank": "81"
+    },
+    {
+      "at": "80D272",
+      "target": "80D500",
+      "use": "80D271",
+      "meaning": "Parent actor pass.",
+      "width": 2,
+      "bank": "80"
+    },
+    {
+      "at": "80D50D",
+      "target": "80D546",
+      "use": "80D50C",
+      "meaning": "Normal actor dispatch.",
+      "width": 2,
+      "bank": "80"
+    },
+    {
+      "at": "80F915",
+      "target": "80FA1C",
+      "use": "80D55A",
+      "meaning": "Actor ID $11 selects the Road Attacker parent.",
+      "width": 2,
+      "bank": "80"
+    },
+    {
+      "at": "80F917",
+      "target": "80FA21",
+      "use": "80D55A",
+      "meaning": "Actor ID $12 selects the linked upper record.",
+      "width": 2,
+      "bank": "80"
+    },
+    {
+      "at": "80FA1D",
+      "target": "81D541",
+      "use": "80FA1C",
+      "meaning": "Parent actor.",
+      "width": 3,
+      "bank": "81"
+    },
+    {
+      "at": "80FA22",
+      "target": "81DCC0",
+      "use": "80FA21",
+      "meaning": "Upper actor.",
+      "width": 3,
+      "bank": "81"
+    },
+    {
+      "at": "81D5C3",
+      "target": "81D6E1",
+      "use": "81D547",
+      "meaning": "Parent phase two, word one of the actor-specific table.",
+      "width": 2,
+      "bank": "81"
+    },
+    {
+      "at": "81D6ED",
+      "target": "81D73C",
+      "use": "81D6E3",
+      "meaning": "Parent substate two, the driving path.",
+      "width": 2,
+      "bank": "81"
+    },
+    {
+      "at": "81DD0F",
+      "target": "81DD3B",
+      "use": "81DCD9",
+      "meaning": "Upper phase two selects the substate directory.",
+      "width": 2,
+      "bank": "81"
+    },
+    {
+      "at": "81DD42",
+      "target": "81DD57",
+      "use": "81DD3D",
+      "meaning": "Upper driving substate.",
+      "width": 2,
+      "bank": "81"
+    },
+    {
+      "at": "81DD6A",
+      "target": "848F07",
+      "use": "81DD69",
+      "meaning": "Upper firing response.",
+      "width": 3,
+      "bank": "84"
+    }
+  ],
+  "gaps": [
+    "The C# helper uses the configured viewport width and height, KillOnOffscreen and a global entity limit. The reviewed native shot uses fixed camera bounds and an eight-slot allocator. The C# shot checks an unmounted player directly. The native gates can redirect to Ride Armor. A separate host vehicle path was not ruled out.",
+    "The USA Rev 1 initialization and movement addresses in the highway notes are seven bytes later than the reviewed USA 1.0 entries. This static review did not measure frame timing, full damage responses, parent delivery and relocation behavior, queue saturation or camera behavior in play."
+  ]
+}

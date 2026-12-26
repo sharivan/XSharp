@@ -1,0 +1,2459 @@
+{
+  "id": "x3-pool-f8d8-1d",
+  "game": "X3",
+  "title": "Godkarmachine projectile $1D, wall split, steering pair and attached cannon",
+  "summary": "Projectile $1D has no direct stage family. The staged introduction [10,127,3,69,0,5808,1920] in decimal reaches enemy $5D, whose attack helpers request three variants. The wave makes two independent child attempts after terrain contact and a sequence marker. The orbs start on opposite sides and each waits 30 updates before moving. The owner clears $7F:CD91 before requesting the pair and then waits for exactly three. Only the final flight path shown here reports each side. Variant four follows the owner by address and reads a globally published step.",
+  "sources": [
+    "EnemyExtractor/README.md",
+    "docs/parity/native-code/x3/x3-gravity-beetle.md",
+    "docs/parity/native-code/x3/x3-blast-hornet.md",
+    "docs/parity/native-code/x3/x3-actor-hamma-hamma.md",
+    "docs/bosses/encounters/X3-Godkarmachine.md",
+    "XSharp.Bosses.X3/GodkarmachineShot.cs",
+    "XSharp.Bosses.X3/Godkarmachine.cs",
+    "XSharp.Bosses.X3/Controllers/GodkarmachineControl.cs"
+  ],
+  "blocks": [
+    {
+      "at": "02D636",
+      "count": 18,
+      "m": 8,
+      "x": 8,
+      "role": "Pre-movement visibility test.",
+      "notes": {
+        "02D645": "Reject unsigned X minus $1E5D plus 32 at or above 320.",
+        "02D654": "Accept unsigned Y minus $1E60 plus 32 below 288.",
+        "02D658": "Otherwise clear +$0E."
+      }
+    },
+    {
+      "at": "02D65B",
+      "count": 8,
+      "m": 8,
+      "x": 8,
+      "role": "Queue visible projectiles.",
+      "notes": {
+        "02D65F": "Set +$0E to $81.",
+        "02D665": "Nonnegative queue offsets are used directly.",
+        "02D667": "Negative offsets select ten.",
+        "02D669": "Dispatch to the queue-specific append path."
+      }
+    },
+    {
+      "at": "02D6CE",
+      "count": 11,
+      "m": 8,
+      "x": 8,
+      "role": "Queue six append.",
+      "notes": {
+        "02D6D3": "Skip the write if 32 entries are already present.",
+        "02D6DA": "Write the slot address as a word.",
+        "02D6DF": "Count the successful append."
+      }
+    },
+    {
+      "at": "02D78E",
+      "count": 26,
+      "m": 8,
+      "x": 8,
+      "role": "Signed 8.8 motion into three-byte coordinates.",
+      "notes": {
+        "02D793": "Add horizontal velocity to the fraction and low X byte.",
+        "02D79F": "Extend the negative velocity before propagating carry.",
+        "02D7A2": "Update the high X byte.",
+        "02D7A9": "Subtract vertical velocity for the Y convention.",
+        "02D7B6": "Prepare the negative extension without changing carry.",
+        "02D7BB": "Pass the borrow through to the high byte.",
+        "02D7C0": "Restore status."
+      }
+    },
+    {
+      "at": "02D7C1",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Movement return.",
+      "notes": {
+        "02D7C1": "Resume this byte-width caller."
+      }
+    },
+    {
+      "at": "02D7F3",
+      "count": 12,
+      "m": 8,
+      "x": 8,
+      "role": "Horizontal movement only.",
+      "notes": {
+        "02D7F8": "Add X velocity.",
+        "02D800": "Negative velocity selects the $FF extension.",
+        "02D804": "Otherwise propagate carry with zero."
+      }
+    },
+    {
+      "at": "02D809",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Horizontal return.",
+      "notes": {
+        "02D809": "Return after nonnegative extension."
+      }
+    },
+    {
+      "at": "02D80A",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "Negative horizontal extension.",
+      "notes": {
+        "02D80C": "Add minus one and carry.",
+        "02D810": "Restore saved status."
+      }
+    },
+    {
+      "at": "02D811",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Horizontal return.",
+      "notes": {
+        "02D811": "Return after negative extension."
+      }
+    },
+    {
+      "at": "02D812",
+      "count": 13,
+      "m": 8,
+      "x": 8,
+      "role": "Vertical movement only.",
+      "notes": {
+        "02D818": "Subtract the vertical word.",
+        "02D820": "Negative speed requires $FF extension.",
+        "02D824": "Otherwise propagate borrow with zero."
+      }
+    },
+    {
+      "at": "02D829",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Vertical return.",
+      "notes": {
+        "02D829": "Return after nonnegative extension."
+      }
+    },
+    {
+      "at": "02D82A",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "Negative vertical extension.",
+      "notes": {
+        "02D82C": "Subtract minus one with the incoming borrow.",
+        "02D830": "Restore saved status."
+      }
+    },
+    {
+      "at": "02D831",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Vertical return.",
+      "notes": {
+        "02D831": "Return after negative extension."
+      }
+    },
+    {
+      "at": "02D8DE",
+      "count": 13,
+      "m": 8,
+      "x": 16,
+      "role": "Eight-slot allocator.",
+      "notes": {
+        "02D8E0": "Begin at $1318.",
+        "02D8E3": "Check both status and phase bytes for zero.",
+        "02D8EA": "Step by $40.",
+        "02D8EE": "Stop before $1518.",
+        "02D8F5": "Return one in A with Z clear when full."
+      }
+    },
+    {
+      "at": "02D8F8",
+      "count": 5,
+      "m": 16,
+      "x": 16,
+      "role": "Allocation success.",
+      "notes": {
+        "02D8FC": "Seed +$28 with three.",
+        "02D8FF": "Set Z explicitly and return a word index."
+      }
+    },
+    {
+      "at": "02D933",
+      "count": 7,
+      "m": 8,
+      "x": 8,
+      "role": "Partial projectile cleanup.",
+      "notes": {
+        "02D935": "Clear the first four bytes as words.",
+        "02D939": "Clear flags at +$0E and +$0F.",
+        "02D93B": "Clear the interaction word at +$2C. The position, velocity and owner fields are untouched."
+      }
+    },
+    {
+      "at": "02E11F",
+      "count": 12,
+      "m": 8,
+      "x": 8,
+      "role": "Turn by one of 32 heading units.",
+      "notes": {
+        "02E126": "Subtract current from target modulo 256.",
+        "02E12B": "A low nibble of zero chooses increment, including the opposite direction.",
+        "02E12F": "Bit four clear also chooses increment.",
+        "02E134": "Otherwise decrement, corresponding to differences 17 through 31 modulo 32."
+      }
+    },
+    {
+      "at": "02E137",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "Positive turn and wrap.",
+      "notes": {
+        "02E13A": "Increment the current heading.",
+        "02E13B": "Restrict either result to five bits.",
+        "02E13D": "Restore the caller status."
+      }
+    },
+    {
+      "at": "02E13E",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Return the new heading.",
+      "notes": {
+        "02E13E": "The caller stores A at +$37."
+      }
+    },
+    {
+      "at": "04B94A",
+      "count": 16,
+      "m": 8,
+      "x": 8,
+      "role": "Sequence tick.",
+      "notes": {
+        "04B94E": "Decrement the delay.",
+        "04B950": "A nonzero delay only requires restoration.",
+        "04B95A": "Advance a three-byte record.",
+        "04B95F": "The status sign selects the relative adjustment path.",
+        "04B963": "Apply the extra displacement."
+      }
+    },
+    {
+      "at": "04B967",
+      "count": 38,
+      "m": 8,
+      "x": 8,
+      "role": "Sequence setup and common marker fetch.",
+      "notes": {
+        "04B96B": "Save the argument.",
+        "04B978": "Scale the group by three for the pointer directory.",
+        "04B989": "Select its bank.",
+        "04B992": "Double the sequence argument.",
+        "04B998": "Both the tick and setup install the new cursor here.",
+        "04B99E": "Set the countdown.",
+        "04B9A4": "Update the status tested by the variant.",
+        "04B9AF": "Restore the caller bank.",
+        "04B9B0": "Restore saved widths."
+      }
+    },
+    {
+      "at": "04B9B1",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Sequence return.",
+      "notes": {
+        "04B9B1": "Resume the caller."
+      }
+    },
+    {
+      "at": "04C0F7",
+      "count": 17,
+      "m": 8,
+      "x": 8,
+      "role": "Terrain flag refresh.",
+      "notes": {
+        "04C0FD": "A zero descriptor skips both probes.",
+        "04C104": "Select scratch as direct page, retaining the projectile address in X.",
+        "04C10C": "Clear only the low byte at +$2B.",
+        "04C10E": "Run both local probes before returning.",
+        "04C114": "Restore D."
+      }
+    },
+    {
+      "at": "04C116",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Terrain return.",
+      "notes": {
+        "04C116": "Resume the variant-specific mask test."
+      }
+    },
+    {
+      "at": "04CB31",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "Common contact gate.",
+      "notes": {
+        "04CB35": "A nonzero +$27 permits the contact tests.",
+        "04CB37": "Variant four normally has a zero byte here."
+      }
+    },
+    {
+      "at": "04CB3A",
+      "count": 12,
+      "m": 8,
+      "x": 16,
+      "role": "First contact target.",
+      "notes": {
+        "04CB3C": "Reject a zero visibility byte.",
+        "04CB41": "A nonzero global also suppresses the test.",
+        "04CB46": "The two mode bytes can select the other target.",
+        "04CB4D": "Use $09D8.",
+        "04CB54": "Carry clear bypasses the response."
+      }
+    },
+    {
+      "at": "04CB59",
+      "count": 8,
+      "m": 8,
+      "x": 16,
+      "role": "Alternate contact target.",
+      "notes": {
+        "04CB5C": "Require occupied $0CC8.",
+        "04CB61": "Require zero at $0CF8.",
+        "04CB66": "Test the second target.",
+        "04CB6A": "Carry clear skips response."
+      }
+    },
+    {
+      "at": "04CB6F",
+      "count": 3,
+      "m": 8,
+      "x": 16,
+      "role": "No contact.",
+      "notes": {
+        "04CB6F": "Restore byte indices and return zero."
+      }
+    },
+    {
+      "at": "04CBBF",
+      "count": 3,
+      "m": 8,
+      "x": 16,
+      "role": "Disabled contact.",
+      "notes": {
+        "04CBBF": "Normalize both widths and return zero."
+      }
+    },
+    {
+      "at": "04D308",
+      "count": 11,
+      "m": 8,
+      "x": 8,
+      "role": "Player-relative heading inputs.",
+      "notes": {
+        "04D30D": "Copy projectile X to scratch.",
+        "04D312": "Copy projectile Y.",
+        "04D315": "Load player X.",
+        "04D31B": "Load player Y.",
+        "04D321": "Bypass the alternate entry."
+      }
+    },
+    {
+      "at": "04D326",
+      "count": 21,
+      "m": 16,
+      "x": 8,
+      "role": "Direction selector differences.",
+      "notes": {
+        "04D32C": "Use scratch as direct page.",
+        "04D332": "Subtract projectile X from player X.",
+        "04D33C": "Store the absolute horizontal distance for a negative result.",
+        "04D340": "Include the horizontal sign in the selector.",
+        "04D347": "Subtract player Y from projectile Y."
+      }
+    },
+    {
+      "at": "04D34B",
+      "count": 43,
+      "m": 16,
+      "x": 8,
+      "role": "Heading quantization.",
+      "notes": {
+        "04D355": "Add the Y sign offset.",
+        "04D35D": "Compare magnitudes before ordering the axes.",
+        "04D369": "Mark a swap.",
+        "04D379": "Limit refinement to four passes.",
+        "04D38F": "Read the resulting byte heading.",
+        "04D392": "Restore status."
+      }
+    },
+    {
+      "at": "04D393",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Heading return.",
+      "notes": {
+        "04D393": "Resume with the heading in A."
+      }
+    },
+    {
+      "at": "058E14",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Owner phase selector.",
+      "notes": {
+        "058E16": "Phase two contains the three attack producers."
+      }
+    },
+    {
+      "at": "058F8E",
+      "count": 12,
+      "m": 8,
+      "x": 8,
+      "role": "Owner active dispatch and hit gate.",
+      "notes": {
+        "058F98": "Run the attack before the contact checks.",
+        "058FA3": "A negative result begins defeat.",
+        "058FA5": "A positive result triggers the separate hit delay.",
+        "058FA9": "Zero health also begins defeat."
+      }
+    },
+    {
+      "at": "058FB1",
+      "count": 9,
+      "m": 8,
+      "x": 8,
+      "role": "Owner hit delay.",
+      "notes": {
+        "058FB9": "Set 60 before publishing current state."
+      }
+    },
+    {
+      "at": "058FC5",
+      "count": 18,
+      "m": 8,
+      "x": 8,
+      "role": "Publish owner state.",
+      "notes": {
+        "058FC7": "Set phase four on defeat.",
+        "058FDF": "Publish phase to $1F54.",
+        "058FE4": "Publish action to $1F55.",
+        "058FE9": "Publish step to $1F56.",
+        "058FEC": "Then update the sequence."
+      }
+    },
+    {
+      "at": "058FFC",
+      "count": 9,
+      "m": 8,
+      "x": 8,
+      "role": "Choose the attack.",
+      "notes": {
+        "058FFE": "Hold until the byte reaches zero.",
+        "059002": "Read only the low player X byte.",
+        "059007": "Below 160 draw a choice bit.",
+        "05900B": "At or above 160 select action six for the pair."
+      }
+    },
+    {
+      "at": "05900E",
+      "count": 6,
+      "m": 8,
+      "x": 8,
+      "role": "Random branch.",
+      "notes": {
+        "059014": "A clear bit selects action two.",
+        "059018": "A set bit selects the separate action four."
+      }
+    },
+    {
+      "at": "05901B",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Wave choice.",
+      "notes": {
+        "05901D": "Set action two."
+      }
+    },
+    {
+      "at": "059020",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Wave switch.",
+      "notes": {
+        "059022": "Index by the published step."
+      }
+    },
+    {
+      "at": "059035",
+      "count": 12,
+      "m": 8,
+      "x": 8,
+      "role": "Start the volley.",
+      "notes": {
+        "059039": "Mask the generator to two bits.",
+        "05903C": "Store a count from one through four.",
+        "059044": "Set the first delay to 20.",
+        "059046": "Request the attached variant."
+      }
+    },
+    {
+      "at": "059050",
+      "count": 6,
+      "m": 8,
+      "x": 8,
+      "role": "Volley delay.",
+      "notes": {
+        "059052": "Wait until zero.",
+        "059058": "Clear the height flag."
+      }
+    },
+    {
+      "at": "05905B",
+      "count": 12,
+      "m": 8,
+      "x": 8,
+      "role": "Compare height.",
+      "notes": {
+        "059060": "Compare only the low Y bytes.",
+        "059064": "Select step eight if the player byte is at least the owner byte.",
+        "059068": "Clear the shot latch."
+      }
+    },
+    {
+      "at": "059077",
+      "count": 12,
+      "m": 8,
+      "x": 8,
+      "role": "Alternate height setup.",
+      "notes": {
+        "059079": "Load 80 before selecting step six.",
+        "059081": "Clear three words.",
+        "05908D": "Delegate the position adjustment."
+      }
+    },
+    {
+      "at": "059090",
+      "count": 11,
+      "m": 8,
+      "x": 8,
+      "role": "Alternate height progression.",
+      "notes": {
+        "059096": "Carry set keeps the height correction active.",
+        "05909A": "Otherwise move directly to the firing step.",
+        "05909C": "Reset the shot latch."
+      }
+    },
+    {
+      "at": "0590AB",
+      "count": 7,
+      "m": 8,
+      "x": 8,
+      "role": "Height correction.",
+      "notes": {
+        "0590AE": "Decrement the low Y byte.",
+        "0590B2": "Continue until expiry.",
+        "0590B6": "Select step ten."
+      }
+    },
+    {
+      "at": "0590B9",
+      "count": 16,
+      "m": 8,
+      "x": 8,
+      "role": "Fire one horizontal wave per latch.",
+      "notes": {
+        "0590BB": "A nonzero latch bypasses creation.",
+        "0590C1": "A clear marker bit six skips both the spawn and completion check here.",
+        "0590C3": "Set the latch before trying to allocate.",
+        "0590C5": "Request variant zero.",
+        "0590CA": "A negative marker permits the next step.",
+        "0590D2": "The height flag selects a 48-tick branch."
+      }
+    },
+    {
+      "at": "0590D9",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Other volley continuation.",
+      "notes": {
+        "0590DB": "Proceed to step ten."
+      }
+    },
+    {
+      "at": "0590DE",
+      "count": 31,
+      "m": 8,
+      "x": 8,
+      "role": "Reposition owner.",
+      "notes": {
+        "0590F8": "Wait until low Y reaches $8A.",
+        "059103": "Clamp using the room reference.",
+        "059119": "Load 48.",
+        "05911D": "Select step twelve."
+      }
+    },
+    {
+      "at": "059126",
+      "count": 8,
+      "m": 8,
+      "x": 8,
+      "role": "Count waves.",
+      "notes": {
+        "059128": "Wait for zero.",
+        "05912A": "Decrement the volley count.",
+        "05912C": "Zero starts recovery.",
+        "059130": "Otherwise recheck height for another wave."
+      }
+    },
+    {
+      "at": "059135",
+      "count": 7,
+      "m": 8,
+      "x": 8,
+      "role": "Arm recovery.",
+      "notes": {
+        "059137": "Publish step fourteen to end the attached variant.",
+        "05913B": "Load 30."
+      }
+    },
+    {
+      "at": "059144",
+      "count": 8,
+      "m": 8,
+      "x": 8,
+      "role": "Recovery.",
+      "notes": {
+        "059146": "Hold until zero.",
+        "05914C": "Return to action zero."
+      }
+    },
+    {
+      "at": "0591C8",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Orb pair controller.",
+      "notes": {
+        "0591CA": "Select setup, delay or wait for both completion bits."
+      }
+    },
+    {
+      "at": "0591D3",
+      "count": 7,
+      "m": 8,
+      "x": 8,
+      "role": "Prepare the pair.",
+      "notes": {
+        "0591D5": "Set a 30-tick owner delay before the separate orb delays.",
+        "0591DD": "Start sequence one."
+      }
+    },
+    {
+      "at": "0591E2",
+      "count": 8,
+      "m": 8,
+      "x": 8,
+      "role": "Launch the pair.",
+      "notes": {
+        "0591E4": "Wait for zero.",
+        "0591E8": "Clear the completion byte before attempting allocation.",
+        "0591EC": "Request up to two projectiles.",
+        "0591F1": "Enter the wait even if fewer than two were allocated."
+      }
+    },
+    {
+      "at": "0591F4",
+      "count": 9,
+      "m": 8,
+      "x": 8,
+      "role": "Owner completion test.",
+      "notes": {
+        "0591FA": "Require exactly three, with no timeout or retry here.",
+        "0591FE": "Load 60.",
+        "059200": "Return to action zero."
+      }
+    },
+    {
+      "at": "05927F",
+      "count": 16,
+      "m": 8,
+      "x": 8,
+      "role": "Producer requests two steering variants.",
+      "notes": {
+        "059285": "Failure on the first request skips both.",
+        "059287": "Fill the first record.",
+        "05928C": "Select variant two.",
+        "059291": "Mark the first side with one.",
+        "059298": "Failure on the second leaves the first allocated.",
+        "05929F": "Also select variant two.",
+        "0592A4": "Mark the second side with two."
+      }
+    },
+    {
+      "at": "0592A9",
+      "count": 7,
+      "m": 8,
+      "x": 8,
+      "role": "Producer requests an attached variant.",
+      "notes": {
+        "0592AF": "Full pool returns immediately.",
+        "0592B1": "Initialize the slot.",
+        "0592B6": "Select variant four."
+      }
+    },
+    {
+      "at": "0592BB",
+      "count": 7,
+      "m": 8,
+      "x": 8,
+      "role": "Producer requests a horizontal variant.",
+      "notes": {
+        "0592C1": "Skip all writes when full.",
+        "0592C3": "Fill the record.",
+        "0592C6": "Set variant zero.",
+        "0592C9": "All three producers restore byte registers."
+      }
+    },
+    {
+      "at": "0592CC",
+      "count": 22,
+      "m": 8,
+      "x": 16,
+      "role": "Shared primary projectile creation.",
+      "notes": {
+        "0592CE": "Mark the free slot occupied.",
+        "0592D3": "Write projectile ID $1D.",
+        "0592D8": "Copy +$16.",
+        "0592E6": "Combine the parent attribute with +$38 and $30, then increment twice.",
+        "0592ED": "Copy integer X.",
+        "0592F2": "Copy integer Y.",
+        "0592F6": "Save the direct-page pointer for variant four.",
+        "0592F9": "Restore byte accumulator but retain word X."
+      }
+    },
+    {
+      "at": "078AA3",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Introduction phase switch.",
+      "notes": {
+        "078AA5": "Three local phase words."
+      }
+    },
+    {
+      "at": "078C93",
+      "count": 11,
+      "m": 8,
+      "x": 8,
+      "role": "Introduction handoff.",
+      "notes": {
+        "078C99": "Require three at $7F:CD90, distinct from the later projectile completion byte.",
+        "078C9D": "Request an enemy record.",
+        "078CA1": "A failed search leaves the introduction in place.",
+        "078CA8": "Set enemy $5D.",
+        "078CAD": "Retire the introduction after success."
+      }
+    },
+    {
+      "at": "078CB1",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Introduction wait.",
+      "notes": {
+        "078CB1": "Restore byte indices on either early return."
+      }
+    },
+    {
+      "at": "089A28",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Six projectile phases.",
+      "notes": {
+        "089A28": "Load a byte offset from +$01.",
+        "089A2A": "Read one local word directly with that offset."
+      }
+    },
+    {
+      "at": "089A39",
+      "count": 6,
+      "m": 8,
+      "x": 8,
+      "role": "Initial phase.",
+      "notes": {
+        "089A3B": "Commit to phase two.",
+        "089A3D": "Reset +$02 and +$03.",
+        "089A41": "Read the variant as an existing byte offset.",
+        "089A43": "Dispatch with no doubling or range check."
+      }
+    },
+    {
+      "at": "089A4C",
+      "count": 18,
+      "m": 8,
+      "x": 8,
+      "role": "Variant zero.",
+      "notes": {
+        "089A4E": "Set occupancy bit six.",
+        "089A52": "Write eight to both contact bytes.",
+        "089A58": "Select two.",
+        "089A60": "Complete the word $EE18.",
+        "089A64": "Set horizontal speed high byte to $FC.",
+        "089A66": "Complete speed -$0400.",
+        "089A6A": "Select queue offset six.",
+        "089A6E": "Tail to sequence initialization with ten."
+      }
+    },
+    {
+      "at": "089A72",
+      "count": 14,
+      "m": 8,
+      "x": 8,
+      "role": "Variant four.",
+      "notes": {
+        "089A72": "Clear both contact bytes.",
+        "089A78": "Select $0D.",
+        "089A7C": "Set the attribute mask $30.",
+        "089A84": "Complete the word $EE18.",
+        "089A8C": "Tail to sequence initialization with seven."
+      }
+    },
+    {
+      "at": "089A90",
+      "count": 21,
+      "m": 8,
+      "x": 8,
+      "role": "Variant two, odd direction.",
+      "notes": {
+        "089A92": "Set both contact bytes to 15.",
+        "089A9C": "Test bit zero of +$3A before widening A.",
+        "089AA0": "Clear bit selects the alternate offset.",
+        "089AA5": "Write $0018 across +$37 and +$38.",
+        "089AAD": "Move X left 28.",
+        "089AB5": "Move Y down four.",
+        "089ABA": "Carry speed -$0400 to the common stores."
+      }
+    },
+    {
+      "at": "089ABC",
+      "count": 7,
+      "m": 16,
+      "x": 8,
+      "role": "Variant two, even direction.",
+      "notes": {
+        "089ABF": "Write $0008 at +$37.",
+        "089AC7": "Move X right 24, leaving Y alone.",
+        "089AC9": "Choose +$0400."
+      }
+    },
+    {
+      "at": "089ACC",
+      "count": 11,
+      "m": 16,
+      "x": 8,
+      "role": "Variant two common setup.",
+      "notes": {
+        "089ACC": "Set signed X speed.",
+        "089ACE": "Zero Y speed.",
+        "089AD3": "Select $EE22.",
+        "089AD9": "Replace the high byte of the preceding +$37 word with 30.",
+        "089AE1": "Start sequence eleven."
+      }
+    },
+    {
+      "at": "089AE5",
+      "count": 5,
+      "m": 8,
+      "x": 8,
+      "role": "Phase six.",
+      "notes": {
+        "089AE7": "Negative +$33 bypasses the countdown.",
+        "089AE9": "Decrement +$30 as a byte, including wrap from zero.",
+        "089AEB": "Nonzero runs the active body without rewriting phase six.",
+        "089AED": "Otherwise tail to external service."
+      }
+    },
+    {
+      "at": "089AF1",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Phase eight.",
+      "notes": {
+        "089AF3": "Set phase two.",
+        "089AF5": "Enter active logic immediately."
+      }
+    },
+    {
+      "at": "089AF7",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Phase ten.",
+      "notes": {
+        "089AF7": "Delegate to the shared long target."
+      }
+    },
+    {
+      "at": "089AFB",
+      "count": 5,
+      "m": 8,
+      "x": 8,
+      "role": "Active precondition.",
+      "notes": {
+        "089B00": "Only exact $04 at $1F54 selects the early exit.",
+        "089B02": "Store four as the next phase.",
+        "089B04": "Return without calling the variant."
+      }
+    },
+    {
+      "at": "089B05",
+      "count": 5,
+      "m": 8,
+      "x": 8,
+      "role": "Active ordering.",
+      "notes": {
+        "089B05": "Service the current position first.",
+        "089B0B": "Invoke the variant as a local subroutine.",
+        "089B0E": "Run the common interaction service after it returns.",
+        "089B12": "Tail to the common sequence step."
+      }
+    },
+    {
+      "at": "089B1C",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Variant zero step table.",
+      "notes": {
+        "089B1E": "The step is already a byte displacement."
+      }
+    },
+    {
+      "at": "089B2B",
+      "count": 11,
+      "m": 8,
+      "x": 8,
+      "role": "Variant zero step zero, horizontal flight.",
+      "notes": {
+        "089B2B": "Update X before terrain processing.",
+        "089B37": "Without either low collision bit continue next tick.",
+        "089B39": "On contact clear +$26 only.",
+        "089B3D": "Start sequence eleven.",
+        "089B43": "Wait in step two."
+      }
+    },
+    {
+      "at": "089B46",
+      "count": 24,
+      "m": 8,
+      "x": 8,
+      "role": "Variant zero step two, split on the sequence marker.",
+      "notes": {
+        "089B48": "Wait for a negative +$0F.",
+        "089B4E": "Transfer the X velocity word into Y velocity.",
+        "089B50": "Clear horizontal speed.",
+        "089B56": "Set bit seven for the first child.",
+        "089B58": "Attempt the first spawn.",
+        "089B63": "Negate the vertical velocity.",
+        "089B69": "Clear bit seven for the second child.",
+        "089B6B": "Attempt the second spawn even if the first failed.",
+        "089B70": "Request cleanup of the current record regardless of success."
+      }
+    },
+    {
+      "at": "089B79",
+      "count": 13,
+      "m": 8,
+      "x": 8,
+      "role": "Variant zero step four, child initialization.",
+      "notes": {
+        "089B81": "Finish installing $EE27.",
+        "089B85": "Set both contact bytes to six.",
+        "089B8B": "Start sequence twelve.",
+        "089B91": "Select vertical flight."
+      }
+    },
+    {
+      "at": "089B94",
+      "count": 11,
+      "m": 8,
+      "x": 8,
+      "role": "Variant zero step six, vertical flight.",
+      "notes": {
+        "089B94": "Update Y first.",
+        "089BA0": "Continue until terrain flags include mask $0C.",
+        "089BA2": "Clear +$26.",
+        "089BA6": "Start sequence eleven.",
+        "089BAC": "Wait in step eight."
+      }
+    },
+    {
+      "at": "089BAF",
+      "count": 5,
+      "m": 8,
+      "x": 8,
+      "role": "Variant zero step eight.",
+      "notes": {
+        "089BB1": "A nonnegative marker holds.",
+        "089BB5": "Otherwise select phase four."
+      }
+    },
+    {
+      "at": "089BB8",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Variant two switch.",
+      "notes": {
+        "089BBA": "Select delay, steering or final flight."
+      }
+    },
+    {
+      "at": "089BC3",
+      "count": 9,
+      "m": 8,
+      "x": 8,
+      "role": "Initial delay.",
+      "notes": {
+        "089BC3": "Decrement the initial 30.",
+        "089BC5": "Return until zero.",
+        "089BC9": "Load 60.",
+        "089BCD": "Set the steering divider to two.",
+        "089BD1": "Select step two."
+      }
+    },
+    {
+      "at": "089BD4",
+      "count": 6,
+      "m": 8,
+      "x": 8,
+      "role": "Steering interval.",
+      "notes": {
+        "089BD4": "Move before checking the timer.",
+        "089BDA": "Continue through a post-decrement value of zero.",
+        "089BDE": "The 61st movement decrements zero to $FF and selects step four."
+      }
+    },
+    {
+      "at": "089BE1",
+      "count": 9,
+      "m": 8,
+      "x": 8,
+      "role": "Steer on alternate passes.",
+      "notes": {
+        "089BE3": "Skip on the first tick of each pair.",
+        "089BE7": "Reload two.",
+        "089BE9": "Obtain a target direction.",
+        "089BEF": "Unequal headings use the turn path.",
+        "089BF1": "Equal headings use the doubled vector."
+      }
+    },
+    {
+      "at": "089BF5",
+      "count": 7,
+      "m": 8,
+      "x": 8,
+      "role": "Heading correction.",
+      "notes": {
+        "089BF5": "Save the target direction.",
+        "089BFA": "Save the current direction in a separate byte.",
+        "089BFD": "Resolve the turn.",
+        "089C01": "Keep the returned heading.",
+        "089C03": "Apply the other velocity scale."
+      }
+    },
+    {
+      "at": "089C07",
+      "count": 10,
+      "m": 8,
+      "x": 8,
+      "role": "Final flight.",
+      "notes": {
+        "089C07": "Refresh the doubled vector.",
+        "089C0A": "Integrate the coordinates.",
+        "089C10": "The +$0E check uses the pre-movement service result.",
+        "089C18": "When zero, OR the side mask into $7F:CD91.",
+        "089C1E": "Select cleanup."
+      }
+    },
+    {
+      "at": "089C21",
+      "count": 7,
+      "m": 8,
+      "x": 8,
+      "role": "Variant four follows the producer.",
+      "notes": {
+        "089C23": "Select its stored parent pointer.",
+        "089C25": "Read a byte through the word index.",
+        "089C28": "Replace only the low integer Y byte. The high byte remains local.",
+        "089C2E": "Dispatch on +$03."
+      }
+    },
+    {
+      "at": "089C37",
+      "count": 10,
+      "m": 8,
+      "x": 8,
+      "role": "Producer command gate.",
+      "notes": {
+        "089C3C": "Command eight selects the reusable branch.",
+        "089C40": "Ignore any remaining command except $0E.",
+        "089C44": "On $0E select terminal step four.",
+        "089C48": "Start sequence eight."
+      }
+    },
+    {
+      "at": "089C4D",
+      "count": 5,
+      "m": 8,
+      "x": 8,
+      "role": "Reusable branch.",
+      "notes": {
+        "089C4F": "Select step two.",
+        "089C53": "Start sequence nine.",
+        "089C57": "Also the no-command return."
+      }
+    },
+    {
+      "at": "089C58",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "Rearm.",
+      "notes": {
+        "089C5A": "Wait for a negative marker.",
+        "089C5C": "Restore step zero."
+      }
+    },
+    {
+      "at": "089C5F",
+      "count": 5,
+      "m": 8,
+      "x": 8,
+      "role": "Finish.",
+      "notes": {
+        "089C61": "Wait for a negative marker.",
+        "089C65": "Select phase four."
+      }
+    },
+    {
+      "at": "089C68",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Phase four.",
+      "notes": {
+        "089C68": "Tail directly to projectile cleanup."
+      }
+    },
+    {
+      "at": "089C6C",
+      "count": 29,
+      "m": 8,
+      "x": 8,
+      "role": "Spawn a split child.",
+      "notes": {
+        "089C72": "Failure skips every child write.",
+        "089C79": "Select the same projectile $1D.",
+        "089C7E": "Copy the parent mode over the allocator default.",
+        "089C8B": "Start directly in active phase two.",
+        "089C90": "Begin at step four, bypassing the horizontal path.",
+        "089C93": "Explicitly set variant zero.",
+        "089C98": "Copy the current attribute including the direction bit.",
+        "089C9F": "Copy integer X and Y.",
+        "089CA9": "Copy both velocity words.",
+        "089CB2": "Store the spawning direct page at +$3E."
+      }
+    },
+    {
+      "at": "089CB5",
+      "count": 2,
+      "m": 16,
+      "x": 16,
+      "role": "Split return.",
+      "notes": {
+        "089CB5": "Success and failure normalize both widths before returning."
+      }
+    },
+    {
+      "at": "089CB8",
+      "count": 14,
+      "m": 8,
+      "x": 8,
+      "role": "Doubled direction vector.",
+      "notes": {
+        "089CBA": "Read only the heading byte.",
+        "089CBD": "Multiply by four in byte width for a pair of words.",
+        "089CC5": "Store twice the horizontal component.",
+        "089CCB": "Store twice the vertical component."
+      }
+    },
+    {
+      "at": "089CD0",
+      "count": 12,
+      "m": 8,
+      "x": 8,
+      "role": "Single-scale steering vector.",
+      "notes": {
+        "089CD2": "Read the corrected heading.",
+        "089CD5": "Select a four-byte entry.",
+        "089CDC": "Store X without doubling.",
+        "089CE1": "Store Y without doubling."
+      }
+    },
+    {
+      "at": "80DC59",
+      "count": 16,
+      "m": 8,
+      "x": 8,
+      "role": "Ordinary projectile sweep.",
+      "notes": {
+        "80DC5B": "First slot is $1318.",
+        "80DC5E": "Set D before forcing byte registers.",
+        "80DC63": "Empty records skip the controller.",
+        "80DC65": "Snapshot and dispatch occupied records.",
+        "80DC6B": "Switch stride path when $1F26 becomes nonzero.",
+        "80DC70": "Advance $40.",
+        "80DC73": "End before $1518."
+      }
+    },
+    {
+      "at": "80DC7B",
+      "count": 9,
+      "m": 8,
+      "x": 8,
+      "role": "Restricted sweep.",
+      "notes": {
+        "80DC85": "Ignore empty records.",
+        "80DC87": "Positive status bypasses the controller.",
+        "80DC89": "Negative status invokes the dispatch without the position snapshot."
+      }
+    },
+    {
+      "at": "80DC8E",
+      "count": 12,
+      "m": 8,
+      "x": 8,
+      "role": "Restricted service and stride.",
+      "notes": {
+        "80DC90": "A positive slot can reach the visibility helper if +$0E is negative.",
+        "80DC99": "Recheck the mode before choosing the next scan body.",
+        "80DCA4": "Continue with the next of eight records."
+      }
+    },
+    {
+      "at": "80DCA9",
+      "count": 8,
+      "m": 8,
+      "x": 8,
+      "role": "Regular scan snapshots.",
+      "notes": {
+        "80DCAD": "Save X at +$22.",
+        "80DCB1": "Save Y at +$24.",
+        "80DCB3": "The restricted scan enters here without refreshing these words.",
+        "80DCB7": "Clear bit seven before the ID dispatch."
+      }
+    },
+    {
+      "at": "80DCB9",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "Byte-indexed dispatcher for this pool.",
+      "notes": {
+        "80DCB9": "Read the slot-local selector.",
+        "80DCBB": "Double the byte ID for a two-byte program-bank table.",
+        "80DCBD": "Dispatch using a word in bank $80 at $F8D8 plus this displacement."
+      }
+    },
+    {
+      "at": "80DD20",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "Enemy dispatch in its own directory.",
+      "notes": {
+        "80DD20": "Read the owner ID.",
+        "80DD24": "Use twice that ID as a program-bank word offset."
+      }
+    },
+    {
+      "at": "80F9CA",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Program-bank bridge for the assigned selector.",
+      "notes": {
+        "80F9CA": "Call the long handler with the corresponding slot selected by D.",
+        "80F9CE": "Return through the original short frame."
+      }
+    },
+    {
+      "at": "80FC60",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Introduction bridge.",
+      "notes": {
+        "80FC60": "Call enemy $45.",
+        "80FC64": "Return to the enemy sweep."
+      }
+    },
+    {
+      "at": "80FCD8",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Godkarmachine owner bridge.",
+      "notes": {
+        "80FCD8": "Call the owner.",
+        "80FCDC": "Unwind the short return."
+      }
+    }
+  ],
+  "fields": [
+    {
+      "base": "Projectile $1D",
+      "offset": "+$00",
+      "size": 1,
+      "meaning": "Status used by both sweeps. Variant zero also sets bit six.",
+      "refs": [
+        "80DC61",
+        "80DC83",
+        "0592CE",
+        "089A4E"
+      ]
+    },
+    {
+      "base": "Projectile $1D",
+      "offset": "+$01",
+      "size": 1,
+      "meaning": "Even phase offset. The split child starts at two, bypassing setup.",
+      "refs": [
+        "089A28",
+        "089A3B",
+        "089AF3",
+        "089B02",
+        "089C8B"
+      ]
+    },
+    {
+      "base": "Projectile $1D",
+      "offset": "+$03",
+      "size": 1,
+      "meaning": "Independent step within each variant. Initialized to four on a split.",
+      "refs": [
+        "089A3F",
+        "089B1C",
+        "089BB8",
+        "089C2C",
+        "089C90"
+      ]
+    },
+    {
+      "base": "Projectile $1D",
+      "offset": "+$04",
+      "size": 3,
+      "meaning": "Fractional X followed by an integer word. The producers write only the integer part.",
+      "refs": [
+        "0592ED",
+        "089C9F",
+        "02D795"
+      ]
+    },
+    {
+      "base": "Projectile $1D",
+      "offset": "+$07",
+      "size": 3,
+      "meaning": "Fractional Y then an integer word. Variant four follows only the low integer byte.",
+      "refs": [
+        "0592F2",
+        "089C28",
+        "02D7AB"
+      ]
+    },
+    {
+      "base": "Projectile $1D",
+      "offset": "+$0A",
+      "size": 1,
+      "meaning": "Table-local ID selected by the owner and split producer.",
+      "refs": [
+        "0592D3",
+        "089C79",
+        "80DCB9"
+      ]
+    },
+    {
+      "base": "Projectile $1D",
+      "offset": "+$0B",
+      "size": 1,
+      "meaning": "Variant offset zero for the wave, two for a steering orb and four for the attached object.",
+      "refs": [
+        "05928C",
+        "0592B6",
+        "0592C6",
+        "089A41",
+        "089B09"
+      ]
+    },
+    {
+      "base": "Projectile $1D",
+      "offset": "+$0E",
+      "size": 1,
+      "meaning": "Pre-movement visibility status. Final flight checks it after motion.",
+      "refs": [
+        "02D658",
+        "02D65F",
+        "089C0E"
+      ]
+    },
+    {
+      "base": "Projectile $1D",
+      "offset": "+$0F",
+      "size": 1,
+      "meaning": "Sequence status. Negative allows the wave split or the attached transition.",
+      "refs": [
+        "089B46",
+        "089BAF",
+        "089C58",
+        "089C5F"
+      ]
+    },
+    {
+      "base": "Projectile $1D",
+      "offset": "+$11",
+      "size": 1,
+      "meaning": "Attributes inherited from the producer with bit seven distinguishing split directions.",
+      "refs": [
+        "0592E6",
+        "089B56",
+        "089B69",
+        "089C98"
+      ]
+    },
+    {
+      "base": "Projectile $1D",
+      "offset": "+$1A",
+      "size": 2,
+      "meaning": "Horizontal speed, transferred to vertical speed when splitting.",
+      "refs": [
+        "089ACC",
+        "089B4C",
+        "089B50",
+        "089CC5",
+        "089CDC"
+      ]
+    },
+    {
+      "base": "Projectile $1D",
+      "offset": "+$1C",
+      "size": 2,
+      "meaning": "Vertical speed subtracted from Y, negated for the second attempted split.",
+      "refs": [
+        "089B4E",
+        "089B63",
+        "089CCB",
+        "089CE1",
+        "02D7A9"
+      ]
+    },
+    {
+      "base": "Projectile $1D",
+      "offset": "+$20",
+      "size": 2,
+      "meaning": "Terrain descriptor word, $EE18, $EE22 or $EE27.",
+      "refs": [
+        "089A60",
+        "089AD3",
+        "089B81",
+        "04C0FB"
+      ]
+    },
+    {
+      "base": "Projectile $1D",
+      "offset": "+$26",
+      "size": 1,
+      "meaning": "Contact value cleared by the terrain responses.",
+      "refs": [
+        "089A52",
+        "089A72",
+        "089A92",
+        "089B39",
+        "089BA2"
+      ]
+    },
+    {
+      "base": "Projectile $1D",
+      "offset": "+$27",
+      "size": 1,
+      "meaning": "Companion value controlling admission to the common contact check.",
+      "refs": [
+        "089A54",
+        "089A74",
+        "089A94",
+        "089B87",
+        "04CB33"
+      ]
+    },
+    {
+      "base": "Projectile $1D",
+      "offset": "+$28",
+      "size": 1,
+      "meaning": "Mode initialized by the allocator then replaced by setup or copied from the source.",
+      "refs": [
+        "02D8FC",
+        "089A58",
+        "089A78",
+        "089A98",
+        "089C7E"
+      ]
+    },
+    {
+      "base": "Projectile $1D",
+      "offset": "+$2B",
+      "size": 1,
+      "meaning": "Terrain flags tested with $03 horizontally and $0C vertically.",
+      "refs": [
+        "04C10C",
+        "089B33",
+        "089B9C"
+      ]
+    },
+    {
+      "base": "Projectile $1D",
+      "offset": "+$30",
+      "size": 1,
+      "meaning": "Decremented in phase six unless +$33 is negative.",
+      "refs": [
+        "089AE9"
+      ]
+    },
+    {
+      "base": "Projectile $1D",
+      "offset": "+$37",
+      "size": 1,
+      "meaning": "Five-bit heading, initialized to 24 or eight. Initial word writes overlap the next byte.",
+      "refs": [
+        "089AA5",
+        "089ABF",
+        "089C01",
+        "089CBA"
+      ]
+    },
+    {
+      "base": "Projectile $1D",
+      "offset": "+$38",
+      "size": 1,
+      "meaning": "Initial delay 30, then countdown from 60 through zero.",
+      "refs": [
+        "089AD9",
+        "089BC3",
+        "089BC9",
+        "089BD8"
+      ]
+    },
+    {
+      "base": "Projectile $1D",
+      "offset": "+$39",
+      "size": 1,
+      "meaning": "Divider of two for the heading adjustment.",
+      "refs": [
+        "089BCD",
+        "089BE1",
+        "089BE7"
+      ]
+    },
+    {
+      "base": "Projectile $1D",
+      "offset": "+$3A",
+      "size": 1,
+      "meaning": "Steering side and completion mask, one for the first and two for the second.",
+      "refs": [
+        "059291",
+        "0592A4",
+        "089A9A",
+        "089C16"
+      ]
+    },
+    {
+      "base": "Projectile $1D",
+      "offset": "+$3E",
+      "size": 2,
+      "meaning": "Producer slot address. Only the attached path dereferences it in these variants.",
+      "refs": [
+        "0592F6",
+        "089C23",
+        "089CB2"
+      ]
+    },
+    {
+      "base": "WRAM",
+      "offset": "$1F54",
+      "size": 1,
+      "meaning": "Exact value four forces the cleanup phase before normal service.",
+      "refs": [
+        "089AFB"
+      ]
+    },
+    {
+      "base": "WRAM",
+      "offset": "$1F56",
+      "size": 1,
+      "meaning": "Attached commands eight and fourteen.",
+      "refs": [
+        "089C37"
+      ]
+    },
+    {
+      "base": "WRAM bank $7F",
+      "offset": "$CD91",
+      "size": 1,
+      "meaning": "Orb completion byte reset before allocation. The owner waits for exactly three.",
+      "refs": [
+        "0591E8",
+        "089C12",
+        "089C18",
+        "0591F4"
+      ]
+    },
+    {
+      "base": "WRAM",
+      "offset": "$1F26",
+      "size": 1,
+      "meaning": "Projectile sweep mode, checked after each slot.",
+      "refs": [
+        "80DC68",
+        "80DC96"
+      ]
+    },
+    {
+      "base": "Enemy $5D",
+      "offset": "+$03",
+      "size": 1,
+      "meaning": "Attack step copied to the global read by the attached projectile.",
+      "refs": [
+        "059020",
+        "058FE7",
+        "058FE9"
+      ]
+    },
+    {
+      "base": "Enemy $5D",
+      "offset": "+$36",
+      "size": 1,
+      "meaning": "Firing latch consumed even if no slot is free.",
+      "refs": [
+        "059068",
+        "0590B9",
+        "0590C3"
+      ]
+    }
+  ],
+  "pointers": [
+    {
+      "at": "02D66C",
+      "width": 2,
+      "bank": "02",
+      "target": "02D68F",
+      "use": "02D669",
+      "meaning": "Queue offset offset $00 selects the word in bank $02."
+    },
+    {
+      "at": "02D66E",
+      "width": 2,
+      "bank": "02",
+      "target": "02D6A4",
+      "use": "02D669",
+      "meaning": "Queue offset offset $02 selects the word in bank $02."
+    },
+    {
+      "at": "02D670",
+      "width": 2,
+      "bank": "02",
+      "target": "02D6B9",
+      "use": "02D669",
+      "meaning": "Queue offset offset $04 selects the word in bank $02."
+    },
+    {
+      "at": "02D672",
+      "width": 2,
+      "bank": "02",
+      "target": "02D6CE",
+      "use": "02D669",
+      "meaning": "Queue offset offset $06 selects the word in bank $02."
+    },
+    {
+      "at": "02D674",
+      "width": 2,
+      "bank": "02",
+      "target": "02D6E3",
+      "use": "02D669",
+      "meaning": "Queue offset offset $08 selects the word in bank $02."
+    },
+    {
+      "at": "02D676",
+      "width": 2,
+      "bank": "02",
+      "target": "02D67A",
+      "use": "02D669",
+      "meaning": "Queue offset offset $0A selects the word in bank $02."
+    },
+    {
+      "at": "058E19",
+      "width": 2,
+      "bank": "05",
+      "target": "058E47",
+      "use": "058E16",
+      "meaning": "Owner phase offset $00 selects the word in bank $05."
+    },
+    {
+      "at": "058E1B",
+      "width": 2,
+      "bank": "05",
+      "target": "058F8E",
+      "use": "058E16",
+      "meaning": "Owner phase offset $02 selects the word in bank $05."
+    },
+    {
+      "at": "058E1D",
+      "width": 2,
+      "bank": "05",
+      "target": "059209",
+      "use": "058E16",
+      "meaning": "Owner phase offset $04 selects the word in bank $05."
+    },
+    {
+      "at": "058E1F",
+      "width": 2,
+      "bank": "05",
+      "target": "058E25",
+      "use": "058E16",
+      "meaning": "Owner phase offset $06 selects the word in bank $05."
+    },
+    {
+      "at": "058E21",
+      "width": 2,
+      "bank": "05",
+      "target": "058E31",
+      "use": "058E16",
+      "meaning": "Owner phase offset $08 selects the word in bank $05."
+    },
+    {
+      "at": "058E23",
+      "width": 2,
+      "bank": "05",
+      "target": "058E37",
+      "use": "058E16",
+      "meaning": "Owner phase offset $0A selects the word in bank $05."
+    },
+    {
+      "at": "058FF4",
+      "width": 2,
+      "bank": "05",
+      "target": "058FFC",
+      "use": "058F98",
+      "meaning": "Owner attack offset $00 selects the word in bank $05."
+    },
+    {
+      "at": "058FF6",
+      "width": 2,
+      "bank": "05",
+      "target": "059020",
+      "use": "058F98",
+      "meaning": "Owner attack offset $02 selects the word in bank $05."
+    },
+    {
+      "at": "058FF8",
+      "width": 2,
+      "bank": "05",
+      "target": "059155",
+      "use": "058F98",
+      "meaning": "Owner attack offset $04 selects the word in bank $05."
+    },
+    {
+      "at": "058FFA",
+      "width": 2,
+      "bank": "05",
+      "target": "0591C8",
+      "use": "058F98",
+      "meaning": "Owner attack offset $06 selects the word in bank $05."
+    },
+    {
+      "at": "059025",
+      "width": 2,
+      "bank": "05",
+      "target": "059035",
+      "use": "059022",
+      "meaning": "Owner wave step offset $00 selects the word in bank $05."
+    },
+    {
+      "at": "059027",
+      "width": 2,
+      "bank": "05",
+      "target": "059050",
+      "use": "059022",
+      "meaning": "Owner wave step offset $02 selects the word in bank $05."
+    },
+    {
+      "at": "059029",
+      "width": 2,
+      "bank": "05",
+      "target": "05905B",
+      "use": "059022",
+      "meaning": "Owner wave step offset $04 selects the word in bank $05."
+    },
+    {
+      "at": "05902B",
+      "width": 2,
+      "bank": "05",
+      "target": "059090",
+      "use": "059022",
+      "meaning": "Owner wave step offset $06 selects the word in bank $05."
+    },
+    {
+      "at": "05902D",
+      "width": 2,
+      "bank": "05",
+      "target": "0590B9",
+      "use": "059022",
+      "meaning": "Owner wave step offset $08 selects the word in bank $05."
+    },
+    {
+      "at": "05902F",
+      "width": 2,
+      "bank": "05",
+      "target": "0590DE",
+      "use": "059022",
+      "meaning": "Owner wave step offset $0A selects the word in bank $05."
+    },
+    {
+      "at": "059031",
+      "width": 2,
+      "bank": "05",
+      "target": "059126",
+      "use": "059022",
+      "meaning": "Owner wave step offset $0C selects the word in bank $05."
+    },
+    {
+      "at": "059033",
+      "width": 2,
+      "bank": "05",
+      "target": "059144",
+      "use": "059022",
+      "meaning": "Owner wave step offset $0E selects the word in bank $05."
+    },
+    {
+      "at": "059047",
+      "width": 2,
+      "bank": "05",
+      "target": "0592A9",
+      "use": "059046",
+      "meaning": "Create the attached projectile."
+    },
+    {
+      "at": "0590C6",
+      "width": 2,
+      "bank": "05",
+      "target": "0592BB",
+      "use": "0590C5",
+      "meaning": "Create the horizontal projectile."
+    },
+    {
+      "at": "0591CD",
+      "width": 2,
+      "bank": "05",
+      "target": "0591D3",
+      "use": "0591CA",
+      "meaning": "Owner pair step offset $00 selects the word in bank $05."
+    },
+    {
+      "at": "0591CF",
+      "width": 2,
+      "bank": "05",
+      "target": "0591E2",
+      "use": "0591CA",
+      "meaning": "Owner pair step offset $02 selects the word in bank $05."
+    },
+    {
+      "at": "0591D1",
+      "width": 2,
+      "bank": "05",
+      "target": "0591F4",
+      "use": "0591CA",
+      "meaning": "Owner pair step offset $04 selects the word in bank $05."
+    },
+    {
+      "at": "0591ED",
+      "width": 2,
+      "bank": "05",
+      "target": "05927F",
+      "use": "0591EC",
+      "meaning": "Orb pair producer."
+    },
+    {
+      "at": "059282",
+      "width": 3,
+      "bank": "02",
+      "target": "02D8DE",
+      "use": "059281",
+      "meaning": "First paired slot request."
+    },
+    {
+      "at": "059288",
+      "width": 2,
+      "bank": "05",
+      "target": "0592CC",
+      "use": "059287",
+      "meaning": "Populate first steering record."
+    },
+    {
+      "at": "059295",
+      "width": 3,
+      "bank": "02",
+      "target": "02D8DE",
+      "use": "059294",
+      "meaning": "Second paired slot request."
+    },
+    {
+      "at": "05929B",
+      "width": 2,
+      "bank": "05",
+      "target": "0592CC",
+      "use": "05929A",
+      "meaning": "Populate second steering record."
+    },
+    {
+      "at": "0592AC",
+      "width": 3,
+      "bank": "02",
+      "target": "02D8DE",
+      "use": "0592AB",
+      "meaning": "Attached slot request."
+    },
+    {
+      "at": "0592B2",
+      "width": 2,
+      "bank": "05",
+      "target": "0592CC",
+      "use": "0592B1",
+      "meaning": "Populate attached record."
+    },
+    {
+      "at": "0592BE",
+      "width": 3,
+      "bank": "02",
+      "target": "02D8DE",
+      "use": "0592BD",
+      "meaning": "Horizontal slot request."
+    },
+    {
+      "at": "0592C4",
+      "width": 2,
+      "bank": "05",
+      "target": "0592CC",
+      "use": "0592C3",
+      "meaning": "Populate horizontal record."
+    },
+    {
+      "at": "078AA8",
+      "width": 2,
+      "bank": "07",
+      "target": "078AAE",
+      "use": "078AA5",
+      "meaning": "Introduction phase offset $00 selects the word in bank $07."
+    },
+    {
+      "at": "078AAA",
+      "width": 2,
+      "bank": "07",
+      "target": "078B98",
+      "use": "078AA5",
+      "meaning": "Introduction phase offset $02 selects the word in bank $07."
+    },
+    {
+      "at": "078AAC",
+      "width": 2,
+      "bank": "07",
+      "target": "078DA2",
+      "use": "078AA5",
+      "meaning": "Introduction phase offset $04 selects the word in bank $07."
+    },
+    {
+      "at": "078C9E",
+      "width": 3,
+      "bank": "02",
+      "target": "02D8A7",
+      "use": "078C9D",
+      "meaning": "Ordinary enemy allocation."
+    },
+    {
+      "at": "089A2D",
+      "width": 2,
+      "bank": "08",
+      "target": "089A39",
+      "use": "089A2A",
+      "meaning": "Projectile phase offset $00 selects the word in bank $08."
+    },
+    {
+      "at": "089A2F",
+      "width": 2,
+      "bank": "08",
+      "target": "089AFB",
+      "use": "089A2A",
+      "meaning": "Projectile phase offset $02 selects the word in bank $08."
+    },
+    {
+      "at": "089A31",
+      "width": 2,
+      "bank": "08",
+      "target": "089C68",
+      "use": "089A2A",
+      "meaning": "Projectile phase offset $04 selects the word in bank $08."
+    },
+    {
+      "at": "089A33",
+      "width": 2,
+      "bank": "08",
+      "target": "089AE5",
+      "use": "089A2A",
+      "meaning": "Projectile phase offset $06 selects the word in bank $08."
+    },
+    {
+      "at": "089A35",
+      "width": 2,
+      "bank": "08",
+      "target": "089AF1",
+      "use": "089A2A",
+      "meaning": "Projectile phase offset $08 selects the word in bank $08."
+    },
+    {
+      "at": "089A37",
+      "width": 2,
+      "bank": "08",
+      "target": "089AF7",
+      "use": "089A2A",
+      "meaning": "Projectile phase offset $0A selects the word in bank $08."
+    },
+    {
+      "at": "089A46",
+      "width": 2,
+      "bank": "08",
+      "target": "089A4C",
+      "use": "089A43",
+      "meaning": "Initial variant offset $00 selects the word in bank $08."
+    },
+    {
+      "at": "089A48",
+      "width": 2,
+      "bank": "08",
+      "target": "089A90",
+      "use": "089A43",
+      "meaning": "Initial variant offset $02 selects the word in bank $08."
+    },
+    {
+      "at": "089A4A",
+      "width": 2,
+      "bank": "08",
+      "target": "089A72",
+      "use": "089A43",
+      "meaning": "Initial variant offset $04 selects the word in bank $08."
+    },
+    {
+      "at": "089A6F",
+      "width": 3,
+      "bank": "04",
+      "target": "04B967",
+      "use": "089A6E",
+      "meaning": "Variant zero sequence request."
+    },
+    {
+      "at": "089A8D",
+      "width": 3,
+      "bank": "04",
+      "target": "04B967",
+      "use": "089A8C",
+      "meaning": "Variant four sequence request."
+    },
+    {
+      "at": "089AE2",
+      "width": 3,
+      "bank": "04",
+      "target": "04B967",
+      "use": "089AE1",
+      "meaning": "Variant two sequence request."
+    },
+    {
+      "at": "089AEE",
+      "width": 3,
+      "bank": "02",
+      "target": "02DB3F",
+      "use": "089AED",
+      "meaning": "Phase six completion service."
+    },
+    {
+      "at": "089AF8",
+      "width": 3,
+      "bank": "02",
+      "target": "02DDF6",
+      "use": "089AF7",
+      "meaning": "Phase ten service."
+    },
+    {
+      "at": "089B06",
+      "width": 3,
+      "bank": "02",
+      "target": "02D636",
+      "use": "089B05",
+      "meaning": "Current-position service."
+    },
+    {
+      "at": "089B0F",
+      "width": 3,
+      "bank": "04",
+      "target": "04CB31",
+      "use": "089B0E",
+      "meaning": "Post-variant contact service."
+    },
+    {
+      "at": "089B13",
+      "width": 3,
+      "bank": "04",
+      "target": "04B94A",
+      "use": "089B12",
+      "meaning": "Sequence advance."
+    },
+    {
+      "at": "089B16",
+      "width": 2,
+      "bank": "08",
+      "target": "089B1C",
+      "use": "089B0B",
+      "meaning": "Active variant offset $00 selects the word in bank $08."
+    },
+    {
+      "at": "089B18",
+      "width": 2,
+      "bank": "08",
+      "target": "089BB8",
+      "use": "089B0B",
+      "meaning": "Active variant offset $02 selects the word in bank $08."
+    },
+    {
+      "at": "089B1A",
+      "width": 2,
+      "bank": "08",
+      "target": "089C21",
+      "use": "089B0B",
+      "meaning": "Active variant offset $04 selects the word in bank $08."
+    },
+    {
+      "at": "089B21",
+      "width": 2,
+      "bank": "08",
+      "target": "089B2B",
+      "use": "089B1E",
+      "meaning": "Variant zero step offset $00 selects the word in bank $08."
+    },
+    {
+      "at": "089B23",
+      "width": 2,
+      "bank": "08",
+      "target": "089B46",
+      "use": "089B1E",
+      "meaning": "Variant zero step offset $02 selects the word in bank $08."
+    },
+    {
+      "at": "089B25",
+      "width": 2,
+      "bank": "08",
+      "target": "089B79",
+      "use": "089B1E",
+      "meaning": "Variant zero step offset $04 selects the word in bank $08."
+    },
+    {
+      "at": "089B27",
+      "width": 2,
+      "bank": "08",
+      "target": "089B94",
+      "use": "089B1E",
+      "meaning": "Variant zero step offset $06 selects the word in bank $08."
+    },
+    {
+      "at": "089B29",
+      "width": 2,
+      "bank": "08",
+      "target": "089BAF",
+      "use": "089B1E",
+      "meaning": "Variant zero step offset $08 selects the word in bank $08."
+    },
+    {
+      "at": "089B2C",
+      "width": 3,
+      "bank": "02",
+      "target": "02D7F3",
+      "use": "089B2B",
+      "meaning": "Horizontal movement."
+    },
+    {
+      "at": "089B30",
+      "width": 3,
+      "bank": "04",
+      "target": "04C0F7",
+      "use": "089B2F",
+      "meaning": "Terrain interaction."
+    },
+    {
+      "at": "089B59",
+      "width": 2,
+      "bank": "08",
+      "target": "089C6C",
+      "use": "089B58",
+      "meaning": "First split allocation."
+    },
+    {
+      "at": "089B6C",
+      "width": 2,
+      "bank": "08",
+      "target": "089C6C",
+      "use": "089B6B",
+      "meaning": "Opposite split allocation."
+    },
+    {
+      "at": "089B95",
+      "width": 3,
+      "bank": "02",
+      "target": "02D812",
+      "use": "089B94",
+      "meaning": "Vertical movement."
+    },
+    {
+      "at": "089B99",
+      "width": 3,
+      "bank": "04",
+      "target": "04C0F7",
+      "use": "089B98",
+      "meaning": "Terrain interaction on the second axis."
+    },
+    {
+      "at": "089BBD",
+      "width": 2,
+      "bank": "08",
+      "target": "089BC3",
+      "use": "089BBA",
+      "meaning": "Variant two step offset $00 selects the word in bank $08."
+    },
+    {
+      "at": "089BBF",
+      "width": 2,
+      "bank": "08",
+      "target": "089BD4",
+      "use": "089BBA",
+      "meaning": "Variant two step offset $02 selects the word in bank $08."
+    },
+    {
+      "at": "089BC1",
+      "width": 2,
+      "bank": "08",
+      "target": "089C07",
+      "use": "089BBA",
+      "meaning": "Variant two step offset $04 selects the word in bank $08."
+    },
+    {
+      "at": "089BD5",
+      "width": 3,
+      "bank": "02",
+      "target": "02D78E",
+      "use": "089BD4",
+      "meaning": "Two-axis integration."
+    },
+    {
+      "at": "089BEA",
+      "width": 3,
+      "bank": "04",
+      "target": "04D308",
+      "use": "089BE9",
+      "meaning": "Target direction calculation."
+    },
+    {
+      "at": "089BF2",
+      "width": 2,
+      "bank": "08",
+      "target": "089CB8",
+      "use": "089BF1",
+      "meaning": "Doubled vector at matching heading."
+    },
+    {
+      "at": "089BFE",
+      "width": 3,
+      "bank": "02",
+      "target": "02E11F",
+      "use": "089BFD",
+      "meaning": "Turn computation."
+    },
+    {
+      "at": "089C04",
+      "width": 2,
+      "bank": "08",
+      "target": "089CD0",
+      "use": "089C03",
+      "meaning": "Steering vector helper."
+    },
+    {
+      "at": "089C08",
+      "width": 2,
+      "bank": "08",
+      "target": "089CB8",
+      "use": "089C07",
+      "meaning": "Final velocity scale."
+    },
+    {
+      "at": "089C0B",
+      "width": 3,
+      "bank": "02",
+      "target": "02D78E",
+      "use": "089C0A",
+      "meaning": "Two-axis integration after steering."
+    },
+    {
+      "at": "089C31",
+      "width": 2,
+      "bank": "08",
+      "target": "089C37",
+      "use": "089C2E",
+      "meaning": "Variant four step offset $00 selects the word in bank $08."
+    },
+    {
+      "at": "089C33",
+      "width": 2,
+      "bank": "08",
+      "target": "089C58",
+      "use": "089C2E",
+      "meaning": "Variant four step offset $02 selects the word in bank $08."
+    },
+    {
+      "at": "089C35",
+      "width": 2,
+      "bank": "08",
+      "target": "089C5F",
+      "use": "089C2E",
+      "meaning": "Variant four step offset $04 selects the word in bank $08."
+    },
+    {
+      "at": "089C69",
+      "width": 3,
+      "bank": "02",
+      "target": "02D933",
+      "use": "089C68",
+      "meaning": "Release the projectile."
+    },
+    {
+      "at": "089C6F",
+      "width": 3,
+      "bank": "02",
+      "target": "02D8DE",
+      "use": "089C6E",
+      "meaning": "Allocate one moving child."
+    },
+    {
+      "at": "80DC66",
+      "width": 2,
+      "bank": "80",
+      "target": "80DCA9",
+      "use": "80DC65",
+      "meaning": "Regular projectile call."
+    },
+    {
+      "at": "80DC8A",
+      "width": 2,
+      "bank": "80",
+      "target": "80DCB3",
+      "use": "80DC89",
+      "meaning": "Restricted control call."
+    },
+    {
+      "at": "80DC93",
+      "width": 3,
+      "bank": "02",
+      "target": "02D636",
+      "use": "80DC92",
+      "meaning": "Resubmit a flagged positive slot."
+    },
+    {
+      "at": "80F912",
+      "width": 2,
+      "bank": "80",
+      "target": "80F9CA",
+      "use": "80DCBD",
+      "meaning": "Selector $1D indexes the bank-$80 table at $F8D8 + 2 * $1D."
+    },
+    {
+      "at": "80F9CB",
+      "width": 3,
+      "bank": "08",
+      "target": "089A28",
+      "use": "80F9CA",
+      "meaning": "Long call to the assigned controller."
+    },
+    {
+      "at": "80FAB9",
+      "width": 2,
+      "bank": "80",
+      "target": "80FC60",
+      "use": "80DD24",
+      "meaning": "Staged enemy $45 via $FA2F plus $8A."
+    },
+    {
+      "at": "80FAE9",
+      "width": 2,
+      "bank": "80",
+      "target": "80FCD8",
+      "use": "80DD24",
+      "meaning": "Enemy $5D at $FA2F + $BA."
+    },
+    {
+      "at": "80FC61",
+      "width": 3,
+      "bank": "07",
+      "target": "078AA3",
+      "use": "80FC60",
+      "meaning": "Staged introduction target."
+    },
+    {
+      "at": "80FCD9",
+      "width": 3,
+      "bank": "05",
+      "target": "058E14",
+      "use": "80FCD8",
+      "meaning": "Owner target."
+    }
+  ],
+  "gaps": [
+    "XSharp fires Up before Down. The original copies negative X speed to vertical speed for the first attempt, which increases screen Y, then negates it for the second. The survivor with one free slot is a useful comparison case.",
+    "GodkarmachineShot.OnThink checks its window before variant handling. The original completion mask write occurs only in final orb flight. A partial or failed pair leaves no local retry at $05:91F4. Global interventions and actual reachability under pool pressure remain untested.",
+    "The introduction, unrelated owner actions, external phase handlers, collision responses and full script processing are outside this slice. Static review cannot establish rendered or gameplay parity."
+  ]
+}

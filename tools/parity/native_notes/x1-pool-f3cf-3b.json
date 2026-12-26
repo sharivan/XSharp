@@ -1,0 +1,1889 @@
+{
+  "id": "x1-pool-f3cf-3b",
+  "game": "X1",
+  "title": "Rangda Bangda nose attachment and slot lifetime",
+  "summary": "X1 USA 1.0, SHA-1 449A00631208FBCC8D58209E66D0D488674B7FB1. All 1147 placement tuples matched the 13 stage streams. The 62 type 1 entries include no ID $3B. There is a direct dynamic path from the single Rangda Bangda room enemy $5D, stage $0A index 76 at $85:A2B3 (5344,128), to enemy $5F and from its first bounce update to small effect $3B. The stage package agrees. Verified the room, child allocation, nose, bounce and retraction code hashes in the project receipt. The attachment follows the current integer position through a raw WRAM link. The effect advances its sequence even during initialization, retires on a negative marker before reading the link and otherwise refreshes visibility without a distance test. Failure to reserve an effect neither retries during that bounce nor cancels the parent motion.",
+  "sources": [
+    "MegaEDXCore/MegaEDX/MMXCore.cs",
+    "XSharp.LevelSandbox/Assets/Levels/X1/10.xlevel",
+    "docs/bosses/X1.md",
+    "XSharp.Bosses.X1/RangdaPart.cs",
+    "XSharp.Bosses.X1/RangdaRoom.cs",
+    "MegaEDXCore/Research/mmx1-rangda-bangda.json",
+    "XSharp.Tests/X1RangdaTests.cs"
+  ],
+  "blocks": [
+    {
+      "at": "80801B",
+      "count": 3,
+      "role": "Establish the ordinary data bank.",
+      "notes": {
+        "80801B": "DBR $86 supplies indexed motion data and low WRAM mirrors. Indexed handler words use the current program bank."
+      },
+      "m": 8,
+      "x": 8
+    },
+    {
+      "at": "80D267",
+      "count": 4,
+      "role": "Select an enemy pass.",
+      "notes": {
+        "80D267": "The enemy gate is sampled before the independent small-effect gate.",
+        "80D26A": "Zero permits the normal sweep."
+      },
+      "m": 8,
+      "x": 8
+    },
+    {
+      "at": "80D271",
+      "count": 1,
+      "role": "Run the ordinary enemy pass.",
+      "notes": {
+        "80D271": "The room and nose share this pass. A newly acquired lower slot has already been visited."
+      },
+      "m": 8,
+      "x": 8
+    },
+    {
+      "at": "80D293",
+      "count": 4,
+      "role": "Select the small-effect pass after enemies.",
+      "notes": {
+        "80D293": "Check the separate small-record gate.",
+        "80D296": "A zero gate permits a positive newly allocated effect to initialize in this same overall update."
+      },
+      "m": 8,
+      "x": 8
+    },
+    {
+      "at": "80D29D",
+      "count": 1,
+      "role": "Visit ordinary small slots.",
+      "notes": {
+        "80D29D": "This pass is later than the one which allocates $3B."
+      },
+      "m": 8,
+      "x": 8
+    },
+    {
+      "at": "80D500",
+      "count": 14,
+      "role": "Scan 15 enemy records.",
+      "notes": {
+        "80D502": "Start at $0E68.",
+        "80D506": "Force byte registers on each iteration.",
+        "80D50C": "Dispatch occupied records with D pointing at their base.",
+        "80D512": "Advance by 64 bytes.",
+        "80D515": "Stop before $1228."
+      },
+      "m": 8,
+      "x": 8
+    },
+    {
+      "at": "80D546",
+      "count": 12,
+      "role": "Dispatch the room and nose.",
+      "notes": {
+        "80D54A": "Cache pre-update integer position.",
+        "80D554": "Clear bit 7 of the queue marker.",
+        "80D558": "Double the local enemy ID.",
+        "80D55A": "Read a code word from the $F8F3 directory in PBR $80."
+      },
+      "m": 8,
+      "x": 8
+    },
+    {
+      "at": "80FB98",
+      "count": 2,
+      "role": "Call the room controller.",
+      "notes": {
+        "80FB98": "Type 3 ID $5D reaches the room entry in bank $88."
+      },
+      "m": 8,
+      "x": 8
+    },
+    {
+      "at": "80FBA2",
+      "count": 2,
+      "role": "Call the separate nose controller.",
+      "notes": {
+        "80FBA2": "Enemy ID $5F uses the same family as $5D."
+      },
+      "m": 8,
+      "x": 8
+    },
+    {
+      "at": "80D35B",
+      "count": 19,
+      "role": "Dispatch the ordinary small-effect pool.",
+      "notes": {
+        "80D35D": "First record at $1928.",
+        "80D361": "Byte indices on every pass.",
+        "80D365": "Skip only zero active bytes.",
+        "80D369": "Clear the high status bit.",
+        "80D36D": "Double ID $3B to byte index $76.",
+        "80D36F": "JSR through a word in PBR $80.",
+        "80D375": "Advance $20 bytes.",
+        "80D378": "Stop before $1D08, giving 31 records."
+      },
+      "m": 8,
+      "x": 8
+    },
+    {
+      "at": "80D380",
+      "count": 14,
+      "role": "Dispatch only negative active records in restricted mode.",
+      "notes": {
+        "80D388": "Read the active byte.",
+        "80D38C": "A newly incremented positive record skips its handler in this mode.",
+        "80D396": "The same table word supplies the same bridge on permitted calls."
+      },
+      "m": 8,
+      "x": 8
+    },
+    {
+      "at": "80D39B",
+      "count": 10,
+      "role": "Handle restricted positive records.",
+      "notes": {
+        "80D39D": "The prior negative visibility marker can allow a refresh.",
+        "80D39F": "This path does not run the attachment update.",
+        "80D3A6": "The stride remains 32 bytes."
+      },
+      "m": 8,
+      "x": 8
+    },
+    {
+      "at": "80F572",
+      "count": 2,
+      "role": "Call small effect $3B.",
+      "notes": {
+        "80F572": "JSL enters bank $82 with the current small record in D.",
+        "80F576": "Return to the selected scheduler."
+      },
+      "m": 8,
+      "x": 8
+    },
+    {
+      "at": "82FAEA",
+      "count": 16,
+      "role": "Initialize the attachment only for phase zero.",
+      "notes": {
+        "82FAEA": "Load the phase as a byte.",
+        "82FAEC": "Any nonzero phase advances immediately, bypassing initialization.",
+        "82FAF0": "Store phase 2.",
+        "82FAF4": "Set queue selector 4.",
+        "82FAFA": "Read the shared attribute cache once at initialization.",
+        "82FB00": "Copy the other cached value at the same index.",
+        "82FB04": "Use set number $9B.",
+        "82FB06": "Read the incoming parameter, 2 or 3 on the traced path.",
+        "82FB09": "Add five without a mask. The resulting selector is 7 or 8.",
+        "82FB0B": "The selection helper returns to the common advance path in the same call."
+      },
+      "m": 8,
+      "x": 8
+    },
+    {
+      "at": "82FB0F",
+      "count": 4,
+      "role": "Advance and test expiry before reading the owner.",
+      "notes": {
+        "82FB0F": "The initialization call advances too.",
+        "82FB15": "Zero and positive markers continue following the link.",
+        "82FB17": "A negative marker clears the small slot, skipping coordinate reads and visibility."
+      },
+      "m": 8,
+      "x": 8
+    },
+    {
+      "at": "82FB1B",
+      "count": 8,
+      "role": "Follow the current owner position, then refresh visibility.",
+      "notes": {
+        "82FB1B": "Select word A and indices.",
+        "82FB1D": "Read an unchecked low-WRAM slot address from +$0C.",
+        "82FB1F": "Fetch the owner integer X word. No active, HP or ID test precedes this load.",
+        "82FB22": "Copy X without changing the effect fraction.",
+        "82FB27": "Copy integer Y from owner +$08.",
+        "82FB2B": "Tail-call the visibility helper. A failed visibility test alone does not retire this effect."
+      },
+      "m": 8,
+      "x": 8
+    },
+    {
+      "at": "828398",
+      "count": 6,
+      "role": "Clear the short-lived slot header.",
+      "notes": {
+        "82839A": "Clear the first two words and the visibility/marker word. +$0C is not followed during release.",
+        "8283A0": "Return in byte accumulator mode."
+      },
+      "m": 8,
+      "x": 8
+    },
+    {
+      "at": "8280B4",
+      "count": 18,
+      "role": "Compare integer position with the visible rectangle.",
+      "notes": {
+        "8280BD": "Relative X interval is -32 through 287 with 16-bit wrap.",
+        "8280CC": "Relative Y interval is -16 through 239.",
+        "8280D2": "Both coordinates inside reach the queue path.",
+        "8280D6": "An outside position clears visibility but leaves the active header intact."
+      },
+      "m": 8,
+      "x": 8
+    },
+    {
+      "at": "8280D9",
+      "count": 4,
+      "role": "Mark an in-range record.",
+      "notes": {
+        "8280DD": "Write $81 before selecting the queue."
+      },
+      "m": 16,
+      "x": 8
+    },
+    {
+      "at": "8282D3",
+      "count": 13,
+      "role": "Search for a free small record.",
+      "notes": {
+        "8282D5": "The allocator starts at the same $1928 base as the dispatcher.",
+        "8282D8": "Require the first word, including phase, to be zero.",
+        "8282DB": "Z set returns a usable address in X.",
+        "8282DF": "Advance by 32 bytes.",
+        "8282E3": "The final candidate is $1CE8.",
+        "8282EA": "Signal exhaustion with A=1 and word X at the exclusive end."
+      },
+      "m": 8,
+      "x": 8
+    },
+    {
+      "at": "828321",
+      "count": 13,
+      "role": "Search for a free full-size enemy.",
+      "notes": {
+        "828323": "The room needs this distinct pool for the nose.",
+        "828329": "Free first words share the success return with the small allocator.",
+        "828331": "Stop before $1228.",
+        "82832D": "Each record is $40 bytes."
+      },
+      "m": 8,
+      "x": 8
+    },
+    {
+      "at": "82833B",
+      "count": 2,
+      "role": "Return with byte A, word X and Z set.",
+      "notes": {
+        "82833B": "The first-word search left X at the selected record."
+      },
+      "m": 16,
+      "x": 16
+    },
+    {
+      "at": "88A985",
+      "count": 2,
+      "role": "Route the placed enemy $5D.",
+      "notes": {
+        "88A985": "Select setup, active combat or defeat by the room phase.",
+        "88A987": "Read a word in bank $88."
+      },
+      "m": 8,
+      "x": 8
+    },
+    {
+      "at": "88A990",
+      "count": 2,
+      "role": "Dispatch room setup.",
+      "notes": {
+        "88A990": "Read the setup substate.",
+        "88A992": "The setup table has six sequentially selected words."
+      },
+      "m": 8,
+      "x": 8
+    },
+    {
+      "at": "88A9A1",
+      "count": 14,
+      "role": "Initialize the room counters.",
+      "notes": {
+        "88A9A3": "Move to the player X test.",
+        "88A9A7": "Start the health fill at zero.",
+        "88A9A9": "Clear the progression counter."
+      },
+      "m": 8,
+      "x": 8
+    },
+    {
+      "at": "88A9C5",
+      "count": 11,
+      "role": "Wait for player X to reach $1400.",
+      "notes": {
+        "88A9CA": "Compare integer words.",
+        "88A9CD": "Lower X values keep waiting.",
+        "88A9D1": "Advance to step 4.",
+        "88A9D6": "Set the horizontal room target."
+      },
+      "m": 8,
+      "x": 8
+    },
+    {
+      "at": "88A9E0",
+      "count": 12,
+      "role": "Commit the next phase before component allocation.",
+      "notes": {
+        "88A9E5": "The camera word must equal $1400.",
+        "88A9EE": "Advance the room to step 6 even if a later component fails to allocate.",
+        "88A9F2": "Start an eight-count delay.",
+        "88A9F4": "First request two eye slots.",
+        "88A9F7": "Try the nose after the eye helper returns. There is no success check around this JSR."
+      },
+      "m": 8,
+      "x": 8
+    },
+    {
+      "at": "88A9FB",
+      "count": 17,
+      "role": "Progress through four eight-count intervals.",
+      "notes": {
+        "88A9FB": "One decrement per visit.",
+        "88AA01": "Reload eight after expiry.",
+        "88AA0D": "Two increments advance the index by two.",
+        "88AA15": "Continue until the fourth interval.",
+        "88AA19": "Select step 8."
+      },
+      "m": 8,
+      "x": 8
+    },
+    {
+      "at": "88AA1C",
+      "count": 8,
+      "role": "Select the health fill.",
+      "notes": {
+        "88AA1E": "Set step 10.",
+        "88AA22": "Initialize the two-count pacing byte.",
+        "88AA27": "Publish the room direct-page word."
+      },
+      "m": 8,
+      "x": 8
+    },
+    {
+      "at": "88AA2B",
+      "count": 13,
+      "role": "Increment the room health every other dispatch.",
+      "notes": {
+        "88AA2D": "Wait for expiry.",
+        "88AA31": "Reload two.",
+        "88AA39": "Release the room only on a later comparison that already sees 32.",
+        "88AA3E": "Store the new value with bit 7 set."
+      },
+      "m": 8,
+      "x": 8
+    },
+    {
+      "at": "88AA46",
+      "count": 6,
+      "role": "Release into combat.",
+      "notes": {
+        "88AA48": "Select phase 2.",
+        "88AA4A": "Start combat action zero."
+      },
+      "m": 8,
+      "x": 8
+    },
+    {
+      "at": "88AA56",
+      "count": 1,
+      "role": "End a waiting call.",
+      "notes": {
+        "88AA56": "The two-count delay has not expired."
+      },
+      "m": 8,
+      "x": 8
+    },
+    {
+      "at": "88ACDD",
+      "count": 12,
+      "role": "Try the right eye, then the left.",
+      "notes": {
+        "88ACDF": "Begin with word index 1.",
+        "88ACE2": "A second attempt reuses the same enemy allocator.",
+        "88ACE6": "Exhaustion returns to the nose call.",
+        "88ACED": "Publish enemy ID $5E for the eyes.",
+        "88ACF6": "Save the first eye link as a word."
+      },
+      "m": 8,
+      "x": 8
+    },
+    {
+      "at": "88ACFA",
+      "count": 17,
+      "role": "Set eye origins and continue the two-slot loop.",
+      "notes": {
+        "88ACFA": "Record the second eye link.",
+        "88AD04": "The index selects two signed position words.",
+        "88AD15": "Finish when the ordinal wraps negative.",
+        "88AD17": "Both outcomes return with byte indices."
+      },
+      "m": 8,
+      "x": 16
+    },
+    {
+      "at": "88AD1A",
+      "count": 1,
+      "role": "Attempt the nose allocation.",
+      "notes": {
+        "88AD1A": "The common service returns M8, X16 on both outcomes."
+      },
+      "m": 8,
+      "x": 8
+    },
+    {
+      "at": "88AD1E",
+      "count": 12,
+      "role": "Publish the parent of the $3B attachment.",
+      "notes": {
+        "88AD1E": "Failure restores byte registers without writing a new link.",
+        "88AD25": "The nose is full-size enemy $5F.",
+        "88AD28": "Keep its word address at room +$37.",
+        "88AD2F": "Absolute X $1480 equals camera target plus 128.",
+        "88AD35": "Initial Y is $88, eight pixels above the later bounce center."
+      },
+      "m": 8,
+      "x": 16
+    },
+    {
+      "at": "88AA57",
+      "count": 17,
+      "role": "Check for defeat before choosing an action.",
+      "notes": {
+        "88AA5B": "A room already in action 4 skips the repeated defeat check.",
+        "88AA63": "Combine eye and nose status bytes.",
+        "88AA66": "Require the combined value $80.",
+        "88AA6F": "The player must still have low-seven health.",
+        "88AA73": "Select action 4 on the lethal room path. Nonlethal checks branch to the normal action dispatch at $AA80."
+      },
+      "m": 8,
+      "x": 8
+    },
+    {
+      "at": "88AA80",
+      "count": 4,
+      "role": "Dispatch combat and update shared health.",
+      "notes": {
+        "88AA80": "Action 2 selects the wall and nose path.",
+        "88AA85": "The shared health refresh follows the selected action."
+      },
+      "m": 8,
+      "x": 8
+    },
+    {
+      "at": "88AB77",
+      "count": 2,
+      "role": "Dispatch the wall and nose handshake.",
+      "notes": {
+        "88AB77": "The room uses its own step counter here, separate from the component step."
+      },
+      "m": 8,
+      "x": 8
+    },
+    {
+      "at": "88AB84",
+      "count": 5,
+      "role": "Skip the attack if the nose has retired.",
+      "notes": {
+        "88AB87": "A negative status clears the action and step. A nonnegative status can begin wall closure."
+      },
+      "m": 8,
+      "x": 8
+    },
+    {
+      "at": "88AB8E",
+      "count": 5,
+      "role": "Request the closing walls.",
+      "notes": {
+        "88AB90": "Commit to the wait state before requesting wall records.",
+        "88AB92": "Clear the shared wall response.",
+        "88AB97": "Pass wall action 2 to the allocator."
+      },
+      "m": 8,
+      "x": 8
+    },
+    {
+      "at": "88AB9A",
+      "count": 11,
+      "role": "Use the saved nose pointer when the wall response arrives.",
+      "notes": {
+        "88AB9D": "A zero flag means wait.",
+        "88ABA1": "Select the monitor step.",
+        "88ABA5": "Reload the word link stored by $88:AD28.",
+        "88ABA9": "Set nose action 2.",
+        "88ABAC": "Clear the component step. This writer does not validate occupancy or ID."
+      },
+      "m": 8,
+      "x": 8
+    },
+    {
+      "at": "88ABB2",
+      "count": 9,
+      "role": "Monitor the nose and eye status.",
+      "notes": {
+        "88ABB5": "Any nonzero status takes the active or retired branch.",
+        "88ABBD": "Two retired eyes allow a repeat from the wait step.",
+        "88ABC3": "Set the next step to 2."
+      },
+      "m": 8,
+      "x": 8
+    },
+    {
+      "at": "88ABC6",
+      "count": 4,
+      "role": "Request reopening.",
+      "notes": {
+        "88ABC8": "Wait in step 6.",
+        "88ABCC": "Pass wall action 4 to the same allocator."
+      },
+      "m": 8,
+      "x": 8
+    },
+    {
+      "at": "88ABCF",
+      "count": 4,
+      "role": "Distinguish active from destroyed.",
+      "notes": {
+        "88ABCF": "Positive status waits. A negative value resets both room selectors."
+      },
+      "m": 8,
+      "x": 8
+    },
+    {
+      "at": "88ABD6",
+      "count": 5,
+      "role": "Wait for the wall response.",
+      "notes": {
+        "88ABD9": "Stay until nonzero. Then clear the action and step together."
+      },
+      "m": 8,
+      "x": 8
+    },
+    {
+      "at": "88AD3B",
+      "count": 18,
+      "role": "Request up to two wall records.",
+      "notes": {
+        "88AD3D": "Save the requested action.",
+        "88AD40": "Begin at ordinal one.",
+        "88AD47": "A full enemy pool ends the loop immediately.",
+        "88AD4E": "These are wall actors $60 in the full-size pool.",
+        "88AD58": "Forward the requested action to each child.",
+        "88AD61": "Two successes finish the pair."
+      },
+      "m": 8,
+      "x": 8
+    },
+    {
+      "at": "88AAC1",
+      "count": 2,
+      "role": "Dispatch the attack-count steps.",
+      "notes": {
+        "88AAC1": "The selection step eventually switches the room to the nose and wall path."
+      },
+      "m": 8,
+      "x": 8
+    },
+    {
+      "at": "88AACC",
+      "count": 8,
+      "role": "Choose the eye-action count.",
+      "notes": {
+        "88AACE": "Enter step 2.",
+        "88AAD4": "The low nibble supplies an index in 0..15.",
+        "88AADA": "Retain the count until the eye-status gate allows a decrement."
+      },
+      "m": 8,
+      "x": 8
+    },
+    {
+      "at": "88AADD",
+      "count": 5,
+      "role": "Enter the eye-monitoring step.",
+      "notes": {
+        "88AADF": "Step 4 is set before the selected eye requests.",
+        "88AAE7": "Eye status determines which attack assignment path follows. These are separate from the tracked attachment."
+      },
+      "m": 8,
+      "x": 8
+    },
+    {
+      "at": "88AB5D",
+      "count": 10,
+      "role": "Choose the wall and nose path when the counter expires.",
+      "notes": {
+        "88AB63": "Ignore the retirement bit when testing for busy eyes.",
+        "88AB65": "Any set lower bit delays the count.",
+        "88AB69": "A positive remainder repeats eye selection.",
+        "88AB6D": "Activate room action 2 and reset its step."
+      },
+      "m": 8,
+      "x": 8
+    },
+    {
+      "at": "88AB72",
+      "count": 3,
+      "role": "Repeat eye selection.",
+      "notes": {
+        "88AB74": "Return to eye step 2 until the remaining count expires."
+      },
+      "m": 8,
+      "x": 8
+    },
+    {
+      "at": "88AD66",
+      "count": 20,
+      "role": "Read all three HP fields through stored component pointers.",
+      "notes": {
+        "88AD68": "Left eye slot address.",
+        "88AD72": "Right eye slot address.",
+        "88AD7C": "Load the same raw nose address later used by wall step 2.",
+        "88AD81": "Mask off the status bit.",
+        "88AD8D": "Store the combined component health with bit 7 set. There is no local revalidation of these links."
+      },
+      "m": 8,
+      "x": 8
+    },
+    {
+      "at": "88B5A0",
+      "count": 3,
+      "role": "Publish wall completion before slot release.",
+      "notes": {
+        "88B5A2": "Set $1F42 to $80. The room tests the shared flag, not separate completion bytes for each wall."
+      },
+      "m": 8,
+      "x": 8
+    },
+    {
+      "at": "88B216",
+      "count": 2,
+      "role": "Dispatch an enemy $5F slot.",
+      "notes": {
+        "88B216": "Phase zero initializes. Phase 2 runs the action. Phase 4 retires."
+      },
+      "m": 8,
+      "x": 8
+    },
+    {
+      "at": "88B221",
+      "count": 17,
+      "role": "Initialize the nose independently of its later attachment.",
+      "notes": {
+        "88B221": "Common enemy initialization advances +$01 to phase 2.",
+        "88B22B": "Resistance selector 7.",
+        "88B22F": "Twelve HP.",
+        "88B233": "Contact amount six.",
+        "88B237": "Low byte of $D55B. Separate byte stores form the collision word.",
+        "88B23B": "High byte. DBR $86 shape offsets are 0,0 and radii 12,12.",
+        "88B23D": "Clear the action flags.",
+        "88B241": "Save the base attribute byte."
+      },
+      "m": 8,
+      "x": 8
+    },
+    {
+      "at": "88B244",
+      "count": 33,
+      "role": "Run the nose action before the hit and terrain gates.",
+      "notes": {
+        "88B246": "Restore attributes.",
+        "88B24A": "An attachment attempt can occur during this call before the weapon scan.",
+        "88B253": "Bit 6 suppresses both weapon and body tests.",
+        "88B257": "Test incoming player weapons.",
+        "88B25D": "A negative result additionally triggers the death path.",
+        "88B261": "Schedule phase 4.",
+        "88B263": "The fragment allocator is separate from the tracked attachment.",
+        "88B276": "Use resistance selector 5 during the transient interval.",
+        "88B27A": "Seed sixty counts. The same dispatch also reaches the decrement below.",
+        "88B27C": "A weapon miss reaches body contact directly.",
+        "88B284": "Count even on the hit update.",
+        "88B28A": "Restore resistance selector 7 at expiry.",
+        "88B28C": "Terrain resolution follows the action. Bounce reversal examines the stored result on a later call.",
+        "88B290": "Refresh visibility."
+      },
+      "m": 8,
+      "x": 8
+    },
+    {
+      "at": "88B29C",
+      "count": 11,
+      "role": "Reset the handshake once per idle entry.",
+      "notes": {
+        "88B29E": "A nonzero step skips setup.",
+        "88B2A6": "Publish zero to the room.",
+        "88B2AB": "Set bit 6 to skip contact while idle."
+      },
+      "m": 8,
+      "x": 8
+    },
+    {
+      "at": "88B2B4",
+      "count": 2,
+      "role": "Dispatch the opening and lowering sequence.",
+      "notes": {
+        "88B2B4": "The room wrote action 2 and zero step via its link."
+      },
+      "m": 8,
+      "x": 8
+    },
+    {
+      "at": "88B2BF",
+      "count": 9,
+      "role": "Publish the active state.",
+      "notes": {
+        "88B2C1": "Select step 2.",
+        "88B2C9": "Set $1F41 to one while this nose cycle is active.",
+        "88B2CE": "Select sequence 3."
+      },
+      "m": 8,
+      "x": 8
+    },
+    {
+      "at": "88B2D3",
+      "count": 10,
+      "role": "Wait for a negative marker before descent.",
+      "notes": {
+        "88B2D5": "Test the existing marker before the advance.",
+        "88B2D9": "A negative value schedules step 4.",
+        "88B2E1": "The two byte stores construct upward velocity $FF00, one pixel downward.",
+        "88B2E3": "Advance on both branches."
+      },
+      "m": 8,
+      "x": 8
+    },
+    {
+      "at": "88B2E8",
+      "count": 12,
+      "role": "Pass Y=144 before clamping.",
+      "notes": {
+        "88B2E8": "Move by subtracting the signed upward velocity.",
+        "88B2F3": "If $0090 is at least current Y, including equality, remain in the descent.",
+        "88B2F5": "Clamp only after overshoot.",
+        "88B2FB": "Select action 4.",
+        "88B2FD": "The following call will see a zero step."
+      },
+      "m": 8,
+      "x": 8
+    },
+    {
+      "at": "88B302",
+      "count": 20,
+      "role": "Choose a bounce direction and commit to one attachment attempt.",
+      "notes": {
+        "88B304": "A nonzero step skips the only attempt in this bounce cycle.",
+        "88B306": "Commit the step before requesting a slot.",
+        "88B30A": "Clear bit 6 to expose the nose.",
+        "88B310": "Mask one random draw to 0 or 1.",
+        "88B312": "Store the same bit later forwarded to the child.",
+        "88B316": "Scale the index by four.",
+        "88B31C": "VX is $0180 or $FE80, giving positive or negative 1.5 pixels per movement call.",
+        "88B321": "Upward velocity is $0180 in both cases.",
+        "88B327": "Clear bit 7 until a later terrain response.",
+        "88B329": "Jump directly to the child allocator. No center displacement occurs in this branch."
+      },
+      "m": 8,
+      "x": 8
+    },
+    {
+      "at": "88B32C",
+      "count": 49,
+      "role": "Handle subsequent bounce calls and test the return square.",
+      "notes": {
+        "88B32E": "Horizontal contact bits 0 and 1 can reverse X.",
+        "88B334": "Remember that some terrain contact occurred.",
+        "88B33E": "Negate VX.",
+        "88B344": "Vertical contact bits 2 and 3 independently reverse Y.",
+        "88B354": "Negate upward speed.",
+        "88B35A": "Bit 7 is required to attempt retraction.",
+        "88B360": "Subtract $1480 by adding the negated word.",
+        "88B36A": "Reject X displacements outside -8 through +7.",
+        "88B379": "Reject the same displacements outside the Y interval relative to $0090.",
+        "88B37E": "Snap the integer position to the return center.",
+        "88B389": "Select action 6 and reset the step.",
+        "88B38F": "Set bit 6 before the hit tests."
+      },
+      "m": 8,
+      "x": 8
+    },
+    {
+      "at": "88B392",
+      "count": 3,
+      "role": "Move normally after a rejected return.",
+      "notes": {
+        "88B392": "Coordinate failures arrive in word A. The no-bounce case enters directly at $B394 in byte A.",
+        "88B394": "Integrate the selected velocity without allocating another attachment."
+      },
+      "m": 16,
+      "x": 8
+    },
+    {
+      "at": "88B399",
+      "count": 2,
+      "role": "Dispatch retraction.",
+      "notes": {
+        "88B39B": "Three word entries in bank $88 select rising setup, movement or closure."
+      },
+      "m": 8,
+      "x": 8
+    },
+    {
+      "at": "88B3A4",
+      "count": 9,
+      "role": "Raise at half a pixel per movement update.",
+      "notes": {
+        "88B3AA": "Install low byte $80.",
+        "88B3AE": "Install high byte zero for +$0080 upward.",
+        "88B3B2": "Select sequence 4."
+      },
+      "m": 8,
+      "x": 8
+    },
+    {
+      "at": "88B3B7",
+      "count": 10,
+      "role": "Stop at Y=136.",
+      "notes": {
+        "88B3C2": "Continue while Y is greater than $88.",
+        "88B3C4": "Clamp at or above the home position.",
+        "88B3C8": "Enter step 4."
+      },
+      "m": 8,
+      "x": 8
+    },
+    {
+      "at": "88B3CD",
+      "count": 6,
+      "role": "Finish a surviving cycle.",
+      "notes": {
+        "88B3CF": "Only a negative marker clears action and step.",
+        "88B3D5": "Advance even on that transition. The next idle setup clears $1F41."
+      },
+      "m": 8,
+      "x": 8
+    },
+    {
+      "at": "88B3DA",
+      "count": 3,
+      "role": "Retire a destroyed nose.",
+      "notes": {
+        "88B3DC": "Set the room status byte to $80.",
+        "88B3DF": "Clear this slot without visiting the small-effect pool."
+      },
+      "m": 8,
+      "x": 8
+    },
+    {
+      "at": "88B3E3",
+      "count": 1,
+      "role": "Attempt a $3B attachment.",
+      "notes": {
+        "88B3E3": "Return with Z indicating availability and word X naming the candidate."
+      },
+      "m": 8,
+      "x": 8
+    },
+    {
+      "at": "88B3E7",
+      "count": 17,
+      "role": "Create a one-way link and seed the integer position.",
+      "notes": {
+        "88B3E7": "On failure skip every store and return. The already committed bounce step prevents another request this cycle.",
+        "88B3E9": "Activate the zero first word. The initial phase stays zero.",
+        "88B3EE": "ID $3B belongs to the 32-byte family.",
+        "88B3F4": "Add two to the chosen direction bit.",
+        "88B3F6": "The resulting child parameter is 2 or 3.",
+        "88B3FB": "Transfer the caller direct page, the nose slot address.",
+        "88B3FC": "Save a raw word pointer in the child. No reciprocal link is stored.",
+        "88B401": "Seed the integer X word.",
+        "88B406": "Seed Y without initializing the adjacent fractional byte.",
+        "88B409": "Restore byte registers on either outcome."
+      },
+      "m": 8,
+      "x": 16
+    },
+    {
+      "at": "88B40C",
+      "count": 30,
+      "role": "Separate death fragments from the following attachment.",
+      "notes": {
+        "88B412": "Rewrite the same global attribute-cache entry used by $3B initialization.",
+        "88B416": "Begin a descending loop of at most 16 successful fragment requests.",
+        "88B41D": "Stop on the first failed allocation.",
+        "88B424": "The separate fragment ID is $2B.",
+        "88B42E": "Alternate the owner attribute bit on each success.",
+        "88B430": "Only a successful request reaches this random draw.",
+        "88B43B": "Store a fragment parameter with bit 7 set.",
+        "88B44D": "Continue while Y remains nonnegative."
+      },
+      "m": 8,
+      "x": 8
+    }
+  ],
+  "fields": [
+    {
+      "base": "Attachment D = $1928 + $20*n",
+      "offset": "+$00",
+      "size": 1,
+      "meaning": "Occupied byte. The parent increments the low byte of a free first word. A normal sweep dispatches it immediately if reached.",
+      "refs": [
+        "8282D8",
+        "88B3E9",
+        "80D363",
+        "82839A"
+      ]
+    },
+    {
+      "base": "Attachment D = $1928 + $20*n",
+      "offset": "+$01",
+      "size": 1,
+      "meaning": "Zero selects initialization. The handler stores 2 and treats every nonzero value as a continuing sequence.",
+      "refs": [
+        "82FAEA",
+        "82FAF0"
+      ]
+    },
+    {
+      "base": "Attachment D = $1928 + $20*n",
+      "offset": "+$05",
+      "size": 2,
+      "meaning": "Integer X initially copied at allocation, then replaced from owner +$05 after each surviving advance.",
+      "refs": [
+        "88B401",
+        "82FB22"
+      ]
+    },
+    {
+      "base": "Attachment D = $1928 + $20*n",
+      "offset": "+$08",
+      "size": 2,
+      "meaning": "Integer Y copied from owner +$08. The fraction at +$07 is untouched by these writes.",
+      "refs": [
+        "88B406",
+        "82FB27"
+      ]
+    },
+    {
+      "base": "Attachment D = $1928 + $20*n",
+      "offset": "+$0A",
+      "size": 1,
+      "meaning": "Selector $3B within the $F3CF family. It is unrelated to a full enemy bearing that number.",
+      "refs": [
+        "88B3EE",
+        "80D36B",
+        "80D392"
+      ]
+    },
+    {
+      "base": "Attachment D = $1928 + $20*n",
+      "offset": "+$0B",
+      "size": 1,
+      "meaning": "Parent random bit plus 2. Selector adds five more. Values 2 and 3 yield selectors 7 and 8.",
+      "refs": [
+        "88B3F6",
+        "82FB06",
+        "82FB09"
+      ]
+    },
+    {
+      "base": "Attachment D = $1928 + $20*n",
+      "offset": "+$0C",
+      "size": 2,
+      "meaning": "Owner address in low WRAM, written from the nose direct page. The follow operation tests neither occupancy nor slot generation.",
+      "refs": [
+        "88B3FC",
+        "82FB1D"
+      ]
+    },
+    {
+      "base": "Attachment D = $1928 + $20*n",
+      "offset": "+$0E",
+      "size": 1,
+      "meaning": "Visibility marker. A zero result alone does not expire the child.",
+      "refs": [
+        "80D369",
+        "80D390",
+        "8280D6",
+        "8280DD"
+      ]
+    },
+    {
+      "base": "Attachment D = $1928 + $20*n",
+      "offset": "+$0F",
+      "size": 1,
+      "meaning": "Sequence marker examined after the advance on every dispatch. Bit 7 retires the attachment before it samples the owner.",
+      "refs": [
+        "82FB0F",
+        "82FB13",
+        "82FB15"
+      ]
+    },
+    {
+      "base": "Attachment D = $1928 + $20*n",
+      "offset": "+$11",
+      "size": 1,
+      "meaning": "Attribute byte sampled once from $7F838F at initialization.",
+      "refs": [
+        "82FAF6",
+        "82FAFA"
+      ]
+    },
+    {
+      "base": "Attachment D = $1928 + $20*n",
+      "offset": "+$12",
+      "size": 1,
+      "meaning": "Queue selector 4.",
+      "refs": [
+        "82FAF4"
+      ]
+    },
+    {
+      "base": "Attachment D = $1928 + $20*n",
+      "offset": "+$16",
+      "size": 1,
+      "meaning": "Set number $9B for selectors 7 and 8.",
+      "refs": [
+        "82FB04"
+      ]
+    },
+    {
+      "base": "Attachment D = $1928 + $20*n",
+      "offset": "+$18",
+      "size": 1,
+      "meaning": "Cached metadata from $7F828F. It is not fetched again by the follow path.",
+      "refs": [
+        "82FAFC",
+        "82FB00"
+      ]
+    },
+    {
+      "base": "Nose D, enemy $5F",
+      "offset": "+$01",
+      "size": 1,
+      "meaning": "Phases 0,2,4 select setup, action and retirement. Lethal damage schedules phase 4.",
+      "refs": [
+        "88B216",
+        "88B261"
+      ]
+    },
+    {
+      "base": "Nose D, enemy $5F",
+      "offset": "+$02",
+      "size": 1,
+      "meaning": "Offsets 0,2,4,6 select idle, lowering, bounce and retraction. The controller in the room writes the opening request through its nose pointer.",
+      "refs": [
+        "88ABA9",
+        "88B248",
+        "88B2FB",
+        "88B389",
+        "88B3D1"
+      ]
+    },
+    {
+      "base": "Nose D, enemy $5F",
+      "offset": "+$03",
+      "size": 1,
+      "meaning": "Local step. In bounce, zero means the one-time vector and attachment setup is pending. A failed request does not reset it.",
+      "refs": [
+        "88ABAC",
+        "88B2FD",
+        "88B302",
+        "88B306",
+        "88B38B"
+      ]
+    },
+    {
+      "base": "Nose D, enemy $5F",
+      "offset": "+$05",
+      "size": 2,
+      "meaning": "Absolute integer X. Home is $1480 (camera target +128). The small effect reads this word each time it follows.",
+      "refs": [
+        "88AD2F",
+        "88B35E",
+        "88B37E",
+        "88B3FF",
+        "82FB1F"
+      ]
+    },
+    {
+      "base": "Nose D, enemy $5F",
+      "offset": "+$08",
+      "size": 2,
+      "meaning": "Integer Y starts at $88. After passing $90 it clamps to $90 before setting the bounce action.",
+      "refs": [
+        "88AD35",
+        "88B2F1",
+        "88B2F5",
+        "88B383",
+        "82FB24"
+      ]
+    },
+    {
+      "base": "Nose D, enemy $5F",
+      "offset": "+$0A",
+      "size": 1,
+      "meaning": "Enemy selector $5F written by the room. The nose lives in the 64-byte pool.",
+      "refs": [
+        "88AD25",
+        "80D556"
+      ]
+    },
+    {
+      "base": "Nose D, enemy $5F",
+      "offset": "+$0F",
+      "size": 1,
+      "meaning": "Negative markers on the opening and closing paths are tested before calling the sequence advance service.",
+      "refs": [
+        "88B2D3",
+        "88B3CD"
+      ]
+    },
+    {
+      "base": "Nose D, enemy $5F",
+      "offset": "+$11",
+      "size": 1,
+      "meaning": "Attributes restored at the beginning of each action call. Death fragments toggle bit 6 between requests.",
+      "refs": [
+        "88B23F",
+        "88B246",
+        "88B42E"
+      ]
+    },
+    {
+      "base": "Nose D, enemy $5F",
+      "offset": "+$1A",
+      "size": 2,
+      "meaning": "Signed horizontal 8.8 speed. Initially +$0180 or -$0180. Horizontal contact reverses the word.",
+      "refs": [
+        "88B31C",
+        "88B338",
+        "88B33E"
+      ]
+    },
+    {
+      "base": "Nose D, enemy $5F",
+      "offset": "+$1C",
+      "size": 2,
+      "meaning": "Positive is upward. Lowering uses -$0100, launch +$0180, and retraction +$0080.",
+      "refs": [
+        "88B2DD",
+        "88B2E1",
+        "88B321",
+        "88B354",
+        "88B3AA",
+        "88B3AE"
+      ]
+    },
+    {
+      "base": "Nose D, enemy $5F",
+      "offset": "+$20",
+      "size": 2,
+      "meaning": "Collision pointer $D55B in DBR $86, assembled by separate low and high byte writes. Centered shape with radii 12,12.",
+      "refs": [
+        "88B237",
+        "88B23B"
+      ]
+    },
+    {
+      "base": "Nose D, enemy $5F",
+      "offset": "+$26",
+      "size": 1,
+      "meaning": "Contact amount 6 before defenses.",
+      "refs": [
+        "88B233"
+      ]
+    },
+    {
+      "base": "Nose D, enemy $5F",
+      "offset": "+$27",
+      "size": 1,
+      "meaning": "Initial HP 12. Room health includes only the low seven bits.",
+      "refs": [
+        "88B22F",
+        "88AD7E",
+        "88AD81"
+      ]
+    },
+    {
+      "base": "Nose D, enemy $5F",
+      "offset": "+$28",
+      "size": 1,
+      "meaning": "Resistance class 7 changes to 5 after a hit and returns to 7 at countdown expiry.",
+      "refs": [
+        "88B22B",
+        "88B276",
+        "88B28A"
+      ]
+    },
+    {
+      "base": "Nose D, enemy $5F",
+      "offset": "+$2B",
+      "size": 1,
+      "meaning": "Terrain response. Bits 0..1 trigger X reversal, bits 2..3 trigger Y reversal. Both can apply.",
+      "refs": [
+        "88B32C",
+        "88B342"
+      ]
+    },
+    {
+      "base": "Nose D, enemy $5F",
+      "offset": "+$30",
+      "size": 1,
+      "meaning": "The action tail writes 1 before the hidden-state gate and clears it when exposed.",
+      "refs": [
+        "88B24F",
+        "88B255"
+      ]
+    },
+    {
+      "base": "Nose D, enemy $5F",
+      "offset": "+$33",
+      "size": 1,
+      "meaning": "Bit 6 excludes weapon and contact tests. Bit 7 remembers terrain contact and enables the return-square test.",
+      "refs": [
+        "88B251",
+        "88B2AB",
+        "88B30A",
+        "88B327",
+        "88B334",
+        "88B358",
+        "88B38F"
+      ]
+    },
+    {
+      "base": "Nose D, enemy $5F",
+      "offset": "+$34",
+      "size": 1,
+      "meaning": "Hit countdown. The write of $3C precedes the same-call decrement.",
+      "refs": [
+        "88B27A",
+        "88B280",
+        "88B284"
+      ]
+    },
+    {
+      "base": "Nose D, enemy $5F",
+      "offset": "+$35",
+      "size": 1,
+      "meaning": "One random low bit selects both launch VX and the attachment parameter. It is not redrawn by the effect allocator.",
+      "refs": [
+        "88B312",
+        "88B3F1"
+      ]
+    },
+    {
+      "base": "Nose D, enemy $5F",
+      "offset": "+$36",
+      "size": 1,
+      "meaning": "Base attributes saved on initialization and restored on each action call.",
+      "refs": [
+        "88B241",
+        "88B244"
+      ]
+    },
+    {
+      "base": "Room D, enemy $5D",
+      "offset": "+$01",
+      "size": 1,
+      "meaning": "Setup, combat and defeat phase offsets. The health release installs combat phase 2.",
+      "refs": [
+        "88A985",
+        "88AA48"
+      ]
+    },
+    {
+      "base": "Room D, enemy $5D",
+      "offset": "+$02",
+      "size": 1,
+      "meaning": "Phase-specific selector. Setup step 4 requests the children, combat action 2 requests walls and the nose cycle.",
+      "refs": [
+        "88A990",
+        "88A9D1",
+        "88AA80",
+        "88AB6D"
+      ]
+    },
+    {
+      "base": "Room D, enemy $5D",
+      "offset": "+$03",
+      "size": 1,
+      "meaning": "Combat step selector. The wall response advances step 2 to 4 and sends an opening request through +$37.",
+      "refs": [
+        "88AB77",
+        "88AB90",
+        "88ABA1"
+      ]
+    },
+    {
+      "base": "Room D, enemy $5D",
+      "offset": "+$33",
+      "size": 2,
+      "meaning": "Left eye slot address from the second successful eye reservation.",
+      "refs": [
+        "88ACFA",
+        "88AD68"
+      ]
+    },
+    {
+      "base": "Room D, enemy $5D",
+      "offset": "+$35",
+      "size": 2,
+      "meaning": "Right eye slot address from the first successful eye reservation.",
+      "refs": [
+        "88ACF6",
+        "88AD72"
+      ]
+    },
+    {
+      "base": "Room D, enemy $5D",
+      "offset": "+$37",
+      "size": 2,
+      "meaning": "Nose slot address, written only on success. Used to issue action 2 and to read health.",
+      "refs": [
+        "88AD28",
+        "88ABA5",
+        "88AD7C"
+      ]
+    },
+    {
+      "base": "Room D, enemy $5D",
+      "offset": "+$39",
+      "size": 1,
+      "meaning": "Eye-round count. Decremented only after the lower seven status bits of both eyes are clear.",
+      "refs": [
+        "88AADA",
+        "88AB67"
+      ]
+    },
+    {
+      "base": "Room D, enemy $5D",
+      "offset": "+$3B",
+      "size": 1,
+      "meaning": "Setup timer with eight-count reveal intervals and a two-count HP pacing interval.",
+      "refs": [
+        "88A9F2",
+        "88A9FB",
+        "88AA01",
+        "88AA22",
+        "88AA2B"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$1F41",
+      "size": 1,
+      "meaning": "Nose status shared with the room. Zero means idle, one marks an active cycle, $80 is published on death.",
+      "refs": [
+        "88B2A6",
+        "88B2C9",
+        "88B3DC",
+        "88AB84",
+        "88ABB2"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$1F42",
+      "size": 1,
+      "meaning": "Room clears this flag before requesting closure. A nonzero wall response permits the nose command.",
+      "refs": [
+        "88AB92",
+        "88AB9A",
+        "88B5A2"
+      ]
+    },
+    {
+      "base": "WRAM cache",
+      "offset": "$7F838F",
+      "size": 1,
+      "meaning": "The attachment samples this shared byte at initialization. A dying nose writes its own attributes OR $20 here before its fragment loop.",
+      "refs": [
+        "82FAF6",
+        "88B412"
+      ]
+    },
+    {
+      "base": "ROM, DBR $86",
+      "offset": "$86:D565",
+      "size": 4,
+      "meaning": "Two velocity records, stride four. X speed is +384 or -384 and upward speed +384 in both.",
+      "refs": [
+        "88B316",
+        "88B319",
+        "88B31E"
+      ]
+    }
+  ],
+  "pointers": [
+    {
+      "at": "80F9AD",
+      "width": 2,
+      "bank": "80",
+      "target": "80FB98",
+      "use": "80D55A",
+      "meaning": "Room selector $5D at $F8F3 + $BA."
+    },
+    {
+      "at": "80F9B1",
+      "width": 2,
+      "bank": "80",
+      "target": "80FBA2",
+      "use": "80D55A",
+      "meaning": "Nose selector $5F at $F8F3 + $BE."
+    },
+    {
+      "at": "80FB99",
+      "width": 3,
+      "bank": "88",
+      "target": "88A985",
+      "use": "80FB98",
+      "meaning": "Long bridge to the room."
+    },
+    {
+      "at": "80FBA3",
+      "width": 3,
+      "bank": "88",
+      "target": "88B216",
+      "use": "80FBA2",
+      "meaning": "Long bridge to the nose."
+    },
+    {
+      "at": "80F445",
+      "width": 2,
+      "bank": "80",
+      "target": "80F572",
+      "use": "80D36F",
+      "meaning": "Ordinary small slot $3B at $F3CF + $76."
+    },
+    {
+      "at": "80F445",
+      "width": 2,
+      "bank": "80",
+      "target": "80F572",
+      "use": "80D396",
+      "meaning": "Restricted dispatch shares the same small-effect word."
+    },
+    {
+      "at": "80F573",
+      "width": 3,
+      "bank": "82",
+      "target": "82FAEA",
+      "use": "80F572",
+      "meaning": "Full long operand for this small effect."
+    },
+    {
+      "at": "82FB0C",
+      "width": 3,
+      "bank": "84",
+      "target": "848F07",
+      "use": "82FB0B",
+      "meaning": "Select one of two sequences for this producer."
+    },
+    {
+      "at": "82FB10",
+      "width": 3,
+      "bank": "84",
+      "target": "848EEA",
+      "use": "82FB0F",
+      "meaning": "Advance the active sequence."
+    },
+    {
+      "at": "82FB18",
+      "width": 3,
+      "bank": "82",
+      "target": "828398",
+      "use": "82FB17",
+      "meaning": "Clear the effect header, preserving stale position and link data."
+    },
+    {
+      "at": "82FB2C",
+      "width": 3,
+      "bank": "82",
+      "target": "8280B4",
+      "use": "82FB2B",
+      "meaning": "Refresh visibility after copying integer position."
+    },
+    {
+      "at": "88A98A",
+      "width": 2,
+      "bank": "88",
+      "target": "88A990",
+      "use": "88A987",
+      "meaning": "Room phase 0. Set up the component actors."
+    },
+    {
+      "at": "88A98C",
+      "width": 2,
+      "bank": "88",
+      "target": "88AA57",
+      "use": "88A987",
+      "meaning": "Room phase 2. Manage combat and choice of component."
+    },
+    {
+      "at": "88A995",
+      "width": 2,
+      "bank": "88",
+      "target": "88A9A1",
+      "use": "88A992",
+      "meaning": "Room setup step 0. Initialize."
+    },
+    {
+      "at": "88A997",
+      "width": 2,
+      "bank": "88",
+      "target": "88A9C5",
+      "use": "88A992",
+      "meaning": "Room setup step 2. Wait for the player."
+    },
+    {
+      "at": "88A999",
+      "width": 2,
+      "bank": "88",
+      "target": "88A9E0",
+      "use": "88A992",
+      "meaning": "Room setup step 4. Wait for camera alignment and request the parts."
+    },
+    {
+      "at": "88A99B",
+      "width": 2,
+      "bank": "88",
+      "target": "88A9FB",
+      "use": "88A992",
+      "meaning": "Room setup step 6. Advance the reveal counter."
+    },
+    {
+      "at": "88A99D",
+      "width": 2,
+      "bank": "88",
+      "target": "88AA1C",
+      "use": "88A992",
+      "meaning": "Room setup step 8. Publish the room link."
+    },
+    {
+      "at": "88A99F",
+      "width": 2,
+      "bank": "88",
+      "target": "88AA2B",
+      "use": "88A992",
+      "meaning": "Room setup step 10. Fill the health counter."
+    },
+    {
+      "at": "88A9F5",
+      "width": 2,
+      "bank": "88",
+      "target": "88ACDD",
+      "use": "88A9F4",
+      "meaning": "Reserve the eyes before the nose."
+    },
+    {
+      "at": "88A9F8",
+      "width": 2,
+      "bank": "88",
+      "target": "88AD1A",
+      "use": "88A9F7",
+      "meaning": "Attempt to reserve the nose once."
+    },
+    {
+      "at": "88ACE3",
+      "width": 3,
+      "bank": "82",
+      "target": "828321",
+      "use": "88ACE2",
+      "meaning": "Search the ordinary enemy pool for each eye."
+    },
+    {
+      "at": "88AD1B",
+      "width": 3,
+      "bank": "82",
+      "target": "828321",
+      "use": "88AD1A",
+      "meaning": "Search the same pool for the nose."
+    },
+    {
+      "at": "88AA89",
+      "width": 2,
+      "bank": "88",
+      "target": "88AAC1",
+      "use": "88AA82",
+      "meaning": "Combat action 0. Choose the next attack."
+    },
+    {
+      "at": "88AA8B",
+      "width": 2,
+      "bank": "88",
+      "target": "88AB77",
+      "use": "88AA82",
+      "meaning": "Combat action 2. Close the walls and activate the nose."
+    },
+    {
+      "at": "88AB7C",
+      "width": 2,
+      "bank": "88",
+      "target": "88AB84",
+      "use": "88AB79",
+      "meaning": "Wall step 0. Check nose availability."
+    },
+    {
+      "at": "88AB7E",
+      "width": 2,
+      "bank": "88",
+      "target": "88AB9A",
+      "use": "88AB79",
+      "meaning": "Wall step 2. Wait for the wall response and start the nose."
+    },
+    {
+      "at": "88AB80",
+      "width": 2,
+      "bank": "88",
+      "target": "88ABB2",
+      "use": "88AB79",
+      "meaning": "Wall step 4. Wait for the nose to finish."
+    },
+    {
+      "at": "88AB82",
+      "width": 2,
+      "bank": "88",
+      "target": "88ABD6",
+      "use": "88AB79",
+      "meaning": "Wall step 6. Wait for the second wall response."
+    },
+    {
+      "at": "88AB98",
+      "width": 2,
+      "bank": "88",
+      "target": "88AD3B",
+      "use": "88AB97",
+      "meaning": "Create the closing pair."
+    },
+    {
+      "at": "88ABCD",
+      "width": 2,
+      "bank": "88",
+      "target": "88AD3B",
+      "use": "88ABCC",
+      "meaning": "Create the opening pair."
+    },
+    {
+      "at": "88AD44",
+      "width": 3,
+      "bank": "82",
+      "target": "828321",
+      "use": "88AD43",
+      "meaning": "Walls compete with the other enemies."
+    },
+    {
+      "at": "88AAC6",
+      "width": 2,
+      "bank": "88",
+      "target": "88AACC",
+      "use": "88AAC3",
+      "meaning": "Step 0 chooses an initial eye-attack count."
+    },
+    {
+      "at": "88AAC8",
+      "width": 2,
+      "bank": "88",
+      "target": "88AADD",
+      "use": "88AAC3",
+      "meaning": "Step 2 commits a round of eye actions."
+    },
+    {
+      "at": "88AACA",
+      "width": 2,
+      "bank": "88",
+      "target": "88AB5D",
+      "use": "88AAC3",
+      "meaning": "Step 4 waits and tests the remaining count."
+    },
+    {
+      "at": "88AA86",
+      "width": 2,
+      "bank": "88",
+      "target": "88AD66",
+      "use": "88AA85",
+      "meaning": "Read component HP after the current action."
+    },
+    {
+      "at": "88B21B",
+      "width": 2,
+      "bank": "88",
+      "target": "88B221",
+      "use": "88B218",
+      "meaning": "Nose phase 0. Prepare the nose."
+    },
+    {
+      "at": "88B21D",
+      "width": 2,
+      "bank": "88",
+      "target": "88B244",
+      "use": "88B218",
+      "meaning": "Nose phase 2. Run the nose controller."
+    },
+    {
+      "at": "88B21F",
+      "width": 2,
+      "bank": "88",
+      "target": "88B3DA",
+      "use": "88B218",
+      "meaning": "Nose phase 4. Mark the nose destroyed."
+    },
+    {
+      "at": "88B294",
+      "width": 2,
+      "bank": "88",
+      "target": "88B29C",
+      "use": "88B24A",
+      "meaning": "Nose action 0. Reset the room handshake."
+    },
+    {
+      "at": "88B296",
+      "width": 2,
+      "bank": "88",
+      "target": "88B2B4",
+      "use": "88B24A",
+      "meaning": "Nose action 2. Open and descend."
+    },
+    {
+      "at": "88B298",
+      "width": 2,
+      "bank": "88",
+      "target": "88B302",
+      "use": "88B24A",
+      "meaning": "Nose action 4. Launch and bounce."
+    },
+    {
+      "at": "88B29A",
+      "width": 2,
+      "bank": "88",
+      "target": "88B399",
+      "use": "88B24A",
+      "meaning": "Nose action 6. Rise and close."
+    },
+    {
+      "at": "88B222",
+      "width": 3,
+      "bank": "82",
+      "target": "82827D",
+      "use": "88B221",
+      "meaning": "Use the shared enemy initializer."
+    },
+    {
+      "at": "88B258",
+      "width": 3,
+      "bank": "84",
+      "target": "849B43",
+      "use": "88B257",
+      "meaning": "Check player weapons only when exposed."
+    },
+    {
+      "at": "88B264",
+      "width": 2,
+      "bank": "88",
+      "target": "88B40C",
+      "use": "88B263",
+      "meaning": "Emit fragments following a lethal result."
+    },
+    {
+      "at": "88B28D",
+      "width": 3,
+      "bank": "84",
+      "target": "8491BE",
+      "use": "88B28C",
+      "meaning": "Refresh terrain information after the action."
+    },
+    {
+      "at": "88B2B9",
+      "width": 2,
+      "bank": "88",
+      "target": "88B2BF",
+      "use": "88B2B6",
+      "meaning": "Opening step 0. Setup."
+    },
+    {
+      "at": "88B2BB",
+      "width": 2,
+      "bank": "88",
+      "target": "88B2D3",
+      "use": "88B2B6",
+      "meaning": "Opening step 2. Wait for the opening marker."
+    },
+    {
+      "at": "88B2BD",
+      "width": 2,
+      "bank": "88",
+      "target": "88B2E8",
+      "use": "88B2B6",
+      "meaning": "Opening step 4. Descend to the bounce center."
+    },
+    {
+      "at": "88B30D",
+      "width": 3,
+      "bank": "84",
+      "target": "849086",
+      "use": "88B30C",
+      "meaning": "Draw once for the horizontal sign and the attachment parameter."
+    },
+    {
+      "at": "88B32A",
+      "width": 2,
+      "bank": "88",
+      "target": "88B3E3",
+      "use": "88B329",
+      "meaning": "Transfer to the one-shot small-effect request."
+    },
+    {
+      "at": "88B39E",
+      "width": 2,
+      "bank": "88",
+      "target": "88B3A4",
+      "use": "88B39B",
+      "meaning": "Retraction step 0. Set the return velocity."
+    },
+    {
+      "at": "88B3A0",
+      "width": 2,
+      "bank": "88",
+      "target": "88B3B7",
+      "use": "88B39B",
+      "meaning": "Retraction step 2. Clamp at home."
+    },
+    {
+      "at": "88B3A2",
+      "width": 2,
+      "bank": "88",
+      "target": "88B3CD",
+      "use": "88B39B",
+      "meaning": "Retraction step 4. Wait for the end marker."
+    },
+    {
+      "at": "88B3E4",
+      "width": 3,
+      "bank": "82",
+      "target": "8282D3",
+      "use": "88B3E3",
+      "meaning": "Use the 31-record effect pool."
+    },
+    {
+      "at": "88B41A",
+      "width": 3,
+      "bank": "82",
+      "target": "8282D3",
+      "use": "88B419",
+      "meaning": "Death fragments compete with attachments for the same slots."
+    }
+  ],
+  "gaps": [
+    "RangdaRoom.Admit reserves room, eyes and nose in order and guards transition on successful admission. The ROM commits the next setup state before requesting the children. Failure to reserve $5F returns without replacing room +$37. The later raw pointer reads make a full pool an important comparison case. Unusual occupancy and its consequences have not been observed.",
+    "RangdaPart.AdvanceNose chooses horizontal sign and exposes the part when it clamps the descent. The ROM schedules action 4 on that update. The next dispatch draws the bit, opens the hit gate and attempts the effect. Only subsequent calls reach the bounce movement helper. This is a local control-flow difference. No live timing comparison or test execution was performed.",
+    "The managed nose method has no corresponding $1928-pool launch at this point. A failed allocation skips the effect entirely. A negative first marker can instead retire an allocated effect before its first follow operation. The attachment does not check the owner before copying integer position. Whether the source slot can be recycled before expiry requires an occupancy trace.",
+    "The managed return-window tests include -8 and +7 and reject +8 and -9. These bounds match the integer comparisons on both axes. Exact subpixel wall response, opening duration, appearance, and the number of active $3B calls depend on state or sequence data outside this review."
+  ]
+}

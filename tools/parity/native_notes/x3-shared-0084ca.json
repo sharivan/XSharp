@@ -1,0 +1,2176 @@
+{
+  "id": "x3-shared-0084ca",
+  "game": "X3",
+  "title": "Stage requests through $00:84CA and the direct-page wrapper",
+  "summary": "USA X3 SHA-1 B226F7EC59283B05C1E276E2F433893F45027CAC. The five assigned near callers all use M8 X8 in bank $00. $84CA accepts request A and optional fallback X, relies on DB=$06 and uses the current direct page as scratch. Bits zero or one of $1FB2 suppress the entire request. Otherwise the routine walks a byte-offset control record. A nonzero primary always runs its prerequisites then the final transfer, even when the primary matches $7E:FFFD. Only a zero header compares X with the cache and may append $FB with parameter zero. Every assigned request tested has a nonzero primary. The near service has path-dependent return flags. The $84BC long wrapper preserves D and processor status, without saving A, X or Y. The stage callers commit or continue their setup without treating carry as success.",
+  "sources": [
+    "docs/parity/native-code/x3/x3-additional-checkpoints-00.md",
+    "docs/parity/native-code/x3/x3-additional-checkpoints-12.md",
+    "docs/parity/native-code/x3/x3-stage-route.md",
+    "docs/parity/native-code/x3/x3-life-cycle.md",
+    "docs/parity/native-code/x3/x3-service-01802b.md",
+    "docs/parity/native-code/x3/x3-doppler-route.md",
+    "docs/parity/native-code/x3/x3-service-04d8cf.md",
+    "XSharp/Engine/Demos/X3StageOpening.cs",
+    "XSharp.Tests/X3StageOpeningTests.cs"
+  ],
+  "gaps": [
+    "The stage-five request $2B resolves through $06:80A2 to offset $CB, record $06:8152. Its four prerequisite identifiers and order agree with the comment in X3StageOpening.cs. That model budgets 37 accepted inputs for this portion of the Catfish opening. Its ReadRemaining gate and decoder-state test omit $1FB2. The ROM can skip the service when either low bit is set, so that fixed cost needs a separate check if such a snapshot is reachable.",
+    "The static transfer paths assume normal binary arithmetic. Port polls have no local timeout. No device communication, timing, media content or live stage behavior was examined. The inferred cost of individual transfers cannot be established from the handshake loop alone.",
+    "The zero-header path and the separate parameterized $851B wrapper are decoded controls. The sampled callers do not establish live use of either path. Reads at $8077 and $8087 are bank-relative. No alternative DB mapping or caller-specific direct page beyond the shown cases is assumed. The selector and resolved primary are distinct fields. As a table-only example $28 reads offset $BA, whose header at $06:8141 is $30. No invocation of $28 is asserted."
+  ],
+  "blocks": [
+    {
+      "at": "0084CA",
+      "count": 7,
+      "m": 8,
+      "x": 8,
+      "role": "Gate a transition request",
+      "notes": {
+        "0084CA": "Near callers enter M8 X8. The long wrapper reaches the same SEP with M16 X8. In either case only low A is saved.",
+        "0084CC": "Push one byte, allowing the gate read to replace A.",
+        "0084CD": "Read the global flags.",
+        "0084D0": "The immediate BIT tests only bits zero and one. It leaves carry and overflow unchanged.",
+        "0084D2": "Both bits must be clear.",
+        "0084D4": "Otherwise recover the request byte into A, setting N and Z from that byte.",
+        "0084D5": "Return with byte A, unchanged carry and overflow, and no change to X, Y, cache or queue."
+      }
+    },
+    {
+      "at": "0084D6",
+      "count": 13,
+      "m": 8,
+      "x": 8,
+      "role": "Resolve the control record",
+      "notes": {
+        "0084D6": "Recover the request.",
+        "0084D7": "Force both widths to eight. This discards any high index bytes.",
+        "0084D9": "Y becomes the unsigned request.",
+        "0084DA": "Read a one-byte offset at DB:$8077 plus Y. Ordinary stage code uses DB=$06.",
+        "0084DD": "Replace Y with that offset.",
+        "0084DE": "Read the primary ID at DB:$8087 plus Y.",
+        "0084E1": "Zero selects the X fallback. There is no general equality check for a nonzero ID.",
+        "0084E3": "Preserve the primary byte across the prerequisite walk.",
+        "0084E4": "Walk from the following byte.",
+        "0084E7": "Restore the primary, independent of the final transfer result.",
+        "0084E8": "Write the primary or alternate ID before attempting the final transfer.",
+        "0084EC": "Set the primary command to $FA.",
+        "0084EE": "Tail jump to the transfer routine. Its RTS consumes the caller's return."
+      }
+    },
+    {
+      "at": "0084F1",
+      "count": 5,
+      "m": 8,
+      "x": 8,
+      "role": "Zero-primary fallback",
+      "notes": {
+        "0084F1": "Use the low byte of incoming X. This branch has not called the transfer routine.",
+        "0084F2": "Compare the alternate ID with the long WRAM cache.",
+        "0084F6": "A mismatch updates the cache and sends $FA without scanning prerequisites.",
+        "0084F8": "Equality requests $FB instead.",
+        "0084FA": "Append a zero parameter and return through the queue writer. Carry remains set from equality."
+      }
+    },
+    {
+      "at": "0084FD",
+      "count": 9,
+      "m": 8,
+      "x": 8,
+      "role": "Walk prerequisite IDs in order",
+      "notes": {
+        "0084FD": "Read one byte beyond the current header-relative offset.",
+        "008502": "A sentinel $FF returns before issuing a command.",
+        "008504": "Save the one-byte cursor, since the transfer changes Y.",
+        "008505": "Select prerequisite command $F9.",
+        "008507": "Wait for this transfer before processing the next ID.",
+        "00850A": "Recover the prior cursor.",
+        "00850B": "Advance modulo 256. There is no separate length check.",
+        "00850C": "Repeat with DB unchanged."
+      }
+    },
+    {
+      "at": "00850E",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "End the prerequisite list",
+      "notes": {
+        "00850E": "The successful terminator comparison leaves C and Z set. The caller reloads the saved primary."
+      }
+    },
+    {
+      "at": "0084BC",
+      "count": 6,
+      "m": 8,
+      "x": 8,
+      "role": "Long-call wrapper",
+      "notes": {
+        "0084BC": "Save status before changing widths.",
+        "0084BD": "Widen A without modifying the request byte.",
+        "0084BF": "Preserve the caller's direct page.",
+        "0084C3": "Set D to zero, leaving DB unchanged.",
+        "0084C4": "Enter the near service with M16 and the original index width."
+      }
+    },
+    {
+      "at": "0084C7",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Restore the wrapper context",
+      "notes": {
+        "0084C7": "The near service returns with byte A. Recover the original direct page.",
+        "0084C8": "Restore flags and widths. Index contents changed by the accepted path are not saved."
+      }
+    },
+    {
+      "at": "0084C9",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Return to a long caller",
+      "notes": {
+        "0084C9": "RTL uses the caller's saved program bank. The shown callers use byte widths."
+      }
+    },
+    {
+      "at": "00852B",
+      "count": 13,
+      "m": 16,
+      "x": 8,
+      "role": "Adjacent parameterized request path",
+      "notes": {
+        "00852B": "The adjacent wrapper widens A before calling this routine. It normalizes both widths here without the $1FB2 gate.",
+        "00852E": "Resolve the same offset.",
+        "008532": "Read the same primary.",
+        "008535": "A zero primary uses X.",
+        "008538": "Nonzero visits the same prerequisite list.",
+        "00853C": "Update the cache before queuing.",
+        "008540": "Fetch a parameter from direct-page scratch.",
+        "008544": "Send $F5 through the parameter-preserving queue entry."
+      }
+    },
+    {
+      "at": "008547",
+      "count": 6,
+      "m": 8,
+      "x": 8,
+      "role": "Parameterized fallback",
+      "notes": {
+        "008547": "Use X as the alternate ID.",
+        "008548": "Compare against the same cache.",
+        "00854C": "A mismatch writes the cache. Equality skips the write.",
+        "008552": "Both routes queue $F5 using the saved parameter."
+      }
+    },
+    {
+      "at": "00855B",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Queue command $FE",
+      "notes": {
+        "00855D": "Preserve the caller's parameter in Y.",
+        "00855F": "Join the parameterized writer."
+      }
+    },
+    {
+      "at": "008561",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Queue command $F6",
+      "notes": {
+        "008563": "Preserve Y for the preceding transition setup.",
+        "008565": "Use the same writer."
+      }
+    },
+    {
+      "at": "008567",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Queue command $F0",
+      "notes": {
+        "008569": "Load the fixed command.",
+        "00856B": "Use the same writer."
+      }
+    },
+    {
+      "at": "008579",
+      "count": 12,
+      "m": 8,
+      "x": 8,
+      "role": "Append a command and parameter",
+      "notes": {
+        "008579": "Force byte widths.",
+        "00857B": "Supply parameter zero to the $FB path.",
+        "00857D": "Read the producer offset directly, with no fullness check.",
+        "008580": "Store the command.",
+        "008584": "Store its parameter in the adjacent byte.",
+        "008589": "X holds old offset plus two before masking.",
+        "00858A": "Keep even offsets modulo 32.",
+        "00858C": "Publish after both writes. A holds the new offset, Z records wrap and carry is unchanged.",
+        "00858F": "Return to the original near caller."
+      }
+    },
+    {
+      "at": "0083D5",
+      "count": 34,
+      "m": 8,
+      "x": 8,
+      "role": "Prepare a CPU-side transfer",
+      "notes": {
+        "0083D5": "Save Y as the command in direct-page scratch.",
+        "0083D7": "Use 16-bit A and indices.",
+        "0083D9": "Isolate the unsigned ID.",
+        "0083DE": "Doubling a masked byte clears carry in word mode.",
+        "0083DF": "Add the original byte to get three times the ID in binary mode.",
+        "0083E2": "Read the offset word of the indexed descriptor.",
+        "0083E6": "Keep the low 15 bits for Y.",
+        "0083ED": "Set the base word to $8000.",
+        "0083F1": "Read the bank displacement in the third descriptor byte.",
+        "0083F6": "Add the base bank $09.",
+        "0083F8": "Store the bank beside the base word.",
+        "0083FA": "Transfer the low index byte to A.",
+        "0083FB": "Zero skips both queue reset and the initial wait. Three is odd, so this is equivalent to ID zero.",
+        "0083FD": "For nonzero IDs start at the last of 32 queue bytes.",
+        "008400": "Clear the queue in descending order.",
+        "008404": "Continue through offset zero.",
+        "008406": "Reset both producer and consumer.",
+        "00840C": "Load the expected handshake byte once.",
+        "008413": "Poll until the CPU port agrees.",
+        "008419": "Accept $F9.",
+        "00841D": "Accept $FA.",
+        "00841F": "Other values take the separate fallback at $80F5."
+      }
+    },
+    {
+      "at": "008422",
+      "count": 8,
+      "m": 8,
+      "x": 16,
+      "role": "Start the handshake",
+      "notes": {
+        "008422": "Write the selected command.",
+        "008425": "Check both port bytes as a word.",
+        "00842F": "Retry the command test until the ready word matches.",
+        "008431": "Seed the acknowledgement token.",
+        "008433": "Process the first control header."
+      }
+    },
+    {
+      "at": "008435",
+      "count": 8,
+      "m": 8,
+      "x": 16,
+      "role": "Start a nonempty block",
+      "notes": {
+        "008435": "Read the next byte through the long scratch pointer.",
+        "008438": "Carry the cursor into the next bank on reaching $8000.",
+        "00843F": "Move the byte into the hidden accumulator half.",
+        "008442": "Start with token zero."
+      }
+    },
+    {
+      "at": "008444",
+      "count": 19,
+      "m": 8,
+      "x": 16,
+      "role": "Advance a pending block",
+      "notes": {
+        "008448": "A cursor crossing advances the scratch bank.",
+        "008453": "Wait for the previous token to be acknowledged.",
+        "008455": "Advance the token in byte mode.",
+        "008458": "Send the pair as one word.",
+        "00845D": "Decrement the word counter.",
+        "00845E": "Continue until the block is complete.",
+        "008463": "Wait for the final token.",
+        "008465": "Equality left carry set, so the initial addition advances by four.",
+        "008467": "Repeat if the token would be zero."
+      }
+    },
+    {
+      "at": "008469",
+      "count": 42,
+      "m": 8,
+      "x": 16,
+      "role": "Process a transfer boundary",
+      "notes": {
+        "008469": "Save the current token.",
+        "00846E": "Wrap the 15-bit cursor when needed.",
+        "008478": "Load the full block count into 16-bit X through the accumulator pair.",
+        "00847A": "Test the cursor after the second read.",
+        "008485": "Repeat after the third read.",
+        "008492": "Repeat after the fourth read.",
+        "00849D": "Set carry exactly when the block count is nonzero.",
+        "0084A2": "Rotate carry into zero, forming a byte flag and clearing carry.",
+        "0084A6": "In binary mode adding $7F sets V only for flag one.",
+        "0084A8": "Recover the saved token without changing V.",
+        "0084AF": "Wait for equality. CMP sets carry and preserves V.",
+        "0084B1": "Overflow means a nonempty block. Zero count instead ends the transfer.",
+        "0084B3": "Both registers return to byte widths.",
+        "0084B7": "Publish expected acknowledgement one.",
+        "0084BB": "Normal completion returns byte A=1, X=0, C=1, N=Z=V=0. Y holds only the low byte of the final cursor."
+      }
+    },
+    {
+      "at": "008036",
+      "count": 9,
+      "m": 16,
+      "x": 16,
+      "role": "Establish DB for stage data",
+      "notes": {
+        "008036": "Return to byte widths after the word copy.",
+        "008038": "Push bank $06.",
+        "00803B": "Install DB=$06. The program bank remains $00.",
+        "00803E": "The next indexed read already uses that data bank."
+      }
+    },
+    {
+      "at": "008226",
+      "count": 25,
+      "m": 8,
+      "x": 8,
+      "role": "Initialize gate and transfer state",
+      "notes": {
+        "00822A": "Clear bit zero before testing the input flag.",
+        "008232": "A clear bit seven leaves it clear.",
+        "008236": "Otherwise set gate bit zero.",
+        "008239": "Check the long WRAM initialization byte.",
+        "00823D": "A nonzero value bypasses the three initialization transfers.",
+        "00823F": "A zero ID skips the initial queue clear and command test.",
+        "008244": "Clear the companion initialization byte.",
+        "00824A": "Mark the initialization complete.",
+        "008250": "Transfer ID one with command $F9.",
+        "008257": "Transfer ID two with the same command.",
+        "00825C": "Seed the preceding byte with $FF.",
+        "008260": "Seed the primary cache with $FF.",
+        "008264": "Continue regardless of whether initialization ran.",
+        "008267": "Queue the following command."
+      }
+    },
+    {
+      "at": "00830C",
+      "count": 12,
+      "m": 8,
+      "x": 8,
+      "role": "Additional request $11",
+      "notes": {
+        "00830C": "Load the saved command byte.",
+        "008310": "Queue with zero parameter.",
+        "008313": "Yield before examining the gate.",
+        "00831B": "Bit zero can skip this call altogether.",
+        "00831F": "Request $11. Even here the inner gate separately tests bit one.",
+        "008322": "Both paths overwrite Y.",
+        "008324": "Queue the next command with parameter $FF.",
+        "008329": "Schedule a 30-count delay."
+      }
+    },
+    {
+      "at": "0088C0",
+      "count": 16,
+      "m": 8,
+      "x": 8,
+      "role": "Clear the low gate bit on interruption",
+      "notes": {
+        "0088C2": "Return if the task byte is zero.",
+        "0088C8": "Require input bit four.",
+        "0088CC": "Clear only bit zero of the global request gate.",
+        "0088D1": "Queue the next command without passing through $84CA.",
+        "0088D6": "Set the new task state and discard the old progress bytes."
+      }
+    },
+    {
+      "at": "00897A",
+      "count": 15,
+      "m": 16,
+      "x": 8,
+      "role": "Additional request $1C",
+      "notes": {
+        "00897A": "Return to byte A after word stores.",
+        "00897C": "Run setup.",
+        "008981": "Set the two state bytes.",
+        "008987": "Run the long setup helper.",
+        "00898B": "Prepare the next phase.",
+        "008990": "Request $1C. Its primary record has three prerequisites.",
+        "008993": "Continue through the shared services without testing the returned flags.",
+        "008997": "Run the first bank-$07 step.",
+        "00899B": "Run the second bank-$07 step.",
+        "00899F": "Resume bank-$04 processing.",
+        "0089A3": "Finish this setup pass."
+      }
+    },
+    {
+      "at": "009146",
+      "count": 11,
+      "m": 8,
+      "x": 8,
+      "role": "Stage zero checkpoint five",
+      "notes": {
+        "009146": "Prepare the stage.",
+        "009149": "Select stage zero.",
+        "009151": "Set checkpoint five.",
+        "009154": "Finish loading and shift the camera before requesting the transition.",
+        "009157": "Request $25 maps through $06:809C to record $06:8131, with three prerequisites.",
+        "009159": "Near call uses program bank $00, even though DB is $06.",
+        "00915C": "Proceed directly to post-load setup without a return test.",
+        "00915F": "Run the remaining setup step."
+      }
+    },
+    {
+      "at": "009B5C",
+      "count": 9,
+      "m": 8,
+      "x": 8,
+      "role": "Camera arrival test",
+      "notes": {
+        "009B5C": "Widen A and clear carry.",
+        "009B61": "Move by 32.",
+        "009B69": "Equality still takes the ordinary transition path.",
+        "009B6B": "Only an unequal result with N clear enters finalization.",
+        "009B6F": "Continue outside this controller."
+      }
+    },
+    {
+      "at": "009B72",
+      "count": 19,
+      "m": 16,
+      "x": 8,
+      "role": "Stage-indexed tail request",
+      "notes": {
+        "009B72": "Restore the target word after overshoot.",
+        "009B7A": "Select byte A before the long calls.",
+        "009B7C": "Rebuild player capacity.",
+        "009B84": "Temporarily select player D=$09D8.",
+        "009B85": "Apply the checkpoint to the player.",
+        "009B89": "Restore the task direct page before the service uses scratch.",
+        "009B8C": "Set both setup flags.",
+        "009B94": "Commit phase two and clear its subphase.",
+        "009B98": "X is the current stage byte.",
+        "009B9B": "Load from $06:890B plus X. Stage five yields request $2B.",
+        "009B9E": "JMP pushes no new return address. The near service returns to this routine's caller. All phase writes precede the request gate."
+      }
+    },
+    {
+      "at": "009DD8",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "Check progress before milestones",
+      "notes": {
+        "009DDD": "Only values other than five reach the ownership tests.",
+        "009DDF": "Progress five takes the independent route."
+      }
+    },
+    {
+      "at": "009DE2",
+      "count": 8,
+      "m": 8,
+      "x": 8,
+      "role": "Two-weapon admission",
+      "notes": {
+        "009DE2": "Build ownership mask and count.",
+        "009DE6": "Read count, separate from the mask copied to Y.",
+        "009DEA": "Exactly two weapons are required.",
+        "009DEF": "BIT on memory copies bit six of $1FB0 to V. A set bit skips the sequence.",
+        "009DF1": "Enter the $1B request path."
+      }
+    },
+    {
+      "at": "009DF3",
+      "count": 10,
+      "m": 8,
+      "x": 8,
+      "role": "All-eight admission",
+      "notes": {
+        "009DF3": "Recompute ownership. Z indicates a complete mask.",
+        "009DF6": "Any missing bit skips the special sequence.",
+        "009DFB": "Require zero progress.",
+        "009E00": "Require bit seven of $1FB0 clear.",
+        "009E02": "Default setup runs without either request."
+      }
+    },
+    {
+      "at": "009E0A",
+      "count": 11,
+      "m": 8,
+      "x": 8,
+      "role": "Schedule the two-weapon transition",
+      "notes": {
+        "009E0A": "$1B indexes $06:8092. Offset $6B selects $06:80F2 with five prerequisites.",
+        "009E0C": "Call before the temporary stage setup.",
+        "009E0F": "Continue to stage $0C checkpoint seven independent of the service result.",
+        "009E14": "Request the extra group.",
+        "009E17": "Synchronize.",
+        "009E1C": "Mark milestone bit six in $1FB0.",
+        "009E21": "Select subphase $0C."
+      }
+    },
+    {
+      "at": "009E24",
+      "count": 8,
+      "m": 8,
+      "x": 8,
+      "role": "Schedule the all-eight transition",
+      "notes": {
+        "009E24": "$21 indexes $06:8098. Offset $91 selects $06:8118 with four prerequisites.",
+        "009E26": "Call with byte A and byte indices.",
+        "009E29": "Continue to stage zero checkpoint three with no branch on carry or A.",
+        "009E2E": "Set $E0 in the milestone byte, distinct from the gate at $1FB2.",
+        "009E33": "Select subphase $18."
+      }
+    },
+    {
+      "at": "009EF9",
+      "count": 13,
+      "m": 8,
+      "x": 8,
+      "role": "Additional request $31",
+      "notes": {
+        "009EFB": "Set subphase $12 before the request.",
+        "009EFF": "Four prerequisites precede the primary transfer.",
+        "009F04": "Select stage three and checkpoint four independently of the result.",
+        "009F0C": "Prepare stage resources.",
+        "009F11": "Request group ten.",
+        "009F14": "Synchronize.",
+        "009F17": "Continue with common checkpoint loading."
+      }
+    },
+    {
+      "at": "009FE8",
+      "count": 17,
+      "m": 8,
+      "x": 8,
+      "role": "Alternate stage-indexed tail request",
+      "notes": {
+        "009FED": "Save camera Y before shifting it up one page.",
+        "009FFD": "Restore byte A.",
+        "00A004": "Only marker nine at $1FDB takes this path.",
+        "00A006": "Clear the marker before requesting anything.",
+        "00A009": "Read the current stage into X.",
+        "00A00C": "Read the same stage request table.",
+        "00A00F": "Enter the same near service by tail jump."
+      }
+    },
+    {
+      "at": "00A012",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Skip alternate request",
+      "notes": {
+        "00A012": "Return without touching the request cache."
+      }
+    },
+    {
+      "at": "00A0A5",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Timed transition dispatch",
+      "notes": {
+        "00A0A7": "Five word entries are indexed by the unscaled subphase in X."
+      }
+    },
+    {
+      "at": "00A0B4",
+      "count": 11,
+      "m": 8,
+      "x": 8,
+      "role": "Save the live stage and seed the delay",
+      "notes": {
+        "00A0B6": "Enter subphase two.",
+        "00A0BB": "Save the current stage and checkpoint in $E0 and $E1.",
+        "00A0C6": "Queue the preceding command with parameter two.",
+        "00A0CB": "Seed 60 before the timed request."
+      }
+    },
+    {
+      "at": "00A0CE",
+      "count": 11,
+      "m": 8,
+      "x": 8,
+      "role": "Issue the timed request once",
+      "notes": {
+        "00A0CE": "Decrement before testing.",
+        "00A0D0": "Nonzero returns before the call.",
+        "00A0D4": "Commit subphase four.",
+        "00A0D8": "Reload 60 here. Common setup later replaces it with a word camera target.",
+        "00A0DD": "$2C indexes $06:80A3. Offset $D1 selects $06:8158 with four prerequisites.",
+        "00A0DF": "Issue the request after the state changes.",
+        "00A0E2": "Load stage zero checkpoint three even if the request was gated off."
+      }
+    },
+    {
+      "at": "00A49D",
+      "count": 15,
+      "m": 8,
+      "x": 8,
+      "role": "Compute the ownership mask and count",
+      "notes": {
+        "00A49D": "Clear the two caller scratch bytes.",
+        "00A4A1": "Start at byte offset fourteen.",
+        "00A4A5": "Test bit six in every second byte from $1FCA down to $1FBC.",
+        "00A4A8": "Skip missing weapons.",
+        "00A4AE": "Increment the count only for a set bit.",
+        "00A4B2": "Repeat eight times.",
+        "00A4B6": "Return Z set when the completed mask equals $FF."
+      }
+    },
+    {
+      "at": "00A54F",
+      "count": 17,
+      "m": 8,
+      "x": 8,
+      "role": "Load and offset the selected checkpoint",
+      "notes": {
+        "00A54F": "Reset the loading state.",
+        "00A552": "Load the selected checkpoint.",
+        "00A55D": "Synchronize before the adjustment.",
+        "00A565": "Replace $D6 and $D7 with target Y.",
+        "00A568": "Shift the working Y up 256.",
+        "00A56F": "Subtract another 32 for the companion value.",
+        "00A575": "Restore byte A."
+      }
+    },
+    {
+      "at": "00A578",
+      "count": 8,
+      "m": 8,
+      "x": 8,
+      "role": "Select stage zero checkpoint three",
+      "notes": {
+        "00A578": "Clear the current stage.",
+        "00A57D": "Write checkpoint three.",
+        "00A580": "Prepare the stage.",
+        "00A585": "Request group ten.",
+        "00A588": "Synchronize.",
+        "00A58B": "Tail into common loading."
+      }
+    },
+    {
+      "at": "00A58E",
+      "count": 9,
+      "m": 8,
+      "x": 8,
+      "role": "Select stage twelve checkpoint seven",
+      "notes": {
+        "00A590": "Set stage $0C.",
+        "00A595": "Set checkpoint seven.",
+        "00A598": "Prepare the stage.",
+        "00A59D": "Request group ten.",
+        "00A5A0": "Synchronize.",
+        "00A5A3": "Tail into common loading."
+      }
+    },
+    {
+      "at": "00C2C7",
+      "count": 7,
+      "m": 8,
+      "x": 8,
+      "role": "Use the long wrapper from a different direct page",
+      "notes": {
+        "00C2CC": "Count acquired weapons in the current context.",
+        "00C2D0": "A full count selects the other request.",
+        "00C2D4": "Request $1D through $00:84BC. That wrapper sets D to zero only for its near call.",
+        "00C2D8": "Both branches converge after D and P are restored."
+      }
+    },
+    {
+      "at": "00C2DA",
+      "count": 15,
+      "m": 8,
+      "x": 8,
+      "role": "Full-count wrapper path",
+      "notes": {
+        "00C2DC": "Override the current cursor.",
+        "00C2E0": "Request $23 through the same wrapper.",
+        "00C2E6": "Seed previous cursor $FF in caller space.",
+        "00C2F4": "Enter mode two in that same direct page."
+      }
+    },
+    {
+      "at": "038063",
+      "count": 12,
+      "m": 8,
+      "x": 8,
+      "role": "Count ownership for the wrapper caller",
+      "notes": {
+        "038063": "Normalize A and index widths.",
+        "038069": "Read bit six of the same eight ownership records.",
+        "03806C": "Increment only when set.",
+        "038071": "Visit offsets fourteen through zero.",
+        "038073": "Save the count at caller D plus $2C.",
+        "038075": "Return Z set for eight."
+      }
+    },
+    {
+      "at": "04D8E1",
+      "count": 7,
+      "m": 8,
+      "x": 8,
+      "role": "Long call from another program bank",
+      "notes": {
+        "04D8E1": "With DB=$06, $8917 is stage table element twelve, selecting $29.",
+        "04D8E4": "Pass $29 through the wrapper without switching program banks manually.",
+        "04D8EA": "Set checkpoint one.",
+        "04D8EF": "Set the transition flag without inspecting the returned accumulator."
+      }
+    },
+    {
+      "at": "05AA23",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Wait for the preceding task",
+      "notes": {
+        "05AA26": "A zero task byte enables the transition."
+      }
+    },
+    {
+      "at": "05AA29",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "Long-call counterpart of the timed request",
+      "notes": {
+        "05AA2B": "Use the same request $2C as $00:A0DF but through the wrapper.",
+        "05AA2F": "Unlock the player independently of the request outcome.",
+        "05AA33": "Release the caller's record."
+      }
+    },
+    {
+      "at": "0080F5",
+      "count": 2,
+      "m": 8,
+      "x": 16,
+      "role": "Unrecognized command fallback",
+      "notes": {
+        "0080F5": "This path loops without returning a status. The $F9 and $FA cases above both bypass it."
+      }
+    },
+    {
+      "at": "00851B",
+      "count": 7,
+      "m": 8,
+      "x": 8,
+      "role": "Adjacent parameterized wrapper",
+      "notes": {
+        "00851B": "This separate entry is shown for comparison with a byte-index caller. Its external use is unconfirmed.",
+        "00851C": "Widen A while retaining the incoming index width.",
+        "008522": "Install D zero.",
+        "008523": "Save Y starting at direct-page offset four. Only its low byte is consumed after normalization.",
+        "008525": "The internal call enters $852B with M16."
+      }
+    },
+    {
+      "at": "008528",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Restore the adjacent context",
+      "notes": {
+        "008528": "Restore the saved direct page.",
+        "008529": "Restore entry flags and widths."
+      }
+    },
+    {
+      "at": "00852A",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Return from the adjacent wrapper",
+      "notes": {
+        "00852A": "Long return."
+      }
+    },
+    {
+      "at": "008D14",
+      "count": 4,
+      "m": 16,
+      "x": 8,
+      "role": "Independent gate setter",
+      "notes": {
+        "008D14": "Reestablish byte A after word coordinate stores.",
+        "008D18": "Set bit zero while preserving the other flags.",
+        "008D1B": "Continue through the task helper."
+      }
+    },
+    {
+      "at": "008DFA",
+      "count": 11,
+      "m": 8,
+      "x": 8,
+      "role": "Clear the task gate",
+      "notes": {
+        "008DFC": "Clear bit zero, leaving bit one unchanged.",
+        "008DFF": "Clear the four task bytes.",
+        "008E09": "Process task offset $30.",
+        "008E0E": "Process task offset $40.",
+        "008E11": "Continue with transition setup."
+      }
+    },
+    {
+      "at": "03B34D",
+      "count": 13,
+      "m": 8,
+      "x": 8,
+      "role": "Upper bits alone do not block a request",
+      "notes": {
+        "03B34F": "Set bits seven and six while preserving the two tested low bits.",
+        "03B35A": "Load the stage byte.",
+        "03B35D": "Read the matching stage request from DB=$06.",
+        "03B360": "Reach the wrapper with the upper flags already set.",
+        "03B366": "Continue clearing encounter state.",
+        "03B36F": "Tail transfer to player unlock."
+      }
+    },
+    {
+      "at": "00A0E6",
+      "count": 9,
+      "m": 8,
+      "x": 8,
+      "role": "Camera phase after request $2C",
+      "notes": {
+        "00A0E6": "Resume with word A and clear carry.",
+        "00A0F1": "Compare with the camera target written by $A565.",
+        "00A0F3": "Equality still uses the ordinary step.",
+        "00A0F5": "N clear after unequal comparison selects final positioning.",
+        "00A0F9": "Continue the ordinary transition."
+      }
+    },
+    {
+      "at": "00A0FC",
+      "count": 19,
+      "m": 16,
+      "x": 8,
+      "role": "Final positioning after request $2C",
+      "notes": {
+        "00A0FE": "Clamp both coordinate words to the stored target.",
+        "00A104": "Reestablish byte A.",
+        "00A10B": "Apply the checkpoint using player D.",
+        "00A10F": "Restore task D.",
+        "00A123": "Increment twice to reach offset six.",
+        "00A127": "Continue through the task service."
+      }
+    },
+    {
+      "at": "00A12A",
+      "count": 11,
+      "m": 8,
+      "x": 8,
+      "role": "Wait for the transition nibble",
+      "notes": {
+        "00A130": "Advance only on low nibble fifteen.",
+        "00A132": "Increment twice to reach offset eight.",
+        "00A138": "Both paths restore the setup flags.",
+        "00A13E": "Run the first transition helper.",
+        "00A141": "Continue through the second helper."
+      }
+    }
+  ],
+  "fields": [
+    {
+      "base": "Low WRAM",
+      "offset": "+$1FB2",
+      "size": 1,
+      "refs": [
+        "0084CD",
+        "00822A",
+        "008236",
+        "0088CC",
+        "008D18",
+        "008DFC",
+        "03B34F"
+      ],
+      "meaning": "Gate. Either low bit inhibits $84CA. Higher bits, including the $C0 mask set by another caller, do not participate."
+    },
+    {
+      "base": "WRAM bank $7E",
+      "offset": "+$FFFD",
+      "size": 1,
+      "refs": [
+        "008260",
+        "0084E8",
+        "0084F2",
+        "00853C",
+        "008548"
+      ],
+      "meaning": "Primary ID cache. Seeded to $FF. Equality suppresses the direct transfer only for a zero primary that substitutes X."
+    },
+    {
+      "base": "WRAM bank $7E",
+      "offset": "+$FFFE",
+      "size": 1,
+      "refs": [
+        "00840C",
+        "0084B7"
+      ],
+      "meaning": "Acknowledgement byte sampled once before waiting. A completed transfer stores one."
+    },
+    {
+      "base": "WRAM bank $7E",
+      "offset": "+$FFFF",
+      "size": 1,
+      "refs": [
+        "008239",
+        "00824A"
+      ],
+      "meaning": "Nonzero bypasses the three initial transfer calls."
+    },
+    {
+      "base": "WRAM bank $7E",
+      "offset": "+$FFCA",
+      "size": 1,
+      "refs": [
+        "00830C"
+      ],
+      "meaning": "Saved command read before the optional $11 request."
+    },
+    {
+      "base": "Task direct page $0000",
+      "offset": "+$00",
+      "size": 2,
+      "refs": [
+        "0083DC",
+        "0083DF",
+        "00A49D",
+        "00A49F"
+      ],
+      "meaning": "Scratch word for a masked ID. The earlier milestone check used the same bytes as ownership mask and count."
+    },
+    {
+      "base": "Task direct page $0000",
+      "offset": "+$02",
+      "size": 1,
+      "refs": [
+        "0083D5",
+        "008415"
+      ],
+      "meaning": "Transfer command byte. $F9 precedes the primary $FA."
+    },
+    {
+      "base": "Task direct page $0000",
+      "offset": "+$04",
+      "size": 1,
+      "refs": [
+        "008523",
+        "008540",
+        "00854E"
+      ],
+      "meaning": "Low byte of the parameter saved by the $851B variant."
+    },
+    {
+      "base": "Task direct page $0000",
+      "offset": "+$10",
+      "size": 3,
+      "refs": [
+        "0083ED",
+        "0083F8",
+        "008435",
+        "00843D",
+        "00846A",
+        "008497"
+      ],
+      "meaning": "Long scratch base. The word remains $8000. Y rolls at $8000 and advances the bank."
+    },
+    {
+      "base": "Control data bank $06",
+      "offset": "+$8077",
+      "size": 1,
+      "refs": [
+        "0084DA",
+        "00852E"
+      ],
+      "meaning": "Lookup base indexed by the request byte. The result is an unsigned byte offset relative to $8087. The base itself is not the first confirmed application entry."
+    },
+    {
+      "base": "Control data bank $06",
+      "offset": "+$8087",
+      "size": 1,
+      "refs": [
+        "0084DE",
+        "008532"
+      ],
+      "meaning": "Control record header at the resolved offset. Zero causes an X fallback."
+    },
+    {
+      "base": "Control data bank $06",
+      "offset": "+$8088",
+      "size": 1,
+      "refs": [
+        "0084FD"
+      ],
+      "meaning": "First prerequisite byte at the resolved offset. Variable-length list ends at $FF."
+    },
+    {
+      "base": "Control data bank $06",
+      "offset": "+$890B",
+      "size": 15,
+      "refs": [
+        "009B9B",
+        "00A00C",
+        "03B35D",
+        "04D8E1"
+      ],
+      "meaning": "Stage-indexed request bytes verified at offsets $00 through $0E. Stage five uses $2B. The direct read at $8917 accesses offset twelve."
+    },
+    {
+      "base": "Transfer descriptor bank $09",
+      "offset": "+$8000",
+      "size": 3,
+      "refs": [
+        "0083E2",
+        "0083F1"
+      ],
+      "meaning": "Three-byte descriptor stride indexed by the original ID. First word contributes 15 cursor bits and the third byte is relative to bank nine."
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "+$09A2",
+      "size": 32,
+      "refs": [
+        "008400",
+        "008580",
+        "008584"
+      ],
+      "meaning": "Sixteen command and parameter pairs. Starting a nonzero transfer clears all 32 bytes."
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "+$09D3",
+      "size": 1,
+      "refs": [
+        "008406",
+        "00857D",
+        "00858C"
+      ],
+      "meaning": "Producer offset. The writer advances by two modulo 32 without checking consumer position."
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "+$09D4",
+      "size": 1,
+      "refs": [
+        "008409"
+      ],
+      "meaning": "Consumer offset reset with the producer on a nonzero transfer."
+    },
+    {
+      "base": "CPU port mirror",
+      "offset": "+$2140",
+      "size": 2,
+      "refs": [
+        "008422",
+        "00842A",
+        "008458",
+        "0084A3",
+        "0084A9",
+        "0084AC"
+      ],
+      "meaning": "Command and handshake pair, accessed as separate bytes or as a word."
+    },
+    {
+      "base": "CPU port mirror",
+      "offset": "+$2142",
+      "size": 2,
+      "refs": [
+        "008410",
+        "00848E",
+        "00849A"
+      ],
+      "meaning": "First port is polled for the expected byte. Control setup later writes the two bytes separately."
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "+$1FAE",
+      "size": 1,
+      "refs": [
+        "009149",
+        "009B98",
+        "00A009",
+        "00A0B8",
+        "00A578",
+        "00A590"
+      ],
+      "meaning": "Stage byte. The indexed callers consume it before service scratch is reused."
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "+$1FAF",
+      "size": 1,
+      "refs": [
+        "009DD8",
+        "009DF8"
+      ],
+      "meaning": "Progress. Value five redirects the first check. The all-eight branch requires zero."
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "+$1FB0",
+      "size": 1,
+      "refs": [
+        "009DEC",
+        "009DFD",
+        "009E1C",
+        "009E2E"
+      ],
+      "meaning": "Milestone bits six and seven. Updated after the setup calls regardless of request suppression."
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "+$1FB5",
+      "size": 1,
+      "refs": [
+        "009151",
+        "00A0BE",
+        "00A57D",
+        "00A595"
+      ],
+      "meaning": "Selected checkpoint for the stage-loading continuation."
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "+$1FBC",
+      "size": 15,
+      "refs": [
+        "00A4A5",
+        "038069"
+      ],
+      "meaning": "Eight ownership bytes at even offsets zero through fourteen. Test bit six in each."
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "+$1FDB",
+      "size": 1,
+      "refs": [
+        "009FFF",
+        "00A006"
+      ],
+      "meaning": "Marker nine is consumed before the alternate stage-indexed request."
+    },
+    {
+      "base": "Task direct page $0000",
+      "offset": "+$D2",
+      "size": 1,
+      "refs": [
+        "009B94",
+        "009E07"
+      ],
+      "meaning": "Primary task phase. Two is set before the normal stage request."
+    },
+    {
+      "base": "Task direct page $0000",
+      "offset": "+$D3",
+      "size": 1,
+      "refs": [
+        "009B96",
+        "009E21",
+        "009E33",
+        "00A0A5",
+        "00A0B6",
+        "00A0D4"
+      ],
+      "meaning": "Subphase byte or even dispatch offset, depending on the task."
+    },
+    {
+      "base": "Task direct page $0000",
+      "offset": "+$D6",
+      "size": 2,
+      "refs": [
+        "009B67",
+        "009B72",
+        "00A0CB",
+        "00A0CE",
+        "00A0D8",
+        "00A565"
+      ],
+      "meaning": "Countdown in the low byte, reused as a word camera target after setup."
+    },
+    {
+      "base": "Task direct page $0000",
+      "offset": "+$E0",
+      "size": 2,
+      "refs": [
+        "00A0BB",
+        "00A0C1"
+      ],
+      "meaning": "Saved stage and checkpoint before the timed transition."
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "+$1E60",
+      "size": 2,
+      "refs": [
+        "009B5E",
+        "009B74",
+        "009FEA",
+        "00A562",
+        "00A56B"
+      ],
+      "meaning": "Working vertical camera position."
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "+$1E7C",
+      "size": 2,
+      "refs": [
+        "009B77",
+        "009FFA",
+        "00A572"
+      ],
+      "meaning": "Companion vertical coordinate."
+    },
+    {
+      "base": "Stage selector direct page",
+      "offset": "+$29",
+      "size": 1,
+      "refs": [
+        "00C2CA",
+        "00C2DC"
+      ],
+      "meaning": "Cursor selected around the long-call wrapper."
+    },
+    {
+      "base": "Stage selector direct page",
+      "offset": "+$2C",
+      "size": 1,
+      "refs": [
+        "038073"
+      ],
+      "meaning": "Ownership count relative to the caller's D. The long wrapper selects scratch D zero temporarily."
+    }
+  ],
+  "pointers": [
+    {
+      "at": "00A0AA",
+      "target": "00A0B4",
+      "use": "00A0A7",
+      "bank": "00",
+      "width": 2,
+      "meaning": "Byte offset $00. Save the live stage and seed the delay."
+    },
+    {
+      "at": "00A0AC",
+      "target": "00A0CE",
+      "use": "00A0A7",
+      "bank": "00",
+      "width": 2,
+      "meaning": "Byte offset $02. Issue the timed request once."
+    },
+    {
+      "at": "00A0AE",
+      "target": "00A0E6",
+      "use": "00A0A7",
+      "bank": "00",
+      "width": 2,
+      "meaning": "Byte offset $04. Camera phase after request $2C."
+    },
+    {
+      "at": "00A0B0",
+      "target": "00A12A",
+      "use": "00A0A7",
+      "bank": "00",
+      "width": 2,
+      "meaning": "Byte offset $06. Wait for the transition nibble."
+    },
+    {
+      "at": "00A0B2",
+      "target": "00A144",
+      "use": "00A0A7",
+      "bank": "00",
+      "width": 2,
+      "meaning": "Byte offset $08. External continuation in program bank $00."
+    },
+    {
+      "at": "0084E5",
+      "use": "0084E4",
+      "width": 2,
+      "meaning": "Walk from the following byte.",
+      "target": "0084FD",
+      "bank": "00"
+    },
+    {
+      "at": "0084E9",
+      "use": "0084E8",
+      "width": 3,
+      "meaning": "Write the primary or alternate ID before attempting the final transfer.",
+      "target": "7EFFFD",
+      "bank": "7E"
+    },
+    {
+      "at": "0084EF",
+      "use": "0084EE",
+      "width": 2,
+      "meaning": "Tail jump to the transfer routine. Its RTS consumes the caller's return.",
+      "target": "0083D5",
+      "bank": "00"
+    },
+    {
+      "at": "0084F3",
+      "use": "0084F2",
+      "width": 3,
+      "meaning": "Compare the alternate ID with the long WRAM cache.",
+      "target": "7EFFFD",
+      "bank": "7E"
+    },
+    {
+      "at": "0084FB",
+      "use": "0084FA",
+      "width": 2,
+      "meaning": "Append a zero parameter and return through the queue writer. Carry remains set from equality.",
+      "target": "008579",
+      "bank": "00"
+    },
+    {
+      "at": "008508",
+      "use": "008507",
+      "width": 2,
+      "meaning": "Wait for this transfer before processing the next ID.",
+      "target": "0083D5",
+      "bank": "00"
+    },
+    {
+      "at": "0084C5",
+      "use": "0084C4",
+      "width": 2,
+      "meaning": "Enter the near service with M16 and the original index width.",
+      "target": "0084CA",
+      "bank": "00"
+    },
+    {
+      "at": "008539",
+      "use": "008538",
+      "width": 2,
+      "meaning": "Nonzero visits the same prerequisite list.",
+      "target": "0084FD",
+      "bank": "00"
+    },
+    {
+      "at": "00853D",
+      "use": "00853C",
+      "width": 3,
+      "meaning": "Update the cache before queuing.",
+      "target": "7EFFFD",
+      "bank": "7E"
+    },
+    {
+      "at": "008545",
+      "use": "008544",
+      "width": 2,
+      "meaning": "Send $F5 through the parameter-preserving queue entry.",
+      "target": "00857D",
+      "bank": "00"
+    },
+    {
+      "at": "008549",
+      "use": "008548",
+      "width": 3,
+      "meaning": "Compare against the same cache.",
+      "target": "7EFFFD",
+      "bank": "7E"
+    },
+    {
+      "at": "008553",
+      "use": "008552",
+      "width": 2,
+      "meaning": "Both routes queue $F5 using the saved parameter.",
+      "target": "00857D",
+      "bank": "00"
+    },
+    {
+      "at": "0083E3",
+      "use": "0083E2",
+      "width": 3,
+      "meaning": "Read the offset word of the indexed descriptor.",
+      "target": "098000",
+      "bank": "09"
+    },
+    {
+      "at": "0083F2",
+      "use": "0083F1",
+      "width": 3,
+      "meaning": "Read the bank displacement in the third descriptor byte.",
+      "target": "098002",
+      "bank": "09"
+    },
+    {
+      "at": "00840D",
+      "use": "00840C",
+      "width": 3,
+      "meaning": "Load the expected handshake byte once.",
+      "target": "7EFFFE",
+      "bank": "7E"
+    },
+    {
+      "at": "008420",
+      "use": "00841F",
+      "width": 2,
+      "meaning": "Other values take the separate fallback at $80F5.",
+      "target": "0080F5",
+      "bank": "00"
+    },
+    {
+      "at": "0084B8",
+      "use": "0084B7",
+      "width": 3,
+      "meaning": "Publish expected acknowledgement one.",
+      "target": "7EFFFE",
+      "bank": "7E"
+    },
+    {
+      "at": "00823A",
+      "use": "008239",
+      "width": 3,
+      "meaning": "Check the long WRAM initialization byte.",
+      "target": "7EFFFF",
+      "bank": "7E"
+    },
+    {
+      "at": "008240",
+      "use": "00823F",
+      "width": 2,
+      "meaning": "A zero ID skips the initial queue clear and command test.",
+      "target": "0083D5",
+      "bank": "00"
+    },
+    {
+      "at": "008245",
+      "use": "008244",
+      "width": 3,
+      "meaning": "Clear the companion initialization byte.",
+      "target": "7EFFC7",
+      "bank": "7E"
+    },
+    {
+      "at": "00824B",
+      "use": "00824A",
+      "width": 3,
+      "meaning": "Mark the initialization complete.",
+      "target": "7EFFFF",
+      "bank": "7E"
+    },
+    {
+      "at": "008251",
+      "use": "008250",
+      "width": 2,
+      "meaning": "Transfer ID one with command $F9.",
+      "target": "0083D5",
+      "bank": "00"
+    },
+    {
+      "at": "008258",
+      "use": "008257",
+      "width": 2,
+      "meaning": "Transfer ID two with the same command.",
+      "target": "0083D5",
+      "bank": "00"
+    },
+    {
+      "at": "00825D",
+      "use": "00825C",
+      "width": 3,
+      "meaning": "Seed the preceding byte with $FF.",
+      "target": "7EFFFC",
+      "bank": "7E"
+    },
+    {
+      "at": "008261",
+      "use": "008260",
+      "width": 3,
+      "meaning": "Seed the primary cache with $FF.",
+      "target": "7EFFFD",
+      "bank": "7E"
+    },
+    {
+      "at": "008265",
+      "use": "008264",
+      "width": 2,
+      "meaning": "Continue regardless of whether initialization ran.",
+      "target": "008641",
+      "bank": "00"
+    },
+    {
+      "at": "008268",
+      "use": "008267",
+      "width": 2,
+      "meaning": "Queue the following command.",
+      "target": "008567",
+      "bank": "00"
+    },
+    {
+      "at": "00830D",
+      "use": "00830C",
+      "width": 3,
+      "meaning": "Load the saved command byte.",
+      "target": "7EFFCA",
+      "bank": "7E"
+    },
+    {
+      "at": "008311",
+      "use": "008310",
+      "width": 2,
+      "meaning": "Queue with zero parameter.",
+      "target": "008579",
+      "bank": "00"
+    },
+    {
+      "at": "008314",
+      "use": "008313",
+      "width": 2,
+      "meaning": "Yield before examining the gate.",
+      "target": "008162",
+      "bank": "00"
+    },
+    {
+      "at": "008320",
+      "use": "00831F",
+      "width": 2,
+      "meaning": "Request $11. Even here the inner gate separately tests bit one.",
+      "target": "0084CA",
+      "bank": "00"
+    },
+    {
+      "at": "008325",
+      "use": "008324",
+      "width": 2,
+      "meaning": "Queue the next command with parameter $FF.",
+      "target": "00855B",
+      "bank": "00"
+    },
+    {
+      "at": "00832A",
+      "use": "008329",
+      "width": 2,
+      "meaning": "Schedule a 30-count delay.",
+      "target": "00816E",
+      "bank": "00"
+    },
+    {
+      "at": "0088D2",
+      "use": "0088D1",
+      "width": 2,
+      "meaning": "Queue the next command without passing through $84CA.",
+      "target": "008579",
+      "bank": "00"
+    },
+    {
+      "at": "00897D",
+      "use": "00897C",
+      "width": 2,
+      "meaning": "Run setup.",
+      "target": "008B7C",
+      "bank": "00"
+    },
+    {
+      "at": "008988",
+      "use": "008987",
+      "width": 3,
+      "meaning": "Run the long setup helper.",
+      "target": "008879",
+      "bank": "00"
+    },
+    {
+      "at": "00898C",
+      "use": "00898B",
+      "width": 2,
+      "meaning": "Prepare the next phase.",
+      "target": "009043",
+      "bank": "00"
+    },
+    {
+      "at": "008991",
+      "use": "008990",
+      "width": 2,
+      "meaning": "Request $1C. Its primary record has three prerequisites.",
+      "target": "0084CA",
+      "bank": "00"
+    },
+    {
+      "at": "008994",
+      "use": "008993",
+      "width": 3,
+      "meaning": "Continue through the shared services without testing the returned flags.",
+      "target": "04DA74",
+      "bank": "04"
+    },
+    {
+      "at": "008998",
+      "use": "008997",
+      "width": 3,
+      "meaning": "Run the first bank-$07 step.",
+      "target": "078321",
+      "bank": "07"
+    },
+    {
+      "at": "00899C",
+      "use": "00899B",
+      "width": 3,
+      "meaning": "Run the second bank-$07 step.",
+      "target": "078363",
+      "bank": "07"
+    },
+    {
+      "at": "0089A0",
+      "use": "00899F",
+      "width": 3,
+      "meaning": "Resume bank-$04 processing.",
+      "target": "04DA6B",
+      "bank": "04"
+    },
+    {
+      "at": "0089A4",
+      "use": "0089A3",
+      "width": 3,
+      "meaning": "Finish this setup pass.",
+      "target": "04DA65",
+      "bank": "04"
+    },
+    {
+      "at": "009147",
+      "use": "009146",
+      "width": 2,
+      "meaning": "Prepare the stage.",
+      "target": "00A52B",
+      "bank": "00"
+    },
+    {
+      "at": "009155",
+      "use": "009154",
+      "width": 2,
+      "meaning": "Finish loading and shift the camera before requesting the transition.",
+      "target": "00A54F",
+      "bank": "00"
+    },
+    {
+      "at": "00915A",
+      "use": "009159",
+      "width": 2,
+      "meaning": "Near call uses program bank $00, even though DB is $06.",
+      "target": "0084CA",
+      "bank": "00"
+    },
+    {
+      "at": "00915D",
+      "use": "00915C",
+      "width": 2,
+      "meaning": "Proceed directly to post-load setup without a return test.",
+      "target": "009571",
+      "bank": "00"
+    },
+    {
+      "at": "009160",
+      "use": "00915F",
+      "width": 2,
+      "meaning": "Run the remaining setup step.",
+      "target": "0095BD",
+      "bank": "00"
+    },
+    {
+      "at": "009B70",
+      "use": "009B6F",
+      "width": 2,
+      "meaning": "Continue outside this controller.",
+      "target": "00DE3A",
+      "bank": "00"
+    },
+    {
+      "at": "009B7D",
+      "use": "009B7C",
+      "width": 3,
+      "meaning": "Rebuild player capacity.",
+      "target": "04DBA6",
+      "bank": "04"
+    },
+    {
+      "at": "009B86",
+      "use": "009B85",
+      "width": 3,
+      "meaning": "Apply the checkpoint to the player.",
+      "target": "00E5CC",
+      "bank": "00"
+    },
+    {
+      "at": "009B9F",
+      "use": "009B9E",
+      "width": 2,
+      "meaning": "JMP pushes no new return address. The near service returns to this routine's caller. All phase writes precede the request gate.",
+      "target": "0084CA",
+      "bank": "00"
+    },
+    {
+      "at": "009DE0",
+      "use": "009DDF",
+      "width": 2,
+      "meaning": "Progress five takes the independent route.",
+      "target": "009E36",
+      "bank": "00"
+    },
+    {
+      "at": "009DE3",
+      "use": "009DE2",
+      "width": 2,
+      "meaning": "Build ownership mask and count.",
+      "target": "00A49D",
+      "bank": "00"
+    },
+    {
+      "at": "009DF4",
+      "use": "009DF3",
+      "width": 2,
+      "meaning": "Recompute ownership. Z indicates a complete mask.",
+      "target": "00A49D",
+      "bank": "00"
+    },
+    {
+      "at": "009E03",
+      "use": "009E02",
+      "width": 2,
+      "meaning": "Default setup runs without either request.",
+      "target": "00EEEE",
+      "bank": "00"
+    },
+    {
+      "at": "009E0D",
+      "use": "009E0C",
+      "width": 2,
+      "meaning": "Call before the temporary stage setup.",
+      "target": "0084CA",
+      "bank": "00"
+    },
+    {
+      "at": "009E10",
+      "use": "009E0F",
+      "width": 2,
+      "meaning": "Continue to stage $0C checkpoint seven independent of the service result.",
+      "target": "00A58E",
+      "bank": "00"
+    },
+    {
+      "at": "009E15",
+      "use": "009E14",
+      "width": 2,
+      "meaning": "Request the extra group.",
+      "target": "00B47A",
+      "bank": "00"
+    },
+    {
+      "at": "009E18",
+      "use": "009E17",
+      "width": 2,
+      "meaning": "Synchronize.",
+      "target": "008162",
+      "bank": "00"
+    },
+    {
+      "at": "009E27",
+      "use": "009E26",
+      "width": 2,
+      "meaning": "Call with byte A and byte indices.",
+      "target": "0084CA",
+      "bank": "00"
+    },
+    {
+      "at": "009E2A",
+      "use": "009E29",
+      "width": 2,
+      "meaning": "Continue to stage zero checkpoint three with no branch on carry or A.",
+      "target": "00A578",
+      "bank": "00"
+    },
+    {
+      "at": "009F00",
+      "use": "009EFF",
+      "width": 2,
+      "meaning": "Four prerequisites precede the primary transfer.",
+      "target": "0084CA",
+      "bank": "00"
+    },
+    {
+      "at": "009F0D",
+      "use": "009F0C",
+      "width": 2,
+      "meaning": "Prepare stage resources.",
+      "target": "00A52B",
+      "bank": "00"
+    },
+    {
+      "at": "009F12",
+      "use": "009F11",
+      "width": 2,
+      "meaning": "Request group ten.",
+      "target": "00B47A",
+      "bank": "00"
+    },
+    {
+      "at": "009F15",
+      "use": "009F14",
+      "width": 2,
+      "meaning": "Synchronize.",
+      "target": "008162",
+      "bank": "00"
+    },
+    {
+      "at": "009F18",
+      "use": "009F17",
+      "width": 2,
+      "meaning": "Continue with common checkpoint loading.",
+      "target": "00A54F",
+      "bank": "00"
+    },
+    {
+      "at": "00A010",
+      "use": "00A00F",
+      "width": 2,
+      "meaning": "Enter the same near service by tail jump.",
+      "target": "0084CA",
+      "bank": "00"
+    },
+    {
+      "at": "00A0C7",
+      "use": "00A0C6",
+      "width": 2,
+      "meaning": "Queue the preceding command with parameter two.",
+      "target": "008561",
+      "bank": "00"
+    },
+    {
+      "at": "00A0E0",
+      "use": "00A0DF",
+      "width": 2,
+      "meaning": "Issue the request after the state changes.",
+      "target": "0084CA",
+      "bank": "00"
+    },
+    {
+      "at": "00A0E3",
+      "use": "00A0E2",
+      "width": 2,
+      "meaning": "Load stage zero checkpoint three even if the request was gated off.",
+      "target": "00A578",
+      "bank": "00"
+    },
+    {
+      "at": "00A550",
+      "use": "00A54F",
+      "width": 2,
+      "meaning": "Reset the loading state.",
+      "target": "00DD5E",
+      "bank": "00"
+    },
+    {
+      "at": "00A553",
+      "use": "00A552",
+      "width": 2,
+      "meaning": "Load the selected checkpoint.",
+      "target": "00A1C9",
+      "bank": "00"
+    },
+    {
+      "at": "00A55E",
+      "use": "00A55D",
+      "width": 2,
+      "meaning": "Synchronize before the adjustment.",
+      "target": "008162",
+      "bank": "00"
+    },
+    {
+      "at": "00A581",
+      "use": "00A580",
+      "width": 2,
+      "meaning": "Prepare the stage.",
+      "target": "00A52B",
+      "bank": "00"
+    },
+    {
+      "at": "00A586",
+      "use": "00A585",
+      "width": 2,
+      "meaning": "Request group ten.",
+      "target": "00B47A",
+      "bank": "00"
+    },
+    {
+      "at": "00A589",
+      "use": "00A588",
+      "width": 2,
+      "meaning": "Synchronize.",
+      "target": "008162",
+      "bank": "00"
+    },
+    {
+      "at": "00A58C",
+      "use": "00A58B",
+      "width": 2,
+      "meaning": "Tail into common loading.",
+      "target": "00A54F",
+      "bank": "00"
+    },
+    {
+      "at": "00A599",
+      "use": "00A598",
+      "width": 2,
+      "meaning": "Prepare the stage.",
+      "target": "00A52B",
+      "bank": "00"
+    },
+    {
+      "at": "00A59E",
+      "use": "00A59D",
+      "width": 2,
+      "meaning": "Request group ten.",
+      "target": "00B47A",
+      "bank": "00"
+    },
+    {
+      "at": "00A5A1",
+      "use": "00A5A0",
+      "width": 2,
+      "meaning": "Synchronize.",
+      "target": "008162",
+      "bank": "00"
+    },
+    {
+      "at": "00A5A4",
+      "use": "00A5A3",
+      "width": 2,
+      "meaning": "Tail into common loading.",
+      "target": "00A54F",
+      "bank": "00"
+    },
+    {
+      "at": "00C2CD",
+      "use": "00C2CC",
+      "width": 3,
+      "meaning": "Count acquired weapons in the current context.",
+      "target": "038063",
+      "bank": "03"
+    },
+    {
+      "at": "00C2D5",
+      "use": "00C2D4",
+      "width": 3,
+      "meaning": "Request $1D through $00:84BC. That wrapper sets D to zero only for its near call.",
+      "target": "0084BC",
+      "bank": "00"
+    },
+    {
+      "at": "00C2E1",
+      "use": "00C2E0",
+      "width": 3,
+      "meaning": "Request $23 through the same wrapper.",
+      "target": "0084BC",
+      "bank": "00"
+    },
+    {
+      "at": "04D8E5",
+      "use": "04D8E4",
+      "width": 3,
+      "meaning": "Pass $29 through the wrapper without switching program banks manually.",
+      "target": "0084BC",
+      "bank": "00"
+    },
+    {
+      "at": "05AA2C",
+      "use": "05AA2B",
+      "width": 3,
+      "meaning": "Use the same request $2C as $00:A0DF but through the wrapper.",
+      "target": "0084BC",
+      "bank": "00"
+    },
+    {
+      "at": "05AA30",
+      "use": "05AA2F",
+      "width": 3,
+      "meaning": "Unlock the player independently of the request outcome.",
+      "target": "04D1EF",
+      "bank": "04"
+    },
+    {
+      "at": "05AA34",
+      "use": "05AA33",
+      "width": 3,
+      "meaning": "Release the caller's record.",
+      "target": "02D928",
+      "bank": "02"
+    },
+    {
+      "at": "0080F6",
+      "use": "0080F5",
+      "width": 3,
+      "meaning": "This path loops without returning a status. The $F9 and $FA cases above both bypass it.",
+      "target": "007F5E",
+      "bank": "00"
+    },
+    {
+      "at": "008526",
+      "use": "008525",
+      "width": 2,
+      "meaning": "The internal call enters $852B with M16.",
+      "target": "00852B",
+      "bank": "00"
+    },
+    {
+      "at": "008D1C",
+      "use": "008D1B",
+      "width": 2,
+      "meaning": "Continue through the task helper.",
+      "target": "008669",
+      "bank": "00"
+    },
+    {
+      "at": "008E0A",
+      "use": "008E09",
+      "width": 2,
+      "meaning": "Process task offset $30.",
+      "target": "0081B9",
+      "bank": "00"
+    },
+    {
+      "at": "008E0F",
+      "use": "008E0E",
+      "width": 2,
+      "meaning": "Process task offset $40.",
+      "target": "0081B9",
+      "bank": "00"
+    },
+    {
+      "at": "008E12",
+      "use": "008E11",
+      "width": 2,
+      "meaning": "Continue with transition setup.",
+      "target": "008641",
+      "bank": "00"
+    },
+    {
+      "at": "03B361",
+      "use": "03B360",
+      "width": 3,
+      "meaning": "Reach the wrapper with the upper flags already set.",
+      "target": "0084BC",
+      "bank": "00"
+    },
+    {
+      "at": "03B370",
+      "use": "03B36F",
+      "width": 3,
+      "meaning": "Tail transfer to player unlock.",
+      "target": "04D1EF",
+      "bank": "04"
+    },
+    {
+      "at": "00A0FA",
+      "use": "00A0F9",
+      "width": 2,
+      "meaning": "Continue the ordinary transition.",
+      "target": "00DE3A",
+      "bank": "00"
+    },
+    {
+      "at": "00A10C",
+      "use": "00A10B",
+      "width": 3,
+      "meaning": "Apply the checkpoint using player D.",
+      "target": "00E5CC",
+      "bank": "00"
+    },
+    {
+      "at": "00A128",
+      "use": "00A127",
+      "width": 2,
+      "meaning": "Continue through the task service.",
+      "target": "008669",
+      "bank": "00"
+    },
+    {
+      "at": "00A13F",
+      "use": "00A13E",
+      "width": 2,
+      "meaning": "Run the first transition helper.",
+      "target": "00D957",
+      "bank": "00"
+    },
+    {
+      "at": "00A142",
+      "use": "00A141",
+      "width": 2,
+      "meaning": "Continue through the second helper.",
+      "target": "00DD59",
+      "bank": "00"
+    },
+    {
+      "use": "0084DA",
+      "at": "0084DB",
+      "width": 2,
+      "bank": "06",
+      "target": "068077",
+      "meaning": "Read a one-byte offset at DB:$8077 plus Y. Ordinary stage code uses DB=$06."
+    },
+    {
+      "use": "0084DE",
+      "at": "0084DF",
+      "width": 2,
+      "bank": "06",
+      "target": "068087",
+      "meaning": "Read the primary ID at DB:$8087 plus Y."
+    },
+    {
+      "use": "0084FD",
+      "at": "0084FE",
+      "width": 2,
+      "bank": "06",
+      "target": "068088",
+      "meaning": "Read one byte beyond the current header-relative offset."
+    },
+    {
+      "use": "00852E",
+      "at": "00852F",
+      "width": 2,
+      "bank": "06",
+      "target": "068077",
+      "meaning": "Resolve the same offset."
+    },
+    {
+      "use": "008532",
+      "at": "008533",
+      "width": 2,
+      "bank": "06",
+      "target": "068087",
+      "meaning": "Read the same primary."
+    },
+    {
+      "use": "009B9B",
+      "at": "009B9C",
+      "width": 2,
+      "bank": "06",
+      "target": "06890B",
+      "meaning": "Load from $06:890B plus X. Stage five yields request $2B."
+    },
+    {
+      "use": "00A00C",
+      "at": "00A00D",
+      "width": 2,
+      "bank": "06",
+      "target": "06890B",
+      "meaning": "Read the same stage request table."
+    },
+    {
+      "use": "03B35D",
+      "at": "03B35E",
+      "width": 2,
+      "bank": "06",
+      "target": "06890B",
+      "meaning": "Read the matching stage request from DB=$06."
+    },
+    {
+      "use": "04D8E1",
+      "at": "04D8E2",
+      "width": 2,
+      "bank": "06",
+      "target": "068917",
+      "meaning": "With DB=$06, $8917 is stage table element twelve, selecting $29."
+    }
+  ]
+}

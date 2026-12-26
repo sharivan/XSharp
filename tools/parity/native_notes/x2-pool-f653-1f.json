@@ -1,0 +1,1772 @@
+{
+  "id": "x2-pool-f653-1f",
+  "game": "X2",
+  "title": "X2 family 1 ID $1F linked actors, eight selectors and inherited state",
+  "sources": [
+    "docs/parity/native-code/x2/x2-actor-installer.md",
+    "docs/parity/native-code/x2/x2-actor-barrier-attacker.md",
+    "docs/parity/native-code/x2/x2-wire-sponge.md",
+    "docs/parity/native-code/x2/x2-boss-damage.md"
+  ],
+  "blocks": [
+    {
+      "at": "80D008",
+      "count": 19,
+      "m": 8,
+      "x": 8,
+      "role": "Ordinary 40-slot update",
+      "notes": {
+        "80D00A": "Start the direct page at $1818.",
+        "80D012": "Skip idle slots.",
+        "80D016": "Clear presentation bit 7 before the update.",
+        "80D01A": "Double the slot ID into a byte offset. ID $1F gives $3E.",
+        "80D01C": "$F653 + $3E reads bank $80 word $F772.",
+        "80D022": "Walk by $20 bytes and stop before $1D18."
+      }
+    },
+    {
+      "at": "80D02D",
+      "count": 14,
+      "m": 8,
+      "x": 8,
+      "role": "Restricted update pass",
+      "notes": {
+        "80D037": "Skip free slots.",
+        "80D039": "A positive active flag skips the controller.",
+        "80D043": "Negative active flags take the same $F653 table."
+      }
+    },
+    {
+      "at": "80D048",
+      "count": 10,
+      "m": 8,
+      "x": 8,
+      "role": "Restricted pass presentation and advance",
+      "notes": {
+        "80D04A": "Only submit the skipped slot if +$0E still has bit 7 set.",
+        "80D053": "Advance by the same $20 stride."
+      }
+    },
+    {
+      "at": "80F772",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Cross-bank bridge",
+      "notes": {
+        "80F772": "Enter bank $03 with the slot as DP and byte indexes.",
+        "80F776": "Return to the selected scan."
+      }
+    },
+    {
+      "at": "03ECBE",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Eight subtype entries",
+      "notes": {
+        "03ECBE": "+$0B is already the byte offset. No doubling or bounds check.",
+        "03ECC0": "Read a word in bank $03 from $ECC3 + X."
+      }
+    },
+    {
+      "at": "03ECD3",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Subtype $00 state dispatch",
+      "notes": {
+        "03ECD3": "Fetch the even state byte.",
+        "03ECD8": "Test the shared cancellation byte after the local return."
+      }
+    },
+    {
+      "at": "03ECE3",
+      "count": 24,
+      "m": 8,
+      "x": 8,
+      "role": "Subtype $00 setup",
+      "notes": {
+        "03ECE5": "Advance to $02.",
+        "03ECEF": "Combine preserved orientation with the shared attribute byte.",
+        "03ECFA": "The V bit reads +$11 bit 6 in this 16-bit BIT.",
+        "03ED01": "Store -$700 if clear or +$700 if set.",
+        "03ED03": "Clear both bytes at +$1C.",
+        "03ED0B": "+$1F is $08 and +$1E is zero.",
+        "03ED13": "Select sequence $20."
+      }
+    },
+    {
+      "at": "03ED18",
+      "count": 16,
+      "m": 8,
+      "x": 8,
+      "role": "Subtype $00 waits while tracking Y",
+      "notes": {
+        "03ED23": "Recompute Y from linked Y minus seven.",
+        "03ED2B": "A nonzero shared release byte here retires immediately.",
+        "03ED2F": "Matching +$0C to the shared ordinal enables state $04.",
+        "03ED39": "Submit even on the matching tick."
+      }
+    },
+    {
+      "at": "03ED3E",
+      "count": 14,
+      "m": 8,
+      "x": 8,
+      "role": "Subtype $00 active test",
+      "notes": {
+        "03ED49": "Follow the linked Y again before the auxiliary attempt.",
+        "03ED4D": "Try the conditional secondary spawn.",
+        "03ED56": "M is 8 here. Only the low byte at +$1A is cleared.",
+        "03ED5C": "Switch to $06 and skip the move."
+      }
+    },
+    {
+      "at": "03ED5E",
+      "count": 12,
+      "m": 8,
+      "x": 8,
+      "role": "Subtype $00 move and range check",
+      "notes": {
+        "03ED5E": "Integrate the first motion component.",
+        "03ED6D": "Restore the linked Y offset.",
+        "03ED75": "Carry exits to the local retirement wrapper."
+      }
+    },
+    {
+      "at": "03ED7C",
+      "count": 14,
+      "m": 8,
+      "x": 8,
+      "role": "Subtype $00 final range",
+      "notes": {
+        "03ED84": "Compute linked X minus local X and negate if negative.",
+        "03ED91": "Test N from the word compare against $12 after SEP.",
+        "03ED93": "If retained, attempt the auxiliary effect and submit with no local movement call."
+      }
+    },
+    {
+      "at": "03ED9B",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Subtype $00 local remove",
+      "notes": {
+        "03ED9B": "The caller still runs $F237 after this return."
+      }
+    },
+    {
+      "at": "03EDA0",
+      "count": 11,
+      "m": 8,
+      "x": 8,
+      "role": "Subtype $02 state dispatch and link guard",
+      "notes": {
+        "03EDA2": "Four words precede the initializer.",
+        "03EDA9": "Read only one byte at linked +$02.",
+        "03EDAE": "Value $06 bypasses local removal.",
+        "03EDB7": "Both paths still test cancellation."
+      }
+    },
+    {
+      "at": "03EDC2",
+      "count": 29,
+      "m": 8,
+      "x": 8,
+      "role": "Subtype $02 setup",
+      "notes": {
+        "03EDCE": "Preserve the top two attribute bits.",
+        "03EDE0": "Store signed $0700 magnitude as for subtype $00.",
+        "03EDED": "Set linked Y minus seven once during setup.",
+        "03EDFD": "Select sequence $20."
+      }
+    },
+    {
+      "at": "03EE02",
+      "count": 9,
+      "m": 8,
+      "x": 8,
+      "role": "Subtype $02 waits",
+      "notes": {
+        "03EE06": "Nonzero release skips the ordinal and jumps into reversal.",
+        "03EE0A": "Otherwise a matching ordinal enables $04."
+      }
+    },
+    {
+      "at": "03EE19",
+      "count": 12,
+      "m": 8,
+      "x": 8,
+      "role": "Subtype $02 active or reverse",
+      "notes": {
+        "03EE19": "Try the auxiliary spawn.",
+        "03EE20": "Continue motion on zero.",
+        "03EE2A": "Negate both bytes at +$1A.",
+        "03EE30": "Select $06 and skip motion on the reversal tick."
+      }
+    },
+    {
+      "at": "03EE34",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Subtype $02 movement",
+      "notes": {
+        "03EE34": "Integrate the first component.",
+        "03EE38": "Reversal joins here for submission."
+      }
+    },
+    {
+      "at": "03EE60",
+      "count": 15,
+      "m": 8,
+      "x": 8,
+      "role": "Subtype $02 return",
+      "notes": {
+        "03EE68": "Compute absolute X difference in 16-bit arithmetic.",
+        "03EE75": "A negative result from comparing with $12 takes removal.",
+        "03EE7A": "Retained slots move before submission."
+      }
+    },
+    {
+      "at": "03EE83",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Subtype $02 local remove",
+      "notes": {
+        "03EE83": "Called both from the state and from the link guard."
+      }
+    },
+    {
+      "at": "03EE88",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Subtype $04 state dispatch",
+      "notes": {
+        "03EE8A": "Five 16-bit local words.",
+        "03EE8D": "Cancellation runs after the state."
+      }
+    },
+    {
+      "at": "03EE9A",
+      "count": 19,
+      "m": 8,
+      "x": 8,
+      "role": "Subtype $04 setup",
+      "notes": {
+        "03EEB1": "Seed Y rate $0700.",
+        "03EEB7": "Zero +$1E and +$1F.",
+        "03EEBF": "Select sequence $21."
+      }
+    },
+    {
+      "at": "03EEC4",
+      "count": 20,
+      "m": 8,
+      "x": 8,
+      "role": "Subtype $04 wait with two writers",
+      "notes": {
+        "03EECD": "Test N after comparing linked +$03 to $10.",
+        "03EED7": "The path through here clears +$1C and writes +$1E = $40.",
+        "03EEDB": "Schedule $08.",
+        "03EEE9": "An ordinal match later in the same update overwrites that choice with $04."
+      }
+    },
+    {
+      "at": "03EEF0",
+      "count": 24,
+      "m": 8,
+      "x": 8,
+      "role": "Subtype $04 active test",
+      "notes": {
+        "03EEF9": "Repeat the linked threshold check.",
+        "03EF07": "Schedule $08 on N clear.",
+        "03EF0F": "A zero release byte takes movement.",
+        "03EF16": "A release instead writes +$1C = $0200.",
+        "03EF1A": "Save current Y for state $06.",
+        "03EF20": "This last write wins over the earlier $08."
+      }
+    },
+    {
+      "at": "03EF24",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Subtype $04 active move",
+      "notes": {
+        "03EF24": "Subtract the Y rate through $00DA02.",
+        "03EF28": "Release joins here."
+      }
+    },
+    {
+      "at": "03EF2D",
+      "count": 21,
+      "m": 8,
+      "x": 8,
+      "role": "Subtype $04 hold",
+      "notes": {
+        "03EF36": "Sample linked +$03 before the Y comparison.",
+        "03EF44": "Queue $08 with the new rate and acceleration.",
+        "03EF51": "Compare linked Y minus $1C against the saved Y.",
+        "03EF57": "N set skips local presentation."
+      }
+    },
+    {
+      "at": "03EF58",
+      "count": 5,
+      "m": 16,
+      "x": 16,
+      "role": "Subtype $04 restore",
+      "notes": {
+        "03EF5A": "Copy saved Y back before submission."
+      }
+    },
+    {
+      "at": "03EF63",
+      "count": 13,
+      "m": 8,
+      "x": 8,
+      "role": "Subtype $04 last phase",
+      "notes": {
+        "03EF67": "Clear both X rate bytes and invoke the accelerated step.",
+        "03EF78": "N set on linked Y minus $1C compared to local Y takes retirement."
+      }
+    },
+    {
+      "at": "03EF81",
+      "count": 3,
+      "m": 16,
+      "x": 16,
+      "role": "Subtype $04 local remove",
+      "notes": {
+        "03EF83": "Restore byte widths before clearing the slot."
+      }
+    },
+    {
+      "at": "03EF88",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Subtype $06 state dispatch",
+      "notes": {
+        "03EF8A": "Tail dispatch without the $F237 postlude."
+      }
+    },
+    {
+      "at": "03EF93",
+      "count": 20,
+      "m": 8,
+      "x": 8,
+      "role": "Subtype $06 setup",
+      "notes": {
+        "03EFA7": "Clear X rate.",
+        "03EFAC": "Seed -$0200 for Y.",
+        "03EFBA": "Select sequence $21."
+      }
+    },
+    {
+      "at": "03EFBF",
+      "count": 6,
+      "m": 8,
+      "x": 8,
+      "role": "Subtype $06 wait",
+      "notes": {
+        "03EFC1": "Match the local ordinal to $7FCD90.",
+        "03EFC9": "Switch to $04 on equality.",
+        "03EFCB": "Submit in either case."
+      }
+    },
+    {
+      "at": "03EFCF",
+      "count": 15,
+      "m": 8,
+      "x": 8,
+      "role": "Subtype $06 motion",
+      "notes": {
+        "03EFDC": "Retire if linked Y minus $1C compared to local Y sets N.",
+        "03EFE2": "Read a word but test only the low release byte.",
+        "03EFEA": "Force Y rate -$0600 on release.",
+        "03EFEE": "Advance before submission."
+      }
+    },
+    {
+      "at": "03EFF6",
+      "count": 2,
+      "m": 16,
+      "x": 16,
+      "role": "Subtype $06 remove",
+      "notes": {
+        "03EFF8": "Clear the slot after restoring byte widths."
+      }
+    },
+    {
+      "at": "03EFFC",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Subtype $08 chain dispatch",
+      "notes": {
+        "03EFFE": "Four states include a direct presentation tail and explicit teardown."
+      }
+    },
+    {
+      "at": "03F009",
+      "count": 53,
+      "m": 8,
+      "x": 8,
+      "role": "Subtype $08 initialize and extend",
+      "notes": {
+        "03F023": "Save the initial X and Y words at +$1A and +$1C.",
+        "03F02D": "Index a sequence by +$1E using the data bank.",
+        "03F03A": "Merge flags from the following byte.",
+        "03F043": "Ordinal two skips allocation and switches to $04.",
+        "03F04B": "On failure leave state $02 without writing a next pointer here.",
+        "03F052": "Claim another $1F slot only on success.",
+        "03F057": "Repeat subtype $08.",
+        "03F074": "Inherit the direction offset.",
+        "03F07A": "Store the incremented ordinal.",
+        "03F07D": "Set the current slot link to the new child."
+      }
+    },
+    {
+      "at": "03F082",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Subtype $08 end link",
+      "notes": {
+        "03F084": "The third member uses state $04."
+      }
+    },
+    {
+      "at": "03F087",
+      "count": 20,
+      "m": 8,
+      "x": 8,
+      "role": "Subtype $08 choose relative direction",
+      "notes": {
+        "03F08B": "Mask off bit zero and multiply by four in A8.",
+        "03F09D": "If linked +$1E equals that target skip the direction refresh.",
+        "03F0A1": "Compare the difference modulo $80 to $40.",
+        "03F0AD": "Set local offset to linked offset minus eight modulo $80."
+      }
+    },
+    {
+      "at": "03F0B1",
+      "count": 14,
+      "m": 8,
+      "x": 16,
+      "role": "Subtype $08 alternate direction",
+      "notes": {
+        "03F0B9": "Set local offset to linked offset plus eight modulo $80.",
+        "03F0BF": "Refresh the selected sequence.",
+        "03F0CC": "Merge the row attribute byte."
+      }
+    },
+    {
+      "at": "03F0D1",
+      "count": 49,
+      "m": 8,
+      "x": 8,
+      "role": "Subtype $08 align the linked coordinates",
+      "notes": {
+        "03F0D1": "Force 16-bit registers on both incoming paths.",
+        "03F0DB": "Index by local offset.",
+        "03F0E1": "BIT of the preceding word tests bit 6 of the displacement via V.",
+        "03F0F1": "Store linked X minus the extended local row byte.",
+        "03F109": "Repeat for Y.",
+        "03F10B": "Now index by the linked direction.",
+        "03F112": "Use row offsets four and five for a second adjustment.",
+        "03F127": "Subtract the linked X offset from the intermediate X.",
+        "03F13E": "Subtract the linked Y offset from the intermediate Y."
+      }
+    },
+    {
+      "at": "03F142",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Subtype $08 presentation",
+      "notes": {
+        "03F142": "State $04 enters directly here to submit."
+      }
+    },
+    {
+      "at": "03F146",
+      "count": 9,
+      "m": 8,
+      "x": 8,
+      "role": "Subtype $08 propagate retirement",
+      "notes": {
+        "03F14A": "Ordinal two takes the counter branch.",
+        "03F152": "Write state $06 to the next slot before retiring."
+      }
+    },
+    {
+      "at": "03F159",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "Subtype $08 terminal retirement",
+      "notes": {
+        "03F15E": "Decrement the shared count in 8-bit arithmetic with no saturation.",
+        "03F162": "Both paths clear the current slot."
+      }
+    },
+    {
+      "at": "03F166",
+      "count": 18,
+      "m": 8,
+      "x": 8,
+      "role": "Subtype $0A one-time setup",
+      "notes": {
+        "03F16A": "Use a nonzero latch rather than a table offset.",
+        "03F170": "Despite the prior load, write zero to +$18.",
+        "03F182": "Start sequence $25 with group $3E.",
+        "03F18C": "Nonnegative +$0F keeps the slot.",
+        "03F18E": "Negative takes removal."
+      }
+    },
+    {
+      "at": "03F192",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Subtype $0A advance",
+      "notes": {
+        "03F192": "Update before submitting."
+      }
+    },
+    {
+      "at": "03F19A",
+      "count": 21,
+      "m": 8,
+      "x": 8,
+      "role": "Subtype $0C setup and link test",
+      "notes": {
+        "03F19E": "Latch the first update.",
+        "03F1A4": "The earlier load does not populate +$18.",
+        "03F1AF": "Add four to the merged attribute.",
+        "03F1B9": "Select sequence $28.",
+        "03F1C5": "Read both active and state bytes at the link.",
+        "03F1C8": "A zero word jumps to removal with word widths."
+      }
+    },
+    {
+      "at": "03F1CA",
+      "count": 8,
+      "m": 16,
+      "x": 16,
+      "role": "Subtype $0C mirror and test",
+      "notes": {
+        "03F1CD": "Copy linked X.",
+        "03F1D2": "Copy linked Y.",
+        "03F1DC": "Exactly $02 keeps this linked slot."
+      }
+    },
+    {
+      "at": "03F1DE",
+      "count": 2,
+      "m": 16,
+      "x": 16,
+      "role": "Subtype $0C remove",
+      "notes": {
+        "03F1DE": "Both a word-width failed link test and a byte-width failed phase test arrive here.",
+        "03F1E0": "Clear this slot."
+      }
+    },
+    {
+      "at": "03F1E4",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Subtype $0C advance",
+      "notes": {
+        "03F1E4": "Update and submit only after both guards."
+      }
+    },
+    {
+      "at": "03F1EC",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Subtype $0E state dispatch",
+      "notes": {
+        "03F1EE": "Three words select initialization, waiting and the last phase."
+      }
+    },
+    {
+      "at": "03F1F7",
+      "count": 10,
+      "m": 8,
+      "x": 8,
+      "role": "Subtype $0E setup",
+      "notes": {
+        "03F1FF": "Here +$18 does receive the shared byte.",
+        "03F207": "Start sequence $19.",
+        "03F20D": "Fall through to state $02 on the first update."
+      }
+    },
+    {
+      "at": "03F20F",
+      "count": 7,
+      "m": 8,
+      "x": 8,
+      "role": "Subtype $0E wait",
+      "notes": {
+        "03F213": "Any nonzero value leaves the slot waiting.",
+        "03F217": "Zero advances to $04.",
+        "03F21B": "Replace the sequence with $1C before submission."
+      }
+    },
+    {
+      "at": "03F223",
+      "count": 5,
+      "m": 8,
+      "x": 8,
+      "role": "Subtype $0E last phase",
+      "notes": {
+        "03F227": "Zero keeps the actor.",
+        "03F229": "A positive phase takes retirement. Negative values still advance and submit."
+      }
+    },
+    {
+      "at": "03F233",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Subtype $0E remove",
+      "notes": {
+        "03F233": "Tail call to clear the slot."
+      }
+    },
+    {
+      "at": "03F237",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Common cancellation after subtypes $00, $02 and $04",
+      "notes": {
+        "03F23B": "Zero returns normally.",
+        "03F23D": "Any other value clears the slot after the state handler."
+      }
+    },
+    {
+      "at": "03F241",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Return to bridge",
+      "notes": {
+        "03F241": "Return across banks to $80F776."
+      }
+    },
+    {
+      "at": "03F242",
+      "count": 7,
+      "m": 8,
+      "x": 8,
+      "role": "Conditional secondary allocation",
+      "notes": {
+        "03F248": "Require shared phase $02.",
+        "03F250": "Require all three low bits of the helper result to be zero.",
+        "03F252": "This allocator uses a different pool and returns a 16-bit X."
+      }
+    },
+    {
+      "at": "03F256",
+      "count": 22,
+      "m": 8,
+      "x": 16,
+      "role": "Initialize secondary slot",
+      "notes": {
+        "03F256": "Failure simply restores byte indexes.",
+        "03F258": "Decrement the free flag to $FF.",
+        "03F25D": "ID $10 belongs to this separate $40-byte pool.",
+        "03F262": "Set parameter $0C.",
+        "03F278": "Use bit zero of the next helper result to pick the vertical offset.",
+        "03F280": "Clear bit 7 at child +$11.",
+        "03F289": "Place the child four units below."
+      }
+    },
+    {
+      "at": "03F28E",
+      "count": 10,
+      "m": 16,
+      "x": 16,
+      "role": "Opposite secondary offset",
+      "notes": {
+        "03F294": "Set child +$11 bit 7.",
+        "03F29D": "Copy parent Y minus four.",
+        "03F2A2": "Both early exits and initialized paths restore byte indexes."
+      }
+    },
+    {
+      "at": "00DB1C",
+      "count": 13,
+      "m": 8,
+      "x": 8,
+      "role": "Secondary pool lookup",
+      "notes": {
+        "00DB1E": "Scan eight $40-byte slots from $1318.",
+        "00DB24": "A free word takes the common Z-set return.",
+        "00DB33": "Exhaustion returns one."
+      }
+    },
+    {
+      "at": "00DA97",
+      "count": 13,
+      "m": 8,
+      "x": 16,
+      "role": "Family 1 lookup",
+      "notes": {
+        "00DA99": "Begin at $1818.",
+        "00DA9F": "The first zero word wins.",
+        "00DAA7": "Stop at $1D18 exclusive.",
+        "00DAAE": "Exhaustion returns A8 equal to one and leaves X16."
+      }
+    },
+    {
+      "at": "00DAFF",
+      "count": 2,
+      "m": 16,
+      "x": 16,
+      "role": "Allocation found",
+      "notes": {
+        "00DAFF": "Set M and Z, preserving the word index."
+      }
+    },
+    {
+      "at": "00DB5C",
+      "count": 6,
+      "m": 8,
+      "x": 8,
+      "role": "Slot teardown",
+      "notes": {
+        "00DB5E": "Clear two bytes including the state.",
+        "00DB60": "Clear the link word.",
+        "00DB62": "Clear the presentation and status bytes."
+      }
+    },
+    {
+      "at": "03DB13",
+      "count": 26,
+      "m": 8,
+      "x": 8,
+      "role": "Bank $03 creates the first chain member",
+      "notes": {
+        "03DB15": "Write owner state $06 before requesting space.",
+        "03DB1D": "A failed request leaves that state in place.",
+        "03DB29": "Set subtype $08.",
+        "03DB46": "Seed the row offset from owner +$37.",
+        "03DB49": "Zero the first ordinal.",
+        "03DB4C": "Store the first link at owner +$38."
+      }
+    },
+    {
+      "at": "049B5C",
+      "count": 34,
+      "m": 8,
+      "x": 16,
+      "role": "Bank $04 subtype $06 fan-out",
+      "notes": {
+        "049B5E": "Reset the shared cursor.",
+        "049B66": "The first failed allocation exits the loop.",
+        "049B72": "Set subtype $06.",
+        "049B87": "Write X plus seven.",
+        "049B90": "Write Y minus $1C.",
+        "049B94": "TDC supplies the link word.",
+        "049B9D": "Assign the old ordinal.",
+        "049BA9": "Stop after eleven successes."
+      }
+    },
+    {
+      "at": "049FB3",
+      "count": 32,
+      "m": 8,
+      "x": 16,
+      "role": "Bank $04 subtype $00 fan-out",
+      "notes": {
+        "049FB5": "Start the count at zero.",
+        "049FBD": "Retain the partial group on failure.",
+        "049FC7": "Write subtype zero.",
+        "049FE3": "Write X minus or plus $1A according to +$11 bit 6.",
+        "049FE7": "Store the owner address.",
+        "049FF0": "Write the ordinal.",
+        "049FFC": "Eleven successes finish the group."
+      }
+    },
+    {
+      "at": "04A1F2",
+      "count": 7,
+      "m": 8,
+      "x": 8,
+      "role": "Bank $04 subtype $02 gate",
+      "notes": {
+        "04A1F4": "A clear animation marker skips allocation.",
+        "04A1F8": "Set the owner substate before attempting the group.",
+        "04A1FC": "Clear the shared cursor.",
+        "04A200": "First free-slot search."
+      }
+    },
+    {
+      "at": "04A204",
+      "count": 6,
+      "m": 8,
+      "x": 16,
+      "role": "Bank $04 subtype $02 claim",
+      "notes": {
+        "04A204": "The allocator returns X16. A failed search ends the group.",
+        "04A210": "Set subtype $02."
+      }
+    },
+    {
+      "at": "04A213",
+      "count": 25,
+      "m": 8,
+      "x": 16,
+      "role": "Bank $04 subtype $02 fan-out",
+      "notes": {
+        "04A22C": "Use the same signed X offset as $00.",
+        "04A230": "Copy the owner link.",
+        "04A239": "Publish the ordinal.",
+        "04A245": "Limit this group to ten successes.",
+        "04A249": "Exhaustion joins the completion path."
+      }
+    },
+    {
+      "at": "04A2FF",
+      "count": 35,
+      "m": 8,
+      "x": 16,
+      "role": "Bank $04 subtype $04 fan-out",
+      "notes": {
+        "04A301": "Reset the shared ordinal.",
+        "04A309": "Stop immediately if the pool is full.",
+        "04A315": "Write subtype $04.",
+        "04A331": "Owner X plus or minus seven.",
+        "04A33A": "Owner Y minus $26.",
+        "04A33E": "Store the owner address.",
+        "04A347": "Save the preincrement ordinal.",
+        "04A353": "Stop at eleven successful writes."
+      }
+    },
+    {
+      "at": "04A57A",
+      "count": 20,
+      "m": 8,
+      "x": 8,
+      "role": "Bank $04 subtype $0A spawn",
+      "notes": {
+        "04A580": "Failure skips both the slot writes and clearing $00CA.",
+        "04A58C": "Store subtype $0A.",
+        "04A5A2": "Success clears the shared byte before advancing."
+      }
+    },
+    {
+      "at": "04A622",
+      "count": 5,
+      "m": 8,
+      "x": 8,
+      "role": "Wire Sponge boost gate",
+      "notes": {
+        "04A624": "Enable phase $02.",
+        "04A62A": "Change owner damage before allocating the linked effect.",
+        "04A62C": "The allocator returns X16."
+      }
+    },
+    {
+      "at": "04A630",
+      "count": 20,
+      "m": 8,
+      "x": 16,
+      "role": "Bank $04 subtype $0C spawn",
+      "notes": {
+        "04A630": "Failure bypasses the slot setup and sequence call.",
+        "04A63C": "Store subtype $0C.",
+        "04A651": "Link to the owner direct page.",
+        "04A658": "Select the owner sequence only after allocation."
+      }
+    },
+    {
+      "at": "04A87D",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Wire Sponge split request",
+      "notes": {
+        "04A87D": "Try a family 1 slot for the split path."
+      }
+    },
+    {
+      "at": "04A881",
+      "count": 20,
+      "m": 8,
+      "x": 16,
+      "role": "Bank $04 subtype $0E spawn",
+      "notes": {
+        "04A881": "Exhaustion skips the reload.",
+        "04A88D": "Store subtype $0E.",
+        "04A8A5": "Reload the owner timer to sixty only on success."
+      }
+    },
+    {
+      "at": "80CF2F",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "Pool pass gate",
+      "notes": {
+        "80CF32": "A zero $1F29 selects the ordinary pass.",
+        "80CF34": "A nonzero value restricts controller updates."
+      }
+    },
+    {
+      "at": "80CF39",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Ordinary pool pass call",
+      "notes": {
+        "80CF39": "Calls the full scan."
+      }
+    },
+    {
+      "at": "008036",
+      "count": 4,
+      "m": 16,
+      "x": 16,
+      "role": "Normal ROM data bank setup",
+      "notes": {
+        "008036": "Force byte A and byte indexes.",
+        "00803B": "Load DBR $06 for ordinary absolute ROM data reads."
+      }
+    }
+  ],
+  "fields": [
+    {
+      "base": "Actor direct page",
+      "offset": "+$00",
+      "size": 1,
+      "meaning": "Active flag. Positive claims from $00DA97 run on the ordinary pass. The separate $00DB1C child uses a negative flag.",
+      "refs": [
+        "80D010",
+        "80D039",
+        "03F04D",
+        "03F258"
+      ]
+    },
+    {
+      "base": "Actor direct page",
+      "offset": "+$01",
+      "size": 1,
+      "meaning": "Even byte state for six subtype tables. The two one-time setups $0A and $0C use a nonzero latch instead.",
+      "refs": [
+        "03ECD3",
+        "03EDA0",
+        "03EE88",
+        "03EF88",
+        "03EFFC",
+        "03F16A",
+        "03F19E",
+        "03F1EC"
+      ]
+    },
+    {
+      "base": "Actor direct page",
+      "offset": "+$02",
+      "size": 2,
+      "meaning": "Owner direct page for $00,$02,$04,$06 and $0C. The chain subtype $08 uses the address of the next member.",
+      "refs": [
+        "049FE7",
+        "04A230",
+        "04A33E",
+        "049B94",
+        "04A651",
+        "03F07D",
+        "03F094",
+        "03F14E"
+      ]
+    },
+    {
+      "base": "Actor direct page",
+      "offset": "+$05",
+      "size": 2,
+      "meaning": "Integer X, initialized from an owner or recomputed from link geometry.",
+      "refs": [
+        "049FE3",
+        "04A331",
+        "03F0F1",
+        "03F127",
+        "03F1CD"
+      ]
+    },
+    {
+      "base": "Actor direct page",
+      "offset": "+$08",
+      "size": 2,
+      "meaning": "Integer Y. Horizontal links use owner Y minus seven. Vertical comparisons use owner Y minus $1C.",
+      "refs": [
+        "03ED23",
+        "03EDED",
+        "03EF73",
+        "03EFD7",
+        "03F13E",
+        "03F1D2"
+      ]
+    },
+    {
+      "base": "Actor direct page",
+      "offset": "+$0A",
+      "size": 1,
+      "meaning": "Family 1 ID $1F. Slot size $20, independent of IDs in the $1318 pool.",
+      "refs": [
+        "80D018",
+        "049FC4",
+        "04A20B",
+        "03DB24",
+        "03F052"
+      ]
+    },
+    {
+      "base": "Actor direct page",
+      "offset": "+$0B",
+      "size": 1,
+      "meaning": "Unscaled even selector into the eight bank $03 words.",
+      "refs": [
+        "03ECBE",
+        "049FC7",
+        "04A210",
+        "04A315",
+        "049B72",
+        "03DB29",
+        "04A58C",
+        "04A63C",
+        "04A88D"
+      ]
+    },
+    {
+      "base": "Actor direct page",
+      "offset": "+$0C",
+      "size": 1,
+      "meaning": "Group ordinal. Subtype $08 links count up from zero and stop at two.",
+      "refs": [
+        "03ED2D",
+        "04A347",
+        "03DB49",
+        "03F03F",
+        "03F07A",
+        "03F146"
+      ]
+    },
+    {
+      "base": "Actor direct page",
+      "offset": "+$0F",
+      "size": 1,
+      "meaning": "The sign bit ends subtype $0A.",
+      "refs": [
+        "03F18A",
+        "03F18C"
+      ]
+    },
+    {
+      "base": "Actor direct page",
+      "offset": "+$11",
+      "size": 1,
+      "meaning": "Upper two bits survive the shared merge. Bit 6 selects X direction via word BIT on +$10.",
+      "refs": [
+        "03ECEB",
+        "03ECEF",
+        "03ECFA",
+        "03F03A"
+      ]
+    },
+    {
+      "base": "Actor direct page",
+      "offset": "+$1A",
+      "size": 2,
+      "meaning": "Horizontal rate for $00 and $02, stored Y for $04 and saved X for $08.",
+      "refs": [
+        "03ED01",
+        "03ED56",
+        "03EE2A",
+        "03EF1A",
+        "03EF51",
+        "03F023"
+      ]
+    },
+    {
+      "base": "Actor direct page",
+      "offset": "+$1C",
+      "size": 2,
+      "meaning": "Vertical rate for $04 and $06. Initially stores Y in the chain case.",
+      "refs": [
+        "03EEB1",
+        "03EF16",
+        "03EFAC",
+        "03EFEA",
+        "03F027"
+      ]
+    },
+    {
+      "base": "Actor direct page",
+      "offset": "+$1E",
+      "size": 1,
+      "meaning": "Acceleration on the $04 path. Byte offset into eight-byte rows for subtype $08.",
+      "refs": [
+        "03EED7",
+        "03EF03",
+        "03DB46",
+        "03F02B",
+        "03F074",
+        "03F0AD",
+        "03F0B9"
+      ]
+    },
+    {
+      "base": "Bank $03 spawning actor",
+      "offset": "+$38",
+      "size": 2,
+      "meaning": "First member of the $08 chain when allocation succeeds.",
+      "refs": [
+        "03DB4C"
+      ]
+    },
+    {
+      "base": "Wire Sponge",
+      "offset": "+$39",
+      "size": 1,
+      "meaning": "Sixty-count split timer, written only after the $0E claim.",
+      "refs": [
+        "04A881",
+        "04A8A5"
+      ]
+    },
+    {
+      "base": "Shared RAM",
+      "offset": "$1F29",
+      "size": 1,
+      "meaning": "Selects full or restricted iteration.",
+      "refs": [
+        "80CF2F",
+        "80CF32"
+      ]
+    },
+    {
+      "base": "Shared RAM",
+      "offset": "$7FCD90",
+      "size": 1,
+      "meaning": "Preincrement ordinal during creation and equality gate for the first four subtypes.",
+      "refs": [
+        "049B9D",
+        "049BA5",
+        "03ED2F",
+        "03EE0A",
+        "03EEE1",
+        "03EFC1"
+      ]
+    },
+    {
+      "base": "Shared RAM",
+      "offset": "$7FCD91",
+      "size": 1,
+      "meaning": "A nonzero value removes, reverses, freezes or accelerates according to subtype and state.",
+      "refs": [
+        "03ED27",
+        "03ED50",
+        "03EE02",
+        "03EE1C",
+        "03EF0B",
+        "03EFDE"
+      ]
+    },
+    {
+      "base": "Shared RAM",
+      "offset": "$7FCD92",
+      "size": 1,
+      "meaning": "Terminal chain count, decremented when ordinal two retires in state $06.",
+      "refs": [
+        "03F159",
+        "03F15E"
+      ]
+    },
+    {
+      "base": "Shared RAM",
+      "offset": "$7FCD93",
+      "size": 1,
+      "meaning": "Post-state cancellation byte for the first three subtypes.",
+      "refs": [
+        "03F237",
+        "03F23B"
+      ]
+    },
+    {
+      "base": "Shared RAM",
+      "offset": "$7FCD94",
+      "size": 1,
+      "meaning": "Wire Sponge phase. Value two permits auxiliary attempts and keeps the linked $0C actor alive.",
+      "refs": [
+        "04A624",
+        "03F1D6",
+        "03F20F",
+        "03F223",
+        "03F242"
+      ]
+    },
+    {
+      "base": "ROM bank $06",
+      "offset": "$EA59",
+      "size": 128,
+      "meaning": "Assuming ordinary DBR $06, sixteen rows of eight bytes. Row bytes 0 and 1 provide sequence and orientation. Bytes 2 and 3 are subtracted from linked coordinates using the local row, then 4 and 5 using the linked row. The code tests bit 6 for extension.",
+      "refs": [
+        "03F02D",
+        "03F03A",
+        "03F0DB",
+        "03F0E1",
+        "03F0F3",
+        "03F112",
+        "03F129"
+      ]
+    }
+  ],
+  "pointers": [
+    {
+      "at": "80F691",
+      "use": "80D01C",
+      "target": "80F772",
+      "width": 2,
+      "bank": "80",
+      "meaning": "Local ID $1F in pool $F653 uses the same bridge in both update passes."
+    },
+    {
+      "at": "80F691",
+      "use": "80D043",
+      "target": "80F772",
+      "width": 2,
+      "bank": "80",
+      "meaning": "Local ID $1F in pool $F653 uses the same bridge in both update passes."
+    },
+    {
+      "at": "80F773",
+      "use": "80F772",
+      "target": "03ECBE",
+      "width": 3,
+      "bank": "03",
+      "meaning": "Long operand $BE $EC $03 enters the subtype selector."
+    },
+    {
+      "at": "03ECC3",
+      "use": "03ECC0",
+      "target": "03ECD3",
+      "width": 2,
+      "bank": "03",
+      "meaning": "Subtype $00 selects word 0 of the bank $03 table at $ECC3."
+    },
+    {
+      "at": "03ECC5",
+      "use": "03ECC0",
+      "target": "03EDA0",
+      "width": 2,
+      "bank": "03",
+      "meaning": "Subtype $02 selects word 1 of the bank $03 table at $ECC3."
+    },
+    {
+      "at": "03ECC7",
+      "use": "03ECC0",
+      "target": "03EE88",
+      "width": 2,
+      "bank": "03",
+      "meaning": "Subtype $04 selects word 2 of the bank $03 table at $ECC3."
+    },
+    {
+      "at": "03ECC9",
+      "use": "03ECC0",
+      "target": "03EF88",
+      "width": 2,
+      "bank": "03",
+      "meaning": "Subtype $06 selects word 3 of the bank $03 table at $ECC3."
+    },
+    {
+      "at": "03ECCB",
+      "use": "03ECC0",
+      "target": "03EFFC",
+      "width": 2,
+      "bank": "03",
+      "meaning": "Subtype $08 selects word 4 of the bank $03 table at $ECC3."
+    },
+    {
+      "at": "03ECCD",
+      "use": "03ECC0",
+      "target": "03F166",
+      "width": 2,
+      "bank": "03",
+      "meaning": "Subtype $0A selects word 5 of the bank $03 table at $ECC3."
+    },
+    {
+      "at": "03ECCF",
+      "use": "03ECC0",
+      "target": "03F19A",
+      "width": 2,
+      "bank": "03",
+      "meaning": "Subtype $0C selects word 6 of the bank $03 table at $ECC3."
+    },
+    {
+      "at": "03ECD1",
+      "use": "03ECC0",
+      "target": "03F1EC",
+      "width": 2,
+      "bank": "03",
+      "meaning": "Subtype $0E selects word 7 of the bank $03 table at $ECC3."
+    },
+    {
+      "at": "03ECDB",
+      "use": "03ECD5",
+      "target": "03ECE3",
+      "width": 2,
+      "bank": "03",
+      "meaning": "Subtype $00 state $00 selects word 0 of the bank $03 table at $ECDB."
+    },
+    {
+      "at": "03ECDD",
+      "use": "03ECD5",
+      "target": "03ED18",
+      "width": 2,
+      "bank": "03",
+      "meaning": "Subtype $00 state $02 selects word 1 of the bank $03 table at $ECDB."
+    },
+    {
+      "at": "03ECDF",
+      "use": "03ECD5",
+      "target": "03ED3E",
+      "width": 2,
+      "bank": "03",
+      "meaning": "Subtype $00 state $04 selects word 2 of the bank $03 table at $ECDB."
+    },
+    {
+      "at": "03ECE1",
+      "use": "03ECD5",
+      "target": "03ED7C",
+      "width": 2,
+      "bank": "03",
+      "meaning": "Subtype $00 state $06 selects word 3 of the bank $03 table at $ECDB."
+    },
+    {
+      "at": "03EDBA",
+      "use": "03EDA2",
+      "target": "03EDC2",
+      "width": 2,
+      "bank": "03",
+      "meaning": "Subtype $02 state $00 selects word 0 of the bank $03 table at $EDBA."
+    },
+    {
+      "at": "03EDBC",
+      "use": "03EDA2",
+      "target": "03EE02",
+      "width": 2,
+      "bank": "03",
+      "meaning": "Subtype $02 state $02 selects word 1 of the bank $03 table at $EDBA."
+    },
+    {
+      "at": "03EDBE",
+      "use": "03EDA2",
+      "target": "03EE19",
+      "width": 2,
+      "bank": "03",
+      "meaning": "Subtype $02 state $04 selects word 2 of the bank $03 table at $EDBA."
+    },
+    {
+      "at": "03EDC0",
+      "use": "03EDA2",
+      "target": "03EE60",
+      "width": 2,
+      "bank": "03",
+      "meaning": "Subtype $02 state $06 selects word 3 of the bank $03 table at $EDBA."
+    },
+    {
+      "at": "03EE90",
+      "use": "03EE8A",
+      "target": "03EE9A",
+      "width": 2,
+      "bank": "03",
+      "meaning": "Subtype $04 state $00 selects word 0 of the bank $03 table at $EE90."
+    },
+    {
+      "at": "03EE92",
+      "use": "03EE8A",
+      "target": "03EEC4",
+      "width": 2,
+      "bank": "03",
+      "meaning": "Subtype $04 state $02 selects word 1 of the bank $03 table at $EE90."
+    },
+    {
+      "at": "03EE94",
+      "use": "03EE8A",
+      "target": "03EEF0",
+      "width": 2,
+      "bank": "03",
+      "meaning": "Subtype $04 state $04 selects word 2 of the bank $03 table at $EE90."
+    },
+    {
+      "at": "03EE96",
+      "use": "03EE8A",
+      "target": "03EF2D",
+      "width": 2,
+      "bank": "03",
+      "meaning": "Subtype $04 state $06 selects word 3 of the bank $03 table at $EE90."
+    },
+    {
+      "at": "03EE98",
+      "use": "03EE8A",
+      "target": "03EF63",
+      "width": 2,
+      "bank": "03",
+      "meaning": "Subtype $04 state $08 selects word 4 of the bank $03 table at $EE90."
+    },
+    {
+      "at": "03EF8D",
+      "use": "03EF8A",
+      "target": "03EF93",
+      "width": 2,
+      "bank": "03",
+      "meaning": "Subtype $06 state $00 selects word 0 of the bank $03 table at $EF8D."
+    },
+    {
+      "at": "03EF8F",
+      "use": "03EF8A",
+      "target": "03EFBF",
+      "width": 2,
+      "bank": "03",
+      "meaning": "Subtype $06 state $02 selects word 1 of the bank $03 table at $EF8D."
+    },
+    {
+      "at": "03EF91",
+      "use": "03EF8A",
+      "target": "03EFCF",
+      "width": 2,
+      "bank": "03",
+      "meaning": "Subtype $06 state $04 selects word 2 of the bank $03 table at $EF8D."
+    },
+    {
+      "at": "03F001",
+      "use": "03EFFE",
+      "target": "03F009",
+      "width": 2,
+      "bank": "03",
+      "meaning": "Subtype $08 state $00 selects word 0 of the bank $03 table at $F001."
+    },
+    {
+      "at": "03F003",
+      "use": "03EFFE",
+      "target": "03F087",
+      "width": 2,
+      "bank": "03",
+      "meaning": "Subtype $08 state $02 selects word 1 of the bank $03 table at $F001."
+    },
+    {
+      "at": "03F005",
+      "use": "03EFFE",
+      "target": "03F142",
+      "width": 2,
+      "bank": "03",
+      "meaning": "Subtype $08 state $04 selects word 2 of the bank $03 table at $F001."
+    },
+    {
+      "at": "03F007",
+      "use": "03EFFE",
+      "target": "03F146",
+      "width": 2,
+      "bank": "03",
+      "meaning": "Subtype $08 state $06 selects word 3 of the bank $03 table at $F001."
+    },
+    {
+      "at": "03F1F1",
+      "use": "03F1EE",
+      "target": "03F1F7",
+      "width": 2,
+      "bank": "03",
+      "meaning": "Subtype $0E state $00 selects word 0 of the bank $03 table at $F1F1."
+    },
+    {
+      "at": "03F1F3",
+      "use": "03F1EE",
+      "target": "03F20F",
+      "width": 2,
+      "bank": "03",
+      "meaning": "Subtype $0E state $02 selects word 1 of the bank $03 table at $F1F1."
+    },
+    {
+      "at": "03F1F5",
+      "use": "03F1EE",
+      "target": "03F223",
+      "width": 2,
+      "bank": "03",
+      "meaning": "Subtype $0E state $04 selects word 2 of the bank $03 table at $F1F1."
+    },
+    {
+      "at": "03ED4E",
+      "use": "03ED4D",
+      "target": "03F242",
+      "width": 2,
+      "bank": "03",
+      "meaning": "Conditional adjacent spawn."
+    },
+    {
+      "at": "03ED94",
+      "use": "03ED93",
+      "target": "03F242",
+      "width": 2,
+      "bank": "03",
+      "meaning": "Conditional adjacent spawn."
+    },
+    {
+      "at": "03EE1A",
+      "use": "03EE19",
+      "target": "03F242",
+      "width": 2,
+      "bank": "03",
+      "meaning": "Conditional adjacent spawn."
+    },
+    {
+      "at": "03EE78",
+      "use": "03EE77",
+      "target": "03F242",
+      "width": 2,
+      "bank": "03",
+      "meaning": "Conditional adjacent spawn."
+    },
+    {
+      "at": "03ECD9",
+      "use": "03ECD8",
+      "target": "03F237",
+      "width": 2,
+      "bank": "03",
+      "meaning": "Shared cancellation after the local state."
+    },
+    {
+      "at": "03EDB8",
+      "use": "03EDB7",
+      "target": "03F237",
+      "width": 2,
+      "bank": "03",
+      "meaning": "Shared cancellation after the local state."
+    },
+    {
+      "at": "03EE8E",
+      "use": "03EE8D",
+      "target": "03F237",
+      "width": 2,
+      "bank": "03",
+      "meaning": "Shared cancellation after the local state."
+    },
+    {
+      "at": "03DB1A",
+      "use": "03DB19",
+      "target": "00DA97",
+      "width": 3,
+      "bank": "00",
+      "meaning": "Search the $1818 pool for a free slot."
+    },
+    {
+      "at": "03F048",
+      "use": "03F047",
+      "target": "00DA97",
+      "width": 3,
+      "bank": "00",
+      "meaning": "Search the $1818 pool for a free slot."
+    },
+    {
+      "at": "049B63",
+      "use": "049B62",
+      "target": "00DA97",
+      "width": 3,
+      "bank": "00",
+      "meaning": "Search the $1818 pool for a free slot."
+    },
+    {
+      "at": "049FBA",
+      "use": "049FB9",
+      "target": "00DA97",
+      "width": 3,
+      "bank": "00",
+      "meaning": "Search the $1818 pool for a free slot."
+    },
+    {
+      "at": "04A201",
+      "use": "04A200",
+      "target": "00DA97",
+      "width": 3,
+      "bank": "00",
+      "meaning": "Search the $1818 pool for a free slot."
+    },
+    {
+      "at": "04A306",
+      "use": "04A305",
+      "target": "00DA97",
+      "width": 3,
+      "bank": "00",
+      "meaning": "Search the $1818 pool for a free slot."
+    },
+    {
+      "at": "04A57D",
+      "use": "04A57C",
+      "target": "00DA97",
+      "width": 3,
+      "bank": "00",
+      "meaning": "Search the $1818 pool for a free slot."
+    },
+    {
+      "at": "04A62D",
+      "use": "04A62C",
+      "target": "00DA97",
+      "width": 3,
+      "bank": "00",
+      "meaning": "Search the $1818 pool for a free slot."
+    },
+    {
+      "at": "04A87E",
+      "use": "04A87D",
+      "target": "00DA97",
+      "width": 3,
+      "bank": "00",
+      "meaning": "Search the $1818 pool for a free slot."
+    },
+    {
+      "at": "03F253",
+      "use": "03F252",
+      "target": "00DB1C",
+      "width": 3,
+      "bank": "00",
+      "meaning": "Search the separate $1318 pool."
+    },
+    {
+      "at": "03F163",
+      "use": "03F162",
+      "target": "00DB5C",
+      "width": 3,
+      "bank": "00",
+      "meaning": "Release a $20-byte slot."
+    },
+    {
+      "at": "03F18F",
+      "use": "03F18E",
+      "target": "00DB5C",
+      "width": 3,
+      "bank": "00",
+      "meaning": "Release a $20-byte slot."
+    },
+    {
+      "at": "03F1E1",
+      "use": "03F1E0",
+      "target": "00DB5C",
+      "width": 3,
+      "bank": "00",
+      "meaning": "Release a $20-byte slot."
+    },
+    {
+      "at": "03F234",
+      "use": "03F233",
+      "target": "00DB5C",
+      "width": 3,
+      "bank": "00",
+      "meaning": "Release a $20-byte slot."
+    },
+    {
+      "at": "03F23E",
+      "use": "03F23D",
+      "target": "00DB5C",
+      "width": 3,
+      "bank": "00",
+      "meaning": "Release a $20-byte slot."
+    },
+    {
+      "at": "03ED5F",
+      "use": "03ED5E",
+      "target": "00D9E3",
+      "width": 3,
+      "bank": "00",
+      "meaning": "Integrate the X rate."
+    },
+    {
+      "at": "03EE35",
+      "use": "03EE34",
+      "target": "00D9E3",
+      "width": 3,
+      "bank": "00",
+      "meaning": "Integrate the X rate."
+    },
+    {
+      "at": "03EE7B",
+      "use": "03EE7A",
+      "target": "00D9E3",
+      "width": 3,
+      "bank": "00",
+      "meaning": "Integrate the X rate."
+    },
+    {
+      "at": "03EF25",
+      "use": "03EF24",
+      "target": "00DA02",
+      "width": 3,
+      "bank": "00",
+      "meaning": "Integrate the Y rate."
+    },
+    {
+      "at": "03EF68",
+      "use": "03EF67",
+      "target": "00D98D",
+      "width": 3,
+      "bank": "00",
+      "meaning": "Update rate before movement."
+    },
+    {
+      "at": "03EFEF",
+      "use": "03EFEE",
+      "target": "00D98D",
+      "width": 3,
+      "bank": "00",
+      "meaning": "Update rate before movement."
+    },
+    {
+      "at": "03F088",
+      "use": "03F087",
+      "target": "08DD6A",
+      "width": 3,
+      "bank": "08",
+      "meaning": "Compare the current coordinates with $09DD and $09E0 to derive a direction."
+    },
+    {
+      "at": "03F143",
+      "use": "03F142",
+      "target": "00D859",
+      "width": 3,
+      "bank": "00",
+      "meaning": "Presentation tail shared by two chain states."
+    },
+    {
+      "at": "80CF35",
+      "use": "80CF34",
+      "target": "80D02D",
+      "width": 2,
+      "bank": "80",
+      "meaning": "Restricted family 1 iteration."
+    },
+    {
+      "at": "80CF3A",
+      "use": "80CF39",
+      "target": "80D008",
+      "width": 2,
+      "bank": "80",
+      "meaning": "Full family 1 iteration."
+    }
+  ],
+  "gaps": [
+    "Static instruction and data checks only. No frame trace establishes actual scheduling, slot exhaustion, on-screen counts or the lifetime of the shared WRAM bytes.",
+    "The chain geometry uses normal DBR $06. The entry itself does not set DBR or check the initial row offset. An allocation failure in $03F009 does not replace the next pointer. The validity of a previously stored pointer is unresolved.",
+    "No incoming state pointer from $03EDBA reaches $03EE3D. Its apparent write of state $08 is excluded from this four-word subtype table. No general bounds or recovery behavior is assumed.",
+    "The separate $1318 pool and random helper are traced only through the conditional child setup."
+  ],
+  "summary": "Static review of X2 USA SHA-1 637079014421563283CDED6AEAA0604597B2E33C. No family 1 placement tuple has ID $1F. Bank $04 creates seven selectors, including Wire Sponge charge and split effects. Bank $03 creates the eighth as a self-extending chain. Both scan modes double the ID with byte indexes and use $80F691. Subtype and state selectors in bank $03 already contain byte offsets. Preserve allocation failure, the order of competing state writes and the distinction between an owner link and a next-member link."
+}

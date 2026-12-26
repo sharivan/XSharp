@@ -1,0 +1,807 @@
+{
+  "id": "x3-actor-02",
+  "game": "X3",
+  "title": "ID 02 camera windows, duplicate suppression and transfer deferral",
+  "summary": "X3 USA SHA-1 B226F7EC59283B05C1E276E2F433893F45027CAC. Eight type-three ID $02 placements match original seven-byte records in five streams. $80FB11 reaches $0784EB, a camera-controlled script and transfer producer. Initialization rejects another occupied primary slot with the same ID and subtype even when coordinates differ. A duplicate releases immediately. Leaving the half-open camera X window instead queues state four. Both routes clear a linked row marker on release. Subtype zero alone defers the timer and the transfer call when $1F38 is nonzero. Row seven shares the resource selectors and camera bounds of row zero but bypasses that test. Ordinary entry uses M8 X8 with DB 06. No actor name or live activation is inferred.",
+  "sources": [
+    "EnemyExtractor/RomImage.cs",
+    "EnemyExtractor/X3DynamicSpriteTiles.cs",
+    "docs/parity/native-code/x3/x3-service-04bca2.md",
+    "docs/parity/native-code/x3/x3-service-7e219d.md",
+    "docs/parity/native-code/x3/x3-proximity.md",
+    "MegaEDXCore/MegaEDX/MMXCore.cs",
+    "ROMExporter/LevelWriter.Animations.cs",
+    "XSharp.LevelSandbox/Assets/Levels/X3/00.xlevel",
+    "XSharp.LevelSandbox/Assets/Levels/X3/02.xlevel",
+    "XSharp.LevelSandbox/Assets/Levels/X3/04.xlevel",
+    "XSharp.LevelSandbox/Assets/Levels/X3/07.xlevel",
+    "XSharp.LevelSandbox/Assets/Levels/X3/13.xlevel",
+    "ROMExporter/MegaEDX/MMXCoreLoader.cs",
+    "XSharp/Engine/IO/LevelEntityLoader.cs",
+    "XSharp/Engine/StageProgress.cs",
+    "XSharp/Engine/BaseEngine.cs"
+  ],
+  "blocks": [
+    {
+      "at": "80DD10",
+      "m": 8,
+      "x": 8,
+      "count": 12,
+      "role": "Ordinary primary dispatch shown through the bank 80 mirror.",
+      "notes": {
+        "80DD10": "Snapshot the integer coordinates with word A.",
+        "80DD14": "Retain previous X.",
+        "80DD18": "Retain previous Y.",
+        "80DD1A": "Return to byte A. X is already narrow.",
+        "80DD1E": "Clear only bit seven of the submission byte.",
+        "80DD20": "Read actor ID, independently of the subtype.",
+        "80DD22": "Index the word table by twice the ID.",
+        "80DD24": "ID $02 selects $80FA33 using the program bank."
+      }
+    },
+    {
+      "at": "80FB11",
+      "m": 8,
+      "x": 8,
+      "count": 2,
+      "role": "Long-call bridge to bank 07.",
+      "notes": {
+        "80FB11": "Preserve the actor direct page and enter $0784EB.",
+        "80FB15": "Short return. Ordinary updates return X8. Release paths can return X16 without affecting the RTS encoding."
+      }
+    },
+    {
+      "at": "0784EB",
+      "m": 8,
+      "x": 8,
+      "count": 2,
+      "role": "Dispatch by an unscaled outer state byte.",
+      "notes": {
+        "0784EB": "Read +01 as a byte offset.",
+        "0784ED": "Tail jump through three program-bank words. No local state bounds check."
+      }
+    },
+    {
+      "at": "0784F6",
+      "m": 8,
+      "x": 8,
+      "count": 12,
+      "role": "Initialize only if no other occupied slot has the same ID and subtype.",
+      "notes": {
+        "0784F6": "Both registers become words. Two adjacent bytes participate in each comparison.",
+        "0784F8": "Start at primary record zero.",
+        "0784FB": "Test the entire +00,+01 word, including the candidate mode.",
+        "0784FE": "Skip a zero word.",
+        "078500": "Transfer this record address from D.",
+        "078501": "Save it to absolute scratch.",
+        "078504": "Compare candidate address to self.",
+        "078507": "Ignore this slot.",
+        "078509": "Read candidate +0A and +0B together.",
+        "07850C": "Compare against this ID and subtype as one little-endian word.",
+        "07850E": "A different subtype is permitted even for the same ID.",
+        "078510": "A match immediately releases the current record. Neither position nor event identity is compared."
+      }
+    },
+    {
+      "at": "078514",
+      "m": 16,
+      "x": 16,
+      "count": 27,
+      "role": "Finish the pool scan and configure the subtype without the ordinary enemy initializer.",
+      "notes": {
+        "078516": "Advance exactly one $40-byte slot.",
+        "07851A": "Exclude $10D8. The last record is $1098.",
+        "07851D": "Inspect all fifteen records, including higher addresses.",
+        "07851F": "Restore byte widths when no match remains.",
+        "078523": "Set receiver field $0F without requesting a collision scan here.",
+        "078527": "Advance outer state to two.",
+        "07852B": "Use $FF as the table selector consumed by $04BCA2.",
+        "07852D": "Load subtype.",
+        "07852F": "Double it for a word index.",
+        "078531": "Widen A only.",
+        "078533": "Read $06BC8E plus twice the subtype under normal DB 06.",
+        "078536": "Keep the bank 05 relative-offset table base in +31.",
+        "078538": "Restore byte A.",
+        "07853A": "Index the three byte arrays directly.",
+        "07853C": "Read the parameter array, zero in all eight rows.",
+        "07853F": "Set +18.",
+        "078541": "Read the selector at $06BC5E plus subtype.",
+        "078544": "Set +16.",
+        "078546": "Read the initial script selector, zero in these rows.",
+        "078549": "Initialize via tail transfer. No camera or queue test on this path."
+      }
+    },
+    {
+      "at": "07854D",
+      "m": 8,
+      "x": 8,
+      "count": 16,
+      "role": "Test camera X before the subtype-zero queue gate.",
+      "notes": {
+        "07854D": "Read subtype, not actor position.",
+        "07854F": "Double byte index.",
+        "078550": "Double it again for four-byte rows.",
+        "078552": "Widen only A.",
+        "078554": "Load absolute camera X word.",
+        "078557": "Compare unsigned against inclusive lower bound.",
+        "07855A": "Below the window queues retirement.",
+        "07855C": "Compare against exclusive upper bound.",
+        "07855F": "Equal or above also queues retirement.",
+        "078561": "Narrow A for the per-subtype gate.",
+        "078565": "Nonzero subtype bypasses the work-byte test.",
+        "078567": "Subtype zero reads the entire $1F38 byte.",
+        "07856A": "Only zero advances subtype zero.",
+        "07856C": "Return without timer decrement or queue call. For the stage $04 subtype-zero record, camera $0FFF and work one take this path. Camera $1000 with the same work value selects state four before the gate."
+      }
+    },
+    {
+      "at": "07856D",
+      "m": 8,
+      "x": 8,
+      "count": 2,
+      "role": "Eligible in-window update.",
+      "notes": {
+        "07856D": "Advance the script first. Its pending flag can change on this call.",
+        "078571": "Transfer to the normal queue service. A call by itself does not guarantee an emitted entry."
+      }
+    },
+    {
+      "at": "078575",
+      "m": 16,
+      "x": 8,
+      "count": 4,
+      "role": "Out-of-window update.",
+      "notes": {
+        "078575": "Both unsigned rejects arrive with word A.",
+        "078579": "Set outer state four without clearing occupancy.",
+        "07857B": "Release is deferred until this actor is dispatched again."
+      }
+    },
+    {
+      "at": "07857C",
+      "m": 8,
+      "x": 8,
+      "count": 1,
+      "role": "Release dispatch.",
+      "notes": {
+        "07857C": "Transfer to the same release service as the duplicate branch, this time with byte A and X."
+      }
+    },
+    {
+      "at": "02D917",
+      "m": 8,
+      "x": 8,
+      "count": 16,
+      "role": "Common release normalizes widths from both entry paths.",
+      "notes": {
+        "02D917": "Force byte A. The duplicate path enters with both registers wide.",
+        "02D919": "Force word X.",
+        "02D91B": "Fetch optional +0C association pointer.",
+        "02D91D": "Skip external clear for a null pointer.",
+        "02D91F": "Save DB.",
+        "02D923": "Select WRAM bank $7E.",
+        "02D924": "Clear the associated WRAM event byte, allowing a later proximity check to claim the row again.",
+        "02D927": "Restore DB.",
+        "02D928": "Widen A.",
+        "02D92A": "Clear occupancy and mode.",
+        "02D92C": "Clear +02 and +03.",
+        "02D92E": "Clear +0E and +0F.",
+        "02D930": "Return with byte A and word indices."
+      }
+    },
+    {
+      "at": "04B94A",
+      "m": 8,
+      "x": 8,
+      "count": 5,
+      "role": "Per-update timer gate reached only when eligible.",
+      "notes": {
+        "04B94A": "Preserve status.",
+        "04B94B": "Preserve data bank.",
+        "04B94C": "Force bytes.",
+        "04B94E": "Decrement +13, including wrap from zero.",
+        "04B950": "A nonzero count returns through $04B9AF without loading a new record."
+      }
+    },
+    {
+      "at": "04B96E",
+      "m": 16,
+      "x": 16,
+      "count": 13,
+      "role": "Shared initializer uses this actor selector to address a three-byte directory.",
+      "notes": {
+        "04B96E": "Both registers are wide after $04B969. Read +16.",
+        "04B970": "Keep only its low byte.",
+        "04B973": "Save it for multiplication by three.",
+        "04B978": "Add to twice the selector.",
+        "04B97C": "Load directory word, e.g. $3F8270 for $D0.",
+        "04B980": "Retain the offset.",
+        "04B982": "Narrow A.",
+        "04B984": "Read the pointer bank byte.",
+        "04B989": "Install it for the subsequent script-zero lookup. The common return restores DB and status."
+      }
+    },
+    {
+      "at": "04B99C",
+      "m": 8,
+      "x": 8,
+      "count": 10,
+      "role": "Record load sets the bit tested by the queue service.",
+      "notes": {
+        "04B99C": "Read the new count.",
+        "04B99E": "Store it at +13.",
+        "04B9A2": "Read the next byte.",
+        "04B9A4": "Store flags at +0F.",
+        "04B9A7": "Read the third byte.",
+        "04B9A9": "Install +17.",
+        "04B9AD": "Set the pending bit. The shared PLB, PLP and RTL exit restores caller state."
+      }
+    },
+    {
+      "at": "04BCAB",
+      "m": 8,
+      "x": 8,
+      "count": 21,
+      "role": "What happens to a pending request when $078571 is reached.",
+      "notes": {
+        "04BCAB": "Normal entry has cleared the destination bias. Read +17.",
+        "04BCAD": "Bit seven clear returns immediately through $04BC93.",
+        "04BCAF": "Strip the pending bit.",
+        "04BCB1": "Consume the flag before looking up the first length.",
+        "04BCB3": "Push $0605. Pulls select DB 05 for the lookup and 06 for the return.",
+        "04BCB6": "Switch to bank 05.",
+        "04BCB7": "Widen both registers.",
+        "04BCBB": "Mask selector +10, here $FF.",
+        "04BCBE": "Double it to $01FE.",
+        "04BCC0": "Read a base word at $7F81FE for this controller.",
+        "04BCC4": "Retain it for descriptor service.",
+        "04BCC9": "Mask +17 to a byte.",
+        "04BCCC": "Double the index.",
+        "04BCCF": "Read the offset through actor +31 in DB 05.",
+        "04BCD1": "Add to the table base for the descriptor address."
+      }
+    },
+    {
+      "at": "04BCDD",
+      "m": 8,
+      "x": 16,
+      "count": 10,
+      "role": "The responsible writer of the work byte sampled by subtype zero.",
+      "notes": {
+        "04BCDD": "Y has the byte cursor and X the descriptor address. Read its initial length.",
+        "04BCE0": "Zero exits without increasing work even though the pending flag was consumed.",
+        "04BCE6": "Set the descriptor marker.",
+        "04BCE9": "Read the current length.",
+        "04BCEC": "Divide the unsigned byte by two.",
+        "04BCEE": "Add the previous work byte with carry clear.",
+        "04BCF1": "Store modulo 256. A later subtype-zero actor tests this exact byte."
+      }
+    },
+    {
+      "at": "80DD7E",
+      "m": 16,
+      "x": 8,
+      "count": 10,
+      "role": "Event stream lookup before proximity admission.",
+      "notes": {
+        "80DD7E": "Use byte registers for bank and stage selection.",
+        "80DD83": "Install DB $3C.",
+        "80DD84": "Read stage.",
+        "80DD87": "Convert stage to a byte index into the word table.",
+        "80DD89": "Widen A only.",
+        "80DD8B": "Fetch a stream address in bank $3C. Five source streams contain this type and ID.",
+        "80DD8E": "Store in loader scratch, distinct from the later primary actor record."
+      }
+    },
+    {
+      "at": "088239",
+      "m": 8,
+      "x": 8,
+      "count": 2,
+      "role": "Queue consumer gate, ROM source for relocated $7E2239.",
+      "notes": {
+        "088239": "Read descriptor byte cursor.",
+        "08823B": "Zero bypasses the loop and its work-byte clear."
+      }
+    },
+    {
+      "at": "088276",
+      "m": 8,
+      "x": 8,
+      "count": 4,
+      "role": "Queue consumer completion, ROM source for relocated $7E2276.",
+      "notes": {
+        "088276": "Compare processed byte offset with the cursor.",
+        "088278": "Continue until equal.",
+        "08827A": "Clear the byte cursor.",
+        "08827C": "Clear the work byte tested by subtype zero after a nonempty drain."
+      }
+    },
+    {
+      "at": "80DF5C",
+      "m": 8,
+      "x": 16,
+      "count": 16,
+      "role": "Successful admission supplies the two-byte identity and the association used at release.",
+      "notes": {
+        "80DF5C": "Source +3 is the ID, with DB $3C, Y three and X the allocated base.",
+        "80DF5F": "Write slot +0A.",
+        "80DF62": "Source +4 is the subtype.",
+        "80DF65": "Write slot +0B. The pair is later compared together.",
+        "80DF68": "Read X low byte.",
+        "80DF6B": "Store slot +05.",
+        "80DF6E": "Read packed high byte.",
+        "80DF70": "Keep five bits to form a 13-bit X position.",
+        "80DF72": "Write slot +06.",
+        "80DF75": "Activate the record.",
+        "80DF78": "Switch A to word width.",
+        "80DF7A": "Read the compact WRAM row address.",
+        "80DF7C": "Set slot +0C. The release clear uses this WRAM address."
+      }
+    }
+  ],
+  "fields": [
+    {
+      "base": "Primary actor at D, $40-byte stride",
+      "offset": "+$00",
+      "size": 2,
+      "meaning": "Two-byte occupied test on a candidate includes both the active byte and the outer mode. A pending exit remains eligible as a duplicate.",
+      "refs": [
+        "0784FB",
+        "0784FE",
+        "02D92A"
+      ]
+    },
+    {
+      "base": "Primary actor at D, $40-byte stride",
+      "offset": "+$01",
+      "size": 1,
+      "meaning": "Program-bank byte offset, $00 setup, $02 active, $04 retire on next dispatch.",
+      "refs": [
+        "0784EB",
+        "078527",
+        "078579"
+      ]
+    },
+    {
+      "base": "Primary actor at D, $40-byte stride",
+      "offset": "+$0A",
+      "size": 2,
+      "meaning": "The little-endian duplicate key is (subtype << 8) | $02. Ordinary dispatch selects by the low byte only.",
+      "refs": [
+        "80DD20",
+        "078509",
+        "07850C"
+      ]
+    },
+    {
+      "base": "Primary actor at D, $40-byte stride",
+      "offset": "+$0B",
+      "size": 1,
+      "meaning": "Subtype indexes three byte arrays, one word array and a four-byte camera interval. No mask or bounds check occurs in this actor.",
+      "refs": [
+        "07852D",
+        "07853A",
+        "07854D",
+        "078563"
+      ]
+    },
+    {
+      "base": "Primary actor at D, $40-byte stride",
+      "offset": "+$0C",
+      "size": 2,
+      "meaning": "Optional pointer to one association byte in bank $7E. Checked in both immediate and delayed release.",
+      "refs": [
+        "02D91B",
+        "02D924"
+      ]
+    },
+    {
+      "base": "Primary actor at D, $40-byte stride",
+      "offset": "+$10",
+      "size": 1,
+      "meaning": "Constant $FF indexes the word at $7F81FE. The receiver field at +28 is separate.",
+      "refs": [
+        "07852B",
+        "04BCB9",
+        "04BCC0"
+      ]
+    },
+    {
+      "base": "Primary actor at D, $40-byte stride",
+      "offset": "+$13",
+      "size": 1,
+      "meaning": "Script count. The camera and subtype-zero checks precede the decrement.",
+      "refs": [
+        "04B99E",
+        "04B94E",
+        "078567"
+      ]
+    },
+    {
+      "base": "Primary actor at D, $40-byte stride",
+      "offset": "+$14",
+      "size": 2,
+      "meaning": "Script position derived from a three-byte bank $3F directory entry, then a relative offset.",
+      "refs": [
+        "04B97C",
+        "04B980",
+        "04B99C"
+      ]
+    },
+    {
+      "base": "Primary actor at D, $40-byte stride",
+      "offset": "+$16",
+      "size": 1,
+      "meaning": "Directory selector, $D0 through $D6 and then $D0 again for index seven.",
+      "refs": [
+        "078541",
+        "078544",
+        "04B96E"
+      ]
+    },
+    {
+      "base": "Primary actor at D, $40-byte stride",
+      "offset": "+$17",
+      "size": 1,
+      "meaning": "Bit seven is a pending request. A record load sets it and the queue call consumes it, including when the first descriptor has zero length.",
+      "refs": [
+        "04B9A9",
+        "04B9AD",
+        "04BCAD",
+        "04BCB1",
+        "04BCE0"
+      ]
+    },
+    {
+      "base": "Primary actor at D, $40-byte stride",
+      "offset": "+$18",
+      "size": 1,
+      "meaning": "Cleared via the first parallel table in all eight verified rows.",
+      "refs": [
+        "07853C",
+        "07853F"
+      ]
+    },
+    {
+      "base": "Primary actor at D, $40-byte stride",
+      "offset": "+$28",
+      "size": 1,
+      "meaning": "Set directly to $0F. This controller does not call the normal enemy stat loader or the hit scanners.",
+      "refs": [
+        "078523"
+      ]
+    },
+    {
+      "base": "Primary actor at D, $40-byte stride",
+      "offset": "+$31",
+      "size": 2,
+      "meaning": "Relative-offset table base. Loaded from a DB 06 word array and later dereferenced in DB 05.",
+      "refs": [
+        "078533",
+        "078536",
+        "04BCCF",
+        "04BCD1"
+      ]
+    },
+    {
+      "base": "Low WRAM mirror",
+      "offset": "$1E5D",
+      "size": 2,
+      "meaning": "Unsigned camera X. The lower bound is inclusive and the upper bound is exclusive. Actor X and Y are absent from this comparison.",
+      "refs": [
+        "078554",
+        "078557",
+        "07855C"
+      ]
+    },
+    {
+      "base": "Low WRAM mirror",
+      "offset": "$1F38",
+      "size": 1,
+      "meaning": "Work byte, increased by each emitted length divided by two with truncation and byte wrap. Zero alone permits the subtype-zero update.",
+      "refs": [
+        "078567",
+        "07856A",
+        "04BCEE",
+        "04BCF1"
+      ]
+    },
+    {
+      "base": "Data bank 06",
+      "offset": "$BC6E",
+      "size": 32,
+      "meaning": "Eight successive rows of two unsigned camera bounds. The next known array begins at $BC8E.",
+      "refs": [
+        "07854F",
+        "078550",
+        "078557",
+        "07855C"
+      ]
+    },
+    {
+      "base": "Low WRAM mirror",
+      "offset": "$00A4",
+      "size": 1,
+      "meaning": "Queue length in bytes. Empty bypasses the consumer clear of $1F38.",
+      "refs": [
+        "088239",
+        "08823B",
+        "088276",
+        "08827A"
+      ]
+    },
+    {
+      "base": "Successful admission, slot at X",
+      "offset": "+$0A",
+      "size": 2,
+      "meaning": "Adjacent ID and subtype from the seven-byte stage record. D later points at this same record during dispatch.",
+      "refs": [
+        "80DF5F",
+        "80DF65",
+        "07850C"
+      ]
+    },
+    {
+      "base": "Successful admission, slot at X",
+      "offset": "+$0C",
+      "size": 2,
+      "meaning": "Offset of the associated bank $7E row. Release clears that row marker without erasing the stored pointer itself.",
+      "refs": [
+        "80DF7C",
+        "02D91B",
+        "02D924"
+      ]
+    }
+  ],
+  "pointers": [
+    {
+      "at": "80FA33",
+      "width": 2,
+      "bank": "80",
+      "target": "80FB11",
+      "use": "80DD24",
+      "meaning": "ID $02 selects the short bank 80 bridge."
+    },
+    {
+      "at": "0784F0",
+      "width": 2,
+      "bank": "07",
+      "target": "0784F6",
+      "use": "0784ED",
+      "meaning": "State $00, initialization and duplicate check."
+    },
+    {
+      "at": "0784F2",
+      "width": 2,
+      "bank": "07",
+      "target": "07854D",
+      "use": "0784ED",
+      "meaning": "State $02, camera test and gated update."
+    },
+    {
+      "at": "0784F4",
+      "width": 2,
+      "bank": "07",
+      "target": "07857C",
+      "use": "0784ED",
+      "meaning": "State $04, release."
+    },
+    {
+      "at": "3CCE4B",
+      "width": 2,
+      "bank": "3C",
+      "target": "3CCE6B",
+      "use": "80DD8B",
+      "meaning": "Stage $00. index 5 at $3CCE91, subtype 2 at (2720,1152)."
+    },
+    {
+      "at": "3CCE4F",
+      "width": 2,
+      "bank": "3C",
+      "target": "3CD510",
+      "use": "80DD8B",
+      "meaning": "Stage $02. index 68 at $3CD70E, subtype 3 at (3968,1152). index 93 at $3CD7CB, subtype 3 at (5248,640). index 100 at $3CD7FC, subtype 3 at (5248,896)."
+    },
+    {
+      "at": "3CCE53",
+      "width": 2,
+      "bank": "3C",
+      "target": "3CDC90",
+      "use": "80DD8B",
+      "meaning": "Stage $04. index 81 at $3CDEEC, subtype 0 at (3968,1152)."
+    },
+    {
+      "at": "3CCE59",
+      "width": 2,
+      "bank": "3C",
+      "target": "3CE888",
+      "use": "80DD8B",
+      "meaning": "Stage $07. index 20 at $3CE91E, subtype 4 at (1664,1920)."
+    },
+    {
+      "at": "3CCE65",
+      "width": 2,
+      "bank": "3C",
+      "target": "3CFAEC",
+      "use": "80DD8B",
+      "meaning": "Stage $0D. index 1 at $3CFAF4, subtype 6 at (384,3712). index 21 at $3CFB8A, subtype 5 at (1920,2624)."
+    },
+    {
+      "at": "06BC8E",
+      "width": 2,
+      "bank": "05",
+      "target": "05880A",
+      "use": "078533",
+      "meaning": "Subtype 0. Camera X [$0E00, $1000), selector $D0, 1 matching static record(s). This word is loaded from bank 06 for later use in bank 05."
+    },
+    {
+      "at": "3F8270",
+      "width": 3,
+      "bank": "3F",
+      "target": "3FDB47",
+      "use": "04B97C",
+      "meaning": "Selector $D0. Low word at $04B97C and separate bank byte at $04B984."
+    },
+    {
+      "at": "06BC90",
+      "width": 2,
+      "bank": "05",
+      "target": "05878A",
+      "use": "078533",
+      "meaning": "Subtype 1. Camera X [$0000, $2000), selector $D1, no matching placement in the supplied index. This word is loaded from bank 06 for later use in bank 05."
+    },
+    {
+      "at": "3F8273",
+      "width": 3,
+      "bank": "3F",
+      "target": "3FDBD7",
+      "use": "04B97C",
+      "meaning": "Selector $D1. Low word at $04B97C and separate bank byte at $04B984."
+    },
+    {
+      "at": "06BC92",
+      "width": 2,
+      "bank": "05",
+      "target": "05876A",
+      "use": "078533",
+      "meaning": "Subtype 2. Camera X [$0A00, $1A00), selector $D2, 1 matching static record(s). This word is loaded from bank 06 for later use in bank 05."
+    },
+    {
+      "at": "3F8276",
+      "width": 3,
+      "bank": "3F",
+      "target": "3FDBED",
+      "use": "04B97C",
+      "meaning": "Selector $D2. Low word at $04B97C and separate bank byte at $04B984."
+    },
+    {
+      "at": "06BC94",
+      "width": 2,
+      "bank": "05",
+      "target": "0587CA",
+      "use": "078533",
+      "meaning": "Subtype 3. Camera X [$0F00, $1500), selector $D3, 3 matching static record(s). This word is loaded from bank 06 for later use in bank 05."
+    },
+    {
+      "at": "3F8279",
+      "width": 3,
+      "bank": "3F",
+      "target": "3FDBFD",
+      "use": "04B97C",
+      "meaning": "Selector $D3. Low word at $04B97C and separate bank byte at $04B984."
+    },
+    {
+      "at": "06BC96",
+      "width": 2,
+      "bank": "05",
+      "target": "05883A",
+      "use": "078533",
+      "meaning": "Subtype 4. Camera X [$0500, $0900), selector $D4, 1 matching static record(s). This word is loaded from bank 06 for later use in bank 05."
+    },
+    {
+      "at": "3F827C",
+      "width": 3,
+      "bank": "3F",
+      "target": "3FDC13",
+      "use": "04B97C",
+      "meaning": "Selector $D4. Low word at $04B97C and separate bank byte at $04B984."
+    },
+    {
+      "at": "06BC98",
+      "width": 2,
+      "bank": "05",
+      "target": "05885A",
+      "use": "078533",
+      "meaning": "Subtype 5. Camera X [$0600, $0B00), selector $D5, 1 matching static record(s). This word is loaded from bank 06 for later use in bank 05."
+    },
+    {
+      "at": "3F827F",
+      "width": 3,
+      "bank": "3F",
+      "target": "3FDC23",
+      "use": "04B97C",
+      "meaning": "Selector $D5. Low word at $04B97C and separate bank byte at $04B984."
+    },
+    {
+      "at": "06BC9A",
+      "width": 2,
+      "bank": "05",
+      "target": "058860",
+      "use": "078533",
+      "meaning": "Subtype 6. Camera X [$0100, $0800), selector $D6, 1 matching static record(s). This word is loaded from bank 06 for later use in bank 05."
+    },
+    {
+      "at": "3F8282",
+      "width": 3,
+      "bank": "3F",
+      "target": "3FDD76",
+      "use": "04B97C",
+      "meaning": "Selector $D6. Low word at $04B97C and separate bank byte at $04B984."
+    },
+    {
+      "at": "06BC9C",
+      "width": 2,
+      "bank": "05",
+      "target": "05880A",
+      "use": "078533",
+      "meaning": "Subtype 7. Camera X [$0E00, $1000), selector $D0, no matching placement in the supplied index. Matches row zero in all five arrays but bypasses its work-byte test. This word is loaded from bank 06 for later use in bank 05."
+    },
+    {
+      "at": "80FB12",
+      "width": 3,
+      "bank": "07",
+      "target": "0784EB",
+      "use": "80FB11",
+      "meaning": "Preserve the actor direct page and enter $0784EB."
+    },
+    {
+      "at": "078511",
+      "width": 3,
+      "bank": "02",
+      "target": "02D917",
+      "use": "078510",
+      "meaning": "A match immediately releases the current record. Neither position nor event identity is compared."
+    },
+    {
+      "at": "07854A",
+      "width": 3,
+      "bank": "04",
+      "target": "04B967",
+      "use": "078549",
+      "meaning": "Initialize via tail transfer. No camera or queue test on this path."
+    },
+    {
+      "at": "07856E",
+      "width": 3,
+      "bank": "04",
+      "target": "04B94A",
+      "use": "07856D",
+      "meaning": "Advance the script first. Its pending flag can change on this call."
+    },
+    {
+      "at": "078572",
+      "width": 3,
+      "bank": "04",
+      "target": "04BCA2",
+      "use": "078571",
+      "meaning": "Transfer to the normal queue service. A call by itself does not guarantee an emitted entry."
+    },
+    {
+      "at": "07857D",
+      "width": 3,
+      "bank": "02",
+      "target": "02D917",
+      "use": "07857C",
+      "meaning": "Transfer to the same release service as the duplicate branch, this time with byte A and X."
+    }
+  ],
+  "gaps": [
+    "Stage numbers are hexadecimal and event indices decimal. The eight verified placements do not prove concurrent allocation, camera admission or visible output. With two uninitialized matches already present, the first one examined can free itself before the next runs. Confirm actual allocation order on stage $02 before treating this as a fixed survivor rule.",
+    "The three subtype-three placements in stage $02 have different positions but the same duplicate key. Stage $0D indices 1 and 21 have different keys. Their camera intervals overlap at [$0600, $0800), so this local test alone does not exclude simultaneous activity.",
+    "The spans between the observed table starts support eight rows. No local guard rejects other byte values. Only subtypes 0, 2, 3, 4, 5 and 6 appear in the supplied placement index. The special rule for subtype zero cannot be inferred from a shared script selector.",
+    "The five primary packages also contain all eight matching original_object entities with no game override. StageObjectEnabled admits this ID. LevelEntityLoader calls BaseEngine.AddObjectEvent, which can delegate to the active content registry. The fallback $02 case is restricted to X1. The type-one $33 palette branch in LevelWriter.Animations uses another dispatch family. A provider for X3 ID $02 remains unconfirmed. The generic fallback returns null.",
+    "Static controller evidence only. Other producers and scheduler gates can change $1F38 between updates. This review does not identify a specific visual effect or validate screen output, script duration or runtime transfer contention.",
+    "X3DynamicSpriteTiles accepts graphics IDs 0 through 254. Passing +10 directly as that argument would reject $FF. Its table-relative list arithmetic agrees with the DB 05 lookup. This comparison does not establish how native $7F81FE is populated or require a particular managed representation."
+  ]
+}

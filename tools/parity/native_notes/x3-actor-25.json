@@ -1,0 +1,1426 @@
+{
+  "id": "x3-actor-25",
+  "game": "X3",
+  "title": "Six falling sections triggered in sequence",
+  "summary": "X3 USA SHA-1 B226F7EC59283B05C1E276E2F433893F45027CAC. The type 3 directory word for ID $25 points to $80:FBC0, which calls $07:E322. The stage 03 event records at $3C:DB70 and $3C:DB80 match package indices 92 and 94, both with subtype 6, at (5008,1472) and (5264,1504). These were the only such rows in the 15 streams. Each parent can generate six child slots, spaced 32 pixels apart. The first child waits for player X to pass its own X. Later children count down 48 active visits. Each release requests the next section from the parent and starts downward acceleration. The next phase applies a two-column foreground patch once and schedules retirement at an integer drop of at least 80 pixels under ordinary coordinates. Either a player or vehicle support result sends both coordinate pairs through the carry helpers.",
+  "sources": [
+    "EnemyExtractor/RomImage.cs",
+    "docs/levels/entity-proximity-activation.md",
+    "docs/levels/native-spatial-triggers.md",
+    "XSharp.LevelSandbox/Assets/Levels/X3/03.xlevel",
+    "ROMExporter/MegaEDX/MMXCoreLoader.cs",
+    "XSharp/Engine/IO/LevelEntityLoader.cs",
+    "XSharp/Engine/BaseEngine.cs",
+    "XSharp.Enemies.X3/Roster.cs"
+  ],
+  "blocks": [
+    {
+      "at": "80D9B1",
+      "m": 8,
+      "x": 8,
+      "count": 4,
+      "role": "Choose the child pass before the primary pass.",
+      "notes": {
+        "80D9B1": "Read the child pass selector as a byte.",
+        "80D9B4": "Zero selects regular processing.",
+        "80D9B6": "The alternate pass does not run all occupied slot controllers.",
+        "80D9B9": "Rejoin the scheduler."
+      }
+    },
+    {
+      "at": "80D9BB",
+      "m": 8,
+      "x": 8,
+      "count": 5,
+      "role": "Process the regular child pool.",
+      "notes": {
+        "80D9BB": "Process $1318..$1517 before the primary enemy pass. A child can signal its parent in time for this scheduler visit.",
+        "80D9C1": "An intervening subsystem has its own mode selection.",
+        "80D9C3": "Use its alternate route.",
+        "80D9C6": "Rejoin before checking the primary actor flag."
+      }
+    },
+    {
+      "at": "80D9C8",
+      "m": 8,
+      "x": 8,
+      "count": 5,
+      "role": "Choose the primary enemy pass.",
+      "notes": {
+        "80D9C8": "Intervening normal route. Its internal work is outside this controller.",
+        "80D9CE": "Zero $1F27 selects the full primary pass.",
+        "80D9D0": "Nonzero selects alternate handling.",
+        "80D9D3": "Skip the full pass."
+      }
+    },
+    {
+      "at": "80D9D5",
+      "m": 8,
+      "x": 8,
+      "count": 1,
+      "role": "Run the parent pool after the child pool.",
+      "notes": {
+        "80D9D5": "An ordinary parent dispatch can allocate the next section now. Its pool has already been scanned on this path."
+      }
+    },
+    {
+      "at": "80DC59",
+      "m": 8,
+      "x": 8,
+      "count": 16,
+      "role": "Scan eight 64-byte child slots.",
+      "notes": {
+        "80DC5B": "Begin at $1318.",
+        "80DC5E": "Install the child slot as direct page.",
+        "80DC5F": "Enforce byte A and indices for the slot handler.",
+        "80DC63": "Skip unused slots.",
+        "80DC65": "Cache the pre-update coordinates and dispatch.",
+        "80DC6B": "If the pass flag changes, leave the regular stride loop.",
+        "80DC70": "REP cleared carry before adding 64.",
+        "80DC76": "The exclusive limit is $1518."
+      }
+    },
+    {
+      "at": "80DCA9",
+      "m": 8,
+      "x": 8,
+      "count": 12,
+      "role": "Capture pre-movement coordinates and dispatch the child ID.",
+      "notes": {
+        "80DCAD": "Save integer X in child +$22.",
+        "80DCB1": "Save integer Y in child +$24.",
+        "80DCB7": "Clear draw bit 7 before processing.",
+        "80DCBB": "Double the ID in A8.",
+        "80DCBD": "For child ID $10, read a program-bank word from $80:F8F8. This table is distinct from the primary enemy table."
+      }
+    },
+    {
+      "at": "80DD10",
+      "m": 8,
+      "x": 8,
+      "count": 12,
+      "role": "Resolve the primary ID through the X3 directory.",
+      "notes": {
+        "80DD14": "Save current integer X.",
+        "80DD18": "Save current integer Y.",
+        "80DD1E": "Clear draw bit 7.",
+        "80DD22": "The primary loop sets byte indices. ID $25 doubles to $4A.",
+        "80DD24": "Read $FBC0 from $80:FA2F plus $4A using the program bank."
+      }
+    },
+    {
+      "at": "80FBC0",
+      "m": 8,
+      "x": 8,
+      "count": 2,
+      "role": "Enter the parent controller.",
+      "notes": {
+        "80FBC0": "Long call to $07:E322. The following RTS returns to the primary loop."
+      }
+    },
+    {
+      "at": "07E322",
+      "m": 8,
+      "x": 8,
+      "count": 3,
+      "role": "Dispatch the parent state.",
+      "notes": {
+        "07E322": "Take the byte offset from parent +1.",
+        "07E324": "Six little-endian code offsets follow the RTL. No bounds check is made."
+      }
+    },
+    {
+      "at": "07E334",
+      "m": 8,
+      "x": 8,
+      "count": 13,
+      "role": "Initialize and try the first section immediately.",
+      "notes": {
+        "07E334": "The common initializer indexes the five-byte row at $06:E28E + 5 * ($25 - 1) = $06:E342 under DBR $06. It stores outer state 2 at $02:E17D and returns A8, X8.",
+        "07E338": "Set inner state 0, the no-op wait.",
+        "07E33C": "Copy the entire subtype byte, 6 at both verified placements.",
+        "07E340": "Zero the horizontal displacement as a word.",
+        "07E342": "Clear the last parent word.",
+        "07E346": "Attempt allocation immediately, even if the input count was zero.",
+        "07E349": "Failure skips only the redundant state write. Common setup already selected state 2.",
+        "07E34D": "On success explicitly repeat the active state value."
+      }
+    },
+    {
+      "at": "07E350",
+      "m": 8,
+      "x": 8,
+      "count": 3,
+      "role": "Resume active processing from outer state 6.",
+      "notes": {
+        "07E352": "Set outer state 2.",
+        "07E354": "Continue at $E36E. There is no fallthrough into the intervening bytes at $E356 and no state table entry for them."
+      }
+    },
+    {
+      "at": "07E363",
+      "m": 8,
+      "x": 8,
+      "count": 3,
+      "role": "Resume active processing from outer state 8.",
+      "notes": {
+        "07E365": "Restore state 2.",
+        "07E367": "Continue at the inner dispatch."
+      }
+    },
+    {
+      "at": "07E369",
+      "m": 8,
+      "x": 8,
+      "count": 2,
+      "role": "Delegate outer state $0A.",
+      "notes": {
+        "07E369": "Call the shared routine. The ordinary production sequence does not select this state."
+      }
+    },
+    {
+      "at": "07E36E",
+      "m": 8,
+      "x": 8,
+      "count": 3,
+      "role": "Dispatch the parent wait or request phase.",
+      "notes": {
+        "07E36E": "Load +2 separately from the outer state.",
+        "07E370": "The child writes byte offset 2. Offset 0 selects the empty wait."
+      }
+    },
+    {
+      "at": "07E378",
+      "m": 8,
+      "x": 8,
+      "count": 2,
+      "role": "Retire the parent independently of its last child.",
+      "notes": {
+        "07E378": "Slot cleanup clears words at +0, +2 and +$0E. It never rearms the source event marker at the link in +$0C."
+      }
+    },
+    {
+      "at": "07E37D",
+      "m": 8,
+      "x": 8,
+      "count": 1,
+      "role": "Remain idle.",
+      "notes": {
+        "07E37D": "No timer or automatic allocation retry occurs in phase zero."
+      }
+    },
+    {
+      "at": "07E37E",
+      "m": 8,
+      "x": 8,
+      "count": 5,
+      "role": "Consume a single child request.",
+      "notes": {
+        "07E380": "When the remaining count is zero, select parent retirement.",
+        "07E382": "Otherwise attempt one new child.",
+        "07E385": "Clear the phase even on allocation failure. No further attempt occurs without another signal."
+      }
+    },
+    {
+      "at": "07E388",
+      "m": 8,
+      "x": 8,
+      "count": 3,
+      "role": "Queue parent retirement.",
+      "notes": {
+        "07E38A": "Set outer state 4. The cleanup service runs on the next eligible dispatch."
+      }
+    },
+    {
+      "at": "07E38D",
+      "m": 8,
+      "x": 8,
+      "count": 36,
+      "role": "Create a section and publish its parent link.",
+      "notes": {
+        "07E38F": "The allocator forces word widths, then returns A8 and X16 with Z set for a free slot.",
+        "07E393": "A full pool skips both child writes and parent bookkeeping.",
+        "07E395": "Activate the selected record by incrementing only byte zero.",
+        "07E39A": "Set child ID $10 in the separate pool.",
+        "07E39F": "Inherit parent +$18.",
+        "07E3A4": "Inherit parent +$16.",
+        "07E3A9": "Inherit current attributes.",
+        "07E3AE": "Copy the original count to distinguish the first section.",
+        "07E3B3": "Copy the remaining count before decrement, giving 6, 5, 4, 3, 2, 1 on a complete chain.",
+        "07E3BB": "Add the accumulated horizontal offset to the source X.",
+        "07E3BD": "Write the integer X word only.",
+        "07E3C3": "Subtract one pixel from parent Y.",
+        "07E3C6": "Store integer Y without touching the fractional byte.",
+        "07E3CA": "Write the parent D value to the final child word.",
+        "07E3D0": "Advance the next horizontal offset by 32 pixels.",
+        "07E3D3": "Store the offset only after successful allocation.",
+        "07E3D7": "Decrement the byte count. A hypothetical zero input would wrap here.",
+        "07E3D9": "Return Z set after success, independent of the decremented count.",
+        "07E3DB": "SEP restores byte indices without altering the result flag."
+      }
+    },
+    {
+      "at": "02D8DE",
+      "m": 8,
+      "x": 16,
+      "count": 13,
+      "role": "Find the first free section record.",
+      "notes": {
+        "02D8DE": "Use word A and indices.",
+        "02D8E3": "Both initial bytes must be zero to qualify.",
+        "02D8E6": "A free record branches to setup.",
+        "02D8EA": "Add a 64-byte stride.",
+        "02D8F1": "Search the eight addresses from $1318 through $14D8 in ascending order.",
+        "02D8F5": "Exhaustion returns byte 1 with Z clear."
+      }
+    },
+    {
+      "at": "02D8F8",
+      "m": 16,
+      "x": 16,
+      "count": 5,
+      "role": "Return a child address.",
+      "notes": {
+        "02D8FC": "Set +$28 to 3 before the producer claims the slot.",
+        "02D8FF": "Set M and Z simultaneously. X remains a word."
+      }
+    },
+    {
+      "at": "80F989",
+      "m": 8,
+      "x": 8,
+      "count": 2,
+      "role": "Enter the child controller.",
+      "notes": {
+        "80F989": "The child pool veneer calls $05:CC42, then returns to the slot loop."
+      }
+    },
+    {
+      "at": "05CC42",
+      "m": 8,
+      "x": 8,
+      "count": 3,
+      "role": "Dispatch the section state.",
+      "notes": {
+        "05CC42": "Load the child outer state as a byte.",
+        "05CC44": "Use the six-word table at $05:CC48."
+      }
+    },
+    {
+      "at": "05CC54",
+      "m": 8,
+      "x": 8,
+      "count": 31,
+      "role": "Choose the player-triggered first section or a timed successor.",
+      "notes": {
+        "05CC58": "Select draw mode 4.",
+        "05CC5C": "Initialize +$30 to 1.",
+        "05CC60": "Set status bit 6.",
+        "05CC64": "Select outer state 2.",
+        "05CC66": "Default to the horizontal player test.",
+        "05CC6A": "Load 48 into the successor delay. The first section bypasses this timer.",
+        "05CC6C": "Clear the one-shot patch latch.",
+        "05CC72": "Save the original integer Y before movement.",
+        "05CC74": "Zero word X velocity.",
+        "05CC76": "Zero word Y velocity.",
+        "05CC7B": "Install the collision descriptor offset $D2BD.",
+        "05CC7F": "Clear horizontal acceleration.",
+        "05CC81": "Clear vertical acceleration.",
+        "05CC87": "Matching remaining and original counts identify the first section.",
+        "05CC8B": "Every other child enters phase 2, the countdown.",
+        "05CC8F": "Request selector zero using the inherited family. P and DBR are restored."
+      }
+    },
+    {
+      "at": "05CC94",
+      "m": 8,
+      "x": 8,
+      "count": 6,
+      "role": "Process auxiliary child state 6.",
+      "notes": {
+        "05CC96": "A negative flag byte bypasses the timer.",
+        "05CC9A": "A nonzero remaining timer goes to the active update.",
+        "05CC9C": "Otherwise call the shared response."
+      }
+    },
+    {
+      "at": "05CCA1",
+      "m": 8,
+      "x": 8,
+      "count": 3,
+      "role": "Resume the active child.",
+      "notes": {
+        "05CCA3": "Set state 2.",
+        "05CCA5": "Join the active handler immediately."
+      }
+    },
+    {
+      "at": "05CCA7",
+      "m": 8,
+      "x": 8,
+      "count": 2,
+      "role": "Delegate auxiliary child state $0A.",
+      "notes": {
+        "05CCA7": "The common service is separate from the ordinary fall sequence."
+      }
+    },
+    {
+      "at": "05CCAC",
+      "m": 8,
+      "x": 8,
+      "count": 20,
+      "role": "Resolve contacts, move and carry after every active phase.",
+      "notes": {
+        "05CCAE": "Call the current phase first. A newly released child accelerates later in this same visit. A child selecting cleanup still runs this tail.",
+        "05CCB3": "Initialize the local contact byte to $80.",
+        "05CCB5": "Run the player contact helper. It saves P, uses X16 for the target and restores caller widths. A top support result sets local bit 0.",
+        "05CCBB": "Preserve the first result before resetting +$2C.",
+        "05CCBF": "Reset to $80 for the independent vehicle probe.",
+        "05CCC1": "Check the live vehicle using its alternate descriptor and restore the original descriptor and flags on return.",
+        "05CCC5": "Integrate even during the stationary wait. The helper subtracts the signed +$1E acceleration from word speed before subtracting speed from fractional Y.",
+        "05CCCC": "Vehicle support bit 0 jumps directly to the shared carry path.",
+        "05CCD1": "Without vehicle support, require bit 0 from the cached player result.",
+        "05CCD3": "Apply current minus cached integer X and Y to the player, preserving byte fractions.",
+        "05CCD7": "Apply the same integer deltas to the vehicle as well. The calls are consecutive, with no new target check."
+      }
+    },
+    {
+      "at": "05CCE2",
+      "m": 8,
+      "x": 8,
+      "count": 2,
+      "role": "Release a section slot.",
+      "notes": {
+        "05CCE2": "The child cleanup clears words +0, +2, +$0E and +$2C, including the occupancy word. It does not clear the owner link."
+      }
+    },
+    {
+      "at": "05CCE7",
+      "m": 8,
+      "x": 8,
+      "count": 7,
+      "role": "Release the first section when the player passes its X.",
+      "notes": {
+        "05CCE9": "Use the section integer X in word arithmetic.",
+        "05CCEC": "Subtract the player integer X with no borrow.",
+        "05CCEF": "Return A to byte width without altering the subtraction sign flag.",
+        "05CCF1": "Bit 15 set jumps past the timer to release. Within this stage that means player X strictly greater than section X. Equality waits.",
+        "05CCF3": "No vertical test or standing-contact requirement appears in this phase."
+      }
+    },
+    {
+      "at": "05CCF4",
+      "m": 8,
+      "x": 8,
+      "count": 12,
+      "role": "Release successors and signal the parent.",
+      "notes": {
+        "05CCF4": "Decrement the 48-visit timer before testing.",
+        "05CCF6": "Nonzero returns to the contact and movement tail.",
+        "05CCF8": "The first section branches directly here. Widen indices for the owner address.",
+        "05CCFA": "Fetch the final child word as a low WRAM offset.",
+        "05CCFE": "Write 2 to parent +2. No ID or generation check guards this link.",
+        "05CD01": "Restore byte indices.",
+        "05CD05": "Install vertical acceleration $40, one quarter pixel per visit squared under the signed 8.8 integrator.",
+        "05CD09": "Select falling phase 4. The map command waits until its next dispatch."
+      }
+    },
+    {
+      "at": "05CD0C",
+      "m": 8,
+      "x": 8,
+      "count": 8,
+      "role": "Issue one stage patch and check the integer drop.",
+      "notes": {
+        "05CD0C": "Run the display eligibility check before movement. This phase does not branch on its result.",
+        "05CD12": "An existing latch skips the map command.",
+        "05CD14": "Set the latch before calling the patch writer.",
+        "05CD16": "Request the stage-dependent section patch.",
+        "05CD19": "Compare against saved integer Y before this visit integrates.",
+        "05CD1C": "A nonzero result schedules cleanup. Otherwise return to the same active tail."
+      }
+    },
+    {
+      "at": "05CD1F",
+      "m": 8,
+      "x": 8,
+      "count": 4,
+      "role": "Schedule a final section cleanup.",
+      "notes": {
+        "05CD21": "Set outer state 4 for the next dispatch.",
+        "05CD23": "Keep phase 4. The caller still performs contact, integration and possible carry on this visit."
+      }
+    },
+    {
+      "at": "05CD26",
+      "m": 8,
+      "x": 8,
+      "count": 11,
+      "role": "Compute displacement in integer pixels.",
+      "notes": {
+        "05CD28": "Read the stored starting Y.",
+        "05CD2B": "Compute starting Y minus current Y as a word.",
+        "05CD2D": "Complement and increment to obtain current Y minus starting Y.",
+        "05CD31": "Subtract 80 for the comparison.",
+        "05CD34": "Restore byte A while preserving the sign result.",
+        "05CD36": "BPL tests bit 15 of the comparison difference. Near the origin of this fall the test accepts drops of 80 or more.",
+        "05CD38": "Return zero while below the threshold."
+      }
+    },
+    {
+      "at": "05CD3B",
+      "m": 8,
+      "x": 8,
+      "count": 2,
+      "role": "Report a completed fall.",
+      "notes": {
+        "05CD3B": "Return byte 1 to the phase handler."
+      }
+    },
+    {
+      "at": "05CD3E",
+      "m": 8,
+      "x": 8,
+      "count": 18,
+      "role": "Prepare the patch origin and select the middle-section command.",
+      "notes": {
+        "05CD40": "Read the current X as a word.",
+        "05CD43": "Offset by -8 pixels.",
+        "05CD46": "Store the patch base in absolute scratch, distinct from the direct-page contact byte.",
+        "05CD4C": "Offset current Y by -24 pixels.",
+        "05CD4F": "Store the patch Y base at absolute $002E.",
+        "05CD57": "Read the immutable count copied at allocation.",
+        "05CD5B": "Equality with the subtype selects the first-section command. This test precedes the final-section test.",
+        "05CD5F": "A remaining count of 1 selects the last section.",
+        "05CD61": "All intermediate sections use command 1.",
+        "05CD63": "Join the patch call."
+      }
+    },
+    {
+      "at": "05CD65",
+      "m": 8,
+      "x": 8,
+      "count": 2,
+      "role": "Select the last section.",
+      "notes": {
+        "05CD65": "Choose command 2 for the sixth child.",
+        "05CD67": "Join the patch call."
+      }
+    },
+    {
+      "at": "05CD69",
+      "m": 8,
+      "x": 8,
+      "count": 3,
+      "role": "Select the first section and apply the foreground patch.",
+      "notes": {
+        "05CD69": "Choose command 0 for the first child.",
+        "05CD6B": "The shared patch writer saves P, D and DBR. It uses stage $03 and the doubled command to select a record in data bank $05."
+      }
+    },
+    {
+      "at": "02C411",
+      "m": 8,
+      "x": 8,
+      "count": 24,
+      "role": "Resolve this stage’s three patch pointers.",
+      "notes": {
+        "02C412": "Normalize the command in byte mode.",
+        "02C418": "Double it before transferring to Y. The child supplies 0, 1 or 2.",
+        "02C41F": "Install DBR $05 for the directory and records.",
+        "02C423": "Set D to zero for the absolute scratch inputs.",
+        "02C424": "Use word A and indices.",
+        "02C429": "Retain the stage low byte.",
+        "02C42C": "Double stage number. This clears carry for the following ADC.",
+        "02C42F": "Add the stage-relative table displacement. Stage 03 uses $05:E73F = $0042, so the selector words start at $05:E77B.",
+        "02C433": "Fetch the bank-$05 patch offset selected by the doubled command.",
+        "02C436": "Save the little-endian record pointer. The next code initializes layout scratch."
+      }
+    },
+    {
+      "at": "02C473",
+      "m": 16,
+      "x": 16,
+      "count": 32,
+      "role": "Decode the two vertical runs used by each stage 03 section.",
+      "notes": {
+        "02C473": "Read the run descriptor from the record with Y initially one. The three selected records begin with foreground flag 1.",
+        "02C478": "A zero low seven-bit field terminates the record.",
+        "02C47A": "For $89 the masked byte is 9. Shifting right yields four cells and carry set.",
+        "02C47B": "A clear carry would bypass vertical setup. Both runs in each selected record have carry set.",
+        "02C47D": "Select a unit stride here. The coordinate selector advances twice to select Y.",
+        "02C483": "The second increment leaves $1FEA = 2 for vertical progression.",
+        "02C488": "Store a count of four words per run.",
+        "02C48F": "Preserve bits 7 and 0 in separate patch scratch.",
+        "02C496": "Add the signed X displacement, 0 or 16 for these records.",
+        "02C498": "Store current cell X.",
+        "02C49F": "The two selected runs both use zero Y displacement from the patch base.",
+        "02C4A1": "Store current cell Y.",
+        "02C4A8": "Add the descriptor-relative word displacement to the selected record address.",
+        "02C4AA": "Save the resulting bank-$05 map ID stream offset.",
+        "02C4AD": "Y now points at the next run header, seven bytes after this one."
+      }
+    },
+    {
+      "at": "02C4BD",
+      "m": 16,
+      "x": 16,
+      "count": 22,
+      "role": "Commit a foreground cell and advance the vertical run.",
+      "notes": {
+        "02C4BD": "Restore the run cursor after the shared cell-address calculation. The foreground path calls $04:BF1B.",
+        "02C4BF": "Add the layout offset, zero on this foreground path.",
+        "02C4C2": "Read a map ID word through the bank-$05 stream offset.",
+        "02C4C4": "Write the map ID to the foreground data in bank $7E before any display-side gate.",
+        "02C4C8": "Update display work for the changed position.",
+        "02C4CD": "Advance the map pointer by two bytes total.",
+        "02C4D0": "Read the axis selector. For these runs it is 2, selecting scratch Y at +2.",
+        "02C4D6": "Advance one 16-pixel cell.",
+        "02C4D9": "Save the next coordinate.",
+        "02C4DE": "Repeat while cells remain.",
+        "02C4E3": "Skip the display flush when its flag is clear.",
+        "02C4E5": "Submit any pending display work.",
+        "02C4E8": "Reset per-run scratch and decode the next header."
+      }
+    }
+  ],
+  "fields": [
+    {
+      "base": "Parent D, primary 64-byte slot",
+      "offset": "+$01",
+      "size": 1,
+      "meaning": "Outer state. Common setup has already set it to 2 before the first allocation result is checked.",
+      "refs": [
+        "07E322",
+        "07E334",
+        "07E34D",
+        "07E38A"
+      ]
+    },
+    {
+      "base": "Parent D, primary 64-byte slot",
+      "offset": "+$02",
+      "size": 1,
+      "meaning": "A zero byte means wait. A child stores 2 to request another section or final retirement.",
+      "refs": [
+        "07E338",
+        "07E36E",
+        "07E385",
+        "05CCFE"
+      ]
+    },
+    {
+      "base": "Parent D, primary 64-byte slot",
+      "offset": "+$05",
+      "size": 2,
+      "meaning": "Integer X base. Section n, counting from zero, receives X + 32n.",
+      "refs": [
+        "07E3B8",
+        "07E3BB"
+      ]
+    },
+    {
+      "base": "Parent D, primary 64-byte slot",
+      "offset": "+$08",
+      "size": 2,
+      "meaning": "Integer Y base. Spawned children start one pixel above this coordinate.",
+      "refs": [
+        "07E3C0",
+        "07E3C3"
+      ]
+    },
+    {
+      "base": "Parent D, primary 64-byte slot",
+      "offset": "+$0B",
+      "size": 1,
+      "meaning": "Original unsigned count. Both stage 03 records use 6.",
+      "refs": [
+        "07E33A",
+        "07E3AC"
+      ]
+    },
+    {
+      "base": "Parent D, primary 64-byte slot",
+      "offset": "+$34",
+      "size": 2,
+      "meaning": "Horizontal accumulator in pixels. Starts at zero and advances after a successful allocation only.",
+      "refs": [
+        "07E340",
+        "07E3BB",
+        "07E3D3"
+      ]
+    },
+    {
+      "base": "Parent D, primary 64-byte slot",
+      "offset": "+$36",
+      "size": 1,
+      "meaning": "Number left before the next allocation. Copied to each child before decrement.",
+      "refs": [
+        "07E33C",
+        "07E37E",
+        "07E3B1",
+        "07E3D7"
+      ]
+    },
+    {
+      "base": "Parent D, primary 64-byte slot",
+      "offset": "+$3E",
+      "size": 2,
+      "meaning": "Final parent word cleared on setup. The owner link resides at this offset in the child, not in the parent.",
+      "refs": [
+        "07E342"
+      ]
+    },
+    {
+      "base": "Child D, 64-byte slot at $1318 + $40 times index",
+      "offset": "+$00",
+      "size": 2,
+      "meaning": "The allocator checks the occupancy and state bytes together. The producer increments the low byte. Initialization adds status bit 6.",
+      "refs": [
+        "02D8E3",
+        "07E395",
+        "05CC60"
+      ]
+    },
+    {
+      "base": "Child D, 64-byte slot at $1318 + $40 times index",
+      "offset": "+$01",
+      "size": 1,
+      "meaning": "Outer dispatch byte. Initialization selects 2. Expiry selects 4 for cleanup.",
+      "refs": [
+        "05CC42",
+        "05CC64",
+        "05CD21"
+      ]
+    },
+    {
+      "base": "Child D, 64-byte slot at $1318 + $40 times index",
+      "offset": "+$02",
+      "size": 1,
+      "meaning": "Phase 0 tests player X, phase 2 counts down and phase 4 patches the stage and monitors the fall.",
+      "refs": [
+        "05CC66",
+        "05CC8B",
+        "05CCAC",
+        "05CD09"
+      ]
+    },
+    {
+      "base": "Child D, 64-byte slot at $1318 + $40 times index",
+      "offset": "+$05",
+      "size": 2,
+      "meaning": "Child integer X used for the initial player test and the patch anchor.",
+      "refs": [
+        "07E3BD",
+        "05CCE9",
+        "05CD40"
+      ]
+    },
+    {
+      "base": "Child D, 64-byte slot at $1318 + $40 times index",
+      "offset": "+$08",
+      "size": 2,
+      "meaning": "Child integer Y. The fractional byte at +7 remains outside the spawn stores.",
+      "refs": [
+        "07E3C6",
+        "05CC70",
+        "05CD2B",
+        "05CD49"
+      ]
+    },
+    {
+      "base": "Child D, 64-byte slot at $1318 + $40 times index",
+      "offset": "+$0A",
+      "size": 1,
+      "meaning": "ID $10 for the secondary table at $80:F8D8. This is independent of primary ID $10.",
+      "refs": [
+        "07E39A",
+        "80DCB9"
+      ]
+    },
+    {
+      "base": "Child D, 64-byte slot at $1318 + $40 times index",
+      "offset": "+$0B",
+      "size": 1,
+      "meaning": "Original parent subtype. The current child compares it with the retained ordinal to distinguish the first section.",
+      "refs": [
+        "07E3AE",
+        "05CC85",
+        "05CD59"
+      ]
+    },
+    {
+      "base": "Child D, 64-byte slot at $1318 + $40 times index",
+      "offset": "+$1A",
+      "size": 2,
+      "meaning": "Horizontal velocity cleared during initialization.",
+      "refs": [
+        "05CC74"
+      ]
+    },
+    {
+      "base": "Child D, 64-byte slot at $1318 + $40 times index",
+      "offset": "+$1C",
+      "size": 2,
+      "meaning": "Signed 8.8 vertical speed. Starts at zero, then falls by $0040 each active visit after release. Position subtracts the updated speed.",
+      "refs": [
+        "05CC76",
+        "05CCC5"
+      ]
+    },
+    {
+      "base": "Child D, 64-byte slot at $1318 + $40 times index",
+      "offset": "+$1E",
+      "size": 1,
+      "meaning": "Vertical acceleration initially zero, then $40 on release. With no external movement the offset after n motion visits is n(n+1)/8 pixels before integer truncation. At n=24 the drop is 75. At n=25 it is 81.25. The following phase test schedules cleanup but still integrates once.",
+      "refs": [
+        "05CC81",
+        "05CD05",
+        "05CCC5",
+        "05CD31"
+      ]
+    },
+    {
+      "base": "Child D, 64-byte slot at $1318 + $40 times index",
+      "offset": "+$20",
+      "size": 2,
+      "meaning": "Contact descriptor offset $D2BD under inherited DBR $06.",
+      "refs": [
+        "05CC7B"
+      ]
+    },
+    {
+      "base": "Child D, 64-byte slot at $1318 + $40 times index",
+      "offset": "+$22",
+      "size": 2,
+      "meaning": "Pre-update integer X used by both carry helpers.",
+      "refs": [
+        "80DCAD",
+        "05CCD3",
+        "05CCD7"
+      ]
+    },
+    {
+      "base": "Child D, 64-byte slot at $1318 + $40 times index",
+      "offset": "+$24",
+      "size": 2,
+      "meaning": "Pre-update integer Y used by both carry helpers.",
+      "refs": [
+        "80DCB1",
+        "05CCD3",
+        "05CCD7"
+      ]
+    },
+    {
+      "base": "Child D, 64-byte slot at $1318 + $40 times index",
+      "offset": "+$28",
+      "size": 1,
+      "meaning": "Set to 3 by the allocator. The local interpretation was not established.",
+      "refs": [
+        "02D8FC"
+      ]
+    },
+    {
+      "base": "Child D, 64-byte slot at $1318 + $40 times index",
+      "offset": "+$2C",
+      "size": 1,
+      "meaning": "Local contact byte reset to $80 independently for the player and vehicle. The movement tail tests bit 0 from each.",
+      "refs": [
+        "05CCB3",
+        "05CCBF",
+        "05CCC9"
+      ]
+    },
+    {
+      "base": "Child D, 64-byte slot at $1318 + $40 times index",
+      "offset": "+$34",
+      "size": 1,
+      "meaning": "Successor wait decremented until zero. The first section jumps past this decrement.",
+      "refs": [
+        "05CC6A",
+        "05CCF4",
+        "05CCF6"
+      ]
+    },
+    {
+      "base": "Child D, 64-byte slot at $1318 + $40 times index",
+      "offset": "+$35",
+      "size": 1,
+      "meaning": "Cached player contact byte, independent of the vehicle test.",
+      "refs": [
+        "05CCBB",
+        "05CCCE"
+      ]
+    },
+    {
+      "base": "Child D, 64-byte slot at $1318 + $40 times index",
+      "offset": "+$36",
+      "size": 1,
+      "meaning": "Immutable count before the parent decrement. The sequence 6, 5, 4, 3, 2, 1 selects patch indices 0, 1, 1, 1, 1, 2.",
+      "refs": [
+        "07E3B3",
+        "05CC83",
+        "05CD57"
+      ]
+    },
+    {
+      "base": "Child D, 64-byte slot at $1318 + $40 times index",
+      "offset": "+$37",
+      "size": 2,
+      "meaning": "Starting integer Y used by the 80-pixel threshold.",
+      "refs": [
+        "05CC72",
+        "05CD28"
+      ]
+    },
+    {
+      "base": "Child D, 64-byte slot at $1318 + $40 times index",
+      "offset": "+$39",
+      "size": 1,
+      "meaning": "Patch latch. A nonzero value suppresses duplicate requests on subsequent falling updates.",
+      "refs": [
+        "05CC6C",
+        "05CD10",
+        "05CD14"
+      ]
+    },
+    {
+      "base": "Child D, 64-byte slot at $1318 + $40 times index",
+      "offset": "+$3E",
+      "size": 2,
+      "meaning": "Address of the primary parent in low WRAM. The child uses this directly as a sixteen-bit X register to write parent phase 2.",
+      "refs": [
+        "07E3CA",
+        "05CCFA",
+        "05CCFE"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$09DD",
+      "size": 2,
+      "meaning": "Player integer X. The leading section tests the sign bit of section X minus this word.",
+      "refs": [
+        "05CCEC"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$1F26",
+      "size": 1,
+      "meaning": "Zero selects the ordinary child pass.",
+      "refs": [
+        "80D9B1",
+        "80DC68"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$1F27",
+      "size": 1,
+      "meaning": "Zero selects the ordinary primary pass.",
+      "refs": [
+        "80D9CB"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$1FAE",
+      "size": 1,
+      "meaning": "Stage number. Patch dispatch doubles the unsigned low byte.",
+      "refs": [
+        "02C426",
+        "02C429"
+      ]
+    },
+    {
+      "base": "Absolute low WRAM",
+      "offset": "$002C",
+      "size": 2,
+      "meaning": "Patch base X, current section X minus 8. This is not the child contact byte.",
+      "refs": [
+        "05CD46",
+        "02C496"
+      ]
+    },
+    {
+      "base": "Absolute low WRAM",
+      "offset": "$002E",
+      "size": 2,
+      "meaning": "Patch base Y, current section Y minus 24.",
+      "refs": [
+        "05CD4F",
+        "02C49F"
+      ]
+    },
+    {
+      "base": "Inherited bank $06",
+      "offset": "$D2BD",
+      "size": 10,
+      "meaning": "Two consecutive five-byte descriptor records. Each has zero center offsets, horizontal extent 16 and vertical extent 32.",
+      "refs": [
+        "05CC7B",
+        "05CCB5",
+        "05CCC1"
+      ]
+    },
+    {
+      "base": "Patch data bank $05",
+      "offset": "$E73F",
+      "size": 2,
+      "meaning": "Stage 03 directory displacement $0042 relative to $E739. The three indexed command words begin at $E77B.",
+      "refs": [
+        "02C42F",
+        "02C433"
+      ]
+    },
+    {
+      "base": "Patch data bank $05",
+      "offset": "$EAD5",
+      "size": 48,
+      "meaning": "Three 16-byte records at $EAD5, $EAE5 and $EAF5. Each contains a foreground byte, two seven-byte vertical run descriptors and a zero terminator. Each command writes two columns of four map IDs. The first and last commands share the same two word streams. The middle command uses one stream twice.",
+      "refs": [
+        "02C433",
+        "02C473",
+        "02C486",
+        "02C4A8",
+        "02C4C2"
+      ]
+    },
+    {
+      "base": "Patch stream D = 0",
+      "offset": "+$24",
+      "size": 2,
+      "meaning": "Record-relative displacement resolved into a bank-$05 pointer. First and last patches use $EB1C and $EB2C. Both middle columns use $EB24. All streams use a two-byte stride.",
+      "refs": [
+        "02C4AA",
+        "02C4C2",
+        "02C4CD"
+      ]
+    }
+  ],
+  "pointers": [
+    {
+      "at": "80FA79",
+      "width": 2,
+      "bank": "80",
+      "target": "80FBC0",
+      "use": "80DD24",
+      "meaning": "Primary word at $FA2F + 2 times $25."
+    },
+    {
+      "at": "80F8F8",
+      "width": 2,
+      "bank": "80",
+      "target": "80F989",
+      "use": "80DCBD",
+      "meaning": "Child word at $F8D8 + 2 times $10."
+    },
+    {
+      "at": "05E77B",
+      "width": 2,
+      "bank": "05",
+      "target": "05EAD5",
+      "use": "02C433",
+      "meaning": "Stage 03 first-section patch under DBR $05."
+    },
+    {
+      "at": "05E77D",
+      "width": 2,
+      "bank": "05",
+      "target": "05EAE5",
+      "use": "02C433",
+      "meaning": "Stage 03 middle-section patch under DBR $05."
+    },
+    {
+      "at": "05E77F",
+      "width": 2,
+      "bank": "05",
+      "target": "05EAF5",
+      "use": "02C433",
+      "meaning": "Stage 03 last-section patch under DBR $05."
+    },
+    {
+      "at": "07E328",
+      "width": 2,
+      "bank": "07",
+      "target": "07E334",
+      "use": "07E324",
+      "meaning": "State offset 0 selects the initialize path."
+    },
+    {
+      "at": "07E32A",
+      "width": 2,
+      "bank": "07",
+      "target": "07E36E",
+      "use": "07E324",
+      "meaning": "State offset 2 selects the active path."
+    },
+    {
+      "at": "07E32C",
+      "width": 2,
+      "bank": "07",
+      "target": "07E378",
+      "use": "07E324",
+      "meaning": "State offset 4 selects the retire path."
+    },
+    {
+      "at": "07E32E",
+      "width": 2,
+      "bank": "07",
+      "target": "07E350",
+      "use": "07E324",
+      "meaning": "State offset 6 selects the resume path."
+    },
+    {
+      "at": "07E330",
+      "width": 2,
+      "bank": "07",
+      "target": "07E363",
+      "use": "07E324",
+      "meaning": "State offset 8 selects the resume path."
+    },
+    {
+      "at": "07E332",
+      "width": 2,
+      "bank": "07",
+      "target": "07E369",
+      "use": "07E324",
+      "meaning": "State offset 10 selects the auxiliary path."
+    },
+    {
+      "at": "07E374",
+      "width": 2,
+      "bank": "07",
+      "target": "07E37D",
+      "use": "07E370",
+      "meaning": "State offset 0 selects the wait path."
+    },
+    {
+      "at": "07E376",
+      "width": 2,
+      "bank": "07",
+      "target": "07E37E",
+      "use": "07E370",
+      "meaning": "State offset 2 selects the request path."
+    },
+    {
+      "at": "05CC48",
+      "width": 2,
+      "bank": "05",
+      "target": "05CC54",
+      "use": "05CC44",
+      "meaning": "State offset 0 selects the initialize path."
+    },
+    {
+      "at": "05CC4A",
+      "width": 2,
+      "bank": "05",
+      "target": "05CCAC",
+      "use": "05CC44",
+      "meaning": "State offset 2 selects the active path."
+    },
+    {
+      "at": "05CC4C",
+      "width": 2,
+      "bank": "05",
+      "target": "05CCE2",
+      "use": "05CC44",
+      "meaning": "State offset 4 selects the retire path."
+    },
+    {
+      "at": "05CC4E",
+      "width": 2,
+      "bank": "05",
+      "target": "05CC94",
+      "use": "05CC44",
+      "meaning": "State offset 6 selects the response path."
+    },
+    {
+      "at": "05CC50",
+      "width": 2,
+      "bank": "05",
+      "target": "05CCA1",
+      "use": "05CC44",
+      "meaning": "State offset 8 selects the resume path."
+    },
+    {
+      "at": "05CC52",
+      "width": 2,
+      "bank": "05",
+      "target": "05CCA7",
+      "use": "05CC44",
+      "meaning": "State offset 10 selects the auxiliary path."
+    },
+    {
+      "at": "05CCDC",
+      "width": 2,
+      "bank": "05",
+      "target": "05CCE7",
+      "use": "05CCAE",
+      "meaning": "State offset 0 selects the threshold path."
+    },
+    {
+      "at": "05CCDE",
+      "width": 2,
+      "bank": "05",
+      "target": "05CCF4",
+      "use": "05CCAE",
+      "meaning": "State offset 2 selects the countdown path."
+    },
+    {
+      "at": "05CCE0",
+      "width": 2,
+      "bank": "05",
+      "target": "05CD0C",
+      "use": "05CCAE",
+      "meaning": "State offset 4 selects the fall path."
+    },
+    {
+      "at": "80D9B7",
+      "target": "80DC7B",
+      "bank": "80",
+      "width": 2,
+      "use": "80D9B6",
+      "meaning": "The alternate pass does not run all occupied slot controllers."
+    },
+    {
+      "at": "80D9BC",
+      "target": "80DC59",
+      "bank": "80",
+      "width": 2,
+      "use": "80D9BB",
+      "meaning": "Process $1318..$1517 before the primary enemy pass. A child can signal its parent in time for this scheduler visit."
+    },
+    {
+      "at": "80D9C4",
+      "target": "80DAC2",
+      "bank": "80",
+      "width": 2,
+      "use": "80D9C3",
+      "meaning": "Use its alternate route."
+    },
+    {
+      "at": "80D9C9",
+      "target": "80DAA0",
+      "bank": "80",
+      "width": 2,
+      "use": "80D9C8",
+      "meaning": "Intervening normal route. Its internal work is outside this controller."
+    },
+    {
+      "at": "80D9D1",
+      "target": "80DCE2",
+      "bank": "80",
+      "width": 2,
+      "use": "80D9D0",
+      "meaning": "Nonzero selects alternate handling."
+    },
+    {
+      "at": "80D9D6",
+      "target": "80DCC0",
+      "bank": "80",
+      "width": 2,
+      "use": "80D9D5",
+      "meaning": "An ordinary parent dispatch can allocate the next section now. Its pool has already been scanned on this path."
+    },
+    {
+      "at": "80DC66",
+      "target": "80DCA9",
+      "bank": "80",
+      "width": 2,
+      "use": "80DC65",
+      "meaning": "Cache the pre-update coordinates and dispatch."
+    },
+    {
+      "at": "80FBC1",
+      "target": "07E322",
+      "bank": "07",
+      "width": 3,
+      "use": "80FBC0",
+      "meaning": "Long call to $07:E322. The following RTS returns to the primary loop."
+    },
+    {
+      "at": "07E335",
+      "target": "02E15C",
+      "bank": "02",
+      "width": 3,
+      "use": "07E334",
+      "meaning": "The common initializer indexes the five-byte row at $06:E28E + 5 * ($25 - 1) = $06:E342 under DBR $06. It stores outer state 2 at $02:E17D and returns A8, X8."
+    },
+    {
+      "at": "07E347",
+      "target": "07E38D",
+      "bank": "07",
+      "width": 2,
+      "use": "07E346",
+      "meaning": "Attempt allocation immediately, even if the input count was zero."
+    },
+    {
+      "at": "07E36A",
+      "target": "02DDF6",
+      "bank": "02",
+      "width": 3,
+      "use": "07E369",
+      "meaning": "Call the shared routine. The ordinary production sequence does not select this state."
+    },
+    {
+      "at": "07E379",
+      "target": "02D928",
+      "bank": "02",
+      "width": 3,
+      "use": "07E378",
+      "meaning": "Slot cleanup clears words at +0, +2 and +$0E. It never rearms the source event marker at the link in +$0C."
+    },
+    {
+      "at": "07E383",
+      "target": "07E38D",
+      "bank": "07",
+      "width": 2,
+      "use": "07E382",
+      "meaning": "Otherwise attempt one new child."
+    },
+    {
+      "at": "07E390",
+      "target": "02D8DE",
+      "bank": "02",
+      "width": 3,
+      "use": "07E38F",
+      "meaning": "The allocator forces word widths, then returns A8 and X16 with Z set for a free slot."
+    },
+    {
+      "at": "80F98A",
+      "target": "05CC42",
+      "bank": "05",
+      "width": 3,
+      "use": "80F989",
+      "meaning": "The child pool veneer calls $05:CC42, then returns to the slot loop."
+    },
+    {
+      "at": "05CC90",
+      "target": "04B967",
+      "bank": "04",
+      "width": 3,
+      "use": "05CC8F",
+      "meaning": "Request selector zero using the inherited family. P and DBR are restored."
+    },
+    {
+      "at": "05CC9D",
+      "target": "02DB3F",
+      "bank": "02",
+      "width": 3,
+      "use": "05CC9C",
+      "meaning": "Otherwise call the shared response."
+    },
+    {
+      "at": "05CCA8",
+      "target": "02DDF6",
+      "bank": "02",
+      "width": 3,
+      "use": "05CCA7",
+      "meaning": "The common service is separate from the ordinary fall sequence."
+    },
+    {
+      "at": "05CCB6",
+      "target": "04BFAE",
+      "bank": "04",
+      "width": 3,
+      "use": "05CCB5",
+      "meaning": "Run the player contact helper. It saves P, uses X16 for the target and restores caller widths. A top support result sets local bit 0."
+    },
+    {
+      "at": "05CCC2",
+      "target": "04BF72",
+      "bank": "04",
+      "width": 3,
+      "use": "05CCC1",
+      "meaning": "Check the live vehicle using its alternate descriptor and restore the original descriptor and flags on return."
+    },
+    {
+      "at": "05CCC6",
+      "target": "02D7C2",
+      "bank": "02",
+      "width": 3,
+      "use": "05CCC5",
+      "meaning": "Integrate even during the stationary wait. The helper subtracts the signed +$1E acceleration from word speed before subtracting speed from fractional Y."
+    },
+    {
+      "at": "05CCD4",
+      "target": "04C07F",
+      "bank": "04",
+      "width": 3,
+      "use": "05CCD3",
+      "meaning": "Apply current minus cached integer X and Y to the player, preserving byte fractions."
+    },
+    {
+      "at": "05CCD8",
+      "target": "04C09E",
+      "bank": "04",
+      "width": 3,
+      "use": "05CCD7",
+      "meaning": "Apply the same integer deltas to the vehicle as well. The calls are consecutive, with no new target check."
+    },
+    {
+      "at": "05CCE3",
+      "target": "02D933",
+      "bank": "02",
+      "width": 3,
+      "use": "05CCE2",
+      "meaning": "The child cleanup clears words +0, +2, +$0E and +$2C, including the occupancy word. It does not clear the owner link."
+    },
+    {
+      "at": "05CD0D",
+      "target": "02D636",
+      "bank": "02",
+      "width": 3,
+      "use": "05CD0C",
+      "meaning": "Run the display eligibility check before movement. This phase does not branch on its result."
+    },
+    {
+      "at": "05CD17",
+      "target": "05CD3E",
+      "bank": "05",
+      "width": 2,
+      "use": "05CD16",
+      "meaning": "Request the stage-dependent section patch."
+    },
+    {
+      "at": "05CD1A",
+      "target": "05CD26",
+      "bank": "05",
+      "width": 2,
+      "use": "05CD19",
+      "meaning": "Compare against saved integer Y before this visit integrates."
+    },
+    {
+      "at": "05CD6C",
+      "target": "02C411",
+      "bank": "02",
+      "width": 3,
+      "use": "05CD6B",
+      "meaning": "The shared patch writer saves P, D and DBR. It uses stage $03 and the doubled command to select a record in data bank $05."
+    },
+    {
+      "at": "02C4C9",
+      "target": "02C4EF",
+      "bank": "02",
+      "width": 2,
+      "use": "02C4C8",
+      "meaning": "Update display work for the changed position."
+    },
+    {
+      "at": "02C4E6",
+      "target": "02C55A",
+      "bank": "02",
+      "width": 2,
+      "use": "02C4E5",
+      "meaning": "Submit any pending display work."
+    }
+  ],
+  "gaps": [
+    "This is a behavior description, with no inferred canonical enemy name. Static stream membership does not certify activation, camera reachability, collisions or exact frame timing in a live run. The ordinary pass order is conditional on the scheduler flags.",
+    "The two package entities are original_object with decimal ID 37 and subid 6. MMXCoreLoader.cs preserves those values and LevelEntityLoader.cs routes them through AddObjectEvent. BaseEngine.cs tries registered content first and has no explicit X3 fallback for $25. A replacement via externally registered content is not ruled out.",
+    "Pool exhaustion can leave the parent in its no-op phase. On initial failure the common setup already selected state 2. On a later failure the parent clears the request regardless of the result. No autonomous retry was found in the ordinary path. External writes, stage transitions or cleanup may change that outcome.",
+    "The spawn helper copies integer positions but does not write the slot fractions. The first integer displacement can depend on prior contents. The 80-pixel test uses the sign bit of a 16-bit subtraction and is not an unrestricted signed comparison. No presentation timing, clip or full-scene comparison was performed."
+  ]
+}

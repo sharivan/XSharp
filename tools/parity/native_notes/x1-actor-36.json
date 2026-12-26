@@ -1,0 +1,982 @@
+{
+  "id": "x1-actor-36",
+  "game": "X1",
+  "title": "Jamminger pursuit, contact latch and escape",
+  "summary": "X1 USA 1.0, SHA-1 449A00631208FBCC8D58209E66D0D488674B7FB1. The enemy $36 word at $80:F95F resolves to the $80:FAD5 bridge and $83:DD67, matching the Jamminger source receipt. All 31 type 3 tuples agree across the ROM and packaged events. Every subtype is zero. Stage counts in hexadecimal stage order are $00 (5), $02 (3), $07 (6), $08 (6) and $09 (11). After its phase call the actor records successful contact at +$35, including the vehicle damage branch. A later phase $04 or $08 reads this latch after moving. Contact can override a just-expired slowdown timer. If the actor survives both combat and camera checks, a horizontal displacement of 160 pixels or more from home can still replace that reaction with escape.",
+  "sources": [
+    "docs/enemies/native/jamminger-controller.md",
+    "docs/enemies/native/jamminger-source.json",
+    "XSharpShared/Engine/Enemies/X1/X1JammingerControl.cs",
+    "XSharp/Engine/Entities/Enemies/Jamminger.cs",
+    "XSharp.Tests/X1JammingerControlTests.cs",
+    "EnemyExtractor/RomImage.cs",
+    "XSharpShared/Engine/Enemies/Native/NativeAim32.cs",
+    "XSharp/Engine/Entities/Sprite.cs",
+    "XSharp.Objects.X1/RideArmor.cs",
+    "tools/parity/extract_x1_jamminger_source.py",
+    "MegaEDXCore/MegaEDX/MMXCore.cs",
+    "docs/parity/native-code/x1/x1-ride-armor.md"
+  ],
+  "blocks": [
+    {
+      "at": "80801B",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Startup data-bank evidence. The ordinary game path inherits DB $86. Absolute data-bank loads in the controller are interpreted under that convention.",
+      "notes": {
+        "80801B": "Select $86 in byte A.",
+        "80801E": "PLB installs the bank. JSL changes the program bank independently."
+      }
+    },
+    {
+      "at": "80D550",
+      "count": 7,
+      "m": 16,
+      "x": 8,
+      "role": "Enemy directory lookup excerpt. The ordinary $80:D500 pass installs D on one of fifteen records from $0E68, stride $40, and sets byte indexes at $80:D506.",
+      "notes": {
+        "80D550": "Return to byte A after the coordinate snapshot.",
+        "80D554": "Clear the previous high visibility bit.",
+        "80D556": "Read slot +$0A.",
+        "80D558": "Double $36 to byte offset $6C.",
+        "80D55A": "Read the word at $80:F8F3 + X in the program bank."
+      }
+    },
+    {
+      "at": "80FAD5",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "The five-byte bridge is code in bank $80.",
+      "notes": {
+        "80FAD5": "Call the actor in bank $83. The table word and this long operand use different widths.",
+        "80FAD9": "Return to the loop. RTS length is independent of the index width left by the final service."
+      }
+    },
+    {
+      "at": "83DD67",
+      "count": 16,
+      "m": 8,
+      "x": 8,
+      "role": "Root update. The previous contact remains available throughout the phase dispatch. The two combat services return byte-sized results.",
+      "notes": {
+        "83DD67": "Load the flags saved at initialization.",
+        "83DD69": "Restore their bits in +$11.",
+        "83DD6B": "Read the phase as a byte offset.",
+        "83DD6D": "Call one of seven program-bank words at $83:DDA5 + X.",
+        "83DD70": "Advance the sequence on every phase, including setup and escape.",
+        "83DD74": "Only now discard the previous contact latch.",
+        "83DD76": "Check contact against the player or the fixed vehicle.",
+        "83DD7A": "A zero result leaves +$35 clear.",
+        "83DD7C": "Record success as one for the next dispatch.",
+        "83DD7E": "Test incoming projectile damage after contact.",
+        "83DD82": "Zero skips the hit response.",
+        "83DD84": "A positive nonzero result clears the saved flag group below.",
+        "83DD86": "Negative result requests an explosion.",
+        "83DD8A": "Select drop row 1.",
+        "83DD8C": "Pass that selector to the drop helper.",
+        "83DD90": "Release the slot and any linked reservation. Camera rejection also arrives here without the two death requests."
+      }
+    },
+    {
+      "at": "83DD94",
+      "count": 6,
+      "m": 8,
+      "x": 8,
+      "role": "Surviving actor tail. Retention precedes the home-distance test, which precedes presentation.",
+      "notes": {
+        "83DD96": "Remove mask $0E from +$11 for a surviving hit.",
+        "83DD98": "Test camera margins with $82:806E. In the standard viewport the accepted relative intervals are [-64,320) and [-64,288).",
+        "83DD9C": "A miss releases immediately.",
+        "83DD9E": "The retained actor may switch to escape even after selecting another phase above.",
+        "83DDA1": "Tail-call $82:80B4 for presentation. Its visibility test is separate from retirement."
+      }
+    },
+    {
+      "at": "83DDB3",
+      "count": 20,
+      "m": 8,
+      "x": 8,
+      "role": "Phase $00. The shared initializer at $82:827D sets phase $02, sets the initial receiver field and returns with byte A.",
+      "notes": {
+        "83DDB3": "Initialize the enemy record before local writes.",
+        "83DDB9": "Isolate bits 1 through 3 from the initialized flags.",
+        "83DDBB": "Retain those bits for the next root update.",
+        "83DDBF": "Set health 2.",
+        "83DDC3": "Set contact damage 1.",
+        "83DDC7": "Select presentation offset 4.",
+        "83DDC9": "Clear the phase timer.",
+        "83DDCD": "Select sequence zero. The root advances it on this visit.",
+        "83DDD3": "Load the data-bank-relative collision pointer.",
+        "83DDD6": "Store $D0C2 at +$20.",
+        "83DDD8": "Read only the integer part of X.",
+        "83DDDA": "Save it at +$37 as the horizontal home coordinate.",
+        "83DDDC": "Restore byte A."
+      }
+    },
+    {
+      "at": "83DDDF",
+      "count": 53,
+      "m": 8,
+      "x": 8,
+      "role": "Phase $02. Aim once before movement. If both post-move integer differences are below 64, sample again and prepare slowdown. The index registers stay at eight bits during the component calculations.",
+      "notes": {
+        "83DDDF": "$84:A07C returns a sector byte in A and restores the saved status.",
+        "83DDE5": "Two shifts convert the sector to a four-byte vector offset.",
+        "83DDE6": "Load both fast components.",
+        "83DDE9": "Integrate once before testing proximity.",
+        "83DDF3": "Subtract actor integer X from player X.",
+        "83DDF5": "No borrow skips word negation.",
+        "83DDFE": "An unsigned magnitude of 64 or more rejects proximity.",
+        "83DE04": "Repeat with integer Y.",
+        "83DE06": "No borrow skips negation.",
+        "83DE0F": "Both axes must be strictly below 64.",
+        "83DE13": "Take a new aim sample from the updated coordinates.",
+        "83DE17": "Save the sector at absolute scratch $0000.",
+        "83DE1C": "Multiply the new sector by four for the data reads.",
+        "83DE1F": "Load signed horizontal component from DB:$EE37 + X.",
+        "83DE26": "After four logical shifts, inspect bit 7 of the low byte.",
+        "83DE29": "Clear sign bit keeps the low byte. Otherwise negate the shifted word before truncation.",
+        "83DE30": "Byte Y writes only the horizontal magnitude to +$1F.",
+        "83DE32": "Load the upward component at record offset two.",
+        "83DE3C": "Apply the same conditional negation.",
+        "83DE43": "Store the upward magnitude at +$1E without overwriting +$1F.",
+        "83DE45": "Rebuild fast velocities from the second sector. The helper returns A8 even though this call starts with A16."
+      }
+    },
+    {
+      "at": "83DE48",
+      "count": 11,
+      "m": 8,
+      "x": 8,
+      "role": "Near transition after the helper narrows A. The rejected path joins at $83:DE59 with word A and simply restores byte widths.",
+      "notes": {
+        "83DE48": "Reload only the saved sector byte.",
+        "83DE4D": "Use (sector >> 2) AND 6 for offsets 0, 2, 4 or 6.",
+        "83DE4F": "Cache the motion dispatch offset without touching the adjacent home word.",
+        "83DE53": "Enter phase $04.",
+        "83DE57": "Seed exactly 32 movement updates.",
+        "83DE59": "Normalize both widths before returning."
+      }
+    },
+    {
+      "at": "83DE5C",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Phase $04 dispatches through the cached byte offset. The helpers preserve status and update velocity before integrating position.",
+      "notes": {
+        "83DE5C": "Read the quadrant offset unchanged.",
+        "83DE5E": "Select a two-byte word at $83:DE61 + X. There is no local range check."
+      }
+    },
+    {
+      "at": "83DE69",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Sector indices 0 through 7.",
+      "notes": {
+        "83DE69": "Subtract both horizontal and upward magnitudes via $82:8174.",
+        "83DE6D": "Join the common post-move countdown."
+      }
+    },
+    {
+      "at": "83DE6F",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Sector indices 8 through 15.",
+      "notes": {
+        "83DE6F": "Subtract horizontal, add upward via $82:81B2.",
+        "83DE73": "Join the countdown."
+      }
+    },
+    {
+      "at": "83DE75",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Sector indices 16 through 23.",
+      "notes": {
+        "83DE75": "Add both magnitudes via $82:81CF.",
+        "83DE79": "Join the countdown."
+      }
+    },
+    {
+      "at": "83DE7B",
+      "count": 20,
+      "m": 8,
+      "x": 8,
+      "role": "Sector indices 24 through 31 use the fourth movement service. All quadrants converge at $83:DE7F.",
+      "notes": {
+        "83DE7B": "Add horizontal, subtract upward via $82:8195.",
+        "83DE7F": "Decrement the counter after displacement.",
+        "83DE81": "Nonzero skips the stationary transition but still reads contact.",
+        "83DE85": "On expiry tentatively enter phase $06.",
+        "83DE89": "Set its wait to 30 updates.",
+        "83DE8B": "Read the previous contact even on the expiry update.",
+        "83DE8D": "No contact retains the chosen phase.",
+        "83DE91": "Request sequence 1.",
+        "83DE97": "Write the high byte of upward velocity.",
+        "83DE99": "Zero the low byte to form $0400.",
+        "83DE9D": "Replace any current timer with 12.",
+        "83DEA1": "Enter reaction phase $0A even if $06 was just selected.",
+        "83DEA3": "Clear the reaction subphase explicitly."
+      }
+    },
+    {
+      "at": "83DEA6",
+      "count": 23,
+      "m": 8,
+      "x": 8,
+      "role": "Phase $06 holds position. On the thirtieth countdown update it selects slow pursuit without moving.",
+      "notes": {
+        "83DEA6": "Count down once per invocation.",
+        "83DEA8": "Return immediately while the timer remains nonzero.",
+        "83DEAC": "Enter $08 on expiry.",
+        "83DEAE": "Sample a single sector for the next phase.",
+        "83DEB4": "Multiply by four.",
+        "83DEB7": "Read signed horizontal speed.",
+        "83DEBE": "If the original sign was clear, skip the sign extension after LSR.",
+        "83DEC3": "Store arithmetic half-speed. Odd negative words round toward minus infinity.",
+        "83DEC5": "Load upward speed.",
+        "83DECC": "Apply the same sign reconstruction.",
+        "83DED1": "Store the resulting upward velocity.",
+        "83DED5": "Return without integrating or examining the contact latch."
+      }
+    },
+    {
+      "at": "83DED6",
+      "count": 13,
+      "m": 8,
+      "x": 8,
+      "role": "Phase $08 moves using the stored vector. It does not sample aim again.",
+      "notes": {
+        "83DED6": "Apply both stored components.",
+        "83DEDA": "Read the previous contact.",
+        "83DEDC": "A clear latch leaves this phase unchanged.",
+        "83DEE0": "Select sequence 1.",
+        "83DEE8": "Finish writing upward speed $0400 while retaining horizontal speed.",
+        "83DEEC": "Seed 12 updates.",
+        "83DEF0": "Enter $0A. This arm leaves +$02 untouched, unlike $83:DEA3."
+      }
+    },
+    {
+      "at": "83DEF3",
+      "count": 9,
+      "m": 8,
+      "x": 8,
+      "role": "Phase $0A begins with vertical movement for 12 visits.",
+      "notes": {
+        "83DEF5": "Any nonzero subphase selects the stationary countdown.",
+        "83DEF7": "Move vertically by subtracting the upward velocity. Horizontal speed remains stored.",
+        "83DEFB": "Count after moving.",
+        "83DEFD": "Return unless this was the final moving visit.",
+        "83DEFF": "Increment the subphase to one.",
+        "83DF03": "Start a 60-update pause after the twelfth rise."
+      }
+    },
+    {
+      "at": "83DF06",
+      "count": 8,
+      "m": 8,
+      "x": 8,
+      "role": "Second part of phase $0A.",
+      "notes": {
+        "83DF06": "Decrement the pause without moving.",
+        "83DF08": "Continue waiting for zero.",
+        "83DF0C": "Re-select sequence zero.",
+        "83DF12": "Return to phase $02. The next dispatch will aim.",
+        "83DF14": "Clear the subphase for later encounters."
+      }
+    },
+    {
+      "at": "83DF17",
+      "count": 12,
+      "m": 8,
+      "x": 8,
+      "role": "Phase $0C escape is vertical only and has an extra sequence advancement inside the phase.",
+      "notes": {
+        "83DF19": "Nonzero subphase skips setup.",
+        "83DF1D": "Select sequence zero once.",
+        "83DF26": "Set upward velocity $0300 with a word store.",
+        "83DF2A": "Record completed entry.",
+        "83DF2C": "First advancement of this update. $83:DD70 performs another after returning.",
+        "83DF30": "Apply vertical motion while preserving horizontal position and velocity."
+      }
+    },
+    {
+      "at": "83DF35",
+      "count": 19,
+      "m": 8,
+      "x": 8,
+      "role": "Shared fast-vector helper for both aim samples. The first call enters with byte A and the second with word A. REP makes all following component reads 16-bit.",
+      "notes": {
+        "83DF37": "Read X from $86:EE37 + 4 * sector under DB $86.",
+        "83DF3B": "After LSR bit 14 contains the original sign.",
+        "83DF3E": "Skip sign reconstruction for a nonnegative component.",
+        "83DF43": "Discard the shift carry before adding.",
+        "83DF44": "Add the original value to its arithmetic half.",
+        "83DF47": "Write signed horizontal speed in 1/256 pixel units.",
+        "83DF49": "Read the upward component at offset two.",
+        "83DF50": "Skip sign extension if positive or zero.",
+        "83DF55": "Clear carry again.",
+        "83DF56": "Add the original upward component.",
+        "83DF59": "Store upward speed.",
+        "83DF5B": "Force byte A for both callers."
+      }
+    },
+    {
+      "at": "83DF5E",
+      "count": 17,
+      "m": 8,
+      "x": 8,
+      "role": "Home-distance test. Its unsigned subtraction and conditional word negation compare the two integer X words without using Y.",
+      "notes": {
+        "83DF62": "An existing $0C phase bypasses the check, preserving its entry latch.",
+        "83DF69": "Subtract the saved home X from current integer X.",
+        "83DF6B": "No borrow keeps the result. Borrow requires word negation.",
+        "83DF71": "Compare unsigned magnitude with 160.",
+        "83DF76": "Values through 159 leave the phase untouched.",
+        "83DF7A": "Select escape even if contact previously selected $0A.",
+        "83DF7C": "Clear +$02. Escape initialization runs on the next dispatch."
+      }
+    },
+    {
+      "at": "849B03",
+      "count": 15,
+      "m": 8,
+      "x": 8,
+      "role": "Contact service excerpt for $83:DD76. REP widens indexes before checking actor and player gates.",
+      "notes": {
+        "849B07": "A zero health byte bypasses contact.",
+        "849B0B": "A clear +$0E also returns zero. The current presentation call is still pending.",
+        "849B10": "Nonzero $1F0C blocks this test.",
+        "849B15": "Nonzero $0C32 branches to the vehicle gate.",
+        "849B1A": "Nonzero $0C30 also selects the vehicle gate.",
+        "849B1C": "Otherwise use the player record.",
+        "849B1F": "Test overlap against the selected record.",
+        "849B23": "A player miss returns zero directly.",
+        "849B25": "A player hit continues at the player-specific response."
+      }
+    },
+    {
+      "at": "849B28",
+      "count": 8,
+      "m": 8,
+      "x": 16,
+      "role": "The alternate target is the fixed ride-armor slot. It is reached through a player gate, independently of the result of a player overlap.",
+      "notes": {
+        "849B2B": "Inactive $0E18 returns zero.",
+        "849B30": "Nonzero vehicle +$30 also blocks the test.",
+        "849B32": "Select the vehicle address in word X.",
+        "849B35": "Test the vehicle box against this attacker.",
+        "849B39": "A miss returns zero.",
+        "849B3B": "A hit tail-jumps to the vehicle response."
+      }
+    },
+    {
+      "at": "849B3E",
+      "count": 3,
+      "m": 8,
+      "x": 16,
+      "role": "Common no-contact return.",
+      "notes": {
+        "849B3E": "Restore byte indexes on a rejected test.",
+        "849B40": "A = 0 leaves the Jamminger latch clear."
+      }
+    },
+    {
+      "at": "849D7E",
+      "count": 5,
+      "m": 8,
+      "x": 16,
+      "role": "Vehicle response entry. Jamminger sets the positive damage value one at $83:DDC3.",
+      "notes": {
+        "849D7E": "Read the attacking actor contact byte.",
+        "849D80": "Bit 7 takes an alternate return outside this excerpt. Value one continues.",
+        "849D82": "Increment the vehicle hit gate.",
+        "849D87": "Seed vehicle +$26 with $79 before the knockback calculations."
+      }
+    },
+    {
+      "at": "849DAB",
+      "count": 12,
+      "m": 8,
+      "x": 16,
+      "role": "Vehicle response after the direction and recoil writes. This tail explains why the original latch can be set without hurting the player record.",
+      "notes": {
+        "849DAB": "Load the vehicle health byte.",
+        "849DAE": "Keep the low seven bits.",
+        "849DB1": "Subtract the enemy contact byte with carry set.",
+        "849DB3": "Write the difference.",
+        "849DB6": "A nonnegative result bypasses clamping.",
+        "849DB8": "Clamp the negative result to zero.",
+        "849DBD": "Set the health high bit.",
+        "849DC0": "Restore byte indexes.",
+        "849DC2": "A = 1 returns with Z clear, so $83:DD7C records the contact.",
+        "849DC4": "Return directly after the original long call to $84:9B03."
+      }
+    },
+    {
+      "at": "84A0ED",
+      "count": 15,
+      "m": 16,
+      "x": 8,
+      "role": "Tail of the aim service at $84:A07C. Before this loop, word deltas determine three index bits and the two magnitudes are ordered. X and Y remain byte-sized.",
+      "notes": {
+        "84A0ED": "Permit at most four increments of the octant index.",
+        "84A0F1": "Compare the running major value with eight times the minor, using 16-bit words.",
+        "84A0F3": "Equality exits before the next increment.",
+        "84A0F8": "Add twice the original major to the running word.",
+        "84A0FC": "Advance the subindex by one.",
+        "84A0FE": "Stop after four increments even if still below threshold.",
+        "84A100": "Restore the actor direct page.",
+        "84A103": "Read the sector at DB:$BB5A + X. The sign and axis bits give an eight-byte stride. Only offsets 0 through 4 within each octant are addressed.",
+        "84A106": "Restore the original caller flags before RTL."
+      }
+    },
+    {
+      "at": "84A107",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Return width shown for the three calls in this controller.",
+      "notes": {
+        "84A107": "Return the low accumulator byte to the actor."
+      }
+    }
+  ],
+  "fields": [
+    {
+      "base": "Enemy slot at D, stride $40",
+      "offset": "+$01",
+      "size": 1,
+      "meaning": "Even byte offset into the seven phase words from $00 to $0C. The phase can be replaced twice in one update.",
+      "refs": [
+        "83DD6B",
+        "83DD6D",
+        "83DE53",
+        "83DE85",
+        "83DEA1",
+        "83DEAC",
+        "83DEF0",
+        "83DF12",
+        "83DF7A"
+      ]
+    },
+    {
+      "base": "Enemy slot at D, stride $40",
+      "offset": "+$02",
+      "size": 1,
+      "meaning": "Reaction and escape entry latch. The moving part of $0A increments it to one, then the pause clears it. Escape clears it on selection and increments it on entry.",
+      "refs": [
+        "83DEA3",
+        "83DEF3",
+        "83DEFF",
+        "83DF14",
+        "83DF17",
+        "83DF2A",
+        "83DF7C"
+      ]
+    },
+    {
+      "base": "Enemy slot at D, stride $40",
+      "offset": "+$04",
+      "size": 3,
+      "meaning": "X position in 16.8 pixels. The integer word starts at +$05. Near and home comparisons omit the fractional byte.",
+      "refs": [
+        "83DDD8",
+        "83DDF3",
+        "83DF66",
+        "83DDE9"
+      ]
+    },
+    {
+      "base": "Enemy slot at D, stride $40",
+      "offset": "+$07",
+      "size": 3,
+      "meaning": "Y position in 16.8 pixels. +$08 is the integer word. Positive upward velocity decreases Y.",
+      "refs": [
+        "83DE04",
+        "83DEF7",
+        "83DF30"
+      ]
+    },
+    {
+      "base": "Enemy slot at D, stride $40",
+      "offset": "+$0A",
+      "size": 1,
+      "meaning": "Enemy ID $36 selects directory byte offset $6C. The controller has no local read of subtype +$0B.",
+      "refs": [
+        "80D556",
+        "80D558",
+        "80D55A"
+      ]
+    },
+    {
+      "base": "Enemy slot at D, stride $40",
+      "offset": "+$0E",
+      "size": 1,
+      "meaning": "The shared contact gate checks the slot byte before the root reaches its final presentation service.",
+      "refs": [
+        "80D554",
+        "849B09",
+        "849B0B",
+        "83DDA1"
+      ]
+    },
+    {
+      "base": "Enemy slot at D, stride $40",
+      "offset": "+$11",
+      "size": 1,
+      "meaning": "Actor flags. The root merges saved mask bits on entry. A surviving incoming hit clears mask $0E.",
+      "refs": [
+        "83DD69",
+        "83DDB7",
+        "83DD96"
+      ]
+    },
+    {
+      "base": "Enemy slot at D, stride $40",
+      "offset": "+$1A",
+      "size": 2,
+      "meaning": "Signed horizontal speed in units of 1/256 pixel per update. The vertical-only reaction and escape calls leave this stored component unused.",
+      "refs": [
+        "83DF47",
+        "83DEC3",
+        "83DEF7",
+        "83DF30"
+      ]
+    },
+    {
+      "base": "Enemy slot at D, stride $40",
+      "offset": "+$1C",
+      "size": 2,
+      "meaning": "Signed upward speed in units of 1/256 pixel per update. Fast aim, slow aim, contact and escape each overwrite it.",
+      "refs": [
+        "83DF59",
+        "83DED1",
+        "83DE97",
+        "83DE99",
+        "83DEE6",
+        "83DEE8",
+        "83DF26"
+      ]
+    },
+    {
+      "base": "Enemy slot at D, stride $40",
+      "offset": "+$1E",
+      "size": 1,
+      "meaning": "Unsigned upward adjustment per slowdown update. It is the magnitude of the signed component shifted right four places for the actual vector range.",
+      "refs": [
+        "83DE32",
+        "83DE39",
+        "83DE43",
+        "83DE69",
+        "83DE6F",
+        "83DE75",
+        "83DE7B"
+      ]
+    },
+    {
+      "base": "Enemy slot at D, stride $40",
+      "offset": "+$1F",
+      "size": 1,
+      "meaning": "Unsigned horizontal adjustment. The byte store through Y prevents any overwrite of the descriptor pointer at +$20.",
+      "refs": [
+        "83DE1F",
+        "83DE26",
+        "83DE30",
+        "83DE69",
+        "83DE6F",
+        "83DE75",
+        "83DE7B"
+      ]
+    },
+    {
+      "base": "Enemy slot at D, stride $40",
+      "offset": "+$20",
+      "size": 2,
+      "meaning": "Collision record offset $D0C2 under DB $86. The first four bytes give signed center offsets (1, 4) and half-extents (11, 9).",
+      "refs": [
+        "83DDD3",
+        "83DDD6",
+        "849B1F",
+        "849B35"
+      ]
+    },
+    {
+      "base": "Enemy slot at D, stride $40",
+      "offset": "+$26",
+      "size": 1,
+      "meaning": "Contact damage one. This positive value reaches the vehicle health subtraction when the fixed slot accepts a hit.",
+      "refs": [
+        "83DDC3",
+        "849D7E",
+        "849DB1"
+      ]
+    },
+    {
+      "base": "Enemy slot at D, stride $40",
+      "offset": "+$27",
+      "size": 1,
+      "meaning": "Initial health two. Zero bypasses the shared contact attempt.",
+      "refs": [
+        "83DDBF",
+        "849B05",
+        "849B07"
+      ]
+    },
+    {
+      "base": "Enemy slot at D, stride $40",
+      "offset": "+$33",
+      "size": 1,
+      "meaning": "Saved subset of +$11 selected by mask $0E. The controller restores these bits before dispatch.",
+      "refs": [
+        "83DD67",
+        "83DDB9",
+        "83DDBB"
+      ]
+    },
+    {
+      "base": "Enemy slot at D, stride $40",
+      "offset": "+$34",
+      "size": 1,
+      "meaning": "Countdown measured in controller calls. Slowdown uses 32, stationary aim delay 30, contact rise 12 and post-rise pause 60.",
+      "refs": [
+        "83DE57",
+        "83DE7F",
+        "83DE89",
+        "83DE9D",
+        "83DEA6",
+        "83DEEC",
+        "83DEFB",
+        "83DF03",
+        "83DF06"
+      ]
+    },
+    {
+      "base": "Enemy slot at D, stride $40",
+      "offset": "+$35",
+      "size": 1,
+      "meaning": "Previous contact passed to the state dispatch. The root clears it after the phase and sets it to one if the shared contact return is nonzero.",
+      "refs": [
+        "83DE8B",
+        "83DEDA",
+        "83DD74",
+        "83DD76",
+        "83DD7A",
+        "83DD7C",
+        "849DC2"
+      ]
+    },
+    {
+      "base": "Enemy slot at D, stride $40",
+      "offset": "+$36",
+      "size": 1,
+      "meaning": "Quadrant table byte offset (sector >> 2) AND 6. All four legal values address words in the current program bank.",
+      "refs": [
+        "83DE4D",
+        "83DE4F",
+        "83DE5C",
+        "83DE5E"
+      ]
+    },
+    {
+      "base": "Enemy slot at D, stride $40",
+      "offset": "+$37",
+      "size": 2,
+      "meaning": "Home X stored once as an unsigned integer. No corresponding home Y distance is tested in this controller.",
+      "refs": [
+        "83DDDA",
+        "83DF69",
+        "83DF71"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$0BAD",
+      "size": 2,
+      "meaning": "Player integer X used by the first proximity comparison.",
+      "refs": [
+        "83DDEF",
+        "83DDF3"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$0BB0",
+      "size": 2,
+      "meaning": "Player integer Y tested only after the X interval passes.",
+      "refs": [
+        "83DE00",
+        "83DE04"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$0E3F",
+      "size": 1,
+      "meaning": "Fixed ride-armor health at vehicle +$27. Low seven bits supply health and the response sets bit 7.",
+      "refs": [
+        "849DAB",
+        "849DB3",
+        "849DBD"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$0E48",
+      "size": 1,
+      "meaning": "Fixed vehicle +$30 blocks further vehicle tests while nonzero. The accepted hit increments it.",
+      "refs": [
+        "849B2D",
+        "849B30",
+        "849D82"
+      ]
+    },
+    {
+      "base": "ROM data bank $86",
+      "offset": "$BB5A",
+      "size": 64,
+      "meaning": "Eight octants of stride 8. Only the first five bytes in each are selected by the bounded ratio loop. Observed sectors lie in 0..31.",
+      "refs": [
+        "84A0ED",
+        "84A0FC",
+        "84A103"
+      ]
+    },
+    {
+      "base": "ROM data bank $86",
+      "offset": "$EE37",
+      "size": 128,
+      "meaning": "32 signed 8.8 vector pairs, stride four, X then upward. Sector zero gives (0, 512) and sector eight gives (512, 0). The last upward word begins at $EEB5.",
+      "refs": [
+        "83DE1F",
+        "83DE32",
+        "83DEB7",
+        "83DEC5",
+        "83DF37",
+        "83DF49"
+      ]
+    }
+  ],
+  "pointers": [
+    {
+      "at": "80F95F",
+      "width": 2,
+      "bank": "80",
+      "target": "80FAD5",
+      "use": "80D55A",
+      "meaning": "Directory in bank $80 at $F8F3 + 2 * $36. The word points at the five-byte bridge."
+    },
+    {
+      "at": "83DDA5",
+      "width": 2,
+      "bank": "83",
+      "target": "83DDB3",
+      "use": "83DD6D",
+      "meaning": "Program-bank word at offset $00 for initialization."
+    },
+    {
+      "at": "83DDA7",
+      "width": 2,
+      "bank": "83",
+      "target": "83DDDF",
+      "use": "83DD6D",
+      "meaning": "Program-bank word at offset $02 for pursuit."
+    },
+    {
+      "at": "83DDA9",
+      "width": 2,
+      "bank": "83",
+      "target": "83DE5C",
+      "use": "83DD6D",
+      "meaning": "Program-bank word at offset $04 for slowdown."
+    },
+    {
+      "at": "83DDAB",
+      "width": 2,
+      "bank": "83",
+      "target": "83DEA6",
+      "use": "83DD6D",
+      "meaning": "Program-bank word at offset $06 for wait."
+    },
+    {
+      "at": "83DDAD",
+      "width": 2,
+      "bank": "83",
+      "target": "83DED6",
+      "use": "83DD6D",
+      "meaning": "Program-bank word at offset $08 for slow flight."
+    },
+    {
+      "at": "83DDAF",
+      "width": 2,
+      "bank": "83",
+      "target": "83DEF3",
+      "use": "83DD6D",
+      "meaning": "Program-bank word at offset $0A for contact."
+    },
+    {
+      "at": "83DDB1",
+      "width": 2,
+      "bank": "83",
+      "target": "83DF17",
+      "use": "83DD6D",
+      "meaning": "Program-bank word at offset $0C for escape."
+    },
+    {
+      "at": "83DE61",
+      "width": 2,
+      "bank": "83",
+      "target": "83DE69",
+      "use": "83DE5E",
+      "meaning": "Program-bank word at offset $00 for subtract both."
+    },
+    {
+      "at": "83DE63",
+      "width": 2,
+      "bank": "83",
+      "target": "83DE6F",
+      "use": "83DE5E",
+      "meaning": "Program-bank word at offset $02 for add upward."
+    },
+    {
+      "at": "83DE65",
+      "width": 2,
+      "bank": "83",
+      "target": "83DE75",
+      "use": "83DE5E",
+      "meaning": "Program-bank word at offset $04 for add both."
+    },
+    {
+      "at": "83DE67",
+      "width": 2,
+      "bank": "83",
+      "target": "83DE7B",
+      "use": "83DE5E",
+      "meaning": "Program-bank word at offset $06 for add horizontal."
+    },
+    {
+      "at": "83DDD4",
+      "width": 2,
+      "bank": "86",
+      "target": "86D0C2",
+      "use": "83DDD3",
+      "meaning": "Immediate word stored to +$20. The descriptor is resolved in the ordinary data bank, with the shared overlap routine reading the actor pointer."
+    },
+    {
+      "at": "80FAD6",
+      "width": 3,
+      "target": "83DD67",
+      "use": "80FAD5",
+      "meaning": "Required long operand in the $36 JSL and RTS bridge."
+    },
+    {
+      "at": "83DD77",
+      "width": 3,
+      "target": "849B03",
+      "use": "83DD76",
+      "meaning": "The contact service runs after the phase reads the previous result."
+    },
+    {
+      "at": "83DD9F",
+      "width": 2,
+      "target": "83DF5E",
+      "use": "83DD9E",
+      "meaning": "Home-distance check after survival and retention.",
+      "bank": "83"
+    },
+    {
+      "at": "83DDE7",
+      "width": 2,
+      "target": "83DF35",
+      "use": "83DDE6",
+      "meaning": "Fast vector from the first sample.",
+      "bank": "83"
+    },
+    {
+      "at": "83DE46",
+      "width": 2,
+      "target": "83DF35",
+      "use": "83DE45",
+      "meaning": "Fast vector from the post-move sample. The helper forces byte A on return.",
+      "bank": "83"
+    },
+    {
+      "at": "83DDE0",
+      "width": 3,
+      "target": "84A07C",
+      "use": "83DDDF",
+      "meaning": "Compute pursuit sector from current integer actor and player positions."
+    },
+    {
+      "at": "83DE14",
+      "width": 3,
+      "target": "84A07C",
+      "use": "83DE13",
+      "meaning": "Recompute the sector after motion for the slowdown."
+    },
+    {
+      "at": "83DEAF",
+      "width": 3,
+      "target": "84A07C",
+      "use": "83DEAE",
+      "meaning": "Recompute once at stationary timer expiry."
+    },
+    {
+      "at": "83DE6A",
+      "width": 3,
+      "target": "828174",
+      "use": "83DE69",
+      "meaning": "Adjust both components downward before moving."
+    },
+    {
+      "at": "83DE70",
+      "width": 3,
+      "target": "8281B2",
+      "use": "83DE6F",
+      "meaning": "Decrease horizontal and increase upward speed."
+    },
+    {
+      "at": "83DE76",
+      "width": 3,
+      "target": "8281CF",
+      "use": "83DE75",
+      "meaning": "Increase both signed components."
+    },
+    {
+      "at": "83DE7C",
+      "width": 3,
+      "target": "828195",
+      "use": "83DE7B",
+      "meaning": "Increase horizontal and decrease upward speed."
+    },
+    {
+      "at": "849B3C",
+      "width": 2,
+      "target": "849D7E",
+      "use": "849B3B",
+      "meaning": "Program-bank jump from a successful vehicle overlap into its damage handler.",
+      "bank": "84"
+    },
+    {
+      "at": "83DD8D",
+      "width": 3,
+      "target": "84A37F",
+      "use": "83DD8C",
+      "meaning": "Call the drop service with row 1 after lethal damage."
+    }
+  ],
+  "gaps": [
+    "An accepted vehicle hit at $84:9DC2 returns one, feeding the same +$35 latch as player contact. In XSharp, RideArmor calls enemy.Hurt(this, damage), Sprite.ApplyHurt forwards that victim to OnHurt and Jamminger.OnHurt sets pendingContact only for Player. A vehicle-only hit therefore does not set that flag through this callback. Whether this changes a specific scene requires a mounted collision trace.",
+    "The ROM performs contact and incoming damage before testing camera retirement. Jamminger.OnOriginalThink calls UpdateViewport before its optional CheckOriginalWeapons path. The engine-wide collision schedule and ordering at the edge of the viewport were not measured here.",
+    "On a restored phase $08 record with +$02 already nonzero, $83:DEF0 preserves that byte while X1JammingerControl.BeginLaughing resets Subphase. This is a conditional state difference. A regular sequence begins with a clear latch, and no natural visit with that stale value was demonstrated.",
+    "The signed shift matters in both speed and slowdown. At sector 4, a component of +361 gives fast speed +541 and adjustment -22. At sector 20, -361 gives -542 and +23. With all 32 steps uninterrupted, the changes in position along each signed component are +5696 and -5200 subpixels respectively. These are computed motion examples, not frame observations.",
+    "The 13 ROM streams and packaged tuples establish static placements. They do not establish slot availability or a player route through them. The body has no direct child spawner. Its death path delegates explosion, drop and slot-release behavior to shared services."
+  ]
+}

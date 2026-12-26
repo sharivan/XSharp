@@ -1,0 +1,745 @@
+{
+  "id": "x1-pool-f3cf-1c",
+  "game": "X1",
+  "title": "Anglerge linked small actor and release motion",
+  "summary": "X1 USA 1.0, SHA-1 449A00631208FBCC8D58209E66D0D488674B7FB1. There is no direct family 1 placement for $1C. Regular $21, catalogued as Anglerge, creates it at $82:B67D. Both stage 01 placements enter the same constructor. The decimal tuples (stage, index, type, ID, parameter, X, Y) are (1,19,3,33,128,3022,633) and (1,33,3,33,130,4382,633). Both have flags 4 and match zero. The parent stores the child address and drives its introduction. The child reads the parent response byte and low seven HP bits. Zero HP switches to independent ballistic motion with a parity-based visibility check and no subsequent animation tick in that branch.",
+  "sources": [
+    "docs/bosses/X1.md",
+    "EnemyExtractor/Data/catalog.json",
+    "XSharp.LevelSandbox/Assets/Levels/X1/01.xlevel",
+    "EnemyExtractor/RomImage.cs",
+    "docs/enemies/native/snowball-controller.md"
+  ],
+  "blocks": [
+    {
+      "at": "80D36B",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "Dispatch with byte A and X using the local record ID.",
+      "notes": {
+        "80D36B": "Read the selector from actor direct page.",
+        "80D36D": "Double the byte for the word directory.",
+        "80D36F": "ID $1C selects the program-bank word at $80:F407."
+      }
+    },
+    {
+      "at": "80D392",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "Dispatch with byte A and X using the local record ID.",
+      "notes": {
+        "80D392": "Read the selector from actor direct page.",
+        "80D394": "Double the byte for the word directory.",
+        "80D396": "ID $1C selects the program-bank word at $80:F407."
+      }
+    },
+    {
+      "at": "80F4DB",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Bridge from the bank $80 scan.",
+      "notes": {
+        "80F4DB": "Call the assigned long controller address with D at the actor.",
+        "80F4DF": "Return to the scanner. RTS does not depend on widths left by the controller."
+      }
+    },
+    {
+      "at": "80D35B",
+      "count": 8,
+      "m": 8,
+      "x": 8,
+      "role": "Ordinary small-pool scan. The first record is at $1928 and D becomes its base.",
+      "notes": {
+        "80D360": "Use each record as the active direct page.",
+        "80D361": "Both A and indexes are byte sized for the ID lookup.",
+        "80D365": "Skip empty records.",
+        "80D369": "Clear bit 7 of the visibility marker before ordinary dispatch."
+      }
+    },
+    {
+      "at": "80D380",
+      "count": 9,
+      "m": 8,
+      "x": 8,
+      "role": "The alternate scan requires negative occupancy for normal processing.",
+      "notes": {
+        "80D385": "Install the slot as direct page.",
+        "80D386": "Restore both byte widths before examining the flag.",
+        "80D38A": "Skip unoccupied slots.",
+        "80D38C": "A newly created positive record skips controller dispatch in this pass.",
+        "80D390": "Negative records clear the high visibility bit before dispatch."
+      }
+    },
+    {
+      "at": "80D39B",
+      "count": 10,
+      "m": 8,
+      "x": 8,
+      "role": "Visibility-only branch and record stride.",
+      "notes": {
+        "80D39D": "Skip even the visibility call when the flag is nonnegative.",
+        "80D39F": "Only the display service runs here.",
+        "80D3A6": "Add 32 bytes to the current direct page.",
+        "80D3A9": "Stop before $1D08. The small pool contains 31 records.",
+        "80D3AC": "Repeat the filtered pass for another slot."
+      }
+    },
+    {
+      "at": "80D556",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "The parent belongs to the separate regular directory. Byte widths follow the regular scan setup.",
+      "notes": {
+        "80D556": "Read parent record +$0A.",
+        "80D558": "Two bytes per regular selector.",
+        "80D55A": "ID $21 selects $80:F935."
+      }
+    },
+    {
+      "at": "80FA6C",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Regular $21 bridge.",
+      "notes": {
+        "80FA6C": "Call the Anglerge controller.",
+        "80FA70": "Return to the regular scan. RTS is independent of the return widths."
+      }
+    },
+    {
+      "at": "82AE11",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Primary parent state selection.",
+      "notes": {
+        "82AE13": "Three bank $82 words use even byte offsets into the parent table."
+      }
+    },
+    {
+      "at": "82AE1C",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Introduction substate dispatch.",
+      "notes": {
+        "82AE1E": "Four bank $82 pointers use the parent secondary byte."
+      }
+    },
+    {
+      "at": "82AE29",
+      "count": 37,
+      "m": 8,
+      "x": 8,
+      "role": "The common constructor runs before checking parameter bit 7.",
+      "notes": {
+        "82AE29": "Save DBR across the setup transfer.",
+        "82AE2F": "Store a descriptor pointer in the parent.",
+        "82AE3A": "Move fourteen descriptor bytes from $86:CB74 to $00:0AA1.",
+        "82AE40": "Initialize a parent word to 300.",
+        "82AE44": "Restore DBR after narrowing both register groups.",
+        "82AE45": "Run the parameter-dependent preparation helper before spawning children.",
+        "82AE48": "Create the small $1C actor and save its address at +$1A.",
+        "82AE4B": "Create another linked actor through a different pool and store it at +$1C.",
+        "82AE4E": "Request small $1E and store its address at +$0F.",
+        "82AE53": "Initialize the parent visibility byte.",
+        "82AE55": "Clear attributes.",
+        "82AE59": "Set parent contact value four.",
+        "82AE5D": "Initialize HP to 64. Child +$0C points to this record.",
+        "82AE5F": "Retain another copy of the initial value.",
+        "82AE63": "Set parent weapon row seven.",
+        "82AE65": "Clear parent scratch.",
+        "82AE67": "Clear local state.",
+        "82AE69": "Clear the response byte observed by the $1C child.",
+        "82AE6B": "Clear the local byte preceding the saved child address.",
+        "82AE6F": "Write the parent resource marker.",
+        "82AE73": "Both known parameters $80 and $82 take the raised-offset initialization path.",
+        "82AE77": "A clear sign would instead enter parent primary two directly."
+      }
+    },
+    {
+      "at": "82B67D",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Allocate one small-pool record.",
+      "notes": {
+        "82B67D": "$82:82D3 scans 31 headers at $20-byte steps. Success sets Z, failure returns one with Z clear. Both leave byte A and word X."
+      }
+    },
+    {
+      "at": "82B681",
+      "count": 16,
+      "m": 8,
+      "x": 16,
+      "role": "Establish both directions of the link and initialize integer coordinates.",
+      "notes": {
+        "82B681": "No branch checks allocation success before using the returned X. This differs from guarded small allocations.",
+        "82B686": "Choose ID $1C in the small pool.",
+        "82B689": "Store the two-byte child address in the parent at +$1A.",
+        "82B68B": "Widen A and clear carry for the first coordinate.",
+        "82B68D": "Transfer the current parent direct page to word A.",
+        "82B68E": "Store that address in child +$0C.",
+        "82B693": "Add 50 pixels to the parent integer X.",
+        "82B696": "Store only the child integer X. Its fractional byte is untouched.",
+        "82B69C": "Add eight pixels to the parent Y.",
+        "82B69F": "Store only integer Y.",
+        "82B6A2": "Restore both register groups to byte widths."
+      }
+    },
+    {
+      "at": "82AE7A",
+      "count": 31,
+      "m": 8,
+      "x": 8,
+      "role": "For high-bit placements the constructor adjusts all three children and uses the low seven bits as a table selector.",
+      "notes": {
+        "82AE7C": "Select the camera-check substate.",
+        "82AE7E": "Copy offset two into the shared byte.",
+        "82AE81": "Widen A and indexes and clear carry.",
+        "82AE83": "Reload the address of small $1C.",
+        "82AE88": "Add 80 to its previous Y, yielding parent Y plus 88.",
+        "82AE8B": "The two starting integer positions are therefore (3072,721) and (4432,721) if the parents start at the placement coordinates.",
+        "82AE8E": "Load the companion address.",
+        "82AE97": "Apply the same 80-pixel shift to that record.",
+        "82AE9A": "Load the remaining companion.",
+        "82AEA3": "Shift its integer Y too.",
+        "82AEA8": "Mask away the placement sign and the following byte of the word load.",
+        "82AEAB": "Double the low selector for two-byte table entries.",
+        "82AEAD": "DBR $86 gives 600 at $CBEC and $CBF0, the two observed indices.",
+        "82AEB0": "Write the first selected word.",
+        "82AEB3": "The corresponding $CBF2 and $CBF6 words both read 671.",
+        "82AEB6": "Store the second selection.",
+        "82AEBC": "Initialize the integer offset at +$34 to 80.",
+        "82AEBE": "Compute the display offset using parent +$34.",
+        "82AEC1": "Narrow the registers before returning."
+      }
+    },
+    {
+      "at": "82AEC4",
+      "count": 12,
+      "m": 8,
+      "x": 8,
+      "role": "First camera threshold in the high-bit introduction.",
+      "notes": {
+        "82AEC6": "Update display offset before testing the threshold.",
+        "82AECC": "Subtract 288 modulo 65536.",
+        "82AED2": "When camera X exceeds this threshold, proceed to the nearer check.",
+        "82AED6": "Otherwise clear the shared byte.",
+        "82AEDB": "Enter secondary six until the camera passes the threshold."
+      }
+    },
+    {
+      "at": "82AF3C",
+      "count": 11,
+      "m": 8,
+      "x": 8,
+      "role": "Wait state for the outer threshold.",
+      "notes": {
+        "82AF40": "Add negative 288 with carry clear.",
+        "82AF48": "Hold while the camera is at or left of the threshold.",
+        "82AF4C": "Return to substate two.",
+        "82AF50": "Restore the shared byte."
+      }
+    },
+    {
+      "at": "82AF54",
+      "count": 26,
+      "m": 8,
+      "x": 8,
+      "role": "The parent moves linked records while its offset counts down.",
+      "notes": {
+        "82AF54": "Update all three linked records before checking the parent offset.",
+        "82AF57": "Another helper can request a separate small actor on selected global-counter values.",
+        "82AF5F": "Subtract 264 subpixels from the low word of the three-byte offset.",
+        "82AF62": "Store the fraction and low integer byte.",
+        "82AF68": "Propagate borrow into the high byte.",
+        "82AF6A": "Save the high byte.",
+        "82AF6C": "While the result is nonnegative remain in the introduction.",
+        "82AF70": "Load the $1C slot address with word X and byte A.",
+        "82AF75": "Add eight to the low parent Y byte.",
+        "82AF77": "Only the low integer Y byte is snapped back. This does not overwrite Y fraction or high byte.",
+        "82AF7C": "Clear a field in the other companion.",
+        "82AF83": "Enter active combat.",
+        "82AF85": "Clear secondary state.",
+        "82AF87": "Clear the shared byte."
+      }
+    },
+    {
+      "at": "82AF8B",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Nonterminal introduction visit.",
+      "notes": {
+        "82AF8D": "Update display offset from the current parent word."
+      }
+    },
+    {
+      "at": "82B759",
+      "count": 10,
+      "m": 8,
+      "x": 8,
+      "role": "First linked-object movement in the parent introduction.",
+      "notes": {
+        "82B75B": "Word X receives the stored child address.",
+        "82B75D": "Read the linked Y fraction and low integer byte.",
+        "82B761": "Subtract $0108, or 1.03125 pixels.",
+        "82B764": "Commit the low word to the child.",
+        "82B767": "SEP #$30 narrows both A and X. The processor clears the high byte of X here.",
+        "82B769": "The high-byte read consequently indexes $0009 using only the low byte of the saved address.",
+        "82B76C": "Propagate borrow from the previous word subtraction.",
+        "82B76E": "This byte store uses the narrowed index too. Treating it as an unconditional write to child +$09 would hide the width change."
+      }
+    },
+    {
+      "at": "82AF9C",
+      "count": 14,
+      "m": 8,
+      "x": 8,
+      "role": "Parent response sequence following the combat substate call.",
+      "notes": {
+        "82AF9E": "Skip restoration when the previous response byte was zero.",
+        "82AFA0": "Clear a prior response before processing the new hit.",
+        "82AFA2": "Restore the saved state through the companion helper.",
+        "82AFA5": "Check new weapon contact.",
+        "82AFA9": "Zero skips the response changes.",
+        "82AFAB": "A negative result enters the defeat branch.",
+        "82AFAD": "A positive result sets the byte read by the linked actor at $82:F380.",
+        "82AFB1": "Set the parent response countdown to ten.",
+        "82AFB5": "Switch the resistance row.",
+        "82AFB7": "Run the response helper.",
+        "82AFBA": "Continue to the timer tail."
+      }
+    },
+    {
+      "at": "82AFBC",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "A negative response releases the child indirectly through HP.",
+      "notes": {
+        "82AFBE": "Select parent defeat.",
+        "82AFC0": "Clear tertiary state.",
+        "82AFC2": "Clear the parent HP byte, enabling the linked launch on its next admitted visit."
+      }
+    },
+    {
+      "at": "82F353",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Small $1C controller. A byte state indexes the program-bank word table directly.",
+      "notes": {
+        "82F353": "Read primary offset from the small record.",
+        "82F355": "Jump through the three words at $82:F358."
+      }
+    },
+    {
+      "at": "82F35E",
+      "count": 10,
+      "m": 8,
+      "x": 8,
+      "role": "Initialize and immediately fall into the linked update.",
+      "notes": {
+        "82F360": "Set primary two for subsequent visits.",
+        "82F364": "Set draw selector four.",
+        "82F366": "Read the runtime resource byte using a long address.",
+        "82F36A": "Copy that value once.",
+        "82F36E": "Install the program group.",
+        "82F372": "Select program two. The routine preserves the byte widths and execution continues into the linked state."
+      }
+    },
+    {
+      "at": "82F376",
+      "count": 25,
+      "m": 8,
+      "x": 8,
+      "role": "The linked state reads only two bytes from the parent after loading the link.",
+      "notes": {
+        "82F376": "Reload the default attribute each visit.",
+        "82F37A": "Set the current attribute before checking parent response.",
+        "82F37C": "Widen the index registers only.",
+        "82F37E": "Read the two-byte parent address with no null or generation test.",
+        "82F380": "Read the parent response byte at +$2A.",
+        "82F383": "A zero response keeps the default attribute.",
+        "82F387": "Otherwise clear bits 1 through 3 for this visit.",
+        "82F389": "Read parent health.",
+        "82F38C": "Ignore the high flag bit. A raw value of $80 therefore also triggers release.",
+        "82F38E": "Positive low health retains the linked state and skips all motion setup.",
+        "82F392": "Select primary four. The current visit still uses the linked animation and visibility tail.",
+        "82F398": "Restore the default attribute again, cancelling any response tint on the release visit.",
+        "82F39D": "Set horizontal velocity to +256 subpixels per update.",
+        "82F3A2": "Set upward velocity to +512 subpixels per update.",
+        "82F3A4": "Set horizontal acceleration to zero.",
+        "82F3A8": "Set downward acceleration to 16 subpixels per update squared.",
+        "82F3AA": "Restore byte indexes.",
+        "82F3AC": "Advance the animation once, including initialization and the visit detecting release.",
+        "82F3B0": "Run the common visibility check. The free-motion parity branch can jump directly here."
+      }
+    },
+    {
+      "at": "82F3B4",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Independent motion checks retirement before the first move and every subsequent move.",
+      "notes": {
+        "82F3B4": "The bounds helper compares unsigned X minus camera left plus 64 against 384 and Y minus camera top plus 64 against 352.",
+        "82F3B8": "Both axes inside the margins keep the actor alive.",
+        "82F3BA": "Release the record through $82:8398 without following its former owner link."
+      }
+    },
+    {
+      "at": "82F3BE",
+      "count": 5,
+      "m": 8,
+      "x": 8,
+      "role": "The launched helper no longer follows or animates with its parent.",
+      "notes": {
+        "82F3BE": "$82:8174 subtracts acceleration before moving. On the first free update X advances one pixel and Y decreases by 496 subpixels. The helper preserves processor status.",
+        "82F3C2": "Read the global parity source after movement.",
+        "82F3C5": "Move bit zero into carry.",
+        "82F3C6": "On even parity jump directly to visibility at $82:F3B0, bypassing the animation tick at $82:F3AC.",
+        "82F3C8": "Odd parity returns after the same movement. Neither branch advances the script or tests terrain."
+      }
+    }
+  ],
+  "fields": [
+    {
+      "base": "Regular parent $21 at $0E68 + $40 * i, 0 <= i < 15",
+      "offset": "+$0B",
+      "size": 1,
+      "meaning": "Bit 7 selects the offset introduction. The remaining bits select the two-byte parameter entries. The two placements use low values zero and two.",
+      "refs": [
+        "82AE71",
+        "82AE73",
+        "82AEA6",
+        "82AEA8"
+      ]
+    },
+    {
+      "base": "Regular parent $21 at $0E68 + $40 * i, 0 <= i < 15",
+      "offset": "+$1A",
+      "size": 2,
+      "meaning": "Absolute small-record address stored by the constructor and reused for the initial shift, linked motion and final low-byte snap.",
+      "refs": [
+        "82B689",
+        "82AE83",
+        "82B75B",
+        "82AF70"
+      ]
+    },
+    {
+      "base": "Regular parent $21 at $0E68 + $40 * i, 0 <= i < 15",
+      "offset": "+$27",
+      "size": 1,
+      "meaning": "Health starts at 64. Child release depends on the low seven bits only.",
+      "refs": [
+        "82AE5D",
+        "82AFC2",
+        "82F389",
+        "82F38C"
+      ]
+    },
+    {
+      "base": "Regular parent $21 at $0E68 + $40 * i, 0 <= i < 15",
+      "offset": "+$2A",
+      "size": 1,
+      "meaning": "Previous and current hit response. The active branch clears an old response and increments this byte on a positive weapon result.",
+      "refs": [
+        "82AE69",
+        "82AFA0",
+        "82AFAD",
+        "82F380"
+      ]
+    },
+    {
+      "base": "Regular parent $21 at $0E68 + $40 * i, 0 <= i < 15",
+      "offset": "+$33",
+      "size": 3,
+      "meaning": "Vertical introduction offset in subpixels, with fraction at +$33 and integer word at +$34. Subtraction propagates borrow into +$35.",
+      "refs": [
+        "82AEBC",
+        "82AF5C",
+        "82AF62",
+        "82AF6A"
+      ]
+    },
+    {
+      "base": "Small $1C at $1928 + $20 * i, 0 <= i < 31",
+      "offset": "+$01",
+      "size": 1,
+      "meaning": "Even primary byte offset into the three-word dispatch. Initialization and release both continue to the shared linked tail on the same visit.",
+      "refs": [
+        "82F353",
+        "82F360",
+        "82F392"
+      ]
+    },
+    {
+      "base": "Small $1C at $1928 + $20 * i, 0 <= i < 31",
+      "offset": "+$05",
+      "size": 2,
+      "meaning": "Integer X starts at parent X plus 50. No fractional byte is written in the constructor.",
+      "refs": [
+        "82B696"
+      ]
+    },
+    {
+      "base": "Small $1C at $1928 + $20 * i, 0 <= i < 31",
+      "offset": "+$07",
+      "size": 3,
+      "meaning": "Fraction followed by integer Y. Initial parent offset is eight pixels, with another 80 for both observed placements. The linked movement narrows X before accessing the high byte.",
+      "refs": [
+        "82B69F",
+        "82AE8B",
+        "82B764",
+        "82B767",
+        "82B76E",
+        "82AF77"
+      ]
+    },
+    {
+      "base": "Small $1C at $1928 + $20 * i, 0 <= i < 31",
+      "offset": "+$0C",
+      "size": 2,
+      "meaning": "Parent record address copied from D. It is only dereferenced in the linked state.",
+      "refs": [
+        "82B68D",
+        "82B68E",
+        "82F37E"
+      ]
+    },
+    {
+      "base": "Small $1C at $1928 + $20 * i, 0 <= i < 31",
+      "offset": "+$11",
+      "size": 1,
+      "meaning": "Attribute copied from $7F:8331 and masked when the parent response byte is nonzero. Release reloads it unmasked.",
+      "refs": [
+        "82F37A",
+        "82F387",
+        "82F398"
+      ]
+    },
+    {
+      "base": "Small $1C at $1928 + $20 * i, 0 <= i < 31",
+      "offset": "+$1A",
+      "size": 6,
+      "meaning": "Two signed 8.8 words for horizontal and upward speed followed by vertical and horizontal acceleration bytes. Set once on transition to independent movement.",
+      "refs": [
+        "82F39D",
+        "82F3A2",
+        "82F3A4",
+        "82F3A8",
+        "82F3BE"
+      ]
+    },
+    {
+      "base": "Shared lower WRAM",
+      "offset": "$0B9B",
+      "size": 1,
+      "meaning": "Low bit selects the free-motion visibility tail. Its value does not suppress movement.",
+      "refs": [
+        "82F3C2",
+        "82F3C5",
+        "82F3C6"
+      ]
+    }
+  ],
+  "pointers": [
+    {
+      "at": "80F407",
+      "width": 2,
+      "bank": "80",
+      "target": "80F4DB",
+      "use": "80D36F",
+      "meaning": "Bridge selected by the two-byte entry in bank $80."
+    },
+    {
+      "at": "80F4DC",
+      "width": 3,
+      "bank": "82",
+      "target": "82F353",
+      "use": "80F4DB",
+      "meaning": "Long operand of the bridge JSL."
+    },
+    {
+      "at": "80F935",
+      "width": 2,
+      "bank": "80",
+      "target": "80FA6C",
+      "use": "80D55A",
+      "meaning": "Regular parent selector $21."
+    },
+    {
+      "at": "80FA6D",
+      "width": 3,
+      "bank": "82",
+      "target": "82AE11",
+      "use": "80FA6C",
+      "meaning": "Regular parent routine."
+    },
+    {
+      "at": "82AE16",
+      "width": 2,
+      "bank": "82",
+      "target": "82AE1C",
+      "use": "82AE13",
+      "meaning": "Byte offset $00. Parent introduction."
+    },
+    {
+      "at": "82AE18",
+      "width": 2,
+      "bank": "82",
+      "target": "82AF91",
+      "use": "82AE13",
+      "meaning": "Byte offset $02. Parent combat."
+    },
+    {
+      "at": "82AE1A",
+      "width": 2,
+      "bank": "82",
+      "target": "82B342",
+      "use": "82AE13",
+      "meaning": "Byte offset $04. Parent defeat."
+    },
+    {
+      "at": "82AE21",
+      "width": 2,
+      "bank": "82",
+      "target": "82AE29",
+      "use": "82AE1E",
+      "meaning": "Byte offset $00. Allocate linked objects."
+    },
+    {
+      "at": "82AE23",
+      "width": 2,
+      "bank": "82",
+      "target": "82AEC4",
+      "use": "82AE1E",
+      "meaning": "Byte offset $02. Check camera."
+    },
+    {
+      "at": "82AE25",
+      "width": 2,
+      "bank": "82",
+      "target": "82AF54",
+      "use": "82AE1E",
+      "meaning": "Byte offset $04. Move linked objects."
+    },
+    {
+      "at": "82AE27",
+      "width": 2,
+      "bank": "82",
+      "target": "82AF3C",
+      "use": "82AE1E",
+      "meaning": "Byte offset $06. Wait for the camera to return."
+    },
+    {
+      "at": "82F358",
+      "width": 2,
+      "bank": "82",
+      "target": "82F35E",
+      "use": "82F355",
+      "meaning": "Byte offset $00. Initialize."
+    },
+    {
+      "at": "82F35A",
+      "width": 2,
+      "bank": "82",
+      "target": "82F376",
+      "use": "82F355",
+      "meaning": "Byte offset $02. Read the linked owner."
+    },
+    {
+      "at": "82F35C",
+      "width": 2,
+      "bank": "82",
+      "target": "82F3B4",
+      "use": "82F355",
+      "meaning": "Byte offset $04. Fly free."
+    },
+    {
+      "at": "82AE49",
+      "width": 2,
+      "bank": "82",
+      "target": "82B67D",
+      "use": "82AE48",
+      "meaning": "Construct small $1C."
+    },
+    {
+      "at": "82B67E",
+      "width": 3,
+      "bank": "82",
+      "target": "8282D3",
+      "use": "82B67D",
+      "meaning": "First free small record."
+    },
+    {
+      "at": "82AF55",
+      "width": 2,
+      "bank": "82",
+      "target": "82B759",
+      "use": "82AF54",
+      "meaning": "Drive linked introduction motion."
+    },
+    {
+      "at": "82F373",
+      "width": 3,
+      "bank": "84",
+      "target": "848F07",
+      "use": "82F372",
+      "meaning": "Select the initial program."
+    },
+    {
+      "at": "82F3AD",
+      "width": 3,
+      "bank": "84",
+      "target": "848EEA",
+      "use": "82F3AC",
+      "meaning": "Advance only while linked or releasing."
+    },
+    {
+      "at": "82F3B1",
+      "width": 3,
+      "bank": "82",
+      "target": "8280B4",
+      "use": "82F3B0",
+      "meaning": "Visibility tail."
+    },
+    {
+      "at": "82F3B5",
+      "width": 3,
+      "bank": "82",
+      "target": "82806E",
+      "use": "82F3B4",
+      "meaning": "Pre-motion culling."
+    },
+    {
+      "at": "82F3BB",
+      "width": 3,
+      "bank": "82",
+      "target": "828398",
+      "use": "82F3BA",
+      "meaning": "Clear only the child record."
+    },
+    {
+      "at": "82F3BF",
+      "width": 3,
+      "bank": "82",
+      "target": "828174",
+      "use": "82F3BE",
+      "meaning": "Apply acceleration and move."
+    }
+  ],
+  "gaps": [
+    "No unique anatomical name for the child was verified. Other pools reuse numeric ID $1C. The helper on the regular-allocation path at $82:FC17 and the attack allocation near $87:BB7C do not establish a link to this small-pool controller.",
+    "Both placements and the source path were checked statically. Encounter admission, exact player route, exhaustion of small slots, actor order in a particular frame and actual visible timing were not tested. The existing X1 boss inventory reports no confirmed encounter factory.",
+    "The high-byte indexed access after narrowing X at $82:B767 deserves runtime verification. The code below records the processor-width consequence without assuming how a particular capture resolves it."
+  ]
+}

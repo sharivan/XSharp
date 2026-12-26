@@ -1,0 +1,689 @@
+{
+  "id": "x3-actor-01",
+  "game": "X3",
+  "title": "Type 3 ID $01 waits on the object-load scheduler",
+  "summary": "X3 USA SHA-1 B226F7EC59283B05C1E276E2F433893F45027CAC. The bank-$80 word for type 3 ID $01 resolves to a player-wait relay. Every admitted update tests absolute $0040. While nonzero it requests a wait for a living player and retains the actor. At zero it attempts to release an active action $1E and then clears the actor even if release was inapplicable. Its own routine, subtype, coordinates and timers never select a branch. No matching event appears among the 559 supplied type-3 tuples. The generic event writer and a separate ID-one scene slot show why the bridge alone cannot establish a spawn.",
+  "sources": [
+    "EnemyExtractor/RomImage.cs",
+    "docs/parity/x3-player-wait.md",
+    "docs/parity/native-code/x3/x3-service-00b1dc.md",
+    "docs/parity/native-code/x3/x3-actor-hangerter.md",
+    "docs/parity/native-code/x3/x3-event-0c.md",
+    "XSharp/Engine/Players/X3PlayerWaitControl.cs"
+  ],
+  "blocks": [
+    {
+      "at": "80DCC0",
+      "count": 16,
+      "role": "Ordinary scan of 15 enemy records.",
+      "m": 8,
+      "x": 8,
+      "notes": {
+        "80DCC2": "Install direct pages beginning at $0D18.",
+        "80DCC6": "Force byte registers for the status and actor-ID reads.",
+        "80DCCA": "Skip unoccupied records.",
+        "80DCCC": "Snapshot the integer coordinates and dispatch the actor.",
+        "80DCD2": "A nonzero $1F27 changes the scan continuation.",
+        "80DCD7": "Advance by $40 bytes.",
+        "80DCDD": "Continue while the next base is below $10D8."
+      }
+    },
+    {
+      "at": "80DD10",
+      "count": 12,
+      "role": "Dispatch by the actor ID, independent of subtype.",
+      "m": 8,
+      "x": 8,
+      "notes": {
+        "80DD14": "Save integer X.",
+        "80DD18": "Save integer Y.",
+        "80DD1A": "The alternate scan joins here without saving coordinates.",
+        "80DD1E": "Clear bit 7 of the display byte.",
+        "80DD20": "Read the byte ID at the current enemy direct page.",
+        "80DD22": "Double the ID in byte mode.",
+        "80DD24": "Program bank $80 supplies the bridge bank. ID one uses $80:FA31."
+      }
+    },
+    {
+      "at": "80FB0C",
+      "count": 2,
+      "role": "Program-bank bridge for ID $01.",
+      "m": 8,
+      "x": 8,
+      "notes": {
+        "80FB0C": "Enter the assigned controller by long call with its record in D.",
+        "80FB10": "Return to the slot loop."
+      }
+    },
+    {
+      "at": "02E10E",
+      "count": 4,
+      "role": "Check a global scheduler byte, independent of the actor direct page.",
+      "m": 8,
+      "x": 8,
+      "notes": {
+        "02E10E": "Absolute $0040 is the task status. Its address is independent of the current $40-byte enemy record.",
+        "02E111": "Any nonzero value keeps the slot occupied and selects the wait request.",
+        "02E113": "On zero call the conditional player release. It preserves M8/X8.",
+        "02E117": "Retire unconditionally after release returns. The transfer bypasses the event rearm prefix at $02:D917."
+      }
+    },
+    {
+      "at": "02E11B",
+      "count": 1,
+      "role": "Busy task path.",
+      "m": 8,
+      "x": 8,
+      "notes": {
+        "02E11B": "Tail-call the player wait request. Its RTL returns directly to the bridge. No one-shot latch or timeout is written."
+      }
+    },
+    {
+      "at": "04D1CA",
+      "count": 13,
+      "role": "Living player, ordinary wait request.",
+      "m": 8,
+      "x": 8,
+      "notes": {
+        "04D1CD": "Ignore HP bit 7.",
+        "04D1CF": "Zero low-seven HP skips all request writes but leaves the actor live.",
+        "04D1D6": "Player flag bit 4 redirects to the alternate latch.",
+        "04D1DA": "Store pending action $9E, meaning valid bit 7 plus wait action $1E.",
+        "04D1DF": "Clear bit 7 of the auxiliary flags without changing the accumulator.",
+        "04D1E2": "The accumulator still holds $80. Write it to player +$6E.",
+        "04D1E5": "Clear player +$30. No motion is applied by this helper."
+      }
+    },
+    {
+      "at": "04D1E9",
+      "count": 3,
+      "role": "Alternative wait request and shared return.",
+      "m": 8,
+      "x": 8,
+      "notes": {
+        "04D1EB": "Set bit 5 of $0A7D without writing the pending action.",
+        "04D1EE": "The zero-HP branch also returns here."
+      }
+    },
+    {
+      "at": "04D1EF",
+      "count": 4,
+      "role": "Release tests the current action, independent of any pending request.",
+      "m": 8,
+      "x": 8,
+      "notes": {
+        "04D1EF": "Read player +$02, not the pending byte at +$A3.",
+        "04D1F4": "Only action $1E selects either release path.",
+        "04D1F6": "Otherwise leave pending state intact. The calling actor still retires."
+      }
+    },
+    {
+      "at": "04D1F7",
+      "count": 11,
+      "role": "Ordinary release queues action zero.",
+      "m": 8,
+      "x": 8,
+      "notes": {
+        "04D1FC": "Bit 4 selects the separate release latch.",
+        "04D200": "Write $80, a valid request for action zero.",
+        "04D205": "Clear bit 7 of $0A7D.",
+        "04D208": "Clear the ordinary +$6E hold byte.",
+        "04D20D": "Clear bit 5 as well."
+      }
+    },
+    {
+      "at": "04D211",
+      "count": 3,
+      "role": "Alternative release.",
+      "m": 8,
+      "x": 8,
+      "notes": {
+        "04D213": "Set bit 6 in $0A84. This path does not write $0A7B or clear bit 5 of $0A7D."
+      }
+    },
+    {
+      "at": "02D928",
+      "count": 6,
+      "role": "Retire the local actor independently of player state.",
+      "m": 8,
+      "x": 8,
+      "notes": {
+        "02D92A": "Clear status and routine together.",
+        "02D92C": "Clear the next two state bytes.",
+        "02D92E": "Clear the display and animation flags. The associated event word at +$0C is not followed.",
+        "02D930": "Restore M8 for the bridge return."
+      }
+    },
+    {
+      "at": "048000",
+      "count": 5,
+      "role": "Player direct-page setup for the request consumer.",
+      "m": 8,
+      "x": 8,
+      "notes": {
+        "048002": "Select byte data and indexes.",
+        "048007": "Set D to $09D8. Local +$A3 is absolute $0A7B."
+      }
+    },
+    {
+      "at": "048213",
+      "count": 9,
+      "role": "Pending action admission during the player pass.",
+      "m": 8,
+      "x": 8,
+      "notes": {
+        "048215": "A request needs bit 7 set.",
+        "048217": "Test current action and pending code together.",
+        "04821A": "Rejection skips the clear at $823A, leaving this request pending at this point.",
+        "048220": "Both ordinary relay codes differ from $EC and take the standard path.",
+        "048222": "Only the unrelated special request takes this call.",
+        "048225": "Continue to the pending-byte clear."
+      }
+    },
+    {
+      "at": "04A6D4",
+      "count": 10,
+      "role": "Return eligibility using the zero flag.",
+      "m": 8,
+      "x": 8,
+      "notes": {
+        "04A6D8": "Current action $0C returns Z set.",
+        "04A6DC": "Other actions except $58 return Z clear.",
+        "04A6E2": "Action $58 admits only pending $8C here. Neither relay request matches.",
+        "04A6E4": "Return zero for the disallowed case."
+      }
+    },
+    {
+      "at": "04A6E7",
+      "count": 2,
+      "role": "Special allowed request.",
+      "m": 8,
+      "x": 8,
+      "notes": {
+        "04A6E7": "Load one to clear Z before RTS."
+      }
+    },
+    {
+      "at": "048227",
+      "count": 13,
+      "role": "Install the accepted action and dispatch the player.",
+      "m": 8,
+      "x": 8,
+      "notes": {
+        "048229": "Mask off the pending bit to obtain $1E or zero.",
+        "04822B": "Write action and reset substate.",
+        "048230": "The normal relay paths cleared this override bit. Skip any substate substitution when it remains clear.",
+        "048234": "Consume a separate substate override if present.",
+        "048238": "Apply the override from +$A6.",
+        "04823A": "Clear the accepted pending request.",
+        "04823C": "Run the intervening player service.",
+        "048241": "Dispatch by the unscaled action offset in bank $04."
+      }
+    },
+    {
+      "at": "04B900",
+      "count": 3,
+      "role": "Set player action.",
+      "m": 8,
+      "x": 8,
+      "notes": {
+        "04B900": "Write the masked action.",
+        "04B902": "Start at substate zero."
+      }
+    },
+    {
+      "at": "04936E",
+      "count": 2,
+      "role": "Action $1E reaches the player wait controller.",
+      "m": 8,
+      "x": 8,
+      "notes": {
+        "049370": "The even substate selects setup, air or grounded processing. Those routines own motion independently of the relay."
+      }
+    },
+    {
+      "at": "80B1E0",
+      "count": 14,
+      "role": "One established source of nonzero $0040, the deferred object loader.",
+      "m": 8,
+      "x": 8,
+      "notes": {
+        "80B1E2": "Save caller widths. The sampled object-load callers use byte registers.",
+        "80B1EB": "Install page zero for scheduling.",
+        "80B1EC": "Pass the worker address as a word, not a fixed long pointer in the enemy.",
+        "80B1EF": "Choose task offset $10 from scheduler base $0030.",
+        "80B1F1": "Write $10 to $0040 before registration.",
+        "80B1F4": "The installer sets status and initial count to one.",
+        "80B1F7": "Restore direct page.",
+        "80B1F8": "Restore caller status."
+      }
+    },
+    {
+      "at": "8081A3",
+      "count": 6,
+      "role": "Install the scheduled task.",
+      "m": 16,
+      "x": 8,
+      "notes": {
+        "8081A6": "With X=$10 store the worker offset in $0042..43.",
+        "8081AB": "Write $0101 across $0040 and $0041.",
+        "8081AD": "Restore the status saved by PHP."
+      }
+    },
+    {
+      "at": "80813C",
+      "count": 8,
+      "role": "New task activation.",
+      "m": 8,
+      "x": 8,
+      "notes": {
+        "80813C": "Save the selected slot offset.",
+        "808140": "Mark the selected status as three, still nonzero for the relay.",
+        "808147": "Switch to the selected task stack.",
+        "808148": "Read the word from $0042 for slot $10. It was installed dynamically."
+      }
+    },
+    {
+      "at": "80B22A",
+      "count": 3,
+      "role": "Deferred loader termination test.",
+      "m": 8,
+      "x": 16,
+      "notes": {
+        "80B22A": "The object loader uses DBR $08 here.",
+        "80B22F": "A record beginning with $FF enters task completion."
+      }
+    },
+    {
+      "at": "80B280",
+      "count": 5,
+      "role": "Clear the watched status at completion.",
+      "m": 8,
+      "x": 16,
+      "notes": {
+        "80B282": "Commit the final runtime byte before clearing the gate.",
+        "80B286": "Write zero to the low WRAM mirror at $0040.",
+        "80B289": "Restore the prepared bank byte.",
+        "80B28A": "Transfer to the scheduler exit."
+      }
+    },
+    {
+      "at": "80DF1E",
+      "count": 18,
+      "role": "Generic event admission can select this pool.",
+      "m": 16,
+      "x": 16,
+      "notes": {
+        "80DF23": "An already admitted event skips creation.",
+        "80DF29": "Save the event source offset.",
+        "80DF31": "Use bank $3C for the source.",
+        "80DF36": "The low nibble selects a family.",
+        "80DF39": "Double for a bank-$02 word index.",
+        "80DF3B": "Family 3 uses offset six. The allocator returns M8/X16."
+      }
+    },
+    {
+      "at": "02D832",
+      "count": 2,
+      "role": "Event allocator family table.",
+      "m": 16,
+      "x": 16,
+      "notes": {
+        "02D834": "Index the four local words with the already doubled family."
+      }
+    },
+    {
+      "at": "02D8A7",
+      "count": 13,
+      "role": "Choose one of the ordinary enemy records.",
+      "m": 16,
+      "x": 16,
+      "notes": {
+        "02D8A9": "Start at $0D18.",
+        "02D8AF": "A zero header word branches to the success return retaining this X.",
+        "02D8B3": "Advance by $40.",
+        "02D8BA": "Search strictly below $10D8.",
+        "02D8BE": "A full pool returns a nonzero byte."
+      }
+    },
+    {
+      "at": "02D8C1",
+      "count": 2,
+      "role": "Free record result.",
+      "m": 16,
+      "x": 16,
+      "notes": {
+        "02D8C1": "Set byte A and Z, retaining 16-bit X."
+      }
+    },
+    {
+      "at": "80DF3F",
+      "count": 32,
+      "role": "Generic stage writer transfers the supplied ID unchanged.",
+      "m": 8,
+      "x": 16,
+      "notes": {
+        "80DF3F": "Allocation failure skips both the admitted flag and all record writes.",
+        "80DF47": "Switch to bank $7E for the event marker.",
+        "80DF4A": "Mark the event active.",
+        "80DF4C": "Restore bank $3C for source reads.",
+        "80DF53": "Copy the Y bytes to +$08 and +$09.",
+        "80DF5F": "Copy source byte three to actor +$0A. This can express ID one but does not create a matching event.",
+        "80DF65": "Copy the parameter to +$0B.",
+        "80DF6B": "Copy low X.",
+        "80DF72": "Keep five high X bits.",
+        "80DF75": "Increment the slot occupancy byte.",
+        "80DF7C": "Retain the event marker offset in +$0C."
+      }
+    },
+    {
+      "at": "80DA3B",
+      "count": 10,
+      "role": "Exclude the separate fixed-slot ID one.",
+      "m": 8,
+      "x": 8,
+      "notes": {
+        "80DA3E": "Only the fixed record at $0CC8 is tested here.",
+        "80DA43": "Use direct page $0CC8, outside the type-3 range.",
+        "80DA48": "ID one selects $DA73 in this table, not $FA31."
+      }
+    },
+    {
+      "at": "80DA7A",
+      "count": 2,
+      "role": "Fixed-slot ID-one veneer.",
+      "m": 8,
+      "x": 8,
+      "notes": {
+        "80DA7A": "The destination is a separate scene controller in bank $03."
+      }
+    }
+  ],
+  "fields": [
+    {
+      "base": "Enemy direct page $0D18 + $40*n",
+      "offset": "+$00",
+      "size": 2,
+      "meaning": "Occupancy and routine header. The low byte selects admission. The relay never dispatches by +$01.",
+      "refs": [
+        "80DCC8",
+        "02D8AC",
+        "02D92A"
+      ]
+    },
+    {
+      "base": "Enemy direct page $0D18 + $40*n",
+      "offset": "+$0A",
+      "size": 1,
+      "meaning": "Actor ID copied from the event source and doubled for the directory.",
+      "refs": [
+        "80DF5F",
+        "80DD20",
+        "80DD22"
+      ]
+    },
+    {
+      "base": "Enemy direct page $0D18 + $40*n",
+      "offset": "+$0B",
+      "size": 1,
+      "meaning": "Parameter copied by the generic writer. The relay does not read it.",
+      "refs": [
+        "80DF65"
+      ]
+    },
+    {
+      "base": "Enemy direct page $0D18 + $40*n",
+      "offset": "+$0C",
+      "size": 2,
+      "meaning": "Event marker offset. The direct release route leaves it and the associated marker untouched.",
+      "refs": [
+        "80DF7C",
+        "02E117"
+      ]
+    },
+    {
+      "base": "Enemy direct page $0D18 + $40*n",
+      "offset": "+$0E",
+      "size": 2,
+      "meaning": "Status and adjacent byte cleared on local retirement.",
+      "refs": [
+        "80DD1E",
+        "02D92E"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$0040",
+      "size": 1,
+      "meaning": "Absolute scheduler status. The relay treats every nonzero value alike. A deferred object load registers one, runs with three and clears it on completion.",
+      "refs": [
+        "02E10E",
+        "80B1F1",
+        "8081AB",
+        "808140",
+        "80B286"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$0042",
+      "size": 2,
+      "meaning": "Task pointer word for offset $10. The scheduler supplies the program bank.",
+      "refs": [
+        "80B1EC",
+        "8081A6",
+        "808148"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$09FF",
+      "size": 1,
+      "meaning": "Player HP. Only the lower seven bits gate a wait request.",
+      "refs": [
+        "04D1CA",
+        "04D1CD"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$09DA",
+      "size": 1,
+      "meaning": "Current player action at +$02. Only $1E admits release.",
+      "refs": [
+        "04D1EF",
+        "04D1F2",
+        "04B900"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$0A7B",
+      "size": 1,
+      "meaning": "Pending player action at +$A3. Bit 7 marks a request. $9E means wait and $80 means action zero.",
+      "refs": [
+        "04D1DA",
+        "04D200",
+        "048213",
+        "048229",
+        "04823A"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$0A7D",
+      "size": 1,
+      "meaning": "Player +$A5. Bit 4 selects alternative handling, bit 5 is a request latch and bit 7 can override the action substate.",
+      "refs": [
+        "04D1D4",
+        "04D1EB",
+        "04D20D",
+        "048230"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$0A84",
+      "size": 1,
+      "meaning": "Bit 6 set on alternative release only for an active wait.",
+      "refs": [
+        "04D213"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$0A46",
+      "size": 1,
+      "meaning": "Ordinary wait sets player +$6E to $80. Ordinary release clears it.",
+      "refs": [
+        "04D1E2",
+        "04D208"
+      ]
+    }
+  ],
+  "pointers": [
+    {
+      "at": "80FB0D",
+      "use": "80FB0C",
+      "width": 3,
+      "target": "02E10E",
+      "meaning": "Controller for ID $01."
+    },
+    {
+      "at": "80FA31",
+      "use": "80DD24",
+      "width": 2,
+      "bank": "80",
+      "target": "80FB0C",
+      "meaning": "Offset $02. ID $01 in the program-bank word table."
+    },
+    {
+      "at": "04824B",
+      "use": "048241",
+      "width": 2,
+      "bank": "04",
+      "target": "0482C7",
+      "meaning": "Offset $00. Player action zero after release."
+    },
+    {
+      "at": "048269",
+      "use": "048241",
+      "width": 2,
+      "bank": "04",
+      "target": "04936E",
+      "meaning": "Offset $1E. Ordinary player wait."
+    },
+    {
+      "at": "049373",
+      "use": "049370",
+      "width": 2,
+      "bank": "04",
+      "target": "049379",
+      "meaning": "Offset $00. Initialize wait."
+    },
+    {
+      "at": "049375",
+      "use": "049370",
+      "width": 2,
+      "bank": "04",
+      "target": "0493A4",
+      "meaning": "Offset $02. Airborne wait."
+    },
+    {
+      "at": "049377",
+      "use": "049370",
+      "width": 2,
+      "bank": "04",
+      "target": "0493C8",
+      "meaning": "Offset $04. Grounded wait."
+    },
+    {
+      "at": "02D83D",
+      "use": "02D834",
+      "width": 2,
+      "bank": "02",
+      "target": "02D8A7",
+      "meaning": "Offset $06. Family 3 uses the 15-record pool."
+    },
+    {
+      "at": "80DA73",
+      "use": "80DA48",
+      "width": 2,
+      "bank": "80",
+      "target": "80DA7A",
+      "meaning": "Offset $02. Separate fixed-slot ID one."
+    },
+    {
+      "at": "80DCCD",
+      "use": "80DCCC",
+      "width": 2,
+      "target": "80DD10",
+      "meaning": "Actor dispatch.",
+      "bank": "80"
+    },
+    {
+      "at": "02E114",
+      "use": "02E113",
+      "width": 3,
+      "target": "04D1EF",
+      "meaning": "Attempt release once."
+    },
+    {
+      "at": "02E118",
+      "use": "02E117",
+      "width": 3,
+      "target": "02D928",
+      "meaning": "Unconditional local retirement."
+    },
+    {
+      "at": "02E11C",
+      "use": "02E11B",
+      "width": 3,
+      "target": "04D1CA",
+      "meaning": "Wait request without actor retirement."
+    },
+    {
+      "at": "048218",
+      "use": "048217",
+      "width": 2,
+      "target": "04A6D4",
+      "meaning": "Player admission test.",
+      "bank": "04"
+    },
+    {
+      "at": "04822C",
+      "use": "04822B",
+      "width": 2,
+      "target": "04B900",
+      "meaning": "Install the action.",
+      "bank": "04"
+    },
+    {
+      "at": "80B1F5",
+      "use": "80B1F4",
+      "width": 2,
+      "target": "8081A3",
+      "meaning": "Install task in page zero.",
+      "bank": "80"
+    },
+    {
+      "at": "80DF3C",
+      "use": "80DF3B",
+      "width": 3,
+      "target": "02D832",
+      "meaning": "Select family allocator."
+    },
+    {
+      "at": "80DA7B",
+      "use": "80DA7A",
+      "width": 3,
+      "target": "03A822",
+      "meaning": "Separate fixed-slot controller."
+    }
+  ],
+  "gaps": [
+    "No confirmed producer or runtime activation of the type-3 selector was found. A generic writer, type-2 terrain subgroup counts of one, and the scene record at $0CC8 are not evidence of a placed or dynamically created type-3 ID $01. The name of any intended stage interaction remains unknown.",
+    "The player action and scheduler interfaces were checked statically. No lifetime ordering between a specific object load and this relay was demonstrated. In particular, the zero-status path does not cancel an unconsumed $9E request when the current action differs from $1E.",
+    "X3PlayerWaitControl models a managed action lifecycle. Its RequestRelease also handles a pending state through cancellation. This does not establish a host mapping of the actor or the alternative bit-4 paths. No gameplay or integration test was run."
+  ]
+}

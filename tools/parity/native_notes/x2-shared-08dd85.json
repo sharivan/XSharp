@@ -1,0 +1,1114 @@
+{
+  "sources": [
+    "docs/parity/native-code/x2/x2-boot-scheduler.md",
+    "docs/parity/native-code/x2/x2-actor-garakuta-robot.md",
+    "docs/parity/native-code/x2/x2-actor-slidame.md",
+    "docs/parity/native-code/x2/x2-actor-cannon-driver.md",
+    "docs/parity/native-code/x2/x2-actor-disk-boy08.md",
+    "docs/parity/native-code/x2/x2-service-00d98d.md",
+    "XSharpShared/Engine/Enemies/Native/NativeAim32.cs",
+    "XSharp.Tests/NativeAim32Tests.cs",
+    "XSharp.Enemies.X2/Enemies/Functional/GarakutaPieceMotion.cs",
+    "XSharp.Enemies.X2/Enemies/Functional/Slidame.cs",
+    "XSharp.Enemies.X2/Enemies/Functional/CannonDriverLightMotion.cs",
+    "EnemyExtractor/Cpu65816.cs"
+  ],
+  "blocks": [
+    {
+      "at": "08DD6A",
+      "count": 11,
+      "m": 8,
+      "x": 8,
+      "role": "Player-target variant, shown for the M8 X8 caller at $04:CC83.",
+      "notes": {
+        "08DD6A": "Save the caller flags before widening A.",
+        "08DD6D": "Read integer X using the current actor direct page.",
+        "08DD6F": "Store the source in absolute low WRAM.",
+        "08DD74": "Store source Y.",
+        "08DD7A": "Copy player integer X.",
+        "08DD80": "Copy player integer Y.",
+        "08DD83": "Join at $DD88 after the second entry's PHP and REP. There is exactly one status byte to pop."
+      }
+    },
+    {
+      "at": "08DD85",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Direct scratch-input entry, shown with the scanner's byte registers.",
+      "notes": {
+        "08DD85": "Save P. Other verified calls enter M16 X8 or M16 X16 with the same opcode boundaries.",
+        "08DD86": "Force word A without changing the incoming index width."
+      }
+    },
+    {
+      "at": "08DD88",
+      "count": 17,
+      "m": 16,
+      "x": 8,
+      "role": "Normalize the register widths, then obtain signed horizontal displacement.",
+      "notes": {
+        "08DD88": "Force byte indices, truncating any incoming high halves. All paths now use M16 X8.",
+        "08DD8A": "Save the slot direct page.",
+        "08DD8E": "Set D to zero for the shared scratch words.",
+        "08DD8F": "Clear the lookup offset.",
+        "08DD94": "Form target X minus source X after setting carry.",
+        "08DD96": "Keep the wrapped difference.",
+        "08DD98": "Branch on its high bit. Overflow does not correct the sign.",
+        "08DD9D": "Negate modulo 65536.",
+        "08DD9E": "Save horizontal magnitude, including $8000 unchanged.",
+        "08DDA2": "Add $20 to X for leftward displacement."
+      }
+    },
+    {
+      "at": "08DDA6",
+      "count": 12,
+      "m": 16,
+      "x": 8,
+      "role": "Use upward-positive Y for the vertical sign.",
+      "notes": {
+        "08DDA9": "Subtract target screen Y from source screen Y.",
+        "08DDAB": "Store the word difference.",
+        "08DDAD": "Nonnegative keeps the current index.",
+        "08DDB2": "Negate a downward difference.",
+        "08DDB3": "Save its magnitude.",
+        "08DDB7": "Add $10 to the lookup index for downward movement."
+      }
+    },
+    {
+      "at": "08DDBB",
+      "count": 12,
+      "m": 16,
+      "x": 8,
+      "role": "Order unsigned magnitudes for the slope comparison.",
+      "notes": {
+        "08DDBD": "Compare vertical against horizontal magnitude.",
+        "08DDBF": "Equal magnitudes stay in the vertical-major group. Coincident points leave both words zero.",
+        "08DDC1": "Preserve the smaller Y word.",
+        "08DDC4": "Move the larger X word to +$0A.",
+        "08DDC7": "Move Y to +$08.",
+        "08DDCB": "Add eight for a strictly larger horizontal component."
+      }
+    },
+    {
+      "at": "08DDCF",
+      "count": 9,
+      "m": 16,
+      "x": 8,
+      "role": "Prepare the ratio thresholds with word wrapping.",
+      "notes": {
+        "08DDD3": "Three shifts multiply the smaller magnitude by eight modulo 65536.",
+        "08DDD4": "Store this fixed comparison value.",
+        "08DDD8": "Double the larger magnitude modulo 65536.",
+        "08DDD9": "Save the step between odd multiples.",
+        "08DDDB": "Allow at most four index increments."
+      }
+    },
+    {
+      "at": "08DDDD",
+      "count": 10,
+      "m": 16,
+      "x": 8,
+      "role": "Stop on equality or when all four thresholds have been passed.",
+      "notes": {
+        "08DDDD": "Reload the running major word.",
+        "08DDDF": "Compare as unsigned words with eight times the minor axis.",
+        "08DDE1": "The first greater or equal threshold wins. Without wrap the ties at 1/8, 3/8, 5/8 and 7/8 stay in the earlier bin.",
+        "08DDE6": "Add the fixed doubled magnitude with carry cleared.",
+        "08DDE8": "Save the new word modulo 65536.",
+        "08DDEA": "Move to the next cell in the same group.",
+        "08DDEC": "Four failed comparisons still leave the last addition in +$0A. There is no fifth test."
+      }
+    },
+    {
+      "at": "08DDEE",
+      "count": 4,
+      "m": 16,
+      "x": 8,
+      "role": "Restore D and read one heading byte through DB $06.",
+      "notes": {
+        "08DDEE": "Recover the caller's direct page. This changes N and Z transiently.",
+        "08DDEF": "Switch to byte A with the high byte of the running major still held in B.",
+        "08DDF1": "Load only A low. X is the lookup offset. Y is four minus the number of increments.",
+        "08DDF4": "Restore the original flags, including carry, zero, M and X. No comparison result is returned in P."
+      }
+    },
+    {
+      "at": "08DDF5",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Long return after restoring P.",
+      "notes": {
+        "08DDF5": "The shown scanner uses M8 X8. Slidame resumes M16 X8 and the linked piece resumes M16 X16. X and Y retain the helper's values."
+      }
+    },
+    {
+      "at": "07E562",
+      "count": 11,
+      "m": 8,
+      "x": 8,
+      "role": "Garakuta linked piece builds an explicit target with word registers.",
+      "notes": {
+        "07E562": "Widen accumulator and indices.",
+        "07E566": "Write piece X.",
+        "07E56B": "Write piece Y.",
+        "07E56E": "Read the owner address with X16.",
+        "07E573": "Take integer X from the owner slot.",
+        "07E579": "Take integer Y from that same slot.",
+        "07E57C": "Enter the scratch variant M16 X16. The original pointer in X is lost."
+      }
+    },
+    {
+      "at": "07E580",
+      "count": 11,
+      "m": 16,
+      "x": 16,
+      "role": "Convert the low five bits into a four-byte velocity offset.",
+      "notes": {
+        "07E582": "Restore byte indices explicitly.",
+        "07E584": "Discard the high accumulator byte and retain the 32-way heading.",
+        "07E588": "Multiply by four.",
+        "07E58A": "Read signed X from a long address independent of DB.",
+        "07E590": "Read signed upward velocity from the second word.",
+        "07E596": "Integrate with the original status restored by the motion service."
+      }
+    },
+    {
+      "at": "07E59A",
+      "count": 20,
+      "m": 16,
+      "x": 8,
+      "role": "Reacquire the linked target after motion.",
+      "notes": {
+        "07E59C": "Reload the owner base in wide X.",
+        "07E5A4": "Compute absolute integer X difference by word negation when needed.",
+        "07E5AD": "Two or more skips the Y check and the later SEP.",
+        "07E5B5": "Use the same signed magnitude rule for Y.",
+        "07E5BE": "Narrow A while preserving carry from the Y comparison.",
+        "07E5C0": "Reject a Y magnitude of two or more.",
+        "07E5C2": "Increment the arrival byte only if both post-motion distances are below two."
+      }
+    },
+    {
+      "at": "07E5C4",
+      "count": 1,
+      "m": 8,
+      "x": 16,
+      "role": "Reconverge at the contact call.",
+      "notes": {
+        "07E5C4": "The Y path enters M8 X16. The horizontal rejection arrives M16 X16. The long call has the same length on both paths."
+      }
+    },
+    {
+      "at": "01AEFA",
+      "count": 31,
+      "m": 8,
+      "x": 8,
+      "role": "Slidame measures player proximity before choosing its anchor direction.",
+      "notes": {
+        "01AEFA": "Widen only A.",
+        "01AF02": "Negate a negative horizontal difference.",
+        "01AF0B": "Reject distances of 96 or more.",
+        "01AF13": "Take the vertical magnitude.",
+        "01AF1C": "Reject distances of 64 or more.",
+        "01AF21": "Store the initial word spanning +$37 and +$38.",
+        "01AF23": "This call enters the local helper with A already wide.",
+        "01AF26": "Store the returned word at +$38.",
+        "01AF2C": "Start the motion sequence.",
+        "01AF36": "Select the approach phase.",
+        "01AF3A": "Step the control timer on both branch outcomes.",
+        "01AF3E": "Continue outside the direction selection."
+      }
+    },
+    {
+      "at": "01B0B5",
+      "count": 14,
+      "m": 8,
+      "x": 8,
+      "role": "Slidame selects a saved anchor and rounds the code to 16 rows.",
+      "notes": {
+        "01B0B5": "The movement caller enters M8 X8. $01:AF23 enters M16 X8. REP makes the payload identical.",
+        "01B0B9": "Store body X.",
+        "01B0BE": "Store body Y.",
+        "01B0C3": "Target the saved anchor X.",
+        "01B0C8": "Target the saved anchor Y.",
+        "01B0CB": "The direct service restores M16 X8.",
+        "01B0CF": "Increment the entire word.",
+        "01B0D0": "Keep five bits so heading 31 wraps to zero.",
+        "01B0D3": "Divide by two, producing 0..15. Carry now reflects the discarded bit.",
+        "01B0D4": "Return M16 X8 to either caller."
+      }
+    },
+    {
+      "at": "01AF41",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Recompute direction during each movement visit.",
+      "notes": {
+        "01AF41": "The local helper widens A and leaves it wide."
+      }
+    },
+    {
+      "at": "01AF44",
+      "count": 17,
+      "m": 16,
+      "x": 8,
+      "role": "Apply the rounded direction then check for arrival.",
+      "notes": {
+        "01AF44": "Store the rounded row as a word.",
+        "01AF47": "Multiply by four.",
+        "01AF4B": "Read signed X from $06:BB59.",
+        "01AF50": "Read upward Y from $06:BB5B.",
+        "01AF59": "Refresh the byte at +$37.",
+        "01AF5B": "Integrate the chosen velocity.",
+        "01AF5F": "Advance control.",
+        "01AF63": "Test the post-movement integer distances.",
+        "01AF66": "Z set means both are below four.",
+        "01AF68": "Otherwise continue without snapping."
+      }
+    },
+    {
+      "at": "01B0D5",
+      "count": 18,
+      "m": 8,
+      "x": 8,
+      "role": "The anchor check returns a new zero flag independently of the heading helper.",
+      "notes": {
+        "01B0DC": "Negate if the new X is left of the target.",
+        "01B0E2": "Suppress the two low bits.",
+        "01B0E5": "Return Z clear if the magnitude is at least four.",
+        "01B0EC": "Repeat for Y.",
+        "01B0F2": "Both axes below four leave Z set.",
+        "01B0F5": "Narrow A while preserving the test result."
+      }
+    },
+    {
+      "at": "01AF6B",
+      "count": 13,
+      "m": 8,
+      "x": 8,
+      "role": "Snap after a two-axis match.",
+      "notes": {
+        "01AF6B": "Clear the horizontal fraction.",
+        "01AF73": "Finish copying integer X.",
+        "01AF75": "Clear the vertical fraction.",
+        "01AF7D": "Finish copying integer Y.",
+        "01AF81": "Enter the anchored phase.",
+        "01AF83": "Continue to the common body path."
+      }
+    },
+    {
+      "at": "03C310",
+      "count": 16,
+      "m": 8,
+      "x": 8,
+      "role": "Scanner actor $3D selects the sampling, chase or follow-up substate.",
+      "notes": {
+        "03C310": "Use the even substate byte as a word offset.",
+        "03C312": "The first three handlers below sample or consume the saved target.",
+        "03C318": "A global gate bypasses contact.",
+        "03C31F": "Ignore an inactive player.",
+        "03C326": "Query overlap with the player slot in X16.",
+        "03C32C": "Carry clear preserves the previous action.",
+        "03C330": "Select capture on overlap.",
+        "03C332": "Reset its substate.",
+        "03C334": "Present after dispatch."
+      }
+    },
+    {
+      "at": "03C342",
+      "count": 9,
+      "m": 8,
+      "x": 8,
+      "role": "Capture integer player coordinates with a word accumulator.",
+      "notes": {
+        "03C347": "Save X.",
+        "03C34C": "Save Y.",
+        "03C34E": "Revert to byte A.",
+        "03C352": "Select chase substate two."
+      }
+    },
+    {
+      "at": "03C355",
+      "count": 25,
+      "m": 8,
+      "x": 8,
+      "role": "Chase compares against the saved point after integration.",
+      "notes": {
+        "03C355": "The helper returns byte registers.",
+        "03C35F": "Negate negative X displacement.",
+        "03C368": "Reject integer X magnitudes of 24 or more.",
+        "03C36F": "Repeat for Y.",
+        "03C378": "The same strict bound applies.",
+        "03C37E": "Set a five-visit hold.",
+        "03C382": "Enter substate four.",
+        "03C384": "Normalize A for the shared exit.",
+        "03C386": "Test the live player threshold separately."
+      }
+    },
+    {
+      "at": "03C388",
+      "count": 8,
+      "m": 8,
+      "x": 8,
+      "role": "Keep the same target during the short hold.",
+      "notes": {
+        "03C388": "Recompute heading from the new source without reading a fresh player position.",
+        "03C38D": "Continue the hold for nonzero remaining visits.",
+        "03C391": "Load fifteen for the pause.",
+        "03C395": "Enter substate six.",
+        "03C397": "Rejoin the threshold check."
+      }
+    },
+    {
+      "at": "03C399",
+      "count": 16,
+      "m": 8,
+      "x": 8,
+      "role": "Deferred resampling and separate live-player threshold.",
+      "notes": {
+        "03C399": "Advance control while paused.",
+        "03C39F": "Continue while the timer is nonzero.",
+        "03C3A1": "Permit a new sample on the next dispatch.",
+        "03C3A8": "Compare live player X with +$3C independently of the movement target.",
+        "03C3AC": "Lower values leave the chosen substate intact.",
+        "03C3B3": "Initialize the departure sequence.",
+        "03C3B9": "Override the substate with eight."
+      }
+    },
+    {
+      "at": "03C596",
+      "count": 11,
+      "m": 8,
+      "x": 8,
+      "role": "Prepare a direct aim query with byte registers at the call site.",
+      "notes": {
+        "03C596": "Widen A only for the four integer words.",
+        "03C59A": "Current X.",
+        "03C59F": "Current Y.",
+        "03C5A4": "Copy previously sampled player X.",
+        "03C5A9": "Copy previously sampled player Y.",
+        "03C5AC": "Narrow A before the JSL.",
+        "03C5AE": "Enter M8 X8. The trailing JSL byte selects bank $08."
+      }
+    },
+    {
+      "at": "03C5B2",
+      "count": 12,
+      "m": 8,
+      "x": 8,
+      "role": "Use the byte heading directly.",
+      "notes": {
+        "03C5B3": "Twice-shifted heading fits the byte range $00..$7C.",
+        "03C5B5": "Widen A after constructing the byte index.",
+        "03C5B7": "Read the horizontal word at $06:F324 plus four times the heading.",
+        "03C5BC": "Read the upward word two bytes later.",
+        "03C5C1": "Restore byte A.",
+        "03C5C3": "Integrate first.",
+        "03C5C7": "Advance control afterward.",
+        "03C5CB": "Both chase substates resume with byte widths."
+      }
+    },
+    {
+      "at": "04CC7D",
+      "count": 12,
+      "m": 8,
+      "x": 8,
+      "role": "An adjacent entry supplies a live player target for the Cannon Driver light shot.",
+      "notes": {
+        "04CC7D": "The proximity helper returns byte A and carry.",
+        "04CC81": "Offscreen skips aiming.",
+        "04CC83": "Use $08:DD6A to build the four scratch words locally.",
+        "04CC87": "Set carry for subtraction regardless of the preserved incoming flags.",
+        "04CC88": "Subtract the current whole heading.",
+        "04CC8A": "Select the sign of the turn from bit four.",
+        "04CC8E": "REP preserves Z. A set bit selects subtraction.",
+        "04CC93": "Otherwise add a quarter code step.",
+        "04CC96": "Merge at the stored heading."
+      }
+    },
+    {
+      "at": "04CC98",
+      "count": 17,
+      "m": 16,
+      "x": 8,
+      "role": "Turn by one quarter of a heading unit and select velocity.",
+      "notes": {
+        "04CC9B": "Subtract $0040 for the opposite turn.",
+        "04CC9E": "Store the updated heading with eight fractional bits.",
+        "04CCA2": "Select the high byte using XBA.",
+        "04CCA3": "Retain five bits.",
+        "04CCA6": "Multiply the current heading by four.",
+        "04CCAA": "Use the same long X table as the Garakuta piece.",
+        "04CCB0": "Use its upward Y word.",
+        "04CCB8": "Integrate the limited turn. CannonDriverLightMotion.Advance uses the same bit test and step."
+      }
+    },
+    {
+      "at": "04CCD6",
+      "count": 5,
+      "m": 8,
+      "x": 8,
+      "role": "Offscreen branch of the live-target caller.",
+      "notes": {
+        "04CCD8": "Set substate four.",
+        "04CCDC": "Set primary state four.",
+        "04CCDE": "Return without a new heading."
+      }
+    }
+  ],
+  "fields": [
+    {
+      "base": "Low WRAM, D zero",
+      "offset": "$0000",
+      "size": 2,
+      "meaning": "Source integer X. The direct entry takes it from the caller. The player variant copies it from the current slot.",
+      "refs": [
+        "08DD6F",
+        "08DD94",
+        "07E566",
+        "01B0B9",
+        "03C59A"
+      ]
+    },
+    {
+      "base": "Low WRAM, D zero",
+      "offset": "$0002",
+      "size": 2,
+      "meaning": "Source screen Y. This is the minuend for upward-positive displacement.",
+      "refs": [
+        "08DD74",
+        "08DDA6",
+        "07E56B",
+        "01B0BE",
+        "03C59F"
+      ]
+    },
+    {
+      "base": "Low WRAM, D zero",
+      "offset": "$0004",
+      "size": 2,
+      "meaning": "Target X, from a linked slot, stored anchor, sampled position or the live player.",
+      "refs": [
+        "08DD7A",
+        "08DD91",
+        "07E573",
+        "01B0C3",
+        "03C5A4"
+      ]
+    },
+    {
+      "base": "Low WRAM, D zero",
+      "offset": "$0006",
+      "size": 2,
+      "meaning": "Target screen Y. Higher screen coordinates produce negative upward displacement.",
+      "refs": [
+        "08DD80",
+        "08DDA9",
+        "07E579",
+        "01B0C8",
+        "03C5A9"
+      ]
+    },
+    {
+      "base": "Low WRAM, D zero",
+      "offset": "$0008",
+      "size": 2,
+      "meaning": "Horizontal magnitude, then the smaller magnitude multiplied by eight. A diagonal with both positive components $2000 wraps this comparison word to zero and selects heading zero.",
+      "refs": [
+        "08DD96",
+        "08DD9E",
+        "08DDC7",
+        "08DDD4",
+        "08DDDF"
+      ]
+    },
+    {
+      "base": "Low WRAM, D zero",
+      "offset": "$000A",
+      "size": 2,
+      "meaning": "Vertical magnitude, then the running odd multiple of the larger axis. Its high byte survives in a word return. A target 300 pixels directly above leaves $012C here, so A16 returns $0100 with heading zero.",
+      "refs": [
+        "08DDAB",
+        "08DDB3",
+        "08DDC4",
+        "08DDDD",
+        "08DDE8",
+        "08DDF1"
+      ]
+    },
+    {
+      "base": "Low WRAM, D zero",
+      "offset": "$000C",
+      "size": 2,
+      "meaning": "Twice the larger magnitude modulo 65536. It is zero for an axis magnitude of $8000.",
+      "refs": [
+        "08DDD6",
+        "08DDD8",
+        "08DDD9",
+        "08DDE6"
+      ]
+    },
+    {
+      "base": "ROM bank $06",
+      "offset": "$B04F",
+      "size": 64,
+      "meaning": "Eight groups of eight bytes. Offset bits 5, 4 and 3 encode negative X, negative upward Y and horizontal-major respectively. Only displacements 0 through 4 within each group are used. These 40 cells cover all 32 heading codes.",
+      "refs": [
+        "08DDA2",
+        "08DDB7",
+        "08DDCB",
+        "08DDEA",
+        "08DDF1"
+      ]
+    },
+    {
+      "base": "Current slot at D",
+      "offset": "+$05",
+      "size": 2,
+      "meaning": "Integer X, omitting the fractional byte at +$04 when choosing a direction.",
+      "refs": [
+        "08DD6D",
+        "07E564",
+        "01B0B7",
+        "03C598"
+      ]
+    },
+    {
+      "base": "Current slot at D",
+      "offset": "+$08",
+      "size": 2,
+      "meaning": "Integer Y, omitting the fractional byte at +$07.",
+      "refs": [
+        "08DD72",
+        "07E569",
+        "01B0BC",
+        "03C59D"
+      ]
+    },
+    {
+      "base": "Player WRAM",
+      "offset": "$09DD",
+      "size": 2,
+      "meaning": "Live integer X read by the alternate entry. Scanner state zero samples the same address separately.",
+      "refs": [
+        "08DD77",
+        "03C344",
+        "03C3A5"
+      ]
+    },
+    {
+      "base": "Player WRAM",
+      "offset": "$09E0",
+      "size": 2,
+      "meaning": "Live integer Y used by the alternate entry and sampled by the scanner.",
+      "refs": [
+        "08DD7D",
+        "03C349"
+      ]
+    },
+    {
+      "base": "Garakuta piece",
+      "offset": "+$37",
+      "size": 2,
+      "meaning": "Absolute owner base in low WRAM. The second load is needed because the heading helper replaces X with its lookup offset.",
+      "refs": [
+        "07E56E",
+        "07E570",
+        "07E576",
+        "07E59C"
+      ]
+    },
+    {
+      "base": "Garakuta piece",
+      "offset": "+$39",
+      "size": 1,
+      "meaning": "Arrival count incremented after integration on a two-axis match. GarakutaPieceMotion.Advance uses this same ordering.",
+      "refs": [
+        "07E596",
+        "07E5AD",
+        "07E5C0",
+        "07E5C2"
+      ]
+    },
+    {
+      "base": "ROM bank $06",
+      "offset": "$F2A4",
+      "size": 128,
+      "meaning": "Thirty-two signed 8.8 X and upward Y pairs. GarakutaPieceMotion reads both words at the same addresses and negates the upward term for screen movement. Only the eight codes divisible by four match $F324 exactly.",
+      "refs": [
+        "07E58A",
+        "07E590",
+        "04CCAA",
+        "04CCB0"
+      ]
+    },
+    {
+      "base": "Slidame body",
+      "offset": "+$33",
+      "size": 2,
+      "meaning": "Anchor X used for heading, tolerance and the final snap.",
+      "refs": [
+        "01B0C1",
+        "01B0DA",
+        "01AF6D",
+        "01AF71"
+      ]
+    },
+    {
+      "base": "Slidame body",
+      "offset": "+$35",
+      "size": 2,
+      "meaning": "Anchor Y in integer pixels.",
+      "refs": [
+        "01B0C6",
+        "01B0EA",
+        "01AF77",
+        "01AF7B"
+      ]
+    },
+    {
+      "base": "Slidame body",
+      "offset": "+$38",
+      "size": 2,
+      "meaning": "Rounded row word written on admission and again during movement. Its high byte at +$39 is zero here.",
+      "refs": [
+        "01AF26",
+        "01AF44",
+        "01B0D0",
+        "01B0D3"
+      ]
+    },
+    {
+      "base": "ROM bank $06",
+      "offset": "$BB59",
+      "size": 64,
+      "meaning": "Sixteen velocity pairs. A target two pixels right and eight above gives heading one, row one and signed subpixels (336,580 upward). An aligned target above gives row zero and (0,672 upward), the case represented by Slidame.cs during a rise.",
+      "refs": [
+        "01AF47",
+        "01AF4B",
+        "01AF50"
+      ]
+    },
+    {
+      "base": "Scanner at D",
+      "offset": "+$03",
+      "size": 1,
+      "meaning": "Even byte offset selecting sample, pursuit, short hold, pause or departure.",
+      "refs": [
+        "03C310",
+        "03C352",
+        "03C382",
+        "03C395",
+        "03C3A1",
+        "03C3B9"
+      ]
+    },
+    {
+      "base": "Scanner at D",
+      "offset": "+$34",
+      "size": 1,
+      "meaning": "Five movement visits during the short hold followed by fifteen pause visits unless another action intervenes.",
+      "refs": [
+        "03C37E",
+        "03C38B",
+        "03C391",
+        "03C39D"
+      ]
+    },
+    {
+      "base": "Scanner at D",
+      "offset": "+$38",
+      "size": 2,
+      "meaning": "Saved player integer X. The pursuit and short hold share this sample.",
+      "refs": [
+        "03C347",
+        "03C5A2",
+        "03C35D"
+      ]
+    },
+    {
+      "base": "Scanner at D",
+      "offset": "+$3A",
+      "size": 2,
+      "meaning": "Saved player integer Y, used for both direction and the strict 24-pixel arrival test.",
+      "refs": [
+        "03C34C",
+        "03C5A7",
+        "03C36D"
+      ]
+    },
+    {
+      "base": "Scanner at D",
+      "offset": "+$3C",
+      "size": 2,
+      "meaning": "Separate threshold against current player X which may override the next substate.",
+      "refs": [
+        "03C3A5",
+        "03C3A8",
+        "03C3AC"
+      ]
+    },
+    {
+      "base": "ROM bank $06",
+      "offset": "$F324",
+      "size": 128,
+      "meaning": "Thirty-two signed X and upward Y pairs. Heading one yields (99,501) subpixels here and (124,496) at $F2A4. The latter table therefore cannot stand in for this one at 24 non-cardinal, non-diagonal codes.",
+      "refs": [
+        "03C5B3",
+        "03C5B7",
+        "03C5BC"
+      ]
+    },
+    {
+      "base": "Moving slot at D",
+      "offset": "+$1A",
+      "size": 2,
+      "meaning": "Signed 8.8 horizontal speed loaded from the consumer's own vector table.",
+      "refs": [
+        "07E58E",
+        "01AF4E",
+        "03C5BA",
+        "04CCAE"
+      ]
+    },
+    {
+      "base": "Moving slot at D",
+      "offset": "+$1C",
+      "size": 2,
+      "meaning": "Signed 8.8 upward speed subtracted from the screen Y coordinate by $00:D9AF.",
+      "refs": [
+        "07E594",
+        "01AF53",
+        "03C5BF",
+        "04CCB4"
+      ]
+    },
+    {
+      "base": "Cannon Driver light projectile",
+      "offset": "+$39",
+      "size": 2,
+      "meaning": "Accumulator for heading in 1/256 code units. Its high byte at +$3A is subtracted from the new desired direction before turning.",
+      "refs": [
+        "04CC88",
+        "04CC90",
+        "04CC93",
+        "04CC98",
+        "04CC9B",
+        "04CC9E",
+        "04CCA2"
+      ]
+    }
+  ],
+  "pointers": [
+    {
+      "at": "07E57D",
+      "width": 3,
+      "target": "08DD85",
+      "use": "07E57C",
+      "meaning": "Owner-target call. M16 X16 at call and return."
+    },
+    {
+      "at": "01B0CC",
+      "width": 3,
+      "target": "08DD85",
+      "use": "01B0CB",
+      "meaning": "Anchor-target call. M16 X8 at call and return."
+    },
+    {
+      "at": "03C338",
+      "width": 2,
+      "target": "03C342",
+      "use": "03C312",
+      "meaning": "Sample the player once.",
+      "bank": "03"
+    },
+    {
+      "at": "03C33A",
+      "width": 2,
+      "target": "03C355",
+      "use": "03C312",
+      "meaning": "Move toward the saved point and test arrival.",
+      "bank": "03"
+    },
+    {
+      "at": "03C33C",
+      "width": 2,
+      "target": "03C388",
+      "use": "03C312",
+      "meaning": "Continue moving for the short hold.",
+      "bank": "03"
+    },
+    {
+      "at": "03C33E",
+      "width": 2,
+      "target": "03C399",
+      "use": "03C312",
+      "meaning": "Pause before resampling.",
+      "bank": "03"
+    },
+    {
+      "at": "03C340",
+      "width": 2,
+      "target": "03C3BC",
+      "use": "03C312",
+      "meaning": "Departure preparation.",
+      "bank": "03"
+    },
+    {
+      "at": "03C5AF",
+      "width": 3,
+      "target": "08DD85",
+      "use": "03C5AE",
+      "meaning": "Scanner's saved-target call. M8 X8 on both sides."
+    },
+    {
+      "at": "04CC84",
+      "width": 3,
+      "target": "08DD6A",
+      "use": "04CC83",
+      "meaning": "Live-player variant. It branches over the direct entry prologue."
+    },
+    {
+      "at": "08DDF2",
+      "width": 2,
+      "target": "06B04F",
+      "use": "08DDF1",
+      "meaning": "Heading lookup base in gameplay DB $06.",
+      "bank": "06"
+    },
+    {
+      "at": "03C5B8",
+      "width": 2,
+      "target": "06F324",
+      "use": "03C5B7",
+      "meaning": "Base of the scanner velocity pairs. DB $06 supplies the bank.",
+      "bank": "06"
+    },
+    {
+      "at": "03C5BD",
+      "width": 2,
+      "target": "06F326",
+      "use": "03C5BC",
+      "meaning": "Second component of each scanner pair.",
+      "bank": "06"
+    },
+    {
+      "at": "01AF4C",
+      "width": 2,
+      "target": "06BB59",
+      "use": "01AF4B",
+      "meaning": "Base of the rounded anchor velocity rows in DB $06.",
+      "bank": "06"
+    },
+    {
+      "at": "01AF51",
+      "width": 2,
+      "target": "06BB5B",
+      "use": "01AF50",
+      "meaning": "Second word of each anchor row.",
+      "bank": "06"
+    },
+    {
+      "at": "07E58B",
+      "width": 3,
+      "target": "06F2A4",
+      "use": "07E58A",
+      "meaning": "Long horizontal velocity base for the owner-directed shot."
+    },
+    {
+      "at": "07E591",
+      "width": 3,
+      "target": "06F2A6",
+      "use": "07E590",
+      "meaning": "Long upward velocity base for the owner-directed shot."
+    },
+    {
+      "at": "04CCAB",
+      "width": 3,
+      "target": "06F2A4",
+      "use": "04CCAA",
+      "meaning": "Long horizontal base selected after a limited turn."
+    },
+    {
+      "at": "04CCB1",
+      "width": 3,
+      "target": "06F2A6",
+      "use": "04CCB0",
+      "meaning": "Long upward base selected after a limited turn."
+    },
+    {
+      "at": "07E597",
+      "width": 3,
+      "target": "00D9AF",
+      "use": "07E596",
+      "meaning": "Integrate with the original status restored by the motion service."
+    },
+    {
+      "at": "07E5C5",
+      "width": 3,
+      "target": "08D752",
+      "use": "07E5C4",
+      "meaning": "The Y path enters M8 X16. The horizontal rejection arrives M16 X16. The long call has the same length on both paths."
+    },
+    {
+      "at": "01AF24",
+      "width": 2,
+      "target": "01B0B5",
+      "use": "01AF23",
+      "meaning": "This call enters the local helper with A already wide.",
+      "bank": "01"
+    },
+    {
+      "at": "01AF2D",
+      "width": 3,
+      "target": "08C690",
+      "use": "01AF2C",
+      "meaning": "Start the motion sequence."
+    },
+    {
+      "at": "01AF3B",
+      "width": 3,
+      "target": "08C673",
+      "use": "01AF3A",
+      "meaning": "Step the control timer on both branch outcomes."
+    },
+    {
+      "at": "01AF3F",
+      "width": 2,
+      "target": "01B01B",
+      "use": "01AF3E",
+      "meaning": "Continue outside the direction selection.",
+      "bank": "01"
+    },
+    {
+      "at": "01AF42",
+      "width": 2,
+      "target": "01B0B5",
+      "use": "01AF41",
+      "meaning": "The local helper widens A and leaves it wide.",
+      "bank": "01"
+    },
+    {
+      "at": "01AF5C",
+      "width": 3,
+      "target": "00D9AF",
+      "use": "01AF5B",
+      "meaning": "Integrate the chosen velocity."
+    },
+    {
+      "at": "01AF60",
+      "width": 3,
+      "target": "08C673",
+      "use": "01AF5F",
+      "meaning": "Advance control."
+    },
+    {
+      "at": "01AF64",
+      "width": 2,
+      "target": "01B0D5",
+      "use": "01AF63",
+      "meaning": "Test the post-movement integer distances.",
+      "bank": "01"
+    },
+    {
+      "at": "01AF69",
+      "width": 2,
+      "target": "01B01B",
+      "use": "01AF68",
+      "meaning": "Otherwise continue without snapping.",
+      "bank": "01"
+    },
+    {
+      "at": "01AF84",
+      "width": 2,
+      "target": "01B01B",
+      "use": "01AF83",
+      "meaning": "Continue to the common body path.",
+      "bank": "01"
+    },
+    {
+      "at": "03C327",
+      "width": 3,
+      "target": "08D865",
+      "use": "03C326",
+      "meaning": "Query overlap with the player slot in X16."
+    },
+    {
+      "at": "03C335",
+      "width": 3,
+      "target": "00D859",
+      "use": "03C334",
+      "meaning": "Present after dispatch."
+    },
+    {
+      "at": "03C356",
+      "width": 2,
+      "target": "03C596",
+      "use": "03C355",
+      "meaning": "The helper returns byte registers.",
+      "bank": "03"
+    },
+    {
+      "at": "03C389",
+      "width": 2,
+      "target": "03C596",
+      "use": "03C388",
+      "meaning": "Recompute heading from the new source without reading a fresh player position.",
+      "bank": "03"
+    },
+    {
+      "at": "03C39A",
+      "width": 3,
+      "target": "08C673",
+      "use": "03C399",
+      "meaning": "Advance control while paused."
+    },
+    {
+      "at": "03C3B4",
+      "width": 3,
+      "target": "08C690",
+      "use": "03C3B3",
+      "meaning": "Initialize the departure sequence."
+    },
+    {
+      "at": "03C5C4",
+      "width": 3,
+      "target": "00D9AF",
+      "use": "03C5C3",
+      "meaning": "Integrate first."
+    },
+    {
+      "at": "03C5C8",
+      "width": 3,
+      "target": "08C673",
+      "use": "03C5C7",
+      "meaning": "Advance control afterward."
+    },
+    {
+      "at": "04CC7E",
+      "width": 3,
+      "target": "00D813",
+      "use": "04CC7D",
+      "meaning": "The proximity helper returns byte A and carry."
+    },
+    {
+      "at": "04CCB9",
+      "width": 3,
+      "target": "00D9AF",
+      "use": "04CCB8",
+      "meaning": "Integrate the limited turn. CannonDriverLightMotion.Advance uses the same bit test and step."
+    }
+  ],
+  "gaps": [
+    "The comparisons use local code, ROM words and integer arithmetic. No live trace, test execution or host build was performed. NativeAim32Tests supplies an X1 lookup callback. The heading bytes used for this X2 comparison were checked separately at $06:B04F.",
+    "Slidame.cs rises vertically at 672 subpixels per visit and tests only vertical arrival. The native controller recomputes both axes. Its documented placements have matching anchor X, so the off-axis difference below does not establish a discrepancy during an ordinary encounter.",
+    "The direct entry assumes binary arithmetic and the engine's usual data bank $06. The supplied sites and one player-target consumer are covered. Other player-target callers and the downstream contact routine's full width-dependent behavior are outside the scope."
+  ],
+  "id": "x2-shared-08dd85",
+  "game": "X2",
+  "title": "Two entry points for 32-way aim and three uses of a supplied target",
+  "summary": "On the X2 USA image $08:DD85 reads four caller-supplied coordinate words. $08:DD6A fills those words from the current slot and player, then branches into the same calculation. The low accumulator byte returns a clockwise code from 0 north to 8 east, 16 south and 24 west. P and D are restored. The linked piece, scanner and Slidame calls use different width combinations and velocity tables. Their common direction calculation matches the wrapping integer operations in NativeAim32.Select."
+}

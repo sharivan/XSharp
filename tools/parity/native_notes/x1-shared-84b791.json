@@ -1,0 +1,1611 @@
+{
+  "id": "x1-shared-84b791",
+  "game": "X1",
+  "title": "Thunder Slimer defeat cadence, competing effect requests and one-shot bounce",
+  "summary": "X1 USA 1.0. Four bank $84 JSR instructions target $B791 with byte registers and the defeated owner at D. The normal state-zero path seeds one and immediately decrements it to zero, bypassing $B32A. The other callers use the service for 28 or 29 updates while counting odd clock values, eight double-decrement updates and all 239 nonzero final countdowns. It returns A8/X8 via RTS. Caller flags are ignored and carry is not a success signal. On low clock bits 000 the first branch consumes three random draws before attempting effect $02, including with a full pool. When both low bits are zero the second branch attempts effect $2B and consumes two draws only after allocation. A single vacant slot goes to $02 on a coincident tick. On remainder four modulo eight only $2B is attempted. Cleanup issues three separate fixed $02 requests at X 3320 and Y 912, 928, 944. The XSharp room patch agrees on those positions. With consecutive clocks, native and managed cleanup both occur on call 276 from an odd starting clock or 277 from an even one. The request schedules differ. Across the eight starting residues, native code attempts 34 or 35 scattered effects and 68 or 69 secondary children. ThunderSlimer.OnThink instead makes nine or ten random-position requests while Exploding is true. That predicate excludes the last 239 updates.",
+  "sources": [
+    "docs/bosses/encounters/X1-ThunderSlimer.md",
+    "docs/parity/native-code/x1/x1-service-84a4ab.md",
+    "XSharpShared/Engine/Enemies/X1/ThunderSlimerControl.cs",
+    "XSharp/Engine/Entities/Enemies/Minibosses/ThunderSlimer/ThunderSlimer.cs",
+    "XSharp/Engine/Entities/Player.cs",
+    "XSharp/Engine/RNG.cs",
+    "XSharp.Tests/ThunderSlimerTests.cs"
+  ],
+  "blocks": [
+    {
+      "at": "80D556",
+      "m": 8,
+      "x": 8,
+      "count": 4,
+      "role": "Regular actor directory",
+      "notes": {
+        "80D556": "Actor type three uses the regular 64-byte pool.",
+        "80D55A": "Double the ID to select a word at $80:F8F9 for actor $03."
+      }
+    },
+    {
+      "at": "80F9D6",
+      "m": 8,
+      "x": 8,
+      "count": 2,
+      "role": "Regular actor $03 bridge",
+      "notes": {
+        "80F9D6": "Enter the owner with byte registers."
+      }
+    },
+    {
+      "at": "84AE3D",
+      "m": 8,
+      "x": 8,
+      "count": 2,
+      "role": "The actor mode selects combat or defeat",
+      "notes": {
+        "84AE3D": "Read the byte offset at +$01.",
+        "84AE3F": "Offset four enters the defeat phase table."
+      }
+    },
+    {
+      "at": "84AF12",
+      "m": 8,
+      "x": 8,
+      "count": 15,
+      "role": "A negative weapon probe schedules phase zero for the next actor call",
+      "notes": {
+        "84AF14": "The current action runs before the probe.",
+        "84AF26": "Test the player weapon pool.",
+        "84AF2A": "Zero bypasses both damage transitions.",
+        "84AF2C": "A positive response selects a temporary hit state.",
+        "84AF30": "A negative response selects mode four.",
+        "84AF32": "Clear the phase before returning. The initial wait therefore runs from the value seeded at $B324."
+      }
+    },
+    {
+      "at": "84AF35",
+      "m": 8,
+      "x": 8,
+      "count": 14,
+      "role": "The two surviving response paths retain the combat mode",
+      "notes": {
+        "84AF37": "Set the temporary hit count.",
+        "84AF41": "A positive countdown decreases even on the hit update.",
+        "84AF47": "Restore the normal response row at zero.",
+        "84AF4B": "Skip the terrain call when the sign bit is set.",
+        "84AF51": "Finish via the body-contact service."
+      }
+    },
+    {
+      "at": "84B82B",
+      "m": 8,
+      "x": 8,
+      "count": 40,
+      "role": "Odd-tick predecessor leaves both register widths narrow",
+      "notes": {
+        "84B82D": "Load the current interval word.",
+        "84B838": "Double the integer Y displacement from $0300.",
+        "84B83A": "Save the ascending-loop origin.",
+        "84B84C": "Only a zero counter reloads the interval.",
+        "84B856": "Iterate backwards in two-byte steps.",
+        "84B85D": "Restart on the other side of the origin.",
+        "84B86D": "The other direction has its own interval countdown.",
+        "84B87A": "Stop at the exclusive byte offset $01C0.",
+        "84B87C": "Return in byte mode before the JSR at $B35D."
+      }
+    },
+    {
+      "at": "84B87F",
+      "m": 8,
+      "x": 8,
+      "count": 15,
+      "role": "The double-decrement predecessor also restores byte mode",
+      "notes": {
+        "84B881": "Take one of the eight even start offsets from the owner timer.",
+        "84B88F": "The auxiliary loop advances in steps of sixteen bytes.",
+        "84B896": "Stop at or above offset $01C0.",
+        "84B898": "Caller three thus also enters $B791 in byte mode."
+      }
+    },
+    {
+      "at": "84B301",
+      "m": 8,
+      "x": 8,
+      "count": 2,
+      "role": "Thunder Slimer defeat entry uses an even phase byte",
+      "notes": {
+        "84B301": "The local +$02 state is a byte offset into this bank.",
+        "84B303": "Dispatch six words. Only four of those paths contain a short call to $B791."
+      }
+    },
+    {
+      "at": "84B312",
+      "m": 8,
+      "x": 8,
+      "count": 9,
+      "role": "Publish the sentinel and seed the first timer",
+      "notes": {
+        "84B314": "Select offset two, then fall directly into that phase.",
+        "84B318": "The linked effect sees HP $FF while the owner is dying.",
+        "84B31A": "Raise the contact gate.",
+        "84B31E": "Emit a control request.",
+        "84B324": "The byte starts at one. The very next instruction decrements it on this update."
+      }
+    },
+    {
+      "at": "84B326",
+      "m": 8,
+      "x": 8,
+      "count": 4,
+      "role": "Call site one is bypassed on the ordinary zero-state path",
+      "notes": {
+        "84B326": "A one-byte input of one becomes zero.",
+        "84B328": "A zero result bypasses the first JSR.",
+        "84B32A": "Reachable if this phase is entered with another countdown.",
+        "84B32D": "Return to the actor bridge without inspecting service flags."
+      }
+    },
+    {
+      "at": "84B32E",
+      "m": 8,
+      "x": 8,
+      "count": 13,
+      "role": "Set up the odd-tick phase and enter it in the same update",
+      "notes": {
+        "84B330": "Select offset four.",
+        "84B332": "Raise the room control byte.",
+        "84B337": "Preserve the normal data bank across a block move.",
+        "84B33E": "MVN transfers count plus one bytes, ten here.",
+        "84B341": "Copy from $86:C4E3 to $00:0B22. Only the control transfer is relevant.",
+        "84B344": "Restore the prior data bank.",
+        "84B348": "Reset the word at +$18 to one before testing parity."
+      }
+    },
+    {
+      "at": "84B34C",
+      "m": 8,
+      "x": 8,
+      "count": 10,
+      "role": "Even ticks and the first fourteen odd ticks use caller two",
+      "notes": {
+        "84B350": "Even ticks proceed straight to the shared helper.",
+        "84B352": "Increment on odd ticks only.",
+        "84B358": "The fifteenth odd tick reaches sixteen and falls into phase six through $B361.",
+        "84B35A": "Update the auxiliary table before the shared request.",
+        "84B35D": "The request runs on both parities unless transitioning.",
+        "84B360": "Ignore all register results."
+      }
+    },
+    {
+      "at": "84B361",
+      "m": 8,
+      "x": 8,
+      "count": 5,
+      "role": "Start the double decrement without a separate wait",
+      "notes": {
+        "84B363": "Select offset six.",
+        "84B367": "Seed the low byte with sixteen.",
+        "84B369": "Keep the high byte zero for the word-index helper."
+      }
+    },
+    {
+      "at": "84B36B",
+      "m": 8,
+      "x": 8,
+      "count": 6,
+      "role": "Caller three runs for eight nonnegative decrements",
+      "notes": {
+        "84B36D": "Paired decrement yields fourteen down to zero, then $FE.",
+        "84B36F": "The negative result starts phase eight immediately.",
+        "84B371": "Use the even +$18 value as a word index.",
+        "84B374": "Request the same service after the auxiliary update.",
+        "84B377": "Return without a result check."
+      }
+    },
+    {
+      "at": "84B378",
+      "m": 8,
+      "x": 8,
+      "count": 4,
+      "role": "Final wait starts on the transition update",
+      "notes": {
+        "84B37A": "Select offset eight.",
+        "84B37E": "Start at 240 and fall directly through to the decrement."
+      }
+    },
+    {
+      "at": "84B380",
+      "m": 8,
+      "x": 8,
+      "count": 4,
+      "role": "Caller four runs for countdown values 239 through one",
+      "notes": {
+        "84B382": "The zero update takes the separate cleanup path.",
+        "84B384": "The last 239 nonzero decrements request the shared service.",
+        "84B387": "This fourth caller also ignores all flags."
+      }
+    },
+    {
+      "at": "84B388",
+      "m": 8,
+      "x": 8,
+      "count": 11,
+      "role": "Final zero bypasses all four service calls",
+      "notes": {
+        "84B38A": "Publish room state two.",
+        "84B38D": "A zero HP byte signals the linked effect to release.",
+        "84B38F": "Clear room control bytes.",
+        "84B398": "Advance the room state.",
+        "84B39D": "Apply the room event request.",
+        "84B3A3": "Complete another owner-side service before the fixed-position requests."
+      }
+    },
+    {
+      "at": "84B3A7",
+      "m": 8,
+      "x": 8,
+      "count": 14,
+      "role": "Cleanup issues three fixed requests without going through $B791",
+      "notes": {
+        "84B3AC": "Set integer X to $0CF8.",
+        "84B3B2": "Use the same $0508 descriptor as the scattered request.",
+        "84B3BB": "First attempt at Y=$0390.",
+        "84B3C5": "Second at $03A0 independently of earlier success.",
+        "84B3CF": "Third at $03B0. No random offset or cadence test here."
+      }
+    },
+    {
+      "at": "84B3D3",
+      "m": 16,
+      "x": 8,
+      "count": 9,
+      "role": "Restore four room words before releasing the owner",
+      "notes": {
+        "84B3D3": "Read four saved words from the extended WRAM bank.",
+        "84B3EC": "Finish the last restoration.",
+        "84B3EF": "Tail transfer into the common release."
+      }
+    },
+    {
+      "at": "84B791",
+      "m": 8,
+      "x": 8,
+      "count": 8,
+      "role": "Build a four-word parameter rectangle in absolute scratch RAM",
+      "notes": {
+        "84B791": "The supplied callers enter in byte mode. Only the accumulator widens here.",
+        "84B796": "Horizontal origin displacement is -32.",
+        "84B79C": "Vertical origin displacement is also -32.",
+        "84B7A2": "Both range words are $003F.",
+        "84B7A5": "These are absolute low RAM words, separate from the owner state at D."
+      }
+    },
+    {
+      "at": "84B7A8",
+      "m": 16,
+      "x": 8,
+      "count": 7,
+      "role": "Run the shared request before testing the four-step cadence",
+      "notes": {
+        "84B7AC": "The final parameter is one byte at $0008.",
+        "84B7AF": "Run the upstream helper even when no extra child will be requested.",
+        "84B7B6": "Test both low bits of the frame byte.",
+        "84B7B8": "Any nonzero remainder goes directly to the common width reset."
+      }
+    },
+    {
+      "at": "84B7BA",
+      "m": 8,
+      "x": 8,
+      "count": 1,
+      "role": "Attempt the extra small object only on remainder zero",
+      "notes": {
+        "84B7BA": "The allocator scans for a free word and returns A8 with 16-bit indexes."
+      }
+    },
+    {
+      "at": "84B7BE",
+      "m": 8,
+      "x": 16,
+      "count": 9,
+      "role": "Claim a successful slot and install controller parameters",
+      "notes": {
+        "84B7BE": "No slot means no child stores and no random calls on this branch.",
+        "84B7C0": "Increment the low status byte only.",
+        "84B7C5": "Use selector $2B in the small-effect directory.",
+        "84B7CC": "Inherit all owner flags at +$11 and set mask $32.",
+        "84B7D1": "Set child parameter $23."
+      }
+    },
+    {
+      "at": "84B7D4",
+      "m": 8,
+      "x": 16,
+      "count": 19,
+      "role": "A single random draw couples position to the horizontal speed group",
+      "notes": {
+        "84B7D9": "Store $03B8 at +$0C.",
+        "84B7DC": "First draw after successful allocation.",
+        "84B7E0": "Mask by $000C, yielding byte offsets 0, 4, 8 or 12.",
+        "84B7E4": "Read the signed X word from the selected pair.",
+        "84B7EA": "Add it to the owner integer X modulo 65536.",
+        "84B7ED": "Read the paired Y word.",
+        "84B7F3": "Apply it independently to integer Y.",
+        "84B7F9": "Store $0040 as a word, also clearing +$1F.",
+        "84B7FD": "Halve the byte offset so the same group selects one velocity word."
+      }
+    },
+    {
+      "at": "84B7FF",
+      "m": 16,
+      "x": 16,
+      "count": 9,
+      "role": "The second draw adds magnitude with the sign of the table word",
+      "notes": {
+        "84B7FF": "Draw once more. The shared helper leaves the selected index in Y.",
+        "84B803": "Keep a value from 0 to 255.",
+        "84B806": "Reuse absolute $0000 as a signed perturbation word.",
+        "84B809": "Inspect the sign of the selected base velocity.",
+        "84B80C": "Nonnegative bases leave the perturbation positive.",
+        "84B814": "Complete the word negation on negative bases.",
+        "84B815": "Save the adjusted signed perturbation."
+      }
+    },
+    {
+      "at": "84B818",
+      "m": 16,
+      "x": 16,
+      "count": 6,
+      "role": "Store the final horizontal and upward components",
+      "notes": {
+        "84B81B": "Clear carry before adding the two signed words.",
+        "84B81C": "Use the same base that supplied the sign.",
+        "84B81F": "Commit the sum at +$1A.",
+        "84B825": "The initial upward component is always $02F5."
+      }
+    },
+    {
+      "at": "84B828",
+      "m": 16,
+      "x": 16,
+      "count": 2,
+      "role": "One exit resets registers to byte mode",
+      "notes": {
+        "84B828": "A successful branch reaches this with word registers. Early exits may already have A8. Both modes leave M8/X8.",
+        "84B82A": "No caller interprets carry as a success flag."
+      }
+    },
+    {
+      "at": "84A4C6",
+      "m": 8,
+      "x": 8,
+      "count": 10,
+      "role": "The first branch uses the stricter low-three-bit test",
+      "notes": {
+        "84A4C6": "Save caller flags and widths.",
+        "84A4CC": "The passed byte is seven, so only remainder zero modulo eight qualifies.",
+        "84A4CF": "The nonzero path returns before any draw or pool search.",
+        "84A4D1": "The first draw selects a control request ahead of both position draws.",
+        "84A4DA": "Send the request. No allocation has been attempted yet."
+      }
+    },
+    {
+      "at": "84A4DE",
+      "m": 8,
+      "x": 8,
+      "count": 23,
+      "role": "Two successive random words place the first effect even when the pool is full",
+      "notes": {
+        "84A4E0": "Second draw of the scatter path.",
+        "84A4E4": "Low six bits provide an offset 0 through 63.",
+        "84A4ED": "Add the stored -32 to owner X.",
+        "84A4F4": "Save the resulting integer X at absolute $0000.",
+        "84A4F7": "Third draw provides the next step in the same generator stream.",
+        "84A504": "Apply the other -32 displacement to the owner integer Y.",
+        "84A50B": "Store the resulting Y before requesting a slot.",
+        "84A511": "Replace the X mask with packed parameters $0508.",
+        "84A514": "Attempt effect $02 first. A sole free slot is consumed here.",
+        "84A518": "Restore the incoming flags, including carry and widths. The early exit also arrives here."
+      }
+    },
+    {
+      "at": "84A519",
+      "m": 8,
+      "x": 8,
+      "count": 1,
+      "role": "Return to the four-step request",
+      "notes": {
+        "84A519": "The outer service reads the frame byte again. No success flag is returned."
+      }
+    },
+    {
+      "at": "84A462",
+      "m": 16,
+      "x": 8,
+      "count": 12,
+      "role": "Packed scatter allocator also serves the three cleanup attempts",
+      "notes": {
+        "84A462": "This is the long-call entry, including its own status save.",
+        "84A467": "Use the same first-free search as the later $2B request.",
+        "84A46B": "On exhaustion discard the request and restore status.",
+        "84A475": "The bookkeeping comparison changes a global counter. Either path claims the slot.",
+        "84A47A": "A nonnegative result rejoins allocation.",
+        "84A47C": "Clamp a negative decrement before rejoining."
+      }
+    },
+    {
+      "at": "84A481",
+      "m": 8,
+      "x": 16,
+      "count": 9,
+      "role": "Initialize the first child without changing the caller scratch words",
+      "notes": {
+        "84A481": "Alternate bookkeeping increment.",
+        "84A484": "Claim the slot by incrementing its zero status byte.",
+        "84A489": "The first child has pool ID two.",
+        "84A48F": "The packed low byte gives family eight.",
+        "84A495": "The high byte gives parameter five.",
+        "84A498": "Reset the local byte at +$18."
+      }
+    },
+    {
+      "at": "84A49B",
+      "m": 8,
+      "x": 16,
+      "count": 6,
+      "role": "Copy the integer scatter origin",
+      "notes": {
+        "84A4A0": "Copy absolute scratch X.",
+        "84A4A6": "Copy absolute scratch Y.",
+        "84A4A9": "Restore the status saved by $A462. The exhaustion path can reach this with A8."
+      }
+    },
+    {
+      "at": "84A4AA",
+      "m": 16,
+      "x": 8,
+      "count": 1,
+      "role": "Return after the first child attempt",
+      "notes": {
+        "84A4AA": "These callers resume with a word accumulator and byte indexes."
+      }
+    },
+    {
+      "at": "8282D3",
+      "m": 8,
+      "x": 8,
+      "count": 13,
+      "role": "Shared first-free search over 31 small-object slots",
+      "notes": {
+        "8282D3": "Normalize A and both indexes to words. The caller at $84:A467 already has X16.",
+        "8282D5": "First candidate is $1928.",
+        "8282D8": "Both status and the phase byte must be zero.",
+        "8282DB": "Success enters the short shared exit.",
+        "8282DF": "Stride 32 bytes.",
+        "8282E3": "Stop before $1D08.",
+        "8282EA": "On exhaustion return one in A8 with Z clear and X16."
+      }
+    },
+    {
+      "at": "82833B",
+      "m": 16,
+      "x": 16,
+      "count": 2,
+      "role": "Return the vacant short address in X",
+      "notes": {
+        "82833B": "Select A8 and force Z set. X and Y remain wide."
+      }
+    },
+    {
+      "at": "849086",
+      "m": 16,
+      "x": 16,
+      "count": 13,
+      "role": "One shared seed step for either request",
+      "notes": {
+        "849086": "Preserve caller flags and widths. No instruction here modifies X or Y.",
+        "84908E": "Triple the old seed modulo 65536.",
+        "849091": "Save the low product byte in B.",
+        "849094": "Commit the upper product byte as the new seed high byte.",
+        "849098": "Add the old low byte with carry clear.",
+        "84909B": "The returned low byte is the new seed low byte, which supplies every mask here.",
+        "84909E": "Restore status without changing the low result."
+      }
+    },
+    {
+      "at": "84909F",
+      "m": 16,
+      "x": 16,
+      "count": 1,
+      "role": "Return the current random accumulator",
+      "notes": {
+        "84909F": "The two additional draws at $B7DC and $B7FF resume with word registers."
+      }
+    },
+    {
+      "at": "80D35B",
+      "m": 8,
+      "x": 8,
+      "count": 19,
+      "role": "The normal small-object pass runs occupied records in ascending order",
+      "notes": {
+        "80D35D": "Start at the same address used by the allocator.",
+        "80D365": "Ignore inactive records.",
+        "80D36D": "Double the pool-specific selector.",
+        "80D36F": "The second child uses the $2B directory word.",
+        "80D375": "One record occupies $20 bytes.",
+        "80D378": "The exclusive limit is $1D08."
+      }
+    },
+    {
+      "at": "80F522",
+      "m": 8,
+      "x": 8,
+      "count": 2,
+      "role": "Small effect $2B relay",
+      "notes": {
+        "80F522": "Enter the secondary child controller."
+      }
+    },
+    {
+      "at": "83F945",
+      "m": 8,
+      "x": 8,
+      "count": 9,
+      "role": "Only the first child update reads parameter $23 as a descriptor number",
+      "notes": {
+        "83F947": "An initialized record skips setup.",
+        "83F949": "Set the latch immediately.",
+        "83F94F": "Mask to seven bits.",
+        "83F953": "Multiply by four. This parent selects displacement $8C."
+      }
+    },
+    {
+      "at": "83F955",
+      "m": 16,
+      "x": 16,
+      "count": 18,
+      "role": "Initialize controller metadata without changing either velocity",
+      "notes": {
+        "83F959": "Clear the hidden high byte before transferring a byte selector to wide X.",
+        "83F95A": "Read the first byte of the four-byte record.",
+        "83F966": "Only inherited bits four through six remain after this mask.",
+        "83F975": "Install the queue choice.",
+        "83F97C": "Clear the per-child update counter."
+      }
+    },
+    {
+      "at": "83F97E",
+      "m": 8,
+      "x": 16,
+      "count": 3,
+      "role": "The special high-parameter motion override is skipped here",
+      "notes": {
+        "83F980": "A word BIT at +$0A tests bit seven of +$0B through N.",
+        "83F982": "Parameter $23 has a clear sign. Preserve the velocities supplied by $B791."
+      }
+    },
+    {
+      "at": "83F984",
+      "m": 16,
+      "x": 16,
+      "count": 12,
+      "role": "Other producers can opt into replacement velocities",
+      "notes": {
+        "83F987": "High-bit parameters instead set acceleration $30.",
+        "83F989": "First alternate draw selects horizontal speed.",
+        "83F996": "Second alternate draw selects vertical speed."
+      }
+    },
+    {
+      "at": "83F9A3",
+      "m": 16,
+      "x": 16,
+      "count": 8,
+      "role": "The allocation index determines alternating submission",
+      "notes": {
+        "83F9A5": "Subtract the pool origin from the direct page.",
+        "83F9AA": "Bit five distinguishes adjacent 32-byte slots.",
+        "83F9AC": "Overwrite the original parameter with zero or $20.",
+        "83F9B1": "Tail-start the sequence. No movement occurs on this initialization update."
+      }
+    },
+    {
+      "at": "83F9B5",
+      "m": 8,
+      "x": 8,
+      "count": 17,
+      "role": "A strict crossing is tested before culling and integration",
+      "notes": {
+        "83F9B9": "A cleared threshold prevents repeat bounces.",
+        "83F9BD": "When Y is at or above the threshold in screen space, do nothing. Equality does not bounce.",
+        "83F9BF": "When unsigned Y exceeds $03B8, reset the integer word to that line.",
+        "83F9C1": "Consume the one-time threshold.",
+        "83F9C9": "Logically shift the modular negation of the old upward speed right by one.",
+        "83F9CE": "Increment the local counter before testing bounds.",
+        "83F9D4": "Carry clear keeps the child.",
+        "83F9D6": "Out-of-range children leave before integration."
+      }
+    },
+    {
+      "at": "83F9DA",
+      "m": 8,
+      "x": 8,
+      "count": 8,
+      "role": "Move before choosing the submission parity",
+      "notes": {
+        "83F9DA": "Subtract both acceleration bytes and integrate.",
+        "83F9DE": "Advance the child sequence.",
+        "83F9E4": "Carry becomes local frame parity.",
+        "83F9E7": "Even slot numbers use the opposite carry test.",
+        "83F9E9": "Odd slots skip odd updates."
+      }
+    },
+    {
+      "at": "83F9ED",
+      "m": 8,
+      "x": 8,
+      "count": 2,
+      "role": "An even slot submits on odd updates",
+      "notes": {
+        "83F9ED": "Even updates skip submission for an even slot.",
+        "83F9EF": "Submit only on the selected parity."
+      }
+    },
+    {
+      "at": "83F9F3",
+      "m": 8,
+      "x": 8,
+      "count": 1,
+      "role": "Unselected parity",
+      "notes": {
+        "83F9F3": "Return after motion without a visibility request."
+      }
+    },
+    {
+      "at": "82806E",
+      "m": 8,
+      "x": 8,
+      "count": 16,
+      "role": "Secondary child camera check returns carry set outside",
+      "notes": {
+        "828073": "Use integer X relative to camera X.",
+        "82807A": "Unsigned X distance plus 64 must be below 384.",
+        "82807D": "Failing X returns carry immediately.",
+        "828089": "Unsigned Y distance plus 64 must be below 352.",
+        "82808C": "Return A8 without disturbing carry."
+      }
+    },
+    {
+      "at": "828174",
+      "m": 8,
+      "x": 8,
+      "count": 17,
+      "role": "Apply both unsigned acceleration bytes before movement",
+      "notes": {
+        "82817A": "Isolate vertical acceleration $40.",
+        "828183": "Subtract 64 from the upward word before the first integration.",
+        "828188": "Use the horizontal acceleration at +$1F, zero here.",
+        "828191": "The original signed horizontal speed therefore remains constant.",
+        "828193": "Continue through the shared 16.8 position adder."
+      }
+    },
+    {
+      "at": "82820B",
+      "m": 16,
+      "x": 8,
+      "count": 25,
+      "role": "Horizontal speed adds to X and upward speed subtracts from Y",
+      "notes": {
+        "82820D": "Read X fraction and integer low byte.",
+        "828211": "Save the updated low pair.",
+        "82821C": "Propagate carry with sign extension to the remaining X byte.",
+        "828225": "Subtract the updated vertical speed from the low Y pair.",
+        "828230": "A negative speed supplies a high extension of $FF.",
+        "828237": "Propagate the borrow to the high Y byte.",
+        "82823C": "Restore status saved by the movement entry."
+      }
+    },
+    {
+      "at": "82823D",
+      "m": 8,
+      "x": 8,
+      "count": 1,
+      "role": "Return from integration",
+      "notes": {
+        "82823D": "The child continues to its sequence and parity test."
+      }
+    },
+    {
+      "at": "828398",
+      "m": 8,
+      "x": 8,
+      "count": 6,
+      "role": "Common slot release clears three words",
+      "notes": {
+        "82839A": "Clear both status and first-update latch.",
+        "82839C": "Clear local action bytes.",
+        "82839E": "Clear the visibility pair. Fractional positions and velocities survive."
+      }
+    }
+  ],
+  "fields": [
+    {
+      "base": "Thunder Slimer at D",
+      "offset": "+$01",
+      "size": 1,
+      "meaning": "Primary mode. A negative weapon result selects four for defeat.",
+      "refs": [
+        "84AE3D",
+        "84AF30"
+      ]
+    },
+    {
+      "base": "Thunder Slimer at D",
+      "offset": "+$02",
+      "size": 1,
+      "meaning": "Even defeat offset. Combat clears it when arming defeat.",
+      "refs": [
+        "84AF32",
+        "84B301",
+        "84B314",
+        "84B330",
+        "84B363",
+        "84B37A"
+      ]
+    },
+    {
+      "base": "Thunder Slimer at D",
+      "offset": "+$05",
+      "size": 2,
+      "meaning": "Owner integer X supplies the centers for both requests.",
+      "refs": [
+        "84A4EA",
+        "84B7E8"
+      ]
+    },
+    {
+      "base": "Thunder Slimer at D",
+      "offset": "+$08",
+      "size": 2,
+      "meaning": "Owner integer Y supplies both centers and the preceding auxiliary index.",
+      "refs": [
+        "84A501",
+        "84B7F0",
+        "84B832"
+      ]
+    },
+    {
+      "base": "Thunder Slimer at D",
+      "offset": "+$11",
+      "size": 1,
+      "meaning": "Flags copied into the $2B child after OR with $32.",
+      "refs": [
+        "84B7C8"
+      ]
+    },
+    {
+      "base": "Thunder Slimer at D",
+      "offset": "+$18",
+      "size": 2,
+      "meaning": "The early and final countdowns use the low byte. The odd-tick phase initializes both bytes and the indexed phase explicitly clears the high byte.",
+      "refs": [
+        "84B324",
+        "84B326",
+        "84B348",
+        "84B352",
+        "84B367",
+        "84B369",
+        "84B36D",
+        "84B37E",
+        "84B380",
+        "84B881"
+      ]
+    },
+    {
+      "base": "Thunder Slimer at D",
+      "offset": "+$27",
+      "size": 1,
+      "meaning": "HP sentinel $FF throughout the wait. Cleanup publishes zero.",
+      "refs": [
+        "84B318",
+        "84B38D"
+      ]
+    },
+    {
+      "base": "Thunder Slimer at D",
+      "offset": "+$30",
+      "size": 1,
+      "meaning": "Contact suppression increments on defeat entry.",
+      "refs": [
+        "84B31A"
+      ]
+    },
+    {
+      "base": "Small effect at $1928 + $20 times slot",
+      "offset": "+$00",
+      "size": 2,
+      "meaning": "Vacancy is a zero word. Success increments only status, leaving the first-update latch clear.",
+      "refs": [
+        "8282D8",
+        "84A484",
+        "84B7C0",
+        "83F945",
+        "83F949",
+        "82839A"
+      ]
+    },
+    {
+      "base": "Small effect at $1928 + $20 times slot",
+      "offset": "+$04",
+      "size": 1,
+      "meaning": "Fractional X enters the 16.8 position adder without a producer reset.",
+      "refs": [
+        "82820D",
+        "828211"
+      ]
+    },
+    {
+      "base": "Small effect at $1928 + $20 times slot",
+      "offset": "+$05",
+      "size": 2,
+      "meaning": "Integer X, scattered for $02 or group-relative for $2B.",
+      "refs": [
+        "84A4A0",
+        "84B7EA",
+        "828071",
+        "82821E"
+      ]
+    },
+    {
+      "base": "Small effect at $1928 + $20 times slot",
+      "offset": "+$07",
+      "size": 1,
+      "meaning": "Fractional Y remains separate from the integer bounce clamp.",
+      "refs": [
+        "828223",
+        "828227",
+        "83F9BF"
+      ]
+    },
+    {
+      "base": "Small effect at $1928 + $20 times slot",
+      "offset": "+$08",
+      "size": 2,
+      "meaning": "Integer Y checked against the one-shot threshold before culling.",
+      "refs": [
+        "84A4A6",
+        "84B7F3",
+        "83F9BB",
+        "83F9BF",
+        "828080"
+      ]
+    },
+    {
+      "base": "Small effect at $1928 + $20 times slot",
+      "offset": "+$0A",
+      "size": 1,
+      "meaning": "Directory selector two for the first request, $2B for the second.",
+      "refs": [
+        "84A489",
+        "84B7C5",
+        "80D36B"
+      ]
+    },
+    {
+      "base": "Small effect at $1928 + $20 times slot",
+      "offset": "+$0B",
+      "size": 1,
+      "meaning": "First child receives five. The second starts at $23 and replaces this byte with slot parity after descriptor lookup.",
+      "refs": [
+        "84A495",
+        "84B7D1",
+        "83F94D",
+        "83F980",
+        "83F9AC",
+        "83F9E5"
+      ]
+    },
+    {
+      "base": "Small effect at $1928 + $20 times slot",
+      "offset": "+$0C",
+      "size": 2,
+      "meaning": "Secondary Y threshold $03B8, or 952 pixels. Zero disables further bounces.",
+      "refs": [
+        "84B7D9",
+        "83F9B7",
+        "83F9C1"
+      ]
+    },
+    {
+      "base": "Small effect at $1928 + $20 times slot",
+      "offset": "+$10",
+      "size": 1,
+      "meaning": "Local update counter used to alternate submission between neighboring slots.",
+      "refs": [
+        "83F97C",
+        "83F9CE",
+        "83F9E2"
+      ]
+    },
+    {
+      "base": "Small effect at $1928 + $20 times slot",
+      "offset": "+$11",
+      "size": 1,
+      "meaning": "Owner flags OR $32 at spawn. Child setup then preserves bits four through six.",
+      "refs": [
+        "84B7CC",
+        "83F964",
+        "83F968",
+        "83F970"
+      ]
+    },
+    {
+      "base": "Small effect at $1928 + $20 times slot",
+      "offset": "+$12",
+      "size": 1,
+      "meaning": "Child submission class from the selected control record.",
+      "refs": [
+        "83F975"
+      ]
+    },
+    {
+      "base": "Small effect at $1928 + $20 times slot",
+      "offset": "+$16",
+      "size": 1,
+      "meaning": "First child receives eight from the low packed byte. Second child installs its own family from the descriptor.",
+      "refs": [
+        "84A48F",
+        "83F97A"
+      ]
+    },
+    {
+      "base": "Small effect at $1928 + $20 times slot",
+      "offset": "+$18",
+      "size": 1,
+      "meaning": "The first child clears this field. The second assigns a lookup byte in its first update.",
+      "refs": [
+        "84A498",
+        "83F962"
+      ]
+    },
+    {
+      "base": "Small effect at $1928 + $20 times slot",
+      "offset": "+$1A",
+      "size": 2,
+      "meaning": "Horizontal velocity in signed 8.8 units. The parameter avoids random replacement on the first update.",
+      "refs": [
+        "84B81F",
+        "83F982",
+        "82818B",
+        "828191",
+        "82820F"
+      ]
+    },
+    {
+      "base": "Small effect at $1928 + $20 times slot",
+      "offset": "+$1C",
+      "size": 2,
+      "meaning": "Upward velocity begins at 757. The single bounce applies a modular negation and logical halving before gravity.",
+      "refs": [
+        "84B825",
+        "83F9C3",
+        "83F9CA",
+        "82817D",
+        "828183",
+        "828225"
+      ]
+    },
+    {
+      "base": "Small effect at $1928 + $20 times slot",
+      "offset": "+$1E",
+      "size": 1,
+      "meaning": "Vertical acceleration 64 is subtracted before each movement.",
+      "refs": [
+        "84B7F9",
+        "828178",
+        "82817A"
+      ]
+    },
+    {
+      "base": "Small effect at $1928 + $20 times slot",
+      "offset": "+$1F",
+      "size": 1,
+      "meaning": "The high byte of the $0040 initialization store clears horizontal acceleration.",
+      "refs": [
+        "84B7F9",
+        "828186",
+        "828188"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "+$00",
+      "size": 2,
+      "meaning": "Absolute scratch X starts at -32, becomes the scatter coordinate, then holds signed speed jitter on second-child success.",
+      "refs": [
+        "84B796",
+        "84A4ED",
+        "84A4F4",
+        "84A49D",
+        "84B806",
+        "84B815",
+        "84B818"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "+$02",
+      "size": 2,
+      "meaning": "Absolute scratch Y starts at -32 and becomes the scatter coordinate.",
+      "refs": [
+        "84B79C",
+        "84A504",
+        "84A50B",
+        "84A4A3"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "+$04",
+      "size": 2,
+      "meaning": "X mask $003F, replaced with the chosen offset and then descriptor $0508.",
+      "refs": [
+        "84B7A2",
+        "84A4E4",
+        "84A4E7",
+        "84A511",
+        "84A48C",
+        "84A492"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "+$06",
+      "size": 2,
+      "meaning": "Y mask $003F and then the sampled offset.",
+      "refs": [
+        "84B7A5",
+        "84A4FB",
+        "84A4FE"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "+$08",
+      "size": 1,
+      "meaning": "Scatter cadence mask seven, not the owner direct-page Y word.",
+      "refs": [
+        "84B7AC",
+        "84A4CC"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "+$AA1",
+      "size": 1,
+      "meaning": "Room control byte raised on entry and cleared at completion.",
+      "refs": [
+        "84B332",
+        "84B38F"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "+$B9C",
+      "size": 1,
+      "meaning": "One global byte controls the odd phase timer and both cadence gates.",
+      "refs": [
+        "84B34C",
+        "84B7B3",
+        "84A4C9"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "+$BA6",
+      "size": 2,
+      "meaning": "Shared generator state. The returned low byte equals the new low seed byte.",
+      "refs": [
+        "849089",
+        "84908E",
+        "849094",
+        "849098",
+        "84909B"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "+$1E4D",
+      "size": 2,
+      "meaning": "Camera X for pre-motion culling.",
+      "refs": [
+        "828073"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "+$1E50",
+      "size": 2,
+      "meaning": "Camera Y for pre-motion culling.",
+      "refs": [
+        "828082"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "+$1E89",
+      "size": 1,
+      "meaning": "Room state receives two at cleanup.",
+      "refs": [
+        "84B38A"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "+$1F9D",
+      "size": 1,
+      "meaning": "Bookkeeping changed only after a successful first-child allocation in the reviewed path.",
+      "refs": [
+        "84A477",
+        "84A47C",
+        "84A481"
+      ]
+    },
+    {
+      "base": "Offset pair at $86:C537 + four times group",
+      "offset": "+$00",
+      "size": 2,
+      "meaning": "Signed X offsets are -20, -29, +29, +20 in group order.",
+      "refs": [
+        "84B7E4",
+        "84B7EA"
+      ]
+    },
+    {
+      "base": "Offset pair at $86:C537 + four times group",
+      "offset": "+$02",
+      "size": 2,
+      "meaning": "Signed Y offsets are -20, -23, -23, -20 in the same order.",
+      "refs": [
+        "84B7ED",
+        "84B7F3"
+      ]
+    },
+    {
+      "base": "Velocity word at $86:C311 + two times group",
+      "offset": "+$00",
+      "size": 2,
+      "meaning": "Signed bases are -512, -256, +256, +512. Each receives 0 through 255 extra units of magnitude from the next draw.",
+      "refs": [
+        "84B809",
+        "84B81C",
+        "84B81F"
+      ]
+    }
+  ],
+  "pointers": [
+    {
+      "at": "80F8F9",
+      "width": 2,
+      "target": "80F9D6",
+      "use": "80D55A",
+      "meaning": "Thunder Slimer regular actor bridge.",
+      "bank": "80"
+    },
+    {
+      "at": "80F9D7",
+      "width": 3,
+      "target": "84AE3D",
+      "use": "80F9D6",
+      "meaning": "Program bank $84 owner entry."
+    },
+    {
+      "at": "84AE44",
+      "width": 2,
+      "target": "84AF12",
+      "use": "84AE3F",
+      "meaning": "Combat state with the damage probe.",
+      "bank": "84"
+    },
+    {
+      "at": "84AE46",
+      "width": 2,
+      "target": "84B301",
+      "use": "84AE3F",
+      "meaning": "Defeat state containing all four callers.",
+      "bank": "84"
+    },
+    {
+      "at": "84AF27",
+      "width": 3,
+      "target": "849B43",
+      "use": "84AF26",
+      "meaning": "Weapon hit probe."
+    },
+    {
+      "at": "84AF4E",
+      "width": 3,
+      "target": "8491BE",
+      "use": "84AF4D",
+      "meaning": "Conditional terrain update on a surviving path."
+    },
+    {
+      "at": "84AF52",
+      "width": 3,
+      "target": "849B03",
+      "use": "84AF51",
+      "meaning": "Body-contact tail transfer."
+    },
+    {
+      "at": "84B306",
+      "width": 2,
+      "target": "84B312",
+      "use": "84B303",
+      "meaning": "Publish the defeat sentinel.",
+      "bank": "84"
+    },
+    {
+      "at": "84B308",
+      "width": 2,
+      "target": "84B326",
+      "use": "84B303",
+      "meaning": "Decrement an initial wait.",
+      "bank": "84"
+    },
+    {
+      "at": "84B30A",
+      "width": 2,
+      "target": "84B34C",
+      "use": "84B303",
+      "meaning": "Count odd ticks.",
+      "bank": "84"
+    },
+    {
+      "at": "84B30C",
+      "width": 2,
+      "target": "84B36B",
+      "use": "84B303",
+      "meaning": "Decrement twice per admitted update.",
+      "bank": "84"
+    },
+    {
+      "at": "84B30E",
+      "width": 2,
+      "target": "84B380",
+      "use": "84B303",
+      "meaning": "Count down the final wait.",
+      "bank": "84"
+    },
+    {
+      "at": "84B310",
+      "width": 2,
+      "target": "84B388",
+      "use": "84B303",
+      "meaning": "Immediate cleanup entry.",
+      "bank": "84"
+    },
+    {
+      "at": "84B31F",
+      "width": 3,
+      "target": "8088A2",
+      "use": "84B31E",
+      "meaning": "One-time defeat request."
+    },
+    {
+      "at": "84B32B",
+      "width": 2,
+      "target": "84B791",
+      "use": "84B32A",
+      "meaning": "Initial-wait caller.",
+      "bank": "84"
+    },
+    {
+      "at": "84B35B",
+      "width": 2,
+      "target": "84B82B",
+      "use": "84B35A",
+      "meaning": "Odd-tick auxiliary update.",
+      "bank": "84"
+    },
+    {
+      "at": "84B35E",
+      "width": 2,
+      "target": "84B791",
+      "use": "84B35D",
+      "meaning": "Odd-count phase caller.",
+      "bank": "84"
+    },
+    {
+      "at": "84B372",
+      "width": 2,
+      "target": "84B87F",
+      "use": "84B371",
+      "meaning": "Even-indexed auxiliary update.",
+      "bank": "84"
+    },
+    {
+      "at": "84B375",
+      "width": 2,
+      "target": "84B791",
+      "use": "84B374",
+      "meaning": "Double-decrement caller.",
+      "bank": "84"
+    },
+    {
+      "at": "84B385",
+      "width": 2,
+      "target": "84B791",
+      "use": "84B384",
+      "meaning": "Final-wait caller.",
+      "bank": "84"
+    },
+    {
+      "at": "84B39E",
+      "width": 3,
+      "target": "848000",
+      "use": "84B39D",
+      "meaning": "Room event control."
+    },
+    {
+      "at": "84B3A4",
+      "width": 3,
+      "target": "84A37F",
+      "use": "84B3A3",
+      "meaning": "Owner-side completion request."
+    },
+    {
+      "at": "84B3BC",
+      "width": 3,
+      "target": "84A462",
+      "use": "84B3BB",
+      "meaning": "First fixed position."
+    },
+    {
+      "at": "84B3C6",
+      "width": 3,
+      "target": "84A462",
+      "use": "84B3C5",
+      "meaning": "Second fixed position."
+    },
+    {
+      "at": "84B3D0",
+      "width": 3,
+      "target": "84A462",
+      "use": "84B3CF",
+      "meaning": "Third fixed position."
+    },
+    {
+      "at": "84B3F0",
+      "width": 3,
+      "target": "828398",
+      "use": "84B3EF",
+      "meaning": "Release the actor."
+    },
+    {
+      "at": "84B339",
+      "width": 2,
+      "target": "86C4E3",
+      "use": "84B341",
+      "meaning": "Ten-byte source address. The move instruction encodes source bank $86.",
+      "bank": "86"
+    },
+    {
+      "at": "84B33C",
+      "width": 2,
+      "target": "7E0B22",
+      "use": "84B341",
+      "meaning": "Low WRAM destination, represented by the canonical $7E mirror. MVN encodes bank zero.",
+      "bank": "7E"
+    },
+    {
+      "at": "84B7B0",
+      "width": 3,
+      "target": "84A4C6",
+      "use": "84B7AF",
+      "meaning": "Parameter-driven shared request, ahead of the frame gate."
+    },
+    {
+      "at": "84B7BB",
+      "width": 3,
+      "target": "8282D3",
+      "use": "84B7BA",
+      "meaning": "First-free small-effect slot."
+    },
+    {
+      "at": "84B7DD",
+      "width": 3,
+      "target": "849086",
+      "use": "84B7DC",
+      "meaning": "Draw the shared group index."
+    },
+    {
+      "at": "84B800",
+      "width": 3,
+      "target": "849086",
+      "use": "84B7FF",
+      "meaning": "Draw the speed perturbation from the next state."
+    },
+    {
+      "at": "84B7E5",
+      "width": 2,
+      "target": "86C537",
+      "use": "84B7E4",
+      "meaning": "Signed X offsets, stride four.",
+      "bank": "86"
+    },
+    {
+      "at": "84B7EE",
+      "width": 2,
+      "target": "86C539",
+      "use": "84B7ED",
+      "meaning": "Signed Y offsets in the second word of each pair.",
+      "bank": "86"
+    },
+    {
+      "at": "84B80A",
+      "width": 2,
+      "target": "86C311",
+      "use": "84B809",
+      "meaning": "Base speed sign test, stride two.",
+      "bank": "86"
+    },
+    {
+      "at": "84B81D",
+      "width": 2,
+      "target": "86C311",
+      "use": "84B81C",
+      "meaning": "Use the same base to complete the speed.",
+      "bank": "86"
+    },
+    {
+      "at": "84A4D2",
+      "width": 3,
+      "target": "849086",
+      "use": "84A4D1",
+      "meaning": "Control selector draw."
+    },
+    {
+      "at": "84A4DB",
+      "width": 3,
+      "target": "8088A2",
+      "use": "84A4DA",
+      "meaning": "Control request before positioning."
+    },
+    {
+      "at": "84A4E1",
+      "width": 3,
+      "target": "849086",
+      "use": "84A4E0",
+      "meaning": "Scatter X draw."
+    },
+    {
+      "at": "84A4F8",
+      "width": 3,
+      "target": "849086",
+      "use": "84A4F7",
+      "meaning": "Scatter Y draw."
+    },
+    {
+      "at": "84A515",
+      "width": 3,
+      "target": "84A462",
+      "use": "84A514",
+      "meaning": "Create the scattered $02 effect."
+    },
+    {
+      "at": "84A468",
+      "width": 3,
+      "target": "8282D3",
+      "use": "84A467",
+      "meaning": "First search for an effect slot."
+    },
+    {
+      "at": "80F425",
+      "width": 2,
+      "target": "80F522",
+      "use": "80D36F",
+      "meaning": "Bank $80 word at $F3CF plus twice $2B.",
+      "bank": "80"
+    },
+    {
+      "at": "80F523",
+      "width": 3,
+      "target": "83F945",
+      "use": "80F522",
+      "meaning": "Secondary child entry in bank $83."
+    },
+    {
+      "at": "83F98A",
+      "width": 3,
+      "target": "849086",
+      "use": "83F989",
+      "meaning": "Optional replacement draw."
+    },
+    {
+      "at": "83F997",
+      "width": 3,
+      "target": "849086",
+      "use": "83F996",
+      "meaning": "Second optional draw."
+    },
+    {
+      "at": "83F9B2",
+      "width": 3,
+      "target": "848F07",
+      "use": "83F9B1",
+      "meaning": "Select the sequence."
+    },
+    {
+      "at": "83F9D1",
+      "width": 3,
+      "target": "82806E",
+      "use": "83F9D0",
+      "meaning": "Pre-motion bounds check."
+    },
+    {
+      "at": "83F9D7",
+      "width": 3,
+      "target": "828398",
+      "use": "83F9D6",
+      "meaning": "Release outside the bounds."
+    },
+    {
+      "at": "83F9DB",
+      "width": 3,
+      "target": "828174",
+      "use": "83F9DA",
+      "meaning": "Signed movement service."
+    },
+    {
+      "at": "83F9DF",
+      "width": 3,
+      "target": "848EEA",
+      "use": "83F9DE",
+      "meaning": "Sequence advance."
+    },
+    {
+      "at": "83F9F0",
+      "width": 3,
+      "target": "8280B4",
+      "use": "83F9EF",
+      "meaning": "Submit on the chosen slot parity."
+    },
+    {
+      "at": "83F95B",
+      "width": 2,
+      "target": "86E025",
+      "use": "83F95A",
+      "meaning": "One field of the child control directory indexed with a four-byte stride.",
+      "bank": "86"
+    },
+    {
+      "at": "83F973",
+      "width": 2,
+      "target": "86E028",
+      "use": "83F972",
+      "meaning": "One field of the child control directory indexed with a four-byte stride.",
+      "bank": "86"
+    },
+    {
+      "at": "83F978",
+      "width": 2,
+      "target": "86E026",
+      "use": "83F977",
+      "meaning": "One field of the child control directory indexed with a four-byte stride.",
+      "bank": "86"
+    },
+    {
+      "at": "83F9AF",
+      "width": 2,
+      "target": "86E027",
+      "use": "83F9AE",
+      "meaning": "One field of the child control directory indexed with a four-byte stride.",
+      "bank": "86"
+    }
+  ],
+  "gaps": [
+    "The timing comparison starts at the first defeat update and assumes one clock increment per admitted update. X1LogicCounter includes a phase offset. Active slot occupancy, held clocks, the exact engine-to-ROM phase and actual visible results remain unmeasured.",
+    "The two direct request paths use 238, 240 or 243 generator calls over a full uninterrupted defeat if every secondary request succeeds. The reviewed managed call site explicitly consumes 18 or 20 draws. These counts exclude unrelated callers, child updates and any downstream engine work.",
+    "A reproducible arithmetic case starts with seed $0D37, clock remainder zero and at least two free slots. The next low bytes are 94, 212, 56, 100, 233. The native scatter offset is (-12, +24), followed by a child at (-29, -23) with horizontal speed -489. The two managed coordinate draws alone yield (-2, -12). A static enumeration over 65536 seeds for each admitting residue found all 1024 combinations of group and speed perturbation, with 64 seeds per combination. This is a property of the arithmetic, not observed gameplay frequency.",
+    "Child $2B initializes without movement. Before subsequent integrations it bounces only when integer Y exceeds 952, clears the threshold and halves the modular velocity negation. Out-of-bounds culling precedes gravity and movement. Residual fractions and the number of successful allocations are unknown. The ordinary $86 data bank follows the supplied X1 mapping."
+  ]
+}

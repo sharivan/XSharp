@@ -1,0 +1,1726 @@
+{
+  "id": "x1-actor-0f",
+  "game": "X1",
+  "title": "Crusher patrol direction, drill probes and head linkage",
+  "summary": "X1 USA 1.0, SHA-1 449A00631208FBCC8D58209E66D0D488674B7FB1. Main ID $0F dispatches to $82:9682 and creates an independent hostile-pool $09 head. The source receipt, packaged rows and Crusher classes agree on this pairing. The 16-bit BIT at $82:9783 selects patrol direction from bit 6 of +$33, cleared on creation and later changed by reversals. The host instead reuses its constructor's initialRight. This predicts different patrol restarts after a rightward turn. Also, reattachment writes a word at head +$03, clearing the horizontal fraction. All 15 packaged type 3 rows are in stage $00 with subtype zero. Their decimal (stream index, X, Y) tuples are (12,1116,304), (13,1096,304), (14,1120,296), (15,1168,288), (16,1184,280), (17,1216,272), (18,1232,304), (20,1408,288), (22,1488,282), (23,1568,344), (25,1664,288), (27,1840,304), (28,1904,288), (30,1968,280), (31,2064,296). Their presence does not imply simultaneous admission.",
+  "sources": [
+    "docs/enemies/native/crusher-source.json",
+    "docs/enemies/common-enemy-roster.md",
+    "docs/parity/x1-intro/README.md",
+    "docs/parity/x1-intro/object-palettes.md",
+    "XSharp.LevelSandbox/Assets/Levels/X1/00.xlevel",
+    "XSharp.Enemies.X1/Enemies/Functional/Crusher.cs",
+    "XSharp.Enemies.X1/Enemies/Functional/CrusherMotion.cs",
+    "XSharp.Enemies.X1/Enemies/Functional/CrusherParts.cs",
+    "XSharp.Tests/CrusherMotionTests.cs",
+    "XSharp.Tests/CrusherIntegrationTests.cs"
+  ],
+  "blocks": [
+    {
+      "at": "80D546",
+      "m": 8,
+      "x": 8,
+      "count": 12,
+      "role": "Resolve a main enemy by identity.",
+      "notes": {
+        "80D54A": "Store previous integer X.",
+        "80D54E": "Store previous integer Y.",
+        "80D554": "Clear display bit 7.",
+        "80D558": "Double ID $0F for the $1E byte offset.",
+        "80D55A": "Read a program-bank word at $80:F911."
+      }
+    },
+    {
+      "at": "80FA12",
+      "m": 8,
+      "x": 8,
+      "count": 2,
+      "role": "Bridge main ID $0F to Crusher.",
+      "notes": {
+        "80FA12": "Call the root in bank $82 with A and indexes byte-sized.",
+        "80FA16": "Return to the scheduler. The release exit can leave X wide. RTS is width independent."
+      }
+    },
+    {
+      "at": "829682",
+      "m": 8,
+      "x": 8,
+      "count": 7,
+      "role": "Dispatch lifetime state and recombine facing.",
+      "notes": {
+        "829682": "Use +$01 as a byte offset. Main dispatch forces byte widths at $80:D506.",
+        "829684": "Dispatch one of three local handlers before updating attributes.",
+        "829689": "Keep the low six bits from the current attributes.",
+        "82968B": "Reapply +$33, including the patrol direction bit.",
+        "82968D": "Commit after the handler. No indexed load follows the wide-index release path."
+      }
+    },
+    {
+      "at": "829696",
+      "m": 8,
+      "x": 8,
+      "count": 12,
+      "role": "Initialize health and enforce the two-carrier limit.",
+      "notes": {
+        "829696": "Common enemy initialization sets +$01 to 2. ID $0F uses the pair at $86:A600 for assembly $20 and style index $1E.",
+        "82969C": "Choose damage row one.",
+        "8296A0": "Set attribute bits $30.",
+        "8296A4": "Set contact damage four.",
+        "8296A6": "Set health four.",
+        "8296A8": "Collect matching main-pool addresses, excluding self from the count.",
+        "8296AE": "Y is a byte count. Values below 4 mean fewer than two other carriers.",
+        "8296B0": "Release this record on excess occupancy. The helper leaves X wide."
+      }
+    },
+    {
+      "at": "8296B4",
+      "m": 8,
+      "x": 16,
+      "count": 1,
+      "role": "Return from a rejected birth.",
+      "notes": {
+        "8296B4": "No head allocation occurs on this path."
+      }
+    },
+    {
+      "at": "84A1D0",
+      "m": 8,
+      "x": 8,
+      "count": 26,
+      "role": "Count same-ID records without counting the caller.",
+      "notes": {
+        "84A1D0": "Use word headers and addresses.",
+        "84A1D5": "Begin at $0E68.",
+        "84A1DB": "Only a fully zero header is skipped.",
+        "84A1E2": "Compare the candidate identity with the caller's +$0A.",
+        "84A1E6": "A different ID contributes nothing.",
+        "84A1E9": "Write a tentative word at scratch +Y.",
+        "84A1ED": "Keep the current direct page for comparison.",
+        "84A1F3": "Self does not advance the output index.",
+        "84A1F5": "Each other match adds two bytes.",
+        "84A1F9": "Step one $40-byte main record.",
+        "84A200": "Exclude $1228. This scans 15 main records.",
+        "84A202": "Return byte widths."
+      }
+    },
+    {
+      "at": "8296B5",
+      "m": 8,
+      "x": 8,
+      "count": 14,
+      "role": "Choose ordering and request the head slot.",
+      "notes": {
+        "8296B7": "Use order 4 unless displaced by another carrier.",
+        "8296BB": "Only one other match supplies a peer address.",
+        "8296BF": "Fetch its 16-bit base from absolute scratch.",
+        "8296C7": "A peer below order 4 leaves this body at order 4.",
+        "8296C9": "Otherwise choose order zero.",
+        "8296CF": "Set the acceleration term to $40.",
+        "8296D1": "Search eight $40-byte hostile records from $1428 through $15E8. The caller does not branch on allocation failure."
+      }
+    },
+    {
+      "at": "8296D5",
+      "m": 8,
+      "x": 16,
+      "count": 23,
+      "role": "Link the two records and freeze the patrol anchor.",
+      "notes": {
+        "829700": "Store collider offset $C8CB.",
+        "829704": "Save the spawn integer X as patrol center.",
+        "829706": "Return to byte A.",
+        "8296D5": "On a vacancy X points to the selected hostile record. Activate its low header byte.",
+        "8296DA": "Assign hostile ID $09.",
+        "8296DD": "Store the full child address at body +$34.",
+        "8296DF": "Widen A and clear carry.",
+        "8296E2": "Store the body's direct page as the child's +$0C backlink.",
+        "8296E7": "Copy integer X, preserving the head slot's fraction.",
+        "8296EC": "Copy integer Y the same way.",
+        "8296F1": "Add two to the word starting at body +$12. The preceding TDC and loads preserve cleared carry.",
+        "8296F4": "Write both head +$12 and +$13, including the adjacent high byte.",
+        "8296F7": "Narrow indexes only.",
+        "8296FB": "Clear the byte at +$33 without disturbing +$34."
+      }
+    },
+    {
+      "at": "829709",
+      "m": 8,
+      "x": 8,
+      "count": 10,
+      "role": "Schedule joint retirement outside the wider viewport.",
+      "notes": {
+        "829709": "$82:806E returns carry clear for relative X in [-64,320) and Y in [-64,288).",
+        "829711": "Schedule body lifetime offset 4.",
+        "829715": "Load the linked hostile address as a word.",
+        "829719": "Schedule the same lifetime offset on the head. Neither record is released here.",
+        "82970D": "Only an in-range body dispatches an action."
+      }
+    },
+    {
+      "at": "82971F",
+      "m": 8,
+      "x": 8,
+      "count": 27,
+      "role": "Update the body, then evaluate weapon damage.",
+      "notes": {
+        "829723": "Select patrol, wind-up, extended control or destruction from the second word table.",
+        "829726": "Reload the live style attributes.",
+        "829730": "Test player weapons.",
+        "829734": "No hit continues to player contact.",
+        "829738": "Clear attribute bits 1 through 3 on a hit.",
+        "829742": "Select body destruction for a subsequent action dispatch.",
+        "829752": "A head with no remaining health keeps its own cleanup state.",
+        "829756": "Otherwise choose detached head action 8.",
+        "829759": "Start that action at step zero.",
+        "82972C": "Submit the body before damage detection.",
+        "82973E": "Nonzero low health still permits player contact.",
+        "82974A": "Mark the head's +$2A with $7F to suppress a later redundant carrier-death request."
+      }
+    },
+    {
+      "at": "82975F",
+      "m": 8,
+      "x": 8,
+      "count": 2,
+      "role": "Run body contact.",
+      "notes": {
+        "82975F": "Call the shared player contact service."
+      }
+    },
+    {
+      "at": "82976C",
+      "m": 8,
+      "x": 8,
+      "count": 20,
+      "role": "Start or resume patrol from the current facing latch.",
+      "notes": {
+        "829772": "Latch entry so this visit has no patrol displacement.",
+        "829776": "Force linked head action zero.",
+        "829779": "Reset its substep.",
+        "829783": "V receives bit 14 of +$32..33, which is bit 6 of +$33.",
+        "829785": "Set means retain +192 in signed 8.8 units.",
+        "829787": "Clear chooses -192. Creation clears +$33 and patrol restarts retain it.",
+        "829790": "Delay probing for 32 moving visits.",
+        "829794": "Start patrol selector one.",
+        "82976E": "A nonzero substep selects a moving visit.",
+        "82977E": "The following BIT uses a word operand.",
+        "82978A": "Store three quarters of a pixel per visit with that sign."
+      }
+    },
+    {
+      "at": "829799",
+      "m": 8,
+      "x": 8,
+      "count": 37,
+      "role": "Turn on integer bounds or side contacts.",
+      "notes": {
+        "82979E": "Subtract the stored patrol center from integer X.",
+        "8297A0": "Keep the signed difference in scratch.",
+        "8297A3": "Negate only a negative difference.",
+        "8297AC": "Distances below 64 preserve the existing direction.",
+        "8297B3": "Test the original sign, not the magnitude.",
+        "8297B6": "At the right bound keep negative speed and facing zero.",
+        "8297BD": "At either bound install inward velocity.",
+        "8297BF": "X remains byte-sized. Store just the facing byte.",
+        "8297C3": "Perform one horizontal integration.",
+        "8297C7": "Resolve the terrain contacts using the body descriptor.",
+        "8297CF": "Neither low side bit means no reversal.",
+        "8297D9": "Reverse stored velocity after movement.",
+        "8297E1": "Toggle facing for future movement and reentry.",
+        "8297E5": "Zero at entry admits an alignment check.",
+        "8297E7": "A decrement to zero still skips this visit's check.",
+        "8297E9": "Continue to animation and head follow."
+      }
+    },
+    {
+      "at": "8297EB",
+      "m": 8,
+      "x": 8,
+      "count": 9,
+      "role": "Request preparation only after both probes pass.",
+      "notes": {
+        "8297ED": "Test low four bits of integer X, ignoring its fraction.",
+        "8297EF": "An unaligned X keeps the gate open for later visits.",
+        "8297F1": "Probe the two columns in order.",
+        "8297F4": "Z clear reloads the retry delay.",
+        "8297F8": "Change body action to 2.",
+        "8297FA": "Clear its entry latch. The success return skips animation and the ordinary head copy."
+      }
+    },
+    {
+      "at": "8297FD",
+      "m": 8,
+      "x": 8,
+      "count": 4,
+      "role": "Delay a failed probe and continue patrol.",
+      "notes": {
+        "829801": "Advance the current animation.",
+        "829805": "Copy body integer coordinates into the head.",
+        "8297FF": "Reload 30 visits on scan failure."
+      }
+    },
+    {
+      "at": "829808",
+      "m": 8,
+      "x": 8,
+      "count": 12,
+      "role": "Begin preparation on the next body visit.",
+      "notes": {
+        "829814": "Request action 2 on the head.",
+        "829817": "Reset the head substep.",
+        "82980A": "An already initialized preparation checks the marker instead.",
+        "82980C": "Enter this step once.",
+        "82981E": "Load body selector 2. This entry has no coordinate-copy tail."
+      }
+    },
+    {
+      "at": "829823",
+      "m": 8,
+      "x": 8,
+      "count": 15,
+      "role": "Release the head when the current animation is terminal.",
+      "notes": {
+        "829825": "If bit 7 is clear, advance and follow without release.",
+        "829829": "Select extended control on the body.",
+        "829833": "Select attached drilling on the head.",
+        "829836": "Reset head step.",
+        "829840": "Animation advances even on transition.",
+        "829844": "Refresh the head's integer coordinates.",
+        "82982B": "Start its six-way step dispatch at zero.",
+        "82983C": "Wide X writes a signed two-pixel shake increment to +$37..38."
+      }
+    },
+    {
+      "at": "829847",
+      "m": 8,
+      "x": 8,
+      "count": 2,
+      "role": "Select one of six extended-control steps.",
+      "notes": {
+        "829849": "Use even offsets 0 through $0A. Stop before the six inline words."
+      }
+    },
+    {
+      "at": "829858",
+      "m": 8,
+      "x": 8,
+      "count": 11,
+      "role": "Store launch height and start shake timing.",
+      "notes": {
+        "829862": "Save integer Y high byte.",
+        "829866": "Set an eight-visit countdown.",
+        "82985A": "Select step 2.",
+        "82985E": "Save integer Y low byte.",
+        "82986A": "Load selector 12."
+      }
+    },
+    {
+      "at": "82986F",
+      "m": 8,
+      "x": 8,
+      "count": 7,
+      "role": "End shaking and request one burst.",
+      "notes": {
+        "829871": "A nonzero remainder branches to the parity check.",
+        "829875": "Set the signal-wait step before allocation.",
+        "829877": "Clear both shake bytes for signal reuse.",
+        "82987B": "Search the 31-record small pool. Return with byte A and wide indexes."
+      }
+    },
+    {
+      "at": "82987F",
+      "m": 8,
+      "x": 16,
+      "count": 15,
+      "role": "Initialize the optional small $10 burst.",
+      "notes": {
+        "829881": "Activate a successful allocation.",
+        "829886": "Assign small ID $10.",
+        "829889": "Select variant zero.",
+        "829895": "Copy integer X.",
+        "82987F": "On exhaustion leave the body in its new step.",
+        "82988E": "Copy the body attributes.",
+        "82989A": "Copy integer Y.",
+        "82989F": "Return indexes to byte mode."
+      }
+    },
+    {
+      "at": "8298A2",
+      "m": 8,
+      "x": 8,
+      "count": 14,
+      "role": "Shake only on odd stage-clock samples.",
+      "notes": {
+        "8298A5": "Move stage clock bit zero into carry.",
+        "8298A6": "Even skips both the displacement and the sign flip.",
+        "8298AC": "Add the signed shake amount to integer X.",
+        "8298B6": "Negate the shake amount for the next odd visit.",
+        "8298BA": "Always advance the script on this branch.",
+        "8298BE": "Maintain integer head alignment."
+      }
+    },
+    {
+      "at": "8298C1",
+      "m": 8,
+      "x": 8,
+      "count": 11,
+      "role": "Read the signed low signal byte.",
+      "notes": {
+        "8298C3": "Zero only advances the script.",
+        "8298C5": "Positive requests upward movement.",
+        "8298C9": "Negative selects recovery step $0A.",
+        "8298CD": "Zero horizontal speed.",
+        "8298D2": "Set upward velocity to -2 pixels per update. This path returns before animation."
+      }
+    },
+    {
+      "at": "8298D7",
+      "m": 8,
+      "x": 8,
+      "count": 8,
+      "role": "Begin ascent or continue waiting.",
+      "notes": {
+        "8298D9": "Select step 6.",
+        "8298DD": "Clear the velocity fraction.",
+        "8298E1": "Set upward speed to one pixel.",
+        "8298E3": "Both positive and zero signals advance animation."
+      }
+    },
+    {
+      "at": "8298E8",
+      "m": 8,
+      "x": 8,
+      "count": 10,
+      "role": "Compare the new height with launch Y.",
+      "notes": {
+        "8298E8": "Integrate vertical speed before comparison.",
+        "8298F0": "Compare saved launch Y against current integer Y.",
+        "8298F4": "If launch Y is lower numerically, continue ascending.",
+        "8298F8": "At or above launch height wait for reattachment.",
+        "8298FA": "Advance the script."
+      }
+    },
+    {
+      "at": "8298FF",
+      "m": 8,
+      "x": 8,
+      "count": 6,
+      "role": "Wait for the return signal to clear.",
+      "notes": {
+        "829901": "A nonzero low byte keeps waiting.",
+        "829903": "Zero resets body action and substep, retaining +$33.",
+        "829907": "Advance before returning."
+      }
+    },
+    {
+      "at": "82990C",
+      "m": 8,
+      "x": 8,
+      "count": 9,
+      "role": "Recover from a negative head signal.",
+      "notes": {
+        "829914": "Continue while the high velocity byte minus 2 has bit 7 set.",
+        "829918": "Return to the signal wait on reaching +2 pixels per visit.",
+        "82990C": "Accelerate and integrate using the +$40 vertical increment.",
+        "82991A": "Clear the low signal byte only.",
+        "82991C": "Advance animation."
+      }
+    },
+    {
+      "at": "829921",
+      "m": 8,
+      "x": 8,
+      "count": 6,
+      "role": "Run deferred carrier destruction.",
+      "notes": {
+        "829923": "Choose lifetime retirement on the next outer dispatch.",
+        "829925": "Request the shared explosion.",
+        "82992B": "Then use drop row 3."
+      }
+    },
+    {
+      "at": "829930",
+      "m": 8,
+      "x": 8,
+      "count": 1,
+      "role": "Release the carrier.",
+      "notes": {
+        "829930": "The common release service clears a nonzero placement backlink in bank $7E and then clears the actor header. X returns wide."
+      }
+    },
+    {
+      "at": "829934",
+      "m": 8,
+      "x": 16,
+      "count": 1,
+      "role": "Return to the attribute merge.",
+      "notes": {
+        "829934": "RTS after the release helper."
+      }
+    },
+    {
+      "at": "829935",
+      "m": 8,
+      "x": 8,
+      "count": 9,
+      "role": "Check left before right.",
+      "notes": {
+        "829935": "Use zero vertical probe offset.",
+        "829939": "Select signed horizontal offset -8.",
+        "829942": "Select +8 from the same restored Y.",
+        "829944": "Use the same scan and return its flags.",
+        "82993B": "Start the first scan.",
+        "82993E": "Skip the second column on a clear Z result."
+      }
+    },
+    {
+      "at": "829948",
+      "m": 8,
+      "x": 8,
+      "count": 11,
+      "role": "Sample a column from the original carrier Y.",
+      "notes": {
+        "829950": "Save the starting integer Y word.",
+        "829952": "$84:90A0 returns a zero-extended terrain code and preserves M16/X8.",
+        "829959": "Codes at least $0D take the upper classifier.",
+        "829960": "Codes 1 through 12 terminate this scan.",
+        "82994A": "Set a 16-sample budget.",
+        "82995E": "Zero permits the next row."
+      }
+    },
+    {
+      "at": "829962",
+      "m": 16,
+      "x": 8,
+      "count": 18,
+      "role": "Classify the upper codes and restore Y on exhaustion or rejection.",
+      "notes": {
+        "829965": "$34 terminates the scan.",
+        "829974": "Advance by 16 integer pixels.",
+        "829980": "LDA of saved Y sets the returned Z on this path.",
+        "829982": "Restore Y without changing Z.",
+        "829984": "SEP #$20 narrows A and preserves Z. A saved Y of zero therefore mimics success on the nominal failure path.",
+        "82996A": "$35 accepts the column.",
+        "82996F": "$3B also accepts. Other upper codes allow scanning deeper.",
+        "82997C": "The row budget remains byte-sized.",
+        "82997E": "Stop after offsets 0 through 240 inclusive."
+      }
+    },
+    {
+      "at": "829987",
+      "m": 16,
+      "x": 8,
+      "count": 4,
+      "role": "Restore Y and explicitly indicate success.",
+      "notes": {
+        "829989": "Write back the original height.",
+        "82998B": "Set both M and Z, unlike the ordinary rejection exit."
+      }
+    },
+    {
+      "at": "82998E",
+      "m": 8,
+      "x": 8,
+      "count": 8,
+      "role": "Copy integer coordinates through the child pointer.",
+      "notes": {
+        "829990": "Load the full slot address.",
+        "829994": "Copy X without the head's fraction at +$04.",
+        "829999": "Copy Y without the fraction at +$07.",
+        "82999C": "Restore both byte widths.",
+        "82998E": "Switch to word positions and 16-bit absolute slot indexing."
+      }
+    },
+    {
+      "at": "80D4F9",
+      "m": 8,
+      "x": 8,
+      "count": 4,
+      "role": "Resolve hostile IDs separately.",
+      "notes": {
+        "80D4FB": "Use the hostile identity times two.",
+        "80D4FD": "ID $09 selects the word at $80:F7A5."
+      }
+    },
+    {
+      "at": "80F821",
+      "m": 8,
+      "x": 8,
+      "count": 2,
+      "role": "Bridge the hostile head.",
+      "notes": {
+        "80F821": "Call $82:859B with direct page set to the allocated head."
+      }
+    },
+    {
+      "at": "82859B",
+      "m": 8,
+      "x": 8,
+      "count": 6,
+      "role": "Dispatch the head lifetime.",
+      "notes": {
+        "82859D": "Set damage selector one for the duration of dispatch.",
+        "8285A1": "Use the separate head lifetime table.",
+        "8285A4": "Clear the selector before returning.",
+        "82859F": "Hostile dispatch forces byte widths at $80:D4A9 before indexing the lifetime table."
+      }
+    },
+    {
+      "at": "8285AD",
+      "m": 8,
+      "x": 8,
+      "count": 22,
+      "role": "Initialize head health and collision independently.",
+      "notes": {
+        "8285AF": "Select active lifetime 2.",
+        "8285B3": "Set contact damage four.",
+        "8285B5": "Set health four.",
+        "8285B9": "Reset chain status.",
+        "8285BB": "Clear the carrier-death marker.",
+        "8285C3": "Replace the earlier +$2F value with the staged resource byte.",
+        "8285C9": "Set vertical increment $40.",
+        "8285CB": "Zero horizontal increment. Neither velocity word is initialized here.",
+        "8285D2": "Use the independent $C0E0 collider.",
+        "8285D8": "Select assembly $20."
+      }
+    },
+    {
+      "at": "8285DB",
+      "m": 8,
+      "x": 8,
+      "count": 35,
+      "role": "Execute a head action before checking damage.",
+      "notes": {
+        "828601": "Test weapons.",
+        "828605": "No hit joins player contact.",
+        "828615": "For attached drilling inspect chain state.",
+        "828619": "Detached lethal hits take a different branch.",
+        "828625": "Also select carrier destruction through the backlink.",
+        "8285DD": "Dispatch through five local words.",
+        "8285E5": "Read the carrier backlink.",
+        "8285EA": "Take only facing bit 6 from its attributes.",
+        "8285F0": "Merge stage-specific attributes from the data bank.",
+        "8285FB": "Zero low health skips presentation.",
+        "82860F": "A surviving hit also joins contact.",
+        "82861D": "Otherwise select early head destruction."
+      }
+    },
+    {
+      "at": "82862B",
+      "m": 8,
+      "x": 8,
+      "count": 3,
+      "role": "Keep detached movement after a lethal result.",
+      "notes": {
+        "82862D": "Write $B0, including low health $30."
+      }
+    },
+    {
+      "at": "828630",
+      "m": 8,
+      "x": 8,
+      "count": 14,
+      "role": "Coordinate an extended head death.",
+      "notes": {
+        "828632": "A zero link marker takes the ordinary destruction route.",
+        "828636": "A nonzero marker selects extended cleanup step $0E.",
+        "828638": "Reset its internal cleanup state.",
+        "828640": "Keep the carrier in action 4.",
+        "828645": "Force body step 8.",
+        "828648": "Hold the body with low signal byte 8."
+      }
+    },
+    {
+      "at": "82864E",
+      "m": 8,
+      "x": 8,
+      "count": 2,
+      "role": "Finish contact processing.",
+      "notes": {
+        "82864E": "Run player contact through the shared service."
+      }
+    },
+    {
+      "at": "82865D",
+      "m": 8,
+      "x": 8,
+      "count": 6,
+      "role": "Hold the head during patrol.",
+      "notes": {
+        "828665": "Select script 11 once.",
+        "82865F": "Do not restart the script every visit."
+      }
+    },
+    {
+      "at": "82866A",
+      "m": 8,
+      "x": 8,
+      "count": 7,
+      "role": "Animate the head during wind-up.",
+      "notes": {
+        "828672": "Start selector 11.",
+        "828676": "Advance even on entry.",
+        "82866C": "Skip reinitialization on subsequent visits."
+      }
+    },
+    {
+      "at": "82867B",
+      "m": 8,
+      "x": 8,
+      "count": 5,
+      "role": "Handle early head destruction.",
+      "notes": {
+        "828683": "Schedule release.",
+        "82867B": "Request the explosion.",
+        "82867F": "Clear chain state."
+      }
+    },
+    {
+      "at": "828686",
+      "m": 8,
+      "x": 8,
+      "count": 2,
+      "role": "Select detached behavior.",
+      "notes": {
+        "828688": "A separate three-entry table controls the detached fall."
+      }
+    },
+    {
+      "at": "828691",
+      "m": 8,
+      "x": 8,
+      "count": 16,
+      "role": "Start detached motion.",
+      "notes": {
+        "828691": "Zero both signed velocity words.",
+        "82869B": "Select script 4.",
+        "8286A1": "Default to the falling step.",
+        "8286A5": "Skip chain release if none are marked.",
+        "8286A9": "Otherwise use the forward chain-break step.",
+        "8286AD": "Break one link every two visits.",
+        "8286AF": "Begin with pointer offset zero."
+      }
+    },
+    {
+      "at": "8286B2",
+      "m": 8,
+      "x": 8,
+      "count": 18,
+      "role": "Break seven links in ascending pointer order.",
+      "notes": {
+        "8286B4": "Wait for the two-visit timer.",
+        "8286BE": "Fetch one word from +$31 plus the byte cursor.",
+        "8286C0": "Signal the link and reset its subordinate step.",
+        "8286CA": "Move to the next word.",
+        "8286CE": "Offsets zero through 12 cover seven records.",
+        "8286D2": "Proceed to falling."
+      }
+    },
+    {
+      "at": "8286D5",
+      "m": 8,
+      "x": 8,
+      "count": 31,
+      "role": "Terminate the detached fall on lost visibility or ground.",
+      "notes": {
+        "828701": "So does $34.",
+        "828705": "For other upper codes switch to +8.",
+        "828713": "$34 rejects.",
+        "828715": "Call the terrain-breaking helper.",
+        "8286D7": "Check prior visibility before motion.",
+        "8286D9": "Accelerate and integrate the head.",
+        "8286DD": "Resolve terrain.",
+        "8286E5": "Without floor contact keep falling.",
+        "8286E7": "Request an explosion on contact.",
+        "8286EF": "Probe 32 pixels below.",
+        "8286F5": "Probe the left side first.",
+        "8286F9": "Zero goes directly to the next probe without changing +$29.",
+        "8286FD": "Low nonzero codes suppress the break request.",
+        "82870B": "A zero second result takes the break path.",
+        "82870F": "Codes 1..12 reject.",
+        "82871A": "Schedule head release."
+      }
+    },
+    {
+      "at": "82871D",
+      "m": 8,
+      "x": 8,
+      "count": 2,
+      "role": "Select one of eight attached steps.",
+      "notes": {
+        "82871F": "Use +$03 as an even byte offset into the table at $82:8722."
+      }
+    },
+    {
+      "at": "828732",
+      "m": 8,
+      "x": 8,
+      "count": 11,
+      "role": "Arm the drill.",
+      "notes": {
+        "828734": "Next step is the pre-drill wait.",
+        "828736": "Reset both velocity words.",
+        "828740": "Wait 30 visits.",
+        "828744": "Load selector 4."
+      }
+    },
+    {
+      "at": "828749",
+      "m": 8,
+      "x": 8,
+      "count": 21,
+      "role": "Allocate the chain after the delay.",
+      "notes": {
+        "828753": "Seed the flight timer to 24.",
+        "828755": "Clear landing count and the long-flight indicator.",
+        "828761": "Request seven links using 16-bit indexes.",
+        "828764": "Negative result indicates a complete set.",
+        "828768": "Failure resets carrier action and substep.",
+        "828774": "Both outcomes finish with an animation advance.",
+        "82874B": "A nonzero timer takes only an animation tick.",
+        "82874F": "Select descent.",
+        "82875B": "Restart selector 4.",
+        "82876E": "Reset head action and substep too."
+      }
+    },
+    {
+      "at": "8288D1",
+      "m": 8,
+      "x": 16,
+      "count": 40,
+      "role": "Reserve links in descending pointer order and undo partial reservations.",
+      "notes": {
+        "828902": "Copy integer head X.",
+        "828907": "Copy integer head Y.",
+        "828910": "Repeat for offsets 12,10,8,6,4,2,0.",
+        "828913": "Store Y low byte at head +$3F. Success gives $FE. Failure gives the unallocated even offset.",
+        "828915": "A complete set returns with N set.",
+        "828917": "This is absolute $003F, not direct-page +$3F. Partial failure can leave the failed offset in the head.",
+        "828921": "Reload a previously assigned pointer.",
+        "828923": "Clear that small slot's low activity byte only.",
+        "828926": "Continue rollback until CPY reports equality.",
+        "8288D1": "Start with byte offset 12.",
+        "8288D4": "Request a small record. The scan preserves wide Y.",
+        "8288D8": "On failure leave the index at the failed offset.",
+        "8288DF": "Assign small ID $11.",
+        "8288E2": "Preserve the pointer cursor while indexing by stage.",
+        "8288E5": "Clear the hidden accumulator byte before the wide TAY.",
+        "8288F5": "Merge facing, staged attributes and the stage entry.",
+        "8288FB": "Copy the head order.",
+        "82890C": "Store the address at +$31 plus Y.",
+        "82891D": "When Y reaches 12 no earlier reservations remain."
+      }
+    },
+    {
+      "at": "828928",
+      "m": 8,
+      "x": 16,
+      "count": 1,
+      "role": "Return the link result in N.",
+      "notes": {
+        "828928": "Negative on complete allocation. Final CPY sets N clear on failure."
+      }
+    },
+    {
+      "at": "828779",
+      "m": 8,
+      "x": 8,
+      "count": 5,
+      "role": "Descend with the drill.",
+      "notes": {
+        "828779": "Apply acceleration before checking flight duration.",
+        "828781": "After expiry pull the carrier down too.",
+        "828784": "Join terrain resolution.",
+        "82877F": "A nonnegative timer takes the countdown path."
+      }
+    },
+    {
+      "at": "828786",
+      "m": 8,
+      "x": 8,
+      "count": 18,
+      "role": "Clamp the first long descent and respond to a landing.",
+      "notes": {
+        "828788": "A remaining flight count skips the transition.",
+        "828792": "Resolve head terrain.",
+        "82878A": "Move zero to $FF.",
+        "82878C": "Remember long flight.",
+        "82878E": "Clear vertical speed on the transition.",
+        "82879A": "No support jumps to chain positioning.",
+        "82879E": "Select repeated landing step 6.",
+        "8287A2": "Request the shared impact response.",
+        "8287A8": "Set a 16-visit window.",
+        "8287AA": "Call the terrain change routine.",
+        "8287AD": "Refresh chain positions."
+      }
+    },
+    {
+      "at": "8287B0",
+      "m": 8,
+      "x": 8,
+      "count": 28,
+      "role": "Limit repeated landing checks.",
+      "notes": {
+        "8287B2": "Window expiry ends this cycle.",
+        "8287BA": "A negative flight timer enables carrier displacement.",
+        "8287C1": "If countdown reaches zero, mark long flight and reset vertical speed.",
+        "8287D3": "No contact continues chain positioning.",
+        "8287D8": "Increment the landing counter.",
+        "8287DC": "The third observed landing in this step ends the cycle without sampling.",
+        "8287DE": "For counts 1 or 2 sample a low nibble.",
+        "8287E4": "Use thresholds 6 and 14 at $86:C10B..C10C.",
+        "8287E7": "Below threshold ends the cycle.",
+        "8287EB": "Otherwise return to descent."
+      }
+    },
+    {
+      "at": "8287EE",
+      "m": 8,
+      "x": 8,
+      "count": 11,
+      "role": "Send the optional negative carrier signal.",
+      "notes": {
+        "828803": "Position the links.",
+        "8287F0": "Begin the retraction wait.",
+        "8287F4": "Reload 30 visits.",
+        "8287F8": "No long flight skips the carrier write.",
+        "8287FE": "With byte A, decrement only carrier +$37. Zero becomes $FF."
+      }
+    },
+    {
+      "at": "828806",
+      "m": 8,
+      "x": 8,
+      "count": 14,
+      "role": "Request carrier ascent after the wait.",
+      "notes": {
+        "828808": "A nonzero counter defers ascent.",
+        "828814": "Set upward velocity to two pixels per visit.",
+        "82880C": "Select retraction.",
+        "82881C": "Send byte one to carrier +$37."
+      }
+    },
+    {
+      "at": "828822",
+      "m": 8,
+      "x": 8,
+      "count": 10,
+      "role": "Detect crossing above the carrier.",
+      "notes": {
+        "828822": "Integrate upward motion.",
+        "828826": "Widen A and indexes for the comparison and both following writes.",
+        "828831": "This decrement spans body +$37..38, unlike the earlier byte decrement.",
+        "828837": "STA writes word $000C across head +$03 and +$04, clearing the horizontal fraction.",
+        "828839": "Release the links.",
+        "82882F": "Head Y at or below carrier height keeps the chain."
+      }
+    },
+    {
+      "at": "82883C",
+      "m": 16,
+      "x": 16,
+      "count": 2,
+      "role": "Keep the chain during retraction.",
+      "notes": {
+        "82883E": "Continue to link interpolation with byte widths."
+      }
+    },
+    {
+      "at": "828841",
+      "m": 8,
+      "x": 8,
+      "count": 7,
+      "role": "Hold the reattached head.",
+      "notes": {
+        "828845": "Read carrier integer Y through the backlink.",
+        "828849": "Store one pixel above it. The Y fraction is untouched."
+      }
+    },
+    {
+      "at": "82884E",
+      "m": 8,
+      "x": 8,
+      "count": 2,
+      "role": "Select extended death cleanup.",
+      "notes": {
+        "828850": "Three local words indexed by +$2C."
+      }
+    },
+    {
+      "at": "828859",
+      "m": 8,
+      "x": 8,
+      "count": 8,
+      "role": "Begin reverse breakup.",
+      "notes": {
+        "828863": "Set the two-visit interval.",
+        "828867": "Start at pointer offset 12.",
+        "82885D": "Request one explosion."
+      }
+    },
+    {
+      "at": "82886A",
+      "m": 8,
+      "x": 8,
+      "count": 27,
+      "role": "Break links in reverse order and conditionally request carrier death.",
+      "notes": {
+        "828876": "Use the descending word cursor.",
+        "828878": "Increment the small link's step and reset its subordinate step.",
+        "828884": "Repeat until the cursor goes negative.",
+        "828892": "Otherwise request carrier destruction.",
+        "828899": "Advance the cleanup state.",
+        "82886C": "Wait for the interval.",
+        "82888A": "Skip the carrier request if the carrier already marked the head $7F.",
+        "82889D": "Delay final release by 30 visits."
+      }
+    },
+    {
+      "at": "8288A0",
+      "m": 8,
+      "x": 8,
+      "count": 5,
+      "role": "Finish extended head death.",
+      "notes": {
+        "8288A2": "Remain until delay expiry.",
+        "8288A6": "Schedule release on the next lifetime dispatch."
+      }
+    },
+    {
+      "at": "8288A9",
+      "m": 8,
+      "x": 8,
+      "count": 2,
+      "role": "Release the head and remaining links.",
+      "notes": {
+        "8288A9": "Clear the hostile slot header.",
+        "8288AD": "Tail-call chain release."
+      }
+    },
+    {
+      "at": "828995",
+      "m": 8,
+      "x": 8,
+      "count": 14,
+      "role": "Clear linked records when the chain flag is nonzero.",
+      "notes": {
+        "828995": "Shown after hostile cleanup with byte registers. Retraction enters M16/X16. REP makes the remainder identical.",
+        "82899C": "A zero marker skips all slot writes.",
+        "82899E": "Traverse the seven words from offset 12 down to zero.",
+        "8289A3": "Clear the two-byte header.",
+        "8289A6": "Also clear the two-byte step word.",
+        "8289AB": "Continue until the cursor is negative.",
+        "8289AF": "Reset head +$3F in byte mode."
+      }
+    }
+  ],
+  "fields": [
+    {
+      "base": "Carrier direct page ($0E68 + $40 * i)",
+      "offset": "+$01",
+      "size": 1,
+      "meaning": "Main lifetime offsets 0,2,4 select creation, active dispatch and retirement.",
+      "refs": [
+        "829682",
+        "829711",
+        "829923"
+      ]
+    },
+    {
+      "base": "Carrier direct page ($0E68 + $40 * i)",
+      "offset": "+$02",
+      "size": 1,
+      "meaning": "Even action offsets 0 patrol, 2 prepare, 4 extended, 6 destruction.",
+      "refs": [
+        "829721",
+        "8297F8",
+        "829829",
+        "829742"
+      ]
+    },
+    {
+      "base": "Carrier direct page ($0E68 + $40 * i)",
+      "offset": "+$03",
+      "size": 1,
+      "meaning": "Entry latch in patrol and preparation. Even byte offsets 0 through 10 in the extended state.",
+      "refs": [
+        "82976C",
+        "82980C",
+        "829847",
+        "8298C9"
+      ]
+    },
+    {
+      "base": "Carrier direct page ($0E68 + $40 * i)",
+      "offset": "+$12",
+      "size": 1,
+      "meaning": "Default queue order 4, changed to 0 if exactly one peer already uses an order of at least 4.",
+      "refs": [
+        "8296B7",
+        "8296C2",
+        "8296C9"
+      ]
+    },
+    {
+      "base": "Carrier direct page ($0E68 + $40 * i)",
+      "offset": "+$1A",
+      "size": 2,
+      "meaning": "Signed horizontal 8.8 speed. $00C0 is +0.75 pixel, $FF40 is -0.75.",
+      "refs": [
+        "82978A",
+        "8297BD",
+        "8297D9"
+      ]
+    },
+    {
+      "base": "Carrier direct page ($0E68 + $40 * i)",
+      "offset": "+$1C",
+      "size": 2,
+      "meaning": "Signed vertical 8.8 velocity. Positive moves up. Negative recovery starts at -2 with +0.25 per visit. The increment is stored separately at +$1E.",
+      "refs": [
+        "8296CF",
+        "8298D2",
+        "8298E1",
+        "82990C"
+      ]
+    },
+    {
+      "base": "Carrier direct page ($0E68 + $40 * i)",
+      "offset": "+$20",
+      "size": 2,
+      "meaning": "Collider offset $C8CB in bank $86. Two five-byte records use offset (0,-8), radii (15,13).",
+      "refs": [
+        "829700",
+        "8297C7"
+      ]
+    },
+    {
+      "base": "Carrier direct page ($0E68 + $40 * i)",
+      "offset": "+$29",
+      "size": 2,
+      "meaning": "Signed X and Y probe bytes. X is -8 then +8, Y zero. The vertical scan moves integer body Y temporarily.",
+      "refs": [
+        "829935",
+        "829939",
+        "829942",
+        "829977"
+      ]
+    },
+    {
+      "base": "Carrier direct page ($0E68 + $40 * i)",
+      "offset": "+$33",
+      "size": 1,
+      "meaning": "Facing bit $40. The word BIT at +$32 tests this high byte, not a subtype bit at +$0B.",
+      "refs": [
+        "8296FB",
+        "829783",
+        "8297BF",
+        "8297E1",
+        "82968B"
+      ]
+    },
+    {
+      "base": "Carrier direct page ($0E68 + $40 * i)",
+      "offset": "+$34",
+      "size": 2,
+      "meaning": "Little-endian hostile slot address. Eight candidates from $1428 to $15E8 at stride $40.",
+      "refs": [
+        "8296DD",
+        "829715",
+        "829746",
+        "829990"
+      ]
+    },
+    {
+      "base": "Carrier direct page ($0E68 + $40 * i)",
+      "offset": "+$36",
+      "size": 1,
+      "meaning": "Shared patrol delay, scan budget and shake timer. Delays 32 and 30, scan budget 16, shake 8.",
+      "refs": [
+        "829790",
+        "8297FF",
+        "82994A",
+        "829866"
+      ]
+    },
+    {
+      "base": "Carrier direct page ($0E68 + $40 * i)",
+      "offset": "+$37",
+      "size": 2,
+      "meaning": "Aliases saved integer scan Y and signed shake amount. During recovery, the signal reader treats only the low byte as signed.",
+      "refs": [
+        "829950",
+        "829980",
+        "82983C",
+        "8298AC",
+        "8298C1",
+        "8287FE",
+        "828831"
+      ]
+    },
+    {
+      "base": "Carrier direct page ($0E68 + $40 * i)",
+      "offset": "+$39",
+      "size": 2,
+      "meaning": "Integer Y captured before shake and compared after each ascent step.",
+      "refs": [
+        "82985E",
+        "829862",
+        "8298EE"
+      ]
+    },
+    {
+      "base": "Carrier direct page ($0E68 + $40 * i)",
+      "offset": "+$3B",
+      "size": 2,
+      "meaning": "Initial integer X used for the unsigned magnitude check against 64 pixels.",
+      "refs": [
+        "829704",
+        "82979E"
+      ]
+    },
+    {
+      "base": "Head direct page ($1428 + $40 * j)",
+      "offset": "+$01",
+      "size": 1,
+      "meaning": "Independent lifetime offset 0,2,4 into a table of words.",
+      "refs": [
+        "82859F",
+        "8285AF",
+        "829719"
+      ]
+    },
+    {
+      "base": "Head direct page ($1428 + $40 * j)",
+      "offset": "+$02",
+      "size": 1,
+      "meaning": "Action 0 held, 2 preparing, 4 attached drill, 6 early destruction, 8 detached.",
+      "refs": [
+        "8285DB",
+        "829814",
+        "829833",
+        "829756"
+      ]
+    },
+    {
+      "base": "Head direct page ($1428 + $40 * j)",
+      "offset": "+$03",
+      "size": 1,
+      "meaning": "Substep. The wide reattachment store also clears +$04, the horizontal position fraction.",
+      "refs": [
+        "82871D",
+        "828837",
+        "828636"
+      ]
+    },
+    {
+      "base": "Head direct page ($1428 + $40 * j)",
+      "offset": "+$0B",
+      "size": 1,
+      "meaning": "Reused countdown. The initial 30 ticks precede chain allocation. Retraction also waits 30.",
+      "refs": [
+        "828740",
+        "828749",
+        "8287F4",
+        "828806"
+      ]
+    },
+    {
+      "base": "Head direct page ($1428 + $40 * j)",
+      "offset": "+$0C",
+      "size": 2,
+      "meaning": "Backlink to the main record. Raw low-WRAM address from the carrier's direct page.",
+      "refs": [
+        "8296E2",
+        "8285E5",
+        "828766",
+        "828828"
+      ]
+    },
+    {
+      "base": "Head direct page ($1428 + $40 * j)",
+      "offset": "+$20",
+      "size": 2,
+      "meaning": "Independent collider offset $C0E0 in bank $86.",
+      "refs": [
+        "8285D2",
+        "8286DD"
+      ]
+    },
+    {
+      "base": "Head direct page ($1428 + $40 * j)",
+      "offset": "+$27",
+      "size": 1,
+      "meaning": "Independent health with hit marker in bit 7. Starts at four. A lethal hit while detached writes $B0.",
+      "refs": [
+        "8285B5",
+        "82860B",
+        "82862D",
+        "82974D"
+      ]
+    },
+    {
+      "base": "Head direct page ($1428 + $40 * j)",
+      "offset": "+$2A",
+      "size": 1,
+      "meaning": "The carrier writes $7F when killed. Reverse breakup checks this before requesting carrier death.",
+      "refs": [
+        "82974A",
+        "828886"
+      ]
+    },
+    {
+      "base": "Head direct page ($1428 + $40 * j)",
+      "offset": "+$2C",
+      "size": 1,
+      "meaning": "Landing count doubles as cleanup substate after extended destruction.",
+      "refs": [
+        "8287D5",
+        "8287D8",
+        "828638",
+        "82884E"
+      ]
+    },
+    {
+      "base": "Head direct page ($1428 + $40 * j)",
+      "offset": "+$31",
+      "size": 14,
+      "meaning": "Seven little-endian small-pool pointers at even offsets 0 through 12. The allocator fills them from the end.",
+      "refs": [
+        "82890C",
+        "828921",
+        "8286BE",
+        "828876",
+        "8289A1"
+      ]
+    },
+    {
+      "base": "Head direct page ($1428 + $40 * j)",
+      "offset": "+$3F",
+      "size": 1,
+      "meaning": "Chain status. Success stores $FE. The failure path writes the failed offset before clearing absolute $003F.",
+      "refs": [
+        "8285B9",
+        "828913",
+        "828917",
+        "828630",
+        "8289AF"
+      ]
+    },
+    {
+      "base": "ROM $86",
+      "offset": "$C10B",
+      "size": 2,
+      "meaning": "Thresholds 6 and 14 read via $C10A plus landing counts 1 and 2. The third landing takes the unconditional branch.",
+      "refs": [
+        "8287DC",
+        "8287E4"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$0B9C",
+      "size": 1,
+      "meaning": "Global clock. Only odd samples displace and reverse the two-pixel shake.",
+      "refs": [
+        "8298A2",
+        "8298A5"
+      ]
+    },
+    {
+      "base": "Scratch",
+      "offset": "$0000",
+      "size": 2,
+      "meaning": "First matching peer address in the main-pool query. Later reused for signed patrol distance.",
+      "refs": [
+        "84A1E9",
+        "8296BF",
+        "8297A0"
+      ]
+    }
+  ],
+  "pointers": [
+    {
+      "at": "80F911",
+      "width": 2,
+      "bank": "80",
+      "target": "80FA12",
+      "use": "80D55A",
+      "meaning": "Main $0F, $F8F3 + $1E."
+    },
+    {
+      "at": "80FA13",
+      "width": 3,
+      "bank": "82",
+      "target": "829682",
+      "use": "80FA12",
+      "meaning": "Main $0F bridge."
+    },
+    {
+      "at": "80F7A5",
+      "width": 2,
+      "bank": "80",
+      "target": "80F821",
+      "use": "80D4FD",
+      "meaning": "Hostile $09, $F793 + $12."
+    },
+    {
+      "at": "80F822",
+      "width": 3,
+      "bank": "82",
+      "target": "82859B",
+      "use": "80F821",
+      "meaning": "Head bridge."
+    },
+    {
+      "at": "8296A9",
+      "width": 3,
+      "bank": "84",
+      "target": "84A1D0",
+      "use": "8296A8",
+      "meaning": "Count matching main records."
+    },
+    {
+      "at": "8297F2",
+      "width": 2,
+      "bank": "82",
+      "target": "829935",
+      "use": "8297F1",
+      "meaning": "Begin the two-column dig test."
+    },
+    {
+      "at": "82993C",
+      "width": 2,
+      "bank": "82",
+      "target": "829948",
+      "use": "82993B",
+      "meaning": "Left column."
+    },
+    {
+      "at": "829945",
+      "width": 2,
+      "bank": "82",
+      "target": "829948",
+      "use": "829944",
+      "meaning": "Right column."
+    },
+    {
+      "at": "829806",
+      "width": 2,
+      "bank": "82",
+      "target": "82998E",
+      "use": "829805",
+      "meaning": "Tail-call head follow."
+    },
+    {
+      "at": "828762",
+      "width": 2,
+      "bank": "82",
+      "target": "8288D1",
+      "use": "828761",
+      "meaning": "Link allocator."
+    },
+    {
+      "at": "82883A",
+      "width": 2,
+      "bank": "82",
+      "target": "828995",
+      "use": "828839",
+      "meaning": "Release at reattachment."
+    },
+    {
+      "at": "8288AE",
+      "width": 2,
+      "bank": "82",
+      "target": "828995",
+      "use": "8288AD",
+      "meaning": "Release after hostile cleanup."
+    },
+    {
+      "at": "829690",
+      "width": 2,
+      "bank": "82",
+      "target": "829696",
+      "use": "829684",
+      "meaning": "Create"
+    },
+    {
+      "at": "829692",
+      "width": 2,
+      "bank": "82",
+      "target": "829709",
+      "use": "829684",
+      "meaning": "Active"
+    },
+    {
+      "at": "829694",
+      "width": 2,
+      "bank": "82",
+      "target": "829930",
+      "use": "829684",
+      "meaning": "Release"
+    },
+    {
+      "at": "829764",
+      "width": 2,
+      "bank": "82",
+      "target": "82976C",
+      "use": "829723",
+      "meaning": "Patrol"
+    },
+    {
+      "at": "829766",
+      "width": 2,
+      "bank": "82",
+      "target": "829808",
+      "use": "829723",
+      "meaning": "Prepare"
+    },
+    {
+      "at": "829768",
+      "width": 2,
+      "bank": "82",
+      "target": "829847",
+      "use": "829723",
+      "meaning": "Extended drill"
+    },
+    {
+      "at": "82976A",
+      "width": 2,
+      "bank": "82",
+      "target": "829921",
+      "use": "829723",
+      "meaning": "Carrier death"
+    },
+    {
+      "at": "82984C",
+      "width": 2,
+      "bank": "82",
+      "target": "829858",
+      "use": "829849",
+      "meaning": "Save height"
+    },
+    {
+      "at": "82984E",
+      "width": 2,
+      "bank": "82",
+      "target": "82986F",
+      "use": "829849",
+      "meaning": "Shake"
+    },
+    {
+      "at": "829850",
+      "width": 2,
+      "bank": "82",
+      "target": "8298C1",
+      "use": "829849",
+      "meaning": "Read signal"
+    },
+    {
+      "at": "829852",
+      "width": 2,
+      "bank": "82",
+      "target": "8298E8",
+      "use": "829849",
+      "meaning": "Ascend"
+    },
+    {
+      "at": "829854",
+      "width": 2,
+      "bank": "82",
+      "target": "8298FF",
+      "use": "829849",
+      "meaning": "Wait for attachment"
+    },
+    {
+      "at": "829856",
+      "width": 2,
+      "bank": "82",
+      "target": "82990C",
+      "use": "829849",
+      "meaning": "Recover"
+    },
+    {
+      "at": "8285A7",
+      "width": 2,
+      "bank": "82",
+      "target": "8285AD",
+      "use": "8285A1",
+      "meaning": "Create head"
+    },
+    {
+      "at": "8285A9",
+      "width": 2,
+      "bank": "82",
+      "target": "8285DB",
+      "use": "8285A1",
+      "meaning": "Active head"
+    },
+    {
+      "at": "8285AB",
+      "width": 2,
+      "bank": "82",
+      "target": "8288A9",
+      "use": "8285A1",
+      "meaning": "Release head"
+    },
+    {
+      "at": "828653",
+      "width": 2,
+      "bank": "82",
+      "target": "82865D",
+      "use": "8285DD",
+      "meaning": "Held"
+    },
+    {
+      "at": "828655",
+      "width": 2,
+      "bank": "82",
+      "target": "82866A",
+      "use": "8285DD",
+      "meaning": "Preparing"
+    },
+    {
+      "at": "828657",
+      "width": 2,
+      "bank": "82",
+      "target": "82871D",
+      "use": "8285DD",
+      "meaning": "Attached"
+    },
+    {
+      "at": "828659",
+      "width": 2,
+      "bank": "82",
+      "target": "82867B",
+      "use": "8285DD",
+      "meaning": "Early death"
+    },
+    {
+      "at": "82865B",
+      "width": 2,
+      "bank": "82",
+      "target": "828686",
+      "use": "8285DD",
+      "meaning": "Detached"
+    },
+    {
+      "at": "82868B",
+      "width": 2,
+      "bank": "82",
+      "target": "828691",
+      "use": "828688",
+      "meaning": "Detach"
+    },
+    {
+      "at": "82868D",
+      "width": 2,
+      "bank": "82",
+      "target": "8286B2",
+      "use": "828688",
+      "meaning": "Forward breakup"
+    },
+    {
+      "at": "82868F",
+      "width": 2,
+      "bank": "82",
+      "target": "8286D5",
+      "use": "828688",
+      "meaning": "Fall"
+    },
+    {
+      "at": "828722",
+      "width": 2,
+      "bank": "82",
+      "target": "828732",
+      "use": "82871F",
+      "meaning": "Arm drill"
+    },
+    {
+      "at": "828724",
+      "width": 2,
+      "bank": "82",
+      "target": "828749",
+      "use": "82871F",
+      "meaning": "Chain wait"
+    },
+    {
+      "at": "828726",
+      "width": 2,
+      "bank": "82",
+      "target": "828779",
+      "use": "82871F",
+      "meaning": "Descend"
+    },
+    {
+      "at": "828728",
+      "width": 2,
+      "bank": "82",
+      "target": "8287B0",
+      "use": "82871F",
+      "meaning": "Landing check"
+    },
+    {
+      "at": "82872A",
+      "width": 2,
+      "bank": "82",
+      "target": "828806",
+      "use": "82871F",
+      "meaning": "Retract wait"
+    },
+    {
+      "at": "82872C",
+      "width": 2,
+      "bank": "82",
+      "target": "828822",
+      "use": "82871F",
+      "meaning": "Retract"
+    },
+    {
+      "at": "82872E",
+      "width": 2,
+      "bank": "82",
+      "target": "828841",
+      "use": "82871F",
+      "meaning": "Hold above body"
+    },
+    {
+      "at": "828730",
+      "width": 2,
+      "bank": "82",
+      "target": "82884E",
+      "use": "82871F",
+      "meaning": "Reverse breakup"
+    },
+    {
+      "at": "828853",
+      "width": 2,
+      "bank": "82",
+      "target": "828859",
+      "use": "828850",
+      "meaning": "Explosion"
+    },
+    {
+      "at": "828855",
+      "width": 2,
+      "bank": "82",
+      "target": "82886A",
+      "use": "828850",
+      "meaning": "Break links"
+    },
+    {
+      "at": "828857",
+      "width": 2,
+      "bank": "82",
+      "target": "8288A0",
+      "use": "828850",
+      "meaning": "Final delay"
+    }
+  ],
+  "gaps": [
+    "Static review of the pinned USA 1.0 image, independent of Rev 1 captures. No emulator, managed suite, stage timing or rendering validation. The two-carrier admission check counts other matching records before any head is created. The original head-allocation call has no explicit failure guard here. XSharp tests pool capacity separately.",
+    "Subtype bit $40 is clear for every packaged row. Crusher.cs supplies that bit to CrusherMotion, which reuses initialRight on patrol reentry. A restart with +$33 bit 6 set is a conditional divergence, not an observed movie mismatch.",
+    "CrusherMotion.FindDiggable returns false for rejected or exhausted scans. The native failure exit inherits Z from the saved Y word. The exceptional Y=0 case is unproven in these placements. Runtime consequences of a partial chain allocation and the reattachment fraction write also need slot traces.",
+    "The cited source receipt covers terrain replacement and chain interpolation separately. This note follows the producer, dispatch and lifecycle, without claiming dynamic proof of every terrain write, pickup, child presentation or external service."
+  ]
+}

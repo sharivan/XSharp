@@ -1,0 +1,2127 @@
+{
+  "id": "x1-pool-f3cf-3e",
+  "game": "X1",
+  "title": "Sigma-linked effect $3E follows the owner until a scripted release",
+  "summary": "In 1,147 default X1 stage rows, none use type 1 ID $3E. The related type 3 ID $65 row is [12,1,3,101,0,128,176] at $85:A576. BaseEngine maps this selector to JediSigma. Its controller requests a 32-byte effect, installs reciprocal slot links and later writes phase 4 through the saved pointer. Until then the effect tracks integer owner coordinates even across failed presentation. Once released it shifts 32 pixels right, moves right and up by half a pixel each update, and tests for retirement on odd ticks only. The XSharp cape is the closest source counterpart. JediSigmaCape.OnSpawn uses facing-dependent placement, Y offset -1, horizontal speed magnitude 1 and Y speed -0.25. JediSigma explicitly kills the cape at counter 110. These are concrete implementation differences for a future trace.",
+  "sources": [
+    "docs/parity/native-dispatch/x1.md",
+    "EnemyExtractor/RomImage.cs",
+    "MegaEDXCore/MegaEDX/MMXCore.cs",
+    "docs/bosses/X1.md",
+    "XSharp/Engine/BaseEngine.cs",
+    "XSharp/Engine/Entities/Enemies/Bosses/Sigma/JediSigma.cs",
+    "XSharp/Engine/Entities/Enemies/Bosses/Sigma/JediSigmaCape.cs"
+  ],
+  "blocks": [
+    {
+      "at": "80D35B",
+      "count": 19,
+      "m": 8,
+      "x": 8,
+      "role": "Traverse the normal small-effect pool.",
+      "notes": {
+        "80D35B": "REP and SEP establish the operand widths before the record tests.",
+        "80D360": "First direct-page record is $1928.",
+        "80D365": "Skip status zero.",
+        "80D369": "Clear the previous presentation bit.",
+        "80D36D": "Multiply ID $3E by two for byte offset $7C.",
+        "80D36F": "Call the bridge through a bank $80 directory word.",
+        "80D375": "Use a 32-byte stride.",
+        "80D37B": "The last of 31 records begins at $1CE8."
+      }
+    },
+    {
+      "at": "80D380",
+      "count": 14,
+      "m": 8,
+      "x": 8,
+      "role": "Select handlers for the restricted pass.",
+      "notes": {
+        "80D38A": "Skip status zero.",
+        "80D38C": "Status 1 takes the presentation-only path. A negative status invokes the controller.",
+        "80D390": "Clear bit 7 before the alternate call site.",
+        "80D396": "Index the same directory by the local ID.",
+        "80D399": "Advance to the next slot."
+      }
+    },
+    {
+      "at": "80D39B",
+      "count": 10,
+      "m": 8,
+      "x": 8,
+      "role": "Allow resubmission during restricted processing.",
+      "notes": {
+        "80D39D": "Skip a nonnegative presentation flag.",
+        "80D39F": "Resubmit the saved position without advancing the state machine.",
+        "80D3AC": "Continue in ascending slot order."
+      }
+    },
+    {
+      "at": "80F581",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Enter effect $3E.",
+      "notes": {
+        "80F581": "Long-call the bank $88 controller. D stays at the small-effect slot. The RTS is width independent."
+      }
+    },
+    {
+      "at": "88EB44",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Dispatch by the effect phase.",
+      "notes": {
+        "88EB44": "Read an even offset using byte indexes.",
+        "88EB46": "Jump through three little-endian words in program bank $88. There is no local range check."
+      }
+    },
+    {
+      "at": "88EB4F",
+      "count": 11,
+      "m": 8,
+      "x": 8,
+      "role": "Initialize the attachment without moving or submitting.",
+      "notes": {
+        "88EB51": "Switch to phase 2.",
+        "88EB53": "Set the presentation group to 2.",
+        "88EB55": "Clear the placement byte.",
+        "88EB59": "Set local flags to $2B.",
+        "88EB5D": "Select local family $A1.",
+        "88EB61": "Initialize selection 1 and return. No parent read or motion occurs in phase zero."
+      }
+    },
+    {
+      "at": "88EB66",
+      "count": 7,
+      "m": 8,
+      "x": 8,
+      "role": "Track the linked enemy at integer precision.",
+      "notes": {
+        "88EB68": "Use the reciprocal owner address as a 16-bit slot pointer. No identity check is present.",
+        "88EB6D": "Copy the current parent integer X.",
+        "88EB72": "Copy the current parent integer Y. Neither low fractional byte is changed.",
+        "88EB74": "Tail-call presentation. No check of the submission result occurs here, so a missed viewport test does not release the attachment."
+      }
+    },
+    {
+      "at": "88EB78",
+      "count": 28,
+      "m": 8,
+      "x": 8,
+      "role": "Separate once, move every update and retire on eligible odd ticks.",
+      "notes": {
+        "88EB7A": "If the local entry byte is already nonzero skip all initial offset and velocity writes.",
+        "88EB7C": "Mark the departure initialized.",
+        "88EB80": "Set placement byte $40.",
+        "88EB84": "Use flags $2A.",
+        "88EB88": "Switch to local family $A2.",
+        "88EB8C": "Initialize selection 0.",
+        "88EB98": "Add 32 pixels to the last copied X once, without dereferencing the owner again.",
+        "88EB9D": "Set X velocity to +128 in signed 8.8 units.",
+        "88EB9F": "Set upward velocity to +128.",
+        "88EBA3": "Integrate immediately and on every subsequent visit. X gains half a pixel, Y loses half a pixel. No gravity update is called.",
+        "88EBAB": "Even simulation ticks skip both presentation and retirement after motion.",
+        "88EBAD": "Submit on odd ticks.",
+        "88EBB3": "A nonzero submission status retains the moving effect.",
+        "88EBB5": "Release directly on failed viewport test. Queue capacity does not control this branch."
+      }
+    },
+    {
+      "at": "88EBB9",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Return after an even tick or successful submission.",
+      "notes": {
+        "88EBB9": "Remain in phase 4 with the one-time entry flag set."
+      }
+    },
+    {
+      "at": "88C447",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Wait for the parent timer and request a small-effect slot.",
+      "notes": {
+        "88C449": "An unexpired countdown returns without allocating.",
+        "88C44B": "The shared allocator searches the $1928 pool in $20-byte steps. Z set means success. The result address is in word X."
+      }
+    },
+    {
+      "at": "88C44F",
+      "count": 24,
+      "m": 8,
+      "x": 16,
+      "role": "Create reciprocal links and initialize the owner.",
+      "notes": {
+        "88C44F": "Failure retries after restoring the timer.",
+        "88C451": "Change a vacant effect header to status 1.",
+        "88C456": "Store small-effect ID $3E.",
+        "88C459": "Write the allocated child address as a word to parent +$0C.",
+        "88C45E": "Copy the parent direct-page base to child +$0C.",
+        "88C464": "Set parent integer Y to -32.",
+        "88C469": "Set parent integer X to 208. The child uses these coordinates only when it enters follow mode.",
+        "88C46D": "Run shared enemy setup after installing the links.",
+        "88C473": "Use parent presentation group 4.",
+        "88C477": "Initialize the parent selection.",
+        "88C47D": "Enter parent phase 4.",
+        "88C47F": "Reset the parent substate.",
+        "88C483": "Submit the shared command, then return."
+      }
+    },
+    {
+      "at": "88C488",
+      "count": 2,
+      "m": 8,
+      "x": 16,
+      "role": "Retry after pool exhaustion.",
+      "notes": {
+        "88C488": "The failed allocation leaves byte A and word X. Raise the expired byte from zero to one so the next dispatch retries."
+      }
+    },
+    {
+      "at": "80D556",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "Follow the independent enemy route to the effect creator.",
+      "notes": {
+        "80D556": "Enemy ID $65 and effect ID $3E use separate directories.",
+        "80D55A": "The stage 12 enemy record selects directory displacement $CA."
+      }
+    },
+    {
+      "at": "80FBC0",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Call the stage 12 enemy from its bridge.",
+      "notes": {
+        "80FBC0": "Long-call the parent with D at the enemy record. The outer near return consumes the original dispatcher return address."
+      }
+    },
+    {
+      "at": "88C3B2",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Choose the parent phase.",
+      "notes": {
+        "88C3B4": "Review of this controller follows the routes to child creation and separation."
+      }
+    },
+    {
+      "at": "88C3CB",
+      "count": 18,
+      "m": 8,
+      "x": 8,
+      "role": "Start the scripted sequence once player Y is below 192 numerically.",
+      "notes": {
+        "88C3D5": "Unsigned Y values of 192 and above skip the transition.",
+        "88C3D9": "Choose phase 2.",
+        "88C3DB": "Invoke scene setup before clearing two global words.",
+        "88C3ED": "Issue the shared $F6 request with Y = 3.",
+        "88C3F1": "Raise the scene flag while waiting for the camera.",
+        "88C3F4": "Clear parent +$27 even when the gate stays closed."
+      }
+    },
+    {
+      "at": "88C3F7",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Select the creation substate.",
+      "notes": {
+        "88C3F9": "Use the parent secondary byte as a word-table offset."
+      }
+    },
+    {
+      "at": "88C404",
+      "count": 10,
+      "m": 8,
+      "x": 8,
+      "role": "Arm the first delay.",
+      "notes": {
+        "88C40B": "Wait for the full $1E50 word to reach zero.",
+        "88C40F": "Set 30 parent updates.",
+        "88C415": "Clear the scene flag."
+      }
+    },
+    {
+      "at": "88C419",
+      "count": 9,
+      "m": 8,
+      "x": 8,
+      "role": "Request the first preparation step.",
+      "notes": {
+        "88C41B": "Return until the 30th subsequent update.",
+        "88C41F": "Call with A = 0.",
+        "88C425": "Wait 16 more updates in substate 4."
+      }
+    },
+    {
+      "at": "88C42C",
+      "count": 11,
+      "m": 8,
+      "x": 8,
+      "role": "Set the final delay before creating effect $3E.",
+      "notes": {
+        "88C432": "Call with A = 1.",
+        "88C438": "Use 60 further updates, for 106 countdown steps before the first allocation attempt.",
+        "88C43C": "Select the allocator substate.",
+        "88C43E": "Invoke shared scene preparation.",
+        "88C442": "Complete preparation before returning."
+      }
+    },
+    {
+      "at": "88C58C",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Select a parent phase 8 substate.",
+      "notes": {
+        "88C58E": "The fourth word is the writer of the linked effect phase."
+      }
+    },
+    {
+      "at": "88C59F",
+      "count": 11,
+      "m": 8,
+      "x": 8,
+      "role": "Count down to an owner scene request.",
+      "notes": {
+        "88C5A1": "A nonzero result returns immediately.",
+        "88C5A7": "Raise global $1F08.",
+        "88C5AA": "Call the shared sequence service.",
+        "88C5B0": "Reload 20 and select substate 2.",
+        "88C5B4": "Issue command $23."
+      }
+    },
+    {
+      "at": "88C5B9",
+      "count": 15,
+      "m": 8,
+      "x": 8,
+      "role": "Prepare the second descent.",
+      "notes": {
+        "88C5BB": "Use the twentieth subsequent update.",
+        "88C5C6": "Reset integer Y to -18.",
+        "88C5CD": "Set the upward-positive velocity to -16 pixels per update.",
+        "88C5D5": "Both interval and remaining count start at 12."
+      }
+    },
+    {
+      "at": "88C5D8",
+      "count": 20,
+      "m": 8,
+      "x": 8,
+      "role": "Rewind most of the preceding interval.",
+      "notes": {
+        "88C5DA": "Only perform a rewind check when the inner count was zero on entry.",
+        "88C5DF": "When the previous interval was 1, finish the sequence.",
+        "88C5E3": "Reload both bytes with the next interval length.",
+        "88C5F5": "Subtract 16 times the new interval length from the current integer Y.",
+        "88C5F9": "Submit the parent without another motion step."
+      }
+    },
+    {
+      "at": "88C5FD",
+      "count": 14,
+      "m": 8,
+      "x": 8,
+      "role": "Open the second window.",
+      "notes": {
+        "88C5FF": "Set five absolute scratch bytes to $80, $50, $58, $30 and $13 in two-byte steps.",
+        "88C616": "Invoke the shared window service.",
+        "88C61C": "Choose the gate that writes the effect phase.",
+        "88C61E": "Tail-submit the owner."
+      }
+    },
+    {
+      "at": "88C622",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Advance one descent step.",
+      "notes": {
+        "88C622": "Twelve intervals from 12 down to 1 sum to 78 movement updates. Each interval has one additional zero-count dispatch.",
+        "88C624": "Advance parent Y by 16. Across all intervals the rewinds remove 66 steps, so integer Y goes from -18 to 174.",
+        "88C628": "Submit the owner."
+      }
+    },
+    {
+      "at": "88C62C",
+      "count": 14,
+      "m": 8,
+      "x": 8,
+      "role": "Request detachment through the saved effect address.",
+      "notes": {
+        "88C62F": "Bit 7 set skips all writes and retains substate 6.",
+        "88C633": "Select parent sequence 2 before the child write.",
+        "88C63A": "Publish the owner direct-page address as a word.",
+        "88C63F": "Index the child phase byte, not its status.",
+        "88C641": "Request phase 4.",
+        "88C643": "Store to the address saved at $88:C459 plus one. This is the external transition out of the indefinite phase 2 loop. The owner neither checks the child ID nor resets its entry byte.",
+        "88C647": "Advance to substate 8, avoiding a repeated request.",
+        "88C649": "Submit the owner regardless of the gate."
+      }
+    },
+    {
+      "at": "88C64D",
+      "count": 7,
+      "m": 8,
+      "x": 8,
+      "role": "Continue owner animation after separation.",
+      "notes": {
+        "88C64D": "Advance the owner selection.",
+        "88C653": "Zero keeps waiting.",
+        "88C655": "A negative animation byte advances to substate $0A.",
+        "88C659": "Other positive values invoke the shared $A2 request."
+      }
+    },
+    {
+      "at": "88C65F",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Switch the parent to its parity loop.",
+      "notes": {
+        "88C661": "Select substate $0A."
+      }
+    },
+    {
+      "at": "88C663",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Submit the owner after animation processing.",
+      "notes": {
+        "88C663": "The owner does not consult child status."
+      }
+    },
+    {
+      "at": "88C667",
+      "count": 18,
+      "m": 8,
+      "x": 8,
+      "role": "Raise the parent counter every odd tick.",
+      "notes": {
+        "88C66B": "Even ticks skip the increment.",
+        "88C66F": "Issue the $0C request.",
+        "88C675": "Count without bit 7.",
+        "88C67C": "Advance at 32 or greater.",
+        "88C684": "Set 30 updates before the next phase.",
+        "88C688": "Raise bit 7 even on intervening ticks.",
+        "88C68A": "Submit the owner."
+      }
+    },
+    {
+      "at": "88C68E",
+      "count": 21,
+      "m": 8,
+      "x": 8,
+      "role": "Finish the reviewed owner sequence.",
+      "notes": {
+        "88C690": "Wait for countdown zero.",
+        "88C694": "Issue command $2A.",
+        "88C69A": "Choose parent selection 3.",
+        "88C6A0": "Enter parent phase $0A. The subsequent owner routines fall outside the creation and detachment path.",
+        "88C6B8": "Invoke the shared transition.",
+        "88C6BC": "Return via owner submission."
+      }
+    },
+    {
+      "at": "88C48B",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Select the first parent descent substate.",
+      "notes": {
+        "88C48D": "Phase 4 has its own secondary table. This is still before effect separation."
+      }
+    },
+    {
+      "at": "88C498",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Allocate the other enemy.",
+      "notes": {
+        "88C498": "Search the $40-byte enemy pool and return a word index."
+      }
+    },
+    {
+      "at": "88C49C",
+      "count": 22,
+      "m": 8,
+      "x": 16,
+      "role": "Keep a separate pointer for enemy $26.",
+      "notes": {
+        "88C49C": "If no slot is free, return without advancing. This retry needs no timer.",
+        "88C4A3": "Enemy $26 has a distinct ID, slot and directory from effect $3E.",
+        "88C4AB": "Start the second enemy at integer X = 192.",
+        "88C4B1": "Start its integer Y at -1.",
+        "88C4B4": "Keep the other enemy slot in +$20. The effect link in +$0C is unchanged.",
+        "88C4B9": "Set owner Y to -18, 17 pixels higher.",
+        "88C4C0": "Use downward motion of 16 pixels per step.",
+        "88C4C8": "Both countdown bytes start at 12.",
+        "88C4CC": "Select substate 2."
+      }
+    },
+    {
+      "at": "88C4CF",
+      "count": 24,
+      "m": 8,
+      "x": 8,
+      "role": "Rewind the first descent after each interval.",
+      "notes": {
+        "88C4D1": "When the inner count is positive, move the pair.",
+        "88C4D6": "When decrement of the interval reaches zero, request the first window.",
+        "88C4DA": "Reload both bytes with one fewer step.",
+        "88C4EC": "Rewind Y by the new count times 16.",
+        "88C4EE": "Use the other enemy pointer.",
+        "88C4F4": "Update that Y to owner Y + 17. The effect reads owner Y separately.",
+        "88C4F9": "Submit the owner."
+      }
+    },
+    {
+      "at": "88C4FD",
+      "count": 14,
+      "m": 8,
+      "x": 8,
+      "role": "Open the first window.",
+      "notes": {
+        "88C4FF": "Choose the first gate in substate 4.",
+        "88C517": "Select $12 in the last argument, where the second request uses $13.",
+        "88C51A": "Invoke the shared window service.",
+        "88C51E": "Submit the owner."
+      }
+    },
+    {
+      "at": "88C522",
+      "count": 10,
+      "m": 8,
+      "x": 8,
+      "role": "Move both enemy slots down.",
+      "notes": {
+        "88C524": "Subtract signed vertical velocity.",
+        "88C52A": "Read the other enemy slot.",
+        "88C532": "Maintain the 17-pixel separation.",
+        "88C537": "Submit the owner."
+      }
+    },
+    {
+      "at": "88C53B",
+      "count": 11,
+      "m": 8,
+      "x": 8,
+      "role": "Prepare the upward leg when the window gate allows.",
+      "notes": {
+        "88C53E": "Bit 7 set defers the transition.",
+        "88C542": "Set 14 updates.",
+        "88C549": "Use upward velocity 16.",
+        "88C54F": "Select substate 6.",
+        "88C551": "Submit the owner."
+      }
+    },
+    {
+      "at": "88C555",
+      "count": 10,
+      "m": 8,
+      "x": 8,
+      "role": "Raise the owner before pausing.",
+      "notes": {
+        "88C555": "Each of 14 steps reduces integer Y by 16, from 174 to -50.",
+        "88C55B": "Decrement follows movement.",
+        "88C55F": "Choose phase 6 and clear the substate.",
+        "88C565": "Set the shared wait byte to 1.",
+        "88C568": "Invoke the shared transition.",
+        "88C56C": "Submit the owner."
+      }
+    },
+    {
+      "at": "88C570",
+      "count": 12,
+      "m": 8,
+      "x": 8,
+      "role": "Wait for the shared signal to return to zero.",
+      "notes": {
+        "88C573": "A nonzero value defers phase 8 indefinitely here.",
+        "88C579": "Issue the same $F6 request as on entry.",
+        "88C57D": "Repeat setup.",
+        "88C583": "Prepare the 120-update countdown.",
+        "88C587": "Select phase 8."
+      }
+    },
+    {
+      "at": "82820A",
+      "count": 26,
+      "m": 8,
+      "x": 8,
+      "role": "Integrate both signed 8.8 velocities with byte fractions.",
+      "notes": {
+        "828211": "Update the X fraction and low integer byte.",
+        "828217": "Select $FF for a negative velocity high byte, zero otherwise.",
+        "828227": "Y subtracts its signed velocity.",
+        "828232": "Prepare sign extension for the high-byte subtraction.",
+        "82820B": "Clear carry and widen A.",
+        "82821E": "Propagate carry into the high coordinate byte.",
+        "82823A": "Retain borrow from the low word.",
+        "82823C": "Restore caller widths."
+      }
+    },
+    {
+      "at": "82823D",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Return to the effect.",
+      "notes": {
+        "82823D": "The departure call used byte A and indexes."
+      }
+    },
+    {
+      "at": "828398",
+      "count": 6,
+      "m": 8,
+      "x": 8,
+      "role": "Vacate the effect header.",
+      "notes": {
+        "82839A": "Zero both status and phase.",
+        "82839C": "Reset the entry byte and its neighbor.",
+        "82839E": "Clear submission and animation status. The position fractions and reciprocal addresses are not cleared here."
+      }
+    },
+    {
+      "at": "8282D3",
+      "count": 13,
+      "m": 8,
+      "x": 8,
+      "role": "Find the first unoccupied small-effect header.",
+      "notes": {
+        "8282D5": "Start at $1928.",
+        "8282DB": "Both status and phase must be zero.",
+        "8282DF": "Entries are 32 bytes.",
+        "8282E3": "Use the exclusive limit $1D08.",
+        "8282EA": "No match returns 1 in byte A with 16-bit indexes."
+      }
+    },
+    {
+      "at": "8280B4",
+      "count": 18,
+      "m": 8,
+      "x": 8,
+      "role": "Check visibility using unsigned biased camera deltas.",
+      "notes": {
+        "8280C3": "Reject if unsigned X minus camera X plus 32 is at least 320.",
+        "8280D2": "Accept only if unsigned Y minus camera Y plus 16 is below 256 as well.",
+        "8280D6": "A rejection sets the slot presentation byte to zero. Only the odd-tick departure path uses this value to retire."
+      }
+    },
+    {
+      "at": "828321",
+      "count": 13,
+      "m": 8,
+      "x": 8,
+      "role": "Search a fixed enemy pool independently of the effect allocation.",
+      "notes": {
+        "828323": "Start at $0E68.",
+        "828329": "A zero header selects the same success return as the small-effect allocator.",
+        "828331": "The fifteenth and final slot starts at $11E8.",
+        "82832D": "The enemy record is twice the size of a small effect."
+      }
+    },
+    {
+      "at": "82833B",
+      "count": 2,
+      "m": 16,
+      "x": 16,
+      "role": "Report a free slot.",
+      "notes": {
+        "82833B": "Set M and Z, keeping X at word width. The caller can test BNE and store the pointer with STX."
+      }
+    },
+    {
+      "at": "8280D9",
+      "count": 8,
+      "m": 16,
+      "x": 8,
+      "role": "Mark accepted positions and choose a submission group.",
+      "notes": {
+        "8280DD": "Write $81.",
+        "8280DF": "Normalize both operands to byte width. The follower entered with word indexes, the departing effect with byte indexes.",
+        "8280E7": "Use the local group byte as a word-table displacement."
+      }
+    },
+    {
+      "at": "82827D",
+      "count": 23,
+      "m": 8,
+      "x": 8,
+      "role": "Inspect the shared owner initialization after the two link stores.",
+      "notes": {
+        "828297": "Read the mapped placement byte.",
+        "82827F": "Default phase 2 is overwritten by the creator.",
+        "82828A": "Select a descriptor using twice the preceding ID.",
+        "8282A3": "Clear velocity and acceleration words but preserve the owner link and position."
+      }
+    },
+    {
+      "at": "82825D",
+      "count": 13,
+      "m": 8,
+      "x": 8,
+      "role": "Move the parent vertically.",
+      "notes": {
+        "828263": "Subtract the upward-positive velocity from the fraction and integer low byte.",
+        "82826B": "Select the high-byte sign extension without losing borrow."
+      }
+    },
+    {
+      "at": "828274",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Return after nonnegative velocity.",
+      "notes": {
+        "828274": "The parent callers use byte widths."
+      }
+    },
+    {
+      "at": "828275",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "Propagate a negative velocity into high Y.",
+      "notes": {
+        "828277": "Subtract the sign byte and any outstanding borrow."
+      }
+    },
+    {
+      "at": "82827C",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Return after negative velocity.",
+      "notes": {
+        "82827C": "The saved caller flags have been restored."
+      }
+    },
+    {
+      "at": "80FA85",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Follow the independently allocated enemy.",
+      "notes": {
+        "80FA85": "Call the controller of the slot at owner +$20."
+      }
+    },
+    {
+      "at": "82C833",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Choose the other enemy phase.",
+      "notes": {
+        "82C835": "This controller uses its own word offsets."
+      }
+    },
+    {
+      "at": "82C840",
+      "count": 8,
+      "m": 8,
+      "x": 8,
+      "role": "Delay enemy $26 setup.",
+      "notes": {
+        "82C848": "Set 16 once.",
+        "82C84A": "Count the first dispatch toward the delay."
+      }
+    },
+    {
+      "at": "82C88B",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Dispatch the shared-signal reader.",
+      "notes": {
+        "82C88D": "Call a subroutine indexed by the secondary phase.",
+        "82C890": "Return through presentation."
+      }
+    },
+    {
+      "at": "82C89A",
+      "count": 10,
+      "m": 8,
+      "x": 8,
+      "role": "Read the same wait flag as the owner.",
+      "notes": {
+        "82C89D": "Zero returns without entering the next step.",
+        "82C89F": "Invoke scene control.",
+        "82C8A5": "Advance to secondary phase 2.",
+        "82C8A9": "Initialize selection 5.",
+        "82C8AF": "Issue the $7E request."
+      }
+    },
+    {
+      "at": "82C84F",
+      "count": 28,
+      "m": 8,
+      "x": 8,
+      "role": "Prepare the enemy $26 signal reader.",
+      "notes": {
+        "82C84F": "Shared setup selects phase 2.",
+        "82C85B": "Choose submission group 2.",
+        "82C865": "Clear the substate so the first routine reads the signal.",
+        "82C886": "Initialize selection zero."
+      }
+    },
+    {
+      "at": "828120",
+      "count": 11,
+      "m": 8,
+      "x": 8,
+      "role": "Queue an accepted effect if room remains.",
+      "notes": {
+        "828125": "At 32 entries the record stays marked $81 even though the queue skips it. Queue saturation cannot by itself trigger retirement.",
+        "828131": "Increment the group count.",
+        "82812C": "Store the direct-page address as a word."
+      }
+    },
+    {
+      "at": "828135",
+      "count": 11,
+      "m": 8,
+      "x": 8,
+      "role": "Queue the owner separately.",
+      "notes": {
+        "828141": "Store the slot address, then increase the count.",
+        "82813A": "Same 32-entry cap."
+      }
+    },
+    {
+      "at": "82D036",
+      "count": 5,
+      "m": 8,
+      "x": 8,
+      "role": "Trace enemy $26 phase 6.",
+      "notes": {
+        "82D038": "Select a termination step.",
+        "82D03D": "A nonzero byte suppresses submission."
+      }
+    },
+    {
+      "at": "82D042",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Return without submitting.",
+      "notes": {
+        "82D042": "Return to the bank $80 bridge when enemy $26 has disabled submission."
+      }
+    },
+    {
+      "at": "82D047",
+      "count": 6,
+      "m": 8,
+      "x": 8,
+      "role": "Test the delay before decrementing.",
+      "notes": {
+        "82D04D": "Zero starts setup on this visit."
+      }
+    },
+    {
+      "at": "82D054",
+      "count": 10,
+      "m": 8,
+      "x": 8,
+      "role": "Set up the termination sequence.",
+      "notes": {
+        "82D05F": "Select index 7.",
+        "82D063": "Invoke local setup.",
+        "82D068": "Choose the movement substate."
+      }
+    },
+    {
+      "at": "82D06D",
+      "count": 16,
+      "m": 8,
+      "x": 8,
+      "role": "Wait for a contact bit.",
+      "notes": {
+        "82D073": "An active timer skips movement.",
+        "82D08E": "Bit 1 without bit 0 sets +1 horizontal speed."
+      }
+    },
+    {
+      "at": "82D095",
+      "count": 32,
+      "m": 8,
+      "x": 8,
+      "role": "Trace the concrete write that releases the parent.",
+      "notes": {
+        "82D09A": "Bit 0 sets -1 horizontal speed.",
+        "82D0A2": "Without bit 2 no timer starts.",
+        "82D0A9": "Suppress submission.",
+        "82D0AD": "Start at 80 and count this update.",
+        "82D0CB": "Call the shared service with signed bounds.",
+        "82D0DF": "Clear $1F3F at timer expiration, allowing parent phase 6 to end.",
+        "82D0E2": "Release enemy $26."
+      }
+    }
+  ],
+  "fields": [
+    {
+      "base": "Effect slot",
+      "offset": "+$00",
+      "size": 1,
+      "meaning": "Status 1 on creation. The restricted pass only runs negative statuses and may resubmit positive ones.",
+      "refs": [
+        "88C451",
+        "80D363",
+        "80D388",
+        "82839A"
+      ]
+    },
+    {
+      "base": "Effect slot",
+      "offset": "+$01",
+      "size": 1,
+      "meaning": "Even phase offset. Initial 0 becomes 2 locally. The owner writes 4 indirectly.",
+      "refs": [
+        "88EB44",
+        "88EB51",
+        "88C643",
+        "82839A"
+      ]
+    },
+    {
+      "base": "Effect slot",
+      "offset": "+$02",
+      "size": 1,
+      "meaning": "Nonzero prevents repeated departure setup. Cleared by retirement.",
+      "refs": [
+        "88EB78",
+        "88EB7C",
+        "82839C"
+      ]
+    },
+    {
+      "base": "Effect slot",
+      "offset": "+$04",
+      "size": 3,
+      "meaning": "X fraction followed by the integer word at +$05. The owner copy skips the fraction.",
+      "refs": [
+        "88EB6D",
+        "88EB98",
+        "82820D",
+        "828211",
+        "82821E"
+      ]
+    },
+    {
+      "base": "Effect slot",
+      "offset": "+$07",
+      "size": 3,
+      "meaning": "Y fraction followed by the integer word at +$08. Departure preserves the previous Y until integration.",
+      "refs": [
+        "88EB72",
+        "828223",
+        "828227",
+        "82823A"
+      ]
+    },
+    {
+      "base": "Effect slot",
+      "offset": "+$0A",
+      "size": 1,
+      "meaning": "Small-effect selector $3E in directory $80:F3CF.",
+      "refs": [
+        "88C456",
+        "80D36B",
+        "80D392"
+      ]
+    },
+    {
+      "base": "Effect slot",
+      "offset": "+$0C",
+      "size": 2,
+      "meaning": "Owner low-memory address. Loaded in word X with no slot validation.",
+      "refs": [
+        "88C45E",
+        "88EB68",
+        "88EB6A",
+        "88EB6F"
+      ]
+    },
+    {
+      "base": "Effect slot",
+      "offset": "+$0E",
+      "size": 1,
+      "meaning": "Presentation status. Accepted $81, rejected zero. The normal pass clears bit 7 before dispatch.",
+      "refs": [
+        "80D369",
+        "8280D6",
+        "8280DD",
+        "88EBB1"
+      ]
+    },
+    {
+      "base": "Effect slot",
+      "offset": "+$11",
+      "size": 1,
+      "meaning": "Flags change from $2B to $2A.",
+      "refs": [
+        "88EB59",
+        "88EB84"
+      ]
+    },
+    {
+      "base": "Effect slot",
+      "offset": "+$12",
+      "size": 1,
+      "meaning": "Presentation table byte offset 2, retained on departure.",
+      "refs": [
+        "88EB53",
+        "8280E1"
+      ]
+    },
+    {
+      "base": "Effect slot",
+      "offset": "+$16",
+      "size": 1,
+      "meaning": "Local selection family changes from $A1 to $A2.",
+      "refs": [
+        "88EB5D",
+        "88EB88"
+      ]
+    },
+    {
+      "base": "Effect slot",
+      "offset": "+$18",
+      "size": 1,
+      "meaning": "Placement byte switches from zero to $40.",
+      "refs": [
+        "88EB55",
+        "88EB80"
+      ]
+    },
+    {
+      "base": "Effect slot",
+      "offset": "+$1A",
+      "size": 2,
+      "meaning": "Signed horizontal 8.8 velocity $0080, added.",
+      "refs": [
+        "88EB9D",
+        "82820F"
+      ]
+    },
+    {
+      "base": "Effect slot",
+      "offset": "+$1C",
+      "size": 2,
+      "meaning": "Signed upward 8.8 velocity $0080, subtracted.",
+      "refs": [
+        "88EB9F",
+        "828225"
+      ]
+    },
+    {
+      "base": "Owner slot",
+      "offset": "+$01",
+      "size": 1,
+      "meaning": "Parent phase offset. Creation at 2, shared wait at 6, release in 8.",
+      "refs": [
+        "88C3B2",
+        "88C3D9",
+        "88C47D",
+        "88C55F",
+        "88C587"
+      ]
+    },
+    {
+      "base": "Owner slot",
+      "offset": "+$02",
+      "size": 1,
+      "meaning": "Secondary byte indexes different word tables in phases 2, 4 and 8.",
+      "refs": [
+        "88C3F7",
+        "88C48B",
+        "88C58C",
+        "88C647"
+      ]
+    },
+    {
+      "base": "Owner slot",
+      "offset": "+$05",
+      "size": 2,
+      "meaning": "Integer X = 208 overrides the placement X before following starts.",
+      "refs": [
+        "88C469",
+        "88EB6A"
+      ]
+    },
+    {
+      "base": "Owner slot",
+      "offset": "+$08",
+      "size": 2,
+      "meaning": "Integer Y copied by the effect, modified by both descent sequences.",
+      "refs": [
+        "88C464",
+        "88C4B9",
+        "88C4EC",
+        "88C5C6",
+        "88C5F5",
+        "88EB6F"
+      ]
+    },
+    {
+      "base": "Owner slot",
+      "offset": "+$0C",
+      "size": 2,
+      "meaning": "Small-effect address. The only write through this link in the reviewed owner path selects child phase 4.",
+      "refs": [
+        "88C459",
+        "88C63F",
+        "88C641",
+        "88C643"
+      ]
+    },
+    {
+      "base": "Owner slot",
+      "offset": "+$1C",
+      "size": 2,
+      "meaning": "Vertical velocity. $F000 descends by 16 and $1000 ascends by 16.",
+      "refs": [
+        "88C4C0",
+        "88C549",
+        "88C5CD",
+        "828263"
+      ]
+    },
+    {
+      "base": "Owner slot",
+      "offset": "+$20",
+      "size": 2,
+      "meaning": "Address of the separate $40-byte enemy $26.",
+      "refs": [
+        "88C4B4",
+        "88C4EE",
+        "88C52A"
+      ]
+    },
+    {
+      "base": "Owner slot",
+      "offset": "+$33",
+      "size": 1,
+      "meaning": "Delay byte decremented before testing for zero. A failed effect allocation reloads 1.",
+      "refs": [
+        "88C40F",
+        "88C425",
+        "88C438",
+        "88C447",
+        "88C488",
+        "88C542",
+        "88C583",
+        "88C5B0"
+      ]
+    },
+    {
+      "base": "Owner slot",
+      "offset": "+$37",
+      "size": 1,
+      "meaning": "Initial interval length 12. Count down through 1 on both descents.",
+      "refs": [
+        "88C4C6",
+        "88C4DA",
+        "88C5D3",
+        "88C5E1"
+      ]
+    },
+    {
+      "base": "Owner slot",
+      "offset": "+$38",
+      "size": 1,
+      "meaning": "Remaining steps in the present interval. Zero selects rewind or completion.",
+      "refs": [
+        "88C4C8",
+        "88C522",
+        "88C5D5",
+        "88C5D8",
+        "88C622"
+      ]
+    },
+    {
+      "base": "WRAM",
+      "offset": "$0B9C",
+      "size": 1,
+      "meaning": "Bit 0 controls departure presentation and the owner count.",
+      "refs": [
+        "88EBA7",
+        "88C667"
+      ]
+    },
+    {
+      "base": "WRAM",
+      "offset": "$0BB0",
+      "size": 2,
+      "meaning": "Player integer Y gate to start the owner sequence.",
+      "refs": [
+        "88C3CD"
+      ]
+    },
+    {
+      "base": "WRAM",
+      "offset": "$1E4D",
+      "size": 2,
+      "meaning": "Horizontal camera origin for presentation.",
+      "refs": [
+        "8280B9"
+      ]
+    },
+    {
+      "base": "WRAM",
+      "offset": "$1E50",
+      "size": 2,
+      "meaning": "Vertical camera origin for presentation and initial zero check.",
+      "refs": [
+        "88C406",
+        "8280C8"
+      ]
+    },
+    {
+      "base": "WRAM",
+      "offset": "$1F0E",
+      "size": 2,
+      "meaning": "Owner address published just before requesting detachment.",
+      "refs": [
+        "88C639",
+        "88C63A"
+      ]
+    },
+    {
+      "base": "WRAM",
+      "offset": "$1F2C",
+      "size": 1,
+      "meaning": "Sign bit holds each owner window gate closed.",
+      "refs": [
+        "88C53B",
+        "88C62C"
+      ]
+    },
+    {
+      "base": "WRAM",
+      "offset": "$1F3F",
+      "size": 1,
+      "meaning": "Owner sets 1 and waits for zero. Enemy $26 sees nonzero as the trigger.",
+      "refs": [
+        "88C565",
+        "88C570",
+        "82C89A",
+        "82D0DF"
+      ]
+    },
+    {
+      "base": "WRAM",
+      "offset": "$00E9",
+      "size": 1,
+      "meaning": "Count for the 32 effect-group words at $09A0.",
+      "refs": [
+        "828120",
+        "82812C",
+        "828131"
+      ]
+    }
+  ],
+  "pointers": [
+    {
+      "at": "80F44B",
+      "width": 2,
+      "bank": "80",
+      "target": "80F581",
+      "use": "80D36F",
+      "meaning": "The $F3CF directory word at displacement $7C selects the bridge used by both passes."
+    },
+    {
+      "at": "88EB49",
+      "width": 2,
+      "bank": "88",
+      "target": "88EB4F",
+      "use": "88EB46",
+      "meaning": "Offset $00 initializes the attached configuration."
+    },
+    {
+      "at": "88EB4B",
+      "width": 2,
+      "bank": "88",
+      "target": "88EB66",
+      "use": "88EB46",
+      "meaning": "Offset $02 copies the owner position."
+    },
+    {
+      "at": "88EB4D",
+      "width": 2,
+      "bank": "88",
+      "target": "88EB78",
+      "use": "88EB46",
+      "meaning": "Offset $04 performs one-time separation and independent movement."
+    },
+    {
+      "at": "80F9BD",
+      "width": 2,
+      "bank": "80",
+      "target": "80FBC0",
+      "use": "80D55A",
+      "meaning": "Enemy ID $65 has its own bank $80 bridge."
+    },
+    {
+      "at": "88C3B7",
+      "width": 2,
+      "bank": "88",
+      "target": "88C3CB",
+      "use": "88C3B4",
+      "meaning": "Offset $00 waits for player Y."
+    },
+    {
+      "at": "88C3B9",
+      "width": 2,
+      "bank": "88",
+      "target": "88C3F7",
+      "use": "88C3B4",
+      "meaning": "Offset $02 gates creation on camera and timers."
+    },
+    {
+      "at": "88C3BB",
+      "width": 2,
+      "bank": "88",
+      "target": "88C48B",
+      "use": "88C3B4",
+      "meaning": "Offset $04 coordinates a second enemy and the linked effect."
+    },
+    {
+      "at": "88C3BD",
+      "width": 2,
+      "bank": "88",
+      "target": "88C570",
+      "use": "88C3B4",
+      "meaning": "Offset $06 waits for the shared sequence flag to clear."
+    },
+    {
+      "at": "88C3BF",
+      "width": 2,
+      "bank": "88",
+      "target": "88C58C",
+      "use": "88C3B4",
+      "meaning": "Offset $08 continues the scripted sequence."
+    },
+    {
+      "at": "88C3C1",
+      "width": 2,
+      "bank": "88",
+      "target": "88C6C0",
+      "use": "88C3B4",
+      "meaning": "Offset $0A selects a later parent phase."
+    },
+    {
+      "at": "88C3C3",
+      "width": 2,
+      "bank": "88",
+      "target": "88CA36",
+      "use": "88C3B4",
+      "meaning": "Offset $0C selects a later parent phase."
+    },
+    {
+      "at": "88C3C5",
+      "width": 2,
+      "bank": "88",
+      "target": "88CAD1",
+      "use": "88C3B4",
+      "meaning": "Offset $0E selects a later parent phase."
+    },
+    {
+      "at": "88C3C7",
+      "width": 2,
+      "bank": "88",
+      "target": "88CBC6",
+      "use": "88C3B4",
+      "meaning": "Offset $10 selects a later parent phase."
+    },
+    {
+      "at": "88C3C9",
+      "width": 2,
+      "bank": "88",
+      "target": "88CD30",
+      "use": "88C3B4",
+      "meaning": "Offset $12 selects a later parent phase."
+    },
+    {
+      "at": "88C3FC",
+      "width": 2,
+      "bank": "88",
+      "target": "88C404",
+      "use": "88C3F9",
+      "meaning": "Offset $00 waits for a zero camera word."
+    },
+    {
+      "at": "88C3FE",
+      "width": 2,
+      "bank": "88",
+      "target": "88C419",
+      "use": "88C3F9",
+      "meaning": "Offset $02 delays the first service request."
+    },
+    {
+      "at": "88C400",
+      "width": 2,
+      "bank": "88",
+      "target": "88C42C",
+      "use": "88C3F9",
+      "meaning": "Offset $04 delays the second service request."
+    },
+    {
+      "at": "88C402",
+      "width": 2,
+      "bank": "88",
+      "target": "88C447",
+      "use": "88C3F9",
+      "meaning": "Offset $06 waits for allocation."
+    },
+    {
+      "at": "88C591",
+      "width": 2,
+      "bank": "88",
+      "target": "88C59F",
+      "use": "88C58E",
+      "meaning": "Offset $00 waits 120 parent updates."
+    },
+    {
+      "at": "88C593",
+      "width": 2,
+      "bank": "88",
+      "target": "88C5B9",
+      "use": "88C58E",
+      "meaning": "Offset $02 waits 20 more, then sets the vertical sequence."
+    },
+    {
+      "at": "88C595",
+      "width": 2,
+      "bank": "88",
+      "target": "88C5D8",
+      "use": "88C58E",
+      "meaning": "Offset $04 steps through decreasing intervals."
+    },
+    {
+      "at": "88C597",
+      "width": 2,
+      "bank": "88",
+      "target": "88C62C",
+      "use": "88C58E",
+      "meaning": "Offset $06 requests separation when the global gate opens."
+    },
+    {
+      "at": "88C599",
+      "width": 2,
+      "bank": "88",
+      "target": "88C64D",
+      "use": "88C58E",
+      "meaning": "Offset $08 advances the owner independently."
+    },
+    {
+      "at": "88C59B",
+      "width": 2,
+      "bank": "88",
+      "target": "88C667",
+      "use": "88C58E",
+      "meaning": "Offset $0A gates the owner counter on tick parity."
+    },
+    {
+      "at": "88C59D",
+      "width": 2,
+      "bank": "88",
+      "target": "88C68E",
+      "use": "88C58E",
+      "meaning": "Offset $0C delays transition to parent phase $0A."
+    },
+    {
+      "at": "88C490",
+      "width": 2,
+      "bank": "88",
+      "target": "88C498",
+      "use": "88C48D",
+      "meaning": "Offset $00 allocates a different enemy."
+    },
+    {
+      "at": "88C492",
+      "width": 2,
+      "bank": "88",
+      "target": "88C4CF",
+      "use": "88C48D",
+      "meaning": "Offset $02 moves the pair."
+    },
+    {
+      "at": "88C494",
+      "width": 2,
+      "bank": "88",
+      "target": "88C53B",
+      "use": "88C48D",
+      "meaning": "Offset $04 waits for the first window."
+    },
+    {
+      "at": "88C496",
+      "width": 2,
+      "bank": "88",
+      "target": "88C555",
+      "use": "88C48D",
+      "meaning": "Offset $06 raises the owner."
+    },
+    {
+      "at": "80F93F",
+      "width": 2,
+      "bank": "80",
+      "target": "80FA85",
+      "use": "80D55A",
+      "meaning": "Enemy $26 uses displacement $4C in the enemy directory."
+    },
+    {
+      "at": "82C838",
+      "width": 2,
+      "bank": "82",
+      "target": "82C840",
+      "use": "82C835",
+      "meaning": "Offset $00 starts a delayed setup."
+    },
+    {
+      "at": "82C83A",
+      "width": 2,
+      "bank": "82",
+      "target": "82C88B",
+      "use": "82C835",
+      "meaning": "Offset $02 handles the shared signal."
+    },
+    {
+      "at": "82C83C",
+      "width": 2,
+      "bank": "82",
+      "target": "82C90C",
+      "use": "82C835",
+      "meaning": "Offset $04 selects a later enemy phase."
+    },
+    {
+      "at": "82C83E",
+      "width": 2,
+      "bank": "82",
+      "target": "82D036",
+      "use": "82C835",
+      "meaning": "Offset $06 selects a later enemy phase."
+    },
+    {
+      "at": "82C894",
+      "width": 2,
+      "bank": "82",
+      "target": "82C89A",
+      "use": "82C88D",
+      "meaning": "Offset $00 listens for the shared signal."
+    },
+    {
+      "at": "82C896",
+      "width": 2,
+      "bank": "82",
+      "target": "82C8B4",
+      "use": "82C88D",
+      "meaning": "Offset $02 selects the second subroutine."
+    },
+    {
+      "at": "82C898",
+      "width": 2,
+      "bank": "82",
+      "target": "82C8D4",
+      "use": "82C88D",
+      "meaning": "Offset $04 selects the third subroutine."
+    },
+    {
+      "at": "8280EC",
+      "width": 2,
+      "bank": "82",
+      "target": "828120",
+      "use": "8280E7",
+      "meaning": "Group 2 appends to $09A0."
+    },
+    {
+      "at": "8280EE",
+      "width": 2,
+      "bank": "82",
+      "target": "828135",
+      "use": "8280E7",
+      "meaning": "Group 4 appends to $09E0."
+    },
+    {
+      "at": "82D043",
+      "width": 2,
+      "bank": "82",
+      "target": "82D047",
+      "use": "82D038",
+      "meaning": "Offset $00 waits before the final movement."
+    },
+    {
+      "at": "82D045",
+      "width": 2,
+      "bank": "82",
+      "target": "82D06D",
+      "use": "82D038",
+      "meaning": "Offset $02 eventually releases the owner wait."
+    },
+    {
+      "at": "80D3A0",
+      "use": "80D39F",
+      "width": 3,
+      "bank": "82",
+      "target": "8280B4",
+      "meaning": "Resubmit the saved position without advancing the state machine."
+    },
+    {
+      "at": "80F582",
+      "use": "80F581",
+      "width": 3,
+      "bank": "88",
+      "target": "88EB44",
+      "meaning": "Long-call the bank $88 controller. D stays at the small-effect slot. The RTS is width independent."
+    },
+    {
+      "at": "88EB62",
+      "use": "88EB61",
+      "width": 3,
+      "bank": "84",
+      "target": "848F07",
+      "meaning": "Initialize selection 1 and return. No parent read or motion occurs in phase zero."
+    },
+    {
+      "at": "88EB75",
+      "use": "88EB74",
+      "width": 3,
+      "bank": "82",
+      "target": "8280B4",
+      "meaning": "Tail-call presentation. No check of the submission result occurs here, so a missed viewport test does not release the attachment."
+    },
+    {
+      "at": "88EB8D",
+      "use": "88EB8C",
+      "width": 3,
+      "bank": "84",
+      "target": "848F07",
+      "meaning": "Initialize selection 0."
+    },
+    {
+      "at": "88EBA4",
+      "use": "88EBA3",
+      "width": 3,
+      "bank": "82",
+      "target": "82820A",
+      "meaning": "Integrate immediately and on every subsequent visit. X gains half a pixel, Y loses half a pixel. No gravity update is called."
+    },
+    {
+      "at": "88EBAE",
+      "use": "88EBAD",
+      "width": 3,
+      "bank": "82",
+      "target": "8280B4",
+      "meaning": "Submit on odd ticks."
+    },
+    {
+      "at": "88EBB6",
+      "use": "88EBB5",
+      "width": 3,
+      "bank": "82",
+      "target": "828398",
+      "meaning": "Release directly on failed viewport test. Queue capacity does not control this branch."
+    },
+    {
+      "at": "88C44C",
+      "use": "88C44B",
+      "width": 3,
+      "bank": "82",
+      "target": "8282D3",
+      "meaning": "The shared allocator searches the $1928 pool in $20-byte steps. Z set means success. The result address is in word X."
+    },
+    {
+      "at": "88C46E",
+      "use": "88C46D",
+      "width": 3,
+      "bank": "82",
+      "target": "82827D",
+      "meaning": "Run shared enemy setup after installing the links."
+    },
+    {
+      "at": "88C478",
+      "use": "88C477",
+      "width": 3,
+      "bank": "84",
+      "target": "848F07",
+      "meaning": "Initialize the parent selection."
+    },
+    {
+      "at": "88C484",
+      "use": "88C483",
+      "width": 3,
+      "bank": "80",
+      "target": "8087A2",
+      "meaning": "Submit the shared command, then return."
+    },
+    {
+      "at": "80FBC1",
+      "use": "80FBC0",
+      "width": 3,
+      "bank": "88",
+      "target": "88C3B2",
+      "meaning": "Long-call the parent with D at the enemy record. The outer near return consumes the original dispatcher return address."
+    },
+    {
+      "at": "88C3DC",
+      "use": "88C3DB",
+      "width": 3,
+      "bank": "84",
+      "target": "849F85",
+      "meaning": "Invoke scene setup before clearing two global words."
+    },
+    {
+      "at": "88C3EE",
+      "use": "88C3ED",
+      "width": 3,
+      "bank": "80",
+      "target": "80887F",
+      "meaning": "Issue the shared $F6 request with Y = 3."
+    },
+    {
+      "at": "88C420",
+      "use": "88C41F",
+      "width": 3,
+      "bank": "84",
+      "target": "848000",
+      "meaning": "Call with A = 0."
+    },
+    {
+      "at": "88C433",
+      "use": "88C432",
+      "width": 3,
+      "bank": "84",
+      "target": "848000",
+      "meaning": "Call with A = 1."
+    },
+    {
+      "at": "88C43F",
+      "use": "88C43E",
+      "width": 3,
+      "bank": "84",
+      "target": "849FAD",
+      "meaning": "Invoke shared scene preparation."
+    },
+    {
+      "at": "88C443",
+      "use": "88C442",
+      "width": 3,
+      "bank": "84",
+      "target": "84A041",
+      "meaning": "Complete preparation before returning."
+    },
+    {
+      "at": "88C5AB",
+      "use": "88C5AA",
+      "width": 3,
+      "bank": "80",
+      "target": "80B087",
+      "meaning": "Call the shared sequence service."
+    },
+    {
+      "at": "88C5B5",
+      "use": "88C5B4",
+      "width": 3,
+      "bank": "80",
+      "target": "8087A2",
+      "meaning": "Issue command $23."
+    },
+    {
+      "at": "88C5FA",
+      "use": "88C5F9",
+      "width": 3,
+      "bank": "82",
+      "target": "8280B4",
+      "meaning": "Submit the parent without another motion step."
+    },
+    {
+      "at": "88C617",
+      "use": "88C616",
+      "width": 3,
+      "bank": "83",
+      "target": "83F74A",
+      "meaning": "Invoke the shared window service."
+    },
+    {
+      "at": "88C61F",
+      "use": "88C61E",
+      "width": 3,
+      "bank": "82",
+      "target": "8280B4",
+      "meaning": "Tail-submit the owner."
+    },
+    {
+      "at": "88C625",
+      "use": "88C624",
+      "width": 3,
+      "bank": "82",
+      "target": "82825D",
+      "meaning": "Advance parent Y by 16. Across all intervals the rewinds remove 66 steps, so integer Y goes from -18 to 174."
+    },
+    {
+      "at": "88C629",
+      "use": "88C628",
+      "width": 3,
+      "bank": "82",
+      "target": "8280B4",
+      "meaning": "Submit the owner."
+    },
+    {
+      "at": "88C634",
+      "use": "88C633",
+      "width": 3,
+      "bank": "84",
+      "target": "848F07",
+      "meaning": "Select parent sequence 2 before the child write."
+    },
+    {
+      "at": "88C64A",
+      "use": "88C649",
+      "width": 3,
+      "bank": "82",
+      "target": "8280B4",
+      "meaning": "Submit the owner regardless of the gate."
+    },
+    {
+      "at": "88C64E",
+      "use": "88C64D",
+      "width": 3,
+      "bank": "84",
+      "target": "848EEA",
+      "meaning": "Advance the owner selection."
+    },
+    {
+      "at": "88C65A",
+      "use": "88C659",
+      "width": 3,
+      "bank": "80",
+      "target": "8088CD",
+      "meaning": "Other positive values invoke the shared $A2 request."
+    },
+    {
+      "at": "88C664",
+      "use": "88C663",
+      "width": 3,
+      "bank": "82",
+      "target": "8280B4",
+      "meaning": "The owner does not consult child status."
+    },
+    {
+      "at": "88C670",
+      "use": "88C66F",
+      "width": 3,
+      "bank": "80",
+      "target": "8088CD",
+      "meaning": "Issue the $0C request."
+    },
+    {
+      "at": "88C68B",
+      "use": "88C68A",
+      "width": 3,
+      "bank": "82",
+      "target": "8280B4",
+      "meaning": "Submit the owner."
+    },
+    {
+      "at": "88C695",
+      "use": "88C694",
+      "width": 3,
+      "bank": "80",
+      "target": "8087A2",
+      "meaning": "Issue command $2A."
+    },
+    {
+      "at": "88C69B",
+      "use": "88C69A",
+      "width": 3,
+      "bank": "84",
+      "target": "848F07",
+      "meaning": "Choose parent selection 3."
+    },
+    {
+      "at": "88C6B9",
+      "use": "88C6B8",
+      "width": 3,
+      "bank": "84",
+      "target": "849FFE",
+      "meaning": "Invoke the shared transition."
+    },
+    {
+      "at": "88C6BD",
+      "use": "88C6BC",
+      "width": 3,
+      "bank": "82",
+      "target": "8280B4",
+      "meaning": "Return via owner submission."
+    },
+    {
+      "at": "88C499",
+      "use": "88C498",
+      "width": 3,
+      "bank": "82",
+      "target": "828321",
+      "meaning": "Search the $40-byte enemy pool and return a word index."
+    },
+    {
+      "at": "88C4FA",
+      "use": "88C4F9",
+      "width": 3,
+      "bank": "82",
+      "target": "8280B4",
+      "meaning": "Submit the owner."
+    },
+    {
+      "at": "88C51B",
+      "use": "88C51A",
+      "width": 3,
+      "bank": "83",
+      "target": "83F74A",
+      "meaning": "Invoke the shared window service."
+    },
+    {
+      "at": "88C51F",
+      "use": "88C51E",
+      "width": 3,
+      "bank": "82",
+      "target": "8280B4",
+      "meaning": "Submit the owner."
+    },
+    {
+      "at": "88C525",
+      "use": "88C524",
+      "width": 3,
+      "bank": "82",
+      "target": "82825D",
+      "meaning": "Subtract signed vertical velocity."
+    },
+    {
+      "at": "88C538",
+      "use": "88C537",
+      "width": 3,
+      "bank": "82",
+      "target": "8280B4",
+      "meaning": "Submit the owner."
+    },
+    {
+      "at": "88C552",
+      "use": "88C551",
+      "width": 3,
+      "bank": "82",
+      "target": "8280B4",
+      "meaning": "Submit the owner."
+    },
+    {
+      "at": "88C556",
+      "use": "88C555",
+      "width": 3,
+      "bank": "82",
+      "target": "82825D",
+      "meaning": "Each of 14 steps reduces integer Y by 16, from 174 to -50."
+    },
+    {
+      "at": "88C569",
+      "use": "88C568",
+      "width": 3,
+      "bank": "84",
+      "target": "849FFE",
+      "meaning": "Invoke the shared transition."
+    },
+    {
+      "at": "88C56D",
+      "use": "88C56C",
+      "width": 3,
+      "bank": "82",
+      "target": "8280B4",
+      "meaning": "Submit the owner."
+    },
+    {
+      "at": "88C57A",
+      "use": "88C579",
+      "width": 3,
+      "bank": "80",
+      "target": "80887F",
+      "meaning": "Issue the same $F6 request as on entry."
+    },
+    {
+      "at": "88C57E",
+      "use": "88C57D",
+      "width": 3,
+      "bank": "84",
+      "target": "84A041",
+      "meaning": "Repeat setup."
+    },
+    {
+      "at": "80FA86",
+      "use": "80FA85",
+      "width": 3,
+      "bank": "82",
+      "target": "82C833",
+      "meaning": "Call the controller of the slot at owner +$20."
+    },
+    {
+      "at": "82C891",
+      "use": "82C890",
+      "width": 2,
+      "bank": "82",
+      "target": "8280B4",
+      "meaning": "Return through presentation."
+    },
+    {
+      "at": "82C8A0",
+      "use": "82C89F",
+      "width": 3,
+      "bank": "84",
+      "target": "849FE6",
+      "meaning": "Invoke scene control."
+    },
+    {
+      "at": "82C8AA",
+      "use": "82C8A9",
+      "width": 3,
+      "bank": "84",
+      "target": "848F07",
+      "meaning": "Initialize selection 5."
+    },
+    {
+      "at": "82C8B0",
+      "use": "82C8AF",
+      "width": 3,
+      "bank": "80",
+      "target": "8088A2",
+      "meaning": "Issue the $7E request."
+    },
+    {
+      "at": "82C850",
+      "use": "82C84F",
+      "width": 3,
+      "bank": "82",
+      "target": "82827D",
+      "meaning": "Shared setup selects phase 2."
+    },
+    {
+      "at": "82C887",
+      "use": "82C886",
+      "width": 3,
+      "bank": "84",
+      "target": "848F07",
+      "meaning": "Initialize selection zero."
+    },
+    {
+      "at": "82D040",
+      "use": "82D03F",
+      "width": 2,
+      "bank": "82",
+      "target": "8280B4",
+      "meaning": "Trace enemy $26 phase 6."
+    },
+    {
+      "at": "82D052",
+      "use": "82D051",
+      "width": 2,
+      "bank": "82",
+      "target": "82D06C",
+      "meaning": "Test the delay before decrementing."
+    },
+    {
+      "at": "82D060",
+      "use": "82D05F",
+      "width": 3,
+      "bank": "84",
+      "target": "848F07",
+      "meaning": "Select index 7."
+    },
+    {
+      "at": "82D064",
+      "use": "82D063",
+      "width": 2,
+      "bank": "82",
+      "target": "82D188",
+      "meaning": "Invoke local setup."
+    },
+    {
+      "at": "82D06E",
+      "use": "82D06D",
+      "width": 3,
+      "bank": "84",
+      "target": "848EEA",
+      "meaning": "Wait for a contact bit."
+    },
+    {
+      "at": "82D076",
+      "use": "82D075",
+      "width": 3,
+      "bank": "82",
+      "target": "8281E8",
+      "meaning": "Wait for a contact bit."
+    },
+    {
+      "at": "82D07A",
+      "use": "82D079",
+      "width": 3,
+      "bank": "84",
+      "target": "8491BE",
+      "meaning": "Wait for a contact bit."
+    },
+    {
+      "at": "82D093",
+      "use": "82D092",
+      "width": 2,
+      "bank": "82",
+      "target": "82D09E",
+      "meaning": "Wait for a contact bit."
+    },
+    {
+      "at": "82D0A5",
+      "use": "82D0A4",
+      "width": 2,
+      "bank": "82",
+      "target": "82D151",
+      "meaning": "Trace the concrete write that releases the parent."
+    },
+    {
+      "at": "82D0CC",
+      "use": "82D0CB",
+      "width": 3,
+      "bank": "84",
+      "target": "84A4C6",
+      "meaning": "Call the shared service with signed bounds."
+    },
+    {
+      "at": "82D0DA",
+      "use": "82D0D9",
+      "width": 3,
+      "bank": "84",
+      "target": "849FFE",
+      "meaning": "Trace the concrete write that releases the parent."
+    },
+    {
+      "at": "82D0E3",
+      "use": "82D0E2",
+      "width": 3,
+      "bank": "82",
+      "target": "828398",
+      "meaning": "Release enemy $26."
+    }
+  ],
+  "gaps": [
+    "Static review of X1 USA 1.0 SHA-1 449A00631208FBCC8D58209E66D0D488674B7FB1. No emulator, rendering or gameplay test. The observed control and pointer relationships do not establish the identity of the displayed artwork.",
+    "The connection to the cape relies on the selector, linked introduction, offset and movement. No graphic match was tested. The source comparison concerns the declared values and explicit calls, without assuming identical origin conventions or update order.",
+    "This review follows the primary owner through phase 8 and selected enemy $26 links. Later combat behavior and every possible external write to the shared flags are outside its scope. Countdown totals refer to executed controller updates, not guaranteed elapsed frames.",
+    "The allocator checks only the header. The follow code leaves position fractions unchanged and follows an unchecked address. Slot reuse, initial fractions and stale owner links warrant runtime tracing. No observed stage row directly instantiates the effect, which does not rule out other dynamic callers.",
+    "Enemy $26 has a confirmed reader and clearing path for $1F3F. The route through its intervening combat phase was not reconstructed here."
+  ]
+}

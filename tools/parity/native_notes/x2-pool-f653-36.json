@@ -1,0 +1,802 @@
+{
+  "id": "x2-pool-f653-36",
+  "game": "X2",
+  "title": "Stage $03 camera convergence and ID $36 handoff",
+  "summary": "The only type 1 placement of $36 is stage $03, event 126 (zero-based) at $29:E1B0, parameter $00 and (X,Y)=($0CA0,$02C0). The small-record routine waits for a nonzero $1F5B, an eligible stage match in the three X-Hunter bytes and a player-height/flag test. It requests fixed camera limits, advances a shared height word and waits for both effective maxima. After player substate $08 it attempts one allocation in a separate $40-byte pool, writes ID $36 and parameter zero on success and retires on either outcome. The newly activated record dispatches through $80:FBFA to $04:B793.",
+  "sources": [
+    "docs/parity/native-code/x2/x2-actor-sea-canthller.md",
+    "docs/parity/native-code/x2/x2-additional-checkpoints-03.md",
+    "MegaEDXCore/Research/mmx2-usa-runtime.json",
+    "docs/parity/native-code/x2/x2-service-08ba64.md"
+  ],
+  "blocks": [
+    {
+      "at": "80D008",
+      "m": 8,
+      "x": 8,
+      "role": "Main scan of forty $20-byte records",
+      "notes": {
+        "80D00D": "Select the current record as direct page, starting at $1818.",
+        "80D012": "Skip an empty record.",
+        "80D016": "Clear bit 7 of +$0E before updating.",
+        "80D01A": "Double the byte ID in A8 for the indexed word lookup.",
+        "80D01C": "Call the selected bank-$80 bridge."
+      },
+      "count": 12
+    },
+    {
+      "at": "80D01F",
+      "m": 8,
+      "x": 8,
+      "role": "Advance after each bridge returns",
+      "notes": {
+        "80D022": "Add $20 with carry cleared.",
+        "80D028": "Repeat below the exclusive $1D18 limit."
+      },
+      "count": 7
+    },
+    {
+      "at": "80D02D",
+      "m": 8,
+      "x": 8,
+      "role": "Alternate scan of the same records",
+      "notes": {
+        "80D039": "The alternate update path requires bit 7 of +$00.",
+        "80D043": "Use the same doubled ID and table."
+      },
+      "count": 14
+    },
+    {
+      "at": "80D048",
+      "m": 8,
+      "x": 8,
+      "role": "Alternate path for positive headers and common advance",
+      "notes": {
+        "80D04A": "Skip the secondary service when +$0E bit 7 is clear.",
+        "80D050": "Resume the same $20 stride."
+      },
+      "count": 10
+    },
+    {
+      "at": "80F7E5",
+      "m": 8,
+      "x": 8,
+      "role": "Bridge for $F653 ID $36",
+      "notes": {
+        "80F7E5": "The long call preserves the short return to the pool scan."
+      },
+      "count": 2
+    },
+    {
+      "at": "00DB8B",
+      "m": 8,
+      "x": 8,
+      "role": "Read a stage event stream from bank $29",
+      "notes": {
+        "00DB96": "Select the data bank for the event offsets.",
+        "00DB9D": "Double the stage byte. Stage $03 selects $29:D3D7.",
+        "00DBA1": "Read the little-endian start. The matching type 1 record lies at $29:E1B0."
+      },
+      "count": 16
+    },
+    {
+      "at": "29D30E",
+      "m": 8,
+      "x": 8,
+      "role": "Dispatch by a byte offset stored in the small record",
+      "notes": {
+        "29D30E": "Load +$01 directly. There is no shift or range check.",
+        "29D310": "Use bank-$29 words at offsets $00, $02 and $04."
+      },
+      "count": 2
+    },
+    {
+      "at": "29D319",
+      "m": 8,
+      "x": 8,
+      "role": "Cull outside the expanded camera window",
+      "notes": {
+        "29D319": "The range service returns carry set outside either axis.",
+        "29D31F": "Retire through the path that also clears the optional linked byte."
+      },
+      "count": 3
+    },
+    {
+      "at": "00D813",
+      "m": 8,
+      "x": 8,
+      "role": "Unsigned bounds after a $40-pixel bias",
+      "notes": {
+        "00D818": "Compute record X minus camera X as a word.",
+        "00D822": "Reject a biased X of $0180 or more.",
+        "00D82E": "A biased Y of $0160 or more also returns carry set."
+      },
+      "count": 16
+    },
+    {
+      "at": "29D323",
+      "m": 8,
+      "x": 8,
+      "role": "Separate a waiting condition from failed stage eligibility",
+      "notes": {
+        "29D326": "Wait in state zero while the companion flag is zero.",
+        "29D32C": "No matching low nibble returns $FF and takes the release path.",
+        "29D332": "Reject a negative first match without retrying the later entries."
+      },
+      "count": 7
+    },
+    {
+      "at": "04BE69",
+      "m": 8,
+      "x": 8,
+      "role": "Resolve an X-Hunter stage index",
+      "notes": {
+        "04BE70": "Compare the masked first entry against the unmasked stage byte.",
+        "04BE80": "Try index 2 only after the first two miss.",
+        "04BE8B": "Return $FF for a miss. TYA sets the sign seen by the caller."
+      },
+      "count": 18
+    },
+    {
+      "at": "07D80E",
+      "m": 8,
+      "x": 8,
+      "role": "Sea Canthller exit condition",
+      "notes": {
+        "07D812": "Both zero and negative +$3F branch to the exit writer."
+      },
+      "count": 3
+    },
+    {
+      "at": "07D833",
+      "m": 8,
+      "x": 8,
+      "role": "One source of the shared stage signal",
+      "notes": {
+        "07D835": "Set the first exit flag.",
+        "07D83C": "Operation $0A bypasses the companion write.",
+        "07D840": "For other operations publish one to the byte read by $29:D323."
+      },
+      "count": 11
+    },
+    {
+      "at": "29D334",
+      "m": 8,
+      "x": 8,
+      "role": "Test the whole-pixel player Y",
+      "notes": {
+        "29D339": "Compare as an unsigned word with $02B0. SEP preserves carry."
+      },
+      "count": 4
+    },
+    {
+      "at": "29D33E",
+      "m": 8,
+      "x": 8,
+      "role": "Start the transition only if both gates pass",
+      "notes": {
+        "29D33E": "Stay in state zero for Y at or below the screen line in world coordinates (Y >= $02B0).",
+        "29D345": "Bit $10 of $0A7D also delays the transition.",
+        "29D349": "Set the next offset before calling either service.",
+        "29D351": "Issue the service request with A=$0B."
+      },
+      "count": 9
+    },
+    {
+      "at": "29D355",
+      "m": 8,
+      "x": 8,
+      "role": "Set requested extrema and initialize the shared word",
+      "notes": {
+        "29D35A": "Set requested min and max X to $0C00.",
+        "29D363": "Set requested min and max Y to $0200.",
+        "29D36C": "Start at $02B0. The increment belongs to the next handler."
+      },
+      "count": 11
+    },
+    {
+      "at": "29D372",
+      "m": 8,
+      "x": 8,
+      "role": "Count which of three completion conditions remain false",
+      "notes": {
+        "29D372": "Widen A and clear carry before the word addition. X stays eight bits.",
+        "29D374": "Each successful test removes one from three.",
+        "29D37F": "The first decrement occurs at or above $02E0 after increment. The word keeps increasing while waiting.",
+        "29D388": "Require requested and effective maximum X to agree exactly.",
+        "29D391": "Require the same equality for maximum Y. Neither minimum is checked."
+      },
+      "count": 17
+    },
+    {
+      "at": "29D399",
+      "m": 8,
+      "x": 8,
+      "role": "Resolve the three tests and change the player control flags",
+      "notes": {
+        "29D39A": "Any failed test leaves the controller at offset $02.",
+        "29D39E": "Store offset $04.",
+        "29D3AA": "Replace only the high byte of $1F40 with $10. The low byte survives."
+      },
+      "count": 9
+    },
+    {
+      "at": "29D3AE",
+      "m": 8,
+      "x": 8,
+      "role": "Wait for the player and attempt one large allocation",
+      "notes": {
+        "29D3B3": "Anything except substate $08 returns without allocating.",
+        "29D3B5": "Reset the control flags before searching.",
+        "29D3B9": "Returns M8 X16 with Z set when a free header was found."
+      },
+      "count": 5
+    },
+    {
+      "at": "29D3BD",
+      "m": 8,
+      "x": 16,
+      "role": "Initialize a separate record if available and release the small one",
+      "notes": {
+        "29D3BD": "A full pool skips all writes to the prospective child.",
+        "29D3BF": "Activate by incrementing the low header byte from zero.",
+        "29D3C4": "Assign ID $36 to this other pool.",
+        "29D3C7": "Zero its parameter. There is no position or parent copy here.",
+        "29D3CC": "Both outcomes converge on direct release, bypassing the linked-byte clear."
+      },
+      "count": 7
+    },
+    {
+      "at": "29D3D0",
+      "m": 8,
+      "x": 8,
+      "role": "Exit while waiting for the player",
+      "notes": {
+        "29D3D0": "The following address starts the stage event table."
+      },
+      "count": 1
+    },
+    {
+      "at": "00DAE5",
+      "m": 8,
+      "x": 8,
+      "role": "Look for a zero header in fifteen $40-byte records",
+      "notes": {
+        "00DAEA": "Test the first two bytes as a word.",
+        "00DAF5": "The range begins at $0D18 and excludes $10D8.",
+        "00DAFC": "A=1 leaves Z clear on exhaustion."
+      },
+      "count": 13
+    },
+    {
+      "at": "00DAFF",
+      "m": 16,
+      "x": 16,
+      "role": "Successful search return",
+      "notes": {
+        "00DAFF": "Set M8 and Z while retaining X16 at the chosen address."
+      },
+      "count": 2
+    },
+    {
+      "at": "00DB4B",
+      "m": 8,
+      "x": 8,
+      "role": "Conditional linked-byte clear on failed eligibility",
+      "notes": {
+        "00DB4F": "Read the optional 16-bit pointer.",
+        "00DB58": "Clear the referenced byte with DBR temporarily set to $7E."
+      },
+      "count": 10
+    },
+    {
+      "at": "00DB5C",
+      "m": 8,
+      "x": 8,
+      "role": "Release the direct-page record",
+      "notes": {
+        "00DB5E": "Clear words +$00, +$02 and +$0E. The caller at $29:D3CC enters with X8. The linked path has X16 and no index-dependent operation here."
+      },
+      "count": 6
+    },
+    {
+      "at": "08DC64",
+      "m": 8,
+      "x": 8,
+      "role": "Begin player control transition",
+      "notes": {
+        "08DC6C": "State $18 selects the short path at $08:DC95.",
+        "08DC71": "If the existing control byte is negative, clear the saved substate and save that byte."
+      },
+      "count": 10
+    },
+    {
+      "at": "08DC7B",
+      "m": 8,
+      "x": 8,
+      "role": "Save ordinary state and publish request $98",
+      "notes": {
+        "08DC7B": "Store the original player state on this path.",
+        "08DC81": "Save its substate.",
+        "08DC84": "Both ordinary paths set $0A46 to one.",
+        "08DC90": "Clear bit 7 of $0A7D before restoring the caller flags."
+      },
+      "count": 10
+    },
+    {
+      "at": "08DC95",
+      "m": 8,
+      "x": 8,
+      "role": "Player state $18 bypass",
+      "notes": {
+        "08DC97": "Clear bit 7 of $0A7B instead."
+      },
+      "count": 3
+    },
+    {
+      "at": "08DC9C",
+      "m": 8,
+      "x": 8,
+      "role": "Restore the saved player control byte",
+      "notes": {
+        "08DCA4": "Set $0A7B from $0A42 with the high bit set.",
+        "08DCA9": "Also set bit 7 of $0A7D."
+      },
+      "count": 9
+    },
+    {
+      "at": "08DD20",
+      "m": 8,
+      "x": 8,
+      "role": "Conditional control overwrite",
+      "notes": {
+        "08DD25": "If bit $10 is set, preserve the prior result.",
+        "08DD29": "Otherwise write $BA and clear bit 7 of $0A7D.",
+        "08DD31": "Write $80 to $0A46."
+      },
+      "count": 10
+    },
+    {
+      "at": "08DD02",
+      "m": 8,
+      "x": 8,
+      "role": "Release player control flags",
+      "notes": {
+        "08DD04": "Set $0A7B to $80.",
+        "08DD09": "Clear bit 7 of $0A7D.",
+        "08DD11": "Also clear bit 5."
+      },
+      "count": 8
+    },
+    {
+      "at": "80CF2F",
+      "m": 8,
+      "x": 8,
+      "role": "Select the small record scan",
+      "notes": {
+        "80CF32": "A zero $1F29 selects $80:CF39. Otherwise the restricted pass runs."
+      },
+      "count": 4
+    },
+    {
+      "at": "80CF39",
+      "m": 8,
+      "x": 8,
+      "role": "Select the ordinary small scan",
+      "notes": {
+        "80CF39": "Call the update for all nonzero headers."
+      },
+      "count": 1
+    },
+    {
+      "at": "80D1C1",
+      "m": 8,
+      "x": 8,
+      "role": "Locate the normal dispatcher for the new large record",
+      "notes": {
+        "80D1CD": "Call the update for each active header.",
+        "80D1D3": "A mode change can switch scan paths.",
+        "80D1DB": "The $40-byte stride and exclusive end match $00:DAE5."
+      },
+      "count": 16
+    },
+    {
+      "at": "80D211",
+      "m": 8,
+      "x": 8,
+      "role": "Dispatch the child in the large pool",
+      "notes": {
+        "80D221": "The successful write to +$0A now selects a different word table.",
+        "80D225": "The large $36 selects $80:FBFA."
+      },
+      "count": 12
+    },
+    {
+      "at": "80FD68",
+      "m": 8,
+      "x": 8,
+      "role": "Large record bridge",
+      "notes": {
+        "80FD68": "The child enters $04:B793 without recursing into the stage trigger."
+      },
+      "count": 2
+    }
+  ],
+  "fields": [
+    {
+      "base": "Small record",
+      "offset": "+$00",
+      "size": 1,
+      "meaning": "Nonzero selects the main pass. Bit 7 also selects updates in the alternate pass.",
+      "refs": [
+        "80D010",
+        "80D035",
+        "80D039"
+      ]
+    },
+    {
+      "base": "Small record",
+      "offset": "+$0A",
+      "size": 1,
+      "meaning": "ID $36 in the $F653 table. Other pools use separate ID spaces.",
+      "refs": [
+        "80D018",
+        "80D03F"
+      ]
+    },
+    {
+      "base": "Small record",
+      "offset": "+$01",
+      "size": 1,
+      "meaning": "Even byte offset in the three-word state table. Transitions are $00 to $02 to $04.",
+      "refs": [
+        "29D30E",
+        "29D349",
+        "29D39E"
+      ]
+    },
+    {
+      "base": "Small record",
+      "offset": "+$05",
+      "size": 2,
+      "meaning": "Integer X tested against the camera in state zero.",
+      "refs": [
+        "00D816",
+        "00D818"
+      ]
+    },
+    {
+      "base": "Small record",
+      "offset": "+$08",
+      "size": 2,
+      "meaning": "Integer Y tested only after X passes.",
+      "refs": [
+        "00D825",
+        "00D827"
+      ]
+    },
+    {
+      "base": "Small record",
+      "offset": "+$0C",
+      "size": 2,
+      "meaning": "Optional pointer in bank $7E cleared through on a failed range or eligibility test. Direct retirement skips the dereference.",
+      "refs": [
+        "00DB4F",
+        "00DB58",
+        "29D3CC"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$1F5B",
+      "size": 1,
+      "meaning": "Nonzero unlocks the stage index test. Sea Canthller can publish this byte on exit.",
+      "refs": [
+        "07D840",
+        "29D323"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$1FAD",
+      "size": 1,
+      "meaning": "Stage ID for both the stream lookup and the three eligibility comparisons.",
+      "refs": [
+        "00DB9A",
+        "04BE70",
+        "04BE7B",
+        "04BE86"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$1FD6",
+      "size": 3,
+      "meaning": "First matching low nibble wins. Bit 7 of that byte rejects the record.",
+      "refs": [
+        "04BE6B",
+        "04BE76",
+        "04BE81",
+        "29D32F",
+        "29D332"
+      ]
+    },
+    {
+      "base": "Player",
+      "offset": "$09E0",
+      "size": 2,
+      "meaning": "Integer Y must be below $02B0 numerically.",
+      "refs": [
+        "29D336",
+        "29D339"
+      ]
+    },
+    {
+      "base": "Player",
+      "offset": "$0A7D",
+      "size": 1,
+      "meaning": "Bit $10 delays state zero.",
+      "refs": [
+        "29D340",
+        "29D343",
+        "08DD23",
+        "08DD09",
+        "08DD11"
+      ]
+    },
+    {
+      "base": "Player",
+      "offset": "$09DB",
+      "size": 1,
+      "meaning": "Substate must equal $08 for the final allocation attempt.",
+      "refs": [
+        "29D3AE",
+        "29D3B1"
+      ]
+    },
+    {
+      "base": "Camera",
+      "offset": "$1E6E",
+      "size": 4,
+      "meaning": "Requested X minimum and maximum, in that order. Only the maximum is later compared.",
+      "refs": [
+        "29D35A",
+        "29D35D",
+        "29D385"
+      ]
+    },
+    {
+      "base": "Camera",
+      "offset": "$1E78",
+      "size": 2,
+      "meaning": "Requested Y minimum, set to $0200.",
+      "refs": [
+        "29D363"
+      ]
+    },
+    {
+      "base": "Camera",
+      "offset": "$1E7E",
+      "size": 2,
+      "meaning": "Requested Y maximum, also $0200.",
+      "refs": [
+        "29D366",
+        "29D38E"
+      ]
+    },
+    {
+      "base": "Camera",
+      "offset": "$1E68",
+      "size": 2,
+      "meaning": "Effective maximum X.",
+      "refs": [
+        "29D388"
+      ]
+    },
+    {
+      "base": "Camera",
+      "offset": "$1E6C",
+      "size": 2,
+      "meaning": "Effective maximum Y.",
+      "refs": [
+        "29D391"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$1F40",
+      "size": 2,
+      "meaning": "Shared height reference. From $02B0 the earliest threshold pass is the 48th increment. If both maxima also match then the high-byte write produces $10E0.",
+      "refs": [
+        "29D36C",
+        "29D376",
+        "29D37C",
+        "29D37F",
+        "29D3AA"
+      ]
+    },
+    {
+      "base": "Allocated $40-byte record",
+      "offset": "+$00",
+      "size": 2,
+      "meaning": "The first free word is zero. Only its low byte is incremented here.",
+      "refs": [
+        "00DAEA",
+        "29D3BF"
+      ]
+    },
+    {
+      "base": "Allocated $40-byte record",
+      "offset": "+$0A",
+      "size": 2,
+      "meaning": "ID $36 and parameter zero. These are two independent byte writes after successful allocation.",
+      "refs": [
+        "29D3C4",
+        "29D3C7"
+      ]
+    },
+    {
+      "base": "Player",
+      "offset": "$0A7B",
+      "size": 1,
+      "meaning": "Request byte. The ordinary start writes $98. Convergence conditionally overwrites the restored request with $BA. The last handler writes $80.",
+      "refs": [
+        "08DC8B",
+        "08DCA4",
+        "08DD29",
+        "08DD04"
+      ]
+    }
+  ],
+  "pointers": [
+    {
+      "at": "80F6BF",
+      "target": "80F7E5",
+      "use": "80D01C",
+      "width": 2,
+      "meaning": "Bank-$80 word at $F653 + 2 * $36, also read by $80:D043.",
+      "bank": "80"
+    },
+    {
+      "at": "80F7E6",
+      "target": "29D30E",
+      "use": "80F7E5",
+      "width": 3,
+      "meaning": "Encoded long target for the $36 bridge.",
+      "bank": "29"
+    },
+    {
+      "at": "29D3D7",
+      "target": "29DE05",
+      "use": "00DBA1",
+      "width": 2,
+      "meaning": "Stage $03 stream with 156 decoded events. The seven-byte record at index 126 terminates its group. Mask the group bit from X.",
+      "bank": "29"
+    },
+    {
+      "at": "29D313",
+      "target": "29D319",
+      "use": "29D310",
+      "width": 2,
+      "meaning": "Offset $00 checks visibility and eligibility.",
+      "bank": "29"
+    },
+    {
+      "at": "29D315",
+      "target": "29D372",
+      "use": "29D310",
+      "width": 2,
+      "meaning": "Offset $02 advances the shared height and compares the camera bounds.",
+      "bank": "29"
+    },
+    {
+      "at": "29D317",
+      "target": "29D3AE",
+      "use": "29D310",
+      "width": 2,
+      "meaning": "Offset $04 waits for player substate $08.",
+      "bank": "29"
+    },
+    {
+      "at": "29D31A",
+      "target": "00D813",
+      "use": "29D319",
+      "width": 3,
+      "meaning": "Check the two record coordinates against the camera.",
+      "bank": "00"
+    },
+    {
+      "at": "29D320",
+      "target": "00DB4B",
+      "use": "29D31F",
+      "width": 3,
+      "meaning": "Clear the optional bank-$7E reference and release this record.",
+      "bank": "00"
+    },
+    {
+      "at": "29D329",
+      "target": "04BE69",
+      "use": "29D328",
+      "width": 3,
+      "meaning": "Pick the first of three low-nibble stage matches.",
+      "bank": "04"
+    },
+    {
+      "at": "29D34C",
+      "target": "08DC64",
+      "use": "29D34B",
+      "width": 3,
+      "meaning": "Start the player control transition.",
+      "bank": "08"
+    },
+    {
+      "at": "29D352",
+      "target": "2AA800",
+      "use": "29D351",
+      "width": 3,
+      "meaning": "Service call with selector $0B.",
+      "bank": "2A"
+    },
+    {
+      "at": "29D3A1",
+      "target": "08DC9C",
+      "use": "29D3A0",
+      "width": 3,
+      "meaning": "Restore saved control bits after convergence.",
+      "bank": "08"
+    },
+    {
+      "at": "29D3A5",
+      "target": "08DD20",
+      "use": "29D3A4",
+      "width": 3,
+      "meaning": "Apply the conditional $BA control request.",
+      "bank": "08"
+    },
+    {
+      "at": "29D3B6",
+      "target": "08DD02",
+      "use": "29D3B5",
+      "width": 3,
+      "meaning": "Clear control flags before allocation.",
+      "bank": "08"
+    },
+    {
+      "at": "29D3BA",
+      "target": "00DAE5",
+      "use": "29D3B9",
+      "width": 3,
+      "meaning": "Request a $40-byte record.",
+      "bank": "00"
+    },
+    {
+      "at": "29D3CD",
+      "target": "00DB5C",
+      "use": "29D3CC",
+      "width": 3,
+      "meaning": "Direct release even if the allocation fails.",
+      "bank": "00"
+    },
+    {
+      "at": "80FBFA",
+      "target": "80FD68",
+      "use": "80D225",
+      "width": 2,
+      "meaning": "The large record uses $FB8E + $6C. It has its own $36 bridge.",
+      "bank": "80"
+    },
+    {
+      "at": "80FD69",
+      "target": "04B793",
+      "use": "80FD68",
+      "width": 3,
+      "meaning": "Distinct long destination of large ID $36.",
+      "bank": "04"
+    }
+  ],
+  "gaps": [
+    "The Sea Canthller exit can set $1F5B. Other routines also use the byte, so its nonzero value alone does not identify a unique producer.",
+    "The 48-update bound assumes one call per update and no other writes to $1F40. Actual camera convergence, player substate timing and slot availability require a runtime trace.",
+    "The separate large handler is identified by its dispatch slot. Its subsequent behavior is outside this small-record trace."
+  ]
+}

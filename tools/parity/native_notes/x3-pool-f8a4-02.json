@@ -1,0 +1,920 @@
+{
+  "id": "x3-pool-f8a4-02",
+  "game": "X3",
+  "title": "Auxiliary IDs $02 and $03 and the Parasitic Bomb attachment",
+  "summary": "USA X3 SHA-1 B226F7EC59283B05C1E276E2F433893F45027CAC. Two words in the $80:F8A4 pool share one body. A verified creator in weapon $1E requests ID $03, saves the reaction separately and links the child to the weapon slot. The child samples the live parent every visit. Only reaction $04 switches once to selector $07 below 60 remaining ticks. Both aliases use an auxiliary pool outside the stage placement families.",
+  "sources": [
+    "tools/parity/native_dispatch.py",
+    "docs/parity/x3-parasitic-bomb/README.md",
+    "XSharp/Engine/Entities/Weapons/X3ParasiticBombWeapon.cs",
+    "XSharp.Tests/ParasiticBombTests.cs"
+  ],
+  "blocks": [
+    {
+      "at": "80DC06",
+      "count": 14,
+      "m": 8,
+      "x": 8,
+      "role": "Ordinary auxiliary pass over twelve $20-byte slots.",
+      "notes": {
+        "80DC08": "Set DP to the first auxiliary record.",
+        "80DC0C": "Narrow both registers again for each visit.",
+        "80DC10": "Skip a zero activity byte. A freshly allocated $01 qualifies.",
+        "80DC15": "Clear carry before adding the stride to the current DP.",
+        "80DC1B": "The next base must be below $0CC8, making $0CA8 the last base."
+      }
+    },
+    {
+      "at": "80DC23",
+      "count": 9,
+      "m": 8,
+      "x": 8,
+      "role": "Alternate pass distinguishes signed activity before dispatch.",
+      "notes": {
+        "80DC2D": "Empty slots go directly to the stride update.",
+        "80DC2F": "Nonzero positive activity bypasses the ID switch.",
+        "80DC31": "Negative activity uses the same shared dispatcher as the ordinary pass."
+      }
+    },
+    {
+      "at": "80DC36",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Alternate refresh for nonnegative active slots.",
+      "notes": {
+        "80DC38": "Only bit 7 of the presentation byte permits this refresh.",
+        "80DC3A": "This call bypasses $01:85FC entirely."
+      }
+    },
+    {
+      "at": "80DC3E",
+      "count": 7,
+      "m": 8,
+      "x": 8,
+      "role": "Advance the alternate scan with the same stride and bound.",
+      "notes": {
+        "80DC40": "Read the current DP so the next record starts $20 bytes later."
+      }
+    },
+    {
+      "at": "80DC4C",
+      "count": 7,
+      "m": 8,
+      "x": 8,
+      "role": "Clear the presentation high bit and index the auxiliary ID table.",
+      "notes": {
+        "80DC50": "TRB clears bit 7 before running the handler.",
+        "80DC52": "This is the local ID, distinct from the reaction stored at +$0B.",
+        "80DC56": "Use a doubled byte index and read a bank-$80 word."
+      }
+    },
+    {
+      "at": "80F8C4",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Common long-call bridge for auxiliary IDs $02 and $03.",
+      "notes": {
+        "80F8C4": "Both table words land on the same JSL. Its RTL return reaches this bridge RTS."
+      }
+    },
+    {
+      "at": "0185FC",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Dispatch by zero versus nonzero phase.",
+      "notes": {
+        "0185FC": "The scheduler supplied byte index registers. Read only +$01.",
+        "0185FE": "Any nonzero phase skips initialization and rejoins at REP #$10."
+      }
+    },
+    {
+      "at": "018600",
+      "count": 18,
+      "m": 8,
+      "x": 8,
+      "role": "First visit initializes the attachment from its linked parent.",
+      "notes": {
+        "018600": "Widen the index for a 16-bit parent slot address.",
+        "018602": "Advance to phase one. Clear the alternate selector latch once.",
+        "018606": "Dereference +$0C before the later lifetime checks.",
+        "018610": "Copy the animation family.",
+        "018616": "Store $FF at +$10 without modifying +$11.",
+        "018621": "The initial selector is 2 + floor(reaction / 2). Values $02, $04 and $06 give 3, 4 and 5.",
+        "018623": "Set the initial selector, then continue directly to the checks on the same visit.",
+        "01860B": "Copy the parent byte at +$18.",
+        "01861B": "Copy parent +$11 separately.",
+        "01861D": "Use the saved reaction, independent of the current parent substate."
+      }
+    },
+    {
+      "at": "018627",
+      "count": 10,
+      "m": 8,
+      "x": 8,
+      "role": "Guard the parent link and tail-release the attachment on failure.",
+      "notes": {
+        "018627": "Repeat visits arrive with X8. First-visit fallthrough already has X16. REP unifies both paths.",
+        "018629": "Reload the parent after the animation helper.",
+        "018633": "Parent phase $0A also ends the link even with nonzero activity.",
+        "01862E": "Zero parent activity releases immediately.",
+        "01863A": "Only a nonzero parent +$0E reaches coordinate copying.",
+        "01863C": "Tail-release clears the child header and presentation words."
+      }
+    },
+    {
+      "at": "018640",
+      "count": 6,
+      "m": 8,
+      "x": 16,
+      "role": "Follow the parent integer coordinates.",
+      "notes": {
+        "018642": "Read two bytes for X without the fraction at +$04.",
+        "018647": "Read two bytes for Y without the fraction at +$07.",
+        "01864C": "Return to byte tests while retaining the word parent index."
+      }
+    },
+    {
+      "at": "01864E",
+      "count": 12,
+      "m": 8,
+      "x": 16,
+      "role": "Switch the stationary reaction once below the countdown threshold.",
+      "notes": {
+        "018650": "Subtype $04 alone is eligible.",
+        "018656": "The alternate selector can fire only while the latch remains zero.",
+        "018658": "Sample the parent countdown directly. This child never decrements it.",
+        "018663": "Select $07.",
+        "018667": "Skip the ordinary advance on this change, while still reaching the presentation helper.",
+        "01865D": "Unsigned values $3C through $FF still use normal advancement. $3B is the first qualifying value counting down.",
+        "01865F": "Latch before entering the setter."
+      }
+    },
+    {
+      "at": "018669",
+      "count": 2,
+      "m": 8,
+      "x": 16,
+      "role": "Advance ordinary visits and converge on the shared presentation tail.",
+      "notes": {
+        "018669": "The initial selector may advance on its first visit too.",
+        "01866D": "The special case enters here directly, bypassing the JSL."
+      }
+    },
+    {
+      "at": "02D928",
+      "count": 6,
+      "m": 8,
+      "x": 16,
+      "role": "Release only the current auxiliary record.",
+      "notes": {
+        "02D92A": "Clear activity and phase together in word mode.",
+        "02D92C": "Clear the latch and adjacent byte.",
+        "02D92E": "Clear both presentation bytes, leaving +$0C untouched."
+      }
+    },
+    {
+      "at": "80DBFF",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "Separate weapon table that leads to the verified creator.",
+      "notes": {
+        "80DBFF": "The carrier uses the weapon slot ID, independent of the auxiliary table.",
+        "80DC03": "The doubled ID selects a bank-$80 word."
+      }
+    },
+    {
+      "at": "80F88A",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Weapon $1E long-call bridge.",
+      "notes": {
+        "80F88A": "Pass the carrier direct page to bank $01."
+      }
+    },
+    {
+      "at": "0197AB",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Dispatch the carrier by an even phase byte.",
+      "notes": {
+        "0197AD": "Use +$01 as a byte offset with no extra doubling."
+      }
+    },
+    {
+      "at": "0197BC",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "Advance the carrier before requesting one auxiliary record.",
+      "notes": {
+        "0197BC": "Increment twice, moving to the next word offset even on failure.",
+        "0197C2": "Request a vacant $20-byte record. The allocator returns M8 and X16."
+      }
+    },
+    {
+      "at": "02D873",
+      "count": 13,
+      "m": 8,
+      "x": 16,
+      "role": "Scan the same twelve records for a zero header word.",
+      "notes": {
+        "02D875": "Start at the first auxiliary base.",
+        "02D878": "Both +$00 and +$01 must be zero, a stricter test than the scheduler byte.",
+        "02D87B": "On a match X still identifies the free slot.",
+        "02D883": "Check the exclusive end.",
+        "02D88A": "A nonzero byte clears Z to signal exhaustion."
+      }
+    },
+    {
+      "at": "02D8C1",
+      "count": 2,
+      "m": 16,
+      "x": 16,
+      "role": "Free slot result.",
+      "notes": {
+        "02D8C1": "Set M and Z without narrowing X. The zero header also supplied a zero accumulator high byte."
+      }
+    },
+    {
+      "at": "0197C6",
+      "count": 17,
+      "m": 8,
+      "x": 16,
+      "role": "Populate the child ID, copied reaction and parent link only on success.",
+      "notes": {
+        "0197C6": "Failure skips all child writes, the parent timer seed and the +$3E clear. No return to phase zero here.",
+        "0197C8": "Set the free header activity byte to one.",
+        "0197CD": "The auxiliary ID is $03 for all reactions from this creator.",
+        "0197D2": "Save a separate reaction before the parent changes +$03.",
+        "0197DA": "Compute (reaction - 2) >> 1 for $02, $04 or $06. The zero high byte from allocation keeps Y in range for those cases.",
+        "0197DB": "Read one byte via DB:$B939,Y. The $06:B939 values are $00, $F0, $F0.",
+        "0197DE": "Initialize the carrier timer, separate from the auxiliary latch.",
+        "0197E0": "Clear the additional carrier byte on success only.",
+        "0197E4": "Copy the full DP address of this weapon record.",
+        "0197E5": "The child uses this RAM word as the parent index."
+      }
+    },
+    {
+      "at": "0197E8",
+      "count": 1,
+      "m": 16,
+      "x": 16,
+      "role": "Restore narrow mode on either allocation outcome.",
+      "notes": {
+        "0197E8": "M16 on the shown success path and M8 after the failure branch. SEP forces both paths to M8 X8."
+      }
+    },
+    {
+      "at": "0197EA",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Dispatch the weapon substate immediately after allocation or on a later phase-two visit.",
+      "notes": {
+        "0197EC": "The even +$02 value indexes words directly."
+      }
+    },
+    {
+      "at": "0197F7",
+      "count": 23,
+      "m": 8,
+      "x": 8,
+      "role": "Wait for the parent animation flag, move the reaction to +$02 and clear +$03.",
+      "notes": {
+        "019803": "Move the reaction into the carrier substate byte.",
+        "019805": "The child retains +$0B while the parent reuses +$03.",
+        "019813": "Only reaction $06 keeps the +$1A word.",
+        "019825": "The two byte writes form the $B92F word.",
+        "019827": "Both waiting and completed paths check +$0E.",
+        "0197F7": "Advance the carrier animation.",
+        "0197FD": "If flag bit 7 remains clear, jump straight to the common lifetime check.",
+        "01981B": "Select carrier sequence 2."
+      }
+    },
+    {
+      "at": "0198C2",
+      "count": 10,
+      "m": 8,
+      "x": 8,
+      "role": "Start stationary carry without decrementing on its first visit.",
+      "notes": {
+        "0198C6": "Once the marker is nonzero enter the decrement path.",
+        "0198C8": "Mark the stationary phase as started.",
+        "0198D0": "Reassert the $B92F word.",
+        "0198D2": "Advance the carrier and leave its timer unchanged."
+      }
+    },
+    {
+      "at": "0198D9",
+      "count": 4,
+      "m": 8,
+      "x": 16,
+      "role": "Decrease the remaining time on subsequent stationary visits.",
+      "notes": {
+        "0198D9": "For a $F0 seed, the 180th decrement leaves $3C. The 181st leaves $3B, qualifying the child on its next sample.",
+        "0198DB": "A zero result bypasses advancement and enters termination.",
+        "0198E1": "While positive, use the same lifetime test as the wrap phase."
+      }
+    },
+    {
+      "at": "0198E4",
+      "count": 1,
+      "m": 8,
+      "x": 16,
+      "role": "Stationary countdown expired.",
+      "notes": {
+        "0198E4": "Tail-transfer to the carrier phase-$0A write."
+      }
+    },
+    {
+      "at": "0199EF",
+      "count": 6,
+      "m": 8,
+      "x": 16,
+      "role": "Publish a terminal phase that the attachment checks independently.",
+      "notes": {
+        "0199F3": "Set phase $0A, which is sufficient for the child to release.",
+        "0199F7": "Reset the substate before returning."
+      }
+    },
+    {
+      "at": "01979C",
+      "count": 6,
+      "m": 8,
+      "x": 8,
+      "role": "Common carrier presentation gate.",
+      "notes": {
+        "01979C": "Shown from wrap with narrow registers. The initial coordinate copy enters with M16 X16 and stationary carry with M8 X16. SEP normalizes all cases.",
+        "0197A0": "Nonzero +$0E reaches the presentation service.",
+        "0197A4": "Zero writes the same phase that invalidates the child."
+      }
+    },
+    {
+      "at": "0197A7",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Tail call after the carrier presentation test.",
+      "notes": {
+        "0197A7": "Both parent and child use this service with their own DP records."
+      }
+    },
+    {
+      "at": "0196EA",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Trace the parent back to the normal Parasitic Bomb projectile.",
+      "notes": {
+        "0196EC": "Two offsets in the projectile table converge at the decision to become weapon $1E."
+      }
+    },
+    {
+      "at": "019761",
+      "count": 14,
+      "m": 8,
+      "x": 8,
+      "role": "Convert a nonzero result into weapon $1E before the next dispatch.",
+      "notes": {
+        "019763": "A zero result takes a separate termination path.",
+        "019767": "Replace the current weapon ID with the carrier ID.",
+        "019777": "Select wrapping sequence 1.",
+        "01976B": "Set activity bit 6 without replacing other bits.",
+        "01976D": "Reset the outer phase and +$02, retaining the reaction at +$03.",
+        "01977D": "Send a command to the shared service before positioning."
+      }
+    },
+    {
+      "at": "019781",
+      "count": 7,
+      "m": 8,
+      "x": 8,
+      "role": "Recenter the carrier on the linked receiver.",
+      "notes": {
+        "019781": "Force wide registers before dereferencing the receiver word.",
+        "019783": "This link points from parent to receiver. The child points instead to the parent.",
+        "019788": "Store the integer X word.",
+        "01978D": "Store the integer Y word.",
+        "01978F": "Enter the shared SEP at $979C with M16 X16."
+      }
+    },
+    {
+      "at": "019791",
+      "count": 5,
+      "m": 8,
+      "x": 8,
+      "role": "A zero capture result avoids the new carrier ID.",
+      "notes": {
+        "019795": "Select phase $0A.",
+        "019797": "Call the alternate termination helper before returning."
+      }
+    },
+    {
+      "at": "01982A",
+      "count": 5,
+      "m": 8,
+      "x": 8,
+      "role": "Contrast reaction $02 with the stationary countdown.",
+      "notes": {
+        "019830": "Values below $B4 continue into targeting.",
+        "019832": "At 180 enter termination. The child never applies the $3C threshold to this reaction.",
+        "01982A": "Seek increments from zero."
+      }
+    },
+    {
+      "at": "0198E7",
+      "count": 10,
+      "m": 8,
+      "x": 8,
+      "role": "Reaction $06 also counts down but is excluded by the child subtype gate.",
+      "notes": {
+        "0198E9": "Reload the receiver.",
+        "0198EE": "A clear sign bit skips copying its +$20 word.",
+        "0198F7": "Decrease the carrier timer on this visit.",
+        "0198F9": "A positive or wrapped nonzero count branches into rolling motion.",
+        "0198FB": "A zero count uses the common termination path."
+      }
+    }
+  ],
+  "fields": [
+    {
+      "base": "Auxiliary slot DP, $20-byte stride",
+      "offset": "+$00",
+      "size": 1,
+      "meaning": "Activity. The creator increments zero to one. The ordinary pass accepts any nonzero value and the alternate pass dispatches only negative values. Allocation tests the whole two-byte header.",
+      "refs": [
+        "80DC0E",
+        "80DC2F",
+        "0197C8",
+        "02D878",
+        "02D92A"
+      ]
+    },
+    {
+      "base": "Auxiliary slot DP, $20-byte stride",
+      "offset": "+$01",
+      "size": 1,
+      "meaning": "One-time initialization phase. A nonzero byte bypasses all initial copies. Release clears it together with activity.",
+      "refs": [
+        "0185FC",
+        "018602",
+        "02D92A"
+      ]
+    },
+    {
+      "base": "Auxiliary slot DP, $20-byte stride",
+      "offset": "+$02",
+      "size": 1,
+      "meaning": "Latch for the stationary selector change, reset at entry and set exactly once when the parent sample is below 60.",
+      "refs": [
+        "018604",
+        "018654",
+        "01865F"
+      ]
+    },
+    {
+      "base": "Auxiliary slot DP, $20-byte stride",
+      "offset": "+$05",
+      "size": 2,
+      "meaning": "Integer X copied each valid visit. The fractional byte at +$04 is outside the store.",
+      "refs": [
+        "018642",
+        "018645"
+      ]
+    },
+    {
+      "base": "Auxiliary slot DP, $20-byte stride",
+      "offset": "+$08",
+      "size": 2,
+      "meaning": "Integer Y copied each valid visit. The fractional byte at +$07 is outside the store.",
+      "refs": [
+        "018647",
+        "01864A"
+      ]
+    },
+    {
+      "base": "Auxiliary slot DP, $20-byte stride",
+      "offset": "+$0A",
+      "size": 1,
+      "meaning": "Auxiliary directory ID. $02 and $03 resolve to the same handler. Only $03 is confirmed for this creator.",
+      "refs": [
+        "80DC52",
+        "0197CD"
+      ]
+    },
+    {
+      "base": "Auxiliary slot DP, $20-byte stride",
+      "offset": "+$0B",
+      "size": 1,
+      "meaning": "Reaction copied once. Half the byte plus two chooses the initial selector, and only $04 permits selector seven.",
+      "refs": [
+        "0197D2",
+        "01861D",
+        "01864E"
+      ]
+    },
+    {
+      "base": "Auxiliary slot DP, $20-byte stride",
+      "offset": "+$0C",
+      "size": 2,
+      "meaning": "Little-endian parent RAM address from TDC. Loaded into X16 for absolute indexed slot reads. No bank byte is stored.",
+      "refs": [
+        "0197E4",
+        "0197E5",
+        "018606",
+        "018629"
+      ]
+    },
+    {
+      "base": "Auxiliary slot DP, $20-byte stride",
+      "offset": "+$0E",
+      "size": 2,
+      "meaning": "Presentation bytes. The dispatcher clears bit 7 of the low byte, while release clears both bytes.",
+      "refs": [
+        "80DC36",
+        "80DC50",
+        "02D92E"
+      ]
+    },
+    {
+      "base": "Auxiliary slot DP, $20-byte stride",
+      "offset": "+$10",
+      "size": 1,
+      "meaning": "Fixed $FF value written on setup. Its separate interpretation remains unresolved.",
+      "refs": [
+        "018616"
+      ]
+    },
+    {
+      "base": "Auxiliary slot DP, $20-byte stride",
+      "offset": "+$11",
+      "size": 1,
+      "meaning": "Inherit parent +$11 once before setting the selector.",
+      "refs": [
+        "018618",
+        "01861B"
+      ]
+    },
+    {
+      "base": "Auxiliary slot DP, $20-byte stride",
+      "offset": "+$12",
+      "size": 1,
+      "meaning": "Zeroed on setup. The shown child never tests it.",
+      "refs": [
+        "018612"
+      ]
+    },
+    {
+      "base": "Auxiliary slot DP, $20-byte stride",
+      "offset": "+$16",
+      "size": 1,
+      "meaning": "Inherit the parent animation family before the call to the selector service.",
+      "refs": [
+        "01860D",
+        "018610",
+        "018623"
+      ]
+    },
+    {
+      "base": "Auxiliary slot DP, $20-byte stride",
+      "offset": "+$18",
+      "size": 1,
+      "meaning": "Separate single-byte property copied from the parent on initialization.",
+      "refs": [
+        "018608",
+        "01860B"
+      ]
+    },
+    {
+      "base": "Carrier weapon DP",
+      "offset": "+$00",
+      "size": 1,
+      "meaning": "Activity. The transition sets bit 6. A zero byte invalidates the attachment.",
+      "refs": [
+        "01976B",
+        "01862B"
+      ]
+    },
+    {
+      "base": "Carrier weapon DP",
+      "offset": "+$01",
+      "size": 1,
+      "meaning": "Outer phase uses even byte offsets. $00 requests the child, $02 runs substates and $0A invalidates the child.",
+      "refs": [
+        "01976D",
+        "0197AB",
+        "0197BC",
+        "0197BE",
+        "018630",
+        "0199F3"
+      ]
+    },
+    {
+      "base": "Carrier weapon DP",
+      "offset": "+$02",
+      "size": 1,
+      "meaning": "Projectile result tested at capture, then cleared for wrap. Later becomes the reaction offset into the carrier substate table.",
+      "refs": [
+        "019761",
+        "01976F",
+        "0197EA",
+        "019803"
+      ]
+    },
+    {
+      "base": "Carrier weapon DP",
+      "offset": "+$03",
+      "size": 1,
+      "meaning": "Incoming reaction copied to child +$0B, then reused by the parent as a stationary initialization marker.",
+      "refs": [
+        "0197D0",
+        "019801",
+        "019805",
+        "0198C4",
+        "0198C8"
+      ]
+    },
+    {
+      "base": "Carrier weapon DP",
+      "offset": "+$0A",
+      "size": 1,
+      "meaning": "Weapon ID changes to $1E. The weapon dispatcher uses a different word table from that of the child.",
+      "refs": [
+        "019767",
+        "80DBFF"
+      ]
+    },
+    {
+      "base": "Carrier weapon DP",
+      "offset": "+$0E",
+      "size": 1,
+      "meaning": "Nonzero presentation state is required by the child and independently tested by the parent.",
+      "refs": [
+        "018637",
+        "01979E"
+      ]
+    },
+    {
+      "base": "Carrier weapon DP",
+      "offset": "+$0F",
+      "size": 1,
+      "meaning": "Bit 7 ends the wrap wait.",
+      "refs": [
+        "0197FB",
+        "0197FD"
+      ]
+    },
+    {
+      "base": "Carrier weapon DP",
+      "offset": "+$20",
+      "size": 2,
+      "meaning": "Word assembled low byte first as $B92F at wrap completion and stationary entry. The rolling path conditionally copies the receiver word.",
+      "refs": [
+        "019821",
+        "019825",
+        "0198CC",
+        "0198D0",
+        "0198F0",
+        "0198F5"
+      ]
+    },
+    {
+      "base": "Carrier weapon DP",
+      "offset": "+$37",
+      "size": 1,
+      "meaning": "Unsigned reaction timer. Seek counts up to 180, stationary and rolling count down from 240 on successful setup. The child only samples the stationary countdown.",
+      "refs": [
+        "0197DE",
+        "018658",
+        "01982A",
+        "0198D9",
+        "0198F7"
+      ]
+    },
+    {
+      "base": "Carrier weapon DP",
+      "offset": "+$38",
+      "size": 2,
+      "meaning": "Word index of the linked receiver used for recentering and rolling checks. Distinct from the attachment link.",
+      "refs": [
+        "019783",
+        "0198E9"
+      ]
+    },
+    {
+      "base": "Carrier weapon DP",
+      "offset": "+$3E",
+      "size": 1,
+      "meaning": "Additional carrier state reset only if allocation succeeds.",
+      "refs": [
+        "0197E0"
+      ]
+    }
+  ],
+  "pointers": [
+    {
+      "at": "80F8A8",
+      "target": "80F8C4",
+      "use": "80DC56",
+      "width": 2,
+      "bank": "80",
+      "meaning": "Auxiliary ID $02, index $04."
+    },
+    {
+      "at": "80F8AA",
+      "target": "80F8C4",
+      "use": "80DC56",
+      "width": 2,
+      "bank": "80",
+      "meaning": "Auxiliary ID $03, index $06, written by weapon $1E."
+    },
+    {
+      "at": "80F8C5",
+      "target": "0185FC",
+      "use": "80F8C4",
+      "width": 3,
+      "bank": "01",
+      "meaning": "Shared long-call operand for both aliases."
+    },
+    {
+      "at": "80F7E4",
+      "target": "80F88A",
+      "use": "80DC03",
+      "width": 2,
+      "bank": "80",
+      "meaning": "Weapon $1E uses index $3C."
+    },
+    {
+      "at": "80F88B",
+      "target": "0197AB",
+      "use": "80F88A",
+      "width": 3,
+      "bank": "01",
+      "meaning": "Long-call operand for the carrier controller."
+    },
+    {
+      "at": "0197B0",
+      "target": "0197BC",
+      "use": "0197AD",
+      "width": 2,
+      "bank": "01",
+      "meaning": "Phase $00 attempts the auxiliary allocation once."
+    },
+    {
+      "at": "0197B2",
+      "target": "0197EA",
+      "use": "0197AD",
+      "width": 2,
+      "bank": "01",
+      "meaning": "Phase $02 rejoins directly at the substate switch."
+    },
+    {
+      "at": "0197B4",
+      "target": "0199EF",
+      "use": "0197AD",
+      "width": 2,
+      "bank": "01",
+      "meaning": "Phase $04 routes to the termination marker."
+    },
+    {
+      "at": "0197B6",
+      "target": "0199EF",
+      "use": "0197AD",
+      "width": 2,
+      "bank": "01",
+      "meaning": "Phase $06 routes to the termination marker."
+    },
+    {
+      "at": "0197B8",
+      "target": "0199EF",
+      "use": "0197AD",
+      "width": 2,
+      "bank": "01",
+      "meaning": "Phase $08 routes to the termination marker."
+    },
+    {
+      "at": "0197BA",
+      "target": "0199FA",
+      "use": "0197AD",
+      "width": 2,
+      "bank": "01",
+      "meaning": "Phase $0A selects the follow-up handler. The attachment already treats this phase as terminal."
+    },
+    {
+      "at": "0197EF",
+      "target": "0197F7",
+      "use": "0197EC",
+      "width": 2,
+      "bank": "01",
+      "meaning": "Substate zero waits for wrap completion."
+    },
+    {
+      "at": "0197F1",
+      "target": "01982A",
+      "use": "0197EC",
+      "width": 2,
+      "bank": "01",
+      "meaning": "Reaction $02 becomes the seek substate."
+    },
+    {
+      "at": "0197F3",
+      "target": "0198C2",
+      "use": "0197EC",
+      "width": 2,
+      "bank": "01",
+      "meaning": "Reaction $04 becomes the stationary countdown substate."
+    },
+    {
+      "at": "0197F5",
+      "target": "0198E7",
+      "use": "0197EC",
+      "width": 2,
+      "bank": "01",
+      "meaning": "Reaction $06 becomes the rolling substate."
+    },
+    {
+      "at": "0196F5",
+      "target": "019761",
+      "use": "0196EC",
+      "width": 2,
+      "bank": "01",
+      "meaning": "Normal projectile phase $06 reaches the capture gate."
+    },
+    {
+      "at": "0196F7",
+      "target": "019761",
+      "use": "0196EC",
+      "width": 2,
+      "bank": "01",
+      "meaning": "Phase $08 reaches the same gate."
+    },
+    {
+      "at": "018624",
+      "target": "04B967",
+      "use": "018623",
+      "width": 3,
+      "bank": "04",
+      "meaning": "Initial selector service."
+    },
+    {
+      "at": "01863D",
+      "target": "02D928",
+      "use": "01863C",
+      "width": 3,
+      "bank": "02",
+      "meaning": "Release this auxiliary record."
+    },
+    {
+      "at": "018664",
+      "target": "04B967",
+      "use": "018663",
+      "width": 3,
+      "bank": "04",
+      "meaning": "Change the stationary selector."
+    },
+    {
+      "at": "01866A",
+      "target": "04B94A",
+      "use": "018669",
+      "width": 3,
+      "bank": "04",
+      "meaning": "Ordinary sequence advance."
+    },
+    {
+      "at": "01866E",
+      "target": "02D636",
+      "use": "01866D",
+      "width": 3,
+      "bank": "02",
+      "meaning": "Shared presentation tail."
+    },
+    {
+      "at": "0197C3",
+      "target": "02D873",
+      "use": "0197C2",
+      "width": 3,
+      "bank": "02",
+      "meaning": "Allocate a $20-byte auxiliary slot."
+    },
+    {
+      "at": "0197DC",
+      "target": "06B939",
+      "use": "0197DB",
+      "width": 2,
+      "bank": "06",
+      "meaning": "One-byte timer seeds indexed by (reaction - 2) >> 1 under the documented DB=$06 assumption."
+    }
+  ],
+  "gaps": [
+    "The parent writer at $01:97CD proves ID $03. I checked the other direct JSL $02:D873 sites at $04:8820, $04:B691 and $04:B6AC, which select $04, $01 and $07 respectively. A writer of ID $02 remains unverified. An alias alone does not establish the same parent or gameplay use.",
+    "This is static code analysis. Exact ordering versus the parent under every scheduler condition, slot reuse and presentation timing need runtime traces. The child checks no parent ID or generation.",
+    "X3ParasiticBombWeapon.OnThink supplies the managed wrap and carry comparison. A complete match for the independent auxiliary slot, especially exhaustion during initialization and the one-shot selector change, remains unverified.",
+    "The $06 data bank for $01:97DB follows the existing X3 weapon reference and the ROM assertion in ParasiticBombTests.cs. The three table bytes were checked independently. DB setup, the upstream collision response calculation and the full seek and roll paths lie outside this listing."
+  ]
+}

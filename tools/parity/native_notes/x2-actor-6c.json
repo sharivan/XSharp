@@ -1,0 +1,989 @@
+{
+  "id": "x2-actor-6c",
+  "game": "X2",
+  "title": "Opening actor $6C and its completion signal",
+  "summary": "X2 USA, SHA-1 637079014421563283CDED6AEAA0604597B2E33C. None of 550 supplied type 3 placement tuples names $6C. Three executable paths write this ID directly into the first enemy slot. The bank $07 sequence clears the argument, runs the actor until $0D54 changes, then starts a separate delay. On an uninterrupted fresh start, one initialization, 50 moving updates and four settled updates give 55 actor calls to the signal. A menu setup path writes argument one to skip travel. The input guard can replace the running sequence before the handshake completes. Routine offsets and indexes are bytes, as established by the slot loop and explicit SEP. ROM bank $80 is the high mirror of the bank-zero selector, directory and bridge used here. Absolute data reads use the reset DBR $06. The Cx4 control calls run from WRAM, distinct from the actor itself in bank $02.",
+  "sources": [
+    "EnemyExtractor/RomImage.cs",
+    "docs/parity/native-code/x2/x2-service-00da22.md",
+    "docs/parity/native-code/x2/x2-boot-scheduler.md",
+    "docs/parity/native-code/x2/x2-interrupts.md",
+    "docs/parity/native-code/x2/x2-service-07bdc6.md",
+    "docs/parity/native-code/x2/x2-service-00d25a.md"
+  ],
+  "blocks": [
+    {
+      "at": "00881D",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "Select the opening, menu or bank $07 sequence.",
+      "notes": {
+        "00881D": "Read the even task state in direct page zero.",
+        "00881F": "Three program-bank words at $8827.",
+        "008822": "Yield before repeating the dispatch."
+      }
+    },
+    {
+      "at": "00882D",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Route state four to the long sequence controller.",
+      "notes": {
+        "00882D": "The direct slot writes occur later at $07:810D."
+      }
+    },
+    {
+      "at": "008874",
+      "count": 7,
+      "m": 8,
+      "x": 8,
+      "role": "Call the opening substate before testing input.",
+      "notes": {
+        "008876": "Offset four reaches the second-level selector.",
+        "00887B": "Substate zero bypasses the later input test.",
+        "008881": "A clear bit 4 returns without switching mode."
+      }
+    },
+    {
+      "at": "008B4D",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Dispatch the current opening step.",
+      "notes": {
+        "008B4F": "Offset two leads to a setup that directly selects $6C."
+      }
+    },
+    {
+      "at": "008BCC",
+      "count": 28,
+      "m": 8,
+      "x": 8,
+      "role": "First direct creation site, after two earlier records finish.",
+      "notes": {
+        "008BD6": "Enable both records at $0A18 and $0A38.",
+        "008BE2": "Start the repeated pair of local calls.",
+        "008BE8": "Yield with the input escape enabled.",
+        "008BF2": "Repeat while either active byte is nonzero.",
+        "008BF4": "Clear $09D8 through $1F75 inclusive. This also zeroes +$01, +$0B, +$37 and +$3C in the first slot.",
+        "008BFA": "Mark $0D18 active.",
+        "008BFF": "Store actor $6C at $0D18 + $0A. The argument remains zero from the reset.",
+        "008C0A": "Set outer state four and clear the nested task bytes. There is no actor dispatch between the ID store and this transition."
+      }
+    },
+    {
+      "at": "009043",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Select the menu initialization or later input processing.",
+      "notes": {
+        "009045": "Three words use offsets zero, two and four."
+      }
+    },
+    {
+      "at": "00904E",
+      "count": 16,
+      "m": 8,
+      "x": 8,
+      "role": "Reset the pool before menu setup.",
+      "notes": {
+        "009050": "Schedule substate two for the next menu visit.",
+        "009052": "Reset the choice byte.",
+        "009074": "Call the near form of the same broad clear. The later ID stores follow additional initialization."
+      }
+    },
+    {
+      "at": "009122",
+      "count": 23,
+      "m": 8,
+      "x": 8,
+      "role": "Second direct creation site, with argument one and four actor passes.",
+      "notes": {
+        "009124": "Set the first record active.",
+        "009129": "Set the type byte to $6C.",
+        "00912E": "Pass one to suppress the moving phase.",
+        "009137": "Load a four-pass counter after the external request.",
+        "009139": "Save the counter and D around the actor, display and yield calls.",
+        "00913B": "Run the ordinary actor pool.",
+        "00913E": "Build display records.",
+        "009144": "Restore the caller direct page and counter.",
+        "009147": "Repeat until four passes are complete. A fresh slot uses the first for initialization.",
+        "009151": "Set the menu timer at task +$3B. This is separate from actor +$3B."
+      }
+    },
+    {
+      "at": "009185",
+      "count": 10,
+      "m": 8,
+      "x": 8,
+      "role": "Test for a menu confirmation.",
+      "notes": {
+        "009189": "Bit 4 clear permits the current actor pass.",
+        "00918D": "Otherwise choose the next substate and return before that pass."
+      }
+    },
+    {
+      "at": "009199",
+      "count": 8,
+      "m": 8,
+      "x": 8,
+      "role": "Continue actor processing while the menu waits.",
+      "notes": {
+        "00919A": "Another normal actor pass can complete the four settled decrements.",
+        "00919D": "Restore D before display setup.",
+        "0091A7": "Zero timer enters menu timeout handling."
+      }
+    },
+    {
+      "at": "078100",
+      "count": 21,
+      "m": 8,
+      "x": 8,
+      "role": "Third direct creation site, paired with an explicit handshake.",
+      "notes": {
+        "078100": "Input can leave this sequence before allocation.",
+        "078107": "Wait until $0040 is zero.",
+        "078109": "The bulk reset clears all actor records.",
+        "07810F": "Activate slot $0D18.",
+        "078114": "Store ID $6C.",
+        "078117": "Explicitly zero its argument to request travel.",
+        "07811A": "Clear the exact absolute signal tested at $07:8148.",
+        "07812D": "This call prepares display data without an actor pass.",
+        "078139": "Update the global state before entering the loop."
+      }
+    },
+    {
+      "at": "07813C",
+      "count": 19,
+      "m": 8,
+      "x": 8,
+      "role": "Run until the actor signals completion or input diverts the task.",
+      "notes": {
+        "07813C": "Yield and test the input escape before every actor call.",
+        "078140": "Process the normal actor pool with direct-page preservation.",
+        "078144": "Prepare display data before reading the signal.",
+        "07814B": "Repeat while $0D54 is zero.",
+        "07814F": "A separate 126-count delay follows. Its loop has no explicit $D250 actor call.",
+        "078159": "Repeat the input-aware delay.",
+        "07815B": "Restore task state zero with nested offsets four and four.",
+        "07816E": "Restore IRQ setup and return."
+      }
+    },
+    {
+      "at": "008832",
+      "count": 18,
+      "m": 8,
+      "x": 8,
+      "role": "The input escape can bypass the remaining actor delay.",
+      "notes": {
+        "008834": "Yield once before testing input.",
+        "00883B": "Clear bit 4 returns to the current sequence.",
+        "008840": "Restore interrupt configuration.",
+        "008843": "Widen X to fetch the stack word.",
+        "008848": "Replace the stack instead of unwinding the nested callers.",
+        "00884D": "Choose task state two and clear the nested bytes.",
+        "008857": "Jump directly back into task dispatch."
+      }
+    },
+    {
+      "at": "00885A",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Continue the calling sequence.",
+      "notes": {
+        "00885A": "This is the normal no-escape return."
+      }
+    },
+    {
+      "at": "00D250",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "Preserve the direct page around the actor pass.",
+      "notes": {
+        "00D251": "Enter the same routine used by the menu.",
+        "00D254": "Restore the task direct page."
+      }
+    },
+    {
+      "at": "00D256",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Separate display entry.",
+      "notes": {
+        "00D256": "Calls $D25A instead of the actor loop."
+      }
+    },
+    {
+      "at": "00D1C1",
+      "count": 16,
+      "m": 8,
+      "x": 8,
+      "role": "Choose actor records in ascending order.",
+      "notes": {
+        "00D1C3": "Begin at $0D18.",
+        "00D1C7": "Force byte widths before dispatch.",
+        "00D1CB": "Skip inactive records.",
+        "00D1CD": "Call the selector. The high mirror is shown at $80:D211.",
+        "00D1D3": "A nonzero global flag changes the remaining scan after this slot.",
+        "00D1D8": "Records have stride $40.",
+        "00D1DE": "Fifteen records fit below $10D8."
+      }
+    },
+    {
+      "at": "80D211",
+      "count": 12,
+      "m": 8,
+      "x": 8,
+      "role": "Resolve the ordinary type 3 ID in the high LoROM mirror.",
+      "notes": {
+        "80D215": "Snapshot old integer X and Y using word loads.",
+        "80D21B": "Return to byte mode.",
+        "80D21F": "Clear the previous submission bit.",
+        "80D223": "Double $6C to obtain $D8.",
+        "80D225": "Table $FB8E plus $D8 selects $FC66. Program bank $00 uses the same bytes as the shown $80 mirror."
+      }
+    },
+    {
+      "at": "80FE6D",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Bridge from the table to the bank $02 controller.",
+      "notes": {
+        "80FE6D": "Long call with D at the chosen record.",
+        "80FE71": "Return to the near scheduler after the actor RTL."
+      }
+    },
+    {
+      "at": "02D301",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Select one of three controller states.",
+      "notes": {
+        "02D301": "X is an eight-bit byte offset, not an ordinal.",
+        "02D303": "Indirect jump uses three little-endian words in bank $02. Each handler returns directly with RTL."
+      }
+    },
+    {
+      "at": "02D30C",
+      "count": 26,
+      "m": 8,
+      "x": 8,
+      "role": "Set the common state and select travel for a zero argument.",
+      "notes": {
+        "02D30E": "Set assembly index one.",
+        "02D312": "Enter the script helper with selector zero. It saves the caller status and data bank.",
+        "02D318": "Store attribute byte $31.",
+        "02D31F": "Initialize integer X to -28.",
+        "02D324": "Initialize integer Y to 79.",
+        "02D329": "First parameter word starts at $1000.",
+        "02D32E": "Second parameter word also starts at $1000.",
+        "02D334": "Nonzero takes the direct settled path.",
+        "02D336": "Initialize transfer parity only on the moving branch.",
+        "02D33A": "Select the ascending table pass.",
+        "02D33E": "Start at table index zero.",
+        "02D342": "Schedule routine two. This call does not move the object."
+      }
+    },
+    {
+      "at": "02D345",
+      "count": 8,
+      "m": 8,
+      "x": 8,
+      "role": "Skip the travel phase for a nonzero argument.",
+      "notes": {
+        "02D347": "Low X becomes $DC and high X becomes zero, giving 220.",
+        "02D34D": "Arm four settled visits.",
+        "02D351": "Enter routine four without the moving path display writes. This branch relies on the previous clear for +$37."
+      }
+    },
+    {
+      "at": "02D354",
+      "count": 35,
+      "m": 8,
+      "x": 8,
+      "role": "Submit the previous position and parameters before advancing X.",
+      "notes": {
+        "02D354": "Run the shared operation and first position submission.",
+        "02D357": "Inspect the newly toggled parity before changing the next parameter.",
+        "02D35A": "Set word accumulator and clear carry.",
+        "02D35E": "Add five integer pixels.",
+        "02D367": "A negative high byte defers the low-byte comparison.",
+        "02D36D": "The comparison is $DC minus low X. Carry set includes equality and continues moving.",
+        "02D36F": "Starting from -28 the 49th update gives 217. Update 50 gives 222, clamped to 220.",
+        "02D373": "Schedule settled state four.",
+        "02D379": "Reset the first parameter to $1000.",
+        "02D37D": "Arm four subsequent visits. No decrement occurs here.",
+        "02D381": "Clear both words at $00BD and $00BF.",
+        "02D38B": "First of two transition-only calls, with Y=$12 then $2E.",
+        "02D397": "Set $00CE to $38.",
+        "02D39C": "Set $00C7 to three.",
+        "02D3A1": "Set $00C1 to $17 and return."
+      }
+    },
+    {
+      "at": "02D3A5",
+      "count": 8,
+      "m": 8,
+      "x": 8,
+      "role": "Signal after four settled visits and remain active.",
+      "notes": {
+        "02D3A5": "The shared operation already calls $00:D859.",
+        "02D3A8": "Request a second submission before testing the countdown.",
+        "02D3AE": "Zero skips both decrement and signal. Subsequent visits still issue the two requests.",
+        "02D3B2": "Nonzero after decrement keeps waiting.",
+        "02D3B4": "Increment absolute $0D54 once. This is +$3C only for the first slot. No retirement or state change follows."
+      }
+    },
+    {
+      "at": "02D3B8",
+      "count": 6,
+      "m": 8,
+      "x": 8,
+      "role": "Step the parameter on even moving visits only.",
+      "notes": {
+        "02D3BA": "The preceding helper changed +$37. Its nonzero value skips the step.",
+        "02D3BE": "Double the 0 or 1 direction index.",
+        "02D3C0": "Dispatch through bank $02 words."
+      }
+    },
+    {
+      "at": "02D3C7",
+      "count": 14,
+      "m": 8,
+      "x": 8,
+      "role": "Advance to the upper endpoint and reverse direction.",
+      "notes": {
+        "02D3C9": "Read the current byte from $06:DDE4 + X.",
+        "02D3CC": "Replace only the high byte of the first parameter.",
+        "02D3CE": "Increment the stored index while X remains the old one.",
+        "02D3D0": "Peek at the next table byte, not the newly written high byte.",
+        "02D3D5": "Skip reversal unless the next byte is $FF.",
+        "02D3DB": "Toggle attribute bit 6 at index six.",
+        "02D3DD": "Switch to descending.",
+        "02D3DF": "Two decrements after the earlier increment leave index five, avoiding a duplicate upper endpoint."
+      }
+    },
+    {
+      "at": "02D3E4",
+      "count": 9,
+      "m": 8,
+      "x": 8,
+      "role": "Return to the lower endpoint.",
+      "notes": {
+        "02D3E9": "Copy the current table value to +$34.",
+        "02D3ED": "A nonnegative decremented index continues downward.",
+        "02D3EF": "Underflow at zero restores the ascending mode.",
+        "02D3F3": "Restart at index one, avoiding a duplicate lower endpoint. With zero-initialized parity, upper turns occur on moving visits 14 and 38."
+      }
+    },
+    {
+      "at": "02D3F6",
+      "count": 19,
+      "m": 8,
+      "x": 8,
+      "role": "Wait for the Cx4 interface and stage the fixed request.",
+      "notes": {
+        "02D3F6": "Memory BIT places status bit 6 into V.",
+        "02D3F9": "Poll while busy.",
+        "02D3FD": "Write a seven-byte request starting at $7F40.",
+        "02D41B": "Last byte at $7F46.",
+        "02D420": "A zero argument enters the RAM copy at $7E:2689. Its source BRL at $00:CCFB resolves to $00:CDF1, relocated to $7E:277F."
+      }
+    },
+    {
+      "at": "02D425",
+      "count": 55,
+      "m": 8,
+      "x": 8,
+      "role": "Alternate two work ranges and queue a combined transfer.",
+      "notes": {
+        "02D425": "Stage the first request before filling the next parameter area.",
+        "02D428": "Clear the first parameter bytes beginning at $7F80.",
+        "02D45F": "Copy +$33 and +$34 into $7F8F and $7F90 in low-byte order.",
+        "02D46C": "Copy +$35 and +$36 into $7F92 and $7F93.",
+        "02D481": "Write the high byte $20 of the alternating parameter.",
+        "02D486": "Read $00 or $20 at $06:DDE2 + old parity.",
+        "02D489": "The pair at $7F95 is $2000 or $2020.",
+        "02D492": "Runtime $7E:2680 enters with A=3, X=1, Y=0. ROM source $00:CCF2 branches to $00:CD07, relocated to $7E:2695.",
+        "02D499": "Add six to the old parity for copy index six or seven.",
+        "02D49B": "The copy service uses eight-byte rows at $06:B1A0. Rows six and seven copy $300 bytes each into $7F:C040 and $7F:C340.",
+        "02D49F": "Increment parity after the copy.",
+        "02D4A5": "Retain bit zero only.",
+        "02D4A7": "Odd result skips queue submission.",
+        "02D4AB": "On wrap to zero use the $10 template offset. Eight $C0-byte transfers cover both $300-byte copies.",
+        "02D4AF": "Submit with the current coordinates before the calling action increments X."
+      }
+    }
+  ],
+  "fields": [
+    {
+      "base": "Actor D=$0D18",
+      "offset": "+$01",
+      "size": 1,
+      "meaning": "Even phase byte. Zero initializes, two moves and four stays active after signaling.",
+      "refs": [
+        "02D301",
+        "02D342",
+        "02D351",
+        "02D373"
+      ]
+    },
+    {
+      "base": "Actor D=$0D18",
+      "offset": "+$05",
+      "size": 2,
+      "meaning": "Signed integer X starts at -28, moves in steps of five and finishes at 220. No subpixel field is updated here.",
+      "refs": [
+        "02D31F",
+        "02D347",
+        "02D349",
+        "02D35C",
+        "02D361",
+        "02D36F"
+      ]
+    },
+    {
+      "base": "Actor D=$0D18",
+      "offset": "+$08",
+      "size": 2,
+      "meaning": "Integer Y set to 79 for either variant.",
+      "refs": [
+        "02D324"
+      ]
+    },
+    {
+      "base": "Actor D=$0D18",
+      "offset": "+$0B",
+      "size": 1,
+      "meaning": "Zero for motion, any nonzero value for immediate settling. The direct menu writer supplies one.",
+      "refs": [
+        "02D332"
+      ]
+    },
+    {
+      "base": "Actor D=$0D18",
+      "offset": "+$11",
+      "size": 1,
+      "meaning": "Set to $31. Each upper table turn toggles bit 6.",
+      "refs": [
+        "02D318",
+        "02D3D7",
+        "02D3DB"
+      ]
+    },
+    {
+      "base": "Actor D=$0D18",
+      "offset": "+$33",
+      "size": 2,
+      "meaning": "First parameter. Its high byte traverses seven values with a direction reversal. The full word resets to $1000 on arrival.",
+      "refs": [
+        "02D329",
+        "02D377",
+        "02D379",
+        "02D3CC",
+        "02D3E9",
+        "02D45D",
+        "02D462"
+      ]
+    },
+    {
+      "base": "Actor D=$0D18",
+      "offset": "+$35",
+      "size": 2,
+      "meaning": "Second parameter held at $1000 by this controller.",
+      "refs": [
+        "02D32E",
+        "02D46A",
+        "02D46F"
+      ]
+    },
+    {
+      "base": "Actor D=$0D18",
+      "offset": "+$37",
+      "size": 1,
+      "meaning": "Parity, normally zero or one. Selects an output parameter and a copy row before toggling.",
+      "refs": [
+        "02D336",
+        "02D3B8",
+        "02D484",
+        "02D497",
+        "02D49F",
+        "02D4A5"
+      ]
+    },
+    {
+      "base": "Actor D=$0D18",
+      "offset": "+$38",
+      "size": 1,
+      "meaning": "Direction index zero ascending and one descending. Doubled only for the word dispatch.",
+      "refs": [
+        "02D33A",
+        "02D3BC",
+        "02D3DD",
+        "02D3EF"
+      ]
+    },
+    {
+      "base": "Actor D=$0D18",
+      "offset": "+$39",
+      "size": 1,
+      "meaning": "Byte index zero through six. The forward lookahead checks the following byte.",
+      "refs": [
+        "02D33E",
+        "02D3C7",
+        "02D3CE",
+        "02D3DF",
+        "02D3E1",
+        "02D3E4",
+        "02D3EB",
+        "02D3F3"
+      ]
+    },
+    {
+      "base": "Actor D=$0D18",
+      "offset": "+$3B",
+      "size": 1,
+      "meaning": "Settled countdown. Decrements from four to zero once, then stays at zero.",
+      "refs": [
+        "02D34D",
+        "02D37D",
+        "02D3AC",
+        "02D3B0"
+      ]
+    },
+    {
+      "base": "First type 3 record",
+      "offset": "$0D18",
+      "size": 1,
+      "meaning": "Activity byte, set to one explicitly at all three sites. The normal pass skips zero.",
+      "refs": [
+        "008BFA",
+        "009124",
+        "07810F",
+        "00D1C9"
+      ]
+    },
+    {
+      "base": "First type 3 record",
+      "offset": "$0D22",
+      "size": 1,
+      "meaning": "Type byte at +$0A. All three sites choose $6C without reading a stage event.",
+      "refs": [
+        "008BFF",
+        "009129",
+        "078114",
+        "80D221"
+      ]
+    },
+    {
+      "base": "First type 3 record",
+      "offset": "$0D23",
+      "size": 1,
+      "meaning": "Argument byte at +$0B. The opening reset also clears this byte.",
+      "refs": [
+        "00912E",
+        "078117",
+        "02D332"
+      ]
+    },
+    {
+      "base": "Absolute low WRAM",
+      "offset": "$0D54",
+      "size": 1,
+      "meaning": "Completion byte. Only when D is $0D18 does this fixed address alias actor +$3C.",
+      "refs": [
+        "07811A",
+        "02D3B4",
+        "078148"
+      ]
+    },
+    {
+      "base": "Absolute low WRAM",
+      "offset": "$0A5F",
+      "size": 1,
+      "meaning": "Separate counter initialized to 126 after completion in the bank $07 path.",
+      "refs": [
+        "07814F",
+        "078156"
+      ]
+    },
+    {
+      "base": "ROM bank $06",
+      "offset": "$DDE2",
+      "size": 2,
+      "meaning": "Two byte values $00 and $20, indexed by parity.",
+      "refs": [
+        "02D486"
+      ]
+    },
+    {
+      "base": "ROM bank $06",
+      "offset": "$DDE4",
+      "size": 8,
+      "meaning": "Seven parameter values $10,$14,$20,$30,$50,$90,$F0 and sentinel $FF. The sentinel is read by lookahead only.",
+      "refs": [
+        "02D3C9",
+        "02D3D0",
+        "02D3E6"
+      ]
+    },
+    {
+      "base": "Cx4 interface",
+      "offset": "$7F5E",
+      "size": 1,
+      "meaning": "Status bit 6 controls busy polling.",
+      "refs": [
+        "02D3F6"
+      ]
+    },
+    {
+      "base": "Cx4 parameter area",
+      "offset": "$7F8F",
+      "size": 2,
+      "meaning": "Low and high byte copies of the first parameter before the step.",
+      "refs": [
+        "02D45F",
+        "02D464"
+      ]
+    },
+    {
+      "base": "Cx4 parameter area",
+      "offset": "$7F92",
+      "size": 2,
+      "meaning": "Low and high byte copies of the fixed second parameter.",
+      "refs": [
+        "02D46C",
+        "02D471"
+      ]
+    },
+    {
+      "base": "Cx4 parameter area",
+      "offset": "$7F95",
+      "size": 2,
+      "meaning": "Alternating little-endian value $2000 or $2020.",
+      "refs": [
+        "02D481",
+        "02D489"
+      ]
+    }
+  ],
+  "pointers": [
+    {
+      "at": "008827",
+      "width": 2,
+      "bank": "00",
+      "target": "008874",
+      "use": "00881F",
+      "meaning": "Offset zero enters the opening substate dispatch."
+    },
+    {
+      "at": "008829",
+      "width": 2,
+      "bank": "00",
+      "target": "009043",
+      "use": "00881F",
+      "meaning": "Offset two enters the menu dispatcher."
+    },
+    {
+      "at": "00882B",
+      "width": 2,
+      "bank": "00",
+      "target": "00882D",
+      "use": "00881F",
+      "meaning": "Offset four enters the bank $07 sequence wrapper."
+    },
+    {
+      "at": "00882E",
+      "width": 3,
+      "bank": "07",
+      "target": "078000",
+      "use": "00882D",
+      "meaning": "Long entry into the sequence containing the completion loop."
+    },
+    {
+      "at": "008899",
+      "width": 2,
+      "bank": "00",
+      "target": "008B4D",
+      "use": "008876",
+      "meaning": "Opening substate four."
+    },
+    {
+      "at": "008B54",
+      "width": 2,
+      "bank": "00",
+      "target": "008BCC",
+      "use": "008B4F",
+      "meaning": "Second of three local words."
+    },
+    {
+      "at": "008BF5",
+      "width": 3,
+      "bank": "00",
+      "target": "00DA51",
+      "use": "008BF4",
+      "meaning": "Bulk record reset before the first explicit ID store."
+    },
+    {
+      "at": "009048",
+      "width": 2,
+      "bank": "00",
+      "target": "00904E",
+      "use": "009045",
+      "meaning": "Initialization includes the direct fast-path setup."
+    },
+    {
+      "at": "00904A",
+      "width": 2,
+      "bank": "00",
+      "target": "009154",
+      "use": "009045",
+      "meaning": "Menu input supplies subsequent actor passes."
+    },
+    {
+      "at": "00904C",
+      "width": 2,
+      "bank": "00",
+      "target": "0091BC",
+      "use": "009045",
+      "meaning": "Confirmed selection still processes the actor pool."
+    },
+    {
+      "at": "009075",
+      "width": 2,
+      "bank": "00",
+      "target": "00DA55",
+      "use": "009074",
+      "meaning": "Near reset including the first actor record."
+    },
+    {
+      "at": "00913C",
+      "width": 2,
+      "bank": "00",
+      "target": "00D1C1",
+      "use": "00913B",
+      "meaning": "Normal actor update in the four-pass loop."
+    },
+    {
+      "at": "00919B",
+      "width": 2,
+      "bank": "00",
+      "target": "00D1C1",
+      "use": "00919A",
+      "meaning": "Subsequent ordinary actor processing."
+    },
+    {
+      "at": "07810A",
+      "width": 3,
+      "bank": "00",
+      "target": "00DA51",
+      "use": "078109",
+      "meaning": "Long reset before selecting the moving variant."
+    },
+    {
+      "at": "07813D",
+      "width": 3,
+      "bank": "00",
+      "target": "008832",
+      "use": "07813C",
+      "meaning": "The input escape can abandon this loop."
+    },
+    {
+      "at": "078141",
+      "width": 3,
+      "bank": "00",
+      "target": "00D250",
+      "use": "078140",
+      "meaning": "Long entry to the actor pass."
+    },
+    {
+      "at": "078145",
+      "width": 3,
+      "bank": "00",
+      "target": "00D256",
+      "use": "078144",
+      "meaning": "Separate long entry to display processing."
+    },
+    {
+      "at": "008858",
+      "width": 2,
+      "bank": "00",
+      "target": "00881D",
+      "use": "008857",
+      "meaning": "Resume at the task selector on escape."
+    },
+    {
+      "at": "00D252",
+      "width": 2,
+      "bank": "00",
+      "target": "00D1C1",
+      "use": "00D251",
+      "meaning": "First slot starts at $0D18."
+    },
+    {
+      "at": "00D257",
+      "width": 2,
+      "bank": "00",
+      "target": "00D25A",
+      "use": "00D256",
+      "meaning": "Display-list service."
+    },
+    {
+      "at": "80FC66",
+      "width": 2,
+      "bank": "80",
+      "target": "80FE6D",
+      "use": "80D225",
+      "meaning": "Word slot $80:FC66 for type 3 ID $6C."
+    },
+    {
+      "at": "80FE6E",
+      "width": 3,
+      "bank": "02",
+      "target": "02D301",
+      "use": "80FE6D",
+      "meaning": "Actor $6C long entry, bank supplied by the operand."
+    },
+    {
+      "at": "02D306",
+      "width": 2,
+      "bank": "02",
+      "target": "02D30C",
+      "use": "02D303",
+      "meaning": "Routine zero initializes the record."
+    },
+    {
+      "at": "02D308",
+      "width": 2,
+      "bank": "02",
+      "target": "02D354",
+      "use": "02D303",
+      "meaning": "Routine two advances the moving variant."
+    },
+    {
+      "at": "02D30A",
+      "width": 2,
+      "bank": "02",
+      "target": "02D3A5",
+      "use": "02D303",
+      "meaning": "Routine four keeps submitting after the one-shot notification."
+    },
+    {
+      "at": "02D313",
+      "width": 3,
+      "bank": "08",
+      "target": "08C690",
+      "use": "02D312",
+      "meaning": "Script initialization preserving the caller widths."
+    },
+    {
+      "at": "02D355",
+      "width": 2,
+      "bank": "02",
+      "target": "02D425",
+      "use": "02D354",
+      "meaning": "Prepare the alternating operation and submit current coordinates."
+    },
+    {
+      "at": "02D358",
+      "width": 2,
+      "bank": "02",
+      "target": "02D3B8",
+      "use": "02D357",
+      "meaning": "Update the parameter for the next visit."
+    },
+    {
+      "at": "02D3A6",
+      "width": 2,
+      "bank": "02",
+      "target": "02D425",
+      "use": "02D3A5",
+      "meaning": "Settled path keeps the alternating operation active."
+    },
+    {
+      "at": "02D3A9",
+      "width": 3,
+      "bank": "00",
+      "target": "00D859",
+      "use": "02D3A8",
+      "meaning": "Additional submission on settled visits."
+    },
+    {
+      "at": "02D3C3",
+      "width": 2,
+      "bank": "02",
+      "target": "02D3C7",
+      "use": "02D3C0",
+      "meaning": "Forward traversal of the seven live values."
+    },
+    {
+      "at": "02D3C5",
+      "width": 2,
+      "bank": "02",
+      "target": "02D3E4",
+      "use": "02D3C0",
+      "meaning": "Backward traversal after hitting the sentinel."
+    },
+    {
+      "at": "02D421",
+      "width": 3,
+      "bank": "7E",
+      "target": "7E2689",
+      "use": "02D420",
+      "meaning": "Runtime address, nine bytes into the $00:CCF2 to $7E:2680 startup copy."
+    },
+    {
+      "at": "02D426",
+      "width": 2,
+      "bank": "02",
+      "target": "02D3F6",
+      "use": "02D425",
+      "meaning": "Near helper for the fixed request and busy flag."
+    },
+    {
+      "at": "02D493",
+      "width": 3,
+      "bank": "7E",
+      "target": "7E2680",
+      "use": "02D492",
+      "meaning": "RAM entry copied from $00:CCF2 at startup."
+    },
+    {
+      "at": "02D49C",
+      "width": 3,
+      "bank": "08",
+      "target": "08E39B",
+      "use": "02D49B",
+      "meaning": "Copy by counter before parity changes."
+    },
+    {
+      "at": "02D4AC",
+      "width": 3,
+      "bank": "08",
+      "target": "08E303",
+      "use": "02D4AB",
+      "meaning": "Queue the combined region using template $06:B160."
+    },
+    {
+      "at": "02D4B0",
+      "width": 3,
+      "bank": "00",
+      "target": "00D859",
+      "use": "02D4AF",
+      "meaning": "Common draw-window and submission helper."
+    }
+  ],
+  "gaps": [
+    "The timing is in completed actor calls with no interruption or external writes. It is not a count of display frames. The menu setup loop alone supplies only four calls, including initialization, so a freshly reset fast path still has one settled call left.",
+    "The three stores establish programmatic creation sites. A playthrough invoking each site, the on-screen identity, emulator timing and host equivalence are unverified. A combat name is not inferred from the use of the enemy directory.",
+    "Both phases call a common submission helper, and settled visits call it again. Two requests do not establish two visible objects. The busy waits, queue consumption and output of the coprocessor were not simulated."
+  ]
+}

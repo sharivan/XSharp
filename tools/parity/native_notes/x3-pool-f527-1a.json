@@ -1,0 +1,1081 @@
+{
+  "id": "x3-pool-f527-1a",
+  "game": "X3",
+  "title": "Godkarmachine ascent effects and release conditions",
+  "summary": "X3 USA, SHA-1 B226F7EC59283B05C1E276E2F433893F45027CAC. The $F527 directory entry $1A is a linked effect on Godkarmachine, not a stage actor. None of the fifteen streams contains a type 1 placement for it. The stage $0A introduction is type 3 ID $45, row 127 at (5808,1920). The handoff at $07:8C93 requests combat ID $5D. Its cannon sequence can allocate up to three $20-byte effects on entry to an ascent. Each attempt uses the first free slot. The requested byte offsets are 4, 2 and 0 in that order, giving X offsets +48, +20 and -24. Failure stops the remaining attempts without cancelling ascent. The first effect visit sets a script and returns. Later visits copy integer coordinates from the owner and add 60 to Y. The child computes position before testing the globally published boss mode and phase. It survives the charge and disappears on the transition to descent or defeat, provided the ordinary visits run. GodkarmachineControl uses a 20-update aim and an 80-update rise budget. The native aim countdown changes phase and leaves the height comparison to the next phase visit. The native recovery path for an additional volley also goes directly to that height decision. The active range check accepts signed player Y minus owner Y from -32 through +31. The managed absolute difference check excludes -32. For owner Y 138 and player Y 106 the native gate accepts immediately while the managed rise can move one pixel first. The outcome depends on the actual coordinate inputs and scheduling.",
+  "sources": [
+    "docs/bosses/encounters/X3-Godkarmachine.md",
+    "XSharp.Bosses.X3/Controllers/GodkarmachineControl.cs",
+    "XSharp.Bosses.X3/Godkarmachine.cs",
+    "XSharp.Tests/GodkarmachineTests.cs",
+    "EnemyExtractor/RomImage.cs"
+  ],
+  "blocks": [
+    {
+      "at": "80DA16",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "Select an effect pass after the ordinary enemy update.",
+      "notes": {
+        "80DA16": "Read the small-effect restriction byte.",
+        "80DA1B": "A nonzero restriction uses the alternate pass."
+      }
+    },
+    {
+      "at": "80DA20",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Ordinary pass processes each occupied record.",
+      "notes": {
+        "80DA20": "Ordinary pass processes each occupied record."
+      }
+    },
+    {
+      "at": "80DB07",
+      "count": 19,
+      "m": 8,
+      "x": 8,
+      "role": "Ordinary pass over forty small-effect records.",
+      "notes": {
+        "80DB09": "Start at $1818.",
+        "80DB0D": "Select byte A and byte indices for dispatch.",
+        "80DB11": "Skip vacant entries.",
+        "80DB15": "Clear bit 7 of previous submission.",
+        "80DB17": "Read the effect ID.",
+        "80DB19": "Double $1A for word displacement $34.",
+        "80DB1B": "Dispatch through the program-bank directory.",
+        "80DB21": "Move by $20 bytes.",
+        "80DB24": "End before $1D18."
+      }
+    },
+    {
+      "at": "80DB2C",
+      "count": 14,
+      "m": 8,
+      "x": 8,
+      "role": "The restricted scheduler uses the same directory for negative activity bytes only.",
+      "notes": {
+        "80DB2E": "Use the same base as the ordinary scan.",
+        "80DB38": "Nonnegative active records take a conditional resubmission path.",
+        "80DB3E": "Read the effect ID on eligible records.",
+        "80DB42": "Index the same word table in bank $80.",
+        "80DB45": "Rejoin the advance."
+      }
+    },
+    {
+      "at": "80DB47",
+      "count": 10,
+      "m": 8,
+      "x": 8,
+      "role": "Read the last submission byte for a nonnegative active record.",
+      "notes": {
+        "80DB47": "Read the last submission byte for a nonnegative active record.",
+        "80DB49": "A clear sign bit suppresses even the resubmission.",
+        "80DB4B": "Resubmit without running the child state.",
+        "80DB52": "Use the same 32-byte stride."
+      }
+    },
+    {
+      "at": "80F631",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Small-effect $1A bridge.",
+      "notes": {
+        "80F631": "Long call to the two-state effect handler.",
+        "80F635": "Return to either effect loop."
+      }
+    },
+    {
+      "at": "01F493",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Index the two mode words without doubling again.",
+      "notes": {
+        "01F493": "Load the effect mode directly.",
+        "01F495": "Select the initializer or position follower."
+      }
+    },
+    {
+      "at": "01F49C",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "Initialize the child, then on later visits sample coordinates and decide whether to release.",
+      "notes": {
+        "01F49E": "Set active mode 2.",
+        "01F4A2": "Tail-call the script setter with selector 14. This visit does not copy owner position."
+      }
+    },
+    {
+      "at": "01F4A6",
+      "count": 22,
+      "m": 8,
+      "x": 8,
+      "role": "Widen A and both indices for word coordinates.",
+      "notes": {
+        "01F4A6": "Widen A and both indices for word coordinates.",
+        "01F4AA": "Ignore the adjacent byte and upper parameter bits.",
+        "01F4AD": "The masked nibble is already a byte displacement, not an element number.",
+        "01F4AE": "Read the raw owner address supplied at allocation.",
+        "01F4B0": "Read integer X even if the global defeat flag is already set.",
+        "01F4B4": "Read signed displacement in data bank $06. No owner facing test occurs here.",
+        "01F4B7": "Write integer X only.",
+        "01F4B9": "Read the owner's current Y.",
+        "01F4BD": "Add 60 pixels.",
+        "01F4C0": "Write integer Y only.",
+        "01F4C4": "Read the global mode rather than a field on the linked record.",
+        "01F4C9": "Only exact mode 4 takes the immediate release branch.",
+        "01F4CB": "The second gate reads global phase, skipping the action byte at $1F55.",
+        "01F4D0": "BPL after byte CMP rejects phases $0A through $89. The observed phase offsets run only to $0E.",
+        "01F4D2": "A retained record submits before the script tick.",
+        "01F4D6": "Advance the effect script even after a draw-window miss."
+      }
+    },
+    {
+      "at": "01F4DA",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Release this record without testing or modifying its owner.",
+      "notes": {
+        "01F4DA": "Release this record without testing or modifying its owner."
+      }
+    },
+    {
+      "at": "078C93",
+      "count": 11,
+      "m": 8,
+      "x": 8,
+      "role": "The introduction hands off to a distinct combat actor.",
+      "notes": {
+        "078C93": "Read the low byte at $7F:CD90.",
+        "078C99": "Wait for value 3.",
+        "078C9D": "Try to reserve a $40-byte enemy record.",
+        "078CA1": "An unsuccessful attempt skips both the spawn and the intro release.",
+        "078CA8": "Set enemy ID $5D, separate from the stage placement ID.",
+        "078CAD": "Release the intro actor following successful creation."
+      }
+    },
+    {
+      "at": "078CB1",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Restore byte indices on the waiting path.",
+      "notes": {
+        "078CB1": "Restore byte indices on the waiting path."
+      }
+    },
+    {
+      "at": "80DD20",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "Enemy selector $5D uses the ordinary type 3 directory.",
+      "notes": {
+        "80DD22": "Double the ID into a word displacement.",
+        "80DD24": "$FA2F plus $BA gives $FAE9."
+      }
+    },
+    {
+      "at": "80FCD8",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Combat owner bridge.",
+      "notes": {
+        "80FCD8": "Call the boss acting as the source of these three effect requests."
+      }
+    },
+    {
+      "at": "058E14",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Select the combat owner mode in bank $05.",
+      "notes": {
+        "058E16": "Active mode 2 selects the normal action and publication code."
+      }
+    },
+    {
+      "at": "058F8E",
+      "count": 12,
+      "m": 8,
+      "x": 8,
+      "role": "The parent acts, resolves contact and publishes its final bytes.",
+      "notes": {
+        "058F96": "Load the raw action offset.",
+        "058F98": "Use one of four program-bank words.",
+        "058F9F": "Resolve weapon contact after the selected action.",
+        "058FA3": "A negative result chooses defeat before publication.",
+        "058FA9": "The zero-HP path also chooses defeat.",
+        "058FAB": "Check the player before publishing."
+      }
+    },
+    {
+      "at": "058FB1",
+      "count": 9,
+      "m": 8,
+      "x": 8,
+      "role": "Handle a nonlethal hit.",
+      "notes": {
+        "058FB1": "Handle a nonlethal hit.",
+        "058FB9": "Start the contact timer.",
+        "058FC3": "Preserve normal mode and publish."
+      }
+    },
+    {
+      "at": "058FC5",
+      "count": 18,
+      "m": 8,
+      "x": 8,
+      "role": "Defeat writes mode 4.",
+      "notes": {
+        "058FC5": "Defeat writes mode 4.",
+        "058FCB": "Also clear the phase. The separate mode check still releases the effects.",
+        "058FDD": "Read current mode after contact resolution.",
+        "058FDF": "Publish it to the first gate.",
+        "058FE4": "Publish the main action. The linked effect ignores this middle byte.",
+        "058FE9": "Publish the phase, including changes made on this visit.",
+        "058FEC": "Advance the body script after publishing.",
+        "058FF0": "Finish through the shared update."
+      }
+    },
+    {
+      "at": "058FFC",
+      "count": 9,
+      "m": 8,
+      "x": 8,
+      "role": "Select the cannon only on the lower player column and one random outcome.",
+      "notes": {
+        "058FFE": "Wait for idle countdown zero.",
+        "059000": "Clear the phase before selecting a new action.",
+        "059002": "Read only the player X low byte.",
+        "059007": "A value below 160 permits the random choice.",
+        "05900B": "At least 160 selects the other action at offset six."
+      }
+    },
+    {
+      "at": "05900E",
+      "count": 6,
+      "m": 8,
+      "x": 8,
+      "role": "Draw a decision only below the column threshold.",
+      "notes": {
+        "05900E": "Draw a decision only below the column threshold.",
+        "059014": "A zero low bit selects the cannon.",
+        "059018": "A set bit selects action four."
+      }
+    },
+    {
+      "at": "05901B",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Choose action two for the cannon path.",
+      "notes": {
+        "05901B": "Choose action two for the cannon path."
+      }
+    },
+    {
+      "at": "059020",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Read its phase byte.",
+      "notes": {
+        "059020": "Read its phase byte.",
+        "059022": "Eight word targets define the cannon cycle."
+      }
+    },
+    {
+      "at": "059035",
+      "count": 12,
+      "m": 8,
+      "x": 8,
+      "role": "Choose volley count and move from aim to the height decision.",
+      "notes": {
+        "059035": "Choose a fresh random value for the number of volleys.",
+        "05903B": "Convert two bits into 1 through 4.",
+        "059044": "Set the initial aim timer to 20.",
+        "059046": "Request the separate cannon projectile.",
+        "05904B": "Choose the aim script."
+      }
+    },
+    {
+      "at": "059050",
+      "count": 6,
+      "m": 8,
+      "x": 8,
+      "role": "Each countdown visit decrements before testing.",
+      "notes": {
+        "059050": "Each countdown visit decrements before testing.",
+        "059056": "At zero schedule phase 4 without doing the height test yet.",
+        "059058": "Clear stationary-shot state."
+      }
+    },
+    {
+      "at": "05905B",
+      "count": 12,
+      "m": 8,
+      "x": 8,
+      "role": "Later compare only the low bytes of player and owner Y.",
+      "notes": {
+        "05905B": "Later compare only the low bytes of player and owner Y.",
+        "059060": "Unsigned player Y low byte below owner Y low byte enters the rise setup.",
+        "059064": "The other case starts stationary charging without effect allocation.",
+        "059066": "Mark the stationary route as nonzero.",
+        "05906C": "Set the charge script."
+      }
+    },
+    {
+      "at": "059077",
+      "count": 12,
+      "m": 8,
+      "x": 8,
+      "role": "Load an 80-visit ascent budget.",
+      "notes": {
+        "059077": "Load an 80-visit ascent budget.",
+        "05907D": "Phase 6 begins the ascent.",
+        "059081": "Clear both velocity components and the acceleration pair.",
+        "05908B": "Install vertical acceleration 64 for the later drop.",
+        "05908D": "Tail-call the three-effect producer. Failure cannot undo the phase change."
+      }
+    },
+    {
+      "at": "059090",
+      "count": 11,
+      "m": 8,
+      "x": 8,
+      "role": "Rising or charging keeps the effects alive while phase stays below ten.",
+      "notes": {
+        "059090": "Set the vertical half-range to 32.",
+        "059092": "Check the full integer Y displacement with a biased unsigned comparison.",
+        "059096": "Carry set means outside. Only then move one pixel.",
+        "05909A": "In range enter phase 8 and keep the three children eligible.",
+        "05909C": "Clear the one-shot firing latch.",
+        "0590A0": "Select the charge script."
+      }
+    },
+    {
+      "at": "0590AB",
+      "count": 7,
+      "m": 8,
+      "x": 8,
+      "role": "Update the companion vertical offset.",
+      "notes": {
+        "0590AB": "Update the companion vertical offset.",
+        "0590AE": "Decrement the low Y byte alone, with no borrow into the high byte.",
+        "0590B0": "The budget decreases only on movement.",
+        "0590B6": "Expiry selects phase $0A, releasing the effects after publication."
+      }
+    },
+    {
+      "at": "0590B9",
+      "count": 16,
+      "m": 8,
+      "x": 8,
+      "role": "Test the release latch.",
+      "notes": {
+        "0590B9": "Test the release latch.",
+        "0590BF": "Bit 6 requests a wave.",
+        "0590C3": "Latch before the allocation attempt.",
+        "0590C5": "Attempt the wave once.",
+        "0590CA": "Wait for the end flag.",
+        "0590CE": "A rising volley must drop, while stationary fire can recover directly.",
+        "0590D6": "Schedule recovery at offset $0C."
+      }
+    },
+    {
+      "at": "0590D9",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "A rising shot finishes into phase $0A.",
+      "notes": {
+        "0590D9": "A rising shot finishes into phase $0A."
+      }
+    },
+    {
+      "at": "059126",
+      "count": 8,
+      "m": 8,
+      "x": 8,
+      "role": "A later volley can create a fresh trio without a new twenty-count delay.",
+      "notes": {
+        "059126": "Decrement the recovery clock.",
+        "05912A": "Spend one volley on expiry.",
+        "05912C": "The last volley closes the sequence.",
+        "059130": "Otherwise return directly to the height test at phase 4.",
+        "059132": "Clear the stationary marker."
+      }
+    },
+    {
+      "at": "059135",
+      "count": 7,
+      "m": 8,
+      "x": 8,
+      "role": "Phase $0E starts closing.",
+      "notes": {
+        "059135": "Phase $0E starts closing.",
+        "05913B": "Set the closing delay to 30."
+      }
+    },
+    {
+      "at": "059364",
+      "count": 27,
+      "m": 8,
+      "x": 8,
+      "role": "Allocate three children in descending offset order and store the same owner pointer in each.",
+      "notes": {
+        "059364": "Widen indices so returned pool addresses fit.",
+        "059368": "Store a descending byte index starting at two.",
+        "05936A": "Search for a free small-effect record again on every attempt.",
+        "05936E": "On exhaustion stop immediately, keeping any prior children.",
+        "059370": "Activate exactly the byte at +$00.",
+        "059375": "Set effect selector $1A.",
+        "05937A": "Copy the parent script-set byte.",
+        "05937D": "Zero the child's resource index.",
+        "059382": "Combine current and saved owner flags.",
+        "059386": "Store the combined flags plus two as one byte.",
+        "05938B": "Double index 2, 1 or 0 to select offset 4, 2 or 0.",
+        "05938C": "Store the displacement in the child parameter.",
+        "059391": "Transfer the owner direct page into word A.",
+        "059392": "Install that address at the end of the 32-byte child record.",
+        "059397": "Decrement the parent index. Successful completion leaves $FF.",
+        "059399": "Continue through zero, stopping on the negative result.",
+        "05939B": "Normalize widths regardless of pool exhaustion."
+      }
+    },
+    {
+      "at": "02DAB8",
+      "count": 15,
+      "m": 8,
+      "x": 8,
+      "role": "Biased integer Y comparison driven by the boss at phase 6.",
+      "notes": {
+        "02DAB8": "Preserve the caller width and flags.",
+        "02DABB": "Read half-width from Y.",
+        "02DABF": "Save the zero-extended range 32.",
+        "02DAC3": "Save twice the range, here 64.",
+        "02DAC6": "Load the full player Y integer.",
+        "02DACA": "Subtract the current owner Y integer.",
+        "02DACD": "Bias the signed difference by 32, modulo 65536.",
+        "02DAD0": "Compare against twice the range, unsigned.",
+        "02DAD3": "A difference of +32 or -33 fails, while -32 succeeds.",
+        "02DAD5": "Restore caller widths."
+      }
+    },
+    {
+      "at": "02DAD6",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Height accepted.",
+      "notes": {
+        "02DAD6": "Clear carry for the accepted half-open interval."
+      }
+    },
+    {
+      "at": "02DAD8",
+      "count": 1,
+      "m": 16,
+      "x": 8,
+      "role": "Height rejected.",
+      "notes": {
+        "02DAD8": "Restore the byte-mode caller."
+      }
+    },
+    {
+      "at": "02DAD9",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Return outside range.",
+      "notes": {
+        "02DAD9": "Set carry on rejection."
+      }
+    },
+    {
+      "at": "02D859",
+      "count": 13,
+      "m": 8,
+      "x": 16,
+      "role": "Look for vacant small-effect storage.",
+      "notes": {
+        "02D85B": "The first candidate starts at $1818.",
+        "02D85E": "Test the full activity and mode pair for zero.",
+        "02D861": "A free record returns in X.",
+        "02D865": "Step by 32 bytes.",
+        "02D869": "Stop before $1D18.",
+        "02D870": "Nonzero A signals exhaustion."
+      }
+    },
+    {
+      "at": "02D8C1",
+      "count": 2,
+      "m": 16,
+      "x": 16,
+      "role": "Return an available record.",
+      "notes": {
+        "02D8C1": "Force the zero flag on success and restore byte A."
+      }
+    }
+  ],
+  "fields": [
+    {
+      "base": "Small effect, direct page $1818 + index * $20",
+      "offset": "+$00",
+      "size": 1,
+      "refs": [
+        "059370",
+        "80DB34"
+      ],
+      "meaning": "Activity. The producer increments this from zero, so the restricted pass skips its state."
+    },
+    {
+      "base": "Small effect, direct page $1818 + index * $20",
+      "offset": "+$01",
+      "size": 1,
+      "refs": [
+        "01F493",
+        "01F49E"
+      ],
+      "meaning": "Raw effect mode, zero on a vacant pair, then two."
+    },
+    {
+      "base": "Small effect, direct page $1818 + index * $20",
+      "offset": "+$05",
+      "size": 2,
+      "refs": [
+        "01F4B7"
+      ],
+      "meaning": "Integer X of the current effect."
+    },
+    {
+      "base": "Small effect, direct page $1818 + index * $20",
+      "offset": "+$08",
+      "size": 2,
+      "refs": [
+        "01F4C0"
+      ],
+      "meaning": "Integer Y of the current effect."
+    },
+    {
+      "base": "Small effect, direct page $1818 + index * $20",
+      "offset": "+$0A",
+      "size": 1,
+      "refs": [
+        "059375",
+        "80DB17",
+        "80DB3E"
+      ],
+      "meaning": "Directory selector $1A."
+    },
+    {
+      "base": "Small effect, direct page $1818 + index * $20",
+      "offset": "+$0B",
+      "size": 1,
+      "refs": [
+        "05938C"
+      ],
+      "meaning": "Raw displacement 4, 2 or 0."
+    },
+    {
+      "base": "Small effect, direct page $1818 + index * $20",
+      "offset": "+$0B",
+      "size": 2,
+      "refs": [
+        "01F4A8",
+        "01F4AA"
+      ],
+      "meaning": "Word read, masked to four low bits, leaving the next byte irrelevant."
+    },
+    {
+      "base": "Small effect, direct page $1818 + index * $20",
+      "offset": "+$11",
+      "size": 1,
+      "refs": [
+        "059386"
+      ],
+      "meaning": "Flags derived from the parent."
+    },
+    {
+      "base": "Small effect, direct page $1818 + index * $20",
+      "offset": "+$16",
+      "size": 1,
+      "refs": [
+        "05937A"
+      ],
+      "meaning": "Copied script-set byte."
+    },
+    {
+      "base": "Small effect, direct page $1818 + index * $20",
+      "offset": "+$18",
+      "size": 1,
+      "refs": [
+        "05937D"
+      ],
+      "meaning": "Cleared resource index."
+    },
+    {
+      "base": "Small effect, direct page $1818 + index * $20",
+      "offset": "+$1E",
+      "size": 2,
+      "refs": [
+        "059392",
+        "01F4AE"
+      ],
+      "meaning": "Direct-page address of the spawning boss."
+    },
+    {
+      "base": "Combat owner, direct page of type 3 ID $5D",
+      "offset": "+$01",
+      "size": 1,
+      "refs": [
+        "058FDD",
+        "058FC7"
+      ],
+      "meaning": "Current mode, 4 for defeat."
+    },
+    {
+      "base": "Combat owner, direct page of type 3 ID $5D",
+      "offset": "+$02",
+      "size": 1,
+      "refs": [
+        "058F96",
+        "058FE2"
+      ],
+      "meaning": "Current action, 2 for cannon."
+    },
+    {
+      "base": "Combat owner, direct page of type 3 ID $5D",
+      "offset": "+$03",
+      "size": 1,
+      "refs": [
+        "059020",
+        "05907D",
+        "058FE7"
+      ],
+      "meaning": "Selected phase offset, published globally."
+    },
+    {
+      "base": "Combat owner, direct page of type 3 ID $5D",
+      "offset": "+$05",
+      "size": 2,
+      "refs": [
+        "01F4B0"
+      ],
+      "meaning": "Owner integer X accessed through the link."
+    },
+    {
+      "base": "Combat owner, direct page of type 3 ID $5D",
+      "offset": "+$08",
+      "size": 2,
+      "refs": [
+        "01F4B9",
+        "02DACA"
+      ],
+      "meaning": "Owner integer Y sampled by both the child and the range check."
+    },
+    {
+      "base": "Combat owner, direct page of type 3 ID $5D",
+      "offset": "+$08",
+      "size": 1,
+      "refs": [
+        "05905E",
+        "0590AE"
+      ],
+      "meaning": "Owner Y low byte used separately for ascent selection and movement."
+    },
+    {
+      "base": "Combat owner, direct page of type 3 ID $5D",
+      "offset": "+$1E",
+      "size": 1,
+      "refs": [
+        "05908B"
+      ],
+      "meaning": "Vertical acceleration initialized for the fall."
+    },
+    {
+      "base": "Combat owner, direct page of type 3 ID $5D",
+      "offset": "+$35",
+      "size": 1,
+      "refs": [
+        "05903C",
+        "05912A"
+      ],
+      "meaning": "Remaining volley count from one through four."
+    },
+    {
+      "base": "Combat owner, direct page of type 3 ID $5D",
+      "offset": "+$36",
+      "size": 1,
+      "refs": [
+        "05909C",
+        "0590C3"
+      ],
+      "meaning": "One-shot release latch."
+    },
+    {
+      "base": "Combat owner, direct page of type 3 ID $5D",
+      "offset": "+$39",
+      "size": 1,
+      "refs": [
+        "059044",
+        "059050",
+        "059079",
+        "0590B0"
+      ],
+      "meaning": "Aim countdown or remaining rise budget."
+    },
+    {
+      "base": "Combat owner, direct page of type 3 ID $5D",
+      "offset": "+$3A",
+      "size": 1,
+      "refs": [
+        "059368",
+        "059389",
+        "059397"
+      ],
+      "meaning": "Descending effect index."
+    },
+    {
+      "base": "Combat owner, direct page of type 3 ID $5D",
+      "offset": "+$3B",
+      "size": 1,
+      "refs": [
+        "059058",
+        "059066"
+      ],
+      "meaning": "Marks a shot without ascent."
+    },
+    {
+      "base": "Low RAM",
+      "offset": "$1F54",
+      "size": 1,
+      "refs": [
+        "058FDF",
+        "01F4C4"
+      ],
+      "meaning": "Published boss mode."
+    },
+    {
+      "base": "Low RAM",
+      "offset": "$1F55",
+      "size": 1,
+      "refs": [
+        "058FE4"
+      ],
+      "meaning": "Published action, unused by this child."
+    },
+    {
+      "base": "Low RAM",
+      "offset": "$1F56",
+      "size": 1,
+      "refs": [
+        "058FE9",
+        "01F4CB"
+      ],
+      "meaning": "Published phase."
+    },
+    {
+      "base": "Low RAM",
+      "offset": "$09E0",
+      "size": 2,
+      "refs": [
+        "02DAC6"
+      ],
+      "meaning": "Player Y integer."
+    },
+    {
+      "base": "Low RAM",
+      "offset": "$09E0",
+      "size": 1,
+      "refs": [
+        "05905B"
+      ],
+      "meaning": "Only the low byte participates in deciding whether to try ascent."
+    },
+    {
+      "base": "ROM data bank $06",
+      "offset": "$D9F4",
+      "size": 6,
+      "refs": [
+        "01F4B4"
+      ],
+      "meaning": "Three little-endian signed X offsets, -24, +20 and +48, read in reverse order during a complete batch."
+    }
+  ],
+  "pointers": [
+    {
+      "at": "80F55B",
+      "target": "80F631",
+      "width": 2,
+      "use": "80DB1B",
+      "meaning": "Ordinary small-effect directory at $F527. ID $1A gives offset $34.",
+      "bank": "80"
+    },
+    {
+      "at": "80F55B",
+      "target": "80F631",
+      "width": 2,
+      "use": "80DB42",
+      "meaning": "Restricted pass uses the same directory and displacement.",
+      "bank": "80"
+    },
+    {
+      "at": "80FAE9",
+      "target": "80FCD8",
+      "width": 2,
+      "use": "80DD24",
+      "meaning": "Enemy directory ID $5D selects the combat actor.",
+      "bank": "80"
+    },
+    {
+      "at": "058E1B",
+      "target": "058F8E",
+      "width": 2,
+      "use": "058E16",
+      "meaning": "Mode 2 selects the active owner.",
+      "bank": "05"
+    },
+    {
+      "at": "01F498",
+      "target": "01F49C",
+      "width": 2,
+      "use": "01F495",
+      "meaning": "Offset $00. Initialize.",
+      "bank": "01"
+    },
+    {
+      "at": "01F49A",
+      "target": "01F4A6",
+      "width": 2,
+      "use": "01F495",
+      "meaning": "Offset $02. Follow and check published mode and phase.",
+      "bank": "01"
+    },
+    {
+      "at": "058FF4",
+      "target": "058FFC",
+      "width": 2,
+      "use": "058F98",
+      "meaning": "Offset $00. Idle countdown.",
+      "bank": "05"
+    },
+    {
+      "at": "058FF6",
+      "target": "059020",
+      "width": 2,
+      "use": "058F98",
+      "meaning": "Offset $02. Cannon.",
+      "bank": "05"
+    },
+    {
+      "at": "058FF8",
+      "target": "059155",
+      "width": 2,
+      "use": "058F98",
+      "meaning": "Offset $04. Hands.",
+      "bank": "05"
+    },
+    {
+      "at": "058FFA",
+      "target": "0591C8",
+      "width": 2,
+      "use": "058F98",
+      "meaning": "Offset $06. Orb pair.",
+      "bank": "05"
+    },
+    {
+      "at": "059025",
+      "target": "059035",
+      "width": 2,
+      "use": "059022",
+      "meaning": "Offset $00. Prepare.",
+      "bank": "05"
+    },
+    {
+      "at": "059027",
+      "target": "059050",
+      "width": 2,
+      "use": "059022",
+      "meaning": "Offset $02. Wait.",
+      "bank": "05"
+    },
+    {
+      "at": "059029",
+      "target": "05905B",
+      "width": 2,
+      "use": "059022",
+      "meaning": "Offset $04. Height decision.",
+      "bank": "05"
+    },
+    {
+      "at": "05902B",
+      "target": "059090",
+      "width": 2,
+      "use": "059022",
+      "meaning": "Offset $06. Rise.",
+      "bank": "05"
+    },
+    {
+      "at": "05902D",
+      "target": "0590B9",
+      "width": 2,
+      "use": "059022",
+      "meaning": "Offset $08. Fire.",
+      "bank": "05"
+    },
+    {
+      "at": "05902F",
+      "target": "0590DE",
+      "width": 2,
+      "use": "059022",
+      "meaning": "Offset $0A. Drop.",
+      "bank": "05"
+    },
+    {
+      "at": "059031",
+      "target": "059126",
+      "width": 2,
+      "use": "059022",
+      "meaning": "Offset $0C. Recover.",
+      "bank": "05"
+    },
+    {
+      "at": "059033",
+      "target": "059144",
+      "width": 2,
+      "use": "059022",
+      "meaning": "Offset $0E. Close.",
+      "bank": "05"
+    },
+    {
+      "at": "01F4B5",
+      "target": "06D9F4",
+      "width": 2,
+      "use": "01F4B4",
+      "meaning": "Read signed displacement in data bank $06. No owner facing test occurs here.",
+      "bank": "06"
+    },
+    {
+      "at": "80F632",
+      "target": "01F493",
+      "width": 3,
+      "use": "80F631",
+      "meaning": "Long call to the two-state effect handler."
+    },
+    {
+      "at": "01F4A3",
+      "target": "04B967",
+      "width": 3,
+      "use": "01F4A2",
+      "meaning": "Tail-call the script setter with selector 14. This visit does not copy owner position."
+    },
+    {
+      "at": "01F4D3",
+      "target": "02D636",
+      "width": 3,
+      "use": "01F4D2",
+      "meaning": "A retained record submits before the script tick."
+    },
+    {
+      "at": "01F4D7",
+      "target": "04B94A",
+      "width": 3,
+      "use": "01F4D6",
+      "meaning": "Advance the effect script even after a draw-window miss."
+    },
+    {
+      "at": "01F4DB",
+      "target": "02D928",
+      "width": 3,
+      "use": "01F4DA",
+      "meaning": "Release this record without testing or modifying its owner."
+    },
+    {
+      "at": "078C9E",
+      "target": "02D8A7",
+      "width": 3,
+      "use": "078C9D",
+      "meaning": "Try to reserve a $40-byte enemy record."
+    },
+    {
+      "at": "078CAE",
+      "target": "02D928",
+      "width": 3,
+      "use": "078CAD",
+      "meaning": "Release the intro actor following successful creation."
+    },
+    {
+      "at": "80FCD9",
+      "target": "058E14",
+      "width": 3,
+      "use": "80FCD8",
+      "meaning": "Call the boss acting as the source of these three effect requests."
+    },
+    {
+      "at": "058FA0",
+      "target": "04CB74",
+      "width": 3,
+      "use": "058F9F",
+      "meaning": "Resolve weapon contact after the selected action."
+    },
+    {
+      "at": "058FAC",
+      "target": "04CB31",
+      "width": 3,
+      "use": "058FAB",
+      "meaning": "Check the player before publishing."
+    },
+    {
+      "at": "059047",
+      "target": "0592A9",
+      "width": 2,
+      "use": "059046",
+      "meaning": "Request the separate cannon projectile.",
+      "bank": "05"
+    },
+    {
+      "at": "05908E",
+      "target": "059364",
+      "width": 2,
+      "use": "05908D",
+      "meaning": "Tail-call the three-effect producer. Failure cannot undo the phase change.",
+      "bank": "05"
+    },
+    {
+      "at": "059093",
+      "target": "02DAB8",
+      "width": 3,
+      "use": "059092",
+      "meaning": "Check the full integer Y displacement with a biased unsigned comparison."
+    },
+    {
+      "at": "0590C6",
+      "target": "0592BB",
+      "width": 2,
+      "use": "0590C5",
+      "meaning": "Attempt the wave once.",
+      "bank": "05"
+    },
+    {
+      "at": "05936B",
+      "target": "02D859",
+      "width": 3,
+      "use": "05936A",
+      "meaning": "Search for a free small-effect record again on every attempt."
+    }
+  ],
+  "gaps": [
+    "Static evidence only. No live observation of the boss, its route, slot exhaustion, successful effect submission or timing against the host. The example compares the height predicates with the same integer coordinates, assuming the same room page.",
+    "The linked child has no local owner-generation or activity check. Global boss bytes are shared. Slot reuse and stale mirrors can affect it, but no instance is established here.",
+    "The C# boss attaches its cannon when entering Aim from Idle. A distinct three-record ascent effect was not identified in the reviewed controller or OnThink. Rendering and any separate producers remain outside this trace."
+  ]
+}

@@ -1,0 +1,2646 @@
+{
+  "id": "x2-actor-4b",
+  "game": "X2",
+  "title": "Morph Moth adult handoff, wing link, scatter, beam and defeat",
+  "summary": "X2 USA 637079014421563283cded6aeaa0604597b2e33c. No type 3 $4B placement was found. The $3B cocoon placements in stage $01 record 158 (5248,1808) and stage $0C record 22 (1152,1296), both parameter zero, lead to a dynamically allocated adult. The old slot passes HP, recenters the low X byte and retires. The adult uses a separately scheduled $10 wing, a checked $23 projectile request and a retained beam heading. The IDs belong to different tables. HunterBaseStudio src/HunterBaseStudio.Games.Mmx2/Research/mmx2-morph-moth.json identifies the two body words via their bank $00 mirrors. Here the executing bank is $80. The grouped C# states are a useful comparison, with differences in allocation and service timing.",
+  "sources": [
+    "docs/bosses/review/X2-MorphMoth.md",
+    "docs/bosses/encounters/X2-MorphMoth.md",
+    "docs/bosses/review/morph-moth/README.md",
+    "tools/parity/native_notes/x2-morph-moth.json",
+    "XSharp.Bosses.X2/Controllers/MorphMothControl.cs",
+    "XSharp.Bosses.X2/MorphMoth.cs",
+    "XSharp.Bosses.X2/Controllers/MorphMothProjectile.cs",
+    "XSharp.Bosses.X2/MorphMothShot.cs",
+    "XSharp.Tests/X2MorphMothControlTests.cs",
+    "XSharp.LevelSandbox/Assets/Levels/X2/01.xlevel",
+    "XSharp.LevelSandbox/Assets/Levels/X2/12.xlevel"
+  ],
+  "blocks": [
+    {
+      "at": "80D21B",
+      "count": 7,
+      "m": 16,
+      "x": 8,
+      "role": "Actor dispatch after word coordinate handling",
+      "notes": {
+        "80D21B": "Restore byte A, X already byte.",
+        "80D21F": "Clear bit 7 before running the actor.",
+        "80D221": "Double the local type 3 ID.",
+        "80D225": "Same-bank indexed jump to the JSL stub."
+      }
+    },
+    {
+      "at": "80FD81",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Placed cocoon bridge",
+      "notes": {
+        "80FD81": "Enter $03:AA8D. The final transfer is below."
+      }
+    },
+    {
+      "at": "03B299",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Cocoon countdown",
+      "notes": {
+        "03B299": "Decrement the timer before testing.",
+        "03B29B": "Only zero reaches allocation."
+      }
+    },
+    {
+      "at": "03B29E",
+      "count": 20,
+      "m": 8,
+      "x": 8,
+      "role": "Cocoon to adult transfer",
+      "notes": {
+        "03B29E": "Use X16 for a slot address.",
+        "03B2A0": "Search the actor pool.",
+        "03B2A4": "No failure branch before activation.",
+        "03B2A9": "Adult ID $4B with parameter zero.",
+        "03B2B1": "Copy HP into the new slot.",
+        "03B2B9": "Replace only the low integer X byte of the source with $80.",
+        "03B2BD": "Reset both nested state bytes together.",
+        "03B2C2": "Copy integer coordinates, omitting fractional bytes.",
+        "03B2CC": "Release the old slot."
+      }
+    },
+    {
+      "at": "00DAE5",
+      "count": 13,
+      "m": 8,
+      "x": 16,
+      "role": "Actor search",
+      "notes": {
+        "00DAE7": "First of 15 records.",
+        "00DAED": "A zero header word is free.",
+        "00DAF1": "Step $40 bytes.",
+        "00DAF5": "Failure leaves X at $10D8."
+      }
+    },
+    {
+      "at": "00DA97",
+      "count": 13,
+      "m": 8,
+      "x": 16,
+      "role": "Small child search",
+      "notes": {
+        "00DA99": "First of 40 records.",
+        "00DA9F": "Shared Z-set success.",
+        "00DAA3": "Stride $20.",
+        "00DAA7": "Failure leaves X at $1D18."
+      }
+    },
+    {
+      "at": "00DB1C",
+      "count": 13,
+      "m": 8,
+      "x": 16,
+      "role": "Projectile search",
+      "notes": {
+        "00DB1E": "First of eight $40-byte records.",
+        "00DB24": "Test both header bytes.",
+        "00DB2C": "End exclusive $1518, Z clears on failure."
+      }
+    },
+    {
+      "at": "00DAFF",
+      "count": 2,
+      "m": 16,
+      "x": 16,
+      "role": "Shared success",
+      "notes": {
+        "00DAFF": "Force Z set and M8 while leaving X16."
+      }
+    },
+    {
+      "at": "00DB5C",
+      "count": 6,
+      "m": 8,
+      "x": 8,
+      "role": "Body or wing release",
+      "notes": {
+        "00DB5E": "Clear the first four bytes.",
+        "00DB62": "Clear the word at +$0E."
+      }
+    },
+    {
+      "at": "298820",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Adult entry",
+      "notes": {
+        "298820": "Byte phase from the actor loop.",
+        "298822": "Three words for setup, combat and defeat."
+      }
+    },
+    {
+      "at": "29882B",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Setup selector",
+      "notes": {
+        "29882D": "Word offsets zero and two select request and wait."
+      }
+    },
+    {
+      "at": "298834",
+      "count": 14,
+      "m": 8,
+      "x": 8,
+      "role": "Begin loading",
+      "notes": {
+        "298834": "Disable the normal damage row.",
+        "29883C": "Complete shape word $D5FD.",
+        "298840": "Test stage $0C.",
+        "298848": "Publish $0F normally or $01 for the rematch.",
+        "29884B": "Request the service.",
+        "298851": "Set wait state."
+      }
+    },
+    {
+      "at": "298854",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Wait for loader",
+      "notes": {
+        "298857": "Proceed only on $0040 zero."
+      }
+    },
+    {
+      "at": "29885A",
+      "count": 14,
+      "m": 8,
+      "x": 8,
+      "role": "Adult initialization",
+      "notes": {
+        "29885A": "Apply common defaults.",
+        "298860": "Set row $16.",
+        "298864": "Cache flags.",
+        "29886E": "Contact value 8.",
+        "298872": "Install script 1.",
+        "298876": "Widen X for the small pool.",
+        "298878": "Find one wing slot."
+      }
+    },
+    {
+      "at": "29887C",
+      "count": 32,
+      "m": 8,
+      "x": 16,
+      "role": "Wing setup and normal camera",
+      "notes": {
+        "29887C": "Store X without testing failure.",
+        "298883": "Child type $10.",
+        "298888": "Preset $21.",
+        "298890": "Set both child state and initial visibility to $1E.",
+        "29889A": "Inherit flags masked with $F1.",
+        "2988A0": "Store the parent direct page as a 16-bit backlink.",
+        "2988A5": "Copy integer X and Y.",
+        "2988AF": "Repeat stage check.",
+        "2988B5": "REP leaves Z intact.",
+        "2988BA": "Set vertical pair $0620 and $0700.",
+        "2988C6": "Both horizontal limits become $1400."
+      }
+    },
+    {
+      "at": "2988CE",
+      "count": 18,
+      "m": 16,
+      "x": 8,
+      "role": "Rematch camera and shared activation",
+      "notes": {
+        "2988D1": "Vertical pair $0400 and $0500.",
+        "2988DD": "Horizontal limits both $0400.",
+        "2988E4": "Register adult DP globally on either route.",
+        "2988EB": "Show wings.",
+        "2988ED": "Clear recovery.",
+        "2988F1": "Enter combat with both nested state bytes zero."
+      }
+    },
+    {
+      "at": "08E2DF",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Stage comparison",
+      "notes": {
+        "08E2E2": "Z means stage $0C."
+      }
+    },
+    {
+      "at": "08E2E5",
+      "count": 6,
+      "m": 8,
+      "x": 8,
+      "role": "Player health gate",
+      "notes": {
+        "08E2E8": "Ignore bit 7 of player health.",
+        "08E2EE": "Set +$30 when the player has no remaining HP."
+      }
+    },
+    {
+      "at": "2988F8",
+      "count": 7,
+      "m": 8,
+      "x": 8,
+      "role": "Combat order",
+      "notes": {
+        "2988F8": "Check player condition.",
+        "2988FE": "Write 1 to +$2F.",
+        "298900": "Run recovery before AI.",
+        "298905": "Indexed call by +$02.",
+        "298908": "Synchronize wing after AI and before collision. Returns X16."
+      }
+    },
+    {
+      "at": "29890B",
+      "count": 1,
+      "m": 8,
+      "x": 16,
+      "role": "Incoming hit scan",
+      "notes": {
+        "29890B": "Enter with X16 from the wing helper. The ordinary return uses X8."
+      }
+    },
+    {
+      "at": "29890F",
+      "count": 22,
+      "m": 8,
+      "x": 8,
+      "role": "Damage and common update",
+      "notes": {
+        "29890F": "Zero bypasses hit response.",
+        "298911": "Negative selects defeat.",
+        "298915": "Submit command $21.",
+        "298919": "Clear beam controls on a positive hit.",
+        "29891E": "Arm 60 ticks.",
+        "298922": "Temporary damage row $05.",
+        "298929": "Codes $0E, $17 and $23 enter stun.",
+        "298935": "Select stun and reset substate.",
+        "298939": "Contact runs before animation advance.",
+        "298941": "Submit the body."
+      }
+    },
+    {
+      "at": "298945",
+      "count": 8,
+      "m": 8,
+      "x": 8,
+      "role": "Lethal result",
+      "notes": {
+        "298947": "Submit command $21.",
+        "29894D": "Select phase four.",
+        "298953": "Clear the nested defeat cursor as well as +$02 and +$03."
+      }
+    },
+    {
+      "at": "29895E",
+      "count": 20,
+      "m": 8,
+      "x": 8,
+      "role": "Flight entry",
+      "notes": {
+        "298960": "Nonzero substate skips setup.",
+        "298964": "Install script 1.",
+        "29896A": "Wing command $80.",
+        "298971": "Start with negative horizontal velocity and zero vertical speed.",
+        "298978": "Restore shape $D5FD.",
+        "29897E": "Vertical step $10.",
+        "298984": "Clear facing bit.",
+        "298986": "Increment to a nonzero substate."
+      }
+    },
+    {
+      "at": "298989",
+      "count": 36,
+      "m": 8,
+      "x": 8,
+      "role": "Flight steering and target",
+      "notes": {
+        "298990": "Reconsider direction every 32 global ticks.",
+        "2989A8": "Keep left when player X is smaller.",
+        "2989AD": "Otherwise set positive speed.",
+        "2989BB": "Target player Y minus 128.",
+        "2989C1": "The second subtract consumes carry from the first even if the target underflows.",
+        "2989CC": "Absolute difference below 16 exits flight.",
+        "2989D5": "Choose acceleration from target order.",
+        "2989D7": "Apply negative native vertical acceleration."
+      }
+    },
+    {
+      "at": "2989DD",
+      "count": 20,
+      "m": 8,
+      "x": 8,
+      "role": "Flight terrain response",
+      "notes": {
+        "2989DD": "Apply positive native vertical acceleration.",
+        "2989E1": "Update collision flags.",
+        "2989E9": "Skip reversal when both side bits are clear.",
+        "2989F3": "Negate velocity.",
+        "2989FB": "Flip facing.",
+        "298A01": "A vertical contact clears vy."
+      }
+    },
+    {
+      "at": "298A08",
+      "count": 5,
+      "m": 16,
+      "x": 8,
+      "role": "Begin scatter",
+      "notes": {
+        "298A08": "Return to byte A.",
+        "298A0C": "Choose scatter, clearing its cursor."
+      }
+    },
+    {
+      "at": "298A11",
+      "count": 7,
+      "m": 8,
+      "x": 8,
+      "role": "Scatter wrapper",
+      "notes": {
+        "298A13": "Invoke the current substate first.",
+        "298A1B": "Skip emission unless global tick is divisible by eight.",
+        "298A1D": "Request a projectile even if this call just changed state."
+      }
+    },
+    {
+      "at": "298A2B",
+      "count": 25,
+      "m": 8,
+      "x": 8,
+      "role": "Set up scatter",
+      "notes": {
+        "298A2D": "Horizontal acceleration $20.",
+        "298A31": "Vertical acceleration 1.",
+        "298A3C": "Shape $D607.",
+        "298A41": "Seed vy at $FE80, then clear vx.",
+        "298A4C": "Branch on horizontal order.",
+        "298A54": "Both directions set wing command $83.",
+        "298A58": "Start script 2.",
+        "298A5E": "Advance cursor to 2."
+      }
+    },
+    {
+      "at": "298A61",
+      "count": 13,
+      "m": 8,
+      "x": 8,
+      "role": "First moving transition",
+      "notes": {
+        "298A61": "Accelerate and check terrain.",
+        "298A66": "Wait for negative script marker.",
+        "298A70": "Hide wing.",
+        "298A74": "Install script 4.",
+        "298A7A": "Advance to 4."
+      }
+    },
+    {
+      "at": "298A7D",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "Second moving transition",
+      "notes": {
+        "298A82": "Negative marker selects the next script."
+      }
+    },
+    {
+      "at": "298A85",
+      "count": 5,
+      "m": 8,
+      "x": 8,
+      "role": "Enter repeated scatter motion",
+      "notes": {
+        "298A85": "Select script 5 and advance cursor to 6."
+      }
+    },
+    {
+      "at": "298A90",
+      "count": 24,
+      "m": 8,
+      "x": 8,
+      "role": "Wall decision",
+      "notes": {
+        "298A97": "Require a side hit.",
+        "298A9D": "Probe offset +48 on Y with zero X offset.",
+        "298AA5": "Material at least $33 returns to flight.",
+        "298AA9": "Skip random test if +$0E is zero.",
+        "298AB1": "A clear low bit selects beam.",
+        "298ABB": "Reject negative self Y minus player Y.",
+        "298AC0": "At least 48 enters the closing transition.",
+        "298AC2": "Restore byte A for either width."
+      }
+    },
+    {
+      "at": "298AC5",
+      "count": 14,
+      "m": 16,
+      "x": 8,
+      "role": "Closing scatter transition",
+      "notes": {
+        "298AC9": "Show wings.",
+        "298ACD": "Request wing command $83.",
+        "298AD1": "Script 2.",
+        "298ADB": "Complete shape $D607.",
+        "298ADF": "Cursor 8."
+      }
+    },
+    {
+      "at": "298AE2",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Choose beam",
+      "notes": {
+        "298AE4": "Share the reset below with state 4."
+      }
+    },
+    {
+      "at": "298AE6",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "Choose flight or accept beam",
+      "notes": {
+        "298AE8": "Commit state zero or four and clear cursor."
+      }
+    },
+    {
+      "at": "298AED",
+      "count": 5,
+      "m": 8,
+      "x": 8,
+      "role": "End scatter",
+      "notes": {
+        "298AEF": "Wait for negative marker before clearing both state bytes."
+      }
+    },
+    {
+      "at": "298AF6",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Beam sequence",
+      "notes": {
+        "298AF8": "Five substate words selected directly by +$03."
+      }
+    },
+    {
+      "at": "298B05",
+      "count": 41,
+      "m": 8,
+      "x": 8,
+      "role": "Prepare beam traverse",
+      "notes": {
+        "298B09": "Clear facing.",
+        "298B10": "Begin at -512 in Q8.",
+        "298B19": "Keep negative vx if player is left.",
+        "298B21": "Otherwise reverse and face right.",
+        "298B31": "Request wing $83.",
+        "298B35": "Script 2.",
+        "298B4B": "Copy 14 control bytes from $06:D625 to $00:08DF.",
+        "298B4E": "Restore DB.",
+        "298B58": "Initialize 48 ticks.",
+        "298B5C": "Set substate 2."
+      }
+    },
+    {
+      "at": "298B5F",
+      "count": 15,
+      "m": 8,
+      "x": 8,
+      "role": "Unfold",
+      "notes": {
+        "298B61": "Wait for script marker.",
+        "298B69": "Wing $80.",
+        "298B6D": "Script 1.",
+        "298B77": "Complete shape $D5FD.",
+        "298B7B": "Start traverse."
+      }
+    },
+    {
+      "at": "298B7E",
+      "count": 15,
+      "m": 8,
+      "x": 8,
+      "role": "Traverse countdown",
+      "notes": {
+        "298B83": "Global 32-tick cadence.",
+        "298B8B": "Decrement 48 before moving.",
+        "298B8D": "Zero bypasses movement, leaving 47 integrations.",
+        "298B8F": "Apply velocity.",
+        "298B93": "Query contact.",
+        "298B9D": "A side hit zeroes vx."
+      }
+    },
+    {
+      "at": "298BA2",
+      "count": 7,
+      "m": 8,
+      "x": 8,
+      "role": "Enter aim",
+      "notes": {
+        "298BA4": "Wing control $81.",
+        "298BA8": "Install script 7.",
+        "298BAE": "Cursor 6."
+      }
+    },
+    {
+      "at": "298BB1",
+      "count": 8,
+      "m": 8,
+      "x": 8,
+      "role": "Aim wait",
+      "notes": {
+        "298BC0": "Negative marker permits firing."
+      }
+    },
+    {
+      "at": "298BC3",
+      "count": 25,
+      "m": 8,
+      "x": 8,
+      "role": "Acquire direction",
+      "notes": {
+        "298BC5": "Script 8.",
+        "298BCB": "Arm 16 ticks.",
+        "298BD0": "Preserve three control bytes starting at $1F53.",
+        "298BE1": "Write $FF to all three.",
+        "298BEA": "Compute current heading.",
+        "298BF3": "Select limits by facing.",
+        "298BF8": "Keep nine bits.",
+        "298BFE": "Cap leftward heading at 224."
+      }
+    },
+    {
+      "at": "298C05",
+      "count": 4,
+      "m": 16,
+      "x": 8,
+      "role": "Left minimum",
+      "notes": {
+        "298C08": "Keep angles at least 128."
+      }
+    },
+    {
+      "at": "298C0F",
+      "count": 6,
+      "m": 16,
+      "x": 8,
+      "role": "Right minimum",
+      "notes": {
+        "298C18": "Keep angles at least 32."
+      }
+    },
+    {
+      "at": "298C1F",
+      "count": 19,
+      "m": 16,
+      "x": 8,
+      "role": "Latch direction and start beam",
+      "notes": {
+        "298C22": "Cap rightward heading at 128.",
+        "298C27": "Save angle once.",
+        "298C2B": "Set controls, project, then transfer buffers.",
+        "298C36": "Activate both channels.",
+        "298C3E": "Set enable bit $80.",
+        "298C41": "Clear cursor after the first control update.",
+        "298C4B": "Advance to 8."
+      }
+    },
+    {
+      "at": "298C4E",
+      "count": 18,
+      "m": 8,
+      "x": 8,
+      "role": "Active beam",
+      "notes": {
+        "298C4E": "Update projection and buffers before decrementing.",
+        "298C64": "Decrement counter.",
+        "298C66": "Zero terminates before testing, leaving 15 possible checks.",
+        "298C6B": "Nonzero $0A62 blocks damage.",
+        "298C6D": "Test current heading against retained direction.",
+        "298C70": "Reject when Z clear.",
+        "298C74": "Supply damage 2.",
+        "298C77": "Invoke player damage."
+      }
+    },
+    {
+      "at": "298C7C",
+      "count": 6,
+      "m": 8,
+      "x": 8,
+      "role": "Beam completion",
+      "notes": {
+        "298C7C": "Release controls.",
+        "298C81": "Show wings and return to flight."
+      }
+    },
+    {
+      "at": "298C88",
+      "count": 21,
+      "m": 8,
+      "x": 8,
+      "role": "Stun setup",
+      "notes": {
+        "298C8A": "Skip entry on later updates.",
+        "298C8E": "Install script 9.",
+        "298C99": "Replace facing from $1F2D.",
+        "298CA1": "Wing $86.",
+        "298CA5": "Stop both axes.",
+        "298CAD": "Keep row 5."
+      }
+    },
+    {
+      "at": "298CB4",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "Stun threshold",
+      "notes": {
+        "298CB8": "Exit strictly below 30 after recovery decrement."
+      }
+    },
+    {
+      "at": "298CBB",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Resume flight",
+      "notes": {
+        "298CBB": "Reset both state bytes."
+      }
+    },
+    {
+      "at": "298CC0",
+      "count": 6,
+      "m": 8,
+      "x": 8,
+      "role": "Defeat wrapper",
+      "notes": {
+        "298CC2": "Dispatch by independent +$3E.",
+        "298CC9": "Post-call value at least six skips body submission.",
+        "298CCB": "Tail to presentation."
+      }
+    },
+    {
+      "at": "298CCF",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Late defeat",
+      "notes": {
+        "298CCF": "No submission on this path."
+      }
+    },
+    {
+      "at": "298CD8",
+      "count": 13,
+      "m": 8,
+      "x": 8,
+      "role": "Enter defeat",
+      "notes": {
+        "298CDD": "Request global defeat handling.",
+        "298CE1": "Release beam state.",
+        "298CEB": "Copy facing.",
+        "298CEF": "Wing $86.",
+        "298CF5": "Synchronize and retain wide X."
+      }
+    },
+    {
+      "at": "298CF8",
+      "count": 16,
+      "m": 8,
+      "x": 16,
+      "role": "Defeat motion setup",
+      "notes": {
+        "298CFA": "Install script 9.",
+        "298D00": "OR saved flags into current flags.",
+        "298D04": "Gravity step $40.",
+        "298D0A": "Stop both axes.",
+        "298D11": "Shape $D61B.",
+        "298D17": "Start fall state."
+      }
+    },
+    {
+      "at": "298D1A",
+      "count": 11,
+      "m": 8,
+      "x": 8,
+      "role": "Fall gate",
+      "notes": {
+        "298D1A": "Run shared service on every update.",
+        "298D20": "Remain still while +$02 is zero.",
+        "298D22": "Accelerate and move.",
+        "298D2D": "Unsigned clamp against $FC00 occurs after movement.",
+        "298D33": "Copy coordinates before contact correction."
+      }
+    },
+    {
+      "at": "298D36",
+      "count": 12,
+      "m": 8,
+      "x": 16,
+      "role": "Landing test",
+      "notes": {
+        "298D36": "Refresh terrain.",
+        "298D40": "Clear vx at a wall.",
+        "298D46": "Require bit 2 for ground.",
+        "298D4A": "Enter wait and clear service latch."
+      }
+    },
+    {
+      "at": "298D4F",
+      "count": 5,
+      "m": 8,
+      "x": 8,
+      "role": "Wait for burst",
+      "notes": {
+        "298D55": "Zero +$33 keeps waiting.",
+        "298D57": "Hide wing.",
+        "298D59": "Copy hidden state."
+      }
+    },
+    {
+      "at": "298D5C",
+      "count": 3,
+      "m": 8,
+      "x": 16,
+      "role": "Suppress body",
+      "notes": {
+        "298D5E": "Cursor six bypasses body submission."
+      }
+    },
+    {
+      "at": "298D61",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "Wait for completion",
+      "notes": {
+        "298D67": "Require bit 7 of +$33."
+      }
+    },
+    {
+      "at": "298D6A",
+      "count": 13,
+      "m": 8,
+      "x": 8,
+      "role": "Release both actors",
+      "notes": {
+        "298D6E": "Clear wing header and state without rechecking the pointer.",
+        "298D76": "Test rematch.",
+        "298D7E": "Normal path writes $FF to $1FBF and 1 to $1F36.",
+        "298D86": "Both paths release adult."
+      }
+    },
+    {
+      "at": "298D8B",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "Rematch outcome",
+      "notes": {
+        "298D8B": "Call rematch service.",
+        "298D91": "Also set bit 0 in $1FD9."
+      }
+    },
+    {
+      "at": "08E2F1",
+      "count": 7,
+      "m": 8,
+      "x": 8,
+      "role": "Shared rematch result",
+      "notes": {
+        "08E2FA": "Set $1FB4 to 1.",
+        "08E2FF": "Set $1F36 to $80."
+      }
+    },
+    {
+      "at": "298D96",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Recovery check",
+      "notes": {
+        "298D98": "A zero counter is idle."
+      }
+    },
+    {
+      "at": "298D9B",
+      "count": 8,
+      "m": 8,
+      "x": 8,
+      "role": "Recovery terminal update",
+      "notes": {
+        "298D9C": "Store decremented value.",
+        "298D9E": "Nonzero selects flashing.",
+        "298DA6": "Restore row $16."
+      }
+    },
+    {
+      "at": "298DA9",
+      "count": 8,
+      "m": 8,
+      "x": 8,
+      "role": "Recovery flags",
+      "notes": {
+        "298DAB": "Restore saved bits.",
+        "298DB2": "Skip masking if global bit 1 is clear.",
+        "298DB6": "Otherwise clear bits $0E."
+      }
+    },
+    {
+      "at": "298DB9",
+      "count": 20,
+      "m": 8,
+      "x": 8,
+      "role": "Parent writes to wing",
+      "notes": {
+        "298DBB": "Use saved small-slot address.",
+        "298DBF": "Copy integer coordinates.",
+        "298DCD": "Visibility receives the low seven bits.",
+        "298DD2": "Zero means no command.",
+        "298DD4": "Queue command then consume body latch.",
+        "298DDB": "Zero displacement reaches the same flags copy on either outcome.",
+        "298DDF": "Copy full flags.",
+        "298DE2": "SEP affects only M, leaving X16."
+      }
+    },
+    {
+      "at": "298DE5",
+      "count": 17,
+      "m": 8,
+      "x": 8,
+      "role": "Scatter allocation",
+      "notes": {
+        "298DE9": "Request a projectile.",
+        "298DED": "Failure skips every slot write.",
+        "298DF4": "Type $23 in the projectile table with parameter zero.",
+        "298DFF": "Clear both substate bytes.",
+        "298E04": "Copy integer coordinates.",
+        "298E0C": "Restore M8/X8."
+      }
+    },
+    {
+      "at": "298E0F",
+      "count": 5,
+      "m": 8,
+      "x": 8,
+      "role": "Scatter left motion",
+      "notes": {
+        "298E13": "Select right branch via bit 6.",
+        "298E15": "Subtract horizontal acceleration."
+      }
+    },
+    {
+      "at": "298E1B",
+      "count": 19,
+      "m": 8,
+      "x": 8,
+      "role": "Scatter motion and contact",
+      "notes": {
+        "298E1B": "Add horizontal acceleration.",
+        "298E1F": "Refresh contact after movement.",
+        "298E27": "Either side hit resets vx.",
+        "298E30": "Reset vy to $FE80.",
+        "298E38": "Flip facing.",
+        "298E3E": "Vertical contact then cancels vy."
+      }
+    },
+    {
+      "at": "298E45",
+      "count": 20,
+      "m": 8,
+      "x": 8,
+      "role": "Beam interval",
+      "notes": {
+        "298E47": "Recompute player heading.",
+        "298E52": "Reject at or above 256.",
+        "298E63": "Reject headings at or below stored angle minus four.",
+        "298E6B": "Reject above angle plus four.",
+        "298E6D": "Return Z set on success."
+      }
+    },
+    {
+      "at": "298E70",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Beam miss",
+      "notes": {
+        "298E72": "Force Z clear even after an equal comparison."
+      }
+    },
+    {
+      "at": "298E75",
+      "count": 17,
+      "m": 8,
+      "x": 8,
+      "role": "Heading request",
+      "notes": {
+        "298E7F": "Player minus adult X.",
+        "298E88": "Player minus adult Y.",
+        "298E8D": "Clear extension bytes.",
+        "298E97": "Call WRAM service with A=2 and Y=$1F."
+      }
+    },
+    {
+      "at": "298E9C",
+      "count": 19,
+      "m": 8,
+      "x": 8,
+      "role": "Projection inputs",
+      "notes": {
+        "298EA9": "Store (128 minus angle) modulo 512 twice.",
+        "298EB2": "Supply $0F00.",
+        "298EB8": "Store camera coordinates.",
+        "298EC6": "Right side chooses +6, left side -20."
+      }
+    },
+    {
+      "at": "298ECD",
+      "count": 20,
+      "m": 16,
+      "x": 8,
+      "role": "Beam origin",
+      "notes": {
+        "298ED3": "Apply side offset to X.",
+        "298EDC": "Origin Y is body Y plus six.",
+        "298EE3": "Clear extension bytes at stride three.",
+        "298EEF": "Request projection with Y=$22.",
+        "298EF3": "Restore byte widths."
+      }
+    },
+    {
+      "at": "298EF6",
+      "count": 13,
+      "m": 8,
+      "x": 8,
+      "role": "Release beam controls",
+      "notes": {
+        "298EF6": "Clear channel enables and control bytes.",
+        "298F15": "Clear bit 7 of $1F3F."
+      }
+    },
+    {
+      "at": "298F19",
+      "count": 19,
+      "m": 8,
+      "x": 8,
+      "role": "Buffer selection",
+      "notes": {
+        "298F23": "Odd parity selects alternate pair.",
+        "298F2E": "Copy 226 bytes per buffer to $7F:E000 and $7F:E100.",
+        "298F46": "Copy 14 control bytes to $00:095C."
+      }
+    },
+    {
+      "at": "298F4B",
+      "count": 15,
+      "m": 16,
+      "x": 16,
+      "role": "Alternate pair and return",
+      "notes": {
+        "298F54": "Alternate destinations $7F:E200 and $7F:E300.",
+        "298F6C": "Copy alternate control descriptor.",
+        "298F71": "Restore DB.",
+        "298F72": "Restore original processor status."
+      }
+    },
+    {
+      "at": "298F73",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Restored byte context",
+      "notes": {
+        "298F73": "Return to beam code."
+      }
+    },
+    {
+      "at": "298F74",
+      "count": 32,
+      "m": 8,
+      "x": 8,
+      "role": "Beam control cycling",
+      "notes": {
+        "298F95": "Load a byte cursor.",
+        "298F9A": "Write three control bytes from the current triplet.",
+        "298FAE": "Advance three and wrap at $15.",
+        "298FB2": "Retain the next cursor."
+      }
+    },
+    {
+      "at": "80D018",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "Small-slot dispatch",
+      "notes": {
+        "80D01C": "Indexed call uses the small-slot table."
+      }
+    },
+    {
+      "at": "80F72B",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Wing bridge",
+      "notes": {
+        "80F72B": "Common small effect handler."
+      }
+    },
+    {
+      "at": "03EAC3",
+      "count": 28,
+      "m": 8,
+      "x": 8,
+      "role": "Wing first tick",
+      "notes": {
+        "03EAC5": "Existing slots skip initialization.",
+        "03EACB": "Consume preset $21.",
+        "03EACE": "Four-byte descriptor offset $84.",
+        "03EAD0": "Read descriptor index.",
+        "03EAE4": "Keep nonzero flag bits when already set.",
+        "03EAFF": "Install initial script without advancing."
+      }
+    },
+    {
+      "at": "03EB03",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Child substate",
+      "notes": {
+        "03EB05": "Byte cursor +$02 selects a program-bank word."
+      }
+    },
+    {
+      "at": "03EC92",
+      "count": 6,
+      "m": 8,
+      "x": 8,
+      "role": "Wing owner check",
+      "notes": {
+        "03EC96": "Load parent address as X16.",
+        "03EC9B": "Test only active byte.",
+        "03EC9D": "Release if zero."
+      }
+    },
+    {
+      "at": "03ECA1",
+      "count": 7,
+      "m": 8,
+      "x": 8,
+      "role": "Consume wing command",
+      "notes": {
+        "03ECA5": "No command selects ordinary advance.",
+        "03ECA7": "Mask off high bit.",
+        "03ECA9": "Install script.",
+        "03ECAF": "Skip advancement this update."
+      }
+    },
+    {
+      "at": "03ECB1",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "Wing visibility",
+      "notes": {
+        "03ECB1": "Advance without command.",
+        "03ECB7": "Submit only when visibility byte is nonzero."
+      }
+    },
+    {
+      "at": "03ECBA",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Show wing",
+      "notes": {
+        "03ECBA": "Tail to common presentation."
+      }
+    },
+    {
+      "at": "80D1BA",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "Projectile dispatch",
+      "notes": {
+        "80D1BE": "The $23 selector indexes $FA37."
+      }
+    },
+    {
+      "at": "80FB47",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Scatter bridge",
+      "notes": {
+        "80FB47": "Enter scatter handler."
+      }
+    },
+    {
+      "at": "29C8B0",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Scatter projectile entry",
+      "notes": {
+        "29C8B2": "Choose initialization or live motion."
+      }
+    },
+    {
+      "at": "29C8B9",
+      "count": 31,
+      "m": 8,
+      "x": 8,
+      "role": "Scatter initialization",
+      "notes": {
+        "29C8C5": "Save starting flags.",
+        "29C8CD": "Row 3.",
+        "29C8D1": "Contact value 2.",
+        "29C8D7": "Set +$27 and +$30 to $FF.",
+        "29C8E5": "Start with vy $FE00.",
+        "29C8F3": "Zero secondary counter.",
+        "29C8F9": "Set phase and state to two."
+      }
+    },
+    {
+      "at": "29C8FE",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Scatter retirement",
+      "notes": {
+        "29C902": "Carry clear continues.",
+        "29C904": "Otherwise release via $00:DB67."
+      }
+    },
+    {
+      "at": "29C908",
+      "count": 32,
+      "m": 8,
+      "x": 8,
+      "role": "Scatter motion",
+      "notes": {
+        "29C90B": "Increment counter.",
+        "29C90F": "Only multiples of 16 request a secondary small slot.",
+        "29C917": "Allocation failure skips the spawn.",
+        "29C91E": "Type $10 in the small pool.",
+        "29C923": "This $23 is a preset, independent of projectile ID.",
+        "29C932": "Child state $10, distinct from the wing.",
+        "29C947": "Child vy $FF00.",
+        "29C94F": "Move the original projectile.",
+        "29C953": "Contact then submission."
+      }
+    },
+    {
+      "at": "2ABFCB",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "Shared defeat dispatch",
+      "notes": {
+        "2ABFCD": "Write $7F globally.",
+        "2ABFD2": "Index by +$02."
+      }
+    },
+    {
+      "at": "2ABFDB",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Shared startup dispatch",
+      "notes": {
+        "2ABFDD": "Index by +$03.",
+        "2ABFE0": "Continue to shared presentation."
+      }
+    },
+    {
+      "at": "2ABFE7",
+      "count": 9,
+      "m": 8,
+      "x": 8,
+      "role": "Shared preparation",
+      "notes": {
+        "2ABFE7": "Run common setup.",
+        "2ABFF5": "Arm 60 on the initial call.",
+        "2ABFF9": "Select countdown for later calls."
+      }
+    },
+    {
+      "at": "2ABFFC",
+      "count": 7,
+      "m": 8,
+      "x": 8,
+      "role": "Shared motion gate",
+      "notes": {
+        "2ABFFC": "Decrement on later calls only.",
+        "2ABFFE": "Return while nonzero.",
+        "2AC006": "Set +$02 to 2 on expiry, enabling motion on that call."
+      }
+    },
+    {
+      "at": "2AC00B",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Shared second phase",
+      "notes": {
+        "2AC00D": "Index by +$03 again."
+      }
+    },
+    {
+      "at": "2AC016",
+      "count": 10,
+      "m": 8,
+      "x": 8,
+      "role": "Request event",
+      "notes": {
+        "2AC01D": "Schedule service.",
+        "2AC023": "Select event wait.",
+        "2AC027": "Write 1 to +$35."
+      }
+    },
+    {
+      "at": "2AC02C",
+      "count": 13,
+      "m": 8,
+      "x": 8,
+      "role": "Burst signal",
+      "notes": {
+        "2AC031": "Require $0058 equal to five.",
+        "2AC03F": "Write 1 to +$33.",
+        "2AC043": "Select negative wait."
+      }
+    },
+    {
+      "at": "2AC04B",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "Other service values",
+      "notes": {
+        "2AC04D": "Values below three also call $C0DC."
+      }
+    },
+    {
+      "at": "2AC055",
+      "count": 8,
+      "m": 8,
+      "x": 8,
+      "role": "Final hold",
+      "notes": {
+        "2AC058": "Wait for negative $0058.",
+        "2AC05C": "Arm 60.",
+        "2AC060": "Switch to final countdown."
+      }
+    },
+    {
+      "at": "2AC065",
+      "count": 13,
+      "m": 8,
+      "x": 8,
+      "role": "Completion signal",
+      "notes": {
+        "2AC067": "Wait until timer expires.",
+        "2AC06E": "Player low-seven HP zero skips horizontal lock update.",
+        "2AC07F": "Signal completion with $FF."
+      }
+    },
+    {
+      "at": "80FDD1",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Bank $80 trampoline",
+      "notes": {
+        "80FDD1": "Long call into bank $29.",
+        "80FDD5": "Return to the pool caller."
+      }
+    }
+  ],
+  "fields": [
+    {
+      "base": "Adult direct page",
+      "offset": "+$00",
+      "size": 1,
+      "meaning": "Active byte in a $40-byte record. Allocation tests the first word.",
+      "refs": [
+        "03B2A4",
+        "03EC98",
+        "00DB5E"
+      ]
+    },
+    {
+      "base": "Adult direct page",
+      "offset": "+$01",
+      "size": 1,
+      "meaning": "Byte offset into phase table, 0 setup, 2 active, 4 defeat.",
+      "refs": [
+        "298820",
+        "2988F1",
+        "29894D"
+      ]
+    },
+    {
+      "base": "Adult direct page",
+      "offset": "+$02",
+      "size": 1,
+      "meaning": "Setup or AI selector. During defeat the shared service owns it.",
+      "refs": [
+        "29882B",
+        "298903",
+        "298935",
+        "298D1E",
+        "2AC006"
+      ]
+    },
+    {
+      "base": "Adult direct page",
+      "offset": "+$03",
+      "size": 1,
+      "meaning": "Inner selector, including scatter or beam byte offsets and defeat service cursor.",
+      "refs": [
+        "298960",
+        "298A5E",
+        "298C4B",
+        "2ABFDB"
+      ]
+    },
+    {
+      "base": "Adult direct page",
+      "offset": "+$05",
+      "size": 2,
+      "meaning": "Integer X copied to wing and projectile. Fraction at +$04 excluded.",
+      "refs": [
+        "03B2C2",
+        "298DBD",
+        "298E02"
+      ]
+    },
+    {
+      "base": "Adult direct page",
+      "offset": "+$08",
+      "size": 2,
+      "meaning": "Integer Y copied to children. Fraction at +$07 excluded.",
+      "refs": [
+        "03B2C7",
+        "298DC2",
+        "298E07"
+      ]
+    },
+    {
+      "base": "Adult direct page",
+      "offset": "+$0A",
+      "size": 1,
+      "meaning": "Adult type selector $4B, unlike cocoon $3B.",
+      "refs": [
+        "03B2A9",
+        "80D221"
+      ]
+    },
+    {
+      "base": "Adult direct page",
+      "offset": "+$0B",
+      "size": 1,
+      "meaning": "Adult parameter explicitly zeroed by the cocoon.",
+      "refs": [
+        "03B2AC"
+      ]
+    },
+    {
+      "base": "Adult direct page",
+      "offset": "+$0E",
+      "size": 1,
+      "meaning": "Nonzero permits the scatter wall random decision.",
+      "refs": [
+        "298AA7"
+      ]
+    },
+    {
+      "base": "Adult direct page",
+      "offset": "+$0F",
+      "size": 1,
+      "meaning": "Negative script marker permits a transition.",
+      "refs": [
+        "298A64"
+      ]
+    },
+    {
+      "base": "Adult direct page",
+      "offset": "+$11",
+      "size": 1,
+      "meaning": "Facing bit $40 and low flag bits shared with wing.",
+      "refs": [
+        "2989B3",
+        "298C99",
+        "298DB6",
+        "298DDD"
+      ]
+    },
+    {
+      "base": "Adult direct page",
+      "offset": "+$1A",
+      "size": 2,
+      "meaning": "Horizontal velocity in signed Q8.",
+      "refs": [
+        "2989AD",
+        "298B10",
+        "298E2B"
+      ]
+    },
+    {
+      "base": "Adult direct page",
+      "offset": "+$1C",
+      "size": 2,
+      "meaning": "Vertical velocity in signed Q8, positive upward.",
+      "refs": [
+        "298A41",
+        "298D2F",
+        "298E30"
+      ]
+    },
+    {
+      "base": "Adult direct page",
+      "offset": "+$1E",
+      "size": 1,
+      "meaning": "Unsigned magnitude of vertical acceleration.",
+      "refs": [
+        "29897E",
+        "298A31",
+        "298D04"
+      ]
+    },
+    {
+      "base": "Adult direct page",
+      "offset": "+$1F",
+      "size": 1,
+      "meaning": "Horizontal acceleration magnitude.",
+      "refs": [
+        "298A2D",
+        "298D06"
+      ]
+    },
+    {
+      "base": "Adult direct page",
+      "offset": "+$20",
+      "size": 2,
+      "meaning": "Shape selector word, including $D5FD, $D607, $D611 and $D61B.",
+      "refs": [
+        "298838",
+        "298A3C",
+        "298A6E",
+        "298D11"
+      ]
+    },
+    {
+      "base": "Adult direct page",
+      "offset": "+$26",
+      "size": 1,
+      "meaning": "Body contact value 8.",
+      "refs": [
+        "29886E"
+      ]
+    },
+    {
+      "base": "Adult direct page",
+      "offset": "+$27",
+      "size": 1,
+      "meaning": "Retained HP copied during handoff.",
+      "refs": [
+        "03B2B1"
+      ]
+    },
+    {
+      "base": "Adult direct page",
+      "offset": "+$28",
+      "size": 1,
+      "meaning": "Damage row $16 normally, $05 during recovery.",
+      "refs": [
+        "298860",
+        "298922",
+        "298DA6"
+      ]
+    },
+    {
+      "base": "Adult direct page",
+      "offset": "+$2B",
+      "size": 1,
+      "meaning": "Contact bits 0 and 1 mark sides, 2 ground and 3 ceiling.",
+      "refs": [
+        "298A93",
+        "298D3A",
+        "298E3A"
+      ]
+    },
+    {
+      "base": "Adult direct page",
+      "offset": "+$30",
+      "size": 1,
+      "meaning": "Interaction gate set when player HP reaches zero.",
+      "refs": [
+        "08E2EE"
+      ]
+    },
+    {
+      "base": "Adult direct page",
+      "offset": "+$33",
+      "size": 1,
+      "meaning": "Beam timer, later the shared defeat latch.",
+      "refs": [
+        "298B58",
+        "298BCB",
+        "298C64",
+        "298D4C",
+        "2AC07F"
+      ]
+    },
+    {
+      "base": "Adult direct page",
+      "offset": "+$34",
+      "size": 1,
+      "meaning": "Recovery countdown then common defeat timer.",
+      "refs": [
+        "29891E",
+        "298D9C",
+        "2ABFF5",
+        "2AC065"
+      ]
+    },
+    {
+      "base": "Adult direct page",
+      "offset": "+$35",
+      "size": 1,
+      "meaning": "Control triplet cursor, later reused by shared defeat.",
+      "refs": [
+        "298C41",
+        "298F95",
+        "298FB2",
+        "2AC027"
+      ]
+    },
+    {
+      "base": "Adult direct page",
+      "offset": "+$36",
+      "size": 1,
+      "meaning": "Saved flags ORed during recovery.",
+      "refs": [
+        "298864",
+        "298DA0"
+      ]
+    },
+    {
+      "base": "Adult direct page",
+      "offset": "+$38",
+      "size": 2,
+      "meaning": "Absolute low WRAM address of wing record. No generation check.",
+      "refs": [
+        "29887C",
+        "298DBB",
+        "298D6C"
+      ]
+    },
+    {
+      "base": "Adult direct page",
+      "offset": "+$3A",
+      "size": 1,
+      "meaning": "Low seven bits transmitted to wing visibility byte.",
+      "refs": [
+        "2988EB",
+        "298A70",
+        "298DC9"
+      ]
+    },
+    {
+      "base": "Adult direct page",
+      "offset": "+$3B",
+      "size": 1,
+      "meaning": "One-shot wing script command, zero if absent.",
+      "refs": [
+        "29896A",
+        "298DD0",
+        "298DD7"
+      ]
+    },
+    {
+      "base": "Adult direct page",
+      "offset": "+$3C",
+      "size": 2,
+      "meaning": "Retained clamped beam angle. Only its low byte is compared after rejecting high headings.",
+      "refs": [
+        "298C27",
+        "298E59",
+        "298EA4"
+      ]
+    },
+    {
+      "base": "Adult direct page",
+      "offset": "+$3E",
+      "size": 1,
+      "meaning": "Defeat stage offset distinct from shared service state.",
+      "refs": [
+        "298953",
+        "298CC0",
+        "298D17",
+        "298D4A",
+        "298D5E"
+      ]
+    },
+    {
+      "base": "Wing direct page",
+      "offset": "+$0C",
+      "size": 2,
+      "meaning": "Parent DP saved from TDC and tested via X16.",
+      "refs": [
+        "2988A0",
+        "03EC96"
+      ]
+    },
+    {
+      "base": "Wing direct page",
+      "offset": "+$0B",
+      "size": 1,
+      "meaning": "Preset $21 initially, later masked script commands.",
+      "refs": [
+        "298888",
+        "03EAC9",
+        "03ECA3",
+        "03ECAD"
+      ]
+    },
+    {
+      "base": "Wing direct page",
+      "offset": "+$03",
+      "size": 1,
+      "meaning": "Visibility gate independent of script advancement.",
+      "refs": [
+        "298893",
+        "298DCD",
+        "03ECB5"
+      ]
+    },
+    {
+      "base": "Projectile direct page",
+      "offset": "+$3A",
+      "size": 1,
+      "meaning": "Counter for periodic secondary children.",
+      "refs": [
+        "29C8F3",
+        "29C90B"
+      ]
+    },
+    {
+      "base": "Global WRAM",
+      "offset": "$1F1F",
+      "size": 2,
+      "meaning": "Live adult slot address, distinct from wing address.",
+      "refs": [
+        "2988E4"
+      ]
+    },
+    {
+      "base": "Global WRAM",
+      "offset": "$0058",
+      "size": 1,
+      "meaning": "Shared defeat service state checked for value 5 and later bit 7.",
+      "refs": [
+        "2AC02C",
+        "2AC055"
+      ]
+    }
+  ],
+  "pointers": [
+    {
+      "at": "80FC04",
+      "width": 2,
+      "bank": "80",
+      "target": "80FD81",
+      "use": "80D225",
+      "meaning": "Cocoon word at $FB8E + twice $3B."
+    },
+    {
+      "at": "80F673",
+      "width": 2,
+      "bank": "80",
+      "target": "80F72B",
+      "use": "80D01C",
+      "meaning": "Small slot ID $10."
+    },
+    {
+      "at": "03EB26",
+      "width": 2,
+      "bank": "03",
+      "target": "03EC92",
+      "use": "03EB05",
+      "meaning": "Child offset $1E selects parent-linked wing logic."
+    },
+    {
+      "at": "80FA7D",
+      "width": 2,
+      "bank": "80",
+      "target": "80FB47",
+      "use": "80D1BE",
+      "meaning": "Projectile ID $23."
+    },
+    {
+      "at": "298825",
+      "width": 2,
+      "bank": "29",
+      "target": "29882B",
+      "use": "298822",
+      "meaning": "Phase byte index $00 in program bank."
+    },
+    {
+      "at": "298827",
+      "width": 2,
+      "bank": "29",
+      "target": "2988F8",
+      "use": "298822",
+      "meaning": "Phase byte index $02 in program bank."
+    },
+    {
+      "at": "298829",
+      "width": 2,
+      "bank": "29",
+      "target": "298CC0",
+      "use": "298822",
+      "meaning": "Phase byte index $04 in program bank."
+    },
+    {
+      "at": "298830",
+      "width": 2,
+      "bank": "29",
+      "target": "298834",
+      "use": "29882D",
+      "meaning": "Setup byte index $00 in program bank."
+    },
+    {
+      "at": "298832",
+      "width": 2,
+      "bank": "29",
+      "target": "298854",
+      "use": "29882D",
+      "meaning": "Setup byte index $02 in program bank."
+    },
+    {
+      "at": "298956",
+      "width": 2,
+      "bank": "29",
+      "target": "29895E",
+      "use": "298905",
+      "meaning": "Action byte index $00 in program bank."
+    },
+    {
+      "at": "298958",
+      "width": 2,
+      "bank": "29",
+      "target": "298A11",
+      "use": "298905",
+      "meaning": "Action byte index $02 in program bank."
+    },
+    {
+      "at": "29895A",
+      "width": 2,
+      "bank": "29",
+      "target": "298AF6",
+      "use": "298905",
+      "meaning": "Action byte index $04 in program bank."
+    },
+    {
+      "at": "29895C",
+      "width": 2,
+      "bank": "29",
+      "target": "298C88",
+      "use": "298905",
+      "meaning": "Action byte index $06 in program bank."
+    },
+    {
+      "at": "298A21",
+      "width": 2,
+      "bank": "29",
+      "target": "298A2B",
+      "use": "298A13",
+      "meaning": "Scatter byte index $00 in program bank."
+    },
+    {
+      "at": "298A23",
+      "width": 2,
+      "bank": "29",
+      "target": "298A61",
+      "use": "298A13",
+      "meaning": "Scatter byte index $02 in program bank."
+    },
+    {
+      "at": "298A25",
+      "width": 2,
+      "bank": "29",
+      "target": "298A7D",
+      "use": "298A13",
+      "meaning": "Scatter byte index $04 in program bank."
+    },
+    {
+      "at": "298A27",
+      "width": 2,
+      "bank": "29",
+      "target": "298A90",
+      "use": "298A13",
+      "meaning": "Scatter byte index $06 in program bank."
+    },
+    {
+      "at": "298A29",
+      "width": 2,
+      "bank": "29",
+      "target": "298AED",
+      "use": "298A13",
+      "meaning": "Scatter byte index $08 in program bank."
+    },
+    {
+      "at": "298AFB",
+      "width": 2,
+      "bank": "29",
+      "target": "298B05",
+      "use": "298AF8",
+      "meaning": "Beam byte index $00 in program bank."
+    },
+    {
+      "at": "298AFD",
+      "width": 2,
+      "bank": "29",
+      "target": "298B5F",
+      "use": "298AF8",
+      "meaning": "Beam byte index $02 in program bank."
+    },
+    {
+      "at": "298AFF",
+      "width": 2,
+      "bank": "29",
+      "target": "298B7E",
+      "use": "298AF8",
+      "meaning": "Beam byte index $04 in program bank."
+    },
+    {
+      "at": "298B01",
+      "width": 2,
+      "bank": "29",
+      "target": "298BB1",
+      "use": "298AF8",
+      "meaning": "Beam byte index $06 in program bank."
+    },
+    {
+      "at": "298B03",
+      "width": 2,
+      "bank": "29",
+      "target": "298C4E",
+      "use": "298AF8",
+      "meaning": "Beam byte index $08 in program bank."
+    },
+    {
+      "at": "298CD0",
+      "width": 2,
+      "bank": "29",
+      "target": "298CD8",
+      "use": "298CC2",
+      "meaning": "Defeat byte index $00 in program bank."
+    },
+    {
+      "at": "298CD2",
+      "width": 2,
+      "bank": "29",
+      "target": "298D1A",
+      "use": "298CC2",
+      "meaning": "Defeat byte index $02 in program bank."
+    },
+    {
+      "at": "298CD4",
+      "width": 2,
+      "bank": "29",
+      "target": "298D4F",
+      "use": "298CC2",
+      "meaning": "Defeat byte index $04 in program bank."
+    },
+    {
+      "at": "298CD6",
+      "width": 2,
+      "bank": "29",
+      "target": "298D61",
+      "use": "298CC2",
+      "meaning": "Defeat byte index $06 in program bank."
+    },
+    {
+      "at": "29C8B5",
+      "width": 2,
+      "bank": "29",
+      "target": "29C8B9",
+      "use": "29C8B2",
+      "meaning": "Projectile byte index $00 in program bank."
+    },
+    {
+      "at": "29C8B7",
+      "width": 2,
+      "bank": "29",
+      "target": "29C8FE",
+      "use": "29C8B2",
+      "meaning": "Projectile byte index $02 in program bank."
+    },
+    {
+      "at": "2ABFD5",
+      "width": 2,
+      "bank": "2A",
+      "target": "2ABFDB",
+      "use": "2ABFD2",
+      "meaning": "Service byte index $00 in program bank."
+    },
+    {
+      "at": "2ABFD7",
+      "width": 2,
+      "bank": "2A",
+      "target": "2AC00B",
+      "use": "2ABFD2",
+      "meaning": "Service byte index $02 in program bank."
+    },
+    {
+      "at": "2ABFD9",
+      "width": 2,
+      "bank": "2A",
+      "target": "2AC065",
+      "use": "2ABFD2",
+      "meaning": "Service byte index $04 in program bank."
+    },
+    {
+      "at": "2ABFE3",
+      "width": 2,
+      "bank": "2A",
+      "target": "2ABFE7",
+      "use": "2ABFDD",
+      "meaning": "Service startup byte index $00 in program bank."
+    },
+    {
+      "at": "2ABFE5",
+      "width": 2,
+      "bank": "2A",
+      "target": "2ABFFC",
+      "use": "2ABFDD",
+      "meaning": "Service startup byte index $02 in program bank."
+    },
+    {
+      "at": "2AC010",
+      "width": 2,
+      "bank": "2A",
+      "target": "2AC016",
+      "use": "2AC00D",
+      "meaning": "Service event byte index $00 in program bank."
+    },
+    {
+      "at": "2AC012",
+      "width": 2,
+      "bank": "2A",
+      "target": "2AC02C",
+      "use": "2AC00D",
+      "meaning": "Service event byte index $02 in program bank."
+    },
+    {
+      "at": "2AC014",
+      "width": 2,
+      "bank": "2A",
+      "target": "2AC055",
+      "use": "2AC00D",
+      "meaning": "Service event byte index $04 in program bank."
+    },
+    {
+      "at": "80FC24",
+      "width": 2,
+      "bank": "80",
+      "target": "80FDD1",
+      "use": "80D225",
+      "meaning": "Indexed $FB8E dispatch word for local ID $4B."
+    },
+    {
+      "at": "80FDD2",
+      "width": 3,
+      "bank": "29",
+      "target": "298820",
+      "use": "80FDD1",
+      "meaning": "Complete 24-bit JSL operand of the bank $80 bridge."
+    },
+    {
+      "at": "80FD82",
+      "width": 3,
+      "bank": "03",
+      "target": "03AA8D",
+      "use": "80FD81",
+      "meaning": "Placed cocoon bridge / JSL operand."
+    },
+    {
+      "at": "03B2A1",
+      "width": 3,
+      "bank": "00",
+      "target": "00DAE5",
+      "use": "03B2A0",
+      "meaning": "Cocoon to adult transfer / JSL operand."
+    },
+    {
+      "at": "03B2CD",
+      "width": 3,
+      "bank": "00",
+      "target": "00DB5C",
+      "use": "03B2CC",
+      "meaning": "Cocoon to adult transfer / JSL operand."
+    },
+    {
+      "at": "298841",
+      "width": 3,
+      "bank": "08",
+      "target": "08E2DF",
+      "use": "298840",
+      "meaning": "Begin loading / JSL operand."
+    },
+    {
+      "at": "29884C",
+      "width": 3,
+      "bank": "00",
+      "target": "00AD18",
+      "use": "29884B",
+      "meaning": "Begin loading / JSL operand."
+    },
+    {
+      "at": "29885B",
+      "width": 3,
+      "bank": "00",
+      "target": "00DA22",
+      "use": "29885A",
+      "meaning": "Adult initialization / JSL operand."
+    },
+    {
+      "at": "298873",
+      "width": 3,
+      "bank": "08",
+      "target": "08C690",
+      "use": "298872",
+      "meaning": "Adult initialization / JSL operand."
+    },
+    {
+      "at": "298879",
+      "width": 3,
+      "bank": "00",
+      "target": "00DA97",
+      "use": "298878",
+      "meaning": "Adult initialization / JSL operand."
+    },
+    {
+      "at": "2988B0",
+      "width": 3,
+      "bank": "08",
+      "target": "08E2DF",
+      "use": "2988AF",
+      "meaning": "Wing setup and normal camera / JSL operand."
+    },
+    {
+      "at": "2988F9",
+      "width": 3,
+      "bank": "08",
+      "target": "08E2E5",
+      "use": "2988F8",
+      "meaning": "Combat order / JSL operand."
+    },
+    {
+      "at": "29890C",
+      "width": 3,
+      "bank": "08",
+      "target": "08D79A",
+      "use": "29890B",
+      "meaning": "Incoming hit scan / JSL operand."
+    },
+    {
+      "at": "298916",
+      "width": 3,
+      "bank": "00",
+      "target": "00851E",
+      "use": "298915",
+      "meaning": "Damage and common update / JSL operand."
+    },
+    {
+      "at": "29893A",
+      "width": 3,
+      "bank": "08",
+      "target": "08D752",
+      "use": "298939",
+      "meaning": "Damage and common update / JSL operand."
+    },
+    {
+      "at": "29893E",
+      "width": 3,
+      "bank": "08",
+      "target": "08C673",
+      "use": "29893D",
+      "meaning": "Damage and common update / JSL operand."
+    },
+    {
+      "at": "298942",
+      "width": 3,
+      "bank": "00",
+      "target": "00D859",
+      "use": "298941",
+      "meaning": "Damage and common update / JML operand."
+    },
+    {
+      "at": "298948",
+      "width": 3,
+      "bank": "00",
+      "target": "00851E",
+      "use": "298947",
+      "meaning": "Lethal result / JSL operand."
+    },
+    {
+      "at": "298965",
+      "width": 3,
+      "bank": "08",
+      "target": "08C690",
+      "use": "298964",
+      "meaning": "Flight entry / JSL operand."
+    },
+    {
+      "at": "298995",
+      "width": 3,
+      "bank": "00",
+      "target": "00851E",
+      "use": "298994",
+      "meaning": "Flight steering and target / JSL operand."
+    },
+    {
+      "at": "2989D8",
+      "width": 3,
+      "bank": "00",
+      "target": "00D919",
+      "use": "2989D7",
+      "meaning": "Flight steering and target / JSL operand."
+    },
+    {
+      "at": "2989DE",
+      "width": 3,
+      "bank": "00",
+      "target": "00D957",
+      "use": "2989DD",
+      "meaning": "Flight terrain response / JSL operand."
+    },
+    {
+      "at": "2989E2",
+      "width": 3,
+      "bank": "08",
+      "target": "08CD5E",
+      "use": "2989E1",
+      "meaning": "Flight terrain response / JSL operand."
+    },
+    {
+      "at": "298A59",
+      "width": 3,
+      "bank": "08",
+      "target": "08C690",
+      "use": "298A58",
+      "meaning": "Set up scatter / JSL operand."
+    },
+    {
+      "at": "298A75",
+      "width": 3,
+      "bank": "08",
+      "target": "08C690",
+      "use": "298A74",
+      "meaning": "First moving transition / JSL operand."
+    },
+    {
+      "at": "298A88",
+      "width": 3,
+      "bank": "08",
+      "target": "08C690",
+      "use": "298A87",
+      "meaning": "Enter repeated scatter motion / JSL operand."
+    },
+    {
+      "at": "298AA0",
+      "width": 3,
+      "bank": "08",
+      "target": "08CB5C",
+      "use": "298A9F",
+      "meaning": "Wall decision / JSL operand."
+    },
+    {
+      "at": "298AAC",
+      "width": 3,
+      "bank": "08",
+      "target": "08CB42",
+      "use": "298AAB",
+      "meaning": "Wall decision / JSL operand."
+    },
+    {
+      "at": "298AD2",
+      "width": 3,
+      "bank": "08",
+      "target": "08C690",
+      "use": "298AD1",
+      "meaning": "Closing scatter transition / JSL operand."
+    },
+    {
+      "at": "298B36",
+      "width": 3,
+      "bank": "08",
+      "target": "08C690",
+      "use": "298B35",
+      "meaning": "Prepare beam traverse / JSL operand."
+    },
+    {
+      "at": "298B6E",
+      "width": 3,
+      "bank": "08",
+      "target": "08C690",
+      "use": "298B6D",
+      "meaning": "Unfold / JSL operand."
+    },
+    {
+      "at": "298B88",
+      "width": 3,
+      "bank": "00",
+      "target": "00851E",
+      "use": "298B87",
+      "meaning": "Traverse countdown / JSL operand."
+    },
+    {
+      "at": "298B90",
+      "width": 3,
+      "bank": "00",
+      "target": "00D9AF",
+      "use": "298B8F",
+      "meaning": "Traverse countdown / JSL operand."
+    },
+    {
+      "at": "298B94",
+      "width": 3,
+      "bank": "08",
+      "target": "08CD5E",
+      "use": "298B93",
+      "meaning": "Traverse countdown / JSL operand."
+    },
+    {
+      "at": "298BA9",
+      "width": 3,
+      "bank": "08",
+      "target": "08C690",
+      "use": "298BA8",
+      "meaning": "Enter aim / JSL operand."
+    },
+    {
+      "at": "298BBB",
+      "width": 3,
+      "bank": "00",
+      "target": "00851E",
+      "use": "298BBA",
+      "meaning": "Aim wait / JSL operand."
+    },
+    {
+      "at": "298BC6",
+      "width": 3,
+      "bank": "08",
+      "target": "08C690",
+      "use": "298BC5",
+      "meaning": "Acquire direction / JSL operand."
+    },
+    {
+      "at": "298C46",
+      "width": 3,
+      "bank": "00",
+      "target": "00851E",
+      "use": "298C45",
+      "meaning": "Latch direction and start beam / JSL operand."
+    },
+    {
+      "at": "298C78",
+      "width": 3,
+      "bank": "08",
+      "target": "08DBE4",
+      "use": "298C77",
+      "meaning": "Active beam / JSL operand."
+    },
+    {
+      "at": "298C8F",
+      "width": 3,
+      "bank": "08",
+      "target": "08C690",
+      "use": "298C8E",
+      "meaning": "Stun setup / JSL operand."
+    },
+    {
+      "at": "298CCC",
+      "width": 3,
+      "bank": "00",
+      "target": "00D859",
+      "use": "298CCB",
+      "meaning": "Defeat wrapper / JML operand."
+    },
+    {
+      "at": "298CDE",
+      "width": 3,
+      "bank": "08",
+      "target": "08DCDD",
+      "use": "298CDD",
+      "meaning": "Enter defeat / JSL operand."
+    },
+    {
+      "at": "298CFB",
+      "width": 3,
+      "bank": "08",
+      "target": "08C690",
+      "use": "298CFA",
+      "meaning": "Defeat motion setup / JSL operand."
+    },
+    {
+      "at": "298D1B",
+      "width": 3,
+      "bank": "2A",
+      "target": "2ABFCB",
+      "use": "298D1A",
+      "meaning": "Fall gate / JSL operand."
+    },
+    {
+      "at": "298D23",
+      "width": 3,
+      "bank": "00",
+      "target": "00D919",
+      "use": "298D22",
+      "meaning": "Fall gate / JSL operand."
+    },
+    {
+      "at": "298D37",
+      "width": 3,
+      "bank": "08",
+      "target": "08CD5E",
+      "use": "298D36",
+      "meaning": "Landing test / JSL operand."
+    },
+    {
+      "at": "298D50",
+      "width": 3,
+      "bank": "2A",
+      "target": "2ABFCB",
+      "use": "298D4F",
+      "meaning": "Wait for burst / JSL operand."
+    },
+    {
+      "at": "298D62",
+      "width": 3,
+      "bank": "2A",
+      "target": "2ABFCB",
+      "use": "298D61",
+      "meaning": "Wait for completion / JSL operand."
+    },
+    {
+      "at": "298D77",
+      "width": 3,
+      "bank": "08",
+      "target": "08E2DF",
+      "use": "298D76",
+      "meaning": "Release both actors / JSL operand."
+    },
+    {
+      "at": "298D87",
+      "width": 3,
+      "bank": "00",
+      "target": "00DB5C",
+      "use": "298D86",
+      "meaning": "Release both actors / JSL operand."
+    },
+    {
+      "at": "298D8C",
+      "width": 3,
+      "bank": "08",
+      "target": "08E2F1",
+      "use": "298D8B",
+      "meaning": "Rematch outcome / JSL operand."
+    },
+    {
+      "at": "08E2F5",
+      "width": 3,
+      "bank": "00",
+      "target": "008457",
+      "use": "08E2F4",
+      "meaning": "Shared rematch result / JSL operand."
+    },
+    {
+      "at": "298DEA",
+      "width": 3,
+      "bank": "00",
+      "target": "00DB1C",
+      "use": "298DE9",
+      "meaning": "Scatter allocation / JSL operand."
+    },
+    {
+      "at": "298E16",
+      "width": 3,
+      "bank": "00",
+      "target": "00D957",
+      "use": "298E15",
+      "meaning": "Scatter left motion / JSL operand."
+    },
+    {
+      "at": "298E1C",
+      "width": 3,
+      "bank": "00",
+      "target": "00D974",
+      "use": "298E1B",
+      "meaning": "Scatter motion and contact / JSL operand."
+    },
+    {
+      "at": "298E20",
+      "width": 3,
+      "bank": "08",
+      "target": "08CD5E",
+      "use": "298E1F",
+      "meaning": "Scatter motion and contact / JSL operand."
+    },
+    {
+      "at": "298E98",
+      "width": 3,
+      "bank": "7E",
+      "target": "7E2683",
+      "use": "298E97",
+      "meaning": "Heading request / JSL operand."
+    },
+    {
+      "at": "298EF0",
+      "width": 3,
+      "bank": "7E",
+      "target": "7E2683",
+      "use": "298EEF",
+      "meaning": "Beam origin / JSL operand."
+    },
+    {
+      "at": "80F72C",
+      "width": 3,
+      "bank": "03",
+      "target": "03EAC3",
+      "use": "80F72B",
+      "meaning": "Wing bridge / JSL operand."
+    },
+    {
+      "at": "03EB00",
+      "width": 3,
+      "bank": "08",
+      "target": "08C690",
+      "use": "03EAFF",
+      "meaning": "Wing first tick / JML operand."
+    },
+    {
+      "at": "03EC9E",
+      "width": 3,
+      "bank": "00",
+      "target": "00DB5C",
+      "use": "03EC9D",
+      "meaning": "Wing owner check / JML operand."
+    },
+    {
+      "at": "03ECAA",
+      "width": 3,
+      "bank": "08",
+      "target": "08C690",
+      "use": "03ECA9",
+      "meaning": "Consume wing command / JSL operand."
+    },
+    {
+      "at": "03ECB2",
+      "width": 3,
+      "bank": "08",
+      "target": "08C673",
+      "use": "03ECB1",
+      "meaning": "Wing visibility / JSL operand."
+    },
+    {
+      "at": "03ECBB",
+      "width": 3,
+      "bank": "00",
+      "target": "00D859",
+      "use": "03ECBA",
+      "meaning": "Show wing / JML operand."
+    },
+    {
+      "at": "80FB48",
+      "width": 3,
+      "bank": "29",
+      "target": "29C8B0",
+      "use": "80FB47",
+      "meaning": "Scatter bridge / JSL operand."
+    },
+    {
+      "at": "29C8F0",
+      "width": 3,
+      "bank": "08",
+      "target": "08C690",
+      "use": "29C8EF",
+      "meaning": "Scatter initialization / JSL operand."
+    },
+    {
+      "at": "29C8FF",
+      "width": 3,
+      "bank": "00",
+      "target": "00D813",
+      "use": "29C8FE",
+      "meaning": "Scatter retirement / JSL operand."
+    },
+    {
+      "at": "29C905",
+      "width": 3,
+      "bank": "00",
+      "target": "00DB67",
+      "use": "29C904",
+      "meaning": "Scatter retirement / JML operand."
+    },
+    {
+      "at": "29C914",
+      "width": 3,
+      "bank": "00",
+      "target": "00DA97",
+      "use": "29C913",
+      "meaning": "Scatter motion / JSL operand."
+    },
+    {
+      "at": "29C950",
+      "width": 3,
+      "bank": "00",
+      "target": "00D9AF",
+      "use": "29C94F",
+      "meaning": "Scatter motion / JSL operand."
+    },
+    {
+      "at": "29C954",
+      "width": 3,
+      "bank": "08",
+      "target": "08D752",
+      "use": "29C953",
+      "meaning": "Scatter motion / JSL operand."
+    },
+    {
+      "at": "29C958",
+      "width": 3,
+      "bank": "00",
+      "target": "00D859",
+      "use": "29C957",
+      "meaning": "Scatter motion / JML operand."
+    },
+    {
+      "at": "2ABFE8",
+      "width": 3,
+      "bank": "2A",
+      "target": "2AC082",
+      "use": "2ABFE7",
+      "meaning": "Shared preparation / JSL operand."
+    },
+    {
+      "at": "2ABFF0",
+      "width": 3,
+      "bank": "00",
+      "target": "0084FB",
+      "use": "2ABFEF",
+      "meaning": "Shared preparation / JSL operand."
+    },
+    {
+      "at": "2AC001",
+      "width": 3,
+      "bank": "2A",
+      "target": "2AC0AE",
+      "use": "2AC000",
+      "meaning": "Shared motion gate / JSL operand."
+    },
+    {
+      "at": "2AC01E",
+      "width": 3,
+      "bank": "00",
+      "target": "0081AC",
+      "use": "2AC01D",
+      "meaning": "Request event / JSL operand."
+    },
+    {
+      "at": "2AC048",
+      "width": 3,
+      "bank": "00",
+      "target": "00851E",
+      "use": "2AC047",
+      "meaning": "Burst signal / JML operand."
+    }
+  ],
+  "gaps": [
+    "The native actor and wing requests do not guard the end pointer. Static flow does not show that exhaustion occurs. The projectile and secondary small-slot requests do branch on failure.",
+    "MorphMothControl exposes Loading, while MorphMoth.OnThink does not supply the loader busy byte. XSharp keeps one managed body and a wing animation layer. Its pose handler sets age zero and the ordinary layer update advances age, whereas the linked native child skips advancement when consuming a command. Relative scheduler timing needs a trace.",
+    "On an uninterrupted fall, $2A:BFE7 initializes 60 and the next 60 calls decrement before movement starts. The host uses ++defeatDelay >= 60, DeathBurst on DeathWait and an explosion completion signal. Verify the first moving tick, $0058 transitions and the terminal 60 ticks in both rooms.",
+    "No emulator run. The WRAM geometry service, global loader completion, collision internals, buffer effects and contact immunity mapping remain unverified at runtime. The static control paths do not establish encounter parity."
+  ]
+}

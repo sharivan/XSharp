@@ -1,0 +1,1156 @@
+{
+  "id": "x2-actor-62",
+  "game": "X2",
+  "title": "Lift Platform boarding, route changes and helper lifetime",
+  "summary": "X2 USA SHA-1 637079014421563283cded6aeaa0604597b2e33c. A unique type 3 directory word for ID $62 at $80:FC52 selects $80:FE3B and $29:B7F6. XSharp.Objects.X2 registers this actor as LiftPlatform. Eleven seven-byte records were matched to their package indices and authored original_object placements on stages $04, $06, $08, $09 and $0B. The 64-byte parent needs three 32-byte helpers. Its route advances on a new top contact sampled before the normal movement step. The step still runs using the old velocity. The next command changes the parent selector that same visit but helper requests wait for the next route load. An eight-visit dip precedes an eight-visit rise except for the down command, which skips the rise. In open space each half moves ten pixels. The next route load is a separate visit without displacement. Timing counts handler visits under normal dispatch.",
+  "sources": [
+    "EnemyExtractor/RomImage.cs",
+    "docs/objects/x2-lift-platform.md",
+    "docs/objects/x2-lift-platform-source.json",
+    "docs/levels/native-spatial-triggers.md",
+    "tools/parity/extract_lift_platform_source.py",
+    "ROMExporter/MegaEDX/MMXCoreLoader.cs",
+    "XSharp/Engine/IO/LevelEntityLoader.cs",
+    "XSharp/Engine/BaseEngine.cs",
+    "XSharp.Objects.X2/Module.cs",
+    "XSharp.Objects.X2/LiftPlatform.cs",
+    "XSharp.Objects.X2/LiftPlatformThruster.cs",
+    "XSharp.Objects.X2/Assets/Objects/LiftPlatform.control.json",
+    "XSharp.Tests/LiftPlatformFacingTests.cs",
+    "XSharp.Tests/LiftPlatformRespawnTests.cs",
+    "XSharp.LevelSandbox/Assets/Levels/X2/04.xlevel",
+    "XSharp.LevelSandbox/Assets/Levels/X2/06.xlevel",
+    "XSharp.LevelSandbox/Assets/Levels/X2/08.xlevel",
+    "XSharp.LevelSandbox/Assets/Levels/X2/09.xlevel",
+    "XSharp.LevelSandbox/Assets/Levels/X2/11.xlevel"
+  ],
+  "blocks": [
+    {
+      "at": "80D211",
+      "count": 12,
+      "m": 8,
+      "x": 8,
+      "role": "Select the parent through the type 3 word directory.",
+      "notes": {
+        "80D211": "The normal pool at $80:D1C1 sets D to a slot and SEP #$30 at $D1C7. Widen A only for coordinate snapshots. The caller in bank $00 and this high mirror select the same underlying bytes.",
+        "80D215": "Save integer X in the parent record.",
+        "80D219": "Save integer Y. The later rider carry reads both words.",
+        "80D21F": "Clear the high submission bit.",
+        "80D225": "The doubled event ID $C4 selects $FB8E + $C4 = $FC52. The word uses the current program bank."
+      }
+    },
+    {
+      "at": "80FE3B",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Parent bridge.",
+      "notes": {
+        "80FE3B": "Long call to the lift handler with byte A and X.",
+        "80FE3F": "Local return. A disposal path can leave X16. This RTS is width independent."
+      }
+    },
+    {
+      "at": "29B7F6",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Parent state selection.",
+      "notes": {
+        "29B7F8": "Use the even state directly as an offset into three 16-bit words before $B801.",
+        "29B7F6": "D points to a 64-byte parent record. The outer state is an eight-bit offset."
+      }
+    },
+    {
+      "at": "29B801",
+      "count": 18,
+      "m": 8,
+      "x": 8,
+      "role": "Initialize the parent descriptor, clear its link array and select a route.",
+      "notes": {
+        "29B801": "$00:DA22 sets outer state two and zeroes the velocity words. With DB=$06, the pair for ID $62 at $06:A40F is $7E and $9D.",
+        "29B80B": "The two byte stores install descriptor $DB98.",
+        "29B80F": "Clear all six link bytes, descending from +$3E through +$39.",
+        "29B812": "Stop after X wraps from zero to $FF.",
+        "29B814": "Use the raw subtype as a route index. No mask or bounds test occurs here.",
+        "29B818": "Read the low byte of the selected $06:DBA2 word. The program and data banks differ.",
+        "29B820": "Store its high byte, completing the indirect pointer at +$36.",
+        "29B822": "The route cursor first serves as the helper allocation ordinal.",
+        "29B824": "Widen X and Y for the shared stage-effect allocator."
+      }
+    },
+    {
+      "at": "29B826",
+      "count": 15,
+      "m": 8,
+      "x": 16,
+      "role": "Reserve a helper and prepare the first two attribute cases.",
+      "notes": {
+        "29B826": "$00:DA97 searches for the first zero activation word in 40 slots from $1818 up to $1D18 exclusive, stride $20. Both exits leave byte A and word X.",
+        "29B82A": "Allocation failure immediately unwinds all saved links.",
+        "29B82C": "Activate this slot by incrementing its first byte.",
+        "29B831": "All three helpers use class $10.",
+        "29B839": "Set initial subtype $27, $28 or $29 according to ordinal.",
+        "29B840": "Ordinal two takes the extra bit-$40 path.",
+        "29B844": "Retain parent attributes except bits $0E.",
+        "29B846": "Join attribute and link storage."
+      }
+    },
+    {
+      "at": "29B848",
+      "count": 35,
+      "m": 8,
+      "x": 16,
+      "role": "Install attributes, coordinates and the direct link.",
+      "notes": {
+        "29B84C": "Force bit $40 on the third child only. The other two keep any existing parent bit.",
+        "29B84E": "Both attribute branches meet here.",
+        "29B851": "Reset initialization.",
+        "29B856": "The helper mode offset is $0C.",
+        "29B859": "The initial gate is also $0C. Route requests later replace it with zero or one.",
+        "29B860": "Copy the integer parent X word.",
+        "29B865": "Copy the integer parent Y word.",
+        "29B868": "Keep the child address in Y while X becomes the link offset.",
+        "29B86B": "Mask off adjacent +$35 after the word load.",
+        "29B871": "Store a 16-bit slot address at parent +$39, +$3B or +$3D.",
+        "29B87C": "Repeat until exactly three links have been established.",
+        "29B87E": "Return indices to byte width.",
+        "29B882": "Initialize parent selector five before the first route dispatch.",
+        "29B888": "Initialize the unridden contact value to $80.",
+        "29B88A": "Start route index zero.",
+        "29B88C": "Select route load on the next dispatch.",
+        "29B88E": "Zero the secondary byte."
+      }
+    },
+    {
+      "at": "29B891",
+      "count": 11,
+      "m": 8,
+      "x": 16,
+      "role": "Roll back partial allocation in the same visit.",
+      "notes": {
+        "29B891": "Widen A and indices before looking up partial links.",
+        "29B896": "Read parent pointers at offsets $3D, $3B and $39.",
+        "29B898": "A zero word identifies an unallocated child.",
+        "29B89A": "Clear the activation and initialization bytes together.",
+        "29B89D": "Clear the mode and gate together.",
+        "29B8A2": "Continue through link zero.",
+        "29B8A6": "Release the streamed event marker, when present, and the parent slot. No active platform remains."
+      }
+    },
+    {
+      "at": "29B8AA",
+      "count": 22,
+      "m": 8,
+      "x": 8,
+      "role": "Check residency, sample the rider, run one movement mode and synchronize.",
+      "notes": {
+        "29B8AA": "$00:D813 admits signed camera-relative integer offsets in X [-64,320) and Y [-64,288) for ordinary in-level coordinates. The underlying tests use unsigned biased words.",
+        "29B8AE": "Range failure skips all motion, rider, helper and submission work and schedules cleanup.",
+        "29B8B2": "Save prior contact before resetting the current byte.",
+        "29B8B6": "Seed $80, which bypasses the alternate underside check at $08:CD02.",
+        "29B8B8": "$08:CC7F tests the player and sets bit zero of +$2C on shallow top support. It restores status. This sample precedes movement.",
+        "29B8BE": "Use the raw even motion state to call one of four routines.",
+        "29B8C1": "Refresh the body when the contact byte differs from the saved value or route selection forced a refresh.",
+        "29B8C4": "Copy post-movement integer coordinates into all three children.",
+        "29B8CB": "Without any low contact bits, skip carry and the rider-only service.",
+        "29B8CD": "Add current minus saved integer parent X and Y to the player.",
+        "29B8D6": "The extra service request occurs only when the low two bits of $09CC are zero.",
+        "29B8DA": "Invoke the shared request routine after carry.",
+        "29B8DE": "Advance the parent animation even when a selector was just initialized.",
+        "29B8E2": "Tail-call normal submission."
+      }
+    },
+    {
+      "at": "29B8E6",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Defer out-of-range removal.",
+      "notes": {
+        "29B8E8": "Select outer state four. Actual child and parent clearing waits for another parent dispatch."
+      }
+    },
+    {
+      "at": "29B8F3",
+      "count": 20,
+      "m": 8,
+      "x": 8,
+      "role": "Load the selected velocity and request helper states without moving.",
+      "notes": {
+        "29B8F5": "Override previous contact with $FF so the parent selector is refreshed even if contact stayed constant.",
+        "29B8F9": "Read a nonzero command at route base plus byte cursor in Y.",
+        "29B8FB": "Store kind one through four.",
+        "29B902": "Compute 4*(kind-1).",
+        "29B905": "The first signed word is horizontal velocity.",
+        "29B908": "Install VX in 1/256 pixel units.",
+        "29B90A": "The second signed word is positive upward.",
+        "29B90D": "Install VY.",
+        "29B911": "Only this state posts the three requests.",
+        "29B916": "Select normal movement for the next visit. Boarding in this load state alone does not advance the cursor."
+      }
+    },
+    {
+      "at": "29B919",
+      "count": 30,
+      "m": 8,
+      "x": 8,
+      "role": "Integrate the current command before testing a new rider.",
+      "notes": {
+        "29B919": "Add VX to X and subtract VY from Y using the shared fixed-point integrator.",
+        "29B91F": "Set +$2F to one before terrain probing. The downward probe at $08:CDEF uses this to select a zero adjustment.",
+        "29B921": "The terrain routine clears the old +$2B byte while preserving +$2C, then resolves X and Y.",
+        "29B929": "Only mask $06 selects horizontal cancellation. Bit $01 alone does not clear VX.",
+        "29B92B": "Clear the low and high bytes with consecutive byte stores.",
+        "29B931": "Mask $0C selects vertical cancellation.",
+        "29B933": "Zero both bytes of VY.",
+        "29B93B": "Unchanged support returns without changing direction.",
+        "29B93F": "A change to the unridden value $80 also returns. Ordinary new support is $80 to $81.",
+        "29B946": "Schedule downward $FEC0, or -320 subpixels. This does not affect the displacement just completed.",
+        "29B948": "Cancel horizontal velocity for the response.",
+        "29B94F": "Read the next command after incrementing Y.",
+        "29B951": "A nonzero byte is accepted directly.",
+        "29B953": "A zero terminator resets the route cursor.",
+        "29B955": "Reload the first byte without indexing.",
+        "29B957": "Both cursor paths share the command and timer setup."
+      }
+    },
+    {
+      "at": "29B959",
+      "count": 7,
+      "m": 8,
+      "x": 8,
+      "role": "Commit the next command and start the response.",
+      "notes": {
+        "29B959": "Commit the incremented byte cursor when the command was nonzero.",
+        "29B95B": "The parent selector can use this new kind immediately. The helpers still use the previous request.",
+        "29B95F": "Write eight. The countdown starts on the following visit.",
+        "29B963": "Select downward motion."
+      }
+    },
+    {
+      "at": "29B966",
+      "count": 12,
+      "m": 8,
+      "x": 8,
+      "role": "Downward leg.",
+      "notes": {
+        "29B966": "Integrate the dip before decrementing.",
+        "29B96C": "Set terrain probe policy as during normal travel.",
+        "29B96E": "Resolve contact.",
+        "29B976": "The downward leg cancels VY on floor contact only.",
+        "29B978": "Zero vertical speed without ending the response early.",
+        "29B97E": "Only the eighth decrement selects the next leg. Rider changes do not advance the route here."
+      }
+    },
+    {
+      "at": "29B981",
+      "count": 11,
+      "m": 8,
+      "x": 8,
+      "role": "Skip the return leg for a pending down command.",
+      "notes": {
+        "29B986": "Temporarily install upward $0140 even for kind three.",
+        "29B98C": "Reload eight.",
+        "29B992": "Other commands enter the upward leg.",
+        "29B994": "Kind three selects route load directly. The loader overwrites VY before any upward displacement can occur."
+      }
+    },
+    {
+      "at": "29B997",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Other commands request the upward leg.",
+      "notes": {
+        "29B999": "Set motion state six."
+      }
+    },
+    {
+      "at": "29B99C",
+      "count": 12,
+      "m": 8,
+      "x": 8,
+      "role": "Upward leg.",
+      "notes": {
+        "29B99C": "Integrate the return step.",
+        "29B9A2": "Select terrain policy.",
+        "29B9A4": "Probe before counting the visit.",
+        "29B9AC": "Only ceiling bit $08 cancels this leg.",
+        "29B9AE": "Stop upward motion but continue counting.",
+        "29B9B4": "After the eighth subtraction from the timer, select route load."
+      }
+    },
+    {
+      "at": "29B9B7",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Finish the response.",
+      "notes": {
+        "29B9B7": "Clear the phase. Velocity reload and helper requests wait for another dispatch."
+      }
+    },
+    {
+      "at": "29B9BA",
+      "count": 11,
+      "m": 8,
+      "x": 8,
+      "role": "Clear the linked helpers on the next parent dispatch.",
+      "notes": {
+        "29B9BF": "Read the word links in reverse order. Skip zero pointers.",
+        "29B9C3": "Clear activation and initialization together.",
+        "29B9C6": "Clear mode and gate together.",
+        "29B9CF": "As in allocation rollback, release the placement and parent through the common tail."
+      }
+    },
+    {
+      "at": "29B9D3",
+      "count": 12,
+      "m": 8,
+      "x": 8,
+      "role": "Synchronize all three helpers after the motion routine.",
+      "notes": {
+        "29B9D8": "Assume all three links are valid after successful initialization.",
+        "29B9DC": "Copy the X integer word without the subpixel byte.",
+        "29B9E1": "Copy the Y integer word without the subpixel byte."
+      }
+    },
+    {
+      "at": "29B9EB",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "Retain the current parent selector if contact stayed constant.",
+      "notes": {
+        "29B9EF": "Route load forces the mismatch by setting saved contact to $FF."
+      }
+    },
+    {
+      "at": "29B9F2",
+      "count": 8,
+      "m": 8,
+      "x": 8,
+      "role": "Select the unridden flag and selector pair.",
+      "notes": {
+        "29B9FD": "Index 4*(kind-1) into $06:DBED."
+      }
+    },
+    {
+      "at": "29B9FF",
+      "count": 14,
+      "m": 8,
+      "x": 8,
+      "role": "Select the ridden pair and apply the selected pair.",
+      "notes": {
+        "29BA04": "Add two for the ridden pair.",
+        "29BA09": "Clear the old high two bits.",
+        "29BA0E": "Set the table flags. Only left selects bit $40.",
+        "29BA13": "Initialize the requested selector. The common active tail advances it this visit.",
+        "29BA10": "Native idle/rider selector pairs are 5/4 for up, 9/8 for right, 7/6 for down and 9/8 for left. The host extractor resolves selectors to frame indices before packaging."
+      }
+    },
+    {
+      "at": "29BA18",
+      "count": 15,
+      "m": 8,
+      "x": 8,
+      "role": "Issue three consecutive commands from one eight-byte row at $06:DBCD.",
+      "notes": {
+        "29BA1E": "Y = 8*(kind-1) before widening.",
+        "29BA21": "Load each saved 16-bit child address into X.",
+        "29BA2D": "The third call consumes bytes four and five. The last two bytes are unused here."
+      }
+    },
+    {
+      "at": "29BA33",
+      "count": 8,
+      "m": 8,
+      "x": 16,
+      "role": "Post a selector and visibility gate to the selected child.",
+      "notes": {
+        "29BA36": "Mark a pending request even when the desired selector is zero.",
+        "29BA38": "Replace the initial subtype field with the marked selector.",
+        "29BA3E": "A zero gate suppresses submission. It leaves the child active.",
+        "29BA42": "Advance to the next pair."
+      }
+    },
+    {
+      "at": "80D008",
+      "count": 19,
+      "m": 8,
+      "x": 8,
+      "role": "Normal stage-effect pool dispatch for this helper class.",
+      "notes": {
+        "80D00A": "Start at direct page $1818. Ordinary service at $00:CF39 follows the parent pool call at $00:CEEE when the gates permit both.",
+        "80D01C": "Class $10 selects the word at $F653 + $20.",
+        "80D022": "Proceed in 32-byte increments.",
+        "80D025": "The upper bound $1D18 is exclusive."
+      }
+    },
+    {
+      "at": "80F72B",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Helper bridge.",
+      "notes": {
+        "80F72B": "Long call with byte registers to the common effect controller."
+      }
+    },
+    {
+      "at": "03EAC3",
+      "count": 28,
+      "m": 8,
+      "x": 8,
+      "role": "First effect visit consumes the initial subtype.",
+      "notes": {
+        "03EAC5": "An initialized child skips the subtype lookup.",
+        "03EACB": "Clear +$0B for later requests.",
+        "03EACF": "Offset 4*subtype from $06:E7EF. Subtypes $27 to $29 index $06:E88B through $06:E896.",
+        "03EAD0": "Use the shared slot index $9D.",
+        "03EAE4": "The parent cleared bits $0E, so ordinary creation falls through here.",
+        "03EAFC": "Initial selectors are zero, three and four in allocation order.",
+        "03EAFF": "Initialize the selector. No ordinary gate test or submission in this path."
+      }
+    },
+    {
+      "at": "03EB03",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Subsequent effect visits use the mode table.",
+      "notes": {
+        "03EB05": "The parent set +$02 to $0C, the byte offset of this word."
+      }
+    },
+    {
+      "at": "03EB98",
+      "count": 6,
+      "m": 8,
+      "x": 8,
+      "role": "Consume a pending helper request.",
+      "notes": {
+        "03EB9C": "Strip the pending flag.",
+        "03EBA2": "Acknowledge the request.",
+        "03EBA4": "Skip ordinary advancement on a request visit."
+      }
+    },
+    {
+      "at": "03EBA6",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "Advance an unchanged helper and check its gate.",
+      "notes": {
+        "03EBA6": "An invisible helper still advances.",
+        "03EBAA": "A new request and a clock advance share this gate.",
+        "03EBAE": "Return with the slot still active."
+      }
+    },
+    {
+      "at": "03EBAF",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Submit only gated helpers.",
+      "notes": {
+        "03EBAF": "No owner check or independent release along the mode $0C path."
+      }
+    },
+    {
+      "at": "08CC7F",
+      "count": 14,
+      "m": 8,
+      "x": 8,
+      "role": "Shared player gates and inclusive contact check.",
+      "notes": {
+        "08CC87": "Bit six of $0CD8 suppresses contact.",
+        "08CC8C": "A nonzero $0A3C also suppresses it.",
+        "08CC93": "Require nonzero low seven bits of $09FF.",
+        "08CC98": "Player record $09D8 in X. The hit routine supplies signed depths and magnitudes.",
+        "08CC9E": "Restore caller status on a miss."
+      }
+    },
+    {
+      "at": "08CCA0",
+      "count": 8,
+      "m": 8,
+      "x": 16,
+      "role": "Choose the shallow vertical path.",
+      "notes": {
+        "08CCAC": "Vertical overlap magnitude includes one for edge contact.",
+        "08CCB2": "Values below eight permit top or underside response. Deeper contact goes through lateral correction instead."
+      }
+    },
+    {
+      "at": "08CCDC",
+      "count": 14,
+      "m": 16,
+      "x": 16,
+      "role": "Establish support on top of the platform.",
+      "notes": {
+        "08CCE2": "A nonnegative signed vertical result selects the underside.",
+        "08CCE7": "Set bit zero. This word operation leaves +$2D unchanged.",
+        "08CCF7": "Subtract one from the capped magnitude. Apply a correction of zero to two pixels upward through $CD21."
+      }
+    },
+    {
+      "at": "08CECF",
+      "count": 7,
+      "m": 8,
+      "x": 16,
+      "role": "Choose a wall mask from the signed horizontal probe.",
+      "notes": {
+        "08CECF": "Save the contact flags while computing the mask.",
+        "08CED0": "X names the probed parent from scratch +$2C.",
+        "08CED4": "The horizontal difference at $08:CE4E selects center minus or plus radius at $08:CE69 or $08:CE6F. The value stored at $08:CE73 selects mask one when nonnegative and two when negative.",
+        "08CEDA": "Restore contact flags."
+      }
+    },
+    {
+      "at": "08CEDB",
+      "count": 7,
+      "m": 8,
+      "x": 16,
+      "role": "Merge a positive wall result into the parent contact byte.",
+      "notes": {
+        "08CEDB": "The zero and negative paths at $CEE9 and $CEF5 clear the selected bit.",
+        "08CEE1": "The positive path sets it."
+      }
+    },
+    {
+      "at": "08D030",
+      "count": 4,
+      "m": 8,
+      "x": 16,
+      "role": "Ceiling mask write.",
+      "notes": {
+        "08D036": "Merge bit three into terrain contact."
+      }
+    },
+    {
+      "at": "08D193",
+      "count": 4,
+      "m": 8,
+      "x": 16,
+      "role": "Floor mask write.",
+      "notes": {
+        "08D199": "Merge bit two into terrain contact."
+      }
+    }
+  ],
+  "fields": [
+    {
+      "base": "Parent direct page",
+      "offset": "+$01",
+      "size": 1,
+      "meaning": "Outer byte offset. Zero initializes the slot, two updates the actor, four clears linked slots and releases the parent.",
+      "refs": [
+        "29B7F6",
+        "29B8E8"
+      ]
+    },
+    {
+      "base": "Parent direct page",
+      "offset": "+$02",
+      "size": 1,
+      "meaning": "Movement byte offset. Zero loads a route command, two integrates and checks boarding, four dips, six rises.",
+      "refs": [
+        "29B88C",
+        "29B916",
+        "29B963",
+        "29B994",
+        "29B999",
+        "29B9B7"
+      ]
+    },
+    {
+      "base": "Parent direct page",
+      "offset": "+$0B",
+      "size": 1,
+      "meaning": "Raw placement subtype zero to four. Double it to index the five data-bank words at $06:DBA2.",
+      "refs": [
+        "29B814"
+      ]
+    },
+    {
+      "base": "Parent direct page",
+      "offset": "+$11",
+      "size": 1,
+      "meaning": "Flags inherited by helpers with bits $0E cleared. A direction refresh replaces bits $C0 on the parent.",
+      "refs": [
+        "29B842",
+        "29B848",
+        "29BA09",
+        "29BA0E"
+      ]
+    },
+    {
+      "base": "Parent direct page",
+      "offset": "+$1A",
+      "size": 2,
+      "meaning": "Signed horizontal velocity, 256 units per pixel. Right is +384 and left is -384.",
+      "refs": [
+        "29B908",
+        "29B92B",
+        "29B948"
+      ]
+    },
+    {
+      "base": "Parent direct page",
+      "offset": "+$1C",
+      "size": 2,
+      "meaning": "Signed upward velocity, 256 units per pixel. Up is +320 and down is -320.",
+      "refs": [
+        "29B90D",
+        "29B933",
+        "29B946",
+        "29B978",
+        "29B986",
+        "29B9AE"
+      ]
+    },
+    {
+      "base": "Parent direct page",
+      "offset": "+$20",
+      "size": 2,
+      "meaning": "The two byte stores form $DB98 in bank $06. The centered descriptor has radii 18 and 10 pixels.",
+      "refs": [
+        "29B807",
+        "29B80B"
+      ]
+    },
+    {
+      "base": "Parent direct page",
+      "offset": "+$22",
+      "size": 4,
+      "meaning": "Two integer position snapshots from just before dispatch. The carry service uses the difference from the current position.",
+      "refs": [
+        "80D215",
+        "80D219",
+        "29B8CD"
+      ]
+    },
+    {
+      "base": "Parent direct page",
+      "offset": "+$2B",
+      "size": 1,
+      "meaning": "Terrain flags. Right $01, left $02, floor $04 and ceiling $08. The normal horizontal stop mask includes the left and floor bits.",
+      "refs": [
+        "29B925",
+        "29B927",
+        "29B92F",
+        "29B972",
+        "29B974",
+        "29B9A8",
+        "29B9AA",
+        "08CEE1",
+        "08D036",
+        "08D199"
+      ]
+    },
+    {
+      "base": "Parent direct page",
+      "offset": "+$2C",
+      "size": 1,
+      "meaning": "Contact seed $80, ordinarily $81 on top support. The low seven bits enable carry. Distinct from scratch +$2C inside the terrain solver.",
+      "refs": [
+        "29B888",
+        "29B8B0",
+        "29B8B6",
+        "29B8C7",
+        "29B937",
+        "29B9EB",
+        "29B9F2",
+        "08CCE7"
+      ]
+    },
+    {
+      "base": "Parent direct page",
+      "offset": "+$2F",
+      "size": 1,
+      "meaning": "Terrain probe policy set to one before each moving phase.",
+      "refs": [
+        "29B91F",
+        "29B96C",
+        "29B9A2"
+      ]
+    },
+    {
+      "base": "Parent direct page",
+      "offset": "+$33",
+      "size": 1,
+      "meaning": "Response countdown. Each leg uses eight visits including visits with zero speed after terrain contact.",
+      "refs": [
+        "29B95F",
+        "29B98C",
+        "29B97C",
+        "29B9B2"
+      ]
+    },
+    {
+      "base": "Parent direct page",
+      "offset": "+$34",
+      "size": 1,
+      "meaning": "Helper ordinal during allocation. Afterwards a byte offset in the zero-terminated command sequence.",
+      "refs": [
+        "29B822",
+        "29B88A",
+        "29B953",
+        "29B959"
+      ]
+    },
+    {
+      "base": "Parent direct page",
+      "offset": "+$35",
+      "size": 1,
+      "meaning": "Previous contact or $FF on a route reload to force a selector refresh.",
+      "refs": [
+        "29B8B2",
+        "29B8F5",
+        "29B9ED"
+      ]
+    },
+    {
+      "base": "Parent direct page",
+      "offset": "+$36",
+      "size": 2,
+      "meaning": "Route base pointer in data bank $06. Cursor indexing ends at zero and wraps to the first byte.",
+      "refs": [
+        "29B81B",
+        "29B820",
+        "29B8F9",
+        "29B94F",
+        "29B955"
+      ]
+    },
+    {
+      "base": "Parent direct page",
+      "offset": "+$38",
+      "size": 1,
+      "meaning": "Current or pending direction. Commands one to four mean up, right, down and left.",
+      "refs": [
+        "29B8FB",
+        "29B95B",
+        "29B9F8",
+        "29B9FF",
+        "29BA18"
+      ]
+    },
+    {
+      "base": "Parent direct page",
+      "offset": "+$39",
+      "size": 6,
+      "meaning": "Three direct 16-bit WRAM addresses at +$39, +$3B and +$3D. Zero marks a missing link during rollback.",
+      "refs": [
+        "29B80F",
+        "29B871",
+        "29B896",
+        "29B9BF",
+        "29B9D8",
+        "29BA21",
+        "29BA26",
+        "29BA2B"
+      ]
+    },
+    {
+      "base": "Helper direct page",
+      "offset": "+$00",
+      "size": 1,
+      "meaning": "Active byte incremented on allocation. Rollback and retirement clear it together with the initialization byte.",
+      "refs": [
+        "29B82C",
+        "29B89A",
+        "29B9C3",
+        "80D010"
+      ]
+    },
+    {
+      "base": "Helper direct page",
+      "offset": "+$01",
+      "size": 1,
+      "meaning": "Zero on allocation. First update increments once to distinguish subsequent mode dispatch.",
+      "refs": [
+        "29B851",
+        "03EAC3",
+        "03EAC7"
+      ]
+    },
+    {
+      "base": "Helper direct page",
+      "offset": "+$02",
+      "size": 1,
+      "meaning": "Effect mode $0C picks the parent-controlled path.",
+      "refs": [
+        "29B856",
+        "03EB03"
+      ]
+    },
+    {
+      "base": "Helper direct page",
+      "offset": "+$03",
+      "size": 1,
+      "meaning": "Submission gate initially $0C, then zero or one from the route pair.",
+      "refs": [
+        "29B859",
+        "29BA3E",
+        "03EBAA"
+      ]
+    },
+    {
+      "base": "Helper direct page",
+      "offset": "+$05",
+      "size": 2,
+      "meaning": "Integer horizontal coordinate copied on creation and during active visits.",
+      "refs": [
+        "29B860",
+        "29B9DC"
+      ]
+    },
+    {
+      "base": "Helper direct page",
+      "offset": "+$08",
+      "size": 2,
+      "meaning": "Integer vertical coordinate copied on creation and during active visits.",
+      "refs": [
+        "29B865",
+        "29B9E1"
+      ]
+    },
+    {
+      "base": "Helper direct page",
+      "offset": "+$0A",
+      "size": 1,
+      "meaning": "Class $10 selects the effect bridge at $80:F72B.",
+      "refs": [
+        "29B831",
+        "80D018"
+      ]
+    },
+    {
+      "base": "Helper direct page",
+      "offset": "+$0B",
+      "size": 1,
+      "meaning": "Initial subtype $27, $28 or $29. Thereafter zero means no pending request and bit seven marks a new selector in bits zero to six.",
+      "refs": [
+        "29B839",
+        "29BA38",
+        "03EAC9",
+        "03EACB",
+        "03EB98",
+        "03EBA2"
+      ]
+    },
+    {
+      "base": "Helper direct page",
+      "offset": "+$11",
+      "size": 1,
+      "meaning": "Initial flags from the parent. The third helper forces bit six. The first effect visit can supply the low nibble.",
+      "refs": [
+        "29B84E",
+        "03EAE0",
+        "03EAE8",
+        "03EAF0"
+      ]
+    }
+  ],
+  "pointers": [
+    {
+      "at": "80FC52",
+      "width": 2,
+      "bank": "80",
+      "target": "80FE3B",
+      "use": "80D225",
+      "meaning": "Type 3 ID $62 in the high LoROM mirror. The matching low-bank dispatch uses the same physical word."
+    },
+    {
+      "at": "80FE3C",
+      "width": 3,
+      "target": "29B7F6",
+      "use": "80FE3B",
+      "meaning": "The three-byte operand at $80:FE3C enters ROM bank $29."
+    },
+    {
+      "at": "29B7FB",
+      "width": 2,
+      "bank": "29",
+      "target": "29B801",
+      "use": "29B7F8",
+      "meaning": "State zero creates the parent and helpers."
+    },
+    {
+      "at": "29B7FD",
+      "width": 2,
+      "bank": "29",
+      "target": "29B8AA",
+      "use": "29B7F8",
+      "meaning": "State two runs the platform."
+    },
+    {
+      "at": "29B7FF",
+      "width": 2,
+      "bank": "29",
+      "target": "29B9BA",
+      "use": "29B7F8",
+      "meaning": "State four removes helpers and releases the placement."
+    },
+    {
+      "at": "29B802",
+      "width": 3,
+      "target": "00DA22",
+      "use": "29B801",
+      "meaning": "Shared type 3 initializer returns with byte registers."
+    },
+    {
+      "at": "06DBA2",
+      "width": 2,
+      "bank": "06",
+      "target": "06DBAC",
+      "use": "29B818",
+      "meaning": "Subtype zero selects down, up, terminator. The high-byte read at $29:B81D uses the same doubled subtype."
+    },
+    {
+      "at": "06DBA4",
+      "width": 2,
+      "bank": "06",
+      "target": "06DBAF",
+      "use": "29B818",
+      "meaning": "Subtype one selects right, left, terminator. The high-byte read at $29:B81D uses the same doubled subtype."
+    },
+    {
+      "at": "06DBA6",
+      "width": 2,
+      "bank": "06",
+      "target": "06DBB2",
+      "use": "29B818",
+      "meaning": "Subtype two selects left, right, terminator. The high-byte read at $29:B81D uses the same doubled subtype."
+    },
+    {
+      "at": "06DBA8",
+      "width": 2,
+      "bank": "06",
+      "target": "06DBB5",
+      "use": "29B818",
+      "meaning": "Subtype three selects down, left, up, right, terminator. The high-byte read at $29:B81D uses the same doubled subtype."
+    },
+    {
+      "at": "06DBAA",
+      "width": 2,
+      "bank": "06",
+      "target": "06DBBA",
+      "use": "29B818",
+      "meaning": "Subtype four selects up, down, terminator. The high-byte read at $29:B81D uses the same doubled subtype."
+    },
+    {
+      "at": "29B827",
+      "width": 3,
+      "target": "00DA97",
+      "use": "29B826",
+      "meaning": "Stage-effect allocation. Zero flag set returns a free record address in X."
+    },
+    {
+      "at": "29B8A7",
+      "width": 3,
+      "target": "00DB4B",
+      "use": "29B8A6",
+      "meaning": "Allocation rollback releases the bank-$7E placement latch through +$0C."
+    },
+    {
+      "at": "29B8AB",
+      "width": 3,
+      "target": "00D813",
+      "use": "29B8AA",
+      "meaning": "Pre-motion resident range guard."
+    },
+    {
+      "at": "29B8B9",
+      "width": 3,
+      "target": "08CC7F",
+      "use": "29B8B8",
+      "meaning": "Shared solid-platform contact solver using the parent descriptor."
+    },
+    {
+      "at": "29B8C2",
+      "width": 2,
+      "bank": "29",
+      "target": "29B9EB",
+      "use": "29B8C1",
+      "meaning": "Parent selector refresh on change."
+    },
+    {
+      "at": "29B8C5",
+      "width": 2,
+      "bank": "29",
+      "target": "29B9D3",
+      "use": "29B8C4",
+      "meaning": "Copy parent coordinates to the helpers."
+    },
+    {
+      "at": "29B8CE",
+      "width": 3,
+      "target": "08CD2E",
+      "use": "29B8CD",
+      "meaning": "Integer rider carry."
+    },
+    {
+      "at": "29B8EB",
+      "width": 2,
+      "bank": "29",
+      "target": "29B8F3",
+      "use": "29B8BE",
+      "meaning": "Load the current command."
+    },
+    {
+      "at": "29B8ED",
+      "width": 2,
+      "bank": "29",
+      "target": "29B919",
+      "use": "29B8BE",
+      "meaning": "Move normally and test a new rider."
+    },
+    {
+      "at": "29B8EF",
+      "width": 2,
+      "bank": "29",
+      "target": "29B966",
+      "use": "29B8BE",
+      "meaning": "Eight downward visits."
+    },
+    {
+      "at": "29B8F1",
+      "width": 2,
+      "bank": "29",
+      "target": "29B99C",
+      "use": "29B8BE",
+      "meaning": "Eight upward visits when selected."
+    },
+    {
+      "at": "29B912",
+      "width": 2,
+      "bank": "29",
+      "target": "29BA18",
+      "use": "29B911",
+      "meaning": "Send all three helper requests once per route load."
+    },
+    {
+      "at": "29B91A",
+      "width": 3,
+      "target": "00D9AF",
+      "use": "29B919",
+      "meaning": "Integrate stored velocity without acceleration."
+    },
+    {
+      "at": "29B922",
+      "width": 3,
+      "target": "08CD5E",
+      "use": "29B921",
+      "meaning": "Update terrain contacts and resolve movement."
+    },
+    {
+      "at": "29B9D0",
+      "width": 3,
+      "target": "00DB4B",
+      "use": "29B9CF",
+      "meaning": "Release any nonzero +$0C event marker in bank $7E, then clear parent words at +$00, +$02 and +$0E."
+    },
+    {
+      "at": "29BA14",
+      "width": 3,
+      "target": "08C690",
+      "use": "29BA13",
+      "meaning": "Initialize the body selector from the second byte of the flag pair."
+    },
+    {
+      "at": "29BA24",
+      "width": 2,
+      "bank": "29",
+      "target": "29BA33",
+      "use": "29BA23",
+      "meaning": "Apply the first pair."
+    },
+    {
+      "at": "29BA29",
+      "width": 2,
+      "bank": "29",
+      "target": "29BA33",
+      "use": "29BA28",
+      "meaning": "Apply the second pair."
+    },
+    {
+      "at": "29BA2E",
+      "width": 2,
+      "bank": "29",
+      "target": "29BA33",
+      "use": "29BA2D",
+      "meaning": "Apply the third pair."
+    },
+    {
+      "at": "80F673",
+      "width": 2,
+      "bank": "80",
+      "target": "80F72B",
+      "use": "80D01C",
+      "meaning": "The helper class $10 uses the stage-effect directory."
+    },
+    {
+      "at": "80F72C",
+      "width": 3,
+      "target": "03EAC3",
+      "use": "80F72B",
+      "meaning": "Enter the effect controller."
+    },
+    {
+      "at": "03EB00",
+      "width": 3,
+      "target": "08C690",
+      "use": "03EAFF",
+      "meaning": "Initialize the helper selector."
+    },
+    {
+      "at": "03EB14",
+      "width": 2,
+      "bank": "03",
+      "target": "03EB98",
+      "use": "03EB05",
+      "meaning": "Lift helper mode $0C."
+    },
+    {
+      "at": "03EB9F",
+      "width": 3,
+      "target": "08C690",
+      "use": "03EB9E",
+      "meaning": "Restart using the low seven bits."
+    },
+    {
+      "at": "03EBA7",
+      "width": 3,
+      "target": "08C673",
+      "use": "03EBA6",
+      "meaning": "Advance the existing selector."
+    },
+    {
+      "at": "03EBB0",
+      "width": 3,
+      "target": "00D859",
+      "use": "03EBAF",
+      "meaning": "Submit a visible helper."
+    },
+    {
+      "at": "08CC99",
+      "width": 3,
+      "target": "08D865",
+      "use": "08CC98",
+      "meaning": "Inclusive overlap and signed contact depths."
+    }
+  ],
+  "gaps": [
+    "The normal data bank is $06, established by $00:8038 through $00:803B. The route pointer at +$36 uses this bank. The pinned control JSON matches all five routes, four velocity pairs, four facing flags and twelve helper selector and gate pairs. The ROM indexes the raw subtype and assumes valid data. LiftPlatform.OnSpawn explicitly rejects subtypes above four.",
+    "Static placements are stage in hex followed by decimal event index and subtype. Stage $04 has 56/4 and 63/4 at $29:E437 and $29:E46B. Stage $06 has 1/2 at $29:E929. Stage $08 has 40/1, 47/1, 63/0, 66/2 and 90/0 at $29:F1E1, $29:F217, $29:F28F, $29:F2A7 and $29:F358. Stage $09 has 25/2 at $29:F5C4. Stage $0B has 22/3 and 33/3 at $29:FAC8 and $29:FB18. These placements establish data coverage only. They do not establish activation in a playthrough.",
+    "MMXCoreLoader exports original_object placements. LevelEntityLoader applies StageObjectEnabled. BaseEngine.AddObjectEvent uses the content factory under ENABLE_ENEMIES. X2ObjectsModule.Register binds $62 to LiftPlatform. Compare the exported placement and host activation gates separately.",
+    "LiftPlatform.HasRider checks a live player without upward motion, strict horizontal overlap and a one-pixel top tolerance. Compare touching edges, shallow penetration and disabled player states against $08:CC7F. The host and ROM both sample before normal motion. A rider already present at route load should not advance the route on held contact.",
+    "LiftPlatform.Move clears horizontal speed for either blocked side and vertical speed on either vertical block. The ROM tests $06 for horizontal cancellation during normal travel. Check right-only and floor-only contacts, plus opposite-side contact during the response, before assuming matching motion. This difference in tests does not establish a reachable divergence on any particular route.",
+    "The host checks remaining global entity capacity. The ROM needs three slots in the shared forty-record effect pool. The host uses the same biased position bounds when KillOnOffscreen is set, calls RetireForProximity on range failure, removes helpers in OnDeath, and LiftPlatformThruster checks the owner. Compare allocation exhaustion and the interval between range failure and actual release. In the ROM the helpers may still run before state four clears their first four bytes.",
+    "Review is static. Facing and respawn tests were read only. Restricted pool updates, interrupted creation, runtime collision outcomes, actual visit timing and streaming reactivation remain untraced."
+  ]
+}

@@ -1,0 +1,1720 @@
+{
+  "id": "x3-pool-f7a8-10",
+  "game": "X3",
+  "title": "Charged Acid Burst arcs, splashes and submerged countdown",
+  "summary": "X3 USA SHA-1 b226f7ec59283b05c1e276e2f433893f45027cac. With selection $02 and funded request four, the ordinary remap yields shot $10. This agrees with NativeWeaponIndex 16 and the two speeds in X3AcidBurstWeapon. The player pool has no direct stage placement family. A dry primary requests one independently scheduled low arc. Terrain contact five and raw material $0E both still request a splash before release. A wet launch enters the countdown on the initialization visit. State dispatch is byte-wide from the pool SEP. Words are selected by even offsets within the respective program banks.",
+  "sources": [
+    "docs/parity/native-code/x3/x3-service-04a407.md",
+    "docs/parity/native-code/x3/x3-service-04c0f7.md",
+    "XSharp/Engine/NativeAcidBurst.cs",
+    "XSharp/Engine/Entities/Weapons/X3AcidBurstWeapon.cs"
+  ],
+  "blocks": [
+    {
+      "at": "808036",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "Data bank setup",
+      "notes": {
+        "808036": "The startup path installs DBR $06. Program bank $80 still owns its jump table."
+      }
+    },
+    {
+      "at": "80DB9F",
+      "count": 16,
+      "m": 8,
+      "x": 8,
+      "role": "Ordinary player shot pass",
+      "notes": {
+        "80DBA4": "D selects one of nine records. SEP makes the status test and the selector byte-wide.",
+        "80DBAB": "Invoke occupied records with position snapshots.",
+        "80DBB1": "Mode may change after one actor. Continue through the restricted test in that case.",
+        "80DBB9": "Advance $40 bytes with carry cleared. $1318 is exclusive."
+      }
+    },
+    {
+      "at": "80DBC1",
+      "count": 9,
+      "m": 8,
+      "x": 8,
+      "role": "Restricted pass routing",
+      "notes": {
+        "80DBCD": "A positive occupied record only gets the visibility path. A negative status permits logic.",
+        "80DBCF": "Enter beyond both position snapshots."
+      }
+    },
+    {
+      "at": "80DBD4",
+      "count": 12,
+      "m": 8,
+      "x": 8,
+      "role": "Restricted visibility and per-record mode test",
+      "notes": {
+        "80DBD6": "Skip ordinary status records lacking bit 7 of +$0E.",
+        "80DBDF": "Rejoin the ordinary loop when $1F25 clears.",
+        "80DBEA": "Otherwise the next record still uses the restricted path."
+      }
+    },
+    {
+      "at": "80DBEF",
+      "count": 5,
+      "m": 8,
+      "x": 8,
+      "role": "Normal position snapshot",
+      "notes": {
+        "80DBEF": "Copy both integer coordinates before invoking the controller."
+      }
+    },
+    {
+      "at": "80DBF9",
+      "count": 7,
+      "m": 16,
+      "x": 8,
+      "role": "Select by local shot ID",
+      "notes": {
+        "80DBF9": "The regular entry arrives M16, the restricted entry M8. Both leave this instruction M8.",
+        "80DBFD": "Clear bit 7 only.",
+        "80DBFF": "Read the shot ID as a byte.",
+        "80DC03": "ID $10 gives byte index $20 in the table of words in bank $80."
+      }
+    },
+    {
+      "at": "80F844",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Charged Acid Burst bridge",
+      "notes": {
+        "80F844": "Long call changes the program bank to $01 while preserving D.",
+        "80F848": "The bridge returns to the near caller after the actor RTL."
+      }
+    },
+    {
+      "at": "01946D",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Main state dispatch",
+      "notes": {
+        "01946D": "Read an even byte offset, already scaled.",
+        "01946F": "Six observed words in bank $01 end just before the first handler. No range guard."
+      }
+    },
+    {
+      "at": "01947E",
+      "count": 20,
+      "m": 8,
+      "x": 8,
+      "role": "Start every charged projectile or splash",
+      "notes": {
+        "019480": "Select main state $02. This store does not reset substate +$02.",
+        "01948A": "Every initialized variant increments $0A55.",
+        "019491": "Group 5 with layout word $DE72 built one byte at a time.",
+        "01949B": "Claim a bit and retain the returned mask until destruction.",
+        "0194A4": "Only $00 and $80 take the launch path. Other low-seven-bit values are splash script selectors."
+      }
+    },
+    {
+      "at": "01A331",
+      "count": 9,
+      "m": 8,
+      "x": 8,
+      "role": "Find the lowest clear bit",
+      "notes": {
+        "01A333": "Start with mask one.",
+        "01A33C": "The first zero shifted into carry ends the loop. Eight occupied bits shift the byte mask to zero."
+      }
+    },
+    {
+      "at": "01A344",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Publish mask",
+      "notes": {
+        "01A344": "TSB leaves the mask in A. The caller does not reject zero when $1F64 was full."
+      }
+    },
+    {
+      "at": "0194A9",
+      "count": 16,
+      "m": 8,
+      "x": 8,
+      "role": "Prepare either launch",
+      "notes": {
+        "0194AD": "Compute position from the current player pose for both variants. The caller ignores carry.",
+        "0194BB": "Keep player attributes $70 and set $06.",
+        "0194BF": "Five terrain responses per projectile.",
+        "0194C5": "Pass a 16-bit integer Y. The returned carry survives SEP.",
+        "0194CB": "Clear takes motion setup, set falls into dissolution."
+      }
+    },
+    {
+      "at": "018C2F",
+      "count": 10,
+      "m": 8,
+      "x": 8,
+      "role": "Player firing offset selection",
+      "notes": {
+        "018C38": "Low seven player pose bits index a bank $39 byte table. Mask the fetched word.",
+        "018C42": "On zero offset leave existing coordinates untouched."
+      }
+    },
+    {
+      "at": "018C45",
+      "count": 21,
+      "m": 16,
+      "x": 16,
+      "role": "Compute launch coordinates",
+      "notes": {
+        "018C45": "The selected byte offset addresses signed Y then X offsets.",
+        "018C58": "Only integer words are replaced.",
+        "018C69": "With M16, V reads bit 6 at $09E9. Negate the horizontal offset when set.",
+        "018C76": "Add to player X."
+      }
+    },
+    {
+      "at": "018C79",
+      "count": 2,
+      "m": 16,
+      "x": 16,
+      "role": "Return from pose lookup",
+      "notes": {
+        "018C79": "Restore byte widths on either result."
+      }
+    },
+    {
+      "at": "02DF16",
+      "count": 10,
+      "m": 16,
+      "x": 8,
+      "role": "Stage-dependent Y threshold",
+      "notes": {
+        "02DF19": "Save the candidate Y in absolute scratch, distinct from D+$02.",
+        "02DF25": "Stage $04 selects threshold $03C0."
+      }
+    },
+    {
+      "at": "02DF2F",
+      "count": 8,
+      "m": 16,
+      "x": 8,
+      "role": "Stage $0B lower camera range",
+      "notes": {
+        "02DF2F": "Below unsigned camera X $1000 use $0830."
+      }
+    },
+    {
+      "at": "02DF44",
+      "count": 3,
+      "m": 16,
+      "x": 8,
+      "role": "Stage $0B upper camera range",
+      "notes": {
+        "02DF44": "At and above $1000 use $0200."
+      }
+    },
+    {
+      "at": "02DF4C",
+      "count": 1,
+      "m": 16,
+      "x": 8,
+      "role": "Other stages",
+      "notes": {
+        "02DF4C": "Skip the threshold test and clear carry."
+      }
+    },
+    {
+      "at": "02DF4E",
+      "count": 7,
+      "m": 16,
+      "x": 8,
+      "role": "Gate by water enable and position",
+      "notes": {
+        "02DF54": "Require bit 0 at $1F53.",
+        "02DF5C": "Reject if bit 15 of Y minus threshold is set. Equality passes."
+      }
+    },
+    {
+      "at": "02DF5F",
+      "count": 2,
+      "m": 16,
+      "x": 8,
+      "role": "Wet launch",
+      "notes": {
+        "02DF5F": "Signal success after restoring P."
+      }
+    },
+    {
+      "at": "02DF61",
+      "count": 1,
+      "m": 16,
+      "x": 8,
+      "role": "Restore status on dry path",
+      "notes": {
+        "02DF61": "Restore the input widths before clearing carry."
+      }
+    },
+    {
+      "at": "02DF62",
+      "count": 2,
+      "m": 16,
+      "x": 8,
+      "role": "Dry launch",
+      "notes": {
+        "02DF62": "Clear carry and return."
+      }
+    },
+    {
+      "at": "0194CD",
+      "count": 8,
+      "m": 8,
+      "x": 8,
+      "role": "Submerged launch",
+      "notes": {
+        "0194CF": "Enter substate six, increment +$30, seed two clocks.",
+        "0194DB": "Dispatch immediately. The initialization visit is also the first countdown visit."
+      }
+    },
+    {
+      "at": "0194DE",
+      "count": 17,
+      "m": 8,
+      "x": 8,
+      "role": "Dry launch configuration",
+      "notes": {
+        "0194E0": "Initialize selector $0C, then call the layout service.",
+        "0194EC": "Subtract $38 from the upward velocity before each move. Horizontal decrement is zero.",
+        "0194F3": "Set launch contact descriptor $06:B875.",
+        "0194F7": "The 16-bit read spans +$0B and +$0C but tests only bit 7 of +$0B.",
+        "0194FA": "Set selects the lower arc without another pair request.",
+        "0194FF": "Apply facing to -$00C0. The vertical word starts at +$0500."
+      }
+    },
+    {
+      "at": "01950A",
+      "count": 4,
+      "m": 16,
+      "x": 8,
+      "role": "High arc partner request",
+      "notes": {
+        "01950C": "Request subtype $80 in the same pool.",
+        "01950E": "Failure still takes the regular visibility exit."
+      }
+    },
+    {
+      "at": "019513",
+      "count": 7,
+      "m": 16,
+      "x": 8,
+      "role": "Low arc setup",
+      "notes": {
+        "019516": "Apply facing to -$0200 and use +$0300 upward.",
+        "019523": "Account for this dry secondary record separately from the initial player allocation."
+      }
+    },
+    {
+      "at": "019526",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Launch visibility exit",
+      "notes": {
+        "019526": "No dry travel integration on this initialization visit."
+      }
+    },
+    {
+      "at": "018CA4",
+      "count": 7,
+      "m": 16,
+      "x": 8,
+      "role": "Facing correction",
+      "notes": {
+        "018CA7": "M16 BIT reads bit 6 of +$11 into V.",
+        "018CA9": "Clear keeps the negative X seed. Set negates it."
+      }
+    },
+    {
+      "at": "018CB0",
+      "count": 1,
+      "m": 16,
+      "x": 8,
+      "role": "Return negated X",
+      "notes": {
+        "018CB0": "Restore caller status and return the word."
+      }
+    },
+    {
+      "at": "018CB1",
+      "count": 1,
+      "m": 16,
+      "x": 8,
+      "role": "No negation",
+      "notes": {
+        "018CB1": "Restore caller status on V clear."
+      }
+    },
+    {
+      "at": "018CB2",
+      "count": 1,
+      "m": 16,
+      "x": 8,
+      "role": "Return original X",
+      "notes": {
+        "018CB2": "Return without changing the accumulator."
+      }
+    },
+    {
+      "at": "019529",
+      "count": 13,
+      "m": 8,
+      "x": 8,
+      "role": "Splash initialization",
+      "notes": {
+        "019529": "Charge a player count for this secondary record.",
+        "01952E": "Use substate four.",
+        "019530": "Increment the existing marker. Neither marker is cleared here.",
+        "019536": "Select a script by the low seven subtype bits.",
+        "01953A": "Increment the impact marker, then install $06:B889."
+      }
+    },
+    {
+      "at": "019548",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Active shot dispatch",
+      "notes": {
+        "019548": "Four program-bank words indexed by unscaled byte +$02, with no bound check."
+      }
+    },
+    {
+      "at": "019555",
+      "count": 6,
+      "m": 8,
+      "x": 8,
+      "role": "First script transition",
+      "notes": {
+        "019557": "Test sign before stepping. While clear keep substate zero and proceed directly to travel.",
+        "019559": "Two increments select substate two.",
+        "01955F": "Initialize selector zero and still advance it on this visit."
+      }
+    },
+    {
+      "at": "019563",
+      "count": 15,
+      "m": 8,
+      "x": 8,
+      "role": "Travel and material override",
+      "notes": {
+        "019567": "Run layout update after the script tick.",
+        "01956B": "Subtract both unsigned decrement bytes and integrate using the new words.",
+        "019573": "Skip the store when bit 7 of ($FB minus +$1D) is set. This is BMI without overflow correction.",
+        "019575": "Clamp only the high byte after displacement. The fractional velocity survives.",
+        "01957E": "Skip the raw map sample only when subtype and frame byte are both odd. Neither launch subtype is odd.",
+        "019586": "Only raw $0E bypasses the contact mask.",
+        "019588": "Grid alignment returns M16."
+      }
+    },
+    {
+      "at": "019340",
+      "count": 12,
+      "m": 8,
+      "x": 8,
+      "role": "Snap integer Y at the material boundary",
+      "notes": {
+        "019342": "DBR $06 gives offset low byte $00 at $B887.",
+        "019351": "Align Y plus the offset down to a multiple of 16, then subtract the offset. Preserve the fractional byte."
+      }
+    },
+    {
+      "at": "01958B",
+      "count": 4,
+      "m": 16,
+      "x": 8,
+      "role": "Water-surface termination",
+      "notes": {
+        "01958B": "Set state $0A and enter the floor response directly. The ordinary bounce decrement is bypassed."
+      }
+    },
+    {
+      "at": "019593",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "Test combined contacts",
+      "notes": {
+        "019593": "With a nonzero descriptor the service clears and recomputes +$2B.",
+        "01959B": "Zero contacts leave the remaining bounces intact."
+      }
+    },
+    {
+      "at": "01959E",
+      "count": 16,
+      "m": 8,
+      "x": 8,
+      "role": "Terrain priority and upper rebound",
+      "notes": {
+        "01959E": "One decrement for any nonzero mask, even at a corner.",
+        "0195A4": "The fifth hit selects release without skipping the response or splash request.",
+        "0195A7": "Bit zero has side priority.",
+        "0195AA": "Bit one also selects the wall.",
+        "0195AD": "Bit two selects the floor. Other nonzero masks use upper contact.",
+        "0195B5": "Upper hit sends the shot down, surface $01 and script $0A."
+      }
+    },
+    {
+      "at": "0195BC",
+      "count": 5,
+      "m": 8,
+      "x": 8,
+      "role": "Lower rebound",
+      "notes": {
+        "0195BC": "Floor or water gives surface $02, script $07 and upward velocity $0500."
+      }
+    },
+    {
+      "at": "0195C7",
+      "count": 4,
+      "m": 16,
+      "x": 8,
+      "role": "Vertical-contact X reset",
+      "notes": {
+        "0195C7": "Replace X velocity by the facing-adjusted $FF00 on both vertical responses."
+      }
+    },
+    {
+      "at": "0195D2",
+      "count": 13,
+      "m": 8,
+      "x": 8,
+      "role": "Wall rebound",
+      "notes": {
+        "0195D2": "Use script $0B.",
+        "0195D7": "Toggle facing bit 6.",
+        "0195DC": "Select surface zero.",
+        "0195E2": "Negate the complete X velocity and keep Y."
+      }
+    },
+    {
+      "at": "0195EA",
+      "count": 7,
+      "m": 16,
+      "x": 8,
+      "role": "Request a splash regardless of remaining bounces",
+      "notes": {
+        "0195EC": "Publish surface as a zero-extended word.",
+        "0195F0": "Attempt an independent shot record.",
+        "0195F5": "Issue control request $42 even if allocation failed.",
+        "0195F9": "Finish through the shared visibility test."
+      }
+    },
+    {
+      "at": "0195FC",
+      "count": 7,
+      "m": 8,
+      "x": 8,
+      "role": "Main states four, six and eight with a splash marker",
+      "notes": {
+        "0195FE": "A zero marker takes the alternate path below.",
+        "019604": "Restore main two and substate four for an existing splash.",
+        "019608": "Use the other substate table at $91F6, not the charged table."
+      }
+    },
+    {
+      "at": "0191F1",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Shared substate entry",
+      "notes": {
+        "0191F1": "The forced byte offset four reaches $926A through $91FA."
+      }
+    },
+    {
+      "at": "01960B",
+      "count": 7,
+      "m": 8,
+      "x": 8,
+      "role": "Main states four, six and eight without a splash marker",
+      "notes": {
+        "01960D": "Reuse the current script if +$3E is already nonzero.",
+        "019615": "Mark and start selector six only once.",
+        "019619": "Skip the selector-dependent droplet test."
+      }
+    },
+    {
+      "at": "01961C",
+      "count": 5,
+      "m": 8,
+      "x": 8,
+      "role": "Release on main state $0A",
+      "notes": {
+        "01961E": "Clear the retained bit in the global mask.",
+        "019621": "Both global bytes decrement without a zero guard.",
+        "019627": "Tail-call the common weapon clear routine."
+      }
+    },
+    {
+      "at": "02D933",
+      "count": 7,
+      "m": 8,
+      "x": 8,
+      "role": "Partial record clear",
+      "notes": {
+        "02D933": "Zero four words. This does not clear +$30 through +$3F or even the position fractions."
+      }
+    },
+    {
+      "at": "01962B",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Allocate a sibling or splash",
+      "notes": {
+        "01962B": "Save byte Y to absolute scratch before the search changes index widths.",
+        "019632": "On failure jump to width normalization, without a count increment or retry."
+      }
+    },
+    {
+      "at": "019634",
+      "count": 14,
+      "m": 8,
+      "x": 16,
+      "role": "Initialize the allocated record",
+      "notes": {
+        "019634": "The successful free test covered both leading bytes. Increment the status byte only.",
+        "019639": "Inherit the local ID $10 and store the requested subtype and attributes.",
+        "01964B": "Copy surface and both integer positions. No parent pointer, velocity or position fraction is copied here."
+      }
+    },
+    {
+      "at": "019658",
+      "count": 2,
+      "m": 16,
+      "x": 16,
+      "role": "Leave the child allocator",
+      "notes": {
+        "019658": "Success arrives with M16, failure M8. Restore both registers to byte width."
+      }
+    },
+    {
+      "at": "02D8C4",
+      "count": 13,
+      "m": 8,
+      "x": 8,
+      "role": "Free player shot search",
+      "notes": {
+        "02D8C9": "Require the whole leading word to be zero.",
+        "02D8D4": "Nine $40-byte slots, end exclusive.",
+        "02D8DB": "Exhaustion returns one with Z clear."
+      }
+    },
+    {
+      "at": "02D8C1",
+      "count": 2,
+      "m": 16,
+      "x": 16,
+      "role": "Common slot-found return",
+      "notes": {
+        "02D8C1": "Keep 16-bit X, select M8 and set Z."
+      }
+    },
+    {
+      "at": "01926A",
+      "count": 5,
+      "m": 8,
+      "x": 8,
+      "role": "Countdown expiry",
+      "notes": {
+        "01926A": "Test before decrement. From seed 60, visits 1 through 60 decrement and visit 61 writes state $0A.",
+        "019272": "Release is deferred to the next eligible dispatch."
+      }
+    },
+    {
+      "at": "019273",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Countdown body",
+      "notes": {
+        "019273": "The initialization visit immediately changes the two clocks from 60 and 20 to 59 and 19. No visibility tail here."
+      }
+    },
+    {
+      "at": "01935B",
+      "count": 33,
+      "m": 8,
+      "x": 8,
+      "role": "Dissolve effect attempts",
+      "notes": {
+        "01935F": "Stop emitting once the shorter clock is zero.",
+        "019364": "Use the decremented byte. Trigger at 16, 12, 8, 4 and 0 on visits 4, 8, 12, 16 and 20.",
+        "019368": "Up to three per qualifying visit.",
+        "01936F": "Failure stops this burst, leaving existing children intact.",
+        "01937B": "Effect ID $0C, subtype $22.",
+        "019387": "Take low four random bits and subtract eight after adding integer X.",
+        "019397": "Use a separate low three bits for the nonnegative Y offset.",
+        "0193A7": "Only a successful spawn continues the loop."
+      }
+    },
+    {
+      "at": "0193A9",
+      "count": 2,
+      "m": 8,
+      "x": 16,
+      "role": "Return to countdown",
+      "notes": {
+        "0193A9": "Always restore byte indices."
+      }
+    },
+    {
+      "at": "01929A",
+      "count": 10,
+      "m": 8,
+      "x": 8,
+      "role": "Splash marker and droplet gate",
+      "notes": {
+        "01929C": "Negative marker bypasses the once-only path.",
+        "0192A2": "Only nonzero nonnegative script flags qualify.",
+        "0192A6": "Every splash subtype requested by this charged controller is nonzero, bypassing the separate type $18 producer.",
+        "0192AD": "Latch $FF even when the subtype blocked the call."
+      }
+    },
+    {
+      "at": "0192AF",
+      "count": 10,
+      "m": 8,
+      "x": 8,
+      "role": "Advance impact or splash",
+      "notes": {
+        "0192AF": "Try effects before advancing the script.",
+        "0192B8": "Require bit 7 in the new flags.",
+        "0192BC": "Only remaining duration one also qualifies.",
+        "0192C2": "Select release for the next dispatch."
+      }
+    },
+    {
+      "at": "01965B",
+      "count": 32,
+      "m": 8,
+      "x": 8,
+      "role": "Timed splash effects",
+      "notes": {
+        "019665": "Emit only when the low nibble of $09CC is zero.",
+        "019669": "Three attempts.",
+        "01966F": "Save the surface word. Multiply its low byte by eight for the row offset.",
+        "01967C": "X displacement table. Only three of four words in each row are used.",
+        "019683": "Y displacement table has matching row stride.",
+        "01968A": "One failed allocation still returns to the caller loop.",
+        "019695": "Advance by two bytes per attempt. Restore the original surface after all three."
+      }
+    },
+    {
+      "at": "01969D",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Return from effect loop",
+      "notes": {
+        "01969D": "Restored P gives M8 and X8."
+      }
+    },
+    {
+      "at": "01969E",
+      "count": 31,
+      "m": 16,
+      "x": 16,
+      "role": "One secondary effect attempt",
+      "notes": {
+        "0196A5": "Skip just this attempt when no effect slot remains.",
+        "0196AC": "This is ID $10 in the separate $1818 pool. It cannot recursively dispatch the shot.",
+        "0196B6": "Subtype $0D and byte +$02 set to $10.",
+        "0196CB": "Place by signed 16-bit displacements.",
+        "0196D7": "Zero horizontal velocity.",
+        "0196E2": "Set vertical velocity to $0100 through $01FF."
+      }
+    },
+    {
+      "at": "0196E9",
+      "count": 1,
+      "m": 16,
+      "x": 16,
+      "role": "Return to the effect loop",
+      "notes": {
+        "0196E9": "Restore M16 and X16 on both outcomes."
+      }
+    },
+    {
+      "at": "02D859",
+      "count": 13,
+      "m": 8,
+      "x": 16,
+      "role": "Free effect search",
+      "notes": {
+        "02D859": "Check a leading zero word at stride $20 from $1818 up to but excluding $1D18. Return via $D8C1 on success."
+      }
+    },
+    {
+      "at": "019460",
+      "count": 6,
+      "m": 8,
+      "x": 8,
+      "role": "Shared visibility exit",
+      "notes": {
+        "019460": "Check the camera range and submit retained shots.",
+        "019466": "Keep the current state when +$0E is nonzero.",
+        "01946A": "A rejection schedules state $0A, without releasing this visit."
+      }
+    },
+    {
+      "at": "02D636",
+      "count": 18,
+      "m": 8,
+      "x": 8,
+      "role": "Camera rejection",
+      "notes": {
+        "02D645": "Require unsigned X minus camera X plus 32 below 320.",
+        "02D654": "Require unsigned Y minus camera Y plus 32 below 288.",
+        "02D658": "Clear the entire byte on either rejection."
+      }
+    },
+    {
+      "at": "02D65B",
+      "count": 8,
+      "m": 16,
+      "x": 8,
+      "role": "Accepted position",
+      "notes": {
+        "02D65B": "Write $81 before choosing a submission routine by +$12."
+      }
+    },
+    {
+      "at": "02D6F8",
+      "count": 17,
+      "m": 8,
+      "x": 8,
+      "role": "Velocity update",
+      "notes": {
+        "02D701": "Negating the difference gives old Y velocity minus unsigned +$1E.",
+        "02D70F": "Apply the equivalent subtraction for X.",
+        "02D717": "Integrate before the caller clamps the high vertical byte."
+      }
+    },
+    {
+      "at": "02D78F",
+      "count": 25,
+      "m": 16,
+      "x": 8,
+      "role": "Fixed-point integration",
+      "notes": {
+        "02D793": "Add signed X speed into the low word of a three-byte position and propagate carry with sign extension.",
+        "02D7A9": "Subtract upward speed from the three-byte Y position.",
+        "02D7BB": "Include the low-word borrow."
+      }
+    },
+    {
+      "at": "02D7C1",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Return to flight",
+      "notes": {
+        "02D7C1": "P restores byte mode at the charged call site."
+      }
+    },
+    {
+      "at": "04A412",
+      "count": 20,
+      "m": 8,
+      "x": 8,
+      "role": "Player launcher prerequisites",
+      "notes": {
+        "04A416": "Compare current count with the previous limit before refreshing it.",
+        "04A424": "Reject a pending selection.",
+        "04A432": "The $02 selection must pass this lock and the +$7D test."
+      }
+    },
+    {
+      "at": "04A44A",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Ordinary allocation attempt",
+      "notes": {
+        "04A44A": "The ordinary path calls the same shot search as the paired launch.",
+        "04A44E": "Failure exits before the builder. The search returns 16-bit X."
+      }
+    },
+    {
+      "at": "04A450",
+      "count": 4,
+      "m": 8,
+      "x": 16,
+      "role": "Try the builder",
+      "notes": {
+        "04A453": "Zero takes the common abort.",
+        "04A456": "Retain the incremented builder result."
+      }
+    },
+    {
+      "at": "04A470",
+      "count": 15,
+      "m": 8,
+      "x": 16,
+      "role": "Activate after the late lock",
+      "notes": {
+        "04A472": "Nonzero +$3D can still prevent activation.",
+        "04A474": "Increment the player count and slot status separately.",
+        "04A48A": "Nonzero selection skips LDY +$B6 and leaves Y at zero.",
+        "04A48F": "A charged Acid Burst therefore starts with subtype zero."
+      }
+    },
+    {
+      "at": "04A4CA",
+      "count": 21,
+      "m": 8,
+      "x": 16,
+      "role": "Charged builder gate",
+      "notes": {
+        "04A4D6": "For selection $02, request four falls through all exceptional comparisons.",
+        "04A4E8": "Reject if there is an existing shot.",
+        "04A4EE": "Require both lock bytes clear for this path."
+      }
+    },
+    {
+      "at": "04A4F3",
+      "count": 49,
+      "m": 8,
+      "x": 16,
+      "role": "Form the player shot ID",
+      "notes": {
+        "04A4F7": "Preserve the destination in Y.",
+        "04A50A": "Store the initial candidate before a possible special remap.",
+        "04A52B": "Bit 3 of +$AC bypasses the debit helper. The charged mapping here assumes the ordinary path.",
+        "04A52F": "Request four sets scratch to $000B on the funded path.",
+        "04A53E": "Add $0B to selection $02 divided by two, giving $0C.",
+        "04A542": "With DBR $06 and zero high index byte, read $06:B397 = $10.",
+        "04A547": "Store the weapon ID in the chosen record.",
+        "04A552": "This transfer sets the return flags from the slot address."
+      }
+    },
+    {
+      "at": "04A55A",
+      "count": 46,
+      "m": 8,
+      "x": 16,
+      "role": "Choose the second remap row",
+      "notes": {
+        "04A566": "Player selection at $0A0B is the same byte as player D+$33.",
+        "04A585": "Empty masked balance rejects the request.",
+        "04A596": "The first debit leaves basic row offset zero.",
+        "04A5A2": "Only request four continues here.",
+        "04A5CD": "Store $000B for the alternate row."
+      }
+    },
+    {
+      "at": "04A5D1",
+      "count": 3,
+      "m": 8,
+      "x": 16,
+      "role": "Successful debit return",
+      "notes": {
+        "04A5D1": "Restore the slot index and clear carry."
+      }
+    },
+    {
+      "at": "04A5D4",
+      "count": 1,
+      "m": 16,
+      "x": 8,
+      "role": "Abort status restoration",
+      "notes": {
+        "04A5D4": "Restore widths first."
+      }
+    },
+    {
+      "at": "04A5D5",
+      "count": 3,
+      "m": 8,
+      "x": 16,
+      "role": "No balance",
+      "notes": {
+        "04A5D5": "Return carry and zero set."
+      }
+    },
+    {
+      "at": "04BCA2",
+      "count": 25,
+      "m": 8,
+      "x": 8,
+      "role": "Read the layout pointer",
+      "notes": {
+        "04BCAD": "Only negative +$17 follows this lookup.",
+        "04BCB6": "The low byte of the pushed word sets DBR $05 for the indexed indirect read.",
+        "04BCCF": "Read a word relative to the actor layout pointer, indexed by twice the low seven selector bits.",
+        "04BCD1": "Add the layout base to form the resulting offset."
+      }
+    },
+    {
+      "at": "04C0F7",
+      "count": 17,
+      "m": 8,
+      "x": 8,
+      "role": "Contact service entry",
+      "notes": {
+        "04C0FD": "A null descriptor returns before clearing any flag.",
+        "04C10C": "Clear only +$2B. Preserve +$2C.",
+        "04C10E": "Run horizontal contact before the vertical test."
+      }
+    },
+    {
+      "at": "04C116",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Return from terrain probe",
+      "notes": {
+        "04C116": "Caller uses byte mode."
+      }
+    },
+    {
+      "at": "04B967",
+      "count": 24,
+      "m": 8,
+      "x": 8,
+      "role": "Initialize animation control",
+      "notes": {
+        "04B976": "Group number times three selects the long group pointer.",
+        "04B97C": "Group $05 selects $3F:800F.",
+        "04B989": "Load the third byte into DBR.",
+        "04B992": "Double the low script selector for the relative word lookup.",
+        "04B996": "Resolve the offset within the selected bank."
+      }
+    },
+    {
+      "at": "04B94A",
+      "count": 16,
+      "m": 8,
+      "x": 8,
+      "role": "Step animation control",
+      "notes": {
+        "04B94E": "Decrement remaining duration before doing any frame work.",
+        "04B956": "With DBR $3F advance the active word by three.",
+        "04B95F": "Negative flags select a further relative step."
+      }
+    },
+    {
+      "at": "04A459",
+      "count": 10,
+      "m": 8,
+      "x": 16,
+      "role": "Intervening launcher checks",
+      "notes": {
+        "04A459": "A control service and attribute gate precede the late lock."
+      }
+    },
+    {
+      "at": "04B998",
+      "count": 14,
+      "m": 16,
+      "x": 16,
+      "role": "Publish script control fields",
+      "notes": {
+        "04B998": "Initialization reaches this with X16. The step path has X8. The following SEP unifies both.",
+        "04B99E": "Load the duration.",
+        "04B9A4": "Copy flags.",
+        "04B9AD": "Mark the selector for layout update."
+      }
+    },
+    {
+      "at": "04B9B1",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Return to the weapon",
+      "notes": {
+        "04B9B1": "Restore original status before the long return."
+      }
+    },
+    {
+      "at": "04BE69",
+      "count": 23,
+      "m": 8,
+      "x": 16,
+      "role": "Material sample coordinates",
+      "notes": {
+        "04BE6B": "Sign-extend +$29 and add to integer X.",
+        "04BE7E": "Apply signed +$2A to integer Y separately. These offsets are not cleared in the charged launch code."
+      }
+    }
+  ],
+  "fields": [
+    {
+      "base": "Player shot D",
+      "offset": "+$01",
+      "size": 1,
+      "meaning": "Even main offset. $0A schedules release on a later service.",
+      "refs": [
+        "01946D",
+        "019480",
+        "0195A4",
+        "01946A"
+      ]
+    },
+    {
+      "base": "Player shot D",
+      "offset": "+$02",
+      "size": 1,
+      "meaning": "Active byte offset. The two substate tables interpret offset four differently.",
+      "refs": [
+        "019548",
+        "0194CF",
+        "01952E",
+        "019604",
+        "0191F1"
+      ]
+    },
+    {
+      "base": "Player shot D",
+      "offset": "+$0B",
+      "size": 1,
+      "meaning": "Zero for high, $80 for low, $07/$0A/$0B for floor, upper and side splash.",
+      "refs": [
+        "0194A0",
+        "0194F5",
+        "019532",
+        "01963F"
+      ]
+    },
+    {
+      "base": "Player shot D",
+      "offset": "+$0E",
+      "size": 1,
+      "meaning": "Camera status checked after submission.",
+      "refs": [
+        "019464"
+      ]
+    },
+    {
+      "base": "Player shot D",
+      "offset": "+$0F",
+      "size": 1,
+      "meaning": "Script flag sign and nonzero tests.",
+      "refs": [
+        "019555",
+        "01929E",
+        "0192B6"
+      ]
+    },
+    {
+      "base": "Player shot D",
+      "offset": "+$11",
+      "size": 1,
+      "meaning": "Bit 6 mirrors horizontal motion and changes on wall contact.",
+      "refs": [
+        "0194BB",
+        "0195D9",
+        "018CA7"
+      ]
+    },
+    {
+      "base": "Player shot D",
+      "offset": "+$13",
+      "size": 1,
+      "meaning": "Script ticks remaining. One with negative flags selects cleanup.",
+      "refs": [
+        "0192BA"
+      ]
+    },
+    {
+      "base": "Player shot D",
+      "offset": "+$1A",
+      "size": 2,
+      "meaning": "Signed 8.8 X velocity.",
+      "refs": [
+        "019503",
+        "01951A",
+        "0195CE",
+        "0195E6"
+      ]
+    },
+    {
+      "base": "Player shot D",
+      "offset": "+$1C",
+      "size": 2,
+      "meaning": "Signed upward 8.8 velocity. +$1D alone is limited after movement.",
+      "refs": [
+        "019508",
+        "01951F",
+        "019575",
+        "0195B8",
+        "0195C5"
+      ]
+    },
+    {
+      "base": "Player shot D",
+      "offset": "+$1E",
+      "size": 2,
+      "meaning": "Unsigned vertical and horizontal decrements in that order.",
+      "refs": [
+        "0194E8",
+        "0194EC"
+      ]
+    },
+    {
+      "base": "Player shot D",
+      "offset": "+$20",
+      "size": 2,
+      "meaning": "Bank $06 descriptor. Launch has hit radii 4, splash 8. Both terrain radii are 4 with inset 5.",
+      "refs": [
+        "0194F3",
+        "019541"
+      ]
+    },
+    {
+      "base": "Player shot D",
+      "offset": "+$2B",
+      "size": 1,
+      "meaning": "Side bits 0 and 1 outrank support bit 2, then upper bit 3.",
+      "refs": [
+        "019597",
+        "0195A6",
+        "0195AC"
+      ]
+    },
+    {
+      "base": "Player shot D",
+      "offset": "+$31",
+      "size": 2,
+      "meaning": "Layout base $05:DE72, constructed by separate stores.",
+      "refs": [
+        "019495",
+        "019499"
+      ]
+    },
+    {
+      "base": "Player shot D",
+      "offset": "+$37",
+      "size": 1,
+      "meaning": "Splash marker and one-shot latch.",
+      "refs": [
+        "0194A9",
+        "019530",
+        "01929A",
+        "0192AD",
+        "0195FC"
+      ]
+    },
+    {
+      "base": "Player shot D",
+      "offset": "+$38",
+      "size": 1,
+      "meaning": "Twenty-visit emission window.",
+      "refs": [
+        "0194D5",
+        "01935D",
+        "019362"
+      ]
+    },
+    {
+      "base": "Player shot D",
+      "offset": "+$39",
+      "size": 1,
+      "meaning": "Five contacts or sixty countdown decrements.",
+      "refs": [
+        "0194BF",
+        "0194D9",
+        "01959E",
+        "01926A",
+        "019273"
+      ]
+    },
+    {
+      "base": "Player shot D",
+      "offset": "+$3A",
+      "size": 2,
+      "meaning": "Wall 0, upper 1, floor 2. Saved and temporarily scaled to an eight-byte row.",
+      "refs": [
+        "0195EC",
+        "019649",
+        "01966D",
+        "019676",
+        "01969A"
+      ]
+    },
+    {
+      "base": "Player shot D",
+      "offset": "+$3C",
+      "size": 1,
+      "meaning": "Acquired bit mask, possibly zero.",
+      "refs": [
+        "01949E",
+        "01961C"
+      ]
+    },
+    {
+      "base": "Player shot D",
+      "offset": "+$3E",
+      "size": 1,
+      "meaning": "Impact script initialization marker.",
+      "refs": [
+        "0194AB",
+        "01953A",
+        "01960B",
+        "019611"
+      ]
+    },
+    {
+      "base": "Shot D",
+      "offset": "+$04",
+      "size": 6,
+      "meaning": "Two 16.8 positions in X then Y order. The child copies integer words only.",
+      "refs": [
+        "02D791",
+        "02D7A7",
+        "01964E",
+        "019653"
+      ]
+    },
+    {
+      "base": "Shot D",
+      "offset": "+$0A",
+      "size": 1,
+      "meaning": "Player shot ID. Sibling inherits it.",
+      "refs": [
+        "80DBFF",
+        "019637",
+        "019639"
+      ]
+    },
+    {
+      "base": "Shot D",
+      "offset": "+$22",
+      "size": 4,
+      "meaning": "Ordinary pass integer X and Y snapshots.",
+      "refs": [
+        "80DBF3",
+        "80DBF7"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$0A0D",
+      "size": 1,
+      "meaning": "Player +$35. Launcher counts the primary, dry low arc and splash increment separately. All releases decrement.",
+      "refs": [
+        "04A474",
+        "019523",
+        "019529",
+        "019621"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$0A55",
+      "size": 1,
+      "meaning": "Player +$7D, incremented at initialization, decremented at release and checked by the builder.",
+      "refs": [
+        "01948A",
+        "019624",
+        "04A4EA"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$1F64",
+      "size": 1,
+      "meaning": "Shared allocation bitmap.",
+      "refs": [
+        "01A338",
+        "01A347",
+        "01961E"
+      ]
+    }
+  ],
+  "pointers": [
+    {
+      "at": "80DBAC",
+      "width": 2,
+      "bank": "80",
+      "target": "80DBEF",
+      "use": "80DBAB",
+      "meaning": "Normal weapon call in bank $80."
+    },
+    {
+      "at": "80DBD0",
+      "width": 2,
+      "bank": "80",
+      "target": "80DBF9",
+      "use": "80DBCF",
+      "meaning": "Restricted call omits the prior position writes."
+    },
+    {
+      "at": "80F7C8",
+      "width": 2,
+      "bank": "80",
+      "target": "80F844",
+      "use": "80DC03",
+      "meaning": "Shot ID $10 doubled selects the little-endian word at $F7A8+$20."
+    },
+    {
+      "at": "80F845",
+      "width": 3,
+      "bank": "01",
+      "target": "01946D",
+      "use": "80F844",
+      "meaning": "Encoded 24-bit destination for the shot controller."
+    },
+    {
+      "at": "019472",
+      "width": 2,
+      "bank": "01",
+      "target": "01947E",
+      "use": "01946F",
+      "meaning": "Initialize at even byte offset $00 in bank $01."
+    },
+    {
+      "at": "019474",
+      "width": 2,
+      "bank": "01",
+      "target": "019548",
+      "use": "01946F",
+      "meaning": "Active at even byte offset $02 in bank $01."
+    },
+    {
+      "at": "019476",
+      "width": 2,
+      "bank": "01",
+      "target": "0195FC",
+      "use": "01946F",
+      "meaning": "Impact route at even byte offset $04 in bank $01."
+    },
+    {
+      "at": "019478",
+      "width": 2,
+      "bank": "01",
+      "target": "0195FC",
+      "use": "01946F",
+      "meaning": "Impact route at even byte offset $06 in bank $01."
+    },
+    {
+      "at": "01947A",
+      "width": 2,
+      "bank": "01",
+      "target": "0195FC",
+      "use": "01946F",
+      "meaning": "Impact route at even byte offset $08 in bank $01."
+    },
+    {
+      "at": "01947C",
+      "width": 2,
+      "bank": "01",
+      "target": "01961C",
+      "use": "01946F",
+      "meaning": "Release at even byte offset $0A in bank $01."
+    },
+    {
+      "at": "01954D",
+      "width": 2,
+      "bank": "01",
+      "target": "019555",
+      "use": "01954A",
+      "meaning": "Initial script test at even byte offset $00 in bank $01."
+    },
+    {
+      "at": "01954F",
+      "width": 2,
+      "bank": "01",
+      "target": "019563",
+      "use": "01954A",
+      "meaning": "Travel at even byte offset $02 in bank $01."
+    },
+    {
+      "at": "019551",
+      "width": 2,
+      "bank": "01",
+      "target": "01929A",
+      "use": "01954A",
+      "meaning": "Splash at even byte offset $04 in bank $01."
+    },
+    {
+      "at": "019553",
+      "width": 2,
+      "bank": "01",
+      "target": "01926A",
+      "use": "01954A",
+      "meaning": "Dissolve at even byte offset $06 in bank $01."
+    },
+    {
+      "at": "0191FA",
+      "width": 2,
+      "bank": "01",
+      "target": "01926A",
+      "use": "0191F3",
+      "meaning": "Offset four in this shared table selects the countdown even though offset four in the charged table selects splash processing."
+    },
+    {
+      "at": "3F800F",
+      "width": 3,
+      "bank": "3F",
+      "target": "3F836B",
+      "use": "04B97C",
+      "meaning": "Group five pointer at base plus fifteen bytes. The layout table uses another bank."
+    },
+    {
+      "at": "0194F1",
+      "width": 2,
+      "bank": "06",
+      "target": "06B875",
+      "use": "0194F0",
+      "meaning": "Launch descriptor, 16-bit immediate with assumed DBR $06."
+    },
+    {
+      "at": "01953F",
+      "width": 2,
+      "bank": "06",
+      "target": "06B889",
+      "use": "01953E",
+      "meaning": "Splash descriptor under the same data bank."
+    },
+    {
+      "at": "01967D",
+      "width": 3,
+      "bank": "06",
+      "target": "06B90D",
+      "use": "01967C",
+      "meaning": "Absolute long indexed base for effect X offsets."
+    },
+    {
+      "at": "019684",
+      "width": 3,
+      "bank": "06",
+      "target": "06B8C5",
+      "use": "019683",
+      "meaning": "Absolute long indexed base for effect Y offsets."
+    },
+    {
+      "at": "04A543",
+      "width": 2,
+      "bank": "06",
+      "target": "06B38B",
+      "use": "04A542",
+      "meaning": "Indexed remap base under DBR $06. Each row has eleven byte entries."
+    },
+    {
+      "at": "04A44B",
+      "width": 3,
+      "bank": "02",
+      "target": "02D8C4",
+      "use": "04A44A",
+      "meaning": "Allocate a primary shot."
+    },
+    {
+      "at": "04A451",
+      "width": 2,
+      "bank": "04",
+      "target": "04A4CA",
+      "use": "04A450",
+      "meaning": "Build the funded shot."
+    },
+    {
+      "at": "04A530",
+      "width": 2,
+      "bank": "04",
+      "target": "04A55A",
+      "use": "04A52F",
+      "meaning": "Debit and select remap row."
+    },
+    {
+      "at": "01949C",
+      "width": 2,
+      "bank": "01",
+      "target": "01A331",
+      "use": "01949B",
+      "meaning": "Acquire the bit mask."
+    },
+    {
+      "at": "0194AE",
+      "width": 2,
+      "bank": "01",
+      "target": "018C2F",
+      "use": "0194AD",
+      "meaning": "Position from player pose."
+    },
+    {
+      "at": "0194C6",
+      "width": 3,
+      "bank": "02",
+      "target": "02DF16",
+      "use": "0194C5",
+      "meaning": "Stage and water test."
+    },
+    {
+      "at": "0194E1",
+      "width": 3,
+      "bank": "04",
+      "target": "04B967",
+      "use": "0194E0",
+      "meaning": "Initialize the launch script."
+    },
+    {
+      "at": "0194E5",
+      "width": 3,
+      "bank": "04",
+      "target": "04BCA2",
+      "use": "0194E4",
+      "meaning": "Apply pending layout."
+    },
+    {
+      "at": "019500",
+      "width": 3,
+      "bank": "01",
+      "target": "018CA4",
+      "use": "0194FF",
+      "meaning": "Apply launch facing."
+    },
+    {
+      "at": "01950F",
+      "width": 2,
+      "bank": "01",
+      "target": "01962B",
+      "use": "01950E",
+      "meaning": "Try the second arc."
+    },
+    {
+      "at": "019564",
+      "width": 3,
+      "bank": "04",
+      "target": "04B94A",
+      "use": "019563",
+      "meaning": "Advance travel script."
+    },
+    {
+      "at": "01956C",
+      "width": 3,
+      "bank": "02",
+      "target": "02D6F8",
+      "use": "01956B",
+      "meaning": "Integrate both axes."
+    },
+    {
+      "at": "019581",
+      "width": 3,
+      "bank": "04",
+      "target": "04BE4F",
+      "use": "019580",
+      "meaning": "Read sampled material."
+    },
+    {
+      "at": "019589",
+      "width": 2,
+      "bank": "01",
+      "target": "019340",
+      "use": "019588",
+      "meaning": "Water alignment."
+    },
+    {
+      "at": "019594",
+      "width": 3,
+      "bank": "04",
+      "target": "04C0F7",
+      "use": "019593",
+      "meaning": "Resolve terrain."
+    },
+    {
+      "at": "0195F1",
+      "width": 2,
+      "bank": "01",
+      "target": "01962B",
+      "use": "0195F0",
+      "meaning": "Try a splash."
+    },
+    {
+      "at": "019609",
+      "width": 2,
+      "bank": "01",
+      "target": "0191F1",
+      "use": "019608",
+      "meaning": "Redirect marked impact."
+    },
+    {
+      "at": "01961A",
+      "width": 2,
+      "bank": "01",
+      "target": "0192AF",
+      "use": "019619",
+      "meaning": "Common hit tail."
+    },
+    {
+      "at": "019628",
+      "width": 3,
+      "bank": "02",
+      "target": "02D933",
+      "use": "019627",
+      "meaning": "Long tail to clear the slot."
+    },
+    {
+      "at": "01962F",
+      "width": 3,
+      "bank": "02",
+      "target": "02D8C4",
+      "use": "01962E",
+      "meaning": "Find a secondary weapon record."
+    },
+    {
+      "at": "019276",
+      "width": 2,
+      "bank": "01",
+      "target": "01935B",
+      "use": "019275",
+      "meaning": "Dissolve effects."
+    },
+    {
+      "at": "01936C",
+      "width": 3,
+      "bank": "02",
+      "target": "02D859",
+      "use": "01936B",
+      "meaning": "Find a bubble slot."
+    },
+    {
+      "at": "0192B0",
+      "width": 2,
+      "bank": "01",
+      "target": "01965B",
+      "use": "0192AF",
+      "meaning": "Periodic effects."
+    },
+    {
+      "at": "01968B",
+      "width": 2,
+      "bank": "01",
+      "target": "01969E",
+      "use": "01968A",
+      "meaning": "Attempt one effect."
+    },
+    {
+      "at": "0196A2",
+      "width": 3,
+      "bank": "02",
+      "target": "02D859",
+      "use": "0196A1",
+      "meaning": "Find an effect slot."
+    },
+    {
+      "at": "019461",
+      "width": 3,
+      "bank": "02",
+      "target": "02D636",
+      "use": "019460",
+      "meaning": "Check camera bounds."
+    }
+  ],
+  "gaps": [
+    "Static review only. No observed game timing, collision trace or proof of full XSharp parity. Compare visit ordering against OnThink skipping the launch frame and the direct C# spawn of the lower arc.",
+    "External writers selecting impact states and initialization of all reused bytes remain unresolved. On the marked impact route the forced shared offset four uses the existing countdown. The dry low arc counts itself only after the water gate. Neither implies a confirmed runtime fault.",
+    "DBR $06 and zero high remap index byte are assumed at the ordinary builder. The $AC override, other callers and the distinct ordinary-shot droplet producer are outside this path."
+  ]
+}

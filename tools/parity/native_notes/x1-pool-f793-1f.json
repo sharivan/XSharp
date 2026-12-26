@@ -1,0 +1,1425 @@
+{
+  "id": "x1-pool-f793-1f",
+  "game": "X1",
+  "title": "Dripping Lava emitter and falling projectile",
+  "summary": "X1 USA 1.0 SHA-1 449A00631208FBCC8D58209E66D0D488674B7FB1. The $F793 pool has no stage-placement family. Its $1F projectile comes from type 3 actor $4C, mapped by BaseEngine to DrippingLava. The six matching stage $04 emitter rows in the source and 04.xlevel have parameter zero. They are index 69 at $85:90DB (5760,591), 72 at $85:90F3 (5952,591), 73 at $85:90FB (6144,639), 78 at $85:9123 (6592,623), 80 at $85:9133 (6752,623) and 82 at $85:9143 (6880,623). The parent waits for a sequence marker and 21 updates, attempts one independent drop, then chooses a repeat delay even if no slot was free. The child probes material eight pixels below its current integer position before moving. Any nonzero material suppresses contact and begins impact in the same call. During unobstructed flight, starting from zero speed, the displacement after n admitted movement calls is n(n+1)/8 pixels before integer extraction or wrapping. Only a change to the entire player HP byte suppresses further processing after the contact service. The routine does not test its return code. M and X enter at eight bits from the slot loops. Allocation uses word X. Position and collision words use explicit REP. Static data words use the established X1 DB $86 and indexed calls use the current program bank.",
+  "sources": [
+    "XSharp/Engine/BaseEngine.cs",
+    "XSharp/Engine/Entities/Enemies/DrippingLava.cs",
+    "XSharp.LevelSandbox/Assets/Levels/X1/04.xlevel",
+    "docs/levels/native-stage-variants.md",
+    "docs/enemies/native/review/X1-FlamePillar.md",
+    "docs/parity/native-code/x1/x1-actor-flame-pillar.md",
+    "docs/parity/native-code/x1/x1-proximity.md",
+    "docs/parity/native-code/x1/x1-service-80d2c1.md",
+    "docs/parity/native-code/x1/x1-service-849b03.md",
+    "docs/parity/native-code/x1/x1-service-8490a0.md"
+  ],
+  "blocks": [
+    {
+      "at": "80D24D",
+      "m": 8,
+      "x": 8,
+      "count": 4,
+      "role": "Choose restricted scheduling when $1F14 is nonzero.",
+      "notes": {
+        "80D250": "Zero selects the normal pass.",
+        "80D252": "Otherwise visit a larger range and filter by status."
+      }
+    },
+    {
+      "at": "80D257",
+      "m": 8,
+      "x": 8,
+      "count": 1,
+      "role": "Request the ordinary projectile pass.",
+      "notes": {
+        "80D257": "Call the eight-slot loop."
+      }
+    },
+    {
+      "at": "80D4A3",
+      "m": 8,
+      "x": 8,
+      "count": 14,
+      "role": "Visit the ordinary records in ascending order.",
+      "notes": {
+        "80D4A5": "First address $1428.",
+        "80D4A8": "Make the slot the direct page.",
+        "80D4A9": "Force byte A and byte indexes.",
+        "80D4AD": "Skip empty records.",
+        "80D4AF": "Subroutine dispatch will save integer coordinates.",
+        "80D4B5": "Advance by $40.",
+        "80D4BB": "Repeat below $1628."
+      }
+    },
+    {
+      "at": "80D4C0",
+      "m": 8,
+      "x": 8,
+      "count": 9,
+      "role": "Test restricted eligibility.",
+      "notes": {
+        "80D4C2": "This pass begins at $1228, before the normal range.",
+        "80D4CA": "Skip zero.",
+        "80D4CC": "Positive status skips logic. The spawner initializes $1F to status one.",
+        "80D4CE": "Negative status enters after the position snapshot."
+      }
+    },
+    {
+      "at": "80D4D3",
+      "m": 8,
+      "x": 8,
+      "count": 10,
+      "role": "Refresh presentation for a positive record.",
+      "notes": {
+        "80D4D5": "Skip if the previous visibility high bit is clear.",
+        "80D4D7": "This call does not decrement the projectile timer or move it.",
+        "80D4DE": "Keep the 64-byte stride.",
+        "80D4E4": "End at the normal exclusive bound."
+      }
+    },
+    {
+      "at": "80D4E9",
+      "m": 8,
+      "x": 8,
+      "count": 12,
+      "role": "Route a live projectile by ID.",
+      "notes": {
+        "80D4ED": "Save integer X.",
+        "80D4F1": "Save integer Y.",
+        "80D4F3": "Restricted calls enter here.",
+        "80D4F7": "Clear bit seven of the old visibility byte.",
+        "80D4FB": "Double ID $1F to $3E in byte mode.",
+        "80D4FD": "Use $F793+$3E in the program bank."
+      }
+    },
+    {
+      "at": "80F88F",
+      "m": 8,
+      "x": 8,
+      "count": 2,
+      "role": "Enter the falling projectile controller.",
+      "notes": {
+        "80F88F": "Long call with D addressing the slot.",
+        "80F893": "Return to the selected slot loop."
+      }
+    },
+    {
+      "at": "87858F",
+      "m": 8,
+      "x": 8,
+      "count": 17,
+      "role": "Run the local state first, then check damage and visibility.",
+      "notes": {
+        "87858F": "Load the raw even routine byte.",
+        "878591": "Select one of three near calls.",
+        "878596": "A pending removal bypasses both contact and visibility.",
+        "87859A": "Impact skips contact even on the update that detects terrain.",
+        "87859C": "Read the entire player HP byte including bit seven.",
+        "87859F": "Save the pre-contact value locally.",
+        "8785A1": "Attempt the shared player or vehicle interaction.",
+        "8785A8": "Compare the entire player byte with the snapshot.",
+        "8785AA": "A difference immediately removes the projectile.",
+        "8785AC": "Otherwise refresh visibility using current coordinates.",
+        "8785B2": "A nonzero refreshed result survives.",
+        "8785B4": "Clear the projectile without the actor event-release step."
+      }
+    },
+    {
+      "at": "8785BF",
+      "m": 8,
+      "x": 8,
+      "count": 24,
+      "role": "Initialize projectile state.",
+      "notes": {
+        "8785C1": "Select flight for the next dispatch.",
+        "8785C3": "Set local HP to two.",
+        "8785C7": "Set the receiver byte to one.",
+        "8785CB": "Set contact damage to two.",
+        "8785CF": "Set presentation index six.",
+        "8785D1": "Clear pending removal.",
+        "8785D3": "Clear contact suppression.",
+        "8785D5": "Reset the one-shot marker latch.",
+        "8785D9": "Repeat the receiver assignment.",
+        "8785E0": "Install descriptor $C360.",
+        "8785E4": "Horizontal probe displacement zero.",
+        "8785E8": "Vertical probe displacement plus eight.",
+        "8785EC": "Start sequence two. There is no flight integration on this call."
+      }
+    },
+    {
+      "at": "8785F1",
+      "m": 8,
+      "x": 8,
+      "count": 10,
+      "role": "Probe before movement.",
+      "notes": {
+        "8785F1": "Test the current point displaced by the probe bytes.",
+        "8785F5": "Test the returned byte for exact zero.",
+        "8785F7": "Only zero permits movement.",
+        "8785FB": "Start sequence three on a nonzero result.",
+        "878601": "Inhibit subsequent contact.",
+        "878605": "Select impact routine four.",
+        "878607": "Skip both motion and sequence advancement on the transition."
+      }
+    },
+    {
+      "at": "87860A",
+      "m": 8,
+      "x": 8,
+      "count": 3,
+      "role": "Integrate one falling step.",
+      "notes": {
+        "87860A": "Subtract $40 from upward velocity before updating position.",
+        "87860E": "Advance the current sequence.",
+        "878612": "Return to the shared post-state checks."
+      }
+    },
+    {
+      "at": "878613",
+      "m": 8,
+      "x": 8,
+      "count": 13,
+      "role": "Process impact markers.",
+      "notes": {
+        "878615": "Once latched bypass the cue test.",
+        "878619": "Only the exact value one triggers the request.",
+        "87861F": "Latch before calling the service.",
+        "878623": "Issue a single control request.",
+        "878627": "Reread the marker.",
+        "878629": "Negative marks completion.",
+        "87862B": "Otherwise advance the sequence once.",
+        "87862F": "Finish without movement."
+      }
+    },
+    {
+      "at": "878632",
+      "m": 8,
+      "x": 8,
+      "count": 3,
+      "role": "End the impact.",
+      "notes": {
+        "878634": "The shared tail consumes this flag in the same dispatch."
+      }
+    },
+    {
+      "at": "80D556",
+      "m": 8,
+      "x": 8,
+      "count": 4,
+      "role": "Select the parent by the type 3 actor ID.",
+      "notes": {
+        "80D558": "Double $4C to byte offset $98.",
+        "80D55A": "Use the separate actor table based at $F8F3."
+      }
+    },
+    {
+      "at": "80FB43",
+      "m": 8,
+      "x": 8,
+      "count": 2,
+      "role": "Call the stage 04 emitter.",
+      "notes": {
+        "80FB43": "Long call to the actor with ID $4C.",
+        "80FB47": "The near return also works after offscreen cleanup leaves 16-bit indexes."
+      }
+    },
+    {
+      "at": "87C994",
+      "m": 8,
+      "x": 8,
+      "count": 8,
+      "role": "Dispatch the parent and run its post-state checks.",
+      "notes": {
+        "87C996": "Four program-bank words lead to setup, marker wait, spawn countdown or repeat wait.",
+        "87C999": "Contact is still checked on the parent.",
+        "87C99D": "Present the stationary actor separately.",
+        "87C9A1": "Use the wider retention bounds.",
+        "87C9A5": "Carry clear keeps the emitter.",
+        "87C9A7": "Otherwise release its own stage event."
+      }
+    },
+    {
+      "at": "87C9B4",
+      "m": 8,
+      "x": 8,
+      "count": 17,
+      "role": "Initialize the emitter.",
+      "notes": {
+        "87C9B4": "Common actor setup selects routine two.",
+        "87C9BA": "Set parent HP to one.",
+        "87C9BE": "Set contact damage to two.",
+        "87C9C2": "Presentation index four.",
+        "87C9C6": "Set the local inhibition byte.",
+        "87C9CF": "Install descriptor $D311.",
+        "87C9D5": "Start sequence zero."
+      }
+    },
+    {
+      "at": "87C9DA",
+      "m": 8,
+      "x": 8,
+      "count": 9,
+      "role": "Check for a negative marker before advancing the parent sequence.",
+      "notes": {
+        "87C9DC": "A nonnegative marker keeps waiting.",
+        "87C9E0": "Select routine four.",
+        "87C9E4": "Start sequence one.",
+        "87C9EA": "Set the spawn delay to 21 admitted parent calls.",
+        "87C9EC": "Skip the sequence step on transition."
+      }
+    },
+    {
+      "at": "87C9EF",
+      "m": 8,
+      "x": 8,
+      "count": 2,
+      "role": "Continue waiting for the marker.",
+      "notes": {
+        "87C9EF": "Advance one update.",
+        "87C9F3": "Return to the common parent checks."
+      }
+    },
+    {
+      "at": "87C9F4",
+      "m": 8,
+      "x": 8,
+      "count": 17,
+      "role": "Request a falling projectile on countdown expiry.",
+      "notes": {
+        "87C9F6": "Only the zero result reaches allocation.",
+        "87C9F8": "Try a child before changing the parent phase.",
+        "87C9FD": "Enter phase six whether or not the request succeeded.",
+        "87CA01": "Restart sequence zero.",
+        "87CA05": "Advance the shared generator even after a failed request.",
+        "87CA09": "Keep two low bits.",
+        "87CA0B": "Zero selects 80.",
+        "87CA0F": "One selects 60.",
+        "87CA13": "Two selects 40. Three falls through to 80.",
+        "87CA17": "Store 80."
+      }
+    },
+    {
+      "at": "87CA1C",
+      "m": 8,
+      "x": 8,
+      "count": 3,
+      "role": "Store the middle delay.",
+      "notes": {
+        "87CA1E": "Store 60."
+      }
+    },
+    {
+      "at": "87CA23",
+      "m": 8,
+      "x": 8,
+      "count": 3,
+      "role": "Store the short delay and join the common exit.",
+      "notes": {
+        "87CA25": "Store 40.",
+        "87CA27": "All three delays skip the pre-spawn animation step."
+      }
+    },
+    {
+      "at": "87CA2A",
+      "m": 8,
+      "x": 8,
+      "count": 2,
+      "role": "Advance during the 21-count wait.",
+      "notes": {
+        "87CA2A": "Only the first twenty countdown calls reach the sequence service.",
+        "87CA2E": "The allocation call returns here without advancing."
+      }
+    },
+    {
+      "at": "87CA2F",
+      "m": 8,
+      "x": 8,
+      "count": 5,
+      "role": "Count down the repeat delay.",
+      "notes": {
+        "87CA31": "A nonzero result advances the current sequence.",
+        "87CA35": "Zero restores phase two.",
+        "87CA37": "Return without testing the phase-two marker until the next dispatch."
+      }
+    },
+    {
+      "at": "87CA3A",
+      "m": 8,
+      "x": 8,
+      "count": 2,
+      "role": "Wait for the repeat timer.",
+      "notes": {
+        "87CA3A": "Advance on nonfinal calls."
+      }
+    },
+    {
+      "at": "87CA3F",
+      "m": 8,
+      "x": 8,
+      "count": 24,
+      "role": "Try to create one independent child.",
+      "notes": {
+        "87CA41": "Search the $1428 projectile pool with word indexes.",
+        "87CA45": "Exhaustion skips all writes and returns to the parent delay selection.",
+        "87CA47": "Claim the free record.",
+        "87CA4C": "Store projectile ID $1F.",
+        "87CA51": "Inherit the byte at offset $18.",
+        "87CA56": "Copy parent attributes.",
+        "87CA5B": "Inherit the sequence family.",
+        "87CA60": "Set downward acceleration to 64 subpixels per update squared.",
+        "87CA63": "Clear the adjacent acceleration byte.",
+        "87CA6A": "Copy only integer X.",
+        "87CA6F": "Copy only integer Y.",
+        "87CA72": "No initial horizontal velocity.",
+        "87CA75": "No initial vertical velocity.",
+        "87CA78": "Restore byte widths on both exits."
+      }
+    },
+    {
+      "at": "828358",
+      "m": 8,
+      "x": 16,
+      "count": 13,
+      "role": "Search for free projectile storage.",
+      "notes": {
+        "82835A": "Start at $1428.",
+        "82835D": "The test covers both occupancy and routine, unlike the scheduler.",
+        "828360": "A zero word returns the current X.",
+        "828364": "Try the next record 64 bytes later.",
+        "828368": "The exclusive limit gives eight records.",
+        "82836F": "Return one with Z clear on exhaustion."
+      }
+    },
+    {
+      "at": "82833B",
+      "m": 16,
+      "x": 16,
+      "count": 2,
+      "role": "Report allocator success.",
+      "notes": {
+        "82833B": "Set Z and return to byte A, keeping the full address in X."
+      }
+    },
+    {
+      "at": "82827D",
+      "m": 8,
+      "x": 8,
+      "count": 23,
+      "role": "Prepare an actor by ID.",
+      "notes": {
+        "82827F": "Write phase two.",
+        "828287": "Form twice ID minus two.",
+        "82828A": "For $4C the operand plus $96 resolves to $86:A67A.",
+        "82828F": "Read the adjacent lookup selector.",
+        "828297": "Set the byte later copied to the child.",
+        "82829D": "Set attributes later copied to the child.",
+        "8282A3": "Clear both speeds and acceleration as words."
+      }
+    },
+    {
+      "at": "849086",
+      "m": 8,
+      "x": 8,
+      "count": 13,
+      "role": "Advance the shared random state.",
+      "notes": {
+        "849089": "Read the old little-endian seed.",
+        "84908E": "Add the original value to twice itself modulo 65536.",
+        "849091": "Move the high result byte to A low.",
+        "849094": "Write the new high byte.",
+        "849098": "Add it to the old low byte.",
+        "84909B": "Write the new low byte returned in A.",
+        "84909E": "Restore byte A for this caller."
+      }
+    },
+    {
+      "at": "84909F",
+      "m": 8,
+      "x": 8,
+      "count": 1,
+      "role": "Return the low random byte.",
+      "notes": {
+        "84909F": "The emitter masks it to two bits."
+      }
+    },
+    {
+      "at": "80DB92",
+      "m": 8,
+      "x": 8,
+      "count": 9,
+      "role": "Locate the source records for the parent.",
+      "notes": {
+        "80DB95": "Select DB $85.",
+        "80DB99": "Stage four produces offset eight.",
+        "80DB9D": "Read the stage pointer from $85:82CA."
+      }
+    },
+    {
+      "at": "8490A0",
+      "m": 8,
+      "x": 8,
+      "count": 2,
+      "role": "Enter the material sampler.",
+      "notes": {
+        "8490A0": "Pass the current direct page to the actor adapter."
+      }
+    },
+    {
+      "at": "8490A4",
+      "m": 8,
+      "x": 8,
+      "count": 10,
+      "role": "Switch from actor-relative to scratch addressing.",
+      "notes": {
+        "8490A9": "Transfer the old direct page into X.",
+        "8490AE": "Use zero as D.",
+        "8490B1": "Start the point calculation with byte A and full X."
+      }
+    },
+    {
+      "at": "8490BA",
+      "m": 8,
+      "x": 16,
+      "count": 42,
+      "role": "Look up material for the biased integer position.",
+      "notes": {
+        "8490BC": "Sign extend the X displacement, here zero.",
+        "8490C3": "Add to actor integer X.",
+        "8490CF": "Read the signed Y displacement, here eight.",
+        "8490D6": "Add before the flight step.",
+        "8490F6": "Map the point to a foreground index.",
+        "8490F9": "Read the live map word as the material index.",
+        "8490FE": "Load the low word of the material table pointer.",
+        "849103": "Read the bank byte with an adjacent extra byte.",
+        "849108": "Index the long pointer without replacing the actor position.",
+        "84910A": "Keep the low material byte only.",
+        "84910D": "Restore caller flags. The following comparison in the projectile sets its own Z."
+      }
+    },
+    {
+      "at": "84910E",
+      "m": 8,
+      "x": 8,
+      "count": 3,
+      "role": "Restore the actor context.",
+      "notes": {
+        "84910E": "Recover the original X.",
+        "84910F": "Make the projectile D again."
+      }
+    },
+    {
+      "at": "8281E8",
+      "m": 8,
+      "x": 8,
+      "count": 10,
+      "role": "Update signed upward velocity.",
+      "notes": {
+        "8281EC": "Read the word beginning at the acceleration byte.",
+        "8281EE": "Keep the unsigned vertical component.",
+        "8281F1": "Start with acceleration minus old velocity.",
+        "8281F7": "After two's complement store old velocity minus acceleration.",
+        "8281F9": "Continue into integration with a saved status."
+      }
+    },
+    {
+      "at": "82820B",
+      "m": 16,
+      "x": 8,
+      "count": 25,
+      "role": "Apply velocity to 16.8 positions.",
+      "notes": {
+        "82820B": "Widen A and clear carry.",
+        "82820F": "Add VX to the horizontal low word including its fraction.",
+        "82821C": "Propagate sign and carry to the high byte.",
+        "828225": "Subtract VY from the vertical low word, moving downward when VY is negative.",
+        "828237": "Apply sign and borrow to the high byte.",
+        "82823C": "Restore caller widths."
+      }
+    },
+    {
+      "at": "82823D",
+      "m": 8,
+      "x": 8,
+      "count": 1,
+      "role": "Return from acceleration and motion.",
+      "notes": {
+        "82823D": "Continue with sequence advancement."
+      }
+    },
+    {
+      "at": "82806E",
+      "m": 8,
+      "x": 8,
+      "count": 16,
+      "role": "Check parent retention separately from visibility.",
+      "notes": {
+        "82807A": "Require unsigned X minus camera plus 64 below 384.",
+        "82807D": "Carry set rejects immediately.",
+        "828089": "Require unsigned Y minus camera plus 64 below 352.",
+        "82808C": "Preserve the final carry for the caller."
+      }
+    },
+    {
+      "at": "8280B4",
+      "m": 8,
+      "x": 8,
+      "count": 18,
+      "role": "Cull the projectile or suppress parent presentation.",
+      "notes": {
+        "8280BD": "Bias horizontal difference by 32.",
+        "8280C0": "Require unsigned result below 320.",
+        "8280CC": "Bias vertical difference by 16.",
+        "8280CF": "Require unsigned result below 256.",
+        "8280D2": "Both comparisons passed.",
+        "8280D6": "Failure clears the visibility byte without touching routine."
+      }
+    },
+    {
+      "at": "8280D9",
+      "m": 16,
+      "x": 8,
+      "count": 8,
+      "role": "Mark the accepted record before queue admission.",
+      "notes": {
+        "8280DD": "Set $81 before testing queue capacity.",
+        "8280E1": "Parent uses index four. Projectile uses six.",
+        "8280E7": "Pick the presentation queue by raw offset."
+      }
+    },
+    {
+      "at": "82814A",
+      "m": 8,
+      "x": 8,
+      "count": 11,
+      "role": "Append the projectile to its presentation queue if possible.",
+      "notes": {
+        "82814D": "Compare against 32 entries.",
+        "82814F": "Saturation returns without clearing visibility.",
+        "828156": "Store the direct-page address at twice the old count.",
+        "82815B": "Increment after the store."
+      }
+    },
+    {
+      "at": "828387",
+      "m": 8,
+      "x": 8,
+      "count": 16,
+      "role": "Retire the emitter and release its event claim.",
+      "notes": {
+        "82838B": "Optional marker offset in bank $7E.",
+        "82838D": "Zero skips the marker write.",
+        "828394": "Clear the cached event byte.",
+        "82839A": "Start clearing actor words.",
+        "8283A2": "Return with word indexes."
+      }
+    },
+    {
+      "at": "8283A3",
+      "m": 8,
+      "x": 8,
+      "count": 7,
+      "role": "Release an independent projectile.",
+      "notes": {
+        "8283A5": "Clear status and phase.",
+        "8283A7": "Clear both local control bytes.",
+        "8283A9": "Clear visibility and marker.",
+        "8283AB": "Clear contact state. No coordinate or fractional byte is reset."
+      }
+    },
+    {
+      "at": "849B03",
+      "m": 8,
+      "x": 8,
+      "count": 15,
+      "role": "Select contact target before testing overlap.",
+      "notes": {
+        "849B05": "Exact zero local HP disables contact.",
+        "849B0B": "Prior visibility with bit seven cleared must still be nonzero.",
+        "849B10": "The global gate also rejects.",
+        "849B15": "Either player gate redirects to the vehicle.",
+        "849B1C": "Use the player base when both gates are clear.",
+        "849B23": "Carry clear rejects overlap.",
+        "849B25": "Jump to the player response, whose positive-damage branch reaches $9D23."
+      }
+    },
+    {
+      "at": "849B28",
+      "m": 8,
+      "x": 16,
+      "count": 8,
+      "role": "Attempt contact with the vehicle.",
+      "notes": {
+        "849B2B": "Require an active vehicle.",
+        "849B30": "A nonzero vehicle guard prevents another hit.",
+        "849B39": "Reject a missed overlap.",
+        "849B3B": "The vehicle path has a different HP destination."
+      }
+    },
+    {
+      "at": "849B3E",
+      "m": 8,
+      "x": 16,
+      "count": 3,
+      "role": "Return without a hit.",
+      "notes": {
+        "849B40": "Return zero. Projectile removal instead depends on the HP comparison."
+      }
+    },
+    {
+      "at": "849B79",
+      "m": 8,
+      "x": 16,
+      "count": 3,
+      "role": "Reject contact when local HP is zero.",
+      "notes": {
+        "849B79": "Restore byte registers."
+      }
+    },
+    {
+      "at": "849D23",
+      "m": 8,
+      "x": 16,
+      "count": 38,
+      "role": "Follow the positive-damage player response.",
+      "notes": {
+        "849D25": "Zero or negative damage bypasses ordinary subtraction.",
+        "849D37": "Load the actor damage, here two.",
+        "849D3F": "Bit two enables halving with upward rounding.",
+        "849D43": "Shift the pending amount.",
+        "849D4B": "Read player HP.",
+        "849D4E": "Remove its high bit.",
+        "849D54": "Store the result.",
+        "849D5B": "Clamp depletion to zero.",
+        "849D68": "Set the high bit even on depletion.",
+        "849D7B": "Return one."
+      }
+    },
+    {
+      "at": "849D7E",
+      "m": 8,
+      "x": 16,
+      "count": 32,
+      "role": "Apply vehicle damage.",
+      "notes": {
+        "849D82": "Set the vehicle guard.",
+        "849DA8": "Set the direction-dependent response.",
+        "849DAB": "Read vehicle HP rather than the byte saved by the projectile.",
+        "849DB1": "Subtract the full damage byte.",
+        "849DBD": "Set the HP flag.",
+        "849DC2": "A successful vehicle hit returns one without changing the player HP operand used at $87:85A8."
+      }
+    }
+  ],
+  "fields": [
+    {
+      "base": "Current object direct page",
+      "offset": "+$00",
+      "size": 1,
+      "meaning": "Projectile status. Claimed from a zero word by incrementing its low byte. The ordinary pass accepts this positive status.",
+      "refs": [
+        "87CA47",
+        "80D4AB",
+        "80D4C8",
+        "8283A5"
+      ]
+    },
+    {
+      "base": "Current object direct page",
+      "offset": "+$01",
+      "size": 1,
+      "meaning": "Even routine offset zero for initialization, two for flight, four for impact.",
+      "refs": [
+        "87858F",
+        "8785C1",
+        "878605"
+      ]
+    },
+    {
+      "base": "Current object direct page",
+      "offset": "+$02",
+      "size": 1,
+      "meaning": "Temporary full player HP byte saved immediately before contact. This is not a phase-table index.",
+      "refs": [
+        "87859F",
+        "8785A8"
+      ]
+    },
+    {
+      "base": "Current object direct page",
+      "offset": "+$03",
+      "size": 1,
+      "meaning": "Removal request. Set when the impact sequence marker is negative and consumed before checking contact.",
+      "refs": [
+        "878594",
+        "8785D1",
+        "878634"
+      ]
+    },
+    {
+      "base": "Current object direct page",
+      "offset": "+$04",
+      "size": 3,
+      "meaning": "Horizontal 16.8 position. The parent copies the integer word only. Gravity flight starts at zero horizontal velocity.",
+      "refs": [
+        "87CA6A",
+        "80D4EB",
+        "82820D",
+        "828211",
+        "82821E"
+      ]
+    },
+    {
+      "base": "Current object direct page",
+      "offset": "+$07",
+      "size": 3,
+      "meaning": "Vertical 16.8 position. Spawn overwrites only the integer word. Movement subtracts upward-positive velocity.",
+      "refs": [
+        "87CA6F",
+        "80D4EF",
+        "828223",
+        "828227",
+        "82823A"
+      ]
+    },
+    {
+      "base": "Current object direct page",
+      "offset": "+$0A",
+      "size": 1,
+      "meaning": "Hostile family selector $1F, doubled in an eight-bit accumulator to select the bridge.",
+      "refs": [
+        "87CA4C",
+        "80D4F9"
+      ]
+    },
+    {
+      "base": "Current object direct page",
+      "offset": "+$0E",
+      "size": 1,
+      "meaning": "Previous visibility with bit seven cleared gates the contact attempt. The refreshed whole byte determines offscreen removal.",
+      "refs": [
+        "80D4F7",
+        "849B09",
+        "8280D6",
+        "8280DD",
+        "8785B0"
+      ]
+    },
+    {
+      "base": "Current object direct page",
+      "offset": "+$0F",
+      "size": 1,
+      "meaning": "Impact sequence byte. Exact one can fire the one-shot request. Bit seven selects completion.",
+      "refs": [
+        "878617",
+        "878627"
+      ]
+    },
+    {
+      "base": "Current object direct page",
+      "offset": "+$11",
+      "size": 1,
+      "meaning": "Attribute byte inherited from the emitter.",
+      "refs": [
+        "87CA56"
+      ]
+    },
+    {
+      "base": "Current object direct page",
+      "offset": "+$12",
+      "size": 1,
+      "meaning": "Presentation queue offset six. Accepted records reach the queue with count at $00EB.",
+      "refs": [
+        "8785CF",
+        "8280E1"
+      ]
+    },
+    {
+      "base": "Current object direct page",
+      "offset": "+$16",
+      "size": 1,
+      "meaning": "Sequence family inherited independently from the local selector.",
+      "refs": [
+        "87CA5B"
+      ]
+    },
+    {
+      "base": "Current object direct page",
+      "offset": "+$18",
+      "size": 1,
+      "meaning": "Parent presentation byte copied into the allocated slot.",
+      "refs": [
+        "87CA51"
+      ]
+    },
+    {
+      "base": "Current object direct page",
+      "offset": "+$1A",
+      "size": 2,
+      "meaning": "Horizontal velocity in 1/256 pixel per update. Zeroed at allocation.",
+      "refs": [
+        "87CA72",
+        "82820F"
+      ]
+    },
+    {
+      "base": "Current object direct page",
+      "offset": "+$1C",
+      "size": 2,
+      "meaning": "Signed upward velocity in 1/256 pixel per update. Initially zero and decremented by 64 on clear probes.",
+      "refs": [
+        "87CA75",
+        "8281F1",
+        "8281F7",
+        "828225"
+      ]
+    },
+    {
+      "base": "Current object direct page",
+      "offset": "+$1E",
+      "size": 2,
+      "meaning": "Acceleration pair. The low byte $40 supplies gravity and the high byte is cleared.",
+      "refs": [
+        "87CA60",
+        "87CA63",
+        "8281EC"
+      ]
+    },
+    {
+      "base": "Current object direct page",
+      "offset": "+$20",
+      "size": 2,
+      "meaning": "Contact descriptor pointer in data bank $86.",
+      "refs": [
+        "8785E0"
+      ]
+    },
+    {
+      "base": "Current object direct page",
+      "offset": "+$22",
+      "size": 4,
+      "meaning": "Two previous integer coordinates saved only on the full path.",
+      "refs": [
+        "80D4ED",
+        "80D4F1"
+      ]
+    },
+    {
+      "base": "Current object direct page",
+      "offset": "+$26",
+      "size": 1,
+      "meaning": "Two units of base contact damage. The direct player branch can reduce this to one, while the vehicle branch subtracts two.",
+      "refs": [
+        "8785CB",
+        "849D37",
+        "849DB1"
+      ]
+    },
+    {
+      "base": "Current object direct page",
+      "offset": "+$27",
+      "size": 1,
+      "meaning": "Local HP initialized to two. Zero suppresses contact. The projectile tail does not use its own HP as its removal criterion.",
+      "refs": [
+        "8785C3",
+        "849B05"
+      ]
+    },
+    {
+      "base": "Current object direct page",
+      "offset": "+$28",
+      "size": 1,
+      "meaning": "Setup writes the value one twice. No interpretation of that byte is needed for the visible trigger branches.",
+      "refs": [
+        "8785C7",
+        "8785D9"
+      ]
+    },
+    {
+      "base": "Current object direct page",
+      "offset": "+$29",
+      "size": 2,
+      "meaning": "Signed horizontal and vertical material probe offsets (0,+8) measured from current integer coordinates.",
+      "refs": [
+        "8785E4",
+        "8785E8",
+        "8490BC",
+        "8490CF"
+      ]
+    },
+    {
+      "base": "Current object direct page",
+      "offset": "+$37",
+      "size": 1,
+      "meaning": "Contact suppression latch set on the first nonzero material sample. It remains set through impact.",
+      "refs": [
+        "8785D3",
+        "878601",
+        "878598"
+      ]
+    },
+    {
+      "base": "Current object direct page",
+      "offset": "+$38",
+      "size": 1,
+      "meaning": "One-shot latch preventing repeated cue requests while the marker equals one.",
+      "refs": [
+        "8785D5",
+        "878613",
+        "87861F"
+      ]
+    },
+    {
+      "base": "Stage 04 emitter direct page",
+      "offset": "+$01",
+      "size": 1,
+      "meaning": "Offsets zero, two, four and six select setup, marker wait, pre-spawn delay and repeat delay.",
+      "refs": [
+        "87C994",
+        "82827F",
+        "87C9E0",
+        "87C9FD",
+        "87CA35"
+      ]
+    },
+    {
+      "base": "Stage 04 emitter direct page",
+      "offset": "+$05",
+      "size": 2,
+      "meaning": "Parent integer X copied at launch.",
+      "refs": [
+        "87CA68"
+      ]
+    },
+    {
+      "base": "Stage 04 emitter direct page",
+      "offset": "+$08",
+      "size": 2,
+      "meaning": "Parent integer Y copied at launch.",
+      "refs": [
+        "87CA6D"
+      ]
+    },
+    {
+      "base": "Stage 04 emitter direct page",
+      "offset": "+$0C",
+      "size": 2,
+      "meaning": "Stage-claim link used only on parent cleanup. The spawn routine does not write this field in the child.",
+      "refs": [
+        "82838B",
+        "828394"
+      ]
+    },
+    {
+      "base": "Stage 04 emitter direct page",
+      "offset": "+$0F",
+      "size": 1,
+      "meaning": "Sign bit starts the 21-update delay when the emitter is in phase two.",
+      "refs": [
+        "87C9DA",
+        "87C9DC"
+      ]
+    },
+    {
+      "base": "Stage 04 emitter direct page",
+      "offset": "+$20",
+      "size": 2,
+      "meaning": "Stationary contact record at $86:D311, distinct from the falling projectile.",
+      "refs": [
+        "87C9CF"
+      ]
+    },
+    {
+      "base": "Stage 04 emitter direct page",
+      "offset": "+$33",
+      "size": 1,
+      "meaning": "Pre-decremented update counter. Start with 21 and after each allocation attempt wait 40, 60 or 80 calls.",
+      "refs": [
+        "87C9EA",
+        "87C9F4",
+        "87CA17",
+        "87CA1E",
+        "87CA25",
+        "87CA2F"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "+$0BA6",
+      "size": 2,
+      "meaning": "Shared generator state. Multiply the old word by three modulo 65536, keep the new high byte, and add it to the old low byte modulo 256.",
+      "refs": [
+        "849089",
+        "84908E",
+        "849094",
+        "84909B"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "+$0BCF",
+      "size": 1,
+      "meaning": "Player HP with seven magnitude bits plus flag. The entire byte participates in the projectile comparison.",
+      "refs": [
+        "87859C",
+        "8785A5",
+        "849D54",
+        "849D68"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "+$0E3F",
+      "size": 1,
+      "meaning": "Vehicle HP. A write here alone cannot satisfy the player-byte change check.",
+      "refs": [
+        "849DAB",
+        "849DB3",
+        "849DBD"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "+$1F14",
+      "size": 1,
+      "meaning": "Zero selects the ordinary eight-slot pass. Nonzero selects restricted traversal beginning at $1228.",
+      "refs": [
+        "80D24D"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "+$0B92",
+      "size": 3,
+      "meaning": "Runtime material pointer loaded through a pair of word transfers. The byte beyond the bank is not part of the pointer.",
+      "refs": [
+        "8490FE",
+        "849103",
+        "849108"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "+$00EB",
+      "size": 1,
+      "meaning": "Number of entries in the projectile presentation queue. Capacity 32.",
+      "refs": [
+        "82814A",
+        "82815B"
+      ]
+    }
+  ],
+  "pointers": [
+    {
+      "at": "80D253",
+      "use": "80D252",
+      "target": "80D4C0",
+      "bank": "80",
+      "width": 2,
+      "meaning": "Restricted scheduling pass."
+    },
+    {
+      "at": "80D258",
+      "use": "80D257",
+      "target": "80D4A3",
+      "bank": "80",
+      "width": 2,
+      "meaning": "Ordinary scheduling pass."
+    },
+    {
+      "at": "80D4B0",
+      "use": "80D4AF",
+      "target": "80D4E9",
+      "bank": "80",
+      "width": 2,
+      "meaning": "Capture previous coordinates before dispatch."
+    },
+    {
+      "at": "80D4CF",
+      "use": "80D4CE",
+      "target": "80D4F3",
+      "bank": "80",
+      "width": 2,
+      "meaning": "Restricted dispatch bypasses the snapshot."
+    },
+    {
+      "at": "80F7D1",
+      "use": "80D4FD",
+      "target": "80F88F",
+      "bank": "80",
+      "width": 2,
+      "meaning": "Two-byte entry indexed by twice $1F in program bank $80."
+    },
+    {
+      "at": "80F890",
+      "use": "80F88F",
+      "target": "87858F",
+      "bank": "87",
+      "width": 3,
+      "meaning": "Hostile projectile $1F. This is not the type 3 actor directory."
+    },
+    {
+      "at": "8785B9",
+      "use": "878591",
+      "target": "8785BF",
+      "bank": "87",
+      "width": 2,
+      "meaning": "Offset $00 selects initialization."
+    },
+    {
+      "at": "8785BB",
+      "use": "878591",
+      "target": "8785F1",
+      "bank": "87",
+      "width": 2,
+      "meaning": "Offset $02 selects falling."
+    },
+    {
+      "at": "8785BD",
+      "use": "878591",
+      "target": "878613",
+      "bank": "87",
+      "width": 2,
+      "meaning": "Offset $04 selects impact."
+    },
+    {
+      "at": "8785A2",
+      "use": "8785A1",
+      "target": "849B03",
+      "bank": "84",
+      "width": 3,
+      "meaning": "Contact service. The caller tests the player HP byte for change, regardless of returned flags."
+    },
+    {
+      "at": "8785AD",
+      "use": "8785AC",
+      "target": "8280B4",
+      "bank": "82",
+      "width": 3,
+      "meaning": "Visibility refresh after interactions."
+    },
+    {
+      "at": "8785B5",
+      "use": "8785B4",
+      "target": "8283A3",
+      "bank": "82",
+      "width": 3,
+      "meaning": "Clear the slot state without releasing a stage record."
+    },
+    {
+      "at": "8785F2",
+      "use": "8785F1",
+      "target": "8490A0",
+      "bank": "84",
+      "width": 3,
+      "meaning": "Point query using the two signed displacements."
+    },
+    {
+      "at": "87860B",
+      "use": "87860A",
+      "target": "8281E8",
+      "bank": "82",
+      "width": 3,
+      "meaning": "Apply downward acceleration and integrate coordinates."
+    },
+    {
+      "at": "8785ED",
+      "use": "8785EC",
+      "target": "848F07",
+      "bank": "84",
+      "width": 3,
+      "meaning": "Install the flight sequence."
+    },
+    {
+      "at": "87862C",
+      "use": "87862B",
+      "target": "848EEA",
+      "bank": "84",
+      "width": 3,
+      "meaning": "Advance an unfinished impact sequence."
+    },
+    {
+      "at": "80F98B",
+      "use": "80D55A",
+      "target": "80FB43",
+      "bank": "80",
+      "width": 2,
+      "meaning": "Type 3 ID $4C uses table offset $98. This differs from the $47 Flame Pillar handler."
+    },
+    {
+      "at": "80FB44",
+      "use": "80FB43",
+      "target": "87C994",
+      "bank": "87",
+      "width": 3,
+      "meaning": "Stage 04 emitter controller."
+    },
+    {
+      "at": "87C9AC",
+      "use": "87C996",
+      "target": "87C9B4",
+      "bank": "87",
+      "width": 2,
+      "meaning": "Offset $00 selects setup."
+    },
+    {
+      "at": "87C9AE",
+      "use": "87C996",
+      "target": "87C9DA",
+      "bank": "87",
+      "width": 2,
+      "meaning": "Offset $02 selects sequence marker wait."
+    },
+    {
+      "at": "87C9B0",
+      "use": "87C996",
+      "target": "87C9F4",
+      "bank": "87",
+      "width": 2,
+      "meaning": "Offset $04 selects spawn countdown."
+    },
+    {
+      "at": "87C9B2",
+      "use": "87C996",
+      "target": "87CA2F",
+      "bank": "87",
+      "width": 2,
+      "meaning": "Offset $06 selects repeat delay."
+    },
+    {
+      "at": "87C9B5",
+      "use": "87C9B4",
+      "target": "82827D",
+      "bank": "82",
+      "width": 3,
+      "meaning": "Shared actor initializer, with a two-byte record per one-based ID."
+    },
+    {
+      "at": "87C9F9",
+      "use": "87C9F8",
+      "target": "87CA3F",
+      "bank": "87",
+      "width": 2,
+      "meaning": "Attempt one projectile and return regardless of success."
+    },
+    {
+      "at": "87CA42",
+      "use": "87CA41",
+      "target": "828358",
+      "bank": "82",
+      "width": 3,
+      "meaning": "Eight-record projectile pool search."
+    },
+    {
+      "at": "87CA06",
+      "use": "87CA05",
+      "target": "849086",
+      "bank": "84",
+      "width": 3,
+      "meaning": "Advance the shared random generator once per request."
+    },
+    {
+      "at": "87C9A2",
+      "use": "87C9A1",
+      "target": "82806E",
+      "bank": "82",
+      "width": 3,
+      "meaning": "Check the broad actor retention window."
+    },
+    {
+      "at": "87C9A8",
+      "use": "87C9A7",
+      "target": "828387",
+      "bank": "82",
+      "width": 3,
+      "meaning": "Clear the parent marker on retirement."
+    },
+    {
+      "at": "82828B",
+      "use": "82828A",
+      "target": "86A5E4",
+      "bank": "86",
+      "width": 2,
+      "meaning": "Two-byte actor initialization records with DB=$86. ID $4C yields family $0D and lookup index six at $86:A67A."
+    },
+    {
+      "at": "87C9CD",
+      "use": "87C9CC",
+      "target": "86D311",
+      "bank": "86",
+      "width": 2,
+      "meaning": "Parent contact descriptor. Signed offsets (0,-13), half extents (6,5)."
+    },
+    {
+      "at": "8785DE",
+      "use": "8785DD",
+      "target": "86C360",
+      "bank": "86",
+      "width": 2,
+      "meaning": "Child contact descriptor. Zero displacement and half extents (5,5)."
+    },
+    {
+      "at": "8582CA",
+      "use": "80DB9D",
+      "target": "858EBE",
+      "bank": "85",
+      "width": 2,
+      "meaning": "Stage four source stream in DB $85. The six emitter records are in this stream."
+    },
+    {
+      "at": "8490A1",
+      "use": "8490A0",
+      "target": "8490A4",
+      "bank": "84",
+      "width": 2,
+      "meaning": "Actor-relative material adapter."
+    },
+    {
+      "at": "8490F7",
+      "use": "8490F6",
+      "target": "84916A",
+      "bank": "84",
+      "width": 2,
+      "meaning": "Calculate the stage-map word index in X."
+    },
+    {
+      "at": "8280F0",
+      "use": "8280E7",
+      "target": "82814A",
+      "bank": "82",
+      "width": 2,
+      "meaning": "Queue selector six uses the fourth program-bank word at $80EA plus six."
+    },
+    {
+      "at": "849B20",
+      "use": "849B1F",
+      "target": "849C0E",
+      "bank": "84",
+      "width": 3,
+      "meaning": "Player overlap test with X=$0BA8. Carry indicates overlap."
+    },
+    {
+      "at": "849B36",
+      "use": "849B35",
+      "target": "849C0E",
+      "bank": "84",
+      "width": 3,
+      "meaning": "Alternative overlap with X=$0E18, using the same descriptor."
+    },
+    {
+      "at": "849B3C",
+      "use": "849B3B",
+      "target": "849D7E",
+      "bank": "84",
+      "width": 2,
+      "meaning": "Use vehicle damage handling."
+    }
+  ],
+  "gaps": [
+    "The current DrippingLava.cs declares an empty Enemy subclass. BaseEngine creates and places it, but that class contains none of the original marker checks, repeat timing, gravity or projectile contact logic. The package still represents all six emitters as original_object entries.",
+    "The separate $47 Flame Pillar performs its own Chill Penguin route check. No matching $1F96 bit-six test occurs in this $4C emitter or its $1F projectile. This does not establish stage admission or material results in every variant.",
+    "The two-bit delay choice maps zero and three to 80, one to 60 and two to 40. Enumerating one update from every 16-bit generator state gives 32768, 16384 and 16384 inputs for 80, 60 and 40 respectively. Those are state counts, not observed gameplay frequencies. Sequence-marker timing also contributes to the interval.",
+    "Only the integer coordinate words are copied. The observed initializer and disposal paths do not clear fractions. No initial fraction, impact height or exact frame lifetime is assumed. Successful Ride Armor contact can leave the player byte unchanged, in which case the subsequent visibility check still runs. This is static analysis and a package comparison without runtime or controller-input verification."
+  ]
+}

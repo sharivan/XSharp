@@ -1,0 +1,918 @@
+{
+  "id": "x2-pool-f59a-03",
+  "game": "X2",
+  "title": "Slidame moving field contacts and side handshakes",
+  "summary": "X2 USA 637079014421563283CDED6AEAA0604597B2E33C. The 13 stage lists contain no direct type 0 ID $03. Enemy $04 has one stage 00 placement and four stage 09 variants. Its $06 side builds this field dynamically with distinct links to the side and body. The type 0 dispatcher uses bank $80 as the LoROM mirror of $00 and byte widths from $80CFA7. Bank $06 is assumed for absolute ROM tables. The ten layout lists contain 45 segments in total. The signed offset triples match the ten FieldOffsets rows in SlidameSideDevice.cs. Contact precedes motion. A stop requires exact equality at a shifted target, whereas the dismantling path tests proximity to the unshifted target first. The wrapper checks the release byte only after executing that update.",
+  "sources": [
+    "docs/parity/native-code/x2/x2-actor-slidame.md",
+    "docs/enemies/native/review/X2-Slidame.md",
+    "docs/parity/native-code/x2/x2-intro-door.md",
+    "XSharp.Enemies.X2/Enemies/Functional/Slidame.cs",
+    "XSharp.Enemies.X2/Enemies/Functional/SlidameSideDevice.cs",
+    "XSharp.Enemies.X2/Enemies/Functional/SlidameFieldContact.cs",
+    "XSharp.Enemies.X2/Enemies/Functional/SlidameTerrain.cs",
+    "XSharp.Tests/SlidameFieldContactTests.cs",
+    "EnemyExtractor/RomImage.cs"
+  ],
+  "blocks": [
+    {
+      "at": "80CFA1",
+      "count": 16,
+      "m": 8,
+      "x": 8,
+      "role": "Scan type 0 records.",
+      "notes": {
+        "80CFA3": "Start at $1518.",
+        "80CFA6": "Select the direct page for this item.",
+        "80CFA7": "Normalize accumulator and indexes to bytes.",
+        "80CFAB": "Skip inactive slots.",
+        "80CFAD": "Dispatch an active item.",
+        "80CFB3": "A nonzero gate can change the scan path.",
+        "80CFB8": "Advance by one $30-byte record.",
+        "80CFBE": "Repeat through $1818 exclusive."
+      }
+    },
+    {
+      "at": "80CFF1",
+      "count": 12,
+      "m": 8,
+      "x": 8,
+      "role": "Select the type 0 bridge.",
+      "notes": {
+        "80CFF5": "Save the current integer coordinates.",
+        "80CFFF": "Clear bit seven of the prior range byte.",
+        "80D001": "Load the local item ID.",
+        "80D005": "Use twice the ID as a byte offset from $F59A."
+      }
+    },
+    {
+      "at": "80F5DB",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Moving field bridge.",
+      "notes": {
+        "80F5DB": "Call bank $01 with D addressing the field, then RTS to the item scan."
+      }
+    },
+    {
+      "at": "01B2FE",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Construct fields from a side update.",
+      "notes": {
+        "01B2FE": "Call the layout helper. It leaves indexes wide."
+      }
+    },
+    {
+      "at": "01B39B",
+      "count": 59,
+      "m": 8,
+      "x": 8,
+      "role": "Index the field list and allocate each segment.",
+      "notes": {
+        "01B39D": "Convert side offsets zero and two into ordinals zero and one.",
+        "01B39E": "Save the ordinal in absolute scratch.",
+        "01B3A1": "Widen indexes for the body backlink.",
+        "01B3A6": "Read the body address.",
+        "01B3AD": "Add the ordinal to twice the body variant.",
+        "01B3B4": "Read a word offset from $06BF3D, with two entries per variant.",
+        "01B3B9": "The list starts with its byte count.",
+        "01B3BC": "Save the count on the side.",
+        "01B3C1": "Any nonzero side status prevents this batch.",
+        "01B3C3": "Request a type 0 slot. Z is not checked before the next write.",
+        "01B3C7": "Increment the returned activity byte.",
+        "01B3CC": "Set field ID three.",
+        "01B3D3": "Copy the common selector byte.",
+        "01B3D9": "Store the segment subtype.",
+        "01B3E4": "Merge the layout flags into the field flags.",
+        "01B3EF": "Add signed layout X to the side X.",
+        "01B3FA": "Add signed layout Y to the side Y.",
+        "01B400": "Copy D as the direct side link.",
+        "01B405": "Copy the side backlink as a distinct body link.",
+        "01B408": "Align X to the grid before the field gets its half-tile shift.",
+        "01B40D": "Copy side horizontal velocity.",
+        "01B413": "Set a word to one. Its low byte enables later terrain refresh.",
+        "01B418": "Spend a segment.",
+        "01B41A": "Continue with the next six-byte record."
+      }
+    },
+    {
+      "at": "01B41D",
+      "count": 9,
+      "m": 16,
+      "x": 16,
+      "role": "Align a nonzero side to the preceding grid boundary.",
+      "notes": {
+        "01B41D": "Preserve the word widths.",
+        "01B425": "Side zero takes the other rounding rule.",
+        "01B42D": "Clear the low four X bits."
+      }
+    },
+    {
+      "at": "01B431",
+      "count": 1,
+      "m": 16,
+      "x": 16,
+      "role": "Return from downward rounding.",
+      "notes": {
+        "01B431": "Return after restoring flags."
+      }
+    },
+    {
+      "at": "01B432",
+      "count": 9,
+      "m": 16,
+      "x": 16,
+      "role": "Align side zero to the next grid boundary.",
+      "notes": {
+        "01B438": "Leave exact multiples of sixteen unchanged.",
+        "01B43E": "Add sixteen before masking.",
+        "01B444": "Store the rounded integer coordinate."
+      }
+    },
+    {
+      "at": "01B448",
+      "count": 1,
+      "m": 16,
+      "x": 16,
+      "role": "Return from upward rounding.",
+      "notes": {
+        "01B448": "Both widths were restored by PLP."
+      }
+    },
+    {
+      "at": "00DA7D",
+      "count": 13,
+      "m": 8,
+      "x": 16,
+      "role": "Search the item pool.",
+      "notes": {
+        "00DA7D": "Widen both registers.",
+        "00DA7F": "Start at the same address as the item scan.",
+        "00DA82": "Test activity and phase as a word.",
+        "00DA85": "Return the candidate with Z set on success.",
+        "00DA89": "Advance by $30.",
+        "00DA90": "Stop before $1818.",
+        "00DA94": "Exhaustion returns one with Z clear and X at the exclusive end."
+      }
+    },
+    {
+      "at": "00DAFF",
+      "count": 2,
+      "m": 16,
+      "x": 16,
+      "role": "Return the chosen candidate.",
+      "notes": {
+        "00DAFF": "Set M and Z but leave X and Y wide."
+      }
+    },
+    {
+      "at": "01D696",
+      "count": 5,
+      "m": 8,
+      "x": 8,
+      "role": "Run the field phase before testing release.",
+      "notes": {
+        "01D698": "Two words in program bank $01 select setup or continued processing.",
+        "01D69E": "Nonzero shared release goes straight to clearing after the state returns.",
+        "01D6A0": "Otherwise refresh range and queue information."
+      }
+    },
+    {
+      "at": "01D6A4",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Retire the field.",
+      "notes": {
+        "01D6A4": "Clear the slot using the common actor service."
+      }
+    },
+    {
+      "at": "01D6AC",
+      "count": 49,
+      "m": 8,
+      "x": 8,
+      "role": "Initialize a segment, offset its anchor and publish terrain coordinates.",
+      "notes": {
+        "01D6AC": "Clear the high byte reused for the signed offset.",
+        "01D6B2": "Use twice the variant for a pair of selectors.",
+        "01D6B5": "Save the first selector.",
+        "01D6B7": "Select the secondary index.",
+        "01D6BE": "Save its first lookup byte.",
+        "01D6C2": "Preserve the two high flags before merging the other lookup.",
+        "01D6C8": "Write combined flags.",
+        "01D6CA": "Save the secondary selector.",
+        "01D6D1": "The byte index limits the shifted word to the low eight bits.",
+        "01D6D2": "Read a two-byte contact descriptor address.",
+        "01D6D5": "Store the bank-relative address.",
+        "01D6DB": "Use processing class six.",
+        "01D6DF": "Look up the script selector by field subtype.",
+        "01D6E2": "Set the script.",
+        "01D6E8": "Choose continuing phase two.",
+        "01D6EF": "Word BIT reads facing from bit six of the high byte at +$11.",
+        "01D6F1": "Keep +8 when clear, otherwise choose -8.",
+        "01D6F6": "Save the signed half-tile shift.",
+        "01D6FB": "Shift the integer X.",
+        "01D6FD": "Pass the shifted X through absolute scratch.",
+        "01D707": "Subtract the subtype anchor from integer Y.",
+        "01D70A": "Pass adjusted Y through absolute scratch.",
+        "01D711": "Get the terrain command selector.",
+        "01D714": "Apply the command, then fall directly into the active state."
+      }
+    },
+    {
+      "at": "01D718",
+      "count": 20,
+      "m": 8,
+      "x": 8,
+      "role": "Check teardown proximity before ordinary validation.",
+      "notes": {
+        "01D71A": "Read the side address with word indexes.",
+        "01D71F": "Mask off the adjacent high byte.",
+        "01D722": "A zero teardown byte selects normal checks.",
+        "01D728": "Compute side target minus current X before the half-tile adjustment.",
+        "01D72A": "Retain nonnegative differences.",
+        "01D72F": "Finish word negation for a negative difference.",
+        "01D733": "At a distance of 24 or greater follow normal checks.",
+        "01D73C": "Near target clear the side high bit while retaining its low flags.",
+        "01D741": "Set its teardown byte to $FF.",
+        "01D744": "Enter active handling without repeating the body and side ID checks."
+      }
+    },
+    {
+      "at": "01D746",
+      "count": 5,
+      "m": 16,
+      "x": 16,
+      "role": "Require an active body.",
+      "notes": {
+        "01D748": "Load the independent body pointer.",
+        "01D74D": "An active byte leads to the ID test.",
+        "01D74F": "Inactive bodies use the stationary notification path."
+      }
+    },
+    {
+      "at": "01D752",
+      "count": 4,
+      "m": 8,
+      "x": 16,
+      "role": "Validate the body ID.",
+      "notes": {
+        "01D757": "Require $04.",
+        "01D759": "Other IDs select the fallback."
+      }
+    },
+    {
+      "at": "01D75C",
+      "count": 5,
+      "m": 8,
+      "x": 16,
+      "role": "Validate the side ID.",
+      "notes": {
+        "01D75C": "Switch X to the side pointer.",
+        "01D763": "Require $06.",
+        "01D765": "Other IDs use the fallback."
+      }
+    },
+    {
+      "at": "01D768",
+      "count": 4,
+      "m": 8,
+      "x": 16,
+      "role": "Check the side status.",
+      "notes": {
+        "01D76B": "Test all seven low bits.",
+        "01D76D": "Zero permits the next gate.",
+        "01D76F": "Any set low bit suppresses ordinary movement."
+      }
+    },
+    {
+      "at": "01D772",
+      "count": 44,
+      "m": 8,
+      "x": 16,
+      "role": "Gate movement, update contact, step and test the endpoint.",
+      "notes": {
+        "01D777": "Side bit seven allows active handling.",
+        "01D77C": "A negative teardown byte also permits it.",
+        "01D77E": "A positive nonzero teardown value selects the fallback.",
+        "01D780": "Restore byte widths.",
+        "01D784": "Skip contact while the range byte is zero.",
+        "01D786": "Resolve player penetration before motion.",
+        "01D78A": "Run the shared second contact pass.",
+        "01D790": "Skip the extra helper for a zero contact latch.",
+        "01D792": "Invoke the additional contact service.",
+        "01D79D": "Check stop bit zero on the side.",
+        "01D7A1": "If set skip horizontal integration.",
+        "01D7A3": "Add horizontal velocity to the 24-bit position.",
+        "01D7A7": "Advance the script independently of the movement gate.",
+        "01D7B1": "Refresh terrain only at X congruent to eight modulo sixteen.",
+        "01D7B5": "A zero command-enable byte also skips refresh.",
+        "01D7C2": "Skip if the side now reports stopped.",
+        "01D7C4": "Recompute the terrain request at the new X.",
+        "01D7CF": "Add the signed half-tile adjustment to the side target.",
+        "01D7D3": "Stop only on exact integer equality. No crossing test appears here."
+      }
+    },
+    {
+      "at": "01D7D8",
+      "count": 9,
+      "m": 16,
+      "x": 16,
+      "role": "Acknowledge endpoint arrival.",
+      "notes": {
+        "01D7E1": "Set side bit zero.",
+        "01D7E6": "Zero both bytes of field horizontal velocity.",
+        "01D7EA": "Join the shared notification without a second contact pass."
+      }
+    },
+    {
+      "at": "01D7EC",
+      "count": 5,
+      "m": 8,
+      "x": 16,
+      "role": "Fallback contact for an invalid or stopping link.",
+      "notes": {
+        "01D7F0": "Skip overlap handling outside range.",
+        "01D7F2": "Perform the same initial player adjustment.",
+        "01D7F6": "Run the shared second contact pass."
+      }
+    },
+    {
+      "at": "01D7FA",
+      "count": 18,
+      "m": 8,
+      "x": 8,
+      "role": "Notify linked records.",
+      "notes": {
+        "01D805": "Only side ID six gets the high-bit notification.",
+        "01D80C": "Set bit seven without erasing the stop flag.",
+        "01D80F": "Read the saved body address even after a rejected body check.",
+        "01D815": "If facing bit six is set use $40, otherwise substitute $80.",
+        "01D81C": "OR the directional bit into body +$1E.",
+        "01D81F": "Restore byte indexes."
+      }
+    },
+    {
+      "at": "01D8EA",
+      "count": 17,
+      "m": 8,
+      "x": 8,
+      "role": "Reissue the terrain command after a grid step.",
+      "notes": {
+        "01D8F1": "Publish the new integer X.",
+        "01D8FB": "Use the same subtype anchor distance as setup.",
+        "01D8FE": "Publish adjusted Y.",
+        "01D905": "Read the same command selector.",
+        "01D908": "Dispatch using that selector.",
+        "01D90C": "Restore the caller widths."
+      }
+    },
+    {
+      "at": "01D90D",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Finish the terrain refresh.",
+      "notes": {
+        "01D90D": "Return to the endpoint comparison."
+      }
+    },
+    {
+      "at": "01D822",
+      "count": 10,
+      "m": 8,
+      "x": 8,
+      "role": "Check live player overlap.",
+      "notes": {
+        "01D822": "Save caller status.",
+        "01D82C": "Zero masked player HP bypasses correction.",
+        "01D82E": "Use the player base as the candidate.",
+        "01D831": "Get signed and absolute contact depths from the descriptor service.",
+        "01D835": "Proceed only if the helper sets carry.",
+        "01D837": "Restore caller flags on rejection."
+      }
+    },
+    {
+      "at": "01D838",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "No local penetration correction.",
+      "notes": {
+        "01D838": "Return after PLP."
+      }
+    },
+    {
+      "at": "01D839",
+      "count": 18,
+      "m": 8,
+      "x": 16,
+      "role": "Permit vertical separation only with deep horizontal overlap.",
+      "notes": {
+        "01D841": "Horizontal depth below eight jumps to the edge calculation.",
+        "01D843": "Default vertical mask is eight.",
+        "01D849": "Nonnegative signed Y chooses the alternate formula.",
+        "01D84E": "Set the field contact latch.",
+        "01D850": "Choose mask four.",
+        "01D859": "Cap the absolute Y depth at five.",
+        "01D85E": "Subtract one and negate, yielding one minus the capped depth.",
+        "01D863": "Join the player adjustment."
+      }
+    },
+    {
+      "at": "01D865",
+      "count": 59,
+      "m": 16,
+      "x": 16,
+      "role": "Apply vertical separation then compute the edge difference as a byte.",
+      "notes": {
+        "01D86D": "Use positive depth below six, otherwise substitute zero.",
+        "01D876": "Update the integer player Y before the edge check.",
+        "01D87A": "Merge the vertical mask.",
+        "01D885": "Subtract adjusted player Y from the field Y.",
+        "01D88A": "Keep only the low byte in scratch.",
+        "01D88D": "Read the player descriptor.",
+        "01D897": "Save center offset plus vertical radius.",
+        "01D89A": "Read the field descriptor.",
+        "01D8A3": "Add its vertical radius to the negated offset.",
+        "01D8A6": "Include player extent and any incoming carry.",
+        "01D8AA": "Subtract the byte distance.",
+        "01D8AD": "Only negative byte results require negation.",
+        "01D8B4": "Absolute edge difference below five skips horizontal correction.",
+        "01D8BA": "Clear direction bit keeps X at $09D8 unless replaced later.",
+        "01D8BC": "Set horizontal mask two when the bit is set.",
+        "01D8C5": "Depth six or more becomes five.",
+        "01D8CA": "Subtract one from the capped depth.",
+        "01D8CE": "A nonnegative signed X keeps the positive displacement.",
+        "01D8D2": "Facing bit set keeps mask two.",
+        "01D8D4": "Otherwise choose one on this negative branch.",
+        "01D8DF": "Apply signed horizontal separation to the player.",
+        "01D8E3": "OR the current X register value into the player contact word.",
+        "01D8E8": "Restore caller status."
+      }
+    },
+    {
+      "at": "01D8E9",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Return from contact correction.",
+      "notes": {
+        "01D8E9": "Resume the caller with its prior byte widths."
+      }
+    }
+  ],
+  "fields": [
+    {
+      "base": "Low RAM",
+      "offset": "$1518 through $1817",
+      "size": 768,
+      "meaning": "Sixteen slots at stride $30. The scan checks activity as a byte and allocation checks a zero leading word.",
+      "refs": [
+        "80CFA3",
+        "80CFA9",
+        "80CFB8",
+        "80CFBB",
+        "00DA7F",
+        "00DA82",
+        "00DA89",
+        "00DA8D"
+      ]
+    },
+    {
+      "base": "Low RAM",
+      "offset": "$1F5D",
+      "size": 1,
+      "meaning": "A nonzero encounter release value clears this field after its state handler.",
+      "refs": [
+        "01D69B",
+        "01D69E"
+      ]
+    },
+    {
+      "base": "Type 0 field slot",
+      "offset": "+$01",
+      "size": 1,
+      "meaning": "Even phase byte. Zero initializes then falls into the update. Two starts directly at the update.",
+      "refs": [
+        "01D696",
+        "01D6E8"
+      ]
+    },
+    {
+      "base": "Type 0 field slot",
+      "offset": "+$05",
+      "size": 2,
+      "meaning": "Integer X. Parent aligns to a 16-pixel grid. Initialization applies the half-tile offset.",
+      "refs": [
+        "01B3EF",
+        "01B42D",
+        "01B444",
+        "01D6FB",
+        "01D7AB",
+        "01D7D1"
+      ]
+    },
+    {
+      "base": "Type 0 field slot",
+      "offset": "+$08",
+      "size": 2,
+      "meaning": "Integer Y, combined with a subtype-specific vertical anchor when publishing terrain requests.",
+      "refs": [
+        "01B3FA",
+        "01D704",
+        "01D8F8"
+      ]
+    },
+    {
+      "base": "Type 0 field slot",
+      "offset": "+$0A",
+      "size": 1,
+      "meaning": "Field ID three in the $F59A item table, distinct from small or type 2 ID three.",
+      "refs": [
+        "01B3CC",
+        "80D001"
+      ]
+    },
+    {
+      "base": "Type 0 field slot",
+      "offset": "+$0B",
+      "size": 1,
+      "meaning": "Subtype from the first byte of a segment. The ten verified lists reference types zero through 22 with gaps. No local range guard precedes indexing.",
+      "refs": [
+        "01B3D9",
+        "01D6AE",
+        "01D6DD",
+        "01D70F"
+      ]
+    },
+    {
+      "base": "Type 0 field slot",
+      "offset": "+$0E",
+      "size": 1,
+      "meaning": "Previous range status gates both contact passes. The wrapper refreshes it after the update.",
+      "refs": [
+        "80CFFF",
+        "01D782",
+        "01D7EE",
+        "01D6A0"
+      ]
+    },
+    {
+      "base": "Type 0 field slot",
+      "offset": "+$11",
+      "size": 1,
+      "meaning": "Bit six controls offset sign, the body notification and one horizontal correction mask. Word BIT at +$10 reads this bit as V.",
+      "refs": [
+        "01B3E4",
+        "01D6C8",
+        "01D6EF",
+        "01D811",
+        "01D8B8"
+      ]
+    },
+    {
+      "base": "Type 0 field slot",
+      "offset": "+$1A",
+      "size": 2,
+      "meaning": "Signed horizontal velocity in 1/256 pixels, copied from the side and cleared on exact arrival.",
+      "refs": [
+        "01B40D",
+        "01D7A3",
+        "01D7E6",
+        "01D7E8"
+      ]
+    },
+    {
+      "base": "Type 0 field slot",
+      "offset": "+$1C",
+      "size": 1,
+      "meaning": "Terrain refresh enable. The spawning word write sets the low byte to one.",
+      "refs": [
+        "01B413",
+        "01D7B3"
+      ]
+    },
+    {
+      "base": "Type 0 field slot",
+      "offset": "+$1E",
+      "size": 2,
+      "meaning": "Low-memory pointer to side $06, initialized from D. Used before validating side ID.",
+      "refs": [
+        "01B400",
+        "01D71A",
+        "01D75C",
+        "01D7C9",
+        "01D7FE"
+      ]
+    },
+    {
+      "base": "Type 0 field slot",
+      "offset": "+$20",
+      "size": 2,
+      "meaning": "Descriptor word in the active data bank.",
+      "refs": [
+        "01D6D5",
+        "01D89A"
+      ]
+    },
+    {
+      "base": "Type 0 field slot",
+      "offset": "+$27",
+      "size": 2,
+      "meaning": "Signed integer half-tile shift, -8 when flag $40 is set and +8 otherwise. Added on creation and again to the target comparison only.",
+      "refs": [
+        "01D6F6",
+        "01D7CF"
+      ]
+    },
+    {
+      "base": "Type 0 field slot",
+      "offset": "+$29",
+      "size": 2,
+      "meaning": "Body address copied from side +$33. Separate from the side pointer.",
+      "refs": [
+        "01B405",
+        "01D748",
+        "01D80F"
+      ]
+    },
+    {
+      "base": "Type 0 field slot",
+      "offset": "+$2C",
+      "size": 2,
+      "meaning": "Contact latch word. Bit zero is set on negative signed Y after a deep contact. The active path tests its low byte.",
+      "refs": [
+        "01D84E",
+        "01D78E"
+      ]
+    },
+    {
+      "base": "Linked side $06",
+      "offset": "+$33",
+      "size": 2,
+      "meaning": "Address of body $04. Supplies its variant and the field backlink.",
+      "refs": [
+        "01B3A6",
+        "01B403"
+      ]
+    },
+    {
+      "base": "Linked side $06",
+      "offset": "+$37",
+      "size": 1,
+      "meaning": "Status. Bit zero inhibits motion and bit seven signals the high-bit handshake. Low seven bits are tested together during validation.",
+      "refs": [
+        "01B3BF",
+        "01D73C",
+        "01D768",
+        "01D772",
+        "01D79A",
+        "01D7E1",
+        "01D80C"
+      ]
+    },
+    {
+      "base": "Linked side $06",
+      "offset": "+$38",
+      "size": 1,
+      "meaning": "Dismantling byte. A nonzero byte within the strict target window becomes $FF before ordinary validation.",
+      "refs": [
+        "01D71C",
+        "01D741",
+        "01D779"
+      ]
+    },
+    {
+      "base": "Linked side $06",
+      "offset": "+$3D",
+      "size": 2,
+      "meaning": "Unshifted integer target X. Used for the strict 24-pixel window and later for equality after the shift.",
+      "refs": [
+        "01D725",
+        "01D7CB"
+      ]
+    },
+    {
+      "base": "Body $04",
+      "offset": "+$1E",
+      "size": 1,
+      "meaning": "Directional notifications OR in $40 or $80, preserving existing bits.",
+      "refs": [
+        "01D819",
+        "01D81C"
+      ]
+    },
+    {
+      "base": "Bank $06 layout",
+      "offset": "$BF3D",
+      "size": 20,
+      "meaning": "Ten little-endian relative offsets from this same base. Index is twice body variant plus side ordinal. Each pointed list begins with a count followed by six-byte records: type, flags, signed X word and signed Y word. Counts are 3, 3, 4, 4, 5, 5, 5, 5, 5 and 6.",
+      "refs": [
+        "01B3B4",
+        "01B3B9",
+        "01B3D6",
+        "01B3DD",
+        "01B3EA",
+        "01B3F4"
+      ]
+    },
+    {
+      "base": "Bank $06 anchor words",
+      "offset": "$E2B4",
+      "size": 46,
+      "meaning": "Two bytes per segment type. Referenced distances are 16, 48 and 64 pixels.",
+      "refs": [
+        "01D707",
+        "01D8FB"
+      ]
+    },
+    {
+      "base": "Bank $06 descriptor table",
+      "offset": "$E2E2",
+      "size": 46,
+      "meaning": "Two-byte addresses indexed by twice the subtype using a byte index. Verified entries point within bank $06.",
+      "refs": [
+        "01D6D2"
+      ]
+    },
+    {
+      "base": "Low RAM",
+      "offset": "$002C",
+      "size": 4,
+      "meaning": "Two absolute scratch words passed as current integer X and adjusted Y to the terrain service. Separate from slot +$2C.",
+      "refs": [
+        "01D6FD",
+        "01D70A",
+        "01D8F1",
+        "01D8FE"
+      ]
+    },
+    {
+      "base": "Low RAM",
+      "offset": "$0A04",
+      "size": 2,
+      "meaning": "Player contact word updated with vertical mask four or eight and the later horizontal mask.",
+      "refs": [
+        "01D87A",
+        "01D8E3"
+      ]
+    }
+  ],
+  "pointers": [
+    {
+      "at": "01D6A8",
+      "width": 2,
+      "bank": "01",
+      "target": "01D6AC",
+      "use": "01D698",
+      "meaning": "Initialize a segment, offset its anchor and publish terrain coordinates. Program-bank word at byte offset $00."
+    },
+    {
+      "at": "01D6AA",
+      "width": 2,
+      "bank": "01",
+      "target": "01D718",
+      "use": "01D698",
+      "meaning": "Check teardown proximity before ordinary validation. Program-bank word at byte offset $02."
+    },
+    {
+      "at": "06E2E2",
+      "width": 2,
+      "bank": "06",
+      "target": "06E31A",
+      "use": "01D6D2",
+      "meaning": "Field subtype 0 descriptor stored at +$20. Data-bank word indexed by twice the subtype."
+    },
+    {
+      "at": "06E2E8",
+      "width": 2,
+      "bank": "06",
+      "target": "06E310",
+      "use": "01D6D2",
+      "meaning": "Field subtype 3 descriptor stored at +$20. Data-bank word indexed by twice the subtype."
+    },
+    {
+      "at": "06E2EA",
+      "width": 2,
+      "bank": "06",
+      "target": "06E315",
+      "use": "01D6D2",
+      "meaning": "Field subtype 4 descriptor stored at +$20. Data-bank word indexed by twice the subtype."
+    },
+    {
+      "at": "80CFAE",
+      "width": 2,
+      "bank": "80",
+      "target": "80CFF1",
+      "use": "80CFAD",
+      "meaning": "Select the type 0 bridge."
+    },
+    {
+      "at": "80F5DC",
+      "width": 3,
+      "bank": "01",
+      "target": "01D696",
+      "use": "80F5DB",
+      "meaning": "Run the field phase before testing release."
+    },
+    {
+      "at": "01B2FF",
+      "width": 2,
+      "bank": "01",
+      "target": "01B39B",
+      "use": "01B2FE",
+      "meaning": "Index the field list and allocate each segment."
+    },
+    {
+      "at": "01B3C4",
+      "width": 3,
+      "bank": "00",
+      "target": "00DA7D",
+      "use": "01B3C3",
+      "meaning": "Search the item pool."
+    },
+    {
+      "at": "01B409",
+      "width": 2,
+      "bank": "01",
+      "target": "01B41D",
+      "use": "01B408",
+      "meaning": "Align a nonzero side to the preceding grid boundary."
+    },
+    {
+      "at": "01D750",
+      "width": 2,
+      "bank": "01",
+      "target": "01D7EC",
+      "use": "01D74F",
+      "meaning": "Fallback contact for an invalid or stopping link."
+    },
+    {
+      "at": "01D75A",
+      "width": 2,
+      "bank": "01",
+      "target": "01D7EC",
+      "use": "01D759",
+      "meaning": "Fallback contact for an invalid or stopping link."
+    },
+    {
+      "at": "01D766",
+      "width": 2,
+      "bank": "01",
+      "target": "01D7EC",
+      "use": "01D765",
+      "meaning": "Fallback contact for an invalid or stopping link."
+    },
+    {
+      "at": "01D770",
+      "width": 2,
+      "bank": "01",
+      "target": "01D7EC",
+      "use": "01D76F",
+      "meaning": "Fallback contact for an invalid or stopping link."
+    },
+    {
+      "at": "01D787",
+      "width": 3,
+      "bank": "01",
+      "target": "01D822",
+      "use": "01D786",
+      "meaning": "Check live player overlap."
+    },
+    {
+      "at": "01D7C5",
+      "width": 2,
+      "bank": "01",
+      "target": "01D8EA",
+      "use": "01D7C4",
+      "meaning": "Reissue the terrain command after a grid step."
+    },
+    {
+      "at": "01D7F3",
+      "width": 3,
+      "bank": "01",
+      "target": "01D822",
+      "use": "01D7F2",
+      "meaning": "Check live player overlap."
+    },
+    {
+      "at": "80F5A0",
+      "width": 2,
+      "bank": "80",
+      "target": "80F5DB",
+      "use": "80D005",
+      "meaning": "Moving field bridge. Program-bank word at byte offset $06."
+    }
+  ],
+  "gaps": [
+    "Static code and table review. No live launch, map update or collision comparison was performed. The shared $1F5D meaning is local to this encounter.",
+    "The release loop writes the allocator result without testing Z. ReleaseFields checks HasFree and breaks if no slot is available. The native path has no such guard here. Reachability of exhausted slots in a normal encounter remains unknown.",
+    "The native contact resolver can OR the retained player address $09D8 into $0A04 if bit six is clear and horizontal depth is nonnegative. The managed direction result abstracts this as no horizontal direction in that case. The effects of unrelated bits require a separate check.",
+    "The callback that edits terrain and the controller that consumes contact flags are referenced only at their interfaces. Actor ownership and real activation depend on the body, both sides and stage state."
+  ]
+}

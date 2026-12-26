@@ -1,0 +1,895 @@
+{
+  "id": "x1-pool-f336-16",
+  "game": "X1",
+  "title": "Stage $05 type 0 ID $16 moves the player left through a three-row gate",
+  "summary": "X1 USA 1.0 SHA-1 449A00631208FBCC8D58209E66D0D488674B7FB1. The only placement is event 99 at (6120,231) in stage $05 with parameter $16. The $1628 pool uses the F336 table. ID $16 enters a contact gate from the right, freezes six update groups and takes back its own record after a bulk clear. It applies the same two-column map operation twice, moves the player left by a fixed $FF8C velocity, then writes only the original column at closure. Unlike the ordinary X1 $07 branch of ReadBossDoorMaps, the closing words here come from $86DBB6 without a stage index. The gate label describes the code and placement. No boss launch is established.",
+  "sources": [
+    "XSharp.LevelSandbox/Assets/Levels/X1/05.xlevel",
+    "MegaEDXCore/MegaEDX/BossDoorMaps.cs",
+    "XSharp/Engine/Entities/CameraEventSpawner.cs",
+    "docs/parity/native-code/x1/x1-actor-death-rogumer-cannon.md"
+  ],
+  "blocks": [
+    {
+      "at": "80D2F4",
+      "count": 16,
+      "role": "Ordinary type 0 record loop.",
+      "m": 8,
+      "x": 8,
+      "notes": {
+        "80D2FA": "Byte status, routine and ID accesses.",
+        "80D2FE": "Zero header skips the handler.",
+        "80D300": "Save coordinates and dispatch.",
+        "80D303": "Recheck the group hold after a handler can set it.",
+        "80D30B": "Advance the direct page by $30 bytes.",
+        "80D30E": "$1928 is the exclusive bound for 16 records."
+      }
+    },
+    {
+      "at": "80D316",
+      "count": 9,
+      "role": "Held loop admits negative headers.",
+      "m": 8,
+      "x": 8,
+      "notes": {
+        "80D31C": "Select byte accumulator and indexes.",
+        "80D320": "Empty slot.",
+        "80D322": "Nonnegative occupied records can still be presented.",
+        "80D324": "Negative headers keep updating without a coordinate snapshot."
+      }
+    },
+    {
+      "at": "80D329",
+      "count": 12,
+      "role": "Held presentation and loop handoff.",
+      "m": 8,
+      "x": 8,
+      "notes": {
+        "80D32B": "Skip presentation unless bit 7 of +$0E is set.",
+        "80D334": "When the hold ends resume ordinary progression.",
+        "80D33C": "Use the same stride and limit."
+      }
+    },
+    {
+      "at": "80D344",
+      "count": 12,
+      "role": "Snapshot the two integer coordinates and use the slot ID.",
+      "m": 8,
+      "x": 8,
+      "notes": {
+        "80D344": "Copy X and Y words into +$22 and +$24.",
+        "80D34E": "Held entry bypasses those copies.",
+        "80D352": "Clear the top bit of +$0E before dispatch.",
+        "80D354": "Read the local ID.",
+        "80D358": "Use twice the ID in the bank-$80 word table."
+      }
+    },
+    {
+      "at": "80F3CA",
+      "count": 2,
+      "role": "Program-bank bridge for ID $16.",
+      "m": 8,
+      "x": 8,
+      "notes": {
+        "80F3CA": "Enter the assigned controller by long call with its record in D.",
+        "80F3CE": "Return to the slot loop."
+      }
+    },
+    {
+      "at": "81EC40",
+      "count": 5,
+      "role": "State call and ordinary lifetime check.",
+      "m": 8,
+      "x": 8,
+      "notes": {
+        "81EC40": "The routine byte already holds the table offset.",
+        "81EC42": "Select one of five local routines.",
+        "81EC45": "Normal returns always test the camera bounds.",
+        "81EC49": "Carry clear keeps the record.",
+        "81EC4B": "Long tail call to rearm and release outside the window."
+      }
+    },
+    {
+      "at": "81EC4F",
+      "count": 1,
+      "role": "Keep the admitted record.",
+      "m": 8,
+      "x": 8,
+      "notes": {
+        "81EC4F": "Return to the bridge."
+      }
+    },
+    {
+      "at": "81EC5A",
+      "count": 20,
+      "role": "Initialize the anchor, contact data and first sequence.",
+      "m": 8,
+      "x": 8,
+      "notes": {
+        "81EC5C": "Select offset 2 for next update.",
+        "81EC62": "Cache the value at $7F8219.",
+        "81EC6A": "Write $7F8319 OR $30.",
+        "81EC74": "Preserve the original integer X even if +$05 moves later.",
+        "81EC79": "The contact pointer is the word $DBB2.",
+        "81EC83": "Select sequence zero."
+      }
+    },
+    {
+      "at": "81EC88",
+      "count": 6,
+      "role": "Early removal on the external latch.",
+      "m": 8,
+      "x": 8,
+      "notes": {
+        "81EC88": "Test $1F41 before any contact check.",
+        "81EC8D": "Clear the record without using the rearm path.",
+        "81EC91": "Two byte pulls remove the indexed JSR return address.",
+        "81EC93": "Leave the controller immediately."
+      }
+    },
+    {
+      "at": "81EC94",
+      "count": 15,
+      "role": "Gate by player status, approach side and overlap.",
+      "m": 8,
+      "x": 8,
+      "notes": {
+        "81EC97": "If $0BD8 is clear, skip the $0C13 condition.",
+        "81EC9C": "Otherwise require a nonzero $0C13.",
+        "81ECA3": "Compare unsigned player X with the saved anchor. Equality qualifies.",
+        "81ECA7": "Reject a player already left of the anchor.",
+        "81ECAB": "Supply the player record as a 16-bit X index.",
+        "81ECAE": "Ask the contact helper.",
+        "81ECB4": "Only carry set starts the transition."
+      }
+    },
+    {
+      "at": "81ECB7",
+      "count": 30,
+      "role": "Take control, clear competing records and restore this slot as held-active.",
+      "m": 8,
+      "x": 8,
+      "notes": {
+        "81ECB7": "Request player action $18.",
+        "81ECC0": "Preserve the original X velocity before replacing it.",
+        "81ECCC": "Call with Y equal to the word at $0BDB plus $0100.",
+        "81ECD4": "Set player +$0E bit zero.",
+        "81ECD7": "Set six consecutive holds $1F13 through $1F18 to one.",
+        "81ECE0": "This group hold will switch the outer loop after return.",
+        "81ECE9": "Clear eligible $0E68 records with an ID $48 exception.",
+        "81ECED": "Process the $1428 pool.",
+        "81ECF1": "Clear all $1628-pool header, routine and flag words including this one.",
+        "81ECF5": "Process additional pools with exceptions.",
+        "81ECFB": "Write $FF to the header so this record runs under the hold.",
+        "81ECFF": "Set opening offset $04.",
+        "81ED01": "Write the six opening cells now.",
+        "81ED04": "Submit the current state for presentation."
+      }
+    },
+    {
+      "at": "81ED09",
+      "count": 14,
+      "role": "Opening frame and terminal flags.",
+      "m": 8,
+      "x": 8,
+      "notes": {
+        "81ED09": "Step the current sequence.",
+        "81ED0F": "Only a newly marked frame checks the low seven bits of +$0F.",
+        "81ED13": "Acknowledge the new frame.",
+        "81ED19": "Skip the command on zero.",
+        "81ED21": "Bit 7 of +$0F is the completion condition.",
+        "81ED25": "Present the nonterminal frame."
+      }
+    },
+    {
+      "at": "81ED2A",
+      "count": 10,
+      "role": "Pass control to the movement phase.",
+      "m": 8,
+      "x": 8,
+      "notes": {
+        "81ED2A": "Restore the preceding player state.",
+        "81ED2E": "Save the state and select player action $1C.",
+        "81ED32": "Repeat the six opening writes at the same anchor.",
+        "81ED37": "Select routine offset $06.",
+        "81ED3E": "Install signed 8.8 X velocity $FF8C, or -116/256 pixel per step."
+      }
+    },
+    {
+      "at": "81ED44",
+      "count": 23,
+      "role": "Step player X before comparing the integer distance.",
+      "m": 8,
+      "x": 8,
+      "notes": {
+        "81ED49": "D now points at the player. Apply its horizontal velocity.",
+        "81ED4D": "Restore the gate direct page.",
+        "81ED53": "Compute saved X minus current player integer X.",
+        "81ED56": "Reject a result with bit 15 set.",
+        "81ED5D": "The first qualifying integer distance is 16.",
+        "81ED61": "Start sequence one.",
+        "81ED67": "Select offset $08.",
+        "81ED69": "Restore the state saved before $1C.",
+        "81ED6D": "Request action $1E for closure."
+      }
+    },
+    {
+      "at": "81ED7A",
+      "count": 5,
+      "role": "Wait for the second terminal marker.",
+      "m": 8,
+      "x": 8,
+      "notes": {
+        "81ED7A": "Advance the sequence.",
+        "81ED80": "Take closure on +$0F bit 7.",
+        "81ED82": "Otherwise present the gate."
+      }
+    },
+    {
+      "at": "81ED87",
+      "count": 22,
+      "role": "Close the original column, release holds and retire.",
+      "m": 8,
+      "x": 8,
+      "notes": {
+        "81ED8F": "Subtract 16 from the live gate X. The saved anchor is independent.",
+        "81ED93": "Apply three fixed closing words using +$1A.",
+        "81ED96": "Finish the player transition.",
+        "81ED9A": "Clear all six consecutive holds through $1F18.",
+        "81EDB0": "Restore the previously saved velocity.",
+        "81EDB5": "Clear the current header and state without resetting its event marker.",
+        "81EDB9": "Discard the two-byte indexed JSR frame again.",
+        "81EDBB": "Bypass the normal bounds test."
+      }
+    },
+    {
+      "at": "81E8CB",
+      "count": 73,
+      "role": "Opening strip used on entry and again at opening completion.",
+      "m": 8,
+      "x": 8,
+      "notes": {
+        "81E8CF": "Mask to the low seven parameter bits even though the load spans +$0C.",
+        "81E8D4": "Keep four times the parameter.",
+        "81E8D8": "Add it to eight times the parameter. The last shift cannot carry for this range.",
+        "81E8DC": "Use a 12-byte stride starting at $D913. Parameter $16 selects $DA1B.",
+        "81E8DF": "Store a data-bank-relative cursor.",
+        "81E8E1": "Take a map word from the cursor. $86DA1B is the ROM location under the shared opening table mapping.",
+        "81E8E8": "X is the saved anchor.",
+        "81E8F1": "Begin at Y minus 16.",
+        "81E8F4": "Commit the first word.",
+        "81E8F8": "Refresh each cell after the write.",
+        "81E8FC": "Increment the word cursor twice for the next cell.",
+        "81E90A": "Middle row at the anchor.",
+        "81E924": "Bottom row at the anchor.",
+        "81E93B": "Shift the working column right by 16.",
+        "81E947": "Top row of the second column.",
+        "81E95D": "Middle row of the second column.",
+        "81E977": "Bottom row of the second column."
+      }
+    },
+    {
+      "at": "81EDBC",
+      "count": 37,
+      "role": "Closing strip uses a fixed cursor and an unchanged anchor.",
+      "m": 8,
+      "x": 8,
+      "notes": {
+        "81EDBE": "Use the three words starting at $DBB6 irrespective of the parameter.",
+        "81EDC5": "Load the first map ID into absolute scratch $0008.",
+        "81EDCA": "Use the original X even though +$05 was reduced by 16.",
+        "81EDD6": "Commit at Y minus 16.",
+        "81EDDA": "Follow with a refresh.",
+        "81EDDE": "Increment the pointer twice.",
+        "81EDE4": "Reload original X.",
+        "81EDF1": "Commit the middle cell.",
+        "81EDF9": "Advance by one word.",
+        "81EDFF": "Reload original X a third time.",
+        "81EE10": "Commit at Y plus 16.",
+        "81EE14": "Finish the last refresh."
+      }
+    },
+    {
+      "at": "849111",
+      "count": 2,
+      "role": "Map update entry.",
+      "m": 16,
+      "x": 8,
+      "notes": {
+        "849111": "Forward to the shared map writer."
+      }
+    },
+    {
+      "at": "849115",
+      "count": 10,
+      "role": "Map write with direct page zero.",
+      "m": 16,
+      "x": 8,
+      "notes": {
+        "84911C": "Both registers are wide. Set D to zero for absolute scratch.",
+        "84911D": "Obtain the destination displacement.",
+        "849122": "Store the selected 16-bit map ID.",
+        "849127": "Restore caller widths."
+      }
+    },
+    {
+      "at": "849128",
+      "count": 1,
+      "role": "Return from the internal writer.",
+      "m": 16,
+      "x": 8,
+      "notes": {
+        "849128": "Return with the outer call widths."
+      }
+    },
+    {
+      "at": "84A26F",
+      "count": 13,
+      "role": "Clear all 16 records without touching the saved coordinates or velocity.",
+      "m": 8,
+      "x": 8,
+      "notes": {
+        "84A271": "Start at the first slot.",
+        "84A274": "Clear header and routine.",
+        "84A277": "Clear the following two bytes.",
+        "84A27A": "Clear the flag and sequence-event word.",
+        "84A27F": "Advance by one $30-byte record.",
+        "84A286": "Repeat below $1928."
+      }
+    },
+    {
+      "at": "82823E",
+      "count": 12,
+      "role": "Horizontal step shared by positive and negative velocities.",
+      "m": 8,
+      "x": 8,
+      "notes": {
+        "82823F": "Wide accumulator and clear carry.",
+        "828243": "Add the signed fixed-point velocity to fraction and low integer byte.",
+        "82824B": "Sign bit set selects the negative high-byte extension.",
+        "82824F": "Propagate carry with extension zero.",
+        "828253": "Restore the incoming processor flags."
+      }
+    },
+    {
+      "at": "828254",
+      "count": 1,
+      "role": "Return for positive velocity.",
+      "m": 8,
+      "x": 8,
+      "notes": {
+        "828254": "Return with original widths."
+      }
+    },
+    {
+      "at": "828255",
+      "count": 4,
+      "role": "Negative extension used for $FF8C.",
+      "m": 8,
+      "x": 8,
+      "notes": {
+        "828257": "Add $FF plus the existing carry to the top coordinate byte.",
+        "828259": "Complete the 24-bit position.",
+        "82825B": "Restore the incoming processor flags."
+      }
+    },
+    {
+      "at": "82825C",
+      "count": 1,
+      "role": "Return after the negative extension.",
+      "m": 8,
+      "x": 8,
+      "notes": {
+        "82825C": "Resume the gate routine."
+      }
+    },
+    {
+      "at": "82806E",
+      "count": 16,
+      "role": "Cull by camera-relative integer coordinates.",
+      "m": 8,
+      "x": 8,
+      "notes": {
+        "82807A": "Unsigned X minus camera X plus 64 must be below 384.",
+        "82807D": "Carry set suffices to reject.",
+        "828089": "Otherwise test Y minus camera Y plus 64 against 352.",
+        "82808C": "Return carry intact with an 8-bit accumulator."
+      }
+    },
+    {
+      "at": "828387",
+      "count": 10,
+      "role": "Rearm on the out-of-window path only.",
+      "m": 8,
+      "x": 8,
+      "notes": {
+        "82838B": "Fetch the optional marker address.",
+        "82838D": "Zero skips the event write.",
+        "828394": "Clear the byte at $7E0000 plus the marker offset."
+      }
+    },
+    {
+      "at": "828398",
+      "count": 6,
+      "role": "Local release as entered directly by the controller.",
+      "m": 8,
+      "x": 8,
+      "notes": {
+        "82839A": "Clear header and state as a word.",
+        "82839C": "Clear secondary state.",
+        "82839E": "Clear flags and event bits. Index width is immaterial for these direct stores."
+      }
+    }
+  ],
+  "fields": [
+    {
+      "base": "Type 0 record at $1628 + $30 * slot",
+      "offset": "+$00",
+      "size": 1,
+      "meaning": "Occupancy. A negative byte keeps dispatch active even with $1F16 set. Full-pool clearing resets this byte before the gate sets it to $FF.",
+      "refs": [
+        "80D2FC",
+        "80D31E",
+        "80D322",
+        "84A274",
+        "81ECFB"
+      ]
+    },
+    {
+      "base": "Type 0 record at $1628 + $30 * slot",
+      "offset": "+$01",
+      "size": 1,
+      "meaning": "Even byte offset into five words at $81EC50. No range check at the point of use.",
+      "refs": [
+        "81EC40",
+        "81EC5C",
+        "81ECFF",
+        "81ED37",
+        "81ED67"
+      ]
+    },
+    {
+      "base": "Type 0 record at $1628 + $30 * slot",
+      "offset": "+$05",
+      "size": 2,
+      "meaning": "Live integer X. Snapshotted on init. Reduced by 16 just before closure.",
+      "refs": [
+        "81EC72",
+        "81ED89",
+        "81ED8F"
+      ]
+    },
+    {
+      "base": "Type 0 record at $1628 + $30 * slot",
+      "offset": "+$08",
+      "size": 2,
+      "meaning": "Integer Y, the center of rows spaced 16 pixels apart.",
+      "refs": [
+        "81E8EB",
+        "81E905",
+        "81E91B",
+        "81EDCD"
+      ]
+    },
+    {
+      "base": "Type 0 record at $1628 + $30 * slot",
+      "offset": "+$0A",
+      "size": 1,
+      "meaning": "Table-local selector $16 for the event at stage $05 index 99.",
+      "refs": [
+        "80D354",
+        "80D358"
+      ]
+    },
+    {
+      "base": "Type 0 record at $1628 + $30 * slot",
+      "offset": "+$0B",
+      "size": 1,
+      "meaning": "Parameter $16 for that placement. Only bits 0 through 6 index the six-word opening pattern.",
+      "refs": [
+        "81E8CD",
+        "81E8CF",
+        "81E8DC"
+      ]
+    },
+    {
+      "base": "Type 0 record at $1628 + $30 * slot",
+      "offset": "+$0C",
+      "size": 2,
+      "meaning": "Optional offset in bank $7E for event rearming on ordinary camera culling.",
+      "refs": [
+        "82838B",
+        "828394"
+      ]
+    },
+    {
+      "base": "Type 0 record at $1628 + $30 * slot",
+      "offset": "+$0E",
+      "size": 1,
+      "meaning": "Presentation latch in bit 7, cleared at dispatch and checked in the held nonnegative path.",
+      "refs": [
+        "80D329",
+        "80D352"
+      ]
+    },
+    {
+      "base": "Type 0 record at $1628 + $30 * slot",
+      "offset": "+$0F",
+      "size": 1,
+      "meaning": "Opening command test uses the low seven bits on a new frame. Bit 7 signals completion in both sequences.",
+      "refs": [
+        "81ED15",
+        "81ED21",
+        "81ED7E"
+      ]
+    },
+    {
+      "base": "Type 0 record at $1628 + $30 * slot",
+      "offset": "+$17",
+      "size": 1,
+      "meaning": "Bit 7 is consumed in the opening routine before the command test.",
+      "refs": [
+        "81ED0D",
+        "81ED13"
+      ]
+    },
+    {
+      "base": "Type 0 record at $1628 + $30 * slot",
+      "offset": "+$1A",
+      "size": 2,
+      "meaning": "Saved integer X. Used for the approach check, travel threshold and both map strips. X equals 6120 for the recorded placement if spawned at its native position.",
+      "refs": [
+        "81EC74",
+        "81ECA3",
+        "81ED50",
+        "81E8E6",
+        "81EDC8"
+      ]
+    },
+    {
+      "base": "Type 0 record at $1628 + $30 * slot",
+      "offset": "+$1C",
+      "size": 2,
+      "meaning": "Saved player X velocity in signed 8.8 format. Survives the pool clear.",
+      "refs": [
+        "81ECC0",
+        "81EDAE"
+      ]
+    },
+    {
+      "base": "Type 0 record at $1628 + $30 * slot",
+      "offset": "+$20",
+      "size": 2,
+      "meaning": "Word initialized to $DBB2 ahead of the indexed contact test. The contact-record layout was not decoded here.",
+      "refs": [
+        "81EC76",
+        "81EC79",
+        "81ECAE"
+      ]
+    },
+    {
+      "base": "Type 0 record at $1628 + $30 * slot",
+      "offset": "+$27",
+      "size": 2,
+      "meaning": "Data-bank-relative map cursor advanced by two bytes per word. With the bank $86 table mapping, parameter $16 selects $86DA1B and closure always starts at $86DBB6.",
+      "refs": [
+        "81E8DF",
+        "81E8E1",
+        "81E8FC",
+        "81EDC1",
+        "81EDC3"
+      ]
+    },
+    {
+      "base": "Absolute low WRAM",
+      "offset": "$0000",
+      "size": 4,
+      "meaning": "Two scratch words for destination X and Y while D still points to the gate.",
+      "refs": [
+        "81E8E8",
+        "81E8F1",
+        "81EDCA",
+        "81EDD3"
+      ]
+    },
+    {
+      "base": "Absolute low WRAM",
+      "offset": "$0008",
+      "size": 2,
+      "meaning": "Scratch map ID committed to $7E2000 plus the computed displacement with D temporarily zero.",
+      "refs": [
+        "81E8E3",
+        "81EDC5",
+        "849120",
+        "849122"
+      ]
+    },
+    {
+      "base": "Absolute low WRAM",
+      "offset": "$0BAC",
+      "size": 3,
+      "meaning": "Player fixed-point X with fractional byte first. $0BAD is its integer portion. D is $0BA8 during the movement call.",
+      "refs": [
+        "81ECA0",
+        "81ED45",
+        "81ED49",
+        "828245",
+        "828259",
+        "81ED53"
+      ]
+    },
+    {
+      "base": "Absolute low WRAM",
+      "offset": "$0BC2",
+      "size": 2,
+      "meaning": "Player +$1A X velocity. Preserved, temporarily set to $FF8C and finally restored.",
+      "refs": [
+        "81ECBD",
+        "81ED3E",
+        "828243",
+        "81EDB0"
+      ]
+    },
+    {
+      "base": "Absolute low WRAM",
+      "offset": "$1F13",
+      "size": 6,
+      "meaning": "Six consecutive one-byte holds set on contact and cleared on normal completion. $1F16 is the local pool hold.",
+      "refs": [
+        "81ECD7",
+        "81ECE0",
+        "81ECE6",
+        "80D303",
+        "81ED9A",
+        "81EDA3",
+        "81EDA9"
+      ]
+    },
+    {
+      "base": "Absolute low WRAM",
+      "offset": "$1F41",
+      "size": 1,
+      "meaning": "Nonzero while waiting makes the gate retire immediately without rearming.",
+      "refs": [
+        "81EC88",
+        "81EC8B",
+        "81EC8D"
+      ]
+    }
+  ],
+  "pointers": [
+    {
+      "at": "80F3CB",
+      "use": "80F3CA",
+      "width": 3,
+      "target": "81EC40",
+      "meaning": "Controller for ID $16."
+    },
+    {
+      "at": "80F362",
+      "use": "80D358",
+      "width": 2,
+      "bank": "80",
+      "target": "80F3CA",
+      "meaning": "Offset $2C. ID $16 in the program-bank word table."
+    },
+    {
+      "at": "81EC50",
+      "use": "81EC42",
+      "width": 2,
+      "bank": "81",
+      "target": "81EC5A",
+      "meaning": "Offset $00. Initialize once."
+    },
+    {
+      "at": "81EC52",
+      "use": "81EC42",
+      "width": 2,
+      "bank": "81",
+      "target": "81EC88",
+      "meaning": "Offset $02. Test eligibility and contact."
+    },
+    {
+      "at": "81EC54",
+      "use": "81EC42",
+      "width": 2,
+      "bank": "81",
+      "target": "81ED09",
+      "meaning": "Offset $04. Advance opening."
+    },
+    {
+      "at": "81EC56",
+      "use": "81EC42",
+      "width": 2,
+      "bank": "81",
+      "target": "81ED44",
+      "meaning": "Offset $06. Move the player toward smaller X."
+    },
+    {
+      "at": "81EC58",
+      "use": "81EC42",
+      "width": 2,
+      "bank": "81",
+      "target": "81ED7A",
+      "meaning": "Offset $08. Advance closure and release."
+    },
+    {
+      "at": "80D301",
+      "use": "80D300",
+      "width": 2,
+      "target": "80D344",
+      "meaning": "Snapshot and call.",
+      "bank": "80"
+    },
+    {
+      "at": "80D325",
+      "use": "80D324",
+      "width": 2,
+      "target": "80D34E",
+      "meaning": "Held call.",
+      "bank": "80"
+    },
+    {
+      "at": "81EC46",
+      "use": "81EC45",
+      "width": 3,
+      "target": "82806E",
+      "meaning": "Check bounds."
+    },
+    {
+      "at": "81EC4C",
+      "use": "81EC4B",
+      "width": 3,
+      "target": "828387",
+      "meaning": "Release with optional rearm."
+    },
+    {
+      "at": "81EC84",
+      "use": "81EC83",
+      "width": 3,
+      "target": "848F07",
+      "meaning": "Select first sequence."
+    },
+    {
+      "at": "81EC8E",
+      "use": "81EC8D",
+      "width": 3,
+      "target": "828398",
+      "meaning": "Retire due to the external latch."
+    },
+    {
+      "at": "81ECAF",
+      "use": "81ECAE",
+      "width": 3,
+      "target": "849C0E",
+      "meaning": "Contact check with player index $0BA8."
+    },
+    {
+      "at": "81ECB8",
+      "use": "81ECB7",
+      "width": 3,
+      "target": "849F85",
+      "meaning": "Enter action $18."
+    },
+    {
+      "at": "81ECF2",
+      "use": "81ECF1",
+      "width": 3,
+      "target": "84A26F",
+      "meaning": "Clear this pool."
+    },
+    {
+      "at": "81ED02",
+      "use": "81ED01",
+      "width": 2,
+      "target": "81E8CB",
+      "meaning": "Initial opening strip.",
+      "bank": "81"
+    },
+    {
+      "at": "81ED0A",
+      "use": "81ED09",
+      "width": 3,
+      "target": "848EEA",
+      "meaning": "Advance opening."
+    },
+    {
+      "at": "81ED2F",
+      "use": "81ED2E",
+      "width": 3,
+      "target": "849FC9",
+      "meaning": "Enter action $1C."
+    },
+    {
+      "at": "81ED33",
+      "use": "81ED32",
+      "width": 2,
+      "target": "81E8CB",
+      "meaning": "Repeat opening strip.",
+      "bank": "81"
+    },
+    {
+      "at": "81ED4A",
+      "use": "81ED49",
+      "width": 3,
+      "target": "82823E",
+      "meaning": "Step the player."
+    },
+    {
+      "at": "81ED62",
+      "use": "81ED61",
+      "width": 3,
+      "target": "848F07",
+      "meaning": "Start closure."
+    },
+    {
+      "at": "81ED6E",
+      "use": "81ED6D",
+      "width": 3,
+      "target": "849FE6",
+      "meaning": "Enter action $1E."
+    },
+    {
+      "at": "81ED94",
+      "use": "81ED93",
+      "width": 2,
+      "target": "81EDBC",
+      "meaning": "Write fixed closing strip.",
+      "bank": "81"
+    },
+    {
+      "at": "81ED97",
+      "use": "81ED96",
+      "width": 3,
+      "target": "849FFE",
+      "meaning": "End the control phase."
+    },
+    {
+      "at": "81EDB6",
+      "use": "81EDB5",
+      "width": 3,
+      "target": "828398",
+      "meaning": "Retire on completion."
+    },
+    {
+      "at": "81E8F5",
+      "use": "81E8F4",
+      "width": 3,
+      "target": "849111",
+      "meaning": "First opening write."
+    },
+    {
+      "at": "81E8F9",
+      "use": "81E8F8",
+      "width": 3,
+      "target": "80B8D7",
+      "meaning": "First opening refresh."
+    },
+    {
+      "at": "81EDD7",
+      "use": "81EDD6",
+      "width": 3,
+      "target": "849111",
+      "meaning": "First closing write."
+    },
+    {
+      "at": "81EDDB",
+      "use": "81EDDA",
+      "width": 3,
+      "target": "80B8D7",
+      "meaning": "First closing refresh."
+    },
+    {
+      "at": "849112",
+      "use": "849111",
+      "width": 2,
+      "target": "849115",
+      "meaning": "Forward to map writer.",
+      "bank": "84"
+    }
+  ],
+  "gaps": [
+    "The matching event is present in the stage archive between the $50 actors at indices 98 and 100. Its in-game trigger timing and any relationship to those actors remain unverified. The labels for $1F41, $0BD8 and $0C13 are unresolved.",
+    "The bank $86 map mapping follows the existing X1 $07 reader and ROM table checks. The indirect operations themselves depend on DBR inherited from the caller. Exact overlap geometry, sequence duration, external hold recovery after an unexpected camera cull and managed support for this special ID were not established. No execution test was performed."
+  ]
+}

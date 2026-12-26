@@ -1,0 +1,1573 @@
+{
+  "id": "x1-actor-51",
+  "game": "X1",
+  "title": "Ray Bit patrol, jump selection and laser lifetime",
+  "summary": "The X1 USA 1.0 type 3 selector $51 reaches Ray Bit via the word at $80:F995 and the long call at $80:FB5C. The five native stage $08 tuples (stage, row, ID, subtype, X, Y in decimal) are (8,0,81,0,347,1173), (8,3,81,0,579,1167), (8,4,81,0,787,1199), (8,6,81,0,881,1139), (8,9,81,0,1176,1193). Each has match 0 and flags 4. The exporter creates enemy_raybit placements. The body primes a jump without RNG. Later eligible decisions draw once, allow three counted jumps and convert the fourth consecutive jump choice to shooting. Both the jump and shot choices first pass through the preparation logic. The child uses enemy projectile ID $22 and its own phase table. A successful emission fills integer coordinates only. The laser adds its directed 18-pixel X and -20-pixel Y offsets on arming. Contact and 2.25-pixel movement first become eligible on the following dispatch. The active lifetime allows at most 63 moves. Display failure retires a flying laser but does not cancel its muzzle phase. The home-distance override uses inclusive 128-pixel boundaries on both sides. A wall hit clears only the fractional velocity byte, so +1.5 becomes +1 and -1.5 becomes -2 pixels per update in stored velocity.",
+  "sources": [
+    "docs/enemies/native/raybit-controller.md",
+    "docs/enemies/native/raybit-source.json",
+    "docs/levels/entity-proximity-activation.md",
+    "docs/parity/penguin-stage-begin/raybit-fix/README.md",
+    "XSharp.LevelSandbox/Assets/Levels/X1/08.xlevel",
+    "ROMExporter/MegaEDX/MMXCoreLoader.cs",
+    "XSharpShared/Engine/Enemies/X1/X1RayBitControl.cs",
+    "XSharp/Engine/Entities/Enemies/RayBit/RayBit.cs",
+    "XSharp/Engine/Entities/Enemies/RayBit/RayBitShot.cs",
+    "XSharp.Tests/X1RayBitControlTests.cs"
+  ],
+  "blocks": [
+    {
+      "at": "80D4F3",
+      "count": 7,
+      "m": 8,
+      "x": 8,
+      "role": "Enemy projectile dispatch suffix. The outer loop sets byte indices at $80:D4A9.",
+      "notes": {
+        "80D4F3": "Ensure byte A for the projectile flag and ID.",
+        "80D4F7": "Clear the old submission bit before dispatch.",
+        "80D4F9": "Read the projectile ID, here $22.",
+        "80D4FB": "Double to the byte displacement $44.",
+        "80D4FD": "Read the program-bank word at $F793 plus the displacement."
+      }
+    },
+    {
+      "at": "80D550",
+      "count": 7,
+      "m": 8,
+      "x": 8,
+      "role": "Regular actor dispatch suffix, reached with byte indices from the actor scheduler.",
+      "notes": {
+        "80D550": "Narrow A for the flag and ID reads.",
+        "80D554": "Clear the previous submission bit.",
+        "80D556": "Load actor ID $51 on this path.",
+        "80D558": "Double the ID to $A2.",
+        "80D55A": "Fetch the bank-local word at $F8F3 plus that offset."
+      }
+    },
+    {
+      "at": "80F89E",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Projectile $22 bridge.",
+      "notes": {
+        "80F89E": "Enter the bank-$87 projectile controller.",
+        "80F8A2": "Return to the projectile loop."
+      }
+    },
+    {
+      "at": "80FB5C",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Type 3 selector $51 bridge in program bank $80.",
+      "notes": {
+        "80FB5C": "Call the Ray Bit body in bank $87.",
+        "80FB60": "Return to the outer enemy loop."
+      }
+    },
+    {
+      "at": "8280B4",
+      "count": 18,
+      "m": 8,
+      "x": 8,
+      "role": "Display window used by body and shot. The offscreen path clears the submission byte.",
+      "notes": {
+        "8280B4": "Use 16-bit pixel differences.",
+        "8280B9": "Subtract the current camera left.",
+        "8280BD": "Add a 32-pixel bias.",
+        "8280C3": "Reject unsigned horizontal values at least $0140, corresponding to relative X outside -32 through 287.",
+        "8280C8": "Subtract the top scroll from Y.",
+        "8280CC": "Add a 16-pixel bias.",
+        "8280D2": "Relative Y from -16 through 239 takes the submission path.",
+        "8280D4": "Narrow A before the rejection write.",
+        "8280D6": "Clear +$0E. The active laser checks this byte."
+      }
+    },
+    {
+      "at": "8280D9",
+      "count": 3,
+      "m": 16,
+      "x": 8,
+      "role": "Display admission prefix.",
+      "notes": {
+        "8280D9": "Restore byte A.",
+        "8280DD": "Write $81 to +$0E before continuing into the submission machinery."
+      }
+    },
+    {
+      "at": "8281E8",
+      "count": 10,
+      "m": 8,
+      "x": 8,
+      "role": "Airborne gravity is applied before movement. The caller has 8-bit A and indices.",
+      "notes": {
+        "8281E8": "Save caller status.",
+        "8281E9": "Widen A.",
+        "8281EE": "Mask the gravity word to a byte.",
+        "8281F1": "Subtract old upward speed from gravity.",
+        "8281F6": "Complete the two-byte negation, producing old upward speed minus gravity.",
+        "8281F7": "Store the new speed before movement.",
+        "8281F9": "Continue to horizontal and vertical integration with 16-bit A."
+      }
+    },
+    {
+      "at": "82820B",
+      "count": 25,
+      "m": 16,
+      "x": 8,
+      "role": "Continuation from the gravity branch. Integrate two 16.8 coordinates using signed 8.8 velocities and propagate carry or borrow into the high pixel byte.",
+      "notes": {
+        "82820B": "Widen A and clear carry.",
+        "82820F": "Add horizontal velocity to the low position word, which begins with the fraction.",
+        "828211": "Preserve the fractional sum and the low pixel byte.",
+        "828217": "Inspect the horizontal speed sign without altering carry.",
+        "828219": "A nonnegative speed keeps zero extension. A negative speed decrements A to $FF.",
+        "82821C": "Add the sign extension and low-word carry to the high X byte.",
+        "82821E": "Write the high X byte.",
+        "828222": "Set carry for subtraction of upward velocity.",
+        "828225": "Subtract the new upward speed from the low Y position word.",
+        "828227": "Store the low Y word including the fraction.",
+        "82822B": "Prepare the high-byte extension without changing the subtraction carry.",
+        "828230": "Negative speed uses $FF as its extension.",
+        "828237": "Propagate the borrow through the high Y byte.",
+        "82823A": "Store the high Y byte.",
+        "82823C": "Restore the original caller status."
+      }
+    },
+    {
+      "at": "82823D",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Return to the body terrain call.",
+      "notes": {
+        "82823D": "Resume at $87:D6FA in the original byte widths."
+      }
+    },
+    {
+      "at": "82833B",
+      "count": 2,
+      "m": 16,
+      "x": 16,
+      "role": "Free slot return.",
+      "notes": {
+        "82833B": "Set M and Z while preserving the word X index.",
+        "82833D": "Return the free slot address without clearing its remaining bytes."
+      }
+    },
+    {
+      "at": "828358",
+      "count": 13,
+      "m": 8,
+      "x": 16,
+      "role": "Laser allocation helper. Slot width, count and success ABI matter for repeated emissions.",
+      "notes": {
+        "828358": "Enter word mode for the scan.",
+        "82835A": "First projectile record at $1428.",
+        "82835D": "Test status and phase as a single word.",
+        "828360": "A zero leading word succeeds.",
+        "828364": "Advance by $40 bytes.",
+        "828368": "Stop before $1628, for eight candidates through $15E8.",
+        "82836B": "Continue while the next slot is below the end.",
+        "82836D": "Leave X at 16 bits and narrow A.",
+        "82836F": "Return failure with Z clear."
+      }
+    },
+    {
+      "at": "8283A3",
+      "count": 7,
+      "m": 8,
+      "x": 8,
+      "role": "The projectile release helper clears four words rather than the complete slot.",
+      "notes": {
+        "8283A3": "Use word stores.",
+        "8283A5": "Clear status and phase.",
+        "8283A7": "Clear the following two bytes.",
+        "8283A9": "Clear the display and animation flags.",
+        "8283AB": "Clear the pair at +$2C. Neither +$28 nor either position fraction is in the cleared spans.",
+        "8283AD": "Return to byte A."
+      }
+    },
+    {
+      "at": "8788B5",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "The projectile has three phase words immediately before initialization.",
+      "notes": {
+        "8788B5": "Use the laser phase directly as a byte displacement.",
+        "8788B7": "Select an in-bank initializer, muzzle or flight handler.",
+        "8788BA": "Return through the projectile bridge."
+      }
+    },
+    {
+      "at": "8788C1",
+      "count": 14,
+      "m": 8,
+      "x": 8,
+      "role": "Projectile initialization uses the attributes and integer coordinates from the parent.",
+      "notes": {
+        "8788C3": "Set the projectile phase to two.",
+        "8788C5": "Store two in the HP byte.",
+        "8788C9": "Set the contact damage value to two. No contact call occurs in this phase.",
+        "8788CB": "Increment the existing response byte instead of assigning a constant.",
+        "8788CF": "Set +$12 to two.",
+        "8788D1": "Request display at the stored origin before initializing the sequence.",
+        "8788D7": "Start the flight counter at 64.",
+        "8788D9": "Read selector three written by the emitter.",
+        "8788DB": "Initialize the muzzle sequence and return without decrementing the counter."
+      }
+    },
+    {
+      "at": "8788E0",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "Test the old marker before ticking the muzzle.",
+      "notes": {
+        "8788E2": "Bit 7 set arms the shot immediately.",
+        "8788E4": "Otherwise advance the sequence at the current coordinates.",
+        "8788E8": "Submit without applying a lifetime check."
+      }
+    },
+    {
+      "at": "8788EB",
+      "count": 9,
+      "m": 8,
+      "x": 8,
+      "role": "Arming chooses the directed horizontal offset.",
+      "notes": {
+        "8788ED": "Select sequence four.",
+        "8788F3": "Isolate the facing bit.",
+        "8788F5": "Clear selects the negative offset.",
+        "8788F7": "Widen A for whole-pixel arithmetic.",
+        "8788FC": "Store +18 pixels in the first scratch word.",
+        "8788FF": "Join the vertical offset calculation with word A."
+      }
+    },
+    {
+      "at": "878902",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Left-facing muzzle offset.",
+      "notes": {
+        "878902": "Widen A.",
+        "878907": "Save -18 pixels in the first scratch word."
+      }
+    },
+    {
+      "at": "87890A",
+      "count": 15,
+      "m": 16,
+      "x": 8,
+      "role": "Apply the muzzle offset once. The arming dispatch does not integrate the stored horizontal speed.",
+      "notes": {
+        "87890D": "Save the vertical offset of 20 pixels.",
+        "878913": "Add the chosen X displacement to the integer word.",
+        "878916": "Store X without disturbing the fractional byte.",
+        "87891B": "Subtract the vertical offset from the Y pixel word.",
+        "87891E": "Store Y with the previous fraction intact.",
+        "878920": "Narrow A.",
+        "878924": "Commit phase four.",
+        "878928": "Invoke the release command service."
+      }
+    },
+    {
+      "at": "87892C",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Return from both muzzle outcomes.",
+      "notes": {
+        "87892C": "Submit the projectile. Unlike the active phase this path does not test the submission byte afterward."
+      }
+    },
+    {
+      "at": "878931",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Active flight decrements before testing contacts or moving.",
+      "notes": {
+        "878931": "Decrement the remaining lifetime.",
+        "878933": "A nonzero result permits contact and motion.",
+        "878935": "Expiration on count zero skips the entire movement pass."
+      }
+    },
+    {
+      "at": "878938",
+      "count": 11,
+      "m": 8,
+      "x": 8,
+      "role": "Contact is checked at the pre-move position. Only surviving shots integrate.",
+      "notes": {
+        "878938": "Check the projectile response byte set by the phase-zero increment.",
+        "87893A": "Any nonzero value bypasses the shared weapon pass.",
+        "87893C": "Only a zero byte invokes the additional weapon scan.",
+        "878940": "Test player contact before horizontal integration.",
+        "878944": "A nonzero contact result leads to retirement before movement.",
+        "878946": "Add the signed 8.8 velocity to fractional X and the two pixel bytes.",
+        "87894A": "Tick the flight animation.",
+        "87894E": "Request display at the new position.",
+        "878952": "Read the current submission byte.",
+        "878954": "Nonzero returns with the slot intact.",
+        "878956": "Zero skips the group-specific effect check and clears the projectile."
+      }
+    },
+    {
+      "at": "878959",
+      "count": 6,
+      "m": 8,
+      "x": 8,
+      "role": "Lifetime or contact end checks for another group before freeing the projectile.",
+      "notes": {
+        "87895B": "Compare the group byte with $28.",
+        "87895D": "The Ray Bit emitter writes $85, so it skips this effect on the reviewed path.",
+        "87895F": "Request the effect only on the matching group.",
+        "878963": "Clear the projectile record through the common service.",
+        "878967": "Shared return for both the retained and retired outcomes."
+      }
+    },
+    {
+      "at": "879ED4",
+      "count": 10,
+      "m": 8,
+      "x": 8,
+      "role": "Facing compares unsigned whole-pixel X before selecting the next body velocity.",
+      "notes": {
+        "879ED4": "Use word A for the coordinate subtraction.",
+        "879EDA": "Subtract the actor X from player X.",
+        "879EDC": "Borrow takes the left-facing branch. Equality stays on the right-facing path.",
+        "879EDE": "Restore byte A.",
+        "879EE4": "Set bit 6 without changing other attribute bits.",
+        "879EE6": "Return through the shared long return."
+      }
+    },
+    {
+      "at": "879EE9",
+      "count": 5,
+      "m": 16,
+      "x": 8,
+      "role": "Player strictly to the left.",
+      "notes": {
+        "879EE9": "Restore byte A.",
+        "879EED": "Clear only facing bit 6.",
+        "879EEF": "Store the attribute.",
+        "879EF1": "Return to the body velocity helper."
+      }
+    },
+    {
+      "at": "87D607",
+      "count": 13,
+      "m": 8,
+      "x": 8,
+      "role": "Execute one body phase before resolving weapon hits.",
+      "notes": {
+        "87D607": "Read the phase as a byte displacement.",
+        "87D609": "Select one of four word entries in bank $87. The first handler starts after the eight-byte table.",
+        "87D60C": "Test the complete HP byte before checking a new weapon contact.",
+        "87D60E": "A zero byte skips the weapon and palette paths and goes to the player contact call.",
+        "87D610": "Run the common player-weapon test after the selected phase.",
+        "87D614": "No reported hit follows the normal palette path.",
+        "87D618": "Keep only the low seven HP bits for the fatality test.",
+        "87D61A": "Remaining HP takes the hurt palette path.",
+        "87D61C": "Request the defeat effect.",
+        "87D620": "Set drop argument one.",
+        "87D622": "Invoke the shared item-drop service once.",
+        "87D626": "Skip player contact, submission and camera testing on the fatal path."
+      }
+    },
+    {
+      "at": "87D628",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "Nonfatal weapon impact.",
+      "notes": {
+        "87D62A": "Mask the current attribute with $F1 to clear bits 1 through 3.",
+        "87D62C": "Write the changed attribute.",
+        "87D62E": "Join the contact pass without restoring the normal bits this update."
+      }
+    },
+    {
+      "at": "87D630",
+      "count": 8,
+      "m": 8,
+      "x": 8,
+      "role": "Normal palette and common body tail. The fatal path enters at the cleanup call.",
+      "notes": {
+        "87D630": "Read the saved attribute bits.",
+        "87D632": "Merge them into the live attribute.",
+        "87D634": "Publish the result.",
+        "87D636": "Test contact against the player.",
+        "87D63A": "Request display submission.",
+        "87D63E": "Check lifetime separately from display eligibility.",
+        "87D642": "Carry clear retains the body.",
+        "87D644": "Fatal or distant bodies use the same slot cleanup."
+      }
+    },
+    {
+      "at": "87D648",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Width-independent long return. A retained actor normally reaches this instruction with X8 and retirement can leave X16.",
+      "notes": {
+        "87D648": "The linked cleanup may leave X16. Return has no width-dependent operand."
+      }
+    },
+    {
+      "at": "87D651",
+      "count": 33,
+      "m": 8,
+      "x": 8,
+      "role": "Initialize a forced first jump and retain the home column.",
+      "notes": {
+        "87D651": "Common regular actor setup writes phase two and establishes the actor attributes.",
+        "87D657": "Isolate attribute bits 1 through 3.",
+        "87D659": "Save the bits used by the no-hit path.",
+        "87D65D": "Initialize HP to four.",
+        "87D661": "Select resistance row one.",
+        "87D665": "Initialize contact damage to four.",
+        "87D669": "Write four to the submission selector.",
+        "87D66D": "Initialize the airborne byte to $FF.",
+        "87D66F": "Clear the preparation flag.",
+        "87D671": "Reset the action choice.",
+        "87D673": "Clear the one-shot emission latch.",
+        "87D675": "Reset the counted jump streak.",
+        "87D677": "Clear the home-limit override.",
+        "87D679": "Use word A for the collider and coordinate.",
+        "87D67E": "Store the collider offset $D3F8.",
+        "87D682": "Save the original integer X as the fixed home column.",
+        "87D684": "Restore byte A.",
+        "87D688": "Set the initial wait to one.",
+        "87D68A": "Face the player and prepare motion.",
+        "87D68F": "Force choice one without calling the generator.",
+        "87D693": "Select sequence five and return without moving."
+      }
+    },
+    {
+      "at": "87D698",
+      "count": 11,
+      "m": 8,
+      "x": 8,
+      "role": "The exact flag value one takes priority over standing logic.",
+      "notes": {
+        "87D69C": "A match advances the sequence without decrementing the timer.",
+        "87D6A2": "Test for a home check only when the old countdown equals 16.",
+        "87D6A4": "Evaluate the distance from the saved home column.",
+        "87D6A9": "A forced inward turn suppresses player facing this update.",
+        "87D6AB": "Otherwise refresh facing and launch velocity against the player.",
+        "87D6AE": "Continue at the shared decrement."
+      }
+    },
+    {
+      "at": "87D6B1",
+      "count": 12,
+      "m": 8,
+      "x": 8,
+      "role": "Consume an override if present and test the existing action choice when the timer expires.",
+      "notes": {
+        "87D6B1": "Clear the one-update turn flag.",
+        "87D6B3": "Count down only after marker processing.",
+        "87D6B5": "A nonzero counter returns immediately.",
+        "87D6B9": "An unset choice calls the random selector.",
+        "87D6BD": "Choice one enters jump preparation.",
+        "87D6C1": "Any other committed choice selects shooting sequence two.",
+        "87D6C7": "Enter phase six.",
+        "87D6C9": "Return without emitting on this transition."
+      }
+    },
+    {
+      "at": "87D6CC",
+      "count": 10,
+      "m": 8,
+      "x": 8,
+      "role": "A fresh random decision falls through to preparation even when the result is shooting.",
+      "notes": {
+        "87D6CC": "Call the selector only for an unset choice.",
+        "87D6CF": "Increment the just-expired timer back to one.",
+        "87D6D3": "If preparation has already started, inspect the existing marker.",
+        "87D6D7": "Clear the descent latch in the original subtype byte.",
+        "87D6D9": "Select sequence zero.",
+        "87D6DF": "Mark preparation started.",
+        "87D6E1": "Return without advancing the new sequence."
+      }
+    },
+    {
+      "at": "87D6E4",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "Advance the current preparation sequence or enter the jump.",
+      "notes": {
+        "87D6E6": "A nonzero old flag reaching this point completes preparation. Exact one was handled before countdown.",
+        "87D6E8": "Advance the current sequence, also used for the earlier exact-one case.",
+        "87D6EC": "Return without checking the newly loaded marker."
+      }
+    },
+    {
+      "at": "87D6EF",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "Enter the airborne phase without integrating on this dispatch.",
+      "notes": {
+        "87D6F1": "Set phase four.",
+        "87D6F3": "Clear the preparation latch.",
+        "87D6F5": "Shared return for all standing outcomes."
+      }
+    },
+    {
+      "at": "87D6F6",
+      "count": 7,
+      "m": 8,
+      "x": 8,
+      "role": "Integrate before testing terrain contacts.",
+      "notes": {
+        "87D6F6": "Apply the shared gravity and position update.",
+        "87D6FA": "Resolve level contacts against the body collider.",
+        "87D702": "Test horizontal bit 1 only if bit 0 is clear.",
+        "87D704": "Byte STZ clears only the low byte of the stored horizontal speed.",
+        "87D706": "Continue at the floor test."
+      }
+    },
+    {
+      "at": "87D709",
+      "count": 15,
+      "m": 8,
+      "x": 8,
+      "role": "A landing resets the choice and timer before the descent path.",
+      "notes": {
+        "87D70D": "Bit 1 clear skips the second horizontal clear.",
+        "87D70F": "Clear only the low velocity byte for contact bit 1 as well.",
+        "87D715": "If bit 2 is clear, test the vertical speed instead.",
+        "87D719": "Set standing phase two.",
+        "87D71B": "Remove the previous choice.",
+        "87D71F": "Set a 30-count wait.",
+        "87D723": "Select sequence five. This branch does not clear the stored vertical speed.",
+        "87D727": "Return without changing the descent latch here."
+      }
+    },
+    {
+      "at": "87D72A",
+      "count": 10,
+      "m": 8,
+      "x": 8,
+      "role": "Test upward velocity as a signed word.",
+      "notes": {
+        "87D72A": "Select word A before reading the sign.",
+        "87D72E": "Nonnegative speed advances the rising sequence.",
+        "87D730": "Return to byte A on the descending path.",
+        "87D734": "A set descent latch holds the current sequence without another advance.",
+        "87D738": "Set the latch once.",
+        "87D73A": "Select sequence one.",
+        "87D73E": "Return with the descending pose held."
+      }
+    },
+    {
+      "at": "87D741",
+      "count": 2,
+      "m": 16,
+      "x": 8,
+      "role": "Rising or stationary airborne body.",
+      "notes": {
+        "87D741": "Restore byte A.",
+        "87D743": "Advance the sequence only on this path."
+      }
+    },
+    {
+      "at": "87D747",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Airborne update return.",
+      "notes": {
+        "87D747": "All airborne paths return in byte mode."
+      }
+    },
+    {
+      "at": "87D748",
+      "count": 12,
+      "m": 8,
+      "x": 8,
+      "role": "Shooting tests the current marker before the sequence tick.",
+      "notes": {
+        "87D74A": "Suppress repeated attempts while the latch is set.",
+        "87D750": "Only an exact marker of one allows an attempt.",
+        "87D752": "Try to allocate one enemy projectile.",
+        "87D757": "Set the latch even if no slot was available.",
+        "87D75B": "A negative old flag ends the firing phase.",
+        "87D75D": "Otherwise tick the animation.",
+        "87D761": "Return without rechecking the new marker."
+      }
+    },
+    {
+      "at": "87D764",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Shooting completion.",
+      "notes": {
+        "87D764": "Restore standing state and wait.",
+        "87D767": "Reopen the emission gate for a later shot."
+      }
+    },
+    {
+      "at": "87D76A",
+      "count": 8,
+      "m": 8,
+      "x": 8,
+      "role": "Face the player unless the home-turn path enters at $87:D76E.",
+      "notes": {
+        "87D76A": "Bit 6 becomes set when player X is at least the current actor X.",
+        "87D772": "Bit clear selects the negative speed.",
+        "87D774": "Widen A for signed 8.8 velocity.",
+        "87D779": "Write +384 subpixels per update.",
+        "87D77B": "Join the vertical setup with word A."
+      }
+    },
+    {
+      "at": "87D77E",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Left-facing launch preparation.",
+      "notes": {
+        "87D77E": "Widen A.",
+        "87D783": "Store -384 subpixels per update."
+      }
+    },
+    {
+      "at": "87D785",
+      "count": 6,
+      "m": 16,
+      "x": 8,
+      "role": "Both facing paths install the same vertical motion.",
+      "notes": {
+        "87D788": "Write upward velocity $0400 or four pixels per update.",
+        "87D78A": "Narrow A.",
+        "87D78E": "Write gravity $40 in the low byte."
+      }
+    },
+    {
+      "at": "87D791",
+      "count": 16,
+      "m": 8,
+      "x": 8,
+      "role": "Check the right-hand home limit with unsigned words.",
+      "notes": {
+        "87D791": "Use 16-bit A.",
+        "87D795": "Store the fixed anchor in scratch.",
+        "87D79B": "Set the distance threshold to 128 pixels.",
+        "87D7A1": "Subtract home from current integer X.",
+        "87D7A4": "Borrow selects the left-hand test.",
+        "87D7A9": "Distance below 128 returns without forcing a direction.",
+        "87D7AF": "Clear facing bit 6 to direct motion left.",
+        "87D7B1": "Save the inward facing.",
+        "87D7B3": "Skip the negative-difference path."
+      }
+    },
+    {
+      "at": "87D7B6",
+      "count": 9,
+      "m": 16,
+      "x": 8,
+      "role": "Left of home, form the magnitude before comparing.",
+      "notes": {
+        "87D7B8": "Complement and increment the borrowed result.",
+        "87D7BF": "Distances below 128 do not override facing.",
+        "87D7C5": "Set bit 6 to face right.",
+        "87D7C7": "Write the inward direction."
+      }
+    },
+    {
+      "at": "87D7C9",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Commit a home override.",
+      "notes": {
+        "87D7CB": "Mark the turn as already decided.",
+        "87D7CD": "Enter velocity preparation after the face-player call."
+      }
+    },
+    {
+      "at": "87D7D0",
+      "count": 2,
+      "m": 16,
+      "x": 8,
+      "role": "Return from either home check.",
+      "notes": {
+        "87D7D0": "Normalize A to eight bits. Short distances enter with word A, forced turns with byte A."
+      }
+    },
+    {
+      "at": "87D7D3",
+      "count": 7,
+      "m": 8,
+      "x": 8,
+      "role": "Make a random action choice.",
+      "notes": {
+        "87D7D3": "Advance the generator once.",
+        "87D7D7": "Keep the low two bits.",
+        "87D7D9": "A nonzero sample tries the counted jump path.",
+        "87D7DD": "Zero selects shooting.",
+        "87D7DF": "Clear the streak.",
+        "87D7E1": "Return to preparation without testing the new choice again."
+      }
+    },
+    {
+      "at": "87D7E4",
+      "count": 10,
+      "m": 8,
+      "x": 8,
+      "role": "Count proposed jumps and override the fourth consecutive proposal.",
+      "notes": {
+        "87D7E6": "Set choice one provisionally.",
+        "87D7E8": "Increment the streak byte.",
+        "87D7EC": "Compare three against the new count.",
+        "87D7EE": "BPL tests the subtraction sign. For reachable counts one through four this retains choices one through three.",
+        "87D7F2": "Count four forces shooting.",
+        "87D7F4": "Clear the streak for the next decision."
+      }
+    },
+    {
+      "at": "87D7F7",
+      "count": 22,
+      "m": 8,
+      "x": 8,
+      "role": "Create an independent laser record only on successful allocation.",
+      "notes": {
+        "87D7F7": "Widen X and Y before the allocator.",
+        "87D7F9": "Scan eight projectile records with a $40-byte stride.",
+        "87D7FD": "On failure skip all slot writes and restore widths.",
+        "87D7FF": "Mark the free status byte active.",
+        "87D804": "Set enemy projectile ID $22.",
+        "87D809": "Copy the body resource byte.",
+        "87D80E": "Combine the saved normal attribute bits with the live attribute.",
+        "87D810": "Store the recombined shot attribute.",
+        "87D815": "Install sequence selector three.",
+        "87D81A": "Set group $85.",
+        "87D821": "Facing bit clear selects leftward velocity.",
+        "87D828": "Store +576 subpixels or 2.25 pixels per update.",
+        "87D82B": "Continue with word A and word indices."
+      }
+    },
+    {
+      "at": "87D82E",
+      "count": 3,
+      "m": 8,
+      "x": 16,
+      "role": "Prepare the leftward laser.",
+      "notes": {
+        "87D82E": "Select word A.",
+        "87D833": "Write -576 subpixels per active movement."
+      }
+    },
+    {
+      "at": "87D836",
+      "count": 6,
+      "m": 16,
+      "x": 16,
+      "role": "Copy integer coordinates only, leaving both slot fractions intact.",
+      "notes": {
+        "87D838": "Store parent X without an immediate muzzle offset.",
+        "87D83D": "Store parent Y.",
+        "87D843": "Write the projectile collider offset $D402. No owner link is written by the producer."
+      }
+    },
+    {
+      "at": "87D846",
+      "count": 2,
+      "m": 16,
+      "x": 16,
+      "role": "Return regardless of pool availability.",
+      "notes": {
+        "87D846": "Success enters with word A and exhaustion with byte A. SEP normalizes both widths before the caller sets its latch."
+      }
+    },
+    {
+      "at": "87D849",
+      "count": 9,
+      "m": 8,
+      "x": 8,
+      "role": "Reset the post-shot standing state.",
+      "notes": {
+        "87D84B": "Restore sequence five.",
+        "87D851": "Set the 30-count wait.",
+        "87D855": "Set phase two.",
+        "87D857": "Clear the choice.",
+        "87D859": "Clear the preparation latch."
+      }
+    }
+  ],
+  "fields": [
+    {
+      "base": "Ray Bit direct page",
+      "offset": "+$01",
+      "size": 1,
+      "meaning": "Even byte displacement into the body phase table. Values 0, 2, 4 and 6 select initialization, standing, air and shooting respectively.",
+      "refs": [
+        "87D607",
+        "87D609",
+        "87D6C7",
+        "87D6F1",
+        "87D719",
+        "87D855"
+      ]
+    },
+    {
+      "base": "Ray Bit direct page",
+      "offset": "+$05",
+      "size": 2,
+      "meaning": "Integer world X. Copied into the home anchor at initialization and the shot position on allocation. The preceding fractional byte is separate.",
+      "refs": [
+        "87D680",
+        "87D79E",
+        "87D836"
+      ]
+    },
+    {
+      "base": "Ray Bit direct page",
+      "offset": "+$08",
+      "size": 2,
+      "meaning": "Integer world Y copied to the new projectile before the charge offset.",
+      "refs": [
+        "87D83B"
+      ]
+    },
+    {
+      "base": "Ray Bit direct page",
+      "offset": "+$0B",
+      "size": 1,
+      "meaning": "Descent latch. Phase two overwrites it with zero before each prepared jump. The first descending update writes one. The five packaged zero subtypes supply no distinct behavior here.",
+      "refs": [
+        "87D6D7",
+        "87D732",
+        "87D738"
+      ]
+    },
+    {
+      "base": "Ray Bit direct page",
+      "offset": "+$0F",
+      "size": 1,
+      "meaning": "Current animation flags. Standing and firing both test exact equality with one before ticking. Shooting completion tests the sign separately.",
+      "refs": [
+        "87D698",
+        "87D69C",
+        "87D6E4",
+        "87D74C",
+        "87D74E",
+        "87D759",
+        "87D75B"
+      ]
+    },
+    {
+      "base": "Ray Bit direct page",
+      "offset": "+$11",
+      "size": 1,
+      "meaning": "Bit 6 selects rightward launch and projectile velocity. Bits 1 through 3 hold the palette bits saved at initialization.",
+      "refs": [
+        "87D655",
+        "87D62C",
+        "87D634",
+        "87D76E",
+        "87D7B1",
+        "87D7C7",
+        "87D81D"
+      ]
+    },
+    {
+      "base": "Ray Bit direct page",
+      "offset": "+$1A",
+      "size": 2,
+      "meaning": "Signed 8.8 horizontal speed. Side contact clears its low byte only, mapping +$0180 to +$0100 and $FE80 to $FE00.",
+      "refs": [
+        "87D779",
+        "87D783",
+        "87D704",
+        "87D70F"
+      ]
+    },
+    {
+      "base": "Ray Bit direct page",
+      "offset": "+$1C",
+      "size": 2,
+      "meaning": "Signed 8.8 upward speed. Prepared at $0400. A negative value selects descent.",
+      "refs": [
+        "87D788",
+        "87D72C",
+        "87D72E"
+      ]
+    },
+    {
+      "base": "Ray Bit direct page",
+      "offset": "+$1E",
+      "size": 1,
+      "meaning": "Gravity byte $40, equal to one quarter pixel per update squared.",
+      "refs": [
+        "87D78E",
+        "87D6F6"
+      ]
+    },
+    {
+      "base": "Ray Bit direct page",
+      "offset": "+$20",
+      "size": 2,
+      "meaning": "Collider offset $D3F8 in the normal data bank $86. The reviewed terrain box has center offset (0,-1), half extents 12 and 11, and leg height 13.",
+      "refs": [
+        "87D67E",
+        "87D6FA"
+      ]
+    },
+    {
+      "base": "Ray Bit direct page",
+      "offset": "+$26",
+      "size": 1,
+      "meaning": "Body contact damage initialized to four.",
+      "refs": [
+        "87D665"
+      ]
+    },
+    {
+      "base": "Ray Bit direct page",
+      "offset": "+$27",
+      "size": 1,
+      "meaning": "HP starts at four. The entry tests the whole byte before the weapon pass and the low seven bits after a reported hit.",
+      "refs": [
+        "87D65D",
+        "87D60C",
+        "87D616",
+        "87D618"
+      ]
+    },
+    {
+      "base": "Ray Bit direct page",
+      "offset": "+$28",
+      "size": 1,
+      "meaning": "Weapon resistance selector one, independent of the argument one used later by the item drop routine.",
+      "refs": [
+        "87D661",
+        "87D610"
+      ]
+    },
+    {
+      "base": "Ray Bit direct page",
+      "offset": "+$2B",
+      "size": 1,
+      "meaning": "Terrain result. Bits 0 and 1 cause a low-byte speed clear. Bit 2 triggers landing even if a side bit was set.",
+      "refs": [
+        "87D6FE",
+        "87D709",
+        "87D711",
+        "87D713"
+      ]
+    },
+    {
+      "base": "Ray Bit direct page",
+      "offset": "+$2F",
+      "size": 1,
+      "meaning": "Airborne state byte initialized to $FF before the first standing phase.",
+      "refs": [
+        "87D66D"
+      ]
+    },
+    {
+      "base": "Ray Bit direct page",
+      "offset": "+$33",
+      "size": 1,
+      "meaning": "Standing countdown. Initial value one, normal value 30. The direction check occurs at 16 before decrement. Exact flag one bypasses it.",
+      "refs": [
+        "87D688",
+        "87D69E",
+        "87D6A0",
+        "87D6B3",
+        "87D6CF",
+        "87D71F",
+        "87D851"
+      ]
+    },
+    {
+      "base": "Ray Bit direct page",
+      "offset": "+$34",
+      "size": 1,
+      "meaning": "Saved normal attribute bits masked by $0E. Also used when building the projectile attribute.",
+      "refs": [
+        "87D659",
+        "87D630",
+        "87D80C"
+      ]
+    },
+    {
+      "base": "Ray Bit direct page",
+      "offset": "+$35",
+      "size": 1,
+      "meaning": "Preparation latch. Set after initializing sequence zero and cleared on jump entry or shooting completion.",
+      "refs": [
+        "87D66F",
+        "87D6D1",
+        "87D6DF",
+        "87D6F3",
+        "87D859"
+      ]
+    },
+    {
+      "base": "Ray Bit direct page",
+      "offset": "+$36",
+      "size": 1,
+      "meaning": "Action choice. Zero selects with RNG, one requests a jump and two requests shooting. Initial forced choice one bypasses the counted streak.",
+      "refs": [
+        "87D68F",
+        "87D6B7",
+        "87D71B",
+        "87D7DD",
+        "87D7E6",
+        "87D7F2",
+        "87D857"
+      ]
+    },
+    {
+      "base": "Ray Bit direct page",
+      "offset": "+$37",
+      "size": 1,
+      "meaning": "Emission latch. The caller sets it after an attempt and clears it at the end of shooting.",
+      "refs": [
+        "87D673",
+        "87D748",
+        "87D757",
+        "87D767"
+      ]
+    },
+    {
+      "base": "Ray Bit direct page",
+      "offset": "+$38",
+      "size": 1,
+      "meaning": "Streak of nonzero random choices. Initialized to zero and reset on either route to shooting. The fourth such proposal is replaced by a shot.",
+      "refs": [
+        "87D675",
+        "87D7DF",
+        "87D7E8",
+        "87D7EC",
+        "87D7F4"
+      ]
+    },
+    {
+      "base": "Ray Bit direct page",
+      "offset": "+$39",
+      "size": 2,
+      "meaning": "Unsigned home X in whole pixels. The turn predicate uses normal word ordering and magnitude, with an inclusive threshold of 128.",
+      "refs": [
+        "87D682",
+        "87D793",
+        "87D7A1",
+        "87D7A9",
+        "87D7BF"
+      ]
+    },
+    {
+      "base": "Ray Bit direct page",
+      "offset": "+$3B",
+      "size": 1,
+      "meaning": "Transient flag that suppresses refacing toward the player after a home-limit turn.",
+      "refs": [
+        "87D677",
+        "87D6A7",
+        "87D6B1",
+        "87D7CB"
+      ]
+    },
+    {
+      "base": "Enemy projectile slot",
+      "offset": "+$00",
+      "size": 2,
+      "meaning": "The leading status and phase must both be zero for allocation. The emitter sets status one and the projectile then enters phases two and four.",
+      "refs": [
+        "82835D",
+        "87D7FF",
+        "8788B5",
+        "8788C3",
+        "878924",
+        "8283A5"
+      ]
+    },
+    {
+      "base": "Enemy projectile slot",
+      "offset": "+$04",
+      "size": 3,
+      "meaning": "Fraction followed by a little-endian integer X word. Emission overwrites the word only. Phase two adds signed 18 to the pixel word and flight then integrates the stored speed.",
+      "refs": [
+        "87D838",
+        "878910",
+        "878916",
+        "878946"
+      ]
+    },
+    {
+      "base": "Enemy projectile slot",
+      "offset": "+$07",
+      "size": 3,
+      "meaning": "Fraction followed by the integer Y word. Arm once at integer Y minus 20. The flight loop has no vertical integration call.",
+      "refs": [
+        "87D83D",
+        "878918",
+        "87891E"
+      ]
+    },
+    {
+      "base": "Enemy projectile slot",
+      "offset": "+$0A",
+      "size": 1,
+      "meaning": "Enemy projectile selector $22 reaches a separate dispatcher from the body.",
+      "refs": [
+        "87D804",
+        "80D4F9",
+        "80D4FD"
+      ]
+    },
+    {
+      "base": "Enemy projectile slot",
+      "offset": "+$0B",
+      "size": 1,
+      "meaning": "Initial animation selector three chosen by the body and consumed by the projectile.",
+      "refs": [
+        "87D815",
+        "8788D9",
+        "8788DB"
+      ]
+    },
+    {
+      "base": "Enemy projectile slot",
+      "offset": "+$0E",
+      "size": 1,
+      "meaning": "Display submission flag. Active flight retires on zero after the display call. Muzzle updates do not perform this test.",
+      "refs": [
+        "8280D6",
+        "8280DD",
+        "87892C",
+        "87894E",
+        "878952",
+        "878954"
+      ]
+    },
+    {
+      "base": "Enemy projectile slot",
+      "offset": "+$0F",
+      "size": 1,
+      "meaning": "Animation flags. The sign bit already present on entry triggers the transition into flight.",
+      "refs": [
+        "8788E0",
+        "8788E2"
+      ]
+    },
+    {
+      "base": "Enemy projectile slot",
+      "offset": "+$11",
+      "size": 1,
+      "meaning": "The parent combines saved and live attribute bits before storing the projectile attribute. Bit 6 controls the directed muzzle offset.",
+      "refs": [
+        "87D80C",
+        "87D80E",
+        "87D810",
+        "8788F1",
+        "8788F3"
+      ]
+    },
+    {
+      "base": "Enemy projectile slot",
+      "offset": "+$16",
+      "size": 1,
+      "meaning": "Group $85 is set by Ray Bit. It differs from the optional $28 effect gate in the shared retirement path.",
+      "refs": [
+        "87D81A",
+        "878959",
+        "87895B"
+      ]
+    },
+    {
+      "base": "Enemy projectile slot",
+      "offset": "+$1A",
+      "size": 2,
+      "meaning": "Signed 8.8 horizontal velocity. The parent writes +$0240 or -$0240 for a displacement of 2.25 pixels on each active move.",
+      "refs": [
+        "87D828",
+        "87D833",
+        "878946"
+      ]
+    },
+    {
+      "base": "Enemy projectile slot",
+      "offset": "+$20",
+      "size": 2,
+      "meaning": "Collider offset $D402 in the normal data bank. It is ten bytes after the body descriptor.",
+      "refs": [
+        "87D840",
+        "87D843"
+      ]
+    },
+    {
+      "base": "Enemy projectile slot",
+      "offset": "+$26",
+      "size": 1,
+      "meaning": "Contact damage value two initialized before the active contact gate.",
+      "refs": [
+        "8788C9",
+        "878940"
+      ]
+    },
+    {
+      "base": "Enemy projectile slot",
+      "offset": "+$27",
+      "size": 1,
+      "meaning": "Initial projectile health two.",
+      "refs": [
+        "8788C5"
+      ]
+    },
+    {
+      "base": "Enemy projectile slot",
+      "offset": "+$28",
+      "size": 1,
+      "meaning": "Initialization increments the prior byte. A zero result would enable the additional weapon check. The ordinary nonzero route goes straight to player contact.",
+      "refs": [
+        "8788CB",
+        "878938",
+        "87893A",
+        "87893C"
+      ]
+    },
+    {
+      "base": "Enemy projectile slot",
+      "offset": "+$39",
+      "size": 1,
+      "meaning": "Lifetime starts at 64 and only phase four decrements it. There can be at most 63 moves before the zero check.",
+      "refs": [
+        "8788D7",
+        "878931",
+        "878933"
+      ]
+    }
+  ],
+  "pointers": [
+    {
+      "at": "80F7D7",
+      "width": 2,
+      "bank": "80",
+      "target": "80F89E",
+      "use": "80D4FD",
+      "meaning": "Projectile selector $22 reads $80:F793 + 2 * $22, separate from type 3 actor dispatch."
+    },
+    {
+      "at": "80F89F",
+      "width": 3,
+      "bank": "87",
+      "target": "8788B5",
+      "use": "80F89E",
+      "meaning": "Long target for the Ray Bit laser."
+    },
+    {
+      "at": "80F995",
+      "width": 2,
+      "bank": "80",
+      "target": "80FB5C",
+      "use": "80D55A",
+      "meaning": "Selector $51 dispatch word at $80:F8F3 + 2 * $51 in the regular actor directory."
+    },
+    {
+      "at": "80FB5D",
+      "width": 3,
+      "bank": "87",
+      "target": "87D607",
+      "use": "80FB5C",
+      "meaning": "Three-byte target of the Ray Bit bridge."
+    },
+    {
+      "at": "8788BB",
+      "width": 2,
+      "bank": "87",
+      "target": "8788C1",
+      "use": "8788B7",
+      "meaning": "Phase zero initializes the muzzle."
+    },
+    {
+      "at": "8788BD",
+      "width": 2,
+      "bank": "87",
+      "target": "8788E0",
+      "use": "8788B7",
+      "meaning": "Phase two holds the body origin through the initial animation."
+    },
+    {
+      "at": "8788BF",
+      "width": 2,
+      "bank": "87",
+      "target": "878931",
+      "use": "8788B7",
+      "meaning": "Phase four enables the lifetime and contact pass."
+    },
+    {
+      "at": "8788E9",
+      "width": 2,
+      "bank": "87",
+      "target": "87892C",
+      "use": "8788E8",
+      "meaning": "Common muzzle submission. Failure to display does not cause a local clear here."
+    },
+    {
+      "at": "878936",
+      "width": 2,
+      "bank": "87",
+      "target": "878959",
+      "use": "878935",
+      "meaning": "The time limit and accepted contact share the group test."
+    },
+    {
+      "at": "87893D",
+      "width": 3,
+      "bank": "84",
+      "target": "849B43",
+      "use": "87893C",
+      "meaning": "Conditional shared player-weapon scan for a zero response byte."
+    },
+    {
+      "at": "878941",
+      "width": 3,
+      "bank": "84",
+      "target": "849B03",
+      "use": "878940",
+      "meaning": "Contact function entered before the active projectile moves."
+    },
+    {
+      "at": "878947",
+      "width": 3,
+      "bank": "82",
+      "target": "82823E",
+      "use": "878946",
+      "meaning": "Common horizontal integrator under the projectile direct page."
+    },
+    {
+      "at": "87894F",
+      "width": 3,
+      "bank": "82",
+      "target": "8280B4",
+      "use": "87894E",
+      "meaning": "Refresh the display byte that determines flight retirement."
+    },
+    {
+      "at": "878957",
+      "width": 2,
+      "bank": "87",
+      "target": "878963",
+      "use": "878956",
+      "meaning": "Display failure leads directly to the projectile clear."
+    },
+    {
+      "at": "878964",
+      "width": 3,
+      "bank": "82",
+      "target": "8283A3",
+      "use": "878963",
+      "meaning": "Projectile-specific clear leaves coordinate fractions and +$28 outside its writes."
+    },
+    {
+      "at": "87D611",
+      "width": 3,
+      "bank": "84",
+      "target": "849B43",
+      "use": "87D610",
+      "meaning": "Post-action weapon test."
+    },
+    {
+      "at": "87D61D",
+      "width": 3,
+      "bank": "84",
+      "target": "84A4AB",
+      "use": "87D61C",
+      "meaning": "Request the fatal effect."
+    },
+    {
+      "at": "87D623",
+      "width": 3,
+      "bank": "84",
+      "target": "84A37F",
+      "use": "87D622",
+      "meaning": "Drop service with argument one in this revision."
+    },
+    {
+      "at": "87D637",
+      "width": 3,
+      "bank": "84",
+      "target": "849B03",
+      "use": "87D636",
+      "meaning": "Player contact service."
+    },
+    {
+      "at": "87D63B",
+      "width": 3,
+      "bank": "82",
+      "target": "8280B4",
+      "use": "87D63A",
+      "meaning": "Submit the body if within the display window."
+    },
+    {
+      "at": "87D63F",
+      "width": 3,
+      "bank": "82",
+      "target": "82806E",
+      "use": "87D63E",
+      "meaning": "Camera lifetime test returns carry set outside the active window."
+    },
+    {
+      "at": "87D645",
+      "width": 3,
+      "bank": "82",
+      "target": "828387",
+      "use": "87D644",
+      "meaning": "Release the linked event when present and clear the body slot."
+    },
+    {
+      "at": "87D649",
+      "width": 2,
+      "bank": "87",
+      "target": "87D651",
+      "use": "87D609",
+      "meaning": "Phase zero initializes the body."
+    },
+    {
+      "at": "87D64B",
+      "width": 2,
+      "bank": "87",
+      "target": "87D698",
+      "use": "87D609",
+      "meaning": "Phase two waits, chooses the next action and prepares it."
+    },
+    {
+      "at": "87D64D",
+      "width": 2,
+      "bank": "87",
+      "target": "87D6F6",
+      "use": "87D609",
+      "meaning": "Phase four applies airborne motion and terrain."
+    },
+    {
+      "at": "87D64F",
+      "width": 2,
+      "bank": "87",
+      "target": "87D748",
+      "use": "87D609",
+      "meaning": "Phase six gates the projectile request on an old animation marker."
+    },
+    {
+      "at": "87D652",
+      "width": 3,
+      "bank": "82",
+      "target": "82827D",
+      "use": "87D651",
+      "meaning": "Common actor initializer. ID $51 selects the two-byte record at $86:A684 under the normal data bank."
+    },
+    {
+      "at": "87D68B",
+      "width": 2,
+      "bank": "87",
+      "target": "87D76A",
+      "use": "87D68A",
+      "meaning": "Prepare initial movement from player facing."
+    },
+    {
+      "at": "87D6A5",
+      "width": 2,
+      "bank": "87",
+      "target": "87D791",
+      "use": "87D6A4",
+      "meaning": "Unsigned home-distance check at the 16-count boundary."
+    },
+    {
+      "at": "87D6AC",
+      "width": 2,
+      "bank": "87",
+      "target": "87D76A",
+      "use": "87D6AB",
+      "meaning": "Face the player if the home test did not override direction."
+    },
+    {
+      "at": "87D6CD",
+      "width": 2,
+      "bank": "87",
+      "target": "87D7D3",
+      "use": "87D6CC",
+      "meaning": "Generate one decision when the standing timer first expires with choice zero."
+    },
+    {
+      "at": "87D6F7",
+      "width": 3,
+      "bank": "82",
+      "target": "8281E8",
+      "use": "87D6F6",
+      "meaning": "Shared gravity and movement service before collision resolution."
+    },
+    {
+      "at": "87D6FB",
+      "width": 3,
+      "bank": "84",
+      "target": "8491BE",
+      "use": "87D6FA",
+      "meaning": "Update terrain contact bits before the body reads +$2B."
+    },
+    {
+      "at": "87D753",
+      "width": 2,
+      "bank": "87",
+      "target": "87D7F7",
+      "use": "87D752",
+      "meaning": "Attempt a single laser allocation per firing sequence."
+    },
+    {
+      "at": "87D765",
+      "width": 2,
+      "bank": "87",
+      "target": "87D849",
+      "use": "87D764",
+      "meaning": "Reset standing after the old terminal marker."
+    },
+    {
+      "at": "87D76B",
+      "width": 3,
+      "bank": "87",
+      "target": "879ED4",
+      "use": "87D76A",
+      "meaning": "Compare unsigned integer X coordinates to set facing."
+    },
+    {
+      "at": "87D7CE",
+      "width": 2,
+      "bank": "87",
+      "target": "87D76E",
+      "use": "87D7CD",
+      "meaning": "Use the forced facing without repeating the player comparison."
+    },
+    {
+      "at": "87D7D4",
+      "width": 3,
+      "bank": "84",
+      "target": "849086",
+      "use": "87D7D3",
+      "meaning": "Generator preserves the caller widths. Only its low two result bits matter."
+    },
+    {
+      "at": "87D7FA",
+      "width": 3,
+      "bank": "82",
+      "target": "828358",
+      "use": "87D7F9",
+      "meaning": "Enemy projectile allocation. The free record is returned in 16-bit X with Z set."
+    }
+  ],
+  "gaps": [
+    "This is a static review of X1 USA 1.0. The five placement records are not evidence of simultaneous admission. The existing Penguin capture review covers a bounded prefix and does not establish whole-scene parity or other revisions.",
+    "The shared collision, animation, drop and camera services are identified at their call boundaries. Geometry, damage from each weapon and the actual occupancy of the projectile pool on a given update are not reconstructed here.",
+    "The slot clear at $82:83A3 and the free-word test leave +$28 untouched. A previous $FF would wrap to zero on INC and expose the weapon-scan branch. RayBitShot.OnSpawn instead sets Invincible and ignores hit responses. No in-game occurrence of such an inherited value or resulting damage difference has been established.",
+    "The native body reaches its post-phase weapon test even after initialization. The XSharp player-first adapter defers CheckOriginalWeapons when the current frame equals initializedFrame. Native admission to a hit also depends on the slot submission flag. Call ordering alone does not prove a first-frame contact discrepancy."
+  ]
+}

@@ -1,0 +1,2079 @@
+{
+  "id": "x2-pool-fa37-27",
+  "game": "X2",
+  "title": "Serges introduction projectile, camera checks and meter charge",
+  "summary": "X2 projectile ID $27 is requested by the roaming Serges body during introduction step eight when owner frame bit 6 is set. This $1318-pool actor moves left at two pixels per active update. Its upward velocity loses 16 subpixels each update, producing a descending arc after the apex. Contact is tested after motion on every active step. During ordinary updates, odd $09CC values trigger a camera test and request a draw if in bounds. The next update clears a slot whose gate became zero. An accepted player hit can fill an equipped Giga Crush meter from empty. XSharp has the matching energy entry. The roaming owner remains missing from its reviewed roster. Encounter timing is unmeasured.",
+  "sources": [
+    "docs/bosses/X2.md",
+    "docs/parity/native-code/x2/x2-fortress-boss.md",
+    "docs/parity/native-code/x2/x2-service-00da22.md",
+    "docs/development/player-armors.md",
+    "XSharp.Bosses.X2/Module.cs",
+    "XSharp.Enemies.X2/X2ActorDispatcher.cs",
+    "XSharp/Engine/NativeGigaCrush.cs",
+    "XSharpShared/Engine/Players/X2/X2GigaCrushControl.cs",
+    "XSharpShared/Engine/Players/X2/X2GigaCrushData.g.cs",
+    "XSharp.Tests/PlayerGigaCrushTests.cs"
+  ],
+  "blocks": [
+    {
+      "at": "80D15A",
+      "m": 8,
+      "x": 8,
+      "count": 16,
+      "role": "Scan occupied projectile slots in increasing order.",
+      "notes": {
+        "80D15C": "This listing uses the $80 mirror of bank $00. D starts at $1318.",
+        "80D160": "Set M8/X8 before testing the active byte on every slot.",
+        "80D164": "Skip a zero activation byte.",
+        "80D166": "The ordinary pass snapshots the integer position before dispatch.",
+        "80D16C": "A nonzero $1F26 can change the loop mode mid-scan.",
+        "80D177": "Eight slots at stride $40. Last base $14D8, end $1518 exclusive."
+      }
+    },
+    {
+      "at": "80D17C",
+      "m": 8,
+      "x": 8,
+      "count": 9,
+      "role": "Run the restricted projectile pass.",
+      "notes": {
+        "80D182": "The restricted scan also selects M8/X8.",
+        "80D188": "An occupied nonnegative record bypasses logic. Only negative activation bytes call the controller.",
+        "80D18A": "Enter directly at the width normalization, skipping the position snapshots."
+      }
+    },
+    {
+      "at": "80D18F",
+      "m": 8,
+      "x": 8,
+      "count": 12,
+      "role": "Redraw eligible positive slots or advance.",
+      "notes": {
+        "80D191": "Only bit 7 of +$0E allows a positive slot to call the draw helper. This path skips motion and contact.",
+        "80D19A": "If $1F26 cleared, return to the ordinary loop advance.",
+        "80D1A5": "The restricted path visits the same eight records."
+      }
+    },
+    {
+      "at": "80D1AA",
+      "m": 8,
+      "x": 8,
+      "count": 12,
+      "role": "Save the old position and select the pool-local ID.",
+      "notes": {
+        "80D1AA": "Switch to word A while leaving indices at eight bits.",
+        "80D1AE": "Copy integer X to +$22. The next pair saves integer Y to +$24.",
+        "80D1B4": "Ordinary entry reaches this SEP with M16/X8. The restricted call arrives with M8/X8. Both continue in byte mode.",
+        "80D1B8": "Remove just bit 7 of visibility. For example, $81 becomes one.",
+        "80D1BE": "Double ID $27 to byte offset $4E in the near table at $FA37. Program bank stays in the current mirror."
+      }
+    },
+    {
+      "at": "80FB5B",
+      "m": 8,
+      "x": 8,
+      "count": 2,
+      "role": "Call the projectile in bank $29 and return near.",
+      "notes": {
+        "80FB5B": "The long operand explicitly selects $29:A237. This transfer is independent of the program mirror.",
+        "80FB5F": "The local and tail-call returns all resume here with the near caller address on the stack."
+      }
+    },
+    {
+      "at": "29A237",
+      "m": 8,
+      "x": 8,
+      "count": 24,
+      "role": "Initialize once and return before movement or drawing.",
+      "notes": {
+        "29A237": "M8/X8 and D at the projectile slot, with DB=$06 from $00:8038.",
+        "29A239": "Zero enters setup. Every nonzero phase uses the same update.",
+        "29A23B": "Increment the initially zero phase byte to one.",
+        "29A23D": "Draw queue zero. Clear +$30 separately.",
+        "29A243": "Assign one to both contact damage and the local HP gate.",
+        "29A247": "Select word A and clear carry. X stays eight bits.",
+        "29A24C": "Signed X velocity $FE00 is -512 subpixels per update. Facing does not reverse it.",
+        "29A251": "Positive initial upward speed $0330 is 816 subpixels.",
+        "29A256": "Store $10 at +$1E and zero at +$1F. These are independent velocity reductions.",
+        "29A25B": "Install the centered collision descriptor at $06:D8ED with X and Y half extents of 16.",
+        "29A261": "Set selector family $7C.",
+        "29A263": "The same nonzero byte seeds the visibility gate despite no draw submission yet.",
+        "29A267": "Request selector six via the local wrapper. It restores M8/X8. There is no per-update pose step in this handler."
+      }
+    },
+    {
+      "at": "29A26B",
+      "m": 8,
+      "x": 8,
+      "count": 3,
+      "role": "Retire on the previous visibility result.",
+      "notes": {
+        "29A26D": "Nonzero after the dispatcher clears bit 7 permits another motion step.",
+        "29A26F": "Tail-call the unlinked projectile clear. No rearming of a placement or parent notification occurs here."
+      }
+    },
+    {
+      "at": "29A273",
+      "m": 8,
+      "x": 8,
+      "count": 6,
+      "role": "Move and check contact before interpreting the counter parity.",
+      "notes": {
+        "29A273": "The vertical reduction runs before integration. The first movement is -512 subpixels horizontally and -800 vertically.",
+        "29A277": "Check ordinary player or alternate contact even on a step that will skip drawing. The caller discards the result.",
+        "29A27B": "Read the shared counter after the contact call.",
+        "29A27F": "Bit zero clear bypasses drawing and the matching camera test. No local lifetime counter is decremented.",
+        "29A281": "Only an odd value takes the inner draw path. If that clears visibility, retirement waits until another active update."
+      }
+    },
+    {
+      "at": "29A285",
+      "m": 8,
+      "x": 8,
+      "count": 1,
+      "role": "Return on an even counter value.",
+      "notes": {
+        "29A285": "No update of +$0E on this path beyond the earlier high-bit clear."
+      }
+    },
+    {
+      "at": "29A286",
+      "m": 8,
+      "x": 8,
+      "count": 2,
+      "role": "Set an animation selector through a short wrapper.",
+      "notes": {
+        "29A286": "The child passes six. The parent uses the same wrapper with its own D and selector. $08:C690 saves and restores bank and flags."
+      }
+    },
+    {
+      "at": "29A28B",
+      "m": 8,
+      "x": 8,
+      "count": 2,
+      "role": "Advance the owner pose.",
+      "notes": {
+        "29A28B": "The parent can call this after testing bit 6. The projectile never calls this wrapper."
+      }
+    },
+    {
+      "at": "00D919",
+      "m": 8,
+      "x": 8,
+      "count": 17,
+      "role": "Reduce both signed velocities before integration.",
+      "notes": {
+        "00D919": "PHP preserves incoming byte widths for the return from the shared motion tail.",
+        "00D922": "Subtract the current vertical speed from the zero-extended reduction byte. The next two instructions negate the difference.",
+        "00D928": "Store previous upward speed minus 16 modulo 65536.",
+        "00D930": "The second reduction byte is zero, keeping leftward X speed constant.",
+        "00D938": "Join the position writer with M16/X8."
+      }
+    },
+    {
+      "at": "00D9B0",
+      "m": 16,
+      "x": 8,
+      "count": 25,
+      "role": "Integrate both 24-bit positions.",
+      "notes": {
+        "00D9B2": "Start with X fraction and low integer byte.",
+        "00D9C0": "The negative X speed selects $FF as the sign extension.",
+        "00D9C3": "Add carry into the upper byte.",
+        "00D9CA": "Subtract the updated Y speed. Positive means up.",
+        "00D9D7": "A negative Y speed sign extends for the descending arc.",
+        "00D9DF": "Store the high byte after propagating borrow.",
+        "00D9E1": "Restore status saved by $00:D919."
+      }
+    },
+    {
+      "at": "00D9E2",
+      "m": 8,
+      "x": 8,
+      "count": 1,
+      "role": "Return from movement.",
+      "notes": {
+        "00D9E2": "For ID $27 PLP restored M8/X8."
+      }
+    },
+    {
+      "at": "00DB67",
+      "m": 8,
+      "x": 8,
+      "count": 7,
+      "role": "Make the projectile record available again.",
+      "notes": {
+        "00DB69": "Clear words at +$00, +$02, +$0E and +$2C. This leaves fractional coordinates, old ID and the parent word untouched.",
+        "00DB71": "Return M8/X8 to the near bridge for the present caller."
+      }
+    },
+    {
+      "at": "00D859",
+      "m": 8,
+      "x": 8,
+      "count": 18,
+      "role": "Apply the inner camera gate only when called.",
+      "notes": {
+        "00D865": "Unsigned (X - left + 32) modulo 65536 must be below 320.",
+        "00D874": "Unsigned (Y - top + 16) modulo 65536 must be below 256.",
+        "00D87B": "Outside either bound makes +$0E zero. This does not clear the activation byte on this update."
+      }
+    },
+    {
+      "at": "00D87E",
+      "m": 16,
+      "x": 8,
+      "count": 8,
+      "role": "Publish a successful camera test.",
+      "notes": {
+        "00D882": "Set +$0E to $81 before queue capacity is checked.",
+        "00D886": "Use the projectile queue offset zero.",
+        "00D88C": "This word directory serves drawing rather than object dispatch."
+      }
+    },
+    {
+      "at": "00D8B0",
+      "m": 8,
+      "x": 8,
+      "count": 11,
+      "role": "Append the current slot address unless the queue is full.",
+      "notes": {
+        "00D8B5": "Count 32 or more leaves visibility $81 without an append.",
+        "00D8BC": "Store D in the word array at $0740 plus twice the count.",
+        "00D8C1": "After an append, increment the queue count. Both paths return in byte mode."
+      }
+    },
+    {
+      "at": "80CE8C",
+      "m": 8,
+      "x": 8,
+      "count": 2,
+      "role": "Increment the counter examined by the child.",
+      "notes": {
+        "80CE8C": "The child samples bit zero. The counter is shared, so samples need not alternate on consecutive game frames."
+      }
+    },
+    {
+      "at": "80CECA",
+      "m": 8,
+      "x": 8,
+      "count": 4,
+      "role": "Schedule the projectile pass.",
+      "notes": {
+        "80CECD": "The ordinary scan is selected when $1F26 is zero.",
+        "80CECF": "A set mode instead calls the restricted scan."
+      }
+    },
+    {
+      "at": "80CED4",
+      "m": 8,
+      "x": 8,
+      "count": 5,
+      "role": "Continue after handling projectiles.",
+      "notes": {
+        "80CED4": "This call precedes the body pass within the same scheduler invocation.",
+        "80CED7": "An intervening pool selects its own mode."
+      }
+    },
+    {
+      "at": "80CEE1",
+      "m": 8,
+      "x": 8,
+      "count": 5,
+      "role": "Choose the actor pass.",
+      "notes": {
+        "80CEE4": "Separate $1F27 controls the type-three actor pass.",
+        "80CEE9": "Restricted path."
+      }
+    },
+    {
+      "at": "80CEEE",
+      "m": 8,
+      "x": 8,
+      "count": 2,
+      "role": "Run ordinary actors.",
+      "notes": {
+        "80CEEE": "A child activated here has missed this invocation of the projectile pass. The next ordinary projectile pass can initialize it. Movement needs a later update."
+      }
+    },
+    {
+      "at": "80D211",
+      "m": 8,
+      "x": 8,
+      "count": 12,
+      "role": "Dispatch the carrier and owner through a separate directory.",
+      "notes": {
+        "80D21B": "Both ordinary and restricted dispatch continue in M8/X8.",
+        "80D225": "Select a word by twice the actor ID. This is a different pool from the child."
+      }
+    },
+    {
+      "at": "80FD68",
+      "m": 8,
+      "x": 8,
+      "count": 2,
+      "role": "Enter the Hunter carrier.",
+      "notes": {
+        "80FD68": "For type 3 ID $36 the seven stage and record pairs in decimal are 1/116, 2/69, 4/54, 5/96, 6/44, 7/28 and 8/95. All parameters are zero."
+      }
+    },
+    {
+      "at": "80FE08",
+      "m": 8,
+      "x": 8,
+      "count": 2,
+      "role": "Enter the roaming body or companion.",
+      "notes": {
+        "80FE08": "No direct type-three $56 placement occurs in the scanned rows. The ordinal-one allocation supplies its ID."
+      }
+    },
+    {
+      "at": "04B793",
+      "m": 8,
+      "x": 8,
+      "count": 3,
+      "role": "Choose a carrier role.",
+      "notes": {
+        "04B793": "The zero parameter takes the staged path. A nonzero value jumps elsewhere."
+      }
+    },
+    {
+      "at": "04B79A",
+      "m": 8,
+      "x": 8,
+      "count": 2,
+      "role": "Select the carrier phase.",
+      "notes": {
+        "04B79A": "Only the initial phase is needed to reach allocation."
+      }
+    },
+    {
+      "at": "04B7A9",
+      "m": 8,
+      "x": 8,
+      "count": 2,
+      "role": "Choose a carrier substep.",
+      "notes": {
+        "04B7A9": "Byte offsets zero and two select the two steps examined here."
+      }
+    },
+    {
+      "at": "04B7C0",
+      "m": 8,
+      "x": 8,
+      "count": 9,
+      "role": "Check the current stage assignment.",
+      "notes": {
+        "04B7C2": "Set the next substep before the assignment test.",
+        "04B7CB": "Preserve the original global selection.",
+        "04B7D6": "A negative result retires this carrier."
+      }
+    },
+    {
+      "at": "04B7DA",
+      "m": 8,
+      "x": 8,
+      "count": 6,
+      "role": "Apply the stage-specific selection base.",
+      "notes": {
+        "04B7DA": "Use the stage index and the first matching ordinal to set $1F18."
+      }
+    },
+    {
+      "at": "04B7EB",
+      "m": 8,
+      "x": 8,
+      "count": 6,
+      "role": "Wait and repeat the ordinal lookup.",
+      "notes": {
+        "04B7EE": "A busy flag leaves this step intact.",
+        "04B7F0": "The second lookup assumes a valid assignment and has no negative-result test.",
+        "04B7F6": "Double the ordinal for a near pointer."
+      }
+    },
+    {
+      "at": "04B804",
+      "m": 8,
+      "x": 8,
+      "count": 3,
+      "role": "Select body ID $56.",
+      "notes": {
+        "04B804": "Write the pending actor ID into scratch before the common allocation."
+      }
+    },
+    {
+      "at": "04B810",
+      "m": 8,
+      "x": 8,
+      "count": 1,
+      "role": "Request an actor slot.",
+      "notes": {
+        "04B810": "This uses the actor pool, distinct from the later projectile request. Returns M8/X16 and Z set for success."
+      }
+    },
+    {
+      "at": "04B814",
+      "m": 8,
+      "x": 16,
+      "count": 10,
+      "role": "Initialize the new owner or wait to retry.",
+      "notes": {
+        "04B814": "Failure leaves the carrier substep at two.",
+        "04B81F": "The cleared role byte routes the new slot to the body table.",
+        "04B822": "Store the actor address in the carrier.",
+        "04B826": "Only success advances to carrier phase eight.",
+        "04B828": "Normalize X to eight bits. The earlier busy return skips this when X was already narrow."
+      }
+    },
+    {
+      "at": "04BE69",
+      "m": 8,
+      "x": 8,
+      "count": 18,
+      "role": "Find the first matching Hunter assignment.",
+      "notes": {
+        "04BE6E": "Compare each low nibble to the current stage.",
+        "04BE7E": "Return ordinal one only if the first entry missed and the middle entry matched.",
+        "04BE8B": "Use $FF if none matched.",
+        "04BE8D": "TYA supplies the result and the sign tested by the initial caller."
+      }
+    },
+    {
+      "at": "299ADB",
+      "m": 8,
+      "x": 8,
+      "count": 2,
+      "role": "Select the allocated owner role.",
+      "notes": {
+        "299ADB": "The carrier wrote zero at +$0B. This selector is a byte offset."
+      }
+    },
+    {
+      "at": "299AE6",
+      "m": 8,
+      "x": 8,
+      "count": 2,
+      "role": "Select the body phase.",
+      "notes": {
+        "299AE6": "The initially free record starts in phase zero."
+      }
+    },
+    {
+      "at": "299AF3",
+      "m": 8,
+      "x": 8,
+      "count": 2,
+      "role": "Select an introduction substep.",
+      "notes": {
+        "299AF3": "Each +$02 value directly selects an even byte offset."
+      }
+    },
+    {
+      "at": "299B04",
+      "m": 8,
+      "x": 8,
+      "count": 32,
+      "role": "Start the encounter sequence.",
+      "notes": {
+        "299B04": "Initialize the body then explicitly return its phase to zero.",
+        "299B12": "Clear body HP ahead of the later refill step.",
+        "299B2B": "Owner collision descriptor differs from the child descriptor.",
+        "299B32": "Set the room-relative position and motion fields. Word A remains active on return.",
+        "299B39": "Start with signed upward speed -$0800.",
+        "299B3D": "Request a companion in the actor pool.",
+        "299B42": "Set selector zero. The remaining calls issue control commands."
+      }
+    },
+    {
+      "at": "299B51",
+      "m": 8,
+      "x": 8,
+      "count": 19,
+      "role": "Test the arrival flag.",
+      "notes": {
+        "299B5C": "Skip the replacement when the sign of $FF00 minus the updated speed is clear.",
+        "299B6C": "Test bit two of the body contact flags.",
+        "299B76": "When set, start a 30-update countdown in substep four.",
+        "299B78": "Advance the body pose before the camera test."
+      }
+    },
+    {
+      "at": "299B7F",
+      "m": 8,
+      "x": 8,
+      "count": 18,
+      "role": "Count down and set the next pose.",
+      "notes": {
+        "299B7F": "Predecrement. The thirtieth visit from $1E reaches zero.",
+        "299B85": "Default to request substep eight on the next body update.",
+        "299B89": "Set selector one.",
+        "299B91": "A previously set bit five keeps substep eight.",
+        "299B95": "First use sets bit five without changing the stage nibble.",
+        "299B9A": "Insert substep six before the request.",
+        "299BA4": "Set only bit zero of $1F3F."
+      }
+    },
+    {
+      "at": "299BAB",
+      "m": 8,
+      "x": 8,
+      "count": 5,
+      "role": "Wait on the shared sign flag.",
+      "notes": {
+        "299BAB": "A negative $1F3F keeps the owner in substep six. Otherwise select eight for a subsequent update."
+      }
+    },
+    {
+      "at": "299BB8",
+      "m": 8,
+      "x": 8,
+      "count": 12,
+      "role": "Request the projectile before sampling the exit bit.",
+      "notes": {
+        "299BB8": "BIT copies bit six of the current owner frame flags into V. This is a level test.",
+        "299BBC": "One attempt per visit with V set, even if bit seven is also set.",
+        "299BBF": "Reload flags after the optional allocation.",
+        "299BC5": "Bit seven selects substep ten and prevents further requests through this step.",
+        "299BCB": "Start a two-update countdown.",
+        "299BCD": "Advance the owner pose after both tests, including when allocation failed."
+      }
+    },
+    {
+      "at": "299BD4",
+      "m": 8,
+      "x": 8,
+      "count": 8,
+      "role": "Exit the owner introduction.",
+      "notes": {
+        "299BD4": "A phase change during the fill service selects +$02 equal to $0C with +$33 equal to $14."
+      }
+    },
+    {
+      "at": "04BE3C",
+      "m": 8,
+      "x": 8,
+      "count": 14,
+      "role": "Increment the seven-bit owner HP on the countdown.",
+      "notes": {
+        "04BE3C": "Only zero after decrement permits the HP test. Reload two.",
+        "04BE4A": "Transition on an existing $20. The increment that reached $20 returned without transitioning.",
+        "04BE4F": "Store the new value with the high bit set."
+      }
+    },
+    {
+      "at": "04BE59",
+      "m": 8,
+      "x": 8,
+      "count": 6,
+      "role": "Advance the owner phase.",
+      "notes": {
+        "04BE5B": "Select phase two. The caller will overwrite the cleared substep.",
+        "04BE65": "This camera call returns to the body after the long call."
+      }
+    },
+    {
+      "at": "299EAD",
+      "m": 8,
+      "x": 8,
+      "count": 3,
+      "role": "Request this specific projectile ID.",
+      "notes": {
+        "299EAD": "Store $27 then branch around the alternate ID."
+      }
+    },
+    {
+      "at": "299EB4",
+      "m": 8,
+      "x": 8,
+      "count": 2,
+      "role": "Separate caller for ID $25.",
+      "notes": {
+        "299EB4": "The adjacent selector shares the allocator but belongs to a different controller."
+      }
+    },
+    {
+      "at": "299EB9",
+      "m": 8,
+      "x": 8,
+      "count": 1,
+      "role": "Find an available projectile.",
+      "notes": {
+        "299EB9": "JSL returns M8/X16 with X at a free slot only if Z is set."
+      }
+    },
+    {
+      "at": "299EBD",
+      "m": 8,
+      "x": 16,
+      "count": 13,
+      "role": "Commit a request or discard it when full.",
+      "notes": {
+        "299EBD": "A full pool skips all writes. No deferred request is stored. Another attempt requires a further eligible owner update.",
+        "299EBF": "Increment the cleared activation byte to one.",
+        "299EC5": "Copy the pending ID. There is no initialization or test of a projectile parameter at +$0B here.",
+        "299ECA": "Copy just the low byte of +$38.",
+        "299ECD": "Copy two more owner bytes and preserve M8/X16.",
+        "299ED4": "Write the owner direct page address into the child. Its own handler never follows this word.",
+        "299ED7": "Copy integer coordinates in M16/X16.",
+        "299EDB": "Both success in M16/X16 and failure in M8/X16 return through SEP to M8/X8."
+      }
+    },
+    {
+      "at": "08E2C9",
+      "m": 8,
+      "x": 16,
+      "count": 5,
+      "role": "Copy owner bytes to the selected projectile.",
+      "notes": {
+        "08E2C9": "D is the owner. Absolute indexed stores address the child through X."
+      }
+    },
+    {
+      "at": "08E2D4",
+      "m": 16,
+      "x": 16,
+      "count": 5,
+      "role": "Copy the owner integer coordinates.",
+      "notes": {
+        "08E2D4": "The fractional bytes at +$04 and +$07 are not copied. The clear path leaves those bytes intact."
+      }
+    },
+    {
+      "at": "00DB1C",
+      "m": 8,
+      "x": 8,
+      "count": 13,
+      "role": "Find the first free two-byte slot header.",
+      "notes": {
+        "00DB21": "Require both +$00 and +$01 to be zero. The scheduler tests only the first byte.",
+        "00DB28": "Move forward by one $40-byte slot.",
+        "00DB2C": "End exclusive at $1518.",
+        "00DB33": "On exhaustion return A equal to one and Z clear. Index registers remain wide."
+      }
+    },
+    {
+      "at": "00DAFF",
+      "m": 16,
+      "x": 16,
+      "count": 2,
+      "role": "Return success from the free slot search.",
+      "notes": {
+        "00DAFF": "SEP sets M and Z while preserving the 16-bit slot address in X."
+      }
+    },
+    {
+      "at": "80D1C1",
+      "m": 8,
+      "x": 8,
+      "count": 16,
+      "role": "Scan type-three actors.",
+      "notes": {
+        "80D1C7": "Force M8/X8 before loading each activation byte.",
+        "80D1D3": "A mode change can move the rest of the scan to the restricted path.",
+        "80D1DB": "The actor pool covers fifteen slots starting at $0D18 with stride $40."
+      }
+    },
+    {
+      "at": "80D1E3",
+      "m": 8,
+      "x": 8,
+      "count": 9,
+      "role": "Run the restricted actor pass.",
+      "notes": {
+        "80D1EF": "A normal positive activation bypasses the owner controller.",
+        "80D1F1": "Negative activations enter after the integer snapshot."
+      }
+    },
+    {
+      "at": "80D1F6",
+      "m": 8,
+      "x": 8,
+      "count": 12,
+      "role": "Check a positive actor for redraw.",
+      "notes": {
+        "80D1F6": "This branch does not execute the owner request logic."
+      }
+    },
+    {
+      "at": "00DAE5",
+      "m": 8,
+      "x": 8,
+      "count": 13,
+      "role": "Find a free carrier or body record.",
+      "notes": {
+        "00DAE5": "This is the same leading-word test as the projectile allocator, over the distinct actor range. Success shares $00:DAFF."
+      }
+    },
+    {
+      "at": "04BE0B",
+      "m": 16,
+      "x": 8,
+      "count": 22,
+      "role": "Position the owner in the selected room.",
+      "notes": {
+        "04BE0C": "Store the owner D in the global word.",
+        "04BE15": "Four bytes per stage, integer X followed by integer Y.",
+        "04BE25": "Start the body 208 pixels to the right of the room reference.",
+        "04BE39": "The initial Y increment is 64 subpixels. The caller then sets the starting speed."
+      }
+    },
+    {
+      "at": "00D957",
+      "m": 8,
+      "x": 8,
+      "count": 15,
+      "role": "Apply the owner acceleration before motion.",
+      "notes": {
+        "00D957": "This variant adds the vertical increment. Both paths share the position writer and restore the incoming widths."
+      }
+    },
+    {
+      "at": "299E54",
+      "m": 8,
+      "x": 8,
+      "count": 3,
+      "role": "Request the companion during introduction setup.",
+      "notes": {
+        "299E54": "Role two uses the actor pool. Failure does not prevent later projectile requests."
+      }
+    },
+    {
+      "at": "299E5D",
+      "m": 8,
+      "x": 16,
+      "count": 13,
+      "role": "Link a successfully allocated companion.",
+      "notes": {
+        "299E6A": "Select role two of actor $56 while leaving the body role untouched.",
+        "299E70": "Child +$0C gets owner D.",
+        "299E78": "Normalize both possible input widths before returning."
+      }
+    },
+    {
+      "at": "08C690",
+      "m": 8,
+      "x": 8,
+      "count": 38,
+      "role": "Set the pose and publish the frame flags.",
+      "notes": {
+        "08C690": "Preserve input status and data bank for return.",
+        "08C69F": "Use the low byte of +$16 to index a three-byte directory.",
+        "08C6B8": "The selector uses just the low input byte.",
+        "08C6BD": "Read the selected relative word from the active bank.",
+        "08C6CD": "The owner later tests this frame flag byte before calling the advance routine.",
+        "08C6D9": "The caller resumes with byte accumulator and indices."
+      }
+    },
+    {
+      "at": "08C6DA",
+      "m": 8,
+      "x": 8,
+      "count": 1,
+      "role": "Return from the selector service.",
+      "notes": {
+        "08C6DA": "The restored status is M8/X8 for these callers."
+      }
+    },
+    {
+      "at": "08D752",
+      "m": 8,
+      "x": 8,
+      "count": 15,
+      "role": "Test the moving projectile for contact.",
+      "notes": {
+        "08D754": "Zero +$27 disables contact.",
+        "08D758": "The gate still describes the prior visibility decision.",
+        "08D75F": "Any nonzero global suppresses this test.",
+        "08D761": "Either player state byte routes to the alternate target.",
+        "08D76E": "Test against the player record. The overlap helper returns carry set for accepted geometry and restores X.",
+        "08D774": "Enter the ordinary damage path with M8/X16."
+      }
+    },
+    {
+      "at": "08D7D0",
+      "m": 8,
+      "x": 16,
+      "count": 3,
+      "role": "Reject an inactive HP gate.",
+      "notes": {
+        "08D7D0": "Clear A and restore byte widths."
+      }
+    },
+    {
+      "at": "08D777",
+      "m": 8,
+      "x": 16,
+      "count": 10,
+      "role": "Try the alternate contact target.",
+      "notes": {
+        "08D777": "Require an active alternate record with its own hit gate clear.",
+        "08D788": "Reject a geometric miss.",
+        "08D78D": "Zero target ID selects the directional reaction."
+      }
+    },
+    {
+      "at": "08D792",
+      "m": 8,
+      "x": 16,
+      "count": 1,
+      "role": "Take the directional alternate path.",
+      "notes": {
+        "08D792": "No Giga Crush charging on this branch."
+      }
+    },
+    {
+      "at": "08D795",
+      "m": 8,
+      "x": 16,
+      "count": 3,
+      "role": "Return without applying contact.",
+      "notes": {
+        "08D795": "A zero result is ignored by the projectile."
+      }
+    },
+    {
+      "at": "08DA28",
+      "m": 8,
+      "x": 16,
+      "count": 32,
+      "role": "Apply alternate damage and horizontal reaction.",
+      "notes": {
+        "08DA3B": "Compare integer X to choose the impulse sign.",
+        "08DA46": "Limit the impulse magnitude to seven.",
+        "08DA52": "For this projectile the stored impulse is one or minus one.",
+        "08DA5B": "Subtract one from the seven-bit HP. Clamp a negative result to zero.",
+        "08DA67": "Mark the HP byte and return A equal to one."
+      }
+    },
+    {
+      "at": "08DA6F",
+      "m": 8,
+      "x": 16,
+      "count": 2,
+      "role": "Reject negative damage on the directional path.",
+      "notes": {
+        "08DA6F": "This does not apply to the initialized value of one."
+      }
+    },
+    {
+      "at": "08DA72",
+      "m": 8,
+      "x": 16,
+      "count": 17,
+      "role": "Apply alternate damage without the impulse.",
+      "notes": {
+        "08DA76": "Set the alternate hit gate.",
+        "08DA84": "Subtract the contact amount and clamp at zero.",
+        "08DA90": "Mark the updated HP."
+      }
+    },
+    {
+      "at": "08DA98",
+      "m": 8,
+      "x": 16,
+      "count": 2,
+      "role": "Reject negative damage on the second alternate path.",
+      "notes": {
+        "08DA98": "Restore narrow indices."
+      }
+    },
+    {
+      "at": "08D95E",
+      "m": 8,
+      "x": 16,
+      "count": 3,
+      "role": "Report accepted geometry with nonpositive damage.",
+      "notes": {
+        "08D95E": "For a positive damage byte the next path instead reaches the meter test."
+      }
+    },
+    {
+      "at": "08D963",
+      "m": 8,
+      "x": 16,
+      "count": 48,
+      "role": "Process player damage and the equipped body meter.",
+      "notes": {
+        "08D969": "Latch the player hit and increment the state byte at $0A62.",
+        "08D97B": "Keep the damage amount at scratch byte zero and initially clear the command state at byte one.",
+        "08D984": "The equipment mask is $04. When absent skip both conversion and mitigation.",
+        "08D98B": "Test D against the projectile base with no upper bound in this routine.",
+        "08D999": "Skip charging an already full meter.",
+        "08D99B": "This increment operates on a word starting at scratch byte one.",
+        "08D9A0": "Mask the adjacent parameter byte out of the word load.",
+        "08D9AC": "Add the word selected by twice ID $27. DB=$06 gives $06:B134, whose $1C00 amount reaches the cap even from zero.",
+        "08D9B7": "With the increment at $08:D99B the two word decrements leave scratch byte one negative on saturation.",
+        "08D9BD": "The command call saves and restores the M16/X16 status here.",
+        "08D9C7": "Store $DC00 for a newly filled meter including both upper flags.",
+        "08D9CC": "Reduce the damage under the same equipment bit.",
+        "08D9D2": "A just-filled meter skips the second command path."
+      }
+    },
+    {
+      "at": "08D9DA",
+      "m": 8,
+      "x": 16,
+      "count": 25,
+      "role": "Apply ordinary player damage and choose direction.",
+      "notes": {
+        "08D9DC": "The non-saturation command call here preserves M8/X16.",
+        "08D9E6": "Subtract the mitigated or original damage from low seven HP bits.",
+        "08D9F0": "Zero or negative takes the depleted response.",
+        "08D9FF": "Set the HP change flag.",
+        "08DA0D": "The X comparison sets bit six when the projectile is at or right of the player.",
+        "08DA10": "Return M8/X8 with A equal to one. The caller continues to the parity test."
+      }
+    },
+    {
+      "at": "08DA15",
+      "m": 8,
+      "x": 16,
+      "count": 10,
+      "role": "Reduce damage for body equipment.",
+      "notes": {
+        "08DA15": "One point remains one after the floor. For original damage six or more, another decrement follows the first."
+      }
+    },
+    {
+      "at": "08D865",
+      "m": 8,
+      "x": 16,
+      "count": 6,
+      "role": "Check for a source descriptor.",
+      "notes": {
+        "08D865": "A null pointer in this projectile returns carry clear with the index registers restored."
+      }
+    },
+    {
+      "at": "08D86D",
+      "m": 8,
+      "x": 16,
+      "count": 5,
+      "role": "Check for a target descriptor.",
+      "notes": {
+        "08D86D": "Reject a missing player or alternate-target descriptor the same way."
+      }
+    },
+    {
+      "at": "08D875",
+      "m": 8,
+      "x": 16,
+      "count": 20,
+      "role": "Prepare both records for the overlap test.",
+      "notes": {
+        "08D877": "Save the target slot index before reusing X as a descriptor pointer.",
+        "08D87B": "Scratch words $04 and $06 receive target integer coordinates.",
+        "08D886": "Words $0C and $0E receive the source coordinates. Neither fraction participates.",
+        "08D893": "Target facing byte. The next pair stages the corresponding source byte.",
+        "08D89B": "Y becomes the target descriptor, X the projectile descriptor. The indexed reads below use DB=$06.",
+        "08D8A4": "D is now zero for scratch accesses."
+      }
+    },
+    {
+      "at": "08D8A5",
+      "m": 8,
+      "x": 16,
+      "count": 52,
+      "role": "Compare centered horizontal extents.",
+      "notes": {
+        "08D8A9": "Sum X half extents in byte A and zero-extend the result. The projectile contributes sixteen.",
+        "08D8B4": "Repeat for the Y half extents.",
+        "08D8BB": "Use word arithmetic with carry clear for the signed center differences.",
+        "08D8CB": "The high byte of this word is the target facing byte. Bit six negates its signed X offset.",
+        "08D8E5": "Test source facing the same way. This projectile has a zero center offset.",
+        "08D8F3": "Source center minus target center. The next branch forms the absolute distance.",
+        "08D902": "Carry remains set for a distance equal to the sum of half widths.",
+        "08D911": "Reject a separated pair before checking Y. The intervening result formatting preserves carry."
+      }
+    },
+    {
+      "at": "08D913",
+      "m": 16,
+      "x": 16,
+      "count": 38,
+      "role": "Compare vertical extents and return overlap.",
+      "notes": {
+        "08D913": "Read each signed Y offset without applying the X-facing reversal.",
+        "08D934": "Add the projectile Y offset to its integer position.",
+        "08D93A": "Subtract the target Y offset after its position.",
+        "08D949": "Carry clear means vertical separation. A shared edge still passes.",
+        "08D958": "Keep carry through SEP and the stack restores. Both axes must pass for carry set.",
+        "08D95D": "Return M8/X16 with the original D, X and Y."
+      }
+    }
+  ],
+  "fields": [
+    {
+      "base": "Projectile D",
+      "offset": "+$00",
+      "size": 1,
+      "meaning": "Positive one after allocation. The restricted scan may redraw but skips the handler. Clearing the leading word releases it.",
+      "refs": [
+        "299EBF",
+        "80D162",
+        "80D188",
+        "00DB69"
+      ]
+    },
+    {
+      "base": "Projectile D",
+      "offset": "+$01",
+      "size": 1,
+      "meaning": "Phase zero sets up the slot and increments to one. All nonzero values use the active path.",
+      "refs": [
+        "00DB21",
+        "29A237",
+        "29A23B",
+        "00DB69"
+      ]
+    },
+    {
+      "base": "Projectile D",
+      "offset": "+$04",
+      "size": 3,
+      "meaning": "X position with an eight-bit fraction followed by a signed-motion integer word. Only the word is copied at spawn.",
+      "refs": [
+        "08E2D6",
+        "00D9B2",
+        "00D9B6",
+        "00D9C3"
+      ]
+    },
+    {
+      "base": "Projectile D",
+      "offset": "+$07",
+      "size": 3,
+      "meaning": "Y position in the same format. Positive upward speed is subtracted.",
+      "refs": [
+        "08E2DB",
+        "00D9C8",
+        "00D9CC",
+        "00D9DF"
+      ]
+    },
+    {
+      "base": "Projectile D",
+      "offset": "+$0A",
+      "size": 1,
+      "meaning": "Projectile directory ID $27. The same byte selects the charge increment through a different table.",
+      "refs": [
+        "299EC5",
+        "80D1BA",
+        "08D99E",
+        "08D9AC"
+      ]
+    },
+    {
+      "base": "Projectile D",
+      "offset": "+$0C",
+      "size": 2,
+      "meaning": "Owner address saved by the common allocator. No owner lifetime test appears in this child handler.",
+      "refs": [
+        "299ED4",
+        "29A26B"
+      ]
+    },
+    {
+      "base": "Projectile D",
+      "offset": "+$0E",
+      "size": 1,
+      "meaning": "Visibility and lifetime gate. Initially $7C, then $81 inside or zero outside on an actual camera test. Ordinary dispatch strips the top bit.",
+      "refs": [
+        "29A263",
+        "80D1B8",
+        "29A26B",
+        "00D882",
+        "00D87B",
+        "00DB6D"
+      ]
+    },
+    {
+      "base": "Projectile D",
+      "offset": "+$11",
+      "size": 1,
+      "meaning": "Owner byte copied into the projectile. Its bit six reverses the collision X offset, which is zero here.",
+      "refs": [
+        "08E2C9",
+        "08E2CB",
+        "08D896",
+        "08D8E5"
+      ]
+    },
+    {
+      "base": "Projectile D",
+      "offset": "+$12",
+      "size": 1,
+      "meaning": "Even offset into the queue dispatch. This child uses zero.",
+      "refs": [
+        "29A23D",
+        "00D886",
+        "00D88C"
+      ]
+    },
+    {
+      "base": "Projectile D",
+      "offset": "+$16",
+      "size": 1,
+      "meaning": "Selector family $7C. Initialization passes local selector six.",
+      "refs": [
+        "29A261",
+        "29A265",
+        "08C697"
+      ]
+    },
+    {
+      "base": "Projectile D",
+      "offset": "+$18",
+      "size": 1,
+      "meaning": "Second byte copied from the owner by the common spawner.",
+      "refs": [
+        "08E2CE",
+        "08E2D0"
+      ]
+    },
+    {
+      "base": "Projectile D",
+      "offset": "+$1A",
+      "size": 2,
+      "meaning": "Signed horizontal velocity in 1/256 pixel per active update. Fixed at -512 here.",
+      "refs": [
+        "29A24C",
+        "00D936",
+        "00D9B4"
+      ]
+    },
+    {
+      "base": "Projectile D",
+      "offset": "+$1C",
+      "size": 2,
+      "meaning": "Signed upward velocity in 1/256 pixel per active update. Starts at 816.",
+      "refs": [
+        "29A251",
+        "00D928",
+        "00D9CA"
+      ]
+    },
+    {
+      "base": "Projectile D",
+      "offset": "+$1E",
+      "size": 2,
+      "meaning": "Independent byte reductions applied before motion. Vertical 16, horizontal zero.",
+      "refs": [
+        "29A256",
+        "00D91D",
+        "00D92B"
+      ]
+    },
+    {
+      "base": "Projectile D",
+      "offset": "+$20",
+      "size": 2,
+      "meaning": "Bank $06 near pointer to the collision descriptor. Both signed center offsets are zero and each half extent is 16.",
+      "refs": [
+        "29A258",
+        "29A25B",
+        "29A277",
+        "08D89E",
+        "08D8A5",
+        "08D8B0"
+      ]
+    },
+    {
+      "base": "Projectile D",
+      "offset": "+$22",
+      "size": 4,
+      "meaning": "Ordinary dispatch snapshots the previous integer X and Y in adjacent words.",
+      "refs": [
+        "80D1AE",
+        "80D1B2"
+      ]
+    },
+    {
+      "base": "Projectile D",
+      "offset": "+$26",
+      "size": 1,
+      "meaning": "Positive contact damage one. No extra damage reduction below one on the equipped path.",
+      "refs": [
+        "29A243",
+        "08D963",
+        "08DA15"
+      ]
+    },
+    {
+      "base": "Projectile D",
+      "offset": "+$27",
+      "size": 1,
+      "meaning": "HP or contact eligibility byte initialized to one. The hit return value does not directly retire the child.",
+      "refs": [
+        "29A245",
+        "08D754",
+        "29A27B"
+      ]
+    },
+    {
+      "base": "Projectile D",
+      "offset": "+$30",
+      "size": 1,
+      "meaning": "Cleared at setup. Its meaning is outside the observed local tests.",
+      "refs": [
+        "29A23F"
+      ]
+    },
+    {
+      "base": "Projectile D",
+      "offset": "+$38",
+      "size": 1,
+      "meaning": "One copied byte. No direct local consumer observed.",
+      "refs": [
+        "299EC8",
+        "299ECA"
+      ]
+    },
+    {
+      "base": "Owner D",
+      "offset": "+$01",
+      "size": 1,
+      "meaning": "Even byte offset selecting the body phase. Zero means introduction.",
+      "refs": [
+        "299AE6",
+        "299B08",
+        "04BE5B",
+        "299BD8"
+      ]
+    },
+    {
+      "base": "Owner D",
+      "offset": "+$02",
+      "size": 1,
+      "meaning": "Introduction substep byte. Offset eight is the sole request path shown here.",
+      "refs": [
+        "299AF3",
+        "299B85",
+        "299B9A",
+        "299BB2",
+        "299BC5"
+      ]
+    },
+    {
+      "base": "Owner D",
+      "offset": "+$0B",
+      "size": 1,
+      "meaning": "Role offset within actor ID $56. Carrier initialization sets zero for the body.",
+      "refs": [
+        "04B81F",
+        "299ADB",
+        "299E6A"
+      ]
+    },
+    {
+      "base": "Owner D",
+      "offset": "+$0F",
+      "size": 1,
+      "meaning": "Frame flags. Check bit six for the request and bit seven separately for departure before advancing.",
+      "refs": [
+        "08C6CD",
+        "299BB8",
+        "299BBF",
+        "299BCD"
+      ]
+    },
+    {
+      "base": "Owner D",
+      "offset": "+$33",
+      "size": 1,
+      "meaning": "Predecrement timer loaded with 30 after arrival and two before HP increments.",
+      "refs": [
+        "299B76",
+        "299B7F",
+        "299BCB",
+        "04BE3C"
+      ]
+    },
+    {
+      "base": "Global",
+      "offset": "$09CC",
+      "size": 1,
+      "meaning": "Shared counter. Bit zero controls this child's ordinary visibility test after movement and contact.",
+      "refs": [
+        "80CE8C",
+        "29A27B",
+        "29A27E"
+      ]
+    },
+    {
+      "base": "Global",
+      "offset": "$1F26",
+      "size": 1,
+      "meaning": "Projectile scan mode, read again after slot processing.",
+      "refs": [
+        "80CECA",
+        "80D169",
+        "80D197"
+      ]
+    },
+    {
+      "base": "Global",
+      "offset": "$1FD7",
+      "size": 1,
+      "meaning": "Low nibble is the second Hunter stage assignment. Bit five controls whether to insert the wait step.",
+      "refs": [
+        "04BE76",
+        "04BE79",
+        "299B8F",
+        "299B95"
+      ]
+    },
+    {
+      "base": "Global",
+      "offset": "$1FD0",
+      "size": 1,
+      "meaning": "Equipment mask $04 enables meter conversion and body damage mitigation.",
+      "refs": [
+        "08D981",
+        "08D984"
+      ]
+    },
+    {
+      "base": "Global",
+      "offset": "$1FCA",
+      "size": 2,
+      "meaning": "Low fourteen bits are Giga Crush energy, capped at $1C00. A write sets both high flags.",
+      "refs": [
+        "08D990",
+        "08D993",
+        "08D9AF",
+        "08D9C7"
+      ]
+    }
+  ],
+  "pointers": [
+    {
+      "at": "80D167",
+      "width": 2,
+      "bank": "80",
+      "target": "80D1AA",
+      "use": "80D166",
+      "meaning": "The ordinary pass snapshots the integer position before dispatch."
+    },
+    {
+      "at": "80D18B",
+      "width": 2,
+      "bank": "80",
+      "target": "80D1B4",
+      "use": "80D18A",
+      "meaning": "Enter directly at the width normalization, skipping the position snapshots."
+    },
+    {
+      "at": "80D194",
+      "width": 3,
+      "bank": "00",
+      "target": "00D859",
+      "use": "80D193",
+      "meaning": "Redraw eligible positive slots or advance."
+    },
+    {
+      "at": "80FB5C",
+      "width": 3,
+      "bank": "29",
+      "target": "29A237",
+      "use": "80FB5B",
+      "meaning": "The long operand explicitly selects $29:A237. This transfer is independent of the program mirror."
+    },
+    {
+      "at": "29A268",
+      "width": 2,
+      "bank": "29",
+      "target": "29A286",
+      "use": "29A267",
+      "meaning": "Request selector six via the local wrapper. It restores M8/X8. There is no per-update pose step in this handler."
+    },
+    {
+      "at": "29A270",
+      "width": 3,
+      "bank": "00",
+      "target": "00DB67",
+      "use": "29A26F",
+      "meaning": "Tail-call the unlinked projectile clear. No rearming of a placement or parent notification occurs here."
+    },
+    {
+      "at": "29A274",
+      "width": 3,
+      "bank": "00",
+      "target": "00D919",
+      "use": "29A273",
+      "meaning": "The vertical reduction runs before integration. The first movement is -512 subpixels horizontally and -800 vertically."
+    },
+    {
+      "at": "29A278",
+      "width": 3,
+      "bank": "08",
+      "target": "08D752",
+      "use": "29A277",
+      "meaning": "Check ordinary player or alternate contact even on a step that will skip drawing. The caller discards the result."
+    },
+    {
+      "at": "29A282",
+      "width": 3,
+      "bank": "00",
+      "target": "00D859",
+      "use": "29A281",
+      "meaning": "Only an odd value takes the inner draw path. If that clears visibility, retirement waits until another active update."
+    },
+    {
+      "at": "29A287",
+      "width": 3,
+      "bank": "08",
+      "target": "08C690",
+      "use": "29A286",
+      "meaning": "The child passes six. The parent uses the same wrapper with its own D and selector. $08:C690 saves and restores bank and flags."
+    },
+    {
+      "at": "29A28C",
+      "width": 3,
+      "bank": "08",
+      "target": "08C673",
+      "use": "29A28B",
+      "meaning": "The parent can call this after testing bit 6. The projectile never calls this wrapper."
+    },
+    {
+      "at": "80CED0",
+      "width": 2,
+      "bank": "80",
+      "target": "80D17C",
+      "use": "80CECF",
+      "meaning": "A set mode instead calls the restricted scan."
+    },
+    {
+      "at": "80CED5",
+      "width": 2,
+      "bank": "80",
+      "target": "80D15A",
+      "use": "80CED4",
+      "meaning": "This call precedes the body pass within the same scheduler invocation."
+    },
+    {
+      "at": "80CEDD",
+      "width": 2,
+      "bank": "80",
+      "target": "80CFC3",
+      "use": "80CEDC",
+      "meaning": "Continue after handling projectiles."
+    },
+    {
+      "at": "80CEE2",
+      "width": 2,
+      "bank": "80",
+      "target": "80CFA1",
+      "use": "80CEE1",
+      "meaning": "Choose the actor pass."
+    },
+    {
+      "at": "80CEEA",
+      "width": 2,
+      "bank": "80",
+      "target": "80D1E3",
+      "use": "80CEE9",
+      "meaning": "Restricted path."
+    },
+    {
+      "at": "80CEEF",
+      "width": 2,
+      "bank": "80",
+      "target": "80D1C1",
+      "use": "80CEEE",
+      "meaning": "A child activated here has missed this invocation of the projectile pass. The next ordinary projectile pass can initialize it. Movement needs a later update."
+    },
+    {
+      "at": "80FD69",
+      "width": 3,
+      "bank": "04",
+      "target": "04B793",
+      "use": "80FD68",
+      "meaning": "For type 3 ID $36 the seven stage and record pairs in decimal are 1/116, 2/69, 4/54, 5/96, 6/44, 7/28 and 8/95. All parameters are zero."
+    },
+    {
+      "at": "80FE09",
+      "width": 3,
+      "bank": "29",
+      "target": "299ADB",
+      "use": "80FE08",
+      "meaning": "No direct type-three $56 placement occurs in the scanned rows. The ordinal-one allocation supplies its ID."
+    },
+    {
+      "at": "04B798",
+      "width": 2,
+      "bank": "04",
+      "target": "04BBE8",
+      "use": "04B797",
+      "meaning": "Choose a carrier role."
+    },
+    {
+      "at": "04B7C5",
+      "width": 3,
+      "bank": "08",
+      "target": "08DCDD",
+      "use": "04B7C4",
+      "meaning": "Check the current stage assignment."
+    },
+    {
+      "at": "04B7CE",
+      "width": 3,
+      "bank": "04",
+      "target": "04BE69",
+      "use": "04B7CD",
+      "meaning": "Check the current stage assignment."
+    },
+    {
+      "at": "04B7D7",
+      "width": 3,
+      "bank": "00",
+      "target": "00DB5C",
+      "use": "04B7D6",
+      "meaning": "A negative result retires this carrier."
+    },
+    {
+      "at": "04B7E8",
+      "width": 3,
+      "bank": "00",
+      "target": "00AD18",
+      "use": "04B7E7",
+      "meaning": "Apply the stage-specific selection base."
+    },
+    {
+      "at": "04B7F1",
+      "width": 3,
+      "bank": "04",
+      "target": "04BE69",
+      "use": "04B7F0",
+      "meaning": "The second lookup assumes a valid assignment and has no negative-result test."
+    },
+    {
+      "at": "04B811",
+      "width": 3,
+      "bank": "00",
+      "target": "00DAE5",
+      "use": "04B810",
+      "meaning": "This uses the actor pool, distinct from the later projectile request. Returns M8/X16 and Z set for success."
+    },
+    {
+      "at": "299B05",
+      "width": 3,
+      "bank": "00",
+      "target": "00DA22",
+      "use": "299B04",
+      "meaning": "Initialize the body then explicitly return its phase to zero."
+    },
+    {
+      "at": "299B33",
+      "width": 3,
+      "bank": "04",
+      "target": "04BE0B",
+      "use": "299B32",
+      "meaning": "Set the room-relative position and motion fields. Word A remains active on return."
+    },
+    {
+      "at": "299B3E",
+      "width": 2,
+      "bank": "29",
+      "target": "299E54",
+      "use": "299B3D",
+      "meaning": "Request a companion in the actor pool."
+    },
+    {
+      "at": "299B43",
+      "width": 2,
+      "bank": "29",
+      "target": "29A286",
+      "use": "299B42",
+      "meaning": "Set selector zero. The remaining calls issue control commands."
+    },
+    {
+      "at": "299B48",
+      "width": 3,
+      "bank": "00",
+      "target": "00849D",
+      "use": "299B47",
+      "meaning": "Start the encounter sequence."
+    },
+    {
+      "at": "299B4E",
+      "width": 3,
+      "bank": "00",
+      "target": "008457",
+      "use": "299B4D",
+      "meaning": "Start the encounter sequence."
+    },
+    {
+      "at": "299B52",
+      "width": 3,
+      "bank": "00",
+      "target": "00D957",
+      "use": "299B51",
+      "meaning": "Test the arrival flag."
+    },
+    {
+      "at": "299B67",
+      "width": 3,
+      "bank": "08",
+      "target": "08CD5E",
+      "use": "299B66",
+      "meaning": "Test the arrival flag."
+    },
+    {
+      "at": "299B79",
+      "width": 2,
+      "bank": "29",
+      "target": "29A28B",
+      "use": "299B78",
+      "meaning": "Advance the body pose before the camera test."
+    },
+    {
+      "at": "299B7C",
+      "width": 3,
+      "bank": "00",
+      "target": "00D859",
+      "use": "299B7B",
+      "meaning": "Test the arrival flag."
+    },
+    {
+      "at": "299B8A",
+      "width": 2,
+      "bank": "29",
+      "target": "29A286",
+      "use": "299B89",
+      "meaning": "Set selector one."
+    },
+    {
+      "at": "299B9F",
+      "width": 3,
+      "bank": "02",
+      "target": "02E7B4",
+      "use": "299B9E",
+      "meaning": "Count down and set the next pose."
+    },
+    {
+      "at": "299BA8",
+      "width": 3,
+      "bank": "00",
+      "target": "00D859",
+      "use": "299BA7",
+      "meaning": "Count down and set the next pose."
+    },
+    {
+      "at": "299BB5",
+      "width": 3,
+      "bank": "00",
+      "target": "00D859",
+      "use": "299BB4",
+      "meaning": "Wait on the shared sign flag."
+    },
+    {
+      "at": "299BBD",
+      "width": 2,
+      "bank": "29",
+      "target": "299EAD",
+      "use": "299BBC",
+      "meaning": "One attempt per visit with V set, even if bit seven is also set."
+    },
+    {
+      "at": "299BCE",
+      "width": 2,
+      "bank": "29",
+      "target": "29A28B",
+      "use": "299BCD",
+      "meaning": "Advance the owner pose after both tests, including when allocation failed."
+    },
+    {
+      "at": "299BD1",
+      "width": 3,
+      "bank": "00",
+      "target": "00D859",
+      "use": "299BD0",
+      "meaning": "Request the projectile before sampling the exit bit."
+    },
+    {
+      "at": "299BD5",
+      "width": 3,
+      "bank": "04",
+      "target": "04BE3C",
+      "use": "299BD4",
+      "meaning": "A phase change during the fill service selects +$02 equal to $0C with +$33 equal to $14."
+    },
+    {
+      "at": "04BE54",
+      "width": 3,
+      "bank": "00",
+      "target": "00851E",
+      "use": "04BE53",
+      "meaning": "Increment the seven-bit owner HP on the countdown."
+    },
+    {
+      "at": "04BE62",
+      "width": 3,
+      "bank": "08",
+      "target": "08DD02",
+      "use": "04BE61",
+      "meaning": "Advance the owner phase."
+    },
+    {
+      "at": "04BE66",
+      "width": 3,
+      "bank": "00",
+      "target": "00D859",
+      "use": "04BE65",
+      "meaning": "This camera call returns to the body after the long call."
+    },
+    {
+      "at": "299EBA",
+      "width": 3,
+      "bank": "00",
+      "target": "00DB1C",
+      "use": "299EB9",
+      "meaning": "JSL returns M8/X16 with X at a free slot only if Z is set."
+    },
+    {
+      "at": "299ECE",
+      "width": 3,
+      "bank": "08",
+      "target": "08E2C9",
+      "use": "299ECD",
+      "meaning": "Copy two more owner bytes and preserve M8/X16."
+    },
+    {
+      "at": "299ED8",
+      "width": 3,
+      "bank": "08",
+      "target": "08E2D4",
+      "use": "299ED7",
+      "meaning": "Copy integer coordinates in M16/X16."
+    },
+    {
+      "at": "80D1CE",
+      "width": 2,
+      "bank": "80",
+      "target": "80D211",
+      "use": "80D1CD",
+      "meaning": "Scan type-three actors."
+    },
+    {
+      "at": "80D1F2",
+      "width": 2,
+      "bank": "80",
+      "target": "80D21B",
+      "use": "80D1F1",
+      "meaning": "Negative activations enter after the integer snapshot."
+    },
+    {
+      "at": "80D1FB",
+      "width": 3,
+      "bank": "00",
+      "target": "00D834",
+      "use": "80D1FA",
+      "meaning": "Check a positive actor for redraw."
+    },
+    {
+      "at": "299E5A",
+      "width": 3,
+      "bank": "00",
+      "target": "00DAE5",
+      "use": "299E59",
+      "meaning": "Request the companion during introduction setup."
+    },
+    {
+      "at": "08D76F",
+      "width": 3,
+      "bank": "08",
+      "target": "08D865",
+      "use": "08D76E",
+      "meaning": "Test against the player record. The overlap helper returns carry set for accepted geometry and restores X."
+    },
+    {
+      "at": "08D775",
+      "width": 2,
+      "bank": "08",
+      "target": "08D963",
+      "use": "08D774",
+      "meaning": "Enter the ordinary damage path with M8/X16."
+    },
+    {
+      "at": "08D785",
+      "width": 3,
+      "bank": "08",
+      "target": "08D865",
+      "use": "08D784",
+      "meaning": "Try the alternate contact target."
+    },
+    {
+      "at": "08D790",
+      "width": 2,
+      "bank": "08",
+      "target": "08DA72",
+      "use": "08D78F",
+      "meaning": "Try the alternate contact target."
+    },
+    {
+      "at": "08D793",
+      "width": 2,
+      "bank": "08",
+      "target": "08DA28",
+      "use": "08D792",
+      "meaning": "No Giga Crush charging on this branch."
+    },
+    {
+      "at": "08D9BE",
+      "width": 3,
+      "bank": "00",
+      "target": "008549",
+      "use": "08D9BD",
+      "meaning": "The command call saves and restores the M16/X16 status here."
+    },
+    {
+      "at": "08D9CD",
+      "width": 2,
+      "bank": "08",
+      "target": "08DA15",
+      "use": "08D9CC",
+      "meaning": "Reduce the damage under the same equipment bit."
+    },
+    {
+      "at": "08D9DD",
+      "width": 3,
+      "bank": "00",
+      "target": "008549",
+      "use": "08D9DC",
+      "meaning": "The non-saturation command call here preserves M8/X16."
+    },
+    {
+      "at": "80FA85",
+      "width": 2,
+      "bank": "80",
+      "target": "80FB5B",
+      "use": "80D1BE",
+      "meaning": "Word at $FA37 plus twice projectile ID $27. Stage families do not use this directory."
+    },
+    {
+      "at": "00D88F",
+      "width": 2,
+      "bank": "00",
+      "target": "00D8B0",
+      "use": "00D88C",
+      "meaning": "First queue entry selected by +$12 equal to zero."
+    },
+    {
+      "at": "80FBFA",
+      "width": 2,
+      "bank": "80",
+      "target": "80FD68",
+      "use": "80D225",
+      "meaning": "Stage type 3, ID $36 selects the Hunter carrier."
+    },
+    {
+      "at": "80FC3A",
+      "width": 2,
+      "bank": "80",
+      "target": "80FE08",
+      "use": "80D225",
+      "meaning": "The carrier can allocate type-three ID $56 for the roaming Serges encounter."
+    },
+    {
+      "at": "04B79F",
+      "width": 2,
+      "bank": "04",
+      "target": "04B7A9",
+      "use": "04B79C",
+      "meaning": "Carrier phase zero."
+    },
+    {
+      "at": "04B7AE",
+      "width": 2,
+      "bank": "04",
+      "target": "04B7C0",
+      "use": "04B7AB",
+      "meaning": "Find a Hunter assigned to the current stage."
+    },
+    {
+      "at": "04B7B0",
+      "width": 2,
+      "bank": "04",
+      "target": "04B7EB",
+      "use": "04B7AB",
+      "meaning": "Try the selected actor once the global gate clears."
+    },
+    {
+      "at": "04B7F9",
+      "width": 2,
+      "bank": "04",
+      "target": "04B7FF",
+      "use": "04B7F6",
+      "meaning": "First match at $1FD6."
+    },
+    {
+      "at": "04B7FB",
+      "width": 2,
+      "bank": "04",
+      "target": "04B804",
+      "use": "04B7F6",
+      "meaning": "First match at $1FD7 selects the body examined here."
+    },
+    {
+      "at": "04B7FD",
+      "width": 2,
+      "bank": "04",
+      "target": "04B80B",
+      "use": "04B7F6",
+      "meaning": "First match at $1FD8."
+    },
+    {
+      "at": "299AE0",
+      "width": 2,
+      "bank": "29",
+      "target": "299AE6",
+      "use": "299ADD",
+      "meaning": "Main body, role zero."
+    },
+    {
+      "at": "299AE2",
+      "width": 2,
+      "bank": "29",
+      "target": "299EE7",
+      "use": "299ADD",
+      "meaning": "Companion role two."
+    },
+    {
+      "at": "299AE4",
+      "width": 2,
+      "bank": "29",
+      "target": "299F81",
+      "use": "299ADD",
+      "meaning": "Companion role four."
+    },
+    {
+      "at": "299AEB",
+      "width": 2,
+      "bank": "29",
+      "target": "299AF3",
+      "use": "299AE8",
+      "meaning": "Introduction phase."
+    },
+    {
+      "at": "299AED",
+      "width": 2,
+      "bank": "29",
+      "target": "299BE5",
+      "use": "299AE8",
+      "meaning": "Active phase."
+    },
+    {
+      "at": "299AEF",
+      "width": 2,
+      "bank": "29",
+      "target": "299D7F",
+      "use": "299AE8",
+      "meaning": "Defeat phase."
+    },
+    {
+      "at": "299AF1",
+      "width": 2,
+      "bank": "29",
+      "target": "299E43",
+      "use": "299AE8",
+      "meaning": "Retirement phase."
+    },
+    {
+      "at": "299AF8",
+      "width": 2,
+      "bank": "29",
+      "target": "299B04",
+      "use": "299AF5",
+      "meaning": "Set up the body."
+    },
+    {
+      "at": "299AFA",
+      "width": 2,
+      "bank": "29",
+      "target": "299B51",
+      "use": "299AF5",
+      "meaning": "Move until the contact flag is seen."
+    },
+    {
+      "at": "299AFC",
+      "width": 2,
+      "bank": "29",
+      "target": "299B7F",
+      "use": "299AF5",
+      "meaning": "Count down and choose whether to wait."
+    },
+    {
+      "at": "299AFE",
+      "width": 2,
+      "bank": "29",
+      "target": "299BAB",
+      "use": "299AF5",
+      "meaning": "Wait for the sign flag to clear."
+    },
+    {
+      "at": "299B00",
+      "width": 2,
+      "bank": "29",
+      "target": "299BB8",
+      "use": "299AF5",
+      "meaning": "Sample the frame flags and request projectile $27."
+    },
+    {
+      "at": "299B02",
+      "width": 2,
+      "bank": "29",
+      "target": "299BD4",
+      "use": "299AF5",
+      "meaning": "Fill owner HP and transition."
+    },
+    {
+      "at": "29A259",
+      "width": 2,
+      "bank": "06",
+      "target": "06D8ED",
+      "use": "29A258",
+      "meaning": "Bank $06 near descriptor for the child. Signed X and Y offsets followed by unsigned half extents."
+    },
+    {
+      "at": "08D9AD",
+      "width": 2,
+      "bank": "06",
+      "target": "06B0E6",
+      "use": "08D9AC",
+      "meaning": "Word directory in DB=$06. ID $27 selects byte offset $4E, giving the full meter increment at $06:B134."
+    },
+    {
+      "at": "299B29",
+      "width": 2,
+      "bank": "06",
+      "target": "06D8C5",
+      "use": "299B28",
+      "meaning": "The owner installs a different bank $06 collision descriptor."
+    },
+    {
+      "at": "04BE19",
+      "width": 2,
+      "bank": "06",
+      "target": "06CF71",
+      "use": "04BE18",
+      "meaning": "Room reference X words at a four-byte stride selected by stage."
+    },
+    {
+      "at": "04BE28",
+      "width": 2,
+      "bank": "06",
+      "target": "06CF73",
+      "use": "04BE27",
+      "meaning": "Room reference Y words two bytes after each X entry."
+    }
+  ],
+  "gaps": [
+    "The seven carrier placements are candidate encounters. The current Hunter assignment, free slots and owner frame flags determine actual requests. No timing, number of shots or encounter was measured. The separate fortress actor $61 is outside this path.",
+    "While the projectile remains active without external writes, after n moving updates the displacement is -2n pixels in X and -8n(101-n) subpixels in Y before position wrapping. The rise peaks at 20400 subpixels on updates 50 and 51. A camera rejection or external cleanup can end the sequence earlier.",
+    "XSharp.Bosses.X2 does not register this roaming owner in the reviewed module. Its roster document marks Serges missing. X2ActorDispatcher provides the matching eight-slot projectile range. Integration still needs to preserve the spawn delay, fractional coordinates, missed requests, contact order and restricted redraw behavior.",
+    "XSharp Giga Crush data already contains 7168 at projectile index 39. NativeGigaCrush expects an X2 INativeProjectileContact carrying that projectile ID. The generic conversion and existing tests do not establish that the roaming owner emits this child or that collision timing matches.",
+    "The overlap helper compares integer coordinates, including equal edges. Target descriptor selection, unrelated owner battle steps, global cleanup and all other writers of shared counters lie outside this listing."
+  ]
+}

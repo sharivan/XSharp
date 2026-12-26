@@ -1,0 +1,3426 @@
+{
+  "id": "x1-actor-26",
+  "game": "X1",
+  "title": "Sigma summons enemy $26 before his first battle",
+  "summary": "X1 USA 1.0, SHA-1 449A00631208FBCC8D58209E66D0D488674B7FB1. No direct type 3 placement selects $26. Stage 12 decimal, index 1, places Sigma ($65) with parameter zero at (128,176). That controller allocates $26 through the 15-slot enemy allocator, retains its address at parent +$20, positions it and sets $1F3F. Sigma waits for that byte to clear. The spawned enemy initializes on its sixteenth eligible visit, fills a 32-point health counter, chooses attacks by distance and a random nibble, then clears $1F3F at the end of its defeat sequence. This is a concrete candidate for the missing Velguarder encounter in docs/bosses/X1.md. The code proves the parent and child relationship independently of the proposed visual identity. Byte widths follow the enemy dispatcher. Within each phase the explicit REP and SEP instructions govern word fields and long calls to allocation services return byte A and word indexes.",
+  "sources": [
+    "EnemyExtractor/RomImage.cs",
+    "EnemyExtractor/Data/catalog.json",
+    "docs/bosses/X1.md",
+    "XSharp.LevelSandbox/Assets/Levels/X1/12.xlevel",
+    "XSharp/Engine/BaseEngine.cs",
+    "XSharp/Engine/Entities/Enemies/Bosses/Sigma/JediSigma.cs",
+    "XSharp/Engine/Entities/Enemies/Bosses/Velguarder/Velguarder.cs"
+  ],
+  "blocks": [
+    {
+      "at": "80801B",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Install the normal data bank.",
+      "notes": {
+        "80801E": "PLB consumes the pushed $86. DB-relative data reads below assume this bank."
+      }
+    },
+    {
+      "at": "80D500",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Normal enemy pool scan.",
+      "notes": {
+        "80D500": "The following path uses 16-bit A and 8-bit indexes."
+      }
+    },
+    {
+      "at": "80D502",
+      "count": 3,
+      "m": 16,
+      "x": 8,
+      "role": "Normal enemy pool scan.",
+      "notes": {
+        "80D502": "First direct page is $0E68.",
+        "80D506": "Force byte A and indexes per visit."
+      }
+    },
+    {
+      "at": "80D508",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "Normal enemy pool scan.",
+      "notes": {
+        "80D50A": "Skip inactive records.",
+        "80D50C": "Dispatch through the common enemy routine."
+      }
+    },
+    {
+      "at": "80D511",
+      "count": 5,
+      "m": 16,
+      "x": 8,
+      "role": "Normal enemy pool scan.",
+      "notes": {
+        "80D512": "Step by $40.",
+        "80D518": "Stop before $1228 after 15 candidates."
+      }
+    },
+    {
+      "at": "80D51C",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Normal enemy pool scan.",
+      "notes": {
+        "80D51C": "Return to the local caller."
+      }
+    },
+    {
+      "at": "80D546",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Resolve the enemy ID in the program bank.",
+      "notes": {
+        "80D546": "The following path uses 16-bit A and 8-bit indexes."
+      }
+    },
+    {
+      "at": "80D548",
+      "count": 5,
+      "m": 16,
+      "x": 8,
+      "role": "Resolve the enemy ID in the program bank.",
+      "notes": {
+        "80D54A": "Save previous X.",
+        "80D54E": "Save previous Y."
+      }
+    },
+    {
+      "at": "80D552",
+      "count": 6,
+      "m": 8,
+      "x": 8,
+      "role": "Resolve the enemy ID in the program bank.",
+      "notes": {
+        "80D554": "Clear bit 7 of the activity flags.",
+        "80D558": "Double the ID into a byte offset.",
+        "80D55A": "ID $65 selects $80:F9BD and ID $26 selects $80:F93F."
+      }
+    },
+    {
+      "at": "80FA85",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Enemy $26 bridge.",
+      "notes": {
+        "80FA85": "Long call into bank $82 with D bound to the child.",
+        "80FA89": "Return to the enemy scan."
+      }
+    },
+    {
+      "at": "80FBC0",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Stage 12 enemy $65 bridge.",
+      "notes": {
+        "80FBC0": "The stage record reaches Sigma through this long call.",
+        "80FBC4": "Return widths can vary. RTS is width independent."
+      }
+    },
+    {
+      "at": "88C3B2",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Sigma outer dispatcher.",
+      "notes": {
+        "88C3B4": "The first four even phases lead to setup, preliminary staging, child creation and waiting. Phase eight starts the continuation."
+      }
+    },
+    {
+      "at": "88C3CB",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Sigma setup gate.",
+      "notes": {
+        "88C3CB": "The following path uses 16-bit A and 8-bit indexes."
+      }
+    },
+    {
+      "at": "88C3CD",
+      "count": 3,
+      "m": 16,
+      "x": 8,
+      "role": "Sigma setup gate.",
+      "notes": {
+        "88C3D0": "Compare unsigned player Y with 192."
+      }
+    },
+    {
+      "at": "88C3D5",
+      "count": 5,
+      "m": 8,
+      "x": 8,
+      "role": "Sigma setup gate.",
+      "notes": {
+        "88C3D5": "At or below that height in screen direction, skip setup.",
+        "88C3D9": "Otherwise select phase two."
+      }
+    },
+    {
+      "at": "88C3E1",
+      "count": 3,
+      "m": 16,
+      "x": 8,
+      "role": "Sigma setup gate.",
+      "notes": {
+        "88C3E1": "Clear the two camera Y request words."
+      }
+    },
+    {
+      "at": "88C3E9",
+      "count": 6,
+      "m": 8,
+      "x": 8,
+      "role": "Sigma setup gate.",
+      "notes": {
+        "88C3F1": "Increment the staging byte.",
+        "88C3F4": "Keep parent health zero here."
+      }
+    },
+    {
+      "at": "88C3F7",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Dispatch the four setup substates.",
+      "notes": {
+        "88C3F9": "Use +$02 as the even byte offset."
+      }
+    },
+    {
+      "at": "88C404",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Wait for camera Y zero, then delay the preliminary allocation.",
+      "notes": {
+        "88C404": "The following path uses 16-bit A and 8-bit indexes."
+      }
+    },
+    {
+      "at": "88C406",
+      "count": 2,
+      "m": 16,
+      "x": 8,
+      "role": "Wait for camera Y zero, then delay the preliminary allocation.",
+      "notes": {
+        "88C409": "The following path uses 8-bit A and 8-bit indexes."
+      }
+    },
+    {
+      "at": "88C40B",
+      "count": 7,
+      "m": 8,
+      "x": 8,
+      "role": "Wait for camera Y zero, then delay the preliminary allocation.",
+      "notes": {
+        "88C40B": "Nonzero camera Y returns.",
+        "88C40F": "Seed 30 visits.",
+        "88C413": "Select substate two."
+      }
+    },
+    {
+      "at": "88C419",
+      "count": 9,
+      "m": 8,
+      "x": 8,
+      "role": "Wait for camera Y zero, then delay the preliminary allocation.",
+      "notes": {
+        "88C41B": "Wait until the predecrement reaches zero.",
+        "88C425": "Seed 16 visits.",
+        "88C429": "Advance to substate four."
+      }
+    },
+    {
+      "at": "88C42C",
+      "count": 11,
+      "m": 8,
+      "x": 8,
+      "role": "Wait for camera Y zero, then delay the preliminary allocation.",
+      "notes": {
+        "88C42E": "Wait for that count.",
+        "88C438": "Seed 60 visits.",
+        "88C43C": "Select substate six."
+      }
+    },
+    {
+      "at": "88C447",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Obtain an earlier small record before requesting enemy $26.",
+      "notes": {
+        "88C449": "Wait while the timer is nonzero.",
+        "88C44B": "The $1928 allocator is separate from the subsequent enemy allocation."
+      }
+    },
+    {
+      "at": "88C44F",
+      "count": 6,
+      "m": 8,
+      "x": 16,
+      "role": "Obtain an earlier small record before requesting enemy $26.",
+      "notes": {
+        "88C44F": "Failure goes to the one-count retry.",
+        "88C456": "Small record ID $3E.",
+        "88C459": "Store its 16-bit address at parent +$0C."
+      }
+    },
+    {
+      "at": "88C45D",
+      "count": 7,
+      "m": 16,
+      "x": 16,
+      "role": "Obtain an earlier small record before requesting enemy $26.",
+      "notes": {
+        "88C45E": "Store the parent direct page in the small record at +$0C.",
+        "88C46B": "Narrow both registers before the initializer."
+      }
+    },
+    {
+      "at": "88C46D",
+      "count": 11,
+      "m": 8,
+      "x": 8,
+      "role": "Obtain an earlier small record before requesting enemy $26.",
+      "notes": {
+        "88C47D": "Set parent main phase four.",
+        "88C47F": "Start at substate zero."
+      }
+    },
+    {
+      "at": "88C488",
+      "count": 2,
+      "m": 8,
+      "x": 16,
+      "role": "Obtain an earlier small record before requesting enemy $26.",
+      "notes": {
+        "88C488": "Increment expired timer to one on failure."
+      }
+    },
+    {
+      "at": "88C48B",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Dispatch the child staging sequence.",
+      "notes": {
+        "88C48D": "Four words at $C490 control allocation, shared positioning, a wait and release."
+      }
+    },
+    {
+      "at": "88C498",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Create enemy $26 and retain a direct slot link.",
+      "notes": {
+        "88C498": "Request the first free enemy record."
+      }
+    },
+    {
+      "at": "88C49C",
+      "count": 5,
+      "m": 8,
+      "x": 16,
+      "role": "Create enemy $26 and retain a direct slot link.",
+      "notes": {
+        "88C49C": "No vacancy returns before changing the substate, allowing retry.",
+        "88C49E": "Increment the leading byte of the selected free word.",
+        "88C4A3": "Store family 3 ID $26 in the allocated slot, not in the parent."
+      }
+    },
+    {
+      "at": "88C4A8",
+      "count": 11,
+      "m": 16,
+      "x": 16,
+      "role": "Create enemy $26 and retain a direct slot link.",
+      "notes": {
+        "88C4AB": "Set child integer X to 192.",
+        "88C4B1": "Set child integer Y to $FFFF.",
+        "88C4B4": "Retain the word-sized slot address at parent +$20. No reciprocal pointer is installed here.",
+        "88C4B9": "Parent Y starts at -18, so the child is 17 pixels lower.",
+        "88C4C0": "Set parent upward velocity to -4096 in 1/256 units."
+      }
+    },
+    {
+      "at": "88C4C4",
+      "count": 6,
+      "m": 8,
+      "x": 16,
+      "role": "Create enemy $26 and retain a direct slot link.",
+      "notes": {
+        "88C4C6": "Seed both staging counters with 12.",
+        "88C4CC": "Advance parent substate to two."
+      }
+    },
+    {
+      "at": "88C4CF",
+      "count": 8,
+      "m": 8,
+      "x": 8,
+      "role": "Synchronize the two vertical coordinates during the staging motion.",
+      "notes": {
+        "88C4D1": "A nonzero inner counter takes the movement branch.",
+        "88C4D6": "When the decremented outer count reaches zero, enter the next stage.",
+        "88C4DA": "Otherwise reload both counts from that value."
+      }
+    },
+    {
+      "at": "88C4DE",
+      "count": 15,
+      "m": 16,
+      "x": 16,
+      "role": "Synchronize the two vertical coordinates during the staging motion.",
+      "notes": {
+        "88C4EC": "Subtract 16 times the new count from parent integer Y.",
+        "88C4EE": "Reload the child slot through +$20.",
+        "88C4F4": "Write parent Y plus 17 into child Y."
+      }
+    },
+    {
+      "at": "88C4F9",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Synchronize the two vertical coordinates during the staging motion.",
+      "notes": {
+        "88C4F9": "Tail transfer to $8280B4."
+      }
+    },
+    {
+      "at": "88C4FD",
+      "count": 14,
+      "m": 8,
+      "x": 8,
+      "role": "Synchronize the two vertical coordinates during the staging motion.",
+      "notes": {
+        "88C4FF": "Advance parent substate to four.",
+        "88C51A": "Call the staging helper before visibility processing."
+      }
+    },
+    {
+      "at": "88C522",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Synchronize the two vertical coordinates during the staging motion.",
+      "notes": {
+        "88C522": "Consume an inner count.",
+        "88C524": "Integrate parent vertical speed."
+      }
+    },
+    {
+      "at": "88C52A",
+      "count": 6,
+      "m": 16,
+      "x": 16,
+      "role": "Synchronize the two vertical coordinates during the staging motion.",
+      "notes": {
+        "88C52A": "Follow the saved slot link again.",
+        "88C532": "Maintain the same 17-pixel offset."
+      }
+    },
+    {
+      "at": "88C537",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Synchronize the two vertical coordinates during the staging motion.",
+      "notes": {
+        "88C537": "Tail transfer to $8280B4."
+      }
+    },
+    {
+      "at": "88C53B",
+      "count": 5,
+      "m": 8,
+      "x": 8,
+      "role": "Release the child and wait for its completion flag.",
+      "notes": {
+        "88C53E": "Remain here while $1F2C is negative.",
+        "88C542": "Seed a 14-visit timer."
+      }
+    },
+    {
+      "at": "88C546",
+      "count": 3,
+      "m": 16,
+      "x": 8,
+      "role": "Release the child and wait for its completion flag.",
+      "notes": {
+        "88C549": "Set upward speed to 16 pixels per integration."
+      }
+    },
+    {
+      "at": "88C54D",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Release the child and wait for its completion flag.",
+      "notes": {
+        "88C54F": "Proceed to staging substate six."
+      }
+    },
+    {
+      "at": "88C555",
+      "count": 10,
+      "m": 8,
+      "x": 8,
+      "role": "Release the child and wait for its completion flag.",
+      "notes": {
+        "88C55B": "Continue moving until the timer expires.",
+        "88C55F": "Enter parent wait phase six.",
+        "88C565": "Publish one to $1F3F. This is the child start signal."
+      }
+    },
+    {
+      "at": "88C570",
+      "count": 12,
+      "m": 8,
+      "x": 8,
+      "role": "Release the child and wait for its completion flag.",
+      "notes": {
+        "88C573": "A nonzero handshake byte stalls Sigma.",
+        "88C583": "On zero set the next timer to 120.",
+        "88C587": "Advance Sigma to main phase eight.",
+        "88C589": "Reset his substate."
+      }
+    },
+    {
+      "at": "828321",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Allocate a 64-byte enemy record.",
+      "notes": {
+        "828321": "The following path uses 16-bit A and 16-bit indexes."
+      }
+    },
+    {
+      "at": "828323",
+      "count": 10,
+      "m": 16,
+      "x": 16,
+      "role": "Allocate a 64-byte enemy record.",
+      "notes": {
+        "828323": "Begin at $0E68.",
+        "828329": "A zero first word qualifies.",
+        "82832D": "Step 64 bytes.",
+        "828334": "Stop before $1228."
+      }
+    },
+    {
+      "at": "828338",
+      "count": 2,
+      "m": 8,
+      "x": 16,
+      "role": "Allocate a 64-byte enemy record.",
+      "notes": {
+        "828338": "Failure returns A=1 and Z clear."
+      }
+    },
+    {
+      "at": "82833B",
+      "count": 1,
+      "m": 16,
+      "x": 16,
+      "role": "Allocate a 64-byte enemy record.",
+      "notes": {
+        "82833B": "Success forces Z set and narrows A but keeps X wide."
+      }
+    },
+    {
+      "at": "82833D",
+      "count": 1,
+      "m": 8,
+      "x": 16,
+      "role": "Allocate a 64-byte enemy record.",
+      "notes": {
+        "82833D": "Return to the long-call site."
+      }
+    },
+    {
+      "at": "82C833",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Enemy $26 main state table.",
+      "notes": {
+        "82C835": "JMP through four words at $C838. The phase byte is an unscaled even offset."
+      }
+    },
+    {
+      "at": "82C840",
+      "count": 8,
+      "m": 8,
+      "x": 8,
+      "role": "Delay initialization and configure the body.",
+      "notes": {
+        "82C842": "Skip reseeding when the one-time latch is nonzero.",
+        "82C848": "Load 16.",
+        "82C84A": "Count the initial visit immediately.",
+        "82C84C": "Zero proceeds to initialization."
+      }
+    },
+    {
+      "at": "82C84F",
+      "count": 16,
+      "m": 8,
+      "x": 8,
+      "role": "Delay initialization and configure the body.",
+      "notes": {
+        "82C84F": "The shared setup installs main phase two.",
+        "82C857": "Save flags masked with $0E.",
+        "82C85F": "Contact damage six.",
+        "82C863": "Initial health 32.",
+        "82C869": "Acceleration $40."
+      }
+    },
+    {
+      "at": "82C871",
+      "count": 4,
+      "m": 16,
+      "x": 8,
+      "role": "Delay initialization and configure the body.",
+      "notes": {
+        "82C874": "Set DB-relative descriptor $CD11.",
+        "82C876": "Clear both scratch bytes at +$36."
+      }
+    },
+    {
+      "at": "82C87A",
+      "count": 8,
+      "m": 8,
+      "x": 8,
+      "role": "Delay initialization and configure the body.",
+      "notes": {
+        "82C880": "Clear reaction latch.",
+        "82C886": "Install initial selector."
+      }
+    },
+    {
+      "at": "82C88B",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Run one introductory substate and then update visibility.",
+      "notes": {
+        "82C88D": "Indirect JSR uses three bank-local words.",
+        "82C890": "Tail transfer to bank $82 visibility processing."
+      }
+    },
+    {
+      "at": "82C89A",
+      "count": 10,
+      "m": 8,
+      "x": 8,
+      "role": "Wait for the parent and publish the health source.",
+      "notes": {
+        "82C89D": "Wait for nonzero $1F3F.",
+        "82C8A5": "Advance to substate two.",
+        "82C8A9": "Select the opening sequence."
+      }
+    },
+    {
+      "at": "82C8B4",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "Wait for the parent and publish the health source.",
+      "notes": {
+        "82C8B6": "Bit 7 set skips further advances and starts health setup.",
+        "82C8B8": "Otherwise advance once."
+      }
+    },
+    {
+      "at": "82C8BF",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Wait for the parent and publish the health source.",
+      "notes": {
+        "82C8BF": "The following path uses 16-bit A and 8-bit indexes."
+      }
+    },
+    {
+      "at": "82C8C1",
+      "count": 3,
+      "m": 16,
+      "x": 8,
+      "role": "Wait for the parent and publish the health source.",
+      "notes": {
+        "82C8C2": "Publish child direct page at $1F0E."
+      }
+    },
+    {
+      "at": "82C8C7",
+      "count": 6,
+      "m": 8,
+      "x": 8,
+      "role": "Wait for the parent and publish the health source.",
+      "notes": {
+        "82C8C7": "Reset current health for the fill.",
+        "82C8CB": "Select filling substate four."
+      }
+    },
+    {
+      "at": "82C8D4",
+      "count": 13,
+      "m": 8,
+      "x": 8,
+      "role": "Fill the 32-point counter only on odd clock values.",
+      "notes": {
+        "82C8D8": "Even clock skips health work.",
+        "82C8E0": "A low-seven-bit value already equal to 32 enters combat. The visit reaching 32 is not sufficient.",
+        "82C8E5": "Increment the low value and set bit 7."
+      }
+    },
+    {
+      "at": "82C8F0",
+      "count": 11,
+      "m": 8,
+      "x": 8,
+      "role": "Fill the 32-point counter only on odd clock values.",
+      "notes": {
+        "82C8F2": "Set main phase four on the following eligible test.",
+        "82C8F4": "Reset action and inner step.",
+        "82C8F8": "Zero the response timer.",
+        "82C8FA": "Reset the global reaction code.",
+        "82C907": "Advance on each visit including the transition."
+      }
+    },
+    {
+      "at": "82C90C",
+      "count": 5,
+      "m": 8,
+      "x": 8,
+      "role": "Process the selected action before the combat checks.",
+      "notes": {
+        "82C90E": "Index seven action words with +$02.",
+        "82C913": "A zero raw health byte bypasses checks."
+      }
+    },
+    {
+      "at": "82C918",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Process the selected action before the combat checks.",
+      "notes": {
+        "82C91A": "A zero response timer reinstalls selector $0A."
+      }
+    },
+    {
+      "at": "82C91F",
+      "count": 24,
+      "m": 8,
+      "x": 8,
+      "role": "Process the selected action before the combat checks.",
+      "notes": {
+        "82C923": "Check incoming weapons.",
+        "82C927": "No hit still reaches the reaction-code test.",
+        "82C92D": "Surviving low health goes to hit feedback.",
+        "82C934": "If player low health is also zero, do not select defeat here.",
+        "82C938": "Otherwise choose defeat phase six.",
+        "82C93E": "Seed 32.",
+        "82C945": "Set both global control bytes.",
+        "82C94E": "Set $1F13, $1F14 and $1F17 to one for restricted update paths."
+      }
+    },
+    {
+      "at": "82C95A",
+      "count": 34,
+      "m": 8,
+      "x": 8,
+      "role": "Process the selected action before the combat checks.",
+      "notes": {
+        "82C95C": "Clear saved flag bits temporarily.",
+        "82C960": "Write 24 before the same-visit decrement.",
+        "82C964": "Select response five.",
+        "82C968": "Suppress flag restoration once.",
+        "82C977": "Only codes $02, $1D and $03 qualify.",
+        "82C97B": "Ignore a repeat while +$3C is set.",
+        "82C985": "Force action $0C.",
+        "82C98B": "Set the one-shot latch.",
+        "82C98F": "Seed 34 before decrement.",
+        "82C997": "Restore masked flags unless +$3D suppressed it.",
+        "82C99B": "Decrement even from zero, which wraps to $FF on this path.",
+        "82C99D": "Check player contact.",
+        "82C9A1": "Tail-call visibility processing."
+      }
+    },
+    {
+      "at": "82C9B4",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Dispatch action zero through eight movement steps.",
+      "notes": {
+        "82C9B6": "+$03 selects one of eight words."
+      }
+    },
+    {
+      "at": "82C9CA",
+      "count": 5,
+      "m": 8,
+      "x": 8,
+      "role": "Choose the initial leap or the fast crossing.",
+      "notes": {
+        "82C9CC": "On repeat, flip facing and shift 16 pixels in the new direction."
+      }
+    },
+    {
+      "at": "82C9D7",
+      "count": 7,
+      "m": 8,
+      "x": 8,
+      "role": "Choose the initial leap or the fast crossing.",
+      "notes": {
+        "82C9DB": "Toggle bit 6."
+      }
+    },
+    {
+      "at": "82C9E5",
+      "count": 5,
+      "m": 16,
+      "x": 8,
+      "role": "Choose the initial leap or the fast crossing.",
+      "notes": {
+        "82C9EB": "Add 16."
+      }
+    },
+    {
+      "at": "82C9F0",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Choose the initial leap or the fast crossing.",
+      "notes": {
+        "82C9F0": "The following path uses 16-bit A and 8-bit indexes."
+      }
+    },
+    {
+      "at": "82C9F2",
+      "count": 5,
+      "m": 16,
+      "x": 8,
+      "role": "Choose the initial leap or the fast crossing.",
+      "notes": {
+        "82C9F8": "Subtract 16."
+      }
+    },
+    {
+      "at": "82C9FC",
+      "count": 8,
+      "m": 8,
+      "x": 8,
+      "role": "Choose the initial leap or the fast crossing.",
+      "notes": {
+        "82CA04": "A pending variant or counter three selects the fast crossing."
+      }
+    },
+    {
+      "at": "82CA0E",
+      "count": 3,
+      "m": 16,
+      "x": 8,
+      "role": "Choose the initial leap or the fast crossing.",
+      "notes": {
+        "82CA13": "The following path uses 8-bit A and 8-bit indexes."
+      }
+    },
+    {
+      "at": "82CA15",
+      "count": 5,
+      "m": 8,
+      "x": 8,
+      "role": "Choose the initial leap or the fast crossing.",
+      "notes": {
+        "82CA17": "Install step six.",
+        "82CA19": "Initialize its speed and acceleration."
+      }
+    },
+    {
+      "at": "82CA21",
+      "count": 7,
+      "m": 8,
+      "x": 8,
+      "role": "Choose the initial leap or the fast crossing.",
+      "notes": {
+        "82CA23": "Otherwise select step two.",
+        "82CA25": "Count the launch."
+      }
+    },
+    {
+      "at": "82CA2F",
+      "count": 3,
+      "m": 16,
+      "x": 8,
+      "role": "Choose the initial leap or the fast crossing.",
+      "notes": {
+        "82CA32": "Set VX=$0600."
+      }
+    },
+    {
+      "at": "82CA37",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Choose the initial leap or the fast crossing.",
+      "notes": {
+        "82CA37": "The following path uses 16-bit A and 8-bit indexes."
+      }
+    },
+    {
+      "at": "82CA39",
+      "count": 7,
+      "m": 16,
+      "x": 8,
+      "role": "Choose the initial leap or the fast crossing.",
+      "notes": {
+        "82CA3C": "Opposite VX=-$0600.",
+        "82CA41": "Upward VY=$0550.",
+        "82CA46": "Use descriptor $CD1B."
+      }
+    },
+    {
+      "at": "82CA4A",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Choose the initial leap or the fast crossing.",
+      "notes": {
+        "82CA4C": "Acceleration $40."
+      }
+    },
+    {
+      "at": "82CA4F",
+      "count": 23,
+      "m": 8,
+      "x": 8,
+      "role": "Advance the leap and respond to side contact.",
+      "notes": {
+        "82CA53": "Flag bit zero controls animation advancement.",
+        "82CA5D": "Bit one enables acceleration and integration.",
+        "82CA63": "Resolve terrain.",
+        "82CA77": "Ground suppresses the wall-only response.",
+        "82CA7B": "Select wall step four."
+      }
+    },
+    {
+      "at": "82CA86",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Advance the leap and respond to side contact.",
+      "notes": {
+        "82CA86": "The following path uses 16-bit A and 8-bit indexes."
+      }
+    },
+    {
+      "at": "82CA88",
+      "count": 3,
+      "m": 16,
+      "x": 8,
+      "role": "Advance the leap and respond to side contact.",
+      "notes": {
+        "82CA8A": "Test upward speed sign."
+      }
+    },
+    {
+      "at": "82CA8E",
+      "count": 10,
+      "m": 8,
+      "x": 8,
+      "role": "Advance the leap and respond to side contact.",
+      "notes": {
+        "82CA96": "With the special variant set, wait for ground.",
+        "82CAA0": "Request step $0E."
+      }
+    },
+    {
+      "at": "82CAA5",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "Advance the leap and respond to side contact.",
+      "notes": {
+        "82CAAD": "Return to the local caller."
+      }
+    },
+    {
+      "at": "82CAAE",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "Advance the leap and respond to side contact.",
+      "notes": {
+        "82CAB0": "Bit 7 ends the wall wait."
+      }
+    },
+    {
+      "at": "82CAB9",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Advance the leap and respond to side contact.",
+      "notes": {
+        "82CAB9": "The following path uses 16-bit A and 8-bit indexes."
+      }
+    },
+    {
+      "at": "82CABB",
+      "count": 5,
+      "m": 16,
+      "x": 8,
+      "role": "Advance the leap and respond to side contact.",
+      "notes": {
+        "82CAC1": "Test actor Y minus player Y."
+      }
+    },
+    {
+      "at": "82CAC5",
+      "count": 8,
+      "m": 8,
+      "x": 8,
+      "role": "Advance the leap and respond to side contact.",
+      "notes": {
+        "82CACD": "Force launch counter three for the crossing branch.",
+        "82CAD1": "Restart step zero."
+      }
+    },
+    {
+      "at": "82CAD4",
+      "count": 18,
+      "m": 8,
+      "x": 8,
+      "role": "Cross the arena, rebound and return to decision.",
+      "notes": {
+        "82CAD4": "Integrate first.",
+        "82CAE0": "Ground selects step eight.",
+        "82CAEC": "Otherwise either side contact can trigger the rebound.",
+        "82CAF6": "Select step $0A."
+      }
+    },
+    {
+      "at": "82CAFE",
+      "count": 8,
+      "m": 16,
+      "x": 8,
+      "role": "Cross the arena, rebound and return to decision.",
+      "notes": {
+        "82CB01": "Launch upward at $03D5.",
+        "82CB0D": "Right-facing actor rebounds with negative VX."
+      }
+    },
+    {
+      "at": "82CB12",
+      "count": 3,
+      "m": 16,
+      "x": 8,
+      "role": "Cross the arena, rebound and return to decision.",
+      "notes": {
+        "82CB15": "Other side rebounds with positive VX."
+      }
+    },
+    {
+      "at": "82CB1A",
+      "count": 7,
+      "m": 8,
+      "x": 8,
+      "role": "Cross the arena, rebound and return to decision.",
+      "notes": {
+        "82CB24": "Ground selected step eight."
+      }
+    },
+    {
+      "at": "82CB29",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "Cross the arena, rebound and return to decision.",
+      "notes": {
+        "82CB31": "Transfer to $CB37 without another return address."
+      }
+    },
+    {
+      "at": "82CB34",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Cross the arena, rebound and return to decision.",
+      "notes": {
+        "82CB34": "Common decision reset."
+      }
+    },
+    {
+      "at": "82CB38",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Cross the arena, rebound and return to decision.",
+      "notes": {
+        "82CB40": "The following path uses 16-bit A and 8-bit indexes."
+      }
+    },
+    {
+      "at": "82CB42",
+      "count": 6,
+      "m": 16,
+      "x": 8,
+      "role": "Cross the arena, rebound and return to decision.",
+      "notes": {
+        "82CB44": "Compare upward speed with -$0900 by sign of subtraction.",
+        "82CB4C": "Clamp the falling velocity."
+      }
+    },
+    {
+      "at": "82CB50",
+      "count": 9,
+      "m": 8,
+      "x": 8,
+      "role": "Cross the arena, rebound and return to decision.",
+      "notes": {
+        "82CB58": "Wait for floor contact.",
+        "82CB62": "Set step $0C."
+      }
+    },
+    {
+      "at": "82CB65",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "Cross the arena, rebound and return to decision.",
+      "notes": {
+        "82CB6D": "Transfer to $CB73 without another return address."
+      }
+    },
+    {
+      "at": "82CB70",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Cross the arena, rebound and return to decision.",
+      "notes": {
+        "82CB70": "Return to decision after the animation event."
+      }
+    },
+    {
+      "at": "82CB74",
+      "count": 10,
+      "m": 8,
+      "x": 8,
+      "role": "Cross the arena, rebound and return to decision.",
+      "notes": {
+        "82CB7A": "Set one visit of delay.",
+        "82CB84": "Select decision action $0A."
+      }
+    },
+    {
+      "at": "82CB8B",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Cross the arena, rebound and return to decision.",
+      "notes": {
+        "82CB8F": "Return to the local caller."
+      }
+    },
+    {
+      "at": "82CB90",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Dispatch the first projectile action.",
+      "notes": {
+        "82CB92": "Two steps selected by +$03."
+      }
+    },
+    {
+      "at": "82CB9A",
+      "count": 8,
+      "m": 8,
+      "x": 8,
+      "role": "Emit projectile $29 with parameter $13.",
+      "notes": {
+        "82CBA2": "Start the byte index at eight.",
+        "82CBA6": "Select emission step two."
+      }
+    },
+    {
+      "at": "82CBAC",
+      "count": 3,
+      "m": 16,
+      "x": 8,
+      "role": "Emit projectile $29 with parameter $13.",
+      "notes": {
+        "82CBAF": "Install descriptor $CD25."
+      }
+    },
+    {
+      "at": "82CBB3",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Emit projectile $29 with parameter $13.",
+      "notes": {
+        "82CBB3": "Return to the local caller."
+      }
+    },
+    {
+      "at": "82CBB4",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "Emit projectile $29 with parameter $13.",
+      "notes": {
+        "82CBB8": "Exact flag value $80 ends this action."
+      }
+    },
+    {
+      "at": "82CBBD",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Emit projectile $29 with parameter $13.",
+      "notes": {
+        "82CBBF": "A clear low bit rearms emission."
+      }
+    },
+    {
+      "at": "82CBC4",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Emit projectile $29 with parameter $13.",
+      "notes": {
+        "82CBC6": "A set latch skips further shots until rearmed."
+      }
+    },
+    {
+      "at": "82CBCB",
+      "count": 7,
+      "m": 8,
+      "x": 8,
+      "role": "Emit projectile $29 with parameter $13.",
+      "notes": {
+        "82CBCF": "Subtract two from Y and retain it.",
+        "82CBD3": "Compare to $FF. An even starting value cannot reach this sentinel by twos alone."
+      }
+    },
+    {
+      "at": "82CBD8",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Emit projectile $29 with parameter $13.",
+      "notes": {
+        "82CBD8": "The following path uses 8-bit A and 16-bit indexes."
+      }
+    },
+    {
+      "at": "82CBDA",
+      "count": 3,
+      "m": 8,
+      "x": 16,
+      "role": "Emit projectile $29 with parameter $13.",
+      "notes": {
+        "82CBDA": "Try the eight-slot projectile pool.",
+        "82CBE0": "Failure ends the action."
+      }
+    },
+    {
+      "at": "82CBE3",
+      "count": 18,
+      "m": 8,
+      "x": 16,
+      "role": "Emit projectile $29 with parameter $13.",
+      "notes": {
+        "82CBE5": "Set the one-shot latch.",
+        "82CBEC": "Parameter $13.",
+        "82CBF1": "ID $29 belongs to the $1428 pool."
+      }
+    },
+    {
+      "at": "82CC0D",
+      "count": 5,
+      "m": 16,
+      "x": 16,
+      "role": "Emit projectile $29 with parameter $13.",
+      "notes": {
+        "82CC0D": "Read positive speed from DB:$CD2F plus Y."
+      }
+    },
+    {
+      "at": "82CC1C",
+      "count": 1,
+      "m": 8,
+      "x": 16,
+      "role": "Emit projectile $29 with parameter $13.",
+      "notes": {
+        "82CC1C": "The following path uses 16-bit A and 16-bit indexes."
+      }
+    },
+    {
+      "at": "82CC1E",
+      "count": 19,
+      "m": 16,
+      "x": 16,
+      "role": "Emit projectile $29 with parameter $13.",
+      "notes": {
+        "82CC1E": "Negate the same entry for the other direction.",
+        "82CC31": "Set upward velocity $0500.",
+        "82CC40": "Muzzle X is actor X plus or minus 23.",
+        "82CC49": "Muzzle Y is actor Y minus 12."
+      }
+    },
+    {
+      "at": "82CC4E",
+      "count": 1,
+      "m": 8,
+      "x": 16,
+      "role": "Emit projectile $29 with parameter $13.",
+      "notes": {
+        "82CC4E": "Transfer to $CC53 without another return address."
+      }
+    },
+    {
+      "at": "82CC51",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "Emit projectile $29 with parameter $13.",
+      "notes": {
+        "82CC51": "Rearm when the animation flag drops."
+      }
+    },
+    {
+      "at": "82CC5C",
+      "count": 10,
+      "m": 8,
+      "x": 8,
+      "role": "Emit projectile $29 with parameter $13.",
+      "notes": {
+        "82CC60": "Load 15 before returning to decision.",
+        "82CC6A": "Set action $0A."
+      }
+    },
+    {
+      "at": "82CC71",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Dispatch the second projectile action.",
+      "notes": {
+        "82CC73": "Three steps control launch setup, individual attempts and a possible repeat."
+      }
+    },
+    {
+      "at": "82CC7D",
+      "count": 11,
+      "m": 8,
+      "x": 8,
+      "role": "Prepare the second volley from relative player position.",
+      "notes": {
+        "82CC7F": "Select step two.",
+        "82CC89": "Initialize seven attempts including the terminal decrement."
+      }
+    },
+    {
+      "at": "82CC95",
+      "count": 14,
+      "m": 16,
+      "x": 8,
+      "role": "Prepare the second volley from relative player position.",
+      "notes": {
+        "82CC9E": "Test vertical separation using N after subtracting 80.",
+        "82CCAB": "A sufficiently negative horizontal delta selects the times-eight branch.",
+        "82CCB1": "The negative half-delta path ORs $F000 after shifting."
+      }
+    },
+    {
+      "at": "82CCB4",
+      "count": 5,
+      "m": 16,
+      "x": 8,
+      "role": "Prepare the second volley from relative player position.",
+      "notes": {
+        "82CCBC": "Transfer to $CCCA without another return address."
+      }
+    },
+    {
+      "at": "82CCBF",
+      "count": 12,
+      "m": 16,
+      "x": 8,
+      "role": "Prepare the second volley from relative player position.",
+      "notes": {
+        "82CCC8": "Otherwise store the horizontal delta multiplied by eight.",
+        "82CCCD": "Upward velocity is negative $0360.",
+        "82CCD2": "Use $CD25."
+      }
+    },
+    {
+      "at": "82CCD6",
+      "count": 7,
+      "m": 8,
+      "x": 8,
+      "role": "Prepare the second volley from relative player position.",
+      "notes": {
+        "82CCDD": "Only low-three-bit draws zero or one set +$36 to request a repeat."
+      }
+    },
+    {
+      "at": "82CCE4",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "Emit projectile $29 with parameter eight and optionally repeat.",
+      "notes": {
+        "82CCE6": "The initial zero path decrements to $FF before the next visit."
+      }
+    },
+    {
+      "at": "82CCED",
+      "count": 9,
+      "m": 8,
+      "x": 8,
+      "role": "Emit projectile $29 with parameter eight and optionally repeat.",
+      "notes": {
+        "82CCEF": "The nonzero path writes $20.",
+        "82CCF9": "A negative animation flag can terminate the volley."
+      }
+    },
+    {
+      "at": "82CD02",
+      "count": 5,
+      "m": 8,
+      "x": 8,
+      "role": "Emit projectile $29 with parameter eight and optionally repeat.",
+      "notes": {
+        "82CD08": "A clear low bit resets the edge latch."
+      }
+    },
+    {
+      "at": "82CD0D",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Emit projectile $29 with parameter eight and optionally repeat.",
+      "notes": {
+        "82CD0F": "Only an unlatched edge can shoot."
+      }
+    },
+    {
+      "at": "82CD14",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "Emit projectile $29 with parameter eight and optionally repeat.",
+      "notes": {
+        "82CD18": "The seventh decrement ends emission before allocation."
+      }
+    },
+    {
+      "at": "82CD1D",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Emit projectile $29 with parameter eight and optionally repeat.",
+      "notes": {
+        "82CD1D": "The following path uses 8-bit A and 16-bit indexes."
+      }
+    },
+    {
+      "at": "82CD1F",
+      "count": 16,
+      "m": 8,
+      "x": 16,
+      "role": "Emit projectile $29 with parameter eight and optionally repeat.",
+      "notes": {
+        "82CD1F": "Try to reserve a projectile.",
+        "82CD23": "Failure still consumes a count and leaves the latch clear.",
+        "82CD25": "Latch only a successful allocation.",
+        "82CD2C": "Parameter eight.",
+        "82CD31": "ID $29."
+      }
+    },
+    {
+      "at": "82CD47",
+      "count": 6,
+      "m": 16,
+      "x": 16,
+      "role": "Emit projectile $29 with parameter eight and optionally repeat.",
+      "notes": {
+        "82CD4C": "Choose negative or positive X offset 23."
+      }
+    },
+    {
+      "at": "82CD57",
+      "count": 17,
+      "m": 16,
+      "x": 16,
+      "role": "Emit projectile $29 with parameter eight and optionally repeat.",
+      "notes": {
+        "82CD69": "Write child X.",
+        "82CD72": "Write Y plus 16.",
+        "82CD77": "Copy prepared VX.",
+        "82CD7C": "Copy prepared VY."
+      }
+    },
+    {
+      "at": "82CD81",
+      "count": 2,
+      "m": 8,
+      "x": 16,
+      "role": "Emit projectile $29 with parameter eight and optionally repeat.",
+      "notes": {
+        "82CD83": "Give the projectile acceleration $40."
+      }
+    },
+    {
+      "at": "82CD86",
+      "count": 1,
+      "m": 8,
+      "x": 16,
+      "role": "Emit projectile $29 with parameter eight and optionally repeat.",
+      "notes": {
+        "82CD86": "The following path uses 8-bit A and 8-bit indexes."
+      }
+    },
+    {
+      "at": "82CD88",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Emit projectile $29 with parameter eight and optionally repeat.",
+      "notes": {
+        "82CD8C": "Transfer to $CDB4 without another return address."
+      }
+    },
+    {
+      "at": "82CD8F",
+      "count": 9,
+      "m": 8,
+      "x": 8,
+      "role": "Emit projectile $29 with parameter eight and optionally repeat.",
+      "notes": {
+        "82CD91": "The random repeat flag selects the next path.",
+        "82CD95": "Delay a repeat by 40.",
+        "82CD97": "Select step four."
+      }
+    },
+    {
+      "at": "82CDA4",
+      "count": 8,
+      "m": 8,
+      "x": 8,
+      "role": "Emit projectile $29 with parameter eight and optionally repeat.",
+      "notes": {
+        "82CDA6": "Otherwise wait 15 in the decision action."
+      }
+    },
+    {
+      "at": "82CDB5",
+      "count": 12,
+      "m": 8,
+      "x": 8,
+      "role": "Emit projectile $29 with parameter eight and optionally repeat.",
+      "notes": {
+        "82CDB7": "Wait for repeat countdown expiration.",
+        "82CDBB": "Refill the attempt counter.",
+        "82CDC1": "Clear the repeat flag.",
+        "82CDC5": "Resume step two."
+      }
+    },
+    {
+      "at": "82CDD0",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Emit projectile $29 with parameter eight and optionally repeat.",
+      "notes": {
+        "82CDD4": "Return to the local caller."
+      }
+    },
+    {
+      "at": "82CDD5",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Dispatch horizontal motion.",
+      "notes": {
+        "82CDD7": "Three steps for initialization, animation gate and motion."
+      }
+    },
+    {
+      "at": "82CDE1",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Move horizontally past the player until the signed threshold or side contact.",
+      "notes": {
+        "82CDE1": "The following path uses 16-bit A and 8-bit indexes."
+      }
+    },
+    {
+      "at": "82CDE3",
+      "count": 6,
+      "m": 16,
+      "x": 8,
+      "role": "Move horizontally past the player until the signed threshold or side contact.",
+      "notes": {
+        "82CDE8": "Facing selects VX plus or minus $0260."
+      }
+    },
+    {
+      "at": "82CDF2",
+      "count": 6,
+      "m": 16,
+      "x": 8,
+      "role": "Move horizontally past the player until the signed threshold or side contact.",
+      "notes": {
+        "82CDF7": "Clear VY.",
+        "82CDFC": "Install $CD25."
+      }
+    },
+    {
+      "at": "82CE00",
+      "count": 5,
+      "m": 8,
+      "x": 8,
+      "role": "Move horizontally past the player until the signed threshold or side contact.",
+      "notes": {
+        "82CE08": "Enter step two."
+      }
+    },
+    {
+      "at": "82CE0B",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "Move horizontally past the player until the signed threshold or side contact.",
+      "notes": {
+        "82CE0D": "Wait until the full flag byte is zero."
+      }
+    },
+    {
+      "at": "82CE16",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Move horizontally past the player until the signed threshold or side contact.",
+      "notes": {
+        "82CE18": "Select movement step four."
+      }
+    },
+    {
+      "at": "82CE1B",
+      "count": 13,
+      "m": 8,
+      "x": 8,
+      "role": "Move horizontally past the player until the signed threshold or side contact.",
+      "notes": {
+        "82CE1B": "Integrate VX.",
+        "82CE23": "Resolve terrain.",
+        "82CE31": "Either side bit ends the run."
+      }
+    },
+    {
+      "at": "82CE3B",
+      "count": 5,
+      "m": 16,
+      "x": 8,
+      "role": "Move horizontally past the player until the signed threshold or side contact.",
+      "notes": {
+        "82CE42": "Left target equals player X minus 32."
+      }
+    },
+    {
+      "at": "82CE47",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Move horizontally past the player until the signed threshold or side contact.",
+      "notes": {
+        "82CE47": "The following path uses 16-bit A and 8-bit indexes."
+      }
+    },
+    {
+      "at": "82CE49",
+      "count": 19,
+      "m": 16,
+      "x": 8,
+      "role": "Move horizontally past the player until the signed threshold or side contact.",
+      "notes": {
+        "82CE50": "Right target equals player X plus 32.",
+        "82CE57": "Store target minus actor X.",
+        "82CE66": "Negate for leftward travel.",
+        "82CE6D": "A nonnegative directed difference continues the run."
+      }
+    },
+    {
+      "at": "82CE71",
+      "count": 9,
+      "m": 8,
+      "x": 8,
+      "role": "Move horizontally past the player until the signed threshold or side contact.",
+      "notes": {
+        "82CE73": "Otherwise wait eight.",
+        "82CE77": "Return to decision."
+      }
+    },
+    {
+      "at": "82CE84",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Route the alternate jump through action zero.",
+      "notes": {
+        "82CE84": "The following path uses 16-bit A and 8-bit indexes."
+      }
+    },
+    {
+      "at": "82CE86",
+      "count": 6,
+      "m": 16,
+      "x": 8,
+      "role": "Route the alternate jump through action zero.",
+      "notes": {
+        "82CE8B": "Select signed VX of magnitude $03C0."
+      }
+    },
+    {
+      "at": "82CE95",
+      "count": 7,
+      "m": 16,
+      "x": 8,
+      "role": "Route the alternate jump through action zero.",
+      "notes": {
+        "82CE9D": "Upward velocity $048A.",
+        "82CEA2": "Descriptor $CD1B."
+      }
+    },
+    {
+      "at": "82CEA6",
+      "count": 13,
+      "m": 8,
+      "x": 8,
+      "role": "Route the alternate jump through action zero.",
+      "notes": {
+        "82CEAC": "Set action zero.",
+        "82CEB0": "Start directly at step two.",
+        "82CEB4": "Set the variant flag.",
+        "82CEB8": "Seed launch count three."
+      }
+    },
+    {
+      "at": "82CEC1",
+      "count": 6,
+      "m": 8,
+      "x": 8,
+      "role": "Classify the two integer coordinate distances at the decision point.",
+      "notes": {
+        "82CEC1": "Run the shared orientation helper.",
+        "82CEC5": "Refresh terrain.",
+        "82CECB": "Only a zero timer at entry permits a draw.",
+        "82CECD": "A nonzero timer decrements then jumps to shared cleanup."
+      }
+    },
+    {
+      "at": "82CED2",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Classify the two integer coordinate distances at the decision point.",
+      "notes": {
+        "82CED2": "The following path uses 16-bit A and 8-bit indexes."
+      }
+    },
+    {
+      "at": "82CED4",
+      "count": 9,
+      "m": 16,
+      "x": 8,
+      "role": "Classify the two integer coordinate distances at the decision point.",
+      "notes": {
+        "82CEDA": "Use borrow to obtain horizontal magnitude.",
+        "82CEE3": "Branch on sign after subtracting $80."
+      }
+    },
+    {
+      "at": "82CEE7",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Classify the two integer coordinate distances at the decision point.",
+      "notes": {
+        "82CEE9": "Set +$39 for near X."
+      }
+    },
+    {
+      "at": "82CEEE",
+      "count": 1,
+      "m": 16,
+      "x": 8,
+      "role": "Classify the two integer coordinate distances at the decision point.",
+      "notes": {
+        "82CEEE": "The following path uses 8-bit A and 8-bit indexes."
+      }
+    },
+    {
+      "at": "82CEF0",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Classify the two integer coordinate distances at the decision point.",
+      "notes": {
+        "82CEF0": "Clear for far X."
+      }
+    },
+    {
+      "at": "82CEF4",
+      "count": 9,
+      "m": 16,
+      "x": 8,
+      "role": "Classify the two integer coordinate distances at the decision point.",
+      "notes": {
+        "82CEFA": "Obtain vertical magnitude.",
+        "82CF03": "Here the corresponding near case clears +$3A."
+      }
+    },
+    {
+      "at": "82CF07",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Classify the two integer coordinate distances at the decision point.",
+      "notes": {
+        "82CF09": "Set +$3A for far Y."
+      }
+    },
+    {
+      "at": "82CF0E",
+      "count": 1,
+      "m": 16,
+      "x": 8,
+      "role": "Classify the two integer coordinate distances at the decision point.",
+      "notes": {
+        "82CF0E": "The following path uses 8-bit A and 8-bit indexes."
+      }
+    },
+    {
+      "at": "82CF10",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Classify the two integer coordinate distances at the decision point.",
+      "notes": {
+        "82CF10": "Classify the two integer coordinate distances at the decision point."
+      }
+    },
+    {
+      "at": "82CF12",
+      "count": 9,
+      "m": 8,
+      "x": 8,
+      "role": "Map the random nibble to an action and clear transient attack flags.",
+      "notes": {
+        "82CF12": "Obtain an index from zero through fifteen.",
+        "82CF17": "Near Y uses the lower two branches.",
+        "82CF1B": "Far Y, near X maps 0..4 to $04, 5..9 to $06, 10..13 to $00 and 14..15 to $08."
+      }
+    },
+    {
+      "at": "82CF26",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Map the random nibble to an action and clear transient attack flags.",
+      "notes": {
+        "82CF2A": "Transfer to $CFA5 without another return address."
+      }
+    },
+    {
+      "at": "82CF2D",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Map the random nibble to an action and clear transient attack flags.",
+      "notes": {
+        "82CF31": "Transfer to $CFAC without another return address."
+      }
+    },
+    {
+      "at": "82CF34",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Map the random nibble to an action and clear transient attack flags.",
+      "notes": {
+        "82CF34": "Transfer to $CF90 without another return address."
+      }
+    },
+    {
+      "at": "82CF37",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "Map the random nibble to an action and clear transient attack flags.",
+      "notes": {
+        "82CF37": "Far Y, far X maps 0..3 to $04, 4..5 to $06, 6..7 to $08 and 8..15 to $00."
+      }
+    },
+    {
+      "at": "82CF40",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Map the random nibble to an action and clear transient attack flags.",
+      "notes": {
+        "82CF44": "Transfer to $CFA5 without another return address."
+      }
+    },
+    {
+      "at": "82CF47",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Map the random nibble to an action and clear transient attack flags.",
+      "notes": {
+        "82CF4B": "Transfer to $CF90 without another return address."
+      }
+    },
+    {
+      "at": "82CF4E",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Map the random nibble to an action and clear transient attack flags.",
+      "notes": {
+        "82CF4E": "Transfer to $CFAC without another return address."
+      }
+    },
+    {
+      "at": "82CF51",
+      "count": 6,
+      "m": 8,
+      "x": 8,
+      "role": "Map the random nibble to an action and clear transient attack flags.",
+      "notes": {
+        "82CF53": "Near Y, near X maps 0..1 to $02, 2..3 to $04, 4..8 to $06, 9..13 to $08 and 14..15 to $00."
+      }
+    },
+    {
+      "at": "82CF5E",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Map the random nibble to an action and clear transient attack flags.",
+      "notes": {
+        "82CF62": "Transfer to $CF97 without another return address."
+      }
+    },
+    {
+      "at": "82CF65",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Map the random nibble to an action and clear transient attack flags.",
+      "notes": {
+        "82CF69": "Transfer to $CFA5 without another return address."
+      }
+    },
+    {
+      "at": "82CF6C",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Map the random nibble to an action and clear transient attack flags.",
+      "notes": {
+        "82CF70": "Transfer to $CF90 without another return address."
+      }
+    },
+    {
+      "at": "82CF73",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Map the random nibble to an action and clear transient attack flags.",
+      "notes": {
+        "82CF73": "Transfer to $CFAC without another return address."
+      }
+    },
+    {
+      "at": "82CF76",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "Map the random nibble to an action and clear transient attack flags.",
+      "notes": {
+        "82CF76": "Near Y, far X maps 0..1 to $02, 2..3 to $04, 4..11 to $06 and 12..15 to $08."
+      }
+    },
+    {
+      "at": "82CF7F",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Map the random nibble to an action and clear transient attack flags.",
+      "notes": {
+        "82CF83": "Transfer to $CF97 without another return address."
+      }
+    },
+    {
+      "at": "82CF86",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Map the random nibble to an action and clear transient attack flags.",
+      "notes": {
+        "82CF8A": "Transfer to $CFA5 without another return address."
+      }
+    },
+    {
+      "at": "82CF8D",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Map the random nibble to an action and clear transient attack flags.",
+      "notes": {
+        "82CF8D": "Transfer to $CF90 without another return address."
+      }
+    },
+    {
+      "at": "82CF90",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Map the random nibble to an action and clear transient attack flags.",
+      "notes": {
+        "82CF92": "Alternate jump."
+      }
+    },
+    {
+      "at": "82CF97",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Map the random nibble to an action and clear transient attack flags.",
+      "notes": {
+        "82CF99": "Second volley."
+      }
+    },
+    {
+      "at": "82CF9E",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Map the random nibble to an action and clear transient attack flags.",
+      "notes": {
+        "82CFA0": "First volley."
+      }
+    },
+    {
+      "at": "82CFA5",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Map the random nibble to an action and clear transient attack flags.",
+      "notes": {
+        "82CFA7": "Horizontal run."
+      }
+    },
+    {
+      "at": "82CFAC",
+      "count": 9,
+      "m": 8,
+      "x": 8,
+      "role": "Map the random nibble to an action and clear transient attack flags.",
+      "notes": {
+        "82CFAE": "Main leap.",
+        "82CFB0": "Clear variant and count even on waiting visits.",
+        "82CFB8": "Rearm the hit reaction.",
+        "82CFBA": "Clear the global reaction code."
+      }
+    },
+    {
+      "at": "82CFBF",
+      "count": 3,
+      "m": 16,
+      "x": 8,
+      "role": "Map the random nibble to an action and clear transient attack flags.",
+      "notes": {
+        "82CFC2": "Restore $CD11."
+      }
+    },
+    {
+      "at": "82CFC6",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Map the random nibble to an action and clear transient attack flags.",
+      "notes": {
+        "82CFCA": "Return to the local caller."
+      }
+    },
+    {
+      "at": "82CFCB",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Dispatch forced reaction.",
+      "notes": {
+        "82CFCD": "Three reaction steps."
+      }
+    },
+    {
+      "at": "82CFD7",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "Knock back, redirect at walls and leave on ground contact.",
+      "notes": {
+        "82CFD7": "Call the shared launch routine.",
+        "82CFDC": "Select step two."
+      }
+    },
+    {
+      "at": "82CFDF",
+      "count": 10,
+      "m": 8,
+      "x": 8,
+      "role": "Knock back, redirect at walls and leave on ground contact.",
+      "notes": {
+        "82CFE3": "Integrate with acceleration.",
+        "82CFEF": "First wall redirects left.",
+        "82CFF5": "Other wall redirects right."
+      }
+    },
+    {
+      "at": "82CFF9",
+      "count": 3,
+      "m": 16,
+      "x": 8,
+      "role": "Knock back, redirect at walls and leave on ground contact.",
+      "notes": {
+        "82CFFE": "The following path uses 8-bit A and 8-bit indexes."
+      }
+    },
+    {
+      "at": "82D000",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Knock back, redirect at walls and leave on ground contact.",
+      "notes": {
+        "82D000": "Transfer to $D00C without another return address."
+      }
+    },
+    {
+      "at": "82D003",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Knock back, redirect at walls and leave on ground contact.",
+      "notes": {
+        "82D003": "The following path uses 16-bit A and 8-bit indexes."
+      }
+    },
+    {
+      "at": "82D005",
+      "count": 3,
+      "m": 16,
+      "x": 8,
+      "role": "Knock back, redirect at walls and leave on ground contact.",
+      "notes": {
+        "82D00A": "The following path uses 8-bit A and 8-bit indexes."
+      }
+    },
+    {
+      "at": "82D00C",
+      "count": 8,
+      "m": 8,
+      "x": 8,
+      "role": "Knock back, redirect at walls and leave on ground contact.",
+      "notes": {
+        "82D010": "Continue until grounded.",
+        "82D01A": "Select step four."
+      }
+    },
+    {
+      "at": "82D01D",
+      "count": 11,
+      "m": 8,
+      "x": 8,
+      "role": "Knock back, redirect at walls and leave on ground contact.",
+      "notes": {
+        "82D01F": "Bit 7 changes whether animation advances, not the unconditional return to decision.",
+        "82D027": "Wait one.",
+        "82D02B": "Request decision action."
+      }
+    },
+    {
+      "at": "82D036",
+      "count": 5,
+      "m": 8,
+      "x": 8,
+      "role": "Process defeat and gate visibility.",
+      "notes": {
+        "82D038": "Two substates use $D043.",
+        "82D03D": "Nonzero +$3B bypasses visibility.",
+        "82D03F": "Otherwise tail-call visibility."
+      }
+    },
+    {
+      "at": "82D042",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Process defeat and gate visibility.",
+      "notes": {
+        "82D042": "Return to the long-call site."
+      }
+    },
+    {
+      "at": "82D047",
+      "count": 6,
+      "m": 8,
+      "x": 8,
+      "role": "Delay defeat launch for 32 countdown visits.",
+      "notes": {
+        "82D049": "Restore saved flags.",
+        "82D04D": "The launch branch needs zero on entry. The decrement to zero still returns."
+      }
+    },
+    {
+      "at": "82D054",
+      "count": 10,
+      "m": 8,
+      "x": 8,
+      "role": "Delay defeat launch for 32 countdown visits.",
+      "notes": {
+        "82D054": "Clear the three restricted update flags.",
+        "82D063": "Initialize the defeat launch.",
+        "82D068": "Select step two.",
+        "82D06A": "Clear the clock for airborne processing."
+      }
+    },
+    {
+      "at": "82D06D",
+      "count": 12,
+      "m": 8,
+      "x": 8,
+      "role": "Land, start the terminal effect countdown and signal the parent.",
+      "notes": {
+        "82D073": "A running countdown skips movement.",
+        "82D075": "Integrate while airborne.",
+        "82D081": "Wall bit zero selects -256.",
+        "82D087": "Wall bit one selects +256."
+      }
+    },
+    {
+      "at": "82D08B",
+      "count": 3,
+      "m": 16,
+      "x": 8,
+      "role": "Land, start the terminal effect countdown and signal the parent.",
+      "notes": {
+        "82D090": "The following path uses 8-bit A and 8-bit indexes."
+      }
+    },
+    {
+      "at": "82D092",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Land, start the terminal effect countdown and signal the parent.",
+      "notes": {
+        "82D092": "Transfer to $D09E without another return address."
+      }
+    },
+    {
+      "at": "82D095",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Land, start the terminal effect countdown and signal the parent.",
+      "notes": {
+        "82D095": "The following path uses 16-bit A and 8-bit indexes."
+      }
+    },
+    {
+      "at": "82D097",
+      "count": 3,
+      "m": 16,
+      "x": 8,
+      "role": "Land, start the terminal effect countdown and signal the parent.",
+      "notes": {
+        "82D09C": "The following path uses 8-bit A and 8-bit indexes."
+      }
+    },
+    {
+      "at": "82D09E",
+      "count": 9,
+      "m": 8,
+      "x": 8,
+      "role": "Land, start the terminal effect countdown and signal the parent.",
+      "notes": {
+        "82D0A2": "Wait for floor bit two.",
+        "82D0A4": "Try the burst once.",
+        "82D0A9": "Mark the terminal phase.",
+        "82D0AD": "Seed 80."
+      }
+    },
+    {
+      "at": "82D0B1",
+      "count": 9,
+      "m": 16,
+      "x": 8,
+      "role": "Land, start the terminal effect countdown and signal the parent.",
+      "notes": {
+        "82D0C9": "The following path uses 8-bit A and 8-bit indexes."
+      }
+    },
+    {
+      "at": "82D0CB",
+      "count": 10,
+      "m": 8,
+      "x": 8,
+      "role": "Land, start the terminal effect countdown and signal the parent.",
+      "notes": {
+        "82D0CB": "Call the effect service with signed bounds -31 through 31.",
+        "82D0CF": "Count the landing visit immediately.",
+        "82D0D3": "Clear the two control flags.",
+        "82D0DF": "Clear $1F3F, allowing the waiting Sigma controller to advance.",
+        "82D0E2": "Release the enemy's direct-page record."
+      }
+    },
+    {
+      "at": "82D0E7",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "Prepare a fast crossing, reset a decision or draw an index.",
+      "notes": {
+        "82D0EB": "Facing selects sign of velocity magnitude $0610."
+      }
+    },
+    {
+      "at": "82D0EF",
+      "count": 5,
+      "m": 16,
+      "x": 8,
+      "role": "Prepare a fast crossing, reset a decision or draw an index.",
+      "notes": {
+        "82D0F8": "Transfer to $D106 without another return address."
+      }
+    },
+    {
+      "at": "82D0FB",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Prepare a fast crossing, reset a decision or draw an index.",
+      "notes": {
+        "82D0FB": "The following path uses 16-bit A and 8-bit indexes."
+      }
+    },
+    {
+      "at": "82D0FD",
+      "count": 6,
+      "m": 16,
+      "x": 8,
+      "role": "Prepare a fast crossing, reset a decision or draw an index.",
+      "notes": {
+        "82D106": "Clear vertical velocity."
+      }
+    },
+    {
+      "at": "82D10A",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Prepare a fast crossing, reset a decision or draw an index.",
+      "notes": {
+        "82D10A": "The following path uses 16-bit A and 8-bit indexes."
+      }
+    },
+    {
+      "at": "82D10C",
+      "count": 11,
+      "m": 16,
+      "x": 8,
+      "role": "Prepare a fast crossing, reset a decision or draw an index.",
+      "notes": {
+        "82D112": "Form absolute horizontal separation.",
+        "82D11B": "Choose acceleration $30 for short range."
+      }
+    },
+    {
+      "at": "82D124",
+      "count": 5,
+      "m": 16,
+      "x": 8,
+      "role": "Prepare a fast crossing, reset a decision or draw an index.",
+      "notes": {
+        "82D127": "Middle range selects $28. Long range selects $10."
+      }
+    },
+    {
+      "at": "82D130",
+      "count": 3,
+      "m": 16,
+      "x": 8,
+      "role": "Prepare a fast crossing, reset a decision or draw an index.",
+      "notes": {
+        "82D134": "The following path uses 8-bit A and 8-bit indexes."
+      }
+    },
+    {
+      "at": "82D136",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Prepare a fast crossing, reset a decision or draw an index.",
+      "notes": {
+        "82D136": "Return to the local caller."
+      }
+    },
+    {
+      "at": "82D137",
+      "count": 8,
+      "m": 8,
+      "x": 8,
+      "role": "Prepare a fast crossing, reset a decision or draw an index.",
+      "notes": {
+        "82D139": "Request decision action ten.",
+        "82D145": "Set eight delay visits."
+      }
+    },
+    {
+      "at": "82D148",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "Prepare a fast crossing, reset a decision or draw an index.",
+      "notes": {
+        "82D148": "Call the generator.",
+        "82D14C": "Retain a four-bit index."
+      }
+    },
+    {
+      "at": "82D151",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Allocate up to sixteen terminal effects.",
+      "notes": {
+        "82D151": "The following path uses 8-bit A and 16-bit indexes."
+      }
+    },
+    {
+      "at": "82D153",
+      "count": 7,
+      "m": 8,
+      "x": 16,
+      "role": "Allocate up to sixteen terminal effects.",
+      "notes": {
+        "82D153": "Start Y at sixteen.",
+        "82D156": "Try the small-record allocator with 16-bit Y.",
+        "82D15A": "Stop at the first allocation failure.",
+        "82D161": "Set pool-local ID $2B."
+      }
+    },
+    {
+      "at": "82D166",
+      "count": 6,
+      "m": 16,
+      "x": 16,
+      "role": "Allocate up to sixteen terminal effects.",
+      "notes": {
+        "82D16D": "Copy actor integer coordinates.",
+        "82D170": "Clear the child reservation word."
+      }
+    },
+    {
+      "at": "82D175",
+      "count": 8,
+      "m": 8,
+      "x": 16,
+      "role": "Allocate up to sixteen terminal effects.",
+      "notes": {
+        "82D175": "Read DB:$CD37 plus Y. Descending Y=16..1 consumes $CD47 through $CD38.",
+        "82D178": "Store that byte as the effect parameter.",
+        "82D17F": "Merge the saved flag mask.",
+        "82D183": "Stop before index zero."
+      }
+    },
+    {
+      "at": "82D187",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Allocate up to sixteen terminal effects.",
+      "notes": {
+        "82D187": "Return to the local caller."
+      }
+    },
+    {
+      "at": "82D188",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Launch away from the player for reaction or defeat.",
+      "notes": {
+        "82D188": "The following path uses 16-bit A and 8-bit indexes."
+      }
+    },
+    {
+      "at": "82D18A",
+      "count": 11,
+      "m": 16,
+      "x": 8,
+      "role": "Launch away from the player for reaction or defeat.",
+      "notes": {
+        "82D190": "No borrow places the player at or to the right and selects negative VX.",
+        "82D194": "The comparison reads the word spanning +$02 and +$03.",
+        "82D19E": "Store +640."
+      }
+    },
+    {
+      "at": "82D1A3",
+      "count": 4,
+      "m": 16,
+      "x": 8,
+      "role": "Launch away from the player for reaction or defeat.",
+      "notes": {
+        "82D1AA": "Transfer to $D1C5 without another return address."
+      }
+    },
+    {
+      "at": "82D1AD",
+      "count": 7,
+      "m": 16,
+      "x": 8,
+      "role": "Launch away from the player for reaction or defeat.",
+      "notes": {
+        "82D1B9": "Store -640."
+      }
+    },
+    {
+      "at": "82D1BE",
+      "count": 6,
+      "m": 16,
+      "x": 8,
+      "role": "Launch away from the player for reaction or defeat.",
+      "notes": {
+        "82D1C8": "The exact word $000C selects +640 vertical velocity."
+      }
+    },
+    {
+      "at": "82D1CD",
+      "count": 5,
+      "m": 16,
+      "x": 8,
+      "role": "Launch away from the player for reaction or defeat.",
+      "notes": {
+        "82D1D0": "Otherwise use +1152.",
+        "82D1D5": "Set descriptor $CD1B."
+      }
+    },
+    {
+      "at": "82D1D9",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Launch away from the player for reaction or defeat.",
+      "notes": {
+        "82D1DB": "Use acceleration 64."
+      }
+    },
+    {
+      "at": "828398",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Retire the direct page.",
+      "notes": {
+        "828398": "The following path uses 16-bit A and 8-bit indexes."
+      }
+    },
+    {
+      "at": "82839A",
+      "count": 4,
+      "m": 16,
+      "x": 8,
+      "role": "Retire the direct page.",
+      "notes": {
+        "82839A": "Clear words at offsets zero, two and fourteen.",
+        "8283A0": "Restore byte A."
+      }
+    },
+    {
+      "at": "8283A2",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Retire the direct page.",
+      "notes": {
+        "8283A2": "Return to the long-call site."
+      }
+    },
+    {
+      "at": "8282D3",
+      "count": 1,
+      "m": 8,
+      "x": 16,
+      "role": "Small record allocator.",
+      "notes": {
+        "8282D3": "The following path uses 16-bit A and 16-bit indexes."
+      }
+    },
+    {
+      "at": "8282D5",
+      "count": 10,
+      "m": 16,
+      "x": 16,
+      "role": "Small record allocator.",
+      "notes": {
+        "8282D5": "Start at $1928.",
+        "8282DB": "Branch to common zero exit on success.",
+        "8282DF": "Stride 32 over 31 entries.",
+        "8282E6": "Stop before $1D08."
+      }
+    },
+    {
+      "at": "8282EA",
+      "count": 2,
+      "m": 8,
+      "x": 16,
+      "role": "Small record allocator.",
+      "notes": {
+        "8282EC": "Return to the long-call site."
+      }
+    },
+    {
+      "at": "828358",
+      "count": 1,
+      "m": 8,
+      "x": 16,
+      "role": "Projectile allocator.",
+      "notes": {
+        "828358": "The following path uses 16-bit A and 16-bit indexes."
+      }
+    },
+    {
+      "at": "82835A",
+      "count": 10,
+      "m": 16,
+      "x": 16,
+      "role": "Projectile allocator.",
+      "notes": {
+        "82835A": "Start at $1428.",
+        "828360": "Free word returns Z set.",
+        "828364": "Stride 64 over eight entries.",
+        "82836B": "Stop before $1628."
+      }
+    },
+    {
+      "at": "82836F",
+      "count": 2,
+      "m": 8,
+      "x": 16,
+      "role": "Projectile allocator.",
+      "notes": {
+        "828371": "Return to the long-call site."
+      }
+    }
+  ],
+  "fields": [
+    {
+      "base": "Enemy $26 in D, $0E68 + $40 * i, i=0..14",
+      "offset": "+$01",
+      "size": 1,
+      "meaning": "Even byte offset for main dispatch.",
+      "refs": [
+        "82C833",
+        "82C8F2",
+        "82C938"
+      ]
+    },
+    {
+      "base": "Enemy $26 in D, $0E68 + $40 * i, i=0..14",
+      "offset": "+$02",
+      "size": 1,
+      "meaning": "Intro step, battle action or defeat step. Reused as a latch in phase zero.",
+      "refs": [
+        "82C840",
+        "82C88B",
+        "82C90C",
+        "82D036"
+      ]
+    },
+    {
+      "base": "Enemy $26 in D, $0E68 + $40 * i, i=0..14",
+      "offset": "+$03",
+      "size": 1,
+      "meaning": "Action-specific even step. The reaction launch tests the two bytes together.",
+      "refs": [
+        "82C9B4",
+        "82CB90",
+        "82CC71",
+        "82D192"
+      ]
+    },
+    {
+      "base": "Enemy $26 in D, $0E68 + $40 * i, i=0..14",
+      "offset": "+$05",
+      "size": 2,
+      "meaning": "Integer X. The parent sets 192.",
+      "refs": [
+        "88C4AB",
+        "82C9E5"
+      ]
+    },
+    {
+      "base": "Enemy $26 in D, $0E68 + $40 * i, i=0..14",
+      "offset": "+$08",
+      "size": 2,
+      "meaning": "Integer Y. During staging follows parent Y plus 17.",
+      "refs": [
+        "88C4B1",
+        "88C4F4",
+        "88C532"
+      ]
+    },
+    {
+      "base": "Enemy $26 in D, $0E68 + $40 * i, i=0..14",
+      "offset": "+$1A",
+      "size": 4,
+      "meaning": "Signed VX then upward VY words in 1/256 pixel units.",
+      "refs": [
+        "82CA32",
+        "82CA41",
+        "82D1D0"
+      ]
+    },
+    {
+      "base": "Enemy $26 in D, $0E68 + $40 * i, i=0..14",
+      "offset": "+$20",
+      "size": 2,
+      "meaning": "DB-relative descriptor. The three ten-byte records start at $86:CD11, $CD1B and $CD25.",
+      "refs": [
+        "82C874",
+        "82CA46",
+        "82CBAF"
+      ]
+    },
+    {
+      "base": "Enemy $26 in D, $0E68 + $40 * i, i=0..14",
+      "offset": "+$27",
+      "size": 1,
+      "meaning": "Health with low seven-bit value and high flag. Filling sets bit seven.",
+      "refs": [
+        "82C863",
+        "82C8C7",
+        "82C8E5",
+        "82C929"
+      ]
+    },
+    {
+      "base": "Enemy $26 in D, $0E68 + $40 * i, i=0..14",
+      "offset": "+$28",
+      "size": 1,
+      "meaning": "Combat response byte.",
+      "refs": [
+        "82C921",
+        "82C964"
+      ]
+    },
+    {
+      "base": "Enemy $26 in D, $0E68 + $40 * i, i=0..14",
+      "offset": "+$34",
+      "size": 1,
+      "meaning": "Saved mask of +$11 bits one through three.",
+      "refs": [
+        "82C857",
+        "82C995"
+      ]
+    },
+    {
+      "base": "Enemy $26 in D, $0E68 + $40 * i, i=0..14",
+      "offset": "+$35",
+      "size": 1,
+      "meaning": "Reused counter for initialization, attacks, delays and the 80-visit end.",
+      "refs": [
+        "82C848",
+        "82CBCB",
+        "82D04F",
+        "82D0AD"
+      ]
+    },
+    {
+      "base": "Enemy $26 in D, $0E68 + $40 * i, i=0..14",
+      "offset": "+$36",
+      "size": 2,
+      "meaning": "Action scratch. Byte holds random nibble or repeat flag. The running path uses a signed word.",
+      "refs": [
+        "82D14E",
+        "82CCE1",
+        "82CE57"
+      ]
+    },
+    {
+      "base": "Enemy $26 in D, $0E68 + $40 * i, i=0..14",
+      "offset": "+$38",
+      "size": 1,
+      "meaning": "Response countdown with modulo-256 decrement.",
+      "refs": [
+        "82C918",
+        "82C960",
+        "82C99B"
+      ]
+    },
+    {
+      "base": "Enemy $26 in D, $0E68 + $40 * i, i=0..14",
+      "offset": "+$39",
+      "size": 2,
+      "meaning": "Two bytes. Launch count and variant, projectile latches or horizontal and vertical distance classes.",
+      "refs": [
+        "82CA25",
+        "82CD25",
+        "82CEE9",
+        "82CF09"
+      ]
+    },
+    {
+      "base": "Enemy $26 in D, $0E68 + $40 * i, i=0..14",
+      "offset": "+$3B",
+      "size": 1,
+      "meaning": "Suppress visibility during terminal effects.",
+      "refs": [
+        "82D03B",
+        "82D0A9"
+      ]
+    },
+    {
+      "base": "Enemy $26 in D, $0E68 + $40 * i, i=0..14",
+      "offset": "+$3C",
+      "size": 1,
+      "meaning": "Reaction latch reset in decision cleanup.",
+      "refs": [
+        "82C979",
+        "82C98B",
+        "82CFB8"
+      ]
+    },
+    {
+      "base": "Sigma enemy $65, separate record in the same bank",
+      "offset": "+$20",
+      "size": 2,
+      "meaning": "Child slot address during introduction, distinct from the child descriptor.",
+      "refs": [
+        "88C4B4",
+        "88C4EE",
+        "88C52A"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$1F3F",
+      "size": 1,
+      "meaning": "Parent writes one and waits. Child consumes it and later writes zero.",
+      "refs": [
+        "88C565",
+        "88C570",
+        "82C89A",
+        "82D0DF"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$1F0E",
+      "size": 2,
+      "meaning": "Published current child address.",
+      "refs": [
+        "82C8C2"
+      ]
+    },
+    {
+      "base": "Projectile record in X",
+      "offset": "+$0A",
+      "size": 2,
+      "meaning": "ID $29 and parameter $13 or $08.",
+      "refs": [
+        "82CBEC",
+        "82CBF1",
+        "82CD2C",
+        "82CD31"
+      ]
+    }
+  ],
+  "pointers": [
+    {
+      "at": "80F93F",
+      "width": 2,
+      "bank": "80",
+      "target": "80FA85",
+      "use": "80D55A",
+      "meaning": "Word at byte offset $4C. Child enemy $26."
+    },
+    {
+      "at": "80F9BD",
+      "width": 2,
+      "bank": "80",
+      "target": "80FBC0",
+      "use": "80D55A",
+      "meaning": "Word at byte offset $CA. Stage 12 parent $65."
+    },
+    {
+      "at": "80FA86",
+      "width": 3,
+      "bank": "82",
+      "target": "82C833",
+      "use": "80FA85",
+      "meaning": "Enemy $26 long-call bridge."
+    },
+    {
+      "at": "80FBC1",
+      "width": 3,
+      "bank": "88",
+      "target": "88C3B2",
+      "use": "80FBC0",
+      "meaning": "Sigma long-call bridge."
+    },
+    {
+      "at": "88C3B7",
+      "width": 2,
+      "bank": "88",
+      "target": "88C3CB",
+      "use": "88C3B4",
+      "meaning": "Word at byte offset $00. Parent setup."
+    },
+    {
+      "at": "88C3B9",
+      "width": 2,
+      "bank": "88",
+      "target": "88C3F7",
+      "use": "88C3B4",
+      "meaning": "Word at byte offset $02. Preliminary sequence."
+    },
+    {
+      "at": "88C3BB",
+      "width": 2,
+      "bank": "88",
+      "target": "88C48B",
+      "use": "88C3B4",
+      "meaning": "Word at byte offset $04. Stage the child."
+    },
+    {
+      "at": "88C3BD",
+      "width": 2,
+      "bank": "88",
+      "target": "88C570",
+      "use": "88C3B4",
+      "meaning": "Word at byte offset $06. Wait for release."
+    },
+    {
+      "at": "88C3FC",
+      "width": 2,
+      "bank": "88",
+      "target": "88C404",
+      "use": "88C3F9",
+      "meaning": "Word at byte offset $00. Camera gate."
+    },
+    {
+      "at": "88C3FE",
+      "width": 2,
+      "bank": "88",
+      "target": "88C419",
+      "use": "88C3F9",
+      "meaning": "Word at byte offset $02. First timer."
+    },
+    {
+      "at": "88C400",
+      "width": 2,
+      "bank": "88",
+      "target": "88C42C",
+      "use": "88C3F9",
+      "meaning": "Word at byte offset $04. Second timer."
+    },
+    {
+      "at": "88C402",
+      "width": 2,
+      "bank": "88",
+      "target": "88C447",
+      "use": "88C3F9",
+      "meaning": "Word at byte offset $06. Small record."
+    },
+    {
+      "at": "88C490",
+      "width": 2,
+      "bank": "88",
+      "target": "88C498",
+      "use": "88C48D",
+      "meaning": "Word at byte offset $00. Allocate enemy."
+    },
+    {
+      "at": "88C492",
+      "width": 2,
+      "bank": "88",
+      "target": "88C4CF",
+      "use": "88C48D",
+      "meaning": "Word at byte offset $02. Follow vertical movement."
+    },
+    {
+      "at": "88C494",
+      "width": 2,
+      "bank": "88",
+      "target": "88C53B",
+      "use": "88C48D",
+      "meaning": "Word at byte offset $04. Wait."
+    },
+    {
+      "at": "88C496",
+      "width": 2,
+      "bank": "88",
+      "target": "88C555",
+      "use": "88C48D",
+      "meaning": "Word at byte offset $06. Signal."
+    },
+    {
+      "at": "82C838",
+      "width": 2,
+      "bank": "82",
+      "target": "82C840",
+      "use": "82C835",
+      "meaning": "Word at byte offset $00. Delay."
+    },
+    {
+      "at": "82C83A",
+      "width": 2,
+      "bank": "82",
+      "target": "82C88B",
+      "use": "82C835",
+      "meaning": "Word at byte offset $02. Introduction."
+    },
+    {
+      "at": "82C83C",
+      "width": 2,
+      "bank": "82",
+      "target": "82C90C",
+      "use": "82C835",
+      "meaning": "Word at byte offset $04. Battle."
+    },
+    {
+      "at": "82C83E",
+      "width": 2,
+      "bank": "82",
+      "target": "82D036",
+      "use": "82C835",
+      "meaning": "Word at byte offset $06. Defeat."
+    },
+    {
+      "at": "82C894",
+      "width": 2,
+      "bank": "82",
+      "target": "82C89A",
+      "use": "82C88D",
+      "meaning": "Word at byte offset $00. Wait."
+    },
+    {
+      "at": "82C896",
+      "width": 2,
+      "bank": "82",
+      "target": "82C8B4",
+      "use": "82C88D",
+      "meaning": "Word at byte offset $02. Publish slot."
+    },
+    {
+      "at": "82C898",
+      "width": 2,
+      "bank": "82",
+      "target": "82C8D4",
+      "use": "82C88D",
+      "meaning": "Word at byte offset $04. Fill."
+    },
+    {
+      "at": "82C9A6",
+      "width": 2,
+      "bank": "82",
+      "target": "82C9B4",
+      "use": "82C90E",
+      "meaning": "Word at byte offset $00. Leap."
+    },
+    {
+      "at": "82C9A8",
+      "width": 2,
+      "bank": "82",
+      "target": "82CB90",
+      "use": "82C90E",
+      "meaning": "Word at byte offset $02. First volley."
+    },
+    {
+      "at": "82C9AA",
+      "width": 2,
+      "bank": "82",
+      "target": "82CC71",
+      "use": "82C90E",
+      "meaning": "Word at byte offset $04. Second volley."
+    },
+    {
+      "at": "82C9AC",
+      "width": 2,
+      "bank": "82",
+      "target": "82CDD5",
+      "use": "82C90E",
+      "meaning": "Word at byte offset $06. Run."
+    },
+    {
+      "at": "82C9AE",
+      "width": 2,
+      "bank": "82",
+      "target": "82CE84",
+      "use": "82C90E",
+      "meaning": "Word at byte offset $08. Alternate leap."
+    },
+    {
+      "at": "82C9B0",
+      "width": 2,
+      "bank": "82",
+      "target": "82CEC1",
+      "use": "82C90E",
+      "meaning": "Word at byte offset $0A. Decision."
+    },
+    {
+      "at": "82C9B2",
+      "width": 2,
+      "bank": "82",
+      "target": "82CFCB",
+      "use": "82C90E",
+      "meaning": "Word at byte offset $0C. Reaction."
+    },
+    {
+      "at": "82C9BA",
+      "width": 2,
+      "bank": "82",
+      "target": "82C9CA",
+      "use": "82C9B6",
+      "meaning": "Word at byte offset $00. Launch."
+    },
+    {
+      "at": "82C9BC",
+      "width": 2,
+      "bank": "82",
+      "target": "82CA4F",
+      "use": "82C9B6",
+      "meaning": "Word at byte offset $02. Movement."
+    },
+    {
+      "at": "82C9BE",
+      "width": 2,
+      "bank": "82",
+      "target": "82CAAE",
+      "use": "82C9B6",
+      "meaning": "Word at byte offset $04. Turn."
+    },
+    {
+      "at": "82C9C0",
+      "width": 2,
+      "bank": "82",
+      "target": "82CAD4",
+      "use": "82C9B6",
+      "meaning": "Word at byte offset $06. Crossing."
+    },
+    {
+      "at": "82C9C2",
+      "width": 2,
+      "bank": "82",
+      "target": "82CB29",
+      "use": "82C9B6",
+      "meaning": "Word at byte offset $08. Land."
+    },
+    {
+      "at": "82C9C4",
+      "width": 2,
+      "bank": "82",
+      "target": "82CB38",
+      "use": "82C9B6",
+      "meaning": "Word at byte offset $0A. Rebound."
+    },
+    {
+      "at": "82C9C6",
+      "width": 2,
+      "bank": "82",
+      "target": "82CB65",
+      "use": "82C9B6",
+      "meaning": "Word at byte offset $0C. Recover."
+    },
+    {
+      "at": "82C9C8",
+      "width": 2,
+      "bank": "82",
+      "target": "82CB74",
+      "use": "82C9B6",
+      "meaning": "Word at byte offset $0E. Exit."
+    },
+    {
+      "at": "82CB96",
+      "width": 2,
+      "bank": "82",
+      "target": "82CB9A",
+      "use": "82CB92",
+      "meaning": "Word at byte offset $00. Prepare."
+    },
+    {
+      "at": "82CB98",
+      "width": 2,
+      "bank": "82",
+      "target": "82CBB4",
+      "use": "82CB92",
+      "meaning": "Word at byte offset $02. Emit."
+    },
+    {
+      "at": "82CC77",
+      "width": 2,
+      "bank": "82",
+      "target": "82CC7D",
+      "use": "82CC73",
+      "meaning": "Word at byte offset $00. Aim."
+    },
+    {
+      "at": "82CC79",
+      "width": 2,
+      "bank": "82",
+      "target": "82CCE4",
+      "use": "82CC73",
+      "meaning": "Word at byte offset $02. Emit."
+    },
+    {
+      "at": "82CC7B",
+      "width": 2,
+      "bank": "82",
+      "target": "82CDB5",
+      "use": "82CC73",
+      "meaning": "Word at byte offset $04. Repeat delay."
+    },
+    {
+      "at": "82CDDB",
+      "width": 2,
+      "bank": "82",
+      "target": "82CDE1",
+      "use": "82CDD7",
+      "meaning": "Word at byte offset $00. Initialize."
+    },
+    {
+      "at": "82CDDD",
+      "width": 2,
+      "bank": "82",
+      "target": "82CE0B",
+      "use": "82CDD7",
+      "meaning": "Word at byte offset $02. Wait."
+    },
+    {
+      "at": "82CDDF",
+      "width": 2,
+      "bank": "82",
+      "target": "82CE1B",
+      "use": "82CDD7",
+      "meaning": "Word at byte offset $04. Travel."
+    },
+    {
+      "at": "82CFD1",
+      "width": 2,
+      "bank": "82",
+      "target": "82CFD7",
+      "use": "82CFCD",
+      "meaning": "Word at byte offset $00. Launch."
+    },
+    {
+      "at": "82CFD3",
+      "width": 2,
+      "bank": "82",
+      "target": "82CFDF",
+      "use": "82CFCD",
+      "meaning": "Word at byte offset $02. Move."
+    },
+    {
+      "at": "82CFD5",
+      "width": 2,
+      "bank": "82",
+      "target": "82D01D",
+      "use": "82CFCD",
+      "meaning": "Word at byte offset $04. Finish."
+    },
+    {
+      "at": "82D043",
+      "width": 2,
+      "bank": "82",
+      "target": "82D047",
+      "use": "82D038",
+      "meaning": "Word at byte offset $00. Delay."
+    },
+    {
+      "at": "82D045",
+      "width": 2,
+      "bank": "82",
+      "target": "82D06D",
+      "use": "82D038",
+      "meaning": "Word at byte offset $02. Launch and finish."
+    },
+    {
+      "at": "88C499",
+      "width": 3,
+      "bank": "82",
+      "target": "828321",
+      "use": "88C498",
+      "meaning": "Allocate the child in the enemy bank."
+    },
+    {
+      "at": "88C44C",
+      "width": 3,
+      "bank": "82",
+      "target": "8282D3",
+      "use": "88C44B",
+      "meaning": "Separate small allocation."
+    },
+    {
+      "at": "82C850",
+      "width": 3,
+      "bank": "82",
+      "target": "82827D",
+      "use": "82C84F",
+      "meaning": "Initialize the enemy."
+    },
+    {
+      "at": "82CBDB",
+      "width": 3,
+      "bank": "82",
+      "target": "828358",
+      "use": "82CBDA",
+      "meaning": "First projectile allocation."
+    },
+    {
+      "at": "82CD20",
+      "width": 3,
+      "bank": "82",
+      "target": "828358",
+      "use": "82CD1F",
+      "meaning": "Second projectile allocation."
+    },
+    {
+      "at": "82D157",
+      "width": 3,
+      "bank": "82",
+      "target": "8282D3",
+      "use": "82D156",
+      "meaning": "Terminal burst allocation."
+    },
+    {
+      "at": "82D0E3",
+      "width": 3,
+      "bank": "82",
+      "target": "828398",
+      "use": "82D0E2",
+      "meaning": "Release after signal."
+    },
+    {
+      "at": "82CF13",
+      "width": 2,
+      "bank": "82",
+      "target": "82D148",
+      "use": "82CF12",
+      "meaning": "Random action selection."
+    },
+    {
+      "at": "82CFD8",
+      "width": 2,
+      "bank": "82",
+      "target": "82D188",
+      "use": "82CFD7",
+      "meaning": "Reaction launch."
+    },
+    {
+      "at": "82D064",
+      "width": 2,
+      "bank": "82",
+      "target": "82D188",
+      "use": "82D063",
+      "meaning": "Defeat launch."
+    },
+    {
+      "at": "82D0A5",
+      "width": 2,
+      "bank": "82",
+      "target": "82D151",
+      "use": "82D0A4",
+      "meaning": "Terminal burst."
+    },
+    {
+      "at": "82C872",
+      "width": 2,
+      "bank": "86",
+      "target": "86CD11",
+      "use": "82C871",
+      "meaning": "DB-relative base under the $86 data bank convention."
+    },
+    {
+      "at": "82CA44",
+      "width": 2,
+      "bank": "86",
+      "target": "86CD1B",
+      "use": "82CA43",
+      "meaning": "DB-relative base under the $86 data bank convention."
+    },
+    {
+      "at": "82CBAD",
+      "width": 2,
+      "bank": "86",
+      "target": "86CD25",
+      "use": "82CBAC",
+      "meaning": "DB-relative base under the $86 data bank convention."
+    },
+    {
+      "at": "82CC0E",
+      "width": 2,
+      "bank": "86",
+      "target": "86CD2F",
+      "use": "82CC0D",
+      "meaning": "DB-relative base under the $86 data bank convention."
+    },
+    {
+      "at": "82D176",
+      "width": 2,
+      "bank": "86",
+      "target": "86CD37",
+      "use": "82D175",
+      "meaning": "DB-relative base under the $86 data bank convention."
+    }
+  ],
+  "gaps": [
+    "Static analysis only. The stage tuple, two dispatch levels and flag handshake establish a route, not a played encounter or a visual identification. The checked Velguarder class is empty and BaseEngine routes $65 to JediSigma. The project boss review leaves the child factory open. No live boss or campaign parity claim.",
+    "The search for direct writes of ID $26 found other banks at $82:D8F0 and $88:B18A. They follow $82:82D3 and $82:8358, so neither creates this enemy. The scan cannot rule out computed IDs or additional parent paths.",
+    "The replay consequences of slot ordering, simultaneous player defeat, animation flags, exceptional damage responses and stage resets remain open. Contact and terrain calls are interpreted at their interfaces. No animation or sound assets were examined.",
+    "Direction and distance decisions use the exact flag tests shown. The near/far descriptions assume ordinary stage coordinates where the 16-bit magnitude minus threshold does not wrap into a misleading sign. Timing counts are visits, not video frames.",
+    "The first projectile sequence starts with an even index and subtracts two. Its comparison to $FF cannot by itself bound that even progression. Animation events can end the sequence. The four verified speed words do not establish a safe bound on every possible dynamic index."
+  ]
+}

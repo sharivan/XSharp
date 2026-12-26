@@ -1,0 +1,893 @@
+{
+  "id": "x3-actor-4e",
+  "game": "X3",
+  "title": "Capsule reward overlay and four-part Hyper Chip sequence",
+  "summary": "X3 USA type three has no static $4E event among the 1,637 placement tuples. The nine $4D capsule body placements in stages one through eight and ten can lead to a dynamic $4E allocation. Incoming calls one through five request and wait, six samples player X and Y minus 64, and seven starts the animation. Outgoing starts on call two. Hyper Chip advances through four parts using selector two after the first and never requests the outgoing child here. Ownership is merged at every eligible bit-six marker. The three fixed base-part records also receive repeated status increments. Program bank $80 mirrors $00, while ordinary table loads use data bank $06.",
+  "sources": [
+    "docs/parity/native-code/x3/x3-capsule.md",
+    "docs/parity/armor-capsules.md",
+    "tools/parity/extract_x3_capsule_overlay.py",
+    "XSharp/Engine/Players/X3ArmorCapsuleOverlayControl.cs",
+    "XSharp/Engine/Players/X3ArmorCapsuleAcquisitionControl.cs",
+    "XSharp.Tests/X3ArmorCapsuleOverlayTests.cs"
+  ],
+  "blocks": [
+    {
+      "at": "80DD20",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "Dispatch an active type-three slot.",
+      "notes": {
+        "80DD20": "The loop supplies byte indexes. SEP #$20 at $80:DD1A restores byte A before reading the type.",
+        "80DD22": "Double $4E to $9C.",
+        "80DD24": "Select the little-endian word at $FA2F + $9C in bank $80."
+      }
+    },
+    {
+      "at": "80FC8D",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Run the overlay controller and return to the type-three loop.",
+      "notes": {
+        "80FC8D": "Call bank $05 with the overlay slot as direct page.",
+        "80FC91": "The word-sized return address belongs to the outer dispatch."
+      }
+    },
+    {
+      "at": "05C6C7",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Dispatch the three main modes.",
+      "notes": {
+        "05C6C9": "The byte at +$01 is an even offset into three program-bank words."
+      }
+    },
+    {
+      "at": "05C6D2",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Select a loading step.",
+      "notes": {
+        "05C6D4": "The even offsets zero, two and four are byte distances into the table."
+      }
+    },
+    {
+      "at": "05C6DD",
+      "count": 9,
+      "m": 8,
+      "x": 8,
+      "role": "Choose the initial request from the direction byte.",
+      "notes": {
+        "05C6DF": "Any nonzero direction bypasses the initial request and wait. The parent writes one for outgoing.",
+        "05C6E3": "Load four for incoming.",
+        "05C6E7": "Advance the loading offset to two.",
+        "05C6EB": "Pass the reward ID to the request builder."
+      }
+    },
+    {
+      "at": "05C6EF",
+      "count": 5,
+      "m": 8,
+      "x": 8,
+      "role": "Count four accepted loading updates.",
+      "notes": {
+        "05C6F1": "A nonzero result ends this update.",
+        "05C6F5": "Zero selects offset four. Initialization still waits for another call."
+      }
+    },
+    {
+      "at": "05C6F8",
+      "count": 35,
+      "m": 8,
+      "x": 8,
+      "role": "Initialize the presentation from the low two reward bits and sample the player once.",
+      "notes": {
+        "05C6FA": "Enter active mode two before returning.",
+        "05C6FC": "Reuse the loading offset as a zero startup latch.",
+        "05C706": "Clear contact damage.",
+        "05C70A": "Normal and enhanced IDs select the same four pairs in data bank $06. ID eight starts at pair zero.",
+        "05C70E": "The first byte of each pair selects the part directory for +$16.",
+        "05C715": "Store a separate constant in +$10.",
+        "05C717": "The second byte indexes $7F8300.",
+        "05C728": "Combine player bits $70, the lookup byte and $30, then clear bits one through three.",
+        "05C72A": "Save a copy for active calls.",
+        "05C72E": "Request resource $E4.",
+        "05C732": "Start the Hyper Chip cycle at zero.",
+        "05C734": "REP #$21 sets 16-bit A and clears carry.",
+        "05C73C": "Write integer Y as player Y minus 64.",
+        "05C741": "Copy integer X with no offset.",
+        "05C743": "This path returns with 16-bit A. It performs no animation advance."
+      }
+    },
+    {
+      "at": "05C744",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "Restore the baseline flags on each active call.",
+      "notes": {
+        "05C746": "Restore the value computed once at initialization.",
+        "05C748": "Run the startup or advance step.",
+        "05C74B": "Submit even after the local handler has just selected removal mode."
+      }
+    },
+    {
+      "at": "05C74F",
+      "count": 10,
+      "m": 8,
+      "x": 8,
+      "role": "Start the selected script once.",
+      "notes": {
+        "05C751": "A nonzero latch takes the advance path.",
+        "05C753": "Increment once, giving one rather than the loading offset two.",
+        "05C757": "Outgoing skips the command.",
+        "05C75B": "Queue command $2B on incoming startup.",
+        "05C75F": "Use direction zero or one as the initial selector.",
+        "05C761": "Set the script without testing its markers on the same call."
+      }
+    },
+    {
+      "at": "05C766",
+      "count": 20,
+      "m": 8,
+      "x": 8,
+      "role": "Advance, then check for an intermediate Hyper Chip transition.",
+      "notes": {
+        "05C766": "Advance before reading the current flags.",
+        "05C76C": "A nonterminal entry jumps directly to the bit-six check.",
+        "05C772": "All rewards except eight end on their first terminal marker.",
+        "05C774": "Count completed parts on the Hyper Chip route.",
+        "05C77A": "Valid counts one to three select another part. Four selects removal.",
+        "05C77F": "Update the directory from the next pair, leaving the original attributes and coordinates alone.",
+        "05C785": "Request the new part without a second four-call wait.",
+        "05C78A": "Select script two immediately. The direction field and full reward ID are unchanged.",
+        "05C78E": "Skip the marker test on this call."
+      }
+    },
+    {
+      "at": "05C790",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Schedule removal.",
+      "notes": {
+        "05C792": "Store main mode four. Fall through to the bit-six test even on this terminal update."
+      }
+    },
+    {
+      "at": "05C794",
+      "count": 5,
+      "m": 8,
+      "x": 8,
+      "role": "Check bit six after ordinary advancement or the final terminal marker.",
+      "notes": {
+        "05C794": "BIT reads bits seven and six into N and V. No per-marker latch is checked.",
+        "05C796": "With V clear, skip the reward.",
+        "05C79A": "Request resource $A0 before changing ownership.",
+        "05C79E": "Tail-jump into the reward handler. Its RTS returns to $05:C74B."
+      }
+    },
+    {
+      "at": "05C7A1",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Return from the active step.",
+      "notes": {
+        "05C7A1": "The common submit path still runs."
+      }
+    },
+    {
+      "at": "05C7A2",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Release the overlay on the next main-mode call.",
+      "notes": {
+        "05C7A4": "Request resource $A0 again.",
+        "05C7A8": "The common slot-clear service clears the header and adjacent control bytes."
+      }
+    },
+    {
+      "at": "05C7AC",
+      "count": 11,
+      "m": 8,
+      "x": 8,
+      "role": "Build a request byte and call the service with direct page zero.",
+      "notes": {
+        "05C7AC": "Only the low two bits select a part.",
+        "05C7B2": "Write twice the sum of $60 and the part index, producing $C0, $C2, $C4 or $C6.",
+        "05C7B5": "Preserve the current overlay direct page.",
+        "05C7B9": "Use the pushed zero as direct page for the service.",
+        "05C7BE": "Restore the overlay direct page."
+      }
+    },
+    {
+      "at": "05C7C0",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "Dispatch the full reward ID.",
+      "notes": {
+        "05C7C2": "Double the complete ID with no mask or local bounds check.",
+        "05C7C4": "Nine program-bank words have six distinct targets."
+      }
+    },
+    {
+      "at": "05C7D9",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Apply the helmet-specific write.",
+      "notes": {
+        "05C7DB": "Set $09EE to $18.",
+        "05C7DE": "Continue to the common base-part mask."
+      }
+    },
+    {
+      "at": "05C7E0",
+      "count": 7,
+      "m": 8,
+      "x": 8,
+      "role": "Initialize the arms record at $0AE8.",
+      "notes": {
+        "05C7E0": "Increment the status byte on every marked update.",
+        "05C7E6": "Parameter zero identifies arms.",
+        "05C7EE": "Store $5D at offset $10 of this fixed record.",
+        "05C7F1": "Join the base-part mask path."
+      }
+    },
+    {
+      "at": "05C7F3",
+      "count": 8,
+      "m": 8,
+      "x": 8,
+      "role": "Initialize the body record at $0B08.",
+      "notes": {
+        "05C7F3": "Increment status again if bit six is held.",
+        "05C7FB": "Parameter one identifies the body.",
+        "05C803": "Store $5D at offset $10.",
+        "05C806": "Join the base-part mask path."
+      }
+    },
+    {
+      "at": "05C808",
+      "count": 7,
+      "m": 8,
+      "x": 8,
+      "role": "Initialize the legs record at $0B28.",
+      "notes": {
+        "05C808": "This is the third fixed record in a stride-$20 sequence.",
+        "05C810": "Parameter two identifies legs.",
+        "05C818": "Store $5D at offset $10, then fall through to the base ownership mask."
+      }
+    },
+    {
+      "at": "05C81B",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "Merge the base-part mask.",
+      "notes": {
+        "05C81D": "Read the byte mask from data bank $06 by full reward ID.",
+        "05C820": "OR into the base ownership byte and preserve the remaining bits."
+      }
+    },
+    {
+      "at": "05C824",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "Apply the shared arm-chip and Hyper Chip side effects.",
+      "notes": {
+        "05C826": "Set all bits of the high resource byte without changing the low byte.",
+        "05C82B": "Set player bit one and fall through to the chip ownership mask."
+      }
+    },
+    {
+      "at": "05C82E",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "Merge the enhancement mask.",
+      "notes": {
+        "05C830": "Use the same table with full ID four through eight.",
+        "05C833": "Set one upper bit for ordinary chips, or all four for Hyper Chip. Preserve the ride bits."
+      }
+    },
+    {
+      "at": "13C261",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Select a capsule acquisition subphase in the parent.",
+      "notes": {
+        "13C263": "The three relevant even offsets are four, six and eight in the parent table."
+      }
+    },
+    {
+      "at": "13C330",
+      "count": 9,
+      "m": 8,
+      "x": 8,
+      "role": "Advance the parent emitter before decrementing the charge.",
+      "notes": {
+        "13C337": "A still-running charge tests for the one incoming boundary.",
+        "13C33B": "At zero enter recession.",
+        "13C33F": "Store $80. The slot polling code does not decrement this value."
+      }
+    },
+    {
+      "at": "13C342",
+      "count": 7,
+      "m": 8,
+      "x": 8,
+      "role": "Attempt incoming allocation on the update that reaches 20.",
+      "notes": {
+        "13C344": "Compare the post-decrement value.",
+        "13C346": "Both larger and smaller counts skip allocation.",
+        "13C34A": "Request direction zero. A failed attempt has no retry.",
+        "13C34F": "Continue the parent service independent of success."
+      }
+    },
+    {
+      "at": "13C352",
+      "count": 11,
+      "m": 8,
+      "x": 8,
+      "role": "Poll a low-RAM slot address after updating recession.",
+      "notes": {
+        "13C359": "Read the saved 16-bit address from bank $7F.",
+        "13C35E": "Use byte reads with 16-bit X.",
+        "13C363": "An empty status ends the wait.",
+        "13C36A": "Only nonzero status and primary mode two continue the wait. Neither type nor a generation counter is tested."
+      }
+    },
+    {
+      "at": "13C36C",
+      "count": 4,
+      "m": 8,
+      "x": 16,
+      "role": "Stop waiting and start the outgoing delay.",
+      "notes": {
+        "13C36E": "Select phase eight.",
+        "13C372": "Wait 30 parent calls before the outbound decision. The following code handles a separate resource request."
+      }
+    },
+    {
+      "at": "13C39B",
+      "count": 3,
+      "m": 8,
+      "x": 16,
+      "role": "Continue waiting for mode two to finish.",
+      "notes": {
+        "13C39B": "Restore byte widths before resuming the parent service."
+      }
+    },
+    {
+      "at": "13C3A2",
+      "count": 13,
+      "m": 8,
+      "x": 8,
+      "role": "Advance the parent independently of outgoing allocation.",
+      "notes": {
+        "13C3A4": "Decrement to zero before proceeding.",
+        "13C3A8": "Set phase ten before checking the reward ID.",
+        "13C3AC": "Start a second 30-update interval.",
+        "13C3B6": "Hyper Chip ID eight skips the outgoing overlay entirely.",
+        "13C3BA": "Request direction one for all other rewards."
+      }
+    },
+    {
+      "at": "13C4F3",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Preserve direction and request a free type-three slot.",
+      "notes": {
+        "13C4F3": "Store zero or one in scratch.",
+        "13C4F6": "The allocator scans 15 header words from $0D18 in $40-byte steps. It returns byte A and 16-bit indexes."
+      }
+    },
+    {
+      "at": "13C4FA",
+      "count": 14,
+      "m": 8,
+      "x": 16,
+      "role": "Construct the overlay only on a successful allocation.",
+      "notes": {
+        "13C4FA": "Z clear skips activation and the saved pointer write. Any previous pointer remains unchanged here.",
+        "13C4FC": "Increment the free status byte.",
+        "13C501": "Install type $4E.",
+        "13C507": "Copy direction into +$03.",
+        "13C510": "Read the stage reward from data bank $06. The stage is a byte.",
+        "13C513": "Copy the full reward index to the child.",
+        "13C519": "Record the child slot address as a little-endian word."
+      }
+    },
+    {
+      "at": "13C51D",
+      "count": 2,
+      "m": 16,
+      "x": 16,
+      "role": "Restore byte widths and return to the parent.",
+      "notes": {
+        "13C51D": "Success arrives with 16-bit A and failure with 8-bit A. This fixed-size instruction normalizes both paths."
+      }
+    }
+  ],
+  "fields": [
+    {
+      "base": "Overlay direct page",
+      "offset": "+$01",
+      "size": 1,
+      "meaning": "Main mode at even offsets. Zero loads, two presents, four removes. The parent also polls this byte.",
+      "refs": [
+        "05C6C7",
+        "05C6FA",
+        "05C792",
+        "13C365"
+      ]
+    },
+    {
+      "base": "Overlay direct page",
+      "offset": "+$02",
+      "size": 1,
+      "meaning": "Even loading offset repurposed as a one-shot startup latch after initialization.",
+      "refs": [
+        "05C6D2",
+        "05C6E5",
+        "05C6F3",
+        "05C6FC",
+        "05C74F",
+        "05C753"
+      ]
+    },
+    {
+      "base": "Overlay direct page",
+      "offset": "+$03",
+      "size": 1,
+      "meaning": "Direction zero for incoming and one for outgoing. Also the initial animation selector.",
+      "refs": [
+        "13C507",
+        "05C6DD",
+        "05C755",
+        "05C75F"
+      ]
+    },
+    {
+      "base": "Overlay direct page",
+      "offset": "+$0A",
+      "size": 1,
+      "meaning": "Type-three object identifier $4E, allocated by the capsule controller.",
+      "refs": [
+        "13C501",
+        "80DD20"
+      ]
+    },
+    {
+      "base": "Overlay direct page",
+      "offset": "+$0B",
+      "size": 1,
+      "meaning": "Full ID zero through eight for ownership. Its low two bits choose the first part.",
+      "refs": [
+        "13C513",
+        "05C708",
+        "05C76E",
+        "05C7C0",
+        "05C81B",
+        "05C82E"
+      ]
+    },
+    {
+      "base": "Overlay direct page",
+      "offset": "+$0F",
+      "size": 1,
+      "meaning": "Post-advance flags. Bit seven ends a part. Bit six requests the reward, except during the switch to another Hyper Chip part.",
+      "refs": [
+        "05C76A",
+        "05C794"
+      ]
+    },
+    {
+      "base": "Overlay direct page",
+      "offset": "+$16",
+      "size": 1,
+      "meaning": "Part directory chosen by the initial index and later Hyper Chip transitions.",
+      "refs": [
+        "05C711",
+        "05C782"
+      ]
+    },
+    {
+      "base": "Overlay direct page",
+      "offset": "+$34",
+      "size": 1,
+      "meaning": "Four-update countdown used only on incoming.",
+      "refs": [
+        "05C6E3",
+        "05C6EF"
+      ]
+    },
+    {
+      "base": "Overlay direct page",
+      "offset": "+$35",
+      "size": 1,
+      "meaning": "Saved attributes restored to +$11 on every active call.",
+      "refs": [
+        "05C72A",
+        "05C744",
+        "05C746"
+      ]
+    },
+    {
+      "base": "Overlay direct page",
+      "offset": "+$36",
+      "size": 1,
+      "meaning": "Completed Hyper Chip parts. Values one through three start the next part. Four ends the sequence.",
+      "refs": [
+        "05C732",
+        "05C774",
+        "05C776"
+      ]
+    },
+    {
+      "base": "WRAM $7F",
+      "offset": "$CFFC",
+      "size": 2,
+      "meaning": "Slot address polled during recession. Written only on successful allocation.",
+      "refs": [
+        "13C519",
+        "13C359"
+      ]
+    },
+    {
+      "base": "ROM data bank $06",
+      "offset": "$CCFA",
+      "size": 15,
+      "meaning": "Stage-indexed reward IDs. Stages one through eight map to 4, 3, 5, 7, 2, 6, 0 and 1. Stage ten maps to 8.",
+      "refs": [
+        "13C3B1",
+        "13C510"
+      ]
+    },
+    {
+      "base": "ROM data bank $06",
+      "offset": "$CDDB",
+      "size": 8,
+      "meaning": "Four pairs of directory and lookup index. Only the first byte is reread between Hyper Chip parts.",
+      "refs": [
+        "05C70E",
+        "05C717",
+        "05C77F"
+      ]
+    },
+    {
+      "base": "ROM data bank $06",
+      "offset": "$BBFD",
+      "size": 9,
+      "meaning": "Masks for reward IDs zero through seven are successive powers of two. ID eight uses $F0.",
+      "refs": [
+        "05C81D",
+        "05C830"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$1FD1",
+      "size": 1,
+      "meaning": "Low nibble owns the four ordinary parts.",
+      "refs": [
+        "05C820"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$1FD7",
+      "size": 1,
+      "meaning": "High nibble owns the four enhancement chips.",
+      "refs": [
+        "05C833"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$0AE8",
+      "size": 96,
+      "meaning": "Three fixed 32-byte records for arms, body and legs. Each handler increments status, clears offsets one and ten, sets eleven to 0, 1 or 2 and writes $5D at offset sixteen.",
+      "refs": [
+        "05C7E0",
+        "05C7E3",
+        "05C7E6",
+        "05C7E9",
+        "05C7EE",
+        "05C7F3",
+        "05C808"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$1FCC",
+      "size": 1,
+      "meaning": "Resource high byte set to $FF on arm-chip or Hyper Chip requests.",
+      "refs": [
+        "05C826"
+      ]
+    }
+  ],
+  "pointers": [
+    {
+      "at": "80FACB",
+      "width": 2,
+      "bank": "80",
+      "target": "80FC8D",
+      "use": "80DD24",
+      "meaning": "Actor $4E selects the reward overlay bridge."
+    },
+    {
+      "at": "80FC8E",
+      "width": 3,
+      "bank": "05",
+      "target": "05C6C7",
+      "use": "80FC8D",
+      "meaning": "Reward overlay entry."
+    },
+    {
+      "at": "05C6CC",
+      "width": 2,
+      "bank": "05",
+      "target": "05C6D2",
+      "use": "05C6C9",
+      "meaning": "Prepare the overlay."
+    },
+    {
+      "at": "05C6CE",
+      "width": 2,
+      "bank": "05",
+      "target": "05C744",
+      "use": "05C6C9",
+      "meaning": "Advance or start the overlay."
+    },
+    {
+      "at": "05C6D0",
+      "width": 2,
+      "bank": "05",
+      "target": "05C7A2",
+      "use": "05C6C9",
+      "meaning": "Retire the overlay."
+    },
+    {
+      "at": "05C6D7",
+      "width": 2,
+      "bank": "05",
+      "target": "05C6DD",
+      "use": "05C6D4",
+      "meaning": "Choose whether to request a load."
+    },
+    {
+      "at": "05C6D9",
+      "width": 2,
+      "bank": "05",
+      "target": "05C6EF",
+      "use": "05C6D4",
+      "meaning": "Count four update calls."
+    },
+    {
+      "at": "05C6DB",
+      "width": 2,
+      "bank": "05",
+      "target": "05C6F8",
+      "use": "05C6D4",
+      "meaning": "Initialize placement and flags."
+    },
+    {
+      "at": "05C7C7",
+      "width": 2,
+      "bank": "05",
+      "target": "05C7D9",
+      "use": "05C7C4",
+      "meaning": "Helmet."
+    },
+    {
+      "at": "05C7C9",
+      "width": 2,
+      "bank": "05",
+      "target": "05C7E0",
+      "use": "05C7C4",
+      "meaning": "Arms."
+    },
+    {
+      "at": "05C7CB",
+      "width": 2,
+      "bank": "05",
+      "target": "05C7F3",
+      "use": "05C7C4",
+      "meaning": "Body."
+    },
+    {
+      "at": "05C7CD",
+      "width": 2,
+      "bank": "05",
+      "target": "05C808",
+      "use": "05C7C4",
+      "meaning": "Legs."
+    },
+    {
+      "at": "05C7CF",
+      "width": 2,
+      "bank": "05",
+      "target": "05C82E",
+      "use": "05C7C4",
+      "meaning": "Helmet chip."
+    },
+    {
+      "at": "05C7D1",
+      "width": 2,
+      "bank": "05",
+      "target": "05C824",
+      "use": "05C7C4",
+      "meaning": "Arm chip plus resource update."
+    },
+    {
+      "at": "05C7D3",
+      "width": 2,
+      "bank": "05",
+      "target": "05C82E",
+      "use": "05C7C4",
+      "meaning": "Body chip."
+    },
+    {
+      "at": "05C7D5",
+      "width": 2,
+      "bank": "05",
+      "target": "05C82E",
+      "use": "05C7C4",
+      "meaning": "Leg chip."
+    },
+    {
+      "at": "05C7D7",
+      "width": 2,
+      "bank": "05",
+      "target": "05C824",
+      "use": "05C7C4",
+      "meaning": "Hyper Chip plus resource update."
+    },
+    {
+      "at": "05C6EC",
+      "width": 2,
+      "bank": "05",
+      "target": "05C7AC",
+      "use": "05C6EB",
+      "meaning": "Request the first part."
+    },
+    {
+      "at": "05C749",
+      "width": 2,
+      "bank": "05",
+      "target": "05C74F",
+      "use": "05C748",
+      "meaning": "Run the active handler."
+    },
+    {
+      "at": "05C786",
+      "width": 2,
+      "bank": "05",
+      "target": "05C7AC",
+      "use": "05C785",
+      "meaning": "Request the next Hyper Chip part."
+    },
+    {
+      "at": "05C79F",
+      "width": 2,
+      "bank": "05",
+      "target": "05C7C0",
+      "use": "05C79E",
+      "meaning": "Apply the marked reward."
+    },
+    {
+      "at": "05C72F",
+      "width": 3,
+      "bank": "01",
+      "target": "01805B",
+      "use": "05C72E",
+      "meaning": "Issue the initialization request."
+    },
+    {
+      "at": "05C762",
+      "width": 3,
+      "bank": "04",
+      "target": "04B967",
+      "use": "05C761",
+      "meaning": "Start the initial animation."
+    },
+    {
+      "at": "05C767",
+      "width": 3,
+      "bank": "04",
+      "target": "04B94A",
+      "use": "05C766",
+      "meaning": "Advance before reading marker bits."
+    },
+    {
+      "at": "05C78B",
+      "width": 3,
+      "bank": "04",
+      "target": "04B967",
+      "use": "05C78A",
+      "meaning": "Restart with selector two."
+    },
+    {
+      "at": "05C7A9",
+      "width": 3,
+      "bank": "02",
+      "target": "02D928",
+      "use": "05C7A8",
+      "meaning": "Clear the overlay slot."
+    },
+    {
+      "at": "05C7BB",
+      "width": 3,
+      "bank": "00",
+      "target": "00B4FF",
+      "use": "05C7BA",
+      "meaning": "Consume the request with direct page zero."
+    },
+    {
+      "at": "13C26A",
+      "width": 2,
+      "bank": "13",
+      "target": "13C330",
+      "use": "13C263",
+      "meaning": "Charge, with one incoming request."
+    },
+    {
+      "at": "13C26C",
+      "width": 2,
+      "bank": "13",
+      "target": "13C352",
+      "use": "13C263",
+      "meaning": "Recede while the referenced slot is in mode two."
+    },
+    {
+      "at": "13C26E",
+      "width": 2,
+      "bank": "13",
+      "target": "13C3A2",
+      "use": "13C263",
+      "meaning": "Wait, then request outgoing except for Hyper Chip."
+    },
+    {
+      "at": "13C34B",
+      "width": 2,
+      "bank": "13",
+      "target": "13C4F3",
+      "use": "13C34A",
+      "meaning": "Create incoming overlay."
+    },
+    {
+      "at": "13C3BB",
+      "width": 2,
+      "bank": "13",
+      "target": "13C4F3",
+      "use": "13C3BA",
+      "meaning": "Create outbound overlay."
+    },
+    {
+      "at": "13C4F7",
+      "width": 3,
+      "bank": "02",
+      "target": "02D8A7",
+      "use": "13C4F6",
+      "meaning": "Claim a free header word in the actor pool."
+    }
+  ],
+  "gaps": [
+    "A failed allocation does not itself clear $7F:CFFC. XSharp treats a missing child as inactive. The native parent checks the saved slot without an ID check. No initial value, reuse incident or resulting stall was established. The first controller call can also depend on slot order.",
+    "XSharp tests expect incoming reward requests on calls 70 and 71 and a single admitted grant. The mask writes are idempotent. The INC operations on the fixed records are separate observable writes, whose downstream consumers and intervening updates were not traced.",
+    "This is static controller analysis. No live admission, presentation, parent-child schedule or world integration was tested. The parent-side allocation and polling paths are excerpted from the larger capsule sequence."
+  ]
+}

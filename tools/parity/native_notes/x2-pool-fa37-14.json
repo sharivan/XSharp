@@ -1,0 +1,1475 @@
+{
+  "id": "x2-pool-fa37-14",
+  "game": "X2",
+  "title": "Magna Centipede projectile $14 with mirrored launch offsets and a timed steering window",
+  "summary": "Magna Centipede combat action $08 checks the animation end marker before accepting a volley request. The projectile $14 producer requests three separate children in descending subtype order. Each launch mirrors a signed displacement on each axis and selects an independent angle row for that orientation. The update uses the previous display status to decide whether to release before steering, motion and resubmission. The first steering visit only projects the launch velocity. If the projectile stays active, visits ten through ninety of the movement countdown sample the target, for 81 possible samples. Straight flight begins after that countdown.",
+  "sources": [
+    "EnemyExtractor/RomImage.cs",
+    "tools/parity/native_dispatch.py",
+    "docs/parity/native-code/x2/x2-actor-blecker.md",
+    "docs/parity/native-code/x2/x2-overdrive-ostrich.md",
+    "docs/parity/native-code/x2/x2-magna-centipede.md",
+    "docs/bosses/review/magna-centipede/Contact.md",
+    "XSharp.Bosses.X2/Controllers/MagnaCentipedeProjectile.cs",
+    "XSharp.Tests/X2MagnaCentipedeProjectileTests.cs",
+    "docs/parity/native-code/x2/x2-service-07bdc6.md"
+  ],
+  "blocks": [
+    {
+      "at": "80D1AA",
+      "count": 12,
+      "m": 8,
+      "x": 8,
+      "role": "Snapshot integer coordinates and select a projectile handler from the program bank.",
+      "notes": {
+        "80D1AA": "Widen A to read whole coordinates.",
+        "80D1AE": "Save X.",
+        "80D1B2": "Save Y.",
+        "80D1B4": "Return to byte A.",
+        "80D1B8": "Clear bit seven of the display status while retaining the low bits.",
+        "80D1BA": "Read the projectile ID.",
+        "80D1BC": "Double it to a byte offset.",
+        "80D1BE": "$14 selects the word at $80:FA5F."
+      }
+    },
+    {
+      "at": "80FAFC",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Same-bank trampoline to the assigned controller.",
+      "notes": {
+        "80FAFC": "Enter the banked controller with the current record in D.",
+        "80FB00": "Return to the dispatch caller."
+      }
+    },
+    {
+      "at": "04CE79",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Dispatch on the primary even phase.",
+      "notes": {
+        "04CE79": "Load the phase as a byte displacement.",
+        "04CE7B": "Use a program-bank word at $04:CE7E plus X."
+      }
+    },
+    {
+      "at": "04CE82",
+      "count": 13,
+      "m": 8,
+      "x": 8,
+      "role": "Initialize local controls and merge display attributes.",
+      "notes": {
+        "04CE84": "Set the primary phase to two.",
+        "04CE86": "Set display priority or control to two.",
+        "04CE88": "Initialize +$27 to two.",
+        "04CE8C": "Initialize +$26 to three.",
+        "04CE8E": "Initialize +$28 to three.",
+        "04CE92": "Assign display index $3F.",
+        "04CE96": "Clear attribute bits one through three.",
+        "04CE98": "Read the shared attribute byte.",
+        "04CE9C": "OR this value into the existing flags."
+      }
+    },
+    {
+      "at": "04CE9E",
+      "count": 17,
+      "m": 8,
+      "x": 8,
+      "role": "Resolve a signed horizontal launch offset.",
+      "notes": {
+        "04CE9E": "Widen A only. X remains an eight-bit table displacement.",
+        "04CEA2": "Isolate the subtype.",
+        "04CEA5": "Double for two bytes per offset pair.",
+        "04CEA7": "Load at the X member of this pair.",
+        "04CEAA": "Discard the adjacent byte.",
+        "04CEB0": "Positive or zero needs no extension.",
+        "04CEB2": "Sign-extend negative offsets.",
+        "04CEB5": "Word BIT reads bit six of +$11 into V.",
+        "04CEB7": "If V is clear retain the extension.",
+        "04CEBC": "Complete negation when mirrored.",
+        "04CEC0": "Add to the integer spawn X."
+      }
+    },
+    {
+      "at": "04CEC2",
+      "count": 12,
+      "m": 16,
+      "x": 8,
+      "role": "Resolve the signed vertical launch offset.",
+      "notes": {
+        "04CEC2": "Read the Y byte of the pair.",
+        "04CECB": "Skip sign extension for a nonnegative byte.",
+        "04CECD": "Extend to a signed word.",
+        "04CED2": "Bit seven of +$11 controls vertical negation.",
+        "04CED7": "Complete the negation.",
+        "04CEDB": "Add to the integer spawn Y."
+      }
+    },
+    {
+      "at": "04CEDD",
+      "count": 23,
+      "m": 16,
+      "x": 8,
+      "role": "Choose one of four orientation rows with three word angles each.",
+      "notes": {
+        "04CEDD": "Start at byte displacement zero.",
+        "04CEE1": "Bit six clear retains this value.",
+        "04CEE3": "Bit six adds six bytes.",
+        "04CEE7": "Bit seven clear skips the additional row displacement.",
+        "04CEEB": "Bit seven adds twelve bytes.",
+        "04CEF3": "Save the orientation row in absolute scratch.",
+        "04CEFB": "Multiply the subtype by two.",
+        "04CEFD": "Add the row offset.",
+        "04CF01": "Read the starting angle from the computed displacement.",
+        "04CF04": "Record the initial direction.",
+        "04CF09": "Install the collision record offset."
+      }
+    },
+    {
+      "at": "04CF0B",
+      "count": 4,
+      "m": 16,
+      "x": 8,
+      "role": "Initialize the script and submit before the first movement.",
+      "notes": {
+        "04CF0B": "Restore narrow A.",
+        "04CF0F": "Select script $17.",
+        "04CF13": "Submit the newly displaced position through the camera gate."
+      }
+    },
+    {
+      "at": "04CF17",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Check the prior display result.",
+      "notes": {
+        "04CF17": "Inspect status after the scheduler cleared its top bit.",
+        "04CF19": "Any remaining bit permits an update.",
+        "04CF1B": "A zero status immediately releases this record."
+      }
+    },
+    {
+      "at": "04CF1F",
+      "count": 6,
+      "m": 8,
+      "x": 8,
+      "role": "Call the steering or straight phase and check the orientation byte.",
+      "notes": {
+        "04CF1F": "Read the even phase offset.",
+        "04CF21": "Invoke a local subroutine through the two-word directory.",
+        "04CF26": "Move bit zero of +$11 into carry.",
+        "04CF27": "Set carry admits contact and submission.",
+        "04CF29": "A literal branch to itself is reached if bit zero is clear. This path does not return to the scheduler."
+      }
+    },
+    {
+      "at": "04CF2B",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Finish an update admitted by the attribute check.",
+      "notes": {
+        "04CF2B": "Invoke the contact service before testing the new position.",
+        "04CF2F": "Tail-transfer to the same camera gate used during setup."
+      }
+    },
+    {
+      "at": "04CF37",
+      "count": 8,
+      "m": 8,
+      "x": 8,
+      "role": "Enter the timed steering phase.",
+      "notes": {
+        "04CF39": "Already initialized proceeds to the delay decrement.",
+        "04CF3B": "Mark the first visit.",
+        "04CF3F": "Set the initial sampling delay to ten.",
+        "04CF43": "Set a separate 90-visit steering countdown.",
+        "04CF45": "Compute velocity and return through the local helper. This visit bypasses both the integration and timer decrements."
+      }
+    },
+    {
+      "at": "04CF48",
+      "count": 5,
+      "m": 8,
+      "x": 8,
+      "role": "Start sampling on the tenth subsequent update.",
+      "notes": {
+        "04CF48": "Decrement the remaining sample delay.",
+        "04CF4A": "Nonzero skips direction work but still decrements the 90-visit budget.",
+        "04CF4E": "Reload one so every later visit samples.",
+        "04CF50": "Build the target vector and request a direction."
+      }
+    },
+    {
+      "at": "04CF53",
+      "count": 24,
+      "m": 8,
+      "x": 8,
+      "role": "Choose a fixed turn sign from orientation when outside the comparison band.",
+      "notes": {
+        "04CF53": "Widen both register classes.",
+        "04CF58": "Compare the returned target direction to the saved angle.",
+        "04CF5A": "Exact equality recomputes velocity without changing direction.",
+        "04CF60": "Compute the word difference without a nine-bit mask.",
+        "04CF69": "Skip recomputation when the biased unsigned difference is below ten. Equality already took its own branch.",
+        "04CF6B": "Default to plus four.",
+        "04CF73": "Move attribute bit six into the bit-seven position.",
+        "04CF74": "XOR against the original bit seven.",
+        "04CF79": "Unlike bits retain plus four.",
+        "04CF7B": "Matching bits choose minus four.",
+        "04CF82": "Mask the new angle to nine bits.",
+        "04CF85": "Commit the step."
+      }
+    },
+    {
+      "at": "04CF87",
+      "count": 2,
+      "m": 16,
+      "x": 16,
+      "role": "Rebuild velocity after equality or a turn.",
+      "notes": {
+        "04CF87": "Restore byte registers.",
+        "04CF89": "Recompute components for the saved angle."
+      }
+    },
+    {
+      "at": "04CF8C",
+      "count": 6,
+      "m": 8,
+      "x": 8,
+      "role": "Count down and enter straight flight on the same visit as the last steering step.",
+      "notes": {
+        "04CF8C": "Normalize widths after either direction branch.",
+        "04CF8E": "Consume one of 90 movement visits.",
+        "04CF90": "A nonzero count bypasses phase change.",
+        "04CF96": "Set phase two and fall through to motion."
+      }
+    },
+    {
+      "at": "04CF98",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Common integration and script step.",
+      "notes": {
+        "04CF98": "Apply the current velocity.",
+        "04CF9C": "Advance script state.",
+        "04CFA0": "Return to the attribute test in the update body."
+      }
+    },
+    {
+      "at": "04CFA5",
+      "count": 11,
+      "m": 8,
+      "x": 8,
+      "role": "Form the angle and magnitude request.",
+      "notes": {
+        "04CFA5": "Widen A for word arguments.",
+        "04CFA9": "Write the heading to the first argument.",
+        "04CFAF": "Write magnitude $0400 to the second argument.",
+        "04CFB4": "Clear the first high extension byte.",
+        "04CFB7": "Clear the second high extension byte.",
+        "04CFBA": "Set command argument two.",
+        "04CFBC": "Select operation $10.",
+        "04CFBE": "Call the WRAM entry."
+      }
+    },
+    {
+      "at": "04CFC2",
+      "count": 9,
+      "m": 8,
+      "x": 8,
+      "role": "Store output components in the projectile convention.",
+      "notes": {
+        "04CFC2": "Read both results as words.",
+        "04CFC7": "Store the first result unchanged as X velocity.",
+        "04CFCF": "Form the modular negative of the second result.",
+        "04CFD0": "Store the upward-positive Y velocity.",
+        "04CFD2": "Restore byte A.",
+        "04CFD4": "Return to the phase caller or directly to the post-phase test."
+      }
+    },
+    {
+      "at": "04CFD5",
+      "count": 23,
+      "m": 8,
+      "x": 8,
+      "role": "Request a target angle from a player-relative vector.",
+      "notes": {
+        "04CFD7": "Use the original subtype as a byte index.",
+        "04CFD9": "Read a signed X bias.",
+        "04CFE2": "Skip sign extension for nonnegative offsets.",
+        "04CFE4": "Extend the negative case.",
+        "04CFE8": "Add to player X.",
+        "04CFEC": "Subtract projectile X.",
+        "04CFEE": "Write the first vector component.",
+        "04CFF5": "Subtract projectile Y from player Y.",
+        "04CFF7": "Write the second component.",
+        "04CFFC": "Clear the first extension byte.",
+        "04CFFF": "Clear the second extension byte.",
+        "04D004": "Select operation $1F.",
+        "04D006": "Call the WRAM entry.",
+        "04D00A": "Return with the direction result available at $7F86."
+      }
+    },
+    {
+      "at": "80D15A",
+      "count": 16,
+      "m": 8,
+      "x": 8,
+      "role": "Normal projectile scan.",
+      "notes": {
+        "80D15C": "Begin at $1318.",
+        "80D15F": "Install the direct page.",
+        "80D160": "Use byte widths for dispatch.",
+        "80D164": "Skip free records.",
+        "80D166": "Capture position and dispatch.",
+        "80D16C": "A nonzero global changes scan policy.",
+        "80D16E": "Widen A and clear carry for the stride.",
+        "80D171": "Advance one 64-byte slot.",
+        "80D177": "Continue below $1518."
+      }
+    },
+    {
+      "at": "80D17C",
+      "count": 9,
+      "m": 8,
+      "x": 8,
+      "role": "Restricted projectile scan.",
+      "notes": {
+        "80D17E": "Start from the same pool.",
+        "80D186": "Zero occupancy skips this record.",
+        "80D188": "Positive slots may submit without running AI.",
+        "80D18A": "Negative slots enter after the coordinate snapshots.",
+        "80D18D": "Continue with the mode check."
+      }
+    },
+    {
+      "at": "80D18F",
+      "count": 12,
+      "m": 8,
+      "x": 8,
+      "role": "Conditional display and scan-mode transition.",
+      "notes": {
+        "80D191": "Skip a positive slot without the high display bit.",
+        "80D193": "Submit directly when the bit is set.",
+        "80D19A": "A cleared global rejoins the normal path.",
+        "80D19F": "Advance one record.",
+        "80D1A5": "Continue the restricted scan below the exclusive boundary."
+      }
+    },
+    {
+      "at": "04AEE3",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "Prioritize the body animation end marker.",
+      "notes": {
+        "04AEE3": "Test the parent marker in byte mode.",
+        "04AEE5": "Clear bit seven permits a separate bit-six check.",
+        "04AEE9": "Otherwise select action zero before any shot request."
+      }
+    },
+    {
+      "at": "04AEEC",
+      "count": 5,
+      "m": 8,
+      "x": 8,
+      "role": "Trigger one volley on the eligible animation marker.",
+      "notes": {
+        "04AEEC": "A clear bit six bypasses both requests.",
+        "04AEF0": "Send the control request with selector $7B.",
+        "04AEF4": "Enter projectile construction.",
+        "04AEF7": "Continue through the shared parent path."
+      }
+    },
+    {
+      "at": "04B404",
+      "count": 17,
+      "m": 8,
+      "x": 8,
+      "role": "Allocate the volley from subtype two down through zero.",
+      "notes": {
+        "04B404": "Widen X and Y for a child pointer and loop index.",
+        "04B406": "Start with subtype two.",
+        "04B409": "Request one free slot.",
+        "04B40D": "A nonzero result abandons remaining attempts without rolling back earlier children.",
+        "04B40F": "Mark the selected slot active.",
+        "04B414": "Assign local projectile ID $14.",
+        "04B418": "Copy the low byte of the current descending index.",
+        "04B41B": "Copy display attributes and orientation.",
+        "04B420": "Copy integer coordinates with word A.",
+        "04B427": "Retry until word Y underflows.",
+        "04B429": "Return both index registers to byte width."
+      }
+    },
+    {
+      "at": "04B47E",
+      "count": 7,
+      "m": 8,
+      "x": 16,
+      "role": "Transfer parent attributes into the child record.",
+      "notes": {
+        "04B480": "Copy the companion display byte.",
+        "04B485": "Keep six low bits of parent +$11.",
+        "04B487": "Merge the parent orientation byte without further masking.",
+        "04B489": "Store the composite at child +$11."
+      }
+    },
+    {
+      "at": "08E2D4",
+      "count": 5,
+      "m": 16,
+      "x": 16,
+      "role": "Copy integer components only.",
+      "notes": {
+        "08E2D6": "Copy parent X to the child.",
+        "08E2DB": "Copy parent Y to the child.",
+        "08E2DE": "Neither fractional byte was initialized here."
+      }
+    },
+    {
+      "at": "00DB1C",
+      "count": 13,
+      "m": 8,
+      "x": 16,
+      "role": "Search the eight-slot projectile pool from the beginning for every attempt.",
+      "notes": {
+        "00DB1E": "Point X to $1318.",
+        "00DB24": "The full occupancy and phase word must be zero.",
+        "00DB28": "Advance by $40 bytes.",
+        "00DB2F": "Retry while below $1518.",
+        "00DB31": "Return byte A while retaining word indices.",
+        "00DB33": "Nonzero reports exhaustion."
+      }
+    },
+    {
+      "at": "00DAFF",
+      "count": 2,
+      "m": 16,
+      "x": 16,
+      "role": "Report an available projectile slot.",
+      "notes": {
+        "00DAFF": "Set byte A and Z with word X intact.",
+        "00DB01": "Return the child address in X."
+      }
+    },
+    {
+      "at": "00DB67",
+      "count": 7,
+      "m": 8,
+      "x": 8,
+      "role": "Clear selected words on release.",
+      "notes": {
+        "00DB69": "Clear occupancy and primary phase.",
+        "00DB6B": "Clear movement phase and its entry latch.",
+        "00DB6D": "Clear status and script flags.",
+        "00DB6F": "Also clear the auxiliary word at +$2C.",
+        "00DB73": "Return through the original long-call bridge."
+      }
+    },
+    {
+      "at": "00D859",
+      "count": 18,
+      "m": 8,
+      "x": 8,
+      "role": "Camera-relative display gate for launch and ordinary movement.",
+      "notes": {
+        "00D85E": "Subtract camera X.",
+        "00D865": "Test biased X against 320.",
+        "00D868": "A miss skips the Y test.",
+        "00D86D": "Subtract camera Y.",
+        "00D874": "Test biased Y against 256.",
+        "00D877": "The accepted intervals are X from -32 to 287 and Y from -16 to 239.",
+        "00D87B": "A miss writes zero status. The next ordinary handler visit can release the slot."
+      }
+    },
+    {
+      "at": "00D87E",
+      "count": 8,
+      "m": 16,
+      "x": 8,
+      "role": "Mark the projectile in range and select submission by control byte.",
+      "notes": {
+        "00D882": "Store $81. Clearing the high bit on the next normal dispatch leaves one.",
+        "00D886": "Load the display control.",
+        "00D888": "Nonnegative means direct offset.",
+        "00D88A": "Negative uses offset ten.",
+        "00D88C": "Control two uses the second word."
+      }
+    },
+    {
+      "at": "08D752",
+      "count": 15,
+      "m": 8,
+      "x": 8,
+      "role": "First contact filter and player overlap call.",
+      "notes": {
+        "08D752": "Use word X for the candidate address.",
+        "08D756": "Zero +$27 diverts to another service branch.",
+        "08D75A": "Zero status bypasses the test.",
+        "08D75F": "A nonzero global suppresses this contact.",
+        "08D764": "Nonzero selects an alternative candidate.",
+        "08D769": "The second nonzero status does the same.",
+        "08D76B": "Select the player record at $09D8.",
+        "08D76E": "Test for overlap.",
+        "08D772": "Clear carry leaves without hit processing.",
+        "08D774": "Continue through the hit response."
+      }
+    },
+    {
+      "at": "08D777",
+      "count": 10,
+      "m": 8,
+      "x": 16,
+      "role": "Alternate contact candidate.",
+      "notes": {
+        "08D77A": "Require active +$00 at $0CC8.",
+        "08D77F": "An active gate at $0CF8 skips contact.",
+        "08D784": "Test overlap against $0CC8.",
+        "08D788": "Clear carry takes the no-contact exit.",
+        "08D78D": "The alternate record ID determines the response.",
+        "08D78F": "Nonzero uses a separate response."
+      }
+    },
+    {
+      "at": "08D792",
+      "count": 1,
+      "m": 8,
+      "x": 16,
+      "role": "Alternate response for a zero ID.",
+      "notes": {
+        "08D792": "Tail-transfer to the zero-ID response."
+      }
+    },
+    {
+      "at": "04ACA9",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Dispatch the combat action in the Magna Centipede body.",
+      "notes": {
+        "04ACA9": "X receives the even body action byte.",
+        "04ACAB": "The fifth word is the volley action."
+      }
+    },
+    {
+      "at": "04AED5",
+      "count": 6,
+      "m": 8,
+      "x": 8,
+      "role": "Arm the volley on the first body visit.",
+      "notes": {
+        "04AED7": "Nonzero subphase selects the marker test.",
+        "04AED9": "Change the latch before calling the parent helper.",
+        "04AEDB": "Parent setup.",
+        "04AEE0": "Transfer to the linked selector with animation six."
+      }
+    },
+    {
+      "at": "04B38F",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Set a new combat action.",
+      "notes": {
+        "04B38F": "Store the chosen action.",
+        "04B391": "Clear its local entry latch."
+      }
+    },
+    {
+      "at": "04B394",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Parent continuation with or without a volley.",
+      "notes": {
+        "04B394": "Advance the body script.",
+        "04B398": "Return to the combat dispatch."
+      }
+    },
+    {
+      "at": "00D9AF",
+      "count": 26,
+      "m": 8,
+      "x": 8,
+      "role": "Advance signed fixed-point velocity into the three-byte coordinates.",
+      "notes": {
+        "00D9AF": "Save the current mode.",
+        "00D9B0": "Widen A and clear carry.",
+        "00D9B6": "Store X fraction and low integer byte.",
+        "00D9BE": "Positive velocity uses zero extension.",
+        "00D9C3": "Propagate sign and carry into the high X byte.",
+        "00D9CA": "Subtract the vertical velocity.",
+        "00D9CC": "Store Y fraction and low integer byte.",
+        "00D9D0": "Start the sign extension at zero.",
+        "00D9D5": "A nonnegative velocity needs no change.",
+        "00D9D7": "Use $FF for negative velocity.",
+        "00D9DF": "Propagate sign and borrow into high Y.",
+        "00D9E1": "Restore the caller flags."
+      }
+    },
+    {
+      "at": "00D9E2",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Finish the projectile movement call.",
+      "notes": {
+        "00D9E2": "Return to the script advance for this caller."
+      }
+    },
+    {
+      "at": "08D795",
+      "count": 3,
+      "m": 8,
+      "x": 16,
+      "role": "Return without contact.",
+      "notes": {
+        "08D795": "Restore byte indices.",
+        "08D797": "Return zero.",
+        "08D799": "The projectile proceeds to display submission."
+      }
+    },
+    {
+      "at": "00D8C5",
+      "count": 11,
+      "m": 8,
+      "x": 8,
+      "role": "Control-two display queue.",
+      "notes": {
+        "00D8C8": "Compare the queue count with 32.",
+        "00D8CA": "A full queue returns without undoing the $81 status already stored.",
+        "00D8CC": "Double the count to address a word pointer.",
+        "00D8D1": "Store the record base from D.",
+        "00D8D6": "Increment the queue length.",
+        "00D8D9": "Return via the bridge."
+      }
+    },
+    {
+      "at": "00CCF5",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "ROM source of the second relocated Cx4 entry.",
+      "notes": {
+        "00CCF5": "BRL reaches $00:CD47 in source coordinates. The runtime copy at $7E:2683 reaches $7E:26D5."
+      }
+    },
+    {
+      "at": "00CD47",
+      "count": 19,
+      "m": 8,
+      "x": 8,
+      "role": "ROM source of the copied Cx4 command wrapper.",
+      "notes": {
+        "00CD47": "Save A across the initial busy test.",
+        "00CD4E": "Wait while bit six is set.",
+        "00CD51": "Write the saved argument two to $00:7F4D.",
+        "00CD57": "Clear the companion byte.",
+        "00CD61": "Temporarily apply only bit zero of the control shadow.",
+        "00CD66": "Y supplies command $10 or $1F.",
+        "00CD70": "Wait again for busy to clear.",
+        "00CD76": "Restore the control shadow.",
+        "00CD79": "Return to the command caller."
+      }
+    },
+    {
+      "at": "08D865",
+      "count": 6,
+      "m": 8,
+      "x": 16,
+      "role": "Reject a missing projectile contact descriptor.",
+      "notes": {
+        "08D866": "Load the local offset as a word.",
+        "08D868": "A supplied descriptor continues.",
+        "08D86B": "Zero reports no overlap."
+      }
+    },
+    {
+      "at": "08D86D",
+      "count": 5,
+      "m": 8,
+      "x": 16,
+      "role": "Require a second descriptor from the candidate record.",
+      "notes": {
+        "08D86D": "Read candidate +$20.",
+        "08D870": "Both offsets are present on the taken branch.",
+        "08D873": "Missing counterpart clears carry."
+      }
+    }
+  ],
+  "fields": [
+    {
+      "base": "Magna Centipede body",
+      "offset": "+$02",
+      "size": 1,
+      "meaning": "Combat action offset. Eight selects this volley. A terminal animation marker changes the action to zero.",
+      "refs": [
+        "04ACA9",
+        "04ACAB",
+        "04AEE9",
+        "04B38F"
+      ]
+    },
+    {
+      "base": "Magna Centipede body",
+      "offset": "+$03",
+      "size": 1,
+      "meaning": "Entry latch. Nonzero selects the firing marker test.",
+      "refs": [
+        "04AED5",
+        "04AED9",
+        "04B391"
+      ]
+    },
+    {
+      "base": "Magna Centipede body",
+      "offset": "+$0F",
+      "size": 1,
+      "meaning": "Animation marker. Bit seven cancels firing before bit six can request a volley.",
+      "refs": [
+        "04AEE3",
+        "04AEE5",
+        "04AEEC"
+      ]
+    },
+    {
+      "base": "Magna Centipede body",
+      "offset": "+$33",
+      "size": 1,
+      "meaning": "Orientation merged after masking the inherited attributes. The child uses bits six and seven for its two independent mirrors.",
+      "refs": [
+        "04B485",
+        "04B487",
+        "04B489"
+      ]
+    },
+    {
+      "base": "Projectile record at D or child at X",
+      "offset": "+$00",
+      "size": 1,
+      "meaning": "Occupancy. A free slot must have both its occupancy and phase zero.",
+      "refs": [
+        "00DB21",
+        "04B40F",
+        "80D162",
+        "00DB69"
+      ]
+    },
+    {
+      "base": "Projectile record at D or child at X",
+      "offset": "+$01",
+      "size": 1,
+      "meaning": "Primary even table offset. Setup stores two, and release clears the word starting at occupancy.",
+      "refs": [
+        "04CE79",
+        "04CE84",
+        "00DB69"
+      ]
+    },
+    {
+      "base": "Projectile record at D or child at X",
+      "offset": "+$02",
+      "size": 1,
+      "meaning": "Movement phase. Zero steers and two integrates without further sampling. Cleared together with its latch.",
+      "refs": [
+        "04CF1F",
+        "04CF96",
+        "00DB6B"
+      ]
+    },
+    {
+      "base": "Projectile record at D or child at X",
+      "offset": "+$03",
+      "size": 1,
+      "meaning": "First-visit steering latch. The zero path initializes both counters before projecting velocity.",
+      "refs": [
+        "04CF37",
+        "04CF3B",
+        "00DB6B"
+      ]
+    },
+    {
+      "base": "Projectile record at D or child at X",
+      "offset": "+$04",
+      "size": 3,
+      "meaning": "X in fractional, low integer and high integer order. Spawn copies only the two integer bytes.",
+      "refs": [
+        "08E2D6",
+        "04CEC0",
+        "00D9B6",
+        "00D9C3"
+      ]
+    },
+    {
+      "base": "Projectile record at D or child at X",
+      "offset": "+$07",
+      "size": 3,
+      "meaning": "Y in the same order. Positive velocity moves up.",
+      "refs": [
+        "08E2DB",
+        "04CEDB",
+        "00D9CC",
+        "00D9DF"
+      ]
+    },
+    {
+      "base": "Projectile record at D or child at X",
+      "offset": "+$0A",
+      "size": 1,
+      "meaning": "Projectile directory ID $14. This is independent of level placement IDs.",
+      "refs": [
+        "04B414",
+        "80D1BA",
+        "80D1BE"
+      ]
+    },
+    {
+      "base": "Projectile record at D or child at X",
+      "offset": "+$0B",
+      "size": 1,
+      "meaning": "Subtype written in order two, one, zero. The displacement and angle use word strides, the target X bias uses byte stride.",
+      "refs": [
+        "04B418",
+        "04CEA0",
+        "04CEF6",
+        "04CFD7"
+      ]
+    },
+    {
+      "base": "Projectile record at D or child at X",
+      "offset": "+$0E",
+      "size": 1,
+      "meaning": "Previous display status, $81 in the window and zero after a miss. The scheduler clears bit seven before a normal update.",
+      "refs": [
+        "00D882",
+        "00D87B",
+        "80D1B8",
+        "04CF17"
+      ]
+    },
+    {
+      "base": "Projectile record at D or child at X",
+      "offset": "+$10",
+      "size": 1,
+      "meaning": "Steering budget loaded with 90. The first steering visit does not consume it. Reaching zero selects straight flight.",
+      "refs": [
+        "04CF43",
+        "04CF8E",
+        "04CF96"
+      ]
+    },
+    {
+      "base": "Projectile record at D or child at X",
+      "offset": "+$11",
+      "size": 1,
+      "meaning": "Orientation and attributes. Bit six mirrors X and bit seven mirrors Y. Their XOR chooses turn sign. Bit zero must survive the post-phase test.",
+      "refs": [
+        "04B489",
+        "04CE96",
+        "04CE9C",
+        "04CEB5",
+        "04CED0",
+        "04CF24",
+        "04CF6E",
+        "04CF74"
+      ]
+    },
+    {
+      "base": "Projectile record at D or child at X",
+      "offset": "+$12",
+      "size": 1,
+      "meaning": "Display control two, the byte offset of the queue handler.",
+      "refs": [
+        "04CE86",
+        "00D886",
+        "00D88C"
+      ]
+    },
+    {
+      "base": "Projectile record at D or child at X",
+      "offset": "+$16",
+      "size": 1,
+      "meaning": "Display index $3F.",
+      "refs": [
+        "04CE92"
+      ]
+    },
+    {
+      "base": "Projectile record at D or child at X",
+      "offset": "+$18",
+      "size": 1,
+      "meaning": "Companion display property copied from the parent.",
+      "refs": [
+        "04B480"
+      ]
+    },
+    {
+      "base": "Projectile record at D or child at X",
+      "offset": "+$1A",
+      "size": 2,
+      "meaning": "Horizontal velocity in signed 8.8 units, copied from the first projection output.",
+      "refs": [
+        "04CFC7",
+        "00D9B4",
+        "00D9BC"
+      ]
+    },
+    {
+      "base": "Projectile record at D or child at X",
+      "offset": "+$1C",
+      "size": 2,
+      "meaning": "Vertical 8.8 velocity, negated from the second projection output and subtracted during motion.",
+      "refs": [
+        "04CFD0",
+        "00D9CA",
+        "00D9D3"
+      ]
+    },
+    {
+      "base": "Projectile record at D or child at X",
+      "offset": "+$20",
+      "size": 2,
+      "meaning": "Offset $E049 for the shot contact rectangle in the normal data bank.",
+      "refs": [
+        "04CF06",
+        "04CF09"
+      ]
+    },
+    {
+      "base": "Projectile record at D or child at X",
+      "offset": "+$22",
+      "size": 2,
+      "meaning": "Previous X saved on the normal dispatch path.",
+      "refs": [
+        "80D1AE"
+      ]
+    },
+    {
+      "base": "Projectile record at D or child at X",
+      "offset": "+$24",
+      "size": 2,
+      "meaning": "Previous Y saved on the normal dispatch path.",
+      "refs": [
+        "80D1B2"
+      ]
+    },
+    {
+      "base": "Projectile record at D or child at X",
+      "offset": "+$26",
+      "size": 1,
+      "meaning": "Local combat value initialized to three.",
+      "refs": [
+        "04CE8C"
+      ]
+    },
+    {
+      "base": "Projectile record at D or child at X",
+      "offset": "+$27",
+      "size": 1,
+      "meaning": "Local health initialized to two. The shared contact service diverts on zero.",
+      "refs": [
+        "04CE88",
+        "08D754",
+        "08D756"
+      ]
+    },
+    {
+      "base": "Projectile record at D or child at X",
+      "offset": "+$28",
+      "size": 1,
+      "meaning": "Local contact value initialized to three.",
+      "refs": [
+        "04CE8E"
+      ]
+    },
+    {
+      "base": "Projectile record at D or child at X",
+      "offset": "+$37",
+      "size": 1,
+      "meaning": "Initial delay ten, then one per direction sample. Decay of this delay and the 90-move countdown overlap.",
+      "refs": [
+        "04CF3F",
+        "04CF48",
+        "04CF4E"
+      ]
+    },
+    {
+      "base": "Projectile record at D or child at X",
+      "offset": "+$38",
+      "size": 2,
+      "meaning": "Angle modulo 512. Exactly equal targets still invoke projection. Nonzero differences from -5 through +4 bypass it. The biased comparison uses word wrap before the nine-bit update mask.",
+      "refs": [
+        "04CF04",
+        "04CF58",
+        "04CF60",
+        "04CF69",
+        "04CF82",
+        "04CF85",
+        "04CFA7"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$09DD",
+      "size": 2,
+      "meaning": "Player integer X, adjusted by subtype before the target vector is formed.",
+      "refs": [
+        "04CFE8"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$09E0",
+      "size": 2,
+      "meaning": "Player integer Y used without a subtype bias.",
+      "refs": [
+        "04CFF1"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$00EA",
+      "size": 1,
+      "meaning": "Number of word addresses in the display queue, limited to 32 by this handler.",
+      "refs": [
+        "00D8C5",
+        "00D8C8",
+        "00D8D6"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$0780",
+      "size": 64,
+      "meaning": "Control-two display queue of 32 record addresses indexed by twice the count.",
+      "refs": [
+        "00D8CC",
+        "00D8D0",
+        "00D8D1"
+      ]
+    },
+    {
+      "base": "ROM bank $06",
+      "offset": "$E049",
+      "size": 4,
+      "meaning": "Contact descriptor at the installed offset, with zero center offsets and two extent bytes equal to four.",
+      "refs": [
+        "04CF06",
+        "04CF09"
+      ]
+    },
+    {
+      "base": "ROM bank $06",
+      "offset": "$E04D",
+      "size": 6,
+      "meaning": "Signed displacement pairs indexed by subtype zero to two. Before mirroring these are (0, -16), (-16, -16) and (-16, 0).",
+      "refs": [
+        "04CEA7",
+        "04CEC2"
+      ]
+    },
+    {
+      "base": "ROM bank $06",
+      "offset": "$E053",
+      "size": 24,
+      "meaning": "Four rows of three little-endian angle words. With flags $00, $40, $80, $C0 the rows respectively hold (384,320,256), (384,448,0), (128,192,256), (128,64,0).",
+      "refs": [
+        "04CEE3",
+        "04CEEB",
+        "04CEFD",
+        "04CF01"
+      ]
+    },
+    {
+      "base": "ROM bank $06",
+      "offset": "$E06B",
+      "size": 3,
+      "meaning": "Signed player X biases of -24, zero and +24 for subtypes zero, one and two. They are applied without a mirror test.",
+      "refs": [
+        "04CFD9",
+        "04CFE4",
+        "04CFE8"
+      ]
+    },
+    {
+      "base": "Long WRAM",
+      "offset": "$7F8348",
+      "size": 1,
+      "meaning": "Shared attribute byte merged after clearing bits one through three. The merge does not independently force bit zero.",
+      "refs": [
+        "04CE96",
+        "04CE98",
+        "04CE9C"
+      ]
+    },
+    {
+      "base": "Cx4 register area",
+      "offset": "$7F80",
+      "size": 3,
+      "meaning": "First argument. Angle for operation $10 or relative X for $1F. The high extension byte is cleared in both paths.",
+      "refs": [
+        "04CFA9",
+        "04CFB4",
+        "04CFEE",
+        "04CFFC"
+      ]
+    },
+    {
+      "base": "Cx4 register area",
+      "offset": "$7F83",
+      "size": 3,
+      "meaning": "Second argument. Magnitude $0400 for operation $10 or relative Y for $1F. The extension byte is cleared.",
+      "refs": [
+        "04CFAF",
+        "04CFB7",
+        "04CFF7",
+        "04CFFF"
+      ]
+    },
+    {
+      "base": "Cx4 register area",
+      "offset": "$7F86",
+      "size": 2,
+      "meaning": "First output word, interpreted as either a heading or the horizontal component depending on operation.",
+      "refs": [
+        "04CF55",
+        "04CF5C",
+        "04CFC4"
+      ]
+    },
+    {
+      "base": "Cx4 register area",
+      "offset": "$7F89",
+      "size": 2,
+      "meaning": "Second component from operation $10. Negation precedes storage at +$1C.",
+      "refs": [
+        "04CFC9",
+        "04CFCC",
+        "04CFD0"
+      ]
+    },
+    {
+      "base": "Cx4 control",
+      "offset": "$00:7F4F",
+      "size": 1,
+      "meaning": "Command from the low Y byte in the copied wrapper. The two caller arguments request projection and heading respectively.",
+      "refs": [
+        "00CD65",
+        "00CD66",
+        "04CFBC",
+        "04D004"
+      ]
+    },
+    {
+      "base": "Cx4 control",
+      "offset": "$00:7F5E",
+      "size": 1,
+      "meaning": "Busy bit six is polled before the request and after submitting the command.",
+      "refs": [
+        "00CD48",
+        "00CD4E",
+        "00CD6A",
+        "00CD70"
+      ]
+    }
+  ],
+  "pointers": [
+    {
+      "at": "80FAFD",
+      "width": 3,
+      "target": "04CE79",
+      "use": "80FAFC",
+      "meaning": "Long operand identifying the assigned actor entry."
+    },
+    {
+      "at": "80FA5F",
+      "width": 2,
+      "target": "80FAFC",
+      "use": "80D1BE",
+      "meaning": "Directory ID $14 uses a two-byte slot in program bank $80.",
+      "bank": "80"
+    },
+    {
+      "at": "04CE7E",
+      "width": 2,
+      "target": "04CE82",
+      "use": "04CE7B",
+      "meaning": "Offset zero initializes a newly allocated projectile.",
+      "bank": "04"
+    },
+    {
+      "at": "04CE80",
+      "width": 2,
+      "target": "04CF17",
+      "use": "04CE7B",
+      "meaning": "Offset two handles regular updates.",
+      "bank": "04"
+    },
+    {
+      "at": "04CF33",
+      "width": 2,
+      "target": "04CF37",
+      "use": "04CF21",
+      "meaning": "Offset zero selects the timed steering phase.",
+      "bank": "04"
+    },
+    {
+      "at": "04CF35",
+      "width": 2,
+      "target": "04CF98",
+      "use": "04CF21",
+      "meaning": "Offset two integrates continuously without further direction samples.",
+      "bank": "04"
+    },
+    {
+      "at": "04CF10",
+      "width": 3,
+      "target": "08C690",
+      "use": "04CF0F",
+      "meaning": "Set initial script."
+    },
+    {
+      "at": "04CF14",
+      "width": 3,
+      "target": "00D859",
+      "use": "04CF13",
+      "meaning": "Check the initial display window."
+    },
+    {
+      "at": "04CF1C",
+      "width": 3,
+      "target": "00DB67",
+      "use": "04CF1B",
+      "meaning": "Release an omitted record."
+    },
+    {
+      "at": "04CF2C",
+      "width": 3,
+      "target": "08D752",
+      "use": "04CF2B",
+      "meaning": "Shared contact processing."
+    },
+    {
+      "at": "04CF30",
+      "width": 3,
+      "target": "00D859",
+      "use": "04CF2F",
+      "meaning": "Submit the new position."
+    },
+    {
+      "at": "04CF46",
+      "width": 2,
+      "target": "04CFA5",
+      "use": "04CF45",
+      "meaning": "Initial direction to velocity conversion.",
+      "bank": "04"
+    },
+    {
+      "at": "04CF51",
+      "width": 2,
+      "target": "04CFD5",
+      "use": "04CF50",
+      "meaning": "Sample target direction.",
+      "bank": "04"
+    },
+    {
+      "at": "04CF8A",
+      "width": 2,
+      "target": "04CFA5",
+      "use": "04CF89",
+      "meaning": "Refresh velocity.",
+      "bank": "04"
+    },
+    {
+      "at": "04CF99",
+      "width": 3,
+      "target": "00D9AF",
+      "use": "04CF98",
+      "meaning": "Shared motion service."
+    },
+    {
+      "at": "04CF9D",
+      "width": 3,
+      "target": "08C673",
+      "use": "04CF9C",
+      "meaning": "Advance script."
+    },
+    {
+      "at": "04CFBF",
+      "width": 3,
+      "target": "7E2683",
+      "use": "04CFBE",
+      "meaning": "Operation $10 with angle and magnitude."
+    },
+    {
+      "at": "04D007",
+      "width": 3,
+      "target": "7E2683",
+      "use": "04D006",
+      "meaning": "Operation $1F with the player-relative vector."
+    },
+    {
+      "at": "80D167",
+      "width": 2,
+      "target": "80D1AA",
+      "use": "80D166",
+      "meaning": "Normal projectile update.",
+      "bank": "80"
+    },
+    {
+      "at": "80D18B",
+      "width": 2,
+      "target": "80D1B4",
+      "use": "80D18A",
+      "meaning": "Restricted dispatch bypasses previous-coordinate writes.",
+      "bank": "80"
+    },
+    {
+      "at": "80D194",
+      "width": 3,
+      "target": "00D859",
+      "use": "80D193",
+      "meaning": "Positive records can submit without advancing."
+    },
+    {
+      "at": "00D891",
+      "width": 2,
+      "target": "00D8C5",
+      "use": "00D88C",
+      "meaning": "Control two selects the second display handler.",
+      "bank": "00"
+    },
+    {
+      "at": "04AEEA",
+      "width": 2,
+      "target": "04B38F",
+      "use": "04AEE9",
+      "meaning": "Set action zero.",
+      "bank": "04"
+    },
+    {
+      "at": "04AEF1",
+      "width": 3,
+      "target": "00851E",
+      "use": "04AEF0",
+      "meaning": "Issue control request before the volley."
+    },
+    {
+      "at": "04AEF5",
+      "width": 2,
+      "target": "04B404",
+      "use": "04AEF4",
+      "meaning": "Construct projectile $14 children.",
+      "bank": "04"
+    },
+    {
+      "at": "04AEF8",
+      "width": 2,
+      "target": "04B394",
+      "use": "04AEF7",
+      "meaning": "Parent continuation.",
+      "bank": "04"
+    },
+    {
+      "at": "04B40A",
+      "width": 3,
+      "target": "00DB1C",
+      "use": "04B409",
+      "meaning": "Projectile allocation."
+    },
+    {
+      "at": "04B41C",
+      "width": 2,
+      "target": "04B47E",
+      "use": "04B41B",
+      "meaning": "Copy flags.",
+      "bank": "04"
+    },
+    {
+      "at": "04B421",
+      "width": 3,
+      "target": "08E2D4",
+      "use": "04B420",
+      "meaning": "Copy integer position."
+    },
+    {
+      "at": "08D76F",
+      "width": 3,
+      "target": "08D865",
+      "use": "08D76E",
+      "meaning": "Check the player."
+    },
+    {
+      "at": "08D785",
+      "width": 3,
+      "target": "08D865",
+      "use": "08D784",
+      "meaning": "Check the alternate candidate."
+    },
+    {
+      "at": "08D775",
+      "width": 2,
+      "target": "08D963",
+      "use": "08D774",
+      "meaning": "Player contact response.",
+      "bank": "08"
+    },
+    {
+      "at": "08D790",
+      "width": 2,
+      "target": "08DA72",
+      "use": "08D78F",
+      "meaning": "Nonzero alternate response.",
+      "bank": "08"
+    },
+    {
+      "at": "08D793",
+      "width": 2,
+      "target": "08DA28",
+      "use": "08D792",
+      "meaning": "Zero alternate response.",
+      "bank": "08"
+    },
+    {
+      "at": "04AD71",
+      "width": 2,
+      "target": "04AED5",
+      "use": "04ACAB",
+      "meaning": "Action $08 enters the three-projectile volley.",
+      "bank": "04"
+    },
+    {
+      "at": "04AEDC",
+      "width": 2,
+      "target": "04B399",
+      "use": "04AEDB",
+      "meaning": "Parent action setup.",
+      "bank": "04"
+    },
+    {
+      "at": "04AEE1",
+      "width": 2,
+      "target": "04B352",
+      "use": "04AEE0",
+      "meaning": "Linked animation selector.",
+      "bank": "04"
+    },
+    {
+      "at": "04B395",
+      "width": 3,
+      "target": "08C673",
+      "use": "04B394",
+      "meaning": "Parent script update."
+    }
+  ],
+  "gaps": [
+    "The managed projectile samples at pre-increment ages 11 through 91. This matches movement visits ten through ninety. At exact heading equality the ROM reissues projection while the managed controller retains its components. The angle stays unchanged in both. Whether this extra Cx4 operation has an observable effect is untested.",
+    "The managed constructor starts both coordinate fractions at zero. The native allocation, coordinate copy and release shown here leave them unwritten. Existing slot contents and the bit-zero condition at $04:CF29 require a live trace. No actual stall is claimed.",
+    "The normal DBR $06 interpretation is consistent with $00:8038 through $00:803B. Cx4 command setup and polling were checked statically. Chip rounding, collision responses beyond the first candidate gates, and real-time slot pressure remain unmeasured. No gameplay or managed tests ran."
+  ]
+}

@@ -1,0 +1,457 @@
+{
+  "id": "x3-actor-6b",
+  "game": "X3",
+  "title": "Seven-step transfer with a separate task caller",
+  "summary": "X3 USA SHA-1 b226f7ec59283b05c1e276e2f433893f45027cac. No type 3 ID $6B appeared in the 15 placement streams. The same long target is directly called from $00:B112 with a global counter pair initialized by $00:B100. Byte widths follow the dispatch, immediate index operands and byte setup writes. With DBR $06 as installed at $00:8038, the seven 32-byte transfers visit four distinct offsets and retrace the first three. For uninterrupted calls from the initialized state, transfers occur on invocations 75, 79, 83, 87, 91, 95 and 99. The final call returns one and leaves the task on an RTS vector. This service has no local slot allocation, motion or retirement. A placement-only search misses the direct caller.",
+  "sources": [
+    "EnemyExtractor/RomImage.cs",
+    "MegaEDXCore/MegaEDX/MMXCore.cs",
+    "docs/parity/native-code/x3/x3-interrupts.md",
+    "docs/parity/native-code/x3/x3-proximity.md"
+  ],
+  "blocks": [
+    {
+      "at": "80DD10",
+      "count": 12,
+      "m": 8,
+      "x": 8,
+      "role": "Regular type 3 dispatch.",
+      "notes": {
+        "80DD10": "The ordinary $40-byte slot pass reaches this code with byte indices. Addresses are given in the $80 LoROM mirror.",
+        "80DD14": "Save current actor integer X.",
+        "80DD18": "Save current actor integer Y.",
+        "80DD1A": "Return to byte A.",
+        "80DD1E": "Clear bit 7 in the actor submission byte.",
+        "80DD20": "Load the type 3 ID from its current direct page.",
+        "80DD23": "Double the ID as a byte offset. Here $6B selects $D6.",
+        "80DD24": "Program-bank relative table. The indexed word is at $80:FB05."
+      }
+    },
+    {
+      "at": "80FD1A",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Type 3 bridge for ID $6B.",
+      "notes": {
+        "80FD1A": "Call the same service as the separate state machine at $00:B112.",
+        "80FD1E": "Return to the dispatch caller. The bridge does not switch the direct page."
+      }
+    },
+    {
+      "at": "07FBDB",
+      "count": 29,
+      "m": 8,
+      "x": 8,
+      "role": "Countdown and one 32-byte transfer.",
+      "notes": {
+        "07FBDB": "Decrement a global byte. A zero initial value would wrap to 255.",
+        "07FBDE": "Until it reaches zero return A=0 without writing any transfer data.",
+        "07FBE2": "Subsequent updates are four calls apart.",
+        "07FBE5": "Save D, leaving D unchanged while constructing the long pointer.",
+        "07FBE8": "Low pointer byte $60 at direct-page offset $10.",
+        "07FBEC": "High byte $B3.",
+        "07FBF0": "Bank byte $0C. Only the source address and control flow are reviewed.",
+        "07FBF2": "Load the global step as a byte index.",
+        "07FBF5": "Data bank $06 gives the byte offset at $06:D0F8 plus step. The seven offsets in use are 0, 32, 64, 96, 64, 32, 0.",
+        "07FBF8": "Reset the destination index for each transfer.",
+        "07FBFA": "Read from the constructed 24-bit source plus byte Y.",
+        "07FBFC": "Replace one byte at $0340 plus X.",
+        "07FBFF": "Advance source Y.",
+        "07FC01": "Stop when X reaches 32.",
+        "07FC03": "Copy exactly 32 bytes into $0340 through $035F.",
+        "07FC05": "Restore D only. The three direct-page writes remain.",
+        "07FC08": "Request upload through the absolute byte $00A1.",
+        "07FC0B": "Advance the step after copying.",
+        "07FC13": "Only the transition to step 7 returns nonzero.",
+        "07FC15": "The instruction sets Z clear for the direct caller. There is no internal stop latch."
+      }
+    },
+    {
+      "at": "07FC18",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "First-transfer notification.",
+      "notes": {
+        "07FC1A": "Skip the command unless the new step is one.",
+        "07FC1E": "Issue a single command through the shared queue. The following instruction overwrites A."
+      }
+    },
+    {
+      "at": "07FC22",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Incomplete status.",
+      "notes": {
+        "07FC22": "A=0 sets Z for the caller. Neither a waiting tick nor a nonfinal transfer advances its phase."
+      }
+    },
+    {
+      "at": "00B0A6",
+      "count": 14,
+      "m": 8,
+      "x": 8,
+      "role": "Set up the outer delay after the scene setup calls.",
+      "notes": {
+        "00B0A6": "Use word stores to reset the existing scroll state.",
+        "00B0A8": "Reset camera X.",
+        "00B0AB": "Reset camera Y.",
+        "00B0AE": "Clear the primary scroll output words.",
+        "00B0B4": "Clear the secondary scroll output words.",
+        "00B0BA": "Resume byte state updates.",
+        "00B0BC": "Reset the preceding global control byte.",
+        "00B0C1": "Wait 14 updates before switching outer phase.",
+        "00B0C5": "Set outer byte offset two.",
+        "00B0C7": "Exit via the common helper."
+      }
+    },
+    {
+      "at": "00B071",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Outer control loop.",
+      "notes": {
+        "00B071": "Use the outer state byte as an even offset.",
+        "00B073": "The local word table has three observed destinations before the setup at $B07C."
+      }
+    },
+    {
+      "at": "00B0CA",
+      "count": 6,
+      "m": 8,
+      "x": 8,
+      "role": "Wait for the initial delay to expire.",
+      "notes": {
+        "00B0CA": "Decrement the separate outer countdown.",
+        "00B0CC": "Keep phase two while nonzero.",
+        "00B0D0": "Choose phase four on expiry.",
+        "00B0D2": "Reset its substate to zero."
+      }
+    },
+    {
+      "at": "00B0D5",
+      "count": 5,
+      "m": 8,
+      "x": 8,
+      "role": "Select one local step per iteration.",
+      "notes": {
+        "00B0D5": "Increment the shared low clock byte.",
+        "00B0D8": "Use the byte offset stored at D+$D5.",
+        "00B0DA": "Five consecutive words cover offsets 0, 2, 4, 6 and 8.",
+        "00B0DD": "Yield through the task scheduler after the selected routine returns.",
+        "00B0E0": "Resume the same loop, including after the terminal offset is installed."
+      }
+    },
+    {
+      "at": "00B0EC",
+      "count": 5,
+      "m": 8,
+      "x": 8,
+      "role": "First setup substate.",
+      "notes": {
+        "00B0EE": "Submit selector $48 to the common setup helper.",
+        "00B0F3": "Advance to offset two."
+      }
+    },
+    {
+      "at": "00B0F6",
+      "count": 5,
+      "m": 8,
+      "x": 8,
+      "role": "Second setup substate.",
+      "notes": {
+        "00B0F8": "Submit selector $49.",
+        "00B0FD": "Advance to offset four."
+      }
+    },
+    {
+      "at": "00B100",
+      "count": 8,
+      "m": 8,
+      "x": 8,
+      "role": "Initialize the global counters.",
+      "notes": {
+        "00B102": "Submit selector $4A.",
+        "00B105": "Set the step to zero.",
+        "00B10A": "Load $4B, giving a first transfer on service invocation 75.",
+        "00B10F": "Select substate six for the following iteration."
+      }
+    },
+    {
+      "at": "00B112",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "Direct caller independent of stage placement.",
+      "notes": {
+        "00B112": "Call the bank-$07 routine without a type 3 object dispatch.",
+        "00B116": "Z set keeps substate six.",
+        "00B11A": "After the seventh transfer choose the final return-only entry."
+      }
+    },
+    {
+      "at": "00B11C",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Terminal substate eight.",
+      "notes": {
+        "00B11C": "The vector is $B11C itself. The adjacent code beginning at $B11D is not executed by this entry."
+      }
+    },
+    {
+      "at": "088079",
+      "count": 13,
+      "m": 8,
+      "x": 16,
+      "role": "Consumer of the shared upload request.",
+      "notes": {
+        "088079": "ROM source for the relocated NMI path at $7E:2079, with D zero and 16-bit indices from $08:8043.",
+        "08807B": "Skip this upload when the request is clear.",
+        "08807D": "Reset the destination address.",
+        "088082": "Select the CPU-side transfer port.",
+        "088088": "Start at low WRAM $0300, which includes the modified subrange at offset $40.",
+        "08808E": "Set the transfer length to $0200 bytes.",
+        "088093": "Start the transfer on channel zero.",
+        "088096": "Clear the flag consumed here.",
+        "088098": "Also clear its neighboring flag."
+      }
+    }
+  ],
+  "fields": [
+    {
+      "base": "Type 3 actor D",
+      "offset": "+$0A",
+      "size": 1,
+      "meaning": "Family-local selector. The type 3 path doubles this byte.",
+      "refs": [
+        "80DD20"
+      ]
+    },
+    {
+      "base": "Active direct page",
+      "offset": "+$10",
+      "size": 3,
+      "meaning": "Working long pointer assembled low, high, bank. PHD and PLD preserve D but leave the overwritten bytes changed.",
+      "refs": [
+        "07FBE8",
+        "07FBEC",
+        "07FBF0",
+        "07FBFA"
+      ]
+    },
+    {
+      "base": "Task direct page",
+      "offset": "+$D4",
+      "size": 1,
+      "meaning": "Outer jump-table offset 0, 2 or 4.",
+      "refs": [
+        "00B071",
+        "00B0C5",
+        "00B0D0"
+      ]
+    },
+    {
+      "base": "Task direct page",
+      "offset": "+$D5",
+      "size": 1,
+      "meaning": "Inner byte offset. Six repeats until a nonzero result. Eight is a bare RTS.",
+      "refs": [
+        "00B0D8",
+        "00B10F",
+        "00B11A"
+      ]
+    },
+    {
+      "base": "Task direct page",
+      "offset": "+$E0",
+      "size": 1,
+      "meaning": "Fourteen-tick lead-in before the inner state machine.",
+      "refs": [
+        "00B0C1",
+        "00B0CA"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$1F55",
+      "size": 1,
+      "meaning": "Zero-based step before transfer. The caller stops when the post-increment value is seven.",
+      "refs": [
+        "00B105",
+        "07FBF2",
+        "07FC0B"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$1F56",
+      "size": 1,
+      "meaning": "Calls remaining. First interval 75, later intervals four.",
+      "refs": [
+        "00B10A",
+        "07FBDB",
+        "07FBE2"
+      ]
+    },
+    {
+      "base": "Data bank $06",
+      "offset": "$D0F8",
+      "size": 7,
+      "meaning": "Byte offsets into the source region. Only seven entries are used by the direct caller.",
+      "refs": [
+        "07FBF5"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$0340",
+      "size": 32,
+      "meaning": "Destination subrange of the 512-byte upload buffer.",
+      "refs": [
+        "07FBFC",
+        "088088"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$00A1",
+      "size": 1,
+      "meaning": "Upload request set to one by the producer and cleared by the NMI consumer.",
+      "refs": [
+        "07FC08",
+        "088079",
+        "088096"
+      ]
+    }
+  ],
+  "pointers": [
+    {
+      "at": "80FB05",
+      "width": 2,
+      "bank": "80",
+      "target": "80FD1A",
+      "use": "80DD24",
+      "meaning": "Program-bank type 3 word for ID $6B."
+    },
+    {
+      "at": "80FD1B",
+      "width": 3,
+      "bank": "07",
+      "target": "07FBDB",
+      "use": "80FD1A",
+      "meaning": "Full long operand of the type 3 veneer."
+    },
+    {
+      "at": "00B113",
+      "width": 3,
+      "bank": "07",
+      "target": "07FBDB",
+      "use": "00B112",
+      "meaning": "Direct long call from offset six of the task loop."
+    },
+    {
+      "at": "00B0DE",
+      "width": 2,
+      "bank": "00",
+      "target": "008162",
+      "use": "00B0DD",
+      "meaning": "Scheduler handoff in bank zero."
+    },
+    {
+      "at": "00B076",
+      "width": 2,
+      "bank": "00",
+      "target": "00B07C",
+      "use": "00B073",
+      "meaning": "Outer offset 0, two-byte local vector."
+    },
+    {
+      "at": "00B078",
+      "width": 2,
+      "bank": "00",
+      "target": "00B0CA",
+      "use": "00B073",
+      "meaning": "Outer offset 2, two-byte local vector."
+    },
+    {
+      "at": "00B07A",
+      "width": 2,
+      "bank": "00",
+      "target": "00B0D5",
+      "use": "00B073",
+      "meaning": "Outer offset 4, two-byte local vector."
+    },
+    {
+      "at": "00B0E2",
+      "width": 2,
+      "bank": "00",
+      "target": "00B0EC",
+      "use": "00B0DA",
+      "meaning": "Inner offset 0, two-byte local vector."
+    },
+    {
+      "at": "00B0E4",
+      "width": 2,
+      "bank": "00",
+      "target": "00B0F6",
+      "use": "00B0DA",
+      "meaning": "Inner offset 2, two-byte local vector."
+    },
+    {
+      "at": "00B0E6",
+      "width": 2,
+      "bank": "00",
+      "target": "00B100",
+      "use": "00B0DA",
+      "meaning": "Inner offset 4, two-byte local vector."
+    },
+    {
+      "at": "00B0E8",
+      "width": 2,
+      "bank": "00",
+      "target": "00B112",
+      "use": "00B0DA",
+      "meaning": "Inner offset 6, two-byte local vector."
+    },
+    {
+      "at": "00B0EA",
+      "width": 2,
+      "bank": "00",
+      "target": "00B11C",
+      "use": "00B0DA",
+      "meaning": "Inner offset 8, two-byte local vector."
+    },
+    {
+      "at": "00B0EF",
+      "width": 2,
+      "bank": "00",
+      "target": "008691",
+      "use": "00B0EE",
+      "meaning": "Shared setup call for ordinal 1."
+    },
+    {
+      "at": "00B0F9",
+      "width": 2,
+      "bank": "00",
+      "target": "008691",
+      "use": "00B0F8",
+      "meaning": "Shared setup call for ordinal 2."
+    },
+    {
+      "at": "00B103",
+      "width": 2,
+      "bank": "00",
+      "target": "008691",
+      "use": "00B102",
+      "meaning": "Shared setup call for ordinal 3."
+    }
+  ],
+  "gaps": [
+    "No actor identity or actual activation of the outer state machine was established. A programmatic type 3 dispatch would use the same globals and write three bytes to the current direct page. No such spawn was traced.",
+    "Equality with seven is a one-time completion indication. A caller that continues invoking the service could access offsets past the seven observed entries. No transfer payload, rendered result or wall-clock timing was examined."
+  ]
+}

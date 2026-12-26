@@ -1,0 +1,554 @@
+{
+  "id": "x1-pool-f3cf-0e",
+  "game": "X1",
+  "title": "Player death effect with two launch groups and progressively slower turns",
+  "summary": "In X1 USA 1.0 (SHA-1 449a00631208fbcc8d58209e66d0d488674b7fb1) the type 1 selector $0E has no static placement. The player death controller creates it through $81:8AD8. Subtypes 7 down to 0 select the first group and 15 down to 8 select subsequent groups. Both use the same 64-update lifetime because the unconditional branch at $81:F2EC skips the apparent 32-update alternative. The first displacement doubles only horizontal speed. Subsequent velocity changes double both components and advance by two direction units on active updates 1, 3, 6, 10, 15, 21, 28, 36, 45 and 55. Movement runs once and the script service runs twice per active update. Visibility can end the effect before timer expiry.",
+  "sources": [
+    "docs/parity/native-code/x1/x1-life-cycle.md",
+    "docs/parity/native-code/x1/x1-actor-flame-pillar.md",
+    "XSharpShared/Engine/Enemies/X1/X1JammingerData.g.cs",
+    "XSharp/Engine/Entities/HUD/XDieExplosion.cs",
+    "XSharp/Engine/BaseEngine.cs"
+  ],
+  "blocks": [
+    {
+      "at": "80D35B",
+      "m": 8,
+      "x": 8,
+      "role": "Ordinary type 1 pass iterates 31 slots of 32 bytes at $1928 through $1CE8.",
+      "notes": {
+        "80D35D": "First slot base.",
+        "80D360": "Make D the current record address.",
+        "80D361": "Use byte widths before each status and ID load.",
+        "80D365": "Skip an unoccupied record.",
+        "80D369": "Clear bit 7 of the visibility byte before executing this controller.",
+        "80D36B": "Read the type 1 selector.",
+        "80D36D": "Multiply by two for the program-bank word table.",
+        "80D36F": "Call the bridge indexed through $80:F3CF.",
+        "80D372": "Restore word accumulator and clear carry.",
+        "80D375": "Next record is 32 bytes later.",
+        "80D37B": "Loop below the exclusive $1D08 limit."
+      },
+      "count": 19
+    },
+    {
+      "at": "80D380",
+      "m": 8,
+      "x": 8,
+      "role": "Restricted pass dispatches only records with negative status bytes.",
+      "notes": {
+        "80D385": "Install this slot as D.",
+        "80D386": "Select byte register widths.",
+        "80D38A": "An empty slot does no work.",
+        "80D38C": "Positive status bypasses controller execution.",
+        "80D390": "Clear visibility bit 7 for a negative status.",
+        "80D392": "Read the same selector as the ordinary pass.",
+        "80D396": "Call through the same table after doubling the ID.",
+        "80D399": "Advance without also taking the positive-status branch."
+      },
+      "count": 14
+    },
+    {
+      "at": "80D39B",
+      "m": 8,
+      "x": 8,
+      "role": "Restricted positive-status path and loop tail.",
+      "notes": {
+        "80D39D": "A clear sign bit in +$0E suppresses even the visibility refresh.",
+        "80D39F": "Refresh the common actor queue without advancing the local phase.",
+        "80D3A6": "Advance by one 32-byte slot.",
+        "80D3AC": "Use the same exclusive bound as the ordinary pass."
+      },
+      "count": 10
+    },
+    {
+      "at": "80F49D",
+      "m": 8,
+      "x": 8,
+      "role": "The $0E bridge follows word $80:F3EB.",
+      "notes": {
+        "80F49D": "Call the effect with D pointing to its record and both register groups in byte mode.",
+        "80F4A1": "Return to the caller in either slot pass."
+      },
+      "count": 2
+    },
+    {
+      "at": "81F2C6",
+      "m": 8,
+      "x": 8,
+      "role": "Dispatch phase first, then apply the common visibility check even if the phase just cleared the slot.",
+      "notes": {
+        "81F2C6": "Read the unscaled phase byte.",
+        "81F2C8": "Program-bank word at $F2D8 or $F2DA selects setup or movement.",
+        "81F2CB": "Run the visibility and queue service after either phase returns.",
+        "81F2CF": "Read the refreshed visibility byte.",
+        "81F2D1": "A nonzero byte returns to the veneer.",
+        "81F2D3": "A zero result tail-jumps to the common local clear without marker release."
+      },
+      "count": 6
+    },
+    {
+      "at": "81F2D7",
+      "m": 8,
+      "x": 8,
+      "role": "Return before the two phase words.",
+      "notes": {
+        "81F2D7": "Long return to the bridge."
+      },
+      "count": 1
+    },
+    {
+      "at": "81F2DC",
+      "m": 8,
+      "x": 8,
+      "role": "Prepare the increasing turn interval and select the lifetime.",
+      "notes": {
+        "81F2DE": "Schedule phase 2 on subsequent calls.",
+        "81F2E0": "Clear local byte +$18.",
+        "81F2E2": "Start elapsed time at zero.",
+        "81F2E6": "One active call until the first turn.",
+        "81F2EA": "Compare the parameter with eight.",
+        "81F2EC": "This is BRA. Both comparison outcomes skip $F2EE..F2F1 and load $40."
+      },
+      "count": 9
+    },
+    {
+      "at": "81F2F2",
+      "m": 8,
+      "x": 8,
+      "role": "Read a direction byte and turn it into a four-byte table index.",
+      "notes": {
+        "81F2F4": "Set 64 active updates for both groups.",
+        "81F2F6": "Read the original unmodified parameter.",
+        "81F2F8": "Read one byte from $86:DC66 plus the parameter.",
+        "81F2FB": "Overwrite the incoming parameter with the direction.",
+        "81F2FF": "The two shifts select a pair of signed words."
+      },
+      "count": 8
+    },
+    {
+      "at": "81F300",
+      "m": 8,
+      "x": 8,
+      "role": "Launch uses asymmetric component scaling.",
+      "notes": {
+        "81F302": "Read horizontal speed.",
+        "81F305": "Double the signed word before storing it.",
+        "81F306": "First X velocity is twice the table value.",
+        "81F308": "This second shift changes A, but the following load replaces it before any other velocity write.",
+        "81F309": "Load the upward word without shifting it.",
+        "81F30C": "Store the undoubled initial upward speed.",
+        "81F30E": "Clear the adjacent motion word."
+      },
+      "count": 8
+    },
+    {
+      "at": "81F310",
+      "m": 16,
+      "x": 8,
+      "role": "Initialize control attributes and return without movement.",
+      "notes": {
+        "81F314": "Write $32 into the attribute byte.",
+        "81F318": "Write selector $1D.",
+        "81F31C": "Select script zero. The service restores status."
+      },
+      "count": 8
+    },
+    {
+      "at": "81F321",
+      "m": 8,
+      "x": 8,
+      "role": "Move using the old velocity before considering a new direction.",
+      "notes": {
+        "81F321": "Integrate both components once, adding signed X and subtracting upward Y in 1/256 pixel units.",
+        "81F325": "First script update, before the turn timer.",
+        "81F32C": "Store elapsed plus one.",
+        "81F330": "When elapsed remains below the threshold, skip the turn but still make the second script call.",
+        "81F332": "Increase the next interval by one.",
+        "81F334": "Measure the next interval from zero.",
+        "81F336": "The two increments add two to direction in the record.",
+        "81F33C": "Mask only the temporary copy modulo 32. The stored byte is not reduced here.",
+        "81F340": "Index the speed table with four times the masked direction."
+      },
+      "count": 16
+    },
+    {
+      "at": "81F341",
+      "m": 8,
+      "x": 8,
+      "role": "Refresh velocity after a turn. Unlike the launch path, both words are doubled.",
+      "notes": {
+        "81F347": "Use twice the new horizontal component.",
+        "81F34C": "Double the upward value before storing it this time.",
+        "81F34D": "New upward speed affects the following movement."
+      },
+      "count": 7
+    },
+    {
+      "at": "81F34F",
+      "m": 16,
+      "x": 8,
+      "role": "Second script advance and expiration.",
+      "notes": {
+        "81F34F": "Restore M8 on the turn path. The no-turn branch joins immediately after this instruction.",
+        "81F351": "Advance the script again on every active update, including the final one.",
+        "81F355": "Consume one lifetime unit.",
+        "81F357": "Return with remaining time.",
+        "81F359": "Clear slot words +$00, +$02 and +$0E at zero. This is a call, so execution still returns through the outer visibility check."
+      },
+      "count": 6
+    },
+    {
+      "at": "818AD0",
+      "m": 8,
+      "x": 8,
+      "role": "Player death producer. The first group falls through with zero base. Later groups enter at $8AD3.",
+      "notes": {
+        "818AD0": "Initialize the first group's subtype base to zero.",
+        "818AD3": "Use word indexes at the shared entry.",
+        "818AD5": "Attempt up to eight slots, in descending subtype order.",
+        "818AD8": "$82:82D3 scans the same 31 effect records in $20-byte steps. Success requires a zero first word, returns X16 and sets Z.",
+        "818ADC": "Allocation failure stops the current pass with earlier successes intact.",
+        "818ADE": "The selected status byte becomes positive one. It will not execute in the restricted pass.",
+        "818AE3": "Write type 1 ID $0E.",
+        "818AE8": "Add the base to Y in byte arithmetic.",
+        "818AEB": "Initialize the parameter before the effect overwrites it with its direction.",
+        "818AF2": "Copy only integer player X to the child.",
+        "818AF7": "Copy only integer player Y to the child.",
+        "818AFD": "Stop after Y = 0, otherwise try another record.",
+        "818AFF": "Restore byte indexes on both exits."
+      },
+      "count": 22
+    },
+    {
+      "at": "818B0D",
+      "m": 8,
+      "x": 8,
+      "role": "Additional groups are requested at positive multiples of 32 before the player countdown is decremented.",
+      "notes": {
+        "818B0D": "The long death phase starts with $A0 at player +$8B.",
+        "818B11": "A zero counter does not request a group.",
+        "818B15": "Only multiples of 32 reach the emitter.",
+        "818B19": "Write the later group's base of eight, replacing the earlier zero.",
+        "818B1C": "Try subtypes 15 down to 8 at counter values 160, 128, 96, 64 and 32.",
+        "818B1F": "Count down after the possible emission.",
+        "818B21": "Return until the final player visit.",
+        "818B25": "Advance the player death state.",
+        "818B27": "Signal death completion.",
+        "818B2A": "Clear the first completion work byte.",
+        "818B2D": "Clear the adjacent byte."
+      },
+      "count": 16
+    }
+  ],
+  "fields": [
+    {
+      "base": "Type 1 effect slot at D",
+      "offset": "+$00",
+      "size": 1,
+      "meaning": "Status. Incremented from zero by the player. The ordinary pass executes positive slots and the restricted pass bypasses them.",
+      "refs": [
+        "818ADE",
+        "80D363",
+        "80D365",
+        "80D38C"
+      ]
+    },
+    {
+      "base": "Type 1 effect slot at D",
+      "offset": "+$01",
+      "size": 1,
+      "meaning": "Byte offset into the two word pointers. Zero enters setup, 2 enters the movement routine.",
+      "refs": [
+        "81F2C6",
+        "81F2DE"
+      ]
+    },
+    {
+      "base": "Type 1 effect slot at D",
+      "offset": "+$03",
+      "size": 1,
+      "meaning": "Elapsed active visits since the last turn, compared as an unsigned byte after increment.",
+      "refs": [
+        "81F2E2",
+        "81F329",
+        "81F32C",
+        "81F32E",
+        "81F334"
+      ]
+    },
+    {
+      "base": "Type 1 effect slot at D",
+      "offset": "+$04",
+      "size": 3,
+      "meaning": "X represented by a fractional byte and an integer word. The player writes only +$05 and +$06. Motion uses the full fixed-point value.",
+      "refs": [
+        "818AF2",
+        "81F321"
+      ]
+    },
+    {
+      "base": "Type 1 effect slot at D",
+      "offset": "+$07",
+      "size": 3,
+      "meaning": "Y represented by a fractional byte and an integer word. The movement helper subtracts positive upward speed.",
+      "refs": [
+        "818AF7",
+        "81F321"
+      ]
+    },
+    {
+      "base": "Type 1 effect slot at D",
+      "offset": "+$0A",
+      "size": 1,
+      "meaning": "Type 1 selector $0E. Both walker calls use the same word at $80:F3EB.",
+      "refs": [
+        "818AE3",
+        "80D36B",
+        "80D392"
+      ]
+    },
+    {
+      "base": "Type 1 effect slot at D",
+      "offset": "+$0B",
+      "size": 1,
+      "meaning": "Subtype at allocation, then the direction accumulator. Two increments occur per turn. Only the lookup copy is masked to five bits.",
+      "refs": [
+        "818AEB",
+        "81F2F6",
+        "81F2FB",
+        "81F336",
+        "81F338",
+        "81F33C"
+      ]
+    },
+    {
+      "base": "Type 1 effect slot at D",
+      "offset": "+$0C",
+      "size": 1,
+      "meaning": "Turn interval starts at one and grows by one after each turn. The eleventh threshold would fall at update 66, after the normal expiration.",
+      "refs": [
+        "81F2E6",
+        "81F32E",
+        "81F332"
+      ]
+    },
+    {
+      "base": "Type 1 effect slot at D",
+      "offset": "+$0D",
+      "size": 1,
+      "meaning": "Lifetime starts at 64. The first decrement occurs on the movement phase, after the second script call.",
+      "refs": [
+        "81F2EC",
+        "81F2F4",
+        "81F355",
+        "81F359"
+      ]
+    },
+    {
+      "base": "Type 1 effect slot at D",
+      "offset": "+$0E",
+      "size": 1,
+      "meaning": "Visibility byte refreshed by the outer wrapper. A zero after that call forces early cleanup. The ordinary walker clears bit 7 before invoking the actor.",
+      "refs": [
+        "80D369",
+        "81F2CB",
+        "81F2CF",
+        "81F2D3"
+      ]
+    },
+    {
+      "base": "Type 1 effect slot at D",
+      "offset": "+$11",
+      "size": 1,
+      "meaning": "Attribute byte initialized to $32.",
+      "refs": [
+        "81F314"
+      ]
+    },
+    {
+      "base": "Type 1 effect slot at D",
+      "offset": "+$16",
+      "size": 1,
+      "meaning": "Control selector $1D installed before invoking script zero.",
+      "refs": [
+        "81F318",
+        "81F31C"
+      ]
+    },
+    {
+      "base": "Type 1 effect slot at D",
+      "offset": "+$1A",
+      "size": 2,
+      "meaning": "Signed horizontal 8.8 velocity. Double the chosen horizontal component at launch and on every turn.",
+      "refs": [
+        "81F306",
+        "81F347"
+      ]
+    },
+    {
+      "base": "Type 1 effect slot at D",
+      "offset": "+$1C",
+      "size": 2,
+      "meaning": "Signed upward 8.8 velocity. A single table component is used initially. After update 1 each new value is doubled.",
+      "refs": [
+        "81F30C",
+        "81F34D"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$0000",
+      "size": 1,
+      "meaning": "Group subtype base, zero then eight. The entry at $81:8AD3 bypasses the initial clear.",
+      "refs": [
+        "818AD0",
+        "818AE8",
+        "818B19"
+      ]
+    },
+    {
+      "base": "Player slot at $0BA8",
+      "offset": "+$8B",
+      "size": 1,
+      "meaning": "Countdown for the long death interval. The repeated-group condition is checked before decrement.",
+      "refs": [
+        "818B0D",
+        "818B1F"
+      ]
+    },
+    {
+      "base": "ROM data bank $86",
+      "offset": "$DC66",
+      "size": 16,
+      "meaning": "One byte per player-supplied subtype. Parameters 0..7 map to 4i, and 8..15 map to 4(i-8)+2. Both groups therefore use even direction numbers.",
+      "refs": [
+        "81F2F6",
+        "81F2F8"
+      ]
+    },
+    {
+      "base": "ROM data bank $86",
+      "offset": "$EE37",
+      "size": 128,
+      "meaning": "32 signed velocity pairs of four bytes each, horizontal then upward. This producer uses the even rows. For subtype 0 the first integration uses (0,512), followed by (456,914) after the initial turn.",
+      "refs": [
+        "81F302",
+        "81F309",
+        "81F343",
+        "81F349"
+      ]
+    }
+  ],
+  "pointers": [
+    {
+      "at": "80F3EB",
+      "width": 2,
+      "bank": "80",
+      "target": "80F49D",
+      "use": "80D36F",
+      "meaning": "Directory $F3CF + $1C contains the type 1 $0E bridge word. Both walker instructions read this table."
+    },
+    {
+      "at": "80F49E",
+      "width": 3,
+      "bank": "81",
+      "target": "81F2C6",
+      "use": "80F49D",
+      "meaning": "Long-call operand for the death effect."
+    },
+    {
+      "at": "81F2D8",
+      "width": 2,
+      "bank": "81",
+      "target": "81F2DC",
+      "use": "81F2C8",
+      "meaning": "Phase 0 initializes the record."
+    },
+    {
+      "at": "81F2DA",
+      "width": 2,
+      "bank": "81",
+      "target": "81F321",
+      "use": "81F2C8",
+      "meaning": "Phase 2 executes motion and timer logic."
+    },
+    {
+      "at": "81F2CC",
+      "width": 3,
+      "bank": "82",
+      "target": "8280B4",
+      "use": "81F2CB",
+      "meaning": "Shared visibility refresh after phase return."
+    },
+    {
+      "at": "81F2D4",
+      "width": 3,
+      "bank": "82",
+      "target": "828398",
+      "use": "81F2D3",
+      "meaning": "Direct offscreen release."
+    },
+    {
+      "at": "81F31D",
+      "width": 3,
+      "bank": "84",
+      "target": "848F07",
+      "use": "81F31C",
+      "meaning": "Initialize the script."
+    },
+    {
+      "at": "81F322",
+      "width": 3,
+      "bank": "82",
+      "target": "82820A",
+      "use": "81F321",
+      "meaning": "Signed two-axis motion service."
+    },
+    {
+      "at": "81F326",
+      "width": 3,
+      "bank": "84",
+      "target": "848EEA",
+      "use": "81F325",
+      "meaning": "First script advancement."
+    },
+    {
+      "at": "81F352",
+      "width": 3,
+      "bank": "84",
+      "target": "848EEA",
+      "use": "81F351",
+      "meaning": "Second script advancement, also reached without a turn."
+    },
+    {
+      "at": "81F35A",
+      "width": 3,
+      "bank": "82",
+      "target": "828398",
+      "use": "81F359",
+      "meaning": "Expiration call returns locally before the visibility check."
+    },
+    {
+      "at": "818AD9",
+      "width": 3,
+      "bank": "82",
+      "target": "8282D3",
+      "use": "818AD8",
+      "meaning": "Search the small-effect pool."
+    },
+    {
+      "at": "818B1D",
+      "width": 2,
+      "bank": "81",
+      "target": "818AD3",
+      "use": "818B1C",
+      "meaning": "Repeated death emission starts after the base clear."
+    }
+  ],
+  "gaps": [
+    "Static timing counts active phase calls, excluding initialization and the restricted pass for positive status. Visibility, pool occupancy and player scheduling can change the actual number of live effects and visible frames.",
+    "The known player producer supplies only subtypes 0 through 15. No bounds check precedes the direction lookup and no other caller range is assumed. Table interpretations use the ordinary X1 DBR $86 convention. No live bank or execution trace was taken.",
+    "BaseEngine invokes CreateXDieExplosionEffect. In XDieExplosion.cs the HUD computes geometric offsets from a shared frame counter, radius and phase, with default MaxFrames 68. The observed ROM advances independent type 1 records with explicit fixed-point velocities and visibility culling. The defaults do not establish effective runtime settings or a measured display difference."
+  ]
+}

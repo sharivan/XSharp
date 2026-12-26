@@ -1,0 +1,947 @@
+{
+  "id": "x3-actor-3a",
+  "game": "X3",
+  "title": "Ride Armor contact clears four foreground columns",
+  "summary": "Static X3 USA SHA-1 B226F7EC59283B05C1E276E2F433893F45027CAC. Across 15 physical streams the only type-three ID $3A row is stage 05 index 143 at $3C:E484, subtype zero at (3280,1488). It also appears as original_object in the Catfish package. Standing contact from the vehicle starts the sequence. On active visits one and seventeen after contact, columns X=3272 and 3288 then 3256 and 3304 receive patch zero at Y=1480 and 1496. The package's default foreground scene 82 maps all eight cells to collision $3B. The two-word vertical replacement writes map zero, whose package collision is zero. Effects use a different vertical origin. The next outer dispatch releases the slot without rearming its source marker.",
+  "sources": [
+    "EnemyExtractor/RomImage.cs",
+    "MegaEDXCore/MegaEDX/MMXCore.cs",
+    "XSharp.LevelSandbox/Assets/Levels/X3/05.xlevel",
+    "docs/enemies/native/review/X3-DrillWaying.md",
+    "docs/parity/native-code/x3/x3-ride-dock.md",
+    "docs/parity/native-code/x3/x3-event-1b.md",
+    "docs/parity/native-code/x3/x3-actor-hanging-rock.md",
+    "XSharp.Enemies.X3/Roster.cs"
+  ],
+  "blocks": [
+    {
+      "at": "80DD1A",
+      "count": 7,
+      "m": 16,
+      "x": 8,
+      "role": "Regular enemy directory lookup in the inventory's bank-$80 mirror.",
+      "notes": {
+        "80DD1A": "The regular pass already selected byte indexes. Narrow A after the coordinate snapshot.",
+        "80DD1E": "Clear bit 7 of the submission flag.",
+        "80DD20": "Read the actor ID, excluding subtype.",
+        "80DD22": "Double $3A to a byte displacement of $74.",
+        "80DD24": "Jump through the program-bank word at $FA2F + $74."
+      }
+    },
+    {
+      "at": "80FC29",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Enemy ID $3A bridge.",
+      "notes": {
+        "80FC29": "Long call to the bank-$01 controller.",
+        "80FC2D": "Return to the enemy loop after the long return."
+      }
+    },
+    {
+      "at": "01CCC4",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Six outer handlers share the long return.",
+      "notes": {
+        "01CCC4": "Read the outer state as an even offset.",
+        "01CCC6": "Select a bank-$01 word from $CCCA. No local bounds check.",
+        "01CCC9": "Return to the bridge."
+      }
+    },
+    {
+      "at": "01CCD6",
+      "count": 13,
+      "m": 8,
+      "x": 8,
+      "role": "Initialize a stationary, non-drawing contact controller.",
+      "notes": {
+        "01CCD6": "The common initializer clears motion and reads ID-minus-one row $06:E3AB. It returns with byte A and indexes.",
+        "01CCDC": "Set the submission selector to $0C. The corresponding $02:D678 word leads directly to RTL.",
+        "01CCE0": "Set +$30 to one.",
+        "01CCE4": "Select the normal pass for the next dispatch.",
+        "01CCE6": "Start in the contact test.",
+        "01CCE8": "Use a word accumulator for the descriptor offset.",
+        "01CCED": "Store $C616 under the normal DB=$06 convention.",
+        "01CCEF": "Return to byte A. Initialization performs no contact test."
+      }
+    },
+    {
+      "at": "01CCF2",
+      "count": 6,
+      "m": 8,
+      "x": 8,
+      "role": "Alternate outer state six.",
+      "notes": {
+        "01CCF4": "The high bit of +$33 forces the shared service immediately.",
+        "01CCF6": "Otherwise predecrement +$30.",
+        "01CCF8": "A nonzero remainder executes the normal pass on this visit.",
+        "01CCFA": "The high-bit or expiry path invokes the common response service."
+      }
+    },
+    {
+      "at": "01CCFF",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Outer state eight resumes normal processing.",
+      "notes": {
+        "01CD01": "Restore state two.",
+        "01CD03": "Run it immediately without reinitializing the timer."
+      }
+    },
+    {
+      "at": "01CD05",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Outer displacement $0A.",
+      "notes": {
+        "01CD05": "Delegate to the common interaction service. No local transition follows."
+      }
+    },
+    {
+      "at": "01CD0A",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "Active pass runs its inner handler even when the submission check returns offscreen.",
+      "notes": {
+        "01CD0A": "The submission service updates +$0E. This controller never branches on it here.",
+        "01CD0E": "Read inner displacement zero or two.",
+        "01CD10": "Call the vehicle test or the two-wave sequence."
+      }
+    },
+    {
+      "at": "01CD18",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Outer state four releases without rearming the marker.",
+      "notes": {
+        "01CD18": "Enter $02:D928 directly, skipping the marker clear at $02:D917."
+      }
+    },
+    {
+      "at": "01CD1D",
+      "count": 12,
+      "m": 8,
+      "x": 8,
+      "role": "Start only on the standing-contact bit returned by the vehicle pass.",
+      "notes": {
+        "01CD1F": "Replace +$2C with $80 each attempt, clearing last visit's low bits.",
+        "01CD21": "Test the occupied vehicle record, temporarily using its second descriptor.",
+        "01CD27": "Keep the bit set at $04:C021 by the upper contact response.",
+        "01CD29": "Neither side separation nor an underside hit starts the countdown.",
+        "01CD2B": "Reset the four-entry offset cursor.",
+        "01CD2F": "Prime 32. Do not decrement on this contact visit.",
+        "01CD33": "Use the wave handler next. It does not retest the vehicle."
+      }
+    },
+    {
+      "at": "01CD36",
+      "count": 15,
+      "m": 8,
+      "x": 8,
+      "role": "Four columns in two pairs, sixteen active visits apart.",
+      "notes": {
+        "01CD38": "Zero selects the release request immediately.",
+        "01CD3A": "On the initialized path counts 32 and 16 have their low nibble clear.",
+        "01CD3C": "Otherwise just decrement.",
+        "01CD3E": "Request two effects for the current column.",
+        "01CD41": "Apply its two-cell foreground change, regardless of effect allocation.",
+        "01CD44": "Advance to the second column.",
+        "01CD46": "Request the second pair of effects.",
+        "01CD49": "Apply the second column change.",
+        "01CD4C": "Advance again. The two waves leave indices two and four.",
+        "01CD52": "After the second wave schedule release before decrementing. The counter still reads 16.",
+        "01CD54": "First wave leaves 31. Visits two through sixteen bring it to 16."
+      }
+    },
+    {
+      "at": "01CD57",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Queue termination rather than clearing the slot inside the inner handler.",
+      "notes": {
+        "01CD59": "Set outer state four. Release runs at the next outer dispatch."
+      }
+    },
+    {
+      "at": "01CD5C",
+      "count": 18,
+      "m": 8,
+      "x": 8,
+      "role": "Compute the patch origin with an eight-bit horizontal addition and a word vertical subtraction.",
+      "notes": {
+        "01CD5E": "Y indexes one byte per column.",
+        "01CD61": "Load full integer X, including the high byte retained while A narrows.",
+        "01CD66": "Add only to the low byte. No carry or borrow propagates to the high byte.",
+        "01CD6B": "Store the recombined X word. At X=3280 none of the four additions crosses a 256-pixel page.",
+        "01CD71": "Subtract eight from the integer Y word.",
+        "01CD74": "The placed patch origin has Y=1480.",
+        "01CD77": "Clear the accumulator high byte before selecting the patch.",
+        "01CD7C": "Use selector zero on every call.",
+        "01CD7E": "Stage five resolves selector zero to $05:EB83. The reader saves and restores DB, D and status."
+      }
+    },
+    {
+      "at": "01CD83",
+      "count": 11,
+      "m": 8,
+      "x": 8,
+      "role": "Two packed signed effect coordinates for each column.",
+      "notes": {
+        "01CD85": "Read the same one-byte cursor as the map change.",
+        "01CD88": "Place zero in the hidden high byte for the first Y offset.",
+        "01CD89": "Load the horizontal offset without changing the high byte.",
+        "01CD8C": "Request an effect at actor Y. The helper preserves this byte-sized Y index.",
+        "01CD92": "Park 16 in the hidden high byte.",
+        "01CD93": "Read the same X displacement again.",
+        "01CD96": "Request another effect 16 pixels lower. Allocation failure does not divert subsequent map processing."
+      }
+    },
+    {
+      "at": "04BF72",
+      "count": 24,
+      "m": 8,
+      "x": 8,
+      "role": "Vehicle-specific contact gate and temporary descriptor switch.",
+      "notes": {
+        "04BF72": "Preserve the caller's status.",
+        "04BF75": "Index the vehicle with a word register.",
+        "04BF7C": "A zero active byte skips collision.",
+        "04BF83": "Require a nonzero low seven bits at vehicle +$27.",
+        "04BF85": "Select the vehicle at $0CC8.",
+        "04BF8E": "Advance its descriptor pointer by one five-byte record.",
+        "04BF91": "Use the alternate record only for this pass.",
+        "04BF96": "The overlap routine returns carry set on contact and restores X.",
+        "04BF9A": "No overlap skips the response but still restores the pointer.",
+        "04BF9C": "Run the common separation logic with X naming the vehicle.",
+        "04BFA6": "Undo the five-byte displacement.",
+        "04BFA9": "Restore the descriptor pointer."
+      }
+    },
+    {
+      "at": "04BFAC",
+      "count": 1,
+      "m": 16,
+      "x": 16,
+      "role": "Restore the saved status on all vehicle paths.",
+      "notes": {
+        "04BFAC": "The normal path arrives with word A. An inactive vehicle can arrive with byte A. PLP restores the original byte widths in either case."
+      }
+    },
+    {
+      "at": "04BFAD",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Return to the trigger with byte registers.",
+      "notes": {
+        "04BFAD": "The trigger reads +$2C, independent of the recovered condition flags."
+      }
+    },
+    {
+      "at": "04BFE0",
+      "count": 3,
+      "m": 16,
+      "x": 16,
+      "role": "Only shallow vertical penetration can produce the tested bit.",
+      "notes": {
+        "04BFE0": "Read the vertical overlap count computed in $04:CD53.",
+        "04BFE3": "Use an unsigned word comparison.",
+        "04BFE6": "Counts below eight choose the vertical response. The other branch moves the vehicle sideways."
+      }
+    },
+    {
+      "at": "04C016",
+      "count": 8,
+      "m": 16,
+      "x": 16,
+      "role": "A negative signed vertical response distinguishes the vehicle standing above the trigger.",
+      "notes": {
+        "04C019": "Use the sign of the corrected vertical overlap word.",
+        "04C01C": "The nonnegative path bypasses the actor's bit-zero setter.",
+        "04C021": "Set bit zero of actor +$2C using a word TSB. The adjacent byte is preserved.",
+        "04C029": "The vehicle base is $0CC8, so the player-only resets are skipped."
+      }
+    },
+    {
+      "at": "04CD3A",
+      "count": 21,
+      "m": 16,
+      "x": 16,
+      "role": "Form the signed vertical overlap used by the response.",
+      "notes": {
+        "04CD3B": "Add the actor integer Y to its descriptor offset.",
+        "04CD3E": "Subtract vehicle integer Y.",
+        "04CD41": "Subtract the adjusted vehicle descriptor offset.",
+        "04CD43": "Nonnegative difference keeps a zero sign word.",
+        "04CD45": "Negative difference changes the sign scratch from zero to $FFFF.",
+        "04CD4B": "Store absolute center separation.",
+        "04CD50": "Subtract that separation from the sum of radii. Carry remains the overlap result.",
+        "04CD53": "Save penetration plus one. Valid touching edges therefore give one.",
+        "04CD55": "Word BIT at $0F sees the sign scratch in $10.",
+        "04CD57": "A negative actor-minus-vehicle center difference leaves the overlap positive.",
+        "04CD5D": "For an upper vehicle contact the overlap word is negative, giving the standing branch."
+      }
+    },
+    {
+      "at": "02DED5",
+      "count": 23,
+      "m": 8,
+      "x": 8,
+      "role": "The packed offsets for effects are sign-extended separately.",
+      "notes": {
+        "02DED5": "Preserve byte-mode status.",
+        "02DED8": "Save the packed word assembled through XBA.",
+        "02DEE1": "Skip sign extension for offsets $00 through $7F.",
+        "02DEE3": "Supply the high byte for negative X.",
+        "02DEE7": "Unlike patch X, this addition uses a full word.",
+        "02DEE9": "Store the effect's world X.",
+        "02DEF6": "The two Y values here are zero and sixteen, both nonnegative.",
+        "02DEFD": "Add the Y offset as a word.",
+        "02DEFF": "Store world Y.",
+        "02DF05": "Prepare a packed request for the effect allocator.",
+        "02DF08": "The allocator accepts the coordinates in scratch and returns even on a full pool."
+      }
+    },
+    {
+      "at": "04D6AE",
+      "count": 18,
+      "m": 16,
+      "x": 8,
+      "role": "An available short-lived effect slot receives integer coordinates without an owner link.",
+      "notes": {
+        "04D6AE": "Save word A and byte index status.",
+        "04D6B3": "Search $20-byte slots in [$1818,$1D18).",
+        "04D6B7": "A failed search jumps directly to the saved-status restore.",
+        "04D6B9": "Activate the slot.",
+        "04D6BE": "Use effect ID two.",
+        "04D6C4": "Copy request byte zero.",
+        "04D6CA": "Copy request byte one as subtype.",
+        "04D6CD": "Clear +$18.",
+        "04D6D5": "Write the integer X word.",
+        "04D6DB": "Write the integer Y word."
+      }
+    },
+    {
+      "at": "04D6DE",
+      "count": 1,
+      "m": 16,
+      "x": 16,
+      "role": "Restore the request caller.",
+      "notes": {
+        "04D6DE": "Success reaches PLP in word mode. Failure can arrive with byte A. The saved status is the same."
+      }
+    },
+    {
+      "at": "04D6DF",
+      "count": 1,
+      "m": 16,
+      "x": 8,
+      "role": "Long return to the packed-offset helper.",
+      "notes": {
+        "04D6DF": "The caller receives word A and byte indexes."
+      }
+    },
+    {
+      "at": "02C411",
+      "count": 24,
+      "m": 8,
+      "x": 8,
+      "role": "Resolve foreground selector zero for the placed stage.",
+      "notes": {
+        "02C411": "Save caller status and normalize the selector to a zero-extended byte.",
+        "02C418": "The byte selector doubles to a word displacement.",
+        "02C41F": "Set DB to $05.",
+        "02C423": "Use direct page zero, retaining the prepared origin at $2C and $2E.",
+        "02C424": "Select 16-bit A and indexes and clear carry.",
+        "02C42C": "Double the stage number. Stage five gives offset ten and a clear carry.",
+        "02C42F": "Add the relative table displacement $004C at $05:E743 to selector offset zero.",
+        "02C433": "Fetch the absolute bank-$05 word from $05:E785.",
+        "02C436": "The stream pointer is $EB83."
+      }
+    },
+    {
+      "at": "02C447",
+      "count": 3,
+      "m": 16,
+      "x": 16,
+      "role": "Check that the selected command stream is present.",
+      "notes": {
+        "02C447": "Read the first word through the bank-$05 pointer.",
+        "02C449": "The word $8501 is nonzero.",
+        "02C44B": "A zero word would return without writing."
+      }
+    },
+    {
+      "at": "02C44E",
+      "count": 2,
+      "m": 16,
+      "x": 16,
+      "role": "Select the foreground route.",
+      "notes": {
+        "02C44E": "The low bit of the first byte becomes carry.",
+        "02C44F": "Header $01 selects foreground and leaves the map base adjustment at zero."
+      }
+    },
+    {
+      "at": "02C46D",
+      "count": 12,
+      "m": 16,
+      "x": 16,
+      "role": "Decode one vertical two-cell run for each column.",
+      "notes": {
+        "02C470": "Reset the axis selector for the new run.",
+        "02C473": "Read the run byte and an adjacent byte.",
+        "02C475": "$85 becomes five after masking.",
+        "02C478": "The next run byte at offset eight is zero and ends this stream.",
+        "02C47A": "Shift five right once to get a count of two with carry set.",
+        "02C47B": "Clear carry would leave the horizontal axis selected.",
+        "02C480": "Increment the axis offset once.",
+        "02C483": "Increment again to select Y at offset two.",
+        "02C486": "Save the vertical stride mode.",
+        "02C488": "Store two cells remaining."
+      }
+    },
+    {
+      "at": "02C4C2",
+      "count": 3,
+      "m": 16,
+      "x": 16,
+      "role": "Foreground words are committed before the display eligibility check.",
+      "notes": {
+        "02C4C2": "The relative data displacement nine selects two zero words beginning at $05:EB8C.",
+        "02C4C4": "Replace the map word at $7E:2800 plus the resolved index.",
+        "02C4C8": "Check whether the change also needs a display request."
+      }
+    },
+    {
+      "at": "02C4D0",
+      "count": 8,
+      "m": 16,
+      "x": 16,
+      "role": "Advance the map location on the selected axis.",
+      "notes": {
+        "02C4D0": "Read axis offset two for Y.",
+        "02C4D6": "Move down one 16-pixel cell.",
+        "02C4D9": "Commit the next Y.",
+        "02C4DC": "Consume one word.",
+        "02C4DE": "Repeat while the two-cell run has an entry left."
+      }
+    },
+    {
+      "at": "02C4EB",
+      "count": 3,
+      "m": 16,
+      "x": 16,
+      "role": "Restore the caller state at the stream terminator.",
+      "notes": {
+        "02C4EB": "Return DB to the normal data bank.",
+        "02C4EC": "Restore the actor direct page.",
+        "02C4ED": "Recover byte A and indexes."
+      }
+    },
+    {
+      "at": "02C4EE",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Return from the patch call.",
+      "notes": {
+        "02C4EE": "Resume the pair sequence with byte widths."
+      }
+    },
+    {
+      "at": "02D928",
+      "count": 6,
+      "m": 8,
+      "x": 8,
+      "role": "Direct release leaves the marker pointed to by +$0C untouched.",
+      "notes": {
+        "02D92A": "Clear active and outer state.",
+        "02D92C": "Clear inner states.",
+        "02D92E": "Clear two status bytes.",
+        "02D930": "Restore byte A without changing the input index size."
+      }
+    }
+  ],
+  "fields": [
+    {
+      "base": "Enemy direct page, 64-byte slot",
+      "offset": "+$01",
+      "size": 1,
+      "meaning": "Outer state as an even byte displacement from zero to ten. Normal order is zero, two, four.",
+      "refs": [
+        "01CCC4",
+        "01CCE4",
+        "01CD59",
+        "02D92A"
+      ]
+    },
+    {
+      "base": "Enemy direct page, 64-byte slot",
+      "offset": "+$02",
+      "size": 1,
+      "meaning": "Nested state. Zero tests the vehicle once per visit. Two runs without another contact check.",
+      "refs": [
+        "01CCE6",
+        "01CD0E",
+        "01CD33"
+      ]
+    },
+    {
+      "base": "Enemy direct page, 64-byte slot",
+      "offset": "+$05",
+      "size": 2,
+      "meaning": "Integer actor X. The map origin changes only the low byte, whereas effects add a sign-extended word.",
+      "refs": [
+        "01CD61",
+        "01CD66",
+        "02DEE7"
+      ]
+    },
+    {
+      "base": "Enemy direct page, 64-byte slot",
+      "offset": "+$08",
+      "size": 2,
+      "meaning": "Integer actor Y. The two patch samples use Y minus eight and Y plus eight. Effects use Y and Y plus sixteen.",
+      "refs": [
+        "01CD6E",
+        "01CD71",
+        "02DEFD"
+      ]
+    },
+    {
+      "base": "Enemy direct page, 64-byte slot",
+      "offset": "+$0A",
+      "size": 1,
+      "meaning": "Enemy ID $3A. The regular dispatch ignores subtype. Neither local state checks +$0B.",
+      "refs": [
+        "80DD20"
+      ]
+    },
+    {
+      "base": "Enemy direct page, 64-byte slot",
+      "offset": "+$12",
+      "size": 1,
+      "meaning": "Submission offset $0C. The shared in-window dispatch uses $02:D66C + $0C, which points to the immediate return at $02:D68E.",
+      "refs": [
+        "01CCDC",
+        "01CD0A"
+      ]
+    },
+    {
+      "base": "Enemy direct page, 64-byte slot",
+      "offset": "+$20",
+      "size": 2,
+      "meaning": "Pointer $C616 to the centered contact descriptor. The first five bytes are signed X and Y offsets zero, radii 32 and 18, and trailing zero.",
+      "refs": [
+        "01CCED",
+        "01CD21"
+      ]
+    },
+    {
+      "base": "Enemy direct page, 64-byte slot",
+      "offset": "+$2C",
+      "size": 1,
+      "meaning": "Set to $80 before each contact attempt. Bit zero signals the standing response. The word TSB sets only that bit.",
+      "refs": [
+        "01CD1F",
+        "01CD25",
+        "04C021"
+      ]
+    },
+    {
+      "base": "Enemy direct page, 64-byte slot",
+      "offset": "+$30",
+      "size": 1,
+      "meaning": "One at initialization. Decremented only on the alternate state-six route here.",
+      "refs": [
+        "01CCE0",
+        "01CCF6"
+      ]
+    },
+    {
+      "base": "Enemy direct page, 64-byte slot",
+      "offset": "+$33",
+      "size": 1,
+      "meaning": "High bit bypasses the state-six countdown.",
+      "refs": [
+        "01CCF2",
+        "01CCF4"
+      ]
+    },
+    {
+      "base": "Enemy direct page, 64-byte slot",
+      "offset": "+$34",
+      "size": 1,
+      "meaning": "Countdown starts at 32. Emission tests precede decrement. The second pair at 16 exits without decrementing.",
+      "refs": [
+        "01CD2F",
+        "01CD36",
+        "01CD3A",
+        "01CD54"
+      ]
+    },
+    {
+      "base": "Enemy direct page, 64-byte slot",
+      "offset": "+$35",
+      "size": 1,
+      "meaning": "Unscaled X-offset cursor. Pairs consume indices 0 and 1, then 2 and 3. Reaching four prevents a fifth read on the normal path.",
+      "refs": [
+        "01CD2B",
+        "01CD44",
+        "01CD4C",
+        "01CD50",
+        "01CD5C",
+        "01CD83"
+      ]
+    },
+    {
+      "base": "Data bank $06",
+      "offset": "$C620",
+      "size": 4,
+      "meaning": "Four displacement bytes in use order, -8, +8, -24, +24 when interpreted as signed. The map routine adds the raw byte to X low only.",
+      "refs": [
+        "01CD66",
+        "01CD89",
+        "01CD93"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$0CC8",
+      "size": 1,
+      "meaning": "Vehicle record active byte. A zero value rejects contact.",
+      "refs": [
+        "04BF77",
+        "04BF85"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$0CEF",
+      "size": 1,
+      "meaning": "Vehicle +$27. Require at least one of the low seven bits.",
+      "refs": [
+        "04BF7E",
+        "04BF81"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$0CE8",
+      "size": 2,
+      "meaning": "Vehicle +$20. Its contact pointer temporarily advances by five and is restored before return.",
+      "refs": [
+        "04BF8A",
+        "04BF91",
+        "04BFA9"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$0006",
+      "size": 2,
+      "meaning": "Unsigned vertical penetration count including touching as one. An accepted contact must give less than eight to enter vertical response.",
+      "refs": [
+        "04CD53",
+        "04BFE0"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$0002",
+      "size": 2,
+      "meaning": "Signed contact response word in the overlap pass. The packed effect helper later reuses this address for effect Y.",
+      "refs": [
+        "04CD5D",
+        "04C019",
+        "02DEFF"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$002C",
+      "size": 4,
+      "meaning": "Two integer origin words for the foreground command, independent of the actor's +$2C status byte.",
+      "refs": [
+        "01CD6B",
+        "01CD74"
+      ]
+    },
+    {
+      "base": "Bank $05 stage directory",
+      "offset": "$E743",
+      "size": 2,
+      "meaning": "Stage five contributes $004C relative to $E739. Selector zero therefore reads the pointer at $E785.",
+      "refs": [
+        "02C42F",
+        "02C433"
+      ]
+    },
+    {
+      "base": "Bank $05 map command",
+      "offset": "$EB83",
+      "size": 13,
+      "meaning": "Foreground flag one, run $85, two zero origin displacements, relative data offset nine, next-run terminator zero and two zero map words. Low seven bits of $85 give five, which shifts to length two with the vertical bit set.",
+      "refs": [
+        "02C433",
+        "02C447",
+        "02C473",
+        "02C47A",
+        "02C4C2"
+      ]
+    },
+    {
+      "base": "Bank $7E foreground",
+      "offset": "$2800 + X",
+      "size": 2,
+      "meaning": "One replacement word per addressed 16-pixel map cell. Each invocation visits two successive Y cells. Each store precedes its own display check.",
+      "refs": [
+        "02C4C4",
+        "02C4C8",
+        "02C4D6"
+      ]
+    }
+  ],
+  "pointers": [
+    {
+      "at": "80FAA3",
+      "target": "80FC29",
+      "width": 2,
+      "use": "80DD24",
+      "meaning": "ID $3A uses the word at index $74 of the $80:FA2F dispatch table.",
+      "bank": "80"
+    },
+    {
+      "at": "80FC2A",
+      "target": "01CCC4",
+      "width": 3,
+      "use": "80FC29",
+      "meaning": "Long call operand for the sole assigned bridge."
+    },
+    {
+      "at": "01CCCA",
+      "target": "01CCD6",
+      "width": 2,
+      "use": "01CCC6",
+      "meaning": "Outer offset $00. Initialize.",
+      "bank": "01"
+    },
+    {
+      "at": "01CCCC",
+      "target": "01CD0A",
+      "width": 2,
+      "use": "01CCC6",
+      "meaning": "Outer offset $02. Test contact or run the current pair.",
+      "bank": "01"
+    },
+    {
+      "at": "01CCCE",
+      "target": "01CD18",
+      "width": 2,
+      "use": "01CCC6",
+      "meaning": "Outer offset $04. Release without rearming.",
+      "bank": "01"
+    },
+    {
+      "at": "01CCD0",
+      "target": "01CCF2",
+      "width": 2,
+      "use": "01CCC6",
+      "meaning": "Outer offset $06. Timed alternate response.",
+      "bank": "01"
+    },
+    {
+      "at": "01CCD2",
+      "target": "01CCFF",
+      "width": 2,
+      "use": "01CCC6",
+      "meaning": "Outer offset $08. Resume active processing.",
+      "bank": "01"
+    },
+    {
+      "at": "01CCD4",
+      "target": "01CD05",
+      "width": 2,
+      "use": "01CCC6",
+      "meaning": "Outer offset $0A. Delegate to the shared interaction helper.",
+      "bank": "01"
+    },
+    {
+      "at": "01CD14",
+      "target": "01CD1D",
+      "width": 2,
+      "use": "01CD10",
+      "meaning": "Inner zero waits for vehicle contact.",
+      "bank": "01"
+    },
+    {
+      "at": "01CD16",
+      "target": "01CD36",
+      "width": 2,
+      "use": "01CD10",
+      "meaning": "Inner two consumes the countdown and applies both pairs.",
+      "bank": "01"
+    },
+    {
+      "at": "01CCEB",
+      "target": "06C616",
+      "width": 2,
+      "use": "01CCEA",
+      "meaning": "Immediate low word of the actor descriptor, used with DB=$06.",
+      "bank": "06"
+    },
+    {
+      "at": "05E785",
+      "target": "05EB83",
+      "width": 2,
+      "use": "02C433",
+      "meaning": "Stage five, selector zero. The root holds a relative first level and an absolute bank-$05 second level.",
+      "bank": "05"
+    },
+    {
+      "at": "01CCD7",
+      "target": "02E15C",
+      "width": 3,
+      "use": "01CCD6",
+      "meaning": "Common five-byte row initialization."
+    },
+    {
+      "at": "01CCFB",
+      "target": "02DB3F",
+      "width": 3,
+      "use": "01CCFA",
+      "meaning": "Outer state six response."
+    },
+    {
+      "at": "01CD06",
+      "target": "02DDF6",
+      "width": 3,
+      "use": "01CD05",
+      "meaning": "Alternate interaction."
+    },
+    {
+      "at": "01CD0B",
+      "target": "02D636",
+      "width": 3,
+      "use": "01CD0A",
+      "meaning": "Visibility and submission."
+    },
+    {
+      "at": "01CD19",
+      "target": "02D928",
+      "width": 3,
+      "use": "01CD18",
+      "meaning": "Direct release."
+    },
+    {
+      "at": "01CD22",
+      "target": "04BF72",
+      "width": 3,
+      "use": "01CD21",
+      "meaning": "Vehicle overlap pass."
+    },
+    {
+      "at": "01CD3F",
+      "target": "01CD83",
+      "width": 2,
+      "use": "01CD3E",
+      "meaning": "First effect pair.",
+      "bank": "01"
+    },
+    {
+      "at": "01CD42",
+      "target": "01CD5C",
+      "width": 2,
+      "use": "01CD41",
+      "meaning": "First column.",
+      "bank": "01"
+    },
+    {
+      "at": "01CD47",
+      "target": "01CD83",
+      "width": 2,
+      "use": "01CD46",
+      "meaning": "Second effect pair.",
+      "bank": "01"
+    },
+    {
+      "at": "01CD4A",
+      "target": "01CD5C",
+      "width": 2,
+      "use": "01CD49",
+      "meaning": "Second column.",
+      "bank": "01"
+    },
+    {
+      "at": "01CD7F",
+      "target": "02C411",
+      "width": 3,
+      "use": "01CD7E",
+      "meaning": "Stage-specific map command."
+    },
+    {
+      "at": "01CD8D",
+      "target": "02DED5",
+      "width": 3,
+      "use": "01CD8C",
+      "meaning": "Effect with zero Y displacement."
+    },
+    {
+      "at": "01CD97",
+      "target": "02DED5",
+      "width": 3,
+      "use": "01CD96",
+      "meaning": "Effect with +16 Y displacement."
+    },
+    {
+      "at": "04BF97",
+      "target": "04CC5C",
+      "width": 3,
+      "use": "04BF96",
+      "meaning": "Overlap using the alternate vehicle descriptor."
+    },
+    {
+      "at": "04BF9D",
+      "target": "04BFCF",
+      "width": 3,
+      "use": "04BF9C",
+      "meaning": "Separation and standing-bit output."
+    },
+    {
+      "at": "02DF09",
+      "target": "04D6AE",
+      "width": 3,
+      "use": "02DF08",
+      "meaning": "Attempt effect allocation."
+    },
+    {
+      "at": "04D6B4",
+      "target": "02D859",
+      "width": 3,
+      "use": "04D6B3",
+      "meaning": "Find a free 32-byte effect slot."
+    },
+    {
+      "at": "02C4C9",
+      "target": "02C4EF",
+      "width": 2,
+      "use": "02C4C8",
+      "meaning": "Post-write display check.",
+      "bank": "02"
+    }
+  ],
+  "gaps": [
+    "The title describes observed code behavior only. A canonical actor name and a dedicated managed receiver were not established. An original_object entry confirms placement only.",
+    "The normal sequence assumes standard DB=$06, the stage-five foreground, successful marker admission and uninterrupted dispatch. It does not establish that a Ride Armor reaches this position during live play. The alternate external states six, eight and ten have local handlers but no proven entry transition in this controller.",
+    "The patch address uses byte-only X arithmetic. Other positions crossing a 256-pixel page could diverge from the effect coordinates. The eight inspected package cells describe the initial state. Earlier map edits, actual effect allocation, display timing and live traversal were not tested."
+  ]
+}

@@ -1,0 +1,1224 @@
+{
+  "id": "x2-shared-00c4ec",
+  "game": "X2",
+  "title": "Pause workspace, recovered parts and armor mask order",
+  "summary": "The X2 pause service borrows seven $20-byte records during opening and active input. It visits up to three armor overlays and always selects a base variant. All three recovered parts remain visible regardless of weapons. A partial set disappears only when the eight stage weapons are owned. The active caller tests input after this pass. XSharp reproduces the recovered-part gate, but its session view reverses the four X2 armor bits relative to the original mask used in the capture and fixture pipeline.",
+  "sources": [
+    "docs/parity/native-code/x2/x2-pause-open.md",
+    "docs/parity/native-code/x2/x2-pause-return.md",
+    "docs/native-pause-menus.md",
+    "docs/parity/native-code/x2/x2-service-08b97c.md",
+    "docs/parity/native-code/x2/x2-air-dash.md",
+    "docs/parity/native-code/x2/x2-body-giga-crush.md",
+    "docs/parity/native-code/x2/x2-buster-storage.md",
+    "XSharp/Engine/NativePauseMenu.cs",
+    "XSharp/Engine/PlayerArmor.cs",
+    "XSharp/Engine/Games/GameManager.cs",
+    "XSharpShared/Engine/Menus/X2PauseMenuRaster.cs",
+    "XSharpShared/Graphics/Snes/SnesMenuPackage.cs",
+    "XSharp.Tests/X2PauseMenuTests.cs",
+    "tools/parity/build_pause_menu_fixtures.py",
+    "tools/parity/capture_pause_menu.py",
+    "tools/PauseMenuExtractor/Program.cs",
+    "docs/parity/native-code/x2/x2-service-00d25a.md"
+  ],
+  "blocks": [
+    {
+      "at": "00C4EC",
+      "m": 8,
+      "x": 8,
+      "count": 33,
+      "role": "Select the armor records and the base variant.",
+      "notes": {
+        "00C4EC": "All three callers enter M8/X8 with D=$1ED8. Save status and D. A, X and Y are scratch. Absolute indexed tables below rely on DB=$06.",
+        "00C4EE": "Force both widths to eight bits. Each PEA and PLD pair still installs a full 16-bit direct page.",
+        "00C4F0": "First of seven borrowed records spaced $20 bytes apart. No pool allocation or active-byte test is used.",
+        "00C4F9": "Mask $08 is the X2 leg upgrade. When absent skip this record, including its draw request.",
+        "00C4FD": "Write selector four for D=$1818.",
+        "00C502": "Switch D even if the previous record was skipped.",
+        "00C50B": "Mask $04 selects the body record at $1838.",
+        "00C50F": "Set selector three.",
+        "00C51D": "Mask $02 selects the arm record at $1858.",
+        "00C521": "Set selector two.",
+        "00C526": "The base record at $1878 is always visited.",
+        "00C52D": "Helmet bit zero chooses between selectors zero and one. The high nibble of $1FD0 has no role here.",
+        "00C531": "There is no conditional skip when the helmet is absent."
+      }
+    },
+    {
+      "at": "00C534",
+      "m": 8,
+      "x": 8,
+      "count": 8,
+      "role": "Hide incomplete sets after the eight stage weapons are owned.",
+      "notes": {
+        "00C534": "AND the three progression bytes. BMI uses only the shared high bit.",
+        "00C53D": "All three high bits set bypass the inventory test and its scratch writes, even with all weapons owned.",
+        "00C53F": "Incomplete set. Save the current D and build an eight-bit weapon mask using D=0.",
+        "00C543": "Read absolute scratch $0000 even though D was restored to $1878. The caller recomputes Z with CMP.",
+        "00C548": "Only an all-ones weapon mask suppresses the entire incomplete set. No recovery byte is modified."
+      }
+    },
+    {
+      "at": "00C54A",
+      "m": 8,
+      "x": 8,
+      "count": 23,
+      "role": "Queue each recovered part in native record order.",
+      "notes": {
+        "00C54D": "Skip the body when $1FD7 bit seven is clear.",
+        "00C54F": "Body uses $1898 and selector zero.",
+        "00C55D": "Skip the legs when $1FD8 bit seven is clear.",
+        "00C55F": "Legs use $18B8 and selector one.",
+        "00C56D": "Skip the head when $1FD6 bit seven is clear.",
+        "00C56F": "Head uses $18D8 and selector two. Record order differs from the increasing inventory-address order.",
+        "00C57A": "All paths restore the incoming menu D exactly once.",
+        "00C57B": "PLP restores status, including carry and widths. No register or Boolean result is required by any caller.",
+        "00C557": "Submit the first recovered-part record after the armor group. Skipped records do not consume a queue entry.",
+        "00C577": "At most seven attempts in the full pass. A capacity limit can decline later attempts independently of the eligibility flags."
+      }
+    },
+    {
+      "at": "00C57C",
+      "m": 8,
+      "x": 8,
+      "count": 1,
+      "role": "Return to the active handler or outer phase dispatcher.",
+      "notes": {
+        "00C57C": "After a tail JMP this RTS returns to $00:C0BD. After the active JSR it returns to $00:C186."
+      }
+    },
+    {
+      "at": "00C57D",
+      "m": 8,
+      "x": 8,
+      "count": 21,
+      "role": "Initialize the current armor or base record only once.",
+      "notes": {
+        "00C57F": "Any nonzero +$01 skips reinitialization. Changing +$0B alone does not refresh an already initialized record.",
+        "00C581": "Clear the high bytes of both integer coordinates. All four records share one position.",
+        "00C58D": "Use the byte selector as an unscaled index in the current data bank.",
+        "00C58F": "The five byte entries at $06:9B97 supply the base, helmet base, arms, body and legs in index order. The submission order runs the overlays in reverse before the base.",
+        "00C596": "Store the common attribute byte. The part records use a different value.",
+        "00C598": "Queue offset zero selects the first word of the shared directory.",
+        "00C59E": "Change the initialization byte from zero to one. No activation byte is needed.",
+        "00C5A2": "Pass a fixed selector to the shared setup service. It saves and restores DB and the M8/X8 flags.",
+        "00C5A6": "Also reached on every later eligible visit. Camera rejection and queue exhaustion do not clear +$01."
+      }
+    },
+    {
+      "at": "00C5AB",
+      "m": 8,
+      "x": 8,
+      "count": 21,
+      "role": "Initialize and resubmit one recovered-part record.",
+      "notes": {
+        "00C5AD": "An initialized record jumps straight to the camera and queue helper.",
+        "00C5B1": "All three part records use the same family.",
+        "00C5B5": "This attribute distinguishes the recovered records from the armor group.",
+        "00C5B7": "Select the same queue as the armor records.",
+        "00C5BD": "Zero-extend both coordinate bytes into integer words.",
+        "00C5C1": "Use the body, legs, head ordinal directly. It is independent of the campaign mask value.",
+        "00C5C3": "Read one X byte from the first three-byte array in DB=$06.",
+        "00C5C8": "Read the corresponding Y byte from the following array.",
+        "00C5CD": "Mark initialized before the setup call.",
+        "00C5D1": "Use the ordinal as the selector within the common family.",
+        "00C5D5": "There is no per-visit selector advance. Submit the current record using the shared camera bounds."
+      }
+    },
+    {
+      "at": "00A106",
+      "m": 8,
+      "x": 8,
+      "count": 6,
+      "role": "Wrap the weapon ownership scan with a direct-page switch.",
+      "notes": {
+        "00A106": "Save the current temporary record page, not the outer pause page.",
+        "00A10A": "Use D=0 for the mask and count. This entry relies on M8/X8 from the caller.",
+        "00A10B": "A direct call to $00:A110 would instead place the two scratch outputs at the current D.",
+        "00A10E": "PLD restores $1878 and clears N and Z for this caller. Carry from CMP survives. The caller reads and compares the absolute scratch mask again."
+      }
+    },
+    {
+      "at": "00A110",
+      "m": 8,
+      "x": 8,
+      "count": 15,
+      "role": "Build the ownership mask and count.",
+      "notes": {
+        "00A110": "Clear the mask and count independently.",
+        "00A114": "Start at byte offset fourteen. Read $1FC9, $1FC7 and so on down to $1FBB.",
+        "00A116": "Shift the accumulated bits left before inserting the next tested bit at position zero.",
+        "00A118": "BIT copies ownership bit six to V. Energy and bit seven do not count.",
+        "00A11B": "Unowned entries still contribute a zero bit to the mask.",
+        "00A11F": "Set bit zero and count the owned entry.",
+        "00A125": "Two byte decrements terminate at X=$FE after eight iterations. Final bit i describes $1FBB + 2*i.",
+        "00A129": "A contains the mask. C and Z are both set only for $FF at this inner return. The wrapper subsequently overwrites Z."
+      }
+    },
+    {
+      "at": "009983",
+      "m": 8,
+      "x": 8,
+      "count": 1,
+      "role": "Enter the pause dispatcher from stage processing.",
+      "notes": {
+        "009983": "A near jump keeps the current program bank. The $00 listing and the $80 mirror share the same underlying code."
+      }
+    },
+    {
+      "at": "00C0B0",
+      "m": 8,
+      "x": 8,
+      "count": 9,
+      "role": "Call one pause phase and then restore the stage context.",
+      "notes": {
+        "00C0B2": "Force M8/X8 before reading the phase as a byte.",
+        "00C0B7": "Install D=$1ED8. This page is distinct from the seven temporary object records.",
+        "00C0BA": "JSR via a near table indexed by an even byte offset. The return address resumes at $00:C0BD.",
+        "00C0BD": "Recover the stage direct page after the selected phase returns."
+      }
+    },
+    {
+      "at": "00C0BF",
+      "m": 8,
+      "x": 8,
+      "count": 1,
+      "role": "Continue into the shared processing pass.",
+      "notes": {
+        "00C0BF": "This branch follows the outer PLP. The three maintenance calls have already returned by this point."
+      }
+    },
+    {
+      "at": "00C0C8",
+      "m": 8,
+      "x": 8,
+      "count": 2,
+      "role": "Select the two opening steps.",
+      "notes": {
+        "00C0C8": "The opening step is an even byte offset. The indirect JMP does not add another return address."
+      }
+    },
+    {
+      "at": "00C0D1",
+      "m": 8,
+      "x": 8,
+      "count": 20,
+      "role": "Save the stage camera and reset the menu origin.",
+      "notes": {
+        "00C0D1": "Use word accumulator and indices for the block move and camera words.",
+        "00C0E0": "Restore the data bank after the first block move.",
+        "00C0E6": "Store integer camera X on the menu page.",
+        "00C0EB": "Store integer camera Y on the same page.",
+        "00C0ED": "Make both camera origins zero before submitting any temporary record.",
+        "00C102": "Return to byte widths for the menu setup calls."
+      }
+    },
+    {
+      "at": "00C104",
+      "m": 8,
+      "x": 8,
+      "count": 15,
+      "role": "Prepare the active page before borrowing its object workspace.",
+      "notes": {
+        "00C117": "The page setup helper saves and restores status, D and DB.",
+        "00C11D": "Seed the cursor from the equipped weapon. This offset is not used by the armor selector.",
+        "00C121": "Initialize the busy byte inspected after the active maintenance call.",
+        "00C128": "Publish the initial buffer before the workspace save."
+      }
+    },
+    {
+      "at": "00C12B",
+      "m": 8,
+      "x": 8,
+      "count": 24,
+      "role": "Save seven records and enter maintenance for the first time.",
+      "notes": {
+        "00C12B": "Word accumulator and indices. PHB protects the original DB across two block moves.",
+        "00C13A": "Source $00:1818, destination $7F:C840.",
+        "00C140": "MVN uses A plus one bytes. $00DF gives $E0, exactly seven records of $20 bytes.",
+        "00C143": "Save through $00:18F7 inclusive. The destination ends at $7F:C91F.",
+        "00C146": "Restore the normal data bank before the absolute writes.",
+        "00C147": "Force M8/X8. The setup call returns with byte widths via $00:8771.",
+        "00C14F": "Clear +$01 on each record at stride $20. The other fields are preserved until overwritten by initialization.",
+        "00C161": "Seventh and last initialization latch.",
+        "00C166": "Select the next opening step without changing the outer phase.",
+        "00C168": "Near JMP to $C4EC. The final RTS consumes the phase dispatch return."
+      }
+    },
+    {
+      "at": "00C16B",
+      "m": 8,
+      "x": 8,
+      "count": 12,
+      "role": "Enter the same service after the opening fade.",
+      "notes": {
+        "00C16F": "Temporarily use D=0 while changing brightness.",
+        "00C174": "The fade service forces M8/X8.",
+        "00C177": "Restore the menu direct page before updating local fields.",
+        "00C17A": "Select active phase two, clear section and nested state, and submit without polling input.",
+        "00C180": "The second near JMP also returns through $00:C0BD."
+      }
+    },
+    {
+      "at": "00C183",
+      "m": 8,
+      "x": 8,
+      "count": 23,
+      "role": "Submit before testing active input.",
+      "notes": {
+        "00C183": "The near JSR enters the same service as the two opening jumps. The RTS resumes at $00:C186. This update can therefore queue records even on acceptance of Start.",
+        "00C186": "Use the restored menu D and overwrite N and Z. The service flags do not choose a menu action.",
+        "00C188": "Busy skips Start but still dispatches the current section.",
+        "00C18F": "No Start edge selects ordinary section processing.",
+        "00C195": "Weapon and reserve sections can request closure directly.",
+        "00C19A": "Exit denial returns immediately. The records were already submitted.",
+        "00C19C": "Only accepted Exit increments the marker.",
+        "00C1AB": "Wait on the accepted Exit path with D=0.",
+        "00C1B1": "Schedule closing for a later phase dispatch."
+      }
+    },
+    {
+      "at": "00C1B4",
+      "m": 8,
+      "x": 8,
+      "count": 2,
+      "role": "Continue current section processing.",
+      "notes": {
+        "00C1B4": "After maintenance, the section selects a near word using its unscaled byte offset."
+      }
+    },
+    {
+      "at": "00C622",
+      "m": 8,
+      "x": 8,
+      "count": 15,
+      "role": "Check the separate Exit gate.",
+      "notes": {
+        "00C625": "Disallow stage zero.",
+        "00C629": "Also reject stage nine or later.",
+        "00C634": "Stage five checkpoint four is excluded.",
+        "00C636": "Index the stage-to-weapon byte-offset table. This separate test checks only one stage weapon.",
+        "00C63D": "Check its ownership bit. Unlike the recovered set test this returns Z to the immediate caller."
+      }
+    },
+    {
+      "at": "00C642",
+      "m": 8,
+      "x": 8,
+      "count": 4,
+      "role": "Return a denied Exit result.",
+      "notes": {
+        "00C642": "Issue the denial command, then load zero to set Z."
+      }
+    },
+    {
+      "at": "00C331",
+      "m": 8,
+      "x": 8,
+      "count": 11,
+      "role": "Enter close without running the maintenance service.",
+      "notes": {
+        "00C33B": "The marker distinguishes ordinary closure from an accepted Exit.",
+        "00C342": "Exit uses its own fade entry before both paths merge."
+      }
+    },
+    {
+      "at": "00C348",
+      "m": 8,
+      "x": 8,
+      "count": 51,
+      "role": "Restore stage state and release the temporary workspace.",
+      "notes": {
+        "00C351": "Ordinary close selects the other fade entry.",
+        "00C355": "Resume with the pause page and word A.",
+        "00C359": "Restore the camera X saved at opening.",
+        "00C361": "Restore camera Y before leaving the pause display.",
+        "00C382": "Use D=0 for the shared processing call. Its M8/X8 return permits the subsequent byte stores.",
+        "00C396": "Publish bit seven combined with the exit marker.",
+        "00C399": "Reset the three phase bytes.",
+        "00C3AD": "Protect DB around the final block move.",
+        "00C3B9": "Copy $E0 bytes back from $7F:C840 to $00:1818. This overwrites all temporary initialization bytes regardless of eligibility.",
+        "00C3BE": "Restore DB before returning to the outer dispatcher."
+      }
+    },
+    {
+      "at": "008038",
+      "m": 8,
+      "x": 8,
+      "count": 3,
+      "role": "Establish the normal data bank.",
+      "notes": {
+        "008038": "Install DB=$06. The pause save and restore paths protect DB around block moves."
+      }
+    },
+    {
+      "at": "0085FD",
+      "m": 8,
+      "x": 8,
+      "count": 14,
+      "role": "Normalize widths on the opening fade path.",
+      "notes": {
+        "008603": "Only brightness $0F exits directly.",
+        "008613": "Wait with the requested delay before testing again.",
+        "0085FD": "Each loop starts in M8/X8.",
+        "00860C": "Clamp to the target before storing."
+      }
+    },
+    {
+      "at": "008618",
+      "m": 8,
+      "x": 8,
+      "count": 1,
+      "role": "Return from the opening fade.",
+      "notes": {
+        "008618": "The jump to the maintenance service therefore sees M8/X8."
+      }
+    },
+    {
+      "at": "08C690",
+      "m": 8,
+      "x": 8,
+      "count": 38,
+      "role": "Install selector state while preserving the menu bank and flags.",
+      "notes": {
+        "08C690": "PHP and PHB preserve the caller status and data bank. The helper may change the working registers.",
+        "08C694": "Scratch holds the incoming selector. Only its low byte is consumed below.",
+        "08C69C": "Use the current record family as a byte index into a directory of three-byte pointers.",
+        "08C6B2": "Temporarily select the directory bank for the indirect lookup.",
+        "08C6B8": "Use the low selector byte, doubled for the relative word.",
+        "08C6C1": "Cache the resulting near pointer on the temporary record.",
+        "08C6D8": "Return to the pause data bank before restoring status."
+      }
+    },
+    {
+      "at": "08C6DA",
+      "m": 8,
+      "x": 8,
+      "count": 1,
+      "role": "Return to the record helper.",
+      "notes": {
+        "08C6DA": "The calling armor or part branch resumes with M8/X8."
+      }
+    },
+    {
+      "at": "00D859",
+      "m": 8,
+      "x": 8,
+      "count": 18,
+      "role": "Test the temporary record against the inner camera bounds.",
+      "notes": {
+        "00D865": "Unsigned (integer X minus origin plus 32) modulo 65536 must be below 320.",
+        "00D874": "Unsigned (integer Y minus origin plus 16) modulo 65536 must be below 256.",
+        "00D87B": "Rejection clears visibility without resetting the initialization latch."
+      }
+    },
+    {
+      "at": "00D87E",
+      "m": 16,
+      "x": 8,
+      "count": 8,
+      "role": "Mark visibility before the queue capacity check.",
+      "notes": {
+        "00D882": "A successful camera test writes $81 even if the later append fails.",
+        "00D886": "Both record initializers select offset zero.",
+        "00D88C": "Dispatch the near word in the current program bank."
+      }
+    },
+    {
+      "at": "00D8B0",
+      "m": 8,
+      "x": 8,
+      "count": 11,
+      "role": "Append the record address when capacity permits.",
+      "notes": {
+        "00D8B5": "Count 32 or higher returns without adding an address. No caller retries during this visit.",
+        "00D8BC": "Store D as a word at $0740 plus twice the count.",
+        "00D8C1": "Increment the byte count only after a successful append."
+      }
+    },
+    {
+      "at": "08B97C",
+      "m": 8,
+      "x": 8,
+      "count": 14,
+      "role": "Corroborate the normal helmet selector.",
+      "notes": {
+        "08B981": "The gameplay refresh checks exactly bit zero of the same equipment byte.",
+        "08B987": "Its two selector values agree with entries zero and one at $06:9B97.",
+        "08B989": "The three overlay slots share the first overlay base. Their own setup is distinct from the pause path.",
+        "08B994": "Reset only initialization bytes here. These actor slots are separate from $1818 through $18F7."
+      }
+    },
+    {
+      "at": "08BB65",
+      "m": 8,
+      "x": 8,
+      "count": 2,
+      "role": "Cross-check the leg upgrade bit against the air dash gate.",
+      "notes": {
+        "08BB65": "This gameplay check consumes mask $08 of the same low byte."
+      }
+    },
+    {
+      "at": "08BCB3",
+      "m": 8,
+      "x": 8,
+      "count": 2,
+      "role": "Cross-check the arm upgrade bit against the buster gate.",
+      "notes": {
+        "08BCB3": "The buster reads mask $02 from $1FD0."
+      }
+    },
+    {
+      "at": "08D981",
+      "m": 8,
+      "x": 16,
+      "count": 2,
+      "role": "Cross-check the body bit against the contact service.",
+      "notes": {
+        "08D981": "In this service the indices are wide and A is a byte. The equipment mask remains $04."
+      }
+    }
+  ],
+  "fields": [
+    {
+      "base": "Low WRAM",
+      "offset": "$1FD0",
+      "size": 1,
+      "meaning": "In native X2 order, helmet $01, arms $02, body $04 and legs $08. The pause path examines one bit at a time and ignores the upper nibble.",
+      "refs": [
+        "00C4F6",
+        "00C4F9",
+        "00C50B",
+        "00C51D",
+        "00C52D",
+        "08B981",
+        "08BCB6",
+        "08D984",
+        "08BB68"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$1FD6",
+      "size": 1,
+      "meaning": "Recovered head flag in bit seven, corresponding to campaign mask one. Submitted last, using selector two.",
+      "refs": [
+        "00C53A",
+        "00C56A",
+        "00C575"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$1FD7",
+      "size": 1,
+      "meaning": "Recovered body flag in bit seven, campaign mask two. Submitted first among the recovered parts, using selector zero.",
+      "refs": [
+        "00C534",
+        "00C54A",
+        "00C555"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$1FD8",
+      "size": 1,
+      "meaning": "Recovered legs flag in bit seven, campaign mask four. Submitted second among the recovered parts, using selector one.",
+      "refs": [
+        "00C537",
+        "00C55A",
+        "00C565"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$1FBB + 2*i",
+      "size": 1,
+      "meaning": "Stage weapon ownership is bit six for i from zero through seven. The test excludes the two later special weapon slots.",
+      "refs": [
+        "00A114",
+        "00A118",
+        "00A123",
+        "00A124"
+      ]
+    },
+    {
+      "base": "Scratch D=0",
+      "offset": "+$00",
+      "size": 1,
+      "meaning": "Weapon mask, assembled from high row to low row. Exact equality with $FF suppresses incomplete sets. This helper does not run for a complete recovered set.",
+      "refs": [
+        "00A110",
+        "00A116",
+        "00A11F",
+        "00A127",
+        "00C543",
+        "00C546"
+      ]
+    },
+    {
+      "base": "Scratch D=0",
+      "offset": "+$01",
+      "size": 1,
+      "meaning": "Number of acquired stage weapons from zero to eight. This caller reads the adjacent mask instead.",
+      "refs": [
+        "00A112",
+        "00A121",
+        "00C543"
+      ]
+    },
+    {
+      "base": "Menu D=$1ED8",
+      "offset": "+$01",
+      "size": 1,
+      "meaning": "Even phase offset. Opening uses zero, active uses two, close uses four. The closing handler restores the borrowed records.",
+      "refs": [
+        "00C0B8",
+        "00C17A",
+        "00C1B1",
+        "00C399"
+      ]
+    },
+    {
+      "base": "Menu D=$1ED8",
+      "offset": "+$02",
+      "size": 1,
+      "meaning": "Opening step followed by active section. The two opening steps tail-call maintenance and active calls it before reading this byte.",
+      "refs": [
+        "00C0C8",
+        "00C166",
+        "00C17C",
+        "00C191",
+        "00C1B4"
+      ]
+    },
+    {
+      "base": "Menu D=$1ED8",
+      "offset": "+$05",
+      "size": 2,
+      "meaning": "Saved stage camera X. The live origin is zero while evaluating the pause records.",
+      "refs": [
+        "00C0E6",
+        "00C0ED",
+        "00C357",
+        "00C359"
+      ]
+    },
+    {
+      "base": "Menu D=$1ED8",
+      "offset": "+$08",
+      "size": 2,
+      "meaning": "Saved stage camera Y, restored with X on close.",
+      "refs": [
+        "00C0EB",
+        "00C0F0",
+        "00C35F",
+        "00C361"
+      ]
+    },
+    {
+      "base": "Menu D=$1ED8",
+      "offset": "+$34",
+      "size": 1,
+      "meaning": "Nonzero busy state bypasses Start handling after maintenance has already run.",
+      "refs": [
+        "00C121",
+        "00C186",
+        "00C188"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$1818 + $20*i",
+      "size": 32,
+      "meaning": "Seven temporary records. The first four are leg, body, arm and base. The last three are recovered body, legs and head. Slots are visited directly without a search.",
+      "refs": [
+        "00C13A",
+        "00C4F0",
+        "00C502",
+        "00C514",
+        "00C526",
+        "00C54F",
+        "00C55F",
+        "00C56F",
+        "00C3B3"
+      ]
+    },
+    {
+      "base": "High WRAM",
+      "offset": "$7F:C840",
+      "size": 224,
+      "meaning": "Backup of the original $1818 through $18F7 range. Both MVN instructions use length minus one.",
+      "refs": [
+        "00C13D",
+        "00C140",
+        "00C143",
+        "00C3B0",
+        "00C3B6",
+        "00C3B9"
+      ]
+    },
+    {
+      "base": "Temporary record D",
+      "offset": "+$01",
+      "size": 1,
+      "meaning": "Initialization latch. Opening clears all seven. First eligible visit increments to one. Later visits skip setup and resubmit.",
+      "refs": [
+        "00C14F",
+        "00C161",
+        "00C57D",
+        "00C59E",
+        "00C5AB",
+        "00C5CD"
+      ]
+    },
+    {
+      "base": "Temporary record D",
+      "offset": "+$05",
+      "size": 2,
+      "meaning": "Integer horizontal position. Zero-extended from a shared constant or from the part-specific X array.",
+      "refs": [
+        "00C581",
+        "00C587",
+        "00C5BD",
+        "00C5C6",
+        "00D85C"
+      ]
+    },
+    {
+      "base": "Temporary record D",
+      "offset": "+$08",
+      "size": 2,
+      "meaning": "Integer vertical position. Zero-extended from the corresponding constant or Y array.",
+      "refs": [
+        "00C583",
+        "00C58B",
+        "00C5BF",
+        "00C5CB",
+        "00D86B"
+      ]
+    },
+    {
+      "base": "Temporary record D",
+      "offset": "+$0B",
+      "size": 1,
+      "meaning": "Unscaled ordinal. Armor and base use zero through four. The recovered group reuses zero through two in its own helper. Rewritten on every eligible visit.",
+      "refs": [
+        "00C4FD",
+        "00C50F",
+        "00C521",
+        "00C52F",
+        "00C555",
+        "00C565",
+        "00C575",
+        "00C58D",
+        "00C5C1"
+      ]
+    },
+    {
+      "base": "Temporary record D",
+      "offset": "+$0E",
+      "size": 1,
+      "meaning": "Visibility result from the shared helper. $81 is written before capacity is tested. A skipped record is not cleared by the selector.",
+      "refs": [
+        "00D87B",
+        "00D882",
+        "00D8B5"
+      ]
+    },
+    {
+      "base": "Temporary record D",
+      "offset": "+$11",
+      "size": 1,
+      "meaning": "Group attribute initialized to $33 for armor and $35 for recovered parts.",
+      "refs": [
+        "00C596",
+        "00C5B5"
+      ]
+    },
+    {
+      "base": "Temporary record D",
+      "offset": "+$12",
+      "size": 1,
+      "meaning": "Queue table byte offset. Both initializers choose zero.",
+      "refs": [
+        "00C598",
+        "00C5B7",
+        "00D886"
+      ]
+    },
+    {
+      "base": "Temporary record D",
+      "offset": "+$14",
+      "size": 2,
+      "meaning": "Cached near selector pointer constructed by the setup service after selecting its temporary bank.",
+      "refs": [
+        "08C6A9",
+        "08C6BD",
+        "08C6C1"
+      ]
+    },
+    {
+      "base": "Temporary record D",
+      "offset": "+$16",
+      "size": 1,
+      "meaning": "Family byte from the five-entry armor table or a constant shared by the recovered group.",
+      "refs": [
+        "00C58F",
+        "00C592",
+        "00C5B1",
+        "08C697"
+      ]
+    },
+    {
+      "base": "Temporary record D",
+      "offset": "+$18",
+      "size": 1,
+      "meaning": "Separate per-group control byte initialized once. Its downstream interpretation is outside this service.",
+      "refs": [
+        "00C59C",
+        "00C5BB"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$00E9",
+      "size": 1,
+      "meaning": "Queue-zero count. At 32 or more the helper declines to append.",
+      "refs": [
+        "00D8B0",
+        "00D8B5",
+        "00D8C1"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$0740 + 2*i",
+      "size": 2,
+      "meaning": "Address of the submitted temporary record. The count is doubled to select one of 32 words.",
+      "refs": [
+        "00D8B7",
+        "00D8BB",
+        "00D8BC"
+      ]
+    }
+  ],
+  "pointers": [
+    {
+      "at": "00C500",
+      "width": 2,
+      "bank": "00",
+      "target": "00C57D",
+      "use": "00C4FF",
+      "meaning": "Select the armor records and the base variant."
+    },
+    {
+      "at": "00C512",
+      "width": 2,
+      "bank": "00",
+      "target": "00C57D",
+      "use": "00C511",
+      "meaning": "Select the armor records and the base variant."
+    },
+    {
+      "at": "00C524",
+      "width": 2,
+      "bank": "00",
+      "target": "00C57D",
+      "use": "00C523",
+      "meaning": "Select the armor records and the base variant."
+    },
+    {
+      "at": "00C532",
+      "width": 2,
+      "bank": "00",
+      "target": "00C57D",
+      "use": "00C531",
+      "meaning": "There is no conditional skip when the helmet is absent."
+    },
+    {
+      "at": "00C540",
+      "width": 3,
+      "bank": "00",
+      "target": "00A106",
+      "use": "00C53F",
+      "meaning": "Incomplete set. Save the current D and build an eight-bit weapon mask using D=0."
+    },
+    {
+      "at": "00C558",
+      "width": 2,
+      "bank": "00",
+      "target": "00C5AB",
+      "use": "00C557",
+      "meaning": "Submit the first recovered-part record after the armor group. Skipped records do not consume a queue entry."
+    },
+    {
+      "at": "00C568",
+      "width": 2,
+      "bank": "00",
+      "target": "00C5AB",
+      "use": "00C567",
+      "meaning": "Queue each recovered part in native record order."
+    },
+    {
+      "at": "00C578",
+      "width": 2,
+      "bank": "00",
+      "target": "00C5AB",
+      "use": "00C577",
+      "meaning": "At most seven attempts in the full pass. A capacity limit can decline later attempts independently of the eligibility flags."
+    },
+    {
+      "at": "00C5A3",
+      "width": 3,
+      "bank": "08",
+      "target": "08C690",
+      "use": "00C5A2",
+      "meaning": "Pass a fixed selector to the shared setup service. It saves and restores DB and the M8/X8 flags."
+    },
+    {
+      "at": "00C5A7",
+      "width": 3,
+      "bank": "00",
+      "target": "00D859",
+      "use": "00C5A6",
+      "meaning": "Also reached on every later eligible visit. Camera rejection and queue exhaustion do not clear +$01."
+    },
+    {
+      "at": "00C5D2",
+      "width": 3,
+      "bank": "08",
+      "target": "08C690",
+      "use": "00C5D1",
+      "meaning": "Use the ordinal as the selector within the common family."
+    },
+    {
+      "at": "00C5D6",
+      "width": 3,
+      "bank": "00",
+      "target": "00D859",
+      "use": "00C5D5",
+      "meaning": "There is no per-visit selector advance. Submit the current record using the shared camera bounds."
+    },
+    {
+      "at": "00A10C",
+      "width": 2,
+      "bank": "00",
+      "target": "00A110",
+      "use": "00A10B",
+      "meaning": "A direct call to $00:A110 would instead place the two scratch outputs at the current D."
+    },
+    {
+      "at": "009984",
+      "width": 2,
+      "bank": "00",
+      "target": "00C0B0",
+      "use": "009983",
+      "meaning": "A near jump keeps the current program bank. The $00 listing and the $80 mirror share the same underlying code."
+    },
+    {
+      "at": "00C0C0",
+      "width": 2,
+      "bank": "00",
+      "target": "00D25A",
+      "use": "00C0BF",
+      "meaning": "This branch follows the outer PLP. The three maintenance calls have already returned by this point."
+    },
+    {
+      "at": "00C105",
+      "width": 2,
+      "bank": "00",
+      "target": "00C6C0",
+      "use": "00C104",
+      "meaning": "Prepare the active page before borrowing its object workspace."
+    },
+    {
+      "at": "00C108",
+      "width": 2,
+      "bank": "00",
+      "target": "00C718",
+      "use": "00C107",
+      "meaning": "Prepare the active page before borrowing its object workspace."
+    },
+    {
+      "at": "00C118",
+      "width": 2,
+      "bank": "00",
+      "target": "00C3C0",
+      "use": "00C117",
+      "meaning": "The page setup helper saves and restores status, D and DB."
+    },
+    {
+      "at": "00C126",
+      "width": 2,
+      "bank": "00",
+      "target": "00C64B",
+      "use": "00C125",
+      "meaning": "Prepare the active page before borrowing its object workspace."
+    },
+    {
+      "at": "00C129",
+      "width": 2,
+      "bank": "00",
+      "target": "00C65C",
+      "use": "00C128",
+      "meaning": "Publish the initial buffer before the workspace save."
+    },
+    {
+      "at": "00C14C",
+      "width": 3,
+      "bank": "00",
+      "target": "008707",
+      "use": "00C14B",
+      "meaning": "Save seven records and enter maintenance for the first time."
+    },
+    {
+      "at": "00C169",
+      "width": 2,
+      "bank": "00",
+      "target": "00C4EC",
+      "use": "00C168",
+      "meaning": "Near JMP to $C4EC. The final RTS consumes the phase dispatch return."
+    },
+    {
+      "at": "00C175",
+      "width": 2,
+      "bank": "00",
+      "target": "0085FD",
+      "use": "00C174",
+      "meaning": "The fade service forces M8/X8."
+    },
+    {
+      "at": "00C181",
+      "width": 2,
+      "bank": "00",
+      "target": "00C4EC",
+      "use": "00C180",
+      "meaning": "The second near JMP also returns through $00:C0BD."
+    },
+    {
+      "at": "00C184",
+      "width": 2,
+      "bank": "00",
+      "target": "00C4EC",
+      "use": "00C183",
+      "meaning": "The near JSR enters the same service as the two opening jumps. The RTS resumes at $00:C186. This update can therefore queue records even on acceptance of Start."
+    },
+    {
+      "at": "00C198",
+      "width": 2,
+      "bank": "00",
+      "target": "00C622",
+      "use": "00C197",
+      "meaning": "Submit before testing active input."
+    },
+    {
+      "at": "00C1A1",
+      "width": 3,
+      "bank": "00",
+      "target": "008549",
+      "use": "00C1A0",
+      "meaning": "Submit before testing active input."
+    },
+    {
+      "at": "00C1AC",
+      "width": 2,
+      "bank": "00",
+      "target": "00816B",
+      "use": "00C1AB",
+      "meaning": "Wait on the accepted Exit path with D=0."
+    },
+    {
+      "at": "00C645",
+      "width": 3,
+      "bank": "00",
+      "target": "008549",
+      "use": "00C644",
+      "meaning": "Return a denied Exit result."
+    },
+    {
+      "at": "00C336",
+      "width": 3,
+      "bank": "00",
+      "target": "0084FB",
+      "use": "00C335",
+      "meaning": "Enter close without running the maintenance service."
+    },
+    {
+      "at": "00C343",
+      "width": 2,
+      "bank": "00",
+      "target": "008619",
+      "use": "00C342",
+      "meaning": "Exit uses its own fade entry before both paths merge."
+    },
+    {
+      "at": "00C352",
+      "width": 2,
+      "bank": "00",
+      "target": "00861F",
+      "use": "00C351",
+      "meaning": "Ordinary close selects the other fade entry."
+    },
+    {
+      "at": "00C383",
+      "width": 2,
+      "bank": "00",
+      "target": "00D25A",
+      "use": "00C382",
+      "meaning": "Use D=0 for the shared processing call. Its M8/X8 return permits the subsequent byte stores."
+    },
+    {
+      "at": "00C390",
+      "width": 2,
+      "bank": "00",
+      "target": "00C46E",
+      "use": "00C38F",
+      "meaning": "Restore stage state and release the temporary workspace."
+    },
+    {
+      "at": "00C3A0",
+      "width": 2,
+      "bank": "00",
+      "target": "00C6F9",
+      "use": "00C39F",
+      "meaning": "Restore stage state and release the temporary workspace."
+    },
+    {
+      "at": "00C3A3",
+      "width": 2,
+      "bank": "00",
+      "target": "00C7CA",
+      "use": "00C3A2",
+      "meaning": "Restore stage state and release the temporary workspace."
+    },
+    {
+      "at": "00C3A6",
+      "width": 2,
+      "bank": "00",
+      "target": "00CB7E",
+      "use": "00C3A5",
+      "meaning": "Restore stage state and release the temporary workspace."
+    },
+    {
+      "at": "008614",
+      "width": 2,
+      "bank": "00",
+      "target": "00816B",
+      "use": "008613",
+      "meaning": "Wait with the requested delay before testing again."
+    },
+    {
+      "at": "00C0C2",
+      "width": 2,
+      "bank": "00",
+      "target": "00C0C8",
+      "use": "00C0BA",
+      "meaning": "Phase zero selects an opening step."
+    },
+    {
+      "at": "00C0C4",
+      "width": 2,
+      "bank": "00",
+      "target": "00C183",
+      "use": "00C0BA",
+      "meaning": "Phase two submits the records before handling input."
+    },
+    {
+      "at": "00C0C6",
+      "width": 2,
+      "bank": "00",
+      "target": "00C331",
+      "use": "00C0BA",
+      "meaning": "Phase four restores the saved workspace."
+    },
+    {
+      "at": "00C0CD",
+      "width": 2,
+      "bank": "00",
+      "target": "00C0D1",
+      "use": "00C0CA",
+      "meaning": "Step zero saves the workspace and clears the latches."
+    },
+    {
+      "at": "00C0CF",
+      "width": 2,
+      "bank": "00",
+      "target": "00C16B",
+      "use": "00C0CA",
+      "meaning": "Step two finishes the fade and submits the records again."
+    },
+    {
+      "at": "00C1B9",
+      "width": 2,
+      "bank": "00",
+      "target": "00C1BF",
+      "use": "00C1B6",
+      "meaning": "Weapon section."
+    },
+    {
+      "at": "00C1BB",
+      "width": 2,
+      "bank": "00",
+      "target": "00C23A",
+      "use": "00C1B6",
+      "meaning": "Reserve section."
+    },
+    {
+      "at": "00C1BD",
+      "width": 2,
+      "bank": "00",
+      "target": "00C301",
+      "use": "00C1B6",
+      "meaning": "Exit section."
+    },
+    {
+      "at": "00D88F",
+      "width": 2,
+      "bank": "00",
+      "target": "00D8B0",
+      "use": "00D88C",
+      "meaning": "Queue zero chosen by all initialized records in this service."
+    },
+    {
+      "at": "00C590",
+      "width": 2,
+      "bank": "06",
+      "target": "069B97",
+      "use": "00C58F",
+      "meaning": "DB=$06. Five byte entries indexed by base variant zero or one and overlay selectors two, three and four."
+    },
+    {
+      "at": "00C5C4",
+      "width": 2,
+      "bank": "06",
+      "target": "069B9C",
+      "use": "00C5C3",
+      "meaning": "First of three X values indexed directly by recovered-part ordinal."
+    },
+    {
+      "at": "00C5C9",
+      "width": 2,
+      "bank": "06",
+      "target": "069B9F",
+      "use": "00C5C8",
+      "meaning": "First of three Y values in the same ordinal order."
+    },
+    {
+      "at": "00C637",
+      "width": 2,
+      "bank": "06",
+      "target": "069BA2",
+      "use": "00C636",
+      "meaning": "The next table is a separate stage-to-weapon offset array, indexed by eligible stage one through eight."
+    }
+  ],
+  "gaps": [
+    "X2PauseMenuRaster.Complete tests nonnegative energy for exactly the first eight weapon slots. With the fixture convention of -1 for absent and zero or more for owned, the resulting visible ZeroPartsMask agrees with the decoded predicate in all 2048 combinations of eight ownership bits and three recovered flags. This compares predicates, without running the renderer.",
+    "GetNativePauseView assigns Helmet $08, Arms $04, Body $02 and Legs $01. Native X2 assigns those named parts $01, $02, $04 and $08. The capture loop writes the native nibble, the extractor and SnesMenuPackage keep its numeric index, and X2PauseMenuRaster selects that index directly. This reverses all four bits for named session equipment. Only native masks $0, $6, $9 and $F retain the same index. The other twelve differ. This is a static index discrepancy. Visual differences were not measured.",
+    "The X2 display fixture test supplies an existing view to the raster. The fixture builder derives ArmorMask directly from $1FD0, bypassing the session conversion. A focused comparison should construct session gear one named upgrade at a time and inspect the resulting X2 view before rasterization.",
+    "No dynamic test of queue saturation, mid-menu equipment changes, timing or transfer contents was performed. For example, changing the helmet bit while the menu remains open rewrites the base ordinal, but a nonzero latch bypasses family setup until reinitialization. Normal accessibility of this state is unknown."
+  ]
+}

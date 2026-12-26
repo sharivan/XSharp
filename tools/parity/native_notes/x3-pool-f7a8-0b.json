@@ -1,0 +1,1329 @@
+{
+  "id": "x3-pool-f7a8-0b",
+  "game": "X3",
+  "title": "Ray Splasher arm emitter, independent rays and delayed trail release",
+  "summary": "X3 USA revision 00, SHA-1 b226f7ec59283b05c1e276e2f433893f45027cac. The weapon pool is separate from stage placements. XSharp Ray Splasher tests independently identify the exact $06:B9C8 and $06:E18E heading and velocity tables and the $06:B9C4 ray box. The $0B emitter follows the player pose, requests independent $1C rays every eighth successful attachment visit before age 60 and increments $1F35. The scheduler reads this counter twice. Initialization in an early pass can enable a later pass on the same update. Seven ordinary attempts can therefore span fewer than 60 game updates. A failed allocation consumes a scheduled opportunity without advancing the ordinal. Each ray writes a 32-sample history in bank $7F. Up to two independent $0F effects read older entries until an invalid X marker. Ray retirement drains that history before freeing its occupancy bit. The C# Arm and FireRay methods use the same 60-count stop and advance the pattern only on success. The managed frame guard skips an update in the creation frame. Comparing that guard to the two native pass tests requires a schedule trace.",
+  "sources": [
+    "EnemyExtractor/RomImage.cs",
+    "docs/parity/native-code/x3/x3-buster-hit.md",
+    "XSharp.Tests/RaySplasherTests.cs",
+    "XSharp.Tests/RaySplasherInterruptionTests.cs",
+    "XSharp/Engine/Entities/Weapons/X3RaySplasherWeapon.cs"
+  ],
+  "blocks": [
+    {
+      "at": "80DB9F",
+      "count": 16,
+      "m": 8,
+      "x": 8,
+      "role": "Scan the ordinary player weapon records.",
+      "notes": {
+        "80DBA1": "First slot $10D8.",
+        "80DBA5": "Normalize both widths to bytes before testing activity.",
+        "80DBA9": "Skip an inactive slot.",
+        "80DBAB": "Save position and dispatch the weapon.",
+        "80DBB1": "A changed restriction flag diverts the remainder of this scan.",
+        "80DBB6": "Advance 64 bytes.",
+        "80DBBC": "Stop before $1318, giving nine slots."
+      }
+    },
+    {
+      "at": "80DBC1",
+      "count": 9,
+      "m": 8,
+      "x": 8,
+      "role": "Scan under restrictions.",
+      "notes": {
+        "80DBCB": "Skip an inactive slot.",
+        "80DBCD": "A positive activity byte skips controller execution.",
+        "80DBCF": "A negative byte admits the controller without saving previous positions.",
+        "80DBD2": "Continue at the restriction check."
+      }
+    },
+    {
+      "at": "80DBEF",
+      "count": 12,
+      "m": 8,
+      "x": 8,
+      "role": "Select a weapon by twice its ID.",
+      "notes": {
+        "80DBF3": "Save integer X.",
+        "80DBF7": "Save integer Y.",
+        "80DBF9": "Both scan entries continue with byte A.",
+        "80DBFD": "Clear the previous high submission bit.",
+        "80DC01": "Selector $0B becomes offset $16.",
+        "80DC03": "Program-bank word at $F7A8 + $16 reaches the bridge."
+      }
+    },
+    {
+      "at": "80F82B",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Bridge player weapon $0B.",
+      "notes": {
+        "80F82B": "Call the bank $01 controller.",
+        "80F82F": "Return to the scan."
+      }
+    },
+    {
+      "at": "01A18B",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Dispatch the emitter by mode.",
+      "notes": {
+        "01A18B": "Read mode +$01 as a byte.",
+        "01A18D": "Use the raw even offset to read a bank $01 word."
+      }
+    },
+    {
+      "at": "80DBD4",
+      "count": 12,
+      "m": 8,
+      "x": 8,
+      "role": "Handle passive slots under restriction.",
+      "notes": {
+        "80DBD6": "Skip a slot with status bit seven clear.",
+        "80DBD8": "Resubmit without advancing.",
+        "80DBDF": "Switch to ordinary processing if restrictions ended.",
+        "80DBEA": "Keep the same nine-slot boundary."
+      }
+    },
+    {
+      "at": "01A19C",
+      "count": 25,
+      "m": 8,
+      "x": 8,
+      "role": "Set up the emitter and fall straight into the first update.",
+      "notes": {
+        "01A19E": "Select active mode two.",
+        "01A1A4": "Set +$10 and +$27 to $FF.",
+        "01A1A8": "Use submission selector zero.",
+        "01A1AA": "Increment the local +$30 byte.",
+        "01A1AC": "Increment the global ordering counter.",
+        "01A1B6": "Retain player flags $70 and add mask six.",
+        "01A1B8": "Reset the sequence index.",
+        "01A1BA": "Clear elapsed time.",
+        "01A1C1": "Install the table offset $E2DC.",
+        "01A1C7": "Issue the initial command.",
+        "01A1CD": "Use assembly $0D.",
+        "01A1D1": "Select script ten. There is no return before the active path."
+      }
+    },
+    {
+      "at": "01A1D5",
+      "count": 14,
+      "m": 8,
+      "x": 8,
+      "role": "Synchronize facing and test the attachment before advancing the clock.",
+      "notes": {
+        "01A1D7": "Clear the old facing bit.",
+        "01A1DE": "Merge player facing bit six.",
+        "01A1E0": "Resolve the position from player state.",
+        "01A1E3": "Carry set skips the increment and schedules retirement.",
+        "01A1E5": "Increment age on every successful visit, including initialization.",
+        "01A1EB": "Unsigned ages below 60 reach the periodic check.",
+        "01A1EF": "Age 60 or attachment failure selects mode ten. Cleanup is deferred."
+      }
+    },
+    {
+      "at": "01A1F2",
+      "count": 5,
+      "m": 8,
+      "x": 8,
+      "role": "Attempt a shot on multiples of eight.",
+      "notes": {
+        "01A1F4": "Ordinary attempts occur at ages 8, 16, 24, 32, 40, 48 and 56.",
+        "01A1F6": "Try to allocate a child regardless of earlier failures.",
+        "01A1F9": "Advance the script even if the allocation failed.",
+        "01A1FD": "Finish through submission."
+      }
+    },
+    {
+      "at": "01A201",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Handle three alternate exit modes.",
+      "notes": {
+        "01A203": "Select mode ten without decrementing counters yet."
+      }
+    },
+    {
+      "at": "01A206",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Balance shared counters and release the emitter.",
+      "notes": {
+        "01A206": "Decrement outstanding player weapons.",
+        "01A209": "Decrement the ordering counter incremented at initialization.",
+        "01A20C": "Clear the record through the common weapon service."
+      }
+    },
+    {
+      "at": "01A210",
+      "count": 22,
+      "m": 8,
+      "x": 8,
+      "role": "Create one independent weapon record for the shot.",
+      "notes": {
+        "01A210": "Save caller widths and flags.",
+        "01A215": "Request a free slot from the same nine-slot pool.",
+        "01A219": "Nonzero aborts before changing the sequence.",
+        "01A21D": "Set selector $1C for the independent child.",
+        "01A220": "Activate the slot.",
+        "01A223": "Set mode zero.",
+        "01A228": "Copy the facing and display flags.",
+        "01A22D": "Pass the pre-increment sequence byte.",
+        "01A233": "Only success advances the index modulo eight.",
+        "01A239": "Copy integer X.",
+        "01A23E": "Copy integer Y. No parent address is written here.",
+        "01A241": "Restore saved processor flags on either branch."
+      }
+    },
+    {
+      "at": "01A242",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Return to the periodic check.",
+      "notes": {
+        "01A242": "Byte A and indexes on this caller path."
+      }
+    },
+    {
+      "at": "02D8C4",
+      "count": 13,
+      "m": 8,
+      "x": 16,
+      "role": "Scan the weapon slots for a free leading word.",
+      "notes": {
+        "02D8C6": "Start at $10D8.",
+        "02D8CC": "Both activity and mode must be zero.",
+        "02D8D0": "Step by 64.",
+        "02D8D7": "Stop before $1318.",
+        "02D8DB": "On exhaustion return A=1 and word indexes."
+      }
+    },
+    {
+      "at": "02D8C1",
+      "count": 2,
+      "m": 16,
+      "x": 16,
+      "role": "Signal a free record.",
+      "notes": {
+        "02D8C1": "Return with Z set, byte A and word X containing the slot address."
+      }
+    },
+    {
+      "at": "02D933",
+      "count": 7,
+      "m": 8,
+      "x": 8,
+      "role": "Release a weapon record.",
+      "notes": {
+        "02D935": "Zero activity and mode.",
+        "02D937": "Zero the two substate bytes.",
+        "02D939": "Clear submission and script status.",
+        "02D93B": "Also clear the word at +$2C. Other fields can survive reuse."
+      }
+    },
+    {
+      "at": "80F880",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Bridge the emitted weapon.",
+      "notes": {
+        "80F880": "The child uses the same dispatch table with selector $1C.",
+        "80F884": "Return to the weapon scan."
+      }
+    },
+    {
+      "at": "01A243",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Dispatch shot modes independently of emitter lifetime.",
+      "notes": {
+        "01A245": "Use +$01 as an even offset into six program-bank words."
+      }
+    },
+    {
+      "at": "01A254",
+      "count": 18,
+      "m": 8,
+      "x": 8,
+      "role": "Choose the ordinary shot heading.",
+      "notes": {
+        "01A256": "Two increments select mode two.",
+        "01A258": "Clear the local substate.",
+        "01A262": "Clear the local +$30 status.",
+        "01A266": "A negative parameter uses a separate lookup. Ordinary emitter indices are nonnegative.",
+        "01A269": "Read one byte at $06:B9C8 + ordinal.",
+        "01A26E": "BIT copies flag bit six into V. When set, keep the heading.",
+        "01A271": "Otherwise add half a turn.",
+        "01A273": "Wrap to 32 directions.",
+        "01A275": "Join the vector lookup."
+      }
+    },
+    {
+      "at": "018C24",
+      "count": 15,
+      "m": 8,
+      "x": 8,
+      "role": "Use the player pose to select the muzzle anchor.",
+      "notes": {
+        "018C2D": "Refresh facing bit six once more.",
+        "018C34": "Keep the low seven bits of $09EF.",
+        "018C38": "Read the mapping byte with a long word fetch and mask.",
+        "018C40": "A nonzero byte is a displacement offset.",
+        "018C42": "Zero returns carry set and terminates the emitter.",
+        "018C43": "Join the width restore."
+      }
+    },
+    {
+      "at": "018C45",
+      "count": 23,
+      "m": 16,
+      "x": 16,
+      "role": "Resolve a signed Y,X byte pair on the valid branch.",
+      "notes": {
+        "018C45": "Read the Y byte at $39:9064 + offset.",
+        "018C51": "Sign extend the byte when bit seven is set.",
+        "018C58": "Store player integer Y plus displacement.",
+        "018C5A": "Read the adjacent X displacement.",
+        "018C69": "A word BIT at $09E8 places $09E9 bit six in V.",
+        "018C6C": "With bit six clear, skip negation.",
+        "018C76": "Store player integer X plus the adjusted displacement.",
+        "018C78": "Return with carry clear on success.",
+        "018C79": "Restore byte widths without changing carry."
+      }
+    },
+    {
+      "at": "01A277",
+      "count": 39,
+      "m": 8,
+      "x": 8,
+      "role": "Resolve the alternate heading or continue through common shot setup.",
+      "notes": {
+        "01A277": "Strip bit seven for the alternate lookup.",
+        "01A27A": "Use $06:B9D0 under the normal data bank.",
+        "01A27D": "Both paths multiply the heading by four.",
+        "01A282": "Fetch signed X explicitly from bank $06.",
+        "01A289": "Three shifts multiply speed by eight.",
+        "01A292": "Store the similarly scaled positive-up Y speed.",
+        "01A297": "Install descriptor offset $B9C4.",
+        "01A29C": "Install the same table offset as the emitter.",
+        "01A2A6": "Choose script three.",
+        "01A2AA": "Allocate a trail index in Y and a mask in A.",
+        "01A2AD": "Save that mask for release.",
+        "01A2AF": "Clear the write cursor and adjacent byte.",
+        "01A2B9": "Swap the zero-extended ordinal into the high byte.",
+        "01A2BA": "Dividing by two gives a stride of 128.",
+        "01A2BF": "Save $B800 + 128 times Y.",
+        "01A2C1": "Enter the initializer with word A. It returns with both widths narrowed."
+      }
+    },
+    {
+      "at": "01A2CB",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "Advance a visible shot.",
+      "notes": {
+        "01A2CD": "Zero residual status skips movement. The pool has already cleared bit seven.",
+        "01A2CF": "Integrate the two signed speeds.",
+        "01A2D3": "Join the history write."
+      }
+    },
+    {
+      "at": "01A2D5",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "Record one sample even on the rejected path.",
+      "notes": {
+        "01A2D7": "Zero status schedules mode ten.",
+        "01A2D9": "Both branches append integer X and Y.",
+        "01A2DC": "Refresh submission status."
+      }
+    },
+    {
+      "at": "01A2E0",
+      "count": 8,
+      "m": 8,
+      "x": 8,
+      "role": "Begin the alternate transition shared by modes four, six and eight.",
+      "notes": {
+        "01A2E4": "Substate nonzero selects the ongoing path.",
+        "01A2E6": "Latch the first visit.",
+        "01A2EA": "Choose script six.",
+        "01A2EE": "Write an invalid history sample.",
+        "01A2F1": "Submit."
+      }
+    },
+    {
+      "at": "01A2F5",
+      "count": 8,
+      "m": 8,
+      "x": 8,
+      "role": "Wait for the transition marker.",
+      "notes": {
+        "01A2FB": "A clear high marker bit defers retirement.",
+        "01A2FF": "Schedule mode ten.",
+        "01A301": "Reset the substate.",
+        "01A303": "Append another invalid sample on either branch."
+      }
+    },
+    {
+      "at": "01A30A",
+      "count": 5,
+      "m": 8,
+      "x": 8,
+      "role": "Dispatch the drain phase.",
+      "notes": {
+        "01A30C": "Zero starts the delay.",
+        "01A310": "Other values except two count down.",
+        "01A312": "Two releases the slot."
+      }
+    },
+    {
+      "at": "01A314",
+      "count": 5,
+      "m": 8,
+      "x": 8,
+      "role": "Start a delayed release.",
+      "notes": {
+        "01A314": "Select substate one.",
+        "01A316": "Increment +$30.",
+        "01A31A": "Seed the counter with eight."
+      }
+    },
+    {
+      "at": "01A31D",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "Drain the history.",
+      "notes": {
+        "01A31F": "The eighth decrement goes straight to release of the mask.",
+        "01A321": "Only the seven earlier visits append invalid samples."
+      }
+    },
+    {
+      "at": "01A325",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "Release the trail allocation.",
+      "notes": {
+        "01A325": "Advance to substate two.",
+        "01A329": "Clear only this shot mask from $1F64."
+      }
+    },
+    {
+      "at": "01A32D",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Clear the weapon one visit after releasing the mask.",
+      "notes": {
+        "01A32D": "No decrement of the emitter counters here."
+      }
+    },
+    {
+      "at": "01A331",
+      "count": 9,
+      "m": 8,
+      "x": 8,
+      "role": "Select the first available history block.",
+      "notes": {
+        "01A333": "Start with one at absolute scratch $0000.",
+        "01A338": "Read the occupied mask once.",
+        "01A33C": "Stop at the first zero bit shifted out.",
+        "01A33E": "Shift the byte mask and increment Y for each occupied low bit.",
+        "01A342": "There is no explicit full-mask guard."
+      }
+    },
+    {
+      "at": "01A344",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Commit the selected mask.",
+      "notes": {
+        "01A347": "Set the chosen bit in $1F64. An initial $FF leaves Y=8 and a zero byte mask."
+      }
+    },
+    {
+      "at": "01A34B",
+      "count": 18,
+      "m": 8,
+      "x": 8,
+      "role": "Write one pair of integer coordinates.",
+      "notes": {
+        "01A34D": "PEA supplies temporary DB $7F and return DB $06.",
+        "01A351": "Read the byte cursor.",
+        "01A355": "Write X to the buffer.",
+        "01A35B": "Write Y two bytes later.",
+        "01A35D": "Restore bank $06.",
+        "01A364": "The net step is four modulo 128.",
+        "01A366": "Save the new cursor."
+      }
+    },
+    {
+      "at": "01A369",
+      "count": 17,
+      "m": 8,
+      "x": 8,
+      "role": "Write an invalid sample.",
+      "notes": {
+        "01A36E": "Switch to bank $7F.",
+        "01A374": "Store $FFFF for X.",
+        "01A378": "Store $FFFF for Y.",
+        "01A37A": "Restore bank $06.",
+        "01A383": "Advance by four modulo 128."
+      }
+    },
+    {
+      "at": "01A386",
+      "count": 22,
+      "m": 8,
+      "x": 8,
+      "role": "Request two followers in the 32-byte effect pool.",
+      "notes": {
+        "01A388": "Begin with ordinal one.",
+        "01A38F": "A failed request ends the loop, preserving any earlier follower.",
+        "01A393": "Set effect ID $0F.",
+        "01A398": "Activity $88 also permits restricted dispatch.",
+        "01A39D": "Copy shot flags.",
+        "01A3A1": "Pass ordinal one then zero.",
+        "01A3A7": "Store the weapon direct-page base at effect +$0C.",
+        "01A3AC": "Store the history offset at effect +$1A.",
+        "01A3B2": "Include ordinal zero.",
+        "01A3B4": "Restore byte indexes."
+      }
+    },
+    {
+      "at": "01A3B7",
+      "count": 12,
+      "m": 16,
+      "x": 8,
+      "role": "Initialize the 128-byte block.",
+      "notes": {
+        "01A3BC": "Switch DB to $7F.",
+        "01A3BD": "Start at offset 126.",
+        "01A3C3": "Initialize each word to $7F00. The end marker is $FFFF.",
+        "01A3C7": "Step down by two through offset zero.",
+        "01A3C9": "Restore DB $06.",
+        "01A3CA": "Return with byte widths."
+      }
+    },
+    {
+      "at": "01B8E0",
+      "count": 23,
+      "m": 8,
+      "x": 8,
+      "role": "Identify the other constructor feeding the same shot controller.",
+      "notes": {
+        "01B8E9": "Abort if the weapon pool is full.",
+        "01B8ED": "Reuse child selector $1C.",
+        "01B8FE": "This constructor advances the ordinal first and keeps four bits.",
+        "01B904": "Set bit seven, selecting the alternate lookup at $01:A277.",
+        "01B913": "Restore saved status."
+      }
+    },
+    {
+      "at": "80DB17",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "Dispatch ordinary effects by ID.",
+      "notes": {
+        "80DB19": "Double $0F.",
+        "80DB1B": "Select the word at $F527 + $1E."
+      }
+    },
+    {
+      "at": "80F5FA",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Resolve the two trail followers.",
+      "notes": {
+        "80F5FA": "Call the effect controller.",
+        "80F5FE": "Return to the effect scan."
+      }
+    },
+    {
+      "at": "018578",
+      "count": 21,
+      "m": 8,
+      "x": 8,
+      "role": "Initialize followers with ordinal zero or one.",
+      "notes": {
+        "01857A": "An already initialized record skips directly to the read.",
+        "018582": "Count this follower once.",
+        "018591": "The two observed ordinals both have a clear high nibble.",
+        "01859C": "Choose script four or five.",
+        "0185A2": "Skip the unrelated high-nibble constructor."
+      }
+    },
+    {
+      "at": "0185B7",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Prepare the first history read.",
+      "notes": {
+        "0185B7": "Widen A after initialization."
+      }
+    },
+    {
+      "at": "0185B9",
+      "count": 22,
+      "m": 16,
+      "x": 8,
+      "role": "Read an older sample or release on the invalid marker.",
+      "notes": {
+        "0185B9": "Widen both registers. Later updates can also enter this instruction with byte A.",
+        "0185C2": "Fetch the owning shot address.",
+        "0185C4": "Read its next write offset.",
+        "0185CB": "Add -8 for ordinal zero or -12 for ordinal one.",
+        "0185CE": "Wrap the byte displacement modulo 128.",
+        "0185D5": "Use DB $7F.",
+        "0185D6": "Read the X sample.",
+        "0185DB": "Only $FFFF ends the effect. The initial $7F00 fill takes the ordinary path.",
+        "0185DD": "Restore DB $06.",
+        "0185E0": "Balance the follower count.",
+        "0185E5": "Release the effect with word indexes still selected."
+      }
+    },
+    {
+      "at": "0185E9",
+      "count": 9,
+      "m": 16,
+      "x": 16,
+      "role": "Use the sampled coordinates.",
+      "notes": {
+        "0185E9": "Store the integer X word.",
+        "0185EF": "Store Y from the next word.",
+        "0185F1": "Restore bank $06.",
+        "0185F4": "Advance the script.",
+        "0185F8": "Submit the follower."
+      }
+    },
+    {
+      "at": "80D98F",
+      "count": 7,
+      "m": 8,
+      "x": 8,
+      "role": "Test the order counter before enemy processing.",
+      "notes": {
+        "80D995": "A nonzero counter skips the early weapon pass.",
+        "80D99A": "With zero order counter and no restriction, select the ordinary weapon pass.",
+        "80D99C": "Otherwise select the restricted pass."
+      }
+    },
+    {
+      "at": "80D9A1",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Execute the early ordinary weapon scan.",
+      "notes": {
+        "80D9A1": "An initializing emitter can increment $1F35 here."
+      }
+    },
+    {
+      "at": "80D9D8",
+      "count": 6,
+      "m": 8,
+      "x": 8,
+      "role": "Read the order counter again after the enemy pool.",
+      "notes": {
+        "80D9DB": "Skip the late pass only if the counter is now zero.",
+        "80D9E0": "A zero restriction selects the ordinary pass.",
+        "80D9E2": "Otherwise run the restricted pass."
+      }
+    },
+    {
+      "at": "80D9E7",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Execute the late ordinary weapon scan.",
+      "notes": {
+        "80D9E7": "A zero-to-one change in the first pass can admit a second visit in this same schedule."
+      }
+    },
+    {
+      "at": "01A2C4",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Continue with the widths returned by the initializer.",
+      "notes": {
+        "01A2C4": "$01:A3CA narrowed both A and X. Try to create the two followers.",
+        "01A2C7": "Submit the shot."
+      }
+    },
+    {
+      "at": "04A534",
+      "count": 17,
+      "m": 8,
+      "x": 16,
+      "role": "Map the selected special weapon to a slot ID.",
+      "notes": {
+        "04A538": "Selector $12 bypasses this lookup.",
+        "04A53C": "Divide the byte selector by two.",
+        "04A53E": "Add the scratch row offset.",
+        "04A542": "With selector $0A and offset zero, $06:B390 yields $0B.",
+        "04A545": "A negative byte skips the slot ID write.",
+        "04A547": "Write the result into the record addressed by Y.",
+        "04A552": "Return the slot base in X."
+      }
+    },
+    {
+      "at": "04A470",
+      "count": 24,
+      "m": 8,
+      "x": 16,
+      "role": "Activate the selected weapon on this firing path.",
+      "notes": {
+        "04A472": "A nonzero +$3D bypasses activation.",
+        "04A474": "Increment player +$35, absolute $0A0D.",
+        "04A476": "Activate the record.",
+        "04A48A": "Special weapons keep parameter zero.",
+        "04A48F": "Store the launch parameter.",
+        "04A498": "Read follow-up behavior through the stored launch index.",
+        "04A4A3": "Finish this branch through the common exit."
+      }
+    },
+    {
+      "at": "04A596",
+      "count": 5,
+      "m": 16,
+      "x": 8,
+      "role": "Select the ordinary row on the successful energy path.",
+      "notes": {
+        "04A596": "Clear the word offset before testing the saved request type.",
+        "04A5A2": "Values other than four retain offset zero. Type four can instead reach the offset-eleven store at $04:A5CD."
+      }
+    }
+  ],
+  "fields": [
+    {
+      "base": "Emitter $0B, 64-byte weapon slot",
+      "offset": "+$01",
+      "size": 1,
+      "meaning": "Even mode. Zero initializes, two updates, ten cleans up. Modes four, six and eight schedule ten.",
+      "refs": [
+        "01A18B",
+        "01A19E",
+        "01A1EF",
+        "01A203"
+      ]
+    },
+    {
+      "base": "Emitter $0B, 64-byte weapon slot",
+      "offset": "+$05",
+      "size": 2,
+      "meaning": "Muzzle X relative to player integer X. Copied to each shot.",
+      "refs": [
+        "018C76",
+        "01A237"
+      ]
+    },
+    {
+      "base": "Emitter $0B, 64-byte weapon slot",
+      "offset": "+$08",
+      "size": 2,
+      "meaning": "Muzzle Y relative to player integer Y. Copied to each shot.",
+      "refs": [
+        "018C58",
+        "01A23C"
+      ]
+    },
+    {
+      "base": "Emitter $0B, 64-byte weapon slot",
+      "offset": "+$0A",
+      "size": 1,
+      "meaning": "Player weapon selector $0B. The same table handles $1C children.",
+      "refs": [
+        "80DBFF"
+      ]
+    },
+    {
+      "base": "Emitter $0B, 64-byte weapon slot",
+      "offset": "+$11",
+      "size": 1,
+      "meaning": "Player mask $70 plus six, with facing bit six refreshed on each admitted visit.",
+      "refs": [
+        "01A1B6",
+        "01A1DE",
+        "018C2D"
+      ]
+    },
+    {
+      "base": "Emitter $0B, 64-byte weapon slot",
+      "offset": "+$30",
+      "size": 1,
+      "meaning": "Incremented on setup. No local test before update.",
+      "refs": [
+        "01A1AA"
+      ]
+    },
+    {
+      "base": "Emitter $0B, 64-byte weapon slot",
+      "offset": "+$31",
+      "size": 2,
+      "meaning": "Frame-change table offset $E2DC, also installed on the shot.",
+      "refs": [
+        "01A1C1",
+        "01A29C"
+      ]
+    },
+    {
+      "base": "Emitter $0B, 64-byte weapon slot",
+      "offset": "+$37",
+      "size": 1,
+      "meaning": "Age in successful attachment visits. Stops on 60 before the cadence test.",
+      "refs": [
+        "01A1BA",
+        "01A1E5",
+        "01A1E7"
+      ]
+    },
+    {
+      "base": "Emitter $0B, 64-byte weapon slot",
+      "offset": "+$3D",
+      "size": 1,
+      "meaning": "Next ordinal. Starts at zero and advances modulo eight only on success.",
+      "refs": [
+        "01A1B8",
+        "01A22B",
+        "01A233"
+      ]
+    },
+    {
+      "base": "Shot $1C, 64-byte weapon slot",
+      "offset": "+$01",
+      "size": 1,
+      "meaning": "Even mode for setup, movement, transition or drain.",
+      "refs": [
+        "01A223",
+        "01A243",
+        "01A2D7",
+        "01A2FF"
+      ]
+    },
+    {
+      "base": "Shot $1C, 64-byte weapon slot",
+      "offset": "+$02",
+      "size": 1,
+      "meaning": "Transition latch or three-step retirement cursor.",
+      "refs": [
+        "01A258",
+        "01A2E6",
+        "01A30A",
+        "01A314",
+        "01A325"
+      ]
+    },
+    {
+      "base": "Shot $1C, 64-byte weapon slot",
+      "offset": "+$0B",
+      "size": 1,
+      "meaning": "Heading ordinal. Bit seven selects the alternate 16-entry table.",
+      "refs": [
+        "01A22D",
+        "01A264",
+        "01B904"
+      ]
+    },
+    {
+      "base": "Shot $1C, 64-byte weapon slot",
+      "offset": "+$0E",
+      "size": 1,
+      "meaning": "Residual status after the weapon dispatcher clears bit seven. Zero starts the drain path.",
+      "refs": [
+        "80DBFD",
+        "01A2CB"
+      ]
+    },
+    {
+      "base": "Shot $1C, 64-byte weapon slot",
+      "offset": "+$11",
+      "size": 1,
+      "meaning": "Inherited facing bit six determines the half-turn on ordinary shots.",
+      "refs": [
+        "01A228",
+        "01A26C"
+      ]
+    },
+    {
+      "base": "Shot $1C, 64-byte weapon slot",
+      "offset": "+$1A",
+      "size": 2,
+      "meaning": "Signed X speed, eight times vector X in 1/256 pixel units.",
+      "refs": [
+        "01A289"
+      ]
+    },
+    {
+      "base": "Shot $1C, 64-byte weapon slot",
+      "offset": "+$1C",
+      "size": 2,
+      "meaning": "Signed upward speed, eight times vector Y.",
+      "refs": [
+        "01A292"
+      ]
+    },
+    {
+      "base": "Shot $1C, 64-byte weapon slot",
+      "offset": "+$20",
+      "size": 2,
+      "meaning": "Descriptor offset $B9C4, centered with half extents eight and eight under DB $06.",
+      "refs": [
+        "01A297"
+      ]
+    },
+    {
+      "base": "Shot $1C, 64-byte weapon slot",
+      "offset": "+$37",
+      "size": 1,
+      "meaning": "Eight-decrement delay before releasing the history mask.",
+      "refs": [
+        "01A31A",
+        "01A31D"
+      ]
+    },
+    {
+      "base": "Shot $1C, 64-byte weapon slot",
+      "offset": "+$38",
+      "size": 1,
+      "meaning": "One-hot occupancy bit retained until release.",
+      "refs": [
+        "01A2AD",
+        "01A327"
+      ]
+    },
+    {
+      "base": "Shot $1C, 64-byte weapon slot",
+      "offset": "+$39",
+      "size": 2,
+      "meaning": "History offset in bank $7F, equal to $B800 plus 128 per selected block.",
+      "refs": [
+        "01A2BF",
+        "01A355",
+        "01A374",
+        "01A3AA"
+      ]
+    },
+    {
+      "base": "Shot $1C, 64-byte weapon slot",
+      "offset": "+$3D",
+      "size": 1,
+      "meaning": "Next history write offset. Four bytes per sample with a 128-byte wrap.",
+      "refs": [
+        "01A2AF",
+        "01A351",
+        "01A366",
+        "01A383",
+        "0185C4"
+      ]
+    },
+    {
+      "base": "Follower $0F, 32-byte effect slot",
+      "offset": "+$0B",
+      "size": 1,
+      "meaning": "Ordinal one then zero. Selects history displacement in the effect reader.",
+      "refs": [
+        "01A3A1",
+        "0185BB"
+      ]
+    },
+    {
+      "base": "Follower $0F, 32-byte effect slot",
+      "offset": "+$0C",
+      "size": 2,
+      "meaning": "Shot direct-page address.",
+      "refs": [
+        "01A3A7",
+        "0185C2"
+      ]
+    },
+    {
+      "base": "Follower $0F, 32-byte effect slot",
+      "offset": "+$1A",
+      "size": 2,
+      "meaning": "Copied offset to the same bank $7F history block.",
+      "refs": [
+        "01A3AC",
+        "0185D6",
+        "0185ED"
+      ]
+    },
+    {
+      "base": "Shared low WRAM",
+      "offset": "$0A0D",
+      "size": 1,
+      "meaning": "Outstanding weapon counter. The player increments +$35, then the emitter decrements this on release. Its children perform neither update here.",
+      "refs": [
+        "01A206",
+        "04A474"
+      ]
+    },
+    {
+      "base": "Shared low WRAM",
+      "offset": "$1F35",
+      "size": 1,
+      "meaning": "Ordering counter incremented during emitter setup and decremented during release.",
+      "refs": [
+        "01A1AC",
+        "01A209",
+        "80D992",
+        "80D9D8"
+      ]
+    },
+    {
+      "base": "Shared low WRAM",
+      "offset": "$1F64",
+      "size": 1,
+      "meaning": "Occupancy mask for eight history blocks. Lowest available bit allocated first.",
+      "refs": [
+        "01A338",
+        "01A347",
+        "01A329"
+      ]
+    },
+    {
+      "base": "Shared low WRAM",
+      "offset": "$0A82",
+      "size": 1,
+      "meaning": "Follower count incremented at initialization and decremented on an invalid X sample.",
+      "refs": [
+        "018582",
+        "0185E0"
+      ]
+    },
+    {
+      "base": "ROM bank $06",
+      "offset": "$B9C8",
+      "size": 8,
+      "meaning": "Ordinary heading indices 7, 9, 8, 7, 9, 6, 10, 0. An uninterrupted emitter has only seven attempts.",
+      "refs": [
+        "01A269"
+      ]
+    },
+    {
+      "base": "ROM bank $06",
+      "offset": "$B9D0",
+      "size": 16,
+      "meaning": "Alternate heading bytes for the separate high-bit constructor.",
+      "refs": [
+        "01A27A",
+        "01B904"
+      ]
+    },
+    {
+      "base": "ROM bank $06",
+      "offset": "$B7DA",
+      "size": 4,
+      "meaning": "The two signed displacements used by these followers are -8 and -12 bytes relative to the next write cursor.",
+      "refs": [
+        "0185CB"
+      ]
+    },
+    {
+      "base": "Player D = $09D8",
+      "offset": "+$33",
+      "size": 1,
+      "meaning": "Special weapon selector. Value ten gives row index five before adding the variant offset.",
+      "refs": [
+        "04A534",
+        "04A53A",
+        "04A488"
+      ]
+    },
+    {
+      "base": "ROM bank $06",
+      "offset": "$B390",
+      "size": 1,
+      "meaning": "Uncharged selector byte at $B38B + 5, giving weapon-pool ID $0B.",
+      "refs": [
+        "04A542",
+        "04A547"
+      ]
+    },
+    {
+      "base": "Absolute scratch",
+      "offset": "$0004",
+      "size": 2,
+      "meaning": "Weapon variant offset. The dispatch uses its low byte after the energy service.",
+      "refs": [
+        "04A596",
+        "04A53E"
+      ]
+    }
+  ],
+  "pointers": [
+    {
+      "at": "80F7BE",
+      "width": 2,
+      "bank": "80",
+      "target": "80F82B",
+      "use": "80DC03",
+      "meaning": "Weapon selector $0B on the bank $80 mirror."
+    },
+    {
+      "at": "80F82C",
+      "width": 3,
+      "bank": "01",
+      "target": "01A18B",
+      "use": "80F82B",
+      "meaning": "Long operand of the weapon bridge."
+    },
+    {
+      "at": "01A190",
+      "width": 2,
+      "bank": "01",
+      "target": "01A19C",
+      "use": "01A18D",
+      "meaning": "Initialize and fall through."
+    },
+    {
+      "at": "01A192",
+      "width": 2,
+      "bank": "01",
+      "target": "01A1D5",
+      "use": "01A18D",
+      "meaning": "Follow the player and emit."
+    },
+    {
+      "at": "01A194",
+      "width": 2,
+      "bank": "01",
+      "target": "01A201",
+      "use": "01A18D",
+      "meaning": "Schedule retirement."
+    },
+    {
+      "at": "01A196",
+      "width": 2,
+      "bank": "01",
+      "target": "01A201",
+      "use": "01A18D",
+      "meaning": "Same exit for six."
+    },
+    {
+      "at": "01A198",
+      "width": 2,
+      "bank": "01",
+      "target": "01A201",
+      "use": "01A18D",
+      "meaning": "Same exit for eight."
+    },
+    {
+      "at": "01A19A",
+      "width": 2,
+      "bank": "01",
+      "target": "01A206",
+      "use": "01A18D",
+      "meaning": "Release and decrement counters."
+    },
+    {
+      "at": "01A1E1",
+      "width": 2,
+      "bank": "01",
+      "target": "018C24",
+      "use": "01A1E0",
+      "meaning": "Player-relative attachment service."
+    },
+    {
+      "at": "01A1F7",
+      "width": 2,
+      "bank": "01",
+      "target": "01A210",
+      "use": "01A1F6",
+      "meaning": "Allocate a shot."
+    },
+    {
+      "at": "01A20D",
+      "width": 3,
+      "bank": "02",
+      "target": "02D933",
+      "use": "01A20C",
+      "meaning": "Final release of emitter."
+    },
+    {
+      "at": "01A216",
+      "width": 3,
+      "bank": "02",
+      "target": "02D8C4",
+      "use": "01A215",
+      "meaning": "Allocate from the weapon pool."
+    },
+    {
+      "at": "80F7E0",
+      "width": 2,
+      "bank": "80",
+      "target": "80F880",
+      "use": "80DC03",
+      "meaning": "Weapon $1C at $F7A8 + $38."
+    },
+    {
+      "at": "80F881",
+      "width": 3,
+      "bank": "01",
+      "target": "01A243",
+      "use": "80F880",
+      "meaning": "Long target of the emitted shot."
+    },
+    {
+      "at": "01A248",
+      "width": 2,
+      "bank": "01",
+      "target": "01A254",
+      "use": "01A245",
+      "meaning": "Initialize shot."
+    },
+    {
+      "at": "01A24A",
+      "width": 2,
+      "bank": "01",
+      "target": "01A2CB",
+      "use": "01A245",
+      "meaning": "Move."
+    },
+    {
+      "at": "01A24C",
+      "width": 2,
+      "bank": "01",
+      "target": "01A2E0",
+      "use": "01A245",
+      "meaning": "Transition script."
+    },
+    {
+      "at": "01A24E",
+      "width": 2,
+      "bank": "01",
+      "target": "01A2E0",
+      "use": "01A245",
+      "meaning": "Same transition."
+    },
+    {
+      "at": "01A250",
+      "width": 2,
+      "bank": "01",
+      "target": "01A2E0",
+      "use": "01A245",
+      "meaning": "Same transition."
+    },
+    {
+      "at": "01A252",
+      "width": 2,
+      "bank": "01",
+      "target": "01A30A",
+      "use": "01A245",
+      "meaning": "Drain and retire."
+    },
+    {
+      "at": "01A2AB",
+      "width": 2,
+      "bank": "01",
+      "target": "01A331",
+      "use": "01A2AA",
+      "meaning": "Find the first clear bit in the shared trail mask."
+    },
+    {
+      "at": "01A2C2",
+      "width": 2,
+      "bank": "01",
+      "target": "01A3B7",
+      "use": "01A2C1",
+      "meaning": "Initialize the history block."
+    },
+    {
+      "at": "01A2C5",
+      "width": 2,
+      "bank": "01",
+      "target": "01A386",
+      "use": "01A2C4",
+      "meaning": "Create follower effects."
+    },
+    {
+      "at": "01A32E",
+      "width": 3,
+      "bank": "02",
+      "target": "02D933",
+      "use": "01A32D",
+      "meaning": "Final child slot clear."
+    },
+    {
+      "at": "01B8E6",
+      "width": 3,
+      "bank": "02",
+      "target": "02D8C4",
+      "use": "01B8E5",
+      "meaning": "Same weapon allocator, alternate shot constructor."
+    },
+    {
+      "at": "80F545",
+      "width": 2,
+      "bank": "80",
+      "target": "80F5FA",
+      "use": "80DB1B",
+      "meaning": "Effect $0F from the separate 32-byte pool."
+    },
+    {
+      "at": "80F5FB",
+      "width": 3,
+      "bank": "01",
+      "target": "018578",
+      "use": "80F5FA",
+      "meaning": "Follower controller."
+    },
+    {
+      "at": "01A38C",
+      "width": 3,
+      "bank": "02",
+      "target": "02D859",
+      "use": "01A38B",
+      "meaning": "Small effect allocator."
+    },
+    {
+      "at": "0185E6",
+      "width": 3,
+      "bank": "02",
+      "target": "02D928",
+      "use": "0185E5",
+      "meaning": "Release a follower on the invalid history marker."
+    },
+    {
+      "at": "80D9A2",
+      "width": 2,
+      "bank": "80",
+      "target": "80DB9F",
+      "use": "80D9A1",
+      "meaning": "Early ordinary weapon scan."
+    },
+    {
+      "at": "80D9E8",
+      "width": 2,
+      "bank": "80",
+      "target": "80DB9F",
+      "use": "80D9E7",
+      "meaning": "Late ordinary weapon scan."
+    }
+  ],
+  "gaps": [
+    "Timing is counted in admitted controller visits. Slot order, restrictions and allocation pressure affect exact visibility and overlap. No live trace or managed tests were run.",
+    "The mask search yields index eight and mask zero if all eight low bits were already occupied. Reachability of that case is unproven. The alternate constructor is included only to explain the high-bit heading path.",
+    "The pose offsets and descriptor reads use the normal DB $06 convention except for explicit long or temporary-bank accesses. External collision writers of modes four, six and eight are outside this trace."
+  ]
+}

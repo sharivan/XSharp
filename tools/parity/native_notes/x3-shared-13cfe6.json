@@ -1,0 +1,2450 @@
+{
+  "id": "x3-shared-13cfe6",
+  "game": "X3",
+  "title": "Press Disposer tether map calls and return timing",
+  "summary": "The four bank $13 calls use byte Y as a switch. One opens the tether with stage patch $10. Zero closes it with $0F after cancellation or the 60-call closing interval. Both paths target the same two columns and three rows on the second background layer. The service restores the flags saved after the selector addition. The callers rely on the map writes and do not test a result code. The stage $0A row at $05:E7BB gives $05:EEB6 for closure and $05:EEC6 for opening. Each starts descriptors at +1 and +8 and terminates at +15 decimal. At room (5632, 1536) the aligned background cells start locally at (208, 16), matching PressDisposer.SetTether. XSharp visits rows first, while the ROM visits columns first.",
+  "sources": [
+    "EnemyExtractor/RomImage.cs",
+    "docs/bosses/encounters/X3-PressDisposer.md",
+    "docs/parity/native-code/x3/x3-service-04be4f.md",
+    "XSharp.Bosses.X3/Controllers/PressDisposerControl.cs",
+    "XSharp.Bosses.X3/PressDisposer.cs",
+    "XSharp/Engine/World/LayoutMapChanges.cs",
+    "XSharp.Tests/PressDisposerTests.cs",
+    "XSharpShared/Math/Fixed/Geometry/Vector.cs",
+    "XSharpShared/Math/Fixed/FixedSingle.cs"
+  ],
+  "blocks": [
+    {
+      "at": "13CFE6",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Fixed tether patch wrapper.",
+      "notes": {
+        "13CFE6": "All four bank $13 JSR sites have byte A and indexes. Widen only A. Absolute accesses address low WRAM, independent of the actor direct page."
+      }
+    },
+    {
+      "at": "13CFE8",
+      "count": 6,
+      "m": 16,
+      "x": 8,
+      "role": "Install two absolute coordinate words.",
+      "notes": {
+        "13CFEB": "Set absolute scratch X to $0FD8. D still points at the tether, so this is not its +$2C field.",
+        "13CFF1": "Set Y to $0518. The following mask clears the accumulator high byte before SEP."
+      }
+    },
+    {
+      "at": "13CFF9",
+      "count": 5,
+      "m": 8,
+      "x": 8,
+      "role": "Form the patch number and call the preserving service.",
+      "notes": {
+        "13CFF9": "Take Y as a byte. The caller supplies zero or one.",
+        "13CFFB": "With carry cleared, add $0F. Both observed binary sums have C, V, N and Z clear.",
+        "13CFFD": "JSL encodes bank $02. The callee saves this arithmetic status, D and DB. A, X and Y are scratch.",
+        "13D001": "RTS returns to the near caller. No caller tests a patch success flag."
+      }
+    },
+    {
+      "at": "13D002",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Adjacent nozzle wrapper.",
+      "notes": {
+        "13D002": "A separate entry in the same bank also takes byte Y."
+      }
+    },
+    {
+      "at": "13D004",
+      "count": 6,
+      "m": 16,
+      "x": 8,
+      "role": "Set the nozzle origin.",
+      "notes": {
+        "13D007": "Use $0F90 instead of the tether X.",
+        "13D00D": "Use $0538 for the second word."
+      }
+    },
+    {
+      "at": "13D015",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Send the raw selector.",
+      "notes": {
+        "13D015": "Pass raw $0E or $13. TYA sets N and Z. Unlike the tether wrapper, this code performs no addition, so carry is inherited.",
+        "13D016": "The same long service consumes the preserved origin."
+      }
+    },
+    {
+      "at": "13CF6B",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Conveyor variant uses the current foreground scroll.",
+      "notes": {
+        "13CF6B": "Widen A and clear carry."
+      }
+    },
+    {
+      "at": "13CF6D",
+      "count": 10,
+      "m": 16,
+      "x": 8,
+      "role": "Calculate a movable origin.",
+      "notes": {
+        "13CF74": "Add 24 to the foreground X scroll.",
+        "13CF7E": "Add 200 to the Y scroll."
+      }
+    },
+    {
+      "at": "13CF86",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Conveyor also passes the selector directly.",
+      "notes": {
+        "13CF87": "The bank $02 service receives the computed position and the unadjusted selector."
+      }
+    },
+    {
+      "at": "02C400",
+      "count": 7,
+      "m": 8,
+      "x": 8,
+      "role": "Alternate patch entry without a supplied origin.",
+      "notes": {
+        "02C403": "Clear four absolute coordinate bytes. Entering at $C411 skips these writes.",
+        "02C40F": "Join after the other entry saves P."
+      }
+    },
+    {
+      "at": "02C411",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Patch entry used by all three wrappers.",
+      "notes": {
+        "02C411": "Save the incoming processor status before forcing byte A and indexes."
+      }
+    },
+    {
+      "at": "02C414",
+      "count": 13,
+      "m": 8,
+      "x": 8,
+      "role": "Prepare the directory lookup.",
+      "notes": {
+        "02C417": "The XBA pair preserves the low selector and clears the hidden accumulator high byte.",
+        "02C418": "Double as a byte, so selectors differing by bit 7 alias.",
+        "02C41F": "Save the data bank and install $05.",
+        "02C423": "Set D to zero only after saving the caller page.",
+        "02C424": "Widen A and indexes and clear carry."
+      }
+    },
+    {
+      "at": "02C426",
+      "count": 17,
+      "m": 16,
+      "x": 16,
+      "role": "Resolve stage-relative directory and program pointer.",
+      "notes": {
+        "02C42C": "Double the low stage byte. ASL leaves carry clear.",
+        "02C42F": "At stage $0A the word $0082 at $05:E74D is a relative displacement. Add the doubled patch number to it.",
+        "02C433": "Read the absolute 16-bit program pointer from bank $05 at $E739 plus that sum.",
+        "02C436": "Retain the base in page-zero $20.",
+        "02C449": "A zero first word returns before reading a run."
+      }
+    },
+    {
+      "at": "02C44E",
+      "count": 10,
+      "m": 16,
+      "x": 16,
+      "role": "Select the map layer.",
+      "notes": {
+        "02C44F": "An odd header retains the foreground defaults. Both tether headers are $02 and choose the second layer.",
+        "02C45D": "Set the additional map displacement to $7E00.",
+        "02C462": "The first descriptor begins one byte after the header."
+      }
+    },
+    {
+      "at": "02C467",
+      "count": 41,
+      "m": 16,
+      "x": 16,
+      "role": "Read a seven-byte run and resolve the next map cell.",
+      "notes": {
+        "02C467": "Reset the per-run start flag and accepted count, keeping Y at the descriptor.",
+        "02C478": "Low seven bits zero end the program.",
+        "02C47B": "Shift bit zero into carry. A vertical run selects stride one and coordinate byte offset two. Horizontal defaults are $20 and zero.",
+        "02C488": "Store the remaining cell count from bits 1 through 6. Both tether programs use control $87, count three.",
+        "02C48F": "Retain the high bit and direction separately.",
+        "02C496": "The first word is zero for the left tether column and $10 for the right. After adding $0FD8 the cell centers are $0FD8 and $0FE8.",
+        "02C49F": "Both Y displacements are zero. Each column visits $0518, $0528 and $0538.",
+        "02C4A8": "The third word is relative to the program start, not the run address.",
+        "02C4AE": "Save the already advanced parser offset across the scene calculation.",
+        "02C4B1": "Nonzero displacement selects the second-layer scene lookup."
+      }
+    },
+    {
+      "at": "02C4B9",
+      "count": 1,
+      "m": 16,
+      "x": 16,
+      "role": "Second-layer coordinate conversion.",
+      "notes": {
+        "02C4B9": "The helper returns the cell byte offset in word A."
+      }
+    },
+    {
+      "at": "02C4BD",
+      "count": 22,
+      "m": 16,
+      "x": 16,
+      "role": "Commit one cell and advance the run.",
+      "notes": {
+        "02C4BF": "Add the layer displacement to the scene byte offset.",
+        "02C4C4": "The CPU map write happens before the separate viewport test.",
+        "02C4C8": "Count the cell for follow-up work only if accepted by the range test.",
+        "02C4CB": "Move the source pointer by two.",
+        "02C4D6": "Add sixteen to X or Y as selected by $1FEA.",
+        "02C4DE": "Loop until the word count reaches zero.",
+        "02C4E3": "With no accepted cells skip follow-up work and read the next descriptor.",
+        "02C4E8": "Y still indexes the next seven-byte record."
+      }
+    },
+    {
+      "at": "02C4EB",
+      "count": 3,
+      "m": 16,
+      "x": 16,
+      "role": "Restore the caller context.",
+      "notes": {
+        "02C4EB": "Restore DB then D.",
+        "02C4ED": "PLP restores M, X and all saved status bits, including the carry from the wrapper. Register values are not restored."
+      }
+    },
+    {
+      "at": "02C4EE",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Return from the long call.",
+      "notes": {
+        "02C4EE": "The reviewed wrappers resume with byte A and indexes."
+      }
+    },
+    {
+      "at": "04BF1B",
+      "count": 2,
+      "m": 16,
+      "x": 16,
+      "role": "Foreground cell calculation.",
+      "notes": {
+        "04BF1B": "Use the first scene table."
+      }
+    },
+    {
+      "at": "04BF1F",
+      "count": 2,
+      "m": 16,
+      "x": 16,
+      "role": "Second-layer cell calculation.",
+      "notes": {
+        "04BF1F": "The tether path uses this alternate entry."
+      }
+    },
+    {
+      "at": "04BF23",
+      "count": 5,
+      "m": 16,
+      "x": 16,
+      "role": "Second-layer scene table pointer.",
+      "notes": {
+        "04BF26": "Place $EC00 in $10.",
+        "04BF2B": "The low byte at $12 supplies bank $7E."
+      }
+    },
+    {
+      "at": "04BF2F",
+      "count": 4,
+      "m": 16,
+      "x": 16,
+      "role": "First-layer scene table pointer.",
+      "notes": {
+        "04BF32": "Only the low word differs, selecting $7E:E800."
+      }
+    },
+    {
+      "at": "04BF39",
+      "count": 34,
+      "m": 16,
+      "x": 16,
+      "role": "Resolve an integer position into a scene and cell offset.",
+      "notes": {
+        "04BF3B": "The low Y nibble is discarded. Each 16-cell row occupies 32 bytes.",
+        "04BF49": "Form the horizontal byte offset from bits 4 through 7 of X.",
+        "04BF4F": "For the two tether columns the first offsets are $3A and $3C, increasing by $20 per row.",
+        "04BF57": "Extract the low five bits of the scene column.",
+        "04BF62": "Add 32 times the low five bits of the scene row. All six positions use scene index $AF.",
+        "04BF65": "The six tether cells share runtime scene index $AF, read at $7E:ECAF. The program does not hard-code the scene number.",
+        "04BF6E": "Add the cell offset to the scene number times $0200, retaining the word result.",
+        "04BF70": "A and X agree on return. The caller restores Y."
+      }
+    },
+    {
+      "at": "80DD20",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "Type 3 actor dispatch.",
+      "notes": {
+        "80DD24": "The placed Press Disposer has ID $5A. The program bank is $80 for the bridge table."
+      }
+    },
+    {
+      "at": "80FCC9",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Controller bridge for type 3 ID $5A.",
+      "notes": {
+        "80FCC9": "The long operand selects logical bank $13. The four short calls retain that program bank."
+      }
+    },
+    {
+      "at": "13C5FD",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Parent and component controller.",
+      "notes": {
+        "13C5FF": "Primary state is an even byte offset. The component state is selected separately."
+      }
+    },
+    {
+      "at": "13C60F",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Setup dispatch.",
+      "notes": {
+        "13C611": "The tether setup is at index $08."
+      }
+    },
+    {
+      "at": "13C715",
+      "count": 11,
+      "m": 8,
+      "x": 8,
+      "role": "Initialize the tether component.",
+      "notes": {
+        "13C71B": "Start control $15.",
+        "13C721": "Set the hidden latch.",
+        "13C723": "Run the common component setup."
+      }
+    },
+    {
+      "at": "13C730",
+      "count": 3,
+      "m": 16,
+      "x": 8,
+      "role": "Install the contact pointer word.",
+      "notes": {
+        "13C733": "Store the descriptor word before restoring byte A."
+      }
+    },
+    {
+      "at": "13C737",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Choose the active tether branch.",
+      "notes": {
+        "13C739": "Use component offset four when the parent dispatcher selects the active component table."
+      }
+    },
+    {
+      "at": "13C7C5",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Active component dispatch.",
+      "notes": {
+        "13C7C7": "The nozzle uses offset two and the tether uses four. Neither is the stage placement parameter."
+      }
+    },
+    {
+      "at": "13CABF",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Validate the tether owner before dispatch.",
+      "notes": {
+        "13CABF": "Use a word index for the owner address."
+      }
+    },
+    {
+      "at": "13CAC1",
+      "count": 7,
+      "m": 8,
+      "x": 16,
+      "role": "Check the linked header and primary state.",
+      "notes": {
+        "13CAC6": "An empty record skips the patch states.",
+        "13CACD": "A parent in state four takes the same alternate exit."
+      }
+    },
+    {
+      "at": "13CAD1",
+      "count": 8,
+      "m": 8,
+      "x": 8,
+      "role": "Five tether phases share a post-update path.",
+      "notes": {
+        "13CAD3": "The 16-bit program-bank words are indexed by the unscaled even +$03.",
+        "13CAD6": "Apply the owner displacement after the phase service.",
+        "13CADF": "No position submission when the phase returned to zero."
+      }
+    },
+    {
+      "at": "13CAE6",
+      "count": 1,
+      "m": 8,
+      "x": 16,
+      "role": "Invalid owner exit.",
+      "notes": {
+        "13CAE6": "Restore byte indexes first."
+      }
+    },
+    {
+      "at": "13CAE8",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Skip the patch handler.",
+      "notes": {
+        "13CAE8": "Schedule teardown through $CEB7. This exit contains no explicit closure request."
+      }
+    },
+    {
+      "at": "13CEB7",
+      "count": 7,
+      "m": 8,
+      "x": 8,
+      "role": "Component teardown.",
+      "notes": {
+        "13CEB9": "Set primary state four, clear both nested selectors and seed +$3B with four."
+      }
+    },
+    {
+      "at": "13CAF6",
+      "count": 15,
+      "m": 8,
+      "x": 8,
+      "role": "Hidden phase and the only opening call.",
+      "notes": {
+        "13CAFC": "Six while hidden only consumes the request.",
+        "13CB00": "Any other value except one returns.",
+        "13CB02": "Load an eight-bit selector of one.",
+        "13CB04": "Call the bank $13 wrapper before advancing the phase.",
+        "13CB09": "Install phase two, clear the hidden latch and seed a single cycle.",
+        "13CB13": "Initialize control two independently of any return value from the patch service."
+      }
+    },
+    {
+      "at": "13CB18",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Acknowledge six while hidden.",
+      "notes": {
+        "13CB1A": "Clear the shared request with no map write."
+      }
+    },
+    {
+      "at": "13CB1F",
+      "count": 27,
+      "m": 8,
+      "x": 8,
+      "role": "Opening phase checks cancellation before the marker.",
+      "notes": {
+        "13CB25": "A request of six goes directly to the first closure call.",
+        "13CB29": "A nonnegative control byte only advances.",
+        "13CB31": "Read the target direction before setting the velocity.",
+        "13CB40": "Attempt four link allocations in the order three, zero, one, two.",
+        "13CB54": "Issue the control request after all attempts.",
+        "13CB5A": "Select phase four regardless of the available child count."
+      }
+    },
+    {
+      "at": "13CB63",
+      "count": 6,
+      "m": 8,
+      "x": 8,
+      "role": "Close on cancellation during opening.",
+      "notes": {
+        "13CB63": "Reset the phase first.",
+        "13CB67": "Y = zero selects patch $0F.",
+        "13CB6C": "Only after the call clear $7F:CD90. The normal +$30 write is absent."
+      }
+    },
+    {
+      "at": "13CB71",
+      "count": 13,
+      "m": 8,
+      "x": 8,
+      "role": "Extension phase.",
+      "notes": {
+        "13CB7B": "Terrain contact goes directly to reversal.",
+        "13CB81": "With neither terrain nor player contact keep extending.",
+        "13CB87": "Set the hold state before reversal on the player path.",
+        "13CB8B": "Complement both velocity words. There is no +1 in this helper."
+      }
+    },
+    {
+      "at": "13CB93",
+      "count": 15,
+      "m": 8,
+      "x": 8,
+      "role": "Retract and enter closure.",
+      "notes": {
+        "13CB99": "Only run the player checks while holding.",
+        "13CB9E": "A nonzero release result bypasses the coordinate copy.",
+        "13CBA6": "Continue retracting when the low X byte is below $D8.",
+        "13CBB0": "After reaching the threshold, arm 60 calls and enter phase eight."
+      }
+    },
+    {
+      "at": "13CBB7",
+      "count": 20,
+      "m": 8,
+      "x": 8,
+      "role": "Closing phase and normal completion.",
+      "notes": {
+        "13CBBD": "A request of six cancels before any countdown or control update.",
+        "13CBC1": "On a negative control byte reselect $15 before decrementing.",
+        "13CBCB": "A remaining positive count advances control without closing.",
+        "13CBCF": "A nonzero remaining cycle count restarts phase two without a new opening patch.",
+        "13CBD3": "Clear the request and reset the phase before the normal closure call.",
+        "13CBDB": "Set the hidden latch here. Neither explicit cancellation writes it.",
+        "13CBDF": "Y = zero. This is the third of the four direct callers.",
+        "13CBE2": "Advance the control on the normal completion path."
+      }
+    },
+    {
+      "at": "13CBE7",
+      "count": 5,
+      "m": 8,
+      "x": 8,
+      "role": "Possible repeat.",
+      "notes": {
+        "13CBEF": "Return to phase two. The normal entry seeds one cycle so it ordinarily takes the completion path."
+      }
+    },
+    {
+      "at": "13CBF2",
+      "count": 6,
+      "m": 8,
+      "x": 8,
+      "role": "Cancel during closing.",
+      "notes": {
+        "13CBF6": "Reset the phase first and use Y = zero for the fourth direct call.",
+        "13CBFB": "Clear the shared request after patching. Skip the ordinary control step and the +$30 write."
+      }
+    },
+    {
+      "at": "13D01B",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Reverse both velocity components.",
+      "notes": {
+        "13D01B": "Use a word operation on each component."
+      }
+    },
+    {
+      "at": "13D01D",
+      "count": 7,
+      "m": 16,
+      "x": 8,
+      "role": "Bitwise complement before the return trip.",
+      "notes": {
+        "13D022": "Store ~VY. The next word is handled identically.",
+        "13D029": "For a word v this is -v-1 modulo 65536. As an arithmetic example, $0200 becomes $FDFF. Ordinary negation would yield $FE00."
+      }
+    },
+    {
+      "at": "13D02D",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Resume extension handler.",
+      "notes": {
+        "13D02D": "The caller then selects phase six."
+      }
+    },
+    {
+      "at": "13D06C",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Test the tether X threshold.",
+      "notes": {
+        "13D06C": "Widen the accumulator."
+      }
+    },
+    {
+      "at": "13D06E",
+      "count": 13,
+      "m": 16,
+      "x": 8,
+      "role": "Clamp the returned tip to the foreground origin.",
+      "notes": {
+        "13D070": "Only the low X byte is compared.",
+        "13D076": "For the masked range, a negative difference means below 216.",
+        "13D07F": "At threshold write foreground X plus 216.",
+        "13D088": "Write foreground Y plus 43. These tip coordinates do not supply the fixed background origin."
+      }
+    },
+    {
+      "at": "13D08C",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Ready to close.",
+      "notes": {
+        "13D08C": "Zero sets Z for the branch at $13:CBA6."
+      }
+    },
+    {
+      "at": "13D08F",
+      "count": 1,
+      "m": 16,
+      "x": 8,
+      "role": "Still returning.",
+      "notes": {
+        "13D08F": "Restore byte A."
+      }
+    },
+    {
+      "at": "13D091",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Keep the closure timer inactive.",
+      "notes": {
+        "13D091": "One clears Z."
+      }
+    },
+    {
+      "at": "13D094",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Link attempt from the opening marker.",
+      "notes": {
+        "13D094": "Widen X before the allocator."
+      }
+    },
+    {
+      "at": "13D096",
+      "count": 1,
+      "m": 8,
+      "x": 16,
+      "role": "Allocate one type-three child.",
+      "notes": {
+        "13D096": "The result uses Z with word X."
+      }
+    },
+    {
+      "at": "13D09A",
+      "count": 13,
+      "m": 8,
+      "x": 16,
+      "role": "Prepare a link only on success.",
+      "notes": {
+        "13D09A": "Failure skips this link, but the next attempt is independent.",
+        "13D0A1": "The spawned ID is $67. The patch calls execute on the $5A component.",
+        "13D0B6": "Select a velocity based on the supplied link index."
+      }
+    },
+    {
+      "at": "13D0BB",
+      "count": 7,
+      "m": 16,
+      "x": 16,
+      "role": "Position and bind the link.",
+      "notes": {
+        "13D0C6": "The link points to the tether. The tether itself points to the press."
+      }
+    },
+    {
+      "at": "13D0CB",
+      "count": 1,
+      "m": 8,
+      "x": 16,
+      "role": "Common allocation return.",
+      "notes": {
+        "13D0CB": "Both outcomes restore byte indexes here, unlike the parent component allocator at $13:CD31."
+      }
+    },
+    {
+      "at": "13D0CD",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Resume opening.",
+      "notes": {
+        "13D0CD": "Each call resumes the same opening handler."
+      }
+    },
+    {
+      "at": "02C4EF",
+      "count": 11,
+      "m": 16,
+      "x": 16,
+      "role": "Track the accepted cells in one run.",
+      "notes": {
+        "02C4F2": "BEQ precedes BCS. Exact equality at either returned comparison is accepted.",
+        "02C4F4": "Only unsigned greater-than rejects.",
+        "02C4FC": "Record the first accepted address once.",
+        "02C505": "Compute follow-up destination using the current cell."
+      }
+    },
+    {
+      "at": "02C509",
+      "count": 38,
+      "m": 16,
+      "x": 16,
+      "role": "Choose layer scroll pointers and compare aligned centers.",
+      "notes": {
+        "02C515": "A zero layer displacement keeps the first pair.",
+        "02C51A": "The two tether programs select $1E9D and $1EA0.",
+        "02C539": "Compare (cell center X minus scroll X plus 24) modulo 65536 with $0130.",
+        "02C53C": "At or above this boundary return immediately, so equality bypasses the Y test.",
+        "02C556": "Otherwise compare (center Y minus scroll Y plus 8) modulo 65536 with $00F0.",
+        "02C559": "The caller consumes both Z and C. These flags do not undo the earlier map store."
+      }
+    },
+    {
+      "at": "02C719",
+      "count": 22,
+      "m": 16,
+      "x": 16,
+      "role": "Compute the initial destination for the accepted run.",
+      "notes": {
+        "02C724": "Add $0400 when bit 8 of X is set.",
+        "02C72E": "Form the low horizontal offset from X bits 4 through 7.",
+        "02C73C": "With the first cells accepted, these two runs start at $5C5A and $5C5C."
+      }
+    },
+    {
+      "at": "02C55A",
+      "count": 7,
+      "m": 16,
+      "x": 16,
+      "role": "Check run orientation for follow-up processing.",
+      "notes": {
+        "02C55E": "The low stride bit is one for the vertical tether runs.",
+        "02C563": "Carry set means no split for a horizontal run."
+      }
+    },
+    {
+      "at": "02C567",
+      "count": 12,
+      "m": 16,
+      "x": 16,
+      "role": "Process a vertical run or its two fragments.",
+      "notes": {
+        "02C56A": "Carry set skips the initial fragment and processes the intact run once.",
+        "02C56C": "If split, process the wrapped fragment first.",
+        "02C57F": "Process the remaining segment and restore Y. Transfer contents are outside this trace."
+      }
+    },
+    {
+      "at": "02C5E9",
+      "count": 49,
+      "m": 16,
+      "x": 16,
+      "role": "Vertical split check.",
+      "notes": {
+        "02C5F4": "Compute the last destination from first + 64 times (accepted count minus one).",
+        "02C5FF": "Return with carry set if the last address fits before or at the boundary. Both ordinary three-cell tether runs fit.",
+        "02C623": "If a split is required, save the leading count.",
+        "02C638": "Advance the word source by twice that count.",
+        "02C641": "Return clear to request two segments."
+      }
+    },
+    {
+      "at": "13C6D0",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Conveyor activation.",
+      "notes": {
+        "13C6D2": "Pass $0C to the scroll-relative variant."
+      }
+    },
+    {
+      "at": "13C967",
+      "count": 9,
+      "m": 8,
+      "x": 8,
+      "role": "Conveyor restoration after a shared flag.",
+      "notes": {
+        "13C96B": "Skip while the flag is zero.",
+        "13C973": "Pass $0D to the conveyor helper."
+      }
+    },
+    {
+      "at": "13CCC5",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Conveyor restoration in the other branch.",
+      "notes": {
+        "13CCC7": "Also selects $0D with no added selector bias."
+      }
+    },
+    {
+      "at": "13C97B",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "Adjacent nozzle dispatcher.",
+      "notes": {
+        "13C97F": "Update vertical position from the owner.",
+        "13C982": "Prepare a word owner index."
+      }
+    },
+    {
+      "at": "13C984",
+      "count": 7,
+      "m": 8,
+      "x": 16,
+      "role": "Validate the nozzle owner.",
+      "notes": {
+        "13C989": "An empty header bypasses the nozzle patch states.",
+        "13C990": "Owner state four also redirects to teardown."
+      }
+    },
+    {
+      "at": "13C994",
+      "count": 9,
+      "m": 8,
+      "x": 8,
+      "role": "Select a nozzle phase independently of the tether.",
+      "notes": {
+        "13C996": "Six even offsets choose separate nozzle states.",
+        "13C9A1": "A negative result schedules the delayed destruction path."
+      }
+    },
+    {
+      "at": "13C9AA",
+      "count": 1,
+      "m": 8,
+      "x": 16,
+      "role": "Bypass nozzle updates.",
+      "notes": {
+        "13C9AA": "Restore byte indexes on early exit."
+      }
+    },
+    {
+      "at": "13C9AC",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Invalid nozzle owner.",
+      "notes": {
+        "13C9AC": "Use the shared teardown."
+      }
+    },
+    {
+      "at": "13C9B0",
+      "count": 5,
+      "m": 8,
+      "x": 8,
+      "role": "Begin the destruction delay.",
+      "notes": {
+        "13C9B2": "Set 32 calls before the final nozzle request."
+      }
+    },
+    {
+      "at": "13C9C5",
+      "count": 16,
+      "m": 8,
+      "x": 8,
+      "role": "Initialize the nozzle sequence.",
+      "notes": {
+        "13C9CB": "Only request two starts the sequence.",
+        "13C9D7": "Attempt the three associated parts.",
+        "13C9E6": "Arm a four-call displacement."
+      }
+    },
+    {
+      "at": "13C9EA",
+      "count": 5,
+      "m": 16,
+      "x": 8,
+      "role": "Initialize the nozzle velocity pair.",
+      "notes": {
+        "13C9ED": "Both words start at $0200."
+      }
+    },
+    {
+      "at": "13C9F6",
+      "count": 5,
+      "m": 8,
+      "x": 8,
+      "role": "Adjacent nozzle opening request.",
+      "notes": {
+        "13C9FC": "Y = $0E goes unchanged to $13:D002."
+      }
+    },
+    {
+      "at": "13CA00",
+      "count": 6,
+      "m": 8,
+      "x": 8,
+      "role": "Nozzle first motion interval.",
+      "notes": {
+        "13CA06": "Only expiration reverses motion."
+      }
+    },
+    {
+      "at": "13CA0E",
+      "count": 9,
+      "m": 16,
+      "x": 8,
+      "role": "Nozzle reversal uses complement plus one.",
+      "notes": {
+        "13CA13": "The nozzle increments the complemented word. The tether helper at $D01B omits that increment."
+      }
+    },
+    {
+      "at": "13CA20",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Next nozzle interval.",
+      "notes": {
+        "13CA22": "Select the inward motion phase."
+      }
+    },
+    {
+      "at": "13CA25",
+      "count": 7,
+      "m": 8,
+      "x": 8,
+      "role": "Inward interval.",
+      "notes": {
+        "13CA2B": "On expiration call the shot helper and advance to phase six."
+      }
+    },
+    {
+      "at": "13CA35",
+      "count": 12,
+      "m": 8,
+      "x": 8,
+      "role": "Choose nozzle closure or another shot.",
+      "notes": {
+        "13CA3B": "A request of five selects immediate closure.",
+        "13CA43": "An exhausted pair counter selects the timed closure path."
+      }
+    },
+    {
+      "at": "13CA4F",
+      "count": 5,
+      "m": 16,
+      "x": 8,
+      "role": "Reinitialize nozzle velocity.",
+      "notes": {
+        "13CA52": "Reset both velocity words before another pass."
+      }
+    },
+    {
+      "at": "13CA5B",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Repeat.",
+      "notes": {
+        "13CA5D": "Reenter phase two."
+      }
+    },
+    {
+      "at": "13CA60",
+      "count": 6,
+      "m": 8,
+      "x": 8,
+      "role": "Nozzle closure on cancellation.",
+      "notes": {
+        "13CA62": "Raw Y = $13 selects the closed nozzle program."
+      }
+    },
+    {
+      "at": "13CA6E",
+      "count": 7,
+      "m": 8,
+      "x": 8,
+      "role": "Nozzle closure before cooldown.",
+      "notes": {
+        "13CA70": "The same $13 request precedes the 60-call delay."
+      }
+    },
+    {
+      "at": "13CA7C",
+      "count": 6,
+      "m": 8,
+      "x": 8,
+      "role": "Hand control to the tether.",
+      "notes": {
+        "13CA7E": "Do not request opening until the timer reaches zero.",
+        "13CA82": "Write one to the shared request. The tether performs its own separate patch."
+      }
+    },
+    {
+      "at": "13CA89",
+      "count": 9,
+      "m": 8,
+      "x": 8,
+      "role": "Nozzle destruction path.",
+      "notes": {
+        "13CA8B": "Wait until the separate destruction counter expires.",
+        "13CA95": "Y = $0E uses the same origin as the earlier opening request."
+      }
+    },
+    {
+      "at": "13CA9F",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Nozzle destruction wait.",
+      "notes": {
+        "13CA9F": "Return without changing the shared request."
+      }
+    },
+    {
+      "at": "13C64B",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Produce the tether part.",
+      "notes": {
+        "13C64B": "On the ordinary successful creation sequence, Y = two for this component.",
+        "13C64D": "The helper builds another $5A record. This call precedes the independent creation of links."
+      }
+    },
+    {
+      "at": "13CD2D",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Request a component.",
+      "notes": {
+        "13CD2D": "The type-three allocator returns word X."
+      }
+    },
+    {
+      "at": "13CD31",
+      "count": 12,
+      "m": 8,
+      "x": 16,
+      "role": "Assign the component on success.",
+      "notes": {
+        "13CD31": "Z clear skips the writes and also bypasses SEP #$30. Do not assume byte indexes on this failure exit.",
+        "13CD3A": "Reuse ID $5A.",
+        "13CD3E": "Store the component subtype from Y.",
+        "13CD45": "For subtype two, (2 + 2) times two yields setup offset eight."
+      }
+    },
+    {
+      "at": "13CD4A",
+      "count": 3,
+      "m": 16,
+      "x": 16,
+      "role": "Attach the component to its owner.",
+      "notes": {
+        "13CD4B": "Write the original D into child +$3E."
+      }
+    },
+    {
+      "at": "13CD50",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Return to the component producer.",
+      "notes": {
+        "13CD50": "Widths shown on success. Failure keeps word X."
+      }
+    },
+    {
+      "at": "13CE4E",
+      "count": 8,
+      "m": 8,
+      "x": 8,
+      "role": "Common part position initialization.",
+      "notes": {
+        "13CE54": "Read the subtype, then multiply it by four for paired displacements."
+      }
+    },
+    {
+      "at": "13CE5B",
+      "count": 9,
+      "m": 16,
+      "x": 8,
+      "role": "Position the actor separately from the patch origin.",
+      "notes": {
+        "13CE5F": "Read DB:$CE9D plus four times the subtype.",
+        "13CE68": "Read the second word of the same pair. Neither coordinate feeds $CFE6."
+      }
+    },
+    {
+      "at": "13CE6F",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Resume component setup.",
+      "notes": {
+        "13CE6F": "Return with byte A."
+      }
+    },
+    {
+      "at": "13D165",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "After a phase call, follow vertical owner motion.",
+      "notes": {
+        "13D165": "Use word offsets and a word owner index."
+      }
+    },
+    {
+      "at": "13D167",
+      "count": 10,
+      "m": 16,
+      "x": 16,
+      "role": "Add the owner displacement.",
+      "notes": {
+        "13D16D": "Subtract the previous owner Y from its current Y.",
+        "13D179": "Add this to the part without changing the fixed map coordinates."
+      }
+    },
+    {
+      "at": "13D17D",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Return from displacement processing.",
+      "notes": {
+        "13D17D": "Both widths return to bytes."
+      }
+    },
+    {
+      "at": "02D78E",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Tether integrator shared with the nozzle.",
+      "notes": {
+        "02D78F": "Clear carry and select word A."
+      }
+    },
+    {
+      "at": "02D791",
+      "count": 4,
+      "m": 16,
+      "x": 8,
+      "role": "Integrate horizontal velocity.",
+      "notes": {
+        "02D793": "Add a signed 8.8 word starting at the X fraction."
+      }
+    },
+    {
+      "at": "02D799",
+      "count": 7,
+      "m": 8,
+      "x": 8,
+      "role": "Extend the sign into X high.",
+      "notes": {
+        "02D79D": "Supply $00 or $FF according to velocity bit 15.",
+        "02D7A0": "Propagate the low addition carry."
+      }
+    },
+    {
+      "at": "02D7A6",
+      "count": 5,
+      "m": 16,
+      "x": 8,
+      "role": "Integrate vertical velocity.",
+      "notes": {
+        "02D7A9": "Subtract the signed 8.8 velocity starting at the Y fraction."
+      }
+    },
+    {
+      "at": "02D7AF",
+      "count": 8,
+      "m": 8,
+      "x": 8,
+      "role": "Extend the sign into Y high.",
+      "notes": {
+        "02D7B4": "Use the high velocity sign without overwriting carry.",
+        "02D7BB": "Propagate the borrow before restoring status."
+      }
+    },
+    {
+      "at": "02D7C1",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Return to the motion phase.",
+      "notes": {
+        "02D7C1": "The velocity reversal affects subsequent calls, not the integration already completed."
+      }
+    }
+  ],
+  "fields": [
+    {
+      "base": "Tether direct page",
+      "offset": "+$01",
+      "size": 1,
+      "meaning": "Primary state offset for the type-three component dispatcher. Teardown selects four.",
+      "refs": [
+        "13C5FD",
+        "13CEB9"
+      ]
+    },
+    {
+      "base": "Tether direct page",
+      "offset": "+$02",
+      "size": 1,
+      "meaning": "Setup offset eight for subtype two. Active component offset four selects the tether.",
+      "refs": [
+        "13CD45",
+        "13C60F",
+        "13C739",
+        "13C7C5"
+      ]
+    },
+    {
+      "base": "Tether direct page",
+      "offset": "+$03",
+      "size": 1,
+      "meaning": "Even phase selector, zero for hidden, two for opening, four for extension, six for retraction, eight for closing.",
+      "refs": [
+        "13CAD1",
+        "13CB09",
+        "13CB5A",
+        "13CB90",
+        "13CBB4",
+        "13CBD7",
+        "13CBF2"
+      ]
+    },
+    {
+      "base": "Tether direct page",
+      "offset": "+$04",
+      "size": 3,
+      "meaning": "X fraction followed by the 16-bit integer. Retraction tests only the low integer byte before clamping.",
+      "refs": [
+        "02D791",
+        "02D795",
+        "02D7A2",
+        "13D06E",
+        "13D07F"
+      ]
+    },
+    {
+      "base": "Tether direct page",
+      "offset": "+$07",
+      "size": 3,
+      "meaning": "Y fraction followed by the integer copied and adjusted for the owner motion.",
+      "refs": [
+        "02D7A7",
+        "02D7AB",
+        "02D7BE",
+        "13D088",
+        "13D179"
+      ]
+    },
+    {
+      "base": "Tether direct page",
+      "offset": "+$0B",
+      "size": 1,
+      "meaning": "Component subtype. Two supplies the tether position index. This is not the patch selector.",
+      "refs": [
+        "13CD3E",
+        "13CE54"
+      ]
+    },
+    {
+      "base": "Tether direct page",
+      "offset": "+$0F",
+      "size": 1,
+      "meaning": "High bit gates opening completion and the next closing control.",
+      "refs": [
+        "13CB27",
+        "13CBBF"
+      ]
+    },
+    {
+      "base": "Tether direct page",
+      "offset": "+$1A",
+      "size": 2,
+      "meaning": "Horizontal 8.8 step. The tether complements it on reversal.",
+      "refs": [
+        "13D024",
+        "13D029",
+        "02D793"
+      ]
+    },
+    {
+      "base": "Tether direct page",
+      "offset": "+$1C",
+      "size": 2,
+      "meaning": "Up-positive vertical 8.8 step, also complemented on reversal.",
+      "refs": [
+        "13D01D",
+        "13D022",
+        "02D7A9"
+      ]
+    },
+    {
+      "base": "Tether direct page",
+      "offset": "+$30",
+      "size": 1,
+      "meaning": "Set on initialization, cleared after the opening request and set on ordinary completion. Cancellation does not explicitly set it.",
+      "refs": [
+        "13C721",
+        "13CB0B",
+        "13CBDB"
+      ]
+    },
+    {
+      "base": "Tether direct page",
+      "offset": "+$35",
+      "size": 1,
+      "meaning": "Cleared on extension, set on successful player contact and checked while returning.",
+      "refs": [
+        "13CB5C",
+        "13CB85",
+        "13CB97"
+      ]
+    },
+    {
+      "base": "Tether direct page",
+      "offset": "+$39",
+      "size": 1,
+      "meaning": "Close delay of $3C decremented before checking zero. Request six bypasses the decrement.",
+      "refs": [
+        "13CBB0",
+        "13CBC9"
+      ]
+    },
+    {
+      "base": "Tether direct page",
+      "offset": "+$3B",
+      "size": 1,
+      "meaning": "Cycle count set to one on opening. A nonzero post-decrement result reopens phase two without changing the map. Teardown reuses it.",
+      "refs": [
+        "13CB0F",
+        "13CBCD",
+        "13CEC1"
+      ]
+    },
+    {
+      "base": "Tether direct page",
+      "offset": "+$3E",
+      "size": 2,
+      "meaning": "Pointer to the owning actor. The tether checks its occupied and state bytes before the phase dispatch.",
+      "refs": [
+        "13CD4B",
+        "13CAC1",
+        "13CAC3",
+        "13CAC8",
+        "13D167"
+      ]
+    },
+    {
+      "base": "ID $67 link",
+      "offset": "+$3E",
+      "size": 2,
+      "meaning": "For the separately allocated links this word points at the tether itself.",
+      "refs": [
+        "13D0C6"
+      ]
+    },
+    {
+      "base": "WRAM bank $7F",
+      "offset": "$CD90",
+      "size": 1,
+      "meaning": "Shared request. The nozzle posts one after cooldown. Six cancels only where explicitly tested.",
+      "refs": [
+        "13CA82",
+        "13CAF6",
+        "13CB1F",
+        "13CB6C",
+        "13CBB7",
+        "13CBD3",
+        "13CBFB"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$002C",
+      "size": 2,
+      "meaning": "Absolute X origin, $0FD8 for tether, $0F90 for nozzle. The scroll-relative variant uses foreground X plus $18.",
+      "refs": [
+        "13CFEB",
+        "13D007",
+        "13CF74",
+        "02C496"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$002E",
+      "size": 2,
+      "meaning": "Absolute Y origin, $0518 for tether and $0538 for nozzle. Each run adds its own second displacement.",
+      "refs": [
+        "13CFF1",
+        "13D00D",
+        "13CF7E",
+        "02C49F"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$1FAE",
+      "size": 1,
+      "meaning": "Low stage index doubled before reading the relative directory offset.",
+      "refs": [
+        "02C426",
+        "02C429",
+        "02C42F"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$1FE2",
+      "size": 2,
+      "meaning": "Destination base $5000 or $5800, depending on layer.",
+      "refs": [
+        "02C43B",
+        "02C454",
+        "02C721"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$1FE4",
+      "size": 2,
+      "meaning": "Accepted cell count in the current run. Used only after the unconditional map store.",
+      "refs": [
+        "02C46A",
+        "02C4E0",
+        "02C4F6",
+        "02C5E9"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$1FE6",
+      "size": 2,
+      "meaning": "First accepted cell latch, cleared per run.",
+      "refs": [
+        "02C467",
+        "02C4F9",
+        "02C4FE"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$1FE8",
+      "size": 2,
+      "meaning": "Control byte masked to bits 7 and 0 for follow-up processing.",
+      "refs": [
+        "02C48C",
+        "02C48F"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$1FEA",
+      "size": 2,
+      "meaning": "Coordinate offset zero advances X, two advances Y. Tether runs are vertical.",
+      "refs": [
+        "02C470",
+        "02C480",
+        "02C483",
+        "02C4D0"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$1FEE",
+      "size": 2,
+      "meaning": "Layer-specific source copied from $09C5 or $09C8.",
+      "refs": [
+        "02C43E",
+        "02C441",
+        "02C457",
+        "02C45A"
+      ]
+    },
+    {
+      "base": "Patch scratch, D = $0000",
+      "offset": "$00",
+      "size": 4,
+      "meaning": "Current run X and Y, two words. Each selected coordinate advances by $10 after the write.",
+      "refs": [
+        "02C498",
+        "02C4A1",
+        "02C4D3",
+        "02C4D9"
+      ]
+    },
+    {
+      "base": "Patch scratch, D = $0000",
+      "offset": "$06",
+      "size": 2,
+      "meaning": "Within-scene byte offset, 32 bytes per row and two per cell.",
+      "refs": [
+        "04BF4F",
+        "04BF6E"
+      ]
+    },
+    {
+      "base": "Patch scratch, D = $0000",
+      "offset": "$08",
+      "size": 2,
+      "meaning": "Stride value $20 or one. The low bit selects the vertical split calculation.",
+      "refs": [
+        "02C486",
+        "02C55B"
+      ]
+    },
+    {
+      "base": "Patch scratch, D = $0000",
+      "offset": "$0A",
+      "size": 2,
+      "meaning": "Remaining cells in this run, initialized to three for each of the two tether columns.",
+      "refs": [
+        "02C488",
+        "02C4DC"
+      ]
+    },
+    {
+      "base": "Patch scratch, D = $0000",
+      "offset": "$0C",
+      "size": 2,
+      "meaning": "First admitted destination or current fragment address.",
+      "refs": [
+        "02C724",
+        "02C73C",
+        "02C5F4"
+      ]
+    },
+    {
+      "base": "Patch scratch, D = $0000",
+      "offset": "$10",
+      "size": 3,
+      "meaning": "Long scene directory address. Background resolves through $7E:EC00.",
+      "refs": [
+        "04BF26",
+        "04BF2B",
+        "04BF65"
+      ]
+    },
+    {
+      "base": "Patch scratch, D = $0000",
+      "offset": "$14",
+      "size": 2,
+      "meaning": "Indirect scroll X pointer for the range calculation, selected by layer.",
+      "refs": [
+        "02C50C",
+        "02C51A",
+        "02C521"
+      ]
+    },
+    {
+      "base": "Patch scratch, D = $0000",
+      "offset": "$18",
+      "size": 2,
+      "meaning": "Indirect scroll Y pointer. The second layer uses $1EA0.",
+      "refs": [
+        "02C511",
+        "02C51F",
+        "02C53E"
+      ]
+    },
+    {
+      "base": "Patch scratch, D = $0000",
+      "offset": "$1C",
+      "size": 2,
+      "meaning": "Source pointer for the first accepted cell of this run.",
+      "refs": [
+        "02C503",
+        "02C636",
+        "02C638"
+      ]
+    },
+    {
+      "base": "Patch scratch, D = $0000",
+      "offset": "$20",
+      "size": 2,
+      "meaning": "Bank $05 program start. Y steps through seven-byte descriptors beginning at displacement one.",
+      "refs": [
+        "02C436",
+        "02C447",
+        "02C473",
+        "02C4A8"
+      ]
+    },
+    {
+      "base": "Patch scratch, D = $0000",
+      "offset": "$24",
+      "size": 2,
+      "meaning": "Cursor computed by adding a relative displacement to the program start. Advance two bytes per map write.",
+      "refs": [
+        "02C4AA",
+        "02C4C2",
+        "02C4CB",
+        "02C4CD"
+      ]
+    },
+    {
+      "base": "Patch scratch, D = $0000",
+      "offset": "$28",
+      "size": 2,
+      "meaning": "Map offset, zero for the foreground or $7E00 for the second layer.",
+      "refs": [
+        "02C460",
+        "02C4AF",
+        "02C4BF",
+        "02C513"
+      ]
+    },
+    {
+      "base": "WRAM bank $7E",
+      "offset": "$EC00",
+      "size": 1024,
+      "meaning": "Scene table addressed as 32 rows by 32 columns. Both tether programs look up byte $AF within it.",
+      "refs": [
+        "04BF26",
+        "04BF57",
+        "04BF62",
+        "04BF65"
+      ]
+    },
+    {
+      "base": "WRAM bank $7E",
+      "offset": "$2800 + X",
+      "size": 2,
+      "meaning": "Map word selected by the computed scene displacement, layer and cell offset. Written regardless of the subsequent range check.",
+      "refs": [
+        "02C4BF",
+        "02C4C4"
+      ]
+    }
+  ],
+  "pointers": [
+    {
+      "use": "13CFFD",
+      "at": "13CFFE",
+      "width": 3,
+      "bank": "02",
+      "target": "02C411",
+      "meaning": "Tether patch service, including the explicit bank byte."
+    },
+    {
+      "use": "13D016",
+      "at": "13D017",
+      "width": 3,
+      "bank": "02",
+      "target": "02C411",
+      "meaning": "Direct nozzle selector with a different origin."
+    },
+    {
+      "use": "13CF87",
+      "at": "13CF88",
+      "width": 3,
+      "bank": "02",
+      "target": "02C411",
+      "meaning": "Foreground scroll-relative selector."
+    },
+    {
+      "use": "02C433",
+      "at": "05E7D3",
+      "width": 2,
+      "bank": "05",
+      "target": "05EE94",
+      "meaning": "Stage $0A patch $0C for conveyor activation. The stage row starts at $05:E7BB."
+    },
+    {
+      "use": "02C433",
+      "at": "05E7D5",
+      "width": 2,
+      "bank": "05",
+      "target": "05EE9D",
+      "meaning": "Stage $0A patch $0D for conveyor restoration. The stage row starts at $05:E7BB."
+    },
+    {
+      "use": "02C433",
+      "at": "05E7D7",
+      "width": 2,
+      "bank": "05",
+      "target": "05EEA6",
+      "meaning": "Stage $0A patch $0E for nozzle opening. The stage row starts at $05:E7BB."
+    },
+    {
+      "use": "02C433",
+      "at": "05E7D9",
+      "width": 2,
+      "bank": "05",
+      "target": "05EEB6",
+      "meaning": "Stage $0A patch $0F for tether closure. The stage row starts at $05:E7BB."
+    },
+    {
+      "use": "02C433",
+      "at": "05E7DB",
+      "width": 2,
+      "bank": "05",
+      "target": "05EEC6",
+      "meaning": "Stage $0A patch $10 for tether opening. The stage row starts at $05:E7BB."
+    },
+    {
+      "use": "02C433",
+      "at": "05E7E1",
+      "width": 2,
+      "bank": "05",
+      "target": "05EEE8",
+      "meaning": "Stage $0A patch $13 for nozzle closure. The stage row starts at $05:E7BB."
+    },
+    {
+      "use": "80DD24",
+      "at": "80FAE3",
+      "width": 2,
+      "bank": "80",
+      "target": "80FCC9",
+      "meaning": "Type 3 ID $5A, offset $B4 in the bank $80 table."
+    },
+    {
+      "use": "80FCC9",
+      "at": "80FCCA",
+      "width": 3,
+      "bank": "13",
+      "target": "13C5FD",
+      "meaning": "Press Disposer component controller."
+    },
+    {
+      "use": "13C5FF",
+      "at": "13C603",
+      "width": 2,
+      "bank": "13",
+      "target": "13C60F",
+      "meaning": "Setup state zero."
+    },
+    {
+      "use": "13C5FF",
+      "at": "13C605",
+      "width": 2,
+      "bank": "13",
+      "target": "13C7C5",
+      "meaning": "Active state two."
+    },
+    {
+      "use": "13C611",
+      "at": "13C61D",
+      "width": 2,
+      "bank": "13",
+      "target": "13C715",
+      "meaning": "Component setup offset eight."
+    },
+    {
+      "use": "13C7C7",
+      "at": "13C7CD",
+      "width": 2,
+      "bank": "13",
+      "target": "13C97B",
+      "meaning": "Nozzle component offset two."
+    },
+    {
+      "use": "13C7C7",
+      "at": "13C7CF",
+      "width": 2,
+      "bank": "13",
+      "target": "13CABF",
+      "meaning": "Tether component offset four."
+    },
+    {
+      "use": "13CAD3",
+      "at": "13CAEC",
+      "width": 2,
+      "bank": "13",
+      "target": "13CAF6",
+      "meaning": "Tether phase + $00 selects hidden."
+    },
+    {
+      "use": "13CAD3",
+      "at": "13CAEE",
+      "width": 2,
+      "bank": "13",
+      "target": "13CB1F",
+      "meaning": "Tether phase + $02 selects opening."
+    },
+    {
+      "use": "13CAD3",
+      "at": "13CAF0",
+      "width": 2,
+      "bank": "13",
+      "target": "13CB71",
+      "meaning": "Tether phase + $04 selects extension."
+    },
+    {
+      "use": "13CAD3",
+      "at": "13CAF2",
+      "width": 2,
+      "bank": "13",
+      "target": "13CB93",
+      "meaning": "Tether phase + $06 selects return."
+    },
+    {
+      "use": "13CAD3",
+      "at": "13CAF4",
+      "width": 2,
+      "bank": "13",
+      "target": "13CBB7",
+      "meaning": "Tether phase + $08 selects closing."
+    },
+    {
+      "use": "13CB04",
+      "at": "13CB05",
+      "width": 2,
+      "bank": "13",
+      "target": "13CFE6",
+      "meaning": "Short bank $13 call with Y = 1 for opening."
+    },
+    {
+      "use": "13CB67",
+      "at": "13CB68",
+      "width": 2,
+      "bank": "13",
+      "target": "13CFE6",
+      "meaning": "Short bank $13 call with Y = 0 for opening cancellation."
+    },
+    {
+      "use": "13CBDF",
+      "at": "13CBE0",
+      "width": 2,
+      "bank": "13",
+      "target": "13CFE6",
+      "meaning": "Short bank $13 call with Y = 0 for normal completion."
+    },
+    {
+      "use": "13CBF6",
+      "at": "13CBF7",
+      "width": 2,
+      "bank": "13",
+      "target": "13CFE6",
+      "meaning": "Short bank $13 call with Y = 0 for closing cancellation."
+    },
+    {
+      "use": "13C996",
+      "at": "13C9B9",
+      "width": 2,
+      "bank": "13",
+      "target": "13C9C5",
+      "meaning": "Nozzle phase + $00 selects idle."
+    },
+    {
+      "use": "13C996",
+      "at": "13C9BB",
+      "width": 2,
+      "bank": "13",
+      "target": "13CA00",
+      "meaning": "Nozzle phase + $02 selects outward travel."
+    },
+    {
+      "use": "13C996",
+      "at": "13C9BD",
+      "width": 2,
+      "bank": "13",
+      "target": "13CA25",
+      "meaning": "Nozzle phase + $04 selects inward travel."
+    },
+    {
+      "use": "13C996",
+      "at": "13C9BF",
+      "width": 2,
+      "bank": "13",
+      "target": "13CA35",
+      "meaning": "Nozzle phase + $06 selects between shots."
+    },
+    {
+      "use": "13C996",
+      "at": "13C9C1",
+      "width": 2,
+      "bank": "13",
+      "target": "13CA7C",
+      "meaning": "Nozzle phase + $08 selects cooldown."
+    },
+    {
+      "use": "13C996",
+      "at": "13C9C3",
+      "width": 2,
+      "bank": "13",
+      "target": "13CA89",
+      "meaning": "Nozzle phase + $0A selects destruction."
+    },
+    {
+      "use": "02C44B",
+      "at": "02C44C",
+      "bank": "02",
+      "target": "02C4EB",
+      "width": 2,
+      "meaning": "JMP to 02C4EB from 02C44B."
+    },
+    {
+      "use": "02C4B3",
+      "at": "02C4B4",
+      "bank": "04",
+      "target": "04BF1B",
+      "width": 3,
+      "meaning": "JSL to 04BF1B from 02C4B3."
+    },
+    {
+      "use": "02C4B9",
+      "at": "02C4BA",
+      "bank": "04",
+      "target": "04BF1F",
+      "width": 3,
+      "meaning": "The helper returns the cell byte offset in word A."
+    },
+    {
+      "use": "02C4C8",
+      "at": "02C4C9",
+      "bank": "02",
+      "target": "02C4EF",
+      "width": 2,
+      "meaning": "Count the cell for follow-up work only if accepted by the range test."
+    },
+    {
+      "use": "02C4E5",
+      "at": "02C4E6",
+      "bank": "02",
+      "target": "02C55A",
+      "width": 2,
+      "meaning": "JSR to 02C55A from 02C4E5."
+    },
+    {
+      "use": "02C4E8",
+      "at": "02C4E9",
+      "bank": "02",
+      "target": "02C467",
+      "width": 2,
+      "meaning": "Y still indexes the next seven-byte record."
+    },
+    {
+      "use": "04BF1B",
+      "at": "04BF1C",
+      "bank": "04",
+      "target": "04BF2F",
+      "width": 2,
+      "meaning": "Use the first scene table."
+    },
+    {
+      "use": "04BF1F",
+      "at": "04BF20",
+      "bank": "04",
+      "target": "04BF23",
+      "width": 2,
+      "meaning": "The tether path uses this alternate entry."
+    },
+    {
+      "use": "13C715",
+      "at": "13C716",
+      "bank": "02",
+      "target": "02E15C",
+      "width": 3,
+      "meaning": "JSL to 02E15C from 13C715."
+    },
+    {
+      "use": "13C71B",
+      "at": "13C71C",
+      "bank": "04",
+      "target": "04B967",
+      "width": 3,
+      "meaning": "Start control $15."
+    },
+    {
+      "use": "13C723",
+      "at": "13C724",
+      "bank": "13",
+      "target": "13CE4E",
+      "width": 2,
+      "meaning": "Run the common component setup."
+    },
+    {
+      "use": "13CAD6",
+      "at": "13CAD7",
+      "bank": "13",
+      "target": "13D165",
+      "width": 2,
+      "meaning": "Apply the owner displacement after the phase service."
+    },
+    {
+      "use": "13CAD9",
+      "at": "13CADA",
+      "bank": "04",
+      "target": "04CB74",
+      "width": 3,
+      "meaning": "JSL to 04CB74 from 13CAD9."
+    },
+    {
+      "use": "13CAE1",
+      "at": "13CAE2",
+      "bank": "02",
+      "target": "02D636",
+      "width": 3,
+      "meaning": "Refresh position submission."
+    },
+    {
+      "use": "13CAE8",
+      "at": "13CAE9",
+      "bank": "13",
+      "target": "13CEB7",
+      "width": 2,
+      "meaning": "Schedule teardown through $CEB7. This exit contains no explicit closure request."
+    },
+    {
+      "use": "13CB13",
+      "at": "13CB14",
+      "bank": "04",
+      "target": "04B967",
+      "width": 3,
+      "meaning": "Initialize control two independently of any return value from the patch service."
+    },
+    {
+      "use": "13CB2D",
+      "at": "13CB2E",
+      "bank": "04",
+      "target": "04B967",
+      "width": 3,
+      "meaning": "Select a control by the byte in A."
+    },
+    {
+      "use": "13CB31",
+      "at": "13CB32",
+      "bank": "04",
+      "target": "04D308",
+      "width": 3,
+      "meaning": "Read the target direction before setting the velocity."
+    },
+    {
+      "use": "13CB3B",
+      "at": "13CB3C",
+      "bank": "13",
+      "target": "13D02E",
+      "width": 2,
+      "meaning": "JSR to 13D02E from 13CB3B."
+    },
+    {
+      "use": "13CB40",
+      "at": "13CB41",
+      "bank": "13",
+      "target": "13D094",
+      "width": 2,
+      "meaning": "Attempt four link allocations in the order three, zero, one, two."
+    },
+    {
+      "use": "13CB45",
+      "at": "13CB46",
+      "bank": "13",
+      "target": "13D094",
+      "width": 2,
+      "meaning": "JSR to 13D094 from 13CB45."
+    },
+    {
+      "use": "13CB4A",
+      "at": "13CB4B",
+      "bank": "13",
+      "target": "13D094",
+      "width": 2,
+      "meaning": "JSR to 13D094 from 13CB4A."
+    },
+    {
+      "use": "13CB4F",
+      "at": "13CB50",
+      "bank": "13",
+      "target": "13D094",
+      "width": 2,
+      "meaning": "JSR to 13D094 from 13CB4F."
+    },
+    {
+      "use": "13CB54",
+      "at": "13CB55",
+      "bank": "01",
+      "target": "01802B",
+      "width": 3,
+      "meaning": "Issue the control request after all attempts."
+    },
+    {
+      "use": "13CB5E",
+      "at": "13CB5F",
+      "bank": "04",
+      "target": "04B94A",
+      "width": 3,
+      "meaning": "Advance the current control."
+    },
+    {
+      "use": "13CB71",
+      "at": "13CB72",
+      "bank": "02",
+      "target": "02D78E",
+      "width": 3,
+      "meaning": "Integrate the two velocity words."
+    },
+    {
+      "use": "13CB75",
+      "at": "13CB76",
+      "bank": "04",
+      "target": "04C0F7",
+      "width": 3,
+      "meaning": "Resolve terrain flags."
+    },
+    {
+      "use": "13CB7D",
+      "at": "13CB7E",
+      "bank": "04",
+      "target": "04CB31",
+      "width": 3,
+      "meaning": "Test current contact eligibility."
+    },
+    {
+      "use": "13CB87",
+      "at": "13CB88",
+      "bank": "04",
+      "target": "04D034",
+      "width": 3,
+      "meaning": "Set the hold state before reversal on the player path."
+    },
+    {
+      "use": "13CB8B",
+      "at": "13CB8C",
+      "bank": "13",
+      "target": "13D01B",
+      "width": 2,
+      "meaning": "Complement both velocity words. There is no +1 in this helper."
+    },
+    {
+      "use": "13CB93",
+      "at": "13CB94",
+      "bank": "02",
+      "target": "02D78E",
+      "width": 3,
+      "meaning": "Integrate the two velocity words."
+    },
+    {
+      "use": "13CB9B",
+      "at": "13CB9C",
+      "bank": "13",
+      "target": "13D042",
+      "width": 2,
+      "meaning": "JSR to 13D042 from 13CB9B."
+    },
+    {
+      "use": "13CBA0",
+      "at": "13CBA1",
+      "bank": "13",
+      "target": "13D05D",
+      "width": 2,
+      "meaning": "JSR to 13D05D from 13CBA0."
+    },
+    {
+      "use": "13CBA3",
+      "at": "13CBA4",
+      "bank": "13",
+      "target": "13D06C",
+      "width": 2,
+      "meaning": "JSR to 13D06C from 13CBA3."
+    },
+    {
+      "use": "13CBAA",
+      "at": "13CBAB",
+      "bank": "04",
+      "target": "04B967",
+      "width": 3,
+      "meaning": "Select a control by the byte in A."
+    },
+    {
+      "use": "13CBC5",
+      "at": "13CBC6",
+      "bank": "04",
+      "target": "04B967",
+      "width": 3,
+      "meaning": "Select a control by the byte in A."
+    },
+    {
+      "use": "13CBE2",
+      "at": "13CBE3",
+      "bank": "04",
+      "target": "04B94A",
+      "width": 3,
+      "meaning": "Advance the control on the normal completion path."
+    },
+    {
+      "use": "13CBE9",
+      "at": "13CBEA",
+      "bank": "04",
+      "target": "04B967",
+      "width": 3,
+      "meaning": "Select a control by the byte in A."
+    },
+    {
+      "use": "13D096",
+      "at": "13D097",
+      "bank": "02",
+      "target": "02D8A7",
+      "width": 3,
+      "meaning": "The result uses Z with word X."
+    },
+    {
+      "use": "13D0B6",
+      "at": "13D0B7",
+      "bank": "13",
+      "target": "13D0CE",
+      "width": 2,
+      "meaning": "Select a velocity based on the supplied link index."
+    },
+    {
+      "use": "02C4EF",
+      "at": "02C4F0",
+      "bank": "02",
+      "target": "02C509",
+      "width": 2,
+      "meaning": "JSR to 02C509 from 02C4EF."
+    },
+    {
+      "use": "02C505",
+      "at": "02C506",
+      "bank": "02",
+      "target": "02C719",
+      "width": 2,
+      "meaning": "Compute follow-up destination using the current cell."
+    },
+    {
+      "use": "02C560",
+      "at": "02C561",
+      "bank": "02",
+      "target": "02C584",
+      "width": 2,
+      "meaning": "JSR to 02C584 from 02C560."
+    },
+    {
+      "use": "02C567",
+      "at": "02C568",
+      "bank": "02",
+      "target": "02C5E9",
+      "width": 2,
+      "meaning": "JSR to 02C5E9 from 02C567."
+    },
+    {
+      "use": "02C56C",
+      "at": "02C56D",
+      "bank": "02",
+      "target": "02C643",
+      "width": 2,
+      "meaning": "If split, process the wrapped fragment first."
+    },
+    {
+      "use": "02C57F",
+      "at": "02C580",
+      "bank": "02",
+      "target": "02C643",
+      "width": 2,
+      "meaning": "Process the remaining segment and restore Y. Transfer contents are outside this trace."
+    },
+    {
+      "use": "13C6D2",
+      "at": "13C6D3",
+      "bank": "13",
+      "target": "13CF6B",
+      "width": 2,
+      "meaning": "Pass $0C to the scroll-relative variant."
+    },
+    {
+      "use": "13C973",
+      "at": "13C974",
+      "bank": "13",
+      "target": "13CF6B",
+      "width": 2,
+      "meaning": "Pass $0D to the conveyor helper."
+    },
+    {
+      "use": "13CCC7",
+      "at": "13CCC8",
+      "bank": "13",
+      "target": "13CF6B",
+      "width": 2,
+      "meaning": "Also selects $0D with no added selector bias."
+    },
+    {
+      "use": "13C97F",
+      "at": "13C980",
+      "bank": "13",
+      "target": "13D165",
+      "width": 2,
+      "meaning": "Update vertical position from the owner."
+    },
+    {
+      "use": "13C999",
+      "at": "13C99A",
+      "bank": "02",
+      "target": "02D636",
+      "width": 3,
+      "meaning": "Refresh position submission."
+    },
+    {
+      "use": "13C99D",
+      "at": "13C99E",
+      "bank": "04",
+      "target": "04CB74",
+      "width": 3,
+      "meaning": "JSL to 04CB74 from 13C99D."
+    },
+    {
+      "use": "13C9AC",
+      "at": "13C9AD",
+      "bank": "13",
+      "target": "13CEB7",
+      "width": 2,
+      "meaning": "Use the shared teardown."
+    },
+    {
+      "use": "13C9D7",
+      "at": "13C9D8",
+      "bank": "13",
+      "target": "13D197",
+      "width": 2,
+      "meaning": "Attempt the three associated parts."
+    },
+    {
+      "use": "13C9DC",
+      "at": "13C9DD",
+      "bank": "13",
+      "target": "13D197",
+      "width": 2,
+      "meaning": "JSR to 13D197 from 13C9DC."
+    },
+    {
+      "use": "13C9E1",
+      "at": "13C9E2",
+      "bank": "13",
+      "target": "13D197",
+      "width": 2,
+      "meaning": "JSR to 13D197 from 13C9E1."
+    },
+    {
+      "use": "13C9FC",
+      "at": "13C9FD",
+      "bank": "13",
+      "target": "13D002",
+      "width": 2,
+      "meaning": "Y = $0E goes unchanged to $13:D002."
+    },
+    {
+      "use": "13CA00",
+      "at": "13CA01",
+      "bank": "02",
+      "target": "02D78E",
+      "width": 3,
+      "meaning": "Integrate the two velocity words."
+    },
+    {
+      "use": "13CA25",
+      "at": "13CA26",
+      "bank": "02",
+      "target": "02D78E",
+      "width": 3,
+      "meaning": "Integrate the two velocity words."
+    },
+    {
+      "use": "13CA2D",
+      "at": "13CA2E",
+      "bank": "13",
+      "target": "13CDD0",
+      "width": 2,
+      "meaning": "JSR to 13CDD0 from 13CA2D."
+    },
+    {
+      "use": "13CA62",
+      "at": "13CA63",
+      "bank": "13",
+      "target": "13D002",
+      "width": 2,
+      "meaning": "Raw Y = $13 selects the closed nozzle program."
+    },
+    {
+      "use": "13CA70",
+      "at": "13CA71",
+      "bank": "13",
+      "target": "13D002",
+      "width": 2,
+      "meaning": "The same $13 request precedes the 60-call delay."
+    },
+    {
+      "use": "13CA95",
+      "at": "13CA96",
+      "bank": "13",
+      "target": "13D002",
+      "width": 2,
+      "meaning": "Y = $0E uses the same origin as the earlier opening request."
+    },
+    {
+      "use": "13CA98",
+      "at": "13CA99",
+      "bank": "13",
+      "target": "13D17E",
+      "width": 2,
+      "meaning": "JSR to 13D17E from 13CA98."
+    },
+    {
+      "use": "13CA9B",
+      "at": "13CA9C",
+      "bank": "13",
+      "target": "13CEB7",
+      "width": 2,
+      "meaning": "JSR to 13CEB7 from 13CA9B."
+    },
+    {
+      "use": "13C64D",
+      "at": "13C64E",
+      "bank": "13",
+      "target": "13CD2D",
+      "width": 2,
+      "meaning": "The helper builds another $5A record. This call precedes the independent creation of links."
+    },
+    {
+      "use": "13CD2D",
+      "at": "13CD2E",
+      "bank": "02",
+      "target": "02D8A7",
+      "width": 3,
+      "meaning": "The type-three allocator returns word X."
+    }
+  ],
+  "gaps": [
+    "The comparison covers address selection, cell counts and update conditions. It excludes asset content, display output and runtime scheduling. The transfer writer and resource data are outside scope.",
+    "The stage scene byte at $7E:ECAF is a runtime lookup. XSharp isolates a placed scene when changing a local cell. Effects on other placements of the same native scene are unresolved.",
+    "There is a static difference before closure. At $13:D01B, complementing each velocity word gives -v-1 in native subpixels. PressDisposerControl.Advance negates TipVelocity, and the Vector and FixedSingle operators calculate -v. For an equal starting step, the return displacement differs by one subpixel per component per call. This can affect the threshold at X = 216. Actual divergence and its timing have not been measured.",
+    "PressDisposer.OnDying closes an open tether explicitly. The native invalid-owner exit examined here selects teardown without a direct call to $13:CFE6. Other room cleanup could replace those cells. The reviewed PressDisposerTests exercise phase changes but do not settle this map-reset question."
+  ]
+}

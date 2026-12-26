@@ -1,0 +1,894 @@
+{
+  "id": "x1-pool-f3cf-01",
+  "game": "X1",
+  "title": "Planty debris $01, three launch vectors and a vertical-only tail",
+  "summary": "Effect $01 has no direct type 1 placements. Planty, type 3 $06, requests three fragments on opening, closing and defeat. Stage $02 has four verified parent records with parameter zero and flags four. The decimal index, position and ROM address are 3 (368,711) $8587D3, 7 (674,695) $8587F2, 37 (3752,631) $8588DC and 40 (4048,647) $8588F4. Each request visits offsets eight, four and zero, stopping at the first unavailable slot. Starting with the first motion update, the rows latch on updates 34, 18 and 26 respectively. The launch sign is tested before integration. A reset to -32 is immediately stepped to -36, then 60 additional updates move Y by 2160 subpixels in total without changing X. The effect tests visibility on the 30 odd remaining counts and advances its sequence 59 times in the tail. Phase four releases on a later dispatch. These are arithmetic counts for uninterrupted callbacks, excluding initialization and release.",
+  "blocks": [
+    {
+      "at": "80F45C",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Cross the bank boundary using the full three-byte address.",
+      "notes": {
+        "80F45C": "Enter $81EE1B with D on the effect record and short A and indexes."
+      }
+    },
+    {
+      "at": "80D35B",
+      "count": 19,
+      "m": 8,
+      "x": 8,
+      "role": "Scan 31 effect slots in ascending address order.",
+      "notes": {
+        "80D35D": "Begin at $1928.",
+        "80D360": "Make this direct page the active record.",
+        "80D361": "Normalize the callback to M8 X8.",
+        "80D365": "Skip activity zero.",
+        "80D369": "Clear the high bit of +$0E.",
+        "80D36B": "Read the local selector.",
+        "80D36D": "Double it for the word table.",
+        "80D36F": "Read the callback in program bank $80.",
+        "80D375": "Step by $20 bytes.",
+        "80D37B": "Stop at $1D08 exclusive."
+      }
+    },
+    {
+      "at": "80D380",
+      "count": 14,
+      "m": 8,
+      "x": 8,
+      "role": "Apply the alternate activity filter to the same slots.",
+      "notes": {
+        "80D382": "Begin at $1928.",
+        "80D385": "Set D.",
+        "80D386": "Use short registers.",
+        "80D38A": "Zero skips this record.",
+        "80D38C": "Positive activity bypasses the callback.",
+        "80D390": "Clear the high visibility bit for negative activity.",
+        "80D392": "Read the local selector.",
+        "80D394": "Double the ID.",
+        "80D396": "Use the same $80F3CF table.",
+        "80D399": "Jump to the stride calculation."
+      }
+    },
+    {
+      "at": "80D39B",
+      "count": 10,
+      "m": 8,
+      "x": 8,
+      "role": "Only refresh eligible positive slots in this alternate pass.",
+      "notes": {
+        "80D39D": "Skip a clear high bit at +$0E.",
+        "80D39F": "Refresh visibility without calling the effect controller.",
+        "80D3A6": "Add $20 to the current base.",
+        "80D3AC": "Loop while still below $1D08."
+      }
+    },
+    {
+      "at": "81EE1B",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Dispatch the current effect phase.",
+      "notes": {
+        "81EE1B": "Use +$01 directly as an even byte offset.",
+        "81EE1D": "Read a word in program bank $81 and return here after the selected RTS."
+      }
+    },
+    {
+      "at": "81EE27",
+      "count": 14,
+      "m": 8,
+      "x": 8,
+      "role": "Initialize only the effect-specific attributes and step bytes.",
+      "notes": {
+        "81EE29": "Select phase two.",
+        "81EE2F": "Copy flags from $7F8304.",
+        "81EE31": "Clear +$12.",
+        "81EE33": "X step zero preserves the supplied horizontal speed.",
+        "81EE37": "Use four subpixels per update for the Y step.",
+        "81EE39": "Refresh visibility once on entry.",
+        "81EE3F": "Set sequence group $0B.",
+        "81EE43": "Start sequence seven. No movement yet."
+      }
+    },
+    {
+      "at": "81EE48",
+      "count": 14,
+      "m": 8,
+      "x": 8,
+      "role": "Check the incoming vertical sign before the two-axis step.",
+      "notes": {
+        "81EE4A": "A nonzero motion latch selects the timed tail.",
+        "81EE4E": "Nonnegative VY high skips the transition, including zero.",
+        "81EE50": "Make +$02 nonzero for subsequent updates.",
+        "81EE54": "Set the countdown to 60. No decrement on this call.",
+        "81EE58": "Write low velocity byte $E0.",
+        "81EE5C": "High $FF makes VY -32.",
+        "81EE5E": "The helper subtracts four first. Even on the transition it applies VX and subtracts the revised VY of -36 from Y.",
+        "81EE62": "Refresh visibility. No sequence advance on this path."
+      }
+    },
+    {
+      "at": "81EE67",
+      "count": 6,
+      "m": 8,
+      "x": 8,
+      "role": "Move vertically before decrementing the tail timer.",
+      "notes": {
+        "81EE67": "Subtract VY from Y only. X and both velocities stay unchanged.",
+        "81EE6B": "Age +$03 after movement.",
+        "81EE6D": "A nonzero remainder proceeds to the visibility gate.",
+        "81EE71": "Set phase four on the sixtieth move and return without another sequence call."
+      }
+    },
+    {
+      "at": "81EE74",
+      "count": 6,
+      "m": 8,
+      "x": 8,
+      "role": "Use the parity of the remaining count after decrement.",
+      "notes": {
+        "81EE77": "Even values skip the visibility helper.",
+        "81EE79": "Recheck visibility at 59, 57 and so on through one.",
+        "81EE7D": "Advance the sequence on every nonterminal tail update."
+      }
+    },
+    {
+      "at": "81EE82",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Release on the next dispatch.",
+      "notes": {
+        "81EE82": "Clear words at offsets zero, two and $0E. This resets the next user of the slot to phase and latch zero."
+      }
+    },
+    {
+      "at": "81C3C1",
+      "count": 31,
+      "m": 8,
+      "x": 8,
+      "role": "Attempt three effect allocations in reverse table order.",
+      "notes": {
+        "81C3C1": "Set long indexes and keep byte A.",
+        "81C3C3": "Start Y at eight.",
+        "81C3C6": "Request a slot at $1928 through $1CE8. A free leading word returns Z set with M8 X16 and preserves Y.",
+        "81C3CA": "A full pool skips the remaining rows. Earlier effects stay active.",
+        "81C3CC": "Increment the activity byte to one, which qualifies for the first scan.",
+        "81C3D1": "Write effect ID one.",
+        "81C3D6": "Copy parent +$18.",
+        "81C3DD": "Index the signed displacement pairs at $86C5EF.",
+        "81C3E0": "Store integer parent X plus displacement.",
+        "81C3E6": "Add the corresponding Y offset.",
+        "81C3EA": "Subtract the caller-supplied absolute scratch word at $0000.",
+        "81C3ED": "Store integer Y.",
+        "81C3F0": "Read VX from the parallel $86C5FB table.",
+        "81C3F3": "Store the signed velocity word.",
+        "81C3F6": "Read the matching VY.",
+        "81C3F9": "Store the starting vertical velocity.",
+        "81C402": "Decrement Y four times to visit offsets eight, four and zero.",
+        "81C404": "SEP sets only M. Both success and failure return short A and long indexes."
+      }
+    },
+    {
+      "at": "80D293",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "Select the alternate effect pass when $1F17 is nonzero.",
+      "notes": {
+        "80D293": "Read the pass selector.",
+        "80D296": "Zero selects the regular scan.",
+        "80D298": "Only negative activity dispatches here.",
+        "80D29B": "Rejoin the scheduler after the effect pass."
+      }
+    },
+    {
+      "at": "80D29D",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Run the normal effect pass.",
+      "notes": {
+        "80D29D": "The producer increments activity to one, so this pass is the relevant path for a fresh fragment."
+      }
+    },
+    {
+      "at": "80D556",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "Identify the producer through the enemy directory.",
+      "notes": {
+        "80D556": "Read the local type 3 ID.",
+        "80D55A": "Selector $06 reaches the word at $80F8FF."
+      }
+    },
+    {
+      "at": "80F9E5",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Bridge Planty to bank $81.",
+      "notes": {
+        "80F9E5": "Enter with D on the parent."
+      }
+    },
+    {
+      "at": "81C241",
+      "count": 7,
+      "m": 8,
+      "x": 8,
+      "role": "Locate the parent active phase.",
+      "notes": {
+        "81C243": "Use the unscaled phase as a word offset.",
+        "81C24C": "Merge facing after the selected routine. The debris tail jump can return with long indexes. This epilogue uses byte A only."
+      }
+    },
+    {
+      "at": "82825D",
+      "count": 13,
+      "m": 8,
+      "x": 8,
+      "role": "Integrate the vertical coordinate alone.",
+      "notes": {
+        "828265": "Subtract VY from the low position word including fraction.",
+        "828271": "Propagate the borrow through the high position byte.",
+        "828273": "Restore entry status.",
+        "82825D": "Preserve the entry status.",
+        "82826B": "Negative VY needs high-byte sign extension."
+      }
+    },
+    {
+      "at": "828274",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Return for nonnegative vertical velocity.",
+      "notes": {
+        "828274": "The effect calls with M8 X8."
+      }
+    },
+    {
+      "at": "828275",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "Sign-extend negative velocity into the high position byte.",
+      "notes": {
+        "828277": "Subtract $FF and the outstanding borrow.",
+        "828279": "Store only the high Y byte. No X or velocity write occurs.",
+        "82827B": "Restore entry status."
+      }
+    },
+    {
+      "at": "82827C",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Return from the negative velocity path.",
+      "notes": {
+        "82827C": "The tail uses this path with VY -36."
+      }
+    },
+    {
+      "at": "80D2A0",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Rejoin the scheduler.",
+      "notes": {
+        "80D2A0": "The following slot family has its own pass selector."
+      }
+    },
+    {
+      "at": "81C283",
+      "count": 5,
+      "m": 8,
+      "x": 8,
+      "role": "Distinguish removal outside the camera from defeat.",
+      "notes": {
+        "81C283": "Test the camera margin.",
+        "81C287": "In range runs the action and damage logic.",
+        "81C28B": "Out of range selects release without fragments."
+      }
+    },
+    {
+      "at": "81C28E",
+      "count": 20,
+      "m": 8,
+      "x": 8,
+      "role": "Check the parent after the selected action.",
+      "notes": {
+        "81C290": "Index the four action words by +$02.",
+        "81C293": "Update visibility. A marker call can leave X16, while other actions return X8.",
+        "81C29B": "Copy the global flags.",
+        "81C29D": "Check incoming damage.",
+        "81C2A1": "No hit goes to the contact helper.",
+        "81C2A5": "Clear flag mask $0E.",
+        "81C2AB": "A surviving parent skips defeat debris.",
+        "81C2AF": "Schedule parent release.",
+        "81C2B3": "Run the drop service.",
+        "81C2B7": "Request the separate effect before these fragments.",
+        "81C2BB": "Clear the low Y correction byte.",
+        "81C2BE": "Clear the high byte.",
+        "81C2C1": "Tail-call the fragment producer with zero correction."
+      }
+    },
+    {
+      "at": "81C2C4",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Finish the nonlethal path.",
+      "notes": {
+        "81C2C4": "Check player contact."
+      }
+    },
+    {
+      "at": "81C2F2",
+      "count": 6,
+      "m": 8,
+      "x": 8,
+      "role": "Initialize the opening once.",
+      "notes": {
+        "81C2F4": "Subsequent calls inspect the sequence marker.",
+        "81C2F6": "Latch initialization.",
+        "81C2FA": "Select sequence zero."
+      }
+    },
+    {
+      "at": "81C2FF",
+      "count": 6,
+      "m": 8,
+      "x": 8,
+      "role": "Test completion before the opening marker.",
+      "notes": {
+        "81C301": "A clear high bit permits the marker test.",
+        "81C305": "Completion selects production.",
+        "81C307": "Reset the parent substate."
+      }
+    },
+    {
+      "at": "81C30A",
+      "count": 12,
+      "m": 8,
+      "x": 8,
+      "role": "Request fragments eight pixels higher at the opening marker.",
+      "notes": {
+        "81C30C": "A clear bit one bypasses allocation.",
+        "81C313": "Install $C5E3 before the request.",
+        "81C319": "Send control $2F to the sound driver.",
+        "81C31F": "Store correction eight at absolute $0000.",
+        "81C322": "Clear its high byte.",
+        "81C325": "Request up to three effects. The producer returns M8 X16."
+      }
+    },
+    {
+      "at": "81C328",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Continue the parent sequence even if the pool is full.",
+      "notes": {
+        "81C328": "Marker bypass enters X8. The allocation path enters X16. The sequence helper preserves P."
+      }
+    },
+    {
+      "at": "81C368",
+      "count": 6,
+      "m": 8,
+      "x": 8,
+      "role": "Initialize closing once.",
+      "notes": {
+        "81C36A": "Subsequent updates inspect the marker.",
+        "81C36C": "Latch initialization.",
+        "81C370": "Select sequence four."
+      }
+    },
+    {
+      "at": "81C375",
+      "count": 5,
+      "m": 8,
+      "x": 8,
+      "role": "Check closing completion first.",
+      "notes": {
+        "81C377": "A clear high bit permits a marker check.",
+        "81C379": "Return to hidden.",
+        "81C37B": "Reset the substate."
+      }
+    },
+    {
+      "at": "81C37E",
+      "count": 5,
+      "m": 8,
+      "x": 8,
+      "role": "Use no extra upward adjustment on closing.",
+      "notes": {
+        "81C380": "A clear bit one skips this request.",
+        "81C382": "Clear the low correction byte.",
+        "81C385": "Clear the high byte.",
+        "81C388": "Invoke the same producer."
+      }
+    },
+    {
+      "at": "81C38B",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Advance after the closing marker.",
+      "notes": {
+        "81C38B": "Marker bypass enters X8. The producer path enters X16. Status is saved inside the helper."
+      }
+    }
+  ],
+  "fields": [
+    {
+      "base": "Effect slot at $1928 plus $20 times index",
+      "offset": "+$00",
+      "size": 1,
+      "meaning": "Active when nonzero for the first scan. The alternate scan dispatches only negative activity bytes.",
+      "refs": [
+        "80D363",
+        "80D365",
+        "80D388",
+        "80D38A",
+        "80D38C"
+      ]
+    },
+    {
+      "base": "Effect slot at $1928 plus $20 times index",
+      "offset": "+$0A",
+      "size": 1,
+      "meaning": "Local selector doubled for both $80F3CF dispatch sites.",
+      "refs": [
+        "80D36B",
+        "80D36D",
+        "80D392",
+        "80D394"
+      ]
+    },
+    {
+      "base": "Effect $01 slot, $1928 plus $20 times index",
+      "offset": "+$01",
+      "size": 1,
+      "meaning": "Even offset into the setup, motion and release table.",
+      "refs": [
+        "81EE1B",
+        "81EE29",
+        "81EE71"
+      ]
+    },
+    {
+      "base": "Effect $01 slot, $1928 plus $20 times index",
+      "offset": "+$02",
+      "size": 1,
+      "meaning": "Zero runs two-axis motion. The first negative incoming VY changes the latch to select the timed tail.",
+      "refs": [
+        "81EE48",
+        "81EE50"
+      ]
+    },
+    {
+      "base": "Effect $01 slot, $1928 plus $20 times index",
+      "offset": "+$03",
+      "size": 1,
+      "meaning": "60-update tail countdown, first decremented after the transition call.",
+      "refs": [
+        "81EE54",
+        "81EE6B",
+        "81EE74"
+      ]
+    },
+    {
+      "base": "Effect $01 slot, $1928 plus $20 times index",
+      "offset": "+$05",
+      "size": 2,
+      "meaning": "Integer X supplied by the producer. The tail does not apply VX.",
+      "refs": [
+        "81C3E0",
+        "81EE5E",
+        "81EE67"
+      ]
+    },
+    {
+      "base": "Effect $01 slot, $1928 plus $20 times index",
+      "offset": "+$08",
+      "size": 2,
+      "meaning": "Integer Y, initially parent Y plus a row delta minus the caller correction.",
+      "refs": [
+        "81C3E6",
+        "81C3EA",
+        "81C3ED"
+      ]
+    },
+    {
+      "base": "Effect $01 slot, $1928 plus $20 times index",
+      "offset": "+$0E",
+      "size": 1,
+      "meaning": "Visibility state. Odd nonzero tail counts request the helper. Actual visibility depends on camera bounds.",
+      "refs": [
+        "80D369",
+        "81EE39",
+        "81EE62",
+        "81EE79"
+      ]
+    },
+    {
+      "base": "Effect $01 slot, $1928 plus $20 times index",
+      "offset": "+$11",
+      "size": 1,
+      "meaning": "Shared attribute copied from $7F8304.",
+      "refs": [
+        "81EE2B",
+        "81EE2F"
+      ]
+    },
+    {
+      "base": "Effect $01 slot, $1928 plus $20 times index",
+      "offset": "+$16",
+      "size": 1,
+      "meaning": "Group $0B, sequence seven.",
+      "refs": [
+        "81EE3F",
+        "81EE43"
+      ]
+    },
+    {
+      "base": "Effect $01 slot, $1928 plus $20 times index",
+      "offset": "+$18",
+      "size": 1,
+      "meaning": "Parent attribute copied during publication.",
+      "refs": [
+        "81C3D4",
+        "81C3D6"
+      ]
+    },
+    {
+      "base": "Effect $01 slot, $1928 plus $20 times index",
+      "offset": "+$1A",
+      "size": 2,
+      "meaning": "Signed 8.8 horizontal speed. Applied until and including the latch update.",
+      "refs": [
+        "81C3F3",
+        "81EE33",
+        "81EE5E"
+      ]
+    },
+    {
+      "base": "Effect $01 slot, $1928 plus $20 times index",
+      "offset": "+$1C",
+      "size": 2,
+      "meaning": "Signed 8.8 vertical speed. The sign test examines +$1D. Negative selects a reset to -32 followed by one final subtraction of four.",
+      "refs": [
+        "81C3F9",
+        "81EE4C",
+        "81EE58",
+        "81EE5C",
+        "81EE5E"
+      ]
+    },
+    {
+      "base": "Effect $01 slot, $1928 plus $20 times index",
+      "offset": "+$1E",
+      "size": 2,
+      "meaning": "Unsigned Y then X velocity steps, four and zero.",
+      "refs": [
+        "81EE33",
+        "81EE37",
+        "81EE5E"
+      ]
+    },
+    {
+      "base": "Data bank $86",
+      "offset": "$C5EF",
+      "size": 12,
+      "meaning": "Three signed word pairs at a four-byte stride. In allocation order the (X,Y) offsets are (8,-4), (4,0), (-8,-3) before the scratch adjustment.",
+      "refs": [
+        "81C3C3",
+        "81C3DD",
+        "81C3E6",
+        "81C402"
+      ]
+    },
+    {
+      "base": "Data bank $86",
+      "offset": "$C5FB",
+      "size": 12,
+      "meaning": "Parallel (VX,VY) pairs in subpixels per update, read as (16,128), (8,64), (-32,96).",
+      "refs": [
+        "81C3F0",
+        "81C3F3",
+        "81C3F6",
+        "81C3F9"
+      ]
+    },
+    {
+      "base": "Planty type 3 $06",
+      "offset": "+$18",
+      "size": 1,
+      "meaning": "Attribute copied to effect +$18 during each successful allocation.",
+      "refs": [
+        "81C3D4",
+        "81C3D6"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$1F17",
+      "size": 1,
+      "meaning": "Pass selector. With nonzero $1F17 a fresh positive slot can refresh visibility but cannot age its countdown through $80D396.",
+      "refs": [
+        "80D293",
+        "80D296",
+        "80D298",
+        "80D29D"
+      ]
+    },
+    {
+      "base": "Planty type 3 $06",
+      "offset": "+$0F",
+      "size": 1,
+      "meaning": "Bit seven completion takes priority over bit one fragment markers on both opening and closing.",
+      "refs": [
+        "81C2FF",
+        "81C301",
+        "81C30A",
+        "81C375",
+        "81C377",
+        "81C37E"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$0000",
+      "size": 2,
+      "meaning": "Absolute Y correction, eight during opening and zero for closing or defeat.",
+      "refs": [
+        "81C2BB",
+        "81C2BE",
+        "81C31F",
+        "81C322",
+        "81C382",
+        "81C385",
+        "81C3EA"
+      ]
+    }
+  ],
+  "pointers": [
+    {
+      "at": "80F45D",
+      "width": 3,
+      "bank": "81",
+      "target": "81EE1B",
+      "use": "80F45C",
+      "meaning": "Long address for effect $01."
+    },
+    {
+      "at": "80F3D1",
+      "width": 2,
+      "bank": "80",
+      "target": "80F45C",
+      "use": "80D36F",
+      "meaning": "The first effect scan doubles ID $01 to reach this $80F3CF word."
+    },
+    {
+      "at": "81EE21",
+      "width": 2,
+      "bank": "81",
+      "target": "81EE27",
+      "use": "81EE1D",
+      "meaning": "Offset 0 selects initialization."
+    },
+    {
+      "at": "81EE23",
+      "width": 2,
+      "bank": "81",
+      "target": "81EE48",
+      "use": "81EE1D",
+      "meaning": "Offset 2 selects motion."
+    },
+    {
+      "at": "81EE25",
+      "width": 2,
+      "bank": "81",
+      "target": "81EE82",
+      "use": "81EE1D",
+      "meaning": "Offset 4 selects retirement."
+    },
+    {
+      "at": "81EE3A",
+      "width": 3,
+      "bank": "82",
+      "target": "8280B4",
+      "use": "81EE39",
+      "meaning": "Visibility on entry."
+    },
+    {
+      "at": "81EE44",
+      "width": 3,
+      "bank": "84",
+      "target": "848F07",
+      "use": "81EE43",
+      "meaning": "Sequence selection."
+    },
+    {
+      "at": "81EE5F",
+      "width": 3,
+      "bank": "82",
+      "target": "828174",
+      "use": "81EE5E",
+      "meaning": "Velocity update and integration in both axes."
+    },
+    {
+      "at": "81EE68",
+      "width": 3,
+      "bank": "82",
+      "target": "82825D",
+      "use": "81EE67",
+      "meaning": "Vertical-only integration."
+    },
+    {
+      "at": "81EE7A",
+      "width": 3,
+      "bank": "82",
+      "target": "8280B4",
+      "use": "81EE79",
+      "meaning": "Visibility on odd remaining counts."
+    },
+    {
+      "at": "81EE7E",
+      "width": 3,
+      "bank": "84",
+      "target": "848EEA",
+      "use": "81EE7D",
+      "meaning": "Sequence advance."
+    },
+    {
+      "at": "81EE83",
+      "width": 3,
+      "bank": "82",
+      "target": "828398",
+      "use": "81EE82",
+      "meaning": "Release the small effect slot."
+    },
+    {
+      "at": "81C3C7",
+      "width": 3,
+      "bank": "82",
+      "target": "8282D3",
+      "use": "81C3C6",
+      "meaning": "The effect pool allocator, even though the local ID also occurs in unrelated tables."
+    },
+    {
+      "at": "80D299",
+      "width": 2,
+      "bank": "80",
+      "target": "80D380",
+      "use": "80D298",
+      "meaning": "Alternate scan."
+    },
+    {
+      "at": "80D29E",
+      "width": 2,
+      "bank": "80",
+      "target": "80D35B",
+      "use": "80D29D",
+      "meaning": "Normal scan."
+    },
+    {
+      "at": "80F8FF",
+      "width": 2,
+      "bank": "80",
+      "target": "80F9E5",
+      "use": "80D55A",
+      "meaning": "Type 3 word for Planty."
+    },
+    {
+      "at": "80F9E6",
+      "width": 3,
+      "bank": "81",
+      "target": "81C241",
+      "use": "80F9E5",
+      "meaning": "Producer long-call address."
+    },
+    {
+      "at": "81C24F",
+      "width": 2,
+      "bank": "81",
+      "target": "81C255",
+      "use": "81C243",
+      "meaning": "Offset 0 selects Planty setup."
+    },
+    {
+      "at": "81C251",
+      "width": 2,
+      "bank": "81",
+      "target": "81C283",
+      "use": "81C243",
+      "meaning": "Offset 2 selects Planty active phase."
+    },
+    {
+      "at": "81C253",
+      "width": 2,
+      "bank": "81",
+      "target": "81C390",
+      "use": "81C243",
+      "meaning": "Offset 4 selects Planty release."
+    },
+    {
+      "at": "81C2C9",
+      "width": 2,
+      "bank": "81",
+      "target": "81C2D1",
+      "use": "81C290",
+      "meaning": "Offset 0 selects hidden."
+    },
+    {
+      "at": "81C2CB",
+      "width": 2,
+      "bank": "81",
+      "target": "81C2F2",
+      "use": "81C290",
+      "meaning": "Offset 2 selects opening."
+    },
+    {
+      "at": "81C2CD",
+      "width": 2,
+      "bank": "81",
+      "target": "81C32D",
+      "use": "81C290",
+      "meaning": "Offset 4 selects production."
+    },
+    {
+      "at": "81C2CF",
+      "width": 2,
+      "bank": "81",
+      "target": "81C368",
+      "use": "81C290",
+      "meaning": "Offset 6 selects closing."
+    },
+    {
+      "at": "81C2C2",
+      "width": 2,
+      "bank": "81",
+      "target": "81C3C1",
+      "use": "81C2C1",
+      "meaning": "Defeat tail jump."
+    },
+    {
+      "at": "81C326",
+      "width": 2,
+      "bank": "81",
+      "target": "81C3C1",
+      "use": "81C325",
+      "meaning": "Opening marker."
+    },
+    {
+      "at": "81C389",
+      "width": 2,
+      "bank": "81",
+      "target": "81C3C1",
+      "use": "81C388",
+      "meaning": "Closing marker."
+    }
+  ],
+  "sources": [
+    "EnemyExtractor/RomImage.cs",
+    "docs/levels/x1-event-review.md",
+    "EnemyExtractor/Data/catalog.json",
+    "docs/enemies/common-enemy-inventory.json",
+    "XSharp/Engine/IO/LevelEntityLoader.cs",
+    "XSharp.LevelSandbox/Assets/Levels/X1/02.xlevel",
+    "docs/parity/native-code/x1/x1-actor-planty.md",
+    "docs/enemies/native/review/X1-Planty.md",
+    "XSharp.Enemies.X1/Enemies/Functional/Planty.cs"
+  ],
+  "gaps": [
+    "Static review of X1 USA 1.0, header $00, SHA-1 449A00631208FBCC8D58209E66D0D488674B7FB1. No emulator or timing trace. Reset $80801B through $80801E selects DBR $86, mirrored at $06 for ROM data. The indexed jump words use the program bank independently.",
+    "The common inventory associates both Iworm and Planty with $06. The catalog, X1 loader, reviewed controller and its spawn instructions support Planty as this producer. The separate immediate $01 stores at $819E3D, $83B112, $84A363 and $87BA1D follow other pool allocators. A direct-store search cannot rule out additional computed selectors.",
+    "The reviewed Planty source and packaged controller review establish the parent and its markers. They do not establish a matching rendered debris lifetime or real allocation pressure. This note follows the fragment updates independently of the separate Iworm projectile. Initial fractional bytes are not assigned by this producer, so absolute subpixel origins are unspecified."
+  ]
+}

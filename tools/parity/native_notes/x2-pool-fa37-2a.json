@@ -1,0 +1,2117 @@
+{
+  "id": "x2-pool-fa37-2a",
+  "game": "X2",
+  "title": "Agile Flyer projectile $2A, paired split and tracked horizontal routes",
+  "summary": "X2 USA. The $1318 projectile pool has no direct placement family. The verified parent is type 3 ID $59 at stage $0B record 104 (3200,3200), parameter zero. Its side actors request role zero. A program marker then requests two opposed children. The first free slot can go to the rising child even if the falling child fails. The body separately tries six horizontal projectiles. In each of eight random lists the first five are ordinary and only the sixth is tracked. The tracked route passes its endpoint and speed to type 3 actor $5D through a shared signal. The eight routes reach their X targets after 20, 22, 20, 22, 22, 24, 22 and 24 steps respectively. The normal projectile sweep at $80:CED4 precedes actors at $80:CEEE, so body requests wait until a later sweep. A split into a higher slot can run in the same sweep.",
+  "sources": [
+    "docs/bosses/X2.md",
+    "docs/enemies/projectile-review.md",
+    "docs/levels/native-spatial-triggers.md",
+    "XSharp.Enemies.X2/X2ActorDispatcher.cs",
+    "XSharp.Enemies.X2/X2ActorMotion.cs",
+    "XSharpShared/Engine/Parity/X2SceneMemory.cs",
+    "tools/parity/extract_native_event_handlers.py"
+  ],
+  "blocks": [
+    {
+      "at": "80D15A",
+      "count": 16,
+      "m": 8,
+      "x": 8,
+      "role": "Visit the eight hostile projectile records in ascending order.",
+      "notes": {
+        "80D15A": "Set word A before loading the first direct-page address.",
+        "80D15C": "Start at $1318.",
+        "80D160": "Set both widths to byte mode before reading occupancy.",
+        "80D164": "A zero status skips the controller.",
+        "80D166": "Snapshot whole coordinates before selecting the handler.",
+        "80D16C": "A newly nonzero restriction flag switches the stride path.",
+        "80D16E": "Clear carry and set word A to add to direct page.",
+        "80D171": "Advance by $40 bytes.",
+        "80D177": "Loop below $1518, exclusive.",
+        "80D179": "Normalize both widths on exit."
+      }
+    },
+    {
+      "at": "80D17C",
+      "count": 9,
+      "m": 8,
+      "x": 8,
+      "role": "Use restricted projectile scheduling.",
+      "notes": {
+        "80D17E": "Install the same first record.",
+        "80D182": "Narrow both registers before the status test.",
+        "80D186": "Skip an empty slot.",
+        "80D188": "Only a negative status runs the controller in this pass.",
+        "80D18A": "Enter dispatch without refreshing the position snapshot.",
+        "80D18D": "Advance after the controller returns."
+      }
+    },
+    {
+      "at": "80D18F",
+      "count": 12,
+      "m": 8,
+      "x": 8,
+      "role": "Handle the camera-only case and advance the restricted sweep.",
+      "notes": {
+        "80D191": "Skip records lacking a high camera flag.",
+        "80D193": "Call only the camera service for a positive status with the prior flag set.",
+        "80D19A": "A cleared restriction byte restores normal iteration.",
+        "80D19F": "Use the same $40-byte stride as the normal pass.",
+        "80D1A5": "Loop below $1518.",
+        "80D1A7": "Return in M8/X8."
+      }
+    },
+    {
+      "at": "80D1AA",
+      "count": 5,
+      "m": 8,
+      "x": 8,
+      "role": "Save the prior whole coordinates.",
+      "notes": {
+        "80D1AA": "Widen A without changing X.",
+        "80D1AE": "Save integer X in the slot.",
+        "80D1B2": "Save integer Y in the slot."
+      }
+    },
+    {
+      "at": "80D1B4",
+      "count": 7,
+      "m": 16,
+      "x": 8,
+      "role": "Index the hostile projectile table.",
+      "notes": {
+        "80D1B4": "Normal entry has M16, restricted M8. Both proceed with M8/X8.",
+        "80D1B8": "Clear the high camera flag before the controller starts.",
+        "80D1BA": "Load the projectile selector byte from +$0A.",
+        "80D1BC": "Double to select a word.",
+        "80D1BE": "Jump through the program-bank table. ID $2A uses the word at $80:FA8B. The earlier short call left the return address on the stack."
+      }
+    },
+    {
+      "at": "80FB6A",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Bridge to the bank $29 handler.",
+      "notes": {
+        "80FB6A": "The long address includes the bank byte at $80:FB6D. The handler inherits the projectile direct page.",
+        "80FB6E": "Return to the normal or restricted iterator after the long return."
+      }
+    },
+    {
+      "at": "29CCD6",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Choose the projectile role.",
+      "notes": {
+        "29CCD6": "Read +$0B directly as a byte offset. No doubling, masking or range clamp is present.",
+        "29CCD8": "Four bank $29 words begin at $CCDB. Role offsets two and four alias one routine."
+      }
+    },
+    {
+      "at": "29CCE3",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Choose the state of role zero.",
+      "notes": {
+        "29CCE3": "The main-state byte is already scaled.",
+        "29CCE5": "Offsets zero, two and four select setup, marker polling and release."
+      }
+    },
+    {
+      "at": "29CCEE",
+      "count": 8,
+      "m": 8,
+      "x": 8,
+      "role": "Initialize the source projectile.",
+      "notes": {
+        "29CCEE": "Use priority offset zero.",
+        "29CCF2": "Set contact damage to one.",
+        "29CCF4": "Set the health byte to one.",
+        "29CCF6": "Clear suppression.",
+        "29CCF8": "Clear the response row.",
+        "29CCFA": "Read attribute bit 6 into overflow.",
+        "29CCFC": "Widen A while preserving overflow."
+      }
+    },
+    {
+      "at": "29CCFE",
+      "count": 7,
+      "m": 16,
+      "x": 8,
+      "role": "Place the source four pixels toward its facing side.",
+      "notes": {
+        "29CD01": "Keep positive four for bit 6 set.",
+        "29CD03": "Otherwise choose negative four.",
+        "29CD09": "Replace integer X only.",
+        "29CD0B": "Restore byte A."
+      }
+    },
+    {
+      "at": "29CD0D",
+      "count": 5,
+      "m": 8,
+      "x": 8,
+      "role": "Start the source program.",
+      "notes": {
+        "29CD0F": "Initialize sequence eight in the inherited group. Status and data bank are restored by $08:C6D8..C6DA.",
+        "29CD15": "Set state two. The first marker poll is a later update."
+      }
+    },
+    {
+      "at": "29CD18",
+      "count": 10,
+      "m": 8,
+      "x": 8,
+      "role": "Wait for the marker and try two independent child requests.",
+      "notes": {
+        "29CD18": "Step the program before checking its marker.",
+        "29CD1E": "A clear high bit bypasses both allocation attempts.",
+        "29CD22": "Request role two first.",
+        "29CD27": "Request role four even if the first allocation failed.",
+        "29CD2C": "Schedule release regardless of how many requests succeeded.",
+        "29CD2E": "The source still submits to the camera on the marker update."
+      }
+    },
+    {
+      "at": "29CD32",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Release any of the four roles.",
+      "notes": {
+        "29CD32": "Tail-call the common weapon and projectile release helper. No marker is rearmed."
+      }
+    },
+    {
+      "at": "29CD36",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Request another slot in the same pool.",
+      "notes": {
+        "29CD36": "Preserve the requested role in absolute scratch, outside the slot.",
+        "29CD39": "$00:DB1C searches the first free word and returns M8/X16 on success or failure."
+      }
+    },
+    {
+      "at": "29CD3D",
+      "count": 13,
+      "m": 8,
+      "x": 16,
+      "role": "Initialize the child only on success.",
+      "notes": {
+        "29CD3D": "Exhaustion skips every child write.",
+        "29CD3F": "Increment low status only. The free word also guarantees main state zero.",
+        "29CD44": "Use the same hostile selector $2A.",
+        "29CD4A": "Copy the requested role byte into +$0B.",
+        "29CD4F": "Inherit resource mapping.",
+        "29CD54": "Inherit program group.",
+        "29CD59": "Inherit the attribute byte, including bit 6.",
+        "29CD5C": "Use word stores for the whole coordinates."
+      }
+    },
+    {
+      "at": "29CD5E",
+      "count": 4,
+      "m": 16,
+      "x": 16,
+      "role": "Copy the adjusted source position.",
+      "notes": {
+        "29CD60": "Copy integer X after the four-pixel source displacement.",
+        "29CD65": "Copy integer Y. Neither fraction nor a parent pointer is written."
+      }
+    },
+    {
+      "at": "29CD68",
+      "count": 2,
+      "m": 16,
+      "x": 16,
+      "role": "Finish one child attempt.",
+      "notes": {
+        "29CD68": "Failure enters with M8/X16, success with M16/X16. Normalize both to byte width.",
+        "29CD6A": "The caller does not test the result."
+      }
+    },
+    {
+      "at": "29CD6B",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Dispatch the paired children.",
+      "notes": {
+        "29CD6B": "Roles two and four share these state words.",
+        "29CD6D": "Use the even byte in +$01 directly."
+      }
+    },
+    {
+      "at": "29CD76",
+      "count": 8,
+      "m": 8,
+      "x": 8,
+      "role": "Initialize the two moving children.",
+      "notes": {
+        "29CD78": "Select camera priority offset two.",
+        "29CD7C": "Set player contact damage to two.",
+        "29CD7E": "Set health to two.",
+        "29CD80": "Clear suppression.",
+        "29CD82": "Reset the response row.",
+        "29CD84": "Widen A while keeping byte X."
+      }
+    },
+    {
+      "at": "29CD86",
+      "count": 17,
+      "m": 16,
+      "x": 8,
+      "role": "Set the descriptor, signed X shift and vertical speed.",
+      "notes": {
+        "29CD89": "Install the contact descriptor word $E18D.",
+        "29CD8E": "Word BIT at +$10 takes overflow from bit 6 of the high byte at +$11.",
+        "29CD90": "Keep -6 for bit 6 set, otherwise use +6.",
+        "29CD98": "Add to the adjusted source X. The source and child shifts together are -2 with bit 6 set or +2 with it clear.",
+        "29CD9A": "Initialize zero horizontal speed.",
+        "29CD9F": "X is still eight bits. Read only the role.",
+        "29CDA3": "Role two keeps the upward velocity $0380.",
+        "29CDA5": "Role four takes $FC80, a negative upward velocity.",
+        "29CDA8": "The signed 8.8 speed is 3.5 pixels per update in opposite directions.",
+        "29CDAA": "Restore byte A."
+      }
+    },
+    {
+      "at": "29CDAC",
+      "count": 10,
+      "m": 8,
+      "x": 8,
+      "role": "Select the moving program and reset the secondary state.",
+      "notes": {
+        "29CDAC": "Clear +$1F and +$1E individually.",
+        "29CDB2": "Initialize sequence nine.",
+        "29CDB8": "Set the periodic counter to one.",
+        "29CDBC": "Set main state two.",
+        "29CDBE": "Start the terrain branch at offset zero.",
+        "29CDC0": "The first movement occurs on a later admitted call."
+      }
+    },
+    {
+      "at": "29CDC1",
+      "count": 18,
+      "m": 8,
+      "x": 8,
+      "role": "Check distance, advance the program, step and optionally resolve terrain.",
+      "notes": {
+        "29CDC1": "The wide camera test returns byte A and preserves visibility carry across SEP.",
+        "29CDC5": "A rejected position schedules release before advancing or testing player contact.",
+        "29CDC7": "Advance the program before the periodic counter and movement.",
+        "29CDCF": "Role two bypasses the periodic request.",
+        "29CDD1": "Role four decrements the byte, initially one.",
+        "29CDD7": "Reload ten on zero. Requests fall on eligible active calls 1, 11, 21 and so on.",
+        "29CDDB": "Post a cue request with status and indexes saved.",
+        "29CDDF": "$00:D9AF adds signed X speed and subtracts signed Y speed from the fixed-point coordinates. PLP restores byte widths.",
+        "29CDE7": "Role two bypasses both terrain substates.",
+        "29CDEB": "Role four uses +$02 as a two-entry byte offset. The local call returns to the common player check."
+      }
+    },
+    {
+      "at": "29CDEE",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Check player contact before refreshing camera flags.",
+      "notes": {
+        "29CDEE": "$08:D752 checks the remaining flags after bit 7 cleared. Its exits restore M8/X8. It can process contact even when terrain just requested release.",
+        "29CDF2": "Tail-call the narrow camera test and return to the bridge."
+      }
+    },
+    {
+      "at": "29CDF6",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Defer release on camera distance.",
+      "notes": {
+        "29CDF8": "Select main offset four. Unlike a terrain failure, this branch skips both player contact and camera submission."
+      }
+    },
+    {
+      "at": "29CDFF",
+      "count": 6,
+      "m": 8,
+      "x": 8,
+      "role": "Watch for the first supported terrain contact.",
+      "notes": {
+        "29CDFF": "The resolver at $08:CD5E saves status and direct page, clears +$2B with a valid descriptor and recomputes contacts.",
+        "29CE05": "Check only the floor bit.",
+        "29CE07": "Keep descending without bit 2. Other contact bits do not stop this first phase.",
+        "29CE09": "Facing bit 6 sets overflow for the horizontal speed choice.",
+        "29CE0B": "Set word A without changing overflow."
+      }
+    },
+    {
+      "at": "29CE0D",
+      "count": 6,
+      "m": 16,
+      "x": 8,
+      "role": "Turn a falling child into a horizontal one.",
+      "notes": {
+        "29CE10": "A clear facing bit keeps positive $0380.",
+        "29CE12": "A set bit selects negative $FC80.",
+        "29CE15": "Apply horizontal speed on the next movement call.",
+        "29CE17": "Stop vertical movement.",
+        "29CE19": "Restore byte A."
+      }
+    },
+    {
+      "at": "29CE1B",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Enter the supported travel state.",
+      "notes": {
+        "29CE1D": "Select terrain offset two.",
+        "29CE1F": "Return to the player check with M8/X8."
+      }
+    },
+    {
+      "at": "29CE20",
+      "count": 9,
+      "m": 8,
+      "x": 8,
+      "role": "End supported travel at a wall or edge.",
+      "notes": {
+        "29CE20": "Recompute terrain contacts after the horizontal step.",
+        "29CE28": "Either side bit requests release, even if the floor bit is set.",
+        "29CE2C": "Continue only with floor contact and neither side bit.",
+        "29CE30": "Schedule release for the next dispatch.",
+        "29CE32": "The current dispatch still checks the player and camera."
+      }
+    },
+    {
+      "at": "29CE33",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Select the independent table-driven role.",
+      "notes": {
+        "29CE33": "Role six has its own main-state directory.",
+        "29CE35": "Offsets zero, two and four reach initialization, active motion and the shared release."
+      }
+    },
+    {
+      "at": "29CE3E",
+      "count": 18,
+      "m": 8,
+      "x": 8,
+      "role": "Initialize a horizontal role and index its motion row.",
+      "notes": {
+        "29CE42": "Add two to the inherited attribute byte with byte wrap.",
+        "29CE46": "Select priority offset four.",
+        "29CE4A": "Set contact damage and health bytes to one.",
+        "29CE4E": "Clear suppression.",
+        "29CE50": "Clear the response row.",
+        "29CE54": "Discard the tracking flag only for indexing. The original byte remains in +$37.",
+        "29CE59": "Three byte shifts produce an eight-byte row offset modulo 256.",
+        "29CE5A": "Widen A only. X and Y stay eight bits."
+      }
+    },
+    {
+      "at": "29CE5C",
+      "count": 15,
+      "m": 16,
+      "x": 8,
+      "role": "Read four words per motion row through the inherited data bank.",
+      "notes": {
+        "29CE5E": "Read the starting integer X at DB:$E197 plus X.",
+        "29CE61": "Replace whole X without clearing its fractional byte.",
+        "29CE67": "Subtract the second word from shared base Y at $1F55.",
+        "29CE6A": "Replace integer Y.",
+        "29CE6C": "Load the signed 8.8 horizontal speed.",
+        "29CE6F": "Negative velocity leaves the attribute mask zero.",
+        "29CE73": "Store the speed unchanged.",
+        "29CE75": "The last word is the integer X target.",
+        "29CE78": "Retain that target in the slot.",
+        "29CE7A": "Clear upward speed.",
+        "29CE7C": "Restore byte A."
+      }
+    },
+    {
+      "at": "29CE7E",
+      "count": 8,
+      "m": 8,
+      "x": 8,
+      "role": "Start sequence ten.",
+      "notes": {
+        "29CE7F": "Set bit 6 for a nonnegative velocity. A negative speed does not explicitly clear an inherited bit.",
+        "29CE83": "Use the inherited group and sequence ten.",
+        "29CE89": "Set main offset two.",
+        "29CE8B": "Clear the secondary state."
+      }
+    },
+    {
+      "at": "29CE8E",
+      "count": 7,
+      "m": 8,
+      "x": 8,
+      "role": "Run the ordinary horizontal path.",
+      "notes": {
+        "29CE90": "Bit 7 set selects the tracked branch before the distance check.",
+        "29CE92": "Untracked records test distance before advancing.",
+        "29CE96": "Distance failure schedules release but still uses the narrow camera path.",
+        "29CE98": "Advance the program.",
+        "29CE9C": "Apply horizontal motion.",
+        "29CEA0": "The ordinary path ignores the stored target."
+      }
+    },
+    {
+      "at": "29CEA2",
+      "count": 9,
+      "m": 8,
+      "x": 8,
+      "role": "Test the tracked target after motion.",
+      "notes": {
+        "29CEA2": "Tracked roles advance without a wide distance rejection.",
+        "29CEA6": "Apply one fixed-point motion step.",
+        "29CEAA": "Compare whole words.",
+        "29CEAE": "Require exact integer X equality after movement.",
+        "29CEB0": "SEP preserves the comparison result.",
+        "29CEB2": "A miss leaves the shared result untouched. There is no crossing or timeout test.",
+        "29CEB4": "Clear only the shared byte at $1F57 before publishing the result.",
+        "29CEB7": "Use word A for all three result fields."
+      }
+    },
+    {
+      "at": "29CEB9",
+      "count": 7,
+      "m": 16,
+      "x": 8,
+      "role": "Publish the tracked contact point and horizontal speed.",
+      "notes": {
+        "29CEBB": "Store integer X at $1F58.",
+        "29CEC0": "Store integer Y at $1F5A.",
+        "29CEC5": "Store signed speed at $1F5C.",
+        "29CEC8": "Return to byte A."
+      }
+    },
+    {
+      "at": "29CECA",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Complete a tracked arrival or ordinary distance failure.",
+      "notes": {
+        "29CECC": "Set main offset four for release on the next dispatch.",
+        "29CECE": "All active role-six paths use the narrow camera test. This branch never invokes the paired child player check."
+      }
+    },
+    {
+      "at": "80D221",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "Select the parent or linked actor in the separate type 3 pass.",
+      "notes": {
+        "80D225": "Use twice the type 3 ID under M8/X8. This normal pass follows the projectile sweep."
+      }
+    },
+    {
+      "at": "80FE17",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Enter the Agile Flyer family.",
+      "notes": {
+        "80FE17": "Type 3 ID $59 enters bank $15."
+      }
+    },
+    {
+      "at": "15F000",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Select body or linked shooter.",
+      "notes": {
+        "15F002": "The placed role is zero. Roles two and four share the shooter path."
+      }
+    },
+    {
+      "at": "15F00B",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Dispatch the body state.",
+      "notes": {
+        "15F00D": "Setup and combat use distinct directories."
+      }
+    },
+    {
+      "at": "15F018",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Select a setup phase.",
+      "notes": {
+        "15F01A": "Offset four sets the shared height and creates both shooters."
+      }
+    },
+    {
+      "at": "15F0C4",
+      "count": 17,
+      "m": 8,
+      "x": 8,
+      "role": "Establish the origin for horizontal projectiles.",
+      "notes": {
+        "15F0D3": "Set $1F55 to $0CB0 as a word.",
+        "15F0DC": "Publish the body address.",
+        "15F0E9": "Allocate type 3 role two. The helper returns a word index."
+      }
+    },
+    {
+      "at": "15F0EC",
+      "count": 10,
+      "m": 8,
+      "x": 16,
+      "role": "Request the opposite shooter.",
+      "notes": {
+        "15F0EC": "Save the first allocation result without testing success.",
+        "15F0F0": "Request role four.",
+        "15F0F3": "Save its address.",
+        "15F0F5": "Restore byte indexes and clear both command bytes."
+      }
+    },
+    {
+      "at": "15F547",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Allocate a linked shooter.",
+      "notes": {
+        "15F54A": "Type 3 search returns M8/X16. First caller has byte X, second has word X."
+      }
+    },
+    {
+      "at": "15F54E",
+      "count": 11,
+      "m": 8,
+      "x": 16,
+      "role": "Install a type 3 child with a body link.",
+      "notes": {
+        "15F54E": "Failure skips initialization.",
+        "15F555": "Use the same parent ID $59.",
+        "15F55B": "Pass role two or four.",
+        "15F561": "Store the body direct page at child +$3D."
+      }
+    },
+    {
+      "at": "15F172",
+      "count": 24,
+      "m": 8,
+      "x": 8,
+      "role": "Select the current combat action.",
+      "notes": {
+        "15F17B": "Zero player health sets the body suppression byte.",
+        "15F19F": "Bound the player coordinate before selecting an action.",
+        "15F1A6": "Offsets four and twelve lead to the two projectile requests below."
+      }
+    },
+    {
+      "at": "15F417",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Select the six-shot attack phase.",
+      "notes": {
+        "15F419": "Use player-independent body phase +$03."
+      }
+    },
+    {
+      "at": "15F422",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Begin by requesting the separate receiver.",
+      "notes": {
+        "15F422": "Clear the shared signal.",
+        "15F425": "Search type 3 slots. Return with X16."
+      }
+    },
+    {
+      "at": "15F429",
+      "count": 8,
+      "m": 8,
+      "x": 16,
+      "role": "Wait for the new actor to signal readiness.",
+      "notes": {
+        "15F429": "Allocation failure cancels this action.",
+        "15F430": "Write ID $5D in the type 3 pool.",
+        "15F437": "Phase two waits on $1F57."
+      }
+    },
+    {
+      "at": "15F43A",
+      "count": 2,
+      "m": 8,
+      "x": 16,
+      "role": "Cancel on receiver allocation failure.",
+      "notes": {
+        "15F43C": "Reset both body selectors."
+      }
+    },
+    {
+      "at": "15F43E",
+      "count": 12,
+      "m": 8,
+      "x": 8,
+      "role": "Select six routes with one shared random draw.",
+      "notes": {
+        "15F441": "Return when the signal remains zero.",
+        "15F443": "The random generator preserves M8/X8.",
+        "15F447": "Take low three bits.",
+        "15F452": "Build six times the draw using four times plus twice.",
+        "15F455": "Clear the high offset byte before loading word Y."
+      }
+    },
+    {
+      "at": "15F45A",
+      "count": 27,
+      "m": 8,
+      "x": 16,
+      "role": "Attempt all six horizontal slots.",
+      "notes": {
+        "15F45C": "Save the countdown for one request.",
+        "15F45D": "Clear X before the helper.",
+        "15F462": "Request role six. The allocator replaces X even on failure.",
+        "15F465": "This zero check does not reject the exhaustion result $1518.",
+        "15F46D": "Read one packed route from DB:$D9CD plus the absolute scratch word.",
+        "15F470": "On success set the route. On exhaustion the indexed store resolves to $154F, outside this pool. No projectile was activated in that case.",
+        "15F473": "Advance the route irrespective of success.",
+        "15F478": "Attempt six slots. The tracked route comes last.",
+        "15F48A": "Choose the body X speed from player X relative to $0C80.",
+        "15F48E": "Normalize widths before changing phase."
+      }
+    },
+    {
+      "at": "15F498",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Return from the signal wait or launch.",
+      "notes": {
+        "15F498": "Both exits have byte widths."
+      }
+    },
+    {
+      "at": "15F499",
+      "count": 7,
+      "m": 8,
+      "x": 8,
+      "role": "Poll receiver completion on the body timer.",
+      "notes": {
+        "15F499": "Initial count one checks on the next update.",
+        "15F4A0": "Keep moving while the shared byte is nonnegative.",
+        "15F4A2": "A negative value or failed receiver allocation resets action and phase."
+      }
+    },
+    {
+      "at": "15F4A7",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Continue body motion.",
+      "notes": {
+        "15F4A7": "Reload eight and choose another body speed.",
+        "15F4AA": "Integrate body position."
+      }
+    },
+    {
+      "at": "15F5F2",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Dispatch the linked shooters.",
+      "notes": {
+        "15F5F4": "Main state two reads the command assigned to this side."
+      }
+    },
+    {
+      "at": "15F62F",
+      "count": 8,
+      "m": 8,
+      "x": 8,
+      "role": "Select one of two command bytes.",
+      "notes": {
+        "15F632": "The shared shutdown flag overrides either command.",
+        "15F63B": "Role two uses $1F53. Role four reads $1F54.",
+        "15F640": "Command two leads to the source projectile launch path."
+      }
+    },
+    {
+      "at": "15F643",
+      "count": 6,
+      "m": 8,
+      "x": 8,
+      "role": "Disable a shooter on shutdown.",
+      "notes": {
+        "15F645": "Set state four instead of firing.",
+        "15F64D": "Only submit a visible shooter."
+      }
+    },
+    {
+      "at": "15F65B",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Idle or hidden shooter.",
+      "notes": {
+        "15F65D": "Set the program marker to $FF."
+      }
+    },
+    {
+      "at": "15F660",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Dispatch the shooter movement phase.",
+      "notes": {
+        "15F660": "Run the shared contact helper.",
+        "15F665": "Use main-action offset +$02 directly."
+      }
+    },
+    {
+      "at": "15F671",
+      "count": 17,
+      "m": 8,
+      "x": 8,
+      "role": "Start the horizontal approach.",
+      "notes": {
+        "15F675": "Start sequence zero.",
+        "15F687": "Set leftward four pixels per update for role two or rightward four for role four.",
+        "15F68F": "Set a four-count position test.",
+        "15F693": "Advance the approach state."
+      }
+    },
+    {
+      "at": "15F696",
+      "count": 18,
+      "m": 8,
+      "x": 8,
+      "role": "Compare position every fourth movement.",
+      "notes": {
+        "15F696": "Move before testing.",
+        "15F69C": "Wait for the decrement to reach zero.",
+        "15F6B0": "Require exact integer X of $0C18 for role two or $0CE8 for role four.",
+        "15F6B4": "Only equality attempts the source projectile.",
+        "15F6BA": "On a miss, increment the selector and reinitialize the program."
+      }
+    },
+    {
+      "at": "15F6BF",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Request role zero.",
+      "notes": {
+        "15F6C1": "Request one source projectile. Both outcomes return M8/X16."
+      }
+    },
+    {
+      "at": "15F6C4",
+      "count": 12,
+      "m": 8,
+      "x": 16,
+      "role": "Advance the shooter without testing allocation success.",
+      "notes": {
+        "15F6C4": "Restore byte indexes.",
+        "15F6C8": "Request a shared transition.",
+        "15F6CE": "Post a cue.",
+        "15F6DC": "Set the second command to four."
+      }
+    },
+    {
+      "at": "15F6E0",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Alternate command write.",
+      "notes": {
+        "15F6E0": "Set the first command to four instead."
+      }
+    },
+    {
+      "at": "15F830",
+      "count": 2,
+      "m": 8,
+      "x": 16,
+      "role": "Common projectile spawner for the body and both shooters.",
+      "notes": {
+        "15F830": "Save role zero or six. The body calls with word X and a shooter with byte X.",
+        "15F833": "Scan the hostile projectile pool. Both outcomes return M8/X16."
+      }
+    },
+    {
+      "at": "15F837",
+      "count": 21,
+      "m": 8,
+      "x": 16,
+      "role": "Initialize selector $2A after a successful search.",
+      "notes": {
+        "15F837": "Nonzero returns without activating any record. X remains $1518 on exhaustion.",
+        "15F839": "Activate the low status byte.",
+        "15F83E": "Write projectile ID $2A.",
+        "15F844": "Write the saved role.",
+        "15F84E": "Inherit resource and program group.",
+        "15F855": "Subtract two from the parent attribute byte. Role six adds two back.",
+        "15F861": "Copy both integer coordinates.",
+        "15F866": "Return with byte A but word indexes on success or failure."
+      }
+    },
+    {
+      "at": "15F215",
+      "count": 7,
+      "m": 8,
+      "x": 8,
+      "role": "Order both shooters to approach.",
+      "notes": {
+        "15F21B": "Set both side commands to two.",
+        "15F223": "Place both linked actors relative to the body."
+      }
+    },
+    {
+      "at": "15F226",
+      "count": 9,
+      "m": 8,
+      "x": 8,
+      "role": "Check both acknowledgments.",
+      "notes": {
+        "15F22B": "Wait for side one to report four.",
+        "15F230": "Require the second acknowledgment too.",
+        "15F234": "Advance after both attempts, regardless of allocation results."
+      }
+    },
+    {
+      "at": "15F567",
+      "count": 17,
+      "m": 8,
+      "x": 8,
+      "role": "Position the linked shooters.",
+      "notes": {
+        "15F569": "Load the two stored slot addresses.",
+        "15F573": "Place role two at body X minus 32.",
+        "15F57A": "Place role four at body X plus 32.",
+        "15F586": "Both begin three pixels below the body.",
+        "15F589": "Restore byte widths."
+      }
+    },
+    {
+      "at": "80FE2B",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Call the separate receiver.",
+      "notes": {
+        "80FE2B": "Type 3 selector $5D enters $29:B5A3."
+      }
+    },
+    {
+      "at": "29B5A3",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Select the receiver state.",
+      "notes": {
+        "29B5A5": "Use the receiver main state."
+      }
+    },
+    {
+      "at": "29B5AE",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Choose receiver setup.",
+      "notes": {
+        "29B5B0": "The second phase announces readiness."
+      }
+    },
+    {
+      "at": "29B5F7",
+      "count": 8,
+      "m": 8,
+      "x": 8,
+      "role": "Announce readiness once the delay is zero.",
+      "notes": {
+        "29B5F9": "Wait for a cleared +$33.",
+        "29B5FD": "Set $1F57 to one.",
+        "29B602": "Enter active state two."
+      }
+    },
+    {
+      "at": "29B607",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Select the receiver action.",
+      "notes": {
+        "29B609": "Action zero consumes the tracked result."
+      }
+    },
+    {
+      "at": "29B612",
+      "count": 22,
+      "m": 8,
+      "x": 8,
+      "role": "Consume the tracked route result.",
+      "notes": {
+        "29B615": "Wait until $1F57 becomes zero.",
+        "29B61C": "Read the signed speed word.",
+        "29B625": "Add eight to the reported X for a nonnegative speed or subtract eight for a negative speed.",
+        "29B62A": "Inherit horizontal speed.",
+        "29B631": "Copy reported Y.",
+        "29B63D": "Advance to the next receiver action."
+      }
+    },
+    {
+      "at": "29B6D5",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Signal completion on release.",
+      "notes": {
+        "29B6D7": "Write $FF, seen as negative by the body.",
+        "29B6DA": "Release the type 3 record."
+      }
+    },
+    {
+      "at": "00DB1C",
+      "count": 13,
+      "m": 8,
+      "x": 8,
+      "role": "Find an unused projectile status word.",
+      "notes": {
+        "00DB24": "Zero word means free.",
+        "00DB28": "Advance by $40.",
+        "00DB2F": "Stop with X=$1518 if no record was free.",
+        "00DB33": "Failure returns one in byte A, retaining word X."
+      }
+    },
+    {
+      "at": "00DAFF",
+      "count": 2,
+      "m": 16,
+      "x": 16,
+      "role": "Report successful allocation.",
+      "notes": {
+        "00DAFF": "Set Z and narrow A. X remains the word slot address."
+      }
+    },
+    {
+      "at": "00D813",
+      "count": 16,
+      "m": 8,
+      "x": 8,
+      "role": "Test the wider retirement bounds.",
+      "notes": {
+        "00D822": "Accept relative X from -64 through 319.",
+        "00D82E": "Accept relative Y from -64 through 287.",
+        "00D831": "Restore byte A and preserve carry set on failure."
+      }
+    },
+    {
+      "at": "00DB67",
+      "count": 7,
+      "m": 8,
+      "x": 8,
+      "role": "Release the projectile.",
+      "notes": {
+        "00DB69": "Clear words at +$00, +$02, +$0E and +$2C.",
+        "00DB71": "Preserve position fractions and role data, restoring M8."
+      }
+    }
+  ],
+  "fields": [
+    {
+      "base": "Current slot direct page",
+      "offset": "+$00",
+      "size": 1,
+      "meaning": "Nonzero occupancy. Restricted updates require bit seven.",
+      "refs": [
+        "80D162",
+        "80D184",
+        "15F839"
+      ]
+    },
+    {
+      "base": "Current slot direct page",
+      "offset": "+$01",
+      "size": 1,
+      "meaning": "Even state zero initializes, two runs and four releases.",
+      "refs": [
+        "29CCE3",
+        "29CD6B",
+        "29CE33",
+        "29CECC"
+      ]
+    },
+    {
+      "base": "Current slot direct page",
+      "offset": "+$02",
+      "size": 1,
+      "meaning": "Role four terrain state zero falls and two travels horizontally.",
+      "refs": [
+        "29CDE9",
+        "29CE1D"
+      ]
+    },
+    {
+      "base": "Current slot direct page",
+      "offset": "+$05",
+      "size": 2,
+      "meaning": "Whole X. Spawners retain the fractional byte at +$04.",
+      "refs": [
+        "15F85C",
+        "29CD98",
+        "29CE61"
+      ]
+    },
+    {
+      "base": "Current slot direct page",
+      "offset": "+$08",
+      "size": 2,
+      "meaning": "Whole Y. Horizontal roles subtract a table height from the shared base.",
+      "refs": [
+        "15F861",
+        "29CE6A"
+      ]
+    },
+    {
+      "base": "Current slot direct page",
+      "offset": "+$0A",
+      "size": 1,
+      "meaning": "Projectile ID $2A, independent of type 3 actor ID.",
+      "refs": [
+        "80D1BA",
+        "15F83E",
+        "29CD44"
+      ]
+    },
+    {
+      "base": "Current slot direct page",
+      "offset": "+$0B",
+      "size": 1,
+      "meaning": "Even role offsets zero, two, four and six select the four projectile routes.",
+      "refs": [
+        "29CCD6",
+        "15F844",
+        "29CD4A"
+      ]
+    },
+    {
+      "base": "Current slot direct page",
+      "offset": "+$0E",
+      "size": 1,
+      "meaning": "The dispatcher clears bit 7. Remaining flags gate contact before camera processing.",
+      "refs": [
+        "80D1B8",
+        "29CDEE",
+        "29CDF2"
+      ]
+    },
+    {
+      "base": "Current slot direct page",
+      "offset": "+$0F",
+      "size": 1,
+      "meaning": "Program marker. Bit 7 after advancement requests the split.",
+      "refs": [
+        "29CD1C"
+      ]
+    },
+    {
+      "base": "Current slot direct page",
+      "offset": "+$11",
+      "size": 1,
+      "meaning": "Attributes inherited minus two. Bit 6 selects lateral direction. The carrier adds two back.",
+      "refs": [
+        "15F855",
+        "29CCFA",
+        "29CE42"
+      ]
+    },
+    {
+      "base": "Current slot direct page",
+      "offset": "+$12",
+      "size": 1,
+      "meaning": "Camera priority offset zero, two or four by role.",
+      "refs": [
+        "29CCEE",
+        "29CD78",
+        "29CE46"
+      ]
+    },
+    {
+      "base": "Current slot direct page",
+      "offset": "+$16",
+      "size": 1,
+      "meaning": "Inherited program group used with sequences eight, nine or ten.",
+      "refs": [
+        "15F84E",
+        "29CD54"
+      ]
+    },
+    {
+      "base": "Current slot direct page",
+      "offset": "+$18",
+      "size": 1,
+      "meaning": "Resource byte inherited across both spawn paths.",
+      "refs": [
+        "15F849",
+        "29CD4F"
+      ]
+    },
+    {
+      "base": "Current slot direct page",
+      "offset": "+$1A",
+      "size": 2,
+      "meaning": "Signed 8.8 X speed, zero on vertical legs.",
+      "refs": [
+        "29CD9A",
+        "29CE15",
+        "29CE73"
+      ]
+    },
+    {
+      "base": "Current slot direct page",
+      "offset": "+$1C",
+      "size": 2,
+      "meaning": "Signed 8.8 upward speed subtracted by the motion service.",
+      "refs": [
+        "29CDA8",
+        "29CE17",
+        "29CE7A"
+      ]
+    },
+    {
+      "base": "Current slot direct page",
+      "offset": "+$20",
+      "size": 2,
+      "meaning": "Contact descriptor word for the paired children.",
+      "refs": [
+        "29CD89"
+      ]
+    },
+    {
+      "base": "Current slot direct page",
+      "offset": "+$22",
+      "size": 4,
+      "meaning": "Prior whole X and Y for terrain processing.",
+      "refs": [
+        "80D1AE",
+        "80D1B2"
+      ]
+    },
+    {
+      "base": "Current slot direct page",
+      "offset": "+$26",
+      "size": 1,
+      "meaning": "Contact damage. Two on the paired children and one on other roles.",
+      "refs": [
+        "29CCF2",
+        "29CD7C",
+        "29CE4A"
+      ]
+    },
+    {
+      "base": "Current slot direct page",
+      "offset": "+$27",
+      "size": 1,
+      "meaning": "Health byte initialized to the same value as contact damage.",
+      "refs": [
+        "29CCF4",
+        "29CD7E",
+        "29CE4C"
+      ]
+    },
+    {
+      "base": "Current slot direct page",
+      "offset": "+$28",
+      "size": 1,
+      "meaning": "Response row cleared on each initialization.",
+      "refs": [
+        "29CCF8",
+        "29CD82",
+        "29CE50"
+      ]
+    },
+    {
+      "base": "Current slot direct page",
+      "offset": "+$2B",
+      "size": 1,
+      "meaning": "Terrain bits 0 and 1 denote side contact, bit 2 support.",
+      "refs": [
+        "29CE03",
+        "29CE24"
+      ]
+    },
+    {
+      "base": "Current slot direct page",
+      "offset": "+$30",
+      "size": 1,
+      "meaning": "Suppression byte cleared by all three initializers.",
+      "refs": [
+        "29CCF6",
+        "29CD80",
+        "29CE4E"
+      ]
+    },
+    {
+      "base": "Current slot direct page",
+      "offset": "+$37",
+      "size": 1,
+      "meaning": "Role six route. Bit 7 enables tracked arrival, low bits choose an eight-byte motion row.",
+      "refs": [
+        "15F470",
+        "29CE52",
+        "29CE8E"
+      ]
+    },
+    {
+      "base": "Current slot direct page",
+      "offset": "+$38",
+      "size": 2,
+      "meaning": "Role six target X. Its high byte aliases the counter used by role four.",
+      "refs": [
+        "29CE78",
+        "29CEAE"
+      ]
+    },
+    {
+      "base": "Current slot direct page",
+      "offset": "+$39",
+      "size": 1,
+      "meaning": "Role four periodic counter, initially one then ten.",
+      "refs": [
+        "29CDB8",
+        "29CDD1",
+        "29CDD7"
+      ]
+    },
+    {
+      "base": "Agile Flyer body or linked shooter",
+      "offset": "+$39",
+      "size": 4,
+      "meaning": "Body links to the two shooter slots.",
+      "refs": [
+        "15F0EC",
+        "15F0F3",
+        "15F569"
+      ]
+    },
+    {
+      "base": "Agile Flyer body or linked shooter",
+      "offset": "+$3D",
+      "size": 2,
+      "meaning": "Shooter back-reference to its body.",
+      "refs": [
+        "15F561"
+      ]
+    },
+    {
+      "base": "Shared low WRAM",
+      "offset": "$1F53",
+      "size": 2,
+      "meaning": "Separate shooter command bytes. Two requests the approach, four acknowledges completion.",
+      "refs": [
+        "15F21B",
+        "15F21E",
+        "15F6DC",
+        "15F6E0"
+      ]
+    },
+    {
+      "base": "Shared low WRAM",
+      "offset": "$1F55",
+      "size": 2,
+      "meaning": "Shared Y base $0CB0.",
+      "refs": [
+        "15F0D3",
+        "29CE63"
+      ]
+    },
+    {
+      "base": "Shared low WRAM",
+      "offset": "$1F57",
+      "size": 1,
+      "meaning": "Receiver writes one when ready. Tracked arrival clears it. Receiver cleanup writes $FF.",
+      "refs": [
+        "29B5FD",
+        "29CEB4",
+        "29B6D7",
+        "15F49D"
+      ]
+    },
+    {
+      "base": "Shared low WRAM",
+      "offset": "$1F58",
+      "size": 6,
+      "meaning": "Three words for tracked integer X, integer Y and signed horizontal speed.",
+      "refs": [
+        "29CEBB",
+        "29CEC0",
+        "29CEC5",
+        "29B625",
+        "29B62E",
+        "29B61C"
+      ]
+    }
+  ],
+  "pointers": [
+    {
+      "at": "80D167",
+      "width": 2,
+      "bank": "80",
+      "target": "80D1AA",
+      "use": "80D166",
+      "meaning": "Snapshot and dispatch a normal record."
+    },
+    {
+      "at": "80D18B",
+      "width": 2,
+      "bank": "80",
+      "target": "80D1B4",
+      "use": "80D18A",
+      "meaning": "Dispatch a permitted restricted record."
+    },
+    {
+      "at": "80D194",
+      "width": 3,
+      "bank": "00",
+      "target": "00D859",
+      "use": "80D193",
+      "meaning": "Run the restricted camera-only pass."
+    },
+    {
+      "at": "80FC40",
+      "width": 2,
+      "bank": "80",
+      "target": "80FE17",
+      "use": "80D225",
+      "meaning": "Enter the Agile Flyer family. Table byte offset $8000B2."
+    },
+    {
+      "at": "80FC48",
+      "width": 2,
+      "bank": "80",
+      "target": "80FE2B",
+      "use": "80D225",
+      "meaning": "Call the separate receiver. Table byte offset $8000BA."
+    },
+    {
+      "at": "15F005",
+      "width": 2,
+      "bank": "15",
+      "target": "15F00B",
+      "use": "15F002",
+      "meaning": "Dispatch the body state. Table byte offset $150000."
+    },
+    {
+      "at": "15F007",
+      "width": 2,
+      "bank": "15",
+      "target": "15F5F2",
+      "use": "15F002",
+      "meaning": "Dispatch the linked shooters. Table byte offset $150002."
+    },
+    {
+      "at": "15F009",
+      "width": 2,
+      "bank": "15",
+      "target": "15F5F2",
+      "use": "15F002",
+      "meaning": "Dispatch the linked shooters. Table byte offset $150004."
+    },
+    {
+      "at": "15F010",
+      "width": 2,
+      "bank": "15",
+      "target": "15F018",
+      "use": "15F00D",
+      "meaning": "Select a setup phase. Table byte offset $150000."
+    },
+    {
+      "at": "15F012",
+      "width": 2,
+      "bank": "15",
+      "target": "15F172",
+      "use": "15F00D",
+      "meaning": "Select the current combat action. Table byte offset $150002."
+    },
+    {
+      "at": "15F021",
+      "width": 2,
+      "bank": "15",
+      "target": "15F0C4",
+      "use": "15F01A",
+      "meaning": "Establish the origin for horizontal projectiles. Table byte offset $150004."
+    },
+    {
+      "at": "15F1B4",
+      "width": 2,
+      "bank": "15",
+      "target": "15F215",
+      "use": "15F1A6",
+      "meaning": "Order both shooters to approach. Table byte offset $150004."
+    },
+    {
+      "at": "15F1BC",
+      "width": 2,
+      "bank": "15",
+      "target": "15F417",
+      "use": "15F1A6",
+      "meaning": "Select the six-shot attack phase. Table byte offset $15000C."
+    },
+    {
+      "at": "15F41C",
+      "width": 2,
+      "bank": "15",
+      "target": "15F422",
+      "use": "15F419",
+      "meaning": "Begin by requesting the separate receiver. Table byte offset $150000."
+    },
+    {
+      "at": "15F41E",
+      "width": 2,
+      "bank": "15",
+      "target": "15F43E",
+      "use": "15F419",
+      "meaning": "Select six routes with one shared random draw. Table byte offset $150002."
+    },
+    {
+      "at": "15F420",
+      "width": 2,
+      "bank": "15",
+      "target": "15F499",
+      "use": "15F419",
+      "meaning": "Poll receiver completion on the body timer. Table byte offset $150004."
+    },
+    {
+      "at": "15F5F9",
+      "width": 2,
+      "bank": "15",
+      "target": "15F62F",
+      "use": "15F5F4",
+      "meaning": "Select one of two command bytes. Table byte offset $150002."
+    },
+    {
+      "at": "15F651",
+      "width": 2,
+      "bank": "15",
+      "target": "15F65B",
+      "use": "15F640",
+      "meaning": "Idle or hidden shooter. Table byte offset $150000."
+    },
+    {
+      "at": "15F653",
+      "width": 2,
+      "bank": "15",
+      "target": "15F660",
+      "use": "15F640",
+      "meaning": "Dispatch the shooter movement phase. Table byte offset $150002."
+    },
+    {
+      "at": "15F66D",
+      "width": 2,
+      "bank": "15",
+      "target": "15F671",
+      "use": "15F665",
+      "meaning": "Start the horizontal approach. Table byte offset $150000."
+    },
+    {
+      "at": "15F66F",
+      "width": 2,
+      "bank": "15",
+      "target": "15F696",
+      "use": "15F665",
+      "meaning": "Compare position every fourth movement. Table byte offset $150002."
+    },
+    {
+      "at": "29B5A8",
+      "width": 2,
+      "bank": "29",
+      "target": "29B5AE",
+      "use": "29B5A5",
+      "meaning": "Choose receiver setup. Table byte offset $290000."
+    },
+    {
+      "at": "29B5AA",
+      "width": 2,
+      "bank": "29",
+      "target": "29B607",
+      "use": "29B5A5",
+      "meaning": "Select the receiver action. Table byte offset $290002."
+    },
+    {
+      "at": "29B5AC",
+      "width": 2,
+      "bank": "29",
+      "target": "29B6D5",
+      "use": "29B5A5",
+      "meaning": "Signal completion on release. Table byte offset $290004."
+    },
+    {
+      "at": "29B5B9",
+      "width": 2,
+      "bank": "29",
+      "target": "29B5F7",
+      "use": "29B5B0",
+      "meaning": "Announce readiness once the delay is zero. Table byte offset $290002."
+    },
+    {
+      "at": "29B60C",
+      "width": 2,
+      "bank": "29",
+      "target": "29B612",
+      "use": "29B609",
+      "meaning": "Consume the tracked route result. Table byte offset $290000."
+    },
+    {
+      "at": "15F46E",
+      "width": 2,
+      "bank": "06",
+      "target": "06D9CD",
+      "use": "15F46D",
+      "meaning": "Eight lists of six route bytes indexed by word Y. DB $06 assumed."
+    },
+    {
+      "at": "29CE5F",
+      "width": 2,
+      "bank": "06",
+      "target": "06E197",
+      "use": "29CE5E",
+      "meaning": "Integer starting X for each eight-byte route. DB $06 assumed."
+    },
+    {
+      "at": "29CE68",
+      "width": 2,
+      "bank": "06",
+      "target": "06E199",
+      "use": "29CE67",
+      "meaning": "Height above the shared base. DB $06 assumed."
+    },
+    {
+      "at": "29CE6D",
+      "width": 2,
+      "bank": "06",
+      "target": "06E19B",
+      "use": "29CE6C",
+      "meaning": "Signed 8.8 speed. DB $06 assumed."
+    },
+    {
+      "at": "29CE76",
+      "width": 2,
+      "bank": "06",
+      "target": "06E19D",
+      "use": "29CE75",
+      "meaning": "Tracked X destination. DB $06 assumed."
+    },
+    {
+      "at": "29CCDB",
+      "width": 2,
+      "bank": "29",
+      "target": "29CCE3",
+      "use": "29CCD8",
+      "meaning": "Source. Program-bank word at byte offset $00."
+    },
+    {
+      "at": "29CCDD",
+      "width": 2,
+      "bank": "29",
+      "target": "29CD6B",
+      "use": "29CCD8",
+      "meaning": "Rising child. Program-bank word at byte offset $02."
+    },
+    {
+      "at": "29CCDF",
+      "width": 2,
+      "bank": "29",
+      "target": "29CD6B",
+      "use": "29CCD8",
+      "meaning": "Falling child. Program-bank word at byte offset $04."
+    },
+    {
+      "at": "29CCE1",
+      "width": 2,
+      "bank": "29",
+      "target": "29CE33",
+      "use": "29CCD8",
+      "meaning": "Horizontal carrier. Program-bank word at byte offset $06."
+    },
+    {
+      "at": "29CCE8",
+      "width": 2,
+      "bank": "29",
+      "target": "29CCEE",
+      "use": "29CCE5",
+      "meaning": "Source setup. Program-bank word at byte offset $00."
+    },
+    {
+      "at": "29CCEA",
+      "width": 2,
+      "bank": "29",
+      "target": "29CD18",
+      "use": "29CCE5",
+      "meaning": "Program marker and split. Program-bank word at byte offset $02."
+    },
+    {
+      "at": "29CCEC",
+      "width": 2,
+      "bank": "29",
+      "target": "29CD32",
+      "use": "29CCE5",
+      "meaning": "Release. Program-bank word at byte offset $04."
+    },
+    {
+      "at": "29CD70",
+      "width": 2,
+      "bank": "29",
+      "target": "29CD76",
+      "use": "29CD6D",
+      "meaning": "Moving child setup. Program-bank word at byte offset $00."
+    },
+    {
+      "at": "29CD72",
+      "width": 2,
+      "bank": "29",
+      "target": "29CDC1",
+      "use": "29CD6D",
+      "meaning": "Movement and contact. Program-bank word at byte offset $02."
+    },
+    {
+      "at": "29CD74",
+      "width": 2,
+      "bank": "29",
+      "target": "29CD32",
+      "use": "29CD6D",
+      "meaning": "Release. Program-bank word at byte offset $04."
+    },
+    {
+      "at": "29CDFB",
+      "width": 2,
+      "bank": "29",
+      "target": "29CDFF",
+      "use": "29CDEB",
+      "meaning": "Wait for floor. Program-bank word at byte offset $00."
+    },
+    {
+      "at": "29CDFD",
+      "width": 2,
+      "bank": "29",
+      "target": "29CE20",
+      "use": "29CDEB",
+      "meaning": "Follow floor until blocked or unsupported. Program-bank word at byte offset $02."
+    },
+    {
+      "at": "29CE38",
+      "width": 2,
+      "bank": "29",
+      "target": "29CE3E",
+      "use": "29CE35",
+      "meaning": "Carrier setup. Program-bank word at byte offset $00."
+    },
+    {
+      "at": "29CE3A",
+      "width": 2,
+      "bank": "29",
+      "target": "29CE8E",
+      "use": "29CE35",
+      "meaning": "Horizontal step. Program-bank word at byte offset $02."
+    },
+    {
+      "at": "29CE3C",
+      "width": 2,
+      "bank": "29",
+      "target": "29CD32",
+      "use": "29CE35",
+      "meaning": "Release. Program-bank word at byte offset $04."
+    },
+    {
+      "at": "29CD87",
+      "width": 2,
+      "bank": "06",
+      "target": "06E18D",
+      "use": "29CD86",
+      "meaning": "The immediate descriptor word saved at +$20 resolves through assumed gameplay DB $06. Both signed offsets are zero and both half extents are nine."
+    },
+    {
+      "at": "29CD10",
+      "width": 3,
+      "bank": "08",
+      "target": "08C690",
+      "use": "29CD0F",
+      "meaning": "Initialize sequence eight in the inherited group. Status and data bank are restored by $08:C6D8..C6DA."
+    },
+    {
+      "at": "29CD19",
+      "width": 3,
+      "bank": "08",
+      "target": "08C673",
+      "use": "29CD18",
+      "meaning": "Step the program before checking its marker."
+    },
+    {
+      "at": "29CD23",
+      "width": 2,
+      "bank": "29",
+      "target": "29CD36",
+      "use": "29CD22",
+      "meaning": "Request role two first."
+    },
+    {
+      "at": "29CD28",
+      "width": 2,
+      "bank": "29",
+      "target": "29CD36",
+      "use": "29CD27",
+      "meaning": "Request role four even if the first allocation failed."
+    },
+    {
+      "at": "29CD2F",
+      "width": 3,
+      "bank": "00",
+      "target": "00D859",
+      "use": "29CD2E",
+      "meaning": "The source still submits to the camera on the marker update."
+    },
+    {
+      "at": "29CD33",
+      "width": 3,
+      "bank": "00",
+      "target": "00DB67",
+      "use": "29CD32",
+      "meaning": "Tail-call the common weapon and projectile release helper. No marker is rearmed."
+    },
+    {
+      "at": "29CD3A",
+      "width": 3,
+      "bank": "00",
+      "target": "00DB1C",
+      "use": "29CD39",
+      "meaning": "$00:DB1C searches the first free word and returns M8/X16 on success or failure."
+    },
+    {
+      "at": "29CDB3",
+      "width": 3,
+      "bank": "08",
+      "target": "08C690",
+      "use": "29CDB2",
+      "meaning": "Initialize sequence nine."
+    },
+    {
+      "at": "29CDC2",
+      "width": 3,
+      "bank": "00",
+      "target": "00D813",
+      "use": "29CDC1",
+      "meaning": "The wide camera test returns byte A and preserves visibility carry across SEP."
+    },
+    {
+      "at": "29CDC8",
+      "width": 3,
+      "bank": "08",
+      "target": "08C673",
+      "use": "29CDC7",
+      "meaning": "Advance the program before the periodic counter and movement."
+    },
+    {
+      "at": "29CDDC",
+      "width": 3,
+      "bank": "00",
+      "target": "00851E",
+      "use": "29CDDB",
+      "meaning": "Post a cue request with status and indexes saved."
+    },
+    {
+      "at": "29CDE0",
+      "width": 3,
+      "bank": "00",
+      "target": "00D9AF",
+      "use": "29CDDF",
+      "meaning": "$00:D9AF adds signed X speed and subtracts signed Y speed from the fixed-point coordinates. PLP restores byte widths."
+    },
+    {
+      "at": "29CDEF",
+      "width": 3,
+      "bank": "08",
+      "target": "08D752",
+      "use": "29CDEE",
+      "meaning": "$08:D752 checks the remaining flags after bit 7 cleared. Its exits restore M8/X8. It can process contact even when terrain just requested release."
+    },
+    {
+      "at": "29CDF3",
+      "width": 3,
+      "bank": "00",
+      "target": "00D859",
+      "use": "29CDF2",
+      "meaning": "Tail-call the narrow camera test and return to the bridge."
+    },
+    {
+      "at": "29CE00",
+      "width": 3,
+      "bank": "08",
+      "target": "08CD5E",
+      "use": "29CDFF",
+      "meaning": "The resolver at $08:CD5E saves status and direct page, clears +$2B with a valid descriptor and recomputes contacts."
+    },
+    {
+      "at": "29CE21",
+      "width": 3,
+      "bank": "08",
+      "target": "08CD5E",
+      "use": "29CE20",
+      "meaning": "Recompute terrain contacts after the horizontal step."
+    },
+    {
+      "at": "29CE84",
+      "width": 3,
+      "bank": "08",
+      "target": "08C690",
+      "use": "29CE83",
+      "meaning": "Use the inherited group and sequence ten."
+    },
+    {
+      "at": "29CE93",
+      "width": 3,
+      "bank": "00",
+      "target": "00D813",
+      "use": "29CE92",
+      "meaning": "Untracked records test distance before advancing."
+    },
+    {
+      "at": "29CE99",
+      "width": 3,
+      "bank": "08",
+      "target": "08C673",
+      "use": "29CE98",
+      "meaning": "Advance the program."
+    },
+    {
+      "at": "29CE9D",
+      "width": 3,
+      "bank": "00",
+      "target": "00D9AF",
+      "use": "29CE9C",
+      "meaning": "Apply horizontal motion."
+    },
+    {
+      "at": "29CEA3",
+      "width": 3,
+      "bank": "08",
+      "target": "08C673",
+      "use": "29CEA2",
+      "meaning": "Tracked roles advance without a wide distance rejection."
+    },
+    {
+      "at": "29CEA7",
+      "width": 3,
+      "bank": "00",
+      "target": "00D9AF",
+      "use": "29CEA6",
+      "meaning": "Apply one fixed-point motion step."
+    },
+    {
+      "at": "29CECF",
+      "width": 3,
+      "bank": "00",
+      "target": "00D859",
+      "use": "29CECE",
+      "meaning": "All active role-six paths use the narrow camera test. This branch never invokes the paired child player check."
+    },
+    {
+      "at": "80FE18",
+      "width": 3,
+      "bank": "15",
+      "target": "15F000",
+      "use": "80FE17",
+      "meaning": "Type 3 ID $59 enters bank $15."
+    },
+    {
+      "at": "15F0EA",
+      "width": 2,
+      "bank": "15",
+      "target": "15F547",
+      "use": "15F0E9",
+      "meaning": "Allocate type 3 role two. The helper returns a word index."
+    },
+    {
+      "at": "15F0F1",
+      "width": 2,
+      "bank": "15",
+      "target": "15F547",
+      "use": "15F0F0",
+      "meaning": "Request role four."
+    },
+    {
+      "at": "15F54B",
+      "width": 3,
+      "bank": "00",
+      "target": "00DAE5",
+      "use": "15F54A",
+      "meaning": "Type 3 search returns M8/X16. First caller has byte X, second has word X."
+    },
+    {
+      "at": "15F426",
+      "width": 3,
+      "bank": "00",
+      "target": "00DAE5",
+      "use": "15F425",
+      "meaning": "Search type 3 slots. Return with X16."
+    },
+    {
+      "at": "15F444",
+      "width": 3,
+      "bank": "08",
+      "target": "08CB42",
+      "use": "15F443",
+      "meaning": "The random generator preserves M8/X8."
+    },
+    {
+      "at": "15F463",
+      "width": 2,
+      "bank": "15",
+      "target": "15F830",
+      "use": "15F462",
+      "meaning": "Request role six. The allocator replaces X even on failure."
+    },
+    {
+      "at": "15F4A8",
+      "width": 2,
+      "bank": "15",
+      "target": "15F513",
+      "use": "15F4A7",
+      "meaning": "Reload eight and choose another body speed."
+    },
+    {
+      "at": "15F4AB",
+      "width": 3,
+      "bank": "00",
+      "target": "00D9AF",
+      "use": "15F4AA",
+      "meaning": "Integrate body position."
+    },
+    {
+      "at": "15F64E",
+      "width": 3,
+      "bank": "00",
+      "target": "00D859",
+      "use": "15F64D",
+      "meaning": "Only submit a visible shooter."
+    },
+    {
+      "at": "15F661",
+      "width": 2,
+      "bank": "15",
+      "target": "15F867",
+      "use": "15F660",
+      "meaning": "Run the shared contact helper."
+    },
+    {
+      "at": "15F676",
+      "width": 3,
+      "bank": "08",
+      "target": "08C690",
+      "use": "15F675",
+      "meaning": "Start sequence zero."
+    },
+    {
+      "at": "15F697",
+      "width": 3,
+      "bank": "00",
+      "target": "00D9AF",
+      "use": "15F696",
+      "meaning": "Move before testing."
+    },
+    {
+      "at": "15F6BB",
+      "width": 3,
+      "bank": "08",
+      "target": "08C690",
+      "use": "15F6BA",
+      "meaning": "On a miss, increment the selector and reinitialize the program."
+    },
+    {
+      "at": "15F6C2",
+      "width": 2,
+      "bank": "15",
+      "target": "15F830",
+      "use": "15F6C1",
+      "meaning": "Request one source projectile. Both outcomes return M8/X16."
+    },
+    {
+      "at": "15F6C9",
+      "width": 3,
+      "bank": "08",
+      "target": "08DF87",
+      "use": "15F6C8",
+      "meaning": "Request a shared transition."
+    },
+    {
+      "at": "15F6CF",
+      "width": 3,
+      "bank": "00",
+      "target": "00851E",
+      "use": "15F6CE",
+      "meaning": "Post a cue."
+    },
+    {
+      "at": "15F834",
+      "width": 3,
+      "bank": "00",
+      "target": "00DB1C",
+      "use": "15F833",
+      "meaning": "Scan the hostile projectile pool. Both outcomes return M8/X16."
+    },
+    {
+      "at": "15F224",
+      "width": 2,
+      "bank": "15",
+      "target": "15F567",
+      "use": "15F223",
+      "meaning": "Place both linked actors relative to the body."
+    },
+    {
+      "at": "80FE2C",
+      "width": 3,
+      "bank": "29",
+      "target": "29B5A3",
+      "use": "80FE2B",
+      "meaning": "Type 3 selector $5D enters $29:B5A3."
+    },
+    {
+      "at": "29B6DB",
+      "width": 3,
+      "bank": "00",
+      "target": "00DB5C",
+      "use": "29B6DA",
+      "meaning": "Release the type 3 record."
+    },
+    {
+      "at": "80FA8B",
+      "width": 2,
+      "bank": "80",
+      "target": "80FB6A",
+      "use": "80D1BE",
+      "meaning": "Two-byte entry for selector $2A at $FA37 plus twice the ID. The target is in program bank $80."
+    },
+    {
+      "at": "80FB6B",
+      "width": 3,
+      "bank": "29",
+      "target": "29CCD6",
+      "use": "80FB6A",
+      "meaning": "The bridge uses a 24-bit program address. The local RTS consumes the caller return after the handler returns long."
+    }
+  ],
+  "gaps": [
+    "Static review of the projectile and selected parent paths only. The stage tuple matches the revision-checked level package. No encounter replay, allocation-pressure capture or program duration measurement was performed.",
+    "Data bank $06 is inferred from setup at $00:8038 and $08:800D and the coherent tables. A failed sixth request leaves no tracked projectile from that list. Other writers and later recovery were not exhaustively traced. ID $2A stores at $02:E7D4 and $07:D7D3 use other pools and do not establish projectile parents."
+  ]
+}

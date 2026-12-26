@@ -1,0 +1,1610 @@
+{
+  "id": "x2-shared-008641",
+  "game": "X2",
+  "title": "Slot $40 brightness request, two-visit ramp and completion polls",
+  "summary": "On the X2 US image (SHA-1 637079014421563283cded6aeaa0604597b2e33c), $00:8641 schedules $00:864D by replacing the state, delay and entry at $0070..73. Its three sampled JMP callers and one JSR caller all use bank-$00 short operands. It forces M8/X8 and expects D=0. The registration returns immediately with C unchanged. The queued task then writes $B4 and sleeps for two slot visits per change, including the final write. From zero with no interference, the first visit writes 1, visit 29 writes 15 and visit 31 retires. A transition can observe the low nibble at 15 and cancel the task earlier. $00:8653 schedules the reverse direction in the same slot. A relocated interrupt path publishes the shadow to INIDISP.",
+  "sources": [
+    "docs/parity/native-code/x2/x2-boot-scheduler.md",
+    "docs/parity/native-code/x2/x2-interrupts.md",
+    "docs/parity/native-code/x2/x2-boss-victory.md",
+    "docs/parity/native-code/x2/x2-additional-checkpoints-00.md",
+    "XSharp/Engine/Demos/X2StageOpening.cs",
+    "XSharp/Engine/Demos/StageReadySequence.cs",
+    "XSharp.Tests/X2StageOpeningTests.cs"
+  ],
+  "blocks": [
+    {
+      "at": "008641",
+      "count": 6,
+      "m": 8,
+      "x": 8,
+      "role": "Queue the increasing brightness task in scheduler slot offset $40.",
+      "notes": {
+        "008641": "Force 8-bit accumulator and indices even if the caller used word operations. The high halves of X and Y clear.",
+        "008643": "Select the shared slot at D+$70. No idle check or wait.",
+        "008645": "Construct the high byte of the task address.",
+        "008647": "Move $86 from A into hidden B.",
+        "008648": "Supply low byte $4D. The combined accumulator is now $864D. No contiguous pointer literal exists.",
+        "00864A": "Tail into $00:81A0 with D already expected to be zero. Reuse the caller return address."
+      }
+    },
+    {
+      "at": "00864D",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Task body reached later by bank-zero indexed jump.",
+      "notes": {
+        "00864D": "Call the increasing loop on the task stack. Each yield suspends this JSR.",
+        "008650": "Release the task only after the loop returns."
+      }
+    },
+    {
+      "at": "008653",
+      "count": 6,
+      "m": 8,
+      "x": 8,
+      "role": "Opposite request replaces the same slot with the decreasing task.",
+      "notes": {
+        "008653": "Normalize widths exactly as at $8641.",
+        "008655": "Identical slot offset means the last request wins.",
+        "008659": "Retain high byte $86.",
+        "00865A": "Select the separate $865F body.",
+        "00865C": "Tail to the same registration service."
+      }
+    },
+    {
+      "at": "00865F",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Decreasing task runs under the same scheduler.",
+      "notes": {
+        "00865F": "Run the decreasing loop including the final one-visit yield.",
+        "008662": "Release the slot when the final yield resumes."
+      }
+    },
+    {
+      "at": "0081A0",
+      "count": 6,
+      "m": 8,
+      "x": 8,
+      "role": "Register an assembled address and arm a fresh task.",
+      "notes": {
+        "0081A0": "Save incoming status, after the final LDA for the short requests.",
+        "0081A1": "Expand A to include B. X stays byte-sized here.",
+        "0081A3": "Store the assembled 16-bit target at D+$32+X.",
+        "0081A5": "Prepare state $01 and initial counter $01.",
+        "0081A8": "Overwrite both bytes at D+$30+X. No read of the old state or stack pointer.",
+        "0081AA": "Restore flags and widths from PHP."
+      }
+    },
+    {
+      "at": "0081AB",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Return on the observed M8/X8 request paths.",
+      "notes": {
+        "0081AB": "RTS returns with A=$01 and B=$01. For $8641/$8653 the C and V flags pass through, N and Z are clear, X=$40 and Y retains its low byte."
+      }
+    },
+    {
+      "at": "0081AC",
+      "count": 6,
+      "m": 8,
+      "x": 8,
+      "role": "Long registration wrapper used for a distinct slot by the $9CEC caller.",
+      "notes": {
+        "0081AC": "Preserve the current direct page.",
+        "0081AD": "Push a zero word.",
+        "0081B0": "Set D to zero for the shared service.",
+        "0081B1": "Write the supplied word target into the slot chosen by X.",
+        "0081B4": "Restore D. This PLD sets N/Z.",
+        "0081B5": "Consume the long return address."
+      }
+    },
+    {
+      "at": "0085F7",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Default increasing step and delay.",
+      "notes": {
+        "0085F7": "Explicit byte indices.",
+        "0085F9": "X=2 scheduler visits per write.",
+        "0085FB": "Y=1 increment. Jumping directly to $85FD would bypass both defaults."
+      }
+    },
+    {
+      "at": "0085FD",
+      "count": 14,
+      "m": 8,
+      "x": 8,
+      "role": "Increase the full control byte with compare carry, clear bit 7, clamp and yield.",
+      "notes": {
+        "0085FD": "Reassert byte widths on each pass.",
+        "008601": "Compare the full byte, without masking the low nibble first.",
+        "008603": "Exact $0F exits immediately with C set. Otherwise C reflects the unsigned comparison.",
+        "008605": "TYA leaves C intact.",
+        "008606": "No CLC here. Add Y, the original byte and carry from CMP. Under binary arithmetic $80 becomes $82 before masking.",
+        "008608": "Drop bit 7. The example now gives $02.",
+        "00860C": "Keep values below $0F. Otherwise clamp to $0F.",
+        "008610": "Publish even the final increment before suspending.",
+        "008612": "Pass X as the visit count.",
+        "008613": "Suspend the current stack for X scheduler visits.",
+        "008616": "On resume, test the updated byte again."
+      }
+    },
+    {
+      "at": "008618",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Increasing loop completion.",
+      "notes": {
+        "008618": "Return to $8650 on the queued path with A=$0F, Z=C=1."
+      }
+    },
+    {
+      "at": "008619",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Default decreasing step and delay.",
+      "notes": {
+        "00861B": "Select the same two-visit delay.",
+        "00861D": "Decrement by one."
+      }
+    },
+    {
+      "at": "00861F",
+      "count": 14,
+      "m": 8,
+      "x": 8,
+      "role": "Decrease until the low nibble is zero.",
+      "notes": {
+        "008623": "Only the stop condition masks to four bits.",
+        "008625": "A zero nibble selects terminal $80 even when other bits were set.",
+        "008627": "Save the step byte in direct-page scratch.",
+        "00862B": "Explicit SEC before subtracting the step from the full byte.",
+        "00862E": "BPL accepts a nonnegative byte result. Otherwise replace it with zero.",
+        "008632": "Publish this step.",
+        "008635": "Yield for X visits before the next test.",
+        "008638": "Resume at the width reset."
+      }
+    },
+    {
+      "at": "00863A",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Publish forced blank and suspend once more before release.",
+      "notes": {
+        "00863C": "Replace the whole byte with $80.",
+        "00863E": "Tail to the one-visit yield. Its resume RTS consumes the return left by the call at $865F."
+      }
+    },
+    {
+      "at": "008108",
+      "count": 18,
+      "m": 8,
+      "x": 8,
+      "role": "Scheduler scan for ordinary slots including X=$40.",
+      "notes": {
+        "008108": "First slot index is $00.",
+        "00810E": "State $01 launches immediately without decrementing the counter.",
+        "008112": "Only state $02 participates in the countdown. Other states skip.",
+        "008114": "Decrement the byte once per visit.",
+        "008116": "Resume only at zero.",
+        "008118": "Both release and yield rejoin here with X equal to the active slot offset.",
+        "00811A": "Advance by $10.",
+        "00811F": "The special $60 slot takes its own path at $812B.",
+        "008123": "Continue the ordinary scan unless exhausted.",
+        "008128": "Restart at the scheduler wait."
+      }
+    },
+    {
+      "at": "008139",
+      "count": 8,
+      "m": 8,
+      "x": 8,
+      "role": "First visit to a newly armed slot.",
+      "notes": {
+        "008139": "Record the active offset for yield and release.",
+        "00813D": "Mark running as state $03.",
+        "00813F": "Load high and low bytes of the prepared initial stack pointer.",
+        "008144": "TCS transfers both B and A to S.",
+        "008145": "JMP ($0032,X) fetches the target word from bank $00 at $0072 for X=$40, independent of DB. Execution stays in bank $00."
+      }
+    },
+    {
+      "at": "008148",
+      "count": 7,
+      "m": 8,
+      "x": 8,
+      "role": "Resume a task after the countdown expires.",
+      "notes": {
+        "008148": "Identify the active slot.",
+        "00814C": "Set state $03 again.",
+        "00814E": "Read the saved stack pointer at word width.",
+        "008152": "Restore S before pulling status.",
+        "008153": "The two reviewed yield paths saved M8/X8."
+      }
+    },
+    {
+      "at": "008154",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Restore byte indices and the short continuation.",
+      "notes": {
+        "008154": "Restore the step in Y.",
+        "008155": "Restore the visit count in X.",
+        "008156": "Return to the instruction following the suspending JSR. A is not restored."
+      }
+    },
+    {
+      "at": "008157",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "Release the active task without returning on its private stack.",
+      "notes": {
+        "008159": "Reload X from the active offset.",
+        "00815B": "Clear the state alone. The address is left intact.",
+        "00815D": "Continue with the next slot."
+      }
+    },
+    {
+      "at": "00815F",
+      "count": 7,
+      "m": 8,
+      "x": 8,
+      "role": "Yield until the next visit.",
+      "notes": {
+        "00815F": "Save X, Y and P on the task stack.",
+        "008166": "Build a word with state $02 and delay $01.",
+        "008169": "Enter the common context save."
+      }
+    },
+    {
+      "at": "00816B",
+      "count": 7,
+      "m": 8,
+      "x": 8,
+      "role": "Yield using the count in the low accumulator byte.",
+      "notes": {
+        "00816B": "Save X, Y and P before normalizing widths.",
+        "008170": "Move the byte count into B.",
+        "008171": "Put state $02 into A.",
+        "008173": "Expose the combined word, $0202 on both default loops."
+      }
+    },
+    {
+      "at": "008175",
+      "count": 6,
+      "m": 16,
+      "x": 8,
+      "role": "Commit delay and stack pointer, then scan the next slot.",
+      "notes": {
+        "008175": "Use the active offset instead of the loop delay as index.",
+        "008177": "Write the state and delay word.",
+        "008179": "TSC captures S after all three pushes.",
+        "00817A": "Save that pointer for $8150.",
+        "00817E": "Return to the scan without a local RTS."
+      }
+    },
+    {
+      "at": "0081B6",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "Cancel an explicit slot without disturbing active-task bookkeeping.",
+      "notes": {
+        "0081B6": "Save caller status.",
+        "0081B7": "Widen A for a two-byte memory operation.",
+        "0081B9": "STZ clears both state and countdown at $70..71. Unlike $8157 this path uses the supplied X.",
+        "0081BB": "Restore caller status."
+      }
+    },
+    {
+      "at": "0081BC",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Cancellation return.",
+      "notes": {
+        "0081BC": "Return to the transition caller with its status restored."
+      }
+    },
+    {
+      "at": "08832B",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Observed NMI publication branch, ROM $08:832B relocated to WRAM $7E:232B.",
+      "notes": {
+        "08832B": "Read the entire direct-page shadow with M8.",
+        "08832D": "Write it to INIDISP. On these paths DB is $06 or $00 after MVN. Both map $2100 to the same register.",
+        "088330": "Branch to runtime $7E:2334, skipping the trampoline."
+      }
+    },
+    {
+      "at": "0088C4",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Scene task phase selection.",
+      "notes": {
+        "0088C4": "Use the even phase directly as a byte offset.",
+        "0088C6": "Bank-$00 table of two-byte addresses. No local range check."
+      }
+    },
+    {
+      "at": "008994",
+      "count": 6,
+      "m": 8,
+      "x": 8,
+      "role": "Wait for the transient zero byte during the decreasing sequence.",
+      "notes": {
+        "008996": "Hold phase unless the full byte is exactly zero. A default decrement from one yields at zero for two visits. The later $80 marker fails this test.",
+        "008998": "Advance by two on zero.",
+        "00899C": "Continue updating on both outcomes.",
+        "00899F": "Tail into the remaining update."
+      }
+    },
+    {
+      "at": "009A0D",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "First transition dispatch.",
+      "notes": {
+        "009A0D": "Read the caller substate, separate from the scheduler state.",
+        "009A0F": "Jump through a bank-$00 word table at a byte offset with no local range test."
+      }
+    },
+    {
+      "at": "009C0B",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Second transition dispatch.",
+      "notes": {
+        "009C0B": "This independent script also uses $D3.",
+        "009C0D": "Even offsets $00, $02 and $04 select setup, ramp request and polling."
+      }
+    },
+    {
+      "at": "008038",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Startup data bank convention.",
+      "notes": {
+        "008038": "Load bank $06.",
+        "00803B": "Select DB=$06 for the table loads."
+      }
+    },
+    {
+      "at": "008089",
+      "count": 13,
+      "m": 16,
+      "x": 16,
+      "role": "Initialize seven task stacks after the word-sized reset setup.",
+      "notes": {
+        "008089": "Narrow indices only. A still transfers words.",
+        "00808E": "Y selects a two-byte stack top from DB:$8067. At X=$40, Y=$08 reads $06:806F = $023F.",
+        "008091": "Store it at D+$36+X.",
+        "008097": "Advance X by the $10-byte record stride.",
+        "00809D": "Stop once the offset reaches $70."
+      }
+    },
+    {
+      "at": "008916",
+      "count": 9,
+      "m": 8,
+      "x": 8,
+      "role": "Scene approach gate before phase advancement.",
+      "notes": {
+        "008916": "Set M16 and clear carry.",
+        "00891B": "Add $0020 and store the result.",
+        "008923": "Equality takes the wait path.",
+        "008925": "For inequality, a clear subtraction sign bit takes setup. This is a sign test, not a carry test.",
+        "008929": "Tail to the wait path with M8."
+      }
+    },
+    {
+      "at": "00892C",
+      "count": 12,
+      "m": 16,
+      "x": 8,
+      "role": "Clamp the scene value and restore caller context.",
+      "notes": {
+        "00892C": "Reload the limit.",
+        "008934": "Select byte accumulator before saving status and D.",
+        "008938": "Run transition work.",
+        "00893B": "First update.",
+        "00893E": "Repeat update.",
+        "008941": "Third update.",
+        "008945": "Restore byte widths for the next stores."
+      }
+    },
+    {
+      "at": "008946",
+      "count": 7,
+      "m": 8,
+      "x": 8,
+      "role": "Set paired word parameters before scheduling.",
+      "notes": {
+        "008946": "Select M16 for the four stores.",
+        "008957": "Last word before byte phase logic."
+      }
+    },
+    {
+      "at": "009B56",
+      "count": 9,
+      "m": 8,
+      "x": 8,
+      "role": "Approach gate for the first transition.",
+      "notes": {
+        "009B56": "Select M16 and clear carry for the $0020 increment.",
+        "009B63": "Equality waits.",
+        "009B65": "Only a nonzero result with N clear reaches setup.",
+        "009B69": "Remain in the approach phase."
+      }
+    },
+    {
+      "at": "009B6C",
+      "count": 15,
+      "m": 16,
+      "x": 8,
+      "role": "First transition stores its parameters and restores D.",
+      "notes": {
+        "009B6C": "Clamp both words to the target.",
+        "009B76": "Save D before selecting $09D8.",
+        "009B7B": "Call $00:E65B using the temporary D.",
+        "009B7F": "Restore D before the registration path.",
+        "009B80": "Select word stores until $9B91."
+      }
+    },
+    {
+      "at": "009C82",
+      "count": 9,
+      "m": 8,
+      "x": 8,
+      "role": "Approach gate for the second transition.",
+      "notes": {
+        "009C82": "Select M16 and clear carry for the $0020 increment.",
+        "009C8F": "Equality waits.",
+        "009C91": "Otherwise N clear selects the setup path.",
+        "009C95": "Wait with byte accumulator."
+      }
+    },
+    {
+      "at": "009C98",
+      "count": 13,
+      "m": 16,
+      "x": 8,
+      "role": "Second transition parameters before the optional extra task.",
+      "notes": {
+        "009C98": "Clamp both words to the target.",
+        "009CA3": "Copy the current word to long address $70:0006.",
+        "009CAA": "Set four word parameters before narrowing A."
+      }
+    },
+    {
+      "at": "00895A",
+      "count": 15,
+      "m": 16,
+      "x": 8,
+      "role": "Checkpoint setup requests an increase after advancing its script phase.",
+      "notes": {
+        "00895A": "End word stores with M8.",
+        "008960": "Skip the three parameter writes unless the old phase was $02.",
+        "00896F": "Advance the script by two.",
+        "008975": "Set both request bytes to one.",
+        "00897B": "Short JMP $8641 in bank $00. Registration RTS unwinds this caller."
+      }
+    },
+    {
+      "at": "00897E",
+      "count": 9,
+      "m": 8,
+      "x": 8,
+      "role": "Follow-up can replace the pending brightness task.",
+      "notes": {
+        "00897E": "Run the caller update.",
+        "008981": "Continue transition processing.",
+        "008984": "Run the next update before reading the sign gate.",
+        "00898A": "Return when bit 7 of $1F36 is clear.",
+        "00898C": "With bit 7 set, request $865F through the sibling wrapper, reusing slot $40.",
+        "00898F": "Advance phase by two after registration."
+      }
+    },
+    {
+      "at": "009137",
+      "count": 15,
+      "m": 8,
+      "x": 8,
+      "role": "Short-call case explicitly starts at zero and continues immediately.",
+      "notes": {
+        "009137": "Set the byte loop count to four. The preceding $01:8011 call saves P and D and restores both at $01:806B..806D.",
+        "009139": "Save count and direct page around the update.",
+        "00913B": "Run the first update.",
+        "00913E": "Run the second update. Its PHP at $D25A pairs with PLP at $D308.",
+        "009141": "Suspend until the next visit.",
+        "009144": "Restore D and X before counting down.",
+        "009147": "Repeat until all four visits finish.",
+        "009149": "Clear the whole control byte at DB:$00B4.",
+        "00914C": "JSR $8641 with a two-byte operand. RTS resumes at $914F before the queued task runs.",
+        "009151": "Store $FF to $3B regardless of flags returned by registration."
+      }
+    },
+    {
+      "at": "009B91",
+      "count": 4,
+      "m": 16,
+      "x": 8,
+      "role": "Advance transition substate and schedule the ramp.",
+      "notes": {
+        "009B91": "Finish word stores with SEP #$20.",
+        "009B93": "Advance by two before issuing the asynchronous request.",
+        "009B97": "JMP $8641 in bank $00. No local fall-through to $9B9A."
+      }
+    },
+    {
+      "at": "009B9A",
+      "count": 11,
+      "m": 8,
+      "x": 8,
+      "role": "Poll low-nibble completion separately from task retirement.",
+      "notes": {
+        "009B9C": "Test only bits 0-3 of the control byte.",
+        "009BA0": "Hold $D3 while the result differs from $0F.",
+        "009BA2": "Advance by two on equality.",
+        "009BA8": "Both paths set $1F45 and $1F4F to one.",
+        "009BAE": "Continue caller processing.",
+        "009BB1": "Tail to the common update."
+      }
+    },
+    {
+      "at": "009CBF",
+      "count": 21,
+      "m": 16,
+      "x": 8,
+      "role": "Another transition requests the same increase on both forks.",
+      "notes": {
+        "009CBF": "Resume byte accumulator operations.",
+        "009CC1": "Preserve D around a call using D=$09D8.",
+        "009CC6": "Call $00:E65B with temporary D. Its $E65B PHP and $E679 PLP protect caller widths.",
+        "009CCA": "Restore D before writing phase or scheduling.",
+        "009CCD": "Set $D3 to $04.",
+        "009CD4": "Skip the extra requests unless $1FAD equals $0C.",
+        "009CDB": "Also require $1FB4 equal to $09.",
+        "009CDF": "Use XBA and LDA to construct $9371 separately.",
+        "009CE2": "This extra registration uses offset $50, distinct from $40.",
+        "009CE4": "Full JSL $00:81AC registers $9371 under D=0.",
+        "009CE8": "Bank $01 helper widens X at $E322 and narrows it at $E32D. RTL at $E344 leaves M8/X8.",
+        "009CEC": "All three paths tail to $00:8641."
+      }
+    },
+    {
+      "at": "009CEF",
+      "count": 7,
+      "m": 8,
+      "x": 8,
+      "role": "Preserve processor status and D across the polling state updates.",
+      "notes": {
+        "009CF1": "First update.",
+        "009CF4": "Second update.",
+        "009CF7": "Third update before restoring D.",
+        "009CFB": "PLP restores the incoming byte widths."
+      }
+    },
+    {
+      "at": "009CFC",
+      "count": 11,
+      "m": 8,
+      "x": 8,
+      "role": "Poll the ramp and cancel slot $40 explicitly on success.",
+      "notes": {
+        "009CFC": "$D25A saves P on entry and restores it at $D308 before RTS. The low-nibble poll uses M8.",
+        "009D01": "Ignore upper bits, including bit 7.",
+        "009D05": "Return while the low nibble differs from $0F.",
+        "009D09": "Set $D2 to $04 and clear $D3.",
+        "009D0D": "Increment the event byte.",
+        "009D10": "Select offset $40 explicitly.",
+        "009D12": "Tail into $81B6 instead of waiting for the queued task to finish."
+      }
+    },
+    {
+      "at": "009D15",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Pending poll exit.",
+      "notes": {
+        "009D15": "Return without advancing the caller state."
+      }
+    },
+    {
+      "at": "00984F",
+      "count": 21,
+      "m": 8,
+      "x": 8,
+      "role": "Normal opening handler used for the XSharp comparison.",
+      "notes": {
+        "009851": "Nonzero $D3 skips all setup including the request.",
+        "009853": "Zero becomes one here. This handler uses a byte latch, unlike the even offsets in the two transitions.",
+        "00985A": "Temporarily select word accumulator.",
+        "009865": "Call the update with M8 restored.",
+        "009868": "Increment the active marker.",
+        "00986D": "Supply type $0A at offset $0A of the ready slot.",
+        "009876": "A nonzero stage or $1F18 takes the $1FB2 check.",
+        "00987A": "Alternate branch calls the scene update with D and P protected.",
+        "00987E": "Restore byte widths."
+      }
+    },
+    {
+      "at": "00987F",
+      "count": 7,
+      "m": 8,
+      "x": 8,
+      "role": "Alternate opening setup.",
+      "notes": {
+        "00988E": "Skip the $1FB2 check and join the common word stores."
+      }
+    },
+    {
+      "at": "009890",
+      "count": 14,
+      "m": 8,
+      "x": 8,
+      "role": "Ordinary stage path and common registration tail.",
+      "notes": {
+        "009893": "Keep the ready slot active when $1FB2 is zero.",
+        "009895": "Otherwise clear its active marker. Both cases still request the ramp.",
+        "009898": "Select M16 for four parameter stores.",
+        "0098B2": "Resume byte accumulator.",
+        "0098B4": "Short JMP $8641, corroborating a separate stage-opening use of the service."
+      }
+    },
+    {
+      "at": "009785",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Outer phase dispatch connects three independently verified request paths.",
+      "notes": {
+        "009785": "Even byte offset in $D2.",
+        "009787": "Bank-$00 table begins at $978A. Eight words precede $979A. There is no local bounds check."
+      }
+    }
+  ],
+  "fields": [
+    {
+      "base": "Normal opening path",
+      "offset": "$D3",
+      "size": 1,
+      "meaning": "First-call latch. A value of one bypasses the registration.",
+      "refs": [
+        "00984F",
+        "009853"
+      ]
+    },
+    {
+      "base": "Normal opening path",
+      "offset": "$1CF8",
+      "size": 1,
+      "meaning": "Ready slot active byte.",
+      "refs": [
+        "009868",
+        "009895"
+      ]
+    },
+    {
+      "base": "Normal opening path",
+      "offset": "$1D02",
+      "size": 1,
+      "meaning": "Ready slot type at $1CF8+$0A.",
+      "refs": [
+        "00986D"
+      ]
+    },
+    {
+      "base": "Normal opening path",
+      "offset": "$1FB2",
+      "size": 1,
+      "meaning": "Nonzero clears the ready marker on the stage branch, without suppressing the ramp.",
+      "refs": [
+        "009890"
+      ]
+    },
+    {
+      "base": "Scheduler direct page D=$0000, X=$40 for the ramp",
+      "offset": "$30+X",
+      "size": 1,
+      "meaning": "State at $70. Zero idle, $01 pending, $02 suspended and $03 running. Registration, suspension and explicit cancellation write both state and following delay. Release writes state alone.",
+      "refs": [
+        "0081A8",
+        "00810A",
+        "00813D",
+        "00814C",
+        "008177",
+        "00815B",
+        "0081B9"
+      ]
+    },
+    {
+      "base": "Scheduler direct page D=$0000, X=$40 for the ramp",
+      "offset": "$31+X",
+      "size": 1,
+      "meaning": "Delay at $71, initialized to $01. Only state $02 decrements the counter. Default steps request two visits. A fresh state $01 ignores that byte.",
+      "refs": [
+        "0081A8",
+        "008114",
+        "008177",
+        "0081B9"
+      ]
+    },
+    {
+      "base": "Scheduler direct page D=$0000, X=$40 for the ramp",
+      "offset": "$32+X",
+      "size": 2,
+      "meaning": "Entry word at $72 assembled in B:A by LDA/XBA/LDA, $864D increasing or $865F decreasing. The indirect JMP reads through program bank $00. This requires D=0 during registration.",
+      "refs": [
+        "0081A3",
+        "008145"
+      ]
+    },
+    {
+      "base": "Scheduler direct page D=$0000, X=$40 for the ramp",
+      "offset": "$34+X",
+      "size": 2,
+      "meaning": "Saved task S at $74 after PHX/PHY/PHP. A new registration bypasses the old saved stack.",
+      "refs": [
+        "00817A",
+        "008150"
+      ]
+    },
+    {
+      "base": "Scheduler direct page D=$0000, X=$40 for the ramp",
+      "offset": "$36+X",
+      "size": 2,
+      "meaning": "Initial S at $76 used only for the new execution path.",
+      "refs": [
+        "00813F",
+        "008142",
+        "008144"
+      ]
+    },
+    {
+      "base": "Scheduler direct page D=$0000, X=$40 for the ramp",
+      "offset": "$A0",
+      "size": 1,
+      "meaning": "Offset of the running task. Distinct from the explicit X argument used by the registration and cancellation calls.",
+      "refs": [
+        "008139",
+        "008148",
+        "008159",
+        "008175"
+      ]
+    },
+    {
+      "base": "Global direct page D=$0000",
+      "offset": "$B4",
+      "size": 1,
+      "meaning": "INIDISP shadow. Bits 0-3 give brightness and bit 7 forces blank. The increasing task tests all eight bits. Both transition polls test only the low nibble. $9149 clears the byte by absolute addressing.",
+      "refs": [
+        "0085FF",
+        "008606",
+        "008610",
+        "008621",
+        "008629",
+        "008632",
+        "00863C",
+        "008994",
+        "009149",
+        "009B9A",
+        "009CFF",
+        "08832B"
+      ]
+    },
+    {
+      "base": "Global direct page D=$0000",
+      "offset": "$00",
+      "size": 1,
+      "meaning": "Decreasing loop scratch used to subtract Y.",
+      "refs": [
+        "008627",
+        "00862C"
+      ]
+    },
+    {
+      "base": "Global direct page D=$0000",
+      "offset": "$3A",
+      "size": 1,
+      "meaning": "Even phase offset advanced after setup, after requesting the decreasing task and again on a zero control byte.",
+      "refs": [
+        "0088C4",
+        "00895C",
+        "00896F",
+        "008971",
+        "00898F",
+        "008991",
+        "008998",
+        "00899A"
+      ]
+    },
+    {
+      "base": "Global direct page D=$0000",
+      "offset": "$3B",
+      "size": 1,
+      "meaning": "Caller marker set to $FF before the increasing task runs.",
+      "refs": [
+        "009151"
+      ]
+    },
+    {
+      "base": "Global direct page D=$0000",
+      "offset": "$D2",
+      "size": 1,
+      "meaning": "Outer phase selecting the opening and transitions, set to $04 when the low nibble reaches $0F.",
+      "refs": [
+        "009785",
+        "009D09"
+      ]
+    },
+    {
+      "base": "Global direct page D=$0000",
+      "offset": "$D3",
+      "size": 1,
+      "meaning": "Even byte offset in a transition table selected by $D2. Incremented in pairs on the first path and set to $04 then reset on the second.",
+      "refs": [
+        "009A0D",
+        "009B93",
+        "009B95",
+        "009BA2",
+        "009BA4",
+        "009C0B",
+        "009CCD",
+        "009D0B"
+      ]
+    },
+    {
+      "base": "Low WRAM accessed by absolute operands",
+      "offset": "$1F36",
+      "size": 1,
+      "meaning": "Sign bit triggers the opposite registration.",
+      "refs": [
+        "008987"
+      ]
+    },
+    {
+      "base": "Low WRAM accessed by absolute operands",
+      "offset": "$1F45",
+      "size": 1,
+      "meaning": "First caller request byte set to one.",
+      "refs": [
+        "008975",
+        "009BA8"
+      ]
+    },
+    {
+      "base": "Low WRAM accessed by absolute operands",
+      "offset": "$1F4F",
+      "size": 1,
+      "meaning": "Second caller request byte set to one.",
+      "refs": [
+        "008978",
+        "009BAB"
+      ]
+    },
+    {
+      "base": "Low WRAM accessed by absolute operands",
+      "offset": "$1FAD",
+      "size": 1,
+      "meaning": "Stage byte, $0C for the optional extra task.",
+      "refs": [
+        "009CCF"
+      ]
+    },
+    {
+      "base": "Low WRAM accessed by absolute operands",
+      "offset": "$1FB4",
+      "size": 1,
+      "meaning": "Checkpoint byte, $09 for the optional extra task.",
+      "refs": [
+        "009CD6"
+      ]
+    },
+    {
+      "base": "Low WRAM accessed by absolute operands",
+      "offset": "$1F39",
+      "size": 1,
+      "meaning": "Event byte incremented upon completion of the second poll.",
+      "refs": [
+        "009D0D"
+      ]
+    },
+    {
+      "base": "Script data on direct page zero",
+      "offset": "$D6",
+      "size": 2,
+      "meaning": "Word limit compared after an increment of $20. Setup follows an unequal result with N clear.",
+      "refs": [
+        "008921",
+        "00892C",
+        "009B61",
+        "009B6C",
+        "009C8D",
+        "009C98"
+      ]
+    },
+    {
+      "base": "Absolute words before registration",
+      "offset": "$1E60",
+      "size": 2,
+      "meaning": "Approach value, clamped at the limit on the setup path.",
+      "refs": [
+        "008918",
+        "00891E",
+        "00892E",
+        "009B58",
+        "009B5E",
+        "009B6E",
+        "009C84",
+        "009C8A",
+        "009C9A"
+      ]
+    },
+    {
+      "base": "Absolute words before registration",
+      "offset": "$1E7C",
+      "size": 2,
+      "meaning": "Mirror of the clamped value.",
+      "refs": [
+        "008931",
+        "009B71",
+        "009C9D"
+      ]
+    },
+    {
+      "base": "Absolute words before registration",
+      "offset": "$1E80",
+      "size": 8,
+      "meaning": "Four little-endian parameters. The first two scripts use 0, $E0, 0, $E0 and the other two use $60, $80, $80, $80.",
+      "refs": [
+        "008948",
+        "00894E",
+        "008951",
+        "008957",
+        "009B82",
+        "009B88",
+        "009B8B",
+        "009B8E",
+        "009CAA",
+        "009CB0",
+        "009CB6",
+        "009CBC",
+        "00989D",
+        "0098A3",
+        "0098A9",
+        "0098AF"
+      ]
+    },
+    {
+      "base": "DB=$06 ROM stack table",
+      "offset": "$8067",
+      "size": 14,
+      "meaning": "Seven stack tops from $013F to $02BF at intervals of $40. Slot offset $40 reads word index four, $023F.",
+      "refs": [
+        "00808E",
+        "008091",
+        "00809D"
+      ]
+    },
+    {
+      "base": "Interrupt publication",
+      "offset": "$2100",
+      "size": 1,
+      "meaning": "INIDISP on the checked interrupt path at runtime $7E:232D.",
+      "refs": [
+        "08832D"
+      ]
+    }
+  ],
+  "pointers": [
+    {
+      "at": "00864B",
+      "width": 2,
+      "bank": "00",
+      "target": "0081A0",
+      "use": "00864A",
+      "meaning": "Tail into $00:81A0 with D already expected to be zero. Reuse the caller return address."
+    },
+    {
+      "at": "00864E",
+      "width": 2,
+      "bank": "00",
+      "target": "0085F7",
+      "use": "00864D",
+      "meaning": "Call the increasing loop on the task stack. Each yield suspends this JSR."
+    },
+    {
+      "at": "008651",
+      "width": 2,
+      "bank": "00",
+      "target": "008157",
+      "use": "008650",
+      "meaning": "Release the task only after the loop returns."
+    },
+    {
+      "at": "00865D",
+      "width": 2,
+      "bank": "00",
+      "target": "0081A0",
+      "use": "00865C",
+      "meaning": "Tail to the same registration service."
+    },
+    {
+      "at": "008660",
+      "width": 2,
+      "bank": "00",
+      "target": "008619",
+      "use": "00865F",
+      "meaning": "Run the decreasing loop including the final one-visit yield."
+    },
+    {
+      "at": "008663",
+      "width": 2,
+      "bank": "00",
+      "target": "008157",
+      "use": "008662",
+      "meaning": "Release the slot when the final yield resumes."
+    },
+    {
+      "at": "0081B2",
+      "width": 2,
+      "bank": "00",
+      "target": "0081A0",
+      "use": "0081B1",
+      "meaning": "Write the supplied word target into the slot chosen by X."
+    },
+    {
+      "at": "008614",
+      "width": 2,
+      "bank": "00",
+      "target": "00816B",
+      "use": "008613",
+      "meaning": "Suspend the current stack for X scheduler visits."
+    },
+    {
+      "at": "008636",
+      "width": 2,
+      "bank": "00",
+      "target": "00816B",
+      "use": "008635",
+      "meaning": "Yield for X visits before the next test."
+    },
+    {
+      "at": "00863F",
+      "width": 2,
+      "bank": "00",
+      "target": "00815F",
+      "use": "00863E",
+      "meaning": "Tail to the one-visit yield. Its resume RTS consumes the return left by the call at $865F."
+    },
+    {
+      "at": "008129",
+      "width": 2,
+      "bank": "00",
+      "target": "0080F8",
+      "use": "008128",
+      "meaning": "Restart at the scheduler wait."
+    },
+    {
+      "at": "00899D",
+      "width": 2,
+      "bank": "00",
+      "target": "00CE73",
+      "use": "00899C",
+      "meaning": "Continue updating on both outcomes."
+    },
+    {
+      "at": "0089A0",
+      "width": 2,
+      "bank": "00",
+      "target": "00D25A",
+      "use": "00899F",
+      "meaning": "Tail into the remaining update."
+    },
+    {
+      "at": "0088CB",
+      "width": 2,
+      "bank": "00",
+      "target": "008916",
+      "use": "0088C6",
+      "meaning": "$3A offset $02. Approach the scene limit and request increasing brightness."
+    },
+    {
+      "at": "0088CD",
+      "width": 2,
+      "bank": "00",
+      "target": "00897E",
+      "use": "0088C6",
+      "meaning": "$3A offset $04. Watch the sign gate for a decreasing request."
+    },
+    {
+      "at": "0088CF",
+      "width": 2,
+      "bank": "00",
+      "target": "008994",
+      "use": "0088C6",
+      "meaning": "$3A offset $06. Wait for a zero byte."
+    },
+    {
+      "at": "0088D3",
+      "width": 2,
+      "bank": "00",
+      "target": "008916",
+      "use": "0088C6",
+      "meaning": "$3A offset $0A. Approach the scene limit and request increasing brightness."
+    },
+    {
+      "at": "0088D5",
+      "width": 2,
+      "bank": "00",
+      "target": "00897E",
+      "use": "0088C6",
+      "meaning": "$3A offset $0C. Watch the sign gate for a decreasing request."
+    },
+    {
+      "at": "0088D7",
+      "width": 2,
+      "bank": "00",
+      "target": "008994",
+      "use": "0088C6",
+      "meaning": "$3A offset $0E. Wait for a zero byte."
+    },
+    {
+      "at": "0088DB",
+      "width": 2,
+      "bank": "00",
+      "target": "008916",
+      "use": "0088C6",
+      "meaning": "$3A offset $12. Approach the scene limit and request increasing brightness."
+    },
+    {
+      "at": "0088DD",
+      "width": 2,
+      "bank": "00",
+      "target": "00897E",
+      "use": "0088C6",
+      "meaning": "$3A offset $14. Watch the sign gate for a decreasing request."
+    },
+    {
+      "at": "0088DF",
+      "width": 2,
+      "bank": "00",
+      "target": "008994",
+      "use": "0088C6",
+      "meaning": "$3A offset $16. Wait for a zero byte."
+    },
+    {
+      "at": "0088E3",
+      "width": 2,
+      "bank": "00",
+      "target": "008916",
+      "use": "0088C6",
+      "meaning": "$3A offset $1A. Approach the scene limit and request increasing brightness."
+    },
+    {
+      "at": "0088E5",
+      "width": 2,
+      "bank": "00",
+      "target": "00897E",
+      "use": "0088C6",
+      "meaning": "$3A offset $1C. Watch the sign gate for a decreasing request."
+    },
+    {
+      "at": "0088E7",
+      "width": 2,
+      "bank": "00",
+      "target": "008994",
+      "use": "0088C6",
+      "meaning": "$3A offset $1E. Wait for a zero byte."
+    },
+    {
+      "at": "009A16",
+      "width": 2,
+      "bank": "00",
+      "target": "009B56",
+      "use": "009A0F",
+      "meaning": "$D3 offset $04. Request the increasing task after reaching the limit."
+    },
+    {
+      "at": "009A18",
+      "width": 2,
+      "bank": "00",
+      "target": "009B9A",
+      "use": "009A0F",
+      "meaning": "$D3 offset $06. Poll for maximum brightness."
+    },
+    {
+      "at": "009A1E",
+      "width": 2,
+      "bank": "00",
+      "target": "009B56",
+      "use": "009A0F",
+      "meaning": "$D3 offset $0C. Request the increasing task after reaching the limit."
+    },
+    {
+      "at": "009A20",
+      "width": 2,
+      "bank": "00",
+      "target": "009B9A",
+      "use": "009A0F",
+      "meaning": "$D3 offset $0E. Poll for maximum brightness."
+    },
+    {
+      "at": "009A24",
+      "width": 2,
+      "bank": "00",
+      "target": "009B56",
+      "use": "009A0F",
+      "meaning": "$D3 offset $12. Request the increasing task after reaching the limit."
+    },
+    {
+      "at": "009A26",
+      "width": 2,
+      "bank": "00",
+      "target": "009B9A",
+      "use": "009A0F",
+      "meaning": "$D3 offset $14. Poll for maximum brightness."
+    },
+    {
+      "at": "009A2A",
+      "width": 2,
+      "bank": "00",
+      "target": "009B56",
+      "use": "009A0F",
+      "meaning": "$D3 offset $18. Request the increasing task after reaching the limit."
+    },
+    {
+      "at": "009A2C",
+      "width": 2,
+      "bank": "00",
+      "target": "009B9A",
+      "use": "009A0F",
+      "meaning": "$D3 offset $1A. Poll for maximum brightness."
+    },
+    {
+      "at": "009A30",
+      "width": 2,
+      "bank": "00",
+      "target": "009B56",
+      "use": "009A0F",
+      "meaning": "$D3 offset $1E. Request the increasing task after reaching the limit."
+    },
+    {
+      "at": "009A32",
+      "width": 2,
+      "bank": "00",
+      "target": "009B9A",
+      "use": "009A0F",
+      "meaning": "$D3 offset $20. Poll for maximum brightness."
+    },
+    {
+      "at": "009C10",
+      "width": 2,
+      "bank": "00",
+      "target": "009C16",
+      "use": "009C0D",
+      "meaning": "$D3=$00 selects initial setup."
+    },
+    {
+      "at": "009C12",
+      "width": 2,
+      "bank": "00",
+      "target": "009C82",
+      "use": "009C0D",
+      "meaning": "$D3=$02 selects the approach and task request."
+    },
+    {
+      "at": "009C14",
+      "width": 2,
+      "bank": "00",
+      "target": "009CEF",
+      "use": "009C0D",
+      "meaning": "$D3=$04 selects polling and explicit cancellation."
+    },
+    {
+      "at": "00892A",
+      "width": 2,
+      "bank": "00",
+      "target": "00DC50",
+      "use": "008929",
+      "meaning": "Tail to the wait path with M8."
+    },
+    {
+      "at": "008939",
+      "width": 2,
+      "bank": "00",
+      "target": "00DDDC",
+      "use": "008938",
+      "meaning": "Run transition work."
+    },
+    {
+      "at": "00893C",
+      "width": 2,
+      "bank": "00",
+      "target": "00D008",
+      "use": "00893B",
+      "meaning": "First update."
+    },
+    {
+      "at": "00893F",
+      "width": 2,
+      "bank": "00",
+      "target": "00D008",
+      "use": "00893E",
+      "meaning": "Repeat update."
+    },
+    {
+      "at": "008942",
+      "width": 2,
+      "bank": "00",
+      "target": "00D008",
+      "use": "008941",
+      "meaning": "Third update."
+    },
+    {
+      "at": "009B6A",
+      "width": 2,
+      "bank": "00",
+      "target": "00DC50",
+      "use": "009B69",
+      "meaning": "Remain in the approach phase."
+    },
+    {
+      "at": "009B7C",
+      "width": 3,
+      "bank": "00",
+      "target": "00E65B",
+      "use": "009B7B",
+      "meaning": "Call $00:E65B using the temporary D."
+    },
+    {
+      "at": "009C96",
+      "width": 2,
+      "bank": "00",
+      "target": "00DC50",
+      "use": "009C95",
+      "meaning": "Wait with byte accumulator."
+    },
+    {
+      "at": "00897C",
+      "width": 2,
+      "bank": "00",
+      "target": "008641",
+      "use": "00897B",
+      "meaning": "Short JMP $8641 in bank $00. Registration RTS unwinds this caller."
+    },
+    {
+      "at": "00897F",
+      "width": 2,
+      "bank": "00",
+      "target": "00CE73",
+      "use": "00897E",
+      "meaning": "Run the caller update."
+    },
+    {
+      "at": "008982",
+      "width": 2,
+      "bank": "00",
+      "target": "00DC50",
+      "use": "008981",
+      "meaning": "Continue transition processing."
+    },
+    {
+      "at": "008985",
+      "width": 2,
+      "bank": "00",
+      "target": "00D25A",
+      "use": "008984",
+      "meaning": "Run the next update before reading the sign gate."
+    },
+    {
+      "at": "00898D",
+      "width": 2,
+      "bank": "00",
+      "target": "008653",
+      "use": "00898C",
+      "meaning": "With bit 7 set, request $865F through the sibling wrapper, reusing slot $40."
+    },
+    {
+      "at": "00913C",
+      "width": 2,
+      "bank": "00",
+      "target": "00D1C1",
+      "use": "00913B",
+      "meaning": "Run the first update."
+    },
+    {
+      "at": "00913F",
+      "width": 2,
+      "bank": "00",
+      "target": "00D25A",
+      "use": "00913E",
+      "meaning": "Run the second update. Its PHP at $D25A pairs with PLP at $D308."
+    },
+    {
+      "at": "009142",
+      "width": 2,
+      "bank": "00",
+      "target": "00815F",
+      "use": "009141",
+      "meaning": "Suspend until the next visit."
+    },
+    {
+      "at": "00914D",
+      "width": 2,
+      "bank": "00",
+      "target": "008641",
+      "use": "00914C",
+      "meaning": "JSR $8641 with a two-byte operand. RTS resumes at $914F before the queued task runs."
+    },
+    {
+      "at": "009B98",
+      "width": 2,
+      "bank": "00",
+      "target": "008641",
+      "use": "009B97",
+      "meaning": "JMP $8641 in bank $00. No local fall-through to $9B9A."
+    },
+    {
+      "at": "009BAF",
+      "width": 2,
+      "bank": "00",
+      "target": "00CE73",
+      "use": "009BAE",
+      "meaning": "Continue caller processing."
+    },
+    {
+      "at": "009BB2",
+      "width": 2,
+      "bank": "00",
+      "target": "00D25A",
+      "use": "009BB1",
+      "meaning": "Tail to the common update."
+    },
+    {
+      "at": "009CC7",
+      "width": 3,
+      "bank": "00",
+      "target": "00E65B",
+      "use": "009CC6",
+      "meaning": "Call $00:E65B with temporary D. Its $E65B PHP and $E679 PLP protect caller widths."
+    },
+    {
+      "at": "009CE5",
+      "width": 3,
+      "bank": "00",
+      "target": "0081AC",
+      "use": "009CE4",
+      "meaning": "Full JSL $00:81AC registers $9371 under D=0."
+    },
+    {
+      "at": "009CE9",
+      "width": 3,
+      "bank": "01",
+      "target": "01E31D",
+      "use": "009CE8",
+      "meaning": "Bank $01 helper widens X at $E322 and narrows it at $E32D. RTL at $E344 leaves M8/X8."
+    },
+    {
+      "at": "009CED",
+      "width": 2,
+      "bank": "00",
+      "target": "008641",
+      "use": "009CEC",
+      "meaning": "All three paths tail to $00:8641."
+    },
+    {
+      "at": "009CF2",
+      "width": 2,
+      "bank": "00",
+      "target": "00D008",
+      "use": "009CF1",
+      "meaning": "First update."
+    },
+    {
+      "at": "009CF5",
+      "width": 2,
+      "bank": "00",
+      "target": "00DDDC",
+      "use": "009CF4",
+      "meaning": "Second update."
+    },
+    {
+      "at": "009CF8",
+      "width": 2,
+      "bank": "00",
+      "target": "00DEDC",
+      "use": "009CF7",
+      "meaning": "Third update before restoring D."
+    },
+    {
+      "at": "009CFD",
+      "width": 2,
+      "bank": "00",
+      "target": "00D25A",
+      "use": "009CFC",
+      "meaning": "$D25A saves P on entry and restores it at $D308 before RTS. The low-nibble poll uses M8."
+    },
+    {
+      "at": "009D13",
+      "width": 2,
+      "bank": "00",
+      "target": "0081B6",
+      "use": "009D12",
+      "meaning": "Tail into $81B6 instead of waiting for the queued task to finish."
+    },
+    {
+      "at": "009866",
+      "width": 2,
+      "bank": "00",
+      "target": "00D25A",
+      "use": "009865",
+      "meaning": "Call the update with M8 restored."
+    },
+    {
+      "at": "00987B",
+      "width": 2,
+      "bank": "00",
+      "target": "00DDDC",
+      "use": "00987A",
+      "meaning": "Alternate branch calls the scene update with D and P protected."
+    },
+    {
+      "at": "0098B5",
+      "width": 2,
+      "bank": "00",
+      "target": "008641",
+      "use": "0098B4",
+      "meaning": "Short JMP $8641, corroborating a separate stage-opening use of the service."
+    },
+    {
+      "at": "00978C",
+      "width": 2,
+      "bank": "00",
+      "target": "00984F",
+      "use": "009787",
+      "meaning": "$D2=$02 starts the opening path."
+    },
+    {
+      "at": "009794",
+      "width": 2,
+      "bank": "00",
+      "target": "009A0D",
+      "use": "009787",
+      "meaning": "$D2=$0A selects the first transition subtable."
+    },
+    {
+      "at": "009798",
+      "width": 2,
+      "bank": "00",
+      "target": "009C0B",
+      "use": "009787",
+      "meaning": "$D2=$0E selects the second transition subtable."
+    }
+  ],
+  "gaps": [
+    "XSharp X2StageOpening.Brightness models the zero-start ramp as 1 plus elapsed opening ticks divided by two, capped at 15. X2StageOpeningTests lines 99-108 expect 1 at frame 24 and 15 at 52 and compare the capture byte at $B4. That cadence agrees with $98B4 and the default task given one scheduler visit per tick. The comparison is static. Those tests were not run here.",
+    "X2StageOpening.ReadRemaining is restricted to normal openings. Its active-ready path uses the ready state and script. Its Brightness formula cannot represent replacing a suspended task, the raw $80 marker, the compare carry on a $80 initial value or early cancellation at $9D12. This is a scope difference in the inspected class. Other transition controllers were not exhaustively checked.",
+    "Timing counts refer to slot visits. An earlier or later caller in the scan, another $B4 writer, a replacement request or a different interrupt path can change the visible result. The arithmetic examples assume binary mode. No runtime observations, actual input distribution or universal screen timing are claimed."
+  ]
+}

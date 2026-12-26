@@ -1,0 +1,750 @@
+{
+  "id": "x3-actor-2a",
+  "game": "X3",
+  "title": "Stage $06 breakable receiver and forced horizontal transfer (type 3 ID $2A)",
+  "summary": "The single placement in the supplied X3 stage records sits at ($15E8,$0A80) with subtype $00. Stage 06.xlevel records native event index 108 with flags 4 and entity index 102 as original_object. A weapon result with bit 7 set changes the actor to a scripted sequence. It requests player control, schedules effects while brightening, clears sixteen map entries, shifts the player and camera bounds, rewrites six entries and retires after fading. This is a static interpretation of the code and level records.",
+  "sources": [
+    "EnemyExtractor/RomImage.cs",
+    "XSharp.LevelSandbox/Assets/Levels/X3/06.xlevel",
+    "XSharp.Enemies.X3/Roster.cs"
+  ],
+  "blocks": [
+    {
+      "at": "80DD10",
+      "count": 12,
+      "m": 8,
+      "x": 8,
+      "role": "Dispatch a type 3 actor through a bank $80 word table.",
+      "notes": {
+        "80DD14": "Save integer X and Y to actor +$22 and +$24 before updating.",
+        "80DD1E": "Clear bit 7 of the active flag.",
+        "80DD24": "ID $2A doubled selects $FA83. The word there supplies the local bridge."
+      }
+    },
+    {
+      "at": "80FBD9",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Enter bank $07 with JSL and return to the type 3 dispatcher.",
+      "notes": {
+        "80FBD9": "The long target is $07:EE88. Its RTL returns here for the local RTS."
+      }
+    },
+    {
+      "at": "07EE88",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "Use the primary state byte as an even offset into six bank-local words.",
+      "notes": {
+        "07EE88": "Force M and X to 8 bits.",
+        "07EE8C": "A local RTS unwinds one JSR. The outer RTL returns to bank $80."
+      }
+    },
+    {
+      "at": "07EE9C",
+      "count": 18,
+      "m": 8,
+      "x": 8,
+      "role": "Initialize the receiver and independent effect and phase counters.",
+      "notes": {
+        "07EE9C": "$02:E15C sets +$01 to 2. The five-byte row for ID $2A at $06:E35B supplies nominal HP 15 and receiver index 2.",
+        "07EEA2": "Select priority offset $0C in the shared display path.",
+        "07EEA6": "Override the row HP with 16.",
+        "07EEAA": "Set bits 4 and 5 while preserving other flags.",
+        "07EEB1": "Use a bank-relative hitbox at $06:C3A5 with zero offsets and half extents 24 and 48.",
+        "07EEB7": "Seed effect delay 1.",
+        "07EEBB": "Seed phase duration 16 and reset the substate and effect index."
+      }
+    },
+    {
+      "at": "07EEC2",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Primary $0A delegates to the shared service.",
+      "notes": {
+        "07EEC2": "No assignment to primary $0A occurs in the private transfer steps. Their final $0A is a substate."
+      }
+    },
+    {
+      "at": "07EEC7",
+      "count": 8,
+      "m": 8,
+      "x": 8,
+      "role": "Primary $02, $06 and $08 share a weapon receiver.",
+      "notes": {
+        "07EEC7": "$02:D636 tests camera coverage and can set +$0E to $81.",
+        "07EECB": "$04:CB74 checks HP, +$30 and +$0E before scanning weapon slots. Its result is returned in A.",
+        "07EECF": "Zero skips the cue.",
+        "07EED1": "A negative return selects the break path. $04:CF5C clears HP and stages $FF for the return.",
+        "07EED5": "A positive result requests cue $20.",
+        "07EED9": "Clear +$0E on the non-breaking paths."
+      }
+    },
+    {
+      "at": "07EEDC",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Arm the transfer for the next dispatch.",
+      "notes": {
+        "07EEDE": "Write primary $04. The internal state was initialized to zero."
+      }
+    },
+    {
+      "at": "07EEE1",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Primary $04 dispatches six transfer substates.",
+      "notes": {
+        "07EEE3": "Use +$02 directly as a byte offset. The local table ends just before $EEF3."
+      }
+    },
+    {
+      "at": "07EEF3",
+      "count": 9,
+      "m": 8,
+      "x": 8,
+      "role": "Substate $00 requests scripted player movement and shake.",
+      "notes": {
+        "07EEF8": "Pass target X $1560 in 16-bit A to $04:D24B. It can skip the request if $0A7D bit 4 is set.",
+        "07EF00": "Pass $C0 in byte A to the shake service, which sets bit 1 at $1E88.",
+        "07EF06": "Advance unconditionally to the 16-update wait."
+      }
+    },
+    {
+      "at": "07EF09",
+      "count": 14,
+      "m": 8,
+      "x": 8,
+      "role": "Substate $02 counts down to color math activation.",
+      "notes": {
+        "07EF09": "Update the effect scheduler once per call.",
+        "07EF0C": "After 16 calls the byte is zero and will be reused for the rising ramp.",
+        "07EF15": "Write $E0 to $00CB and $2132.",
+        "07EF1B": "Clear $00C9 and $2130.",
+        "07EF23": "Write $37 to $00CA and $2131 before entering substate $04."
+      }
+    },
+    {
+      "at": "07EF2B",
+      "count": 18,
+      "m": 8,
+      "x": 8,
+      "role": "Substate $04 brightens for 124 updates and starts the map transition.",
+      "notes": {
+        "07EF2B": "The scheduler continues from the previous substate without a reset.",
+        "07EF34": "The computed byte is $E0 OR (counter >> 2). It feeds $00CB through $00CD.",
+        "07EF3F": "First $FF at counter $7C.",
+        "07EF43": "Clear sixteen map positions.",
+        "07EF48": "Reuse the effect delay as a 16-update hold.",
+        "07EF4E": "After selecting substate $06 call the shared slot cleanup service."
+      }
+    },
+    {
+      "at": "07EF53",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "Substate $06 holds for sixteen calls.",
+      "notes": {
+        "07EF55": "A zero on entry allows movement.",
+        "07EF59": "Decrementing from 1 to 0 still takes the return path."
+      }
+    },
+    {
+      "at": "07EF5B",
+      "count": 23,
+      "m": 8,
+      "x": 8,
+      "role": "Translate player and bounds until the right bound equals $1600.",
+      "notes": {
+        "07EF64": "Advance player X by two. The actor stays fixed.",
+        "07EF6A": "Continue the 16-bit addition chain. A wrap on the previous addition contributes carry.",
+        "07EF70": "Copy the new left bound to its partner.",
+        "07EF7C": "Likewise copy the right bound.",
+        "07EF7F": "Test exact equality after increment. A right bound of $1500 with no wrap or external changes implies 128 moving calls.",
+        "07EF86": "Rewrite the first six map positions before releasing control.",
+        "07EF89": "$04:D169 branches on bit 6 of $0CD3 to restore player or vehicle state.",
+        "07EF8F": "Seed the falling ramp at $7F and enter $08."
+      }
+    },
+    {
+      "at": "07EF96",
+      "count": 13,
+      "m": 8,
+      "x": 8,
+      "role": "Substate $08 reverses the ramp over 124 calls.",
+      "notes": {
+        "07EF96": "Predecrement from 127.",
+        "07EFA7": "The first $E0 occurs at 3.",
+        "07EFAD": "Select final substate $0A."
+      }
+    },
+    {
+      "at": "07EFB0",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "Substate $0A disables color math and retires the slot.",
+      "notes": {
+        "07EFB3": "Clear the shadow and $2131.",
+        "07EFB6": "$02:D928 clears words +$00, +$02 and +$0E before returning."
+      }
+    },
+    {
+      "at": "07EFBB",
+      "count": 33,
+      "m": 8,
+      "x": 8,
+      "role": "Schedule effects through the hold and brightening stages.",
+      "notes": {
+        "07EFBB": "Save caller flags. The private caller has 8-bit A and index registers.",
+        "07EFBE": "Predecrement. Across 140 calls, starting at 1, this gives 17 effect attempts.",
+        "07EFC4": "Load delays 10, 8, 6 and 9 from $06:C3A1 in sequence.",
+        "07EFCB": "Request cue $23 before attempting allocation.",
+        "07EFCF": "Advance the shared seed at $09D6. The low three bits of A select one of eight signed word pairs.",
+        "07EFD8": "REP clears M and carry for the X sum.",
+        "07EFDC": "Use stride 4 at $06:C381 and the current actor X.",
+        "07EFE6": "The Y sum inherits carry from X. At $15E8 each negative X displacement adds one to the nominal Y displacement.",
+        "07EFEF": "Set effect arguments $0004 = $08 and $0005 = $05.",
+        "07EFF4": "$04:D6AE allocates through $02:D859, setting ID 2, +$16 = 8, +$0B = 5 and copying XY on success. It stores no backlink here.",
+        "07EFF8": "Advance the schedule even if no slot was free.",
+        "07F000": "Wrap the index after four entries.",
+        "07F002": "Restore caller widths."
+      }
+    },
+    {
+      "at": "07F003",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Return to the delay or ramp caller.",
+      "notes": {
+        "07F003": "The PLP immediately before this RTS restores byte widths."
+      }
+    },
+    {
+      "at": "07F004",
+      "count": 20,
+      "m": 8,
+      "x": 8,
+      "role": "Clear sixteen fixed map cells using absolute XY word pairs.",
+      "notes": {
+        "07F00A": "Set the map replacement word to zero. Y is an 8-bit byte offset.",
+        "07F00F": "Read X from $06:C329. Coordinates span X $15C8 through $1618 and Y $0A98 through $0AB8.",
+        "07F017": "Read Y from the second word of this record.",
+        "07F01D": "Preserve the loop index around both helpers.",
+        "07F01E": "$04:BEC0 resolves the cell through $04:BF2F and writes the word in $0008 to $7E2800 indexed by X.",
+        "07F022": "$00:BB6C requests a display update subject to camera bounds.",
+        "07F029": "Stride four reaches $40 after sixteen records.",
+        "07F02D": "Restore M and X before the local return."
+      }
+    },
+    {
+      "at": "07F02E",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Return from the first map pass.",
+      "notes": {
+        "07F02E": "Resume the primary $04 substate $04 handler."
+      }
+    },
+    {
+      "at": "07F02F",
+      "count": 20,
+      "m": 8,
+      "x": 8,
+      "role": "Write six replacement cells on reaching the transfer endpoint.",
+      "notes": {
+        "07F034": "Sample every fourth byte at $06:C369 as a word. The six values are $03E1, $03F1, $03D1 and $03F6 three times.",
+        "07F03A": "Reuse the first six XY pairs at $06:C329, covering X $1618 and $1608 at Y $0A98, $0AA8 and $0AB8.",
+        "07F049": "Commit each map word via the same coordinate resolver.",
+        "07F04D": "Follow the write with the camera-sensitive update.",
+        "07F054": "Stop at byte offset $18, leaving the other ten entries untouched by this pass.",
+        "07F058": "Restore M and X."
+      }
+    },
+    {
+      "at": "07F059",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Return from the second map pass.",
+      "notes": {
+        "07F059": "Resume at the player control release."
+      }
+    }
+  ],
+  "fields": [
+    {
+      "base": "Actor",
+      "offset": "+$01",
+      "size": 1,
+      "meaning": "Even primary state offset. Zero initializes, two checks weapons, four runs the transfer.",
+      "refs": [
+        "07EE8A",
+        "07EEDE"
+      ]
+    },
+    {
+      "base": "Actor",
+      "offset": "+$02",
+      "size": 1,
+      "meaning": "Even transfer substate offset reset on initialization.",
+      "refs": [
+        "07EEBD",
+        "07EEE1",
+        "07EF06",
+        "07EF28",
+        "07EF4C",
+        "07EF91",
+        "07EFAD"
+      ]
+    },
+    {
+      "base": "Actor",
+      "offset": "+$03",
+      "size": 1,
+      "meaning": "Cyclic delay table index from zero to three.",
+      "refs": [
+        "07EEBF",
+        "07EFC2",
+        "07EFF8",
+        "07F000"
+      ]
+    },
+    {
+      "base": "Actor",
+      "offset": "+$05",
+      "size": 2,
+      "meaning": "Integer X anchor for effect requests.",
+      "refs": [
+        "80DD12",
+        "07EFDA"
+      ]
+    },
+    {
+      "base": "Actor",
+      "offset": "+$08",
+      "size": 2,
+      "meaning": "Integer Y anchor for effect requests.",
+      "refs": [
+        "80DD16",
+        "07EFE4"
+      ]
+    },
+    {
+      "base": "Actor",
+      "offset": "+$0A",
+      "size": 1,
+      "meaning": "Type 3 selector $2A from the stage record.",
+      "refs": [
+        "80DD20"
+      ]
+    },
+    {
+      "base": "Actor",
+      "offset": "+$0E",
+      "size": 1,
+      "meaning": "Camera eligibility flag, cleared after a non-breaking receiver check.",
+      "refs": [
+        "80DD1E",
+        "07EED9"
+      ]
+    },
+    {
+      "base": "Actor",
+      "offset": "+$11",
+      "size": 1,
+      "meaning": "Attribute bits $30 are forced on.",
+      "refs": [
+        "07EEAA"
+      ]
+    },
+    {
+      "base": "Actor",
+      "offset": "+$12",
+      "size": 1,
+      "meaning": "Priority table byte offset $0C.",
+      "refs": [
+        "07EEA2"
+      ]
+    },
+    {
+      "base": "Actor",
+      "offset": "+$20",
+      "size": 2,
+      "meaning": "Hitbox word in the actor data bank.",
+      "refs": [
+        "07EEB1"
+      ]
+    },
+    {
+      "base": "Actor",
+      "offset": "+$27",
+      "size": 1,
+      "meaning": "HP overridden to 16 after the common row load.",
+      "refs": [
+        "07EE9C",
+        "07EEA6",
+        "07EECB"
+      ]
+    },
+    {
+      "base": "Actor",
+      "offset": "+$34",
+      "size": 1,
+      "meaning": "Effect countdown with initial value 1, repurposed as a 16-call movement delay.",
+      "refs": [
+        "07EEB7",
+        "07EFC7",
+        "07EFBE",
+        "07EF48",
+        "07EF57"
+      ]
+    },
+    {
+      "base": "Actor",
+      "offset": "+$35",
+      "size": 1,
+      "meaning": "Initial 16-call wait, then rising and falling color counters.",
+      "refs": [
+        "07EEBB",
+        "07EF0C",
+        "07EF2E",
+        "07EF8F",
+        "07EF96"
+      ]
+    },
+    {
+      "base": "WRAM",
+      "offset": "$0000",
+      "size": 2,
+      "meaning": "Scratch X for effect or map operation.",
+      "refs": [
+        "07EFDF",
+        "07F012",
+        "07F03D"
+      ]
+    },
+    {
+      "base": "WRAM",
+      "offset": "$0002",
+      "size": 2,
+      "meaning": "Scratch Y for effect or map operation.",
+      "refs": [
+        "07EFE9",
+        "07F01A",
+        "07F045"
+      ]
+    },
+    {
+      "base": "WRAM",
+      "offset": "$0004",
+      "size": 2,
+      "meaning": "Packed effect arguments, low byte selector and high byte subtype.",
+      "refs": [
+        "07EFEF",
+        "07EFF4"
+      ]
+    },
+    {
+      "base": "WRAM",
+      "offset": "$0008",
+      "size": 2,
+      "meaning": "Replacement map word shared by the map and display helpers.",
+      "refs": [
+        "07F00A",
+        "07F037"
+      ]
+    },
+    {
+      "base": "WRAM",
+      "offset": "$09DD",
+      "size": 2,
+      "meaning": "Player integer X translated with the camera bounds.",
+      "refs": [
+        "07EF5D",
+        "07EF64"
+      ]
+    },
+    {
+      "base": "WRAM",
+      "offset": "$1E66",
+      "size": 2,
+      "meaning": "Left bound incremented during movement.",
+      "refs": [
+        "07EF67",
+        "07EF6D"
+      ]
+    },
+    {
+      "base": "WRAM",
+      "offset": "$1E68",
+      "size": 2,
+      "meaning": "Right bound used for the exact endpoint comparison.",
+      "refs": [
+        "07EF73",
+        "07EF79",
+        "07EF7F"
+      ]
+    },
+    {
+      "base": "WRAM",
+      "offset": "$1E6E",
+      "size": 2,
+      "meaning": "Mirrored left bound.",
+      "refs": [
+        "07EF70"
+      ]
+    },
+    {
+      "base": "WRAM",
+      "offset": "$1E70",
+      "size": 2,
+      "meaning": "Mirrored right bound.",
+      "refs": [
+        "07EF7C"
+      ]
+    },
+    {
+      "base": "WRAM",
+      "offset": "$00CA",
+      "size": 1,
+      "meaning": "Color math enable shadow paired with $2131 at the start and finish.",
+      "refs": [
+        "07EF20",
+        "07EF23",
+        "07EFB0",
+        "07EFB3"
+      ]
+    },
+    {
+      "base": "WRAM",
+      "offset": "$00CB",
+      "size": 3,
+      "meaning": "Three shadow bytes receiving the same ramp value.",
+      "refs": [
+        "07EF36",
+        "07EF39",
+        "07EF3C",
+        "07EF9E",
+        "07EFA1",
+        "07EFA4"
+      ]
+    }
+  ],
+  "pointers": [
+    {
+      "at": "80FA83",
+      "width": 2,
+      "bank": "80",
+      "target": "80FBD9",
+      "use": "80DD24",
+      "meaning": "Type 3 ID $2A selects the bank $80 bridge."
+    },
+    {
+      "at": "80FBDA",
+      "width": 3,
+      "bank": "07",
+      "target": "07EE88",
+      "use": "80FBD9",
+      "meaning": "Long operand of the ID $2A bridge."
+    },
+    {
+      "at": "07EE90",
+      "width": 2,
+      "bank": "07",
+      "target": "07EE9C",
+      "use": "07EE8C",
+      "meaning": "State $00 - Initialize."
+    },
+    {
+      "at": "07EE92",
+      "width": 2,
+      "bank": "07",
+      "target": "07EEC7",
+      "use": "07EE8C",
+      "meaning": "State $02 - Check weapon hits."
+    },
+    {
+      "at": "07EE94",
+      "width": 2,
+      "bank": "07",
+      "target": "07EEE1",
+      "use": "07EE8C",
+      "meaning": "State $04 - Run transfer sequence."
+    },
+    {
+      "at": "07EE96",
+      "width": 2,
+      "bank": "07",
+      "target": "07EEC7",
+      "use": "07EE8C",
+      "meaning": "State $06 - Check weapon hits."
+    },
+    {
+      "at": "07EE98",
+      "width": 2,
+      "bank": "07",
+      "target": "07EEC7",
+      "use": "07EE8C",
+      "meaning": "State $08 - Check weapon hits."
+    },
+    {
+      "at": "07EE9A",
+      "width": 2,
+      "bank": "07",
+      "target": "07EEC2",
+      "use": "07EE8C",
+      "meaning": "State $0A - Delegate cleanup."
+    },
+    {
+      "at": "07EEE7",
+      "width": 2,
+      "bank": "07",
+      "target": "07EEF3",
+      "use": "07EEE3",
+      "meaning": "State $00 - Request player control and shake."
+    },
+    {
+      "at": "07EEE9",
+      "width": 2,
+      "bank": "07",
+      "target": "07EF09",
+      "use": "07EEE3",
+      "meaning": "State $02 - Wait and start color math."
+    },
+    {
+      "at": "07EEEB",
+      "width": 2,
+      "bank": "07",
+      "target": "07EF2B",
+      "use": "07EEE3",
+      "meaning": "State $04 - Brighten and clear map entries."
+    },
+    {
+      "at": "07EEED",
+      "width": 2,
+      "bank": "07",
+      "target": "07EF53",
+      "use": "07EEE3",
+      "meaning": "State $06 - Delay then transfer."
+    },
+    {
+      "at": "07EEEF",
+      "width": 2,
+      "bank": "07",
+      "target": "07EF96",
+      "use": "07EEE3",
+      "meaning": "State $08 - Fade back."
+    },
+    {
+      "at": "07EEF1",
+      "width": 2,
+      "bank": "07",
+      "target": "07EFB0",
+      "use": "07EEE3",
+      "meaning": "State $0A - Disable color math and retire."
+    },
+    {
+      "at": "07EEAF",
+      "width": 2,
+      "bank": "06",
+      "target": "06C3A5",
+      "use": "07EEAE",
+      "meaning": "Immediate word used as the hitbox pointer in the actor data bank."
+    },
+    {
+      "at": "07EE9D",
+      "width": 3,
+      "bank": "02",
+      "target": "02E15C",
+      "use": "07EE9C",
+      "meaning": "ID-indexed common setup. In bank $06 the data row starts at $E28E + 5 * (ID - 1)."
+    },
+    {
+      "at": "07EEC8",
+      "width": 3,
+      "bank": "02",
+      "target": "02D636",
+      "use": "07EEC7",
+      "meaning": "Set +$0E to $81 for relative X in [-32,287] and Y in [-32,255]. The $0C priority entry at $02:D678 points to a bare RTL at $02:D68E."
+    },
+    {
+      "at": "07EECC",
+      "width": 3,
+      "bank": "04",
+      "target": "04CB74",
+      "use": "07EECB",
+      "meaning": "Return zero when ineligible or no hit. On a resolved hit, $04:CFE2 recovers the response byte and sets N and Z."
+    },
+    {
+      "at": "07EEF9",
+      "width": 3,
+      "bank": "04",
+      "target": "04D24B",
+      "use": "07EEF8",
+      "meaning": "A holds a 16-bit X goal. Bit 6 of $0CD3 selects vehicle goal $0D04 or ordinary goal $0A88. Either accepted path increments $1F4F."
+    },
+    {
+      "at": "07EF01",
+      "width": 3,
+      "bank": "04",
+      "target": "04D599",
+      "use": "07EF00",
+      "meaning": "Set $1E8A = $C0, $1E93 = 3 and $1E8F and $1E91 = 1, clear $1E95 and set bit 1 at $1E88."
+    },
+    {
+      "at": "07EF4F",
+      "width": 3,
+      "bank": "04",
+      "target": "04D4C9",
+      "use": "07EF4E",
+      "meaning": "Clear nine weapon slots from $10D8 in steps of $40, skip IDs 1, 7 and 4 in the $0B48 pool, remove $88 effects from the $1818 pool and reset player fields."
+    },
+    {
+      "at": "07EF8A",
+      "width": 3,
+      "bank": "04",
+      "target": "04D169",
+      "use": "07EF89",
+      "meaning": "Recheck vehicle state, write $0CCA = 2 for that path or $0A7B = $80 otherwise and decrement $1F4F."
+    },
+    {
+      "at": "07EFB7",
+      "width": 3,
+      "bank": "02",
+      "target": "02D928",
+      "use": "07EFB6",
+      "meaning": "Retire only this actor via direct page."
+    },
+    {
+      "at": "07EFD0",
+      "width": 3,
+      "bank": "04",
+      "target": "04BE35",
+      "use": "07EFCF",
+      "meaning": "Update the shared random state for the displacement index."
+    },
+    {
+      "at": "07EFF5",
+      "width": 3,
+      "bank": "04",
+      "target": "04D6AE",
+      "use": "07EFF4",
+      "meaning": "Attempt to allocate an effect with packed arguments and integer coordinates in low WRAM."
+    }
+  ],
+  "gaps": [
+    "No controller-only trace was run. The room lock preceding the placement in 06.xlevel spans X 5376 to 5631, but the live right bound at transfer start remains unverified. The request can be skipped and the later release has no matching local success test.",
+    "With uninterrupted calls after a breaking hit, the sequence costs 282 plus the number of movement updates. Verify the initial and final bounds, carry behavior, player or vehicle control, weapon interactions, effect allocation and second map pass in a stage trace.",
+    "States $06 and $08 reuse the receiver, while $0A calls the shared $02:DDF6 path. No local transition from the initialized sequence to those three primary offsets was found.",
+    "The imported entity is generic and Roster.cs lists no explicit $2A controller. This does not establish which runtime system, if any, handles it. A canonical actor name and managed parity remain unverified."
+  ]
+}

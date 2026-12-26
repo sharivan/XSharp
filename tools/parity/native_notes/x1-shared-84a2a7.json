@@ -1,0 +1,1412 @@
+{
+  "id": "x1-shared-84a2a7",
+  "game": "X1",
+  "title": "Selective weapon and charge-effect reset at $84:A2A7",
+  "summary": "X1 USA has six direct long calls to $84:A2A7. With normal DBR $86 the routine scans two low WRAM pools without checking occupancy. It preserves every weapon with ID $1B and every small player effect with ID $01. All other weapon records lose three words, while ordinary effects lose only two. The subsequent seven global byte clears are unconditional, including both shot counters. The retained records remain subject to their own lifetime checks. Door callers additionally clear other pools before this service. The pause caller reaches it only for a changed, valid selection. Weapon $1B follows a mine cart. Small effect $01 follows the player charge phase. XSharp puts the $1B attack on MineCart itself. Its selection and capsule code retires player-owned Weapon entities, while its charge effect uses controller state. Selection can also opt into simultaneous weapon families. These host paths do not directly implement an ID-filtered sweep of raw records. The routine leaves D and DBR intact and forces M8 X8. On the ordinary return low A is the equipped value, X is $18 and Y retains its low byte. For $06 the extra service returns low A one and Y zero, with X clobbered. In both cases C reports whether the equipped byte was at least six, and Z is clear.",
+  "sources": [
+    "docs/parity/native-code/x1/x1-boss-door.md",
+    "docs/parity/native-code/x1/x1-pause-open.md",
+    "docs/parity/native-code/x1/x1-actor-metal-wing.md",
+    "docs/parity/native-code/x1/x1-service-819e34.md",
+    "docs/parity/native-code/x1/x1-service-849b03.md",
+    "docs/parity/x1-charge-admission.md",
+    "tools/parity/extract_x1_capsule_player.py",
+    "XSharp/Engine/NativePauseMenu.cs",
+    "XSharp/Engine/PlayerWeapons.cs",
+    "XSharp/Engine/PlayerWeaponPolicy.cs",
+    "XSharp/Engine/Entities/Objects/X1CapsulePlayerScene.cs",
+    "XSharp.Tests/PlayerWeaponPolicyTests.cs",
+    "XSharp.Objects.X1/MineCart.cs",
+    "XSharp.Tests/MineCartCombatTests.cs",
+    "XSharp/Engine/Players/NativeChargeParticles.cs"
+  ],
+  "blocks": [
+    {
+      "at": "80801B",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Normal data bank.",
+      "notes": {
+        "80801B": "Load $86.",
+        "80801E": "PLB selects the ordinary bank whose low addresses mirror WRAM."
+      }
+    },
+    {
+      "at": "84A2A7",
+      "count": 15,
+      "m": 8,
+      "x": 8,
+      "role": "First loop, eight $40-byte weapon records.",
+      "notes": {
+        "84A2A7": "REP forces M16 and X16. No argument register or caller D is needed to index slots.",
+        "84A2A9": "Start at $1228.",
+        "84A2AC": "Read ID and adjacent parameter without an occupancy check.",
+        "84A2AF": "Discard the parameter.",
+        "84A2B5": "ID $1B bypasses every slot write, including inactive records carrying this ID.",
+        "84A2B7": "Clear occupancy and phase.",
+        "84A2BA": "Clear the two working state bytes.",
+        "84A2BD": "Clear the visibility and marker word.",
+        "84A2C1": "Start a fresh addition independent of incoming carry.",
+        "84A2C6": "The last processed base is $13E8. The exclusive end is $1428."
+      }
+    },
+    {
+      "at": "84A2CB",
+      "count": 13,
+      "m": 16,
+      "x": 16,
+      "role": "Second loop, twelve $20-byte player effects.",
+      "notes": {
+        "84A2CB": "Start the independent pool at $0C98.",
+        "84A2D1": "Again test only the ID byte.",
+        "84A2D7": "Preserve ID one. This exemption belongs only to the small pool.",
+        "84A2D9": "Clear occupancy and phase together.",
+        "84A2DC": "Clear +$02 and +$03, leaving +$0E and +$0F intact.",
+        "84A2E5": "The last processed base is $0DF8. Exit at $0E18."
+      }
+    },
+    {
+      "at": "84A2EA",
+      "count": 15,
+      "m": 16,
+      "x": 16,
+      "role": "Apply the selected-weapon branch and clear global latches.",
+      "notes": {
+        "84A2EA": "Force both widths to eight. X becomes $18 and any high half of Y is lost.",
+        "84A2EC": "Read the selected weapon byte, independent of both exempt IDs.",
+        "84A2F1": "Only $06, the Rolling Shield selection, takes the extra call.",
+        "84A2F5": "The loads of $30 and $46 clear N and Z but retain the comparison carry.",
+        "84A2F7": "Use the explicit-X service variant with narrow registers.",
+        "84A2FB": "Reset player +$63 on both paths.",
+        "84A2FE": "Clear total shot ownership independently of surviving slots.",
+        "84A301": "Clear charged-shot ownership independently.",
+        "84A304": "Reset player +$8D.",
+        "84A307": "Reset +$88 and then +$89. No write to the adjacent +$8A.",
+        "84A30D": "Clear the scene gate even if a caller set it just before this call.",
+        "84A310": "Return M8 X8. STZ leaves carry from CMP intact on both paths. No caller branches on it."
+      }
+    },
+    {
+      "at": "828000",
+      "count": 8,
+      "m": 8,
+      "x": 8,
+      "role": "Explicit-X helper prologue on the $06 path.",
+      "notes": {
+        "828000": "Preserve status and direct page.",
+        "828006": "Keep the low input X byte as an offset.",
+        "82800C": "Double it before the common helper body.",
+        "82800F": "Skip the zero-offset prologue."
+      }
+    },
+    {
+      "at": "828011",
+      "count": 6,
+      "m": 8,
+      "x": 16,
+      "role": "Companion helper entry used by several callers.",
+      "notes": {
+        "828011": "Preserve the incoming status and direct page.",
+        "828017": "Use offset zero for this entry."
+      }
+    },
+    {
+      "at": "82801D",
+      "count": 2,
+      "m": 8,
+      "x": 16,
+      "role": "Enter the common helper.",
+      "notes": {
+        "828020": "Use D zero temporarily. Subsequent processing converges on the termination test."
+      }
+    },
+    {
+      "at": "828031",
+      "count": 4,
+      "m": 8,
+      "x": 16,
+      "role": "Check for the helper exit.",
+      "notes": {
+        "828031": "Normalize both widths. The initial path arrives with M8 X16 and later iterations can enter with M16 X16.",
+        "828033": "Clear Y before the terminating read.",
+        "828037": "The zero case branches to the common restore path."
+      }
+    },
+    {
+      "at": "828067",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "Common helper exit.",
+      "notes": {
+        "828067": "Leave one in low A.",
+        "82806B": "Restore the caller D.",
+        "82806C": "Restore the saved status, including carry and both widths."
+      }
+    },
+    {
+      "at": "82806D",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Return from the optional service.",
+      "notes": {
+        "82806D": "The $84:A2F7 caller saved M8 and X8. Other entries restore their own widths."
+      }
+    },
+    {
+      "at": "80CE3E",
+      "count": 39,
+      "m": 8,
+      "x": 8,
+      "role": "Pause selection commit, including the earlier bypasses.",
+      "notes": {
+        "80CE41": "Halve the equipped byte for comparison with the menu index.",
+        "80CE44": "Same selection branches past the reset.",
+        "80CE4D": "Index nine or above also skips the reset.",
+        "80CE50": "Publish twice the menu index before calling the shared routine.",
+        "80CE68": "Issue a first call with Y equal to $40 plus the new weapon byte.",
+        "80CE6C": "Changed index three therefore reaches the shared routine with $06 and issues another $30,$46 call.",
+        "80CE70": "Reload X from the menu, independent of the clobbered return value.",
+        "80CE75": "Replace the simultaneous-shot limit from $86:BAB8.",
+        "80CE78": "Repeat the total counter and +$63 clears.",
+        "80CE80": "Set bit 6 of $1F24.",
+        "80CE83": "The bypasses rejoin here for the common final operation."
+      }
+    },
+    {
+      "at": "81E72E",
+      "count": 20,
+      "m": 16,
+      "x": 16,
+      "role": "Vertical door transition.",
+      "notes": {
+        "81E72E": "Select M8 and X8.",
+        "81E735": "Mark $1F13 through $1F18 with one.",
+        "81E747": "Clear all primary actor slots.",
+        "81E74B": "Clear enemy projectiles.",
+        "81E74F": "Clear the $1628 pool.",
+        "81E753": "Finish with selective weapon and effect reset.",
+        "81E759": "Use the preserved caller D to set occupancy to $FF.",
+        "81E75D": "Advance the door to phase four.",
+        "81E75F": "Continue through the shared door setup."
+      }
+    },
+    {
+      "at": "81ECD0",
+      "count": 20,
+      "m": 16,
+      "x": 16,
+      "role": "Second door path, selector $16 in the $F336 pool.",
+      "notes": {
+        "81ECD0": "Normalize registers before writing the same transition flags.",
+        "81ECE9": "Unlike the first door, preserve primary actors with ID $48.",
+        "81ECED": "Clear enemy projectiles.",
+        "81ECF1": "Clear the $1628 pool.",
+        "81ECF5": "Call the same selective reset.",
+        "81ECFB": "Update the original door record through D.",
+        "81ECFF": "Advance to phase four.",
+        "81ED01": "Reuse the first door setup."
+      }
+    },
+    {
+      "at": "88D6A4",
+      "count": 30,
+      "m": 8,
+      "x": 8,
+      "role": "Actor $66, scene transition at player X $0BB8.",
+      "notes": {
+        "88D6AE": "Skip preparation below the threshold.",
+        "88D6BE": "Initially write four to $1F31, $1F3B and $1F49.",
+        "88D6C7": "Select the base weapon.",
+        "88D6D1": "Set a three-shot limit.",
+        "88D6DC": "The reset now clears $1F31 alone among those three scene bytes. Zero equipment bypasses its conditional call.",
+        "88D6E2": "Continue with one in $0BB6.",
+        "88D6E5": "Explicitly widen indexes after the reset.",
+        "88D6F1": "Write the word $0B38 to $1E5E."
+      }
+    },
+    {
+      "at": "87C0D6",
+      "count": 17,
+      "m": 8,
+      "x": 8,
+      "role": "Additional contact-gated caller.",
+      "notes": {
+        "87C0D8": "A zero contact byte skips both resets.",
+        "87C0EA": "The local clear protects the current direct page.",
+        "87C0ED": "Clear the enemy projectile pool.",
+        "87C0F1": "The shared selective reset leaves D on the current actor.",
+        "87C0F5": "Increment $1F41 and save the actor Y word in +$33."
+      }
+    },
+    {
+      "at": "87CCE6",
+      "count": 23,
+      "m": 16,
+      "x": 8,
+      "role": "Additional caller in capsule acquisition.",
+      "notes": {
+        "87CCEF": "Write $14 to $1F31 during scene setup.",
+        "87CCF2": "Set equipment to zero.",
+        "87CCFC": "Replace the shot cap with three.",
+        "87CD10": "Return to narrow indexes.",
+        "87CD12": "The selective reset clears the new $1F31 value. $1F48 retains its independent $14 write.",
+        "87CD1C": "Proceed into player lock.",
+        "87CD20": "Then clear $0C16 locally."
+      }
+    },
+    {
+      "at": "84A187",
+      "count": 14,
+      "m": 8,
+      "x": 8,
+      "role": "Unconditional primary actor reset.",
+      "notes": {
+        "84A18C": "Clear four words per actor.",
+        "84A192": "This pass additionally clears the unaligned pair +$27 and +$28.",
+        "84A19E": "Process fifteen records before $1228."
+      }
+    },
+    {
+      "at": "84A1A6",
+      "count": 18,
+      "m": 8,
+      "x": 8,
+      "role": "Primary actor reset with one ID exception.",
+      "notes": {
+        "84A1A8": "Start at the same actor pool.",
+        "84A1B4": "An ID of $48 skips all four stores, independent of the parameter.",
+        "84A1C8": "Stop before the weapon pool."
+      }
+    },
+    {
+      "at": "84A26F",
+      "count": 13,
+      "m": 8,
+      "x": 8,
+      "role": "Reset a separate sixteen-record pool.",
+      "notes": {
+        "84A271": "Start at $1628.",
+        "84A27A": "Clear the third word at +$0E.",
+        "84A27F": "Advance by $30 bytes.",
+        "84A283": "The $1928 family is beyond the end."
+      }
+    },
+    {
+      "at": "84A28B",
+      "count": 13,
+      "m": 8,
+      "x": 8,
+      "role": "Reset all eight enemy projectile slots.",
+      "notes": {
+        "84A28D": "Start at the exclusive end of the weapon pool.",
+        "84A296": "Each slot loses the same three words as an ordinary weapon.",
+        "84A29F": "Stop before $1628. No ID is exempt."
+      }
+    },
+    {
+      "at": "87C35F",
+      "count": 18,
+      "m": 8,
+      "x": 8,
+      "role": "Caller-local primary actor reset.",
+      "notes": {
+        "87C364": "Save the active D address.",
+        "87C36B": "The one protected record is selected by address instead of ID.",
+        "87C37F": "Use the normal actor pool end.",
+        "87C384": "Return to both narrow widths."
+      }
+    },
+    {
+      "at": "80D233",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "Select the player weapon pass.",
+      "notes": {
+        "80D233": "Read the filter written by the two door paths.",
+        "80D236": "Zero chooses the ordinary scan.",
+        "80D238": "Nonzero chooses the restricted scan."
+      }
+    },
+    {
+      "at": "80D23D",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Ordinary weapon scan call.",
+      "notes": {
+        "80D23D": "Dispatch every occupied slot."
+      }
+    },
+    {
+      "at": "80D3F3",
+      "count": 14,
+      "m": 8,
+      "x": 8,
+      "role": "Scan weapons at the same bases as the first reset loop.",
+      "notes": {
+        "80D3F5": "Set D from $1228.",
+        "80D3FD": "Unlike reset, the live pass checks occupancy.",
+        "80D405": "Advance by $40.",
+        "80D408": "Stop before $1428."
+      }
+    },
+    {
+      "at": "80D410",
+      "count": 9,
+      "m": 8,
+      "x": 8,
+      "role": "Filtered weapon scan prefix.",
+      "notes": {
+        "80D41C": "A positive active byte skips the weapon routine. A newly allocated cart record normally has value one.",
+        "80D41E": "Only a negative byte enters the shared ID dispatch here."
+      }
+    },
+    {
+      "at": "80D439",
+      "count": 12,
+      "m": 8,
+      "x": 8,
+      "role": "Resolve the first exemption in its own dispatch pool.",
+      "notes": {
+        "80D449": "Double the one-byte ID.",
+        "80D44D": "Index $80:F6A5. ID $1B uses offset $36."
+      }
+    },
+    {
+      "at": "80F768",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Weapon $1B bridge.",
+      "notes": {
+        "80F768": "Long call to the cart-linked weapon."
+      }
+    },
+    {
+      "at": "81A751",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Dispatch the retained weapon.",
+      "notes": {
+        "81A753": "Five bank $81 words. All four nonzero offsets share one target."
+      }
+    },
+    {
+      "at": "81A760",
+      "count": 7,
+      "m": 8,
+      "x": 8,
+      "role": "Initialize the cart attack proxy.",
+      "notes": {
+        "81A762": "Select phase two.",
+        "81A764": "Clear the collision gate.",
+        "81A76C": "Finish composing descriptor $C036 from two byte stores, then fall into parent following."
+      }
+    },
+    {
+      "at": "81A76E",
+      "count": 17,
+      "m": 8,
+      "x": 8,
+      "role": "Read the parent record before validating it.",
+      "notes": {
+        "81A770": "Use the saved 16-bit low-WRAM address, not an ID.",
+        "81A775": "Copy X, then Y and horizontal speed.",
+        "81A786": "Copy the parent attributes.",
+        "81A78D": "Wrong parent ID releases this slot.",
+        "81A792": "Only a still-occupied $2B record survives.",
+        "81A794": "The ordinary large-slot release is separate from the selective reset."
+      }
+    },
+    {
+      "at": "81A798",
+      "count": 1,
+      "m": 8,
+      "x": 16,
+      "role": "Cart is still active.",
+      "notes": {
+        "81A798": "Return with the link and attack record intact. X is still wide."
+      }
+    },
+    {
+      "at": "80D556",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "Resolve the cart in the primary actor pool.",
+      "notes": {
+        "80D55A": "Primary ID $2B selects $80:F949."
+      }
+    },
+    {
+      "at": "80FA9E",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Primary actor $2B bridge.",
+      "notes": {
+        "80FA9E": "Enter the cart controller."
+      }
+    },
+    {
+      "at": "8897BA",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Cart phase selector.",
+      "notes": {
+        "8897BC": "Offset two selects the active controller."
+      }
+    },
+    {
+      "at": "8897F7",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Cart activity check.",
+      "notes": {
+        "8897FB": "Carry clear continues to the active step.",
+        "8897FD": "Otherwise use common retirement."
+      }
+    },
+    {
+      "at": "889801",
+      "count": 12,
+      "m": 8,
+      "x": 8,
+      "role": "Update contact before choosing the cart attack.",
+      "notes": {
+        "889803": "Keep the old contact byte.",
+        "889807": "Start a fresh contact calculation.",
+        "889814": "Evaluate contact before dispatch.",
+        "88981A": "Offset zero enters the first rider check."
+      }
+    },
+    {
+      "at": "889895",
+      "count": 16,
+      "m": 8,
+      "x": 8,
+      "role": "First cart contact requests the retained attack.",
+      "notes": {
+        "889898": "Only bit zero set permits the request.",
+        "88989C": "Advance to offset two before requesting the attack.",
+        "8898AA": "Store signed horizontal speed.",
+        "8898B2": "Request a weapon slot after returning to M8."
+      }
+    },
+    {
+      "at": "889BC5",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Cart attack allocation.",
+      "notes": {
+        "889BC5": "The search returns M8, X16. The exhaustion branch does not abort."
+      }
+    },
+    {
+      "at": "82833E",
+      "count": 13,
+      "m": 8,
+      "x": 8,
+      "role": "Find a free weapon slot.",
+      "notes": {
+        "828343": "Both occupancy and phase must be zero.",
+        "828346": "Success leaves X on that record.",
+        "828355": "Replace only low A with one. The hidden high byte stays $14.",
+        "82834E": "The exhausted loop ends with X and A16 equal to $1428."
+      }
+    },
+    {
+      "at": "82833B",
+      "count": 2,
+      "m": 16,
+      "x": 16,
+      "role": "Successful search.",
+      "notes": {
+        "82833B": "Set M and Z without narrowing X."
+      }
+    },
+    {
+      "at": "889BC9",
+      "count": 13,
+      "m": 8,
+      "x": 16,
+      "role": "Store the parent address in the attack record.",
+      "notes": {
+        "889BC9": "Success skips the fallback.",
+        "889BCB": "Exhaustion copies only X low $28 into A8.",
+        "889BCD": "A byte subtraction gives $E8. There is no borrow propagation into the hidden accumulator byte.",
+        "889BCF": "A wide TAX thus predicts $14E8 on exhaustion, inside the enemy projectile pool. This is a static register trace.",
+        "889BD0": "Increment occupancy rather than assigning a fixed value.",
+        "889BD5": "Write ID $1B.",
+        "889BDB": "Store the cart direct page in the record link.",
+        "889BDE": "Restore both narrow widths."
+      }
+    },
+    {
+      "at": "80D450",
+      "count": 14,
+      "m": 8,
+      "x": 8,
+      "role": "Scan the twelve small player effects.",
+      "notes": {
+        "80D452": "The second reset loop starts here.",
+        "80D45C": "Run occupied records.",
+        "80D465": "Stop at $0E18."
+      }
+    },
+    {
+      "at": "80D46D",
+      "count": 9,
+      "m": 8,
+      "x": 8,
+      "role": "Restricted small-effect pass.",
+      "notes": {
+        "80D479": "Only negative active bytes reach the handler. A successful charge particle starts at $FF.",
+        "80D47B": "Enter the same small-effect dispatch."
+      }
+    },
+    {
+      "at": "80D496",
+      "count": 7,
+      "m": 8,
+      "x": 8,
+      "role": "Resolve the second exemption.",
+      "notes": {
+        "80D49C": "Read the slot ID and double it.",
+        "80D4A0": "ID $01 uses the word at $80:F779 in this separate pool."
+      }
+    },
+    {
+      "at": "80F784",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Small-effect $01 bridge.",
+      "notes": {
+        "80F784": "Enter the charge particle handler."
+      }
+    },
+    {
+      "at": "819875",
+      "count": 5,
+      "m": 8,
+      "x": 8,
+      "role": "Player requests the charge effect.",
+      "notes": {
+        "819879": "Set the two selectors before the allocation attempt.",
+        "81987D": "Call the player-effect factory."
+      }
+    },
+    {
+      "at": "819E34",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Allocate a small player effect.",
+      "notes": {
+        "819E34": "Return a wide index and a success Z flag."
+      }
+    },
+    {
+      "at": "8282ED",
+      "count": 13,
+      "m": 8,
+      "x": 8,
+      "role": "Find a free small-effect slot.",
+      "notes": {
+        "828304": "Return nonzero on exhaustion.",
+        "8282F2": "Check the same two-byte occupancy and phase word.",
+        "8282F5": "Share the successful return with weapon allocation.",
+        "8282FD": "Stop at the same exclusive bound as the reset."
+      }
+    },
+    {
+      "at": "819E38",
+      "count": 6,
+      "m": 8,
+      "x": 16,
+      "role": "Mark a charge particle for both live passes.",
+      "notes": {
+        "819E38": "Exhaustion skips slot writes.",
+        "819E3A": "Decrement zero into $FF.",
+        "819E3F": "Set ID one.",
+        "819E42": "Restore narrow indexes."
+      }
+    },
+    {
+      "at": "81A1B5",
+      "count": 15,
+      "m": 8,
+      "x": 8,
+      "role": "The exempt charge effect still has a lifetime test.",
+      "notes": {
+        "81A1B7": "An initialized slot bypasses setup.",
+        "81A1CF": "Read the live player charge phase. The shared reset does not clear $0C00.",
+        "81A1D2": "A nonzero phase keeps the effect.",
+        "81A1D4": "Zero takes the small-slot release path."
+      }
+    },
+    {
+      "at": "81A1D8",
+      "count": 15,
+      "m": 8,
+      "x": 8,
+      "role": "Advance the retained effect according to player state.",
+      "notes": {
+        "81A1DF": "Countdown $50 selects a stage regardless of armor.",
+        "81A1E6": "The next transition requires armor bit one.",
+        "81A1EF": "Only countdown one takes the upgraded step."
+      }
+    },
+    {
+      "at": "81A1F9",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Intermediate transition.",
+      "notes": {
+        "81A1F9": "Store the intermediate selector."
+      }
+    },
+    {
+      "at": "81A1FF",
+      "count": 12,
+      "m": 8,
+      "x": 8,
+      "role": "Follow player position while charged.",
+      "notes": {
+        "81A204": "Use player X.",
+        "81A209": "Use player Y.",
+        "81A216": "Advance timing.",
+        "81A21A": "Tail-call the camera test."
+      }
+    },
+    {
+      "at": "80D240",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "Select the small player-effect pass.",
+      "notes": {
+        "80D243": "Filter zero selects the ordinary pass.",
+        "80D245": "A nonzero filter selects the restricted pass."
+      }
+    },
+    {
+      "at": "80D24A",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Ordinary small-effect call.",
+      "notes": {
+        "80D24A": "Scan all occupied player effects."
+      }
+    },
+    {
+      "at": "8199C8",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Shoulder-switch early exit.",
+      "notes": {
+        "8199C8": "A failed gate leaves the weapon unchanged."
+      }
+    },
+    {
+      "at": "8199C9",
+      "count": 11,
+      "m": 8,
+      "x": 8,
+      "role": "Two cleared bytes gate shoulder switching.",
+      "notes": {
+        "8199D0": "Reject if total shot ownership remains nonzero.",
+        "8199D5": "The reset also clears this second veto, but the surrounding state tests still apply."
+      }
+    },
+    {
+      "at": "8197C8",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "Charged-shot ownership limits a new charge.",
+      "notes": {
+        "8197CA": "Zero ownership allows the health check."
+      }
+    },
+    {
+      "at": "8194BF",
+      "count": 7,
+      "m": 8,
+      "x": 16,
+      "role": "Player +$63 affects a provisional weapon ID.",
+      "notes": {
+        "8194C7": "A nonzero +$63 skips this special substitution.",
+        "8194CB": "Provisional ID $06 also requires +$55 set and prior ID zero."
+      }
+    },
+    {
+      "at": "81A0E0",
+      "count": 11,
+      "m": 8,
+      "x": 8,
+      "role": "Player +$8D is checked separately from charged ownership.",
+      "notes": {
+        "81A0E2": "A nonzero value exits.",
+        "81A0E6": "The charged count is an independent veto.",
+        "81A0F2": "Further checks include equipment, health and the learned special attack bit."
+      }
+    },
+    {
+      "at": "838DBF",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "Owner of the +$8D count.",
+      "notes": {
+        "838DC5": "This init path increments $0C35."
+      }
+    },
+    {
+      "at": "838E92",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "Matching projectile retirement.",
+      "notes": {
+        "838E92": "Decrement $0C35.",
+        "838E95": "Total shot ownership is separately decremented."
+      }
+    },
+    {
+      "at": "839B88",
+      "count": 7,
+      "m": 8,
+      "x": 8,
+      "role": "Separate charged weapon latches.",
+      "notes": {
+        "839B8E": "Write two to $0C31.",
+        "839B91": "Also set the neighboring byte. The global reset clears only the first of this pair.",
+        "839B94": "Count charged ownership."
+      }
+    },
+    {
+      "at": "839BB9",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "Ordinary retirement bookkeeping.",
+      "notes": {
+        "839BB9": "Clear $0C31 locally.",
+        "839BC2": "This path also decrements the cap, which the bulk reset does not do."
+      }
+    },
+    {
+      "at": "839C66",
+      "count": 5,
+      "m": 8,
+      "x": 8,
+      "role": "Set the other charged weapon latch.",
+      "notes": {
+        "839C6E": "Write $FF to $0C30."
+      }
+    },
+    {
+      "at": "839D81",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "End the weapon latch.",
+      "notes": {
+        "839D81": "Reset $0C30 before local slot release."
+      }
+    },
+    {
+      "at": "849B12",
+      "count": 7,
+      "m": 8,
+      "x": 16,
+      "role": "Observe the two independent body-contact gates.",
+      "notes": {
+        "849B15": "A nonzero $0C32 can still divert this test after the bulk reset.",
+        "849B1A": "A nonzero $0C30 has the same effect.",
+        "849B1F": "Only after both tests reach the direct player contact call."
+      }
+    }
+  ],
+  "fields": [
+    {
+      "base": "Weapons $1228..$1427, stride $40",
+      "offset": "+$00",
+      "size": 2,
+      "meaning": "Occupancy and phase cleared together unless ID is $1B. The allocator tests the same word.",
+      "refs": [
+        "84A2B7",
+        "828343"
+      ]
+    },
+    {
+      "base": "Weapons $1228..$1427, stride $40",
+      "offset": "+$02",
+      "size": 2,
+      "meaning": "Working substates cleared on unprotected records.",
+      "refs": [
+        "84A2BA"
+      ]
+    },
+    {
+      "base": "Weapons $1228..$1427, stride $40",
+      "offset": "+$0A",
+      "size": 1,
+      "meaning": "ID byte. Ignore the neighboring parameter. The $1B exemption identifies a cart attack.",
+      "refs": [
+        "84A2AC",
+        "84A2AF",
+        "84A2B2",
+        "889BD5",
+        "80D449"
+      ]
+    },
+    {
+      "base": "Weapon $1B",
+      "offset": "+$0C",
+      "size": 2,
+      "meaning": "Parent address supplied by the cart. The follower requires ID $2B and nonzero occupancy.",
+      "refs": [
+        "889BDB",
+        "81A770",
+        "81A788",
+        "81A78F"
+      ]
+    },
+    {
+      "base": "Weapons $1228..$1427, stride $40",
+      "offset": "+$0E",
+      "size": 2,
+      "meaning": "Visibility and marker bytes cleared together on unprotected weapons.",
+      "refs": [
+        "84A2BD"
+      ]
+    },
+    {
+      "base": "Weapon $1B",
+      "offset": "+$20",
+      "size": 2,
+      "meaning": "Cart attack descriptor $C036. The bank $86 entry contains offsets zero and extents 24 by 11.",
+      "refs": [
+        "81A768",
+        "81A76C"
+      ]
+    },
+    {
+      "base": "Effects $0C98..$0E17, stride $20",
+      "offset": "+$00",
+      "size": 2,
+      "meaning": "Occupancy and phase. ID one is retained. Successful charge allocation marks occupancy $FF.",
+      "refs": [
+        "84A2D9",
+        "8282F2",
+        "819E3A"
+      ]
+    },
+    {
+      "base": "Effects $0C98..$0E17, stride $20",
+      "offset": "+$02",
+      "size": 2,
+      "meaning": "Final word cleared in each unprotected small effect.",
+      "refs": [
+        "84A2DC"
+      ]
+    },
+    {
+      "base": "Effects $0C98..$0E17, stride $20",
+      "offset": "+$0A",
+      "size": 1,
+      "meaning": "Low-byte ID tested before clearing. ID one follows current charge phase.",
+      "refs": [
+        "84A2CE",
+        "84A2D4",
+        "819E3F",
+        "80D49C"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$0BDB",
+      "size": 1,
+      "meaning": "Equipped weapon at player +$33. Menu values are doubled before publication. Only $06 takes the extra call.",
+      "refs": [
+        "84A2EC",
+        "80CE50",
+        "88D6C7",
+        "87CCF2"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$0C0B",
+      "size": 1,
+      "meaning": "Player +$63 cleared during reset. A nonzero value blocks the provisional ID six substitution.",
+      "refs": [
+        "84A2FB",
+        "80CE7B",
+        "8194C5"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$0BDD",
+      "size": 1,
+      "meaning": "Player +$35, total shot count. Cleared unconditionally even if the cart attack survives.",
+      "refs": [
+        "84A2FE",
+        "80CE78",
+        "8199CE",
+        "838E95"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$0C25",
+      "size": 1,
+      "meaning": "Player +$7D charged ownership counter. Clearing it removes a charge admission veto.",
+      "refs": [
+        "84A301",
+        "8197C8",
+        "839B94",
+        "839BBF"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$0C35",
+      "size": 1,
+      "meaning": "Player +$8D, independent count maintained by the $83:8DBF weapon initializer and its retirement path.",
+      "refs": [
+        "84A304",
+        "838DC5",
+        "838E92",
+        "81A0E0"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$0C30",
+      "size": 1,
+      "meaning": "Player +$88. Redirects body contact when nonzero.",
+      "refs": [
+        "84A307",
+        "839C6E",
+        "839D81",
+        "849B17"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$0C31",
+      "size": 1,
+      "meaning": "Player +$89 set together with $0C32 by one weapon. Bulk reset clears $0C31 only.",
+      "refs": [
+        "84A30A",
+        "839B8E",
+        "839BB9"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$0C32",
+      "size": 1,
+      "meaning": "Independent contact veto. No write here in the bulk reset.",
+      "refs": [
+        "839B91",
+        "849B12"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$1F31",
+      "size": 1,
+      "meaning": "Scene byte read by the shoulder-switch gate. Reset to zero after the counter clears.",
+      "refs": [
+        "84A30D",
+        "8199D2",
+        "88D6BE",
+        "87CCEF"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$0C00",
+      "size": 1,
+      "meaning": "Player +$58 charge phase. Untouched by the selective reset, tested by retained effect one.",
+      "refs": [
+        "81A1CF"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$0C0F",
+      "size": 1,
+      "meaning": "Shot limit. Callers can set it to three or load a menu-dependent limit. The bulk reset does not set it.",
+      "refs": [
+        "80CE75",
+        "87CCFC",
+        "88D6D1",
+        "839B97",
+        "839BC2"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$1F13",
+      "size": 1,
+      "meaning": "A nonzero filter restricts both scans to high-bit active slots for normal dispatch.",
+      "refs": [
+        "81E735",
+        "81ECD7",
+        "80D233",
+        "80D240"
+      ]
+    },
+    {
+      "base": "Pause direct page",
+      "offset": "+$0A",
+      "size": 1,
+      "meaning": "Undoubled menu selection. Only changed values below nine reach the reset.",
+      "refs": [
+        "80CE42",
+        "80CE49",
+        "80CE70"
+      ]
+    },
+    {
+      "base": "Mine cart direct page",
+      "offset": "+$2C",
+      "size": 1,
+      "meaning": "Contact bit zero starts the cart attack once the first cart substate runs.",
+      "refs": [
+        "889801",
+        "889807",
+        "889895"
+      ]
+    }
+  ],
+  "pointers": [
+    {
+      "at": "80CE6D",
+      "width": 3,
+      "target": "84A2A7",
+      "use": "80CE6C",
+      "meaning": "Pause selection commit."
+    },
+    {
+      "at": "81E754",
+      "width": 3,
+      "target": "84A2A7",
+      "use": "81E753",
+      "meaning": "Vertical door."
+    },
+    {
+      "at": "81ECF6",
+      "width": 3,
+      "target": "84A2A7",
+      "use": "81ECF5",
+      "meaning": "Second door path."
+    },
+    {
+      "at": "88D6DD",
+      "width": 3,
+      "target": "84A2A7",
+      "use": "88D6DC",
+      "meaning": "Actor $66."
+    },
+    {
+      "at": "87C0F2",
+      "width": 3,
+      "target": "84A2A7",
+      "use": "87C0F1",
+      "meaning": "Contact path."
+    },
+    {
+      "at": "87CD13",
+      "width": 3,
+      "target": "84A2A7",
+      "use": "87CD12",
+      "meaning": "Capsule acquisition."
+    },
+    {
+      "at": "81E748",
+      "width": 3,
+      "target": "84A187",
+      "use": "81E747",
+      "meaning": "Clear all primary actors."
+    },
+    {
+      "at": "81ECEA",
+      "width": 3,
+      "target": "84A1A6",
+      "use": "81ECE9",
+      "meaning": "Keep primary actor $48."
+    },
+    {
+      "at": "81E74C",
+      "width": 3,
+      "target": "84A28B",
+      "use": "81E74B",
+      "meaning": "Enemy projectile reset."
+    },
+    {
+      "at": "81ECEE",
+      "width": 3,
+      "target": "84A28B",
+      "use": "81ECED",
+      "meaning": "Enemy projectile reset."
+    },
+    {
+      "at": "87C0EE",
+      "width": 3,
+      "target": "84A28B",
+      "use": "87C0ED",
+      "meaning": "Enemy projectile reset."
+    },
+    {
+      "at": "81E750",
+      "width": 3,
+      "target": "84A26F",
+      "use": "81E74F",
+      "meaning": "Clear the $1628 pool."
+    },
+    {
+      "at": "81ECF2",
+      "width": 3,
+      "target": "84A26F",
+      "use": "81ECF1",
+      "meaning": "Clear the $1628 pool."
+    },
+    {
+      "at": "87C0EB",
+      "width": 2,
+      "target": "87C35F",
+      "use": "87C0EA",
+      "meaning": "Caller-relative actor exception.",
+      "bank": "87"
+    },
+    {
+      "at": "84A2F8",
+      "width": 3,
+      "target": "828000",
+      "use": "84A2F7",
+      "meaning": "Conditional explicit-X helper."
+    },
+    {
+      "at": "80CE69",
+      "width": 3,
+      "target": "828000",
+      "use": "80CE68",
+      "meaning": "Same helper in the pause caller."
+    },
+    {
+      "at": "80CE91",
+      "width": 3,
+      "target": "828011",
+      "use": "80CE90",
+      "meaning": "Final zero-offset variant."
+    },
+    {
+      "at": "87CD0D",
+      "width": 3,
+      "target": "828011",
+      "use": "87CD0C",
+      "meaning": "Zero-offset variant before capsule reset."
+    },
+    {
+      "at": "80D239",
+      "width": 2,
+      "target": "80D410",
+      "use": "80D238",
+      "meaning": "Filtered weapon pass.",
+      "bank": "80"
+    },
+    {
+      "at": "80D23E",
+      "width": 2,
+      "target": "80D3F3",
+      "use": "80D23D",
+      "meaning": "Ordinary weapon pass.",
+      "bank": "80"
+    },
+    {
+      "at": "80D246",
+      "width": 2,
+      "target": "80D46D",
+      "use": "80D245",
+      "meaning": "Filtered effect pass.",
+      "bank": "80"
+    },
+    {
+      "at": "80D24B",
+      "width": 2,
+      "target": "80D450",
+      "use": "80D24A",
+      "meaning": "Ordinary effect pass.",
+      "bank": "80"
+    },
+    {
+      "at": "80F6DB",
+      "width": 2,
+      "target": "80F768",
+      "use": "80D44D",
+      "meaning": "Weapon $1B.",
+      "bank": "80"
+    },
+    {
+      "at": "80F769",
+      "width": 3,
+      "target": "81A751",
+      "use": "80F768",
+      "meaning": "Cart attack."
+    },
+    {
+      "at": "81A756",
+      "width": 2,
+      "target": "81A760",
+      "use": "81A753",
+      "meaning": "Initialize.",
+      "bank": "81"
+    },
+    {
+      "at": "81A758",
+      "width": 2,
+      "target": "81A76E",
+      "use": "81A753",
+      "meaning": "Follow the parent at phase 2.",
+      "bank": "81"
+    },
+    {
+      "at": "81A75A",
+      "width": 2,
+      "target": "81A76E",
+      "use": "81A753",
+      "meaning": "Follow the parent at phase 4.",
+      "bank": "81"
+    },
+    {
+      "at": "81A75C",
+      "width": 2,
+      "target": "81A76E",
+      "use": "81A753",
+      "meaning": "Follow the parent at phase 6.",
+      "bank": "81"
+    },
+    {
+      "at": "81A75E",
+      "width": 2,
+      "target": "81A76E",
+      "use": "81A753",
+      "meaning": "Follow the parent at phase 8.",
+      "bank": "81"
+    },
+    {
+      "at": "80F949",
+      "width": 2,
+      "target": "80FA9E",
+      "use": "80D55A",
+      "meaning": "Primary actor $2B.",
+      "bank": "80"
+    },
+    {
+      "at": "80FA9F",
+      "width": 3,
+      "target": "8897BA",
+      "use": "80FA9E",
+      "meaning": "Mine cart."
+    },
+    {
+      "at": "8897C1",
+      "width": 2,
+      "target": "8897F7",
+      "use": "8897BC",
+      "meaning": "Active cart phase.",
+      "bank": "88"
+    },
+    {
+      "at": "88988B",
+      "width": 2,
+      "target": "889895",
+      "use": "88981A",
+      "meaning": "Initial contact substate.",
+      "bank": "88"
+    },
+    {
+      "at": "8898B3",
+      "width": 2,
+      "target": "889BC5",
+      "use": "8898B2",
+      "meaning": "Request the cart attack.",
+      "bank": "88"
+    },
+    {
+      "at": "889BC6",
+      "width": 3,
+      "target": "82833E",
+      "use": "889BC5",
+      "meaning": "Find a free weapon record."
+    },
+    {
+      "at": "80F779",
+      "width": 2,
+      "target": "80F784",
+      "use": "80D4A0",
+      "meaning": "Player effect one.",
+      "bank": "80"
+    },
+    {
+      "at": "80F785",
+      "width": 3,
+      "target": "81A1B5",
+      "use": "80F784",
+      "meaning": "Charge effect entry."
+    },
+    {
+      "at": "81987E",
+      "width": 2,
+      "target": "819E34",
+      "use": "81987D",
+      "meaning": "Charge particle request.",
+      "bank": "81"
+    },
+    {
+      "at": "819E35",
+      "width": 3,
+      "target": "8282ED",
+      "use": "819E34",
+      "meaning": "Small-effect allocator."
+    },
+    {
+      "at": "81A1D5",
+      "width": 3,
+      "target": "828398",
+      "use": "81A1D4",
+      "meaning": "Release a particle with no active charge."
+    },
+    {
+      "at": "81A795",
+      "width": 3,
+      "target": "8283A3",
+      "use": "81A794",
+      "meaning": "Release an invalid cart link."
+    }
+  ],
+  "gaps": [
+    "Static analysis of the local image. No emulator, timing capture or host tests were run. The direct call scan cannot exclude indirect entries.",
+    "The conditional service call is traced for status restoration and register behavior only. Its resource data is outside this review.",
+    "The cart fallback predicts a write to $14E8 on an exhausted weapon pool under binary arithmetic and the observed width transitions. Its occurrence in play and the state of that enemy projectile slot are unverified. None of the direct reset callers relies on the incidental return flags."
+  ]
+}

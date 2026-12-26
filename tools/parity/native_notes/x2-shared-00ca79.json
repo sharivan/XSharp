@@ -1,0 +1,924 @@
+{
+  "id": "x2-shared-00ca79",
+  "game": "X2",
+  "title": "Pause health updates and the shared transfer queue",
+  "summary": "Static X2 USA SHA-1 637079014421563283CDED6AEAA0604597B2E33C. $00:CA79 appends one variable-length health record to the short inline queue at $0600. Its absolute scratch accesses reach low RAM with either pause D=$1ED8 or setup D=0. Let n be capacity divided by four, rounded down. The four-byte header announces 2n+4 payload bytes and the published end advances by 2n+8 bytes. X starts from $00A5 and finishes at its new value. Y survives. A and indices enter and leave in byte mode. The active reserve path handles input or advances the transfer first, then queues health followed by owned reserves. Opening builds reserves first and yields before and after the health call. A static arithmetic check of all 225 valid capacity and HP pairs in X2PauseMenuRaster.Begin matched the per-group consumption and final remainder logic in its Health case. The original service reads the entire HP byte, including bit 7. The nearby admission check masks that bit.",
+  "sources": [
+    "docs/parity/native-code/x2/x2-pause-open.md",
+    "docs/parity/native-code/x2/x2-sub-tanks.md",
+    "docs/parity/native-code/x2/x2-life-cycle.md",
+    "docs/parity/native-code/x2/x2-service-7e219d.md",
+    "docs/parity/native-code/x2/x2-interrupts.md",
+    "docs/parity/native-code/x2/x2-boot-scheduler.md",
+    "XSharpShared/Engine/Menus/X2PauseMenuRaster.cs",
+    "XSharpShared/Engine/Menus/X2PauseMenuController.cs",
+    "XSharp/Engine/SubTanks.cs",
+    "XSharp/Engine/NativeX2HeartTank.cs"
+  ],
+  "blocks": [
+    {
+      "at": "00CA79",
+      "m": 8,
+      "x": 8,
+      "role": "Begin the inline record with an unpublished byte cursor.",
+      "notes": {
+        "00CA79": "Load X from absolute $00A5. This is independent of the pause direct page.",
+        "00CA7C": "Byte immediate on both caller paths.",
+        "00CA7E": "Set the transfer increment mode at record offset zero.",
+        "00CA81": "Widen A for two word writes, leaving both indices in byte mode.",
+        "00CA86": "Store the starting destination word address at offsets 1 and 2.",
+        "00CA8C": "Write the first fixed word of the payload. Offset 3 is filled next.",
+        "00CA8F": "Return to byte A."
+      },
+      "count": 9
+    },
+    {
+      "at": "00CA91",
+      "m": 8,
+      "x": 8,
+      "role": "Compute the payload length and copy the raw HP byte.",
+      "notes": {
+        "00CA94": "Isolate bit 1 of maximum HP for the final-word choice.",
+        "00CA96": "Save the test in absolute low RAM. Do not overwrite pause field +$00.",
+        "00CA9D": "Second shift completes unsigned division by four.",
+        "00CA9E": "Save n, the number of four-point groups.",
+        "00CAA1": "Two bytes per group.",
+        "00CAA3": "Include four bytes for the two fixed positions.",
+        "00CAA5": "Length excludes the four-byte header.",
+        "00CAA8": "Six single-byte increments skip the header and first word.",
+        "00CAAE": "Read current HP without clearing or masking bit 7.",
+        "00CAB1": "Use a private copy for all subtractions."
+      },
+      "count": 19
+    },
+    {
+      "at": "00CAB4",
+      "m": 8,
+      "x": 8,
+      "role": "Select a group for zero, partial or at least four points.",
+      "notes": {
+        "00CAB7": "No points left takes the empty branch.",
+        "00CABB": "Carry set means the unsigned remainder is at least four.",
+        "00CABD": "Consume the last one to three points. The old remainder stays in A.",
+        "00CAC1": "Adjust the partial-group selector by that saved amount.",
+        "00CAC3": "Converge at the common two-byte store."
+      },
+      "count": 8
+    },
+    {
+      "at": "00CAC5",
+      "m": 8,
+      "x": 8,
+      "role": "Empty group.",
+      "notes": {
+        "00CAC5": "Use the empty selector without changing carry or the zero remainder.",
+        "00CAC7": "Run the same store and countdown."
+      },
+      "count": 2
+    },
+    {
+      "at": "00CAC9",
+      "m": 8,
+      "x": 8,
+      "role": "Full group.",
+      "notes": {
+        "00CAC9": "Set carry for binary subtraction.",
+        "00CACA": "Consume four raw HP points.",
+        "00CACC": "Only the scratch copy changes.",
+        "00CACF": "Choose a full group even if a later group is empty."
+      },
+      "count": 4
+    },
+    {
+      "at": "00CAD1",
+      "m": 8,
+      "x": 8,
+      "role": "Commit the group and repeat by capacity.",
+      "notes": {
+        "00CAD1": "Write the variable byte at the current cursor.",
+        "00CAD6": "Complete the group word.",
+        "00CAD9": "Advance by two bytes.",
+        "00CADB": "The first iteration happens before the count is tested.",
+        "00CADE": "Continue until all n groups are written. Empty groups also advance X.",
+        "00CAE0": "Reload capacity bit 1.",
+        "00CAE3": "When set, include the remaining HP in the final position."
+      },
+      "count": 9
+    },
+    {
+      "at": "00CAE5",
+      "m": 8,
+      "x": 8,
+      "role": "Capacity divisible by four for even input.",
+      "notes": {
+        "00CAE7": "Write the fixed final selector. This branch ignores leftover HP.",
+        "00CAEC": "Finish the word without changing carry.",
+        "00CAEF": "Join publication."
+      },
+      "count": 5
+    },
+    {
+      "at": "00CAF1",
+      "m": 8,
+      "x": 8,
+      "role": "Extra two-point position for the other even capacities.",
+      "notes": {
+        "00CAF3": "Do not carry a flag from the group loop into the addition.",
+        "00CAF4": "Add the unmasked remainder. On valid inputs it is zero, one or two.",
+        "00CAF7": "Write the selected last low byte.",
+        "00CAFC": "Complete the last word."
+      },
+      "count": 6
+    },
+    {
+      "at": "00CAFF",
+      "m": 8,
+      "x": 8,
+      "role": "Publish once after all stores.",
+      "notes": {
+        "00CAFF": "Step past the last word using byte X.",
+        "00CB00": "The final increment sets N and Z from the new end.",
+        "00CB01": "Store the exclusive byte end. Neither STX nor RTS changes flags.",
+        "00CB04": "A=$28, X=new end, Y unchanged, M8 X8. Carry and V reflect prior arithmetic. Neither caller branches on them."
+      },
+      "count": 4
+    },
+    {
+      "at": "00C0B0",
+      "m": 8,
+      "x": 8,
+      "role": "Pause program-bank dispatcher.",
+      "notes": {
+        "00C0B2": "Establish byte A and byte indices for pause logic.",
+        "00C0B7": "Install D=$1ED8.",
+        "00C0B8": "Read the phase offset directly.",
+        "00C0BA": "Three two-byte words in program bank $00.",
+        "00C0BD": "Recover the previous D.",
+        "00C0BE": "Restore caller status."
+      },
+      "count": 9
+    },
+    {
+      "at": "00C0C8",
+      "m": 8,
+      "x": 8,
+      "role": "Opening step dispatch.",
+      "notes": {
+        "00C0C8": "The byte later used as a section selects the opening step here.",
+        "00C0CA": "Two words in bank $00."
+      },
+      "count": 2
+    },
+    {
+      "at": "00C102",
+      "m": 16,
+      "x": 16,
+      "role": "Opening call from the pause record.",
+      "notes": {
+        "00C102": "Restore byte registers after the earlier coordinate operations.",
+        "00C117": "Call page setup with pause D still installed.",
+        "00C11D": "Copy the equipped offset after the setup returns.",
+        "00C121": "Clear the busy byte.",
+        "00C123": "Reset the window selector."
+      },
+      "count": 14
+    },
+    {
+      "at": "00C3C0",
+      "m": 8,
+      "x": 8,
+      "role": "Switch from pause-relative state to low-page setup.",
+      "notes": {
+        "00C3C0": "Stack DBR, D and processor status.",
+        "00C3C8": "The word zero becomes D before page work.",
+        "00C3C9": "Resume with byte A."
+      },
+      "count": 7
+    },
+    {
+      "at": "00C435",
+      "m": 16,
+      "x": 16,
+      "role": "Opening order, including the first verified local call.",
+      "notes": {
+        "00C435": "Both widths return to eight bits here.",
+        "00C437": "Yield before page work.",
+        "00C452": "Restore interrupt enables.",
+        "00C456": "Queue the reserve updates first.",
+        "00C459": "Yield between reserve and health requests.",
+        "00C45C": "JSR $CA79 uses program bank $00 and D=0.",
+        "00C45F": "Yield again without testing a result flag.",
+        "00C462": "Replace the returned X with zero for the next update.",
+        "00C46A": "Restore the saved status before recovering D and DBR."
+      },
+      "count": 19
+    },
+    {
+      "at": "00C46B",
+      "m": 8,
+      "x": 8,
+      "role": "Return to $00:C11A.",
+      "notes": {
+        "00C46B": "Recover D=$1ED8.",
+        "00C46C": "Recover the incoming data bank.",
+        "00C46D": "Return with byte widths from the reviewed opening caller."
+      },
+      "count": 3
+    },
+    {
+      "at": "00C183",
+      "m": 8,
+      "x": 8,
+      "role": "Active pause controls.",
+      "notes": {
+        "00C183": "Run maintenance before navigation.",
+        "00C188": "A busy transfer skips the Start test and still reaches section dispatch.",
+        "00C18F": "No Start edge also reaches section dispatch."
+      },
+      "count": 6
+    },
+    {
+      "at": "00C1B4",
+      "m": 8,
+      "x": 8,
+      "role": "Active section dispatch.",
+      "notes": {
+        "00C1B4": "Read the section byte at $1EDA.",
+        "00C1B6": "Three program-bank words, indexed by even offset."
+      },
+      "count": 2
+    },
+    {
+      "at": "00C23A",
+      "m": 8,
+      "x": 8,
+      "role": "Active reserve order, including the second verified local call.",
+      "notes": {
+        "00C23A": "Read the nested state at $1EDB.",
+        "00C23C": "Run navigation or the transfer tick before sampling HP.",
+        "00C23F": "JSR $CA79 uses program bank $00 with D=$1ED8. It executes even on an idle countdown tick.",
+        "00C242": "The reserve builder reads the end just published and resets X internally.",
+        "00C245": "Tail-jump into the window update. No intervening scheduler call in this sequence."
+      },
+      "count": 5
+    },
+    {
+      "at": "00C24C",
+      "m": 8,
+      "x": 8,
+      "role": "Derive the tank index and prioritize vertical input.",
+      "notes": {
+        "00C251": "X receives (cursor - $16) / 2.",
+        "00C258": "Without vertical input, inspect horizontal input.",
+        "00C25B": "Toggle index bit 1 for the other row.",
+        "00C25E": "Validate the prospective index."
+      },
+      "count": 12
+    },
+    {
+      "at": "00C260",
+      "m": 8,
+      "x": 8,
+      "role": "Check one horizontal direction.",
+      "notes": {
+        "00C262": "No matching edge continues to the opposite test.",
+        "00C267": "The decremented index is even on an in-row move.",
+        "00C26B": "Otherwise return to the saved weapon cursor."
+      },
+      "count": 10
+    },
+    {
+      "at": "00C271",
+      "m": 8,
+      "x": 8,
+      "role": "Opposite direction or activation.",
+      "notes": {
+        "00C273": "With neither horizontal direction, enter the activation test.",
+        "00C278": "An odd incremented index stays in the row. The other path goes to Exit."
+      },
+      "count": 6
+    },
+    {
+      "at": "00C27A",
+      "m": 8,
+      "x": 8,
+      "role": "Exit or saved weapon section selection.",
+      "notes": {
+        "00C27C": "Install the Exit cursor.",
+        "00C280": "The saved-weapon branch enters here with section zero.",
+        "00C282": "Reset the nested state.",
+        "00C289": "Finish movement feedback before returning to the health request."
+      },
+      "count": 8
+    },
+    {
+      "at": "00C28B",
+      "m": 8,
+      "x": 8,
+      "role": "Ownership gate and movement return.",
+      "notes": {
+        "00C28E": "An unowned target uses the Exit transition.",
+        "00C295": "Commit an owned target as an even cursor offset.",
+        "00C299": "Issue a control request. The helper saves and restores P and both indices.",
+        "00C29D": "Return to the shared request at $C23F."
+      },
+      "count": 10
+    },
+    {
+      "at": "00C29E",
+      "m": 8,
+      "x": 8,
+      "role": "Transfer admission masks the HP refresh flag.",
+      "notes": {
+        "00C2A0": "Skip activation without the mapped bit 6 edge.",
+        "00C2A5": "Compare only low seven HP bits here.",
+        "00C2AA": "Deny at capacity.",
+        "00C2B3": "Zero stored energy also returns.",
+        "00C2B5": "Latch the source index.",
+        "00C2B9": "Only value 14 doubles the number of ticks.",
+        "00C2BB": "Record a full tank.",
+        "00C2BE": "Store the transfer budget.",
+        "00C2C2": "Start the two-update countdown.",
+        "00C2C4": "Mark the operation busy.",
+        "00C2C8": "Select offset 2 for future updates.",
+        "00C2CA": "All exits return to $C23F."
+      },
+      "count": 22
+    },
+    {
+      "at": "00C2CB",
+      "m": 8,
+      "x": 8,
+      "role": "Transfer tick preceding the active request.",
+      "notes": {
+        "00C2CD": "A nonzero countdown still returns to the shared health call.",
+        "00C2D1": "Reload two on expiration.",
+        "00C2D9": "Compare raw HP to capacity.",
+        "00C2DF": "Equality skips the HP increment but still consumes a tick.",
+        "00C2E2": "The queued sample will see the new HP value.",
+        "00C2E5": "Consume one remaining tick.",
+        "00C2E9": "Partial tanks debit each tick.",
+        "00C2EE": "For full tanks, even remaining counts skip the debit.",
+        "00C2F2": "Debit the latched reserve.",
+        "00C2F7": "A remaining budget returns immediately.",
+        "00C2F9": "Finish with the reserve redistribution helper.",
+        "00C2FC": "Clear busy.",
+        "00C2FE": "Return to navigation.",
+        "00C300": "Always resume at $C23F on this return path."
+      },
+      "count": 25
+    },
+    {
+      "at": "00C9F4",
+      "m": 8,
+      "x": 8,
+      "role": "Adjacent reserve builder shares the byte cursor.",
+      "notes": {
+        "00C9F4": "Discard any incoming X and start at reserve index zero.",
+        "00C9F9": "The first nonnegative ownership byte ends the scan, even if later bytes exist.",
+        "00C9FF": "Display uses the low nibble. Values below 15 pass unchanged.",
+        "00CA01": "Clamp 15 to 14.",
+        "00CA04": "Append a pair of fixed-size records, preserving the slot index on the stack.",
+        "00CA0B": "Process at most four slots."
+      },
+      "count": 14
+    },
+    {
+      "at": "00CA0E",
+      "m": 8,
+      "x": 8,
+      "role": "Two reserve headers, each eight bytes including payload.",
+      "notes": {
+        "00CA0E": "Reuse the absolute scratch byte after the health builder has finished with it.",
+        "00CA12": "Double the reserve index for a word table.",
+        "00CA14": "Reload the published end as byte Y.",
+        "00CA1C": "Both headers use the same mode.",
+        "00CA21": "Read a destination from the data bank using the doubled index.",
+        "00CA28": "The second address is 32 words beyond the first.",
+        "00CA35": "Each length byte is four."
+      },
+      "count": 18
+    },
+    {
+      "at": "00CA71",
+      "m": 8,
+      "x": 8,
+      "role": "Reserve record publication.",
+      "notes": {
+        "00CA71": "Read the saved base offset in Y.",
+        "00CA73": "Advance by 16 bytes per processed reserve.",
+        "00CA75": "Publish the same absolute byte cursor as the health helper."
+      },
+      "count": 5
+    },
+    {
+      "at": "00C65C",
+      "m": 8,
+      "x": 8,
+      "role": "Separate window update after both active requests.",
+      "notes": {
+        "00C65C": "Load the pause record's window selector, replacing the accumulator.",
+        "00C660": "Choose the alternate window using the load's Z flag. REP changed only the widths."
+      },
+      "count": 3
+    },
+    {
+      "at": "00C68C",
+      "m": 16,
+      "x": 16,
+      "role": "Window update return.",
+      "notes": {
+        "00C68C": "Reestablish byte widths.",
+        "00C690": "Toggle the selector for the next call.",
+        "00C694": "Return via the enclosing phase call."
+      },
+      "count": 5
+    },
+    {
+      "at": "00815F",
+      "m": 8,
+      "x": 8,
+      "role": "Opening scheduler helper.",
+      "notes": {
+        "00815F": "Save X, Y and P before changing widths.",
+        "008166": "Select the one-pass wait record.",
+        "008169": "Continue in the scheduler with the word argument."
+      },
+      "count": 7
+    },
+    {
+      "at": "008175",
+      "m": 16,
+      "x": 8,
+      "role": "Suspend the current task.",
+      "notes": {
+        "008177": "Store the request in the active task record.",
+        "00817A": "Save the stack pointer for resumption.",
+        "00817E": "Transfer control back to the scheduler."
+      },
+      "count": 6
+    },
+    {
+      "at": "08827F",
+      "m": 8,
+      "x": 8,
+      "role": "Inline consumer, ROM $08:827F executing at $7E:227F.",
+      "notes": {
+        "08827F": "In the interrupt copy D=0. Read the same byte the producers publish through absolute $00A5.",
+        "088281": "An empty queue skips to runtime $7E:22CC.",
+        "088285": "Use incrementing-source mode 1 on channel zero.",
+        "08828A": "Select the adjacent destination port pair.",
+        "08828D": "Start the first byte cursor addition with carry clear.",
+        "08828E": "Read records from offset zero."
+      },
+      "count": 8
+    },
+    {
+      "at": "088290",
+      "m": 8,
+      "x": 8,
+      "role": "Header consumption and exact end comparison in the relocated routine.",
+      "notes": {
+        "088293": "Use record offset 0 as the increment mode.",
+        "088299": "Install the destination low byte.",
+        "08829F": "Install its high byte.",
+        "0882A5": "Use offset 3 as the transfer byte count.",
+        "0882A8": "Clear the high count byte.",
+        "0882AB": "Four increments advance X to the start of the payload.",
+        "0882AF": "Use X as the source low byte.",
+        "0882B4": "The source page is $06.",
+        "0882B7": "Bank zero mirrors this section of WRAM.",
+        "0882BC": "Submit the payload on channel zero.",
+        "0882C0": "Add its byte length from one byte behind the payload cursor. A valid continuation has C clear from CPX below.",
+        "0882C3": "A carry repeats this branch. Well-formed records stay within the byte cursor.",
+        "0882C6": "Compare with the exact published end.",
+        "0882C8": "Continue at runtime $7E:2290 if unequal.",
+        "0882CA": "Clear the byte cursor only after reaching the end.",
+        "0882CC": "The short jump executes in bank $7E and continues at $7E:2408."
+      },
+      "count": 27
+    },
+    {
+      "at": "00966D",
+      "m": 8,
+      "x": 8,
+      "role": "Initial maximum HP.",
+      "notes": {
+        "00966F": "Start at 16 points. The health request then occupies 16 bytes including the header."
+      },
+      "count": 2
+    },
+    {
+      "at": "01E4CA",
+      "m": 8,
+      "x": 8,
+      "role": "Capacity rises in single-point grants.",
+      "notes": {
+        "01E4CF": "Zero masked HP bypasses a grant.",
+        "01E4D3": "Wait while the divider is nonzero.",
+        "01E4D7": "Reload four on expiration.",
+        "01E4DC": "Advance the capacity by one.",
+        "01E4DF": "A result below 32 skips the clamp.",
+        "01E4E5": "Limit the new capacity to 32.",
+        "01E4E7": "Store the updated maximum.",
+        "01E4EA": "Increment HP alongside capacity, as in NativeX2HeartTank.ApplyX2HeartTankTick."
+      },
+      "count": 16
+    }
+  ],
+  "fields": [
+    {
+      "base": "Low WRAM",
+      "offset": "$09FF",
+      "size": 1,
+      "meaning": "Current HP with a possible high refresh bit. Admission masks it. The tick and the queued health record read the raw byte.",
+      "refs": [
+        "00C2A2",
+        "00C2A5",
+        "00C2D9",
+        "00C2E2",
+        "00CAAE"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$1FD1",
+      "size": 1,
+      "meaning": "Maximum HP. For example, 16 and 18 each give four groups and a 16-byte record, with different final-word logic. At 32 there are eight groups and a 24-byte record.",
+      "refs": [
+        "00966F",
+        "01E4E7",
+        "00CA91",
+        "00CA99",
+        "00CA9E"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$0000",
+      "size": 1,
+      "meaning": "Capacity bit 1, written and tested through absolute addressing. The next reserve routine reuses this byte.",
+      "refs": [
+        "00CA96",
+        "00CAE0",
+        "00CA0E"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$0002",
+      "size": 1,
+      "meaning": "Group count n = capacity >> 2. Decremented once per group. Distinct from pause section $1EDA.",
+      "refs": [
+        "00CA9E",
+        "00CADB",
+        "00CADE"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$0004",
+      "size": 1,
+      "meaning": "Raw remaining HP. Each iteration consumes min(remaining,4). The final variable position adds the leftover without another clamp.",
+      "refs": [
+        "00CAB1",
+        "00CAB4",
+        "00CABD",
+        "00CACC",
+        "00CAF4"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$00A5",
+      "size": 1,
+      "meaning": "Exclusive end offset of the $0600 inline queue in bytes. The health producer writes this only after the final word. A reserve adds 16. Interrupt consumption clears it on exact equality.",
+      "refs": [
+        "00CA79",
+        "00CB01",
+        "00CA14",
+        "00CA75",
+        "08827F",
+        "0882C6",
+        "0882CA"
+      ]
+    },
+    {
+      "base": "Record at $0600 + old end",
+      "offset": "+$00",
+      "size": 1,
+      "meaning": "Increment mode supplied to $2115.",
+      "refs": [
+        "00CA7E",
+        "088290",
+        "088293"
+      ]
+    },
+    {
+      "base": "Record at $0600 + old end",
+      "offset": "+$01",
+      "size": 2,
+      "meaning": "Little-endian destination word address $5912, also used by the XSharp Health case.",
+      "refs": [
+        "00CA83",
+        "00CA86",
+        "088296",
+        "08829C"
+      ]
+    },
+    {
+      "base": "Record at $0600 + old end",
+      "offset": "+$03",
+      "size": 1,
+      "meaning": "Payload byte count = 2n + 4. The consumer uses it for both the DMA count and the cursor advance.",
+      "refs": [
+        "00CAA1",
+        "00CAA3",
+        "00CAA5",
+        "0882A2",
+        "0882A5",
+        "0882C0"
+      ]
+    },
+    {
+      "base": "Record at $0600 + old end",
+      "offset": "+$04",
+      "size": 2,
+      "meaning": "First word. Then n group words start at +$06 and the final word at +$06 + 2n. Each variable branch advances by the same two bytes.",
+      "refs": [
+        "00CA8C",
+        "00CAD1",
+        "00CAD6",
+        "00CAE7",
+        "00CAF7",
+        "00CAFF"
+      ]
+    },
+    {
+      "base": "Pause D=$1ED8",
+      "offset": "+$01",
+      "size": 1,
+      "meaning": "Phase 0 opens the page. Phase 2 routes active input. The phase table also contains phase 4 for closing.",
+      "refs": [
+        "00C0B8",
+        "00C0BA"
+      ]
+    },
+    {
+      "base": "Pause D=$1ED8",
+      "offset": "+$02",
+      "size": 1,
+      "meaning": "Opening step and later section offset. Section 2 selects the reserve path.",
+      "refs": [
+        "00C0C8",
+        "00C1B4",
+        "00C1B6",
+        "00C280"
+      ]
+    },
+    {
+      "base": "Pause D=$1ED8",
+      "offset": "+$03",
+      "size": 1,
+      "meaning": "Reserve substate, 0 for input or 2 for transfer. Both handlers return into the same queue calls.",
+      "refs": [
+        "00C23A",
+        "00C23C",
+        "00C2C8",
+        "00C2FE"
+      ]
+    },
+    {
+      "base": "Pause D=$1ED8",
+      "offset": "+$2A",
+      "size": 1,
+      "meaning": "Transfer divider initialized to two and reloaded on every expiring tick.",
+      "refs": [
+        "00C2C2",
+        "00C2CB",
+        "00C2D1"
+      ]
+    },
+    {
+      "base": "Pause D=$1ED8",
+      "offset": "+$2B",
+      "size": 1,
+      "meaning": "Remaining ticks. A full reserve starts at 28 for 14 units and debits only on odd post-decrement values, matching the X2 branch in SubTanks.cs.",
+      "refs": [
+        "00C2BD",
+        "00C2BE",
+        "00C2E5",
+        "00C2EB",
+        "00C2F5"
+      ]
+    },
+    {
+      "base": "Pause D=$1ED8",
+      "offset": "+$2C",
+      "size": 1,
+      "meaning": "Latched zero-based reserve index from (cursor - $16) >> 1. X2PauseMenuController uses the equivalent logical cursor minus 11.",
+      "refs": [
+        "00C24F",
+        "00C251",
+        "00C2B5",
+        "00C2F0"
+      ]
+    },
+    {
+      "base": "Pause D=$1ED8",
+      "offset": "+$2D",
+      "size": 1,
+      "meaning": "Full-tank latch. Zero debits one unit per tick.",
+      "refs": [
+        "00C2AC",
+        "00C2BB",
+        "00C2E7"
+      ]
+    },
+    {
+      "base": "Pause D=$1ED8",
+      "offset": "+$34",
+      "size": 1,
+      "meaning": "Busy flag. A nonzero value bypasses Start while leaving the active reserve handler enabled.",
+      "refs": [
+        "00C188",
+        "00C2C4",
+        "00C2FC"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$1FB6",
+      "size": 4,
+      "meaning": "Four consecutive reserve bytes. The display loop stops at the first clear ownership bit 7 and clamps its low nibble to 14. Transfer admission reads the low five bits of the selected slot.",
+      "refs": [
+        "00C2AE",
+        "00C2B1",
+        "00C2F2",
+        "00C9F6",
+        "00C9F9",
+        "00C9FB",
+        "00CA09"
+      ]
+    }
+  ],
+  "pointers": [
+    {
+      "at": "00C0C2",
+      "width": 2,
+      "bank": "00",
+      "target": "00C0C8",
+      "use": "00C0BA",
+      "meaning": "Opening selected by the raw even phase offset."
+    },
+    {
+      "at": "00C0C4",
+      "width": 2,
+      "bank": "00",
+      "target": "00C183",
+      "use": "00C0BA",
+      "meaning": "Active phase selected by the raw even phase offset."
+    },
+    {
+      "at": "00C0C6",
+      "width": 2,
+      "bank": "00",
+      "target": "00C331",
+      "use": "00C0BA",
+      "meaning": "Close selected by the raw even phase offset."
+    },
+    {
+      "at": "00C0CD",
+      "width": 2,
+      "bank": "00",
+      "target": "00C0D1",
+      "use": "00C0CA",
+      "meaning": "Opening step zero reaches the page initializer."
+    },
+    {
+      "at": "00C0CF",
+      "width": 2,
+      "bank": "00",
+      "target": "00C16B",
+      "use": "00C0CA",
+      "meaning": "Step two is the alternate opening path."
+    },
+    {
+      "at": "00C118",
+      "width": 2,
+      "bank": "00",
+      "target": "00C3C0",
+      "use": "00C117",
+      "meaning": "Opening setup and later health request."
+    },
+    {
+      "at": "00C45D",
+      "width": 2,
+      "bank": "00",
+      "target": "00CA79",
+      "use": "00C45C",
+      "meaning": "Opening call, following a scheduler suspension."
+    },
+    {
+      "at": "00C457",
+      "width": 2,
+      "bank": "00",
+      "target": "00C9F4",
+      "use": "00C456",
+      "meaning": "Opening queues reserve updates before health."
+    },
+    {
+      "at": "00C45A",
+      "width": 2,
+      "bank": "00",
+      "target": "00815F",
+      "use": "00C459",
+      "meaning": "Yield before publishing health."
+    },
+    {
+      "at": "00C460",
+      "width": 2,
+      "bank": "00",
+      "target": "00815F",
+      "use": "00C45F",
+      "meaning": "Yield after publishing health."
+    },
+    {
+      "at": "00C1B9",
+      "width": 2,
+      "bank": "00",
+      "target": "00C1BF",
+      "use": "00C1B6",
+      "meaning": "Section 00 weapons."
+    },
+    {
+      "at": "00C1BB",
+      "width": 2,
+      "bank": "00",
+      "target": "00C23A",
+      "use": "00C1B6",
+      "meaning": "Section 02 reserves."
+    },
+    {
+      "at": "00C1BD",
+      "width": 2,
+      "bank": "00",
+      "target": "00C301",
+      "use": "00C1B6",
+      "meaning": "Section 04 exit."
+    },
+    {
+      "at": "00C248",
+      "width": 2,
+      "bank": "00",
+      "target": "00C24C",
+      "use": "00C23C",
+      "meaning": "Nested offset 0 selects navigation or activation."
+    },
+    {
+      "at": "00C24A",
+      "width": 2,
+      "bank": "00",
+      "target": "00C2CB",
+      "use": "00C23C",
+      "meaning": "Offset 2 continues a transfer."
+    },
+    {
+      "at": "00C240",
+      "width": 2,
+      "bank": "00",
+      "target": "00CA79",
+      "use": "00C23F",
+      "meaning": "Active call after the selected reserve handler returns."
+    },
+    {
+      "at": "00C243",
+      "width": 2,
+      "bank": "00",
+      "target": "00C9F4",
+      "use": "00C242",
+      "meaning": "Queue the reserve entries after health in this path."
+    },
+    {
+      "at": "00C246",
+      "width": 2,
+      "bank": "00",
+      "target": "00C65C",
+      "use": "00C245",
+      "meaning": "Tail transfer for the window update after both queue producers."
+    },
+    {
+      "at": "00CA05",
+      "width": 2,
+      "bank": "00",
+      "target": "00CA0E",
+      "use": "00CA04",
+      "meaning": "Append two adjacent records for this reserve."
+    }
+  ],
+  "gaps": [
+    "Comparison used the source expressions and valid view inputs only. No engine or cartridge execution established queue timing, screen output or reachability of a tagged HP byte during pause.",
+    "The service performs no validation of capacity, HP or queue space. The post-decrement group loop assumes at least one group. XSharp accepts even capacities from 16 through 32 and HP from zero through capacity. Odd intermediate capacities and raw status bits are outside that comparison.",
+    "The consumer excerpt uses ROM addresses for the interrupt copy. Its runtime PC lies in bank $7E. The scheduling calls allow other work to run and do not prove a particular interrupt drained the queue before either routine resumed."
+  ]
+}

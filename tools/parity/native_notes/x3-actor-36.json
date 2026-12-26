@@ -1,0 +1,768 @@
+{
+  "id": "x3-actor-36",
+  "game": "X3",
+  "title": "Doppler I descending spike strips",
+  "summary": "Static analysis of USA X3 SHA-1 B226F7EC59283B05C1E276E2F433893F45027CAC. The type 3 directory routes ID $36 to $07:F885. The catalog label Spikes is supported by the collision data. Each step rewrites three horizontal foreground rows at the same X origin, with solid cells above a lethal bottom row. The next step overwrites that previous spike row with a solid row. There are eight stage $0A placements in X3/10.xlevel, all at integer Y 1808. Subtypes 0 through 7 occur at X 1184, 1312, 1376, 1504, 1560, 1608, 1752 and 1800. Their respective step counts are 3, 3, 4, 3, 4, 5, 4 and 3. The first four use four cells per row, the last four use three. No separate damaging child is allocated by the reviewed controller.",
+  "sources": [
+    "EnemyExtractor/Data/catalog.json",
+    "XSharp.LevelSandbox/Assets/Levels/X3/10.xlevel",
+    "MegaEDXCore/MegaEDX/MMXCore.cs",
+    "ROMExporter/MegaEDX/MMXCoreLoader.cs",
+    "XSharpShared/Engine/Collision/CollisionData.cs",
+    "docs/levels/native-stage-variants.md",
+    "docs/levels/native-spatial-triggers.md",
+    "XSharp/Engine/Demos/X3MovieShake.cs",
+    "XSharp/Engine/IO/LevelEntityLoader.cs",
+    "XSharp/Engine/BaseEngine.cs",
+    "XSharp.Enemies.X3/Roster.cs",
+    "docs/enemies/common-enemy-inventory.json"
+  ],
+  "blocks": [
+    {
+      "at": "80DD1A",
+      "count": 7,
+      "m": 16,
+      "x": 8,
+      "role": "Select the type 3 handler from the active direct page.",
+      "notes": {
+        "80DD1A": "The regular $80:DD10 entry widens A and snapshots the two integer coordinates, arriving here with M16/X8. The alternate call at $80:DCF0 arrives with M8/X8 and skips the copies. This SEP converges both paths to byte A and byte indexes.",
+        "80DD1E": "Clear the local flag bit before dispatch.",
+        "80DD20": "Load ID $36 from the placement.",
+        "80DD22": "The doubled offset is $6C.",
+        "80DD24": "Word $FC15 at $80:FA9B selects the bridge in the program bank."
+      }
+    },
+    {
+      "at": "80FC15",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Cross from the enemy table into bank $07.",
+      "notes": {
+        "80FC15": "The full 24-bit operand is $07:F885.",
+        "80FC19": "After the long return, return to the type 3 slot loop."
+      }
+    },
+    {
+      "at": "07F885",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Choose the outer phase by byte offset.",
+      "notes": {
+        "07F885": "Read the byte at +$01 without doubling it.",
+        "07F887": "The three bank-$07 words begin at $F88B. Only offsets zero, two and four are assigned here.",
+        "07F88A": "Return through the bridge after the selected local subroutine returns."
+      }
+    },
+    {
+      "at": "07F891",
+      "count": 9,
+      "m": 8,
+      "x": 8,
+      "role": "Skip previously completed strips.",
+      "notes": {
+        "07F891": "Use byte A.",
+        "07F893": "The common setup selects mode two, clears velocity words and returns byte A and indexes. The ID record at $06:E397 is at $E28E + 5 times ($36 minus one). It does not initialize +$3C.",
+        "07F897": "Read the unscaled subtype. The eight physical placements use exactly 0 through 7.",
+        "07F89C": "Read one mask byte at $06:C5C4+Y. The entries are powers of two in ascending order.",
+        "07F89F": "An absent bit allows a fresh strip.",
+        "07F8A3": "An already set bit selects retirement on the next outer dispatch, with no immediate map application."
+      }
+    },
+    {
+      "at": "07F8A6",
+      "count": 10,
+      "m": 8,
+      "x": 8,
+      "role": "Start a fresh strip and decode the width flag.",
+      "notes": {
+        "07F8A8": "Mode two is the active controller.",
+        "07F8AA": "Select the proximity test.",
+        "07F8AE": "Reset the number of completed steps.",
+        "07F8B2": "Default to the wide variant.",
+        "07F8B4": "Read the packed parameter byte at DBR:$C5CC+Y. The normal data bank is $06.",
+        "07F8B7": "Bit 7 selects the narrower row.",
+        "07F8B9": "A clear bit keeps the wide variant."
+      }
+    },
+    {
+      "at": "07F8BB",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Latch narrow width if selected and return.",
+      "notes": {
+        "07F8BD": "Store one as a variant flag, without touching the step counter.",
+        "07F8BF": "Both width paths finish initialization without a proximity test."
+      }
+    },
+    {
+      "at": "07F8C0",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "Select waiting or stepping.",
+      "notes": {
+        "07F8C2": "Use +$02 as a byte displacement.",
+        "07F8C4": "Offsets zero and two index the word pair at $07:F8C8.",
+        "07F8C7": "Return to the outer dispatcher."
+      }
+    },
+    {
+      "at": "07F8CC",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Clear the retired slot.",
+      "notes": {
+        "07F8CE": "$02:D928 clears the words at +$00, +$02 and +$0E. It leaves the separate completion bits and map changes intact.",
+        "07F8D2": "Return to the outer RTL."
+      }
+    },
+    {
+      "at": "07F8D3",
+      "count": 15,
+      "m": 8,
+      "x": 8,
+      "role": "Test a one-sided horizontal threshold.",
+      "notes": {
+        "07F8D7": "Write only the low byte $40 for a wide strip.",
+        "07F8DB": "A zero width flag keeps $40.",
+        "07F8DF": "A narrow strip writes $32 instead.",
+        "07F8E1": "Use a word accumulator for both subtraction and comparison.",
+        "07F8E6": "Subtract player integer X from actor integer X. There is no absolute value, vertical gate or player-state test here.",
+        "07F8E9": "CMP reads the word at +$3B, including +$3C. Only the low byte was initialized above.",
+        "07F8EB": "SEP narrows A without changing N from the comparison.",
+        "07F8ED": "Arm if bit 15 of the wrapped result actorX minus playerX minus threshold is set. With +$3C zero in ordinary room coordinates, equality still waits.",
+        "07F8EF": "Reevaluate each waiting update."
+      }
+    },
+    {
+      "at": "07F8F0",
+      "count": 6,
+      "m": 8,
+      "x": 8,
+      "role": "Arm the first eight-update interval.",
+      "notes": {
+        "07F8F2": "Load eight without decrementing it on the admission pass.",
+        "07F8F4": "Start from completed count zero.",
+        "07F8F8": "Enter stepping. The player position is no longer consulted by this local controller."
+      }
+    },
+    {
+      "at": "07F8FB",
+      "count": 12,
+      "m": 8,
+      "x": 8,
+      "role": "Check the inclusive step bound and refresh horizontal shake.",
+      "notes": {
+        "07F8FF": "Re-read the packed byte for the current subtype.",
+        "07F902": "Keep the low seven bits as the highest permitted zero-based step.",
+        "07F904": "Compare the limit against completed count, in that order.",
+        "07F906": "For these small counts, branch only when completed exceeds the limit. Equality still processes one full step.",
+        "07F90A": "X is set to one, but the called preset replaces X with three.",
+        "07F90C": "Refresh the horizontal shake preset with duration $10 before every countdown decrement, not just when the row changes. The service returns in byte mode.",
+        "07F910": "Decrement once per active pass.",
+        "07F912": "At zero apply three rows.",
+        "07F914": "A nonzero timer returns without changing the map."
+      }
+    },
+    {
+      "at": "07F915",
+      "count": 16,
+      "m": 8,
+      "x": 8,
+      "role": "Apply three rows in a fixed order and advance a net sixteen pixels.",
+      "notes": {
+        "07F91A": "Subtract 32 from integer Y before the three calls.",
+        "07F91D": "Store the temporary Y without changing +$07.",
+        "07F923": "Y index zero picks the first solid row. Relative to the original Y the write is at -16.",
+        "07F928": "Index two picks the second solid row at the original Y.",
+        "07F92D": "Index four picks the lethal row at original Y plus 16. Each call changes the actor Y itself.",
+        "07F930": "Count one complete step only after all three writes.",
+        "07F934": "Reload eight. A separate update will determine whether the last step was already completed."
+      }
+    },
+    {
+      "at": "07F937",
+      "count": 6,
+      "m": 8,
+      "x": 8,
+      "role": "Record completion before clearing the actor.",
+      "notes": {
+        "07F939": "Load the same subtype mask used on entry.",
+        "07F93C": "TSB sets just that bit of $1F54. No other completion bits are cleared.",
+        "07F941": "Select outer mode four for the next pass. No final shake call occurs on this branch."
+      }
+    },
+    {
+      "at": "07F944",
+      "count": 33,
+      "m": 8,
+      "x": 8,
+      "role": "Choose one of two patch columns and send the absolute origin.",
+      "notes": {
+        "07F949": "Use 24 pixels of leftward offset by default.",
+        "07F94D": "Even selectors at $06:C5BE+Y are $11, $00 and $02 for Y=0,2,4.",
+        "07F950": "Cache the patch ID.",
+        "07F954": "Wide strips keep this ID and 24-pixel offset.",
+        "07F956": "Adjacent selectors at $06:C5BF+Y are $12, $01 and $03.",
+        "07F960": "Narrow strips use a 16-pixel offset.",
+        "07F967": "The incoming Y index is multiplied by four. The patch resolver overwrites Y using the A selector.",
+        "07F96D": "Subtract the chosen pixel offset from the fixed horizontal position.",
+        "07F96F": "Store patch X in absolute scratch $002C, distinct from actor +$2C.",
+        "07F975": "Add sixteen to the current integer Y before each patch.",
+        "07F978": "Commit the new actor Y.",
+        "07F97A": "Pass the same Y in absolute scratch $002E.",
+        "07F982": "A is the byte-sized patch ID, replacing the low result of the preceding AND.",
+        "07F984": "The map service sets its own data bank and direct page, then restores both and the input status.",
+        "07F988": "Return for the next row or the count update."
+      }
+    },
+    {
+      "at": "04D577",
+      "count": 5,
+      "m": 8,
+      "x": 8,
+      "role": "Select the horizontal shake preset used here.",
+      "notes": {
+        "04D577": "Preserve caller status.",
+        "04D57A": "Replace the incoming X value with three.",
+        "04D57C": "Select Y value one.",
+        "04D57E": "Enter the shared initializer with unchanged A=$10."
+      }
+    },
+    {
+      "at": "04D583",
+      "count": 8,
+      "m": 8,
+      "x": 8,
+      "role": "Restart a single shake clock on every active countdown pass.",
+      "notes": {
+        "04D583": "Write duration sixteen.",
+        "04D586": "Store parameter three.",
+        "04D589": "Store one in each of $1E8E and $1E90.",
+        "04D58F": "Reset $1E94.",
+        "04D594": "Set bit zero in the common shake mask without clearing the other direction.",
+        "04D597": "Restore the saved status."
+      }
+    },
+    {
+      "at": "04D598",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Return in the byte mode of the strip controller.",
+      "notes": {
+        "04D598": "The caller immediately decrements its own timer."
+      }
+    },
+    {
+      "at": "02C411",
+      "count": 24,
+      "m": 8,
+      "x": 8,
+      "role": "Resolve the current stage and the selected patch through bank $05.",
+      "notes": {
+        "02C411": "Save the incoming widths.",
+        "02C418": "Double the patch ID and keep this byte offset in Y.",
+        "02C41A": "Save the actor direct page and data bank.",
+        "02C41F": "Select data bank $05.",
+        "02C423": "Use direct page zero for the scratch words supplied by the actor.",
+        "02C424": "Widen A and indexes and clear carry.",
+        "02C42C": "Double stage $0A to form index $14.",
+        "02C42F": "Add the stage-relative offset $0082 from $05:E74D to twice the selector.",
+        "02C433": "At $05:E7BB + 2 times selector read the absolute patch word in bank $05.",
+        "02C436": "Store the pointer for the patch reader."
+      }
+    },
+    {
+      "at": "02C467",
+      "count": 14,
+      "m": 16,
+      "x": 16,
+      "role": "Interpret the run lengths of the six selected patches.",
+      "notes": {
+        "02C473": "After the foreground header byte, these records contain a single run with control byte $88 or $86.",
+        "02C475": "Mask to eight or six before shifting. The next zero control terminates the list.",
+        "02C478": "Return on the terminating control.",
+        "02C47A": "Halve the masked control to get four or three cells.",
+        "02C47B": "Bit zero is clear in all six, leaving the axis offset at zero for X.",
+        "02C486": "Keep the horizontal step parameter.",
+        "02C488": "Store the cell count."
+      }
+    },
+    {
+      "at": "02C4BD",
+      "count": 18,
+      "m": 16,
+      "x": 16,
+      "role": "Write foreground cells and advance along X.",
+      "notes": {
+        "02C4BF": "The six selected headers use foreground base offset zero.",
+        "02C4C2": "Read the next two-byte map ID from the run.",
+        "02C4C4": "Write to the foreground map in work RAM. Collision is determined by the new ID.",
+        "02C4C8": "The shared refresh path is outside this review.",
+        "02C4CB": "Advance the data pointer by two bytes.",
+        "02C4D0": "For the selected controls this offset is zero, selecting the X word.",
+        "02C4D6": "Increase the horizontal sample by sixteen pixels per cell.",
+        "02C4DC": "One fewer cell remains.",
+        "02C4DE": "Repeat the position lookup while the count is nonzero."
+      }
+    },
+    {
+      "at": "02C4EB",
+      "count": 3,
+      "m": 16,
+      "x": 16,
+      "role": "Restore the actor execution context.",
+      "notes": {
+        "02C4EB": "Restore the previous data bank.",
+        "02C4EC": "Restore D to the original actor slot.",
+        "02C4ED": "Restore the status saved at entry."
+      }
+    },
+    {
+      "at": "02C4EE",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Return from the foreground map service.",
+      "notes": {
+        "02C4EE": "The strip caller regains byte registers."
+      }
+    },
+    {
+      "at": "80BEC4",
+      "count": 6,
+      "m": 8,
+      "x": 8,
+      "role": "Build the three-byte stage-directory displacement.",
+      "notes": {
+        "80BEC4": "The stage selector at $80:BE98 passes stage $0A unchanged. Store it temporarily.",
+        "80BEC9": "Add the original stage to twice its value to obtain $1E.",
+        "80BECC": "X is the byte offset used by the level loader."
+      }
+    },
+    {
+      "at": "80BD3D",
+      "count": 7,
+      "m": 16,
+      "x": 8,
+      "role": "Load the stage collision directory pointer.",
+      "notes": {
+        "80BD3D": "Use $06:8B6F + $1E, mirrored at $86:8B8D. The word is $F12B.",
+        "80BD40": "Store the low two pointer bytes.",
+        "80BD43": "Load bank bytes with byte A.",
+        "80BD4B": "Read the collision bank $14 from the third byte of the same entry.",
+        "80BD4E": "Complete the pointer $14:F12B. Here map ID $38 has collision $3F and the other selected map IDs have $3B."
+      }
+    }
+  ],
+  "fields": [
+    {
+      "base": "Type 3 actor, direct page in $0D18..$10D7, stride $40",
+      "offset": "+$01",
+      "size": 1,
+      "meaning": "Outer mode offset. Zero initializes, two runs the strip, four clears the local slot.",
+      "refs": [
+        "07F885",
+        "07F8A3",
+        "07F8A8",
+        "07F941"
+      ]
+    },
+    {
+      "base": "Type 3 actor, direct page in $0D18..$10D7, stride $40",
+      "offset": "+$02",
+      "size": 1,
+      "meaning": "Inner byte offset. Zero tests player proximity and two runs the countdown.",
+      "refs": [
+        "07F8AA",
+        "07F8C2",
+        "07F8F8"
+      ]
+    },
+    {
+      "base": "Type 3 actor, direct page in $0D18..$10D7, stride $40",
+      "offset": "+$05",
+      "size": 2,
+      "meaning": "Fixed integer X, used in pixels for the activation subtraction and as the horizontal patch anchor.",
+      "refs": [
+        "07F8E3",
+        "07F96A"
+      ]
+    },
+    {
+      "base": "Type 3 actor, direct page in $0D18..$10D7, stride $40",
+      "offset": "+$08",
+      "size": 2,
+      "meaning": "Mutable integer Y. Each completed group adds sixteen pixels after subtracting 32 and adding sixteen three times. The low position fraction remains untouched.",
+      "refs": [
+        "07F917",
+        "07F91D",
+        "07F972",
+        "07F978"
+      ]
+    },
+    {
+      "base": "Type 3 actor, direct page in $0D18..$10D7, stride $40",
+      "offset": "+$0A",
+      "size": 1,
+      "meaning": "Type 3 object identifier. $36 is doubled to $6C in the dispatch directory.",
+      "refs": [
+        "80DD20"
+      ]
+    },
+    {
+      "base": "Type 3 actor, direct page in $0D18..$10D7, stride $40",
+      "offset": "+$0B",
+      "size": 1,
+      "meaning": "Raw byte subtype. The level stream supplies 0 through 7. There is no local mask or range check on the array index.",
+      "refs": [
+        "07F897",
+        "07F8FD",
+        "07F937"
+      ]
+    },
+    {
+      "base": "Type 3 actor, direct page in $0D18..$10D7, stride $40",
+      "offset": "+$34",
+      "size": 1,
+      "meaning": "Countdown from eight. It starts on the proximity transition, then reloads after each complete group of three patch calls.",
+      "refs": [
+        "07F8F2",
+        "07F910",
+        "07F934"
+      ]
+    },
+    {
+      "base": "Type 3 actor, direct page in $0D18..$10D7, stride $40",
+      "offset": "+$35",
+      "size": 1,
+      "meaning": "Width flag. Zero uses a four-cell row with left offset 24. One uses a three-cell row with left offset 16.",
+      "refs": [
+        "07F8B2",
+        "07F8BD",
+        "07F8D9",
+        "07F952"
+      ]
+    },
+    {
+      "base": "Type 3 actor, direct page in $0D18..$10D7, stride $40",
+      "offset": "+$36",
+      "size": 1,
+      "meaning": "Number of completed patch groups, incremented once after all three calls. The test uses the inclusive final index.",
+      "refs": [
+        "07F8AE",
+        "07F8F4",
+        "07F904",
+        "07F930"
+      ]
+    },
+    {
+      "base": "Type 3 actor, direct page in $0D18..$10D7, stride $40",
+      "offset": "+$39",
+      "size": 2,
+      "meaning": "Left offset in pixels for each patch. Stored as a full word.",
+      "refs": [
+        "07F949",
+        "07F960",
+        "07F96D"
+      ]
+    },
+    {
+      "base": "Type 3 actor, direct page in $0D18..$10D7, stride $40",
+      "offset": "+$3B",
+      "size": 2,
+      "meaning": "Threshold comparison word. Byte writes change only +$3B to $40 or $32. High byte +$3C participates in CMP and is not set here.",
+      "refs": [
+        "07F8D7",
+        "07F8DF",
+        "07F8E9"
+      ]
+    },
+    {
+      "base": "Type 3 actor, direct page in $0D18..$10D7, stride $40",
+      "offset": "+$3D",
+      "size": 1,
+      "meaning": "Current terrain patch selector forwarded through A.",
+      "refs": [
+        "07F950",
+        "07F959",
+        "07F982"
+      ]
+    },
+    {
+      "base": "$06:C5BE, three selector pairs",
+      "offset": "+$00",
+      "size": 1,
+      "meaning": "Wide selector at stride two. For the first, second and third calls the values are $11, $00 and $02.",
+      "refs": [
+        "07F94D"
+      ]
+    },
+    {
+      "base": "$06:C5BE, three selector pairs",
+      "offset": "+$01",
+      "size": 1,
+      "meaning": "Narrow selector in the same pair, in call order $12, $01 and $03.",
+      "refs": [
+        "07F956"
+      ]
+    },
+    {
+      "base": "$06:C5C4, eight one-byte entries",
+      "offset": "+$00",
+      "size": 1,
+      "meaning": "Mask 1 shifted left by subtype. Both the initial skip and the final flag store use this table.",
+      "refs": [
+        "07F89C",
+        "07F939"
+      ]
+    },
+    {
+      "base": "$06:C5CC, eight one-byte entries",
+      "offset": "+$00",
+      "size": 1,
+      "meaning": "Parameters in subtype order are $02, $02, $03, $02, $83, $84, $83, $82. Bit seven chooses width. Low seven bits plus one give the number of patch groups.",
+      "refs": [
+        "07F8B4",
+        "07F8FF"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$1F54",
+      "size": 1,
+      "meaning": "One completion bit per subtype. An already set bit suppresses the controller. The reviewed code sets its own bit only after all groups finish.",
+      "refs": [
+        "07F899",
+        "07F93C"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$09DD",
+      "size": 2,
+      "meaning": "Player integer X used by the horizontal trigger.",
+      "refs": [
+        "07F8E6"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$002C",
+      "size": 2,
+      "meaning": "Absolute X origin, the actor X minus the selected offset.",
+      "refs": [
+        "07F96F"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$002E",
+      "size": 2,
+      "meaning": "Absolute Y origin copied from the incremented actor coordinate for each patch.",
+      "refs": [
+        "07F97A"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$1E89",
+      "size": 1,
+      "meaning": "Horizontal shake duration, reset to sixteen on each eligible countdown update.",
+      "refs": [
+        "04D583"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$09C2",
+      "size": 3,
+      "meaning": "Stage collision pointer, built from a word and separate bank byte. Each map ID indexes one collision byte.",
+      "refs": [
+        "80BD40",
+        "80BD4E"
+      ]
+    }
+  ],
+  "pointers": [
+    {
+      "at": "80FA9B",
+      "target": "80FC15",
+      "use": "80DD24",
+      "width": 2,
+      "bank": "80",
+      "meaning": "Directory word for type 3 ID $36."
+    },
+    {
+      "at": "80FC16",
+      "target": "07F885",
+      "use": "80FC15",
+      "width": 3,
+      "bank": "07",
+      "meaning": "Bridge operand. The long return resumes at $80:FC19."
+    },
+    {
+      "at": "07F88B",
+      "target": "07F891",
+      "use": "07F887",
+      "width": 2,
+      "bank": "07",
+      "meaning": "Mode zero, initialize or skip."
+    },
+    {
+      "at": "07F88D",
+      "target": "07F8C0",
+      "use": "07F887",
+      "width": 2,
+      "bank": "07",
+      "meaning": "Mode two, active subdispatch."
+    },
+    {
+      "at": "07F88F",
+      "target": "07F8CC",
+      "use": "07F887",
+      "width": 2,
+      "bank": "07",
+      "meaning": "Mode four, clear the local record."
+    },
+    {
+      "at": "07F894",
+      "target": "02E15C",
+      "use": "07F893",
+      "width": 3,
+      "bank": "02",
+      "meaning": "Common type 3 initializer."
+    },
+    {
+      "at": "07F8C8",
+      "target": "07F8D3",
+      "use": "07F8C4",
+      "width": 2,
+      "bank": "07",
+      "meaning": "Wait for one-sided proximity."
+    },
+    {
+      "at": "07F8CA",
+      "target": "07F8FB",
+      "use": "07F8C4",
+      "width": 2,
+      "bank": "07",
+      "meaning": "Apply timed groups and finish."
+    },
+    {
+      "at": "07F8CF",
+      "target": "02D928",
+      "use": "07F8CE",
+      "width": 3,
+      "bank": "02",
+      "meaning": "Shared record clear."
+    },
+    {
+      "at": "07F90D",
+      "target": "04D577",
+      "use": "07F90C",
+      "width": 3,
+      "bank": "04",
+      "meaning": "Refresh horizontal shake."
+    },
+    {
+      "at": "07F924",
+      "target": "07F944",
+      "use": "07F923",
+      "width": 2,
+      "bank": "07",
+      "meaning": "First solid run, Y index zero."
+    },
+    {
+      "at": "07F929",
+      "target": "07F944",
+      "use": "07F928",
+      "width": 2,
+      "bank": "07",
+      "meaning": "Second solid run, Y index two."
+    },
+    {
+      "at": "07F92E",
+      "target": "07F944",
+      "use": "07F92D",
+      "width": 2,
+      "bank": "07",
+      "meaning": "Lethal run, Y index four."
+    },
+    {
+      "at": "07F985",
+      "target": "02C411",
+      "use": "07F984",
+      "width": 3,
+      "bank": "02",
+      "meaning": "Apply a stage-specific map patch."
+    },
+    {
+      "at": "068B8D",
+      "target": "14F12B",
+      "use": "80BD3D",
+      "width": 3,
+      "bank": "14",
+      "meaning": "Data pointer for stage $0A. The load at $80:BD3D reads the low word and $80:BD4B reads the bank. The exporter uses its high-bank mirror."
+    },
+    {
+      "at": "05E7BB",
+      "target": "05EE05",
+      "use": "02C433",
+      "width": 2,
+      "bank": "05",
+      "meaning": "Stage $0A patch $00, four solid cells. The offset comes from a word read in DBR $05."
+    },
+    {
+      "at": "05E7BD",
+      "target": "05EE0E",
+      "use": "02C433",
+      "width": 2,
+      "bank": "05",
+      "meaning": "Stage $0A patch $01, three solid cells. The offset comes from a word read in DBR $05."
+    },
+    {
+      "at": "05E7BF",
+      "target": "05EE17",
+      "use": "02C433",
+      "width": 2,
+      "bank": "05",
+      "meaning": "Stage $0A patch $02, four lethal cells using map $38. The offset comes from a word read in DBR $05."
+    },
+    {
+      "at": "05E7C1",
+      "target": "05EE20",
+      "use": "02C433",
+      "width": 2,
+      "bank": "05",
+      "meaning": "Stage $0A patch $03, three lethal cells using map $38. The offset comes from a word read in DBR $05."
+    },
+    {
+      "at": "05E7DD",
+      "target": "05EED6",
+      "use": "02C433",
+      "width": 2,
+      "bank": "05",
+      "meaning": "Stage $0A patch $11, four solid cells. The offset comes from a word read in DBR $05."
+    },
+    {
+      "at": "05E7DF",
+      "target": "05EEDF",
+      "use": "02C433",
+      "width": 2,
+      "bank": "05",
+      "meaning": "Stage $0A patch $12, three solid cells. The offset comes from a word read in DBR $05."
+    }
+  ],
+  "gaps": [
+    "With ordinary nonwrapping coordinates and +$3C zero, the first eligible integer player X values are 1121, 1249, 1313, 1441, 1511, 1559, 1703 and 1751 in subtype order. Whether +$3C is always zero at allocation was not established. The exact sign-bit comparison is documented instead of assuming a fixed threshold for every reused slot.",
+    "Each admitted strip requires 24, 32 or 40 stepping passes. One more stepping call sets the bit, then a separate outer call clears the slot. The final lethal-row Y values computed from the eight placements are 1856, 1856, 1872, 1856, 1872, 1888, 1872 and 1856. These are static coordinate calculations. Slot contention, interruptions and actual player contact were not emulated.",
+    "The stage package retains the eight placements as original_object. LevelEntityLoader sends these entries to AddObjectEvent. The fallback for $36 there is X1-only. No X3 registration was identified in the reviewed roster and common enemy inventory. This does not rule out other optional modules or establish runtime behavior.",
+    "Collision classifications come from the stage-specific directory and the local CollisionData enum. The $1F54 reset lifetime, map preservation after room reload, camera update schedule and final damage response remain unverified. No controller or map edits were made."
+  ]
+}

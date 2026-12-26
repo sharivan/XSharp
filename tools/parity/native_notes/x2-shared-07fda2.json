@@ -1,0 +1,1305 @@
+{
+  "id": "x2-shared-07fda2",
+  "title": "Four-word component packing before the $19 controller updates its working bytes",
+  "game": "X2",
+  "summary": "Family one ID $19 calls $07:FDA2 at four verified bank-local sites. A8 and byte indexes enter with Y=$1A or $12. Four triples from $7F:CDA4 become four words at $0300+Y. The callers pack first, then change the twelve source bytes and increment $00A1. A final unchanged sample is required. Both mode tables include ascending and descending paths. The staging operation uses the low WRAM mirror, without direct device writes.",
+  "sources": [
+    "docs/parity/native-dispatch/x2.md",
+    "EnemyExtractor/RomImage.cs",
+    "XSharpShared/Graphics/Snes/SnesTileRenderer.cs",
+    "XSharp/Engine/Entities/Logical/PaletteAnimation.cs",
+    "XSharp/Engine/IO/NativePalettePlacement.cs",
+    "ROMExporter/NativePalettePrograms.cs",
+    "XSharp.LevelSandbox/Assets/Levels/X2/02.xlevel"
+  ],
+  "gaps": [
+    "For source bytes a, b, c the word is a OR (b << 5) OR ((c AND $3F) << 10). With the observed bounds this matches the field order in XSharpShared SnesTileRenderer.SubtractFixedColor and the inverse masks in Color. The ROM lacks a general five-bit clamp, so arbitrary inputs can overlap fields. The host comparison is arithmetic only.",
+    "With uninterrupted active dispatch and reset bytes, the first rising sample occurs on setup. The other fifteen are separated by two active dispatches, giving completion on dispatch 31 counting setup as one. A descent starting from the targets and retained interval two finishes on its 32nd uninterrupted dispatch. Override step eight, restricted pool processing or the player X gate can change observed timing.",
+    "Stage 02 family one parameter zero appears twice at index 3 (128,944) and index 61 (2688,384). Both entries are also present in the XSharp 02.xlevel native event list. Each establishes a controller placement. Queue contents and player state determine its active mode.",
+    "XSharp PaletteAnimation.Apply interprets words supplied by imported data or frames. NativePalettePlacement.Read admits type one ID $33. The ROMExporter NativePalettePrograms reader also identifies that separate controller. These sources do not establish the ID $19 runtime ramps or a verified transfer from this staging area. The reviewed HunterBaseStudio MMX2 symbol catalogs showed no exact helper match. No live timing or transfer comparison was performed.",
+    "Mode ten is a valid jump-table branch with two exact JSRs. The inspected $06:E938 candidate range contains only modes zero, two and eight. The queue helper can insert four or six. This path does not explain a request for ten. Another producer or initial state is unverified. The two Y=$12 calls describe conditional behavior only."
+  ],
+  "blocks": [
+    {
+      "at": "07F6C9",
+      "count": 9,
+      "role": "Controller state and post-update retirement.",
+      "m": 8,
+      "x": 8,
+      "notes": {
+        "07F6C9": "Enter with byte registers.",
+        "07F6CB": "Word table indexed by state. The active branch tail-dispatches through two more word tables.",
+        "07F6CE": "Return width varies. Mode eight movement can leave A16 X16. Preserve X here and force word A.",
+        "07F6D3": "Subtract $1780 from integer player X for the sign test.",
+        "07F6D6": "Narrow A while retaining N.",
+        "07F6D8": "Negative skips retirement.",
+        "07F6DA": "Otherwise normalize widths and release."
+      }
+    },
+    {
+      "at": "07F6E2",
+      "count": 3,
+      "role": "Release the controller.",
+      "m": 16,
+      "x": 16,
+      "notes": {
+        "07F6E2": "Duplicate path A16 X16. The X threshold path enters with A8 and either index width.",
+        "07F6E4": "Clear the record header.",
+        "07F6E8": "Return to the local caller."
+      }
+    },
+    {
+      "at": "07F6E9",
+      "count": 37,
+      "role": "Initialize only one controller of this ID.",
+      "m": 8,
+      "x": 8,
+      "notes": {
+        "07F6EB": "Scan from $1818.",
+        "07F6F1": "Skip free headers.",
+        "07F6FA": "Skip this record.",
+        "07F705": "Another ID $19 releases this one.",
+        "07F710": "Advance by $20 below $1D18.",
+        "07F712": "Restore byte registers.",
+        "07F716": "Main state two.",
+        "07F718": "Reset mode.",
+        "07F71A": "Reset step.",
+        "07F723": "Clear transition indicator.",
+        "07F727": "Initialize head.",
+        "07F72B": "Initialize tail.",
+        "07F733": "First request zero.",
+        "07F737": "Reset global mode flag.",
+        "07F73F": "Start the global word timer at one.",
+        "07F745": "Allocate in the separate $1318 pool with word X returned."
+      }
+    },
+    {
+      "at": "07F749",
+      "count": 9,
+      "role": "A separate child shares the numeric ID.",
+      "m": 8,
+      "x": 16,
+      "notes": {
+        "07F749": "Either allocation result enters controller processing.",
+        "07F74B": "Activate a child in the other pool.",
+        "07F750": "Here ID $19 uses $80:FA69 and $80:FB15 to reach $08:FD4C in another pool.",
+        "07F756": "Store controller pointer in child +$37.",
+        "07F75B": "Restore byte indexes."
+      }
+    },
+    {
+      "at": "07F75D",
+      "count": 6,
+      "role": "Player action override.",
+      "m": 8,
+      "x": 8,
+      "notes": {
+        "07F762": "Other actions restore the remembered step.",
+        "07F766": "Temporarily force step eight.",
+        "07F768": "Skip the countdown and request queue."
+      }
+    },
+    {
+      "at": "07F76B",
+      "count": 21,
+      "role": "Normal candidate selection.",
+      "m": 8,
+      "x": 8,
+      "notes": {
+        "07F76D": "Restore +$03 from +$0B.",
+        "07F775": "Leave zero timer untouched.",
+        "07F77C": "Decrement the global word timer otherwise.",
+        "07F780": "Restore byte A.",
+        "07F782": "Select a candidate in $0000.",
+        "07F787": "Changed X enters the queue revision path.",
+        "07F793": "Same X and nonzero timer skip candidate enqueue.",
+        "07F79A": "Reset to 600.",
+        "07F7A0": "Join enqueue."
+      }
+    },
+    {
+      "at": "07F7A2",
+      "count": 37,
+      "role": "Queue replacement and transition decision.",
+      "m": 8,
+      "x": 8,
+      "notes": {
+        "07F7A2": "Store the changed X.",
+        "07F7AF": "Preserve a pending intermediate four or six.",
+        "07F7B7": "Wrap to four bits.",
+        "07F7BD": "Enqueue using the explicit $07 bank byte.",
+        "07F7C5": "Step zero reads the current queued mode.",
+        "07F7CB": "A pending transition skips dequeue.",
+        "07F7CF": "The hold count also blocks dequeue.",
+        "07F7D9": "Equal indexes mean no successor.",
+        "07F7E1": "Read the successor before wrapping the index.",
+        "07F7E9": "Commit wrapped head.",
+        "07F7EF": "Same requested mode retains the existing step.",
+        "07F7F3": "Choose step six for a mode change.",
+        "07F7F5": "Remember the falling step.",
+        "07F7F7": "Continue to dispatch."
+      }
+    },
+    {
+      "at": "07F7F9",
+      "count": 9,
+      "role": "Dispatch selected mode.",
+      "m": 8,
+      "x": 8,
+      "notes": {
+        "07F7FE": "Fetch the current mode from the ring.",
+        "07F802": "Store +$02.",
+        "07F808": "Publish mode.",
+        "07F80D": "Offsets eight and ten select the two branches using $FDA2."
+      }
+    },
+    {
+      "at": "07FA72",
+      "count": 2,
+      "role": "Mode eight dispatch.",
+      "m": 8,
+      "x": 8,
+      "notes": {
+        "07FA72": "Select with local +$03.",
+        "07FA74": "Five words. The two active transitions call $FDA2 with Y=$1A."
+      }
+    },
+    {
+      "at": "07FA81",
+      "count": 34,
+      "role": "Initialize mode eight.",
+      "m": 8,
+      "x": 8,
+      "notes": {
+        "07FA83": "Set the mode-specific global to three.",
+        "07FA88": "Set current step two.",
+        "07FA8A": "Retain step two at +$0B.",
+        "07FA8C": "Mark transition in progress.",
+        "07FA90": "Clear the local toggle.",
+        "07FAB5": "Initial delay one yields a call on this same dispatch.",
+        "07FAB7": "Clear all source bytes.",
+        "07FABA": "Widen A and indexes.",
+        "07FAC5": "Set X step $0100.",
+        "07FACA": "Set Y step $FF00.",
+        "07FACE": "Clear both allocation indicator and hold timer.",
+        "07FAD0": "Return to byte A with word indexes.",
+        "07FAD2": "Request an auxiliary type 3 object. Both exits retain X16."
+      }
+    },
+    {
+      "at": "07FAD6",
+      "count": 21,
+      "role": "Handle auxiliary allocation and restore byte widths.",
+      "m": 8,
+      "x": 16,
+      "notes": {
+        "07FAD6": "Failure skips initialization but still starts the transition.",
+        "07FAD8": "Activate one auxiliary slot.",
+        "07FADD": "Store type 3 ID two.",
+        "07FAE2": "Write subtype three.",
+        "07FAE5": "Save its pointer.",
+        "07FAE9": "Load a 20-step hold only on success.",
+        "07FAEF": "Overwrite subtype with two on this same path.",
+        "07FAF2": "Clear auxiliary state.",
+        "07FB05": "Record that cleanup is needed.",
+        "07FB07": "A8 X16 to A8 X8 on either exit."
+      }
+    },
+    {
+      "at": "07FB09",
+      "count": 36,
+      "role": "Mode eight rising transition.",
+      "m": 8,
+      "x": 8,
+      "notes": {
+        "07FB0B": "Set global indicator.",
+        "07FB0E": "Decrement the interval first.",
+        "07FB12": "Skip packing and mutation on nonzero.",
+        "07FB16": "Reload two before packing.",
+        "07FB18": "Y=$1A means $031A through $0321.",
+        "07FB1A": "JSR in bank $07. The current twelve bytes are read before any increment.",
+        "07FB1D": "Discard returned X.",
+        "07FB1F": "Reuse the low scratch byte as a zero change count.",
+        "07FB26": "Compare each byte against DB $06:E9C9 plus X.",
+        "07FB29": "Equality skips increment.",
+        "07FB2D": "Flag a changing transition.",
+        "07FB36": "Increment each unequal byte modulo 256. No direction comparison occurs.",
+        "07FB3A": "Count changed bytes.",
+        "07FB40": "Repeat until all twelve are checked.",
+        "07FB42": "Increment the shared update byte even on the final unchanged call.",
+        "07FB48": "Any change delays completion until a later packed sample.",
+        "07FB4A": "Word indexes on this completion route only.",
+        "07FB4E": "Select hold step four.",
+        "07FB50": "Remember it.",
+        "07FB52": "Clear the global indicator.",
+        "07FB57": "Clear the transition flag.",
+        "07FB5B": "Read remaining hold count.",
+        "07FB5D": "Zero skips the hold decrement.",
+        "07FB5F": "The completion dispatch may already consume one hold count.",
+        "07FB55": "Direct entry for hold step four with byte registers. Rising completion can enter with word indexes."
+      }
+    },
+    {
+      "at": "07FB61",
+      "count": 19,
+      "role": "Mode eight common movement tail.",
+      "m": 8,
+      "x": 8,
+      "notes": {
+        "07FB61": "Both byte and word indexes can arrive from preceding branches. Set both widths to sixteen.",
+        "07FB6F": "Write low-byte-derived vertical offset as a word.",
+        "07FB77": "Store updated horizontal accumulator.",
+        "07FB7C": "Halve the camera coordinate.",
+        "07FB83": "Store derived horizontal offset.",
+        "07FB86": "Motion path returns A16 X16. Dispatch offset eight can enter this RTS directly with byte registers.",
+        "07FB68": "Store updated vertical accumulator."
+      }
+    },
+    {
+      "at": "07FB87",
+      "count": 54,
+      "role": "Mode eight falling transition.",
+      "m": 8,
+      "x": 8,
+      "notes": {
+        "07FB89": "Set the transition indicator.",
+        "07FB90": "Decrement the same interval.",
+        "07FB92": "Skip to movement tail for a nonzero count.",
+        "07FB96": "Reload two.",
+        "07FB98": "Select $031A again.",
+        "07FB9A": "Pack the old bytes before any decrement.",
+        "07FB9F": "Reuse scratch low byte for the change count.",
+        "07FBA6": "Zero components stay zero.",
+        "07FBAD": "Write old component minus one.",
+        "07FBB1": "Count changed bytes.",
+        "07FBB7": "Scan twelve bytes.",
+        "07FBB9": "Signal one packed sample.",
+        "07FBBF": "When any changed, continue through the movement tail.",
+        "07FBC9": "If no auxiliary was allocated skip its reset and the $1F55 clear.",
+        "07FBCD": "Retrieve the word pointer.",
+        "07FBCF": "Clear auxiliary header.",
+        "07FBD5": "The overlapping final word store reaches +$04.",
+        "07FBD8": "Normalize both widths.",
+        "07FBDA": "Only the auxiliary branch clears this global here.",
+        "07FC00": "Return mode to zero.",
+        "07FC02": "Clear current step.",
+        "07FC04": "Clear remembered step.",
+        "07FC08": "Clear global transition status.",
+        "07FC0C": "Completion returns A8 X8."
+      }
+    },
+    {
+      "at": "07FC0D",
+      "count": 2,
+      "role": "Mode ten dispatch.",
+      "m": 8,
+      "x": 8,
+      "notes": {
+        "07FC0F": "Five program-bank words. The active transitions pass Y=$12."
+      }
+    },
+    {
+      "at": "07FC1C",
+      "count": 37,
+      "role": "Initialize mode ten.",
+      "m": 8,
+      "x": 8,
+      "notes": {
+        "07FC1E": "Mode-specific value two.",
+        "07FC23": "Step two.",
+        "07FC25": "Retain step in +$0B.",
+        "07FC27": "Set the transition flag.",
+        "07FC4B": "Initial interval one.",
+        "07FC4D": "Clear all twelve source bytes.",
+        "07FC50": "Use word widths for setup.",
+        "07FC58": "Set the horizontal step to $0020.",
+        "07FC61": "Save DB before the seven-byte block transfer.",
+        "07FC6E": "Restore DB for the following absolute reads.",
+        "07FC6F": "Narrow both A and indexes.",
+        "07FC73": "Set hold count twenty and fall through."
+      }
+    },
+    {
+      "at": "07FC75",
+      "count": 32,
+      "role": "Mode ten rising transition.",
+      "m": 8,
+      "x": 8,
+      "notes": {
+        "07FC75": "Decrement before sampling.",
+        "07FC79": "Nonzero skips the pack and update.",
+        "07FC7D": "Reload two.",
+        "07FC7F": "Y=$12 means $0312 through $0319.",
+        "07FC81": "Pack before moving the source toward its target.",
+        "07FC84": "Reset X. The caller discards the final source offset.",
+        "07FC86": "Scratch low byte counts changes.",
+        "07FC8D": "Read the same twelve target bytes.",
+        "07FC90": "Equal bytes do not change.",
+        "07FC94": "Mark the transition.",
+        "07FC9D": "Store incremented component.",
+        "07FCA1": "Count one change.",
+        "07FCA7": "Repeat twelve times.",
+        "07FCA9": "Increment shared update byte.",
+        "07FCAF": "Any change delays completion.",
+        "07FCB3": "Clear transition indicator.",
+        "07FCB9": "Select step four.",
+        "07FCBB": "Save it.",
+        "07FCBD": "Also the direct hold entry.",
+        "07FCC1": "Decrement remaining hold count when nonzero."
+      }
+    },
+    {
+      "at": "07FCC3",
+      "count": 12,
+      "role": "Mode ten common tail.",
+      "m": 8,
+      "x": 8,
+      "notes": {
+        "07FCC3": "Set A16 X16 for motion and the two separate helpers.",
+        "07FCCA": "Advance horizontal accumulator.",
+        "07FCCC": "Call word-width sibling.",
+        "07FCCF": "Adjacent $FDDC requires word widths and performs a separate operation.",
+        "07FCD7": "Toggle bit zero.",
+        "07FCD9": "Restore byte registers. The bypass step also enters here.",
+        "07FCDB": "Return A8 X8."
+      }
+    },
+    {
+      "at": "07FCDC",
+      "count": 30,
+      "role": "Mode ten falling transition.",
+      "m": 8,
+      "x": 8,
+      "notes": {
+        "07FCDE": "Set global transition indicator.",
+        "07FCE2": "Decrement interval.",
+        "07FCE4": "Skip when nonzero.",
+        "07FCE8": "Reload two.",
+        "07FCEA": "Y=$12 again.",
+        "07FCEC": "Pack before decrement.",
+        "07FCF1": "Reset low scratch byte.",
+        "07FCF8": "Zero stays zero.",
+        "07FCFF": "Store decremented component.",
+        "07FD03": "Count changed bytes.",
+        "07FD09": "Loop over all twelve.",
+        "07FD0B": "Count the packed sample.",
+        "07FD11": "Only an unchanged sample completes.",
+        "07FD15": "Select mode six.",
+        "07FD17": "Reset current step.",
+        "07FD19": "Reset remembered step.",
+        "07FD1D": "Clear transition status.",
+        "07FD21": "Clear the lead byte of the auxiliary block.",
+        "07FD24": "Always continue through the common tail."
+      }
+    },
+    {
+      "at": "07FD27",
+      "count": 28,
+      "role": "Check space before enqueue.",
+      "m": 8,
+      "x": 8,
+      "notes": {
+        "07FD32": "Full ring skips insertion but refreshes the timer.",
+        "07FD41": "Duplicate skips insertion.",
+        "07FD45": "Previous mode at least four takes the other branch.",
+        "07FD4C": "Requested mode below eight needs no intermediate four here.",
+        "07FD56": "Require space for the intermediate.",
+        "07FD5E": "Insert four.",
+        "07FD63": "Proceed to final candidate."
+      }
+    },
+    {
+      "at": "07FD65",
+      "count": 29,
+      "role": "Alternate intermediate, final insertion and timer.",
+      "m": 8,
+      "x": 8,
+      "notes": {
+        "07FD67": "Previous four or six skips insertion.",
+        "07FD71": "Require space.",
+        "07FD79": "Insert six.",
+        "07FD83": "Request below eight keeps that intermediate.",
+        "07FD85": "Otherwise reuse its index.",
+        "07FD87": "Wrap to sixteen positions.",
+        "07FD8D": "Store candidate.",
+        "07FD92": "Publish tail.",
+        "07FD9B": "Reset 600 on completion or skipped insertion.",
+        "07FD9F": "Narrow A.",
+        "07FDA1": "RTL ends the queue service immediately before the independent $FDA2 entry."
+      }
+    },
+    {
+      "at": "07FDA2",
+      "count": 29,
+      "role": "Pack four triples into the low WRAM staging buffer.",
+      "m": 8,
+      "x": 8,
+      "notes": {
+        "07FDA2": "A8 X8 Y8 on entry. Reset source offset once. Y is the caller destination offset.",
+        "07FDA4": "Read component c at $7F:CDA6 plus X. Successive X values are 0, 3, 6 and 9.",
+        "07FDA9": "Two eight-bit shifts discard original bits seven and six.",
+        "07FDAA": "Move this byte to the hidden high accumulator.",
+        "07FDAB": "Replace the low byte with zero.",
+        "07FDAD": "Change only A to sixteen bits. Both indexes remain bytes.",
+        "07FDAF": "Save ((c AND $3F) << 10) as a word.",
+        "07FDB2": "Read b and its neighbor c together.",
+        "07FDB6": "Discard the neighbor. All eight bits of b remain, without a five-bit mask.",
+        "07FDB9": "Exchange bytes to form b << 8.",
+        "07FDBC": "Three word shifts produce b << 5.",
+        "07FDBD": "Combine with the high contribution by OR.",
+        "07FDC0": "Scratch now contains b and c contributions only.",
+        "07FDC3": "Read a and its neighbor b.",
+        "07FDC7": "Keep a as an unsigned byte.",
+        "07FDCA": "OR in the other two contributions. No saturation or field clamp.",
+        "07FDCD": "Store the little-endian word at DB:$0300 plus Y.",
+        "07FDD0": "A16 enters SEP. A8 resumes with the high byte retained in B.",
+        "07FDD2": "Advance the source index three times.",
+        "07FDD5": "Advance Y twice, modulo 256.",
+        "07FDD7": "Final CPX sees X=$0C. Carry and zero are set, negative is clear.",
+        "07FDD9": "Loop to the load, skipping the initial index reset.",
+        "07FDDB": "RTS with X=$0C, Y advanced by eight and final low result in A. B retains its high byte. V unchanged. None of the four callers tests the result flags."
+      }
+    },
+    {
+      "at": "07FDDC",
+      "count": 31,
+      "role": "Separate word-width helper after the packing routine.",
+      "m": 16,
+      "x": 16,
+      "notes": {
+        "07FDDC": "Independent entry with X16. The $FDA2 loop already returned.",
+        "07FDE2": "Use toggle bit zero.",
+        "07FDE7": "Store offset zero or $0044 in scratch.",
+        "07FDEA": "Start at $14.",
+        "07FDF3": "Below $21 use the terminal path.",
+        "07FDF8": "Clamp to $00E0.",
+        "07FE0E": "Store first address word.",
+        "07FE15": "Second address is $88 later.",
+        "07FE1D": "Consume $20.",
+        "07FE20": "Loop with index advanced by three."
+      }
+    },
+    {
+      "at": "07FE22",
+      "count": 16,
+      "role": "Terminate both lists.",
+      "m": 16,
+      "x": 16,
+      "notes": {
+        "07FE22": "Mark final count.",
+        "07FE32": "Store the first final address.",
+        "07FE39": "Store the second final address.",
+        "07FE3F": "Clear first terminator word.",
+        "07FE42": "Clear second terminator.",
+        "07FE45": "Return with A16 X16."
+      }
+    },
+    {
+      "at": "07FE46",
+      "count": 35,
+      "role": "Mode ten offset helper.",
+      "m": 16,
+      "x": 16,
+      "notes": {
+        "07FE4C": "Choose the working area from +$0F bit zero.",
+        "07FE5F": "Write $0020 as the loop counter.",
+        "07FE64": "Mask the local position to five bits.",
+        "07FE76": "Store a computed offset.",
+        "07FE85": "Inclusive decrement loop performs 33 writes.",
+        "07FE89": "Skip the position change until the countdown expires.",
+        "07FE8E": "Reload three.",
+        "07FE90": "Increment the local position.",
+        "07FE92": "Return A16 X16 to the $FDDC call."
+      }
+    },
+    {
+      "at": "07FF03",
+      "count": 15,
+      "role": "Select a candidate by coordinates.",
+      "m": 8,
+      "x": 8,
+      "notes": {
+        "07FF0B": "Sign-clear distance from $0400 selects zero.",
+        "07FF0D": "Start the three-byte threshold scan.",
+        "07FF12": "Read a threshold word.",
+        "07FF15": "A negative word goes straight to the return.",
+        "07FF1A": "Stop on the signed comparison branch.",
+        "07FF22": "Advance by three.",
+        "07FF1C": "On a failed comparison, retain this row base in Y before X moves to the next threshold."
+      }
+    },
+    {
+      "at": "07FF24",
+      "count": 11,
+      "role": "Resolve a four-way choice.",
+      "m": 16,
+      "x": 8,
+      "notes": {
+        "07FF24": "Restore byte A after the word comparisons.",
+        "07FF26": "Save selector base from Y.",
+        "07FF29": "Draw a random value.",
+        "07FF2D": "Keep two bits.",
+        "07FF34": "The checked range under DB $06 contains modes zero, two and eight.",
+        "07FF37": "Store the candidate in scratch.",
+        "07FF3A": "Negative sentinel can enter this SEP with A16.",
+        "07FF3C": "Return with X still the threshold offset."
+      }
+    },
+    {
+      "at": "07FF3D",
+      "count": 4,
+      "role": "Force mode zero for the alternate Y range.",
+      "m": 16,
+      "x": 8,
+      "notes": {
+        "07FF3D": "Narrow A.",
+        "07FF41": "Write zero. This path did not reset X."
+      }
+    },
+    {
+      "at": "07FF45",
+      "count": 14,
+      "role": "Reset the four source triples.",
+      "m": 8,
+      "x": 8,
+      "notes": {
+        "07FF45": "Byte zero.",
+        "07FF47": "Begin clearing twelve consecutive bytes.",
+        "07FF53": "Second triple.",
+        "07FF5F": "Third triple.",
+        "07FF6B": "Fourth triple.",
+        "07FF73": "Final byte at $7F:CDAF.",
+        "07FF77": "Return to either initialization branch."
+      }
+    },
+    {
+      "at": "08CB42",
+      "count": 13,
+      "role": "Candidate draw.",
+      "m": 8,
+      "x": 8,
+      "notes": {
+        "08CB42": "Save caller status.",
+        "08CB50": "Commit high RNG byte.",
+        "08CB57": "Commit low RNG byte. Neither X nor Y is overwritten.",
+        "08CB5A": "Restore caller widths."
+      }
+    },
+    {
+      "at": "08CB5B",
+      "count": 1,
+      "role": "Candidate draw return.",
+      "m": 8,
+      "x": 8,
+      "notes": {
+        "08CB5B": "Return A8 X8 to $07:FF2D."
+      }
+    },
+    {
+      "at": "80D008",
+      "count": 19,
+      "role": "Normal $1818 pool traversal.",
+      "m": 8,
+      "x": 8,
+      "notes": {
+        "80D00A": "Forty records of $20 bytes.",
+        "80D00D": "Make record the direct page.",
+        "80D00E": "A16 reaches SEP. Force byte registers before dispatch.",
+        "80D012": "Skip inactive entries.",
+        "80D018": "Read pool-local selector.",
+        "80D01A": "Double the byte.",
+        "80D01C": "JSR indexed by ID into $F653.",
+        "80D01F": "After return, REP restores word A and clears carry regardless of previous widths.",
+        "80D028": "End before $1D18."
+      }
+    },
+    {
+      "at": "80D02D",
+      "count": 14,
+      "role": "Restricted controller pass.",
+      "m": 8,
+      "x": 8,
+      "notes": {
+        "80D033": "Force byte registers.",
+        "80D039": "Positive active markers skip the controller call.",
+        "80D043": "Same table for negative active markers.",
+        "80D046": "Move to scan continuation."
+      }
+    },
+    {
+      "at": "80F754",
+      "count": 2,
+      "role": "Table $F653 bridge for $19.",
+      "m": 8,
+      "x": 8,
+      "notes": {
+        "80F754": "Full operand $07:F6C9 establishes physical program bank $07 for the short calls.",
+        "80F758": "Return to the selected traversal."
+      }
+    }
+  ],
+  "fields": [
+    {
+      "base": "WRAM",
+      "offset": "$7F:CDA4",
+      "size": 12,
+      "meaning": "Four triples of bytes a, b and c. The helper walks by three. The callers mutate individual bytes at unit stride. Reset writes all twelve bytes.",
+      "refs": [
+        "07FF47",
+        "07FF73",
+        "07FDA4",
+        "07FDB2",
+        "07FDC3",
+        "07FB36",
+        "07FBAD",
+        "07FC9D",
+        "07FCFF"
+      ]
+    },
+    {
+      "base": "DB $06 low WRAM mirror",
+      "offset": "$0000",
+      "size": 2,
+      "meaning": "Word scratch first receives ((c AND $3F) << 10), then that OR (b << 5). The helper leaves the fourth partial result here. The caller immediately replaces its low byte with a count.",
+      "refs": [
+        "07FDAF",
+        "07FDC0",
+        "07FB1F",
+        "07FB9F",
+        "07FC86",
+        "07FCF1"
+      ]
+    },
+    {
+      "base": "DB $06 low WRAM mirror",
+      "offset": "$0300+Y",
+      "size": 8,
+      "meaning": "Four little-endian words. Initial Y=$1A selects $031A..$0321. Initial Y=$12 selects $0312..$0319. Both actual ranges avoid index wrap.",
+      "refs": [
+        "07FB18",
+        "07FB98",
+        "07FC7F",
+        "07FCEA",
+        "07FDCD",
+        "07FDD5"
+      ]
+    },
+    {
+      "base": "DB $06 low WRAM mirror",
+      "offset": "$00A1",
+      "size": 1,
+      "meaning": "Incremented once for every completed sample, including an unchanged final pass. The packer itself leaves this byte alone.",
+      "refs": [
+        "07FB42",
+        "07FBB9",
+        "07FCA9",
+        "07FD0B"
+      ]
+    },
+    {
+      "base": "DB $06 control tables",
+      "offset": "$E9C9",
+      "size": 12,
+      "meaning": "Same ascending targets on both paths. The highest of twelve bytes is fifteen. A reset-to-target transition therefore needs fifteen changing samples followed by one unchanged sample.",
+      "refs": [
+        "07FB26",
+        "07FC8D"
+      ]
+    },
+    {
+      "base": "Controller $19, D at $1818 plus slot times $20",
+      "offset": "+$01",
+      "size": 1,
+      "meaning": "State zero checks duplicates and initializes. Two runs the request logic.",
+      "refs": [
+        "07F6C9",
+        "07F716"
+      ]
+    },
+    {
+      "base": "Controller $19, D at $1818 plus slot times $20",
+      "offset": "+$02",
+      "size": 1,
+      "meaning": "Even mode offset into $07:F810. Eight and ten reach the two packing paths.",
+      "refs": [
+        "07F718",
+        "07F802",
+        "07F806",
+        "07FC00",
+        "07FD15"
+      ]
+    },
+    {
+      "base": "Controller $19, D at $1818 plus slot times $20",
+      "offset": "+$03",
+      "size": 1,
+      "meaning": "Current even step. Zero setup, two increasing, four holding, six decreasing and eight bypass.",
+      "refs": [
+        "07F766",
+        "07F76D",
+        "07F7F3",
+        "07FA72",
+        "07FC0D"
+      ]
+    },
+    {
+      "base": "Controller $19, D at $1818 plus slot times $20",
+      "offset": "+$0A",
+      "size": 1,
+      "meaning": "Family one ID $19, checked across other active records. A separately allocated $1318 child also receives numeric ID $19.",
+      "refs": [
+        "80D018",
+        "07F6FC",
+        "07F702",
+        "07F750"
+      ]
+    },
+    {
+      "base": "Controller $19, D at $1818 plus slot times $20",
+      "offset": "+$0B",
+      "size": 1,
+      "meaning": "Saved step restored on ordinary updates. It is independent of a temporary override to +$03.",
+      "refs": [
+        "07F76B",
+        "07F7F5",
+        "07FA8A",
+        "07FB50",
+        "07FC25",
+        "07FCBB",
+        "07FD19"
+      ]
+    },
+    {
+      "base": "Controller $19, D at $1818 plus slot times $20",
+      "offset": "+$0C",
+      "size": 2,
+      "meaning": "Mode eight auxiliary pointer. In mode ten reused as a rolling position for the offset helper.",
+      "refs": [
+        "07FAE5",
+        "07FBCD",
+        "07FC5A",
+        "07FE62",
+        "07FE90"
+      ]
+    },
+    {
+      "base": "Controller $19, D at $1818 plus slot times $20",
+      "offset": "+$0E",
+      "size": 1,
+      "meaning": "Interval countdown. Initialize one, decrement before testing, reload two at each sample. The holding path leaves the count in place.",
+      "refs": [
+        "07FAB5",
+        "07FB0E",
+        "07FB16",
+        "07FB90",
+        "07FC4B",
+        "07FC75",
+        "07FC7D",
+        "07FCE2"
+      ]
+    },
+    {
+      "base": "Controller $19, D at $1818 plus slot times $20",
+      "offset": "+$0F",
+      "size": 1,
+      "meaning": "Mode ten toggles bit zero through a word operation. Both word helpers test that bit.",
+      "refs": [
+        "07FC2B",
+        "07FDE1",
+        "07FE4B",
+        "07FCD4",
+        "07FCD7"
+      ]
+    },
+    {
+      "base": "Controller $19, D at $1818 plus slot times $20",
+      "offset": "+$10",
+      "size": 1,
+      "meaning": "Previous threshold index. Upper neighbor of the toggle during the word XOR.",
+      "refs": [
+        "07F785",
+        "07F7A2",
+        "07FCD7"
+      ]
+    },
+    {
+      "base": "Controller $19, D at $1818 plus slot times $20",
+      "offset": "+$1E",
+      "size": 1,
+      "meaning": "Auxiliary allocation marker in mode eight.",
+      "refs": [
+        "07FACE",
+        "07FB05",
+        "07FBC7"
+      ]
+    },
+    {
+      "base": "Controller $19, D at $1818 plus slot times $20",
+      "offset": "+$1F",
+      "size": 1,
+      "meaning": "Hold counter. Twenty when the auxiliary allocation succeeds in mode eight and unconditionally in mode ten. Blocks request consumption while nonzero.",
+      "refs": [
+        "07F7CF",
+        "07FAE9",
+        "07FB5F",
+        "07FC73",
+        "07FCC1"
+      ]
+    },
+    {
+      "base": "WRAM",
+      "offset": "$7F:CD90",
+      "size": 16,
+      "meaning": "Circular mode list with four-bit indexes. The successor fetch at $07:F7E1 uses X before the head is masked.",
+      "refs": [
+        "07F733",
+        "07F7E1",
+        "07F7E7",
+        "07FD5E",
+        "07FD79",
+        "07FD8D"
+      ]
+    },
+    {
+      "base": "WRAM",
+      "offset": "$7F:CDA0",
+      "size": 1,
+      "meaning": "Current request head.",
+      "refs": [
+        "07F727",
+        "07F7D1",
+        "07F7E9"
+      ]
+    },
+    {
+      "base": "WRAM",
+      "offset": "$7F:CDA1",
+      "size": 1,
+      "meaning": "Last queued index.",
+      "refs": [
+        "07F72B",
+        "07F7D5",
+        "07FD92"
+      ]
+    },
+    {
+      "base": "WRAM",
+      "offset": "$7F:CDA2",
+      "size": 1,
+      "meaning": "Transition status gating requests. Set on initialization and byte changes, cleared on completion.",
+      "refs": [
+        "07F7C7",
+        "07FA8C",
+        "07FB2D",
+        "07FB57",
+        "07FC27",
+        "07FC94",
+        "07FCB3",
+        "07FD1D"
+      ]
+    },
+    {
+      "base": "WRAM",
+      "offset": "$7F:CDA3",
+      "size": 1,
+      "meaning": "Published current mode. Immediately precedes the twelve working bytes.",
+      "refs": [
+        "07F72F",
+        "07F808"
+      ]
+    },
+    {
+      "base": "WRAM",
+      "offset": "$7F:CDB0",
+      "size": 2,
+      "meaning": "Request timer immediately following the source range. Set to one initially and reset to $0258 after queue processing.",
+      "refs": [
+        "07F73F",
+        "07F77C",
+        "07FD9B"
+      ]
+    },
+    {
+      "base": "DB $06 low WRAM mirror",
+      "offset": "$1F55",
+      "size": 1,
+      "meaning": "Mode eight indicator set during rising and falling. Terminal clearing on descent is conditional on the auxiliary marker.",
+      "refs": [
+        "07FB0B",
+        "07FB52",
+        "07FB8D",
+        "07FBDA"
+      ]
+    },
+    {
+      "base": "DB $06 control tables",
+      "offset": "$E91B",
+      "size": 27,
+      "meaning": "Nine records containing a threshold word and one selector base. The base in Y is loaded before the loop and on each failed comparison, before incrementing X.",
+      "refs": [
+        "07FF0F",
+        "07FF12",
+        "07FF17",
+        "07FF1C"
+      ]
+    },
+    {
+      "base": "DB $06 control tables",
+      "offset": "$E938",
+      "size": 28,
+      "meaning": "Selector bases up to $18 plus a draw masked to three give indexes 0..27. Only values zero, two and eight occur in this range.",
+      "refs": [
+        "07FF26",
+        "07FF2D",
+        "07FF30",
+        "07FF34"
+      ]
+    }
+  ],
+  "pointers": [
+    {
+      "at": "07F6DB",
+      "use": "07F6DA",
+      "width": 2,
+      "target": "07F6E2",
+      "bank": "07",
+      "meaning": "Otherwise normalize widths and release."
+    },
+    {
+      "at": "07F6DE",
+      "use": "07F6CB",
+      "width": 2,
+      "target": "07F6E9",
+      "bank": "07",
+      "meaning": "Controller state +$00, program-bank word."
+    },
+    {
+      "at": "07F6E0",
+      "use": "07F6CB",
+      "width": 2,
+      "target": "07F75D",
+      "bank": "07",
+      "meaning": "Controller state +$02, program-bank word."
+    },
+    {
+      "at": "07F6E5",
+      "use": "07F6E4",
+      "width": 3,
+      "target": "00DB5C",
+      "bank": "00",
+      "meaning": "Clear the record header."
+    },
+    {
+      "at": "07F746",
+      "use": "07F745",
+      "width": 3,
+      "target": "00DB1C",
+      "bank": "00",
+      "meaning": "Allocate in the separate $1318 pool with word X returned."
+    },
+    {
+      "at": "07F783",
+      "use": "07F782",
+      "width": 2,
+      "target": "07FF03",
+      "bank": "07",
+      "meaning": "Select a candidate in $0000."
+    },
+    {
+      "at": "07F7BE",
+      "use": "07F7BD",
+      "width": 3,
+      "target": "07FD27",
+      "bank": "07",
+      "meaning": "Enqueue using the explicit $07 bank byte."
+    },
+    {
+      "at": "07F810",
+      "use": "07F80D",
+      "width": 2,
+      "target": "07F81C",
+      "bank": "07",
+      "meaning": "Queued mode +$00, program-bank word."
+    },
+    {
+      "at": "07F812",
+      "use": "07F80D",
+      "width": 2,
+      "target": "07F86F",
+      "bank": "07",
+      "meaning": "Queued mode +$02, program-bank word."
+    },
+    {
+      "at": "07F814",
+      "use": "07F80D",
+      "width": 2,
+      "target": "07F980",
+      "bank": "07",
+      "meaning": "Queued mode +$04, program-bank word."
+    },
+    {
+      "at": "07F816",
+      "use": "07F80D",
+      "width": 2,
+      "target": "07F9F8",
+      "bank": "07",
+      "meaning": "Queued mode +$06, program-bank word."
+    },
+    {
+      "at": "07F818",
+      "use": "07F80D",
+      "width": 2,
+      "target": "07FA72",
+      "bank": "07",
+      "meaning": "Queued mode +$08, program-bank word."
+    },
+    {
+      "at": "07F81A",
+      "use": "07F80D",
+      "width": 2,
+      "target": "07FC0D",
+      "bank": "07",
+      "meaning": "Queued mode +$0A, program-bank word."
+    },
+    {
+      "at": "07FA77",
+      "use": "07FA74",
+      "width": 2,
+      "target": "07FA81",
+      "bank": "07",
+      "meaning": "Mode eight step +$00, program-bank word."
+    },
+    {
+      "at": "07FA79",
+      "use": "07FA74",
+      "width": 2,
+      "target": "07FB09",
+      "bank": "07",
+      "meaning": "Mode eight step +$02, program-bank word."
+    },
+    {
+      "at": "07FA7B",
+      "use": "07FA74",
+      "width": 2,
+      "target": "07FB55",
+      "bank": "07",
+      "meaning": "Mode eight step +$04, program-bank word."
+    },
+    {
+      "at": "07FA7D",
+      "use": "07FA74",
+      "width": 2,
+      "target": "07FB87",
+      "bank": "07",
+      "meaning": "Mode eight step +$06, program-bank word."
+    },
+    {
+      "at": "07FA7F",
+      "use": "07FA74",
+      "width": 2,
+      "target": "07FB86",
+      "bank": "07",
+      "meaning": "Mode eight step +$08, program-bank word."
+    },
+    {
+      "at": "07FAB8",
+      "use": "07FAB7",
+      "width": 2,
+      "target": "07FF45",
+      "bank": "07",
+      "meaning": "Clear all source bytes."
+    },
+    {
+      "at": "07FAD3",
+      "use": "07FAD2",
+      "width": 3,
+      "target": "00DAE5",
+      "bank": "00",
+      "meaning": "Request an auxiliary type 3 object. Both exits retain X16."
+    },
+    {
+      "at": "07FB1B",
+      "use": "07FB1A",
+      "width": 2,
+      "target": "07FDA2",
+      "bank": "07",
+      "meaning": "JSR in bank $07. The current twelve bytes are read before any increment."
+    },
+    {
+      "at": "07FB27",
+      "use": "07FB26",
+      "width": 2,
+      "target": "06E9C9",
+      "bank": "06",
+      "meaning": "Absolute indexed target base under DB $06 in mode eight."
+    },
+    {
+      "at": "07FB9B",
+      "use": "07FB9A",
+      "width": 2,
+      "target": "07FDA2",
+      "bank": "07",
+      "meaning": "Pack the old bytes before any decrement."
+    },
+    {
+      "at": "07FC12",
+      "use": "07FC0F",
+      "width": 2,
+      "target": "07FC1C",
+      "bank": "07",
+      "meaning": "Mode ten step +$00, program-bank word."
+    },
+    {
+      "at": "07FC14",
+      "use": "07FC0F",
+      "width": 2,
+      "target": "07FC75",
+      "bank": "07",
+      "meaning": "Mode ten step +$02, program-bank word."
+    },
+    {
+      "at": "07FC16",
+      "use": "07FC0F",
+      "width": 2,
+      "target": "07FCBD",
+      "bank": "07",
+      "meaning": "Mode ten step +$04, program-bank word."
+    },
+    {
+      "at": "07FC18",
+      "use": "07FC0F",
+      "width": 2,
+      "target": "07FCDC",
+      "bank": "07",
+      "meaning": "Mode ten step +$06, program-bank word."
+    },
+    {
+      "at": "07FC1A",
+      "use": "07FC0F",
+      "width": 2,
+      "target": "07FCD9",
+      "bank": "07",
+      "meaning": "Mode ten step +$08, program-bank word."
+    },
+    {
+      "at": "07FC4E",
+      "use": "07FC4D",
+      "width": 2,
+      "target": "07FF45",
+      "bank": "07",
+      "meaning": "Clear all twelve source bytes."
+    },
+    {
+      "at": "07FC82",
+      "use": "07FC81",
+      "width": 2,
+      "target": "07FDA2",
+      "bank": "07",
+      "meaning": "Pack before moving the source toward its target."
+    },
+    {
+      "at": "07FC8E",
+      "use": "07FC8D",
+      "width": 2,
+      "target": "06E9C9",
+      "bank": "06",
+      "meaning": "Same twelve-byte target base in mode ten."
+    },
+    {
+      "at": "07FCCD",
+      "use": "07FCCC",
+      "width": 2,
+      "target": "07FE46",
+      "bank": "07",
+      "meaning": "Call word-width sibling."
+    },
+    {
+      "at": "07FCD0",
+      "use": "07FCCF",
+      "width": 2,
+      "target": "07FDDC",
+      "bank": "07",
+      "meaning": "Adjacent $FDDC requires word widths and performs a separate operation."
+    },
+    {
+      "at": "07FCED",
+      "use": "07FCEC",
+      "width": 2,
+      "target": "07FDA2",
+      "bank": "07",
+      "meaning": "Pack before decrement."
+    },
+    {
+      "at": "07FD25",
+      "use": "07FD24",
+      "width": 2,
+      "target": "07FCC3",
+      "bank": "07",
+      "meaning": "Always continue through the common tail."
+    },
+    {
+      "at": "07FDA5",
+      "use": "07FDA4",
+      "width": 3,
+      "target": "7FCDA6",
+      "bank": "7F",
+      "meaning": "Long-indexed component c base. Add X=0,3,6,9."
+    },
+    {
+      "at": "07FDB3",
+      "use": "07FDB2",
+      "width": 3,
+      "target": "7FCDA5",
+      "bank": "7F",
+      "meaning": "Long-indexed component b base. A16 reads b and c."
+    },
+    {
+      "at": "07FDC4",
+      "use": "07FDC3",
+      "width": 3,
+      "target": "7FCDA4",
+      "bank": "7F",
+      "meaning": "Long-indexed component a base. A16 reads a and b."
+    },
+    {
+      "at": "07FF13",
+      "use": "07FF12",
+      "width": 2,
+      "target": "06E91B",
+      "bank": "06",
+      "meaning": "Nine three-byte records followed by the $FFFF threshold sentinel."
+    },
+    {
+      "at": "07FF2A",
+      "use": "07FF29",
+      "width": 3,
+      "target": "08CB42",
+      "bank": "08",
+      "meaning": "Draw a random value."
+    },
+    {
+      "at": "07FF35",
+      "use": "07FF34",
+      "width": 2,
+      "target": "06E938",
+      "bank": "06",
+      "meaning": "Absolute indexed candidate table under DB $06."
+    },
+    {
+      "at": "80F685",
+      "use": "80D01C",
+      "width": 2,
+      "target": "80F754",
+      "bank": "80",
+      "meaning": "Family one ID $19 doubles to offset $32. The restricted $80:D043 call uses the same word."
+    },
+    {
+      "at": "80F755",
+      "use": "80F754",
+      "width": 3,
+      "target": "07F6C9",
+      "bank": "07",
+      "meaning": "Full operand $07:F6C9 establishes physical program bank $07 for the short calls."
+    }
+  ]
+}

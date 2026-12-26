@@ -1,0 +1,1202 @@
+{
+  "id": "x1-actor-5f",
+  "game": "X1",
+  "title": "Rangda Bangda nose, room commands and linked follower",
+  "summary": "No direct family 3 placement for $5F in the 13 stage lists. Stage $0A event 76 at $85:A2B3 is room $5D, parameter 0, (5344,128). It requests eyes and nose only after $1E56 reaches $1400. Unlike the short-circuit Add chain in RangdaRoom.Admit, the native room attempts the nose even after eye allocation failure. The $88:B216 span of $23C bytes matches the X1RangdaTests checksum and the HunterBaseStudio Rangda.Nose entry. The common M8/X8 dispatch uses DBR $86 as established at $80:801B. Native lowering schedules setup on overshoot. Exposure, RNG and follower creation occur on the next update. RangdaPart.AdvanceNose draws and exposes on the crossing itself. Native reflection consumes prior terrain bits before an integer socket test and preserves fractions on snap. Managed NearSocket compares vector deltas and restores the whole center. Capture also precedes a separate setup update before the first rising step.",
+  "sources": [
+    "XSharp.Bosses.X1/RangdaPart.cs",
+    "XSharp.Bosses.X1/Controllers/RangdaPattern.cs",
+    "XSharp.Bosses.X1/RangdaRoom.cs",
+    "XSharp.Tests/X1RangdaTests.cs",
+    "docs/bosses/encounters/X1-Rangda.md"
+  ],
+  "blocks": [
+    {
+      "at": "80D556",
+      "m": 8,
+      "x": 8,
+      "role": "Dispatch a family 3 actor with M8/X8.",
+      "notes": {
+        "80D556": "Double the ID in +$0A for the bank $80 word table.",
+        "80D55A": "Room $5D and nose $5F share this dispatcher."
+      },
+      "count": 4
+    },
+    {
+      "at": "80FB98",
+      "m": 8,
+      "x": 8,
+      "role": "Actor $5D bridge.",
+      "notes": {
+        "80FB98": "The long call returns via RTL to the local RTS."
+      },
+      "count": 2
+    },
+    {
+      "at": "80FBA2",
+      "m": 8,
+      "x": 8,
+      "role": "Actor $5F bridge.",
+      "notes": {
+        "80FBA2": "The long call returns via RTL to the local RTS."
+      },
+      "count": 2
+    },
+    {
+      "at": "88A985",
+      "m": 8,
+      "x": 8,
+      "role": "Enter room controller $5D.",
+      "notes": {
+        "88A987": "Even room states index program-bank words."
+      },
+      "count": 2
+    },
+    {
+      "at": "88A990",
+      "m": 8,
+      "x": 8,
+      "role": "Room initialization dispatcher.",
+      "notes": {
+        "88A992": "Substate $04 leads to the position test."
+      },
+      "count": 2
+    },
+    {
+      "at": "88A9E0",
+      "m": 8,
+      "x": 8,
+      "role": "Create the parts when the room coordinate matches.",
+      "notes": {
+        "88A9EA": "Proceed only at word $1E56 = $1400.",
+        "88A9EE": "Advance before any allocation. No rollback here.",
+        "88A9F4": "Attempt the two eyes first.",
+        "88A9F7": "Try the nose independently of eye allocation."
+      },
+      "count": 12
+    },
+    {
+      "at": "88AD1A",
+      "m": 8,
+      "x": 8,
+      "role": "Request a large slot.",
+      "notes": {
+        "88AD1A": "The allocator checks 15 slot headers, returning X16 with Z set on a free word."
+      },
+      "count": 1
+    },
+    {
+      "at": "88AD1E",
+      "m": 8,
+      "x": 16,
+      "role": "Initialize nose and retain a near link.",
+      "notes": {
+        "88AD1E": "Failure skips the active flag, ID and room link.",
+        "88AD25": "Install ID $5F at +$0A of the new actor.",
+        "88AD28": "Save the actor address in the room.",
+        "88AD2F": "Write integer coordinates ($1480,$0088)."
+      },
+      "count": 10
+    },
+    {
+      "at": "88AD38",
+      "m": 8,
+      "x": 16,
+      "role": "Restore byte widths.",
+      "notes": {
+        "88AD38": "Failed M8 and successful M16 paths both execute SEP before RTS."
+      },
+      "count": 2
+    },
+    {
+      "at": "88AA80",
+      "m": 8,
+      "x": 8,
+      "role": "Room attack and health service.",
+      "notes": {
+        "88AA82": "Use even attack offset +$02.",
+        "88AA85": "Refresh aggregate HP after the attack handler."
+      },
+      "count": 4
+    },
+    {
+      "at": "88AB77",
+      "m": 8,
+      "x": 8,
+      "role": "Room command sequence for the nose.",
+      "notes": {
+        "88AB79": "Dispatch by room phase +$03."
+      },
+      "count": 2
+    },
+    {
+      "at": "88AB84",
+      "m": 8,
+      "x": 8,
+      "role": "Check availability.",
+      "notes": {
+        "88AB87": "A negative nose status cancels the attack."
+      },
+      "count": 5
+    },
+    {
+      "at": "88AB8E",
+      "m": 8,
+      "x": 8,
+      "role": "Request wall motion.",
+      "notes": {
+        "88AB92": "Clear acknowledgement before issuing command 2."
+      },
+      "count": 5
+    },
+    {
+      "at": "88AB9A",
+      "m": 8,
+      "x": 8,
+      "role": "Release the nose when walls acknowledge.",
+      "notes": {
+        "88AB9D": "Wait for nonzero $1F42.",
+        "88ABA5": "Fetch the 16-bit nose address without a null test.",
+        "88ABA9": "Select nose motion 2 and clear its phase."
+      },
+      "count": 11
+    },
+    {
+      "at": "88ABB2",
+      "m": 8,
+      "x": 8,
+      "role": "Check completed motion.",
+      "notes": {
+        "88ABB5": "Nonzero nose status still busy or destroyed.",
+        "88ABBD": "When the two eye bytes AND to $80, repeat from command phase 2."
+      },
+      "count": 9
+    },
+    {
+      "at": "88ABC6",
+      "m": 8,
+      "x": 8,
+      "role": "Request wall return.",
+      "notes": {
+        "88ABCC": "Command 4, with room phase already at 6."
+      },
+      "count": 4
+    },
+    {
+      "at": "88ABCF",
+      "m": 8,
+      "x": 8,
+      "role": "Wait or cancel.",
+      "notes": {
+        "88ABCF": "Positive status waits. Negative resets both room selectors."
+      },
+      "count": 4
+    },
+    {
+      "at": "88ABD6",
+      "m": 8,
+      "x": 8,
+      "role": "Complete wall cycle.",
+      "notes": {
+        "88ABD9": "Reset only after acknowledgement."
+      },
+      "count": 5
+    },
+    {
+      "at": "88AD66",
+      "m": 8,
+      "x": 8,
+      "role": "Combine health from the three links.",
+      "notes": {
+        "88AD68": "Load eye links +$33 and +$35 in order.",
+        "88AD7C": "Read nose +$27 through the room pointer.",
+        "88AD81": "Sum seven-bit values and force bit 7 in room health."
+      },
+      "count": 20
+    },
+    {
+      "at": "88AA57",
+      "m": 8,
+      "x": 8,
+      "role": "Room gate before command dispatch.",
+      "notes": {
+        "88AA63": "Include nose status in the AND of all three parts.",
+        "88AA68": "Continue normal dispatch unless the common byte equals $80.",
+        "88AA73": "With nonzero low seven bits at $0BCF select room state 4."
+      },
+      "count": 17
+    },
+    {
+      "at": "88B216",
+      "m": 8,
+      "x": 8,
+      "role": "Nose $5F main selector.",
+      "notes": {
+        "88B218": "Use +$01 as an even byte offset without a range check."
+      },
+      "count": 2
+    },
+    {
+      "at": "88B221",
+      "m": 8,
+      "x": 8,
+      "role": "Initialize once, returning before active update.",
+      "notes": {
+        "88B221": "Common actor init sets +$01=2 and clears velocities.",
+        "88B22B": "Start with response row 7, HP 12 and contact value 6.",
+        "88B237": "Build near pointer $D55B in +$20/21.",
+        "88B241": "Cache the attribute byte for restoration."
+      },
+      "count": 17
+    },
+    {
+      "at": "88B244",
+      "m": 8,
+      "x": 8,
+      "role": "Run motion, hit and contact checks, cooldown, terrain and finalization in order.",
+      "notes": {
+        "88B246": "Restore +$11 before motion.",
+        "88B24A": "Call motion through the +$02 selector.",
+        "88B253": "Bit 6 set keeps +$30=1 and skips both checks.",
+        "88B257": "Exposed path clears +$30 and scans for incoming hits.",
+        "88B25B": "Zero bypasses hit feedback but still reaches contact.",
+        "88B25D": "Positive skips the lethal path. Negative selects main state 4.",
+        "88B263": "Attempt debris immediately. Disposal waits for state 4.",
+        "88B26C": "Clear bits 1 through 3 of the restored attributes.",
+        "88B270": "Issue feedback request $13.",
+        "88B276": "Select row 5 before starting countdown.",
+        "88B27C": "Run the contact service even on a nonzero hit.",
+        "88B284": "Decrement on the hit update too, leaving $3B from $3C.",
+        "88B28A": "Restore row 7 when the decrement reaches zero, after the scan.",
+        "88B28C": "Terrain refreshes the contact byte consumed by later motion.",
+        "88B290": "Tail return through the common service."
+      },
+      "count": 33
+    },
+    {
+      "at": "88B29C",
+      "m": 8,
+      "x": 8,
+      "role": "Latch idle setup once.",
+      "notes": {
+        "88B2A0": "Set phase 1 as a local initialized marker.",
+        "88B2A6": "Publish idle, then set bit 6 and start sequence 2."
+      },
+      "count": 11
+    },
+    {
+      "at": "88B2B4",
+      "m": 8,
+      "x": 8,
+      "role": "Lowering phase table.",
+      "notes": {
+        "88B2B6": "Even +$03 indexes bank $88 words."
+      },
+      "count": 2
+    },
+    {
+      "at": "88B2BF",
+      "m": 8,
+      "x": 8,
+      "role": "Open.",
+      "notes": {
+        "88B2C9": "Mark busy and start sequence 3."
+      },
+      "count": 9
+    },
+    {
+      "at": "88B2D3",
+      "m": 8,
+      "x": 8,
+      "role": "Wait for opening completion.",
+      "notes": {
+        "88B2D5": "Negative +$0F selects phase 4 and vertical speed $FF00.",
+        "88B2E3": "Tick the sequence after checking completion."
+      },
+      "count": 10
+    },
+    {
+      "at": "88B2E8",
+      "m": 8,
+      "x": 8,
+      "role": "Lower by one pixel per update.",
+      "notes": {
+        "88B2E8": "The Y service subtracts signed 8.8 velocity.",
+        "88B2F3": "Stay while integer Y <= $0090. On overshoot clamp only its integer part.",
+        "88B2FB": "Schedule bounce setup for next update. Bit 6 remains set.",
+        "88B2FF": "Both incoming accumulator widths normalize here."
+      },
+      "count": 12
+    },
+    {
+      "at": "88B302",
+      "m": 8,
+      "x": 8,
+      "role": "Select the first bounce direction.",
+      "notes": {
+        "88B304": "Any nonzero local phase runs the bounce instead.",
+        "88B30A": "Clear bit 6 before this update reaches the hit service.",
+        "88B310": "One random bit gives index 0 or 4 after shifting twice.",
+        "88B319": "DBR $86 gives (+$0180,+$0180) or (-$0180,+$0180) in signed 8.8 units.",
+        "88B327": "Clear the prior reflection latch.",
+        "88B329": "Attempt follower allocation and return directly to the active loop without moving."
+      },
+      "count": 20
+    },
+    {
+      "at": "88B32C",
+      "m": 8,
+      "x": 8,
+      "role": "Reflect from saved contacts and test the integer socket before moving.",
+      "notes": {
+        "88B32E": "Either low bit negates X once.",
+        "88B334": "Latch a bounce for this excursion.",
+        "88B344": "Bits 2 or 3 independently negate Y. Corners can flip both.",
+        "88B35A": "Until bit 7 is set, skip capture.",
+        "88B35C": "Clear carry and switch to 16-bit arithmetic.",
+        "88B36A": "Reject unless X is in [$1478,$1488).",
+        "88B379": "Reject unless Y is in [$0088,$0098).",
+        "88B37E": "Restore integer X and Y without touching either fraction.",
+        "88B389": "Schedule return motion with phase zero.",
+        "88B38F": "Set bit 6 now, skipping damage checks and integration on capture."
+      },
+      "count": 49
+    },
+    {
+      "at": "88B392",
+      "m": 16,
+      "x": 8,
+      "role": "Integrate a free bounce.",
+      "notes": {
+        "88B392": "Normalize A16 on rejected capture. The unreflected path enters at $B394 with A8.",
+        "88B394": "Add X speed and subtract Y speed before later terrain checks."
+      },
+      "count": 3
+    },
+    {
+      "at": "88B399",
+      "m": 8,
+      "x": 8,
+      "role": "Return phase dispatcher.",
+      "notes": {
+        "88B39B": "Even phase offsets select setup, rise or finish."
+      },
+      "count": 2
+    },
+    {
+      "at": "88B3A4",
+      "m": 8,
+      "x": 8,
+      "role": "Set up retraction.",
+      "notes": {
+        "88B3AA": "Write $0080, half a pixel upward per later update.",
+        "88B3B2": "Start sequence 4 before the first rising step."
+      },
+      "count": 9
+    },
+    {
+      "at": "88B3B7",
+      "m": 8,
+      "x": 8,
+      "role": "Retract.",
+      "notes": {
+        "88B3C2": "If integer Y exceeds $0088 keep rising. Otherwise clamp and choose phase 4."
+      },
+      "count": 10
+    },
+    {
+      "at": "88B3CD",
+      "m": 8,
+      "x": 8,
+      "role": "Finish retraction.",
+      "notes": {
+        "88B3CF": "Negative completion clears both selectors. Idle publishes zero next update.",
+        "88B3D5": "Tick after sampling the old flags."
+      },
+      "count": 6
+    },
+    {
+      "at": "88B3DA",
+      "m": 8,
+      "x": 8,
+      "role": "Retire a defeated nose.",
+      "notes": {
+        "88B3DC": "Publish $80 to the room.",
+        "88B3DF": "Clear slot words +$00, +$02 and +$0E via shared tail."
+      },
+      "count": 3
+    },
+    {
+      "at": "88B3E3",
+      "m": 8,
+      "x": 8,
+      "role": "Try a small follower slot.",
+      "notes": {
+        "88B3E3": "Search $1928 up to $1D08 exclusive in $20 steps. Return X16."
+      },
+      "count": 1
+    },
+    {
+      "at": "88B3E7",
+      "m": 8,
+      "x": 16,
+      "role": "Set up type $3B follower.",
+      "notes": {
+        "88B3E7": "Nonzero result skips the entire setup. No retry on this bounce.",
+        "88B3F6": "Pass direction plus two as parameter.",
+        "88B3FC": "TDC gives the 16-bit parent DP. Copy its integer coordinates as well."
+      },
+      "count": 15
+    },
+    {
+      "at": "88B409",
+      "m": 8,
+      "x": 16,
+      "role": "Converge allocation outcomes.",
+      "notes": {
+        "88B409": "Both failure with A8 and success with A16 return at byte widths."
+      },
+      "count": 2
+    },
+    {
+      "at": "88B40C",
+      "m": 8,
+      "x": 8,
+      "role": "Lethal hit burst.",
+      "notes": {
+        "88B412": "Write the current attributes OR $20 to the shared byte.",
+        "88B416": "Y counts down from 15 for at most 16 attempts.",
+        "88B41D": "First failed allocation terminates the burst.",
+        "88B424": "Install small-slot ID $2B.",
+        "88B42E": "Alternate bit 6 between successful children.",
+        "88B43B": "Draw one parameter $DD through $E0 per success.",
+        "88B44D": "Repeat after copying integer coordinates."
+      },
+      "count": 30
+    },
+    {
+      "at": "80D36B",
+      "m": 8,
+      "x": 8,
+      "role": "Dispatch small-slot effects.",
+      "notes": {
+        "80D36F": "Use the small-slot ID in the independent $F3CF table."
+      },
+      "count": 4
+    },
+    {
+      "at": "80F572",
+      "m": 8,
+      "x": 8,
+      "role": "Small object $3B.",
+      "notes": {
+        "80F572": "Forward to the small-object handler."
+      },
+      "count": 2
+    },
+    {
+      "at": "80F522",
+      "m": 8,
+      "x": 8,
+      "role": "Small object $2B.",
+      "notes": {
+        "80F522": "Forward to the small-object handler."
+      },
+      "count": 2
+    },
+    {
+      "at": "82FAEA",
+      "m": 8,
+      "x": 8,
+      "role": "Follower setup and lifetime.",
+      "notes": {
+        "82FAEC": "After setup skip directly to the tick.",
+        "82FB06": "Parameter plus 5 gives sequence 7 or 8.",
+        "82FB0F": "Advance even on the initial update.",
+        "82FB17": "Negative sequence status retires the slot before reading the link."
+      },
+      "count": 20
+    },
+    {
+      "at": "82FB1B",
+      "m": 8,
+      "x": 8,
+      "role": "Follow the nose.",
+      "notes": {
+        "82FB1D": "Load the saved DP address as X16 and copy parent integer X,Y without a type check."
+      },
+      "count": 8
+    }
+  ],
+  "fields": [
+    {
+      "base": "Room DP",
+      "offset": "+$37",
+      "size": 2,
+      "meaning": "Nose slot address used to send an attack and include health. No null check at the reads.",
+      "refs": [
+        "88AD28",
+        "88ABA5",
+        "88AD7C"
+      ]
+    },
+    {
+      "base": "Room DP",
+      "offset": "+$03",
+      "size": 1,
+      "meaning": "Even command phase. Values 0, 2, 4 and 6 handle entry, acknowledgement, motion and return.",
+      "refs": [
+        "88AB77",
+        "88AB90",
+        "88ABA1",
+        "88ABC3",
+        "88ABC8"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$1F42",
+      "size": 1,
+      "meaning": "Room handshake. A nonzero value allows attack or return completion.",
+      "refs": [
+        "88AB92",
+        "88AB9A",
+        "88ABD6"
+      ]
+    },
+    {
+      "base": "Nose DP",
+      "offset": "+$01",
+      "size": 1,
+      "meaning": "Main selector 0 initialize, 2 active, 4 release.",
+      "refs": [
+        "88B216",
+        "88B261"
+      ]
+    },
+    {
+      "base": "Nose DP",
+      "offset": "+$02",
+      "size": 1,
+      "meaning": "Motion 0 socket, 2 open, 4 bounce, 6 retract. Also commanded through room link.",
+      "refs": [
+        "88ABA9",
+        "88B248",
+        "88B2FB",
+        "88B389",
+        "88B3D1"
+      ]
+    },
+    {
+      "base": "Nose DP",
+      "offset": "+$03",
+      "size": 1,
+      "meaning": "Phase reset by room or motion transitions. Idle and bounce use 1 for setup done. Other motions use even table offsets.",
+      "refs": [
+        "88ABAC",
+        "88B29C",
+        "88B2B4",
+        "88B306",
+        "88B39B",
+        "88B3C8"
+      ]
+    },
+    {
+      "base": "Nose DP",
+      "offset": "+$04",
+      "size": 3,
+      "meaning": "X fraction then little-endian integer. Capture writes only +$05/06.",
+      "refs": [
+        "88B35E",
+        "88B37E",
+        "88B3FF"
+      ]
+    },
+    {
+      "base": "Nose DP",
+      "offset": "+$07",
+      "size": 3,
+      "meaning": "Y fraction then little-endian integer. Vertical clamping preserves the fraction.",
+      "refs": [
+        "88B2F1",
+        "88B2F5",
+        "88B383",
+        "88B3C4"
+      ]
+    },
+    {
+      "base": "Nose DP",
+      "offset": "+$0F",
+      "size": 1,
+      "meaning": "Sequence status with completion in bit 7.",
+      "refs": [
+        "88B2D3",
+        "88B3CD"
+      ]
+    },
+    {
+      "base": "Nose DP",
+      "offset": "+$11",
+      "size": 1,
+      "meaning": "Working attributes restored from +$36, masked on hit and toggled for debris.",
+      "refs": [
+        "88B246",
+        "88B26C",
+        "88B42E"
+      ]
+    },
+    {
+      "base": "Nose DP",
+      "offset": "+$12",
+      "size": 1,
+      "meaning": "Value 6 during idle and 4 during opening.",
+      "refs": [
+        "88B227",
+        "88B2A4",
+        "88B2C5"
+      ]
+    },
+    {
+      "base": "Nose DP",
+      "offset": "+$1A",
+      "size": 2,
+      "meaning": "Signed X velocity, added in 8.8 units.",
+      "refs": [
+        "88B31C",
+        "88B33E"
+      ]
+    },
+    {
+      "base": "Nose DP",
+      "offset": "+$1C",
+      "size": 2,
+      "meaning": "Signed Y velocity, subtracted in 8.8 units.",
+      "refs": [
+        "88B2DD",
+        "88B2E1",
+        "88B321",
+        "88B354",
+        "88B3AA",
+        "88B3AE"
+      ]
+    },
+    {
+      "base": "Nose DP",
+      "offset": "+$20",
+      "size": 2,
+      "meaning": "Base $D55B for the radius-12 box. The separate terrain record follows at $D560 (16,16,4).",
+      "refs": [
+        "88B237",
+        "88B23B",
+        "88B28C"
+      ]
+    },
+    {
+      "base": "Nose DP",
+      "offset": "+$26",
+      "size": 1,
+      "meaning": "Contact value initialized to six.",
+      "refs": [
+        "88B233"
+      ]
+    },
+    {
+      "base": "Nose DP",
+      "offset": "+$27",
+      "size": 1,
+      "meaning": "Health initialized to 12, low seven bits included in room total.",
+      "refs": [
+        "88B22F",
+        "88AD7E"
+      ]
+    },
+    {
+      "base": "Nose DP",
+      "offset": "+$28",
+      "size": 1,
+      "meaning": "Response row 7, temporarily 5 after accepted hit.",
+      "refs": [
+        "88B22B",
+        "88B276",
+        "88B28A"
+      ]
+    },
+    {
+      "base": "Nose DP",
+      "offset": "+$2B",
+      "size": 1,
+      "meaning": "Prior terrain contacts. Mask $03 acts on X and $0C on Y.",
+      "refs": [
+        "88B32C",
+        "88B342"
+      ]
+    },
+    {
+      "base": "Nose DP",
+      "offset": "+$30",
+      "size": 1,
+      "meaning": "Collision gate set to 1 unless exposed.",
+      "refs": [
+        "88B24F",
+        "88B255"
+      ]
+    },
+    {
+      "base": "Nose DP",
+      "offset": "+$33",
+      "size": 1,
+      "meaning": "Bit 6 suppresses hit and contact checks. Bit 7 records a reflection until the next bounce setup.",
+      "refs": [
+        "88B23D",
+        "88B251",
+        "88B2AB",
+        "88B30A",
+        "88B327",
+        "88B334",
+        "88B34A",
+        "88B358",
+        "88B38F"
+      ]
+    },
+    {
+      "base": "Nose DP",
+      "offset": "+$34",
+      "size": 1,
+      "meaning": "Response countdown in active updates, including the triggering update. No explicit initialization in the nose initializer.",
+      "refs": [
+        "88B27A",
+        "88B280",
+        "88B284"
+      ]
+    },
+    {
+      "base": "Nose DP",
+      "offset": "+$35",
+      "size": 1,
+      "meaning": "Direction bit controls velocity and follower parameter.",
+      "refs": [
+        "88B312",
+        "88B3F1"
+      ]
+    },
+    {
+      "base": "Nose DP",
+      "offset": "+$36",
+      "size": 1,
+      "meaning": "Copy of starting attributes.",
+      "refs": [
+        "88B241",
+        "88B244"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$1F41",
+      "size": 1,
+      "meaning": "Nose status 0 idle, 1 busy, $80 removed. Room reads this separately from health.",
+      "refs": [
+        "88AB84",
+        "88ABB2",
+        "88B2A6",
+        "88B2C9",
+        "88B3DC"
+      ]
+    },
+    {
+      "base": "Data bank $86",
+      "offset": "$D565",
+      "size": 8,
+      "meaning": "Two four-byte velocity pairs indexed by four times the direction bit.",
+      "refs": [
+        "88B319",
+        "88B31E"
+      ]
+    },
+    {
+      "base": "Small object $3B DP",
+      "offset": "+$0B",
+      "size": 1,
+      "meaning": "Direction plus two.",
+      "refs": [
+        "88B3F6",
+        "82FB06"
+      ]
+    },
+    {
+      "base": "Small object $3B DP",
+      "offset": "+$0C",
+      "size": 2,
+      "meaning": "Owner address in low WRAM. No generation test here.",
+      "refs": [
+        "88B3FC",
+        "82FB1D"
+      ]
+    }
+  ],
+  "pointers": [
+    {
+      "at": "80F9AD",
+      "width": 2,
+      "bank": "80",
+      "target": "80FB98",
+      "use": "80D55A",
+      "meaning": "Family 3 ID $5D at $F8F3 plus twice the ID."
+    },
+    {
+      "at": "80FB99",
+      "width": 3,
+      "bank": "88",
+      "target": "88A985",
+      "use": "80FB98",
+      "meaning": "Long entry address for actor $5D."
+    },
+    {
+      "at": "80F9B1",
+      "width": 2,
+      "bank": "80",
+      "target": "80FBA2",
+      "use": "80D55A",
+      "meaning": "Family 3 ID $5F at $F8F3 plus twice the ID."
+    },
+    {
+      "at": "80FBA3",
+      "width": 3,
+      "bank": "88",
+      "target": "88B216",
+      "use": "80FBA2",
+      "meaning": "Long entry address for actor $5F."
+    },
+    {
+      "at": "88A98A",
+      "width": 2,
+      "bank": "88",
+      "target": "88A990",
+      "use": "88A987",
+      "meaning": "Room state zero."
+    },
+    {
+      "at": "88A98C",
+      "width": 2,
+      "bank": "88",
+      "target": "88AA57",
+      "use": "88A987",
+      "meaning": "Running room."
+    },
+    {
+      "at": "88A999",
+      "width": 2,
+      "bank": "88",
+      "target": "88A9E0",
+      "use": "88A992",
+      "meaning": "Room setup substate $04."
+    },
+    {
+      "at": "88A9F5",
+      "width": 2,
+      "bank": "88",
+      "target": "88ACDD",
+      "use": "88A9F4",
+      "meaning": "Eye creation loop."
+    },
+    {
+      "at": "88A9F8",
+      "width": 2,
+      "bank": "88",
+      "target": "88AD1A",
+      "use": "88A9F7",
+      "meaning": "Nose creation."
+    },
+    {
+      "at": "88AD1B",
+      "width": 3,
+      "bank": "82",
+      "target": "828321",
+      "use": "88AD1A",
+      "meaning": "Search $0E68 up to $1228 exclusive in steps of $40."
+    },
+    {
+      "at": "88AA8B",
+      "width": 2,
+      "bank": "88",
+      "target": "88AB77",
+      "use": "88AA82",
+      "meaning": "Attack offset $02."
+    },
+    {
+      "at": "88AA86",
+      "width": 2,
+      "bank": "88",
+      "target": "88AD66",
+      "use": "88AA85",
+      "meaning": "Total the three parts."
+    },
+    {
+      "at": "88AB7C",
+      "width": 2,
+      "bank": "88",
+      "target": "88AB84",
+      "use": "88AB79",
+      "meaning": "Room phase 0."
+    },
+    {
+      "at": "88AB7E",
+      "width": 2,
+      "bank": "88",
+      "target": "88AB9A",
+      "use": "88AB79",
+      "meaning": "Room phase 2."
+    },
+    {
+      "at": "88AB80",
+      "width": 2,
+      "bank": "88",
+      "target": "88ABB2",
+      "use": "88AB79",
+      "meaning": "Room phase 4."
+    },
+    {
+      "at": "88AB82",
+      "width": 2,
+      "bank": "88",
+      "target": "88ABD6",
+      "use": "88AB79",
+      "meaning": "Room phase 6."
+    },
+    {
+      "at": "88B21B",
+      "width": 2,
+      "bank": "88",
+      "target": "88B221",
+      "use": "88B218",
+      "meaning": "Main byte offset 0."
+    },
+    {
+      "at": "88B21D",
+      "width": 2,
+      "bank": "88",
+      "target": "88B244",
+      "use": "88B218",
+      "meaning": "Main byte offset 2."
+    },
+    {
+      "at": "88B21F",
+      "width": 2,
+      "bank": "88",
+      "target": "88B3DA",
+      "use": "88B218",
+      "meaning": "Main byte offset 4."
+    },
+    {
+      "at": "88B294",
+      "width": 2,
+      "bank": "88",
+      "target": "88B29C",
+      "use": "88B24A",
+      "meaning": "Motion byte offset 0."
+    },
+    {
+      "at": "88B296",
+      "width": 2,
+      "bank": "88",
+      "target": "88B2B4",
+      "use": "88B24A",
+      "meaning": "Motion byte offset 2."
+    },
+    {
+      "at": "88B298",
+      "width": 2,
+      "bank": "88",
+      "target": "88B302",
+      "use": "88B24A",
+      "meaning": "Motion byte offset 4."
+    },
+    {
+      "at": "88B29A",
+      "width": 2,
+      "bank": "88",
+      "target": "88B399",
+      "use": "88B24A",
+      "meaning": "Motion byte offset 6."
+    },
+    {
+      "at": "88B2B9",
+      "width": 2,
+      "bank": "88",
+      "target": "88B2BF",
+      "use": "88B2B6",
+      "meaning": "Opening phase byte offset 0."
+    },
+    {
+      "at": "88B2BB",
+      "width": 2,
+      "bank": "88",
+      "target": "88B2D3",
+      "use": "88B2B6",
+      "meaning": "Opening phase byte offset 2."
+    },
+    {
+      "at": "88B2BD",
+      "width": 2,
+      "bank": "88",
+      "target": "88B2E8",
+      "use": "88B2B6",
+      "meaning": "Opening phase byte offset 4."
+    },
+    {
+      "at": "88B39E",
+      "width": 2,
+      "bank": "88",
+      "target": "88B3A4",
+      "use": "88B39B",
+      "meaning": "Return phase byte offset 0."
+    },
+    {
+      "at": "88B3A0",
+      "width": 2,
+      "bank": "88",
+      "target": "88B3B7",
+      "use": "88B39B",
+      "meaning": "Return phase byte offset 2."
+    },
+    {
+      "at": "88B3A2",
+      "width": 2,
+      "bank": "88",
+      "target": "88B3CD",
+      "use": "88B39B",
+      "meaning": "Return phase byte offset 4."
+    },
+    {
+      "at": "88B222",
+      "width": 3,
+      "bank": "82",
+      "target": "82827D",
+      "use": "88B221",
+      "meaning": "Actor initialization."
+    },
+    {
+      "at": "88B258",
+      "width": 3,
+      "bank": "84",
+      "target": "849B43",
+      "use": "88B257",
+      "meaning": "Incoming hit scan."
+    },
+    {
+      "at": "88B264",
+      "width": 2,
+      "bank": "88",
+      "target": "88B40C",
+      "use": "88B263",
+      "meaning": "Debris burst."
+    },
+    {
+      "at": "88B27D",
+      "width": 3,
+      "bank": "84",
+      "target": "849B03",
+      "use": "88B27C",
+      "meaning": "Contact service."
+    },
+    {
+      "at": "88B28D",
+      "width": 3,
+      "bank": "84",
+      "target": "8491BE",
+      "use": "88B28C",
+      "meaning": "Terrain update."
+    },
+    {
+      "at": "88B2E9",
+      "width": 3,
+      "bank": "82",
+      "target": "82825D",
+      "use": "88B2E8",
+      "meaning": "Y movement."
+    },
+    {
+      "at": "88B30D",
+      "width": 3,
+      "bank": "84",
+      "target": "849086",
+      "use": "88B30C",
+      "meaning": "Direction draw."
+    },
+    {
+      "at": "88B32A",
+      "width": 2,
+      "bank": "88",
+      "target": "88B3E3",
+      "use": "88B329",
+      "meaning": "Create follower."
+    },
+    {
+      "at": "88B395",
+      "width": 3,
+      "bank": "82",
+      "target": "82820A",
+      "use": "88B394",
+      "meaning": "XY movement."
+    },
+    {
+      "at": "88B3E0",
+      "width": 3,
+      "bank": "82",
+      "target": "828398",
+      "use": "88B3DF",
+      "meaning": "Slot release."
+    },
+    {
+      "at": "88B3E4",
+      "width": 3,
+      "bank": "82",
+      "target": "8282D3",
+      "use": "88B3E3",
+      "meaning": "Small allocation."
+    },
+    {
+      "at": "88B41A",
+      "width": 3,
+      "bank": "82",
+      "target": "8282D3",
+      "use": "88B419",
+      "meaning": "Debris allocation."
+    },
+    {
+      "at": "80F445",
+      "width": 2,
+      "bank": "80",
+      "target": "80F572",
+      "use": "80D36F",
+      "meaning": "Small ID $3B."
+    },
+    {
+      "at": "80F573",
+      "width": 3,
+      "bank": "82",
+      "target": "82FAEA",
+      "use": "80F572",
+      "meaning": "Long entry for $3B."
+    },
+    {
+      "at": "80F425",
+      "width": 2,
+      "bank": "80",
+      "target": "80F522",
+      "use": "80D36F",
+      "meaning": "Small ID $2B."
+    },
+    {
+      "at": "80F523",
+      "width": 3,
+      "bank": "83",
+      "target": "83F945",
+      "use": "80F522",
+      "meaning": "Long entry for $2B."
+    }
+  ],
+  "gaps": [
+    "Static ordering only. Trace retained fractions, the first exposed tick and the hit countdown against managed scheduling before measuring any frame difference.",
+    "No guarantee of live slot exhaustion or stale links. The linked $3B effect reads its owner unchecked. Debris $2B behavior beyond the bridge and the common damage services are outside this review."
+  ]
+}

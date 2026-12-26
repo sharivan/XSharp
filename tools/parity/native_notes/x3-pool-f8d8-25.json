@@ -1,0 +1,1389 @@
+{
+  "id": "x3-pool-f8d8-25",
+  "game": "X3",
+  "title": "Neon Tiger ray and claw lifecycle in projectile slot $25",
+  "summary": "Static X3 USA, SHA-1 B226F7EC59283B05C1E276E2F433893F45027CAC. The $F8D8 projectile directory has no direct stage placement family. Neon Tiger allocates a ray or a claw in the first free one of eight $40-byte records. Each child spends one call initializing. The ray checks the defeat phase before translating and the camera after translating. The claw instead samples the low integer bytes of the parent position and offers contact only during marker bit 6. Its first clear marker after contact schedules removal. Both paths free their record on a subsequent dispatch of state $04. The parent has its own type 3 ID $56. The two parent placements have parameter zero at stage $08 index 107 (7632,1408) and stage $0C index 61 (2944,1152). The five volley attempts reuse one aim and consume their turn even on allocation failure. All 32 signed velocity pairs agree with the managed quadrant calculation.",
+  "sources": [
+    "docs/bosses/review/neon-tiger/Projectiles.md",
+    "docs/parity/native-code/x3/x3-neon-tiger.md",
+    "MegaEDXCore/Research/mmx3-neon-tiger.json",
+    "XSharp.Bosses.X3/Controllers/NeonTigerControl.cs",
+    "XSharp.Bosses.X3/Controllers/NeonTigerProjectile.cs",
+    "XSharp.Bosses.X3/NeonTigerShot.cs",
+    "XSharp.Tests/X3NeonTigerProjectileTests.cs",
+    "EnemyExtractor/RomImage.cs"
+  ],
+  "blocks": [
+    {
+      "at": "80DC59",
+      "count": 16,
+      "m": 8,
+      "x": 8,
+      "role": "Walk the eight projectile records in the normal pass.",
+      "notes": {
+        "80DC5B": "Set D to the first projectile record.",
+        "80DC63": "Skip a zero status byte.",
+        "80DC65": "Save the current integer coordinates and run the indexed controller.",
+        "80DC6B": "A mode change switches to the other loop at the current record boundary.",
+        "80DC70": "Advance by $40 up to but excluding $1518."
+      }
+    },
+    {
+      "at": "80DC7B",
+      "count": 9,
+      "m": 8,
+      "x": 8,
+      "role": "Handle negative status bytes during the restricted pass.",
+      "notes": {
+        "80DC85": "Skip a free record.",
+        "80DC87": "A positive status, including $41, bypasses the controller.",
+        "80DC89": "Enter after the coordinate backup.",
+        "80DC8C": "Skip the queue-only path for a record just dispatched."
+      }
+    },
+    {
+      "at": "80DC8E",
+      "count": 12,
+      "m": 8,
+      "x": 8,
+      "role": "Use the old request bit for a positive status during the restricted pass.",
+      "notes": {
+        "80DC90": "Skip even the visibility check if the old sign bit is clear.",
+        "80DC92": "Call the visibility and queue service without advancing the child.",
+        "80DC99": "Resume normal iteration at the same boundary if the mode changed.",
+        "80DCA1": "Use the same exclusive end as the normal pass."
+      }
+    },
+    {
+      "at": "80DCA9",
+      "count": 5,
+      "m": 8,
+      "x": 8,
+      "role": "Preserve the integer position before normal dispatch.",
+      "notes": {
+        "80DCAD": "Save X at +$22.",
+        "80DCB1": "Save Y at +$24. The restricted entry skips both copies."
+      }
+    },
+    {
+      "at": "80DCB3",
+      "count": 7,
+      "m": 8,
+      "x": 8,
+      "role": "Dispatch the projectile ID as a doubled byte index.",
+      "notes": {
+        "80DCB7": "Drop the previous queue bit before dispatch.",
+        "80DCB9": "Read the local projectile ID.",
+        "80DCBD": "The indexed jump retains the return address of the local caller."
+      }
+    },
+    {
+      "at": "80F9F2",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Bridge the local table to the long controller.",
+      "notes": {
+        "80F9F2": "Long call with D on the current slot. ID 25 selects the bank $80 word at 80F922.",
+        "80F9F6": "Return to the slot sweep after the long return."
+      }
+    },
+    {
+      "at": "13E401",
+      "count": 10,
+      "m": 8,
+      "x": 8,
+      "role": "Allocate a ground or aerial claw.",
+      "notes": {
+        "13E403": "Request the first free projectile record.",
+        "13E407": "A full pool skips both shared setup and kind writes.",
+        "13E40C": "Use the body claw variant directly as the child parameter.",
+        "13E413": "Offset two selects the second setup and update entries."
+      }
+    },
+    {
+      "at": "13E419",
+      "count": 26,
+      "m": 8,
+      "x": 8,
+      "role": "Allocate a ray and select the launch offset.",
+      "notes": {
+        "13E41F": "A full pool returns without initializing any record.",
+        "13E424": "Pack the body angle into bits 1 through 5.",
+        "13E427": "The low bit selects an origin offset and is discarded by the child angle mask.",
+        "13E42C": "Offset zero selects the ray handlers.",
+        "13E434": "Carry selects row zero or row one. Widening A preserves carry.",
+        "13E43C": "Read the signed Y offset from the second word of the four-byte row.",
+        "13E447": "Test bit 6 of the parent flags.",
+        "13E44F": "Negate the X offset for a set bit before adding it to parent X."
+      }
+    },
+    {
+      "at": "13E455",
+      "count": 4,
+      "m": 16,
+      "x": 16,
+      "role": "Add the selected signed launch offset to X.",
+      "notes": {
+        "13E455": "Load the unnegated X offset on a clear facing bit.",
+        "13E45B": "Overwrite the integer X copied by the shared initializer."
+      }
+    },
+    {
+      "at": "13E45E",
+      "count": 2,
+      "m": 16,
+      "x": 16,
+      "role": "Normalize widths on either allocation outcome.",
+      "notes": {
+        "13E45E": "Both paths return in byte mode."
+      }
+    },
+    {
+      "at": "13E461",
+      "count": 23,
+      "m": 8,
+      "x": 16,
+      "role": "Initialize common projectile fields using the parent direct page.",
+      "notes": {
+        "13E463": "Make the free record active with status one.",
+        "13E468": "Write ID $25 for both forms.",
+        "13E473": "Copy the parent selector plus one.",
+        "13E47D": "Store (parent +$11 OR +$38) plus two. The claw update does not refresh it.",
+        "13E484": "Write integer X only.",
+        "13E489": "Write integer Y only. The ray adjusts both words after this return.",
+        "13E48D": "Save the parent direct page as a 16-bit owner address."
+      }
+    },
+    {
+      "at": "02D8DE",
+      "count": 13,
+      "m": 8,
+      "x": 16,
+      "role": "Scan the projectile pool for the first zero word.",
+      "notes": {
+        "02D8E3": "Both active and phase bytes must be zero.",
+        "02D8E6": "A match leaves the candidate address in X.",
+        "02D8EE": "The last candidate is $14D8.",
+        "02D8F5": "A nonzero return signals exhaustion."
+      }
+    },
+    {
+      "at": "02D8F8",
+      "count": 5,
+      "m": 16,
+      "x": 16,
+      "role": "Prime the receiver and report allocation success.",
+      "notes": {
+        "02D8FC": "Set the default receiver to three. Both child initializers replace it with two.",
+        "02D8FF": "Force Z set despite the preceding nonzero value in A."
+      }
+    },
+    {
+      "at": "08AAB6",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Dispatch using the current even lifecycle offset.",
+      "notes": {
+        "08AAB6": "Read the offset directly. There is no doubling here.",
+        "08AAB8": "Six bank $08 addresses precede the first routine."
+      }
+    },
+    {
+      "at": "08AAC7",
+      "count": 7,
+      "m": 8,
+      "x": 8,
+      "role": "Initialize one form and set the active phase without falling through.",
+      "notes": {
+        "08AAC7": "Kind is zero for a ray and two for a claw.",
+        "08AAC9": "The selected initializer returns here with RTS.",
+        "08AACE": "Set phase two and clear both subordinate state bytes.",
+        "08AAD4": "Return to the bridge before movement and contact."
+      }
+    },
+    {
+      "at": "08AAD9",
+      "count": 22,
+      "m": 8,
+      "x": 8,
+      "role": "Install ray damage, health and a doubled velocity pair.",
+      "notes": {
+        "08AADB": "Write two to damage and health.",
+        "08AAE1": "Select receiver two.",
+        "08AAE5": "Clear the origin flag and upper bits. The subsequent shift makes a four-byte index.",
+        "08AAEB": "Read signed horizontal speed from the 32-row table.",
+        "08AAF0": "Store twice the table component in 1/256 pixel units.",
+        "08AAF2": "The second word is positive upward.",
+        "08AAFC": "Use the fixed ray collision descriptor.",
+        "08AB02": "Select sequence one once during setup."
+      }
+    },
+    {
+      "at": "08AB07",
+      "count": 16,
+      "m": 8,
+      "x": 8,
+      "role": "Install a marker-driven claw without velocity initialization.",
+      "notes": {
+        "08AB09": "Set bit 6 while preserving the active status.",
+        "08AB0D": "Use receiver two.",
+        "08AB11": "Both damage and health are eight.",
+        "08AB15": "Forget any marker history from the previous occupant.",
+        "08AB19": "Double the ground or aerial subtype into a word index.",
+        "08AB1D": "Read the descriptor pointer at DBR $06."
+      }
+    },
+    {
+      "at": "08AB25",
+      "count": 5,
+      "m": 8,
+      "x": 8,
+      "role": "Route the response phase by the sign bit and countdown.",
+      "notes": {
+        "08AB27": "A negative response byte goes straight to the shared handler.",
+        "08AB29": "Otherwise decrement first. A starting zero wraps to $FF.",
+        "08AB2B": "Continue form work on a nonzero result without rewriting phase six.",
+        "08AB2D": "A new zero also transfers to the shared handler."
+      }
+    },
+    {
+      "at": "08AB31",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Resume normal work immediately.",
+      "notes": {
+        "08AB33": "Restore phase two.",
+        "08AB35": "Run the current form in this same call."
+      }
+    },
+    {
+      "at": "08AB37",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Transfer phase ten to the separate service.",
+      "notes": {
+        "08AB37": "This tail transfer has no local continuation."
+      }
+    },
+    {
+      "at": "08AB3B",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Dispatch active work according to the original kind.",
+      "notes": {
+        "08AB3D": "Use the same two raw offsets as the initialization directory."
+      }
+    },
+    {
+      "at": "08AB44",
+      "count": 6,
+      "m": 8,
+      "x": 8,
+      "role": "Test for boss defeat before ray movement.",
+      "notes": {
+        "08AB47": "Only published phase four triggers this early exit.",
+        "08AB4D": "Set removal phase. A failed camera test also reaches this store.",
+        "08AB4F": "The slot remains occupied until the next phase dispatch."
+      }
+    },
+    {
+      "at": "08AB50",
+      "count": 6,
+      "m": 8,
+      "x": 8,
+      "role": "Move a ray, check the new position and offer contact.",
+      "notes": {
+        "08AB50": "Use signed X and positive-up Y without acceleration.",
+        "08AB54": "Test visibility at the new integer position.",
+        "08AB5A": "Zero jumps back to removal preparation without checking contact.",
+        "08AB5C": "Offer contact when in range.",
+        "08AB60": "Advance the sequence only along this accepted path."
+      }
+    },
+    {
+      "at": "08AB64",
+      "count": 19,
+      "m": 8,
+      "x": 8,
+      "role": "Track the owner and use a temporary contact request for a claw.",
+      "notes": {
+        "08AB66": "Widen only the index and fetch the stored owner address.",
+        "08AB6B": "A remains eight bits. Copy only the low integer X byte.",
+        "08AB70": "Keep the original Y page and fraction as well.",
+        "08AB75": "Sample the parent marker without an owner status test here.",
+        "08AB7B": "Bit 6 enables contact on every marked update.",
+        "08AB81": "Latch that the active interval has begun.",
+        "08AB85": "Set a temporary in-range flag without testing the camera.",
+        "08AB8B": "Clear the request immediately after contact."
+      }
+    },
+    {
+      "at": "08AB8E",
+      "count": 5,
+      "m": 8,
+      "x": 8,
+      "role": "Treat a clear marker differently before and after contact.",
+      "notes": {
+        "08AB90": "Before any marker, wait indefinitely in this local path.",
+        "08AB94": "After at least one marked update, schedule removal on the first clear sample."
+      }
+    },
+    {
+      "at": "08AB97",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Release on the next phase-four dispatch.",
+      "notes": {
+        "08AB97": "Both forms enter the same pool reset routine."
+      }
+    },
+    {
+      "at": "02D933",
+      "count": 7,
+      "m": 8,
+      "x": 8,
+      "role": "Reset four words in the departing record.",
+      "notes": {
+        "02D935": "Clear both bytes checked by the allocator.",
+        "02D939": "Clear the request and marker.",
+        "02D93B": "Clear the word at +$2C. The saved owner, kind and position remain in memory."
+      }
+    },
+    {
+      "at": "02D78E",
+      "count": 26,
+      "m": 8,
+      "x": 8,
+      "role": "Integrate a 24-bit position from two signed 16-bit components.",
+      "notes": {
+        "02D793": "Add VX starting with the fractional byte.",
+        "02D79B": "Sign-extend the X velocity while preserving carry.",
+        "02D7A9": "Subtract the upward component from fractional Y and the next byte.",
+        "02D7B2": "Choose zero or negative one for sign extension without altering borrow.",
+        "02D7BE": "Store the final Y page."
+      }
+    },
+    {
+      "at": "02D7C1",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Return with caller widths restored.",
+      "notes": {
+        "02D7C1": "The ray resumes at its camera check."
+      }
+    },
+    {
+      "at": "02D636",
+      "count": 18,
+      "m": 8,
+      "x": 8,
+      "role": "Accept X from -32 to 287 and Y from -32 to 255, relative to the camera.",
+      "notes": {
+        "02D642": "Use unsigned comparison after adding 32. X equal to 288 fails.",
+        "02D651": "Y equal to 256 also fails.",
+        "02D658": "Clear the request on either failure before returning to the ray."
+      }
+    },
+    {
+      "at": "02D65B",
+      "count": 8,
+      "m": 16,
+      "x": 8,
+      "role": "Set the in-range flag before selecting a queue.",
+      "notes": {
+        "02D65F": "This is the flag read by the ray upon return.",
+        "02D665": "Offset selection falls back to ten for a negative byte.",
+        "02D669": "The queue service returns to the original long caller."
+      }
+    },
+    {
+      "at": "02DB3F",
+      "count": 14,
+      "m": 8,
+      "x": 8,
+      "role": "Index the shared response table and preserve the original flags.",
+      "notes": {
+        "02DB41": "The low three bits are a one-based selector.",
+        "02DB48": "Bits 3 and 4 become an additional even offset in scratch RAM.",
+        "02DB50": "Call one of the shared response routines.",
+        "02DB53": "Carry selects the path that runs the camera and queue check."
+      }
+    },
+    {
+      "at": "02DB56",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Skip queuing on a clear carry.",
+      "notes": {
+        "02DB56": "Both paths continue with a second bounds check."
+      }
+    },
+    {
+      "at": "02DB58",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Restore saved flags on the carry-set path.",
+      "notes": {
+        "02DB58": "Balance the earlier PHP before the long call."
+      }
+    },
+    {
+      "at": "02DB59",
+      "count": 8,
+      "m": 8,
+      "x": 8,
+      "role": "Conditionally queue, then check for removal.",
+      "notes": {
+        "02DB5D": "This check also runs on the branch that skipped queuing.",
+        "02DB61": "Carry clear leaves the current phase untouched by this tail.",
+        "02DB65": "Carry set schedules release.",
+        "02DB69": "Clear response bit 6 on this removal path."
+      }
+    },
+    {
+      "at": "02DDF6",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Clear the shared flag on the phase-ten entry.",
+      "notes": {
+        "02DDF8": "Store zero in $7FCFE0.",
+        "02DDFC": "Jump over the sibling entry and join at $02DE04."
+      }
+    },
+    {
+      "at": "02D58A",
+      "count": 16,
+      "m": 8,
+      "x": 8,
+      "role": "Return carry set beyond the larger response bounds.",
+      "notes": {
+        "02D596": "Biased X must be below 384, accepting -64 through 319.",
+        "02D599": "An X rejection preserves carry through return.",
+        "02D5A5": "Biased Y must be below 352, accepting -64 through 287."
+      }
+    },
+    {
+      "at": "13E020",
+      "count": 12,
+      "m": 8,
+      "x": 8,
+      "role": "Request the first ground claw on the parent contact condition.",
+      "notes": {
+        "13E022": "Require bit 2 of the parent contact flags.",
+        "13E02C": "Subtype zero selects the ground collision descriptor.",
+        "13E033": "Advance the parent step even if allocation failed."
+      }
+    },
+    {
+      "at": "13E189",
+      "count": 9,
+      "m": 8,
+      "x": 8,
+      "role": "Request the charge ground claw.",
+      "notes": {
+        "13E18B": "Commit step eight before attempting allocation.",
+        "13E193": "This second ground caller also requests subtype zero.",
+        "13E198": "No retry branch follows the call."
+      }
+    },
+    {
+      "at": "13E1F9",
+      "count": 10,
+      "m": 8,
+      "x": 8,
+      "role": "Request the airborne claw.",
+      "notes": {
+        "13E1FB": "Set the parent step to $10 before attempting allocation.",
+        "13E205": "Subtype one selects the aerial collision descriptor.",
+        "13E20A": "The caller continues on either result."
+      }
+    },
+    {
+      "at": "13E04B",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Dispatch the ray volley on the parent subordinate state.",
+      "notes": {
+        "13E04D": "Three words use offsets zero, two and four."
+      }
+    },
+    {
+      "at": "13E056",
+      "count": 12,
+      "m": 8,
+      "x": 8,
+      "role": "Cache the aim and start a five-attempt volley.",
+      "notes": {
+        "13E056": "Obtain the base direction once per volley.",
+        "13E05E": "The index starts at four and reaches zero before exiting.",
+        "13E062": "Arm the marker wait.",
+        "13E064": "The wall bit also selects the body sequence."
+      }
+    },
+    {
+      "at": "13E070",
+      "count": 15,
+      "m": 8,
+      "x": 8,
+      "role": "Emit once on bit 6 and advance to the completion wait.",
+      "notes": {
+        "13E074": "No marker leaves the same index armed.",
+        "13E078": "In descending index order the signed offsets are +1, -1, 0, +3 and -3.",
+        "13E07E": "Wrap the sum to a 32-direction circle.",
+        "13E082": "Request a ray with that angle.",
+        "13E08D": "The parent advances even on a full pool."
+      }
+    },
+    {
+      "at": "13E090",
+      "count": 7,
+      "m": 8,
+      "x": 8,
+      "role": "Consume a volley attempt on the terminal marker.",
+      "notes": {
+        "13E092": "While bit 7 is clear, return without another request.",
+        "13E094": "Decrement only after completion.",
+        "13E096": "The fifth completion wraps zero to $FF.",
+        "13E09A": "A remaining index returns to marker wait without re-aiming."
+      }
+    },
+    {
+      "at": "13E09D",
+      "count": 10,
+      "m": 8,
+      "x": 8,
+      "role": "Return to wall selection after the last ray if attached.",
+      "notes": {
+        "13E09F": "The floor branch bypasses the wall-specific setup.",
+        "13E0A3": "Restore action six with its subordinate step cleared.",
+        "13E0A9": "Reuse the aim byte as a 30-update timer."
+      }
+    },
+    {
+      "at": "13E0B2",
+      "count": 5,
+      "m": 8,
+      "x": 8,
+      "role": "Return to the floor action on a zero wall flag.",
+      "notes": {
+        "13E0B2": "The floor branch starts here after the last volley attempt."
+      }
+    }
+  ],
+  "pointers": [
+    {
+      "at": "80F922",
+      "width": 2,
+      "bank": "80",
+      "target": "80F9F2",
+      "use": "80DCBD",
+      "meaning": "ID 25 selects the bank $80 word at 80F922."
+    },
+    {
+      "at": "80F9F3",
+      "width": 3,
+      "bank": "08",
+      "target": "08AAB6",
+      "use": "80F9F2",
+      "meaning": "Three-byte controller address for ID 25 selects the bank $80 word at 80F922."
+    },
+    {
+      "at": "80DC66",
+      "width": 2,
+      "bank": "80",
+      "target": "80DCA9",
+      "use": "80DC65",
+      "meaning": "Normal projectile handler with position backup."
+    },
+    {
+      "at": "80DC8A",
+      "width": 2,
+      "bank": "80",
+      "target": "80DCB3",
+      "use": "80DC89",
+      "meaning": "Restricted handler without backup."
+    },
+    {
+      "at": "80DC93",
+      "width": 3,
+      "bank": "02",
+      "target": "02D636",
+      "use": "80DC92",
+      "meaning": "Restricted queue check."
+    },
+    {
+      "at": "13E404",
+      "width": 3,
+      "bank": "02",
+      "target": "02D8DE",
+      "use": "13E403",
+      "meaning": "Claw slot request."
+    },
+    {
+      "at": "13E41C",
+      "width": 3,
+      "bank": "02",
+      "target": "02D8DE",
+      "use": "13E41B",
+      "meaning": "Ray slot request."
+    },
+    {
+      "at": "13E40A",
+      "width": 2,
+      "bank": "13",
+      "target": "13E461",
+      "use": "13E409",
+      "meaning": "Common initializer for claws."
+    },
+    {
+      "at": "13E422",
+      "width": 2,
+      "bank": "13",
+      "target": "13E461",
+      "use": "13E421",
+      "meaning": "Common initializer for rays."
+    },
+    {
+      "at": "08AABB",
+      "width": 2,
+      "bank": "08",
+      "target": "08AAC7",
+      "use": "08AAB8",
+      "meaning": "Lifecycle offset 00. Initialize."
+    },
+    {
+      "at": "08AABD",
+      "width": 2,
+      "bank": "08",
+      "target": "08AB3B",
+      "use": "08AAB8",
+      "meaning": "Lifecycle offset 02. Run selected form."
+    },
+    {
+      "at": "08AABF",
+      "width": 2,
+      "bank": "08",
+      "target": "08AB97",
+      "use": "08AAB8",
+      "meaning": "Lifecycle offset 04. Free the record."
+    },
+    {
+      "at": "08AAC1",
+      "width": 2,
+      "bank": "08",
+      "target": "08AB25",
+      "use": "08AAB8",
+      "meaning": "Lifecycle offset 06. Test the shared response timer."
+    },
+    {
+      "at": "08AAC3",
+      "width": 2,
+      "bank": "08",
+      "target": "08AB31",
+      "use": "08AAB8",
+      "meaning": "Lifecycle offset 08. Restore active phase."
+    },
+    {
+      "at": "08AAC5",
+      "width": 2,
+      "bank": "08",
+      "target": "08AB37",
+      "use": "08AAB8",
+      "meaning": "Lifecycle offset 0A. Enter the external service."
+    },
+    {
+      "at": "08AAD5",
+      "width": 2,
+      "bank": "08",
+      "target": "08AAD9",
+      "use": "08AAC9",
+      "meaning": "Initialization offset 00. Ray initializer."
+    },
+    {
+      "at": "08AAD7",
+      "width": 2,
+      "bank": "08",
+      "target": "08AB07",
+      "use": "08AAC9",
+      "meaning": "Initialization offset 02. Claw initializer."
+    },
+    {
+      "at": "08AB40",
+      "width": 2,
+      "bank": "08",
+      "target": "08AB44",
+      "use": "08AB3D",
+      "meaning": "Active form offset 00. Move a ray."
+    },
+    {
+      "at": "08AB42",
+      "width": 2,
+      "bank": "08",
+      "target": "08AB64",
+      "use": "08AB3D",
+      "meaning": "Active form offset 02. Sample the parent for a claw."
+    },
+    {
+      "at": "08AB03",
+      "width": 3,
+      "bank": "04",
+      "target": "04B967",
+      "use": "08AB02",
+      "meaning": "Initial ray sequence selection."
+    },
+    {
+      "at": "08AB2E",
+      "width": 3,
+      "bank": "02",
+      "target": "02DB3F",
+      "use": "08AB2D",
+      "meaning": "Shared response selector."
+    },
+    {
+      "at": "08AB38",
+      "width": 3,
+      "bank": "02",
+      "target": "02DDF6",
+      "use": "08AB37",
+      "meaning": "Shared phase-ten service."
+    },
+    {
+      "at": "08AB51",
+      "width": 3,
+      "bank": "02",
+      "target": "02D78E",
+      "use": "08AB50",
+      "meaning": "Translate ray."
+    },
+    {
+      "at": "08AB55",
+      "width": 3,
+      "bank": "02",
+      "target": "02D636",
+      "use": "08AB54",
+      "meaning": "Check ray camera bounds."
+    },
+    {
+      "at": "08AB5D",
+      "width": 3,
+      "bank": "04",
+      "target": "04CB31",
+      "use": "08AB5C",
+      "meaning": "Ray contact."
+    },
+    {
+      "at": "08AB61",
+      "width": 3,
+      "bank": "04",
+      "target": "04B94A",
+      "use": "08AB60",
+      "meaning": "Advance ray sequence."
+    },
+    {
+      "at": "08AB88",
+      "width": 3,
+      "bank": "04",
+      "target": "04CB31",
+      "use": "08AB87",
+      "meaning": "Claw contact."
+    },
+    {
+      "at": "08AB98",
+      "width": 3,
+      "bank": "02",
+      "target": "02D933",
+      "use": "08AB97",
+      "meaning": "Free projectile record."
+    },
+    {
+      "at": "08AAFA",
+      "width": 2,
+      "bank": "06",
+      "target": "06EF9A",
+      "use": "08AAF9",
+      "meaning": "Immediate ray collision descriptor in DBR $06."
+    },
+    {
+      "at": "06EF96",
+      "width": 2,
+      "bank": "06",
+      "target": "06EFA4",
+      "use": "08AB1D",
+      "meaning": "Claw collision descriptor offset 00. Ground claw."
+    },
+    {
+      "at": "06EF98",
+      "width": 2,
+      "bank": "06",
+      "target": "06EFAE",
+      "use": "08AB1D",
+      "meaning": "Claw collision descriptor offset 02. Aerial claw."
+    },
+    {
+      "at": "02D66C",
+      "width": 2,
+      "bank": "02",
+      "target": "02D68F",
+      "use": "02D669",
+      "meaning": "Queue offset 00. Queue service."
+    },
+    {
+      "at": "02D66E",
+      "width": 2,
+      "bank": "02",
+      "target": "02D6A4",
+      "use": "02D669",
+      "meaning": "Queue offset 02. Queue service."
+    },
+    {
+      "at": "02D670",
+      "width": 2,
+      "bank": "02",
+      "target": "02D6B9",
+      "use": "02D669",
+      "meaning": "Queue offset 04. Queue service."
+    },
+    {
+      "at": "02D672",
+      "width": 2,
+      "bank": "02",
+      "target": "02D6CE",
+      "use": "02D669",
+      "meaning": "Queue offset 06. Queue service."
+    },
+    {
+      "at": "02D674",
+      "width": 2,
+      "bank": "02",
+      "target": "02D6E3",
+      "use": "02D669",
+      "meaning": "Queue offset 08. Queue service."
+    },
+    {
+      "at": "02D676",
+      "width": 2,
+      "bank": "02",
+      "target": "02D67A",
+      "use": "02D669",
+      "meaning": "Queue offset 0A. Queue service."
+    },
+    {
+      "at": "02DB5A",
+      "width": 3,
+      "bank": "02",
+      "target": "02D636",
+      "use": "02DB59",
+      "meaning": "Optional camera and queue path."
+    },
+    {
+      "at": "02DB5E",
+      "width": 3,
+      "bank": "02",
+      "target": "02D58A",
+      "use": "02DB5D",
+      "meaning": "Additional bounds check."
+    },
+    {
+      "at": "02DB6C",
+      "width": 2,
+      "bank": "02",
+      "target": "02DB76",
+      "use": "02DB50",
+      "meaning": "Shared response offset 00. Response selector 1."
+    },
+    {
+      "at": "02DB6E",
+      "width": 2,
+      "bank": "02",
+      "target": "02DC83",
+      "use": "02DB50",
+      "meaning": "Shared response offset 02. Response selector 2."
+    },
+    {
+      "at": "02DB70",
+      "width": 2,
+      "bank": "02",
+      "target": "02DD0A",
+      "use": "02DB50",
+      "meaning": "Shared response offset 04. Response selector 3."
+    },
+    {
+      "at": "02DB72",
+      "width": 2,
+      "bank": "02",
+      "target": "02DD20",
+      "use": "02DB50",
+      "meaning": "Shared response offset 06. Response selector 4."
+    },
+    {
+      "at": "02DB74",
+      "width": 2,
+      "bank": "02",
+      "target": "02DD4F",
+      "use": "02DB50",
+      "meaning": "Shared response offset 08. Response selector 5."
+    },
+    {
+      "at": "13E050",
+      "width": 2,
+      "bank": "13",
+      "target": "13E056",
+      "use": "13E04D",
+      "meaning": "Volley step offset 00. Aim once."
+    },
+    {
+      "at": "13E052",
+      "width": 2,
+      "bank": "13",
+      "target": "13E070",
+      "use": "13E04D",
+      "meaning": "Volley step offset 02. Wait for the marker."
+    },
+    {
+      "at": "13E054",
+      "width": 2,
+      "bank": "13",
+      "target": "13E090",
+      "use": "13E04D",
+      "meaning": "Volley step offset 04. Wait for completion."
+    },
+    {
+      "at": "13E02F",
+      "width": 2,
+      "bank": "13",
+      "target": "13E401",
+      "use": "13E02E",
+      "meaning": "Ground claw request."
+    },
+    {
+      "at": "13E196",
+      "width": 2,
+      "bank": "13",
+      "target": "13E401",
+      "use": "13E195",
+      "meaning": "Charge claw request."
+    },
+    {
+      "at": "13E208",
+      "width": 2,
+      "bank": "13",
+      "target": "13E401",
+      "use": "13E207",
+      "meaning": "Aerial claw request."
+    },
+    {
+      "at": "13E083",
+      "width": 2,
+      "bank": "13",
+      "target": "13E419",
+      "use": "13E082",
+      "meaning": "Volley request."
+    },
+    {
+      "at": "13E057",
+      "width": 3,
+      "bank": "04",
+      "target": "04D308",
+      "use": "13E056",
+      "meaning": "Initial volley aim."
+    }
+  ],
+  "fields": [
+    {
+      "base": "Neon Tiger at D",
+      "offset": "+$03",
+      "size": 1,
+      "meaning": "Volley step zero, two or four. The active claw action uses its own offsets.",
+      "refs": [
+        "13E04B",
+        "13E062",
+        "13E08D",
+        "13E09A",
+        "13E1FB"
+      ]
+    },
+    {
+      "base": "Neon Tiger at D",
+      "offset": "+$0F",
+      "size": 1,
+      "meaning": "Body marker byte. Bit 6 permits the attack and bit 7 ends the current volley interval.",
+      "refs": [
+        "13E070",
+        "13E090",
+        "08AB72"
+      ]
+    },
+    {
+      "base": "Neon Tiger at D",
+      "offset": "+$39",
+      "size": 1,
+      "meaning": "Saved aim until the volley ends, then reused for a delay.",
+      "refs": [
+        "13E05A",
+        "13E07C",
+        "13E0A9"
+      ]
+    },
+    {
+      "base": "Neon Tiger at D",
+      "offset": "+$3A",
+      "size": 1,
+      "meaning": "Descending shot index four through zero.",
+      "refs": [
+        "13E05E",
+        "13E076",
+        "13E094"
+      ]
+    },
+    {
+      "base": "Neon Tiger at D",
+      "offset": "+$3B",
+      "size": 1,
+      "meaning": "Claw variant. Ground zero, aerial one.",
+      "refs": [
+        "13E02C",
+        "13E193",
+        "13E205",
+        "13E40C"
+      ]
+    },
+    {
+      "base": "Neon Tiger at D",
+      "offset": "+$3C",
+      "size": 1,
+      "meaning": "Ray angle before shifting left to pack it.",
+      "refs": [
+        "13E080",
+        "13E424"
+      ]
+    },
+    {
+      "base": "Neon Tiger at D",
+      "offset": "+$3D",
+      "size": 1,
+      "meaning": "Wall flag. Its low bit chooses the origin offset.",
+      "refs": [
+        "13E064",
+        "13E09D",
+        "13E427",
+        "13E432"
+      ]
+    },
+    {
+      "base": "Projectile at D",
+      "offset": "+$00",
+      "size": 1,
+      "meaning": "Active status. The claw adds bit 6.",
+      "refs": [
+        "13E463",
+        "08AB09",
+        "80DC83",
+        "02D935"
+      ]
+    },
+    {
+      "base": "Projectile at D",
+      "offset": "+$01",
+      "size": 1,
+      "meaning": "Lifecycle offset. A failed ray visibility test sets four without clearing the active word yet.",
+      "refs": [
+        "08AAB6",
+        "08AACE",
+        "08AB33",
+        "08AB4D",
+        "08AB94"
+      ]
+    },
+    {
+      "base": "Projectile at D",
+      "offset": "+$02",
+      "size": 2,
+      "meaning": "Two subordinate states cleared on initialization.",
+      "refs": [
+        "08AAD0",
+        "08AAD2",
+        "02D937"
+      ]
+    },
+    {
+      "base": "Projectile at D",
+      "offset": "+$04",
+      "size": 3,
+      "meaning": "Fraction, low integer X and page. The claw refreshes only +$05.",
+      "refs": [
+        "13E484",
+        "08AB6B",
+        "02D795",
+        "02D7A2"
+      ]
+    },
+    {
+      "base": "Projectile at D",
+      "offset": "+$07",
+      "size": 3,
+      "meaning": "Fraction, low integer Y and page. The claw refreshes only +$08.",
+      "refs": [
+        "13E489",
+        "08AB70",
+        "02D7AB",
+        "02D7BE"
+      ]
+    },
+    {
+      "base": "Projectile at D",
+      "offset": "+$0A",
+      "size": 1,
+      "meaning": "Projectile ID $25 in the $F8D8 directory.",
+      "refs": [
+        "13E468",
+        "80DCB9"
+      ]
+    },
+    {
+      "base": "Projectile at D",
+      "offset": "+$0B",
+      "size": 1,
+      "meaning": "Ray angle shifted left plus wall bit, or unshifted claw subtype.",
+      "refs": [
+        "13E40E",
+        "13E429",
+        "08AAE3",
+        "08AB17"
+      ]
+    },
+    {
+      "base": "Projectile at D",
+      "offset": "+$0E",
+      "size": 1,
+      "meaning": "Ray visibility or temporary claw contact request.",
+      "refs": [
+        "08AB58",
+        "08AB85",
+        "08AB8B",
+        "02D65F"
+      ]
+    },
+    {
+      "base": "Projectile at D",
+      "offset": "+$11",
+      "size": 1,
+      "meaning": "Flags computed from the parent once, including the initial facing bit.",
+      "refs": [
+        "13E476",
+        "13E47D"
+      ]
+    },
+    {
+      "base": "Projectile at D",
+      "offset": "+$16",
+      "size": 1,
+      "meaning": "Parent selector plus one.",
+      "refs": [
+        "13E470",
+        "13E473"
+      ]
+    },
+    {
+      "base": "Projectile at D",
+      "offset": "+$18",
+      "size": 1,
+      "meaning": "Byte copied directly from the parent.",
+      "refs": [
+        "13E46B",
+        "13E46D"
+      ]
+    },
+    {
+      "base": "Projectile at D",
+      "offset": "+$1A",
+      "size": 4,
+      "meaning": "Signed horizontal and upward velocity words, used by the ray.",
+      "refs": [
+        "08AAF0",
+        "08AAF7",
+        "02D793",
+        "02D7A9"
+      ]
+    },
+    {
+      "base": "Projectile at D",
+      "offset": "+$20",
+      "size": 2,
+      "meaning": "Pointer to collision data in bank $06.",
+      "refs": [
+        "08AAFC",
+        "08AB20"
+      ]
+    },
+    {
+      "base": "Projectile at D",
+      "offset": "+$22",
+      "size": 4,
+      "meaning": "Prior integer X and Y saved on the normal pass only.",
+      "refs": [
+        "80DCAD",
+        "80DCB1"
+      ]
+    },
+    {
+      "base": "Projectile at D",
+      "offset": "+$26",
+      "size": 1,
+      "meaning": "Contact damage two for the ray or eight for the claw.",
+      "refs": [
+        "08AADB",
+        "08AB11"
+      ]
+    },
+    {
+      "base": "Projectile at D",
+      "offset": "+$27",
+      "size": 1,
+      "meaning": "Health mirrors the corresponding contact damage at setup.",
+      "refs": [
+        "08AADD",
+        "08AB13"
+      ]
+    },
+    {
+      "base": "Projectile at D",
+      "offset": "+$28",
+      "size": 1,
+      "meaning": "Receiver three on allocation, then two after either initializer.",
+      "refs": [
+        "02D8FC",
+        "08AAE1",
+        "08AB0D"
+      ]
+    },
+    {
+      "base": "Projectile at D",
+      "offset": "+$30",
+      "size": 1,
+      "meaning": "Predecremented countdown on the alternate response path.",
+      "refs": [
+        "08AB29"
+      ]
+    },
+    {
+      "base": "Projectile at D",
+      "offset": "+$33",
+      "size": 1,
+      "meaning": "Response byte. Bit 7 bypasses the countdown and low bits select the external routine.",
+      "refs": [
+        "08AB25",
+        "02DB3F",
+        "02DB46"
+      ]
+    },
+    {
+      "base": "Projectile at D",
+      "offset": "+$38",
+      "size": 2,
+      "meaning": "Owner direct page captured at allocation. Only the claw reads it in normal active work.",
+      "refs": [
+        "13E48D",
+        "08AB66"
+      ]
+    },
+    {
+      "base": "Projectile at D",
+      "offset": "+$3A",
+      "size": 1,
+      "meaning": "Copy of the owner marker for the current claw update.",
+      "refs": [
+        "08AB75",
+        "08AB79"
+      ]
+    },
+    {
+      "base": "Projectile at D",
+      "offset": "+$3B",
+      "size": 1,
+      "meaning": "Sticky record of at least one active marker, independent of whether contact caused damage.",
+      "refs": [
+        "08AB15",
+        "08AB81",
+        "08AB8E"
+      ]
+    },
+    {
+      "base": "Projectile at D",
+      "offset": "+$3C",
+      "size": 1,
+      "meaning": "Form offset for both directories. Zero ray, two claw.",
+      "refs": [
+        "13E413",
+        "13E42C",
+        "08AAC7",
+        "08AB3B"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$1F26",
+      "size": 1,
+      "meaning": "Switch between normal and restricted projectile passes.",
+      "refs": [
+        "80DC68",
+        "80DC96"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$1F54",
+      "size": 1,
+      "meaning": "Published phase. Rays check for four before moving.",
+      "refs": [
+        "08AB44"
+      ]
+    },
+    {
+      "base": "ROM bank $06",
+      "offset": "$E18E",
+      "size": 128,
+      "meaning": "32 signed word pairs. Double each component before integration. Managed coordinates invert the upward component.",
+      "refs": [
+        "08AAEB",
+        "08AAF2"
+      ]
+    },
+    {
+      "base": "ROM bank $06",
+      "offset": "$ECC7",
+      "size": 8,
+      "meaning": "Two signed (X,Y) origin pairs, (-48,8) on the floor and (-36,-8) on the wall. Facing bit 6 reverses X.",
+      "refs": [
+        "13E43C",
+        "13E44C",
+        "13E455"
+      ]
+    },
+    {
+      "base": "ROM bank $06",
+      "offset": "$ECDB",
+      "size": 5,
+      "meaning": "Signed angular corrections for the volley, read from index four down to zero.",
+      "refs": [
+        "13E078"
+      ]
+    }
+  ],
+  "gaps": [
+    "Static verification only. No live test of pool contention, body and child scheduling, complete encounter timing or contact arbitration was performed.",
+    "NeonTigerShot removes an orphan through an owner check. The reviewed native claw dereferences the saved slot without checking the owner ID or active byte. A clear marker before first contact leaves it waiting. Whether an interrupted attack can strand a claw needs a trace.",
+    "Velocity data uses explicit long reads. The other data tables assume DBR $06. The known attack paths initialize valid kind and subtype offsets. No bounds check is visible in the child dispatch.",
+    "The ordinary paths cover setup, active work and removal. Alternate response states are mapped at the entry and transfer to shared routines. The outside events that set them for this projectile remain unverified."
+  ]
+}

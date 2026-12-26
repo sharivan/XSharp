@@ -1,0 +1,2134 @@
+{
+  "id": "x2-shared-00859d",
+  "game": "X2",
+  "title": "Transition register reset, shadow state and the shorter death path",
+  "summary": "X2 USA. $00:859D is a straight-line, bank-local display-state reset. Thirteen bank-zero call sequences were checked, including $00:8E4B, $00:9071 and $00:9220. The first immediate requires byte A. All these paths supply byte indexes, although the helper never uses or modifies X and Y. It returns A=$0A with N and Z clear, retaining carry, overflow, the hidden high byte, direct page and DBR. The callers consume memory changes, with no branch testing a return flag. At D=0 the helper touches nine device addresses and 24 distinct RAM bytes. Direct +$C2 and absolute $00C2 are the one duplicate. $2105 receives $09 immediately, but publication reloads $CF. Conversely $CE receives $0A and its deferred consumer writes $2109. Only two adjacent $8568 calls explicitly synchronize both pairs in advance. The other paths leave $CF dependent on prior setup. Twelve callers proceed to $DA55 and $87FC. Four of those then jump to $86CD, seven call it immediately and the victory path inserts $AFB6 first. The no-lives routine calls $859D twice. Its first call at $9D2B skips $DA55 before scheduling. The second at $9D4C clears the broader work range and later restores two spare lives. The separate X2GigaWindowControl stores the same C1..CD indices 0, 1, 4, 5, 7 through 12 on restoration as the native window helper, with main-window and object-logic values kept separately. That comparison concerns field ownership only.",
+  "sources": [
+    "docs/parity/native-code/x2/x2-service-7e2043.md",
+    "docs/parity/native-code/x2/x2-life-cycle.md",
+    "docs/parity/native-code/x2/x2-stage-route.md",
+    "docs/parity/native-code/x2/x2-boss-victory.md",
+    "docs/parity/native-code/x2/x2-stage-select.md",
+    "docs/parity/native-code/x2/x2-additional-checkpoints-00.md",
+    "docs/parity/native-code/x2/x2-additional-checkpoints-12.md",
+    "docs/parity/native-code/x2/x2-interrupts.md",
+    "docs/parity/native-code/x2/x2-pause-open.md",
+    "docs/parity/native-code/x2/x2-pause-return.md",
+    "XSharpShared/Engine/Players/X2/X2GigaWindowControl.cs"
+  ],
+  "gaps": [
+    "Static review of local image SHA-1 637079014421563283CDED6AEAA0604597B2E33C. Counts assume D=0 and DBR=$06, with the usual low-WRAM and device mirrors. Ordinary program-bank calls are shown in bank $00. The same local JSR word would retain program bank $80 under the high LoROM mirror. The $08 display service listings use ROM source addresses with the relocated execution addresses identified separately.",
+    "Call sequences and direct store coverage are structural. Interrupt interleaving, each transition actually taken, and any visible result were not measured. A later update can supersede any default before publication."
+  ],
+  "blocks": [
+    {
+      "at": "00859D",
+      "count": 35,
+      "m": 8,
+      "x": 8,
+      "role": "Reset selected registers and software copies.",
+      "notes": {
+        "00859D": "Byte A required on entry. The following store has no software $CF counterpart here.",
+        "00859F": "Set BGMODE to $09 immediately.",
+        "0085A2": "Clear MOSAIC.",
+        "0085A5": "Widen only A for six direct-page word clears. None of these STZ operations changes the hidden B byte.",
+        "0085A7": "Zero the first scroll pair at +$B5,+$B7.",
+        "0085AB": "Second pair at +$B9,+$BB.",
+        "0085AF": "Third pair at +$BD,+$BF. The last byte touched is +$C0.",
+        "0085B3": "Restore byte stores. The index width still matches the caller.",
+        "0085B5": "Clear W12SEL and its software copy.",
+        "0085BB": "Clear W34SEL and its software copy.",
+        "0085C1": "A direct-page byte clear. With D=0 this aliases the later absolute $00C2 store.",
+        "0085C3": "Clear main window enable immediately.",
+        "0085C6": "Clear the restore source for the main mask.",
+        "0085C9": "Clear sub window enable immediately.",
+        "0085CC": "Clear the restore source for the sub mask.",
+        "0085CF": "Clear the $2130 shadow only.",
+        "0085D2": "Clear the $2131 shadow only.",
+        "0085D5": "Select all three component writes with zero magnitude.",
+        "0085D7": "One immediate COLDATA write.",
+        "0085DA": "Keep the raw $E0 request in each of three shadow bytes.",
+        "0085E3": "Bits 0, 1, 2 and 4.",
+        "0085E5": "Write TM.",
+        "0085E8": "Match its saved value.",
+        "0085EB": "Write TS.",
+        "0085EE": "Mirror TS with an absolute store.",
+        "0085F1": "Final load determines N=0 and Z=0. Carry and overflow are unchanged through this helper.",
+        "0085F3": "Write the $2109 shadow without issuing the device store here.",
+        "0085F6": "Return locally with byte A=$0A."
+      }
+    },
+    {
+      "at": "008568",
+      "count": 23,
+      "m": 8,
+      "x": 8,
+      "role": "Extra setup preceding only two of the reviewed calls.",
+      "notes": {
+        "00856A": "Also clear six scroll words. The common reset soon clears the same bytes again.",
+        "008576": "Normalize both widths to eight bits.",
+        "00857A": "Set the mode shadow that $859D leaves alone.",
+        "00857F": "Set BG1 map control.",
+        "008584": "Set BG2 map control.",
+        "008589": "Direct $2109 write occurs here.",
+        "00858C": "Set $CE, duplicated later by $859D.",
+        "008591": "Write $210B.",
+        "008596": "Write $210C.",
+        "008599": "Clear $C7. This survives the following common reset."
+      }
+    },
+    {
+      "at": "0088AE",
+      "count": 8,
+      "m": 8,
+      "x": 8,
+      "role": "Opening handoff.",
+      "notes": {
+        "0088AE": "Prepare indexes zero and one in sequence.",
+        "0088B8": "Apply immediate writes and establish the low-memory defaults.",
+        "0088BB": "Clear the separate work range.",
+        "0088BE": "Disable the descriptor heads.",
+        "0088C1": "Tail jump to the common scheduling chain."
+      }
+    },
+    {
+      "at": "0089F8",
+      "count": 11,
+      "m": 8,
+      "x": 8,
+      "role": "Opening handoff with a continuation.",
+      "notes": {
+        "0089FA": "Advance +$3A to $1A first.",
+        "008A06": "Reestablish the same defaults.",
+        "008A09": "Clear the work range.",
+        "008A0C": "Disable the transfer channels.",
+        "008A0F": "Keep a local return address.",
+        "008A12": "Continue by loading Y independently of register reset output."
+      }
+    },
+    {
+      "at": "008E3E",
+      "count": 9,
+      "m": 8,
+      "x": 8,
+      "role": "Variant with paired map-control setup and a tail jump.",
+      "notes": {
+        "008E40": "Preparatory call with X=0.",
+        "008E45": "Repeat with X=1.",
+        "008E48": "Seed $CF and $C7 before the shared reset.",
+        "008E4B": "This call repeats the six scroll clears and $CE initialization.",
+        "008E4E": "Clear the work range.",
+        "008E51": "Clear the descriptor heads.",
+        "008E54": "Tail jump to the scheduling chain."
+      }
+    },
+    {
+      "at": "009061",
+      "count": 11,
+      "m": 8,
+      "x": 8,
+      "role": "Variant with paired map-control setup and a continuation.",
+      "notes": {
+        "009061": "Clear $09D1 outside both later reset ranges.",
+        "00906E": "Explicit setup also seeds $CF here.",
+        "009071": "Set display defaults.",
+        "009074": "Clear work range.",
+        "009077": "Clear descriptor heads.",
+        "00907A": "Schedule with a local return address.",
+        "00907D": "Clear $1FD0 separately on continuation."
+      }
+    },
+    {
+      "at": "009216",
+      "count": 14,
+      "m": 8,
+      "x": 8,
+      "role": "Transition to the regular mode table.",
+      "notes": {
+        "009216": "Enter the pair with X=0.",
+        "009220": "Common display-state reset.",
+        "009223": "Clear the work range.",
+        "009226": "Clear seven descriptor heads.",
+        "009229": "Enter the scheduling tail.",
+        "00922C": "Additional local initialization.",
+        "009231": "Select top-level offset 2.",
+        "009233": "Reset both secondary selectors.",
+        "009237": "Direct jump to regular dispatch."
+      }
+    },
+    {
+      "at": "009694",
+      "count": 10,
+      "m": 8,
+      "x": 8,
+      "role": "Secondary selectors cleared before setup.",
+      "notes": {
+        "009694": "Clear +$D1 and +$D2 independently of $859D.",
+        "0096A2": "Common display defaults.",
+        "0096A5": "Clear the work range.",
+        "0096A8": "Clear descriptors.",
+        "0096AB": "Tail jump into the common scheduling chain."
+      }
+    },
+    {
+      "at": "0096AE",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Stage-mode dispatch.",
+      "notes": {
+        "0096AE": "Use +$D1 as an unscaled byte offset.",
+        "0096B0": "Read a word from program bank $00."
+      }
+    },
+    {
+      "at": "0096BF",
+      "count": 9,
+      "m": 8,
+      "x": 8,
+      "role": "One-time setup within the secondary selector.",
+      "notes": {
+        "0096C1": "Nonzero +$D2 skips this sequence.",
+        "0096C3": "Advance before scheduling.",
+        "0096C5": "Common display defaults without an adjacent $87AF pair.",
+        "0096C8": "Work reset.",
+        "0096CB": "Descriptor reset.",
+        "0096CE": "Schedule.",
+        "0096D1": "Post-schedule condition comes from $1FD2.",
+        "0096D4": "The reset flags are no longer live."
+      }
+    },
+    {
+      "at": "009735",
+      "count": 9,
+      "m": 8,
+      "x": 8,
+      "role": "Stage route continuation.",
+      "notes": {
+        "00973F": "Shared defaults following both preparations.",
+        "009742": "Clear work range.",
+        "009745": "Clear descriptors.",
+        "009748": "Schedule and retain the local return.",
+        "00974B": "Continuation selects $12 in Y."
+      }
+    },
+    {
+      "at": "0099C4",
+      "count": 10,
+      "m": 8,
+      "x": 8,
+      "role": "Spare-life handoff.",
+      "notes": {
+        "0099C6": "Write $1FB4 above the later broad-clear range.",
+        "0099D3": "Reset the display defaults.",
+        "0099D6": "Clear work range.",
+        "0099D9": "Clear descriptors.",
+        "0099DC": "Tail jump to the scheduling chain."
+      }
+    },
+    {
+      "at": "009C27",
+      "count": 12,
+      "m": 8,
+      "x": 8,
+      "role": "Victory handoff.",
+      "notes": {
+        "009C31": "Read player HP before the work reset.",
+        "009C34": "Save the entire byte outside low WRAM.",
+        "009C38": "Apply defaults.",
+        "009C3B": "The work clear includes the source byte $09FF.",
+        "009C3E": "Disable descriptor heads.",
+        "009C43": "Insert the separate local service with Y=$20.",
+        "009C46": "Only then schedule."
+      }
+    },
+    {
+      "at": "009D16",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Mode offset 6.",
+      "notes": {
+        "009D16": "Jump to an alternate route."
+      }
+    },
+    {
+      "at": "009D19",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Mode offset 8.",
+      "notes": {
+        "009D19": "Return without applying defaults."
+      }
+    },
+    {
+      "at": "009D1A",
+      "count": 14,
+      "m": 8,
+      "x": 8,
+      "role": "No-lives pass one, preserving the work range.",
+      "notes": {
+        "009D1A": "Begin transition.",
+        "009D1D": "Explicit clears outside the later work range.",
+        "009D28": "Seed the primary mask with $17. The helper writes the same value again.",
+        "009D2B": "Set display defaults.",
+        "009D2E": "Proceed directly to descriptor reset. No $DA55 here.",
+        "009D35": "Separate control request using X=$10, Y=0.",
+        "009D3B": "Second control request using Y=$12.",
+        "009D3F": "Schedule once before the broad reset."
+      }
+    },
+    {
+      "at": "009D42",
+      "count": 15,
+      "m": 8,
+      "x": 8,
+      "role": "No-lives pass two.",
+      "notes": {
+        "009D42": "Repeat preparation with X=0 and X=1.",
+        "009D4C": "Set the same display defaults again.",
+        "009D4F": "Clear the work range only on this pass.",
+        "009D52": "Reset descriptors again.",
+        "009D55": "Use the full scheduling chain.",
+        "009D58": "Continue local setup.",
+        "009D5D": "Set two spare lives outside the reset span.",
+        "009D60": "Clear three selectors."
+      }
+    },
+    {
+      "at": "00A1CC",
+      "count": 13,
+      "m": 8,
+      "x": 8,
+      "role": "Additional opening handoff.",
+      "notes": {
+        "00A1D6": "Reset display state.",
+        "00A1D9": "Clear work range.",
+        "00A1DC": "Clear descriptors.",
+        "00A1DF": "Schedule and retain local return.",
+        "00A1E4": "Separate control request.",
+        "00A1EA": "Service with Y=$20.",
+        "00A1ED": "Tail jump to scheduling again."
+      }
+    },
+    {
+      "at": "00DA55",
+      "count": 15,
+      "m": 8,
+      "x": 8,
+      "role": "Broader memory reset immediately following 12 calls.",
+      "notes": {
+        "00DA55": "Save DBR and CPU status.",
+        "00DA59": "Force DBR=$00 for indexed low-WRAM access.",
+        "00DA5D": "Word A and indexes.",
+        "00DA5F": "Start at $09D8.",
+        "00DA62": "Exactly $0ACF words.",
+        "00DA65": "Clear two bytes at X, then advance by two.",
+        "00DA6B": "Last store begins at $1F74. This range excludes $1FA8 and $1FA9.",
+        "00DA6D": "Restore status and caller widths."
+      }
+    },
+    {
+      "at": "00DA6E",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Return from memory reset.",
+      "notes": {
+        "00DA6E": "Restore DBR, setting N and Z from that byte.",
+        "00DA6F": "X and Y high bytes are truncated for these byte-index callers."
+      }
+    },
+    {
+      "at": "0087FC",
+      "count": 9,
+      "m": 8,
+      "x": 8,
+      "role": "Independent descriptor reset following all thirteen calls.",
+      "notes": {
+        "0087FC": "Clear seven one-byte headers at stride seven. The record bodies persist.",
+        "00880E": "Seventh header.",
+        "008811": "Disable the device channels.",
+        "008814": "The preceding $859D result is not tested."
+      }
+    },
+    {
+      "at": "0086CD",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "Common scheduling tail.",
+      "notes": {
+        "0086CD": "Prepare staging separately.",
+        "0086D2": "Set the low three bits without discarding any preexisting high bits.",
+        "0086D4": "Transfer to the scheduler. A jump into this chain retains the earlier caller return address."
+      }
+    },
+    {
+      "at": "00815F",
+      "count": 7,
+      "m": 8,
+      "x": 8,
+      "role": "Scheduling request.",
+      "notes": {
+        "00815F": "Save index registers and flags before changing widths.",
+        "008166": "Use the constant $0102, independent of A returned by $859D.",
+        "008169": "Enter the common stack-save path with A16 and X8."
+      }
+    },
+    {
+      "at": "008175",
+      "count": 6,
+      "m": 16,
+      "x": 8,
+      "role": "Record request and yield.",
+      "notes": {
+        "008175": "Select the active task offset at +$A0.",
+        "008177": "Write request word.",
+        "008179": "Get stack pointer.",
+        "00817A": "Save the task stack pointer.",
+        "00817C": "Narrow both widths.",
+        "00817E": "Rejoin the scheduler."
+      }
+    },
+    {
+      "at": "00801A",
+      "count": 18,
+      "m": 8,
+      "x": 8,
+      "role": "Boot relocation for the following register consumers.",
+      "notes": {
+        "00801A": "Select DBR $08.",
+        "008020": "Last source byte $85DD.",
+        "008027": "Round the last source offset down to $05DC for a final word.",
+        "00802B": "Read from bank $08.",
+        "00802E": "Write the same word at $7E:2000 plus X.",
+        "008034": "Descend by two through zero.",
+        "00803B": "Select DBR $06 afterward."
+      }
+    },
+    {
+      "at": "0880BE",
+      "count": 49,
+      "m": 8,
+      "x": 16,
+      "role": "Display transfer at runtime $7E:20BE through $7E:2134.",
+      "notes": {
+        "0880BE": "Send each scroll word as low then high byte to the same port.",
+        "0880C0": "BG1 horizontal.",
+        "0880CA": "BG1 vertical.",
+        "0880D4": "BG2 horizontal.",
+        "0880DE": "BG2 vertical.",
+        "0880E8": "BG3 horizontal.",
+        "0880F2": "BG3 vertical.",
+        "0880FA": "Load +$CF. The earlier immediate $2105 write does not determine this byte.",
+        "0880FC": "Publish mode again from the shadow.",
+        "088101": "Publish +$C9 to $2130.",
+        "088106": "Publish +$CA to $2131.",
+        "08810B": "Repeat the first window-selection byte.",
+        "088110": "Repeat the second window-selection byte.",
+        "088115": "Use the retained +$C8 for the third selection.",
+        "08811A": "OR with $20 leaves a raw reset value $E0 unchanged.",
+        "088121": "The same holds for OR with $40.",
+        "088128": "And for OR with $80.",
+        "08812F": "Send +$CE to $2109 here.",
+        "088134": "Publish +$C7 to $210C."
+      }
+    },
+    {
+      "at": "088334",
+      "count": 5,
+      "m": 8,
+      "x": 8,
+      "role": "Mask publication at runtime $7E:2334.",
+      "notes": {
+        "088336": "Main mask from +$C1.",
+        "08833B": "Sub mask from +$C2.",
+        "08833E": "Local return in the relocated bank."
+      }
+    },
+    {
+      "at": "088499",
+      "count": 14,
+      "m": 8,
+      "x": 8,
+      "role": "Another publication path at runtime $7E:2499.",
+      "notes": {
+        "08849B": "Enter forced blank.",
+        "0884A1": "Use absolute $00C1.",
+        "0884A7": "Use absolute $00C2.",
+        "0884AD": "Publish mode from $00CF.",
+        "0884B3": "One unmodified $00CB byte instead of the three OR operations.",
+        "0884B9": "Copy $00CE.",
+        "0884BF": "Copy $00C7."
+      }
+    },
+    {
+      "at": "00C102",
+      "count": 6,
+      "m": 8,
+      "x": 8,
+      "role": "Pause entry context.",
+      "notes": {
+        "00C102": "Byte registers, D=$1ED8 on this path.",
+        "00C104": "Save transfer state.",
+        "00C107": "Snapshot selected register shadows to the pause record."
+      }
+    },
+    {
+      "at": "00C39F",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Pause return context.",
+      "notes": {
+        "00C39F": "Restore transfer state.",
+        "00C3A2": "Restore the register shadows and masks using distinct sources."
+      }
+    },
+    {
+      "at": "00C718",
+      "count": 68,
+      "m": 8,
+      "x": 8,
+      "role": "Pause record and temporary display state.",
+      "notes": {
+        "00C71B": "Record +$14 receives $00B4.",
+        "00C720": "Record +$15 and +$16 receive the main and sub screen masks.",
+        "00C72F": "Record +$19 through +$1B receive $C5, $C6 and $C8. The $C7 byte is skipped.",
+        "00C73E": "Record +$1C and +$1D receive the color-control pair.",
+        "00C748": "Save $CF at +$1E.",
+        "00C74D": "Save $CB through $CD at +$1F through +$21.",
+        "00C760": "Temporarily select the main mask $13.",
+        "00C768": "Temporarily set mode shadow $09.",
+        "00C779": "Clear both window-enable registers. The WRAM pair at $1FA8 is left available for return.",
+        "00C782": "Reset $C5 and $C6.",
+        "00C78A": "Temporarily change $C8 and $C9.",
+        "00C792": "Set $CA.",
+        "00C7A3": "Clear both window logic registers.",
+        "00C7AC": "Save four separate actor bytes at +$22 through +$25.",
+        "00C7BD": "Clear those source bytes temporarily."
+      }
+    },
+    {
+      "at": "00C7CA",
+      "count": 43,
+      "m": 8,
+      "x": 8,
+      "role": "The two window enables are restored directly from global RAM.",
+      "notes": {
+        "00C7CC": "Restore +$15 and +$16 to $C1 and $C2.",
+        "00C7D4": "Read $1FA8 and $1FA9 rather than the pause record.",
+        "00C7D7": "Restore the main window-enable register.",
+        "00C7DD": "Restore the sub window-enable register.",
+        "00C7E2": "Restore the three selector bytes.",
+        "00C7F7": "The two logic masks use $1FAA and $1FAB. $859D leaves both alone.",
+        "00C802": "Restore color controls.",
+        "00C80C": "Restore $CF.",
+        "00C811": "Restore the raw three-byte color request.",
+        "00C820": "Restore $09D1.",
+        "00C825": "Restore the four actor bytes.",
+        "00C837": "No restoration of $CE on this path."
+      }
+    },
+    {
+      "at": "008E21",
+      "count": 11,
+      "m": 8,
+      "x": 8,
+      "role": "Gate for the first paired setup.",
+      "notes": {
+        "008E23": "With +$3A nonzero go directly to the nested dispatch.",
+        "008E27": "Store the nonzero marker before the reset.",
+        "008E3B": "Save the byte at $1FB4, above $1F75."
+      }
+    },
+    {
+      "at": "008E57",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Skip path.",
+      "notes": {
+        "008E57": "Use +$3B instead of repeating initialization.",
+        "008E59": "Four local word destinations."
+      }
+    },
+    {
+      "at": "009043",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Gate for the second paired setup.",
+      "notes": {
+        "009043": "Use the byte offset at +$39.",
+        "009045": "Read the corresponding bank-zero word."
+      }
+    },
+    {
+      "at": "00904E",
+      "count": 8,
+      "m": 8,
+      "x": 8,
+      "role": "Offset zero begins the second paired setup.",
+      "notes": {
+        "009050": "Set +$39 to 2, avoiding the same path on the next dispatch.",
+        "009052": "Clear +$3C.",
+        "009056": "Schedule a delay.",
+        "009059": "Begin the transition.",
+        "00905E": "Command with Y=2, before the reset calls."
+      }
+    },
+    {
+      "at": "0091F0",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Separate choice gate.",
+      "notes": {
+        "0091F2": "Continue to the selection only on zero.",
+        "0091F4": "Nonzero returns without selecting."
+      }
+    },
+    {
+      "at": "0091F5",
+      "count": 7,
+      "m": 8,
+      "x": 8,
+      "role": "Route selection after the gate.",
+      "notes": {
+        "0091FA": "Submit the Y=2 command.",
+        "0091FD": "Here +$3C is an ordinal.",
+        "0091FF": "Double it for a word offset.",
+        "009201": "Choice 1 reaches $9216."
+      }
+    },
+    {
+      "at": "00920A",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "Choice zero.",
+      "notes": {
+        "00920A": "Explicit player status clears.",
+        "009213": "Enter above the regular dispatcher."
+      }
+    },
+    {
+      "at": "009639",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "Regular mode loop.",
+      "notes": {
+        "009639": "Here +$D0 already contains a byte offset.",
+        "00963B": "Call through the two-entry table.",
+        "00963E": "Yield after mode work.",
+        "009641": "Repeat at the outer selector."
+      }
+    },
+    {
+      "at": "0096D6",
+      "count": 12,
+      "m": 8,
+      "x": 8,
+      "role": "Gate fallthrough after the scheduled reset.",
+      "notes": {
+        "0096D6": "Clear stage selection.",
+        "0096DE": "Advance to secondary mode 2.",
+        "0096E0": "Clear the local state bytes.",
+        "0096E8": "Clear three additional status bytes.",
+        "0096F1": "Return to the regular loop."
+      }
+    },
+    {
+      "at": "0096F2",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Other branch of the transition gate.",
+      "notes": {
+        "0096F2": "Both a nonzero entry marker and the later $1FD2 condition reach this jump."
+      }
+    },
+    {
+      "at": "00923A",
+      "count": 7,
+      "m": 8,
+      "x": 8,
+      "role": "Choice two.",
+      "notes": {
+        "00923A": "Separate helper.",
+        "00923D": "Reset the contiguous selectors +$38 through +$3C."
+      }
+    },
+    {
+      "at": "009631",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "Choice zero enters here.",
+      "notes": {
+        "009631": "Clear all four mode bytes before outer dispatch."
+      }
+    },
+    {
+      "at": "00C0B0",
+      "count": 9,
+      "m": 8,
+      "x": 8,
+      "role": "Pause dispatcher establishes a different direct page.",
+      "notes": {
+        "00C0B1": "Preserve the old direct page.",
+        "00C0B4": "Use $1ED8 for the pause record.",
+        "00C0BA": "Call the pause phase by byte offset.",
+        "00C0BD": "Restore D on return."
+      }
+    },
+    {
+      "at": "08A4D0",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Restore call in bank $08.",
+      "notes": {
+        "08A4D0": "Apply the window backup before the controller leaves this phase."
+      }
+    },
+    {
+      "at": "089E7D",
+      "count": 37,
+      "m": 8,
+      "x": 8,
+      "role": "An independent consumer of screen state after initialization.",
+      "notes": {
+        "089E88": "The caller saves $C1 separately at $7F:CD4B.",
+        "089E8C": "Save the remaining window controls before modifications.",
+        "089E93": "Set $C8 to $20.",
+        "089E9D": "Stage 7 retains $33.",
+        "089EA1": "Stage 8 also retains $33.",
+        "089EA6": "Otherwise a zero $1EAA retains $33 and a nonzero one selects $03.",
+        "089EAA": "Use this value in both selection bytes.",
+        "089EB2": "Remove bit 2 from the current screen mask.",
+        "089EB8": "Use the new mask at $1FA8.",
+        "089EBB": "Publish the same byte to $212E.",
+        "089EBE": "Clear the sub screen shadow.",
+        "089EC3": "Set temporary color controls.",
+        "089ECD": "Store 8 in each request byte.",
+        "089ED8": "Continue the effect controller."
+      }
+    },
+    {
+      "at": "08A4DF",
+      "count": 23,
+      "m": 8,
+      "x": 8,
+      "role": "Window backup helper.",
+      "notes": {
+        "08A4E2": "Begin a sparse layout at $7F:CD40.",
+        "08A4F0": "$C6 goes to slot 10.",
+        "08A4F7": "$C2 goes to slot 9.",
+        "08A4FE": "Global $1FA8 goes to slot 2.",
+        "08A505": "Slots 3 through 7 hold $C9 through $CD.",
+        "08A528": "Slot 8 saves $1FAB."
+      }
+    },
+    {
+      "at": "08A52D",
+      "count": 27,
+      "m": 8,
+      "x": 8,
+      "role": "Companion restore helper.",
+      "notes": {
+        "08A531": "Restore $C8.",
+        "08A538": "Restore $C5 and $C6 from nonadjacent saved bytes.",
+        "08A546": "Restore the five color-control bytes.",
+        "08A569": "The primary mask comes from the copy made outside the backup helper.",
+        "08A570": "Restore sub mask.",
+        "08A577": "Restore main window shadow.",
+        "08A57A": "Write the device register too.",
+        "08A581": "Restore the object window logic shadow.",
+        "08A584": "Apply the corresponding register."
+      }
+    }
+  ],
+  "fields": [
+    {
+      "base": "Low WRAM",
+      "offset": "$09D8..$1F75",
+      "size": 5534,
+      "meaning": "Separate broad clear on twelve of the thirteen paths. Its upper limit leaves the two window-mask bytes intact.",
+      "refs": [
+        "00DA5F",
+        "00DA62",
+        "00DA65",
+        "00DA6B"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$08D1..$08FB",
+      "size": 43,
+      "meaning": "Only the seven header bytes at stride 7 are cleared by the following helper.",
+      "refs": [
+        "0087FC",
+        "0087FF",
+        "008802",
+        "008805",
+        "008808",
+        "00880B",
+        "00880E"
+      ]
+    },
+    {
+      "base": "System direct page",
+      "offset": "+$A3",
+      "size": 1,
+      "meaning": "Bits 0 through 2 are requested by the common scheduling tail.",
+      "refs": [
+        "0086D0",
+        "0086D2"
+      ]
+    },
+    {
+      "base": "System direct page",
+      "offset": "+$A0",
+      "size": 1,
+      "meaning": "Task selector used after the reset chain.",
+      "refs": [
+        "008175",
+        "008177",
+        "00817A"
+      ]
+    },
+    {
+      "base": "System direct page",
+      "offset": "+$B5",
+      "size": 2,
+      "meaning": "BG1 horizontal scroll. Both bytes are zeroed by a single STZ, then published separately to $210D.",
+      "refs": [
+        "0085A7",
+        "00856A",
+        "0880BE",
+        "0880C3"
+      ]
+    },
+    {
+      "base": "System direct page",
+      "offset": "+$B7",
+      "size": 2,
+      "meaning": "BG1 vertical scroll. Both bytes are zeroed by a single STZ, then published separately to $210E.",
+      "refs": [
+        "0085A9",
+        "00856C",
+        "0880C8",
+        "0880CD"
+      ]
+    },
+    {
+      "base": "System direct page",
+      "offset": "+$B9",
+      "size": 2,
+      "meaning": "BG2 horizontal scroll. Both bytes are zeroed by a single STZ, then published separately to $210F.",
+      "refs": [
+        "0085AB",
+        "00856E",
+        "0880D2",
+        "0880D7"
+      ]
+    },
+    {
+      "base": "System direct page",
+      "offset": "+$BB",
+      "size": 2,
+      "meaning": "BG2 vertical scroll. Both bytes are zeroed by a single STZ, then published separately to $2110.",
+      "refs": [
+        "0085AD",
+        "008570",
+        "0880DC",
+        "0880E1"
+      ]
+    },
+    {
+      "base": "System direct page",
+      "offset": "+$BD",
+      "size": 2,
+      "meaning": "BG3 horizontal scroll. Both bytes are zeroed by a single STZ, then published separately to $2111.",
+      "refs": [
+        "0085AF",
+        "008572",
+        "0880E6",
+        "0880EB"
+      ]
+    },
+    {
+      "base": "System direct page",
+      "offset": "+$BF",
+      "size": 2,
+      "meaning": "BG3 vertical scroll. Both bytes are zeroed by a single STZ, then published separately to $2112.",
+      "refs": [
+        "0085B1",
+        "008574",
+        "0880F0",
+        "0880F5"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$00C1",
+      "size": 1,
+      "meaning": "Main screen mask $17. Reused by pause and the Giga window controller.",
+      "refs": [
+        "0085E8",
+        "009D28",
+        "088334",
+        "00C71D",
+        "00C7CC",
+        "089E85",
+        "089EB2"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$00C2",
+      "size": 1,
+      "meaning": "Sub mask cleared twice for D=0. Pause saves and restores it separately.",
+      "refs": [
+        "0085C1",
+        "0085EE",
+        "088339",
+        "00C722",
+        "00C7D1"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$00C5..$00C6",
+      "size": 2,
+      "meaning": "Main window selector pair, synchronized here with $2123 and $2124.",
+      "refs": [
+        "0085B8",
+        "0085BE",
+        "088109",
+        "08810E",
+        "00C72C",
+        "00C731",
+        "089EAA",
+        "089EAD"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$00C7",
+      "size": 1,
+      "meaning": "Control mirror for $210C. Initialized by $8568 only on the two paired paths.",
+      "refs": [
+        "008599",
+        "088132",
+        "088134",
+        "0884BC"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$00C8",
+      "size": 1,
+      "meaning": "Third selection byte. This reset leaves it intact for the next $2125 write.",
+      "refs": [
+        "088113",
+        "088115",
+        "00C736",
+        "00C7EC",
+        "089E93"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$00C9..$00CA",
+      "size": 2,
+      "meaning": "Color-control shadows cleared before deferred publication to $2130 and $2131.",
+      "refs": [
+        "0085CF",
+        "0085D2",
+        "0880FF",
+        "088104",
+        "088101",
+        "088106"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$00CB..$00CD",
+      "size": 3,
+      "meaning": "Raw $E0 in all three request bytes. The low five bits are zero. Deferred OR with each component bit leaves $E0.",
+      "refs": [
+        "0085DA",
+        "0085DD",
+        "0085E0",
+        "08811A",
+        "088121",
+        "088128",
+        "0884B0"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$00CE",
+      "size": 1,
+      "meaning": "BG3 map-control shadow written with $0A. The device store can occur before this routine on the two paired paths, or later on publication.",
+      "refs": [
+        "008589",
+        "00858C",
+        "0085F3",
+        "08812D",
+        "08812F"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$00CF",
+      "size": 1,
+      "meaning": "Mode shadow read for $2105. The common helper does not update this shadow.",
+      "refs": [
+        "00857A",
+        "00859F",
+        "0880FA",
+        "0880FC",
+        "0884AA"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$1FA8..$1FA9",
+      "size": 2,
+      "meaning": "Main and sub window masks. Pause return directly rereads them. Only the main member participates in the shown Giga backup.",
+      "refs": [
+        "0085C6",
+        "0085CC",
+        "00C7D4",
+        "00C7DA",
+        "08A4FB",
+        "08A577"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$1FAA..$1FAB",
+      "size": 2,
+      "meaning": "Window logic restore bytes. The reset leaves them intact.",
+      "refs": [
+        "00C7F4",
+        "00C7F7",
+        "00C7FA",
+        "00C7FD",
+        "08A525",
+        "08A581"
+      ]
+    },
+    {
+      "base": "Pause record $1ED8",
+      "offset": "+$15..+$16",
+      "size": 2,
+      "meaning": "Temporary main and sub screen masks. These are independent of the global window-enable pair.",
+      "refs": [
+        "00C0B4",
+        "00C720",
+        "00C725",
+        "00C7CA",
+        "00C7CF"
+      ]
+    },
+    {
+      "base": "Pause record $1ED8",
+      "offset": "+$19..+$21",
+      "size": 9,
+      "meaning": "Saved bytes in order C5, C6, C8, C9, CA, CF, CB, CC, CD.",
+      "refs": [
+        "00C72F",
+        "00C748",
+        "00C757",
+        "00C7E0",
+        "00C80A",
+        "00C819"
+      ]
+    },
+    {
+      "base": "Bank $7F",
+      "offset": "$CD40..$CD4B",
+      "size": 12,
+      "meaning": "Window backup in offset order C8, C5, 1FA8, C9, CA, CB, CC, CD, 1FAB, C2, C6, C1. The last byte is captured separately.",
+      "refs": [
+        "089E88",
+        "08A4E2",
+        "08A4F0",
+        "08A4FE",
+        "08A528",
+        "08A565",
+        "08A577"
+      ]
+    },
+    {
+      "base": "Bank $7F",
+      "offset": "$BE00",
+      "size": 1,
+      "meaning": "Victory path backs up player HP here before the broad clear removes its source byte.",
+      "refs": [
+        "009C31",
+        "009C34",
+        "009C3B",
+        "00DA65"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$1FB3",
+      "size": 1,
+      "meaning": "Set to two spare lives only after the second no-lives reset.",
+      "refs": [
+        "009D4F",
+        "009D5D"
+      ]
+    },
+    {
+      "base": "System direct page",
+      "offset": "+$D0..+$D3",
+      "size": 4,
+      "meaning": "Outer and inner modes, gate and local step. Outside the broad clear and reset explicitly by the surrounding callers.",
+      "refs": [
+        "009231",
+        "009631",
+        "009639",
+        "0096AE",
+        "0096BF",
+        "0096C3",
+        "009D64"
+      ]
+    },
+    {
+      "base": "System direct page",
+      "offset": "+$3C",
+      "size": 1,
+      "meaning": "Ordinal selection. The dispatch doubles this byte, in contrast to the mode offsets at +$D0 and +$D1.",
+      "refs": [
+        "009052",
+        "0091FD",
+        "0091FF",
+        "009201",
+        "009245"
+      ]
+    }
+  ],
+  "pointers": [
+    {
+      "at": "0088B1",
+      "use": "0088B0",
+      "target": "0087AF",
+      "width": 2,
+      "meaning": "Opening handoff.",
+      "bank": "00"
+    },
+    {
+      "at": "0088B6",
+      "use": "0088B5",
+      "target": "0087AF",
+      "width": 2,
+      "meaning": "Opening handoff.",
+      "bank": "00"
+    },
+    {
+      "at": "0088B9",
+      "use": "0088B8",
+      "target": "00859D",
+      "width": 2,
+      "meaning": "Apply immediate writes and establish the low-memory defaults.",
+      "bank": "00"
+    },
+    {
+      "at": "0088BC",
+      "use": "0088BB",
+      "target": "00DA55",
+      "width": 2,
+      "meaning": "Clear the separate work range.",
+      "bank": "00"
+    },
+    {
+      "at": "0088BF",
+      "use": "0088BE",
+      "target": "0087FC",
+      "width": 2,
+      "meaning": "Disable the descriptor heads.",
+      "bank": "00"
+    },
+    {
+      "at": "0088C2",
+      "use": "0088C1",
+      "target": "0086CD",
+      "width": 2,
+      "meaning": "Tail jump to the common scheduling chain.",
+      "bank": "00"
+    },
+    {
+      "at": "0089FF",
+      "use": "0089FE",
+      "target": "0087AF",
+      "width": 2,
+      "meaning": "Opening handoff with a continuation.",
+      "bank": "00"
+    },
+    {
+      "at": "008A04",
+      "use": "008A03",
+      "target": "0087AF",
+      "width": 2,
+      "meaning": "Opening handoff with a continuation.",
+      "bank": "00"
+    },
+    {
+      "at": "008A07",
+      "use": "008A06",
+      "target": "00859D",
+      "width": 2,
+      "meaning": "Reestablish the same defaults.",
+      "bank": "00"
+    },
+    {
+      "at": "008A0A",
+      "use": "008A09",
+      "target": "00DA55",
+      "width": 2,
+      "meaning": "Clear the work range.",
+      "bank": "00"
+    },
+    {
+      "at": "008A0D",
+      "use": "008A0C",
+      "target": "0087FC",
+      "width": 2,
+      "meaning": "Disable the transfer channels.",
+      "bank": "00"
+    },
+    {
+      "at": "008A10",
+      "use": "008A0F",
+      "target": "0086CD",
+      "width": 2,
+      "meaning": "Keep a local return address.",
+      "bank": "00"
+    },
+    {
+      "at": "008E41",
+      "use": "008E40",
+      "target": "0087AF",
+      "width": 2,
+      "meaning": "Preparatory call with X=0.",
+      "bank": "00"
+    },
+    {
+      "at": "008E46",
+      "use": "008E45",
+      "target": "0087AF",
+      "width": 2,
+      "meaning": "Repeat with X=1.",
+      "bank": "00"
+    },
+    {
+      "at": "008E49",
+      "use": "008E48",
+      "target": "008568",
+      "width": 2,
+      "meaning": "Seed $CF and $C7 before the shared reset.",
+      "bank": "00"
+    },
+    {
+      "at": "008E4C",
+      "use": "008E4B",
+      "target": "00859D",
+      "width": 2,
+      "meaning": "This call repeats the six scroll clears and $CE initialization.",
+      "bank": "00"
+    },
+    {
+      "at": "008E4F",
+      "use": "008E4E",
+      "target": "00DA55",
+      "width": 2,
+      "meaning": "Clear the work range.",
+      "bank": "00"
+    },
+    {
+      "at": "008E52",
+      "use": "008E51",
+      "target": "0087FC",
+      "width": 2,
+      "meaning": "Clear the descriptor heads.",
+      "bank": "00"
+    },
+    {
+      "at": "008E55",
+      "use": "008E54",
+      "target": "0086CD",
+      "width": 2,
+      "meaning": "Tail jump to the scheduling chain.",
+      "bank": "00"
+    },
+    {
+      "at": "009067",
+      "use": "009066",
+      "target": "0087AF",
+      "width": 2,
+      "meaning": "Variant with paired map-control setup and a continuation.",
+      "bank": "00"
+    },
+    {
+      "at": "00906C",
+      "use": "00906B",
+      "target": "0087AF",
+      "width": 2,
+      "meaning": "Variant with paired map-control setup and a continuation.",
+      "bank": "00"
+    },
+    {
+      "at": "00906F",
+      "use": "00906E",
+      "target": "008568",
+      "width": 2,
+      "meaning": "Explicit setup also seeds $CF here.",
+      "bank": "00"
+    },
+    {
+      "at": "009072",
+      "use": "009071",
+      "target": "00859D",
+      "width": 2,
+      "meaning": "Set display defaults.",
+      "bank": "00"
+    },
+    {
+      "at": "009075",
+      "use": "009074",
+      "target": "00DA55",
+      "width": 2,
+      "meaning": "Clear work range.",
+      "bank": "00"
+    },
+    {
+      "at": "009078",
+      "use": "009077",
+      "target": "0087FC",
+      "width": 2,
+      "meaning": "Clear descriptor heads.",
+      "bank": "00"
+    },
+    {
+      "at": "00907B",
+      "use": "00907A",
+      "target": "0086CD",
+      "width": 2,
+      "meaning": "Schedule with a local return address.",
+      "bank": "00"
+    },
+    {
+      "at": "009219",
+      "use": "009218",
+      "target": "0087AF",
+      "width": 2,
+      "meaning": "Transition to the regular mode table.",
+      "bank": "00"
+    },
+    {
+      "at": "00921E",
+      "use": "00921D",
+      "target": "0087AF",
+      "width": 2,
+      "meaning": "Transition to the regular mode table.",
+      "bank": "00"
+    },
+    {
+      "at": "009221",
+      "use": "009220",
+      "target": "00859D",
+      "width": 2,
+      "meaning": "Common display-state reset.",
+      "bank": "00"
+    },
+    {
+      "at": "009224",
+      "use": "009223",
+      "target": "00DA55",
+      "width": 2,
+      "meaning": "Clear the work range.",
+      "bank": "00"
+    },
+    {
+      "at": "009227",
+      "use": "009226",
+      "target": "0087FC",
+      "width": 2,
+      "meaning": "Clear seven descriptor heads.",
+      "bank": "00"
+    },
+    {
+      "at": "00922A",
+      "use": "009229",
+      "target": "0086CD",
+      "width": 2,
+      "meaning": "Enter the scheduling tail.",
+      "bank": "00"
+    },
+    {
+      "at": "00922D",
+      "use": "00922C",
+      "target": "00EDCB",
+      "width": 2,
+      "meaning": "Additional local initialization.",
+      "bank": "00"
+    },
+    {
+      "at": "009238",
+      "use": "009237",
+      "target": "009639",
+      "width": 2,
+      "meaning": "Direct jump to regular dispatch.",
+      "bank": "00"
+    },
+    {
+      "at": "00969B",
+      "use": "00969A",
+      "target": "0087AF",
+      "width": 2,
+      "meaning": "Secondary selectors cleared before setup.",
+      "bank": "00"
+    },
+    {
+      "at": "0096A0",
+      "use": "00969F",
+      "target": "0087AF",
+      "width": 2,
+      "meaning": "Secondary selectors cleared before setup.",
+      "bank": "00"
+    },
+    {
+      "at": "0096A3",
+      "use": "0096A2",
+      "target": "00859D",
+      "width": 2,
+      "meaning": "Common display defaults.",
+      "bank": "00"
+    },
+    {
+      "at": "0096A6",
+      "use": "0096A5",
+      "target": "00DA55",
+      "width": 2,
+      "meaning": "Clear the work range.",
+      "bank": "00"
+    },
+    {
+      "at": "0096A9",
+      "use": "0096A8",
+      "target": "0087FC",
+      "width": 2,
+      "meaning": "Clear descriptors.",
+      "bank": "00"
+    },
+    {
+      "at": "0096AC",
+      "use": "0096AB",
+      "target": "0086CD",
+      "width": 2,
+      "meaning": "Tail jump into the common scheduling chain.",
+      "bank": "00"
+    },
+    {
+      "at": "0096B3",
+      "use": "0096B0",
+      "target": "0096BF",
+      "width": 2,
+      "meaning": "Offset $00. Post-transition gate.",
+      "bank": "00"
+    },
+    {
+      "at": "0096B5",
+      "use": "0096B0",
+      "target": "0096F5",
+      "width": 2,
+      "meaning": "Offset $02. Next secondary step.",
+      "bank": "00"
+    },
+    {
+      "at": "0096B7",
+      "use": "0096B0",
+      "target": "009785",
+      "width": 2,
+      "meaning": "Offset $04. Stage processing.",
+      "bank": "00"
+    },
+    {
+      "at": "0096B9",
+      "use": "0096B0",
+      "target": "009D16",
+      "width": 2,
+      "meaning": "Offset $06. Alternate route.",
+      "bank": "00"
+    },
+    {
+      "at": "0096BB",
+      "use": "0096B0",
+      "target": "009D19",
+      "width": 2,
+      "meaning": "Offset $08. Immediate return.",
+      "bank": "00"
+    },
+    {
+      "at": "0096BD",
+      "use": "0096B0",
+      "target": "009D1A",
+      "width": 2,
+      "meaning": "Offset $0A. No-lives path, including both reset requests.",
+      "bank": "00"
+    },
+    {
+      "at": "0096C6",
+      "use": "0096C5",
+      "target": "00859D",
+      "width": 2,
+      "meaning": "Common display defaults without an adjacent $87AF pair.",
+      "bank": "00"
+    },
+    {
+      "at": "0096C9",
+      "use": "0096C8",
+      "target": "00DA55",
+      "width": 2,
+      "meaning": "Work reset.",
+      "bank": "00"
+    },
+    {
+      "at": "0096CC",
+      "use": "0096CB",
+      "target": "0087FC",
+      "width": 2,
+      "meaning": "Descriptor reset.",
+      "bank": "00"
+    },
+    {
+      "at": "0096CF",
+      "use": "0096CE",
+      "target": "0086CD",
+      "width": 2,
+      "meaning": "Schedule.",
+      "bank": "00"
+    },
+    {
+      "at": "009738",
+      "use": "009737",
+      "target": "0087AF",
+      "width": 2,
+      "meaning": "Stage route continuation.",
+      "bank": "00"
+    },
+    {
+      "at": "00973D",
+      "use": "00973C",
+      "target": "0087AF",
+      "width": 2,
+      "meaning": "Stage route continuation.",
+      "bank": "00"
+    },
+    {
+      "at": "009740",
+      "use": "00973F",
+      "target": "00859D",
+      "width": 2,
+      "meaning": "Shared defaults following both preparations.",
+      "bank": "00"
+    },
+    {
+      "at": "009743",
+      "use": "009742",
+      "target": "00DA55",
+      "width": 2,
+      "meaning": "Clear work range.",
+      "bank": "00"
+    },
+    {
+      "at": "009746",
+      "use": "009745",
+      "target": "0087FC",
+      "width": 2,
+      "meaning": "Clear descriptors.",
+      "bank": "00"
+    },
+    {
+      "at": "009749",
+      "use": "009748",
+      "target": "0086CD",
+      "width": 2,
+      "meaning": "Schedule and retain the local return.",
+      "bank": "00"
+    },
+    {
+      "at": "0099CC",
+      "use": "0099CB",
+      "target": "0087AF",
+      "width": 2,
+      "meaning": "Spare-life handoff.",
+      "bank": "00"
+    },
+    {
+      "at": "0099D1",
+      "use": "0099D0",
+      "target": "0087AF",
+      "width": 2,
+      "meaning": "Spare-life handoff.",
+      "bank": "00"
+    },
+    {
+      "at": "0099D4",
+      "use": "0099D3",
+      "target": "00859D",
+      "width": 2,
+      "meaning": "Reset the display defaults.",
+      "bank": "00"
+    },
+    {
+      "at": "0099D7",
+      "use": "0099D6",
+      "target": "00DA55",
+      "width": 2,
+      "meaning": "Clear work range.",
+      "bank": "00"
+    },
+    {
+      "at": "0099DA",
+      "use": "0099D9",
+      "target": "0087FC",
+      "width": 2,
+      "meaning": "Clear descriptors.",
+      "bank": "00"
+    },
+    {
+      "at": "0099DD",
+      "use": "0099DC",
+      "target": "0086CD",
+      "width": 2,
+      "meaning": "Tail jump to the scheduling chain.",
+      "bank": "00"
+    },
+    {
+      "at": "009C2A",
+      "use": "009C29",
+      "target": "0087AF",
+      "width": 2,
+      "meaning": "Victory handoff.",
+      "bank": "00"
+    },
+    {
+      "at": "009C2F",
+      "use": "009C2E",
+      "target": "0087AF",
+      "width": 2,
+      "meaning": "Victory handoff.",
+      "bank": "00"
+    },
+    {
+      "at": "009C39",
+      "use": "009C38",
+      "target": "00859D",
+      "width": 2,
+      "meaning": "Apply defaults.",
+      "bank": "00"
+    },
+    {
+      "at": "009C3C",
+      "use": "009C3B",
+      "target": "00DA55",
+      "width": 2,
+      "meaning": "The work clear includes the source byte $09FF.",
+      "bank": "00"
+    },
+    {
+      "at": "009C3F",
+      "use": "009C3E",
+      "target": "0087FC",
+      "width": 2,
+      "meaning": "Disable descriptor heads.",
+      "bank": "00"
+    },
+    {
+      "at": "009C44",
+      "use": "009C43",
+      "target": "00AFB6",
+      "width": 2,
+      "meaning": "Insert the separate local service with Y=$20.",
+      "bank": "00"
+    },
+    {
+      "at": "009C47",
+      "use": "009C46",
+      "target": "0086CD",
+      "width": 2,
+      "meaning": "Only then schedule.",
+      "bank": "00"
+    },
+    {
+      "at": "009D17",
+      "use": "009D16",
+      "target": "00A250",
+      "width": 2,
+      "meaning": "Jump to an alternate route.",
+      "bank": "00"
+    },
+    {
+      "at": "009D1B",
+      "use": "009D1A",
+      "target": "008619",
+      "width": 2,
+      "meaning": "Begin transition.",
+      "bank": "00"
+    },
+    {
+      "at": "009D2C",
+      "use": "009D2B",
+      "target": "00859D",
+      "width": 2,
+      "meaning": "Set display defaults.",
+      "bank": "00"
+    },
+    {
+      "at": "009D2F",
+      "use": "009D2E",
+      "target": "0087FC",
+      "width": 2,
+      "meaning": "Proceed directly to descriptor reset. No $DA55 here.",
+      "bank": "00"
+    },
+    {
+      "at": "009D36",
+      "use": "009D35",
+      "target": "018000",
+      "width": 3,
+      "meaning": "Separate control request using X=$10, Y=0."
+    },
+    {
+      "at": "009D3C",
+      "use": "009D3B",
+      "target": "018011",
+      "width": 3,
+      "meaning": "Second control request using Y=$12."
+    },
+    {
+      "at": "009D40",
+      "use": "009D3F",
+      "target": "00815F",
+      "width": 2,
+      "meaning": "Schedule once before the broad reset.",
+      "bank": "00"
+    },
+    {
+      "at": "009D45",
+      "use": "009D44",
+      "target": "0087AF",
+      "width": 2,
+      "meaning": "No-lives pass two.",
+      "bank": "00"
+    },
+    {
+      "at": "009D4A",
+      "use": "009D49",
+      "target": "0087AF",
+      "width": 2,
+      "meaning": "No-lives pass two.",
+      "bank": "00"
+    },
+    {
+      "at": "009D4D",
+      "use": "009D4C",
+      "target": "00859D",
+      "width": 2,
+      "meaning": "Set the same display defaults again.",
+      "bank": "00"
+    },
+    {
+      "at": "009D50",
+      "use": "009D4F",
+      "target": "00DA55",
+      "width": 2,
+      "meaning": "Clear the work range only on this pass.",
+      "bank": "00"
+    },
+    {
+      "at": "009D53",
+      "use": "009D52",
+      "target": "0087FC",
+      "width": 2,
+      "meaning": "Reset descriptors again.",
+      "bank": "00"
+    },
+    {
+      "at": "009D56",
+      "use": "009D55",
+      "target": "0086CD",
+      "width": 2,
+      "meaning": "Use the full scheduling chain.",
+      "bank": "00"
+    },
+    {
+      "at": "009D59",
+      "use": "009D58",
+      "target": "00EF41",
+      "width": 2,
+      "meaning": "Continue local setup.",
+      "bank": "00"
+    },
+    {
+      "at": "00A1CF",
+      "use": "00A1CE",
+      "target": "0087AF",
+      "width": 2,
+      "meaning": "Additional opening handoff.",
+      "bank": "00"
+    },
+    {
+      "at": "00A1D4",
+      "use": "00A1D3",
+      "target": "0087AF",
+      "width": 2,
+      "meaning": "Additional opening handoff.",
+      "bank": "00"
+    },
+    {
+      "at": "00A1D7",
+      "use": "00A1D6",
+      "target": "00859D",
+      "width": 2,
+      "meaning": "Reset display state.",
+      "bank": "00"
+    },
+    {
+      "at": "00A1DA",
+      "use": "00A1D9",
+      "target": "00DA55",
+      "width": 2,
+      "meaning": "Clear work range.",
+      "bank": "00"
+    },
+    {
+      "at": "00A1DD",
+      "use": "00A1DC",
+      "target": "0087FC",
+      "width": 2,
+      "meaning": "Clear descriptors.",
+      "bank": "00"
+    },
+    {
+      "at": "00A1E0",
+      "use": "00A1DF",
+      "target": "0086CD",
+      "width": 2,
+      "meaning": "Schedule and retain local return.",
+      "bank": "00"
+    },
+    {
+      "at": "00A1E5",
+      "use": "00A1E4",
+      "target": "018011",
+      "width": 3,
+      "meaning": "Separate control request."
+    },
+    {
+      "at": "00A1EB",
+      "use": "00A1EA",
+      "target": "00AFB6",
+      "width": 2,
+      "meaning": "Service with Y=$20.",
+      "bank": "00"
+    },
+    {
+      "at": "00A1EE",
+      "use": "00A1ED",
+      "target": "00815F",
+      "width": 2,
+      "meaning": "Tail jump to scheduling again.",
+      "bank": "00"
+    },
+    {
+      "at": "0086CE",
+      "use": "0086CD",
+      "target": "0086DB",
+      "width": 2,
+      "meaning": "Prepare staging separately.",
+      "bank": "00"
+    },
+    {
+      "at": "0086D5",
+      "use": "0086D4",
+      "target": "00815F",
+      "width": 2,
+      "meaning": "Transfer to the scheduler. A jump into this chain retains the earlier caller return address.",
+      "bank": "00"
+    },
+    {
+      "at": "00802C",
+      "use": "00802B",
+      "target": "088000",
+      "width": 2,
+      "meaning": "Indexed ROM source with data bank $08.",
+      "bank": "08"
+    },
+    {
+      "at": "00C105",
+      "use": "00C104",
+      "target": "00C6C0",
+      "width": 2,
+      "meaning": "Save transfer state.",
+      "bank": "00"
+    },
+    {
+      "at": "00C108",
+      "use": "00C107",
+      "target": "00C718",
+      "width": 2,
+      "meaning": "Snapshot selected register shadows to the pause record.",
+      "bank": "00"
+    },
+    {
+      "at": "00C3A0",
+      "use": "00C39F",
+      "target": "00C6F9",
+      "width": 2,
+      "meaning": "Restore transfer state.",
+      "bank": "00"
+    },
+    {
+      "at": "00C3A3",
+      "use": "00C3A2",
+      "target": "00C7CA",
+      "width": 2,
+      "meaning": "Restore the register shadows and masks using distinct sources.",
+      "bank": "00"
+    },
+    {
+      "at": "00C3A6",
+      "use": "00C3A5",
+      "target": "00CB7E",
+      "width": 2,
+      "meaning": "Pause return context.",
+      "bank": "00"
+    },
+    {
+      "at": "008E5C",
+      "use": "008E59",
+      "target": "008E64",
+      "width": 2,
+      "meaning": "Offset $00. Continuation without the immediate $859D call.",
+      "bank": "00"
+    },
+    {
+      "at": "008E5E",
+      "use": "008E59",
+      "target": "008EF9",
+      "width": 2,
+      "meaning": "Offset $02. Continuation without the immediate $859D call.",
+      "bank": "00"
+    },
+    {
+      "at": "008E60",
+      "use": "008E59",
+      "target": "008F75",
+      "width": 2,
+      "meaning": "Offset $04. Continuation without the immediate $859D call.",
+      "bank": "00"
+    },
+    {
+      "at": "008E62",
+      "use": "008E59",
+      "target": "009015",
+      "width": 2,
+      "meaning": "Offset $06. Continuation without the immediate $859D call.",
+      "bank": "00"
+    },
+    {
+      "at": "009048",
+      "use": "009045",
+      "target": "00904E",
+      "width": 2,
+      "meaning": "Offset $00. Begin setup.",
+      "bank": "00"
+    },
+    {
+      "at": "00904A",
+      "use": "009045",
+      "target": "009154",
+      "width": 2,
+      "meaning": "Offset $02. Following state.",
+      "bank": "00"
+    },
+    {
+      "at": "00904C",
+      "use": "009045",
+      "target": "0091BC",
+      "width": 2,
+      "meaning": "Offset $04. Third state.",
+      "bank": "00"
+    },
+    {
+      "at": "009057",
+      "use": "009056",
+      "target": "0081BD",
+      "width": 2,
+      "meaning": "Schedule a delay.",
+      "bank": "00"
+    },
+    {
+      "at": "00905A",
+      "use": "009059",
+      "target": "008619",
+      "width": 2,
+      "meaning": "Begin the transition.",
+      "bank": "00"
+    },
+    {
+      "at": "00905F",
+      "use": "00905E",
+      "target": "0084EF",
+      "width": 2,
+      "meaning": "Command with Y=2, before the reset calls.",
+      "bank": "00"
+    },
+    {
+      "at": "0091F6",
+      "use": "0091F5",
+      "target": "0092E3",
+      "width": 2,
+      "meaning": "Route selection after the gate.",
+      "bank": "00"
+    },
+    {
+      "at": "0091FB",
+      "use": "0091FA",
+      "target": "0084EF",
+      "width": 2,
+      "meaning": "Submit the Y=2 command.",
+      "bank": "00"
+    },
+    {
+      "at": "009204",
+      "use": "009201",
+      "target": "00920A",
+      "width": 2,
+      "meaning": "Offset $00. Clear three player bytes, enter regular setup.",
+      "bank": "00"
+    },
+    {
+      "at": "009206",
+      "use": "009201",
+      "target": "009216",
+      "width": 2,
+      "meaning": "Offset $02. Reapply the display state before regular dispatch.",
+      "bank": "00"
+    },
+    {
+      "at": "009208",
+      "use": "009201",
+      "target": "00923A",
+      "width": 2,
+      "meaning": "Offset $04. Different continuation.",
+      "bank": "00"
+    },
+    {
+      "at": "009214",
+      "use": "009213",
+      "target": "009631",
+      "width": 2,
+      "meaning": "Enter above the regular dispatcher.",
+      "bank": "00"
+    },
+    {
+      "at": "00963F",
+      "use": "00963E",
+      "target": "00815F",
+      "width": 2,
+      "meaning": "Yield after mode work.",
+      "bank": "00"
+    },
+    {
+      "at": "009643",
+      "use": "00963B",
+      "target": "009647",
+      "width": 2,
+      "meaning": "Offset $00. Initialize progression.",
+      "bank": "00"
+    },
+    {
+      "at": "009645",
+      "use": "00963B",
+      "target": "0096AE",
+      "width": 2,
+      "meaning": "Offset $02. Use the secondary selector at +$D1.",
+      "bank": "00"
+    },
+    {
+      "at": "0096F3",
+      "use": "0096F2",
+      "target": "00BC69",
+      "width": 2,
+      "meaning": "Both a nonzero entry marker and the later $1FD2 condition reach this jump.",
+      "bank": "00"
+    },
+    {
+      "at": "00923B",
+      "use": "00923A",
+      "target": "00EA36",
+      "width": 2,
+      "meaning": "Separate helper.",
+      "bank": "00"
+    },
+    {
+      "at": "00C0C2",
+      "use": "00C0BA",
+      "target": "00C0C8",
+      "width": 2,
+      "meaning": "Offset $00. Open pause.",
+      "bank": "00"
+    },
+    {
+      "at": "00C0C4",
+      "use": "00C0BA",
+      "target": "00C183",
+      "width": 2,
+      "meaning": "Offset $02. Active pause.",
+      "bank": "00"
+    },
+    {
+      "at": "00C0C6",
+      "use": "00C0BA",
+      "target": "00C331",
+      "width": 2,
+      "meaning": "Offset $04. Close pause.",
+      "bank": "00"
+    },
+    {
+      "at": "08A4D1",
+      "use": "08A4D0",
+      "target": "08A52D",
+      "width": 3,
+      "meaning": "Apply the window backup before the controller leaves this phase."
+    },
+    {
+      "at": "089E8D",
+      "use": "089E8C",
+      "target": "08A4DF",
+      "width": 3,
+      "meaning": "Save the remaining window controls before modifications."
+    },
+    {
+      "at": "089ED9",
+      "use": "089ED8",
+      "target": "08A59F",
+      "width": 3,
+      "meaning": "Continue the effect controller."
+    }
+  ]
+}

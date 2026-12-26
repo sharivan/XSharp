@@ -1,0 +1,1644 @@
+{
+  "id": "x2-pool-f90d-12",
+  "game": "X2",
+  "title": "Charged Silk Shot allocation, release and material branches",
+  "summary": "X2 USA SHA-1 637079014421563283CDED6AEAA0604597B2E33C. The nine weapon slots have no direct stage tuples. The player helper at $08:C475 tries up to eight records with ID $12 and ordinals 8 down to 1. The generic $08:B837 path selects regular $09 or charged $12 with zero ordinal. The latter can instead allocate the same children with action 4 preset. For materials 0 through 4, $06:B990 maps each initialized child to $12, $1F, $20, $21 or $22. All five use $80:F9B3 and return to $01:A122. None of these stores selects the regular Silk Shot ID $09 at $01:9181. Materials 5 and 6 instead give each child an independent 30-visit countdown and one attempt to allocate an item. With constant modifiers and sufficient balance, eight successful releases debit the adjustment credited by $01:A135. The generic second debit halves on bit 0 alone, while the adjustment and child debits require bits 0 and 2 together.",
+  "sources": [
+    "docs/levels/native-spatial-triggers.md",
+    "tools/parity/test_native_event_handlers.py",
+    "XSharp/Engine/Entities/Logical/DebrisMaterial.cs",
+    "XSharp.Tests/StreamedSplitterTests.cs",
+    "docs/parity/native-code/x2/x2-service-018011.md",
+    "docs/parity/native-code/x2/x2-boot-scheduler.md"
+  ],
+  "gaps": [
+    "Static control flow only. Counts are dispatch visits. Allocation, pause state, changed player flags, camera visibility and other writers can change elapsed frames or truncate a volley. Route A and B identify possible zero-ordinal producers. Their activation depends on player state and resource gates. The separate $08:C475 helper creates nonzero ordinals directly.",
+    "DB $06 for absolute ROM data follows the boot convention at $00:803B and matching material map. The indexed jumps use the program bank. The local routine assumes ordinals 1..8 and material 0..6 without bounds checks. No path here proves which values a modified checkpoint or splitter might supply.",
+    "The XSharp material state and splitter tests document the selector source. No live resource, item, collision or gameplay parity was tested."
+  ],
+  "blocks": [
+    {
+      "at": "80D0A0",
+      "count": 16,
+      "m": 8,
+      "x": 8,
+      "role": "Ordinary weapon loop.",
+      "notes": {
+        "80D0A5": "D steps through $10D8..$12D8.",
+        "80D0A6": "Set byte A and indexes before examining the slot.",
+        "80D0AA": "Skip inactive records.",
+        "80D0AC": "Save coordinates then call the handler.",
+        "80D0B2": "Switch loop tails when $1F25 changes.",
+        "80D0B7": "Advance by $40 up to $1318 exclusive."
+      }
+    },
+    {
+      "at": "80D0C2",
+      "count": 9,
+      "m": 8,
+      "x": 8,
+      "role": "Restricted weapon loop.",
+      "notes": {
+        "80D0C8": "Reestablish both byte widths.",
+        "80D0CC": "Skip zero.",
+        "80D0CE": "Positive status bypasses the handler.",
+        "80D0D0": "Negative status enters after the coordinate save."
+      }
+    },
+    {
+      "at": "80D0D5",
+      "count": 12,
+      "m": 8,
+      "x": 8,
+      "role": "Restricted visibility and loop tail.",
+      "notes": {
+        "80D0D7": "Only recheck positive records whose visibility bit was set.",
+        "80D0E0": "If restriction clears, resume the ordinary advance.",
+        "80D0EB": "Repeat for the same nine-slot pool."
+      }
+    },
+    {
+      "at": "80D0F0",
+      "count": 12,
+      "m": 8,
+      "x": 8,
+      "role": "Shared weapon dispatcher.",
+      "notes": {
+        "80D0F4": "Previous integer X.",
+        "80D0F8": "Previous integer Y.",
+        "80D0FA": "A is a byte. X is already a byte from the walker.",
+        "80D0FE": "Clear only the visibility high bit.",
+        "80D100": "Double local ID to index two-byte entries.",
+        "80D104": "Resolve through $80:F90D in the program bank."
+      }
+    },
+    {
+      "at": "80F9B3",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Common charged Silk Shot bridge.",
+      "notes": {
+        "80F9B3": "All five IDs enter $01:A122 with M8 X8.",
+        "80F9B7": "The handler RTL returns here. RTS resumes the current walker."
+      }
+    },
+    {
+      "at": "08C475",
+      "count": 49,
+      "m": 8,
+      "x": 8,
+      "role": "Player admits or maintains the charged group.",
+      "notes": {
+        "08C479": "Require player +$33 = 6.",
+        "08C47D": "Require nonzero +$58.",
+        "08C483": "Require +$5B = 1.",
+        "08C489": "Exit if bit 6 is already latched.",
+        "08C48D": "Bit 6 in +$37 bypasses the global condition.",
+        "08C492": "Nonzero $1F71 redirects to the reset path.",
+        "08C496": "The first group skips the hold test.",
+        "08C498": "Check an existing group in player D context.",
+        "08C49C": "Zero returns immediately.",
+        "08C4A0": "An existing group avoids a second allocation.",
+        "08C4A7": "Require a nonzero low six bits of the resource high byte.",
+        "08C4AE": "Allocator returns M8 X16 with Z set on success.",
+        "08C4B2": "Stop on first failure. Even an empty attempt reaches the latch.",
+        "08C4B4": "Increment four counters per success.",
+        "08C4BC": "Activate the returned slot.",
+        "08C4C1": "Store charged ID $12.",
+        "08C4C5": "Set ordinal from Y. This producer leaves action +$02 untouched.",
+        "08C4CC": "Seed X from the player.",
+        "08C4D1": "Seed Y from the player.",
+        "08C4D7": "Try ordinals 8 through 1.",
+        "08C4D9": "Restore byte indexes.",
+        "08C4DD": "Set bit 6 on the player."
+      }
+    },
+    {
+      "at": "01A122",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Top-level state in weapon D.",
+      "notes": {
+        "01A122": "Load even byte offset without scaling.",
+        "01A124": "Seven words in bank $01 at $A127."
+      }
+    },
+    {
+      "at": "01A135",
+      "count": 15,
+      "m": 8,
+      "x": 8,
+      "role": "Zero ordinal converts one request to released children.",
+      "notes": {
+        "01A137": "Nonzero ordinals are already children.",
+        "01A139": "Remove one from the first player count.",
+        "01A13E": "Read $0200 from DB $06.",
+        "01A144": "Conditionally halve the word in scratch. Returns M16 X8.",
+        "01A14C": "Add the adjusted amount.",
+        "01A152": "Force the high pair of flags.",
+        "01A157": "Try up to eight action-4 children before freeing this slot.",
+        "01A15A": "Release the original even on failure."
+      }
+    },
+    {
+      "at": "08E2BA",
+      "count": 6,
+      "m": 16,
+      "x": 8,
+      "role": "Resource modifier for both transactions.",
+      "notes": {
+        "08E2C3": "Require both bits 0 and 2 of $1FD0.",
+        "08E2C5": "Halve absolute scratch $0000 as a word."
+      }
+    },
+    {
+      "at": "01A15E",
+      "count": 10,
+      "m": 8,
+      "x": 8,
+      "role": "Resolve the world material.",
+      "notes": {
+        "01A15E": "Read checkpoint or splitter selector.",
+        "01A161": "Cache it in the child.",
+        "01A165": "Selector 6 takes the item branch.",
+        "01A169": "Selector 5 also takes it. Others enter the player test.",
+        "01A16D": "State $0C leaves +$02 unchanged.",
+        "01A16F": "Set the companion byte to $0C too."
+      }
+    },
+    {
+      "at": "01A172",
+      "count": 5,
+      "m": 8,
+      "x": 8,
+      "role": "Admission test for a normal child.",
+      "notes": {
+        "01A175": "Continue only with Z clear.",
+        "01A179": "Otherwise request retirement next visit."
+      }
+    },
+    {
+      "at": "01A17C",
+      "count": 53,
+      "m": 8,
+      "x": 8,
+      "role": "Initialize a normal child without resetting its action.",
+      "notes": {
+        "01A17E": "State 2 dispatches actions.",
+        "01A18C": "Clear the burst marker.",
+        "01A195": "Derive flags from the player.",
+        "01A197": "Apply the ordinal offset and facing change.",
+        "01A19C": "Set selector $48.",
+        "01A1A1": "Refresh the material.",
+        "01A1AB": "DB $06 byte index is 8 times material plus ordinal minus 1.",
+        "01A1AE": "Initialize the child sequence. The service saves P and DB.",
+        "01A1B4": "Material 0..4 reads $12,$1F,$20,$21,$22 at $06:B990.",
+        "01A1B7": "Write the local ID. Every listed result still dispatches here.",
+        "01A1BB": "Pick the service argument by material.",
+        "01A1C1": "Request the service with X=$30. Saved P restores M8 X8.",
+        "01A1C5": "Add the initial displacement and set velocities.",
+        "01A1CD": "Store the $B90C record address.",
+        "01A1D3": "Start the 32-visit counter.",
+        "01A1D9": "Only ordinal 1 makes the extra request.",
+        "01A1E6": "Install the $9FEF service parameter.",
+        "01A1EA": "Call the conditional service before the common tail.",
+        "01A1EE": "Tail-call visibility and return to the bridge."
+      }
+    },
+    {
+      "at": "01A1F2",
+      "count": 12,
+      "m": 8,
+      "x": 8,
+      "role": "Run one normal action and inspect its resulting state.",
+      "notes": {
+        "01A1F4": "Call one of four local RTS routines. Each returns M8 X8.",
+        "01A1FB": "Only resulting action 6 can skip the visibility tail.",
+        "01A201": "Also require material 3.",
+        "01A207": "Even $09CC skips the call.",
+        "01A209": "Run the shared visibility test otherwise."
+      }
+    },
+    {
+      "at": "01A20D",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Even-tick exception.",
+      "notes": {
+        "01A20D": "Return directly to the bridge."
+      }
+    },
+    {
+      "at": "01A216",
+      "count": 6,
+      "m": 8,
+      "x": 8,
+      "role": "Action 0 approaches the player.",
+      "notes": {
+        "01A219": "Z clear keeps the hold alive.",
+        "01A21D": "Release routes to action 4 on the next visit.",
+        "01A21F": "Clear the one-shot entry latch."
+      }
+    },
+    {
+      "at": "01A222",
+      "count": 5,
+      "m": 8,
+      "x": 8,
+      "role": "Count down before moving.",
+      "notes": {
+        "01A224": "Only the first 31 of 32 visits move.",
+        "01A228": "The last selects action 2."
+      }
+    },
+    {
+      "at": "01A22B",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Move and follow the player.",
+      "notes": {
+        "01A22B": "Update fixed-point positions.",
+        "01A22F": "Add the player delta before the local RTS."
+      }
+    },
+    {
+      "at": "01A232",
+      "count": 6,
+      "m": 8,
+      "x": 8,
+      "role": "Action 2 maintains attachment.",
+      "notes": {
+        "01A235": "Z clear updates the anchor.",
+        "01A239": "Otherwise schedule release.",
+        "01A23B": "Clear its entry latch."
+      }
+    },
+    {
+      "at": "01A23E",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Hold at the current firing anchor.",
+      "notes": {
+        "01A23E": "Refresh facing.",
+        "01A241": "Recompute the player-relative position.",
+        "01A244": "Add the ordinal bias and return."
+      }
+    },
+    {
+      "at": "01A247",
+      "count": 33,
+      "m": 8,
+      "x": 8,
+      "role": "Action 4 launches once per child.",
+      "notes": {
+        "01A249": "Already initialized goes to the tile query.",
+        "01A24B": "Latch the release.",
+        "01A24F": "Sample player facing before choosing velocity.",
+        "01A259": "Bit 6 of +$11 selects positive X.",
+        "01A25E": "Horizontal speed is +4 or -4 pixels per motion call.",
+        "01A263": "Initial upward speed is 1.",
+        "01A268": "Set vertical decrement $20 and horizontal decrement 0.",
+        "01A26A": "Zero both signed probe offsets.",
+        "01A26C": "Read the $0200 amount again.",
+        "01A272": "Divide by eight.",
+        "01A275": "$0040 becomes $0020 if the modifier applies.",
+        "01A280": "Subtract from the low fourteen bits.",
+        "01A283": "Clamp a negative result to zero.",
+        "01A28B": "Restore high flags and store once.",
+        "01A290": "Snap back to the firing anchor.",
+        "01A293": "Add the per-child offset."
+      }
+    },
+    {
+      "at": "01A296",
+      "count": 7,
+      "m": 8,
+      "x": 8,
+      "role": "Check the tile before flight motion.",
+      "notes": {
+        "01A296": "$08:CB60 saves D, X and P. $08:CBC4 reads the property byte via [$10],Y.",
+        "01A29C": "Unsigned values below $33 keep flying.",
+        "01A2A0": "Otherwise enter action 6.",
+        "01A2A2": "Reset entry latch and skip motion."
+      }
+    },
+    {
+      "at": "01A2A5",
+      "count": 10,
+      "m": 8,
+      "x": 8,
+      "role": "Accelerate and advance.",
+      "notes": {
+        "01A2A5": "Subtract the two decrement bytes and move with the new speeds.",
+        "01A2AD": "Skip the write if bit 7 of $FB minus +$1D is set.",
+        "01A2AF": "Overwrite only the high byte of vertical speed.",
+        "01A2B3": "Keep flying if the prior visibility byte still has any bit set.",
+        "01A2B7": "Otherwise request retirement before the outer visibility check."
+      }
+    },
+    {
+      "at": "01A2BA",
+      "count": 23,
+      "m": 8,
+      "x": 8,
+      "role": "Action 6 initializes the standard burst.",
+      "notes": {
+        "01A2BE": "Material 3 has its own timer path.",
+        "01A2C2": "After the first visit resume movement.",
+        "01A2C6": "Set the marker read by states 4, 6 and 8.",
+        "01A2C8": "Try an effect slot. Failure still continues.",
+        "01A2DD": "Read a word pair at $06:B958 plus four times ordinal minus four.",
+        "01A2E0": "Reset horizontal speed.",
+        "01A2E5": "Reset vertical speed."
+      }
+    },
+    {
+      "at": "01A2EA",
+      "count": 6,
+      "m": 8,
+      "x": 8,
+      "role": "Standard burst movement.",
+      "notes": {
+        "01A2EC": "Any remaining visibility bit keeps the current state.",
+        "01A2F0": "Zero selects retirement.",
+        "01A2F2": "Advance even on the transition visit."
+      }
+    },
+    {
+      "at": "01A2F7",
+      "count": 20,
+      "m": 8,
+      "x": 8,
+      "role": "Material 3 initializes a falling child.",
+      "notes": {
+        "01A2F9": "On subsequent visits decrement the timer.",
+        "01A2FD": "First draw uses the low two bits.",
+        "01A304": "Index four bytes at $06:B74A.",
+        "01A307": "Start the chosen sequence.",
+        "01A30D": "Set 60 visits. This path does not increment +$39.",
+        "01A311": "Second draw returns with M16 X8 because $08:CB5A restores P.",
+        "01A320": "Store -(256 + low byte) in 1/256 pixel units."
+      }
+    },
+    {
+      "at": "01A325",
+      "count": 7,
+      "m": 8,
+      "x": 8,
+      "role": "Material 3 countdown.",
+      "notes": {
+        "01A327": "Continue until the sixtieth decrement.",
+        "01A32B": "Select retirement on zero.",
+        "01A32D": "Advance the sequence including the expiry visit.",
+        "01A331": "Move vertically on all 60 visits."
+      }
+    },
+    {
+      "at": "01A336",
+      "count": 8,
+      "m": 8,
+      "x": 8,
+      "role": "States 4, 6 and 8 share a response.",
+      "notes": {
+        "01A338": "Already marked uses the second response.",
+        "01A33C": "Restore state 2.",
+        "01A340": "Route to action 6.",
+        "01A342": "Require its first-visit logic."
+      }
+    },
+    {
+      "at": "01A345",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Second response after a marked burst.",
+      "notes": {
+        "01A347": "Request retirement.",
+        "01A349": "Tail-call the effect request."
+      }
+    },
+    {
+      "at": "01A34D",
+      "count": 7,
+      "m": 8,
+      "x": 8,
+      "role": "State $0A releases a child.",
+      "notes": {
+        "01A34D": "Decrement all four player counters unconditionally.",
+        "01A35B": "Clear bit 2 of $0A7D independently of the remaining count.",
+        "01A35E": "Free this record and return to the bridge."
+      }
+    },
+    {
+      "at": "01A362",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "State $0C dispatches special materials.",
+      "notes": {
+        "01A364": "Program-bank offset 0 or 4 initializes. Offset 2 counts down."
+      }
+    },
+    {
+      "at": "01A36D",
+      "count": 34,
+      "m": 8,
+      "x": 8,
+      "role": "Separate item preparation for each child.",
+      "notes": {
+        "01A36F": "Both producer actions converge on 2.",
+        "01A371": "Use the same approach vector as the weapon.",
+        "01A376": "Set 30 visits.",
+        "01A388": "Read one signed byte at $06:B995 + ordinal - 1.",
+        "01A391": "Sign extend if negative.",
+        "01A399": "Bias X by -16, 0 or +16.",
+        "01A3A3": "Begin sequence 1 with +$16 = $12.",
+        "01A3AB": "Selector 5 keeps that group.",
+        "01A3B3": "Selector 6 changes +$16 to 7 and initializes again."
+      }
+    },
+    {
+      "at": "01A3B8",
+      "count": 17,
+      "m": 8,
+      "x": 8,
+      "role": "Expire after 29 movement visits.",
+      "notes": {
+        "01A3BA": "First 29 decrements take the motion path.",
+        "01A3BE": "The thirtieth schedules cleanup before requesting an item.",
+        "01A3C0": "Reset player bytes.",
+        "01A3C3": "Use word A and indexes with carry clear.",
+        "01A3CF": "Call with Y=$0100 + low byte of $0A0B. Returns M16 X16.",
+        "01A3D3": "Restore M8 X8.",
+        "01A3D9": "Selector 5 takes the other item tail.",
+        "01A3DD": "Selector 6 requests item $01 with parameter zero."
+      }
+    },
+    {
+      "at": "01A3E1",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Selector 5 expiry.",
+      "notes": {
+        "01A3E3": "Request item $02 with parameter zero."
+      }
+    },
+    {
+      "at": "01A3E7",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "Special approach before expiry.",
+      "notes": {
+        "01A3E7": "Apply velocity.",
+        "01A3EB": "Track integer movement of the player.",
+        "01A3EE": "Step the sequence.",
+        "01A3F2": "Refresh visibility."
+      }
+    },
+    {
+      "at": "01A3F6",
+      "count": 15,
+      "m": 8,
+      "x": 8,
+      "role": "Compensate for player motion.",
+      "notes": {
+        "01A3FC": "Subtract previous player X.",
+        "01A402": "Apply the signed delta to integer X.",
+        "01A408": "Subtract previous player Y.",
+        "01A40E": "Apply the delta to integer Y."
+      }
+    },
+    {
+      "at": "01A413",
+      "count": 24,
+      "m": 8,
+      "x": 8,
+      "role": "Shared hold test returns a condition in Z.",
+      "notes": {
+        "01A418": "A clear player bit 6 runs the reset path.",
+        "01A41F": "Player states $16, $0E, $0C, $1A, $1C, $1E, $24, $2C and $30 reset too.",
+        "01A441": "State $3A sets Z directly without a reset. All other surviving states clear Z.",
+        "01A443": "RTS preserves the comparison flags."
+      }
+    },
+    {
+      "at": "01A444",
+      "count": 15,
+      "m": 8,
+      "x": 8,
+      "role": "Reset and signal release.",
+      "notes": {
+        "01A444": "Clear four player bytes.",
+        "01A449": "Set bit 2 in $0A7D.",
+        "01A452": "Direct-page +$38 chooses between two control requests. D belongs to the current caller.",
+        "01A456": "Queue the request.",
+        "01A45F": "Call the service with Y=$0106. Returns M16 X16.",
+        "01A465": "Set Z for the caller."
+      }
+    },
+    {
+      "at": "01A468",
+      "count": 7,
+      "m": 8,
+      "x": 8,
+      "role": "Reset release state.",
+      "notes": {
+        "01A468": "Clear $0A30, $0A32, $0A33 and $0A67.",
+        "01A476": "Queue a control request. P is restored by the callee."
+      }
+    },
+    {
+      "at": "01A47B",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Long-call wrapper for the player.",
+      "notes": {
+        "01A47B": "Keep D on the player and propagate the local Z result."
+      }
+    },
+    {
+      "at": "01A47F",
+      "count": 11,
+      "m": 8,
+      "x": 8,
+      "role": "Apply ordinal offsets.",
+      "notes": {
+        "01A489": "DB $06 has eight signed X/Y byte pairs, indexed by twice ordinal minus two.",
+        "01A48F": "Branch on a nonnegative X offset.",
+        "01A491": "Fill the upper byte for a negative offset."
+      }
+    },
+    {
+      "at": "01A496",
+      "count": 13,
+      "m": 16,
+      "x": 8,
+      "role": "Mirror and add X. Read Y.",
+      "notes": {
+        "01A49B": "Keep X if +$11 bit 6 is set. Negate otherwise.",
+        "01A4A4": "Update integer X.",
+        "01A4A6": "Read Y one byte after X.",
+        "01A4AC": "Handle nonnegative Y separately."
+      }
+    },
+    {
+      "at": "01A4B3",
+      "count": 11,
+      "m": 16,
+      "x": 8,
+      "role": "Add Y and update orientation.",
+      "notes": {
+        "01A4B9": "Store the adjusted Y.",
+        "01A4C0": "DB $06 ordinal table has $40 at ordinals 3, 4, 7, 8 and zero otherwise.",
+        "01A4C5": "Toggle bit 6 for those four ordinals."
+      }
+    },
+    {
+      "at": "01A4C8",
+      "count": 8,
+      "m": 8,
+      "x": 8,
+      "role": "Refresh facing before position calculation.",
+      "notes": {
+        "01A4CC": "Keep all bits except 6.",
+        "01A4D7": "Merge bit 6 of $09E9."
+      }
+    },
+    {
+      "at": "019C01",
+      "count": 24,
+      "m": 8,
+      "x": 8,
+      "role": "Player anchor calculation shared by hold and launch.",
+      "notes": {
+        "019C04": "DB $06 X magnitude indexed by $1F44.",
+        "019C13": "Y byte is signed.",
+        "019C22": "Mirror X from bit 6 of +$11.",
+        "019C2C": "Write player X plus offset.",
+        "019C35": "Write player Y plus offset."
+      }
+    },
+    {
+      "at": "01A4DA",
+      "count": 21,
+      "m": 8,
+      "x": 8,
+      "role": "Initial positions and matching approach velocities.",
+      "notes": {
+        "01A4E5": "DB $06, eight signed word pairs at $B938. Index = 4 times (ordinal - 1).",
+        "01A4EB": "Add -256, 0 or 256 to integer X.",
+        "01A4F3": "Add the paired Y displacement.",
+        "01A4F5": "$B958 has the same stride. Each nonzero axis travels inward 8 pixels per call.",
+        "01A4FA": "Positive Y speed moves up. Initial 256-pixel offsets leave 8 after 31 calls or 24 after 29, before other biases."
+      }
+    },
+    {
+      "at": "01A502",
+      "count": 25,
+      "m": 8,
+      "x": 8,
+      "role": "Alternate producer inside a zero-ordinal weapon.",
+      "notes": {
+        "01A504": "Count down from eight with X16.",
+        "01A507": "Both outcomes preserve Y and return M8 X16.",
+        "01A50B": "Stop on the first failed allocation.",
+        "01A50D": "Increment the four absolute player counters.",
+        "01A519": "Activate the free slot.",
+        "01A51E": "Child remains in the charged $12 family.",
+        "01A522": "Set ordinal from Y.",
+        "01A527": "Force action 4. Normal admission retains it. Item admission maps 4 to setup.",
+        "01A52F": "Copy player X.",
+        "01A535": "Copy player Y.",
+        "01A53B": "Repeat through ordinal 1.",
+        "01A53D": "Restore byte indexes."
+      }
+    },
+    {
+      "at": "00DB02",
+      "count": 13,
+      "m": 8,
+      "x": 16,
+      "role": "Reserve a weapon record.",
+      "notes": {
+        "00DB07": "Read status and state as one word.",
+        "00DB0A": "Zero returns through $00:DAFF.",
+        "00DB0D": "Step by $40.",
+        "00DB15": "Scan nine records.",
+        "00DB19": "Exhaustion returns Z clear with M8 X16."
+      }
+    },
+    {
+      "at": "00DAFF",
+      "count": 2,
+      "m": 16,
+      "x": 16,
+      "role": "Shared successful allocation.",
+      "notes": {
+        "00DAFF": "Set M and Z while retaining the word index of the free slot."
+      }
+    },
+    {
+      "at": "00DB67",
+      "count": 7,
+      "m": 8,
+      "x": 8,
+      "role": "Release a weapon slot.",
+      "notes": {
+        "00DB69": "Clear status and state.",
+        "00DB6B": "Clear action and entry latch for reuse.",
+        "00DB6D": "Also clear the words at +$0E and +$2C.",
+        "00DB71": "Return in M8 X8."
+      }
+    },
+    {
+      "at": "08DFCB",
+      "count": 17,
+      "m": 8,
+      "x": 8,
+      "role": "Create item $01.",
+      "notes": {
+        "08DFD0": "Allocate with X16.",
+        "08DFD4": "No slot means immediate exit, without retry.",
+        "08DFDB": "Write item ID.",
+        "08DFE1": "Parameter is zero on the charged path.",
+        "08DFE8": "Copy the child position.",
+        "08DFF2": "Restore X8 on either result."
+      }
+    },
+    {
+      "at": "08E036",
+      "count": 17,
+      "m": 8,
+      "x": 8,
+      "role": "Create item $02.",
+      "notes": {
+        "08E03B": "Allocate with X16.",
+        "08E03F": "No retry on exhaustion.",
+        "08E046": "Write item ID.",
+        "08E04C": "Use the zero parameter.",
+        "08E053": "Copy the child position.",
+        "08E05D": "Restore X8 on either result."
+      }
+    },
+    {
+      "at": "00DA7D",
+      "count": 13,
+      "m": 8,
+      "x": 16,
+      "role": "Item allocation is separate from the weapon pool.",
+      "notes": {
+        "00DA7F": "Start at $1518.",
+        "00DA85": "Return M8 X16 and Z set via the shared exit.",
+        "00DA89": "Sixteen slots of $30 bytes below $1818.",
+        "00DA94": "Failure also returns M8 X16 with Z clear."
+      }
+    },
+    {
+      "at": "089476",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Call from the player update.",
+      "notes": {
+        "089476": "Check the charged group before selecting the player state.",
+        "08947B": "Return with byte indexes for the local state table."
+      }
+    },
+    {
+      "at": "08C4E0",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "Global-condition reset branch.",
+      "notes": {
+        "08C4E0": "Zero player +$58, +$5B and +$5A.",
+        "08C4E6": "Continue in the player helper."
+      }
+    },
+    {
+      "at": "08B6E2",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "First eligibility exit.",
+      "notes": {
+        "08B6E4": "Clear the request and return with byte indexes."
+      }
+    },
+    {
+      "at": "08B6E7",
+      "count": 21,
+      "m": 8,
+      "x": 8,
+      "role": "Generic player firing route A.",
+      "notes": {
+        "08B6EE": "Require +$35 below +$67.",
+        "08B6F3": "Require $1F1E clear.",
+        "08B6FD": "A nonzero weapon also checks +$A5 bit 2.",
+        "08B707": "Weapon 6 bypasses this first +$7D check.",
+        "08B711": "Get a slot. The callee changes X8 to X16 on both exits."
+      }
+    },
+    {
+      "at": "08B715",
+      "count": 57,
+      "m": 8,
+      "x": 16,
+      "role": "Route A activates the generic request.",
+      "notes": {
+        "08B715": "Exit on exhaustion.",
+        "08B717": "Resolve ID and debit the resource.",
+        "08B71A": "Z set cancels activation.",
+        "08B71D": "Store ID plus one.",
+        "08B720": "Preserve X16 across the helper via $08:C51C.",
+        "08B733": "Nonzero +$3D skips activation.",
+        "08B735": "Increment only the first counter.",
+        "08B737": "Activate this slot.",
+        "08B746": "Default ordinal zero.",
+        "08B74D": "Weapon 6 bypasses the override reserved for $0C.",
+        "08B75B": "Write +$0B = 0 for either Silk Shot ID.",
+        "08B767": "Optional update depends on DB $06 table byte.",
+        "08B78D": "Publish the computed firing anchor index."
+      }
+    },
+    {
+      "at": "08B795",
+      "count": 3,
+      "m": 8,
+      "x": 16,
+      "role": "Route A cleanup.",
+      "notes": {
+        "08B795": "Restore byte indexes. Early branches from route B may already have X8.",
+        "08B797": "Clear the player request."
+      }
+    },
+    {
+      "at": "08B79A",
+      "count": 21,
+      "m": 8,
+      "x": 8,
+      "role": "Generic player firing route B.",
+      "notes": {
+        "08B7A1": "Require the same count limit.",
+        "08B7A6": "Check the common latch.",
+        "08B7B0": "Test the player inhibit bit.",
+        "08B7BA": "Weapon 6 reaches the allocator.",
+        "08B7C4": "Allocator returns M8 X16."
+      }
+    },
+    {
+      "at": "08B7C8",
+      "count": 45,
+      "m": 8,
+      "x": 16,
+      "role": "Route B uses the same zero ordinal.",
+      "notes": {
+        "08B7C8": "Exit on allocation failure.",
+        "08B7CA": "Select the same regular or charged ID.",
+        "08B7CD": "Exit on rejection.",
+        "08B7D0": "Store ID plus one.",
+        "08B7D3": "Helper saves and restores word X.",
+        "08B7E6": "Check the same activation gate.",
+        "08B7EA": "Activate the slot.",
+        "08B7F9": "Default to zero.",
+        "08B800": "Weapon 6 skips the override.",
+        "08B80E": "Store zero ordinal.",
+        "08B81A": "Skip the optional update on zero.",
+        "08B829": "Here the firing anchor index uses doubled scratch directly."
+      }
+    },
+    {
+      "at": "08B832",
+      "count": 3,
+      "m": 8,
+      "x": 16,
+      "role": "Route B cleanup.",
+      "notes": {
+        "08B832": "Restore X8. The +$7D gate can arrive already at X8."
+      }
+    },
+    {
+      "at": "08B837",
+      "count": 16,
+      "m": 8,
+      "x": 16,
+      "role": "Generic ID selection and charged-count gate.",
+      "notes": {
+        "08B83D": "Requests 0 or 1 skip the count gate.",
+        "08B849": "Weapon 6 is outside the three exemptions.",
+        "08B84D": "Charged Silk Shot requires both +$35 and +$7D clear.",
+        "08B851": "Zero accepts this gate.",
+        "08B853": "Return with Z set on rejection."
+      }
+    },
+    {
+      "at": "08B856",
+      "count": 24,
+      "m": 8,
+      "x": 16,
+      "role": "Assign the provisional ID.",
+      "notes": {
+        "08B85A": "Weapon 6 skips the +$AA check.",
+        "08B862": "Save the free slot address in Y.",
+        "08B86A": "Write preliminary ID from $06:AF22.",
+        "08B87E": "Initialize +$12 relative to the free slot.",
+        "08B883": "Nonzero weapon proceeds to the costs."
+      }
+    },
+    {
+      "at": "08B888",
+      "count": 19,
+      "m": 8,
+      "x": 16,
+      "role": "Check the initial resource amount.",
+      "notes": {
+        "08B88A": "Word index at +$33 must equal $0006 for the Silk Shot amounts.",
+        "08B88C": "DB $06 at $AF2E gives $0100.",
+        "08B89B": "Halve only with modifier bits 0 and 2 set.",
+        "08B8A0": "Weapon 6 reads $1FBE.",
+        "08B8A6": "Reject if bits 8..13 are all clear.",
+        "08B8AE": "The higher threshold belongs to index $0012, a different weapon."
+      }
+    },
+    {
+      "at": "08B8BA",
+      "count": 43,
+      "m": 16,
+      "x": 16,
+      "role": "Subtract and choose a weapon-table row.",
+      "notes": {
+        "08B8BE": "Clamp the initial debit at zero.",
+        "08B8C6": "Write the flagged balance.",
+        "08B8D4": "Only request 4 pays the second debit.",
+        "08B8D6": "Weapon 6 reads $0200 from $06:AF44.",
+        "08B8E2": "Here modifier bit 0 alone halves the debit.",
+        "08B8F1": "Clamp again.",
+        "08B8F9": "Store the result before dispatch.",
+        "08B8FF": "Select the charged row, eleven bytes after the ordinary row.",
+        "08B90C": "Weapon 6 uses index 3 at $06:AF64 for ID $09 or index 14 at $06:AF6F for ID $12.",
+        "08B913": "Both Silk Shot choices take the ordinary store."
+      }
+    },
+    {
+      "at": "08B923",
+      "count": 4,
+      "m": 8,
+      "x": 16,
+      "role": "Commit the selected weapon ID.",
+      "notes": {
+        "08B923": "Y addresses the free record. The charged choice writes $12 here.",
+        "08B926": "This store uses X, still the lookup index on this path.",
+        "08B92C": "Restore the slot into X. Its nonzero address clears Z."
+      }
+    },
+    {
+      "at": "08B92D",
+      "count": 2,
+      "m": 8,
+      "x": 16,
+      "role": "Normalize return widths.",
+      "notes": {
+        "08B92D": "Success arrives M8. The resource rejection at $B8B8 enters M16. Both return M8 X16."
+      }
+    },
+    {
+      "at": "08C4E9",
+      "count": 4,
+      "m": 8,
+      "x": 16,
+      "role": "Control request preserves the allocated slot.",
+      "notes": {
+        "08C4E9": "Push word X before using byte indexes.",
+        "08C4EE": "Weapon 6 branches to $C506."
+      }
+    },
+    {
+      "at": "08C506",
+      "count": 14,
+      "m": 8,
+      "x": 8,
+      "role": "Restore the slot after the optional request.",
+      "notes": {
+        "08C50C": "Request 4 adds one to the control index.",
+        "08C516": "Skip on a negative selection.",
+        "08C51C": "Restore X16 before pulling the saved word.",
+        "08C51F": "Return M8 X16."
+      }
+    }
+  ],
+  "fields": [
+    {
+      "base": "Weapon at D, stride $40",
+      "offset": "+$00",
+      "size": 1,
+      "meaning": "Zero is inactive. Negative enables restricted dispatch. The allocator tests the whole +$00..01 word.",
+      "refs": [
+        "80D0A8",
+        "80D0CE",
+        "08C4BC"
+      ]
+    },
+    {
+      "base": "Weapon at D, stride $40",
+      "offset": "+$01",
+      "size": 1,
+      "meaning": "Even byte offset into $01:A127. $00 initializes, $02 acts, $04/$06/$08 converge, $0A releases, $0C handles items.",
+      "refs": [
+        "01A122",
+        "01A16D",
+        "01A179",
+        "01A17E"
+      ]
+    },
+    {
+      "base": "Weapon at D, stride $40",
+      "offset": "+$0A",
+      "size": 1,
+      "meaning": "Weapon ID, initially $12 and then selected by the material map.",
+      "refs": [
+        "80D100",
+        "08C4C1",
+        "01A1B7"
+      ]
+    },
+    {
+      "base": "Weapon at D, stride $40",
+      "offset": "+$0B",
+      "size": 1,
+      "meaning": "Zero selects a group request. Nonzero is a 1-based ordinal within eight positions.",
+      "refs": [
+        "08C4C5",
+        "01A135",
+        "01A1A7"
+      ]
+    },
+    {
+      "base": "Weapon at D, stride $40",
+      "offset": "+$38",
+      "size": 1,
+      "meaning": "Cached material from $1F1B. Normal selector range 0..4. Special cases 5 and 6.",
+      "refs": [
+        "01A161",
+        "01A1A1",
+        "01A1B2"
+      ]
+    },
+    {
+      "base": "Weapon at D, stride $40",
+      "offset": "+$20",
+      "size": 2,
+      "meaning": "Address $B90C loaded at normal initialization.",
+      "refs": [
+        "01A1CD"
+      ]
+    },
+    {
+      "base": "Weapon at D, stride $40",
+      "offset": "+$30",
+      "size": 1,
+      "meaning": "Set to $0C in the item path or $FF in normal setup. Cleared at release.",
+      "refs": [
+        "01A16F",
+        "01A184",
+        "01A24D"
+      ]
+    },
+    {
+      "base": "Player at $09D8",
+      "offset": "+$3B",
+      "size": 1,
+      "meaning": "Bit 6 gates another allocation attempt.",
+      "refs": [
+        "08C487",
+        "08C4DD"
+      ]
+    },
+    {
+      "base": "Player at $09D8",
+      "offset": "+$89",
+      "size": 1,
+      "meaning": "Group occupancy tested before allocation. Absolute address $0A61.",
+      "refs": [
+        "08C494",
+        "08C49E",
+        "08C4B6",
+        "01A350"
+      ]
+    },
+    {
+      "base": "WRAM $1F00",
+      "offset": "+$BE",
+      "size": 2,
+      "meaning": "Low 14 bits of the resource word with high pair forced on writes. The producer tests only bits 8..13.",
+      "refs": [
+        "08C4A2",
+        "01A148",
+        "01A152",
+        "01A279",
+        "01A28B"
+      ]
+    },
+    {
+      "base": "Weapon at D, stride $40",
+      "offset": "+$02",
+      "size": 1,
+      "meaning": "Action byte offset into $A20E or $A367. A direct child can start at 0, while the alternate spawner forces 4.",
+      "refs": [
+        "01A1F2",
+        "01A21D",
+        "01A228",
+        "01A2A0",
+        "01A362",
+        "01A527"
+      ]
+    },
+    {
+      "base": "Weapon at D, stride $40",
+      "offset": "+$03",
+      "size": 1,
+      "meaning": "Initialization latch reset on transition to release or burst.",
+      "refs": [
+        "01A21F",
+        "01A247",
+        "01A24B",
+        "01A2A2",
+        "01A2FB"
+      ]
+    },
+    {
+      "base": "Weapon at D, stride $40",
+      "offset": "+$0E",
+      "size": 1,
+      "meaning": "The walker clears bit 7. The visible path writes $81. Flight and burst read all remaining bits before refreshing it.",
+      "refs": [
+        "80D0FE",
+        "01A2B1",
+        "01A2EA"
+      ]
+    },
+    {
+      "base": "Weapon at D, stride $40",
+      "offset": "+$1A",
+      "size": 2,
+      "meaning": "Signed horizontal speed in 1/256 pixels, added by movement.",
+      "refs": [
+        "01A25E",
+        "01A2E0",
+        "01A4F8"
+      ]
+    },
+    {
+      "base": "Weapon at D, stride $40",
+      "offset": "+$1C",
+      "size": 2,
+      "meaning": "Signed vertical speed in 1/256 pixels, subtracted by movement.",
+      "refs": [
+        "01A263",
+        "01A2AF",
+        "01A2E5",
+        "01A320",
+        "01A4FD"
+      ]
+    },
+    {
+      "base": "Weapon at D, stride $40",
+      "offset": "+$1E",
+      "size": 2,
+      "meaning": "Low and high bytes are separate vertical and horizontal decrements.",
+      "refs": [
+        "01A268",
+        "01A2A5"
+      ]
+    },
+    {
+      "base": "Weapon at D, stride $40",
+      "offset": "+$29",
+      "size": 2,
+      "meaning": "Two signed probe offsets cleared together before flight.",
+      "refs": [
+        "01A26A",
+        "01A296"
+      ]
+    },
+    {
+      "base": "Weapon at D, stride $40",
+      "offset": "+$37",
+      "size": 1,
+      "meaning": "Remaining visits. Approach 32, falling burst 60, item approach 30.",
+      "refs": [
+        "01A1D3",
+        "01A222",
+        "01A30D",
+        "01A325",
+        "01A376",
+        "01A3B8"
+      ]
+    },
+    {
+      "base": "Weapon at D, stride $40",
+      "offset": "+$39",
+      "size": 1,
+      "meaning": "Burst marker cleared on initialization. Only the standard burst increments it locally.",
+      "refs": [
+        "01A18C",
+        "01A2C6",
+        "01A336"
+      ]
+    },
+    {
+      "base": "Player at $09D8",
+      "offset": "+$35",
+      "size": 1,
+      "meaning": "First occupancy byte $0A0D. Also decremented by a zero-ordinal request.",
+      "refs": [
+        "08C4B4",
+        "01A139",
+        "01A34D",
+        "01A50D"
+      ]
+    },
+    {
+      "base": "Player at $09D8",
+      "offset": "+$67",
+      "size": 1,
+      "meaning": "Limit compared to +$35 at $0A3F. Each allocated child increments both counters.",
+      "refs": [
+        "08C4B8",
+        "01A353",
+        "01A513",
+        "08B6EC"
+      ]
+    },
+    {
+      "base": "Player at $09D8",
+      "offset": "+$7D",
+      "size": 1,
+      "meaning": "Fourth count at $0A55. Distinct from the absolute $0A7D latch.",
+      "refs": [
+        "08C4BA",
+        "01A356",
+        "01A516"
+      ]
+    },
+    {
+      "base": "Weapon at D, stride $40",
+      "offset": "+$05",
+      "size": 2,
+      "meaning": "Integer X. Movement also uses the fraction at +$04.",
+      "refs": [
+        "01A399",
+        "01A402",
+        "01A4A4",
+        "01A4EB"
+      ]
+    },
+    {
+      "base": "Weapon at D, stride $40",
+      "offset": "+$08",
+      "size": 2,
+      "meaning": "Integer Y. Movement also uses the fraction at +$07.",
+      "refs": [
+        "01A40E",
+        "01A4B9",
+        "01A4F3"
+      ]
+    },
+    {
+      "base": "Weapon at D, stride $40",
+      "offset": "+$11",
+      "size": 1,
+      "meaning": "Bit 6 supplies orientation to the word BIT at +$10.",
+      "refs": [
+        "01A195",
+        "01A257",
+        "01A4C5",
+        "01A4D7"
+      ]
+    },
+    {
+      "base": "Player at $09D8",
+      "offset": "+$37",
+      "size": 1,
+      "meaning": "Bit 6 sampled in both player and child logic as $0A0F.",
+      "refs": [
+        "08C48B",
+        "01A413"
+      ]
+    },
+    {
+      "base": "Player at $09D8",
+      "offset": "+$A5",
+      "size": 1,
+      "meaning": "Bit 2 at $0A7D set on reset and cleared by each retirement.",
+      "refs": [
+        "01A449",
+        "01A35B"
+      ]
+    },
+    {
+      "base": "Item slot at X, stride $30",
+      "offset": "+$0A",
+      "size": 1,
+      "meaning": "Item ID 1 for material 6, ID 2 for material 5.",
+      "refs": [
+        "08DFDB",
+        "08E046"
+      ]
+    },
+    {
+      "base": "Item slot at X, stride $30",
+      "offset": "+$0B",
+      "size": 1,
+      "meaning": "Item parameter from the accumulator passed to the helper.",
+      "refs": [
+        "08DFE1",
+        "08E04C"
+      ]
+    },
+    {
+      "base": "Player at $09D8",
+      "offset": "+$33",
+      "size": 2,
+      "meaning": "Weapon selection. The cost lookup reads a word, while ID selection uses the low byte. Silk Shot uses 6.",
+      "refs": [
+        "08B88A",
+        "08B904",
+        "08C475"
+      ]
+    },
+    {
+      "base": "Player at $09D8",
+      "offset": "+$59",
+      "size": 1,
+      "meaning": "Request 4 selects the charged ID in the generic route. Both callers clear it on return.",
+      "refs": [
+        "08B837",
+        "08B8CC",
+        "08B797",
+        "08B834"
+      ]
+    }
+  ],
+  "pointers": [
+    {
+      "at": "80F931",
+      "width": 2,
+      "bank": "80",
+      "target": "80F9B3",
+      "use": "80D104",
+      "meaning": "Weapon pool ID $12, indexed by twice the ID."
+    },
+    {
+      "at": "80F94B",
+      "width": 2,
+      "bank": "80",
+      "target": "80F9B3",
+      "use": "80D104",
+      "meaning": "Weapon pool ID $1F, indexed by twice the ID."
+    },
+    {
+      "at": "80F94D",
+      "width": 2,
+      "bank": "80",
+      "target": "80F9B3",
+      "use": "80D104",
+      "meaning": "Weapon pool ID $20, indexed by twice the ID."
+    },
+    {
+      "at": "80F94F",
+      "width": 2,
+      "bank": "80",
+      "target": "80F9B3",
+      "use": "80D104",
+      "meaning": "Weapon pool ID $21, indexed by twice the ID."
+    },
+    {
+      "at": "80F951",
+      "width": 2,
+      "bank": "80",
+      "target": "80F9B3",
+      "use": "80D104",
+      "meaning": "Weapon pool ID $22, indexed by twice the ID."
+    },
+    {
+      "at": "80F9B4",
+      "width": 3,
+      "bank": "01",
+      "target": "01A122",
+      "use": "80F9B3",
+      "meaning": "Shared long-call operand."
+    },
+    {
+      "at": "08C499",
+      "width": 3,
+      "bank": "01",
+      "target": "01A47B",
+      "use": "08C498",
+      "meaning": "Player-side hold check."
+    },
+    {
+      "at": "08C4AF",
+      "width": 3,
+      "bank": "00",
+      "target": "00DB02",
+      "use": "08C4AE",
+      "meaning": "Weapon allocation from player D."
+    },
+    {
+      "at": "01A127",
+      "width": 2,
+      "bank": "01",
+      "target": "01A135",
+      "use": "01A124",
+      "meaning": "State $00 in bank $01."
+    },
+    {
+      "at": "01A129",
+      "width": 2,
+      "bank": "01",
+      "target": "01A1F2",
+      "use": "01A124",
+      "meaning": "State $02 in bank $01."
+    },
+    {
+      "at": "01A12B",
+      "width": 2,
+      "bank": "01",
+      "target": "01A336",
+      "use": "01A124",
+      "meaning": "State $04 in bank $01."
+    },
+    {
+      "at": "01A12D",
+      "width": 2,
+      "bank": "01",
+      "target": "01A336",
+      "use": "01A124",
+      "meaning": "State $06 in bank $01."
+    },
+    {
+      "at": "01A12F",
+      "width": 2,
+      "bank": "01",
+      "target": "01A336",
+      "use": "01A124",
+      "meaning": "State $08 in bank $01."
+    },
+    {
+      "at": "01A131",
+      "width": 2,
+      "bank": "01",
+      "target": "01A34D",
+      "use": "01A124",
+      "meaning": "State $0A in bank $01."
+    },
+    {
+      "at": "01A133",
+      "width": 2,
+      "bank": "01",
+      "target": "01A362",
+      "use": "01A124",
+      "meaning": "State $0C in bank $01."
+    },
+    {
+      "at": "01A158",
+      "width": 2,
+      "bank": "01",
+      "target": "01A502",
+      "use": "01A157",
+      "meaning": "Zero ordinal calls the alternate producer."
+    },
+    {
+      "at": "01A145",
+      "width": 3,
+      "bank": "08",
+      "target": "08E2BA",
+      "use": "01A144",
+      "meaning": "Conditional adjustment before spawning."
+    },
+    {
+      "at": "01A20E",
+      "width": 2,
+      "bank": "01",
+      "target": "01A216",
+      "use": "01A1F4",
+      "meaning": "Approach action, local RTS."
+    },
+    {
+      "at": "01A210",
+      "width": 2,
+      "bank": "01",
+      "target": "01A232",
+      "use": "01A1F4",
+      "meaning": "Hold action, local RTS."
+    },
+    {
+      "at": "01A212",
+      "width": 2,
+      "bank": "01",
+      "target": "01A247",
+      "use": "01A1F4",
+      "meaning": "Release action, local RTS."
+    },
+    {
+      "at": "01A214",
+      "width": 2,
+      "bank": "01",
+      "target": "01A2BA",
+      "use": "01A1F4",
+      "meaning": "Burst action, local RTS."
+    },
+    {
+      "at": "01A367",
+      "width": 2,
+      "bank": "01",
+      "target": "01A36D",
+      "use": "01A364",
+      "meaning": "Initial item offset 0."
+    },
+    {
+      "at": "01A369",
+      "width": 2,
+      "bank": "01",
+      "target": "01A3B8",
+      "use": "01A364",
+      "meaning": "Item countdown."
+    },
+    {
+      "at": "01A36B",
+      "width": 2,
+      "bank": "01",
+      "target": "01A36D",
+      "use": "01A364",
+      "meaning": "Alternate item offset 4."
+    },
+    {
+      "at": "01A297",
+      "width": 3,
+      "bank": "08",
+      "target": "08CB5C",
+      "use": "01A296",
+      "meaning": "Tile property wrapper."
+    },
+    {
+      "at": "01A276",
+      "width": 3,
+      "bank": "08",
+      "target": "08E2BA",
+      "use": "01A275",
+      "meaning": "Per-child modifier."
+    },
+    {
+      "at": "01A3DE",
+      "width": 3,
+      "bank": "08",
+      "target": "08DFCB",
+      "use": "01A3DD",
+      "meaning": "Item $01 for material 6."
+    },
+    {
+      "at": "01A3E4",
+      "width": 3,
+      "bank": "08",
+      "target": "08E036",
+      "use": "01A3E3",
+      "meaning": "Item $02 for material 5."
+    },
+    {
+      "at": "089477",
+      "width": 2,
+      "bank": "08",
+      "target": "08C475",
+      "use": "089476",
+      "meaning": "Player invokes the charged helper."
+    },
+    {
+      "at": "01A47C",
+      "width": 2,
+      "bank": "01",
+      "target": "01A413",
+      "use": "01A47B",
+      "meaning": "Local hold test."
+    },
+    {
+      "at": "01A291",
+      "width": 2,
+      "bank": "01",
+      "target": "019C01",
+      "use": "01A290",
+      "meaning": "Player firing anchor."
+    },
+    {
+      "at": "01A372",
+      "width": 2,
+      "bank": "01",
+      "target": "01A4DA",
+      "use": "01A371",
+      "meaning": "Item approach uses the same vector pairs."
+    },
+    {
+      "at": "01A508",
+      "width": 3,
+      "bank": "00",
+      "target": "00DB02",
+      "use": "01A507",
+      "meaning": "Weapon allocation from weapon D."
+    },
+    {
+      "at": "08DFD1",
+      "width": 3,
+      "bank": "00",
+      "target": "00DA7D",
+      "use": "08DFD0",
+      "meaning": "Item allocator for selector 6."
+    },
+    {
+      "at": "08E03C",
+      "width": 3,
+      "bank": "00",
+      "target": "00DA7D",
+      "use": "08E03B",
+      "meaning": "Item allocator for selector 5."
+    },
+    {
+      "at": "08B718",
+      "width": 2,
+      "bank": "08",
+      "target": "08B837",
+      "use": "08B717",
+      "meaning": "Generic selection for route A."
+    },
+    {
+      "at": "08B7CB",
+      "width": 2,
+      "bank": "08",
+      "target": "08B837",
+      "use": "08B7CA",
+      "meaning": "Generic selection for route B."
+    },
+    {
+      "at": "08B712",
+      "width": 3,
+      "bank": "00",
+      "target": "00DB02",
+      "use": "08B711",
+      "meaning": "Route A weapon allocator."
+    },
+    {
+      "at": "08B7C5",
+      "width": 3,
+      "bank": "00",
+      "target": "00DB02",
+      "use": "08B7C4",
+      "meaning": "Route B weapon allocator."
+    }
+  ]
+}

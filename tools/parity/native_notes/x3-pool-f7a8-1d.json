@@ -1,0 +1,1873 @@
+{
+  "id": "x3-pool-f7a8-1d",
+  "game": "X3",
+  "title": "Upgraded arm core, orbiters, fusion and delayed history readers",
+  "summary": "X3 USA SHA-1 B226F7EC59283B05C1E276E2F433893F45027CAC. Weapon $1D lives in the nine player weapon slots and has no direct stage family. Parameter zero is the core. It accelerates by eight subpixels per eligible update, then 64 starting on update sixteen. The clamp of five pixels applies to stored VX after movement. Three requested orbiters follow only the core integer X delta. Their sixteen one-tick motion records have zero VX and two opposed sets of eight Y steps. They begin at records zero, four and eight and restart when the duration at $06:BB97 is zero. A struck core can release two damaging parts. Fusion with a full buster instead retires all three, then requests four rays before a center. Programs use their own bank for word dispatch. Byte registers enter the normal calls via SEP. Word operations explicitly widen A or indexes. The history paths temporarily use DB=$7F and explicitly restore $06.",
+  "sources": [
+    "XSharp/Engine/Players/X3ArmOrbControl.cs",
+    "XSharp/Engine/Players/X3CrossShotControl.cs",
+    "XSharp/Engine/Entities/Weapons/X3ArmOrbWeapon.cs",
+    "XSharp.Tests/X3ArmOrbTests.cs",
+    "XSharp.Tests/Fixtures/Armor/x3-arm-orbs-capture.json",
+    "XSharp.Tests/Fixtures/Armor/x3-arm-orbs.csv",
+    "docs/parity/native-code/x3/x3-buster-hit.md",
+    "docs/parity/native-code/x3/x3-triad-thunder.md",
+    "docs/parity/native-code/x3/x3-service-04d757.md"
+  ],
+  "blocks": [
+    {
+      "at": "80DBFF",
+      "m": 8,
+      "x": 8,
+      "count": 4,
+      "role": "Dispatch a player weapon slot.",
+      "notes": {
+        "80DBFF": "Read the local weapon ID.",
+        "80DC01": "Double $1D to obtain word offset $3A.",
+        "80DC03": "Use the program bank with $F7A8 plus the doubled index."
+      }
+    },
+    {
+      "at": "80F885",
+      "m": 8,
+      "x": 8,
+      "count": 2,
+      "role": "Bridge to weapon $1D.",
+      "notes": {
+        "80F885": "Long call with D still addressing the weapon slot.",
+        "80F889": "Return to the weapon loop."
+      }
+    },
+    {
+      "at": "01C0E8",
+      "m": 8,
+      "x": 8,
+      "count": 3,
+      "role": "Split the parent and linked parts.",
+      "notes": {
+        "01C0E8": "Test the whole parameter byte.",
+        "01C0EA": "Only zero is the parent.",
+        "01C0EC": "Any nonzero parameter selects the secondary handler."
+      }
+    },
+    {
+      "at": "01C0EF",
+      "m": 8,
+      "x": 8,
+      "count": 2,
+      "role": "Choose the parent phase.",
+      "notes": {
+        "01C0EF": "Load the raw even offset with byte indexes.",
+        "01C0F1": "Use the program-bank table of six words."
+      }
+    },
+    {
+      "at": "01C100",
+      "m": 8,
+      "x": 8,
+      "count": 58,
+      "role": "Initialize a parent and request linked parts.",
+      "notes": {
+        "01C102": "Call the shared weapon setup with zero.",
+        "01C108": "Select routine two.",
+        "01C10C": "Set $10 to $FF.",
+        "01C10E": "Increment the parent count once.",
+        "01C111": "Clear contact inhibition.",
+        "01C115": "Seed sixteen updates.",
+        "01C11E": "Preserve player attribute bits four through six.",
+        "01C122": "Force low bits one and two.",
+        "01C124": "Position the shot.",
+        "01C12D": "Word BIT reads direction from bit six of +$11.",
+        "01C131": "Use -128 when clear, +128 otherwise.",
+        "01C136": "Clear vertical velocity.",
+        "01C13B": "Initialize the two adjacent motion bytes to zero and eight.",
+        "01C140": "Install $BB1A.",
+        "01C145": "Install $DCF0.",
+        "01C14B": "First request is parameter three.",
+        "01C14E": "Request one more slot from the same weapon pool.",
+        "01C152": "On failure keep any prior children and leave the loop.",
+        "01C154": "Mark this child active.",
+        "01C159": "Assign the same ID $1D.",
+        "01C15D": "Set child parameter from the decreasing index.",
+        "01C162": "Copy parent attributes.",
+        "01C16D": "Link the child back to the parent via TDC.",
+        "01C172": "Copy integer X.",
+        "01C177": "Copy integer Y.",
+        "01C17D": "Repeat for parameters two then one.",
+        "01C17F": "Both failure and success restore byte indexes.",
+        "01C185": "Submit the parent without a flight step."
+      }
+    },
+    {
+      "at": "01C189",
+      "m": 8,
+      "x": 8,
+      "count": 3,
+      "role": "Recover into the normal parent update.",
+      "notes": {
+        "01C18B": "Restore routine two.",
+        "01C18D": "Clear contact inhibition and fall through."
+      }
+    },
+    {
+      "at": "01C18F",
+      "m": 8,
+      "x": 8,
+      "count": 19,
+      "role": "Test for a transition before testing visibility or moving.",
+      "notes": {
+        "01C191": "Any nonzero local mode selects the second path.",
+        "01C193": "Perform the transition check.",
+        "01C196": "Carry clear continues ordinary travel.",
+        "01C198": "Mark the mode change.",
+        "01C19C": "Set presentation index two.",
+        "01C1A0": "Inhibit contact.",
+        "01C1A4": "Switch sequence family to $54.",
+        "01C1A8": "Write low byte of $DD2D.",
+        "01C1AC": "Complete the new word.",
+        "01C1B0": "Start sequence zero.",
+        "01C1B4": "Run the common update.",
+        "01C1B8": "Submit without another travel step."
+      }
+    },
+    {
+      "at": "01C1BC",
+      "m": 8,
+      "x": 8,
+      "count": 5,
+      "role": "Stop flight when the residual visibility byte vanishes.",
+      "notes": {
+        "01C1BE": "Continue on any nonzero value.",
+        "01C1C2": "Queue routine ten. Cleanup runs on a later dispatch."
+      }
+    },
+    {
+      "at": "01C1C5",
+      "m": 8,
+      "x": 8,
+      "count": 15,
+      "role": "Count eligible flight calls and process leftward motion.",
+      "notes": {
+        "01C1C7": "Zero does not wrap.",
+        "01C1C9": "Count only visible, untransitioned updates.",
+        "01C1CF": "On the sixteenth decrement change the high motion byte from eight to 64.",
+        "01C1D3": "Direction bit six chooses the other branch.",
+        "01C1D5": "Apply leftward motion.",
+        "01C1DE": "Compare -1280 against the updated velocity.",
+        "01C1E2": "Clamp to -1280 if needed."
+      }
+    },
+    {
+      "at": "01C1E6",
+      "m": 8,
+      "x": 8,
+      "count": 6,
+      "role": "Process rightward motion.",
+      "notes": {
+        "01C1E6": "Apply rightward motion.",
+        "01C1EF": "Compare +1280 against the updated velocity.",
+        "01C1F3": "Clamp on excess positive velocity."
+      }
+    },
+    {
+      "at": "01C1F5",
+      "m": 16,
+      "x": 8,
+      "count": 2,
+      "role": "Finish flight.",
+      "notes": {
+        "01C1F5": "Restore byte A.",
+        "01C1F7": "Submit after the velocity clamp."
+      }
+    },
+    {
+      "at": "01C1FB",
+      "m": 8,
+      "x": 8,
+      "count": 7,
+      "role": "Handle the parent's changed mode.",
+      "notes": {
+        "01C1FD": "Zero visibility requests retirement.",
+        "01C201": "A nonnegative marker can still advance.",
+        "01C205": "Set routine ten on either terminal condition.",
+        "01C207": "Still submit on this path."
+      }
+    },
+    {
+      "at": "01C209",
+      "m": 8,
+      "x": 8,
+      "count": 7,
+      "role": "Test the first positive marker.",
+      "notes": {
+        "01C209": "Zero advances without the extra call.",
+        "01C20D": "Skip the call if already made.",
+        "01C20F": "Latch before calling the helper.",
+        "01C211": "Attempt the one-time action.",
+        "01C214": "Advance the sequence.",
+        "01C218": "Submit the current state."
+      }
+    },
+    {
+      "at": "01C21C",
+      "m": 8,
+      "x": 8,
+      "count": 14,
+      "role": "Handle both offsets four and eight.",
+      "notes": {
+        "01C21E": "A nonzero mode skips sequence setup.",
+        "01C220": "Mark initialization done.",
+        "01C228": "Select sequence two on fresh entry.",
+        "01C22E": "Nonnegative marker keeps the routine.",
+        "01C232": "Queue final disposal when negative.",
+        "01C234": "Advance even on the update that queued disposal.",
+        "01C23C": "Return through visibility."
+      }
+    },
+    {
+      "at": "01C248",
+      "m": 8,
+      "x": 8,
+      "count": 3,
+      "role": "Release the parent.",
+      "notes": {
+        "01C248": "Decrement one shared weapon count.",
+        "01C24B": "Decrement the count raised at $01:C10E.",
+        "01C24E": "Tail-call slot cleanup."
+      }
+    },
+    {
+      "at": "01C252",
+      "m": 8,
+      "x": 8,
+      "count": 2,
+      "role": "Select the child lifecycle.",
+      "notes": {
+        "01C252": "Read the local even routine offset.",
+        "01C254": "Same six offsets as the parent, separate target table."
+      }
+    },
+    {
+      "at": "02D8C4",
+      "m": 8,
+      "x": 16,
+      "count": 13,
+      "role": "Search for a free weapon slot.",
+      "notes": {
+        "02D8C6": "Begin at $10D8.",
+        "02D8C9": "Check the combined active and routine word.",
+        "02D8CC": "Zero returns the current address in X with Z set.",
+        "02D8D0": "Advance by 64 bytes.",
+        "02D8D4": "Stop just before $1318.",
+        "02D8DB": "A full nine-slot pool returns one instead."
+      }
+    },
+    {
+      "at": "02D8C1",
+      "m": 16,
+      "x": 16,
+      "count": 2,
+      "role": "Report a successful allocation.",
+      "notes": {
+        "02D8C1": "Set Z and switch to byte A while retaining the full X address."
+      }
+    },
+    {
+      "at": "01C240",
+      "m": 8,
+      "x": 8,
+      "count": 3,
+      "role": "Process a child sent to offset eight.",
+      "notes": {
+        "01C242": "Queue routine ten.",
+        "01C244": "Tail-call the separate hit service without a local mode clear."
+      }
+    },
+    {
+      "at": "01C263",
+      "m": 8,
+      "x": 8,
+      "count": 64,
+      "role": "Initialize an orbiting part.",
+      "notes": {
+        "01C265": "Select routine two.",
+        "01C26B": "Increment the first count only when this child actually initializes.",
+        "01C26E": "Increment the second count too.",
+        "01C271": "Begin with contact inhibited.",
+        "01C275": "Parameter directly indexes the initial motion offset.",
+        "01C27C": "One forces a load on the first call.",
+        "01C282": "Clear bits one through three of the inherited attributes.",
+        "01C287": "Merge the part-specific bits.",
+        "01C290": "Convert parameters one through three to zero-based pairs.",
+        "01C293": "Read horizontal displacement.",
+        "01C29E": "Extend a negative byte through the high byte.",
+        "01C2A4": "Add the signed offset to inherited integer X.",
+        "01C2A6": "Read the paired Y displacement.",
+        "01C2B7": "Add the signed value to inherited integer Y.",
+        "01C2BC": "Install $BB1E.",
+        "01C2C1": "Use $DCF0 initially.",
+        "01C2C9": "Move the zero-based part into the high byte.",
+        "01C2CE": "Select one of $B800,$B900,$BA00.",
+        "01C2D2": "Reset the selected bank $7F history page.",
+        "01C2D5": "Attempt two history readers.",
+        "01C2D8": "Reset the producer cursor.",
+        "01C2DA": "Load the first motion record immediately.",
+        "01C2E3": "Start sequence three.",
+        "01C2EB": "Only parameter one uses the additional service here.",
+        "01C2F1": "Submit without writing a history sample yet."
+      }
+    },
+    {
+      "at": "01C2F5",
+      "m": 8,
+      "x": 8,
+      "count": 3,
+      "role": "Resume ordinary child handling.",
+      "notes": {
+        "01C2F7": "Restore routine two.",
+        "01C2F9": "Clear contact inhibition."
+      }
+    },
+    {
+      "at": "01C2FB",
+      "m": 8,
+      "x": 8,
+      "count": 6,
+      "role": "Test residual visibility before child motion.",
+      "notes": {
+        "01C2FD": "Continue if nonzero.",
+        "01C301": "Queue routine ten.",
+        "01C303": "Clear local mode so the history marker will be written."
+      }
+    },
+    {
+      "at": "01C306",
+      "m": 8,
+      "x": 8,
+      "count": 4,
+      "role": "Select child motion and publish a sample.",
+      "notes": {
+        "01C308": "Index a two-word table using local mode.",
+        "01C30B": "Save the sample after returning from motion.",
+        "01C30E": "Submit after publication."
+      }
+    },
+    {
+      "at": "01C36D",
+      "m": 8,
+      "x": 8,
+      "count": 13,
+      "role": "Process a child in routine four.",
+      "notes": {
+        "01C36F": "Nonzero mode skips setup.",
+        "01C375": "Start sequence five once on mode zero.",
+        "01C37B": "Negative marker requests release.",
+        "01C37F": "Set routine ten.",
+        "01C381": "Clear mode on transition.",
+        "01C383": "Advance the sequence even on a negative marker.",
+        "01C387": "Still append a history record."
+      }
+    },
+    {
+      "at": "01C38E",
+      "m": 8,
+      "x": 8,
+      "count": 14,
+      "role": "Start a delayed child release.",
+      "notes": {
+        "01C390": "A nonzero mode enters the countdown directly.",
+        "01C392": "Mark initialization complete.",
+        "01C396": "Load thirty ticks.",
+        "01C39A": "Push $06 and $7F for two successive bank pulls.",
+        "01C39D": "Select DB=$7F.",
+        "01C39E": "Use the current history offset.",
+        "01C3A3": "Write the $FFFF sentinel in the next X word.",
+        "01C3A5": "Restore DB=$06.",
+        "01C3A8": "Return before the first decrement."
+      }
+    },
+    {
+      "at": "01C3A9",
+      "m": 8,
+      "x": 8,
+      "count": 9,
+      "role": "Drain the history period.",
+      "notes": {
+        "01C3AC": "Advance the byte cursor by eight with wraparound.",
+        "01C3B0": "Decrement once per dispatch.",
+        "01C3B2": "Return without new samples while positive.",
+        "01C3B4": "Release the first count.",
+        "01C3B7": "Release the second count.",
+        "01C3BA": "Clear this weapon slot."
+      }
+    },
+    {
+      "at": "01C3BE",
+      "m": 8,
+      "x": 8,
+      "count": 7,
+      "role": "Advance a motion countdown.",
+      "notes": {
+        "01C3C0": "Return with the current parameters unless the count reaches zero.",
+        "01C3C4": "Read a duration byte at the current offset.",
+        "01C3C7": "Nonzero accepts the record.",
+        "01C3C9": "Zero resets the offset.",
+        "01C3CB": "Retry from the first record on this same update."
+      }
+    },
+    {
+      "at": "01C3CD",
+      "m": 8,
+      "x": 8,
+      "count": 14,
+      "role": "Load motion parameters.",
+      "notes": {
+        "01C3CD": "Install duration.",
+        "01C3D2": "Set the presentation index.",
+        "01C3D9": "Set horizontal velocity.",
+        "01C3DE": "Set vertical velocity.",
+        "01C3E5": "Skip six bytes to the next record.",
+        "01C3E7": "Save the new offset."
+      }
+    },
+    {
+      "at": "01C42F",
+      "m": 8,
+      "x": 8,
+      "count": 16,
+      "role": "Search for the first active weapon with ID three.",
+      "notes": {
+        "01C431": "Start at $10D8.",
+        "01C437": "Keep only the low status byte.",
+        "01C43A": "Empty slots skip the ID test.",
+        "01C442": "Compare only the low ID byte.",
+        "01C445": "The first match ends the scan before eligibility checks.",
+        "01C449": "Advance by 64.",
+        "01C44F": "Exhaustion returns clear carry."
+      }
+    },
+    {
+      "at": "01C454",
+      "m": 16,
+      "x": 16,
+      "count": 23,
+      "role": "Qualify the candidate and absorb its coordinates.",
+      "notes": {
+        "01C459": "Accept routine two or six.",
+        "01C45F": "An unsuitable first match ends the entire search.",
+        "01C466": "Require substate two.",
+        "01C468": "Call the shared overlap test.",
+        "01C46C": "Carry clear means no transition.",
+        "01C473": "Copy candidate X.",
+        "01C478": "Copy candidate Y.",
+        "01C47A": "Word BIT selects candidate direction from bit six at offset $11.",
+        "01C47D": "Clear takes the right-side displacement.",
+        "01C486": "Set the target slot X to camera X minus 128."
+      }
+    },
+    {
+      "at": "01C48B",
+      "m": 16,
+      "x": 16,
+      "count": 7,
+      "role": "Move a left-facing candidate off the other side.",
+      "notes": {
+        "01C48F": "Add 384 to camera X.",
+        "01C492": "Change candidate X without clearing the slot.",
+        "01C495": "Restore byte registers for both directions.",
+        "01C497": "Report success."
+      }
+    },
+    {
+      "at": "01C499",
+      "m": 16,
+      "x": 16,
+      "count": 3,
+      "role": "Decline fusion.",
+      "notes": {
+        "01C499": "Restore both widths on every rejection.",
+        "01C49B": "Return clear carry."
+      }
+    },
+    {
+      "at": "01C49D",
+      "m": 8,
+      "x": 8,
+      "count": 22,
+      "role": "Create the fused burst.",
+      "notes": {
+        "01C4A1": "Start at parameter four.",
+        "01C4A4": "Allocate another weapon.",
+        "01C4A8": "Abort remaining requests on the first failure.",
+        "01C4AD": "Look up the ID at index Y.",
+        "01C4B4": "Assign the current descending parameter.",
+        "01C4B9": "Inherit attributes.",
+        "01C4C0": "Copy parent X.",
+        "01C4C5": "Copy parent Y.",
+        "01C4CB": "Include parameter zero on the final successful iteration."
+      }
+    },
+    {
+      "at": "01C4D0",
+      "m": 8,
+      "x": 8,
+      "count": 21,
+      "role": "Write the current history record.",
+      "notes": {
+        "01C4D5": "Select DB=$7F.",
+        "01C4D6": "Use the byte ring offset.",
+        "01C4DA": "Write X at offset zero.",
+        "01C4E0": "Write Y at offset two.",
+        "01C4E8": "Write presentation index at offset four.",
+        "01C4EA": "Reinstall DB=$06.",
+        "01C4ED": "Add four to Y, which already advanced by four.",
+        "01C4EF": "Publish the next offset modulo 256."
+      }
+    },
+    {
+      "at": "01C4F2",
+      "m": 8,
+      "x": 8,
+      "count": 24,
+      "role": "Create history readers in the smaller object pool.",
+      "notes": {
+        "01C4F4": "Begin at parameter one.",
+        "01C4F7": "Try a small slot.",
+        "01C4FB": "Exhaustion ends the requests without aborting the orb.",
+        "01C4FF": "Publish status $88.",
+        "01C504": "Assign small-object ID $32.",
+        "01C50D": "Use parameter one then zero.",
+        "01C518": "Link the orbiter direct page.",
+        "01C51D": "Copy its history base.",
+        "01C523": "Repeat through zero."
+      }
+    },
+    {
+      "at": "01C528",
+      "m": 8,
+      "x": 8,
+      "count": 22,
+      "role": "Initialize the history page.",
+      "notes": {
+        "01C52D": "Select DB=$7F.",
+        "01C52E": "Begin at offset $FE with word indexes.",
+        "01C534": "Clear the final two words in each eight-byte record.",
+        "01C53C": "Use $7F00 as an initial far coordinate.",
+        "01C53F": "Store it into the Y and X words.",
+        "01C547": "Process all 32 records.",
+        "01C549": "Reinstall DB=$06."
+      }
+    },
+    {
+      "at": "02D933",
+      "m": 8,
+      "x": 8,
+      "count": 7,
+      "role": "Clear a retired weapon slot.",
+      "notes": {
+        "02D935": "Clear status and phase.",
+        "02D937": "Clear local mode and latch.",
+        "02D939": "Reset visibility and sequence marker.",
+        "02D93B": "Clear contact state."
+      }
+    },
+    {
+      "at": "80DB9F",
+      "m": 8,
+      "x": 8,
+      "count": 16,
+      "role": "Run a normal weapon pass.",
+      "notes": {
+        "80DBA1": "Begin at $10D8.",
+        "80DBA5": "Narrow both widths before checking the active flag.",
+        "80DBA9": "Skip unoccupied slots.",
+        "80DBAB": "Normal dispatch first saves coordinates.",
+        "80DBB1": "A changed gate can switch the increment path.",
+        "80DBB6": "Advance one 64-byte slot.",
+        "80DBBC": "Continue below $1318."
+      }
+    },
+    {
+      "at": "80DBC1",
+      "m": 8,
+      "x": 8,
+      "count": 9,
+      "role": "Run a restricted weapon pass.",
+      "notes": {
+        "80DBC7": "Restore byte widths.",
+        "80DBCD": "A positive flag bypasses weapon logic.",
+        "80DBCF": "A negative flag enters after the position snapshot."
+      }
+    },
+    {
+      "at": "80DBD4",
+      "m": 8,
+      "x": 8,
+      "count": 12,
+      "role": "Refresh visibility and advance.",
+      "notes": {
+        "80DBD6": "Bit seven clear skips the refresh.",
+        "80DBDF": "A clear gate returns to normal traversal.",
+        "80DBE4": "Advance one slot."
+      }
+    },
+    {
+      "at": "80DBEF",
+      "m": 8,
+      "x": 8,
+      "count": 8,
+      "role": "Prepare dispatch.",
+      "notes": {
+        "80DBF3": "Preserve previous integer X.",
+        "80DBF7": "Preserve previous integer Y.",
+        "80DBF9": "Restricted calls enter here.",
+        "80DBFD": "Clear the previous visibility high bit."
+      }
+    },
+    {
+      "at": "01C316",
+      "m": 8,
+      "x": 8,
+      "count": 10,
+      "role": "Resolve owner state before orbital movement.",
+      "notes": {
+        "01C316": "Inspect the linked parent.",
+        "01C319": "Zero keeps the orbiter attached.",
+        "01C31B": "Nonzero with clear carry retires every variant.",
+        "01C321": "A struck parent can detach only variants two and three.",
+        "01C325": "Queue delayed retirement for variant one or a lost owner.",
+        "01C327": "Clear the mode to ensure the marker is written."
+      }
+    },
+    {
+      "at": "01C32A",
+      "m": 8,
+      "x": 8,
+      "count": 24,
+      "role": "Detach the two outer orbiters.",
+      "notes": {
+        "01C32C": "Select independent motion.",
+        "01C32E": "Remove contact inhibition.",
+        "01C334": "Use parameter minus two as a byte index.",
+        "01C337": "Apply the direction helper to 32.",
+        "01C33B": "Store signed horizontal acceleration.",
+        "01C33D": "Choose +16 or -16 by variant.",
+        "01C344": "Follow the owner pointer.",
+        "01C349": "Snap integer X while retaining the fraction.",
+        "01C34E": "Snap integer Y likewise.",
+        "01C353": "Apply the direction helper to 512 as a word.",
+        "01C357": "Store initial horizontal velocity.",
+        "01C359": "Begin with zero vertical velocity."
+      }
+    },
+    {
+      "at": "01C35E",
+      "m": 8,
+      "x": 8,
+      "count": 3,
+      "role": "Continue attached movement.",
+      "notes": {
+        "01C35E": "Advance the pattern timer first.",
+        "01C361": "Integrate the current velocities.",
+        "01C365": "Tail-call the helper adding the parent displacement."
+      }
+    },
+    {
+      "at": "01C368",
+      "m": 8,
+      "x": 8,
+      "count": 2,
+      "role": "Update detached motion.",
+      "notes": {
+        "01C368": "Use the independent acceleration service."
+      }
+    },
+    {
+      "at": "01C3EA",
+      "m": 8,
+      "x": 8,
+      "count": 10,
+      "role": "Inherit only the horizontal movement of the owner.",
+      "notes": {
+        "01C3EE": "Read current integer X.",
+        "01C3F2": "Subtract the saved integer X.",
+        "01C3F6": "Add the difference to the child after its own movement.",
+        "01C3F8": "Preserve the child fractional byte."
+      }
+    },
+    {
+      "at": "01C3FD",
+      "m": 8,
+      "x": 8,
+      "count": 18,
+      "role": "Decide whether to keep following.",
+      "notes": {
+        "01C3FF": "Follow the link at offset twelve.",
+        "01C404": "A zero status invalidates the parent.",
+        "01C40B": "Different IDs invalidate the link.",
+        "01C412": "Parent routine four requests a split.",
+        "01C416": "So does routine eight, before testing the mode.",
+        "01C41B": "Any remaining parent with nonzero mode ends attachment.",
+        "01C41F": "A live matching parent with zero mode returns zero.",
+        "01C421": "Carry clear."
+      }
+    },
+    {
+      "at": "01C423",
+      "m": 8,
+      "x": 16,
+      "count": 4,
+      "role": "Report the two split cases.",
+      "notes": {
+        "01C427": "Carry set and A equal to one."
+      }
+    },
+    {
+      "at": "01C429",
+      "m": 8,
+      "x": 16,
+      "count": 4,
+      "role": "Report loss or fusion.",
+      "notes": {
+        "01C42D": "Carry clear and A equal to one."
+      }
+    },
+    {
+      "at": "80DB17",
+      "m": 8,
+      "x": 8,
+      "count": 4,
+      "role": "Resolve the independent history-reader family.",
+      "notes": {
+        "80DB19": "Double $32 for the small-object table.",
+        "80DB1B": "Select word at $F58B, separate from the player weapon directory."
+      }
+    },
+    {
+      "at": "80F69F",
+      "m": 8,
+      "x": 8,
+      "count": 2,
+      "role": "Bridge to the small-object reader.",
+      "notes": {
+        "80F69F": "Call with D pointing to the small slot."
+      }
+    },
+    {
+      "at": "018756",
+      "m": 8,
+      "x": 8,
+      "count": 3,
+      "role": "Test the reader's global abort.",
+      "notes": {
+        "018759": "Clear bit six continues.",
+        "01875B": "Set bit six enters immediate disposal without a local counter decrement."
+      }
+    },
+    {
+      "at": "01875F",
+      "m": 8,
+      "x": 8,
+      "count": 30,
+      "role": "Initialize or fetch one delayed position.",
+      "notes": {
+        "018761": "Skip setup once initialized.",
+        "018765": "Set the active byte to $88.",
+        "018767": "Count the reader.",
+        "018772": "Select sequence four.",
+        "01877A": "Mask the reader parameter.",
+        "01877D": "Index word offsets.",
+        "01877F": "Follow the weapon slot link.",
+        "018781": "Read the producer write offset and the adjacent byte.",
+        "018785": "Add the parameter-specific lag.",
+        "018788": "Wrap into a single page.",
+        "01878F": "Switch DB to $7F.",
+        "018790": "Read a word X coordinate from the history.",
+        "018792": "Compare with the end sentinel.",
+        "018797": "Restore DB to $06 on end.",
+        "01879A": "Release one reader count.",
+        "01879D": "Clear the small slot."
+      }
+    },
+    {
+      "at": "0187A1",
+      "m": 16,
+      "x": 16,
+      "count": 13,
+      "role": "Consume a valid sample.",
+      "notes": {
+        "0187A1": "Copy integer X.",
+        "0187A5": "Read Y at plus two.",
+        "0187AD": "Read presentation byte at plus four.",
+        "0187B1": "Restore DB to $06.",
+        "0187B4": "Submit the delayed effect."
+      }
+    },
+    {
+      "at": "02D6F8",
+      "m": 8,
+      "x": 8,
+      "count": 17,
+      "role": "Accelerate before moving left.",
+      "notes": {
+        "02D6FE": "Mask one acceleration byte.",
+        "02D707": "Subtract it from the Y velocity.",
+        "02D70C": "Mask the other acceleration byte.",
+        "02D715": "Subtract it from the X velocity.",
+        "02D717": "Continue to integration."
+      }
+    },
+    {
+      "at": "02D719",
+      "m": 8,
+      "x": 8,
+      "count": 15,
+      "role": "Accelerate before moving right.",
+      "notes": {
+        "02D728": "Update Y with the same sign convention.",
+        "02D732": "Add the horizontal acceleration.",
+        "02D734": "Integrate before the caller clamps velocity."
+      }
+    },
+    {
+      "at": "02D78E",
+      "m": 8,
+      "x": 8,
+      "count": 26,
+      "role": "Integrate both signed velocities.",
+      "notes": {
+        "02D78E": "Direct movement entry saves flags. Acceleration routines enter one byte later.",
+        "02D793": "Add signed X velocity to the low position word including fraction.",
+        "02D7A0": "Propagate sign and carry.",
+        "02D7A9": "Subtract upward-positive Y velocity.",
+        "02D7BB": "Propagate sign and borrow.",
+        "02D7C0": "Restore caller flags and widths."
+      }
+    },
+    {
+      "at": "02D7C1",
+      "m": 8,
+      "x": 8,
+      "count": 1,
+      "role": "Return after integration.",
+      "notes": {
+        "02D7C1": "End the long call."
+      }
+    },
+    {
+      "at": "018CA4",
+      "m": 16,
+      "x": 16,
+      "count": 7,
+      "role": "Apply the direction sign.",
+      "notes": {
+        "018CA7": "Use bit six of +$11.",
+        "018CA9": "When clear return the original value.",
+        "018CAB": "Otherwise negate the low word, with byte callers keeping the low byte.",
+        "018CAF": "Restore incoming widths."
+      }
+    },
+    {
+      "at": "018CB0",
+      "m": 16,
+      "x": 16,
+      "count": 1,
+      "role": "Return the negated result.",
+      "notes": {
+        "018CB0": "Width-independent return."
+      }
+    },
+    {
+      "at": "018CB1",
+      "m": 16,
+      "x": 16,
+      "count": 1,
+      "role": "Restore flags when no sign change is required.",
+      "notes": {
+        "018CB1": "Preserve incoming widths."
+      }
+    },
+    {
+      "at": "018CB2",
+      "m": 16,
+      "x": 16,
+      "count": 1,
+      "role": "Return the unchanged operand.",
+      "notes": {
+        "018CB2": "Long return to the caller."
+      }
+    },
+    {
+      "at": "04D757",
+      "m": 8,
+      "x": 8,
+      "count": 18,
+      "role": "Attempt an impact effect.",
+      "notes": {
+        "04D75C": "Allocate from the small pool.",
+        "04D760": "Full pool skips the effect.",
+        "04D767": "Use effect $09.",
+        "04D76C": "Parameter one.",
+        "04D773": "Copy the stored contact X.",
+        "04D778": "Copy the stored contact Y.",
+        "04D77C": "Link to the weapon.",
+        "04D77F": "Restore caller widths."
+      }
+    },
+    {
+      "at": "04D780",
+      "m": 8,
+      "x": 8,
+      "count": 1,
+      "role": "Return from the hit service.",
+      "notes": {
+        "04D780": "The orbiter is already queued for retirement."
+      }
+    },
+    {
+      "at": "04944C",
+      "m": 8,
+      "x": 8,
+      "count": 1,
+      "role": "Request a weapon for the first arm action.",
+      "notes": {
+        "04944C": "The allocator returns a word slot address in X."
+      }
+    },
+    {
+      "at": "049450",
+      "m": 8,
+      "x": 16,
+      "count": 6,
+      "role": "Accept an allocated weapon.",
+      "notes": {
+        "049450": "Failure skips setup.",
+        "049452": "Initialize the weapon in X.",
+        "049457": "Write $60 on this path.",
+        "04945D": "Restore byte indexes."
+      }
+    },
+    {
+      "at": "04999F",
+      "m": 8,
+      "x": 8,
+      "count": 1,
+      "role": "Request a weapon on the alternative arm path.",
+      "notes": {
+        "04999F": "Use the same weapon pool."
+      }
+    },
+    {
+      "at": "0499A3",
+      "m": 8,
+      "x": 16,
+      "count": 8,
+      "role": "Accept this allocation.",
+      "notes": {
+        "0499A3": "Exhaustion bypasses creation.",
+        "0499A5": "Use the same initializer.",
+        "0499AE": "Write $86 instead."
+      }
+    },
+    {
+      "at": "049C86",
+      "m": 8,
+      "x": 16,
+      "count": 16,
+      "role": "Select the first arm weapon.",
+      "notes": {
+        "049C88": "Clear hidden accumulator high byte.",
+        "049C8D": "Combine twice the player selector with the first stored request.",
+        "049C90": "Offsets one and two return $1D.",
+        "049C93": "Write the resulting weapon ID.",
+        "049C9A": "Clear the stored request.",
+        "049CA4": "Join the common parameter setup."
+      }
+    },
+    {
+      "at": "049CCB",
+      "m": 8,
+      "x": 16,
+      "count": 7,
+      "role": "Claim and count the shot.",
+      "notes": {
+        "049CCD": "Player selector zero gives parent parameter zero.",
+        "049CD6": "Activate the slot.",
+        "049CD9": "Increment player count."
+      }
+    },
+    {
+      "at": "02D7C2",
+      "m": 8,
+      "x": 8,
+      "count": 23,
+      "role": "Apply signed acceleration to a detached orbiter.",
+      "notes": {
+        "02D7D0": "Sign extend Y acceleration.",
+        "02D7D9": "Store old Y speed minus acceleration.",
+        "02D7E6": "Sign extend X acceleration.",
+        "02D7EF": "Store old X speed minus acceleration.",
+        "02D7F1": "Continue to position integration."
+      }
+    }
+  ],
+  "fields": [
+    {
+      "base": "Current object direct page",
+      "offset": "+$0A",
+      "size": 1,
+      "meaning": "Player weapon table selector, independent of the same ID in stage-placement families.",
+      "refs": [
+        "80DBFF"
+      ]
+    },
+    {
+      "base": "Current object direct page",
+      "offset": "+$00",
+      "size": 1,
+      "meaning": "Occupied status. Positive and negative both qualify in the normal pass. The restricted pass only calls negative slots.",
+      "refs": [
+        "80DBA7",
+        "80DBC9",
+        "01C154"
+      ]
+    },
+    {
+      "base": "Current object direct page",
+      "offset": "+$01",
+      "size": 1,
+      "meaning": "Even routine offset: zero setup, two ordinary update, four and eight reactions, six recovery, ten release. Parent and child use different tables.",
+      "refs": [
+        "01C0EF",
+        "01C108",
+        "01C18B",
+        "01C205",
+        "01C252",
+        "01C265",
+        "01C301",
+        "01C37F"
+      ]
+    },
+    {
+      "base": "Current object direct page",
+      "offset": "+$02",
+      "size": 1,
+      "meaning": "Parent mode zero permits fusion and one waits for the burst. Child mode zero follows the parent and two indicates independent motion. Reused as an initialization guard in retirement.",
+      "refs": [
+        "01C18F",
+        "01C198",
+        "01C306",
+        "01C32C",
+        "01C38E",
+        "01C392"
+      ]
+    },
+    {
+      "base": "Current object direct page",
+      "offset": "+$03",
+      "size": 1,
+      "meaning": "Cross-shot allocation latch. Increments before the first attempt even if all requests fail.",
+      "refs": [
+        "01C20B",
+        "01C20F"
+      ]
+    },
+    {
+      "base": "Current object direct page",
+      "offset": "+$04",
+      "size": 3,
+      "meaning": "16.8 X coordinate. Spawning, splitting and fusion copy only the two integer bytes.",
+      "refs": [
+        "01C172",
+        "01C2A4",
+        "01C349",
+        "01C473",
+        "02D791",
+        "02D795",
+        "02D7A2"
+      ]
+    },
+    {
+      "base": "Current object direct page",
+      "offset": "+$07",
+      "size": 3,
+      "meaning": "16.8 Y coordinate. Integer updates leave the fractional byte untouched.",
+      "refs": [
+        "01C177",
+        "01C2B7",
+        "01C34E",
+        "01C478",
+        "02D7A7",
+        "02D7AB",
+        "02D7BE"
+      ]
+    },
+    {
+      "base": "Current object direct page",
+      "offset": "+$0B",
+      "size": 1,
+      "meaning": "Zero denotes the upgraded-arm core. It requests orbiters three, two and one in that order.",
+      "refs": [
+        "01C0E8",
+        "01C15D",
+        "01C273",
+        "01C31D"
+      ]
+    },
+    {
+      "base": "Current object direct page",
+      "offset": "+$0C",
+      "size": 2,
+      "meaning": "Orbiter link to core direct page. The follower validates status and ID before following.",
+      "refs": [
+        "01C16D",
+        "01C3EC",
+        "01C3FF"
+      ]
+    },
+    {
+      "base": "Current object direct page",
+      "offset": "+$0E",
+      "size": 1,
+      "meaning": "Previous visibility with high bit removed. A zero result after this clearing can trigger disposal.",
+      "refs": [
+        "80DBFD",
+        "01C1BC",
+        "01C1FB",
+        "01C2FB"
+      ]
+    },
+    {
+      "base": "Current object direct page",
+      "offset": "+$0F",
+      "size": 1,
+      "meaning": "Sequence status. A negative value marks completion. A positive value triggers the fused burst once.",
+      "refs": [
+        "01C1FF",
+        "01C22C",
+        "01C379"
+      ]
+    },
+    {
+      "base": "Current object direct page",
+      "offset": "+$11",
+      "size": 1,
+      "meaning": "Inherited attribute bits. Bit six controls sign directly and through a word BIT at +$10.",
+      "refs": [
+        "01C122",
+        "01C12D",
+        "01C1D1",
+        "01C282",
+        "01C287"
+      ]
+    },
+    {
+      "base": "Current object direct page",
+      "offset": "+$12",
+      "size": 1,
+      "meaning": "Presentation index copied into each history record.",
+      "refs": [
+        "01C119",
+        "01C19C",
+        "01C3D2",
+        "01C4E6"
+      ]
+    },
+    {
+      "base": "Current object direct page",
+      "offset": "+$1A",
+      "size": 2,
+      "meaning": "Signed 8.8 X velocity. The core clamps stored magnitude to five pixels after integration.",
+      "refs": [
+        "01C134",
+        "01C1E2",
+        "01C1F3",
+        "01C357",
+        "01C3D9"
+      ]
+    },
+    {
+      "base": "Current object direct page",
+      "offset": "+$1C",
+      "size": 2,
+      "meaning": "Signed 8.8 Y velocity. Positive moves upward.",
+      "refs": [
+        "01C136",
+        "01C359",
+        "01C3DE"
+      ]
+    },
+    {
+      "base": "Current object direct page",
+      "offset": "+$1E",
+      "size": 2,
+      "meaning": "The low byte sets Y acceleration and the high byte X. Detached motion uses signed byte operands.",
+      "refs": [
+        "01C13B",
+        "01C1CF",
+        "01C33B",
+        "01C340"
+      ]
+    },
+    {
+      "base": "Current object direct page",
+      "offset": "+$20",
+      "size": 2,
+      "meaning": "Collision descriptor in bank $06. Core and orbiters use adjacent records.",
+      "refs": [
+        "01C140",
+        "01C2BC"
+      ]
+    },
+    {
+      "base": "Current object direct page",
+      "offset": "+$22",
+      "size": 2,
+      "meaning": "Prior whole-pixel X written on normal scheduling. An attached orbiter inherits only the change in parent integer X.",
+      "refs": [
+        "80DBF3",
+        "01C3F2"
+      ]
+    },
+    {
+      "base": "Current object direct page",
+      "offset": "+$30",
+      "size": 1,
+      "meaning": "Contact inhibition. Set on orbiter startup or fusion. Detached variants two and three clear it.",
+      "refs": [
+        "01C111",
+        "01C1A0",
+        "01C271",
+        "01C32E"
+      ]
+    },
+    {
+      "base": "Current object direct page",
+      "offset": "+$31",
+      "size": 2,
+      "meaning": "Initial value $DCF0 changes to $DD2D for fusion.",
+      "refs": [
+        "01C145",
+        "01C1A8",
+        "01C1AC",
+        "01C2C1"
+      ]
+    },
+    {
+      "base": "Current object direct page",
+      "offset": "+$37",
+      "size": 1,
+      "meaning": "Byte offset into the six-byte motion records. Wraps at the zero duration.",
+      "refs": [
+        "01C278",
+        "01C3C2",
+        "01C3C9",
+        "01C3E7"
+      ]
+    },
+    {
+      "base": "Current object direct page",
+      "offset": "+$38",
+      "size": 1,
+      "meaning": "Core timer sixteen, child motion duration during attachment, or thirty updates for history drain.",
+      "refs": [
+        "01C115",
+        "01C1C9",
+        "01C27C",
+        "01C396",
+        "01C3B0",
+        "01C3BE"
+      ]
+    },
+    {
+      "base": "Current object direct page",
+      "offset": "+$39",
+      "size": 2,
+      "meaning": "Child parameter one, two or three chooses a fixed bank $7F page at $B800, $B900 or $BA00.",
+      "refs": [
+        "01C2CE",
+        "01C3A3",
+        "01C4DA",
+        "01C51B",
+        "01C534"
+      ]
+    },
+    {
+      "base": "Current object direct page",
+      "offset": "+$3D",
+      "size": 1,
+      "meaning": "Next sample byte offset in a 256-byte page. Increment by eight even during drain.",
+      "refs": [
+        "01C2D8",
+        "01C39E",
+        "01C3AE",
+        "01C4EF",
+        "018781"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "+$0A0D",
+      "size": 1,
+      "meaning": "Weapon count decremented by the core on cleanup. Children increment on setup and decrement after drain.",
+      "refs": [
+        "01C248",
+        "01C26B",
+        "01C3B4"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "+$0A55",
+      "size": 1,
+      "meaning": "Shared count incremented by each initialized part.",
+      "refs": [
+        "01C10E",
+        "01C24B",
+        "01C26E",
+        "01C3B7"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "+$0A82",
+      "size": 1,
+      "meaning": "Count incremented when a history reader initializes and decremented on its end marker path.",
+      "refs": [
+        "018767",
+        "01879A"
+      ]
+    },
+    {
+      "base": "Linked small effect",
+      "offset": "+$0C",
+      "size": 2,
+      "meaning": "Producer weapon direct page. The reader uses this to recover the circular write index.",
+      "refs": [
+        "01C518",
+        "01877F"
+      ]
+    },
+    {
+      "base": "Linked small effect",
+      "offset": "+$1A",
+      "size": 2,
+      "meaning": "History base copied from the producer. Sample offsets zero, two and four hold X, Y and the presentation byte.",
+      "refs": [
+        "01C51D",
+        "018790",
+        "0187A5",
+        "0187AD"
+      ]
+    },
+    {
+      "base": "Bank $7F history record",
+      "offset": "+$00",
+      "size": 8,
+      "meaning": "One of 32 samples per page. Words X and Y begin at zero and two, presentation byte at four. X=$FFFF ends the stream.",
+      "refs": [
+        "01C4DA",
+        "01C4E0",
+        "01C4E8",
+        "01C3A3",
+        "018792"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "+$1F25",
+      "size": 1,
+      "meaning": "Gate rechecked at each slot. A nonzero value continues restricted scanning.",
+      "refs": [
+        "80DBAE",
+        "80DBDC"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "+$1F5F",
+      "size": 1,
+      "meaning": "Bit six can retire a history reader before any sample access.",
+      "refs": [
+        "018756"
+      ]
+    },
+    {
+      "base": "Player at $09D8",
+      "offset": "+$B6",
+      "size": 1,
+      "meaning": "Selector used in the table lookup and copied to the weapon parameter.",
+      "refs": [
+        "049C89",
+        "049CCB",
+        "049CCD"
+      ]
+    },
+    {
+      "base": "Player at $09D8",
+      "offset": "+$8E",
+      "size": 1,
+      "meaning": "First stored request added to the doubled selector.",
+      "refs": [
+        "049C8D",
+        "049C9A"
+      ]
+    }
+  ],
+  "pointers": [
+    {
+      "at": "80F7E2",
+      "use": "80DC03",
+      "target": "80F885",
+      "bank": "80",
+      "width": 2,
+      "meaning": "The program-bank word for weapon selector $1D at $F7A8 plus $3A."
+    },
+    {
+      "at": "80F886",
+      "use": "80F885",
+      "target": "01C0E8",
+      "bank": "01",
+      "width": 3,
+      "meaning": "Weapon $1D parent and linked-part dispatcher."
+    },
+    {
+      "at": "01C0ED",
+      "use": "01C0EC",
+      "target": "01C252",
+      "bank": "01",
+      "width": 2,
+      "meaning": "Take the separate entry for every nonzero parameter."
+    },
+    {
+      "at": "01C0F4",
+      "use": "01C0F1",
+      "target": "01C100",
+      "bank": "01",
+      "width": 2,
+      "meaning": "Offset $00 selects parent initialization."
+    },
+    {
+      "at": "01C0F6",
+      "use": "01C0F1",
+      "target": "01C18F",
+      "bank": "01",
+      "width": 2,
+      "meaning": "Offset $02 selects parent update."
+    },
+    {
+      "at": "01C0F8",
+      "use": "01C0F1",
+      "target": "01C21C",
+      "bank": "01",
+      "width": 2,
+      "meaning": "Offset $04 selects termination sequence."
+    },
+    {
+      "at": "01C0FA",
+      "use": "01C0F1",
+      "target": "01C189",
+      "bank": "01",
+      "width": 2,
+      "meaning": "Offset $06 selects resume update."
+    },
+    {
+      "at": "01C0FC",
+      "use": "01C0F1",
+      "target": "01C21C",
+      "bank": "01",
+      "width": 2,
+      "meaning": "Offset $08 selects the same termination sequence."
+    },
+    {
+      "at": "01C0FE",
+      "use": "01C0F1",
+      "target": "01C248",
+      "bank": "01",
+      "width": 2,
+      "meaning": "Offset $0A selects parent cleanup."
+    },
+    {
+      "at": "01C103",
+      "use": "01C102",
+      "target": "04A556",
+      "bank": "04",
+      "width": 3,
+      "meaning": "Parent setup service."
+    },
+    {
+      "at": "01C125",
+      "use": "01C124",
+      "target": "018B99",
+      "bank": "01",
+      "width": 3,
+      "meaning": "Weapon position service."
+    },
+    {
+      "at": "01C14F",
+      "use": "01C14E",
+      "target": "02D8C4",
+      "bank": "02",
+      "width": 3,
+      "meaning": "Allocate a child from the nine weapon slots."
+    },
+    {
+      "at": "01C194",
+      "use": "01C193",
+      "target": "01C42F",
+      "bank": "01",
+      "width": 2,
+      "meaning": "Check whether to leave free travel."
+    },
+    {
+      "at": "01C1D6",
+      "use": "01C1D5",
+      "target": "02D6F8",
+      "bank": "02",
+      "width": 3,
+      "meaning": "Leftward motion."
+    },
+    {
+      "at": "01C1E7",
+      "use": "01C1E6",
+      "target": "02D719",
+      "bank": "02",
+      "width": 3,
+      "meaning": "Rightward motion."
+    },
+    {
+      "at": "01C212",
+      "use": "01C211",
+      "target": "01C49D",
+      "bank": "01",
+      "width": 2,
+      "meaning": "Once-per-marker action."
+    },
+    {
+      "at": "01C24F",
+      "use": "01C24E",
+      "target": "02D933",
+      "bank": "02",
+      "width": 3,
+      "meaning": "Erase the parent after releasing its two counters."
+    },
+    {
+      "at": "01C257",
+      "use": "01C254",
+      "target": "01C263",
+      "bank": "01",
+      "width": 2,
+      "meaning": "Offset $00 selects child initialization."
+    },
+    {
+      "at": "01C259",
+      "use": "01C254",
+      "target": "01C2FB",
+      "bank": "01",
+      "width": 2,
+      "meaning": "Offset $02 selects child update."
+    },
+    {
+      "at": "01C25B",
+      "use": "01C254",
+      "target": "01C36D",
+      "bank": "01",
+      "width": 2,
+      "meaning": "Offset $04 selects termination sequence."
+    },
+    {
+      "at": "01C25D",
+      "use": "01C254",
+      "target": "01C2F5",
+      "bank": "01",
+      "width": 2,
+      "meaning": "Offset $06 selects recovery."
+    },
+    {
+      "at": "01C25F",
+      "use": "01C254",
+      "target": "01C240",
+      "bank": "01",
+      "width": 2,
+      "meaning": "Offset $08 selects separate hit path."
+    },
+    {
+      "at": "01C261",
+      "use": "01C254",
+      "target": "01C38E",
+      "bank": "01",
+      "width": 2,
+      "meaning": "Offset $0A selects delayed cleanup."
+    },
+    {
+      "at": "01C312",
+      "use": "01C308",
+      "target": "01C316",
+      "bank": "01",
+      "width": 2,
+      "meaning": "Offset $00 selects linked motion."
+    },
+    {
+      "at": "01C314",
+      "use": "01C308",
+      "target": "01C368",
+      "bank": "01",
+      "width": 2,
+      "meaning": "Offset $02 selects second motion phase."
+    },
+    {
+      "at": "01C2D3",
+      "use": "01C2D2",
+      "target": "01C528",
+      "bank": "01",
+      "width": 2,
+      "meaning": "Initialize a private page for this parameter."
+    },
+    {
+      "at": "01C2D6",
+      "use": "01C2D5",
+      "target": "01C4F2",
+      "bank": "01",
+      "width": 2,
+      "meaning": "Create linked history readers."
+    },
+    {
+      "at": "01C2DB",
+      "use": "01C2DA",
+      "target": "01C3BE",
+      "bank": "01",
+      "width": 2,
+      "meaning": "Load a motion record before first submission."
+    },
+    {
+      "at": "01C388",
+      "use": "01C387",
+      "target": "01C4D0",
+      "bank": "01",
+      "width": 2,
+      "meaning": "Append a final sample even when clearing the local mode."
+    },
+    {
+      "at": "01C469",
+      "use": "01C468",
+      "target": "04CC5C",
+      "bank": "04",
+      "width": 3,
+      "meaning": "Candidate overlap test returning carry."
+    },
+    {
+      "at": "01C4A5",
+      "use": "01C4A4",
+      "target": "02D8C4",
+      "bank": "02",
+      "width": 3,
+      "meaning": "Allocate a cross-shot component in the same pool."
+    },
+    {
+      "at": "01C4F8",
+      "use": "01C4F7",
+      "target": "02D859",
+      "bank": "02",
+      "width": 3,
+      "meaning": "Allocate an effect from the independent 32-byte pool."
+    },
+    {
+      "at": "01C3BB",
+      "use": "01C3BA",
+      "target": "02D933",
+      "bank": "02",
+      "width": 3,
+      "meaning": "Child cleanup after the drain interval."
+    },
+    {
+      "at": "80DBAC",
+      "use": "80DBAB",
+      "target": "80DBEF",
+      "bank": "80",
+      "width": 2,
+      "meaning": "Snapshot ordinary weapon motion before dispatch."
+    },
+    {
+      "at": "80DBD0",
+      "use": "80DBCF",
+      "target": "80DBF9",
+      "bank": "80",
+      "width": 2,
+      "meaning": "Restricted path after the snapshot."
+    },
+    {
+      "at": "01C317",
+      "use": "01C316",
+      "target": "01C3FD",
+      "bank": "01",
+      "width": 2,
+      "meaning": "Return Z for attachment and nonzero with carry for split."
+    },
+    {
+      "at": "01C338",
+      "use": "01C337",
+      "target": "018CA4",
+      "bank": "01",
+      "width": 3,
+      "meaning": "Sign the acceleration byte using the shot direction."
+    },
+    {
+      "at": "01C354",
+      "use": "01C353",
+      "target": "018CA4",
+      "bank": "01",
+      "width": 3,
+      "meaning": "Sign the initial velocity word."
+    },
+    {
+      "at": "01C366",
+      "use": "01C365",
+      "target": "01C3EA",
+      "bank": "01",
+      "width": 2,
+      "meaning": "Add owner integer displacement."
+    },
+    {
+      "at": "01C369",
+      "use": "01C368",
+      "target": "02D7C2",
+      "bank": "02",
+      "width": 3,
+      "meaning": "Integrate signed acceleration after release."
+    },
+    {
+      "at": "01C276",
+      "use": "01C275",
+      "target": "06BB28",
+      "bank": "06",
+      "width": 2,
+      "meaning": "One-based seed table. Indexes one through three select byte offsets $00,$18,$30 into the motion records."
+    },
+    {
+      "at": "01C285",
+      "use": "01C284",
+      "target": "06BB2C",
+      "bank": "06",
+      "width": 2,
+      "meaning": "Indexed attribute bits $00,$04,$06 for parameters one through three."
+    },
+    {
+      "at": "01C294",
+      "use": "01C293",
+      "target": "06BB22",
+      "bank": "06",
+      "width": 2,
+      "meaning": "Three signed X,Y pairs (+4,-6), (+8,0), (0,+7). No facing mirror."
+    },
+    {
+      "at": "01C33E",
+      "use": "01C33D",
+      "target": "06BB30",
+      "bank": "06",
+      "width": 2,
+      "meaning": "Signed vertical acceleration bytes $10 and $F0 for parts two and three."
+    },
+    {
+      "at": "01C4AE",
+      "use": "01C4AD",
+      "target": "06BB32",
+      "bank": "06",
+      "width": 2,
+      "meaning": "Indexed by parameter four down to zero. The four rays use ID $20. Only parameter zero uses ID $1F."
+    },
+    {
+      "at": "01C3C5",
+      "use": "01C3C4",
+      "target": "06BB37",
+      "bank": "06",
+      "width": 2,
+      "meaning": "Six-byte record directory. Duration, presentation index, signed VX word, signed VY word. Zero duration resets the byte cursor."
+    },
+    {
+      "at": "01C13E",
+      "use": "01C13D",
+      "target": "06BB1A",
+      "bank": "06",
+      "width": 2,
+      "meaning": "Parent collision record, bank $06."
+    },
+    {
+      "at": "01C2BA",
+      "use": "01C2B9",
+      "target": "06BB1E",
+      "bank": "06",
+      "width": 2,
+      "meaning": "Orbiter collision record, bank $06."
+    },
+    {
+      "at": "80F58B",
+      "use": "80DB1B",
+      "target": "80F69F",
+      "bank": "80",
+      "width": 2,
+      "meaning": "Reader ID $32 word at $F527+$64, selected by the small-slot dispatcher."
+    },
+    {
+      "at": "80F6A0",
+      "use": "80F69F",
+      "target": "018756",
+      "bank": "01",
+      "width": 3,
+      "meaning": "Delayed history reader."
+    },
+    {
+      "at": "01879E",
+      "use": "01879D",
+      "target": "02D928",
+      "bank": "02",
+      "width": 3,
+      "meaning": "Clear the effect slot without following the link as a stage reservation."
+    },
+    {
+      "at": "01C245",
+      "use": "01C244",
+      "target": "04D757",
+      "bank": "04",
+      "width": 3,
+      "meaning": "Immediate impact effect for a child in routine eight."
+    },
+    {
+      "at": "018786",
+      "use": "018785",
+      "target": "06B7DE",
+      "bank": "06",
+      "width": 2,
+      "meaning": "Word offsets -16 and -24 bytes from the next producer position for reader parameters zero and one. The sum wraps at 256."
+    },
+    {
+      "at": "049453",
+      "use": "049452",
+      "target": "049C86",
+      "bank": "04",
+      "width": 2,
+      "meaning": "First arm shot setup."
+    },
+    {
+      "at": "0499A6",
+      "use": "0499A5",
+      "target": "049C86",
+      "bank": "04",
+      "width": 2,
+      "meaning": "Alternative arm shot setup."
+    },
+    {
+      "at": "049C91",
+      "use": "049C90",
+      "target": "06B3F4",
+      "bank": "06",
+      "width": 2,
+      "meaning": "First shot lookup indexed by two times player +$B6 plus +$8E. Index one with selector zero chooses the core."
+    }
+  ],
+  "gaps": [
+    "The existing pinned CSV is evidence for a limited set of equipped-arm cases. In first, the core changes from velocity 248 with one tick remaining at step 173 to 312 at step 174. In cross, step 239 changes the core mode to one and puts all three orbiters in routine ten. On step 257 parameters four through one occupy slots four through seven and parameter zero occupies slot eight. No new emulation or build was run.",
+    "X3ArmOrbWeapon.OnThink filters for the first eligible overlapping full shot. The native scan first stops at the lowest occupied ID three, then rejects wrong phase, substate or contact without trying a later candidate. A difference would require simultaneous candidates. Their reachability is unresolved.",
+    "X3ArmOrbControl.StepOrbiter groups routines four and eight. The original child offset eight immediately queues release and attempts effect $09. Offset four runs a sequence. The managed lifetime timer does not by itself model the two independent history readers. Pool pressure, early abort and frame-level presentation remain untested.",
+    "The archived capture hash matches its manifest. All 654 non-core $1D rows reference $10D8 and the expected history page. The 645 adjacent orbiter pairs agree with +8 modulo 256 except when advancement is intentionally skipped by the visibility exit or first marker write. Those skipped pairs were checked for zero change. The capture lacks the actual bank $7F pages and reader records."
+  ]
+}
